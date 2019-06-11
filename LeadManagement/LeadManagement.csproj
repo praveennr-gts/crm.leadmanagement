@@ -479,7 +479,6 @@
     <Compile Include="InternalClasses\GTSCustomerLaunchStatus.cs" />
     <Compile Include="InternalClasses\ListingDocument.cs" />
     <Compile Include="InternalClasses\ListingDocumentController.cs" />
-    <Compile Include="InternalClasses\ListingImpressionsReportData.cs" />
     <Compile Include="InternalClasses\ListingNote.cs" />
     <Compile Include="InternalClasses\MassEmail.cs" />
     <Compile Include="InternalClasses\MessageCenterController.cs" />

@@ -173,7 +173,10 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var listingImpressionsReportDataItems = await _listingsDAL.GetlistingImpressionsReportDataAsync(user.IdAccountGroup, user.IdAccount, idListing, mode, startDate, endDate);
+			var shortIdListing = idListing.Split(new string[] { "-l-" }, StringSplitOptions.None)[1];
+			var idAccountListing = Convert.ToInt32(shortIdListing.Split(new string[] { "-" }, StringSplitOptions.None)[0]);
+
+			var listingImpressionsReportDataItems = await _listingsDAL.GetlistingImpressionsReportDataAsync(user.IdAccountGroup, idAccountListing, shortIdListing, mode, startDate, endDate);
 
 			var listingImpressions = listingImpressionsReportDataItems.Item1.OrderBy(rec => Convert.ToDateTime(rec.ReportDate));
 
@@ -184,9 +187,9 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 								ResultPageTotal = lg.Sum(r => r.ResultPageViews),
 								DetailPageTotal = lg.Sum(r => r.DetailsPageViews),
 								ClickThroughsTotal = lg.Sum(r => r.ClickThroughs),
-								SitesResultPageImpressions = lg.Select(r => new KeyValuePair<Website, int>(Mapper.Map<Website>(r.Website), r.ResultPageViews)),
-								SitesDetailPageImpressions = lg.Select(r => new KeyValuePair<Website, int>(Mapper.Map<Website>(r.Website), r.DetailsPageViews)),
-								SitesClickTroughs = lg.Select(r => new KeyValuePair<Website, double>(Mapper.Map<Website>(r.Website), Math.Round(r.ResultPageViews != 0 ? (r.ClickThroughs * 100.0) / r.ResultPageViews : 0, 2))),
+								SitesResultPageImpressions = new[] { new KeyValuePair<Website, int>(new Website(lg.First().IdWebsite, lg.First().WebsiteUrl, lg.First().WebsiteName), lg.First().ResultPageViews) },
+								SitesDetailPageImpressions = new[] { new KeyValuePair<Website, int>(new Website(lg.First().IdWebsite, lg.First().WebsiteUrl, lg.First().WebsiteName), lg.First().DetailsPageViews) },
+								SitesClickTroughs = new[] { new KeyValuePair<Website, double>(new Website(lg.First().IdWebsite, lg.First().WebsiteUrl, lg.First().WebsiteName), Math.Round(lg.First().ResultPageViews != 0 ? (lg.First().ClickThroughs * 100.0) / lg.First().ResultPageViews : 0, 2)) },
 								Date = lg.Select(r => r.ReportDate).FirstOrDefault()
 							}).ToArray();
 
@@ -208,10 +211,10 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 					ClickThroughsTotal = clickThroughsTotal,
 
-					ResultPageImpTotalRate = listingImpressionsByDate[i - 1].ResultPageTotal != 0
+					ResultPageImpTotalRate = prevImpressionsData.ResultPageTotal != 0
 												? Math.Round((impressionsData.ResultPageTotal - prevImpressionsData.ResultPageTotal) * 100.0 / prevImpressionsData.ResultPageTotal, 2)
 												: 100.0,
-					DetailPageImpTotalRate = listingImpressionsByDate[i - 1].DetailPageTotal != 0
+					DetailPageImpTotalRate = prevImpressionsData.DetailPageTotal != 0
 												? Math.Round((impressionsData.DetailPageTotal - prevImpressionsData.DetailPageTotal) * 100.0 / prevImpressionsData.DetailPageTotal, 2)
 												: 100.0,
 					ClickThroughsTotalRate = Math.Round((double)(impressionsData.ClickThroughsTotal - prevImpressionsData.ClickThroughsTotal), 2),
@@ -234,7 +237,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			{
 				ReportDates = listingImpressions.Select(r => r.ReportDate).Distinct(),
 
-				Sites = listingImpressions.Select(li => Convert.ToString(li.Website.WebsiteName)).Distinct(),
+				Sites = listingImpressions.Select(li => Convert.ToString(li.WebsiteName)).Distinct(),
 
 				LeadData = Mapper.Map<IEnumerable<ListingLead>>(listingImpressionsReportDataItems.Item2),
 

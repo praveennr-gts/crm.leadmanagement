@@ -1248,25 +1248,6 @@ namespace LeadManagement.Includes.ajax
 
 					#endregion
 
-					#region GetListingImperssions
-
-					case PageAction.GetlistingImpressionsReportData:
-						{
-							ListingImpressionsReportData listingImpressions =
-								ListingController.GetListingImpressions(ActionParameters.GetString("idlisting"), ActionParameters.GetInt("Mode"));
-							//only when listing impression data is available.
-
-							result = new ProcessActionResult
-							{
-								Status = (listingImpressions.Impressions.Count > 0 || listingImpressions.LeadData.Count > 0),
-								Data = new { listingImpressionsReportData = listingImpressions }
-							};
-							returnValue = LeadManagementHelper.Serialize(result);
-							break;
-						}
-
-					#endregion
-
 					#region GetListingRawDataById
 
 					case PageAction.GetListingRawDataById:

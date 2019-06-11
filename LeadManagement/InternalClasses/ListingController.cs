@@ -299,57 +299,6 @@ namespace Gabriels.CRM.LeadManagement
 
 		#endregion
 
-
-		#region GetListingImperssions
-		[RequiresAuthentication]
-		public static ListingImpressionsReportData GetListingImpressions(string IdListing, int Mode)
-		{
-			var currentUser = AuthenticationManager.CurrentUser;
-
-			int IdAccount = currentUser.IdAccount;
-			int IdAccountGroup = currentUser.IdAccountGroup;
-
-			ListingImpressionsReportData reportData = new ListingImpressionsReportData();
-			try
-			{
-				IdListing = IdListing.Split(new string[] { "-l-" }, StringSplitOptions.None)[1];
-				string idAccountListing = IdListing.Split(new string[] { "-" }, StringSplitOptions.None)[0];
-
-				SqlParameter[] parameters = new SqlParameter[]
-											{
-												new SqlParameter("@IdListing", IdListing ),
-												new SqlParameter("@IdAccount", idAccountListing ),
-												new SqlParameter("@IdAccountGroup", IdAccountGroup ),
-												new SqlParameter("@ReportMode", Mode )
-											};
-
-				DataSet listingImpressionsRecordsets = DbHelperSQL.RunProcedure("usp_Report_GetListingInquiryImpressions", parameters, "listingImpressions");
-				 if (listingImpressionsRecordsets != null && listingImpressionsRecordsets.Tables.Count > 1 && listingImpressionsRecordsets.Tables[0].Rows.Count > 0 )
-				{
-					DataTable ImpressionsData = listingImpressionsRecordsets.Tables[0].AsEnumerable()
-					  .Where(r => (Convert.ToDateTime(r.Field<string>("ReportDate"))) > DateTime.Now.AddYears(-1))
-					  .CopyToDataTable();
-
-					reportData.Impressions = ListingImpressionsHelper.GetListingImpressions(ImpressionsData, Mode);
-					reportData.Sites = ListingImpressionsHelper.GetSites(ImpressionsData);
-					reportData.reportDates = ListingImpressionsHelper.GetReportDates(ImpressionsData);
-				   
-				}
-				if (listingImpressionsRecordsets != null && listingImpressionsRecordsets.Tables.Count > 1 && listingImpressionsRecordsets.Tables[1].Rows.Count > 0)
-				{
-				  reportData.LeadData = ListingImpressionsHelper.GetLeadData(listingImpressionsRecordsets.Tables[1]);
-				}
-
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(
-					new CRMException(String.Format("ListingController GetListingImpressions {0}-{1} [{2}]", IdAccountGroup.ToString(), IdAccount.ToString(), IdListing), ex));
-			}
-			return reportData;
-
-		}
-		#endregion
 		#region Endeca Related Methods
 		public static Listing GetOfflineListing(string IdListing, Website Website, bool UsePriceLocal = false)
 		{
