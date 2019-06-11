@@ -205,7 +205,11 @@ BEGIN
 			)
 		AND FP.IdAccountGroup = @IdAccountGroup
 		AND (
-			FP.IdAgent = ISNULL(@IdAgent, '')
+			(
+				FP.IdAgent = ''
+				AND @tag<>'template_studio'
+				) -- https://workflow.gabriels.net/browse/CLM-2316 Manager Folder Access - Requested by BHHSNJ // Deprecated
+			OR FP.IdAgent = ISNULL(@IdAgent, '')
 			OR FP.Tag = 'agent_headshot'
 			) --https://workflow.gabriels.net/browse/CLM-2316 to restrict manager folder access to agents
 		AND FP.IdFileType = @IdFileType
