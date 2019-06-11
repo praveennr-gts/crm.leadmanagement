@@ -58,7 +58,6 @@ namespace Gabriels.CRM.LeadManagement
 		}
 		#endregion
 		#region Get Templates and Template Groups
-		[RequiresAuthentication]
 		public static List<Template> GetTemplates(int IdType = 20)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
@@ -95,7 +94,6 @@ namespace Gabriels.CRM.LeadManagement
 			return templates;
 
 		}
-		[RequiresAuthentication]
 		public static List<KeyValuePair<string, int>> GetEmailTemplateGroups()
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
@@ -134,7 +132,6 @@ namespace Gabriels.CRM.LeadManagement
 		#endregion
 
 		#region AddTemplate
-		[RequiresAuthentication]
 		public static int AddTemplate(string Name,
 			int IdEmailTemplateGroup,
 			string DefaultCC,
@@ -195,7 +192,6 @@ namespace Gabriels.CRM.LeadManagement
 		#endregion
 
 		#region Get Template by ID, Get Notification Template by IdNotificationType (for reassing, support, sign up notifications), ListingSearchType
-		[RequiresAuthentication]
 		public static Template GetTemplate(int ID)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
@@ -259,7 +255,6 @@ namespace Gabriels.CRM.LeadManagement
 
 
 		#region Update Template
-		[RequiresAuthentication]
 		public static bool UpdateTemplate(
 											int ID,
 											string Name,
@@ -359,7 +354,6 @@ namespace Gabriels.CRM.LeadManagement
 		}
 
 		#region EventTemplateAssociation
-		[RequiresAuthentication]
 		public static bool AddEventTemplateAssociation(int IdEventType, int IdEmailTemplate)
 		{
 
@@ -386,7 +380,6 @@ namespace Gabriels.CRM.LeadManagement
 			}
 			return false;
 		}
-		[RequiresAuthentication]
 		public static List<EventTemplateAssociation> GetEventTemplateAssociations()
 		{
 
@@ -422,7 +415,6 @@ namespace Gabriels.CRM.LeadManagement
 
 		#endregion
 
-		[RequiresAuthentication]
 		public static List<Theme> GetThemes(string Section)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;

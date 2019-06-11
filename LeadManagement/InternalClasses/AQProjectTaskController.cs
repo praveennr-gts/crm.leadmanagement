@@ -50,7 +50,6 @@ namespace Gabriels.CRM.LeadManagement
     {
 
         #region AQ_GetProjectTasks
-        [RequiresAuthentication]
         public static List<AQTask> GetAQTasks(int IdDocumentType, int? IdOffice, int? Status = null, bool? ExcludeApprovedTasks = false,string OfficeState = null)
         {
 	        AuthorizationManager.UserHasPermissions(new[] { PermissionKey.AqTaskAdmin });
@@ -91,7 +90,6 @@ namespace Gabriels.CRM.LeadManagement
         /// </summary>
         /// <param name="IdPrintDocument"></param>
         /// <returns></returns>
-        [RequiresAuthentication]
         public static int CloneApprovalTask(int  IdPrintDocument, string DocumentName)
         {
             var currentUser = AuthenticationManager.CurrentUser;
@@ -127,7 +125,6 @@ namespace Gabriels.CRM.LeadManagement
 
         #region AddApprovalTaskPrint
 
-        [RequiresAuthentication]
         public static int AddApprovalTaskPrint(
                 string IdListing,
                 string OrderTitle,
@@ -185,7 +182,6 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region UpdateApprovalTaskPrint
-        [RequiresAuthentication]
         public static bool UpdateApprovalTaskPrint(
             int IdTask, 
                 string IdListing,
@@ -243,7 +239,6 @@ namespace Gabriels.CRM.LeadManagement
 
 
         #region AddApprovalTaskEmail
-        [RequiresAuthentication]
         public static int AddApprovalTaskEmail(string IdContacts,
                                           int IdEmailTemplate,
                                           string IdStatusGroups,
@@ -352,7 +347,6 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region ApproveAQTask
-        [RequiresAuthentication]
         public static bool ApproveAQTask(int IdTask, int IdTransition) {
             var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
@@ -395,7 +389,6 @@ namespace Gabriels.CRM.LeadManagement
 
 
         #region CancelAQTask
-        [RequiresAuthentication]
         public static bool CancelAQTask( int IdTask, int IdTransition)
         {
             var currentUser = AuthenticationManager.CurrentUser;
@@ -443,7 +436,6 @@ namespace Gabriels.CRM.LeadManagement
 
         #region AssignAQTaskForReview
 
-        [RequiresAuthentication]
         public static bool AssignAQTaskForReview( int IdTask, int IdTransition)
         {
             var currentUser = AuthenticationManager.CurrentUser;

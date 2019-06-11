@@ -74,7 +74,6 @@ namespace Gabriels.CRM.LeadManagement
 		}
 		#endregion
 		#region LeadLookup
-		[RequiresAuthentication]
 		public static List<LeadSuggestResult> GetLeadLookup(string SearchTerm)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
@@ -105,7 +104,6 @@ namespace Gabriels.CRM.LeadManagement
 		#endregion
 
 		#region LatestLeadMessages
-		[RequiresAuthentication]
 		public static ProcessActionResult GetLatestLeadMessage(int RecordCount = 10)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
@@ -176,7 +174,6 @@ namespace Gabriels.CRM.LeadManagement
 		}
 		#endregion
 		#region Stats
-		[RequiresAuthentication]
 		public static List<KeyValuePair<string, int>> GetLatestLeadCount(int Mode, string IdAgentPassed = null)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
@@ -217,7 +214,6 @@ namespace Gabriels.CRM.LeadManagement
 			return leadcounts;
 
 		}
-		[RequiresAuthentication]
 		public static List<ActivitySummary> GetAgentActivitySummary(int TimeUnit, string IdTeam, int IdLeadStatus)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
@@ -340,7 +336,6 @@ namespace Gabriels.CRM.LeadManagement
 
 			return result;
 		}
-		[RequiresAuthentication]
 		public static List<ActivityType> GetAllActivityType(int? IdTeam = null)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
@@ -376,7 +371,6 @@ namespace Gabriels.CRM.LeadManagement
 
 			return result;
 		}
-		[RequiresAuthentication]
 		public static List<ActivityType> GetActivityType(bool isCustomer = false)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
@@ -448,7 +442,6 @@ namespace Gabriels.CRM.LeadManagement
 			return result;
 		}
 
-		[RequiresAuthentication]
 		public static List<KeyValuePair<string, int>> GetLeadStatusCount(string IdAgentPassed = null)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
@@ -484,7 +477,6 @@ namespace Gabriels.CRM.LeadManagement
 		#endregion
 
 		#region LeadRouting
-		[RequiresAuthentication]
 		public static List<FloorDuty> GetFloorDutySchedule(string StartDate = null, string EndDate = null)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
@@ -516,7 +508,6 @@ namespace Gabriels.CRM.LeadManagement
 			return result;
 
 		}
-		[RequiresAuthentication]
 		public static List<KeyValuePair<int, string>> GetLeadRoutingType()
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
@@ -545,7 +536,6 @@ namespace Gabriels.CRM.LeadManagement
 
 			return lrTypes;
 		}
-		[RequiresAuthentication]
 		public static LeadRouting GetLeadRouting()
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
@@ -577,7 +567,6 @@ namespace Gabriels.CRM.LeadManagement
 		}
 
 
-		[RequiresAuthentication]
 		public static bool RequestFloorDuty()
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
@@ -585,7 +574,6 @@ namespace Gabriels.CRM.LeadManagement
 			string AuthenticationToken = currentUser.Token;
 			return UpdateLeadRoutingConfiguration(true, 2, UserId, DateTime.Now, AuthenticationToken);
 		}
-		[RequiresAuthentication]
 		public static bool UpdateLeadRouting(bool Active,
 											int RoutingMode,
 											string RoutingAgentList,
@@ -598,7 +586,6 @@ namespace Gabriels.CRM.LeadManagement
 			int IdAccountGroup = currentUser.IdAccountGroup;
 			return UpdateLeadRoutingConfiguration(Active, RoutingMode, RoutingAgentList, DateTimeModified, AuthenticationToken);
 		}
-		[RequiresAuthentication]
 		private static bool UpdateLeadRoutingConfiguration(bool Active,
 											int RoutingMode,
 											string RoutingAgentList,
@@ -641,7 +628,6 @@ namespace Gabriels.CRM.LeadManagement
 
 		#endregion
 
-		[RequiresAuthentication]
 
 		public static bool UpdateLead(int IdLead,
 		   string Name,
@@ -681,7 +667,6 @@ namespace Gabriels.CRM.LeadManagement
 			}
 			return false;
 		}
-		[RequiresAuthentication]
 		public static bool UpdateLeadStatus(int IdLead, int LStatus, string Reason, string Competitor, string Comments)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
@@ -750,7 +735,6 @@ namespace Gabriels.CRM.LeadManagement
 		}
 
 
-		[RequiresAuthentication]
 		public static bool IsAuthorizedReassignAgentLead()
 		{
 			var teams = TeamController.GetAgentTeams();
@@ -758,7 +742,6 @@ namespace Gabriels.CRM.LeadManagement
 			return AuthorizationManager.IsUserAuthorized(PermissionKey.ReassignLead) || teams.Count != 0 || FeatureConfiguration.IsFeatureEnabled("enableGTS");
 		}
 
-		[RequiresAuthentication]
 		public static bool ReassignAgentLead(int IdLead, string IdAgent, string Comments, string ShouldNotifyAgentByEmail = "Y")
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
@@ -854,7 +837,6 @@ namespace Gabriels.CRM.LeadManagement
 			return contactListings;
 		}
 
-		[RequiresAuthentication]
 		public static List<MyPortfolioUser> GetPortfolioUsers()
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
@@ -890,7 +872,6 @@ namespace Gabriels.CRM.LeadManagement
 			}
 			return users;
 		}
-		[RequiresAuthentication]
 		public static Tuple<int, int> ConvertPortfolioUserToLead(int IdUser)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
@@ -1133,7 +1114,6 @@ namespace Gabriels.CRM.LeadManagement
 			return false;
 
 		}
-		[RequiresAuthentication]
 		public static bool DeleteLeadRecordAssociation(int IdLeadRecordAssociation)
 		{
 
@@ -1167,7 +1147,6 @@ namespace Gabriels.CRM.LeadManagement
 
 
 
-		[RequiresAuthentication]
 		public static bool SaveCustomerAccountHealthSurvey(int IdLead,
 			int RatingOverall,
 			string CommentsOverall,
@@ -1212,7 +1191,6 @@ namespace Gabriels.CRM.LeadManagement
 			return result;
 
 		}
-		[RequiresAuthentication]
 		public static List<FollowUpLead> GetFollowUpLeads()
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
@@ -1245,7 +1223,6 @@ namespace Gabriels.CRM.LeadManagement
 			return leads;
 		}
 
-		[RequiresAuthentication]
 		public static bool ForwardLead(int IdLead, string Email)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
@@ -1399,7 +1376,6 @@ namespace Gabriels.CRM.LeadManagement
 			}
 			return status;
 		}
-		[RequiresAuthentication]
 		public static bool DeleteLeadReferral(int IdReferral)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
@@ -1422,7 +1398,6 @@ namespace Gabriels.CRM.LeadManagement
 			return false;
 		}
 
-		[RequiresAuthentication]
 
 		public static FilteredTableSearchResult GetLeadReferrals(int ReferralType,
 			DateTime? start = null,
@@ -1470,7 +1445,6 @@ namespace Gabriels.CRM.LeadManagement
 			}
 			return new FilteredTableSearchResult { Data = referrals, TotalResults = totalResults };
 		}
-		[RequiresAuthentication]
 		public static LeadReferralInfo GetLeadReferralInfo(int IdReferral)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
@@ -1502,7 +1476,6 @@ namespace Gabriels.CRM.LeadManagement
 			}
 			return new LeadReferralInfo();
 		}
-		[RequiresAuthentication]
 		public static bool AddLeadReferralInfo(int IdLead,
 												string Date,
 												string ReferralSource,
@@ -1594,7 +1567,6 @@ namespace Gabriels.CRM.LeadManagement
 			}
 			return false;
 		}
-		[RequiresAuthentication]
 		public static bool AddLeadReferralSources(string SourceNames)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
@@ -1625,7 +1597,6 @@ namespace Gabriels.CRM.LeadManagement
 
 		#region GetAgentsRanked
 
-		[RequiresAuthentication]
 		public static List<KeyValuePair<string, string>> GetAgentsRanked(string zip = null, string neighborhood = null, string city = null, string stateAbbr = null, string countryAbbr = null)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;

@@ -211,7 +211,6 @@ namespace Gabriels.CRM.LeadManagement
 
 			return new TypeListingInfo(); 
 		}
-		[RequiresAuthentication]
 		public static bool EnhanceListing(string IdListing,string IpAddress,ActionParams Parameters)
 		{
 
@@ -268,7 +267,6 @@ namespace Gabriels.CRM.LeadManagement
 			}
 			return false;
 		}
-		[RequiresAuthentication]
 		public static bool DeleteListingNote(int IdNote)
 		{
 			try
@@ -373,7 +371,6 @@ namespace Gabriels.CRM.LeadManagement
 																 }, pipelineType);
 			return new Listing(eneListing, Website, Int32.MaxValue, UsePriceLocal: UsePriceLocal, pipelineType: pipelineType);
 		}
-		[RequiresAuthentication]
 		public static Listing GetListingByIdMLS(string IdMLS, PipelineType PipelineInfo = PipelineType.ActiveListings)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
@@ -631,7 +628,6 @@ namespace Gabriels.CRM.LeadManagement
 
 
 
-		[RequiresAuthentication]
 		public static KeyValuePair<long, List<Listing>> GetFilteredListings(            
 			ActionParams Parameters,
 			ListingFilterType FilterType = ListingFilterType.All,
@@ -897,7 +893,6 @@ namespace Gabriels.CRM.LeadManagement
 			return new Listing(eneListing, Website, Int32.MaxValue, UsePriceLocal: UsePriceLocal, pipelineType: PipelineType.ExpiredListings);
 		}
 		
-		[RequiresAuthentication]
 		public static KeyValuePair<long, List<Listing>> GetExpiredListings( 
 			string AddressDisplay, 
 			bool ShowExclusive, 
@@ -970,7 +965,6 @@ namespace Gabriels.CRM.LeadManagement
 		#endregion
 		#region PocketListings
 
-		[RequiresAuthentication]
 		public static Listing GetPocketListing(int IdListing)
 		{
 			SqlParameter[] parameters = {
@@ -1003,7 +997,6 @@ namespace Gabriels.CRM.LeadManagement
 			return new Listing("", "", "", "", "");
 		}
 
-		[RequiresAuthentication]
 		public static List<Listing> GetPocketListings()
 		{
 			var currentUser = AuthenticationManager.CurrentUser;            
@@ -1160,7 +1153,6 @@ namespace Gabriels.CRM.LeadManagement
 			
 			return false;
 		}
-		[RequiresAuthentication]
 		public static List<Showing> GetAllShowings()
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
@@ -1415,7 +1407,6 @@ namespace Gabriels.CRM.LeadManagement
 				return JsonConvert.SerializeXmlNode(doc); 
 			
 		}
-		[RequiresAuthentication]
 		public static List<RecommendedListing> GetRecommendedListings(string RecommendedLeadToken)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
@@ -1567,7 +1558,6 @@ namespace Gabriels.CRM.LeadManagement
 			}
 			return null;
 		}
-		[RequiresAuthentication]
 		public static bool CreateListingMarketingRequest(string IdListing, string MarketingRequestData, int PreferredDesigner, string Comments)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;

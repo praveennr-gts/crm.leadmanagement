@@ -21,7 +21,6 @@ namespace Gabriels.CRM.LeadManagement
 	    #endregion
 
         #region GetReports
-        [RequiresAuthentication]
         public static List<ReportConfig> GetReports()
         {
 			AuthorizationManager.UserHasPermissions(new[] { PermissionKey.ViewReports });
@@ -84,7 +83,6 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Run Procedure
-        [RequiresAuthentication]
         public static ReportData RunReport(int IdReport, ActionParams ActionParameters)
          {
 
@@ -151,7 +149,6 @@ namespace Gabriels.CRM.LeadManagement
          }
 
         #endregion
-        [RequiresAuthentication]
         public static List<WidgetConfig> GetWidgetsConfigurations(string Type = null)
         {
             var currentUser = AuthenticationManager.CurrentUser;
@@ -187,7 +184,6 @@ namespace Gabriels.CRM.LeadManagement
             }
             return widgets;
         }
-        [RequiresAuthentication]
         public static List<KeyValuePair<string, int>> GetWidgetData(ActionParams Parameters)
         {
             var currentUser = AuthenticationManager.CurrentUser;

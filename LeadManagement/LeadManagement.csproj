@@ -443,7 +443,6 @@
     <Compile Include="InternalClasses\AETask.cs" />
     <Compile Include="InternalClasses\AODAssistant.cs" />
     <Compile Include="InternalClasses\AODTask.cs" />
-    <Compile Include="InternalClasses\Attributes\RequiresAuthenticationAttribute.cs" />
     <Compile Include="InternalClasses\AQProjectTaskController.cs" />
     <Compile Include="InternalClasses\FilteredTableSearchResult.cs" />
     <Compile Include="InternalClasses\FormController.cs" />

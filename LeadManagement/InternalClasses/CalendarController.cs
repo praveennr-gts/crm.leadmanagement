@@ -21,7 +21,6 @@ namespace Gabriels.CRM.LeadManagement
 	    #endregion
 
         #region Update Calendar Event
-        [RequiresAuthentication]
         public static bool UpdateEvent(int IdCalendarEvent, 
                                         string Title, 
                                         string Description, 
@@ -67,7 +66,6 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Add Calendar Event
-        [RequiresAuthentication]
         public static int AddEvent( string Title, 
                                     string Description, 
                                     char IsPrivate,
@@ -126,7 +124,6 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Get Events
-        [RequiresAuthentication]
         public static List<CalendarEvent> GetCalendarEvents(string IdListing = null)
         {
 			AuthorizationManager.UserHasPermissions(new[] { PermissionKey.ViewCalendar });
@@ -165,7 +162,6 @@ namespace Gabriels.CRM.LeadManagement
             return events;
         }
        
-        [RequiresAuthentication]
         public static RecurringEvent GetRecurringEventById(int IdRecurringEvent)
         {
             var currentUser = AuthenticationManager.CurrentUser;
@@ -196,7 +192,6 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region DeleteEvent, Mark as Completed
-        [RequiresAuthentication]
         public static bool UpdateEventStatus( int IdCalendarEvent, EventStatus EventStatus)
         {
             //return true;
@@ -225,7 +220,6 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region CreateCalendarRecurringEvent
-        [RequiresAuthentication]
         public static int CreateCalendarRecurringEvent(
                                     string Title,
                                     string Description,
@@ -291,7 +285,6 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Update RecurringEvent
-        [RequiresAuthentication]
         public static bool UpdateRecurringEvent(
                                         int IdRecurringEvent,
                                         string Title,
@@ -351,7 +344,6 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Delete RecurringEvent
-        [RequiresAuthentication]
         public static bool DeleteRecurringEvent(int IdRecurringEvent,char ForceUpdate)
         {
             var currentUser = AuthenticationManager.CurrentUser;
@@ -382,7 +374,6 @@ namespace Gabriels.CRM.LeadManagement
 
 
         #region Get RSVPEvents
-        [RequiresAuthentication]
         public static List<RsvpEvent> GetRsvpEvents ()
           {
             var currentUser = AuthenticationManager.CurrentUser;
@@ -449,7 +440,6 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region AddRsvpEvent
-        [RequiresAuthentication]
         public static int AddRsvpEvent(string Name,
                                       string Description,
                                       string StartDate,
@@ -524,7 +514,6 @@ namespace Gabriels.CRM.LeadManagement
         #region Acknowledge RSVPEvent
 
         //
-        [RequiresAuthentication]
         public static bool AcknowledgeRsvpEvent(int IdRsvpEvent)
         {
             var currentUser = AuthenticationManager.CurrentUser;
@@ -557,7 +546,6 @@ namespace Gabriels.CRM.LeadManagement
 
         }
         #endregion
-        [RequiresAuthentication]
         public static RsvpEvent GetRsvpEventById(int IdRSVPEvent)
         {
             var currentUser = AuthenticationManager.CurrentUser;

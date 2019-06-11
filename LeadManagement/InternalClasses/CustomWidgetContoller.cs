@@ -42,7 +42,6 @@ namespace Gabriels.CRM.LeadManagement{
 	    #endregion
 
         #region Get Widgets
-        [RequiresAuthentication]
         public static List<CustomWidgetConfig> GetCustomWidgetConfigurations ()
         {
             var currentUser = AuthenticationManager.CurrentUser;
@@ -75,7 +74,6 @@ namespace Gabriels.CRM.LeadManagement{
             return null;
             
         }
-        [RequiresAuthentication]
         public static CustomWidgetConfig GetCustomWidgetByIdWidgetTemplate(int IdWidgetTemplate)
         {
             var currentUser = AuthenticationManager.CurrentUser;

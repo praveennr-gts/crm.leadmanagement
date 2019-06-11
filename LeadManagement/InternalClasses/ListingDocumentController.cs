@@ -12,7 +12,6 @@ namespace Gabriels.CRM.LeadManagement
     public static class ListingDocumentController
     {
         #region AddListingDocument
-        [RequiresAuthentication]
         public static int AddListingDocument(string IdListing,
                             string IdDocumentTemplate,
                             int? IdDocumentType,
@@ -58,7 +57,6 @@ namespace Gabriels.CRM.LeadManagement
         }
         #endregion
         #region UpdateListingDocument
-        [RequiresAuthentication]
         public static bool UpdateListingDocument(int IdDocument,
                             string IdDocumentTemplate,
                             int? IdDocumentType,
@@ -178,7 +176,6 @@ namespace Gabriels.CRM.LeadManagement
         }
         #endregion
         #region DeleteListingDocument
-        [RequiresAuthentication]
         public static bool DeleteListingDocument(int IdDocument)
         {
             var currentUser = AuthenticationManager.CurrentUser;
