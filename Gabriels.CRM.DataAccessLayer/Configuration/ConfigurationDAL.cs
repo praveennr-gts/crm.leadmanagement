@@ -64,9 +64,11 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 				Uri_Contacts = "http://172.20.1.63:9200",
 				Uri_Listings = "http://172.20.1.63:9200",
 				Uri_ExpiredListings = "http://172.20.1.63:9200",
+				Uri_Rentals = "http://172.20.1.63:9200",
 				Alias_Contacts = "development-crm-contacts",
 				Alias_Listings = "production-listings-sir",
-				Alias_ExpiredListings = "production-expired-listings-global"
+				Alias_ExpiredListings = "production-expired-listings-global",
+				Alias_Rentals = "production-listings-rentals",
 			};
 		}
 

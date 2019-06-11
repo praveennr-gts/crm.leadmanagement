@@ -24,13 +24,15 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 		private readonly IListingsDAL _listingsDAL;
 		private readonly ITimeZoneBL _timeZoneBL;
 		private readonly IApplicationUserProvider _applicationUserProvider;
+		private readonly IConfigurationBL _configurationBL;
 		private readonly IListingESByListingESInfoGetter _listingESByListingESInfoGetter;
 
-		public ListingsBL(IListingsDAL listingsDAL, ITimeZoneBL timeZoneBL, IApplicationUserProvider applicationUserProvider, IListingESByListingESInfoGetter listingESByListingESInfoGetter)
+		public ListingsBL(IListingsDAL listingsDAL, ITimeZoneBL timeZoneBL, IApplicationUserProvider applicationUserProvider, IConfigurationBL configurationBL, IListingESByListingESInfoGetter listingESByListingESInfoGetter)
 		{
 			_listingsDAL = listingsDAL;
 			_timeZoneBL = timeZoneBL;
 			_applicationUserProvider = applicationUserProvider;
+			_configurationBL = configurationBL;
 			_listingESByListingESInfoGetter = listingESByListingESInfoGetter;
 		}
 
@@ -51,11 +53,6 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			}
 
 			return listings;
-		}
-
-		public async Task<Tuple<IEnumerable<Dictionary<string, string>>, long>> GetFilteredListingsAsync(int idWebsite, decimal? minPrice, decimal? maxPrice, int? bedrooms, int? bathrooms, IEnumerable<long> refinements, IEnumerable<string> attributes, int recordsFrom, int recordsTo)
-		{
-			return await _listingsDAL.GetFilteredListingsAsync(idWebsite, minPrice, maxPrice, bedrooms, bathrooms, refinements, attributes, recordsFrom, recordsTo);
 		}
 
 		public async Task<Entities.Listings.MarketPulseData> GetMarketPulseDataAsync(string addrZip)
@@ -254,29 +251,46 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			return listingImpressionsReportData;
 		}
 
-		public async Task<IEnumerable<ListingES>> GetFilteredListingsAsync()
+		public async Task<IEnumerable<ListingES>> GetFilteredListingsAsync(Dictionary<string, object> filters, bool showOnlyBrokersListings = false, bool filterByIdAgent = false, bool recentSalesListings = false, PipelineType PipelineInfo = PipelineType.ActiveListings)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			int IdAccount = user.IdAccount;
-			int IdAccountGroup = user.IdAccountGroup;
 			Website Website = user.Website;
 
-			string IdAgent = user.IdAgent;
+			if (showOnlyBrokersListings)
+			{
+				filters.Add("idbrokerpartial", Website.IdWebsite + "-b");
+			}
 
-			var fields = new Dictionary<string, object>();
-			fields.Add("idBrokerPartial", Website.IdWebsite + "-b");
-			fields.Add("type", MetaTypeValue.Sales);
-			fields.Add("ids", new[] { "5EE7R3", "5N6P4H" });
+			if (!filters.ContainsKey("agent") && filterByIdAgent)
+			{
+				filters.Add("agent", user.IdAgent);
+			}
 
-			fields.Add("lotAcreageValue", 0.25);
-			fields.Add("lotAcreageOperation", NumericRangeOperations.GreaterThanOrEquals);
-			//fields.Add("lotAcreageOperation", NumericRangeOperations.LessThanOrEquals);
+			if (recentSalesListings)
+			{
+				filters.Add("type", MetaTypeValue.Sold);
+			}
+			else if (filters.ContainsKey("channel"))
+			{
+				filters.Add("type", filters["channel"].ToString() == "sales" ? MetaTypeValue.Sales : MetaTypeValue.Rentals);
+			}
 
-			fields.Add("customFilters", new[]{ 1, 2, 3, 4});
+			var maxRecords = 500;
+			if (filters.ContainsKey("maxrecords"))
+			{
+				maxRecords = Convert.ToInt32(filters["maxrecords"]);
+			}
 
-			var listingInfoList = await _listingsDAL.GetFilteredListingsAsync(IdAccountGroup, Website.IdWebsite, IdAccount, IdAgent, fields, 0, 10, "datecreated", false);
+			var listingESInfoList = await _listingsDAL.GetFilteredListingsAsync(user.IdAccountGroup, Website.IdWebsite, filters, 0, maxRecords, null, false, (int)PipelineInfo);
 
-			return Mapper.Map<IEnumerable<ListingES>>(listingInfoList.Item1);
+			var listingESList = new List<ListingES>();
+			if (listingESInfoList != null && listingESInfoList.Item2 > 0)
+			{
+				var usePriceLocal = _configurationBL.IsConfigurationFeatureEnabled("enableLocalCurrency");
+				listingESList = listingESInfoList.Item1.ToList().ConvertAll(item => _listingESByListingESInfoGetter.GetListingES(item, usePriceLocal));
+			}
+
+			return listingESList;
 		}
 
 		public async Task<ListingES> GetListingByIdMLSAsync(string IdMLS, PipelineType PipelineInfo = PipelineType.ActiveListings)
@@ -289,14 +303,11 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			var listingES  = new ListingES();
 			if (listingESInfo != null)
 			{
-				//var usePriceLocal = _configurationBL.IsConfigurationFeatureEnabled("enableLocalCurrency"); // pass usePriceLocal as param to getter
 				listingES = _listingESByListingESInfoGetter.GetListingES(listingESInfo);
 			}
 
 			return listingES;
-		}
-
-		
+		}	
 	}
 
 	public class MetaTypeValue

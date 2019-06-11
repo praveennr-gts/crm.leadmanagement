@@ -69,19 +69,6 @@ namespace LeadManagement.Includes.ajax
 
 					#endregion
 
-					case PageAction.GetFilteredListings:
-						{
-							var listings = await ListingsBL.GetFilteredListingsAsync();
-
-							result = new ProcessActionResult
-							{
-								Status = true,
-								Data = new { listings }
-							};
-
-							returnValue = LeadManagementHelper.Serialize(result);
-							break;
-						}
 					#region ViewAll
 					case PageAction.ViewAll:
 						{
@@ -555,8 +542,6 @@ namespace LeadManagement.Includes.ajax
 							if (!string.IsNullOrEmpty(idMLS))
 							{
 								var listing = await ListingsBL.GetListingByIdMLSAsync(idMLS, (PipelineType)ActionParameters.GetInt("pipeline"));
-								//Listing listing = ListingController.GetListingByIdMLS(ActionParameters.GetString("idmls"),
-								//	(PipelineType)ActionParameters.GetInt("pipeline"));
 
 								result = new ProcessActionResult { Status = (listing != null), Data = new { listing } };
 								returnValue = LeadManagementHelper.Serialize(result);

@@ -17,8 +17,6 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 		Task<AccountSummary> GetAccountSummaryAsync(string email, int idContact);
 
-		Task<Tuple<IEnumerable<Dictionary<string, string>>, long>> GetFilteredListingsAsync(int idWebsite, decimal? minPrice, decimal? maxPrice, int? bedrooms, int? bathrooms, IEnumerable<long> refinements, IEnumerable<string> attributes, int recordsFrom, int recordsTo);
-
 		Task<MarketPulseData> GetMarketPulseDataAsync(string addrZip);
 
 		Task<int> CreatePocketListingAsync(string listingInfo, string zipCode, string address, string addrDisplay, string city, string state, string country, string channel);
@@ -49,6 +47,6 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 		Task<ListingES> GetListingByIdMLSAsync(string IdMLS, PipelineType PipelineInfo = PipelineType.ActiveListings);
 
-		Task<IEnumerable<ListingES>> GetFilteredListingsAsync();
+		Task<IEnumerable<ListingES>> GetFilteredListingsAsync(Dictionary<string, object> filters, bool showOnlyBrokersListings = false, bool filterByIdAgent = false, bool recentSalesListings = false, PipelineType PipelineInfo = PipelineType.ActiveListings);
 	}
 }

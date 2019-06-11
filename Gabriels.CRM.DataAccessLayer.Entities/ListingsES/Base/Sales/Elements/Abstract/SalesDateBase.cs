@@ -6,9 +6,9 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Base.Sales.Elements.A
     public abstract class SalesDateBase
     {
         [JsonProperty("added")]
-        public DateTime Added { get; set; }
+        public DateTime? Added { get; set; }
 
         [JsonProperty("lastUpdated")]
-        public DateTime LastUpdated { get; set; }
+        public DateTime? LastUpdated { get; set; }
     }
 }

@@ -16,8 +16,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Listings
 
 		Task<AccountSummaryInfo> GetListingsSummaryAsync(string email, int idContact, int idWebsite);
 
-		Task<Tuple<IEnumerable<Dictionary<string, string>>, long>> GetFilteredListingsAsync(int idWebsite, decimal? minPrice, decimal? maxPrice, int? bedrooms, int? bathrooms, IEnumerable<long> refinements, IEnumerable<string> attributes, int recordsFrom, int recordsTo);
-
 		Task<Tuple<IEnumerable<Dictionary<string, string>>, long>> GetMatchedListingsAsync(int idWebsite, decimal? minPrice, decimal? maxPrice, int? bedrooms, int? bathrooms, IEnumerable<long> refinements, IEnumerable<string> attributes, int recordsFrom, int recordsTo);
 
 		Task<MarketPulseDataInfo> GetMarketPulseDataAsync(string zipcode, int idWebsite, int idAppUser);
@@ -55,13 +53,11 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Listings
 		Task<Tuple<IEnumerable<ListingESInfo>, int>> GetFilteredListingsAsync(
 														int idAccountGroup,
 														int idWebsite,
-														int idAccount,
-														string idAgent,
-														Dictionary<string, object> fields,
+														Dictionary<string, object> filters,
 														int recordsFrom,
-														int? size,
+														int size,
 														string orderBy,
-														bool orderAscending);
-
+														bool orderAscending,
+														int elasticSearchType);
 	}
 }

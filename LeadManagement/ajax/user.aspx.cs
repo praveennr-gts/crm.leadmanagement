@@ -8,6 +8,7 @@ using System.Web.UI;
 using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.Contacts;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.BusinessLayer.Listings;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.ContextDataProvider;
 using Gabriels.CRM.Common.Logging;
@@ -23,8 +24,9 @@ namespace LeadManagement.Includes.ajax
 		public IContactsBL ContactsBL { get; set; }
 	    public IApplicationUserProvider ApplicationUserProvider { get; set; }
 		public IDynamicDataProviderFactory DynamicDataProviderFactory { get; set; }
+		public IListingsBL ListingsBL { get; set; }
 
-	    protected void Page_Load(object Sender, EventArgs E)
+		protected void Page_Load(object Sender, EventArgs E)
         {
 			RegisterAsyncTask(new PageAsyncTask(async cancellationToken =>
 			{
@@ -866,7 +868,7 @@ namespace LeadManagement.Includes.ajax
 									renderData.Add("allselected", ActionParameters.GetString("allselected"));
 								}
 
-								Listing listing = ListingController.GetListingByIdMLS(ActionParameters.GetString("IdMLS"));
+								var listing = await ListingsBL.GetListingByIdMLSAsync(ActionParameters.GetString("IdMLS"));
 
 								renderData.Add("listing", listing);
 

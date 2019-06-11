@@ -134,7 +134,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 							var today = DateTime.Today;
 							if (src.Meta.Date.Added <= today)
 							{
-								return (today - src.Meta.Date.Added).Days;
+								return ((TimeSpan)(today - src.Meta.Date.Added)).Days + 1;
 							}
 						}
 
@@ -168,41 +168,38 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 						}
 						return false;
 					}))
-				.ForMember(dst => dst.Floorplans, map =>
-					map.ResolveUsing(src =>
-					{
-						var floorplans = new List<KeyValuePair<int, string>>();
-						if (src.Media != null && src.Media.Floorplans != null && src.Media.Floorplans.Length > 0)
-						{
-							floorplans.AddRange(src.Media.Floorplans.Where(p => !string.IsNullOrEmpty(p.Url)).Select((t, j) => new KeyValuePair<int, string>(j + 1, t.Url)));
-						}
-
-						return floorplans;
-					}))
-				.ForMember(dst => dst.GeoLatLng, map => map.ResolveUsing(src => src.Location != null && src.Location.Length > 0 ? string.Format("{0}{1}", src.Location[0], src.Location[1]) : string.Empty))
+				.ForMember(dst => dst.GeoLatLng, map => map.ResolveUsing(src => src.Location != null && src.Location.Length > 0 ? string.Format("{0},{1}", src.Location[1], src.Location[0]) : string.Empty))
 				.ForMember(dst => dst.IdAccount,
 					map => map.ResolveUsing(src =>
 					{
 						var accountItems = !string.IsNullOrEmpty(src.Account) ? src.Account.Split('/') : new string[] { };
-						if (accountItems.Length > 2)
+						if (accountItems.Length > 2 && int.TryParse(accountItems[2], out int idAccount))
 						{
-							return accountItems[2];
+							return idAccount;
 						}
-						return string.Empty;
+						return 0;
 					}))
 				.ForMember(dst => dst.IdAccountGroup,
 					map => map.ResolveUsing(src =>
 					{
 						var accountItems = !string.IsNullOrEmpty(src.Account) ? src.Account.Split('/') : new string[] { };
-						if (accountItems.Length > 0)
+						if (accountItems.Length > 0 && int.TryParse(accountItems[0], out int idAccountGroup))
 						{
-							return accountItems[0];
+							return idAccountGroup;
+						}
+						return 0;
+					}))
+
+				.ForMember(dst => dst.IdActiveListing,
+					map => map.ResolveUsing(src =>
+					{
+						var accountItems = !string.IsNullOrEmpty(src.Account) ? src.Account.Split('/') : new string[] { };
+						if (src.Meta != null && src.Meta.IdWeb != null && accountItems.Length > 2)
+						{
+							return string.Format("{0}-l-{1}-{2}", accountItems[1], accountItems[2], src.Meta.IdWeb);
 						}
 						return string.Empty;
 					}))
-
-				// ????
-				.ForMember(dst => dst.IdActiveListing, map => map.ResolveUsing(src => string.Empty))
 
 				.ForMember(dst => dst.IdAgents,
 					map => map.ResolveUsing(src =>
@@ -229,7 +226,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 				.ForMember(dst => dst.Inclusions,
 					map => map.ResolveUsing(src =>
 						src.Features != null && src.Features.PopularFeatures != null && src.Features.PopularFeatures.Length > 0
-							? string.Join("^", src.Features.PopularFeatures)
+							? string.Join(",", src.Features.PopularFeatures)
 							: string.Empty))
 				.ForMember(dst => dst.LotSizeDisplay,
 					map => map.ResolveUsing(src =>
@@ -257,6 +254,15 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 
 						return string.Empty;
 					}))
+				.ForMember(dst => dst.OpenHouse, map => map.ResolveUsing(src => new string[] { }))
+				.ForMember(dst => dst.OpenHouseDate, map => map.ResolveUsing(src => string.Empty))
+				.ForMember(dst => dst.OpenHouseDate2, map => map.ResolveUsing(src => string.Empty))
+				.ForMember(dst => dst.OpenHouseDate3, map => map.ResolveUsing(src => string.Empty))
+				.ForMember(dst => dst.OpenHouseDate4, map => map.ResolveUsing(src => string.Empty))
+				.ForMember(dst => dst.OpenHouseTime, map => map.ResolveUsing(src => string.Empty))
+				.ForMember(dst => dst.OpenHouseTime2, map => map.ResolveUsing(src => string.Empty))
+				.ForMember(dst => dst.OpenHouseTime3, map => map.ResolveUsing(src => string.Empty))
+				.ForMember(dst => dst.OpenHouseTime4, map => map.ResolveUsing(src => string.Empty))
 				.ForMember(dst => dst.OpenHousesFrom,
 					map => map.ResolveUsing(src =>
 					{
@@ -288,7 +294,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 
 						return photos;
 					}))
-				.ForMember(dst => dst.PhotosUrlEndcoded, map =>
+				.ForMember(dst => dst.PhotosUrlEncoded, map =>
 					map.ResolveUsing(src =>
 					{
 						var photos = new List<KeyValuePair<int, string>>();
@@ -308,7 +314,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 							var today = DateTime.Today;
 							if (src.Meta.Date.Added <= today)
 							{
-								daysOnMarket = (today - src.Meta.Date.Added).Days;
+								daysOnMarket = ((TimeSpan)(today - src.Meta.Date.Added)).Days + 1;
 							}
 						}
 
@@ -370,6 +376,16 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 						if (src.Media != null && !string.IsNullOrEmpty(src.Media.Thumbnail))
 						{
 							return src.Media.Thumbnail;
+						}
+
+						return string.Empty;
+					}))
+				.ForMember(dst => dst.PropertyWebsiteURL, map =>
+					map.ResolveUsing(src =>
+					{
+						if (src.Meta != null && !string.IsNullOrEmpty(src.Meta.Website))
+						{
+							return src.Meta.Website;
 						}
 
 						return string.Empty;

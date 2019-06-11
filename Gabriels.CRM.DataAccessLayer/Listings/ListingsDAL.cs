@@ -16,6 +16,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.Linq;
+using Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Listing.Elements;
 
 namespace Gabriels.CRM.DataAccessLayer.Listings
 {
@@ -37,11 +38,6 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 		public async Task<AccountSummaryInfo> GetListingsSummaryAsync(string email, int idContact, int idWebsite)
 		{
 			return await QueryFirstOrDefaultAsync<AccountSummaryInfo>("usp_CRM_GetListingsSummary", new { Email = email, IdContact = idContact, IdWebsite = idWebsite });
-		}
-
-		public async Task<Tuple<IEnumerable<Dictionary<string, string>>, long>> GetFilteredListingsAsync(int idWebsite, decimal? minPrice, decimal? maxPrice, int? bedrooms, int? bathrooms, IEnumerable<long> refinements, IEnumerable<string> attributes, int recordsFrom, int recordsTo)
-		{
-			return await GetEndecaFilteredListingsAsync(idWebsite, minPrice, maxPrice, bedrooms, bathrooms, refinements, attributes, recordsFrom, recordsTo);
 		}
 
 		public async Task<Tuple<IEnumerable<Dictionary<string, string>>, long>> GetMatchedListingsAsync(int idWebsite, decimal? minPrice, decimal? maxPrice, int? bedrooms, int? bathrooms, IEnumerable<long> refinements, IEnumerable<string> attributes, int recordsFrom, int recordsTo)
@@ -136,6 +132,11 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 
 		public async Task<ListingESInfo> GetListingByIdMLSAsync(int idAccountGroup, int idWebsite, string idMLS, int elasticSearchType)
 		{
+			if (!Enum.IsDefined(typeof(Entities.Enums.ElasticSearchType), elasticSearchType))
+			{
+				return null;
+			}
+
 			var queryContainer = _listingSearchFilterProvider.GetIdClientFilter(idAccountGroup, idWebsite) && _listingSearchFilterProvider.GetIdMLSFilter(idMLS);
 
 
@@ -227,83 +228,198 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 		public async Task<Tuple<IEnumerable<ListingESInfo>, int>> GetFilteredListingsAsync(
 														int idAccountGroup,
 														int idWebsite,
-														int idAccount,
-														string idAgent,
-														Dictionary<string, object> fields,
+														Dictionary<string, object> filters,
 														int recordsFrom,
-														int? size,
+														int size,
 														string orderBy,
-														bool orderAscending)
+														bool orderAscending,
+														int elasticSearchType)
 		{
+
+
+			//fields.Add("lotAcreageValue", 0.25);
+			//fields.Add("lotAcreageOperation", NumericRangeOperations.GreaterThanOrEquals);
+			//fields.Add("customFilters", new[] { 1, 2, 3, 4 });
+
+			//queryContainer = queryContainer && _listingSearchFilterProvider.GetLotAcreageFilter((double)fields["lotAcreageValue"], fields["lotAcreageOperation"].ToString());
+
+			//queryContainer = queryContainer && _listingSearchFilterProvider.GetPetPoliciesFilter(new[] { "No Pets" });
+
+			//queryContainer = queryContainer && _listingSearchFilterProvider.GetPropertyTypesFilter(new[] { "Single Family Home" });
+
+			//queryContainer = queryContainer && _listingSearchFilterProvider.GetCountiesFilter(new[] { "Fulton County", "Dekalb County" });
+
+			//queryContainer = queryContainer && _listingSearchFilterProvider.GetLocationsFilter(new[] { "United States", "Georgia, USA", "Atlanta, GA, USA", "Midtown, Atlanta, GA, USA", "Dekalb County, GA, USA", "30342, Atlanta, GA, USA" });
+
+			//queryContainer = queryContainer && _listingSearchFilterProvider.GetPriceFilter(100, 5000000);
+
+			//queryContainer = queryContainer && _listingSearchFilterProvider.GetSqFeetFilter(100, 5000000);
+
+			//queryContainer = queryContainer && _listingSearchFilterProvider.GetBedsFilter(2);
+
+			//queryContainer = queryContainer && _listingSearchFilterProvider.GetBathsFilter(2);
+
+			//queryContainer = queryContainer && _listingSearchFilterProvider.GetKeywordFilter("Monroe NE Drive", "keyword");
+
+			//var customFiltersInt = Array.ConvertAll((int[])fields["customFilters"], Convert.ToInt32);
+			//var customFilters = customFiltersInt.Where(val => Enum.IsDefined(typeof(CustomFilter), val)).Select(filter => (CustomFilter)filter);
+			//queryContainer = queryContainer && _listingSearchFilterProvider.GetCustomFiltersFilter(customFilters);
+
+			//queryContainer = queryContainer && _listingSearchFilterProvider.GetLoadedDaysAgoFilter(12);
+
+			//queryContainer = queryContainer && _listingSearchFilterProvider.GetIdMLSFilter("40864022");
+
+			//queryContainer = queryContainer && _listingSearchFilterProvider.GetStreetFilter("1876 Countrywood Court");
+
+
+
+			if (!Enum.IsDefined(typeof(Entities.Enums.ElasticSearchType), elasticSearchType))
+			{
+				return null;
+			}
+
+			var queryContainer = _listingSearchFilterProvider.GetIdClientFilter(idAccountGroup, idWebsite);
+
+			if (filters.ContainsKey("idbrokerpartial"))
+			{
+				queryContainer = queryContainer && _listingSearchFilterProvider.GetShowOnlyBrokersFilter(filters["idbrokerpartial"].ToString());
+			}
+
+			if (filters.ContainsKey("agent"))
+			{
+				var idAgent = filters["agent"].ToString();
+				if (!string.IsNullOrEmpty(idAgent))
+				{
+					queryContainer = queryContainer && _listingSearchFilterProvider.GetIdAgentFilter(idAgent);
+				}
+			}
+
+			if (filters.ContainsKey("type"))
+			{
+				var type = filters["type"].ToString();
+				if (!string.IsNullOrEmpty(type))
+				{
+					queryContainer = queryContainer && _listingSearchFilterProvider.GetChannelFilter(type);
+				}
+			}
+
+			if (filters.ContainsKey("idlistings"))
+			{
+				var idListings = filters["idlistings"].ToString();
+				if (!string.IsNullOrEmpty(idListings))
+				{
+					queryContainer = queryContainer && _listingSearchFilterProvider.GetIdWebArrayFilter(idListings.Split(',').Select(l => l.Trim()).ToArray());
+				}
+			}
+
+			if (filters.ContainsKey("openhouse"))
+			{
+				var oh = filters["openhouse"].ToString();
+				if (!string.IsNullOrEmpty(oh))
+				{
+					queryContainer = queryContainer && _listingSearchFilterProvider.GetStatusFlagsFilter(new[] { StatusFlagKeys.OpenHouse });
+				}
+			}
+
+			if (filters.ContainsKey("datasourcetype"))
+			{
+				var dst = filters["datasourcetype"].ToString();
+				if (!string.IsNullOrEmpty(dst))
+				{
+					queryContainer = queryContainer && _listingSearchFilterProvider.GetDataSourceTypeFilter(dst);
+				}
+			}
+
+			if (filters.ContainsKey("parking"))
+			{
+				var parking = filters["parking"].ToString();
+				if (!string.IsNullOrEmpty(parking))
+				{
+					queryContainer = queryContainer && _listingSearchFilterProvider.GetParkingTypesFilter(parking.Split(',').Select(l => l.Trim()).ToArray());
+				}
+			}
+
+
+
+
+			var searchDescriptor = new SearchDescriptor<ListingESInfo>().From(recordsFrom).Size(size)
+										.Source(s => s
+											.Includes(i => i
+												.Fields(
+													f => f.Account,
+
+													f => f.Addresses[0].City,
+													f => f.Addresses[0].Country,
+													f => f.Addresses[0].CountryISO3,
+													f => f.Addresses[0].Neighborhood,
+													f => f.Addresses[0].State,
+													f => f.Addresses[0].StateAbbreviation,
+													f => f.Addresses[0].Street,
+													f => f.Addresses[0].StreetDisplay,
+													f => f.Addresses[0].Subdivision,
+													f => f.Addresses[0].Zip,
+
+													f => f.Advertiser.Name,
+
+													f => f.Agents.Select(a => a.Id),
+													f => f.Agents.Select(a => a.Name),
+													f => f.Agents.Select(a => a.Contact.Email),
+
+													f => f.Broker.Id,
+
+													f => f.BuildingOrCommunity.UnitId,
+
+													f => f.Description.Details.Full,
+													f => f.Description.Details.Excerpt,
+													f => f.Description.Details.Alternative,
+
+													f => f.Features.Baths.Full,
+													f => f.Features.Baths.Partial,
+													f => f.Features.Bedrooms,
+													f => f.Features.BuiltYear,
+													f => f.Features.ParkingTypes,
+													f => f.Features.PropertyType,
+													f => f.Features.PopularFeatures,
+													f => f.Features.DescriptionTypes,
+
+													f => f.Location,
+
+													f => f.Media.Thumbnail,
+													f => f.Media.Photos,
+													f => f.Media.Floorplans,
+													f => f.Media.VideoTour,
+													f => f.Media.VirtualTour,
+
+													f => f.Meta.MarketStatus,
+													f => f.Meta.Type,
+													f => f.Meta.IdWeb,
+													f => f.Meta.IdMLS,
+													f => f.Meta.Website,
+													f => f.Meta.Date.Added,
+													f => f.Meta.Date.LastUpdated,
+
+													f => f.OpenHouses,
+
+													f => f.Price,
+
+													f => f.Size.Interior.Imperial,
+													f => f.Size.Lot.Imperial
+												)
+										)
+									)
+			.Query(query => queryContainer);
+
+			var elasticClient = GetElasticClient((Entities.Enums.ElasticSearchType)elasticSearchType);
 			try
 			{
-				var queryContainer = new QueryContainer();
-				//queryContainer = queryContainer && _listingSearchFilterProvider.GetAccountFilter(idAccountGroup, idWebsite, idAccount);
+				var result = await elasticClient.SearchAsync<ListingESInfo>(search => searchDescriptor);
 
-				//queryContainer = queryContainer && _listingSearchFilterProvider.GetIdAgentFilter(idAgent);
-
-				//queryContainer = queryContainer && _listingSearchFilterProvider.GetShowOnlyBrokersFilter(fields["idBrokerPartial"].ToString());
-
-				//queryContainer = queryContainer && _listingSearchFilterProvider.GetChannelFilter(fields["type"].ToString());
-
-				//queryContainer = queryContainer && _listingSearchFilterProvider.GetIdWebArrayFilter(Array.ConvertAll((object[])fields["ids"], Convert.ToString));
-
-				//queryContainer = queryContainer && _listingSearchFilterProvider.GetStatusFlagsFilter(new[] { StatusFlagKeys.OpenHouse });
-
-				//queryContainer = queryContainer && _listingSearchFilterProvider.GetDataSourceTypeFilter("Broker Listings");
-
-				//queryContainer = queryContainer && _listingSearchFilterProvider.GetParkingTypesFilter(new[] { "2 Car Garage" });
-
-				//queryContainer = queryContainer && _listingSearchFilterProvider.GetLotAcreageFilter((double)fields["lotAcreageValue"], fields["lotAcreageOperation"].ToString());
-
-				//queryContainer = queryContainer && _listingSearchFilterProvider.GetPetPoliciesFilter(new[] { "No Pets" });
-
-				//queryContainer = queryContainer && _listingSearchFilterProvider.GetPropertyTypesFilter(new[] { "Single Family Home" });
-
-				//queryContainer = queryContainer && _listingSearchFilterProvider.GetCountiesFilter(new[] { "Fulton County", "Dekalb County" });
-
-				//queryContainer = queryContainer && _listingSearchFilterProvider.GetLocationsFilter(new[] { "United States", "Georgia, USA", "Atlanta, GA, USA", "Midtown, Atlanta, GA, USA", "Dekalb County, GA, USA", "30342, Atlanta, GA, USA" });
-
-				//queryContainer = queryContainer && _listingSearchFilterProvider.GetPriceFilter(100, 5000000);
-
-				//queryContainer = queryContainer && _listingSearchFilterProvider.GetSqFeetFilter(100, 5000000);
-
-				//queryContainer = queryContainer && _listingSearchFilterProvider.GetBedsFilter(2);
-
-				//queryContainer = queryContainer && _listingSearchFilterProvider.GetBathsFilter(2);
-
-				//queryContainer = queryContainer && _listingSearchFilterProvider.GetKeywordFilter("Monroe NE Drive", "keyword");
-
-				//var customFiltersInt = Array.ConvertAll((int[])fields["customFilters"], Convert.ToInt32);
-				//var customFilters = customFiltersInt.Where(val => Enum.IsDefined(typeof(CustomFilter), val)).Select(filter => (CustomFilter)filter);
-				//queryContainer = queryContainer && _listingSearchFilterProvider.GetCustomFiltersFilter(customFilters);
-
-				//queryContainer = queryContainer && _listingSearchFilterProvider.GetLoadedDaysAgoFilter(12);
-
-				//queryContainer = queryContainer && _listingSearchFilterProvider.GetIdMLSFilter("40864022");
-
-				queryContainer = queryContainer && _listingSearchFilterProvider.GetStreetFilter("1876 Countrywood Court");
-
-
-
-				var searchDescriptor = new SearchDescriptor<ListingESInfo>().From(recordsFrom).Size(size.HasValue ? size : 15).Query(query => queryContainer);
-
-				var elasticClient = GetElasticClient(Entities.Enums.ElasticSearchType.Listings);
-				try
+				if (!result.IsValid)
 				{
-					var result = await elasticClient.SearchAsync<ListingESInfo>(search => searchDescriptor);
+					throw new CRMException(result.DebugInformation, result.OriginalException);
+				}
 
-					if (!result.IsValid)
-					{
-						throw new CRMException(result.DebugInformation, result.OriginalException);
-					}
-				
-					return new Tuple<IEnumerable<ListingESInfo>, int>(result.Documents, (int)result.Total);
-				}
-				catch (Exception ex)
-				{
-					throw new CRMException(ex);
-				}
+				return new Tuple<IEnumerable<ListingESInfo>, int>(result.Documents, (int)result.Total);
 			}
 			catch (Exception ex)
 			{

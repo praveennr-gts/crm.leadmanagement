@@ -60,6 +60,8 @@ namespace Gabriels.CRM.DataAccessLayer.Base.Configuration.ElasticSearch
 					return ElasticSearchConfigurationInformation.Alias_Listings;
 				case ElasticSearchType.ExpiredListings:
 					return ElasticSearchConfigurationInformation.Alias_ExpiredListings;
+				case ElasticSearchType.Rentals:
+					return ElasticSearchConfigurationInformation.Alias_Rentals;
 				default:
 					return ElasticSearchConfigurationInformation.Alias_Contacts;
 			}
@@ -73,6 +75,8 @@ namespace Gabriels.CRM.DataAccessLayer.Base.Configuration.ElasticSearch
 					return ElasticSearchConfigurationInformation.Uri_Listings;
 				case ElasticSearchType.ExpiredListings:
 					return ElasticSearchConfigurationInformation.Uri_ExpiredListings;
+				case ElasticSearchType.Rentals:
+					return ElasticSearchConfigurationInformation.Uri_Rentals;
 				default:
 					return ElasticSearchConfigurationInformation.Uri_Contacts;
 			}

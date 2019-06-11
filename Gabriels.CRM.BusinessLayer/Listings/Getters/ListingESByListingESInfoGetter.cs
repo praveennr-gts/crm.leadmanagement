@@ -114,7 +114,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Getters
 			if (listingES.Photos.Count >= NoOfPhotos)
 			{
 				listingES.Photos = listingES.Photos.Take(NoOfPhotos).ToList();
-				listingES.PhotosUrlEndcoded = listingES.PhotosUrlEndcoded.Take(NoOfPhotos).ToList();
+				listingES.PhotosUrlEncoded = listingES.PhotosUrlEncoded.Take(NoOfPhotos).ToList();
 			}
 
 			return listingES;
