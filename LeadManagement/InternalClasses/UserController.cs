@@ -92,7 +92,6 @@ namespace Gabriels.CRM.LeadManagement
 		}
 		#endregion
 
-		[RequiresAuthentication]
         public static AppUserInfo UpdateAppUser(int IdAppUserPassed, bool Active, string Password, bool SendNotification)
         {
             var currentUser = AuthenticationManager.CurrentUser;
@@ -147,7 +146,6 @@ namespace Gabriels.CRM.LeadManagement
             return null;
         }
         
-        [RequiresAuthentication]
         public static string GetTempAuthenticationToken(int idAppUserPassed)
         {
 	        if (!AuthorizationManager.IsUserAuthorized(PermissionKey.ManageUsers)) return null;
@@ -176,7 +174,6 @@ namespace Gabriels.CRM.LeadManagement
             return null;
         }
 
-        [RequiresAuthentication]
         public static List<AppUserInfo> GetAppUsers()
         {
             var currentUser = AuthenticationManager.CurrentUser;
@@ -208,7 +205,6 @@ namespace Gabriels.CRM.LeadManagement
             return users;
         }
 
-        [RequiresAuthentication]
         public static SsoCredentials GetSSOLoginCredentials(SSOProvider ssoProvider)
         {
             var currentUser = AuthenticationManager.CurrentUser;            
@@ -241,7 +237,6 @@ namespace Gabriels.CRM.LeadManagement
 
             return new SsoCredentials();
         }
-        [RequiresAuthentication]
         public static List<KeyValuePair<string, int>> GetLeadType()
         {
             var currentUser = AuthenticationManager.CurrentUser;
@@ -253,7 +248,6 @@ namespace Gabriels.CRM.LeadManagement
 
         }
 
-        [RequiresAuthentication]
         public static List<AgentInfo> GetAgents()
         {
             var currentUser = AuthenticationManager.CurrentUser;
@@ -263,7 +257,6 @@ namespace Gabriels.CRM.LeadManagement
             string IdAgent = currentUser.IdAgent;
             return GetDbAgents(IdAgent, IdAccountGroup, IdAccount);
         }
-        [RequiresAuthentication]
         public static List<AgentInfo> GetBrokerAgents()
         {
             var currentUser = AuthenticationManager.CurrentUser;
@@ -272,7 +265,6 @@ namespace Gabriels.CRM.LeadManagement
             return GetDbAgents(null, IdAccountGroup, IdAccount);
         }
 
-		[RequiresAuthentication]
 		public static List<AgentInfo> GetAgentsWithUserAccounts()
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
@@ -281,7 +273,6 @@ namespace Gabriels.CRM.LeadManagement
 			return GetDbAgents(null, IdAccountGroup, IdAccount, false, 10, false);
 		}
 
-		[RequiresAuthentication]
         public static List<AgentInfo> GetRegisteredAgents()
         {
             var currentUser = AuthenticationManager.CurrentUser;
@@ -290,7 +281,6 @@ namespace Gabriels.CRM.LeadManagement
             string IdAgent = currentUser.IdAgent;
             return GetDbAgents(IdAgent, IdAccountGroup, IdAccount, (currentUser.RecordType != RecordType.Agent));
         }
-        [RequiresAuthentication]
         public static List<Dictionary<string, object>> GetDBAgentsAllFields()
         {
             var currentUser = AuthenticationManager.CurrentUser;
@@ -329,7 +319,6 @@ namespace Gabriels.CRM.LeadManagement
 
             return agents;
         }
-        [RequiresAuthentication]
         public static List<OfficeInfo> GetOffices()
         {
             var currentUser = AuthenticationManager.CurrentUser;
@@ -359,7 +348,6 @@ namespace Gabriels.CRM.LeadManagement
             return offices;
         }
 
-        [RequiresAuthentication]
         public static string GetAgentCMSWebsiteUrl()
         {
             var currentUser = AuthenticationManager.CurrentUser;
@@ -411,7 +399,6 @@ namespace Gabriels.CRM.LeadManagement
             return null;
         }
 
-        [RequiresAuthentication]
         public static bool AppendAgentBlogLog(string idAgentPassed, string websiteUrl, string username, string password)
         {
             var currentUser = AuthenticationManager.CurrentUser;
@@ -442,7 +429,6 @@ namespace Gabriels.CRM.LeadManagement
             return false;
         }
 
-        [RequiresAuthentication]
         public static AgentBlog GetAgentBlog(int idAppUserPassed)
         {
             //we will override the parameter with curLoginUser IdUser if it is Agent
@@ -479,7 +465,6 @@ namespace Gabriels.CRM.LeadManagement
             
         }
 
-        [RequiresAuthentication]
         public static Dictionary<string, object> GetRenderContext()
         {
             var currentUser = AuthenticationManager.CurrentUser;
@@ -511,7 +496,6 @@ namespace Gabriels.CRM.LeadManagement
 
             return renderContext;
         }
-        [RequiresAuthentication]
         public static string GetPropertyWebsiteURL()
         {
 
@@ -547,7 +531,6 @@ namespace Gabriels.CRM.LeadManagement
             return url;
         }
 
-        [RequiresAuthentication]
         public static Dictionary<string, List<KeyValuePair<string, string>>> GetSearchFilters()
         {
             var currentUser = AuthenticationManager.CurrentUser;

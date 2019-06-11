@@ -11,7 +11,6 @@ namespace Gabriels.CRM.LeadManagement
     public static class ServiceProviderController
     {
         #region Get ServiceProviders/ ServiceProvider Categories
-        [RequiresAuthentication]
         public static ServiceProvider GetServiceProvider(int IdServiceProvider)
         {
 
@@ -45,7 +44,6 @@ namespace Gabriels.CRM.LeadManagement
             return null;
         }
 
-        [RequiresAuthentication]
         public static List<ServiceProvider> GetServiceProviders(int? IdServiceProviderCategory = null)
         {
             var currentUser = AuthenticationManager.CurrentUser;
@@ -79,7 +77,6 @@ namespace Gabriels.CRM.LeadManagement
             return providers;
 
         }
-        [RequiresAuthentication]
 
         public static List<KeyValuePair<int, string>> GetServiceProviderCategories()
         {
@@ -115,7 +112,6 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Add Service Provider
-        [RequiresAuthentication]
         public static KeyValuePair<int, string> AddServiceProvider(int IdServiceProviderCategory,
                                         string Name,
                                         string Email,
@@ -160,7 +156,6 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Update ServiceProvider
-        [RequiresAuthentication]
         public static bool UpdateServiceProvider(int IdServiceProvider, 
                                         int IdServiceProviderCategory,
                                         string Name,
@@ -235,7 +230,6 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Review
-        [RequiresAuthentication]
         public static bool ReviewServiceProvider(int IdServiceProvider, int Rating, string Comments)
         {
             var currentUser = AuthenticationManager.CurrentUser;

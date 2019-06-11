@@ -22,7 +22,6 @@ namespace LeadManagement.InternalClasses
 
 
         #region GetQuickSearchResult
-        [RequiresAuthentication]
         public static List<QuickSearchResult> GetQuickSearchResult(string Term)
 		{
             var currentUser = AuthenticationManager.CurrentUser;           
@@ -57,7 +56,6 @@ namespace LeadManagement.InternalClasses
 
 
         #region GetContactContext
-        [RequiresAuthentication]
         public static Dictionary<string, object> GetContactContext(string IdContact, bool? IncludeCompanyDetails = null)
 		{
             var currentUser = AuthenticationManager.CurrentUser;
@@ -101,7 +99,6 @@ namespace LeadManagement.InternalClasses
 
         #region GetContacts
 
-        [RequiresAuthentication]
         public static FilteredTableSearchResult GetCustomerLeads(string IdAgent = null)
         {
             // init return values
@@ -153,7 +150,6 @@ namespace LeadManagement.InternalClasses
         #endregion
 		
 		#region GetContactTagsCount
-        [RequiresAuthentication]
         public static List<KeyValuePair<string, int>> GetContactTagsCount()
 		{
             var currentUser = AuthenticationManager.CurrentUser;            
@@ -194,7 +190,6 @@ namespace LeadManagement.InternalClasses
         #endregion
         
         #region AddShowingAgent
-        [RequiresAuthentication]
         public static int AddShowingAgent(string Name, string Email, string Phone, string ExtraInfo)
 		{
             var currentUser = AuthenticationManager.CurrentUser;

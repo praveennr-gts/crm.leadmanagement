@@ -13,7 +13,6 @@ namespace Gabriels.CRM.LeadManagement
     {
 
         #region Create
-        [RequiresAuthentication]
         public static int CreateTeam(string Name, string Description, string IdAgentList, string IdAgentTeamLeaderList)
         {
             var currentUser = AuthenticationManager.CurrentUser;
@@ -49,7 +48,6 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Get 
-        [RequiresAuthentication]
         public static List<Team> GetAgentTeams()
         {
             var currentUser = AuthenticationManager.CurrentUser;

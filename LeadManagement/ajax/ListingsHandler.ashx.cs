@@ -196,7 +196,7 @@ namespace LeadManagement.ajax
 
 						return new ProcessActionResult
 						{
-							Status = listingImpressions.Impressions.Any() || listingImpressions.LeadData.Any(),
+							Status = true,
 							Data = new
 							{
 								listingImpressionsReportData = listingImpressions

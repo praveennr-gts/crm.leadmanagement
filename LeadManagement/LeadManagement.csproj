@@ -443,7 +443,6 @@
     <Compile Include="InternalClasses\AETask.cs" />
     <Compile Include="InternalClasses\AODAssistant.cs" />
     <Compile Include="InternalClasses\AODTask.cs" />
-    <Compile Include="InternalClasses\Attributes\RequiresAuthenticationAttribute.cs" />
     <Compile Include="InternalClasses\AQProjectTaskController.cs" />
     <Compile Include="InternalClasses\FilteredTableSearchResult.cs" />
     <Compile Include="InternalClasses\FormController.cs" />
@@ -479,7 +478,6 @@
     <Compile Include="InternalClasses\GTSCustomerLaunchStatus.cs" />
     <Compile Include="InternalClasses\ListingDocument.cs" />
     <Compile Include="InternalClasses\ListingDocumentController.cs" />
-    <Compile Include="InternalClasses\ListingImpressionsReportData.cs" />
     <Compile Include="InternalClasses\ListingNote.cs" />
     <Compile Include="InternalClasses\MassEmail.cs" />
     <Compile Include="InternalClasses\MessageCenterController.cs" />

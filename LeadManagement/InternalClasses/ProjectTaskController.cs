@@ -22,7 +22,6 @@ namespace Gabriels.CRM.LeadManagement
 	    #endregion
 
         #region GetTaskTransitions
-        [RequiresAuthentication]
         public static List<TaskTransition> GetTaskTransitions(int IdTask, string View)
         {
 			AuthorizationManager.UserHasPermissions(new[] { PermissionKey.PmpTaskAdmin });
@@ -53,7 +52,6 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region GetProjectTasks
-        [RequiresAuthentication]
         public static List<ProjectTask> GetProjectTasks( int? IdTasTypeGroup, string IdTaskType = null, string IdListing = null, int? Status = null, bool? ExcludeClosedTasks = false)
         {
             var currentUser = AuthenticationManager.CurrentUser;
@@ -124,7 +122,6 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region AddProjectTaskS (multiple tasks added)
-        [RequiresAuthentication]
         public static List<int> AddProjectTasks(List<ProjectTask> Tasks ) {
            try
             {
@@ -180,7 +177,6 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region AddProjectTask
-        [RequiresAuthentication]
         public static int AddProjectTask(string IdListing, 
                                             string Address,                                           
                                             string Title, 
@@ -241,7 +237,6 @@ namespace Gabriels.CRM.LeadManagement
 
         //are we using update ?
         #region Update Project 
-        [RequiresAuthentication]
         public static bool UpdateProjectTask(int idTask, 
                                              string IdAgent,
                                              string IdListing,
@@ -288,7 +283,6 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Delete Project 
-        [RequiresAuthentication]
         public static string DeleteProjectTask(int idTask)
         {
             var currentUser = AuthenticationManager.CurrentUser;
@@ -325,7 +319,6 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Project Task Detail
-        [RequiresAuthentication]
         public static ProjectTask GetProjectTaskDetail(int IdTask)
         {
 			AuthorizationManager.UserHasPermissions(new[] { PermissionKey.PmpTaskAdmin, PermissionKey.ViewPmpTask });
@@ -359,7 +352,6 @@ namespace Gabriels.CRM.LeadManagement
             return null;
             
         }
-        [RequiresAuthentication]
         public static List<ProjectSubmission> GetProjectSubmissions(int IdTask, int? IsFinal = null)
         {
 			AuthorizationManager.UserHasPermissions(new[] { PermissionKey.PmpTaskAdmin, PermissionKey.ViewPmpTask });
@@ -397,7 +389,6 @@ namespace Gabriels.CRM.LeadManagement
         }
         #endregion
         #region DeleteProjectAttachments
-        [RequiresAuthentication]
         public static bool DeleteProjectAttachments(int IdTask, int? IdSubmission, string IdAttachments = null, int DeleteType = 3)
         {
             var currentUser = AuthenticationManager.CurrentUser;
@@ -431,7 +422,6 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region AddProjectSubmission
-        [RequiresAuthentication]
         public static int  AddProjectSubmission(int IdTask, string Comments, string AttachmentUrl = null, string AttachmentName = null, int? TriggerNotifications = null,  int? IsFinal = null)
         {
 
@@ -483,7 +473,6 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region UpdateProjectSubmission
-        [RequiresAuthentication]
         public static bool UpdateProjectSubmission(int IdSubmission, string Comments)
         {
             var currentUser = AuthenticationManager.CurrentUser;
@@ -543,7 +532,6 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region TransitionTask
-        [RequiresAuthentication]
         public static bool TransitionTask(int IdTask, 
                                         int IdTransition, 
                                         int? IdAssignee = null)      
@@ -586,7 +574,6 @@ namespace Gabriels.CRM.LeadManagement
         //usp_Project_GetTaskStatuses 252
 
         #region GetProjectStatus
-        [RequiresAuthentication]
         public static List<KeyValuePair<int, string>> GetProjectStatus(string IdTaskType = null)
         {
 			AuthorizationManager.UserHasPermissions(new[] { PermissionKey.PmpTaskAdmin });
@@ -683,7 +670,6 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region CompleteAEProject
-        [RequiresAuthentication]
         public static bool CompleteAEProject(int IdTask,
             int IdTransition,
             string Comments,
@@ -866,7 +852,6 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region AddAEProjectTask
-        [RequiresAuthentication]
         public static int AddAEProjectTask(string IdAgent,
                                             string IdListing,
                                             string Address,                                            
@@ -917,7 +902,6 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region GetAEAppUsers
-        [RequiresAuthentication]
         public static List<AppUserInfo> GetAEAppUsers()
         {
             var currentUser = AuthenticationManager.CurrentUser;
@@ -952,7 +936,6 @@ namespace Gabriels.CRM.LeadManagement
 
         //methods related to AOD Tasks 
         #region GetAvailableAssistants
-        [RequiresAuthentication]
         public static List<AODAssistant> GetAvailableAssistants(List<AODTaskRequest> taskRequests)
         {
             DataTable tr = LeadManagementHelper.ConvertToDataTable(taskRequests);
@@ -984,7 +967,6 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region GetAllAssistantsAvailability
-        [RequiresAuthentication]
         public static List<KeyValuePair<int, string>> GetAllAssistants()
         {
 			if (!AuthorizationManager.IsUserAuthorized(PermissionKey.ViewCalendar)) return new List<KeyValuePair<int, string>>();
@@ -1009,7 +991,6 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region GetAllAssistantsAvailability
-        [RequiresAuthentication]
 		public static List<AODAssistantAvailability> GetAssistantAvailabilityCalendarAdminView()
         {
 			if (!AuthorizationManager.IsUserAuthorized(PermissionKey.ViewCalendar)) return new List<AODAssistantAvailability>();
@@ -1064,7 +1045,6 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region GetAODTaskType
-        [RequiresAuthentication]
         public static List<AODTaskType> GetAODTaskType()
         {
             var currentUser = AuthenticationManager.CurrentUser;
@@ -1095,7 +1075,6 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region AODAssistantAvailabilityCalendar
-        [RequiresAuthentication]
         public static List<AODAssistantAvailability> AODAssistantAvailabilityCalendar()
         {
             var currentUser = AuthenticationManager.CurrentUser;
@@ -1129,7 +1108,6 @@ namespace Gabriels.CRM.LeadManagement
 
 
         #region AddAvailability
-        [RequiresAuthentication]
         public static bool AddAssistantAvailability(int IsRepeat, int RepeatType, string StartDateTime, string EndDateTime, int AvailabilityType)
         {
             var currentUser = AuthenticationManager.CurrentUser;
@@ -1278,7 +1256,6 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region RejectAODTask  
-        [RequiresAuthentication]
         public static bool RejectAODTask(int IdTask)
         {
             var currentUser = AuthenticationManager.CurrentUser;

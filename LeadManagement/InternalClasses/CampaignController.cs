@@ -20,7 +20,6 @@ namespace Gabriels.CRM.LeadManagement
 
 	    #endregion
 
-        [RequiresAuthentication]
         public static QueueDripEmailPending GetQueueDripEmailPending(int IdCampaign)
         {
 			if (!AuthorizationManager.IsUserAuthorized(PermissionKey.ViewMassEmailDetails))
@@ -147,7 +146,6 @@ namespace Gabriels.CRM.LeadManagement
         /// <param name="IdAgent"></param>
         /// <returns></returns>
         /// 
-        [RequiresAuthentication]
         public static List<ListingSearchCampaign> GetListingSearches()
         {
             var currentUser = AuthenticationManager.CurrentUser;
@@ -235,7 +233,6 @@ namespace Gabriels.CRM.LeadManagement
         /// <param name="IdCampaignType"></param>
         /// <returns></returns>
                
-        [RequiresAuthentication]
         public static List<DripMarketingWorkflow> GetDripMarketingWorkflows(int IdCampaignType)
         {
             var currentUser = AuthenticationManager.CurrentUser;
@@ -269,7 +266,6 @@ namespace Gabriels.CRM.LeadManagement
             return lstWorkflows;
 
         }
-        [RequiresAuthentication]
         public static DripMarketingWorkflow GetDripMarketingWorkflowById(int IdDripMarketingWorkflow)
         {
             var currentUser = AuthenticationManager.CurrentUser;
@@ -300,7 +296,6 @@ namespace Gabriels.CRM.LeadManagement
             return null;
 
         }
-        [RequiresAuthentication]
         public static List<DripMarketingCampaign> GetDripMarketingCampaigns()
         {
             var currentUser = AuthenticationManager.CurrentUser;
@@ -342,7 +337,6 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Get GetDripMarketingCampaigns By IdLead / By IdListing
-        [RequiresAuthentication]
         public static List<DripMarketingCampaign> GetDripMarketingCampaignsByIdLead(int IdLead)
         {
 
@@ -374,7 +368,6 @@ namespace Gabriels.CRM.LeadManagement
 
             return lstCampaigns;
         }
-        [RequiresAuthentication]
         public static List<DripMarketingCampaign> GetDripMarketingCampaignsByIdListing(string IdListing)
         {
             var currentUser = AuthenticationManager.CurrentUser;
@@ -406,7 +399,6 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Get Campaign / CampaignEmails By Id Campaign
-        [RequiresAuthentication]
         public static ListingSearchCampaign GetListingSearchById(int Id)
         {
 
@@ -662,7 +654,6 @@ namespace Gabriels.CRM.LeadManagement
             }
             return false;
         }
-        [RequiresAuthentication]
         public static bool AddDripMarketingCampaign(int IdContact, 
             int IdDripMarketingWorkflow,             
             string StartDate, 
@@ -708,7 +699,6 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Mass Email Campaign
-        [RequiresAuthentication]
         public static List<CampaignStats> GetMassEmailUserStatusDetail(int IdCampaign)
         {
             var currentUser = AuthenticationManager.CurrentUser;
@@ -736,7 +726,6 @@ namespace Gabriels.CRM.LeadManagement
 
             return userGroups;
         }
-        [RequiresAuthentication]
         public static int AddMassEmailCampaign(string CampaignName,int IdEmailTemplate,string PreviewEmailHTML, string PreviewEmailSubject, bool postToYapmo= false)
         {
 
@@ -815,7 +804,6 @@ namespace Gabriels.CRM.LeadManagement
 
             return new CampaignReciepientGroups(); 
         }
-        [RequiresAuthentication]
         public static int CreateDripMarketingWorkflow(string Name, 
             string Description, 
             int? IdDripMarketingWorkflowCopySource, 
@@ -856,7 +844,6 @@ namespace Gabriels.CRM.LeadManagement
             }
             return 0;
         }
-        [RequiresAuthentication]
         public static int CreateDripMarketingWorkflowTask(
             int IdDripMarketingWorkflow, 
             int TaskType, 
@@ -909,7 +896,6 @@ namespace Gabriels.CRM.LeadManagement
             }
             return 0;
         }
-        [RequiresAuthentication]
         public static bool UpdateDripMarketingWorkflowTask(           
            int IdDripMarketingWorkflow,
            int IdDripMarketingWorkflowTask,
@@ -987,7 +973,6 @@ namespace Gabriels.CRM.LeadManagement
 
             return tasks;
         }
-        [RequiresAuthentication]
         public static bool RemoveWorkflowTask(int IdDripMarketingWorkflowTask, int IdDripMarketingWorkflow)
         {
             var currentUser = AuthenticationManager.CurrentUser;
@@ -1012,7 +997,6 @@ namespace Gabriels.CRM.LeadManagement
             }
             return false;
         }
-        [RequiresAuthentication]
         public static bool RemoveWorkflow(int IdDripMarketingWorkflow)
         {
 
@@ -1039,7 +1023,6 @@ namespace Gabriels.CRM.LeadManagement
             return false;
         }
 
-        [RequiresAuthentication]
         public static bool UpdateDripMarketingWorkflow(int IdDripMarketingWorkflow, 
             string Name, 
             string Description,           

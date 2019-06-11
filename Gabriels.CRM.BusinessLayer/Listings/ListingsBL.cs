@@ -15,22 +15,23 @@ using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Configuration;
 using System.Globalization;
+using Gabriels.CRM.BusinessLayer.Listings.Getters;
 
 namespace Gabriels.CRM.BusinessLayer.Listings
 {
 	public class ListingsBL : BaseBL, IListingsBL
 	{
-		private const int NoOfPhotos = 6;
-
 		private readonly IListingsDAL _listingsDAL;
 		private readonly ITimeZoneBL _timeZoneBL;
 		private readonly IApplicationUserProvider _applicationUserProvider;
+		private readonly IListingESByListingESInfoGetter _listingESByListingESInfoGetter;
 
-		public ListingsBL(IListingsDAL listingsDAL, ITimeZoneBL timeZoneBL, IApplicationUserProvider applicationUserProvider)
+		public ListingsBL(IListingsDAL listingsDAL, ITimeZoneBL timeZoneBL, IApplicationUserProvider applicationUserProvider, IListingESByListingESInfoGetter listingESByListingESInfoGetter)
 		{
 			_listingsDAL = listingsDAL;
 			_timeZoneBL = timeZoneBL;
 			_applicationUserProvider = applicationUserProvider;
+			_listingESByListingESInfoGetter = listingESByListingESInfoGetter;
 		}
 
 		public async Task DeleteListingEmailTemplateByIdListingAndIdEmailTemplateAsync(string idListing, int idEmailTemplate)
@@ -179,7 +180,10 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var listingImpressionsReportDataItems = await _listingsDAL.GetlistingImpressionsReportDataAsync(user.IdAccountGroup, user.IdAccount, idListing, mode, startDate, endDate);
+			var shortIdListing = idListing.Split(new string[] { "-l-" }, StringSplitOptions.None)[1];
+			var idAccountListing = Convert.ToInt32(shortIdListing.Split(new string[] { "-" }, StringSplitOptions.None)[0]);
+
+			var listingImpressionsReportDataItems = await _listingsDAL.GetlistingImpressionsReportDataAsync(user.IdAccountGroup, idAccountListing, shortIdListing, mode, startDate, endDate);
 
 			var listingImpressions = listingImpressionsReportDataItems.Item1.OrderBy(rec => Convert.ToDateTime(rec.ReportDate));
 
@@ -190,9 +194,9 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 								ResultPageTotal = lg.Sum(r => r.ResultPageViews),
 								DetailPageTotal = lg.Sum(r => r.DetailsPageViews),
 								ClickThroughsTotal = lg.Sum(r => r.ClickThroughs),
-								SitesResultPageImpressions = lg.Select(r => new KeyValuePair<Website, int>(Mapper.Map<Website>(r.Website), r.ResultPageViews)),
-								SitesDetailPageImpressions = lg.Select(r => new KeyValuePair<Website, int>(Mapper.Map<Website>(r.Website), r.DetailsPageViews)),
-								SitesClickTroughs = lg.Select(r => new KeyValuePair<Website, double>(Mapper.Map<Website>(r.Website), Math.Round(r.ResultPageViews != 0 ? (r.ClickThroughs * 100.0) / r.ResultPageViews : 0, 2))),
+								SitesResultPageImpressions = new[] { new KeyValuePair<Website, int>(new Website(lg.First().IdWebsite, lg.First().WebsiteUrl, lg.First().WebsiteName), lg.First().ResultPageViews) },
+								SitesDetailPageImpressions = new[] { new KeyValuePair<Website, int>(new Website(lg.First().IdWebsite, lg.First().WebsiteUrl, lg.First().WebsiteName), lg.First().DetailsPageViews) },
+								SitesClickTroughs = new[] { new KeyValuePair<Website, double>(new Website(lg.First().IdWebsite, lg.First().WebsiteUrl, lg.First().WebsiteName), Math.Round(lg.First().ResultPageViews != 0 ? (lg.First().ClickThroughs * 100.0) / lg.First().ResultPageViews : 0, 2)) },
 								Date = lg.Select(r => r.ReportDate).FirstOrDefault()
 							}).ToArray();
 
@@ -214,10 +218,10 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 					ClickThroughsTotal = clickThroughsTotal,
 
-					ResultPageImpTotalRate = listingImpressionsByDate[i - 1].ResultPageTotal != 0
+					ResultPageImpTotalRate = prevImpressionsData.ResultPageTotal != 0
 												? Math.Round((impressionsData.ResultPageTotal - prevImpressionsData.ResultPageTotal) * 100.0 / prevImpressionsData.ResultPageTotal, 2)
 												: 100.0,
-					DetailPageImpTotalRate = listingImpressionsByDate[i - 1].DetailPageTotal != 0
+					DetailPageImpTotalRate = prevImpressionsData.DetailPageTotal != 0
 												? Math.Round((impressionsData.DetailPageTotal - prevImpressionsData.DetailPageTotal) * 100.0 / prevImpressionsData.DetailPageTotal, 2)
 												: 100.0,
 					ClickThroughsTotalRate = Math.Round((double)(impressionsData.ClickThroughsTotal - prevImpressionsData.ClickThroughsTotal), 2),
@@ -240,7 +244,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			{
 				ReportDates = listingImpressions.Select(r => r.ReportDate).Distinct(),
 
-				Sites = listingImpressions.Select(li => Convert.ToString(li.Website.WebsiteName)).Distinct(),
+				Sites = listingImpressions.Select(li => Convert.ToString(li.WebsiteName)).Distinct(),
 
 				LeadData = Mapper.Map<IEnumerable<ListingLead>>(listingImpressionsReportDataItems.Item2),
 
@@ -285,116 +289,14 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			var listingES  = new ListingES();
 			if (listingESInfo != null)
 			{
-				listingES = Mapper.Map<ListingES>(listingESInfo);
-
-				listingES.DateNewGTS = listingES.DateAdded > DateTime.MinValue
-											? _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(listingES.DateAdded, user.UTCOffsetMinutes), "M/d/yyyy")
-											: string.Empty;
-				listingES.DateNewSource = listingES.DateLastUpdated > DateTime.MinValue
-											? _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(listingES.DateLastUpdated, user.UTCOffsetMinutes), "M/d/yyyy")
-											: string.Empty;
-
-				if (string.IsNullOrEmpty(listingES.SeoURL) && !string.IsNullOrEmpty(website.WebsiteUrl))
-				{
-					listingES.SeoURL = string.Format("http://{0}/id/{1}", website.WebsiteUrl, listingES.IdListing);
-				}
-
-
-				if (listingES.OpenHousesFrom != null && listingES.OpenHousesFrom.Length > 0)
-				{
-					DateTime? openHouseDateFrom = null;
-					DateTime? openHouseDateTo = null;
-					for (var i = 0; i < 4; i++)
-					{
-						openHouseDateFrom = _timeZoneBL.ConvertToLocalDateTime(listingES.OpenHousesFrom[i], user.UTCOffsetMinutes);
-						openHouseDateTo = listingES.OpenHousesTo != null && listingES.OpenHousesTo.Length > i ? _timeZoneBL.ConvertToLocalDateTime(listingES.OpenHousesTo[i], user.UTCOffsetMinutes) : null;
-						if (i == 0)
-						{
-							listingES.OpenHouseDate = _timeZoneBL.ConvertDateTimeToString(openHouseDateFrom, "M/d/yyyy");
-							listingES.OpenHouseTime = _timeZoneBL.ConvertDateTimeToString(openHouseDateFrom, "hh:mm tt");
-							if (openHouseDateTo != null)
-							{
-								listingES.OpenHouseTime += "-" + _timeZoneBL.ConvertDateTimeToString(openHouseDateTo, "hh:mm tt");
-							}
-
-							listingES.OpenHouse[i] = listingES.OpenHouseDate + " " + listingES.OpenHouseTime;
-						}
-						if (i == 1)
-						{
-							listingES.OpenHouseDate2 = _timeZoneBL.ConvertDateTimeToString(openHouseDateFrom, "M/d/yyyy");
-							listingES.OpenHouseTime2 = _timeZoneBL.ConvertDateTimeToString(openHouseDateFrom, "hh:mm tt");
-							if (openHouseDateTo != null)
-							{
-								listingES.OpenHouseTime2 += "-" + _timeZoneBL.ConvertDateTimeToString(openHouseDateTo, "hh:mm tt");
-							}
-
-							listingES.OpenHouse[i] = listingES.OpenHouseDate2 + " " + listingES.OpenHouseTime2;
-						}
-						if (i == 2)
-						{
-							listingES.OpenHouseDate3 = _timeZoneBL.ConvertDateTimeToString(openHouseDateFrom, "M/d/yyyy");
-							listingES.OpenHouseTime3 = _timeZoneBL.ConvertDateTimeToString(openHouseDateFrom, "hh:mm tt");
-							if (openHouseDateTo != null)
-							{
-								listingES.OpenHouseTime3 += "-" + _timeZoneBL.ConvertDateTimeToString(openHouseDateTo, "hh:mm tt");
-							}
-
-							listingES.OpenHouse[i] = listingES.OpenHouseDate3 + " " + listingES.OpenHouseTime3;
-						}
-						if (i == 3)
-						{
-							listingES.OpenHouseDate4 = _timeZoneBL.ConvertDateTimeToString(openHouseDateFrom, "M/d/yyyy");
-							listingES.OpenHouseTime4 = _timeZoneBL.ConvertDateTimeToString(openHouseDateFrom, "hh:mm tt");
-							if (openHouseDateTo != null)
-							{
-								listingES.OpenHouseTime4 += "-" + _timeZoneBL.ConvertDateTimeToString(openHouseDateTo, "hh:mm tt");
-							}
-
-							listingES.OpenHouse[i] = listingES.OpenHouseDate4 + " " + listingES.OpenHouseTime4;
-						}
-					}
-				}
-
-				var usePriceLocal = false; //&& _configurationBL.IsConfigurationFeatureEnabled("enableLocalCurrency"); // pass usePriceLocal as param to getter
-				if (string.IsNullOrEmpty(listingES.Price))
-				{
-					var price = usePriceLocal ? listingES.PriceLocal : listingES.PriceUnformatted;
-					if (price > 0)
-					{
-						listingES.Price = FormatCurrency(listingES.PriceLocalCurrency, price);
-					}
-				}
-
-				if (listingES.Photos.Count >= NoOfPhotos)
-				{
-					listingES.Photos = listingES.Photos.Take(NoOfPhotos).ToList();
-					listingES.PhotosUrlEndcoded = listingES.PhotosUrlEndcoded.Take(NoOfPhotos).ToList();
-				}
+				//var usePriceLocal = _configurationBL.IsConfigurationFeatureEnabled("enableLocalCurrency"); // pass usePriceLocal as param to getter
+				listingES = _listingESByListingESInfoGetter.GetListingES(listingESInfo);
 			}
 
 			return listingES;
 		}
 
-		private string FormatCurrency(string CurrencyCode, double Amount)
-		{
-			var culture = (from c in CultureInfo.GetCultures(CultureTypes.SpecificCultures)
-						   let r = new RegionInfo(c.LCID)
-						   where r != null && r.ISOCurrencySymbol.ToUpper() == CurrencyCode.ToUpper()
-						   select c).FirstOrDefault();
-			if (culture == null)
-			{
-				return Amount.ToString("0.00");
-			}
-
-			if (CurrencyCode.ToUpper() == "EUR")
-			{
-				culture.NumberFormat.CurrencyGroupSeparator = ".";
-			}
-
-			culture.NumberFormat.CurrencyPositivePattern = 2;
-			return string.Format(culture, "{0:C0}", Amount);
-
-		}
+		
 	}
 
 	public class MetaTypeValue

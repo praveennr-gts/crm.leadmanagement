@@ -12,7 +12,6 @@ namespace Gabriels.CRM.LeadManagement
     public static class FileController
     {
         #region Get files
-        [RequiresAuthentication]
         public static int CreateFolder(int IdFileType, string FileName,int IdParentFile, string Tag = "")
         {
             var currentUser = AuthenticationManager.CurrentUser;
@@ -60,7 +59,6 @@ namespace Gabriels.CRM.LeadManagement
             }
             return false;
         }
-        [RequiresAuthentication]
         public static List<UploadedProtectedFile> GetProtectedFiles(string IdSource, int IdFileType)
         {
             // either one parameter is null - if you pass idlisting the files would be retrieved for idlisting
@@ -97,7 +95,6 @@ namespace Gabriels.CRM.LeadManagement
             return files;
 
         }
-        [RequiresAuthentication]
         public static bool UpdateFile(int IdFile, int IdParentFile, string FileName, string IdAgent,string Tag = null)
         {
             var currentUser = AuthenticationManager.CurrentUser;

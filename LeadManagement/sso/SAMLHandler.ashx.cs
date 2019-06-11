@@ -56,7 +56,9 @@ namespace LeadManagement.sso
 			try
 			{
 				samlResponseString = Encoding.UTF8.GetString(Convert.FromBase64String(rawSamlResponse));
-				
+
+				ExceptionLogger.LogInfo(new CRMException($"SAML ServiceProvider SSO Process. SAML Response: {samlResponseString}"));
+
 				// parse saml response
 				await ServiceProviderBL.ParseSamlResponseAsync(samlResponseString);
 			}

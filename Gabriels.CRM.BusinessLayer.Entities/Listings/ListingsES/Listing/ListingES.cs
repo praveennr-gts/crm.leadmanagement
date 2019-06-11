@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Web.Script.Serialization;
 
 namespace Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing
 {
@@ -65,10 +66,12 @@ namespace Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing
 
 		public string ContactPhone { get; set; }
 
+		[ScriptIgnore]
 		public DateTime DateAdded { get; set; }
 
 		public string DateNewGTS { get; set; }
 
+		[ScriptIgnore]
 		public DateTime DateLastUpdated { get; set; }
 
 		public string DateNewSource { get; set; }
@@ -121,8 +124,10 @@ namespace Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing
 
 		public string[] OpenHouse { get; set; }
 
+		[ScriptIgnore]
 		public DateTime[] OpenHousesFrom { get; set; }
 
+		[ScriptIgnore]
 		public DateTime[] OpenHousesTo { get; set; }
 
 		public string OpenHouseDate { get; set; }
@@ -151,8 +156,10 @@ namespace Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing
 
 		public string Price { get; set; }
 
+		[ScriptIgnore]
 		public double PriceLocal { get; set; }
 
+		[ScriptIgnore]
 		public string PriceLocalCurrency { get; set; }
 
 		public double PriceUnformatted { get; set; }	

@@ -14,7 +14,6 @@ namespace Gabriels.CRM.LeadManagement
 	public static class DealController
 	{
 		#region AddDeal
-		[RequiresAuthentication]
 		public static bool AddDeal(int IdLead,
 							string IdListing,
 							int? IdDealStatus,
@@ -183,7 +182,6 @@ namespace Gabriels.CRM.LeadManagement
 		#endregion
 		#region GetDeals
 
-		[RequiresAuthentication]
 		public static Tuple<List<Deal>, int> GetDeals(int? recordsFrom, int? recordsTo, string searchTerm, string orderBy,
 			bool? orderAscending, int? dealStatus, int? channel, DateTime? startDate, DateTime? endDate,
 			List<BusinessLayer.Entities.Contacts.ContactType> contactTypes)
@@ -241,7 +239,6 @@ namespace Gabriels.CRM.LeadManagement
 			return null;
 		}
 
-		[RequiresAuthentication]
 		public static Deal GetDeal(int IdDeal)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
