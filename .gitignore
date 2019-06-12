@@ -6,6 +6,4 @@ LeadManagement/ErrorLog/
 */obj/*
 LeadService/ErrorLog/
 .vs
-Gabriels.CRM.DbUp/Gabriels.CRM.DbUp.exe.config
-Gabriels.CRM.DbUp/Gabriels.CRM.DbUp.exe
-Gabriels.CRM.ListingAlert.DbUp/Gabriels.CRM.ListingAlert.DbUp.exe
+TestResults/
