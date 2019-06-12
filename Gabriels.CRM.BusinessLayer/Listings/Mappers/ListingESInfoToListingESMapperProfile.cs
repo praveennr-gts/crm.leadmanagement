@@ -345,7 +345,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 				.ForMember(dst => dst.PriceLocal, map =>
 					map.ResolveUsing(src =>
 					{
-						if (src.Price != null && !string.IsNullOrEmpty(src.Price.Local) && double.TryParse(src.Price.Local, out double price))
+						double price = 0;
+						if (src.Price != null && !string.IsNullOrEmpty(src.Price.Local) && double.TryParse(src.Price.Local, out price))
 						{
 							return price;
 						}
@@ -365,7 +366,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 				.ForMember(dst => dst.PriceUnformatted, map =>
 					map.ResolveUsing(src =>
 					{
-						if (src.Price != null && !string.IsNullOrEmpty(src.Price.Value) && double.TryParse(src.Price.Value, out double price))
+						double price = 0;
+						if (src.Price != null && !string.IsNullOrEmpty(src.Price.Value) && double.TryParse(src.Price.Value, out price))
 						{
 							return price;
 						}
@@ -395,7 +397,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 				.ForMember(dst => dst.RealEstateTaxAnnual, map =>
 					map.ResolveUsing(src =>
 					{
-						if (src.Price != null && src.Price.Tax != null && src.Price.Tax.Annual != null && !string.IsNullOrEmpty(src.Price.Tax.Annual.Value) && double.TryParse(src.Price.Tax.Annual.Value, out double annualTax))
+						double annualTax = 0;
+						if (src.Price != null && src.Price.Tax != null && src.Price.Tax.Annual != null && !string.IsNullOrEmpty(src.Price.Tax.Annual.Value) && double.TryParse(src.Price.Tax.Annual.Value, out annualTax))
 						{
 							return string.Format("{0:C}", annualTax);
 						}
@@ -405,7 +408,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 				.ForMember(dst => dst.RealEstateTaxAnnualUnformatted, map =>
 					map.ResolveUsing(src =>
 					{
-						if (src.Price != null && src.Price.Tax != null && src.Price.Tax.Annual != null && !string.IsNullOrEmpty(src.Price.Tax.Annual.Value) && double.TryParse(src.Price.Tax.Annual.Value, out double annualTax))
+						double annualTax = 0;
+						if (src.Price != null && src.Price.Tax != null && src.Price.Tax.Annual != null && !string.IsNullOrEmpty(src.Price.Tax.Annual.Value) && double.TryParse(src.Price.Tax.Annual.Value, out annualTax))
 						{
 							return annualTax;
 						}
@@ -415,7 +419,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 				.ForMember(dst => dst.RealEstateTaxMonthly, map =>
 					map.ResolveUsing(src =>
 					{
-						if (src.Price != null && src.Price.Tax != null && src.Price.Tax.Annual != null && !string.IsNullOrEmpty(src.Price.Tax.Annual.Value) && double.TryParse(src.Price.Tax.Annual.Value, out double annualTax))
+						double annualTax = 0;
+						if (src.Price != null && src.Price.Tax != null && src.Price.Tax.Annual != null && !string.IsNullOrEmpty(src.Price.Tax.Annual.Value) && double.TryParse(src.Price.Tax.Annual.Value, out annualTax))
 						{
 							return string.Format("{0:C}", annualTax / 12);
 						}
@@ -425,7 +430,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 				.ForMember(dst => dst.RealEstateTaxMonthlyUnformatted, map =>
 					map.ResolveUsing(src =>
 					{
-						if (src.Price != null && src.Price.Tax != null && src.Price.Tax.Annual != null && !string.IsNullOrEmpty(src.Price.Tax.Annual.Value) && double.TryParse(src.Price.Tax.Annual.Value, out double annualTax))
+						double annualTax = 0;
+						if (src.Price != null && src.Price.Tax != null && src.Price.Tax.Annual != null && !string.IsNullOrEmpty(src.Price.Tax.Annual.Value) && double.TryParse(src.Price.Tax.Annual.Value, out annualTax))
 						{
 							return annualTax / 12;
 						}
