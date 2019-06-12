@@ -173,7 +173,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 					map => map.ResolveUsing(src =>
 					{
 						var accountItems = !string.IsNullOrEmpty(src.Account) ? src.Account.Split('/') : new string[] { };
-						if (accountItems.Length > 2 && int.TryParse(accountItems[2], out int idAccount))
+						int idAccount = 0;
+						if (accountItems.Length > 2 && int.TryParse(accountItems[2], out idAccount))
 						{
 							return idAccount;
 						}
@@ -183,7 +184,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 					map => map.ResolveUsing(src =>
 					{
 						var accountItems = !string.IsNullOrEmpty(src.Account) ? src.Account.Split('/') : new string[] { };
-						if (accountItems.Length > 0 && int.TryParse(accountItems[0], out int idAccountGroup))
+						int idAccountGroup = 0;
+						if (accountItems.Length > 0 && int.TryParse(accountItems[0], out idAccountGroup))
 						{
 							return idAccountGroup;
 						}
