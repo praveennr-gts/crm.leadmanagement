@@ -40,7 +40,7 @@ BEGIN
 		,@IdAccount
 		,ISNULL(@IdAgent, '')
 		,ISNULL(@ListingInfo, '')
-		,'Y'
+		,1
 		,@ZipCode
 		,@Address
 		,@City

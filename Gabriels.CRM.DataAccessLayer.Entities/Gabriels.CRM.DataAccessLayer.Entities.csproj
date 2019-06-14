@@ -148,6 +148,7 @@
     <Compile Include="Listings\ListingExpenseCategoryInfo.cs" />
     <Compile Include="Listings\ListingImpressionsInfo.cs" />
     <Compile Include="Listings\ListingLeadInfo.cs" />
+    <Compile Include="Listings\PocketListingInfo.cs" />
     <Compile Include="MassEmail\MassEmailClickThroughUrlStatsInfo.cs" />
     <Compile Include="MassEmail\MassEmailContactStatsInfo.cs" />
     <Compile Include="MassEmail\MassEmailStatsInfo.cs" />

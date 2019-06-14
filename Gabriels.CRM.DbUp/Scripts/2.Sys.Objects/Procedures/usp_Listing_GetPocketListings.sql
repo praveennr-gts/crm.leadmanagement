@@ -35,8 +35,8 @@ BEGIN
 		,a.ListingInfo
 		,AllowUpdate = CASE 
 			WHEN a.IdAgent = ISNULL(@IdAgent, a.IdAgent)
-				THEN 'Y'
-			ELSE 'N'
+				THEN 1
+			ELSE 0
 			END
 		,a.ZipCode
 		,a.Address
@@ -57,7 +57,7 @@ BEGIN
 				AND ISNULL(a.IdAgent, '') = ''
 				)
 			) --Agents can access Broker listings if setting is enabled
-		AND a.Active = 'Y'
+		AND a.Active = 1
 	ORDER BY a.IdPocketListing DESC
 END
 GO
