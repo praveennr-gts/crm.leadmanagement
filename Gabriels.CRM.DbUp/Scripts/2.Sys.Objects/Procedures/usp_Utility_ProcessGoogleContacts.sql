@@ -27,7 +27,7 @@ BEGIN
 		,@IdAccountGroup INT
 		,@IdContact INT = 0
 		,@DateModified DATETIME
-		
+		,@IdContactGroup INT = 0
 
 	SET NOCOUNT ON;
 
@@ -40,7 +40,8 @@ BEGIN
 		FROM AppUser
 		WHERE IdAppUser = @IdAppUser
 
-		
+		IF @IdAccountGroup=279 OR (@IdAccountGroup=10 AND @IdAccount=83248)
+		SET @IdContactGroup=5
 
 		CREATE TABLE #SyncGoogleContacts (
 			IdNo INT IDENTITY(1, 1)
@@ -150,6 +151,8 @@ BEGIN
 					UPDATE Contact_ExternalSync
 					SET ExternalSyncId = ISNULL(@TempExternalSyncId, ExternalSyncId)
 					WHERE IdContact = @IdContact
+					AND SyncProviderType=2
+
 
 					INSERT INTO ContactChangeLogs (
 						IdContact
@@ -167,7 +170,8 @@ BEGIN
 				ELSE IF @IdContact = 0
 				BEGIN
 					INSERT INTO dbo.Contact (
-						IdAgent
+						IdContactGroup
+						,IdAgent
 						,IdAccount
 						,IdAccountGroup
 						,NAME
@@ -176,7 +180,8 @@ BEGIN
 						,Active
 						)
 					VALUES (
-						@IdAgent
+						@IdContactGroup
+						,@IdAgent
 						,@IdAccount
 						,@IdAccountGroup
 						,@TempName
