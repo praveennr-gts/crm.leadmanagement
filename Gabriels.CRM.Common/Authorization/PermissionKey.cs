@@ -248,5 +248,7 @@ namespace Gabriels.CRM.Common.Authorization
 		public const string ManageRestrictedTag = "manage-restricted-tag";
 		[JsonProperty]
 		public const string DisassociateRestrictedTag = "disassociate-restricted-tag";
-	}
+        [JsonProperty]
+        public const string ViewWidgetStatsWidget = "view-widgets-stats-widget";      
+    }
 }

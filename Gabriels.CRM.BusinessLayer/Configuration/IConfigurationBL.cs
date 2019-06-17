@@ -50,5 +50,8 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 		Task<FollowUpLeadConfiguration> GetFollowUpLeadConfigurationInfoAsync();
 
 		Task<IEnumerable<PropertyPurpose>> GetPropertyPurposesAsync();
-	}
+
+        Task<WidgetsStatsConfiguration> GetWidgetsStatsConfigurationAsync();
+
+    }
 }

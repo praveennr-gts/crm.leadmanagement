@@ -98,6 +98,7 @@
     <Compile Include="Configuration\ContactSecondaryOwnerConfigurationInfo.cs" />
     <Compile Include="Configuration\ElasticSearchConfigurationInfo.cs" />
     <Compile Include="Configuration\PropertyPurposeInfo.cs" />
+    <Compile Include="Configuration\WidgetsStatsConfigurationInfo.cs" />
     <Compile Include="ContactsES\SecondaryOwnerESInfo.cs" />
     <Compile Include="ContactsES\AddressESInfo.cs" />
     <Compile Include="ContactsES\BasePreferenceESInfo.cs" />
@@ -137,6 +138,7 @@
     <Compile Include="Contacts\UploadedProtectedFileInfo.cs" />
     <Compile Include="Contacts\ContactTagInfo.cs" />
     <Compile Include="Contacts\ContactAssignmentInfo.cs" />
+    <Compile Include="Contacts\WidgetsStatsInfo.cs" />
     <Compile Include="DataMiddleware\ConnectionDetailsInfo.cs" />
     <Compile Include="Deals\DealStatusInfo.cs" />
     <Compile Include="Deals\DealTypeInfo.cs" />

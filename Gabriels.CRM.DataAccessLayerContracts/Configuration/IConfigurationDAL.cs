@@ -33,5 +33,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Configuration
 		Task<FollowUpLeadConfigurationInfo> GetFollowUpLeadConfigurationInfoByIdWebsiteAsync(int idWebsite);
 
 		Task<IEnumerable<PropertyPurposeInfo>> GetPropertyPurposesAsync(int idWebsite);
-	}
+
+        Task<WidgetsStatsConfigurationInfo> GetWidgetsStatsConfigurationAsyncByIdWebsiteAsync(int idWebsite);
+    }
 }

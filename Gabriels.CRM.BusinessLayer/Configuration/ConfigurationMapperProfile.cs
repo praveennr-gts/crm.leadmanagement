@@ -23,6 +23,7 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 			CreateMap<PropertyPurpose, PropertyPurposeInfo>();
 			CreateMap<ContactSecondaryOwnerConfiguration, ContactSecondaryOwnerConfigurationInfo>();
 			CreateMap<FollowUpLeadConfiguration, FollowUpLeadConfigurationInfo>();
-		}
+            CreateMap<WidgetsStatsConfiguration, WidgetsStatsConfigurationInfo>();
+        }
 	}
 }

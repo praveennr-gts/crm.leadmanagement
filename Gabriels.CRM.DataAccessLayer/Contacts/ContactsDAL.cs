@@ -1005,5 +1005,14 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				Ids = (ids ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType),
 			});
 		}
-	}
+
+        public async Task<WidgetsStatsInfo> GetWidgetsStatsByIdAppUserAsync(int idAppUser)
+        {
+            return await QueryFirstOrDefaultAsync<WidgetsStatsInfo>("usp_CRM_GetWidgetsStats", new
+            {
+                IdAppUser = idAppUser
+            });
+        }
+        
+    }
 }

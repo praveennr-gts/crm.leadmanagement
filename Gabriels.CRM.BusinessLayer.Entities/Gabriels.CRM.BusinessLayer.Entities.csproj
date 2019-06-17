@@ -83,6 +83,7 @@
     <Compile Include="Configuration\ContactSecondaryOwnerConfiguration.cs" />
     <Compile Include="Configuration\FollowUpLeadConfiguration.cs" />
     <Compile Include="Configuration\PropertyPurpose.cs" />
+    <Compile Include="Configuration\WidgetsStatsConfiguration.cs" />
     <Compile Include="Contacts\ActivityQuestion.cs" />
     <Compile Include="Contacts\ActivityTypeQuestionAnswer.cs" />
     <Compile Include="Contacts\AgentMatchingRenters.cs" />
@@ -103,6 +104,7 @@
     <Compile Include="Contacts\SellerPreference.cs" />
     <Compile Include="Contacts\UploadedProtectedFile.cs" />
     <Compile Include="Contacts\ContactTag.cs" />
+    <Compile Include="Contacts\WidgetsStats.cs" />
     <Compile Include="DataMiddleware\ConnectionDetails.cs" />
     <Compile Include="Deals\DealStatus.cs" />
     <Compile Include="Deals\DealType.cs" />

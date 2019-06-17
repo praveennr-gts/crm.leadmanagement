@@ -420,5 +420,24 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Configuration
 			//Assert
 			Assert.IsNotNull(result);
 		}
-	}
+
+        [Test]
+        public void Test_GetWidgetsStatsConfigurationAsync()
+        {
+            //Arrange
+            var configurationDAL = new Mock<IConfigurationDAL>();
+            var applicationUserProvider = new Mock<IApplicationUserProvider>();
+
+            var configurationBL = new ConfigurationBL(applicationUserProvider.Object, configurationDAL.Object);
+
+            configurationDAL.Setup(dal => dal.GetWidgetsStatsConfigurationAsyncByIdWebsiteAsync(It.IsAny<int>())).Returns(Task.FromResult<WidgetsStatsConfigurationInfo>(new WidgetsStatsConfigurationInfo()));
+            applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
+
+            //Act
+            var result = configurationBL.GetWidgetsStatsConfigurationAsync();
+
+            //Assert
+            Assert.IsNotNull(result);
+        }
+    }
 }

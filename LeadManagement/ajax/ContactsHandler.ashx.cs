@@ -20,6 +20,7 @@ namespace LeadManagement.ajax
 		private const string GetFollowUpContactsInfoAction = "GetFollowUpContactsInfo";
         private const string GetContactTagsForDrip = "GetContactTagsForDrip";
         private const string GetShowingAgents = "GetShowingAgents";
+        private const string GetWidgetsStatsInfo = "GetWidgetsStats";        
 
         public IContactsBL ContactsBL { get; set; }
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
@@ -187,7 +188,21 @@ namespace LeadManagement.ajax
 							}
 						};
 					}
-				default:
+                case GetWidgetsStatsInfo:
+                    {
+                        var result = ShouldMockData ? Builder<WidgetsStats>.CreateNew().Build()
+                                                     : await ContactsBL.GetWidgetsStatsAsync();
+                        return new ProcessActionResult
+                        {
+                            Status = true,
+                            Data = new
+                            {
+                                widgetsStats = result
+                            }
+                        };
+
+                    }
+                default:
 					throw new Exception($"Action implementation is missing for {action}.");
 			}
 		}

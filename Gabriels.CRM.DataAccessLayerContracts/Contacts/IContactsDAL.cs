@@ -188,5 +188,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 		Task<IEnumerable<ContactActivityInfo>> GetLastActivityInfoByIdContactsAsync(IEnumerable<IntValueInfo> idContacts);
 
 		Task<IEnumerable<ContactCompanyInfo>> GetContactCompaniesByIdsAsync(IEnumerable<IntValueInfo> ids);
-	}
+
+        Task<WidgetsStatsInfo> GetWidgetsStatsByIdAppUserAsync(int idAppUser);
+
+    }
 }

@@ -22,8 +22,10 @@ namespace LeadManagement.ajax
 		private const string GetFollowUpLeadConfigurationAction = "GetFollowUpLeadConfiguration";
 		private const string GetLeadStatusesAction = "GetLeadStatuses";
 		private const string GetPropertyPurposes = "GetPropertyPurposes";
+        private const string GetWidgetsStatsConfiguration = "GetWidgetsStatsConfiguration";
+        
 
-		public IConfigurationBL ConfigurationBL { get; set; }
+        public IConfigurationBL ConfigurationBL { get; set; }
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
 
 		public override async Task<ProcessActionResult> GetActionResult(string action)
@@ -138,7 +140,21 @@ namespace LeadManagement.ajax
 							}
 						};
 					}
-				default:
+                case GetWidgetsStatsConfiguration:
+                    {
+                        var result = ShouldMockData ? Builder<WidgetsStatsConfiguration>.CreateNew().Build()
+                                                    : await ConfigurationBL.GetWidgetsStatsConfigurationAsync();
+                        return new ProcessActionResult
+                        {
+                            Status = true,
+                            Data = new
+                            {
+                                widgetsStatsConfiguration = result
+                            }
+                        };
+                    }
+
+                default:
 					throw new Exception($"Action implementation is missing for {action}.");
 			}
 		}

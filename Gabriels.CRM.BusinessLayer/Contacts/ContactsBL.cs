@@ -1212,5 +1212,15 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 						activityTypeQuestionAnswersInfo) > 0);
 			return status;
 		}
-	}
+
+        public async Task<WidgetsStats> GetWidgetsStatsAsync()
+        {
+            var user = _applicationUserProvider.GetApplicationUser();
+
+            var result = await _contactsDAL.GetWidgetsStatsByIdAppUserAsync(user.IdAppUser);
+
+            return Mapper.Map<WidgetsStats>(result);
+        }
+
+    }
 }
