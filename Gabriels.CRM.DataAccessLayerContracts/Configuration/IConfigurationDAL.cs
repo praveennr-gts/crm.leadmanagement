@@ -35,5 +35,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Configuration
 		Task<IEnumerable<PropertyPurposeInfo>> GetPropertyPurposesAsync(int idWebsite);
 
 		Task<WidgetsStatsConfigurationInfo> GetWidgetsStatsConfigurationAsyncByIdWebsiteAsync(int idWebsite);
+
+		Task<DashboardWidgetsConfigurationInfo> GetDashboardWidgetsConfigurationAsyncByIdWebsiteAsync(int idWebsite);
 	}
 }

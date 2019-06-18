@@ -6,8 +6,11 @@ using Gabriels.CRM.DataAccessLayerContracts.Configuration;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using System;
+using System.Linq;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Gabriels.CRM.Common.Serialization;
+using Gabriels.CRM.Common.ContextDataProvider;
 
 namespace Gabriels.CRM.BusinessLayer.Configuration
 {
@@ -15,10 +18,22 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 	{
 		private readonly IApplicationUserProvider _applicationUserProvider;
 		private readonly IConfigurationDAL _configurationDAL;
+		private readonly IJSSerializer _jsSerializer;
+		private readonly IDynamicDataProviderFactory _dynamicDataProviderFactory;
+		private readonly IAuthorizationManager _authorizationManager;
+
+		private const string dashboardWidgetsConfigurationCacheKeyFormat = "dashboardWidgetsConfig_idwebsite_{0}";
 
 		public ConfigurationBL(IConfigurationDAL configurationDAL)
 		{
 			_configurationDAL = configurationDAL;
+		}
+		public ConfigurationBL(IConfigurationDAL configurationDAL, IDynamicDataProviderFactory dynamicDataProviderFactory, IJSSerializer jsSerializer, IAuthorizationManager authorizationManager)
+		{
+			_configurationDAL = configurationDAL;
+			_dynamicDataProviderFactory = dynamicDataProviderFactory;
+			_jsSerializer = jsSerializer;
+			_authorizationManager = authorizationManager;
 		}
 
 		public ConfigurationBL(IApplicationUserProvider applicationUserProvider, IConfigurationDAL configurationDAL)
@@ -203,6 +218,44 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 			var result = await _configurationDAL.GetWidgetsStatsConfigurationAsyncByIdWebsiteAsync(idWebsite);
 
 			return Mapper.Map<WidgetsStatsConfiguration>(result);
+		}
+
+		public async Task<DashboardWidgetsConfiguration> GetDashboardWidgetsConfigurationAsync()
+		{
+			var appUser = _applicationUserProvider.GetApplicationUser();
+			var idWebsite = appUser.Website.IdWebsite;
+			
+
+			var dashboardWidgetsConfigurationCacheKey = string.Format(dashboardWidgetsConfigurationCacheKeyFormat, _applicationUserProvider.GetApplicationUser().Website.IdWebsite);
+
+			var dashboardWidgetsConfiguration = (DashboardWidgetsConfiguration)_dynamicDataProviderFactory.CacheDataProvider[dashboardWidgetsConfigurationCacheKey];
+
+			if (dashboardWidgetsConfiguration != null) return dashboardWidgetsConfiguration;
+
+			var dashboardWidgetsConfigurationInfo = await _configurationDAL.GetDashboardWidgetsConfigurationAsyncByIdWebsiteAsync(idWebsite);			
+
+			if (dashboardWidgetsConfigurationInfo == null || string.IsNullOrEmpty(dashboardWidgetsConfigurationInfo.Json)) return null;
+
+			dashboardWidgetsConfiguration = _jsSerializer.Deserialize<DashboardWidgetsConfiguration>(dashboardWidgetsConfigurationInfo.Json);
+
+			if (dashboardWidgetsConfiguration.Widgets != null)
+			{
+				var widgets = dashboardWidgetsConfiguration.Widgets.ToList();
+				widgets.RemoveAll(widget => (widget.Permissions.Any() && !_authorizationManager.IsUserAuthorized(widget.Permissions)) || (!String.IsNullOrEmpty(widget.FeatureFlag) && !IsConfigurationFeatureEnabled(widget.FeatureFlag)));
+
+				foreach (var widget in dashboardWidgetsConfiguration.Widgets)
+				{
+					var tabs = widget.Tabs.ToList();
+					tabs.RemoveAll(tab => (tab.Permissions.Any() && !_authorizationManager.IsUserAuthorized(tab.Permissions)) || (!String.IsNullOrEmpty(tab.FeatureFlag) && !IsConfigurationFeatureEnabled(tab.FeatureFlag))); 
+					widget.Tabs = tabs;
+				}
+
+			}
+						
+			_dynamicDataProviderFactory.CacheDataProvider[dashboardWidgetsConfigurationCacheKey] = dashboardWidgetsConfiguration;
+
+			return dashboardWidgetsConfiguration;
+
 		}
 
 	}
