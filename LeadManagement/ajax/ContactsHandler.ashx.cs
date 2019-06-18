@@ -18,11 +18,11 @@ namespace LeadManagement.ajax
 		private const string GetActivityQuestionsByTypeAction = "GetActivityQuestionsByType";
 		private const string AddLeadActivityAction = "AddLeadActivity";
 		private const string GetFollowUpContactsInfoAction = "GetFollowUpContactsInfo";
-        private const string GetContactTagsForDrip = "GetContactTagsForDrip";
-        private const string GetShowingAgents = "GetShowingAgents";
-        private const string GetWidgetsStatsInfo = "GetWidgetsStats";        
+		private const string GetContactTagsForDrip = "GetContactTagsForDrip";
+		private const string GetShowingAgents = "GetShowingAgents";
+		private const string GetWidgetsStatsInfo = "GetWidgetsStats";        
 
-        public IContactsBL ContactsBL { get; set; }
+		public IContactsBL ContactsBL { get; set; }
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
 
 		public override async Task<ProcessActionResult> GetActionResult(string action)
@@ -31,44 +31,44 @@ namespace LeadManagement.ajax
 
 			switch (action)
 			{
-                case GetShowingAgents:
-			    {
-                        var recordsTo = ActionParameters.GetIntOrNull("to") ?? 10000;
-                        var includeCompanyDetails = ActionParameters.GetBoolorNull("includeCompanyDetails") ?? true;
-                        var showingAgentContactType =
-			            new Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType
-			            {
-			                IdContactType = (int) ContactTypes.ShowingAgent
-			            };
+				case GetShowingAgents:
+				{
+						var recordsTo = ActionParameters.GetIntOrNull("to") ?? 10000;
+						var includeCompanyDetails = ActionParameters.GetBoolorNull("includeCompanyDetails") ?? true;
+						var showingAgentContactType =
+						new Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType
+						{
+							IdContactType = (int) ContactTypes.ShowingAgent
+						};
 
-			        var contactTypes = new List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType> { showingAgentContactType };
+					var contactTypes = new List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType> { showingAgentContactType };
 
 						var contacts = await ContactsBL.SearchContactsAsync(recordsTo: recordsTo, contactTypes: contactTypes);
-                                                                                   
-                        return new ProcessActionResult
-                            {
-                                Status = true,
-                                Message = "",
-                                Data = new { contacts }
-                            };
+																				   
+						return new ProcessActionResult
+							{
+								Status = true,
+								Message = "",
+								Data = new { contacts }
+							};
 
-                    }
-                case GetContactTagsForDrip:
-                    {
-                        var idAgents =
-                                (List<StringValue>)
-                                    LeadManagementHelper.Deserialize(ActionParameters.GetString("idAgent", "[]"),
-                                        typeof(List<StringValue>)) ?? null;
-                        var contactTags = await ContactsBL.GetContactTagsForDripAsync(idAgents);
-                        return new ProcessActionResult
-                        {
-                            Status = true,
-                            Message = "",
-                            Data = new { contactTags }
-                        };
-                    }
-                
-                case AddLeadActivityAction:
+					}
+				case GetContactTagsForDrip:
+					{
+						var idAgents =
+								(List<StringValue>)
+									LeadManagementHelper.Deserialize(ActionParameters.GetString("idAgent", "[]"),
+										typeof(List<StringValue>)) ?? null;
+						var contactTags = await ContactsBL.GetContactTagsForDripAsync(idAgents);
+						return new ProcessActionResult
+						{
+							Status = true,
+							Message = "",
+							Data = new { contactTags }
+						};
+					}
+				
+				case AddLeadActivityAction:
 				{
 						
 
@@ -188,21 +188,21 @@ namespace LeadManagement.ajax
 							}
 						};
 					}
-                case GetWidgetsStatsInfo:
-                    {
-                        var result = ShouldMockData ? Builder<WidgetsStats>.CreateNew().Build()
-                                                     : await ContactsBL.GetWidgetsStatsAsync();
-                        return new ProcessActionResult
-                        {
-                            Status = true,
-                            Data = new
-                            {
-                                widgetsStats = result
-                            }
-                        };
+				case GetWidgetsStatsInfo:
+					{
+						var result = ShouldMockData ? Builder<WidgetsStats>.CreateNew().Build()
+													 : await ContactsBL.GetWidgetsStatsAsync();
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new
+							{
+								widgetsStats = result
+							}
+						};
 
-                    }
-                default:
+					}
+				default:
 					throw new Exception($"Action implementation is missing for {action}.");
 			}
 		}

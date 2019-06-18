@@ -93,9 +93,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 		Task<IEnumerable<ContactTag>> GetContactTagsAsync(bool includePredefined = true, bool includeCompany = true, bool includeCompanySendOnly = true, bool includeCreatedByInfo = false);
 
-	    Task<IEnumerable<ContactTag>> GetContactTagsForDripAsync(IEnumerable<StringValue> idAgents = null, bool onBehalfOfMultipleAgents = false);
+		Task<IEnumerable<ContactTag>> GetContactTagsForDripAsync(IEnumerable<StringValue> idAgents = null, bool onBehalfOfMultipleAgents = false);
 
-        Task<ContactTag> CreateContactTagAsync(ContactTag contactTag);
+		Task<ContactTag> CreateContactTagAsync(ContactTag contactTag);
 
 		Task UpdateContactTagAsync(ContactTag contactTag);
 
@@ -151,7 +151,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		Task<bool> AddLeadActivityAsync(int idContact, int idLead, int activityType, string comments,
 			string idRecord, string idAgent, IEnumerable<ActivityTypeQuestionAnswer> activityTypeQuestionAnswers);
 
-        Task<WidgetsStats> GetWidgetsStatsAsync();
+		Task<WidgetsStats> GetWidgetsStatsAsync();
 
-    }
+	}
 }

@@ -813,18 +813,18 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			return Mapper.Map<IEnumerable<ContactTag>>(result);
 		}
-        
-        public async Task<IEnumerable<ContactTag>> GetContactTagsForDripAsync(IEnumerable<StringValue> idAgents = null, bool onBehalfOfMultipleAgents = false)
-        {
-            var user = _applicationUserProvider.GetApplicationUser();
+		
+		public async Task<IEnumerable<ContactTag>> GetContactTagsForDripAsync(IEnumerable<StringValue> idAgents = null, bool onBehalfOfMultipleAgents = false)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
 
-            var result =
-                await _contactsDAL.GetContactTagsForDripAsync(user.IdAppUser, Mapper.Map<IEnumerable<StringValueInfo>>(idAgents), onBehalfOfMultipleAgents);
+			var result =
+				await _contactsDAL.GetContactTagsForDripAsync(user.IdAppUser, Mapper.Map<IEnumerable<StringValueInfo>>(idAgents), onBehalfOfMultipleAgents);
 
-            return Mapper.Map<IEnumerable<ContactTag>>(result);
-        }
+			return Mapper.Map<IEnumerable<ContactTag>>(result);
+		}
 
-        public async Task<ContactTag> CreateContactTagAsync(ContactTag contactTag)
+		public async Task<ContactTag> CreateContactTagAsync(ContactTag contactTag)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
@@ -1213,14 +1213,14 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			return status;
 		}
 
-        public async Task<WidgetsStats> GetWidgetsStatsAsync()
-        {
-            var user = _applicationUserProvider.GetApplicationUser();
+		public async Task<WidgetsStats> GetWidgetsStatsAsync()
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
 
-            var result = await _contactsDAL.GetWidgetsStatsByIdAppUserAsync(user.IdAppUser);
+			var result = await _contactsDAL.GetWidgetsStatsByIdAppUserAsync(user.IdAppUser);
 
-            return Mapper.Map<WidgetsStats>(result);
-        }
+			return Mapper.Map<WidgetsStats>(result);
+		}
 
-    }
+	}
 }

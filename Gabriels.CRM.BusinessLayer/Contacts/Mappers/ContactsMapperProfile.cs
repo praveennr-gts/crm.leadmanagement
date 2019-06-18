@@ -202,7 +202,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 			CreateMap<SecondaryOwner, SecondaryOwnerInfo>();
 			CreateMap<ExternalSync, ExternalSyncInfo>();
 			CreateMap<ContactFollowUp, ContactFollowUpInfo>();
-            CreateMap<WidgetsStats, WidgetsStatsInfo>();
-        }
+			CreateMap<WidgetsStats, WidgetsStatsInfo>();
+		}
 	}
 }

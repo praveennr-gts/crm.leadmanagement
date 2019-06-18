@@ -196,14 +196,14 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 			return Mapper.Map<IEnumerable<PropertyPurpose>>(result);
 		}
 
-        public async Task<WidgetsStatsConfiguration> GetWidgetsStatsConfigurationAsync()
-        {
-            var idWebsite = _applicationUserProvider.GetApplicationUser().Website.IdWebsite;
+		public async Task<WidgetsStatsConfiguration> GetWidgetsStatsConfigurationAsync()
+		{
+			var idWebsite = _applicationUserProvider.GetApplicationUser().Website.IdWebsite;
 
-            var result = await _configurationDAL.GetWidgetsStatsConfigurationAsyncByIdWebsiteAsync(idWebsite);
+			var result = await _configurationDAL.GetWidgetsStatsConfigurationAsyncByIdWebsiteAsync(idWebsite);
 
-            return Mapper.Map<WidgetsStatsConfiguration>(result);
-        }
+			return Mapper.Map<WidgetsStatsConfiguration>(result);
+		}
 
-    }
+	}
 }

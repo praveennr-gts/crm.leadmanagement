@@ -421,23 +421,23 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Configuration
 			Assert.IsNotNull(result);
 		}
 
-        [Test]
-        public void Test_GetWidgetsStatsConfigurationAsync()
-        {
-            //Arrange
-            var configurationDAL = new Mock<IConfigurationDAL>();
-            var applicationUserProvider = new Mock<IApplicationUserProvider>();
+		[Test]
+		public void Test_GetWidgetsStatsConfigurationAsync()
+		{
+			//Arrange
+			var configurationDAL = new Mock<IConfigurationDAL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 
-            var configurationBL = new ConfigurationBL(applicationUserProvider.Object, configurationDAL.Object);
+			var configurationBL = new ConfigurationBL(applicationUserProvider.Object, configurationDAL.Object);
 
-            configurationDAL.Setup(dal => dal.GetWidgetsStatsConfigurationAsyncByIdWebsiteAsync(It.IsAny<int>())).Returns(Task.FromResult<WidgetsStatsConfigurationInfo>(new WidgetsStatsConfigurationInfo()));
-            applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
+			configurationDAL.Setup(dal => dal.GetWidgetsStatsConfigurationAsyncByIdWebsiteAsync(It.IsAny<int>())).Returns(Task.FromResult<WidgetsStatsConfigurationInfo>(new WidgetsStatsConfigurationInfo()));
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
 
-            //Act
-            var result = configurationBL.GetWidgetsStatsConfigurationAsync();
+			//Act
+			var result = configurationBL.GetWidgetsStatsConfigurationAsync();
 
-            //Assert
-            Assert.IsNotNull(result);
-        }
-    }
+			//Assert
+			Assert.IsNotNull(result);
+		}
+	}
 }
