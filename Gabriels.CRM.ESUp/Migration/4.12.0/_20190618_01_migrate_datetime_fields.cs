@@ -1,0 +1,37 @@
+﻿using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+
+namespace Gabriels.CRM.ESUp.Migration._4._7._0
+{
+	public class _20190618_01_migrate_datetime_fields : BaseMigrationCode
+	{
+		public override async Task<IEnumerable<dynamic>> GetContactsInfoAsync()
+		{
+			var results = await sqlDAL.QueryAsync<dynamic>(@"SELECT C.IdContact, DateCreated, DateModified, Birthday, Anniversary, PurchaseDate,  DateLastActive, DateAssigned   
+															FROM Contact C LEFT JOIN Lead L 
+															ON C.IdContact = L.IdContact WHERE C.Active = 1", commandType: System.Data.CommandType.Text);
+
+			return results;
+		}
+
+		public override async Task ProcessContact(dynamic contact)
+		{
+			var contactESInfo = new ContactESInfo()
+			{
+				Date = new DateContainerESInfo
+				{
+					DateCreated = contact.DateCreated,
+					DateModified = contact.DateModified,
+					Birthday = contact.Birthday,
+					Anniversary = contact.Anniversary,
+					PurchaseDate = contact.PurchaseDate,
+					LastActive = contact.DateLastActive,
+					DateAssigned = contact.DateAssigned,
+				}
+			};
+
+			await esDAL.UpdatePartialAsync<ContactESInfo>(contact.IdContact, contactESInfo);
+		}
+	}
+}
