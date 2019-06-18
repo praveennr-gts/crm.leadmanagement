@@ -81,8 +81,11 @@
     <Compile Include="Common\StringValue.cs" />
     <Compile Include="Common\TypeValue.cs" />
     <Compile Include="Configuration\ContactSecondaryOwnerConfiguration.cs" />
+    <Compile Include="Configuration\DashboardWidgetsConfiguration.cs" />
     <Compile Include="Configuration\FollowUpLeadConfiguration.cs" />
     <Compile Include="Configuration\PropertyPurpose.cs" />
+    <Compile Include="Configuration\Tab.cs" />
+    <Compile Include="Configuration\WidgetConfiguration.cs" />
     <Compile Include="Configuration\WidgetsStatsConfiguration.cs" />
     <Compile Include="Contacts\ActivityQuestion.cs" />
     <Compile Include="Contacts\ActivityTypeQuestionAnswer.cs" />
