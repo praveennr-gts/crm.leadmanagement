@@ -43,8 +43,8 @@ BEGIN
 			,AllowUpdate = CASE 
 				WHEN a.IdAgent = ISNULL(@IdAgent, a.IdAgent)
 					OR dbo.udf_IsUserAuthorized(@IdAppUser, 'manage-account-level-pocket-listing') = 1
-					THEN 'Y'
-				ELSE 'N'
+					THEN 1
+				ELSE 0
 				END
 			,a.ZipCode
 			,a.Address
@@ -54,12 +54,12 @@ BEGIN
 			,a.Channel
 			,a.Title
 			,b.IdListing AS 'IdActiveListing'
-		FROM dbo.Listing_PocketListing a
-		LEFT JOIN Listing_PocketListingMatch b ON a.IdPocketListing = b.IdPocketListing
+		FROM dbo.Listing_PocketListing a WITH (NOLOCK)
+		LEFT JOIN Listing_PocketListingMatch b WITH (NOLOCK) ON a.IdPocketListing = b.IdPocketListing
 		WHERE a.IdAccountGroup = @IdAccountGroup
 			AND a.IdAccount = @IdAccount
 			AND a.IdAgent = ISNULL(@IdAgent, a.IdAgent)
-			AND a.Active = 'Y'
+			AND a.Active = 1
 			AND a.IdPocketListing = @IdListing
 		ORDER BY a.IdPocketListing DESC
 	END
