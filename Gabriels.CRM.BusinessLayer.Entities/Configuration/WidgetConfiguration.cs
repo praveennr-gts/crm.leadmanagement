@@ -13,6 +13,6 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Configuration
 		public int PageSize { get; set; }
 		public bool ShowTotal { get; set; }
 		public IEnumerable<string> Timeline { get; set; }
-		public bool ShowCalendarLink { get; set; }
+		public string ViewLinkUrl { get; set; }
 	}
 }

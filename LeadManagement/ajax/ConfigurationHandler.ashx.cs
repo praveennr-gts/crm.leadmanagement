@@ -24,7 +24,7 @@ namespace LeadManagement.ajax
 		private const string GetPropertyPurposes = "GetPropertyPurposes";
 		private const string GetWidgetsStatsConfiguration = "GetWidgetsStatsConfiguration";
 		private const string GetDashboardWidgetsConfiguration = "GetDashboardWidgetsConfiguration";
-
+		private const string GetLeadSummaryConfiguration = "GetLeadSummaryConfiguration";
 
 		public IConfigurationBL ConfigurationBL { get; set; }
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
@@ -163,7 +163,20 @@ namespace LeadManagement.ajax
 							Status = true,
 							Data = new
 							{
-								dashboardWidgets = result
+								dashboardWidgetsConfiguration = result
+							}
+						};
+					}
+				case GetLeadSummaryConfiguration:
+					{
+						var result = ShouldMockData ? Builder<LeadSummaryWidgetConfiguration>.CreateNew().Build()
+															: await ConfigurationBL.GetLeadSummaryWidgetConfigurationAsync();
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new
+							{
+								leadSummaryWidgetConfiguration = result
 							}
 						};
 					}

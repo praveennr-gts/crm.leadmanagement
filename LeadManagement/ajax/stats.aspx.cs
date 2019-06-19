@@ -57,7 +57,7 @@ namespace LeadManagement.Includes.ajax
 							//TODO: should we modify here as well to load the data by team - that requires changes from Brians side
 							List<KeyValuePair<string, int>> latestLeadCount =
 								LeadController.GetLatestLeadCount(ActionParameters.GetInt("mode"),
-									ActionParameters.GetString("IdAgent"));
+									ActionParameters.GetString("IdAgent"), ActionParameters.GetString("LeadStatusKey"));
 							actionResult = new ProcessActionResult
 							{
 								Status = true,

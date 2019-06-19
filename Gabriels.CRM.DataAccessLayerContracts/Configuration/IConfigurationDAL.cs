@@ -37,5 +37,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Configuration
 		Task<WidgetsStatsConfigurationInfo> GetWidgetsStatsConfigurationAsyncByIdWebsiteAsync(int idWebsite);
 
 		Task<DashboardWidgetsConfigurationInfo> GetDashboardWidgetsConfigurationAsyncByIdWebsiteAsync(int idWebsite);
+
+		Task<LeadSummaryWidgetConfigurationInfo> GetLeadSummaryWidgetConfigurationAsync(int idWebsite); 
 	}
 }

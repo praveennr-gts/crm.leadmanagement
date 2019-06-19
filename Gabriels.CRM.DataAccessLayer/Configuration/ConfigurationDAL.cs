@@ -89,6 +89,11 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 			return await QueryFirstOrDefaultAsync<DashboardWidgetsConfigurationInfo>("usp_Configuration_GetDashboardWidgets", new { IdWebsite = idWebsite });
 		}
 
+		public async Task<LeadSummaryWidgetConfigurationInfo> GetLeadSummaryWidgetConfigurationAsync(int idWebsite)
+		{
+			return await QueryFirstOrDefaultAsync<LeadSummaryWidgetConfigurationInfo>("usp_Configuration_GetLeadSummary", new { IdWebsite = idWebsite });
+		}
+
 
 	}
 }

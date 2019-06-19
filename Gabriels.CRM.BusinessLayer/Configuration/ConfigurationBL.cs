@@ -257,6 +257,15 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 			return dashboardWidgetsConfiguration;
 
 		}
+		public async Task<LeadSummaryWidgetConfiguration> GetLeadSummaryWidgetConfigurationAsync()
+		{
+			var idWebsite = _applicationUserProvider.GetApplicationUser().Website.IdWebsite;
+
+			var result = await _configurationDAL.GetLeadSummaryWidgetConfigurationAsync(idWebsite);
+
+			return Mapper.Map<LeadSummaryWidgetConfiguration>(result);
+
+		}
 
 	}
 }

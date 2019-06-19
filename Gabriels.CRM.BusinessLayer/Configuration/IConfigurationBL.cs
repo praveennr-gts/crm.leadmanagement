@@ -55,5 +55,7 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 
 		Task<DashboardWidgetsConfiguration> GetDashboardWidgetsConfigurationAsync();
 
+		Task<LeadSummaryWidgetConfiguration> GetLeadSummaryWidgetConfigurationAsync();
+
 	}
 }

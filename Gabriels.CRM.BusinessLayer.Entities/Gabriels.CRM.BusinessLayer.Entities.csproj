@@ -83,6 +83,7 @@
     <Compile Include="Configuration\ContactSecondaryOwnerConfiguration.cs" />
     <Compile Include="Configuration\DashboardWidgetsConfiguration.cs" />
     <Compile Include="Configuration\FollowUpLeadConfiguration.cs" />
+    <Compile Include="Configuration\LeadSummaryWidgetConfiguration.cs" />
     <Compile Include="Configuration\PropertyPurpose.cs" />
     <Compile Include="Configuration\Tab.cs" />
     <Compile Include="Configuration\WidgetConfiguration.cs" />
