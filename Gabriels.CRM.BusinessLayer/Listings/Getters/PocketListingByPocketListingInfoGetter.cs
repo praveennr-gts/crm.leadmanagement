@@ -15,51 +15,51 @@ using Newtonsoft.Json;
 
 namespace Gabriels.CRM.BusinessLayer.Listings.Getters
 {
-    public class PocketListingByPocketListingInfoGetter : BaseBL, IPocketListingByPocketListingInfoGetter
-    {
-        private const int NoOfPhotos = 6;
+	public class PocketListingByPocketListingInfoGetter : BaseBL, IPocketListingByPocketListingInfoGetter
+	{
+		private const int NoOfPhotos = 6;
 
-        private readonly IApplicationUserProvider _applicationUserProvider;
+		private readonly IApplicationUserProvider _applicationUserProvider;
 
-        public PocketListingByPocketListingInfoGetter(IApplicationUserProvider applicationUserProvider)
-        {
-           _applicationUserProvider = applicationUserProvider;
-        }
+		public PocketListingByPocketListingInfoGetter(IApplicationUserProvider applicationUserProvider)
+		{
+		   _applicationUserProvider = applicationUserProvider;
+		}
 
-        public PocketListing GetPocketListing(PocketListingInfo pocketListingInfo)
-        {
-            var user = _applicationUserProvider.GetApplicationUser();
-            Website website = user.Website;
+		public PocketListing GetPocketListing(PocketListingInfo pocketListingInfo)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			Website website = user.Website;
 
-            pocketListingInfo.SourceListingInfo = new Dictionary<string, string>();
-            
+			pocketListingInfo.SourceListingInfo = new Dictionary<string, string>();
+			
 
-            try
-            {
-                pocketListingInfo.SourceListingInfo =
-                    JsonConvert.DeserializeObject<Dictionary<string, string>>(pocketListingInfo.ListingInfo);
+			try
+			{
+				pocketListingInfo.SourceListingInfo =
+					JsonConvert.DeserializeObject<Dictionary<string, string>>(pocketListingInfo.ListingInfo);
 
-                var pocketListing = Mapper.Map<PocketListing>(pocketListingInfo);
-                if (!string.IsNullOrEmpty(pocketListing.IdActiveListing) && !string.IsNullOrEmpty(website.WebsiteUrl))
-                {
-                    pocketListing.SeoURL = string.Format("http://{0}/id/{1}", website.WebsiteUrl, pocketListing.IdActiveListing);
-                }
+				var pocketListing = Mapper.Map<PocketListing>(pocketListingInfo);
+				if (!string.IsNullOrEmpty(pocketListing.IdActiveListing) && !string.IsNullOrEmpty(website.WebsiteUrl))
+				{
+					pocketListing.SeoURL = string.Format("http://{0}/id/{1}", website.WebsiteUrl, pocketListing.IdActiveListing);
+				}
 
-                if (pocketListing.Photos.Count >= NoOfPhotos)
-                {
-                    pocketListing.Photos = pocketListing.Photos.Take(NoOfPhotos).ToList();
-                    pocketListing.PhotosUrlEncoded = pocketListing.PhotosUrlEncoded.Take(NoOfPhotos).ToList();
-                }
-                return pocketListing;
+				if (pocketListing.Photos.Count >= NoOfPhotos)
+				{
+					pocketListing.Photos = pocketListing.Photos.Take(NoOfPhotos).ToList();
+					pocketListing.PhotosUrlEncoded = pocketListing.PhotosUrlEncoded.Take(NoOfPhotos).ToList();
+				}
+				return pocketListing;
 
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(new CRMException(string.Format("Could not deserialize listing info into dictionary. JSON is: {0}", pocketListingInfo.ListingInfo), ex));
-            }
+			}
+			catch (Exception ex)
+			{
+				ExceptionLogger.LogException(new CRMException(string.Format("Could not deserialize listing info into dictionary. JSON is: {0}", pocketListingInfo.ListingInfo), ex));
+			}
 
-            return new PocketListing();
-        }
-       
-    }
+			return new PocketListing();
+		}
+	   
+	}
 }

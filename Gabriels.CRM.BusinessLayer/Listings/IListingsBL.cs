@@ -45,8 +45,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 		Task<ListingImpressionsReportData> GetlistingImpressionsReportDataAsync(string idListing, int mode, DateTime? startDate, DateTime? endDate);
 
-	    Task<IEnumerable<PocketListing>> GetPocketListingsAsync();
+		Task<IEnumerable<PocketListing>> GetPocketListingsAsync();
 
-        Task<PocketListing> GetPocketListingByIdAsync(int idListing);
-    }
+		Task<PocketListing> GetPocketListingByIdAsync(int idListing);
+	}
 }

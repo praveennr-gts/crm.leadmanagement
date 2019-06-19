@@ -28,14 +28,14 @@ namespace LeadManagement.Includes.ajax
 		public IListingsBL ListingsBL { get; set; }
 		public IPropertyWebsiteBL PropertyWebsiteBL { get; set; }
 		public IComingSoonPropertyWebsiteBL ComingSoonPropertyWebsiteBL { get; set; }
-       
-        protected void Page_Load(object Sender, EventArgs E)
+	   
+		protected void Page_Load(object Sender, EventArgs E)
 		{
 			RegisterAsyncTask(new PageAsyncTask(async cancellationToken =>
 			{
 				var currentUser = AuthenticationManager.CurrentUser;
-                
-        String returnValue = "";
+				
+		String returnValue = "";
 				ProcessActionResult result;
 				bool status = false;
 
@@ -78,7 +78,7 @@ namespace LeadManagement.Includes.ajax
 							int type = ActionParameters.GetInt("type");
 							List<Listing> mylistings = new List<Listing>();
 							result = new ProcessActionResult();
-                            
+							
 							try
 							{
 								Int64 totalListingCount = 0;
@@ -99,18 +99,18 @@ namespace LeadManagement.Includes.ajax
 									{
 										listing.CommentsLong = "";
 									}
-                                    if (ActionParameters.GetInt("count") > 0)
-                                        mylistings = mylistings.Take(ActionParameters.GetInt("count")).ToList();
+									if (ActionParameters.GetInt("count") > 0)
+										mylistings = mylistings.Take(ActionParameters.GetInt("count")).ToList();
 
-                                    result.Status = true;
-                                    result.Data = new
-                                    {
-                                        totalListingCount,
-                                        listings = mylistings.ToArray()
+									result.Status = true;
+									result.Data = new
+									{
+										totalListingCount,
+										listings = mylistings.ToArray()
 
-                                    };
+									};
 
-                                }
+								}
 								else if (type == 2) //expired listings
 								{
 									if (!AuthorizationManager.UserHasPermissions(new[] { PermissionKey.ViewExpiredListing }))
@@ -127,38 +127,38 @@ namespace LeadManagement.Includes.ajax
 										loadedDaysAgo = ActionParameters.GetInt("loadedDaysAgo");
 									}
 
-								    if (string.IsNullOrEmpty(addressDisplay) &&
-								        !FeatureConfiguration.IsFeatureEnabled("enableExpiredListingsOnLoad"))
-								    {
-								        result.Status = true;
-								        result.Data = new
-								        {
-								            totalListingCount = 0,
-								            listings = (new List<Listing>()).ToArray()
+									if (string.IsNullOrEmpty(addressDisplay) &&
+										!FeatureConfiguration.IsFeatureEnabled("enableExpiredListingsOnLoad"))
+									{
+										result.Status = true;
+										result.Data = new
+										{
+											totalListingCount = 0,
+											listings = (new List<Listing>()).ToArray()
 
-								        };
-								    }
-								    else
-								    {
-                                        listingWithCount =
-                                        ListingController.GetExpiredListings(addressDisplay, showExclusive, loadedDaysAgo);
-                                        mylistings = listingWithCount.Value;
-                                        totalListingCount = listingWithCount.Key;
+										};
+									}
+									else
+									{
+										listingWithCount =
+										ListingController.GetExpiredListings(addressDisplay, showExclusive, loadedDaysAgo);
+										mylistings = listingWithCount.Value;
+										totalListingCount = listingWithCount.Key;
 
-                                        if (ActionParameters.GetInt("count") > 0)
-                                            mylistings = mylistings.Take(ActionParameters.GetInt("count")).ToList();
+										if (ActionParameters.GetInt("count") > 0)
+											mylistings = mylistings.Take(ActionParameters.GetInt("count")).ToList();
 
-                                        result.Status = true;
-                                        result.Data = new
-                                        {
-                                            totalListingCount,
-                                            listings = mylistings.ToArray()
+										result.Status = true;
+										result.Data = new
+										{
+											totalListingCount,
+											listings = mylistings.ToArray()
 
-                                        };
+										};
 
-                                    }
+									}
 
-                                }
+								}
 								else if (type == 3) //pocket listings
 								{
 									if (!AuthorizationManager.UserHasPermissions(new[] { PermissionKey.ViewPocketListing }))
@@ -166,69 +166,69 @@ namespace LeadManagement.Includes.ajax
 										throw new AuthorizationException();
 									}
 
-								    List<PocketListing> pocketListings = (List<PocketListing>)(await ListingsBL.GetPocketListingsAsync());
-								    if (pocketListings != null)
-								    {
-								        totalListingCount = pocketListings.Count;
-								        if (ActionParameters.GetInt("count") > 0)
-								            pocketListings = pocketListings.Take(ActionParameters.GetInt("count")).ToList();
-								        result.Status = true;
-								        result.Data = new
-								        {
-								            totalListingCount,
-								            listings = pocketListings.ToArray()
+									List<PocketListing> pocketListings = (List<PocketListing>)(await ListingsBL.GetPocketListingsAsync());
+									if (pocketListings != null)
+									{
+										totalListingCount = pocketListings.Count;
+										if (ActionParameters.GetInt("count") > 0)
+											pocketListings = pocketListings.Take(ActionParameters.GetInt("count")).ToList();
+										result.Status = true;
+										result.Data = new
+										{
+											totalListingCount,
+											listings = pocketListings.ToArray()
 
-								        };
+										};
 
-								    }
-								    else
-								    {
+									}
+									else
+									{
 
-                                        result.Status = false;
-                                        result.Data = new
-                                        {
-                                            totalListingCount = 0,
-                                            listings = (new List<PocketListing>()).ToArray()
+										result.Status = false;
+										result.Data = new
+										{
+											totalListingCount = 0,
+											listings = (new List<PocketListing>()).ToArray()
 
-                                        };
-                                    }
+										};
+									}
 
-                                }
+								}
 								else if (type == 4)
 								{
 
-								    if (!AuthorizationManager.UserHasPermissions(new[] {PermissionKey.ViewOfflineListing}))
-								    {
-								        throw new AuthorizationException();
-								    }
-								    KeyValuePair<Int64, List<Listing>> offlinelistingsResult =
-								        ListingController.GetFilteredListings(ActionParameters,
-								            pipelineType: PipelineType.OfflineListings);
-								    totalListingCount = offlinelistingsResult.Key;
-								    mylistings = offlinelistingsResult.Value;
+									if (!AuthorizationManager.UserHasPermissions(new[] {PermissionKey.ViewOfflineListing}))
+									{
+										throw new AuthorizationException();
+									}
+									KeyValuePair<Int64, List<Listing>> offlinelistingsResult =
+										ListingController.GetFilteredListings(ActionParameters,
+											pipelineType: PipelineType.OfflineListings);
+									totalListingCount = offlinelistingsResult.Key;
+									mylistings = offlinelistingsResult.Value;
 
-                                    if (ActionParameters.GetInt("count") > 0)
-                                        mylistings = mylistings.Take(ActionParameters.GetInt("count")).ToList();
+									if (ActionParameters.GetInt("count") > 0)
+										mylistings = mylistings.Take(ActionParameters.GetInt("count")).ToList();
 
-                                    result.Status = true;
-                                    result.Data = new
-                                    {
-                                        totalListingCount,
-                                        listings = mylistings.ToArray()
+									result.Status = true;
+									result.Data = new
+									{
+										totalListingCount,
+										listings = mylistings.ToArray()
 
-                                    };
-                                }
+									};
+								}
 								else
 								{
-                                    
-                                    result.Status = true;
-                                    result.Data = new
-                                    {
-                                        totalListingCount = 0,
-                                        listings = mylistings.ToArray()
+									
+									result.Status = true;
+									result.Data = new
+									{
+										totalListingCount = 0,
+										listings = mylistings.ToArray()
 
-                                    };
-                                }
+									};
+								}
 								
 
 							}
@@ -761,17 +761,17 @@ namespace LeadManagement.Includes.ajax
 								{
 									//create a new contact first and pass the id of a new contact 
 									var showingAgent = new Gabriels.CRM.BusinessLayer.Entities.Contacts.Contact();
-                                    // showingAgent.IdContactGroup = 1;
-								    var showingAgentContactType =
-								        new ContactType
-								        {
-								            IdContactType =
-								                (int) ContactTypes.ShowingAgent
-								        };
+									// showingAgent.IdContactGroup = 1;
+									var showingAgentContactType =
+										new ContactType
+										{
+											IdContactType =
+												(int) ContactTypes.ShowingAgent
+										};
 
-								    showingAgent.ContactTypes = new List<ContactType> { showingAgentContactType };
+									showingAgent.ContactTypes = new List<ContactType> { showingAgentContactType };
 
-                                    showingAgent.Name = ActionParameters.GetString("Name");
+									showingAgent.Name = ActionParameters.GetString("Name");
 									showingAgent.Emails = new List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactEmail> { new Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactEmail { Email = ActionParameters.GetString("Email"), Primary = true } };
 									showingAgent.Phones = new List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactPhone> { new Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactPhone { Phone = ActionParameters.GetString("Phone"), Primary = true } };
 									showingAgent.Company = new Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactCompany { Name = ActionParameters.GetString("Company") };
@@ -860,11 +860,11 @@ namespace LeadManagement.Includes.ajax
 								listingInfoDictionary.ContainsKey("AddrCountry") ? listingInfoDictionary["AddrCountry"] : string.Empty,
 								listingInfoDictionary.ContainsKey("Channel") ? listingInfoDictionary["Channel"].Split('|').Last().Trim() : string.Empty);
 
-                            result = new ProcessActionResult
-                            {
-                                Status = status,
-                                Message = status ? "" : "Error Updating Pocket Listing"
-                            };
+							result = new ProcessActionResult
+							{
+								Status = status,
+								Message = status ? "" : "Error Updating Pocket Listing"
+							};
 
 							returnValue = LeadManagementHelper.Serialize(result);
 							break;

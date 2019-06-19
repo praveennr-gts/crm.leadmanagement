@@ -8,8 +8,8 @@ using Gabriels.CRM.DataAccessLayer.Entities.Listings;
 
 namespace Gabriels.CRM.BusinessLayer.Listings.Getters
 {
-    public interface IPocketListingByPocketListingInfoGetter
-    {
-        PocketListing GetPocketListing(PocketListingInfo pocketListingInfo);
-    }
+	public interface IPocketListingByPocketListingInfoGetter
+	{
+		PocketListing GetPocketListing(PocketListingInfo pocketListingInfo);
+	}
 }
