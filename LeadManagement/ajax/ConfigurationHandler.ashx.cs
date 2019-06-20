@@ -143,7 +143,7 @@ namespace LeadManagement.ajax
 					}
 				case GetWidgetsStatsConfiguration:
 					{
-						var result = ShouldMockData ? Builder<WidgetsStatsConfiguration>.CreateNew().Build()
+						var result = ShouldMockData ? Builder<WidgetConfiguration>.CreateNew().Build()
 													: await ConfigurationBL.GetWidgetsStatsConfigurationAsync();
 						return new ProcessActionResult
 						{
@@ -169,7 +169,7 @@ namespace LeadManagement.ajax
 					}
 				case GetLeadSummaryConfiguration:
 					{
-						var result = ShouldMockData ? Builder<LeadSummaryWidgetConfiguration>.CreateNew().Build()
+						var result = ShouldMockData ? Builder<WidgetConfiguration>.CreateNew().Build()
 															: await ConfigurationBL.GetLeadSummaryWidgetConfigurationAsync();
 						return new ProcessActionResult
 						{

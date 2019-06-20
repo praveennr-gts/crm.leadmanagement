@@ -212,13 +212,13 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 			return Mapper.Map<IEnumerable<PropertyPurpose>>(result);
 		}
 
-		public async Task<WidgetsStatsConfiguration> GetWidgetsStatsConfigurationAsync()
+		public async Task<WidgetConfiguration> GetWidgetsStatsConfigurationAsync()
 		{
 			var idWebsite = _applicationUserProvider.GetApplicationUser().Website.IdWebsite;
 
 			var result = await _configurationDAL.GetWidgetsStatsConfigurationByIdWebsiteAsync(idWebsite);
 
-			return Mapper.Map<WidgetsStatsConfiguration>(result);
+			return Mapper.Map<WidgetConfiguration>(result);
 		}
 
 		public async Task<DashboardWidgetsConfiguration> GetDashboardWidgetsConfigurationAsync()
@@ -243,14 +243,7 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 			{
 				var widgets = dashboardWidgetsConfiguration.Widgets.ToList();
 				widgets.RemoveAll(widget => (widget.Permissions != null && widget.Permissions.Any() && !_authorizationManager.IsUserAuthorized(widget.Permissions)) || (!String.IsNullOrEmpty(widget.FeatureFlag) && !IsConfigurationFeatureEnabled(widget.FeatureFlag)));
-				dashboardWidgetsConfiguration.Widgets = widgets;
-
-				foreach (var widget in dashboardWidgetsConfiguration.Widgets)
-				{
-					var tabs = widget.Tabs.ToList();
-					tabs.RemoveAll(tab => (tab.Permissions != null && tab.Permissions.Any() && !_authorizationManager.IsUserAuthorized(tab.Permissions)) || (!String.IsNullOrEmpty(tab.FeatureFlag) && !IsConfigurationFeatureEnabled(tab.FeatureFlag))); 
-					widget.Tabs = tabs;
-				}
+				dashboardWidgetsConfiguration.Widgets = widgets;			
 
 			}
 						
@@ -259,13 +252,13 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 			return dashboardWidgetsConfiguration;
 
 		}
-		public async Task<LeadSummaryWidgetConfiguration> GetLeadSummaryWidgetConfigurationAsync()
+		public async Task<WidgetConfiguration> GetLeadSummaryWidgetConfigurationAsync()
 		{
 			var idWebsite = _applicationUserProvider.GetApplicationUser().Website.IdWebsite;
 
 			var result = await _configurationDAL.GetLeadSummaryWidgetConfigurationAsync(idWebsite);
 
-			return Mapper.Map<LeadSummaryWidgetConfiguration>(result);
+			return Mapper.Map<WidgetConfiguration>(result);
 
 		}
 

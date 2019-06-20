@@ -1,13 +1,11 @@
 ﻿using System;
 
-namespace Gabriels.CRM.BusinessLayer.Entities.Configuration
+namespace Gabriels.CRM.DataAccessLayer.Entities.Configuration
 {
-	public class WidgetsStatsConfiguration
+	public class WidgetConfigurationInfo
 	{
 		public int IdWebsite { get; set; }
 
 		public string Configuration { get; set; }
-
-
 	}
 }

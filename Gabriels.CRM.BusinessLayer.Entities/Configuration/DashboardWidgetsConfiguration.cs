@@ -5,6 +5,6 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Configuration
 {
 	public class DashboardWidgetsConfiguration
 	{
-		public IEnumerable<WidgetConfiguration> Widgets { get; set; }
+		public IEnumerable<DashboardWidgetConfig> Widgets { get; set; }
 	}
 }

@@ -98,9 +98,8 @@
     <Compile Include="Configuration\FollowUpLeadConfigurationInfo.cs" />
     <Compile Include="Configuration\ContactSecondaryOwnerConfigurationInfo.cs" />
     <Compile Include="Configuration\ElasticSearchConfigurationInfo.cs" />
-    <Compile Include="Configuration\LeadSummaryWidgetConfigurationInfo.cs" />
     <Compile Include="Configuration\PropertyPurposeInfo.cs" />
-    <Compile Include="Configuration\WidgetsStatsConfigurationInfo.cs" />
+    <Compile Include="Configuration\WidgetConfigurationInfo.cs" />
     <Compile Include="ContactsES\SecondaryOwnerESInfo.cs" />
     <Compile Include="ContactsES\AddressESInfo.cs" />
     <Compile Include="ContactsES\BasePreferenceESInfo.cs" />

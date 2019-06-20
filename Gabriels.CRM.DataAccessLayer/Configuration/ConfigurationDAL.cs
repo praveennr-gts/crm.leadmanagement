@@ -79,9 +79,9 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 			return await QueryAsync<PropertyPurposeInfo>("usp_Configuration_GetPropertyPurposes", new { IdWebsite = idWebsite });
 		}
 
-		public async Task<WidgetsStatsConfigurationInfo> GetWidgetsStatsConfigurationByIdWebsiteAsync(int idWebsite)
+		public async Task<WidgetConfigurationInfo> GetWidgetsStatsConfigurationByIdWebsiteAsync(int idWebsite)
 		{
-			return await QueryFirstOrDefaultAsync<WidgetsStatsConfigurationInfo>("usp_Configuration_GetWidgetsStats", new { IdWebsite = idWebsite });
+			return await QueryFirstOrDefaultAsync<WidgetConfigurationInfo>("usp_Configuration_GetWidgetsStats", new { IdWebsite = idWebsite });
 		}
 
 		public async Task<DashboardWidgetsConfigurationInfo> GetDashboardWidgetsConfigurationAsyncByIdWebsiteAsync(int idWebsite)
@@ -89,9 +89,9 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 			return await QueryFirstOrDefaultAsync<DashboardWidgetsConfigurationInfo>("usp_Configuration_GetDashboardWidgets", new { IdWebsite = idWebsite });
 		}
 
-		public async Task<LeadSummaryWidgetConfigurationInfo> GetLeadSummaryWidgetConfigurationAsync(int idWebsite)
+		public async Task<WidgetConfigurationInfo> GetLeadSummaryWidgetConfigurationAsync(int idWebsite)
 		{
-			return await QueryFirstOrDefaultAsync<LeadSummaryWidgetConfigurationInfo>("usp_Configuration_GetLeadSummary", new { IdWebsite = idWebsite });
+			return await QueryFirstOrDefaultAsync<WidgetConfigurationInfo>("usp_Configuration_GetLeadSummary", new { IdWebsite = idWebsite });
 		}
 
 

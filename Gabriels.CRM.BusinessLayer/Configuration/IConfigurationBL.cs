@@ -51,11 +51,11 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 
 		Task<IEnumerable<PropertyPurpose>> GetPropertyPurposesAsync();
 
-		Task<WidgetsStatsConfiguration> GetWidgetsStatsConfigurationAsync();
+		Task<WidgetConfiguration> GetWidgetsStatsConfigurationAsync();
 
 		Task<DashboardWidgetsConfiguration> GetDashboardWidgetsConfigurationAsync();
 
-		Task<LeadSummaryWidgetConfiguration> GetLeadSummaryWidgetConfigurationAsync();
+		Task<WidgetConfiguration> GetLeadSummaryWidgetConfigurationAsync();
 
 	}
 }
