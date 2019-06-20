@@ -28,8 +28,9 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 		{
 			_configurationDAL = configurationDAL;
 		}
-		public ConfigurationBL(IConfigurationDAL configurationDAL, IDynamicDataProviderFactory dynamicDataProviderFactory, IJSSerializer jsSerializer, IAuthorizationManager authorizationManager)
+		public ConfigurationBL(IApplicationUserProvider applicationUserProvider, IConfigurationDAL configurationDAL, IDynamicDataProviderFactory dynamicDataProviderFactory, IJSSerializer jsSerializer, IAuthorizationManager authorizationManager)
 		{
+			_applicationUserProvider = applicationUserProvider;
 			_configurationDAL = configurationDAL;
 			_dynamicDataProviderFactory = dynamicDataProviderFactory;
 			_jsSerializer = jsSerializer;
@@ -241,12 +242,13 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 			if (dashboardWidgetsConfiguration.Widgets != null)
 			{
 				var widgets = dashboardWidgetsConfiguration.Widgets.ToList();
-				widgets.RemoveAll(widget => (widget.Permissions.Any() && !_authorizationManager.IsUserAuthorized(widget.Permissions)) || (!String.IsNullOrEmpty(widget.FeatureFlag) && !IsConfigurationFeatureEnabled(widget.FeatureFlag)));
+				widgets.RemoveAll(widget => (widget.Permissions != null && widget.Permissions.Any() && !_authorizationManager.IsUserAuthorized(widget.Permissions)) || (!String.IsNullOrEmpty(widget.FeatureFlag) && !IsConfigurationFeatureEnabled(widget.FeatureFlag)));
+				dashboardWidgetsConfiguration.Widgets = widgets;
 
 				foreach (var widget in dashboardWidgetsConfiguration.Widgets)
 				{
 					var tabs = widget.Tabs.ToList();
-					tabs.RemoveAll(tab => (tab.Permissions.Any() && !_authorizationManager.IsUserAuthorized(tab.Permissions)) || (!String.IsNullOrEmpty(tab.FeatureFlag) && !IsConfigurationFeatureEnabled(tab.FeatureFlag))); 
+					tabs.RemoveAll(tab => (tab.Permissions != null && tab.Permissions.Any() && !_authorizationManager.IsUserAuthorized(tab.Permissions)) || (!String.IsNullOrEmpty(tab.FeatureFlag) && !IsConfigurationFeatureEnabled(tab.FeatureFlag))); 
 					widget.Tabs = tabs;
 				}
 

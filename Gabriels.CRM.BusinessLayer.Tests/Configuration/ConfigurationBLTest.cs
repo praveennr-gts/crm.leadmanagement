@@ -11,6 +11,10 @@ using Moq;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
+using Gabriels.CRM.Common.ContextDataProvider;
+using Gabriels.CRM.Common.Serialization;
+using Gabriels.CRM.BusinessLayer.Entities.Configuration;
+using System.Linq;
 
 namespace Gabriels.CRM.BusinessLayer.Tests.Configuration
 {
@@ -439,5 +443,209 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Configuration
 			//Assert
 			Assert.IsNotNull(result);
 		}
+
+		
+		[Test]
+		public async Task Test_GetDashboardWidgetsConfigurationAsync_WhenNoRecord_Returns_Null()
+		{
+			//Arrange
+			var configurationDAL = new Mock<IConfigurationDAL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			var authorizationManager = new Mock<IAuthorizationManager>();
+			var jsSerializer = new Mock<IJSSerializer>();
+			var dynamicDataProviderFactory = new Mock<IDynamicDataProviderFactory>();
+			var contextGetter = new Mock<IContextGetter>();
+			var contextSetter = new Mock<IContextSetter>();
+			var dynamicDataProvider = new DynamicDataProvider(contextGetter.Object, contextSetter.Object);
+
+			configurationDAL.Setup(dal => dal.GetDashboardWidgetsConfigurationAsyncByIdWebsiteAsync(It.IsAny<int>())).Returns(() => Task.FromResult<DashboardWidgetsConfigurationInfo>(null));
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
+			dynamicDataProviderFactory.Setup(factory => factory.CacheDataProvider).Returns(dynamicDataProvider);
+			contextGetter.Setup(getter => getter.GetData(It.IsAny<string>())).Returns(null);
+
+			var configurationBL = new ConfigurationBL(applicationUserProvider.Object, configurationDAL.Object, dynamicDataProviderFactory.Object, jsSerializer.Object, authorizationManager.Object);
+
+			//Act
+			var result = await configurationBL.GetDashboardWidgetsConfigurationAsync();
+
+			//Assert
+			Assert.IsNull(result);
+		}
+
+		[Test]
+		public async Task Test_GetDashboardWidgetsConfigurationAsync_WhenEmptyOrNullConfiguration_Returns_Null()
+		{
+			//Arrange
+			var configurationDAL = new Mock<IConfigurationDAL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			var authorizationManager = new Mock<IAuthorizationManager>();
+			var jsSerializer = new Mock<IJSSerializer>();
+			var dynamicDataProviderFactory = new Mock<IDynamicDataProviderFactory>();
+			var contextGetter = new Mock<IContextGetter>();
+			var contextSetter = new Mock<IContextSetter>();
+			var dynamicDataProvider = new DynamicDataProvider(contextGetter.Object, contextSetter.Object);
+
+			configurationDAL.Setup(dal => dal.GetDashboardWidgetsConfigurationAsyncByIdWebsiteAsync(It.IsAny<int>())).Returns(() => Task.FromResult(new DashboardWidgetsConfigurationInfo()));
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
+			dynamicDataProviderFactory.Setup(factory => factory.CacheDataProvider).Returns(dynamicDataProvider);
+			contextGetter.Setup(getter => getter.GetData(It.IsAny<string>())).Returns(null);
+
+			var configurationBL = new ConfigurationBL(applicationUserProvider.Object, configurationDAL.Object, dynamicDataProviderFactory.Object, jsSerializer.Object, authorizationManager.Object);
+
+			//Act
+			var result = await configurationBL.GetDashboardWidgetsConfigurationAsync();
+
+			//Assert
+			Assert.IsNull(result);
+		}
+
+		[Test]
+		public async Task Test_GetDashboardWidgetsConfigurationAsync_Widgets_Should_Be_Removed_When_Permission_Missing()
+		{
+			//Arrange
+			var configurationDAL = new Mock<IConfigurationDAL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			var authorizationManager = new Mock<IAuthorizationManager>();
+			var jsSerializer = new Mock<IJSSerializer>();
+			var dynamicDataProviderFactory = new Mock<IDynamicDataProviderFactory>();
+			var contextGetter = new Mock<IContextGetter>();
+			var contextSetter = new Mock<IContextSetter>();
+			var dynamicDataProvider = new DynamicDataProvider(contextGetter.Object, contextSetter.Object);
+
+			configurationDAL.Setup(dal => dal.GetDashboardWidgetsConfigurationAsyncByIdWebsiteAsync(It.IsAny<int>())).Returns(() => Task.FromResult(new DashboardWidgetsConfigurationInfo { Json = "test" }));
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
+			dynamicDataProviderFactory.Setup(factory => factory.CacheDataProvider).Returns(dynamicDataProvider);
+			authorizationManager.Setup(manager => manager.IsUserAuthorized(It.IsAny<IEnumerable<string>>(), It.IsAny<int>())).Returns(false);
+			jsSerializer.Setup(serializer => serializer.Deserialize<Entities.Configuration.DashboardWidgetsConfiguration>(It.IsAny<string>()))
+				.Returns(new Entities.Configuration.DashboardWidgetsConfiguration
+				{
+					Widgets = new[]
+					{
+						new Entities.Configuration.WidgetConfiguration
+						{
+							Tabs = new[]
+							{
+								new Entities.Configuration.Tab(),
+							},
+							Permissions = new string[]{ "somepermissions" }
+						}
+						
+
+					}
+					
+
+				});
+			dynamicDataProviderFactory.Setup(factory => factory.CacheDataProvider).Returns(dynamicDataProvider);
+			contextGetter.Setup(getter => getter.GetData(It.IsAny<string>())).Returns(null);			
+
+			var configurationBL = new ConfigurationBL(applicationUserProvider.Object, configurationDAL.Object, dynamicDataProviderFactory.Object, jsSerializer.Object, authorizationManager.Object);
+
+			//Act
+			var result = await configurationBL.GetDashboardWidgetsConfigurationAsync();
+
+			//Assert
+			Assert.IsEmpty(result.Widgets);			
+		}
+
+		[Test]
+		public async Task Test_GetDashboardWidgetsConfigurationAsync_WidgetTabs_Should_Be_Removed_When_Permission_Missing()
+		{
+			//Arrange
+			var configurationDAL = new Mock<IConfigurationDAL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			var authorizationManager = new Mock<IAuthorizationManager>();
+			var jsSerializer = new Mock<IJSSerializer>();
+			var dynamicDataProviderFactory = new Mock<IDynamicDataProviderFactory>();
+			var contextGetter = new Mock<IContextGetter>();
+			var contextSetter = new Mock<IContextSetter>();
+			var dynamicDataProvider = new DynamicDataProvider(contextGetter.Object, contextSetter.Object);
+
+			configurationDAL.Setup(dal => dal.GetDashboardWidgetsConfigurationAsyncByIdWebsiteAsync(It.IsAny<int>())).Returns(() => Task.FromResult(new DashboardWidgetsConfigurationInfo { Json = "test" }));
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
+			dynamicDataProviderFactory.Setup(factory => factory.CacheDataProvider).Returns(dynamicDataProvider);
+			authorizationManager.Setup(manager => manager.IsUserAuthorized(It.IsAny<IEnumerable<string>>(), It.IsAny<int>())).Returns(false);
+			jsSerializer.Setup(serializer => serializer.Deserialize<Entities.Configuration.DashboardWidgetsConfiguration>(It.IsAny<string>()))
+				.Returns(new Entities.Configuration.DashboardWidgetsConfiguration
+				{
+					Widgets = new[]
+					{
+						new Entities.Configuration.WidgetConfiguration
+						{
+							Tabs = new[]
+							{
+								new Entities.Configuration.Tab {
+								
+									Permissions = new string[]{ "somepermissions" }
+								}
+								
+							}
+						}
+
+
+					}
+
+
+				});
+			dynamicDataProviderFactory.Setup(factory => factory.CacheDataProvider).Returns(dynamicDataProvider);
+			contextGetter.Setup(getter => getter.GetData(It.IsAny<string>())).Returns(null);
+
+			var configurationBL = new ConfigurationBL(applicationUserProvider.Object, configurationDAL.Object, dynamicDataProviderFactory.Object, jsSerializer.Object, authorizationManager.Object);
+
+			//Act
+			var result = await configurationBL.GetDashboardWidgetsConfigurationAsync();
+
+			//Assert
+			Assert.IsEmpty(result.Widgets.ToArray()[0].Tabs);
+		}
+
+
+		[Test]
+		public async Task Test_GetDashboardWidgetsConfigurationAsync_Return_Cached_Version()
+		{
+			//Arrange
+			var configurationDAL = new Mock<IConfigurationDAL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			var authorizationManager = new Mock<IAuthorizationManager>();
+			var jsSerializer = new Mock<IJSSerializer>();
+			var dynamicDataProviderFactory = new Mock<IDynamicDataProviderFactory>();
+			var contextGetter = new Mock<IContextGetter>();
+			var contextSetter = new Mock<IContextSetter>();
+			var dynamicDataProvider = new DynamicDataProvider(contextGetter.Object, contextSetter.Object);
+
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
+			dynamicDataProviderFactory.Setup(factory => factory.CacheDataProvider).Returns(dynamicDataProvider);
+			contextGetter.Setup(getter => getter.GetData(It.IsAny<string>())).Returns(new DashboardWidgetsConfiguration());
+
+			var configurationBL = new ConfigurationBL(applicationUserProvider.Object, configurationDAL.Object, dynamicDataProviderFactory.Object, jsSerializer.Object, authorizationManager.Object);
+
+			//Act
+			var result = await configurationBL.GetDashboardWidgetsConfigurationAsync();
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
+		[Test]
+		public void Test_GetLeadSummaryConfigurationAsync()
+		{
+			//Arrange
+			var configurationDAL = new Mock<IConfigurationDAL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+
+			var configurationBL = new ConfigurationBL(applicationUserProvider.Object, configurationDAL.Object);
+
+			configurationDAL.Setup(dal => dal.GetLeadSummaryWidgetConfigurationAsync(It.IsAny<int>())).Returns(Task.FromResult<LeadSummaryWidgetConfigurationInfo>(new LeadSummaryWidgetConfigurationInfo()));
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
+
+			//Act
+			var result = configurationBL.GetLeadSummaryWidgetConfigurationAsync();
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
+
+
+
 	}
 }
