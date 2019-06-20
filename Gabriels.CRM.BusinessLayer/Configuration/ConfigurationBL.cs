@@ -216,7 +216,7 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 		{
 			var idWebsite = _applicationUserProvider.GetApplicationUser().Website.IdWebsite;
 
-			var result = await _configurationDAL.GetWidgetsStatsConfigurationAsyncByIdWebsiteAsync(idWebsite);
+			var result = await _configurationDAL.GetWidgetsStatsConfigurationByIdWebsiteAsync(idWebsite);
 
 			return Mapper.Map<WidgetsStatsConfiguration>(result);
 		}

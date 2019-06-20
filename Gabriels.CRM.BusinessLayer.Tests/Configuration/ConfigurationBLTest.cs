@@ -434,7 +434,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Configuration
 
 			var configurationBL = new ConfigurationBL(applicationUserProvider.Object, configurationDAL.Object);
 
-			configurationDAL.Setup(dal => dal.GetWidgetsStatsConfigurationAsyncByIdWebsiteAsync(It.IsAny<int>())).Returns(Task.FromResult<WidgetsStatsConfigurationInfo>(new WidgetsStatsConfigurationInfo()));
+			configurationDAL.Setup(dal => dal.GetWidgetsStatsConfigurationByIdWebsiteAsync(It.IsAny<int>())).Returns(Task.FromResult<WidgetsStatsConfigurationInfo>(new WidgetsStatsConfigurationInfo()));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
 
 			//Act

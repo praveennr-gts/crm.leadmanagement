@@ -79,7 +79,7 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 			return await QueryAsync<PropertyPurposeInfo>("usp_Configuration_GetPropertyPurposes", new { IdWebsite = idWebsite });
 		}
 
-		public async Task<WidgetsStatsConfigurationInfo> GetWidgetsStatsConfigurationAsyncByIdWebsiteAsync(int idWebsite)
+		public async Task<WidgetsStatsConfigurationInfo> GetWidgetsStatsConfigurationByIdWebsiteAsync(int idWebsite)
 		{
 			return await QueryFirstOrDefaultAsync<WidgetsStatsConfigurationInfo>("usp_Configuration_GetWidgetsStats", new { IdWebsite = idWebsite });
 		}
