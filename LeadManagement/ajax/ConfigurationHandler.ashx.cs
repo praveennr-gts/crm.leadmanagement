@@ -22,9 +22,17 @@ namespace LeadManagement.ajax
 		private const string GetFollowUpLeadConfigurationAction = "GetFollowUpLeadConfiguration";
 		private const string GetLeadStatusesAction = "GetLeadStatuses";
 		private const string GetPropertyPurposes = "GetPropertyPurposes";
-		private const string GetWidgetsStatsConfiguration = "GetWidgetsStatsConfiguration";
 		private const string GetDashboardWidgetsConfiguration = "GetDashboardWidgetsConfiguration";
 		private const string GetLeadSummaryConfiguration = "GetLeadSummaryConfiguration";
+		private const string GetWidgetsStatsConfiguration = "GetWidgetsStatsConfiguration";
+		private const string GetDuplicatedContactsWidgetConfiguration = "GetDuplicatedContactsWidgetConfiguration";
+		private const string GetDuplicatedContactsNotificationWidgetConfiguration = "GetDuplicatedContactsNotificationWidgetConfiguration";
+		private const string GetRecentInquiriesWidgetConfiguration = "GetRecentInquiriesWidgetConfiguration";				
+		private const string GetSalesPipelineWidgetConfiguration = "GetSalesPipelineWidgetConfiguration";
+		private const string GetCalendarEventsWidgetConfiguration = "GetCalendarEventsWidgetConfiguration";
+		private const string GetNewListingsWidgetConfiguration = "GetNewListingsWidgetConfiguration";
+		private const string GetMarketPulseWidgetConfiguration = "GetMarketPulseWidgetConfiguration";
+		private const string GetNewsWidgetConfiguration = "GetNewsWidgetConfiguration";
 
 		public IConfigurationBL ConfigurationBL { get; set; }
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
@@ -140,20 +148,7 @@ namespace LeadManagement.ajax
 								propertyPurposes = await ConfigurationBL.GetPropertyPurposesAsync()
 							}
 						};
-					}
-				case GetWidgetsStatsConfiguration:
-					{
-						var result = ShouldMockData ? Builder<WidgetConfiguration>.CreateNew().Build()
-													: await ConfigurationBL.GetWidgetsStatsConfigurationAsync();
-						return new ProcessActionResult
-						{
-							Status = true,
-							Data = new
-							{
-								widgetsStatsConfiguration = result
-							}
-						};
-					}
+					}				
 				case GetDashboardWidgetsConfiguration:
 					{
 						var result = ShouldMockData ? Builder<DashboardWidgetsConfiguration>.CreateNew().Build()
@@ -163,7 +158,7 @@ namespace LeadManagement.ajax
 							Status = true,
 							Data = new
 							{
-								dashboardWidgetsConfiguration = result
+								configuration = result
 							}
 						};
 					}
@@ -176,11 +171,128 @@ namespace LeadManagement.ajax
 							Status = true,
 							Data = new
 							{
-								leadSummaryWidgetConfiguration = result
+								configuration = result
 							}
 						};
 					}
-
+				case GetWidgetsStatsConfiguration:
+					{
+						var result = ShouldMockData ? Builder<WidgetConfiguration>.CreateNew().Build()
+													: await ConfigurationBL.GetWidgetsStatsConfigurationAsync();
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new
+							{
+								configuration = result
+							}
+						};
+					}
+				case GetDuplicatedContactsWidgetConfiguration:
+					{
+						var result = ShouldMockData ? Builder<WidgetConfiguration>.CreateNew().Build()
+													: await ConfigurationBL.GetDuplicatedContactsWidgetConfigurationAsync();
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new
+							{
+								configuration = result
+							}
+						};
+					}
+				case GetDuplicatedContactsNotificationWidgetConfiguration:
+					{
+						var result = ShouldMockData ? Builder<WidgetConfiguration>.CreateNew().Build()
+															: await ConfigurationBL.GetDuplicatedContactsNotificationWidgetConfigurationAsync();
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new
+							{
+								configuration = result
+							}
+						};
+					}
+				case GetRecentInquiriesWidgetConfiguration:
+					{
+						var result = ShouldMockData ? Builder<WidgetConfiguration>.CreateNew().Build()
+															: await ConfigurationBL.GetRecentInquiriesWidgetConfigurationAsync();
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new
+							{
+								configuration = result
+							}
+						};
+					}
+				case GetSalesPipelineWidgetConfiguration:
+					{
+						var result = ShouldMockData ? Builder<WidgetConfiguration>.CreateNew().Build()
+															: await ConfigurationBL.GetSalesPipelineWidgetConfigurationAsync();
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new
+							{
+								configuration = result
+							}
+						};
+					}
+				case GetCalendarEventsWidgetConfiguration:
+					{
+						var result = ShouldMockData ? Builder<WidgetConfiguration>.CreateNew().Build()
+															: await ConfigurationBL.GetCalendarEventsWidgetConfigurationAsync();
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new
+							{
+								configuration = result
+							}
+						};
+					}
+				case GetNewListingsWidgetConfiguration:
+					{
+						var result = ShouldMockData ? Builder<WidgetConfiguration>.CreateNew().Build()
+															: await ConfigurationBL.GetNewListingsWidgetConfigurationAsync();
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new
+							{
+								configuration = result
+							}
+						};
+					}
+				case GetMarketPulseWidgetConfiguration:
+					{
+						var result = ShouldMockData ? Builder<WidgetConfiguration>.CreateNew().Build()
+															: await ConfigurationBL.GetMarketPulseWidgetConfigurationAsync();
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new
+							{
+								configuration = result
+							}
+						};
+					}
+				case GetNewsWidgetConfiguration:
+					{
+						var result = ShouldMockData ? Builder<WidgetConfiguration>.CreateNew().Build()
+															: await ConfigurationBL.GetNewsWidgetConfigurationAsync();
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new
+							{
+								configuration = result
+							}
+						};
+					}
+				
 				default:
 					throw new Exception($"Action implementation is missing for {action}.");
 			}

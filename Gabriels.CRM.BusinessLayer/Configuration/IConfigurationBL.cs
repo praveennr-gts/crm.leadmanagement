@@ -9,10 +9,12 @@ using Newtonsoft.Json.Linq;
 namespace Gabriels.CRM.BusinessLayer.Configuration
 {
 	[Intercept(InterceptorService.Security)]
+	[Intercept(InterceptorService.Caching)]
 	public interface IConfigurationBL
 	{
 		string GetJsonConfiguration(Entities.Configuration.Configuration configuration);
 
+		
 		Entities.Configuration.Configuration GetConfiguration(string configuration = "{}",
 			JToken leadType = null,
 			JToken leadFlag = null,
@@ -51,11 +53,29 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 
 		Task<IEnumerable<PropertyPurpose>> GetPropertyPurposesAsync();
 
-		Task<WidgetConfiguration> GetWidgetsStatsConfigurationAsync();
-
 		Task<DashboardWidgetsConfiguration> GetDashboardWidgetsConfigurationAsync();
 
 		Task<WidgetConfiguration> GetLeadSummaryWidgetConfigurationAsync();
+
+		Task<WidgetConfiguration> GetWidgetsStatsConfigurationAsync();
+
+		Task<WidgetConfiguration> GetDuplicatedContactsWidgetConfigurationAsync();
+
+		Task<WidgetConfiguration> GetDuplicatedContactsNotificationWidgetConfigurationAsync();
+
+		Task<WidgetConfiguration> GetRecentInquiriesWidgetConfigurationAsync();
+		
+		Task<WidgetConfiguration> GetSalesPipelineWidgetConfigurationAsync();
+
+		Task<WidgetConfiguration> GetCalendarEventsWidgetConfigurationAsync();
+
+		Task<WidgetConfiguration> GetNewListingsWidgetConfigurationAsync();
+
+		Task<WidgetConfiguration> GetMarketPulseWidgetConfigurationAsync();
+
+		Task<WidgetConfiguration> GetNewsWidgetConfigurationAsync();
+
+
 
 	}
 }

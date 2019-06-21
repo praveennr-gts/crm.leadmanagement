@@ -79,11 +79,6 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 			return await QueryAsync<PropertyPurposeInfo>("usp_Configuration_GetPropertyPurposes", new { IdWebsite = idWebsite });
 		}
 
-		public async Task<WidgetConfigurationInfo> GetWidgetsStatsConfigurationByIdWebsiteAsync(int idWebsite)
-		{
-			return await QueryFirstOrDefaultAsync<WidgetConfigurationInfo>("usp_Configuration_GetWidgetsStats", new { IdWebsite = idWebsite });
-		}
-
 		public async Task<DashboardWidgetsConfigurationInfo> GetDashboardWidgetsConfigurationAsyncByIdWebsiteAsync(int idWebsite)
 		{
 			return await QueryFirstOrDefaultAsync<DashboardWidgetsConfigurationInfo>("usp_Configuration_GetDashboardWidgets", new { IdWebsite = idWebsite });
@@ -93,6 +88,52 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 		{
 			return await QueryFirstOrDefaultAsync<WidgetConfigurationInfo>("usp_Configuration_GetLeadSummary", new { IdWebsite = idWebsite });
 		}
+
+		public async Task<WidgetConfigurationInfo> GetWidgetsStatsConfigurationByIdWebsiteAsync(int idWebsite)
+		{
+			return await QueryFirstOrDefaultAsync<WidgetConfigurationInfo>("usp_Configuration_GetWidgetsStats", new { IdWebsite = idWebsite });
+		}
+
+		public async Task<WidgetConfigurationInfo> GetDuplicatedContactsWidgetConfigurationAsync(int idWebsite)
+		{
+			return await QueryFirstOrDefaultAsync<WidgetConfigurationInfo>("usp_Configuration_GetDuplicatedContactsWidget", new { IdWebsite = idWebsite });
+		}
+
+		public async Task<WidgetConfigurationInfo> GetDuplicatedContactsNotificationWidgetConfigurationAsync(int idWebsite)
+		{
+			return await QueryFirstOrDefaultAsync<WidgetConfigurationInfo>("usp_Configuration_GetDuplicatedContactsNotificationWidget", new { IdWebsite = idWebsite });
+		}
+
+		public async Task<WidgetConfigurationInfo> GetRecentInquiriesWidgetConfigurationAsync(int idWebsite)
+		{
+			return await QueryFirstOrDefaultAsync<WidgetConfigurationInfo>("usp_Configuration_GetRecentInquiriesWidget", new { IdWebsite = idWebsite });
+		}
+
+		public async Task<WidgetConfigurationInfo> GetSalesPipelineWidgetConfigurationAsync(int idWebsite)
+		{
+			return await QueryFirstOrDefaultAsync<WidgetConfigurationInfo>("usp_Configuration_GetSalesPipelineWidget", new { IdWebsite = idWebsite });
+		}
+
+		public async Task<WidgetConfigurationInfo> GetCalendarEventsWidgetConfigurationAsync(int idWebsite)
+		{
+			return await QueryFirstOrDefaultAsync<WidgetConfigurationInfo>("usp_Configuration_GetCalendarEventsWidget", new { IdWebsite = idWebsite });
+		}
+
+		public async Task<WidgetConfigurationInfo> GetNewListingsWidgetConfigurationAsync(int idWebsite)
+		{
+			return await QueryFirstOrDefaultAsync<WidgetConfigurationInfo>("usp_Configuration_GetNewListingsWidget", new { IdWebsite = idWebsite });
+		}
+
+		public async Task<WidgetConfigurationInfo> GetMarketPulseWidgetConfigurationAsync(int idWebsite)
+		{
+			return await QueryFirstOrDefaultAsync<WidgetConfigurationInfo>("usp_Configuration_GetMarketPulseWidget", new { IdWebsite = idWebsite });
+		}
+
+		public async Task<WidgetConfigurationInfo> GetNewsWidgetConfigurationAsync(int idWebsite)
+		{
+			return await QueryFirstOrDefaultAsync<WidgetConfigurationInfo>("usp_Configuration_GetNewsWidget", new { IdWebsite = idWebsite });
+		}
+	
 
 
 	}

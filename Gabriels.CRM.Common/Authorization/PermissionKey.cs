@@ -247,11 +247,27 @@ namespace Gabriels.CRM.Common.Authorization
 		[JsonProperty]
 		public const string ManageRestrictedTag = "manage-restricted-tag";
 		[JsonProperty]
-		public const string DisassociateRestrictedTag = "disassociate-restricted-tag";
+		public const string DisassociateRestrictedTag = "disassociate-restricted-tag";		
+		[JsonProperty]
+		public const string ViewLeadSummaryWidget = "view-lead-summary-widget";
 		[JsonProperty]
 		public const string ViewWidgetStatsWidget = "view-widgets-stats-widget";
 		[JsonProperty]
-		public const string ViewLeadSummaryWidget = "view-lead-summary-widget";
+		public const string ViewDuplicatedContactsWidget = "view-duplicated-contacts-widget";
+		[JsonProperty]
+		public const string ViewDuplicatedContactsNotificationWidget = "view-duplicated-contacts-notification-widget";
+		[JsonProperty]
+		public const string ViewRecentInquiriesWidget = "view-recent-inquiries-widget";
+		[JsonProperty]
+		public const string ViewSalesPipelineWidget = "view-sales-pipeline-widget";
+		[JsonProperty]
+		public const string ViewCalendarWidget = "view-calendar-widget";
+		[JsonProperty]
+		public const string ViewNewListingsWidget = "view-new-listings-widget";
+		[JsonProperty]
+		public const string ViewMarketPulseWidget = "view-market-pulse-widget";
+		[JsonProperty]
+		public const string ViewNewsWidget = "view-news-widget";
 		
 	}
 }
