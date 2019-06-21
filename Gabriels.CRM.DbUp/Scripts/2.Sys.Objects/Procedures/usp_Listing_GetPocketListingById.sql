@@ -54,8 +54,8 @@ BEGIN
 			,a.Channel
 			,a.Title
 			,b.IdListing AS 'IdActiveListing'
-		FROM dbo.Listing_PocketListing a
-		LEFT JOIN Listing_PocketListingMatch b ON a.IdPocketListing = b.IdPocketListing
+		FROM dbo.Listing_PocketListing a WITH (NOLOCK)
+		LEFT JOIN Listing_PocketListingMatch b WITH (NOLOCK) ON a.IdPocketListing = b.IdPocketListing
 		WHERE a.IdAccountGroup = @IdAccountGroup
 			AND a.IdAccount = @IdAccount
 			AND a.IdAgent = ISNULL(@IdAgent, a.IdAgent)
