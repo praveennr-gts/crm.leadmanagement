@@ -9,7 +9,14 @@ IF OBJECT_ID('usp_CRM_GetContactTags') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetContactTags
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_GetContactTags] @IdAppUser INT
+USE [CRM_Dev]
+GO
+/****** Object:  StoredProcedure [dbo].[usp_CRM_GetContactTags]    Script Date: 6/24/2019 5:00:28 AM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+ALTER PROCEDURE [dbo].[usp_CRM_GetContactTags] @IdAppUser INT
 	,@IncludePredefined BIT = 1
 	,@IncludeCompany BIT = 1
 	,@IncludeCreatedByInfo BIT = 0
@@ -43,8 +50,8 @@ BEGIN
 		SELECT CT.IdTag
 			,Count(*) AS 'Count'
 		FROM dbo.Contact a WITH (NOLOCK)
-		INNER JOIN dbo.ContactGroup b WITH (NOLOCK) ON a.IdContactGroup = b.IdContactGroup
 		INNER JOIN dbo.ContactTag CT WITH (NOLOCK) ON a.IdContact = CT.IdContact
+		INNER JOIN dbo.Configuration_Tags CTS WITH (NOLOCK) ON CT.IdTag=CTS.IdTag
 		WHERE a.IdAccountGroup = @IdAccountGroup
 			AND (
 				a.IdAccount = @IdAccount
@@ -58,12 +65,7 @@ BEGIN
 						WHEN (@IdAgent IS NOT NULL)
 							AND @EnableAgentContactGroup = 0
 							THEN 0
-						WHEN b.IsShared = 'Y'
-							AND b.IdAccountGroup = @IdAccountGroup
-							AND (
-								b.IdAccount = @IdAccount
-								OR b.IdAccount = 0
-								)
+						WHEN CTS.IsCompanySendOnly=1
 							THEN 1
 						ELSE 0
 						END
@@ -109,7 +111,6 @@ BEGIN
 			)
 	ORDER BY NAME
 END
-
 
 GO
 

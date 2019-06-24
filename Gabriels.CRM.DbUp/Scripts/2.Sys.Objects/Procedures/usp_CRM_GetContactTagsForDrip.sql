@@ -13,7 +13,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_GetContactTagsForDrip] @IdAppUser INT
 	,@IncludeCompany BIT = 1
 	,@IncludeCreatedByInfo BIT = 0
 	,@EnableAgentContactGroup BIT = 0
-	,@IncludeCompanySendOnly BIT = 0
+	,@IncludeCompanySendOnly BIT = 1
 	,@IdAgents NVarCharTVP READONLY
 	,@OnBehalfOfMultipleAgents BIT = 0
 	WITH RECOMPILE
