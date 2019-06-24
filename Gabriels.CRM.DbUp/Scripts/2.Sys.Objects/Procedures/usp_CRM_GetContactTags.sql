@@ -9,14 +9,7 @@ IF OBJECT_ID('usp_CRM_GetContactTags') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetContactTags
 GO
 
-USE [CRM_Dev]
-GO
-/****** Object:  StoredProcedure [dbo].[usp_CRM_GetContactTags]    Script Date: 6/24/2019 5:00:28 AM ******/
-SET ANSI_NULLS ON
-GO
-SET QUOTED_IDENTIFIER ON
-GO
-ALTER PROCEDURE [dbo].[usp_CRM_GetContactTags] @IdAppUser INT
+CREATE PROCEDURE [dbo].[usp_CRM_GetContactTags] @IdAppUser INT
 	,@IncludePredefined BIT = 1
 	,@IncludeCompany BIT = 1
 	,@IncludeCreatedByInfo BIT = 0
