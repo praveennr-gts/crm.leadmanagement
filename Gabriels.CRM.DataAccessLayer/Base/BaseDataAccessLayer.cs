@@ -9,6 +9,8 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 	{
 		protected readonly ISqlConfigurationProvider SqlConfigurationProvider;
 
+		protected IElasticSearchClientProvider ElasticSearchClientProvider;
+		
 		protected readonly IElasticSearchConfigurationProvider ElasticSearchConfigurationProvider;
 
 		protected readonly IQueryStatsMessageProvider QueryStatsMessageProvider;
@@ -19,10 +21,11 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 			QueryStatsMessageProvider = queryStatsMessageProvider;
 		}
 
-		protected BaseDataAccessLayer(ISqlConfigurationProvider sqlConfigurationProvider, IQueryStatsMessageProvider queryStatsMessageProvider, IElasticSearchConfigurationProvider elasticSearchConfigurationProvider)
+		protected BaseDataAccessLayer(ISqlConfigurationProvider sqlConfigurationProvider, IQueryStatsMessageProvider queryStatsMessageProvider, IElasticSearchClientProvider elasticSearchClientProvider, IElasticSearchConfigurationProvider elasticSearchConfigurationProvider)
 		{
 			SqlConfigurationProvider = sqlConfigurationProvider;
 			QueryStatsMessageProvider = queryStatsMessageProvider;
+			ElasticSearchClientProvider = elasticSearchClientProvider;
 			ElasticSearchConfigurationProvider = elasticSearchConfigurationProvider;
 		}
 	}

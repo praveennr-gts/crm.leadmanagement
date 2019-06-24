@@ -9,7 +9,7 @@ using Gabriels.CRM.DataAccessLayer.Campaign;
 using Gabriels.CRM.DataAccessLayer.ComingSoonPropertyWebsite;
 using Gabriels.CRM.DataAccessLayer.Configuration;
 using Gabriels.CRM.DataAccessLayer.Contacts;
-using Gabriels.CRM.DataAccessLayer.Contacts.Search;
+using Gabriels.CRM.DataAccessLayer.Contacts.Metas;
 using Gabriels.CRM.DataAccessLayer.DataMiddleware;
 using Gabriels.CRM.DataAccessLayer.EnviromentVariables;
 using Gabriels.CRM.DataAccessLayer.Instrumentation;
@@ -53,6 +53,8 @@ using Gabriels.CRM.DataAccessLayer.Deals;
 using Gabriels.CRM.DataAccessLayerContracts.Help;
 using Gabriels.CRM.DataAccessLayer.Help;
 using Gabriels.CRM.DataAccessLayerContracts.ComingSoonPropertyWebsite;
+using Gabriels.CRM.DataAccessLayer.Contacts.Getters;
+using Gabriels.CRM.DataAccessLayerContracts.Contacts.Getters;
 
 namespace Gabriels.CRM.DataAccessLayer
 {
@@ -92,10 +94,13 @@ namespace Gabriels.CRM.DataAccessLayer
 			builder.RegisterType<FieldSuffixProvider>().As<IFieldSuffixProvider>();
 			builder.RegisterType<CompanyLeadFlagProvider>().As<ICompanyLeadFlagProvider>();
 
+			builder.RegisterType<ElasticSearchClientProvider>().As<IElasticSearchClientProvider>();
+			builder.RegisterType<ContactDetailsQuickSearchResultsGetter>().As<IContactDetailsQuickSearchResultsGetter>();
+
+
 			builder.RegisterType<ElasticSearchConfigurationProvider>().As<IElasticSearchConfigurationProvider>().SingleInstance();
-
+			
 			builder.RegisterType<ConfluenceHelpDAL>().As<IConfluenceHelpDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-
 		}
 	}
 }

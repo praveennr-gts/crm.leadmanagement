@@ -1,6 +1,8 @@
 ﻿using AutoMapper;
 using Gabriels.CRM.BusinessLayer.Entities.QuickSearch;
+using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 using Gabriels.CRM.DataAccessLayer.Entities.QuickSearch;
+using System.Linq;
 
 namespace Gabriels.CRM.BusinessLayer.QuickSearch
 {
@@ -9,6 +11,10 @@ namespace Gabriels.CRM.BusinessLayer.QuickSearch
 		public QuickSearchMapperProfile()
 		{
 			CreateMap<QuickSearchResultItemInfo, QuickSearchResultItem>();
+
+			CreateMap<ContactESInfo, QuickSearchResultItem>()
+				.ForMember(dst => dst.Title, map => map.ResolveUsing(src => src.Name))
+				.ForMember(dst => dst.SubTitle, map => map.ResolveUsing(src => src.Emails != null ? src.Emails.First(item => item.IsPrimary) : null));
 		}
 	}
 }

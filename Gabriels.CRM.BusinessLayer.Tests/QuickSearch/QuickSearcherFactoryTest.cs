@@ -1,5 +1,8 @@
-﻿using Gabriels.CRM.BusinessLayer.QuickSearch;
+﻿using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BusinessLayer.QuickSearch;
 using Gabriels.CRM.BusinessLayer.QuickSearch.Searcher;
+using Gabriels.CRM.Common.Authorization;
+using Gabriels.CRM.DataAccessLayerContracts.Contacts.Getters;
 using Gabriels.CRM.DataAccessLayerContracts.QuickSearch;
 using Moq;
 using NUnit.Framework;
@@ -29,7 +32,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.QuickSearch
 								() => new ListingAlertsSearcher(It.IsAny<IQuickSearcherDAL>()),
 								() => new MassEmailsSearcher(It.IsAny<IQuickSearcherDAL>()),
 								() => new TemplatesSearcher(It.IsAny<IQuickSearcherDAL>()),
-								() => new ContactDetailsSearcher(It.IsAny<IQuickSearcherDAL>()),
+								() => new ContactDetailsSearcher(It.IsAny<IApplicationUserProvider>(), It.IsAny<IContactDetailsQuickSearchResultsGetter>()),
 								() => new BusinessDealsSearcher(It.IsAny<IQuickSearcherDAL>()),
 								() => new BusinessDocumentsSearcher(It.IsAny<IQuickSearcherDAL>()),
 								() => new BusinessReportsSearcher(It.IsAny<IQuickSearcherDAL>()),

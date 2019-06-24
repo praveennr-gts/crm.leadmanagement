@@ -1,6 +1,6 @@
 using Nest;
 
-namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
+namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 {
 	internal interface IContactSortFieldProvider
 	{
