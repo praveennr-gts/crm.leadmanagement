@@ -1,8 +1,12 @@
 ﻿using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.QuickSearch.Searcher;
+using Gabriels.CRM.Common.Authorization;
+using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 using Gabriels.CRM.DataAccessLayer.Entities.QuickSearch;
+using Gabriels.CRM.DataAccessLayerContracts.Contacts.Getters;
 using Gabriels.CRM.DataAccessLayerContracts.QuickSearch;
 using Moq;
 using NUnit.Framework;
@@ -96,10 +100,13 @@ namespace Gabriels.CRM.BusinessLayer.Tests.QuickSearch
 		public async Task Test_ContactDetailsSearcher()
 		{
 			//Arrange
-			var quickSearcherDAL = new Mock<IQuickSearcherDAL>();
-			var searcher = new ContactDetailsSearcher(quickSearcherDAL.Object);
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
 
-			quickSearcherDAL.Setup(dal => dal.GetContactDetailsQuickSearchResultsAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<CancellationToken>())).Returns(() => Task.FromResult(Enumerable.Empty<QuickSearchResultItemInfo>()));
+			var contactDetailsQuickSearchResultsGetter = new Mock<IContactDetailsQuickSearchResultsGetter>();
+			contactDetailsQuickSearchResultsGetter.Setup(getter => getter.GetAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<CancellationToken>())).Returns(() => Task.FromResult(Enumerable.Empty<ContactESInfo>()));
+
+			var searcher = new ContactDetailsSearcher(applicationUserProvider.Object, contactDetailsQuickSearchResultsGetter.Object);	
 
 			//Act
 			var result = await searcher.GetQuickSearchResultsAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<CancellationToken>());

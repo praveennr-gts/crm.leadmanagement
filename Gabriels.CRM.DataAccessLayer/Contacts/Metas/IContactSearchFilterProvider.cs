@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 using Nest;
 
-namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
+namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 {
 	internal interface IContactSearchFilterProvider
 	{
@@ -14,6 +14,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
 		QueryContainer GetIdAccountFilter(int idAccount);
 
 		QueryContainer GetRequiredAgentFilter(string idAgent);
+
+		QueryContainer GetAgentFilter(string idAgent);
 
 		QueryContainer GetAgentFilter(IEnumerable<string> idAgents);
 
@@ -42,5 +44,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
 		QueryContainer GetLastActiveDateFilter(DateTime? startLastActiveDate, DateTime endLastActiveDate);
 
 		QueryContainer GetFieldFilter(string name, object value, bool checkIsPrimary = false, bool exactMatch = true);
+
+		QueryContainer GetIsNotLeadFilter();
 	}
 }

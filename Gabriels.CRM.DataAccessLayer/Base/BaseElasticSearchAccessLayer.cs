@@ -2,23 +2,20 @@
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using Elasticsearch.Net;
-using Gabriels.CRM.Common.Constants;
 using Gabriels.CRM.Common.Logging;
+using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;
 using Nest;
-using Nest.JsonNetSerializer;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Serialization;
 
 namespace Gabriels.CRM.DataAccessLayer.Base
 {
 	abstract partial class BaseDataAccessLayer
 	{
+
 		public async Task IndexAsync<T>(T document) where T : class
 		{
 			try
 			{
-				var elasticClient = GetElasticClient();
+				var elasticClient = ElasticSearchClientProvider.GetClient();
 
 				IIndexResponse response = await elasticClient.IndexAsync(document, descriptor => descriptor, CancellationToken.None);
 
@@ -37,7 +34,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 		{
 			try
 			{
-				var elasticClient = GetElasticClient();
+				var elasticClient = ElasticSearchClientProvider.GetClient();
 
 				IBulkResponse response = await elasticClient.IndexManyAsync(documents);
 
@@ -56,7 +53,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 		{
 			try
 			{
-				var elasticClient = GetElasticClient();
+				var elasticClient = ElasticSearchClientProvider.GetClient();
 
 				IUpdateResponse<T> response = await elasticClient.UpdateAsync<T>(new DocumentPath<T>(document),
 					descriptor => descriptor.Script(s => s.Source(script).Params(scriptParams)),
@@ -77,7 +74,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 		{
 			try
 			{
-				var elasticClient = GetElasticClient();
+				var elasticClient = ElasticSearchClientProvider.GetClient();
 
 				IUpdateResponse<T> response = await elasticClient.UpdateAsync(new UpdateRequest<T, object>(ElasticSearchConfigurationProvider.Alias, TypeName.From<T>(), new Id(id))
 				{
@@ -100,7 +97,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 		{
 			try
 			{
-				var elasticClient = GetElasticClient();
+				var elasticClient = ElasticSearchClientProvider.GetClient();
 
 				IDeleteResponse response = await elasticClient.DeleteAsync<T>(document, descriptor => descriptor, CancellationToken.None);
 
@@ -119,7 +116,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 		{
 			try
 			{
-				var elasticClient = GetElasticClient();
+				var elasticClient = ElasticSearchClientProvider.GetClient();
 
 				IDeleteByQueryResponse response = await elasticClient.DeleteByQueryAsync<T>(selector, CancellationToken.None);
 
@@ -132,25 +129,6 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 			{
 				throw new CRMException(ex);
 			}
-		}
-
-		protected ElasticClient GetElasticClient()
-		{
-			var connectionSettings = new ConnectionSettings(new SingleNodeConnectionPool(new Uri(ElasticSearchConfigurationProvider.Uri)),
-															(builtin, settings) =>
-																new JsonNetSerializer(builtin, settings, () => new JsonSerializerSettings
-																												{
-																													NullValueHandling = NullValueHandling.Ignore,
-																													DefaultValueHandling = DefaultValueHandling.Ignore,
-																													DateFormatString = DateTimeFormats.ESDateFormatString
-																												}, 
-																												resolver => resolver.NamingStrategy = new SnakeCaseNamingStrategy()
-												))
-												.DefaultIndex(ElasticSearchConfigurationProvider.Alias)
-												.DisableDirectStreaming();
-
-			return new ElasticClient(connectionSettings);
-
 		}
 	}
 }
