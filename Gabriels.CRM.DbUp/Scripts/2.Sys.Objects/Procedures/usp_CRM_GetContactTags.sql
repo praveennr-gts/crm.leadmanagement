@@ -43,8 +43,8 @@ BEGIN
 		SELECT CT.IdTag
 			,Count(*) AS 'Count'
 		FROM dbo.Contact a WITH (NOLOCK)
-		INNER JOIN dbo.ContactGroup b WITH (NOLOCK) ON a.IdContactGroup = b.IdContactGroup
 		INNER JOIN dbo.ContactTag CT WITH (NOLOCK) ON a.IdContact = CT.IdContact
+		INNER JOIN dbo.Configuration_Tags CTS WITH (NOLOCK) ON CT.IdTag=CTS.IdTag
 		WHERE a.IdAccountGroup = @IdAccountGroup
 			AND (
 				a.IdAccount = @IdAccount
@@ -58,12 +58,7 @@ BEGIN
 						WHEN (@IdAgent IS NOT NULL)
 							AND @EnableAgentContactGroup = 0
 							THEN 0
-						WHEN b.IsShared = 'Y'
-							AND b.IdAccountGroup = @IdAccountGroup
-							AND (
-								b.IdAccount = @IdAccount
-								OR b.IdAccount = 0
-								)
+						WHEN CTS.IsCompanySendOnly=1
 							THEN 1
 						ELSE 0
 						END
@@ -109,7 +104,6 @@ BEGIN
 			)
 	ORDER BY NAME
 END
-
 
 GO
 
