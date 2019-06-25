@@ -31,6 +31,16 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
 			return result;
 		}
 
+		public QueryContainer GetIdAccountGroupFilter(int idAccountGroup)
+		{
+			return new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.IdAccountGroup).Value(idAccountGroup));
+		}
+
+		public QueryContainer GetIdAccountFilter(int idAccount)
+		{
+			return new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.IdAccount).Value(idAccount));
+		}
+
 		public QueryContainer GetRequiredAgentFilter(string idAgent)
 		{
 			return !string.IsNullOrEmpty(idAgent)
