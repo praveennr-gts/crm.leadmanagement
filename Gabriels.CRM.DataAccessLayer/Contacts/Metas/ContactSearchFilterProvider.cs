@@ -340,5 +340,10 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 		{
 			return !new QueryContainerDescriptor<ContactESInfo>().Exists(exists => exists.Field(field => field.IdLead));
 		}
+
+		public QueryContainer GetCustomerTypeFilter()
+		{
+			return  new QueryContainerDescriptor<ContactESInfo>().Terms(term => term.Field(field => field.Types).Terms(new string[]{ "customer" }));			
+		}
 	}
 }

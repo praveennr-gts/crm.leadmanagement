@@ -96,7 +96,7 @@ namespace Gabriels.CRM.DataAccessLayer
 
 			builder.RegisterType<ElasticSearchClientProvider>().As<IElasticSearchClientProvider>();
 			builder.RegisterType<ContactDetailsQuickSearchResultsGetter>().As<IContactDetailsQuickSearchResultsGetter>();
-
+			builder.RegisterType<CustomerDetailsQuickSearchResultsGetter>().As<ICustomerDetailsQuickSearchResultsGetter>();
 
 			builder.RegisterType<ElasticSearchConfigurationProvider>().As<IElasticSearchConfigurationProvider>().SingleInstance();
 			

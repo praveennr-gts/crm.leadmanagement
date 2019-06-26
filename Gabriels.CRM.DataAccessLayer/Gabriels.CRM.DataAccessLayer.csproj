@@ -180,6 +180,7 @@
     <Compile Include="Contacts\ContactsAdminDAL.cs" />
     <Compile Include="Contacts\ContactsDAL.cs" />
     <Compile Include="Contacts\Getters\ContactDetailsQuickSearchResultsGetter.cs" />
+    <Compile Include="Contacts\Getters\CustomerDetailsQuickSearchResultsGetter.cs" />
     <Compile Include="Contacts\Metas\CompanyLeadFlagProvider.cs" />
     <Compile Include="Contacts\Metas\ContactSearchFilterProvider.cs" />
     <Compile Include="Contacts\Metas\ContactSortFieldProvider.cs" />

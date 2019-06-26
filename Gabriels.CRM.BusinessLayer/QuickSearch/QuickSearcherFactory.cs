@@ -60,6 +60,7 @@ namespace Gabriels.CRM.BusinessLayer.QuickSearch
 									Func<PMPProjectDetailsSearcher> PMPProjectDetailsSearcherDelegate,
 									Func<WorkflowDetailsSearcher> WorkflowDetailsSearcherDelegate)
 		{
+
 			LeadsDetailsSearcher = leadsDetailsSearcherDelegate();
 			LeadsAdditionalDocsSearcher = LeadsAdditionalDocsSearcherDelegate();
 			MyListingsDocumentsSearcher = MyListingsDocumentsSearcherDelegate();
