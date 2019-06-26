@@ -46,7 +46,5 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 		QueryContainer GetFieldFilter(string name, object value, bool checkIsPrimary = false, bool exactMatch = true);
 
 		QueryContainer GetIsNotLeadFilter();
-
-		QueryContainer GetCustomerTypeFilter();
 	}
 }
