@@ -325,7 +325,7 @@ namespace LeadManagement.Includes.ajax
 								? ActionParameters.GetInt("type")
 								: (int)CampaignType.DripMarketing;
 
-							status = CampaignController.AddDripMarketingCampaign(ActionParameters.GetInt("idlead"),
+							status = CampaignController.AddDripMarketingCampaign(ActionParameters.GetInt("idcontact"),
 							   ActionParameters.GetInt("dripmarketingworkflow"),
 							   ActionParameters.GetString("StartDate"),
 							   ActionParameters.GetString("IdListing"),
