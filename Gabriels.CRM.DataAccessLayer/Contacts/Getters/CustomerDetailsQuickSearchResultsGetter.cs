@@ -38,7 +38,9 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 												.Fields(
 													f => f.Id,
 													f => f.Name,
-													f => f.Emails
+													f => f.Emails,
+													f => f.IdLead,
+													f => f.Types
 												)
 											)
 										)
