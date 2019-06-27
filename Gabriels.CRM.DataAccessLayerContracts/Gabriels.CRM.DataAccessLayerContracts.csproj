@@ -90,6 +90,7 @@
     <Compile Include="Configuration\IConfigurationDAL.cs" />
     <Compile Include="Contacts\Getters\IContactDetailsQuickSearchResultsGetter.cs" />
     <Compile Include="Contacts\Getters\ICustomerDetailsQuickSearchResultsGetter.cs" />
+    <Compile Include="Contacts\Getters\ILeadsDetailsQuickSearchResultsGetter.cs" />
     <Compile Include="Contacts\IContactsAdminDAL.cs" />
     <Compile Include="Contacts\IContactsDAL.cs" />
     <Compile Include="DataMiddleware\IConnectionProviderDAL.cs" />

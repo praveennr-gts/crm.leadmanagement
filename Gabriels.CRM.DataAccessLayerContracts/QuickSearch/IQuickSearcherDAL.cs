@@ -10,7 +10,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.QuickSearch
 	[Intercept(InterceptorService.Security)]
 	public interface IQuickSearcherDAL
 	{
-		Task<IEnumerable<QuickSearchResultItemInfo>> GetLeadsDetailsQuickSearchResultsAsync(int idAppUser, string searchTerm, int resultCount, CancellationToken cancellationToken);
 		Task<IEnumerable<QuickSearchResultItemInfo>> GetLeadsAdditionalDocsQuickSearchResultsAsync(int idAppUser, string searchTerm, int resultCount, CancellationToken cancellationToken);
 		Task<IEnumerable<QuickSearchResultItemInfo>> GetMyListingsDocumentsQuickSearchResultsAsync(int idAppUser, string searchTerm, int resultCount, CancellationToken cancellationToken);
 		Task<IEnumerable<QuickSearchResultItemInfo>> GetMyListingsDetailsQuickSearchResultsAsync(int idAppUser, string searchTerm, int resultCount, CancellationToken cancellationToken);
