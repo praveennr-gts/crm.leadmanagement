@@ -23,24 +23,26 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Search
 			_fieldSuffixProvider = fieldSuffixProvider;
 		}
 
-		public QueryContainer GetAccountFilter(int idAccountGroup, int idClient, int? idAccount)
+		public QueryContainer GetAccountsFilter(int idAccountGroup, int idClient, int[] idAccounts)
 		{
-			if (!idAccount.HasValue)
+			if (idAccounts == null || idAccounts.Length == 0)
 			{
 				return null;
 			}
 
-			var accountFilter = string.Format("{0}{1}{2}",
-				idAccountGroup > 0 ? idAccountGroup.ToString() : string.Empty,
-				idClient > 0 ? "/" + idClient : string.Empty,
-				idAccount.HasValue ? "/" + idAccount.Value : string.Empty);
+			var accountsFilter = new List<string>();
+			foreach (var idAccount in idAccounts)
+			{
+				accountsFilter.Add(string.Format("{0}{1}{2}", idAccountGroup, idClient, idAccount));
+			}
+			
 
-			if (string.IsNullOrEmpty(accountFilter))
+			if (accountsFilter.Count == 0)
 			{
 				return null;
 			}
 
-			return new QueryContainerDescriptor<ListingESInfo>().Terms(term => term.Field(field => field.Account).Terms(accountFilter));
+			return new QueryContainerDescriptor<ListingESInfo>().Terms(term => term.Field(field => field.Account).Terms(accountsFilter));
 		}
 
 		public QueryContainer GetIdAgentFilter(string idAgent)
@@ -113,17 +115,38 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Search
 			return new QueryContainerDescriptor<ListingESInfo>().Terms(term => term.Field(field => field.Features.ParkingTypes).Terms(parkingTypes));
 		}
 
-		public QueryContainer GetLotAcreageFilter(double lotAcreage, string operation)
+		public QueryContainer GetLotAcreageFilter(string lotAcreage)
 		{
-			if (lotAcreage == 0)
+			if (string.IsNullOrEmpty(lotAcreage))
 			{
 				return null;
 			}
 
-			if (operation == "LessThanOrEquals")
-				return new QueryContainerDescriptor<ListingESInfo>().Range(term => term.Field(field => field.Size.Lot.Imperial.Value).LessThanOrEquals(lotAcreage));
+			switch (lotAcreage)
+			{
+				case "Less Than 1/4 Acre":
+					return new QueryContainerDescriptor<ListingESInfo>().Range(term => term.Field(field => field.Size.Lot.Imperial.Value).LessThan(0.25));
+				case "1/4 Acre +":
+					return new QueryContainerDescriptor<ListingESInfo>().Range(term => term.Field(field => field.Size.Lot.Imperial.Value).GreaterThanOrEquals(0.25));
+				case "1/2 Acre +":
+					return new QueryContainerDescriptor<ListingESInfo>().Range(term => term.Field(field => field.Size.Lot.Imperial.Value).GreaterThanOrEquals(0.5));
+				case "3/4 Acre +":
+					return new QueryContainerDescriptor<ListingESInfo>().Range(term => term.Field(field => field.Size.Lot.Imperial.Value).GreaterThanOrEquals(0.75));
+				case "1 Acre +":
+					return new QueryContainerDescriptor<ListingESInfo>().Range(term => term.Field(field => field.Size.Lot.Imperial.Value).GreaterThanOrEquals(1));
+				case "2 Acre +":
+					return new QueryContainerDescriptor<ListingESInfo>().Range(term => term.Field(field => field.Size.Lot.Imperial.Value).GreaterThanOrEquals(2));
+				case "3 Acre +":
+					return new QueryContainerDescriptor<ListingESInfo>().Range(term => term.Field(field => field.Size.Lot.Imperial.Value).GreaterThanOrEquals(3));
+				case "5 Acre +":
+					return new QueryContainerDescriptor<ListingESInfo>().Range(term => term.Field(field => field.Size.Lot.Imperial.Value).GreaterThanOrEquals(5));
+				case "10 Acre +":
+					return new QueryContainerDescriptor<ListingESInfo>().Range(term => term.Field(field => field.Size.Lot.Imperial.Value).GreaterThanOrEquals(10));
+				case "100 Acre +":
+					return new QueryContainerDescriptor<ListingESInfo>().Range(term => term.Field(field => field.Size.Lot.Imperial.Value).GreaterThanOrEquals(100));
+			}
 
-			return new QueryContainerDescriptor<ListingESInfo>().Range(term => term.Field(field => field.Size.Lot.Imperial.Value).GreaterThanOrEquals(lotAcreage));
+			return null;
 		}
 
 		public QueryContainer GetPetPoliciesFilter(string[] petPolicies)
@@ -154,6 +177,16 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Search
 			}
 
 			return new QueryContainerDescriptor<ListingESInfo>().Terms(term => term.Field(field => field.Addresses.Select(region => region.County.Suffix(_fieldSuffixProvider.Language))).Terms(counties));
+		}
+
+		public QueryContainer GetNeighborhoodsFilter(string[] neighborhoods)
+		{
+			if (neighborhoods == null || neighborhoods.Length == 0)
+			{
+				return null;
+			}
+
+			return new QueryContainerDescriptor<ListingESInfo>().Terms(term => term.Field(field => field.Addresses.Select(region => region.Neighborhood.Suffix(_fieldSuffixProvider.Language))).Terms(neighborhoods));
 		}
 
 		public QueryContainer GetLocationsFilter(string[] locations)

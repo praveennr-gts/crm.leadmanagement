@@ -276,261 +276,261 @@ namespace Gabriels.CRM.LeadManagement
 
 		#region Endeca Related Methods
 
-		public static KeyValuePair<long, List<Listing>> GetFilteredListings(            
-			ActionParams Parameters,
-			ListingFilterType FilterType = ListingFilterType.All,
-			PipelineType pipelineType = PipelineType.ActiveListings)
-		{
-			var currentUser = AuthenticationManager.CurrentUser;
-			int IdAppUser = currentUser.IdAppUser;
-			int IdAccount = currentUser.IdAccount;
-			int IdAccountGroup = currentUser.IdAccountGroup;
-			Website Website = currentUser.Website;
+		//public static KeyValuePair<long, List<Listing>> GetFilteredListings(            
+		//	ActionParams Parameters,
+		//	ListingFilterType FilterType = ListingFilterType.All,
+		//	PipelineType pipelineType = PipelineType.ActiveListings)
+		//{
+		//	var currentUser = AuthenticationManager.CurrentUser;
+		//	int IdAppUser = currentUser.IdAppUser;
+		//	int IdAccount = currentUser.IdAccount;
+		//	int IdAccountGroup = currentUser.IdAccountGroup;
+		//	Website Website = currentUser.Website;
 
-			string IdAgent = currentUser.IdAgent;
+		//	string IdAgent = currentUser.IdAgent;
 
-			bool BrokerListingsOnly = false;
-			bool IncludeRecentSales = false;
-			var UsePriceLocal = FeatureConfiguration.IsFeatureEnabled("enableLocalCurrency");
-			if(FilterType == ListingFilterType.AgentListings)
-			{
-				BrokerListingsOnly = (currentUser.RecordType != RecordType.Agent);
-			}
-			else if (FilterType == ListingFilterType.CompanyListings)
-			{
-				IdAgent = null;
-				BrokerListingsOnly = true;
-			}
-			else if(FilterType == ListingFilterType.AgentSoldListings)
-			{
-				BrokerListingsOnly = (currentUser.RecordType != RecordType.Agent);
-				IncludeRecentSales = true;
-			}
-			else
-			{
-				IdAgent = null;
-				BrokerListingsOnly = false;
-			}
+		//	bool BrokerListingsOnly = false;
+		//	bool IncludeRecentSales = false;
+		//	var UsePriceLocal = FeatureConfiguration.IsFeatureEnabled("enableLocalCurrency");
+		//	if(FilterType == ListingFilterType.AgentListings)
+		//	{
+		//		BrokerListingsOnly = (currentUser.RecordType != RecordType.Agent);
+		//	}
+		//	else if (FilterType == ListingFilterType.CompanyListings)
+		//	{
+		//		IdAgent = null;
+		//		BrokerListingsOnly = true;
+		//	}
+		//	else if(FilterType == ListingFilterType.AgentSoldListings)
+		//	{
+		//		BrokerListingsOnly = (currentUser.RecordType != RecordType.Agent);
+		//		IncludeRecentSales = true;
+		//	}
+		//	else
+		//	{
+		//		IdAgent = null;
+		//		BrokerListingsOnly = false;
+		//	}
 
 
-			List<Listing> listings = new List<Listing>();
-			Int64 totalRecords = 0;
-			try
-			{
-				List<string> ids = new List<string>();
+		//	List<Listing> listings = new List<Listing>();
+		//	Int64 totalRecords = 0;
+		//	try
+		//	{
+		//		List<string> ids = new List<string>();
 				
-				if (!String.IsNullOrEmpty(Parameters.GetString("idListings")))
-				{
-					ids.AddRange(Parameters.GetString("idListings").Split(',').Select(l => l.Trim()));
-				}
+		//		if (!String.IsNullOrEmpty(Parameters.GetString("idListings")))
+		//		{
+		//			ids.AddRange(Parameters.GetString("idListings").Split(',').Select(l => l.Trim()));
+		//		}
 
-				List<long> refinements = new List<long>();
+		//		List<long> refinements = new List<long>();
 			   
-				if (!String.IsNullOrEmpty(Parameters.GetString("openhouse")))
-				{
-					refinements.Add(Convert.ToInt64(Parameters.GetString("openhouse")));
-				}
-				if (!String.IsNullOrEmpty(Parameters.GetString("datasourcetype")))
-				{
-					refinements.Add(Convert.ToInt64(Parameters.GetString("datasourcetype")));
-				}
+		//		if (!String.IsNullOrEmpty(Parameters.GetString("openhouse")))
+		//		{
+		//			refinements.Add(Convert.ToInt64(Parameters.GetString("openhouse")));
+		//		}
+		//		if (!String.IsNullOrEmpty(Parameters.GetString("datasourcetype")))
+		//		{
+		//			refinements.Add(Convert.ToInt64(Parameters.GetString("datasourcetype")));
+		//		}
 
-				if (!String.IsNullOrEmpty(Parameters.GetString("parking")))
-				{
-					refinements.AddRange(Parameters.GetString("parking").Split(',').Select(Int64.Parse).ToList());
-				}
-				if (!String.IsNullOrEmpty(Parameters.GetString("lotacreage")))
-				{
-					refinements.Add(Convert.ToInt64(Parameters.GetString("lotacreage")));
-				}
+		//		if (!String.IsNullOrEmpty(Parameters.GetString("parking")))
+		//		{
+		//			refinements.AddRange(Parameters.GetString("parking").Split(',').Select(Int64.Parse).ToList());
+		//		}
+		//		if (!String.IsNullOrEmpty(Parameters.GetString("lotacreage")))
+		//		{
+		//			refinements.Add(Convert.ToInt64(Parameters.GetString("lotacreage")));
+		//		}
 				
-				if (!String.IsNullOrEmpty(Parameters.GetString("channel")))
-				{
-					refinements.Add(Convert.ToInt64(Parameters.GetString("channel")));
-				}
-				if (!String.IsNullOrEmpty(Parameters.GetString("petpolicy")))
-				{
-					refinements.AddRange(Parameters.GetString("petpolicy").Split(',').Select(Int64.Parse).ToList());
-				}
+		//		if (!String.IsNullOrEmpty(Parameters.GetString("channel")))
+		//		{
+		//			refinements.Add(Convert.ToInt64(Parameters.GetString("channel")));
+		//		}
+		//		if (!String.IsNullOrEmpty(Parameters.GetString("petpolicy")))
+		//		{
+		//			refinements.AddRange(Parameters.GetString("petpolicy").Split(',').Select(Int64.Parse).ToList());
+		//		}
 
 
-				var customNeighborhoods = new List<string>();
-				if (!String.IsNullOrEmpty(Parameters.GetString("neighborhood")))
-				{
-					customNeighborhoods.Add(Parameters.GetString("neighborhood"));
-				}
+		//		var customNeighborhoods = new List<string>();
+		//		if (!String.IsNullOrEmpty(Parameters.GetString("neighborhood")))
+		//		{
+		//			customNeighborhoods.Add(Parameters.GetString("neighborhood"));
+		//		}
 
-				if (!String.IsNullOrEmpty(Parameters.GetString("location")))
-				{
-					Parameters.GetString("location").Split(',').ToList().ForEach(locationValue =>
-					{
-						var locationTokens = locationValue.Split(':');
+		//		if (!String.IsNullOrEmpty(Parameters.GetString("location")))
+		//		{
+		//			Parameters.GetString("location").Split(',').ToList().ForEach(locationValue =>
+		//			{
+		//				var locationTokens = locationValue.Split(':');
 
-						// if this is a custom neighborhood, add it to the custom neighborhoods list
-						if (locationTokens[1].Contains('.'))
-						{
-							customNeighborhoods.Add(locationTokens[1]);
-						}
-						// else check if the location id is a positive integer and add it to the refinements list
-						else
-						{
-							var locationId = long.Parse(locationTokens[0]);
-							if (locationId > 0)
-							{
-								refinements.Add(locationId);
-							}
-						}
-					});
-				}
+		//				// if this is a custom neighborhood, add it to the custom neighborhoods list
+		//				if (locationTokens[1].Contains('.'))
+		//				{
+		//					customNeighborhoods.Add(locationTokens[1]);
+		//				}
+		//				// else check if the location id is a positive integer and add it to the refinements list
+		//				else
+		//				{
+		//					var locationId = long.Parse(locationTokens[0]);
+		//					if (locationId > 0)
+		//					{
+		//						refinements.Add(locationId);
+		//					}
+		//				}
+		//			});
+		//		}
 
 
-				if (!String.IsNullOrEmpty(Parameters.GetString("propertytype")))
-				{
-					refinements.AddRange(Parameters.GetString("propertytype").Split(',').Select(Int64.Parse).ToList());
-				}
+		//		if (!String.IsNullOrEmpty(Parameters.GetString("propertytype")))
+		//		{
+		//			refinements.AddRange(Parameters.GetString("propertytype").Split(',').Select(Int64.Parse).ToList());
+		//		}
 
-				if (!String.IsNullOrEmpty(Parameters.GetString("areas")))
-				{
-				   // refinements.AddRange(Parameters.GetString("tcounty").Split(',').Select(long.Parse).ToList());
-					string[] counties = Parameters.GetString("areas").Split(',');
-					refinements.AddRange(counties.Where(T => Int64.Parse(T.Split(':')[0]) != 0).Select(T => Int64.Parse(T.Split(':')[0])));
-				}
+		//		if (!String.IsNullOrEmpty(Parameters.GetString("areas")))
+		//		{
+		//		   // refinements.AddRange(Parameters.GetString("tcounty").Split(',').Select(long.Parse).ToList());
+		//			string[] counties = Parameters.GetString("areas").Split(',');
+		//			refinements.AddRange(counties.Where(T => Int64.Parse(T.Split(':')[0]) != 0).Select(T => Int64.Parse(T.Split(':')[0])));
+		//		}
 				
-				refinements.RemoveAll(R => R == 0);
+		//		refinements.RemoveAll(R => R == 0);
 
-				double  priceMin;
-				if (!Double.TryParse(Parameters.GetString("pricemin"), out priceMin))
-				{
-					priceMin = 0;
-				}
+		//		double  priceMin;
+		//		if (!Double.TryParse(Parameters.GetString("pricemin"), out priceMin))
+		//		{
+		//			priceMin = 0;
+		//		}
 
-				double  priceMax;
-				if (!Double.TryParse(Parameters.GetString("pricemax"), out priceMax))
-				{
-					priceMax = 999000000;
-				}
+		//		double  priceMax;
+		//		if (!Double.TryParse(Parameters.GetString("pricemax"), out priceMax))
+		//		{
+		//			priceMax = 999000000;
+		//		}
 
-				double sqFeetMin;
-				if (!Double.TryParse(Parameters.GetString("sizemin"), out sqFeetMin))
-				{
-					sqFeetMin = 0;
-				}
+		//		double sqFeetMin;
+		//		if (!Double.TryParse(Parameters.GetString("sizemin"), out sqFeetMin))
+		//		{
+		//			sqFeetMin = 0;
+		//		}
 
-				double sqFeetMax;
-				if (!Double.TryParse(Parameters.GetString("sizemax"), out sqFeetMax))
-				{
-					sqFeetMax = 999000000;
-				}
-				string customFilters = null;
-				if(!String.IsNullOrEmpty(Parameters.GetString("customfilters")))
-				{
-					customFilters = Parameters.GetString("customfilters");
-				}
-				int beds = 0;
-				if (!String.IsNullOrEmpty(Parameters.GetString("beds")) && Convert.ToInt32(Parameters.GetString("beds")) > 0)
-				{
-					beds = Convert.ToInt32(Parameters.GetString("beds"));
-				}
-				int baths = 0;
-				if (!String.IsNullOrEmpty(Parameters.GetString("baths")) && Convert.ToInt32(Parameters.GetString("baths")) > 0)
-				{
-					baths = Convert.ToInt32(Parameters.GetString("baths"));
-				}
-				if(!String.IsNullOrEmpty(Parameters.GetString("agent")))
-				{
-					IdAgent = Parameters.GetString("agent");
-				}
-				string IdOffice = null;
-				if (!String.IsNullOrEmpty(Parameters.GetString("office")))
-				{
-					IdOffice = Parameters.GetString("office");
-				}
-				IEnumerable<Dictionary<string, string>> eneResult = EndecaUtility.GetFilteredListings(Website.IdWebsite , refinements, IdOffice, Parameters.GetString("keyword"), customNeighborhoods, out totalRecords, priceMin, priceMax, sqFeetMin, sqFeetMax, beds, baths,  new List<string>
-																																																													   {
-																	 "PropertyThumbnail",
-																	 "Photos",
-																	 "FloorPlans",
-																	 "RecordType",
-																	 "AddrDisplay",
-																	 "Address",
-																	 "AddrState",
-																	 "AddrStateAbbr",
-																	 "AddrCity",
-																	 "AddrZip",
-																	 "AddrCountry",
-																	 "AddrCounty",
-																	 "AddrNeighborhood",
-																	 "SqFeetInteriorDisplay",
-																	 "LotSizeDisplay",
-																	 "NameCountryISO3",
-																	 "BathsFull",
-																	 "BathsPartial",
-																	 "Bedroom",
-																	 "BuiltYear",
-																	 "CommentsLong",
-																	 "CommentsShort",
-																	 "CommentsAlternative",
-																	 "CommentsAlternativeShort",
-																	  "CodeMarketStatus",
-																	 "DecodeMarketStatus",
-																	 "DecodeParking",
-																	 "CodeListingType",
-																	 "DaysOnMarket",
-																	 "DecodePropertyType",
-																	 "DecodePopularFeature",
-																	 "DecodeListingDescriptionType",
-																	 "IdAccount",
-																	 "IdAccountGroup",
-																	 "IdListing",
-																	 "IdClient",
-																	 "IdBroker",
-																	 "IdAgents",
-																	 "AgentDirectoryNames",
-																	 "AgentDirectoryEmails",
-																	 "AdvertiserName",
-																	 "IdMLS",
-																	 "Price",
-																	 "PriceDisplay",
-																	 "PriceLocalCurrency",
-																	 "PriceLocal",
-																	 "VideoTour",
-																	 "VirtualTour",
-																	 "OpenHouse1Date",
-																	 "OpenHouse2Date",
-																	 "OpenHouse3Date",
-																	 "OpenHouse1Time",
-																	 "OpenHouse2Time",
-																	 "OpenHouse3Time",
-																	 "PropertyWebsiteURL",
-																	 "Subdivision",
-																	 "RealEstateTaxAnnual",
-																	 "MonthlyCCMaintenance",
-																	 "GeoLatLng",
-																	"DateNewGTS","DateNewSource","UnitAptId"
-																	},
-																	customFilters,
-																	IncludeRecentSales,
-																	pipelineType,
-																	Parameters.GetString("si"), 
-																	IdAgent, 
-																	BrokerListingsOnly,
-																	ids.Count > 0 ? String.Join(" ", ids.ToArray()) : null, 
-																	UsePriceLocal,
-																	0,
-																	Parameters.Exists("maxRecords") ? Parameters.GetInt64("maxRecords"):500 );
-				listings.AddRange(eneResult.Select(ENERecord => new Listing(ENERecord, Website, UsePriceLocal:UsePriceLocal, pipelineType: pipelineType)));
+		//		double sqFeetMax;
+		//		if (!Double.TryParse(Parameters.GetString("sizemax"), out sqFeetMax))
+		//		{
+		//			sqFeetMax = 999000000;
+		//		}
+		//		string customFilters = null;
+		//		if(!String.IsNullOrEmpty(Parameters.GetString("customfilters")))
+		//		{
+		//			customFilters = Parameters.GetString("customfilters");
+		//		}
+		//		int beds = 0;
+		//		if (!String.IsNullOrEmpty(Parameters.GetString("beds")) && Convert.ToInt32(Parameters.GetString("beds")) > 0)
+		//		{
+		//			beds = Convert.ToInt32(Parameters.GetString("beds"));
+		//		}
+		//		int baths = 0;
+		//		if (!String.IsNullOrEmpty(Parameters.GetString("baths")) && Convert.ToInt32(Parameters.GetString("baths")) > 0)
+		//		{
+		//			baths = Convert.ToInt32(Parameters.GetString("baths"));
+		//		}
+		//		if(!String.IsNullOrEmpty(Parameters.GetString("agent")))
+		//		{
+		//			IdAgent = Parameters.GetString("agent");
+		//		}
+		//		string IdOffice = null;
+		//		if (!String.IsNullOrEmpty(Parameters.GetString("office")))
+		//		{
+		//			IdOffice = Parameters.GetString("office");
+		//		}
+		//		IEnumerable<Dictionary<string, string>> eneResult = EndecaUtility.GetFilteredListings(Website.IdWebsite , refinements, IdOffice, Parameters.GetString("keyword"), customNeighborhoods, out totalRecords, priceMin, priceMax, sqFeetMin, sqFeetMax, beds, baths,  new List<string>
+		//																																																											   {
+		//															 "PropertyThumbnail",
+		//															 "Photos",
+		//															 "FloorPlans",
+		//															 "RecordType",
+		//															 "AddrDisplay",
+		//															 "Address",
+		//															 "AddrState",
+		//															 "AddrStateAbbr",
+		//															 "AddrCity",
+		//															 "AddrZip",
+		//															 "AddrCountry",
+		//															 "AddrCounty",
+		//															 "AddrNeighborhood",
+		//															 "SqFeetInteriorDisplay",
+		//															 "LotSizeDisplay",
+		//															 "NameCountryISO3",
+		//															 "BathsFull",
+		//															 "BathsPartial",
+		//															 "Bedroom",
+		//															 "BuiltYear",
+		//															 "CommentsLong",
+		//															 "CommentsShort",
+		//															 "CommentsAlternative",
+		//															 "CommentsAlternativeShort",
+		//															  "CodeMarketStatus",
+		//															 "DecodeMarketStatus",
+		//															 "DecodeParking",
+		//															 "CodeListingType",
+		//															 "DaysOnMarket",
+		//															 "DecodePropertyType",
+		//															 "DecodePopularFeature",
+		//															 "DecodeListingDescriptionType",
+		//															 "IdAccount",
+		//															 "IdAccountGroup",
+		//															 "IdListing",
+		//															 "IdClient",
+		//															 "IdBroker",
+		//															 "IdAgents",
+		//															 "AgentDirectoryNames",
+		//															 "AgentDirectoryEmails",
+		//															 "AdvertiserName",
+		//															 "IdMLS",
+		//															 "Price",
+		//															 "PriceDisplay",
+		//															 "PriceLocalCurrency",
+		//															 "PriceLocal",
+		//															 "VideoTour",
+		//															 "VirtualTour",
+		//															 "OpenHouse1Date",
+		//															 "OpenHouse2Date",
+		//															 "OpenHouse3Date",
+		//															 "OpenHouse1Time",
+		//															 "OpenHouse2Time",
+		//															 "OpenHouse3Time",
+		//															 "PropertyWebsiteURL",
+		//															 "Subdivision",
+		//															 "RealEstateTaxAnnual",
+		//															 "MonthlyCCMaintenance",
+		//															 "GeoLatLng",
+		//															"DateNewGTS","DateNewSource","UnitAptId"
+		//															},
+		//															customFilters,
+		//															IncludeRecentSales,
+		//															pipelineType,
+		//															Parameters.GetString("si"), 
+		//															IdAgent, 
+		//															BrokerListingsOnly,
+		//															ids.Count > 0 ? String.Join(" ", ids.ToArray()) : null, 
+		//															UsePriceLocal,
+		//															0,
+		//															Parameters.Exists("maxRecords") ? Parameters.GetInt64("maxRecords"):500 );
+		//		listings.AddRange(eneResult.Select(ENERecord => new Listing(ENERecord, Website, UsePriceLocal:UsePriceLocal, pipelineType: pipelineType)));
 
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(
-					new CRMException(String.Format("ListingController GetFitleredListings {0}", Website.IdWebsite.ToString()), ex));
-			}
+		//	}
+		//	catch (Exception ex)
+		//	{
+		//		ExceptionLogger.LogException(
+		//			new CRMException(String.Format("ListingController GetFitleredListings {0}", Website.IdWebsite.ToString()), ex));
+		//	}
 
-			return new KeyValuePair<long, List<Listing>>(totalRecords, listings);
+		//	return new KeyValuePair<long, List<Listing>>(totalRecords, listings);
 
 
-		}
+		//}
 		
 		public static KeyValuePair<long, List<Listing>> GetExpiredListings( 
 			string AddressDisplay, 

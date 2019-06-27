@@ -799,6 +799,50 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 							"IdAgents"
 						}, recordsFrom, recordsTo);
 
+
+			var filt = new Dictionary<string, object>();
+
+			if (minPrice != null)
+			{
+				filt.Add("pricemin", minPrice);
+			}
+
+			if (maxPrice != null)
+			{
+				filt.Add("pricemax", maxPrice);
+			}
+
+			if (bedrooms != null)
+			{
+				filt.Add("beds", bedrooms);
+			}
+
+			if (bathrooms != null)
+			{
+				filt.Add("baths", bathrooms);
+			}
+
+			if (locations != null)
+			{
+				filt.Add("location", string.Join(";", locations.Select(l => l.Name)));
+			}
+
+			if (areas != null)
+			{
+				filt.Add("areas", string.Join(";", areas.Select(a => a.Name)));
+			}
+
+			if (propertyTypes != null)
+			{
+				filt.Add("propertytype", string.Join(";", propertyTypes.Select(p => p.Name)));
+			}
+
+			if (channels != null)
+			{
+				filt.Add("type", string.Join(";", channels.Select(c => c.Name)));
+			}
+
+			//var n = _listingsDAL.GetFilteredListingsAsync()
 			return new Tuple<IEnumerable<Listing>, long>(listings.Item1.ToList().ConvertAll(GetListingFromDictionary), listings.Item2);
 		}
 

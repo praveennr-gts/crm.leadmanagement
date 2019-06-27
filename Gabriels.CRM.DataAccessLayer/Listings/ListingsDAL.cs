@@ -235,44 +235,6 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 														bool orderAscending,
 														int elasticSearchType)
 		{
-
-
-			//fields.Add("lotAcreageValue", 0.25);
-			//fields.Add("lotAcreageOperation", NumericRangeOperations.GreaterThanOrEquals);
-			//fields.Add("customFilters", new[] { 1, 2, 3, 4 });
-
-			//queryContainer = queryContainer && _listingSearchFilterProvider.GetLotAcreageFilter((double)fields["lotAcreageValue"], fields["lotAcreageOperation"].ToString());
-
-			//queryContainer = queryContainer && _listingSearchFilterProvider.GetPetPoliciesFilter(new[] { "No Pets" });
-
-			//queryContainer = queryContainer && _listingSearchFilterProvider.GetPropertyTypesFilter(new[] { "Single Family Home" });
-
-			//queryContainer = queryContainer && _listingSearchFilterProvider.GetCountiesFilter(new[] { "Fulton County", "Dekalb County" });
-
-			//queryContainer = queryContainer && _listingSearchFilterProvider.GetLocationsFilter(new[] { "United States", "Georgia, USA", "Atlanta, GA, USA", "Midtown, Atlanta, GA, USA", "Dekalb County, GA, USA", "30342, Atlanta, GA, USA" });
-
-			//queryContainer = queryContainer && _listingSearchFilterProvider.GetPriceFilter(100, 5000000);
-
-			//queryContainer = queryContainer && _listingSearchFilterProvider.GetSqFeetFilter(100, 5000000);
-
-			//queryContainer = queryContainer && _listingSearchFilterProvider.GetBedsFilter(2);
-
-			//queryContainer = queryContainer && _listingSearchFilterProvider.GetBathsFilter(2);
-
-			//queryContainer = queryContainer && _listingSearchFilterProvider.GetKeywordFilter("Monroe NE Drive", "keyword");
-
-			//var customFiltersInt = Array.ConvertAll((int[])fields["customFilters"], Convert.ToInt32);
-			//var customFilters = customFiltersInt.Where(val => Enum.IsDefined(typeof(CustomFilter), val)).Select(filter => (CustomFilter)filter);
-			//queryContainer = queryContainer && _listingSearchFilterProvider.GetCustomFiltersFilter(customFilters);
-
-			//queryContainer = queryContainer && _listingSearchFilterProvider.GetLoadedDaysAgoFilter(12);
-
-			//queryContainer = queryContainer && _listingSearchFilterProvider.GetIdMLSFilter("40864022");
-
-			//queryContainer = queryContainer && _listingSearchFilterProvider.GetStreetFilter("1876 Countrywood Court");
-
-
-
 			if (!Enum.IsDefined(typeof(Entities.Enums.ElasticSearchType), elasticSearchType))
 			{
 				return null;
@@ -283,15 +245,6 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 			if (filters.ContainsKey("idbrokerpartial"))
 			{
 				queryContainer = queryContainer && _listingSearchFilterProvider.GetShowOnlyBrokersFilter(filters["idbrokerpartial"].ToString());
-			}
-
-			if (filters.ContainsKey("agent"))
-			{
-				var idAgent = filters["agent"].ToString();
-				if (!string.IsNullOrEmpty(idAgent))
-				{
-					queryContainer = queryContainer && _listingSearchFilterProvider.GetIdAgentFilter(idAgent);
-				}
 			}
 
 			if (filters.ContainsKey("type"))
@@ -335,12 +288,167 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 				var parking = filters["parking"].ToString();
 				if (!string.IsNullOrEmpty(parking))
 				{
-					queryContainer = queryContainer && _listingSearchFilterProvider.GetParkingTypesFilter(parking.Split(',').Select(l => l.Trim()).ToArray());
+					queryContainer = queryContainer && _listingSearchFilterProvider.GetParkingTypesFilter(parking.Split(';').Select(l => l.Trim()).ToArray());
 				}
 			}
 
+			if (filters.ContainsKey("lotacreage"))
+			{
+				var lotAcreage = filters["lotacreage"].ToString();
+				if (!string.IsNullOrEmpty(lotAcreage))
+				{
+					queryContainer = queryContainer && _listingSearchFilterProvider.GetLotAcreageFilter(lotAcreage);
+				}
+			}
 
+			if (filters.ContainsKey("petpolicy"))
+			{
+				var petPolicy = filters["petpolicy"].ToString();
+				if (!string.IsNullOrEmpty(petPolicy))
+				{
+					queryContainer = queryContainer && _listingSearchFilterProvider.GetPetPoliciesFilter(petPolicy.Split(';').Select(l => l.Trim()).ToArray());
+				}
+			}
 
+			var customNeighborhoods = new List<string>();
+			if (filters.ContainsKey("neighborhood"))
+			{
+				var neighborhoods = filters["neighborhood"].ToString();
+				if (!string.IsNullOrEmpty(neighborhoods))
+				{
+					queryContainer = queryContainer && _listingSearchFilterProvider.GetNeighborhoodsFilter(neighborhoods.Split(';').Select(l => l.Trim()).ToArray());
+				}
+			}
+
+			if (filters.ContainsKey("location"))
+			{
+				var locations = filters["location"].ToString();
+				if (!string.IsNullOrEmpty(locations))
+				{
+					queryContainer = queryContainer && _listingSearchFilterProvider.GetLocationsFilter(locations.Split(';').Select(l => l.Trim()).ToArray());
+				}
+			}
+
+			if (filters.ContainsKey("propertytype"))
+			{
+				var propertyType = filters["propertytype"].ToString();
+				if (!string.IsNullOrEmpty(propertyType))
+				{
+					queryContainer = queryContainer && _listingSearchFilterProvider.GetPropertyTypesFilter(propertyType.Split(';').Select(l => l.Trim()).ToArray());
+				}
+			}
+
+			if (filters.ContainsKey("areas"))
+			{
+				var counties = filters["areas"].ToString();
+				if (!string.IsNullOrEmpty(counties))
+				{
+					queryContainer = queryContainer && _listingSearchFilterProvider.GetCountiesFilter(counties.Split(';').Select(l => l.Trim()).ToArray());
+				}
+			}
+
+			double priceMin = 0;
+			if (filters.ContainsKey("pricemin"))
+			{
+				double.TryParse(filters["pricemin"].ToString(), out priceMin);
+			}
+
+			double priceMax = 0;
+			if (filters.ContainsKey("pricemax"))
+			{
+				double.TryParse(filters["pricemax"].ToString(), out priceMax);
+			}
+
+			if ((priceMin > 0 || priceMax > 0))
+			{
+				queryContainer = queryContainer && _listingSearchFilterProvider.GetPriceFilter(priceMin, priceMax);
+			}
+
+			double sqFeetMin = 0;
+			if (filters.ContainsKey("sizemin"))
+			{
+				double.TryParse(filters["sizemin"].ToString(), out sqFeetMin);
+			}
+
+			double sqFeetMax = 0;
+			if (filters.ContainsKey("sizemax"))
+			{
+				double.TryParse(filters["sizemax"].ToString(), out sqFeetMax);
+			}
+
+			if ((sqFeetMin > 0 || sqFeetMax > 0))
+			{
+				queryContainer = queryContainer && _listingSearchFilterProvider.GetSqFeetFilter(sqFeetMin, sqFeetMax);
+			}
+
+			if (filters.ContainsKey("customfilters"))
+			{
+				var customFiltersInt = Array.ConvertAll((int[])filters["customfilters"], Convert.ToInt32);
+				var customFilters = customFiltersInt.Where(val => Enum.IsDefined(typeof(CustomFilter), val)).Select(filter => (CustomFilter)filter);
+				queryContainer = queryContainer && _listingSearchFilterProvider.GetCustomFiltersFilter(customFilters);
+			}
+
+			if (filters.ContainsKey("beds"))
+			{
+				var beds = filters["beds"].ToString().Trim('+');
+				int bedroomNo = 0;
+				if (!string.IsNullOrEmpty(beds) && int.TryParse(beds, out bedroomNo) && bedroomNo > 0)
+				{
+					queryContainer = queryContainer && _listingSearchFilterProvider.GetBedsFilter(bedroomNo);
+				}
+			}
+
+			if (filters.ContainsKey("baths"))
+			{
+				var baths = filters["baths"].ToString().Trim('+');
+				int bathroomNo = 0;
+				if (!string.IsNullOrEmpty(baths) && int.TryParse(baths, out bathroomNo) && bathroomNo > 0)
+				{
+					queryContainer = queryContainer && _listingSearchFilterProvider.GetBathsFilter(bathroomNo);
+				}
+			}
+
+			if (filters.ContainsKey("agent"))
+			{
+				var idAgent = filters["agent"].ToString();
+				if (!string.IsNullOrEmpty(idAgent))
+				{
+					queryContainer = queryContainer && _listingSearchFilterProvider.GetIdAgentFilter(idAgent);
+				}
+			}
+
+			if (filters.ContainsKey("office"))
+			{
+				var accounts = filters["office"].ToString();
+				if (!string.IsNullOrEmpty(accounts))
+				{
+					var idAccounts = accounts.Split(',').Select(int.Parse).ToArray();
+					if (idAccounts.Length > 0)
+					{
+						queryContainer = queryContainer && _listingSearchFilterProvider.GetAccountsFilter(idAccountGroup, idWebsite, idAccounts);
+					}
+				}
+			}
+
+			if (filters.ContainsKey("keyword"))
+			{
+				var keyword = filters["keyword"].ToString();
+				if (!string.IsNullOrEmpty(keyword))
+				{
+					var searchInterface = "all";
+					if (filters.ContainsKey("si"))
+					{
+						searchInterface = filters["si"].ToString();
+					}
+					queryContainer = queryContainer && _listingSearchFilterProvider.GetKeywordFilter(keyword, searchInterface);
+				}
+			}
+
+			//queryContainer = queryContainer && _listingSearchFilterProvider.GetLoadedDaysAgoFilter(12);
+
+			//queryContainer = queryContainer && _listingSearchFilterProvider.GetIdMLSFilter("40864022");
+
+			//queryContainer = queryContainer && _listingSearchFilterProvider.GetStreetFilter("1876 Countrywood Court");
 
 			var searchDescriptor = new SearchDescriptor<ListingESInfo>().From(recordsFrom).Size(size)
 										.Source(s => s

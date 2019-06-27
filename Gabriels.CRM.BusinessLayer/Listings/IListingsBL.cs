@@ -47,6 +47,6 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 		Task<ListingES> GetListingByIdMLSAsync(string IdMLS, PipelineType PipelineInfo = PipelineType.ActiveListings);
 
-		Task<IEnumerable<ListingES>> GetFilteredListingsAsync(Dictionary<string, object> filters, bool showOnlyBrokersListings = false, bool filterByIdAgent = false, bool recentSalesListings = false, PipelineType PipelineInfo = PipelineType.ActiveListings);
+		Task<Tuple<IEnumerable<ListingES>, int>> GetFilteredListingsAsync(Dictionary<string, object> filters, ListingFilterType filterType = ListingFilterType.All, PipelineType pipelineType = PipelineType.ActiveListings);
 	}
 }

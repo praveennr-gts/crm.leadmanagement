@@ -86,16 +86,22 @@ namespace LeadManagement.Includes.ajax
 									{
 										throw new AuthorizationException();
 									}
-									listingWithCount = ListingController.GetFilteredListings(ActionParameters);
 
-									mylistings = listingWithCount.Value;
-									totalListingCount = listingWithCount.Key;
+									var filteredListings = await ListingsBL.GetFilteredListingsAsync(ActionParameters.GetParameters());
+
 									//reset comments long - we dont need them on frontend 
-
-									foreach (Listing listing in mylistings)
+									foreach (var listing in filteredListings.Item1)
 									{
 										listing.CommentsLong = "";
 									}
+
+									result.Data = new
+									{
+										totalListingCount = filteredListings.Item2,
+										listings = ActionParameters.GetInt("count") > 0
+														? filteredListings.Item1.Take(ActionParameters.GetInt("count")).ToArray()
+														: filteredListings.Item1.ToArray()
+									};
 								}
 								else if (type == 2) //expired listings
 								{
@@ -125,10 +131,15 @@ namespace LeadManagement.Includes.ajax
 										mylistings = listingWithCount.Value;
 										totalListingCount = listingWithCount.Key;
 									}
-									else
-									{
 
-									}
+									result.Data = new
+									{
+										totalListingCount = totalListingCount,
+										listings = ActionParameters.GetInt("count") > 0
+														? mylistings.Take(ActionParameters.GetInt("count")).ToArray()
+														: mylistings.ToArray()
+
+									};
 								}
 								else if (type == 3) //pocket listings
 								{
@@ -138,6 +149,15 @@ namespace LeadManagement.Includes.ajax
 									}
 									mylistings = ListingController.GetPocketListings();
 									totalListingCount = mylistings.Count;
+
+									result.Data = new
+									{
+										totalListingCount = totalListingCount,
+										listings = ActionParameters.GetInt("count") > 0
+														? mylistings.Take(ActionParameters.GetInt("count")).ToArray()
+														: mylistings.ToArray()
+
+									};
 								}
 								else if (type == 4)
 								{
@@ -146,24 +166,19 @@ namespace LeadManagement.Includes.ajax
 									{
 										throw new AuthorizationException();
 									}
-									KeyValuePair<Int64, List<Listing>> offlinelistingsResult =
-										ListingController.GetFilteredListings(ActionParameters,
-											pipelineType: PipelineType.OfflineListings);
-									totalListingCount = offlinelistingsResult.Key;
-									mylistings = offlinelistingsResult.Value;
+
+									var offlineFilteredListings = await ListingsBL.GetFilteredListingsAsync(ActionParameters.GetParameters(), pipelineType: PipelineType.OfflineListings);
+
+									result.Data = new
+									{
+										totalListingCount = offlineFilteredListings.Item2,
+										listings = ActionParameters.GetInt("count") > 0
+														? offlineFilteredListings.Item1.Take(ActionParameters.GetInt("count")).ToArray()
+														: offlineFilteredListings.Item1.ToArray()
+									};
 								}
 
-								if (ActionParameters.GetInt("count") > 0)
-									mylistings = mylistings.Take(ActionParameters.GetInt("count")).ToList();
-
 								result.Status = true;
-								result.Data = new
-								{
-									totalListingCount = totalListingCount,
-									listings = mylistings.ToArray()
-
-								};
-
 							}
 							catch (Exception ex)
 							{
@@ -186,8 +201,6 @@ namespace LeadManagement.Includes.ajax
 					case PageAction.ViewMyListings:
 						{
 							int type = ActionParameters.GetInt("type");
-							List<Listing> mylistings = new List<Listing>();
-							Int64 totalListingCount = 0;
 							result = new ProcessActionResult();
 							try
 							{
@@ -197,16 +210,22 @@ namespace LeadManagement.Includes.ajax
 									{
 										throw new AuthorizationException();
 									}
-									KeyValuePair<Int64, List<Listing>> listingWithCount = ListingController.GetFilteredListings(ActionParameters, ListingFilterType.AgentListings);
 
-									mylistings = listingWithCount.Value;
-									totalListingCount = listingWithCount.Key;
+									var filteredListings = await ListingsBL.GetFilteredListingsAsync(ActionParameters.GetParameters(), Gabriels.CRM.BusinessLayer.Listings.ListingFilterType.AgentListings);
+
 									//reset comments long - we dont need them on frontend 
-
-									foreach (Listing listing in mylistings)
+									foreach (var listing in filteredListings.Item1)
 									{
 										listing.CommentsLong = "";
 									}
+
+									result.Data = new
+									{
+										totalListingCount = filteredListings.Item2,
+										listings = ActionParameters.GetInt("count") > 0
+														? filteredListings.Item1.Take(ActionParameters.GetInt("count")).ToArray()
+														: filteredListings.Item1.ToArray()
+									};
 								}
 								else if (type == 4)
 								{
@@ -214,15 +233,20 @@ namespace LeadManagement.Includes.ajax
 									{
 										throw new AuthorizationException();
 									}
-									KeyValuePair<Int64, List<Listing>> offlinelistingsResult = ListingController.GetFilteredListings(ActionParameters, ListingFilterType.AgentListings, PipelineType.OfflineListings);
-									totalListingCount = offlinelistingsResult.Key;
-									mylistings = offlinelistingsResult.Value;
+
+									var offlineFilteredListings = await ListingsBL.GetFilteredListingsAsync(ActionParameters.GetParameters(), Gabriels.CRM.BusinessLayer.Listings.ListingFilterType.AgentListings, PipelineType.OfflineListings);
+
+									result.Data = new
+									{
+										totalListingCount = offlineFilteredListings.Item2,
+										listings = ActionParameters.GetInt("count") > 0
+														? offlineFilteredListings.Item1.Take(ActionParameters.GetInt("count")).ToArray()
+														: offlineFilteredListings.Item1.ToArray()
+									};
 
 								}
-								if (ActionParameters.GetInt("count") > 0)
-									mylistings = mylistings.Take(ActionParameters.GetInt("count")).ToList();
+
 								result.Status = true;
-								result.Data = new { totalListingCount = totalListingCount, listings = mylistings.ToArray() };
 							}
 							catch (Exception ex)
 							{
@@ -246,8 +270,6 @@ namespace LeadManagement.Includes.ajax
 						{
 							int type = ActionParameters.GetInt("type");
 
-							List<Listing> mylistings = new List<Listing>();
-							Int64 totalListingCount = 0;
 							result = new ProcessActionResult();
 							try
 							{
@@ -257,28 +279,23 @@ namespace LeadManagement.Includes.ajax
 									{
 										throw new AuthorizationException();
 									}
-									KeyValuePair<Int64, List<Listing>> listingWithCount = ListingController.GetFilteredListings(ActionParameters, ListingFilterType.CompanyListings);
 
-									mylistings = listingWithCount.Value;
-									totalListingCount = listingWithCount.Key;
+									var filteredListings = await ListingsBL.GetFilteredListingsAsync(ActionParameters.GetParameters(), Gabriels.CRM.BusinessLayer.Listings.ListingFilterType.CompanyListings);
+
 									//reset comments long - we dont need them on frontend 
-
-									foreach (Listing listing in mylistings)
+									foreach (var listing in filteredListings.Item1)
 									{
 										listing.CommentsLong = "";
-
 									}
-
-									if (ActionParameters.GetInt("count") > 0)
-										mylistings = mylistings.Take(ActionParameters.GetInt("count")).ToList();
 
 									result.Status = true;
 									result.Data = new
 									{
-										totalListingCount = totalListingCount,
-										listings = mylistings.ToArray()
+										totalListingCount = filteredListings.Item2,
+										listings = ActionParameters.GetInt("count") > 0 
+														? filteredListings.Item1.Take(ActionParameters.GetInt("count")).ToArray()
+														: filteredListings.Item1.ToArray()
 									};
-
 								}
 							}
 							catch (Exception ex)
@@ -292,11 +309,6 @@ namespace LeadManagement.Includes.ajax
 								};
 								ExceptionLogger.LogException(new CRMException(string.Format("Listing:ViewCompanyListings {0}", LeadManagementHelper.Serialize(ActionParameters)), ex));
 							}
-
-
-
-
-
 
 							returnValue = LeadManagementHelper.Serialize(result);
 							break;
@@ -314,12 +326,11 @@ namespace LeadManagement.Includes.ajax
 								{
 									throw new AuthorizationException();
 								}
-								Int64 totalListingCount = 0;
-								KeyValuePair<Int64, List<Listing>> listingWithCount = ListingController.GetFilteredListings(ActionParameters, ListingFilterType.AgentSoldListings);
-								List<Listing> soldListings = listingWithCount.Value;
-								totalListingCount = listingWithCount.Key;
 
-								foreach (Listing listing in soldListings)
+								var filteredListings = await ListingsBL.GetFilteredListingsAsync(ActionParameters.GetParameters(), Gabriels.CRM.BusinessLayer.Listings.ListingFilterType.AgentSoldListings);
+
+								//reset comments long - we dont need them on frontend 
+								foreach (var listing in filteredListings.Item1)
 								{
 									listing.CommentsLong = "";
 								}
@@ -327,11 +338,9 @@ namespace LeadManagement.Includes.ajax
 								result.Status = true;
 								result.Data = new
 								{
-									totalListingCount = totalListingCount,
-									listings = soldListings.ToArray()
+									totalListingCount = filteredListings.Item2,
+									listings = filteredListings.Item1.ToArray()
 								};
-
-
 							}
 							catch (Exception ex)
 							{

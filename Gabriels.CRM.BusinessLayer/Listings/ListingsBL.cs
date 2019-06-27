@@ -251,10 +251,33 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			return listingImpressionsReportData;
 		}
 
-		public async Task<IEnumerable<ListingES>> GetFilteredListingsAsync(Dictionary<string, object> filters, bool showOnlyBrokersListings = false, bool filterByIdAgent = false, bool recentSalesListings = false, PipelineType PipelineInfo = PipelineType.ActiveListings)
+		public async Task<Tuple<IEnumerable<ListingES>, int>> GetFilteredListingsAsync(Dictionary<string, object> filters, ListingFilterType filterType = ListingFilterType.All, PipelineType pipelineType = PipelineType.ActiveListings)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 			Website Website = user.Website;
+
+			bool showOnlyBrokersListings = false;
+			bool filterByIdAgent = true;
+			bool recentSalesListings = false;
+			if (filterType == ListingFilterType.AgentListings)
+			{
+				showOnlyBrokersListings = (user.RecordType != RecordType.Agent);
+			}
+			else if (filterType == ListingFilterType.CompanyListings)
+			{
+				filterByIdAgent = false;
+				showOnlyBrokersListings = true;
+			}
+			else if (filterType == ListingFilterType.AgentSoldListings)
+			{
+				showOnlyBrokersListings = (user.RecordType != RecordType.Agent);
+				recentSalesListings = true;
+			}
+			else
+			{
+				filterByIdAgent = false;
+				showOnlyBrokersListings = false;
+			}
 
 			if (showOnlyBrokersListings)
 			{
@@ -281,7 +304,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 				maxRecords = Convert.ToInt32(filters["maxrecords"]);
 			}
 
-			var listingESInfoList = await _listingsDAL.GetFilteredListingsAsync(user.IdAccountGroup, Website.IdWebsite, filters, 0, maxRecords, null, false, (int)PipelineInfo);
+			var listingESInfoList = await _listingsDAL.GetFilteredListingsAsync(user.IdAccountGroup, Website.IdWebsite, filters, 0, maxRecords, null, false, (int)pipelineType);
 
 			var listingESList = new List<ListingES>();
 			if (listingESInfoList != null && listingESInfoList.Item2 > 0)
@@ -290,7 +313,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 				listingESList = listingESInfoList.Item1.ToList().ConvertAll(item => _listingESByListingESInfoGetter.GetListingES(item, usePriceLocal));
 			}
 
-			return listingESList;
+			return new Tuple<IEnumerable<ListingES>, int>(listingESList, listingESInfoList.Item2);
 		}
 
 		public async Task<ListingES> GetListingByIdMLSAsync(string IdMLS, PipelineType PipelineInfo = PipelineType.ActiveListings)
@@ -320,11 +343,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 		public const string VacationRentals = "Vacation Rentals";
 	}
 
-	public class NumericRangeOperations
+	public enum ListingFilterType
 	{
-		public const string GreaterThan = "GreaterThan";
-		public const string GreaterThanOrEquals = "GreaterThanOrEquals";
-		public const string LessThan = "LessThan";
-		public const string LessThanOrEquals = "LessThanOrEquals";
+		CompanyListings, AgentListings, AgentSoldListings, All
 	}
 }

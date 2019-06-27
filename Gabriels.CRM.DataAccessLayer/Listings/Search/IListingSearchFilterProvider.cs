@@ -6,7 +6,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Search
 {
 	interface IListingSearchFilterProvider
 	{
-		QueryContainer GetAccountFilter(int idAccountGroup, int idClient, int? idAccount);
+		QueryContainer GetAccountsFilter(int idAccountGroup, int idClient, int[] idAccounts);
 
 		QueryContainer GetIdAgentFilter(string idAgent);
 
@@ -22,13 +22,15 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Search
 
 		QueryContainer GetParkingTypesFilter(string[] parkingTypes);
 
-		QueryContainer GetLotAcreageFilter(double lotAcreage, string operation);
+		QueryContainer GetLotAcreageFilter(string lotAcreage);
 
 		QueryContainer GetPetPoliciesFilter(string[] petPolicies);
 
 		QueryContainer GetPropertyTypesFilter(string[] propertyTypes);
 
 		QueryContainer GetCountiesFilter(string[] counties);
+
+		QueryContainer GetNeighborhoodsFilter(string[] neighborhoods);
 
 		QueryContainer GetLocationsFilter(string[] locations);
 
