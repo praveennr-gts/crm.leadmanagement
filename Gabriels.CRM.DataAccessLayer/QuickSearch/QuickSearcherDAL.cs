@@ -130,11 +130,6 @@ namespace Gabriels.CRM.DataAccessLayer.QuickSearch
 			return await GetQuickSearchResultsAsync("usp_CRM_GetAEProjectDetailsQuickSearchResults", idAppUser, searchTerm, resultCount, cancellationToken);
 		}
 
-		public async Task<IEnumerable<QuickSearchResultItemInfo>> GetCustomerDetailsQuickSearchResultsAsync(int idAppUser, string searchTerm, int resultCount, CancellationToken cancellationToken)
-		{
-			return await GetQuickSearchResultsAsync("usp_CRM_GetCustomerDetailsQuickSearchResults", idAppUser, searchTerm, resultCount, cancellationToken);
-		}
-
 		public async Task<IEnumerable<QuickSearchResultItemInfo>> GetPMPProjectDetailsQuickSearchResultsAsync(int idAppUser, string searchTerm, int resultCount, CancellationToken cancellationToken)
 		{
 			return await GetQuickSearchResultsAsync("usp_CRM_GetPMPProjectDetailsQuickSearchResults", idAppUser, searchTerm, resultCount, cancellationToken);
