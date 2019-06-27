@@ -1,4 +1,4 @@
-﻿namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
+﻿namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 {
 	class CompanyLeadFlagProvider : ICompanyLeadFlagProvider
 	{
