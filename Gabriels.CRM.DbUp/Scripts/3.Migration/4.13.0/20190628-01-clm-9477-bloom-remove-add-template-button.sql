@@ -131,3 +131,7 @@ WHERE P.[Key] IN (
 		)
 	AND R.IdWebsite = 279
 	AND R.RoleName = 'TTR - Agent'
+GO
+
+DELETE Permissions
+WHERE [Key] = 'add-edit-templates'
