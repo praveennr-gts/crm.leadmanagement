@@ -125,6 +125,24 @@ namespace LeadManagement.Includes.ajax
 
 
 						}
+
+					case PageAction.LeadLookup:
+						{
+							var searchTerm = ActionParameters.GetString("match");
+							var resultCount = ActionParameters.GetIntOrNull("maxResults") ?? 50;
+							var leads = await ContactsBL.GetLeadSuggestAsync(searchTerm, resultCount);
+
+							actionResult =  new ProcessActionResult
+							{
+								Status = true,
+								Message = "",
+								Data = new { leads }
+							};
+
+							returnValue = LeadManagementHelper.Serialize(actionResult);
+							break;
+
+						}
 					#endregion
 
 					#region GetCustomerLeads
