@@ -58,8 +58,9 @@ namespace Gabriels.CRM.BusinessLayer.Tests.QuickSearch
 						}, 
 					}
 				}));
+
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
-			quickSearcherFactory.Setup(factory => factory.GetSearcher(It.IsAny<string>())).Returns(new LeadsDetailsSearcher(It.IsAny<IQuickSearcherDAL>()));
+			quickSearcherFactory.Setup(factory => factory.GetSearcher(It.IsAny<string>())).Returns(new LeadsDetailsSearcher(It.IsAny<IApplicationUserProvider>(), It.IsAny<DataAccessLayerContracts.Contacts.Getters.ILeadsDetailsQuickSearchResultsGetter>()));
 
 			var quickSearchersProvider = new QuickSearchersProvider(quickSearchConfigurationBL.Object, applicationUserProvider.Object, quickSearcherFactory.Object);
 
