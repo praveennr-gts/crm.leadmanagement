@@ -113,9 +113,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 		Task<ContactFamilyMemberInfo> ConvertContactFamilyMemberToContactAsync(int idContactFamilyMember, string name,
 			string email, IEnumerable<ContactTypeInfo> contactTypes);
 
-		Task<IEnumerable<Dictionary<string, string>>> GetContactsViewedEneListingsByIdsAsync(int idWebsite,
-			IEnumerable<string> ids);
-
 		Task ConvertContactToLeadAsync(int idContact, IEnumerable<ContactTypeInfo> contactTypes, string authenticationToken);
 
 		Task<IEnumerable<ContactTagInfo>> GetContactTagsAsync(int idAppUser, bool includePredefined = true, bool includeCompany = true, bool includeCompanySendOnly = true, bool includeCreatedByInfo = false, bool enableAgentContactGroup = false);

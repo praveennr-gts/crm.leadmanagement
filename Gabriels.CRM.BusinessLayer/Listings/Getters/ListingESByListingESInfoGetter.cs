@@ -33,11 +33,11 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Getters
 
 			var listingES = Mapper.Map<ListingES>(listingESInfo);
 
-			listingES.DateNewGTS = listingES.DateAdded > DateTime.MinValue
-											? _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(listingES.DateAdded, user.UTCOffsetMinutes), "M/d/yyyy")
+			listingES.DateNewGTS = listingES.DateAdded != null  && listingES.DateAdded > DateTime.MinValue
+											? _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(listingES.DateAdded, user.UTCOffsetMinutes), DateFormat)
 											: string.Empty;
-			listingES.DateNewSource = listingES.DateLastUpdated > DateTime.MinValue
-										? _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(listingES.DateLastUpdated, user.UTCOffsetMinutes), "M/d/yyyy")
+			listingES.DateNewSource = listingES.DateLastUpdated != null && listingES.DateLastUpdated > DateTime.MinValue
+										? _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(listingES.DateLastUpdated, user.UTCOffsetMinutes), DateFormat)
 										: string.Empty;
 
 
@@ -57,44 +57,44 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Getters
 					openHouseDateTo = listingES.OpenHousesTo != null && listingES.OpenHousesTo.Length > i ? _timeZoneBL.ConvertToLocalDateTime(listingES.OpenHousesTo[i], user.UTCOffsetMinutes) : null;
 					if (i == 0)
 					{
-						listingES.OpenHouseDate = _timeZoneBL.ConvertDateTimeToString(openHouseDateFrom, "M/d/yyyy");
-						listingES.OpenHouseTime = _timeZoneBL.ConvertDateTimeToString(openHouseDateFrom, "hh:mm tt");
+						listingES.OpenHouseDate = _timeZoneBL.ConvertDateTimeToString(openHouseDateFrom, DateFormat);
+						listingES.OpenHouseTime = _timeZoneBL.ConvertDateTimeToString(openHouseDateFrom, TimeFormat);
 						if (openHouseDateTo != null)
 						{
-							listingES.OpenHouseTime += "-" + _timeZoneBL.ConvertDateTimeToString(openHouseDateTo, "hh:mm tt");
+							listingES.OpenHouseTime += "-" + _timeZoneBL.ConvertDateTimeToString(openHouseDateTo, TimeFormat);
 						}
 
 						listingES.OpenHouse[i] = listingES.OpenHouseDate + " " + listingES.OpenHouseTime;
 					}
 					if (i == 1)
 					{
-						listingES.OpenHouseDate2 = _timeZoneBL.ConvertDateTimeToString(openHouseDateFrom, "M/d/yyyy");
-						listingES.OpenHouseTime2 = _timeZoneBL.ConvertDateTimeToString(openHouseDateFrom, "hh:mm tt");
+						listingES.OpenHouseDate2 = _timeZoneBL.ConvertDateTimeToString(openHouseDateFrom, DateFormat);
+						listingES.OpenHouseTime2 = _timeZoneBL.ConvertDateTimeToString(openHouseDateFrom, TimeFormat);
 						if (openHouseDateTo != null)
 						{
-							listingES.OpenHouseTime2 += "-" + _timeZoneBL.ConvertDateTimeToString(openHouseDateTo, "hh:mm tt");
+							listingES.OpenHouseTime2 += "-" + _timeZoneBL.ConvertDateTimeToString(openHouseDateTo, TimeFormat);
 						}
 
 						listingES.OpenHouse[i] = listingES.OpenHouseDate2 + " " + listingES.OpenHouseTime2;
 					}
 					if (i == 2)
 					{
-						listingES.OpenHouseDate3 = _timeZoneBL.ConvertDateTimeToString(openHouseDateFrom, "M/d/yyyy");
-						listingES.OpenHouseTime3 = _timeZoneBL.ConvertDateTimeToString(openHouseDateFrom, "hh:mm tt");
+						listingES.OpenHouseDate3 = _timeZoneBL.ConvertDateTimeToString(openHouseDateFrom, DateFormat);
+						listingES.OpenHouseTime3 = _timeZoneBL.ConvertDateTimeToString(openHouseDateFrom, TimeFormat);
 						if (openHouseDateTo != null)
 						{
-							listingES.OpenHouseTime3 += "-" + _timeZoneBL.ConvertDateTimeToString(openHouseDateTo, "hh:mm tt");
+							listingES.OpenHouseTime3 += "-" + _timeZoneBL.ConvertDateTimeToString(openHouseDateTo, TimeFormat);
 						}
 
 						listingES.OpenHouse[i] = listingES.OpenHouseDate3 + " " + listingES.OpenHouseTime3;
 					}
 					if (i == 3)
 					{
-						listingES.OpenHouseDate4 = _timeZoneBL.ConvertDateTimeToString(openHouseDateFrom, "M/d/yyyy");
-						listingES.OpenHouseTime4 = _timeZoneBL.ConvertDateTimeToString(openHouseDateFrom, "hh:mm tt");
+						listingES.OpenHouseDate4 = _timeZoneBL.ConvertDateTimeToString(openHouseDateFrom, DateFormat);
+						listingES.OpenHouseTime4 = _timeZoneBL.ConvertDateTimeToString(openHouseDateFrom, TimeFormat);
 						if (openHouseDateTo != null)
 						{
-							listingES.OpenHouseTime4 += "-" + _timeZoneBL.ConvertDateTimeToString(openHouseDateTo, "hh:mm tt");
+							listingES.OpenHouseTime4 += "-" + _timeZoneBL.ConvertDateTimeToString(openHouseDateTo, TimeFormat);
 						}
 
 						listingES.OpenHouse[i] = listingES.OpenHouseDate4 + " " + listingES.OpenHouseTime4;
@@ -111,7 +111,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Getters
 				}
 			}
 
-			if (listingES.Photos.Count >= NoOfPhotos)
+			if (listingES.Photos != null && listingES.Photos.Count >= NoOfPhotos)
 			{
 				listingES.Photos = listingES.Photos.Take(NoOfPhotos).ToList();
 				listingES.PhotosUrlEncoded = listingES.PhotosUrlEncoded.Take(NoOfPhotos).ToList();

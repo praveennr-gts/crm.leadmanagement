@@ -10,24 +10,27 @@ using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
 using Gabriels.CRM.DataAccessLayerContracts.Listings;
-using LeadCore.Utilities.EndecaSort;
 using Nest;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.Linq;
 using Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Listing.Elements;
+using Gabriels.CRM.Common.Enums;
+using System.Text.RegularExpressions;
 
 namespace Gabriels.CRM.DataAccessLayer.Listings
 {
 	class ListingsDAL : BaseDataAccessLayer, IListingsDAL
 	{
 		private IListingSearchFilterProvider _listingSearchFilterProvider;
+		private IListingSortFieldProvider _listingSortFieldProvider;
 
-		public ListingsDAL(ISqlConfigurationProvider sqlConfigurationProvider, IQueryStatsMessageProvider queryStatsMessageProvider, IElasticSearchConfigurationProvider elasticSearchConfigurationProvider, IListingSearchFilterProvider listingSearchFilterProvider)
+		public ListingsDAL(ISqlConfigurationProvider sqlConfigurationProvider, IQueryStatsMessageProvider queryStatsMessageProvider, IElasticSearchConfigurationProvider elasticSearchConfigurationProvider, IListingSearchFilterProvider listingSearchFilterProvider, IListingSortFieldProvider listingSortFieldProvider)
 			: base(sqlConfigurationProvider, queryStatsMessageProvider, elasticSearchConfigurationProvider)
 		{
 			_listingSearchFilterProvider = listingSearchFilterProvider;
+			_listingSortFieldProvider = listingSortFieldProvider;
 		}
 
 		public async Task DeleteListingEmailTemplateByIdListingAndIdEmailTemplateAsync(string idListing, int idEmailTemplate)
@@ -38,11 +41,6 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 		public async Task<AccountSummaryInfo> GetListingsSummaryAsync(string email, int idContact, int idWebsite)
 		{
 			return await QueryFirstOrDefaultAsync<AccountSummaryInfo>("usp_CRM_GetListingsSummary", new { Email = email, IdContact = idContact, IdWebsite = idWebsite });
-		}
-
-		public async Task<Tuple<IEnumerable<Dictionary<string, string>>, long>> GetMatchedListingsAsync(int idWebsite, decimal? minPrice, decimal? maxPrice, int? bedrooms, int? bathrooms, IEnumerable<long> refinements, IEnumerable<string> attributes, int recordsFrom, int recordsTo)
-		{
-			return await GetEndecaFilteredListingsAsync(idWebsite, minPrice, maxPrice, bedrooms, bathrooms, refinements, attributes, recordsFrom, recordsTo, new[] { new EndecaStratifySort("IdAgents") });
 		}
 
 		public async Task<MarketPulseDataInfo> GetMarketPulseDataAsync(string zipcode, int idWebsite, int idAppUser)
@@ -92,11 +90,6 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 			return await QueryAsync<CrossMarketingListingInfo>("usp_CRM_GetCrossMarketingListings", new { IdAppUserContext = idAppUserContext });
 		}
 
-		public async Task<IEnumerable<Dictionary<string, string>>> GetListingsByIdsAsync(int idWebsite, IEnumerable<string> ids)
-		{
-			return await GetEndecaRecordsAsync(idWebsite, ids, null, PipelineType.ActiveListings);
-		}
-
 		public async Task<int> UpdateCrossMarketingEBlastDateAsync(int idAppUserContext, string idListing, DateTime? date)
 		{
 			return await ExecuteAsync("usp_CRM_UpdateCrossMarketingEBlastDate", new { IdAppUserContext = idAppUserContext, IdListing = idListing, Date = date });
@@ -130,9 +123,9 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 			return await QueryMultipleAsync<ListingImpressionsInfo, ListingLeadInfo>("usp_Report_GetListingInquiryImpressions", new { IdAccountGroup = idAccountGroup, IdAccount = idAccount, IdListing = idListing, ReportMode = mode, StartDate = startDate, EndDate = endDate });
 		}
 
-		public async Task<ListingESInfo> GetListingByIdMLSAsync(int idAccountGroup, int idWebsite, string idMLS, int elasticSearchType)
+		public async Task<ListingESInfo> GetListingByIdMLSAsync(int idAccountGroup, int idWebsite, string idMLS, ElasticSearchType elasticSearchType)
 		{
-			if (!Enum.IsDefined(typeof(Entities.Enums.ElasticSearchType), elasticSearchType))
+			if (!Enum.IsDefined(typeof(ElasticSearchType), elasticSearchType))
 			{
 				return null;
 			}
@@ -201,13 +194,13 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 													f => f.Price,
 
 													f => f.Size.Interior.Imperial,
-													f => f.Size.Lot.Imperial	
+													f => f.Size.Lot.Imperial
 												)
 										)
 									)
 			.Query(query => queryContainer);
 
-			var elasticClient = GetElasticClient((Entities.Enums.ElasticSearchType)elasticSearchType);
+			var elasticClient = GetElasticClient(elasticSearchType);
 			try
 			{
 				var result = await elasticClient.SearchAsync<ListingESInfo>(search => searchDescriptor);
@@ -229,13 +222,14 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 														int idAccountGroup,
 														int idWebsite,
 														Dictionary<string, object> filters,
-														int recordsFrom,
-														int size,
-														string orderBy,
-														bool orderAscending,
-														int elasticSearchType)
+														int recordsFrom = 0,
+														int size = 500,
+														string orderBy = null,
+														bool orderAscending = false,
+														string[] fields = null,
+														ElasticSearchType elasticSearchType = ElasticSearchType.Listings)
 		{
-			if (!Enum.IsDefined(typeof(Entities.Enums.ElasticSearchType), elasticSearchType))
+			if (!Enum.IsDefined(typeof(ElasticSearchType), elasticSearchType))
 			{
 				return null;
 			}
@@ -244,30 +238,44 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 
 			if (filters.ContainsKey("idbrokerpartial"))
 			{
-				queryContainer = queryContainer && _listingSearchFilterProvider.GetShowOnlyBrokersFilter(filters["idbrokerpartial"].ToString());
+				var idBrokerPartial = filters["idbrokerpartial"] != null ? filters["idbrokerpartial"].ToString() : null;
+				if (!string.IsNullOrEmpty(idBrokerPartial))
+				{
+					queryContainer = queryContainer && _listingSearchFilterProvider.GetShowOnlyBrokersFilter(idBrokerPartial);
+				}
 			}
 
-			if (filters.ContainsKey("type"))
+			if (filters.ContainsKey("channel"))
 			{
-				var type = filters["type"].ToString();
-				if (!string.IsNullOrEmpty(type))
+				var channel = filters["channel"] != null ? filters["channel"].ToString() : null;
+				if (!string.IsNullOrEmpty(channel))
 				{
-					queryContainer = queryContainer && _listingSearchFilterProvider.GetChannelFilter(type);
+					queryContainer = queryContainer && _listingSearchFilterProvider.GetChannelFilter(channel);
 				}
 			}
 
 			if (filters.ContainsKey("idlistings"))
 			{
-				var idListings = filters["idlistings"].ToString();
+				var idListings = filters["idlistings"] != null ? filters["idlistings"].ToString() : null;
 				if (!string.IsNullOrEmpty(idListings))
 				{
-					queryContainer = queryContainer && _listingSearchFilterProvider.GetIdWebArrayFilter(idListings.Split(',').Select(l => l.Trim()).ToArray());
+					Regex RegexIdListing = new Regex(@"([0-9]+-l-[0-9]+-)(?+)$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+					var idWebList = idListings.Split(',').Select(l =>
+					{
+						var idWeb = l.Trim();
+						if (RegexIdListing.IsMatch(idWeb))
+						{
+							idWeb = RegexIdListing.Replace(idWeb, "$2");
+						}
+						return idWeb;
+					});
+					queryContainer = queryContainer && _listingSearchFilterProvider.GetIdWebArrayFilter(idWebList.ToArray());
 				}
 			}
 
 			if (filters.ContainsKey("openhouse"))
 			{
-				var oh = filters["openhouse"].ToString();
+				var oh = filters["openhouse"] != null ? filters["openhouse"].ToString() : null;
 				if (!string.IsNullOrEmpty(oh))
 				{
 					queryContainer = queryContainer && _listingSearchFilterProvider.GetStatusFlagsFilter(new[] { StatusFlagKeys.OpenHouse });
@@ -276,7 +284,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 
 			if (filters.ContainsKey("datasourcetype"))
 			{
-				var dst = filters["datasourcetype"].ToString();
+				var dst = filters["datasourcetype"] != null ? filters["datasourcetype"].ToString() : null;
 				if (!string.IsNullOrEmpty(dst))
 				{
 					queryContainer = queryContainer && _listingSearchFilterProvider.GetDataSourceTypeFilter(dst);
@@ -285,7 +293,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 
 			if (filters.ContainsKey("parking"))
 			{
-				var parking = filters["parking"].ToString();
+				var parking = filters["parking"] != null ? filters["parking"].ToString() : null;
 				if (!string.IsNullOrEmpty(parking))
 				{
 					queryContainer = queryContainer && _listingSearchFilterProvider.GetParkingTypesFilter(parking.Split(';').Select(l => l.Trim()).ToArray());
@@ -294,7 +302,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 
 			if (filters.ContainsKey("lotacreage"))
 			{
-				var lotAcreage = filters["lotacreage"].ToString();
+				var lotAcreage = filters["lotacreage"] != null ? filters["lotacreage"].ToString() : null;
 				if (!string.IsNullOrEmpty(lotAcreage))
 				{
 					queryContainer = queryContainer && _listingSearchFilterProvider.GetLotAcreageFilter(lotAcreage);
@@ -303,7 +311,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 
 			if (filters.ContainsKey("petpolicy"))
 			{
-				var petPolicy = filters["petpolicy"].ToString();
+				var petPolicy = filters["petpolicy"] != null ? filters["petpolicy"].ToString() : null;
 				if (!string.IsNullOrEmpty(petPolicy))
 				{
 					queryContainer = queryContainer && _listingSearchFilterProvider.GetPetPoliciesFilter(petPolicy.Split(';').Select(l => l.Trim()).ToArray());
@@ -313,7 +321,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 			var customNeighborhoods = new List<string>();
 			if (filters.ContainsKey("neighborhood"))
 			{
-				var neighborhoods = filters["neighborhood"].ToString();
+				var neighborhoods = filters["neighborhood"] != null ? filters["neighborhood"].ToString() : null;
 				if (!string.IsNullOrEmpty(neighborhoods))
 				{
 					queryContainer = queryContainer && _listingSearchFilterProvider.GetNeighborhoodsFilter(neighborhoods.Split(';').Select(l => l.Trim()).ToArray());
@@ -322,7 +330,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 
 			if (filters.ContainsKey("location"))
 			{
-				var locations = filters["location"].ToString();
+				var locations = filters["location"] != null ? filters["location"].ToString() : null;
 				if (!string.IsNullOrEmpty(locations))
 				{
 					queryContainer = queryContainer && _listingSearchFilterProvider.GetLocationsFilter(locations.Split(';').Select(l => l.Trim()).ToArray());
@@ -331,7 +339,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 
 			if (filters.ContainsKey("propertytype"))
 			{
-				var propertyType = filters["propertytype"].ToString();
+				var propertyType = filters["propertytype"] != null ? filters["propertytype"].ToString() : null;
 				if (!string.IsNullOrEmpty(propertyType))
 				{
 					queryContainer = queryContainer && _listingSearchFilterProvider.GetPropertyTypesFilter(propertyType.Split(';').Select(l => l.Trim()).ToArray());
@@ -340,7 +348,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 
 			if (filters.ContainsKey("areas"))
 			{
-				var counties = filters["areas"].ToString();
+				var counties = filters["areas"] != null ? filters["areas"].ToString() : null;
 				if (!string.IsNullOrEmpty(counties))
 				{
 					queryContainer = queryContainer && _listingSearchFilterProvider.GetCountiesFilter(counties.Split(';').Select(l => l.Trim()).ToArray());
@@ -350,13 +358,13 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 			double priceMin = 0;
 			if (filters.ContainsKey("pricemin"))
 			{
-				double.TryParse(filters["pricemin"].ToString(), out priceMin);
+				double.TryParse(filters["pricemin"] != null ? filters["pricemin"].ToString() : "", out priceMin);
 			}
 
 			double priceMax = 0;
 			if (filters.ContainsKey("pricemax"))
 			{
-				double.TryParse(filters["pricemax"].ToString(), out priceMax);
+				double.TryParse(filters["pricemax"] != null ? filters["pricemax"].ToString() : "", out priceMax);
 			}
 
 			if ((priceMin > 0 || priceMax > 0))
@@ -367,13 +375,13 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 			double sqFeetMin = 0;
 			if (filters.ContainsKey("sizemin"))
 			{
-				double.TryParse(filters["sizemin"].ToString(), out sqFeetMin);
+				double.TryParse(filters["sizemin"] != null ? filters["sizemin"].ToString() : "", out sqFeetMin);
 			}
 
 			double sqFeetMax = 0;
 			if (filters.ContainsKey("sizemax"))
 			{
-				double.TryParse(filters["sizemax"].ToString(), out sqFeetMax);
+				double.TryParse(filters["sizemax"] != null ? filters["sizemax"].ToString() : "", out sqFeetMax);
 			}
 
 			if ((sqFeetMin > 0 || sqFeetMax > 0))
@@ -390,7 +398,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 
 			if (filters.ContainsKey("beds"))
 			{
-				var beds = filters["beds"].ToString().Trim('+');
+				var beds = filters["beds"] != null ? filters["beds"].ToString().Trim('+') : null;
 				int bedroomNo = 0;
 				if (!string.IsNullOrEmpty(beds) && int.TryParse(beds, out bedroomNo) && bedroomNo > 0)
 				{
@@ -400,7 +408,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 
 			if (filters.ContainsKey("baths"))
 			{
-				var baths = filters["baths"].ToString().Trim('+');
+				var baths = filters["baths"] != null ? filters["baths"].ToString().Trim('+') : null;
 				int bathroomNo = 0;
 				if (!string.IsNullOrEmpty(baths) && int.TryParse(baths, out bathroomNo) && bathroomNo > 0)
 				{
@@ -410,16 +418,20 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 
 			if (filters.ContainsKey("agent"))
 			{
-				var idAgent = filters["agent"].ToString();
+				var idAgent = filters["agent"] != null ? filters["agent"].ToString() : null;
 				if (!string.IsNullOrEmpty(idAgent))
 				{
+					if (!idAgent.Contains("-a-"))
+					{
+						idAgent = string.Format("{0}-a-{1}", idWebsite, idAgent);
+					}
 					queryContainer = queryContainer && _listingSearchFilterProvider.GetIdAgentFilter(idAgent);
 				}
 			}
 
 			if (filters.ContainsKey("office"))
 			{
-				var accounts = filters["office"].ToString();
+				var accounts = filters["office"] != null ? filters["office"].ToString() : null;
 				if (!string.IsNullOrEmpty(accounts))
 				{
 					var idAccounts = accounts.Split(',').Select(int.Parse).ToArray();
@@ -432,25 +444,41 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 
 			if (filters.ContainsKey("keyword"))
 			{
-				var keyword = filters["keyword"].ToString();
+				var keyword = filters["keyword"] != null ? filters["keyword"].ToString() : null;
 				if (!string.IsNullOrEmpty(keyword))
 				{
 					var searchInterface = "all";
 					if (filters.ContainsKey("si"))
 					{
-						searchInterface = filters["si"].ToString();
+						searchInterface = filters["si"] != null ? filters["si"].ToString() : null;
 					}
 					queryContainer = queryContainer && _listingSearchFilterProvider.GetKeywordFilter(keyword, searchInterface);
 				}
 			}
 
-			//queryContainer = queryContainer && _listingSearchFilterProvider.GetLoadedDaysAgoFilter(12);
+			if (filters.ContainsKey("address"))
+			{
+				var address = filters["address"] != null ? filters["address"].ToString() : null;
+				if (!string.IsNullOrEmpty(address))
+				{
+					queryContainer = queryContainer && _listingSearchFilterProvider.GetStreetFilter(address);
+				}
+			}
 
-			//queryContainer = queryContainer && _listingSearchFilterProvider.GetIdMLSFilter("40864022");
+			if (filters.ContainsKey("loadeddaysago"))
+			{
+				var loadedDaysAgo = filters["loadeddaysago"] != null ? filters["loadeddaysago"].ToString() : null;
+				int daysAgoLoaded = 0;
+				if (!string.IsNullOrEmpty(loadedDaysAgo) && int.TryParse(loadedDaysAgo, out daysAgoLoaded) && daysAgoLoaded > 0)
+				{
+					queryContainer = queryContainer && _listingSearchFilterProvider.GetLoadedDaysAgoFilter(daysAgoLoaded);
+				}
+			}
 
-			//queryContainer = queryContainer && _listingSearchFilterProvider.GetStreetFilter("1876 Countrywood Court");
-
-			var searchDescriptor = new SearchDescriptor<ListingESInfo>().From(recordsFrom).Size(size)
+			var searchDescriptor = new SearchDescriptor<ListingESInfo>().From(recordsFrom).Size(size);
+			if (fields == null)
+			{
+				searchDescriptor = searchDescriptor
 										.Source(s => s
 											.Includes(i => i
 												.Fields(
@@ -458,6 +486,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 
 													f => f.Addresses[0].City,
 													f => f.Addresses[0].Country,
+													f => f.Addresses[0].County,
 													f => f.Addresses[0].CountryISO3,
 													f => f.Addresses[0].Neighborhood,
 													f => f.Addresses[0].State,
@@ -513,11 +542,26 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 													f => f.Size.Interior.Imperial,
 													f => f.Size.Lot.Imperial
 												)
-										)
-									)
-			.Query(query => queryContainer);
+											)
+										);
+			}
+			else
+			{
+				searchDescriptor = searchDescriptor.Source(s => s.Includes(i => i.Fields(fields)));
+			}
 
-			var elasticClient = GetElasticClient((Entities.Enums.ElasticSearchType)elasticSearchType);
+			searchDescriptor = searchDescriptor.Query(query => queryContainer);
+
+			if (!string.IsNullOrEmpty(orderBy))
+			{
+				var fieldSort = _listingSortFieldProvider.GetSortField(orderBy, orderAscending, queryContainer);
+				if (fieldSort != null)
+				{
+					searchDescriptor = searchDescriptor.Sort(sort => sort.Field(field => fieldSort));
+				}			
+			}		
+
+			var elasticClient = GetElasticClient(elasticSearchType);
 			try
 			{
 				var result = await elasticClient.SearchAsync<ListingESInfo>(search => searchDescriptor);

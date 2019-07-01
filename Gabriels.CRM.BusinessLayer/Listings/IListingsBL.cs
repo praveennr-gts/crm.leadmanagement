@@ -6,6 +6,7 @@ using Gabriels.CRM.BusinessLayer.Entities.Listings;
 using Gabriels.CRM.Common.Interceptors.Setup;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
+using Gabriels.CRM.Common.Enums;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 
 namespace Gabriels.CRM.BusinessLayer.Listings
@@ -29,7 +30,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 		Task<CrossMarketingListingShareOption> GetListingForCrossMarketingAsync(string idListing);
 
-		Task<IEnumerable<Dictionary<string, string>>> GetCrossMarketingListingsAsync();
+		Task<Tuple<IEnumerable<ListingES>, int>> GetCrossMarketingListingsAsync();
 
 		Task<bool> CheckIfCrossMarketingIsAvailableForListingAsync(string idListing);
 
@@ -43,10 +44,10 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 		Task<IEnumerable<string>> GetDailyQuickLookListingsByRegionAsync(string region);
 
-		Task <ListingImpressionsReportData> GetlistingImpressionsReportDataAsync(string idListing, int mode, DateTime? startDate, DateTime? endDate);
+		Task<ListingImpressionsReportData> GetlistingImpressionsReportDataAsync(string idListing, int mode, DateTime? startDate, DateTime? endDate);
 
-		Task<ListingES> GetListingByIdMLSAsync(string IdMLS, PipelineType PipelineInfo = PipelineType.ActiveListings);
+		Task<ListingES> GetListingByIdMLSAsync(string IdMLS, ElasticSearchType elasticSearchType = ElasticSearchType.Listings);
 
-		Task<Tuple<IEnumerable<ListingES>, int>> GetFilteredListingsAsync(Dictionary<string, object> filters, ListingFilterType filterType = ListingFilterType.All, PipelineType pipelineType = PipelineType.ActiveListings);
+		Task<Tuple<IEnumerable<ListingES>, int>> GetFilteredListingsAsync(Dictionary<string, object> filters, ListingFilterType filterType = ListingFilterType.All, ElasticSearchType elasticSearchType = ElasticSearchType.Listings);
 	}
 }

@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 using Elasticsearch.Net;
 using Gabriels.CRM.Common.Constants;
 using Gabriels.CRM.Common.Logging;
-using Gabriels.CRM.DataAccessLayer.Entities.Enums;
+using Gabriels.CRM.Common.Enums;
 using Nest;
 using Nest.JsonNetSerializer;
 using Newtonsoft.Json;

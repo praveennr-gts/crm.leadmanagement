@@ -61,11 +61,11 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Listing
 
 		[Nested]
 		[JsonProperty("size")]
-        public ListingSizes Size { get; set; }
+		public ListingSizes Size { get; set; }
 
 		[Nested]
 		[JsonProperty("rental")]
-        public RentalInfo Rental { get; set; }
+		public RentalInfo Rental { get; set; }
 
 
 		public ListingESInfo()

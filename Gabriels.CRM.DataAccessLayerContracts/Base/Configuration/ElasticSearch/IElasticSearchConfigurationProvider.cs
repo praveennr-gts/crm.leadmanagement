@@ -1,4 +1,4 @@
-﻿using Gabriels.CRM.DataAccessLayer.Entities.Enums;
+﻿using Gabriels.CRM.Common.Enums;
 
 namespace Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch
 {

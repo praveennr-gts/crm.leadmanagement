@@ -126,6 +126,7 @@
     <Compile Include="ContextDataProvider\StaticContext\StaticContextGetter.cs" />
     <Compile Include="ContextDataProvider\StaticContext\StaticContextRemover.cs" />
     <Compile Include="ContextDataProvider\StaticContext\StaticContextSetter.cs" />
+    <Compile Include="Enums\ElasticSearchType.cs" />
     <Compile Include="Interceptors\Attributes\BypassCacheAttribute.cs" />
     <Compile Include="Interceptors\CachingInterceptor.cs" />
     <Compile Include="Interceptors\Setup\InterceptorService.cs" />

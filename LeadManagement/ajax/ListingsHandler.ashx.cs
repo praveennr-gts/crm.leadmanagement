@@ -163,9 +163,7 @@ namespace LeadManagement.ajax
 					}
 				case GetCrossMarketingListings:
 					{
-						var eneRecords = await ListingsBL.GetCrossMarketingListingsAsync();
-
-						var listings = eneRecords.Select(rec => new Listing(rec));
+						var listings = await ListingsBL.GetCrossMarketingListingsAsync();
 
 						return new ProcessActionResult
 						{
@@ -173,8 +171,8 @@ namespace LeadManagement.ajax
 							Message = "Success",
 							Data = new
 							{
-								listings,
-								totalListingCount = listings.Count()
+								listings = listings.Item1,
+								totalListingCount = listings.Item2
 							}
 						};
 					}

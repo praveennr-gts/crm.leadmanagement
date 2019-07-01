@@ -6,6 +6,7 @@ using Gabriels.CRM.Common.Interceptors.Setup;
 using Gabriels.CRM.DataAccessLayer.Entities.Listings;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Listing;
+using Gabriels.CRM.Common.Enums;
 
 namespace Gabriels.CRM.DataAccessLayerContracts.Listings
 {
@@ -15,8 +16,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Listings
 		Task DeleteListingEmailTemplateByIdListingAndIdEmailTemplateAsync(string idListing, int idEmailTemplate);
 
 		Task<AccountSummaryInfo> GetListingsSummaryAsync(string email, int idContact, int idWebsite);
-
-		Task<Tuple<IEnumerable<Dictionary<string, string>>, long>> GetMatchedListingsAsync(int idWebsite, decimal? minPrice, decimal? maxPrice, int? bedrooms, int? bathrooms, IEnumerable<long> refinements, IEnumerable<string> attributes, int recordsFrom, int recordsTo);
 
 		Task<MarketPulseDataInfo> GetMarketPulseDataAsync(string zipcode, int idWebsite, int idAppUser);
 
@@ -36,8 +35,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Listings
 
 		Task<IEnumerable<CrossMarketingListingInfo>> GetCrossMarketingListingsAsync(int idAppUserContext);
 
-		Task<IEnumerable<Dictionary<string, string>>> GetListingsByIdsAsync(int idWebsite, IEnumerable<string> ids);
-
 		Task<int> UpdateCrossMarketingEBlastDateAsync(int idAppUserContext, string idListing, DateTime? date);
 
 		Task<int> AddRemoveListingForDailyQuickLookAsync(int idAppUserContext, string idListing);
@@ -48,16 +45,17 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Listings
 
 		Task<Tuple<IEnumerable<ListingImpressionsInfo>, IEnumerable<ListingLeadInfo>>> GetlistingImpressionsReportDataAsync(int idAccountGroup, int idAccount, string idListing, int mode, DateTime? startDate, DateTime? endDate);
 
-		Task<ListingESInfo> GetListingByIdMLSAsync(int idAccountGroup, int idWebsite, string idMLS, int elasticSearchType);
+		Task<ListingESInfo> GetListingByIdMLSAsync(int idAccountGroup, int idWebsite, string idMLS, ElasticSearchType elasticSearchType);
 
 		Task<Tuple<IEnumerable<ListingESInfo>, int>> GetFilteredListingsAsync(
 														int idAccountGroup,
 														int idWebsite,
 														Dictionary<string, object> filters,
-														int recordsFrom,
-														int size,
-														string orderBy,
-														bool orderAscending,
-														int elasticSearchType);
+														int recordsFrom = 0,
+														int size = 500,
+														string orderBy = null,
+														bool orderAscending = false,
+														string[] fields = null,
+														ElasticSearchType elasticSearchType = ElasticSearchType.Listings);
 	}
 }

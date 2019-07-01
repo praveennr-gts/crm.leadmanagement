@@ -12,7 +12,9 @@ using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Entities.Listings;
 using Gabriels.CRM.BusinessLayer.ListingSearchFilters;
 using Gabriels.CRM.BusinessLayer.TimeZone;
+using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
 using Gabriels.CRM.Common.Authorization;
+using Gabriels.CRM.Common.Enums;
 using Gabriels.CRM.Common.Utilities;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
@@ -21,7 +23,6 @@ using Gabriels.CRM.DataAccessLayerContracts.Account;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts;
 using Gabriels.CRM.DataAccessLayerContracts.Listings;
-using Gabriels.CRM.LeadCore.Utilities;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
@@ -642,17 +643,19 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 					IEnumerable<string> ids =
 						(from s in viewedlistings where !savedIds.Contains(s.IdListing) select s.IdListing).ToArray();
 
-					IEnumerable<Dictionary<string, string>> listings =
-						await _contactsDAL.GetContactsViewedEneListingsByIdsAsync(user.Website.IdWebsite, ids);
-					foreach (Dictionary<string, string> listingDictionary in listings)
+					var filters = new Dictionary<string, object> { { "idlistings", string.Join(",", ids) } };
+					var fields = new string[] { "addresses.street", "addresses.city", "addresses.stateAbbreviation", "addresses.zip", "price", "features.bedrooms", "features.baths", "account", "meta.idWeb" };
+					var listingESInfoList = await _listingsDAL.GetFilteredListingsAsync(user.IdAccountGroup, user.Website.IdWebsite, filters, 0, 100, fields: fields, elasticSearchType: ElasticSearchType.ExpiredListings);
+					var listingESList = new Tuple<IEnumerable<ListingES>, int>(Mapper.Map<IEnumerable<ListingES>>(listingESInfoList.Item1), listingESInfoList.Item2);
+
+					foreach (var listing in listingESList.Item1)
 					{
 						Listing savedListing =
 							contact.SavedListings.FirstOrDefault(
-								M => M.IdListing == listingDictionary["IdListing"] && String.IsNullOrEmpty(M.Title));
+								M => M.IdListing == listing.IdListing && string.IsNullOrEmpty(M.Title));
 						if (savedListing != null)
 						{
-							var listing = GetListingFromDictionary(listingDictionary);
-							savedListing.Title = savedListing.DisplayTitle = listing.Title;
+							savedListing.Title = savedListing.DisplayTitle = SetTitleFromListing(listing);
 						}
 					}
 					contact.SavedListings = contact.SavedListings.Where(L => !String.IsNullOrEmpty(L.Title)).ToList();
@@ -753,52 +756,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			return contact;
 		}
 
-		public async Task<Tuple<IEnumerable<Listing>, long>> GetMatchedListingsAsync(decimal? minPrice, decimal? maxPrice, int? bedrooms, int? bathrooms, IEnumerable<ContactLocation> locations, IEnumerable<ContactArea> areas, IEnumerable<PropertyType> propertyTypes, IEnumerable<Channel> channels, int recordsFrom, int recordsTo)
+		public async Task<Tuple<IEnumerable<ListingES>, int>> GetMatchedListingsAsync(decimal? minPrice, decimal? maxPrice, int? bedrooms, int? bathrooms, IEnumerable<ContactLocation> locations, IEnumerable<ContactArea> areas, IEnumerable<PropertyType> propertyTypes, IEnumerable<Channel> channels, int recordsFrom, int recordsTo)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-
-			var filters = EndecaUtility.GetWebsiteFilters(user.Website.IdWebsite, user.IdAccount, user.IdAccountGroup);
-
-			var refinements = new List<long>();
-
-			if (locations != null)
-			{
-				refinements.AddRange(from location in locations
-									 where !string.IsNullOrEmpty(location.Region)
-									 select long.Parse(location.Region.Split(':')[0]));
-			}
-			if (areas != null)
-			{
-				refinements.AddRange(from area in areas
-									 where !string.IsNullOrEmpty(area.Region)
-									 select long.Parse(area.Region.Split(':')[0]));
-			}
-
-			if (propertyTypes != null)
-			{
-				refinements.AddRange(GetFilterOptions("PropertyType", propertyTypes.ToList().ConvertAll(item => item.Name), filters));
-			}
-
-			if (channels != null)
-			{
-				refinements.AddRange(GetFilterOptions("Channel", channels.ToList().ConvertAll(item => item.Name), filters));
-			}
-
-			var listings = await _listingsDAL.GetMatchedListingsAsync(user.Website.IdWebsite, minPrice, maxPrice, bedrooms, bathrooms, refinements,
-						new List<string>
-						{
-							"Address",
-							"AddressCity",
-							"AddrStateAbbr",
-							"AddrZip",
-							"Price",
-							"Bedroom",
-							"BathsFull",
-							"IdListing",
-							"CodeListingType",
-							"IdAgents"
-						}, recordsFrom, recordsTo);
-
 
 			var filt = new Dictionary<string, object>();
 
@@ -842,8 +802,11 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				filt.Add("type", string.Join(";", channels.Select(c => c.Name)));
 			}
 
-			//var n = _listingsDAL.GetFilteredListingsAsync()
-			return new Tuple<IEnumerable<Listing>, long>(listings.Item1.ToList().ConvertAll(GetListingFromDictionary), listings.Item2);
+			var fields = new string[] { "addresses.street", "addresses.city", "addresses.stateAbbreviation", "addresses.zip", "price", "features.bedrooms", "features.baths", "account", "meta.idWeb", "meta.type", "agents.id" };
+
+			var listingESInfoList = await _listingsDAL.GetFilteredListingsAsync(user.IdAccountGroup, user.Website.IdWebsite, filt, recordsFrom, recordsTo - recordsFrom, "IdAgents", false, fields);
+
+			return new Tuple<IEnumerable<ListingES>, int>(Mapper.Map<IEnumerable<ListingES>>(listingESInfoList.Item1), listingESInfoList.Item2);
 		}
 
 		public async Task<IEnumerable<ContactTag>> GetContactTagsAsync(bool includePredefined = true, bool includeCompany = true, bool includeCompanySendOnly = false, bool includeCreatedByInfo = false)
@@ -857,18 +820,18 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			return Mapper.Map<IEnumerable<ContactTag>>(result);
 		}
-        
-        public async Task<IEnumerable<ContactTag>> GetContactTagsForDripAsync(IEnumerable<StringValue> idAgents = null, bool onBehalfOfMultipleAgents = false)
-        {
-            var user = _applicationUserProvider.GetApplicationUser();
 
-            var result =
-                await _contactsDAL.GetContactTagsForDripAsync(user.IdAppUser, Mapper.Map<IEnumerable<StringValueInfo>>(idAgents), onBehalfOfMultipleAgents);
+		public async Task<IEnumerable<ContactTag>> GetContactTagsForDripAsync(IEnumerable<StringValue> idAgents = null, bool onBehalfOfMultipleAgents = false)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
 
-            return Mapper.Map<IEnumerable<ContactTag>>(result);
-        }
+			var result =
+				await _contactsDAL.GetContactTagsForDripAsync(user.IdAppUser, Mapper.Map<IEnumerable<StringValueInfo>>(idAgents), onBehalfOfMultipleAgents);
 
-        public async Task<ContactTag> CreateContactTagAsync(ContactTag contactTag)
+			return Mapper.Map<IEnumerable<ContactTag>>(result);
+		}
+
+		public async Task<ContactTag> CreateContactTagAsync(ContactTag contactTag)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
@@ -998,75 +961,35 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			return _elasticSearchConfigurationProvider.Enabled;
 		}
 
-		private Listing GetListingFromDictionary(Dictionary<string, string> listingDictionary)
+		private string SetTitleFromListing(ListingES listing)
 		{
-			// get listing price
-			var listingPrice = listingDictionary.FirstOrDefault(kvp => kvp.Key.Contains("Price")).Value;
+			var addressParts = new List<string>
+			{
+				listing.Address,
+				listing.AddrCity,
+				listing.AddrStateAbbr,
+				listing.AddrZip,
+			};
+			addressParts.RemoveAll(string.IsNullOrEmpty);
+			var titleBuilder = new StringBuilder(string.Join(", ", addressParts));
+
 			decimal numericListingPrice;
-			// if a price exists, and it's a valid decimal value
-			if (!String.IsNullOrEmpty(listingPrice) && decimal.TryParse(listingPrice, out numericListingPrice))
+			if (!string.IsNullOrEmpty(listing.Price) && decimal.TryParse(listing.Price, out numericListingPrice))
 			{
-				// format it to be used in the title builder
-				listingPrice = decimal.Parse(listingPrice).FormatAsPrice(0, currencySymbol: "$");
+				titleBuilder.AppendFormat(" {0}", decimal.Parse(listing.Price).FormatAsPrice(0, currencySymbol: "$"));
 			}
 
-			var titleParts = new List<string>
+			if (!string.IsNullOrEmpty(listing.Bedroom))
 			{
-				listingDictionary.FirstOrDefault(kvp => kvp.Key.Contains("Address")).Value,
-				listingDictionary.FirstOrDefault(kvp => kvp.Key.Contains("AddrCity")).Value,
-				listingDictionary.FirstOrDefault(kvp => kvp.Key.Contains("AddrStateAbbr")).Value,
-				listingDictionary.FirstOrDefault(kvp => kvp.Key.Contains("AddrZip")).Value
-			};
-			titleParts.RemoveAll(String.IsNullOrEmpty);
-			var titleBuilder = new StringBuilder(string.Join(", ", titleParts));
-
-			if (!String.IsNullOrEmpty(listingPrice))
-			{
-				titleBuilder.AppendFormat(" {0}", listingPrice);
+				titleBuilder.AppendFormat(" {0} BD ", listing.Bedroom);
 			}
 
-			titleBuilder.AppendFormat(" {0} BD / {1} BA",
-				listingDictionary.FirstOrDefault(kvp => kvp.Key.Contains("Bedroom")).Value,
-				listingDictionary.FirstOrDefault(kvp => kvp.Key.Contains("BathsFull")).Value);
-
-			var title = titleBuilder.ToString();
-
-			var listing = new Listing
+			if (!string.IsNullOrEmpty(listing.BathsFull))
 			{
-				Title = title,
-				DisplayTitle = title
-			};
-
-			var codeListingType = listingDictionary.ContainsKey("CodeListingType") ? listingDictionary["CodeListingType"] : string.Empty;
-
-			listing.Channel = GetChannelByCodeListingType(codeListingType);
-
-			if (listingDictionary.ContainsKey("IdListing"))
-			{
-				listing.IdListing = listingDictionary["IdListing"];
+				titleBuilder.AppendFormat(" {0} {1} BA", !string.IsNullOrEmpty(listing.Bedroom) ? "/" : "", listing.BathsFull);
 			}
 
-			if (listingDictionary.ContainsKey("IdAgents"))
-			{
-				listing.IdAgents = listingDictionary["IdAgents"].Split('^').ToList();
-			}
-
-			return listing;
-		}
-
-		private string GetChannelByCodeListingType(string codeListingType)
-		{
-			switch (codeListingType.ToUpper())
-			{
-				case "S":
-					return "Sales";
-				case "R":
-					return "Rentals";
-				case "F":
-					return "Foreclosure";
-				default:
-					return "Unavailable";
-			}
+			return titleBuilder.ToString();
 		}
 
 		private List<long> GetFilterOptions(string filterName, IEnumerable<string> valueNames, Dictionary<string, List<KeyValuePair<string, string>>> filters)

@@ -8,14 +8,13 @@ using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
-using Gabriels.CRM.Common.Logging;
 using System.Linq;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Configuration;
-using System.Globalization;
 using Gabriels.CRM.BusinessLayer.Listings.Getters;
+using Gabriels.CRM.Common.Enums;
 
 namespace Gabriels.CRM.BusinessLayer.Listings
 {
@@ -70,7 +69,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			return await _listingsDAL.CreatePocketListingAsync(user.IdAccountGroup, user.IdAccount, user.IdAgent, listingInfo, zipCode,  address,  addrDisplay,  city,  state,  country,  channel);
+			return await _listingsDAL.CreatePocketListingAsync(user.IdAccountGroup, user.IdAccount, user.IdAgent, listingInfo, zipCode, address, addrDisplay, city, state, country, channel);
 		}
 
 		public async Task<bool> UpdatePocketListingAsync(int idListing, string listingInfo, string active, string zipCode, string address, string addrDisplay, string city, string state, string country, string channel)
@@ -127,13 +126,15 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			return await _listingsDAL.CheckIfCrossMarketingListingIsSharedAsync(user.CurrentContext.IdAppUserContext, idListing);
 		}
 
-		public async Task<IEnumerable<Dictionary<string, string>>> GetCrossMarketingListingsAsync()
+		public async Task<Tuple<IEnumerable<ListingES>, int>> GetCrossMarketingListingsAsync()
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
 			var listingIds = Mapper.Map<IEnumerable<CrossMarketingListing>>(await _listingsDAL.GetCrossMarketingListingsAsync(user.CurrentContext.IdAppUserContext)).Select(l => l.IdListing);
 
-			return await _listingsDAL.GetListingsByIdsAsync(user.Website.IdWebsite, listingIds);
+			var listingESInfoList = await _listingsDAL.GetFilteredListingsAsync(user.IdAccountGroup, user.Website.IdWebsite, new Dictionary<string, object> { { "idlistings", string.Join(",", listingIds) } }, 0, 100);
+
+			return new Tuple<IEnumerable<ListingES>, int>(Mapper.Map<IEnumerable<ListingES>>(listingESInfoList.Item1), listingESInfoList.Item2);
 		}
 
 		public async Task<int> UpdateCrossMarketingEBlastDateAsync(string idListing, DateTime? date)
@@ -158,7 +159,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			idListings = idListings ?? new List<string>();
 
 			List<StringValueInfo> ids = idListings.ToList().ConvertAll(idListing => new StringValueInfo { Value = idListing });
-			
+
 			var result = await _listingsDAL.GetListingsDailyQuickLookConfigAsync(user.CurrentContext.IdAppUserContext, ids);
 
 			return Mapper.Map<IEnumerable<ListingDailyQuickLookConfig>>(result);
@@ -209,7 +210,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 				{
 					ResultPageImpressionsTotal = string.Format("{0:n0}", impressionsData.ResultPageTotal),
 
-					DetailPageImpressionsTotal= string.Format("{0:n0}", impressionsData.DetailPageTotal),
+					DetailPageImpressionsTotal = string.Format("{0:n0}", impressionsData.DetailPageTotal),
 
 					ClickThroughsImpressionsTotal = string.Format("{0:0.00}", clickThroughsTotal),
 
@@ -251,7 +252,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			return listingImpressionsReportData;
 		}
 
-		public async Task<Tuple<IEnumerable<ListingES>, int>> GetFilteredListingsAsync(Dictionary<string, object> filters, ListingFilterType filterType = ListingFilterType.All, PipelineType pipelineType = PipelineType.ActiveListings)
+		public async Task<Tuple<IEnumerable<ListingES>, int>> GetFilteredListingsAsync(Dictionary<string, object> filters, ListingFilterType filterType = ListingFilterType.All, ElasticSearchType elasticSearchType = ElasticSearchType.Listings)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 			Website Website = user.Website;
@@ -291,11 +292,17 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 			if (recentSalesListings)
 			{
-				filters.Add("type", MetaTypeValue.Sold);
+				filters.Add("channel", MetaTypeValue.Sold);
 			}
 			else if (filters.ContainsKey("channel"))
 			{
-				filters.Add("type", filters["channel"].ToString() == "sales" ? MetaTypeValue.Sales : MetaTypeValue.Rentals);
+				filters.Add("channel", filters["channel"].ToString() == "sales" ? MetaTypeValue.Sales : MetaTypeValue.Rentals);
+			}
+
+			string orderBy = null;
+			if (elasticSearchType == ElasticSearchType.ExpiredListings)
+			{
+				orderBy = "DateLastLoaded";
 			}
 
 			var maxRecords = 500;
@@ -304,7 +311,13 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 				maxRecords = Convert.ToInt32(filters["maxrecords"]);
 			}
 
-			var listingESInfoList = await _listingsDAL.GetFilteredListingsAsync(user.IdAccountGroup, Website.IdWebsite, filters, 0, maxRecords, null, false, (int)pipelineType);
+			var idWebsite = Website.IdWebsite;
+			if (filters.ContainsKey("idwebsite"))
+			{
+				idWebsite = Convert.ToInt32(filters["idwebsite"]);
+			}
+
+			var listingESInfoList = await _listingsDAL.GetFilteredListingsAsync(user.IdAccountGroup, idWebsite, filters, 0, maxRecords, orderBy, false, null, elasticSearchType);
 
 			var listingESList = new List<ListingES>();
 			if (listingESInfoList != null && listingESInfoList.Item2 > 0)
@@ -316,21 +329,21 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			return new Tuple<IEnumerable<ListingES>, int>(listingESList, listingESInfoList.Item2);
 		}
 
-		public async Task<ListingES> GetListingByIdMLSAsync(string IdMLS, PipelineType PipelineInfo = PipelineType.ActiveListings)
+		public async Task<ListingES> GetListingByIdMLSAsync(string IdMLS, ElasticSearchType elasticSearchType = ElasticSearchType.Listings)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 			Website website = user.Website;
 
-			var listingESInfo = await _listingsDAL.GetListingByIdMLSAsync(user.IdAccountGroup, website.IdWebsite, IdMLS, (int)PipelineInfo);
+			var listingESInfo = await _listingsDAL.GetListingByIdMLSAsync(user.IdAccountGroup, website.IdWebsite, IdMLS, elasticSearchType);
 
-			var listingES  = new ListingES();
+			var listingES = new ListingES();
 			if (listingESInfo != null)
 			{
-				listingES = _listingESByListingESInfoGetter.GetListingES(listingESInfo);
+				listingES = _listingESByListingESInfoGetter.GetListingES(listingESInfo, false);
 			}
 
 			return listingES;
-		}	
+		}
 	}
 
 	public class MetaTypeValue
@@ -341,10 +354,5 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 		public const string Sold = "Sold";
 		public const string Rented = "Rented";
 		public const string VacationRentals = "Vacation Rentals";
-	}
-
-	public enum ListingFilterType
-	{
-		CompanyListings, AgentListings, AgentSoldListings, All
 	}
 }

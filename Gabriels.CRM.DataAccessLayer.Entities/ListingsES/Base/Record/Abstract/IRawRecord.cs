@@ -4,14 +4,14 @@ using Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Base.Elements.Common.Abst
 
 namespace Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Base.Record.Abstract
 {
-    public interface IRawRecord
-    {
-        string Id { get; set; }
+	public interface IRawRecord
+	{
+		string Id { get; set; }
 		string Account { get; }
-        Address[] Addresses { get; }
-        MediaBase Media { get; }
-        MetaBase Meta { get; }
-        float[] Location { get; }
-        DateTime Timestamp { get; }
-    }
+		Address[] Addresses { get; }
+		MediaBase Media { get; }
+		MetaBase Meta { get; }
+		float[] Location { get; }
+		DateTime Timestamp { get; }
+	}
 }

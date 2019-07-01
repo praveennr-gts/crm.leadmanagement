@@ -164,14 +164,12 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Base\BaseElasticSearchAccessLayer.cs" />
-    <Compile Include="Base\BaseEndecaDataAccessLayer.cs" />
     <Compile Include="Base\BaseDataAccessLayer.cs" />
     <Compile Include="Base\Configuration\ElasticSearch\ElasticSearchConfigurationProvider.cs" />
     <Compile Include="Base\Contracts\IElasticSearchDataAccessLayer.cs" />
     <Compile Include="Campaign\CampaignDAL.cs" />
     <Compile Include="Authorization\AuthorizationDAL.cs" />
     <Compile Include="Base\BaseSqlDataAccessLayer.cs" />
-    <Compile Include="Base\Contracts\IEndecaDataAccessLayer.cs" />
     <Compile Include="Base\Contracts\ISqlDataAccessLayer.cs" />
     <Compile Include="ComingSoonPropertyWebsite\ComingSoonPropertyWebsiteDAL.cs" />
     <Compile Include="Configuration\ConfigurationDAL.cs" />
@@ -193,9 +191,11 @@
     <Compile Include="Files\FilesDAL.cs" />
     <Compile Include="Help\ConfluenceHelpDAL.cs" />
     <Compile Include="Listings\Search\IListingsFieldSuffixProvider.cs" />
+    <Compile Include="Listings\Search\IListingSortFieldProvider.cs" />
     <Compile Include="Listings\Search\ListingsFieldSuffixProvider.cs" />
     <Compile Include="Listings\Search\IListingSearchFilterProvider.cs" />
     <Compile Include="Listings\Search\ListingSearchFilterProvider.cs" />
+    <Compile Include="Listings\Search\ListingSortFieldProvider.cs" />
     <Compile Include="MassEmail\MassEmailDAL.cs" />
     <Compile Include="PropertyWebsite\PropertyWebsiteDAL.cs" />
     <Compile Include="Templates\TemplatesDAL.cs" />

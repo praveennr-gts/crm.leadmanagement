@@ -4,16 +4,16 @@ using Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Base.Sales.Elements.Abstr
 
 namespace Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Base.Sales.Abstract
 {
-    public interface IRawSalesRecord : IRawRecord
-    {
-        SalesAdvertiserBase Advertiser { get; }
-        SalesAgent[] Agents { get; }
-        Backfill Backfill { get; }
-        SalesBroker Broker { get; }
-        SalesDescription Description { get; }
-        SalesFeaturesBase Features { get; }
-        new SalesMedia Media { get; }
-        new SalesMeta Meta { get; }
-        Schools Schools { get; }
-    }
+	public interface IRawSalesRecord : IRawRecord
+	{
+		SalesAdvertiserBase Advertiser { get; }
+		SalesAgent[] Agents { get; }
+		Backfill Backfill { get; }
+		SalesBroker Broker { get; }
+		SalesDescription Description { get; }
+		SalesFeaturesBase Features { get; }
+		new SalesMedia Media { get; }
+		new SalesMeta Meta { get; }
+		Schools Schools { get; }
+	}
 }

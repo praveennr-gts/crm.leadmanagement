@@ -5,20 +5,20 @@ using Newtonsoft.Json;
 
 namespace Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Listing.Elements
 {
-    public class ListingAdvertiser : SalesAdvertiserBase
-    {
+	public class ListingAdvertiser : SalesAdvertiserBase
+	{
 		[Nested]
 		[JsonProperty("listingUrl")]
-        public MultiLanguageField ListingUrl { get; set; }
+		public MultiLanguageField ListingUrl { get; set; }
 
 		[Nested]
 		[JsonProperty("deepLink")]
-        public DeepLink DeepLink { get; set; }
+		public DeepLink DeepLink { get; set; }
 
-        [JsonProperty("listingAttribution")]
-        public string ListingAttribution { get; set; }
+		[JsonProperty("listingAttribution")]
+		public string ListingAttribution { get; set; }
 
-        [JsonProperty("listingCourtesyText")]
-        public string ListingCourtesyText { get; set; }
-    }
+		[JsonProperty("listingCourtesyText")]
+		public string ListingCourtesyText { get; set; }
+	}
 }

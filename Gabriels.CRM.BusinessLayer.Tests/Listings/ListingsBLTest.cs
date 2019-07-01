@@ -15,6 +15,10 @@ using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 using System;
 using Gabriels.CRM.BusinessLayer.Listings.Getters;
 using Gabriels.CRM.BusinessLayer.Configuration;
+using Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Listing;
+using Gabriels.CRM.Common.Enums;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
 
 namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 {
@@ -370,14 +374,19 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 			var configurationBL = new Mock<IConfigurationBL>();
 			var listingESByListingESInfoGetter = new Mock<IListingESByListingESInfoGetter>();
 
-			listingDAL.Setup(dal => dal.GetCrossMarketingListingsAsync(It.IsAny<int>())).Returns(Task.FromResult(Enumerable.Empty<CrossMarketingListingInfo>()));
 			appUserProvider.Setup(provider => provider.GetApplicationUser())
 				.Returns(new ApplicationUser
 				{
 					Website = new Website { IdWebsite = 1 },
 					CurrentContext = new Context { IdAppUserContext = 1 }
 				});
-
+			listingDAL.Setup(dal => dal.GetCrossMarketingListingsAsync(It.IsAny<int>())).Returns(Task.FromResult(new List<CrossMarketingListingInfo>().AsEnumerable()));
+			listingDAL.Setup(
+				dal =>
+					dal.GetFilteredListingsAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<Dictionary<string, object>>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool>(), null, ElasticSearchType.Listings))
+				.Returns(
+					Task.FromResult(new Tuple<IEnumerable<ListingESInfo>, int>(new List<ListingESInfo>(), It.IsAny<int>())));
+			
 			var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, appUserProvider.Object, configurationBL.Object, listingESByListingESInfoGetter.Object);
 
 			//Act
@@ -430,6 +439,71 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 
 			//Act
 			var result = await listingsBL.GetlistingImpressionsReportDataAsync("123-l-123123", It.IsAny<int>(), It.IsAny<DateTime>(), It.IsAny<DateTime>());
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
+		[Test]
+		public async Task Test_GetFilteredListingsAsync()
+		{
+			//Arrange
+			var listingDAL = new Mock<IListingsDAL>();
+			var timeZoneBL = new Mock<ITimeZoneBL>();
+			var appUserProvider = new Mock<IApplicationUserProvider>();
+			var configurationBL = new Mock<IConfigurationBL>();
+			var listingESByListingESInfoGetter = new Mock<IListingESByListingESInfoGetter>();
+
+			listingDAL.Setup(
+				dal =>
+					dal.GetFilteredListingsAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<Dictionary<string, object>>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool>(), null, ElasticSearchType.Listings))
+				.Returns(
+					Task.FromResult(new Tuple<IEnumerable<ListingESInfo>, int>(new List<ListingESInfo>(), It.IsAny<int>())));
+			appUserProvider.Setup(provider => provider.GetApplicationUser())
+				.Returns(new ApplicationUser
+				{
+					Website = new Website { IdWebsite = 1 },
+					CurrentContext = new Context { IdAppUserContext = 1 }
+				});
+
+			var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, appUserProvider.Object, configurationBL.Object, listingESByListingESInfoGetter.Object);
+
+			//Act
+			var result = await listingsBL.GetFilteredListingsAsync(new Dictionary<string, object>(), ListingFilterType.All, ElasticSearchType.Listings);
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
+		[Test]
+		public async Task Test_GetListingByIdMLSAsync()
+		{
+			//Arrange
+			var listingDAL = new Mock<IListingsDAL>();
+			var timeZoneBL = new Mock<ITimeZoneBL>();
+			var appUserProvider = new Mock<IApplicationUserProvider>();
+			var configurationBL = new Mock<IConfigurationBL>();
+			var listingESByListingESInfoGetter = new Mock<IListingESByListingESInfoGetter>();
+
+			timeZoneBL.Setup(bl => bl.ConvertDateTimeToString(It.IsAny<DateTime?>(), It.IsAny<string>())).Returns(It.IsAny<string>());
+			appUserProvider.Setup(provider => provider.GetApplicationUser())
+				.Returns(new ApplicationUser
+				{
+					Website = new Website { IdWebsite = 1 }
+				});
+			listingDAL.Setup(
+				dal =>
+					dal.GetListingByIdMLSAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), ElasticSearchType.Listings))
+				.Returns(
+					Task.FromResult(new ListingESInfo()));			
+			listingESByListingESInfoGetter
+				.Setup(dal => dal.GetListingES(It.IsAny<ListingESInfo>(), It.IsAny<bool>()))
+				.Returns(new ListingES());
+
+			var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, appUserProvider.Object, configurationBL.Object, listingESByListingESInfoGetter.Object);
+
+			//Act
+			var result = await listingsBL.GetListingByIdMLSAsync(It.IsAny<string>(), ElasticSearchType.Listings);
 
 			//Assert
 			Assert.IsNotNull(result);
