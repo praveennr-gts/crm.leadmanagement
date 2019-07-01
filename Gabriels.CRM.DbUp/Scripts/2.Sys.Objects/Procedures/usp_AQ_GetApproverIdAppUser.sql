@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_AQ_GetApproverIdAppUser') IS NOT NULL
 	DROP PROCEDURE usp_AQ_GetApproverIdAppUser
 GO
 
-CREATE PROCEDURE [dbo].[usp_AQ_GetApproverIdAppUser] @IdAppUser INT
+CREATE PROCEDURE [dbo].[usp_AQ_GetApproverIdAppUser] @IdAppUser INT, @IdDocumentType INT = NULL
 AS
 BEGIN
 	SET NOCOUNT ON;
@@ -24,7 +24,7 @@ BEGIN
 
 	SELECT @AssigneeIdAppUser = IdAppUser
 	FROM Configuration_AQApprovers
-	WHERE IdWebSite = @IdWebSite
+	WHERE IdWebSite = @IdWebSite AND (IdDocumentType = @IdDocumentType OR IdDocumentType IS NULL)
 
 	RETURN @AssigneeIdAppUser
 END
