@@ -73,24 +73,6 @@ namespace LeadManagement.Includes.ajax
 
 					#region ViewAll, LeadLookuP
 
-					case PageAction.LeadLookup:
-						{
-							var match = ActionParameters.GetString("match");
-							List<LeadSuggestResult> leads = LeadController.GetLeadLookup(match);
-
-							ProcessActionResult lookupresult = new ProcessActionResult
-							{
-								Status = true,
-								Data =
-									new
-									{
-										leads
-									}
-							};
-							returnValue =
-								LeadManagementHelper.Serialize(lookupresult);
-							break;
-						}
 					case PageAction.ViewAll:
 						{
 

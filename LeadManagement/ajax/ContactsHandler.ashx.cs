@@ -20,8 +20,9 @@ namespace LeadManagement.ajax
 		private const string GetFollowUpContactsInfoAction = "GetFollowUpContactsInfo";
         private const string GetContactTagsForDrip = "GetContactTagsForDrip";
         private const string GetShowingAgents = "GetShowingAgents";
+		private const string LeadLookup = "GetLeadSuggest";
 
-        public IContactsBL ContactsBL { get; set; }
+		public IContactsBL ContactsBL { get; set; }
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
 
 		public override async Task<ProcessActionResult> GetActionResult(string action)
@@ -186,6 +187,20 @@ namespace LeadManagement.ajax
 								totalResults = result.Item2
 							}
 						};
+					}
+				case LeadLookup:
+					{
+						var searchTerm = ActionParameters.GetString("match");
+						var resultCount = ActionParameters.GetIntOrNull("maxResults") ?? 50;
+						var leads = await ContactsBL.GetLeadSuggestAsync(searchTerm, resultCount);
+
+						return new ProcessActionResult
+						{
+							Status = true,
+							Message = "",
+							Data = new { leads }
+						};
+
 					}
 				default:
 					throw new Exception($"Action implementation is missing for {action}.");

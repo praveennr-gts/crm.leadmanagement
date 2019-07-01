@@ -151,5 +151,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		Task<bool> AddLeadActivityAsync(int idContact, int idLead, int activityType, string comments,
 			string idRecord, string idAgent, IEnumerable<ActivityTypeQuestionAnswer> activityTypeQuestionAnswers);
 
-    }
+		Task<IEnumerable<LeadSuggestResult>> GetLeadSuggestAsync(string searchTerm = null, int resultCount = 50);
+
+
+	}
 }
