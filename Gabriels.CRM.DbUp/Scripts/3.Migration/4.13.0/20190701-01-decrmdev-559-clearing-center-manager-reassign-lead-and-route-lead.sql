@@ -1,34 +1,16 @@
-IF EXISTS (
-		SELECT TOP 1 1
-		FROM Permissions
-		WHERE [key] = 'reassign-lead'
+INSERT INTO dbo.[RolePermissions] (
+	IdRole
+	,IdPermission
+	)
+SELECT R.IdRole
+	,P.IdPermission
+FROM dbo.Roles R
+INNER JOIN dbo.[Permissions] P ON P.[Key] IN (
+		'route-lead'
+		,'reassign-lead'
 		)
-BEGIN
-	INSERT INTO RolePermissions (
-		IdRole
-		,IdPermission
-		)
-	SELECT a.IdRole
-		,b.IdPermission
-	FROM Roles a
-	INNER JOIN Permissions b ON a.RoleName = 'Clearing Center Manager'
-		AND b.[Key] = 'reassign-lead'
-END
-GO
-
-IF EXISTS (
-		SELECT TOP 1 1
-		FROM Permissions
-		WHERE [key] = 'route-lead'
-		)
-BEGIN
-	INSERT INTO RolePermissions (
-		IdRole
-		,IdPermission
-		)
-	SELECT a.IdRole
-		,b.IdPermission
-	FROM Roles a
-	INNER JOIN Permissions b ON a.RoleName = 'Clearing Center Manager'
-		AND b.[Key] = 'route-lead'
-END
+LEFT JOIN dbo.[RolePermissions] RP ON R.IdRole = RP.IdRole
+	AND P.IdPermission = RP.IdPermission
+WHERE R.IdWebsite = 526
+	AND R.RoleName IN ('Clearing Center Manager')
+	AND RP.IdRole IS NULL
