@@ -1,16 +1,13 @@
-IF EXISTS (
-		SELECT TOP 1 1
-		FROM Permissions
-		WHERE [key] = 'add-edit-tags'
-		)
-BEGIN
-	INSERT INTO RolePermissions (
-		IdRole
-		,IdPermission
-		)
-	SELECT a.IdRole
-		,b.IdPermission
-	FROM Roles a
-	INNER JOIN Permissions b ON a.RoleName = 'Clearing Center Manager'
-		AND b.[Key] = 'add-edit-tags'
-END
+INSERT INTO dbo.[RolePermissions] (
+	IdRole
+	,IdPermission
+	)
+SELECT R.IdRole
+	,P.IdPermission
+FROM dbo.Roles R
+INNER JOIN dbo.[Permissions] P ON P.[Key] = 'add-edit-tags'
+LEFT JOIN dbo.[RolePermissions] RP ON R.IdRole = RP.IdRole
+	AND P.IdPermission = RP.IdPermission
+WHERE R.IdWebsite = 526
+	AND R.RoleName IN ('Clearing Center Manager')
+	AND RP.IdRole IS NULL
