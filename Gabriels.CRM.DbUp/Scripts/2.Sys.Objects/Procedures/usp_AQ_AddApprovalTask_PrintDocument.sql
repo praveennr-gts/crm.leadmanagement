@@ -33,6 +33,9 @@ BEGIN
 		,@Assignee INT
 		,@IdTask INT
 		,@CreationDescription VARCHAR(max)
+		,@IdWebsite INT
+		,@IdTaskType INT
+		,@TaskTitle VARCHAR(500)
 
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
@@ -40,6 +43,11 @@ BEGIN
 		,@RecordType = RecordType
 	FROM AppUser
 	WHERE IdAppUser = @IdAppUser
+
+	SELECT @IdWebsite = IdWebsite
+	FROM Cache_ParentAccounts WITH (NOLOCK)
+	WHERE IdAccount = @IdAccount
+		AND IdAccountGroup = @IdAccountGroup
 
 	INSERT INTO PrintDocuments (
 		IdDocumentTemplate
@@ -72,9 +80,15 @@ BEGIN
 		,@IdListing
 
 	EXEC @Assignee = [usp_AQ_GetApproverIdAppUser] @IdAppuser = @IdAppUser
+		,@IdDocumentType = 1	
 
-	SET @CreationDescription = 'DE - Approval Queue - Print Document
-							<br\>
+	SELECT @IdTaskType = IdProjectTaskType
+		,@TaskTitle = NAME
+	FROM Project_TaskTypes
+	WHERE IdWebsite = @IdWebSite
+		AND NAME LIKE '%Approval Queue - Print Document%'
+		
+	SET @CreationDescription = @TaskTitle + '<br\>
 							<dl> 
 							<dt>Date:</dt><dd>' + convert(VARCHAR, Convert(DATE, getdate())) + '</dd>
 							<dt>Document Name:</dt><dd>' + @DocumentName + '</dd>
@@ -83,13 +97,13 @@ BEGIN
 							 </dl>'
 
 	EXEC @IdTask = [usp_Project_CreateTask] @IdListing = @IdListing
-		,@Title = 'DE - Approval Queue - Print Document'
+		,@Title = @TaskTitle
 		,@Description = @CreationDescription
 		,@CreatedBy = @IdAppUser
 		,@Assignee = @Assignee
 		,@DueDate = @DueDate
 		,@Address = @Address
-		,@IdTaskType = 15
+		,@IdTaskType = @IdTaskType
 		,@Reporter = @IdAppUser
 		,@Type = NULL
 
