@@ -18,7 +18,7 @@ BEGIN
 	DECLARE @IdAssignee INT
 		,@IdDcoumentType INT = NULL
 
-	SELECT CASE 
+	SELECT @IdDcoumentType = CASE 
 			WHEN PTT.[Name] LIKE '%Print Document%'
 				THEN 1
 			WHEN PTT.[Name] LIKE '%Eblast%'
