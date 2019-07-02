@@ -28,7 +28,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 
 			var searchTermFilter = _contactSearchFilterProvider.GetSearchTermFilter(searchTerm);
 
-			var customerFilter = _contactSearchFilterProvider.GetContactsTypesFilter(new List<string> { "customer" });
+			var customerFilter = _contactSearchFilterProvider.GetContactsTypesFilter(new List<string> { ContactSearchFilterProvider.ContactTypeCustomer });
 
 			var queryContainer = accountFilter && searchTermFilter && customerFilter;
 

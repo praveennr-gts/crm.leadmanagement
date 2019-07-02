@@ -13,7 +13,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 	{
 		private readonly ICompanyLeadFlagProvider _companyLeadFlagProvider;
 		private readonly IFieldSuffixProvider _fieldSuffixProvider;
-
+		public const string ContactTypeCustomer = "customer";
 		public ContactSearchFilterProvider(ICompanyLeadFlagProvider companyLeadFlagProvider, IFieldSuffixProvider fieldSuffixProvider)
 		{
 			_companyLeadFlagProvider = companyLeadFlagProvider;
