@@ -28,9 +28,9 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 
 			var searchTermFilter = _contactSearchFilterProvider.GetSearchTermFilter(searchTerm);
 
-			var isNotLeadFilter = _contactSearchFilterProvider.GetIsNotLeadFilter();
+			var isLeadFilter = _contactSearchFilterProvider.GetIsLeadFilter();
 
-			var queryContainer = accountFilter && searchTermFilter && isNotLeadFilter;
+			var queryContainer = accountFilter && searchTermFilter && !isLeadFilter;
 
 			var searchDescriptor = new SearchDescriptor<ContactESInfo>().From(0).Size(resultCount)
 									.Source(s => s
