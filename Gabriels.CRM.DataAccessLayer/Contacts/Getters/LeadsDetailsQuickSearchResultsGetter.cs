@@ -29,7 +29,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 			var searchTermFilter = _contactSearchFilterProvider.GetSearchTermFilter(searchTerm);
 
 
-			var isLeadButNotCustomerFilter = _contactSearchFilterProvider.GetIsLeadFilter() && _contactSearchFilterProvider.GetContactsTypesFilter(new List<string> { "customer" }, true); ;
+			var isLeadButNotCustomerFilter = _contactSearchFilterProvider.GetIsLeadFilter() && _contactSearchFilterProvider.GetContactsTypesFilter(new List<string> { ContactTypes.Customer }, true); ;
 
 			var queryContainer = accountFilter && searchTermFilter && isLeadButNotCustomerFilter;
 
