@@ -21,6 +21,7 @@ namespace LeadManagement.Includes.ajax
 	{
 		public IConfigurationBL ConfigurationBL { get; set; }
 		public IContactsBL ContactsBL { get; set; }
+		public ILeadSuggestBL LeadSuggestBL { get; set; }
 
 		public IDXServiceProxyBL DXServiceProxyBL { get; set; }
 
@@ -130,7 +131,7 @@ namespace LeadManagement.Includes.ajax
 						{
 							var searchTerm = ActionParameters.GetString("match");
 							var resultCount = ActionParameters.GetIntOrNull("maxResults") ?? 50;
-							var leads = await ContactsBL.GetLeadSuggestAsync(searchTerm, resultCount);
+							var leads = await LeadSuggestBL.GetLeadSuggestAsync(searchTerm, resultCount);
 
 							actionResult =  new ProcessActionResult
 							{

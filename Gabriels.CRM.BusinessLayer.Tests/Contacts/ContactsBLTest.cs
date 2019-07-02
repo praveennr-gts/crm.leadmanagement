@@ -1609,10 +1609,10 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
 				.Returns(new ApplicationUser { Website = new Website() });
 
-			var contactsBL = new ContactsBL(applicationUserProvider.Object, leadSuggestResultGetter.Object);
+			var leadSuggestBL = new LeadSuggestBL(applicationUserProvider.Object, leadSuggestResultGetter.Object);
 
 			//Act
-			var result = await contactsBL.GetLeadSuggestAsync(It.IsAny<string>(), It.IsAny<int>());
+			var result = await leadSuggestBL.GetLeadSuggestAsync(It.IsAny<string>(), It.IsAny<int>());
 
 			//Assert
 			Assert.IsNotNull(result);
