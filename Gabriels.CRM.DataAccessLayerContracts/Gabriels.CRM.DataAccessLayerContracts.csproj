@@ -94,6 +94,7 @@
     <Compile Include="DataMiddleware\IConnectionProviderDAL.cs" />
     <Compile Include="Deals\IDealsDAL.cs" />
     <Compile Include="EnviromentVariables\IEnviromentVariablesDAL.cs" />
+    <Compile Include="ExchangeServer\IExchangeServerDAL.cs" />
     <Compile Include="Files\IFilesDAL.cs" />
     <Compile Include="Help\IConfluenceHelpDAL.cs" />
     <Compile Include="MassEmail\IMassEmailDAL.cs" />
