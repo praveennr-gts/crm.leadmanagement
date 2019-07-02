@@ -9,6 +9,10 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 	{
 		QueryContainer GetAccountFilter(int idAccountGroup, int idAccount);
 
+		QueryContainer GetIdAccountGroupFilter(int idAccountGroup);
+
+		QueryContainer GetIdAccountFilter(int idAccount);
+
 		QueryContainer GetRequiredAgentFilter(string idAgent);
 
 		QueryContainer GetAgentFilter(string idAgent);
