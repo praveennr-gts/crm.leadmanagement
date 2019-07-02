@@ -336,7 +336,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 				.ForMember(dst => dst.OpenHouseTime4, map => map.ResolveUsing(src => string.Empty))
 				.ForMember(dst => dst.PostedDaysAgo, map => map.ResolveUsing(src => string.Empty))
 				.ForMember(dst => dst.RealEstateTaxAnnual, map => map.ResolveUsing(src => string.Empty))
-				.ForMember(dst => dst.RealEstateTaxMonthlyUnformatted, map => map.ResolveUsing(src => string.Empty))
+				.ForMember(dst => dst.RealEstateTaxMonthlyUnformatted, map => map.ResolveUsing(src => 0))
 				.ForMember(dst => dst.SeoURL, map => map.ResolveUsing(src => string.Empty))
 				.ForMember(dst => dst.SqFeetInteriorDisplay,
 					map =>
@@ -378,8 +378,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 					map.ResolveUsing(src =>
 					{
 						string photos = src.SourceListingInfo != null && src.SourceListingInfo.ContainsKey("Photos") &&
-										src.SourceListingInfo["Price"] != null
-							? src.SourceListingInfo["Price"]
+										src.SourceListingInfo["Photos"] != null
+							? src.SourceListingInfo["Photos"]
 							: string.Empty;
 
 						if (photos.Length > 0)
@@ -406,7 +406,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 						return photos;
 
 					}))
-				.ForMember(dst => dst.Photos, map =>
+				.ForMember(dst => dst.PhotosUrlEncoded, map =>
 					map.ResolveUsing(src =>
 					{
 						string temp = src.SourceListingInfo != null && src.SourceListingInfo.ContainsKey("Photos") &&
