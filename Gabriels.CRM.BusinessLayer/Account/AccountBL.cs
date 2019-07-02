@@ -8,6 +8,7 @@ using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.DataAccessLayer.Entities.Account;
 using Gabriels.CRM.DataAccessLayerContracts.Account;
+using Gabriels.CRM.DataAccessLayerContracts.ExchangeServer;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using System;
@@ -26,6 +27,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		private readonly IMD5Hasher _md5Hasher;
 		private readonly IEncryptor _encryptor;
 		private readonly IDecryptor _decryptor;
+		private readonly IExchangeServerDAL _exchangeServerDAL;
 
 		public AccountBL(IAccountDAL accountDAL, IAuthorizationBL authorizationBL, IApplicationUserProvider applicationUserProvider, ITimeZoneBL timeZoneBL, IMD5Hasher md5Hasher)
 		{
@@ -36,7 +38,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			_md5Hasher = md5Hasher;
 		}
 
-		public AccountBL(IAccountDAL accountDAL, IAuthorizationBL authorizationBL, IApplicationUserProvider applicationUserProvider, ITimeZoneBL timeZoneBL, IMD5Hasher md5Hasher, IEncryptor encryptor, IDecryptor decryptor)
+		public AccountBL(IAccountDAL accountDAL, IAuthorizationBL authorizationBL, IApplicationUserProvider applicationUserProvider, ITimeZoneBL timeZoneBL, IMD5Hasher md5Hasher, IEncryptor encryptor, IDecryptor decryptor, IExchangeServerDAL exchangeServerDAL)
 		{
 			_accountDAL = accountDAL;
 			_authorizationBL = authorizationBL;
@@ -45,6 +47,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			_md5Hasher = md5Hasher;
 			_encryptor = encryptor;
 			_decryptor = decryptor;
+			_exchangeServerDAL = exchangeServerDAL;
 		}
 
 		public async Task<ApplicationUser> GetApplicationUserInfoByTokenAsync(string token)
@@ -88,7 +91,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 				applicationUser.ProfileImageUrl = agentInfo.ProfileImageUrl;
 			}
 
-			if(!string.IsNullOrEmpty(applicationUser.ExchangeServerPassword)){
+			if (!string.IsNullOrEmpty(applicationUser.ExchangeServerPassword))
+			{
 				applicationUser.ExchangeServerPassword = _decryptor.DecryptString(applicationUser.ExchangeServerPassword);
 			}
 
@@ -153,19 +157,19 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 		public async Task<bool> UpdateApplicationUserAsync(string email, string password = null, string facebookUrl = null,
 			string twitterUrl = null, string idNotificationPreference = null, string linkedInUrl = null,
-			string realtorProfileUrl = null, string authenticationToken = null, 
+			string realtorProfileUrl = null, string authenticationToken = null,
 			bool? googleSyncEnabled = null, string googleSyncAccessToken = null, string googleSyncExpirationDate = null, string googleSyncRefreshToken = null,
 			bool? exchangeSyncEnabled = null, string exchangeSyncAccessToken = null, string exchangeSyncExpirationDate = null, string exchangeSyncRefreshToken = null,
-			bool? exchangeServerSyncEnabled = null, string exchangeServerEmail = null, string exchangeServerLogin = null, string exchangeServerPassword = null, string exchangeServer = null, 
+			bool? exchangeServerSyncEnabled = null, string exchangeServerEmail = null, string exchangeServerLogin = null, string exchangeServerPassword = null, string exchangeServer = null,
 			string leadRoutingEnabled = null, string instagramUrl = null, string contactEmail = null, string contactMobile = null,
-			string contactWebsite = null, string profileImageUrl = null, 
+			string contactWebsite = null, string profileImageUrl = null,
 			decimal? salesGoal = null, decimal? rentalsGoal = null, double? salesCommissionGoal = null, double? rentalsCommissionGoal = null,
 			bool followUpSMS = false, bool followUpEmail = false, bool followUpCalendar = false, bool includeMyListingInDailyQuickLook = false, bool confluenceHelpEnabled = true)
 		{
 			return await
 				_accountDAL.UpdateApplicationUserAsync(email, string.IsNullOrEmpty(password) ? null : _md5Hasher.GetHash(password),
 					facebookUrl,
-					twitterUrl, idNotificationPreference, linkedInUrl, realtorProfileUrl, authenticationToken, 
+					twitterUrl, idNotificationPreference, linkedInUrl, realtorProfileUrl, authenticationToken,
 					googleSyncEnabled, googleSyncAccessToken, googleSyncExpirationDate, googleSyncRefreshToken,
 					exchangeSyncEnabled, exchangeSyncAccessToken, exchangeSyncExpirationDate, exchangeSyncRefreshToken,
 					exchangeServerSyncEnabled, exchangeServerEmail, exchangeServerLogin, string.IsNullOrEmpty(exchangeServerPassword) ? null : _encryptor.EncryptString(exchangeServerPassword), exchangeServer,
@@ -252,6 +256,22 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 			return Mapper.Map<IEnumerable<Agent>>(result);
 		}
+
+		public async Task<bool> IsValidExchangeServerAccount(string server, string login, string password, string ewsDefaultUrl)
+		{
+			try
+			{
+				await _exchangeServerDAL.ExistsInboxFolder(server, login, password, ewsDefaultUrl);
+
+				return true;
+			}
+			catch (Exception ex)
+			{
+				ExceptionLogger.LogException(new CRMException(string.Format("Error validating exchange credentials: {0}/{1}", server, login), ex));
+			}
+			return false;
+		}
+
 
 		private string GetFeatureConfiguration(int idAppUser, string accountFeatureConfigurationJson, string userFeatureConfigurationJson)
 		{
