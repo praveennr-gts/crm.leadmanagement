@@ -257,11 +257,11 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			return Mapper.Map<IEnumerable<Agent>>(result);
 		}
 
-		public async Task<bool> IsValidExchangeServerAccount(string server, string login, string password, string ewsDefaultUrl)
+		public bool IsValidExchangeServerAccount(string server, string login, string password, string ewsDefaultUrl)
 		{
 			try
 			{
-				await _exchangeServerDAL.ExistsInboxFolder(server, login, password, ewsDefaultUrl);
+				_exchangeServerDAL.ExistsInboxFolder(server, login, password, ewsDefaultUrl);
 
 				return true;
 			}

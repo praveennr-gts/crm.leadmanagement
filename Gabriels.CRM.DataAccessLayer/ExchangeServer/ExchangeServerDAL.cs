@@ -6,7 +6,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.ExchangeServer
 {
 	class ExchangeServerDAL : IExchangeServerDAL
 	{
-		public async Task<bool> ExistsInboxFolder(string server, string login, string password, string ewsDefaultUrl)
+		public bool ExistsInboxFolder(string server, string login, string password, string ewsDefaultUrl)
 		{
 			var service = new ExchangeService();
 

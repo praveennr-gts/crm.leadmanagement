@@ -7,6 +7,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.ExchangeServer
 	[Intercept(InterceptorService.Security)]
 	public interface IExchangeServerDAL
 	{
-		Task<bool> ExistsInboxFolder(string server, string login, string password, string ewsDefaultUrl);
+		bool ExistsInboxFolder(string server, string login, string password, string ewsDefaultUrl);
 	}
 }
