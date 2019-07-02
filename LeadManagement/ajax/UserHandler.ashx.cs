@@ -157,7 +157,7 @@ namespace LeadManagement.ajax
 					}
 				case IsValidExchangeServerAccount:
 					{
-						var result = await AccountBL.IsValidExchangeServerAccount(
+						var result = AccountBL.IsValidExchangeServerAccount(
 							 ActionParameters.GetString("exchangeServer"),
 							 ActionParameters.GetString("exchangeServerLogin"),
 							 ActionParameters.GetString("exchangeServerPassword"),
