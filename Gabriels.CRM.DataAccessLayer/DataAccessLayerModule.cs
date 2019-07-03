@@ -9,7 +9,7 @@ using Gabriels.CRM.DataAccessLayer.Campaign;
 using Gabriels.CRM.DataAccessLayer.ComingSoonPropertyWebsite;
 using Gabriels.CRM.DataAccessLayer.Configuration;
 using Gabriels.CRM.DataAccessLayer.Contacts;
-using Gabriels.CRM.DataAccessLayer.Contacts.Search;
+using Gabriels.CRM.DataAccessLayer.Contacts.Metas;
 using Gabriels.CRM.DataAccessLayer.DataMiddleware;
 using Gabriels.CRM.DataAccessLayer.EnviromentVariables;
 using Gabriels.CRM.DataAccessLayer.Instrumentation;
@@ -53,6 +53,9 @@ using Gabriels.CRM.DataAccessLayer.Deals;
 using Gabriels.CRM.DataAccessLayerContracts.Help;
 using Gabriels.CRM.DataAccessLayer.Help;
 using Gabriels.CRM.DataAccessLayerContracts.ComingSoonPropertyWebsite;
+using Gabriels.CRM.DataAccessLayer.Contacts.Getters;
+using Gabriels.CRM.DataAccessLayerContracts.Contacts.Getters;
+using Gabriels.CRM.DataAccessLayerContracts.ExchangeServer;
 
 namespace Gabriels.CRM.DataAccessLayer
 {
@@ -83,8 +86,10 @@ namespace Gabriels.CRM.DataAccessLayer
 			builder.RegisterType<MassEmailDAL>().As<IMassEmailDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<ComingSoonPropertyWebsiteDAL>().As<IComingSoonPropertyWebsiteDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<PropertyWebsiteDAL>().As<IPropertyWebsiteDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<ExchangeServerDAL>().As<IExchangeServerDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<FilesDAL>().As<IFilesDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<DealsDAL>().As<IDealsDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<LeadSuggestResultGetter>().As<ILeadSuggestResultGetter>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 
 			builder.RegisterType<DapperStatsMessageProvider>().As<IQueryStatsMessageProvider>();
 			builder.RegisterType<ContactSortFieldProvider>().As<IContactSortFieldProvider>();
@@ -92,10 +97,14 @@ namespace Gabriels.CRM.DataAccessLayer
 			builder.RegisterType<FieldSuffixProvider>().As<IFieldSuffixProvider>();
 			builder.RegisterType<CompanyLeadFlagProvider>().As<ICompanyLeadFlagProvider>();
 
+			builder.RegisterType<ElasticSearchClientProvider>().As<IElasticSearchClientProvider>();
+			builder.RegisterType<ContactDetailsQuickSearchResultsGetter>().As<IContactDetailsQuickSearchResultsGetter>();
+			builder.RegisterType<CustomerDetailsQuickSearchResultsGetter>().As<ICustomerDetailsQuickSearchResultsGetter>();
+			builder.RegisterType<LeadsDetailsQuickSearchResultsGetter>().As<ILeadsDetailsQuickSearchResultsGetter>();
+
 			builder.RegisterType<ElasticSearchConfigurationProvider>().As<IElasticSearchConfigurationProvider>().SingleInstance();
-
+			
 			builder.RegisterType<ConfluenceHelpDAL>().As<IConfluenceHelpDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-
 		}
 	}
 }

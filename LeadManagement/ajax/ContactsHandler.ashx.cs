@@ -20,8 +20,8 @@ namespace LeadManagement.ajax
 		private const string GetFollowUpContactsInfoAction = "GetFollowUpContactsInfo";
         private const string GetContactTagsForDrip = "GetContactTagsForDrip";
         private const string GetShowingAgents = "GetShowingAgents";
-
-        public IContactsBL ContactsBL { get; set; }
+		
+		public IContactsBL ContactsBL { get; set; }
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
 
 		public override async Task<ProcessActionResult> GetActionResult(string action)

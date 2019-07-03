@@ -79,6 +79,7 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Base\Configuration\ElasticSearch\IElasticSearchClientProvider.cs" />
     <Compile Include="Base\Configuration\ElasticSearch\IElasticSearchConfigurationProvider.cs" />
     <Compile Include="Base\Configuration\Sql\ISqlConfigurationProvider.cs" />
     <Compile Include="Campaign\ICampaignDAL.cs" />
@@ -87,11 +88,16 @@
     <Compile Include="Base\IDataAccessLayer.cs" />
     <Compile Include="ComingSoonPropertyWebsite\IComingSoonPropertyWebsite.cs" />
     <Compile Include="Configuration\IConfigurationDAL.cs" />
+    <Compile Include="Contacts\Getters\IContactDetailsQuickSearchResultsGetter.cs" />
+    <Compile Include="Contacts\Getters\ICustomerDetailsQuickSearchResultsGetter.cs" />
+    <Compile Include="Contacts\Getters\ILeadsDetailsQuickSearchResultsGetter.cs" />
+    <Compile Include="Contacts\Getters\ILeadSuggestResultGetter.cs" />
     <Compile Include="Contacts\IContactsAdminDAL.cs" />
     <Compile Include="Contacts\IContactsDAL.cs" />
     <Compile Include="DataMiddleware\IConnectionProviderDAL.cs" />
     <Compile Include="Deals\IDealsDAL.cs" />
     <Compile Include="EnviromentVariables\IEnviromentVariablesDAL.cs" />
+    <Compile Include="ExchangeServer\IExchangeServerDAL.cs" />
     <Compile Include="Files\IFilesDAL.cs" />
     <Compile Include="Help\IConfluenceHelpDAL.cs" />
     <Compile Include="MassEmail\IMassEmailDAL.cs" />

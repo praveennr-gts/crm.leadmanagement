@@ -13,7 +13,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_GetContactTagsForDrip] @IdAppUser INT
 	,@IncludeCompany BIT = 1
 	,@IncludeCreatedByInfo BIT = 0
 	,@EnableAgentContactGroup BIT = 0
-	,@IncludeCompanySendOnly BIT = 0
+	,@IncludeCompanySendOnly BIT = 1
 	,@IdAgents NVarCharTVP READONLY
 	,@OnBehalfOfMultipleAgents BIT = 0
 	WITH RECOMPILE
@@ -38,6 +38,8 @@ BEGIN
 		AND dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @IdAccount
 		AND IdRecord = @IdAgent
 
+	SELECT @IncludeCompanySendOnly = dbo.udf_IsUserAuthorized(@IdAppUser, 'send-email-company-send-only-tag')
+
 	SELECT co.IdTag
 		,co.NAME AS NAME
 		,co.IsPredefined
@@ -48,7 +50,7 @@ BEGIN
 		,co.[Key] AS 'Key'
 		,co.IsCompanySendOnly
 	FROM Configuration_Tags Co WITH (NOLOCK)
-	LEFT JOIN AppUser au ON @IncludeCreatedByInfo = 1
+	LEFT JOIN AppUser au WITH (NOLOCK) ON @IncludeCreatedByInfo = 1
 		AND Co.IdAppUser = au.IdAppUser
 	WHERE co.IdAccountGroup = @IdAccountGroup
 		AND (
@@ -82,7 +84,6 @@ BEGIN
 			)
 	ORDER BY NAME
 END
-
 GO
 
 GRANT EXEC
