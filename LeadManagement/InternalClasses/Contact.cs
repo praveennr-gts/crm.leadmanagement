@@ -502,65 +502,7 @@ namespace Gabriels.CRM.LeadManagement
         }
     }
 
-    public class LeadSuggestResult
-    {
-        #region Fields And Properties
-        /// <summary>
-        /// IdLead
-        /// </summary>
-        public int IdLead { get; set; }
-        /// <summary>
-        /// IdContact
-        /// </summary>
-        public int IdContact { get; set; }
-
-        /// <summary>
-        /// IdAgent
-        /// </summary>
-        public string IdAgent { get; set; }
-
-        /// <summary>
-        /// Name
-        /// </summary>
-        public string Name { get; set; }
-        /// <summary>
-        /// Email
-        /// </summary>
-        public string Email { get; set; }
-
-        /// <summary>
-        /// AgentName
-        /// </summary>
-        public string AgentName { get; set; }
-        #endregion
-
-
-        /// <summary>
-        /// used to instantiate 
-        /// </summary>
-        /// <param name="Record"></param>
-        public LeadSuggestResult(DataRow Record)
-        {
-            try
-            {
-                IdLead = (Record.Table.Columns.Contains("IdLead")) ? Convert.ToInt32(Record["IdLead"]) : 0;
-                IdContact = (Record.Table.Columns.Contains("IdContact")) ? Convert.ToInt32(Record["IdContact"]) : 0;
-                Name = (Record.Table.Columns.Contains("Name")) ? Convert.ToString(Record["Name"]) : "";
-                IdAgent = (Record.Table.Columns.Contains("IdAgent")) ? Convert.ToString(Record["IdAgent"]) : "";
-                AgentName = (Record.Table.Columns.Contains("AgentName")) ? Convert.ToString(Record["AgentName"]) : "";
-                Email = (Record.Table.Columns.Contains("Email")) ? Convert.ToString(Record["Email"]) : "";
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(new CRMException(String.Format("LeadSuggestResult Constructor - DbRecord" + LeadManagementHelper.Serialize(Record.ItemArray)), ex));
-            }
-        }
-
-        public LeadSuggestResult()
-        {
-        }
-    }
-
+  
     public class QuickSearchResult {
 
         #region Fields And Properties

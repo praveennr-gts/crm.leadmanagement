@@ -151,10 +151,13 @@ namespace Gabriels.CRM.BusinessLayer.Tests.QuickSearch
 		public async Task Test_LeadsDetailsSearcher()
 		{
 			//Arrange
-			var quickSearcherDAL = new Mock<IQuickSearcherDAL>();
-			var searcher = new LeadsDetailsSearcher(quickSearcherDAL.Object);
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
 
-			quickSearcherDAL.Setup(dal => dal.GetLeadsDetailsQuickSearchResultsAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<CancellationToken>())).Returns(() => Task.FromResult(Enumerable.Empty<QuickSearchResultItemInfo>()));
+			var leadsDetailsQuickSearchResultsGetter = new Mock<ILeadsDetailsQuickSearchResultsGetter>();
+			leadsDetailsQuickSearchResultsGetter.Setup(getter => getter.GetAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<CancellationToken>())).Returns(() => Task.FromResult(Enumerable.Empty<ContactESInfo>()));
+
+			var searcher = new LeadsDetailsSearcher(applicationUserProvider.Object, leadsDetailsQuickSearchResultsGetter.Object);
 
 			//Act
 			var result = await searcher.GetQuickSearchResultsAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<CancellationToken>());
