@@ -19,7 +19,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.QuickSearch
 		public void Setup()
 		{
 			_factory = new QuickSearcherFactory(
-								() => new LeadsDetailsSearcher(It.IsAny<IQuickSearcherDAL>()),
+								() => new LeadsDetailsSearcher(It.IsAny<IApplicationUserProvider>(), It.IsAny<ILeadsDetailsQuickSearchResultsGetter>()),
 								() => new LeadsAdditionalDocsSearcher(It.IsAny<IQuickSearcherDAL>()),
 								() => new MyListingsDocumentsSearcher(It.IsAny<IQuickSearcherDAL>()),
 								() => new MyListingsDetailsSearcher(It.IsAny<IQuickSearcherDAL>()),
@@ -42,7 +42,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.QuickSearch
 								() => new RSVPSearcher(It.IsAny<IQuickSearcherDAL>()),
 								() => new AQProjectDetailsSearcher(It.IsAny<IQuickSearcherDAL>()),
 								() => new AEProjectDetailsSearcher(It.IsAny<IQuickSearcherDAL>()),
-								() => new CustomerDetailsSearcher(It.IsAny<IQuickSearcherDAL>()),
+								() => new CustomerDetailsSearcher(It.IsAny<IApplicationUserProvider>(), It.IsAny<ICustomerDetailsQuickSearchResultsGetter>()),
 								() => new PMPProjectDetailsSearcher(It.IsAny<IQuickSearcherDAL>()),
 								() => new WorkflowDetailsSearcher(It.IsAny<IQuickSearcherDAL>())
 

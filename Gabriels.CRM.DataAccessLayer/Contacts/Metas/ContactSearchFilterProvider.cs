@@ -340,5 +340,6 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 		{
 			return new QueryContainerDescriptor<ContactESInfo>().Range(range => range.Field(field => field.IdLead).GreaterThan(-1));
 		}
+
 	}
 }
