@@ -73,36 +73,7 @@ namespace Gabriels.CRM.LeadManagement
 			return types;
 		}
 		#endregion
-		#region LeadLookup
-		public static List<LeadSuggestResult> GetLeadLookup(string SearchTerm)
-		{
-			var currentUser = AuthenticationManager.CurrentUser;
-			int IdAppUser = currentUser.IdAppUser;
-
-			List<LeadSuggestResult> leads = new List<LeadSuggestResult>();
-			SqlParameter[] parameters = new SqlParameter[]
-										   {
-											   new SqlParameter("@IdAppUser", IdAppUser),
-											   new SqlParameter("@SearchTerm", SearchTerm)
-										   };
-			try
-			{
-				DataSet result = DbHelperSQL.RunProcedure("usp_CRM_GetLeadLookup", parameters, "Leads");
-				if (result != null && result.Tables != null && result.Tables[0] != null)
-				{
-					leads.AddRange(from DataRow record in result.Tables[0].Rows select new LeadSuggestResult(record));
-				}
-
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(new CRMException(String.Format("CRM GetLeadLookup for {0} {1} Error ", IdAppUser, SearchTerm), ex));
-			}
-
-			return leads;
-		}
-		#endregion
-
+		
 		#region LatestLeadMessages
 		public static ProcessActionResult GetLatestLeadMessage(int RecordCount = 10)
 		{
