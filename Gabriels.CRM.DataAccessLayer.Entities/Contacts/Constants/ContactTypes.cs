@@ -1,4 +1,4 @@
-﻿namespace Gabriels.CRM.DataAccessLayer.Configuration.Constants
+﻿namespace Gabriels.CRM.DataAccessLayer.Entities.Contacts.Constants
 {
 	public class ContactTypes
 	{

@@ -1,11 +1,10 @@
 ﻿using Gabriels.CRM.Common.Logging;
-using Gabriels.CRM.DataAccessLayer.Configuration.Constants;
 using Gabriels.CRM.DataAccessLayer.Contacts.Metas;
+using Gabriels.CRM.DataAccessLayer.Entities.Contacts.Constants;
 using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts.Getters;
 using Nest;
-using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
