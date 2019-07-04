@@ -1,4 +1,5 @@
 ﻿using Gabriels.CRM.Common.Logging;
+using Gabriels.CRM.DataAccessLayer.Configuration.Constants;
 using Gabriels.CRM.DataAccessLayer.Contacts.Metas;
 using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;

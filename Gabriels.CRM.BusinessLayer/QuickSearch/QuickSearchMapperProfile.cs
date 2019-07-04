@@ -5,6 +5,7 @@ using Gabriels.CRM.DataAccessLayer.Entities.QuickSearch;
 using Gabriels.CRM.DataAccessLayer.Contacts.Metas; 
 
 using System.Linq;
+using Gabriels.CRM.DataAccessLayer.Configuration.Constants;
 
 namespace Gabriels.CRM.BusinessLayer.QuickSearch
 {
