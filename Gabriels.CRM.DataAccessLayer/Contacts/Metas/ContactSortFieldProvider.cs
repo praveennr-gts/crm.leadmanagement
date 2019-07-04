@@ -1,10 +1,11 @@
 ﻿using System;
 using System.Linq;
 using System.Linq.Expressions;
+using Gabriels.CRM.DataAccessLayer.Contacts.Search;
 using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 using Nest;
 
-namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
+namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 {
 	class ContactSortFieldProvider : IContactSortFieldProvider
 	{

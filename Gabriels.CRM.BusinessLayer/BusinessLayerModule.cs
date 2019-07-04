@@ -72,7 +72,9 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<ContactCollectionCompanyInfoProcessor>().As<IContactCollectionCompanyInfoProcessor>();
 			builder.RegisterType<FilesBL>().As<IFilesBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<DealsBL>().As<IDealsBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<LeadSuggestBL>().As<ILeadSuggestBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<ListingESByListingESInfoGetter>().As<IListingESByListingESInfoGetter>();
+			
 			//Singletons
 			builder.RegisterType<ViewFeatureFlagsDictionaryProvider>().As<IViewFeatureFlagsDictionaryProvider>().SingleInstance().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<MassEmailBL>().As<IMassEmailBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);

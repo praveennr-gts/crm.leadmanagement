@@ -337,7 +337,8 @@ namespace LeadManagement.Includes.ajax
 									FollowUpEmail = currentUser.FollowUpEmail,
 									FollowUpCalendar = currentUser.FollowUpCalendar,
 									IncludeMyListingInDailyQuickLook = currentUser.IncludeMyListingInDailyQuickLook,
-									ConfluenceHelpEnabled = currentUser.ConfluenceHelpEnabled
+									ConfluenceHelpEnabled = currentUser.ConfluenceHelpEnabled,
+									LowResolutionLimit = currentUser.LowResolutionLimit
 								};
 							actionResult = new ProcessActionResult { Status = true, Data = new { user = currUserDetailDataObject } };
 							returnValue = LeadManagementHelper.Serialize(actionResult);
@@ -456,7 +457,8 @@ namespace LeadManagement.Includes.ajax
 									FollowUpEmail = currentUser.FollowUpEmail,
 									FollowUpCalendar = currentUser.FollowUpCalendar,
 									IncludeMyListingInDailyQuickLook = currentUser.IncludeMyListingInDailyQuickLook,
-									ConfluenceHelpEnabled = currentUser.ConfluenceHelpEnabled
+									ConfluenceHelpEnabled = currentUser.ConfluenceHelpEnabled,
+									LowResolutionLimit = currentUser.LowResolutionLimit
 								};
 
 							actionResult.Data = new { user = currUserDetailDataObject };

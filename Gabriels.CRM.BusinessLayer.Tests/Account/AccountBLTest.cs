@@ -12,6 +12,7 @@ using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.DataAccessLayer.Entities.Account;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayerContracts.Account;
+using Gabriels.CRM.DataAccessLayerContracts.ExchangeServer;
 using Moq;
 using NUnit.Framework;
 
@@ -646,6 +647,28 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 
 			//Assert
 			Assert.IsNotNull(result);
+		}
+
+		[Test]
+		public async Task Test_IsValidExchangeServerAccount()
+		{
+			//Arrange
+			var accountDAL = new Mock<IAccountDAL>();
+			var authBL = new Mock<IAuthorizationBL>();
+			var appUserProvider = new Mock<IApplicationUserProvider>();
+			var timezoneBL = new Mock<ITimeZoneBL>();
+			var md5Hasher = new Mock<IMD5Hasher>();
+			var exchangeServerDAL = new Mock<IExchangeServerDAL>();
+
+			exchangeServerDAL.Setup(dal => dal.ExistsInboxFolder(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>())).Returns(true);
+
+			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object, timezoneBL.Object, md5Hasher.Object,null, null, exchangeServerDAL.Object);
+
+			//Act
+			var result = accountBL.IsValidExchangeServerAccount(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>());
+
+			//Assert
+			Assert.IsTrue(result);
 		}
 	}
 }

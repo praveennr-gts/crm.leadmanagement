@@ -22,6 +22,7 @@ using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 using Gabriels.CRM.DataAccessLayerContracts.Account;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts;
+using Gabriels.CRM.DataAccessLayerContracts.Contacts.Getters;
 using Gabriels.CRM.DataAccessLayerContracts.Listings;
 using Newtonsoft.Json;
 using System;
@@ -49,6 +50,12 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		private readonly IContactCollectionConsultantProcessor _contactCollectionConsultantProcessor;
 		private readonly IContactCollectionParentContactProcessor _contactCollectionParentContactProcessor;
 		private readonly IContactCollectionCompanyInfoProcessor _contactCollectionCompanyInfoProcessor;
+		private readonly ILeadSuggestResultGetter _leadSuggestResultGetter;
+
+		public ContactsBL(IApplicationUserProvider applicationUserProvider, ILeadSuggestResultGetter leadSuggestResultGetter){
+			_applicationUserProvider = applicationUserProvider;
+			_leadSuggestResultGetter = leadSuggestResultGetter;
+		}
 
 		public ContactsBL(IContactsDAL contactsDAL, ITimeZoneBL timeZoneBL, IApplicationUserProvider applicationUserProvider,
 			IConfigurationBL configurationBL, IListingSearchFilters listingSearchFilters, IListingsDAL listingsDAL, IDXServiceProxyBL dxServiceProxyBL)
@@ -1178,6 +1185,16 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 					_contactsDAL.AddLeadActivityAsync(user.IdAppUser, idContact, idLead, activityType, idAgent, comments, idRecord,
 						activityTypeQuestionAnswersInfo) > 0);
 			return status;
+		}
+
+		public async Task<IEnumerable<LeadSuggestResult>> GetLeadSuggestAsync(string searchTerm = null, int resultCount = 50)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var results = await _leadSuggestResultGetter.GetAsync(user.IdAccountGroup, user.IdAccount, user.IdAgent, searchTerm, resultCount);
+
+			return Mapper.Map<IEnumerable<LeadSuggestResult>>(results);
+
 		}
 	}
 }

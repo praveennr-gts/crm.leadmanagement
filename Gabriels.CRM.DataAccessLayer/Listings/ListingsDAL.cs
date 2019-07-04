@@ -26,8 +26,8 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 		private IListingSearchFilterProvider _listingSearchFilterProvider;
 		private IListingSortFieldProvider _listingSortFieldProvider;
 
-		public ListingsDAL(ISqlConfigurationProvider sqlConfigurationProvider, IQueryStatsMessageProvider queryStatsMessageProvider, IElasticSearchConfigurationProvider elasticSearchConfigurationProvider, IListingSearchFilterProvider listingSearchFilterProvider, IListingSortFieldProvider listingSortFieldProvider)
-			: base(sqlConfigurationProvider, queryStatsMessageProvider, elasticSearchConfigurationProvider)
+		public ListingsDAL(ISqlConfigurationProvider sqlConfigurationProvider, IQueryStatsMessageProvider queryStatsMessageProvider, IElasticSearchClientProvider elasticSearchClientProvider, IElasticSearchConfigurationProvider elasticSearchConfigurationProvider, IListingSearchFilterProvider listingSearchFilterProvider, IListingSortFieldProvider listingSortFieldProvider)
+			: base(sqlConfigurationProvider, queryStatsMessageProvider, elasticSearchClientProvider, elasticSearchConfigurationProvider)
 		{
 			_listingSearchFilterProvider = listingSearchFilterProvider;
 			_listingSortFieldProvider = listingSortFieldProvider;
@@ -200,7 +200,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 									)
 			.Query(query => queryContainer);
 
-			var elasticClient = GetElasticClient(elasticSearchType);
+			var elasticClient = ElasticSearchClientProvider.GetClient(elasticSearchType);
 			try
 			{
 				var result = await elasticClient.SearchAsync<ListingESInfo>(search => searchDescriptor);
@@ -561,7 +561,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 				}			
 			}		
 
-			var elasticClient = GetElasticClient(elasticSearchType);
+			var elasticClient = ElasticSearchClientProvider.GetClient(elasticSearchType);
 			try
 			{
 				var result = await elasticClient.SearchAsync<ListingESInfo>(search => searchDescriptor);

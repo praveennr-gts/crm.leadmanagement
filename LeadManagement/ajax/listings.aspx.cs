@@ -1367,60 +1367,6 @@ namespace LeadManagement.Includes.ajax
 
 					#endregion
 
-					#region SubmitListingDocumentForReview
-
-					case PageAction.SubmitListingDocumentForReview:
-						{
-							int id = ActionParameters.GetInt("IdDocument");
-
-							if (id > 0)
-							{
-								status = ListingDocumentController.SubmitListingDocumentForReview(id);
-
-								result = new ProcessActionResult
-								{
-									Status = status,
-									Message =
-										status ? "Success submitting listing document for review" : "Error submitting listing document for review"
-								};
-								returnValue = LeadManagementHelper.Serialize(result);
-							}
-
-							break;
-						}
-
-					#endregion
-
-					#region UpdateListingDocumentPrintApprovalStatus
-
-					case PageAction.UpdateListingDocumentPrintApprovalStatus:
-						{
-							int id = ActionParameters.GetInt("IdDocument");
-							int idAppUser = ActionParameters.GetInt("IdAppUser");
-							int printApprovalStatus = ActionParameters.GetInt("PrintApprovalStatus");
-
-
-							if (id > 0)
-							{
-								status = ListingDocumentController.UpdateListingDocumentPrintApprovalStatus(idAppUser, id, printApprovalStatus);
-
-								result = new ProcessActionResult
-								{
-									Status = status,
-									Message =
-										status
-											? "Success updating approval status of listing document"
-											: "Error updating approval status of listing document"
-								};
-								returnValue = LeadManagementHelper.Serialize(result);
-							}
-
-							break;
-						}
-
-					#endregion
-
-
 					#region GetMarketPulseData
 					case PageAction.GetMarketPulseData:
 						{

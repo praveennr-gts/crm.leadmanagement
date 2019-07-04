@@ -9,6 +9,8 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Threading.Tasks.Dataflow;
 using TableDependency.SqlClient;
+using System.Timers;
+using Timer = System.Timers.Timer;
 
 namespace Gabriels.CRM.Monitor
 {
@@ -28,6 +30,8 @@ namespace Gabriels.CRM.Monitor
 		private const string UpdateAction = "update";
 		private const string DeleteAction = "delete";
 
+		private Timer processPendingContactsTimer = new Timer(int.Parse(ConfigurationManager.AppSettings["ProcessPendingContactsIntervalSeconds"]) * 1000) { AutoReset = true, Enabled = true};
+
 		public ContactMonitorService()
 		{
 			InitializeComponent();
@@ -40,6 +44,9 @@ namespace Gabriels.CRM.Monitor
 			Initialize();
 
 			ProcessPendingContacts();
+
+			processPendingContactsTimer.Elapsed += async (sender, e) => await ProcessPendingContacts();
+			processPendingContactsTimer.Start();
 		}
 
 		protected override void OnStop()
@@ -91,6 +98,9 @@ namespace Gabriels.CRM.Monitor
 				contactChangeLogDependency.Dispose();
 
 				contactIndexBlock.Complete();
+
+				processPendingContactsTimer.Stop();
+				processPendingContactsTimer.Dispose();
 			}
 			catch (Exception ex)
 			{

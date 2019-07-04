@@ -21,6 +21,7 @@ namespace LeadManagement.Includes.ajax
 	{
 		public IConfigurationBL ConfigurationBL { get; set; }
 		public IContactsBL ContactsBL { get; set; }
+		public ILeadSuggestBL LeadSuggestBL { get; set; }
 
 		public IDXServiceProxyBL DXServiceProxyBL { get; set; }
 
@@ -73,24 +74,6 @@ namespace LeadManagement.Includes.ajax
 
 					#region ViewAll, LeadLookuP
 
-					case PageAction.LeadLookup:
-						{
-							var match = ActionParameters.GetString("match");
-							List<LeadSuggestResult> leads = LeadController.GetLeadLookup(match);
-
-							ProcessActionResult lookupresult = new ProcessActionResult
-							{
-								Status = true,
-								Data =
-									new
-									{
-										leads
-									}
-							};
-							returnValue =
-								LeadManagementHelper.Serialize(lookupresult);
-							break;
-						}
 					case PageAction.ViewAll:
 						{
 
@@ -141,6 +124,24 @@ namespace LeadManagement.Includes.ajax
 							break;
 
 
+
+						}
+
+					case PageAction.LeadLookup:
+						{
+							var searchTerm = ActionParameters.GetString("match");
+							var resultCount = ActionParameters.GetIntOrNull("maxResults") ?? 50;
+							var leads = await LeadSuggestBL.GetLeadSuggestAsync(searchTerm, resultCount);
+
+							actionResult =  new ProcessActionResult
+							{
+								Status = true,
+								Message = "",
+								Data = new { leads }
+							};
+
+							returnValue = LeadManagementHelper.Serialize(actionResult);
+							break;
 
 						}
 					#endregion

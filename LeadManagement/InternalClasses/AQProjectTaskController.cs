@@ -181,63 +181,6 @@ namespace Gabriels.CRM.LeadManagement
 
         #endregion
 
-        #region UpdateApprovalTaskPrint
-        public static bool UpdateApprovalTaskPrint(
-            int IdTask, 
-                string IdListing,
-                string OrderTitle,
-                string OrderDescription,
-                string FileType,
-                int NumberOfPages,
-                string DueDate,
-                string IdDocumentTemplate,
-                int IdDocumentType,
-                string DocumentName,
-                string DocumentContent,
-                string DocumentMetaData,
-                string Address
-            )
-        {
-            var currentUser = AuthenticationManager.CurrentUser;
-            int IdAppUser = currentUser.IdAppUser;
-			var timezoneBL = Container.Resolve<ITimeZoneBL>();
-            List<SqlParameter> parameters = new List<SqlParameter>
-                                            {
-                                                new SqlParameter("@UpdatedBy", IdAppUser),
-                                                new SqlParameter("@IdListing", IdListing),
-                                                new SqlParameter("@OrderTitle", OrderTitle),
-                                                new SqlParameter("@OrderDescription", OrderDescription),
-                                                new SqlParameter("@FileType", FileType),
-                                                new SqlParameter("@NumberOfPages", NumberOfPages),
-                                                new SqlParameter("@DueDate", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(DueDate), currentUser.UTCOffsetMinutes)),
-                                                new SqlParameter("@IdDocumentTemplate", IdDocumentTemplate),
-                                                new SqlParameter("@IdDocumentType", IdDocumentType),
-                                                new SqlParameter("@DocumentName", DocumentName),
-                                                new SqlParameter("@DocumentContent", DocumentContent),
-                                                new SqlParameter("@DocumentMetaData", DocumentMetaData),
-                                                new SqlParameter("@Address", Address),
-                                            };
-            try
-            {
-                string strSqlProcedureLog = "usp_AQ_UpdateApprovalTask_PrintDocument " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-                ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
-                DbHelperSQL.RunProcedure("usp_AQ_UpdateApprovalTask_PrintDocument", parameters.ToArray(), "aqprojecttask");
-                return true;
-               
-
-            }
-            catch (Exception ex)
-            {
-
-                ExceptionLogger.LogException(new CRMException(String.Format("UpdateApprovalTaskPrint {0} ", IdTask), ex));
-
-            }
-            return false;
-        }
-
-        #endregion
-
-
         #region AddApprovalTaskEmail
         public static int AddApprovalTaskEmail(string IdContacts,
                                           int IdEmailTemplate,
