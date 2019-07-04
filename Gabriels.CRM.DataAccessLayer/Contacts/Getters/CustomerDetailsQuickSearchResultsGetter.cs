@@ -5,7 +5,6 @@ using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts.Getters;
 using Nest;
-using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
