@@ -179,19 +179,15 @@ namespace LeadManagement.Includes.ajax
 							break;
 						}
 					#endregion
-					#region AddListingDocument, AddApprovalTaskPrint, UpdateApprovalTaskPrint
+					#region AddListingDocument, AddApprovalTaskPrint
 					case PageAction.AddListingDocument:
 					case PageAction.AddApprovalTaskPrint:
-					case PageAction.UpdateApprovalTaskPrint:
 						{
 							var addApprovalTaskPrint = Action == PageAction.AddApprovalTaskPrint
 													   || (Action == PageAction.AddListingDocument
 														   && FeatureConfiguration.IsFeatureEnabled("enableApprovalQueue"));
 
-							var updateApprovalTaskPrint = Action == PageAction.UpdateApprovalTaskPrint
-														  || (Action == PageAction.AddListingDocument
-															  && FeatureConfiguration.IsFeatureEnabled("enableApprovalQueue")
-															  && ActionParameters.Exists("idtask") && ActionParameters.GetInt("idtask") > 0);
+
 
 							if (addApprovalTaskPrint)
 							{
@@ -221,28 +217,6 @@ namespace LeadManagement.Includes.ajax
 									Data = new { idTask }
 								};
 
-							}
-							else if (updateApprovalTaskPrint)
-							{
-								status = ProjectTaskController.UpdateApprovalTaskPrint(ActionParameters.GetInt("IdTask"),
-									ActionParameters.GetString("IdListing"),
-									ActionParameters.GetString("OrderTitle"),
-									ActionParameters.GetString("OrderDescription"),
-									ActionParameters.GetString("FileType"),
-									ActionParameters.GetInt("NumberOfPages"),
-									ActionParameters.GetString("DueDate"),
-									ActionParameters.GetString("IdDocumentTemplate"),
-									ActionParameters.GetInt("IdDocumentType"),
-									ActionParameters.GetString("DocumentName"),
-									ActionParameters.GetString("DocumentContent"),
-									ActionParameters.GetString("DocumentMetaData"),
-									ActionParameters.GetString("Address"));
-
-								actionResult = new ProcessActionResult
-								{
-									Status = status,
-									Message = status ? "Approval request is updated " : "Error updating approval request"
-								};
 							}
 							else if (Action == PageAction.AddListingDocument)
 							{
