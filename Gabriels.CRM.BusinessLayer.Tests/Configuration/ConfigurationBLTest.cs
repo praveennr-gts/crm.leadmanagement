@@ -324,7 +324,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Configuration
 			var configurationDAL = new Mock<IConfigurationDAL>();
 			var configurationBL = new ConfigurationBL(configurationDAL.Object);
 
-			configurationDAL.Setup(dal => dal.GetLeadStatusesAsync(It.IsAny<int>(), It.IsAny<int>())).Returns(Task.FromResult<IEnumerable<LeadStatusInfo>>(new List<LeadStatusInfo>()));
+			configurationDAL.Setup(dal => dal.GetLeadStatusesAsync(It.IsAny<int>())).Returns(Task.FromResult<IEnumerable<LeadStatusInfo>>(new List<LeadStatusInfo>()));
 
 			//Act
 			var result = configurationBL.GetLeadStatusesAsync();
