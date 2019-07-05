@@ -260,7 +260,7 @@ BEGIN
 		LEFT JOIN ContactPhones cp ON c.IdContact = cp.IdContact
 			AND cp.[Primary] = 1
 		INNER JOIN dbo.LeadType e WITH (NOLOCK) ON b.IdLeadType = e.IdLeadType
-		INNER JOIN dbo.LeadStatus f WITH (NOLOCK) ON b.IdLeadStatus = f.IdLeadStatus
+		CROSS APPLY(SELECT TOP 1 [Name] FROM dbo.Configuration_LeadStatus WITH (NOLOCK) WHERE b.IdLeadStatus =IdLeadStatus) f
 		INNER JOIN dbo.#Configuration_Feature g WITH (NOLOCK) ON (
 				c.IdAccount = g.IdAccount
 				OR g.IdAccount = 0
@@ -344,7 +344,7 @@ BEGIN
 		LEFT JOIN ContactPhones cp ON c.IdContact = cp.IdContact
 			AND cp.[Primary] = 1
 		INNER JOIN dbo.LeadType e ON b.IdLeadType = e.IdLeadType
-		INNER JOIN dbo.LeadStatus f ON b.IdLeadStatus = f.IdLeadStatus
+		CROSS APPLY(SELECT TOP 1 [Name] FROM dbo.Configuration_LeadStatus WITH (NOLOCK) WHERE b.IdLeadStatus =IdLeadStatus) f
 		INNER JOIN dbo.Configuration_Feature g ON (
 				c.IdAccount = g.IdAccount
 				OR g.IdAccount = 0

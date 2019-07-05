@@ -36,6 +36,19 @@ BEGIN
 
 	DECLARE @IdAccountGroup1 INT = NULL
 		,@IdAccount1 INT = NULL
+		,@IdWebsite_Status INT = 0 	
+
+	SELECT @IdWebsite_Status = IdWebsite
+	FROM Cache_ParentAccounts WITH (NOLOCK)
+	WHERE IdAccountGroup = @IdAccountGroup
+		AND IdAccount = @IdAccount
+	
+	IF NOT EXISTS (
+		SELECT TOP 1 1
+		FROM dbo.Configuration_LeadStatus WITH (NOLOCK)
+		WHERE IdWebsite = @IdWebsite_Status
+		)
+	SET @IdWebsite_Status = 0
 
 	CREATE TABLE #AccountValues (
 		IdNo INT IDENTITY(1, 1)
@@ -64,7 +77,7 @@ BEGIN
 	INNER JOIN Lead b WITH (NOLOCK) ON a.IdContact = b.IdContact
 	INNER JOIN ContactTypes e WITH (NOLOCK) ON a.IdContact = e.IdContact
 	INNER JOIN Contact_ContactTypes f WITH (NOLOCK) ON e.IdContactType = f.IdContactType
-	INNER JOIN dbo.LeadStatus ls WITH (NOLOCK) ON b.IdLeadStatus = ls.IdLeadStatus
+	INNER JOIN dbo.Configuration_LeadStatus ls WITH (NOLOCK) ON b.IdLeadStatus = ls.IdLeadStatus AND ls.IdWebsite = @IdWebsite_Status
 	INNER JOIN dbo.LeadType lt WITH (NOLOCK) ON b.IdLeadType = lt.IdLeadType
 	LEFT JOIN dbo.Cache_Agent caa WITH (NOLOCK) ON a.IdAgent = caa.IdAgent
 	LEFT JOIN dbo.Cache_ParentAccounts cpa WITH (NOLOCK) ON caa.IdAccountGroup = cpa.IdAccountGroup

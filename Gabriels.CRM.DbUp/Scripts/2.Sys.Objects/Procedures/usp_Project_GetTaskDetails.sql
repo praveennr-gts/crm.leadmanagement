@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_Project_GetTaskDetails') IS NOT NULL
 	DROP PROCEDURE usp_Project_GetTaskDetails
 GO
 
-CREATE PROCEDURE [dbo].[usp_Project_GetTaskDetails] -- 96,252
+CREATE PROCEDURE [dbo].[usp_Project_GetTaskDetails]
 	@IdTask INT
 	,@IdAppUser INT
 AS
@@ -101,7 +101,7 @@ BEGIN
 			ELSE IF ISNULL(@IdStatusGroups, '') <> ''
 			BEGIN
 				SET @RecipientType = 'Lead Status '
-				SET @sql = 'SELECT STUFF( (SELECT '','' + ISNULL(Name,'''') FROM dbo.LeadStatus WHERE IdLeadStatus IN(' + @IdStatusGroups + ') FOR XML PATH ('''')), 1, 1, '''')'
+				SET @sql = 'SELECT STUFF( (SELECT DISTINCT '','' + ISNULL(Name,'''') FROM dbo.Configuration_LeadStatus WHERE IdLeadStatus IN(' + @IdStatusGroups + ') FOR XML PATH ('''')), 1, 1, '''')'
 
 				INSERT INTO #Recipient
 				EXEC sp_executesql @sql
