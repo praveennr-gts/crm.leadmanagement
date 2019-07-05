@@ -11,41 +11,46 @@ GO
 CREATE PROCEDURE [dbo].[usp_Configuration_GetLeadStatus] @IdAppUser INT
 AS
 BEGIN
-
-	DECLARE @IdWebsite INT = NULL
+	DECLARE @IdWebsite INT = 0
 
 	SELECT @IdWebsite = IdWebsite
-	FROM AppUser_Contexts AC INNER JOIN dbo.Cache_ParentAccounts CP WITH(NOLOCK) ON AC.IdAccountGroup = CP.IdAccountGroup 
-	AND AC.IdAccount = CP.IdAccount
-	WHERE AC.IdAppUser =  @IdAppUser
+	FROM AppUser_Contexts AC
+	INNER JOIN dbo.Cache_ParentAccounts CP WITH (NOLOCK) ON AC.IdAccountGroup = CP.IdAccountGroup
+		AND AC.IdAccount = CP.IdAccount
+	WHERE AC.IdAppUser = @IdAppUser
 
-	IF EXISTS(SELECT TOP 1 1 FROM Configuration_LeadStatus_AppUser WHERE IdAppuser = @IdAppUser)
+	IF NOT EXISTS (
+			SELECT TOP 1 1
+			FROM Configuration_LeadStatus CL WITH (NOLOCK)
+			WHERE IdWebsite = @IdWebsite
+			)
+		SET @IdWebsite = 0
+
+	IF EXISTS (
+			SELECT TOP 1 1
+			FROM Configuration_LeadStatus_AppUser
+			WHERE IdAppuser = @IdAppUser
+			)
 	BEGIN
-	
-	SELECT CL.IdLeadStatus
+		SELECT CL.IdLeadStatus
 			,CL.[Name]
 			,CL.[Key] AS 'Key'
-		FROM dbo.Configuration_LeadStatus CL WITH(NOLOCK)
-		INNER JOIN dbo.Configuration_LeadStatus_AppUser CLA WITH(NOLOCK)
-		ON CL.IdLeadStatus = CLA.IdLeadStatus
-		WHERE IdWebsite = ISNULL(@IdWebsite,0) AND CLA.IdAppuser = @IdAppUser
+		FROM dbo.Configuration_LeadStatus CL WITH (NOLOCK)
+		INNER JOIN dbo.Configuration_LeadStatus_AppUser CLA WITH (NOLOCK) ON CL.IdLeadStatus = CLA.IdLeadStatus
+		WHERE IdWebsite = @IdWebsite
+			AND CLA.IdAppuser = @IdAppUser
 		ORDER BY [Name]
-	
-	
 	END
 	ELSE
 	BEGIN
-	
-	SELECT IdLeadStatus
+		SELECT IdLeadStatus
 			,[Name]
 			,[Key] AS 'Key'
-		FROM dbo.Configuration_LeadStatus WITH(NOLOCK)
-		WHERE IdWebsite = ISNULL(@IdWebsite,0) AND IsCommon = 1
+		FROM dbo.Configuration_LeadStatus WITH (NOLOCK)
+		WHERE IdWebsite = @IdWebsite
+			AND IsCommon = 1
 		ORDER BY [Name]
-	
 	END
-		
-	
 END
 GO
 
