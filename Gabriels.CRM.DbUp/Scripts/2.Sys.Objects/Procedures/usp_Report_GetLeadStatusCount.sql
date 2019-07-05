@@ -19,6 +19,20 @@ BEGIN
 	-- interfering with SELECT statements.
 	SET NOCOUNT ON;
 
+	DECLARE @IdWebsite_Status INT = 0
+
+	SELECT @IdWebsite_Status = IdWebsite
+	FROM Cache_ParentAccounts WITH (NOLOCK)
+	WHERE IdAccountGroup = @IdAccountGroup
+		AND IdAccount = @IdAccount
+
+	IF NOT EXISTS (
+			SELECT TOP 1 1
+			FROM dbo.Configuration_LeadStatus WITH (NOLOCK)
+			WHERE IdWebsite = @IdWebsite_Status
+			)
+		SET @IdWebsite_Status = 0
+
 	--DECLARE @T TABLE (IdLeadStatus INT, NAME VARCHAR(200))
 	CREATE TABLE #Result (
 		IdLeadstatus INT
@@ -183,13 +197,14 @@ BEGIN
 	BEGIN
 		CREATE TABLE #TEMP (
 			IdLeadStatus INT
-			,NAME VARCHAR(200)
+			,[NAME] VARCHAR(200)
 			,[KEY] VARCHAR(200)
 			)
 
 		INSERT INTO #TEMP
-		EXEC [usp_Configuration_LeadStatus] @IdAccount
-			,@IdAccountGroup
+		SELECT IdLeadStatus,[NAME],[KEY]
+			FROM dbo.Configuration_LeadStatus WITH (NOLOCK)
+			WHERE IdWebsite = @IdWebsite_Status
 
 		CREATE TABLE #TEMP1 (
 			Idleadstatus INT
