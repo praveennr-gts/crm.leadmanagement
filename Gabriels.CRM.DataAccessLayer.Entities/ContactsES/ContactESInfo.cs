@@ -106,5 +106,13 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 		[Nested]
 		[JsonProperty("externalSyncInfo")]
 		public ExternalSyncESInfo ExternalSyncInfo { get; set; }
+
+		[Nested]
+		[JsonProperty("notes")]
+		public IEnumerable<ContactNoteESInfo> Notes { get; set; }
+
+		[Nested]
+		[JsonProperty("areas")]
+		public IEnumerable<ContactAreaESInfo> Areas { get; set; }
 	}
 }

@@ -24,7 +24,9 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 		Task<int> DeleteContactAsync(int idContact);
 		
 		Task<IEnumerable<ContactFamilyMemberInfo>> GetContactFamilyMembersByIdContactAsync(int idContact);
-		
+
+		Task<IEnumerable<ContactNoteESInfo>> GetAllContactNotesByIdContactAsync(int idContact);
+
 		Task AddContactNoteAsync(int idAppUser, ContactNoteInfo contactNote);
 		
 		Task UpdateContactNoteAsync(ContactNoteInfo contactNote);

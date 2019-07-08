@@ -98,6 +98,8 @@
     <Compile Include="Configuration\ContactSecondaryOwnerConfigurationInfo.cs" />
     <Compile Include="Configuration\ElasticSearchConfigurationInfo.cs" />
     <Compile Include="Configuration\PropertyPurposeInfo.cs" />
+    <Compile Include="ContactsES\ContactAreaESInfo.cs" />
+    <Compile Include="ContactsES\ContactNoteESInfo.cs" />
     <Compile Include="ContactsES\SecondaryOwnerESInfo.cs" />
     <Compile Include="ContactsES\AddressESInfo.cs" />
     <Compile Include="ContactsES\BasePreferenceESInfo.cs" />

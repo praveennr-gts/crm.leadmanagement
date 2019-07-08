@@ -53,6 +53,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 
 			CreateMap<AddressESInfo, ContactAddressInfo>();
 
+					   
 			CreateMap<AddressESInfo, ContactListingInfo>();
 
 			CreateMap<ResidentialBuyerESInfo, ContactPreferenceInfo>()
@@ -140,6 +141,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 					map => map.ResolveUsing(src => src.Emails != null && src.Emails.Any() ? src.Emails.First().Email : null))
 				.ForMember(dts => dts.Phone,
 					map => map.ResolveUsing(src => src.Phones != null && src.Phones.Any() ? src.Phones.First().Phone : null));
+
+			CreateMap<ContactAreaESInfo, ContactAreaInfo>();
+			
 		}
 	}
 }

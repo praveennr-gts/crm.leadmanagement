@@ -160,6 +160,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Getters
 			if (contactESInfo.Tags.IsNullOrEmpty()) contactESInfo.Tags = null;
 			if (contactESInfo.Emails.IsNullOrEmpty()) contactESInfo.Emails = null;
 			if (contactESInfo.Addresses.IsNullOrEmpty()) contactESInfo.Addresses = null;
+			if (contactESInfo.Areas.IsNullOrEmpty()) contactESInfo.Areas = null;
+
 		}
 
 		private async Task PopulateFromEntity(ContactESInfo contactESInfo, ContactInfo contactInfo)

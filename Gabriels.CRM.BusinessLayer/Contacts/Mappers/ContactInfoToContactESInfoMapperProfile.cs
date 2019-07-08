@@ -158,6 +158,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 					map => map.ResolveUsing(src => !string.IsNullOrEmpty(src.IdAgent) ? src.IdAgent : null));
 
 			CreateMap<ExternalSyncInfo, ExternalSyncESInfo>();
+
+			CreateMap<ContactAreaInfo, ContactAreaESInfo>();
+			
 		}
 	}
 }
