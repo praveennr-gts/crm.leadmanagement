@@ -173,7 +173,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 				var email = contactInfo.Emails.FirstOrDefault() != null ? contactInfo.Emails.First().Email : "";
 				// create filter fields dictionary to check for duplicate contacts by name and email, use JsonProperty name and for nested fields use the full path
-				var fields = new Dictionary<string, object> { { "emails.email", email }, { "name", contactInfo.Name } };
+				var fields = new Dictionary<string, object> { { "emails.email", email }, { "firstName", contactInfo.FirstName }, { "lastLame", contactInfo.LastName } };
 				// get duplicated contacts
 				var duplicatedContacts = await _contactsDAL.SearchContactsByFields(user.IdAccountGroup, user.IdAccount, idAgent, fields, 0, 1, "datecreated", false);
 
@@ -192,7 +192,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 					else
 					{
 						contactResultInfo.IsDuplicate = true;
-						contactResultInfo.Message = string.Format("Duplicated Contact : {0} / {1}", contactInfo.Name, email);
+						contactResultInfo.Message = string.Format("Duplicated Contact : {0} {1} / {2}", contactInfo.FirstName, contactInfo.LastName, email);
 						contactResultInfo.IdContact = -1;
 					}
 				}
@@ -235,7 +235,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 				var email = dbContactInfo.Emails.FirstOrDefault() != null ? dbContactInfo.Emails.First().Email : "";
 				// create filter fields dictionary to check for duplicate contacts by name and email, use JsonProperty name and for nested fields use the full path
-				var fields = new Dictionary<string, object> { { "emails.email", email }, { "name", dbContactInfo.Name } };
+				var fields = new Dictionary<string, object> { { "emails.email", email }, { "firstname", dbContactInfo.FirstName }, { "lastname", dbContactInfo.LastName } };
 				// get duplicated contacts
 				var duplicatedContacts = await _contactsDAL.SearchContactsByFields(user.IdAccountGroup, user.IdAccount, dbContactInfo.IdAgent, fields, 0, 1, "datecreated", false);
 
@@ -254,7 +254,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 					else
 					{
 						contactResultInfo.IsDuplicate = true;
-						contactResultInfo.Message = string.Format("Duplicated Contact : {0} / {1}", dbContactInfo.Name, email);
+						contactResultInfo.Message = string.Format("Duplicated Contact : {0} {1} / {2}", dbContactInfo.FirstName, dbContactInfo.LastName, email);
 						contactResultInfo.IdContact = -1;
 					}
 				}

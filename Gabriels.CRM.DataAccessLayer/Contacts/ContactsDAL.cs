@@ -59,7 +59,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					IdAccount = idAccount,
 					Title = contactInfo.Title,
 					SubscribedToEmails = contactInfo.SubscribedToEmails,
-					Name = contactInfo.Name,
+					FirstName = contactInfo.FirstName,
+					LastName = contactInfo.LastName,
 					IdParentContact = contactInfo.IdParentContact,
 					ExtraInfo = contactInfo.ExtraInfo,
 					Consultant = contactInfo.Consultant,
@@ -171,7 +172,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				{
 					IdContact = contactInfo.IdContact,
 					SubscribedToEmails = contactInfo.SubscribedToEmails,
-					Name = contactInfo.Name,
+					FirstName = contactInfo.FirstName,
+					LastName = contactInfo.LastName,
 					ExtraInfo = contactInfo.ExtraInfo,
 					Active = contactInfo.Active,
 					IdAgent = contactInfo.IdAgent,
@@ -439,7 +441,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 												.Fields(
 													f => f.Id,
 													f => f.Date.DateCreated,
-													f => f.Name,
+													f => f.FirstName,
+													f => f.LastName,
 													f => f.AgentName,
 													f => f.Date.DateAssigned,
 													f => f.Lead.Type,
@@ -493,7 +496,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 												.Fields(
 													f => f.Id,
 													f => f.Date.LastActive,
-													f => f.Name,
+													f => f.FirstName,
+													f => f.LastName,
 													f => f.Emails,
 													f => f.Phones
 												)
