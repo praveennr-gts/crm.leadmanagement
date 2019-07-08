@@ -92,28 +92,6 @@ namespace LeadManagement.Includes.ajax
 
 					#endregion
 
-					#region GetQuickSearchResults
-
-					case PageAction.GetQuickSearchResults:
-						{
-							string term = ActionParameters.GetString("keyword");
-
-							List<QuickSearchResult> qsSearchResults = ContactController.GetQuickSearchResult(term);
-							actionResult = new ProcessActionResult
-							{
-								Message = "",
-								Status = true,
-								Data = new
-								{
-									quicksearch = qsSearchResults.ToArray()
-								}
-							};
-							returnValue = LeadManagementHelper.Serialize(actionResult);
-							break;
-						}
-
-					#endregion
-
 					#region UpdateContactTag
 					case PageAction.UpdateContactTag:
 						{
