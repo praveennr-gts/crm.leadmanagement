@@ -1,10 +1,10 @@
 IF NOT EXISTS (
 		SELECT TOP 1 1
 		FROM INFORMATION_SCHEMA.COLUMNS
-		WHERE COLUMN_NAME = 'IdDocmentType'
+		WHERE COLUMN_NAME = 'IdDocumentType'
 			AND TABLE_NAME = 'Configuration_AQApprovers'
 		)
-	ALTER TABLE Configuration_AQApprovers ADD [IdDocmentType] INT NULL
+	ALTER TABLE Configuration_AQApprovers ADD [IdDocumentType] INT NULL
 
 DECLARE @IdAppUser INT
 
@@ -22,14 +22,14 @@ IF NOT EXISTS (
 	INSERT INTO Configuration_AQApprovers (
 		IdWebSite
 		,IdAppUser
-		,[IdDocmentType]
+		,[IdDocumentType]
 		)
 	SELECT 526
 		,@IdAppUser
 		,2
 ELSE
 	UPDATE Configuration_AQApprovers
-	SET [IdDocmentType] = 2
+	SET [IdDocumentType] = 2
 	WHERE IdWebSite = 562
 		AND IdAppUser = @IdAppUser
 
@@ -47,14 +47,14 @@ IF NOT EXISTS (
 	INSERT INTO Configuration_AQApprovers (
 		IdWebSite
 		,IdAppUser
-		,[IdDocmentType]
+		,[IdDocumentType]
 		)
 	SELECT 526
 		,@IdAppUser
 		,1
 ELSE
 	UPDATE Configuration_AQApprovers
-	SET [IdDocmentType] = 1
+	SET [IdDocumentType] = 1
 	WHERE IdWebSite = 562
 		AND IdAppUser = @IdAppUser
 
