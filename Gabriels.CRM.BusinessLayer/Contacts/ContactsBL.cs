@@ -173,9 +173,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 				var email = contactInfo.Emails.FirstOrDefault() != null ? contactInfo.Emails.First().Email : "";
 				// create filter fields dictionary to check for duplicate contacts by name and email, use JsonProperty name and for nested fields use the full path
-				var fields = new Dictionary<string, object> { { "emails.email", email }, { "firstName", contactInfo.FirstName }, { "lastLame", contactInfo.LastName } };
+				var fields = new Dictionary<string, object> { { "emails.email", email }, { "firstName", contactInfo.FirstName }, { "lastName", contactInfo.LastName } };
 				// get duplicated contacts
-				var duplicatedContacts = await _contactsDAL.SearchContactsByFields(user.IdAccountGroup, user.IdAccount, idAgent, fields, 0, 1, "datecreated", false);
+				var duplicatedContacts = await _contactsDAL.SearchContactsByFields(user.IdAccountGroup, user.IdAccount, idAgent, fields, 0, 1, "dateCreated", false);
 
 				if (duplicatedContacts == null)
 				{
@@ -235,9 +235,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 				var email = dbContactInfo.Emails.FirstOrDefault() != null ? dbContactInfo.Emails.First().Email : "";
 				// create filter fields dictionary to check for duplicate contacts by name and email, use JsonProperty name and for nested fields use the full path
-				var fields = new Dictionary<string, object> { { "emails.email", email }, { "firstname", dbContactInfo.FirstName }, { "lastname", dbContactInfo.LastName } };
+				var fields = new Dictionary<string, object> { { "emails.email", email }, { "firstName", dbContactInfo.FirstName }, { "lastName", dbContactInfo.LastName } };
 				// get duplicated contacts
-				var duplicatedContacts = await _contactsDAL.SearchContactsByFields(user.IdAccountGroup, user.IdAccount, dbContactInfo.IdAgent, fields, 0, 1, "datecreated", false);
+				var duplicatedContacts = await _contactsDAL.SearchContactsByFields(user.IdAccountGroup, user.IdAccount, dbContactInfo.IdAgent, fields, 0, 1, "dateCreated", false);
 
 				if (duplicatedContacts == null)
 				{
