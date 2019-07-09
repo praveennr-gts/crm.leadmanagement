@@ -61,9 +61,8 @@ BEGIN
 		,@ActivityComments = 'Coming Soon Auto Responder Email'
 		,@Subject = 'Thanks For Your Interest'
 		,@Body = @AutoresponderMessage
-		,@BCCAddress = 'gtsautoresponder@gmail.com,praveennrjobs@gmail.com'
+		,@BCCAddress = ''
 END
-
 GO
 
 GRANT EXEC
