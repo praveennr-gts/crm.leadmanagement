@@ -53,27 +53,27 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 
 		Task<IEnumerable<PropertyPurpose>> GetPropertyPurposesAsync();
 
-		Task<DashboardWidgetsConfiguration> GetDashboardWidgetsConfigurationAsync();
+		Task<DashboardWidgetsConfiguration> GetDashboardWidgetsConfigurationAsync(int? idAppUserContext = null);
 
-		Task<WidgetConfiguration> GetLeadSummaryWidgetConfigurationAsync();
+		Task<WidgetConfiguration> GetLeadSummaryWidgetConfigurationAsync(int idWebsite);
 
-		Task<WidgetConfiguration> GetWidgetsStatsConfigurationAsync();
+		Task<WidgetConfiguration> GetWidgetsStatsConfigurationAsync(int idWebsite);
 
-		Task<WidgetConfiguration> GetDuplicatedContactsWidgetConfigurationAsync();
+		Task<WidgetConfiguration> GetDuplicatedContactsWidgetConfigurationAsync(int idWebsite);
 
-		Task<WidgetConfiguration> GetDuplicatedContactsNotificationWidgetConfigurationAsync();
+		Task<WidgetConfiguration> GetDuplicatedContactsNotificationWidgetConfigurationAsync(int idWebsite);
 
-		Task<WidgetConfiguration> GetRecentInquiriesWidgetConfigurationAsync();
+		Task<WidgetConfiguration> GetRecentInquiriesWidgetConfigurationAsync(int idWebsite);
 		
-		Task<WidgetConfiguration> GetSalesPipelineWidgetConfigurationAsync();
+		Task<WidgetConfiguration> GetSalesPipelineWidgetConfigurationAsync(int idWebsite);
 
-		Task<WidgetConfiguration> GetCalendarEventsWidgetConfigurationAsync();
+		Task<WidgetConfiguration> GetCalendarEventsWidgetConfigurationAsync(int idWebsite);
 
-		Task<WidgetConfiguration> GetNewListingsWidgetConfigurationAsync();
+		Task<WidgetConfiguration> GetNewListingsWidgetConfigurationAsync(int idWebsite);
 
-		Task<WidgetConfiguration> GetMarketPulseWidgetConfigurationAsync();
+		Task<WidgetConfiguration> GetMarketPulseWidgetConfigurationAsync(int idWebsite);
 
-		Task<WidgetConfiguration> GetNewsWidgetConfigurationAsync();
+		Task<WidgetConfiguration> GetNewsWidgetConfigurationAsync(int idWebsite);
 
 
 

@@ -426,7 +426,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Configuration
 		}
 
 		[Test]
-		public void Test_GetWidgetsStatsConfigurationAsync()
+		public async Task Test_GetWidgetsStatsConfigurationAsync()
 		{
 			//Arrange
 			var configurationDAL = new Mock<IConfigurationDAL>();
@@ -438,7 +438,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Configuration
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
 
 			//Act
-			var result = configurationBL.GetWidgetsStatsConfigurationAsync();
+			var result = await configurationBL.GetWidgetsStatsConfigurationAsync(It.IsAny<int>());
 
 			//Assert
 			Assert.IsNotNull(result);
@@ -453,20 +453,14 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Configuration
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 			var authorizationManager = new Mock<IAuthorizationManager>();
 			var jsSerializer = new Mock<IJSSerializer>();
-			var dynamicDataProviderFactory = new Mock<IDynamicDataProviderFactory>();
-			var contextGetter = new Mock<IContextGetter>();
-			var contextSetter = new Mock<IContextSetter>();
-			var dynamicDataProvider = new DynamicDataProvider(contextGetter.Object, contextSetter.Object);
-
+						
 			configurationDAL.Setup(dal => dal.GetDashboardWidgetsConfigurationAsyncByIdWebsiteAsync(It.IsAny<int>())).Returns(() => Task.FromResult<DashboardWidgetsConfigurationInfo>(null));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
-			dynamicDataProviderFactory.Setup(factory => factory.CacheDataProvider).Returns(dynamicDataProvider);
-			contextGetter.Setup(getter => getter.GetData(It.IsAny<string>())).Returns(null);
-
-			var configurationBL = new ConfigurationBL(applicationUserProvider.Object, configurationDAL.Object, dynamicDataProviderFactory.Object, jsSerializer.Object, authorizationManager.Object);
+			
+			var configurationBL = new ConfigurationBL(applicationUserProvider.Object, configurationDAL.Object, jsSerializer.Object, authorizationManager.Object);
 
 			//Act
-			var result = await configurationBL.GetDashboardWidgetsConfigurationAsync();
+			var result = await configurationBL.GetDashboardWidgetsConfigurationAsync(It.IsAny<int>());
 
 			//Assert
 			Assert.IsNull(result);
@@ -479,21 +473,15 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Configuration
 			var configurationDAL = new Mock<IConfigurationDAL>();
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 			var authorizationManager = new Mock<IAuthorizationManager>();
-			var jsSerializer = new Mock<IJSSerializer>();
-			var dynamicDataProviderFactory = new Mock<IDynamicDataProviderFactory>();
-			var contextGetter = new Mock<IContextGetter>();
-			var contextSetter = new Mock<IContextSetter>();
-			var dynamicDataProvider = new DynamicDataProvider(contextGetter.Object, contextSetter.Object);
-
+			var jsSerializer = new Mock<IJSSerializer>();			
+			
 			configurationDAL.Setup(dal => dal.GetDashboardWidgetsConfigurationAsyncByIdWebsiteAsync(It.IsAny<int>())).Returns(() => Task.FromResult(new DashboardWidgetsConfigurationInfo()));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
-			dynamicDataProviderFactory.Setup(factory => factory.CacheDataProvider).Returns(dynamicDataProvider);
-			contextGetter.Setup(getter => getter.GetData(It.IsAny<string>())).Returns(null);
-
-			var configurationBL = new ConfigurationBL(applicationUserProvider.Object, configurationDAL.Object, dynamicDataProviderFactory.Object, jsSerializer.Object, authorizationManager.Object);
+			
+			var configurationBL = new ConfigurationBL(applicationUserProvider.Object, configurationDAL.Object, jsSerializer.Object, authorizationManager.Object);
 
 			//Act
-			var result = await configurationBL.GetDashboardWidgetsConfigurationAsync();
+			var result = await configurationBL.GetDashboardWidgetsConfigurationAsync(It.IsAny<int>());
 
 			//Assert
 			Assert.IsNull(result);
@@ -507,14 +495,11 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Configuration
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 			var authorizationManager = new Mock<IAuthorizationManager>();
 			var jsSerializer = new Mock<IJSSerializer>();
-			var dynamicDataProviderFactory = new Mock<IDynamicDataProviderFactory>();
-			var contextGetter = new Mock<IContextGetter>();
-			var contextSetter = new Mock<IContextSetter>();
-			var dynamicDataProvider = new DynamicDataProvider(contextGetter.Object, contextSetter.Object);
+			
 
 			configurationDAL.Setup(dal => dal.GetDashboardWidgetsConfigurationAsyncByIdWebsiteAsync(It.IsAny<int>())).Returns(() => Task.FromResult(new DashboardWidgetsConfigurationInfo { Json = "test" }));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
-			dynamicDataProviderFactory.Setup(factory => factory.CacheDataProvider).Returns(dynamicDataProvider);
+			
 			authorizationManager.Setup(manager => manager.IsUserAuthorized(It.IsAny<IEnumerable<string>>(), It.IsAny<int>())).Returns(false);
 			jsSerializer.Setup(serializer => serializer.Deserialize<Entities.Configuration.DashboardWidgetsConfiguration>(It.IsAny<string>()))
 				.Returns(new Entities.Configuration.DashboardWidgetsConfiguration
@@ -524,51 +509,24 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Configuration
 						new Entities.Configuration.DashboardWidgetConfig
 						{
 							Permissions = new string[]{ "somepermissions" }
-						}
-						
+						}						
 
 					}
 					
 
 				});
-			dynamicDataProviderFactory.Setup(factory => factory.CacheDataProvider).Returns(dynamicDataProvider);
-			contextGetter.Setup(getter => getter.GetData(It.IsAny<string>())).Returns(null);			
+						
 
-			var configurationBL = new ConfigurationBL(applicationUserProvider.Object, configurationDAL.Object, dynamicDataProviderFactory.Object, jsSerializer.Object, authorizationManager.Object);
+			var configurationBL = new ConfigurationBL(applicationUserProvider.Object, configurationDAL.Object, jsSerializer.Object, authorizationManager.Object);
 
 			//Act
-			var result = await configurationBL.GetDashboardWidgetsConfigurationAsync();
+			var result = await configurationBL.GetDashboardWidgetsConfigurationAsync(It.IsAny<int>());
 
 			//Assert
 			Assert.IsEmpty(result.Widgets);			
 		}
 
-		[Test]
-		public async Task Test_GetDashboardWidgetsConfigurationAsync_Return_Cached_Version()
-		{
-			//Arrange
-			var configurationDAL = new Mock<IConfigurationDAL>();
-			var applicationUserProvider = new Mock<IApplicationUserProvider>();
-			var authorizationManager = new Mock<IAuthorizationManager>();
-			var jsSerializer = new Mock<IJSSerializer>();
-			var dynamicDataProviderFactory = new Mock<IDynamicDataProviderFactory>();
-			var contextGetter = new Mock<IContextGetter>();
-			var contextSetter = new Mock<IContextSetter>();
-			var dynamicDataProvider = new DynamicDataProvider(contextGetter.Object, contextSetter.Object);
-
-			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
-			dynamicDataProviderFactory.Setup(factory => factory.CacheDataProvider).Returns(dynamicDataProvider);
-			contextGetter.Setup(getter => getter.GetData(It.IsAny<string>())).Returns(new DashboardWidgetsConfiguration());
-
-			var configurationBL = new ConfigurationBL(applicationUserProvider.Object, configurationDAL.Object, dynamicDataProviderFactory.Object, jsSerializer.Object, authorizationManager.Object);
-
-			//Act
-			var result = await configurationBL.GetDashboardWidgetsConfigurationAsync();
-
-			//Assert
-			Assert.IsNotNull(result);
-		}
-
+		
 		[Test]
 		public void Test_GetLeadSummaryConfigurationAsync()
 		{
@@ -582,7 +540,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Configuration
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
 
 			//Act
-			var result = configurationBL.GetLeadSummaryWidgetConfigurationAsync();
+			var result = configurationBL.GetLeadSummaryWidgetConfigurationAsync(It.IsAny<int>());
 
 			//Assert
 			Assert.IsNotNull(result);
@@ -601,7 +559,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Configuration
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
 
 			//Act
-			var result = configurationBL.GetDuplicatedContactsWidgetConfigurationAsync();
+			var result = configurationBL.GetDuplicatedContactsWidgetConfigurationAsync(It.IsAny<int>());
 
 			//Assert
 			Assert.IsNotNull(result);
@@ -620,7 +578,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Configuration
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
 
 			//Act
-			var result = configurationBL.GetDuplicatedContactsNotificationWidgetConfigurationAsync();
+			var result = configurationBL.GetDuplicatedContactsNotificationWidgetConfigurationAsync(It.IsAny<int>());
 
 			//Assert
 			Assert.IsNotNull(result);
@@ -639,7 +597,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Configuration
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
 
 			//Act
-			var result = configurationBL.GetRecentInquiriesWidgetConfigurationAsync();
+			var result = configurationBL.GetRecentInquiriesWidgetConfigurationAsync(It.IsAny<int>());
 
 			//Assert
 			Assert.IsNotNull(result);
@@ -658,7 +616,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Configuration
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
 
 			//Act
-			var result = configurationBL.GetSalesPipelineWidgetConfigurationAsync();
+			var result = configurationBL.GetSalesPipelineWidgetConfigurationAsync(It.IsAny<int>());
 
 			//Assert
 			Assert.IsNotNull(result);
@@ -677,7 +635,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Configuration
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
 
 			//Act
-			var result = configurationBL.GetCalendarEventsWidgetConfigurationAsync();
+			var result = configurationBL.GetCalendarEventsWidgetConfigurationAsync(It.IsAny<int>());
 
 			//Assert
 			Assert.IsNotNull(result);
@@ -696,7 +654,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Configuration
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
 
 			//Act
-			var result = configurationBL.GetNewListingsWidgetConfigurationAsync();
+			var result = configurationBL.GetNewListingsWidgetConfigurationAsync(It.IsAny<int>());
 
 			//Assert
 			Assert.IsNotNull(result);
@@ -715,7 +673,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Configuration
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
 
 			//Act
-			var result = configurationBL.GetMarketPulseWidgetConfigurationAsync();
+			var result = configurationBL.GetMarketPulseWidgetConfigurationAsync(It.IsAny<int>());
 
 			//Assert
 			Assert.IsNotNull(result);
@@ -734,7 +692,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Configuration
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
 
 			//Act
-			var result = configurationBL.GetNewsWidgetConfigurationAsync();
+			var result = configurationBL.GetNewsWidgetConfigurationAsync(It.IsAny<int>());
 
 			//Assert
 			Assert.IsNotNull(result);

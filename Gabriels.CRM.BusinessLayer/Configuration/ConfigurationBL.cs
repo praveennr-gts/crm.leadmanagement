@@ -19,21 +19,17 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 	{
 		private readonly IApplicationUserProvider _applicationUserProvider;
 		private readonly IConfigurationDAL _configurationDAL;
-		private readonly IJSSerializer _jsSerializer;
-		private readonly IDynamicDataProviderFactory _dynamicDataProviderFactory;
+		private readonly IJSSerializer _jsSerializer;		
 		private readonly IAuthorizationManager _authorizationManager;
-
-		private const string dashboardWidgetsConfigurationCacheKeyFormat = "dashboardWidgetsConfig_idwebsite_{0}";
 
 		public ConfigurationBL(IConfigurationDAL configurationDAL)
 		{
 			_configurationDAL = configurationDAL;
 		}
-		public ConfigurationBL(IApplicationUserProvider applicationUserProvider, IConfigurationDAL configurationDAL, IDynamicDataProviderFactory dynamicDataProviderFactory, IJSSerializer jsSerializer, IAuthorizationManager authorizationManager)
+		public ConfigurationBL(IApplicationUserProvider applicationUserProvider, IConfigurationDAL configurationDAL, IJSSerializer jsSerializer, IAuthorizationManager authorizationManager)
+			: this(configurationDAL)
 		{
 			_applicationUserProvider = applicationUserProvider;
-			_configurationDAL = configurationDAL;
-			_dynamicDataProviderFactory = dynamicDataProviderFactory;
 			_jsSerializer = jsSerializer;
 			_authorizationManager = authorizationManager;
 		}
@@ -219,131 +215,102 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 			return Mapper.Map<IEnumerable<PropertyPurpose>>(result);
 		}
 
-		public async Task<DashboardWidgetsConfiguration> GetDashboardWidgetsConfigurationAsync()
+		public async Task<DashboardWidgetsConfiguration> GetDashboardWidgetsConfigurationAsync(int? idAppUserContext = null)
 		{
-			var appUser = _applicationUserProvider.GetApplicationUser();
-			var idWebsite = appUser.Website.IdWebsite;
-
-
-			var dashboardWidgetsConfigurationCacheKey = string.Format(dashboardWidgetsConfigurationCacheKeyFormat, _applicationUserProvider.GetApplicationUser().Website.IdWebsite);
-
-			var dashboardWidgetsConfiguration = (DashboardWidgetsConfiguration)_dynamicDataProviderFactory.CacheDataProvider[dashboardWidgetsConfigurationCacheKey];
-
-			if (dashboardWidgetsConfiguration != null) return dashboardWidgetsConfiguration;
+			var idWebsite = _applicationUserProvider.GetApplicationUser().Website.IdWebsite;
 
 			var dashboardWidgetsConfigurationInfo = await _configurationDAL.GetDashboardWidgetsConfigurationAsyncByIdWebsiteAsync(idWebsite);
 
 			if (dashboardWidgetsConfigurationInfo == null || string.IsNullOrEmpty(dashboardWidgetsConfigurationInfo.Json)) return null;
 
-			dashboardWidgetsConfiguration = _jsSerializer.Deserialize<DashboardWidgetsConfiguration>(dashboardWidgetsConfigurationInfo.Json);
+			var dashboardWidgetsConfiguration = _jsSerializer.Deserialize<DashboardWidgetsConfiguration>(dashboardWidgetsConfigurationInfo.Json);
 
 			if (dashboardWidgetsConfiguration.Widgets != null)
 			{
 				var widgets = dashboardWidgetsConfiguration.Widgets.ToList();
-				widgets.RemoveAll(widget => (widget.Permissions != null && widget.Permissions.Any() && !_authorizationManager.IsUserAuthorized(widget.Permissions)) || (!String.IsNullOrEmpty(widget.FeatureFlag) && !IsConfigurationFeatureEnabled(widget.FeatureFlag)));
+				widgets.RemoveAll(widget => (widget.Permissions != null && widget.Permissions.Any() && !_authorizationManager.IsUserAuthorized(widget.Permissions, idAppUserContext)) || (!String.IsNullOrEmpty(widget.FeatureFlag) && !IsConfigurationFeatureEnabled(widget.FeatureFlag)));
 				dashboardWidgetsConfiguration.Widgets = widgets;
 
 			}
-
-			_dynamicDataProviderFactory.CacheDataProvider[dashboardWidgetsConfigurationCacheKey] = dashboardWidgetsConfiguration;
-
 			return dashboardWidgetsConfiguration;
 
 		}
 		
-		public async Task<WidgetConfiguration> GetLeadSummaryWidgetConfigurationAsync()
+		public async Task<WidgetConfiguration> GetLeadSummaryWidgetConfigurationAsync(int idWebsite)
 		{
-			var idWebsite = _applicationUserProvider.GetApplicationUser().Website.IdWebsite;
-
+			
 			var result = await _configurationDAL.GetLeadSummaryWidgetConfigurationAsync(idWebsite);
 
 			return Mapper.Map<WidgetConfiguration>(result);
 
 		}
 
-		public async Task<WidgetConfiguration> GetWidgetsStatsConfigurationAsync()
+		public async Task<WidgetConfiguration> GetWidgetsStatsConfigurationAsync(int idWebsite)
 		{
-			var idWebsite = _applicationUserProvider.GetApplicationUser().Website.IdWebsite;
-
 			var result = await _configurationDAL.GetWidgetsStatsConfigurationByIdWebsiteAsync(idWebsite);
 
 			return Mapper.Map<WidgetConfiguration>(result);
 		}
 
-		public async Task<WidgetConfiguration> GetDuplicatedContactsWidgetConfigurationAsync()
+		public async Task<WidgetConfiguration> GetDuplicatedContactsWidgetConfigurationAsync(int idWebsite)
 		{
-			var idWebsite = _applicationUserProvider.GetApplicationUser().Website.IdWebsite;
-
 			var result = await _configurationDAL.GetDuplicatedContactsWidgetConfigurationAsync(idWebsite);
 
 			return Mapper.Map<WidgetConfiguration>(result);
 
 		}
 
-		public async Task<WidgetConfiguration> GetDuplicatedContactsNotificationWidgetConfigurationAsync()
+		public async Task<WidgetConfiguration> GetDuplicatedContactsNotificationWidgetConfigurationAsync(int idWebsite)
 		{
-			var idWebsite = _applicationUserProvider.GetApplicationUser().Website.IdWebsite;
-
 			var result = await _configurationDAL.GetDuplicatedContactsNotificationWidgetConfigurationAsync(idWebsite);
 
 			return Mapper.Map<WidgetConfiguration>(result);
 
 		}
 		
-		public async Task<WidgetConfiguration> GetRecentInquiriesWidgetConfigurationAsync()
+		public async Task<WidgetConfiguration> GetRecentInquiriesWidgetConfigurationAsync(int idWebsite)
 		{
-			var idWebsite = _applicationUserProvider.GetApplicationUser().Website.IdWebsite;
-
 			var result = await _configurationDAL.GetRecentInquiriesWidgetConfigurationAsync(idWebsite);
 
 			return Mapper.Map<WidgetConfiguration>(result);
 
 		}
 
-		public async Task<WidgetConfiguration> GetSalesPipelineWidgetConfigurationAsync()
+		public async Task<WidgetConfiguration> GetSalesPipelineWidgetConfigurationAsync(int idWebsite)
 		{
-			var idWebsite = _applicationUserProvider.GetApplicationUser().Website.IdWebsite;
-
 			var result = await _configurationDAL.GetSalesPipelineWidgetConfigurationAsync(idWebsite);
 
 			return Mapper.Map<WidgetConfiguration>(result);
 
 		}
 
-		public async Task<WidgetConfiguration> GetCalendarEventsWidgetConfigurationAsync()
+		public async Task<WidgetConfiguration> GetCalendarEventsWidgetConfigurationAsync(int idWebsite)
 		{
-			var idWebsite = _applicationUserProvider.GetApplicationUser().Website.IdWebsite;
-
+			
 			var result = await _configurationDAL.GetCalendarEventsWidgetConfigurationAsync(idWebsite);
 
 			return Mapper.Map<WidgetConfiguration>(result);
 
 		}
 
-		public async Task<WidgetConfiguration> GetNewListingsWidgetConfigurationAsync()
+		public async Task<WidgetConfiguration> GetNewListingsWidgetConfigurationAsync(int idWebsite)
 		{
-			var idWebsite = _applicationUserProvider.GetApplicationUser().Website.IdWebsite;
-
 			var result = await _configurationDAL.GetNewListingsWidgetConfigurationAsync(idWebsite);
 
 			return Mapper.Map<WidgetConfiguration>(result);
 
 		}
 
-		public async Task<WidgetConfiguration> GetMarketPulseWidgetConfigurationAsync()
+		public async Task<WidgetConfiguration> GetMarketPulseWidgetConfigurationAsync(int idWebsite)
 		{
-			var idWebsite = _applicationUserProvider.GetApplicationUser().Website.IdWebsite;
-
 			var result = await _configurationDAL.GetMarketPulseWidgetConfigurationAsync(idWebsite);
 
 			return Mapper.Map<WidgetConfiguration>(result);
 
 		}
 
-		public async Task<WidgetConfiguration> GetNewsWidgetConfigurationAsync()
+		public async Task<WidgetConfiguration> GetNewsWidgetConfigurationAsync(int idWebsite)
 		{
-			var idWebsite = _applicationUserProvider.GetApplicationUser().Website.IdWebsite;
-
 			var result = await _configurationDAL.GetNewsWidgetConfigurationAsync(idWebsite);
 
 			return Mapper.Map<WidgetConfiguration>(result);

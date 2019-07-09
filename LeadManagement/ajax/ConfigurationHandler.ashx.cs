@@ -152,7 +152,7 @@ namespace LeadManagement.ajax
 				case GetDashboardWidgetsConfiguration:
 					{
 						var result = ShouldMockData ? Builder<DashboardWidgetsConfiguration>.CreateNew().Build()
-															: await ConfigurationBL.GetDashboardWidgetsConfigurationAsync();
+															: await ConfigurationBL.GetDashboardWidgetsConfigurationAsync(user.CurrentContext.IdAppUserContext);
 						return new ProcessActionResult
 						{
 							Status = true,
@@ -165,7 +165,7 @@ namespace LeadManagement.ajax
 				case GetLeadSummaryConfiguration:
 					{
 						var result = ShouldMockData ? Builder<WidgetConfiguration>.CreateNew().Build()
-															: await ConfigurationBL.GetLeadSummaryWidgetConfigurationAsync();
+															: await ConfigurationBL.GetLeadSummaryWidgetConfigurationAsync(user.Website.IdWebsite);
 						return new ProcessActionResult
 						{
 							Status = true,
@@ -178,7 +178,7 @@ namespace LeadManagement.ajax
 				case GetWidgetsStatsConfiguration:
 					{
 						var result = ShouldMockData ? Builder<WidgetConfiguration>.CreateNew().Build()
-													: await ConfigurationBL.GetWidgetsStatsConfigurationAsync();
+													: await ConfigurationBL.GetWidgetsStatsConfigurationAsync(user.Website.IdWebsite);
 						return new ProcessActionResult
 						{
 							Status = true,
@@ -191,7 +191,7 @@ namespace LeadManagement.ajax
 				case GetDuplicatedContactsWidgetConfiguration:
 					{
 						var result = ShouldMockData ? Builder<WidgetConfiguration>.CreateNew().Build()
-													: await ConfigurationBL.GetDuplicatedContactsWidgetConfigurationAsync();
+													: await ConfigurationBL.GetDuplicatedContactsWidgetConfigurationAsync(user.Website.IdWebsite);
 						return new ProcessActionResult
 						{
 							Status = true,
@@ -204,7 +204,7 @@ namespace LeadManagement.ajax
 				case GetDuplicatedContactsNotificationWidgetConfiguration:
 					{
 						var result = ShouldMockData ? Builder<WidgetConfiguration>.CreateNew().Build()
-															: await ConfigurationBL.GetDuplicatedContactsNotificationWidgetConfigurationAsync();
+															: await ConfigurationBL.GetDuplicatedContactsNotificationWidgetConfigurationAsync(user.Website.IdWebsite);
 						return new ProcessActionResult
 						{
 							Status = true,
@@ -217,7 +217,7 @@ namespace LeadManagement.ajax
 				case GetRecentInquiriesWidgetConfiguration:
 					{
 						var result = ShouldMockData ? Builder<WidgetConfiguration>.CreateNew().Build()
-															: await ConfigurationBL.GetRecentInquiriesWidgetConfigurationAsync();
+															: await ConfigurationBL.GetRecentInquiriesWidgetConfigurationAsync(user.Website.IdWebsite);
 						return new ProcessActionResult
 						{
 							Status = true,
@@ -230,7 +230,7 @@ namespace LeadManagement.ajax
 				case GetSalesPipelineWidgetConfiguration:
 					{
 						var result = ShouldMockData ? Builder<WidgetConfiguration>.CreateNew().Build()
-															: await ConfigurationBL.GetSalesPipelineWidgetConfigurationAsync();
+															: await ConfigurationBL.GetSalesPipelineWidgetConfigurationAsync(user.Website.IdWebsite);
 						return new ProcessActionResult
 						{
 							Status = true,
@@ -243,7 +243,7 @@ namespace LeadManagement.ajax
 				case GetCalendarEventsWidgetConfiguration:
 					{
 						var result = ShouldMockData ? Builder<WidgetConfiguration>.CreateNew().Build()
-															: await ConfigurationBL.GetCalendarEventsWidgetConfigurationAsync();
+															: await ConfigurationBL.GetCalendarEventsWidgetConfigurationAsync(user.Website.IdWebsite);
 						return new ProcessActionResult
 						{
 							Status = true,
@@ -256,7 +256,7 @@ namespace LeadManagement.ajax
 				case GetNewListingsWidgetConfiguration:
 					{
 						var result = ShouldMockData ? Builder<WidgetConfiguration>.CreateNew().Build()
-															: await ConfigurationBL.GetNewListingsWidgetConfigurationAsync();
+															: await ConfigurationBL.GetNewListingsWidgetConfigurationAsync(user.Website.IdWebsite);
 						return new ProcessActionResult
 						{
 							Status = true,
@@ -269,7 +269,7 @@ namespace LeadManagement.ajax
 				case GetMarketPulseWidgetConfiguration:
 					{
 						var result = ShouldMockData ? Builder<WidgetConfiguration>.CreateNew().Build()
-															: await ConfigurationBL.GetMarketPulseWidgetConfigurationAsync();
+															: await ConfigurationBL.GetMarketPulseWidgetConfigurationAsync(user.Website.IdWebsite);
 						return new ProcessActionResult
 						{
 							Status = true,
@@ -282,7 +282,7 @@ namespace LeadManagement.ajax
 				case GetNewsWidgetConfiguration:
 					{
 						var result = ShouldMockData ? Builder<WidgetConfiguration>.CreateNew().Build()
-															: await ConfigurationBL.GetNewsWidgetConfigurationAsync();
+															: await ConfigurationBL.GetNewsWidgetConfigurationAsync(user.Website.IdWebsite);
 						return new ProcessActionResult
 						{
 							Status = true,
