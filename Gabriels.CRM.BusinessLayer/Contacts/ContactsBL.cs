@@ -1230,11 +1230,10 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 		}
 		
-		public async Task<WidgetsStats> GetWidgetsStatsAsync()
+		public async Task<WidgetsStats> GetWidgetsStatsAsync(int idAppUser)
 		{
-			var user = _applicationUserProvider.GetApplicationUser();
-
-			var result = await _contactsDAL.GetWidgetsStatsByIdAppUserAsync(user.IdAppUser);
+			
+			var result = await _contactsDAL.GetWidgetsStatsByIdAppUserAsync(idAppUser);
 
 			return Mapper.Map<WidgetsStats>(result);
 		}

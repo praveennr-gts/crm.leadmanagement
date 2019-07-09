@@ -191,7 +191,7 @@ namespace LeadManagement.ajax
 				case GetWidgetsStatsInfo:
 					{
 						var result = ShouldMockData ? Builder<WidgetsStats>.CreateNew().Build()
-													 : await ContactsBL.GetWidgetsStatsAsync();
+													 : await ContactsBL.GetWidgetsStatsAsync(user.IdAppUser);
 						return new ProcessActionResult
 						{
 							Status = true,

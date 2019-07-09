@@ -1623,7 +1623,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 				configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object, dxServiceProxyBL.Object);
 
 			//Act
-			var result = await contactsBL.GetWidgetsStatsAsync();
+			var result = await contactsBL.GetWidgetsStatsAsync(It.IsAny<int>());
 
 			//Assert
 			Assert.IsNotNull(result);
