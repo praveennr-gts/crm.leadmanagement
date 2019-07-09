@@ -50,6 +50,14 @@ BEGIN
 		,@clientname VARCHAR(MAX)
 		,@ClientPlatformCount INT = 1
 		,@IdActivityTypeCallPartnerCheckIn INT
+		
+		
+	
+	
+	IF ISNULL(@IdContact,0)<=0		
+	SELECT @IdContact=IdContact		
+	FROM Lead WITH(NOLOCK)		
+	WHERE IdLead=@IdLead
 
 	------------------------------------------------------------------------------------------------------
 	-- Get IdLead
@@ -98,9 +106,9 @@ BEGIN
 				AND IdAccount = @IdAccount
 
 		IF @CurrentStatus = (
-				SELECT IdLeadStatus
-				FROM LeadStatus WITH (NOLOCK)
-				WHERE NAME = 'Customer - Both'
+				SELECT TOP 1 IdLeadStatus
+				FROM Configuration_LeadStatus WITH (NOLOCK)
+				WHERE [Name] = 'Customer - Both'
 				)
 			SET @ClientPlatformCount = 2
 
@@ -553,8 +561,8 @@ BEGIN
 				BEGIN
 					DECLARE @LeadStatusName VARCHAR(200)
 
-					SELECT @LeadStatusName = NAME
-					FROM dbo.LeadStatus
+					SELECT TOP 1 @LeadStatusName = [Name]
+					FROM dbo.Configuration_LeadStatus WITH(NOLOCK)
 					WHERE IdLeadStatus = @IdLeadStatus
 
 					UPDATE dbo.Lead

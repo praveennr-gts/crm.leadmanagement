@@ -18,6 +18,7 @@ using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 using Gabriels.CRM.DataAccessLayerContracts.Account;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts;
+using Gabriels.CRM.DataAccessLayerContracts.Contacts.Getters;
 using Gabriels.CRM.DataAccessLayerContracts.Listings;
 using Moq;
 using NUnit.Framework;
@@ -1598,7 +1599,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			//Assert
 			Assert.IsNotNull(result);
 		}
-
+		
 		[Test]
 		public async Task Test_GetWidgetsStatsAsync()
 		{
@@ -1628,7 +1629,23 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			Assert.IsNotNull(result);
 		}
 
+		public async Task Test_GetLeadSuggestAsync()
+		{
+			//Arrange
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			var leadSuggestResultGetter = new Mock<ILeadSuggestResultGetter>();
 
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
+				.Returns(new ApplicationUser { Website = new Website() });
 
+			var leadSuggestBL = new LeadSuggestBL(applicationUserProvider.Object, leadSuggestResultGetter.Object);
+
+			//Act
+			var result = await leadSuggestBL.GetLeadSuggestAsync(It.IsAny<string>(), It.IsAny<int>());
+
+			//Assert
+			Assert.IsNotNull(result);
+
+		}
 	}
 }

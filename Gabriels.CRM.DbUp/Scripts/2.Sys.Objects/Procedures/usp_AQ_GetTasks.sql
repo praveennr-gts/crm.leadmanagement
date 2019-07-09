@@ -22,6 +22,7 @@ BEGIN
 		,@IdAccount INT
 		,@IdAgent VARCHAR(30)
 		,@RecordType INT
+		,@IdWebsite INT
 
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
@@ -29,6 +30,11 @@ BEGIN
 		,@RecordType = RecordType
 	FROM AppUser
 	WHERE IdAppUser = @IdAppUser
+
+	SELECT @IdWebsite = IdWebsite
+	FROM Cache_ParentAccounts WITH (NOLOCK)
+	WHERE IdAccountGroup = @IdAccountGroup
+		AND IdAccount = @IdAccount
 
 	IF @IdDocumentType = 1
 	BEGIN
@@ -51,7 +57,8 @@ BEGIN
 			AND d.IdAccount = e.IdAccount
 		LEFT JOIN vw_Admin_Accounts_LocationInfo f ON d.IdAccountGroup = f.IdAccountGroup
 			AND d.IdAccount = f.IdAccount
-		WHERE (
+		WHERE a.IdWebsite = @IdWebsite
+			AND (
 				a.CreatedBy = @IdAppUser
 				OR a.Assignee = @IdAppUser
 				OR (a.Reporter = @IdAppUser)
@@ -101,7 +108,8 @@ BEGIN
 			AND d.IdAccount = e.IdAccount
 		LEFT JOIN vw_Admin_Accounts_LocationInfo f ON d.IdAccountGroup = f.IdAccountGroup
 			AND d.IdAccount = f.IdAccount
-		WHERE (
+		WHERE a.IdWebsite = @IdWebsite
+			AND (
 				a.CreatedBy = @IdAppUser
 				OR a.Assignee = @IdAppUser
 				OR (a.Reporter = @IdAppUser)

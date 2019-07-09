@@ -2,7 +2,7 @@
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.DataAccessLayer.Base;
-using Gabriels.CRM.DataAccessLayer.Contacts.Search;
+using Gabriels.CRM.DataAccessLayer.Contacts.Metas;
 using Gabriels.CRM.DataAccessLayer.Entities.Calendar;
 using Gabriels.CRM.DataAccessLayer.Entities.Campaigns;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
@@ -30,8 +30,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 		private IContactSortFieldProvider _contactSortFieldProvider;
 		private IContactSearchFilterProvider _contactSearchFilterProvider;
 
-		public ContactsDAL(ISqlConfigurationProvider sqlConfigurationProvider, IQueryStatsMessageProvider queryStatsMessageProvider, IElasticSearchConfigurationProvider elasticSearchConfigurationProvider, IContactSortFieldProvider contactSortFieldProvider, IContactSearchFilterProvider contactSearchFilterProvider)
-			: base(sqlConfigurationProvider, queryStatsMessageProvider, elasticSearchConfigurationProvider)
+		public ContactsDAL(ISqlConfigurationProvider sqlConfigurationProvider, IQueryStatsMessageProvider queryStatsMessageProvider, IElasticSearchClientProvider elasticSearchClientProvider, IElasticSearchConfigurationProvider elasticSearchConfigurationProvider, IContactSortFieldProvider contactSortFieldProvider, IContactSearchFilterProvider contactSearchFilterProvider)
+			: base(sqlConfigurationProvider, queryStatsMessageProvider, elasticSearchClientProvider, elasticSearchConfigurationProvider)
 		{
 			_contactSortFieldProvider = contactSortFieldProvider;
 			_contactSearchFilterProvider = contactSearchFilterProvider;
@@ -368,7 +368,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				var searchDescriptor = new SearchDescriptor<ContactESInfo>().From(recordsFrom).Size(size.HasValue ? size : 10)
 										   .Query(query => queryContainer).Sort(sort => sort.Field(field => fieldSort));
 
-				var elasticClient = GetElasticClient();
+				var elasticClient = ElasticSearchClientProvider.GetClient();
 
 				var result = await elasticClient.SearchAsync<ContactESInfo>(search => searchDescriptor);
 
@@ -397,7 +397,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				   .Query(query =>
 				   _contactSearchFilterProvider.GetIdContactsFilter(idContacts));
 
-				var elasticClient = GetElasticClient();
+				var elasticClient = ElasticSearchClientProvider.GetClient();
 
 				var result = await elasticClient.SearchAsync<ContactESInfo>(search => searchDescriptor);
 
@@ -449,7 +449,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 										)
 										.Query(query => queryContainer).Sort(sort => sort.Field(field => fieldSort));
 
-				var elasticClient = GetElasticClient();
+				var elasticClient = ElasticSearchClientProvider.GetClient();
 
 				var result = await elasticClient.SearchAsync<ContactESInfo>(search => searchDescriptor);
 
@@ -501,7 +501,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 										)
 										.Query(query => queryContainer).Sort(sort => sort.Field(field => fieldSort));
 
-				var elasticClient = GetElasticClient();
+				var elasticClient = ElasticSearchClientProvider.GetClient();
 
 				var result = await elasticClient.SearchAsync<ContactESInfo>(search => searchDescriptor);
 
@@ -529,7 +529,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 		{
 			try
 			{
-				var queryContainer = _contactSearchFilterProvider.GetAccountFilter(idAccountGroup, idAccount) &&
+				var queryContainer = _contactSearchFilterProvider.GetIdAccountGroupFilter(idAccountGroup) && _contactSearchFilterProvider.GetIdAccountFilter(idAccount) &&
 									   _contactSearchFilterProvider.GetRequiredAgentFilter(idAgent);
 
 				var fieldsQueryContainer = new QueryContainer();
@@ -545,7 +545,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				var searchDescriptor = new SearchDescriptor<ContactESInfo>().From(recordsFrom).Size(size.HasValue ? size : 15)
 										.Query(query => queryContainer).Sort(sort => sort.Field(field => fieldSort));
 
-				var elasticClient = GetElasticClient();
+				var elasticClient = ElasticSearchClientProvider.GetClient();
 
 				var result = await elasticClient.SearchAsync<ContactESInfo>(search => searchDescriptor);
 

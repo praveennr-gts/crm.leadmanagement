@@ -101,7 +101,7 @@ namespace LeadManagement.ajax
 				case GeLeadStatusesAction:
 					{
 						var result = ShouldMockData ? Builder<LeadStatus>.CreateListOfSize(2).Build()
-															: await ConfigurationBL.GetLeadStatusesAsync(user.IdAccountGroup, user.IdAccount);
+															: await ConfigurationBL.GetLeadStatusesAsync(user.IdAppUser);
 
 						return new ProcessActionResult
 						{

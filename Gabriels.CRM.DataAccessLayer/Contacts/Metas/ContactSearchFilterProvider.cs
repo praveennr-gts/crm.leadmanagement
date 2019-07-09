@@ -7,7 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
+namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 {
 	class ContactSearchFilterProvider : IContactSearchFilterProvider
 	{
@@ -31,11 +31,28 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
 			return result;
 		}
 
+		public QueryContainer GetIdAccountGroupFilter(int idAccountGroup)
+		{
+			return new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.IdAccountGroup).Value(idAccountGroup));
+		}
+
+		public QueryContainer GetIdAccountFilter(int idAccount)
+		{
+			return new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.IdAccount).Value(idAccount));
+		}
+
 		public QueryContainer GetRequiredAgentFilter(string idAgent)
 		{
 			return !string.IsNullOrEmpty(idAgent)
 									? new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.IdAgent).Value(idAgent))
 									: new QueryContainerDescriptor<ContactESInfo>().Exists(exists => exists.Field(field => field.IdAgent));
+		}
+
+		public QueryContainer GetAgentFilter(string idAgent)
+		{
+			if (string.IsNullOrEmpty(idAgent)) return null;
+
+			return GetAgentFilter(new[] { idAgent });
 		}
 
 		public QueryContainer GetAgentFilter(IEnumerable<string> idAgents)
@@ -46,52 +63,52 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
 		}
 
 		public QueryContainer GetAgentFilter(int? idAppUserAgent, string idAgent, bool allowAccessAgentContacts, bool allowAccessBrokerContacts, IEnumerable<ContactTagInfo> sharedContactTagInfoCollection, bool enableAgentContactGroup)
-        {
-            QueryContainer result = null;
+		{
+			QueryContainer result = null;
 
-            var agentFilter = !string.IsNullOrEmpty(idAgent)
-                                    ? new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.IdAgent).Value(idAgent))
-                                    : !new QueryContainerDescriptor<ContactESInfo>().Exists(exists => exists.Field(field => field.IdAgent));
+			var agentFilter = !string.IsNullOrEmpty(idAgent)
+									? new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.IdAgent).Value(idAgent))
+									: !new QueryContainerDescriptor<ContactESInfo>().Exists(exists => exists.Field(field => field.IdAgent));
 
-            if (!allowAccessAgentContacts && idAgent == null && allowAccessAgentContacts)
-            {
-                return result;
-            }
+			if (!allowAccessAgentContacts && idAgent == null && allowAccessAgentContacts)
+			{
+				return result;
+			}
 
-            if (!allowAccessBrokerContacts)
-            {
-                var sharedFilter = new QueryContainerDescriptor<ContactESInfo>().Terms(term => term.Field(field => field.Tags)
-                                                                                                   .Terms(sharedContactTagInfoCollection.ToList().ConvertAll(item => item.Key)));
-                if (idAgent == null)
-                {
-                    if (!allowAccessAgentContacts)
-                    {
-                        result = sharedFilter || new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.Lead.Flag)
-                                                                                                                .Value(_companyLeadFlagProvider.Value));
-                    }
-                }
-                else
-                {
-                    result = sharedFilter || agentFilter;
-                }
+			if (!allowAccessBrokerContacts)
+			{
+				var sharedFilter = new QueryContainerDescriptor<ContactESInfo>().Terms(term => term.Field(field => field.Tags)
+																								   .Terms(sharedContactTagInfoCollection.ToList().ConvertAll(item => item.Key)));
+				if (idAgent == null)
+				{
+					if (!allowAccessAgentContacts)
+					{
+						result = sharedFilter || new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.Lead.Flag)
+																												.Value(_companyLeadFlagProvider.Value));
+					}
+				}
+				else
+				{
+					result = sharedFilter || agentFilter;
+				}
 
-                if (idAppUserAgent.HasValue)
-                {
-                    var consultantFilter = new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.IdAppUserConsultant)
-                                                                                                          .Value(idAppUserAgent.Value));
-                    result = result || consultantFilter;
-                }
-            }
+				if (idAppUserAgent.HasValue)
+				{
+					var consultantFilter = new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.IdAppUserConsultant)
+																										  .Value(idAppUserAgent.Value));
+					result = result || consultantFilter;
+				}
+			}
 
-            if (!enableAgentContactGroup && idAgent != null)
-            {
-                result = result && agentFilter;
-            }
+			if (!enableAgentContactGroup && idAgent != null)
+			{
+				result = result && agentFilter;
+			}
 
-            return result;
-        }
+			return result;
+		}
 
-        public QueryContainer GetSecondaryOwnerFilter(int idAccountGroup, int idAccount, string idAgent)
+		public QueryContainer GetSecondaryOwnerFilter(int idAccountGroup, int idAccount, string idAgent)
 		{
 			var result = new QueryContainerDescriptor<ContactESInfo>().Nested(
 							nested => nested.Path(path => path.SecondaryOwners)
@@ -318,5 +335,11 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Search
 
 			return null;
 		}
+
+		public QueryContainer GetIsLeadFilter()
+		{
+			return new QueryContainerDescriptor<ContactESInfo>().Range(range => range.Field(field => field.IdLead).GreaterThan(-1));
+		}
+
 	}
 }

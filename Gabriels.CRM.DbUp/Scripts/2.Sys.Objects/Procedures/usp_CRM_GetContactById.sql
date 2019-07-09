@@ -31,6 +31,7 @@ BEGIN
 		,@AuthenticationToken VARCHAR(500) = NULL
 		,@ChildRole VARCHAR(255) = NULL
 		,@IsShared BIT=0
+		,@IdWebsite_Status INT = 0 
 
 	SELECT @Idlead = IdLead
 	FROM Lead WITH (NOLOCK)
@@ -63,6 +64,13 @@ BEGIN
 	FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
+		
+	IF EXISTS (
+		SELECT TOP 1 1
+		FROM dbo.Configuration_LeadStatus WITH (NOLOCK)
+		WHERE IdWebsite = @IdWebsite
+		)
+	SET @IdWebsite_Status = @IdWebsite
 
 	IF (
 			(@IsAdminMode = 0)
@@ -258,7 +266,7 @@ BEGIN
 		LEFT JOIN dbo.Contact c WITH (NOLOCK) ON a.IdParentContact = c.IdContact
 		LEFT JOIN dbo.Lead d WITH (NOLOCK) ON a.IdContact = d.IdContact
 		--AND d.IdLeadStatus > 0
-		LEFT JOIN dbo.LeadStatus s WITH (NOLOCK) ON d.IdLeadStatus = s.IdLeadStatus
+		LEFT JOIN dbo.Configuration_LeadStatus s WITH (NOLOCK) ON d.IdLeadStatus = s.IdLeadStatus AND s.IdWebsite = @IdWebsite_Status
 		LEFT JOIN dbo.Process_LeadRouting p WITH (NOLOCK) ON @IsAdminMode = 0
 			AND d.IdLead = p.IdLead
 		LEFT JOIN dbo.RecommendedLeadTokens r WITH (NOLOCK) ON @IsAdminMode = 0
@@ -431,7 +439,7 @@ BEGIN
 		,IdPropertyPurpose
 		,dbo.[udf_CRM_GetContactBuyersRank](c.IdContact, NULL) AS 'Rank'
 	FROM ContactPreference c WITH (NOLOCK)
-	LEFT JOIN dbo.LeadStatus s WITH (NOLOCK) ON c.IdLevelOfInterest = s.IdLeadStatus
+	LEFT JOIN dbo.Configuration_LeadStatus s WITH (NOLOCK) ON c.IdLevelOfInterest = s.IdLeadStatus AND s.IdWebsite = @IdWebsite_Status
 	WHERE Idcontact = @IdContact
 	ORDER BY LevelOfInterest
 

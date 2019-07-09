@@ -8,8 +8,7 @@ IF OBJECT_ID('usp_CRM_CreateContact') IS NOT NULL
 	DROP PROCEDURE usp_CRM_CreateContact
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_CreateContact] 
-	@IdAgent VARCHAR(50)
+CREATE PROCEDURE [dbo].[usp_CRM_CreateContact] @IdAgent VARCHAR(50)
 	,@IdAccount INT
 	,@IdAccountGroup INT
 	,@Name NVARCHAR(100)
@@ -139,9 +138,9 @@ BEGIN
 
 		IF @IdLeadStatus IS NULL
 		BEGIN
-			SELECT @IdLeadStatus = IdLeadStatus
-			FROM LeadStatus
-			WHERE [Name] = 'New'
+			SELECT TOP 1 @IdLeadStatus = IdLeadStatus
+			FROM Configuration_LeadStatus WITH (NOLOCK)
+			WHERE [Name] = 'New'				
 		END
 
 		IF @IdLeadType IS NULL
@@ -802,15 +801,18 @@ BEGIN
 					SELECT @IdContact
 						,''
 						,1
+					
 					UNION
+					
 					SELECT @IdContact
 						,''
 						,2
+					
 					UNION
+					
 					SELECT @IdContact
 						,''
 						,3
-					
 
 					--------------------------------------------------- 
 					-- Create Lead 
@@ -1166,7 +1168,6 @@ BEGIN
 		SELECT - 1 AS Result;
 	END CATCH
 END
-
 GO
 
 GRANT EXEC

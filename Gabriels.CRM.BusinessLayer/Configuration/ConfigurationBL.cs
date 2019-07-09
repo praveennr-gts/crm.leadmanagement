@@ -174,9 +174,9 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 			return Mapper.Map<IEnumerable<ContactPurchaseType>>(result);
 		}
 
-		public async Task<IEnumerable<LeadStatus>> GetLeadStatusesAsync(int? idAccountGroup = null, int? idAccount = null)
+		public async Task<IEnumerable<LeadStatus>> GetLeadStatusesAsync(int? idAppUser = null)
 		{
-			var result = await _configurationDAL.GetLeadStatusesAsync(idAccountGroup, idAccount);
+			var result = await _configurationDAL.GetLeadStatusesAsync(idAppUser);
 
 			return Mapper.Map<IEnumerable<LeadStatus>>(result);
 		}

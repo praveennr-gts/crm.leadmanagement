@@ -46,9 +46,9 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 			return await QueryAsync<ContactPurchaseTypeInfo>("usp_Configuration_GetPurchaseTypes");
 		}
 
-		public async Task<IEnumerable<LeadStatusInfo>> GetLeadStatusesAsync(int? idAccountGroup = null, int? idAccount = null)
+		public async Task<IEnumerable<LeadStatusInfo>> GetLeadStatusesAsync(int? idAppUser = null)
 		{
-			return await QueryAsync<LeadStatusInfo>("usp_Configuration_LeadStatus", new { IdAccountGroup = idAccountGroup, IdAccount = idAccount });
+			return await QueryAsync<LeadStatusInfo>("usp_Configuration_GetLeadStatus", new { IdAppUser = idAppUser });
 		}
 
 		public async Task<IEnumerable<LeadTypeInfo>> GetLeadTypesAsync(int? idAccountGroup = null, int? idAccount = null)

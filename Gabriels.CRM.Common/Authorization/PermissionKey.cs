@@ -53,7 +53,9 @@ namespace Gabriels.CRM.Common.Authorization
 		[JsonProperty]
 		public const string ViewTemplate = "view-template";
 		[JsonProperty]
-		public const string AddEditTemplates = "add-edit-templates";
+		public const string AddTemplates = "add-templates";
+		[JsonProperty]
+		public const string EditTemplates = "edit-templates";
 		[JsonProperty]
 		public const string DeleteTemplate = "delete-template";
 		[JsonProperty]
