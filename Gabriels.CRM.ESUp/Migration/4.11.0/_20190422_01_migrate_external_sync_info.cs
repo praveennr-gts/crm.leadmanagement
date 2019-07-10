@@ -1,5 +1,6 @@
 ﻿using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
+using Gabriels.CRM.ESUp.Migration.Base;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;

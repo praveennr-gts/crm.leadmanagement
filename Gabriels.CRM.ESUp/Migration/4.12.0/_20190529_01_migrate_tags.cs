@@ -3,6 +3,7 @@ using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Gabriels.CRM.ESUp.Migration.Base;
 
 namespace Gabriels.CRM.ESUp.Migration._4._12._0
 {
