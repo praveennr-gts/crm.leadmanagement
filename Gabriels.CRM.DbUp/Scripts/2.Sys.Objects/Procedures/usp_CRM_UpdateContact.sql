@@ -136,13 +136,22 @@ BEGIN
 		,@IdContact_Duplicate INT = NULL
 		,@IdLeadStatusDefault INT = NULL
 		,@IdLeadTypeDefault INT = NULL
+		,@IdWebsite_Status INT = 0 
+		
+	
+	IF EXISTS (
+		SELECT TOP 1 1
+		FROM dbo.Configuration_LeadStatus WITH (NOLOCK)
+		WHERE IdWebsite = @IdWebsite
+		)
+	SET @IdWebsite_Status = @IdWebsite
 
 	SELECT @IdLeadStatusDefault = IdLeadStatus
-	FROM LeadStatus
-	WHERE [Name] = 'New'
+	FROM Configuration_LeadStatus WITH(NOLOCK)
+	WHERE [Name] = 'New' AND IdWebsite = @IdWebsite_Status
 
 	SELECT @IdLeadTypeDefault = IdLeadType
-	FROM LeadType
+	FROM LeadType WITH(NOLOCK)
 	WHERE [Key] = 'web'
 
 	SELECT @Idlead = IdLead
@@ -1716,8 +1725,8 @@ BEGIN
 					,@IdCampaign INT
 
 				SELECT @LeadStatusName = NAME
-				FROM dbo.LeadStatus
-				WHERE IdLeadStatus = @IdLeadStatus
+				FROM dbo.Configuration_LeadStatus WITH(NOLOCK)
+				WHERE IdLeadStatus = @IdLeadStatus AND IdWebsite = @IdWebsite_Status
 
 				EXEC usp_CRM_AppendLeadActivity @IdLead = @IdLead
 					,@IdLeadContact = @IdContact

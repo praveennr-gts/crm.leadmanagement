@@ -192,7 +192,6 @@
     <Compile Include="Contacts\Metas\CompanyLeadFlagProvider.cs" />
     <Compile Include="Contacts\Metas\ContactSearchFilterProvider.cs" />
     <Compile Include="Contacts\Metas\ContactSortFieldProvider.cs" />
-    <Compile Include="Contacts\Metas\ContactTypes.cs" />
     <Compile Include="Contacts\Metas\FieldSuffixProvider.cs" />
     <Compile Include="Contacts\Metas\ICompanyLeadFlagProvider.cs" />
     <Compile Include="Contacts\Metas\IContactSearchFilterProvider.cs" />

@@ -71,6 +71,7 @@ BEGIN
 		,ExchangeServerLogin = ae.ExchangeServerLogin
 		,ExchangeServer = ae.ExchangeServer
 		,ExchangeServerPassword = ae.ExchangeServerPassword
+		,LowResolutionLimit = b.LowResolutionLimit
 	FROM UserIdentification
 	INNER JOIN dbo.AppUser a WITH (NOLOCK) ON UserIdentification.IdAppUser = a.IdAppUser
 	LEFT JOIN dbo.AppUser_GoogleSync ag WITH (NOLOCK) ON a.IdAppUser = ag.IdAppUser
