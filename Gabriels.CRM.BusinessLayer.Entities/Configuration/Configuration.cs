@@ -72,7 +72,14 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Configuration
 			{"enableCrossMarketing", false },
 			{"enableLeadAssignmentWidget", false },
 			{"enableMatchingBuyer", true },
-			{"enableFollowUpLead", true }
+			{"enableFollowUpLead", true },
+			{"enableLeadSummaryWidget", true },
+			{"enableWidgetsStatsWidget", true },
+			{"enableDuplicatedContactWidget", false },
+			{"enableDuplicatedContactsNotificationWidget", false },
+			{"enableRecentInquiriesWidget", true },
+			{"enableCalendarWidget", true },
+			{"enableNewsWidget", true }
 		};
     }
 }

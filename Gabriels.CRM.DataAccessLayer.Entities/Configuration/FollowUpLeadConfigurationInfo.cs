@@ -13,5 +13,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Configuration
 		public TimeSpan WeeklyRunTime { get; set; }
 		
 		public TimeSpan MonthlyRunTime{ get; set; }
+
+		public String Configuration { get; set; }
 	}
 }
