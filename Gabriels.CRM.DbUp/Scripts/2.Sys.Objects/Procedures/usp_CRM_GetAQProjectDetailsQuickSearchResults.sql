@@ -53,10 +53,7 @@ BEGIN
 			OR ap.OrderTitle LIKE '%' + @SearchTerm + '%'
 			OR ae.TemplateName LIKE '%' + @SearchTerm + '%'
 			)
-		AND t.IdTaskType IN (
-			15
-			,16
-			)
+		AND pt.[Name] LIKE '%Approval Queue%'
 END
 GO
 

@@ -145,7 +145,7 @@ namespace Gabriels.CRM.LeadManagement
 		}
 		#endregion
 		#region Stats
-		public static List<KeyValuePair<string, int>> GetLatestLeadCount(int Mode, string IdAgentPassed = null)
+		public static List<KeyValuePair<string, int>> GetLatestLeadCount(int Mode, string IdAgentPassed = null, string LeadStatusKey = null)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
 			int IdAppUser = currentUser.IdAppUser;
@@ -158,7 +158,8 @@ namespace Gabriels.CRM.LeadManagement
 											   new SqlParameter("@IdAgent", IdAgent),
 											   new SqlParameter("@IdAccount", IdAccount),
 											   new SqlParameter("@IdAccountGroup", IdAccountGroup),
-											   new SqlParameter("@TimeUnit ", Mode)
+											   new SqlParameter("@TimeUnit", Mode),
+											   new SqlParameter("@LeadSatusKey", LeadStatusKey)
 											};
 
 

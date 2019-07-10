@@ -30,13 +30,8 @@ BEGIN
 					,1
 					);
 
-		DECLARE @IdRecordType INT
-			,@IdTaskType INT
-			,@RecipientListFinal VARCHAR(MAX)
-
-		SELECT @IdRecordType = RecordType
-		FROM AppUser
-		WHERE IdAppUser = @IdAppUser
+		DECLARE @TaskName VARCHAR(800)
+			,@RecipientListFinal VARCHAR(MAX)		
 
 		-- Return error if you are not the valid user
 		IF NOT EXISTS (
@@ -62,16 +57,18 @@ BEGIN
 
 		DECLARE @IdListing VARCHAR(MAX)
 
-		SELECT @IdListing = IdListing
-			,@IdTaskType = IdTaskType
-		FROM dbo.Project_Tasks
-		WHERE IdTask = @IdTask
+		SELECT @IdListing = PT.IdListing
+			,@TaskName = IdTaskType
+		FROM dbo.Project_Tasks PT WITH(NOLOCK)
+		INNER JOIN dbo.Project_TaskTypes PTT WITH(NOLOCK) 
+		ON PT.IdTaskType = PTT.IdProjectTaskType
+		WHERE PT.IdTask = @IdTask
 
 		SELECT @Logged = SUM(TimeLoggedInMinutes)
 		FROM dbo.[Project_Worklog]
 		WHERE IdTask = @IdTask
 
-		IF @IdTaskType = 16
+		IF @TaskName LIKE '%Approval Queue%Eblast%'
 		BEGIN
 			DECLARE @IdContacts VARCHAR(MAX)
 				,@IdStatusGroups VARCHAR(MAX)
