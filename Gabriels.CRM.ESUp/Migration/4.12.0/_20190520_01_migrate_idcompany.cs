@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
-namespace Gabriels.CRM.ESUp.Migration._4._7._0
+namespace Gabriels.CRM.ESUp.Migration._4._12._0
 {
 	public class _20190520_01_migrate_idcompany : BaseMigrationCode
 	{

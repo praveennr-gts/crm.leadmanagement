@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
-namespace Gabriels.CRM.ESUp.Migration._4._7._0
+namespace Gabriels.CRM.ESUp.Migration._4._11._0
 {
 	public class _20190422_01_migrate_external_sync_info : BaseMigrationCode
 	{
