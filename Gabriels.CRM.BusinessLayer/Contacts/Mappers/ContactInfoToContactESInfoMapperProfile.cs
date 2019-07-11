@@ -159,8 +159,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 
 			CreateMap<ExternalSyncInfo, ExternalSyncESInfo>();
 
-			CreateMap<ContactAreaInfo, ContactAreaESInfo>();
-			
+						
 		}
 	}
 }

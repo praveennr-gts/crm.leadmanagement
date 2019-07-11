@@ -110,9 +110,6 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 		[Nested]
 		[JsonProperty("notes")]
 		public IEnumerable<ContactNoteESInfo> Notes { get; set; }
-
-		[Nested]
-		[JsonProperty("areas")]
-		public IEnumerable<ContactAreaESInfo> Areas { get; set; }
+				
 	}
 }
