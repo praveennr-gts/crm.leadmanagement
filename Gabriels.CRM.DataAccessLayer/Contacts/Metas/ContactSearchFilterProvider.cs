@@ -345,7 +345,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 		{
 			if (preferenceInfo != null)
 			{
-			    var query = new QueryContainerDescriptor<ContactESInfo>().Exists(exists => exists.Field(field => field.Preference));
+			    var ifPreferenceExistsQuery = new QueryContainerDescriptor<ContactESInfo>().Exists(exists => exists.Field(field => field.Preference));
+				var ifPreferenceRenterExistsQuery = new QueryContainerDescriptor<ContactESInfo>().Exists(exists => exists.Field(field => field.Preference.Renter));
 
 				var questionToRobert = new QueryContainerDescriptor<ContactESInfo>()
 					.Nested(n => n
@@ -372,21 +373,10 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 							.Query(q => q
 							   .Range(dr => dr
 								   .Field(field => field.Preference.Renter.Bathrooms)
-								   .LessThanOrEquals(preferenceInfo.Bathrooms)
+								   .LessThanOrEquals(preferenceInfo.Bathrooms.HasValue ?  preferenceInfo.Bathrooms : 0)
 								)
 							)
-						 )
-					: new QueryContainerDescriptor<ContactESInfo>()
-						.Nested(n => n
-							.Path(p => p.Preference)
-							.Query(q => q
-							   .Range(dr => dr
-								   .Field(field => field.Preference.Renter.Bathrooms)
-								   .LessThanOrEquals(0)
-								)
-							)
-						 )
-					);
+						 );
 
 				var matchBedrooms = new QueryContainerDescriptor<ContactESInfo>().Exists(exists => exists.Field(field => field.Preference.Renter.Bedrooms)) &&
 					(
@@ -469,7 +459,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 					: new QueryContainerDescriptor<ContactESInfo>().Exists(exists => exists.Field(field => field.Preference.Renter.Zip))
 						&& GetFieldFilter("Preference.Renter.Zip", preferenceInfo.Zip);
 
-				return query && matchBathroom && matchBedrooms && matchPrice && matchAddress1 && matchAddress2 && matchCountry && matchState && matchCity && matchZip;
+				return ifPreferenceExistsQuery && ifPreferenceRenterExistsQuery && matchBathroom && matchBedrooms && matchPrice && matchAddress1 && matchAddress2 && matchCountry && matchState && matchCity && matchZip;
 
 			}
 			return null;
