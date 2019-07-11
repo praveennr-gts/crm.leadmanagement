@@ -26,6 +26,7 @@ namespace LeadManagement.Includes.ajax
 		public IListingsBL ListingsBL { get; set; }
 		public IAccountBL AccountBL { get; set; }
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
+		public IMatchingContactsBL MatchingContactsBL { get; set; }
 
 		protected void Page_Load(object Sender, EventArgs E)
 		{
@@ -812,7 +813,7 @@ namespace LeadManagement.Includes.ajax
 							var agentInfo = await AccountBL.GetAgentInfoByAuthenticationTokenAsync(appUser.Token);
 							var contacts = Action == PageAction.ContactLeadAgent
 								? await ContactsBL.GetMatchingResidentialBuyersByAgentAsync(idAppUser, idContact)
-								: await ContactsBL.GetMatchingRentersByAgentAsync(idAppUser, idContact);
+								: await MatchingContactsBL.GetMatchingRentersByAgentAsync(idAppUser, idContact);
 							var contactsDetails = string.Join("</br>", contacts.ToList().ConvertAll(item => item.Name));
 							
 							var renderData = new Dictionary<string, object>
