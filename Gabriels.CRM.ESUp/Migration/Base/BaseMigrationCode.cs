@@ -10,7 +10,7 @@ using Gabriels.CRM.ESUp.MigrationCore;
 using Gabriels.CRM.ModuleContainer;
 using log4net;
 
-namespace Gabriels.CRM.ESUp.Migration._4._7._0
+namespace Gabriels.CRM.ESUp.Migration.Base
 {
 	public abstract class BaseMigrationCode : IMigrationCode
 	{
