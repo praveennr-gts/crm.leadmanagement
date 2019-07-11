@@ -49,13 +49,13 @@ BEGIN
 			,d.FirstName + ' ' + d.LastName AS ReporterName
 			,a.DateCreated AS CreatedDate
 			,a.IdTaskRef
-		FROM Project_Tasks a
-		INNER JOIN ApprovalQueue_Tasks b ON a.IdTask = b.IdTask
-		INNER JOIN ApprovalQueue_Tasks_PrintDocumentDetails c ON b.IdTask = c.IdTask
-		INNER JOIN AppUser d ON a.CreatedBy = d.IdAppUser
-		INNER JOIN Cache_ParentAccounts e ON d.IdAccountGroup = e.IdAccountGroup
+		FROM dbo.Project_Tasks a WITH (NOLOCK)
+		INNER JOIN dbo.ApprovalQueue_Tasks b WITH (NOLOCK) ON a.IdTask = b.IdTask
+		INNER JOIN dbo.ApprovalQueue_Tasks_PrintDocumentDetails c WITH (NOLOCK) ON b.IdTask = c.IdTask
+		INNER JOIN dbo.AppUser d WITH (NOLOCK) ON a.CreatedBy = d.IdAppUser
+		INNER JOIN dbo.Cache_ParentAccounts e WITH (NOLOCK) ON d.IdAccountGroup = e.IdAccountGroup
 			AND d.IdAccount = e.IdAccount
-		LEFT JOIN vw_Admin_Accounts_LocationInfo f ON d.IdAccountGroup = f.IdAccountGroup
+		LEFT JOIN dbo.Cache_Accounts_LocationInfo f WITH (NOLOCK) ON d.IdAccountGroup = f.IdAccountGroup
 			AND d.IdAccount = f.IdAccount
 		WHERE a.IdWebsite = @IdWebsite
 			AND (
@@ -100,13 +100,13 @@ BEGIN
 			,d.FirstName + ' ' + d.LastName AS ReporterName
 			,a.DateCreated AS CreatedDate
 			,a.IdTaskRef
-		FROM Project_Tasks a
-		INNER JOIN ApprovalQueue_Tasks b ON a.IdTask = b.IdTask
-		INNER JOIN ApprovalQueue_Tasks_EmailDetails c ON b.IdTask = c.IdTask
-		INNER JOIN AppUser d ON a.CreatedBy = d.IdAppUser
-		INNER JOIN Cache_ParentAccounts e ON d.IdAccountGroup = e.IdAccountGroup
+		FROM dbo.Project_Tasks a
+		INNER JOIN dbo.ApprovalQueue_Tasks b WITH (NOLOCK) ON a.IdTask = b.IdTask
+		INNER JOIN dbo.ApprovalQueue_Tasks_EmailDetails c WITH (NOLOCK) ON b.IdTask = c.IdTask
+		INNER JOIN dbo.AppUser d WITH (NOLOCK) ON a.CreatedBy = d.IdAppUser
+		INNER JOIN dbo.Cache_ParentAccounts e WITH (NOLOCK) ON d.IdAccountGroup = e.IdAccountGroup
 			AND d.IdAccount = e.IdAccount
-		LEFT JOIN vw_Admin_Accounts_LocationInfo f ON d.IdAccountGroup = f.IdAccountGroup
+		LEFT JOIN dbo.Cache_Accounts_LocationInfo f WITH (NOLOCK) ON d.IdAccountGroup = f.IdAccountGroup
 			AND d.IdAccount = f.IdAccount
 		WHERE a.IdWebsite = @IdWebsite
 			AND (

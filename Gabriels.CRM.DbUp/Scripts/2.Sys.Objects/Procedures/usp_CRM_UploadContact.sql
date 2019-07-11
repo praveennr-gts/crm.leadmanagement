@@ -147,7 +147,7 @@ BEGIN
 			)
 
 		INSERT INTO #Phone (Phone)
-		SELECT Phone = a.Value
+		SELECT DISTINCT a.Value
 		FROM dbo.Split(@Phone, '^') a
 		WHERE ISNULL(a.Value, '') <> ''
 

@@ -3,8 +3,9 @@ using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Gabriels.CRM.ESUp.Migration.Base;
 
-namespace Gabriels.CRM.ESUp.Migration._4._7._0
+namespace Gabriels.CRM.ESUp.Migration._4._12._0
 {
     public class _20190529_01_migrate_tags : BaseMigrationCode
     {
