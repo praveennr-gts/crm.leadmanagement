@@ -141,6 +141,7 @@
     <Compile Include="Contacts\Getters\IContactInfoByContactESInfoGetter.cs" />
     <Compile Include="Contacts\Getters\IContactESInfoByContactInfoGetter.cs" />
     <Compile Include="Contacts\ILeadSuggestBL.cs" />
+    <Compile Include="Contacts\IMatchingContactsBL.cs" />
     <Compile Include="Contacts\LeadSuggestBL.cs" />
     <Compile Include="Contacts\Mappers\ContactESInfoToContactInfoMapperProfile.cs" />
     <Compile Include="Contacts\Mappers\ContactInfoToContactESInfoMapperProfile.cs" />
@@ -175,6 +176,7 @@
     <Compile Include="Contacts\Mappers\Metadata\Abstract\IContactPurchaseTypeMetadataMapper.cs" />
     <Compile Include="ConfigurationProviders\Endeca\EndecaConfigurationProvider.cs" />
     <Compile Include="ConfigurationProviders\Endeca\IEndecaConfigurationProvider.cs" />
+    <Compile Include="Contacts\MatchingContactsBL.cs" />
     <Compile Include="Contacts\Processsors\ContactCollectionConsultantProcessor.cs" />
     <Compile Include="Contacts\Processsors\ContactCollectionCompanyInfoProcessor.cs" />
     <Compile Include="Contacts\Processsors\ContactCollectionParentContactProcessor.cs" />

@@ -1,4 +1,5 @@
-﻿using Gabriels.CRM.BusinessLayer.Configuration;
+﻿using Gabriels.CRM.BusinessLayer.Account;
+using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.BusinessLayer.Contacts;
 using Gabriels.CRM.BusinessLayer.Contacts.Getters;
 using Gabriels.CRM.BusinessLayer.Contacts.Mappers.Metadata.Abstract;
@@ -1618,5 +1619,25 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			Assert.IsNotNull(result);
 
 		}
+
+		public async Task Test_ES_GetMatchingRentersByAgentAsync()
+		{
+			//Arrange
+			var accountBL = new Mock<IAccountBL>();
+			var matchingContactsResultsGetter = new Mock<IMatchingContactsResultsGetter>();
+			var contactDetailsByIdContactResultGetter = new Mock<IContactDetailsByIdContactResultGetter>();
+			var contactInfoByContactESInfoGetter = new Mock<IContactInfoByContactESInfoGetter>();
+
+			var matchingContactsBL = new MatchingContactsBL(matchingContactsResultsGetter.Object, accountBL.Object, contactDetailsByIdContactResultGetter.Object, contactInfoByContactESInfoGetter.Object);
+
+			//Act
+			var result = await matchingContactsBL.GetMatchingRentersByAgentAsync(It.IsAny<int>(), It.IsAny<int>());
+
+			//Assert
+			Assert.IsNotNull(result);
+
+		}
+
+		
 	}
 }
