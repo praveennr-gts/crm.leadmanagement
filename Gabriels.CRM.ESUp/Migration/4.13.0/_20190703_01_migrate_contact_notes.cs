@@ -7,7 +7,7 @@ using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.ModuleContainer;
 using Gabriels.CRM.ESUp.Migration.Base;
 
-namespace Gabriels.CRM.ESUp.Migration._4._14._0
+namespace Gabriels.CRM.ESUp.Migration._4._13._0
 {
 	public class _20190703_01_migrate_contact_notes : BaseMigrationCode
 	{
