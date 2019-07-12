@@ -50,6 +50,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		private readonly IContactCollectionParentContactProcessor _contactCollectionParentContactProcessor;
 		private readonly IContactCollectionCompanyInfoProcessor _contactCollectionCompanyInfoProcessor;
 		private readonly ILeadSuggestResultGetter _leadSuggestResultGetter;
+		private readonly IContactValidatorBL _contactValidator;
 
 		public ContactsBL(IApplicationUserProvider applicationUserProvider, ILeadSuggestResultGetter leadSuggestResultGetter){
 			_applicationUserProvider = applicationUserProvider;
@@ -90,7 +91,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			IContactInfoByContactESInfoGetter contactInfoByContactESInfoGetter,
 			IMetadataMapperFactory metadataMapperFactory, IContactCollectionConsultantProcessor contactCollectionConsultantProcessor,
 			IContactCollectionParentContactProcessor contactCollectionParentContactProcessor, IContactCollectionCompanyInfoProcessor contactCollectionCompanyInfoProcessor,
-			IAccountDAL accountDAL)
+			IAccountDAL accountDAL, IContactValidatorBL contactValidator)
 			: this(contactsDAL, timeZoneBL, applicationUserProvider, configurationBL, listingSearchFilters, listingsDAL, dxServiceProxyBL)
 		{
 			_elasticSearchConfigurationProvider = elasticSearchConfigurationProvider;
@@ -101,6 +102,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			_contactCollectionParentContactProcessor = contactCollectionParentContactProcessor;
 			_contactCollectionCompanyInfoProcessor = contactCollectionCompanyInfoProcessor;
 			_accountDAL = accountDAL;
+			_contactValidator = contactValidator;
 		}
 
 		public async Task<Contact> GetContactByIdContactAsync(int idContact, bool includeCustomerInfo = false)
@@ -129,6 +131,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 		public async Task<ContactResult> CreateContactAsync(Contact contact)
 		{
+			var validator = conta
+
 			var user = _applicationUserProvider.GetApplicationUser();
 
 			string idAgent = (user.RecordType == RecordType.Agent || user.RecordType == RecordType.Consultant || user.RecordType == RecordType.Manager || user.RecordType == RecordType.TeamMember)

@@ -99,6 +99,7 @@
     <Compile Include="Configuration\ContactSecondaryOwnerConfigurationInfo.cs" />
     <Compile Include="Configuration\ElasticSearchConfigurationInfo.cs" />
     <Compile Include="Configuration\PropertyPurposeInfo.cs" />
+    <Compile Include="Configuration\ValidatorInfo.cs" />
     <Compile Include="Configuration\WidgetConfigurationInfo.cs" />
     <Compile Include="ContactsES\SecondaryOwnerESInfo.cs" />
     <Compile Include="ContactsES\AddressESInfo.cs" />
