@@ -53,6 +53,10 @@ BEGIN
 	FROM dbo.PrintDocuments WITH (NOLOCK)
 	WHERE IdDocument = @IdPrintDocument
 
+	UPDATE dbo.PrintDocuments
+	SET IdApprovalStatus = 1
+	WHERE IdDocument = @IdPrintDocument
+
 	EXEC @Assignee = [usp_AQ_GetApproverIdAppUser] @IdAppuser = @IdAppUser
 		,@IdDocumentType = 1
 
