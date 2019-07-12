@@ -202,6 +202,19 @@ namespace LeadManagement.ajax
 						};
 
 					}
+				case "Test":
+					{
+						var result = await ContactsBL.Test();
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new
+							{
+								result
+							}
+						};
+
+					}
 				default:
 					throw new Exception($"Action implementation is missing for {action}.");
 			}

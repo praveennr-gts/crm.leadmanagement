@@ -345,6 +345,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var contactCollectionConsultantProcessor = new Mock<IContactCollectionConsultantProcessor>();
 			var contactCollectionParentContactProcessor = new Mock<IContactCollectionParentContactProcessor>();
 			var contactCollectionCompanyInfoProcessor = new Mock<IContactCollectionCompanyInfoProcessor>();
+			var contactValidatorBL = new Mock<IContactValidatorBL>();
 
 			var accountDAL = new Mock<IAccountDAL>();
 
@@ -365,7 +366,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 				configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object, dxServiceProxyBL.Object, elasticSearchConfigurationProvider.Object,
 				contactESInfoByContactInfoGetter.Object, contactInfoByContactESInfoGetter.Object,
 				metadataMapperFactory.Object, contactCollectionConsultantProcessor.Object, contactCollectionParentContactProcessor.Object, contactCollectionCompanyInfoProcessor.Object,
-				accountDAL.Object);
+				accountDAL.Object, contactValidatorBL.Object);
 
 			//Act
 			var result =
@@ -1470,6 +1471,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var contactCollectionConsultantProcessor = new Mock<IContactCollectionConsultantProcessor>();
 			var contactCollectionParentContactProcessor = new Mock<IContactCollectionParentContactProcessor>();
 			var contactCollectionCompanyInfoProcessor = new Mock<IContactCollectionCompanyInfoProcessor>();
+			var contactValidatorBL = new Mock<IContactValidatorBL>();
 
 			var accountDAL = new Mock<IAccountDAL>();
 
@@ -1488,7 +1490,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 				configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object, dxServiceProxyBL.Object, elasticSearchConfigurationProvider.Object,
 				contactESInfoByContactInfoGetter.Object, contactInfoByContactESInfoGetter.Object,
 				metadataMapperFactory.Object, contactCollectionConsultantProcessor.Object, contactCollectionParentContactProcessor.Object, contactCollectionCompanyInfoProcessor.Object,
-				accountDAL.Object);
+				accountDAL.Object, contactValidatorBL.Object);
 
 			//Act
 			var result =
@@ -1569,6 +1571,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var contactCollectionConsultantProcessor = new Mock<IContactCollectionConsultantProcessor>();
 			var contactCollectionParentContactProcessor = new Mock<IContactCollectionParentContactProcessor>();
 			var contactCollectionCompanyInfoProcessor = new Mock<IContactCollectionCompanyInfoProcessor>();
+			var contactValidatorBL = new Mock<IContactValidatorBL>();
 
 			var accountDAL = new Mock<IAccountDAL>();
 
@@ -1589,7 +1592,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 				configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object, dxServiceProxyBL.Object, elasticSearchConfigurationProvider.Object,
 				contactESInfoByContactInfoGetter.Object, contactInfoByContactESInfoGetter.Object,
 				metadataMapperFactory.Object, contactCollectionConsultantProcessor.Object, contactCollectionParentContactProcessor.Object, contactCollectionCompanyInfoProcessor.Object,
-				accountDAL.Object);
+				accountDAL.Object, contactValidatorBL.Object);
 
 			//Act
 			var result =

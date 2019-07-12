@@ -14,6 +14,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 	[Intercept(InterceptorService.Security)]
 	public interface IContactsBL
 	{
+		Task<ContactResult> Test();
 		Task<Contact> GetContactByIdContactAsync(int idContact, bool includeCustomerInfo = false);
 		
 		Task<Contact> GetContactByIdLeadAsync(int idLead);

@@ -1,4 +1,5 @@
-﻿using Gabriels.CRM.BusinessLayer.Base;
+﻿using FluentValidation;
+using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.BusinessLayer.Contacts.Getters;
 using Gabriels.CRM.BusinessLayer.Contacts.Mappers.Metadata.Abstract;
@@ -50,7 +51,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		private readonly IContactCollectionParentContactProcessor _contactCollectionParentContactProcessor;
 		private readonly IContactCollectionCompanyInfoProcessor _contactCollectionCompanyInfoProcessor;
 		private readonly ILeadSuggestResultGetter _leadSuggestResultGetter;
-		private readonly IContactValidatorBL _contactValidator;
+		private readonly IContactValidatorBL _contactValidatorBL;
 
 		public ContactsBL(IApplicationUserProvider applicationUserProvider, ILeadSuggestResultGetter leadSuggestResultGetter){
 			_applicationUserProvider = applicationUserProvider;
@@ -91,7 +92,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			IContactInfoByContactESInfoGetter contactInfoByContactESInfoGetter,
 			IMetadataMapperFactory metadataMapperFactory, IContactCollectionConsultantProcessor contactCollectionConsultantProcessor,
 			IContactCollectionParentContactProcessor contactCollectionParentContactProcessor, IContactCollectionCompanyInfoProcessor contactCollectionCompanyInfoProcessor,
-			IAccountDAL accountDAL, IContactValidatorBL contactValidator)
+			IAccountDAL accountDAL, IContactValidatorBL contactValidatorBL)
 			: this(contactsDAL, timeZoneBL, applicationUserProvider, configurationBL, listingSearchFilters, listingsDAL, dxServiceProxyBL)
 		{
 			_elasticSearchConfigurationProvider = elasticSearchConfigurationProvider;
@@ -102,7 +103,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			_contactCollectionParentContactProcessor = contactCollectionParentContactProcessor;
 			_contactCollectionCompanyInfoProcessor = contactCollectionCompanyInfoProcessor;
 			_accountDAL = accountDAL;
-			_contactValidator = contactValidator;
+			_contactValidatorBL = contactValidatorBL;
 		}
 
 		public async Task<Contact> GetContactByIdContactAsync(int idContact, bool includeCustomerInfo = false)
@@ -129,9 +130,25 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			});
 		}
 
+		public async Task<ContactResult> Test()
+		{
+			var contact = new Contact { FirstName = "", LastName = "lastname", Email = "test@test.com" };
+			var validator = await _contactValidatorBL.SetContactValidator();
+			var validationResult = validator.ValidateAsync(contact);
+			//if (!validationResult.Result.IsValid)
+			{
+				return new ContactResult { Message = string.Join(", ", validationResult.Result.Errors.Select(er => er.ErrorMessage)) };
+			}
+		}
+
 		public async Task<ContactResult> CreateContactAsync(Contact contact)
 		{
-			var validator = conta
+			var validator = await _contactValidatorBL.SetContactValidator();
+			var validationResult = validator.ValidateAsync(contact);
+			if (!validationResult.Result.IsValid)
+			{
+				return new ContactResult { Message = string.Join(", ", validationResult.Result.Errors.Select(er => er.ErrorMessage)) };
+			}
 
 			var user = _applicationUserProvider.GetApplicationUser();
 
