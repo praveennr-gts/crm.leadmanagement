@@ -17,7 +17,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_ConvertMyPortfolioUserToLead] ---397557,493,495,
 AS
 BEGIN
 	--06/22/15: CLM-1221 - Dedup against IdAccountGroup, IdAccount & Email. If any Leads exists, update all Leads that matches
-	BEGIN TRAN
+	BEGIN TRANSACTION
 
 	--------------------------------------------------------------------------------------------------
 	-- Temp Variables
@@ -53,6 +53,22 @@ BEGIN
 		,@IdAgent = ISNULL(IdAgent, '')
 	FROM dbo.Cache_MyPortfolio
 	WHERE IdUser = @IdUser
+
+	--------------------------------------------------------------------------------------------------
+	-- Get IdAccount for Without Primary Account
+	---------------------------------------------------------------------------------------------------
+	IF (
+			@IdAccount = 0
+			AND ISNULL(@IdAgent, '') <> ''
+			)
+	BEGIN
+		SET @IdAccount = (
+				SELECT IdAccount
+				FROM Cache_Agent
+				WHERE IdWebsite = @IdWebsite
+					AND IdAgent = @IdAgent
+				)
+	END
 
 	--------------------------------------------------------------------------------------------------
 	-- Check For Existing Lead
@@ -500,10 +516,21 @@ BEGIN
 			)
 	END
 
-	COMMIT TRAN
+	INSERT INTO ContactChangeLogs (
+		IdContact
+		,[Action]
+		,[IsProcessed]
+		,[Source]
+		)
+	SELECT @IdContact
+		,'insert'
+		,0
+		,'contact insert'
+
+	COMMIT TRANSACTION
 END
 GO
 
 GRANT EXEC
-	ON [dbo].usp_CRM_GetContactsWithFilter
+	ON [dbo].usp_CRM_ConvertMyPortfolioUserToLead
 	TO [crm]
