@@ -17,7 +17,7 @@ namespace LeadManagement.Includes.ajax
 	{
 		public IDXServiceProxyBL DXServiceProxyBL { get; set; }
 		public IMassEmailBL MassEmailBL { get; set; }
-		public IAppUserTagsGetter AppUserTagsGetter { get; set; }
+		public IAppUserTagsSearcher AppUserTagsGetter { get; set; }
 
 		private static readonly Regex USZipRegex = new Regex(@"^[0-9]{5}$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 		private static readonly Regex CANRegex = new Regex(@"^[ABCEGHJKLMNPRSTVXY]\d[ABCEGHJKLMNPRSTVWXYZ] ?\d[ABCEGHJKLMNPRSTVWXYZ]\d$", RegexOptions.IgnoreCase | RegexOptions.Compiled);

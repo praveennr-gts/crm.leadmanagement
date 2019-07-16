@@ -8,13 +8,13 @@ using System.Threading.Tasks;
 
 namespace Gabriels.CRM.BusinessLayer.Tags.Getters
 {
-	public class AppUserTagsGetter : BaseBL, IAppUserTagsGetter
+	public class AppUserTagsSearcher : BaseBL, IAppUserTagsSearcher
 	{
 		private readonly IApplicationUserProvider _applicationUserProvider;
 		private readonly ITagsContactsCountGetter _tagsContactsCountGetter;
 		private readonly IContactsDAL _contactsDAL;
 
-		public AppUserTagsGetter(IApplicationUserProvider applicationUserProvider, ITagsContactsCountGetter tagsContactsCountGetter, IContactsDAL contactsDAL)
+		public AppUserTagsSearcher(IApplicationUserProvider applicationUserProvider, ITagsContactsCountGetter tagsContactsCountGetter, IContactsDAL contactsDAL)
 		{
 			_applicationUserProvider = applicationUserProvider;
 			_tagsContactsCountGetter = tagsContactsCountGetter;

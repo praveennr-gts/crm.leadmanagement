@@ -50,7 +50,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Tags
 					.Returns(Task.FromResult((IEnumerable<ContactTagInfo>)new List<ContactTagInfo>()));
 
 
-			var appUserTagsGetter = new AppUserTagsGetter(applicationUserProvider.Object, tagContactsNumberGetter.Object, contactsDAL.Object);
+			var appUserTagsGetter = new AppUserTagsSearcher(applicationUserProvider.Object, tagContactsNumberGetter.Object, contactsDAL.Object);
 
 			//Act
 			var result = await appUserTagsGetter.GetAsync(It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>());
