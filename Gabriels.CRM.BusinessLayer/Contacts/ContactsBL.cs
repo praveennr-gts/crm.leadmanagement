@@ -76,7 +76,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			IElasticSearchConfigurationProvider elasticSearchConfigurationProvider,
 			IContactESInfoByContactInfoGetter contactESInfoByContactInfoGetter,
 			IContactInfoByContactESInfoGetter contactInfoByContactESInfoGetter,
-			IMetadataMapperFactory metadataMapperFactory, IContactCollectionConsultantProcessor contactCollectionConsultantProcessor, IContactValidatorBL contactValidatorBL)
+			IMetadataMapperFactory metadataMapperFactory, IContactCollectionConsultantProcessor contactCollectionConsultantProcessor)
 			: this(contactsDAL, timeZoneBL, applicationUserProvider, configurationBL, listingSearchFilters, listingsDAL, dxServiceProxyBL)
 		{
 			_elasticSearchConfigurationProvider = elasticSearchConfigurationProvider;
@@ -84,7 +84,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			_contactInfoByContactESInfoGetter = contactInfoByContactESInfoGetter;
 			_metadataMapperFactory = metadataMapperFactory;
 			_contactCollectionConsultantProcessor = contactCollectionConsultantProcessor;
-			_contactValidatorBL = contactValidatorBL;
 		}
 
 		public ContactsBL(IContactsDAL contactsDAL, ITimeZoneBL timeZoneBL, IApplicationUserProvider applicationUserProvider,
@@ -94,7 +93,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			IContactInfoByContactESInfoGetter contactInfoByContactESInfoGetter,
 			IMetadataMapperFactory metadataMapperFactory, IContactCollectionConsultantProcessor contactCollectionConsultantProcessor,
 			IContactCollectionParentContactProcessor contactCollectionParentContactProcessor, IContactCollectionCompanyInfoProcessor contactCollectionCompanyInfoProcessor,
-			IAccountDAL accountDAL)
+			IAccountDAL accountDAL, IContactValidatorBL contactValidatorBL)
 			: this(contactsDAL, timeZoneBL, applicationUserProvider, configurationBL, listingSearchFilters, listingsDAL, dxServiceProxyBL)
 		{
 			_elasticSearchConfigurationProvider = elasticSearchConfigurationProvider;
@@ -105,6 +104,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			_contactCollectionParentContactProcessor = contactCollectionParentContactProcessor;
 			_contactCollectionCompanyInfoProcessor = contactCollectionCompanyInfoProcessor;
 			_accountDAL = accountDAL;
+			_contactValidatorBL = contactValidatorBL;
 		}
 
 		public async Task<Contact> GetContactByIdContactAsync(int idContact, bool includeCustomerInfo = false)
@@ -191,6 +191,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				if (duplicatedContacts == null)
 				{
 					contactResultInfo.Message = "Error Checking for Duplicated Contacts";
+					contactResultInfo.IdContact = -1;
 				}
 				else
 				{
@@ -260,6 +261,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				if (duplicatedContacts == null)
 				{
 					contactResultInfo.Message = "Error Checking for Duplicated Contacts";
+					contactResultInfo.IdContact = -1;
 				}
 				else
 				{

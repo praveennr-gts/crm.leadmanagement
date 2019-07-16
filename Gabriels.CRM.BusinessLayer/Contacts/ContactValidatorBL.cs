@@ -30,7 +30,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			try
 			{
-				var contactValidator = _jsSerializer.Deserialize<ContactValidator>(validatorConfiguration.ContactValidator + @"\");
+				var contactValidator = _jsSerializer.Deserialize<ContactValidator>(validatorConfiguration.ContactValidator);
 
 				var validationResults = new List<ValidationResult>();
 
@@ -47,8 +47,19 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 						validator.RuleFor(s => s).Matches(fieldValidator.Validator.RegExp).WithMessage(string.Format("{0} for '{1}'", fieldValidator.Validator.RegExpMessage, fieldValidator.FieldName));
 					}
 
-					var fieldValue = typeof(Contact).GetProperty(fieldValidator.FieldName).GetValue(contact).ToString();
-					validationResults.Add(validator.Validate(fieldValue));
+					if (fieldValidator.FieldName == "Email")
+					{
+						foreach (var contactEmail in contact.Emails)
+						{
+							validationResults.Add(validator.Validate(contactEmail.Email));
+						}
+					}
+					else
+					{
+						validationResults.Add(validator.Validate(typeof(Contact).GetProperty(fieldValidator.FieldName).GetValue(contact).ToString()));
+					}
+
+
 				}
 
 				return validationResults;
