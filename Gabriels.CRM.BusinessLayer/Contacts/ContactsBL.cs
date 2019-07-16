@@ -53,7 +53,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		private readonly ILeadSuggestResultGetter _leadSuggestResultGetter;
 		private readonly IContactValidatorBL _contactValidatorBL;
 
-		public ContactsBL(IApplicationUserProvider applicationUserProvider, ILeadSuggestResultGetter leadSuggestResultGetter){
+		public ContactsBL(IApplicationUserProvider applicationUserProvider, ILeadSuggestResultGetter leadSuggestResultGetter)
+		{
 			_applicationUserProvider = applicationUserProvider;
 			_leadSuggestResultGetter = leadSuggestResultGetter;
 		}
@@ -75,7 +76,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			IElasticSearchConfigurationProvider elasticSearchConfigurationProvider,
 			IContactESInfoByContactInfoGetter contactESInfoByContactInfoGetter,
 			IContactInfoByContactESInfoGetter contactInfoByContactESInfoGetter,
-			IMetadataMapperFactory metadataMapperFactory, IContactCollectionConsultantProcessor contactCollectionConsultantProcessor)
+			IMetadataMapperFactory metadataMapperFactory, IContactCollectionConsultantProcessor contactCollectionConsultantProcessor, IContactValidatorBL contactValidatorBL)
 			: this(contactsDAL, timeZoneBL, applicationUserProvider, configurationBL, listingSearchFilters, listingsDAL, dxServiceProxyBL)
 		{
 			_elasticSearchConfigurationProvider = elasticSearchConfigurationProvider;
@@ -83,6 +84,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			_contactInfoByContactESInfoGetter = contactInfoByContactESInfoGetter;
 			_metadataMapperFactory = metadataMapperFactory;
 			_contactCollectionConsultantProcessor = contactCollectionConsultantProcessor;
+			_contactValidatorBL = contactValidatorBL;
 		}
 
 		public ContactsBL(IContactsDAL contactsDAL, ITimeZoneBL timeZoneBL, IApplicationUserProvider applicationUserProvider,
@@ -92,7 +94,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			IContactInfoByContactESInfoGetter contactInfoByContactESInfoGetter,
 			IMetadataMapperFactory metadataMapperFactory, IContactCollectionConsultantProcessor contactCollectionConsultantProcessor,
 			IContactCollectionParentContactProcessor contactCollectionParentContactProcessor, IContactCollectionCompanyInfoProcessor contactCollectionCompanyInfoProcessor,
-			IAccountDAL accountDAL, IContactValidatorBL contactValidatorBL)
+			IAccountDAL accountDAL)
 			: this(contactsDAL, timeZoneBL, applicationUserProvider, configurationBL, listingSearchFilters, listingsDAL, dxServiceProxyBL)
 		{
 			_elasticSearchConfigurationProvider = elasticSearchConfigurationProvider;
@@ -103,7 +105,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			_contactCollectionParentContactProcessor = contactCollectionParentContactProcessor;
 			_contactCollectionCompanyInfoProcessor = contactCollectionCompanyInfoProcessor;
 			_accountDAL = accountDAL;
-			_contactValidatorBL = contactValidatorBL;
 		}
 
 		public async Task<Contact> GetContactByIdContactAsync(int idContact, bool includeCustomerInfo = false)
@@ -130,24 +131,13 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			});
 		}
 
-		public async Task<ContactResult> Test()
-		{
-			var contact = new Contact { FirstName = "", LastName = "lastname", Email = "test@test.com" };
-			var validator = await _contactValidatorBL.SetContactValidator();
-			var validationResult = validator.ValidateAsync(contact);
-			//if (!validationResult.Result.IsValid)
-			{
-				return new ContactResult { Message = string.Join(", ", validationResult.Result.Errors.Select(er => er.ErrorMessage)) };
-			}
-		}
-
 		public async Task<ContactResult> CreateContactAsync(Contact contact)
 		{
-			var validator = await _contactValidatorBL.SetContactValidator();
-			var validationResult = validator.ValidateAsync(contact);
-			if (!validationResult.Result.IsValid)
+			var validationResults = await _contactValidatorBL.ValidateContactAsync(contact);
+			var invalidValues = validationResults.Where(r => !r.IsValid).ToList();
+			if (invalidValues != null && invalidValues.Count > 0)
 			{
-				return new ContactResult { Message = string.Join(", ", validationResult.Result.Errors.Select(er => er.ErrorMessage)) };
+				return new ContactResult { Message = string.Join(", ", invalidValues.Select(er => string.Join(", ", er.Errors.Select(e => e.ErrorMessage)))) };
 			}
 
 			var user = _applicationUserProvider.GetApplicationUser();
@@ -227,6 +217,13 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 		public async Task<ContactResult> UpdateContactAsync(Contact contact)
 		{
+			var validationResults = await _contactValidatorBL.ValidateContactAsync(contact);
+			var invalidValues = validationResults.Where(r => !r.IsValid).ToList();
+			if (invalidValues != null && invalidValues.Count > 0)
+			{
+				return new ContactResult { Message = string.Join(", ", invalidValues.Select(er => string.Join(", ", er.Errors.Select(e => e.ErrorMessage)))) };
+			}
+
 			var user = _applicationUserProvider.GetApplicationUser();
 
 			var sqlMinDateValue = System.Data.SqlTypes.SqlDateTime.MinValue.ToString();
@@ -841,7 +838,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			return Mapper.Map<IEnumerable<ContactTag>>(result);
 		}
-		
+
 		public async Task<IEnumerable<ContactTag>> GetContactTagsForDripAsync(IEnumerable<StringValue> idAgents = null, bool onBehalfOfMultipleAgents = false)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
@@ -1250,10 +1247,10 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			return Mapper.Map<IEnumerable<LeadSuggestResult>>(results);
 
 		}
-		
+
 		public async Task<WidgetsStats> GetWidgetsStatsAsync(int idAppUser)
 		{
-			
+
 			var result = await _contactsDAL.GetWidgetsStatsByIdAppUserAsync(idAppUser);
 
 			return Mapper.Map<WidgetsStats>(result);

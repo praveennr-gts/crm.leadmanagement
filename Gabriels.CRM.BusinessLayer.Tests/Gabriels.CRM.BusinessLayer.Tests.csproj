@@ -69,6 +69,7 @@
       <HintPath>..\packages\JetBrains.DotMemoryUnit.3.0.20171219.105559\lib\net35\dotMemory.Unit.dll</HintPath>
       <Private>True</Private>
     </Reference>
+    <Reference Include="FluentValidation, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7de548da2fbae0f0" />
     <Reference Include="Gabriels.CRM.Common.XmlSerializers, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
       <HintPath>_dlls\Gabriels.CRM.Common.XmlSerializers.dll</HintPath>
@@ -120,6 +121,7 @@
   <ItemGroup>
     <Compile Include="Campaign\CampaignBLTest.cs" />
     <Compile Include="ComingSoonPropertyWebsite\ComingSoonPropertyWebsiteBLTest.cs" />
+    <Compile Include="Contacts\ContactValidatorBLTest.cs" />
     <Compile Include="Contacts\MetadataMappers\PropertyPurposeMetadataMapperTest.cs" />
     <Compile Include="Contacts\Processors\ContactCollectionCompanyInfoProcessorTest.cs" />
     <Compile Include="Contacts\Processors\ContactCollectionParentContactProcessorTest.cs" />

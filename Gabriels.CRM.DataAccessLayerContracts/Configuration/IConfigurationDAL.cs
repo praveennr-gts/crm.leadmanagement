@@ -58,6 +58,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Configuration
 
 		Task<WidgetConfigurationInfo> GetNewsWidgetConfigurationAsync(int idWebsite);
 
-		Task<ValidatorInfo> GetValidatorConfigurationAsync(int idWebsite);
+		Task<ValidatorConfigurationInfo> GetValidatorConfigurationAsync(int idWebsite);
 	}
 }

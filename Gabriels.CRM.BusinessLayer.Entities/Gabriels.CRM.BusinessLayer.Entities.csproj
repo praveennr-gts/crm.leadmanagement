@@ -85,6 +85,7 @@
     <Compile Include="Configuration\DashboardWidgetsConfiguration.cs" />
     <Compile Include="Configuration\FollowUpLeadConfiguration.cs" />
     <Compile Include="Configuration\PropertyPurpose.cs" />
+    <Compile Include="Configuration\ValidatorConfiguration.cs" />
     <Compile Include="Configuration\WidgetConfiguration.cs" />
     <Compile Include="Contacts\ActivityQuestion.cs" />
     <Compile Include="Contacts\ActivityTypeQuestionAnswer.cs" />

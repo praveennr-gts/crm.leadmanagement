@@ -6,6 +6,8 @@
 
 		public string RegExp { get; set; }
 
+		public string RegExpJS { get; set; }
+
 		public string RegExpMessage { get; set; }
 	}
 }
