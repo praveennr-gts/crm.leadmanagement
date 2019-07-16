@@ -21,7 +21,7 @@ BEGIN
 		IdAgent,
 		a.IdAccount,
 		a.IdAccountGroup,
-		a.Name,
+		ISNULL(a.Firstname,'')+' '+ISNULL(a.LastName,'') as Name,
 		ce.Email,
 		cp.Phone,
 		ExtraInfo,
@@ -50,3 +50,4 @@ GO
 GRANT EXEC
 	ON [dbo].usp_Listing_GetShowingAgents
 	TO [crm]
+	

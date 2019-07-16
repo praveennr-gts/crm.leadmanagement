@@ -33,14 +33,25 @@ BEGIN
 
 	DECLARE @TeamAgents TABLE (IdAgent NVARCHAR(50))
 
-	SELECT @ChildRole = CASE 
+
+	/*SELECT @ChildRole = CASE 
 			WHEN dbo.udf_IsUserAuthorized(@IdAppUser, 'has-clearing-center-manager-behavior') = 1
 				THEN 'Clearing Center Consultant'
 			ELSE CASE 
 					WHEN dbo.udf_IsUserAuthorized(@IdAppUser, 'has-city-realty-manager-behavior') = 1
 						THEN 'City Realty Consultant'
 					END
-			END
+			END*/
+
+	SELECT @ChildRole = CASE WHEN R.RoleName = 'Clearing Center Manager' THEN 'Clearing Center Consultant' 
+						WHEN R.RoleName = 'City Realty Manager' THEN 'City Realty Consultant' END
+		FROM AppUser_Contexts AC 
+		INNER JOIN AppUser_Context_Roles ACR ON AC.IdAppUserContext = ACR.IdAppUserContext
+		INNER JOIN Roles R ON ACR.IdRole = R.IdRole
+		WHERE AC.IdAccountGroup = @IdAccountGroup
+			AND AC.IdAccount = @IdAccount
+			AND AC.IdAppUser = @IdAppUser
+			AND R.RoleName IN('Clearing Center Manager','City Realty Manager')	
 
 	IF (@ChildRole IS NOT NULL)
 		INSERT INTO @TeamAgents
@@ -78,7 +89,7 @@ BEGIN
 			,a.CreatedBy
 			,a.IdDealStatus
 			,a.IdDealType
-			,ISNULL(c.NAME, '') AS 'LeadName'
+			,ISNULL(c.FirstName,'')+' '+ISNULL(c.LastName,'') AS 'LeadName'
 			,ISNULL(c.IdContact, '') AS IdContact
 			,ISNULL(a.PaidDate, '') AS PaidDate
 			,ROW_NUMBER() OVER (
@@ -193,6 +204,7 @@ BEGIN
 			AND @RecordsTo
 	ORDER BY RowNumber;
 END
+
 GO
 
 GRANT EXEC

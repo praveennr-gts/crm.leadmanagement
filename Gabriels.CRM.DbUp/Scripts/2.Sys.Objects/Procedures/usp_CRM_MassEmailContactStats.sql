@@ -30,7 +30,7 @@ BEGIN
 		AND a.ValidationStatus = 10
 
 	SELECT b.IdContact
-		,c.Name
+		,ISNULL(c.Firstname,'')+' '+ISNULL(c.LastName,'') as Name
 		,ce.Email
 		,cp.Phone
 		,CASE 
@@ -107,6 +107,7 @@ BEGIN
 	SELECT ISNULL(MAX(RowNumber), 0) AS TotalResults
 	FROM #Results
 END
+
 GO
 
 GRANT EXEC

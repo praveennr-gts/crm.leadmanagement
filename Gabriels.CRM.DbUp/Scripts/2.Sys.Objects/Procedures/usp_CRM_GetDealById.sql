@@ -61,7 +61,7 @@ BEGIN
 			,CreatedBy = a.CreatedBy
 			,IdDealStatus = a.IdDealStatus
 			,IdDealType = a.IdDealType
-			,ISNULL(d.NAME, '') AS 'LeadName'
+			,ISNULL(d.FirstName, '')+' '+ISNULL(d.LastName, '') AS 'LeadName'
 			,PaidDate = a.PaidDate
 			,IdContact = ISNULL(d.IdContact, 0)
 			,StartDate = a.StartDate
@@ -78,5 +78,6 @@ END
 GO
 
 GRANT EXEC
-	ON [dbo].[usp_CRM_GetDealById]
+	ON [dbo].usp_CRM_GetDealById
 	TO [crm]
+

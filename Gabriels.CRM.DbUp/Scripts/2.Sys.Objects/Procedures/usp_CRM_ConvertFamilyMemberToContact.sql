@@ -22,6 +22,8 @@ BEGIN
 		,@IdContactRelationshipType INT
 		,@Birthday DATE
 		,@Notes VARCHAR(max)
+		,@FirstName VARCHAR(100)
+		,@LastName VARCHAR(100)
 
 	SELECT @Maincontact = Idcontact
 		,@IdContactRelationshipType = IdContactRelationshipType
@@ -29,6 +31,9 @@ BEGIN
 		,@Notes = Notes
 	FROM ContactFamilyMembers
 	WHERE IdContactFamilyMember = @IdContactFamilyMember
+
+	SET @FirstName = left(@Name, len(@Name)-CHARINDEX(' ', REVERSE(@Name))) 
+	SET @LastName = substring(@Name, len(@Name)-CHARINDEX(' ', REVERSE(@Name))+1, len(@Name))
 
 	SELECT @IdAgent = IsNULL(Idagent, '')
 		,@IdAccount = IdAccount
@@ -41,7 +46,8 @@ BEGIN
 	INNER JOIN ContactEmails b ON a.idcontact = b.idcontact
 		AND b.[Primary] = 1
 	WHERE ISNULL(b.Email, '') = ISNULL(@Email, '')
-		AND (ISNULL(NAME, '') = ISNULL(@Name, ''))
+		AND (ISNULL(FirstName, '') = ISNULL(@FirstName, ''))
+		AND (ISNULL(LastName, '') = ISNULL(@LastName, ''))
 		AND IdAccount = @IdAccount
 		AND IdAccountGroup = @IdAccountGroup
 		AND ISNULL(IdAgent, '') = ISNULL(@IdAgent, '')
@@ -54,7 +60,8 @@ BEGIN
 			,IdAgent
 			,IdAccount
 			,IdAccountGroup
-			,NAME
+			,FirstName
+			,LastName
 			,DateCreated
 			,Active
 			,DateModified
@@ -65,7 +72,8 @@ BEGIN
 			,ISNULL(@IdAgent, '')
 			,@IdAccount
 			,@IdAccountGroup
-			,ISNULL(@Name, '')
+			,ISNULL(@FirstName, '')
+			,ISNULL(@LastName, '')
 			,GETDATE()
 			,-- DateCreated - datetime
 			1
@@ -138,8 +146,11 @@ BEGIN
 		,@Birthday AS Birthday
 		,@Notes AS Notes
 END
+
+
 GO
 
 GRANT EXEC
 	ON [dbo].usp_CRM_ConvertFamilyMemberToContact
 	TO [crm]
+
