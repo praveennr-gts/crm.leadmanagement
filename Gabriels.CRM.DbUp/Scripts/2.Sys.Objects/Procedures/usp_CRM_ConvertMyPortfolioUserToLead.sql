@@ -260,7 +260,11 @@ BEGIN
 				,NULL
 				,NULL
 				,'Automated My Portfolio User Conversion.'
-				,0
+				,(
+					SELECT IdEmailProcessStatus
+					FROM Configuration_EmailProcessStatus
+					WHERE [NAME] = 'ReadyToProcess'
+					)
 				)
 
 			DECLARE @IdNotificationEmail INT = SCOPE_IDENTITY();
@@ -505,5 +509,5 @@ END
 GO
 
 GRANT EXEC
-	ON [dbo].usp_CRM_GetContactsWithFilter
+	ON [dbo].usp_CRM_ConvertMyPortfolioUserToLead
 	TO [crm]
