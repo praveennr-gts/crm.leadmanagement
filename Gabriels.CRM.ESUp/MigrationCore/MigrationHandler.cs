@@ -1,4 +1,4 @@
-using Gabriels.CRM.ESUp.Migration._4._12._0;
+using Gabriels.CRM.ESUp.Migration._4._13._0;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -43,8 +43,9 @@ namespace Gabriels.CRM.ESUp.MigrationCore
 				//new _20190225_01_migrate_dateassigned()
 				//new _20190422_01_migrate_external_sync_info()
 				//new _20190520_01_migrate_idcompany(),
-			    //new _20190529_01_migrate_tags()
-            };
+			    //new _20190529_01_migrate_tags(),
+				new _20190708_01_migrate_firstname_lastname()
+			};
 		}
 
 		public void MarkMigrationCode(IMigrationCode migrationCode)
