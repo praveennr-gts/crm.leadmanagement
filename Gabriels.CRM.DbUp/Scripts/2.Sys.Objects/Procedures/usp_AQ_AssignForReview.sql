@@ -16,9 +16,9 @@ BEGIN
 	SET NOCOUNT ON;
 
 	DECLARE @IdAssignee INT
-		,@IdDcoumentType INT = NULL
+		,@IdDocumentType INT = NULL
 
-	SELECT @IdDcoumentType = CASE 
+	SELECT @IdDocumentType = CASE 
 			WHEN PTT.[Name] LIKE '%Print Document%'
 				THEN 1
 			WHEN PTT.[Name] LIKE '%Eblast%'
@@ -29,7 +29,7 @@ BEGIN
 	WHERE PT.IdTask = @IdTask
 
 	EXEC @IdAssignee = [usp_AQ_GetApproverIdAppUser] @IdAppuser = @IdAppUser
-		,@IdDcoumentType = @IdDcoumentType
+		,@IdDocumentType = @IdDocumentType
 
 	EXEC [usp_Project_TransitionTask] @IdTask = @IdTask
 		,@IdTransition = @IdTransition
