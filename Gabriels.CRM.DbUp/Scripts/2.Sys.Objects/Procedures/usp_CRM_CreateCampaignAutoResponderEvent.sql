@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_CRM_CreateCampaignAutoResponderEvent') IS NOT NULL
 	DROP PROCEDURE usp_CRM_CreateCampaignAutoResponderEvent
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_CreateCampaignAutoResponderEvent] -- 563,562,'test','test',1630835,3319800,1,'test',10,'564-54736'
+CREATE PROCEDURE [dbo].[usp_CRM_CreateCampaignAutoResponderEvent] 
 	@PrimaryAccount INT
 	,@IdAccountGroup INT
 	,@LeadFlag VARCHAR(MAX)
@@ -224,7 +224,7 @@ BEGIN
 			,-- varchar(max)
 			@CCAddress = @DefaultCC
 			,-- varchar(4000)
-			@BCCAddress = 'gtsautoresponder@gmail.com,praveennrjobs@gmail.com' --  varchar(4000)
+			@BCCAddress = '' 
 	END
 END
 GO

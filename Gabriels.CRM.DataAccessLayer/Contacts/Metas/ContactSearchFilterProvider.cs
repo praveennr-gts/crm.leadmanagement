@@ -1,0 +1,345 @@
+﻿using Castle.Core.Internal;
+using Gabriels.CRM.Common.Constants;
+using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
+using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
+using Nest;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
+{
+	class ContactSearchFilterProvider : IContactSearchFilterProvider
+	{
+		private readonly ICompanyLeadFlagProvider _companyLeadFlagProvider;
+		private readonly IFieldSuffixProvider _fieldSuffixProvider;
+
+		public ContactSearchFilterProvider(ICompanyLeadFlagProvider companyLeadFlagProvider, IFieldSuffixProvider fieldSuffixProvider)
+		{
+			_companyLeadFlagProvider = companyLeadFlagProvider;
+			_fieldSuffixProvider = fieldSuffixProvider;
+		}
+
+		public QueryContainer GetAccountFilter(int idAccountGroup, int idAccount)
+		{
+			var result = new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.IdAccountGroup).Value(idAccountGroup));
+			if (idAccount != 0)
+			{
+				return result && new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.IdAccount).Value(idAccount));
+			}
+
+			return result;
+		}
+
+		public QueryContainer GetIdAccountGroupFilter(int idAccountGroup)
+		{
+			return new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.IdAccountGroup).Value(idAccountGroup));
+		}
+
+		public QueryContainer GetIdAccountFilter(int idAccount)
+		{
+			return new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.IdAccount).Value(idAccount));
+		}
+
+		public QueryContainer GetRequiredAgentFilter(string idAgent)
+		{
+			return !string.IsNullOrEmpty(idAgent)
+									? new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.IdAgent).Value(idAgent))
+									: new QueryContainerDescriptor<ContactESInfo>().Exists(exists => exists.Field(field => field.IdAgent));
+		}
+
+		public QueryContainer GetAgentFilter(string idAgent)
+		{
+			if (string.IsNullOrEmpty(idAgent)) return null;
+
+			return GetAgentFilter(new[] { idAgent });
+		}
+
+		public QueryContainer GetAgentFilter(IEnumerable<string> idAgents)
+		{
+			if (idAgents == null || !idAgents.Any()) return null;
+
+			return new QueryContainerDescriptor<ContactESInfo>().Terms(term => term.Field(field => field.IdAgent).Terms(idAgents));
+		}
+
+		public QueryContainer GetAgentFilter(int? idAppUserAgent, string idAgent, bool allowAccessAgentContacts, bool allowAccessBrokerContacts, IEnumerable<ContactTagInfo> sharedContactTagInfoCollection, bool enableAgentContactGroup)
+		{
+			QueryContainer result = null;
+
+			var agentFilter = !string.IsNullOrEmpty(idAgent)
+									? new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.IdAgent).Value(idAgent))
+									: !new QueryContainerDescriptor<ContactESInfo>().Exists(exists => exists.Field(field => field.IdAgent));
+
+			if (!allowAccessAgentContacts && idAgent == null && allowAccessAgentContacts)
+			{
+				return result;
+			}
+
+			if (!allowAccessBrokerContacts)
+			{
+				var sharedFilter = new QueryContainerDescriptor<ContactESInfo>().Terms(term => term.Field(field => field.Tags)
+																								   .Terms(sharedContactTagInfoCollection.ToList().ConvertAll(item => item.Key)));
+				if (idAgent == null)
+				{
+					if (!allowAccessAgentContacts)
+					{
+						result = sharedFilter || new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.Lead.Flag)
+																												.Value(_companyLeadFlagProvider.Value));
+					}
+				}
+				else
+				{
+					result = sharedFilter || agentFilter;
+				}
+
+				if (idAppUserAgent.HasValue)
+				{
+					var consultantFilter = new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.IdAppUserConsultant)
+																										  .Value(idAppUserAgent.Value));
+					result = result || consultantFilter;
+				}
+			}
+
+			if (!enableAgentContactGroup && idAgent != null)
+			{
+				result = result && agentFilter;
+			}
+
+			return result;
+		}
+
+		public QueryContainer GetSecondaryOwnerFilter(int idAccountGroup, int idAccount, string idAgent)
+		{
+			var result = new QueryContainerDescriptor<ContactESInfo>().Nested(
+							nested => nested.Path(path => path.SecondaryOwners)
+											.Query(query => query.Term(term => term.Field(field => field.SecondaryOwners.First().IdAccountGroup)
+																				   .Value(idAccountGroup))));
+			if (idAccount != 0)
+			{
+				result = result && new QueryContainerDescriptor<ContactESInfo>().Nested(
+								nested => nested.Path(path => path.SecondaryOwners)
+												.Query(query => query.Term(term => term.Field(field => field.SecondaryOwners.First().IdAccount)
+																					   .Value(idAccount))));
+			}
+
+			if (!string.IsNullOrEmpty(idAgent))
+			{
+				result = result && new QueryContainerDescriptor<ContactESInfo>().Nested(
+								nested => nested.Path(path => path.SecondaryOwners)
+												.Query(query => query.Term(term => term.Field(field => field.SecondaryOwners.First().IdAgent)
+																					   .Value(idAgent))));
+			}
+
+			return result;
+		}
+
+
+		public QueryContainer GetIdContactsFilter(IEnumerable<int> idContacts)
+		{
+			if (!idContacts.IsNullOrEmpty())
+			{
+				return new QueryContainerDescriptor<ContactESInfo>().Terms(term => term.Field(field => field.Id).Terms(idContacts));
+			}
+
+			return null;
+		}
+
+		public QueryContainer GetSearchTermFilter(string searchTerm)
+		{
+			if (!string.IsNullOrEmpty(searchTerm))
+			{
+				return new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.Name).Value(searchTerm))
+
+						|| (new QueryContainerDescriptor<ContactESInfo>().Nested(
+							nested =>
+								nested.Path(path => path.Emails)
+									  .Query(query => query.Term(term => term.Field(field => field.Emails.First().IsPrimary).Value(true))))
+								&& new QueryContainerDescriptor<ContactESInfo>().Nested(
+									nested =>
+										nested.Path(path => path.Emails)
+											  .Query(query => query.Term(term => term.Field(field => field.Emails.First().Email).Value(searchTerm)))))
+						|| (new QueryContainerDescriptor<ContactESInfo>().Nested(
+							nested =>
+								nested.Path(path => path.Phones)
+									  .Query(query => query.Term(term => term.Field(field => field.Phones.First().IsPrimary).Value(true))))
+								&& new QueryContainerDescriptor<ContactESInfo>().Nested(
+									nested =>
+										nested.Path(path => path.Phones)
+											  .Query(query => query.Term(term => term.Field(field => field.Phones.First().Phone).Value(searchTerm)))))
+						|| (new QueryContainerDescriptor<ContactESInfo>().Nested(
+							nested =>
+								nested.Path(path => path.Addresses))
+								&& new QueryContainerDescriptor<ContactESInfo>().Nested(
+									nested =>
+										nested.Path(path => path.Addresses)
+											  .Query(query => query.Term(term => term.Field(field => field.Addresses.First().Address1).Value(searchTerm)))));
+			}
+
+			return null;
+		}
+
+		public QueryContainer GetTagsFilter(IEnumerable<string> tags)
+		{
+			if (!tags.IsNullOrEmpty())
+			{
+				if (!string.Equals(tags.First(), "-1"))
+				{
+					return new QueryContainerDescriptor<ContactESInfo>().Terms(term => term.Field(field => field.Tags).Terms(tags));
+				}
+
+				return !new QueryContainerDescriptor<ContactESInfo>().Exists(exists => exists.Field(field => field.Tags));
+			}
+
+			return null;
+		}
+
+		public QueryContainer GetContactsTypesFilter(IEnumerable<string> contactTypes, bool exclude = false)
+		{
+			if (!contactTypes.IsNullOrEmpty())
+			{
+				if (!exclude)
+				{
+					return new QueryContainerDescriptor<ContactESInfo>().Terms(term => term.Field(field => field.Types).Terms(contactTypes));
+				}
+				return new QueryContainerDescriptor<ContactESInfo>().Bool(b => b.MustNot(query => query.Terms(term => term.Field(field => field.Types).Terms(contactTypes))));
+			}
+
+			return null;
+		}
+
+		public QueryContainer GetLeadStatusesFilter(IEnumerable<string> leadStatuses)
+		{
+			if (!leadStatuses.IsNullOrEmpty())
+			{
+				return
+					new QueryContainerDescriptor<ContactESInfo>().Terms(term => term.Field(field => field.Lead.Status).Terms(leadStatuses));
+			}
+
+			return null;
+		}
+
+		public QueryContainer GetLeadTypesFilter(IEnumerable<string> leadTypes)
+		{
+			if (!leadTypes.IsNullOrEmpty())
+			{
+				return
+					new QueryContainerDescriptor<ContactESInfo>().Terms(term => term.Field(field => field.Lead.Type).Terms(leadTypes));
+			}
+
+			return null;
+		}
+
+		public QueryContainer GetLeadFlagFilter(string leadFlag)
+		{
+			if (!string.IsNullOrEmpty(leadFlag))
+			{
+				return
+					new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.Lead.Flag).Value(leadFlag));
+			}
+
+			return null;
+		}
+
+		public QueryContainer GetConsultantFilter(int? idAppUserConsultant)
+		{
+
+			if (idAppUserConsultant.HasValue)
+			{
+
+				return
+					new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.IdAppUserConsultant).Value(idAppUserConsultant.Value));
+
+			}
+
+			return null;
+
+
+		}
+
+		public QueryContainer GetDateAssignedFilter(DateTime startAssignedServerDate, DateTime endAssignedServerDate)
+		{
+			return new QueryContainerDescriptor<ContactESInfo>()
+				.Nested(n => n
+					.Path(p => p.Date)
+						.Query(q => q
+							.DateRange(dr => dr
+								.Field(field => field.Date.DateAssigned)
+								.GreaterThanOrEquals(startAssignedServerDate.ToString(DateTimeFormats.ESDateFormatString))
+								.LessThanOrEquals(endAssignedServerDate.ToString(DateTimeFormats.ESDateFormatString))
+								.Format(DateTimeFormats.ESDateFormatString)
+								.TimeZone("EST")
+							)
+						)
+					);
+		}
+
+		public QueryContainer GetLastActiveDateFilter(DateTime? startLastActiveDate, DateTime endLastActiveDate)
+		{
+			return
+				startLastActiveDate != null
+					? new QueryContainerDescriptor<ContactESInfo>()
+					.Nested(n => n
+						.Path(p => p.Date)
+							.Query(q => q
+								.DateRange(dr => dr
+									.Field(field => field.Date.LastActive)
+									.GreaterThanOrEquals(((DateTime)startLastActiveDate).ToString(DateTimeFormats.ESDateFormatString))
+									.LessThanOrEquals(endLastActiveDate.ToString(DateTimeFormats.ESDateFormatString))
+									.Format(DateTimeFormats.ESDateFormatString)
+									.TimeZone("EST")
+								)
+							)
+						)
+					: new QueryContainerDescriptor<ContactESInfo>()
+					.Nested(n => n
+						.Path(p => p.Date)
+							.Query(q => q
+								.DateRange(dr => dr
+									.Field(field => field.Date.LastActive)
+									.LessThanOrEquals(endLastActiveDate.ToString(DateTimeFormats.ESDateFormatString))
+									.Format(DateTimeFormats.ESDateFormatString)
+									.TimeZone("EST")
+								)
+							)
+						);
+		}
+
+		public QueryContainer GetFieldFilter(string name, object value, bool checkIsPrimary = false, bool exactMatch = true)
+		{
+			if (!string.IsNullOrEmpty(name) && value != null)
+			{
+				var searchFieldName = exactMatch ? name + "." + _fieldSuffixProvider.Keyword : name;
+
+				// if is a nested field
+				if (name.Contains("."))
+				{
+					var nestedPath = name.Substring(0, name.IndexOf('.'));
+
+					var queryCD = new QueryContainerDescriptor<ContactESInfo>().Nested(
+									nested =>
+										nested.Path(new Field(nestedPath))
+												.Query(query => query.Term(term => term.Field(searchFieldName).Value(value))));
+					if (checkIsPrimary)
+					{
+						queryCD = queryCD && new QueryContainerDescriptor<ContactESInfo>().Nested(
+							nested =>
+								nested.Path(new Field(nestedPath))
+										.Query(query => query.Term(term => term.Field(nestedPath + ".isPrimary").Value(true))));
+					}
+
+					return queryCD;
+				}
+
+				return new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(searchFieldName).Value(value));
+			};
+
+			return null;
+		}
+
+		public QueryContainer GetIsLeadFilter()
+		{
+			return new QueryContainerDescriptor<ContactESInfo>().Range(range => range.Field(field => field.IdLead).GreaterThan(-1));
+		}
+
+	}
+}

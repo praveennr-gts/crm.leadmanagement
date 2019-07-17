@@ -94,10 +94,12 @@
     <Compile Include="Common\StringValueInfo.cs" />
     <Compile Include="Common\TypeValueInfo.cs" />
     <Compile Include="Common\IntValueInfo.cs" />
+    <Compile Include="Configuration\DashboardWidgetsConfigurationInfo.cs" />
     <Compile Include="Configuration\FollowUpLeadConfigurationInfo.cs" />
     <Compile Include="Configuration\ContactSecondaryOwnerConfigurationInfo.cs" />
     <Compile Include="Configuration\ElasticSearchConfigurationInfo.cs" />
     <Compile Include="Configuration\PropertyPurposeInfo.cs" />
+    <Compile Include="Configuration\WidgetConfigurationInfo.cs" />
     <Compile Include="ContactsES\SecondaryOwnerESInfo.cs" />
     <Compile Include="ContactsES\AddressESInfo.cs" />
     <Compile Include="ContactsES\BasePreferenceESInfo.cs" />
@@ -119,6 +121,7 @@
     <Compile Include="Contacts\ActivityQuestionInfo.cs" />
     <Compile Include="Contacts\ActivityTypeQuestionAnswersInfo.cs" />
     <Compile Include="Contacts\AgentMatchingRentersInfo.cs" />
+    <Compile Include="Contacts\Constants\ContactTypes.cs" />
     <Compile Include="Contacts\ContactActivityInfo.cs" />
     <Compile Include="Contacts\AgentMatchingResidentialBuyersInfo.cs" />
     <Compile Include="Contacts\ContactFollowUpInfo.cs" />
@@ -137,6 +140,7 @@
     <Compile Include="Contacts\UploadedProtectedFileInfo.cs" />
     <Compile Include="Contacts\ContactTagInfo.cs" />
     <Compile Include="Contacts\ContactAssignmentInfo.cs" />
+    <Compile Include="Contacts\WidgetsStatsInfo.cs" />
     <Compile Include="DataMiddleware\ConnectionDetailsInfo.cs" />
     <Compile Include="Deals\DealStatusInfo.cs" />
     <Compile Include="Deals\DealTypeInfo.cs" />

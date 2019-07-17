@@ -97,6 +97,7 @@ BEGIN
 	IF @IdEmailTemplate > 0
 	BEGIN
 		EXEC @Assignee = [usp_AQ_GetApproverIdAppUser] @IdAppuser = @IdAppUser
+		,@IdDocumentType = 2
 
 		EXEC @IdTask = [usp_Project_CreateTask] @IdListing = @IdListing
 			,@Title = @TaskTitle
@@ -164,7 +165,6 @@ BEGIN
 		SELECT @IdTask AS IdTask
 	END
 END
-
 GO
 
 GRANT EXEC

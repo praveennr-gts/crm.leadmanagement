@@ -8,6 +8,7 @@ using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 namespace Gabriels.CRM.DataAccessLayerContracts.Configuration
 {
 	[Intercept(InterceptorService.Security)]
+	[Intercept(InterceptorService.Caching)]
 	public interface IConfigurationDAL
 	{
 		Task<IEnumerable<PropertyTypeInfo>> GetPropertyTypesAsync();
@@ -22,7 +23,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Configuration
 
 		Task<IEnumerable<ContactPurchaseTypeInfo>> GetPurchaseTypesAsync();
 
-		Task<IEnumerable<LeadStatusInfo>> GetLeadStatusesAsync(int? idAccountGroup = null, int? idAccount = null);
+		Task<IEnumerable<LeadStatusInfo>> GetLeadStatusesAsync(int? idAppUser = null);
 
 		Task<IEnumerable<LeadTypeInfo>> GetLeadTypesAsync(int? idAccountGroup = null, int? idAccount = null);
 
@@ -33,5 +34,29 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Configuration
 		Task<FollowUpLeadConfigurationInfo> GetFollowUpLeadConfigurationInfoByIdWebsiteAsync(int idWebsite);
 
 		Task<IEnumerable<PropertyPurposeInfo>> GetPropertyPurposesAsync(int idWebsite);
+
+		
+		Task<DashboardWidgetsConfigurationInfo> GetDashboardWidgetsConfigurationAsyncByIdWebsiteAsync(int idWebsite);
+
+		Task<WidgetConfigurationInfo> GetLeadSummaryWidgetConfigurationAsync(int idWebsite);
+
+		Task<WidgetConfigurationInfo> GetWidgetsStatsConfigurationByIdWebsiteAsync(int idWebsite);
+
+		Task<WidgetConfigurationInfo> GetDuplicatedContactsWidgetConfigurationAsync(int idWebsite);
+
+		Task<WidgetConfigurationInfo> GetDuplicatedContactsNotificationWidgetConfigurationAsync(int idWebsite);
+
+		Task<WidgetConfigurationInfo> GetRecentInquiriesWidgetConfigurationAsync(int idWebsite);
+
+		Task<WidgetConfigurationInfo> GetSalesPipelineWidgetConfigurationAsync(int idWebsite);
+
+		Task<WidgetConfigurationInfo> GetCalendarEventsWidgetConfigurationAsync(int idWebsite);
+
+		Task<WidgetConfigurationInfo> GetNewListingsWidgetConfigurationAsync(int idWebsite);
+
+		Task<WidgetConfigurationInfo> GetMarketPulseWidgetConfigurationAsync(int idWebsite);
+
+		Task<WidgetConfigurationInfo> GetNewsWidgetConfigurationAsync(int idWebsite);
+
 	}
 }

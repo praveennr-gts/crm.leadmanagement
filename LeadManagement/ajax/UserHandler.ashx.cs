@@ -1,11 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using FizzWare.NBuilder;
+﻿using FizzWare.NBuilder;
 using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.LeadManagement;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace LeadManagement.ajax
 {
@@ -21,6 +21,8 @@ namespace LeadManagement.ajax
 		private const string GetDEClearingCenterAgents = "GetDEClearingCenterAgents";
 		private const string GetDECityRealtyAgents = "GetDECityRealtyAgents";
 		private const string GetApplicationUsersByIds = "GetApplicationUsersByIds";
+		private const string IsValidExchangeServerAccount = "IsValidExchangeServerAccount";
+
 
 		public IAccountBL AccountBL { get; set; }
 
@@ -29,85 +31,85 @@ namespace LeadManagement.ajax
 			switch (action)
 			{
 				case CanLoginAs:
-				{
-					var result = await AccountBL.CanLoginAsAsync(ActionParameters.GetInt("idAppUser"));
-					
-					return new ProcessActionResult
 					{
-						Status = true,
-						Data = new
+						var result = await AccountBL.CanLoginAsAsync(ActionParameters.GetInt("idAppUser"));
+
+						return new ProcessActionResult
 						{
-							result = result
-						}
-					};
-				}
+							Status = true,
+							Data = new
+							{
+								result = result
+							}
+						};
+					}
 				case GetSalesPipelineInfo:
-				{
-					var result = await AccountBL.GetSalesPipelineInfoAsync((DateTime)ActionParameters.GetDateTimeOrNull("startDate"), (DateTime)ActionParameters.GetDateTimeOrNull("endDate"));
-					
-					return new ProcessActionResult
 					{
-						Status = true,
-						Data = new
+						var result = await AccountBL.GetSalesPipelineInfoAsync((DateTime)ActionParameters.GetDateTimeOrNull("startDate"), (DateTime)ActionParameters.GetDateTimeOrNull("endDate"));
+
+						return new ProcessActionResult
 						{
-							result = result
-						}
-					};
-				}
+							Status = true,
+							Data = new
+							{
+								result = result
+							}
+						};
+					}
 				case GetRentalsPipelineInfo:
-				{
-					var result =  await AccountBL.GetRentalsPipelineInfoAsync((DateTime)ActionParameters.GetDateTimeOrNull("startDate"), (DateTime)ActionParameters.GetDateTimeOrNull("endDate"));
-					
-					return new ProcessActionResult
 					{
-						Status = true,
-						Data = new
+						var result = await AccountBL.GetRentalsPipelineInfoAsync((DateTime)ActionParameters.GetDateTimeOrNull("startDate"), (DateTime)ActionParameters.GetDateTimeOrNull("endDate"));
+
+						return new ProcessActionResult
 						{
-							result = result
-						}
-					};
-				}
+							Status = true,
+							Data = new
+							{
+								result = result
+							}
+						};
+					}
 				case GetAgentsByTeam:
-				{
-					var result = await AccountBL.GetAgentsByTeamAsync(ActionParameters.GetInt("idTeam"), ActionParameters.GetString("searchTerm"), ActionParameters.GetIntOrNull("maxNoOfAgents"));
-
-					return new ProcessActionResult
 					{
-						Status = true,
-						Data = new
+						var result = await AccountBL.GetAgentsByTeamAsync(ActionParameters.GetInt("idTeam"), ActionParameters.GetString("searchTerm"), ActionParameters.GetIntOrNull("maxNoOfAgents"));
+
+						return new ProcessActionResult
 						{
-							agents = result.Item1.Select(agent => new { Key = agent.IdAgent, Value = agent.AgentName, agent.IdAppUser }).ToArray(),
-							totalNoOfAgents = result.Item2
-						}
-					};
-				}
+							Status = true,
+							Data = new
+							{
+								agents = result.Item1.Select(agent => new { Key = agent.IdAgent, Value = agent.AgentName, agent.IdAppUser }).ToArray(),
+								totalNoOfAgents = result.Item2
+							}
+						};
+					}
 				case GetAgentsByAccountData:
-				{
-					var result = await AccountBL.GetAgentsByAccountDataAsync(ActionParameters.GetInt("idAccount"), ActionParameters.GetString("searchTerm"), ActionParameters.GetIntOrNull("maxNoOfAgents"));
-
-					return new ProcessActionResult
 					{
-						Status = true,
-						Data = new
+						var result = await AccountBL.GetAgentsByAccountDataAsync(ActionParameters.GetInt("idAccount"), ActionParameters.GetString("searchTerm"), ActionParameters.GetIntOrNull("maxNoOfAgents"));
+
+						return new ProcessActionResult
 						{
-							agents = result.Item1.Select(agent => new { Key = agent.IdAgent, Value = agent.AgentName, agent.IdAppUser }).ToArray(),
-							totalNoOfAgents = result.Item2
-						}
-					};
-				}
+							Status = true,
+							Data = new
+							{
+								agents = result.Item1.Select(agent => new { Key = agent.IdAgent, Value = agent.AgentName, agent.IdAppUser }).ToArray(),
+								totalNoOfAgents = result.Item2
+							}
+						};
+					}
 				case GetAgentsBySearchTerm:
-				{
-					var agents = await AccountBL.GetAgentsBySearchTermAsync(ActionParameters.GetString("searchTerm"), ActionParameters.GetIntOrNull("count") ?? 20);
-
-					return new ProcessActionResult
 					{
-						Status = true,
-						Data = new
+						var agents = await AccountBL.GetAgentsBySearchTermAsync(ActionParameters.GetString("searchTerm"), ActionParameters.GetIntOrNull("count") ?? 20);
+
+						return new ProcessActionResult
 						{
-							agents = agents.Select(agent => new { Key = agent.IdAgent, Value = agent.AgentName }).ToArray(),
-						}
-					};
-				}
+							Status = true,
+							Data = new
+							{
+								agents = agents.Select(agent => new { Key = agent.IdAgent, Value = agent.AgentName }).ToArray(),
+							}
+						};
+					}
 				case GetDEClearingCenterAgents:
 					{
 						var result = ShouldMockData ? new Tuple<IEnumerable<Agent>, int>(Builder<Agent>.CreateListOfSize(10).Build(), 10)
@@ -151,6 +153,20 @@ namespace LeadManagement.ajax
 							{
 								users = result
 							}
+						};
+					}
+				case IsValidExchangeServerAccount:
+					{
+						var result = AccountBL.IsValidExchangeServerAccount(
+							 ActionParameters.GetString("exchangeServer"),
+							 ActionParameters.GetString("exchangeServerLogin"),
+							 ActionParameters.GetString("exchangeServerPassword"),
+							BaseConfiguration.EWSDefaultUrl);
+
+						return new ProcessActionResult
+						{
+							Status = result,
+							Message = result ? "Success!" : "Error validating exchange server credentials"
 						};
 					}
 				default:

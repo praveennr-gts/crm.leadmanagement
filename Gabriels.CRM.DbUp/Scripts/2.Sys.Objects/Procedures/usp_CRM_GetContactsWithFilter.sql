@@ -1,11 +1,10 @@
-
 SET ANSI_NULLS ON
 GO
 
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_GetContactsWithFilter') IS NOT NULL
+IF OBJECT_ID('[usp_CRM_GetContactsWithFilter]') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetContactsWithFilter
 GO
 
@@ -33,7 +32,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_GetContactsWithFilter] @IdAccountGroup INT = NUL
 	,@LeadFlag NVARCHAR(50) = NULL
 	,@IncludeBudgets BIT = 0
 	,@IdAppUserConsultant INT = NULL
-	,@IdAppUserContext INT = NULL
+	,@IdAppUserContext INT = NULL	
 	WITH RECOMPILE
 AS
 BEGIN
@@ -55,6 +54,7 @@ BEGIN
 		,@TotalCount INT
 		,@IdAppuser INT
 		,@ChildRole VARCHAR(255)
+		,@IdWebsite_Status INT = 0 
 
 	SELECT @IdAppuser = IdAppUser
 	FROM AppUser_Contexts WITH (NOLOCK)
@@ -71,6 +71,13 @@ BEGIN
 	FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
+		
+	IF EXISTS (
+		SELECT TOP 1 1
+		FROM dbo.Configuration_LeadStatus WITH(NOLOCK)
+		WHERE IdWebsite = @IdWebsite
+		)
+	SET @IdWebsite_Status = @IdWebsite
 
 	SELECT @AllowAgentAccessBrokerContacts = CASE 
 			WHEN dbo.udf_CRM_GetConfigurationInfoKeyValue([Configuration], 'AllowAgentAccessBrokerContacts') = 'true'
@@ -217,8 +224,8 @@ BEGIN
 						on ct.IdTag=cts.IdTag AND cts.IsCompanySendOnly=1) cont
 			ON a.IdContact = cont.IdContact 
 
-		LEFT JOIN LeadStatus ls WITH(NOLOCK)
-			ON d.IdLeadStatus = ls.IdLeadStatus		
+		LEFT JOIN dbo.Configuration_LeadStatus ls WITH(NOLOCK)
+			ON d.IdLeadStatus = ls.IdLeadStatus AND ls.IdWebSite =  @IdWebsite_Status
 		LEFT JOIN Cache_Agent cag WITH(NOLOCK)
 			ON a.IdAgent = cag.IdAgent AND cag.IdWebsite = @IdWebsite
 		LEFT JOIN ContactPreference cop WITH(NOLOCK)
@@ -371,7 +378,8 @@ BEGIN
 							,@IncludeBudgets BIT = 0
 							,@IdAppUserConsultant INT = NULL
 							,@IdAppuser INT = NULL
-							,@ChildRole VARCHAR(255)						
+							,@ChildRole VARCHAR(255)
+							,@IdWebsite_Status INT = 0
 						'
 
 	EXECUTE SP_EXECUTESQL @SQL
@@ -401,6 +409,7 @@ BEGIN
 		,@IdAppUserConsultant = @IdAppUserConsultant
 		,@IdAppuser = @IdAppuser
 		,@ChildRole = @ChildRole
+		,@IdWebsite_Status = @IdWebsite_Status
 END
 
 GO

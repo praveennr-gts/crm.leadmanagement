@@ -25,12 +25,27 @@ BEGIN
 		,@IdAccount INT
 		,@IdAccountGroup INT
 		,@IdAgent VARCHAR(30)
+		,@IdWebsite INT
+		,@IdWebsite_Status INT = 0
 
 	SELECT @IdAccount = IdAccount
 		,@IdAccountGroup = IdAccountGroup
 		,@IdAgent = IdAgent
-	FROM Contact
+	FROM Contact WITH(NOLOCK)
 	WHERE IdContact = @IdContact
+	
+	
+	SELECT @IdWebsite = IdWebsite
+	FROM Cache_ParentAccounts WITH (NOLOCK)
+	WHERE IdAccountGroup = @IdAccountGroup
+		AND IdAccount = @IdAccount
+		
+	IF EXISTS (
+		SELECT TOP 1 1
+		FROM dbo.Configuration_LeadStatus WITH (NOLOCK)
+		WHERE IdWebsite = @IdWebsite
+		)
+	SET @IdWebsite_Status = @IdWebsite
 
 	SELECT @IdListing = IdListing
 		,@Address1 = Address1
@@ -51,11 +66,11 @@ BEGIN
 		,h.Name AS LeadStatusName
 		,i.Name AS LeadTypeName
 		,(CASE WHEN CHARINDEX(ISNULL(@Address1, ''), ISNULL(e.Address1, '')) > 0 THEN 1 ELSE 0 END) AS MatchType
-	FROM contact a
-	INNER JOIN RenterPreference e ON a.idcontact = e.IdContact
-	INNER JOIN lead g ON a.idcontact = g.IdContact
-	INNER JOIN Leadstatus h ON g.IdLeadStatus = h.IdLeadStatus
-	INNER JOIN LeadType i ON g.IdLeadType = i.IdLeadType
+	FROM Contact a WITH(NOLOCK)
+	INNER JOIN RenterPreference e WITH(NOLOCK) ON a.idcontact = e.IdContact
+	INNER JOIN Lead g WITH(NOLOCK) ON a.idcontact = g.IdContact
+	INNER JOIN Configuration_LeadStatus h WITH(NOLOCK) ON g.IdLeadStatus = h.IdLeadStatus AND h.IdWebsite = @IdWebsite_Status
+	INNER JOIN LeadType i WITH(NOLOCK) ON g.IdLeadType = i.IdLeadType
 	WHERE a.IdAccountGroup = @IdAccountGroup
 		AND a.IdAccount = @IdAccount
 		AND a.Active = 1

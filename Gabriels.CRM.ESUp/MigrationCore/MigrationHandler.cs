@@ -1,4 +1,4 @@
-using Gabriels.CRM.ESUp.Migration._4._7._0;
+using Gabriels.CRM.ESUp.Migration._4._12._0;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;

@@ -2,7 +2,7 @@
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.DataAccessLayer.Base;
-using Gabriels.CRM.DataAccessLayer.Contacts.Search;
+using Gabriels.CRM.DataAccessLayer.Contacts.Metas;
 using Gabriels.CRM.DataAccessLayer.Entities.Calendar;
 using Gabriels.CRM.DataAccessLayer.Entities.Campaigns;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
@@ -30,8 +30,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 		private IContactSortFieldProvider _contactSortFieldProvider;
 		private IContactSearchFilterProvider _contactSearchFilterProvider;
 
-		public ContactsDAL(ISqlConfigurationProvider sqlConfigurationProvider, IQueryStatsMessageProvider queryStatsMessageProvider, IElasticSearchConfigurationProvider elasticSearchConfigurationProvider, IContactSortFieldProvider contactSortFieldProvider, IContactSearchFilterProvider contactSearchFilterProvider)
-			: base(sqlConfigurationProvider, queryStatsMessageProvider, elasticSearchConfigurationProvider)
+		public ContactsDAL(ISqlConfigurationProvider sqlConfigurationProvider, IQueryStatsMessageProvider queryStatsMessageProvider, IElasticSearchClientProvider elasticSearchClientProvider, IElasticSearchConfigurationProvider elasticSearchConfigurationProvider, IContactSortFieldProvider contactSortFieldProvider, IContactSearchFilterProvider contactSearchFilterProvider)
+			: base(sqlConfigurationProvider, queryStatsMessageProvider, elasticSearchClientProvider, elasticSearchConfigurationProvider)
 		{
 			_contactSortFieldProvider = contactSortFieldProvider;
 			_contactSearchFilterProvider = contactSearchFilterProvider;
@@ -318,7 +318,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 
 		public async Task<Tuple<IEnumerable<ContactESInfo>, int>> SearchContactsAsync(
 																	bool enableAgentContactGroup,
-                                                                    int idAppUser,
+																	int idAppUser,
 																	int idAccountGroup,
 																	int idAccount,
 																	string idAgent,
@@ -342,8 +342,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 		{
 			try
 			{
-                var sharedContactTags = (await GetContactTagsAsync(idAppUser, includeCompanySendOnly:true)).Where(item => item.IsCompanySendOnly);
-                var miscFilter = _contactSearchFilterProvider.GetIdContactsFilter(idContacts) &&
+				var sharedContactTags = (await GetContactTagsAsync(idAppUser, includeCompanySendOnly:true)).Where(item => item.IsCompanySendOnly);
+				var miscFilter = _contactSearchFilterProvider.GetIdContactsFilter(idContacts) &&
 								   _contactSearchFilterProvider.GetSearchTermFilter(searchTerm) &&
 								   _contactSearchFilterProvider.GetTagsFilter(tags) &&
 								   _contactSearchFilterProvider.GetContactsTypesFilter(contactTypeKeys) &&
@@ -368,7 +368,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				var searchDescriptor = new SearchDescriptor<ContactESInfo>().From(recordsFrom).Size(size.HasValue ? size : 10)
 										   .Query(query => queryContainer).Sort(sort => sort.Field(field => fieldSort));
 
-				var elasticClient = GetElasticClient();
+				var elasticClient = ElasticSearchClientProvider.GetClient();
 
 				var result = await elasticClient.SearchAsync<ContactESInfo>(search => searchDescriptor);
 
@@ -397,7 +397,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				   .Query(query =>
 				   _contactSearchFilterProvider.GetIdContactsFilter(idContacts));
 
-				var elasticClient = GetElasticClient();
+				var elasticClient = ElasticSearchClientProvider.GetClient();
 
 				var result = await elasticClient.SearchAsync<ContactESInfo>(search => searchDescriptor);
 
@@ -449,7 +449,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 										)
 										.Query(query => queryContainer).Sort(sort => sort.Field(field => fieldSort));
 
-				var elasticClient = GetElasticClient();
+				var elasticClient = ElasticSearchClientProvider.GetClient();
 
 				var result = await elasticClient.SearchAsync<ContactESInfo>(search => searchDescriptor);
 
@@ -501,7 +501,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 										)
 										.Query(query => queryContainer).Sort(sort => sort.Field(field => fieldSort));
 
-				var elasticClient = GetElasticClient();
+				var elasticClient = ElasticSearchClientProvider.GetClient();
 
 				var result = await elasticClient.SearchAsync<ContactESInfo>(search => searchDescriptor);
 
@@ -529,7 +529,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 		{
 			try
 			{
-				var queryContainer = _contactSearchFilterProvider.GetAccountFilter(idAccountGroup, idAccount) &&
+				var queryContainer = _contactSearchFilterProvider.GetIdAccountGroupFilter(idAccountGroup) && _contactSearchFilterProvider.GetIdAccountFilter(idAccount) &&
 									   _contactSearchFilterProvider.GetRequiredAgentFilter(idAgent);
 
 				var fieldsQueryContainer = new QueryContainer();
@@ -545,7 +545,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				var searchDescriptor = new SearchDescriptor<ContactESInfo>().From(recordsFrom).Size(size.HasValue ? size : 15)
 										.Query(query => queryContainer).Sort(sort => sort.Field(field => fieldSort));
 
-				var elasticClient = GetElasticClient();
+				var elasticClient = ElasticSearchClientProvider.GetClient();
 
 				var result = await elasticClient.SearchAsync<ContactESInfo>(search => searchDescriptor);
 
@@ -701,7 +701,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			});
 		}
 
-		public async Task<IEnumerable<ContactTagInfo>> GetContactTagsAsync(int idAppUser, bool includePredefined = true, bool includeCompany = true, bool includeCompanySendOnly = false, bool includeCreatedByInfo = false, bool enableAgentContactGroup = false)
+		public async Task<IEnumerable<ContactTagInfo>> GetContactTagsAsync(int idAppUser, bool includePredefined = true, bool includeCompany = true, bool includeCompanySendOnly = false, bool includeCreatedByInfo = false)
 		{
 			return await QueryAsync<ContactTagInfo>("usp_CRM_GetContactTags", new
 			{
@@ -709,23 +709,22 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				IncludePredefined = includePredefined,
 				IncludeCompany = includeCompany,
 				IncludeCompanySendOnly = includeCompanySendOnly,
-				IncludeCreatedByInfo = includeCreatedByInfo,
-				EnableAgentContactGroup = enableAgentContactGroup
+				IncludeCreatedByInfo = includeCreatedByInfo
 			});
 		}
-       
-        public async Task<IEnumerable<ContactTagInfo>> GetContactTagsForDripAsync(int idAppUser, IEnumerable < StringValueInfo> idAgents, bool onBehalfOfMultipleAgents = false)
-        {
-            return await QueryAsync<ContactTagInfo>("usp_CRM_GetContactTagsForDrip", new
-            {
-                IdAppUser = idAppUser,
-                OnBehalfOfMultipleAgents = onBehalfOfMultipleAgents,
-                IdAgents = (idAgents ?? new List<StringValueInfo>()).AsTableValuedParameter(TVPType.String, TVPColumnDefinition.StringType)
-            });
-        }
+	   
+		public async Task<IEnumerable<ContactTagInfo>> GetContactTagsForDripAsync(int idAppUser, IEnumerable < StringValueInfo> idAgents, bool onBehalfOfMultipleAgents = false)
+		{
+			return await QueryAsync<ContactTagInfo>("usp_CRM_GetContactTagsForDrip", new
+			{
+				IdAppUser = idAppUser,
+				OnBehalfOfMultipleAgents = onBehalfOfMultipleAgents,
+				IdAgents = (idAgents ?? new List<StringValueInfo>()).AsTableValuedParameter(TVPType.String, TVPColumnDefinition.StringType)
+			});
+		}
 
 
-        public async Task<ContactTagInfo> CreateContactTagAsync(ContactTagInfo contactTagInfo, int idAppUser)
+		public async Task<ContactTagInfo> CreateContactTagAsync(ContactTagInfo contactTagInfo, int idAppUser)
 		{
 
 			ContactTagInfo result = await QueryFirstOrDefaultAsync<ContactTagInfo>("usp_CRM_CreateContactTag",
@@ -1005,5 +1004,14 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				Ids = (ids ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType),
 			});
 		}
+
+		public async Task<WidgetsStatsInfo> GetWidgetsStatsByIdAppUserAsync(int idAppUser)
+		{
+			return await QueryFirstOrDefaultAsync<WidgetsStatsInfo>("usp_CRM_GetWidgetsStats", new
+			{
+				IdAppUser = idAppUser
+			});
+		}
+		
 	}
 }

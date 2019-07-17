@@ -20,6 +20,7 @@ using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 using Gabriels.CRM.DataAccessLayerContracts.Account;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts;
+using Gabriels.CRM.DataAccessLayerContracts.Contacts.Getters;
 using Gabriels.CRM.DataAccessLayerContracts.Listings;
 using Gabriels.CRM.LeadCore.Utilities;
 using Newtonsoft.Json;
@@ -48,6 +49,12 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		private readonly IContactCollectionConsultantProcessor _contactCollectionConsultantProcessor;
 		private readonly IContactCollectionParentContactProcessor _contactCollectionParentContactProcessor;
 		private readonly IContactCollectionCompanyInfoProcessor _contactCollectionCompanyInfoProcessor;
+		private readonly ILeadSuggestResultGetter _leadSuggestResultGetter;
+
+		public ContactsBL(IApplicationUserProvider applicationUserProvider, ILeadSuggestResultGetter leadSuggestResultGetter){
+			_applicationUserProvider = applicationUserProvider;
+			_leadSuggestResultGetter = leadSuggestResultGetter;
+		}
 
 		public ContactsBL(IContactsDAL contactsDAL, ITimeZoneBL timeZoneBL, IApplicationUserProvider applicationUserProvider,
 			IConfigurationBL configurationBL, IListingSearchFilters listingSearchFilters, IListingsDAL listingsDAL, IDXServiceProxyBL dxServiceProxyBL)
@@ -802,29 +809,17 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			return new Tuple<IEnumerable<Listing>, long>(listings.Item1.ToList().ConvertAll(GetListingFromDictionary), listings.Item2);
 		}
 
-		public async Task<IEnumerable<ContactTag>> GetContactTagsAsync(bool includePredefined = true, bool includeCompany = true, bool includeCompanySendOnly = false, bool includeCreatedByInfo = false)
+		public async Task<IEnumerable<ContactTag>> GetContactTagsForDripAsync(IEnumerable<StringValue> idAgents = null, bool onBehalfOfMultipleAgents = false)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var enableAgentContactGroup = _configurationBL.IsConfigurationFeatureEnabled("enableAgentContactGroup");
-
 			var result =
-				await _contactsDAL.GetContactTagsAsync(user.IdAppUser, includePredefined, includeCompany, includeCompanySendOnly, includeCreatedByInfo, enableAgentContactGroup);
+				await _contactsDAL.GetContactTagsForDripAsync(user.IdAppUser, Mapper.Map<IEnumerable<StringValueInfo>>(idAgents), onBehalfOfMultipleAgents);
 
 			return Mapper.Map<IEnumerable<ContactTag>>(result);
 		}
-        
-        public async Task<IEnumerable<ContactTag>> GetContactTagsForDripAsync(IEnumerable<StringValue> idAgents = null, bool onBehalfOfMultipleAgents = false)
-        {
-            var user = _applicationUserProvider.GetApplicationUser();
 
-            var result =
-                await _contactsDAL.GetContactTagsForDripAsync(user.IdAppUser, Mapper.Map<IEnumerable<StringValueInfo>>(idAgents), onBehalfOfMultipleAgents);
-
-            return Mapper.Map<IEnumerable<ContactTag>>(result);
-        }
-
-        public async Task<ContactTag> CreateContactTagAsync(ContactTag contactTag)
+		public async Task<ContactTag> CreateContactTagAsync(ContactTag contactTag)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
@@ -1211,6 +1206,24 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 					_contactsDAL.AddLeadActivityAsync(user.IdAppUser, idContact, idLead, activityType, idAgent, comments, idRecord,
 						activityTypeQuestionAnswersInfo) > 0);
 			return status;
+		}
+
+		public async Task<IEnumerable<LeadSuggestResult>> GetLeadSuggestAsync(string searchTerm = null, int resultCount = 50)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var results = await _leadSuggestResultGetter.GetAsync(user.IdAccountGroup, user.IdAccount, user.IdAgent, searchTerm, resultCount);
+
+			return Mapper.Map<IEnumerable<LeadSuggestResult>>(results);
+
+		}
+		
+		public async Task<WidgetsStats> GetWidgetsStatsAsync(int idAppUser)
+		{
+			
+			var result = await _contactsDAL.GetWidgetsStatsByIdAppUserAsync(idAppUser);
+
+			return Mapper.Map<WidgetsStats>(result);
 		}
 	}
 }

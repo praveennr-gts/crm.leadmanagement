@@ -1,6 +1,7 @@
 ﻿using Gabriels.CRM.BusinessLayer.Contacts;
 using Gabriels.CRM.BusinessLayer.DXServiceProxy;
 using Gabriels.CRM.BusinessLayer.MassEmail;
+using Gabriels.CRM.BusinessLayer.Tags.Getters;
 using Gabriels.CRM.LeadManagement;
 using System;
 using System.Collections.Generic;
@@ -14,9 +15,9 @@ namespace LeadManagement.Includes.ajax
 {
 	public class Stats : BaseAjaxPage
 	{
-		public IContactsBL ContactsBL { get; set; }
 		public IDXServiceProxyBL DXServiceProxyBL { get; set; }
 		public IMassEmailBL MassEmailBL { get; set; }
+		public IAppUserTagsSearcher AppUserTagsGetter { get; set; }
 
 		private static readonly Regex USZipRegex = new Regex(@"^[0-9]{5}$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 		private static readonly Regex CANRegex = new Regex(@"^[ABCEGHJKLMNPRSTVXY]\d[ABCEGHJKLMNPRSTVWXYZ] ?\d[ABCEGHJKLMNPRSTVWXYZ]\d$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
@@ -57,7 +58,7 @@ namespace LeadManagement.Includes.ajax
 							//TODO: should we modify here as well to load the data by team - that requires changes from Brians side
 							List<KeyValuePair<string, int>> latestLeadCount =
 								LeadController.GetLatestLeadCount(ActionParameters.GetInt("mode"),
-									ActionParameters.GetString("IdAgent"));
+									ActionParameters.GetString("IdAgent"), ActionParameters.GetString("LeadStatusKey"));
 							actionResult = new ProcessActionResult
 							{
 								Status = true,
@@ -178,14 +179,10 @@ namespace LeadManagement.Includes.ajax
 
 					case PageAction.GetTagCount:
 						{
-							//TODO: if we return same structure for tags as leadstatuscount the ui is hooked...
+							var tags = await AppUserTagsGetter.GetAsync();
 
-							// question to praveeen previously used List<KeyValuePair<string, int>> leadStatusCount = ContactController.GetContactTagsCount();
-							// return different result 
-							// 
-
-							var tags = await ContactsBL.GetContactTagsAsync();
 							var result = tags.Select(t => new { name = t.Name, count = t.NumberOfContacts });
+
 							actionResult = new ProcessActionResult
 							{
 								Status = true,
@@ -385,7 +382,7 @@ namespace LeadManagement.Includes.ajax
 
 					case PageAction.GetPredefinedTagValues:
 						{
-							var contactTags = await ContactsBL.GetContactTagsAsync();
+							var contactTags = await AppUserTagsGetter.GetAsync();
 
 							actionResult = new ProcessActionResult
 							{

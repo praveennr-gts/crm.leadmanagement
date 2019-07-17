@@ -16,6 +16,7 @@ using Gabriels.CRM.BusinessLayer.Listings;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.Common.Logging;
+using Gabriels.CRM.BusinessLayer.Tags.Getters;
 
 namespace LeadManagement.Includes.ajax
 {
@@ -26,6 +27,7 @@ namespace LeadManagement.Includes.ajax
 		public IListingsBL ListingsBL { get; set; }
 		public IAccountBL AccountBL { get; set; }
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
+		public IAppUserTagsSearcher AppUserTagsGetter { get; set; }
 
 		protected void Page_Load(object Sender, EventArgs E)
 		{
@@ -90,28 +92,6 @@ namespace LeadManagement.Includes.ajax
 						}
 
                     #endregion
-
-                    #region GetQuickSearchResults
-
-                    case PageAction.GetQuickSearchResults:
-						{
-							string term = ActionParameters.GetString("keyword");
-
-							List<QuickSearchResult> qsSearchResults = ContactController.GetQuickSearchResult(term);
-							actionResult = new ProcessActionResult
-							{
-								Message = "",
-								Status = true,
-								Data = new
-								{
-									quicksearch = qsSearchResults.ToArray()
-								}
-							};
-							returnValue = LeadManagementHelper.Serialize(actionResult);
-							break;
-						}
-
-					#endregion
 
 					#region UpdateContactTag
 					case PageAction.UpdateContactTag:
@@ -186,7 +166,7 @@ namespace LeadManagement.Includes.ajax
                     case PageAction.GetTags:
 						{
 
-							var tags = await ContactsBL.GetContactTagsAsync(ActionParameters.GetBoolorNull("includePredefinedTags") ?? true, ActionParameters.GetBoolorNull("includeCompanyTags") ?? true, ActionParameters.GetBoolorNull("includeCompanySendOnlyTags") ?? false, ActionParameters.GetBoolorNull("includeCreatedByInfo") ?? false);
+							var tags = await AppUserTagsGetter.GetAsync(ActionParameters.GetBoolorNull("includePredefinedTags") ?? true, ActionParameters.GetBoolorNull("includeCompanyTags") ?? true, ActionParameters.GetBoolorNull("includeCompanySendOnlyTags") ?? false, ActionParameters.GetBoolorNull("includeCreatedByInfo") ?? false);
 
 							actionResult = new ProcessActionResult
 							{

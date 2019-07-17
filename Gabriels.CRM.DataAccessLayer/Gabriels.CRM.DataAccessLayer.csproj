@@ -113,6 +113,12 @@
       <HintPath>..\packages\Elasticsearch.Net.6.1.0\lib\net45\Elasticsearch.Net.dll</HintPath>
       <Private>True</Private>
     </Reference>
+    <Reference Include="Microsoft.Exchange.WebServices, Version=15.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Exchange.WebServices.2.2\lib\40\Microsoft.Exchange.WebServices.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Exchange.WebServices.Auth, Version=15.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Exchange.WebServices.2.2\lib\40\Microsoft.Exchange.WebServices.Auth.dll</HintPath>
+    </Reference>
     <Reference Include="Nest, Version=6.0.0.0, Culture=neutral, PublicKeyToken=96c599bbe3e70f5d, processorArchitecture=MSIL">
       <HintPath>..\packages\NEST.6.1.0\lib\net45\Nest.dll</HintPath>
       <Private>True</Private>
@@ -166,6 +172,7 @@
     <Compile Include="Base\BaseElasticSearchAccessLayer.cs" />
     <Compile Include="Base\BaseEndecaDataAccessLayer.cs" />
     <Compile Include="Base\BaseDataAccessLayer.cs" />
+    <Compile Include="Base\Configuration\ElasticSearch\ElasticSearchClientProvider.cs" />
     <Compile Include="Base\Configuration\ElasticSearch\ElasticSearchConfigurationProvider.cs" />
     <Compile Include="Base\Contracts\IElasticSearchDataAccessLayer.cs" />
     <Compile Include="Campaign\CampaignDAL.cs" />
@@ -178,18 +185,24 @@
     <Compile Include="Base\Configuration\Sql\SqlConfigurationProvider.cs" />
     <Compile Include="Contacts\ContactsAdminDAL.cs" />
     <Compile Include="Contacts\ContactsDAL.cs" />
-    <Compile Include="Contacts\Search\CompanyLeadFlagProvider.cs" />
-    <Compile Include="Contacts\Search\ContactSearchFilterProvider.cs" />
-    <Compile Include="Contacts\Search\ContactSortFieldProvider.cs" />
-    <Compile Include="Contacts\Search\FieldSuffixProvider.cs" />
-    <Compile Include="Contacts\Search\ICompanyLeadFlagProvider.cs" />
-    <Compile Include="Contacts\Search\IContactSearchFilterProvider.cs" />
-    <Compile Include="Contacts\Search\IContactSortFieldProvider.cs" />
-    <Compile Include="Contacts\Search\IFieldSuffixProvider.cs" />
+    <Compile Include="Contacts\Getters\ContactDetailsQuickSearchResultsGetter.cs" />
+    <Compile Include="Contacts\Getters\CustomerDetailsQuickSearchResultsGetter.cs" />
+    <Compile Include="Contacts\Getters\LeadsDetailsQuickSearchResultsGetter.cs" />
+    <Compile Include="Contacts\Getters\TagsContactsCountGetter.cs" />
+    <Compile Include="Contacts\Getters\LeadSuggestResultGetter.cs" />
+    <Compile Include="Contacts\Metas\CompanyLeadFlagProvider.cs" />
+    <Compile Include="Contacts\Metas\ContactSearchFilterProvider.cs" />
+    <Compile Include="Contacts\Metas\ContactSortFieldProvider.cs" />
+    <Compile Include="Contacts\Metas\FieldSuffixProvider.cs" />
+    <Compile Include="Contacts\Metas\ICompanyLeadFlagProvider.cs" />
+    <Compile Include="Contacts\Metas\IContactSearchFilterProvider.cs" />
+    <Compile Include="Contacts\Metas\IContactSortFieldProvider.cs" />
+    <Compile Include="Contacts\Metas\IFieldSuffixProvider.cs" />
     <Compile Include="DataAccessLayerModule.cs" />
     <Compile Include="DataMiddleware\ConnectionProviderDAL.cs" />
     <Compile Include="Deals\DealsDAL.cs" />
     <Compile Include="EnviromentVariables\EnviromentVariablesDAL.cs" />
+    <Compile Include="ExchangeServer\ExchangeServerDAL.cs" />
     <Compile Include="Files\FilesDAL.cs" />
     <Compile Include="Help\ConfluenceHelpDAL.cs" />
     <Compile Include="MassEmail\MassEmailDAL.cs" />
