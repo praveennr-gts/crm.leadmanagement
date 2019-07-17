@@ -17,6 +17,7 @@ BEGIN
 		,@IdAccount INT
 		,@IdAgent VARCHAR(50)
 		,@IdWebsite INT
+		,@FilePermission INT = 0
 
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
@@ -28,6 +29,20 @@ BEGIN
 	FROM dbo.Cache_ParentAccounts
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
+
+	SELECT @FilePermission = P.IdPermission
+	FROM AppUser_Contexts AC
+	INNER JOIN AppUser_Context_Roles ACR ON AC.IdAppUserContext = ACR.IdAppUserContext
+	INNER JOIN Roles R ON ACR.IdRole = R.IdRole
+	INNER JOIN RolePermissions RP ON R.IdRole = RP.IdRole
+	INNER JOIN Permissions P ON RP.IdPermission = p.IdPermission
+	WHERE ACR.IdAppUserContext = @IdAppUserContext
+		AND R.RoleName IN (
+			'City Realty Manager'
+			,'City Realty Consultant'
+			)
+		AND R.IdWebsite = 526
+		AND P.[Key] IN ('view-city-realty-folder')
 
 	--08/31/15: Adjust dates with UTC offset for display
 	IF @IdFileType = 10
@@ -207,7 +222,7 @@ BEGIN
 		AND (
 			(
 				FP.IdAgent = ''
-				AND @tag<>'template_studio'
+				AND ISNULL(@tag, '') <> 'template_studio'
 				) -- https://workflow.gabriels.net/browse/CLM-2316 Manager Folder Access - Requested by BHHSNJ // Deprecated
 			OR FP.IdAgent = ISNULL(@IdAgent, '')
 			OR FP.Tag = 'agent_headshot'
@@ -215,6 +230,10 @@ BEGIN
 		AND FP.IdFileType = @IdFileType
 		AND FP.Active = 'Y'
 		AND FP.Tag = ISNULL(@Tag, FP.Tag)
+		AND (
+			@FilePermission = 0
+			OR @FilePermission = FPP.IdPermission
+			)
 	ORDER BY DateCreated DESC
 		/*
 		ORDER BY ---In the File_Public table the folder will not have URL, Files will have URL
