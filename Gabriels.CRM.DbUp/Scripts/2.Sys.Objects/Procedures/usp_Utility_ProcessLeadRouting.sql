@@ -61,7 +61,7 @@ BEGIN
 		,@ListingNote = REPLACE(c.[Message], '\n', '<br/>')
 		,@ListingAddress = ISNULL(d.Title, '')
 		,@LeadType = lt.NAME
-		,@ContactName = b.NAME
+		,@ContactName = ISNULL(b.Firstname,'')+' '+ISNULL(b.LastName,'')
 	FROM dbo.Lead a WITH (NOLOCK)
 	INNER JOIN dbo.Contact b WITH (NOLOCK) ON a.IdContact = b.IdContact
 	LEFT JOIN LeadRecordAssociation c WITH (NOLOCK) ON a.IdLead = c.IdLead
@@ -771,8 +771,10 @@ BEGIN
 				--			END
 				--END
 END
+
 GO
 
 GRANT EXEC
 	ON [dbo].usp_Utility_ProcessLeadRouting
 	TO [crm]
+	

@@ -88,6 +88,8 @@ BEGIN
 		,@PARAMDEFINITION_Assign NVARCHAR(MAX)
 		,@IdTag INT
 		,@IdChannel INT
+		,@FirstName VARCHAR(200)
+		,@LastName VARCHAR(200)
 
 	SET @DateCreated = ISNULL(@DateCreated, GETDATE())
 	SET @ProcessingTitle = @Title
@@ -732,11 +734,11 @@ BEGIN
 					) -- Add master login deduplication check
 				AND ct.IdAccountGroup = @IdAccountGroup
 				AND ISNULL(cee.Email, '') = ISNULL(@Email, '')
-				AND ISNULL(ct.NAME, '') = ISNULL((
+				AND ISNULL(ct.Firstname,'')+' '+ISNULL(ct.LastName,'') = ISNULL((
 						CASE 
 							WHEN @FlagNameCheck = 1
 								THEN @Name
-							ELSE ct.NAME
+							ELSE ISNULL(ct.Firstname,'')+' '+ISNULL(ct.LastName,'')
 							END
 						), '')
 				AND ISNULL(ct.IdAgent, '') = ISNULL((
@@ -880,6 +882,14 @@ BEGIN
 				SET @RoutingActive = 'N' ---Handle the routing here to stop hard coding of the user
 			END
 
+				IF ISNULL(@Name,'')<>''
+		Begin
+		SET @FirstName = left(@Name, len(@Name)-CHARINDEX(' ', REVERSE(@Name))) 
+		SET @LastName = substring(@Name, len(@Name)-CHARINDEX(' ', REVERSE(@Name))+1, len(@Name))
+		End
+
+
+
 			--------------------------------------------
 			-- Add Contact
 			--------------------------------------------
@@ -887,7 +897,8 @@ BEGIN
 				IdAgent
 				,IdAccount
 				,IdAccountGroup
-				,NAME
+				,FirstName
+				,LastName
 				,Email
 				,Phone
 				,DateCreated
@@ -900,8 +911,10 @@ BEGIN
 				,-- IdAccount - int
 				@IdAccountGroup
 				,-- IdAccountGroup - int
-				ISNULL(@Name, '')
-				,-- Name - nvarchar(100)
+				ISNULL(@FirstName, '')
+				,
+				ISNULL(@LastName, '')
+				,
 				ISNULL(@Email, '')
 				,-- Email - nvarchar(150)
 				ISNULL(@Phone, '')
@@ -1717,6 +1730,7 @@ BEGIN
 		--			@DateCreated = @DateCreated
 		--	END
 END
+
 GO
 
 GRANT EXEC

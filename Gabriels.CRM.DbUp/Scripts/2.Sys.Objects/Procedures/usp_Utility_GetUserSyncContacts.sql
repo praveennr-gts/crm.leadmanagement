@@ -16,7 +16,7 @@ BEGIN
 		,a.IdAccount
 		,a.IdAccountGroup
 		,a.IdContact
-		,a.Name
+		,ISNULL(a.Firstname,'')+' '+ISNULL(a.LastName,'') as Name
 		,ce.Email
 		,cp.Phone
 		,a.Active

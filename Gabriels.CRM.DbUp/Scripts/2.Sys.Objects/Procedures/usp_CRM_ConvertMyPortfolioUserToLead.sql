@@ -43,6 +43,11 @@ BEGIN
 		,@IdCampaign INT
 		,@AuthenticationToken VARCHAR(500)
 		,@IdTag INT
+		,@LastName NVARCHAR(100)
+		,@FirstName NVARCHAR(100)
+
+		
+
 
 	--------------------------------------------------------------------------------------------------
 	-- Get Portfolio Details
@@ -53,6 +58,9 @@ BEGIN
 		,@IdAgent = ISNULL(IdAgent, '')
 	FROM dbo.Cache_MyPortfolio
 	WHERE IdUser = @IdUser
+
+	SET @FirstName = left(@Name, len(@Name)-CHARINDEX(' ', REVERSE(@Name))) 
+	SET @LastName = substring(@Name, len(@Name)-CHARINDEX(' ', REVERSE(@Name))+1, len(@Name))
 
 	--------------------------------------------------------------------------------------------------
 	-- Check For Existing Lead
@@ -87,7 +95,8 @@ BEGIN
 			IdAgent
 			,IdAccount
 			,IdAccountGroup
-			,NAME
+			,FirstName
+			,LastName
 			,DateCreated
 			,Active
 			)
@@ -97,7 +106,9 @@ BEGIN
 			,-- IdAccount - int
 			@IdAccountGroup
 			,-- IdAccountGroup - int
-			ISNULL(@Name, '')
+			ISNULL(@FirstName, ''),
+			ISNULL(@LastName, '')
+
 			,-- Name - nvarchar(100)
 			GETDATE()
 			,1
@@ -502,8 +513,10 @@ BEGIN
 
 	COMMIT TRAN
 END
+
 GO
 
 GRANT EXEC
-	ON [dbo].usp_CRM_GetContactsWithFilter
+	ON [dbo].usp_CRM_ConvertMyPortfolioUserToLead
 	TO [crm]
+

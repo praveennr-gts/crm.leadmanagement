@@ -48,7 +48,7 @@ BEGIN
 	WHERE Idcontact = @IdContact
 
 	SELECT a.IdContact
-		,a.NAME
+		,ISNULL(a.Firstname,'')+' '+ISNULL(a.LastName,'') as Name
 		,h.Email
 	FROM contact a
 	INNER JOIN ContactPreference e ON a.idcontact = e.IdContact
@@ -100,6 +100,7 @@ BEGIN
 			END
 		AND a.IdContact <> @IdContact
 END
+
 GO
 
 GRANT EXEC
