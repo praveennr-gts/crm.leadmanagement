@@ -25,7 +25,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 		public async Task<IEnumerable<ValidationResult>> ValidateContactAsync(Contact contact)
 		{
-
 			var validatorConfiguration = await _configurationBL.GetValidatorConfigurationAsync(_applicationUserProvider.GetApplicationUser().Website.IdWebsite);
 
 			try

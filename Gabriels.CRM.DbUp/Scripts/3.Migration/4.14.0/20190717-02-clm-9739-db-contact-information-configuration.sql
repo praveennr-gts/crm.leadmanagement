@@ -9,7 +9,6 @@ Select 0,'{
          "Validator":{  
             "IsRequired":true,
             "RegExp":"^[a-zA-Z ,.''-]+$",
-            "RegExpJS":"^[a-zA-Z ,.''-]+$",
             "RegExpMessage":"Invalid characters were detected"
          }
       },
@@ -27,7 +26,6 @@ Select 0,'{
          "Validator":{  
             "IsRequired":true,
             "RegExp":"^\\w+([-+.'']\\w+)*@\\w+([-.]\\w+)*\\.\\w+([-.]\\w+)*$",
-            "RegExpJS":"^\w+([-+.'']\w+)*@\w+([-.]\w+)*\.\w+([-.]\w+)*$",
             "RegExpMessage":"Invalid characters were detected"
          }
       }
