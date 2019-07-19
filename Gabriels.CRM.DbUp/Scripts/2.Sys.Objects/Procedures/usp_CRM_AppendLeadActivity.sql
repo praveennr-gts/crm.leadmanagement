@@ -347,7 +347,11 @@ BEGIN
 							,''
 							,''
 							,''
-							,0
+							,(
+								SELECT IdEmailProcessStatus
+								FROM Configuration_EmailProcessStatus
+								WHERE [NAME] = 'ReadyToProcess'
+								)
 							,'N'
 							,''
 							,''

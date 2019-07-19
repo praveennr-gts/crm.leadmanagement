@@ -112,7 +112,11 @@ BEGIN
 						SELECT *
 						FROM dbo.Queue_DripEmail
 						WHERE IdCampaign = a.IdCampaign
-							AND ProcessStatus = 10
+							AND ProcessStatus = (
+								SELECT IdEmailProcessStatus
+								FROM Configuration_EmailProcessStatus
+								WHERE [NAME] = 'Scheduled'
+								)
 						)
 					)
 			ORDER BY a.Name
