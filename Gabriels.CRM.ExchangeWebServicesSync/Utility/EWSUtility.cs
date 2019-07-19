@@ -782,7 +782,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
                     //create in CRM
                     logProcess += String.Format("{0}|SyncChangedOutlookContacts: Contacts CREATED  in Outlook [#{1}] {2}", DateTime.Now, contactsCreated.Count, System.Environment.NewLine);
                     Console.WriteLine(String.Format("{0}|SyncChangedOutlookContacts:Contacts CREATED  in Outlook [#{1}] {2}", DateTime.Now, contactsCreated.Count, System.Environment.NewLine));
-                    List<int> newids = ContactController.AddContacts(contactsCreated, appUser, crmContacts);
+                    ContactController.AddContacts(contactsCreated, appUser, crmContacts);
                 }
                 #endregion
                 #region contactsDeleted
