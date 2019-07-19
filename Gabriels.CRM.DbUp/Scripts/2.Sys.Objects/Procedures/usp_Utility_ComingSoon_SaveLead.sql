@@ -188,7 +188,11 @@ BEGIN
 	SELECT IdNotificationType = 20
 		,IdLead = @IdLead
 		,Comments = 'Pocket Listing lead aggregation.'
-		,ProcessStatus = 0
+		,ProcessStatus = (
+			SELECT IdEmailProcessStatus
+			FROM Configuration_EmailProcessStatus
+			WHERE [NAME] = 'ReadyToProcess'
+			)
 
 	EXEC usp_CRM_CreateComingSoonAutoResponderEvent @IdPocketListing = @IdPocketListing
 		,@IdLead = @IdLead
@@ -231,7 +235,6 @@ BEGIN
 
 	SELECT @IdLead AS Result
 END
-
 GO
 
 GRANT EXEC

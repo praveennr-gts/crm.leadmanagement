@@ -8,201 +8,203 @@ IF OBJECT_ID('usp_CRM_GetCampaignByIdLead') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetCampaignByIdLead
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_GetCampaignByIdLead] 
-	@IdLead INT,
-	@IdCampaignType INT = 10,
-	@AuthenticationToken VARCHAR(500) = NULL
+CREATE PROCEDURE [dbo].[usp_CRM_GetCampaignByIdLead] @IdLead INT
+	,@IdCampaignType INT = 10
+	,@AuthenticationToken VARCHAR(500) = NULL
 AS
 BEGIN
-
 	--08/25/15: Adjust dates with UTC offset for display
-
-
 	-----------------------------------------------------------------------
 	-- Temporary Variables
 	-----------------------------------------------------------------------
-
-	DECLARE @IdAccount INT,
-			@IdAccountGroup INT,
-			@IdAgent VARCHAR(50)
-
+	DECLARE @IdAccount INT
+		,@IdAccountGroup INT
+		,@IdAgent VARCHAR(50)
 
 	-----------------------------------------------------------------------
 	-- User & Account Details
 	-----------------------------------------------------------------------
-
-	SELECT
-		@IdAccount = IdAccount,
-		@IdAccountGroup = IdAccountGroup,
-		@IdAgent = CASE WHEN RecordType = 2 THEN IdRecord ELSE NULL END
+	SELECT @IdAccount = IdAccount
+		,@IdAccountGroup = IdAccountGroup
+		,@IdAgent = CASE 
+			WHEN RecordType = 2
+				THEN IdRecord
+			ELSE NULL
+			END
 	FROM dbo.AppUser
 	WHERE AuthenticationToken = @AuthenticationToken
 
-
-	SET	@IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup,@IdAccount) 
-
+	SET @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
 
 	-----------------------------------------------------------------------
 	-- Campaign Details
 	-----------------------------------------------------------------------
-
 	IF @IdAccount IS NOT NULL
+	BEGIN
+		----------------------------------------
+		-- Campaign Email Stats
+		----------------------------------------
+		IF @IdCampaignType <> 10
+			SELECT a.IdCampaign
+				,a.ValidationStatus
+				,CNT = COUNT(*)
+				,LastDateValidated = MAX(a.DateValidated)
+			INTO #T
+			FROM dbo.CampaignEmail a
+			INNER JOIN dbo.Campaign b ON a.IdCampaign = b.IdCampaign
+			LEFT JOIN dbo.Campaign_ListingSearch c ON a.IdCampaign = c.IdCampaign
+			WHERE a.DateCreated > ISNULL(c.DateReset, '1/1/1900')
+				AND b.IdLead = @IdLead
+			GROUP BY a.IdCampaign
+				,ValidationStatus
+
+		----------------------------------------
+		-- Listing Campaigns
+		----------------------------------------
+		IF @IdCampaignType = 10
 		BEGIN
-		
-			----------------------------------------
-			-- Campaign Email Stats
-			----------------------------------------
-			IF @IdCampaignType<>10
-			SELECT
-				a.IdCampaign,
-				a.ValidationStatus,
-				CNT						= COUNT(*),
-				LastDateValidated		= MAX(a.DateValidated)
-			INTO #T 
+			--select 1
+			SELECT a.IdCampaign
+				,a.ValidationStatus
+				,CNT = COUNT(*)
+				,LastDateValidated = MAX(a.DateValidated)
+			INTO #T1
 			FROM dbo.CampaignEmail a
-				INNER JOIN dbo.Campaign b
-					ON a.IdCampaign = b.IdCampaign
-				LEFT JOIN dbo.Campaign_ListingSearch c
-					ON a.IdCampaign = c.IdCampaign
-			WHERE a.DateCreated > ISNULL(c.DateReset, '1/1/1900') AND b.IdLead = @IdLead
-			GROUP BY a.IdCampaign, ValidationStatus			
-			
-			
-			----------------------------------------
-			-- Listing Campaigns
-			----------------------------------------
-			
-			IF @IdCampaignType = 10
-				BEGIN
-
-				--select 1
-
-				SELECT
-				a.IdCampaign,
-				a.ValidationStatus,
-				CNT						= COUNT(*),
-				LastDateValidated		= MAX(a.DateValidated)
-			INTO #T1 
-			FROM dbo.CampaignEmail a
-				INNER JOIN [172.20.5.93].CRM_ListingAlert.dbo.ListingAlerts b
-					ON a.IdCampaign = b.IdCampaign
-			WHERE a.DateCreated > ISNULL(b.DateReset, '1/1/1900') AND b.IdLead = @IdLead
-			GROUP BY a.IdCampaign, ValidationStatus
-
+			INNER JOIN [172.20.5.93].CRM_ListingAlert.dbo.ListingAlerts b ON a.IdCampaign = b.IdCampaign
+			WHERE a.DateCreated > ISNULL(b.DateReset, '1/1/1900')
+				AND b.IdLead = @IdLead
+			GROUP BY a.IdCampaign
+				,ValidationStatus
 
 			---select 2
-
-					SELECT
-						IdCampaign				= a.IdCampaign,
-						CampaignName			= a.Name,
-						IdLead					= b.IdLead,
-						IdContact				= c.IdContact,
-						LeadName				= ISNULL(c.FirstName,'')+' '+ISNULL(c.LastName,''),
-						Frequency				= a.Frequency,
-						SerializedFilters		= a.SerializedFilters,
-						Active					= CASE WHEN(a.Active =1) THEN 'Y' ELSE 'N' END,
-						DateCreated				=  a.DateCreated,
-						CreatedBy				= a.CreatedBy,
-						EmailSent				= ISNULL(d.CNT, 0) + ISNULL(e.CNT, 0) + ISNULL(f.CNT, 0) + ISNULL(g.CNT, 0), 
-						EmailOpened				= ISNULL(e.CNT, 0) + ISNULL(f.CNT, 0) + ISNULL(g.CNT, 0),
-						EmailClicked			= ISNULL(g.CNT, 0),
-						DateUnsubscribed		= f.LastDateValidated,
-						EmailBounced			= ISNULL(i.CNT, 0),
-						SerializedSearchParameters=a.SerializedSearchParameters
-					FROM [172.20.5.93].CRM_ListingAlert.dbo.ListingAlerts a
-						INNER JOIN dbo.Lead b
-							ON a.IdLead = b.IdLead
-						INNER JOIN dbo.Contact c
-							ON b.IdContact = c.IdContact
-						LEFT JOIN #T1 d
-							ON a.IdCampaign = d.IdCampaign AND d.ValidationStatus = 0
-						LEFT JOIN #T1 e
-							ON a.IdCampaign = e.IdCampaign AND e.ValidationStatus = 1
-						LEFT JOIN #T1 f
-							ON a.IdCampaign = f.IdCampaign AND f.ValidationStatus = -1	
-						LEFT JOIN #T1 g
-							ON a.IdCampaign = g.IdCampaign AND g.ValidationStatus = 10
-						LEFT JOIN #T1 i
-							ON a.IdCampaign = i.IdCampaign AND i.ValidationStatus = -100
-					WHERE a.IdLead = @IdLead
-						AND a.IdCampaignType = @IdCampaignType
-						AND (c.IdAccount = @IdAccount OR @IdAccount = 0)
-						AND c.IdAccountGroup = @IdAccountGroup
-						AND c.IdAgent = ISNULL(@IdAgent, c.IdAgent)
-					ORDER BY a.Name
-				END
-
-			
-			----------------------------------------
-			-- Drip Marketing Campaigns
-			----------------------------------------
-
-			--Note: Only return campaigns that are live and have active tasks
-
-			IF @IdCampaignType = 50
-				BEGIN
-					SELECT
-						IdCampaign							= a.IdCampaign,
-						CampaignName						= a.Name,
-						IdLead								= b.IdLead,
-						IdContact							= c.IdContact,
-						LeadName							= ISNULL(c.FirstName,'')+' '+ISNULL(c.LastName,''),
-						StartDate							= g.StartDate,		--Scheduled start date, no need for UTC adjustment
-						Sequence							= g.Sequence,
-						IdDripMarketingWorkflow				= g.IdDripMarketingWorkflow,
-						MaxSequence							= i.MaxSequence,
-						DripMarketingWorkflowName			= h.Name,
-						DripMarketingWorkflowDescription	= h.[Description],
-						DateCreated							= a.DateCreated,
-						CreatedBy							= a.CreatedBy,
-						Active								= a.Active
-					FROM dbo.Campaign a
-						INNER JOIN dbo.Lead b
-							ON a.IdLead = b.IdLead
-						INNER JOIN dbo.Contact c
-							ON b.IdContact = c.IdContact
-						INNER JOIN dbo.Campaign_DripMarketing g
-							ON a.IdCampaign = g.IdCampaign
-						INNER JOIN dbo.DripMarketingWorkflow h
-							ON g.IdDripMarketingWorkflow = h.IdDripMarketingWorkflow
-						INNER JOIN (SELECT a.IdCampaign,b.IdDripMarketingWorkflow,COUNT(*) as 'MaxSequence' 
-										FROM dbo.Campaign a
-											INNER JOIN dbo.Campaign_DripMarketing b
-												ON a.IdCampaign=b.idcampaign
-											INNER JOIN dbo.DripMarketingWorkflow c
-												ON b.IdDripMarketingWorkflow=c.IdDripMarketingWorkflow
-											INNER JOIN dbo.DripMarketingWorkflowtask d
-												ON c.IdDripMarketingWorkflow=d.IdDripMarketingWorkflow
-									WHERE EXISTS(SELECT * FROM dbo.Calendarevent ca 
-														WHERE idcampaign=a.IdCampaign 
-															AND d.IdDripMarketingWorkflowTask=ca.IdDripMarketingWorkflowTask)
-											OR EXISTS(SELECT * FROM dbo.Queue_DripEmail qd 
-														WHERE idcampaign=a.IdCampaign 
-															AND d.IdDripMarketingWorkflowTask=qd.IdDripMarketingWorkflowTask)
-															--AND d.Active='Y'
-													GROUP BY a.IdCampaign,b.IdDripMarketingWorkflow) i
-							ON h.IdDripMarketingWorkflow = i.IdDripMarketingWorkflow
-									AND i.IdCampaign=a.IdCampaign
-					WHERE a.IdLead = @IdLead
-						AND a.IdCampaignType = @IdCampaignType
-						AND (c.IdAccount = @IdAccount OR @IdAccount = 0)
-						AND c.IdAccountGroup = @IdAccountGroup
-						AND c.IdAgent = ISNULL(@IdAgent, c.IdAgent)
-						AND a.Active = 'Y'
-						AND (EXISTS (SELECT *
-									 FROM dbo.CalendarEvent
-									 WHERE IdCampaign = a.IdCampaign AND IdEventStatus = 10)
-								OR EXISTS (SELECT *
-										   FROM dbo.Queue_DripEmail
-										   WHERE IdCampaign = a.IdCampaign AND ProcessStatus = 10))
-					ORDER BY a.Name
-				END
+			SELECT IdCampaign = a.IdCampaign
+				,CampaignName = a.Name
+				,IdLead = b.IdLead
+				,IdContact = c.IdContact
+				,LeadName = ISNULL(c.FirstName,'') + ' ' + ISNULL(c.LastName,'')
+				,Frequency = a.Frequency
+				,SerializedFilters = a.SerializedFilters
+				,Active = CASE 
+					WHEN (a.Active = 1)
+						THEN 'Y'
+					ELSE 'N'
+					END
+				,DateCreated = a.DateCreated
+				,CreatedBy = a.CreatedBy
+				,EmailSent = ISNULL(d.CNT, 0) + ISNULL(e.CNT, 0) + ISNULL(f.CNT, 0) + ISNULL(g.CNT, 0)
+				,EmailOpened = ISNULL(e.CNT, 0) + ISNULL(f.CNT, 0) + ISNULL(g.CNT, 0)
+				,EmailClicked = ISNULL(g.CNT, 0)
+				,DateUnsubscribed = f.LastDateValidated
+				,EmailBounced = ISNULL(i.CNT, 0)
+				,SerializedSearchParameters = a.SerializedSearchParameters
+			FROM [172.20.5.93].CRM_ListingAlert.dbo.ListingAlerts a
+			INNER JOIN dbo.Lead b ON a.IdLead = b.IdLead
+			INNER JOIN dbo.Contact c ON b.IdContact = c.IdContact
+			LEFT JOIN #T1 d ON a.IdCampaign = d.IdCampaign
+				AND d.ValidationStatus = 0
+			LEFT JOIN #T1 e ON a.IdCampaign = e.IdCampaign
+				AND e.ValidationStatus = 1
+			LEFT JOIN #T1 f ON a.IdCampaign = f.IdCampaign
+				AND f.ValidationStatus = - 1
+			LEFT JOIN #T1 g ON a.IdCampaign = g.IdCampaign
+				AND g.ValidationStatus = 10
+			LEFT JOIN #T1 i ON a.IdCampaign = i.IdCampaign
+				AND i.ValidationStatus = - 100
+			WHERE a.IdLead = @IdLead
+				AND a.IdCampaignType = @IdCampaignType
+				AND (
+					c.IdAccount = @IdAccount
+					OR @IdAccount = 0
+					)
+				AND c.IdAccountGroup = @IdAccountGroup
+				AND c.IdAgent = ISNULL(@IdAgent, c.IdAgent)
+			ORDER BY a.Name
 		END
-END
 
+		----------------------------------------
+		-- Drip Marketing Campaigns
+		----------------------------------------
+		--Note: Only return campaigns that are live and have active tasks
+		IF @IdCampaignType = 50
+		BEGIN
+			SELECT IdCampaign = a.IdCampaign
+				,CampaignName = a.Name
+				,IdLead = b.IdLead
+				,IdContact = c.IdContact
+				,LeadName = ISNULL(c.FirstName,'') + ' ' + ISNULL(c.LastName,'')
+				,StartDate = g.StartDate
+				,--Scheduled start date, no need for UTC adjustment
+				Sequence = g.Sequence
+				,IdDripMarketingWorkflow = g.IdDripMarketingWorkflow
+				,MaxSequence = i.MaxSequence
+				,DripMarketingWorkflowName = h.Name
+				,DripMarketingWorkflowDescription = h.[Description]
+				,DateCreated = a.DateCreated
+				,CreatedBy = a.CreatedBy
+				,Active = a.Active
+			FROM dbo.Campaign a
+			INNER JOIN dbo.Lead b ON a.IdLead = b.IdLead
+			INNER JOIN dbo.Contact c ON b.IdContact = c.IdContact
+			INNER JOIN dbo.Campaign_DripMarketing g ON a.IdCampaign = g.IdCampaign
+			INNER JOIN dbo.DripMarketingWorkflow h ON g.IdDripMarketingWorkflow = h.IdDripMarketingWorkflow
+			INNER JOIN (
+				SELECT a.IdCampaign
+					,b.IdDripMarketingWorkflow
+					,COUNT(*) AS 'MaxSequence'
+				FROM dbo.Campaign a
+				INNER JOIN dbo.Campaign_DripMarketing b ON a.IdCampaign = b.idcampaign
+				INNER JOIN dbo.DripMarketingWorkflow c ON b.IdDripMarketingWorkflow = c.IdDripMarketingWorkflow
+				INNER JOIN dbo.DripMarketingWorkflowtask d ON c.IdDripMarketingWorkflow = d.IdDripMarketingWorkflow
+				WHERE EXISTS (
+						SELECT *
+						FROM dbo.Calendarevent ca
+						WHERE idcampaign = a.IdCampaign
+							AND d.IdDripMarketingWorkflowTask = ca.IdDripMarketingWorkflowTask
+						)
+					OR EXISTS (
+						SELECT *
+						FROM dbo.Queue_DripEmail qd
+						WHERE idcampaign = a.IdCampaign
+							AND d.IdDripMarketingWorkflowTask = qd.IdDripMarketingWorkflowTask
+						)
+				--AND d.Active='Y'
+				GROUP BY a.IdCampaign
+					,b.IdDripMarketingWorkflow
+				) i ON h.IdDripMarketingWorkflow = i.IdDripMarketingWorkflow
+				AND i.IdCampaign = a.IdCampaign
+			WHERE a.IdLead = @IdLead
+				AND a.IdCampaignType = @IdCampaignType
+				AND (
+					c.IdAccount = @IdAccount
+					OR @IdAccount = 0
+					)
+				AND c.IdAccountGroup = @IdAccountGroup
+				AND c.IdAgent = ISNULL(@IdAgent, c.IdAgent)
+				AND a.Active = 'Y'
+				AND (
+					EXISTS (
+						SELECT *
+						FROM dbo.CalendarEvent
+						WHERE IdCampaign = a.IdCampaign
+							AND IdEventStatus = 10
+						)
+					OR EXISTS (
+						SELECT *
+						FROM dbo.Queue_DripEmail
+						WHERE IdCampaign = a.IdCampaign
+							AND ProcessStatus = (
+								SELECT IdEmailProcessStatus
+								FROM Configuration_EmailProcessStatus
+								WHERE [NAME] = 'Scheduled'
+								)
+						)
+					)
+			ORDER BY a.Name
+		END
+	END
+END
 GO
 
 GRANT EXEC
 	ON [dbo].usp_CRM_GetCampaignByIdLead
 	TO [crm]
-	
