@@ -170,10 +170,6 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 				return ProcessCode.UnhandledError;
 			}
 
-			//AppUser appUser = AppUserController.GetTestAppUser();
-			Console.WriteLine(String.Format("{0}|SentMailProcessSyncAppUsers:Start Parsing Process for User [{1}]",
-											DateTime.Now, appUser.AuthenticationToken));
-			string logProcess = "";
 			try
 			{
 				ExchangeService service = Service.ConnectToService(appUser, null);// new TraceListener());
@@ -184,7 +180,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 				{
 					return ProcessCode.GetSentItemFolderIdError;
 				}
-				bool status = EwsUtility.ParseSentOutlookMailMessages(service, folderId, appUser, out logProcess);
+				bool status = EwsUtility.ParseSentOutlookMailMessages(service, folderId, appUser);
 				if (status)
 				{
 					EwsUtility.SaveSentFolderSyncState(service, appUser.AuthenticationToken, folderId, ProcessedTimeStamp, !String.IsNullOrEmpty(appUser.ExchangeSyncLastModifiedToken) ? appUser.ExchangeSyncLastModifiedToken : null);
@@ -273,8 +269,6 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 				return ProcessCode.UnhandledError;
 			}
 
-			Console.WriteLine(String.Format("{0}|CalendarProcessSyncAppUsers:Start Sync Process for User [{1}]", DateTime.Now, appUser.AuthenticationToken));
-			string logProcess = "";
 			try
 			{
 				ExchangeService service = Service.ConnectToService(appUser, null);// new TraceListener());
@@ -285,12 +279,10 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 
 				if (crmEvents == null)
 				{
-					Console.WriteLine(String.Format("Error loading  crm events for {0} user. User will not sync. ", appUser.AuthenticationToken));
 					return ProcessCode.GetEventsError;
 
 				}
-				Console.WriteLine(String.Format("{0}|CalendarProcessSyncAppUsers:Loaded {0} crm events for {1} user", crmEvents.Count, appUser.AuthenticationToken));
-				bool syncStatus = EwsUtility.SyncChangedOutlookAppointments(service, appUser, crmEvents, out logProcess);
+				bool syncStatus = EwsUtility.SyncChangedOutlookAppointments(service, appUser, crmEvents);
 				if (!syncStatus)
 				{
 					return ProcessCode.SyncOutlookEventsError;
@@ -325,18 +317,12 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 					}
 					if (newCrmEvents.Count > 0)
 					{
-						logProcess += String.Format("{0}|CalendarProcessSyncAppUsers:Start Creating New CRM Events In Outlook [{1}]  {2}", DateTime.Now, newCrmEvents.Count, System.Environment.NewLine);
-						Console.WriteLine(String.Format("{0}|CalendarProcessSyncAppUsers:Start Creating New CRM Events In Outlook [{1}]  {2}", DateTime.Now, newCrmEvents.Count, System.Environment.NewLine));
-						string logcreate = "";
-						statusCreateOrUpdate = EwsUtility.CreateCalendarAppointments(newCrmEvents, service, appUser, out logcreate);
-						if (!String.IsNullOrEmpty(logcreate))
-						{
-							logProcess += logcreate;
-						}
+						statusCreateOrUpdate = EwsUtility.CreateCalendarAppointments(newCrmEvents, service, appUser);
 					}
 
 
 					#endregion
+
 					#region Deleted From CRM Events
 
 					//2. check the events that were deleted from crm
@@ -349,20 +335,11 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 					}
 					if (deletedInCrmEvents.Count > 0)
 					{
-						logProcess += String.Format("{0}|CalendarProcessSyncAppUsers:Start Deleting From Outlook  {1}", DateTime.Now, System.Environment.NewLine);
-						Console.WriteLine(String.Format("{0}|CalendarProcessSyncAppUsers:Start Deleting From Outlook   {1}", DateTime.Now, System.Environment.NewLine));
-						string logDelete = "";
-
-						EwsUtility.DeleteCalendarAppointments(deletedInCrmEvents, service, appUser, out logDelete);
-						if (!String.IsNullOrEmpty(logDelete))
-						{
-							logProcess += logDelete;
-						}
+						EwsUtility.DeleteCalendarAppointments(deletedInCrmEvents, service, appUser);
 					}
 
-
-
 					#endregion
+
 					#region Updated  Events
 
 					List<CalendarEvent> eventsToSync =
@@ -375,14 +352,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 					}
 					if (eventsToSync.Count > 0)
 					{
-						logProcess += String.Format("{0}|CalendarProcessSyncAppUsers:Start Updating CRM Events in Outlook{1}", DateTime.Now, System.Environment.NewLine);
-						Console.WriteLine(String.Format("{0}|CalendarProcessSyncAppUsers:Start Updating CRM Events in Outlook{1}", DateTime.Now, System.Environment.NewLine));
-						string logUpdate = "";
-						statusCreateOrUpdate = EwsUtility.UpdateCalendarAppointments(eventsToSync, service, appUser, out logUpdate);
-						if (!String.IsNullOrEmpty(logUpdate))
-						{
-							logProcess += logUpdate;
-						}
+						statusCreateOrUpdate = EwsUtility.UpdateCalendarAppointments(eventsToSync, service, appUser);
 					}
 
 					#endregion
@@ -394,18 +364,12 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 				//{
 				//    EwsUtility.SaveSyncLastModifiedToken(service, appUser.AuthenticationToken, appUser.ExchangeSyncIdCalendar, null, !String.IsNullOrEmpty(appUser.ExchangeSyncLastModifiedToken) ? appUser.ExchangeSyncLastModifiedToken : null);
 				//}
-
-
-				WriteLog(logProcess, appUser, "10");
-				Console.WriteLine(String.Format("{0}|CalendarProcessSyncAppUsers:Successful End Process User [{1}]", DateTime.Now, AuthenticationToken));
-
 			}
 			catch (Exception ex)
 			{
 				ExceptionLogger.LogException(new EWSException(String.Format("Progam CalendarProcessSyncAppUsers  try/catch exception for IdAppUser {0}", appUser.IdAppUser), ex));
 				return ProcessCode.UnhandledError;
 			}
-
 
 			return ProcessCode.Success;
 		}
@@ -421,8 +385,6 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 				return ProcessCode.UnhandledError;
 			}
 
-			Console.WriteLine(String.Format("{0}|ContactsProcessSyncAppUsers:Start Sync Process for User [{1}]", DateTime.Now, appUser.AuthenticationToken));
-			string logProcess = "";
 			try
 			{
 				ExchangeService service = Service.ConnectToService(appUser, null);// new TraceListener());
@@ -432,12 +394,10 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 
 				if (crmContacts == null)
 				{
-					Console.WriteLine(String.Format("Error loading  crm contacts for {0} user. User will not sync.", appUser.AuthenticationToken));
 					return ProcessCode.GetContactsError;
 				}
-				Console.WriteLine(String.Format("{0}|ContactsProcessSyncAppUsers:Loaded {0} crm contacts for user {1}", crmContacts.Count, appUser.AuthenticationToken));
 
-				bool syncSucess = EwsUtility.SyncChangedOutlookContacts(service, appUser, crmContacts, out logProcess);
+				bool syncSucess = EwsUtility.SyncChangedOutlookContacts(service, appUser, crmContacts);
 
 				if (!syncSucess)
 				{
@@ -464,15 +424,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 					}
 					if (newCrmContacts.Count > 0)
 					{
-						logProcess += String.Format("{0}|ContactsProcessSyncAppUsers:Contacts CREATED  in CRM [#{1}] {2}", DateTime.Now, newCrmContacts.Count, System.Environment.NewLine);
-						Console.WriteLine(String.Format("{0}|ContactsProcessSyncAppUsers:Contacts CREATED  in CRM [#{1}] {2}", DateTime.Now, newCrmContacts.Count, System.Environment.NewLine));
-						string logCreate = "";
-						statusCreateOrUpdate = EwsUtility.CreateContacts(newCrmContacts, service, appUser, out logCreate);
-						if (!String.IsNullOrEmpty(logCreate))
-						{
-							logProcess += logCreate;
-						}
-						logProcess += System.Environment.NewLine;
+						statusCreateOrUpdate = EwsUtility.CreateContacts(newCrmContacts, service, appUser);
 					}
 
 					#endregion
@@ -489,14 +441,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 
 					if (deletedInCrmContacts.Count > 0)
 					{
-						logProcess += String.Format("{0}|ContactsProcessSyncAppUsers:Contacts CREATED  in CRM [#{1}]  {2}", DateTime.Now, deletedInCrmContacts.Count, System.Environment.NewLine);
-						string logDelete = "";
-						EwsUtility.DeleteContacts(deletedInCrmContacts, service, out logDelete);
-						if (!String.IsNullOrEmpty(logDelete))
-						{
-							logProcess += logDelete;
-						}
-						logProcess += System.Environment.NewLine;
+						EwsUtility.DeleteContacts(deletedInCrmContacts, service);
 					}
 					#endregion
 
@@ -511,15 +456,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 
 					if (contactsToSync.Count > 0)
 					{
-						logProcess += String.Format("{0}|ContactsProcessSyncAppUsers:START UPDATING CONTACTS [#{1}]  in Outlook{2}", DateTime.Now, contactsToSync.Count, System.Environment.NewLine);
-						Console.WriteLine(String.Format("{0}|ContactsProcessSyncAppUsers:START UPDATING CONTACTS [#{1}]  in Outlook{2}", DateTime.Now, contactsToSync.Count, System.Environment.NewLine));
-						string logUpdate = "";
-						statusCreateOrUpdate = EwsUtility.UpdateContacts(contactsToSync, service, appUser, out logUpdate);
-						if (!String.IsNullOrEmpty(logUpdate))
-						{
-							logProcess += logUpdate;
-						}
-						logProcess += System.Environment.NewLine;
+						statusCreateOrUpdate = EwsUtility.UpdateContacts(contactsToSync, service, appUser);
 					}
 					#endregion
 				}
@@ -532,9 +469,6 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 				//{
 				//	EwsUtility.SaveSyncLastModifiedToken(service, appUser.AuthenticationToken, appUser.ExchangeSyncIdContactFolder, null, !String.IsNullOrEmpty(appUser.ExchangeSyncLastModifiedToken) ? appUser.ExchangeSyncLastModifiedToken : null);
 				//}
-
-				Console.WriteLine(String.Format("{0}|ContactsProcessSyncAppUsers:End Process User [{1}]", DateTime.Now, AuthenticationToken));
-				WriteLog(logProcess, appUser, "20");
 			}
 			catch (Exception ex)
 			{
@@ -560,7 +494,6 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 				return ProcessCode.DeleteExchangeFolderError;
 			}
 
-			string logProcess = "";
 			bool status = false;
 
 			try
@@ -577,71 +510,17 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 
 				string success = String.Format("{0}|EmptyExchangeFolder User [{1}] SUCCESS; {2} RESETING USER EXCHANGE DATA {3}", DateTime.Now,
 					appUser.AuthenticationToken, (status ? "SUCCESS" : "ERROR"), System.Environment.NewLine);
-				logProcess += success;
-
-				WriteLog(success, String.Format("EmptyExchangeFolder{0}", (int)Base.SyncType));
-				Console.WriteLine(success);
 			}
 			catch (Exception ex)
 			{
 				string msg = String.Format("{0}|EmptyExchangeFolder User [{1}] ERROR [{2}]{3}", DateTime.Now,
 											appUser.AuthenticationToken, ex.Message, System.Environment.NewLine);
-
-				logProcess += msg;
-				WriteLog(msg, String.Format("EmptyExchangeFolder{0}", (int)Base.SyncType));
-				Console.WriteLine(msg);
 			}
 
 
 
 			return ProcessCode.Success;
 		}
-		static void WriteLog(String logProcess, AppUser appUser, string syncType)
-		{
-
-			if (!String.IsNullOrEmpty(logProcess))
-			{
-				string logDirectory = AppDomain.CurrentDomain.BaseDirectory + Path.DirectorySeparatorChar + "EWSProcessLogs";
-				DirectoryInfo directory = System.IO.Directory.CreateDirectory(logDirectory);
-
-				string path = string.Format("{0}{1}{2}_{3}.log", logDirectory, Path.DirectorySeparatorChar, syncType,
-											appUser.AuthenticationToken);
-
-				if (!File.Exists(path))
-				{
-					System.IO.File.WriteAllText(path, logProcess);
-				}
-				else if (File.Exists(path))
-				{
-					TextWriter tw = new StreamWriter(path, true);
-					tw.WriteLine(logProcess);
-					tw.Close();
-				}
-			}
-		}
-		static void WriteLog(String logProcess, string fileName)
-		{
-
-			if (!String.IsNullOrEmpty(logProcess))
-			{
-				string logDirectory = AppDomain.CurrentDomain.BaseDirectory + Path.DirectorySeparatorChar + "EWSProcessLogs";
-				DirectoryInfo directory = System.IO.Directory.CreateDirectory(logDirectory);
-
-				string path = string.Format("{0}{1}{2}.log", logDirectory, Path.DirectorySeparatorChar, fileName);
-
-				if (!File.Exists(path))
-				{
-					System.IO.File.WriteAllText(path, logProcess);
-				}
-				else if (File.Exists(path))
-				{
-					TextWriter tw = new StreamWriter(path, true);
-					tw.WriteLine(logProcess);
-					tw.Close();
-				}
-			}
-		}
-
 	}
 }
 
