@@ -5,6 +5,7 @@ using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
 using System.Text;
+using System.Threading.Tasks;
 using Microsoft.Exchange.WebServices.Data;
 
 namespace Gabriels.CRM.ExchangeWebServicesSync
@@ -97,6 +98,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
             return null;
         }
         #endregion
+
         #region Update Contact's ExternalSyncId
         public static bool UpdateContactExternalSyncId(String AuthenticationToken, int IdContact, string ExternalSyncId)
         {
@@ -154,39 +156,32 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
         #endregion
 
         #region AddContacts
-        public static List<int> AddContacts(IEnumerable<Contact> NewOutlookEvents, AppUser AppUser, List<CrmContact> crmContacts )
+        public static void AddContacts(IEnumerable<Contact> NewOutlookEvents, AppUser AppUser, List<CrmContact> crmContacts )
         {
-            List<int> newIds = new List<int>();
-                
-            foreach(Contact c in NewOutlookEvents )
-            {
-                CrmContact crmContact =
-                           crmContacts.FirstOrDefault(A => A.ExternalSyncId == c.Id.UniqueId);
-                if(crmContact == null)
-                {
-                    try
-                    {
-                        string phone = EwsUtility.TryGetPhone(c);
-                        string email = EwsUtility.TryGetEmail(c);
-                        string name = EwsUtility.TryGetName(c);
+			Parallel.ForEach(NewOutlookEvents, c =>
+			{
+				CrmContact crmContact =
+						   crmContacts.FirstOrDefault(A => A.ExternalSyncId == c.Id.UniqueId);
+				if (crmContact == null)
+				{
+					try
+					{
+						string phone = EwsUtility.TryGetPhone(c);
+						string email = EwsUtility.TryGetEmail(c);
+						string name = EwsUtility.TryGetName(c);
 
-                        if (String.IsNullOrEmpty(email) && String.IsNullOrEmpty(name))
-                            continue;
+						if (!string.IsNullOrEmpty(email) || !string.IsNullOrEmpty(name))
+						{
 
-                        int id = AddContact(AppUser, name, email, phone, c.Id.UniqueId, c.LastModifiedTime);
-                        newIds.Add(id);
-
-                    }
-                    catch (Exception ex)
-                    {
-                        ExceptionLogger.LogException(new EWSException(String.Format("AddContact for  {0} [outlook id {1}]", AppUser.AuthenticationToken, c.Id.UniqueId), ex));
-                    }
-                }
-                
-                  
-            }
-
-            return newIds;
+							int id = AddContact(AppUser, name, email, phone, c.Id.UniqueId, c.LastModifiedTime);
+						}
+					}
+					catch (Exception ex)
+					{
+						ExceptionLogger.LogException(new EWSException(String.Format("AddContact for  {0} [outlook id {1}]", AppUser.AuthenticationToken, c.Id.UniqueId), ex));
+					}
+				}
+			});
         }
 
         private static int AddContact(AppUser AppUser,
@@ -251,11 +246,11 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 		}
 		public static void DeleteContacts(String AuthenticationToken, IEnumerable<CrmContact> ToBeDeletedInCrm )
         {
-           
-            foreach (CrmContact contact in ToBeDeletedInCrm)
-            {
-                DeleteContact(AuthenticationToken, contact.IdContact, DateTime.Now);
-            }
+
+			Parallel.ForEach(ToBeDeletedInCrm, contact =>
+			{
+				DeleteContact(AuthenticationToken, contact.IdContact, DateTime.Now);
+			});
         }
         #endregion
     }

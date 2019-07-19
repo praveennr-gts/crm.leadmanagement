@@ -1,0 +1,13 @@
+﻿using Autofac;
+using Module = Autofac.Module;
+
+namespace Gabriels.CRM.ExchangeWebServicesSync
+{
+	public class ExchangeWebServicesSyncModule : Module
+	{
+		protected override void Load(ContainerBuilder builder)
+		{
+			//builder.RegisterType<ApplicationUserProvider>().As<IApplicationUserProvider>();
+		}
+	}
+}

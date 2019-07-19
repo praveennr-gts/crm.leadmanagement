@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
+using System.Threading.Tasks;
 using Microsoft.Exchange.WebServices.Data;
 
 namespace Gabriels.CRM.ExchangeWebServicesSync
@@ -404,30 +405,28 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
                     int count = Updated.Count;
                     logProcess += String.Format("{0}|SyncChangedOutlookAppointments:UPDATED in Outlook EVENTS [#{1}]{2}", DateTime.Now, count, System.Environment.NewLine);
                     Console.WriteLine(String.Format("{0}|SyncChangedOutlookAppointments: UPDATED in Outlook EVENTS [#{1}]{2}", DateTime.Now, count, System.Environment.NewLine));
-                    foreach (Appointment apt in Updated)
-                    {
-                        CalendarEvent crmEvent =
-                           crmEvents.FirstOrDefault(c => c.ExternalSyncId == apt.Id.UniqueId && c.IdEventStatus > 0);
+					Parallel.ForEach(Updated, apt =>
+					{
+						CalendarEvent crmEvent =
+						   crmEvents.FirstOrDefault(c => c.ExternalSyncId == apt.Id.UniqueId && c.IdEventStatus > 0);
 
 
-                        if (crmEvent != null)
-                        {
-                            //update the crm event
-                            bool status = CalendarEventController.UpdateEvent(appUser.IdAppUser, 
-                                                                        appUser.AuthenticationToken, 
-                                                                        crmEvent.IdCalendarEvent,
-                                                                        apt.LastModifiedTime, 
-                                                                        crmEvent.ExternalSyncId, 
-                                                                        apt.Subject,
-                                                                        apt.Body,
-                                                                        apt.Sensitivity == Sensitivity.Normal ? 'N' : 'Y',
-                                                                        apt.Start,
-                                                                        apt.End, 
-                                                                        apt.IsAllDayEvent ? 'Y' : 'N');
-                            
-                            logProcess += String.Format("{0}|SyncChangedOutlookAppointments: EVENT UPDATED in CRM ID:[{1}] {2}", DateTime.Now, crmEvent.IdCalendarEvent, System.Environment.NewLine);
-                        }
-                    }
+						if (crmEvent != null)
+						{
+							//update the crm event
+							bool status = CalendarEventController.UpdateEvent(appUser.IdAppUser,
+																		appUser.AuthenticationToken,
+																		crmEvent.IdCalendarEvent,
+																		apt.LastModifiedTime,
+																		crmEvent.ExternalSyncId,
+																		apt.Subject,
+																		apt.Body,
+																		apt.Sensitivity == Sensitivity.Normal ? 'N' : 'Y',
+																		apt.Start,
+																		apt.End,
+																		apt.IsAllDayEvent ? 'Y' : 'N');
+						}
+					});
                 }
 
                 #endregion
@@ -436,31 +435,30 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
                 {
                     logProcess += String.Format("{0}|SyncChangedOutlookAppointments: CREATED IN OUTLOOK [#{1}] {2}", DateTime.Now, Created.Count, System.Environment.NewLine);
                     Console.WriteLine(String.Format("{0}|SyncChangedOutlookAppointments: CREATED IN OUTLOOK [#{1}] {2}", DateTime.Now, Created.Count, System.Environment.NewLine));
-                    
-                    foreach (Appointment apt in Created)
-                    {
-                        CalendarEvent crmEvent =
-                           crmEvents.FirstOrDefault(c => c.ExternalSyncId == apt.Id.UniqueId);
-                        if (crmEvent == null)
-                        {
+
+					Parallel.ForEach(Created, apt =>
+					{
+						CalendarEvent crmEvent =
+						   crmEvents.FirstOrDefault(c => c.ExternalSyncId == apt.Id.UniqueId);
+						if (crmEvent == null)
+						{
 
 
-                            int id = CalendarEventController.AddEvent(appUser.IdAppUser,
-                                                                      appUser.IdAccountGroup,
-                                                                      appUser.IdAccount,
-                                                                      apt.Subject,
-                                                                      apt.Body.Text,
-                                                                      apt.Sensitivity == Sensitivity.Normal ? 'N' : 'Y',
-                                                                      apt.Start,
-                                                                      apt.End,
-                                                                      apt.IsAllDayEvent ? 'Y' : 'N',
-                                                                      appUser.IdAgent,
-                                                                      apt.Id.UniqueId,
-                                                                      apt.LastModifiedTime);
-                            logProcess += String.Format("{0}|SyncChangedOutlookAppointments: SUCCESS CREATING CRM EVENT ID:[{1}] {2}", DateTime.Now, id, System.Environment.NewLine);
-                        }
-                        
-                    }
+							int id = CalendarEventController.AddEvent(appUser.IdAppUser,
+																	  appUser.IdAccountGroup,
+																	  appUser.IdAccount,
+																	  apt.Subject,
+																	  apt.Body.Text,
+																	  apt.Sensitivity == Sensitivity.Normal ? 'N' : 'Y',
+																	  apt.Start,
+																	  apt.End,
+																	  apt.IsAllDayEvent ? 'Y' : 'N',
+																	  appUser.IdAgent,
+																	  apt.Id.UniqueId,
+																	  apt.LastModifiedTime);
+						}
+
+					});
                 }
                 #endregion
                 #region Deleted Events
@@ -477,8 +475,6 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
                         //we pass outlook events to SET DATEMODIFIED to outlook appointments's last updated time
                         CalendarEventController.DeleteEvents(toBeDeletedInCrm, appUser);
                         logProcess += String.Format("{0}|SyncChangedOutlookAppointments: Deleted outlook events removed from CRM [{1}]  {2}", DateTime.Now, String.Join("|", toBeDeletedInCrm.Select(C => C.IdCalendarEvent)), System.Environment.NewLine);
-                        //Console.WriteLine(String.Format("{0}|SyncChangedOutlookAppointments: Deleted outlook events removed from CRM [{1}]  {2}", DateTime.Now, String.Join("|", toBeDeletedInCrm.Select(C => C.IdCalendarEvent)), System.Environment.NewLine));
-                  
                     }
                 }
                 #endregion
@@ -495,12 +491,10 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
                 }else if (ex.Message.Contains("The SMTP address has no mailbox associated with it."))
                 {
                     AppUserController.LogFailedExchangeSync(appUser.AuthenticationToken, ex.Message);
-
                 }
 
             }
             return false;
-
         }
         public static bool CreateCalendarAppointments(List<CalendarEvent> NewCrmEvents, ExchangeService Service, AppUser AppUser, out string Log)
         {
@@ -759,29 +753,26 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
                 {
                     int count = contactsUpdated.Count;
                     logProcess += String.Format("{0}|SyncChangedOutlookContacts: Contacts UPDATED in Outlook [#{1}] {2}", DateTime.Now, count, System.Environment.NewLine);
-                    foreach (Contact outlookContact in contactsUpdated)
-                    {
-                        
-                        CrmContact crmContact =
-                            crmContacts.FirstOrDefault(c => c.ExternalSyncId == outlookContact.Id.UniqueId && c.Active);
-                        if (crmContact != null)
-                        {
-                            string phone = EwsUtility.TryGetPhone(outlookContact);
-                            string email = EwsUtility.TryGetEmail(outlookContact);
-                            string name = EwsUtility.TryGetName(outlookContact);
+					Parallel.ForEach(contactsUpdated, outlookContact =>
+					{
 
-                            bool status = ContactController.UpdateContact(appUser.AuthenticationToken,
-                                                            crmContact.IdContact,
-                                                            outlookContact.LastModifiedTime,  
-                                                            Name:name,
-                                                            Email:email,
-                                                            Phone:phone);
-                            count--;
+						CrmContact crmContact =
+							crmContacts.FirstOrDefault(c => c.ExternalSyncId == outlookContact.Id.UniqueId && c.Active);
+						if (crmContact != null)
+						{
+							string phone = EwsUtility.TryGetPhone(outlookContact);
+							string email = EwsUtility.TryGetEmail(outlookContact);
+							string name = EwsUtility.TryGetName(outlookContact);
 
-                            logProcess += String.Format("{0}|SyncChangedOutlookContacts: UPDATE CONTACT [IdContact:{1}] in CRM{2}", DateTime.Now, crmContact.IdContact, System.Environment.NewLine);
-                            Console.WriteLine(String.Format("{0}|SyncChangedOutlookContacts:  UPDATE CONTACT [IdContact:{1}], Remaining Contacts {2} ", DateTime.Now, crmContact.IdContact, count));
-                        }
-                    }
+							bool status = ContactController.UpdateContact(appUser.AuthenticationToken,
+															crmContact.IdContact,
+															outlookContact.LastModifiedTime,
+															Name: name,
+															Email: email,
+															Phone: phone);
+							count--;
+						}
+					});
 
                 }
 #endregion
@@ -789,14 +780,9 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
                 if (contactsCreated.Count > 0)
                 {
                     //create in CRM
-                    
-                    
                     logProcess += String.Format("{0}|SyncChangedOutlookContacts: Contacts CREATED  in Outlook [#{1}] {2}", DateTime.Now, contactsCreated.Count, System.Environment.NewLine);
                     Console.WriteLine(String.Format("{0}|SyncChangedOutlookContacts:Contacts CREATED  in Outlook [#{1}] {2}", DateTime.Now, contactsCreated.Count, System.Environment.NewLine));
                     List<int> newids = ContactController.AddContacts(contactsCreated, appUser, crmContacts);
-                    logProcess += String.Format("{0}|SyncChangedOutlookContacts: CREATED CONTACTS in CRM [{1}] {2}", DateTime.Now, String.Join("|", newids.ToArray()), System.Environment.NewLine);
-                    Console.WriteLine(String.Format("{0}|SyncChangedOutlookContacts: CREATED CONTACTS in CRM [{1}] {2}", DateTime.Now, String.Join("|", newids.ToArray()), System.Environment.NewLine));
-
                 }
                 #endregion
                 #region contactsDeleted

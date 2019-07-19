@@ -1,4 +1,6 @@
-﻿using Microsoft.Exchange.WebServices.Data;
+﻿using Autofac;
+using Gabriels.CRM.ModuleContainer;
+using Microsoft.Exchange.WebServices.Data;
 using System;
 using System.Collections.Generic;
 using System.Configuration;
@@ -34,6 +36,8 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 
 			try
 			{
+				Container.Initialize(new List<Module> { new ExchangeWebServicesSyncModule() });
+
 				log4net.GlobalContext.Properties["LogPath"] = AppDomain.CurrentDomain.BaseDirectory;
 				log4net.Config.XmlConfigurator.Configure();
 
@@ -86,9 +90,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 				}
 				#endregion
 
-
-				Program p = new Program();
-				CredentialElementCollection credentials = p.LoadCredentials();
+				CredentialElementCollection credentials = LoadCredentials();
 
 				if (credentials != null && credentials.Count > 0)
 				{
@@ -129,23 +131,6 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 
 
 					}
-
-
-					/* if (Base.SyncType == SyncType.Calendar)
-					 {
-						 if (CreateXcelerateCalendar(token) == ProcessCode.Success)
-							 return (int)CalendarProcessSyncAppUsers(ProcessedTimeStamp, token);
-						 else
-							 return (int) ProcessCode.CreateUserCalendarFolderError;
-					 }
-					 else if (Base.SyncType == SyncType.Contacts)
-					 {
-						 if(CreateXcelerateContactFolder(token)==ProcessCode.Success)
-							 return (int)ContactsProcessSyncAppUsers(ProcessedTimeStamp, token);
-						 else
-							 return (int)ProcessCode.CreateUserContactFolderError;
-
-					 }*/
 				}
 			}
 			catch (Exception ex)
@@ -157,7 +142,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 			return (int)ProcessCode.Success;
 		}
 
-		private CredentialElementCollection LoadCredentials()
+		private static CredentialElementCollection LoadCredentials()
 		{
 			CredentialElementCollection credentials = null;
 			var section = ConfigurationManager.GetSection("credentialSection");
@@ -167,10 +152,6 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 				if (credentialSection != null)
 				{
 					credentials = credentialSection.Credentials;
-					/*foreach(CredentialElement c in credentials )
-                    {
-                        Console.WriteLine("Loaded Credentials for " + c.Key);
-                    }*/
 				}
 			}
 			return credentials;
