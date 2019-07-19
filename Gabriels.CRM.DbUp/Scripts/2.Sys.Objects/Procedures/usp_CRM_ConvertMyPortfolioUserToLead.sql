@@ -43,6 +43,7 @@ BEGIN
 		,@IdCampaign INT
 		,@AuthenticationToken VARCHAR(500)
 		,@IdTag INT
+		,@ListIdAgentUpdate NVARCHAR(50)
 
 	--------------------------------------------------------------------------------------------------
 	-- Get Portfolio Details
@@ -83,6 +84,14 @@ BEGIN
 		AND ct.IdAccountGroup = @IdAccountGroup
 		AND ISNULL(ce.Email, '') = @Email
 
+	IF @IdWebsite = 479
+	BEGIN
+		SELECT @ListIdAgentUpdate = IdAgent
+		FROM Cache_Agent
+		WHERE IdWebsite = @IdWebsite
+			AND AgentEmail = 'mangelesmontero@listsir.com'
+	END
+
 	--------------------------------------------------------------------------------------------------
 	-- Lead Doesn't Exist - Create Lead
 	--------------------------------------------------------------------------------------------------		
@@ -107,8 +116,11 @@ BEGIN
 			,DateCreated
 			,Active
 			)
-		VALUES (
-			ISNULL(@IdAgent, '')
+		SELECT CASE 
+				WHEN @IdWebsite = 479
+					THEN ISNULL(@ListIdAgentUpdate, @IdAgent)
+				ELSE ISNULL(@IdAgent, '')
+				END
 			,@IdAccount
 			,-- IdAccount - int
 			@IdAccountGroup
@@ -117,7 +129,6 @@ BEGIN
 			,-- Name - nvarchar(100)
 			GETDATE()
 			,1
-			)
 
 		SET @IdContact = SCOPE_IDENTITY()
 
@@ -249,12 +260,13 @@ BEGIN
 			,'Automated My Portfolio User Converted to Lead'
 			,getdate()
 
-		INSERT INTO ContactTypes (
-			IdContact
-			,IdContactType
-			)
-		SELECT @IdContact
-			,5
+		IF @IdWebsite <> 479
+			INSERT INTO ContactTypes (
+				IdContact
+				,IdContactType
+				)
+			SELECT @IdContact
+				,5
 
 		IF @IdNotificationPreference & 2 > 0
 			AND @IdAccountGroup NOT IN (
@@ -525,7 +537,7 @@ BEGIN
 	SELECT @IdContact
 		,'insert'
 		,0
-		,'contact insert'
+		,'usp_CRM_ConvertMyPortfolioUserToLead'
 
 	COMMIT TRANSACTION
 END
