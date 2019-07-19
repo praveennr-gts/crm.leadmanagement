@@ -93,7 +93,7 @@ BEGIN
 			,@IdAccount = b.IdAccount
 			,@IdAgent = ISNULL(b.IdAgent, '')
 			,@IdLead = a.IdLead
-			,@ContactName = ISNULL(b.NAME, '')
+			,@ContactName = ISNULL(b.FirstName, '')+' '+ISNULL(b.LastName, '')
 			,@ContactPhone = ISNULL(cp.Phone, '')
 			,@ContactEmail = ISNULL(ce.email, '')
 		FROM Lead a WITH (NOLOCK)
@@ -391,6 +391,7 @@ BEGIN
 
 	COMMIT TRAN
 END
+
 
 GO
 

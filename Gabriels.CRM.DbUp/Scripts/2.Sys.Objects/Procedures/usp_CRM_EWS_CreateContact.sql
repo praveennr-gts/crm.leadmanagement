@@ -30,6 +30,8 @@ BEGIN
 			,@IdContactType INT
 			,@IdWebsite INT
 			,@IdLead INT
+			,@FirstName VARCHAR(200)
+			,@LastName VARCHAR(200)
 
 		SET @IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
 
@@ -54,12 +56,19 @@ BEGIN
 		FROM #Email
 		WHERE IdEmail = 1
 
+		IF ISNULL(@Name,'')<>''
+		Begin
+		SET @FirstName = left(@Name, len(@Name)-CHARINDEX(' ', REVERSE(@Name))) 
+		SET @LastName = substring(@Name, len(@Name)-CHARINDEX(' ', REVERSE(@Name))+1, len(@Name))
+		End
+
 		SELECT @IdContact = a.IdContact
 		FROM dbo.Contact a WITH (NOLOCK)
 		INNER JOIN ContactEmails b WITH (NOLOCK) ON a.IdContact = b.IdContact
 			AND b.[Primary] = 1
 		WHERE ISNULL(b.Email, '') = ISNULL(@EmailCheck, '')
-			AND ISNULL(NAME, '') = ISNULL(@Name, '')
+			AND ISNULL(a.FirstName, '') = ISNULL(@FirstName, '')
+			AND ISNULL(a.LastName, '') = ISNULL(@LastName, '')
 			AND IdAccount = @IdAccount
 			AND IdAccountGroup = @IdAccountGroup
 			AND ISNULL(IdAgent, '') = ISNULL(@IdAgent, '')
@@ -71,7 +80,8 @@ BEGIN
 				IdAgent
 				,IdAccount
 				,IdAccountGroup
-				,NAME
+				,FirstName
+				,LastName
 				,DateCreated
 				,Active
 				,DateModified
@@ -81,7 +91,8 @@ BEGIN
 				ISNULL(@IdAgent, '')
 				,@IdAccount
 				,@IdAccountGroup
-				,ISNULL(@Name, '')
+				,ISNULL(@FirstName, '')
+				,ISNULL(@LastName, '')
 				,GETDATE()
 				,-- DateCreated - datetime
 				1

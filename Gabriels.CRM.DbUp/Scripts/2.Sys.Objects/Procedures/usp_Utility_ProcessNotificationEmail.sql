@@ -24,7 +24,7 @@ BEGIN
 			,AgentName = LTRIM(RTRIM(ISNULL(c.AgentNameFirst, '') + ' ' + ISNULL(c.AgentNameLast, '')))
 			,AgentPhonePrimary = c.AgentPhonePrimary
 			,AgentPhoneOffice = c.AgentPhoneOffice
-			,ShowingAgent_AgentName = d.NAME
+			,ShowingAgent_AgentName = ISNULL(d.Firstname,'')+' '+ISNULL(d.LastName,'')
 			,ShowingAgent_AgentEmail = ce.Email
 			,ShowingAgent_AgentPhonePrimary = cp.Phone
 			,ShowingAgent_ExtraInfo = d.ExtraInfo
@@ -59,7 +59,11 @@ BEGIN
 				OR cf.IdAccount = 0
 				)
 			AND d.IdAccountGroup = cf.IdAccountGroup
-		WHERE a.ProcessStatus = 0
+		WHERE a.ProcessStatus = (
+				SELECT IdEmailProcessStatus
+				FROM Configuration_EmailProcessStatus
+				WHERE [NAME] = 'ReadyToProcess'
+				)
 			AND a.IdNotificationType = 10
 			AND b.Active = 'Y'
 	END
@@ -76,7 +80,7 @@ BEGIN
 			,AgentPhonePrimary = c.AgentPhonePrimary
 			,AgentPhoneOffice = c.AgentPhoneOffice
 			,AgentPhoto = c.AgentPhoto
-			,ShowingAgent_AgentName = d.NAME
+			,ShowingAgent_AgentName = ISNULL(d.Firstname,'')+' '+ISNULL(d.LastName,'')
 			,ShowingAgent_AgentEmail = ce.Email
 			,ShowingAgent_AgentPhonePrimary = cp.Phone
 			,ShowingAgent_ExtraInfo = d.ExtraInfo
@@ -130,7 +134,7 @@ BEGIN
 			,AgentPhonePrimary = c.AgentPhonePrimary
 			,AgentPhoneOffice = c.AgentPhoneOffice
 			,AgentPhoto = c.AgentPhoto
-			,ShowingAgent_AgentName = d.NAME
+			,ShowingAgent_AgentName = ISNULL(d.Firstname,'')+' '+ISNULL(d.LastName,'')
 			,ShowingAgent_AgentEmail = ce.Email
 			,ShowingAgent_AgentPhonePrimary = cp.Phone
 			,ShowingAgent_ExtraInfo = d.ExtraInfo
@@ -196,7 +200,7 @@ BEGIN
 			,IdUser = b.IdUser
 			,LeadStatus = f.NAME
 			,LeadType = e.NAME
-			,ContactName = c.NAME
+			,ContactName = ISNULL(c.Firstname,'')+' '+ISNULL(c.LastName,'')
 			,ContactEmail = ce.Email
 			,ContactPhone = cp.Phone
 			,ContactTag = STUFF((
@@ -252,7 +256,11 @@ BEGIN
 		LEFT JOIN ContactPhones cp ON c.IdContact = cp.IdContact
 			AND cp.[Primary] = 1
 		INNER JOIN dbo.LeadType e WITH (NOLOCK) ON b.IdLeadType = e.IdLeadType
-		CROSS APPLY(SELECT TOP 1 [Name] FROM dbo.Configuration_LeadStatus WITH (NOLOCK) WHERE b.IdLeadStatus =IdLeadStatus) f
+		CROSS APPLY (
+			SELECT TOP 1 [Name]
+			FROM dbo.Configuration_LeadStatus WITH (NOLOCK)
+			WHERE b.IdLeadStatus = IdLeadStatus
+			) f
 		INNER JOIN dbo.#Configuration_Feature g WITH (NOLOCK) ON (
 				c.IdAccount = g.IdAccount
 				OR g.IdAccount = 0
@@ -273,7 +281,11 @@ BEGIN
 			AND j.RecordType = 2 -- Assume notification on agent level
 		LEFT JOIN dbo.BHHS_Office_NotificationEmail bo WITH (NOLOCK) ON c.IdAccountGroup = bo.IdAccountGroup
 			AND c.IdAccount = bo.IdAccount
-		WHERE a.ProcessStatus = 0
+		WHERE a.ProcessStatus = (
+				SELECT IdEmailProcessStatus
+				FROM Configuration_EmailProcessStatus
+				WHERE [NAME] = 'ReadyToProcess'
+				)
 			AND a.IdNotificationType = @IdNotificationType
 			AND c.Active = 1
 	END
@@ -289,7 +301,7 @@ BEGIN
 			,LeadStatus = f.NAME
 			,LeadType = e.NAME
 			,LeadDateLastActive = b.DateLastActive
-			,ContactName = c.NAME
+			,ContactName = ISNULL(c.Firstname,'')+' '+ISNULL(c.LastName,'')
 			,ContactEmail = ce.Email
 			,ContactPhone = cp.Phone
 			,ContactTag = STUFF((
@@ -333,7 +345,11 @@ BEGIN
 		LEFT JOIN ContactPhones cp ON c.IdContact = cp.IdContact
 			AND cp.[Primary] = 1
 		INNER JOIN dbo.LeadType e ON b.IdLeadType = e.IdLeadType
-		CROSS APPLY(SELECT TOP 1 [Name] FROM dbo.Configuration_LeadStatus WITH (NOLOCK) WHERE b.IdLeadStatus =IdLeadStatus) f
+		CROSS APPLY (
+			SELECT TOP 1 [Name]
+			FROM dbo.Configuration_LeadStatus WITH (NOLOCK)
+			WHERE b.IdLeadStatus = IdLeadStatus
+			) f
 		INNER JOIN dbo.Configuration_Feature g ON (
 				c.IdAccount = g.IdAccount
 				OR g.IdAccount = 0
@@ -352,7 +368,11 @@ BEGIN
 		LEFT JOIN dbo.AppUser j ON d.IdAgent = j.IdRecord
 			AND d.IdAccountGroup = j.IdAccountGroup
 			AND j.RecordType = 2 -- Assume notification on agent level
-		WHERE a.ProcessStatus = 0
+		WHERE a.ProcessStatus = (
+				SELECT IdEmailProcessStatus
+				FROM Configuration_EmailProcessStatus
+				WHERE [NAME] = 'ReadyToProcess'
+				)
 			AND a.IdNotificationType = @IdNotificationType
 			AND c.Active = 1
 	END
@@ -399,7 +419,11 @@ BEGIN
 				OR d.IdAccount = 0
 				)
 		WHERE a.IdNotificationType = @IdNotificationType
-			AND a.ProcessStatus = 0
+			AND a.ProcessStatus = (
+				SELECT IdEmailProcessStatus
+				FROM Configuration_EmailProcessStatus
+				WHERE [NAME] = 'ReadyToProcess'
+				)
 	END
 END
 GO

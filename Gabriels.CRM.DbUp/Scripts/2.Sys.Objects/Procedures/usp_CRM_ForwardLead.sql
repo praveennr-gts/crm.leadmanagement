@@ -18,7 +18,7 @@ BEGIN
 	DECLARE	@Body VARCHAR(MAX),
 			@FromAddress VARCHAR(4000) = 'Xcelerate CRM <gts.xcelerate@gmail.com>',
 			@ToAddress VARCHAR(4000) = @Email,
-			@CCAddress VARCHAR(4000) = 'praveen@gabriels.net,ragul@gabriels.net,ramkumar@gabriels.net,vinoth@gabriels.net',
+			@CCAddress VARCHAR(4000) = 'praveen@gabriels.net,ragul@gabriels.net,saranraj@gabriels.net,vinoth@gabriels.net',
 			@Subject VARCHAR(200) = 'Referral Lead',
 			@IdAgent VARCHAR(100)
 	
@@ -37,7 +37,7 @@ BEGIN
 				IdContact				= b.IdContact,
 				LeadStatus				= f.Name,
 				LeadType				= e.Name,
-				ContactName				= c.Name,
+				ContactName				= ISNULL(c.FirstName,'')+' '+ISNULL(c.LastName,''),
 				ContactEmail			= ce.Email,
 				ContactPhone			= cp.Phone,
 				ContactDateCreated		= CONVERT(VARCHAR, dbo.udf_CRM_GetUTCAdjustedDateTime(c.IdAccountGroup, c.IdAccount, c.DateCreated, NULL), 101),
@@ -59,7 +59,9 @@ BEGIN
 				LEFT JOIN ContactPhones cp
 					ON c.IdContact=cp.IdContact and cp.[Primary]=1
 				INNER JOIN dbo.LeadType e
-					ON b.IdLeadType = e.IdLeadType				
+					ON b.IdLeadType = e.IdLeadType
+				INNER JOIN dbo.LeadStatus f
+					ON b.IdLeadStatus = f.IdLeadStatus
 				LEFT JOIN dbo.LeadRecordAssociation LA
 					ON b.IdLead = LA.IdLead 
 				LEFT JOIN dbo.RecordLookup RL
@@ -68,8 +70,6 @@ BEGIN
 					ON (c.IdAccount = g.IdAccount OR g.IdAccount=0) AND c.IdAccountGroup = g.IdAccountGroup
 				INNER JOIN dbo.Cache_ParentAccounts h
 					ON c.IdAccountGroup = h.IdAccountGroup AND c.IdAccount = h.IdAccount
-				CROSS APPLY(SELECT TOP 1 [Name] FROM dbo.Configuration_LeadStatus WITH(NOLOCK)
-					WHERE b.IdLeadStatus = IdLeadStatus) f
 				LEFT JOIN dbo.AppUser Ap
 					ON c.IdAgent = Ap.IdRecord	AND Ap.IdAccountGroup = c.IdAccountGroup
 			WHERE b.IdLead = @IdLead AND
@@ -123,6 +123,7 @@ BEGIN
 		END			
 			
 END
+
 GO
 
 GRANT EXEC

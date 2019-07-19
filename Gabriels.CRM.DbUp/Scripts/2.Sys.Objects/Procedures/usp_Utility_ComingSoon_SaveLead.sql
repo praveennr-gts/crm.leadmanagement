@@ -59,7 +59,8 @@ BEGIN
 				) -- Add master login deduplication check
 			AND ct.IdAccountGroup = @IdAccountGroup
 			AND ISNULL(cee.Email, '') = @Email
-			AND ISNULL(ct.NAME, '') = @Name
+			AND ISNULL(ct.FirstName, '') = @Name
+			AND ISNULL(ct.LastName, '') = ''
 			AND ISNULL(ct.IdAgent, '') = @IdAgent
 			AND ct.Active = 1
 			AND a.IdLeadStatus <> - 10
@@ -72,7 +73,7 @@ BEGIN
 			IdAgent
 			,IdAccount
 			,IdAccountGroup
-			,NAME
+			,FirstName
 			,DateCreated
 			,Active
 			)
@@ -187,7 +188,11 @@ BEGIN
 	SELECT IdNotificationType = 20
 		,IdLead = @IdLead
 		,Comments = 'Pocket Listing lead aggregation.'
-		,ProcessStatus = 0
+		,ProcessStatus = (
+			SELECT IdEmailProcessStatus
+			FROM Configuration_EmailProcessStatus
+			WHERE [NAME] = 'ReadyToProcess'
+			)
 
 	EXEC usp_CRM_CreateComingSoonAutoResponderEvent @IdPocketListing = @IdPocketListing
 		,@IdLead = @IdLead
@@ -230,7 +235,6 @@ BEGIN
 
 	SELECT @IdLead AS Result
 END
-
 GO
 
 GRANT EXEC
