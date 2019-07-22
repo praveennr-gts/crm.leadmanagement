@@ -8,7 +8,7 @@ using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 namespace Gabriels.CRM.DataAccessLayerContracts.Contacts.Getters
 {
 	[Intercept(InterceptorService.Security)]
-	public interface IMatchingContactsResultsGetter
+	public interface IMatchingRentersByAgentResultsGetter
 	{
 		Task<IEnumerable<ContactESInfo>> GetMatchingRentersByAgentAsync(int IdAccountGroup, int IdAccount, string IdAgent, LandlordESInfo landlordESInfo);
 	}

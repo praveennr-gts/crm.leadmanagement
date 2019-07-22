@@ -27,7 +27,7 @@ namespace LeadManagement.Includes.ajax
 		public IListingsBL ListingsBL { get; set; }
 		public IAccountBL AccountBL { get; set; }
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
-		public IMatchingContactsBL MatchingContactsBL { get; set; }
+		public IMatchingRentersByAgentBL MatchingContactsBL { get; set; }
 		public IAppUserTagsSearcher AppUserTagsGetter { get; set; }
 
 		protected void Page_Load(object Sender, EventArgs E)

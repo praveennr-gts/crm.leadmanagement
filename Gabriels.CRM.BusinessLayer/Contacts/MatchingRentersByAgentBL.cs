@@ -12,15 +12,15 @@ using Gabriels.CRM.BusinessLayer.Contacts.Getters;
 
 namespace Gabriels.CRM.BusinessLayer.Contacts
 {
-	public class MatchingContactsBL : BaseBL, IMatchingContactsBL
+	public class MatchingRentersByAgentBL : BaseBL, IMatchingRentersByAgentBL
 	{
 
-		private readonly IMatchingContactsResultsGetter _matchingContactsResultGetter;
+		private readonly IMatchingRentersByAgentResultsGetter _matchingContactsResultGetter;
 		private readonly IAccountBL _accountBL;
 		private readonly IContactDetailsByIdContactResultGetter _contactDetailsByIdContactGetter;
 		private readonly IContactInfoByContactESInfoGetter _contactInfoByContactESInfoGetter;
 
-		public MatchingContactsBL(IMatchingContactsResultsGetter matchingContactsResultGetter, 
+		public MatchingRentersByAgentBL(IMatchingRentersByAgentResultsGetter matchingContactsResultGetter, 
 			IAccountBL accountBL, 
 			IContactDetailsByIdContactResultGetter contactDetailsByIdContactGetter,
 			IContactInfoByContactESInfoGetter contactInfoByContactESInfoGetter)

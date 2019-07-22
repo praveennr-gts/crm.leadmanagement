@@ -94,7 +94,7 @@
     <Compile Include="Contacts\Getters\ILeadsDetailsQuickSearchResultsGetter.cs" />
     <Compile Include="Contacts\Getters\ITagsContactsCountGetter.cs" />
     <Compile Include="Contacts\Getters\ILeadSuggestResultGetter.cs" />
-    <Compile Include="Contacts\Getters\IMatchingContactsResultsGetter.cs" />
+    <Compile Include="Contacts\Getters\IMatchingRentersByAgentResultsGetter.cs" />
     <Compile Include="Contacts\IContactsAdminDAL.cs" />
     <Compile Include="Contacts\IContactsDAL.cs" />
     <Compile Include="DataMiddleware\IConnectionProviderDAL.cs" />

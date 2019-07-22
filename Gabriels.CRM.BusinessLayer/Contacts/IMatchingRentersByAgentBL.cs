@@ -8,7 +8,7 @@ using Gabriels.CRM.Common.Interceptors.Setup;
 namespace Gabriels.CRM.BusinessLayer.Contacts
 {
 	[Intercept(InterceptorService.Security)]
-	public interface IMatchingContactsBL
+	public interface IMatchingRentersByAgentBL
 	{
 		Task<IEnumerable<Contact>> GetMatchingRentersByAgentAsync(int idAppUser, int idContact);
 	}

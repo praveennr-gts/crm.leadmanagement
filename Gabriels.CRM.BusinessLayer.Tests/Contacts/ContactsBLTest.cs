@@ -1622,11 +1622,11 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 		{
 			//Arrange
 			var accountBL = new Mock<IAccountBL>();
-			var matchingContactsResultsGetter = new Mock<IMatchingContactsResultsGetter>();
+			var matchingContactsResultsGetter = new Mock<IMatchingRentersByAgentResultsGetter>();
 			var contactDetailsByIdContactResultGetter = new Mock<IContactDetailsByIdContactResultGetter>();
 			var contactInfoByContactESInfoGetter = new Mock<IContactInfoByContactESInfoGetter>();
 
-			var matchingContactsBL = new MatchingContactsBL(matchingContactsResultsGetter.Object, accountBL.Object, contactDetailsByIdContactResultGetter.Object, contactInfoByContactESInfoGetter.Object);
+			var matchingContactsBL = new MatchingRentersByAgentBL(matchingContactsResultsGetter.Object, accountBL.Object, contactDetailsByIdContactResultGetter.Object, contactInfoByContactESInfoGetter.Object);
 
 			//Act
 			var result = await matchingContactsBL.GetMatchingRentersByAgentAsync(It.IsAny<int>(), It.IsAny<int>());
