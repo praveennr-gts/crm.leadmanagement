@@ -12,8 +12,8 @@ CREATE PROCEDURE [dbo].[usp_GTS_SiteLaunchAnnoucement] @IdLead INT
 	,@IdAgent NVARCHAR(50)
 AS
 BEGIN
-	DECLARE @Body VARCHAR(MAX),
-	@IdTag INT
+	DECLARE @Body VARCHAR(MAX)
+		,@IdTag INT
 
 	-------------------------------------------------------------------------------------------------------------------
 	---Get the Lead AND Agent Details
@@ -54,8 +54,11 @@ BEGIN
 	SELECT @Body = REPLACE(@Body, '{{SiteURL}}', WebsiteURL)
 	FROM #TEMP
 
-	Select @IdTag=IdTag FROM Configuration_Tags
-	Where IdAccountGroup=434 AND Name='GTS Internal' AND IsCompanySendOnly=1
+	SELECT @IdTag = IdTag
+	FROM Configuration_Tags
+	WHERE IdAccountGroup = 434
+		AND Name = 'GTS Internal'
+		AND IsCompanySendOnly = 1
 
 	----------------------------------------------------------------------------------------------------------------------------------------------
 	---				Sending Email
@@ -99,7 +102,11 @@ BEGIN
 			,''
 			,''
 			,''
-			,0
+			,(
+				SELECT IdEmailProcessStatus
+				FROM Configuration_EmailProcessStatus
+				WHERE [NAME] = 'ReadyToProcess'
+				)
 			,'N'
 			,''
 			,''
@@ -107,12 +114,12 @@ BEGIN
 			,''
 			,getdate()
 			)
+
 		DECLARE @IdDripEmail INT = SCOPE_IDENTITY();
 
 		EXEC usp_CRM_Redis_AddDripEmail @IdDripEmail
 	END
 END
-
 GO
 
 GRANT EXEC

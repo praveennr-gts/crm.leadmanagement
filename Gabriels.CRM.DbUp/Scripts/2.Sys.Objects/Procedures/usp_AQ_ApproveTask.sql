@@ -115,7 +115,11 @@ BEGIN
 			,e.BCCAddress
 			,e.ReplyToAddress
 			,e.Idlisting
-			,0
+			,(
+				SELECT IdEmailProcessStatus
+				FROM Configuration_EmailProcessStatus
+				WHERE [NAME] = 'ReadyToProcess'
+				)
 			,getdate()
 			,f.IdListingDocument
 			,g.IdAppUser

@@ -181,8 +181,16 @@ BEGIN
 						WHEN @ProcessStatus IS NOT NULL
 							THEN @ProcessStatus
 						WHEN @ScheduledDateTime IS NULL
-							THEN 0
-						ELSE 10
+							THEN (
+									SELECT IdEmailProcessStatus
+									FROM Configuration_EmailProcessStatus
+									WHERE [NAME] = 'ReadyToProcess'
+									)
+						ELSE (
+								SELECT IdEmailProcessStatus
+								FROM Configuration_EmailProcessStatus
+								WHERE [NAME] = 'Scheduled'
+								)
 						END
 					,
 					-- ProcessStatus - int (0 - PENDING, 1 - COMPLETED, 10 - SCHEDULED, 100 - Pending Approval)	
@@ -195,11 +203,11 @@ BEGIN
 					AND b.idaccountgroup = @IdAccountGroup
 					AND dbo.Udf_crm_getprimaryaccount(b.idaccountgroup, b.idaccount) = @IdAccount
 					AND a.IdNo = @MinId
-				
-				DECLARE @IdDripEmail INT = SCOPE_IDENTITY();
 
-				EXEC usp_CRM_Redis_AddDripEmail @IdDripEmail
-				
+			DECLARE @IdDripEmail INT = SCOPE_IDENTITY();
+
+			EXEC usp_CRM_Redis_AddDripEmail @IdDripEmail
+
 			SET @MinId = @MinId + 1
 			SET @IdCampaign = 0
 		END
@@ -262,8 +270,16 @@ BEGIN
 				WHEN @ProcessStatus IS NOT NULL
 					THEN @ProcessStatus
 				WHEN @ScheduledDateTime IS NULL
-					THEN 0
-				ELSE 10
+					THEN (
+							SELECT IdEmailProcessStatus
+							FROM Configuration_EmailProcessStatus
+							WHERE [NAME] = 'ReadyToProcess'
+							)
+				ELSE (
+						SELECT IdEmailProcessStatus
+						FROM Configuration_EmailProcessStatus
+						WHERE [NAME] = 'Scheduled'
+						)
 				END
 			,-- ProcessStatus - int (0 - PENDING, 1 - COMPLETED, 10 - SCHEDULED, 100 - Pending Approval)	
 			@IdDripMarketingWorkflowTask
@@ -271,16 +287,21 @@ BEGIN
 			,@IdEmailTemplate
 			,@IdAppUser
 			)
-		DECLARE @Id INT = SCOPE_IDENTITY();
 
-		EXEC usp_CRM_Redis_AddDripEmail @Id
+	DECLARE @Id INT = SCOPE_IDENTITY();
+
+	EXEC usp_CRM_Redis_AddDripEmail @Id
 
 	IF EXISTS (
 			SELECT 1
 			FROM dbo.appuser
 			WHERE authenticationtoken = @AuthenticationToken
 				AND idaccountgroup = 533
-				AND @ProcessStatus = 100
+				AND @ProcessStatus = (
+					SELECT IdEmailProcessStatus
+					FROM Configuration_EmailProcessStatus
+					WHERE [NAME] = 'PendingApproval'
+					)
 			)
 	BEGIN
 		DECLARE @PendingApprovalEmailSubject VARCHAR(200) = 'Pending Review - '
@@ -353,7 +374,6 @@ BEGIN
 			)
 	END
 END
-
 GO
 
 GRANT EXEC
