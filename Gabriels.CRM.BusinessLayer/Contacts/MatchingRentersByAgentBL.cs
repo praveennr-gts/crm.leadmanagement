@@ -40,7 +40,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			LandlordESInfo landlordESInfo = contactES?.Preference?.Landlord ?? new LandlordESInfo();
 			
-			var contacts = await _matchingContactsResultGetter.GetMatchingRentersByAgentAsync(appUserAgent.IdAccountGroup, appUserAgent.IdAccount, appUserAgent.IdAgent, landlordESInfo);
+			var contacts = await _matchingContactsResultGetter.GetAsync(appUserAgent.IdAccountGroup, appUserAgent.IdAccount, appUserAgent.IdAgent, landlordESInfo);
 
 			var contactInfoCollection = await Task.WhenAll(contacts.ToList().ConvertAll(async item => await _contactInfoByContactESInfoGetter.GetRecordAsync(item)));
 
