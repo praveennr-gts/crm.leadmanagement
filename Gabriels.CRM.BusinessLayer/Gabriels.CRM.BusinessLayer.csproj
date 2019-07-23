@@ -145,6 +145,7 @@
     <Compile Include="Contacts\Getters\IContactESInfoByContactInfoGetter.cs" />
     <Compile Include="Contacts\ILeadSuggestBL.cs" />
     <Compile Include="Contacts\IMatchingRentersByAgentBL.cs" />
+    <Compile Include="Contacts\IMatchingRentersFromOtherAgentsBL.cs" />
     <Compile Include="Contacts\LeadSuggestBL.cs" />
     <Compile Include="Contacts\Mappers\ContactESInfoToContactInfoMapperProfile.cs" />
     <Compile Include="Contacts\Mappers\ContactInfoToContactESInfoMapperProfile.cs" />
@@ -180,6 +181,7 @@
     <Compile Include="ConfigurationProviders\Endeca\EndecaConfigurationProvider.cs" />
     <Compile Include="ConfigurationProviders\Endeca\IEndecaConfigurationProvider.cs" />
     <Compile Include="Contacts\MatchingRentersByAgentBL.cs" />
+    <Compile Include="Contacts\MatchingRentersFromOtherAgentsBL.cs" />
     <Compile Include="Contacts\Processsors\ContactCollectionConsultantProcessor.cs" />
     <Compile Include="Contacts\Processsors\ContactCollectionCompanyInfoProcessor.cs" />
     <Compile Include="Contacts\Processsors\ContactCollectionParentContactProcessor.cs" />

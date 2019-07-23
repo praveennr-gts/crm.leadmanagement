@@ -189,6 +189,7 @@
     <Compile Include="Contacts\Getters\ContactDetailsQuickSearchResultsGetter.cs" />
     <Compile Include="Contacts\Getters\CustomerDetailsQuickSearchResultsGetter.cs" />
     <Compile Include="Contacts\Getters\LeadsDetailsQuickSearchResultsGetter.cs" />
+    <Compile Include="Contacts\Getters\MatchingRentersFromOtherAgentsResultsGetter.cs" />
     <Compile Include="Contacts\Getters\TagsContactsCountGetter.cs" />
     <Compile Include="Contacts\Getters\LeadSuggestResultGetter.cs" />
     <Compile Include="Contacts\Getters\MatchingRentersByAgentResultsGetter.cs" />

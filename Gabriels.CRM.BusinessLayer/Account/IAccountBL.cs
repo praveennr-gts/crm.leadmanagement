@@ -41,6 +41,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		Task<RentalsPipeline> GetRentalsPipelineInfoAsync(DateTime startDate, DateTime endDate);
 
 		Task<IEnumerable<ApplicationUser>> GetApplicationUsersByIdsAsync(IEnumerable<int> idAppUsers);
+		
+		Task<IEnumerable<ApplicationUser>> GetApplicationUsersByIdAgentsAsync(IEnumerable<string> idAgents);
 
 		Task<Tuple<IEnumerable<Agent>, int>> GetAgentsByTeamAsync(int idTeam, string searchTerm, int? maxNoOfAgents);
 

@@ -1622,20 +1622,38 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 		{
 			//Arrange
 			var accountBL = new Mock<IAccountBL>();
-			var matchingContactsResultsGetter = new Mock<IMatchingRentersByAgentResultsGetter>();
+			var matchingContactsByAgentResultsGetter = new Mock<IMatchingRentersByAgentResultsGetter>();
 			var contactDetailsByIdContactResultGetter = new Mock<IContactDetailsByIdContactResultGetter>();
 			var contactInfoByContactESInfoGetter = new Mock<IContactInfoByContactESInfoGetter>();
 
-			var matchingContactsBL = new MatchingRentersByAgentBL(matchingContactsResultsGetter.Object, accountBL.Object, contactDetailsByIdContactResultGetter.Object, contactInfoByContactESInfoGetter.Object);
+			var matchingRentersByAgentBL = new MatchingRentersByAgentBL(matchingContactsByAgentResultsGetter.Object, accountBL.Object, contactDetailsByIdContactResultGetter.Object, contactInfoByContactESInfoGetter.Object);
 
 			//Act
-			var result = await matchingContactsBL.GetMatchingRentersByAgentAsync(It.IsAny<int>(), It.IsAny<int>());
+			var result = await matchingRentersByAgentBL.GetMatchingRentersByAgentAsync(It.IsAny<int>(), It.IsAny<int>());
 
 			//Assert
 			Assert.IsNotNull(result);
 
 		}
 
-		
+		public async Task Test_ES_GetMatchingRentersFromOtherAgentsAsync()
+		{
+			//Arrange
+			var accountBL = new Mock<IAccountBL>();
+			var matchingContactsFromOtherAgentsResultsGetter = new Mock<IMatchingRentersFromOtherAgentsResultsGetter>();
+			var contactDetailsByIdContactResultGetter = new Mock<IContactDetailsByIdContactResultGetter>();
+			var contactInfoByContactESInfoGetter = new Mock<IContactInfoByContactESInfoGetter>();
+
+			var matchingRentersFromOtherAgentsBL = new MatchingRentersFromOtherAgentsBL(matchingContactsFromOtherAgentsResultsGetter.Object, accountBL.Object, contactDetailsByIdContactResultGetter.Object, contactInfoByContactESInfoGetter.Object);
+
+			//Act
+			var result = await matchingRentersFromOtherAgentsBL.GetMatchingRentersResultsFromOtherAgentsAsync(It.IsAny<int>());
+
+			//Assert
+			Assert.IsNotNull(result);
+
+		}
+
+
 	}
 }

@@ -48,6 +48,17 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 									: new QueryContainerDescriptor<ContactESInfo>().Exists(exists => exists.Field(field => field.IdAgent));
 		}
 
+		public QueryContainer GetRequiredOtherAgentFilter(string idAgent) {
+
+			QueryContainer requiredAgentFilter = new QueryContainerDescriptor<ContactESInfo>().Exists(exists => exists.Field(field => field.IdAgent));
+			
+			var otherAgentFilter =  string.IsNullOrEmpty(idAgent)
+									? null
+									: !new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.IdAgent).Value(idAgent));
+
+			return requiredAgentFilter && otherAgentFilter;
+		}
+
 		public QueryContainer GetAgentFilter(string idAgent)
 		{
 			if (string.IsNullOrEmpty(idAgent)) return null;
@@ -304,6 +315,37 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 						);
 		}
 
+		public QueryContainer GetDateCreatedFilter(DateTime? startDate, DateTime endDate)
+		{
+			return
+				startDate != null
+					? new QueryContainerDescriptor<ContactESInfo>()
+					.Nested(n => n
+						.Path(p => p.Date)
+							.Query(q => q
+								.DateRange(dr => dr
+									.Field(field => field.Date.DateCreated)
+									.GreaterThanOrEquals(((DateTime)startDate).ToString(DateTimeFormats.ESDateFormatString))
+									.LessThanOrEquals(endDate.ToString(DateTimeFormats.ESDateFormatString))
+									.Format(DateTimeFormats.ESDateFormatString)
+									.TimeZone("EST")
+								)
+							)
+						)
+					: new QueryContainerDescriptor<ContactESInfo>()
+					.Nested(n => n
+						.Path(p => p.Date)
+							.Query(q => q
+								.DateRange(dr => dr
+									.Field(field => field.Date.DateCreated)
+									.LessThanOrEquals(endDate.ToString(DateTimeFormats.ESDateFormatString))
+									.Format(DateTimeFormats.ESDateFormatString)
+									.TimeZone("EST")
+								)
+							)
+						);
+		}
+
 		public QueryContainer GetFieldFilter(string name, object value, bool checkIsPrimary = false, bool exactMatch = true)
 		{
 			if (!string.IsNullOrEmpty(name) && value != null)
@@ -486,6 +528,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 			}
 			return null;
 		}
+
+
 
 	}
 }

@@ -212,6 +212,16 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			return Mapper.Map<IEnumerable<ApplicationUser>>(result);
 		}
 
+		public async Task<IEnumerable<ApplicationUser>> GetApplicationUsersByIdAgentsAsync(IEnumerable<string> idAgents)
+		{
+			if (idAgents.IsNullOrEmpty()) return Enumerable.Empty<ApplicationUser>();
+
+			var result = await _accountDAL.GetApplicationUsersByIdAgentsAsync((idAgents ?? new List<string>()).ToList<string>().ConvertAll(item => new DataAccessLayer.Entities.Common.StringValueInfo { Value = item }));
+
+			return Mapper.Map<IEnumerable<ApplicationUser>>(result);
+		}
+
+
 		public async Task<Tuple<IEnumerable<Agent>, int>> GetAgentsByTeamAsync(int idTeam, string searchTerm, int? maxNoOfAgents)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
