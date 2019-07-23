@@ -346,74 +346,72 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 			if (preferenceInfo != null)
 			{
 			    var ifPreferenceExistsQuery = new QueryContainerDescriptor<ContactESInfo>().Exists(exists => exists.Field(field => field.Preference));
+				
 				var ifPreferenceRenterExistsQuery = new QueryContainerDescriptor<ContactESInfo>().Exists(exists => exists.Field(field => field.Preference.Renter));
 
-				var questionToRobert = new QueryContainerDescriptor<ContactESInfo>()
-					.Nested(n => n
-						.Path(p => p.Preference)
-						.Query(q => q
-							.Nested(r => r
-								.Path(p => p.Preference.Renter)
-								.Query(qr => qr
-									 .Range(dr => dr
-									   .Field(field => field.Preference.Renter.Bathrooms)
-									   .LessThanOrEquals(0)
-									)
-								)
-							)
-						)
-					);
-
-				var matchBathroom = new QueryContainerDescriptor<ContactESInfo>().Exists(exists => exists.Field(field => field.Preference.Renter.Bathrooms)) && 
-					new QueryContainerDescriptor<ContactESInfo>()
-						.Nested(n => n
-							.Path(p => p.Preference.Renter)							
-							.Query(q => q
-							   .Range(dr => dr
-								   .Field(field => field.Preference.Renter.Bathrooms)
-								   .LessThanOrEquals(preferenceInfo.Bathrooms.HasValue ?  preferenceInfo.Bathrooms : 0)
-								)
-							)
-						 );
-
-				var matchBedrooms = new QueryContainerDescriptor<ContactESInfo>().Exists(exists => exists.Field(field => field.Preference.Renter.Bedrooms)) &&
-					new QueryContainerDescriptor<ContactESInfo>()
-						.Nested(n => n
-							.Path(p => p.Preference.Renter)
-							.Query(q => q
-							   .Range(dr => dr
-								   .Field(field => field.Preference.Renter.Bedrooms)
-								   .LessThanOrEquals(preferenceInfo.Bedrooms.HasValue ? preferenceInfo.Bedrooms : 0)
-								)
-							)
-						 );
-
-				var minPrice = preferenceInfo.Price != null && preferenceInfo.Price.Min.HasValue ? Convert.ToDouble(preferenceInfo.Price.Min) : 0;
-				var maxPrice = preferenceInfo.Price != null && preferenceInfo.Price.Max.HasValue ? Convert.ToDouble(preferenceInfo.Price.Max) : 0;
-
-				var matchPrice = new QueryContainerDescriptor<ContactESInfo>().Exists(exists => exists.Field(field => field.Preference.Renter.Price))
-					&& new QueryContainerDescriptor<ContactESInfo>().Exists(exists => exists.Field(field => field.Preference.Renter.Price.Min))
-					&& new QueryContainerDescriptor<ContactESInfo>()
+				var matchBathrooms =
+					(
+						new QueryContainerDescriptor<ContactESInfo>().Exists(exists => exists.Field(field => field.Preference.Renter.Bathrooms)) &&
+						new QueryContainerDescriptor<ContactESInfo>()
 						.Nested(n => n
 							.Path(p => p.Preference.Renter)
 							.Query(q => q
 								.Range(dr => dr
-									.Field(field => field.Preference.Renter.Price.Min)
-									.GreaterThanOrEquals(maxPrice)
+									.Field(field => field.Preference.Renter.Bathrooms)
+									.LessThanOrEquals(preferenceInfo.Bedrooms.HasValue ? preferenceInfo.Bathrooms.Value : 0)
 								)
 							)
 						)
-					&& new QueryContainerDescriptor<ContactESInfo>().Exists(exists => exists.Field(field => field.Preference.Renter.Price.Max))
-					&& new QueryContainerDescriptor<ContactESInfo>()
-					.Nested(n => n
-						.Path(p => p.Preference.Renter)
-						.Query(q => q
-							.Range(dr => dr
-								.Field(field => field.Preference.Renter.Price.Max)
-								.LessThanOrEquals(minPrice)
+					) || !new QueryContainerDescriptor<ContactESInfo>().Exists(exists => exists.Field(field => field.Preference.Renter.Bathrooms));
+
+				var matchBedrooms =
+					(
+						new QueryContainerDescriptor<ContactESInfo>().Exists(exists => exists.Field(field => field.Preference.Renter.Bedrooms)) &&
+						new QueryContainerDescriptor<ContactESInfo>()
+							.Nested(n => n
+								.Path(p => p.Preference.Renter)
+								.Query(q => q
+									.Range(dr => dr
+										.Field(field => field.Preference.Renter.Bedrooms)
+										.LessThanOrEquals(preferenceInfo.Bedrooms.HasValue ? preferenceInfo.Bedrooms.Value : 0)
+									)
+								)
+							)
+					) 
+					|| !new QueryContainerDescriptor<ContactESInfo>().Exists(exists => exists.Field(field => field.Preference.Renter.Bedrooms));
+
+
+
+				var minPrice = preferenceInfo.Price != null && preferenceInfo.Price.Min.HasValue ? Convert.ToDouble(preferenceInfo.Price.Min) : 0;
+				var maxPrice = preferenceInfo.Price != null && preferenceInfo.Price.Max.HasValue ? Convert.ToDouble(preferenceInfo.Price.Max) : 0;
+
+				var matchPrice = (
+						new QueryContainerDescriptor<ContactESInfo>().Exists(exists => exists.Field(field => field.Preference.Renter.Price))
+						&& new QueryContainerDescriptor<ContactESInfo>().Exists(exists => exists.Field(field => field.Preference.Renter.Price.Min))
+						&& new QueryContainerDescriptor<ContactESInfo>()
+							.Nested(n => n
+								.Path(p => p.Preference.Renter)
+								.Query(q => q
+									.Range(dr => dr
+										.Field(field => field.Preference.Renter.Price.Min)
+										.LessThanOrEquals(maxPrice)
+									)
+								)
+							)
+						&& new QueryContainerDescriptor<ContactESInfo>().Exists(exists => exists.Field(field => field.Preference.Renter.Price.Max))
+						&& new QueryContainerDescriptor<ContactESInfo>()
+						.Nested(n => n
+							.Path(p => p.Preference.Renter)
+							.Query(q => q
+								.Range(dr => dr
+									.Field(field => field.Preference.Renter.Price.Max)
+									.GreaterThanOrEquals(minPrice)
+								)
 							)
 						)
-					);
+					) 
+					|| !new QueryContainerDescriptor<ContactESInfo>().Exists(exists => exists.Field(field => field.Preference.Renter.Price.Min)) 
+					|| !new QueryContainerDescriptor<ContactESInfo>().Exists(exists => exists.Field(field => field.Preference.Renter.Price.Max));
 
 				var matchAddress1 = String.IsNullOrEmpty(preferenceInfo.Address1)
 					? null
@@ -481,7 +479,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 							)
 						);
 
-				return ifPreferenceExistsQuery && ifPreferenceRenterExistsQuery && matchBathroom && matchBedrooms && matchPrice && matchAddress1 && matchAddress2 && matchCountry && matchState && matchCity && matchZip;
+				return ifPreferenceExistsQuery && ifPreferenceRenterExistsQuery && matchBathrooms && matchBedrooms && matchPrice && matchAddress1 && matchAddress2 && matchCountry && matchState && matchCity && matchZip;
 
 			}
 			return null;
