@@ -51,7 +51,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		private readonly IContactCollectionCompanyInfoProcessor _contactCollectionCompanyInfoProcessor;
 		private readonly ILeadSuggestResultGetter _leadSuggestResultGetter;
 
-		public ContactsBL(IApplicationUserProvider applicationUserProvider, ILeadSuggestResultGetter leadSuggestResultGetter){
+		public ContactsBL(IApplicationUserProvider applicationUserProvider, ILeadSuggestResultGetter leadSuggestResultGetter)
+		{
 			_applicationUserProvider = applicationUserProvider;
 			_leadSuggestResultGetter = leadSuggestResultGetter;
 		}
@@ -828,10 +829,11 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			return Mapper.Map<ContactTag>(result);
 		}
 
-		public async Task UpdateContactTagAsync(ContactTag contactTag)
+		public async Task<ContactTagResult> UpdateContactTagAsync(ContactTag contactTag)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			await _contactsDAL.UpdateContactTagAsync(Mapper.Map<ContactTagInfo>(contactTag), user.IdAppUser);
+			var result = await _contactsDAL.UpdateContactTagAsync(Mapper.Map<ContactTagInfo>(contactTag), user.IdAppUser);
+			return Mapper.Map<ContactTagResult>(result);
 		}
 
 		public async Task RemoveContactTagAsync(IEnumerable<IntValue> idTags)
@@ -1217,10 +1219,10 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			return Mapper.Map<IEnumerable<LeadSuggestResult>>(results);
 
 		}
-		
+
 		public async Task<WidgetsStats> GetWidgetsStatsAsync(int idAppUser)
 		{
-			
+
 			var result = await _contactsDAL.GetWidgetsStatsByIdAppUserAsync(idAppUser);
 
 			return Mapper.Map<WidgetsStats>(result);
