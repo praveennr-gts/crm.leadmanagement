@@ -127,6 +127,7 @@
     <Compile Include="Contacts\ContactFollowUpInfo.cs" />
     <Compile Include="Contacts\ContactConsultantInfo.cs" />
     <Compile Include="Contacts\ContactInquiryDataInfo.cs" />
+    <Compile Include="Contacts\ContactTagResultInfo.cs" />
     <Compile Include="Contacts\ETeamMemberInfo.cs" />
     <Compile Include="Contacts\ExternalSyncInfo.cs" />
     <Compile Include="Contacts\LandlordPreferenceInfo.cs" />
@@ -208,7 +209,6 @@
       <Name>Gabriels.CRM.BusinessLayer.Entities</Name>
     </ProjectReference>
   </ItemGroup>
-  <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <Import Project="$(SolutionDir)\.nuget\NuGet.targets" Condition="Exists('$(SolutionDir)\.nuget\NuGet.targets')" />
   <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
