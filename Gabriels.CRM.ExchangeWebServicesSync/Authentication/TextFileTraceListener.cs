@@ -25,7 +25,6 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
       }
       catch (IOException ex)
       {
-        Console.WriteLine(ex.Message);
       }
     }
   }
