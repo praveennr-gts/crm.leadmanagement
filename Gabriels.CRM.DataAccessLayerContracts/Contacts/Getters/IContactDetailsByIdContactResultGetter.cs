@@ -5,12 +5,14 @@ using Autofac.Extras.DynamicProxy;
 using Gabriels.CRM.Common.Interceptors.Setup;
 using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 using Nest;
+using System.Linq.Expressions;
+using System;
 
 namespace Gabriels.CRM.DataAccessLayerContracts.Contacts.Getters
 {
 	[Intercept(InterceptorService.Security)]
 	public interface IContactDetailsByIdContactResultGetter
 	{
-		Task<ContactESInfo> GetRecordAsync(int idContact, string[] fields = null);
+		Task<ContactESInfo> GetRecordAsync(int idContact, IEnumerable<Expression<Func<ContactESInfo, object>>> fields = null);
 	}
 }

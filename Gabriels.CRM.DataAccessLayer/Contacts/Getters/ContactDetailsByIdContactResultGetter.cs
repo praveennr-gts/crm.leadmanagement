@@ -7,16 +7,17 @@ using Nest;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Threading;
+using System.Linq.Expressions;
 using System.Threading.Tasks;
 
 namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 {
 	class ContactDetailsByIdContactResultGetter : IContactDetailsByIdContactResultGetter
 	{
-		
+
 		private IElasticSearchClientProvider _elasticSearchClientProvider;
 		private IContactSearchFilterProvider _contactSearchFilterProvider;
+		private static readonly FieldsDescriptor<ContactESInfo> DefaultFieldsDescriptor = new FieldsDescriptor<ContactESInfo>().Field(x => x.Id).Field(x => x.Name).Field(x => x.Emails);
 
 		public ContactDetailsByIdContactResultGetter(IElasticSearchClientProvider elasticSearchClientProvider, IContactSearchFilterProvider contactSearchFilterProvider)
 		{
@@ -24,28 +25,14 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 			_contactSearchFilterProvider = contactSearchFilterProvider;
 		}
 
-		public async Task<ContactESInfo> GetRecordAsync(int idContact, string[] fields = null)
+		public async Task<ContactESInfo> GetRecordAsync(int idContact, IEnumerable<Expression<Func<ContactESInfo, object>>> fields = null)
 		{
 			var idContactFilter = _contactSearchFilterProvider.GetIdContactsFilter(new List<int> { idContact });
 
 			var queryContainer = idContactFilter;
 
-			fields = fields ?? new string[] { "Id", "Name", "Emails" };
-			List<Field> esfields = new List<Field>();
-			
-			foreach(string field in fields)
-			{
-				esfields.Add(new Field(field));
-			}
-
 			var searchDescriptor = new SearchDescriptor<ContactESInfo>()
-									.Source(s => s
-											.Includes(i => i
-												.Fields(
-													esfields
-												)
-											)
-										)
+									.Source(source => source.Includes(includes => fields != null ? includes.Fields(fields.ToArray()) : DefaultFieldsDescriptor))
 									.Query(query => queryContainer);
 
 			var elasticClient = _elasticSearchClientProvider.GetClient();
