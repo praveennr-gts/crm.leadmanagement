@@ -75,7 +75,7 @@ BEGIN
 			)
 		-- don't show deleted events
 		AND a.IdEventStatus > 0
-	ORDER BY a.Title
+	ORDER BY a.StartDate
 END
 GO
 
