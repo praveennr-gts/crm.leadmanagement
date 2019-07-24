@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts;
+using Gabriels.CRM.Common.Utilities;
 
 namespace Gabriels.CRM.BusinessLayer.Contacts.Processsors
 {
@@ -33,7 +34,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Processsors
 
 				var parentContacts = result.Item1;
 
-				if(parentContacts
+				if (parentContacts
 					.ToList().Any())
 				{
 
@@ -42,7 +43,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Processsors
 						childContacts
 							.Where(item => item.IdParentContact.Value == parentcontact.Id)
 							.ToList()
-							.ForEach(item => item.ParentContactName = parentcontact.Name);
+							.ForEach(item => item.ParentContactName = StringFormatters.JoinStrings(new[] { parentcontact.FirstName, parentcontact.LastName }));
 					}
 				}
 			}

@@ -20,7 +20,7 @@ BEGIN
 	SELECT *
 	INTO #TEMP
 	FROM (
-		SELECT DISTINCT ContactName = c.Name
+		SELECT DISTINCT ContactName = ISNULL(c.Firstname,'') + ' ' + ISNULL(c.LastName,'')
 			,AgentName = CASE 
 				WHEN ISNULL(LTRIM(RTRIM(ISNULL(Ap.FirstName, '') + ' ' + ISNULL(Ap.LastName, ''))), 'Admin') = ''
 					THEN 'Admin'

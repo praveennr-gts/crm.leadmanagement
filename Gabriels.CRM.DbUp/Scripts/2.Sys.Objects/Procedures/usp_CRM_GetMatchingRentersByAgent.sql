@@ -47,7 +47,7 @@ BEGIN
 	WHERE Idcontact = @IdContact
 
 	SELECT a.IdContact
-		,a.Name
+		,ISNULL(a.Firstname,'')+' '+ISNULL(a.LastName,'') as Name
 		,h.Email
 	FROM contact a
 	INNER JOIN RenterPreference e ON a.idcontact = e.IdContact
@@ -92,7 +92,8 @@ BEGIN
 		AND a.IdContact<>@IdContact
 END
 
-Go
+GO
+
 GRANT EXEC
 	ON [dbo].usp_CRM_GetMatchingRentersByAgent
 	TO [crm]

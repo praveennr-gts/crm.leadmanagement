@@ -4,7 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('[usp_CRM_GetContactsWithFilter]') IS NOT NULL
+IF OBJECT_ID('usp_CRM_GetContactsWithFilter') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetContactsWithFilter
 GO
 
@@ -32,7 +32,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_GetContactsWithFilter] @IdAccountGroup INT = NUL
 	,@LeadFlag NVARCHAR(50) = NULL
 	,@IncludeBudgets BIT = 0
 	,@IdAppUserConsultant INT = NULL
-	,@IdAppUserContext INT = NULL	
+	,@IdAppUserContext INT = NULL
 	WITH RECOMPILE
 AS
 BEGIN
@@ -54,7 +54,6 @@ BEGIN
 		,@TotalCount INT
 		,@IdAppuser INT
 		,@ChildRole VARCHAR(255)
-		,@IdWebsite_Status INT = 0 
 
 	SELECT @IdAppuser = IdAppUser
 	FROM AppUser_Contexts WITH (NOLOCK)
@@ -71,13 +70,6 @@ BEGIN
 	FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
-		
-	IF EXISTS (
-		SELECT TOP 1 1
-		FROM dbo.Configuration_LeadStatus WITH(NOLOCK)
-		WHERE IdWebsite = @IdWebsite
-		)
-	SET @IdWebsite_Status = @IdWebsite
 
 	SELECT @AllowAgentAccessBrokerContacts = CASE 
 			WHEN dbo.udf_CRM_GetConfigurationInfoKeyValue([Configuration], 'AllowAgentAccessBrokerContacts') = 'true'
@@ -139,7 +131,8 @@ BEGIN
 		IdAccount				= a.IdAccount,
 		IdAccountGroup				= a.IdAccountGroup,
 		IdAgent					= a.IdAgent,
-		Name					= a.Name,
+		FirstName					= a.FirstName,
+		LastName					= a.LastName,
 		Email					= cee.Email,
 		Emails					= a.Email,
 		Phone					= cp.Phone,
@@ -224,8 +217,8 @@ BEGIN
 						on ct.IdTag=cts.IdTag AND cts.IsCompanySendOnly=1) cont
 			ON a.IdContact = cont.IdContact 
 
-		LEFT JOIN dbo.Configuration_LeadStatus ls WITH(NOLOCK)
-			ON d.IdLeadStatus = ls.IdLeadStatus AND ls.IdWebSite =  @IdWebsite_Status
+		LEFT JOIN LeadStatus ls WITH(NOLOCK)
+			ON d.IdLeadStatus = ls.IdLeadStatus		
 		LEFT JOIN Cache_Agent cag WITH(NOLOCK)
 			ON a.IdAgent = cag.IdAgent AND cag.IdWebsite = @IdWebsite
 		LEFT JOIN ContactPreference cop WITH(NOLOCK)
@@ -338,7 +331,7 @@ BEGIN
 	
 	SELECT IdContact, IdParentContact
 		, CASE IdParentContact WHEN NULL THEN NULL ELSE (SELECT Name FROM Contact WHERE IdContact = CTEResults.IdParentContact) END AS ParentContactName
-		, IdLead, IdAgent, IdAccount, IdAccountGroup, Name, Email, Phone, ExtraInfo, DateCreated, Tag
+		, IdLead, IdAgent, IdAccount, IdAccountGroup, FirstName, LastName, Email, Phone, ExtraInfo, DateCreated, Tag
 		, CompanyName, EmployeeCount, Flag, ContactListingsCount, SavedListingsCount, SavedSearchesCount, ListingSearchesCount
 		, Address1, Address2, City, State, Zip, Country, IdWebsite, IdUser, DateLastActive as LastActive, IdLeadStatus, LeadStatusName, IdLeadType
 		, SubscribedToEmails, Consultant, AgentName, ContactTypeIds, CommercialBudget, ResidentialBudget, RenterBudget, IdAppUSerConsultant 
@@ -378,8 +371,7 @@ BEGIN
 							,@IncludeBudgets BIT = 0
 							,@IdAppUserConsultant INT = NULL
 							,@IdAppuser INT = NULL
-							,@ChildRole VARCHAR(255)
-							,@IdWebsite_Status INT = 0
+							,@ChildRole VARCHAR(255)						
 						'
 
 	EXECUTE SP_EXECUTESQL @SQL
@@ -409,7 +401,6 @@ BEGIN
 		,@IdAppUserConsultant = @IdAppUserConsultant
 		,@IdAppuser = @IdAppuser
 		,@ChildRole = @ChildRole
-		,@IdWebsite_Status = @IdWebsite_Status
 END
 
 GO

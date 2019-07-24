@@ -8,10 +8,12 @@ IF OBJECT_ID('usp_CRM_CreateContact') IS NOT NULL
 	DROP PROCEDURE usp_CRM_CreateContact
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_CreateContact] @IdAgent VARCHAR(50)
+CREATE PROCEDURE [dbo].[usp_CRM_CreateContact] 
+	@IdAgent VARCHAR(50)
 	,@IdAccount INT
 	,@IdAccountGroup INT
-	,@Name NVARCHAR(100)
+	,@FirstName NVARCHAR(100)
+	,@LastName NVARCHAR(100)
 	,@ContactEmails ContactEmailTVP readonly
 	,@ExtraInfo VARCHAR(max) = '[]'
 	,@ContactTags ContactTagTVP readonly
@@ -138,9 +140,9 @@ BEGIN
 
 		IF @IdLeadStatus IS NULL
 		BEGIN
-			SELECT TOP 1 @IdLeadStatus = IdLeadStatus
-			FROM Configuration_LeadStatus WITH (NOLOCK)
-			WHERE [Name] = 'New'				
+			SELECT @IdLeadStatus = IdLeadStatus
+			FROM LeadStatus
+			WHERE [Name] = 'New'
 		END
 
 		IF @IdLeadType IS NULL
@@ -207,7 +209,10 @@ BEGIN
 			AND b.[primary] = 1
 		WHERE Isnull(b.email, '') = Isnull(@EmailCheck, '')
 			AND (
-				Isnull(NAME, '') = Isnull(@Name, '')
+				(Isnull(FirstName, '') = Isnull(@FirstName, '')
+				AND
+				Isnull(LastName, '') = Isnull(@LastName, ''))
+				
 				OR (
 					@AllowOverwrite = 1
 					AND Isnull(@EmailCheck, '') <> ''
@@ -240,7 +245,8 @@ BEGIN
 			AND Isnull(@EmailCheck, '') <> ''
 		BEGIN
 			UPDATE dbo.contact
-			SET NAME = Isnull(@Name, NAME)
+			SET FirstName = Isnull(@FirstName, FirstName),
+			LastName = Isnull(@LastName, LastName)
 				,extrainfo = Isnull(@ExtraInfo, extrainfo)
 			--Tag=ISNULL(@Tag,Tag) 
 			WHERE idcontact = @IdContact
@@ -316,7 +322,8 @@ BEGIN
 						,idagent
 						,idaccount
 						,idaccountgroup
-						,NAME
+						,FirstName
+						,LastName
 						,extrainfo
 						,datecreated
 						,active
@@ -339,7 +346,8 @@ BEGIN
 						,Isnull(@IdAgent, '')
 						,@IdAccount
 						,@IdAccountGroup
-						,Isnull(@Name, '')
+						,Isnull(@FirstName, '')
+						,Isnull(@LastName, '')
 						,@ExtraInfo
 						,-- ExtraInfo - varchar(max) 
 						CASE 
@@ -801,18 +809,15 @@ BEGIN
 					SELECT @IdContact
 						,''
 						,1
-					
 					UNION
-					
 					SELECT @IdContact
 						,''
 						,2
-					
 					UNION
-					
 					SELECT @IdContact
 						,''
 						,3
+					
 
 					--------------------------------------------------- 
 					-- Create Lead 
@@ -953,7 +958,7 @@ BEGIN
 							AND dbo.Udf_isuserauthorized(idappuser, 'view-calendar') = 1
 							AND active = 'Y'
 
-					SET @EventName = @Name + ' Birthday'
+					SET @EventName = ISNULL(@FirstName,'')+' '+ISNULL(@LastName,'') + ' Birthday'
 
 					EXEC Usp_crm_createcalendarevent @IdAccountGroup = @IdAccountGroup
 						,@IdAccount = @IdAccount
@@ -1025,7 +1030,7 @@ BEGIN
 							AND dbo.Udf_isuserauthorized(idappuser, 'view-calendar') = 1
 							AND active = 'Y'
 
-					SET @EventName = @Name + ' Anniversary'
+					SET @EventName = ISNULL(@FirstName,'')+' '+ISNULL(@LastName,'') + ' Anniversary'
 
 					EXEC Usp_crm_createcalendarevent @IdAccountGroup = @IdAccountGroup
 						,@IdAccount = @IdAccount
@@ -1099,10 +1104,10 @@ BEGIN
 
 					SET @EventName = CASE 
 							WHEN @IdPurchaseType = 1
-								THEN @Name + ' Home Purchase Date for "Home" purchase type'
+								THEN ISNULL(@FirstName,'')+' '+ISNULL(@LastName,'') + ' Home Purchase Date for "Home" purchase type'
 							WHEN @IdPurchaseType = 2
-								THEN @Name + ' Lease/Rent Date for "Lease/Rent" purchase type'
-							ELSE @Name + 'Purchase Date'
+								THEN ISNULL(@FirstName,'')+' '+ISNULL(@LastName,'') + ' Lease/Rent Date for "Lease/Rent" purchase type'
+							ELSE ISNULL(@FirstName,'')+' '+ISNULL(@LastName,'') + 'Purchase Date'
 							END
 
 					EXEC Usp_crm_createcalendarevent @IdAccountGroup = @IdAccountGroup
@@ -1127,12 +1132,12 @@ BEGIN
 			ELSE
 			BEGIN
 				IF @AllowOverwrite = 1
-					SET @Message = 'No Matching Contact for update : ' + @Name + ' / ' + @EmailCheck
+					SET @Message = 'No Matching Contact for update : ' + ISNULL(@FirstName,'')+' '+ISNULL(@LastName,'') + ' / ' + @EmailCheck
 				ELSE IF @UnSubscribed = 1
 					SET @Message = 'The Contact email is already unsubscribed : ' + @EmailCheck
 				ELSE
 				BEGIN
-					SET @Message = 'Duplicated Contact : ' + @Name + ' / ' + @EmailCheck
+					SET @Message = 'Duplicated Contact : ' +  ISNULL(@FirstName,'')+' '+ISNULL(@LastName,'') + ' / ' + @EmailCheck
 					SET @IsDuplicate = 1
 				END
 			END
@@ -1168,6 +1173,7 @@ BEGIN
 		SELECT - 1 AS Result;
 	END CATCH
 END
+
 GO
 
 GRANT EXEC

@@ -16,6 +16,7 @@ using Gabriels.CRM.BusinessLayer.Listings;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.Common.Logging;
+using Gabriels.CRM.Common.Utilities;
 using Gabriels.CRM.BusinessLayer.Tags.Getters;
 
 namespace LeadManagement.Includes.ajax
@@ -358,7 +359,7 @@ namespace LeadManagement.Includes.ajax
 								var contact = (Gabriels.CRM.BusinessLayer.Entities.Contacts.Contact)LeadManagementHelper.Deserialize(contactData, typeof(Gabriels.CRM.BusinessLayer.Entities.Contacts.Contact));
 
 								//we can switch here to call processAddLead if one of the contact types selected is lead? if so, can we pass lead in the parameters? 
-								if (contact == null || contact.Emails == null || contact.Emails.Count == 0 || String.IsNullOrEmpty(contact.Name) || !contact.Emails.Exists(m => !String.IsNullOrEmpty(m.Email) && m.Primary))
+								if (contact == null || contact.Emails == null || contact.Emails.Count == 0 || (String.IsNullOrEmpty(contact.FirstName) && String.IsNullOrEmpty(contact.LastName)) || !contact.Emails.Exists(m => !String.IsNullOrEmpty(m.Email) && m.Primary))
 								{
 									actionResult.Message = "Invalid Contact";
 									returnValue = LeadManagementHelper.Serialize(actionResult);
@@ -367,9 +368,9 @@ namespace LeadManagement.Includes.ajax
 
 								var contactResult = await ContactsBL.CreateContactAsync(contact);
 
-								actionResult.Status = contactResult.IdContact > 0 && !contactResult.IsDuplicate;
-								actionResult.Message = contactResult.IdContact > 0 || contactResult.IsDuplicate ? contactResult.Message : "Error Creating Contact";
-								actionResult.Data = contactResult.IdContact > 0 && !contactResult.IsDuplicate ? new { contact = await ContactsBL.GetContactByIdContactAsync(contactResult.IdContact) } : null;
+								actionResult.Status = contactResult.IdContact > 0;
+								actionResult.Message = contactResult.IdContact > 0 || !string.IsNullOrEmpty(contactResult.Message) ? contactResult.Message : "Error Creating Contact";
+								actionResult.Data = contactResult.IdContact > 0 ? new { contact = await ContactsBL.GetContactByIdContactAsync(contactResult.IdContact) } : null;
 							}
 							catch (Exception ex)
 							{
@@ -404,9 +405,9 @@ namespace LeadManagement.Includes.ajax
 								}
 								var contactResult = await ContactsBL.UpdateContactAsync(contact);
 
-								actionResult.Status = contactResult.IdContact > 0 && !contactResult.IsDuplicate;
-								actionResult.Message = contactResult.IdContact > 0 || contactResult.IsDuplicate ? contactResult.Message : "Error Updating Contact";
-								actionResult.Data = contactResult.IdContact > 0 && !contactResult.IsDuplicate ? new { contact = await ContactsBL.GetContactByIdContactAsync(contactResult.IdContact) } : null;
+								actionResult.Status = contactResult.IdContact > 0;
+								actionResult.Message = contactResult.IdContact > 0 || !string.IsNullOrEmpty(contactResult.Message) ? contactResult.Message : "Error Updating Contact";
+								actionResult.Data = contactResult.IdContact > 0 ? new { contact = await ContactsBL.GetContactByIdContactAsync(contactResult.IdContact) } : null;
 							}
 							catch (Exception ex)
 							{
@@ -815,7 +816,7 @@ namespace LeadManagement.Includes.ajax
 							var contacts = Action == PageAction.ContactLeadAgent
 								? await ContactsBL.GetMatchingResidentialBuyersByAgentAsync(idAppUser, idContact)
 								: await ContactsBL.GetMatchingRentersByAgentAsync(idAppUser, idContact);
-							var contactsDetails = string.Join("</br>", contacts.ToList().ConvertAll(item => item.Name));
+							var contactsDetails = string.Join("</br>", contacts.ToList().ConvertAll(item => StringFormatters.JoinStrings(new[] { item.FirstName, item.LastName })));
 
 							var renderData = new Dictionary<string, object>
 							{

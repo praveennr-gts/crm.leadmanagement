@@ -47,7 +47,7 @@ BEGIN
 		FROM Lead WITH (NOLOCK)
 		WHERE IdLead = @IdLead
 
-	SELECT @Name = NAME
+	SELECT @Name = FirstName+' '+LastName
 		,@Email = ce.Email
 		,@Phone = cp.Phone
 	FROM Contact a WITH (NOLOCK)
@@ -180,6 +180,8 @@ BEGIN
 	IF @Return = 1
 		SELECT @IdCalendarEvent AS IdCalendarEvent
 END
+
+
 GO
 
 GRANT EXEC

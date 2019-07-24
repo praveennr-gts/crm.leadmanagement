@@ -408,7 +408,7 @@ BEGIN
 		--WebsiteName			= b.WebsiteName,
 		WebsiteURL = b.WebsiteURL
 		,IdContact = d.IdContact
-		,NAME = d.NAME + CASE 
+		,NAME = d.FirstName+' '+d.LastName + CASE 
 			WHEN ISNULL(dbo.udf_CRM_GetExtraInfoKeyValue(d.ExtraInfo, 'otherreferralagents'), '') <> ''
 				THEN '<br/>' + dbo.udf_CRM_GetExtraInfoKeyValue(d.ExtraInfo, 'otherreferralagents')
 			ELSE ''
@@ -432,9 +432,10 @@ BEGIN
 	ORDER BY b.IdWebsite
 		,a.DateCreated
 END
+
+
 GO
 
 GRANT EXEC
 	ON [dbo].usp_Report_GetListingInquiryImpressions
 	TO [crm]
-GO

@@ -86,7 +86,7 @@ BEGIN
 			,a.CreatedBy
 			,a.IdDealStatus
 			,a.IdDealType
-			,ISNULL(c.NAME, '') AS 'LeadName'
+			,ISNULL(c.FirstName,'')+' '+ISNULL(c.LastName,'') AS 'LeadName'
 			,ISNULL(c.IdContact, '') AS IdContact
 			,ISNULL(a.PaidDate, '') AS PaidDate
 			,ROW_NUMBER() OVER (
