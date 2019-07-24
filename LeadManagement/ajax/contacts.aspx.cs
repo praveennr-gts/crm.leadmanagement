@@ -109,9 +109,9 @@ namespace LeadManagement.Includes.ajax
 
 							contactTag.IsCompanySendOnly = AuthorizationManager.IsUserAuthorized(PermissionKey.AssociateCompanySendOnlyTag) && contactTag.IsCompanySendOnly;
 
-							await ContactsBL.UpdateContactTagAsync(contactTag);
+							var contactTagResult = await ContactsBL.UpdateContactTagAsync(contactTag);
 
-							actionResult = new ProcessActionResult { Status = true };
+							actionResult = new ProcessActionResult { Status = !contactTagResult.IsDuplicate, Message = contactTagResult.Message };
 
 							returnValue = LeadManagementHelper.Serialize(actionResult);
 

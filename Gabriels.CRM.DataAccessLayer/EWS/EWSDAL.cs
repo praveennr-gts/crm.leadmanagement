@@ -1,10 +1,9 @@
 ﻿using Microsoft.Exchange.WebServices.Data;
 using System;
-using System.Threading.Tasks;
 
-namespace Gabriels.CRM.DataAccessLayerContracts.ExchangeServer
+namespace Gabriels.CRM.DataAccessLayerContracts.EWS
 {
-	class ExchangeServerDAL : IExchangeServerDAL
+	class EWSDAL : IEWSDAL
 	{
 		public bool ExistsInboxFolder(string server, string login, string password, string ewsDefaultUrl)
 		{

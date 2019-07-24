@@ -849,10 +849,11 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			return Mapper.Map<ContactTag>(result);
 		}
 
-		public async Task UpdateContactTagAsync(ContactTag contactTag)
+		public async Task<ContactTagResult> UpdateContactTagAsync(ContactTag contactTag)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			await _contactsDAL.UpdateContactTagAsync(Mapper.Map<ContactTagInfo>(contactTag), user.IdAppUser);
+			var result = await _contactsDAL.UpdateContactTagAsync(Mapper.Map<ContactTagInfo>(contactTag), user.IdAppUser);
+			return Mapper.Map<ContactTagResult>(result);
 		}
 
 		public async Task RemoveContactTagAsync(IEnumerable<IntValue> idTags)

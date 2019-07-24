@@ -97,6 +97,7 @@
     <Compile Include="Contacts\ContactFollowUp.cs" />
     <Compile Include="Contacts\ContactPurchaseType.cs" />
     <Compile Include="Contacts\ContactValidator.cs" />
+    <Compile Include="Contacts\ContactTagResult.cs" />
     <Compile Include="Contacts\ETeamMember.cs" />
     <Compile Include="Contacts\ExternalSync.cs" />
     <Compile Include="Contacts\FieldValidator.cs" />
