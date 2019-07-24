@@ -938,6 +938,15 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			return Mapper.Map<IEnumerable<ETeamMember>>(result);
 		}
+		
+		public async Task<IEnumerable<CityRealtyMember>> GetCityRealtyMembersAsync()
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var result = await _contactsDAL.GetCityRealtyMembersAsync(user.IdAppUser);
+
+			return Mapper.Map<IEnumerable<CityRealtyMember>>(result);
+		}
 
 		public async Task<IEnumerable<Contact>> GetMatchingResidentialBuyersResultsByIdListingAsync(string idListing)
 		{

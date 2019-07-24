@@ -92,6 +92,7 @@
     <Compile Include="Contacts\ActivityTypeQuestionAnswer.cs" />
     <Compile Include="Contacts\AgentMatchingRenters.cs" />
     <Compile Include="Contacts\AgentMatchingResidentialBuyers.cs" />
+    <Compile Include="Contacts\CityRealtyMember.cs" />
     <Compile Include="Contacts\ContactAssignment.cs" />
     <Compile Include="Contacts\ContactChangeLog.cs" />
     <Compile Include="Contacts\ContactConsultant.cs" />

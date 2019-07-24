@@ -899,6 +899,15 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 
 		}
 
+		public async Task<IEnumerable<CityRealtyMemberInfo>> GetCityRealtyMembersAsync(int idAppUser)
+		{
+			return await QueryAsync<CityRealtyMemberInfo>("usp_CRM_GetCityRealtyMembers", new
+			{
+				IdAppUser = idAppUser
+			});
+
+		}
+
 		public async Task<IEnumerable<ContactConsultantInfo>> GetConsultantsAsync(int idWebsite)
 		{
 			return await QueryAsync<ContactConsultantInfo>("usp_CRM_GetConsultants", new

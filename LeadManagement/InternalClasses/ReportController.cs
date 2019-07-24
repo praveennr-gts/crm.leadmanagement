@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
+using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Logging;
@@ -14,9 +15,18 @@ namespace Gabriels.CRM.LeadManagement
    
     public static class ReportController
     {
+		
+		private static readonly Dictionary<string, Type> MultiSelectParameters = new Dictionary<string, Type>
+		{
+			{ "IdAgent", typeof(StringValue)},
+			{ "IdLeadStatus",  typeof(IntValue)},
+			{ "IdContactType",  typeof(IntValue)},
+			{ "IdLeadType", typeof(IntValue)} 
+		};
+
 		#region Authorization
 
-	    public static IAuthorizationManager AuthorizationManager => Container.Resolve<IAuthorizationManager>();
+		public static IAuthorizationManager AuthorizationManager => Container.Resolve<IAuthorizationManager>();
 
 	    #endregion
 
@@ -82,27 +92,70 @@ namespace Gabriels.CRM.LeadManagement
         }
         #endregion
 
-        #region Run Procedure
-        public static ReportData RunReport(int IdReport, ActionParams ActionParameters)
-         {
+        #region Run Procedure 
 
-            var currentUser = AuthenticationManager.CurrentUser;
+		
+		public static SqlParameter GetProcedureParameter(string ParameterName, ActionParams ActionParameters)
+		{
+			try
+			{
+				
+				if ( !MultiSelectParameters.ContainsKey(ParameterName) || ActionParameters.GetObjectOrNull(ParameterName) == null || String.IsNullOrEmpty(ActionParameters.GetString(ParameterName))) {
+					return new SqlParameter(ParameterName, ActionParameters.GetObjectOrNull(ParameterName));
+				}
 
-            int IdAccount = currentUser.IdAccount;
-            int IdAccountGroup = currentUser.IdAccountGroup;
-            int IdAppUser = currentUser.IdAppUser;
-            int IdWebsite = currentUser.Website.IdWebsite;
+				Type paramType = MultiSelectParameters[ParameterName];
+				if (paramType == typeof(StringValue))
+				{
+					List<StringValue> parameterValue = (List<StringValue>)LeadManagementHelper.Deserialize(ActionParameters.GetString(ParameterName, "[]"),
+												typeof(List<StringValue>)) ?? null;
 
-            //add permission support to view reports for all agents
-            if(ActionParameters.Exists("IdAgent") && 
-                String.IsNullOrEmpty(ActionParameters.GetString("IdAgent")) &&
-                !AuthorizationManager.UserHasPermissions(new[] { PermissionKey.ViewReportsAllAgents }))
-            {
-                throw new AuthorizationException();
-            }
+					DataTable dtParameter = LeadManagementHelper.ConvertToDataTable<StringValue>(parameterValue);
+					return new SqlParameter(ParameterName, dtParameter) { SqlDbType = SqlDbType.Structured };
 
-            //null option is passed to view reports for all designers
-            if (ActionParameters.Exists("IdDesigner") &&
+				}
+				else if (paramType == typeof(IntValue))
+				{
+					List<IntValue> parameterValue = (List<IntValue>)LeadManagementHelper.Deserialize(ActionParameters.GetString(ParameterName, "[]"),
+													typeof(List<IntValue>)) ?? null;
+
+					DataTable dtParameter = LeadManagementHelper.ConvertToDataTable<IntValue>(parameterValue);
+					return new SqlParameter(ParameterName, dtParameter) { SqlDbType = SqlDbType.Structured };
+
+				}				
+
+			} catch(Exception ex)
+			{
+				ExceptionLogger.LogException(new CRMException("GetProcedureParameter", ex));
+				return null;
+			}
+			return new SqlParameter(ParameterName, null);
+
+		}
+		public static ReportData RunReport(int IdReport, ActionParams ActionParameters)
+		{
+
+			var currentUser = AuthenticationManager.CurrentUser;
+
+			int IdAccount = currentUser.IdAccount;
+			int IdAccountGroup = currentUser.IdAccountGroup;
+			int IdAppUser = currentUser.IdAppUser;
+			int IdWebsite = currentUser.Website.IdWebsite;
+
+			// add permission support to view reports for all agents
+			if (ActionParameters.Exists("IdAgent"))
+			{
+				List<StringValue> idagents = (List<StringValue>)LeadManagementHelper.Deserialize(ActionParameters.GetString("IdAgent", "[]"),
+												typeof(List<StringValue>)) ?? null;
+				if ((idagents == null || idagents.Count == 0 || idagents.FirstOrDefault(s => String.IsNullOrEmpty(s.Value)) != null) &&
+					!AuthorizationManager.UserHasPermissions(new[] { PermissionKey.ViewReportsAllAgents })){
+					throw new AuthorizationException();
+				}
+					
+			}
+
+			//null option is passed to view reports for all designers
+			if (ActionParameters.Exists("IdDesigner") &&
                 ActionParameters.GetObjectOrNull("IdDesigner") == null &&
                 !AuthorizationManager.UserHasPermissions(new[] { PermissionKey.ViewReportsAllDesigners }))
             {
@@ -121,8 +174,8 @@ namespace Gabriels.CRM.LeadManagement
                     ToArray();
             if (prm.Length > 0)
             {
-                SQLParams.AddRange(from param in prm
-                                    select new SqlParameter(param, ActionParameters.GetObjectOrNull(param)));
+				SQLParams.AddRange(from param in prm
+                                    select GetProcedureParameter(param, ActionParameters));
             }
 
             SQLParams.Add(new SqlParameter("IdAccount", IdAccount));
@@ -143,7 +196,7 @@ namespace Gabriels.CRM.LeadManagement
              catch (Exception ex)
              {
                  ExceptionLogger.LogException(new CRMException("Get ReportData", ex));
-                return null;
+                 return null;
              }
              return report;
          }

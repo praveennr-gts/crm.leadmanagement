@@ -921,6 +921,22 @@ namespace LeadManagement.Includes.ajax
 							break;
 						}
 					#endregion
+					#region GetCityRealtyMembers 
+					case PageAction.GetCityRealtyMembers:
+						{
+							var results = await ContactsBL.GetCityRealtyMembersAsync();
+
+							actionResult = new ProcessActionResult
+							{
+								Status = true,
+								Data = new { results }
+							};
+
+							returnValue = LeadManagementHelper.Serialize(actionResult);
+
+							break;
+						}
+					#endregion
 					#region GetConsultants
 					case PageAction.GetConsultants:
 						{
