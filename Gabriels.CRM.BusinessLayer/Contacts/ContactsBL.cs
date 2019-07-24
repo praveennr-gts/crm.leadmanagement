@@ -52,7 +52,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		private readonly IContactCollectionCompanyInfoProcessor _contactCollectionCompanyInfoProcessor;
 		private readonly ILeadSuggestResultGetter _leadSuggestResultGetter;
 
-		public ContactsBL(IApplicationUserProvider applicationUserProvider, ILeadSuggestResultGetter leadSuggestResultGetter){
+		public ContactsBL(IApplicationUserProvider applicationUserProvider, ILeadSuggestResultGetter leadSuggestResultGetter)
+		{
 			_applicationUserProvider = applicationUserProvider;
 			_leadSuggestResultGetter = leadSuggestResultGetter;
 		}
@@ -816,18 +817,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			return new Tuple<IEnumerable<ListingES>, int>(Mapper.Map<IEnumerable<ListingES>>(listingESInfoList.Item1), listingESInfoList.Item2);
 		}
 
-		public async Task<IEnumerable<ContactTag>> GetContactTagsAsync(bool includePredefined = true, bool includeCompany = true, bool includeCompanySendOnly = false, bool includeCreatedByInfo = false)
-		{
-			var user = _applicationUserProvider.GetApplicationUser();
-
-			var enableAgentContactGroup = _configurationBL.IsConfigurationFeatureEnabled("enableAgentContactGroup");
-
-			var result =
-				await _contactsDAL.GetContactTagsAsync(user.IdAppUser, includePredefined, includeCompany, includeCompanySendOnly, includeCreatedByInfo, enableAgentContactGroup);
-
-			return Mapper.Map<IEnumerable<ContactTag>>(result);
-		}
-
+        
 		public async Task<IEnumerable<ContactTag>> GetContactTagsForDripAsync(IEnumerable<StringValue> idAgents = null, bool onBehalfOfMultipleAgents = false)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
@@ -847,10 +837,11 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			return Mapper.Map<ContactTag>(result);
 		}
 
-		public async Task UpdateContactTagAsync(ContactTag contactTag)
+		public async Task<ContactTagResult> UpdateContactTagAsync(ContactTag contactTag)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			await _contactsDAL.UpdateContactTagAsync(Mapper.Map<ContactTagInfo>(contactTag), user.IdAppUser);
+			var result = await _contactsDAL.UpdateContactTagAsync(Mapper.Map<ContactTagInfo>(contactTag), user.IdAppUser);
+			return Mapper.Map<ContactTagResult>(result);
 		}
 
 		public async Task RemoveContactTagAsync(IEnumerable<IntValue> idTags)
@@ -1195,6 +1186,14 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			return Mapper.Map<IEnumerable<LeadSuggestResult>>(results);
 
+		}
+
+		public async Task<WidgetsStats> GetWidgetsStatsAsync(int idAppUser)
+		{
+
+			var result = await _contactsDAL.GetWidgetsStatsByIdAppUserAsync(idAppUser);
+
+			return Mapper.Map<WidgetsStats>(result);
 		}
 	}
 }

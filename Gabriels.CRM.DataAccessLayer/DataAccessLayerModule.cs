@@ -55,7 +55,7 @@ using Gabriels.CRM.DataAccessLayer.Help;
 using Gabriels.CRM.DataAccessLayerContracts.ComingSoonPropertyWebsite;
 using Gabriels.CRM.DataAccessLayer.Contacts.Getters;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts.Getters;
-using Gabriels.CRM.DataAccessLayerContracts.ExchangeServer;
+using Gabriels.CRM.DataAccessLayerContracts.EWS;
 using Gabriels.CRM.DataAccessLayer.Listings.Search;
 using Gabriels.CRM.DataAccessLayer.Contacts.Search;
 
@@ -88,10 +88,11 @@ namespace Gabriels.CRM.DataAccessLayer
 			builder.RegisterType<MassEmailDAL>().As<IMassEmailDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<ComingSoonPropertyWebsiteDAL>().As<IComingSoonPropertyWebsiteDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<PropertyWebsiteDAL>().As<IPropertyWebsiteDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-			builder.RegisterType<ExchangeServerDAL>().As<IExchangeServerDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<EWSDAL>().As<IEWSDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<FilesDAL>().As<IFilesDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<DealsDAL>().As<IDealsDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<LeadSuggestResultGetter>().As<ILeadSuggestResultGetter>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<TagsContactsCountGetter>().As<ITagsContactsCountGetter>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 
 			builder.RegisterType<DapperStatsMessageProvider>().As<IQueryStatsMessageProvider>();
 			builder.RegisterType<ContactSortFieldProvider>().As<IContactSortFieldProvider>();

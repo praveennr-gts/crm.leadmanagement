@@ -186,6 +186,7 @@
     <Compile Include="Contacts\Getters\ContactDetailsQuickSearchResultsGetter.cs" />
     <Compile Include="Contacts\Getters\CustomerDetailsQuickSearchResultsGetter.cs" />
     <Compile Include="Contacts\Getters\LeadsDetailsQuickSearchResultsGetter.cs" />
+    <Compile Include="Contacts\Getters\TagsContactsCountGetter.cs" />
     <Compile Include="Contacts\Getters\LeadSuggestResultGetter.cs" />
     <Compile Include="Contacts\Metas\CompanyLeadFlagProvider.cs" />
     <Compile Include="Contacts\Metas\ContactSearchFilterProvider.cs" />
@@ -199,7 +200,7 @@
     <Compile Include="DataMiddleware\ConnectionProviderDAL.cs" />
     <Compile Include="Deals\DealsDAL.cs" />
     <Compile Include="EnviromentVariables\EnviromentVariablesDAL.cs" />
-    <Compile Include="ExchangeServer\ExchangeServerDAL.cs" />
+    <Compile Include="EWS\EWSDAL.cs" />
     <Compile Include="Files\FilesDAL.cs" />
     <Compile Include="Help\ConfluenceHelpDAL.cs" />
     <Compile Include="Listings\Search\IListingsFieldSuffixProvider.cs" />

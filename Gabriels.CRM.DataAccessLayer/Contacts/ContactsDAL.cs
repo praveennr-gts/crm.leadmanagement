@@ -318,7 +318,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 
 		public async Task<Tuple<IEnumerable<ContactESInfo>, int>> SearchContactsAsync(
 																	bool enableAgentContactGroup,
-                                                                    int idAppUser,
+																	int idAppUser,
 																	int idAccountGroup,
 																	int idAccount,
 																	string idAgent,
@@ -342,8 +342,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 		{
 			try
 			{
-                var sharedContactTags = (await GetContactTagsAsync(idAppUser, includeCompanySendOnly:true)).Where(item => item.IsCompanySendOnly);
-                var miscFilter = _contactSearchFilterProvider.GetIdContactsFilter(idContacts) &&
+				var sharedContactTags = (await GetContactTagsAsync(idAppUser, includeCompanySendOnly: true)).Where(item => item.IsCompanySendOnly);
+				var miscFilter = _contactSearchFilterProvider.GetIdContactsFilter(idContacts) &&
 								   _contactSearchFilterProvider.GetSearchTermFilter(searchTerm) &&
 								   _contactSearchFilterProvider.GetTagsFilter(tags) &&
 								   _contactSearchFilterProvider.GetContactsTypesFilter(contactTypeKeys) &&
@@ -354,7 +354,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 								   _contactSearchFilterProvider.GetConsultantFilter(idAppUserConsultant);
 
 				var accountFilter = _contactSearchFilterProvider.GetAccountFilter(idAccountGroup, idAccount) &&
-									(_contactSearchFilterProvider.GetAgentFilter(idAppUserAgent, idAgent, allowAccessAgentContacts, 
+									(_contactSearchFilterProvider.GetAgentFilter(idAppUserAgent, idAgent, allowAccessAgentContacts,
 																				allowAccessBrokerContacts, sharedContactTags, enableAgentContactGroup) ||
 									_contactSearchFilterProvider.GetAgentFilter(teamMemberIdAgents));
 
@@ -689,7 +689,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			});
 		}
 
-		public async Task<IEnumerable<ContactTagInfo>> GetContactTagsAsync(int idAppUser, bool includePredefined = true, bool includeCompany = true, bool includeCompanySendOnly = false, bool includeCreatedByInfo = false, bool enableAgentContactGroup = false)
+		public async Task<IEnumerable<ContactTagInfo>> GetContactTagsAsync(int idAppUser, bool includePredefined = true, bool includeCompany = true, bool includeCompanySendOnly = false, bool includeCreatedByInfo = false)
 		{
 			return await QueryAsync<ContactTagInfo>("usp_CRM_GetContactTags", new
 			{
@@ -697,23 +697,22 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				IncludePredefined = includePredefined,
 				IncludeCompany = includeCompany,
 				IncludeCompanySendOnly = includeCompanySendOnly,
-				IncludeCreatedByInfo = includeCreatedByInfo,
-				EnableAgentContactGroup = enableAgentContactGroup
+				IncludeCreatedByInfo = includeCreatedByInfo
 			});
 		}
-       
-        public async Task<IEnumerable<ContactTagInfo>> GetContactTagsForDripAsync(int idAppUser, IEnumerable < StringValueInfo> idAgents, bool onBehalfOfMultipleAgents = false)
-        {
-            return await QueryAsync<ContactTagInfo>("usp_CRM_GetContactTagsForDrip", new
-            {
-                IdAppUser = idAppUser,
-                OnBehalfOfMultipleAgents = onBehalfOfMultipleAgents,
-                IdAgents = (idAgents ?? new List<StringValueInfo>()).AsTableValuedParameter(TVPType.String, TVPColumnDefinition.StringType)
-            });
-        }
+
+		public async Task<IEnumerable<ContactTagInfo>> GetContactTagsForDripAsync(int idAppUser, IEnumerable<StringValueInfo> idAgents, bool onBehalfOfMultipleAgents = false)
+		{
+			return await QueryAsync<ContactTagInfo>("usp_CRM_GetContactTagsForDrip", new
+			{
+				IdAppUser = idAppUser,
+				OnBehalfOfMultipleAgents = onBehalfOfMultipleAgents,
+				IdAgents = (idAgents ?? new List<StringValueInfo>()).AsTableValuedParameter(TVPType.String, TVPColumnDefinition.StringType)
+			});
+		}
 
 
-        public async Task<ContactTagInfo> CreateContactTagAsync(ContactTagInfo contactTagInfo, int idAppUser)
+		public async Task<ContactTagInfo> CreateContactTagAsync(ContactTagInfo contactTagInfo, int idAppUser)
 		{
 
 			ContactTagInfo result = await QueryFirstOrDefaultAsync<ContactTagInfo>("usp_CRM_CreateContactTag",
@@ -731,9 +730,9 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 
 		}
 
-		public async Task UpdateContactTagAsync(ContactTagInfo contactTagInfo, int idAppUser)
+		public async Task<ContactTagResultInfo> UpdateContactTagAsync(ContactTagInfo contactTagInfo, int idAppUser)
 		{
-			await ExecuteAsync("usp_CRM_UpdateContactTag",
+			return await QueryFirstOrDefaultAsync<ContactTagResultInfo>("usp_CRM_UpdateContactTag",
 				new
 				{
 					IdTag = contactTagInfo.IdTag,
@@ -794,7 +793,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 
 		}
 
-	
+
 		public async Task<IEnumerable<AgentMatchingResidentialBuyersInfo>> GetMatchingResidentialBuyersResultsFromOtherAgentsAsync(int idContact)
 		{
 			return await QueryAsync<AgentMatchingResidentialBuyersInfo>("usp_CRM_GetMatchingResidentialBuyersResultsFromOtherAgents", new
@@ -874,7 +873,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			});
 		}
 
-		
+
 		public async Task<IEnumerable<ETeamMemberInfo>> GetETeamMembersAsync(int idAppUser)
 		{
 			return await QueryAsync<ETeamMemberInfo>("usp_CRM_GetETeamMembers ", new
@@ -993,5 +992,14 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				Ids = (ids ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType),
 			});
 		}
+
+		public async Task<WidgetsStatsInfo> GetWidgetsStatsByIdAppUserAsync(int idAppUser)
+		{
+			return await QueryFirstOrDefaultAsync<WidgetsStatsInfo>("usp_CRM_GetWidgetsStats", new
+			{
+				IdAppUser = idAppUser
+			});
+		}
+
 	}
 }

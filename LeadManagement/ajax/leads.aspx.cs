@@ -310,23 +310,11 @@ namespace LeadManagement.Includes.ajax
 							    }
                                 var contactTags = await ContactsBL.GetContactTagsForDripAsync(idAgents, onBehalfOfMultipleAgents);
 
-								// var contactTags = await ContactsBL.GetContactTagsAsync();
-
                                 contactTags = contactTags.OrderBy(c => c.Name);
-
-                                // get contact groups
-                                // var groups = await ContactsBL.GetContactGroupsAsync();
-								//var contactGroups = groups.Select(g => new
-								//{
-								//	IdGroup = g.IdContactGroup,
-								//	g.Name,
-								//	g.IsShared,
-								//	g.IsRestricted
-								//});
 
 								// get lead status
 
-								var leadStatuses = (await ConfigurationBL.GetLeadStatusesAsync(currentUser.IdAccountGroup, currentUser.IdAccount)).Select(item => new
+								var leadStatuses = (await ConfigurationBL.GetLeadStatusesAsync(currentUser.IdAppUser)).Select(item => new
 								{
 									Name = item.Name,
 									IdStatusGroup = item.IdLeadStatus

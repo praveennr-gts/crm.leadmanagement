@@ -1400,7 +1400,11 @@ BEGIN
 					,IdShowingEvent = NULL
 					,IdListingAgent = NULL
 					,Comments = 'Automated lead aggregation.'
-					,ProcessStatus = 0
+					,ProcessStatus = (
+						SELECT IdEmailProcessStatus
+						FROM Configuration_EmailProcessStatus
+						WHERE [NAME] = 'ReadyToProcess'
+						)
 
 				DECLARE @IdNotificationEmail INT = SCOPE_IDENTITY();
 

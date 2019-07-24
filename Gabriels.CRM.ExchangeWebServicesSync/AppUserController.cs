@@ -1,0 +1,341 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Data.SqlClient;
+using System.Linq;
+
+namespace Gabriels.CRM.ExchangeWebServicesSync
+{
+	public class AppUser
+	{
+		#region Fields and Properties
+		public int IdAppUser { get; set; }
+
+		public int IdAccount { get; set; }
+
+		public int IdAccountGroup { get; set; }
+
+		public string IdAgent { get; set; }
+
+		public string AuthenticationToken { get; set; }
+
+		public string ExchangeSyncIdCalendar { get; set; }
+
+		public string ExchangeSyncIdContactFolder { get; set; }
+
+		public string ExchangeSyncSentEmail { get; set; }
+
+		public bool ShouldSyncXceleratetoExchange { get; set; }
+
+		public string ExchangeSyncLastModifiedToken { get; set; }
+
+		public string Email { get; set; }
+
+		public string LastSyncTimeStamp { get; set; }
+
+		public bool ExchangeSyncEnabled { get; set; }
+
+		public string ExchangeSyncRefreshToken { get; set; }
+
+		public bool UseTokenAuthentication { get { return !string.IsNullOrEmpty(ExchangeSyncRefreshToken); } }
+
+		public bool ExchangeServerSyncEnabled { get; set; }
+
+		public string ExchangeServer { get; set; }
+
+		public string ExchangeServerEmail { get; set; }
+
+		public string ExchangeServerLogin { get; set; }
+
+		public string ExchangeServerPassword { get; set; }
+
+		#endregion
+
+		#region Constructors
+
+		public AppUser(DataRow Record)
+		{
+			Email = (!Record.Table.Columns.Contains("Email") || Record["Email"] is DBNull) ? null : Convert.ToString(Record["Email"]);
+			IdAppUser = !Record.Table.Columns.Contains("IdAppUser") ? -1 : Convert.ToInt32(Record["IdAppUser"]);
+			IdAccount = !Record.Table.Columns.Contains("IdAccount") ? -1 : Convert.ToInt32(Record["IdAccount"]);
+			IdAccountGroup = !Record.Table.Columns.Contains("IdAccountGroup") ? -1 : Convert.ToInt32(Record["IdAccountGroup"]);
+			AuthenticationToken = Convert.ToString(Record["AuthenticationToken"]);
+			IdAgent = (!Record.Table.Columns.Contains("IdAgent") || Record["IdAgent"] is DBNull) ? "" : Convert.ToString(Record["IdAgent"]);
+			ExchangeSyncIdCalendar = (!Record.Table.Columns.Contains("ExchangeSyncIdCalendar") || Record["ExchangeSyncIdCalendar"] is DBNull) ? null : Convert.ToString(Record["ExchangeSyncIdCalendar"]);
+
+			//we are not using at the moment ExchangeSyncSentEmail and field is empty -  as the sent email folder belongs to well-known folders and we get reference using the enum for well-known folders ...
+			ExchangeSyncSentEmail = (!Record.Table.Columns.Contains("ExchangeSyncSentEmail") || Record["ExchangeSyncSentEmail"] is DBNull) ? null : Convert.ToString(Record["ExchangeSyncSentEmail"]);
+			ShouldSyncXceleratetoExchange = (Record.Table.Columns.Contains("ExchangeSyncIdCalendar") && (Convert.ToChar(Record["ShouldSyncXcelerateToExchange"]) == 'Y')) || (Record.Table.Columns.Contains("ExchangeSyncIdContactFolder") && (Convert.ToChar(Record["ShouldSyncXcelerateToExchange"]) == 'Y'));
+			ExchangeSyncLastModifiedToken = (!Record.Table.Columns.Contains("ExchangeSyncLastModifiedToken") || Record["ExchangeSyncLastModifiedToken"] is DBNull) ? null : Convert.ToString(Record["ExchangeSyncLastModifiedToken"]);
+			ExchangeSyncIdContactFolder = (!Record.Table.Columns.Contains("ExchangeSyncIdContactFolder") || Record["ExchangeSyncIdContactFolder"] is DBNull) ? null : Convert.ToString(Record["ExchangeSyncIdContactFolder"]);
+			LastSyncTimeStamp = (!Record.Table.Columns.Contains("ExchangeSyncLastSyncTimeStamp") || Record["ExchangeSyncLastSyncTimeStamp"] is DBNull) ? null : Convert.ToString(Record["ExchangeSyncLastSyncTimeStamp"]);
+
+			//Exchange Office365
+			ExchangeSyncEnabled = (!Record.Table.Columns.Contains("ExchangeSyncEnabled") || Record["ExchangeSyncEnabled"] is DBNull) ? false : Convert.ToBoolean(Record["ExchangeSyncEnabled"]);
+			ExchangeSyncRefreshToken = (!Record.Table.Columns.Contains("ExchangeSyncRefreshToken") || Record["ExchangeSyncRefreshToken"] is DBNull) ? null : Convert.ToString(Record["ExchangeSyncRefreshToken"]);
+
+			//Exchange Server
+			ExchangeServerSyncEnabled = (!Record.Table.Columns.Contains("ExchangeServerSyncEnabled") || Record["ExchangeServerSyncEnabled"] is DBNull) ? false : Convert.ToBoolean(Record["ExchangeServerSyncEnabled"]);
+			ExchangeServer = (!Record.Table.Columns.Contains("ExchangeServer") || Record["ExchangeServer"] is DBNull) ? null : Convert.ToString(Record["ExchangeServer"]);
+			ExchangeServerEmail = (!Record.Table.Columns.Contains("ExchangeServerEmail") || Record["ExchangeServerEmail"] is DBNull) ? null : Convert.ToString(Record["ExchangeServerEmail"]);
+			ExchangeServerLogin = (!Record.Table.Columns.Contains("ExchangeServerLogin") || Record["ExchangeServerLogin"] is DBNull) ? null : Convert.ToString(Record["ExchangeServerLogin"]);
+			ExchangeServerPassword = (!Record.Table.Columns.Contains("ExchangeServerPassword") || Record["ExchangeServerPassword"] is DBNull) ? null : Convert.ToString(Record["ExchangeServerPassword"]);
+			if(!string.IsNullOrEmpty(ExchangeServerPassword)){
+				ExchangeServerPassword = Encrypt.DecryptString(ExchangeServerPassword);
+			}
+		}
+		#endregion
+	}
+	public static class AppUserController
+	{
+		public static bool ResetExchangeSync(String AuthenticationToken, int SyncType, bool deleteExchangeFolder = false)
+		{
+			List<SqlParameter> parameters = new List<SqlParameter>
+												{
+													new SqlParameter("@AuthenticationToken", AuthenticationToken),
+													new SqlParameter("@SyncType", SyncType),
+													new SqlParameter("@RemoveFolder", deleteExchangeFolder),
+													new SqlParameter("@SyncProviderType", Base.SyncProviderType)
+												};
+
+			try
+			{
+				int rowsAffected = 0;
+				DbHelperSQL.RunProcedure("usp_Utility_ResetExchangeSync", parameters.ToArray(), out rowsAffected);
+				return true;
+			}
+			catch (Exception ex)
+			{
+				ExceptionLogger.LogException(new EWSException(String.Format("ERROR IN ResetExchangeSync [{0}] User[{1}]", SyncType, AuthenticationToken), ex));
+			}
+			return false;
+		}
+
+		public static bool SaveSyncLastModifiedToken(string AuthenticationToken, DateTime? ProcessedTimeStamp, string SyncLastModifiedToken)
+		{
+			List<SqlParameter> parameters = new List<SqlParameter>
+												{
+												new SqlParameter("@AuthenticationToken", AuthenticationToken)
+												};
+
+			if (Base.SyncType == SyncType.Calendar)
+			{
+				parameters.Add(new SqlParameter(Base.SyncProviderType == SyncProviderType.ExchangeOffice365 ? "@ExchangeSyncCalendarLastModifiedToken" : "@ExchangeServerSyncCalendarLastModifiedToken", SyncLastModifiedToken));
+				parameters.Add(new SqlParameter(Base.SyncProviderType == SyncProviderType.ExchangeOffice365 ? "@ExchangeSyncCalendarLastSyncTimeStamp" : "@ExchangeServerSyncCalendarLastSyncTimeStamp", ProcessedTimeStamp));
+			}
+			else if (Base.SyncType == SyncType.Contacts)
+			{
+				parameters.Add(new SqlParameter(Base.SyncProviderType == SyncProviderType.ExchangeOffice365 ? "@ExchangeSyncContactFolderLastModifiedToken" : "@ExchangeServerSyncContactFolderLastModifiedToken", SyncLastModifiedToken));
+				parameters.Add(new SqlParameter(Base.SyncProviderType == SyncProviderType.ExchangeOffice365 ? "@ExchangeSyncContactFolderLastSyncTimeStamp" : "@ExchangeServerSyncContactFolderLastSyncTimeStamp", ProcessedTimeStamp));
+			}
+			else if (Base.SyncType == SyncType.SentMailMessages)
+			{
+				parameters.Add(new SqlParameter(Base.SyncProviderType == SyncProviderType.ExchangeOffice365 ? "@ExchangeSyncSentMailFolderLastModifiedToken" : "@ExchangeServerSyncSentMailFolderLastModifiedToken", SyncLastModifiedToken));
+				parameters.Add(new SqlParameter(Base.SyncProviderType == SyncProviderType.ExchangeOffice365 ? "@ExchangeSyncSentMailFolderLastSyncTimeStamp" : "@ExchangeServerSyncSentMailFolderLastSyncTimeStamp", ProcessedTimeStamp));
+			}
+
+			try
+			{
+				int rowsAffected = 0;
+				DbHelperSQL.RunProcedure("usp_CRM_UpdateAppUser", parameters.ToArray(), out rowsAffected);
+				return (rowsAffected > 0);
+			}
+			catch (Exception ex)
+			{
+				ExceptionLogger.LogException(new EWSException(String.Format("SaveSyncLastModifiedToken ExchangeSyncLastModifiedToken [{0}] User[{1}]", SyncLastModifiedToken, AuthenticationToken), ex));
+			}
+			return false;
+		}
+
+		public static AppUser GetSyncAppUser(string AuthenticationToken, DateTime? LastSync = null)
+		{
+
+			try
+			{
+				//TODO - ask Brian to add one more parameter optional AuthenticationToken
+				SqlParameter[] parameters = new SqlParameter[]
+											{
+												new SqlParameter("@SyncType", (int)Base.SyncType),
+												new SqlParameter("@AuthenticationToken", AuthenticationToken),
+												new SqlParameter("@SyncProviderType", Base.SyncProviderType)
+											};
+
+				DataSet users = DbHelperSQL.RunProcedure("usp_Utility_GetExchangeSyncAppUserByAuthenticationToken", parameters, "Users");
+				if (users != null)
+				{
+					return new AppUser(users.Tables[0].Rows[0]);
+				}
+
+			}
+			catch (Exception ex)
+			{
+				ExceptionLogger.LogException(new EWSException("Integration CalendarEventController.GetSyncAppUser Error", ex));
+
+			}
+
+			return null;
+
+		}
+
+		public static AppUser GetCreateCalendarUser(string AuthenticationToken)
+		{
+
+			try
+			{
+				SqlParameter[] parameters = new SqlParameter[]
+										   {
+												new SqlParameter("@AuthenticationToken", AuthenticationToken),
+												new SqlParameter("@SyncProviderType", Base.SyncProviderType)
+										   };
+				DataSet users = DbHelperSQL.RunProcedure("usp_Utility_CreateExchangeCalendar", parameters, "Users");
+				if (users != null)
+				{
+					return new AppUser(users.Tables[0].Rows[0]);
+				}
+
+			}
+			catch (Exception ex)
+			{
+				ExceptionLogger.LogException(new EWSException("Integration CalendarEventController.GetCreateCalendarUser  Error", ex));
+
+			}
+
+			return null;
+		}
+
+		public static bool CreateExchangeCalendar(string SyncIdCalendar, string AuthenticationToken)
+		{
+			//return true;
+			//TODO: question about google syncid calendar
+
+			var parameters = new List<SqlParameter>()
+											{
+												new SqlParameter(Base.SyncProviderType == SyncProviderType.ExchangeOffice365 ? "@ExchangeSyncIdCalendar" : "@ExchangeServerSyncIdCalendar", SyncIdCalendar),
+												new SqlParameter("@AuthenticationToken", AuthenticationToken)
+											};
+
+			try
+			{
+				int rowsAffected = 0;
+				DbHelperSQL.RunProcedure("usp_CRM_UpdateAppUser", parameters.ToArray(), out rowsAffected);
+				return (rowsAffected > 0);
+			}
+			catch (Exception ex)
+			{
+				ExceptionLogger.LogException(new EWSException(String.Format("CreateCalendar {0} [user - {1}]", SyncIdCalendar, AuthenticationToken), ex));
+			}
+			return false;
+		}
+
+		public static bool SaveExchangeContactFolderData(string SyncIdFolder, string AuthenticationToken)
+		{
+
+			var parameters = new List<SqlParameter>()
+											{
+												new SqlParameter(Base.SyncProviderType == SyncProviderType.ExchangeOffice365 ? "@ExchangeSyncIdContactFolder" : "@ExchangeServerSyncIdContactFolder", SyncIdFolder),
+												new SqlParameter("@AuthenticationToken", AuthenticationToken)
+											};
+
+			try
+			{
+				int rowsAffected = 0;
+				DbHelperSQL.RunProcedure("usp_CRM_UpdateAppUser", parameters.ToArray(), out rowsAffected);
+				return (rowsAffected > 0);
+			}
+			catch (Exception ex)
+			{
+				ExceptionLogger.LogException(new EWSException(String.Format("CreateContactFolder {0} [user - {1}]", SyncIdFolder, AuthenticationToken), ex));
+			}
+			return false;
+		}
+
+		public static AppUser GetCreateExchangeContactFolderUser(string AuthenticationToken)
+		{
+			try
+			{
+				SqlParameter[] parameters = new SqlParameter[]
+											   {
+												new SqlParameter("@AuthenticationToken", AuthenticationToken),
+												new SqlParameter("@SyncProviderType", Base.SyncProviderType)
+											   };
+
+				DataSet users = DbHelperSQL.RunProcedure("usp_Utility_CreateExchangeContactFolder", parameters, "Users");
+				if (users != null)
+				{
+					return new AppUser(users.Tables[0].Rows[0]);
+
+				}
+
+			}
+			catch (Exception ex)
+			{
+				ExceptionLogger.LogException(new EWSException("Integration ContactController.CreateExchangeContactFolderUser  Error", ex));
+
+			}
+
+			return null;
+		}
+
+		public static void LogFailedExchangeSync(string authenticationToken, string exceptionMessage)
+		{
+
+			SqlParameter[] parameters = new SqlParameter[]
+											{
+												new SqlParameter("@SyncType", (int)Base.SyncType),
+												new SqlParameter("@AuthenticationToken", authenticationToken),
+												new SqlParameter("@ResponseLog", exceptionMessage),
+												new SqlParameter("@SyncProviderType", Base.SyncProviderType)
+											};
+			try
+			{
+				int rowsAffected = 0;
+				DbHelperSQL.RunProcedure("usp_CRM_LogExchangeSyncFailed", parameters, out rowsAffected);
+
+			}
+			catch (Exception ex)
+			{
+				ExceptionLogger.LogException(new EWSException(String.Format("LogFailedExchangeSync ERROR [user - {0}]", authenticationToken), ex));
+			}
+
+		}
+
+		public static void LogSentMessage(AppUser appUser, String ContactEmails, string Body)
+		{
+			SqlParameter[] parameters = new SqlParameter[]
+											 {
+												new SqlParameter("@IdAppUser", appUser.IdAppUser),
+												new SqlParameter("@ContactEmail", ContactEmails),
+												new SqlParameter("@Message", Body),
+												new SqlParameter("@IdAccountGroup", appUser.IdAccountGroup),
+												new SqlParameter("@IdAccount", appUser.IdAccount)
+											 };
+
+			string parametersValues = String.Join(",", parameters.Where(P => P.Value != null).Select(P => String.Format(" {0}='{1}'", P.ParameterName, (P.Value != null) ? P.Value.ToString() : "null")).ToArray());
+
+			try
+			{
+				int rowsAffected = 0;
+				DbHelperSQL.RunProcedure("usp_Utility_LogECSMessage", parameters, out rowsAffected);
+			}
+			catch (Exception ex)
+			{
+				ExceptionLogger.LogException(new EWSException(String.Format("LogSentMessage error = params [{0}] ", parametersValues), ex));
+			}
+
+		}
+
+		public static DateTime GetServerCurrentDate()
+		{
+			try
+			{
+				return (DateTime)DbHelperSQL.GetSingle("SELECT GETDATE()");
+			}
+			catch (Exception ex)
+			{
+				ExceptionLogger.LogException(new EWSException("GetServerCurrentDate  Error", ex));
+			}
+
+			return DateTime.Now;
+		}
+	}
+}

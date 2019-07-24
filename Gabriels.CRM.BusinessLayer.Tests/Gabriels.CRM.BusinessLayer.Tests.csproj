@@ -152,6 +152,7 @@
     <Compile Include="EnviromentVariables\EnviromentVariablesBLTest.cs" />
     <Compile Include="MassEmail\MassEmailBLTest.cs" />
     <Compile Include="PropertyMarketingPackage\PropertyMarketingPackageBLTest.cs" />
+    <Compile Include="Tags\Getters\AppUserTagsGetterTest.cs" />
     <Compile Include="Templates\TemplatesBLTest.cs" />
     <Compile Include="ListingSearchFilters\ListingSearchFiltersBLTest.cs" />
     <Compile Include="Listings\ListingsBLTest.cs" />
