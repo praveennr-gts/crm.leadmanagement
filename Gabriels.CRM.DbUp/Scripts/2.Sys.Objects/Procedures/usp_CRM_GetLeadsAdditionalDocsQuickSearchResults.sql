@@ -27,7 +27,7 @@ BEGIN
 	FROM AppUser WITH (NOLOCK)
 	WHERE IdAppUser = @IdAppUser
 
-	SELECT TOP (@ResultCount) a.NAME AS Title
+	SELECT TOP (@ResultCount) ISNULL(a.FirstName,'')+' '+ISNULL(a.LastName,'') AS Title
 		,'Document:' + fp.FileName AS Subtitle
 		,a.IdContact AS Id
 	FROM GTS_CustomerDocument gt WITH (NOLOCK)

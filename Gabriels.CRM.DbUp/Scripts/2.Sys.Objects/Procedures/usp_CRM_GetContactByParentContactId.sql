@@ -16,7 +16,7 @@ BEGIN
 		,IdAgent = a.IdAgent
 		,IdAccount = a.IdAccount
 		,IdAccountGroup = a.IdAccountGroup
-		,Name = a.NAME
+		,Name = ISNULL(a.Firstname,'')+' '+ISNULL(a.LastName,'')
 		,Email = ce.Email
 		,Phone = cp.Phone
 		,Title = a.Title

@@ -8,7 +8,8 @@ IF OBJECT_ID('usp_CRM_GetMatchingResidentialBuyersResultsByIdListing') IS NOT NU
 	DROP PROCEDURE usp_CRM_GetMatchingResidentialBuyersResultsByIdListing
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_GetMatchingResidentialBuyersResultsByIdListing] @IdListing VARCHAR(30)
+CREATE PROCEDURE [dbo].[usp_CRM_GetMatchingResidentialBuyersResultsByIdListing] 
+	@IdListing VARCHAR(30)
 	,@IdAppUserContext INT
 AS
 BEGIN
@@ -26,7 +27,6 @@ BEGIN
 		,@IdAccountGroup INT
 		,@IdAgent VARCHAR(30)
 		,@IdWebsite INT
-		,@IdWebsite_Status INT = 0
 
 	SELECT @IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
 		,@IdAccountGroup = IdAccountGroup
@@ -46,13 +46,6 @@ BEGIN
 	FROM Cache_ParentAccounts WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
-		
-	IF EXISTS (
-		SELECT TOP 1 1
-		FROM dbo.Configuration_LeadStatus WITH (NOLOCK)
-		WHERE IdWebsite = @IdWebsite
-		)
-	SET @IdWebsite_Status = @IdWebsite
 
 	IF @IdAccountGroup = 10
 		SELECT @Bedrooms = b.BedRoom
@@ -121,7 +114,7 @@ BEGIN
 			AND a.Idlisting_Web = @IdListing
 
 	SELECT a.IdContact
-		,a.NAME
+		,ISNULL(a.Firstname,'')+' '+ISNULL(a.LastName,'') as Name
 		,cee.Email
 		,h.NAME AS LeadStatusName
 		,i.NAME AS LeadTypeName
@@ -139,8 +132,7 @@ BEGIN
 		AND cee.[Primary] = 1
 	INNER JOIN ContactPreference e WITH (NOLOCK) ON a.idcontact = e.IdContact
 	INNER JOIN lead g WITH (NOLOCK) ON a.idcontact = g.IdContact
-	INNER JOIN Configuration_LeadStatus h WITH (NOLOCK) ON g.IdLeadStatus = h.IdLeadStatus
-		AND h.IdWebsite = @IdWebsite_Status
+	INNER JOIN Leadstatus h WITH (NOLOCK) ON g.IdLeadStatus = h.IdLeadStatus
 	INNER JOIN LeadType i WITH (NOLOCK) ON g.IdLeadType = i.IdLeadType
 	LEFT JOIN LeadRecordAssociation f WITH (NOLOCK) ON g.IdLead = f.IdLead
 	WHERE a.IdAccountGroup = @IdAccountGroup
@@ -188,6 +180,7 @@ BEGIN
 	ORDER BY [Preference_Rank]
 		,MatchType DESC
 END
+
 GO
 
 GRANT EXEC

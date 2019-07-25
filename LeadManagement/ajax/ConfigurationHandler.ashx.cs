@@ -27,12 +27,13 @@ namespace LeadManagement.ajax
 		private const string GetWidgetsStatsConfiguration = "GetWidgetsStatsConfiguration";
 		private const string GetDuplicatedContactsWidgetConfiguration = "GetDuplicatedContactsWidgetConfiguration";
 		private const string GetDuplicatedContactsNotificationWidgetConfiguration = "GetDuplicatedContactsNotificationWidgetConfiguration";
-		private const string GetRecentInquiriesWidgetConfiguration = "GetRecentInquiriesWidgetConfiguration";				
+		private const string GetRecentInquiriesWidgetConfiguration = "GetRecentInquiriesWidgetConfiguration";
 		private const string GetSalesPipelineWidgetConfiguration = "GetSalesPipelineWidgetConfiguration";
 		private const string GetCalendarEventsWidgetConfiguration = "GetCalendarEventsWidgetConfiguration";
 		private const string GetNewListingsWidgetConfiguration = "GetNewListingsWidgetConfiguration";
 		private const string GetMarketPulseWidgetConfiguration = "GetMarketPulseWidgetConfiguration";
 		private const string GetNewsWidgetConfiguration = "GetNewsWidgetConfiguration";
+		private const string GetValidatorConfiguration = "GetValidatorConfiguration";
 
 		public IConfigurationBL ConfigurationBL { get; set; }
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
@@ -148,7 +149,7 @@ namespace LeadManagement.ajax
 								propertyPurposes = await ConfigurationBL.GetPropertyPurposesAsync()
 							}
 						};
-					}				
+					}
 				case GetDashboardWidgetsConfiguration:
 					{
 						var result = ShouldMockData ? Builder<DashboardWidgetsConfiguration>.CreateNew().Build()
@@ -292,7 +293,18 @@ namespace LeadManagement.ajax
 							}
 						};
 					}
-				
+				case GetValidatorConfiguration:
+					{
+						var result = await ConfigurationBL.GetValidatorConfigurationAsync(user.Website.IdWebsite);
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new
+							{
+								configuration = result
+							}
+						};
+					}
 				default:
 					throw new Exception($"Action implementation is missing for {action}.");
 			}

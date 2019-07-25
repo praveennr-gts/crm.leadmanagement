@@ -1,4 +1,4 @@
-﻿SET ANSI_NULLS ON
+SET ANSI_NULLS ON
 GO
 
 SET QUOTED_IDENTIFIER ON
@@ -211,7 +211,7 @@ BEGIN
 					,-- IdAccount - int
 					@ContactMobile
 					,-- ToPhoneNumbers - varchar(max)
-					'[New Lead] ' + b.NAME + ' / ' + b.Email + ' / ' + b.Phone
+					'[New Lead] ' + ISNULL(b.Firstname,'')+' '+ISNULL(b.LastName,'') + ' / ' + b.Email + ' / ' + b.Phone
 					,-- Body - varchar(max)
 					@ActionUrl
 					,-- Attachments - varchar(max)

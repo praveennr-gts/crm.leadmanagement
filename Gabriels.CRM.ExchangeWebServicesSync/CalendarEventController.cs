@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
+using System.Threading.Tasks;
 using Microsoft.Exchange.WebServices.Data;
 
 
@@ -226,12 +227,10 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
         #region DeleteEvents
         public static void DeleteEvents(IEnumerable<CalendarEvent> ToBeDeletedInCrm,  AppUser AppUser)
         {
-            foreach(CalendarEvent crmEvent in ToBeDeletedInCrm)
-            {
-               
-                UpdateEvent(AppUser.IdAppUser, AppUser.AuthenticationToken, crmEvent.IdCalendarEvent,  crmEvent.DateModified, IdEventStatus: -10);
-
-            }
+			Parallel.ForEach(ToBeDeletedInCrm, crmEvent =>
+			{
+				UpdateEvent(AppUser.IdAppUser, AppUser.AuthenticationToken, crmEvent.IdCalendarEvent, crmEvent.DateModified, IdEventStatus: -10);
+			});
         }
         #endregion
     }

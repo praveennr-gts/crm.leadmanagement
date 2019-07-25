@@ -133,7 +133,7 @@ namespace LeadManagement.Includes.ajax
 							var resultCount = ActionParameters.GetIntOrNull("maxResults") ?? 50;
 							var leads = await LeadSuggestBL.GetLeadSuggestAsync(searchTerm, resultCount);
 
-							actionResult =  new ProcessActionResult
+							actionResult = new ProcessActionResult
 							{
 								Status = true,
 								Message = "",
@@ -250,7 +250,7 @@ namespace LeadManagement.Includes.ajax
 								// build the response object for contacts
 								var contacts = allContacts.Select(contact => new
 								{
-									Name = String.Format("{0} [{1}]", contact.Name, contact.Email),
+									Name = String.Format("{0} [{1}]", StringFormatters.JoinStrings(new[] { contact.FirstName, contact.LastName }), contact.Email),
 									contact.IdContact,
 									contact.IdLead
 								}).ToArray();
@@ -292,25 +292,25 @@ namespace LeadManagement.Includes.ajax
 						{
 							try
 							{
-                                // get contact tags
+								// get contact tags
 
-                                var idAgents =
-                               (List<StringValue>)
-                                   LeadManagementHelper.Deserialize(ActionParameters.GetString("idAgent", "[]"),
-                                       typeof(List<StringValue>)) ?? null;
+								var idAgents =
+							   (List<StringValue>)
+								   LeadManagementHelper.Deserialize(ActionParameters.GetString("idAgent", "[]"),
+									   typeof(List<StringValue>)) ?? null;
 
-                                // if we will want more control over what tags are returned for senderType single or multiple
-                                // we can pass OnBehalfOfMultipleAgents = true (false is default)
-                                  
-							    bool onBehalfOfMultipleAgents = ActionParameters.GetBoolorNull("senderTypeMultiple") ?? false; 
-                                
-                                if (idAgents == null)
-							    {
-							        onBehalfOfMultipleAgents = false;
-							    }
-                                var contactTags = await ContactsBL.GetContactTagsForDripAsync(idAgents, onBehalfOfMultipleAgents);
+								// if we will want more control over what tags are returned for senderType single or multiple
+								// we can pass OnBehalfOfMultipleAgents = true (false is default)
 
-                                contactTags = contactTags.OrderBy(c => c.Name);
+								bool onBehalfOfMultipleAgents = ActionParameters.GetBoolorNull("senderTypeMultiple") ?? false;
+
+								if (idAgents == null)
+								{
+									onBehalfOfMultipleAgents = false;
+								}
+								var contactTags = await ContactsBL.GetContactTagsForDripAsync(idAgents, onBehalfOfMultipleAgents);
+
+								contactTags = contactTags.OrderBy(c => c.Name);
 
 								// get lead status
 
@@ -371,13 +371,13 @@ namespace LeadManagement.Includes.ajax
 
 									// build a new collection of template groups
 									templateGroups = new[]
-					        {
-						        new
-						        {
-							        groupname = groupName,
-							        templates = templates.AsEnumerable()
-						        }
-					        };
+							{
+								new
+								{
+									groupname = groupName,
+									templates = templates.AsEnumerable()
+								}
+							};
 								}
 
 								actionResult = new ProcessActionResult
@@ -615,95 +615,95 @@ namespace LeadManagement.Includes.ajax
 					#region AddLeadReferralSources
 
 					case PageAction.AddLeadReferralSources:
-					{
-						bool statusAction = LeadController.AddLeadReferralSources(ActionParameters.GetString("Sources"));
-
-
-						actionResult = new ProcessActionResult()
 						{
-							Status = statusAction,
-							Message = statusAction ? "" : "Error Adding Lead Referral Sources"
-						};
+							bool statusAction = LeadController.AddLeadReferralSources(ActionParameters.GetString("Sources"));
 
-						returnValue = LeadManagementHelper.Serialize(actionResult);
-						break;
-					}
+
+							actionResult = new ProcessActionResult()
+							{
+								Status = statusAction,
+								Message = statusAction ? "" : "Error Adding Lead Referral Sources"
+							};
+
+							returnValue = LeadManagementHelper.Serialize(actionResult);
+							break;
+						}
 					#endregion
 
 					#region AddLeadReferralInfo
 
 					case PageAction.AddLeadReferralInfo:
-					{
-						Status = LeadController.AddLeadReferralInfo(
-							ActionParameters.GetInt("IdLead"),
-							ActionParameters.GetString("Date"),
-							ActionParameters.GetString("ReferralSource"),
-							ActionParameters.GetString("ReferralAgent"),
-							ActionParameters.GetString("ReceivingBroker"),
-							ActionParameters.GetString("BrokerContact"),
-							ActionParameters.GetString("PhoneNo"),
-							ActionParameters.GetString("ClientName"),
-							ActionParameters.GetString("ClientPhoneNo"),
-							ActionParameters.GetString("Service"),
-							ActionParameters.GetString("Address"),
-							ActionParameters.GetString("Category"),
-							ActionParameters.GetDecimalOrNull("AgentFee"),
-							ActionParameters.GetString("FollowUp"),
-							ActionParameters.GetDecimalOrNull("ReferralDueOut"),
-							ActionParameters.GetString("Notes"),
-							ActionParameters.GetString("Status"),
-							ActionParameters.GetDecimalOrNull("ContractPrice"),
-							ActionParameters.GetString("ClosingDate"),
-							ActionParameters.GetDecimalOrNull("SalePrice"),
-							ActionParameters.GetDecimalOrNull("ActionCommission"),
-							ActionParameters.GetDecimalOrNull("ReferralReceived"),
-							ActionParameters.GetDecimalOrNull("ReferralPaidOut"),
-							ActionParameters.GetString("Property"),
-							ActionParameters.GetDecimalOrNull("PaidToCartus"),
-							ActionParameters.GetDecimalOrNull("PaidToAgent"),
-							ActionParameters.GetString("CheckMailed"),
-							ActionParameters.GetIntOrNull("ReferralType"),
-							ActionParameters.GetString("IdAgent"),
-							ActionParameters.GetIntOrNull("Registered"));
+						{
+							Status = LeadController.AddLeadReferralInfo(
+								ActionParameters.GetInt("IdLead"),
+								ActionParameters.GetString("Date"),
+								ActionParameters.GetString("ReferralSource"),
+								ActionParameters.GetString("ReferralAgent"),
+								ActionParameters.GetString("ReceivingBroker"),
+								ActionParameters.GetString("BrokerContact"),
+								ActionParameters.GetString("PhoneNo"),
+								ActionParameters.GetString("ClientName"),
+								ActionParameters.GetString("ClientPhoneNo"),
+								ActionParameters.GetString("Service"),
+								ActionParameters.GetString("Address"),
+								ActionParameters.GetString("Category"),
+								ActionParameters.GetDecimalOrNull("AgentFee"),
+								ActionParameters.GetString("FollowUp"),
+								ActionParameters.GetDecimalOrNull("ReferralDueOut"),
+								ActionParameters.GetString("Notes"),
+								ActionParameters.GetString("Status"),
+								ActionParameters.GetDecimalOrNull("ContractPrice"),
+								ActionParameters.GetString("ClosingDate"),
+								ActionParameters.GetDecimalOrNull("SalePrice"),
+								ActionParameters.GetDecimalOrNull("ActionCommission"),
+								ActionParameters.GetDecimalOrNull("ReferralReceived"),
+								ActionParameters.GetDecimalOrNull("ReferralPaidOut"),
+								ActionParameters.GetString("Property"),
+								ActionParameters.GetDecimalOrNull("PaidToCartus"),
+								ActionParameters.GetDecimalOrNull("PaidToAgent"),
+								ActionParameters.GetString("CheckMailed"),
+								ActionParameters.GetIntOrNull("ReferralType"),
+								ActionParameters.GetString("IdAgent"),
+								ActionParameters.GetIntOrNull("Registered"));
 
 
-						actionResult = new ProcessActionResult() { Status = Status, Message = Status ? "" : "Error Adding Lead Referral Info" };
-						returnValue = LeadManagementHelper.Serialize(actionResult);
-						break;
-					}
+							actionResult = new ProcessActionResult() { Status = Status, Message = Status ? "" : "Error Adding Lead Referral Info" };
+							returnValue = LeadManagementHelper.Serialize(actionResult);
+							break;
+						}
 
 					#endregion
 
 					#region XcelerateConnect
 
 					case PageAction.XcelerateConnect:
-					{
-						var lead = await ContactsBL.GetContactByIdLeadAsync(ActionParameters.GetInt("idlead"));
-						if (lead == null)
 						{
-							//set error 500
-							HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized lead");
-						}
-						else
-						{
-							string recommendedLeadToken = lead.RecommendedLeadToken;
-							Status = LeadController.XcelerateConnect(ActionParameters.GetInt("IdLead"),
-							ActionParameters.GetString("IdListings"));
-							actionResult = new ProcessActionResult { Status = Status, Message = Status ? "" : "Error connecting listings", Data = null };
-
-
-							if (string.IsNullOrEmpty(recommendedLeadToken))
+							var lead = await ContactsBL.GetContactByIdLeadAsync(ActionParameters.GetInt("idlead"));
+							if (lead == null)
 							{
-								lead = await ContactsBL.GetContactByIdLeadAsync(ActionParameters.GetInt("idlead"));
-								recommendedLeadToken = lead.RecommendedLeadToken;
+								//set error 500
+								HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized lead");
+							}
+							else
+							{
+								string recommendedLeadToken = lead.RecommendedLeadToken;
+								Status = LeadController.XcelerateConnect(ActionParameters.GetInt("IdLead"),
+								ActionParameters.GetString("IdListings"));
+								actionResult = new ProcessActionResult { Status = Status, Message = Status ? "" : "Error connecting listings", Data = null };
+
+
+								if (string.IsNullOrEmpty(recommendedLeadToken))
+								{
+									lead = await ContactsBL.GetContactByIdLeadAsync(ActionParameters.GetInt("idlead"));
+									recommendedLeadToken = lead.RecommendedLeadToken;
+
+								}
+								actionResult.Data = new { RecommendedLeadToken = recommendedLeadToken };
+								returnValue = LeadManagementHelper.Serialize(actionResult);
 
 							}
-							actionResult.Data = new { RecommendedLeadToken = recommendedLeadToken };
-							returnValue = LeadManagementHelper.Serialize(actionResult);
-
+							break;
 						}
-						break;
-					}
 
 					#endregion
 
@@ -759,17 +759,17 @@ namespace LeadManagement.Includes.ajax
 							//ExceptionLogger.LogException(new CRMException(String.Format("Total time linq (ms): {0}", sl.ElapsedMilliseconds)));
 
 							ProcessActionResult result = new ProcessActionResult
-															 {
-																 Status = true,
-																 Message = "",
-																 Data = new
-																			{
-																				Users = users.ToArray(),
-																				FirstPage = (recordOffset == 0),
-																				LastPage = lastPage,
-																				TotalCount = count
-																			}
-															 };
+							{
+								Status = true,
+								Message = "",
+								Data = new
+								{
+									Users = users.ToArray(),
+									FirstPage = (recordOffset == 0),
+									LastPage = lastPage,
+									TotalCount = count
+								}
+							};
 							returnValue = LeadManagementHelper.Serialize(result);
 							break;
 						}
@@ -1013,57 +1013,57 @@ namespace LeadManagement.Includes.ajax
 
 							break;
 						}
-                    #endregion
-                    #region  AddLeadListingAssociation
-                    case PageAction.AddLeadListingAssociation:
-                    {
-                        if (!AuthorizationManager.UserHasPermissions(new[] { PermissionKey.AddLeadRecordAssociation }))
-                        {
-                            throw new AuthorizationException();
-                        }
-
-                            status = LeadController.AddLeadListingAssociation(ActionParameters.GetInt("idlead"),
-                        ActionParameters.GetString("Message"),
-                        ActionParameters.GetString("IdListing"),
-                        ActionParameters.GetString("Title"),
-                        ActionParameters.GetString("PropertyThumbnail"),
-                        ActionParameters.GetString("Channel"));
-
-                        actionResult = new ProcessActionResult { Status = status};
-                        returnValue = LeadManagementHelper.Serialize(actionResult);
-                        break;
-                    }
-                    #endregion
-
-                    #region GetAgentsRanked
-
-                    case PageAction.GetAgentsRanked:
-					{
-						var idRegion = ActionParameters.GetDecimal("idRegion");
-						var region = (await DXServiceProxyBL.GetRegionsByRegionIdsAsync(new List<decimal> { idRegion })).FirstOrDefault();
-
-						var agentsRankedList = new List<KeyValuePair<string, string>>();
-						if (region != null)
-							agentsRankedList = LeadController.GetAgentsRanked(
-								zip: region.SRLevel.Equals((double)EndecaRegionLevels.Zip) ? region.Name : null,
-								neighborhood: region.SRLevel.Equals((double)EndecaRegionLevels.Neighborhood) ? region.Name : null,
-								city: region.City,
-								stateAbbr: region.StateAbbreviation,
-								countryAbbr: region.CountryAbbreviation);
-						
-						actionResult = new ProcessActionResult
-						{
-							Status = region != null,
-							Message = region != null ? "Success" : "Couldn't get region",
-							Data = agentsRankedList
-						};
-
-						returnValue = LeadManagementHelper.Serialize(actionResult);
-
-						break;
-					}
-
 					#endregion
+					#region  AddLeadListingAssociation
+					case PageAction.AddLeadListingAssociation:
+						{
+							if (!AuthorizationManager.UserHasPermissions(new[] { PermissionKey.AddLeadRecordAssociation }))
+							{
+								throw new AuthorizationException();
+							}
+
+							status = LeadController.AddLeadListingAssociation(ActionParameters.GetInt("idlead"),
+						ActionParameters.GetString("Message"),
+						ActionParameters.GetString("IdListing"),
+						ActionParameters.GetString("Title"),
+						ActionParameters.GetString("PropertyThumbnail"),
+						ActionParameters.GetString("Channel"));
+
+							actionResult = new ProcessActionResult { Status = status };
+							returnValue = LeadManagementHelper.Serialize(actionResult);
+							break;
+						}
+					#endregion
+
+					#region GetAgentsRanked
+
+					case PageAction.GetAgentsRanked:
+						{
+							var idRegion = ActionParameters.GetDecimal("idRegion");
+							var region = (await DXServiceProxyBL.GetRegionsByRegionIdsAsync(new List<decimal> { idRegion })).FirstOrDefault();
+
+							var agentsRankedList = new List<KeyValuePair<string, string>>();
+							if (region != null)
+								agentsRankedList = LeadController.GetAgentsRanked(
+									zip: region.SRLevel.Equals((double)EndecaRegionLevels.Zip) ? region.Name : null,
+									neighborhood: region.SRLevel.Equals((double)EndecaRegionLevels.Neighborhood) ? region.Name : null,
+									city: region.City,
+									stateAbbr: region.StateAbbreviation,
+									countryAbbr: region.CountryAbbreviation);
+
+							actionResult = new ProcessActionResult
+							{
+								Status = region != null,
+								Message = region != null ? "Success" : "Couldn't get region",
+								Data = agentsRankedList
+							};
+
+							returnValue = LeadManagementHelper.Serialize(actionResult);
+
+							break;
+						}
+
+						#endregion
 				}
 
 				if (!Response.IsClientConnected) return;
