@@ -18,3 +18,7 @@ IF OBJECT_ID('usp_CRM_GetDripMarketingCampaignById') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetDripMarketingCampaignById
 GO
 
+IF OBJECT_ID('usp_CRM_GetLeadReferralInfo') IS NOT NULL
+	DROP PROCEDURE usp_CRM_GetLeadReferralInfo
+GO
+
