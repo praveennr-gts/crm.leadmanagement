@@ -5,3 +5,7 @@ GO
 IF OBJECT_ID('usp_CRM_GetRecommendedLeadsByIdAgent') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetRecommendedLeadsByIdAgent
 GO
+
+IF OBJECT_ID('usp_CRM_GetMyPortfolioUsers') IS NOT NULL
+	DROP PROCEDURE usp_CRM_GetMyPortfolioUsers
+GO
