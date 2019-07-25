@@ -133,8 +133,11 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 		{
 			return await QueryFirstOrDefaultAsync<WidgetConfigurationInfo>("usp_Configuration_GetNewsWidget", new { IdWebsite = idWebsite });
 		}
-	
 
+		public async Task<ValidatorConfigurationInfo> GetValidatorConfigurationAsync(int idWebsite)
+		{
+			return await QueryFirstOrDefaultAsync<ValidatorConfigurationInfo>("usp_Configuration_GetModelValidators", new { IdWebsite = idWebsite });
+		}
 
 	}
 }

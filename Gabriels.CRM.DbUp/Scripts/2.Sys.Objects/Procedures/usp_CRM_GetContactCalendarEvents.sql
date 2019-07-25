@@ -39,7 +39,7 @@ BEGIN
 		,StartDate = a.StartDate
 		,EndDate = a.EndDate
 		,IdLead = ISNULL(a.IdLead, 0)
-		,LeadName = ISNULL(c.Name, '')
+		,LeadName = ISNULL(c.FirstName, '')+' '+ISNULL(c.LastName, '')
 		,DateCreated = dbo.udf_CRM_GetUTCAdjustedDateTime(@IdAccountGroup, @IdAccount, a.DateCreated, NULL)
 		,AllowUpdate = CASE 
 			WHEN a.IdAppUser = @IdAppUser
@@ -77,6 +77,7 @@ BEGIN
 		AND a.IdEventStatus > 0
 	ORDER BY a.Title
 END
+
 GO
 
 GRANT EXEC

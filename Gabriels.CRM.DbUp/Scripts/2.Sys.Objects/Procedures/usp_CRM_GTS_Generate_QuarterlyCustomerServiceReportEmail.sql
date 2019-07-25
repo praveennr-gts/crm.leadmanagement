@@ -1,4 +1,4 @@
-﻿SET ANSI_NULLS ON
+SET ANSI_NULLS ON
 GO
 
 SET QUOTED_IDENTIFIER ON
@@ -29,7 +29,7 @@ BEGIN
 	FROM GTS_CustomerInfo
 	WHERE IdWebsite = @IdWebsite
 
-	SELECT @ClientName = a.NAME
+	SELECT @ClientName = ISNULL(a.FirstName,'')+' '+ISNULL(a.LastName,'')
 		,@IdAgent = a.IdAgent
 		,@IdContact = a.IdContact
 	FROM Contact a

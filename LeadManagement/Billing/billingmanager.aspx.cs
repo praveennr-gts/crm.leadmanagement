@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Web.UI;
 using Gabriels.CRM.BusinessLayer.Contacts;
+using Gabriels.CRM.Common.Utilities;
 using Gabriels.CRM.LeadManagement;
 
 
@@ -23,7 +24,7 @@ namespace LeadManagement.Billing
 					var lead = await ContactsBL.GetContactByIdLeadAsync(IdLead);
 					if (lead != null)
 					{
-						CustomerName = lead.Name;
+						CustomerName = StringFormatters.JoinStrings(new[] { lead.FirstName, lead.LastName });
 						List<BillingItem> billingTerms = BillingController.GetBillingTerms(IdLead);
 
 						JSBillingItems = LeadManagementHelper.Serialize(billingTerms);

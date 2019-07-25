@@ -40,7 +40,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 													f => f.IdLead,
 													f => f.IdAgent,
 													f => f.AgentName,
-													f => f.Name,
+													f => f.FirstName,
+													f => f.LastName,
 													f => f.Emails
 												)
 											)

@@ -682,7 +682,8 @@ namespace LeadManagement.Includes.ajax
 							{
 								var showingAgent = new Gabriels.CRM.BusinessLayer.Entities.Contacts.Contact();
 								// showingAgent.IdContactGroup = 1;
-								showingAgent.Name = ActionParameters.GetString("Name");
+								showingAgent.FirstName = ActionParameters.GetString("FirstName");
+								showingAgent.LastName = ActionParameters.GetString("LastName");
 								showingAgent.Emails = new List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactEmail> { new Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactEmail { Email = ActionParameters.GetString("Email"), Primary = true } };
 								showingAgent.Phones = new List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactPhone> { new Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactPhone { Phone = ActionParameters.GetString("Phone"), Primary = true } };
 								showingAgent.Company = new Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactCompany { Name = ActionParameters.GetString("Company") };
@@ -752,7 +753,8 @@ namespace LeadManagement.Includes.ajax
 
 									showingAgent.ContactTypes = new List<ContactType> { showingAgentContactType };
 
-									showingAgent.Name = ActionParameters.GetString("Name");
+									showingAgent.FirstName = ActionParameters.GetString("FirstName");
+									showingAgent.LastName = ActionParameters.GetString("LastName");
 									showingAgent.Emails = new List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactEmail> { new Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactEmail { Email = ActionParameters.GetString("Email"), Primary = true } };
 									showingAgent.Phones = new List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactPhone> { new Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactPhone { Phone = ActionParameters.GetString("Phone"), Primary = true } };
 									showingAgent.Company = new Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactCompany { Name = ActionParameters.GetString("Company") };
@@ -919,7 +921,7 @@ namespace LeadManagement.Includes.ajax
 
 					case PageAction.GetShowingAgents:
 						{
-							var showingAgents = (await ContactsBL.GetShowingAgentsAsync()).ToList().OrderBy(contact => contact.Name).ToList();
+							var showingAgents = (await ContactsBL.GetShowingAgentsAsync()).ToList().OrderBy(contact => contact.FirstName).ToList();
 
 							returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { contacts = showingAgents }, Message = "", Status = true });
 							break;

@@ -316,6 +316,12 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 			return Mapper.Map<WidgetConfiguration>(result);
 		}
 
+		public async Task<ValidatorConfiguration> GetValidatorConfigurationAsync(int idWebsite)
+		{
+			var result = await _configurationDAL.GetValidatorConfigurationAsync(idWebsite);
+
+			return Mapper.Map<ValidatorConfiguration>(result);
+		}
 
 	}
 

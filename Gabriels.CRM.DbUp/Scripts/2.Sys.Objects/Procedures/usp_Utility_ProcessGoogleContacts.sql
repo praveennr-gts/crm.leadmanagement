@@ -134,7 +134,9 @@ BEGIN
 				BEGIN
 					UPDATE Contact
 					SET NAME = @TempName
-						,DateModified = ISNULL(@TempDateModified, GetDate())
+					, FirstName = left(@TempName, len(@TempName)-CHARINDEX(' ', REVERSE(@TempName))) 
+					,LastName = substring(@TempName, len(@TempName)-CHARINDEX(' ', REVERSE(@TempName))+1, len(@TempName))
+					,DateModified = ISNULL(@TempDateModified, GetDate())
 					WHERE IdContact = @IdContact
 
 					UPDATE ContactEmails

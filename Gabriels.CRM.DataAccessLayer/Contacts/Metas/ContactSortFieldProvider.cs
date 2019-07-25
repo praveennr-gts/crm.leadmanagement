@@ -23,7 +23,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 			{
 				sortField = new SortField
 				{
-					Field = new Field((Expression<Func<ContactESInfo, object>>)(item => item.Name.Suffix(_fieldSuffixProvider.Keyword)))
+					Field = new Field((Expression<Func<ContactESInfo, object>>)(item => item.FirstName.Suffix(_fieldSuffixProvider.Keyword)))
 				};
 			}
 			else if (string.Equals(orderBy, "Email", StringComparison.CurrentCultureIgnoreCase))
