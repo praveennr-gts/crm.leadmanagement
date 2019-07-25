@@ -9,3 +9,7 @@ GO
 IF OBJECT_ID('usp_CRM_GetMyPortfolioUsers') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetMyPortfolioUsers
 GO
+
+IF OBJECT_ID('usp_CRM_GetRecommendedListingComments') IS NOT NULL
+	DROP PROCEDURE usp_CRM_GetRecommendedListingComments
+GO
