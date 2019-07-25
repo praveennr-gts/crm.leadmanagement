@@ -900,14 +900,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			return Mapper.Map<IEnumerable<Contact>>(result);
 		}
-
-		public async Task<IEnumerable<Contact>> GetMatchingRentersByAgentAsync(int idAppUser, int idContact)
-		{
-			var result = await _contactsDAL.GetMatchingRentersByAgentAsync(idAppUser, idContact);
-
-			return Mapper.Map<IEnumerable<Contact>>(result);
-		}
-
 		public async Task<IEnumerable<ETeamMember>> GetETeamMembersAsync()
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
