@@ -27,8 +27,6 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 		{
 			var accountFilter = _contactSearchFilterProvider.GetAccountFilter(idAccountGroup, idAccount.HasValue ? idAccount.Value : 0);
 					
-			var idAgentFilter = _contactSearchFilterProvider.GetAgentFilter(idAgent);
-
 			var matchingRenterPreference = _contactSearchFilterProvider.GetMatchedRenterPreferenceFilter(landlordESInfo);
 
 			var otherAgentRequiredFilter = _contactSearchFilterProvider.GetRequiredOtherAgentFilter(idAgent);

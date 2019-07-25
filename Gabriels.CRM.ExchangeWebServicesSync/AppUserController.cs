@@ -84,14 +84,6 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 				ExchangeServerPassword = Encrypt.DecryptString(ExchangeServerPassword);
 			}
 		}
-		public AppUser(string authenticationToken, string email, int idAppUser, int idAccount, int idAccountGroup)
-		{
-			Email = email;
-			IdAppUser = idAppUser;
-			IdAccount = idAccount;
-			IdAccountGroup = idAccountGroup;
-			AuthenticationToken = authenticationToken;
-		}
 		#endregion
 	}
 	public static class AppUserController
@@ -155,13 +147,6 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 			return false;
 		}
 
-
-		public static AppUser GetTestAppUser()
-		{
-
-			return new AppUser("690FD11F-786B-4DCB-9CF4-301E5B61F598", "xcelerate.uat@hgchristie.com", 2880, 82278, 170);
-
-		}
 		public static AppUser GetSyncAppUser(string AuthenticationToken, DateTime? LastSync = null)
 		{
 

@@ -44,6 +44,8 @@ BEGIN
 		,@AuthenticationToken VARCHAR(500)
 		,@IdTag INT
 		,@ListIdAgentUpdate NVARCHAR(50)
+		,@FirstName NVARCHAR(100)
+		,@LastName NVARCHAR(100)
 
 	--------------------------------------------------------------------------------------------------
 	-- Get Portfolio Details
@@ -54,7 +56,10 @@ BEGIN
 		,@IdAgent = ISNULL(IdAgent, '')
 	FROM dbo.Cache_MyPortfolio
 	WHERE IdUser = @IdUser
-
+	
+	SET @FirstName = left(@Name, len(@Name)-CHARINDEX(' ', REVERSE(@Name))) 
+	SET @LastName = substring(@Name, len(@Name)-CHARINDEX(' ', REVERSE(@Name))+1, len(@Name))
+	
 	--------------------------------------------------------------------------------------------------
 	-- Get IdAccount for Without Primary Account
 	---------------------------------------------------------------------------------------------------
@@ -112,7 +117,8 @@ BEGIN
 			IdAgent
 			,IdAccount
 			,IdAccountGroup
-			,NAME
+			,FirstName
+			,LastName
 			,DateCreated
 			,Active
 			)
@@ -125,7 +131,9 @@ BEGIN
 			,-- IdAccount - int
 			@IdAccountGroup
 			,-- IdAccountGroup - int
-			ISNULL(@Name, '')
+			ISNULL(@FirstName, ''),
+			ISNULL(@LastName, '')
+
 			,-- Name - nvarchar(100)
 			GETDATE()
 			,1

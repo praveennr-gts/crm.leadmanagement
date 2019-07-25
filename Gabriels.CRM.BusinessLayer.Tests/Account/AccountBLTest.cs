@@ -12,7 +12,7 @@ using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.DataAccessLayer.Entities.Account;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayerContracts.Account;
-using Gabriels.CRM.DataAccessLayerContracts.ExchangeServer;
+using Gabriels.CRM.DataAccessLayerContracts.EWS;
 using Moq;
 using NUnit.Framework;
 
@@ -682,7 +682,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			var appUserProvider = new Mock<IApplicationUserProvider>();
 			var timezoneBL = new Mock<ITimeZoneBL>();
 			var md5Hasher = new Mock<IMD5Hasher>();
-			var exchangeServerDAL = new Mock<IExchangeServerDAL>();
+			var exchangeServerDAL = new Mock<IEWSDAL>();
 
 			exchangeServerDAL.Setup(dal => dal.ExistsInboxFolder(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>())).Returns(true);
 

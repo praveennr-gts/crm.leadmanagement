@@ -39,6 +39,7 @@
     <DefineConstants>DEBUG;TRACE</DefineConstants>
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
+    <GenerateSerializationAssemblies>Off</GenerateSerializationAssemblies>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
     <PlatformTarget>AnyCPU</PlatformTarget>
@@ -88,16 +89,16 @@
   <ItemGroup>
     <None Include="App.ContinuousIntegration.config">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-	  <DependentUpon>App.config</DependentUpon>
+      <DependentUpon>App.config</DependentUpon>
     </None>
     <None Include="App.Debug.config">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-	  <DependentUpon>App.config</DependentUpon>
+      <DependentUpon>App.config</DependentUpon>
     </None>
     <None Include="App.Release.DE.config">
       <SubType>Designer</SubType>
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-	  <DependentUpon>App.config</DependentUpon>
+      <DependentUpon>App.config</DependentUpon>
     </None>
     <None Include="Gabriels.CRM.DbUp.nuspec">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
@@ -110,7 +111,7 @@
     <None Include="App.Release.config">
       <SubType>Designer</SubType>
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-	  <DependentUpon>App.config</DependentUpon>
+      <DependentUpon>App.config</DependentUpon>
     </None>
   </ItemGroup>
   <ItemGroup>
@@ -173,7 +174,7 @@ xcopy /y $(ProjectDir)$(OutDir)Gabriels.CRM.DbUp.exe.config $(ProjectDir)</PostB
   <PropertyGroup>
     <PreBuildEvent>rd /s /q $(ProjectDir)$(OutDir)Scripts</PreBuildEvent>
   </PropertyGroup>
-	<Import Project="..\packages\OctoPack.3.6.3\build\OctoPack.targets" Condition="Exists('..\packages\OctoPack.3.6.3\build\OctoPack.targets')" />
+  <Import Project="..\packages\OctoPack.3.6.3\build\OctoPack.targets" Condition="Exists('..\packages\OctoPack.3.6.3\build\OctoPack.targets')" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
        Other similar extension points exist, see Microsoft.Common.targets.
   <Target Name="BeforeBuild">

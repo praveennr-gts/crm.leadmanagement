@@ -158,8 +158,7 @@ namespace Gabriels.CRM.LeadManagement
 											   new SqlParameter("@IdAgent", IdAgent),
 											   new SqlParameter("@IdAccount", IdAccount),
 											   new SqlParameter("@IdAccountGroup", IdAccountGroup),
-											   new SqlParameter("@TimeUnit", Mode),
-											   new SqlParameter("@LeadSatusKey", LeadStatusKey)
+											   new SqlParameter("@TimeUnit", Mode)
 											};
 
 

@@ -14,7 +14,7 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 	{
 		string GetJsonConfiguration(Entities.Configuration.Configuration configuration);
 
-		
+
 		Entities.Configuration.Configuration GetConfiguration(string configuration = "{}",
 			JToken leadType = null,
 			JToken leadFlag = null,
@@ -32,19 +32,19 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 		bool AllowBrokerAccessAgentContacts(Entities.Configuration.Configuration configuration = null);
 
 		Task<IEnumerable<PropertyType>> GetPropertyTypesAsync();
-		
+
 		Task<IEnumerable<LifeStyle>> GetLifeStylesAsync();
-		
+
 		Task<IEnumerable<Channel>> GetChannelsAsync();
-		
+
 		Task<IEnumerable<ClientCustomerType>> GetClientCustomerTypesAsync(int? idWebsite = null);
-		
+
 		Task<IEnumerable<PropertyDescriptionType>> GetPropertyDescriptionTypesAsync();
-		
+
 		Task<IEnumerable<ContactPurchaseType>> GetPurchaseTypesAsync();
 
 		Task<IEnumerable<LeadStatus>> GetLeadStatusesAsync(int? idAppUser = null);
-		
+
 		Task<IEnumerable<LeadType>> GetLeadTypesAsync(int? idAccountGroup = null, int? idAccount = null);
 
 		Task<IEnumerable<ContactSecondaryOwnerConfiguration>> GetContactSecondaryOwnerConfigurationInfoAsync();
@@ -64,7 +64,7 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 		Task<WidgetConfiguration> GetDuplicatedContactsNotificationWidgetConfigurationAsync(int idWebsite);
 
 		Task<WidgetConfiguration> GetRecentInquiriesWidgetConfigurationAsync(int idWebsite);
-		
+
 		Task<WidgetConfiguration> GetSalesPipelineWidgetConfigurationAsync(int idWebsite);
 
 		Task<WidgetConfiguration> GetCalendarEventsWidgetConfigurationAsync(int idWebsite);
@@ -75,7 +75,6 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 
 		Task<WidgetConfiguration> GetNewsWidgetConfigurationAsync(int idWebsite);
 
-
-
+		Task<ValidatorConfiguration> GetValidatorConfigurationAsync(int idWebsite);
 	}
 }

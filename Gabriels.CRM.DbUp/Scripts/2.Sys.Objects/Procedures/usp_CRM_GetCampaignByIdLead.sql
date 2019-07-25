@@ -81,7 +81,7 @@ BEGIN
 				,CampaignName = a.Name
 				,IdLead = b.IdLead
 				,IdContact = c.IdContact
-				,LeadName = c.Name
+				,LeadName = ISNULL(c.FirstName,'') + ' ' + ISNULL(c.LastName,'')
 				,Frequency = a.Frequency
 				,SerializedFilters = a.SerializedFilters
 				,Active = CASE 
@@ -131,7 +131,7 @@ BEGIN
 				,CampaignName = a.Name
 				,IdLead = b.IdLead
 				,IdContact = c.IdContact
-				,LeadName = c.Name
+				,LeadName = ISNULL(c.FirstName,'') + ' ' + ISNULL(c.LastName,'')
 				,StartDate = g.StartDate
 				,--Scheduled start date, no need for UTC adjustment
 				Sequence = g.Sequence

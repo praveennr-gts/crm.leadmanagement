@@ -8,7 +8,7 @@ using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.DataAccessLayer.Entities.Account;
 using Gabriels.CRM.DataAccessLayerContracts.Account;
-using Gabriels.CRM.DataAccessLayerContracts.ExchangeServer;
+using Gabriels.CRM.DataAccessLayerContracts.EWS;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using System;
@@ -27,7 +27,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		private readonly IMD5Hasher _md5Hasher;
 		private readonly IEncryptor _encryptor;
 		private readonly IDecryptor _decryptor;
-		private readonly IExchangeServerDAL _exchangeServerDAL;
+		private readonly IEWSDAL _ewsDAL;
 
 		public AccountBL(IAccountDAL accountDAL, IAuthorizationBL authorizationBL, IApplicationUserProvider applicationUserProvider, ITimeZoneBL timeZoneBL, IMD5Hasher md5Hasher)
 		{
@@ -38,7 +38,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			_md5Hasher = md5Hasher;
 		}
 
-		public AccountBL(IAccountDAL accountDAL, IAuthorizationBL authorizationBL, IApplicationUserProvider applicationUserProvider, ITimeZoneBL timeZoneBL, IMD5Hasher md5Hasher, IEncryptor encryptor, IDecryptor decryptor, IExchangeServerDAL exchangeServerDAL)
+		public AccountBL(IAccountDAL accountDAL, IAuthorizationBL authorizationBL, IApplicationUserProvider applicationUserProvider, ITimeZoneBL timeZoneBL, IMD5Hasher md5Hasher, IEncryptor encryptor, IDecryptor decryptor, IEWSDAL ewsDAL)
 		{
 			_accountDAL = accountDAL;
 			_authorizationBL = authorizationBL;
@@ -47,7 +47,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			_md5Hasher = md5Hasher;
 			_encryptor = encryptor;
 			_decryptor = decryptor;
-			_exchangeServerDAL = exchangeServerDAL;
+			_ewsDAL = ewsDAL;
 		}
 
 		public async Task<ApplicationUser> GetApplicationUserInfoByTokenAsync(string token)
@@ -271,7 +271,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		{
 			try
 			{
-				_exchangeServerDAL.ExistsInboxFolder(server, login, password, ewsDefaultUrl);
+				_ewsDAL.ExistsInboxFolder(server, login, password, ewsDefaultUrl);
 
 				return true;
 			}
