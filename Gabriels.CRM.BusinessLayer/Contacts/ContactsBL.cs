@@ -205,13 +205,15 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 					{
 						contactResultInfo.IsDuplicate = true;
 						contactResultInfo.Message = string.Format("Duplicated Contact : {0} {1} / {2}", contactInfo.FirstName, contactInfo.LastName, email);
-						contactResultInfo.IdContact = -1;
 					}
 				}
 			}
 
 			//	transaction.Complete();
-
+			if (contactResultInfo.IsDuplicate)
+			{
+				contactResultInfo.IdContact = -1;
+			}
 			return Mapper.Map<ContactResult>(contactResultInfo);
 			//}
 		}
@@ -275,13 +277,15 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 					{
 						contactResultInfo.IsDuplicate = true;
 						contactResultInfo.Message = string.Format("Duplicated Contact : {0} {1} / {2}", dbContactInfo.FirstName, dbContactInfo.LastName, email);
-						contactResultInfo.IdContact = -1;
 					}
 				}
 			}
 
 			//	transaction.Complete();
-
+			if (contactResultInfo.IsDuplicate)
+			{
+				contactResultInfo.IdContact = -1;
+			}
 			return Mapper.Map<ContactResult>(contactResultInfo);
 			//}
 		}
