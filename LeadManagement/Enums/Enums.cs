@@ -218,7 +218,6 @@
 		CheckDomainNames,
 		GetlistingImpressionsReportData,
 		GetListingRawDataById,
-		GetFollowUps,
 		AddRecurringEvent,
 		UpdateRecurringEvent,
 		ViewAllRecurringEvents,
