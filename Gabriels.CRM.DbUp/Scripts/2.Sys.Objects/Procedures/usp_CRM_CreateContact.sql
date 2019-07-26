@@ -1148,8 +1148,8 @@ BEGIN
 		--------------------------------------------------- 
 		IF @ShowResult = 'Y'
 		BEGIN
-			SELECT (CASE WHEN @IsDuplicate = 1 THEN -1 ELSE Isnull(@IdContact, - 1) END) AS IdContact
-				,(CASE WHEN @IsDuplicate = 1 THEN -1 ELSE Isnull(@IdLead, - 1) END) AS IdLead 
+			SELECT (CASE WHEN @IsDuplicate = 1 THEN -1 ELSE ISNULL(@IdContact, - 1) END) AS IdContact
+				,(CASE WHEN @IsDuplicate = 1 THEN -1 ELSE ISNULL(@IdLead, - 1) END) AS IdLead 
 				,@Message AS [Message]
 				,@IsDuplicate AS IsDuplicate
 		END
