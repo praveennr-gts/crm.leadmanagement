@@ -36,7 +36,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			var appUserAgent = await _accountBL.GetApplicationUserInfoByIdAppUserAsync(idAppUser);
 
-			var contactES = await _contactDetailsByIdContactGetter.GetRecordAsync(idContact, new List<Expression<Func<ContactESInfo, object>>> { contact => contact.Id, contact => contact.Preference.Landlord });
+			var contactES = await _contactDetailsByIdContactGetter.GetAsync(idContact, new List<Expression<Func<ContactESInfo, object>>> { contact => contact.Id, contact => contact.Preference.Landlord });
 
 			LandlordESInfo landlordESInfo = contactES?.Preference?.Landlord ?? new LandlordESInfo();
 
