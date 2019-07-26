@@ -83,7 +83,7 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 					GoogleSyncAccessToken = googleSyncAccessToken,
 					GoogleSyncExpirationDate = googleSyncExpirationDate,
 					GoogleSyncRefreshToken = googleSyncRefreshToken,
-					
+
 					ExchangeSyncEnabled = exchangeSyncEnabled,
 					ExchangeSyncAccessToken = exchangeSyncAccessToken,
 					ExchangeSyncExpirationDate = exchangeSyncExpirationDate,
@@ -130,10 +130,16 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 				new { IdAppUsers = (idAppUsers ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType) });
 		}
 
-		public async Task<IEnumerable<ApplicationUserInfo>> GetApplicationUsersByIdAgentsAsync(IEnumerable<StringValueInfo> idAgents)
+		public async Task<IEnumerable<ApplicationUserInfo>> GetApplicationUsersByIdAgentsAsync(IEnumerable<string> idAgents)
 		{
-			return await QueryAsync<ApplicationUserInfo>("usp_CRM_GetAppUsersByIdAgents",
-				new { IdAgents = (idAgents ?? new List<StringValueInfo>()).AsTableValuedParameter(TVPType.String, TVPColumnDefinition.StringType) });
+
+			if (idAgents == null || !idAgents.ToList().Any())
+			{
+				return Enumerable.Empty<ApplicationUserInfo>();
+			}
+			var ids = idAgents.ToList<string>().ConvertAll(item => new StringValueInfo { Value = item }).AsTableValuedParameter(TVPType.String, TVPColumnDefinition.StringType);
+			
+			return await QueryAsync<ApplicationUserInfo>("usp_CRM_GetAppUsersByIdAgents", new { IdAgents = ids });			
 		}
 
 		public async Task<Tuple<IEnumerable<AgentInfo>, int>> GetAgentsByTeamAsync(int idTeam, int idAppUserContext, string searchTerm, int? maxNoOfAgents)

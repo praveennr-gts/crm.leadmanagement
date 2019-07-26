@@ -277,8 +277,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 								.Field(field => field.Date.DateAssigned)
 								.GreaterThanOrEquals(startAssignedServerDate.ToString(DateTimeFormats.ESDateFormatString))
 								.LessThanOrEquals(endAssignedServerDate.ToString(DateTimeFormats.ESDateFormatString))
-								.Format(DateTimeFormats.ESDateFormatString)
-								.TimeZone("EST")
+								
 							)
 						)
 					);
@@ -295,9 +294,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 								.DateRange(dr => dr
 									.Field(field => field.Date.LastActive)
 									.GreaterThanOrEquals(((DateTime)startLastActiveDate).ToString(DateTimeFormats.ESDateFormatString))
-									.LessThanOrEquals(endLastActiveDate.ToString(DateTimeFormats.ESDateFormatString))
-									.Format(DateTimeFormats.ESDateFormatString)
-									.TimeZone("EST")
+									.LessThanOrEquals(endLastActiveDate.ToString(DateTimeFormats.ESDateFormatString))								
 								)
 							)
 						)
@@ -307,9 +304,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 							.Query(q => q
 								.DateRange(dr => dr
 									.Field(field => field.Date.LastActive)
-									.LessThanOrEquals(endLastActiveDate.ToString(DateTimeFormats.ESDateFormatString))
-									.Format(DateTimeFormats.ESDateFormatString)
-									.TimeZone("EST")
+									.LessThanOrEquals(endLastActiveDate.ToString(DateTimeFormats.ESDateFormatString))									
 								)
 							)
 						);
@@ -326,9 +321,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 								.DateRange(dr => dr
 									.Field(field => field.Date.DateCreated)
 									.GreaterThanOrEquals(((DateTime)startDate).ToString(DateTimeFormats.ESDateFormatString))
-									.LessThanOrEquals(endDate.ToString(DateTimeFormats.ESDateFormatString))
-									.Format(DateTimeFormats.ESDateFormatString)
-									.TimeZone("EST")
+									.LessThanOrEquals(endDate.ToString(DateTimeFormats.ESDateFormatString))									
 								)
 							)
 						)
@@ -338,9 +331,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 							.Query(q => q
 								.DateRange(dr => dr
 									.Field(field => field.Date.DateCreated)
-									.LessThanOrEquals(endDate.ToString(DateTimeFormats.ESDateFormatString))
-									.Format(DateTimeFormats.ESDateFormatString)
-									.TimeZone("EST")
+									.LessThanOrEquals(endDate.ToString(DateTimeFormats.ESDateFormatString))									
 								)
 							)
 						);

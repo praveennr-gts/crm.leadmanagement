@@ -31,13 +31,11 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 
 			var otherAgentRequiredFilter = _contactSearchFilterProvider.GetRequiredOtherAgentFilter(idAgent);
 
-			var dateCreatedFilter = _contactSearchFilterProvider.GetDateCreatedFilter(startDate, DateTime.Now);			
-
 			var queryContainer = accountFilter && otherAgentRequiredFilter && matchingRenterPreference;
 
 			if (startDate.HasValue)
 			{
-				queryContainer = queryContainer && dateCreatedFilter;
+				queryContainer = queryContainer && _contactSearchFilterProvider.GetDateCreatedFilter(startDate, DateTime.Now);
 			}
 
 			var searchDescriptor = new SearchDescriptor<ContactESInfo>()

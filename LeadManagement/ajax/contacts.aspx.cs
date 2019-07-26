@@ -18,6 +18,7 @@ using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.Common.Utilities;
 using Gabriels.CRM.BusinessLayer.Tags.Getters;
+using Gabriels.CRM.BusinessLayer.Contacts.Searchers;
 
 namespace LeadManagement.Includes.ajax
 {
@@ -28,8 +29,8 @@ namespace LeadManagement.Includes.ajax
 		public IListingsBL ListingsBL { get; set; }
 		public IAccountBL AccountBL { get; set; }
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
-		public IMatchingRentersByAgentBL MatchingContactsBL { get; set; }
-		public IMatchingRentersFromOtherAgentsBL MatchingRentersFromOtherAgentsBL { get; set; }
+		public IMatchingRentersByAgentSearcher MatchingRentersByAgentSearcher { get; set; }
+		public IAgentsWithMatchingRentersSearcher MatchingRentersFromOtherAgentsBL { get; set; }
 		public IAppUserTagsSearcher AppUserTagsGetter { get; set; }
 
 		protected void Page_Load(object Sender, EventArgs E)
@@ -817,7 +818,7 @@ namespace LeadManagement.Includes.ajax
 							var agentInfo = await AccountBL.GetAgentInfoByAuthenticationTokenAsync(appUser.Token);
 							var contacts = Action == PageAction.ContactLeadAgent
 								? await ContactsBL.GetMatchingResidentialBuyersByAgentAsync(idAppUser, idContact)
-								: await MatchingContactsBL.GetMatchingRentersByAgentAsync(idAppUser, idContact);
+								: await MatchingRentersByAgentSearcher.GetAsync(idAppUser, idContact);
 							var contactsDetails = string.Join("</br>", contacts.ToList().ConvertAll(item => StringFormatters.JoinStrings(new[] { item.FirstName, item.LastName })));
 
 							var renderData = new Dictionary<string, object>
@@ -854,7 +855,7 @@ namespace LeadManagement.Includes.ajax
 						{
 							// var results = await ContactsBL.GetMatchingRentersResultsFromOtherAgentsAsync(ActionParameters.GetInt("idContact"));
 
-							var results = await MatchingRentersFromOtherAgentsBL.GetMatchingRentersResultsFromOtherAgentsAsync(ActionParameters.GetInt("idContact"));
+							var results = await MatchingRentersFromOtherAgentsBL.GetAsync(ActionParameters.GetInt("idContact"));
 
 							actionResult = new ProcessActionResult
 							{

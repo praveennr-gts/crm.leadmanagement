@@ -12,22 +12,22 @@ using System.Threading.Tasks;
 
 namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 {
-	class ContactDetailsByIdContactResultGetter : IContactDetailsByIdContactResultGetter
+	class ContactsByContactIdsResultGetter : IContactsByContactIdsResultGetter
 	{
 
 		private IElasticSearchClientProvider _elasticSearchClientProvider;
 		private IContactSearchFilterProvider _contactSearchFilterProvider;
 		private static readonly FieldsDescriptor<ContactESInfo> DefaultFieldsDescriptor = new FieldsDescriptor<ContactESInfo>().Field(x => x.Id).Field(x => x.FirstName).Field(x => x.LastName).Field(x => x.Emails);
 
-		public ContactDetailsByIdContactResultGetter(IElasticSearchClientProvider elasticSearchClientProvider, IContactSearchFilterProvider contactSearchFilterProvider)
+		public ContactsByContactIdsResultGetter(IElasticSearchClientProvider elasticSearchClientProvider, IContactSearchFilterProvider contactSearchFilterProvider)
 		{
 			_elasticSearchClientProvider = elasticSearchClientProvider;
 			_contactSearchFilterProvider = contactSearchFilterProvider;
 		}
 
-		public async Task<ContactESInfo> GetAsync(int idContact, IEnumerable<Expression<Func<ContactESInfo, object>>> fields = null)
+		public async Task<IEnumerable<ContactESInfo>> GetAsync(IEnumerable<int> idContacts, IEnumerable<Expression<Func<ContactESInfo, object>>> fields = null)
 		{
-			var idContactFilter = _contactSearchFilterProvider.GetIdContactsFilter(new List<int> { idContact });
+			var idContactFilter = _contactSearchFilterProvider.GetIdContactsFilter(idContacts);
 
 			var queryContainer = idContactFilter;
 
@@ -44,7 +44,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 				throw new CRMException(result.DebugInformation, result.OriginalException);
 			}
 
-			return result.Documents.FirstOrDefault();
+			return result.Documents;
 		}
 	}
 }
