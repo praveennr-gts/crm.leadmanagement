@@ -36,8 +36,6 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 
 			var queryContainer = accountFilter && matchingRenterPreference;
 
-			// what are we returning here...
-
 			var searchDescriptor = new SearchDescriptor<ContactESInfo>()
 									.Source(s => s
 											.Includes(i => i

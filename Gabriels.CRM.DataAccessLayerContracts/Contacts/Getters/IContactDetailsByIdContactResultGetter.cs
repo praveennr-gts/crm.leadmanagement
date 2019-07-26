@@ -13,6 +13,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts.Getters
 	[Intercept(InterceptorService.Security)]
 	public interface IContactDetailsByIdContactResultGetter
 	{
-		Task<ContactESInfo> GetRecordAsync(int idContact, IEnumerable<Expression<Func<ContactESInfo, object>>> fields = null);
+		Task<ContactESInfo> GetAsync(int idContact, IEnumerable<Expression<Func<ContactESInfo, object>>> fields = null);
 	}
 }
