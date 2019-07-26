@@ -1613,11 +1613,11 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 
 		}
 
-		public async Task Test_ES_GetMatchingRentersByAgentAsync()
+		public async Task Test_MatchingRentersByAgentSearcher_GetAsync()
 		{
 			//Arrange
 			var accountDAL = new Mock<IAccountDAL>();
-			var  matchingRentersByAgentResultsGetter = new Mock<IMatchingRentersByAgentResultsGetter>();
+			var matchingRentersByAgentResultsGetter = new Mock<IMatchingRentersByAgentResultsGetter>();
 			var contactsByContactIdsResultGetter = new Mock<IContactsByContactIdsResultGetter>();
 			var contactInfoByContactESInfoGetter = new Mock<IContactInfoByContactESInfoGetter>();
 
