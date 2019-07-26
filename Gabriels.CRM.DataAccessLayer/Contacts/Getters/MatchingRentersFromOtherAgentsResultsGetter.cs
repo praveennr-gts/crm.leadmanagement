@@ -50,10 +50,10 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 										)
 									.Query(query => queryContainer)
 									.Aggregations(aggregation => aggregation.Terms(nameof(queryContainer),
-																	selector => selector.Field(field => field.IdAgent).Size(int.MaxValue)));
+																	selector => selector.Field(field => field.Account.Suffix("keyword")).Size(int.MaxValue)));
 
 			var elasticClient = _elasticSearchClientProvider.GetClient();
-
+			
 			var result = await elasticClient.SearchAsync<ContactESInfo>(search => searchDescriptor);
 
 			if (!result.IsValid)

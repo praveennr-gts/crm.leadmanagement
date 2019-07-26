@@ -15,18 +15,18 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 	public class MatchingRentersFromOtherAgentsBL : BaseBL, IMatchingRentersFromOtherAgentsBL
 	{
 
-		private readonly IMatchingRentersFromOtherAgentsResultsGetter _matchingContactsResultGetter;
+		private readonly IMatchingRentersFromOtherAgentsResultsGetter _matchingRentersFromOtherAgentsResultsGetter;
 		private readonly IAccountBL _accountBL;
 		private readonly IContactDetailsByIdContactResultGetter _contactDetailsByIdContactGetter;
 		private readonly IContactInfoByContactESInfoGetter _contactInfoByContactESInfoGetter;
 
-		public MatchingRentersFromOtherAgentsBL(IMatchingRentersFromOtherAgentsResultsGetter matchingContactsResultGetter,
+		public MatchingRentersFromOtherAgentsBL(IMatchingRentersFromOtherAgentsResultsGetter matchingRentersFromOtherAgentsResultsGetter,
 			IAccountBL accountBL,
 			IContactDetailsByIdContactResultGetter contactDetailsByIdContactGetter,
 			IContactInfoByContactESInfoGetter contactInfoByContactESInfoGetter)
 		{
 
-			_matchingContactsResultGetter = matchingContactsResultGetter;
+			_matchingRentersFromOtherAgentsResultsGetter = matchingRentersFromOtherAgentsResultsGetter;
 			_accountBL = accountBL;
 			_contactDetailsByIdContactGetter = contactDetailsByIdContactGetter;
 			_contactInfoByContactESInfoGetter = contactInfoByContactESInfoGetter;
@@ -38,13 +38,12 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			LandlordESInfo landlordESInfo = contactES?.Preference?.Landlord ?? new LandlordESInfo();
 
-			var allrentersresult = await _matchingContactsResultGetter.GetAsync(contactES.IdAccountGroup, contactES.IdAccount, contactES.IdAgent, null, landlordESInfo);
+			var allrentersresult = await _matchingRentersFromOtherAgentsResultsGetter.GetAsync(contactES.IdAccountGroup, contactES.IdAccount, contactES.IdAgent, null, landlordESInfo);
 
-			var newrentersresult = await _matchingContactsResultGetter.GetAsync(contactES.IdAccountGroup, contactES.IdAccount, contactES.IdAgent, DateTime.Now.AddHours(-24), landlordESInfo);
+			var newrentersresult = await _matchingRentersFromOtherAgentsResultsGetter.GetAsync(contactES.IdAccountGroup, contactES.IdAccount, contactES.IdAgent, DateTime.Now.AddHours(-24), landlordESInfo);
 
 			var appUserLookup = await _accountBL.GetApplicationUsersByIdAgentsAsync(allrentersresult.Keys.ToList());
-
-			
+						
 			List<AgentMatchingRenters> result = new List<AgentMatchingRenters>();
 			
 			foreach (KeyValuePair<string, long?> kvp in allrentersresult)
