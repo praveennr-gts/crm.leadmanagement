@@ -394,24 +394,7 @@ namespace LeadManagement.Includes.ajax
 						}
 
 					#endregion
-
-					#region GetFollowUps
-
-					case PageAction.GetFollowUps:
-						{
-							List<FollowUpLead> followUps = LeadController.GetFollowUpLeads();
-							actionResult = new ProcessActionResult
-							{
-								Status = true,
-								Data = new { followUps = followUps.ToArray() }
-							};
-							returnValue = LeadManagementHelper.Serialize(actionResult);
-
-							break;
-						}
-
-						#endregion
-				}
+									}
 				if (!Response.IsClientConnected) return;
 				returnValue = returnValue.Trim();
 				Response.Write(returnValue);

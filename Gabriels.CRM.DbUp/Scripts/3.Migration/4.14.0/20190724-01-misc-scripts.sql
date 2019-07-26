@@ -22,3 +22,7 @@ IF OBJECT_ID('usp_CRM_GetLeadReferralInfo') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetLeadReferralInfo
 GO
 
+IF OBJECT_ID('usp_CRM_GetFollowUpLeadList') IS NOT NULL
+	DROP PROCEDURE usp_CRM_GetFollowUpLeadList
+GO
+

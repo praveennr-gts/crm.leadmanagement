@@ -1616,18 +1616,23 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 		public async Task Test_ES_GetMatchingRentersByAgentAsync()
 		{
 			//Arrange
-			var accountBL = new Mock<IAccountBL>();
-			var matchingRentersByAgentResultsGetter = new Mock<IMatchingRentersByAgentResultsGetter>();
+			var accountDAL = new Mock<IAccountDAL>();
+			var  matchingRentersByAgentResultsGetter = new Mock<IMatchingRentersByAgentResultsGetter>();
 			var contactsByContactIdsResultGetter = new Mock<IContactsByContactIdsResultGetter>();
 			var contactInfoByContactESInfoGetter = new Mock<IContactInfoByContactESInfoGetter>();
+
+			accountDAL.Setup(
+				dal => 
+					dal.GetApplicationUserInfoByIdAppUserAsync(It.IsAny<int>()))
+				.Returns(Task.FromResult<ApplicationUserInfo>(new ApplicationUserInfo()));
 
 			contactsByContactIdsResultGetter
 				.Setup(
 					getter =>
-					getter.GetAsync(It.IsAny<IEnumerable<int>>(), It.IsAny<IEnumerable<Expression<Func<ContactESInfo, object>>>>()))
+						getter.GetAsync(It.IsAny<IEnumerable<int>>(), It.IsAny<IEnumerable<Expression<Func<ContactESInfo, object>>>>()))
 				.Returns(Task.FromResult<IEnumerable<ContactESInfo>>(new List<ContactESInfo>()));
 
-			var matchingRentersByAgentSearcher = new MatchingRentersByAgentSearcher(matchingRentersByAgentResultsGetter.Object, accountBL.Object, contactsByContactIdsResultGetter.Object, contactInfoByContactESInfoGetter.Object);
+			var matchingRentersByAgentSearcher = new MatchingRentersByAgentSearcher(matchingRentersByAgentResultsGetter.Object, accountDAL.Object, contactsByContactIdsResultGetter.Object, contactInfoByContactESInfoGetter.Object);
 
 			//Act
 			var result = await matchingRentersByAgentSearcher.GetAsync(It.IsAny<int>(), It.IsAny<int>());
@@ -1636,8 +1641,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			Assert.IsNotNull(result);
 
 		}
-
-		public async Task Test_ES_GetMatchingRentersFromOtherAgentsAsync()
+		
+		public async Task Test_AgentsWithMatchingRentersSearcher_GetAsync()
 		{
 			//Arrange
 			var accountDAL = new Mock<IAccountDAL>();
@@ -1668,6 +1673,6 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 
 		}
 
-
+		
 	}
 }
