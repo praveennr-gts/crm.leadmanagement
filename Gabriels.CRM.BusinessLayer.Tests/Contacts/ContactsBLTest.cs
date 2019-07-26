@@ -14,6 +14,7 @@ using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using Gabriels.CRM.BusinessLayer.ListingSearchFilters;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
+using Gabriels.CRM.DataAccessLayer.Entities.Account;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
@@ -1615,18 +1616,23 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 		public async Task Test_ES_GetMatchingRentersByAgentAsync()
 		{
 			//Arrange
-			var accountBL = new Mock<IAccountBL>();
+			var accountDAL = new Mock<IAccountDAL>();
 			var  matchingRentersByAgentResultsGetter = new Mock<IMatchingRentersByAgentResultsGetter>();
 			var contactsByContactIdsResultGetter = new Mock<IContactsByContactIdsResultGetter>();
 			var contactInfoByContactESInfoGetter = new Mock<IContactInfoByContactESInfoGetter>();
 
+			accountDAL.Setup(
+				dal => 
+					dal.GetApplicationUserInfoByIdAppUserAsync(It.IsAny<int>()))
+				.Returns(Task.FromResult<ApplicationUserInfo>(new ApplicationUserInfo()));
+
 			contactsByContactIdsResultGetter
 				.Setup(
 					getter =>
-					getter.GetAsync(It.IsAny<IEnumerable<int>>(), It.IsAny<IEnumerable<Expression<Func<ContactESInfo, object>>>>()))
+						getter.GetAsync(It.IsAny<IEnumerable<int>>(), It.IsAny<IEnumerable<Expression<Func<ContactESInfo, object>>>>()))
 				.Returns(Task.FromResult<IEnumerable<ContactESInfo>>(new List<ContactESInfo>()));
 
-			var matchingRentersByAgentSearcher = new MatchingRentersByAgentSearcher(matchingRentersByAgentResultsGetter.Object, accountBL.Object, contactsByContactIdsResultGetter.Object, contactInfoByContactESInfoGetter.Object);
+			var matchingRentersByAgentSearcher = new MatchingRentersByAgentSearcher(matchingRentersByAgentResultsGetter.Object, accountDAL.Object, contactsByContactIdsResultGetter.Object, contactInfoByContactESInfoGetter.Object);
 
 			//Act
 			var result = await matchingRentersByAgentSearcher.GetAsync(It.IsAny<int>(), It.IsAny<int>());
