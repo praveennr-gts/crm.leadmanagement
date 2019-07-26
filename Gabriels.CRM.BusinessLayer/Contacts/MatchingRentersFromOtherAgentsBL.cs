@@ -34,7 +34,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		public async Task<IEnumerable<AgentMatchingRenters>> GetMatchingRentersResultsFromOtherAgentsAsync(int idContact)
 		{
 			
-			var contactES = await _contactDetailsByIdContactGetter.GetRecordAsync(idContact, new List<Expression<Func<ContactESInfo, object>>> { contact => contact.Id, contact => contact.IdAccountGroup, contact => contact.IdAccount, contact => contact.IdAgent, contact => contact.Preference.Landlord });
+			var contactES = await _contactDetailsByIdContactGetter.GetAsync(idContact, new List<Expression<Func<ContactESInfo, object>>> { contact => contact.Id, contact => contact.IdAccountGroup, contact => contact.IdAccount, contact => contact.IdAgent, contact => contact.Preference.Landlord });
 
 			LandlordESInfo landlordESInfo = contactES?.Preference?.Landlord ?? new LandlordESInfo();
 
