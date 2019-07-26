@@ -4,6 +4,7 @@ using Gabriels.CRM.BusinessLayer.Contacts;
 using Gabriels.CRM.BusinessLayer.Contacts.Getters;
 using Gabriels.CRM.BusinessLayer.Contacts.Mappers.Metadata.Abstract;
 using Gabriels.CRM.BusinessLayer.Contacts.Processsors;
+using Gabriels.CRM.BusinessLayer.Contacts.Searchers;
 using Gabriels.CRM.BusinessLayer.DXServiceProxy;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Authorization;
@@ -25,6 +26,7 @@ using Moq;
 using NUnit.Framework;
 using System;
 using System.Collections.Generic;
+using System.Linq.Expressions;
 using System.Threading.Tasks;
 
 namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
@@ -1614,14 +1616,20 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 		{
 			//Arrange
 			var accountBL = new Mock<IAccountBL>();
-			var matchingContactsResultsGetter = new Mock<IMatchingRentersByAgentResultsGetter>();
-			var contactDetailsByIdContactResultGetter = new Mock<IContactDetailsByIdContactResultGetter>();
+			var  matchingRentersByAgentResultsGetter = new Mock<IMatchingRentersByAgentResultsGetter>();
+			var contactsByContactIdsResultGetter = new Mock<IContactsByContactIdsResultGetter>();
 			var contactInfoByContactESInfoGetter = new Mock<IContactInfoByContactESInfoGetter>();
 
-			var matchingContactsBL = new MatchingRentersByAgentBL(matchingContactsResultsGetter.Object, accountBL.Object, contactDetailsByIdContactResultGetter.Object, contactInfoByContactESInfoGetter.Object);
+			contactsByContactIdsResultGetter
+				.Setup(
+					getter =>
+					getter.GetAsync(It.IsAny<IEnumerable<int>>(), It.IsAny<IEnumerable<Expression<Func<ContactESInfo, object>>>>()))
+				.Returns(Task.FromResult<IEnumerable<ContactESInfo>>(new List<ContactESInfo>()));
+
+			var matchingRentersByAgentSearcher = new MatchingRentersByAgentSearcher(matchingRentersByAgentResultsGetter.Object, accountBL.Object, contactsByContactIdsResultGetter.Object, contactInfoByContactESInfoGetter.Object);
 
 			//Act
-			var result = await matchingContactsBL.GetMatchingRentersByAgentAsync(It.IsAny<int>(), It.IsAny<int>());
+			var result = await matchingRentersByAgentSearcher.GetAsync(It.IsAny<int>(), It.IsAny<int>());
 
 			//Assert
 			Assert.IsNotNull(result);

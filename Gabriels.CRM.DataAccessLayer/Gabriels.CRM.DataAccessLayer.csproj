@@ -186,7 +186,7 @@
     <Compile Include="Base\Configuration\Sql\SqlConfigurationProvider.cs" />
     <Compile Include="Contacts\ContactsAdminDAL.cs" />
     <Compile Include="Contacts\ContactsDAL.cs" />
-    <Compile Include="Contacts\Getters\ContactDetailsByIdContactResultGetter.cs" />
+    <Compile Include="Contacts\Getters\ContactsByContactIdsResultGetter.cs" />
     <Compile Include="Contacts\Getters\ContactDetailsQuickSearchResultsGetter.cs" />
     <Compile Include="Contacts\Getters\CustomerDetailsQuickSearchResultsGetter.cs" />
     <Compile Include="Contacts\Getters\LeadsDetailsQuickSearchResultsGetter.cs" />
