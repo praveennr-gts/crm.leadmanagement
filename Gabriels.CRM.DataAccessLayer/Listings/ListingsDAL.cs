@@ -18,6 +18,7 @@ using System.Linq;
 using Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Listing.Elements;
 using Gabriels.CRM.Common.Enums;
 using System.Text.RegularExpressions;
+using System.Collections;
 
 namespace Gabriels.CRM.DataAccessLayer.Listings
 {
@@ -296,7 +297,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 				var parking = filters["parking"] != null ? filters["parking"].ToString() : null;
 				if (!string.IsNullOrEmpty(parking))
 				{
-					queryContainer = queryContainer && _listingSearchFilterProvider.GetParkingTypesFilter(parking.Split(';').Select(l => l.Trim()).ToArray());
+					queryContainer = queryContainer && _listingSearchFilterProvider.GetParkingTypesFilter(parking.Split(',').Select(l => l.Trim()).ToArray());
 				}
 			}
 
@@ -314,7 +315,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 				var petPolicy = filters["petpolicy"] != null ? filters["petpolicy"].ToString() : null;
 				if (!string.IsNullOrEmpty(petPolicy))
 				{
-					queryContainer = queryContainer && _listingSearchFilterProvider.GetPetPoliciesFilter(petPolicy.Split(';').Select(l => l.Trim()).ToArray());
+					queryContainer = queryContainer && _listingSearchFilterProvider.GetPetPoliciesFilter(petPolicy.Split(',').Select(l => l.Trim()).ToArray());
 				}
 			}
 
@@ -324,7 +325,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 				var neighborhoods = filters["neighborhood"] != null ? filters["neighborhood"].ToString() : null;
 				if (!string.IsNullOrEmpty(neighborhoods))
 				{
-					queryContainer = queryContainer && _listingSearchFilterProvider.GetNeighborhoodsFilter(neighborhoods.Split(';').Select(l => l.Trim()).ToArray());
+					queryContainer = queryContainer && _listingSearchFilterProvider.GetNeighborhoodsFilter(neighborhoods.Split(',').Select(l => l.Trim()).ToArray());
 				}
 			}
 
@@ -333,7 +334,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 				var locations = filters["location"] != null ? filters["location"].ToString() : null;
 				if (!string.IsNullOrEmpty(locations))
 				{
-					queryContainer = queryContainer && _listingSearchFilterProvider.GetLocationsFilter(locations.Split(';').Select(l => l.Trim()).ToArray());
+					queryContainer = queryContainer && _listingSearchFilterProvider.GetLocationsFilter(locations.Split(',').Select(l => l.Trim()).ToArray());
 				}
 			}
 
@@ -342,7 +343,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 				var propertyType = filters["propertytype"] != null ? filters["propertytype"].ToString() : null;
 				if (!string.IsNullOrEmpty(propertyType))
 				{
-					queryContainer = queryContainer && _listingSearchFilterProvider.GetPropertyTypesFilter(propertyType.Split(';').Select(l => l.Trim()).ToArray());
+					queryContainer = queryContainer && _listingSearchFilterProvider.GetPropertyTypesFilter(propertyType.Split(',').Select(l => l.Trim()).ToArray());
 				}
 			}
 
@@ -351,7 +352,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 				var counties = filters["areas"] != null ? filters["areas"].ToString() : null;
 				if (!string.IsNullOrEmpty(counties))
 				{
-					queryContainer = queryContainer && _listingSearchFilterProvider.GetCountiesFilter(counties.Split(';').Select(l => l.Trim()).ToArray());
+					queryContainer = queryContainer && _listingSearchFilterProvider.GetCountiesFilter(counties.Split(',').Select(l => l.Trim()).ToArray());
 				}
 			}
 
@@ -389,11 +390,20 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 				queryContainer = queryContainer && _listingSearchFilterProvider.GetSqFeetFilter(sqFeetMin, sqFeetMax);
 			}
 
-			if (filters.ContainsKey("customfilters"))
+			if (filters.ContainsKey("customfilters") && filters["customfilters"] != null)
 			{
-				var customFiltersInt = Array.ConvertAll((int[])filters["customfilters"], Convert.ToInt32);
-				var customFilters = customFiltersInt.Where(val => Enum.IsDefined(typeof(CustomFilter), val)).Select(filter => (CustomFilter)filter);
-				queryContainer = queryContainer && _listingSearchFilterProvider.GetCustomFiltersFilter(customFilters);
+				var customFiltersString = filters["customfilters"].ToString();
+				if (!string.IsNullOrEmpty(customFiltersString))
+				{
+					var customFilters = customFiltersString.Split(',')
+										.Where(val =>
+										{
+											int value;
+											return int.TryParse(val, out value) && Enum.IsDefined(typeof(CustomFilter), value);
+										})
+										.Select(filter => (CustomFilter)Convert.ToInt32(filter));
+					queryContainer = queryContainer && _listingSearchFilterProvider.GetCustomFiltersFilter(customFilters);
+				}
 			}
 
 			if (filters.ContainsKey("beds"))
