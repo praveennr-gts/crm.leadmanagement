@@ -54,9 +54,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			var newrentersresult = await _matchingRentersFromOtherAgentsResultsGetter.GetAsync(contactES.IdAccountGroup, contactES.IdAccount, contactES.IdAgent, DateTime.Now.AddHours(-24), landlordESInfo);
 
 			var ids = allrentersresult.Keys.ToList().Select(a => a.Split('/').Last()).ToList();
+
 			var appUserLookup = await _accountDAL.GetApplicationUsersByIdAgentsAsync(ids);
-						
-			
 			
 			foreach (KeyValuePair<string, long?> kvp in allrentersresult)
 			{

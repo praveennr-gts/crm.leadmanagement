@@ -10,7 +10,7 @@ BEGIN
 END
 ELSE
 BEGIN
-	IF NOT EXISTS (SELECT * FROM Configuration_Website_Domains WHERE IdWebsite = 598 AND WebsiteUrl = 'bethwolff.crm-dev.gabriels.net')
+	IF NOT EXISTS (SELECT * FROM Configuration_Website_Domains WHERE IdWebsite = 598 AND WebsiteUrl = 'bethwolff.crm.gabriels.net')
 		INSERT INTO Configuration_Website_Domains (
 			IdWebsite
 			,WebsiteUrl

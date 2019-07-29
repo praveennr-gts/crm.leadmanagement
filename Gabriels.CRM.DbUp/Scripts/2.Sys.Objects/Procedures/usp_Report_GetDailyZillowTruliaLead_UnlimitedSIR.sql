@@ -40,7 +40,7 @@ BEGIN
 			ON a.IdContact=cp.IdContact and cp.[Primary]=1	
 		WHERE A.IdAccount = 4039 and B.IdLeadType in(30,35,36)	
 		AND CONVERT(DATE,A.DateCreated) = CONVERT(DATE,GETDATE()-1)
-		GROUP BY '<a target="_blank" href="http://unlimited.crm.gabriels.net/LeadDetail/'+CONVERT(VARCHAR(20),ISNULL(b.Idlead,''))+'">'+ISNULL(a.Name,'')+'</a>',
+		GROUP BY '<a target="_blank" href="http://unlimited.crm.gabriels.net/LeadDetail/'+CONVERT(VARCHAR(20),ISNULL(b.Idlead,''))+'">'+ISNULL(a.FirstName+' '+a.LastName,'')+'</a>',
 		ce.Email,cp.Phone,C.Name,D.ReferrerUrl 
 		
 		
@@ -170,6 +170,7 @@ BEGIN
 
 			
 END	
+
 
 GO
 

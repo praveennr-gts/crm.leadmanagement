@@ -69,6 +69,7 @@ BEGIN
 					@ValidationStatus IN (
 						0
 						,- 1
+						,-100
 						)
 					AND b.ValidationStatus = @ValidationStatus
 					)

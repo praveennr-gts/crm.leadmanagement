@@ -277,7 +277,6 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 								.Field(field => field.Date.DateAssigned)
 								.GreaterThanOrEquals(startAssignedServerDate.ToString(DateTimeFormats.ESDateFormatString))
 								.LessThanOrEquals(endAssignedServerDate.ToString(DateTimeFormats.ESDateFormatString))
-								
 							)
 						)
 					);
@@ -294,7 +293,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 								.DateRange(dr => dr
 									.Field(field => field.Date.LastActive)
 									.GreaterThanOrEquals(((DateTime)startLastActiveDate).ToString(DateTimeFormats.ESDateFormatString))
-									.LessThanOrEquals(endLastActiveDate.ToString(DateTimeFormats.ESDateFormatString))								
+									.LessThanOrEquals(endLastActiveDate.ToString(DateTimeFormats.ESDateFormatString))
 								)
 							)
 						)
