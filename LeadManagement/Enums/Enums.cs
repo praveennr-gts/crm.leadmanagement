@@ -438,7 +438,6 @@
 		RequestChange,
 		GetPropertyWebsiteThemes,
 		GetETeamMembers,
-		GetCityRealtyMembers, 
 		GetMatchingResidentialBuyersResultsByIdListing,
 		GetGTSConsultants,
 		CreateComingSoonPropertyWebsiteRequest,
