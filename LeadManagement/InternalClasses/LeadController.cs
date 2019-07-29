@@ -158,8 +158,7 @@ namespace Gabriels.CRM.LeadManagement
 											   new SqlParameter("@IdAgent", IdAgent),
 											   new SqlParameter("@IdAccount", IdAccount),
 											   new SqlParameter("@IdAccountGroup", IdAccountGroup),
-											   new SqlParameter("@TimeUnit", Mode),
-											   new SqlParameter("@LeadSatusKey", LeadStatusKey)
+											   new SqlParameter("@TimeUnit", Mode)
 											};
 
 
@@ -1162,37 +1161,6 @@ namespace Gabriels.CRM.LeadManagement
 
 			return result;
 
-		}
-		public static List<FollowUpLead> GetFollowUpLeads()
-		{
-			var currentUser = AuthenticationManager.CurrentUser;
-			int IdAccount = currentUser.IdAccount;
-			int IdAccountGroup = currentUser.IdAccountGroup;
-			string IdAgent = currentUser.IdAgent;
-
-
-			List<FollowUpLead> leads = new List<FollowUpLead>();
-			SqlParameter[] parameters = new SqlParameter[]
-										   {
-											   new SqlParameter("@IdAgent", IdAgent),
-											   new SqlParameter("@IdAccount", IdAccount),
-											   new SqlParameter("@IdAccountGroup", IdAccountGroup)
-										   };
-			try
-			{
-				DataSet followupLeads = DbHelperSQL.RunProcedure("usp_CRM_GetFollowUpLeadList", parameters, "FollowupLeads");
-				if (followupLeads != null)
-				{
-					leads.AddRange(from DataRow record in followupLeads.Tables[0].Rows select new FollowUpLead(record));
-				}
-
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(new CRMException(String.Format("CRM  Retrieving FollowupLeads for {0} Error ", IdAgent), ex));
-			}
-
-			return leads;
 		}
 
 		public static bool ForwardLead(int IdLead, string Email)

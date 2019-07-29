@@ -215,7 +215,7 @@ BEGIN
 
 	IF (@IdContact_Duplicate IS NOT NULL)
 	BEGIN
-		SELECT @IdContact_Duplicate AS IdContact
+		SELECT-1 AS IdContact
 			,'Duplicated Contact : ' + @FirstName+' '+@LastName + ' / ' + Email AS [Message]
 			,1 AS IsDuplicate
 		FROM @ContactEmails

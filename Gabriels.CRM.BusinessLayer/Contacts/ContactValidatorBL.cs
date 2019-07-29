@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using FluentValidation;
 using FluentValidation.Results;
@@ -36,29 +37,39 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				foreach (var fieldValidator in contactValidator.FieldValidators)
 				{
 					var validator = new InlineValidator<string>();
-					if (fieldValidator.Validator.IsRequired)
-					{
-						validator.RuleFor(s => s).NotNull().NotEmpty().WithMessage(string.Format("'{0}' is null or empty.", fieldValidator.FieldName))
-							.DependentRules(() => { validator.RuleFor(s => s).Matches(fieldValidator.Validator.RegExp).WithMessage(string.Format("{0} for '{1}'", fieldValidator.Validator.RegExpMessage, fieldValidator.FieldName)); });
-					}
-					else if (!string.IsNullOrEmpty(fieldValidator.Validator.RegExp))
-					{
-						validator.RuleFor(s => s).Matches(fieldValidator.Validator.RegExp).WithMessage(string.Format("{0} for '{1}'", fieldValidator.Validator.RegExpMessage, fieldValidator.FieldName));
-					}
-
+					var fieldValues = new List<string>();
 					if (fieldValidator.FieldName == "Email")
 					{
-						foreach (var contactEmail in contact.Emails)
+						foreach (var contactEmail in contact.Emails.Where(e => !string.IsNullOrEmpty(e.Email)))
 						{
-							validationResults.Add(validator.Validate(contactEmail.Email));
+							fieldValues.Add(contactEmail.Email);
 						}
 					}
 					else
 					{
-						validationResults.Add(validator.Validate(typeof(Contact).GetProperty(fieldValidator.FieldName).GetValue(contact).ToString()));
+						var value = typeof(Contact).GetProperty(fieldValidator.FieldName).GetValue(contact).ToString();
+						if (!string.IsNullOrEmpty(value))
+						{
+							fieldValues.Add(value);
+						}
 					}
 
+					validator.RuleFor(s => s)
+						.NotNull()
+						.NotEmpty()
+						.WithMessage(string.Format("'{0}' is null or empty.", fieldValidator.FieldName))
+						.When(n => fieldValidator.Validator.IsRequired)
+						.DependentRules(() => {
+							validator.RuleFor(s => s)
+								.Matches(fieldValidator.Validator.RegExp)
+								.WithMessage(string.Format("{0} for '{1}'", fieldValidator.Validator.RegExpMessage, fieldValidator.FieldName))
+								.When(r => fieldValues.Count > 0 && !string.IsNullOrEmpty(fieldValidator.Validator.RegExp));
+						});
 
+					foreach (var fieldValue in fieldValues)
+					{
+						validationResults.Add(validator.Validate(fieldValue));
+					}
 				}
 
 				return validationResults;
