@@ -50,14 +50,14 @@ BEGIN
 		[Rating] = a.Rating,
 		[Comments]  = a.[Message],
 		[Date Submitted] = a.DateSubmitted 
-	FROM [CRM].[dbo].Testimonial a WITH (NOLOCK)
-	INNER JOIN [CRM].[dbo].Deal b WITH (NOLOCK)
+	FROM [dbo].Testimonial a WITH (NOLOCK)
+	INNER JOIN [dbo].Deal b WITH (NOLOCK)
 	ON a.IdDeal = b.IdDeal
-	INNER JOIN [CRM].[dbo].Lead c WITH (NOLOCK)
+	INNER JOIN [dbo].Lead c WITH (NOLOCK)
 	ON b.IdLead = c.IdLead
-	INNER JOIN [CRM].[dbo].Contact d WITH (NOLOCK)
+	INNER JOIN [dbo].Contact d WITH (NOLOCK)
 	ON c.IdContact = d.IdContact
-	INNER JOIN [CRM].[dbo].RecordLookup RL WITH (NOLOCK)
+	INNER JOIN [dbo].RecordLookup RL WITH (NOLOCK)
 	ON b.IdListing = RL.IdRecord
 	WHERE b.IdAccountGroup = @IdAccountGroup
 	AND b.IdAccount = @IdAccount
