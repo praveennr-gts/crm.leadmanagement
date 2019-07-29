@@ -14,7 +14,8 @@ SELECT Idcontact
 	,IdAccount
 	,IdParentContact
 	,IdAgent
-	,FirstName+' '+LastName as Name
+	,FirstName
+	,LastName
 	,ExtraInfo
 	,DateCreated
 	,Active
