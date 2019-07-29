@@ -1,14 +1,8 @@
-INSERT INTO dbo.[RolePermissions] (
-	IdRole
-	,IdPermission
-	)
-SELECT R.IdRole
-	,P.IdPermission
+DELETE RP
 FROM dbo.Roles R
 INNER JOIN dbo.[Permissions] P ON P.[Key] = 'view-template'
-LEFT JOIN dbo.[RolePermissions] RP ON R.IdRole = RP.IdRole
+INNER JOIN dbo.[RolePermissions] RP ON R.IdRole = RP.IdRole
 	AND P.IdPermission = RP.IdPermission
 WHERE R.IdWebsite = 562
-	AND R.RoleName IN ('Default Agent')
-	AND RP.IdRole IS NULL
+	AND R.RoleName IN ('Default Agent')	
 GO
