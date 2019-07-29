@@ -111,6 +111,19 @@ BEGIN
 			,'has-city-realty-manager-behavior'
 			)
 		AND ACR.IdAppUserContext = @IdAppUserContext
+		
+	IF ISNULL(@IdAgent,'')<>'' AND ISNULL(@IdContacts,'')=''
+	Begin
+
+	SET @IdContacts = STUFF((
+						SELECT ',' + Convert(Varchar,IdContact)
+						FROM Contact With(NOLOCK)
+						Where IdAccountGroup=@IdAccountGroup AND IdAccount=@IdAccount
+						AND IdAgent=@IdAgent AND Active=1
+						FOR XML PATH('')
+						), 1, 1, '')
+
+	END
 
 	DECLARE @SQL NVARCHAR(MAX);
 	DECLARE @PARAMDEFINITION NVARCHAR(MAX);
@@ -176,7 +189,7 @@ BEGIN
 		ROW_NUMBER() OVER (ORDER BY '
 
 	IF (@OrderBy = 'Name')
-		SET @SQL = @SQL + 'a.[Name]'
+		SET @SQL = @SQL + 'a.[FirstName]+'' ''+a.[LastName]'
 	ELSE IF (@OrderBy = 'IdContactGroup')
 		SET @SQL = @SQL + 'b.[Name]'
 	ELSE IF (@OrderBy = 'Email')
@@ -269,7 +282,7 @@ BEGIN
 		SET @SQL = @SQL + 'AND (a.IdAgent = @IdAgent OR CSO.IdAppUser IS NOT NULL)'
 
 	IF (@SearchTerm IS NOT NULL)
-		SET @SQL = @SQL + ' AND ((ISNULL(a.name,'''') + ''^''+ ISNULL(cee.email,'''') + ''^'' + ISNULL(ca.Address1,'''') + ''^'' + ISNULL(ca.Address2,'''') + ''^'' + ISNULL(ca.City,'''') + ''^'' + ISNULL(ca.State,'''') + ''^'' + ISNULL(ca.Zip,'''') + ''^'' + ISNULL(ca.Country,'''') + ''^'' + ISNULL(cp.Phone,'''')  ) like ''%'' + @SearchTerm + ''%'')'
+		SET @SQL = @SQL + ' AND ((ISNULL(a.FirstName,'''')+'' ''+(ISNULL(a.FirstName,'''')+ ''^''+ ISNULL(cee.email,'''') + ''^'' + ISNULL(ca.Address1,'''') + ''^'' + ISNULL(ca.Address2,'''') + ''^'' + ISNULL(ca.City,'''') + ''^'' + ISNULL(ca.State,'''') + ''^'' + ISNULL(ca.Zip,'''') + ''^'' + ISNULL(ca.Country,'''') + ''^'' + ISNULL(cp.Phone,'''')  ) like ''%'' + @SearchTerm + ''%'')'
 
 
 	IF (@Tag IS NOT NULL)
@@ -330,7 +343,7 @@ BEGIN
 
 	
 	SELECT IdContact, IdParentContact
-		, CASE IdParentContact WHEN NULL THEN NULL ELSE (SELECT Name FROM Contact WHERE IdContact = CTEResults.IdParentContact) END AS ParentContactName
+		, CASE IdParentContact WHEN NULL THEN NULL ELSE (SELECT ISNULL(FirstName,'''')+''''+ISNULL(LastName,'''') FROM Contact WHERE IdContact = CTEResults.IdParentContact) END AS ParentContactName
 		, IdLead, IdAgent, IdAccount, IdAccountGroup, FirstName, LastName, Email, Phone, ExtraInfo, DateCreated, Tag
 		, CompanyName, EmployeeCount, Flag, ContactListingsCount, SavedListingsCount, SavedSearchesCount, ListingSearchesCount
 		, Address1, Address2, City, State, Zip, Country, IdWebsite, IdUser, DateLastActive as LastActive, IdLeadStatus, LeadStatusName, IdLeadType
