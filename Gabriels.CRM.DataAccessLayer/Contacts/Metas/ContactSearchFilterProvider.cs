@@ -484,6 +484,66 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 		}
 
 
+		public QueryContainer GetMatchedResidentialBuyerPreferenceFilter(BasePreferenceESInfo preferenceInfo)
+		{
+			if (preferenceInfo != null)
+			{
+				var matchBathrooms =
+					new QueryContainerDescriptor<ContactESInfo>()
+						.Nested(n => n
+							.Path(p => p.Preference.ResidentialBuyer)
+							.Query(q => q
+								.Range(dr => dr
+									.Field(field => field.Preference.ResidentialBuyer.Bathrooms)
+									.LessThanOrEquals(preferenceInfo.Bedrooms.HasValue ? preferenceInfo.Bathrooms.Value : 0)
+								)
+							)
+						);
+
+				var matchBedrooms =
+					new QueryContainerDescriptor<ContactESInfo>()
+							.Nested(n => n
+								.Path(p => p.Preference.ResidentialBuyer)
+								.Query(q => q
+									.Range(dr => dr
+										.Field(field => field.Preference.ResidentialBuyer.Bedrooms)
+										.LessThanOrEquals(preferenceInfo.Bedrooms.HasValue ? preferenceInfo.Bedrooms.Value : 0)
+									)
+								)
+							);
+
+				var minPrice = preferenceInfo.Price != null && preferenceInfo.Price.Min.HasValue ? Convert.ToDouble(preferenceInfo.Price.Min) : 0;
+				var maxPrice = preferenceInfo.Price != null && preferenceInfo.Price.Max.HasValue ? Convert.ToDouble(preferenceInfo.Price.Max) : 0;
+
+				var matchPrice =
+						new QueryContainerDescriptor<ContactESInfo>()
+							.Nested(n => n
+								.Path(p => p.Preference.Renter)
+								.Query(q => q
+									.Range(dr => dr
+										.Field(field => field.Preference.ResidentialBuyer.Price.Min)
+										.LessThanOrEquals(maxPrice)
+									)
+								)
+							)
+						&& new QueryContainerDescriptor<ContactESInfo>()
+							.Nested(n => n
+								.Path(p => p.Preference.Renter)
+								.Query(q => q
+									.Range(dr => dr
+										.Field(field => field.Preference.ResidentialBuyer.Price.Max)
+										.GreaterThanOrEquals(minPrice)
+									)
+								)
+							);
+
+				// how to match locations
+
+				return matchBathrooms && matchBedrooms && matchPrice;
+
+			}
+			return null;
+		}
 
 	}
 }

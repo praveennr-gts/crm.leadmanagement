@@ -96,6 +96,7 @@
     <Compile Include="Contacts\Getters\ICustomerDetailsQuickSearchResultsGetter.cs" />
     <Compile Include="Contacts\Getters\ILeadsDetailsQuickSearchResultsGetter.cs" />
     <Compile Include="Contacts\Getters\IMatchingRentersFromOtherAgentsResultsGetter.cs" />
+    <Compile Include="Contacts\Getters\IMatchingResidentialBuyersByAgentResultsGetter.cs" />
     <Compile Include="Contacts\Getters\ITagsContactsCountGetter.cs" />
     <Compile Include="Contacts\Getters\ILeadSuggestResultGetter.cs" />
     <Compile Include="Contacts\Getters\IMatchingRentersByAgentResultsGetter.cs" />
