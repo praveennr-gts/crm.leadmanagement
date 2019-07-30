@@ -80,6 +80,9 @@
     <Reference Include="FluentValidation, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7de548da2fbae0f0, processorArchitecture=MSIL">
       <HintPath>..\packages\FluentValidation.8.4.0\lib\net45\FluentValidation.dll</HintPath>
     </Reference>
+    <Reference Include="Elasticsearch.Net, Version=6.0.0.0, Culture=neutral, PublicKeyToken=96c599bbe3e70f5d, processorArchitecture=MSIL">
+      <HintPath>..\packages\Elasticsearch.Net.6.1.0\lib\net45\Elasticsearch.Net.dll</HintPath>
+    </Reference>
     <Reference Include="HtmlAgilityPack, Version=1.8.14.0, Culture=neutral, PublicKeyToken=bd319b19eaf3b43a, processorArchitecture=MSIL">
       <HintPath>..\packages\HtmlAgilityPack.1.8.14\lib\Net45\HtmlAgilityPack.dll</HintPath>
     </Reference>
@@ -146,6 +149,8 @@
     <Compile Include="Contacts\Getters\IContactInfoByContactESInfoGetter.cs" />
     <Compile Include="Contacts\Getters\IContactESInfoByContactInfoGetter.cs" />
     <Compile Include="Contacts\IContactValidatorBL.cs" />
+    <Compile Include="Contacts\Searchers\IMatchingRentersByAgentSearcher.cs" />
+    <Compile Include="Contacts\Searchers\IAgentsWithMatchingRentersSearcher.cs" />
     <Compile Include="Contacts\ILeadSuggestBL.cs" />
     <Compile Include="Contacts\LeadSuggestBL.cs" />
     <Compile Include="Contacts\Mappers\ContactESInfoToContactInfoMapperProfile.cs" />
@@ -181,6 +186,8 @@
     <Compile Include="Contacts\Mappers\Metadata\Abstract\IContactPurchaseTypeMetadataMapper.cs" />
     <Compile Include="ConfigurationProviders\Endeca\EndecaConfigurationProvider.cs" />
     <Compile Include="ConfigurationProviders\Endeca\IEndecaConfigurationProvider.cs" />
+    <Compile Include="Contacts\Searchers\MatchingRentersByAgentSearcher.cs" />
+    <Compile Include="Contacts\Searchers\AgentsWithMatchingRentersSearcher.cs" />
     <Compile Include="Contacts\Processsors\ContactCollectionConsultantProcessor.cs" />
     <Compile Include="Contacts\Processsors\ContactCollectionCompanyInfoProcessor.cs" />
     <Compile Include="Contacts\Processsors\ContactCollectionParentContactProcessor.cs" />
