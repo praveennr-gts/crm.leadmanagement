@@ -9,6 +9,7 @@ using Gabriels.CRM.BusinessLayer.Entities.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Entities.Listings;
+using Gabriels.CRM.Common.Utilities;
 using Gabriels.CRM.DataAccessLayer.Entities.Calendar;
 using Gabriels.CRM.DataAccessLayer.Entities.Campaigns;
 using Gabriels.CRM.DataAccessLayer.Entities.Configuration;
@@ -207,6 +208,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 			CreateMap<ContactESInfo, LeadSuggestResult>()
 				.ForMember(dst => dst.IdContact, map => map.MapFrom(src => src.Id))
 				.ForMember(dst => dst.IdLead, map => map.ResolveUsing(src => src.IdLead))
+				.ForMember(dst => dst.Name, map => map.MapFrom(src => !(String.IsNullOrEmpty(src.FirstName) && String.IsNullOrEmpty(src.LastName)) ? StringFormatters.JoinStrings(new[] { src.FirstName, src.LastName }) : String.Empty))
 				.ForMember(dst => dst.IdAgent, map => map.ResolveUsing(src => !String.IsNullOrEmpty(src.IdAgent) ? src.IdAgent : ""))
 				.ForMember(dst => dst.AgentName, map => map.ResolveUsing(src => !String.IsNullOrEmpty(src.AgentName) ? src.AgentName : ""))
 				.ForMember(dst => dst.Email, map => map.ResolveUsing(src => src.Emails != null && src.Emails.FirstOrDefault(item => item.IsPrimary) != null ? src.Emails.FirstOrDefault(item => item.IsPrimary).Email : null));
