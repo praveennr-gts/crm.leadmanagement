@@ -869,7 +869,7 @@ namespace LeadManagement.Includes.ajax
 						}
 					case PageAction.GetOwnMatchingRentersResults:
 						{
-							var results = await ContactsBL.GetOwnMatchingRentersResultsAsync(ActionParameters.GetInt("idContact"));
+							var results =  await MatchingRentersByAgentSearcher.GetAsync(ActionParameters.GetInt("idContact"));
 
 							actionResult = new ProcessActionResult
 							{
