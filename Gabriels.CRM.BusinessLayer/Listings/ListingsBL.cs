@@ -296,9 +296,12 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			}
 			else if (filters.ContainsKey("channel"))
 			{
-				var channel = filters["channel"].ToString() == "sales" ? MetaTypeValue.Sales : MetaTypeValue.Rentals;
-				filters.Remove("channel");
-				filters.Add("channel", channel);
+				var channel = filters["channel"].ToString();
+				if (!string.IsNullOrEmpty(channel))
+				{
+					filters.Remove("channel");
+					filters.Add("channel", channel == "sales" ? MetaTypeValue.Sales : MetaTypeValue.Rentals);
+				}
 			}
 
 			string orderBy = null;

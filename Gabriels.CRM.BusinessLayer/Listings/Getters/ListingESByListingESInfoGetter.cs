@@ -51,55 +51,60 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Getters
 			{
 				DateTime? openHouseDateFrom = null;
 				DateTime? openHouseDateTo = null;
+				var openHouseList = new List<string>();
 				for (var i = 0; i < 4; i++)
 				{
-					openHouseDateFrom = _timeZoneBL.ConvertToLocalDateTime(listingES.OpenHousesFrom[i], user.UTCOffsetMinutes);
-					openHouseDateTo = listingES.OpenHousesTo != null && listingES.OpenHousesTo.Length > i ? _timeZoneBL.ConvertToLocalDateTime(listingES.OpenHousesTo[i], user.UTCOffsetMinutes) : null;
-					if (i == 0)
+					if (listingES.OpenHousesFrom != null && listingES.OpenHousesFrom.Length > i)
 					{
-						listingES.OpenHouseDate = _timeZoneBL.ConvertDateTimeToString(openHouseDateFrom, DateFormat);
-						listingES.OpenHouseTime = _timeZoneBL.ConvertDateTimeToString(openHouseDateFrom, TimeFormat);
-						if (openHouseDateTo != null)
+						openHouseDateFrom = _timeZoneBL.ConvertToLocalDateTime(listingES.OpenHousesFrom[i], user.UTCOffsetMinutes);
+						openHouseDateTo = listingES.OpenHousesTo != null && listingES.OpenHousesTo.Length > i ? _timeZoneBL.ConvertToLocalDateTime(listingES.OpenHousesTo[i], user.UTCOffsetMinutes) : null;
+						if (i == 0)
 						{
-							listingES.OpenHouseTime += "-" + _timeZoneBL.ConvertDateTimeToString(openHouseDateTo, TimeFormat);
-						}
+							listingES.OpenHouseDate = _timeZoneBL.ConvertDateTimeToString(openHouseDateFrom, DateFormat);
+							listingES.OpenHouseTime = _timeZoneBL.ConvertDateTimeToString(openHouseDateFrom, TimeFormat);
+							if (openHouseDateTo != null)
+							{
+								listingES.OpenHouseTime += "-" + _timeZoneBL.ConvertDateTimeToString(openHouseDateTo, TimeFormat);
+							}
 
-						listingES.OpenHouse[i] = listingES.OpenHouseDate + " " + listingES.OpenHouseTime;
-					}
-					if (i == 1)
-					{
-						listingES.OpenHouseDate2 = _timeZoneBL.ConvertDateTimeToString(openHouseDateFrom, DateFormat);
-						listingES.OpenHouseTime2 = _timeZoneBL.ConvertDateTimeToString(openHouseDateFrom, TimeFormat);
-						if (openHouseDateTo != null)
+							openHouseList.Add(listingES.OpenHouseDate + " " + listingES.OpenHouseTime);
+						}
+						if (i == 1)
 						{
-							listingES.OpenHouseTime2 += "-" + _timeZoneBL.ConvertDateTimeToString(openHouseDateTo, TimeFormat);
-						}
+							listingES.OpenHouseDate2 = _timeZoneBL.ConvertDateTimeToString(openHouseDateFrom, DateFormat);
+							listingES.OpenHouseTime2 = _timeZoneBL.ConvertDateTimeToString(openHouseDateFrom, TimeFormat);
+							if (openHouseDateTo != null)
+							{
+								listingES.OpenHouseTime2 += "-" + _timeZoneBL.ConvertDateTimeToString(openHouseDateTo, TimeFormat);
+							}
 
-						listingES.OpenHouse[i] = listingES.OpenHouseDate2 + " " + listingES.OpenHouseTime2;
-					}
-					if (i == 2)
-					{
-						listingES.OpenHouseDate3 = _timeZoneBL.ConvertDateTimeToString(openHouseDateFrom, DateFormat);
-						listingES.OpenHouseTime3 = _timeZoneBL.ConvertDateTimeToString(openHouseDateFrom, TimeFormat);
-						if (openHouseDateTo != null)
+							openHouseList.Add(listingES.OpenHouseDate2 + " " + listingES.OpenHouseTime2);
+						}
+						if (i == 2)
 						{
-							listingES.OpenHouseTime3 += "-" + _timeZoneBL.ConvertDateTimeToString(openHouseDateTo, TimeFormat);
-						}
+							listingES.OpenHouseDate3 = _timeZoneBL.ConvertDateTimeToString(openHouseDateFrom, DateFormat);
+							listingES.OpenHouseTime3 = _timeZoneBL.ConvertDateTimeToString(openHouseDateFrom, TimeFormat);
+							if (openHouseDateTo != null)
+							{
+								listingES.OpenHouseTime3 += "-" + _timeZoneBL.ConvertDateTimeToString(openHouseDateTo, TimeFormat);
+							}
 
-						listingES.OpenHouse[i] = listingES.OpenHouseDate3 + " " + listingES.OpenHouseTime3;
-					}
-					if (i == 3)
-					{
-						listingES.OpenHouseDate4 = _timeZoneBL.ConvertDateTimeToString(openHouseDateFrom, DateFormat);
-						listingES.OpenHouseTime4 = _timeZoneBL.ConvertDateTimeToString(openHouseDateFrom, TimeFormat);
-						if (openHouseDateTo != null)
+							openHouseList.Add(listingES.OpenHouseDate3 + " " + listingES.OpenHouseTime3);
+						}
+						if (i == 3)
 						{
-							listingES.OpenHouseTime4 += "-" + _timeZoneBL.ConvertDateTimeToString(openHouseDateTo, TimeFormat);
-						}
+							listingES.OpenHouseDate4 = _timeZoneBL.ConvertDateTimeToString(openHouseDateFrom, DateFormat);
+							listingES.OpenHouseTime4 = _timeZoneBL.ConvertDateTimeToString(openHouseDateFrom, TimeFormat);
+							if (openHouseDateTo != null)
+							{
+								listingES.OpenHouseTime4 += "-" + _timeZoneBL.ConvertDateTimeToString(openHouseDateTo, TimeFormat);
+							}
 
-						listingES.OpenHouse[i] = listingES.OpenHouseDate4 + " " + listingES.OpenHouseTime4;
+							openHouseList.Add(listingES.OpenHouseDate4 + " " + listingES.OpenHouseTime4);
+						}
 					}
 				}
+				listingES.OpenHouse = openHouseList.ToArray();
 			}
 
 			if (string.IsNullOrEmpty(listingES.Price))
