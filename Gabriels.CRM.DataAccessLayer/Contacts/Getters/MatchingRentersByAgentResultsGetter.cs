@@ -37,17 +37,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 			var queryContainer = accountFilter && matchingRenterPreference;
 
 			var searchDescriptor = new SearchDescriptor<ContactESInfo>()
-									.Source(s => s
-											.Includes(i => i
-												.Fields(
-													f => f.Id,
-													f => f.FirstName,
-													f => f.LastName,
-													f => f.Emails
-												)
-											)
-										)
-									.Query(query => queryContainer);
+										.Query(query => queryContainer);
 
 			var elasticClient = _elasticSearchClientProvider.GetClient();
 

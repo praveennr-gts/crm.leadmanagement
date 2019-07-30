@@ -75,6 +75,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 
 			var contactInfoCollection = await Task.WhenAll(contacts.ToList().ConvertAll(async item => await _contactInfoByContactESInfoGetter.GetRecordAsync(item)));
 
+
 			var result = Mapper.Map<IEnumerable<Contact>>(contactInfoCollection);
 
 			return result;
