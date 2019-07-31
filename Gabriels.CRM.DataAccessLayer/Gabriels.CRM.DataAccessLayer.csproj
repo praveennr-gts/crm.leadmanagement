@@ -186,11 +186,13 @@
     <Compile Include="Base\Configuration\Sql\SqlConfigurationProvider.cs" />
     <Compile Include="Contacts\ContactsAdminDAL.cs" />
     <Compile Include="Contacts\ContactsDAL.cs" />
+    <Compile Include="Contacts\Getters\ContactsByContactIdsResultGetter.cs" />
     <Compile Include="Contacts\Getters\ContactDetailsQuickSearchResultsGetter.cs" />
     <Compile Include="Contacts\Getters\CustomerDetailsQuickSearchResultsGetter.cs" />
     <Compile Include="Contacts\Getters\LeadsDetailsQuickSearchResultsGetter.cs" />
     <Compile Include="Contacts\Getters\TagsContactsCountGetter.cs" />
     <Compile Include="Contacts\Getters\LeadSuggestResultGetter.cs" />
+    <Compile Include="Contacts\Getters\MatchingRentersByAgentResultsGetter.cs" />
     <Compile Include="Contacts\Metas\CompanyLeadFlagProvider.cs" />
     <Compile Include="Contacts\Metas\ContactSearchFilterProvider.cs" />
     <Compile Include="Contacts\Metas\ContactSortFieldProvider.cs" />
