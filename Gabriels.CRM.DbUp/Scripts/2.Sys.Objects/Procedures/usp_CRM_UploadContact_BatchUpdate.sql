@@ -85,7 +85,7 @@ BEGIN
 
 		UPDATE Contact
 		SET FirstName = ISNULL(@FirstName,FirstName)
-			,LastName = ISNULL(@FirstName,LastName)
+			,LastName = ISNULL(@LastName,LastName)
 			,Consultant = @Consultant
 			,SubscribedToEmails = ISNULL(@SubscribedToEmails, SubscribedToEmails)
 		WHERE IdContact = @IdContact
