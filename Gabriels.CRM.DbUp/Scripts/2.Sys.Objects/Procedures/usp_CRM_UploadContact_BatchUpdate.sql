@@ -9,7 +9,8 @@ IF OBJECT_ID('usp_CRM_UploadContact_BatchUpdate') IS NOT NULL
 GO
 
 CREATE PROCEDURE [dbo].[usp_CRM_UploadContact_BatchUpdate] @IdContact INT
-	,@Name NVARCHAR(100)
+	,@FirstName NVARCHAR(100)
+	,@LastName NVARCHAR(100)
 	,@Tag VARCHAR(MAX) = ''
 	,@ContactEmails ContactEmailTVP READONLY
 	,@ContactPhones ContactPhoneTVP READONLY
@@ -51,7 +52,8 @@ BEGIN
 			,IdAgent
 			,IdAccount
 			,IdAccountGroup
-			,NAME
+			,FirstName
+			,LastName
 			,ExtraInfo
 			,DateCreated
 			,Active
@@ -67,7 +69,8 @@ BEGIN
 			,IdAgent
 			,IdAccount
 			,IdAccountGroup
-			,NAME
+			,FirstName
+			,LastName
 			,ExtraInfo
 			,DateCreated
 			,Active
@@ -81,7 +84,8 @@ BEGIN
 		WHERE IdContact = @IdContact
 
 		UPDATE Contact
-		SET NAME = @Name
+		SET FirstName = ISNULL(@FirstName,FirstName)
+			,LastName = ISNULL(@LastName,LastName)
 			,Consultant = @Consultant
 			,SubscribedToEmails = ISNULL(@SubscribedToEmails, SubscribedToEmails)
 		WHERE IdContact = @IdContact
@@ -403,9 +407,10 @@ BEGIN
 					), 1, 1, '') AS Tags
 	END
 END
-
 GO
 
 GRANT EXEC
 	ON [dbo].usp_CRM_UploadContact_BatchUpdate
 	TO [crm]
+
+

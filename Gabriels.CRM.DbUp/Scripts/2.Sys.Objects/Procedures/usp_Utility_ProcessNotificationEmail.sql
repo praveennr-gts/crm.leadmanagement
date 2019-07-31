@@ -24,7 +24,7 @@ BEGIN
 			,AgentName = LTRIM(RTRIM(ISNULL(c.AgentNameFirst, '') + ' ' + ISNULL(c.AgentNameLast, '')))
 			,AgentPhonePrimary = c.AgentPhonePrimary
 			,AgentPhoneOffice = c.AgentPhoneOffice
-			,ShowingAgent_AgentName = d.NAME
+			,ShowingAgent_AgentName = ISNULL(d.Firstname,'')+' '+ISNULL(d.LastName,'')
 			,ShowingAgent_AgentEmail = ce.Email
 			,ShowingAgent_AgentPhonePrimary = cp.Phone
 			,ShowingAgent_ExtraInfo = d.ExtraInfo
@@ -80,7 +80,7 @@ BEGIN
 			,AgentPhonePrimary = c.AgentPhonePrimary
 			,AgentPhoneOffice = c.AgentPhoneOffice
 			,AgentPhoto = c.AgentPhoto
-			,ShowingAgent_AgentName = d.NAME
+			,ShowingAgent_AgentName = ISNULL(d.Firstname,'')+' '+ISNULL(d.LastName,'')
 			,ShowingAgent_AgentEmail = ce.Email
 			,ShowingAgent_AgentPhonePrimary = cp.Phone
 			,ShowingAgent_ExtraInfo = d.ExtraInfo
@@ -134,7 +134,7 @@ BEGIN
 			,AgentPhonePrimary = c.AgentPhonePrimary
 			,AgentPhoneOffice = c.AgentPhoneOffice
 			,AgentPhoto = c.AgentPhoto
-			,ShowingAgent_AgentName = d.NAME
+			,ShowingAgent_AgentName = ISNULL(d.Firstname,'')+' '+ISNULL(d.LastName,'')
 			,ShowingAgent_AgentEmail = ce.Email
 			,ShowingAgent_AgentPhonePrimary = cp.Phone
 			,ShowingAgent_ExtraInfo = d.ExtraInfo
@@ -200,7 +200,7 @@ BEGIN
 			,IdUser = b.IdUser
 			,LeadStatus = f.NAME
 			,LeadType = e.NAME
-			,ContactName = c.NAME
+			,ContactName = ISNULL(c.Firstname,'')+' '+ISNULL(c.LastName,'')
 			,ContactEmail = ce.Email
 			,ContactPhone = cp.Phone
 			,ContactTag = STUFF((
@@ -301,7 +301,7 @@ BEGIN
 			,LeadStatus = f.NAME
 			,LeadType = e.NAME
 			,LeadDateLastActive = b.DateLastActive
-			,ContactName = c.NAME
+			,ContactName = ISNULL(c.Firstname,'')+' '+ISNULL(c.LastName,'')
 			,ContactEmail = ce.Email
 			,ContactPhone = cp.Phone
 			,ContactTag = STUFF((

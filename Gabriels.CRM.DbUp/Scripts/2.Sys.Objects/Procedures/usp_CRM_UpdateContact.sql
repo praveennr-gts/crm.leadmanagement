@@ -10,7 +10,8 @@ GO
 
 CREATE PROCEDURE [dbo].[usp_CRM_UpdateContact] @IdContact INT
 	,@SubscribedToEmails BIT = NULL
-	,@Name NVARCHAR(100) = NULL
+	,@FirstName NVARCHAR(100) = NULL
+	,@LastName NVARCHAR(100) = NULL
 	,@ExtraInfo VARCHAR(MAX) = NULL
 	,@ContactTags ContactTagTVP READONLY
 	,@Active BIT = 1
@@ -136,31 +137,29 @@ BEGIN
 		,@IdContact_Duplicate INT = NULL
 		,@IdLeadStatusDefault INT = NULL
 		,@IdLeadTypeDefault INT = NULL
-		,@IdWebsite_Status INT = 0 
-		
-	
-	IF EXISTS (
-		SELECT TOP 1 1
-		FROM dbo.Configuration_LeadStatus WITH (NOLOCK)
-		WHERE IdWebsite = @IdWebsite
-		)
-	SET @IdWebsite_Status = @IdWebsite
 
 	SELECT @IdLeadStatusDefault = IdLeadStatus
-	FROM Configuration_LeadStatus WITH(NOLOCK)
-	WHERE [Name] = 'New' AND IdWebsite = @IdWebsite_Status
+	FROM LeadStatus
+	WHERE [Name] = 'New'
 
 	SELECT @IdLeadTypeDefault = IdLeadType
-	FROM LeadType WITH(NOLOCK)
+	FROM LeadType
 	WHERE [Key] = 'web'
 
 	SELECT @Idlead = IdLead
 	FROM dbo.Lead WITH (NOLOCK)
 	WHERE IdContact = @IdContact
 
-	IF @Name IS NULL
+	IF @FirstName IS NULL
 	BEGIN
-		SELECT @Name = NAME
+		SELECT @FirstName = FirstName
+		FROM dbo.Contact WITH (NOLOCK)
+		WHERE IdContact = @IdContact
+	END
+	
+	IF @LastName IS NULL
+	BEGIN
+		SELECT @LastName = LastName
 		FROM dbo.Contact WITH (NOLOCK)
 		WHERE IdContact = @IdContact
 	END
@@ -206,7 +205,8 @@ BEGIN
 				)
 			OR c.[Action] IS NULL
 			)
-	WHERE ISNULL([Name], '') = ISNULL(@Name, '')
+	WHERE ISNULL([FirstName], '') = ISNULL(@FirstName, '')
+		AND ISNULL([LastName], '') = ISNULL(@LastName, '')
 		AND a.IdAccount = ISNULL(@IdAgentAccount, @IdAccount)
 		AND a.IdAccountGroup = @IdAccountGroup
 		AND ISNULL(a.IdAgent, '') = ISNULL(@IdAgent, '')
@@ -215,8 +215,8 @@ BEGIN
 
 	IF (@IdContact_Duplicate IS NOT NULL)
 	BEGIN
-		SELECT @IdContact_Duplicate AS IdContact
-			,'Duplicated Contact : ' + @Name + ' / ' + Email AS [Message]
+		SELECT-1 AS IdContact
+			,'Duplicated Contact : ' + @FirstName+' '+@LastName + ' / ' + Email AS [Message]
 			,1 AS IsDuplicate
 		FROM @ContactEmails
 		WHERE [Primary] = 1
@@ -315,7 +315,7 @@ BEGIN
 							AND dbo.udf_IsUserAuthorized(IdAppUser, 'view-calendar') = 1
 							AND Active = 'Y'
 
-					SET @EventName = ISNULL(@Name, '') + ' Birthday'
+					SET @EventName = ISNULL(@FirstName+' '+@LastName, '') + ' Birthday'
 
 					EXEC usp_CRM_CreateCalendarEvent @IdAccountGroup = @IdAccountGroup
 						,@IdAccount = @IdAccount
@@ -398,7 +398,7 @@ BEGIN
 							AND dbo.udf_IsUserAuthorized(IdAppUser, 'view-calendar') = 1
 							AND Active = 'Y'
 
-					SET @EventName = ISNULL(@Name, '') + ' Anniversary'
+					SET @EventName = ISNULL(@FirstName+' '+@LastName, '') + ' Anniversary'
 
 					EXEC usp_CRM_CreateCalendarEvent @IdAccountGroup = @IdAccountGroup
 						,@IdAccount = @IdAccount
@@ -483,10 +483,10 @@ BEGIN
 
 					SET @EventName = CASE 
 							WHEN @IdPurchaseType = 1
-								THEN ISNULL(@Name, '') + ' Home Purchase Date for "Home" purchase type'
+								THEN ISNULL(@FirstName+' '+@LastName, '') + ' Home Purchase Date for "Home" purchase type'
 							WHEN @IdPurchaseType = 2
-								THEN ISNULL(@Name, '') + ' Lease/Rent Date for "Lease/Rent" purchase type'
-							ELSE @Name + ' Purchase Date'
+								THEN ISNULL(@FirstName+' '+@LastName, '') + ' Lease/Rent Date for "Lease/Rent" purchase type'
+							ELSE @FirstName+' '+@LastName + ' Purchase Date'
 							END
 
 					EXEC usp_CRM_CreateCalendarEvent @IdAccountGroup = @IdAccountGroup
@@ -544,7 +544,8 @@ BEGIN
 			-- Update Contact			--------------------------------------
 			UPDATE dbo.Contact
 			SET IdAccount = ISNULL(@IdAgentAccount, @IdAccount)
-				,NAME = COALESCE(@Name, NAME, '')
+				,FirstName = COALESCE(@FirstName, FirstName, '')
+				,LastName = COALESCE(@LastName, LastName, '')
 				,SubscribedToEmails = ISNULL(@SubscribedToEmails, SubscribedToEmails)
 				,ExtraInfo = ISNULL(@ExtraInfo, ExtraInfo)
 				,Active = ISNULL(@Active, Active)
@@ -1725,8 +1726,8 @@ BEGIN
 					,@IdCampaign INT
 
 				SELECT @LeadStatusName = NAME
-				FROM dbo.Configuration_LeadStatus WITH(NOLOCK)
-				WHERE IdLeadStatus = @IdLeadStatus AND IdWebsite = @IdWebsite_Status
+				FROM dbo.LeadStatus
+				WHERE IdLeadStatus = @IdLeadStatus
 
 				EXEC usp_CRM_AppendLeadActivity @IdLead = @IdLead
 					,@IdLeadContact = @IdContact
@@ -1756,7 +1757,7 @@ BEGIN
 					,@IdAppUserConsultant = @IdAppUserConsultant
 
 			SELECT @IdContact AS IdContact
-				,'Updated Contact : ' + @Name + ' / ' + ISNULL(Email, '') AS [Message]
+				,'Updated Contact : ' + @FirstName+' '+@LastName + ' / ' + ISNULL(Email, '') AS [Message]
 				,0 AS IsDuplicate
 			FROM @ContactEmails
 			WHERE [Primary] = 1
@@ -1788,6 +1789,7 @@ BEGIN
 		END CATCH
 	END
 END
+
 GO
 
 GRANT EXEC

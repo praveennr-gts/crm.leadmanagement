@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
+using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 using Nest;
 
 namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
@@ -46,5 +47,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 		QueryContainer GetFieldFilter(string name, object value, bool checkIsPrimary = false, bool exactMatch = true);
 
 		QueryContainer GetIsLeadFilter();
+
+		QueryContainer GetMatchedRenterPreferenceFilter(BasePreferenceESInfo preferenceInfo);
 	}
 }

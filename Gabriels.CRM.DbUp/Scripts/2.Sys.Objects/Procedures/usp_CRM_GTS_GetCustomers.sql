@@ -8,15 +8,16 @@ IF OBJECT_ID('usp_CRM_GTS_GetCustomers') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GTS_GetCustomers
 GO
 
-CREATE PROCEDURE usp_CRM_GTS_GetCustomers
+CREATE PROCEDURE [dbo].[usp_CRM_GTS_GetCustomers]
 AS
 BEGIN
 	SELECT a.IdContact
-		,a.NAME
+		,ISNULL(a.FirstName,'')+' '+ISNULL(a.LastName,'') as Name
 	FROM Contact a
 	INNER JOIN Lead b ON a.IdContact = b.IdContact
 	WHERE b.IdLeadStatus = 1000
 END
+
 GO
 
 GRANT EXEC

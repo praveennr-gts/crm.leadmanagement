@@ -1,4 +1,6 @@
-﻿using System.Globalization;
+﻿using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
 
 namespace Gabriels.CRM.Common.Utilities
 {
@@ -15,6 +17,11 @@ namespace Gabriels.CRM.Common.Utilities
 			};
 
 			return price.ToString("C", numberFormatInfo);
+		}
+
+		public static string JoinStrings(IEnumerable<string> strings)
+		{
+			return string.Join(" ", strings.Where(s => !string.IsNullOrEmpty(s)));
 		}
 	}
 }

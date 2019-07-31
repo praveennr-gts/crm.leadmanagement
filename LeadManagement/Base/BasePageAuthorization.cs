@@ -18,7 +18,6 @@ namespace Gabriels.CRM.LeadManagement
 			{ new Tuple<Type, PageAction>(typeof(DealManager), PageAction.GetLeadDeals), new List<string> { PermissionKey.ViewLead } },
 
 			//Business Documents
-			{ new Tuple<Type, PageAction>(typeof(ListingDocuments), PageAction.AddListingDocument), new List<string> { PermissionKey.UploadDocuments } },
 			{ new Tuple<Type, PageAction>(typeof(ListingDocuments), PageAction.DeleteListingDocument), new List<string> { PermissionKey.DeletePrintListingTemplate } },
 	
 			//Business Reports

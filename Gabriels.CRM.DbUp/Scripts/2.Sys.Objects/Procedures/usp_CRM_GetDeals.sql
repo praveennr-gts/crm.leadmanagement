@@ -9,7 +9,6 @@ IF OBJECT_ID('usp_CRM_GetDeals') IS NOT NULL
 GO
 
 CREATE PROCEDURE [dbo].[usp_CRM_GetDeals] @IdAppuser INT
-	,@IdAgent VARCHAR(50) = NULL
 	,@RecordsFrom INT = 0
 	,@RecordsTo INT = NULL
 	,@SearchTerm VARCHAR(128) = NULL
@@ -25,22 +24,37 @@ BEGIN
 	DECLARE @IdAccountGroup INT
 		,@IdAccount INT
 		,@ChildRole NVARCHAR(50) = NULL
+		,@IdAgent VARCHAR(50) = NULL
 
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = IdAccount
 	FROM AppUser_Contexts WITH (NOLOCK)
 	WHERE IdAppuser = @IdAppuser
 
+	SELECT @IdAgent = AU.IdRecord
+	FROM Appuser AU WITH (NOLOCK)
+	INNER JOIN Cache_Agent CA WITH (NOLOCK) ON AU.IdRecord = CA.IdAgent
+		AND AU.IdAccountGroup = CA.IdAccountGroup
+	WHERE AU.IdAppuser = @IdAppuser
+
 	DECLARE @TeamAgents TABLE (IdAgent NVARCHAR(50))
 
 	SELECT @ChildRole = CASE 
-			WHEN dbo.udf_IsUserAuthorized(@IdAppUser, 'has-clearing-center-manager-behavior') = 1
+			WHEN R.RoleName = 'Clearing Center Manager'
 				THEN 'Clearing Center Consultant'
-			ELSE CASE 
-					WHEN dbo.udf_IsUserAuthorized(@IdAppUser, 'has-city-realty-manager-behavior') = 1
-						THEN 'City Realty Consultant'
-					END
+			WHEN R.RoleName = 'City Realty Manager'
+				THEN 'City Realty Consultant'
 			END
+	FROM AppUser_Contexts AC
+	INNER JOIN AppUser_Context_Roles ACR ON AC.IdAppUserContext = ACR.IdAppUserContext
+	INNER JOIN Roles R ON ACR.IdRole = R.IdRole
+	WHERE AC.IdAccountGroup = @IdAccountGroup
+		AND AC.IdAccount = @IdAccount
+		AND AC.IdAppUser = @IdAppUser
+		AND R.RoleName IN (
+			'Clearing Center Manager'
+			,'City Realty Manager'
+			)
 
 	IF (@ChildRole IS NOT NULL)
 		INSERT INTO @TeamAgents
@@ -78,7 +92,7 @@ BEGIN
 			,a.CreatedBy
 			,a.IdDealStatus
 			,a.IdDealType
-			,ISNULL(c.NAME, '') AS 'LeadName'
+			,ISNULL(c.FirstName,'')+' '+ISNULL(c.LastName,'') AS 'LeadName'
 			,ISNULL(c.IdContact, '') AS IdContact
 			,ISNULL(a.PaidDate, '') AS PaidDate
 			,ROW_NUMBER() OVER (

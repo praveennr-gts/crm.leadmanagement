@@ -37,7 +37,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 											.Includes(i => i
 												.Fields(
 													f => f.Id,
-													f => f.Name,
+													f => f.FirstName,
+													f => f.LastName,
 													f => f.Emails
 												)
 											)

@@ -4,16 +4,18 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts;
+using Gabriels.CRM.Common.Utilities;
+using Gabriels.CRM.DataAccessLayerContracts.Contacts.Getters;
 
 namespace Gabriels.CRM.BusinessLayer.Contacts.Processsors
 {
 	public class ContactCollectionParentContactProcessor : IContactCollectionParentContactProcessor
 	{
-		private readonly IContactsDAL _contactsDAL;
+		private readonly IContactsByContactIdsResultGetter _contactsByContactIdsResultGetter;
 
-		public ContactCollectionParentContactProcessor(IContactsDAL contactsDAL)
+		public ContactCollectionParentContactProcessor(IContactsByContactIdsResultGetter contactsByContactIdsResultGetter)
 		{
-			_contactsDAL = contactsDAL;
+			_contactsByContactIdsResultGetter = contactsByContactIdsResultGetter;
 		}
 		public async Task ProcessAsync(IEnumerable<Contact> contacts)
 		{
@@ -27,13 +29,11 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Processsors
 					.Select(item => item.IdParentContact.Value)
 					.Distinct();
 
-				var result =
+				var parentContacts =
 					await
-						_contactsDAL.SearchContactsByIdsAsync(parentContactIdsToBeProcessed, 0, parentContactIdsToBeProcessed.Count());
+						_contactsByContactIdsResultGetter.GetAsync(parentContactIdsToBeProcessed);
 
-				var parentContacts = result.Item1;
-
-				if(parentContacts
+				if (parentContacts
 					.ToList().Any())
 				{
 
@@ -42,7 +42,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Processsors
 						childContacts
 							.Where(item => item.IdParentContact.Value == parentcontact.Id)
 							.ToList()
-							.ForEach(item => item.ParentContactName = parentcontact.Name);
+							.ForEach(item => item.ParentContactName = StringFormatters.JoinStrings(new[] { parentcontact.FirstName, parentcontact.LastName }));
 					}
 				}
 			}

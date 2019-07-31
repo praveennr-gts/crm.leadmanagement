@@ -59,7 +59,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					IdAccount = idAccount,
 					Title = contactInfo.Title,
 					SubscribedToEmails = contactInfo.SubscribedToEmails,
-					Name = contactInfo.Name,
+					FirstName = contactInfo.FirstName,
+					LastName = contactInfo.LastName,
 					IdParentContact = contactInfo.IdParentContact,
 					ExtraInfo = contactInfo.ExtraInfo,
 					Consultant = contactInfo.Consultant,
@@ -171,7 +172,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				{
 					IdContact = contactInfo.IdContact,
 					SubscribedToEmails = contactInfo.SubscribedToEmails,
-					Name = contactInfo.Name,
+					FirstName = contactInfo.FirstName,
+					LastName = contactInfo.LastName,
 					ExtraInfo = contactInfo.ExtraInfo,
 					Active = contactInfo.Active,
 					IdAgent = contactInfo.IdAgent,
@@ -346,7 +348,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 		{
 			try
 			{
-				var sharedContactTags = (await GetContactTagsAsync(idAppUser, includeCompanySendOnly:true)).Where(item => item.IsCompanySendOnly);
+				var sharedContactTags = (await GetContactTagsAsync(idAppUser, includeCompanySendOnly: true)).Where(item => item.IsCompanySendOnly);
 				var miscFilter = _contactSearchFilterProvider.GetIdContactsFilter(idContacts) &&
 								   _contactSearchFilterProvider.GetSearchTermFilter(searchTerm) &&
 								   _contactSearchFilterProvider.GetTagsFilter(tags) &&
@@ -358,7 +360,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 								   _contactSearchFilterProvider.GetConsultantFilter(idAppUserConsultant);
 
 				var accountFilter = _contactSearchFilterProvider.GetAccountFilter(idAccountGroup, idAccount) &&
-									(_contactSearchFilterProvider.GetAgentFilter(idAppUserAgent, idAgent, allowAccessAgentContacts, 
+									(_contactSearchFilterProvider.GetAgentFilter(idAppUserAgent, idAgent, allowAccessAgentContacts,
 																				allowAccessBrokerContacts, sharedContactTags, enableAgentContactGroup) ||
 									_contactSearchFilterProvider.GetAgentFilter(teamMemberIdAgents));
 
@@ -443,7 +445,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 												.Fields(
 													f => f.Id,
 													f => f.Date.DateCreated,
-													f => f.Name,
+													f => f.FirstName,
+													f => f.LastName,
 													f => f.AgentName,
 													f => f.Date.DateAssigned,
 													f => f.Lead.Type,
@@ -497,7 +500,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 												.Fields(
 													f => f.Id,
 													f => f.Date.LastActive,
-													f => f.Name,
+													f => f.FirstName,
+													f => f.LastName,
 													f => f.Emails,
 													f => f.Phones
 												)
@@ -716,8 +720,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				IncludeCreatedByInfo = includeCreatedByInfo
 			});
 		}
-	   
-		public async Task<IEnumerable<ContactTagInfo>> GetContactTagsForDripAsync(int idAppUser, IEnumerable < StringValueInfo> idAgents, bool onBehalfOfMultipleAgents = false)
+
+		public async Task<IEnumerable<ContactTagInfo>> GetContactTagsForDripAsync(int idAppUser, IEnumerable<StringValueInfo> idAgents, bool onBehalfOfMultipleAgents = false)
 		{
 			return await QueryAsync<ContactTagInfo>("usp_CRM_GetContactTagsForDrip", new
 			{
@@ -746,9 +750,9 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 
 		}
 
-		public async Task UpdateContactTagAsync(ContactTagInfo contactTagInfo, int idAppUser)
+		public async Task<ContactTagResultInfo> UpdateContactTagAsync(ContactTagInfo contactTagInfo, int idAppUser)
 		{
-			await ExecuteAsync("usp_CRM_UpdateContactTag",
+			return await QueryFirstOrDefaultAsync<ContactTagResultInfo>("usp_CRM_UpdateContactTag",
 				new
 				{
 					IdTag = contactTagInfo.IdTag,
@@ -809,7 +813,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 
 		}
 
-	
+
 		public async Task<IEnumerable<AgentMatchingResidentialBuyersInfo>> GetMatchingResidentialBuyersResultsFromOtherAgentsAsync(int idContact)
 		{
 			return await QueryAsync<AgentMatchingResidentialBuyersInfo>("usp_CRM_GetMatchingResidentialBuyersResultsFromOtherAgents", new
@@ -853,15 +857,6 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			});
 		}
 
-		public async Task<IEnumerable<ContactInfo>> GetMatchingRentersByAgentAsync(int idAppUser, int idContact)
-		{
-			return await QueryAsync<ContactInfo>("usp_CRM_GetMatchingRentersByAgent", new
-			{
-				IdAppUser = idAppUser,
-				IdContact = idContact
-			});
-		}
-
 		public async Task<IEnumerable<ContactInfo>> GetMatchingResidentialBuyersResultsByIdListingAsync(string idListing, int idAppUserContext)
 		{
 			var contacts = await QueryAsync<dynamic>("usp_CRM_GetMatchingResidentialBuyersResultsByIdListing", new
@@ -889,7 +884,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			});
 		}
 
-		
+
 		public async Task<IEnumerable<ETeamMemberInfo>> GetETeamMembersAsync(int idAppUser)
 		{
 			return await QueryAsync<ETeamMemberInfo>("usp_CRM_GetETeamMembers ", new
@@ -1016,6 +1011,6 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				IdAppUser = idAppUser
 			});
 		}
-		
+
 	}
 }

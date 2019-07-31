@@ -148,8 +148,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 		{
 			if (!string.IsNullOrEmpty(searchTerm))
 			{
-				return new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.Name).Value(searchTerm))
-
+				return new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.FirstName).Value(searchTerm))
+						|| new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.LastName).Value(searchTerm))
 						|| (new QueryContainerDescriptor<ContactESInfo>().Nested(
 							nested =>
 								nested.Path(path => path.Emails)
@@ -266,8 +266,6 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 								.Field(field => field.Date.DateAssigned)
 								.GreaterThanOrEquals(startAssignedServerDate.ToString(DateTimeFormats.ESDateFormatString))
 								.LessThanOrEquals(endAssignedServerDate.ToString(DateTimeFormats.ESDateFormatString))
-								.Format(DateTimeFormats.ESDateFormatString)
-								.TimeZone("EST")
 							)
 						)
 					);
@@ -285,8 +283,6 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 									.Field(field => field.Date.LastActive)
 									.GreaterThanOrEquals(((DateTime)startLastActiveDate).ToString(DateTimeFormats.ESDateFormatString))
 									.LessThanOrEquals(endLastActiveDate.ToString(DateTimeFormats.ESDateFormatString))
-									.Format(DateTimeFormats.ESDateFormatString)
-									.TimeZone("EST")
 								)
 							)
 						)
@@ -297,8 +293,6 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 								.DateRange(dr => dr
 									.Field(field => field.Date.LastActive)
 									.LessThanOrEquals(endLastActiveDate.ToString(DateTimeFormats.ESDateFormatString))
-									.Format(DateTimeFormats.ESDateFormatString)
-									.TimeZone("EST")
 								)
 							)
 						);
@@ -339,6 +333,116 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 		public QueryContainer GetIsLeadFilter()
 		{
 			return new QueryContainerDescriptor<ContactESInfo>().Range(range => range.Field(field => field.IdLead).GreaterThan(-1));
+		}
+
+		public QueryContainer GetMatchedRenterPreferenceFilter(BasePreferenceESInfo preferenceInfo)
+		{
+			if (preferenceInfo != null)
+			{
+			    var matchBathrooms = 
+					new QueryContainerDescriptor<ContactESInfo>()
+						.Nested(n => n
+							.Path(p => p.Preference.Renter)
+							.Query(q => q
+								.Range(dr => dr
+									.Field(field => field.Preference.Renter.Bathrooms)
+									.LessThanOrEquals(preferenceInfo.Bedrooms.HasValue ? preferenceInfo.Bathrooms.Value : 0)
+								)
+							)
+						);
+
+				var matchBedrooms =
+					new QueryContainerDescriptor<ContactESInfo>()
+							.Nested(n => n
+								.Path(p => p.Preference.Renter)
+								.Query(q => q
+									.Range(dr => dr
+										.Field(field => field.Preference.Renter.Bedrooms)
+										.LessThanOrEquals(preferenceInfo.Bedrooms.HasValue ? preferenceInfo.Bedrooms.Value : 0)
+									)
+								)
+							);
+
+				var minPrice = preferenceInfo.Price != null && preferenceInfo.Price.Min.HasValue ? Convert.ToDouble(preferenceInfo.Price.Min) : 0;
+				var maxPrice = preferenceInfo.Price != null && preferenceInfo.Price.Max.HasValue ? Convert.ToDouble(preferenceInfo.Price.Max) : 0;
+
+				var matchPrice = 
+						new QueryContainerDescriptor<ContactESInfo>()
+							.Nested(n => n
+								.Path(p => p.Preference.Renter)
+								.Query(q => q
+									.Range(dr => dr
+										.Field(field => field.Preference.Renter.Price.Min)
+										.LessThanOrEquals(maxPrice)
+									)
+								)
+							)
+						&& new QueryContainerDescriptor<ContactESInfo>()
+							.Nested(n => n
+								.Path(p => p.Preference.Renter)
+								.Query(q => q
+									.Range(dr => dr
+										.Field(field => field.Preference.Renter.Price.Max)
+										.GreaterThanOrEquals(minPrice)
+									)
+								)
+							);
+					
+
+				var matchAddress1 = String.IsNullOrEmpty(preferenceInfo.Address1)
+					? null
+					: new QueryContainerDescriptor<ContactESInfo>()
+						.Nested(n => n
+							.Path(p => p.Preference.Renter)
+							.Query(q => q
+								.Term(term => term.Field(field => field.Preference.Renter.Address1).Value(preferenceInfo.Address1))
+							)
+						);
+
+				var matchCountry = String.IsNullOrEmpty(preferenceInfo.Country)
+					? null
+					: new QueryContainerDescriptor<ContactESInfo>()
+						.Nested(n => n
+							.Path(p => p.Preference.Renter)
+							.Query(q => q
+								.Term(term => term.Field(field => field.Preference.Renter.Country).Value(preferenceInfo.Country))
+							)
+						);
+
+				var matchState = String.IsNullOrEmpty(preferenceInfo.State)
+					? null
+					: new QueryContainerDescriptor<ContactESInfo>()
+						.Nested(n => n
+							.Path(p => p.Preference.Renter)
+							.Query(q => q
+								.Term(term => term.Field(field => field.Preference.Renter.State).Value(preferenceInfo.State))
+							)
+						);
+
+				var matchCity = String.IsNullOrEmpty(preferenceInfo.City)
+					? null
+					: new QueryContainerDescriptor<ContactESInfo>()
+						.Nested(n => n
+							.Path(p => p.Preference.Renter)
+							.Query(q => q
+								.Term(term => term.Field(field => field.Preference.Renter.City).Value(preferenceInfo.City))
+							)
+						);
+
+				var matchZip = String.IsNullOrEmpty(preferenceInfo.Zip)
+					? null
+					: new QueryContainerDescriptor<ContactESInfo>()
+						.Nested(n => n
+							.Path(p => p.Preference.Renter)
+							.Query(q => q
+								.Term(term => term.Field(field => field.Preference.Renter.Zip).Value(preferenceInfo.Zip))
+							)
+						);
+
+				return matchBathrooms && matchBedrooms && matchPrice && matchAddress1 && matchCountry && matchState && matchCity && matchZip;
+
+			}
+			return null;
 		}
 
 	}

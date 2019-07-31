@@ -20,6 +20,14 @@ BEGIN
 	DECLARE @IdAccount INT
 		,@IdAccountGroup INT
 		,@IdAgent VARCHAR(50)
+		,@FirstName VARCHAR(200)
+		,@LastName VARCHAR(200)
+
+	IF ISNULL(@Name,'')<>''
+		Begin
+		SET @FirstName = left(@Name, len(@Name)-CHARINDEX(' ', REVERSE(@Name))) 
+		SET @LastName = substring(@Name, len(@Name)-CHARINDEX(' ', REVERSE(@Name))+1, len(@Name))
+		End
 
 	SELECT @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](IdAccountGroup, IdAccount)
 		,@IdAccountGroup = IdAccountGroup
@@ -41,7 +49,8 @@ BEGIN
 			)
 	BEGIN
 		UPDATE Contact
-		SET NAME = @Name
+		SET FirstName = ISNULL(@FirstName,FirstName)
+			,LastName  = ISNULL(@LastName,LastName)
 			,DateModified = @DateModified
 		WHERE IdContact = @IdContact
 
@@ -105,8 +114,9 @@ BEGIN
 			,Getdate()
 	END
 END
+
 GO
 
 GRANT EXEC
-	ON [dbo].usp_CRM_EWS_UpdateContact
+	ON [dbo].usp_CRM_EWS_CreateContact
 	TO [crm]

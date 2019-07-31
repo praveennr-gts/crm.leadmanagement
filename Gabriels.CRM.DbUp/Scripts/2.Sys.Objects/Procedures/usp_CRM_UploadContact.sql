@@ -1,4 +1,3 @@
-
 SET ANSI_NULLS ON
 GO
 
@@ -12,7 +11,8 @@ GO
 CREATE PROCEDURE [dbo].[usp_CRM_UploadContact] @IdAgent VARCHAR(50)
 	,@IdAccount INT
 	,@IdAccountGroup INT
-	,@Name NVARCHAR(100)
+	,@FirstName NVARCHAR(100)
+	,@LastName NVARCHAR(100)	
 	,@ContactEmails ContactEmailTVP readonly
 	,@ExtraInfo VARCHAR(MAX) = '[]'
 	,@Tag VARCHAR(MAX) = ''
@@ -147,7 +147,7 @@ BEGIN
 			)
 
 		INSERT INTO #Phone (Phone)
-		SELECT DISTINCT a.Value
+		SELECT Phone = a.Value
 		FROM dbo.Split(@Phone, '^') a
 		WHERE ISNULL(a.Value, '') <> ''
 
@@ -166,7 +166,8 @@ BEGIN
 		INNER JOIN ContactEmails b WITH (NOLOCK) ON a.idcontact = b.IdContact
 			AND b.[Primary] = 1
 		WHERE ISNULL(b.Email, '') = ISNULL(@EmailCheck, '')
-			AND ISNULL(NAME, '') = ISNULL(@Name, '')
+			AND ISNULL(FirstName, '') = ISNULL(@FirstName, '')
+			AND ISNULL(LastName, '') = ISNULL(@LastName, '')
 			AND IdAccount = @IdAccount
 			AND IdAccountGroup = @IdAccountGroup
 			AND ISNULL(IdAgent, '') = COALESCE(@Contact_IdAgent, @IdAgent, '')
@@ -181,7 +182,8 @@ BEGIN
 				,IdAgent
 				,IdAccount
 				,IdAccountGroup
-				,NAME
+				,FirstName
+				,LastName
 				,ExtraInfo
 				,DateCreated
 				,Active
@@ -197,7 +199,8 @@ BEGIN
 				,COALESCE(@Contact_IdAgent, @IdAgent, '')
 				,@IdAccount
 				,@IdAccountGroup
-				,ISNULL(@Name, '')
+				,ISNULL(@FirstName, '')
+				,ISNULL(@LastName, '')
 				,@ExtraInfo
 				,-- ExtraInfo - varchar(max)
 				GETDATE()
@@ -344,7 +347,7 @@ BEGIN
 			IF ISNULL(@Company, '') <> ''
 			BEGIN
 				SELECT @IdCompany = IdCompany
-				FROM ContactCompanies
+				FROM ContactCompanies WITH (NOLOCK)
 				WHERE IdWebsite = @IdWebsite
 					AND NAME = @Company
 
@@ -360,7 +363,7 @@ BEGIN
 					SET @IdCompany = SCOPE_IDENTITY()
 				END
 
-				UPDATE Contact
+				UPDATE Contact With(rowlock)
 				SET IdCompany = @IdCompany
 				WHERE Idcontact = @Idcontact
 			END
@@ -510,7 +513,8 @@ BEGIN
 				,IdAgent
 				,IdAccount
 				,IdAccountGroup
-				,NAME
+				,FirstName
+				,LastName
 				,ExtraInfo
 				,DateCreated
 				,Active
@@ -526,7 +530,8 @@ BEGIN
 				,IdAgent
 				,IdAccount
 				,IdAccountGroup
-				,NAME
+				,FirstName
+				,LastName
 				,ExtraInfo
 				,DateCreated
 				,Active
@@ -536,7 +541,7 @@ BEGIN
 				,Title
 				,IdCompany
 				,AdditionalInfo
-			FROM Contact
+			FROM Contact WITH (NOLOCK)
 			WHERE IdContact = @IdContact
 
 			INSERT INTO [Archive_Contact_Note_Upload] (
@@ -551,7 +556,7 @@ BEGIN
 				,Note
 				,DateCreated
 				,IdUser
-			FROM Contact_Note
+			FROM Contact_Note WITH (NOLOCK)
 			WHERE IdContact = @IdContact
 
 			INSERT INTO [Archive_ContactTag_Upload] (
@@ -566,7 +571,7 @@ BEGIN
 				,Tag
 				,Active
 				,IdTag
-			FROM ContactTag
+			FROM ContactTag WITH (NOLOCK)
 			WHERE IdContact = @IdContact
 
 			INSERT INTO [Archive_ContactPhones_Upload] (
@@ -583,7 +588,7 @@ BEGIN
 				,Phone
 				,Verified
 				,[Primary]
-			FROM ContactPhones
+			FROM ContactPhones WITH (NOLOCK)
 			WHERE IdContact = @IdContact
 
 			INSERT INTO Archive_ContactEmails_Upload (
@@ -598,7 +603,7 @@ BEGIN
 				,Email
 				,Verified
 				,[Primary]
-			FROM ContactEmails
+			FROM ContactEmails WITH (NOLOCK)
 			WHERE IdContact = @IdContact
 
 			INSERT INTO Archive_ContactAddresses_Upload (
@@ -619,7 +624,7 @@ BEGIN
 				,STATE
 				,Zip
 				,Country
-			FROM ContactAddresses
+			FROM ContactAddresses WITH (NOLOCK)
 			WHERE IdContact = @IdContact
 
 			INSERT INTO Archive_ContactTypes_Upload (
@@ -628,7 +633,7 @@ BEGIN
 				)
 			SELECT IdContact
 				,IdContactType
-			FROM ContactTypes
+			FROM ContactTypes WITH (NOLOCK)
 			WHERE IdContact = @IdContact
 
 			INSERT INTO Archive_ContactPreference_Upload (
@@ -639,7 +644,7 @@ BEGIN
 			SELECT IdContact
 				,ResidentialBudget
 				,CommercialBudget
-			FROM ContactPreference
+			FROM ContactPreference WITH (NOLOCK)
 			WHERE IdContact = @IdContact
 
 			INSERT INTO Archive_RenterPreference_Upload (
@@ -648,7 +653,7 @@ BEGIN
 				)
 			SELECT IdContact
 				,Budget
-			FROM RenterPreference
+			FROM RenterPreference WITH (NOLOCK)
 			WHERE IdContact = @IdContact
 
 			UPDATE Contact
@@ -656,7 +661,8 @@ BEGIN
 				,IdAgent = COALESCE(@Contact_IdAgent, @IdAgent, IdAgent)
 				,IdAccount = @IdAccount
 				,IdAccountGroup = @IdAccountGroup
-				,NAME = ISNULL(@Name, '')
+				,FirstName = ISNULL(@FirstName, '')
+				,LastName = ISNULL(@LastName, '')
 				,ExtraInfo = @ExtraInfo
 				,DateModified = Getdate()
 				,Consultant = ISNULL(@Consultant, '')

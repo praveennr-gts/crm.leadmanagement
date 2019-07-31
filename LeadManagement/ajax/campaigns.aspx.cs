@@ -9,14 +9,15 @@ using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadManagement;
 using Gabriels.CRM.ModuleContainer;
 using Gabriels.CRM.BusinessLayer.ListingSearchFilters;
+using Gabriels.CRM.Common.Utilities;
 
 namespace LeadManagement.Includes.ajax
 {
 	public class Campaigns : BaseAjaxPage
 	{
 		public IContactsBL ContactsBL { get; set; }
-        public IListingSearchFilters ListingSearchFiltersBL { get; set; }
-        protected void Page_Load(object Sender, EventArgs E)
+		public IListingSearchFilters ListingSearchFiltersBL { get; set; }
+		protected void Page_Load(object Sender, EventArgs E)
 		{
 			RegisterAsyncTask(new PageAsyncTask(async cancellationToken =>
 			{
@@ -65,12 +66,12 @@ namespace LeadManagement.Includes.ajax
 							if (type == CampaignType.ListingSearch)
 							{
 								List<ListingSearchCampaign> searches = CampaignController.GetListingSearches();
-                                searches.ForEach(search =>
-                                {
-                                    search.SerializedFilters =
-                                        ListingSearchFiltersBL.ToJson(search.SerializedFilters);
-                                });
-                                actionResult = new ProcessActionResult { Status = true, Data = new { campaigns = searches } };
+								searches.ForEach(search =>
+								{
+									search.SerializedFilters =
+										ListingSearchFiltersBL.ToJson(search.SerializedFilters);
+								});
+								actionResult = new ProcessActionResult { Status = true, Data = new { campaigns = searches } };
 								returnValue = LeadManagementHelper.Serialize(actionResult);
 							}
 							else if (type == CampaignType.MassEmail)
@@ -131,9 +132,9 @@ namespace LeadManagement.Includes.ajax
 						{
 							ListingSearchCampaign lSearch = CampaignController.GetListingSearchById(ActionParameters.GetInt("idcampaign"));
 							if (lSearch != null)
-                            {
-                                lSearch.SerializedFilters = ListingSearchFiltersBL.ToJson(lSearch.SerializedFilters);
-                                actionResult = new ProcessActionResult { Status = true, Data = new { campaign = lSearch } };
+							{
+								lSearch.SerializedFilters = ListingSearchFiltersBL.ToJson(lSearch.SerializedFilters);
+								actionResult = new ProcessActionResult { Status = true, Data = new { campaign = lSearch } };
 								returnValue = LeadManagementHelper.Serialize(actionResult);
 							}
 							else
@@ -157,7 +158,7 @@ namespace LeadManagement.Includes.ajax
 									var contacts = contactsResult.ToList();
 									contactsInfo = contacts.Where(
 										A => campaign.IdContacts.Split(',').Contains(Convert.ToString(A.IdContact))).Select(
-											C => !String.IsNullOrEmpty(C.Name) ? new KeyValuePair<int, string>(C.IdContact, C.Name) : new KeyValuePair<int, string>(C.IdContact, "Email")).ToList();
+											C => !String.IsNullOrEmpty(C.FirstName) || !String.IsNullOrEmpty(C.LastName) ? new KeyValuePair<int, string>(C.IdContact, StringFormatters.JoinStrings(new[] { C.FirstName, C.LastName })) : new KeyValuePair<int, string>(C.IdContact, "Email")).ToList();
 									campaign.ContactsInfo = contactsInfo;
 								}
 								actionResult = new ProcessActionResult { Status = true, Data = new { groups = campaign } };
@@ -177,8 +178,8 @@ namespace LeadManagement.Includes.ajax
 							ListingSearchCampaign campaign = CampaignController.GetListingSearchById(ActionParameters.GetInt("idcampaign"));
 							if (campaign != null)
 							{
-                                campaign.SerializedFilters = ListingSearchFiltersBL.ToJson(campaign.SerializedFilters);
-                                DataRowCollection data = CampaignController.GetCampaignEmails(id);
+								campaign.SerializedFilters = ListingSearchFiltersBL.ToJson(campaign.SerializedFilters);
+								DataRowCollection data = CampaignController.GetCampaignEmails(id);
 								DataRowCollection impressions = CampaignController.GetCampaignEmailImpressions(id);
 
 								List<DataRow> impressionsData = impressions.OfType<DataRow>().ToList();
@@ -210,10 +211,10 @@ namespace LeadManagement.Includes.ajax
 												}) //create listingImpressions object
 												.GroupBy(I => I.IdRecord) //group same objects by IdRecord
 												.Select(G => new ListingImpressions
-																 {
-																	 IdRecord = G.Key,
-																	 DateLogged = String.Join(",", G.Select(D => D.DateLogged).ToArray()) //join the dates each listing was clicked by ,
-																 }).ToList();
+												{
+													IdRecord = G.Key,
+													DateLogged = String.Join(",", G.Select(D => D.DateLogged).ToArray()) //join the dates each listing was clicked by ,
+												}).ToList();
 
 										}
 										catch (Exception ex)
@@ -554,7 +555,7 @@ namespace LeadManagement.Includes.ajax
 							returnValue = LeadManagementHelper.Serialize(actionResult);
 							break;
 						}
-					#endregion
+						#endregion
 
 				}
 

@@ -60,7 +60,7 @@ BEGIN
 	SELECT
 		@IdContact		= IdContact,
 		@IdAgent_Old	= ISNULL(IdAgent,''),		--Current Agent (used when converting to customer)
-		@CustomerName	= ISNULL(Name,'')
+		@CustomerName	= ISNULL(Firstname,'')+' '+ISNULL(LastName,'')
 	FROM dbo.Contact WITH(NOLOCK)
 	WHERE IdContact = (SELECT IdContact FROM dbo.Lead WHERE IdLead = @IdLead)
 	
@@ -204,6 +204,7 @@ BEGIN
 		END
 
 END
+
 GO
 
 GRANT EXEC

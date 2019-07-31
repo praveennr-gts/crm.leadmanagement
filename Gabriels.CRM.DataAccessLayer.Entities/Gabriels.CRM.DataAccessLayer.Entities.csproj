@@ -23,6 +23,7 @@
     <DefineConstants>DEBUG;TRACE</DefineConstants>
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
+    <GenerateSerializationAssemblies>Off</GenerateSerializationAssemblies>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
     <DebugType>pdbonly</DebugType>
@@ -99,6 +100,7 @@
     <Compile Include="Configuration\ContactSecondaryOwnerConfigurationInfo.cs" />
     <Compile Include="Configuration\ElasticSearchConfigurationInfo.cs" />
     <Compile Include="Configuration\PropertyPurposeInfo.cs" />
+    <Compile Include="Configuration\ValidatorInfo.cs" />
     <Compile Include="Configuration\WidgetConfigurationInfo.cs" />
     <Compile Include="ContactsES\ContactAreaESInfo.cs" />
     <Compile Include="ContactsES\ContactNoteESInfo.cs" />
@@ -129,6 +131,7 @@
     <Compile Include="Contacts\ContactFollowUpInfo.cs" />
     <Compile Include="Contacts\ContactConsultantInfo.cs" />
     <Compile Include="Contacts\ContactInquiryDataInfo.cs" />
+    <Compile Include="Contacts\ContactTagResultInfo.cs" />
     <Compile Include="Contacts\ETeamMemberInfo.cs" />
     <Compile Include="Contacts\ExternalSyncInfo.cs" />
     <Compile Include="Contacts\LandlordPreferenceInfo.cs" />

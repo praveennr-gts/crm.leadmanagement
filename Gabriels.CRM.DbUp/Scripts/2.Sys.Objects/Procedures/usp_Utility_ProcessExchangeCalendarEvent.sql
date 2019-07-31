@@ -29,7 +29,7 @@ BEGIN
 		,CONVERT(VARCHAR, StartDate, 20) AS StartDate
 		,CONVERT(VARCHAR, EndDate, 20) AS EndDate
 		,a.IdLead
-		,ISNULL(c.NAME, '') AS LeadName
+		,ISNULL(c.Firstname,'')+' '+ISNULL(c.LastName,'') AS LeadName
 		,CONVERT(VARCHAR, a.DateCreated, 20) AS DateCreated
 		,ISNULL(ce.ExternalSyncId, '') AS ExternalSyncId
 		,ISNULL(a.DateModified, '') AS DateModified
@@ -62,8 +62,10 @@ BEGIN
 			)
 		AND au.AuthenticationToken = ISNULL(@AuthenticationToken, au.AuthenticationToken)
 END
+
 GO
 
 GRANT EXEC
 	ON [dbo].usp_Utility_ProcessExchangeCalendarEvent
 	TO [crm]
+	

@@ -20,7 +20,7 @@ BEGIN
 		,@Body VARCHAR(MAX)
 		,@CCAddress VARCHAR(200) = 'balas@GABRIELS.NET'
 
-	SELECT @ClientName = NAME
+	SELECT @ClientName = ISNULL(Firstname,'')+' '+ISNULL(LastName,'')
 		,@SalesAgentId = Idagent
 	FROM Contact WITH (NOLOCK)
 	WHERE IdContact = @IdContact
@@ -59,6 +59,7 @@ BEGIN
 		,IdSMTPConfig = 0
 		,IdCampaignEmail = NULL
 END
+
 GO
 
 GRANT EXEC

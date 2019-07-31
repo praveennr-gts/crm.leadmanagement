@@ -16,7 +16,7 @@ BEGIN
 		,a.IdAccount
 		,a.IdAccountGroup
 		,a.IdContact
-		,a.NAME
+		,ISNULL(a.Firstname,'')+' '+ISNULL(a.LastName,'') as Name
 		,ce.Email AS ContactEmail
 		,cp.Phone
 		,a.Active
@@ -65,6 +65,7 @@ BEGIN
 			)
 		AND au.AuthenticationToken = ISNULL(@AuthenticationToken, au.AuthenticationToken)
 END
+
 GO
 
 GRANT EXEC

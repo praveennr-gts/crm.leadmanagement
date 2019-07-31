@@ -20,7 +20,7 @@ namespace LeadManagement.ajax
 		private const string GetFollowUpContactsInfoAction = "GetFollowUpContactsInfo";
 		private const string GetContactTagsForDrip = "GetContactTagsForDrip";
 		private const string GetShowingAgents = "GetShowingAgents";
-		private const string GetWidgetsStatsInfo = "GetWidgetsStats";        
+		private const string GetWidgetsStatsInfo = "GetWidgetsStats";
 
 		public IContactsBL ContactsBL { get; set; }
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
@@ -32,25 +32,25 @@ namespace LeadManagement.ajax
 			switch (action)
 			{
 				case GetShowingAgents:
-				{
+					{
 						var recordsTo = ActionParameters.GetIntOrNull("to") ?? 10000;
 						var includeCompanyDetails = ActionParameters.GetBoolorNull("includeCompanyDetails") ?? true;
 						var showingAgentContactType =
 						new Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType
 						{
-							IdContactType = (int) ContactTypes.ShowingAgent
+							IdContactType = (int)ContactTypes.ShowingAgent
 						};
 
-					var contactTypes = new List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType> { showingAgentContactType };
+						var contactTypes = new List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType> { showingAgentContactType };
 
 						var contacts = await ContactsBL.SearchContactsAsync(recordsTo: recordsTo, contactTypes: contactTypes);
-																				   
+
 						return new ProcessActionResult
-							{
-								Status = true,
-								Message = "",
-								Data = new { contacts }
-							};
+						{
+							Status = true,
+							Message = "",
+							Data = new { contacts }
+						};
 
 					}
 				case GetContactTagsForDrip:
@@ -67,48 +67,48 @@ namespace LeadManagement.ajax
 							Data = new { contactTags }
 						};
 					}
-				
+
 				case AddLeadActivityAction:
-				{
-						
-
-					var lead = await ContactsBL.GetContactByIdLeadAsync(ActionParameters.GetInt("idlead"));
-					if (lead == null || ActionParameters.GetInt("activitytype") == 0)
 					{
-						return new ProcessActionResult
+
+
+						var lead = await ContactsBL.GetContactByIdLeadAsync(ActionParameters.GetInt("idlead"));
+						if (lead == null || ActionParameters.GetInt("activitytype") == 0)
 						{
-							Status = false,
-							Message = "InvalidParameters"
-						};
-					}
-							
-					var activityTypeQuestionAnswers = (List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ActivityTypeQuestionAnswer>)LeadManagementHelper.Deserialize(ActionParameters.GetString("ActivityTypeQuestionAnswers", "[]"), typeof(List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ActivityTypeQuestionAnswer>));
-					string lineBreak = "(\\r\\n)+";
-					Regex reg = new Regex(lineBreak);
-					string comments = string.IsNullOrEmpty(ActionParameters.GetString("comments"))
-						? ""
-						: ActionParameters.GetString("comments");
-					comments = reg.Replace(comments, "--");
+							return new ProcessActionResult
+							{
+								Status = false,
+								Message = "InvalidParameters"
+							};
+						}
 
-					bool addLeadActStatus = await ContactsBL.AddLeadActivityAsync(
-						ActionParameters.Exists("idcontact")
-							? ActionParameters.GetInt("IdContact")
-							: -1,
-						ActionParameters.GetInt("idlead"),
-						ActionParameters.GetInt("activitytype"),
-						comments,
-						ActionParameters.GetString("idrecord"),
-						ActionParameters.GetString("idagent"),
-						activityTypeQuestionAnswers);
+						var activityTypeQuestionAnswers = (List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ActivityTypeQuestionAnswer>)LeadManagementHelper.Deserialize(ActionParameters.GetString("ActivityTypeQuestionAnswers", "[]"), typeof(List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ActivityTypeQuestionAnswer>));
+						string lineBreak = "(\\r\\n)+";
+						Regex reg = new Regex(lineBreak);
+						string comments = string.IsNullOrEmpty(ActionParameters.GetString("comments"))
+							? ""
+							: ActionParameters.GetString("comments");
+						comments = reg.Replace(comments, "--");
 
-					return new ProcessActionResult
+						bool addLeadActStatus = await ContactsBL.AddLeadActivityAsync(
+							ActionParameters.Exists("idcontact")
+								? ActionParameters.GetInt("IdContact")
+								: -1,
+							ActionParameters.GetInt("idlead"),
+							ActionParameters.GetInt("activitytype"),
+							comments,
+							ActionParameters.GetString("idrecord"),
+							ActionParameters.GetString("idagent"),
+							activityTypeQuestionAnswers);
+
+						return new ProcessActionResult
 						{
 							Status = addLeadActStatus,
 							Message = !addLeadActStatus ? "Error Adding Lead Activity" : "",
 							Data = new { lead = await ContactsBL.GetContactByIdLeadAsync(ActionParameters.GetInt("idlead")) }
 						};
 
-						
+
 					}
 				case GetActivityQuestionsByTypeAction:
 					{
@@ -122,9 +122,9 @@ namespace LeadManagement.ajax
 							Message = "",
 							Data = new { activityQuestions }
 						};
-						
+
 					}
-				
+
 				case GetContactsAssignmentInfoAction:
 					{
 						var idAgent = ActionParameters.GetString("idAgent");
