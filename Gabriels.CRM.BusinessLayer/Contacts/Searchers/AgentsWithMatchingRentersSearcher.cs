@@ -28,10 +28,15 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 		{
 
 			_matchingRentersFromOtherAgentsResultsGetter = matchingRentersFromOtherAgentsResultsGetter;
+
 			_accountDAL = accountDAL;
+
 			_contactsByContactIdsResultGetter = contactsByContactIdsResultGetter;
+
 			_contactInfoByContactESInfoGetter = contactInfoByContactESInfoGetter;
+
 		}
+
 		public async Task<IEnumerable<AgentMatchingRenters>> GetAsync(int idContact)
 		{
 
