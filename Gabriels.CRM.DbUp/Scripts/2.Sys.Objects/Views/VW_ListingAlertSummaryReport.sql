@@ -4,12 +4,16 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
+IF OBJECT_ID('dbo.vw_ListingAlertSummaryReport') IS NOT NULL
+	DROP VIEW [dbo].[vw_ListingAlertSummaryReport]
+GO
+
 IF OBJECT_ID('ext.vw_ListingAlertSummaryReport') IS NOT NULL
 	DROP VIEW [ext].[vw_ListingAlertSummaryReport]
 GO
 
 
-CREATE VIEW [dbo].[vw_ListingAlertSummaryReport]
+CREATE VIEW [ext].[vw_ListingAlertSummaryReport]
 --WITH SCHEMABINDING
 AS
     SELECT  
