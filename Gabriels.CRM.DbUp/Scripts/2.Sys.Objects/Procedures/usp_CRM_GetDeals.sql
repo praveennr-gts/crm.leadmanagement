@@ -34,6 +34,7 @@ BEGIN
 	SELECT @IdAgent = AU.IdRecord
 	FROM Appuser AU WITH (NOLOCK)
 	INNER JOIN Cache_Agent CA WITH (NOLOCK) ON AU.IdRecord = CA.IdAgent
+		AND AU.IdAccountGroup = CA.IdAccountGroup
 	WHERE AU.IdAppuser = @IdAppuser
 
 	DECLARE @TeamAgents TABLE (IdAgent NVARCHAR(50))
