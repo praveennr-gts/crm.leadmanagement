@@ -16,18 +16,18 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 	public class AgentsWithMatchingRentersSearcher : BaseBL, IAgentsWithMatchingRentersSearcher
 	{
 
-		private readonly IMatchingRentersFromOtherAgentsResultsGetter _matchingRentersFromOtherAgentsResultsGetter;
+		private readonly IAgentsWithMatchingRentersGetter _agentsWithMatchingRentersGetter;
 		private readonly IAccountDAL _accountDAL;
 		private readonly IContactsByContactIdsResultGetter _contactsByContactIdsResultGetter;
 		private readonly IContactInfoByContactESInfoGetter _contactInfoByContactESInfoGetter;
 
-		public AgentsWithMatchingRentersSearcher(IMatchingRentersFromOtherAgentsResultsGetter matchingRentersFromOtherAgentsResultsGetter,
+		public AgentsWithMatchingRentersSearcher(IAgentsWithMatchingRentersGetter agentsWithMatchingRentersGetter,
 			IAccountDAL accountDAL,
 			IContactsByContactIdsResultGetter contactsByContactIdsResultGetter,
 			IContactInfoByContactESInfoGetter contactInfoByContactESInfoGetter)
 		{
 
-			_matchingRentersFromOtherAgentsResultsGetter = matchingRentersFromOtherAgentsResultsGetter;
+			_agentsWithMatchingRentersGetter = agentsWithMatchingRentersGetter;
 			_accountDAL = accountDAL;
 			_contactsByContactIdsResultGetter = contactsByContactIdsResultGetter;
 			_contactInfoByContactESInfoGetter = contactInfoByContactESInfoGetter;
@@ -49,9 +49,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 
 			LandlordESInfo landlordESInfo = contactES?.Preference?.Landlord ?? new LandlordESInfo();
 
-			var allrentersresult = await _matchingRentersFromOtherAgentsResultsGetter.GetAsync(contactES.IdAccountGroup, contactES.IdAccount, contactES.IdAgent, null, landlordESInfo);
+			var allrentersresult = await _agentsWithMatchingRentersGetter.GetAsync(contactES.IdAccountGroup, contactES.IdAccount, contactES.IdAgent, null, landlordESInfo);
 
-			var newrentersresult = await _matchingRentersFromOtherAgentsResultsGetter.GetAsync(contactES.IdAccountGroup, contactES.IdAccount, contactES.IdAgent, DateTime.Now.AddHours(-24), landlordESInfo);
+			var newrentersresult = await _agentsWithMatchingRentersGetter.GetAsync(contactES.IdAccountGroup, contactES.IdAccount, contactES.IdAgent, DateTime.Now.AddHours(-24), landlordESInfo);
 
 			var ids = allrentersresult.Keys.ToList().Select(a => a.Split('/').Last()).ToList();
 

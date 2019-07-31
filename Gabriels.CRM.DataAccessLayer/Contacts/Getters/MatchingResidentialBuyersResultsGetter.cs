@@ -12,41 +12,26 @@ using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 
 namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 {
-	class MatchingResidentialBuyersByAgentResultsGetter : IMatchingResidentialBuyersByAgentResultsGetter
+	class MatchingResidentialBuyersResultsGetter : IMatchingResidentialBuyersResultsGetter
 	{
 		private IElasticSearchClientProvider _elasticSearchClientProvider;
 		private IContactSearchFilterProvider _contactSearchFilterProvider;
 
-		public MatchingResidentialBuyersByAgentResultsGetter(IElasticSearchClientProvider elasticSearchClientProvider, IContactSearchFilterProvider contactSearchFilterProvider)
+		public MatchingResidentialBuyersResultsGetter(IElasticSearchClientProvider elasticSearchClientProvider, IContactSearchFilterProvider contactSearchFilterProvider)
 		{
 			_elasticSearchClientProvider = elasticSearchClientProvider;
 			_contactSearchFilterProvider = contactSearchFilterProvider;
 
 		}
-		public async Task<IEnumerable<ContactESInfo>> GetAsync(int IdAccountGroup, int IdAccount, string IdAgent, SellerESInfo sellerESInfo)
+		public async Task<IEnumerable<ContactESInfo>> GetAsync(IEnumerable<int> idContacts, SellerESInfo sellerESInfo)
 		{
-			var idAccountGroupFilter = _contactSearchFilterProvider.GetIdAccountGroupFilter(IdAccountGroup);
-			var idAccountFilter = _contactSearchFilterProvider.GetIdAccountFilter(IdAccount);
-			var idAgentFilter = _contactSearchFilterProvider.GetAgentFilter(IdAgent);
+			var idContactsFilter = _contactSearchFilterProvider.GetIdContactsFilter(idContacts);
 
+			var matchingResidentialBuyerPreference = _contactSearchFilterProvider.GetMatchedResidentialBuyerPreferenceFilter(sellerESInfo);			
 
-			var matchingResidentialBuyerPreference = _contactSearchFilterProvider.GetMatchedResidentialBuyerPreferenceFilter(sellerESInfo);
-
-			var accountFilter = idAccountGroupFilter && idAccountFilter && idAgentFilter;
-
-			var queryContainer = accountFilter && matchingResidentialBuyerPreference;
+			var queryContainer = idContactsFilter && matchingResidentialBuyerPreference;
 
 			var searchDescriptor = new SearchDescriptor<ContactESInfo>()
-									.Source(s => s
-											.Includes(i => i
-												.Fields(
-													f => f.Id,
-													f => f.FirstName,
-													f => f.LastName,
-													f => f.Emails
-												)
-											)
-										)
 									.Query(query => queryContainer);
 
 			var elasticClient = _elasticSearchClientProvider.GetClient();

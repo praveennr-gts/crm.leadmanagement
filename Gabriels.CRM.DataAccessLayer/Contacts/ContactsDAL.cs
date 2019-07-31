@@ -845,14 +845,6 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			});
 		}
 
-		public async Task<IEnumerable<ContactInfo>> GetOwnMatchingRentersResultsAsync(int idContact)
-		{
-			return await QueryAsync<ContactInfo>("usp_CRM_GetOwnMatchingRentersResults", new
-			{
-				IdContact = idContact
-			});
-		}
-
 		public async Task<IEnumerable<ContactInfo>> GetMatchingResidentialBuyersResultsByIdListingAsync(string idListing, int idAppUserContext)
 		{
 			var contacts = await QueryAsync<dynamic>("usp_CRM_GetMatchingResidentialBuyersResultsByIdListing", new

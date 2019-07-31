@@ -8,8 +8,8 @@ using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 namespace Gabriels.CRM.DataAccessLayerContracts.Contacts.Getters
 {
 	[Intercept(InterceptorService.Security)]
-	public interface IMatchingResidentialBuyersByAgentResultsGetter
+	public interface IMatchingResidentialBuyersResultsGetter
 	{
-		Task<IEnumerable<ContactESInfo>> GetAsync(int IdAccountGroup, int IdAccount, string IdAgent, SellerESInfo sellerESInfo);
+		Task<IEnumerable<ContactESInfo>> GetAsync(IEnumerable<int> idContacts, SellerESInfo sellerESInfo);
 	}
 }

@@ -1,0 +1,41 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using Gabriels.CRM.DataAccessLayer.Base;
+using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
+using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;
+using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
+using Gabriels.CRM.DataAccessLayerContracts.Contacts.Getters;
+using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
+
+namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
+{
+	class MatchingResidentialBuyerIdsGetter: BaseDataAccessLayer, IMatchingResidentialBuyerIdsGetter
+	{
+
+		public MatchingResidentialBuyerIdsGetter(ISqlConfigurationProvider sqlConfigurationProvider, IQueryStatsMessageProvider queryStatsMessageProvider, IElasticSearchClientProvider elasticSearchClientProvider, IElasticSearchConfigurationProvider elasticSearchConfigurationProvider)
+				: base(sqlConfigurationProvider, queryStatsMessageProvider, elasticSearchClientProvider, elasticSearchConfigurationProvider)
+		{
+			
+		}
+		public async Task<IEnumerable<int>> GetAsync(int idAppUser, int idContact)
+		{
+			return await QueryAsync<int>("usp_CRM_GetMatchingResidentialBuyerIdsByAgent", new
+			{
+				IdAppUser = idAppUser,
+				IdContact = idContact
+			});
+		}
+
+		public async Task<IEnumerable<ContactPreferenceInfo>> GetAsync(int idContact)
+		{
+			return await QueryAsync<ContactPreferenceInfo>("usp_CRM_GetOwnMatchingResidentialBuyerIdsWithRank", new
+			{
+				IdContact = idContact
+			});
+		}
+
+	}
+}

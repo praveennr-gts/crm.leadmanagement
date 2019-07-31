@@ -1,0 +1,6 @@
+IF OBJECT_ID('usp_CRM_GetMatchingResidentialBuyersByAgent') IS NOT NULL
+	DROP PROCEDURE usp_CRM_GetMatchingResidentialBuyersByAgent
+GO
+IF OBJECT_ID('usp_CRM_GetOwnMatchingResidentialBuyersResults') IS NOT NULL
+	DROP PROCEDURE usp_CRM_GetOwnMatchingResidentialBuyersResults
+GO

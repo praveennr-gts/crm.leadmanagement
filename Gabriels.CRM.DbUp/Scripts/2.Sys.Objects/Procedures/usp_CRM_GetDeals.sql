@@ -9,7 +9,6 @@ IF OBJECT_ID('usp_CRM_GetDeals') IS NOT NULL
 GO
 
 CREATE PROCEDURE [dbo].[usp_CRM_GetDeals] @IdAppuser INT
-	,@IdAgent VARCHAR(50) = NULL
 	,@RecordsFrom INT = 0
 	,@RecordsTo INT = NULL
 	,@SearchTerm VARCHAR(128) = NULL
@@ -25,11 +24,18 @@ BEGIN
 	DECLARE @IdAccountGroup INT
 		,@IdAccount INT
 		,@ChildRole NVARCHAR(50) = NULL
+		,@IdAgent VARCHAR(50) = NULL
 
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = IdAccount
 	FROM AppUser_Contexts WITH (NOLOCK)
 	WHERE IdAppuser = @IdAppuser
+
+	SELECT @IdAgent = AU.IdRecord
+	FROM Appuser AU WITH (NOLOCK)
+	INNER JOIN Cache_Agent CA WITH (NOLOCK) ON AU.IdRecord = CA.IdAgent
+		AND AU.IdAccountGroup = CA.IdAccountGroup
+	WHERE AU.IdAppuser = @IdAppuser
 
 	DECLARE @TeamAgents TABLE (IdAgent NVARCHAR(50))
 

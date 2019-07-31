@@ -8,8 +8,10 @@ using Gabriels.CRM.Common.Interceptors.Setup;
 namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 {
 	[Intercept(InterceptorService.Security)]
-	public interface IMatchingResidentialBuyersByAgentSearcher
+	public interface IMatchingResidentialBuyersSearcher
 	{
 		Task<IEnumerable<Contact>> GetAsync(int idAppUser, int idContact);
+
+		Task<IEnumerable<Contact>> GetAsync(int idContact);
 	}
 }
