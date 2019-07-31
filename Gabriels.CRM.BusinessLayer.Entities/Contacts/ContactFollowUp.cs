@@ -5,9 +5,11 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Contacts
 	public class ContactFollowUp
 	{
 		public int IdContact { get; set; }
-		
-		public string Name { get; set; }
-		
+
+		public string FirstName { get; set; }
+
+		public string LastName { get; set; }
+
 		public DateTime LastActive { get; set; }
 
 		public string LastActivity { get; set; }
