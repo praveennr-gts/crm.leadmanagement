@@ -47,7 +47,8 @@ BEGIN
 	WHERE Idcontact = @IdContact
 
 	SELECT DISTINCT a.IdContact
-		,ISNULL(a.Firstname,'')+' '+ISNULL(a.LastName,'') as Name
+		,ISNULL(a.Firstname,'') as FirstName
+		,ISNULL(a.LastName,'') as LastName
 		,h.Name AS LeadStatusName
 		,i.Name AS LeadTypeName
 		,(CASE WHEN CHARINDEX(ISNULL(@Address1, ''), ISNULL(f.Address1, '')) > 0 THEN 1 ELSE 0 END) AS MatchType
@@ -103,4 +104,3 @@ GO
 GRANT EXEC
 	ON [dbo].usp_CRM_GetOwnMatchingResidentialBuyersResults
 	TO [crm]
-	

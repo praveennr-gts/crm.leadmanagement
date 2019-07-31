@@ -47,7 +47,8 @@ BEGIN
 	WHERE Idcontact = @IdContact
 
 	SELECT a.IdContact
-		,ISNULL(a.Firstname,'')+' '+ISNULL(a.LastName,'') as Name
+		,ISNULL(a.Firstname,'') as FirstName
+		,ISNULL(a.LastName,'') as LastName
 		,h.Email
 	FROM contact a
 	INNER JOIN RenterPreference e ON a.idcontact = e.IdContact
