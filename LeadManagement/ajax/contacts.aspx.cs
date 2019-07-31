@@ -29,8 +29,8 @@ namespace LeadManagement.Includes.ajax
 		public IListingsBL ListingsBL { get; set; }
 		public IAccountBL AccountBL { get; set; }
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
-		public IMatchingRentersByAgentSearcher MatchingRentersByAgentSearcher { get; set; }
-		public IAgentsWithMatchingRentersSearcher MatchingRentersFromOtherAgentsBL { get; set; }
+		public IMatchingRentersSearcher MatchingRentersSearcher { get; set; }
+		public IAgentsWithMatchingRentersSearcher AgentsWithMatchingRentersSearcher { get; set; }
 		public IAppUserTagsSearcher AppUserTagsGetter { get; set; }
 
 		protected void Page_Load(object Sender, EventArgs E)
@@ -818,7 +818,7 @@ namespace LeadManagement.Includes.ajax
 							var agentInfo = await AccountBL.GetAgentInfoByAuthenticationTokenAsync(appUser.Token);
 							var contacts = Action == PageAction.ContactLeadAgent
 								? await ContactsBL.GetMatchingResidentialBuyersByAgentAsync(idAppUser, idContact)
-								: await MatchingRentersByAgentSearcher.GetAsync(idAppUser, idContact);
+								: await MatchingRentersSearcher.GetAsync(idAppUser, idContact);
 							var contactsDetails = string.Join("</br>", contacts.ToList().ConvertAll(item => StringFormatters.JoinStrings(new[] { item.FirstName, item.LastName })));
 
 							var renderData = new Dictionary<string, object>
@@ -855,7 +855,7 @@ namespace LeadManagement.Includes.ajax
 						{
 							// var results = await ContactsBL.GetMatchingRentersResultsFromOtherAgentsAsync(ActionParameters.GetInt("idContact"));
 
-							var results = await MatchingRentersFromOtherAgentsBL.GetAsync(ActionParameters.GetInt("idContact"));
+							var results = await AgentsWithMatchingRentersSearcher.GetAsync(ActionParameters.GetInt("idContact"));
 
 							actionResult = new ProcessActionResult
 							{
@@ -869,7 +869,7 @@ namespace LeadManagement.Includes.ajax
 						}
 					case PageAction.GetOwnMatchingRentersResults:
 						{
-							var results =  await MatchingRentersByAgentSearcher.GetAsync(ActionParameters.GetInt("idContact"));
+							var results =  await MatchingRentersSearcher.GetAsync(ActionParameters.GetInt("idContact"));
 
 							actionResult = new ProcessActionResult
 							{

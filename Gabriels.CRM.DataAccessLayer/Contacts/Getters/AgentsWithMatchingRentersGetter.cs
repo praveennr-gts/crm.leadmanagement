@@ -12,12 +12,12 @@ using System.Threading.Tasks;
 
 namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 {
-	class MatchingRentersFromOtherAgentsResultsGetter : IMatchingRentersFromOtherAgentsResultsGetter
+	class AgentsWithMatchingRentersGetter : IAgentsWithMatchingRentersGetter
 	{
 		private IElasticSearchClientProvider _elasticSearchClientProvider;
 		private IContactSearchFilterProvider _contactSearchFilterProvider;
 
-		public MatchingRentersFromOtherAgentsResultsGetter(IElasticSearchClientProvider elasticSearchClientProvider, IContactSearchFilterProvider contactSearchFilterProvider)
+		public AgentsWithMatchingRentersGetter(IElasticSearchClientProvider elasticSearchClientProvider, IContactSearchFilterProvider contactSearchFilterProvider)
 		{
 			_elasticSearchClientProvider = elasticSearchClientProvider;
 			_contactSearchFilterProvider = contactSearchFilterProvider;
