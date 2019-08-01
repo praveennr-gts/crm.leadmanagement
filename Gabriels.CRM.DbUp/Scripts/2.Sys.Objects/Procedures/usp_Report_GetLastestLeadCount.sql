@@ -58,7 +58,20 @@ BEGIN
 						OR @IdAccount = 0
 						)
 					AND IdAccountGroup = @IdAccountGroup
-					AND IdLeadStatus > @IdLeadStatus
+					AND (
+						(
+							IdLeadStatus > CASE 
+								WHEN @IdLeadstatus = 0
+									THEN @IdLeadstatus
+								END
+							)
+						OR (
+							IdLeadStatus = CASE 
+								WHEN @IdLeadstatus <> 0
+									THEN @IdLeadstatus
+								END
+							)
+						)
 					AND DateCreated > DATEADD(DAY, - @NumDataPoint, GETDATE())
 				) a
 			GROUP BY DateUnit
@@ -105,7 +118,20 @@ BEGIN
 						OR @IdAccount = 0
 						)
 					AND IdAccountGroup = @IdAccountGroup
-					AND IdLeadStatus > @IdLeadStatus
+					AND (
+						(
+							IdLeadStatus > CASE 
+								WHEN @IdLeadstatus = 0
+									THEN @IdLeadstatus
+								END
+							)
+						OR (
+							IdLeadStatus = CASE 
+								WHEN @IdLeadstatus <> 0
+									THEN @IdLeadstatus
+								END
+							)
+						)
 					AND DateCreated > DATEADD(WEEK, - (@NumDataPoint - 1), @FirstDayOfWeek)
 				) a
 			GROUP BY DateUnit
@@ -152,7 +178,20 @@ BEGIN
 						OR @IdAccount = 0
 						)
 					AND IdAccountGroup = @IdAccountGroup
-					AND IdLeadStatus > @IdLeadStatus
+					AND (
+						(
+							IdLeadStatus > CASE 
+								WHEN @IdLeadstatus = 0
+									THEN @IdLeadstatus
+								END
+							)
+						OR (
+							IdLeadStatus = CASE 
+								WHEN @IdLeadstatus <> 0
+									THEN @IdLeadstatus
+								END
+							)
+						)
 					AND DateCreated > DATEADD(MONTH, - (@NumDataPoint - 1), @FirstDayOfMonth)
 				) a
 			GROUP BY DateUnit
