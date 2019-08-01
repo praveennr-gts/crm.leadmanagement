@@ -1641,6 +1641,37 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			Assert.IsNotNull(result);
 
 		}
+		
+		public async Task Test_AgentsWithMatchingRentersSearcher_GetAsync()
+		{
+			//Arrange
+			var accountDAL = new Mock<IAccountDAL>();
+			var matchingContactsFromOtherAgentsResultsGetter = new Mock<IMatchingRentersFromOtherAgentsResultsGetter>();
+			var contactsByContactIdsResultGetter = new Mock<IContactsByContactIdsResultGetter>();
+			var contactInfoByContactESInfoGetter = new Mock<IContactInfoByContactESInfoGetter>();
+
+			accountDAL
+				.Setup(
+					dal => 
+						dal.GetApplicationUsersByIdAgentsAsync(It.IsAny<IEnumerable<string>>()))
+				.Returns(Task.FromResult<IEnumerable<ApplicationUserInfo>>(new List<ApplicationUserInfo>()));
+
+
+			contactsByContactIdsResultGetter
+				.Setup(
+					getter =>
+						getter.GetAsync(It.IsAny<IEnumerable<int>>(), It.IsAny<IEnumerable<Expression<Func<ContactESInfo, object>>>>()))
+				.Returns(Task.FromResult<IEnumerable<ContactESInfo>>(new List<ContactESInfo>()));
+
+			var matchingRentersFromOtherAgentsBL = new AgentsWithMatchingRentersSearcher(matchingContactsFromOtherAgentsResultsGetter.Object, accountDAL.Object, contactsByContactIdsResultGetter.Object, contactInfoByContactESInfoGetter.Object);
+
+			//Act
+			var result = await matchingRentersFromOtherAgentsBL.GetAsync(It.IsAny<int>());
+
+			//Assert
+			Assert.IsNotNull(result);
+
+		}
 
 		
 	}

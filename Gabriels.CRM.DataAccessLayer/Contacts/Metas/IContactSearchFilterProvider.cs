@@ -16,6 +16,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 
 		QueryContainer GetRequiredAgentFilter(string idAgent);
 
+		QueryContainer GetRequiredOtherAgentFilter(string idAgent);
+
 		QueryContainer GetAgentFilter(string idAgent);
 
 		QueryContainer GetAgentFilter(IEnumerable<string> idAgents);
@@ -43,6 +45,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 		QueryContainer GetDateAssignedFilter(DateTime startAssignedDate, DateTime endAssignedDate);
 
 		QueryContainer GetLastActiveDateFilter(DateTime? startLastActiveDate, DateTime endLastActiveDate);
+
+		QueryContainer GetDateCreatedFilter(DateTime? startDate, DateTime endDate);
 
 		QueryContainer GetFieldFilter(string name, object value, bool checkIsPrimary = false, bool exactMatch = true);
 

@@ -30,6 +30,7 @@ namespace LeadManagement.Includes.ajax
 		public IAccountBL AccountBL { get; set; }
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
 		public IMatchingRentersByAgentSearcher MatchingRentersByAgentSearcher { get; set; }
+		public IAgentsWithMatchingRentersSearcher MatchingRentersFromOtherAgentsBL { get; set; }
 		public IAppUserTagsSearcher AppUserTagsGetter { get; set; }
 
 		protected void Page_Load(object Sender, EventArgs E)
@@ -852,7 +853,9 @@ namespace LeadManagement.Includes.ajax
 						}
 					case PageAction.GetMatchingRentersResultsFromOtherAgents:
 						{
-							var results = await ContactsBL.GetMatchingRentersResultsFromOtherAgentsAsync(ActionParameters.GetInt("idContact"));
+							// var results = await ContactsBL.GetMatchingRentersResultsFromOtherAgentsAsync(ActionParameters.GetInt("idContact"));
+
+							var results = await MatchingRentersFromOtherAgentsBL.GetAsync(ActionParameters.GetInt("idContact"));
 
 							actionResult = new ProcessActionResult
 							{
