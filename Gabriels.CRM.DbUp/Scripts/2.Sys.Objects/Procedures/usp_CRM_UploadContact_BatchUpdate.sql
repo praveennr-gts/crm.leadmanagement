@@ -8,7 +8,8 @@ IF OBJECT_ID('usp_CRM_UploadContact_BatchUpdate') IS NOT NULL
 	DROP PROCEDURE usp_CRM_UploadContact_BatchUpdate
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_UploadContact_BatchUpdate] @IdContact INT
+CREATE PROCEDURE [dbo].[usp_CRM_UploadContact_BatchUpdate] @IdAppUser INT
+	,@IdContact INT
 	,@FirstName NVARCHAR(100)
 	,@LastName NVARCHAR(100)
 	,@Tag VARCHAR(MAX) = ''
@@ -18,11 +19,24 @@ CREATE PROCEDURE [dbo].[usp_CRM_UploadContact_BatchUpdate] @IdContact INT
 	,@CommercialBudget DECIMAL(14, 2) = NULL
 	,@ResidentialBudget DECIMAL(14, 2) = NULL
 	,@RenterBudget DECIMAL(14, 2) = NULL
-	,@IdAgent VARCHAR(50)
 	,@SubscribedToEmails BIT = NULL
 AS
 BEGIN
 	SET NOCOUNT ON;
+
+	DECLARE @IdAccount INT
+	,@IdAccountgroup INT
+	,@IdAgent VARCHAR(50) = NULL
+
+	SELECT @IdAccount = dbo.[udf_CRM_GetPrimaryAccount](IdAccountgroup, IdAccount)
+		,@IdAccountgroup = IdAccountgroup
+		,@IdAgent = CASE 
+			WHEN RecordType = 2
+				THEN IdRecord
+			ELSE NULL
+			END
+	FROM appuser WITH (NOLOCK)
+	WHERE IdAppUser = @IdAppUser
 
 	IF EXISTS (
 			SELECT TOP 1 1
@@ -31,20 +45,6 @@ BEGIN
 				AND IdAgent = ISNULL(@IdAgent, IdAgent)
 			)
 	BEGIN
-		DECLARE @IdAccountGroup INT
-			,@IdAccount INT
-			,@IdAppUser INT
-
-		SELECT @IdAccountGroup = IdAccountGroup
-			,@IdAccount = IdAccount
-		FROM dbo.Contact WITH (NOLOCK)
-		WHERE IdContact = @IdContact
-
-		SELECT @IdAppUser = IdAppuser
-		FROM AppUser WITH (NOLOCK)
-		WHERE IdAccountGroup = @IdAccountGroup
-			AND dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @IdAccount
-			AND IdRecord = @IdAgent
 
 		INSERT INTO [Archive_Contact_Upload] (
 			IdContact
@@ -142,6 +142,7 @@ BEGIN
 					ISNULL(IdAppUser, '') = ISNULL(@IdAppUser, '')
 					OR IsCompany = 1
 					OR IsPredefined = 1
+					OR (IsCompanySendOnly = 1 AND dbo.udf_IsUserAuthorized(@IdAppUser, 'associate-company-send-only-tag') = 1)
 					)
 			)
 		UPDATE T
