@@ -61,7 +61,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 				return new List<Contact>();
 			}
 
-			var matchingBuyersIds = matchingBuyersIdsWithRank.Select(c => c.IdContact);
+			var matchingBuyersIds = matchingBuyersIdsWithRank.Select(c => c.IdContact).ToList();
 			
 			var results = await _contactsByContactIdsResultGetter.GetAsync(new List<int> { idContact }, new List<Expression<Func<ContactESInfo, object>>> { contact => contact.Id, contact => contact.Preference.Seller });
 

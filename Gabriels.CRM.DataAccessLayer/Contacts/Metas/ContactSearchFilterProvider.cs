@@ -401,31 +401,32 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 								)
 							);
 
-				var minPrice = preferenceInfo.Price != null && preferenceInfo.Price.Min.HasValue ? Convert.ToDouble(preferenceInfo.Price.Min) : 0;
-				var maxPrice = preferenceInfo.Price != null && preferenceInfo.Price.Max.HasValue ? Convert.ToDouble(preferenceInfo.Price.Max) : 0;
-
-				var matchPrice = 
+				var matchMinPrice = preferenceInfo.Price != null && preferenceInfo.Price.Max.HasValue ?
 						new QueryContainerDescriptor<ContactESInfo>()
 							.Nested(n => n
 								.Path(p => p.Preference.Renter)
 								.Query(q => q
 									.Range(dr => dr
 										.Field(field => field.Preference.Renter.Price.Min)
-										.LessThanOrEquals(maxPrice)
+										.LessThanOrEquals(Convert.ToDouble(preferenceInfo.Price.Max))
 									)
 								)
 							)
-						&& new QueryContainerDescriptor<ContactESInfo>()
+						: null;
+
+				var matchMaxPrice = preferenceInfo.Price != null && preferenceInfo.Price.Min.HasValue ?
+						new QueryContainerDescriptor<ContactESInfo>()
 							.Nested(n => n
 								.Path(p => p.Preference.Renter)
 								.Query(q => q
 									.Range(dr => dr
 										.Field(field => field.Preference.Renter.Price.Max)
-										.GreaterThanOrEquals(minPrice)
+										.GreaterThanOrEquals(Convert.ToDouble(preferenceInfo.Price.Min))
 									)
 								)
-							);
-					
+							)
+						: null;
+
 
 				var matchAddress1 = String.IsNullOrEmpty(preferenceInfo.Address1)
 					? null
@@ -477,7 +478,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 							)
 						);
 
-				return matchBathrooms && matchBedrooms && matchPrice && matchAddress1 && matchCountry && matchState && matchCity && matchZip;
+				return matchBathrooms && matchBedrooms && matchMinPrice && matchMaxPrice && matchAddress1 && matchCountry && matchState && matchCity && matchZip;
 
 			}
 			return null;
@@ -512,34 +513,35 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 								)
 							);
 
-				var minPrice = preferenceInfo.Price != null && preferenceInfo.Price.Min.HasValue ? Convert.ToDouble(preferenceInfo.Price.Min) : 0;
-				var maxPrice = preferenceInfo.Price != null && preferenceInfo.Price.Max.HasValue ? Convert.ToDouble(preferenceInfo.Price.Max) : 0;
-
-				var matchPrice =
+				var matchMinPrice = preferenceInfo.Price != null && preferenceInfo.Price.Max.HasValue ?
 						new QueryContainerDescriptor<ContactESInfo>()
 							.Nested(n => n
-								.Path(p => p.Preference.Renter)
+								.Path(p => p.Preference.ResidentialBuyer)
 								.Query(q => q
 									.Range(dr => dr
 										.Field(field => field.Preference.ResidentialBuyer.Price.Min)
-										.LessThanOrEquals(maxPrice)
+										.LessThanOrEquals(Convert.ToDouble(preferenceInfo.Price.Max))
 									)
 								)
 							)
-						&& new QueryContainerDescriptor<ContactESInfo>()
+						: null;
+
+				var matchMaxPrice = preferenceInfo.Price != null && preferenceInfo.Price.Min.HasValue ?
+						new QueryContainerDescriptor<ContactESInfo>()
 							.Nested(n => n
-								.Path(p => p.Preference.Renter)
+								.Path(p => p.Preference.ResidentialBuyer)
 								.Query(q => q
 									.Range(dr => dr
 										.Field(field => field.Preference.ResidentialBuyer.Price.Max)
-										.GreaterThanOrEquals(minPrice)
+										.GreaterThanOrEquals(Convert.ToDouble(preferenceInfo.Price.Min))
 									)
 								)
-							);
+							)
+						: null;
 
-				// how to match locations
 
-				return matchBathrooms && matchBedrooms && matchPrice;
+
+				return matchBathrooms && matchBedrooms && matchMinPrice && matchMaxPrice;
 
 			}
 			return null;
