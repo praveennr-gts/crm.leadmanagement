@@ -29,7 +29,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 		public async Task<IEnumerable<Contact>> GetAsync(int idAppUser, int idContact)
 		{
 
-			var matchingBuyersIds = await _matchingResidentialBuyerIdsGetter.GetAsync(idAppUser, idContact);
+			var matchingBuyersIds = await _matchingResidentialBuyerIdsGetter.GetMatchingResidentialBuyerIdsByAgentAsync(idAppUser, idContact);
 
 			if( !matchingBuyersIds.ToList().Any() )
 			{
@@ -54,7 +54,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 		public async Task<IEnumerable<Contact>> GetAsync(int idContact)
 		{
 
-			var matchingBuyersIdsWithRank = await _matchingResidentialBuyerIdsGetter.GetAsync(idContact);
+			var matchingBuyersIdsWithRank = await _matchingResidentialBuyerIdsGetter.GetOwnMatchingResidentialBuyerIdsWithRankAsync(idContact);
 
 			if (!matchingBuyersIdsWithRank.ToList().Any())
 			{

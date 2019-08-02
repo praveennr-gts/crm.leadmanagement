@@ -1699,7 +1699,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			matchingResidentialBuyerIdsGetter
 				.Setup(
 						getter =>
-							getter.GetAsync(It.IsAny<int>(), It.IsAny<int>()))
+							getter.GetMatchingResidentialBuyerIdsByAgentAsync(It.IsAny<int>(), It.IsAny<int>()))
 				.Returns(Task.FromResult<IEnumerable<int>>(new List<int>()));
 
 			matchingResidentialBuyersByIdsSearcher
@@ -1733,7 +1733,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			matchingResidentialBuyerIdsGetter
 				.Setup(
 						getter =>
-							getter.GetAsync(It.IsAny<int>()))
+							getter.GetOwnMatchingResidentialBuyerIdsWithRankAsync(It.IsAny<int>()))
 				.Returns(Task.FromResult<IEnumerable<ContactPreferenceInfo>>(new List<ContactPreferenceInfo>()));
 
 			matchingResidentialBuyersByIdsSearcher

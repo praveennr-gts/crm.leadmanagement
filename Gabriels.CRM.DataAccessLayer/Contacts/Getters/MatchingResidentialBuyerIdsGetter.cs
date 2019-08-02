@@ -20,7 +20,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 		{
 			
 		}
-		public async Task<IEnumerable<int>> GetAsync(int idAppUser, int idContact)
+		public async Task<IEnumerable<int>> GetMatchingResidentialBuyerIdsByAgentAsync(int idAppUser, int idContact)
 		{
 			return await QueryAsync<int>("usp_CRM_GetMatchingResidentialBuyerIdsByAgent", new
 			{
@@ -29,7 +29,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 			});
 		}
 
-		public async Task<IEnumerable<ContactPreferenceInfo>> GetAsync(int idContact)
+		public async Task<IEnumerable<ContactPreferenceInfo>> GetOwnMatchingResidentialBuyerIdsWithRankAsync(int idContact)
 		{
 			return await QueryAsync<ContactPreferenceInfo>("usp_CRM_GetOwnMatchingResidentialBuyerIdsWithRank", new
 			{
