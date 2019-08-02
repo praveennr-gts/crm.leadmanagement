@@ -1151,29 +1151,6 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			Assert.DoesNotThrowAsync(testDelegate);
 		}
 
-
-		[Test]
-		public async Task Test_GetMatchingResidentialBuyersResultsFromOtherAgentsAsync()
-		{
-			//Arrange
-			var contactsDAL = new Mock<IContactsDAL>();
-			var timeZoneBL = new Mock<ITimeZoneBL>();
-			var applicationUserProvider = new Mock<IApplicationUserProvider>();
-			var configurationBL = new Mock<IConfigurationBL>();
-			var listingSearchFiltersBL = new Mock<IListingSearchFilters>();
-			var listingsDAL = new Mock<IListingsDAL>();
-			var dxServiceProxyBL = new Mock<IDXServiceProxyBL>();
-
-			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object,
-				configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object, dxServiceProxyBL.Object);
-
-			//Act
-			var result = await contactsBL.GetMatchingResidentialBuyersResultsFromOtherAgentsAsync(It.IsAny<int>());
-
-			//Assert
-			Assert.IsNotNull(result);
-		}
-
 		[Test]
 		public async Task Test_GetMatchingRentersResultsFromOtherAgentsAsync()
 		{
@@ -1703,7 +1680,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			matchingResidentialBuyerIdsGetter
 				.Setup(
 						getter =>
-							getter.GetAsync(It.IsAny<int>(), It.IsAny<int>()))
+							getter.GetMatchingResidentialBuyerIdsByAgentAsync(It.IsAny<int>(), It.IsAny<int>()))
 				.Returns(Task.FromResult<IEnumerable<int>>(new List<int>()));
 
 			matchingResidentialBuyersByIdsSearcher
@@ -1738,7 +1715,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			matchingResidentialBuyerIdsGetter
 				.Setup(
 						getter =>
-							getter.GetAsync(It.IsAny<int>()))
+							getter.GetOwnMatchingResidentialBuyerIdsWithRankAsync(It.IsAny<int>()))
 				.Returns(Task.FromResult<IEnumerable<ContactPreferenceInfo>>(new List<ContactPreferenceInfo>()));
 
 			matchingResidentialBuyersByIdsSearcher
