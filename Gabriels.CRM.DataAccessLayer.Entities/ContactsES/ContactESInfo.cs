@@ -99,6 +99,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 		[JsonProperty("addresses")]
 		public IEnumerable<AddressESInfo> Addresses { get; set; }
 
+		[Nested]
 		[JsonProperty("preference")]
 		public PreferenceContainerESInfo Preference { get; set; }
 
@@ -109,5 +110,10 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 		[Nested]
 		[JsonProperty("externalSyncInfo")]
 		public ExternalSyncESInfo ExternalSyncInfo { get; set; }
+
+		[Nested]
+		[JsonProperty("notes")]
+		public IEnumerable<ContactNoteESInfo> Notes { get; set; }
+				
 	}
 }

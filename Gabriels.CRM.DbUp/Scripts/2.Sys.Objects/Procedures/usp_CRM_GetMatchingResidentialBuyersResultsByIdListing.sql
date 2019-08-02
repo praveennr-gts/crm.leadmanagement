@@ -114,7 +114,8 @@ BEGIN
 			AND a.Idlisting_Web = @IdListing
 
 	SELECT a.IdContact
-		,ISNULL(a.Firstname,'')+' '+ISNULL(a.LastName,'') as Name
+		,ISNULL(a.Firstname,'') as FirstName
+		,ISNULL(a.LastName,'') as LastName
 		,cee.Email
 		,h.NAME AS LeadStatusName
 		,i.NAME AS LeadTypeName

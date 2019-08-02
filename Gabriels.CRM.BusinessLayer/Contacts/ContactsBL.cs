@@ -25,6 +25,7 @@ using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts.Getters;
 using Gabriels.CRM.DataAccessLayerContracts.Listings;
+using Gabriels.CRM.LeadCore.Utilities;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
@@ -70,6 +71,15 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			_listingSearchFilters = listingSearchFilters;
 			_listingsDAL = listingsDAL;
 			_dxServiceProxyBL = dxServiceProxyBL;
+		}
+
+		public ContactsBL(IContactsDAL contactsDAL, ITimeZoneBL timeZoneBL, IApplicationUserProvider applicationUserProvider,
+			IConfigurationBL configurationBL, IListingSearchFilters listingSearchFilters, IListingsDAL listingsDAL, IDXServiceProxyBL dxServiceProxyBL,
+			IElasticSearchConfigurationProvider elasticSearchConfigurationProvider)
+			:this(contactsDAL, timeZoneBL, applicationUserProvider, configurationBL, listingSearchFilters, listingsDAL, dxServiceProxyBL)
+		{
+			_elasticSearchConfigurationProvider = elasticSearchConfigurationProvider;
+
 		}
 
 		public ContactsBL(IContactsDAL contactsDAL, ITimeZoneBL timeZoneBL, IApplicationUserProvider applicationUserProvider,
@@ -317,16 +327,33 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			var user = _applicationUserProvider.GetApplicationUser();
 
 			await _contactsDAL.AddContactNoteAsync(user.IdAppUser, Mapper.Map<ContactNoteInfo>(contactNote));
-		}
 
+			if (_elasticSearchConfigurationProvider.Enabled)
+			{
+				await UpdateAllContactNotesESAsync(contactNote.IdContact);
+			}
+
+		}
+	
 		public async Task UpdateContactNoteAsync(ContactNote contactNote)
 		{
 			await _contactsDAL.UpdateContactNoteAsync(Mapper.Map<ContactNoteInfo>(contactNote));
+
+			if (_elasticSearchConfigurationProvider.Enabled)
+			{
+				await UpdateAllContactNotesESAsync(contactNote.IdContact);
+			}
+			
 		}
 
 		public async Task DeleteContactNoteAsync(int idContactNote)
 		{
 			await _contactsDAL.DeleteContactNoteAsync(idContactNote);
+
+			if (_elasticSearchConfigurationProvider.Enabled)
+			{
+				await UpdateAllContactNotesESAsync(idContactNote);
+			}
 		}
 
 		public async Task<Tuple<IEnumerable<ContactNote>, int>> GetContactNotesAsync(int idContact, int recordsFrom = 0,
@@ -783,6 +810,15 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			return contact;
 		}
 
+		private async Task UpdateAllContactNotesESAsync(int idContact)
+		{
+			var notes = await _contactsDAL.GetAllContactNotesByIdContactAsync(idContact);
+
+			ContactESInfo contactESInfo = new ContactESInfo { Notes = notes };
+
+			await _contactsDAL.UpdatePartialAsync(idContact, contactESInfo);
+		}
+
 		public async Task<Tuple<IEnumerable<ListingES>, int>> GetMatchedListingsAsync(decimal? minPrice, decimal? maxPrice, int? bedrooms, int? bathrooms, IEnumerable<ContactLocation> locations, IEnumerable<ContactArea> areas, IEnumerable<PropertyType> propertyTypes, IEnumerable<Channel> channels, int recordsFrom, int recordsTo)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
@@ -928,14 +964,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			return Mapper.Map<IEnumerable<Contact>>(result);
 		}
-
-		public async Task<IEnumerable<Contact>> GetMatchingRentersByAgentAsync(int idAppUser, int idContact)
-		{
-			var result = await _contactsDAL.GetMatchingRentersByAgentAsync(idAppUser, idContact);
-
-			return Mapper.Map<IEnumerable<Contact>>(result);
-		}
-
 		public async Task<IEnumerable<ETeamMember>> GetETeamMembersAsync()
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
