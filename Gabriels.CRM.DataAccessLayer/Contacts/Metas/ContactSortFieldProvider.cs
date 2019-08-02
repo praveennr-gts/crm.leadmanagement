@@ -57,6 +57,13 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 					Field = new Field((Expression<Func<ContactESInfo, object>>)(item => item.AgentName))
 				};
 			}
+			else if (string.Equals(orderBy, "Consultant", StringComparison.CurrentCultureIgnoreCase))
+			{
+				sortField = new SortField
+				{
+					Field = new Field((Expression<Func<ContactESInfo, object>>)(item => item.Consultant))
+				};
+			}
 			else if (string.Equals(orderBy, "DateAssigned", StringComparison.CurrentCultureIgnoreCase))
 			{
 				sortField = new SortField
