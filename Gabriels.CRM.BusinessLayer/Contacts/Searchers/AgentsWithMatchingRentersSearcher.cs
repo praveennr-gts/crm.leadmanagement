@@ -19,18 +19,15 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 		private readonly IAgentsWithMatchingRentersGetter _agentsWithMatchingRentersGetter;
 		private readonly IAccountDAL _accountDAL;
 		private readonly IContactsByContactIdsResultGetter _contactsByContactIdsResultGetter;
-		private readonly IContactInfoByContactESInfoGetter _contactInfoByContactESInfoGetter;
-
+		
 		public AgentsWithMatchingRentersSearcher(IAgentsWithMatchingRentersGetter agentsWithMatchingRentersGetter,
 			IAccountDAL accountDAL,
-			IContactsByContactIdsResultGetter contactsByContactIdsResultGetter,
-			IContactInfoByContactESInfoGetter contactInfoByContactESInfoGetter)
+			IContactsByContactIdsResultGetter contactsByContactIdsResultGetter)
 		{
 
 			_agentsWithMatchingRentersGetter = agentsWithMatchingRentersGetter;
 			_accountDAL = accountDAL;
-			_contactsByContactIdsResultGetter = contactsByContactIdsResultGetter;
-			_contactInfoByContactESInfoGetter = contactInfoByContactESInfoGetter;
+			_contactsByContactIdsResultGetter = contactsByContactIdsResultGetter;			
 		}
 		public async Task<IEnumerable<AgentMatchingRenters>> GetAsync(int idContact)
 		{
