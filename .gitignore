@@ -7,3 +7,5 @@ LeadManagement/ErrorLog/
 LeadService/ErrorLog/
 .vs
 TestResults/
+ListingsService/ListingsService/bin/
+ListingsService/ListingsService/obj/
