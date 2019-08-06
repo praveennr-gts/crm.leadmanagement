@@ -160,8 +160,9 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 		{
 			if (!string.IsNullOrEmpty(searchTerm))
 			{
-				return new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.Id).Value(searchTerm))
-						|| new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.FirstName).Value(searchTerm))
+				
+
+				var searchTermQuery = new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.FirstName).Value(searchTerm))
 						|| new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.LastName).Value(searchTerm))
 						|| (new QueryContainerDescriptor<ContactESInfo>().Nested(
 							nested =>
@@ -186,6 +187,12 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 									nested =>
 										nested.Path(path => path.Addresses)
 											  .Query(query => query.Term(term => term.Field(field => field.Addresses.First().Address1).Value(searchTerm)))));
+
+				int id;
+				if (int.TryParse(searchTerm, out id))
+					searchTermQuery =  new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.Id).Value(searchTerm)) || searchTermQuery;
+
+				return searchTermQuery;
 			}
 
 			return null;
