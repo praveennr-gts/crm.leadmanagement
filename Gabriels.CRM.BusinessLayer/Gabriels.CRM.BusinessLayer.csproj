@@ -149,7 +149,7 @@
     <Compile Include="Contacts\Getters\IContactInfoByContactESInfoGetter.cs" />
     <Compile Include="Contacts\Getters\IContactESInfoByContactInfoGetter.cs" />
     <Compile Include="Contacts\IContactValidatorBL.cs" />
-    <Compile Include="Contacts\Searchers\IMatchingRentersByAgentSearcher.cs" />
+    <Compile Include="Contacts\Searchers\IMatchingRentersSearcher.cs" />
     <Compile Include="Contacts\Searchers\IAgentsWithMatchingRentersSearcher.cs" />
     <Compile Include="Contacts\ILeadSuggestBL.cs" />
     <Compile Include="Contacts\LeadSuggestBL.cs" />
@@ -186,7 +186,8 @@
     <Compile Include="Contacts\Mappers\Metadata\Abstract\IContactPurchaseTypeMetadataMapper.cs" />
     <Compile Include="ConfigurationProviders\Endeca\EndecaConfigurationProvider.cs" />
     <Compile Include="ConfigurationProviders\Endeca\IEndecaConfigurationProvider.cs" />
-    <Compile Include="Contacts\Searchers\MatchingRentersByAgentSearcher.cs" />
+    <Compile Include="Contacts\Searchers\IMatchingRentersByAgentSearcher.cs" />
+    <Compile Include="Contacts\Searchers\MatchingRentersSearcher.cs" />
     <Compile Include="Contacts\Searchers\AgentsWithMatchingRentersSearcher.cs" />
     <Compile Include="Contacts\Processsors\ContactCollectionConsultantProcessor.cs" />
     <Compile Include="Contacts\Processsors\ContactCollectionCompanyInfoProcessor.cs" />
@@ -194,6 +195,7 @@
     <Compile Include="Contacts\Processsors\IContactCollectionCompanyInfoProcessor.cs" />
     <Compile Include="Contacts\Processsors\IContactCollectionConsultantProcessor.cs" />
     <Compile Include="Contacts\Processsors\IContactCollectionParentContactProcessor.cs" />
+    <Compile Include="Contacts\Searchers\MatchingRentersByAgentSearcher.cs" />
     <Compile Include="Deals\IDealsBL.cs" />
     <Compile Include="Deals\DealsBL.cs" />
     <Compile Include="Deals\DealsMapperProfile.cs" />
