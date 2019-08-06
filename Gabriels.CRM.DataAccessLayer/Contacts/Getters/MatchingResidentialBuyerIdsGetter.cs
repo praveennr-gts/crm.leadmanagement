@@ -20,20 +20,28 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 		{
 			
 		}
-		public async Task<IEnumerable<int>> GetMatchingResidentialBuyerIdsByAgentAsync(int idAppUser, int idContact)
+		public async Task<IEnumerable<int>> GetMatchingResidentialBuyerIdsByAgentAsync(int idAppUser, int idContact, string country, string state, string city, string zip)
 		{
 			return await QueryAsync<int>("usp_CRM_GetMatchingResidentialBuyerIdsByAgent", new
 			{
 				IdAppUser = idAppUser,
-				IdContact = idContact
+				IdContact = idContact,
+				Country = country, 
+				State = state, 
+				City = city, 
+				Zip = zip
 			});
 		}
 
-		public async Task<IEnumerable<ContactPreferenceInfo>> GetOwnMatchingResidentialBuyerIdsWithRankAsync(int idContact)
+		public async Task<IEnumerable<ContactPreferenceInfo>> GetOwnMatchingResidentialBuyerIdsWithRankAsync(int idContact, string country, string state, string city, string zip)
 		{
 			return await QueryAsync<ContactPreferenceInfo>("usp_CRM_GetOwnMatchingResidentialBuyerIdsWithRank", new
 			{
-				IdContact = idContact
+				IdContact = idContact,
+				Country = country,
+				State = state,
+				City = city,
+				Zip = zip
 			});
 		}
 

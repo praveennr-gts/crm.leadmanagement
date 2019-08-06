@@ -9,15 +9,13 @@ IF OBJECT_ID('usp_CRM_GetOwnMatchingResidentialBuyerIdsWithRank') IS NOT NULL
 GO
 
 CREATE PROCEDURE [dbo].[usp_CRM_GetOwnMatchingResidentialBuyerIdsWithRank] @IdContact INT
+	,@Country NVARCHAR(30) = NULL
+	,@State NVARCHAR(50) = NULL
+	,@City NVARCHAR(50) = NULL
+	,@Zip NVARCHAR(20) = NULL		
 AS
 BEGIN
-	DECLARE @Address1 NVARCHAR(150)
-		,@Address2 NVARCHAR(150)
-		,@Country NVARCHAR(30)
-		,@State NVARCHAR(50)
-		,@City NVARCHAR(50)
-		,@Zip NVARCHAR(20)
-		,@IdAccount INT
+	DECLARE @IdAccount INT
 		,@IdAccountGroup INT
 		,@IdAgent VARCHAR(30)
 
@@ -27,19 +25,9 @@ BEGIN
 	FROM Contact
 	WHERE IdContact = @IdContact
 
-	SELECT @Address1 = Address1
-		,@Address2 = Address2
-		,@Country = Country
-		,@State = STATE
-		,@City = City
-		,@Zip = Zip		
-	FROM SellerPreference
-	WHERE Idcontact = @IdContact
-
 	SELECT DISTINCT a.IdContact
 				,dbo.[udf_CRM_GetContactBuyersRank](a.IdContact, NULL) AS 'Rank'
 	FROM contact a
-	INNER JOIN ContactPreference e ON a.idcontact = e.IdContact
 	INNER JOIN lead g ON a.idcontact = g.IdContact	
 	LEFT JOIN LeadRecordAssociation f ON g.IdLead = f.IdLead
 	WHERE a.IdAccountGroup = @IdAccountGroup
