@@ -42,7 +42,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			return await GetContactAsync("usp_CRM_GetContactById", new { IdContact = idContact, IdAppUser = idAppUser, IncludeCustomerInfo = includeCustomerInfo, IsAdminMode = isAdminMode }, includeCustomerInfo, isAdminMode);
 
 		}
-
+		
 		public async Task<ContactInfo> GetContactByIdLeadAsync(int idLead, int idAppUser = 0, bool isAdminMode = false)
 		{
 			return await GetContactAsync("usp_CRM_GetContactByIdLead", new { idLead = idLead, IdAppUser = idAppUser, IsAdminMode = isAdminMode }, isAdminMode: isAdminMode);
@@ -289,10 +289,14 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 		{
 			return await QueryAsync<ContactFamilyMemberInfo>("usp_GetContactFamilyMembersByIdContact", new { IdContact = idContact });
 		}
-
+		public async Task<IEnumerable<ContactNoteESInfo>> GetAllContactNotesByIdContactAsync(int idContact)
+		{
+			return await QueryAsync<ContactNoteESInfo>("usp_CRM_GetAllContactNotesByIdContact", new { IdContact = idContact });
+		}
 		public async Task AddContactNoteAsync(int idAppUser, ContactNoteInfo contactNote)
 		{
 			await ExecuteAsync("usp_CRM_AddContactNote", new { IdAppUser = idAppUser, IdContact = contactNote.IdContact, Note = contactNote.Note });
+
 		}
 
 		public async Task UpdateContactNoteAsync(ContactNoteInfo contactNote)
@@ -841,23 +845,6 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 		{
 			return await QueryAsync<AgentMatchingRentersInfo>("usp_CRM_GetMatchingRentersResultsFromOtherAgents", new
 			{
-				IdContact = idContact
-			});
-		}
-
-		public async Task<IEnumerable<ContactInfo>> GetOwnMatchingRentersResultsAsync(int idContact)
-		{
-			return await QueryAsync<ContactInfo>("usp_CRM_GetOwnMatchingRentersResults", new
-			{
-				IdContact = idContact
-			});
-		}
-
-		public async Task<IEnumerable<ContactInfo>> GetMatchingRentersByAgentAsync(int idAppUser, int idContact)
-		{
-			return await QueryAsync<ContactInfo>("usp_CRM_GetMatchingRentersByAgent", new
-			{
-				IdAppUser = idAppUser,
 				IdContact = idContact
 			});
 		}

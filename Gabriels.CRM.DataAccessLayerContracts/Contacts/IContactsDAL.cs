@@ -25,6 +25,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 
 		Task<IEnumerable<ContactFamilyMemberInfo>> GetContactFamilyMembersByIdContactAsync(int idContact);
 
+		Task<IEnumerable<ContactNoteESInfo>> GetAllContactNotesByIdContactAsync(int idContact);
+
 		Task AddContactNoteAsync(int idAppUser, ContactNoteInfo contactNote);
 
 		Task UpdateContactNoteAsync(ContactNoteInfo contactNote);
@@ -143,10 +145,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 		Task<IEnumerable<ContactInfo>> GetMatchingResidentialBuyersByAgentAsync(int idAppUser, int idContact);
 
 		Task<IEnumerable<AgentMatchingRentersInfo>> GetMatchingRentersResultsFromOtherAgentsAsync(int idContact);
-
-		Task<IEnumerable<ContactInfo>> GetOwnMatchingRentersResultsAsync(int idContact);
-
-		Task<IEnumerable<ContactInfo>> GetMatchingRentersByAgentAsync(int idAppUser, int idContact);
 
 		Task<IEnumerable<ContactInfo>> GetMatchingResidentialBuyersResultsByIdListingAsync(string idListing, int idAppUserContext);
 

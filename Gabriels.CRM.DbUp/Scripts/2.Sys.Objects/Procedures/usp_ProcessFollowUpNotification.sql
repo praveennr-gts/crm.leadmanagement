@@ -176,7 +176,7 @@ BEGIN
         @EndDate = DATEADD(MINUTE, 30, GETDATE())
 
 
-    EXEC usp_crm_creausp_CRM_CreateCalendarEvent @IdAccountGroup = @IdAccountGroup,
+    EXEC usp_CRM_CreateCalendarEvent @IdAccountGroup = @IdAccountGroup,
                                      @IdAccount = @IdAccountPrimary,
                                      @IdAgent = @IdAgent,
                                      @IdAppUser = @IdAppUser,
