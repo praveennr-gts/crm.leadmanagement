@@ -36,15 +36,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 		public async Task<IEnumerable<AgentMatchingResidentialBuyers>> GetAsync(int idContact)
 		{
 
-			List<AgentMatchingResidentialBuyers> agentMatchingResidentialBuyersResult = new List<AgentMatchingResidentialBuyers>();
-
-			var matchingBuyersIds = await _matchingResidentialBuyerIdsGetter.GetMatchingResidentialBuyersIdsFromOtherAgentsAsync(idContact);
-
-			if (!matchingBuyersIds.ToList().Any())
-			{
-				return new List<AgentMatchingResidentialBuyers>();
-			}
-
 			var results = await _contactsByContactIdsResultGetter.GetAsync(new List<int> { idContact }, new List<Expression<Func<ContactESInfo, object>>> { contact => contact.Id, contact => contact.Preference.Seller });
 
 			if (!results.ToList().Any())
@@ -55,6 +46,15 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			var contactES = results.FirstOrDefault();
 
 			SellerESInfo sellerESInfo = contactES?.Preference?.Seller ?? new SellerESInfo();
+
+			var matchingBuyersIds = await _matchingResidentialBuyerIdsGetter.GetMatchingResidentialBuyersIdsFromOtherAgentsAsync(idContact, sellerESInfo.Country, sellerESInfo.State, sellerESInfo.City, sellerESInfo.Zip);
+
+			if (!matchingBuyersIds.ToList().Any())
+			{
+				return new List<AgentMatchingResidentialBuyers>();
+			}
+
+			List<AgentMatchingResidentialBuyers> agentMatchingResidentialBuyersResult = new List<AgentMatchingResidentialBuyers>();
 
 			var allLeadsresult = await _agentsWithMatchingResidentialBuyersGetter.GetAsync(matchingBuyersIds, null, sellerESInfo);
 
