@@ -15,8 +15,6 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Getters
 {
 	public class ListingESByListingESInfoGetter : BaseBL, IListingESByListingESInfoGetter
 	{
-		private const int NoOfPhotos = 6;
-
 		private readonly ITimeZoneBL _timeZoneBL;
 		private readonly IApplicationUserProvider _applicationUserProvider;
 
@@ -26,7 +24,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Getters
 			_applicationUserProvider = applicationUserProvider;
 		}
 
-		public ListingES GetListingES(ListingESInfo listingESInfo, bool usePriceLocal = false)
+		public ListingES GetListingES(ListingESInfo listingESInfo, bool usePriceLocal = false, int noOfPhotos = 6)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 			Website website = user.Website;
@@ -116,10 +114,20 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Getters
 				}
 			}
 
-			if (listingES.Photos != null && listingES.Photos.Count >= NoOfPhotos)
+			if (listingES.PriceLocal > 0 && !string.IsNullOrEmpty(listingES.PriceLocalCurrency))
 			{
-				listingES.Photos = listingES.Photos.Take(NoOfPhotos).ToList();
-				listingES.PhotosUrlEncoded = listingES.PhotosUrlEncoded.Take(NoOfPhotos).ToList();
+				listingES.PriceLocalFormatted = FormatCurrency(listingES.PriceLocalCurrency, listingES.PriceLocal);
+			}
+
+			if (listingES.Photos != null && listingES.Photos.Count >= noOfPhotos)
+			{
+				listingES.Photos = listingES.Photos.Take(noOfPhotos).ToList();
+				listingES.PhotosUrlEncoded = listingES.PhotosUrlEncoded.Take(noOfPhotos).ToList();
+			}
+
+			if (noOfPhotos == int.MaxValue && listingES.Floorplans != null && listingES.Floorplans.Count > 0)
+			{
+				listingES.Photos.AddRange(listingES.Floorplans);
 			}
 
 			return listingES;

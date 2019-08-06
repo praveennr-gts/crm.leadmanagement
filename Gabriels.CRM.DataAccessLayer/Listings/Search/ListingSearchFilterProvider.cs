@@ -245,6 +245,16 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Search
 			return queryLocations;
 		}
 
+		public QueryContainer GetZipFilter(string zip)
+		{
+			if (!USZipRegex.IsMatch(zip) && !CANRegex.IsMatch(zip))
+			{
+				return null;
+			}
+
+			return new QueryContainerDescriptor<ListingESInfo>().Term(field => field.Addresses.First().Zip, zip);
+		}
+
 		public QueryContainer GetPriceFilter(double priceMin, double priceMax)
 		{
 			if ((priceMin <= 0 && priceMax <= 0))

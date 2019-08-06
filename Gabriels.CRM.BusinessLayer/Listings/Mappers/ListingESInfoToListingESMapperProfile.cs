@@ -90,7 +90,11 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 				// ????
 				.ForMember(dst => dst.Category, map => map.ResolveUsing(src => string.Empty))
 
-				.ForMember(dst => dst.Channel, map => map.ResolveUsing(src => src.Meta != null && !string.IsNullOrEmpty(src.Meta.Type) && src.Meta.Type != "Sold" ? src.Meta.Type == "Rented" ? "Rentals" : src.Meta.Type : string.Empty))
+				.ForMember(dst => dst.Channel, map => map.ResolveUsing(src => src.Meta != null && !string.IsNullOrEmpty(src.Meta.Type) && src.Meta.Type != "Sold" 
+																				? src.Meta.Type == "Rented" 
+																					? "Rentals" 
+																					: src.Meta.Type 
+																				: string.Empty))
 				.ForMember(dst => dst.CodeMarketStatus,
 					map => map.ResolveUsing(src =>
 					{
@@ -115,15 +119,25 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 				.ForMember(dst => dst.CommentsLong, map => map.ResolveUsing(src => src.Description != null && src.Description.Details != null && src.Description.Details.Full.Value != null ? src.Description.Details.Full.Value : string.Empty))
 				.ForMember(dst => dst.CommentsShort, map => map.ResolveUsing(src => src.Description != null && src.Description.Details != null && src.Description.Details.Excerpt.Value != null ? src.Description.Details.Excerpt.Value : string.Empty))
 
-				// ????
-				.ForMember(dst => dst.ContactEmail, map => map.ResolveUsing(src => string.Empty))
-				// ????
-				//.ForMember(dst => dst.ContactListingAgentInfo, map => map.ResolveUsing(src => string.Empty))
-				// ????
-				.ForMember(dst => dst.ContactName, map => map.ResolveUsing(src => string.Empty))
-				// ????
-				.ForMember(dst => dst.ContactPhone, map => map.ResolveUsing(src => string.Empty))
-
+				.ForMember(dst => dst.ContactEmails,
+					map => map.ResolveUsing(src =>
+					{
+						if (src.Agents != null && src.Agents.Length > 0)
+						{
+							return string.Join("^", src.Agents.Where(agent => agent.Contact != null && !string.IsNullOrEmpty(agent.Contact.Email)).Select(ag => ag.Contact.Email));
+						}
+						return null;
+					}))
+				.ForMember(dst => dst.ContactListingAgentInfo, map => map.ResolveUsing(src => string.Empty))
+				.ForMember(dst => dst.ContactPhotos,
+					map => map.ResolveUsing(src =>
+					{
+						if (src.Agents != null && src.Agents.Length > 0)
+						{
+							return string.Join("^", src.Agents.Where(agent => !string.IsNullOrEmpty(agent.Photo)).Select(ag => ag.Photo));
+						}
+						return null;
+					}))
 				.ForMember(dst => dst.DateAdded, map => map.ResolveUsing(src => src.Meta != null && src.Meta.Date != null && src.Meta.Date.Added != null ? src.Meta.Date.Added : DateTime.MinValue))
 				.ForMember(dst => dst.DateLastUpdated, map => map.ResolveUsing(src => src.Meta != null && src.Meta.Date != null && src.Meta.Date.LastUpdated != null ? src.Meta.Date.LastUpdated : DateTime.MinValue))
 				.ForMember(dst => dst.DaysOnMarket,
@@ -167,6 +181,17 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 							return src.Meta.Date.LastUpdated <= sevenDaysAgo;
 						}
 						return false;
+					}))
+				.ForMember(dst => dst.Floorplans, map =>
+					map.ResolveUsing(src =>
+					{
+						var floorplans = new List<KeyValuePair<int, string>>();
+						if (src.Media != null && src.Media.Floorplans != null && src.Media.Floorplans.Length > 0)
+						{
+							floorplans.AddRange(src.Media.Floorplans.Where(f => !string.IsNullOrEmpty(f.Url)).Select((t, j) => new KeyValuePair<int, string>(j + 1, t.Url)));
+						}
+
+						return floorplans;
 					}))
 				.ForMember(dst => dst.GeoLatLng, map => map.ResolveUsing(src => src.Location != null && src.Location.Length > 0 ? string.Format("{0},{1}", src.Location[1], src.Location[0]) : string.Empty))
 				.ForMember(dst => dst.IdAccount,
@@ -230,6 +255,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 						src.Features != null && src.Features.PopularFeatures != null && src.Features.PopularFeatures.Length > 0
 							? string.Join(",", src.Features.PopularFeatures)
 							: string.Empty))
+				.ForMember(dst => dst.IsBrokerListing,
+					map => map.ResolveUsing(src => src.Meta != null && src.Meta.DataSourceType != null && src.Meta.DataSourceType == "Broker Listings" ? true: false))
 				.ForMember(dst => dst.LotSizeDisplay,
 					map => map.ResolveUsing(src =>
 						src.Size != null && src.Size.Lot != null && src.Size.Lot.Imperial != null && src.Size.Lot.Imperial.Display != null
@@ -374,7 +401,55 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 
 						return 0;
 					}))
+				.ForMember(dst => dst.PrimaryAgentProfile, map => map.ResolveUsing(src => string.Empty))
+				.ForMember(dst => dst.PrimaryContactEmail, map =>
+					map.ResolveUsing(src =>
+					{
+						if (src.Agents != null && src.Agents.Length > 0)
+						{
+							return src.Agents.Where(agent => agent.Contact != null && !string.IsNullOrEmpty(agent.Contact.Email)).First().Contact.Email;
+						}
+						return null;
+					}))
+				.ForMember(dst => dst.PrimaryContactName, map =>
+					map.ResolveUsing(src =>
+					{
+						if (src.Agents != null && src.Agents.Length > 0)
+						{
+							return src.Agents.Where(agent => !string.IsNullOrEmpty(agent.Name)).First().Name;
+						}
+						return null;
+					}))
+				.ForMember(dst => dst.PrimaryContactPhone, map =>
+					map.ResolveUsing(src =>
+					{
+						if (src.Agents != null && src.Agents.Length > 0)
+						{
+							return src.Agents.Where(agent => agent.Contact != null && agent.Contact.Phones.Where(p => !string.IsNullOrEmpty(p.Number)).Any()).First().Contact.Phones.First().Number;
+						}
+						return null;
+					}))
+				.ForMember(dst => dst.PrimaryContactPhoto, map =>
+					map.ResolveUsing(src =>
+					{
+						if (src.Agents != null && src.Agents.Length > 0)
+						{
+							return src.Agents.Where(agent => !string.IsNullOrEmpty(agent.Photo)).First().Photo;
+						}
+						return null;
+					}))
+				.ForMember(dst => dst.PrimaryContactTitle, map => map.ResolveUsing(src => string.Empty))
 				.ForMember(dst => dst.PropertyThumbnail, map =>
+					map.ResolveUsing(src =>
+					{
+						if (src.Media != null && !string.IsNullOrEmpty(src.Media.Thumbnail))
+						{
+							return HttpUtility.UrlEncode(src.Media.Thumbnail);
+						}
+
+						return string.Empty;
+					}))
+				.ForMember(dst => dst.PropertyThumbnailEncoded, map =>
 					map.ResolveUsing(src =>
 					{
 						if (src.Media != null && !string.IsNullOrEmpty(src.Media.Thumbnail))

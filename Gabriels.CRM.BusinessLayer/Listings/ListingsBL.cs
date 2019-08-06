@@ -334,6 +334,21 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			return new Tuple<IEnumerable<ListingES>, int>(listingESList, listingESInfoList.Item2);
 		}
 
+		public async Task<Tuple<IEnumerable<ListingES>, int>> GetListingsAsync(int idAccountGroup, int idWebsite, Dictionary<string, object> filters, string[] fields = null, ElasticSearchType elasticSearchType = ElasticSearchType.Listings)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var listingESInfoList = await _listingsDAL.GetFilteredListingsAsync(user.IdAccountGroup, user.Website.IdWebsite, filters, recordsFrom: 0, size: 100, orderBy: null, orderAscending: false, fields: fields, elasticSearchType: elasticSearchType);
+
+			var listingESList = new List<ListingES>();
+			if (listingESInfoList != null && listingESInfoList.Item2 > 0)
+			{
+				listingESList = listingESInfoList.Item1.ToList().ConvertAll(item => _listingESByListingESInfoGetter.GetListingES(item, false, int.MaxValue));
+			}
+
+			return new Tuple<IEnumerable<ListingES>, int>(listingESList, listingESInfoList.Item2);
+		}
+
 		public async Task<ListingES> GetListingByIdMLSAsync(string IdMLS, ElasticSearchType elasticSearchType = ElasticSearchType.Listings)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();

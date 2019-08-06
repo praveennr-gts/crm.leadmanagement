@@ -260,7 +260,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 				var idListings = filters["idlistings"] != null ? filters["idlistings"].ToString() : null;
 				if (!string.IsNullOrEmpty(idListings))
 				{
-					Regex RegexIdListing = new Regex(@"([0-9]+-l-[0-9]+-)(?+)$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+					Regex RegexIdListing = new Regex(@"([0-9]+-l-[0-9]+-)(.+)$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 					var idWebList = idListings.Split(',').Select(l =>
 					{
 						var idWeb = l.Trim();
@@ -271,6 +271,24 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 						return idWeb;
 					});
 					queryContainer = queryContainer && _listingSearchFilterProvider.GetIdWebArrayFilter(idWebList.ToArray());
+				}
+			}
+
+			if (filters.ContainsKey("idmls"))
+			{
+				var idMLS = filters["idmls"] != null ? filters["idmls"].ToString() : null;
+				if (!string.IsNullOrEmpty(idMLS))
+				{
+					queryContainer = queryContainer && _listingSearchFilterProvider.GetIdMLSFilter(idMLS);
+				}
+			}
+
+			if (filters.ContainsKey("zip"))
+			{
+				var zip = filters["zip"] != null ? filters["zip"].ToString() : null;
+				if (!string.IsNullOrEmpty(zip))
+				{
+					queryContainer = queryContainer && _listingSearchFilterProvider.GetZipFilter(zip);
 				}
 			}
 

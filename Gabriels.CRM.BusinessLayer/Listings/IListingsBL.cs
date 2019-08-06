@@ -49,5 +49,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 		Task<ListingES> GetListingByIdMLSAsync(string IdMLS, ElasticSearchType elasticSearchType = ElasticSearchType.Listings);
 
 		Task<Tuple<IEnumerable<ListingES>, int>> GetFilteredListingsAsync(Dictionary<string, object> filters, ListingFilterType filterType = ListingFilterType.All, ElasticSearchType elasticSearchType = ElasticSearchType.Listings);
+
+		Task<Tuple<IEnumerable<ListingES>, int>> GetListingsAsync(int idAccountGroup, int idWebsite, Dictionary<string, object> filters, string[] fields = null, ElasticSearchType elasticSearchType = ElasticSearchType.Listings);
 	}
 }

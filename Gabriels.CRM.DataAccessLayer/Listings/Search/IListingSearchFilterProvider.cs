@@ -34,6 +34,8 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Search
 
 		QueryContainer GetLocationsFilter(string[] locations);
 
+		QueryContainer GetZipFilter(string zip);
+
 		QueryContainer GetPriceFilter(double priceMin, double priceMax);
 
 		QueryContainer GetSqFeetFilter(double sqFeetMin, double sqFeetMax);
