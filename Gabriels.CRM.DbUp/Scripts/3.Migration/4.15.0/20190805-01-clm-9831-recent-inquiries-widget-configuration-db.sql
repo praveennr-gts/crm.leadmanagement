@@ -1,14 +1,5 @@
-IF EXISTS (
-		SELECT TOP 1 1
-		FROM INFORMATION_SCHEMA.COLUMNS
-		WHERE COLUMN_NAME = 'Configuration'
-			AND TABLE_NAME = 'Configuration_Feature'
-		)
-BEGIN
-	UPDATE Configuration_Feature
-	SET Configuration = REPLACE(Configuration, '}', ',"enableRecentInquiriesWidget":true}')
-	WHERE [configuration] NOT LIKE '%enableRecentInquiriesWidget%'
-END
+UPDATE Configuration_Feature
+SET [Configuration] = dbo.fn_UpdateConfiguration([Configuration], 'enableRecentInquiriesWidget', 'true')
 GO
 
 IF NOT EXISTS (
