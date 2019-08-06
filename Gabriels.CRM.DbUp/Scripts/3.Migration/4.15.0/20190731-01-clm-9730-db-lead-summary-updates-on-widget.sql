@@ -1,14 +1,5 @@
-IF EXISTS (
-		SELECT TOP 1 1
-		FROM INFORMATION_SCHEMA.COLUMNS
-		WHERE COLUMN_NAME = 'Configuration'
-			AND TABLE_NAME = 'Configuration_Feature'
-		)
-BEGIN
-	UPDATE Configuration_Feature
-	SET Configuration = REPLACE(Configuration, '}', ',"enableLeadSummaryWidget":true}')
-	WHERE [configuration] NOT LIKE '%enableLeadSummaryWidget%'
-END
+UPDATE Configuration_Feature
+SET [Configuration] = dbo.fn_UpdateConfiguration([Configuration], 'enableLeadSummaryWidget', 'true')
 GO
 
 IF NOT EXISTS (
