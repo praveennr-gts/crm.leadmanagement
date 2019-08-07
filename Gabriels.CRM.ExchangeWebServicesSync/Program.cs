@@ -6,9 +6,7 @@ using System.Collections.Generic;
 using System.Configuration;
 using System.IO;
 using System.Linq;
-
-
-
+using System.Threading.Tasks;
 
 namespace Gabriels.CRM.ExchangeWebServicesSync
 {
@@ -541,7 +539,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 			List<AppUser> users = AppUserController.GetRenameExchangeFolderAppUsers();
 			if (users.Count == 0) return ProcessCode.UnhandledError;
 
-			foreach (AppUser user in users)
+			Parallel.ForEach(users, user =>
 			{
 				AppUser appUser = AppUserController.GetSyncAppUser(user.AuthenticationToken);
 				try
@@ -557,16 +555,18 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 					{
 						throw new Exception("RenameUserFolders:ConnectToService");
 					}
+					
 					EwsUtility.RenameFolder(service, appUser);
-					// log user details and successful rename - update usp_Utility_GetRenameExchangeFolderAppUsers not to return those who we successfully renamed
+
+					// log user details for successful rename - update usp_Utility_GetRenameExchangeFolderAppUsers not to return those who we successfully renamed? 
 
 				}
 				catch (Exception ex)
 				{
 					AppUserController.LogFailedExchangeSync(appUser.AuthenticationToken, ex.Message);
 				}
-
-			}
+			});
+			
 			return ProcessCode.Success;
 		}
 	}
