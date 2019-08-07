@@ -41,15 +41,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		private readonly IConfigurationBL _configurationBL;
 		private readonly IListingSearchFilters _listingSearchFilters;
 		private readonly IListingsDAL _listingsDAL;
-		private readonly IAccountDAL _accountDAL;
 		private readonly IDXServiceProxyBL _dxServiceProxyBL;
 		private readonly IElasticSearchConfigurationProvider _elasticSearchConfigurationProvider;
 		private readonly IContactESInfoByContactInfoGetter _contactESInfoByContactInfoGetter;
-		private readonly IContactInfoByContactESInfoGetter _contactInfoByContactESInfoGetter;
-		private readonly IMetadataMapperFactory _metadataMapperFactory;
-		private readonly IContactCollectionConsultantProcessor _contactCollectionConsultantProcessor;
-		private readonly IContactCollectionParentContactProcessor _contactCollectionParentContactProcessor;
-		private readonly IContactCollectionCompanyInfoProcessor _contactCollectionCompanyInfoProcessor;
 		private readonly ILeadSuggestResultGetter _leadSuggestResultGetter;
 		private readonly IContactValidatorBL _contactValidatorBL;
 
@@ -77,42 +71,26 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			:this(contactsDAL, timeZoneBL, applicationUserProvider, configurationBL, listingSearchFilters, listingsDAL, dxServiceProxyBL)
 		{
 			_elasticSearchConfigurationProvider = elasticSearchConfigurationProvider;
-
 		}
 
 		public ContactsBL(IContactsDAL contactsDAL, ITimeZoneBL timeZoneBL, IApplicationUserProvider applicationUserProvider,
 			IConfigurationBL configurationBL, IListingSearchFilters listingSearchFilters, IListingsDAL listingsDAL, IDXServiceProxyBL dxServiceProxyBL,
 			IElasticSearchConfigurationProvider elasticSearchConfigurationProvider,
-			IContactESInfoByContactInfoGetter contactESInfoByContactInfoGetter,
-			IContactInfoByContactESInfoGetter contactInfoByContactESInfoGetter,
-			IMetadataMapperFactory metadataMapperFactory, IContactCollectionConsultantProcessor contactCollectionConsultantProcessor)
+			IContactESInfoByContactInfoGetter contactESInfoByContactInfoGetter)
 			: this(contactsDAL, timeZoneBL, applicationUserProvider, configurationBL, listingSearchFilters, listingsDAL, dxServiceProxyBL)
 		{
 			_elasticSearchConfigurationProvider = elasticSearchConfigurationProvider;
 			_contactESInfoByContactInfoGetter = contactESInfoByContactInfoGetter;
-			_contactInfoByContactESInfoGetter = contactInfoByContactESInfoGetter;
-			_metadataMapperFactory = metadataMapperFactory;
-			_contactCollectionConsultantProcessor = contactCollectionConsultantProcessor;
 		}
 
 		public ContactsBL(IContactsDAL contactsDAL, ITimeZoneBL timeZoneBL, IApplicationUserProvider applicationUserProvider,
 			IConfigurationBL configurationBL, IListingSearchFilters listingSearchFilters, IListingsDAL listingsDAL, IDXServiceProxyBL dxServiceProxyBL,
 			IElasticSearchConfigurationProvider elasticSearchConfigurationProvider,
-			IContactESInfoByContactInfoGetter contactESInfoByContactInfoGetter,
-			IContactInfoByContactESInfoGetter contactInfoByContactESInfoGetter,
-			IMetadataMapperFactory metadataMapperFactory, IContactCollectionConsultantProcessor contactCollectionConsultantProcessor,
-			IContactCollectionParentContactProcessor contactCollectionParentContactProcessor, IContactCollectionCompanyInfoProcessor contactCollectionCompanyInfoProcessor,
-			IAccountDAL accountDAL, IContactValidatorBL contactValidatorBL)
+			IContactESInfoByContactInfoGetter contactESInfoByContactInfoGetter, IContactValidatorBL contactValidatorBL)
 			: this(contactsDAL, timeZoneBL, applicationUserProvider, configurationBL, listingSearchFilters, listingsDAL, dxServiceProxyBL)
 		{
 			_elasticSearchConfigurationProvider = elasticSearchConfigurationProvider;
 			_contactESInfoByContactInfoGetter = contactESInfoByContactInfoGetter;
-			_contactInfoByContactESInfoGetter = contactInfoByContactESInfoGetter;
-			_metadataMapperFactory = metadataMapperFactory;
-			_contactCollectionConsultantProcessor = contactCollectionConsultantProcessor;
-			_contactCollectionParentContactProcessor = contactCollectionParentContactProcessor;
-			_contactCollectionCompanyInfoProcessor = contactCollectionCompanyInfoProcessor;
-			_accountDAL = accountDAL;
 			_contactValidatorBL = contactValidatorBL;
 		}
 
@@ -362,95 +340,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			var result = await _contactsDAL.GetContactNotesAsync(idContact, user.IdAppUser, recordsFrom, recordsTo);
 
 			return new Tuple<IEnumerable<ContactNote>, int>(Mapper.Map<IEnumerable<ContactNote>>(result.Item1), result.Item2);
-		}
-
-		public async Task<IEnumerable<Contact>> SearchContactsAsync(
-																	string idAgent = null,
-																	string idContacts = null,
-																	string tag = null,
-																	int recordsFrom = 0,
-																	int? recordsTo = null,
-																	string searchTerm = null,
-																	string orderBy = "name",
-																	bool orderAscending = true,
-																	IEnumerable<ContactType> contactTypes = null,
-																	IEnumerable<ContactType> excludedContactTypes = null,
-																	IEnumerable<IntValue> leadStatuses = null,
-																	IEnumerable<IntValue> leadTypes = null,
-																	string leadFlag = null,
-																	int? idAppUserConsultant = null)
-		{
-			var user = _applicationUserProvider.GetApplicationUser();
-
-			var enableAgentContactGroup = _configurationBL.IsConfigurationFeatureEnabled("enableAgentContactGroup");
-
-			var teamMembersIdAgents = (await _accountDAL.GetTeamMembersByTeamLeadIdAppUserAsync(user.IdAppUser)).Select(item => item.IdAgent);
-
-			//if id agent is among team members then we dont filter by other team members
-			if (teamMembersIdAgents.Contains(idAgent)) teamMembersIdAgents = null;
-
-			//id agent can be sent for when filtering for agent team members
-			if ((string.Equals(idAgent, "-1") || string.IsNullOrEmpty(idAgent)) && !string.IsNullOrEmpty(user.IdAgent))
-			{
-				idAgent = user.IdAgent;
-			}
-			else if (string.Equals(idAgent, "-1"))
-			{
-				idAgent = string.Empty;
-			}
-
-			int? idAppUserAgent = null;
-
-			var enableAgentConsultant = _configurationBL.IsConfigurationFeatureEnabled("enableAgentConsultant");
-
-			if (!string.IsNullOrEmpty(user.IdAgent) && enableAgentConsultant)
-				idAppUserAgent = user.IdAppUser;
-
-			var idContactsCollection = !string.IsNullOrEmpty(idContacts)
-										? idContacts.Split(new[] { "," }, StringSplitOptions.None).ToList().ConvertAll(int.Parse) : Enumerable.Empty<int>();
-
-			var idTagCollection = !string.IsNullOrEmpty(tag)
-										? tag.Split(new[] { "," }, StringSplitOptions.None).ToList().ConvertAll(item => new IntValueInfo { Value = int.Parse(item) }) : Enumerable.Empty<IntValueInfo>();
-
-			var tags = !string.Equals(tag, "-1") ? (IEnumerable<string>)(await _contactsDAL.GetTagsByIdsAsync(idTagCollection)).ToList().ConvertAll(item => item.Key) : new[] { tag };
-
-			var contactTypeKeys = contactTypes != null
-									? await _metadataMapperFactory.ContactTypeMetadataMapper.GetMetadataKeysByIdsAsync(contactTypes.ToList().ConvertAll(item => item.IdContactType))
-									: Enumerable.Empty<string>();
-
-			var excludedContactTypeKeys = excludedContactTypes != null
-									? await _metadataMapperFactory.ContactTypeMetadataMapper.GetMetadataKeysByIdsAsync(excludedContactTypes.ToList().ConvertAll(item => item.IdContactType))
-									: Enumerable.Empty<string>();
-
-			var leadStatusKeys = leadStatuses != null
-									? await _metadataMapperFactory.LeadStatusMetadataMapper.GetMetadataKeysByIdsAsync(leadStatuses.ToList().ConvertAll(item => item.Value))
-									: Enumerable.Empty<string>();
-
-			var leadTypeKeys = leadTypes != null
-									? await _metadataMapperFactory.LeadTypeMetadataMapper.GetMetadataKeysByIdsAsync(leadTypes.ToList().ConvertAll(item => item.Value))
-									: Enumerable.Empty<string>();
-
-			var contacts = await _contactsDAL.SearchContactsAsync(enableAgentContactGroup, user.IdAppUser, user.IdAccountGroup, user.IdAccount, idAgent?.ToLower(), idAppUserAgent,
-							idContactsCollection, tags, recordsFrom,
-							recordsTo - recordsFrom, searchTerm?.ToLower(), orderBy, orderAscending,
-							contactTypeKeys, excludedContactTypeKeys, leadStatusKeys, leadTypeKeys, leadFlag, idAppUserConsultant,
-							_configurationBL.AllowBrokerAccessAgentContacts(), _configurationBL.AllowAgentAccessBrokerContacts(),
-							teamMembersIdAgents);
-
-			var contactInfoCollection = await Task.WhenAll(contacts.Item1.ToList().ConvertAll(async item => await _contactInfoByContactESInfoGetter.GetRecordAsync(item)));
-
-			var result = Mapper.Map<IEnumerable<Contact>>(contactInfoCollection);
-
-			if (result.Any())
-			{
-				result.First().TotalResults = contacts.Item2;
-			}
-
-			await _contactCollectionParentContactProcessor.ProcessAsync(result);
-			await _contactCollectionConsultantProcessor.ProcessAsync(result);
-			await _contactCollectionCompanyInfoProcessor.ProcessAsync(result);
-
-			return result;
 		}
 
 		public async Task<Tuple<IEnumerable<ContactAssignment>, int>> SearchContactsByAgentAndDateAssignedAsync(

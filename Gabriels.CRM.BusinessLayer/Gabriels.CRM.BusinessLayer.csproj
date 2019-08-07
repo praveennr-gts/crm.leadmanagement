@@ -143,11 +143,13 @@
     <Compile Include="ComingSoonPropertyWebsite\ComingSoonPropertyWebsiteMapperProfile.cs" />
     <Compile Include="ComingSoonPropertyWebsite\IComingSoonPropertyWebsiteBL.cs" />
     <Compile Include="Configuration\FeatureFlags.cs" />
+    <Compile Include="Contacts\ContactSearcher.cs" />
     <Compile Include="Contacts\ContactValidatorBL.cs" />
     <Compile Include="Contacts\Getters\ContactESInfoByContactInfoGetter.cs" />
     <Compile Include="Contacts\Getters\ContactInfoByContactESInfoGetter.cs" />
     <Compile Include="Contacts\Getters\IContactInfoByContactESInfoGetter.cs" />
     <Compile Include="Contacts\Getters\IContactESInfoByContactInfoGetter.cs" />
+    <Compile Include="Contacts\IContactSearcher.cs" />
     <Compile Include="Contacts\IContactValidatorBL.cs" />
     <Compile Include="Contacts\Searchers\IMatchingRentersByAgentSearcher.cs" />
     <Compile Include="Contacts\Searchers\IAgentsWithMatchingRentersSearcher.cs" />

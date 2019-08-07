@@ -26,6 +26,7 @@ namespace LeadManagement.Includes.ajax
 	public class Contacts : BaseAjaxPage
 	{
 		public IContactsBL ContactsBL { get; set; }
+		public IContactSearcher ContactSearcher { get; set; }
 		public IListingsBL ListingsBL { get; set; }
 		public IAccountBL AccountBL { get; set; }
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
@@ -62,7 +63,7 @@ namespace LeadManagement.Includes.ajax
 							var leadFlag = ActionParameters.GetString("leadFlag");
 							var idAppUserConsultant = ActionParameters.GetIntOrNull("idAppUserConsultant");
 
-							var contacts = await ContactsBL.SearchContactsAsync(
+							var contacts = await ContactSearcher.SearchContactsAsync(
 																				idAgent: idAgent,
 																				tag: tag,
 																				recordsFrom: recordsFrom,

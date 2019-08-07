@@ -23,6 +23,9 @@ namespace LeadManagement.ajax
 		private const string GetWidgetsStatsInfo = "GetWidgetsStats";
 
 		public IContactsBL ContactsBL { get; set; }
+
+		public IContactSearcher ContactSearcher { get; set; }
+
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
 
 		public override async Task<ProcessActionResult> GetActionResult(string action)
@@ -43,7 +46,7 @@ namespace LeadManagement.ajax
 
 						var contactTypes = new List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType> { showingAgentContactType };
 
-						var contacts = await ContactsBL.SearchContactsAsync(recordsTo: recordsTo, contactTypes: contactTypes);
+						var contacts = await ContactSearcher.SearchContactsAsync(recordsTo: recordsTo, contactTypes: contactTypes);
 
 						return new ProcessActionResult
 						{
