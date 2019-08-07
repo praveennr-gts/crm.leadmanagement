@@ -920,10 +920,7 @@ namespace Gabriels.CRM.LeadManagement
 
 			if (ShowExclusive)
 			{
-				if (currentUser.RecordType == RecordType.Agent || 
-				currentUser.RecordType == RecordType.Consultant ||
-				currentUser.RecordType == RecordType.Manager ||
-				currentUser.RecordType == RecordType.TeamMember)
+				if (currentUser.RecordType == RecordType.Agent)
 				{
 					IdOffice = IdAccount.ToString();
 				}
