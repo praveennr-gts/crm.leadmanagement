@@ -100,7 +100,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 
 			try
 			{
-				DataSet dsusers = DbHelperSQL.RunProcedure("usp_Utility_GetRenameExchangeFolderAppUsers", parameters, "Users");
+				DataSet dsusers = DbHelperSQL.RunProcedure("usp_Temp_GetRenameExchangeFolderAppUsers", parameters, "Users");
 				if (dsusers != null && dsusers.Tables != null && dsusers.Tables.Count > 0 && dsusers.Tables[0] != null && dsusers.Tables[0].Rows != null)
 				{
 					users.AddRange(from DataRow record in dsusers.Tables[0].Rows select new AppUser(record));
