@@ -88,6 +88,31 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 	}
 	public static class AppUserController
 	{
+		public static List<AppUser> GetRenameExchangeFolderAppUsers()
+		{
+			List<AppUser> users = new List<AppUser>();
+
+			SqlParameter[] parameters = new SqlParameter[]
+												{
+													new SqlParameter("@SyncType", Base.SyncType),
+													new SqlParameter("@SyncProviderType", Base.SyncProviderType)
+												};
+
+			try
+			{
+				DataSet dsusers = DbHelperSQL.RunProcedure("usp_Utility_GetRenameExchangeFolderAppUsers", parameters, "Users");
+				if (dsusers != null && dsusers.Tables != null && dsusers.Tables.Count > 0 && dsusers.Tables[0] != null && dsusers.Tables[0].Rows != null)
+				{
+					users.AddRange(from DataRow record in dsusers.Tables[0].Rows select new AppUser(record));
+				}
+			}
+			catch (Exception ex)
+			{
+				ExceptionLogger.LogException(new EWSException(String.Format("ERROR IN GetRenameExchangeFolderAppUsers [usp_Utility_GetRenameExchangeFolderAppUsers @SyncType={0}  @SyncProviderType={1}]", Base.SyncType, Base.SyncProviderType), ex));
+			}
+
+			return users;
+		}
 		public static bool ResetExchangeSync(String AuthenticationToken, int SyncType, bool deleteExchangeFolder = false)
 		{
 			List<SqlParameter> parameters = new List<SqlParameter>
