@@ -53,5 +53,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		Task<Tuple<IEnumerable<Agent>, int>> GetDECityRealtyAgentsAsync(string searchTerm, int? maxNoOfAgents);
 
 		bool IsValidExchangeServerAccount(string server, string login, string password, string ewsDefaultUrl);
+
+		Task<IEnumerable<DERegion>> GetDERegionsAsync();
 	}
 }

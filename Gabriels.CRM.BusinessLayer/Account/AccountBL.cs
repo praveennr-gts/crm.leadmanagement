@@ -272,6 +272,13 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			return false;
 		}
 
+		public async Task<IEnumerable<DERegion>> GetDERegionsAsync()
+		{
+			var result = await _accountDAL.GetDERegionsAsync();
+
+			return Mapper.Map<IEnumerable<DERegion>>(result);
+		}
+
 
 		private string GetFeatureConfiguration(int idAppUser, string accountFeatureConfigurationJson, string userFeatureConfigurationJson)
 		{
