@@ -14,6 +14,7 @@ using Gabriels.CRM.LeadManagement;
 using LeadManagement.InternalClasses;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 using Gabriels.CRM.Common.Utilities;
+using Gabriels.CRM.BusinessLayer.Contacts.Searchers;
 
 namespace LeadManagement.Includes.ajax
 {

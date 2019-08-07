@@ -70,6 +70,7 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<ContactESInfoByContactInfoGetter>().As<IContactESInfoByContactInfoGetter>();
 			builder.RegisterType<ContactInfoByContactESInfoGetter>().As<IContactInfoByContactESInfoGetter>();
 			builder.RegisterType<ContactCollectionConsultantProcessor>().As<IContactCollectionConsultantProcessor>();
+			builder.RegisterType<ContactCollectionCityRealtyConsultantProcessor>().As<IContactCollectionCityRealtyConsultantProcessor>();
 			builder.RegisterType<ContactCollectionParentContactProcessor>().As<IContactCollectionParentContactProcessor>();
 			builder.RegisterType<ContactCollectionCompanyInfoProcessor>().As<IContactCollectionCompanyInfoProcessor>();
 			builder.RegisterType<FilesBL>().As<IFilesBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);

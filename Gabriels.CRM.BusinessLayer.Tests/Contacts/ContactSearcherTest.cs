@@ -3,6 +3,7 @@ using Gabriels.CRM.BusinessLayer.Contacts;
 using Gabriels.CRM.BusinessLayer.Contacts.Getters;
 using Gabriels.CRM.BusinessLayer.Contacts.Mappers.Metadata.Abstract;
 using Gabriels.CRM.BusinessLayer.Contacts.Processsors;
+using Gabriels.CRM.BusinessLayer.Contacts.Searchers;
 using Gabriels.CRM.BusinessLayer.DXServiceProxy;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
@@ -42,6 +43,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var contactInfoByContactESInfoGetter = new Mock<IContactInfoByContactESInfoGetter>();
 			var metadataMapperFactory = new Mock<IMetadataMapperFactory>();
 			var contactCollectionConsultantProcessor = new Mock<IContactCollectionConsultantProcessor>();
+			var contactCollectionCityRealtyConsultantProcessor = new Mock<IContactCollectionCityRealtyConsultantProcessor>();
 			var contactCollectionParentContactProcessor = new Mock<IContactCollectionParentContactProcessor>();
 			var contactCollectionCompanyInfoProcessor = new Mock<IContactCollectionCompanyInfoProcessor>();
 			var contactValidatorBL = new Mock<IContactValidatorBL>();
@@ -63,7 +65,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 
 			var contactSearcher = new ContactSearcher(contactsDAL.Object, applicationUserProvider.Object, configurationBL.Object,
 				accountDAL.Object, contactInfoByContactESInfoGetter.Object, metadataMapperFactory.Object,
-				contactCollectionConsultantProcessor.Object, contactCollectionParentContactProcessor.Object, contactCollectionCompanyInfoProcessor.Object);
+				contactCollectionConsultantProcessor.Object, contactCollectionCityRealtyConsultantProcessor.Object,
+				contactCollectionParentContactProcessor.Object, contactCollectionCompanyInfoProcessor.Object);
 
 			//Act
 			var result =

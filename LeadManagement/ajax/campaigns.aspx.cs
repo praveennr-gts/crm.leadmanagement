@@ -10,6 +10,7 @@ using Gabriels.CRM.LeadManagement;
 using Gabriels.CRM.ModuleContainer;
 using Gabriels.CRM.BusinessLayer.ListingSearchFilters;
 using Gabriels.CRM.Common.Utilities;
+using Gabriels.CRM.BusinessLayer.Contacts.Searchers;
 
 namespace LeadManagement.Includes.ajax
 {

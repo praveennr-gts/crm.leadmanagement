@@ -10,6 +10,8 @@ using FizzWare.NBuilder;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.BusinessLayer.Contacts.Searchers;
+
 namespace LeadManagement.ajax
 {
 	public class ContactsHandler : AjaxHandler

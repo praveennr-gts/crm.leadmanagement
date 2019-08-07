@@ -3,7 +3,7 @@ using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 
-namespace Gabriels.CRM.BusinessLayer.Contacts
+namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 {
 	public interface IContactSearcher
 	{

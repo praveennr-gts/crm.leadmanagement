@@ -14,7 +14,7 @@ using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayerContracts.Account;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts;
 
-namespace Gabriels.CRM.BusinessLayer.Contacts
+namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 {
 	public partial class ContactSearcher : BaseBL, IContactSearcher
 	{
@@ -25,12 +25,14 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		private readonly IContactInfoByContactESInfoGetter _contactInfoByContactESInfoGetter;
 		private readonly IMetadataMapperFactory _metadataMapperFactory;
 		private readonly IContactCollectionConsultantProcessor _contactCollectionConsultantProcessor;
+		private readonly IContactCollectionCityRealtyConsultantProcessor _contactCollectionCityRealtyConsultantProcessor;
 		private readonly IContactCollectionParentContactProcessor _contactCollectionParentContactProcessor;
 		private readonly IContactCollectionCompanyInfoProcessor _contactCollectionCompanyInfoProcessor;
 
 		public ContactSearcher(IContactsDAL contactsDAL, IApplicationUserProvider applicationUserProvider, IConfigurationBL configurationBL,
 			IAccountDAL accountDAL, IContactInfoByContactESInfoGetter contactInfoByContactESInfoGetter, IMetadataMapperFactory metadataMapperFactory,
-			IContactCollectionConsultantProcessor contactCollectionConsultantProcessor, IContactCollectionParentContactProcessor contactCollectionParentContactProcessor,
+			IContactCollectionConsultantProcessor contactCollectionConsultantProcessor, IContactCollectionCityRealtyConsultantProcessor contactCollectionCityRealtyConsultantProcessor,
+			IContactCollectionParentContactProcessor contactCollectionParentContactProcessor,
 			IContactCollectionCompanyInfoProcessor contactCollectionCompanyInfoProcessor)
 		{
 			_contactsDAL = contactsDAL;
@@ -40,6 +42,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			_contactInfoByContactESInfoGetter = contactInfoByContactESInfoGetter;
 			_metadataMapperFactory = metadataMapperFactory;
 			_contactCollectionConsultantProcessor = contactCollectionConsultantProcessor;
+			_contactCollectionCityRealtyConsultantProcessor = contactCollectionCityRealtyConsultantProcessor;
 			_contactCollectionParentContactProcessor = contactCollectionParentContactProcessor;
 			_contactCollectionCompanyInfoProcessor = contactCollectionCompanyInfoProcessor;
 		}
@@ -123,11 +126,16 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			if (result.Any())
 			{
 				result.First().TotalResults = contacts.Item2;
-			}
 
-			await _contactCollectionParentContactProcessor.ProcessAsync(result);
-			await _contactCollectionConsultantProcessor.ProcessAsync(result);
-			await _contactCollectionCompanyInfoProcessor.ProcessAsync(result);
+				await _contactCollectionParentContactProcessor.ProcessAsync(result);
+
+				if (_configurationBL.IsConfigurationFeatureEnabled("enableCityRealtyConsultantDisplayOnContactManager"))
+					await _contactCollectionCityRealtyConsultantProcessor.ProcessAsync(result);
+				else
+					await _contactCollectionConsultantProcessor.ProcessAsync(result);
+
+				await _contactCollectionCompanyInfoProcessor.ProcessAsync(result);
+			}
 
 			return result;
 		}
