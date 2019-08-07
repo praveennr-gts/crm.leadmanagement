@@ -48,11 +48,12 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 									: new QueryContainerDescriptor<ContactESInfo>().Exists(exists => exists.Field(field => field.IdAgent));
 		}
 
-		public QueryContainer GetRequiredOtherAgentFilter(string idAgent) {
+		public QueryContainer GetRequiredOtherAgentFilter(string idAgent)
+		{
 
 			QueryContainer requiredAgentFilter = new QueryContainerDescriptor<ContactESInfo>().Exists(exists => exists.Field(field => field.IdAgent));
-			
-			var otherAgentFilter =  string.IsNullOrEmpty(idAgent)
+
+			var otherAgentFilter = string.IsNullOrEmpty(idAgent)
 									? null
 									: !new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.IdAgent).Value(idAgent));
 
@@ -159,7 +160,9 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 		{
 			if (!string.IsNullOrEmpty(searchTerm))
 			{
-				return new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.FirstName).Value(searchTerm))
+				
+
+				var searchTermQuery = new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.FirstName).Value(searchTerm))
 						|| new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.LastName).Value(searchTerm))
 						|| (new QueryContainerDescriptor<ContactESInfo>().Nested(
 							nested =>
@@ -184,6 +187,12 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 									nested =>
 										nested.Path(path => path.Addresses)
 											  .Query(query => query.Term(term => term.Field(field => field.Addresses.First().Address1).Value(searchTerm)))));
+
+				int id;
+				if (int.TryParse(searchTerm, out id))
+					searchTermQuery =  new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.Id).Value(searchTerm)) || searchTermQuery;
+
+				return searchTermQuery;
 			}
 
 			return null;
@@ -303,7 +312,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 							.Query(q => q
 								.DateRange(dr => dr
 									.Field(field => field.Date.LastActive)
-									.LessThanOrEquals(endLastActiveDate.ToString(DateTimeFormats.ESDateFormatString))									
+									.LessThanOrEquals(endLastActiveDate.ToString(DateTimeFormats.ESDateFormatString))
 								)
 							)
 						);
@@ -320,7 +329,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 								.DateRange(dr => dr
 									.Field(field => field.Date.DateCreated)
 									.GreaterThanOrEquals(((DateTime)startDate).ToString(DateTimeFormats.ESDateFormatString))
-									.LessThanOrEquals(endDate.ToString(DateTimeFormats.ESDateFormatString))									
+									.LessThanOrEquals(endDate.ToString(DateTimeFormats.ESDateFormatString))
 								)
 							)
 						)
@@ -330,7 +339,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 							.Query(q => q
 								.DateRange(dr => dr
 									.Field(field => field.Date.DateCreated)
-									.LessThanOrEquals(endDate.ToString(DateTimeFormats.ESDateFormatString))									
+									.LessThanOrEquals(endDate.ToString(DateTimeFormats.ESDateFormatString))
 								)
 							)
 						);
@@ -377,7 +386,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 		{
 			if (preferenceInfo != null)
 			{
-			    var matchBathrooms = 
+				var matchBathrooms =
 					new QueryContainerDescriptor<ContactESInfo>()
 						.Nested(n => n
 							.Path(p => p.Preference.Renter)
@@ -404,7 +413,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 				var minPrice = preferenceInfo.Price != null && preferenceInfo.Price.Min.HasValue ? Convert.ToDouble(preferenceInfo.Price.Min) : 0;
 				var maxPrice = preferenceInfo.Price != null && preferenceInfo.Price.Max.HasValue ? Convert.ToDouble(preferenceInfo.Price.Max) : 0;
 
-				var matchPrice = 
+				var matchPrice =
 						new QueryContainerDescriptor<ContactESInfo>()
 							.Nested(n => n
 								.Path(p => p.Preference.Renter)
@@ -425,7 +434,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 									)
 								)
 							);
-					
+
 
 				var matchAddress1 = String.IsNullOrEmpty(preferenceInfo.Address1)
 					? null
