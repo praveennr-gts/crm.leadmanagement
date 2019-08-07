@@ -126,6 +126,7 @@
     <Compile Include="Contacts\ContactValidatorBLTest.cs" />
     <Compile Include="Contacts\MetadataMappers\PropertyPurposeMetadataMapperTest.cs" />
     <Compile Include="Contacts\Processors\ContactCollectionCompanyInfoProcessorTest.cs" />
+    <Compile Include="Contacts\Processors\ContactCollectionCityRealtyConsultantProcessorTest.cs" />
     <Compile Include="Contacts\Processors\ContactCollectionParentContactProcessorTest.cs" />
     <Compile Include="Help\ConfluenceHelpBLTest.cs" />
     <Compile Include="Deals\DealsBLTest.cs" />

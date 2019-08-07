@@ -20,15 +20,14 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts.Processors
 		{
 			//Arrange
 			var accountDAL = new Mock<IAccountDAL>();
-			var configurationBL = new Mock<IConfigurationBL>();
 
 			accountDAL.Setup(dal => dal.GetApplicationUsersByIdsAsync(It.IsAny<IEnumerable<IntValueInfo>>()))
 				.Returns(Task.FromResult(Enumerable.Empty<ApplicationUserInfo>()));
 
-			var processor = new ContactCollectionConsultantProcessor(accountDAL.Object, configurationBL.Object);
+			var processor = new ContactCollectionConsultantProcessor(accountDAL.Object);
 
 			//Act
-			AsyncTestDelegate testDelegate = async () => await processor.ProcessAsync(It.IsAny<IEnumerable<Contact>>());
+			AsyncTestDelegate testDelegate = async () => await processor.ProcessAsync(new List<Contact> { new Contact { IdAppUserConsultant = 1 } });
 
 			//Assert
 			Assert.DoesNotThrowAsync(testDelegate);

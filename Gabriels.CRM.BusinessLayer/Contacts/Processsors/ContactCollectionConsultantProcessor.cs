@@ -12,7 +12,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Processsors
 	{
 		private readonly IAccountDAL _accountDAL;
 
-		public ContactCollectionConsultantProcessor(IAccountDAL accountDAL, IConfigurationBL configurationBL)
+		public ContactCollectionConsultantProcessor(IAccountDAL accountDAL)
 		{
 			_accountDAL = accountDAL;
 		}

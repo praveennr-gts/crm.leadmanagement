@@ -12,18 +12,16 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Processsors
 	public class ContactCollectionCityRealtyConsultantProcessor : IContactCollectionCityRealtyConsultantProcessor
 	{
 		private readonly IAccountDAL _accountDAL;
-		private readonly IConfigurationBL _configurationBL;
 
-		public ContactCollectionCityRealtyConsultantProcessor(IAccountDAL accountDAL, IConfigurationBL configurationBL)
+		public ContactCollectionCityRealtyConsultantProcessor(IAccountDAL accountDAL)
 		{
 			_accountDAL = accountDAL;
-			_configurationBL = configurationBL;
 		}
 
 		public async Task ProcessAsync(IEnumerable<Contact> contacts)
 		{
-			var contactsToBeProcessed = contacts.Where(item => !item.SecondaryOwners.IsNullOrEmpty()
-													&& item.SecondaryOwners.Where(i => i.AssignmentType == "city-realty").Any()).ToList();
+			var contactsToBeProcessed = contacts.Where(contact => !contact.SecondaryOwners.IsNullOrEmpty()
+													&& contact.SecondaryOwners.Where(i => i.AssignmentType == "city-realty").Any()).ToList();
 			if (contactsToBeProcessed.Any())
 			{
 				var appUsersDictionary = (await _accountDAL.GetApplicationUsersByIdsAsync(contactsToBeProcessed
