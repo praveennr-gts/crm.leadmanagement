@@ -6,7 +6,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Contacts
 	{
 		public int IdAppUser { get; set; }
 		public String AgentName { get; set; }
-		public int NumberOfLeads{ get; set; }
-		public int NumberOfNewLeads { get; set; }
+		public long NumberOfLeads{ get; set; }
+		public long NumberOfNewLeads { get; set; }
 	}
 }
