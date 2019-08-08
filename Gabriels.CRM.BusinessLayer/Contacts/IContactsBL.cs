@@ -105,10 +105,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 		Task FlagContactsAsync(IEnumerable<StringValue> flags, IEnumerable<IntValue> idContacts);
 
-		Task<IEnumerable<AgentMatchingResidentialBuyers>> GetMatchingResidentialBuyersResultsFromOtherAgentsAsync(int idContact);
-
-		Task<IEnumerable<AgentMatchingRenters>> GetMatchingRentersResultsFromOtherAgentsAsync(int idContact);
-
 		Task<IEnumerable<ETeamMember>> GetETeamMembersAsync();
 		
 		Task<IEnumerable<Contact>> GetMatchingResidentialBuyersResultsByIdListingAsync(string idListing);

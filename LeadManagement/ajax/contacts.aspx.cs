@@ -33,6 +33,7 @@ namespace LeadManagement.Includes.ajax
 		public IAgentsWithMatchingRentersSearcher AgentsWithMatchingRentersSearcher { get; set; }
 		public IMatchingResidentialBuyersSearcher MatchingResidentialBuyersSearcher { get; set; }
 		public IAppUserTagsSearcher AppUserTagsGetter { get; set; }
+		public IAgentsWithMatchingResidentialBuyersSearcher AgentsWithMatchingResidentialBuyersSearcher { get; set; }
 
 		protected void Page_Load(object Sender, EventArgs E)
 		{
@@ -767,7 +768,7 @@ namespace LeadManagement.Includes.ajax
 						}
 					case PageAction.GetMatchingResidentialBuyersResultsFromOtherAgents:
 						{
-							var results = await ContactsBL.GetMatchingResidentialBuyersResultsFromOtherAgentsAsync(ActionParameters.GetInt("idContact"));
+							var results = await AgentsWithMatchingResidentialBuyersSearcher.GetAsync(ActionParameters.GetInt("idContact"));
 
 							actionResult = new ProcessActionResult
 							{

@@ -149,6 +149,8 @@
     <Compile Include="Contacts\Getters\IContactInfoByContactESInfoGetter.cs" />
     <Compile Include="Contacts\Getters\IContactESInfoByContactInfoGetter.cs" />
     <Compile Include="Contacts\IContactValidatorBL.cs" />
+    <Compile Include="Contacts\Searchers\AgentsWithMatchingResidentialBuyersSearcher.cs" />
+    <Compile Include="Contacts\Searchers\IAgentsWithMatchingResidentialBuyersSearcher.cs" />
     <Compile Include="Contacts\Searchers\IMatchingRentersSearcher.cs" />
     <Compile Include="Contacts\Searchers\IAgentsWithMatchingRentersSearcher.cs" />
     <Compile Include="Contacts\ILeadSuggestBL.cs" />

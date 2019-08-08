@@ -922,20 +922,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				_contactsDAL.FlagContactsAsync(Mapper.Map<IEnumerable<StringValueInfo>>(flags),
 					Mapper.Map<IEnumerable<IntValueInfo>>(idContacts), user.CurrentContext.IdAppUserContext);
 		}
-
-		public async Task<IEnumerable<AgentMatchingResidentialBuyers>> GetMatchingResidentialBuyersResultsFromOtherAgentsAsync(int idContact)
-		{
-			var result = await _contactsDAL.GetMatchingResidentialBuyersResultsFromOtherAgentsAsync(idContact);
-
-			return Mapper.Map<IEnumerable<AgentMatchingResidentialBuyers>>(result);
-		}
-
-		public async Task<IEnumerable<AgentMatchingRenters>> GetMatchingRentersResultsFromOtherAgentsAsync(int idContact)
-		{
-			var result = await _contactsDAL.GetMatchingRentersResultsFromOtherAgentsAsync(idContact);
-
-			return Mapper.Map<IEnumerable<AgentMatchingRenters>>(result);
-		}
 		
 		public async Task<IEnumerable<ETeamMember>> GetETeamMembersAsync()
 		{
