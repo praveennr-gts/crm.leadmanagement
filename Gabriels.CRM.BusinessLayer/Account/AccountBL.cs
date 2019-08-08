@@ -272,11 +272,13 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			return false;
 		}
 
-		public async Task<IEnumerable<DERegion>> GetDERegionsAsync()
+		public async Task<IEnumerable<Region>> GetRegionsAsync()
 		{
-			var result = await _accountDAL.GetDERegionsAsync();
+			var user = _applicationUserProvider.GetApplicationUser();
 
-			return Mapper.Map<IEnumerable<DERegion>>(result);
+			var result = await _accountDAL.GetRegionsAsync(user.Website.IdWebsite);
+
+			return Mapper.Map<IEnumerable<Region>>(result);
 		}
 
 

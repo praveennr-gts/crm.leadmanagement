@@ -54,6 +54,6 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 		bool IsValidExchangeServerAccount(string server, string login, string password, string ewsDefaultUrl);
 
-		Task<IEnumerable<DERegion>> GetDERegionsAsync();
+		Task<IEnumerable<Region>> GetRegionsAsync();
 	}
 }

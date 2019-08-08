@@ -23,7 +23,7 @@ namespace LeadManagement.ajax
 		private const string GetApplicationUsersByIds = "GetApplicationUsersByIds";
 		private const string IsValidExchangeServerAccount = "IsValidExchangeServerAccount";
 
-		private const string GetDERegions = "GetDERegions";
+		private const string GetRegions = "GetDERegions";
 
 
 		public IAccountBL AccountBL { get; set; }
@@ -171,9 +171,9 @@ namespace LeadManagement.ajax
 							Message = result ? "Success!" : "Error validating exchange server credentials"
 						};
 					}
-				case GetDERegions:
+				case GetRegions:
 					{
-						var result = AccountBL.GetDERegionsAsync();
+						var result = AccountBL.GetRegionsAsync();
 
 						return new ProcessActionResult
 						{

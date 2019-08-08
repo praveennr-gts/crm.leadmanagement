@@ -57,6 +57,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Account
 		Task<IEnumerable<AgentInfo>> GetTeamMembersByTeamLeadIdAppUserAsync(int idAppUser);
 
 
-		Task<IEnumerable<DERegionInfo>> GetDERegionsAsync();
+		Task<IEnumerable<RegionInfo>> GetRegionsAsync(int idWebsite);
 	}
 }

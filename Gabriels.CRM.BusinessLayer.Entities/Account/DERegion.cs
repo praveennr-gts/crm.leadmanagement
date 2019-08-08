@@ -2,7 +2,7 @@
 
 namespace Gabriels.CRM.BusinessLayer.Entities.Account
 {
-	public class DERegion : IBusinessEntity
+	public class Region : IBusinessEntity
 	{
 		public int IdRegion { get; set; }		
 		public string RegionName { get; set; }		
