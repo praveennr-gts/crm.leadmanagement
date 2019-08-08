@@ -56,6 +56,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 		IEnumerable<string> leadTypeKeys,
 		string leadFlag,
 		int? idAppUserConsultant,
+		string secondaryOwnerAssignmentType,
 		bool allowAccessAgentContacts,
 		bool allowAccessBrokerContacts,
 		IEnumerable<string> teamMemberIdAgents);

@@ -56,7 +56,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 						It.IsAny<IEnumerable<int>>(), It.IsAny<IEnumerable<string>>(),
 						It.IsAny<int>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<IEnumerable<string>>(),
 						It.IsAny<IEnumerable<string>>(), It.IsAny<IEnumerable<string>>(),
-						It.IsAny<IEnumerable<string>>(), It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<IEnumerable<string>>()))
+						It.IsAny<IEnumerable<string>>(), It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<IEnumerable<string>>()))
 				.Returns(Task.FromResult(new Tuple<IEnumerable<ContactESInfo>, int>(new List<ContactESInfo>(), It.IsAny<int>())));
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());

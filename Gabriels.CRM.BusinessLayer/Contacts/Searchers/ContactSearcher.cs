@@ -8,6 +8,7 @@ using Gabriels.CRM.BusinessLayer.Contacts.Getters;
 using Gabriels.CRM.BusinessLayer.Contacts.Mappers.Metadata.Abstract;
 using Gabriels.CRM.BusinessLayer.Contacts.Processsors;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
+using Gabriels.CRM.BusinessLayer.Entities.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
@@ -84,7 +85,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 
 			int? idAppUserAgent = null;
 
-			var enableAgentConsultant = _configurationBL.IsConfigurationFeatureEnabled("enableAgentConsultant");
+			var enableAgentConsultant = _configurationBL.IsConfigurationFeatureEnabled(ConfigurationFeature.EnableAgentContactGroup);
 
 			if (!string.IsNullOrEmpty(user.IdAgent) && enableAgentConsultant)
 				idAppUserAgent = user.IdAppUser;
@@ -113,10 +114,16 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 				? await _metadataMapperFactory.LeadTypeMetadataMapper.GetMetadataKeysByIdsAsync(leadTypes.ToList().ConvertAll(item => item.Value))
 				: Enumerable.Empty<string>();
 
+			var secondaryOwnerAssignmentType = _configurationBL.IsConfigurationFeatureEnabled(ConfigurationFeature.EnableCityRealtyConsultantDisplayOnContactManager)
+						? SecondaryOwnerAssignmentType.CityRealty
+						: null;
+
 			var contacts = await _contactsDAL.SearchContactsAsync(enableAgentContactGroup, user.IdAppUser, user.IdAccountGroup, user.IdAccount, idAgent?.ToLower(), idAppUserAgent,
 				idContactsCollection, tags, recordsFrom,
 				recordsTo - recordsFrom, searchTerm?.ToLower(), orderBy, orderAscending,
-				contactTypeKeys, excludedContactTypeKeys, leadStatusKeys, leadTypeKeys, leadFlag, idAppUserConsultant, _configurationBL.AllowBrokerAccessAgentContacts(), _configurationBL.AllowAgentAccessBrokerContacts(),
+				contactTypeKeys, excludedContactTypeKeys, leadStatusKeys, leadTypeKeys, leadFlag,
+				idAppUserConsultant, secondaryOwnerAssignmentType,
+				_configurationBL.AllowBrokerAccessAgentContacts(), _configurationBL.AllowAgentAccessBrokerContacts(),
 				teamMembersIdAgents);
 
 			var contactInfoCollection = await Task.WhenAll(contacts.Item1.ToList().ConvertAll(async item => await _contactInfoByContactESInfoGetter.GetRecordAsync(item)));
@@ -129,7 +136,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 
 				await _contactCollectionParentContactProcessor.ProcessAsync(result);
 
-				if (_configurationBL.IsConfigurationFeatureEnabled("enableCityRealtyConsultantDisplayOnContactManager"))
+				if (!string.IsNullOrEmpty(secondaryOwnerAssignmentType))
 					await _contactCollectionCityRealtyConsultantProcessor.ProcessAsync(result);
 				else
 					await _contactCollectionConsultantProcessor.ProcessAsync(result);

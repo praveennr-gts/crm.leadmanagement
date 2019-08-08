@@ -1,5 +1,4 @@
 ﻿using Castle.Core.Internal;
-using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayerContracts.Account;
@@ -21,7 +20,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Processsors
 		public async Task ProcessAsync(IEnumerable<Contact> contacts)
 		{
 			var contactsToBeProcessed = contacts.Where(contact => !contact.SecondaryOwners.IsNullOrEmpty()
-													&& contact.SecondaryOwners.Where(i => i.AssignmentType == "city-realty").Any()).ToList();
+													&& contact.SecondaryOwners.Where(i => i.AssignmentType == SecondaryOwnerAssignmentType.CityRealty).Any()).ToList();
 			if (contactsToBeProcessed.Any())
 			{
 				var appUsersDictionary = (await _accountDAL.GetApplicationUsersByIdsAsync(contactsToBeProcessed

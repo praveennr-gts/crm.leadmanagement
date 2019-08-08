@@ -32,7 +32,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts.Processors
 				{
 					SecondaryOwners = new List<SecondaryOwner>
 					{
-						new SecondaryOwner { AssignmentType = "city-realty" }
+						new SecondaryOwner { AssignmentType = SecondaryOwnerAssignmentType.CityRealty }
 					}
 				}
 			});
