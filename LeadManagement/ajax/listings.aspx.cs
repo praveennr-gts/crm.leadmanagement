@@ -110,8 +110,7 @@ namespace LeadManagement.Includes.ajax
 										throw new AuthorizationException();
 									}
 
-									var addressDisplay = ActionParameters.GetString("addressDisplay");
-
+									string addressDisplay = ActionParameters.GetString("addressDisplay");
 									if (string.IsNullOrEmpty(addressDisplay) && !FeatureConfiguration.IsFeatureEnabled("enableExpiredListingsOnLoad"))
 									{
 										result.Data = new
@@ -122,8 +121,7 @@ namespace LeadManagement.Includes.ajax
 									}
 									else
 									{
-										int loadedDaysAgo = 0;
-										
+										int loadedDaysAgo = 0;									
 										if (ActionParameters.Exists("loadedDaysAgo") &&
 											ActionParameters.GetInt("loadedDaysAgo") >= 0)
 										{
@@ -139,19 +137,9 @@ namespace LeadManagement.Includes.ajax
 
 										if (ActionParameters.Exists("showExclusive") && ActionParameters.GetBool("showExclusive"))
 										{
-											if (currentUser.RecordType == RecordType.Agent ||
-												currentUser.RecordType == RecordType.Consultant ||
-												currentUser.RecordType == RecordType.Manager ||
-												currentUser.RecordType == RecordType.TeamMember ||
-												currentUser.IdAccount > 0)
-											{
-												filters.Add("office", currentUser.IdAccount);
-											}
-											// broker or virtual
-											else
-											{
-												filters.Add("office", string.Join(",", UserController.GetOffices().Select(officeInfo => officeInfo.IdAccount)));
-											}
+												filters.Add("office", currentUser.RecordType == RecordType.Agent || currentUser.IdAccount > 0 
+																		? currentUser.IdAccount.ToString()
+																		: string.Join(",", UserController.GetOffices().Select(officeInfo => officeInfo.IdAccount)));
 										}
 
 										var expiredListings = await ListingsBL.GetFilteredListingsAsync(filters, elasticSearchType: ElasticSearchType.ExpiredListings);
