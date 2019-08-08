@@ -113,9 +113,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 		Task<IEnumerable<AgentMatchingRenters>> GetMatchingRentersResultsFromOtherAgentsAsync(int idContact);
 
-		Task<IEnumerable<Contact>> GetOwnMatchingRentersResultsAsync(int idContact);
-
-		Task<IEnumerable<ETeamMember>> GetETeamMembersAsync(); 
+		Task<IEnumerable<ETeamMember>> GetETeamMembersAsync();
+		
 		Task<IEnumerable<Contact>> GetMatchingResidentialBuyersResultsByIdListingAsync(string idListing);
 
 		Task<IEnumerable<ContactConsultant>> GetConsultantsAsync();
