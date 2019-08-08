@@ -77,10 +77,7 @@ namespace Gabriels.CRM.LeadManagement
                 int IdAppUser = currentUser.IdAppUser;
                 int IdAccount = currentUser.IdAccount;
                 int IdAccountGroup = currentUser.IdAccountGroup;
-				string userType = currentUser.RecordType == RecordType.Agent ||
-									currentUser.RecordType == RecordType.Consultant ||
-									currentUser.RecordType == RecordType.Manager ||
-									currentUser.RecordType == RecordType.TeamMember ? "Agent" : "Admin";
+				string userType = currentUser.RecordType == RecordType.Agent ? "Agent" : "Admin";
                 MyMarketingMattersConfig config = GetMyMarketingMattersConfig(IdAccount, IdAccountGroup);
                 if (config.TestMode)
                 {
