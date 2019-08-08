@@ -177,8 +177,10 @@ namespace Gabriels.CRM.LeadManagement
 				SQLParams.AddRange(from param in prm
                                     select GetProcedureParameter(param, ActionParameters));
             }
+			
+			SQLParams.RemoveAll(p => p.Value == null || p.SqlValue == null);
 
-            SQLParams.Add(new SqlParameter("IdAccount", IdAccount));
+			SQLParams.Add(new SqlParameter("IdAccount", IdAccount));
             SQLParams.Add(new SqlParameter("IdAccountGroup", IdAccountGroup));
             SQLParams.Add(new SqlParameter("IdUser", IdAppUser));
             ReportData report = new ReportData();
