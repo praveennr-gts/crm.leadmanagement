@@ -151,7 +151,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			string idAgent = (user.RecordType == RecordType.Agent || user.RecordType == RecordType.Consultant || user.RecordType == RecordType.Manager || user.RecordType == RecordType.TeamMember)
+			string idAgent = (user.RecordType == RecordType.Agent)
 							&& string.IsNullOrEmpty(contact.IdAgent) ? user.IdAgent : contact.IdAgent;
 
 			if (idAgent == "0") idAgent = null;
@@ -950,13 +950,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			return Mapper.Map<IEnumerable<AgentMatchingRenters>>(result);
 		}
-
-		public async Task<IEnumerable<Contact>> GetOwnMatchingRentersResultsAsync(int idContact)
-		{
-			var result = await _contactsDAL.GetOwnMatchingRentersResultsAsync(idContact);
-
-			return Mapper.Map<IEnumerable<Contact>>(result);
-		}
+		
 		public async Task<IEnumerable<ETeamMember>> GetETeamMembersAsync()
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
