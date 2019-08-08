@@ -100,7 +100,7 @@ namespace Gabriels.CRM.LeadManagement
 			try
 			{
 				
-				if ( !MultiSelectParameters.ContainsKey(ParameterName) || ActionParameters.GetObjectOrNull(ParameterName) == null || String.IsNullOrEmpty(ActionParameters.GetString(ParameterName))) {
+				if ( !MultiSelectParameters.ContainsKey(ParameterName) ) {
 					return new SqlParameter(ParameterName, ActionParameters.GetObjectOrNull(ParameterName));
 				}
 
@@ -177,8 +177,9 @@ namespace Gabriels.CRM.LeadManagement
 				SQLParams.AddRange(from param in prm
                                     select GetProcedureParameter(param, ActionParameters));
             }
-			
-			SQLParams.RemoveAll(p => p.Value == null || p.SqlValue == null);
+
+			// make sure to remove null TVPs
+			SQLParams.RemoveAll(p => p.SqlDbType==SqlDbType.Structured && (p.Value == null || p.SqlValue == null));
 
 			SQLParams.Add(new SqlParameter("IdAccount", IdAccount));
             SQLParams.Add(new SqlParameter("IdAccountGroup", IdAccountGroup));
