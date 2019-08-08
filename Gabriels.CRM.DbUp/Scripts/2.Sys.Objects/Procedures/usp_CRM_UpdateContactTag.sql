@@ -44,10 +44,24 @@ BEGIN
 					)
 				)
 			)
-	
 
 	IF (@Duplicated_IdTag IS NULL)
 	BEGIN
+		INSERT INTO Admin_ChangeTrackingEvents (
+			IdAppUser
+			,TableName
+			,Id
+			,Data
+			,Action
+			)
+		SELECT @IdAppUser
+			,'Configuration_Tags'
+			,IdTag
+			,CAST(IdTag AS VARCHAR) + '^' + [Name] + '^' + CAST(IsPredefined AS VARCHAR) + '^' + CAST(IdAccountGroup AS VARCHAR) + '^' + CAST(IdAccount AS VARCHAR) + '^' + CAST(IdAppUser AS VARCHAR) + '^' + CAST(ISNULL(IsCompany, '') AS VARCHAR) + '^' + CAST(ISNULL(IsRestricted, '') AS VARCHAR) + '^' + [KEY] + '^' + CAST(ISNULL(IsCompanySendOnly, '') AS VARCHAR)
+			,'Update'
+		FROM Configuration_Tags
+		WHERE IdTag = @IdTag
+
 		IF (dbo.udf_IsUserAuthorized(@IdAppUser, 'manage-predefined-tag') = 1)
 			AND (dbo.udf_IsUserAuthorized(@IdAppUser, 'manage-company-tag') = 1)
 			AND (dbo.udf_IsUserAuthorized(@IdAppUser, 'manage-company-send-only-tag') = 1)
