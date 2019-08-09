@@ -122,9 +122,11 @@
   <ItemGroup>
     <Compile Include="Campaign\CampaignBLTest.cs" />
     <Compile Include="ComingSoonPropertyWebsite\ComingSoonPropertyWebsiteBLTest.cs" />
+    <Compile Include="Contacts\ContactSearcherTest.cs" />
     <Compile Include="Contacts\ContactValidatorBLTest.cs" />
     <Compile Include="Contacts\MetadataMappers\PropertyPurposeMetadataMapperTest.cs" />
     <Compile Include="Contacts\Processors\ContactCollectionCompanyInfoProcessorTest.cs" />
+    <Compile Include="Contacts\Processors\ContactCollectionCityRealtyConsultantProcessorTest.cs" />
     <Compile Include="Contacts\Processors\ContactCollectionParentContactProcessorTest.cs" />
     <Compile Include="Help\ConfluenceHelpBLTest.cs" />
     <Compile Include="Deals\DealsBLTest.cs" />

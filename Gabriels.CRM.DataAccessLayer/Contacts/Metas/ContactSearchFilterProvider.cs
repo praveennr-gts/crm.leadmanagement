@@ -160,7 +160,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 		{
 			if (!string.IsNullOrEmpty(searchTerm))
 			{
-				
+
 
 				var searchTermQuery = new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.FirstName).Value(searchTerm))
 						|| new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.LastName).Value(searchTerm))
@@ -190,7 +190,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 
 				int id;
 				if (int.TryParse(searchTerm, out id))
-					searchTermQuery =  new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.Id).Value(searchTerm)) || searchTermQuery;
+					searchTermQuery = new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.Id).Value(searchTerm)) || searchTermQuery;
 
 				return searchTermQuery;
 			}
@@ -260,15 +260,23 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 			return null;
 		}
 
-		public QueryContainer GetConsultantFilter(int? idAppUserConsultant)
+		public QueryContainer GetConsultantFilter(int? idAppUserConsultant, string secondaryOwnerAssignmentType)
 		{
 
 			if (idAppUserConsultant.HasValue)
 			{
-
-				return
-					new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.IdAppUserConsultant).Value(idAppUserConsultant.Value));
-
+				if (!string.IsNullOrEmpty(secondaryOwnerAssignmentType))
+					return new QueryContainerDescriptor<ContactESInfo>().Nested(
+							nested => nested.Path(path => path.SecondaryOwners)
+											.Query(query => query.Term(term => term.Field(field => field.SecondaryOwners.First().AssignmentType)
+																				   .Value(secondaryOwnerAssignmentType))))
+						&& new QueryContainerDescriptor<ContactESInfo>().Nested(
+							nested => nested.Path(path => path.SecondaryOwners)
+											.Query(query => query.Term(term => term.Field(field => field.SecondaryOwners.First().IdAppUser)
+																				   .Value(idAppUserConsultant))));
+				else
+					return
+						new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.IdAppUserConsultant).Value(idAppUserConsultant.Value));
 			}
 
 			return null;

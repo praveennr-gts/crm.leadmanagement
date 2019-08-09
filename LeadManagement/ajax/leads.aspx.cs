@@ -14,6 +14,7 @@ using Gabriels.CRM.LeadManagement;
 using LeadManagement.InternalClasses;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 using Gabriels.CRM.Common.Utilities;
+using Gabriels.CRM.BusinessLayer.Contacts.Searchers;
 
 namespace LeadManagement.Includes.ajax
 {
@@ -21,6 +22,7 @@ namespace LeadManagement.Includes.ajax
 	{
 		public IConfigurationBL ConfigurationBL { get; set; }
 		public IContactsBL ContactsBL { get; set; }
+		public IContactSearcher ContactSearcher { get; set; }
 		public ILeadSuggestBL LeadSuggestBL { get; set; }
 
 		public IDXServiceProxyBL DXServiceProxyBL { get; set; }
@@ -77,7 +79,7 @@ namespace LeadManagement.Includes.ajax
 					case PageAction.ViewAll:
 						{
 
-							var leadResults = await ContactsBL.SearchContactsAsync(
+							var leadResults = await ContactSearcher.SearchContactsAsync(
 												  idAgent: ActionParameters.GetString("agentId")
 												, tag: ActionParameters.GetString("tag")
 												, recordsFrom: ActionParameters.GetInt("from")
@@ -240,7 +242,7 @@ namespace LeadManagement.Includes.ajax
 								}
 								string searchterm = String.IsNullOrEmpty(ActionParameters.GetString("searchTerm")) ? null : ActionParameters.GetString("searchTerm");
 								string idagent = String.IsNullOrEmpty(ActionParameters.GetString("IdAgent")) ? null : ActionParameters.GetString("IdAgent");
-								var allContactsResult = await ContactsBL.SearchContactsAsync(searchTerm: searchterm, orderBy: orderBy, idAgent: idagent);
+								var allContactsResult = await ContactSearcher.SearchContactsAsync(searchTerm: searchterm, orderBy: orderBy, idAgent: idagent);
 								var allContacts = allContactsResult;
 
 								// if only contacts that are leads, filter non-lead contacts
