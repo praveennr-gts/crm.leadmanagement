@@ -144,8 +144,10 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 				.ForMember(dts => dts.Email,
 					map => map.ResolveUsing(src => src.Emails != null && src.Emails.Any() ? src.Emails.First().Email : null))
 				.ForMember(dts => dts.Phone,
-					map => map.ResolveUsing(src => src.Phones != null && src.Phones.Any() ? src.Phones.First().Phone : null));			
-			
+					map => map.ResolveUsing(src => src.Phones != null && src.Phones.Any() ? src.Phones.First().Phone : null));
+
+			CreateMap<ContactNoteESInfo, ContactNoteInfo>();
+
 		}
 	}
 }
