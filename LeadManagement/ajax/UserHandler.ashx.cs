@@ -173,7 +173,7 @@ namespace LeadManagement.ajax
 					}
 				case GetRegions:
 					{
-						var result = AccountBL.GetRegionsAsync();
+						var result = await AccountBL.GetRegionsAsync();
 
 						return new ProcessActionResult
 						{
