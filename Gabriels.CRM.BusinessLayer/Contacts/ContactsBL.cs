@@ -834,7 +834,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var result = await _contactsDAL.GetConsultantsAsync(user.Website.IdWebsite);
+			var result = await _contactsDAL.GetConsultantsAsync(user.CurrentContext.IdAppUserContext);
 
 			return Mapper.Map<IEnumerable<ContactConsultant>>(result);
 		}
