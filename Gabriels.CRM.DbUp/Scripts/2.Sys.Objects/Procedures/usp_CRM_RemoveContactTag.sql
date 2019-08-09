@@ -13,23 +13,43 @@ CREATE PROCEDURE [dbo].[usp_CRM_RemoveContactTag] --'fgfg,ffgfg',3
 	,@IdAppUser INT
 AS
 BEGIN
-	INSERT INTO Admin_ChangeTrackingEvents (
-		IdAppUser
-		,TableName
-		,Id
-		,Data
-		,Action
+	DECLARE @Data VARCHAR(MAX)
+
+	CREATE TABLE #TempTable (
+		RowId INT IDENTITY(1, 1) PRIMARY KEY
+		,IdTag INT
 		)
-	SELECT @IdAppUser
-		,'Configuration_Tags'
-		,IdTag
-		,CAST(IdTag AS VARCHAR) + '^' + [Name] + '^' + CAST(IsPredefined AS VARCHAR) + '^' + CAST(IdAccountGroup AS VARCHAR) + '^' + CAST(IdAccount AS VARCHAR) + '^' + CAST(IdAppUser AS VARCHAR) + '^' + CAST(ISNULL(IsCompany, '') AS VARCHAR) + '^' + CAST(ISNULL(IsRestricted, '') AS VARCHAR) + '^' + [KEY] + '^' + CAST(ISNULL(IsCompanySendOnly, '') AS VARCHAR)
-		,'Delete'
-	FROM Configuration_Tags
-	WHERE IdTag IN (
-			SELECT [value]
-			FROM @IdTags
-			)
+
+	INSERT INTO #TempTable (IdTag)
+	SELECT [value]
+	FROM @IdTags
+
+	DECLARE @Count INT = 1
+		,@TotalCount INT
+
+	SELECT @TotalCount = COUNT(IdTag)
+	FROM #TempTable
+
+	WHILE @Count <= @TotalCount
+	BEGIN
+		DECLARE @IdTag INT
+
+		SELECT @IdTag = IdTag
+		FROM #TempTable
+		WHERE RowId = @Count
+
+		SELECT @Data = CAST(IdTag AS VARCHAR) + '^' + [Name] + '^' + CAST(IsPredefined AS VARCHAR) + '^' + CAST(IdAccountGroup AS VARCHAR) + '^' + CAST(IdAccount AS VARCHAR) + '^' + CAST(IdAppUser AS VARCHAR) + '^' + CAST(ISNULL(IsCompany, '') AS VARCHAR) + '^' + CAST(ISNULL(IsRestricted, '') AS VARCHAR) + '^' + [KEY] + '^' + CAST(ISNULL(IsCompanySendOnly, '') AS VARCHAR)
+		FROM Configuration_Tags
+		WHERE IdTag = @IdTag
+
+		EXEC [usp_CRM_Admin_ChangeTrackingEvents] @IdAppUser = @IdAppUser
+			,@TableName = 'Configuration_Tags'
+			,@IdTag = @IdTag
+			,@Data = @Data
+			,@Action = 'Delete'
+
+		SET @Count = @Count + 1
+	END
 
 	DELETE
 	FROM Configuration_Tags
