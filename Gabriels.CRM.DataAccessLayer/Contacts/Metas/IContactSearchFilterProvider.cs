@@ -27,20 +27,20 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 		QueryContainer GetSecondaryOwnerFilter(int idAccountGroup, int idAccount, string idAgent);
 
 		QueryContainer GetIdContactsFilter(IEnumerable<int> idContacts);
-		
+
 		QueryContainer GetSearchTermFilter(string searchTerm);
-		
+
 		QueryContainer GetTagsFilter(IEnumerable<string> tags);
-		
+
 		QueryContainer GetContactsTypesFilter(IEnumerable<string> contactTypes, bool exclude = false);
-		
+
 		QueryContainer GetLeadStatusesFilter(IEnumerable<string> leadStatuses);
-		
+
 		QueryContainer GetLeadTypesFilter(IEnumerable<string> leadTypes);
 
 		QueryContainer GetLeadFlagFilter(string leadFlag);
 
-		QueryContainer GetConsultantFilter(int? idAppUserConsultant);
+		QueryContainer GetConsultantFilter(int? idAppUserConsultant, string secondaryOwnerAssignmentType);
 
 		QueryContainer GetDateAssignedFilter(DateTime startAssignedDate, DateTime endAssignedDate);
 

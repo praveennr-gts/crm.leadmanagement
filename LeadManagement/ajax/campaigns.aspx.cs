@@ -10,12 +10,14 @@ using Gabriels.CRM.LeadManagement;
 using Gabriels.CRM.ModuleContainer;
 using Gabriels.CRM.BusinessLayer.ListingSearchFilters;
 using Gabriels.CRM.Common.Utilities;
+using Gabriels.CRM.BusinessLayer.Contacts.Searchers;
 
 namespace LeadManagement.Includes.ajax
 {
 	public class Campaigns : BaseAjaxPage
 	{
 		public IContactsBL ContactsBL { get; set; }
+		public IContactSearcher ContactSearcher { get; set; }
 		public IListingSearchFilters ListingSearchFiltersBL { get; set; }
 		protected void Page_Load(object Sender, EventArgs E)
 		{
@@ -154,7 +156,7 @@ namespace LeadManagement.Includes.ajax
 
 								if (!String.IsNullOrEmpty(campaign.IdContacts))
 								{
-									var contactsResult = await ContactsBL.SearchContactsAsync(idContacts: campaign.IdContacts);
+									var contactsResult = await ContactSearcher.SearchContactsAsync(idContacts: campaign.IdContacts);
 									var contacts = contactsResult.ToList();
 									contactsInfo = contacts.Where(
 										A => campaign.IdContacts.Split(',').Contains(Convert.ToString(A.IdContact))).Select(
