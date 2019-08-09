@@ -23,7 +23,7 @@ namespace LeadManagement.ajax
 		private const string GetApplicationUsersByIds = "GetApplicationUsersByIds";
 		private const string IsValidExchangeServerAccount = "IsValidExchangeServerAccount";
 
-		private const string GetRegions = "GetDERegions";
+		private const string GetRegions = "GetRegions";
 
 
 		public IAccountBL AccountBL { get; set; }
