@@ -712,7 +712,7 @@ namespace LeadManagement.Includes.ajax
 								        new ContactType
 								        {
 								            IdContactType =
-								                (int) ContactTypes.ShowingAgent
+								                (int) ContactTypeIds.ShowingAgent
 								        };
 
 								    showingAgent.ContactTypes = new List<ContactType> { showingAgentContactType };

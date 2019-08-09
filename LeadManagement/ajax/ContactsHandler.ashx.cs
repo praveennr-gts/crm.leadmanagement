@@ -43,7 +43,7 @@ namespace LeadManagement.ajax
 						var showingAgentContactType =
 						new Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType
 						{
-							IdContactType = (int)ContactTypes.ShowingAgent
+							IdContactType = (int)ContactTypeIds.ShowingAgent
 						};
 
 						var contactTypes = new List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType> { showingAgentContactType };
