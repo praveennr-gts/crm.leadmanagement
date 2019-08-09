@@ -32,7 +32,9 @@ namespace LeadManagement.Includes.ajax
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
 		public IMatchingRentersSearcher MatchingRentersSearcher { get; set; }
 		public IAgentsWithMatchingRentersSearcher AgentsWithMatchingRentersSearcher { get; set; }
+		public IMatchingResidentialBuyersSearcher MatchingResidentialBuyersSearcher { get; set; }
 		public IAppUserTagsSearcher AppUserTagsGetter { get; set; }
+		public IAgentsWithMatchingResidentialBuyersSearcher AgentsWithMatchingResidentialBuyersSearcher { get; set; }
 
 		protected void Page_Load(object Sender, EventArgs E)
 		{
@@ -767,7 +769,7 @@ namespace LeadManagement.Includes.ajax
 						}
 					case PageAction.GetMatchingResidentialBuyersResultsFromOtherAgents:
 						{
-							var results = await ContactsBL.GetMatchingResidentialBuyersResultsFromOtherAgentsAsync(ActionParameters.GetInt("idContact"));
+							var results = await AgentsWithMatchingResidentialBuyersSearcher.GetAsync(ActionParameters.GetInt("idContact"));
 
 							actionResult = new ProcessActionResult
 							{
@@ -795,7 +797,7 @@ namespace LeadManagement.Includes.ajax
 						}
 					case PageAction.GetOwnMatchingResidentialBuyersResults:
 						{
-							var results = await ContactsBL.GetOwnMatchingResidentialBuyersResultsAsync(ActionParameters.GetInt("idContact"));
+							var results = await MatchingResidentialBuyersSearcher.GetAsync(ActionParameters.GetInt("idContact"));
 
 							actionResult = new ProcessActionResult
 							{
@@ -818,7 +820,7 @@ namespace LeadManagement.Includes.ajax
 							var currentAgentInfo = await AccountBL.GetAgentInfoByAuthenticationTokenAsync(currentUser.Token);
 							var agentInfo = await AccountBL.GetAgentInfoByAuthenticationTokenAsync(appUser.Token);
 							var contacts = Action == PageAction.ContactLeadAgent
-								? await ContactsBL.GetMatchingResidentialBuyersByAgentAsync(idAppUser, idContact)
+								? await MatchingResidentialBuyersSearcher.GetAsync(idAppUser, idContact)
 								: await MatchingRentersSearcher.GetAsync(idAppUser, idContact);
 							var contactsDetails = string.Join("</br>", contacts.ToList().ConvertAll(item => StringFormatters.JoinStrings(new[] { item.FirstName, item.LastName })));
 
