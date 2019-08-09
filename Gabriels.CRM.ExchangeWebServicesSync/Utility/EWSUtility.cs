@@ -10,12 +10,12 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
     static class EwsUtility
     {
 
-        //TODO: WE CAN USE THE COMMENTED CODE TO STORE LEAD, NAME etc... 
-        //private static readonly PropertyDefinitionBase AppointementIdPropertyDefinition = new ExtendedPropertyDefinition(DefaultExtendedPropertySet.PublicStrings, "AppointmentID", MapiPropertyType.String);
-        //public static PropertySet MyPropertySet = new PropertySet(BasePropertySet.FirstClassProperties, AppointementIdPropertyDefinition);
+		//TODO: WE CAN USE THE COMMENTED CODE TO STORE LEAD, NAME etc... 
+		//private static readonly PropertyDefinitionBase AppointementIdPropertyDefinition = new ExtendedPropertyDefinition(DefaultExtendedPropertySet.PublicStrings, "AppointmentID", MapiPropertyType.String);
+		//public static PropertySet MyPropertySet = new PropertySet(BasePropertySet.FirstClassProperties, AppointementIdPropertyDefinition);
 
-        //Setting the property for the appointment 
-        /*public static void SetGuidForAppointement(Appointment Appointment)
+		//Setting the property for the appointment 
+		/*public static void SetGuidForAppointement(Appointment Appointment)
         {
             try
             {
@@ -50,8 +50,27 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
             return result;
         } */
 
-        #region Resave Existing Folder
-        public static bool FindFolderByNameAndResaveInCRM (ExchangeService Service, string AuthenticationToken)
+		#region Rename Existing Folder
+		public static void RenameFolder(ExchangeService Service, AppUser appUser)
+		{
+			try
+			{
+				var folderId = new FolderId(Base.SyncType == SyncType.Calendar ? appUser.ExchangeSyncIdCalendar : appUser.ExchangeSyncIdContactFolder);
+				Folder folder = Folder.Bind(Service, folderId);
+				folder.DisplayName = Base.CRMFolderDisplayName;
+				folder.Update();
+			}
+			catch (Exception ex)
+			{
+				AppUserController.LogFailedExchangeSync(appUser.AuthenticationToken, ex.Message);
+				ExceptionLogger.LogException(new EWSException(String.Format("EWStility.FindFolderByIdAndRenameIt  Error - AuthenticationToken [ {0} ]", appUser.AuthenticationToken), ex));
+
+			}
+		}
+		#endregion
+
+		#region Resave Existing Folder
+		public static bool FindFolderByNameAndResaveInCRM (ExchangeService Service, string AuthenticationToken)
         {
             try
             {
@@ -59,7 +78,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 				{
 					Traversal = FolderTraversal.Deep
 				};
-				var filter = new SearchFilter.IsEqualTo(FolderSchema.DisplayName, "Xcelerate CRM");
+				var filter = new SearchFilter.IsEqualTo(FolderSchema.DisplayName, Base.CRMFolderDisplayName);
                 var results = Service.FindFolders(Base.SyncType==SyncType.Calendar? WellKnownFolderName.Calendar:WellKnownFolderName.Contacts, filter, view);
                 if (results.TotalCount == 1) //found
                 {
@@ -309,7 +328,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
             bool status = false;
             try
             {
-                CalendarFolder folder = new CalendarFolder(Service) { DisplayName = "Xcelerate CRM" };
+                CalendarFolder folder = new CalendarFolder(Service) { DisplayName = Base.CRMFolderDisplayName };
 
 				folder.Save(WellKnownFolderName.Calendar);
                 FolderId id = folder.Id;
@@ -631,7 +650,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
             bool status = false;
             try
             {
-                ContactsFolder folder = new ContactsFolder(Service) { DisplayName = "Xcelerate CRM Contacts" };
+                ContactsFolder folder = new ContactsFolder(Service) { DisplayName = Base.CRMFolderDisplayName };
                
                 folder.Save(WellKnownFolderName.Contacts);
                 FolderId id = folder.Id;

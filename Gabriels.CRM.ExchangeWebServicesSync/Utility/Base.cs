@@ -6,6 +6,7 @@ using System.Text;
 
 namespace Gabriels.CRM.ExchangeWebServicesSync
 {
+	
 	public enum SyncProviderType
 	{
 		ExchangeOffice365 = 1,
@@ -49,5 +50,8 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 		public static string EWSDefaultUrl { get { return ConfigurationManager.AppSettings["EWSDefaultUrl"]; } }
 
 		public static SyncProviderType SyncProviderType { get { return IsExchangeServerSync ? SyncProviderType.ExchangeServer : SyncProviderType.ExchangeOffice365; } }
+
+		public const string CRMFolderDisplayName = "CRM";
+
 	}
 }
