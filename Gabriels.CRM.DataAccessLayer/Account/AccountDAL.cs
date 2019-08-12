@@ -179,5 +179,10 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 		{
 			return await QueryAsync<AgentInfo>("usp_CRM_GetTeamMembersByTeamLeadIdAppUser", new { IdAppUser = idAppUser });
 		}
+
+		public async Task<IEnumerable<RegionInfo>> GetRegionsAsync(int idWebsite)
+		{
+			return await QueryAsync<RegionInfo>("usp_CRM_GetRegions", new { IdWebsite = idWebsite });
+		}
 	}
 }

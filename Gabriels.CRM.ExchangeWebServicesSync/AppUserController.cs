@@ -65,7 +65,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 
 			//we are not using at the moment ExchangeSyncSentEmail and field is empty -  as the sent email folder belongs to well-known folders and we get reference using the enum for well-known folders ...
 			ExchangeSyncSentEmail = (!Record.Table.Columns.Contains("ExchangeSyncSentEmail") || Record["ExchangeSyncSentEmail"] is DBNull) ? null : Convert.ToString(Record["ExchangeSyncSentEmail"]);
-			ShouldSyncXceleratetoExchange = (Record.Table.Columns.Contains("ExchangeSyncIdCalendar") && (Convert.ToChar(Record["ShouldSyncXcelerateToExchange"]) == 'Y')) || (Record.Table.Columns.Contains("ExchangeSyncIdContactFolder") && (Convert.ToChar(Record["ShouldSyncXcelerateToExchange"]) == 'Y'));
+			ShouldSyncXceleratetoExchange = (Record.Table.Columns.Contains("ExchangeSyncIdCalendar") && Record.Table.Columns.Contains("ShouldSyncXcelerateToExchange") && (Convert.ToChar(Record["ShouldSyncXcelerateToExchange"]) == 'Y')) || (Record.Table.Columns.Contains("ExchangeSyncIdContactFolder") && Record.Table.Columns.Contains("ShouldSyncXcelerateToExchange") && (Convert.ToChar(Record["ShouldSyncXcelerateToExchange"]) == 'Y'));
 			ExchangeSyncLastModifiedToken = (!Record.Table.Columns.Contains("ExchangeSyncLastModifiedToken") || Record["ExchangeSyncLastModifiedToken"] is DBNull) ? null : Convert.ToString(Record["ExchangeSyncLastModifiedToken"]);
 			ExchangeSyncIdContactFolder = (!Record.Table.Columns.Contains("ExchangeSyncIdContactFolder") || Record["ExchangeSyncIdContactFolder"] is DBNull) ? null : Convert.ToString(Record["ExchangeSyncIdContactFolder"]);
 			LastSyncTimeStamp = (!Record.Table.Columns.Contains("ExchangeSyncLastSyncTimeStamp") || Record["ExchangeSyncLastSyncTimeStamp"] is DBNull) ? null : Convert.ToString(Record["ExchangeSyncLastSyncTimeStamp"]);
@@ -88,6 +88,31 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 	}
 	public static class AppUserController
 	{
+		public static List<AppUser> GetRenameExchangeFolderAppUsers()
+		{
+			List<AppUser> users = new List<AppUser>();
+
+			SqlParameter[] parameters = new SqlParameter[]
+												{
+													new SqlParameter("@SyncType", Base.SyncType),
+													new SqlParameter("@SyncProviderType", Base.SyncProviderType)
+												};
+
+			try
+			{
+				DataSet dsusers = DbHelperSQL.RunProcedure("usp_Temp_GetRenameExchangeFolderAppUsers", parameters, "Users");
+				if (dsusers != null && dsusers.Tables != null && dsusers.Tables.Count > 0 && dsusers.Tables[0] != null && dsusers.Tables[0].Rows != null)
+				{
+					users.AddRange(from DataRow record in dsusers.Tables[0].Rows select new AppUser(record));
+				}
+			}
+			catch (Exception ex)
+			{
+				ExceptionLogger.LogException(new EWSException(String.Format("ERROR IN GetRenameExchangeFolderAppUsers [usp_Utility_GetRenameExchangeFolderAppUsers @SyncType={0}  @SyncProviderType={1}]", Base.SyncType, Base.SyncProviderType), ex));
+			}
+
+			return users;
+		}
 		public static bool ResetExchangeSync(String AuthenticationToken, int SyncType, bool deleteExchangeFolder = false)
 		{
 			List<SqlParameter> parameters = new List<SqlParameter>

@@ -5,7 +5,6 @@
     </StartArguments>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|x86'">
-    <StartArguments>
-    </StartArguments>
+    <StartArguments>RenameExchangeFolders:"Y" SyncType:10 IsExchangeServerSync:false</StartArguments>
   </PropertyGroup>
 </Project>

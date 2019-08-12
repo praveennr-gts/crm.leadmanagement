@@ -35,22 +35,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		Task<Tuple<IEnumerable<ContactNote>, int>> GetContactNotesAsync(int idContact, int recordsFrom = 0,
 			int? recordsTo = null);
 
-		Task<IEnumerable<Contact>> SearchContactsAsync(
-														string idAgent = null,
-														string idContacts = null,
-														string tag = null,
-														int recordsFrom = 0,
-														int? recordsTo = null,
-														string searchTerm = null,
-														string orderBy = "name",
-														bool orderAscending = true,
-														IEnumerable<ContactType> contactTypes = null,
-														IEnumerable<ContactType> excludedContactTypes = null,
-														IEnumerable<IntValue> leadStatuses = null,
-														IEnumerable<IntValue> leadTypes = null,
-														string leadFlag = null,
-														int? idAppUserConsultant = null);
-
 		Task<Tuple<IEnumerable<ContactAssignment>, int>> SearchContactsByAgentAndDateAssignedAsync(
 													   string idAgent,
 													   DateTime startAssignedDate,
@@ -104,14 +88,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		Task TagContactsAsync(IEnumerable<IntValue> idTags, IEnumerable<IntValue> idContacts);
 
 		Task FlagContactsAsync(IEnumerable<StringValue> flags, IEnumerable<IntValue> idContacts);
-
-		Task<IEnumerable<AgentMatchingResidentialBuyers>> GetMatchingResidentialBuyersResultsFromOtherAgentsAsync(int idContact);
-
-		Task<IEnumerable<Contact>> GetOwnMatchingResidentialBuyersResultsAsync(int idContact);
-
-		Task<IEnumerable<Contact>> GetMatchingResidentialBuyersByAgentAsync(int idAppUser, int idContact);
-
-		Task<IEnumerable<AgentMatchingRenters>> GetMatchingRentersResultsFromOtherAgentsAsync(int idContact);
 
 		Task<IEnumerable<ETeamMember>> GetETeamMembersAsync();
 		

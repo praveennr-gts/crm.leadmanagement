@@ -160,7 +160,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 		{
 			if (!string.IsNullOrEmpty(searchTerm))
 			{
-				
+
 
 				var searchTermQuery = new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.FirstName).Value(searchTerm))
 						|| new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.LastName).Value(searchTerm))
@@ -190,7 +190,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 
 				int id;
 				if (int.TryParse(searchTerm, out id))
-					searchTermQuery =  new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.Id).Value(searchTerm)) || searchTermQuery;
+					searchTermQuery = new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.Id).Value(searchTerm)) || searchTermQuery;
 
 				return searchTermQuery;
 			}
@@ -260,15 +260,23 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 			return null;
 		}
 
-		public QueryContainer GetConsultantFilter(int? idAppUserConsultant)
+		public QueryContainer GetConsultantFilter(int? idAppUserConsultant, string secondaryOwnerAssignmentType)
 		{
 
 			if (idAppUserConsultant.HasValue)
 			{
-
-				return
-					new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.IdAppUserConsultant).Value(idAppUserConsultant.Value));
-
+				if (!string.IsNullOrEmpty(secondaryOwnerAssignmentType))
+					return new QueryContainerDescriptor<ContactESInfo>().Nested(
+							nested => nested.Path(path => path.SecondaryOwners)
+											.Query(query => query.Term(term => term.Field(field => field.SecondaryOwners.First().AssignmentType)
+																				   .Value(secondaryOwnerAssignmentType))))
+						&& new QueryContainerDescriptor<ContactESInfo>().Nested(
+							nested => nested.Path(path => path.SecondaryOwners)
+											.Query(query => query.Term(term => term.Field(field => field.SecondaryOwners.First().IdAppUser)
+																				   .Value(idAppUserConsultant))));
+				else
+					return
+						new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.IdAppUserConsultant).Value(idAppUserConsultant.Value));
 			}
 
 			return null;
@@ -410,30 +418,31 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 								)
 							);
 
-				var minPrice = preferenceInfo.Price != null && preferenceInfo.Price.Min.HasValue ? Convert.ToDouble(preferenceInfo.Price.Min) : 0;
-				var maxPrice = preferenceInfo.Price != null && preferenceInfo.Price.Max.HasValue ? Convert.ToDouble(preferenceInfo.Price.Max) : 0;
-
-				var matchPrice =
+				var matchMinPrice = preferenceInfo.Price != null && preferenceInfo.Price.Max.HasValue ?
 						new QueryContainerDescriptor<ContactESInfo>()
 							.Nested(n => n
 								.Path(p => p.Preference.Renter)
 								.Query(q => q
 									.Range(dr => dr
 										.Field(field => field.Preference.Renter.Price.Min)
-										.LessThanOrEquals(maxPrice)
+										.LessThanOrEquals(Convert.ToDouble(preferenceInfo.Price.Max))
 									)
 								)
 							)
-						&& new QueryContainerDescriptor<ContactESInfo>()
+						: null;
+
+				var matchMaxPrice = preferenceInfo.Price != null && preferenceInfo.Price.Min.HasValue ?
+						new QueryContainerDescriptor<ContactESInfo>()
 							.Nested(n => n
 								.Path(p => p.Preference.Renter)
 								.Query(q => q
 									.Range(dr => dr
 										.Field(field => field.Preference.Renter.Price.Max)
-										.GreaterThanOrEquals(minPrice)
+										.GreaterThanOrEquals(Convert.ToDouble(preferenceInfo.Price.Min))
 									)
 								)
-							);
+							)
+						: null;
 
 
 				var matchAddress1 = String.IsNullOrEmpty(preferenceInfo.Address1)
@@ -486,13 +495,74 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 							)
 						);
 
-				return matchBathrooms && matchBedrooms && matchPrice && matchAddress1 && matchCountry && matchState && matchCity && matchZip;
+				return matchBathrooms && matchBedrooms && matchMinPrice && matchMaxPrice && matchAddress1 && matchCountry && matchState && matchCity && matchZip;
 
 			}
 			return null;
 		}
 
 
+		public QueryContainer GetMatchedResidentialBuyerPreferenceFilter(BasePreferenceESInfo preferenceInfo)
+		{
+			if (preferenceInfo != null)
+			{
+				var matchBathrooms =
+					new QueryContainerDescriptor<ContactESInfo>()
+						.Nested(n => n
+							.Path(p => p.Preference.ResidentialBuyer)
+							.Query(q => q
+								.Range(dr => dr
+									.Field(field => field.Preference.ResidentialBuyer.Bathrooms)
+									.LessThanOrEquals(preferenceInfo.Bedrooms.HasValue ? preferenceInfo.Bathrooms.Value : 0)
+								)
+							)
+						);
+
+				var matchBedrooms =
+					new QueryContainerDescriptor<ContactESInfo>()
+							.Nested(n => n
+								.Path(p => p.Preference.ResidentialBuyer)
+								.Query(q => q
+									.Range(dr => dr
+										.Field(field => field.Preference.ResidentialBuyer.Bedrooms)
+										.LessThanOrEquals(preferenceInfo.Bedrooms.HasValue ? preferenceInfo.Bedrooms.Value : 0)
+									)
+								)
+							);
+
+				var matchMinPrice = preferenceInfo.Price != null && preferenceInfo.Price.Max.HasValue ?
+						new QueryContainerDescriptor<ContactESInfo>()
+							.Nested(n => n
+								.Path(p => p.Preference.ResidentialBuyer)
+								.Query(q => q
+									.Range(dr => dr
+										.Field(field => field.Preference.ResidentialBuyer.Price.Min)
+										.LessThanOrEquals(Convert.ToDouble(preferenceInfo.Price.Max))
+									)
+								)
+							)
+						: null;
+
+				var matchMaxPrice = preferenceInfo.Price != null && preferenceInfo.Price.Min.HasValue ?
+						new QueryContainerDescriptor<ContactESInfo>()
+							.Nested(n => n
+								.Path(p => p.Preference.ResidentialBuyer)
+								.Query(q => q
+									.Range(dr => dr
+										.Field(field => field.Preference.ResidentialBuyer.Price.Max)
+										.GreaterThanOrEquals(Convert.ToDouble(preferenceInfo.Price.Min))
+									)
+								)
+							)
+						: null;
+
+
+
+				return matchBathrooms && matchBedrooms && matchMinPrice && matchMaxPrice;
+
+			}
+			return null;
+		}
 
 	}
 }
