@@ -8,16 +8,20 @@ IF OBJECT_ID('usp_CRM_GetConsultants') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetConsultants
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_GetConsultants] @IdWebsite INT
+CREATE PROCEDURE [dbo].[usp_CRM_GetConsultants] @IdAppUserContext INT
 AS
 BEGIN
-	SELECT IdAppUser
-		,FirstName + ' ' + LastName AS 'Name'
-	FROM AppUser a WITH (NOLOCK)
-	INNER JOIN Cache_ParentAccounts b WITH (NOLOCK) ON a.IdAccountGroup = b.IdAccountGroup
-		AND a.IdAccount = b.IdAccount
-	WHERE b.IdWebsite = @IdWebsite
-		AND a.RecordType = 5
+	SELECT A.IdAppUser
+		,A.FirstName + ' ' + A.LastName AS 'Name'
+	FROM AppUser A WITH (NOLOCK)
+	INNER JOIN Cache_Agent CA WITH (NOLOCK) ON A.IdRecord = CA.IdAgent
+		AND A.IdAccountGroup = CA.IdAccountGroup
+	INNER JOIN AppUser_Contexts AC WITH (NOLOCK) ON A.IdAppUser = AC.IdAppUser
+	INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
+	INNER JOIN Roles R WITH (NOLOCK) ON ACR.IdRole = R.IdRole
+	WHERE AC.IdAppUserContext = @IdAppUserContext
+		AND R.RoleName = 'City Realty Consultant'
+		AND A.Active = 'Y'
 END
 GO
 
