@@ -6,9 +6,7 @@ using System.Collections.Generic;
 using System.Configuration;
 using System.IO;
 using System.Linq;
-
-
-
+using System.Threading.Tasks;
 
 namespace Gabriels.CRM.ExchangeWebServicesSync
 {
@@ -29,6 +27,10 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 		//ClearAndDeleteExchangeFolder:"Y"  SyncType:20 Token:"BE675FC4-6488-4644-9E7C-05E5640795BA"
 		//to delete exchange folder use only synctype 10 and 20
 		#endregion
+		#region Rename exchage folder
+		// RenameExchangeFolders:"Y" SyncType:(10 or 20) IsExchangeServerSync:(true or false)
+
+		#endregion
 
 		[STAThread]
 		private static int Main(string[] Args)
@@ -48,6 +50,8 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 
 				bool ClearExchangeFolder = false;
 				bool ClearAndDeleteExchangeFolder = false;
+				bool RenameExchangeFolders = false;
+
 				foreach (string arg in Args)
 				{
 					//IMPORTANT: do not lower the original string; use Encrypt 
@@ -70,6 +74,10 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 					if (arg.ToLower().StartsWith("clearanddeleteexchangefolder:"))
 					{
 						ClearAndDeleteExchangeFolder = (arg.ToLower().Replace("clearanddeleteexchangefolder:", "") == "y") ? true : false;
+					}
+					if (arg.ToLower().StartsWith("renameexchangefolders:"))
+					{
+						RenameExchangeFolders = (arg.ToLower().Replace("renameexchangefolders:", "") == "y") ? true : false;
 					}
 
 
@@ -104,6 +112,10 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 					{
 
 						return (int)EmptyExchangeFolder(token, true);
+					}
+					if (RenameExchangeFolders)
+					{
+						return (int)RenameUserFolders();
 					}
 
 					switch (Base.SyncType)
@@ -519,6 +531,42 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 
 
 
+			return ProcessCode.Success;
+		}
+
+		private static ProcessCode RenameUserFolders()
+		{
+			List<AppUser> users = AppUserController.GetRenameExchangeFolderAppUsers();
+			if (users.Count == 0) return ProcessCode.UnhandledError;
+
+			Parallel.ForEach(users, user =>
+			{
+				AppUser appUser = AppUserController.GetSyncAppUser(user.AuthenticationToken);
+				try
+				{
+					if (appUser == null)
+					{
+						throw new Exception("RenameUserFolders:GetSyncAppUser");
+					}
+
+					ExchangeService service = Service.ConnectToService(appUser, null);
+
+					if (service == null)
+					{
+						throw new Exception("RenameUserFolders:ConnectToService");
+					}
+					
+					EwsUtility.RenameFolder(service, appUser);
+
+					// log user details for successful rename - update usp_Utility_GetRenameExchangeFolderAppUsers not to return those who we successfully renamed? 
+
+				}
+				catch (Exception ex)
+				{
+					AppUserController.LogFailedExchangeSync(appUser.AuthenticationToken, ex.Message);
+				}
+			});
+			
 			return ProcessCode.Success;
 		}
 	}

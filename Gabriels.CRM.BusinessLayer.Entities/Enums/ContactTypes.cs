@@ -1,6 +1,6 @@
 ﻿namespace Gabriels.CRM.BusinessLayer.Entities.Enums
 {
-    public enum ContactTypes
+    public enum ContactTypeIds
     {
         ShowingAgent = 21
     }
