@@ -20,7 +20,9 @@ BEGIN
 	FROM AppUser_Contexts
 	WHERE IdAppUserContext = @IdAppUserContext
 
-	IF (dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'has-manager-behavior') = 1)
+	IF (dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'has-manager-behavior') = 1
+		OR dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'has-city-realty-manager-behavior') = 1
+		OR dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'has-clearing-center-manager-behavior') = 1)
 	BEGIN
 		SELECT @IsManager = 1
 			,@IdAppUserContext = NULL
@@ -31,7 +33,9 @@ BEGIN
 	FROM AppUser A WITH (NOLOCK)
 	INNER JOIN AppUser_Contexts AC WITH (NOLOCK) ON A.IdAppUser = AC.IdAppUser
 	WHERE ISNULL(@IdAppUserContext, AC.IdAppUserContext) = AC.IdAppUserContext
-		AND dbo.udf_IsUserAuthorizedByContext(AC.IdAppUserContext, 'has-consultant-behavior') = 1
+		AND (dbo.udf_IsUserAuthorizedByContext(AC.IdAppUserContext, 'has-consultant-behavior') = 1
+			OR dbo.udf_IsUserAuthorizedByContext(AC.IdAppUserContext, 'has-city-realty-consultant-behavior') = 1
+			OR dbo.udf_IsUserAuthorizedByContext(AC.IdAppUserContext, 'has-clearing-center-consultant-behavior') = 1)
 		AND AC.IdAccount = @IdAccount
 		AND AC.IdAccountGroup = @IdAccountGroup
 		AND A.Active = 'Y'
