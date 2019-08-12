@@ -109,17 +109,15 @@ namespace Gabriels.CRM.LeadManagement
 				{
 					List<StringValue> parameterValue = (List<StringValue>)LeadManagementHelper.Deserialize(ActionParameters.GetString(ParameterName, "[]"),
 												typeof(List<StringValue>)) ?? null;
-
-					DataTable dtParameter = LeadManagementHelper.ConvertToDataTable<StringValue>(parameterValue);
+					DataTable dtParameter = parameterValue != null ? LeadManagementHelper.ConvertToDataTable<StringValue>(parameterValue) : null;
 					return new SqlParameter(ParameterName, dtParameter) { SqlDbType = SqlDbType.Structured };
-
 				}
 				else if (paramType == typeof(IntValue))
 				{
 					List<IntValue> parameterValue = (List<IntValue>)LeadManagementHelper.Deserialize(ActionParameters.GetString(ParameterName, "[]"),
 													typeof(List<IntValue>)) ?? null;
 
-					DataTable dtParameter = LeadManagementHelper.ConvertToDataTable<IntValue>(parameterValue);
+					DataTable dtParameter = parameterValue != null ? LeadManagementHelper.ConvertToDataTable<IntValue>(parameterValue) : null;
 					return new SqlParameter(ParameterName, dtParameter) { SqlDbType = SqlDbType.Structured };
 
 				}				
