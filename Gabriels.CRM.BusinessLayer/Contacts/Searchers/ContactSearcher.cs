@@ -66,7 +66,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var enableAgentContactGroup = _configurationBL.IsConfigurationFeatureEnabled("enableAgentContactGroup");
+			var enableAgentContactGroup = _configurationBL.IsConfigurationFeatureEnabled(ConfigurationFeature.EnableAgentContactGroup);
 
 			var teamMembersIdAgents = (await _accountDAL.GetTeamMembersByTeamLeadIdAppUserAsync(user.IdAppUser)).Select(item => item.IdAgent);
 
@@ -85,7 +85,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 
 			int? idAppUserAgent = null;
 
-			var enableAgentConsultant = _configurationBL.IsConfigurationFeatureEnabled(ConfigurationFeature.EnableAgentContactGroup);
+			var enableAgentConsultant = _configurationBL.IsConfigurationFeatureEnabled(ConfigurationFeature.EnableAgentConsultant);
 
 			if (!string.IsNullOrEmpty(user.IdAgent) && enableAgentConsultant)
 				idAppUserAgent = user.IdAppUser;

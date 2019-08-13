@@ -2,6 +2,7 @@
 {
 	public class ConfigurationFeature
 	{
+		public const string EnableAgentConsultant = "enableAgentConsultant";
 		public const string EnableAgentContactGroup = "enableAgentContactGroup";
 		public const string EnableCityRealtyConsultantDisplayOnContactManager = "enableCityRealtyConsultantDisplayOnContactManager";
 	}
