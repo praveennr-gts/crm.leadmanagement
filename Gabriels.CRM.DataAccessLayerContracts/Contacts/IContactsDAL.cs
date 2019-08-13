@@ -145,7 +145,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 
 		Task<IEnumerable<ETeamMemberInfo>> GetETeamMembersAsync(int idAppUser);
 
-		Task<IEnumerable<ContactConsultantInfo>> GetConsultantsAsync(int idWebsite);
+		Task<IEnumerable<ContactConsultantInfo>> GetConsultantsAsync(int idAppUserContext);
 
 		Task<IEnumerable<ContactConsultantInfo>> GetGTSConsultantsAsync(int idAppUserContext);
 

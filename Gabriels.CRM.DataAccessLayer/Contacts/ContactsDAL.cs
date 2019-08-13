@@ -839,11 +839,11 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 
 		}
 
-		public async Task<IEnumerable<ContactConsultantInfo>> GetConsultantsAsync(int idWebsite)
+		public async Task<IEnumerable<ContactConsultantInfo>> GetConsultantsAsync(int idAppUserContext)
 		{
 			return await QueryAsync<ContactConsultantInfo>("usp_CRM_GetConsultants", new
 			{
-				IdWebsite = idWebsite
+				IdAppUserContext = idAppUserContext
 			});
 
 		}

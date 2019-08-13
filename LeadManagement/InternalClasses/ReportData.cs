@@ -16,6 +16,7 @@ namespace Gabriels.CRM.LeadManagement
 		public string StoredProcedureName { get; set; }
 		public string ReportGroupName { get; set; }
 		public int IdReport { get; set; }
+		public bool AutoPopulate { get; set; }
 
 		public ReportConfig(DataRow Record)
 		{
@@ -25,7 +26,7 @@ namespace Gabriels.CRM.LeadManagement
 			string fields = (Record.Table.Columns.Contains("StoredProcedureParams")) ? Convert.ToString(Record["StoredProcedureParams"]) : "";
 			StoredProcedureParams = fields == "" ? new string[] { } : fields.Split(',');
 			StoredProcedureName = (Record.Table.Columns.Contains("StoredProcedureName")) ? Convert.ToString(Record["StoredProcedureName"]) : "";
-
+			AutoPopulate = (!Record.Table.Columns.Contains("AutoPopulate") || Record["AutoPopulate"] is DBNull) ? false : Convert.ToBoolean(Record["AutoPopulate"]);
 		}
 		public ReportConfig()
 		{
