@@ -37,6 +37,7 @@ using Gabriels.CRM.BusinessLayer.Files;
 using Gabriels.CRM.BusinessLayer.Deals;
 using Gabriels.CRM.BusinessLayer.Help;
 using Gabriels.CRM.BusinessLayer.Tags.Getters;
+using Gabriels.CRM.BusinessLayer.Contacts.Searchers;
 
 namespace Gabriels.CRM.BusinessLayer
 {
@@ -52,6 +53,7 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<ListingsBL>().As<IListingsBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<ViewsBL>().As<IViewsBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<ContactsBL>().As<IContactsBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<ContactSearcher>().As<IContactSearcher>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<ConfigurationBL>().As<IConfigurationBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<ListingSearchFiltersBL>().As<IListingSearchFilters>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<QuickSearchConfigurationBL>().As<IQuickSearchConfigurationBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
@@ -68,6 +70,7 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<ContactESInfoByContactInfoGetter>().As<IContactESInfoByContactInfoGetter>();
 			builder.RegisterType<ContactInfoByContactESInfoGetter>().As<IContactInfoByContactESInfoGetter>();
 			builder.RegisterType<ContactCollectionConsultantProcessor>().As<IContactCollectionConsultantProcessor>();
+			builder.RegisterType<ContactCollectionCityRealtyConsultantProcessor>().As<IContactCollectionCityRealtyConsultantProcessor>();
 			builder.RegisterType<ContactCollectionParentContactProcessor>().As<IContactCollectionParentContactProcessor>();
 			builder.RegisterType<ContactCollectionCompanyInfoProcessor>().As<IContactCollectionCompanyInfoProcessor>();
 			builder.RegisterType<FilesBL>().As<IFilesBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
@@ -75,6 +78,13 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<LeadSuggestBL>().As<ILeadSuggestBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<ContactValidatorBL>().As<IContactValidatorBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<AppUserTagsSearcher>().As<IAppUserTagsSearcher>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<MatchingRentersSearcher>().As<IMatchingRentersSearcher>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<MatchingRentersByAgentSearcher>().As<IMatchingRentersByAgentSearcher>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<MatchingResidentialBuyersSearcher>().As<IMatchingResidentialBuyersSearcher>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<MatchingResidentialBuyersByIdsSearcher>().As<IMatchingResidentialBuyersByIdsSearcher>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+
+			builder.RegisterType<AgentsWithMatchingRentersSearcher>().As<IAgentsWithMatchingRentersSearcher>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<AgentsWithMatchingResidentialBuyersSearcher>().As<IAgentsWithMatchingResidentialBuyersSearcher>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			
 			//Singletons
 			builder.RegisterType<ViewFeatureFlagsDictionaryProvider>().As<IViewFeatureFlagsDictionaryProvider>().SingleInstance().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);

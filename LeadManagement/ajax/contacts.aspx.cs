@@ -18,6 +18,7 @@ using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.Common.Utilities;
 using Gabriels.CRM.BusinessLayer.Tags.Getters;
+using Gabriels.CRM.BusinessLayer.Contacts.Searchers;
 
 namespace LeadManagement.Includes.ajax
 {
@@ -25,10 +26,15 @@ namespace LeadManagement.Includes.ajax
 	public class Contacts : BaseAjaxPage
 	{
 		public IContactsBL ContactsBL { get; set; }
+		public IContactSearcher ContactSearcher { get; set; }
 		public IListingsBL ListingsBL { get; set; }
 		public IAccountBL AccountBL { get; set; }
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
+		public IMatchingRentersSearcher MatchingRentersSearcher { get; set; }
+		public IAgentsWithMatchingRentersSearcher AgentsWithMatchingRentersSearcher { get; set; }
+		public IMatchingResidentialBuyersSearcher MatchingResidentialBuyersSearcher { get; set; }
 		public IAppUserTagsSearcher AppUserTagsGetter { get; set; }
+		public IAgentsWithMatchingResidentialBuyersSearcher AgentsWithMatchingResidentialBuyersSearcher { get; set; }
 
 		protected void Page_Load(object Sender, EventArgs E)
 		{
@@ -59,7 +65,7 @@ namespace LeadManagement.Includes.ajax
 							var leadFlag = ActionParameters.GetString("leadFlag");
 							var idAppUserConsultant = ActionParameters.GetIntOrNull("idAppUserConsultant");
 
-							var contacts = await ContactsBL.SearchContactsAsync(
+							var contacts = await ContactSearcher.SearchContactsAsync(
 																				idAgent: idAgent,
 																				tag: tag,
 																				recordsFrom: recordsFrom,
@@ -763,7 +769,7 @@ namespace LeadManagement.Includes.ajax
 						}
 					case PageAction.GetMatchingResidentialBuyersResultsFromOtherAgents:
 						{
-							var results = await ContactsBL.GetMatchingResidentialBuyersResultsFromOtherAgentsAsync(ActionParameters.GetInt("idContact"));
+							var results = await AgentsWithMatchingResidentialBuyersSearcher.GetAsync(ActionParameters.GetInt("idContact"));
 
 							actionResult = new ProcessActionResult
 							{
@@ -791,7 +797,7 @@ namespace LeadManagement.Includes.ajax
 						}
 					case PageAction.GetOwnMatchingResidentialBuyersResults:
 						{
-							var results = await ContactsBL.GetOwnMatchingResidentialBuyersResultsAsync(ActionParameters.GetInt("idContact"));
+							var results = await MatchingResidentialBuyersSearcher.GetAsync(ActionParameters.GetInt("idContact"));
 
 							actionResult = new ProcessActionResult
 							{
@@ -814,8 +820,8 @@ namespace LeadManagement.Includes.ajax
 							var currentAgentInfo = await AccountBL.GetAgentInfoByAuthenticationTokenAsync(currentUser.Token);
 							var agentInfo = await AccountBL.GetAgentInfoByAuthenticationTokenAsync(appUser.Token);
 							var contacts = Action == PageAction.ContactLeadAgent
-								? await ContactsBL.GetMatchingResidentialBuyersByAgentAsync(idAppUser, idContact)
-								: await ContactsBL.GetMatchingRentersByAgentAsync(idAppUser, idContact);
+								? await MatchingResidentialBuyersSearcher.GetAsync(idAppUser, idContact)
+								: await MatchingRentersSearcher.GetAsync(idAppUser, idContact);
 							var contactsDetails = string.Join("</br>", contacts.ToList().ConvertAll(item => StringFormatters.JoinStrings(new[] { item.FirstName, item.LastName })));
 
 							var renderData = new Dictionary<string, object>
@@ -850,7 +856,9 @@ namespace LeadManagement.Includes.ajax
 						}
 					case PageAction.GetMatchingRentersResultsFromOtherAgents:
 						{
-							var results = await ContactsBL.GetMatchingRentersResultsFromOtherAgentsAsync(ActionParameters.GetInt("idContact"));
+							// var results = await ContactsBL.GetMatchingRentersResultsFromOtherAgentsAsync(ActionParameters.GetInt("idContact"));
+
+							var results = await AgentsWithMatchingRentersSearcher.GetAsync(ActionParameters.GetInt("idContact"));
 
 							actionResult = new ProcessActionResult
 							{
@@ -864,7 +872,7 @@ namespace LeadManagement.Includes.ajax
 						}
 					case PageAction.GetOwnMatchingRentersResults:
 						{
-							var results = await ContactsBL.GetOwnMatchingRentersResultsAsync(ActionParameters.GetInt("idContact"));
+							var results =  await MatchingRentersSearcher.GetAsync(ActionParameters.GetInt("idContact"));
 
 							actionResult = new ProcessActionResult
 							{

@@ -15,8 +15,9 @@ BEGIN
 	SELECT IdContact = a.IdContact
 		,IdAgent = a.IdAgent
 		,IdAccount = a.IdAccount
-		,IdAccountGroup = a.IdAccountGroup
-		,Name = ISNULL(a.Firstname,'')+' '+ISNULL(a.LastName,'')
+		,IdAccountGroup = a.IdAccountGroup		
+		,FirstName = a.Firstname
+		,LastName = a.LastName
 		,Email = ce.Email
 		,Phone = cp.Phone
 		,Title = a.Title

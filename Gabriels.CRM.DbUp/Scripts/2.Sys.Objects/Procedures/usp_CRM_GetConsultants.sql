@@ -8,16 +8,37 @@ IF OBJECT_ID('usp_CRM_GetConsultants') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetConsultants
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_GetConsultants] @IdWebsite INT
+CREATE PROCEDURE [dbo].[usp_CRM_GetConsultants] @IdAppUserContext INT
 AS
 BEGIN
-	SELECT IdAppUser
-		,FirstName + ' ' + LastName AS 'Name'
-	FROM AppUser a WITH (NOLOCK)
-	INNER JOIN Cache_ParentAccounts b WITH (NOLOCK) ON a.IdAccountGroup = b.IdAccountGroup
-		AND a.IdAccount = b.IdAccount
-	WHERE b.IdWebsite = @IdWebsite
-		AND a.RecordType = 5
+	DECLARE @IdAccount INT
+		,@IdAccountGroup INT
+		,@IsManager INT = 0
+
+	SELECT @IdAccount = IdAccount
+		,@IdAccountGroup = IdAccountGroup
+	FROM AppUser_Contexts
+	WHERE IdAppUserContext = @IdAppUserContext
+
+	IF (dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'has-manager-behavior') = 1
+		OR dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'has-city-realty-manager-behavior') = 1
+		OR dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'has-clearing-center-manager-behavior') = 1)
+	BEGIN
+		SELECT @IsManager = 1
+			,@IdAppUserContext = NULL
+	END
+
+	SELECT A.IdAppUser
+		,A.FirstName + ' ' + A.LastName AS 'Name'
+	FROM AppUser A WITH (NOLOCK)
+	INNER JOIN AppUser_Contexts AC WITH (NOLOCK) ON A.IdAppUser = AC.IdAppUser
+	WHERE ISNULL(@IdAppUserContext, AC.IdAppUserContext) = AC.IdAppUserContext
+		AND (dbo.udf_IsUserAuthorizedByContext(AC.IdAppUserContext, 'has-consultant-behavior') = 1
+			OR dbo.udf_IsUserAuthorizedByContext(AC.IdAppUserContext, 'has-city-realty-consultant-behavior') = 1
+			OR dbo.udf_IsUserAuthorizedByContext(AC.IdAppUserContext, 'has-clearing-center-consultant-behavior') = 1)
+		AND AC.IdAccount = @IdAccount
+		AND AC.IdAccountGroup = @IdAccountGroup
+		AND A.Active = 'Y'
 END
 GO
 

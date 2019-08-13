@@ -42,7 +42,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			return await GetContactAsync("usp_CRM_GetContactById", new { IdContact = idContact, IdAppUser = idAppUser, IncludeCustomerInfo = includeCustomerInfo, IsAdminMode = isAdminMode }, includeCustomerInfo, isAdminMode);
 
 		}
-
+		
 		public async Task<ContactInfo> GetContactByIdLeadAsync(int idLead, int idAppUser = 0, bool isAdminMode = false)
 		{
 			return await GetContactAsync("usp_CRM_GetContactByIdLead", new { idLead = idLead, IdAppUser = idAppUser, IsAdminMode = isAdminMode }, isAdminMode: isAdminMode);
@@ -289,10 +289,14 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 		{
 			return await QueryAsync<ContactFamilyMemberInfo>("usp_GetContactFamilyMembersByIdContact", new { IdContact = idContact });
 		}
-
+		public async Task<IEnumerable<ContactNoteESInfo>> GetAllContactNotesByIdContactAsync(int idContact)
+		{
+			return await QueryAsync<ContactNoteESInfo>("usp_CRM_GetAllContactNotesByIdContact", new { IdContact = idContact });
+		}
 		public async Task AddContactNoteAsync(int idAppUser, ContactNoteInfo contactNote)
 		{
 			await ExecuteAsync("usp_CRM_AddContactNote", new { IdAppUser = idAppUser, IdContact = contactNote.IdContact, Note = contactNote.Note });
+
 		}
 
 		public async Task UpdateContactNoteAsync(ContactNoteInfo contactNote)
@@ -338,6 +342,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 																	IEnumerable<string> leadTypeKeys,
 																	string leadFlag,
 																	int? idAppUserConsultant,
+																	string secondaryOwnerAssignmentType,
 																	bool allowAccessAgentContacts,
 																	bool allowAccessBrokerContacts,
 																	IEnumerable<string> teamMemberIdAgents)
@@ -353,7 +358,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 								   _contactSearchFilterProvider.GetLeadStatusesFilter(leadStatusKeys) &&
 								   _contactSearchFilterProvider.GetLeadTypesFilter(leadTypeKeys) &&
 								   _contactSearchFilterProvider.GetLeadFlagFilter(leadFlag) &&
-								   _contactSearchFilterProvider.GetConsultantFilter(idAppUserConsultant);
+								   _contactSearchFilterProvider.GetConsultantFilter(idAppUserConsultant, secondaryOwnerAssignmentType);
 
 				var accountFilter = _contactSearchFilterProvider.GetAccountFilter(idAccountGroup, idAccount) &&
 									(_contactSearchFilterProvider.GetAgentFilter(idAppUserAgent, idAgent, allowAccessAgentContacts,
@@ -809,59 +814,6 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 
 		}
 
-
-		public async Task<IEnumerable<AgentMatchingResidentialBuyersInfo>> GetMatchingResidentialBuyersResultsFromOtherAgentsAsync(int idContact)
-		{
-			return await QueryAsync<AgentMatchingResidentialBuyersInfo>("usp_CRM_GetMatchingResidentialBuyersResultsFromOtherAgents", new
-			{
-				IdContact = idContact
-			});
-		}
-
-		public async Task<IEnumerable<ContactInfo>> GetOwnMatchingResidentialBuyersResultsAsync(int idContact)
-		{
-			var contacts = await QueryAsync<dynamic>("usp_CRM_GetOwnMatchingResidentialBuyersResults", new
-			{
-				IdContact = idContact
-			});
-
-			return Slapper.AutoMapper.MapDynamic<ContactInfo>(contacts);
-		}
-
-		public async Task<IEnumerable<ContactInfo>> GetMatchingResidentialBuyersByAgentAsync(int idAppUser, int idContact)
-		{
-			return await QueryAsync<ContactInfo>("usp_CRM_GetMatchingResidentialBuyersByAgent", new
-			{
-				IdAppUser = idAppUser,
-				IdContact = idContact
-			});
-		}
-
-		public async Task<IEnumerable<AgentMatchingRentersInfo>> GetMatchingRentersResultsFromOtherAgentsAsync(int idContact)
-		{
-			return await QueryAsync<AgentMatchingRentersInfo>("usp_CRM_GetMatchingRentersResultsFromOtherAgents", new
-			{
-				IdContact = idContact
-			});
-		}
-
-		public async Task<IEnumerable<ContactInfo>> GetOwnMatchingRentersResultsAsync(int idContact)
-		{
-			return await QueryAsync<ContactInfo>("usp_CRM_GetOwnMatchingRentersResults", new
-			{
-				IdContact = idContact
-			});
-		}
-
-		public async Task<IEnumerable<ContactInfo>> GetMatchingRentersByAgentAsync(int idAppUser, int idContact)
-		{
-			return await QueryAsync<ContactInfo>("usp_CRM_GetMatchingRentersByAgent", new
-			{
-				IdAppUser = idAppUser,
-				IdContact = idContact
-			});
-		}
-
 		public async Task<IEnumerable<ContactInfo>> GetMatchingResidentialBuyersResultsByIdListingAsync(string idListing, int idAppUserContext)
 		{
 			var contacts = await QueryAsync<dynamic>("usp_CRM_GetMatchingResidentialBuyersResultsByIdListing", new
@@ -899,11 +851,11 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 
 		}
 
-		public async Task<IEnumerable<ContactConsultantInfo>> GetConsultantsAsync(int idWebsite)
+		public async Task<IEnumerable<ContactConsultantInfo>> GetConsultantsAsync(int idAppUserContext)
 		{
 			return await QueryAsync<ContactConsultantInfo>("usp_CRM_GetConsultants", new
 			{
-				IdWebsite = idWebsite
+				IdAppUserContext = idAppUserContext
 			});
 
 		}

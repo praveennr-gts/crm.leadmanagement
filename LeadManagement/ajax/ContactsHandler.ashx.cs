@@ -10,6 +10,8 @@ using FizzWare.NBuilder;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.BusinessLayer.Contacts.Searchers;
+
 namespace LeadManagement.ajax
 {
 	public class ContactsHandler : AjaxHandler
@@ -23,6 +25,9 @@ namespace LeadManagement.ajax
 		private const string GetWidgetsStatsInfo = "GetWidgetsStats";
 
 		public IContactsBL ContactsBL { get; set; }
+
+		public IContactSearcher ContactSearcher { get; set; }
+
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
 
 		public override async Task<ProcessActionResult> GetActionResult(string action)
@@ -38,12 +43,12 @@ namespace LeadManagement.ajax
 						var showingAgentContactType =
 						new Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType
 						{
-							IdContactType = (int)ContactTypes.ShowingAgent
+							IdContactType = (int)ContactTypeIds.ShowingAgent
 						};
 
 						var contactTypes = new List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType> { showingAgentContactType };
 
-						var contacts = await ContactsBL.SearchContactsAsync(recordsTo: recordsTo, contactTypes: contactTypes);
+						var contacts = await ContactSearcher.SearchContactsAsync(recordsTo: recordsTo, contactTypes: contactTypes);
 
 						return new ProcessActionResult
 						{

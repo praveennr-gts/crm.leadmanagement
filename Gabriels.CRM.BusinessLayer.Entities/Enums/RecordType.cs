@@ -32,23 +32,5 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Enums
 		/// </summary>
 		[Description("brokers")]
 		Broker = 3,
-
-		/// <summary>
-		/// Consultant record type
-		/// </summary>
-		[Description("consultant")]
-		Consultant = 5,
-
-		/// <summary>
-		/// Manager record type
-		/// </summary>
-		[Description("manager")]
-		Manager = 6,
-
-		/// <summary>
-		/// Team member record type
-		/// </summary>
-		[Description("teamMember")]
-		TeamMember = 7
 	}
 }
