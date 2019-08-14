@@ -1021,6 +1021,8 @@ BEGIN
 					@LeadFlag
 					,@Referral
 					)
+					
+				SET @IdLead = SCOPE_IDENTITY()	
 
 				IF @IdAgent <> @OldIdAgent
 					EXEC usp_CRM_AppendLeadActivity @IdLead = @IdLead
@@ -1789,7 +1791,6 @@ BEGIN
 		END CATCH
 	END
 END
-
 GO
 
 GRANT EXEC
