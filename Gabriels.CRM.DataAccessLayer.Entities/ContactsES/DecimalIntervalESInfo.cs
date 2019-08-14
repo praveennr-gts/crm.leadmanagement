@@ -4,10 +4,10 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 {
 	public class DecimalIntervalESInfo
 	{
-		[JsonProperty("min")]
+		[JsonProperty("min", DefaultValueHandling = DefaultValueHandling.Include)]
 		public decimal? Min { get; set; }
 
-		[JsonProperty("max")]
+		[JsonProperty("max", DefaultValueHandling = DefaultValueHandling.Include)]
 		public decimal? Max { get; set; }
 	}
 }
