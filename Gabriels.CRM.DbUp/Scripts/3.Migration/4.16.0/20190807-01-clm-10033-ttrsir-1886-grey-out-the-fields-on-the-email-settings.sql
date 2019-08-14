@@ -119,22 +119,27 @@ WHERE RP2.IdRole IS NULL
 IF NOT EXISTS (
 		SELECT TOP 1 1
 		FROM dbo.[Permissions]
-		WHERE [Key] = 'disable-template-email-settings'
+		WHERE [Key] = 'edit-template-email-settings-custom-sender'
 		)
 	INSERT INTO dbo.[Permissions] (
 		PermissionName
 		,[Key]
 		,Category
 		)
-	SELECT 'Disable Template Email Settings'
-		,'disable-template-email-settings'
+	SELECT 'Edit Template Email Settings Custom Sender'
+		,'edit-template-email-settings-custom-sender'
 		,'Templates'
 
 DECLARE @IdPermission INT
+	,@IdPermission_Template INT
 
 SELECT @IdPermission = IdPermission
 FROM [Permissions]
-WHERE [Key] = 'disable-template-email-settings'
+WHERE [Key] = 'edit-template-email-settings-custom-sender'
+
+SELECT @IdPermission_Template = IdPermission
+FROM [Permissions]
+WHERE [Key] = 'view-template'
 
 INSERT INTO dbo.[RolePermissions] (
 	IdRole
@@ -143,21 +148,21 @@ INSERT INTO dbo.[RolePermissions] (
 SELECT R.IdRole
 	,@IdPermission
 FROM [Roles] R
-LEFT JOIN dbo.[RolePermissions] RP ON R.IdRole = RP.IdRole
-	AND @IdPermission = RP.IdPermission
-WHERE RP.IdRole IS NULL
-	AND R.IdWebsite = 561
-
-INSERT INTO dbo.[RolePermissions] (
-	IdRole
-	,IdPermission
-	)
-SELECT R.IdRole
-	,@IdPermission
-FROM [Roles] R
-LEFT JOIN dbo.[RolePermissions] RP ON R.IdRole = RP.IdRole
-	AND @IdPermission = RP.IdPermission
-WHERE RP.IdRole IS NULL
-	AND R.IdWebsite = 279
-	AND R.RoleName LIKE '%Agent%'
+INNER JOIN dbo.[RolePermissions] RP ON R.IdRole = RP.IdRole
+	AND RP.IdPermission = @IdPermission_Template
+LEFT JOIN dbo.[RolePermissions] RP2 ON R.IdRole = RP2.IdRole
+	AND @IdPermission = RP2.IdPermission
+WHERE RP2.IdRole IS NULL
+	AND 1 = CASE 
+		WHEN (
+				R.IdWebsite = 279
+				AND R.RoleName IN (
+					'Default Agent'
+					,'TTR - Agent'
+					)
+				)
+			OR R.IdWebsite = 561
+			THEN 0
+		ELSE 1
+		END
 GO
