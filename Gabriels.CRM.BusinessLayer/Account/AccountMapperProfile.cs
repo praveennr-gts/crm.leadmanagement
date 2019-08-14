@@ -36,6 +36,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 									? dst.IdUser : null;
 				});
 			CreateMap<AgentInfo, Agent>();
+			CreateMap<RegionInfo, Region>();
 		}
 	}
 }
