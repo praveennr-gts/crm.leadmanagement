@@ -2,7 +2,7 @@ INSERT INTO dbo.[RolePermissions] (
 	IdRole
 	,IdPermission
 	)
-SELECT RP.IdRole
+SELECT R.IdRole
 	,P.IdPermission
 FROM [Roles] R
 INNER JOIN dbo.[Permissions] P ON P.[Key] = 'view-template'

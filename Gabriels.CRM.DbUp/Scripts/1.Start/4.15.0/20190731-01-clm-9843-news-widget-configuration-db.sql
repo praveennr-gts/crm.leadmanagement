@@ -1,3 +1,5 @@
+DECLARE @IdPermission INT
+
 UPDATE A
 SET Configuration = dbo.fn_UpdateConfiguration(Configuration, 'enableNewsWidget', 'true')
 FROM Configuration_Feature A
