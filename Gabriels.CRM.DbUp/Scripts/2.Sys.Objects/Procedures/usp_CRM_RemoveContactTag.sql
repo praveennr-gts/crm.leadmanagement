@@ -38,7 +38,7 @@ BEGIN
 		FROM #TempTable
 		WHERE RowId = @Count
 
-		SELECT @Data = CAST(IdTag AS VARCHAR) + '^' + [Name] + '^' + CAST(IsPredefined AS VARCHAR) + '^' + CAST(IdAccountGroup AS VARCHAR) + '^' + CAST(IdAccount AS VARCHAR) + '^' + CAST(IdAppUser AS VARCHAR) + '^' + CAST(ISNULL(IsCompany, '') AS VARCHAR) + '^' + CAST(ISNULL(IsRestricted, '') AS VARCHAR) + '^' + [KEY] + '^' + CAST(ISNULL(IsCompanySendOnly, '') AS VARCHAR)
+		SELECT @Data = ISNULL(CAST(IdTag AS VARCHAR) + '^' + [Name] + '^' + CAST(IsPredefined AS VARCHAR) + '^' + CAST(IdAccountGroup AS VARCHAR) + '^' + CAST(IdAccount AS VARCHAR) + '^' + CAST(IdAppUser AS VARCHAR) + '^' + CAST(ISNULL(IsCompany, '') AS VARCHAR) + '^' + CAST(ISNULL(IsRestricted, '') AS VARCHAR) + '^' + [KEY] + '^' + CAST(ISNULL(IsCompanySendOnly, '') AS VARCHAR), '')
 		FROM Configuration_Tags
 		WHERE IdTag = @IdTag
 
