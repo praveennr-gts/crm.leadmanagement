@@ -25,10 +25,10 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 		[JsonProperty("zip")]
 		public string Zip { get; set; }
 
-		[JsonProperty("bedrooms")]
+		[JsonProperty("bedrooms", DefaultValueHandling = DefaultValueHandling.Include)]
 		public int? Bedrooms { get; set; }
 
-		[JsonProperty("bathrooms")]
+		[JsonProperty("bathrooms" , DefaultValueHandling = DefaultValueHandling.Include)]
 		public int? Bathrooms { get; set; }
 
 		[JsonProperty("price")]
