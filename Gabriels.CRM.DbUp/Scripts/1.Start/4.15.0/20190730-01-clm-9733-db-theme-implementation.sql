@@ -1,14 +1,14 @@
 IF OBJECT_ID('Configuration_DashboardWidgets') IS NULL
 	CREATE TABLE dbo.[Configuration_DashboardWidgets] (
 		[IdWebsite] INT NOT NULL
-		,[Json] [varchar](max) NULL
+		,[Configuration] [varchar](max) NULL
 		,PRIMARY KEY (IdWebsite)
 		)
 GO
 
 INSERT INTO dbo.[Configuration_DashboardWidgets] (
 	[IdWebsite]
-	,[Json]
+	,[Configuration]
 	)
 VALUES (
 	0
