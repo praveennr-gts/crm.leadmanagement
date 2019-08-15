@@ -676,39 +676,6 @@ namespace LeadManagement.Includes.ajax
 
 					#endregion
 
-					#region XcelerateConnect
-
-					case PageAction.XcelerateConnect:
-						{
-							var lead = await ContactsBL.GetContactByIdLeadAsync(ActionParameters.GetInt("idlead"));
-							if (lead == null)
-							{
-								//set error 500
-								HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized lead");
-							}
-							else
-							{
-								string recommendedLeadToken = lead.RecommendedLeadToken;
-								Status = LeadController.XcelerateConnect(ActionParameters.GetInt("IdLead"),
-								ActionParameters.GetString("IdListings"));
-								actionResult = new ProcessActionResult { Status = Status, Message = Status ? "" : "Error connecting listings", Data = null };
-
-
-								if (string.IsNullOrEmpty(recommendedLeadToken))
-								{
-									lead = await ContactsBL.GetContactByIdLeadAsync(ActionParameters.GetInt("idlead"));
-									recommendedLeadToken = lead.RecommendedLeadToken;
-
-								}
-								actionResult.Data = new { RecommendedLeadToken = recommendedLeadToken };
-								returnValue = LeadManagementHelper.Serialize(actionResult);
-
-							}
-							break;
-						}
-
-					#endregion
-
 					#region GetSmsTemplates
 					case PageAction.GetSmsTemplates:
 						{

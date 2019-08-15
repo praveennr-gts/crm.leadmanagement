@@ -1261,28 +1261,6 @@ namespace LeadManagement.Includes.ajax
 
 					#endregion
 
-					#region GetRecommendedListings
-
-					case PageAction.GetRecommendedListings:
-						{
-							if (!String.IsNullOrEmpty(ActionParameters.GetString("RecommendedLeadToken")))
-							{
-								List<RecommendedListing> recommendedListings =
-									ListingController.GetRecommendedListings(ActionParameters.GetString("RecommendedLeadToken"));
-
-								result = new ProcessActionResult
-								{
-									Status = (recommendedListings != null),
-									Data = new { recommendedListings = recommendedListings }
-								};
-								returnValue = LeadManagementHelper.Serialize(result);
-							}
-
-							break;
-						}
-
-					#endregion
-
 					#region EnhanceListing
 
 					case PageAction.EnhanceListing:
