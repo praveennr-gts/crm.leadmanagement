@@ -48,9 +48,10 @@ BEGIN
 
 	IF (@Duplicated_IdTag IS NULL)
 	BEGIN
-		SELECT @Data = CAST(IdTag AS VARCHAR) + '^' + [Name] + '^' + CAST(IsPredefined AS VARCHAR) + '^' + CAST(IdAccountGroup AS VARCHAR) + '^' + CAST(IdAccount AS VARCHAR) + '^' + CAST(IdAppUser AS VARCHAR) + '^' + CAST(ISNULL(IsCompany, '') AS VARCHAR) + '^' + CAST(ISNULL(IsRestricted, '') AS VARCHAR) + '^' + [KEY] + '^' + CAST(ISNULL(IsCompanySendOnly, '') AS VARCHAR)
-		FROM Configuration_Tags
-		WHERE IdTag = @IdTag
+		SET @Data = (SELECT IdTag, Name, IsPredefined, IdAccountGroup,IdAccount, IdAppUser, IsCompany, IsCompanySendOnly, IsRestricted
+	                FROM Configuration_Tags
+               		WHERE IdTag = @IdTag
+               		FOR XML AUTO)
 
 		EXEC [usp_CRM_Admin_ChangeTrackingEvents] @IdAppUser = @IdAppUser
 			,@TableName = 'Configuration_Tags'
