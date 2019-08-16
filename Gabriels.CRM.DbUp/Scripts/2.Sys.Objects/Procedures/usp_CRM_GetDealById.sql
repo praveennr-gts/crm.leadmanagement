@@ -61,14 +61,14 @@ BEGIN
 			,CreatedBy = a.CreatedBy
 			,IdDealStatus = a.IdDealStatus
 			,IdDealType = a.IdDealType
-			,ISNULL(d.FirstName, '')+' '+ISNULL(d.LastName, '') AS 'LeadName'
+			-- ,ISNULL(d.FirstName, '')+' '+ISNULL(d.LastName, '') AS 'LeadName'
 			,PaidDate = a.PaidDate
-			,IdContact = ISNULL(d.IdContact, 0)
+			,IdContact = ISNULL(c.IdContact, 0)
 			,StartDate = a.StartDate
 		FROM dbo.Deal a
 		LEFT JOIN dbo.RecordLookup b ON a.IdListing = b.IdRecord
-		LEFT JOIN dbo.Lead c ON a.IdLead = c.IdLead
-		LEFT JOIN dbo.Contact d ON c.IdContact = d.IdContact
+	    LEFT JOIN dbo.Lead c ON a.IdLead = c.IdLead
+		-- LEFT JOIN dbo.Contact d ON c.IdContact = d.IdContact
 		WHERE a.IdDeal = @IdDeal
 			AND a.Active = 'Y'
 			AND a.IdAccount = @IdAccount

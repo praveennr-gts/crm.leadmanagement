@@ -11,6 +11,8 @@ namespace Gabriels.CRM.BusinessLayer.Deals
 			CreateMap<DealTypeInfo, DealType>();
 
 			CreateMap<DealStatusInfo, DealStatus>();
+
+			CreateMap<DealInfo, Deal>();
 		}
 	}
 }

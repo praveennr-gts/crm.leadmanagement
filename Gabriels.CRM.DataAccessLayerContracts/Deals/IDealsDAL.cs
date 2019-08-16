@@ -10,5 +10,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Deals
 	public interface IDealsDAL
 	{
 		Task<IEnumerable<DealTypeInfo>> GetDealTypesStatusesAsync(int idWebsite);
+
+		Task<DealInfo> GetDealByIdDealAsync(int idDeal, string authenticationToken);
+		
 	}
 }

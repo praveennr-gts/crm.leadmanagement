@@ -3,7 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Web.UI;
 using Gabriels.CRM.BusinessLayer.Contacts;
+using Gabriels.CRM.BusinessLayer.Deals;
 using Gabriels.CRM.Common.Logging;
+using Gabriels.CRM.Common.Utilities;
 using Gabriels.CRM.LeadManagement;
 
 namespace LeadManagement.ajax
@@ -11,6 +13,7 @@ namespace LeadManagement.ajax
 	public class DealManager : BaseAjaxPage
 	{
 		public IContactsBL ContactsBL { get; set; }
+		public IDealsBL DealsBL { get; set; }
 
 		protected void Page_Load(object sender, EventArgs e)
 		{
@@ -158,9 +161,14 @@ namespace LeadManagement.ajax
 					case PageAction.Detail:
 						{
 							//TODO: refactor to return ProcessActionResult
-							Deal d = DealController.GetDeal(ActionParameters.GetInt("idDeal"));
+
+
+							// Deal d = DealController.GetDeal(ActionParameters.GetInt("idDeal"));
+							var d = await DealsBL.GetDealByIdDealAsync(ActionParameters.GetInt("idDeal"));
+
 							if (d != null)
 							{
+								
 								d.NameAgentBuy = "";
 								if (!String.IsNullOrEmpty(d.IdAgentBuy))
 								{
@@ -175,17 +183,17 @@ namespace LeadManagement.ajax
 										LeadManagementHelper.AgentLookupById(userAgents, d.IdAgentList);
 									d.NameAgentList = agentInfo.AgentName;
 								}
-
-								var lead = await ContactsBL.GetContactByIdLeadAsync(d.IdLead);
-								if (lead != null)
+								
+								if (d.LeadContactData != null)
 								{
-									d.LeadContactData = lead; // ContactController.GetContact(lead.IdContact);
+									d.LeadName = StringFormatters.JoinStrings(new[] { d.LeadContactData.FirstName, d.LeadContactData.LastName });
 								}
 
 								actionResult = new ProcessActionResult { Status = true, Data = new { deal = d } };
 								returnValue = LeadManagementHelper.Serialize(actionResult);
 							}
 							break;
+							
 						}
 
 

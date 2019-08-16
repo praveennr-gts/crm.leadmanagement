@@ -10,5 +10,7 @@ namespace Gabriels.CRM.BusinessLayer.Deals
 	public interface IDealsBL
 	{
 		Task<IEnumerable<DealType>> GetDealTypesStatusesAsync();
+
+		Task<Deal> GetDealByIdDealAsync(int idDeal);
 	}
 }
