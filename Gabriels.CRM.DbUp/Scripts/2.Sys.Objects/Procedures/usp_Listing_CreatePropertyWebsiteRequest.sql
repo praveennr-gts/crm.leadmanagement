@@ -68,6 +68,7 @@ BEGIN
 						WHEN LEFT(@IdListing, CHARINDEX('-', @IdListing) - 1) IN (
 								274
 								,279
+								,536
 								)
 							THEN DATEADD(MONTH, 12, getdate())
 						ELSE DATEADD(MONTH, 6, getdate())
