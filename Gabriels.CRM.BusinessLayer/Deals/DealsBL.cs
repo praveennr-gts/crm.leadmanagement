@@ -8,6 +8,7 @@ using Gabriels.CRM.DataAccessLayerContracts.Contacts.Getters;
 using Gabriels.CRM.DataAccessLayerContracts.Deals;
 using System.Linq;
 using Gabriels.CRM.BusinessLayer.Contacts.Getters;
+using Gabriels.CRM.Common.Utilities;
 
 namespace Gabriels.CRM.BusinessLayer.Deals
 {
@@ -56,9 +57,11 @@ namespace Gabriels.CRM.BusinessLayer.Deals
 				if (contactInfoCollection.FirstOrDefault() != null) {
 
 					var leadContactData = Mapper.Map<Contact>(contactInfoCollection.FirstOrDefault());
-					deal.LeadContactData = leadContactData;
-
-					// where to map Deal.LeadName from Deal.LeadContactData...
+					if (leadContactData != null)
+					{
+						deal.LeadContactData = leadContactData;
+						deal.LeadName = StringFormatters.JoinStrings(new[] { leadContactData.FirstName, leadContactData.LastName });
+					}
 
 				}					
 

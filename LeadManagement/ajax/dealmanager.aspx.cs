@@ -183,11 +183,6 @@ namespace LeadManagement.ajax
 										LeadManagementHelper.AgentLookupById(userAgents, d.IdAgentList);
 									d.NameAgentList = agentInfo.AgentName;
 								}
-								
-								if (d.LeadContactData != null)
-								{
-									d.LeadName = StringFormatters.JoinStrings(new[] { d.LeadContactData.FirstName, d.LeadContactData.LastName });
-								}
 
 								actionResult = new ProcessActionResult { Status = true, Data = new { deal = d } };
 								returnValue = LeadManagementHelper.Serialize(actionResult);
