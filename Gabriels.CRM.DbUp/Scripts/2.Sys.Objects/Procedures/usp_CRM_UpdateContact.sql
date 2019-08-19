@@ -187,10 +187,16 @@ BEGIN
 
 	SET @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
 
-	SELECT @IdAgentAccount = dbo.[udf_CRM_GetPrimaryAccount](IdAccountGroup, IdAccount)
-	FROM Cache_agent WITH (NOLOCK)
-	WHERE IdAgent = @IdAgent
-		AND IdWebsite = @IdWebsite
+	
+	IF NOT EXISTS (
+				SELECT 1
+				FROM dbo.Configuration_WebsitePrimaryAccount WITH (NOLOCK)
+				WHERE IdWebsite = @IdWebsite
+				)
+	SELECT @IdAgentAccount = IdAccount
+	FROM Appuser WITH (NOLOCK)
+	WHERE IdRecord = @IdAgent
+		AND IdAccountGroup = @IdAccountGroup
 
 	SELECT @IdContact_Duplicate = a.IdContact
 	FROM dbo.Contact a WITH (NOLOCK)
