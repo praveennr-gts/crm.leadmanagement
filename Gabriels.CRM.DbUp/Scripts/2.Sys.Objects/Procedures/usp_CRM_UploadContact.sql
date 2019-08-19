@@ -131,9 +131,9 @@ BEGIN
 				WHERE IdWebsite = @IdWebsite
 				)
 			SELECT @IdAccount = IdAccount
-			FROM Cache_Agent WITH (NOLOCK)
-			WHERE IdAgent = ISNULL(@Contact_IdAgent, @IdAgent)
-				AND IdWebsite = @IdWebsite
+			FROM Appuser WITH (NOLOCK)
+			WHERE IdRecord = ISNULL(@Contact_IdAgent, @IdAgent)
+				AND IdAccountGroup = @IdAccountGroup
 
 		DECLARE @EmailCheck VARCHAR(150)
 
