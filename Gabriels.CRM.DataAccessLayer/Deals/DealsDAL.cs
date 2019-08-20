@@ -1,7 +1,10 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Gabriels.CRM.DataAccessLayer.Base;
+using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 using Gabriels.CRM.DataAccessLayer.Entities.Deals;
+using Gabriels.CRM.DataAccessLayer.Utilities;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts.Getters;
 using Gabriels.CRM.DataAccessLayerContracts.Deals;
@@ -35,5 +38,27 @@ namespace Gabriels.CRM.DataAccessLayer.Deals
 			return await QueryFirstOrDefaultAsync<DealInfo>("usp_CRM_GetDealById", new { IdDeal = idDeal, AuthenticationToken = authenticationToken });
 		
 		}
-	}
+
+		public async Task<Tuple<IEnumerable<DealInfo>, int>> GetDealsAsync(int idAppUser, int? recordsFrom, int? recordsTo, string searchTerm, string orderBy,
+			bool? orderAscending, int? dealStatus, int? channel, DateTime? startDate, DateTime? endDate,
+			IEnumerable<ContactTypeInfo> contactTypes)
+		{
+			var result = await QueryMultipleAsync<DealInfo, int>("usp_CRM_GetDeals", new
+			{
+				
+				EndDate = endDate,
+				StartDate = startDate,
+				Channel = channel,
+				DealStatus = dealStatus,
+				OrderAscending = orderAscending,
+				IdAppUser = idAppUser,
+				OrderBy = orderBy,
+				SearchTerm = searchTerm,
+				ContactTypes = contactTypes.AsTableValuedParameter(TVPType.ContactType, TVPColumnDefinition.ContactType),
+				RecordsFrom = recordsFrom + 1,
+				RecordsTo = recordsTo
+			});
+
+			return new Tuple<IEnumerable<DealInfo>, int>(result.Item1, result.Item2.FirstOrDefault());
+		}
 }

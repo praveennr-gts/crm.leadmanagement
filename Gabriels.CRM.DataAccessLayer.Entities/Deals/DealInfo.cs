@@ -33,9 +33,8 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Deals
 		public string CreatedBy { get; set; }
 		public string Channel { get; set; }
 		public string PropertyThumbnail { get; set; }
-		public string SeoURL { get; set; }
 		public int IdDealStatus { get; set; }
 		public int IdDealType { get; set; }
-
+		
 	}
 }
