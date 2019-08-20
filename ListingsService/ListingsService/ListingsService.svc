@@ -1,1 +1,0 @@
-﻿<%@ ServiceHost Language="C#" Debug="true" Service="ListingsService.Service1" CodeBehind="ListingsService.svc.cs" %>

@@ -57,5 +57,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Listings
 														bool orderAscending = false,
 														string[] fields = null,
 														ElasticSearchType elasticSearchType = ElasticSearchType.Listings);
+
+		Task<IEnumerable<ListingAgentInfo>> GetAgentContactInfoAsync(int idClient, string idAgents);
 	}
 }

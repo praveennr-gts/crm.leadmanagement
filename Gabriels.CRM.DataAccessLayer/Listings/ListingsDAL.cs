@@ -26,12 +26,14 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 	{
 		private IListingSearchFilterProvider _listingSearchFilterProvider;
 		private IListingSortFieldProvider _listingSortFieldProvider;
+		private IElasticSearchClientProvider _elasticSearchClientProvider;
 
 		public ListingsDAL(ISqlConfigurationProvider sqlConfigurationProvider, IQueryStatsMessageProvider queryStatsMessageProvider, IElasticSearchClientProvider elasticSearchClientProvider, IElasticSearchConfigurationProvider elasticSearchConfigurationProvider, IListingSearchFilterProvider listingSearchFilterProvider, IListingSortFieldProvider listingSortFieldProvider)
 			: base(sqlConfigurationProvider, queryStatsMessageProvider, elasticSearchClientProvider, elasticSearchConfigurationProvider)
 		{
 			_listingSearchFilterProvider = listingSearchFilterProvider;
 			_listingSortFieldProvider = listingSortFieldProvider;
+			_elasticSearchClientProvider = elasticSearchClientProvider;
 		}
 
 		public async Task DeleteListingEmailTemplateByIdListingAndIdEmailTemplateAsync(string idListing, int idEmailTemplate)
@@ -589,7 +591,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 				}			
 			}		
 
-			var elasticClient = ElasticSearchClientProvider.GetClient(elasticSearchType);
+			var elasticClient = _elasticSearchClientProvider.GetClient(elasticSearchType);
 			try
 			{
 				var result = await elasticClient.SearchAsync<ListingESInfo>(search => searchDescriptor);
@@ -605,6 +607,11 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 			{
 				throw new CRMException(ex);
 			}
+		}
+
+		public async Task<IEnumerable<ListingAgentInfo>> GetAgentContactInfoAsync(int idClient, string idAgents)
+		{
+			return await QueryAsync<ListingAgentInfo>("usp_Utility_GetAgentContactInfo", new { IdClient = idClient, IdAgent = idAgents });
 		}
 	}
 }

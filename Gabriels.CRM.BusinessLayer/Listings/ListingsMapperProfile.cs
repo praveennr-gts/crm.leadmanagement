@@ -1,7 +1,9 @@
 ﻿using AutoMapper;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Listings;
+using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES;
 using Gabriels.CRM.DataAccessLayer.Entities.Listings;
+using Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Listing;
 
 namespace Gabriels.CRM.BusinessLayer.Listings
 {
@@ -48,6 +50,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 				}));
 
 			CreateMap<ListingDailyQuickLookConfigInfo, ListingDailyQuickLookConfig>();
+
+			CreateMap<ListingAgentInfo, ListingAgent>();
 		}
 	}
 }

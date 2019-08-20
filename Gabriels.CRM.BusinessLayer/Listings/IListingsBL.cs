@@ -8,6 +8,7 @@ using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
 using Gabriels.CRM.Common.Enums;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES;
 
 namespace Gabriels.CRM.BusinessLayer.Listings
 {
@@ -51,5 +52,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 		Task<Tuple<IEnumerable<ListingES>, int>> GetFilteredListingsAsync(Dictionary<string, object> filters, ListingFilterType filterType = ListingFilterType.All, ElasticSearchType elasticSearchType = ElasticSearchType.Listings);
 
 		Task<Tuple<IEnumerable<ListingES>, int>> GetListingsAsync(int idAccountGroup, int idWebsite, Dictionary<string, object> filters, string[] fields = null, ElasticSearchType elasticSearchType = ElasticSearchType.Listings);
+
+		Task<IEnumerable<ListingAgent>> GetAgentContactInfoAsync(int idClient, IEnumerable<string> idAgents);
 	}
 }

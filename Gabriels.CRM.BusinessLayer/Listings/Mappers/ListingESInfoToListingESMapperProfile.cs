@@ -407,7 +407,13 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 					{
 						if (src.Agents != null && src.Agents.Length > 0)
 						{
-							return src.Agents.Where(agent => agent.Contact != null && !string.IsNullOrEmpty(agent.Contact.Email)).First().Contact.Email;
+							foreach (var agent in src.Agents)
+							{
+								if (agent.Contact != null && !string.IsNullOrEmpty(agent.Contact.Email))
+								{
+									return agent.Contact.Email;
+								}
+							}
 						}
 						return null;
 					}))
@@ -416,7 +422,9 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 					{
 						if (src.Agents != null && src.Agents.Length > 0)
 						{
-							return src.Agents.Where(agent => !string.IsNullOrEmpty(agent.Name)).First().Name;
+							var agent = src.Agents.Where(a => !string.IsNullOrEmpty(a.Name));
+							if (agent.Any())
+								return agent.First().Name;
 						}
 						return null;
 					}))
@@ -425,7 +433,15 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 					{
 						if (src.Agents != null && src.Agents.Length > 0)
 						{
-							return src.Agents.Where(agent => agent.Contact != null && agent.Contact.Phones.Where(p => !string.IsNullOrEmpty(p.Number)).Any()).First().Contact.Phones.First().Number;
+							foreach (var agent in src.Agents)
+							{
+								if (agent.Contact != null && agent.Contact.Phones != null && agent.Contact.Phones.Length > 0)
+								{
+									var agentWithPhone = agent.Contact.Phones.Where(p => !string.IsNullOrEmpty(p.Number));
+									if (agentWithPhone.Any())
+										return agentWithPhone.First().Number;
+								}
+							}
 						}
 						return null;
 					}))
@@ -434,7 +450,9 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 					{
 						if (src.Agents != null && src.Agents.Length > 0)
 						{
-							return src.Agents.Where(agent => !string.IsNullOrEmpty(agent.Photo)).First().Photo;
+							var agent = src.Agents.Where(a => !string.IsNullOrEmpty(a.Photo));
+							if (agent.Any())
+								return agent.First().Photo;
 						}
 						return null;
 					}))

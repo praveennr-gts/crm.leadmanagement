@@ -15,6 +15,7 @@ using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.BusinessLayer.Listings.Getters;
 using Gabriels.CRM.Common.Enums;
+using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES;
 
 namespace Gabriels.CRM.BusinessLayer.Listings
 {
@@ -336,9 +337,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 		public async Task<Tuple<IEnumerable<ListingES>, int>> GetListingsAsync(int idAccountGroup, int idWebsite, Dictionary<string, object> filters, string[] fields = null, ElasticSearchType elasticSearchType = ElasticSearchType.Listings)
 		{
-			var user = _applicationUserProvider.GetApplicationUser();
-
-			var listingESInfoList = await _listingsDAL.GetFilteredListingsAsync(user.IdAccountGroup, user.Website.IdWebsite, filters, recordsFrom: 0, size: 100, orderBy: null, orderAscending: false, fields: fields, elasticSearchType: elasticSearchType);
+			var listingESInfoList = await _listingsDAL.GetFilteredListingsAsync(idAccountGroup, idWebsite, filters, recordsFrom: 0, size: 100, orderBy: null, orderAscending: false, fields: fields, elasticSearchType: elasticSearchType);
 
 			var listingESList = new List<ListingES>();
 			if (listingESInfoList != null && listingESInfoList.Item2 > 0)
@@ -363,6 +362,13 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			}
 
 			return listingES;
+		}
+
+		public async Task<IEnumerable<ListingAgent>> GetAgentContactInfoAsync(int idClient, IEnumerable<string> idAgents)
+		{
+			var result = await _listingsDAL.GetAgentContactInfoAsync(idClient, string.Join(",", idAgents));
+
+			return Mapper.Map<IEnumerable<ListingAgent>>(result);
 		}
 	}
 
