@@ -93,7 +93,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Deals
 			var dealsBL = new DealsBL(dealsDAL.Object, applicationUserProvider.Object, timeZoneBL.Object, dealCollectionProcessor.Object);
 
 			//Act
-			var result = await dealsBL.GetDealsAsync(It.IsAny<int?>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool?>(), It.IsAny<int?>(), It.IsAny<int?>(), It.IsAny<DateTime?>(), It.IsAny<DateTime?>(), It.IsAny<IEnumerable<ContactType>>()));
+			var result = await dealsBL.GetDealsAsync(It.IsAny<int?>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool?>(), It.IsAny<int?>(), It.IsAny<int?>(), It.IsAny<DateTime?>(), It.IsAny<DateTime?>(), It.IsAny<IEnumerable<ContactType>>());
 
 			//Assert
 			Assert.IsNotNull(result);
