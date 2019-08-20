@@ -1063,6 +1063,13 @@ BEGIN
 					WHERE Action = 'delete'
 					)
 
+			INSERT INTO RecordLookup (IdRecord)
+			SELECT CL.IdListing
+			FROM @ContactListings CL
+			LEFT JOIN RecordLookup RL ON CL.IdListing = RL.IdRecord
+			WHERE CL.Action = 'add'
+				AND ISNULL(RL.IdRecord, '') = ''
+
 			INSERT INTO LeadRecordAssociation (
 				IdLead
 				,IdRecord
