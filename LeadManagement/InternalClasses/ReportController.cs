@@ -177,7 +177,7 @@ namespace Gabriels.CRM.LeadManagement
             }
 
 			// make sure to remove null TVPs
-			SQLParams.RemoveAll(p => p.SqlDbType==SqlDbType.Structured && (p.Value == null || p.SqlValue == null));
+			SQLParams.RemoveAll(p => p.SqlDbType==SqlDbType.Structured && p.Value == null);
 
 			SQLParams.Add(new SqlParameter("IdAccount", IdAccount));
             SQLParams.Add(new SqlParameter("IdAccountGroup", IdAccountGroup));
