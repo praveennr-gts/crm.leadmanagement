@@ -13,11 +13,17 @@ CREATE PROCEDURE [dbo].[usp_Report_GetLastestLeadCount] @IdAccount INT = NULL
 	,@TimeUnit INT = 0
 	,-- 0 for DAY, 1 for Week, 2 for Month
 	@IdAccountGroup INT
+	,@LeadSatusKey NVARCHAR(400) = NULL
 AS
 BEGIN
 	DECLARE @NumDataPoint INT
+		,@IdLeadStatus INT = 0
 
 	SET @NumDataPoint = 10;
+
+	SELECT @IdLeadStatus = IdLeadStatus
+	FROM Configuration_LeadStatus
+	WHERE [Key] = @LeadSatusKey
 
 	IF @TimeUnit = 0
 	BEGIN
@@ -52,12 +58,27 @@ BEGIN
 						OR @IdAccount = 0
 						)
 					AND IdAccountGroup = @IdAccountGroup
-					AND IdLeadStatus > 0
+					AND (
+						(
+							IdLeadStatus > CASE 
+								WHEN @IdLeadstatus = 0
+									THEN @IdLeadstatus
+								END
+							)
+						OR (
+							IdLeadStatus = CASE 
+								WHEN @IdLeadstatus <> 0
+									THEN @IdLeadstatus
+								END
+							)
+						)
 					AND DateCreated > DATEADD(DAY, - @NumDataPoint, GETDATE())
 				) a
 			GROUP BY DateUnit
 			) b ON a.RefDate = b.ReportDate
-		ORDER BY YEAR(a.RefDate),MONTH(a.RefDate),DAY(a.RefDate) ASC
+		ORDER BY YEAR(a.RefDate)
+			,MONTH(a.RefDate)
+			,DAY(a.RefDate) ASC
 	END
 
 	IF @TimeUnit = 1
@@ -97,12 +118,27 @@ BEGIN
 						OR @IdAccount = 0
 						)
 					AND IdAccountGroup = @IdAccountGroup
-					AND IdLeadStatus > 0
+					AND (
+						(
+							IdLeadStatus > CASE 
+								WHEN @IdLeadstatus = 0
+									THEN @IdLeadstatus
+								END
+							)
+						OR (
+							IdLeadStatus = CASE 
+								WHEN @IdLeadstatus <> 0
+									THEN @IdLeadstatus
+								END
+							)
+						)
 					AND DateCreated > DATEADD(WEEK, - (@NumDataPoint - 1), @FirstDayOfWeek)
 				) a
 			GROUP BY DateUnit
 			) b ON a.RefDate = b.ReportDate
-		ORDER BY YEAR(a.RefDate),MONTH(a.RefDate),DAY(a.RefDate) ASC
+		ORDER BY YEAR(a.RefDate)
+			,MONTH(a.RefDate)
+			,DAY(a.RefDate) ASC
 	END
 
 	IF @TimeUnit = 2
@@ -142,12 +178,27 @@ BEGIN
 						OR @IdAccount = 0
 						)
 					AND IdAccountGroup = @IdAccountGroup
-					AND IdLeadStatus > 0
+					AND (
+						(
+							IdLeadStatus > CASE 
+								WHEN @IdLeadstatus = 0
+									THEN @IdLeadstatus
+								END
+							)
+						OR (
+							IdLeadStatus = CASE 
+								WHEN @IdLeadstatus <> 0
+									THEN @IdLeadstatus
+								END
+							)
+						)
 					AND DateCreated > DATEADD(MONTH, - (@NumDataPoint - 1), @FirstDayOfMonth)
 				) a
 			GROUP BY DateUnit
 			) b ON a.RefDate = b.ReportDate
-		ORDER BY YEAR(a.RefDate),MONTH(a.RefDate),DAY(a.RefDate) ASC
+		ORDER BY YEAR(a.RefDate)
+			,MONTH(a.RefDate)
+			,DAY(a.RefDate) ASC
 	END
 END
 GO
@@ -155,5 +206,3 @@ GO
 GRANT EXEC
 	ON [dbo].usp_Report_GetLastestLeadCount
 	TO [crm]
-
-GO

@@ -67,7 +67,7 @@ namespace Gabriels.CRM.LeadManagement
 			catch (Exception ex)
 			{
 				ExceptionLogger.LogException(
-					new CRMException(string.Format("GTS Get Customer Document Type {0} Error"), ex));
+					new CRMException(string.Format("GTS Get Customer Document Type Error"), ex));
 
 			}
 			return types;

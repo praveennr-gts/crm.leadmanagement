@@ -820,7 +820,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			return Mapper.Map<IEnumerable<ETeamMember>>(result);
 		}
-
+		
 		public async Task<IEnumerable<Contact>> GetMatchingResidentialBuyersResultsByIdListingAsync(string idListing)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();

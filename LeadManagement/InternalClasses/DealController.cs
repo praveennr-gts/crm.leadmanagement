@@ -14,7 +14,8 @@ namespace Gabriels.CRM.LeadManagement
 	public static class DealController
 	{
 		#region AddDeal
-		public static bool AddDeal(int IdLead,
+		public static bool AddDeal(int IdAppUser,
+							int IdLead,
 							string IdListing,
 							int? IdDealStatus,
 							string DisplayAddress,
@@ -43,6 +44,7 @@ namespace Gabriels.CRM.LeadManagement
 
 				SqlParameter[] parameters = new SqlParameter[]
 												{
+													new SqlParameter("@IdAppUser", IdAppUser),
 													new SqlParameter("@IdLead", IdLead),
 													new SqlParameter("@IdAccount", IdAccount),
 													new SqlParameter("@IdAccountGroup", IdAccountGroup),

@@ -497,7 +497,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Configuration
 			var jsSerializer = new Mock<IJSSerializer>();
 			
 
-			configurationDAL.Setup(dal => dal.GetDashboardWidgetsConfigurationAsyncByIdWebsiteAsync(It.IsAny<int>())).Returns(() => Task.FromResult(new DashboardWidgetsConfigurationInfo { Json = "test" }));
+			configurationDAL.Setup(dal => dal.GetDashboardWidgetsConfigurationAsyncByIdWebsiteAsync(It.IsAny<int>())).Returns(() => Task.FromResult(new DashboardWidgetsConfigurationInfo { Configuration = "test" }));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
 			
 			authorizationManager.Setup(manager => manager.IsUserAuthorized(It.IsAny<IEnumerable<string>>(), It.IsAny<int>())).Returns(false);

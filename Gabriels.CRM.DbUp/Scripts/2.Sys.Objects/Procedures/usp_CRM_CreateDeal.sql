@@ -8,7 +8,9 @@ IF OBJECT_ID('usp_CRM_CreateDeal') IS NOT NULL
 	DROP PROCEDURE usp_CRM_CreateDeal
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_CreateDeal] @IdAccountGroup INT
+CREATE PROCEDURE [dbo].[usp_CRM_CreateDeal] 
+	@IdAppUser INT = NULL
+	,@IdAccountGroup INT
 	,@IdAccount INT
 	,@IdLead INT
 	,@IdListing VARCHAR(50) = NULL

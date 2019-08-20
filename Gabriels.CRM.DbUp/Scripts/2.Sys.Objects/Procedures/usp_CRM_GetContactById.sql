@@ -301,6 +301,7 @@ BEGIN
 		LEFT JOIN ContactSecondaryOwners CSO WITH (NOLOCK) ON a.IdContact = CSO.IdContact
 			AND CSO.IdAppUser = @IdAppUser
 		WHERE a.IdContact = @IdContact
+			AND a.IdAccountGroup = @IdAccountGroup
 			AND (
 				@IsAdminMode = 1
 				OR @ChildRole IS NOT NULL

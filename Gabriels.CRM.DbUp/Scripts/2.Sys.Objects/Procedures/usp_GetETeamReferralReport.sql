@@ -11,17 +11,19 @@ GO
 CREATE PROCEDURE [dbo].[usp_GetETeamReferralReport] @IdAccountGroup INT
 	,@IdAccount INT
 	,@IdUser INT = 0
-	,@IdLeadType INT = NULL
-	,@IdAgent VARCHAR(50) = NULL
+	,@IdLeadType IntTVP ReadOnly
+	,@IdAgent NVARCharTVP ReadOnly
 	,@IdOffice VARCHAR(20) = NULL
 	,@IdAppUserETeamMember INT = NULL
-	,@IdContactType INT = NULL
+	,@IdContactType IntTVP ReadOnly
 	,@IdPropertyType INT = NULL
 	,@Country VARCHAR(100) = NULL
 	,@HasDeals BIT = 0
-	,@IdLeadStatus INT = NULL
+	,@IdLeadStatus IntTVP ReadOnly
 	,@StartDate DATETIME = NULL
 	,@EndDate DATETIME = NULL
+	,@IdAppUserCityRealtyMember INT = NULL
+	,@IdDealStatus INT = NULL
 AS
 BEGIN
 
@@ -39,12 +41,17 @@ BEGIN
 
 	DECLARE @IdAccountGroup1 INT = NULL
 		,@IdAccount1 INT = NULL
-		,@IdWebsite_Status INT = 0 	
+		,@IdWebsite_Status INT = 0
+		,@IdAgentUserCityRealtyMember VARCHAR(30)=NULL
 
 	SELECT @IdWebsite_Status = IdWebsite
 	FROM Cache_ParentAccounts WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
+
+		Select @IdAgentUserCityRealtyMember=Case When RecordType=2 THEN IdRecord Else NULL End
+	From AppUser 
+	Where IdAppUser=@IdAppUserCityRealtyMember
 	
 	IF NOT EXISTS (
 		SELECT TOP 1 1
@@ -104,14 +111,16 @@ BEGIN
 	LEFT JOIN dbo.ContactTypes cte WITH (NOLOCK) ON a.IdContact = cte.IdContact
 	LEFT JOIN dbo.Deal de WITH (NOLOCK) ON l.IdLead = de.IdLead
 	LEFT JOIN dbo.ContactPropertyType cpt WITH (NOLOCK) ON a.IdContact = cpt.IdContact
+	LEFT JOIN ContactSecondaryOwners cso WITH(NOLOCK)
+	ON a.IdContact=cso.IdContact
 	WHERE a.IdAccountGroup = ISNULL(@IdAccountGroup1, @IdAccountGroup)
 		AND a.IdAccount = ISNULL(@IdAccount1, @IdAccount)
 		AND a.Active = 1
-		AND a.IdAgent = ISNULL(@IdAgent, a.IdAgent)
-		AND lt.IdLeadType = ISNULL(@IdLeadType, lt.IdLeadType)
+		AND (a.IdAgent IN(Select Value  From  @IdAgent) OR NOT EXISTS(Select 1 From @IdAgent))
+		AND (lt.IdLeadType IN(Select Value  From  @IdLeadType) OR NOT EXISTS(Select 1 From @IdLeadType))
 		AND ISNULL(a.IdAppUserConsultant, '') = ISNULL(@IdAppUserETeamMember, ISNULL(a.IdAppUserConsultant, ''))
-		AND cte.IdContactType = ISNULL(@IdContactType, cte.IdContactType)
-		AND ls.IdLeadStatus = ISNULL(@IdLeadStatus, ls.IdLeadStatus)
+		AND (cte.IdContactType IN(Select Value  From  @IdContactType) OR NOT EXISTS(Select 1 From @IdContactType))
+		AND (ls.IdLeadStatus IN(Select Value  From  @IdLeadStatus) OR NOT EXISTS(Select 1 From @IdLeadStatus))
 		AND (
 			@HasDeals = 0
 			OR (
@@ -125,7 +134,21 @@ BEGIN
 				ISNULL(@IdPropertyType, '') <> ''
 				AND cpt.IdPropertyType = @IdPropertyType
 				)
-			)	
+			)
+		AND (
+			ISNULL(@IdAgentUserCityRealtyMember, '') = ''
+				OR (
+				ISNULL(@IdAgentUserCityRealtyMember, '') <> ''
+				AND cso.IdAgent = @IdAgentUserCityRealtyMember
+				)
+			)
+		AND (
+			ISNULL(@IdDealStatus, '') = ''
+			OR (
+				ISNULL(@IdDealStatus, '') <> ''
+				AND de.IdDealStatus = @IdDealStatus
+				)
+			)
 		AND a.DateCreated >= @StartDate
 		AND a.DateCreated <= @EndDate)
 
@@ -147,8 +170,9 @@ BEGIN
 				)
 			
 END
+
 GO
 
 GRANT EXEC
-ON [dbo].usp_GetETeamReferralReport
-TO [crm]
+	ON [dbo].usp_GetETeamReferralReport
+	TO [crm]
