@@ -6,6 +6,8 @@ using Gabriels.CRM.BusinessLayer.Entities.Deals;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Utilities;
+using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
+using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts.Getters;
 using System;
 using System.Collections.Generic;
@@ -39,6 +41,17 @@ namespace Gabriels.CRM.BusinessLayer.Deals.Processsors
 				// we need to hit the ES once, get all contacts and match deals with contacts by id
 				// then we can build the rest of the logic
 
+				var ids = deals.Where(d => d.IdContact > 0).Select(d => d.IdContact).ToList();
+
+				IEnumerable<ContactESInfo> contacts = new List<ContactESInfo>();
+				IEnumerable<ContactInfo> contactInfoCollection = new List<ContactInfo>();
+				
+				if (ids.Any())
+				{
+					contacts = await _contactsByContactIdsAllFieldsResultGetter.GetAsync(ids);
+					contactInfoCollection = await Task.WhenAll(contacts.ToList().ConvertAll(async item => await _contactInfoByContactESInfoGetter.GetRecordAsync(item)));
+				}				
+
 				foreach (var deal in deals)
 				{
 					deal.StartDate = _timeZoneBL.ConvertDateTimeToString(
@@ -62,27 +75,23 @@ namespace Gabriels.CRM.BusinessLayer.Deals.Processsors
 						deal.SeoURL = "";
 					}
 
-					if (deal.IdContact > 0)
+					if (deal.IdContact > 0 && contactInfoCollection.Any())
 					{
-						var contacts = await _contactsByContactIdsAllFieldsResultGetter.GetAsync(new List<int> { deal.IdContact });
-
-						var contactInfoCollection = await Task.WhenAll(contacts.ToList().ConvertAll(async item => await _contactInfoByContactESInfoGetter.GetRecordAsync(item)));
-
-
-						if (contactInfoCollection.FirstOrDefault() != null)
+						
+						var leadContactData = Mapper.Map<Contact>(contactInfoCollection.ToList().Find(c => c.IdContact == deal.IdContact));
+						if (leadContactData != null)
 						{
-
-							var leadContactData = Mapper.Map<Contact>(contactInfoCollection.FirstOrDefault());
-							if (leadContactData != null)
-							{
-								deal.LeadContactData = leadContactData;
-								deal.LeadName = StringFormatters.JoinStrings(new[] { leadContactData.FirstName, leadContactData.LastName });
-							}
-
+							deal.LeadContactData = leadContactData;
+							deal.LeadName = StringFormatters.JoinStrings(new[] { leadContactData.FirstName, leadContactData.LastName });
+						}
+						else
+						{
+							// this is issue - the contactid is here, the contact is not retrieved from ES - how likely?
 						}
 
 					}
 				}
+				
 			}
 		}		
 	}

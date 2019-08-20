@@ -28,7 +28,7 @@ namespace Gabriels.CRM.BusinessLayer.Deals
 			_dealsDAL = dealsDAL;
 			_applicationUserProvider = applicationUserProvider;
 		}
-		public DealsBL(IDealsDAL dealsDAL, IApplicationUserProvider applicationUserProvider, IContactsByContactIdsAllFieldsResultGetter contactsByContactIdsAllFieldsResultGetter, IContactInfoByContactESInfoGetter contactInfoByContactESInfoGetter, ITimeZoneBL timeZoneBL, IDealCollectionProcessor dealCollectionProcessor)
+		public DealsBL(IDealsDAL dealsDAL, IApplicationUserProvider applicationUserProvider, ITimeZoneBL timeZoneBL, IDealCollectionProcessor dealCollectionProcessor)
 		{
 			_dealsDAL = dealsDAL;
 			_applicationUserProvider = applicationUserProvider;
@@ -52,7 +52,7 @@ namespace Gabriels.CRM.BusinessLayer.Deals
 			
 			var deal = Mapper.Map<Deal>(result);
 
-			if(deal != null)
+			if (deal != null)
 			{
 				await _dealCollectionProcessor.ProcessAsync(new List<Deal> { deal });
 			}
@@ -67,10 +67,14 @@ namespace Gabriels.CRM.BusinessLayer.Deals
 			{
 				var user = _applicationUserProvider.GetApplicationUser();
 				
-				var deals = await _dealsDAL.GetDealsAsync(user.IdAppUser, recordsFrom, recordsTo, searchTerm, orderBy, orderAscending,
+				var result = await _dealsDAL.GetDealsAsync(user.IdAppUser, recordsFrom, recordsTo, searchTerm, orderBy, orderAscending,
 					 dealStatus, channel, _timeZoneBL.ConvertToServerTimeZone(startDate, user.UTCOffsetMinutes), _timeZoneBL.ConvertToServerTimeZone(endDate, user.UTCOffsetMinutes), Mapper.Map<IEnumerable<ContactTypeInfo>>(contactTypes));
-			
-				return new Tuple<IEnumerable<Deal>, int>(Mapper.Map<IEnumerable<Deal>>(deals.Item1), deals.Item2);
+				
+				var deals = Mapper.Map<IEnumerable<Deal>>(result.Item1);
+
+				await _dealCollectionProcessor.ProcessAsync(deals);
+
+				return new Tuple<IEnumerable<Deal>, int>(deals, result.Item2);
 			}
 	}
 }

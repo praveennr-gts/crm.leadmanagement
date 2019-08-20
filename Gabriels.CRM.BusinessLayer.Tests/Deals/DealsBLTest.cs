@@ -1,13 +1,19 @@
 ﻿using Gabriels.CRM.BusinessLayer.Contacts.Getters;
 using Gabriels.CRM.BusinessLayer.Deals;
+using Gabriels.CRM.BusinessLayer.Deals.Processsors;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BusinessLayer.Entities.Contacts;
+using Gabriels.CRM.BusinessLayer.Entities.Deals;
+using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
+using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 using Gabriels.CRM.DataAccessLayer.Entities.Deals;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts.Getters;
 using Gabriels.CRM.DataAccessLayerContracts.Deals;
 using Moq;
 using NUnit.Framework;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -45,17 +51,18 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Deals
 			//Arrange
 			var dealsDAL = new Mock<IDealsDAL>();
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
-			var contactsByContactIdsAllFieldsResultGetter = new Mock<IContactsByContactIdsAllFieldsResultGetter>();
-			var contactInfoByContactESInfoGetter = new Mock<IContactInfoByContactESInfoGetter>();
+			var timeZoneBL = new Mock<ITimeZoneBL>();
+			var dealCollectionProcessor = new Mock<IDealCollectionProcessor>();
 			
 			dealsDAL.Setup(dal => dal.GetDealByIdDealAsync(It.IsAny<int>(), It.IsAny<string>())).Returns(Task.FromResult(new DealInfo()));
+			
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
 			  .Returns(new ApplicationUser
 			  {
 				  Token = Convert.ToBase64String(Guid.NewGuid().ToByteArray())
-			  }); 
+			  });
 
-			var dealsBL = new DealsBL(dealsDAL.Object, applicationUserProvider.Object, contactsByContactIdsAllFieldsResultGetter.Object, contactInfoByContactESInfoGetter.Object);
+			var dealsBL = new DealsBL(dealsDAL.Object, applicationUserProvider.Object, timeZoneBL.Object, dealCollectionProcessor.Object);
 
 			//Act
 			var result = await dealsBL.GetDealByIdDealAsync(It.IsAny<int>());
@@ -63,6 +70,34 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Deals
 			//Assert
 			Assert.IsNotNull(result);
 		}
-		
+
+		public async Task Test_GetDealsAsync()
+		{
+			//Arrange
+			var dealsDAL = new Mock<IDealsDAL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			var timeZoneBL = new Mock<ITimeZoneBL>();
+			var dealCollectionProcessor = new Mock<IDealCollectionProcessor>();
+
+			dealsDAL
+				.Setup(dal => 
+					dal.GetDealsAsync(It.IsAny<int>(), It.IsAny<int?>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool?>(), It.IsAny<int?>(), It.IsAny<int?>(), It.IsAny<DateTime?>(), It.IsAny<DateTime?>(), It.IsAny<IEnumerable<ContactTypeInfo>>()))
+				.Returns(Task.FromResult(new Tuple<IEnumerable<DealInfo>, int>(new List<DealInfo>(), It.IsAny<int>())));
+
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
+			  .Returns(new ApplicationUser
+			  {
+				  Token = Convert.ToBase64String(Guid.NewGuid().ToByteArray())
+			  });
+
+			var dealsBL = new DealsBL(dealsDAL.Object, applicationUserProvider.Object, timeZoneBL.Object, dealCollectionProcessor.Object);
+
+			//Act
+			var result = await dealsBL.GetDealsAsync(It.IsAny<int?>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool?>(), It.IsAny<int?>(), It.IsAny<int?>(), It.IsAny<DateTime?>(), It.IsAny<DateTime?>(), It.IsAny<IEnumerable<ContactType>>()));
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
 	}
 }

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
@@ -36,7 +37,7 @@ namespace Gabriels.CRM.DataAccessLayer.Deals
 		public async Task<DealInfo> GetDealByIdDealAsync(int idDeal, string authenticationToken)
 		{
 			return await QueryFirstOrDefaultAsync<DealInfo>("usp_CRM_GetDealById", new { IdDeal = idDeal, AuthenticationToken = authenticationToken });
-		
+
 		}
 
 		public async Task<Tuple<IEnumerable<DealInfo>, int>> GetDealsAsync(int idAppUser, int? recordsFrom, int? recordsTo, string searchTerm, string orderBy,
@@ -45,7 +46,7 @@ namespace Gabriels.CRM.DataAccessLayer.Deals
 		{
 			var result = await QueryMultipleAsync<DealInfo, int>("usp_CRM_GetDeals", new
 			{
-				
+
 				EndDate = endDate,
 				StartDate = startDate,
 				Channel = channel,
@@ -61,4 +62,5 @@ namespace Gabriels.CRM.DataAccessLayer.Deals
 
 			return new Tuple<IEnumerable<DealInfo>, int>(result.Item1, result.Item2.FirstOrDefault());
 		}
+	}
 }
