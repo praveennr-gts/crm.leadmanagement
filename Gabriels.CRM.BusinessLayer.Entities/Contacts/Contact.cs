@@ -70,7 +70,6 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Contacts
 		public int ListingSearchesCount { get; set; }
 		public string LeadTypeName { get; set; }
 		public string LeadRoutingVerificationCode { get; set; }
-		public string RecommendedLeadToken { get; set; }
 		public string Flag { get; set; }
 		public string Comments { get; set; }
 		public int? IdLeadStatus { get; set; }
