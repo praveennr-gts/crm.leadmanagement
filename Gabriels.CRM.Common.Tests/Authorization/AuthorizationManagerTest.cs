@@ -1,10 +1,10 @@
-﻿using System.Collections.Generic;
-using System.Linq;
-using Gabriels.CRM.BusinessLayer.Entities.Account;
+﻿using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 using Gabriels.CRM.Common.Authorization;
 using Moq;
 using NUnit.Framework;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace Gabriels.CRM.Common.Tests.Authorization
 {
@@ -25,7 +25,7 @@ namespace Gabriels.CRM.Common.Tests.Authorization
 					IdAccountGroup = It.IsAny<int>(),
 					IdAccount = It.IsAny<int>(),
 					IdAgent = null,
-					Permissions = new HashSet<string>{ PermissionKey.ViewCalendar, PermissionKey.AddEditEvent }
+					Permissions = new HashSet<string>{ PermissionKey.ViewCalendar, PermissionKey.AddEditEvent, PermissionKey.HasConsultantBehavior, PermissionKey.HasCityRealtyConsultantBehavior, PermissionKey.HasClearingCenterConsultantBehavior }
 				}
 			};
 		}
@@ -55,7 +55,7 @@ namespace Gabriels.CRM.Common.Tests.Authorization
 			var appUser = new Mock<ApplicationUser>();
 			var appUserProvider = new Mock<IApplicationUserProvider>();
 
-			appUser.SetupGet(user => user.CurrentContext).Returns(() => context.Object); 
+			appUser.SetupGet(user => user.CurrentContext).Returns(() => context.Object);
 			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
 
 			var authManager = new AuthorizationManager(appUserProvider.Object);
@@ -75,7 +75,7 @@ namespace Gabriels.CRM.Common.Tests.Authorization
 			var appUser = new Mock<ApplicationUser>();
 			var appUserProvider = new Mock<IApplicationUserProvider>();
 
-			appUser.SetupGet(user => user.CurrentContext).Returns(() => context.Object); 
+			appUser.SetupGet(user => user.CurrentContext).Returns(() => context.Object);
 			appUser.Setup(user => user.Contexts).Returns(_contexts);
 			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
 
@@ -96,7 +96,7 @@ namespace Gabriels.CRM.Common.Tests.Authorization
 			var appUser = new Mock<ApplicationUser>();
 			var appUserProvider = new Mock<IApplicationUserProvider>();
 
-			appUser.SetupGet(user => user.CurrentContext).Returns(() => context.Object); 
+			appUser.SetupGet(user => user.CurrentContext).Returns(() => context.Object);
 			appUser.Setup(user => user.Contexts).Returns(_contexts);
 			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
 
@@ -155,7 +155,7 @@ namespace Gabriels.CRM.Common.Tests.Authorization
 			var appUser = new Mock<ApplicationUser>();
 			var appUserProvider = new Mock<IApplicationUserProvider>();
 
-			appUser.SetupGet(user => user.CurrentContext).Returns(() => context.Object); 
+			appUser.SetupGet(user => user.CurrentContext).Returns(() => context.Object);
 			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
 
 			var authManager = new AuthorizationManager(appUserProvider.Object);
@@ -175,7 +175,7 @@ namespace Gabriels.CRM.Common.Tests.Authorization
 			var appUser = new Mock<ApplicationUser>();
 			var appUserProvider = new Mock<IApplicationUserProvider>();
 
-			appUser.SetupGet(user => user.CurrentContext).Returns(() => context.Object); 
+			appUser.SetupGet(user => user.CurrentContext).Returns(() => context.Object);
 			appUser.Setup(user => user.Contexts).Returns(_contexts);
 			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
 
@@ -196,7 +196,7 @@ namespace Gabriels.CRM.Common.Tests.Authorization
 			var appUser = new Mock<ApplicationUser>();
 			var appUserProvider = new Mock<IApplicationUserProvider>();
 
-			appUser.SetupGet(user => user.CurrentContext).Returns(() => context.Object); 
+			appUser.SetupGet(user => user.CurrentContext).Returns(() => context.Object);
 			appUser.Setup(user => user.Contexts).Returns(_contexts);
 			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
 
@@ -506,6 +506,48 @@ namespace Gabriels.CRM.Common.Tests.Authorization
 
 			//Assert
 			Assert.True(result);
+		}
+
+		[Test]
+		public void Test_HasConsultantBehaviour_ReturnsTrue_When_Consultant()
+		{
+			//Arrange
+			var context = new Mock<Context>();
+			var appUser = new Mock<ApplicationUser>();
+			var appUserProvider = new Mock<IApplicationUserProvider>();
+
+			appUser.SetupGet(user => user.CurrentContext).Returns(() => context.Object);
+			appUser.Setup(user => user.Contexts).Returns(_contexts);
+			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
+
+			var authManager = new AuthorizationManager(appUserProvider.Object);
+
+			//Act
+			var result = authManager.IsUserAuthorized(new[] { PermissionKey.HasConsultantBehavior, PermissionKey.HasCityRealtyConsultantBehavior, PermissionKey.HasClearingCenterConsultantBehavior });
+
+			//Assert
+			Assert.True(result);
+		}
+
+		[Test]
+		public void Test_HasConsultantBehaviour_ReturnsFalse_When_NotConsultant()
+		{
+			//Arrange
+			var context = new Mock<Context>();
+			var appUser = new Mock<ApplicationUser>();
+			var appUserProvider = new Mock<IApplicationUserProvider>();
+
+			appUser.SetupGet(user => user.CurrentContext).Returns(() => context.Object);
+			appUser.Setup(user => user.Contexts).Returns(new List<Context> { new Context { Permissions = new HashSet<string>() } });
+			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
+
+			var authManager = new AuthorizationManager(appUserProvider.Object);
+
+			//Act
+			var result = authManager.IsUserAuthorized(new[] { PermissionKey.HasConsultantBehavior, PermissionKey.HasCityRealtyConsultantBehavior, PermissionKey.HasClearingCenterConsultantBehavior });
+
+			//Assert
+			Assert.False(result);
 		}
 	}
 }

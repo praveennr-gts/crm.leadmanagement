@@ -196,9 +196,9 @@ BEGIN
 				WHERE IdWebsite = @IdWebsite
 				)
 			SELECT @IdAccount = IdAccount
-			FROM Cache_Agent WITH (NOLOCK)
-			WHERE IdAgent = @IdAgent
-				AND IdWebsite = @IdWebsite
+			FROM AppUser WITH (NOLOCK)
+			WHERE IdRecord = @IdAgent
+				AND IdAccountGroup = @IdAccountGroup
 
 		--------------------------------------------------- 
 		-- Check Contact Exists 
@@ -218,15 +218,15 @@ BEGIN
 					AND Isnull(@EmailCheck, '') <> ''
 					)
 				)
-			AND idaccount = @IdAccount
-			AND idaccountgroup = @IdAccountGroup
+			AND Idaccount = @IdAccount
+			AND Idaccountgroup = @IdAccountGroup
 			AND Isnull(idagent, '') = Isnull(@IdAgent, '')
-			AND active = 1
+			AND Active = 1
 
 		SELECT @ClientIdWebsite = idwebsite
-		FROM cache_parentaccounts
-		WHERE idaccountgroup = @IdAccountGroup
-			AND idaccount = dbo.Udf_crm_getprimaryaccount(@IdAccountGroup, @IdAccount)
+		FROM Cache_ParentAccounts
+		WHERE Idaccountgroup = @IdAccountGroup
+			AND Idaccount = dbo.Udf_crm_getprimaryaccount(@IdAccountGroup, @IdAccount)
 
 		IF @ClientIdWebsite = 258
 			AND EXISTS (

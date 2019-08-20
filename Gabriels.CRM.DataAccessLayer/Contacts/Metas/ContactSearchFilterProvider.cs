@@ -74,7 +74,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 			return new QueryContainerDescriptor<ContactESInfo>().Terms(term => term.Field(field => field.IdAgent).Terms(idAgents));
 		}
 
-		public QueryContainer GetAgentFilter(int? idAppUserAgent, string idAgent, bool allowAccessAgentContacts, bool allowAccessBrokerContacts, IEnumerable<ContactTagInfo> sharedContactTagInfoCollection, bool enableAgentContactGroup)
+		public QueryContainer GetAgentFilter(string idAgent, bool allowAccessAgentContacts, bool allowAccessBrokerContacts, IEnumerable<ContactTagInfo> sharedContactTagInfoCollection, bool enableAgentContactGroup)
 		{
 			QueryContainer result = null;
 
@@ -103,13 +103,6 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 				{
 					result = sharedFilter || agentFilter;
 				}
-
-				if (idAppUserAgent.HasValue)
-				{
-					var consultantFilter = new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.IdAppUserConsultant)
-																										  .Value(idAppUserAgent.Value));
-					result = result || consultantFilter;
-				}
 			}
 
 			if (!enableAgentContactGroup && idAgent != null)
@@ -120,7 +113,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 			return result;
 		}
 
-		public QueryContainer GetSecondaryOwnerFilter(int idAccountGroup, int idAccount, string idAgent)
+		public QueryContainer GetSecondaryOwnerFilter(int idAccountGroup, int idAccount)
 		{
 			var result = new QueryContainerDescriptor<ContactESInfo>().Nested(
 							nested => nested.Path(path => path.SecondaryOwners)
@@ -132,14 +125,6 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 								nested => nested.Path(path => path.SecondaryOwners)
 												.Query(query => query.Term(term => term.Field(field => field.SecondaryOwners.First().IdAccount)
 																					   .Value(idAccount))));
-			}
-
-			if (!string.IsNullOrEmpty(idAgent))
-			{
-				result = result && new QueryContainerDescriptor<ContactESInfo>().Nested(
-								nested => nested.Path(path => path.SecondaryOwners)
-												.Query(query => query.Term(term => term.Field(field => field.SecondaryOwners.First().IdAgent)
-																					   .Value(idAgent))));
 			}
 
 			return result;
