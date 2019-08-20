@@ -622,7 +622,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 		{
 			ContactInfo result;
 
-			using (var connection = new SqlConnection(SqlConfigurationProvider.CRMConnectionString))
+			using (var connection = new SqlConnection(SqlConfigurationProvider.ConnectionString))
 			{
 				connection.StatisticsEnabled = true;
 

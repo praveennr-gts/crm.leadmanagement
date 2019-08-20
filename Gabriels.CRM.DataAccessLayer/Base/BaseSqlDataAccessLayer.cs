@@ -16,7 +16,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 		{
 			T result;
 
-			using (var connection = new SqlConnection(SqlConfigurationProvider.CRMConnectionString))
+			using (var connection = new SqlConnection(SqlConfigurationProvider.ConnectionString))
 			{
 				connection.StatisticsEnabled = true;
 
@@ -40,7 +40,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 		{
 			T result;
 
-			using (var connection = new SqlConnection(SqlConfigurationProvider.CRMConnectionString))
+			using (var connection = new SqlConnection(SqlConfigurationProvider.ConnectionString))
 			{
 				connection.StatisticsEnabled = true;
 
@@ -64,7 +64,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 		{
 			dynamic result;
 
-			using (var connection = new SqlConnection(SqlConfigurationProvider.CRMConnectionString))
+			using (var connection = new SqlConnection(SqlConfigurationProvider.ConnectionString))
 			{
 				connection.StatisticsEnabled = true;
 
@@ -89,7 +89,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 		{
 			IEnumerable<T> result;
 
-			using (var connection = new SqlConnection(SqlConfigurationProvider.CRMConnectionString))
+			using (var connection = new SqlConnection(SqlConfigurationProvider.ConnectionString))
 			{
 				connection.StatisticsEnabled = true;
 
@@ -115,7 +115,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 			IEnumerable<T2> result2;
 
 
-			using (var connection = new SqlConnection(SqlConfigurationProvider.CRMConnectionString))
+			using (var connection = new SqlConnection(SqlConfigurationProvider.ConnectionString))
 			{
 				connection.StatisticsEnabled = true;
 
@@ -145,7 +145,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 			IEnumerable<T2> result2;
 			IEnumerable<T3> result3;
 
-			using (var connection = new SqlConnection(SqlConfigurationProvider.CRMConnectionString))
+			using (var connection = new SqlConnection(SqlConfigurationProvider.ConnectionString))
 			{
 				connection.StatisticsEnabled = true;
 
@@ -177,7 +177,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 			IEnumerable<T3> result3;
 			IEnumerable<T4> result4;
 
-			using (var connection = new SqlConnection(SqlConfigurationProvider.CRMConnectionString))
+			using (var connection = new SqlConnection(SqlConfigurationProvider.ConnectionString))
 			{
 				connection.StatisticsEnabled = true;
 
@@ -211,7 +211,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 			IEnumerable<T4> result4;
 			IEnumerable<T5> result5;
 
-			using (var connection = new SqlConnection(SqlConfigurationProvider.CRMConnectionString))
+			using (var connection = new SqlConnection(SqlConfigurationProvider.ConnectionString))
 			{
 				connection.StatisticsEnabled = true;
 
@@ -247,7 +247,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 			IEnumerable<T5> result5;
 			IEnumerable<T6> result6;
 
-			using (var connection = new SqlConnection(SqlConfigurationProvider.CRMConnectionString))
+			using (var connection = new SqlConnection(SqlConfigurationProvider.ConnectionString))
 			{
 				connection.StatisticsEnabled = true;
 
@@ -285,7 +285,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 			IEnumerable<T6> result6;
 			IEnumerable<T7> result7;
 
-			using (var connection = new SqlConnection(SqlConfigurationProvider.CRMConnectionString))
+			using (var connection = new SqlConnection(SqlConfigurationProvider.ConnectionString))
 			{
 				connection.StatisticsEnabled = true;
 
@@ -325,7 +325,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 			IEnumerable<T7> result7;
 			IEnumerable<T8> result8;
 
-			using (var connection = new SqlConnection(SqlConfigurationProvider.CRMConnectionString))
+			using (var connection = new SqlConnection(SqlConfigurationProvider.ConnectionString))
 			{
 				connection.StatisticsEnabled = true;
 
@@ -357,7 +357,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 
 		public async Task<int> ExecuteAsync(string sql, object parameters = null, CommandType commandType = CommandType.StoredProcedure)
 		{
-			using (var connection = new SqlConnection(SqlConfigurationProvider.CRMConnectionString))
+			using (var connection = new SqlConnection(SqlConfigurationProvider.ConnectionString))
 			{
 				connection.StatisticsEnabled = true;
 
