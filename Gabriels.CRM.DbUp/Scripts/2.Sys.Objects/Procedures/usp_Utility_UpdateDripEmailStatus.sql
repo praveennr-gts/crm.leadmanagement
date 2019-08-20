@@ -51,22 +51,9 @@ BEGIN
 	-- get number of rows updated (if any)
 	SET @campaignUpdateRowCount = @@ROWCOUNT
 
-	DECLARE @Id INT = SCOPE_IDENTITY();
-
-	EXEC usp_CRM_Redis_AddDripEmail @Id
+	EXEC usp_CRM_Redis_AddDripEmail @IdDripEmail
 
 	COMMIT TRANSACTION
-
-	IF @campaignUpdateRowCount = 0
-	BEGIN
-		RAISERROR (
-				N'Campaign was not updated'
-				,16
-				,1
-				);
-
-		RETURN
-	END
 
 	--Drip Workflow Email Completed  
 	IF (

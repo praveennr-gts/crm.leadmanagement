@@ -65,8 +65,10 @@ namespace Gabriels.CRM.DataAccessLayer
 	{
 		protected override void Load(ContainerBuilder builder)
 		{
-			builder.RegisterType<SqlConfigurationProvider>().As<ISqlConfigurationProvider>().SingleInstance();
-			
+			builder.RegisterType<CRMSqlConfigurationProvider>().As<ISqlConfigurationProvider>().SingleInstance();
+			builder.RegisterType<CRMListingsSqlConfigurationProvider>().As<ICRMListingsSqlConfigurationProvider>().SingleInstance();
+
+
 			builder.RegisterType<AccountDAL>().As<IAccountDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<AuthorizationDAL>().As<IAuthorizationDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<ServiceProviderDAL>().As<IServiceProviderDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);

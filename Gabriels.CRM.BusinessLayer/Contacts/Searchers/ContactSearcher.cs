@@ -10,6 +10,7 @@ using Gabriels.CRM.BusinessLayer.Contacts.Processsors;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayerContracts.Account;
@@ -19,6 +20,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 {
 	public partial class ContactSearcher : BaseBL, IContactSearcher
 	{
+		private readonly IAuthorizationManager _authorizationManager;
 		private readonly IApplicationUserProvider _applicationUserProvider;
 		private readonly IConfigurationBL _configurationBL;
 		private readonly IAccountDAL _accountDAL;
@@ -30,13 +32,14 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 		private readonly IContactCollectionParentContactProcessor _contactCollectionParentContactProcessor;
 		private readonly IContactCollectionCompanyInfoProcessor _contactCollectionCompanyInfoProcessor;
 
-		public ContactSearcher(IContactsDAL contactsDAL, IApplicationUserProvider applicationUserProvider, IConfigurationBL configurationBL,
+		public ContactSearcher(IContactsDAL contactsDAL, IAuthorizationManager authorizationManager, IApplicationUserProvider applicationUserProvider, IConfigurationBL configurationBL,
 			IAccountDAL accountDAL, IContactInfoByContactESInfoGetter contactInfoByContactESInfoGetter, IMetadataMapperFactory metadataMapperFactory,
 			IContactCollectionConsultantProcessor contactCollectionConsultantProcessor, IContactCollectionCityRealtyConsultantProcessor contactCollectionCityRealtyConsultantProcessor,
 			IContactCollectionParentContactProcessor contactCollectionParentContactProcessor,
 			IContactCollectionCompanyInfoProcessor contactCollectionCompanyInfoProcessor)
 		{
 			_contactsDAL = contactsDAL;
+			_authorizationManager = authorizationManager;
 			_applicationUserProvider = applicationUserProvider;
 			_configurationBL = configurationBL;
 			_accountDAL = accountDAL;
@@ -74,7 +77,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			if (teamMembersIdAgents.Contains(idAgent)) teamMembersIdAgents = null;
 
 			//id agent can be sent for when filtering for agent team members
-			if ((string.Equals(idAgent, "-1") || string.IsNullOrEmpty(idAgent)) && !string.IsNullOrEmpty(user.IdAgent))
+			if ((string.Equals(idAgent, "-1") || string.IsNullOrEmpty(idAgent)) && user.IsAgent)
 			{
 				idAgent = user.IdAgent;
 			}
@@ -83,12 +86,15 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 				idAgent = string.Empty;
 			}
 
-			int? idAppUserAgent = null;
+			if(_authorizationManager.UserHasConsultantBehaviour && user.IsAgent)
+			{
+				idAppUserConsultant = user.IdAppUser;
 
-			var enableAgentConsultant = _configurationBL.IsConfigurationFeatureEnabled(ConfigurationFeature.EnableAgentConsultant);
-
-			if (!string.IsNullOrEmpty(user.IdAgent) && enableAgentConsultant)
-				idAppUserAgent = user.IdAppUser;
+				if (string.Equals(idAgent, user.IdAgent))
+				{
+					idAgent = null;
+				}
+			}
 
 			var idContactsCollection = !string.IsNullOrEmpty(idContacts)
 				? idContacts.Split(new[] { "," }, StringSplitOptions.None).ToList().ConvertAll(int.Parse) : Enumerable.Empty<int>();
@@ -118,7 +124,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 						? SecondaryOwnerAssignmentType.CityRealty
 						: null;
 
-			var contacts = await _contactsDAL.SearchContactsAsync(enableAgentContactGroup, user.IdAppUser, user.IdAccountGroup, user.IdAccount, idAgent?.ToLower(), idAppUserAgent,
+			var contacts = await _contactsDAL.SearchContactsAsync(enableAgentContactGroup, user.IdAppUser, user.IdAccountGroup, user.IdAccount, idAgent?.ToLower(),
 				idContactsCollection, tags, recordsFrom,
 				recordsTo - recordsFrom, searchTerm?.ToLower(), orderBy, orderAscending,
 				contactTypeKeys, excludedContactTypeKeys, leadStatusKeys, leadTypeKeys, leadFlag,
@@ -128,7 +134,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 
 			var contactInfoCollection = await Task.WhenAll(contacts.Item1.ToList().ConvertAll(async item => await _contactInfoByContactESInfoGetter.GetRecordAsync(item)));
 
-			var result = BaseBL.Mapper.Map<IEnumerable<Contact>>(contactInfoCollection);
+			var result = Mapper.Map<IEnumerable<Contact>>(contactInfoCollection);
 
 			if (result.Any())
 			{

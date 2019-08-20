@@ -1078,6 +1078,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			Assert.IsNotNull(result);
 		}
 
+		
 		[Test]
 		public async Task Test_GetMatchingResidentialBuyersResultsByIdListingAsync()
 		{

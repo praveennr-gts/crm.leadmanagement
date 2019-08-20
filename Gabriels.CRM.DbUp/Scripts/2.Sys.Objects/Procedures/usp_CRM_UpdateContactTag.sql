@@ -20,6 +20,7 @@ BEGIN
 	DECLARE @IdAccountGroup INT
 		,@IdAccount INT
 		,@Duplicated_IdTag INT = NULL
+		,@Data VARCHAR(MAX)
 
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
@@ -44,10 +45,20 @@ BEGIN
 					)
 				)
 			)
-	
 
 	IF (@Duplicated_IdTag IS NULL)
 	BEGIN
+		SET @Data = (SELECT IdTag, Name, IsPredefined, IdAccountGroup,IdAccount, IdAppUser, IsCompany, IsCompanySendOnly, IsRestricted
+	                FROM Configuration_Tags
+               		WHERE IdTag = @IdTag
+               		FOR XML AUTO)
+
+		EXEC [usp_CRM_Admin_ChangeTrackingEvents] @IdAppUser = @IdAppUser
+			,@TableName = 'Configuration_Tags'
+			,@IdTag = @IdTag
+			,@Data = @Data
+			,@Action = 'Update'
+
 		IF (dbo.udf_IsUserAuthorized(@IdAppUser, 'manage-predefined-tag') = 1)
 			AND (dbo.udf_IsUserAuthorized(@IdAppUser, 'manage-company-tag') = 1)
 			AND (dbo.udf_IsUserAuthorized(@IdAppUser, 'manage-company-send-only-tag') = 1)

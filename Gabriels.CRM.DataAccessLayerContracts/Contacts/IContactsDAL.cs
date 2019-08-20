@@ -42,7 +42,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 		int idAccountGroup,
 		int idAccount,
 		string idAgent,
-		int? idAppUserAgent,
 		IEnumerable<int> idContacts,
 		IEnumerable<string> tags,
 		int recordsFrom,

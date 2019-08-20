@@ -205,6 +205,7 @@ namespace LeadManagement.ajax
 							}
 
 							status = DealController.AddDeal(
+														currentUser.IdAppUser,
 														ActionParameters.GetInt("IdLead"),
 														ActionParameters.GetString("IdListing"),
 														ActionParameters.GetIntOrNull("IdDealStatus"),

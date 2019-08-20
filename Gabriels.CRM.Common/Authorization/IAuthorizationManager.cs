@@ -9,5 +9,7 @@ namespace Gabriels.CRM.Common.Authorization
 		bool IsUserAuthorized(IEnumerable<string> permissions, int? idAppUserContext = null);
 
 		bool UserHasPermissions(IEnumerable<string> permissions);
+
+		bool UserHasConsultantBehaviour { get; }
 	}
 }

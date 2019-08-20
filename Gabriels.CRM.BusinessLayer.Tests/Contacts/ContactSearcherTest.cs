@@ -33,6 +33,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			//Arrange
 			var contactsDAL = new Mock<IContactsDAL>();
 			var timeZoneBL = new Mock<ITimeZoneBL>();
+			var authorizationManager = new Mock<IAuthorizationManager>();
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 			var configurationBL = new Mock<IConfigurationBL>();
 			var listingSearchFiltersBL = new Mock<IListingSearchFilters>();
@@ -52,7 +53,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 
 			contactsDAL.Setup(
 				dal =>
-					dal.SearchContactsAsync(It.IsAny<bool>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int?>(),
+					dal.SearchContactsAsync(It.IsAny<bool>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(),
 						It.IsAny<IEnumerable<int>>(), It.IsAny<IEnumerable<string>>(),
 						It.IsAny<int>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<IEnumerable<string>>(),
 						It.IsAny<IEnumerable<string>>(), It.IsAny<IEnumerable<string>>(),
@@ -63,7 +64,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 
 			elasticSearchConfigurationProvider.Setup(provider => provider.Enabled).Returns(true);
 
-			var contactSearcher = new ContactSearcher(contactsDAL.Object, applicationUserProvider.Object, configurationBL.Object,
+			var contactSearcher = new ContactSearcher(contactsDAL.Object, authorizationManager.Object, applicationUserProvider.Object, configurationBL.Object,
 				accountDAL.Object, contactInfoByContactESInfoGetter.Object, metadataMapperFactory.Object,
 				contactCollectionConsultantProcessor.Object, contactCollectionCityRealtyConsultantProcessor.Object,
 				contactCollectionParentContactProcessor.Object, contactCollectionCompanyInfoProcessor.Object);
