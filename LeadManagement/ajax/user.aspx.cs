@@ -471,7 +471,6 @@ namespace LeadManagement.Includes.ajax
 							//TODO: right now we are using it only in upload-protected-manager and upload-manager module only 
 							string fileServiceUrl = LeadManagementHelper.FileServiceUrl;
 							string emailServiceUrl = LeadManagementHelper.EmailServiceUrl;
-							string xcelerateConnectUrl = LeadManagementHelper.XcelerateConnectUrl;
 							string chartingServiceUrl = LeadManagementHelper.ChartingServiceUrl;
 							var uploadsettings =
 								new
@@ -479,7 +478,6 @@ namespace LeadManagement.Includes.ajax
 									Token = currentUser.Token,
 									ServiceUrl = fileServiceUrl,
 									EmailServiceUrl = emailServiceUrl,
-									XcelerateConnectUrl = xcelerateConnectUrl,
 									ChartingServiceUrl = chartingServiceUrl
 
 								};

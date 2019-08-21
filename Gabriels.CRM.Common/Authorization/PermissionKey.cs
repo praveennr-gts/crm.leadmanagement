@@ -270,6 +270,11 @@ namespace Gabriels.CRM.Common.Authorization
 		public const string ViewMarketPulseWidget = "view-market-pulse-widget";
 		[JsonProperty]
 		public const string ViewNewsWidget = "view-news-widget";
-		
+		[JsonProperty]
+		public const string HasConsultantBehavior = "has-consultant-behavior";
+		[JsonProperty]
+		public const string HasClearingCenterConsultantBehavior = "has-clearing-center-consultant-behavior";
+		[JsonProperty]
+		public const string HasCityRealtyConsultantBehavior = "has-city-realty-consultant-behavior";
 	}
 }

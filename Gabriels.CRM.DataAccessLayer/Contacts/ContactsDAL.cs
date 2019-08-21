@@ -328,7 +328,6 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 																	int idAccountGroup,
 																	int idAccount,
 																	string idAgent,
-																	int? idAppUserAgent,
 																	IEnumerable<int> idContacts,
 																	IEnumerable<string> tags,
 																	int recordsFrom,
@@ -360,15 +359,16 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 								   _contactSearchFilterProvider.GetLeadFlagFilter(leadFlag) &&
 								   _contactSearchFilterProvider.GetConsultantFilter(idAppUserConsultant, secondaryOwnerAssignmentType);
 
-				var accountFilter = _contactSearchFilterProvider.GetAccountFilter(idAccountGroup, idAccount) &&
-									(_contactSearchFilterProvider.GetAgentFilter(idAppUserAgent, idAgent, allowAccessAgentContacts,
-																				allowAccessBrokerContacts, sharedContactTags, enableAgentContactGroup) ||
-									_contactSearchFilterProvider.GetAgentFilter(teamMemberIdAgents));
+				var agentFilter = _contactSearchFilterProvider.GetAgentFilter(idAgent, allowAccessAgentContacts, allowAccessBrokerContacts, sharedContactTags, enableAgentContactGroup) ||
+									_contactSearchFilterProvider.GetAgentFilter(teamMemberIdAgents);
 
-				var secondaryOwnerFilter = _contactSearchFilterProvider.GetSecondaryOwnerFilter(idAccountGroup, idAccount, idAgent);
+				var accountFilter = _contactSearchFilterProvider.GetAccountFilter(idAccountGroup, idAccount);
+				
+
+				var secondaryOwnerFilter = _contactSearchFilterProvider.GetSecondaryOwnerFilter(idAccountGroup, idAccount);
 
 
-				var queryContainer = miscFilter && (accountFilter || secondaryOwnerFilter);
+				var queryContainer = miscFilter && agentFilter && (accountFilter || secondaryOwnerFilter);
 
 				var fieldSort = _contactSortFieldProvider.GetSortField(orderBy, orderAscending, queryContainer);
 
@@ -622,7 +622,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 		{
 			ContactInfo result;
 
-			using (var connection = new SqlConnection(SqlConfigurationProvider.CRMConnectionString))
+			using (var connection = new SqlConnection(SqlConfigurationProvider.ConnectionString))
 			{
 				connection.StatisticsEnabled = true;
 

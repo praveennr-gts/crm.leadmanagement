@@ -195,13 +195,11 @@
 		GetTagCount,
 		ViewMyListings,
 
-		XcelerateConnect,
 		UpdateLeadStatus,
 		GenerateIdWebsite,
 		ConfigureAdminSetup,
 		CompleteBetaSiteSetup,
-		XcelerateConnectSendLink,
-
+		
 		AllowSiteSetup,
 		CompleteBetaSiteCMSSetup,
 		SendTestEmail,
@@ -232,7 +230,6 @@
 		AddListingExpense,
 		DeleteListingExpense,
 		LeadLookup,
-		GetRecommendedListings,
 		ViewAllUsers,
 		GetAEProjectUsers,
 		GetAllAssistants,

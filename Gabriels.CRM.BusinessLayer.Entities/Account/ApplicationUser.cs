@@ -115,5 +115,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Account
 		public virtual IEnumerable<Context> Contexts { get; set; }
 
 		public virtual HashSet<string> Permissions { get; set; }
+
+		public bool IsAgent { get { return RecordType == RecordType.Agent; } }
 	}
 }

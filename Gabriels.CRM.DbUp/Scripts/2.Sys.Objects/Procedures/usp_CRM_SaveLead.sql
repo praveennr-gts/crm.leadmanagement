@@ -1429,14 +1429,14 @@ BEGIN
 						,@SMSBody VARCHAR(max)
 						,@SMSAgentName VARCHAR(200) = NULL
 
-					SELECT @SMSAgentName = AgentNameFirst + AgentNameLast
+					SELECT @SMSAgentName = AgentNameFirst
 					FROM Cache_Agent
 					WHERE IdAccountGroup = @IdAccountGroup
 						AND IdAgent = @ContactIdAgent
 
 					SET @SMSBody = CASE 
 							WHEN @IdAccountGroup = 279
-								THEN 'Hello ' + ISNULL(@SMSAgentName, 'Admin') + ', you have a new lead for ' + ISNULL(@Title, @Address) + '. Visit your Bloom account to learn more'
+								THEN ISNULL(@SMSAgentName, 'Admin') + ', you have a new lead. Visit your Bloom CRM account via the link below to learn more.' +CHAR(10)+ 'https://bloom.ttrsir.com/Home'
 							ELSE '[New Lead] ' + @Name + ' / ' + @Email + ' / ' + @Phone
 							END
 
@@ -1734,7 +1734,6 @@ BEGIN
 		--			@DateCreated = @DateCreated
 		--	END
 END
-
 GO
 
 GRANT EXEC
