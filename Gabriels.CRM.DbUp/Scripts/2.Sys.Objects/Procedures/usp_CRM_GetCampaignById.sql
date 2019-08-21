@@ -8,7 +8,6 @@ IF OBJECT_ID('usp_CRM_GetCampaignById') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetCampaignById
 GO
 
-
 CREATE PROCEDURE [dbo].[usp_CRM_GetCampaignById] @IdCampaign INT
 	,@AuthenticationToken VARCHAR(500) = NULL
 	,@Status INT = NULL
@@ -80,7 +79,7 @@ BEGIN
 						CampaignName		= a.Name,
 						IdLead				= b.IdLead,
 						IdContact			= c.IdContact,
-						LeadName			= c.Name,
+						LeadName			= ISNULL(c.FirstName,'')+' '+ISNULL(c.LastName,''),
 						Email				= ce.Email,
 						Phone				= cp.Phone,
 						Frequency			= a.Frequency,
@@ -122,7 +121,7 @@ BEGIN
 					SELECT DISTINCT
 						a.IdContact,
 						IdLead = COALESCE(c.IdLead, d.IdLead, 0),
-						b.Name,
+						ISNULL(b.FirstName,'')+' '+ISNULL(b.LastName,'') as Name,
 						ce.Email,
 						cp.Phone,
 						a.ValidationStatus
@@ -144,7 +143,8 @@ BEGIN
 						AND (a.ValidationStatus=ISNULL(@Status,a.ValidationStatus) OR (@Status=1 AND a.ValidationStatus=10))			
 				END
 		END
-END 
+END
+
 GO
 
 GRANT EXEC

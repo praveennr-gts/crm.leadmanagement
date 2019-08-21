@@ -167,12 +167,13 @@ BEGIN
 	BEGIN
 		SELECT IdContact = a.IdContact
 			,IdParentContact = a.IdParentContact
-			,ParentContactName = ISNULL(c.NAME, '')
+			,ParentContactName = ISNULL(c.FirstName, '')+' '+ISNULL(c.LastName, '')
 			,IdAccount = a.IdAccount
 			,IdAccountGroup = a.IdAccountGroup
 			,IdAgent = a.IdAgent
 			,AgentName = cag.AgentNameFirst + ' ' + cag.AgentNameLast
-			,NAME = a.NAME
+			,FirstName = ISNULL(a.FirstName, '')
+			,LastName = ISNULL(a.LastName, '')
 			,Email = cee.Email
 			,Phone = cp.Phone
 			,ExtraInfo = a.ExtraInfo
@@ -248,7 +249,6 @@ BEGIN
 					ELSE p.VerificationCode
 					END, '')
 			,Flag = d.LeadFlag
-			,RecommendedLeadToken = ISNULL(r.RecommendedLeadToken, '')
 			,LeadRoutingVertificationCode = @VerificationCode
 			,Referral = d.Referral
 			,LeadTypeName = ltt.NAME
@@ -261,8 +261,6 @@ BEGIN
 		LEFT JOIN dbo.LeadStatus s WITH (NOLOCK) ON d.IdLeadStatus = s.IdLeadStatus
 		LEFT JOIN dbo.Process_LeadRouting p WITH (NOLOCK) ON @IsAdminMode = 0
 			AND d.IdLead = p.IdLead
-		LEFT JOIN dbo.RecommendedLeadTokens r WITH (NOLOCK) ON @IsAdminMode = 0
-			AND d.IdLead = r.IdLead
 		LEFT JOIN dbo.Lead e WITH (NOLOCK) ON c.IdContact = e.IdContact
 		--AND e.IdLeadStatus > 0
 		LEFT JOIN ContactPurchaseType cpt WITH (NOLOCK) ON a.IdPurchaseType = cpt.IdPurchaseType
@@ -300,6 +298,7 @@ BEGIN
 		LEFT JOIN ContactSecondaryOwners CSO WITH (NOLOCK) ON a.IdContact = CSO.IdContact
 			AND CSO.IdAppUser = @IdAppUser
 		WHERE a.IdContact = @IdContact
+			AND a.IdAccountGroup = @IdAccountGroup
 			AND (
 				@IsAdminMode = 1
 				OR @ChildRole IS NOT NULL
@@ -328,7 +327,6 @@ BEGIN
 					AND a.Active = 1
 					)
 				)
-		ORDER BY a.NAME
 	END
 
 	EXEC [usp_GetContactTypesByIdContact] @IdContact

@@ -88,6 +88,8 @@ BEGIN
 		,@PARAMDEFINITION_Assign NVARCHAR(MAX)
 		,@IdTag INT
 		,@IdChannel INT
+		,@FirstName VARCHAR(200)
+		,@LastName VARCHAR(200)
 
 	SET @DateCreated = ISNULL(@DateCreated, GETDATE())
 	SET @ProcessingTitle = @Title
@@ -732,11 +734,11 @@ BEGIN
 					) -- Add master login deduplication check
 				AND ct.IdAccountGroup = @IdAccountGroup
 				AND ISNULL(cee.Email, '') = ISNULL(@Email, '')
-				AND ISNULL(ct.NAME, '') = ISNULL((
+				AND ISNULL(ct.Firstname,'')+' '+ISNULL(ct.LastName,'') = ISNULL((
 						CASE 
 							WHEN @FlagNameCheck = 1
 								THEN @Name
-							ELSE ct.NAME
+							ELSE ISNULL(ct.Firstname,'')+' '+ISNULL(ct.LastName,'')
 							END
 						), '')
 				AND ISNULL(ct.IdAgent, '') = ISNULL((
@@ -880,6 +882,14 @@ BEGIN
 				SET @RoutingActive = 'N' ---Handle the routing here to stop hard coding of the user
 			END
 
+				IF ISNULL(@Name,'')<>''
+		Begin
+		SET @FirstName = left(@Name, len(@Name)-CHARINDEX(' ', REVERSE(@Name))) 
+		SET @LastName = substring(@Name, len(@Name)-CHARINDEX(' ', REVERSE(@Name))+1, len(@Name))
+		End
+
+
+
 			--------------------------------------------
 			-- Add Contact
 			--------------------------------------------
@@ -887,7 +897,8 @@ BEGIN
 				IdAgent
 				,IdAccount
 				,IdAccountGroup
-				,NAME
+				,FirstName
+				,LastName
 				,Email
 				,Phone
 				,DateCreated
@@ -900,8 +911,10 @@ BEGIN
 				,-- IdAccount - int
 				@IdAccountGroup
 				,-- IdAccountGroup - int
-				ISNULL(@Name, '')
-				,-- Name - nvarchar(100)
+				ISNULL(@FirstName, '')
+				,
+				ISNULL(@LastName, '')
+				,
 				ISNULL(@Email, '')
 				,-- Email - nvarchar(150)
 				ISNULL(@Phone, '')
@@ -1400,7 +1413,11 @@ BEGIN
 					,IdShowingEvent = NULL
 					,IdListingAgent = NULL
 					,Comments = 'Automated lead aggregation.'
-					,ProcessStatus = 0
+					,ProcessStatus = (
+						SELECT IdEmailProcessStatus
+						FROM Configuration_EmailProcessStatus
+						WHERE [NAME] = 'ReadyToProcess'
+						)
 
 				DECLARE @IdNotificationEmail INT = SCOPE_IDENTITY();
 
@@ -1412,14 +1429,14 @@ BEGIN
 						,@SMSBody VARCHAR(max)
 						,@SMSAgentName VARCHAR(200) = NULL
 
-					SELECT @SMSAgentName = AgentNameFirst + AgentNameLast
+					SELECT @SMSAgentName = AgentNameFirst
 					FROM Cache_Agent
 					WHERE IdAccountGroup = @IdAccountGroup
 						AND IdAgent = @ContactIdAgent
 
 					SET @SMSBody = CASE 
 							WHEN @IdAccountGroup = 279
-								THEN 'Hello ' + ISNULL(@SMSAgentName, 'Admin') + ', you have a new lead for ' + ISNULL(@Title, @Address) + '. Visit your Bloom account to learn more'
+								THEN ISNULL(@SMSAgentName, 'Admin') + ', you have a new lead. Visit your Bloom CRM account via the link below to learn more.' +CHAR(10)+ 'https://bloom.ttrsir.com/Home'
 							ELSE '[New Lead] ' + @Name + ' / ' + @Email + ' / ' + @Phone
 							END
 

@@ -101,6 +101,7 @@ BEGIN
 	WHERE AuthenticationToken = @AuthenticationToken
 
 	IF ISNULL(@ProfileImageUrl, '') <> ''
+	BEGIN
 		IF EXISTS (
 				SELECT 1
 				FROM dbo.AppUser_ProfileInfo(NOLOCK)
@@ -115,6 +116,11 @@ BEGIN
 				@IdAppUser
 				,@ProfileImageUrl
 				)
+	END
+	ELSE 
+	BEGIN
+	DELETE FROM AppUser_ProfileInfo WHERE IdAppUser=@IdAppUser
+	END
 
 	IF EXISTS (
 			SELECT 1

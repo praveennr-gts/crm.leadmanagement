@@ -1,0 +1,3 @@
+IF OBJECT_ID('usp_CRM_GetMatchingRentersResultsFromOtherAgents') IS NOT NULL
+	DROP PROCEDURE usp_CRM_GetMatchingRentersResultsFromOtherAgents
+GO

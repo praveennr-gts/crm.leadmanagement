@@ -114,7 +114,8 @@ BEGIN
 			AND a.Idlisting_Web = @IdListing
 
 	SELECT a.IdContact
-		,a.NAME
+		,ISNULL(a.Firstname,'') as FirstName
+		,ISNULL(a.LastName,'') as LastName
 		,cee.Email
 		,h.NAME AS LeadStatusName
 		,i.NAME AS LeadTypeName
@@ -180,6 +181,7 @@ BEGIN
 	ORDER BY [Preference_Rank]
 		,MatchType DESC
 END
+
 GO
 
 GRANT EXEC

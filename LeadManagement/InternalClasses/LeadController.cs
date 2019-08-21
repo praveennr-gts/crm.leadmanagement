@@ -67,7 +67,7 @@ namespace Gabriels.CRM.LeadManagement
 			catch (Exception ex)
 			{
 				ExceptionLogger.LogException(
-					new CRMException(string.Format("GTS Get Customer Document Type {0} Error"), ex));
+					new CRMException(string.Format("GTS Get Customer Document Type Error"), ex));
 
 			}
 			return types;
@@ -145,7 +145,7 @@ namespace Gabriels.CRM.LeadManagement
 		}
 		#endregion
 		#region Stats
-		public static List<KeyValuePair<string, int>> GetLatestLeadCount(int Mode, string IdAgentPassed = null)
+		public static List<KeyValuePair<string, int>> GetLatestLeadCount(int Mode, string IdAgentPassed = null, string LeadStatusKey = null)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
 			int IdAppUser = currentUser.IdAppUser;
@@ -158,7 +158,7 @@ namespace Gabriels.CRM.LeadManagement
 											   new SqlParameter("@IdAgent", IdAgent),
 											   new SqlParameter("@IdAccount", IdAccount),
 											   new SqlParameter("@IdAccountGroup", IdAccountGroup),
-											   new SqlParameter("@TimeUnit ", Mode)
+											   new SqlParameter("@TimeUnit", Mode)
 											};
 
 
@@ -1026,27 +1026,6 @@ namespace Gabriels.CRM.LeadManagement
 		#endregion
 
 
-		public static bool XcelerateConnect(int IdLead, string IdListingsList)
-		{
-			bool result = false;
-			List<SqlParameter> parameters = new List<SqlParameter>
-										{
-											new SqlParameter("@IdLead", IdLead),
-											new SqlParameter("@IdListingsList", IdListingsList)
-										};
-			try
-			{
-				DbHelperSQL.RunProcedure("usp_CRM_AppendRecommendedListings", parameters.ToArray(), "ConnecteLead");
-				result = true;
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(new CRMException(String.Format("XcelerateConnect Lead {0}[{1}]", IdLead, IdListingsList), ex));
-			}
-
-			return result;
-		}
-
 		#region AssociateLeadListings
 		public static bool AddLeadListingAssociation(int IdLead,
 													string Message,
@@ -1161,37 +1140,6 @@ namespace Gabriels.CRM.LeadManagement
 
 			return result;
 
-		}
-		public static List<FollowUpLead> GetFollowUpLeads()
-		{
-			var currentUser = AuthenticationManager.CurrentUser;
-			int IdAccount = currentUser.IdAccount;
-			int IdAccountGroup = currentUser.IdAccountGroup;
-			string IdAgent = currentUser.IdAgent;
-
-
-			List<FollowUpLead> leads = new List<FollowUpLead>();
-			SqlParameter[] parameters = new SqlParameter[]
-										   {
-											   new SqlParameter("@IdAgent", IdAgent),
-											   new SqlParameter("@IdAccount", IdAccount),
-											   new SqlParameter("@IdAccountGroup", IdAccountGroup)
-										   };
-			try
-			{
-				DataSet followupLeads = DbHelperSQL.RunProcedure("usp_CRM_GetFollowUpLeadList", parameters, "FollowupLeads");
-				if (followupLeads != null)
-				{
-					leads.AddRange(from DataRow record in followupLeads.Tables[0].Rows select new FollowUpLead(record));
-				}
-
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(new CRMException(String.Format("CRM  Retrieving FollowupLeads for {0} Error ", IdAgent), ex));
-			}
-
-			return leads;
 		}
 
 		public static bool ForwardLead(int IdLead, string Email)

@@ -89,11 +89,19 @@ BEGIN
 	WHERE a.IdDripEmail = @IdDripEmail
 		AND (
 			a.ProcessStatus IN (
-				0
-				,3
+				SELECT IdEmailProcessStatus
+				FROM Configuration_EmailProcessStatus
+				WHERE [NAME] IN (
+						'ReadyToProcess'
+						,'Preparing'
+						)
 				)
 			OR (
-				a.ProcessStatus = 10
+				a.ProcessStatus = (
+					SELECT IdEmailProcessStatus
+					FROM Configuration_EmailProcessStatus
+					WHERE [NAME] = 'Scheduled'
+					)
 				AND GETDATE() >= a.ScheduledDateTime
 				)
 			)

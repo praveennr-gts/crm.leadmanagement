@@ -53,7 +53,9 @@ namespace Gabriels.CRM.Common.Authorization
 		[JsonProperty]
 		public const string ViewTemplate = "view-template";
 		[JsonProperty]
-		public const string AddEditTemplates = "add-edit-templates";
+		public const string AddTemplates = "add-templates";
+		[JsonProperty]
+		public const string EditTemplates = "edit-templates";
 		[JsonProperty]
 		public const string DeleteTemplate = "delete-template";
 		[JsonProperty]
@@ -240,13 +242,39 @@ namespace Gabriels.CRM.Common.Authorization
 		public const string ManageCompanyTag = "manage-company-tag";
 		[JsonProperty]
 		public const string AssociateCompanySendOnlyTag = "associate-company-send-only-tag";
-        [JsonProperty]
-        public const string ManageCompanySendOnlyTag = "manage-company-send-only-tag";
-        [JsonProperty]
+		[JsonProperty]
+		public const string ManageCompanySendOnlyTag = "manage-company-send-only-tag";
+		[JsonProperty]
 		public const string ViewTagCreatorInfo = "view-tag-creator-info";
 		[JsonProperty]
 		public const string ManageRestrictedTag = "manage-restricted-tag";
 		[JsonProperty]
-		public const string DisassociateRestrictedTag = "disassociate-restricted-tag";
+		public const string DisassociateRestrictedTag = "disassociate-restricted-tag";		
+		[JsonProperty]
+		public const string ViewLeadSummaryWidget = "view-lead-summary-widget";
+		[JsonProperty]
+		public const string ViewWidgetStatsWidget = "view-widgets-stats-widget";
+		[JsonProperty]
+		public const string ViewDuplicatedContactsWidget = "view-duplicated-contacts-widget";
+		[JsonProperty]
+		public const string ViewDuplicatedContactsNotificationWidget = "view-duplicated-contacts-notification-widget";
+		[JsonProperty]
+		public const string ViewRecentInquiriesWidget = "view-recent-inquiries-widget";
+		[JsonProperty]
+		public const string ViewSalesPipelineWidget = "view-sales-pipeline-widget";
+		[JsonProperty]
+		public const string ViewCalendarWidget = "view-calendar-widget";
+		[JsonProperty]
+		public const string ViewNewListingsWidget = "view-new-listings-widget";
+		[JsonProperty]
+		public const string ViewMarketPulseWidget = "view-market-pulse-widget";
+		[JsonProperty]
+		public const string ViewNewsWidget = "view-news-widget";
+		[JsonProperty]
+		public const string HasConsultantBehavior = "has-consultant-behavior";
+		[JsonProperty]
+		public const string HasClearingCenterConsultantBehavior = "has-clearing-center-consultant-behavior";
+		[JsonProperty]
+		public const string HasCityRealtyConsultantBehavior = "has-city-realty-consultant-behavior";
 	}
 }

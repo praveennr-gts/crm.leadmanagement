@@ -10,6 +10,8 @@ using FizzWare.NBuilder;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.BusinessLayer.Contacts.Searchers;
+
 namespace LeadManagement.ajax
 {
 	public class ContactsHandler : AjaxHandler
@@ -18,10 +20,14 @@ namespace LeadManagement.ajax
 		private const string GetActivityQuestionsByTypeAction = "GetActivityQuestionsByType";
 		private const string AddLeadActivityAction = "AddLeadActivity";
 		private const string GetFollowUpContactsInfoAction = "GetFollowUpContactsInfo";
-        private const string GetContactTagsForDrip = "GetContactTagsForDrip";
-        private const string GetShowingAgents = "GetShowingAgents";
-		
+		private const string GetContactTagsForDrip = "GetContactTagsForDrip";
+		private const string GetShowingAgents = "GetShowingAgents";
+		private const string GetWidgetsStatsInfo = "GetWidgetsStats";
+
 		public IContactsBL ContactsBL { get; set; }
+
+		public IContactSearcher ContactSearcher { get; set; }
+
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
 
 		public override async Task<ProcessActionResult> GetActionResult(string action)
@@ -30,84 +36,84 @@ namespace LeadManagement.ajax
 
 			switch (action)
 			{
-                case GetShowingAgents:
-			    {
-                        var recordsTo = ActionParameters.GetIntOrNull("to") ?? 10000;
-                        var includeCompanyDetails = ActionParameters.GetBoolorNull("includeCompanyDetails") ?? true;
-                        var showingAgentContactType =
-			            new Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType
-			            {
-			                IdContactType = (int) ContactTypes.ShowingAgent
-			            };
-
-			        var contactTypes = new List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType> { showingAgentContactType };
-
-						var contacts = await ContactsBL.SearchContactsAsync(recordsTo: recordsTo, contactTypes: contactTypes);
-                                                                                   
-                        return new ProcessActionResult
-                            {
-                                Status = true,
-                                Message = "",
-                                Data = new { contacts }
-                            };
-
-                    }
-                case GetContactTagsForDrip:
-                    {
-                        var idAgents =
-                                (List<StringValue>)
-                                    LeadManagementHelper.Deserialize(ActionParameters.GetString("idAgent", "[]"),
-                                        typeof(List<StringValue>)) ?? null;
-                        var contactTags = await ContactsBL.GetContactTagsForDripAsync(idAgents);
-                        return new ProcessActionResult
-                        {
-                            Status = true,
-                            Message = "",
-                            Data = new { contactTags }
-                        };
-                    }
-                
-                case AddLeadActivityAction:
-				{
-						
-
-					var lead = await ContactsBL.GetContactByIdLeadAsync(ActionParameters.GetInt("idlead"));
-					if (lead == null || ActionParameters.GetInt("activitytype") == 0)
+				case GetShowingAgents:
 					{
+						var recordsTo = ActionParameters.GetIntOrNull("to") ?? 10000;
+						var includeCompanyDetails = ActionParameters.GetBoolorNull("includeCompanyDetails") ?? true;
+						var showingAgentContactType =
+						new Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType
+						{
+							IdContactType = (int)ContactTypeIds.ShowingAgent
+						};
+
+						var contactTypes = new List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType> { showingAgentContactType };
+
+						var contacts = await ContactSearcher.SearchContactsAsync(recordsTo: recordsTo, contactTypes: contactTypes);
+
 						return new ProcessActionResult
 						{
-							Status = false,
-							Message = "InvalidParameters"
+							Status = true,
+							Message = "",
+							Data = new { contacts }
+						};
+
+					}
+				case GetContactTagsForDrip:
+					{
+						var idAgents =
+								(List<StringValue>)
+									LeadManagementHelper.Deserialize(ActionParameters.GetString("idAgent", "[]"),
+										typeof(List<StringValue>)) ?? null;
+						var contactTags = await ContactsBL.GetContactTagsForDripAsync(idAgents);
+						return new ProcessActionResult
+						{
+							Status = true,
+							Message = "",
+							Data = new { contactTags }
 						};
 					}
-							
-					var activityTypeQuestionAnswers = (List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ActivityTypeQuestionAnswer>)LeadManagementHelper.Deserialize(ActionParameters.GetString("ActivityTypeQuestionAnswers", "[]"), typeof(List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ActivityTypeQuestionAnswer>));
-					string lineBreak = "(\\r\\n)+";
-					Regex reg = new Regex(lineBreak);
-					string comments = string.IsNullOrEmpty(ActionParameters.GetString("comments"))
-						? ""
-						: ActionParameters.GetString("comments");
-					comments = reg.Replace(comments, "--");
 
-					bool addLeadActStatus = await ContactsBL.AddLeadActivityAsync(
-						ActionParameters.Exists("idcontact")
-							? ActionParameters.GetInt("IdContact")
-							: -1,
-						ActionParameters.GetInt("idlead"),
-						ActionParameters.GetInt("activitytype"),
-						comments,
-						ActionParameters.GetString("idrecord"),
-						ActionParameters.GetString("idagent"),
-						activityTypeQuestionAnswers);
+				case AddLeadActivityAction:
+					{
 
-					return new ProcessActionResult
+
+						var lead = await ContactsBL.GetContactByIdLeadAsync(ActionParameters.GetInt("idlead"));
+						if (lead == null || ActionParameters.GetInt("activitytype") == 0)
+						{
+							return new ProcessActionResult
+							{
+								Status = false,
+								Message = "InvalidParameters"
+							};
+						}
+
+						var activityTypeQuestionAnswers = (List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ActivityTypeQuestionAnswer>)LeadManagementHelper.Deserialize(ActionParameters.GetString("ActivityTypeQuestionAnswers", "[]"), typeof(List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ActivityTypeQuestionAnswer>));
+						string lineBreak = "(\\r\\n)+";
+						Regex reg = new Regex(lineBreak);
+						string comments = string.IsNullOrEmpty(ActionParameters.GetString("comments"))
+							? ""
+							: ActionParameters.GetString("comments");
+						comments = reg.Replace(comments, "--");
+
+						bool addLeadActStatus = await ContactsBL.AddLeadActivityAsync(
+							ActionParameters.Exists("idcontact")
+								? ActionParameters.GetInt("IdContact")
+								: -1,
+							ActionParameters.GetInt("idlead"),
+							ActionParameters.GetInt("activitytype"),
+							comments,
+							ActionParameters.GetString("idrecord"),
+							ActionParameters.GetString("idagent"),
+							activityTypeQuestionAnswers);
+
+						return new ProcessActionResult
 						{
 							Status = addLeadActStatus,
 							Message = !addLeadActStatus ? "Error Adding Lead Activity" : "",
 							Data = new { lead = await ContactsBL.GetContactByIdLeadAsync(ActionParameters.GetInt("idlead")) }
 						};
 
-						
+
 					}
 				case GetActivityQuestionsByTypeAction:
 					{
@@ -121,9 +127,9 @@ namespace LeadManagement.ajax
 							Message = "",
 							Data = new { activityQuestions }
 						};
-						
+
 					}
-				
+
 				case GetContactsAssignmentInfoAction:
 					{
 						var idAgent = ActionParameters.GetString("idAgent");
@@ -186,6 +192,20 @@ namespace LeadManagement.ajax
 								totalResults = result.Item2
 							}
 						};
+					}
+				case GetWidgetsStatsInfo:
+					{
+						var result = ShouldMockData ? Builder<WidgetsStats>.CreateNew().Build()
+													 : await ContactsBL.GetWidgetsStatsAsync(user.IdAppUser);
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new
+							{
+								widgetsStats = result
+							}
+						};
+
 					}
 				default:
 					throw new Exception($"Action implementation is missing for {action}.");

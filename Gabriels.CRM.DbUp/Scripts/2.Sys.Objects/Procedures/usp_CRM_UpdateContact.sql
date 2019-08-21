@@ -10,7 +10,8 @@ GO
 
 CREATE PROCEDURE [dbo].[usp_CRM_UpdateContact] @IdContact INT
 	,@SubscribedToEmails BIT = NULL
-	,@Name NVARCHAR(100) = NULL
+	,@FirstName NVARCHAR(100) = NULL
+	,@LastName NVARCHAR(100) = NULL
 	,@ExtraInfo VARCHAR(MAX) = NULL
 	,@ContactTags ContactTagTVP READONLY
 	,@Active BIT = 1
@@ -149,9 +150,16 @@ BEGIN
 	FROM dbo.Lead WITH (NOLOCK)
 	WHERE IdContact = @IdContact
 
-	IF @Name IS NULL
+	IF @FirstName IS NULL
 	BEGIN
-		SELECT @Name = NAME
+		SELECT @FirstName = FirstName
+		FROM dbo.Contact WITH (NOLOCK)
+		WHERE IdContact = @IdContact
+	END
+	
+	IF @LastName IS NULL
+	BEGIN
+		SELECT @LastName = LastName
 		FROM dbo.Contact WITH (NOLOCK)
 		WHERE IdContact = @IdContact
 	END
@@ -179,10 +187,16 @@ BEGIN
 
 	SET @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
 
-	SELECT @IdAgentAccount = dbo.[udf_CRM_GetPrimaryAccount](IdAccountGroup, IdAccount)
-	FROM Cache_agent WITH (NOLOCK)
-	WHERE IdAgent = @IdAgent
-		AND IdWebsite = @IdWebsite
+	
+	IF NOT EXISTS (
+				SELECT 1
+				FROM dbo.Configuration_WebsitePrimaryAccount WITH (NOLOCK)
+				WHERE IdWebsite = @IdWebsite
+				)
+	SELECT @IdAgentAccount = IdAccount
+	FROM Appuser WITH (NOLOCK)
+	WHERE IdRecord = @IdAgent
+		AND IdAccountGroup = @IdAccountGroup
 
 	SELECT @IdContact_Duplicate = a.IdContact
 	FROM dbo.Contact a WITH (NOLOCK)
@@ -197,7 +211,8 @@ BEGIN
 				)
 			OR c.[Action] IS NULL
 			)
-	WHERE ISNULL([Name], '') = ISNULL(@Name, '')
+	WHERE ISNULL([FirstName], '') = ISNULL(@FirstName, '')
+		AND ISNULL([LastName], '') = ISNULL(@LastName, '')
 		AND a.IdAccount = ISNULL(@IdAgentAccount, @IdAccount)
 		AND a.IdAccountGroup = @IdAccountGroup
 		AND ISNULL(a.IdAgent, '') = ISNULL(@IdAgent, '')
@@ -206,8 +221,8 @@ BEGIN
 
 	IF (@IdContact_Duplicate IS NOT NULL)
 	BEGIN
-		SELECT @IdContact_Duplicate AS IdContact
-			,'Duplicated Contact : ' + @Name + ' / ' + Email AS [Message]
+		SELECT-1 AS IdContact
+			,'Duplicated Contact : ' + @FirstName+' '+@LastName + ' / ' + Email AS [Message]
 			,1 AS IsDuplicate
 		FROM @ContactEmails
 		WHERE [Primary] = 1
@@ -306,7 +321,7 @@ BEGIN
 							AND dbo.udf_IsUserAuthorized(IdAppUser, 'view-calendar') = 1
 							AND Active = 'Y'
 
-					SET @EventName = ISNULL(@Name, '') + ' Birthday'
+					SET @EventName = ISNULL(@FirstName+' '+@LastName, '') + ' Birthday'
 
 					EXEC usp_CRM_CreateCalendarEvent @IdAccountGroup = @IdAccountGroup
 						,@IdAccount = @IdAccount
@@ -389,7 +404,7 @@ BEGIN
 							AND dbo.udf_IsUserAuthorized(IdAppUser, 'view-calendar') = 1
 							AND Active = 'Y'
 
-					SET @EventName = ISNULL(@Name, '') + ' Anniversary'
+					SET @EventName = ISNULL(@FirstName+' '+@LastName, '') + ' Anniversary'
 
 					EXEC usp_CRM_CreateCalendarEvent @IdAccountGroup = @IdAccountGroup
 						,@IdAccount = @IdAccount
@@ -474,10 +489,10 @@ BEGIN
 
 					SET @EventName = CASE 
 							WHEN @IdPurchaseType = 1
-								THEN ISNULL(@Name, '') + ' Home Purchase Date for "Home" purchase type'
+								THEN ISNULL(@FirstName+' '+@LastName, '') + ' Home Purchase Date for "Home" purchase type'
 							WHEN @IdPurchaseType = 2
-								THEN ISNULL(@Name, '') + ' Lease/Rent Date for "Lease/Rent" purchase type'
-							ELSE @Name + ' Purchase Date'
+								THEN ISNULL(@FirstName+' '+@LastName, '') + ' Lease/Rent Date for "Lease/Rent" purchase type'
+							ELSE @FirstName+' '+@LastName + ' Purchase Date'
 							END
 
 					EXEC usp_CRM_CreateCalendarEvent @IdAccountGroup = @IdAccountGroup
@@ -535,7 +550,8 @@ BEGIN
 			-- Update Contact			--------------------------------------
 			UPDATE dbo.Contact
 			SET IdAccount = ISNULL(@IdAgentAccount, @IdAccount)
-				,NAME = COALESCE(@Name, NAME, '')
+				,FirstName = COALESCE(@FirstName, FirstName, '')
+				,LastName = COALESCE(@LastName, LastName, '')
 				,SubscribedToEmails = ISNULL(@SubscribedToEmails, SubscribedToEmails)
 				,ExtraInfo = ISNULL(@ExtraInfo, ExtraInfo)
 				,Active = ISNULL(@Active, Active)
@@ -1011,6 +1027,8 @@ BEGIN
 					@LeadFlag
 					,@Referral
 					)
+					
+				SET @IdLead = SCOPE_IDENTITY()	
 
 				IF @IdAgent <> @OldIdAgent
 					EXEC usp_CRM_AppendLeadActivity @IdLead = @IdLead
@@ -1044,6 +1062,13 @@ BEGIN
 					FROM @ContactListings
 					WHERE Action = 'delete'
 					)
+
+			INSERT INTO RecordLookup (IdRecord)
+			SELECT CL.IdListing
+			FROM @ContactListings CL
+			LEFT JOIN RecordLookup RL WITH (NOLOCK) ON CL.IdListing = RL.IdRecord
+			WHERE CL.Action = 'add'
+				AND RL.IdRecord IS NULL
 
 			INSERT INTO LeadRecordAssociation (
 				IdLead
@@ -1747,7 +1772,7 @@ BEGIN
 					,@IdAppUserConsultant = @IdAppUserConsultant
 
 			SELECT @IdContact AS IdContact
-				,'Updated Contact : ' + @Name + ' / ' + ISNULL(Email, '') AS [Message]
+				,'Updated Contact : ' + @FirstName+' '+@LastName + ' / ' + ISNULL(Email, '') AS [Message]
 				,0 AS IsDuplicate
 			FROM @ContactEmails
 			WHERE [Primary] = 1

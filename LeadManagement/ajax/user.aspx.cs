@@ -335,7 +335,8 @@ namespace LeadManagement.Includes.ajax
 									FollowUpEmail = currentUser.FollowUpEmail,
 									FollowUpCalendar = currentUser.FollowUpCalendar,
 									IncludeMyListingInDailyQuickLook = currentUser.IncludeMyListingInDailyQuickLook,
-									ConfluenceHelpEnabled = currentUser.ConfluenceHelpEnabled
+									ConfluenceHelpEnabled = currentUser.ConfluenceHelpEnabled,
+									LowResolutionLimit = currentUser.LowResolutionLimit
 								};
 							actionResult = new ProcessActionResult { Status = true, Data = new { user = currUserDetailDataObject } };
 							returnValue = LeadManagementHelper.Serialize(actionResult);
@@ -454,7 +455,8 @@ namespace LeadManagement.Includes.ajax
 									FollowUpEmail = currentUser.FollowUpEmail,
 									FollowUpCalendar = currentUser.FollowUpCalendar,
 									IncludeMyListingInDailyQuickLook = currentUser.IncludeMyListingInDailyQuickLook,
-									ConfluenceHelpEnabled = currentUser.ConfluenceHelpEnabled
+									ConfluenceHelpEnabled = currentUser.ConfluenceHelpEnabled,
+									LowResolutionLimit = currentUser.LowResolutionLimit
 								};
 
 							actionResult.Data = new { user = currUserDetailDataObject };
@@ -469,7 +471,6 @@ namespace LeadManagement.Includes.ajax
 							//TODO: right now we are using it only in upload-protected-manager and upload-manager module only 
 							string fileServiceUrl = LeadManagementHelper.FileServiceUrl;
 							string emailServiceUrl = LeadManagementHelper.EmailServiceUrl;
-							string xcelerateConnectUrl = LeadManagementHelper.XcelerateConnectUrl;
 							string chartingServiceUrl = LeadManagementHelper.ChartingServiceUrl;
 							var uploadsettings =
 								new
@@ -477,7 +478,6 @@ namespace LeadManagement.Includes.ajax
 									Token = currentUser.Token,
 									ServiceUrl = fileServiceUrl,
 									EmailServiceUrl = emailServiceUrl,
-									XcelerateConnectUrl = xcelerateConnectUrl,
 									ChartingServiceUrl = chartingServiceUrl
 
 								};

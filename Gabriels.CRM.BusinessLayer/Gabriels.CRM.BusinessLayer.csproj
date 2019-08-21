@@ -25,7 +25,7 @@
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
     <LangVersion>default</LangVersion>
-    <GenerateSerializationAssemblies>On</GenerateSerializationAssemblies>
+    <GenerateSerializationAssemblies>Off</GenerateSerializationAssemblies>
     <SGenUseProxyTypes>false</SGenUseProxyTypes>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
@@ -77,6 +77,12 @@
       <HintPath>..\packages\Castle.Core.4.2.1\lib\net45\Castle.Core.dll</HintPath>
       <Private>True</Private>
     </Reference>
+    <Reference Include="FluentValidation, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7de548da2fbae0f0, processorArchitecture=MSIL">
+      <HintPath>..\packages\FluentValidation.8.4.0\lib\net45\FluentValidation.dll</HintPath>
+    </Reference>
+    <Reference Include="Elasticsearch.Net, Version=6.0.0.0, Culture=neutral, PublicKeyToken=96c599bbe3e70f5d, processorArchitecture=MSIL">
+      <HintPath>..\packages\Elasticsearch.Net.6.1.0\lib\net45\Elasticsearch.Net.dll</HintPath>
+    </Reference>
     <Reference Include="HtmlAgilityPack, Version=1.8.14.0, Culture=neutral, PublicKeyToken=bd319b19eaf3b43a, processorArchitecture=MSIL">
       <HintPath>..\packages\HtmlAgilityPack.1.8.14\lib\Net45\HtmlAgilityPack.dll</HintPath>
     </Reference>
@@ -101,6 +107,7 @@
       <Private>True</Private>
     </Reference>
     <Reference Include="System" />
+    <Reference Include="System.ComponentModel.DataAnnotations" />
     <Reference Include="System.Configuration" />
     <Reference Include="System.Core" />
     <Reference Include="System.Drawing" />
@@ -136,10 +143,20 @@
     <Compile Include="ComingSoonPropertyWebsite\ComingSoonPropertyWebsiteMapperProfile.cs" />
     <Compile Include="ComingSoonPropertyWebsite\IComingSoonPropertyWebsiteBL.cs" />
     <Compile Include="Configuration\FeatureFlags.cs" />
+    <Compile Include="Contacts\Processsors\ContactCollectionCityRealtyConsultantProcessor.cs" />
+    <Compile Include="Contacts\Processsors\IContactCollectionCityRealtyConsultantProcessor.cs" />
+    <Compile Include="Contacts\Searchers\ContactSearcher.cs" />
+    <Compile Include="Contacts\ContactValidatorBL.cs" />
     <Compile Include="Contacts\Getters\ContactESInfoByContactInfoGetter.cs" />
     <Compile Include="Contacts\Getters\ContactInfoByContactESInfoGetter.cs" />
     <Compile Include="Contacts\Getters\IContactInfoByContactESInfoGetter.cs" />
     <Compile Include="Contacts\Getters\IContactESInfoByContactInfoGetter.cs" />
+    <Compile Include="Contacts\Searchers\IContactSearcher.cs" />
+    <Compile Include="Contacts\IContactValidatorBL.cs" />
+    <Compile Include="Contacts\Searchers\AgentsWithMatchingResidentialBuyersSearcher.cs" />
+    <Compile Include="Contacts\Searchers\IAgentsWithMatchingResidentialBuyersSearcher.cs" />
+    <Compile Include="Contacts\Searchers\IMatchingRentersSearcher.cs" />
+    <Compile Include="Contacts\Searchers\IAgentsWithMatchingRentersSearcher.cs" />
     <Compile Include="Contacts\ILeadSuggestBL.cs" />
     <Compile Include="Contacts\LeadSuggestBL.cs" />
     <Compile Include="Contacts\Mappers\ContactESInfoToContactInfoMapperProfile.cs" />
@@ -175,12 +192,20 @@
     <Compile Include="Contacts\Mappers\Metadata\Abstract\IContactPurchaseTypeMetadataMapper.cs" />
     <Compile Include="ConfigurationProviders\Endeca\EndecaConfigurationProvider.cs" />
     <Compile Include="ConfigurationProviders\Endeca\IEndecaConfigurationProvider.cs" />
+    <Compile Include="Contacts\Searchers\IMatchingRentersByAgentSearcher.cs" />
+    <Compile Include="Contacts\Searchers\IMatchingResidentialBuyersSearcher.cs" />
+    <Compile Include="Contacts\Searchers\IMatchingResidentialBuyersByIdsSearcher.cs" />
+    <Compile Include="Contacts\Searchers\MatchingRentersSearcher.cs" />
+    <Compile Include="Contacts\Searchers\AgentsWithMatchingRentersSearcher.cs" />
     <Compile Include="Contacts\Processsors\ContactCollectionConsultantProcessor.cs" />
     <Compile Include="Contacts\Processsors\ContactCollectionCompanyInfoProcessor.cs" />
     <Compile Include="Contacts\Processsors\ContactCollectionParentContactProcessor.cs" />
     <Compile Include="Contacts\Processsors\IContactCollectionCompanyInfoProcessor.cs" />
     <Compile Include="Contacts\Processsors\IContactCollectionConsultantProcessor.cs" />
     <Compile Include="Contacts\Processsors\IContactCollectionParentContactProcessor.cs" />
+    <Compile Include="Contacts\Searchers\MatchingRentersByAgentSearcher.cs" />
+    <Compile Include="Contacts\Searchers\MatchingResidentialBuyersSearcher.cs" />
+    <Compile Include="Contacts\Searchers\MatchingResidentialBuyersByIdsSearcher.cs" />
     <Compile Include="Deals\IDealsBL.cs" />
     <Compile Include="Deals\DealsBL.cs" />
     <Compile Include="Deals\DealsMapperProfile.cs" />
@@ -217,6 +242,8 @@
       <DesignTime>True</DesignTime>
       <DependentUpon>Reference.svcmap</DependentUpon>
     </Compile>
+    <Compile Include="Tags\AppUserTagsSearcher.cs" />
+    <Compile Include="Tags\IAppUserTagsSearcher.cs" />
     <Compile Include="Templates\TemplatesMapperProfile.cs" />
     <Compile Include="Templates\TemplatesBL.cs" />
     <Compile Include="Templates\ITemplatesBL.cs" />
@@ -323,10 +350,6 @@
     <ProjectReference Include="..\Gabriels.CRM.DataAccessLayerContracts\Gabriels.CRM.DataAccessLayerContracts.csproj">
       <Project>{D76E50A8-65AE-4E80-8869-357893D47399}</Project>
       <Name>Gabriels.CRM.DataAccessLayerContracts</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\Gabriels.CRM.DataAccessLayer\Gabriels.CRM.DataAccessLayer.csproj">
-      <Project>{4FF7FCD2-E3DE-4461-B1ED-541E651443DD}</Project>
-      <Name>Gabriels.CRM.DataAccessLayer</Name>
     </ProjectReference>
     <ProjectReference Include="..\LeadCore\LeadCore.csproj">
       <Project>{9a1b8d88-8745-4068-bd1d-bc2c486a6ed2}</Project>

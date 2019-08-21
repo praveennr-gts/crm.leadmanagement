@@ -72,6 +72,11 @@ BEGIN
 		END
 	END
 
+	IF ISNULL(@IdContact,0)<=0
+	Select @IdContact=IdContact
+	From Lead WITH(NOLOCK)
+	Where IdLead=@IdLead
+
 	------------------------------------------------------------------------------------------------------
 	-- Update Lead
 	------------------------------------------------------------------------------------------------------
@@ -249,7 +254,7 @@ BEGIN
 						)
 				BEGIN
 					SELECT a.idcontact
-						,a.NAME
+						,a.FirstName+' '+a.LastName as 'Name'
 						,c.email
 						,con.NAME 'Tag'
 					INTO #tempcontact
@@ -276,7 +281,7 @@ BEGIN
 									FOR XML PATH('')
 									), 1, 1, '')
 
-						SELECT @clientname = NAME
+						SELECT @clientname = FirstName+' '+LastName
 						FROM dbo.Contact c
 						WHERE IdContact = @idcontact
 
@@ -339,7 +344,11 @@ BEGIN
 							,''
 							,''
 							,''
-							,0
+							,(
+								SELECT IdEmailProcessStatus
+								FROM Configuration_EmailProcessStatus
+								WHERE [NAME] = 'ReadyToProcess'
+								)
 							,'N'
 							,''
 							,''

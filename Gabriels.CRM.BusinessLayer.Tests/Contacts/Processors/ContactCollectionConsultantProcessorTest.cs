@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.BusinessLayer.Contacts.Processsors;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using Gabriels.CRM.DataAccessLayer.Entities.Account;
@@ -26,7 +27,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts.Processors
 			var processor = new ContactCollectionConsultantProcessor(accountDAL.Object);
 
 			//Act
-			AsyncTestDelegate testDelegate = async () => await processor.ProcessAsync(It.IsAny<IEnumerable<Contact>>());
+			AsyncTestDelegate testDelegate = async () => await processor.ProcessAsync(new List<Contact> { new Contact { IdAppUserConsultant = 1 } });
 
 			//Assert
 			Assert.DoesNotThrowAsync(testDelegate);

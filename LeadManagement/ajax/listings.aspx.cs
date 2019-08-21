@@ -701,7 +701,8 @@ namespace LeadManagement.Includes.ajax
 							{
 								var showingAgent = new Gabriels.CRM.BusinessLayer.Entities.Contacts.Contact();
 								// showingAgent.IdContactGroup = 1;
-								showingAgent.Name = ActionParameters.GetString("Name");
+								showingAgent.FirstName = ActionParameters.GetString("FirstName");
+								showingAgent.LastName = ActionParameters.GetString("LastName");
 								showingAgent.Emails = new List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactEmail> { new Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactEmail { Email = ActionParameters.GetString("Email"), Primary = true} };
 								showingAgent.Phones = new List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactPhone> { new Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactPhone { Phone = ActionParameters.GetString("Phone"), Primary = true } };
 								showingAgent.Company = new Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactCompany { Name = ActionParameters.GetString("Company") };
@@ -761,17 +762,18 @@ namespace LeadManagement.Includes.ajax
 								{
 									//create a new contact first and pass the id of a new contact 
 									var showingAgent = new Gabriels.CRM.BusinessLayer.Entities.Contacts.Contact();
-									// showingAgent.IdContactGroup = 1;
-									var showingAgentContactType =
-										new ContactType
-										{
-											IdContactType =
-												(int) ContactTypes.ShowingAgent
-										};
+                                    // showingAgent.IdContactGroup = 1;
+								    var showingAgentContactType =
+								        new ContactType
+								        {
+								            IdContactType =
+								                (int) ContactTypeIds.ShowingAgent
+								        };
 
-									showingAgent.ContactTypes = new List<ContactType> { showingAgentContactType };
+								    showingAgent.ContactTypes = new List<ContactType> { showingAgentContactType };
 
-									showingAgent.Name = ActionParameters.GetString("Name");
+									showingAgent.FirstName = ActionParameters.GetString("FirstName");
+									showingAgent.LastName = ActionParameters.GetString("LastName");
 									showingAgent.Emails = new List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactEmail> { new Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactEmail { Email = ActionParameters.GetString("Email"), Primary = true } };
 									showingAgent.Phones = new List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactPhone> { new Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactPhone { Phone = ActionParameters.GetString("Phone"), Primary = true } };
 									showingAgent.Company = new Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactCompany { Name = ActionParameters.GetString("Company") };
@@ -938,7 +940,7 @@ namespace LeadManagement.Includes.ajax
 
 					case PageAction.GetShowingAgents:
 						{
-							var showingAgents = (await ContactsBL.GetShowingAgentsAsync()).ToList().OrderBy(contact => contact.Name).ToList();
+							var showingAgents = (await ContactsBL.GetShowingAgentsAsync()).ToList().OrderBy(contact => contact.FirstName).ToList();
 
 							returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { contacts = showingAgents }, Message = "", Status = true });
 							break;
@@ -1314,28 +1316,6 @@ namespace LeadManagement.Includes.ajax
 
 					#endregion
 
-					#region GetRecommendedListings
-
-					case PageAction.GetRecommendedListings:
-						{
-							if (!String.IsNullOrEmpty(ActionParameters.GetString("RecommendedLeadToken")))
-							{
-								List<RecommendedListing> recommendedListings =
-									ListingController.GetRecommendedListings(ActionParameters.GetString("RecommendedLeadToken"));
-
-								result = new ProcessActionResult
-								{
-									Status = (recommendedListings != null),
-									Data = new { recommendedListings = recommendedListings }
-								};
-								returnValue = LeadManagementHelper.Serialize(result);
-							}
-
-							break;
-						}
-
-					#endregion
-
 					#region EnhanceListing
 
 					case PageAction.EnhanceListing:
@@ -1362,60 +1342,6 @@ namespace LeadManagement.Includes.ajax
 						}
 
 					#endregion
-
-					#region SubmitListingDocumentForReview
-
-					case PageAction.SubmitListingDocumentForReview:
-						{
-							int id = ActionParameters.GetInt("IdDocument");
-
-							if (id > 0)
-							{
-								status = ListingDocumentController.SubmitListingDocumentForReview(id);
-
-								result = new ProcessActionResult
-								{
-									Status = status,
-									Message =
-										status ? "Success submitting listing document for review" : "Error submitting listing document for review"
-								};
-								returnValue = LeadManagementHelper.Serialize(result);
-							}
-
-							break;
-						}
-
-					#endregion
-
-					#region UpdateListingDocumentPrintApprovalStatus
-
-					case PageAction.UpdateListingDocumentPrintApprovalStatus:
-						{
-							int id = ActionParameters.GetInt("IdDocument");
-							int idAppUser = ActionParameters.GetInt("IdAppUser");
-							int printApprovalStatus = ActionParameters.GetInt("PrintApprovalStatus");
-
-
-							if (id > 0)
-							{
-								status = ListingDocumentController.UpdateListingDocumentPrintApprovalStatus(idAppUser, id, printApprovalStatus);
-
-								result = new ProcessActionResult
-								{
-									Status = status,
-									Message =
-										status
-											? "Success updating approval status of listing document"
-											: "Error updating approval status of listing document"
-								};
-								returnValue = LeadManagementHelper.Serialize(result);
-							}
-
-							break;
-						}
-
-					#endregion
-
 
 					#region GetMarketPulseData
 					case PageAction.GetMarketPulseData:

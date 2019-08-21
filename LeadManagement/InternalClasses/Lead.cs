@@ -73,8 +73,6 @@ namespace Gabriels.CRM.LeadManagement
         public CalendarEvent[] CalendarEvents { get; set; }
         public string LeadTypeName { get; set; }       
         public string LeadRoutingVerificationCode { get; set; }
-        public string RecommendedLeadToken { get; set; }
-
         public string Flag { get; set; }
         public string Comments { get; set; }
         public int LeadStatus { get; set; }
@@ -134,7 +132,6 @@ namespace Gabriels.CRM.LeadManagement
                     String.Empty;
                     
                 LeadRoutingVerificationCode = (!Record.Table.Columns.Contains("LeadRoutingVerificationCode") || Record["LeadRoutingVerificationCode"] is DBNull) ? "": Convert.ToString(Record["LeadRoutingVerificationCode"]);
-                RecommendedLeadToken = (!Record.Table.Columns.Contains("RecommendedLeadToken") || Record["RecommendedLeadToken"] is DBNull) ? "":Convert.ToString(Record["RecommendedLeadToken"]);
                 IsRegistered = IdUser > 0 ? true : false;
                 if (!IsRegistered)
                 {

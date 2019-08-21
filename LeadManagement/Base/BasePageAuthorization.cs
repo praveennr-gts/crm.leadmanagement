@@ -18,7 +18,6 @@ namespace Gabriels.CRM.LeadManagement
 			{ new Tuple<Type, PageAction>(typeof(DealManager), PageAction.GetLeadDeals), new List<string> { PermissionKey.ViewLead } },
 
 			//Business Documents
-			{ new Tuple<Type, PageAction>(typeof(ListingDocuments), PageAction.AddListingDocument), new List<string> { PermissionKey.UploadDocuments } },
 			{ new Tuple<Type, PageAction>(typeof(ListingDocuments), PageAction.DeleteListingDocument), new List<string> { PermissionKey.DeletePrintListingTemplate } },
 	
 			//Business Reports
@@ -95,8 +94,8 @@ namespace Gabriels.CRM.LeadManagement
 			//Templates
 			{ new Tuple<Type, PageAction>(typeof(PrintOrders), PageAction.ViewAll), new List<string> { PermissionKey.ViewPrintOrder } },
 			{ new Tuple<Type, PageAction>(typeof(Templates), PageAction.Detail), new List<string> { PermissionKey.ViewTemplate } },
-			{ new Tuple<Type, PageAction>(typeof(Templates), PageAction.AddTemplate), new List<string> { PermissionKey.AddEditTemplates } },
-			{ new Tuple<Type, PageAction>(typeof(Templates), PageAction.UpdateTemplate), new List<string> { PermissionKey.AddEditTemplates } },
+			{ new Tuple<Type, PageAction>(typeof(Templates), PageAction.AddTemplate), new List<string> { PermissionKey.AddTemplates } },
+			{ new Tuple<Type, PageAction>(typeof(Templates), PageAction.UpdateTemplate), new List<string> { PermissionKey.EditTemplates } },
 			{ new Tuple<Type, PageAction>(typeof(Templates), PageAction.DeleteTemplate), new List<string> { PermissionKey.DeleteTemplate } },
 		};
 	}

@@ -1,3 +1,4 @@
+
 SET ANSI_NULLS ON
 GO
 
@@ -35,7 +36,6 @@ BEGIN
 	SELECT @IdAgentAppUser = IdAppUser
 	FROM dbo.AppUser WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
-		AND dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @IdAccount
 		AND IdRecord = @IdAgent
 
 	SELECT @IncludeCompanySendOnly = dbo.udf_IsUserAuthorized(@IdAppUser, 'send-email-company-send-only-tag')
@@ -84,6 +84,7 @@ BEGIN
 			)
 	ORDER BY NAME
 END
+
 GO
 
 GRANT EXEC

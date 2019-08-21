@@ -9,9 +9,11 @@ using Newtonsoft.Json.Linq;
 namespace Gabriels.CRM.BusinessLayer.Configuration
 {
 	[Intercept(InterceptorService.Security)]
+	[Intercept(InterceptorService.Caching)]
 	public interface IConfigurationBL
 	{
 		string GetJsonConfiguration(Entities.Configuration.Configuration configuration);
+
 
 		Entities.Configuration.Configuration GetConfiguration(string configuration = "{}",
 			JToken leadType = null,
@@ -30,19 +32,19 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 		bool AllowBrokerAccessAgentContacts(Entities.Configuration.Configuration configuration = null);
 
 		Task<IEnumerable<PropertyType>> GetPropertyTypesAsync();
-		
+
 		Task<IEnumerable<LifeStyle>> GetLifeStylesAsync();
-		
+
 		Task<IEnumerable<Channel>> GetChannelsAsync();
-		
+
 		Task<IEnumerable<ClientCustomerType>> GetClientCustomerTypesAsync(int? idWebsite = null);
-		
+
 		Task<IEnumerable<PropertyDescriptionType>> GetPropertyDescriptionTypesAsync();
-		
+
 		Task<IEnumerable<ContactPurchaseType>> GetPurchaseTypesAsync();
-		
-		Task<IEnumerable<LeadStatus>> GetLeadStatusesAsync(int? idAccountGroup = null, int? idAccount = null);
-		
+
+		Task<IEnumerable<LeadStatus>> GetLeadStatusesAsync(int? idAppUser = null);
+
 		Task<IEnumerable<LeadType>> GetLeadTypesAsync(int? idAccountGroup = null, int? idAccount = null);
 
 		Task<IEnumerable<ContactSecondaryOwnerConfiguration>> GetContactSecondaryOwnerConfigurationInfoAsync();
@@ -50,5 +52,29 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 		Task<FollowUpLeadConfiguration> GetFollowUpLeadConfigurationInfoAsync();
 
 		Task<IEnumerable<PropertyPurpose>> GetPropertyPurposesAsync();
+
+		Task<DashboardWidgetsConfiguration> GetDashboardWidgetsConfigurationAsync(int? idAppUserContext = null);
+
+		Task<WidgetConfiguration> GetLeadSummaryWidgetConfigurationAsync(int idWebsite);
+
+		Task<WidgetConfiguration> GetWidgetsStatsConfigurationAsync(int idWebsite);
+
+		Task<WidgetConfiguration> GetDuplicatedContactsWidgetConfigurationAsync(int idWebsite);
+
+		Task<WidgetConfiguration> GetDuplicatedContactsNotificationWidgetConfigurationAsync(int idWebsite);
+
+		Task<WidgetConfiguration> GetRecentInquiriesWidgetConfigurationAsync(int idWebsite);
+
+		Task<WidgetConfiguration> GetSalesPipelineWidgetConfigurationAsync(int idWebsite);
+
+		Task<WidgetConfiguration> GetCalendarEventsWidgetConfigurationAsync(int idWebsite);
+
+		Task<WidgetConfiguration> GetNewListingsWidgetConfigurationAsync(int idWebsite);
+
+		Task<WidgetConfiguration> GetMarketPulseWidgetConfigurationAsync(int idWebsite);
+
+		Task<WidgetConfiguration> GetNewsWidgetConfigurationAsync(int idWebsite);
+
+		Task<ValidatorConfiguration> GetValidatorConfigurationAsync(int idWebsite);
 	}
 }

@@ -64,7 +64,7 @@ namespace LeadManagement.Includes.ajax
 								actionResult = new ProcessActionResult
 								{
 									Status = true,
-                                    Message = "Success deleting listing document"
+									Message = "Success deleting listing document"
 								};
 							}
 							else
@@ -72,7 +72,7 @@ namespace LeadManagement.Includes.ajax
 								actionResult = new ProcessActionResult
 								{
 									Status = false,
-                                    Message = "Error deleting listing document"
+									Message = "Error deleting listing document"
 								};
 							}
 
@@ -179,74 +179,10 @@ namespace LeadManagement.Includes.ajax
 							break;
 						}
 					#endregion
-					#region AddListingDocument, AddApprovalTaskPrint, UpdateApprovalTaskPrint
+					#region AddListingDocument, AddApprovalTaskPrint
 					case PageAction.AddListingDocument:
-					case PageAction.AddApprovalTaskPrint:
-					case PageAction.UpdateApprovalTaskPrint:
 						{
-							var addApprovalTaskPrint = Action == PageAction.AddApprovalTaskPrint
-													   || (Action == PageAction.AddListingDocument
-														   && FeatureConfiguration.IsFeatureEnabled("enableApprovalQueue"));
-
-							var updateApprovalTaskPrint = Action == PageAction.UpdateApprovalTaskPrint
-														  || (Action == PageAction.AddListingDocument
-															  && FeatureConfiguration.IsFeatureEnabled("enableApprovalQueue")
-															  && ActionParameters.Exists("idtask") && ActionParameters.GetInt("idtask") > 0);
-
-							if (addApprovalTaskPrint)
-							{
-								int idTask = ProjectTaskController.AddApprovalTaskPrint(ActionParameters.GetString("IdListing"),
-									ActionParameters.GetString("OrderTitle"),
-									ActionParameters.GetString("OrderDescription"),
-									ActionParameters.GetString("FileType"),
-									ActionParameters.GetInt("NumberOfPages"),
-									ActionParameters.GetString("DueDate"),
-									ActionParameters.GetString("IdDocumentTemplate"),
-									ActionParameters.GetInt("IdDocumentType"),
-									ActionParameters.GetString("DocumentName"),
-									ActionParameters.GetString("DocumentContent"),
-									ActionParameters.GetString("DocumentMetaData"),
-									ActionParameters.GetString("Address"));
-
-								if (idTask > 0)
-								{
-									status = true;
-								}
-
-								actionResult = new ProcessActionResult
-								{
-									Status = status,
-									Message =
-										status ? "New approval request is added in approval queue" : "Error adding new approval request",
-									Data = new { idTask }
-								};
-
-							}
-							else if (updateApprovalTaskPrint)
-							{
-								status = ProjectTaskController.UpdateApprovalTaskPrint(ActionParameters.GetInt("IdTask"),
-									ActionParameters.GetString("IdListing"),
-									ActionParameters.GetString("OrderTitle"),
-									ActionParameters.GetString("OrderDescription"),
-									ActionParameters.GetString("FileType"),
-									ActionParameters.GetInt("NumberOfPages"),
-									ActionParameters.GetString("DueDate"),
-									ActionParameters.GetString("IdDocumentTemplate"),
-									ActionParameters.GetInt("IdDocumentType"),
-									ActionParameters.GetString("DocumentName"),
-									ActionParameters.GetString("DocumentContent"),
-									ActionParameters.GetString("DocumentMetaData"),
-									ActionParameters.GetString("Address"));
-
-								actionResult = new ProcessActionResult
-								{
-									Status = status,
-									Message = status ? "Approval request is updated " : "Error updating approval request"
-								};
-							}
-							else if (Action == PageAction.AddListingDocument)
-							{
-								var idlistingdocument = ListingDocumentController.AddListingDocument(
+							var idlistingdocument = ListingDocumentController.AddListingDocument(
 									ActionParameters.GetString("IdListing"),
 									ActionParameters.GetString("IdDocumentTemplate"),
 									ActionParameters.GetInt("IdDocumentType"),
@@ -254,18 +190,44 @@ namespace LeadManagement.Includes.ajax
 									ActionParameters.GetString("DocumentContent"),
 									ActionParameters.GetString("DocumentMetaData"));
 
-								if (idlistingdocument > 0)
-								{
-									status = true;
-								}
-
-								actionResult = new ProcessActionResult
-								{
-									Status = status,
-									Message = status ? "New listing document is added" : "Error adding new listing document",
-									Data = new { IdDocument = idlistingdocument }
-								};
+							if (idlistingdocument > 0)
+							{
+								status = true;
 							}
+
+							actionResult = new ProcessActionResult
+							{
+								Status = status,
+								Message = status ? "New listing document is added" : "Error adding new listing document",
+								Data = new { IdDocument = idlistingdocument }
+							};
+
+							returnValue = LeadManagementHelper.Serialize(actionResult);
+							break;
+						}
+					case PageAction.AddApprovalTaskPrint:
+						{
+							int idTask = ProjectTaskController.AddApprovalTaskPrint(
+								ActionParameters.GetString("IdPrintDocument"),
+								ActionParameters.GetString("OrderTitle"),
+								ActionParameters.GetString("OrderDescription"),
+								ActionParameters.GetString("FileType"),
+								ActionParameters.GetInt("NumberOfPages"),
+								ActionParameters.GetString("DueDate"),
+								ActionParameters.GetString("Address"));
+
+							if (idTask > 0)
+							{
+								status = true;
+							}
+
+							actionResult = new ProcessActionResult
+							{
+								Status = status,
+								Message =
+									status ? "New approval request is added in approval queue" : "Error adding new approval request",
+								Data = new { idTask }
+							};
 
 							returnValue = LeadManagementHelper.Serialize(actionResult);
 							break;
@@ -296,7 +258,7 @@ namespace LeadManagement.Includes.ajax
 							break;
 						}
 
-					#endregion
+						#endregion
 
 				}
 

@@ -22,6 +22,18 @@ namespace LeadManagement.ajax
 		private const string GetFollowUpLeadConfigurationAction = "GetFollowUpLeadConfiguration";
 		private const string GetLeadStatusesAction = "GetLeadStatuses";
 		private const string GetPropertyPurposes = "GetPropertyPurposes";
+		private const string GetDashboardWidgetsConfiguration = "GetDashboardWidgetsConfiguration";
+		private const string GetLeadSummaryConfiguration = "GetLeadSummaryConfiguration";
+		private const string GetWidgetsStatsConfiguration = "GetWidgetsStatsConfiguration";
+		private const string GetDuplicatedContactsWidgetConfiguration = "GetDuplicatedContactsWidgetConfiguration";
+		private const string GetDuplicatedContactsNotificationWidgetConfiguration = "GetDuplicatedContactsNotificationWidgetConfiguration";
+		private const string GetRecentInquiriesWidgetConfiguration = "GetRecentInquiriesWidgetConfiguration";
+		private const string GetSalesPipelineWidgetConfiguration = "GetSalesPipelineWidgetConfiguration";
+		private const string GetCalendarEventsWidgetConfiguration = "GetCalendarEventsWidgetConfiguration";
+		private const string GetNewListingsWidgetConfiguration = "GetNewListingsWidgetConfiguration";
+		private const string GetMarketPulseWidgetConfiguration = "GetMarketPulseWidgetConfiguration";
+		private const string GetNewsWidgetConfiguration = "GetNewsWidgetConfiguration";
+		private const string GetValidatorConfiguration = "GetValidatorConfiguration";
 
 		public IConfigurationBL ConfigurationBL { get; set; }
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
@@ -90,7 +102,7 @@ namespace LeadManagement.ajax
 				case GeLeadStatusesAction:
 					{
 						var result = ShouldMockData ? Builder<LeadStatus>.CreateListOfSize(2).Build()
-															: await ConfigurationBL.GetLeadStatusesAsync(user.IdAccountGroup, user.IdAccount);
+															: await ConfigurationBL.GetLeadStatusesAsync(user.IdAppUser);
 
 						return new ProcessActionResult
 						{
@@ -135,6 +147,161 @@ namespace LeadManagement.ajax
 							Data = new
 							{
 								propertyPurposes = await ConfigurationBL.GetPropertyPurposesAsync()
+							}
+						};
+					}
+				case GetDashboardWidgetsConfiguration:
+					{
+						var result = ShouldMockData ? Builder<DashboardWidgetsConfiguration>.CreateNew().Build()
+															: await ConfigurationBL.GetDashboardWidgetsConfigurationAsync(user.CurrentContext.IdAppUserContext);
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new
+							{
+								configuration = result
+							}
+						};
+					}
+				case GetLeadSummaryConfiguration:
+					{
+						var result = ShouldMockData ? Builder<WidgetConfiguration>.CreateNew().Build()
+															: await ConfigurationBL.GetLeadSummaryWidgetConfigurationAsync(user.Website.IdWebsite);
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new
+							{
+								configuration = result
+							}
+						};
+					}
+				case GetWidgetsStatsConfiguration:
+					{
+						var result = ShouldMockData ? Builder<WidgetConfiguration>.CreateNew().Build()
+													: await ConfigurationBL.GetWidgetsStatsConfigurationAsync(user.Website.IdWebsite);
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new
+							{
+								configuration = result
+							}
+						};
+					}
+				case GetDuplicatedContactsWidgetConfiguration:
+					{
+						var result = ShouldMockData ? Builder<WidgetConfiguration>.CreateNew().Build()
+													: await ConfigurationBL.GetDuplicatedContactsWidgetConfigurationAsync(user.Website.IdWebsite);
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new
+							{
+								configuration = result
+							}
+						};
+					}
+				case GetDuplicatedContactsNotificationWidgetConfiguration:
+					{
+						var result = ShouldMockData ? Builder<WidgetConfiguration>.CreateNew().Build()
+															: await ConfigurationBL.GetDuplicatedContactsNotificationWidgetConfigurationAsync(user.Website.IdWebsite);
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new
+							{
+								configuration = result
+							}
+						};
+					}
+				case GetRecentInquiriesWidgetConfiguration:
+					{
+						var result = ShouldMockData ? Builder<WidgetConfiguration>.CreateNew().Build()
+															: await ConfigurationBL.GetRecentInquiriesWidgetConfigurationAsync(user.Website.IdWebsite);
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new
+							{
+								configuration = result
+							}
+						};
+					}
+				case GetSalesPipelineWidgetConfiguration:
+					{
+						var result = ShouldMockData ? Builder<WidgetConfiguration>.CreateNew().Build()
+															: await ConfigurationBL.GetSalesPipelineWidgetConfigurationAsync(user.Website.IdWebsite);
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new
+							{
+								configuration = result
+							}
+						};
+					}
+				case GetCalendarEventsWidgetConfiguration:
+					{
+						var result = ShouldMockData ? Builder<WidgetConfiguration>.CreateNew().Build()
+															: await ConfigurationBL.GetCalendarEventsWidgetConfigurationAsync(user.Website.IdWebsite);
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new
+							{
+								configuration = result
+							}
+						};
+					}
+				case GetNewListingsWidgetConfiguration:
+					{
+						var result = ShouldMockData ? Builder<WidgetConfiguration>.CreateNew().Build()
+															: await ConfigurationBL.GetNewListingsWidgetConfigurationAsync(user.Website.IdWebsite);
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new
+							{
+								configuration = result
+							}
+						};
+					}
+				case GetMarketPulseWidgetConfiguration:
+					{
+						var result = ShouldMockData ? Builder<WidgetConfiguration>.CreateNew().Build()
+															: await ConfigurationBL.GetMarketPulseWidgetConfigurationAsync(user.Website.IdWebsite);
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new
+							{
+								configuration = result
+							}
+						};
+					}
+				case GetNewsWidgetConfiguration:
+					{
+						var result = ShouldMockData ? Builder<WidgetConfiguration>.CreateNew().Build()
+															: await ConfigurationBL.GetNewsWidgetConfigurationAsync(user.Website.IdWebsite);
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new
+							{
+								configuration = result
+							}
+						};
+					}
+				case GetValidatorConfiguration:
+					{
+						var result = await ConfigurationBL.GetValidatorConfigurationAsync(user.Website.IdWebsite);
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new
+							{
+								configuration = result
 							}
 						};
 					}

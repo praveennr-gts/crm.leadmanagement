@@ -17,7 +17,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_ConvertMyPortfolioUserToLead] ---397557,493,495,
 AS
 BEGIN
 	--06/22/15: CLM-1221 - Dedup against IdAccountGroup, IdAccount & Email. If any Leads exists, update all Leads that matches
-	BEGIN TRAN
+	BEGIN TRANSACTION
 
 	--------------------------------------------------------------------------------------------------
 	-- Temp Variables
@@ -43,6 +43,9 @@ BEGIN
 		,@IdCampaign INT
 		,@AuthenticationToken VARCHAR(500)
 		,@IdTag INT
+		,@ListIdAgentUpdate NVARCHAR(50)
+		,@FirstName NVARCHAR(100)
+		,@LastName NVARCHAR(100)
 
 	--------------------------------------------------------------------------------------------------
 	-- Get Portfolio Details
@@ -53,6 +56,25 @@ BEGIN
 		,@IdAgent = ISNULL(IdAgent, '')
 	FROM dbo.Cache_MyPortfolio
 	WHERE IdUser = @IdUser
+	
+	SET @FirstName = left(@Name, len(@Name)-CHARINDEX(' ', REVERSE(@Name))) 
+	SET @LastName = substring(@Name, len(@Name)-CHARINDEX(' ', REVERSE(@Name))+1, len(@Name))
+	
+	--------------------------------------------------------------------------------------------------
+	-- Get IdAccount for Without Primary Account
+	---------------------------------------------------------------------------------------------------
+	IF (
+			@IdAccount = 0
+			AND ISNULL(@IdAgent, '') <> ''
+			)
+	BEGIN
+		SET @IdAccount = (
+				SELECT IdAccount
+				FROM Cache_Agent
+				WHERE IdWebsite = @IdWebsite
+					AND IdAgent = @IdAgent
+				)
+	END
 
 	--------------------------------------------------------------------------------------------------
 	-- Check For Existing Lead
@@ -66,6 +88,14 @@ BEGIN
 	WHERE ct.IdAccount = @IdAccount
 		AND ct.IdAccountGroup = @IdAccountGroup
 		AND ISNULL(ce.Email, '') = @Email
+
+	IF @IdWebsite = 479
+	BEGIN
+		SELECT @ListIdAgentUpdate = IdAgent
+		FROM Cache_Agent
+		WHERE IdWebsite = @IdWebsite
+			AND AgentEmail = 'mangelesmontero@listsir.com'
+	END
 
 	--------------------------------------------------------------------------------------------------
 	-- Lead Doesn't Exist - Create Lead
@@ -87,21 +117,26 @@ BEGIN
 			IdAgent
 			,IdAccount
 			,IdAccountGroup
-			,NAME
+			,FirstName
+			,LastName
 			,DateCreated
 			,Active
 			)
-		VALUES (
-			ISNULL(@IdAgent, '')
+		SELECT CASE 
+				WHEN @IdWebsite = 479
+					THEN ISNULL(@ListIdAgentUpdate, @IdAgent)
+				ELSE ISNULL(@IdAgent, '')
+				END
 			,@IdAccount
 			,-- IdAccount - int
 			@IdAccountGroup
 			,-- IdAccountGroup - int
-			ISNULL(@Name, '')
+			ISNULL(@FirstName, ''),
+			ISNULL(@LastName, '')
+
 			,-- Name - nvarchar(100)
 			GETDATE()
 			,1
-			)
 
 		SET @IdContact = SCOPE_IDENTITY()
 
@@ -233,12 +268,13 @@ BEGIN
 			,'Automated My Portfolio User Converted to Lead'
 			,getdate()
 
-		INSERT INTO ContactTypes (
-			IdContact
-			,IdContactType
-			)
-		SELECT @IdContact
-			,5
+		IF @IdWebsite <> 479
+			INSERT INTO ContactTypes (
+				IdContact
+				,IdContactType
+				)
+			SELECT @IdContact
+				,5
 
 		IF @IdNotificationPreference & 2 > 0
 			AND @IdAccountGroup NOT IN (
@@ -260,7 +296,11 @@ BEGIN
 				,NULL
 				,NULL
 				,'Automated My Portfolio User Conversion.'
-				,0
+				,(
+					SELECT IdEmailProcessStatus
+					FROM Configuration_EmailProcessStatus
+					WHERE [NAME] = 'ReadyToProcess'
+					)
 				)
 
 			DECLARE @IdNotificationEmail INT = SCOPE_IDENTITY();
@@ -500,10 +540,21 @@ BEGIN
 			)
 	END
 
-	COMMIT TRAN
+	INSERT INTO ContactChangeLogs (
+		IdContact
+		,[Action]
+		,[IsProcessed]
+		,[Source]
+		)
+	SELECT @IdContact
+		,'insert'
+		,0
+		,'usp_CRM_ConvertMyPortfolioUserToLead'
+
+	COMMIT TRANSACTION
 END
 GO
 
 GRANT EXEC
-	ON [dbo].usp_CRM_GetContactsWithFilter
+	ON [dbo].usp_CRM_ConvertMyPortfolioUserToLead
 	TO [crm]

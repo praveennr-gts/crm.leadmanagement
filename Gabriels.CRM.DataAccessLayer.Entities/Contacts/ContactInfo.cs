@@ -25,7 +25,8 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Contacts
 		public int IdAccountGroup { get; set; }
 		public string IdAgent { get; set; }
 		public string AgentName { get; set; }
-		public string Name { get; set; }
+		public string FirstName { get; set; }
+		public string LastName { get; set; }
 		public string Consultant { get; set; }
 		public string Title { get; set; }
 		public string Type { get; set; }
@@ -72,7 +73,6 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Contacts
 		public int ListingSearchesCount { get; set; }
 		public string LeadTypeName { get; set; }
 		public string LeadRoutingVerificationCode { get; set; }
-		public string RecommendedLeadToken { get; set; }
 		public string Flag { get; set; }
 		public string Comments { get; set; }
 		public int? IdLeadStatus { get; set; }

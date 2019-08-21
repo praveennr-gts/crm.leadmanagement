@@ -1,10 +1,10 @@
 ﻿using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.DataAccessLayer.Contacts.Metas;
+using Gabriels.CRM.DataAccessLayer.Entities.Contacts.Constants;
 using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts.Getters;
 using Nest;
-using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -28,7 +28,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 
 			var searchTermFilter = _contactSearchFilterProvider.GetSearchTermFilter(searchTerm);
 
-			var customerFilter = _contactSearchFilterProvider.GetContactsTypesFilter(new List<string> { ContactTypes.Customer });
+			var customerFilter = _contactSearchFilterProvider.GetContactsTypesFilter(new List<string> { ContactTypeKeys.Customer });
 
 			var queryContainer = accountFilter && searchTermFilter && customerFilter;
 
@@ -37,7 +37,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 											.Includes(i => i
 												.Fields(
 													f => f.Id,
-													f => f.Name,
+													f => f.FirstName,
+													f => f.LastName,
 													f => f.Emails,
 													f => f.IdLead,
 													f => f.Types

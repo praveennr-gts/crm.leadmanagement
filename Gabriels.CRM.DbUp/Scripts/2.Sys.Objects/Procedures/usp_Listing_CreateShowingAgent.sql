@@ -24,11 +24,20 @@ BEGIN
 	--------------------------------------
 	
 	DECLARE @IdContact INT
+	,@FirstName VARCHAR(200)
+	,@LastName VARCHAR(200)
+
+	IF ISNULL(@Name,'')<>''
+		Begin
+		SET @FirstName = left(@Name, len(@Name)-CHARINDEX(' ', REVERSE(@Name))) 
+		SET @LastName = substring(@Name, len(@Name)-CHARINDEX(' ', REVERSE(@Name))+1, len(@Name))
+		End
+
 
 	
 	INSERT INTO dbo.Contact
 	(
-		IdParentContact, IdAgent, IdAccount, IdAccountGroup, Name, Email, Phone,
+		IdParentContact, IdAgent, IdAccount, IdAccountGroup, FirstName, LastName, Email, Phone,
 		ExtraInfo, DateCreated, Active
 	)
 	VALUES 
@@ -37,7 +46,8 @@ BEGIN
 		'',
 		@IdAccount,
 		@IdAccountGroup,
-		ISNULL(@Name,''),
+		ISNULL(@FirstName,''),
+		ISNULL(@LastName,''),
 		ISNULL(@Email,''),
 		ISNULL(@Phone,''),
 		@ExtraInfo,				-- ExtraInfo - varchar(max)

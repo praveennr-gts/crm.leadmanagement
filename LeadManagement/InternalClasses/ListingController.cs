@@ -920,10 +920,7 @@ namespace Gabriels.CRM.LeadManagement
 
 			if (ShowExclusive)
 			{
-				if (currentUser.RecordType == RecordType.Agent || 
-				currentUser.RecordType == RecordType.Consultant ||
-				currentUser.RecordType == RecordType.Manager ||
-				currentUser.RecordType == RecordType.TeamMember)
+				if (currentUser.RecordType == RecordType.Agent)
 				{
 					IdOffice = IdAccount.ToString();
 				}
@@ -1337,56 +1334,7 @@ namespace Gabriels.CRM.LeadManagement
 				return JsonConvert.SerializeXmlNode(doc); 
 			
 		}
-		public static List<RecommendedListing> GetRecommendedListings(string RecommendedLeadToken)
-		{
-			var currentUser = AuthenticationManager.CurrentUser;
-			Website Website = currentUser.Website;
-			List<Listing> result = new List<Listing>();
-			List<string> Ids = new List<string>();
-			List<RecommendedListing> recommendedListings = new List<RecommendedListing>();
-			try
-			{
-				SqlParameter[] parameters = new SqlParameter[]
-											{
-												new SqlParameter("@RecommendedLeadToken", RecommendedLeadToken )
-											};
-
-				DataSet listings = DbHelperSQL.RunProcedure("usp_CRM_GetRecommendedListings", parameters, "recommendedlistings");
-
-				if (listings != null && listings.Tables.Count > 0 && listings.Tables[0].Rows.Count > 0)
-				{
-					recommendedListings.AddRange(from DataRow record in listings.Tables[0].Rows
-												 select new RecommendedListing(record));
-					Ids.AddRange(from DataRow record in listings.Tables[0].Rows select Convert.ToString(record["IdListing"]));
-					result = GetListingsByIds(String.Join(",", Ids), Website, PipelineType.ExpiredListings);
-					foreach(RecommendedListing L in recommendedListings)
-					{
-						Listing listingdata = result.FirstOrDefault(R => R.IdListing == L.IdListing);
-						
-						if(listingdata!=null)
-						{
-							L.ListingAddress = listingdata.AddressDisplay;
-							L.PropertyThumbnail = listingdata.PropertyThumbnail;
-							L.Expired = listingdata.Expired;
-						}
-						else
-						{
-							L.IdListing = null;
-						}
-					}
-					recommendedListings.RemoveAll(X => X.IdListing == null);
-				}
-				return recommendedListings;
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(
-					new CRMException(String.Format("ListingController GetRecommendedListings {0}", RecommendedLeadToken), ex));
-			   
-			}
-			return null;
-		}
-
+		
 		public static bool UpdateListingNote(int IdNote, string Note, string IdAgent)
 		{
 			try

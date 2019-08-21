@@ -23,6 +23,7 @@
     <DefineConstants>DEBUG;TRACE</DefineConstants>
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
+    <GenerateSerializationAssemblies>Off</GenerateSerializationAssemblies>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
     <DebugType>pdbonly</DebugType>
@@ -68,6 +69,7 @@
   <ItemGroup>
     <Compile Include="Account\Agent.cs" />
     <Compile Include="Account\ApplicationUser.cs" />
+    <Compile Include="Account\DERegion.cs" />
     <Compile Include="Account\RentalsPipeline.cs" />
     <Compile Include="Account\SalesPipeline.cs" />
     <Compile Include="Base\IKey.cs" />
@@ -80,9 +82,14 @@
     <Compile Include="Common\IntValue.cs" />
     <Compile Include="Common\StringValue.cs" />
     <Compile Include="Common\TypeValue.cs" />
+    <Compile Include="Configuration\ConfigurationFeature.cs" />
     <Compile Include="Configuration\ContactSecondaryOwnerConfiguration.cs" />
+    <Compile Include="Configuration\DashboardWidgetConfig.cs" />
+    <Compile Include="Configuration\DashboardWidgetsConfiguration.cs" />
     <Compile Include="Configuration\FollowUpLeadConfiguration.cs" />
     <Compile Include="Configuration\PropertyPurpose.cs" />
+    <Compile Include="Configuration\ValidatorConfiguration.cs" />
+    <Compile Include="Configuration\WidgetConfiguration.cs" />
     <Compile Include="Contacts\ActivityQuestion.cs" />
     <Compile Include="Contacts\ActivityTypeQuestionAnswer.cs" />
     <Compile Include="Contacts\AgentMatchingRenters.cs" />
@@ -92,8 +99,11 @@
     <Compile Include="Contacts\ContactConsultant.cs" />
     <Compile Include="Contacts\ContactFollowUp.cs" />
     <Compile Include="Contacts\ContactPurchaseType.cs" />
+    <Compile Include="Contacts\ContactValidator.cs" />
+    <Compile Include="Contacts\ContactTagResult.cs" />
     <Compile Include="Contacts\ETeamMember.cs" />
     <Compile Include="Contacts\ExternalSync.cs" />
+    <Compile Include="Contacts\FieldValidator.cs" />
     <Compile Include="Contacts\LaunchStatus.cs" />
     <Compile Include="Contacts\LandlordPreference.cs" />
     <Compile Include="Contacts\LeadStatus.cs" />
@@ -101,9 +111,12 @@
     <Compile Include="Contacts\LeadType.cs" />
     <Compile Include="Contacts\RenterPreference.cs" />
     <Compile Include="Contacts\SecondaryOwner.cs" />
+    <Compile Include="Contacts\SecondaryOwnerAssignmentType.cs" />
     <Compile Include="Contacts\SellerPreference.cs" />
     <Compile Include="Contacts\UploadedProtectedFile.cs" />
     <Compile Include="Contacts\ContactTag.cs" />
+    <Compile Include="Contacts\Validator.cs" />
+    <Compile Include="Contacts\WidgetsStats.cs" />
     <Compile Include="DataMiddleware\ConnectionDetails.cs" />
     <Compile Include="Deals\DealStatus.cs" />
     <Compile Include="Deals\DealType.cs" />

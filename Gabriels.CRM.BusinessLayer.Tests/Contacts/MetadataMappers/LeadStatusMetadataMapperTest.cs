@@ -20,7 +20,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts.MetadataMappers
 			//Arrange
 			var configurationBL = new Mock<IConfigurationBL>();
 
-			configurationBL.Setup(bl => bl.GetLeadStatusesAsync(It.IsAny<int?>(), It.IsAny<int?>()))
+			configurationBL.Setup(bl => bl.GetLeadStatusesAsync(It.IsAny<int?>()))
 				.Returns(Task.FromResult(_collection));
 
 			var mapper = new LeadStatusMetadataMapper(configurationBL.Object);
@@ -38,7 +38,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts.MetadataMappers
 			//Arrange
 			var configurationBL = new Mock<IConfigurationBL>();
 
-			configurationBL.Setup(bl => bl.GetLeadStatusesAsync(It.IsAny<int?>(), It.IsAny<int?>()))
+			configurationBL.Setup(bl => bl.GetLeadStatusesAsync(It.IsAny<int?>()))
 				.Returns(Task.FromResult(_collection));
 
 			var mapper = new LeadStatusMetadataMapper(configurationBL.Object);
@@ -56,7 +56,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts.MetadataMappers
 			//Arrange
 			var configurationBL = new Mock<IConfigurationBL>();
 
-			configurationBL.Setup(bl => bl.GetLeadStatusesAsync(It.IsAny<int?>(), It.IsAny<int?>()))
+			configurationBL.Setup(bl => bl.GetLeadStatusesAsync(It.IsAny<int?>()))
 				.Returns(Task.FromResult(_collection));
 
 			var mapper = new LeadStatusMetadataMapper(configurationBL.Object);
@@ -74,7 +74,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts.MetadataMappers
 			//Arrange
 			var configurationBL = new Mock<IConfigurationBL>();
 
-			configurationBL.Setup(bl => bl.GetLeadStatusesAsync(It.IsAny<int?>(), It.IsAny<int?>()))
+			configurationBL.Setup(bl => bl.GetLeadStatusesAsync(It.IsAny<int?>()))
 				.Returns(Task.FromResult(_collection));
 
 			var mapper = new LeadStatusMetadataMapper(configurationBL.Object);
