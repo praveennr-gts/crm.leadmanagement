@@ -44,7 +44,7 @@ namespace Gabriels.CRM.DataAccessLayer.Deals
 			bool? orderAscending, int? dealStatus, int? channel, DateTime? startDate, DateTime? endDate,
 			IEnumerable<ContactTypeInfo> contactTypes)
 		{
-			var result = await QueryMultipleAsync<DealInfo, int>("usp_CRM_GetDeals", new
+			var result = await QueryAsync<DealInfo>("usp_CRM_GetDeals", new
 			{
 
 				EndDate = endDate,
@@ -55,12 +55,13 @@ namespace Gabriels.CRM.DataAccessLayer.Deals
 				IdAppUser = idAppUser,
 				OrderBy = orderBy,
 				SearchTerm = searchTerm,
-				ContactTypes = contactTypes.AsTableValuedParameter(TVPType.ContactType, TVPColumnDefinition.ContactType),
+				ContactType = contactTypes.AsTableValuedParameter(TVPType.ContactType, TVPColumnDefinition.ContactType),
 				RecordsFrom = recordsFrom + 1,
 				RecordsTo = recordsTo
 			});
 
-			return new Tuple<IEnumerable<DealInfo>, int>(result.Item1, result.Item2.FirstOrDefault());
+			
+			return new Tuple<IEnumerable<DealInfo>, int>(result, result.First().TotalResults);
 		}
 	}
 }

@@ -123,14 +123,14 @@ namespace LeadManagement.ajax
 									LeadManagementHelper.Deserialize(ActionParameters.GetString("contactTypes", "[]"),
 										typeof(List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType>));
 
-							var dealsTuple = DealController.GetDeals(recordsFrom, recordsTo, searchTerm, orderBy, orderAscending, dealStatus,
+							var dealsTuple = await DealsBL.GetDealsAsync(recordsFrom, recordsTo, searchTerm, orderBy, orderAscending, dealStatus,
 								channel, startDate, endDate, contactTypes);
 							//populate the names
 							ExceptionLogger.LogException(new CRMException("end getting deals "));
 							ExceptionLogger.LogException(
 								new CRMException("start getting NameAgentBuy, NameAgentList and lead name for each deal"));
 
-							foreach (Deal d in dealsTuple.Item1)
+							foreach (var d in dealsTuple.Item1)
 							{
 								d.NameAgentBuy = "";
 								if (!String.IsNullOrEmpty(d.IdAgentBuy))

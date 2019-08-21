@@ -182,7 +182,7 @@ BEGIN
 		,IdAccount
 		,IdLead
 		,IdListing
-		,AddressDisplay
+		,AddressDisplay as DisplayAddress
 		,ListingPrice
 		,MLSId
 		,ContractPrice

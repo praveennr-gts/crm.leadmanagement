@@ -11,6 +11,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Deals
 	{
 		public int IdDeal { get; set; }
 		public int? IdContact { get; set; }
+		public int? IdLead { get; set; }
 		public int IdAccount { get; set; }
 		public int IdAccountGroup { get; set; }
 		public double ListingPrice { get; set; }
@@ -35,6 +36,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Deals
 		public string PropertyThumbnail { get; set; }
 		public int IdDealStatus { get; set; }
 		public int IdDealType { get; set; }
+		public int TotalResults { get; set; }
 		
 	}
 }

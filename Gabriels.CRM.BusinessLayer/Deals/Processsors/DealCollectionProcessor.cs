@@ -28,7 +28,6 @@ namespace Gabriels.CRM.BusinessLayer.Deals.Processsors
 			_applicationUserProvider = applicationUserProvider;
 			_timeZoneBL = timeZoneBL;
 			_contactsByContactIdsAllFieldsResultGetter = contactsByContactIdsAllFieldsResultGetter;
-			_contactsByContactIdsAllFieldsResultGetter = contactsByContactIdsAllFieldsResultGetter;
 			_contactInfoByContactESInfoGetter = contactInfoByContactESInfoGetter;
 		}
 
