@@ -113,6 +113,7 @@
     <Compile Include="EWS\IEWSDAL.cs" />
     <Compile Include="Files\IFilesDAL.cs" />
     <Compile Include="Help\IConfluenceHelpDAL.cs" />
+    <Compile Include="Listings\IListingsDataDAL.cs" />
     <Compile Include="MassEmail\IMassEmailDAL.cs" />
     <Compile Include="PropertyWebsite\IPropertyWebsiteDAL.cs" />
     <Compile Include="Templates\ITemplatesDAL.cs" />
