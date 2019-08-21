@@ -1066,9 +1066,9 @@ BEGIN
 			INSERT INTO RecordLookup (IdRecord)
 			SELECT CL.IdListing
 			FROM @ContactListings CL
-			LEFT JOIN RecordLookup RL ON CL.IdListing = RL.IdRecord
+			LEFT JOIN RecordLookup RL WITH (NOLOCK) ON CL.IdListing = RL.IdRecord
 			WHERE CL.Action = 'add'
-				AND ISNULL(RL.IdRecord, '') = ''
+				AND RL.IdRecord IS NULL
 
 			INSERT INTO LeadRecordAssociation (
 				IdLead
