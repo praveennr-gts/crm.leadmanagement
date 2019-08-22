@@ -12,7 +12,7 @@ CREATE PROCEDURE usp_Listing_ComingSoon_DeactivatePocketListing @IdPocketListing
 AS
 BEGIN
 	UPDATE Listing_PocketListing
-	SET Active = 'N'
+	SET Active = 0
 	WHERE IdPocketListing = @IdPocketListing
 END
 GO

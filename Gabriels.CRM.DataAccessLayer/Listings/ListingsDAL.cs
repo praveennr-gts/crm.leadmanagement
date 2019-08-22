@@ -92,6 +92,16 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 			return await GetEndecaRecordsAsync(idWebsite, ids, null, PipelineType.ActiveListings);
 		}
 
+		public async Task<IEnumerable<PocketListingInfo>> GetPocketListingsAsync(int idAccount, int idAccountGroup, string idAgent)
+		{
+			return await QueryAsync<PocketListingInfo>("usp_Listing_GetPocketListings", new { IdAccount = idAccount, IdAccountGroup = idAccountGroup, IdAgent = idAgent });
+		}
+
+		public async Task<PocketListingInfo> GetPocketListingByIdAsync(int idAppUserContext, int idListing)
+		{
+			return await QueryFirstOrDefaultAsync<PocketListingInfo>("usp_Listing_GetPocketListingById", new { IdAppUserContext = idAppUserContext, IdListing = idListing });
+		}
+
 		public async Task<int> UpdateCrossMarketingEBlastDateAsync(int idAppUserContext, string idListing, DateTime? date)
 		{
 			return await ExecuteAsync("usp_CRM_UpdateCrossMarketingEBlastDate", new { IdAppUserContext = idAppUserContext, IdListing = idListing, Date = date });

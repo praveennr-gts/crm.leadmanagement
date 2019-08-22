@@ -224,6 +224,9 @@
     <Compile Include="Help\IConfluenceHelpBL.cs" />
     <Compile Include="Help\ITooltipHtmlNodesProvider.cs" />
     <Compile Include="Help\TooltipHtmlNodesProvider.cs" />
+    <Compile Include="Listings\Getters\IPocketListingByPocketListingInfoGetter.cs" />
+    <Compile Include="Listings\Getters\PocketListingByPocketListingInfoGetter.cs" />
+    <Compile Include="Listings\Mappers\PocketListingInfoToPocketListingMapperProfile.cs" />
     <Compile Include="PropertyWebsite\IPropertyWebsiteBL.cs" />
     <Compile Include="PropertyWebsite\PropertyWebsiteBL.cs" />
     <Compile Include="PropertyWebsite\PropertyWebsiteMapperProfile.cs" />

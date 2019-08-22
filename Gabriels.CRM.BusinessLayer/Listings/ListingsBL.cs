@@ -11,6 +11,8 @@ using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.Common.Logging;
 using System.Linq;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BusinessLayer.Listings.Getters;
+using Gabriels.CRM.DataAccessLayer.Entities.Listings;
 
 namespace Gabriels.CRM.BusinessLayer.Listings
 {
@@ -19,12 +21,15 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 		private readonly IListingsDAL _listingsDAL;
 		private readonly ITimeZoneBL _timeZoneBL;
 		private readonly IApplicationUserProvider _applicationUserProvider;
+		private readonly IPocketListingByPocketListingInfoGetter _pocketListingByPocketListingInfoGetter;
 
-		public ListingsBL(IListingsDAL listingsDAL, ITimeZoneBL timeZoneBL, IApplicationUserProvider applicationUserProvider)
+		public ListingsBL(IListingsDAL listingsDAL, ITimeZoneBL timeZoneBL, IApplicationUserProvider applicationUserProvider, IPocketListingByPocketListingInfoGetter pocketListingByPocketListingInfoGetter)
 		{
 			_listingsDAL = listingsDAL;
 			_timeZoneBL = timeZoneBL;
 			_applicationUserProvider = applicationUserProvider;
+			_pocketListingByPocketListingInfoGetter = pocketListingByPocketListingInfoGetter;
+
 		}
 
 		public async Task DeleteListingEmailTemplateByIdListingAndIdEmailTemplateAsync(string idListing, int idEmailTemplate)
@@ -245,6 +250,37 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			};
 
 			return listingImpressionsReportData;
+		}
+
+		public async Task<IEnumerable<PocketListing>> GetPocketListingsAsync()
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var result = await _listingsDAL.GetPocketListingsAsync(user.IdAccount, user.IdAccountGroup, user.IdAgent);
+
+			var pocketListings = new List<PocketListing>();
+
+			if (result != null)
+			{
+				pocketListings = result.ToList().ConvertAll(pl => _pocketListingByPocketListingInfoGetter.GetPocketListing(pl));
+			}
+			return pocketListings;
+
+		}
+
+		public async Task<PocketListing> GetPocketListingByIdAsync(int idListing)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var result = await _listingsDAL.GetPocketListingByIdAsync(user.CurrentContext.IdAppUserContext, idListing);
+
+			var pocketListing = new PocketListing();
+			if (result != null)
+			{
+				pocketListing = _pocketListingByPocketListingInfoGetter.GetPocketListing(result);
+			}
+
+			return pocketListing;
 		}
 	}
 }
