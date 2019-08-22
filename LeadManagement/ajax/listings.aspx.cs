@@ -6,6 +6,7 @@ using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.ComingSoonPropertyWebsite;
 using Gabriels.CRM.BusinessLayer.Contacts;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.BusinessLayer.Entities.Listings;
 using Gabriels.CRM.BusinessLayer.Listings;
 using Gabriels.CRM.BusinessLayer.PropertyWebsite;
 using Gabriels.CRM.BusinessLayer.TimeZone;
@@ -16,6 +17,7 @@ using Gabriels.CRM.ModuleContainer;
 using LeadManagement.Utilities;
 using Newtonsoft.Json;
 using ContactType = Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType;
+using Listing = Gabriels.CRM.LeadManagement.Listing;
 
 namespace LeadManagement.Includes.ajax
 {
@@ -26,14 +28,14 @@ namespace LeadManagement.Includes.ajax
 		public IListingsBL ListingsBL { get; set; }
 		public IPropertyWebsiteBL PropertyWebsiteBL { get; set; }
 		public IComingSoonPropertyWebsiteBL ComingSoonPropertyWebsiteBL { get; set; }
-
+	   
 		protected void Page_Load(object Sender, EventArgs E)
 		{
 			RegisterAsyncTask(new PageAsyncTask(async cancellationToken =>
 			{
 				var currentUser = AuthenticationManager.CurrentUser;
-
-				String returnValue = "";
+				
+		String returnValue = "";
 				ProcessActionResult result;
 				bool status = false;
 
@@ -76,6 +78,7 @@ namespace LeadManagement.Includes.ajax
 							int type = ActionParameters.GetInt("type");
 							List<Listing> mylistings = new List<Listing>();
 							result = new ProcessActionResult();
+							
 							try
 							{
 								Int64 totalListingCount = 0;
@@ -96,6 +99,17 @@ namespace LeadManagement.Includes.ajax
 									{
 										listing.CommentsLong = "";
 									}
+									if (ActionParameters.GetInt("count") > 0)
+										mylistings = mylistings.Take(ActionParameters.GetInt("count")).ToList();
+
+									result.Status = true;
+									result.Data = new
+									{
+										totalListingCount,
+										listings = mylistings.ToArray()
+
+									};
+
 								}
 								else if (type == 2) //expired listings
 								{
@@ -113,22 +127,37 @@ namespace LeadManagement.Includes.ajax
 										loadedDaysAgo = ActionParameters.GetInt("loadedDaysAgo");
 									}
 
-									listingWithCount =
-										ListingController.GetExpiredListings(addressDisplay, showExclusive, loadedDaysAgo);
-									mylistings = listingWithCount.Value;
-									totalListingCount = listingWithCount.Key;
-
 									if (string.IsNullOrEmpty(addressDisplay) &&
 										!FeatureConfiguration.IsFeatureEnabled("enableExpiredListingsOnLoad"))
 									{
-										listingWithCount = new KeyValuePair<long, List<Listing>>(0, new List<Listing>());
-										mylistings = listingWithCount.Value;
-										totalListingCount = listingWithCount.Key;
+										result.Status = true;
+										result.Data = new
+										{
+											totalListingCount = 0,
+											listings = (new List<Listing>()).ToArray()
+
+										};
 									}
 									else
 									{
+										listingWithCount =
+										ListingController.GetExpiredListings(addressDisplay, showExclusive, loadedDaysAgo);
+										mylistings = listingWithCount.Value;
+										totalListingCount = listingWithCount.Key;
+
+										if (ActionParameters.GetInt("count") > 0)
+											mylistings = mylistings.Take(ActionParameters.GetInt("count")).ToList();
+
+										result.Status = true;
+										result.Data = new
+										{
+											totalListingCount,
+											listings = mylistings.ToArray()
+
+										};
 
 									}
+
 								}
 								else if (type == 3) //pocket listings
 								{
@@ -136,13 +165,39 @@ namespace LeadManagement.Includes.ajax
 									{
 										throw new AuthorizationException();
 									}
-									mylistings = ListingController.GetPocketListings();
-									totalListingCount = mylistings.Count;
+
+									List<PocketListing> pocketListings = (List<PocketListing>)(await ListingsBL.GetPocketListingsAsync());
+									if (pocketListings != null)
+									{
+										totalListingCount = pocketListings.Count;
+										if (ActionParameters.GetInt("count") > 0)
+											pocketListings = pocketListings.Take(ActionParameters.GetInt("count")).ToList();
+										result.Status = true;
+										result.Data = new
+										{
+											totalListingCount,
+											listings = pocketListings.ToArray()
+
+										};
+
+									}
+									else
+									{
+
+										result.Status = false;
+										result.Data = new
+										{
+											totalListingCount = 0,
+											listings = (new List<PocketListing>()).ToArray()
+
+										};
+									}
+
 								}
 								else if (type == 4)
 								{
 
-									if (!AuthorizationManager.UserHasPermissions(new[] { PermissionKey.ViewOfflineListing }))
+									if (!AuthorizationManager.UserHasPermissions(new[] {PermissionKey.ViewOfflineListing}))
 									{
 										throw new AuthorizationException();
 									}
@@ -151,18 +206,30 @@ namespace LeadManagement.Includes.ajax
 											pipelineType: PipelineType.OfflineListings);
 									totalListingCount = offlinelistingsResult.Key;
 									mylistings = offlinelistingsResult.Value;
+
+									if (ActionParameters.GetInt("count") > 0)
+										mylistings = mylistings.Take(ActionParameters.GetInt("count")).ToList();
+
+									result.Status = true;
+									result.Data = new
+									{
+										totalListingCount,
+										listings = mylistings.ToArray()
+
+									};
 								}
-
-								if (ActionParameters.GetInt("count") > 0)
-									mylistings = mylistings.Take(ActionParameters.GetInt("count")).ToList();
-
-								result.Status = true;
-								result.Data = new
+								else
 								{
-									totalListingCount = totalListingCount,
-									listings = mylistings.ToArray()
+									
+									result.Status = true;
+									result.Data = new
+									{
+										totalListingCount = 0,
+										listings = mylistings.ToArray()
 
-								};
+									};
+								}
+								
 
 							}
 							catch (Exception ex)
@@ -359,14 +426,7 @@ namespace LeadManagement.Includes.ajax
 								{
 									throw new AuthorizationException();
 								}
-
-								Listing l = ListingController.GetPocketListing(ActionParameters.GetInt("idlisting"));
-								Dictionary<string, string> source = null;
-								if (l != null)
-								{
-									source = l.GetSource();
-								}
-
+								var pocketListing = await ListingsBL.GetPocketListingByIdAsync(ActionParameters.GetInt("idlisting"));
 								Dictionary<string, List<KeyValuePair<string, string>>> filters =
 									UserController.GetSearchFilters();
 								string fileServiceUrl = LeadManagementHelper.FileServiceUrl;
@@ -377,7 +437,7 @@ namespace LeadManagement.Includes.ajax
 									result.Status = true;
 									result.Data = new
 									{
-										Listing = source,
+										Listing = pocketListing,
 										Filters = filters,
 										ServiceUrl = fileServiceUrl,
 										ContactInfo = new
@@ -397,12 +457,7 @@ namespace LeadManagement.Includes.ajax
 							catch (Exception ex)
 							{
 								result.Status = false;
-								result.Data = new
-								{
-									totalListingCount = 0,
-									listings = new List<Listing>()
-
-								};
+								result.Data = new PocketListing();
 								ExceptionLogger.LogException(new CRMException(string.Format("Listing:PocketListingDetail {0}", LeadManagementHelper.Serialize(ActionParameters)), ex));
 							}
 
@@ -807,11 +862,11 @@ namespace LeadManagement.Includes.ajax
 								listingInfoDictionary.ContainsKey("AddrCountry") ? listingInfoDictionary["AddrCountry"] : string.Empty,
 								listingInfoDictionary.ContainsKey("Channel") ? listingInfoDictionary["Channel"].Split('|').Last().Trim() : string.Empty);
 
-                            result = new ProcessActionResult
-                            {
-                                Status = status,
-                                Message = status ? "" : "Error Updating Pocket Listing"
-                            };
+							result = new ProcessActionResult
+							{
+								Status = status,
+								Message = status ? "" : "Error Updating Pocket Listing"
+							};
 
 							returnValue = LeadManagementHelper.Serialize(result);
 							break;

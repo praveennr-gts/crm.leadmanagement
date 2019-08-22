@@ -960,77 +960,7 @@ namespace Gabriels.CRM.LeadManagement
 		}
 		
 		#endregion
-		#region PocketListings
-
-		public static Listing GetPocketListing(int IdListing)
-		{
-			SqlParameter[] parameters = {
-											new SqlParameter("@IdAppUserContext", AuthenticationManager.CurrentUser.CurrentContext.IdAppUserContext),
-											new SqlParameter("@IdListing", IdListing)
-										};
-			try
-			{
-				DataSet pListings = DbHelperSQL.RunProcedure("usp_Listing_GetPocketListingById", parameters, "pocketListing");
-				if (pListings != null && pListings.Tables.Count > 0 )
-				{
-					DataRow record = pListings.Tables[0].Rows[0];
-					string allowUpdate = record.Table.Columns.Contains("AllowUpdate")
-											 ? Convert.ToString(record["AllowUpdate"])
-											 : null;
-					var listing = new Listing(Convert.ToString(record["ListingInfo"]), Convert.ToString(record["IdAgent"]),
-						Convert.ToString(record["IdPocketListing"]), Convert.ToString(record["IdActiveListing"]), "PocketListing", Int32.MaxValue, allowUpdate)
-					{
-						ZipCode = Convert.ToString(record["ZipCode"])
-					};
-					return listing;
-				}
-
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(new CRMException($"CRM Getting Pocket listing {IdListing} Error", ex));
-			}
-
-			return new Listing("", "", "", "", "");
-		}
-
-		public static List<Listing> GetPocketListings()
-		{
-			var currentUser = AuthenticationManager.CurrentUser;            
-			int IdAccount = currentUser.IdAccount;
-			int IdAccountGroup = currentUser.IdAccountGroup;
-			string IdAgent = currentUser.IdAgent;
-
-			List <Listing> pocketListings = new List<Listing>();
-			SqlParameter[] parameters = new SqlParameter[]
-										{
-											new SqlParameter("@IdAccount", IdAccount),
-											new SqlParameter("@IdAccountGroup", IdAccountGroup),
-											new SqlParameter("@IdAgent", IdAgent)
-										};
-			try
-			{
-				DataSet pListings = DbHelperSQL.RunProcedure("usp_Listing_GetPocketListings", parameters, "pocketListings");
-				if (pListings != null)
-				{
-					pocketListings.AddRange(from DataRow record 
-											in pListings.Tables[0].Rows 
-											select new Listing(Convert.ToString(record["ListingInfo"]), Convert.ToString(record["IdAgent"]), Convert.ToString(record["IdPocketListing"]), Convert.ToString(record["IdActiveListing"]), "PocketListing", AllowUpdate: Convert.ToString(record["AllowUpdate"]))
-											{
-												ZipCode = Convert.ToString(record["ZipCode"])
-											});
-				}
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(
-					new CRMException(String.Format("CRM Getting Pocket listings for {0} Error ", IdAccount), ex));
-
-			}
-			return pocketListings;
-		}
-
-		#endregion
+		
 		#region Showings And Instructions
 		public static bool UpdateShowing(int IdShowing,
 											string StartDate,
