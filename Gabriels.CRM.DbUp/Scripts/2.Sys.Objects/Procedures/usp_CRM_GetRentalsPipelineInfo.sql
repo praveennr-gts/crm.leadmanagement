@@ -33,17 +33,53 @@ BEGIN
 		,@TotalClosedListingsForLandlords INT
 		,@Commission DECIMAL(14, 2)
 		,@IdWebsite INT
+		,@ChildRole NVARCHAR(50) = NULL
 
 	SELECT @IdAccountGroup = b.IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(a.IdAccountGroup, a.IdAccount)
-		,@IdAgent = CASE 
-			WHEN b.RecordType = 2
-				THEN IdRecord
-			ELSE NULL
-			END
+		,@IdAppUser = b.IdAppUser
 	FROM dbo.AppUser_Contexts a WITH (NOLOCK)
 	INNER JOIN dbo.AppUser b WITH (NOLOCK) ON a.IdAppUser = b.IdAppUser
 	WHERE a.IdAppUserContext = @IdAppUserContext
+
+	SELECT @IdAgent = AU.IdRecord
+	FROM Appuser AU WITH (NOLOCK)
+	INNER JOIN Cache_Agent CA WITH (NOLOCK) ON AU.IdRecord = CA.IdAgent
+	WHERE AU.IdAppuser = @IdAppuser
+
+	DECLARE @TeamAgents TABLE (
+		IdAgent NVARCHAR(50)
+		,IdAppuser INT
+		)
+
+	SELECT @ChildRole = CASE 
+			WHEN R.RoleName = 'Clearing Center Manager'
+				THEN 'Clearing Center Consultant'
+			WHEN R.RoleName = 'City Realty Manager'
+				THEN 'City Realty Consultant'
+			END
+	FROM AppUser_Contexts AC
+	INNER JOIN AppUser_Context_Roles ACR ON AC.IdAppUserContext = ACR.IdAppUserContext
+	INNER JOIN Roles R ON ACR.IdRole = R.IdRole
+	WHERE AC.IdAccountGroup = @IdAccountGroup
+		AND AC.IdAccount = @IdAccount
+		AND AC.IdAppUser = @IdAppUser
+		AND R.RoleName IN (
+			'Clearing Center Manager'
+			,'City Realty Manager'
+			)
+
+	IF (@ChildRole IS NOT NULL)
+		INSERT INTO @TeamAgents
+		SELECT A.IdRecord
+			,A.IdAppUser
+		FROM Appuser A
+		INNER JOIN AppUser_Contexts AC ON A.IdAppUser = AC.IdAppUser
+		INNER JOIN AppUser_Context_Roles ACR ON AC.IdAppUserContext = ACR.IdAppUserContext
+		INNER JOIN Roles R ON ACR.IdRole = R.IdRole
+		WHERE AC.IdAccountGroup = @IdAccountGroup
+			AND AC.IdAccount = @IdAccount
+			AND R.RoleName = @ChildRole
 
 	SELECT @IdWebsite = IdWebsite
 	FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
@@ -137,6 +173,11 @@ BEGIN
 	INNER JOIN dbo.Contact a WITH (NOLOCK) ON a.IdContact = c.IdContact
 	INNER JOIN dbo.ContactTypes b WITH (NOLOCK) ON a.IdContact = b.IdContact
 	INNER JOIN dbo.#BuyerType e ON b.IdContactType = e.IdContactType
+	LEFT JOIN @TeamAgents T ON (
+			d.IdAgentBuy = T.IdAgent
+			OR d.IdAgentList = T.IdAgent
+			OR d.CreatedBy = T.IdAppUser
+			)
 	WHERE a.IdAccountGroup = @IdAccountGroup
 		AND (
 			a.IdAccount = @IdAccount
@@ -155,9 +196,16 @@ BEGIN
 			)
 		AND d.Active = 'Y'
 		AND (
-			d.IdAgentBuy = ISNULL(@IdAgent, d.IdAgentBuy)
-			OR d.IdAgentList = ISNULL(@IdAgent, d.IdAgentList)
-			OR d.CreatedBy = ISNULL(@IdAgent, d.CreatedBy)
+			d.IdAgentBuy = @IdAgent
+			OR d.IdAgentList = @IdAgent
+			OR (
+				(
+					@IdAgent IS NULL
+					AND @ChildRole IS NULL
+					)
+				OR T.IdAgent IS NOT NULL
+				)
+			OR d.CreatedBy = @IdAppuser
 			)
 	
 	UNION
@@ -175,6 +223,11 @@ BEGIN
 	INNER JOIN dbo.Contact a WITH (NOLOCK) ON a.IdContact = c.IdContact
 	INNER JOIN dbo.ContactTypes b WITH (NOLOCK) ON a.IdContact = b.IdContact
 	INNER JOIN dbo.#BuyerType e ON b.IdContactType = e.IdContactType
+	LEFT JOIN @TeamAgents T ON (
+			d.IdAgentBuy = T.IdAgent
+			OR d.IdAgentList = T.IdAgent
+			OR d.CreatedBy = T.IdAppUser
+			)
 	WHERE a.IdAccountGroup = @IdAccountGroup
 		AND (
 			a.IdAccount = @IdAccount
@@ -193,9 +246,16 @@ BEGIN
 			)
 		AND d.Active = 'Y'
 		AND (
-			d.IdAgentBuy = ISNULL(@IdAgent, d.IdAgentBuy)
-			OR d.IdAgentList = ISNULL(@IdAgent, d.IdAgentList)
-			OR d.CreatedBy = ISNULL(@IdAgent, d.CreatedBy)
+			d.IdAgentBuy = @IdAgent
+			OR d.IdAgentList = @IdAgent
+			OR (
+				(
+					@IdAgent IS NULL
+					AND @ChildRole IS NULL
+					)
+				OR T.IdAgent IS NOT NULL
+				)
+			OR d.CreatedBy = @IdAppuser
 			)
 
 	SELECT @TotalAmountOfPendingHomeSalesForRenters = SUM(ISNULL(d.ContractPrice, 0))
