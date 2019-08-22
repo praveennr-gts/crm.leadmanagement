@@ -85,7 +85,7 @@ namespace Gabriels.CRM.BusinessLayer.Deals.Processsors
 						}
 						else
 						{
-							// this is issue - the contactid is here, the contact is not retrieved from ES - how likely?
+							deal.LeadName = "-";
 						}
 
 					}

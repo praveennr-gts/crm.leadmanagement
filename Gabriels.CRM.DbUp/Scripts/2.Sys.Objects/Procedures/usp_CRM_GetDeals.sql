@@ -92,7 +92,6 @@ BEGIN
 			,a.CreatedBy
 			,a.IdDealStatus
 			,a.IdDealType
-			-- ,ISNULL(c.FirstName,'')+' '+ISNULL(c.LastName,'') AS 'LeadName'
 			,ISNULL(b.IdContact, '') AS IdContact
 			,ISNULL(a.PaidDate, '') AS PaidDate
 			,ROW_NUMBER() OVER (
@@ -123,7 +122,6 @@ BEGIN
 				) AS RowNumber
 		FROM dbo.Deal a WITH (NOLOCK)
 		LEFT JOIN dbo.Lead b WITH (NOLOCK) ON a.IdLead = b.IdLead
-		-- LEFT JOIN dbo.Contact c WITH (NOLOCK) ON b.IdContact = c.IdContact
 		LEFT JOIN @TeamAgents T ON (
 				a.IdAgentBuy = T.IdAgent
 				OR a.IdAgentList = T.IdAgent
@@ -194,7 +192,6 @@ BEGIN
 		,CreatedBy
 		,IdDealStatus
 		,IdDealType
-		-- ,LeadName
 		,IdContact
 		,PaidDate
 		,(
