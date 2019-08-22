@@ -186,7 +186,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 											};
 
 				DataSet users = DbHelperSQL.RunProcedure("usp_Utility_GetExchangeSyncAppUserByAuthenticationToken", parameters, "Users");
-				if (users != null)
+				if (users != null && users.Tables != null && users.Tables.Count > 0 && users.Tables[0].Rows != null && users.Tables[0].Rows.Count > 0)
 				{
 					return new AppUser(users.Tables[0].Rows[0]);
 				}
@@ -213,7 +213,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 												new SqlParameter("@SyncProviderType", Base.SyncProviderType)
 										   };
 				DataSet users = DbHelperSQL.RunProcedure("usp_Utility_CreateExchangeCalendar", parameters, "Users");
-				if (users != null)
+				if (users != null && users.Tables != null && users.Tables.Count > 0 && users.Tables[0].Rows != null && users.Tables[0].Rows.Count > 0)
 				{
 					return new AppUser(users.Tables[0].Rows[0]);
 				}
@@ -285,7 +285,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 											   };
 
 				DataSet users = DbHelperSQL.RunProcedure("usp_Utility_CreateExchangeContactFolder", parameters, "Users");
-				if (users != null)
+				if (users != null && users.Tables != null && users.Tables.Count > 0 && users.Tables[0].Rows != null && users.Tables[0].Rows.Count > 0)
 				{
 					return new AppUser(users.Tables[0].Rows[0]);
 
