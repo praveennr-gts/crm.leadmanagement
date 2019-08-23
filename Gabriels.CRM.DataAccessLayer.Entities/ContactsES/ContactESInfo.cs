@@ -35,6 +35,9 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 		[JsonProperty("lastName")]
 		public string LastName { get; set; }
 
+		[JsonProperty("fullName")]
+		public string FullName { get; set; }
+
 		[JsonProperty("agentName")]
 		public string AgentName { get; set; }
 

@@ -28,6 +28,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 
 		QueryContainer GetIdContactsFilter(IEnumerable<int> idContacts);
 
+		QueryContainer GetFullNameFilter(string fullName);
+
 		QueryContainer GetSearchTermFilter(string searchTerm);
 
 		QueryContainer GetTagsFilter(IEnumerable<string> tags);
