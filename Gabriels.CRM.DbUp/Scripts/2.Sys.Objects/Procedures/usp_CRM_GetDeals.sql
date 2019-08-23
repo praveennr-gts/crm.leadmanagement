@@ -92,8 +92,7 @@ BEGIN
 			,a.CreatedBy
 			,a.IdDealStatus
 			,a.IdDealType
-			,ISNULL(c.FirstName,'')+' '+ISNULL(c.LastName,'') AS 'LeadName'
-			,ISNULL(c.IdContact, '') AS IdContact
+			,ISNULL(b.IdContact, '') AS IdContact
 			,ISNULL(a.PaidDate, '') AS PaidDate
 			,ROW_NUMBER() OVER (
 				ORDER BY CASE 
@@ -102,7 +101,7 @@ BEGIN
 									WHEN @OrderBy = 'ClosingDate'
 										THEN a.ClosingDate
 									WHEN @OrderBy = 'Contact'
-										THEN c.IdContact
+										THEN b.IdContact
 									WHEN @OrderBy = 'ListingAddress'
 										THEN a.AddressDisplay
 									ELSE a.IdDeal
@@ -114,7 +113,7 @@ BEGIN
 									WHEN @OrderBy = 'ClosingDate'
 										THEN a.ClosingDate
 									WHEN @OrderBy = 'Contact'
-										THEN c.IdContact
+										THEN b.IdContact
 									WHEN @OrderBy = 'ListingAddress'
 										THEN a.AddressDisplay
 									ELSE a.IdDeal
@@ -123,7 +122,6 @@ BEGIN
 				) AS RowNumber
 		FROM dbo.Deal a WITH (NOLOCK)
 		LEFT JOIN dbo.Lead b WITH (NOLOCK) ON a.IdLead = b.IdLead
-		LEFT JOIN dbo.Contact c WITH (NOLOCK) ON b.IdContact = c.IdContact
 		LEFT JOIN @TeamAgents T ON (
 				a.IdAgentBuy = T.IdAgent
 				OR a.IdAgentList = T.IdAgent
@@ -169,7 +167,7 @@ BEGIN
 				OR EXISTS (
 					SELECT 1
 					FROM ContactTypes WITH (NOLOCK)
-					WHERE IdContact = c.IdContact
+					WHERE IdContact = b.IdContact
 						AND IdContactType IN (
 							SELECT IdContactType
 							FROM @ContactType
@@ -182,7 +180,7 @@ BEGIN
 		,IdAccount
 		,IdLead
 		,IdListing
-		,AddressDisplay
+		,AddressDisplay as DisplayAddress
 		,ListingPrice
 		,MLSId
 		,ContractPrice
@@ -194,7 +192,6 @@ BEGIN
 		,CreatedBy
 		,IdDealStatus
 		,IdDealType
-		,LeadName
 		,IdContact
 		,PaidDate
 		,(

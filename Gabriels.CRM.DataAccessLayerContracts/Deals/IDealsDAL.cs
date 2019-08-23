@@ -1,7 +1,9 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Autofac.Extras.DynamicProxy;
 using Gabriels.CRM.Common.Interceptors.Setup;
+using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 using Gabriels.CRM.DataAccessLayer.Entities.Deals;
 
 namespace Gabriels.CRM.DataAccessLayerContracts.Deals
@@ -10,5 +12,13 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Deals
 	public interface IDealsDAL
 	{
 		Task<IEnumerable<DealTypeInfo>> GetDealTypesStatusesAsync(int idWebsite);
+
+		Task<DealInfo> GetDealByIdDealAsync(int idDeal, string authenticationToken);
+
+		Task<Tuple<IEnumerable<DealInfo>, int>> GetDealsAsync(int idAppUser, int? recordsFrom, int? recordsTo, string searchTerm, string orderBy,
+			bool? orderAscending, int? dealStatus, int? channel, DateTime? startDate, DateTime? endDate,
+			IEnumerable<ContactTypeInfo> contactTypes);
+
+
 	}
 }

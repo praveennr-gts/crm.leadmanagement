@@ -128,6 +128,7 @@
     <Compile Include="Contacts\Processors\ContactCollectionCompanyInfoProcessorTest.cs" />
     <Compile Include="Contacts\Processors\ContactCollectionCityRealtyConsultantProcessorTest.cs" />
     <Compile Include="Contacts\Processors\ContactCollectionParentContactProcessorTest.cs" />
+    <Compile Include="Deals\Processors\DealCollectionProcessorTest.cs" />
     <Compile Include="Help\ConfluenceHelpBLTest.cs" />
     <Compile Include="Deals\DealsBLTest.cs" />
     <Compile Include="Files\FilesBLTest.cs" />
