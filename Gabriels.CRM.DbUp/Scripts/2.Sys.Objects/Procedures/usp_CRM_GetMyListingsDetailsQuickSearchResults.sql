@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_CRM_GetMyListingsDetailsQuickSearchResults') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetMyListingsDetailsQuickSearchResults
 GO
 
-CREATE PROCEDURE usp_CRM_GetMyListingsDetailsQuickSearchResults --- 3,'fort'
+CREATE PROCEDURE [dbo].[usp_CRM_GetMyListingsDetailsQuickSearchResults] --- 3,'fort'
 	@IdAppUser INT
 	,@SearchTerm VARCHAR(30)
 	,@ResultCount INT = 5
@@ -62,7 +62,7 @@ AND b.DataSourceType = 640'')'
 	ELSE IF @IdAccountGroup = 526
 	BEGIN
 		SET @SQL = 'Select *
-from Openquery([10.80.0.166],''
+from Openquery([10.80.0.124],''
 SELECT TOP ' + CAST(@ResultCount AS VARCHAR) + ' (CASE WHEN ISNULL(Address, '''''''') = '''''''' THEN '''''''' ELSE Address + '''', '''' END ) + SUBSTRING(AddrCity, 0, CHARINDEX('''':'''', AddrCity)) + '''', '''' + AddrStateAbbr + '''', '''' + AddrZip AS Title,'''''''' AS Subtitle,a.IdListing_Web AS Id
 FROM RE_Independent_Brokers_G2.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK)
 LEFT JOIN RE_Independent_Brokers_G2.dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing

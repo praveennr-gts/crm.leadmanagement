@@ -44,7 +44,7 @@ BEGIN
 	END
 	ELSE IF @IdAccountGroup = 526
 	BEGIN
-		SET @SQL = 'Select @Address = Address,@NameCountryISO3 = NameCountryISO3,@AddrStateAbbr=AddrStateAbbr,@city=city,@AddrZip=AddrZip from Openquery([10.80.0.166],''SELECT b.Address as Address,b.NameCountryISO3 as NameCountryISO3,b.AddrStateAbbr as AddrStateAbbr,Left(b.AddrCity, CHARINDEX('''':'''', b.AddrCity) - 1) as city,b.AddrZip as AddrZip  FROM RE_Independent_Brokers_G2.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK) INNER JOIN 
+		SET @SQL = 'Select @Address = Address,@NameCountryISO3 = NameCountryISO3,@AddrStateAbbr=AddrStateAbbr,@city=city,@AddrZip=AddrZip from Openquery([10.80.0.124],''SELECT b.Address as Address,b.NameCountryISO3 as NameCountryISO3,b.AddrStateAbbr as AddrStateAbbr,Left(b.AddrCity, CHARINDEX('''':'''', b.AddrCity) - 1) as city,b.AddrZip as AddrZip  FROM RE_Independent_Brokers_G2.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK) INNER JOIN 
 		RE_Independent_Brokers_G2.dbo.Endeca_Listings b WITH (NOLOCK)  ON a.IdListing = b.IdListing Where a.Idwebsite =' + CAST(@IdWebsite AS VARCHAR) + ' and a.IdListing_web=''''' + @IdListing + ''''''')'
 	END
 	ELSE IF @IdAccountGroup = 279

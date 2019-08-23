@@ -1,5 +1,6 @@
 SET ANSI_NULLS ON
 GO
+
 SET QUOTED_IDENTIFIER ON
 GO
 
@@ -91,8 +92,8 @@ BEGIN
 		ELSE IF @IdAccountGroup = 526
 			SELECT @NumberofSalesInquiries = Count(*)
 			FROM LeadRecordAssociation a WITH (NOLOCK)
-			INNER JOIN [10.80.0.166].RE_Independent_Brokers_G2.dbo.Endeca_ListingsByIdWebsite b WITH (NOLOCK) ON a.IdRecord = b.Idlisting_Web
-			INNER JOIN [10.80.0.166].RE_Independent_Brokers_G2.dbo.Endeca_Listings c WITH (NOLOCK) ON b.IdListing = c.IdListing
+			INNER JOIN [10.80.0.124].RE_Independent_Brokers_G2.dbo.Endeca_ListingsByIdWebsite b WITH (NOLOCK) ON a.IdRecord = b.Idlisting_Web
+			INNER JOIN [10.80.0.124].RE_Independent_Brokers_G2.dbo.Endeca_Listings c WITH (NOLOCK) ON b.IdListing = c.IdListing
 			WHERE b.IdWebsite = @IdWebsite
 				AND IdLead = @IdLead
 				AND ISNULL(ReferrerUrl, '') <> ''
@@ -173,8 +174,8 @@ BEGIN
 			FROM (
 				SELECT ISNULL(Channel, '') AS Channel
 				FROM dbo.vw_Personalization_Saved_Searches_Listings a WITH (NOLOCK)
-				INNER JOIN [10.80.0.166].RE_Independent_Brokers_G2.dbo.Endeca_ListingsByIdWebsite b WITH (NOLOCK) ON a.CallString = b.Idlisting_Web
-				INNER JOIN [10.80.0.166].RE_Independent_Brokers_G2.dbo.Endeca_Listings c WITH (NOLOCK) ON b.IdListing = c.IdListing
+				INNER JOIN [10.80.0.124].RE_Independent_Brokers_G2.dbo.Endeca_ListingsByIdWebsite b WITH (NOLOCK) ON a.CallString = b.Idlisting_Web
+				INNER JOIN [10.80.0.124].RE_Independent_Brokers_G2.dbo.Endeca_Listings c WITH (NOLOCK) ON b.IdListing = c.IdListing
 				WHERE b.IdWebsite = @IdWebsite
 					AND IdUser = @IdUser
 					AND @IdUser <> 0
@@ -187,8 +188,8 @@ BEGIN
 				
 				SELECT 'sales' AS Channel
 				FROM dbo.Cache_MyPortfolio_ListingImpression a WITH (NOLOCK)
-				INNER JOIN [10.80.0.166].RE_Independent_Brokers_G2.dbo.Endeca_ListingsByIdWebsite b WITH (NOLOCK) ON CAST(@IdWebsite AS VARCHAR) + '-l-' + a.IdListing = b.Idlisting_Web
-				INNER JOIN [10.80.0.166].RE_Independent_Brokers_G2.dbo.Endeca_Listings c WITH (NOLOCK) ON b.IdListing = c.IdListing
+				INNER JOIN [10.80.0.124].RE_Independent_Brokers_G2.dbo.Endeca_ListingsByIdWebsite b WITH (NOLOCK) ON CAST(@IdWebsite AS VARCHAR) + '-l-' + a.IdListing = b.Idlisting_Web
+				INNER JOIN [10.80.0.124].RE_Independent_Brokers_G2.dbo.Endeca_Listings c WITH (NOLOCK) ON b.IdListing = c.IdListing
 				WHERE b.IdWebsite = @IdWebsite
 					AND IdUser = @IdUser
 					AND @IdUser <> 0
@@ -310,4 +311,3 @@ BEGIN
 	RETURN @Rank
 END
 GO
-
