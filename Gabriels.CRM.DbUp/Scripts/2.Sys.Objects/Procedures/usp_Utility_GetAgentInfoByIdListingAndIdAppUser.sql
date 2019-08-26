@@ -86,7 +86,7 @@ BEGIN
 	ELSE IF @IdAccountGroup = 526
 	BEGIN
 		SELECT @Agents = value
-		FROM [10.80.0.166].RE_Independent_Brokers_G2.dbo.Endeca_ListingsAgents WITH (NOLOCK)
+		FROM [10.80.0.124].RE_Independent_Brokers_G2.dbo.Endeca_ListingsAgents WITH (NOLOCK)
 		WHERE IdListing_Web = @IdListing
 			AND fieldname = 'idagents'
 
@@ -184,7 +184,6 @@ BEGIN
 		LEFT JOIN AppUser c ON b.IdAgent = c.IdRecord
 	END
 END
-
 GO
 
 GRANT EXEC
