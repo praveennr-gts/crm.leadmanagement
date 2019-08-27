@@ -5,7 +5,7 @@ namespace ListingService.Models
 {
 	public class ProcessResult
 	{
-		public IEnumerable<ListingES> Data { get; set; }
+		public IEnumerable<Listing> Data { get; set; }
 		public string Message { get; set; }
 		public bool Success { get; set; }
 	}

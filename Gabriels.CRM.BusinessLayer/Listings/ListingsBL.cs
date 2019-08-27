@@ -370,6 +370,13 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 			return Mapper.Map<IEnumerable<ListingAgent>>(result);
 		}
+
+		public async Task<ListingExtraData> GetListingExtraInfoAsync(int idAccountGroup, int idAccount, string idListing)
+		{
+			var result = await _listingsDAL.GetListingExtraInfoAsync(idAccountGroup, idAccount, idListing);
+
+			return Mapper.Map<ListingExtraData>(result);
+		}
 	}
 
 	public class MetaTypeValue

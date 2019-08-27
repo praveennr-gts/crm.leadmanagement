@@ -549,6 +549,8 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 													f => f.Features.PopularFeatures,
 													f => f.Features.DescriptionTypes,
 
+													f => f.Id,
+													f => f._id,
 													f => f.Location,
 
 													f => f.Media.Thumbnail,
@@ -612,6 +614,11 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 		public async Task<IEnumerable<ListingAgentInfo>> GetAgentContactInfoAsync(int idClient, string idAgents)
 		{
 			return await QueryAsync<ListingAgentInfo>("usp_Utility_GetAgentContactInfo", new { IdClient = idClient, IdAgent = idAgents });
+		}
+
+		public async Task<ListingExtraDataInfo> GetListingExtraInfoAsync(int idAccountGroup, int idAccount, string idListing)
+		{
+			return await QueryFirstOrDefaultAsync<ListingExtraDataInfo>("usp_Listing_GetExtraInfo", new { IdAccountGroup = idAccountGroup, IdAccount = idAccount, IdListing = idListing });
 		}
 	}
 }

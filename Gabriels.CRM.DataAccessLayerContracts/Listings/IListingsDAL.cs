@@ -59,5 +59,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Listings
 														ElasticSearchType elasticSearchType = ElasticSearchType.Listings);
 
 		Task<IEnumerable<ListingAgentInfo>> GetAgentContactInfoAsync(int idClient, string idAgents);
+
+		Task<ListingExtraDataInfo> GetListingExtraInfoAsync(int idAccountGroup, int idAccount, string idListing);
 	}
 }

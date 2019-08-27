@@ -152,7 +152,9 @@
     <Compile Include="Deals\DealTypeInfo.cs" />
     <Compile Include="Files\UploadedFileInfo.cs" />
     <Compile Include="ListingsES\Listing\ListingAgentInfo.cs" />
-    <Compile Include="ListingsES\Listing\TypeListingInfo.cs" />
+    <Compile Include="ListingsES\Listing\ListingDataInfo.cs" />
+    <Compile Include="ListingsES\Listing\ListingDataMultimediaInfo.cs" />
+    <Compile Include="ListingsES\Listing\ListingExtraDataInfo.cs" />
     <Compile Include="Listings\CrossMarketingListingInfo.cs" />
     <Compile Include="Listings\CrossMarketingListingShareOptionInfo.cs" />
     <Compile Include="Listings\CrossMarketingListingShareUserInfo.cs" />

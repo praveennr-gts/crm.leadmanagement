@@ -26,8 +26,6 @@ namespace Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing
 
 		public string AdvertiserName { get; set; }
 
-		public string AgentDesignation { get; set; }
-
 		public string AgentDirectoryEmail { get; set; }
 
 		public string AgentDirectoryEmails { get; set; }
@@ -35,12 +33,6 @@ namespace Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing
 		public string AgentDirectoryName { get; set; }
 
 		public string AgentDirectoryNames { get; set; }
-
-		public string AgentFax { get; set; }
-
-		public string AgentProfile { get; set; }
-
-		public string AgentTitle { get; set; }
 
 		public string BathsCombined { get; set; }
 
@@ -68,9 +60,11 @@ namespace Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing
 
 		public string ContactEmails { get; set; }
 
-		public string ContactTitle { get; set; }
+		public string ContactNames { get; set; }
 
-		public List<ListingAgent> ContactListingAgentInfo { get; set; }
+		public string ContactPhonePrimaries { get; set; }
+
+		public string ContactPhoneSecondaries { get; set; }
 
 		public string ContactPhotos { get; set; }
 
@@ -100,8 +94,6 @@ namespace Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing
 
 		public bool Expired { get; set; }
 
-		public string FacebookUrl { get; set; }
-
 		[ScriptIgnore]
 		public List<KeyValuePair<int, string>> Floorplans { get; set; }
 
@@ -125,15 +117,7 @@ namespace Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing
 
 		public string Inclusions { get; set; }
 
-		public string InstagramUrl { get; set; }
-
 		public bool IsBrokerListing { get; set; }
-
-		public string LandTenure { get; set; }
-
-		public string LinkedInUrl { get; set; }
-
-		public string ListingAreaDescription { get; set; }
 
 		public string LotSizeDisplay { get; set; }
 
@@ -144,8 +128,6 @@ namespace Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing
 		public string NameCountryISO3 { get; set; }
 
 		public string Neighborhood { get; set; }
-
-		public string NoOfParkingPlaces { get; set; }
 
 		public string[] OpenHouse { get; set; }
 
@@ -189,8 +171,6 @@ namespace Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing
 
 		public double PriceUnformatted { get; set; }
 
-		public string PrimaryAgentProfile { get; set; }
-
 		public string PrimaryContactEmail { get; set; }
 
 		public string PrimaryContactName { get; set; }
@@ -198,8 +178,6 @@ namespace Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing
 		public string PrimaryContactPhoto { get; set; }
 
 		public string PrimaryContactPhone { get; set; }
-
-		public string PrimaryContactTitle { get; set; }
 
 		public string PropertyThumbnail { get; set; }
 
@@ -217,21 +195,11 @@ namespace Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing
 
 		public string RecordType { get; set; }
 
-		public string Refreshments { get; set; }
-
-		public string SearchLastUpdate { get; set; }
-
 		public string SeoURL { get; set; }
-
-		public object SiteSettings { get; set; }
 
 		public string SqFeetInteriorDisplay { get; set; }
 
 		public string Subdivision { get; set; }
-
-		public string TemplateHeaderLogo { get; set; }
-
-		public string TwitterUrl { get; set; }
 
 		public string VideoTour { get; set; }
 

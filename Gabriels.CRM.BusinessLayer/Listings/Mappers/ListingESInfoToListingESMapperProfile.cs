@@ -1,7 +1,7 @@
 ﻿using AutoMapper;
-using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
 using Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Listing;
+using Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Base.Sales.Elements;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -128,7 +128,32 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 						}
 						return null;
 					}))
-				.ForMember(dst => dst.ContactListingAgentInfo, map => map.ResolveUsing(src => string.Empty))
+				.ForMember(dst => dst.ContactNames,
+					map => map.ResolveUsing(src =>
+					{
+						if (src.Agents != null && src.Agents.Length > 0)
+						{
+							return string.Join("^", src.Agents.Where(agent => !string.IsNullOrEmpty(agent.Name)).Select(ag => ag.Name));
+						}
+						return null;
+					}))
+				.ForMember(dst => dst.ContactPhonePrimaries, map =>
+					map.ResolveUsing(src =>
+					{
+						if (src.Agents != null && src.Agents.Length > 0)
+						{
+							foreach (var agent in src.Agents)
+							{
+								if (agent.Contact != null && agent.Contact.Phones != null && agent.Contact.Phones.Length > 0)
+								{
+									var agentWithPhones = agent.Contact.Phones.Where(p => !string.IsNullOrEmpty(p.Number));
+									if (agentWithPhones.Any())
+										return string.Join("^", agentWithPhones.Select(p => p.Number));
+								}
+							}
+						}
+						return null;
+					}))
 				.ForMember(dst => dst.ContactPhotos,
 					map => map.ResolveUsing(src =>
 					{
@@ -401,7 +426,6 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 
 						return 0;
 					}))
-				.ForMember(dst => dst.PrimaryAgentProfile, map => map.ResolveUsing(src => string.Empty))
 				.ForMember(dst => dst.PrimaryContactEmail, map =>
 					map.ResolveUsing(src =>
 					{
@@ -437,7 +461,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 							{
 								if (agent.Contact != null && agent.Contact.Phones != null && agent.Contact.Phones.Length > 0)
 								{
-									var agentWithPhone = agent.Contact.Phones.Where(p => !string.IsNullOrEmpty(p.Number));
+									var agentWithPhone = agent.Contact.Phones.Where(p => p.Type == PhoneType.Primary && !string.IsNullOrEmpty(p.Number));
 									if (agentWithPhone.Any())
 										return agentWithPhone.First().Number;
 								}
@@ -456,13 +480,12 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 						}
 						return null;
 					}))
-				.ForMember(dst => dst.PrimaryContactTitle, map => map.ResolveUsing(src => string.Empty))
 				.ForMember(dst => dst.PropertyThumbnail, map =>
 					map.ResolveUsing(src =>
 					{
 						if (src.Media != null && !string.IsNullOrEmpty(src.Media.Thumbnail))
 						{
-							return HttpUtility.UrlEncode(src.Media.Thumbnail);
+							return src.Media.Thumbnail;
 						}
 
 						return string.Empty;
@@ -472,7 +495,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 					{
 						if (src.Media != null && !string.IsNullOrEmpty(src.Media.Thumbnail))
 						{
-							return src.Media.Thumbnail;
+							return HttpUtility.UrlEncode(src.Media.Thumbnail);
 						}
 
 						return string.Empty;
