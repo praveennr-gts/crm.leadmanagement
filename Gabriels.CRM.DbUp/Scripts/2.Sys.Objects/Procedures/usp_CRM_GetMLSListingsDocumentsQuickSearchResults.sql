@@ -102,9 +102,9 @@ BEGIN
 			,'Document: ' + sr.DocumentName AS Subtitle
 			,sr.IdListing AS Id
 		FROM #SearchResults sr WITH (NOLOCK)
-		LEFT JOIN [$DataDPServer$].RE_Independent_Brokers_G2.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK) ON sr.IdListing = a.IdListing_Web
+		LEFT JOIN [$DEEndecaServer$].[$DEEndecaDBName$].dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK) ON sr.IdListing = a.IdListing_Web
 			AND a.IdWebsite = @IdWebsite
-		LEFT JOIN [$DataDPServer$].RE_Independent_Brokers_G2.dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
+		LEFT JOIN [$DEEndecaServer$].[$DEEndecaDBName$].dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
 		WHERE b.DataSourceType <> 640
 	END
 	ELSE IF @IdAccountGroup = 279
