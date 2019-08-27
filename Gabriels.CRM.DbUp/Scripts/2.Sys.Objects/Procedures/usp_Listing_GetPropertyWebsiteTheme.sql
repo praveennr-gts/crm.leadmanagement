@@ -21,7 +21,7 @@ BEGIN
 */
 
 	Select IdPropertyWebsiteTheme,ThemeName
-	From PropertyWebsites_Themes
+	From Configuration_PropertyWebsites_Themes
 	Where IdWebsite=@IdWebsite
 
 END
