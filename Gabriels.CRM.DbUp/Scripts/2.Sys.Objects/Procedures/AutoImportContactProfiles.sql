@@ -221,7 +221,7 @@ Where a.Idwebsite ='
 	END
 	ELSE IF @IdAccountGroup = 526
 	BEGIN
-		SET @SQL_Exists = 'Select @Id = id from Openquery([10.80.0.124],''select top 1 1 as id from RE_Independent_Brokers_G2.dbo.Endeca_ListingsByIdWebsite WITH (NOLOCK)
+		SET @SQL_Exists = 'Select @Id = id from Openquery([$DataDPServer$],''select top 1 1 as id from RE_Independent_Brokers_G2.dbo.Endeca_ListingsByIdWebsite WITH (NOLOCK)
 		WHERE IdWebsite =' + CAST(@IdWebsite AS VARCHAR) + '  and IdListing_web=''''' + @IdListing + ''''''')'
 		SET @PARAMDEFINITION_Exists = N'@Id int OUTPUT';
 
@@ -236,7 +236,7 @@ Where a.Idwebsite ='
 				'Select @Bedrooms = Bedrooms,@Bathrooms=Bathrooms,@InteriorSizeMax=InteriorSizeMax,@LotAcreage=LotAcreage,@ListingType=ListingType,
 @Address=Address,@City=City,@State=State,@Zip=Zip,@Country=Country,@PropertyType=PropertyType,
 @PriceMaxRange=PriceMaxRange,@Location=Location,@Area=Area,@ListingAddress=ListingAddress
-from Openquery([10.80.0.124],''SELECT b.BedRoom as Bedrooms,b.BathsFull as Bathrooms,b.SqFeetInterior as InteriorSizeMax ,b.LotAcreage as LotAcreage,
+from Openquery([$DataDPServer$],''SELECT b.BedRoom as Bedrooms,b.BathsFull as Bathrooms,b.SqFeetInterior as InteriorSizeMax ,b.LotAcreage as LotAcreage,
 CASE WHEN b.CodeListingType = ''''S'''' THEN ''''Sales'''' ELSE ''''Rental'''' END as ListingType,b.Address as Address,Left(b.AddrCity, CHARINDEX('''':'''', b.AddrCity) - 1) as City,
 b.AddrStateAbbr as State,b.AddrZip as Zip,c.ISO3 as Country,b.CodePropertyType as PropertyType,b.Price as PriceMaxRange,
 CASE WHEN isnull(b.AddrNeighborhood, '''''''') <> '''''''' THEN Left(b.AddrNeighborhood, CHARINDEX('''':'''', b.AddrNeighborhood) - 1) + '''','''' ELSE '''''''' END + 
@@ -253,7 +253,7 @@ WHEN isnull(b.AddrCountry, '''''''') <> '''''''' THEN Left(b.AddrCountry, CHARIN
 Where a.Idwebsite =' 
 				+ CAST(@IdWebsite AS VARCHAR) + '  and a.IdListing_web=''''' + @IdListing + ''''''')'
 			SET @SQL_Insert = 'INSERT INTO #TempListingsAmenities '
-			SET @SQL_Insert = @SQL_Insert + 'Select Idlisting_Web,value from Openquery([10.80.0.124],''SELECT Idlisting_Web,value from RE_Independent_Brokers_G2.dbo.Endeca_ListingsAmenities_ByIdWebsite WITH (NOLOCK)
+			SET @SQL_Insert = @SQL_Insert + 'Select Idlisting_Web,value from Openquery([$DataDPServer$],''SELECT Idlisting_Web,value from RE_Independent_Brokers_G2.dbo.Endeca_ListingsAmenities_ByIdWebsite WITH (NOLOCK)
 	WHERE (IdListing_web=''''' + @IdListing + '''''  OR IdListing_web=''''' + @IdRecord + ''''') AND VALUE IN (''''87'''',''''318'''',''''879'''',''''270'''',''''382'''',''''895'''',''''839'''')'')'
 
 			EXECUTE SP_EXECUTESQL @SQL_Insert
@@ -540,7 +540,7 @@ Where a.Idwebsite =' + CAST(@IdWebsite AS VARCHAR) + '  and (IdListing_web='''''
 		BEGIN
 			SET @SQL_Update = 'Select @Bedrooms = Bedrooms,@Bathrooms=Bathrooms,@budget=budget,@PriceMinRange=PriceMinRange,@PriceMaxRange=PriceMaxRange,
 @InteriorSizeMin=InteriorSizeMin,@InteriorSizeMax=InteriorSizeMax
-from Openquery([10.80.0.124],''SELECT MIN(ISNULL(b.BedRoom, 0)) as Bedrooms,MIN(ISNULL(b.BathsFull, 0)) as Bathrooms,AVG(ISNULL(b.Price, 0)) as budget, 
+from Openquery([$DataDPServer$],''SELECT MIN(ISNULL(b.BedRoom, 0)) as Bedrooms,MIN(ISNULL(b.BathsFull, 0)) as Bathrooms,AVG(ISNULL(b.Price, 0)) as budget, 
 MIN(ISNULL(b.Price, 0)) as PriceMinRange,MAX(ISNULL(b.Price, 0)) as PriceMaxRange,MIN(ISNULL(b.SqFeetInterior, 0)) as InteriorSizeMin,MAX(ISNULL(b.SqFeetInterior, 0)) as InteriorSizeMax 
 FROM RE_Independent_Brokers_G2.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK) LEFT JOIN 
 		RE_Independent_Brokers_G2.dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing  
