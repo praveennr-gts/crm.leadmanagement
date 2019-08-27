@@ -141,14 +141,35 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 			return null;
 		}
 
+		public QueryContainer GetFullNameFilter(string fullName)
+		{
+			if (string.IsNullOrEmpty(fullName)) return null;
+
+			var nameParts = fullName.Split(new[] { " " }, StringSplitOptions.RemoveEmptyEntries).ToList();
+
+			var queries = nameParts.ConvertAll(item =>
+							new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.FullName).Value(item))
+						);
+			if (queries.Count > 0)
+			{
+				queries[queries.Count - 1] = new QueryContainerDescriptor<ContactESInfo>().Wildcard(wildcard => wildcard.Field(field => field.FullName).Value(nameParts[nameParts.Count - 1] + "*"));
+			}
+
+			QueryContainer result = null;
+
+			queries.ForEach(query =>
+			{
+				result = result && query;
+			});
+
+			return result;
+		}
+
 		public QueryContainer GetSearchTermFilter(string searchTerm)
 		{
 			if (!string.IsNullOrEmpty(searchTerm))
 			{
-
-
-				var searchTermQuery = new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.FirstName).Value(searchTerm))
-						|| new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.LastName).Value(searchTerm))
+				var searchTermQuery = GetFullNameFilter(searchTerm)
 						|| (new QueryContainerDescriptor<ContactESInfo>().Nested(
 							nested =>
 								nested.Path(path => path.Emails)

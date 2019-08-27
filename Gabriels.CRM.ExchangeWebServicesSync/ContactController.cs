@@ -82,7 +82,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
             try
             {
                 DataSet userContacts = DbHelperSQL.RunProcedure("usp_Utility_ProcessExchangeContact", parameters, "Contacts");
-                if (userContacts != null)
+                if (userContacts != null && userContacts.Tables != null && userContacts.Tables.Count > 0 && userContacts.Tables[0].Rows != null && userContacts.Tables[0].Rows.Count > 0)
                 {
                     contacts.AddRange(from DataRow record in userContacts.Tables[0].Rows select new CrmContact(record));
                     return contacts;
@@ -208,7 +208,10 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
             {
                 ExceptionLogger.LogException(new EWSException("usp_CRM_EWS_CreateContact " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray())));
                 DataSet ds = DbHelperSQL.RunProcedure("usp_CRM_EWS_CreateContact", parameters, "Contact");
-                return Convert.ToInt32(ds.Tables[0].Rows[0]["IdContact"]);
+
+				return (ds != null && ds.Tables != null && ds.Tables.Count > 0 && ds.Tables[0].Rows != null && ds.Tables[0].Rows.Count > 0)
+					? Convert.ToInt32(ds.Tables[0].Rows[0]["IdContact"])
+					: -1;
                 
             }
             catch (Exception ex)

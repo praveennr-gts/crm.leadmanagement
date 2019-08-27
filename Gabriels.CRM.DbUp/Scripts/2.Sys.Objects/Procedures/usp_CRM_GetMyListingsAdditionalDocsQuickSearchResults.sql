@@ -90,9 +90,9 @@ BEGIN
 			,'Additional Doc:' + sr.FileName AS Subtitle
 			,sr.IdSource AS Id
 		FROM #SearchResults sr WITH (NOLOCK)
-		LEFT JOIN [10.80.0.166].RE_Independent_Brokers_G2.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK) ON sr.idsource = a.IdListing_Web
+		LEFT JOIN [$DEEndecaServer$].[$DEEndecaDBName$].dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK) ON sr.idsource = a.IdListing_Web
 			AND a.IdWebsite = @IdWebsite
-		LEFT JOIN [10.80.0.166].RE_Independent_Brokers_G2.dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
+		LEFT JOIN [$DEEndecaServer$].[$DEEndecaDBName$].dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
 		WHERE b.DataSourceType = 640
 	ELSE IF @IdAccountGroup = 279
 		SELECT TOP (@ResultCount) (
