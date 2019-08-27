@@ -1,4 +1,5 @@
-﻿SET ANSI_NULLS ON
+
+SET ANSI_NULLS ON
 GO
 
 SET QUOTED_IDENTIFIER ON
@@ -18,89 +19,13 @@ BEGIN
 110 - Kuper SIR Custom
 120 - BHHS NJ Custom
 */
-	DECLARE @TEMP TABLE (
-		IdPropertyWebsiteTheme INT
-		,ThemeName VARCHAR(200)
-		)
 
-	IF @IdWebsite = 514
-	BEGIN
-		INSERT INTO @TEMP
-		VALUES (
-			20
-			,'BHHS Default Theme'
-			)
+	Select IdPropertyWebsiteTheme,ThemeName
+	From PropertyWebsites_Themes
+	Where IdWebsite=@IdWebsite
 
-		INSERT INTO @TEMP
-		VALUES (
-			120
-			,'BHHS Community Theme'
-			)
-	END
-
-	IF @IdWebsite = 478
-	BEGIN
-		INSERT INTO @TEMP
-		VALUES (
-			10
-			,'USVI Sales Properties'
-			)
-
-		INSERT INTO @TEMP
-		VALUES (
-			130
-			,'USVI Villa Rentals'
-			)
-	END
-
-	IF @IdWebsite = 452
-	BEGIN
-		INSERT INTO @TEMP
-		VALUES (
-			1030
-			,'Kuper Realty - Version 1'
-			)
-
-		INSERT INTO @TEMP
-		VALUES (
-			2030
-			,'Kuper Realty - Version 2'
-			)
-	END
-
-	IF @IdWebsite = 258
-	BEGIN
-		INSERT INTO @TEMP
-		VALUES (
-			1030
-			,'AFH - Version 1'
-			)
-
-		INSERT INTO @TEMP
-		VALUES (
-			40
-			,'AFH - Version 2'
-			)
-	END
-
-	IF @IdWebsite = 526
-	BEGIN
-		INSERT INTO @TEMP
-		VALUES (
-			- 1
-			,'DE - Dark Theme'
-			)
-
-		INSERT INTO @TEMP
-		VALUES (
-			1030
-			,'DE - Light Theme'
-			)
-	END
-
-	SELECT *
-	FROM @TEMP
 END
+
 GO
 
 GRANT EXEC
