@@ -27,7 +27,7 @@ BEGIN
 		,@IdAgent VARCHAR(50) = NULL
 
 	SELECT @IdAccountGroup = IdAccountGroup
-		,@IdAccount = IdAccount
+		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup,IdAccount)
 	FROM AppUser_Contexts WITH (NOLOCK)
 	WHERE IdAppuser = @IdAppuser
 
@@ -37,7 +37,10 @@ BEGIN
 		AND AU.IdAccountGroup = CA.IdAccountGroup
 	WHERE AU.IdAppuser = @IdAppuser
 
-	DECLARE @TeamAgents TABLE (IdAgent NVARCHAR(50))
+	DECLARE @TeamAgents TABLE (
+		IdAgent NVARCHAR(50)
+		,IdAppuser INT
+		)
 
 	SELECT @ChildRole = CASE 
 			WHEN R.RoleName = 'Clearing Center Manager'
@@ -59,6 +62,7 @@ BEGIN
 	IF (@ChildRole IS NOT NULL)
 		INSERT INTO @TeamAgents
 		SELECT A.IdRecord
+			,A.IdAppUser
 		FROM Appuser A
 		INNER JOIN AppUser_Contexts AC ON A.IdAppUser = AC.IdAppUser
 		INNER JOIN AppUser_Context_Roles ACR ON AC.IdAppUserContext = ACR.IdAppUserContext
@@ -125,7 +129,7 @@ BEGIN
 		LEFT JOIN @TeamAgents T ON (
 				a.IdAgentBuy = T.IdAgent
 				OR a.IdAgentList = T.IdAgent
-				OR a.CreatedBy = T.IdAgent
+				OR a.CreatedBy = T.IdAppUser
 				)
 		WHERE a.IdAccountGroup = @IdAccountGroup
 			AND a.IdAccount = @IdAccount
@@ -139,7 +143,7 @@ BEGIN
 						)
 					OR T.IdAgent IS NOT NULL
 					)
-				OR a.CreatedBy = @IdAgent
+				OR a.CreatedBy = @IdAppuser
 				)
 			AND a.Active = 'Y'
 			AND a.IdDealType = CASE 
