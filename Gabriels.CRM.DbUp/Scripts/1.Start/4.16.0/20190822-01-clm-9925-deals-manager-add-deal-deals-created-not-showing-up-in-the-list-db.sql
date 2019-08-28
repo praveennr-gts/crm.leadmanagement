@@ -48,6 +48,7 @@ BEGIN
 	INNER JOIN TempDealTable TD ON D.IdDeal = TD.IdDeal
 	INNER JOIN Appuser AU WITH (NOLOCK) ON TD.CreatedBy = AU.IdRecord
 	WHERE ISNULL(TD.CreatedBy, '') <> ''
+		AND AU.Active = 'Y'
 END
 GO
 
