@@ -192,17 +192,11 @@ namespace Gabriels.CRM.LeadManagement
         public static List<MassEmailCampaign> GetMassEmailCampaign()
         {
             var currentUser = AuthenticationManager.CurrentUser;
-            
-            int IdAccount = currentUser.IdAccount;
-            int IdAccountGroup = currentUser.IdAccountGroup;           
-            string IdAgent = currentUser.IdAgent;
 
             List<MassEmailCampaign> lstMassCampaigns = new List<MassEmailCampaign>();
             SqlParameter[] parameters = new SqlParameter[]
                                             {
-                                                new SqlParameter("@IdAccountGroup", IdAccountGroup ),
-                                                new SqlParameter("@IdAccount", IdAccount ),
-                                                new SqlParameter("@IdAgent", IdAgent ),
+                                                new SqlParameter("@IdAppUserContext", currentUser.CurrentContext.IdAppUserContext),
                                                 new SqlParameter("@IdCampaignType", (int)CampaignType.MassEmail)
                                                 
                                             };
@@ -218,7 +212,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("CRM Getting MassEmailCampaign for {0} Error ", IdAccount), ex));
+                ExceptionLogger.LogException(new CRMException(String.Format("CRM Getting MassEmailCampaign for {0} Error ", currentUser.CurrentContext.IdAppUserContext), ex));
 
             }
             return lstMassCampaigns;
