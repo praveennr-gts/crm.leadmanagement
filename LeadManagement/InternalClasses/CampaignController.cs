@@ -149,18 +149,13 @@ namespace Gabriels.CRM.LeadManagement
         public static List<ListingSearchCampaign> GetListingSearches()
         {
             var currentUser = AuthenticationManager.CurrentUser;
-            
-            int IdAccount = currentUser.IdAccount;
-            int IdAccountGroup = currentUser.IdAccountGroup;
-            string AuthenticationToken = currentUser.Token;
-            string IdAgent = currentUser.IdAgent;
+
             List<ListingSearchCampaign> lstSearches = new List<ListingSearchCampaign>();
+
             SqlParameter[] parameters = new SqlParameter[]
                                            {
-                                               new SqlParameter("@IdAgent", IdAgent),
-                                               new SqlParameter("@IdAccount", IdAccount),
-                                               new SqlParameter("@IdAccountGroup", IdAccountGroup),
-                                               new SqlParameter("@IdCampaignType", (int)CampaignType.ListingSearch)
+											   new SqlParameter("@IdAppUserContext", currentUser.CurrentContext.IdAppUserContext),
+											   new SqlParameter("@IdCampaignType", (int)CampaignType.ListingSearch)
                                            };
 
             try
@@ -174,7 +169,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("Retrieving ListingSearches for {0} Error ", IdAgent ?? IdAccount.ToString()), ex));
+                ExceptionLogger.LogException(new CRMException(String.Format("Retrieving ListingSearches for {0} Error ", currentUser.CurrentContext.IdAppUserContext), ex));
 
             }
 
@@ -198,7 +193,6 @@ namespace Gabriels.CRM.LeadManagement
                                             {
                                                 new SqlParameter("@IdAppUserContext", currentUser.CurrentContext.IdAppUserContext),
                                                 new SqlParameter("@IdCampaignType", (int)CampaignType.MassEmail)
-                                                
                                             };
             try
             {
@@ -294,17 +288,11 @@ namespace Gabriels.CRM.LeadManagement
         {
             var currentUser = AuthenticationManager.CurrentUser;
 
-            int IdAccount = currentUser.IdAccount;
-            int IdAccountGroup = currentUser.IdAccountGroup;
-            string IdAgent = currentUser.IdAgent;
-
             List<DripMarketingCampaign> lstCampaigns = new List<DripMarketingCampaign>();
             SqlParameter[] parameters = new SqlParameter[]
                                            {
-                                               new SqlParameter("@IdAgent", IdAgent),
-                                               new SqlParameter("@IdAccount", IdAccount),
-                                               new SqlParameter("@IdAccountGroup", IdAccountGroup),
-                                               new SqlParameter("@IdCampaignType", (int)CampaignType.DripMarketing )
+											   new SqlParameter("@IdAppUserContext", currentUser.CurrentContext.IdAppUserContext),
+											   new SqlParameter("@IdCampaignType", (int)CampaignType.DripMarketing )
                                            };
 
             try
@@ -321,7 +309,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("Retrieving Drip Marketing workflows for {0} Error ", IdAgent ?? IdAccount.ToString()), ex));
+                ExceptionLogger.LogException(new CRMException(String.Format("Retrieving Drip Marketing workflows for {0} Error ", currentUser.CurrentContext.IdAppUserContext), ex));
 
             }
 
