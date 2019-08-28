@@ -27,7 +27,7 @@ BEGIN
 		,@IdAgent VARCHAR(50) = NULL
 
 	SELECT @IdAccountGroup = IdAccountGroup
-		,@IdAccount = IdAccount
+		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup,IdAccount)
 	FROM AppUser_Contexts WITH (NOLOCK)
 	WHERE IdAppuser = @IdAppuser
 
