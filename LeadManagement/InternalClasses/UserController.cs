@@ -178,14 +178,11 @@ namespace Gabriels.CRM.LeadManagement
         {
             var currentUser = AuthenticationManager.CurrentUser;
 
-            int IdAccount = currentUser.IdAccount;
-            int IdAccountGroup = currentUser.IdAccountGroup;
             var users = new List<AppUserInfo>();
 
             IDataParameter[] parameters =
             {
-                new SqlParameter("@IdAccountGroup", IdAccountGroup),
-                new SqlParameter("@IdAccount", IdAccount)
+                new SqlParameter("@IdAppUserContext", currentUser.CurrentContext.IdAppUserContext),
             };
 
             try
@@ -199,7 +196,7 @@ namespace Gabriels.CRM.LeadManagement
             catch (Exception ex)
             {
                 ExceptionLogger.LogException(new CRMException(
-	                $"CRM usp_Admin_GetUsers {IdAccount} Error", ex));
+	                $"CRM usp_Admin_GetUsers {currentUser.CurrentContext.IdAppUserContext} Error", ex));
 
             }
             return users;
