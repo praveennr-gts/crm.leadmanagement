@@ -15,238 +15,28 @@ CREATE PROCEDURE [dbo].[usp_Configuration_LeadActivity] @IdAccount INT
 	,@IsCustomer BIT = 0
 AS
 BEGIN
-	IF @IdAccount = 435
-		AND @IdAccountGroup = 434
-	BEGIN
-		SELECT a.ActivityType
-			,a.[Description]
-			,'Y' AS AllowLogActivity
-			,b.IdCategory
-			,b.CategoryName
-		FROM dbo.ActivityType a WITH (NOLOCK)
-		LEFT JOIN dbo.Configuration_ActivityTypeCategories b WITH (NOLOCK) ON a.IdCategory = b.IdCategory
-		WHERE ActivityType >= 3000
-			AND (
-				(
-					@IsCustomer = 0
-					AND ISNULL(IsLeadActivityType, 0) = 1
-					)
-				OR (
-					@IsCustomer = 1
-					AND ISNULL(IsCustomerActivityType, 0) = 1
-					)
-				)
-			OR ActivityType IN (
-				1
-				,30
-				,40
-				,1000
-				,1010
-				)
-	END
-	ELSE IF @IdAccount = 4039
-		AND @IdAccountGroup = 10
-	BEGIN
-		SELECT ActivityType
-			,[Description]
-			,'Y' AS AllowLogActivity
-		FROM dbo.ActivityType WITH (NOLOCK)
-		WHERE ActivityType < 100
-			OR (
-				ActivityType >= 1000
-				AND ActivityType < 3000
-				)
-			OR (
-				ActivityType BETWEEN 130
-					AND 137
-				)
-	END
-	ELSE IF @IdAccount = 601
-		AND @IdAccountGroup = 10
-	BEGIN
-		SELECT ActivityType
-			,[Description]
-			,'Y' AS AllowLogActivity
-		FROM dbo.ActivityType WITH (NOLOCK)
-		WHERE ActivityType < 100
-			OR (
-				ActivityType >= 1000
-				AND ActivityType < 3000
-				)
-			OR (
-				ActivityType BETWEEN 138
-					AND 141
-				)
-	END
-	ELSE IF @IdAccount = 4246
-		AND @IdAccountGroup = 10
-	BEGIN
-		SELECT ActivityType
-			,[Description]
-			,'Y' AS AllowLogActivity
-		FROM dbo.ActivityType WITH (NOLOCK)
-		WHERE ActivityType < 100
-			OR (
-				ActivityType >= 1000
-				AND ActivityType < 3000
-				)
-			OR ActivityType = 142
-	END
-	ELSE IF @IdAccount = 517
-		AND @IdAccountGroup = 10
-	BEGIN
-		SELECT ActivityType
-			,[Description]
-			,'Y' AS AllowLogActivity
-		FROM dbo.ActivityType WITH (NOLOCK)
-		WHERE ActivityType < 100
-			OR (
-				ActivityType >= 1000
-				AND ActivityType < 3000
-				)
-			OR ActivityType IN (
-				138
-				,143
-				,144
-				,145
-				,146
-				,147
-				,148
-				,149
-				)
-	END
-	ELSE IF @IdAccount = 83246
-		AND @IdAccountGroup = 10
-	BEGIN
-		SELECT ActivityType
-			,[Description]
-			,'Y' AS AllowLogActivity
-		FROM dbo.ActivityType WITH (NOLOCK)
-		WHERE ActivityType < 100
-			OR (
-				ActivityType >= 1000
-				AND ActivityType < 3000
-				)
-			OR ActivityType IN (
-				138
-				,143
-				,144
-				,145
-				,146
-				,147
-				,148
-				,149
-				)
-	END
-	ELSE IF @IdAccount = 484
-		AND @IdAccountGroup = 483
-	BEGIN
-		SELECT ActivityType
-			,[Description]
-			,'Y' AS AllowLogActivity
-		FROM dbo.ActivityType WITH (NOLOCK)
-		WHERE ActivityType < 100
-			OR (
-				ActivityType >= 1000
-				AND ActivityType < 3000
-				)
-			OR (
-				ActivityType BETWEEN 150
-					AND 155
-				)
-	END
-	ELSE IF @IdAccount = 2777
-		AND @IdAccountGroup = 10
-	BEGIN
-		SELECT ActivityType
-			,[Description]
-			,'Y' AS AllowLogActivity
-		FROM dbo.ActivityType WITH (NOLOCK)
-		WHERE ActivityType < 100
-			OR (
-				ActivityType >= 1000
-				AND ActivityType < 3000
-				)
-			OR ActivityType = 155
-	END
-	ELSE IF @IdAccount = 537
-		AND @IdAccountGroup = 526
-	BEGIN
-		SELECT ActivityType
-			,[Description]
-			,'Y' AS AllowLogActivity
-		FROM dbo.ActivityType WITH (NOLOCK)
-		WHERE ActivityType IN (
-				23
-				,144
-				,156
-				,157
-				,158
-				,1
-				,30
-				,163
-				,40
-				)
-			OR (
-				ActivityType >= 1000
-				AND ActivityType < 3000
-				)
-		ORDER BY CASE ActivityType
-				WHEN 23
-					THEN 157
-				WHEN 144
-					THEN 156
-				WHEN 156
-					THEN 23
-				WHEN 157
-					THEN 144
-				ELSE ActivityType
-				END
-	END
-	ELSE IF @IdAccount = 578
-		AND @IdAccountGroup = 577
-	BEGIN
-		SELECT ActivityType
-			,[Description]
-			,'Y' AS AllowLogActivity
-		FROM dbo.ActivityType WITH (NOLOCK)
-		WHERE ActivityType IN (
-				159
-				,160
-				,161
-				,162
-				)
-			OR (
-				ActivityType >= 1000
-				AND ActivityType < 3000
-				)
-	END
-	ELSE IF @IdAccount = 916
-		AND @IdAccountGroup = 10
-	BEGIN
-		SELECT ActivityType
-			,[Description]
-			,'Y' AS AllowLogActivity
-		FROM dbo.ActivityType WITH (NOLOCK)
-		WHERE ActivityType < 100
-			OR (
-				ActivityType >= 1000
-				AND ActivityType < 3000
-				)
-			OR ActivityType = 164
-	END
-	ELSE
-	BEGIN
-		SELECT ActivityType
-			,[Description]
-			,'Y' AS AllowLogActivity
-		FROM dbo.ActivityType WITH (NOLOCK)
-		WHERE ActivityType < 100
-			OR (
-				ActivityType >= 1000
-				AND ActivityType < 3000
-				)
-	END
+	
+	DECLARE @IdWebsite VARCHAR(100), @IdCategory VARCHAR(100), @SQL NVARCHAR(MAX) = ''
+
+			SET @IdWebsite = (SELECT IdWebsite FROM Cache_ParentAccounts WHERE IdAccountGroup = @IdAccountGroup AND IdAccount = @IdAccount)
+
+			SET @IdCategory = (SELECT TOP 1 MAX(IdCategory) FROM Configuration_LeadActivity WHERE IdWebsite =@IdWebsite)
+
+
+		SET @SQL = 
+			'SELECT a.ActivityType,a.[Description],''Y'' AS AllowLogActivity'
+			SET @SQL = @SQL+CASE WHEN ISNULL( +@IdCategory, + '') <> '' THEN ',b.IdCategory,b.CategoryName' ELSE '' END
+			SET @SQL = @SQL+' FROM dbo.Configuration_LeadActivity a WITH (NOLOCK)'
+			SET @SQL = @SQL+CASE WHEN ISNULL( + @IdCategory, + '') <> '' THEN  'LEFT JOIN dbo.Configuration_ActivityTypeCategories b WITH (NOLOCK) ON a.IdCategory = b.IdCategory  WHERE IdWebsite ='  + @IdWebsite  ELSE '' END
+			SET @SQL = @SQL+CASE WHEN (ISNULL( + @IdCategory, + '') = '') AND  EXISTS (SELECT 1 FROM Configuration_LeadActivity WHERE IdWebsite = + @IdWebsite ) THEN  ' WHERE IdWebsite =' + @IdWebsite   ELSE '' END
+			SET @SQL = @SQL+CASE WHEN (ISNULL( + @IdCategory, + '') = '') AND NOT  EXISTS (SELECT 1 FROM Configuration_LeadActivity WHERE IdWebsite = + @IdWebsite) THEN ' WHERE IdWebsite = 0' ELSE '' END
+			SET @SQL = @SQL+CASE WHEN ISNULL( + @IdCategory, + '') <> '' THEN  'AND ((' + CAST(@IsCustomer AS VARCHAR) + '= 0 AND ISNULL(IsLeadActivityType, 0) = 1) OR (' + CAST(@IsCustomer AS VARCHAR) + '= 1 AND ISNULL(IsCustomerActivityType, 0) = 1))' ELSE '' END
+			SET @SQL = @SQL+' ORDER BY  SORTORDER'
+
+
+
+	EXECUTE SP_EXECUTESQL @SQL
+	
 END
 GO
 
