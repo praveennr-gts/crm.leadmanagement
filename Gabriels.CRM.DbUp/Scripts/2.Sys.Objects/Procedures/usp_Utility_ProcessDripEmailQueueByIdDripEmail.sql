@@ -1,4 +1,4 @@
-SET ANSI_NULLS ON
+ï»¿SET ANSI_NULLS ON
 GO
 
 SET QUOTED_IDENTIFIER ON
@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_Utility_ProcessDripEmailQueueByIdDripEmail') IS NOT NULL
 	DROP PROCEDURE usp_Utility_ProcessDripEmailQueueByIdDripEmail
 GO
 
-CREATE  PROCEDURE [dbo].[usp_Utility_ProcessDripEmailQueueByIdDripEmail] @IdDripEmail INT
+CREATE PROCEDURE [dbo].[usp_Utility_ProcessDripEmailQueueByIdDripEmail] @IdDripEmail INT
 AS
 BEGIN
 	DECLARE @IdAccount INT
@@ -55,6 +55,11 @@ BEGIN
 		,@FooterCode VARCHAR(MAX)
 		,@FooterChange BIT
 		,@ActivityType INT = 10
+		,@RomanYear VARCHAR(100)
+
+	SET @RomanYear = (
+			SELECT dbo.fnConvertIntToRoman(YEAR(GETDATE()))
+			)
 
 	SELECT @IdContacts = a.IdContacts
 		,@IdStatusGroups = a.IdStatusGroups
@@ -121,9 +126,9 @@ BEGIN
 	IF @IdWebsite = 258
 	BEGIN
 		SET @FooterCode = '<div style="margin:0;padding:0;width:100%!important;line-height:100%!important; "><table border="0" cellspacing="0" cellpadding="0" align="center" width="600"><tbody><tr>
-												<td style="color:#737373; font-size: 6pt; line-height: 1.25em !important; font-family: Arial, Helvetica, sans-serif; padding: 20px;">&copy;MMXVII Sotheby’s International Realty and the Sotheby’s International Realty logo are registered (or unregistered) service marks used with permission. Each Office Is Independently Owned And Operated. Equal Housing Opportunity.
+												<td style="color:#737373; font-size: 6pt; line-height: 1.25em !important; font-family: Arial, Helvetica, sans-serif; padding: 20px;">&copy;' + @RomanYear + ' Sotheby’s International Realty Affiliates LLC. All rights reserved. Sotheby’s International Realty® and the Sotheby’s International Realty Logo are service marks licensed to Sotheby’s International Realty Affiliates LLC and used with permission. Atlanta Fine Homes, LCC fully supports the principles of the Fair Housing Act and the Equal Opportunity Act. Each franchise is independently owned and operated.
 												</tr></tbody></table></div>'
-		SET @FooterCodeText = '©MMXVII Sotheby’s International Realty and the Sotheby’s International Realty logo are registered (or unregistered) service marks used with permission. Each Office Is Independently Owned And Operated. Equal Housing Opportunity.'
+		SET @FooterCodeText = '©' + @RomanYear + ' Sotheby’s International Realty Affiliates LLC. All rights reserved. Sotheby’s International Realty® and the Sotheby’s International Realty Logo are service marks licensed to Sotheby’s International Realty Affiliates LLC and used with permission. Atlanta Fine Homes, LCC fully supports the principles of the Fair Housing Act and the Equal Opportunity Act. Each franchise is independently owned and operated.'
 		SET @FooterChange = 1
 	END
 
@@ -173,10 +178,10 @@ BEGIN
 		IF @IdAccountGroup = 10
 			AND @IdAccount = 83246 -------------For Decker Bullock	
 			SELECT @Unsubscribe = '<div style="margin:0;padding-bottom:20px;width:100%!important;line-height:100%!important;font-family:''Helvetica Neue'',Helvetica,Arial,sans-serif;"><table border="0" cellspacing="0" cellpadding="0" align="center" width="600"><tbody><tr><td style="padding:0;"><p align="center" style="text-align:center;width:600px;text-decoration:none;"><span style="font-size:7.5pt; font-family:&quot;Arial&quot;,&quot;sans-serif&quot;; color:#666666"> This e-mail was sent by <a href="https://www.gabriels.net/" target="_blank" style="text-decoration:none;">Gabriels Technology Solutions</a> on behalf of GoldenGate SIR 
-                                                <br> located at 100 Tiburon Blvd., Suite 200, Mill Valley, CA 94941.<br>Golden Gate Sotheby’s International Realty respects your privacy. To opt-out of this mailing, please click here: ' --------------Line Break remove
+                                                <br> located at 100 Tiburon Blvd., Suite 200, Mill Valley, CA 94941.<br>Golden Gate Sothebys International Realty respects your privacy. To opt-out of this mailing, please click here: ' --------------Line Break remove
 				+ '<a target="_blank" href="' + @ServiceUrl + '/unsubscribe?verificationcode={ValidationGuid}' + '">Unsubscribe</a>.</span></p></td></tr></tbody></table></div>'
 				,@UnsubscribeText = 'This e-mail was sent by Gabriels Technology Solutions on behalf of GoldenGate SIR 
-                                                <br> located at 100 Tiburon Blvd., Suite 200, Mill Valley, CA 94941.<br>Golden Gate Sotheby’s International Realty respects your privacy. To opt-out of this mailing, please click here: ' --------------Line Break remove
+                                                <br> located at 100 Tiburon Blvd., Suite 200, Mill Valley, CA 94941.<br>Golden Gate Sothebys International Realty respects your privacy. To opt-out of this mailing, please click here: ' --------------Line Break remove
 				+ @ServiceUrl + '/unsubscribe?verificationcode={ValidationGuid}'
 		ELSE IF @IdAccount = 0 -- For Independent Broker Company Shared Contacts
 			SELECT @Unsubscribe = '<div style="margin:0;padding:0;width:100%!important;line-height:100%!important;font-family:''Helvetica Neue'',Helvetica,Arial,sans-serif;"><table border="0" cellspacing="0" cellpadding="0" align="center" width="453"><tbody><tr><td style="padding:0;"><p align="center" style="text-align:center;width:391px;text-decoration:none;"><span style="font-size:7.5pt; font-family:&quot;Arial&quot;,&quot;sans-serif&quot;; color:#666666"> This e-mail was sent by <a href="https://www.gabriels.net/" target="_blank" style="text-decoration:none;">Gabriels Technology Solutions</a> on behalf of ' + ISNULL(a.AccountName, '') + '.<br>' + @AccountName + ' respect your privacy. To opt-out of this mailing, <br />please click here: ' + '<a target="_blank" href="' + @ServiceUrl + '/unsubscribe?verificationcode={ValidationGuid}' + '">Unsubscribe</a>.</span></p></td></tr></tbody></table></div>'
@@ -308,8 +313,6 @@ BEGIN
 		,@FooterChange AS 'FooterChange'
 		,@ActivityType AS 'ActivityType'
 END
-
-
 GO
 
 GRANT EXEC
