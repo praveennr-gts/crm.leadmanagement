@@ -16,7 +16,7 @@ CREATE PROCEDURE [dbo].[usp_Configuration_LeadActivity] @IdAccount INT
 AS
 BEGIN
 	
-	DECLARE @IdWebsite VARCHAR(100), @IdCategory VARCHAR(100), @SQL NVARCHAR(MAX) = '', @SQLQuery AS NVARCHAR(500)
+	DECLARE @IdWebsite VARCHAR(100), @IdCategory VARCHAR(100), @SQL NVARCHAR(MAX) = ''
 
 			SET @IdWebsite = (SELECT IdWebsite FROM Cache_ParentAccounts WHERE IdAccountGroup = @IdAccountGroup AND IdAccount = @IdAccount)
 
