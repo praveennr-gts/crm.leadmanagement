@@ -82,7 +82,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 									? new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.IdAgent).Value(idAgent))
 									: !new QueryContainerDescriptor<ContactESInfo>().Exists(exists => exists.Field(field => field.IdAgent));
 
-			if (!allowAccessAgentContacts && idAgent == null && allowAccessAgentContacts)
+			if (!allowAccessAgentContacts && string.IsNullOrEmpty(idAgent) && allowAccessAgentContacts)
 			{
 				return result;
 			}
@@ -91,7 +91,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 			{
 				var sharedFilter = new QueryContainerDescriptor<ContactESInfo>().Terms(term => term.Field(field => field.Tags)
 																								   .Terms(sharedContactTagInfoCollection.ToList().ConvertAll(item => item.Key)));
-				if (idAgent == null)
+				if (string.IsNullOrEmpty(idAgent))
 				{
 					if (!allowAccessAgentContacts)
 					{
@@ -105,7 +105,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 				}
 			}
 
-			if (!enableAgentContactGroup && idAgent != null)
+			if (!enableAgentContactGroup && !string.IsNullOrEmpty(idAgent))
 			{
 				result = result && agentFilter;
 			}
