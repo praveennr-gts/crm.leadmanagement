@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_GetWidgetsStats') IS NOT NULL
 	DROP PROCEDURE usp_GetWidgetsStats
 GO
 
-CREATE PROCEDURE dbo].[usp_GetWidgetsStats] @IdAppUser INT
+CREATE PROCEDURE [dbo].[usp_GetWidgetsStats] @IdAppUser INT
 AS
 BEGIN
 	DECLARE @IdAccount INT
