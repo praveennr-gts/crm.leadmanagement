@@ -57,7 +57,7 @@ BEGIN
 	FROM dbo.CampaignEmail a WITH(NOLOCK)
 		INNER JOIN dbo.Campaign b  WITH(NOLOCK)
 			ON a.IdCampaign = b.IdCampaign
-		LEFT JOIN [$ListingAlertServer$].CRM_ListingAlert.dbo.ListingAlerts c WITH(NOLOCK)
+		LEFT JOIN [$ListingsAlertLinkedServer$].CRM_ListingAlert.dbo.ListingAlerts c WITH(NOLOCK)
 			ON a.IdCampaign = c.IdCampaign
 		LEFT JOIN dbo.Lead d WITH(NOLOCK)
 			ON b.IdLead = d.IdLead
@@ -145,7 +145,7 @@ BEGIN
 				CreatorName				= ISNULL(AUP.FirstName+' '+AUP.LastName,''),
 				SerializedSearchParameters=a.SerializedSearchParameters
 
-			FROM [$ListingAlertServer$].CRM_ListingAlert.dbo.ListingAlerts a WITH(NOLOCK)
+			FROM [$ListingsAlertLinkedServer$].CRM_ListingAlert.dbo.ListingAlerts a WITH(NOLOCK)
 				Inner JOIN Campaign cam
 				ON a.idcampaign=cam.IdCampaign AND cam.IdAccountGroup=@IdAccountGroup AND (cam.IdAccount=@IdAccount OR @IdAccount=0)
 				INNER JOIN dbo.Lead b WITH(NOLOCK)
