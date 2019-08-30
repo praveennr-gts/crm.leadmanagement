@@ -8,79 +8,108 @@ IF OBJECT_ID('usp_Admin_GetUsers') IS NOT NULL
 	DROP PROCEDURE usp_Admin_GetUsers
 GO
 
-CREATE PROCEDURE [dbo].[usp_Admin_GetUsers] @IdAccountGroup INT
-	,@IdAccount INT
+CREATE PROCEDURE [dbo].[usp_Admin_GetUsers] @IdAppUserContext INT
 AS
 BEGIN
 	DECLARE @IdWebsite INT
+		,@IdAccount INT
+		,@IdAccountGroup INT
+		,@IsPrimaryAccount BIT = 0
+		,@ChildRole NVARCHAR(200) = NULL
+		,@ViewNonTeamUsers BIT = 1
 
-	--------------------------------------------------------------------------------------
-	-- Get Primary Account & Website
-	--------------------------------------------------------------------------------------
-	SET @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
+	SELECT @ChildRole = CASE 
+			WHEN dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'has-city-realty-manager-behavior') = 1
+				THEN 'City Realty Consultant'
+			ELSE CASE 
+					WHEN dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'has-clearing-center-manager-behavior') = 1
+						THEN 'Clearing Center Consultant'
+					END
+			END
 
-	SELECT @IdWebsite = IdWebsite
-	FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
-	WHERE IdAccountGroup = @IdAccountGroup
-		AND IdAccount = @IdAccount
+	SELECT @ViewNonTeamUsers = dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'view-non-team-users')
 
-	SELECT IdAppUser
-		,Email
-		,FirstName
-		,LastName
-		,IdRecord
-		,RecordType
-		,ReplyToEmail
-		,Active
-		,LeadRoutingEnabled
-		,(
-			SELECT TOP 1 Name
-			FROM AppUser_Contexts auc
-			WHERE auc.IdAppUser = au.IdAppUser
-				AND ISNULL(IsDefault, 0) = 1
-			) AS ContextName
-	FROM dbo.AppUser au WITH (NOLOCK)
-	WHERE IdAccountGroup = @IdAccountGroup
+	SELECT @IdAccount = AUC.IdAccount
+		,@IdAccountGroup = AUC.IdAccountGroup
+		,@IdWebsite = CP.IdWebsite
+	FROM AppUser_Contexts AUC WITH (NOLOCK)
+	INNER JOIN Cache_ParentAccounts CP WITH (NOLOCK) ON AUC.IdAccount = CP.IdAccount
+		AND AUC.IdAccountGroup = CP.IdAccountGroup
+	WHERE AUC.IdAppUserContext = @IdAppUserContext
+
+	IF EXISTS (
+			SELECT TOP 1 1
+			FROM Configuration_WebsitePrimaryAccount
+			WHERE IdWebsite = @IdWebsite
+			)
+	BEGIN
+		SET @IsPrimaryAccount = 1
+	END
+
+	SELECT DISTINCT AU.IdAppUser
+		,AU.Email
+		,AU.FirstName
+		,AU.LastName
+		,AU.IdRecord
+		,AU.RecordType
+		,AU.ReplyToEmail
+		,AU.Active
+		,AU.LeadRoutingEnabled
+		,AUC.[Name] AS ContextName
+	FROM dbo.AppUser AU WITH (NOLOCK)
+	INNER JOIN AppUser_Contexts AUC WITH (NOLOCK) ON AUC.IdAppUser = AU.IdAppUser
+	INNER JOIN Cache_ParentAccounts CP WITH (NOLOCK) ON AUC.IdAccount = CP.IdAccount
+		AND AUC.IdAccountGroup = CP.IdAccountGroup
+	LEFT JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AUC.IdAppUserContext = ACR.IdAppUserContext
+	LEFT JOIN Roles R WITH (NOLOCK) ON ACR.IdRole = R.IdRole
+		AND R.IdWebsite = @IdWebsite
+		AND R.RoleName = @ChildRole
+	WHERE AU.Active = 'Y'
 		AND (
-			(
-				[dbo].[udf_CRM_GetPrimaryAccount](IdAccountGroup, IdAccount) = @IdAccount
-				OR @IdAccount = 0
-				)
-			AND Active = 'Y'
-			OR (
-				@IdAccount = 83246
-				AND [dbo].[udf_CRM_GetPrimaryAccount](IdAccountGroup, IdAccount) IN (
-					517
-					,3001
-					,689
+			CP.IdWebsite = @IdWebsite
+			AND (
+				(
+					@IsPrimaryAccount = 1
+					AND @ViewNonTeamUsers = 1
 					)
+				OR @IdAccount = 0
+				OR AUC.IdAccount = @IdAccount
 				)
+			)
+		AND (
+			@ChildRole IS NULL
+			OR R.IdRole IS NOT NULL
 			)
 	---To return Not Registered users
 	
-	UNION
+	UNION ALL
 	
 	SELECT 0
-		,LOWER(b.AgentEmail)
-		,b.AgentNameFirst
-		,b.AgentNameLast
-		,b.IdAgent
+		,LOWER(CA.AgentEmail)
+		,CA.AgentNameFirst
+		,CA.AgentNameLast
+		,CA.IdAgent
 		,2
 		,''
 		,'N'
 		,'N'
 		,''
-	FROM dbo.appuser a WITH (NOLOCK)
-	RIGHT JOIN dbo.Cache_Agent b WITH (NOLOCK) ON a.IdRecord = b.Idagent
-		AND a.IdAccountGroup = @IdAccountGroup
-	WHERE b.IdAccountGroup = @IdAccountGroup
+	FROM dbo.AppUser AU WITH (NOLOCK)
+	RIGHT JOIN dbo.Cache_Agent CA WITH (NOLOCK) ON AU.IdRecord = CA.Idagent
+		AND AU.IdAccountGroup = CA.IdAccountGroup
+	WHERE AU.IdRecord IS NULL
 		AND (
-			[dbo].[udf_CRM_GetPrimaryAccount](b.IdAccountGroup, b.IdAccount) = @IdAccount
-			OR @IdAccount = 0
-			OR @IdAccount = 83246
+			CA.IdWebsite = @IdWebsite
+			AND (
+				(
+					@IsPrimaryAccount = 1
+					AND @ViewNonTeamUsers = 1
+					)
+				OR @IdAccount = 0
+				OR CA.IdAccount = @IdAccount
+				)
 			)
-		AND b.IdWebsite = @IdWebsite
-		AND a.IdRecord IS NULL
+		AND @ChildRole IS NULL
 END
 GO
 
