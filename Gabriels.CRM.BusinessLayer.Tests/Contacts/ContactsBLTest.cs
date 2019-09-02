@@ -15,7 +15,7 @@ using Gabriels.CRM.DataAccessLayer.Entities.Account;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
-using Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Listing;
+using Gabriels.CRM.DataAccessLayer.Entities.RecordES.Listing;
 using Gabriels.CRM.Common.Enums;
 using Gabriels.CRM.DataAccessLayerContracts.Account;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;

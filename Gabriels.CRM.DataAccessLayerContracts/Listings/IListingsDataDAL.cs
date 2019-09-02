@@ -2,7 +2,7 @@
 using System.Threading.Tasks;
 using Autofac.Extras.DynamicProxy;
 using Gabriels.CRM.Common.Interceptors.Setup;
-using Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Listing;
+using Gabriels.CRM.DataAccessLayer.Entities.RecordES.Listing;
 
 namespace Gabriels.CRM.DataAccessLayerContracts.Listings
 {

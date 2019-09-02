@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Linq.Expressions;
-using Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Listing;
+using Gabriels.CRM.DataAccessLayer.Entities.RecordES.Listing;
 using Nest;
 
 namespace Gabriels.CRM.DataAccessLayer.Listings.Search

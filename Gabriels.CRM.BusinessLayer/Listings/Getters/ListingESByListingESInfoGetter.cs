@@ -9,7 +9,7 @@ using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
 using Gabriels.CRM.Common.Authorization;
-using Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Listing;
+using Gabriels.CRM.DataAccessLayer.Entities.RecordES.Listing;
 
 namespace Gabriels.CRM.BusinessLayer.Listings.Getters
 {

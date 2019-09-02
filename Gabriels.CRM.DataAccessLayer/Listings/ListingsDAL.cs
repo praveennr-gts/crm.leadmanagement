@@ -3,7 +3,7 @@ using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayer.Entities.Listings;
-using Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Listing;
+using Gabriels.CRM.DataAccessLayer.Entities.RecordES.Listing;
 using Gabriels.CRM.DataAccessLayer.Listings.Search;
 using Gabriels.CRM.DataAccessLayer.Utilities;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;
@@ -15,7 +15,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.Linq;
-using Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Listing.Elements;
+using Gabriels.CRM.DataAccessLayer.Entities.RecordES.Listing.Elements;
 using Gabriels.CRM.Common.Enums;
 using System.Text.RegularExpressions;
 using System.Collections;
@@ -550,7 +550,6 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 													f => f.Features.DescriptionTypes,
 
 													f => f.Id,
-													f => f._id,
 													f => f.Location,
 
 													f => f.Media.Thumbnail,
@@ -603,7 +602,13 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 					throw new CRMException(result.DebugInformation, result.OriginalException);
 				}
 
-				return new Tuple<IEnumerable<ListingESInfo>, int>(result.Documents, (int)result.Total);
+				var listingsWithIds = result.Hits.Select(l =>
+				{
+					l.Source.Id = l.Id;
+					return l.Source;
+				});
+
+				return new Tuple<IEnumerable<ListingESInfo>, int>(listingsWithIds, (int)result.Total);
 			}
 			catch (Exception ex)
 			{

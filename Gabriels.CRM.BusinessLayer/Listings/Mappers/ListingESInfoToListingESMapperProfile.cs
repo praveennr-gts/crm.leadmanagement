@@ -1,7 +1,7 @@
 ﻿using AutoMapper;
 using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
-using Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Listing;
-using Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Base.Sales.Elements;
+using Gabriels.CRM.DataAccessLayer.Entities.RecordES.Listing;
+using Gabriels.CRM.DataAccessLayer.Entities.RecordES.Base.Sales.Elements;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -263,16 +263,16 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 						return string.Empty;
 					}))
 				.ForMember(dst => dst.IdBroker, map => map.ResolveUsing(src => src.Broker != null && src.Broker.Id != null ? src.Broker.Id : string.Empty))
-				.ForMember(dst => dst.IdListing,
-					map => map.ResolveUsing(src =>
-					{
-						var accountItems = !string.IsNullOrEmpty(src.Account) ? src.Account.Split('/') : new string[] { };
-						if (src.Meta != null && src.Meta.IdWeb != null && accountItems.Length > 2)
-						{
-							return string.Format("{0}-l-{1}-{2}", accountItems[1], accountItems[2], src.Meta.IdWeb);
-						}
-						return string.Empty;
-					}))
+				.ForMember(dst => dst.IdListing, map => map.ResolveUsing(src => !string.IsNullOrEmpty(src.Id) ? src.Id : string.Empty))
+				//map => map.ResolveUsing(src =>
+				//{
+				//	var accountItems = !string.IsNullOrEmpty(src.Account) ? src.Account.Split('/') : new string[] { };
+				//	if (src.Meta != null && src.Meta.IdWeb != null && accountItems.Length > 2)
+				//	{
+				//		return string.Format("{0}-l-{1}-{2}", accountItems[1], accountItems[2], src.Meta.IdWeb);
+				//	}
+				//	return string.Empty;
+				//}))
 				.ForMember(dst => dst.IdMLS, map => map.ResolveUsing(src => src.Meta != null && src.Meta.IdMLS != null ? src.Meta.IdMLS : string.Empty))
 				.ForMember(dst => dst.IdWeb, map => map.ResolveUsing(src => src.Meta != null && src.Meta.IdWeb != null ? src.Meta.IdWeb : string.Empty))
 				.ForMember(dst => dst.Inclusions,

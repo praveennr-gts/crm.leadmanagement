@@ -15,7 +15,7 @@ using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 using System;
 using Gabriels.CRM.BusinessLayer.Listings.Getters;
 using Gabriels.CRM.BusinessLayer.Configuration;
-using Gabriels.CRM.DataAccessLayer.Entities.ListingsES.Listing;
+using Gabriels.CRM.DataAccessLayer.Entities.RecordES.Listing;
 using Gabriels.CRM.Common.Enums;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
