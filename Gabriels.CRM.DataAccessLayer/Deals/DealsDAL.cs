@@ -61,7 +61,7 @@ namespace Gabriels.CRM.DataAccessLayer.Deals
 			});
 
 			
-			return new Tuple<IEnumerable<DealInfo>, int>(result, result.First().TotalResults);
+			return new Tuple<IEnumerable<DealInfo>, int>(result, result.Any() ? result.First().TotalResults : 0);
 		}
 	}
 }
