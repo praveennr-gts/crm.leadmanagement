@@ -102,7 +102,7 @@ BEGIN
 			IdAccount = @IdAccount
 			OR @IdAccount = 0
 			)
-		AND Active = 'Y'
+		AND Active = 1
 		AND dbo.[udf_CRM_GetExtraInfoKeyValue_Channel](ListingInfo, 'Channel') = '119603|Sales'
 		AND IdAgent = ISNULL(@IdAgent, IdAgent)
 
@@ -115,7 +115,7 @@ BEGIN
 			IdAccount = @IdAccount
 			OR @IdAccount = 0
 			)
-		AND Active = 'Y'
+		AND Active = 1
 		AND IdAgent = ISNULL(@IdAgent, IdAgent)
 		AND dbo.[udf_CRM_GetExtraInfoKeyValue_Channel](ListingInfo, 'Channel') = '119603|Sales'
 
