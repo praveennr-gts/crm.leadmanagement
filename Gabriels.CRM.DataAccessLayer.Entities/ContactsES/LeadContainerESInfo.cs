@@ -8,7 +8,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 		public string Flag { get; set; }
 
 		[JsonProperty("status")]
-		public string Status { get; set; }
+		public string ContactStatus { get; set; }
 
 		[JsonProperty("type")]
 		public string Type { get; set; }

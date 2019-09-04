@@ -17,7 +17,6 @@ namespace LeadManagement.ajax
 		private const string GetChannelsAction = "GetChannels";
 		private const string GetClientCustomerTypesAction = "GetClientCustomerTypes";
 		private const string GetPropertyDescriptionTypesAction = "GetPropertyDescriptionTypes";
-		private const string GeLeadStatusesAction = "GetLeadStatuses";
 		private const string GetContactSecondaryOwnerConfigurationAction = "GetContactSecondaryOwnerConfiguration";
 		private const string GetFollowUpLeadConfigurationAction = "GetFollowUpLeadConfiguration";
 		private const string GetLeadStatusesAction = "GetLeadStatuses";
@@ -99,7 +98,7 @@ namespace LeadManagement.ajax
 							}
 						};
 					}
-				case GeLeadStatusesAction:
+				case GetLeadStatusesAction:
 					{
 						var result = ShouldMockData ? Builder<LeadStatus>.CreateListOfSize(2).Build()
 															: await ConfigurationBL.GetLeadStatusesAsync(user.IdAppUser);

@@ -38,7 +38,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 			{
 				sortField = new SortField
 				{
-					Field = new Field((Expression<Func<ContactESInfo, object>>)(item => item.Lead.Status)),
+					Field = new Field((Expression<Func<ContactESInfo, object>>)(item => item.Lead.ContactStatus)),
 					NestedPath = new Field((Expression<Func<ContactESInfo, object>>)(item => item.Lead))
 				};
 			}

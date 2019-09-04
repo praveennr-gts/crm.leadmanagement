@@ -238,7 +238,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 			if (!leadStatuses.IsNullOrEmpty())
 			{
 				return
-					new QueryContainerDescriptor<ContactESInfo>().Terms(term => term.Field(field => field.Lead.Status).Terms(leadStatuses));
+					new QueryContainerDescriptor<ContactESInfo>().Terms(term => term.Field(field => field.Lead.ContactStatus).Terms(leadStatuses));
 			}
 
 			return null;
