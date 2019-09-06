@@ -172,14 +172,14 @@
     <Compile Include="Contacts\Mappers\Metadata\PropertyTypeMetadataMapper.cs" />
     <Compile Include="Contacts\Mappers\Metadata\PropertyDescriptionTypeMetadataMapper.cs" />
     <Compile Include="Contacts\Mappers\Metadata\LifestyleMetadataMapper.cs" />
-    <Compile Include="Contacts\Mappers\Metadata\LeadStatusMetadataMapper.cs" />
+    <Compile Include="Contacts\Mappers\Metadata\ContactStatusMetadataMapper.cs" />
     <Compile Include="Contacts\Mappers\Metadata\ContactTypeMetadataMapper.cs" />
     <Compile Include="Contacts\Mappers\Metadata\ContactRelationshipTypeMetadataMapper.cs" />
     <Compile Include="Contacts\Mappers\Metadata\ContactPurchaseTypeMetadataMapper.cs" />
     <Compile Include="Contacts\Mappers\Metadata\ContactPhoneTypeMetadataMapper.cs" />
     <Compile Include="Contacts\Mappers\Metadata\ClientCustomerTypeMetadataMapper.cs" />
     <Compile Include="Contacts\Mappers\Metadata\ChannelMetadataMapper.cs" />
-    <Compile Include="Contacts\Mappers\Metadata\Abstract\ILeadStatusMetadataMapper.cs" />
+    <Compile Include="Contacts\Mappers\Metadata\Abstract\IContactStatusMetadataMapper.cs" />
     <Compile Include="Contacts\Mappers\Metadata\Abstract\IContactRelationshipTypeMetadataMapper.cs" />
     <Compile Include="Contacts\Mappers\Metadata\Abstract\IChannelMetadataMapper.cs" />
     <Compile Include="Contacts\Mappers\Metadata\Abstract\IPropertyDescriptionTypeMetadataMapper.cs" />

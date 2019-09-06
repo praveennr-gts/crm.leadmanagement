@@ -144,7 +144,7 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<ContactPurchaseTypeMetadataMapper>().SingleInstance();
 			builder.RegisterType<ContactRelationshipTypeMetadataMapper>().SingleInstance().PropertiesAutowired(PropertyWiringOptions.AllowCircularDependencies);
 			builder.RegisterType<ContactTypeMetadataMapper>().SingleInstance().SingleInstance().PropertiesAutowired(PropertyWiringOptions.AllowCircularDependencies);
-			builder.RegisterType<LeadStatusMetadataMapper>().SingleInstance();
+			builder.RegisterType<ContactStatusMetadataMapper>().SingleInstance();
 			builder.RegisterType<LifestyleMetadataMapper>().SingleInstance();
 			builder.RegisterType<PropertyDescriptionTypeMetadataMapper>().SingleInstance();
 			builder.RegisterType<PropertyTypeMetadataMapper>().SingleInstance();

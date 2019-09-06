@@ -16,9 +16,9 @@ namespace Gabriels.CRM.LeadManagement
         public string Phone { get; set; }
         public string Tag { get; set; }
         public string LastActive { get; set; }
-        public int LeadStatus { get; set; }
-        public int LeadType { get; set; }
-        public string LeadStatusName { get; set; }
+		public int ContactIdStatus { get; set; }
+		public string ContactStatusName { get; set; }
+		public int LeadType { get; set; }
         public string AgentName { get; set; }
         public string IdAgent { get; set; }
         public int IdLead { get; set; }
@@ -56,8 +56,6 @@ namespace Gabriels.CRM.LeadManagement
 
         public string LastActive { get; set; }
         
-        public string LeadStatusName { get; set; }
-        
         public bool IsRegistered { get; set; }
         public int ContactListingsCount { get; set; }
         public int SavedListingsCount { get; set; }
@@ -75,7 +73,6 @@ namespace Gabriels.CRM.LeadManagement
         public string LeadRoutingVerificationCode { get; set; }
         public string Flag { get; set; }
         public string Comments { get; set; }
-        public int LeadStatus { get; set; }
         public int LeadType { get; set; }
 
 		public LeadWrapper ToWrapper()
@@ -94,8 +91,8 @@ namespace Gabriels.CRM.LeadManagement
             lw.IdContact = IdContact;
             lw.IdUser = IdUser;
             lw.LastActive = LastActive;
-            lw.LeadStatus = LeadStatus;
-            lw.LeadStatusName = LeadStatusName;
+            lw.ContactIdStatus = ContactIdStatus;
+            lw.ContactStatusName = ContactStatusName;
             lw.LeadTypeName = LeadTypeName;
             lw.SavedListingsCount = SavedListingsCount;
             lw.SavedSearchesCount = SavedSearchesCount;
@@ -109,11 +106,11 @@ namespace Gabriels.CRM.LeadManagement
         public Lead(DataRow Record):base(Record)
         {
 
-            //these are the field that will be returned along the contact new details when @IncludeLeadDetails is passed to it
-            //IdLeadStatus, IdLeadType, LeadFlag, ContactListingsCount, SavedListingsCount, SavedSearchesCount, ListingSearchesCount
+			//these are the field that will be returned along the contact new details when @IncludeLeadDetails is passed to it
+			//ContactIdStatus, IdLeadType, LeadFlag, ContactListingsCount, SavedListingsCount, SavedSearchesCount, ListingSearchesCount
 
-            try
-            {
+			try
+			{
                 //(!Record.Table.Columns.Contains("IdAttachment") || Record["IdAttachment"] is DBNull)
 
                 IdLead = Convert.ToInt32(Record["IdLead"]);
@@ -122,10 +119,10 @@ namespace Gabriels.CRM.LeadManagement
 
                 IdWebsite = (!Record.Table.Columns.Contains("IdWebsite") || Record["IdWebsite"] is DBNull) ? 0 : Convert.ToInt32(Record["IdWebsite"]);
 
-                LeadStatus = (!Record.Table.Columns.Contains("IdLeadStatus") || Record["IdLeadStatus"] is DBNull) ? 0 : Convert.ToInt32(Record["IdLeadStatus"]);
-                LeadType = (!Record.Table.Columns.Contains("IdLeadType") || Record["IdLeadStatus"] is DBNull) ? 0 : Convert.ToInt32(Record["IdLeadType"]);
+                ContactIdStatus = (!Record.Table.Columns.Contains("ContactIdStatus") || Record["ContactIdStatus"] is DBNull) ? 0 : Convert.ToInt32(Record["ContactIdStatus"]);
+                LeadType = (!Record.Table.Columns.Contains("IdLeadType") || Record["ContactIdStatus"] is DBNull) ? 0 : Convert.ToInt32(Record["IdLeadType"]);
                 LeadTypeName = "";
-                LeadStatusName = (!Record.Table.Columns.Contains("LeadStatusName") || Record["LeadStatusName"] is DBNull) ? "" : Convert.ToString(Record["LeadStatusName"]);
+                ContactStatusName = (!Record.Table.Columns.Contains("ContactStatusName") || Record["ContactStatusName"] is DBNull) ? "" : Convert.ToString(Record["ContactStatusName"]);
 				var timezoneBL = Container.Resolve<ITimeZoneBL>();
                 LastActive = (Record.Table.Columns.Contains("LastActive")) ?
                     timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["LastActive"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy") ?? String.Empty :
@@ -171,7 +168,7 @@ namespace Gabriels.CRM.LeadManagement
     public class FollowUpLead
     {
         public string Name { get; set; }
-        public int LeadStatus { get; set; }
+        public int ContactIdStatus { get; set; }
         public int IdLead { get; set; }
         public int LastActiveDaysElapsed { get; set; }
         public FollowUpLead(DataRow Record)
@@ -179,7 +176,7 @@ namespace Gabriels.CRM.LeadManagement
             IdLead = Convert.ToInt32(Record["IdLead"]);
             Name = Convert.ToString(Record["Name"]);
             LastActiveDaysElapsed = Convert.ToInt32(Record["LastActiveDaysElapsed"]);
-            LeadStatus = Convert.ToInt32(Record["IdLeadStatus"]);
+            ContactIdStatus = Convert.ToInt32(Record["ContactIdStatus"]);
         }
         public FollowUpLead()
         {

@@ -80,6 +80,9 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 		[JsonProperty("lead")]
 		public LeadContainerESInfo Lead { get; set; }
 
+		[JsonProperty("contactStatus")]
+		public string ContactStatus { get; set; }
+
 		[JsonProperty("types")]
 		public IEnumerable<string> Types { get; set; }
 

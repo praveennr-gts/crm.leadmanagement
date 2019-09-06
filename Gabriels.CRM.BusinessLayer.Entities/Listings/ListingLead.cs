@@ -9,7 +9,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Listings
 		public string Name { get; set; }
 		public string Email { get; set; }
 		public string Phone { get; set; }
-		public int LeadStatus { get; set; }
+		public int ContactIdStatus { get; set; }
 		public string InquiryDate { get; set; }
 		public string InquiryMessage { get; set; }
 		public string RequestDateTime { get; set; }

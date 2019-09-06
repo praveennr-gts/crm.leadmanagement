@@ -44,7 +44,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Getters
 			{
 				if (contactESInfo.Lead == null) contactESInfo.Lead = new LeadContainerESInfo();
 
-				contactESInfo.Lead.ContactStatus = await _metadataMapperFactory.LeadStatusMetadataMapper.GetMetadataKeyByIdAsync(dbContactInfo.ContactIdStatus.Value);
+				contactESInfo.ContactStatus = await _metadataMapperFactory.ContactStatusMetadataMapper.GetMetadataKeyByIdAsync(dbContactInfo.ContactIdStatus.Value);
 			}
 
 			if (dbContactInfo.IdLeadType.HasValue)
@@ -76,7 +76,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Getters
 
 			if (dbContactInfo.Preference != null && dbContactInfo.Preference.IdLevelOfInterest.HasValue)
 			{
-				contactESInfo.Preference.ResidentialBuyer.LevelOfInterest = await _metadataMapperFactory.LeadStatusMetadataMapper.GetMetadataKeyByIdAsync(dbContactInfo.Preference.IdLevelOfInterest.Value);
+				contactESInfo.Preference.ResidentialBuyer.LevelOfInterest = await _metadataMapperFactory.ContactStatusMetadataMapper.GetMetadataKeyByIdAsync(dbContactInfo.Preference.IdLevelOfInterest.Value);
 			}
 
 			if (dbContactInfo.Preference != null && dbContactInfo.Preference.IdPropertyPurpose.HasValue)

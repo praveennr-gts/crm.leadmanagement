@@ -34,11 +34,11 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 					NestedFilter = new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.Emails.First().IsPrimary).Value(true))
 				};
 			}
-			else if (string.Equals(orderBy, "LeadStatusName", StringComparison.CurrentCultureIgnoreCase))
+			else if (string.Equals(orderBy, "ContactStatusName", StringComparison.CurrentCultureIgnoreCase))
 			{
 				sortField = new SortField
 				{
-					Field = new Field((Expression<Func<ContactESInfo, object>>)(item => item.Lead.ContactStatus)),
+					Field = new Field((Expression<Func<ContactESInfo, object>>)(item => item.ContactStatus)),
 					NestedPath = new Field((Expression<Func<ContactESInfo, object>>)(item => item.Lead))
 				};
 			}

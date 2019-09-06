@@ -19,7 +19,7 @@ namespace LeadManagement.ajax
 		private const string GetPropertyDescriptionTypesAction = "GetPropertyDescriptionTypes";
 		private const string GetContactSecondaryOwnerConfigurationAction = "GetContactSecondaryOwnerConfiguration";
 		private const string GetFollowUpLeadConfigurationAction = "GetFollowUpLeadConfiguration";
-		private const string GetLeadStatusesAction = "GetLeadStatuses";
+		private const string GetContactStatusesAction = "GetContactStatuses";
 		private const string GetPropertyPurposes = "GetPropertyPurposes";
 		private const string GetDashboardWidgetsConfiguration = "GetDashboardWidgetsConfiguration";
 		private const string GetLeadSummaryConfiguration = "GetLeadSummaryConfiguration";
@@ -98,17 +98,17 @@ namespace LeadManagement.ajax
 							}
 						};
 					}
-				case GetLeadStatusesAction:
+				case GetContactStatusesAction:
 					{
-						var result = ShouldMockData ? Builder<LeadStatus>.CreateListOfSize(2).Build()
-															: await ConfigurationBL.GetLeadStatusesAsync(user.IdAppUser);
+						var result = ShouldMockData ? Builder<ContactStatus>.CreateListOfSize(2).Build()
+															: await ConfigurationBL.GetContactStatusesAsync(user.IdAppUser);
 
 						return new ProcessActionResult
 						{
 							Status = true,
 							Data = new
 							{
-								leadStatuses = result
+								contactStatuses = result
 							}
 						};
 					}

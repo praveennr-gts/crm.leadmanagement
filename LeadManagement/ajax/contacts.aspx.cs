@@ -60,7 +60,7 @@ namespace LeadManagement.Includes.ajax
 							var includeCompanyDetails = ActionParameters.GetBoolorNull("includeCompanyDetails");
 							var contactTypes = (List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType>)LeadManagementHelper.Deserialize(ActionParameters.GetString("contactTypes", "[]"), typeof(List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType>));
 							var excludedContactTypes = (List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType>)LeadManagementHelper.Deserialize(ActionParameters.GetString("excludedcontactTypes", "[]"), typeof(List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType>));
-							var leadStatuses = (List<IntValue>)LeadManagementHelper.Deserialize(ActionParameters.GetString("leadStatuses", "[]"), typeof(List<IntValue>));
+							var contactStatuses = (List<IntValue>)LeadManagementHelper.Deserialize(ActionParameters.GetString("contactStatuses", "[]"), typeof(List<IntValue>));
 							var leadTypes = (List<IntValue>)LeadManagementHelper.Deserialize(ActionParameters.GetString("leadTypes", "[]"), typeof(List<IntValue>));
 							var leadFlag = ActionParameters.GetString("leadFlag");
 							var idAppUserConsultant = ActionParameters.GetIntOrNull("idAppUserConsultant");
@@ -75,7 +75,7 @@ namespace LeadManagement.Includes.ajax
 																				searchTerm: searchTerm,
 																				contactTypes: contactTypes,
 																				excludedContactTypes: excludedContactTypes,
-																				leadStatuses: leadStatuses,
+																				contactStatuses: contactStatuses,
 																				leadTypes: leadTypes,
 																				leadFlag: leadFlag,
 																				idAppUserConsultant: idAppUserConsultant);

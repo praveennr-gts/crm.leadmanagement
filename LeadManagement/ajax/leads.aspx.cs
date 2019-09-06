@@ -316,10 +316,10 @@ namespace LeadManagement.Includes.ajax
 
 								// get lead status
 
-								var leadStatuses = (await ConfigurationBL.GetLeadStatusesAsync(currentUser.IdAppUser)).Select(item => new
+								var contactStatuses = (await ConfigurationBL.GetContactStatusesAsync(currentUser.IdAppUser)).Select(item => new
 								{
 									Name = item.Name,
-									IdStatusGroup = item.IdLeadStatus
+									IdStatusGroup = item.Id
 								});
 
 
@@ -389,7 +389,7 @@ namespace LeadManagement.Includes.ajax
 									Data =
 										new
 										{
-											statusgroups = leadStatuses,
+											statusgroups = contactStatuses,
 											templates,
 											templateGroups,
 											tagGroups = contactTags.Where(c => !c.IsPredefined).ToArray(),
@@ -459,7 +459,7 @@ namespace LeadManagement.Includes.ajax
 						}
 					#endregion
 
-					#region Reassign, Update, Delete, ConvertToCustomer,UpdateLeadStatus
+					#region Reassign, Update, Delete, ConvertToCustomer, UpdateContactStatus
 
 					case PageAction.Update:
 						{
@@ -468,7 +468,7 @@ namespace LeadManagement.Includes.ajax
 								ActionParameters.GetString("email"),
 								ActionParameters.GetString("phone"),
 								ActionParameters.GetString("comments"),
-								ActionParameters.GetInt("leadstatus"),
+								ActionParameters.GetInt("contactstatus"),
 								ActionParameters.GetInt("leadtype"),
 								ActionParameters.GetString("LeadFlag"));
 
@@ -559,7 +559,7 @@ namespace LeadManagement.Includes.ajax
 
 
 
-					case PageAction.UpdateLeadStatus:
+					case PageAction.UpdateContactStatus:
 						{
 							var lead = await ContactsBL.GetContactByIdLeadAsync(ActionParameters.GetInt("idlead"));
 							if (lead == null)
@@ -569,8 +569,8 @@ namespace LeadManagement.Includes.ajax
 							}
 							else
 							{
-								bool updateStatus = LeadController.UpdateLeadStatus(ActionParameters.GetInt("IdLead"),
-								ActionParameters.GetInt("leadstatus"),
+								bool updateStatus = LeadController.UpdateContactStatus(ActionParameters.GetInt("IdContact"),
+								ActionParameters.GetInt("contactStatus"),
 								ActionParameters.GetString("Reason"),
 								ActionParameters.GetString("Competitor"),
 								ActionParameters.GetString("Comments"));
@@ -832,8 +832,8 @@ namespace LeadManagement.Includes.ajax
 
 					#endregion
 
-					#region GetLeadStatusTypeAndFlag
-					case PageAction.GetLeadStatusTypeAndFlag:
+					#region GetContactStatusTypeAndFlag
+					case PageAction.GetContactStatusTypeAndFlag:
 						var configuration = ConfigurationBL.GetJsonConfiguration(AuthenticationManager.CurrentUser.Configuration);
 						returnValue = string.Format("{{ \"Status\" : \"{0}\", \"leadConfig\" : {1} }}", (!String.IsNullOrEmpty(configuration)) ? "true" : "false", configuration);
 						break;
@@ -861,9 +861,9 @@ namespace LeadManagement.Includes.ajax
 						{
 							HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action - cannot forward lead");
 						}
-						bool forwardLeadStatus = LeadController.ForwardLead(ActionParameters.GetInt("idlead"), ActionParameters.GetString("email"));
+						bool forwardContactStatus = LeadController.ForwardLead(ActionParameters.GetInt("idlead"), ActionParameters.GetString("email"));
 						//TODO: should I email the lead info - any particular format, or we will do it on scheduled mailer process?
-						returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Status = forwardLeadStatus });
+						returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Status = forwardContactStatus });
 
 						break;
 					#endregion
@@ -884,7 +884,7 @@ namespace LeadManagement.Includes.ajax
 							//CLM-4253
 							//The Spreadsheet -Backend - API calls
 							List<KeyValuePair<string, string>> leadReferralAgents = LeadController.GetLeadReferralAgents();
-							List<KeyValuePair<int, string>> leadReferralStatuses = LeadController.GetLeadReferralStatus();
+							List<KeyValuePair<int, string>> leadReferralStatuses = LeadController.GetContactReferralStatus();
 							List<KeyValuePair<int, string>> leadReferralCategories = LeadController.GetLeadReferralCategory();
 							List<KeyValuePair<int, string>> leadReferralSources = LeadController.GetLeadReferralSources();
 							actionResult = new ProcessActionResult { Status = true, Data = new { leadReferralAgents, leadReferralStatuses, leadReferralCategories, leadReferralSources } };

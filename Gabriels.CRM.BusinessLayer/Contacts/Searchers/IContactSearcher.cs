@@ -18,7 +18,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			bool orderAscending = true,
 			IEnumerable<ContactType> contactTypes = null,
 			IEnumerable<ContactType> excludedContactTypes = null,
-			IEnumerable<IntValue> leadStatuses = null,
+			IEnumerable<IntValue> contactStatuses = null,
 			IEnumerable<IntValue> leadTypes = null,
 			string leadFlag = null,
 			int? idAppUserConsultant = null);

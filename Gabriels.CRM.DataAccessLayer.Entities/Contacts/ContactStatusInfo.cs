@@ -2,9 +2,9 @@
 
 namespace Gabriels.CRM.DataAccessLayer.Entities.Contacts
 {
-	public class LeadStatusInfo
+	public class ContactStatusInfo
 	{
-		public int IdLeadStatus { get; set; }
+		public int Id { get; set; }
 		public String Name { get; set; }
 		public string Key { get; set; }
 	}

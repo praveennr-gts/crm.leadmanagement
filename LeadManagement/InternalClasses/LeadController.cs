@@ -145,7 +145,7 @@ namespace Gabriels.CRM.LeadManagement
 		}
 		#endregion
 		#region Stats
-		public static List<KeyValuePair<string, int>> GetLatestLeadCount(int Mode, string IdAgentPassed = null, string LeadStatusKey = null)
+		public static List<KeyValuePair<string, int>> GetLatestLeadCount(int Mode, string IdAgentPassed = null, string ContactStatusKey = null)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
 			int IdAppUser = currentUser.IdAppUser;
@@ -185,7 +185,7 @@ namespace Gabriels.CRM.LeadManagement
 			return leadcounts;
 
 		}
-		public static List<ActivitySummary> GetAgentActivitySummary(int TimeUnit, string IdTeam, int IdLeadStatus)
+		public static List<ActivitySummary> GetAgentActivitySummary(int TimeUnit, string IdTeam, int contactIdStatus)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
 			int IdAccount = currentUser.IdAccount;
@@ -200,7 +200,7 @@ namespace Gabriels.CRM.LeadManagement
 											  new SqlParameter("@IdAgent", IdAgent) ,
 											  new SqlParameter("@IdTeam", IdTeam) ,
 											  new SqlParameter("@TimeUnit", TimeUnit),
-											  new SqlParameter("@IdLeadStatus", IdLeadStatus)
+											  new SqlParameter("@ContactIdStatus", contactIdStatus)
 											};
 
 			try
@@ -413,7 +413,7 @@ namespace Gabriels.CRM.LeadManagement
 			return result;
 		}
 
-		public static List<KeyValuePair<string, int>> GetLeadStatusCount(string IdAgentPassed = null)
+		public static List<KeyValuePair<string, int>> GetContactStatusCount(string IdAgentPassed = null)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
 			int IdAccount = currentUser.IdAccount;
@@ -430,16 +430,16 @@ namespace Gabriels.CRM.LeadManagement
 
 			try
 			{
-				DataSet leadStatusCount = DbHelperSQL.RunProcedure("usp_Report_GetLeadStatusCount", parameters, "LeadStatusCount");
-				if (leadStatusCount != null)
+				DataSet contactStatusCount = DbHelperSQL.RunProcedure("usp_Report_GetContactStatusCount", parameters, "ContactStatusCount");
+				if (contactStatusCount != null)
 				{
-					result.AddRange(from DataRow record in leadStatusCount.Tables[0].Rows select (new KeyValuePair<string, int>(Convert.ToString(record["Name"]), Convert.ToInt32(record["CNT"]))));
+					result.AddRange(from DataRow record in contactStatusCount.Tables[0].Rows select (new KeyValuePair<string, int>(Convert.ToString(record["Name"]), Convert.ToInt32(record["CNT"]))));
 				}
 
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogException(new CRMException(String.Format("LeadController GetLeadStatusCount  Error Agent:{0} IdAccount:{1} IdAccountGroup:{2} ", IdAgent ?? "", IdAccount, IdAccountGroup), ex));
+				ExceptionLogger.LogException(new CRMException(String.Format("LeadController GetContactStatusCount  Error Agent:{0} IdAccount:{1} IdAccountGroup:{2} ", IdAgent ?? "", IdAccount, IdAccountGroup), ex));
 			}
 
 			return result;
@@ -605,7 +605,7 @@ namespace Gabriels.CRM.LeadManagement
 		   string Email,
 		   string Phone,
 		   string Comments,
-		   int LStatus,
+		   int ContactStatus,
 		   int LType,
 		   string LFlag)
 		{
@@ -622,7 +622,7 @@ namespace Gabriels.CRM.LeadManagement
 											new SqlParameter("@Email", Email),
 											new SqlParameter("@Phone", Phone),
 											new SqlParameter("@Comments", Comments),
-											new SqlParameter("@IdLeadStatus", LStatus),
+											new SqlParameter("@ContactIdStatus", ContactStatus),
 											new SqlParameter("@IdLeadType", LType),
 											new SqlParameter("@LeadFlag", LFlag),
 										};
@@ -638,15 +638,15 @@ namespace Gabriels.CRM.LeadManagement
 			}
 			return false;
 		}
-		public static bool UpdateLeadStatus(int IdLead, int LStatus, string Reason, string Competitor, string Comments)
+		public static bool UpdateContactStatus(int IdContact, int ContactStatus, string Reason, string Competitor, string Comments)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
 			string AuthenticationToken = currentUser.Token;
 
 			SqlParameter[] parameters = new SqlParameter[]
 										{
-											new SqlParameter("@IdLead", IdLead),
-											new SqlParameter("@IdLeadStatus", LStatus),
+											new SqlParameter("@IdContact", IdContact),
+											new SqlParameter("@ContactIdStatus", ContactStatus),
 											new SqlParameter("@AuthenticationToken", AuthenticationToken),
 											new SqlParameter("@Reason", Reason),
 											new SqlParameter("@Competitor", Competitor),
@@ -655,12 +655,12 @@ namespace Gabriels.CRM.LeadManagement
 			try
 			{
 				int rowsAffected = 0;
-				DbHelperSQL.RunProcedure("usp_GTS_UpdateLeadStatus", parameters, out rowsAffected);
+				DbHelperSQL.RunProcedure("usp_GTS_UpdateContactStatus", parameters, out rowsAffected);
 				return (rowsAffected > 0);
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogException(new CRMException(String.Format("Update GTSLead Status {0}", IdLead), ex));
+				ExceptionLogger.LogException(new CRMException(String.Format("Update GTS ContactStatus {0}", IdContact), ex));
 			}
 			return false;
 		}
@@ -1243,7 +1243,7 @@ namespace Gabriels.CRM.LeadManagement
 			}
 			return categories;
 		}
-		public static List<KeyValuePair<int, string>> GetLeadReferralStatus()
+		public static List<KeyValuePair<int, string>> GetContactReferralStatus()
 		{
 			List<KeyValuePair<int, string>> status = new List<KeyValuePair<int, string>>();
 			SqlParameter[] parameters = new SqlParameter[]
@@ -1252,14 +1252,14 @@ namespace Gabriels.CRM.LeadManagement
 										};
 			try
 			{
-				DataSet leadtype = DbHelperSQL.RunProcedure("usp_CRM_GetLeadReferral_Sources_Agents_Statuses_Categories", parameters, "status");
+				DataSet leadtype = DbHelperSQL.RunProcedure("usp_CRM_GetContactReferral_Sources_Agents_Statuses_Categories", parameters, "status");
 				if (leadtype.Tables.Count > 0)
 				{
 					DataRowCollection rows = leadtype.Tables[0].Rows;
 					//the id is unique identifier we should have one lead
 					if (rows.Count > 0)
 					{
-						status.AddRange(from DataRow record in rows select new KeyValuePair<int, string>(Convert.ToInt16(record["IdLeadStatus"]), Convert.ToString(record["Name"])));
+						status.AddRange(from DataRow record in rows select new KeyValuePair<int, string>(Convert.ToInt16(record["ContactIdStatus"]), Convert.ToString(record["Name"])));
 					}
 				}
 			}
