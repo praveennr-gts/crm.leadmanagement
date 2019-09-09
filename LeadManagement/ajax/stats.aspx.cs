@@ -8,12 +8,13 @@ using System.Collections.Generic;
 using System.Data;
 using System.Linq;
 using System.Text.RegularExpressions;
+using System.Web.SessionState;
 using System.Web.UI;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 
 namespace LeadManagement.Includes.ajax
 {
-	public class Stats : BaseAjaxPage
+	public class Stats : BaseAjaxPage, IReadOnlySessionState
 	{
 		public IDXServiceProxyBL DXServiceProxyBL { get; set; }
 		public IMassEmailBL MassEmailBL { get; set; }

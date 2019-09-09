@@ -5,11 +5,12 @@ using Gabriels.CRM.LeadManagement;
 using System.Linq;
 using LeadManagement.Utilities;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
+using System.Web.SessionState;
 
 namespace LeadManagement.Includes.ajax
 {
-    public class Calendar : BaseAjaxPage
-    {
+    public class Calendar : BaseAjaxPage, IReadOnlySessionState
+	{
         protected void Page_Load(object sender, EventArgs e)
         {
 	        var currentUser = AuthenticationManager.CurrentUser;

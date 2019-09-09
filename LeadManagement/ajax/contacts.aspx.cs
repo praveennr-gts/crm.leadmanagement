@@ -19,11 +19,12 @@ using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.Common.Utilities;
 using Gabriels.CRM.BusinessLayer.Tags.Getters;
 using Gabriels.CRM.BusinessLayer.Contacts.Searchers;
+using System.Web.SessionState;
 
 namespace LeadManagement.Includes.ajax
 {
 
-	public class Contacts : BaseAjaxPage
+	public class Contacts : BaseAjaxPage, IReadOnlySessionState
 	{
 		public IContactsBL ContactsBL { get; set; }
 		public IContactSearcher ContactSearcher { get; set; }
