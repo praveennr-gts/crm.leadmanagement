@@ -45,13 +45,13 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Getters
 				}
 			}
 
-			if (contactESInfo.Lead != null && !string.IsNullOrEmpty(contactESInfo.ContactStatus))
+			if (!string.IsNullOrEmpty(contactESInfo.ContactStatus))
 			{
 				var record = await _metadataMapperFactory.ContactStatusMetadataMapper.GetRecordByMetadataKeyAsync(contactESInfo.ContactStatus);
 
 				if (record != null)
 				{
-					contactInfo.ContactStatusName = record.Name;
+					contactInfo.IdContactStatus = record.Id;
 				}
 			}
 

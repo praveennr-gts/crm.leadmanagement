@@ -94,9 +94,9 @@ namespace LeadManagement.Includes.ajax
 						{
 							int timeUnit = ActionParameters.GetInt("TimeUnit");
 							string idTeam = ActionParameters.GetString("IdTeam");
-							int contactIdStatus = ActionParameters.GetInt("ContactIdStatus");
+							int idContactStatus = ActionParameters.GetInt("IdContactStatus");
 							List<ActivitySummary> summary = LeadController.GetAgentActivitySummary(timeUnit, idTeam,
-								contactIdStatus);
+								idContactStatus);
 							actionResult = new ProcessActionResult { Status = true, Data = new { activitySummary = summary } };
 							returnValue = LeadManagementHelper.Serialize(actionResult);
 							break;

@@ -185,7 +185,7 @@ namespace Gabriels.CRM.LeadManagement
 			return leadcounts;
 
 		}
-		public static List<ActivitySummary> GetAgentActivitySummary(int TimeUnit, string IdTeam, int contactIdStatus)
+		public static List<ActivitySummary> GetAgentActivitySummary(int TimeUnit, string IdTeam, int IdContactStatus)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
 			int IdAccount = currentUser.IdAccount;
@@ -200,7 +200,7 @@ namespace Gabriels.CRM.LeadManagement
 											  new SqlParameter("@IdAgent", IdAgent) ,
 											  new SqlParameter("@IdTeam", IdTeam) ,
 											  new SqlParameter("@TimeUnit", TimeUnit),
-											  new SqlParameter("@ContactIdStatus", contactIdStatus)
+											  new SqlParameter("@IdContactStatus", IdContactStatus)
 											};
 
 			try
@@ -599,46 +599,7 @@ namespace Gabriels.CRM.LeadManagement
 
 		#endregion
 
-
-		public static bool UpdateLead(int IdLead,
-		   string Name,
-		   string Email,
-		   string Phone,
-		   string Comments,
-		   int ContactStatus,
-		   int LType,
-		   string LFlag)
-		{
-
-			var currentUser = AuthenticationManager.CurrentUser;
-			LFlag = currentUser.RecordType == RecordType.Agent ? null : LFlag;
-
-			string AuthenticationToken = currentUser.Token;
-			SqlParameter[] parameters = new SqlParameter[]
-										{
-											new SqlParameter("@AuthenticationToken", AuthenticationToken),
-											new SqlParameter("@IdLead", IdLead),
-											new SqlParameter("@Name", Name),
-											new SqlParameter("@Email", Email),
-											new SqlParameter("@Phone", Phone),
-											new SqlParameter("@Comments", Comments),
-											new SqlParameter("@ContactIdStatus", ContactStatus),
-											new SqlParameter("@IdLeadType", LType),
-											new SqlParameter("@LeadFlag", LFlag),
-										};
-			try
-			{
-				int RowsAffected = 0;
-				DbHelperSQL.RunProcedure("usp_CRM_UpdateLead", parameters, out RowsAffected);
-				return (RowsAffected > 0);
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(new CRMException(String.Format("Update Lead {0}{1}{2}{3} by {4}", IdLead, Name, Email, Phone, AuthenticationToken), ex));
-			}
-			return false;
-		}
-		public static bool UpdateContactStatus(int IdContact, int ContactStatus, string Reason, string Competitor, string Comments)
+		public static bool UpdateContactStatus(int IdContact, int IdContactStatus, string Reason, string Competitor, string Comments)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
 			string AuthenticationToken = currentUser.Token;
@@ -646,7 +607,7 @@ namespace Gabriels.CRM.LeadManagement
 			SqlParameter[] parameters = new SqlParameter[]
 										{
 											new SqlParameter("@IdContact", IdContact),
-											new SqlParameter("@ContactIdStatus", ContactStatus),
+											new SqlParameter("@IdContactStatus", IdContactStatus),
 											new SqlParameter("@AuthenticationToken", AuthenticationToken),
 											new SqlParameter("@Reason", Reason),
 											new SqlParameter("@Competitor", Competitor),
@@ -1259,7 +1220,7 @@ namespace Gabriels.CRM.LeadManagement
 					//the id is unique identifier we should have one lead
 					if (rows.Count > 0)
 					{
-						status.AddRange(from DataRow record in rows select new KeyValuePair<int, string>(Convert.ToInt16(record["ContactIdStatus"]), Convert.ToString(record["Name"])));
+						status.AddRange(from DataRow record in rows select new KeyValuePair<int, string>(Convert.ToInt16(record["IdContactStatus"]), Convert.ToString(record["Name"])));
 					}
 				}
 			}

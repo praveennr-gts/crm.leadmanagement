@@ -62,7 +62,6 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Contacts
 		public int IdUser { get; set; }
 		public int IdWebsite { get; set; }
 		public string LastActive { get; set; }
-		public string ContactStatusName { get; set; }
 		public bool IsRegistered { get; set; }
 		public int ContactListingsCount { get; set; }
 		public int SavedListingsCount { get; set; }
@@ -72,7 +71,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Contacts
 		public string LeadRoutingVerificationCode { get; set; }
 		public string Flag { get; set; }
 		public string Comments { get; set; }
-		public int? ContactIdStatus { get; set; }
+		public int? IdContactStatus { get; set; }
 		public int? IdLeadType { get; set; }
 		public decimal? Referral { get; set; }
 		public int TotalResults { get; set; }

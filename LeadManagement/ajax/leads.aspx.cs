@@ -461,29 +461,6 @@ namespace LeadManagement.Includes.ajax
 
 					#region Reassign, Update, Delete, ConvertToCustomer, UpdateContactStatus
 
-					case PageAction.Update:
-						{
-							bool success = LeadController.UpdateLead(ActionParameters.GetInt("idlead"),
-								ActionParameters.GetString("name"),
-								ActionParameters.GetString("email"),
-								ActionParameters.GetString("phone"),
-								ActionParameters.GetString("comments"),
-								ActionParameters.GetInt("contactstatus"),
-								ActionParameters.GetInt("leadtype"),
-								ActionParameters.GetString("LeadFlag"));
-
-							var contact = await ContactsBL.GetContactByIdLeadAsync(ActionParameters.GetInt("idlead"));
-							await ContactsBL.UpdateLastActiveDateAsync(contact.IdContact);
-
-							actionResult = new ProcessActionResult
-							{
-								Status = success,
-								Message = success ? "" : "Error Editing Lead",
-								Data = new { lead = contact }
-							};
-							returnValue = LeadManagementHelper.Serialize(actionResult);
-							break;
-						}
 					case PageAction.ReassignLead:
 						{
 							var lead = await ContactsBL.GetContactByIdLeadAsync(ActionParameters.GetInt("idlead"));

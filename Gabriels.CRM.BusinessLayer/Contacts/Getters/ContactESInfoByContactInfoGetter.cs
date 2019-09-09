@@ -40,11 +40,11 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Getters
 				contactESInfo.PurchaseType = await _metadataMapperFactory.ContactPurchaseTypeMetadataMapper.GetMetadataKeyByIdAsync(dbContactInfo.IdPurchaseType.Value);
 			}
 
-			if (dbContactInfo.ContactIdStatus.HasValue)
+			if (dbContactInfo.IdContactStatus.HasValue)
 			{
 				if (contactESInfo.Lead == null) contactESInfo.Lead = new LeadContainerESInfo();
 
-				contactESInfo.ContactStatus = await _metadataMapperFactory.ContactStatusMetadataMapper.GetMetadataKeyByIdAsync(dbContactInfo.ContactIdStatus.Value);
+				contactESInfo.ContactStatus = await _metadataMapperFactory.ContactStatusMetadataMapper.GetMetadataKeyByIdAsync(dbContactInfo.IdContactStatus.Value);
 			}
 
 			if (dbContactInfo.IdLeadType.HasValue)

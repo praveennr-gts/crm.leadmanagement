@@ -16,8 +16,7 @@ namespace Gabriels.CRM.LeadManagement
         public string Phone { get; set; }
         public string Tag { get; set; }
         public string LastActive { get; set; }
-		public int ContactIdStatus { get; set; }
-		public string ContactStatusName { get; set; }
+		public int IdContactStatus { get; set; }
 		public int LeadType { get; set; }
         public string AgentName { get; set; }
         public string IdAgent { get; set; }
@@ -91,8 +90,7 @@ namespace Gabriels.CRM.LeadManagement
             lw.IdContact = IdContact;
             lw.IdUser = IdUser;
             lw.LastActive = LastActive;
-            lw.ContactIdStatus = ContactIdStatus;
-            lw.ContactStatusName = ContactStatusName;
+            lw.IdContactStatus = IdContactStatus;
             lw.LeadTypeName = LeadTypeName;
             lw.SavedListingsCount = SavedListingsCount;
             lw.SavedSearchesCount = SavedSearchesCount;
@@ -107,7 +105,7 @@ namespace Gabriels.CRM.LeadManagement
         {
 
 			//these are the field that will be returned along the contact new details when @IncludeLeadDetails is passed to it
-			//ContactIdStatus, IdLeadType, LeadFlag, ContactListingsCount, SavedListingsCount, SavedSearchesCount, ListingSearchesCount
+			//IdContactStatus, IdLeadType, LeadFlag, ContactListingsCount, SavedListingsCount, SavedSearchesCount, ListingSearchesCount
 
 			try
 			{
@@ -119,10 +117,9 @@ namespace Gabriels.CRM.LeadManagement
 
                 IdWebsite = (!Record.Table.Columns.Contains("IdWebsite") || Record["IdWebsite"] is DBNull) ? 0 : Convert.ToInt32(Record["IdWebsite"]);
 
-                ContactIdStatus = (!Record.Table.Columns.Contains("ContactIdStatus") || Record["ContactIdStatus"] is DBNull) ? 0 : Convert.ToInt32(Record["ContactIdStatus"]);
-                LeadType = (!Record.Table.Columns.Contains("IdLeadType") || Record["ContactIdStatus"] is DBNull) ? 0 : Convert.ToInt32(Record["IdLeadType"]);
+                IdContactStatus = (!Record.Table.Columns.Contains("IdContactStatus") || Record["IdContactStatus"] is DBNull) ? 0 : Convert.ToInt32(Record["IdContactStatus"]);
+                LeadType = (!Record.Table.Columns.Contains("IdLeadType") || Record["IdLeadType"] is DBNull) ? 0 : Convert.ToInt32(Record["IdLeadType"]);
                 LeadTypeName = "";
-                ContactStatusName = (!Record.Table.Columns.Contains("ContactStatusName") || Record["ContactStatusName"] is DBNull) ? "" : Convert.ToString(Record["ContactStatusName"]);
 				var timezoneBL = Container.Resolve<ITimeZoneBL>();
                 LastActive = (Record.Table.Columns.Contains("LastActive")) ?
                     timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["LastActive"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy") ?? String.Empty :
@@ -168,7 +165,7 @@ namespace Gabriels.CRM.LeadManagement
     public class FollowUpLead
     {
         public string Name { get; set; }
-        public int ContactIdStatus { get; set; }
+        public int IdContactStatus { get; set; }
         public int IdLead { get; set; }
         public int LastActiveDaysElapsed { get; set; }
         public FollowUpLead(DataRow Record)
@@ -176,7 +173,7 @@ namespace Gabriels.CRM.LeadManagement
             IdLead = Convert.ToInt32(Record["IdLead"]);
             Name = Convert.ToString(Record["Name"]);
             LastActiveDaysElapsed = Convert.ToInt32(Record["LastActiveDaysElapsed"]);
-            ContactIdStatus = Convert.ToInt32(Record["ContactIdStatus"]);
+            IdContactStatus = Convert.ToInt32(Record["IdContactStatus"]);
         }
         public FollowUpLead()
         {

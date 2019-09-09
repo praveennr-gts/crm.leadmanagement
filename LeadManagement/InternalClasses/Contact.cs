@@ -409,7 +409,7 @@ namespace Gabriels.CRM.LeadManagement
 		/// </summary>
 		public string Website { get; set; }
 
-		public int ContactIdStatus { get; set; }
+		public int IdContactStatus { get; set; }
 
 		public string ContactStatusName { get; set; }
 
