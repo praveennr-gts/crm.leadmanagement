@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Web.SessionState;
 using System.Web.UI;
 using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.ComingSoonPropertyWebsite;
@@ -21,7 +22,7 @@ using Listing = Gabriels.CRM.LeadManagement.Listing;
 
 namespace LeadManagement.Includes.ajax
 {
-	public class Listings : BaseAjaxPage
+	public class Listings : BaseAjaxPage, IReadOnlySessionState
 	{
 		public IAccountBL AccountBL { get; set; }
 		public IContactsBL ContactsBL { get; set; }

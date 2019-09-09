@@ -11,10 +11,11 @@ using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Contacts.Searchers;
+using System.Web.SessionState;
 
 namespace LeadManagement.ajax
 {
-	public class ContactsHandler : AjaxHandler
+	public class ContactsHandler : AjaxHandler, IReadOnlySessionState
 	{
 		private const string GetContactsAssignmentInfoAction = "GetContactsAssignmentInfo";
 		private const string GetActivityQuestionsByTypeAction = "GetActivityQuestionsByType";
