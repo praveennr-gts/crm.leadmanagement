@@ -6,10 +6,11 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using System.Web.SessionState;
 
 namespace LeadManagement.ajax
 {
-	public class UserHandler : AjaxHandler
+	public class UserHandler : AjaxHandler, IReadOnlySessionState
 	{
 		private const string CanLoginAs = "CanLoginAs";
 		private const string GetSalesPipelineInfo = "GetSalesPipelineInfo";
