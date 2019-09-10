@@ -145,7 +145,7 @@ namespace Gabriels.CRM.LeadManagement
 		}
 		#endregion
 		#region Stats
-		public static List<KeyValuePair<string, int>> GetLatestLeadCount(int Mode, string IdAgentPassed = null, string ContactStatusKey = null)
+		public static List<KeyValuePair<string, int>> GetLatestLeadCount(int Mode, string IdAgentPassed = null)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
 			int IdAppUser = currentUser.IdAppUser;

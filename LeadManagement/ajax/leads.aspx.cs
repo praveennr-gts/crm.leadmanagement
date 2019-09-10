@@ -76,59 +76,6 @@ namespace LeadManagement.Includes.ajax
 
 					#region ViewAll, LeadLookuP
 
-					case PageAction.ViewAll:
-						{
-
-							var leadResults = await ContactSearcher.SearchContactsAsync(
-												  idAgent: ActionParameters.GetString("agentId")
-												, tag: ActionParameters.GetString("tag")
-												, recordsFrom: ActionParameters.GetInt("from")
-												, recordsTo: 100000 //ActionParameters.GetIntOrNull("to")
-												, orderBy: ActionParameters.GetString("orderBy")
-												, orderAscending: ActionParameters.GetBoolorNull("orderAscending") ?? false
-												, searchTerm: ActionParameters.GetString("searchTerm")
-											);
-
-							// remove extra info from results page
-							List<Lead> leads = (List<Lead>)leadResults;
-
-							List<LeadWrapper> myleads =
-							leads.Select(L => L.ToWrapper())
-								.ToList();
-							List<AgentInfo> myagents = UserController.GetAgents();
-
-							foreach (LeadWrapper lead in myleads)
-							{
-								AgentInfo agentInfo =
-									LeadManagementHelper.AgentLookupById(myagents, lead.IdAgent);
-
-								lead.AgentName = String.IsNullOrEmpty(agentInfo.AgentName) ? "[unassigned]" : agentInfo.AgentName;
-								if (lead.AgentName == "[unassigned]")
-								{
-									//set idagent to empty string
-									lead.IdAgent = "";
-								}
-							}
-
-							actionResult = new ProcessActionResult
-							{
-								Message = "",
-								Status = true,
-								Data = new
-								{
-									leads = myleads,
-									totalResults = leadResults.Any() ? leadResults.First().TotalResults : 0,
-									draw = ActionParameters.GetInt("draw")
-								}
-							};
-
-							returnValue = LeadManagementHelper.Serialize(actionResult);
-							break;
-
-
-
-						}
-
 					case PageAction.LeadLookup:
 						{
 							var searchTerm = ActionParameters.GetString("match");
