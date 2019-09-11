@@ -884,8 +884,10 @@ BEGIN
 
 				IF ISNULL(@Name,'')<>''
 		Begin
+
+		SET @Name=LTRIM(RTRIM(@Name))
 		SET @FirstName = left(@Name, len(@Name)-CHARINDEX(' ', REVERSE(@Name))) 
-		SET @LastName = substring(@Name, len(@Name)-CHARINDEX(' ', REVERSE(@Name))+1, len(@Name))
+		SET @LastName = substring(@Name, len(@Name)-CHARINDEX(' ', REVERSE(@Name))+2, len(@Name))
 		End
 
 
@@ -1734,6 +1736,7 @@ BEGIN
 		--			@DateCreated = @DateCreated
 		--	END
 END
+
 GO
 
 GRANT EXEC
