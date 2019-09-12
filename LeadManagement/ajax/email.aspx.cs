@@ -65,10 +65,8 @@ namespace LeadManagement.Includes.ajax
 								}
 							}
 
-							bool isQuickMessage = ActionParameters.GetBoolorNull("isQuickMessage") ?? false;
-
-							bool sendForApproval = !isQuickMessage && ((AuthorizationManager.IsUserAuthorized(PermissionKey.AqApprovalEmail) && FeatureConfiguration.IsFeatureEnabled("enableApprovalQueue")) ||
-													Action == PageAction.AddApprovalTaskEmail);
+							bool sendForApproval = (AuthorizationManager.IsUserAuthorized(PermissionKey.AqApprovalEmail) && FeatureConfiguration.IsFeatureEnabled("enableApprovalQueue")) ||
+													Action == PageAction.AddApprovalTaskEmail;
 
 							bool updateApprovalRequest = (ActionParameters.GetInt("IdTask") > 0
 														&& FeatureConfiguration.IsFeatureEnabled("enableApprovalQueue")) ||
