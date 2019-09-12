@@ -73,9 +73,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 
 			var teamMembersIdAgents = (await _accountDAL.GetTeamMembersByTeamLeadIdAppUserAsync(user.IdAppUser)).Select(item => item.IdAgent);
 
-			//if id agent is among team members then we dont filter by other team members
-			if (teamMembersIdAgents.Contains(idAgent)) teamMembersIdAgents = null;
-
 			//id agent can be sent for when filtering for agent team members
 			if ((string.Equals(idAgent, "-1") || string.IsNullOrEmpty(idAgent)) && user.IsAgent)
 			{
