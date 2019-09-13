@@ -87,8 +87,8 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
                     contacts.AddRange(from DataRow record in userContacts.Tables[0].Rows select new CrmContact(record));
                     return contacts;
                 }
-
-            }
+				return new List<CrmContact>();
+			}
             catch (Exception ex)
             {
                 ExceptionLogger.LogException(
