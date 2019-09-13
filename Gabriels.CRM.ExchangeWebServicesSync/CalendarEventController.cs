@@ -212,8 +212,9 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
                     events.AddRange(from DataRow record in eventResult.Tables[0].Rows select new CalendarEvent(record));
                     return events;
                 }
+				return new List<CalendarEvent>();
 
-            }
+			}
             catch (Exception ex)
             {
                 ExceptionLogger.LogException(new EWSException(String.Format("CRM Retrieving Calendar Events for {0} Error ", AuthenticationToken ), ex));
