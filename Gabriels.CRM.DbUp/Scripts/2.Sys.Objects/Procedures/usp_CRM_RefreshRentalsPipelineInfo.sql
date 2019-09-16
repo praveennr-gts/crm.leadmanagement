@@ -1,4 +1,3 @@
-
 SET ANSI_NULLS ON
 GO
 
@@ -42,6 +41,7 @@ BEGIN
 				THEN IdRecord
 			ELSE NULL
 			END
+		,@IdAppUser = b.IdAppUser
 	FROM dbo.AppUser_Contexts a WITH (NOLOCK)
 	INNER JOIN dbo.AppUser b WITH (NOLOCK) ON a.IdAppUser = b.IdAppUser
 	WHERE a.IdAppUserContext = @IdAppUserContext
@@ -158,7 +158,7 @@ BEGIN
 		AND (
 			d.IdAgentBuy = ISNULL(@IdAgent, d.IdAgentBuy)
 			OR d.IdAgentList = ISNULL(@IdAgent, d.IdAgentList)
-			OR d.CreatedBy = ISNULL(@IdAgent, d.CreatedBy)
+			OR d.CreatedBy = ISNULL(@IdAppUser, d.CreatedBy)
 			)
 	
 	UNION
@@ -196,7 +196,7 @@ BEGIN
 		AND (
 			d.IdAgentBuy = ISNULL(@IdAgent, d.IdAgentBuy)
 			OR d.IdAgentList = ISNULL(@IdAgent, d.IdAgentList)
-			OR d.CreatedBy = ISNULL(@IdAgent, d.CreatedBy)
+			OR d.CreatedBy = ISNULL(@IdAppUser, d.CreatedBy)
 			)
 
 	SELECT @TotalAmountOfPendingHomeSalesForRenters = SUM(ISNULL(d.ContractPrice, 0))
@@ -369,6 +369,7 @@ BEGIN
 		,ISNULL(@Commission, 0) AS Commission
 		,GetDate()
 END
+
 
 GO
 
