@@ -1400,6 +1400,9 @@ BEGIN
 				IF @IdAccountGroup = 562
 					AND ISNULL(@ContactIdAgent, '') <> ''
 					SET @IdNotificationType = 26
+					
+				IF NOT EXISTS(SELECT 1 FROM Appuser WHERE IdRecord = @ContactIdAgent AND IdNotificationPreference in(0,2))
+				BEGIN	
 
 				--Send Email Notification
 				INSERT INTO dbo.Queue_EmailNotification (
@@ -1424,6 +1427,8 @@ BEGIN
 				DECLARE @IdNotificationEmail INT = SCOPE_IDENTITY();
 
 				EXEC usp_CRM_Redis_AddNotification @IdNotificationEmail
+				
+				END
 
 				IF @ContactMobile <> ''
 				BEGIN
@@ -1736,7 +1741,6 @@ BEGIN
 		--			@DateCreated = @DateCreated
 		--	END
 END
-
 GO
 
 GRANT EXEC
