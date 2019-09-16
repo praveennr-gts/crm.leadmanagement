@@ -18,7 +18,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers.Metadata
 
 		protected override async Task<IDictionary<int, ContactStatus>> GetIdDictionary()
 		{
-			return IdDictionary ?? (IdDictionary = (await _configurationBL.GetContactStatusesAsync()).ToDictionary(item => item.Id, item => item));
+			return IdDictionary ?? (IdDictionary = (await _configurationBL.GetContactStatusesAsync()).ToDictionary(item => item.IdContactStatus, item => item));
 		}
 
 		protected override async Task<IDictionary<string, ContactStatus>> GetKeyDictionary()

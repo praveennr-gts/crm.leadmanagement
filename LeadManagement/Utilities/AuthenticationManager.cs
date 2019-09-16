@@ -121,7 +121,7 @@ namespace Gabriels.CRM.LeadManagement
 			user.Configuration = configurationBL.GetConfiguration(user.UnparsedConfiguration,
 					JToken.FromObject(LeadController.GetLeadType(user.IdAccount, user.IdAccountGroup, user.Website.WebsiteUrl == null ? null : user.Website.WebsiteUrl.Replace("www.", "").Split('?')[0])),
 					JToken.FromObject(LeadController.GetLeadFlag(user.IdAccount, user.IdAccountGroup)),
-					JToken.FromObject(statuses.Select(item => new KeyValuePair<string, int>(item.Name, item.Id))),
+					JToken.FromObject(statuses.Select(item => new KeyValuePair<string, int>(item.Name, item.IdContactStatus))),
 					LeadManagementHelper.CustomTemplateCollection.ContainsKey(user.Website.IdWebsite) ? JToken.FromObject(LeadManagementHelper.CustomTemplateCollection[user.Website.IdWebsite]) : null,
 					LeadManagementHelper.CustomViewsCollection.ContainsKey(user.Website.IdWebsite) ? JToken.FromObject(LeadManagementHelper.CustomViewsCollection[user.Website.IdWebsite]) : null,
 					user.IdAccountGroup, user.IdAccount

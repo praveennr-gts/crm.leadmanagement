@@ -266,7 +266,7 @@ namespace LeadManagement.Includes.ajax
 								var contactStatuses = (await ConfigurationBL.GetContactStatusesAsync(currentUser.IdAppUser)).Select(item => new
 								{
 									Name = item.Name,
-									IdStatusGroup = item.Id
+									IdStatusGroup = item.IdContactStatus
 								});
 
 

@@ -51,7 +51,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Getters
 
 				if (record != null)
 				{
-					contactInfo.IdContactStatus = record.Id;
+					contactInfo.IdContactStatus = record.IdContactStatus;
 				}
 			}
 
@@ -108,7 +108,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Getters
 
 						if (record != null)
 						{
-							contactInfo.Preference.IdLevelOfInterest = record.Id;
+							contactInfo.Preference.IdLevelOfInterest = record.IdContactStatus;
 						}
 					}
 
