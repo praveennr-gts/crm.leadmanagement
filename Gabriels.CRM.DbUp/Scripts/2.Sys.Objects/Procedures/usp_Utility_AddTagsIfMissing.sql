@@ -54,6 +54,7 @@ BEGIN
 			ISNULL(CT.IdAppUser, '') = ISNULL(@IdAppUser, '')
 			OR CT.IsCompany = 1
 			OR CT.IsPredefined = 1
+			OR CT.IsCompanySendOnly = 1
 			)
 	WHERE CT.[Name] IS NULL
 
@@ -62,6 +63,7 @@ BEGIN
 	FROM Configuration_Tags CT
 	INNER JOIN @TagIds T ON T.IdTag = CT.IdTag
 END
+
 GO
 
 GRANT EXEC
