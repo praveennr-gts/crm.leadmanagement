@@ -91,7 +91,7 @@ BEGIN
 			OR @IdAccount IS NULL
 			SELECT @IdAccountGroup = b.IdAccountGroup
 				,@IdAccount = b.IdAccount
-				,@CurrentStatus = a.IdLeadStatus
+				,@CurrentStatus = b.IdContactStatus
 			FROM dbo.Lead a
 			INNER JOIN dbo.Contact b ON a.IdContact = b.IdContact
 			WHERE a.IdLead = @IdLead
@@ -103,8 +103,8 @@ BEGIN
 				AND IdAccount = @IdAccount
 
 		IF @CurrentStatus = (
-				SELECT IdLeadStatus
-				FROM LeadStatus WITH (NOLOCK)
+				SELECT IdContactStatus
+				FROM Configuration_ContactStatus WITH (NOLOCK)
 				WHERE NAME = 'Customer - Both'
 				)
 			SET @ClientPlatformCount = 2
@@ -160,17 +160,17 @@ BEGIN
 			-------------------------------------------
 			IF @ActivityType = 2750 ---(Site Launch Activity Type)
 			BEGIN
-				UPDATE dbo.Lead
-				SET IdLeadStatus = 1000 ---(Customer - Active)
-				WHERE IdLead = @IdLead
+				UPDATE dbo.Contact
+				SET IdContactStatus = 1000 ---(Customer - Active)
+				WHERE IdContact = @IdContact
 			END
 
 			IF @ActivityType = 401 --(Agreements Sent)
 			BEGIN
-				UPDATE dbo.Lead
-				SET IdLeadStatus = 180 --(Agreements Delivered)
-				WHERE IdLead = @IdLead
-					AND IdLeadStatus < 1000
+				UPDATE dbo.Contact
+				SET IdContactStatus = 180 --(Agreements Delivered)
+				WHERE IdContact = @IdContact
+					AND IdContactStatus < 1000
 			END
 
 			IF @IdWebsite = 434
@@ -204,15 +204,15 @@ BEGIN
 						WHERE IdDripMarketingWorkflow = @IdDripMarketingWorkflow
 						)
 				BEGIN
-					EXEC usp_CRM_CreateCampaign_DripMarketing @IdLead = @IdLead
+					EXEC usp_CRM_CreateCampaign_DripMarketing @IdContact = @IdContact
 						,@IdDripMarketingWorkflow = @IdDripMarketingWorkflow
 						,@CreatedBy = 'CRM Auto Create'
 						,@DripIncludeChildrenContactsOnly = 'Y'
 						,@IdAppUser = @IdAppUser
 				END
 
-				UPDATE dbo.lead
-				SET Idleadstatus = CASE 
+				UPDATE dbo.Contact
+				SET IdContactStatus = CASE 
 						WHEN @ActivityType = 404
 							THEN 130
 						WHEN @ActivityType = 405
@@ -220,7 +220,7 @@ BEGIN
 						WHEN @ActivityType = 406
 							THEN 110
 						END
-				WHERE idlead = @IdLead
+				WHERE IdContact = @IdContact
 			END
 
 			----https://workflow.gabriels.net/browse/CLM-2760
@@ -386,9 +386,9 @@ BEGIN
 			IF ISNULL(@FlagIsCustomer, 0) = 0
 			BEGIN
 				SELECT @FlagIsCustomer = 1
-				FROM dbo.Lead
-				WHERE IdLead = @IdLead
-					AND IdLeadStatus IN (
+				FROM dbo.Contact
+				WHERE IdContact = @IdContact
+					AND IdContactStatus IN (
 						1000
 						,1100
 						,1200
@@ -482,15 +482,15 @@ BEGIN
 					AND ISNULL(ClientPlatFormUsageCount, @ClientPlatformCount) = @ClientPlatformCount
 				)
 		BEGIN
-			UPDATE Lead
-			SET IdLeadStatus = (
-					SELECT IdLeadStatus
+			UPDATE Contact
+			SET IdContactStatus = (
+					SELECT IdContactStatus
 					FROM Configuration_ActivityTypeStatusUpdateMapping WITH (NOLOCK)
 					WHERE IdWebsite = @IdWebsite
 						AND IdActivityType = @ActivityType
 						AND ISNULL(ClientPlatFormUsageCount, @ClientPlatformCount) = @ClientPlatformCount
 					)
-			WHERE IdLead = @IdLead
+			WHERE IdContact = @IdContact
 		END
 
 		--------------------------------------
@@ -505,29 +505,29 @@ BEGIN
 				AND @ActivityType <> 40
 				AND @CurrentStatus < 1000 -- Only move lead to engaged if it is a user event.
 			BEGIN
-				UPDATE dbo.Lead
-				SET IdLeadStatus = CASE --WHEN @ActivityType IN(20,21) AND IdLeadStatus IN(10) THEN 145--Called Conversation/Called Conversation With Decision Maker(Engage)
+				UPDATE dbo.Contact
+				SET IdContactStatus = CASE --WHEN @ActivityType IN(20,21) AND IdContactStatus IN(10) THEN 145--Called Conversation/Called Conversation With Decision Maker(Engage)
 						WHEN @ActivityType = 100
-							AND IdLeadStatus NOT IN (
+							AND IdContactStatus NOT IN (
 								160
 								,170
 								,180
 								)
 							THEN 150 --Presentation Scheduled
 						WHEN @ActivityType = 110
-							AND IdLeadStatus NOT IN (
+							AND IdContactStatus NOT IN (
 								170
 								,180
 								,190
 								)
 							THEN 160 --Presentation Delivered
 						WHEN @ActivityType = 300
-							AND IdLeadStatus <> 190
+							AND IdContactStatus <> 190
 							THEN 180 --Contract Sent(In The Queue)
-								--WHEN IdLeadStatus = 10 THEN 145--Engage Status
-						ELSE IdLeadStatus
+								--WHEN IdContactStatus = 10 THEN 145--Engage Status
+						ELSE IdContactStatus
 						END
-				WHERE IdLead = @IdLead
+				WHERE IdContact = @IdContact
 			END
 		END
 
@@ -542,34 +542,34 @@ BEGIN
 				--Rule 3: Activity Type "Lead Assigned", move to Status "New"
 				--Rule 1: Website not Decker Bullock & Status "New", move to Status "Engage"
 				--Rule 2: Website Decker Bullock & Status "New", move to Status "Contacted"
-				DECLARE @IdLeadStatus INT
+				DECLARE @IdContactStatus INT
 
 				IF @ActivityType = 1
-					SET @IdLeadStatus = 10
+					SET @IdContactStatus = 10
 				ELSE
-					SET @IdLeadStatus = CASE 
+					SET @IdContactStatus = CASE 
 							WHEN @IdWebsite = 288
 								THEN 21
 							END --- ELSE 20 END
 
 				IF EXISTS (
 						SELECT *
-						FROM dbo.Lead
-						WHERE IdLead = @IdLead
-							AND IdLeadStatus = 10
+						FROM dbo.Contact
+						WHERE IdContact = @IdContact
+							AND IdContactStatus = 10
 						)
 					OR @ActivityType = 1
 				BEGIN
-					DECLARE @LeadStatusName VARCHAR(200)
+					DECLARE @ContactStatusName VARCHAR(200)
 
-					SELECT @LeadStatusName = NAME
-					FROM dbo.LeadStatus
-					WHERE IdLeadStatus = @IdLeadStatus
+					SELECT @ContactStatusName = NAME
+					FROM dbo.Configuration_ContactStatus
+					WHERE IdContactStatus = @IdContactStatus
 
-					UPDATE dbo.Lead
-					SET IdLeadStatus = @IdLeadStatus
-					WHERE IdLead = @IdLead
-						AND IdLeadStatus <> @IdLeadStatus
+					UPDATE dbo.Contact
+					SET IdContactStatus = @IdContactStatus
+					WHERE IdContact = @IdContact
+						AND IdContactStatus <> @IdContactStatus
 
 					IF @@ROWCOUNT > 0
 						EXEC usp_CRM_AppendLeadActivity @IdLead = @IdLead
@@ -577,7 +577,7 @@ BEGIN
 							,@ActivityType = 40
 							,@IdAgent = @IdAgent
 							,@IdRecord = ''
-							,@Comments = @LeadStatusName
+							,@Comments = @ContactStatusName
 							,@IdContact = @IdContact
 				END
 			END

@@ -168,7 +168,7 @@ BEGIN
 			WHERE ct.IdAgent = ISNULL(@IdAgent, ct.IdAgent)
 				AND (ct.IdAccount = ISNULL(@IdAccount, ct.IdAccount) OR @IdAccount = 0)
 				AND ct.IdAccountGroup = @IdAccountGroup
-				AND b.IdLeadStatus > 0
+				AND ct.IdContactStatus > 0
 				AND a.IdCampaignType = @IdCampaignType
 			ORDER BY a.DateCreated DESC
 		
@@ -309,7 +309,7 @@ BEGIN
 			WHERE c.IdAgent = ISNULL(@IdAgent, c.IdAgent)
 				AND (c.IdAccount = ISNULL(@IdAccount, c.IdAccount) OR @IdAccount = 0)
 				AND c.IdAccountGroup = @IdAccountGroup
-				AND b.IdLeadStatus > 0
+				AND c.IdContactStatus > 0
 				AND a.IdCampaignType = @IdCampaignType
 				AND (a.Active = 'Y' OR @ShowInactive = 1)
 			ORDER BY a.Name
@@ -363,5 +363,4 @@ GO
 
 GRANT EXEC
 	ON [dbo].usp_CRM_GetCampaigns
-	TO [crm]
-	
+	TO [crm]	

@@ -116,8 +116,7 @@ BEGIN
 	SELECT a.IdContact
 		,ISNULL(a.Firstname,'') as FirstName
 		,ISNULL(a.LastName,'') as LastName
-		,cee.Email
-		,h.NAME AS LeadStatusName
+		,cee.Email		
 		,i.NAME AS LeadTypeName
 		,(
 			CASE 
@@ -132,8 +131,7 @@ BEGIN
 	LEFT JOIN ContactEmails cee WITH (NOLOCK) ON a.IdContact = cee.IdContact
 		AND cee.[Primary] = 1
 	INNER JOIN ContactPreference e WITH (NOLOCK) ON a.idcontact = e.IdContact
-	INNER JOIN lead g WITH (NOLOCK) ON a.idcontact = g.IdContact
-	INNER JOIN Leadstatus h WITH (NOLOCK) ON g.IdLeadStatus = h.IdLeadStatus
+	INNER JOIN [Lead] g WITH (NOLOCK) ON a.idcontact = g.IdContact	
 	INNER JOIN LeadType i WITH (NOLOCK) ON g.IdLeadType = i.IdLeadType
 	LEFT JOIN LeadRecordAssociation f WITH (NOLOCK) ON g.IdLead = f.IdLead
 	WHERE a.IdAccountGroup = @IdAccountGroup

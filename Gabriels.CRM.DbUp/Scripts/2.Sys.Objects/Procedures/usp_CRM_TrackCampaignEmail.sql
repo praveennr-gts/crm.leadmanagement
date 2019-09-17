@@ -129,7 +129,7 @@ BEGIN
 	INNER JOIN ContactEmails ce ON a.IdContact = ce.IdContact
 		AND ce.[Primary] = 1
 	WHERE d.ValidationGuid = @ValidationGuid
-		AND b.IdLeadStatus = 10 --New
+		AND a.IdContactStatus = 10 --New
 		---AND (a.IdAccountGroup = 493 AND a.IdAccount = 495)
 		AND verified = 0
 		AND c.IdCampaignType = 100

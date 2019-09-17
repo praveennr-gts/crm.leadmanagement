@@ -18,14 +18,11 @@ BEGIN
 
 	SELECT @IdLead = IdLead
 	FROM dbo.Lead
-	WHERE IdContact = @IdContact
-
-	UPDATE dbo.Lead
-	SET IdLeadStatus = - 10
-	WHERE IdLead = @IdLead
+	WHERE IdContact = @IdContact	
 
 	UPDATE dbo.Contact
 	SET Active = 0
+		,IdContactStatus = -10
 		,DateModified = GETDATE()
 	WHERE IdContact = @IdContact
 
