@@ -14,11 +14,19 @@ CREATE PROCEDURE [dbo].[usp_Report_GetWebSource] @IdAccountGroup INT
 	,@StartDate DATETIME
 	,@EndDate DATETIME
 	,@IdLeadType INT = 0
-	,@IdAgent VARCHAR(50) = NULL
+	,@IdAgent NVARCHARTVP READONLY
 AS
 BEGIN
 	SET NOCOUNT ON;
-	
+
+	DECLARE @AgentFlag BIT = 0
+
+	IF EXISTS (
+			SELECT TOP 1 1
+			FROM @IdAgent
+			)
+		SET @AgentFlag = 1
+
 	DECLARE @IdWebsite_Status INT = 0
 
 	SELECT @IdWebsite_Status = IdWebsite
@@ -196,6 +204,7 @@ BEGIN
 	INNER JOIN dbo.Cache_ParentAccounts d WITH (NOLOCK) ON b.IdAccountGroup = d.IdAccountGroup
 		AND b.IdAccount = d.IdAccount
 	LEFT JOIN dbo.vw_Admin_Website e WITH (NOLOCK) ON d.IdWebsite = e.IdWebSite
+	LEFT JOIN @IdAgent T ON b.IdAgent = T.Value
 	WHERE b.IdAccountGroup = @IdAccountGroup
 		AND (
 			b.IdAccount = @IdAccount
@@ -213,7 +222,10 @@ BEGIN
 				END
 			)
 		AND b.Active = 1
-		AND b.IdAgent = ISNULL(@IdAgent, b.IdAgent)
+		AND (
+			@AgentFlag = 0
+			OR T.Value IS NOT NULL
+			)
 		AND a.IdLeadStatus NOT IN (
 			10010
 			,- 10
@@ -353,6 +365,7 @@ BEGIN
 	INNER JOIN dbo.Cache_ParentAccounts d WITH (NOLOCK) ON b.IdAccountGroup = d.IdAccountGroup
 		AND b.IdAccount = d.IdAccount
 	LEFT JOIN dbo.vw_Admin_Website e WITH (NOLOCK) ON d.IdWebsite = e.IdWebSite
+	LEFT JOIN @IdAgent T ON b.IdAgent = T.Value
 	WHERE b.IdAccountGroup = @IdAccountGroup
 		AND (
 			b.IdAccount = @IdAccount
@@ -370,7 +383,10 @@ BEGIN
 				END
 			)
 		AND b.Active = 1
-		AND b.IdAgent = ISNULL(@IdAgent, b.IdAgent)
+		AND (
+			@AgentFlag = 0
+			OR T.Value IS NOT NULL
+			)
 		AND a.IdLeadStatus NOT IN (
 			10010
 			,- 10
@@ -442,7 +458,10 @@ BEGIN
 		)
 
 	INSERT INTO #TempStatus
-	SELECT IdLeadStatus,[Name] FROM Configuration_LeadStatus WITH(NOLOCK) WHERE IdWebSite = @IdWebsite_Status
+	SELECT IdLeadStatus
+		,[Name]
+	FROM Configuration_LeadStatus WITH (NOLOCK)
+	WHERE IdWebSite = @IdWebsite_Status
 
 	ALTER TABLE #TempStatus ADD Updated_Name VARCHAR(200)
 
