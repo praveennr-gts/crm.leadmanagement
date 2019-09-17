@@ -14,7 +14,7 @@ CREATE PROCEDURE [dbo].[usp_Report_GetMassEmailSummary_TTR] --- 493,945,'','2017
 	,@IdUser INT
 	,@StartDate DATETIME
 	,@EndDate DATETIME
-	,@IdAgent VARCHAR(50) = NULL
+	,@IdAgent NVARCHARTVP READONLY
 AS
 BEGIN
 	IF @StartDate = @EndDate
@@ -22,11 +22,20 @@ BEGIN
 		SET @EndDate = DATEADD(D, 1, @StartDate)
 	END
 
-	DECLARE @AuthenticationToken VARCHAR(1000)
+	DECLARE @AuthenticationToken TABLE (AuthenticationToken VARCHAR(1000))
 
-	SELECT @AuthenticationToken = AuthenticationToken
-	FROM Appuser
-	WHERE IdRecord = @IdAgent
+	INSERT INTO @AuthenticationToken
+	SELECT AuthenticationToken
+	FROM Appuser AU
+	INNER JOIN @IdAgent T ON AU.IdRecord = T.Value
+
+	DECLARE @AuthenticationTokenFlag BIT = 0
+
+	IF EXISTS (
+			SELECT TOP 1 1
+			FROM @AuthenticationToken
+			)
+		SET @AuthenticationTokenFlag = 1
 
 	DECLARE @MassEmail TABLE (
 		Datecreated VARCHAR(50)
@@ -55,13 +64,17 @@ BEGIN
 	INNER JOIN Queue_DripEmail c WITH (NOLOCK) ON b.IdCampaign = c.IdCampaign
 	INNER JOIN AppUser d WITH (NOLOCK) ON c.AuthenticationToken = d.AuthenticationToken
 	LEFT JOIN Appuser e WITH (NOLOCK) ON c.IdAppuser = e.IdAppUser
+	LEFT JOIN @AuthenticationToken AT ON c.AuthenticationToken = AT.AuthenticationToken
 	WHERE b.IdCampaignType = 1000
 		AND d.IdAccountGroup = 279
 		AND dbo.udf_CRM_GetPrimaryAccount(d.IdAccountGroup, d.IdAccount) = @IdAccount
 		AND b.Active = 'Y'
 		AND CONVERT(DATE, b.DateCreated) >= CONVERT(DATE, @StartDate)
 		AND CONVERT(DATE, b.DateCreated) <= CONVERT(DATE, @EndDate)
-		AND C.AuthenticationToken = ISNULL(@AuthenticationToken, C.AuthenticationToken)
+		AND (
+			@AuthenticationTokenFlag = 0
+			OR AT.AuthenticationToken IS NOT NULL
+			)
 	GROUP BY a.IdCampaign
 		,a.ValidationStatus
 		,b.createdby

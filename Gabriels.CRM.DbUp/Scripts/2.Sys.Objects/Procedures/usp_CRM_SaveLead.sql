@@ -884,8 +884,10 @@ BEGIN
 
 				IF ISNULL(@Name,'')<>''
 		Begin
+
+		SET @Name=LTRIM(RTRIM(@Name))
 		SET @FirstName = left(@Name, len(@Name)-CHARINDEX(' ', REVERSE(@Name))) 
-		SET @LastName = substring(@Name, len(@Name)-CHARINDEX(' ', REVERSE(@Name))+1, len(@Name))
+		SET @LastName = substring(@Name, len(@Name)-CHARINDEX(' ', REVERSE(@Name))+2, len(@Name))
 		End
 
 
@@ -1398,6 +1400,9 @@ BEGIN
 				IF @IdAccountGroup = 562
 					AND ISNULL(@ContactIdAgent, '') <> ''
 					SET @IdNotificationType = 26
+					
+				IF NOT EXISTS(SELECT 1 FROM Appuser WHERE IdRecord = @ContactIdAgent AND IdNotificationPreference in(0,2))
+				BEGIN	
 
 				--Send Email Notification
 				INSERT INTO dbo.Queue_EmailNotification (
@@ -1422,6 +1427,8 @@ BEGIN
 				DECLARE @IdNotificationEmail INT = SCOPE_IDENTITY();
 
 				EXEC usp_CRM_Redis_AddNotification @IdNotificationEmail
+				
+				END
 
 				IF @ContactMobile <> ''
 				BEGIN
