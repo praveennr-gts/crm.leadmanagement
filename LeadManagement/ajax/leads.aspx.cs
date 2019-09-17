@@ -785,9 +785,9 @@ namespace LeadManagement.Includes.ajax
 						{
 							HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action - cannot forward lead");
 						}
-						bool forwardContactStatus = LeadController.ForwardLead(ActionParameters.GetInt("idlead"), ActionParameters.GetString("email"));
+						bool forwardLead = LeadController.ForwardLead(ActionParameters.GetInt("idlead"), ActionParameters.GetString("email"));
 						//TODO: should I email the lead info - any particular format, or we will do it on scheduled mailer process?
-						returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Status = forwardContactStatus });
+						returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Status = forwardLead });
 
 						break;
 					#endregion
@@ -808,10 +808,10 @@ namespace LeadManagement.Includes.ajax
 							//CLM-4253
 							//The Spreadsheet -Backend - API calls
 							List<KeyValuePair<string, string>> leadReferralAgents = LeadController.GetLeadReferralAgents();
-							List<KeyValuePair<int, string>> leadReferralStatuses = LeadController.GetContactReferralStatus();
+							List<KeyValuePair<int, string>> contactReferralStatuses = LeadController.GetContactReferralStatus();
 							List<KeyValuePair<int, string>> leadReferralCategories = LeadController.GetLeadReferralCategory();
 							List<KeyValuePair<int, string>> leadReferralSources = LeadController.GetLeadReferralSources();
-							actionResult = new ProcessActionResult { Status = true, Data = new { leadReferralAgents, leadReferralStatuses, leadReferralCategories, leadReferralSources } };
+							actionResult = new ProcessActionResult { Status = true, Data = new { leadReferralAgents, contactReferralStatuses, leadReferralCategories, leadReferralSources } };
 							returnValue = LeadManagementHelper.Serialize(actionResult);
 							break;
 						}
