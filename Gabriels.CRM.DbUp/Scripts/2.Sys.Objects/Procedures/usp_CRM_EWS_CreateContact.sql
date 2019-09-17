@@ -86,6 +86,7 @@ BEGIN
 				,Active
 				,DateModified
 				,SubscribedToEmails
+				,IdContactStatus
 				)
 			VALUES (
 				ISNULL(@IdAgent, '')
@@ -99,6 +100,7 @@ BEGIN
 				,-- Active - char(1)
 				@DateModified
 				,1
+				,10
 				)
 
 			SET @IdContact = SCOPE_IDENTITY()
@@ -140,8 +142,7 @@ BEGIN
 			INSERT INTO dbo.Lead (
 				IdWebsite
 				,IdContact
-				,IdUser
-				,IdLeadStatus
+				,IdUser				
 				,IdLeadType
 				,LeadFlag
 				)
@@ -150,9 +151,7 @@ BEGIN
 				,-- IdWebsite - int
 				@IdContact
 				,0
-				,-- IdUser - int
-				10
-				,-- New Lead
+				,-- IdUser - int				
 				10
 				,-- Web Lead
 				''

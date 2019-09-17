@@ -198,7 +198,7 @@ BEGIN
 			,IdLead = a.IdLead
 			,IdContact = b.IdContact
 			,IdUser = b.IdUser
-			,LeadStatus = f.NAME
+			,ContactStatus = f.NAME
 			,LeadType = e.NAME
 			,ContactName = ISNULL(c.Firstname,'')+' '+ISNULL(c.LastName,'')
 			,ContactEmail = ce.Email
@@ -258,8 +258,8 @@ BEGIN
 		INNER JOIN dbo.LeadType e WITH (NOLOCK) ON b.IdLeadType = e.IdLeadType
 		CROSS APPLY (
 			SELECT TOP 1 [Name]
-			FROM dbo.Configuration_LeadStatus WITH (NOLOCK)
-			WHERE b.IdLeadStatus = IdLeadStatus
+			FROM dbo.Configuration_ContactStatus WITH (NOLOCK)
+			WHERE c.IdContactStatus = IdContactStatus
 			) f
 		INNER JOIN dbo.#Configuration_Feature g WITH (NOLOCK) ON (
 				c.IdAccount = g.IdAccount
@@ -298,7 +298,7 @@ BEGIN
 			,IdLead = a.IdLead
 			,IdContact = b.IdContact
 			,IdUser = b.IdUser
-			,LeadStatus = f.NAME
+			,ContactStatus = f.NAME
 			,LeadType = e.NAME
 			,LeadDateLastActive = b.DateLastActive
 			,ContactName = ISNULL(c.Firstname,'')+' '+ISNULL(c.LastName,'')
@@ -347,8 +347,8 @@ BEGIN
 		INNER JOIN dbo.LeadType e ON b.IdLeadType = e.IdLeadType
 		CROSS APPLY (
 			SELECT TOP 1 [Name]
-			FROM dbo.Configuration_LeadStatus WITH (NOLOCK)
-			WHERE b.IdLeadStatus = IdLeadStatus
+			FROM dbo.Configuration_ContactStatus WITH (NOLOCK)
+			WHERE c.IdContactStatus = IdContactStatus
 			) f
 		INNER JOIN dbo.Configuration_Feature g ON (
 				c.IdAccount = g.IdAccount

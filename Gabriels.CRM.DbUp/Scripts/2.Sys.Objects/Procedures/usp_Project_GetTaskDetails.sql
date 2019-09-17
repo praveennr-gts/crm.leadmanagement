@@ -98,7 +98,7 @@ BEGIN
 			ELSE IF ISNULL(@IdStatusGroups, '') <> ''
 			BEGIN
 				SET @RecipientType = 'Lead Status '
-				SET @sql = 'SELECT STUFF( (SELECT DISTINCT '','' + ISNULL(Name,'''') FROM dbo.Configuration_LeadStatus WHERE IdLeadStatus IN(' + @IdStatusGroups + ') FOR XML PATH ('''')), 1, 1, '''')'
+				SET @sql = 'SELECT STUFF( (SELECT DISTINCT '','' + ISNULL(Name,'''') FROM dbo.Configuration_ContactStatus WHERE IdContactStatus IN(' + @IdStatusGroups + ') FOR XML PATH ('''')), 1, 1, '''')'
 
 				INSERT INTO #Recipient
 				EXEC sp_executesql @sql

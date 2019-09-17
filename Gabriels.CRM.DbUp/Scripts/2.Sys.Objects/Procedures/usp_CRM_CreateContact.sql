@@ -44,7 +44,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_CreateContact] @IdAgent VARCHAR(50)
 	,@ContactFamilyMembers ContactFamilyMemberTVP readonly
 	,@ContactTypes CONTACTTYPETVP readonly
 	,@Comments NVARCHAR(max) = NULL
-	,@IdLeadStatus INT = NULL
+	,@IdContactStatus INT = NULL
 	,@IdLeadType INT = NULL
 	,@LeadFlag VARCHAR(max) = NULL
 	,@ConvertToLead BIT = 0
@@ -137,10 +137,10 @@ BEGIN
 			,@IsDuplicate BIT = 0
 			,@NewIdCompany INT
 
-		IF @IdLeadStatus IS NULL
+		IF @IdContactStatus IS NULL
 		BEGIN
-			SELECT @IdLeadStatus = IdLeadStatus
-			FROM LeadStatus
+			SELECT @IdContactStatus = IdContactStatus
+			FROM Configuration_ContactStatus
 			WHERE [Name] = 'New'
 		END
 
@@ -333,6 +333,7 @@ BEGIN
 						,officelocation
 						,idcompany
 						,IdAppUserConsultant
+						,IdContactStatus
 						)
 					VALUES (
 						@IdParentContact
@@ -367,6 +368,7 @@ BEGIN
 						,@OfficeLocation
 						,@IdCompany
 						,@IdAppUserConsultant
+						,@IdContactStatus
 						)
 
 					SET @IdContact = Scope_identity()
@@ -614,8 +616,7 @@ BEGIN
 							,isdoormanrequired
 							,petsallowed
 							,isprimaryresidence
-							,isincomeproperty
-							,idleadstatus
+							,isincomeproperty						
 							,iscurrentlyrenting
 							,minceilingheight
 							,maxceilingheight
@@ -644,8 +645,7 @@ BEGIN
 							,@IsDoormanRequired
 							,@PetsAllowed
 							,@IsPrimaryResidence
-							,@IsIncomeProperty
-							,@IdLeadStatus
+							,@IsIncomeProperty							
 							,@IsCurrentlyRenting
 							,@MinCeilingHeight
 							,@MaxCeilingHeight
@@ -837,8 +837,7 @@ BEGIN
 						INSERT INTO dbo.lead (
 							idwebsite
 							,idcontact
-							,iduser
-							,idleadstatus
+							,iduser							
 							,idleadtype
 							,leadflag
 							,referral
@@ -849,10 +848,7 @@ BEGIN
 							@IdContact
 							,-- IdContact - int 
 							0
-							,-- IdUser - int 
-							@IdLeadStatus
-							,
-							-- IdLeadStatus - int 
+							,-- IdUser - int		
 							@IdLeadType
 							,-- IdLeadType - int 
 							@LeadFlag

@@ -23,7 +23,7 @@ BEGIN
 				SET @EndDate = DATEADD(D, 1, @StartDate)
 			END
 
-		DECLARE @IdWebsite INT
+		DECLARE @IdWebsite INT,@IdWebsite_Status INT = 0
 
 		--------------------------------------------------------------------------------------
 		-- Get Primary Account & Website
@@ -37,12 +37,15 @@ BEGIN
 		WHERE IdAccountGroup = @IdAccountGroup 
 			AND IdAccount = @IdAccount	
 
+		IF EXISTS(SELECT TOP 1 1 FROM dbo.Configuration_ContactStatus WHERE Idwebsite = @IdWebsite)
+		SET @IdWebsite_Status = @IdWebsite
+
 		------------------------------------------------------------------------------------------------------
 		--- Final Results
 		------------------------------------------------------------------------------------------------------
 		
 		;WITH CTE AS (
-		SELECT a.Firstname+' '+a.LastName as Name, a.Active, a.IdAgent, b.IdLead, b.IdLeadStatus, b.IdLeadType
+		SELECT a.Firstname+' '+a.LastName as Name, a.Active, a.IdAgent, b.IdLead, a.IdContactStatus, b.IdLeadType
 		FROM dbo.Contact a WITH (NOLOCK)
 		INNER JOIN dbo.Lead b WITH (NOLOCK)
 					ON a.IdContact=b.IdContact
@@ -59,8 +62,8 @@ BEGIN
 				CONVERT(Varchar,F.DateCreated) AS [Inquiry Date],
 				G.Channel AS [Inquiry Type]
 			FROM CTE a	
-			INNER JOIN dbo.LeadStatus c WITH (NOLOCK)
-					ON a.IdLeadStatus=c.IdLeadStatus
+			INNER JOIN dbo.Configuration_ContactStatus c WITH (NOLOCK)
+					ON a.IdContactStatus=c.IdContactStatus AND c.IdWebsite = @IdWebsite_Status
 			INNER JOIN dbo.LeadType e WITH (NOLOCK)
 					ON a.IdLeadType=e.IdLeadType
 			INNER JOIN dbo.LeadRecordAssociation f WITH (NOLOCK)
@@ -82,8 +85,8 @@ BEGIN
 		--FROM dbo.Contact a WITH (NOLOCK)
 		--		INNER JOIN dbo.Lead b WITH (NOLOCK)
 		--			ON a.IdContact=b.IdContact
-		--		LEFT JOIN dbo.LeadStatus c WITH (NOLOCK)
-		--			ON b.IdLeadStatus=c.IdLeadStatus
+		--		LEFT JOIN dbo.ContactStatus c WITH (NOLOCK)
+		--			ON b.IdContactStatus=c.IdContactStatus
 		--		LEFT JOIN dbo.Cache_Agent d WITH (NOLOCK)
 		--			ON a.IdAgent=d.IdAgent AND d.IdWebsite=@IdWebsite
 		--		INNER JOIN dbo.LeadType e WITH (NOLOCK)
@@ -111,5 +114,4 @@ GO
 GRANT EXEC
 	ON [dbo].usp_Report_GetLeadInquirySummary
 	TO [crm]
-
 
