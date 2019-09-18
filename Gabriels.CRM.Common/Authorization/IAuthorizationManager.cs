@@ -11,5 +11,7 @@ namespace Gabriels.CRM.Common.Authorization
 		bool UserHasPermissions(IEnumerable<string> permissions);
 
 		bool UserHasConsultantBehaviour { get; }
+
+		bool UserHasManagerBehaviour { get; }
 	}
 }

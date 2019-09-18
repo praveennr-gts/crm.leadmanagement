@@ -340,8 +340,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 																	IEnumerable<string> leadStatusKeys,
 																	IEnumerable<string> leadTypeKeys,
 																	string leadFlag,
-																	int? idAppUserConsultant,
-																	string secondaryOwnerAssignmentType,
+																	IEnumerable<int> idAppUserConsultants,
+																	bool secondaryOwnerAssignment,
 																	bool allowAccessAgentContacts,
 																	bool allowAccessBrokerContacts,
 																	IEnumerable<string> teamMemberIdAgents)
@@ -357,7 +357,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 								   _contactSearchFilterProvider.GetLeadStatusesFilter(leadStatusKeys) &&
 								   _contactSearchFilterProvider.GetLeadTypesFilter(leadTypeKeys) &&
 								   _contactSearchFilterProvider.GetLeadFlagFilter(leadFlag) &&
-								   _contactSearchFilterProvider.GetConsultantFilter(idAppUserConsultant, secondaryOwnerAssignmentType);
+								   _contactSearchFilterProvider.GetConsultantsFilter(idAppUserConsultants, secondaryOwnerAssignment);
 
 				var agentFilter = _contactSearchFilterProvider.GetAgentFilter(idAgent, allowAccessAgentContacts, allowAccessBrokerContacts, sharedContactTags, enableAgentContactGroup) ||
 									_contactSearchFilterProvider.GetAgentFilter(teamMemberIdAgents);

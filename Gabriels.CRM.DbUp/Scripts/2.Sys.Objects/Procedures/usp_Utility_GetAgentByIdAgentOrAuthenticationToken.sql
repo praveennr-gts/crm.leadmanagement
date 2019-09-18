@@ -430,6 +430,8 @@ BEGIN
 				,HasConsultantBehaviour = (CASE WHEN(dbo.udf_IsUserAuthorized(b.IdAppUser, 'has-consultant-behavior') = 1
 													OR dbo.udf_IsUserAuthorized(b.IdAppUser, 'has-city-realty-consultant-behavior') = 1
 													OR dbo.udf_IsUserAuthorized(b.IdAppUser, 'has-clearing-center-consultant-behavior') = 1) THEN 1 ELSE 0 END)
+				,HasManagerBehaviour = (CASE WHEN(dbo.udf_IsUserAuthorized(b.IdAppUser, 'has-city-realty-manager-behavior') = 1
+													OR dbo.udf_IsUserAuthorized(b.IdAppUser, 'has-clearing-center-manager-behavior') = 1) THEN 1 ELSE 0 END)
 			FROM dbo.Cache_Agent a WITH (NOLOCK)
 			LEFT JOIN AppUser b WITH (NOLOCK) ON a.IdAccount = b.IdAccount
 				AND a.IdAccountGroup = b.IdAccountGroup
@@ -498,6 +500,7 @@ BEGIN
 				,BrokerEmail = @AccountPrimaryContactEmail
 				,BrokerOfficeName = @WebsiteURL
 				,HasConsultantBehaviour = 0
+				,HasManagerBehaviour = 0
 		END
 	END
 END
