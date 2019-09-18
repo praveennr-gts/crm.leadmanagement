@@ -1,27 +1,91 @@
-INSERT INTO Roles (
-	RoleName
-	,IdWebsite
-	)
-VALUES (
-	'Designer'
-	,170
-	)
-	,(
-	'Office Manager'
-	,170
-	)
-	,(
-	'Region Lead Manager'
-	,170
-	)
-	,(
-	'Region Agent'
-	,170
-	)
-	,(
-	'Assistant'
-	,170
-	)
+IF NOT EXISTS (
+		SELECT TOP 1 1
+		FROM Roles
+		WHERE IdWebsite = 170
+			AND RoleName = 'Designer'
+		)
+BEGIN
+	INSERT INTO Roles (
+		RoleName
+		,IdWebsite
+		)
+	VALUES (
+		'Designer'
+		,170
+		)
+END
+GO
+
+IF NOT EXISTS (
+		SELECT TOP 1 1
+		FROM Roles
+		WHERE IdWebsite = 170
+			AND RoleName = 'Office Manager'
+		)
+BEGIN
+	INSERT INTO Roles (
+		RoleName
+		,IdWebsite
+		)
+	VALUES (
+		'Office Manager'
+		,170
+		)
+END
+GO
+
+IF NOT EXISTS (
+		SELECT TOP 1 1
+		FROM Roles
+		WHERE IdWebsite = 170
+			AND RoleName = 'Region Lead Manager'
+		)
+BEGIN
+	INSERT INTO Roles (
+		RoleName
+		,IdWebsite
+		)
+	VALUES (
+		'Region Lead Manager'
+		,170
+		)
+END
+GO
+
+IF NOT EXISTS (
+		SELECT TOP 1 1
+		FROM Roles
+		WHERE IdWebsite = 170
+			AND RoleName = 'Region Agent'
+		)
+BEGIN
+	INSERT INTO Roles (
+		RoleName
+		,IdWebsite
+		)
+	VALUES (
+		'Region Agent'
+		,170
+		)
+END
+GO
+
+IF NOT EXISTS (
+		SELECT TOP 1 1
+		FROM Roles
+		WHERE IdWebsite = 170
+			AND RoleName = 'Assistant'
+		)
+BEGIN
+	INSERT INTO Roles (
+		RoleName
+		,IdWebsite
+		)
+	VALUES (
+		'Assistant'
+		,170
+		)
+END
 GO
 
 INSERT INTO dbo.[RolePermissions] (
