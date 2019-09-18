@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Gabriels.CRM.BusinessLayer.Base;
+﻿using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.BusinessLayer.Contacts.Getters;
 using Gabriels.CRM.BusinessLayer.Contacts.Mappers.Metadata.Abstract;
@@ -10,11 +6,14 @@ using Gabriels.CRM.BusinessLayer.Contacts.Processsors;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
-using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayerContracts.Account;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 {
@@ -71,7 +70,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 
 			var enableAgentContactGroup = _configurationBL.IsConfigurationFeatureEnabled(ConfigurationFeature.EnableAgentContactGroup);
 
-			var teamMembersIdAgents = (await _accountDAL.GetTeamMembersByTeamLeadIdAppUserAsync(user.IdAppUser)).Select(item => item.IdAgent);
+			var teamMembersIdAgents = (await _accountDAL.GetTeamMembersByTeamLeadIdAppUserAsync(user.IdAppUser)).Select(item => item.IdAgent).ToArray();
 
 			//id agent can be sent for when filtering for agent team members
 			if ((string.Equals(idAgent, "-1") || string.IsNullOrEmpty(idAgent)) && user.IsAgent)
@@ -83,14 +82,20 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 				idAgent = string.Empty;
 			}
 
-			if(_authorizationManager.UserHasConsultantBehaviour && user.IsAgent)
+			IEnumerable<int> consultants = idAppUserConsultant != null ? new List<int> { idAppUserConsultant.Value } : null;
+
+			if (_authorizationManager.UserHasConsultantBehaviour && user.IsAgent)
 			{
-				idAppUserConsultant = user.IdAppUser;
+				consultants = new List<int> { user.IdAppUser };
 
 				if (string.Equals(idAgent, user.IdAgent))
 				{
 					idAgent = null;
 				}
+			}
+			else if (_authorizationManager.UserHasManagerBehaviour && idAppUserConsultant == null)
+			{
+				consultants = (await _accountDAL.GetDEConsultants(user.CurrentContext.IdAppUserContext)).Select(item => item.IdAppUser).ToList();
 			}
 
 			var idContactsCollection = !string.IsNullOrEmpty(idContacts)
@@ -117,15 +122,15 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 				? await _metadataMapperFactory.LeadTypeMetadataMapper.GetMetadataKeysByIdsAsync(leadTypes.ToList().ConvertAll(item => item.Value))
 				: Enumerable.Empty<string>();
 
-			var secondaryOwnerAssignmentType = _configurationBL.IsConfigurationFeatureEnabled(ConfigurationFeature.EnableCityRealtyConsultantDisplayOnContactManager)
-						? SecondaryOwnerAssignmentType.CityRealty
-						: null;
+			var secondaryOwnerAssignment = _configurationBL.IsConfigurationFeatureEnabled(ConfigurationFeature.EnableCityRealtyConsultantDisplayOnContactManager)
+						? true
+						: false;
 
 			var contacts = await _contactsDAL.SearchContactsAsync(enableAgentContactGroup, user.IdAppUser, user.IdAccountGroup, user.IdAccount, idAgent?.ToLower(),
 				idContactsCollection, tags, recordsFrom,
 				recordsTo - recordsFrom, searchTerm?.ToLower(), orderBy, orderAscending,
 				contactTypeKeys, excludedContactTypeKeys, leadStatusKeys, leadTypeKeys, leadFlag,
-				idAppUserConsultant, secondaryOwnerAssignmentType,
+				consultants, secondaryOwnerAssignment,
 				_configurationBL.AllowBrokerAccessAgentContacts(), _configurationBL.AllowAgentAccessBrokerContacts(),
 				teamMembersIdAgents);
 
@@ -139,7 +144,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 
 				await _contactCollectionParentContactProcessor.ProcessAsync(result);
 
-				if (!string.IsNullOrEmpty(secondaryOwnerAssignmentType))
+				if (_configurationBL.IsConfigurationFeatureEnabled(ConfigurationFeature.EnableCityRealtyConsultantDisplayOnContactManager))
 					await _contactCollectionCityRealtyConsultantProcessor.ProcessAsync(result);
 				else
 					await _contactCollectionConsultantProcessor.ProcessAsync(result);

@@ -42,7 +42,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 
 		QueryContainer GetLeadFlagFilter(string leadFlag);
 
-		QueryContainer GetConsultantFilter(int? idAppUserConsultant, string secondaryOwnerAssignmentType);
+		QueryContainer GetConsultantsFilter(IEnumerable<int> idAppUserConsultants, bool secondaryOwnerAssignment);
 
 		QueryContainer GetDateAssignedFilter(DateTime startAssignedDate, DateTime endAssignedDate);
 
