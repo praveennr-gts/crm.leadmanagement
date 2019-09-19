@@ -20,7 +20,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_UploadContact] @IdAgent VARCHAR(50)
 	,@Consultant VARCHAR(200) = NULL
 	,@Title VARCHAR(32) = NULL
 	,@AutoConvertToLead BIT = 0
-	,@Phone VARCHAR(150) = NULL
+	,@ContactPhones ContactPhoneTVP readonly
 	,@IdContactType VARCHAR(30) = NULL
 	,@Company VARCHAR(128) = NULL
 	,@Address1 VARCHAR(150) = NULL
@@ -35,7 +35,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_UploadContact] @IdAgent VARCHAR(50)
 	,@ResidentialBudget DECIMAL(14, 2) = NULL
 	,@RenterBudget DECIMAL(14, 2) = NULL
 	,@AgentEmail NVARCHAR(150) = NULL
-	,@IdAppUser INT = NULL
+	,@IdAppUser INT = NULL  
 AS
 BEGIN
 	SET NOCOUNT ON;
@@ -62,9 +62,11 @@ BEGIN
 		IF (@IdAccountGroup = 526)
 		BEGIN
 			SELECT @AssignmentType = CASE 
-					WHEN dbo.udf_IsUserAuthorized(@IdAppUser, 'has-clearing-center-consultant-behavior') = 1				
+					WHEN dbo.udf_IsUserAuthorized(@IdAppUser, 'has-clearing-center-consultant-behavior') = 1
+						AND dbo.udf_IsUserAuthorized(@IdAppUser, 'has-clearing-center-manager-behavior') = 0
 						THEN 'clearing-center'
-					WHEN dbo.udf_IsUserAuthorized(@IdAppUser, 'has-city-realty-consultant-behavior') = 1					
+					WHEN dbo.udf_IsUserAuthorized(@IdAppUser, 'has-city-realty-consultant-behavior') = 1
+						AND dbo.udf_IsUserAuthorized(@IdAppUser, 'has-city-realty-manager-behavior') = 0
 						THEN 'city-realty'
 					END
 
@@ -138,16 +140,6 @@ BEGIN
 		SELECT @EmailCheck = Email
 		FROM @ContactEmails
 		WHERE [Primary] = 1
-
-		CREATE TABLE #Phone (
-			IdPhone INT Identity(1, 1)
-			,Phone VARCHAR(100)
-			)
-
-		INSERT INTO #Phone (Phone)
-		SELECT Phone = a.Value
-		FROM dbo.Split(@Phone, '^') a
-		WHERE ISNULL(a.Value, '') <> ''
 
 		CREATE TABLE #ContactType (
 			IdContactType INT Identity(1, 1)
@@ -322,15 +314,11 @@ BEGIN
 				,[Primary]
 				)
 			SELECT @IdContact
-				,0
+				,ISNULL(IdPhoneType, 0)
 				,Phone
 				,0
-				,CASE 
-					WHEN IdPhone = 1
-						THEN 1
-					ELSE 0
-					END
-			FROM #Phone
+				,1
+			FROM @ContactPhones
 
 			INSERT INTO ContactEmails (
 				IdContact
@@ -792,15 +780,11 @@ BEGIN
 					,[Primary]
 					)
 				SELECT @IdContact
-					,0
+					,ISNULL(IdPhoneType, 0)
 					,Phone
 					,0
-					,CASE 
-						WHEN IdPhone = 1
-							THEN 1
-						ELSE 0
-						END
-				FROM #Phone
+					,[Primary]
+				FROM @ContactPhones
 			END
 
 			IF EXISTS (

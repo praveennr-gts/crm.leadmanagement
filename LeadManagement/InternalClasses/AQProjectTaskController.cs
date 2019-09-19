@@ -314,7 +314,7 @@ namespace Gabriels.CRM.LeadManagement
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogException(new CRMException(String.Format("usp_PMP_acceptRequest   Error [{1}]", strSqlProcedureLog), ex));
+				ExceptionLogger.LogException(new CRMException(String.Format("usp_PMP_acceptRequest   Error [{0}]", strSqlProcedureLog), ex));
 
 			}
 			return false;
@@ -360,7 +360,7 @@ namespace Gabriels.CRM.LeadManagement
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogException(new CRMException(String.Format("usp_PMP_acceptRequest   Error [{1}]", strSqlProcedureLog), ex));
+				ExceptionLogger.LogException(new CRMException(String.Format("usp_PMP_acceptRequest   Error [{0}]", strSqlProcedureLog), ex));
 
 			}
 			return false;

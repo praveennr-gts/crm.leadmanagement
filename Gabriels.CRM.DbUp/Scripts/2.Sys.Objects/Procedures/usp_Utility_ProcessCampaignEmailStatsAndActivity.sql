@@ -106,6 +106,7 @@ BEGIN
 			,ContactEmail
 			,ContactPhone
 			,ContactIdAgent
+			,IdMessage
 			)
 		VALUES (
 			@IdCampaign
@@ -119,6 +120,7 @@ BEGIN
 			,@ContactEmail
 			,@ContactPhone
 			,@IdAgent
+			,@IdMessage
 			)
 
 		SET @IdCampaignEmail = SCOPE_IDENTITY()

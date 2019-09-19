@@ -54,6 +54,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Account
 		
 		Task<Tuple<IEnumerable<AgentInfo>, int>> GetDECityRealtyAgentsAsync(int idAppUserContext, string searchTerm, int? maxNoOfAgents);
 
+		Task<IEnumerable<AgentInfo>> GetDEConsultants(int idAppUserContext);
+
 		Task<IEnumerable<AgentInfo>> GetTeamMembersByTeamLeadIdAppUserAsync(int idAppUser);
 
 
