@@ -160,7 +160,12 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 		{
 			return await QueryAsync<AgentInfo>("usp_CRM_GetAgentsBySearchTerm", new { IdAppUserContext = idAppUserContext, SearchTerm = searchTerm, Count = count });
 		}
-		
+
+		public async Task<IEnumerable<AgentInfo>> GetUserAgentsBySearchTermAsync(int idAppUserContext, string searchTerm, int count)
+		{
+			return await QueryAsync<AgentInfo>("usp_CRM_GetAgentsByIdAppUserContext", new { IdAppUserContext = idAppUserContext, SearchTerm = searchTerm, Count = count });
+		}
+
 		public async Task<Tuple<IEnumerable<AgentInfo>, int>> GetDEClearingCenterAgentsAsync(int idAppUserContext, string searchTerm, int? maxNoOfAgents)
 		{
 			var resultSets = await QueryMultipleAsync<dynamic, int>("usp_CRM_GetDEClearingCenterAgents", new { IdAppUserContext = idAppUserContext, SearchTerm = searchTerm, MaxNoOfAgents = maxNoOfAgents });

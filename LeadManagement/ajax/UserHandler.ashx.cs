@@ -23,6 +23,7 @@ namespace LeadManagement.ajax
 		private const string GetDECityRealtyAgents = "GetDECityRealtyAgents";
 		private const string GetApplicationUsersByIds = "GetApplicationUsersByIds";
 		private const string IsValidExchangeServerAccount = "IsValidExchangeServerAccount";
+		private const string GetUserAgentsBySearchTerm = "GetUserAgentsBySearchTerm";
 
 		private const string GetRegions = "GetRegions";
 
@@ -103,6 +104,19 @@ namespace LeadManagement.ajax
 				case GetAgentsBySearchTerm:
 					{
 						var agents = await AccountBL.GetAgentsBySearchTermAsync(ActionParameters.GetString("searchTerm"), ActionParameters.GetIntOrNull("count") ?? 20);
+
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new
+							{
+								agents = agents.Select(agent => new { Key = agent.IdAgent, Value = agent.AgentName }).ToArray(),
+							}
+						};
+					}
+				case GetUserAgentsBySearchTerm:
+					{
+						var agents = await AccountBL.GetUserAgentsBySearchTermAsync(ActionParameters.GetString("searchTerm"), ActionParameters.GetIntOrNull("count") ?? 20);
 
 						return new ProcessActionResult
 						{
