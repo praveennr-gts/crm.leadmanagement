@@ -275,6 +275,7 @@ BEGIN
 						OR ISNULL(IdAppUser, '') = ISNULL(@IdAppuser_Agent, '')
 						OR IsCompany = 1
 						OR IsPredefined = 1
+						OR IsCompanySendOnly = 1
 						)
 				)
 			UPDATE T
@@ -827,6 +828,7 @@ BEGIN
 							OR ISNULL(IdAppUser, '') = ISNULL(@IdAppUser_Agent, '')
 							OR IsCompany = 1
 							OR IsPredefined = 1
+							OR IsCompanySendOnly = 1
 							)
 					)
 				UPDATE T
