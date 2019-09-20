@@ -201,11 +201,11 @@
     <Compile Include="Contacts\Getters\MatchingRentersByAgentResultsGetter.cs" />
     <Compile Include="Contacts\Metas\CompanyLeadFlagProvider.cs" />
     <Compile Include="Contacts\Metas\ContactSearchFilterProvider.cs" />
-    <Compile Include="Contacts\Metas\ContactSortFieldProvider.cs" />
+    <Compile Include="Contacts\Metas\ContactSortDescriptorProvider.cs" />
     <Compile Include="Contacts\Metas\FieldSuffixProvider.cs" />
     <Compile Include="Contacts\Metas\ICompanyLeadFlagProvider.cs" />
     <Compile Include="Contacts\Metas\IContactSearchFilterProvider.cs" />
-    <Compile Include="Contacts\Metas\IContactSortFieldProvider.cs" />
+    <Compile Include="Contacts\Metas\IContactSortDescriptorProvider.cs" />
     <Compile Include="Contacts\Metas\IFieldSuffixProvider.cs" />
     <Compile Include="DataAccessLayerModule.cs" />
     <Compile Include="DataMiddleware\ConnectionProviderDAL.cs" />
