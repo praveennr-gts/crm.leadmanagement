@@ -27,13 +27,13 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 {
 	partial class ContactsDAL : BaseDataAccessLayer, IContactsDAL
 	{
-		private IContactSortFieldProvider _contactSortFieldProvider;
+		private IContactSortDescriptorProvider _contactSortDescriptorProvider;
 		private IContactSearchFilterProvider _contactSearchFilterProvider;
 
-		public ContactsDAL(ISqlConfigurationProvider sqlConfigurationProvider, IQueryStatsMessageProvider queryStatsMessageProvider, IElasticSearchClientProvider elasticSearchClientProvider, IElasticSearchConfigurationProvider elasticSearchConfigurationProvider, IContactSortFieldProvider contactSortFieldProvider, IContactSearchFilterProvider contactSearchFilterProvider)
+		public ContactsDAL(ISqlConfigurationProvider sqlConfigurationProvider, IQueryStatsMessageProvider queryStatsMessageProvider, IElasticSearchClientProvider elasticSearchClientProvider, IElasticSearchConfigurationProvider elasticSearchConfigurationProvider, IContactSortDescriptorProvider contactSortDescriptorProvider, IContactSearchFilterProvider contactSearchFilterProvider)
 			: base(sqlConfigurationProvider, queryStatsMessageProvider, elasticSearchClientProvider, elasticSearchConfigurationProvider)
 		{
-			_contactSortFieldProvider = contactSortFieldProvider;
+			_contactSortDescriptorProvider = contactSortDescriptorProvider;
 			_contactSearchFilterProvider = contactSearchFilterProvider;
 		}
 
@@ -370,10 +370,11 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 
 				var queryContainer = miscFilter && agentFilter && (accountFilter || secondaryOwnerFilter);
 
-				var fieldSort = _contactSortFieldProvider.GetSortField(orderBy, orderAscending, queryContainer);
+				var sortDescriptor = _contactSortDescriptorProvider.GetSortDescriptor(orderBy, orderAscending);
 
 				var searchDescriptor = new SearchDescriptor<ContactESInfo>().From(recordsFrom).Size(size.HasValue ? size : 10)
-										   .Query(query => queryContainer).Sort(sort => sort.Field(field => fieldSort));
+										   .Query(query => queryContainer)
+										   .Sort(sort => sortDescriptor);
 
 				var elasticClient = ElasticSearchClientProvider.GetClient();
 
@@ -438,7 +439,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 									   _contactSearchFilterProvider.GetRequiredAgentFilter(idAgent) &&
 									   _contactSearchFilterProvider.GetDateAssignedFilter(startAssignedServerDate, endAssignedServerDate);
 
-				var fieldSort = _contactSortFieldProvider.GetSortField(orderBy, orderAscending, queryContainer);
+				var sortDescriptor = _contactSortDescriptorProvider.GetSortDescriptor(orderBy, orderAscending);
 
 				var searchDescriptor = new SearchDescriptor<ContactESInfo>().From(recordsFrom).Size(size.HasValue ? size : 15)
 										.Source(s => s
@@ -455,7 +456,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 												)
 											)
 										)
-										.Query(query => queryContainer).Sort(sort => sort.Field(field => fieldSort));
+										.Query(query => queryContainer).Sort(sort => sortDescriptor);
 
 				var elasticClient = ElasticSearchClientProvider.GetClient();
 
@@ -493,7 +494,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 									   _contactSearchFilterProvider.GetLastActiveDateFilter(startLastActiveDate, endLastActiveDate) &&
 									   _contactSearchFilterProvider.GetContactStatusesFilter(new List<string> { contactStatus });
 
-				var fieldSort = _contactSortFieldProvider.GetSortField(orderBy, orderAscending, queryContainer);
+				var sortDescriptor = _contactSortDescriptorProvider.GetSortDescriptor(orderBy, orderAscending);
 
 				var searchDescriptor = new SearchDescriptor<ContactESInfo>().From(recordsFrom).Size(size.HasValue ? size : 15)
 										.Source(s => s
@@ -508,7 +509,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 												)
 											)
 										)
-										.Query(query => queryContainer).Sort(sort => sort.Field(field => fieldSort));
+										.Query(query => queryContainer).Sort(sort => sortDescriptor);
 
 				var elasticClient = ElasticSearchClientProvider.GetClient();
 
@@ -549,10 +550,10 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 
 				queryContainer = queryContainer && fieldsQueryContainer;
 
-				var fieldSort = _contactSortFieldProvider.GetSortField(orderBy, orderAscending, queryContainer);
+				var sortDescriptor = _contactSortDescriptorProvider.GetSortDescriptor(orderBy, orderAscending);
 
 				var searchDescriptor = new SearchDescriptor<ContactESInfo>().From(recordsFrom).Size(size.HasValue ? size : 15)
-										.Query(query => queryContainer).Sort(sort => sort.Field(field => fieldSort));
+										.Query(query => queryContainer).Sort(sort => sortDescriptor);
 
 				var elasticClient = ElasticSearchClientProvider.GetClient();
 
