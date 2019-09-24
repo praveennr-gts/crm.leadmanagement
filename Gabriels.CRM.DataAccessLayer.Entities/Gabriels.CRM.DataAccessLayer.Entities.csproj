@@ -102,6 +102,7 @@
     <Compile Include="Configuration\ElasticSearchConfigurationInfo.cs" />
     <Compile Include="Configuration\PropertyPurposeInfo.cs" />
     <Compile Include="Configuration\ValidatorInfo.cs" />
+    <Compile Include="Configuration\DocuSignConfigurationInfo.cs" />
     <Compile Include="Configuration\WidgetConfigurationInfo.cs" />
     <Compile Include="ContactsES\ContactAreaESInfo.cs" />
     <Compile Include="ContactsES\ContactNoteESInfo.cs" />
