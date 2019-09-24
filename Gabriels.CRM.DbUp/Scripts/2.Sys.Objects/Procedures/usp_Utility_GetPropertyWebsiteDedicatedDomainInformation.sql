@@ -9,6 +9,7 @@ IF OBJECT_ID('usp_Utility_GetPropertyWebsiteDedicatedDomainInformation') IS NOT 
 GO
 
 CREATE PROCEDURE [dbo].[usp_Utility_GetPropertyWebsiteDedicatedDomainInformation] @lastRunTime DATETIME
+	,@idwebsite INT
 AS
 BEGIN
 	IF @lastRunTime IS NOT NULL
@@ -16,7 +17,7 @@ BEGIN
 		SELECT DedicatedDomain
 			,DateCreated
 		FROM Listing_PropertyWebsite
-		WHERE IdListing LIKE '274-%'
+		WHERE IdListing LIKE CAST(@idwebsite AS VARCHAR(50)) + '-%'
 			AND ProcessStatus = 1
 			AND DateExpired > Getdate()
 			AND ISNULL(Dedicateddomain, '') <> ''
@@ -28,7 +29,7 @@ BEGIN
 		SELECT DedicatedDomain
 			,DateCreated
 		FROM Listing_PropertyWebsite
-		WHERE IdListing LIKE '274-%'
+		WHERE IdListing LIKE CAST(@idwebsite AS VARCHAR(50)) + '-%'
 			AND ProcessStatus = 1
 			AND DateExpired > Getdate()
 			AND ISNULL(Dedicateddomain, '') <> ''
