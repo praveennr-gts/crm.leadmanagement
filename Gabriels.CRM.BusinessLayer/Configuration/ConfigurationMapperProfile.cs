@@ -25,6 +25,7 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 			CreateMap<FollowUpLeadConfiguration, FollowUpLeadConfigurationInfo>();
 			CreateMap<WidgetConfiguration, WidgetConfigurationInfo>();
 			CreateMap<ValidatorConfiguration, ValidatorConfigurationInfo>();
+			CreateMap<DocusignConfiguration, DocuSignConfigurationInfo>();
 		}
 	}
 }

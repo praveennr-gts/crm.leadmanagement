@@ -34,6 +34,7 @@ namespace LeadManagement.ajax
 		private const string GetMarketPulseWidgetConfiguration = "GetMarketPulseWidgetConfiguration";
 		private const string GetNewsWidgetConfiguration = "GetNewsWidgetConfiguration";
 		private const string GetValidatorConfiguration = "GetValidatorConfiguration";
+		private const string GetDocusignConfiguration = "GetDocusignConfiguration";
 
 		public IConfigurationBL ConfigurationBL { get; set; }
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
@@ -296,6 +297,19 @@ namespace LeadManagement.ajax
 				case GetValidatorConfiguration:
 					{
 						var result = await ConfigurationBL.GetValidatorConfigurationAsync(user.Website.IdWebsite);
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new
+							{
+								configuration = result
+							}
+						};
+					}
+				case GetDocusignConfiguration:
+					{
+						var result = ShouldMockData ? Builder<DocusignConfiguration>.CreateNew().Build()
+															: await ConfigurationBL.GetDocusignConfigurationAsync(user.Website.IdWebsite);
 						return new ProcessActionResult
 						{
 							Status = true,
