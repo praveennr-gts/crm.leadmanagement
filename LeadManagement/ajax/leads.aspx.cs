@@ -485,21 +485,19 @@ namespace LeadManagement.Includes.ajax
 
 					case PageAction.UpdateContactStatus:
 						{
-							var lead = await ContactsBL.GetContactByIdLeadAsync(ActionParameters.GetInt("idlead"));
-							if (lead == null)
+							var contact = await ContactsBL.GetContactByIdLeadAsync(ActionParameters.GetInt("idlead"));
+							if (contact == null)
 							{
 								//set error 500
 								HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized lead");
 							}
 							else
 							{
-								bool updateStatus = LeadController.UpdateContactStatus(ActionParameters.GetInt("IdContact"),
+								bool updateStatus = LeadController.UpdateContactStatus(contact.IdContact,
 								ActionParameters.GetInt("contactStatus"),
 								ActionParameters.GetString("Reason"),
 								ActionParameters.GetString("Competitor"),
 								ActionParameters.GetString("Comments"));
-
-								var contact = await ContactsBL.GetContactByIdLeadAsync(ActionParameters.GetInt("idlead"));
 
 								await ContactsBL.UpdateLastActiveDateAsync(contact.IdContact);
 
