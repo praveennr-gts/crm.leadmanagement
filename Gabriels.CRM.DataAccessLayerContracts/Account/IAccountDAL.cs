@@ -50,7 +50,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Account
 
 		Task<IEnumerable<AgentInfo>> GetAgentsBySearchTermAsync(int idAppUserContext, string searchTerm, int count);
 
-		Task<IEnumerable<AgentInfo>> GetUserAgentsBySearchTermAsync(int idAppUserContext, string searchTerm, int count);
+		Task<IEnumerable<AgentInfo>> GetAgentsForReportFilterAsync(int idAppUserContext, string searchTerm, int count);
 		
 
 		Task<Tuple<IEnumerable<AgentInfo>, int>> GetDEClearingCenterAgentsAsync(int idAppUserContext, string searchTerm, int? maxNoOfAgents);
