@@ -11,6 +11,10 @@ INSERT INTO dbo.[Configuration_DocuSign] (
 	,[LoginUrl]
 	)
 VALUES (
+	0
+	,NULL
+	)
+	,(
 	170
 	,'https://account-d.docusign.com/organizations/df89084c-b1b0-4655-9d33-023f5954c276/saml2/login/sp/d3b15c74-ceba-4276-baa1-7a3388079164'
 	)
@@ -21,3 +25,4 @@ SET [Configuration] = dbo.fn_UpdateConfiguration([Configuration], 'enableDocuSig
 WHERE IdAccountGroup = 170
 	AND IdAccount = 170
 GO
+
