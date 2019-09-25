@@ -139,9 +139,9 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 			return await QueryFirstOrDefaultAsync<ValidatorConfigurationInfo>("usp_Configuration_GetModelValidators", new { IdWebsite = idWebsite });
 		}
 
-		public async Task<DocuSignConfigurationInfo> GetDocusignConfigurationAsync(int idWebsite)
+		public async Task<DocuSignConfigurationInfo> GetDocuSignConfigurationAsync(int idWebsite)
 		{
-			return await QueryFirstOrDefaultAsync<DocuSignConfigurationInfo>("usp_Configuration_GetDocusignInfo", new { IdWebsite = idWebsite });
+			return await QueryFirstOrDefaultAsync<DocuSignConfigurationInfo>("usp_Configuration_GetDocuSignInfo", new { IdWebsite = idWebsite });
 		}
 	}
 }
