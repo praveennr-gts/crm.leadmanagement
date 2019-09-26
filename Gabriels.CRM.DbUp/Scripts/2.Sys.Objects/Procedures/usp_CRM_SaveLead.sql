@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_CRM_SaveLead') IS NOT NULL
 	DROP PROCEDURE usp_CRM_SaveLead
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_SaveLead] @IdWebsite INT
+CREATE  PROCEDURE [dbo].[usp_CRM_SaveLead] @IdWebsite INT
 	,@IdAccount INT
 	,@Name NVARCHAR(100)
 	,@Email NVARCHAR(150)
@@ -164,6 +164,44 @@ BEGIN
 		,GETDATE()
 
 	SET @SaveLeadIdLog = SCOPE_IDENTITY()
+
+	BEGIN TRY
+		INSERT INTO LeadInquiries (
+			Email
+			,Comments
+			,DateAdded
+			,Title
+			)
+		SELECT @Email
+			,LEFT(@Message, 499)
+			,DATEADD(minute, DATEDIFF(minute, 0, GetDate()), 0)
+			,LEFT(@Title, 140)
+		
+		UNION
+		
+		SELECT @Email
+			,LEFT(@Message, 499)
+			,DATEADD(minute, DATEDIFF(minute, 0, GetDate()) + 1, 0)
+			,LEFT(@Title, 140)
+		
+		UNION
+		
+		SELECT @Email
+			,LEFT(@Message, 499)
+			,DATEADD(minute, DATEDIFF(minute, 0, GetDate()) + 2, 0)
+			,LEFT(@Title, 140)
+		WHERE @IdLeadType IN (
+				SELECT IdleadType
+				FROM LeadType
+				WHERE Name = 'StreetEasy'
+				)
+	END TRY
+
+	BEGIN CATCH
+		SELECT 0 AS IdLead;
+
+		RETURN
+	END CATCH
 
 	IF @IdLeadType = 3130
 		SET @Channel = 'Rentals'
@@ -734,11 +772,11 @@ BEGIN
 					) -- Add master login deduplication check
 				AND ct.IdAccountGroup = @IdAccountGroup
 				AND ISNULL(cee.Email, '') = ISNULL(@Email, '')
-				AND ISNULL(ct.Firstname,'')+' '+ISNULL(ct.LastName,'') = ISNULL((
+				AND ISNULL(ct.Firstname, '') + ' ' + ISNULL(ct.LastName, '') = ISNULL((
 						CASE 
 							WHEN @FlagNameCheck = 1
 								THEN @Name
-							ELSE ISNULL(ct.Firstname,'')+' '+ISNULL(ct.LastName,'')
+							ELSE ISNULL(ct.Firstname, '') + ' ' + ISNULL(ct.LastName, '')
 							END
 						), '')
 				AND ISNULL(ct.IdAgent, '') = ISNULL((
@@ -783,41 +821,37 @@ BEGIN
 
 				RETURN
 			END
-
-			--StreetEasy - Multiple Inquiry Check
-			IF @IdLeadType = 27
-			BEGIN
-				IF EXISTS (
-						SELECT TOP 1 1
-						FROM dbo.LeadRecordAssociation WITH (NOLOCK)
-						WHERE IdLead = @IdLead
-							--AND CAST(REPLACE(@IdRecord,'StreetEasy-l-','') AS BIGINT) between CAST(REPLACE(IdRecord,'StreetEasy-l-','') AS BIGINT)-10 AND CAST(REPLACE(IdRecord,'StreetEasy-l-','') AS BIGINT)+10
-							AND RecordType = @RecordType
-							AND [Message] = @Message
-							AND DATEDIFF(ss, DateCreated, GETDATE()) <= 10
-						)
-				BEGIN
-					SELECT @IdLead AS Result
-
-					RETURN
-				END
-			END
-
-			IF @IdWebsite = 562
-			BEGIN
-				IF EXISTS (
-						SELECT TOP 1 1
-						FROM dbo.LeadRecordAssociation WITH (NOLOCK)
-						WHERE IdLead = @IdLead
-							AND ReferrerUrl = @SEOUrl
-							AND DATEDIFF(ss, DateCreated, GETDATE()) < 5
-						)
-				BEGIN
-					SELECT @IdLead AS Result
-
-					RETURN
-				END
-			END
+					----StreetEasy - Multiple Inquiry Check
+					--IF @IdLeadType = 27
+					--BEGIN
+					--	IF EXISTS (
+					--			SELECT TOP 1 1
+					--			FROM dbo.LeadRecordAssociation WITH (NOLOCK)
+					--			WHERE IdLead = @IdLead
+					--				--AND CAST(REPLACE(@IdRecord,'StreetEasy-l-','') AS BIGINT) between CAST(REPLACE(IdRecord,'StreetEasy-l-','') AS BIGINT)-10 AND CAST(REPLACE(IdRecord,'StreetEasy-l-','') AS BIGINT)+10
+					--				AND RecordType = @RecordType
+					--				AND [Message] = @Message
+					--				AND DATEDIFF(ss, DateCreated, GETDATE()) <= 10
+					--			)
+					--	BEGIN
+					--		SELECT @IdLead AS Result
+					--		RETURN
+					--	END
+					--END
+					--IF @IdWebsite = 562
+					--BEGIN
+					--	IF EXISTS (
+					--			SELECT TOP 1 1
+					--			FROM dbo.LeadRecordAssociation WITH (NOLOCK)
+					--			WHERE IdLead = @IdLead
+					--				AND ReferrerUrl = @SEOUrl
+					--				AND DATEDIFF(ss, DateCreated, GETDATE()) < 5
+					--			)
+					--	BEGIN
+					--		SELECT @IdLead AS Result
+					--		RETURN
+					--	END
+					--END
 		END
 
 		--------------------------------------------
@@ -882,15 +916,12 @@ BEGIN
 				SET @RoutingActive = 'N' ---Handle the routing here to stop hard coding of the user
 			END
 
-				IF ISNULL(@Name,'')<>''
-		Begin
-
-		SET @Name=LTRIM(RTRIM(@Name))
-		SET @FirstName = left(@Name, len(@Name)-CHARINDEX(' ', REVERSE(@Name))) 
-		SET @LastName = substring(@Name, len(@Name)-CHARINDEX(' ', REVERSE(@Name))+2, len(@Name))
-		End
-
-
+			IF ISNULL(@Name, '') <> ''
+			BEGIN
+				SET @Name = LTRIM(RTRIM(@Name))
+				SET @FirstName = left(@Name, len(@Name) - CHARINDEX(' ', REVERSE(@Name)))
+				SET @LastName = substring(@Name, len(@Name) - CHARINDEX(' ', REVERSE(@Name)) + 2, len(@Name))
+			END
 
 			--------------------------------------------
 			-- Add Contact
@@ -914,10 +945,8 @@ BEGIN
 				@IdAccountGroup
 				,-- IdAccountGroup - int
 				ISNULL(@FirstName, '')
-				,
-				ISNULL(@LastName, '')
-				,
-				ISNULL(@Email, '')
+				,ISNULL(@LastName, '')
+				,ISNULL(@Email, '')
 				,-- Email - nvarchar(150)
 				ISNULL(@Phone, '')
 				,-- Phone - nvarchar(25)
@@ -1307,6 +1336,40 @@ BEGIN
 		WHERE IdLead = @IdLead
 
 		--------------------------------------------
+		-- Record Lookup
+		--------------------------------------------
+		EXEC dbo.usp_Utility_AppendRecordLookup @IdRecord = @IdRecord
+			,-- varchar(50)
+			@PropertyThumbnail = @PropertyThumbnail
+			,-- varchar(4000)
+			@Title = @Title
+			,-- varchar(4000)
+			@Channel = @Channel
+			,@PropertyLink = @PropertyLink
+			,@Address = @Address
+
+		INSERT INTO LeadRecordAssociation (
+			IdLead
+			,IdRecord
+			,RecordType
+			,[Message]
+			,ReferrerUrl
+			,RequestDateTime
+			,DateCreated
+			,IdLogMPSEmail
+			)
+		VALUES (
+			@IdLead
+			,@IdRecord
+			,@RecordType
+			,@Message
+			,@SEOUrl
+			,@RequestDateTime
+			,@DateCreated
+			,@IdLogMPSEmail
+			)
+
+		--------------------------------------------
 		-- Send Notification
 		--------------------------------------------
 		IF @IdWebsite > 0
@@ -1400,34 +1463,40 @@ BEGIN
 				IF @IdAccountGroup = 562
 					AND ISNULL(@ContactIdAgent, '') <> ''
 					SET @IdNotificationType = 26
-					
-				IF NOT EXISTS(SELECT 1 FROM Appuser WHERE IdRecord = @ContactIdAgent AND IdNotificationPreference in(0,2))
-				BEGIN	
 
-				--Send Email Notification
-				INSERT INTO dbo.Queue_EmailNotification (
-					IdNotificationType
-					,IdLead
-					,IdShowingEvent
-					,IdListingAgent
-					,Comments
-					,ProcessStatus
-					)
-				SELECT IdNotificationType = @IdNotificationType
-					,IdLead = @IdLead
-					,IdShowingEvent = NULL
-					,IdListingAgent = NULL
-					,Comments = 'Automated lead aggregation.'
-					,ProcessStatus = (
-						SELECT IdEmailProcessStatus
-						FROM Configuration_EmailProcessStatus
-						WHERE [NAME] = 'ReadyToProcess'
+				IF NOT EXISTS (
+						SELECT 1
+						FROM Appuser
+						WHERE IdRecord = @ContactIdAgent
+							AND IdNotificationPreference IN (
+								0
+								,2
+								)
 						)
+				BEGIN
+					--Send Email Notification
+					INSERT INTO dbo.Queue_EmailNotification (
+						IdNotificationType
+						,IdLead
+						,IdShowingEvent
+						,IdListingAgent
+						,Comments
+						,ProcessStatus
+						)
+					SELECT IdNotificationType = @IdNotificationType
+						,IdLead = @IdLead
+						,IdShowingEvent = NULL
+						,IdListingAgent = NULL
+						,Comments = 'Automated lead aggregation.'
+						,ProcessStatus = (
+							SELECT IdEmailProcessStatus
+							FROM Configuration_EmailProcessStatus
+							WHERE [NAME] = 'ReadyToProcess'
+							)
 
-				DECLARE @IdNotificationEmail INT = SCOPE_IDENTITY();
+					DECLARE @IdNotificationEmail INT = SCOPE_IDENTITY();
 
-				EXEC usp_CRM_Redis_AddNotification @IdNotificationEmail
-				
+					EXEC usp_CRM_Redis_AddNotification @IdNotificationEmail
 				END
 
 				IF @ContactMobile <> ''
@@ -1443,7 +1512,7 @@ BEGIN
 
 					SET @SMSBody = CASE 
 							WHEN @IdAccountGroup = 279
-								THEN ISNULL(@SMSAgentName, 'Admin') + ', you have a new lead. Visit your Bloom CRM account via the link below to learn more.' +CHAR(10)+ 'https://bloom.ttrsir.com/Home'
+								THEN ISNULL(@SMSAgentName, 'Admin') + ', you have a new lead. Visit your Bloom CRM account via the link below to learn more.' + CHAR(10) + 'https://bloom.ttrsir.com/Home'
 							ELSE '[New Lead] ' + @Name + ' / ' + @Email + ' / ' + @Phone
 							END
 
@@ -1516,40 +1585,6 @@ BEGIN
 						)
 			END
 		END
-
-		--------------------------------------------
-		-- Record Lookup
-		--------------------------------------------
-		EXEC dbo.usp_Utility_AppendRecordLookup @IdRecord = @IdRecord
-			,-- varchar(50)
-			@PropertyThumbnail = @PropertyThumbnail
-			,-- varchar(4000)
-			@Title = @Title
-			,-- varchar(4000)
-			@Channel = @Channel
-			,@PropertyLink = @PropertyLink
-			,@Address = @Address
-
-		INSERT INTO LeadRecordAssociation (
-			IdLead
-			,IdRecord
-			,RecordType
-			,[Message]
-			,ReferrerUrl
-			,RequestDateTime
-			,DateCreated
-			,IdLogMPSEmail
-			)
-		VALUES (
-			@IdLead
-			,@IdRecord
-			,@RecordType
-			,@Message
-			,@SEOUrl
-			,@RequestDateTime
-			,@DateCreated
-			,@IdLogMPSEmail
-			)
 
 		IF (
 				@Channel = 'Sales'
@@ -1741,6 +1776,7 @@ BEGIN
 		--			@DateCreated = @DateCreated
 		--	END
 END
+
 GO
 
 GRANT EXEC
