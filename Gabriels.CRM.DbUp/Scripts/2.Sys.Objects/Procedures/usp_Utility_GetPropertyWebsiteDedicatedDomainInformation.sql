@@ -12,29 +12,14 @@ CREATE PROCEDURE [dbo].[usp_Utility_GetPropertyWebsiteDedicatedDomainInformation
 	,@idwebsite INT
 AS
 BEGIN
-	IF @lastRunTime IS NOT NULL
-	BEGIN
-		SELECT DedicatedDomain
-			,DateCreated
-		FROM Listing_PropertyWebsite
-		WHERE IdListing LIKE CAST(@idwebsite AS VARCHAR(50)) + '-%'
-			AND ProcessStatus = 1
-			AND DateExpired > Getdate()
-			AND ISNULL(Dedicateddomain, '') <> ''
-			AND DateCreated > cast(@lastRunTime AS DATETIME)
-		ORDER BY DateCreated DESC;
-	END
-	ELSE
-	BEGIN
-		SELECT DedicatedDomain
-			,DateCreated
-		FROM Listing_PropertyWebsite
-		WHERE IdListing LIKE CAST(@idwebsite AS VARCHAR(50)) + '-%'
-			AND ProcessStatus = 1
-			AND DateExpired > Getdate()
-			AND ISNULL(Dedicateddomain, '') <> ''
-		ORDER BY DateCreated DESC;
-	END
+	SELECT DedicatedDomain
+		,DateCreated
+	FROM Listing_PropertyWebsite
+	WHERE IdListing LIKE CAST(@idwebsite AS VARCHAR(50)) + '-%'
+		AND ProcessStatus = 1
+		AND DateExpired > Getdate()
+		AND ISNULL(Dedicateddomain, '') <> ''
+		AND DateCreated > cast(@lastRunTime AS DATETIME);
 END
 GO
 
