@@ -12,6 +12,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_GetCampaigns] @IdAppUserContext INT
 	,@IdCampaignType INT = 10
 AS
 BEGIN
+
 	DECLARE @IdAccount INT
 		,@IdAccountGroup INT
 		,@IdAgent NVARCHAR(50)
@@ -37,6 +38,7 @@ BEGIN
 		AND CA.IdAccountGroup = AC.IdAccountGroup
 	WHERE IdAppUserContext = @IdAppUserContext
 
+
 	SELECT @IdWebsite = IdWebsite
 	FROM Cache_ParentAccounts WITH (NOLOCK)
 	WHERE IdAccount = @IdAccount
@@ -53,6 +55,7 @@ BEGIN
 	FROM Configuration_Campaigns WITH (NOLOCK)
 	WHERE IdWebsite = @IdWebsite
 
+
 	SELECT @ChildRole = CASE 
 			WHEN dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'has-clearing-center-manager-behavior') = 1
 				THEN 'Clearing Center Consultant'
@@ -61,6 +64,7 @@ BEGIN
 						THEN 'City Realty Consultant'
 					END
 			END
+
 
 	IF (@ChildRole IS NOT NULL)
 		INSERT INTO @ChildRoles
@@ -73,6 +77,7 @@ BEGIN
 			AND A.IdAccountGroup = @IdAccountGroup
 			AND R.IdWebsite = @IdWebsite
 			AND R.RoleName = @ChildRole
+
 
 	----------------------------------------------------------------------------------------------------------------------------
 	-- Generate Statistics
@@ -140,7 +145,7 @@ BEGIN
 			FROM #T
 
 			SET @IdCampaigns_IN = RIGHT(@IdCampaigns_IN, LEN(@IdCampaigns_IN) - 1)
-			SET @SQL = 'SELECT IdCampaign FROM OPENQUERY([$ListingsAlertLinkedServer$],''SELECT IdCampaign FROM CRM_ListingAlert.dbo.ListingAlerts WHERE IdCampaign IN(' + @IdCampaigns_IN + ') AND Active = 1'')'
+			SET @SQL = 'SELECT IdCampaign FROM OPENQUERY([172.20.5.93],''SELECT IdCampaign FROM CRM_ListingAlert.dbo.ListingAlerts WHERE IdCampaign IN(' + @IdCampaigns_IN + ') AND Active = 1'')'
 
 			INSERT INTO @IdCampaigns_OUT
 			EXEC sp_executesql @SQL
@@ -151,6 +156,7 @@ BEGIN
 			WHERE O.IdCampaign IS NULL
 		END
 	END
+
 
 	IF @IdCampaignType = 1000
 	BEGIN
@@ -169,17 +175,11 @@ BEGIN
 			FROM dbo.CampaignEmail a WITH (NOLOCK)
 			INNER JOIN dbo.Campaign b WITH (NOLOCK) ON a.IdCampaign = b.IdCampaign
 			LEFT JOIN dbo.Queue_DripEmail qde WITH (NOLOCK) ON b.IdCampaign = qde.IdCampaign
-			LEFT JOIN @ChildRoles CR ON CR.IdAgent = b.CreatedBy
 			WHERE (
 					(
 						b.CreatedBy = ISNULL(@IdAgent, b.CreatedBy)
-						AND @ChildRole IS NULL
 						)
 					OR qde.AuthenticationToken = @AuthenticationToken
-					OR (
-						@ChildRole IS NOT NULL
-						AND CR.IdAgent IS NOT NULL
-						)
 					)
 				AND b.IdAccountGroup = @IdAccountGroup
 				AND b.IdAccount = @IdAccount
@@ -187,7 +187,7 @@ BEGIN
 				AND qde.IdCampaign <> 0
 			GROUP BY a.IdCampaign
 				,a.ValidationStatus
-				---select * from #T
+				
 		END
 		ELSE
 			INSERT INTO #T (
@@ -222,6 +222,9 @@ BEGIN
 				,a.ValidationStatus
 	END
 
+	
+
+
 	----------------------------------------------------------------------------------------------------------------------------
 	-- Listing Search Campaigns
 	----------------------------------------------------------------------------------------------------------------------------
@@ -244,7 +247,7 @@ BEGIN
 			,EmailBounced = ISNULL(h.CNT, 0)
 			,CreatorName = ISNULL(AUP.FirstName + ' ' + AUP.LastName, '')
 			,SerializedSearchParameters = a.SerializedSearchParameters
-		FROM [$ListingsAlertLinkedServer$].CRM_ListingAlert.dbo.ListingAlerts a WITH (NOLOCK)
+		FROM [172.20.5.93].CRM_ListingAlert.dbo.ListingAlerts a WITH (NOLOCK)
 		INNER JOIN Campaign cam ON a.idcampaign = cam.IdCampaign
 			AND cam.IdAccountGroup = @IdAccountGroup
 			AND (
@@ -477,6 +480,7 @@ BEGIN
 		END
 */
 END
+
 GO
 
 GRANT EXEC
