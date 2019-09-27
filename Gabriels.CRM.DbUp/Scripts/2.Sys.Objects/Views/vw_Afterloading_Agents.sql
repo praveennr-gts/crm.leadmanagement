@@ -11,7 +11,7 @@ GO
 CREATE VIEW [dbo].[vw_Afterloading_Agents]
 AS
 SELECT *
-FROM OPENQUERY([10.80.0.161], 
+FROM OPENQUERY([$SIREndecaServer$], 
 		'SELECT 
 		AdminGroup				= ''SIR'',
 		IdAccount				= a.IdAccount,
@@ -66,7 +66,7 @@ FROM OPENQUERY([10.80.0.161],
 UNION
 
 SELECT *
-FROM OPENQUERY([10.80.0.126], 
+FROM OPENQUERY([$IBEndecaServer$], 
 		'SELECT 
 		AdminGroup				= ''Brokers'',
 		IdAccount				= a.IdAccount,
@@ -89,14 +89,14 @@ FROM OPENQUERY([10.80.0.126],
 		GTSAgentId				= a.GTSAgentId,
 		ExternalLinkHandler     = a.ExternalLinkHandler,
 		VideoSlides				= ''''
-	FROM RE_Independent_Brokers.dbo.Prevload_Agents a 
-		INNER JOIN RE_Independent_Brokers.dbo.Prevload_Endeca_AgentsByIdWebsite b 
+	FROM $IBEndecaDBName$.dbo.Prevload_Agents a 
+		INNER JOIN $IBEndecaDBName$.dbo.Prevload_Endeca_AgentsByIdWebsite b 
 			ON CAST(a.IdAccountGroup AS VARCHAR) + ''-a-'' + a.IdAgent = b.IdAgent
-		LEFT JOIN RE_Independent_Brokers.dbo.Prevload_Endeca_AgentsCategoryValues_ByIdWebsite c
+		LEFT JOIN $IBEndecaDBName$.dbo.Prevload_Endeca_AgentsCategoryValues_ByIdWebsite c
 			ON a.IdAccountGroup = c.IdAccountGroup
 				AND b.IdAgent_Web = c.IdAgent_Web
 				AND c.FieldName = ''DecodeAgentDesignations''
-		LEFT JOIN RE_Independent_Brokers.dbo.Prevload_Endeca_AgentsCategoryValues_ByIdWebsite d
+		LEFT JOIN $IBEndecaDBName$.dbo.Prevload_Endeca_AgentsCategoryValues_ByIdWebsite d
 			ON a.IdAccountGroup = d.IdAccountGroup
 				AND b.IdAgent_Web = d.IdAgent_Web
 				AND d.FieldName = ''DecodeSpokenLanguages''
@@ -106,7 +106,7 @@ FROM OPENQUERY([10.80.0.126],
 UNION
 
 SELECT *
-FROM OPENQUERY([10.80.0.126], 
+FROM OPENQUERY([$CIREEndecaServer$], 
 		'SELECT 
 		AdminGroup				= ''CIRE'',
 		IdAccount				= a.IdAccount,
@@ -129,14 +129,14 @@ FROM OPENQUERY([10.80.0.126],
 		GTSAgentId				= a.GTSAgentId,
 		ExternalLinkHandler     = a.ExternalLinkHandler,
 		VideoSlides				= ''''
-	FROM RE_CIRE.dbo.Prevload_Agents a 
-		INNER JOIN RE_CIRE.dbo.Prevload_Endeca_AgentsByIdWebsite b 
+	FROM $CIREEndecaDBName$.dbo.Prevload_Agents a 
+		INNER JOIN $CIREEndecaDBName$.dbo.Prevload_Endeca_AgentsByIdWebsite b 
 			ON CAST(a.IdAccountGroup AS VARCHAR) + ''-a-'' + a.IdAgent = b.IdAgent
-		LEFT JOIN RE_CIRE.dbo.Prevload_Endeca_AgentsCategoryValues_ByIdWebsite c
+		LEFT JOIN $CIREEndecaDBName$.dbo.Prevload_Endeca_AgentsCategoryValues_ByIdWebsite c
 			ON a.IdAccountGroup = c.IdAccountGroup
 				AND b.IdAgent_Web = c.IdAgent_Web
 				AND c.FieldName = ''DecodeAgentDesignations''
-		LEFT JOIN RE_CIRE.dbo.Prevload_Endeca_AgentsCategoryValues_ByIdWebsite d
+		LEFT JOIN $CIREEndecaDBName$.dbo.Prevload_Endeca_AgentsCategoryValues_ByIdWebsite d
 			ON a.IdAccountGroup = d.IdAccountGroup
 				AND b.IdAgent_Web = d.IdAgent_Web
 				AND d.FieldName = ''DecodeSpokenLanguages'''
@@ -145,7 +145,7 @@ FROM OPENQUERY([10.80.0.126],
 UNION
 
 SELECT *
-FROM OPENQUERY([10.80.0.127], 
+FROM OPENQUERY([$TTREndecaServer$], 
 		'SELECT 
 		AdminGroup				= ''SIR'',
 		IdAccount				= a.IdAccount,
@@ -170,14 +170,14 @@ FROM OPENQUERY([10.80.0.127],
 		GTSAgentId				= a.GTSAgentId,
 		ExternalLinkHandler     = a.ExternalLinkHandler,
 		VideoSlides				= ''''
-	FROM RE_SIR_IndAffiliates_G1.dbo.Prevload_Agents a 
-		INNER JOIN RE_SIR_IndAffiliates_G1.dbo.Prevload_Endeca_AgentsByIdWebsite b 
+	FROM $TTREndecaDBName$.dbo.Prevload_Agents a 
+		INNER JOIN $TTREndecaDBName$.dbo.Prevload_Endeca_AgentsByIdWebsite b 
 			ON CAST(a.IdAccountGroup AS VARCHAR) + ''-a-'' + a.IdAgent = b.IdAgent
-		LEFT JOIN RE_SIR_IndAffiliates_G1.dbo.Prevload_Endeca_AgentsCategoryValues_ByIdWebsite c
+		LEFT JOIN $TTREndecaDBName$.dbo.Prevload_Endeca_AgentsCategoryValues_ByIdWebsite c
 			ON a.IdAccountGroup = c.IdAccountGroup
 				AND b.IdAgent_Web = c.IdAgent_Web
 				AND c.FieldName = ''DecodeAgentDesignations''
-		LEFT JOIN RE_SIR_IndAffiliates_G1.dbo.Prevload_Endeca_AgentsCategoryValues_ByIdWebsite d
+		LEFT JOIN $TTREndecaDBName$.dbo.Prevload_Endeca_AgentsCategoryValues_ByIdWebsite d
 			ON a.IdAccountGroup = d.IdAccountGroup
 				AND b.IdAgent_Web = d.IdAgent_Web
 				AND d.FieldName = ''DecodeSpokenLanguages'''
