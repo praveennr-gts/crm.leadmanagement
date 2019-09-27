@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.ComponentModel;
 using Nest;
 using Newtonsoft.Json;
 
@@ -44,7 +45,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 		[JsonProperty("extraInfo")]
 		public string ExtraInfo { get; set; }
 
-		[JsonProperty("isSubscribedToEmails")]
+		[JsonProperty("isSubscribedToEmails", DefaultValueHandling = DefaultValueHandling.Include)]
 		public bool IsSubscribedToEmails { get; set; }
 
 		[JsonProperty("unsubscribedFrom")]
