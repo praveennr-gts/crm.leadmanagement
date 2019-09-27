@@ -189,8 +189,7 @@ namespace Gabriels.CRM.LeadManagement
                  DataSet reportData = DbHelperSQL.RunProcedure(Procedure, SQLParams.ToArray(), "ReportData");
                  if (reportData != null)
                  {
-                     DataTable dt = reportData.Tables[0];                    
-                     return new ReportData(dt, IdWebsite);
+				 	return reportData.Tables.Count > 0 ? new ReportData(reportData.Tables[0], IdWebsite) : new ReportData();				
                  }
 
              }

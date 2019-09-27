@@ -66,13 +66,11 @@ namespace LeadManagement.Includes.ajax
                                 break;
                             }
 
-                            if (rd.DataRows.Count > 0)
-                            {
-                                actionResult = new ProcessActionResult { Data = new { reportData = rd }, Message = "", Status = true };
-                            }
+							actionResult = new ProcessActionResult { Data = new { reportData = rd }, Message = (rd.DataRows.Count > 0 ? "" : "No Report Data"), Status = true };
 
-                           
-                        }catch(Exception ex)
+
+						}
+						catch(Exception ex)
                         {
                             string message = "Error retrieving report. Please contact techsupport.";
                             if (ex is AuthorizationException)
