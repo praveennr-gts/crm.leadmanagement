@@ -76,5 +76,7 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 		Task<WidgetConfiguration> GetNewsWidgetConfigurationAsync(int idWebsite);
 
 		Task<ValidatorConfiguration> GetValidatorConfigurationAsync(int idWebsite);
+		
+		Task<DocusignConfiguration> GetDocuSignConfigurationAsync(int idWebsite);
 	}
 }
