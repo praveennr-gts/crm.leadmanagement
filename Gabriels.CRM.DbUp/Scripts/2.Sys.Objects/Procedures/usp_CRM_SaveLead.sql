@@ -67,7 +67,7 @@ BEGIN
 		,@ParamString NVARCHAR(MAX)
 		,@IdAdminUser VARCHAR(50)
 		,@EnableRouting CHAR(1) = 'N'
-		,@IdLeadStatus INT = 10
+		,@IdContactStatus INT = 10
 		,@IdContactGroup INT = 0
 		,@IdAgentTeam VARCHAR(100) = NULL
 		,-----Holds the matching team
@@ -90,6 +90,7 @@ BEGIN
 		,@IdChannel INT
 		,@FirstName VARCHAR(200)
 		,@LastName VARCHAR(200)
+		,@IdAccountHierarchy VARCHAR(200)
 
 	SET @DateCreated = ISNULL(@DateCreated, GETDATE())
 	SET @ProcessingTitle = @Title
@@ -237,6 +238,7 @@ BEGIN
 	BEGIN
 		SELECT TOP 1 @IdAccountGroup = IdAccountGroup
 			,@PrimaryAccount = IdAccountPrimary
+			,@IdAccountHierarchy = AccountHierarchy
 		FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
 		WHERE (
 				IdAccountGroup = 10
@@ -248,6 +250,7 @@ BEGIN
 	BEGIN
 		SELECT TOP 1 @IdAccountGroup = IdAccountGroup
 			,@PrimaryAccount = IdAccountPrimary
+			,@IdAccountHierarchy = AccountHierarchy
 		FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
 		WHERE (
 				IdWebsite = @IdWebsite
@@ -534,7 +537,7 @@ BEGIN
 		--------------------------------------------
 		IF @IdAccountGroup = 581
 		BEGIN
-			SET @SQL = 'Select @id = id from Openquery([$IBEndecaServer$],''select top 1 1 as id from $IBEndecaDBName$.dbo.Endeca_ListingsByIdWebsite_Custom WITH (NOLOCK)
+			SET @SQL = 'Select @id = id from Openquery([10.80.0.126],''select top 1 1 as id from RE_Independent_brokers.dbo.Endeca_ListingsByIdWebsite_Custom WITH (NOLOCK)
 				WHERE IdWebsite =' + CAST(@IdWebsite AS VARCHAR) + '  and IdListing_web=''''' + @IdRecord + ''''''')'
 			SET @PARAMDEFINITION = N'@id int OUTPUT';
 
@@ -547,7 +550,7 @@ BEGIN
 			BEGIN
 				DECLARE @Neighborhood VARCHAR(500)
 
-				SET @SQL_Assign = 'Select @Neighborhood = Neighborhood from Openquery([$IBEndecaServer$],''select AddrNeighborhood_Custom as Neighborhood from $IBEndecaDBName$.dbo.Endeca_ListingsByIdWebsite_Custom WITH (NOLOCK)
+				SET @SQL_Assign = 'Select @Neighborhood = Neighborhood from Openquery([10.80.0.126],''select AddrNeighborhood_Custom as Neighborhood from RE_Independent_brokers.dbo.Endeca_ListingsByIdWebsite_Custom WITH (NOLOCK)
 					WHERE IdWebsite =' + CAST(@IdWebsite AS VARCHAR) + '  and IdListing_web=''''' + @IdRecord + ''''''')'
 				SET @PARAMDEFINITION_Assign = N'@Neighborhood VARCHAR(500) OUTPUT';
 
@@ -583,13 +586,13 @@ BEGIN
 		---J.J. Elek Lead Status change for directly contacted agent
 		IF @IdWebsite = 504
 			AND @RecordType = 2
-			SET @IdLeadStatus = 40
+			SET @IdContactStatus = 40
 
 		--------------------------------------------
 		---Set United Kingdom Sotheby's International Realty default lead status to searching
 		IF @IdAccountGroup = 10
 			AND @PrimaryAccount = 691
-			SET @IdLeadStatus = 600
+			SET @IdContactStatus = 600
 
 		------------------------------------------------------------
 		--Assigning Contact Group as Lead for Terrace SIR
@@ -768,7 +771,7 @@ BEGIN
 				AND cee.[Primary] = 1
 			WHERE (
 					ct.IdAccount = @PrimaryAccount
-					OR @IdAccount = 0
+					OR @IdAccount = 0								
 					) -- Add master login deduplication check
 				AND ct.IdAccountGroup = @IdAccountGroup
 				AND ISNULL(cee.Email, '') = ISNULL(@Email, '')
@@ -787,7 +790,7 @@ BEGIN
 							END
 						), '')
 				AND ct.Active = 1
-				AND a.IdLeadStatus <> - 10
+				AND ct.IdContactStatus <> - 10
 			ORDER BY a.IdLead DESC
 		END
 
@@ -937,6 +940,8 @@ BEGIN
 				,DateCreated
 				,Active
 				,ExtraInfo --,Tag
+				,IdContactStatus
+				,IdAccountHierarchy
 				)
 			VALUES (
 				COALESCE(@ContactIdAgent, '')
@@ -957,6 +962,8 @@ BEGIN
 					END
 				,1
 				,@ExtraInfo
+				,@IdContactStatus
+				,@IdAccountHierarchy
 				)
 
 			--ISNULL(@Tag,'')
@@ -1056,8 +1063,7 @@ BEGIN
 			INSERT INTO dbo.Lead (
 				IdWebsite
 				,IdContact
-				,IdUser
-				,IdLeadStatus
+				,IdUser				
 				,IdLeadType
 				,LeadFlag
 				)
@@ -1067,8 +1073,6 @@ BEGIN
 				@IdContact
 				,@IdUser
 				,-- IdUser - int
-				@IdLeadStatus
-				,-- New Lead/Warm Lead JJ Elek
 				@IdLeadType
 				,-- Web Lead
 				@LeadFlag

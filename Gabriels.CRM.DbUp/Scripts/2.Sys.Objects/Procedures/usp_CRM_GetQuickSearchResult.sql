@@ -8,23 +8,27 @@ IF OBJECT_ID('usp_CRM_GetQuickSearchResult') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetQuickSearchResult
 GO
 
-CREATE  PROCEDURE [dbo].[usp_CRM_GetQuickSearchResult]	
-	@Term VARCHAR(100),
-	@AuthenticationToken VARCHAR(500)
+CREATE PROCEDURE [dbo].[usp_CRM_GetQuickSearchResult] @Term VARCHAR(100)
+	,@AuthenticationToken VARCHAR(500)
 AS
 BEGIN
-	DECLARE	@IdUser VARCHAR(500),
-			@IdAccount INT,
-			@IdAccountGroup INT
-		
-	SELECT
-	@IdAccount = IdAccount,
-	@IdAccountGroup = IdAccountGroup,
-	@IdUser	= CASE WHEN RecordType = 2 THEN IdRecord ELSE NULL END
+	DECLARE @IdUser VARCHAR(500)
+		,@IdAccount INT
+		,@IdAccountGroup INT
+		,@IdAccountHierarchy NVARCHAR(200)
+
+	SELECT @IdAccount = IdAccount
+		,@IdAccountGroup = IdAccountGroup
+		,@IdUser = CASE 
+			WHEN RecordType = 2
+				THEN IdRecord
+			ELSE NULL
+			END
+		,@IdAccountHierarchy = IdAccountHierarchy
 	FROM dbo.AppUser
 	WHERE AuthenticationToken = @AuthenticationToken
 
-	SET @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup,@IdAccount)
+	SET @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
 
 	SELECT TOP 10
 		c.IdContact AS ResultId,
@@ -43,12 +47,11 @@ BEGIN
 					ON c.IdContact=cp.IdContact and cp.[Primary]=1
 	WHERE (FirstName+' '+LastName LIKE '%' + @Term + '%' OR cp.Phone LIKE '%' + @Term + '%' OR ce.Email LIKE '%' + @Term + '%')
 	AND IdAgent = ISNULL(@IdUser, IdAgent)
-	AND (IdAccount = @IdAccount OR @IdAccount = 0)
+	AND (IdAccount = @IdAccount OR @IdAccount = 0 OR c.IdAccountHierarchy LIKE @IdAccountHierarchy + '%')
 	AND IdAccountGroup = @IdAccountGroup
 END
-
-
-	GO
+END
+GO
 
 GRANT EXEC
 	ON [dbo].usp_CRM_GetQuickSearchResult

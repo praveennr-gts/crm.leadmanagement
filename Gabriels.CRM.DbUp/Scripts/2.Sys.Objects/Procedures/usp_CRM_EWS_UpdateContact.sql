@@ -22,6 +22,7 @@ BEGIN
 		,@IdAgent VARCHAR(50)
 		,@FirstName VARCHAR(200)
 		,@LastName VARCHAR(200)
+		,@IdAccountHierarchy NVARCHAR(200)
 
 	IF ISNULL(@Name,'')<>''
 		Begin
@@ -36,6 +37,7 @@ BEGIN
 				THEN IdRecord
 			ELSE NULL
 			END
+		,@IdAccountHierarchy = IdAccountHierarchy	
 	FROM dbo.AppUser WITH (NOLOCK)
 	WHERE AuthenticationToken = @AuthenticationToken
 
@@ -43,7 +45,7 @@ BEGIN
 			SELECT 1
 			FROM Contact WITH (NOLOCK)
 			WHERE IdAccountGroup = @IdAccountGroup
-				AND IdAccount = @IdAccount
+				AND (IdAccount = @IdAccount OR IdAccountHierarchy LIKE @IdAccountHierarchy+'%')
 				AND IdContact = @IdContact
 				AND IdAgent = ISNULL(@IdAgent, IdAgent)
 			)

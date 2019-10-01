@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_CRM_ReassignLead') IS NOT NULL
 	DROP PROCEDURE usp_CRM_ReassignLead
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_ReassignLead] @IdLead INT = NULL
+CREATE PROCEDURE [dbo].[usp_CRM_ReassignLead] @IdLead INT
 	,@IdAgent NVARCHAR(50)
 	,@Comments NVARCHAR(MAX) = NULL
 	,@ActivityType INT = 1
@@ -19,11 +19,11 @@ CREATE PROCEDURE [dbo].[usp_CRM_ReassignLead] @IdLead INT = NULL
 	,@IdContact INT = NULL
 AS
 BEGIN
-	IF @IdLead IS NULL
+
+IF @IdLead IS NULL
 		SELECT @IdLead = IdLead
 		FROM dbo.Lead WITH (NOLOCK)
 		WHERE IdContact = @IdContact
-
 	--11/11/15: CLM-1584 - When a Contact is updated, also updated the associated Customer's IdAgent_CSM
 	-----------------------------------------------------------------
 	-- Temp Variables
@@ -36,6 +36,8 @@ BEGIN
 		,@IdAdminUser VARCHAR(50)
 		,@IdAccountAgent INT = NULL
 		,@IdWebsite INT
+		,@IdAccountHierarchy NVARCHAR(200)
+		,@AgentIdAccountHierarchy  NVARCHAR(200)
 
 	---Town residential Sylvia Ang Reassignment notification
 	IF @Idappuser = 4276
@@ -57,6 +59,7 @@ BEGIN
 	-----------------------------------------------------------------
 	SELECT @PrimaryAccount = IdAccountPrimary
 		,@IdWebsite = IdWebsite
+		,@IdAccountHierarchy = AccountHierarchy
 	FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
@@ -94,6 +97,7 @@ BEGIN
 	SET @IdAgent = ISNULL(@IdAgent, '')
 
 	SELECT @IdAccountAgent = IdAccount
+		,@AgentIdAccountHierarchy = IdAccountHierarchy
 	FROM dbo.Cache_Agent WITH (NOLOCK)
 	WHERE IdAgent = @IdAgent
 		AND IdWebsite = @IdWebsite
@@ -106,6 +110,7 @@ BEGIN
 		UPDATE a
 		SET IdAgent = @IdAgent
 			,IdAccount = ISNULL(@IdAccountAgent, @IdAccount)
+			,IdAccountHierarchy = ISNULL(@AgentIdAccountHierarchy, @IdAccountHierarchy)
 		FROM dbo.Contact a WITH (ROWLOCK)
 			,dbo.Lead b WITH (NOLOCK)
 		WHERE (
@@ -116,6 +121,7 @@ BEGIN
 	ELSE
 		UPDATE a
 		SET IdAgent = @IdAgent
+			,IdAccountHierarchy = ISNULL(@AgentIdAccountHierarchy, @IdAccountHierarchy)
 		FROM dbo.Contact a WITH (ROWLOCK)
 			,dbo.Lead b WITH (NOLOCK)
 		WHERE (

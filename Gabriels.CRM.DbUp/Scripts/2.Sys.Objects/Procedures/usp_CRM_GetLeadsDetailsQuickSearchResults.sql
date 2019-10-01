@@ -17,6 +17,7 @@ BEGIN
 	DECLARE @IdAccountGroup INT
 		,@IdAccount INT
 		,@IdAgent VARCHAR(30)
+		,@IdAccountHierarchy NVARCHAR (200)
 
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
@@ -25,10 +26,11 @@ BEGIN
 				THEN IdRecord
 			ELSE NULL
 			END
+		,@IdAccountHierarchy = IdAccountHierarchy
 	FROM AppUser WITH (NOLOCK)
 	WHERE IdAppUser = @IdAppUser
 
-	SELECT TOP (@ResultCount) ISNULL(a.Firstname,'')+' '+ISNULL(a.LastName,'') AS Title
+	SELECT TOP (@ResultCount) ISNULL(a.Firstname, '') + ' ' + ISNULL(a.LastName, '') AS Title
 		,b.Email AS Subtitle
 		,a.IdContact AS Id
 	FROM Contact a WITH (NOLOCK)
@@ -39,20 +41,24 @@ BEGIN
 		AND (
 			a.IdAccount = @IdAccount
 			OR @IdAccount = 0
+			OR IdAccountHierarchy LIKE @IdAccountHierarchy + '%'
 			)
 		AND a.IdAgent = ISNULL(@IdAgent, a.IdAgent)
 		AND (
-			ISNULL(a.Firstname,'')+' '+ISNULL(a.LastName,'') LIKE '%' + @SearchTerm + '%'
+			ISNULL(a.Firstname, '') + ' ' + ISNULL(a.LastName, '') LIKE '%' + @SearchTerm + '%'
 			OR b.Email LIKE '%' + @SearchTerm + '%'
 			)
 		AND Active = 1
-		AND NOT EXISTS(SELECT 1  FROM ContactTypes CT WITH (NOLOCK) INNER JOIN Contact_ContactTypes CTT WITH (NOLOCK) ON CT.IdContactType = CTT.IdContactType
-					WHERE CT.IdContact = A.IdContact AND CTT.Name = 'Customer' )
+		AND NOT EXISTS (
+			SELECT 1
+			FROM ContactTypes CT WITH (NOLOCK)
+			INNER JOIN Contact_ContactTypes CTT WITH (NOLOCK) ON CT.IdContactType = CTT.IdContactType
+			WHERE CT.IdContact = A.IdContact
+				AND CTT.Name = 'Customer'
+			)
 END
-
 GO
 
 GRANT EXEC
 	ON [dbo].usp_CRM_GetLeadsDetailsQuickSearchResults
 	TO [crm]
-	

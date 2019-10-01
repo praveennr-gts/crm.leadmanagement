@@ -1,0 +1,75 @@
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+IF OBJECT_ID('usp_CRM_GetRSVPEvents') IS NOT NULL
+	DROP PROCEDURE usp_CRM_GetRSVPEvents
+GO
+
+CREATE PROCEDURE [dbo].[usp_CRM_GetRSVPEvents]
+	@IdAccountGroup INT,
+	@IdAccount INT,
+	@IdAgent VARCHAR(50) = NULL,
+	@IdAppUser INT
+AS
+BEGIN
+
+Declare @IdAccountHierarchy NVARCHAR(200)
+
+Select @IdAccountHierarchy=IdAccountHierarchy
+FROM AppUser WHERE IdAppUser=@IdAppUser
+
+	IF @IdAgent IS NULL
+		SELECT a.IdRSVPEvent ,
+			   Name ,
+			   Description ,
+			   StartDate ,
+			   EndDate ,
+			   IsAllDay ,
+			   ParticipantLimit ,			   
+			   ISNULL(b.CNT, 0) AS ConfirmedParticipantCount,
+			   DateCreated,
+			   IsConfirmed = ''
+		FROM dbo.RSVPEvent a
+		LEFT JOIN (SELECT IdRSVPEvent, COUNT(*) AS CNT 
+		FROM dbo.CalendarEvent ca
+				LEFT JOIN dbo.AppUser au
+					ON ca.IdAppUser=au.IdAppUser
+		WHERE au.IdAccountGroup = @IdAccountGroup
+		AND IdEventStatus >= 0
+		GROUP BY IdRSVPEvent) b ON a.IdRSVPEvent = b.IdRSVPEvent
+		WHERE IdAccountGroup = @IdAccountGroup AND (IdAccount = @IdAccount OR @IdAccount=0 OR IdAccountHierarchy LIKE @IdAccountHierarchy+'%') 
+		AND Active = 'Y'
+	ELSE
+		SELECT a.IdRSVPEvent ,
+			   a.Name ,
+			   a.Description ,
+			   a.StartDate ,
+			   a.EndDate ,
+			   a.IsAllDay ,
+			   ParticipantLimit ,
+			   ISNULL(b.CNT, 0) AS ConfirmedParticipantCount,
+			   a.DateCreated,
+			   IsConfirmed = CASE WHEN c.IdCalendarEvent IS NULL THEN 'N' ELSE 'Y' END
+		FROM dbo.RSVPEvent a
+		LEFT JOIN (SELECT IdRSVPEvent, COUNT(*) AS CNT 
+		FROM dbo.CalendarEvent ca
+				LEFT JOIN dbo.AppUser au
+					ON ca.IdAppUser=au.IdAppUser
+		WHERE au.IdAccountGroup = @IdAccountGroup
+		AND IdEventStatus >= 0
+		GROUP BY IdRSVPEvent) b ON a.IdRSVPEvent = b.IdRSVPEvent		
+		LEFT JOIN dbo.CalendarEvent c ON a.IdRSVPEvent = c.IdRSVPEvent 
+		AND c.IdAppUser=@IdAppUser
+		AND c.IdEventStatus >= 0
+		WHERE a.IdAccountGroup = @IdAccountGroup AND (IdAccount = @IdAccount OR @IdAccount=0 OR a.IdAccountHierarchy LIKE @IdAccountHierarchy+'%') 
+		AND Active = 'Y'
+END
+
+GO
+
+GRANT EXEC
+	ON [dbo].usp_CRM_GetRSVPEvents
+	TO [crm]

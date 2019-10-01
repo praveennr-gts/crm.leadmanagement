@@ -20,6 +20,7 @@ BEGIN
 	DECLARE @IdAccount INT
 		,@IdAccountGroup INT
 		,@IdAgent VARCHAR(50)
+		,@IdAccountHierarchy NVARCHAR(200)
 
 	-----------------------------------------------------------------------
 	-- User & Account Details
@@ -31,6 +32,7 @@ BEGIN
 				THEN IdRecord
 			ELSE NULL
 			END
+		,@IdAccountHierarchy = IdAccountHierarchy
 	FROM dbo.AppUser
 	WHERE AuthenticationToken = @AuthenticationToken
 
@@ -81,7 +83,7 @@ BEGIN
 				,CampaignName = a.Name
 				,IdLead = b.IdLead
 				,IdContact = c.IdContact
-				,LeadName = ISNULL(c.FirstName,'') + ' ' + ISNULL(c.LastName,'')
+				,LeadName = ISNULL(c.FirstName, '') + ' ' + ISNULL(c.LastName, '')
 				,Frequency = a.Frequency
 				,SerializedFilters = a.SerializedFilters
 				,Active = CASE 
@@ -115,6 +117,7 @@ BEGIN
 				AND (
 					c.IdAccount = @IdAccount
 					OR @IdAccount = 0
+					OR c.IdAccountHierarchy LIKE @IdAccountHierarchy + '%'
 					)
 				AND c.IdAccountGroup = @IdAccountGroup
 				AND c.IdAgent = ISNULL(@IdAgent, c.IdAgent)
@@ -131,7 +134,7 @@ BEGIN
 				,CampaignName = a.Name
 				,IdLead = b.IdLead
 				,IdContact = c.IdContact
-				,LeadName = ISNULL(c.FirstName,'') + ' ' + ISNULL(c.LastName,'')
+				,LeadName = ISNULL(c.FirstName, '') + ' ' + ISNULL(c.LastName, '')
 				,StartDate = g.StartDate
 				,--Scheduled start date, no need for UTC adjustment
 				Sequence = g.Sequence
@@ -177,6 +180,7 @@ BEGIN
 				AND (
 					c.IdAccount = @IdAccount
 					OR @IdAccount = 0
+					OR c.IdAccountHierarchy LIKE @IdAccountHierarchy + '%'
 					)
 				AND c.IdAccountGroup = @IdAccountGroup
 				AND c.IdAgent = ISNULL(@IdAgent, c.IdAgent)

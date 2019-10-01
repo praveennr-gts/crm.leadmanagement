@@ -15,16 +15,18 @@ AS
 BEGIN
 	DECLARE @IdAccountGroup INT
 		,@IdAccount INT
+		,@IdAgent VARCHAR(30)
 		,@IdWebsite INT
-		,@IdAgent VARCHAR(50) = NULL
+		,@IdAccountHierarchy NVARCHAR(200)
 		,@ChildRole NVARCHAR(50) = NULL
 
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
+		,@IdAccountHierarchy = IdAccountHierarchy	
 	FROM AppUser WITH (NOLOCK)
 	WHERE IdAppUser = @IdAppUser
 
-	SELECT @IdAgent = AU.IdRecord
+SELECT @IdAgent = AU.IdRecord
 	FROM Appuser AU WITH (NOLOCK)
 	INNER JOIN Cache_Agent CA WITH (NOLOCK) ON AU.IdRecord = CA.IdAgent
 	WHERE AU.IdAppuser = @IdAppuser
@@ -58,7 +60,6 @@ BEGIN
 		WHERE AC.IdAccountGroup = @IdAccountGroup
 			AND AC.IdAccount = @IdAccount
 			AND R.RoleName = @ChildRole
-
 	SELECT @IdWebsite = IdWebsite
 	FROM Cache_ParentAccounts WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
@@ -94,6 +95,7 @@ BEGIN
 		AND (
 			d.IdAccount = @IdAccount
 			OR @IdAccount = 0
+			OR d.IdAccountHierarchy LIKE @IdAccountHierarchy+'%'
 			)
 		AND (
 			(

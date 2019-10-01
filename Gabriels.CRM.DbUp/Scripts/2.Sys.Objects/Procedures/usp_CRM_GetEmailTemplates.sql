@@ -18,22 +18,15 @@ BEGIN
 	--08/31/15: Adjust dates with UTC offset for display
 	SET @IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
 
-	DECLARE @IdAppUser INT, @IdWebsite INT, @ShowDefaultTemplates BIT = 1, @ShowDefaultTemplatesForAgents BIT = 1
+	DECLARE @IdAppUser INT
+		,@IdAccountHierarchy NVARCHAR(200)
 
 	SELECT @IdAppUser = IdAppUser
+		,@IdAccountHierarchy = IdAccountHierarchy
 	FROM dbo.AppUser WITH (NOLOCK)
 	WHERE dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @IdAccount
 		AND IdAccountGroup = @IdAccountGroup
 		AND IdRecord = @IdAgent
-
-	SELECT @IdWebsite = IdWebsite FROM dbo.Cache_ParentAccounts WITH(NOLOCK) WHERE IdAccountGroup = @IdAccountGroup AND IdAccount = @IdAccount
-
-	IF EXISTS(SELECT TOP 1 1 FROM dbo.Configuration_EmailTemplates WITH(NOLOCK) WHERE IdWebsite = @IdWebsite AND IdEmailTemplateType = @IdEmailTemplateType)
-	SELECT @ShowDefaultTemplates = ShowDefaultTemplates, @ShowDefaultTemplatesForAgents = ShowDefaultTemplatesForAgents FROM dbo.Configuration_EmailTemplates WITH(NOLOCK)
-	WHERE IdWebsite = @IdWebsite AND IdEmailTemplateType = @IdEmailTemplateType
-	ELSE 
-	SELECT @ShowDefaultTemplates = ShowDefaultTemplates, @ShowDefaultTemplatesForAgents = ShowDefaultTemplatesForAgents FROM dbo.Configuration_EmailTemplates WITH(NOLOCK)
-	WHERE IdWebsite = 0 AND IdEmailTemplateType = @IdEmailTemplateType
 
 	IF @IdEmailTemplateType = 10
 	BEGIN
@@ -79,7 +72,7 @@ BEGIN
 					) AS RowNo
 			FROM EmailTemplate_Users
 			) b ON a.IdEmailTemplate = b.IdEmailTemplate
-			AND b.RowNo = 1		 
+			AND b.RowNo = 1
 		WHERE (
 				(
 					(
@@ -91,13 +84,51 @@ BEGIN
 					AND (
 						IdAccount = @IdAccount
 						OR IdAccount = 0
+						AND IdAccountHierarchy LIKE @IdAccountHierarchy + '%'
 						)
 					)
 				OR (
 					IdAccountGroup = 0
-					AND IdAccount = 0 AND @ShowDefaultTemplates = 1 AND (@ShowDefaultTemplatesForAgents = 1 OR ISNULL(@IdAgent,'') = '') 
-					) 
-				)			
+					AND IdAccount = 0
+					) -- Exclude default templates for HG Christies
+				)
+			AND 1 = CASE 
+				WHEN @IdAccountGroup IN (
+						533
+						,562
+						,567
+						,558
+						,279
+						)
+					AND IdAccountGroup = 0
+					THEN 0
+				WHEN @IdAccountGroup = 170
+					AND @IdAccount = 82278
+					AND IdAccountGroup = 0
+					THEN 0
+				WHEN @IdAccountGroup = 10
+					AND @IdAccount IN (
+						83246
+						,517
+						,689
+						,3001
+						)
+					AND IdAccountGroup = 0
+					THEN 0
+				WHEN @IdAccountGroup = 10
+					AND @IdAccount = 4033
+					AND a.IdEmailTemplate IN (
+						2
+						,3
+						,4
+						,5
+						,6
+						,7
+						,5376
+						)
+					THEN 0
+				ELSE 1
+				END
 			AND IdEmailTemplateType IN (
 				10
 				,11
@@ -160,7 +191,10 @@ BEGIN
 						) -- OR (CreatedBy = ISNULL(@IdAgent, CreatedBy) AND @IdAccountGroup=10 AND @IdAccount=948))
 					AND IdAccountGroup = @IdAccountGroup
 					AND (
-						IdAccount = @IdAccount
+						(
+							IdAccount = @IdAccount
+							OR IdAccountHierarchy LIKE @IdAccountHierarchy + '%'
+							)
 						OR (
 							IdAccount = 0
 							AND IsShared = 'Y'
@@ -250,6 +284,8 @@ BEGIN
 					AND IdAccountGroup = @IdAccountGroup
 					AND (
 						IdAccount = @IdAccount
+						OR IdAccount = 0
+						OR IdAccountHierarchy LIKE @IdAccountHierarchy + '%'
 						OR (
 							IdAccount = 0
 							AND IsShared = 'Y'

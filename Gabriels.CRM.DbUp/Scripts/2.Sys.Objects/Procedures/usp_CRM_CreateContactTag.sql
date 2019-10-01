@@ -14,7 +14,6 @@ CREATE PROCEDURE [dbo].[usp_CRM_CreateContactTag] @Name VARCHAR(100)
 	,@IsRestricted BIT = 0
 	,@IsCompany BIT = 0
 	,@IsCompanySendOnly BIT = 0
-
 AS
 BEGIN
 	DECLARE @IdAccountGroup INT
@@ -29,8 +28,6 @@ BEGIN
 	SET @ManageCompanyTag = dbo.[udf_IsUserAuthorized](@IdAppUser, 'manage-company-tag')
 
 	SET @ManageCompanySendOnlyTag = dbo.[udf_IsUserAuthorized](@IdAppUser, 'manage-company-send-only-tag')
-	
-
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
 	FROM dbo.AppUser WITH (NOLOCK)
@@ -69,6 +66,7 @@ BEGIN
 			,IsRestricted
 			,IsCompany
 			,IsCompanySendOnly
+			,IdAccountHierarchy
 			)
 		SELECT @Name
 			,@IsPredefined
@@ -90,10 +88,11 @@ BEGIN
 					THEN @IsCompanySendOnly
 				ELSE 0
 				END
+			,[dbo].[udf_CRM_GetAccountHierarchy](@IdAccountGroup, @IdAccount)
 
 		SET @IdTag = SCOPE_IDENTITY()
 
-		UPDATE Configuration_Tags 
+		UPDATE Configuration_Tags
 		SET [key] = Lower(dbo.[fn_GenerateSlug](NAME) + '-' + convert(VARCHAR, IdTag))
 		WHERE IdTag = @IdTag
 
@@ -106,7 +105,6 @@ BEGIN
 			,0 AS NumberOfContacts
 	END
 END
-
 GO
 
 GRANT EXEC

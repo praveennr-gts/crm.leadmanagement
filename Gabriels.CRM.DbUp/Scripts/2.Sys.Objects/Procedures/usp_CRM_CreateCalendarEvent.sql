@@ -40,6 +40,11 @@ BEGIN
 		,@IdAccount1 INT
 		,@IdAccountGroup1 INT
 		,@IdCalendarEvent INT
+		,@IdAccountHierarchy NVARCHAR(200)
+
+	SELECT @IdAccountHierarchy = IdAccountHierarchy
+	FROM AppUser
+	WHERE IdAppUser = @IdAppUser
 
 	-------------------------------------------------------------------------------------------		
 	IF @IdContact IS NULL
@@ -106,6 +111,7 @@ BEGIN
 		,IdListing
 		,DateModified
 		,IdContact
+		,IdAccountHierarchy
 		)
 	VALUES (
 		@IdAppuser
@@ -140,6 +146,7 @@ BEGIN
 		,@IdListing
 		,ISNULL(@DateModified, GETDATE())
 		,@IdContact
+		,@IdAccountHierarchy
 		)
 
 	SET @IdCalendarEvent = SCOPE_IDENTITY()
@@ -160,8 +167,8 @@ BEGIN
 		SELECT @IdCalendarEvent
 			,@ExternalSyncId
 			,2
-
-		UNION
+		
+UNION
 		
 		SELECT @IdCalendarEvent
 			,@ExternalSyncId
@@ -180,8 +187,6 @@ BEGIN
 	IF @Return = 1
 		SELECT @IdCalendarEvent AS IdCalendarEvent
 END
-
-
 GO
 
 GRANT EXEC

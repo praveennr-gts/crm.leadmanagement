@@ -8,8 +8,7 @@ IF OBJECT_ID('usp_CRM_CreateDeal') IS NOT NULL
 	DROP PROCEDURE usp_CRM_CreateDeal
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_CreateDeal] @IdAppUser INT = NULL
-	,@IdAccountGroup INT
+CREATE PROCEDURE [dbo].[usp_CRM_CreateDeal] @IdAccountGroup INT
 	,@IdAccount INT
 	,@IdLead INT
 	,@IdListing VARCHAR(50) = NULL
@@ -29,6 +28,12 @@ CREATE PROCEDURE [dbo].[usp_CRM_CreateDeal] @IdAppUser INT = NULL
 AS
 BEGIN
 	DECLARE @IdDeal INT
+			,@IdAccountHierarchy NVARCHAR(200)
+			
+	SELECT @IdAccountHierarchy = AccountHierarchy
+	FROM Cache_ParentAccounts
+	WHERE IdAccountGroup = @IdAccountGroup
+		AND IdAccount = @IdAccount		
 
 	INSERT INTO dbo.Deal (
 		IdAccountGroup
@@ -52,6 +57,7 @@ BEGIN
 		,IdDealType
 		,PaidDate
 		,StartDate
+		,IdAccountHierarchy
 		)
 	VALUES (
 		@IdAccountGroup
@@ -75,6 +81,7 @@ BEGIN
 		,@IdDealType
 		,@PaidDate
 		,@StartDate
+		,@IdAccountHierarchy
 		)
 END
 GO

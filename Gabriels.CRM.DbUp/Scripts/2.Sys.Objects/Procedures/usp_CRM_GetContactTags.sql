@@ -1,4 +1,3 @@
-
 SET ANSI_NULLS ON
 GO
 
@@ -17,9 +16,11 @@ CREATE PROCEDURE [dbo].[usp_CRM_GetContactTags] @IdAppUser INT
 	WITH RECOMPILE
 AS
 BEGIN
+SET @IncludeCompanySendOnly=1
 	DECLARE @IdAccount INT
 		,@IdAccountgroup INT
 		,@IdAgent VARCHAR(50) = NULL
+		,@IdAccountHierarchy INT
 		,@DisplayCompanySendOnly BIT = 0
 
 	SELECT @IdAccount = dbo.[udf_CRM_GetPrimaryAccount](IdAccountgroup, IdAccount)
@@ -29,15 +30,16 @@ BEGIN
 				THEN IdRecord
 			ELSE NULL
 			END
+		,@IdAccountHierarchy = IdAccountHierarchy
 	FROM appuser WITH (NOLOCK)
 	WHERE IdAppUser = @IdAppUser
 
 	IF (dbo.udf_IsUserAuthorized(@IdAppUser, 'associate-company-send-only-tag') = 1)
 		AND (dbo.udf_IsUserAuthorized(@IdAppUser, 'manage-company-send-only-tag') = 1)
 		AND @IncludeCompanySendOnly=1
-	SET @DisplayCompanySendOnly=1;;
+	SET @DisplayCompanySendOnly=1
 
-	SELECT co.IdTag
+SELECT co.IdTag
 		,Co.NAME AS NAME
 		,co.IsPredefined
 		,co.IsCompany
@@ -53,6 +55,7 @@ BEGIN
 			co.IdAccount = @IdAccount
 			OR @IdAccount = 0
 			OR co.IdAccount = 0
+			OR co.IdAccountHierarchy LIKE @IdAccountHierarchy+'%'
 			)
 		AND (
 			co.IdAppUser = @IdAppUser

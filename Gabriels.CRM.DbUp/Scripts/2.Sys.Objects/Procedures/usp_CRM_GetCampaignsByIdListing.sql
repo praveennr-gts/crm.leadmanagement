@@ -1,4 +1,3 @@
-/****** Object:  StoredProcedure [dbo].[usp_CRM_GetCampaignsByIdListing]    Script Date: 11/23/2018 05:26:36 ******/
 SET ANSI_NULLS ON
 GO
 
@@ -21,6 +20,7 @@ BEGIN
 		,@IdAccountGroup INT
 		,@IdAgent VARCHAR(50)
 		,@EmailServiceUrl VARCHAR(500)
+		,@IdAccountHierarchy NVARCHAR(200)
 
 	-----------------------------------------------------------------------
 	-- User & Account Details
@@ -32,6 +32,7 @@ BEGIN
 				THEN IdRecord
 			ELSE NULL
 			END
+		,@IdAccountHierarchy = IdAccountHierarchy
 	FROM dbo.AppUser
 	WHERE AuthenticationToken = @AuthenticationToken
 
@@ -97,7 +98,10 @@ BEGIN
 					SELECT *
 					FROM dbo.AppUser
 					WHERE IdAccountGroup = @IdAccountGroup
-						AND dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @IdAccount
+						AND (
+							dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @IdAccount
+							OR IdAccountHierarchy LIKE @IdAccountHierarchy + '%'
+							)
 						AND IdRecord = a.CreatedBy
 					)
 				AND a.Active = 'Y'
@@ -186,7 +190,10 @@ BEGIN
 				WHERE a.CreatedBy = ISNULL(@IdAgent, a.CreatedBy)
 					AND ISNULL(a.IdAccountGroup, @IdAccountGroup) = @IdAccountGroup
 					AND b.IdAccountGroup = @IdAccountGroup
-					AND [dbo].[udf_CRM_GetPrimaryAccount](b.IdAccountGroup, b.IdAccount) = @IdAccount
+					AND (
+						[dbo].[udf_CRM_GetPrimaryAccount](b.IdAccountGroup, b.IdAccount) = @IdAccount
+						OR IdAccountHierarchy LIKE @IdAccountHierarchy + '%'
+						)
 					AND a.IdCampaignType = @IdCampaignType
 					AND a.Active = 'Y'
 				) a

@@ -33,8 +33,10 @@ BEGIN
 	DECLARE @IdWebsite INT
 	DECLARE @AgentWebsiteURL VARCHAR(500)
 	DECLARE @GTSAgentID VARCHAR(100)
+		,@IdAccountHierarchy NVARCHAR(200)
 
 	SELECT @IdWebsite = IdWebsite
+		,@IdAccountHierarchy = AccountHierarchy
 	FROM Cache_ParentAccounts
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
@@ -99,6 +101,7 @@ BEGIN
 			,[LinkedInUrl]
 			,[RealtorProfileUrl]
 			,[GTSAgentId]
+			,[IdAccountHierarchy]
 			)
 		SELECT [Email] = @Email
 			,[FirstName] = @FirstName
@@ -122,6 +125,7 @@ BEGIN
 			,[LinkedInUrl] = @LinkedInUrl
 			,[RealtorProfileUrl] = @RealtorProfileUrl
 			,[GTSAgentID] = @GTSAgentID
+			,[IdAccountHierarchy] = @IdAccountHierarchy
 	END
 
 	SELECT @IdAppUser = IdAppUser
@@ -131,7 +135,8 @@ BEGIN
 
 	SELECT @IdAppUser AS IdAppUser
 
-	DECLARE @IdRole INT = NULL, @RoleName VARCHAR(100) = NULL 
+	DECLARE @IdRole INT = NULL
+		,@RoleName VARCHAR(100) = NULL
 
 	SELECT @IdRole = UserDefaultRole
 	FROM Configuration_Website_Settings
@@ -214,7 +219,6 @@ BEGIN
 				,agentprofilevideo_evoker = ''
 		END
 	END
-			--SELECT SCOPE_IDENTITY() AS IdAppUser
 END
 GO
 

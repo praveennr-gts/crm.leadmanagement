@@ -1,0 +1,189 @@
+IF NOT EXISTS (
+		SELECT *
+		FROM INFORMATION_SCHEMA.COLUMNS
+		WHERE TABLE_NAME = 'Campaign'
+			AND COLUMN_NAME = 'IdAccountHierarchy'
+		)
+BEGIN
+	ALTER TABLE Campaign ADD IdAccountHierarchy NVARCHAR(200)
+END
+GO
+
+IF NOT EXISTS (
+		SELECT *
+		FROM INFORMATION_SCHEMA.COLUMNS
+		WHERE TABLE_NAME = 'AppUser'
+			AND COLUMN_NAME = 'IdAccountHierarchy'
+		)
+BEGIN
+	ALTER TABLE AppUser ADD IdAccountHierarchy NVARCHAR(200)
+END
+GO
+
+IF NOT EXISTS (
+		SELECT *
+		FROM INFORMATION_SCHEMA.COLUMNS
+		WHERE TABLE_NAME = 'Contact'
+			AND COLUMN_NAME = 'IdAccountHierarchy'
+		)
+BEGIN
+	ALTER TABLE Contact ADD IdAccountHierarchy NVARCHAR(200)
+END
+GO
+
+IF NOT EXISTS (
+		SELECT *
+		FROM INFORMATION_SCHEMA.COLUMNS
+		WHERE TABLE_NAME = 'CalendarEvent'
+			AND COLUMN_NAME = 'IdAccountHierarchy'
+		)
+BEGIN
+	ALTER TABLE CalendarEvent ADD IdAccountHierarchy NVARCHAR(200)
+END
+GO
+
+IF NOT EXISTS (
+		SELECT *
+		FROM INFORMATION_SCHEMA.COLUMNS
+		WHERE TABLE_NAME = 'Cache_Agent'
+			AND COLUMN_NAME = 'IdAccountHierarchy'
+		)
+BEGIN
+	ALTER TABLE Cache_Agent ADD IdAccountHierarchy NVARCHAR(200)
+END
+GO
+
+IF NOT EXISTS (
+		SELECT *
+		FROM INFORMATION_SCHEMA.COLUMNS
+		WHERE TABLE_NAME = 'InternalProcessing_Cache_Agent'
+			AND COLUMN_NAME = 'IdAccountHierarchy'
+		)
+BEGIN
+	ALTER TABLE InternalProcessing_Cache_Agent ADD IdAccountHierarchy NVARCHAR(200)
+END
+GO
+
+IF NOT EXISTS (
+		SELECT *
+		FROM INFORMATION_SCHEMA.COLUMNS
+		WHERE TABLE_NAME = 'ContactGroup'
+			AND COLUMN_NAME = 'IdAccountHierarchy'
+		)
+BEGIN
+	ALTER TABLE ContactGroup ADD IdAccountHierarchy NVARCHAR(200)
+END
+GO
+
+IF NOT EXISTS (
+		SELECT *
+		FROM INFORMATION_SCHEMA.COLUMNS
+		WHERE TABLE_NAME = 'Configuration_Tags'
+			AND COLUMN_NAME = 'IdAccountHierarchy'
+		)
+BEGIN
+	ALTER TABLE Configuration_Tags ADD IdAccountHierarchy NVARCHAR(200)
+END
+GO
+
+IF NOT EXISTS (
+		SELECT *
+		FROM INFORMATION_SCHEMA.COLUMNS
+		WHERE TABLE_NAME = 'Deal'
+			AND COLUMN_NAME = 'IdAccountHierarchy'
+		)
+BEGIN
+	ALTER TABLE Deal ADD IdAccountHierarchy NVARCHAR(200)
+END
+GO
+
+IF NOT EXISTS (
+		SELECT *
+		FROM INFORMATION_SCHEMA.COLUMNS
+		WHERE TABLE_NAME = 'File_Public'
+			AND COLUMN_NAME = 'IdAccountHierarchy'
+		)
+BEGIN
+	ALTER TABLE File_Public ADD IdAccountHierarchy NVARCHAR(200)
+END
+GO
+
+IF NOT EXISTS (
+		SELECT *
+		FROM INFORMATION_SCHEMA.COLUMNS
+		WHERE TABLE_NAME = 'EmailTemplate'
+			AND COLUMN_NAME = 'IdAccountHierarchy'
+		)
+BEGIN
+	ALTER TABLE EmailTemplate ADD IdAccountHierarchy NVARCHAR(200)
+END
+GO
+
+IF NOT EXISTS (
+		SELECT *
+		FROM INFORMATION_SCHEMA.COLUMNS
+		WHERE TABLE_NAME = 'Listing_PocketListing'
+			AND COLUMN_NAME = 'IdAccountHierarchy'
+		)
+BEGIN
+	ALTER TABLE Listing_PocketListing ADD IdAccountHierarchy NVARCHAR(200)
+END
+GO
+
+IF NOT EXISTS (
+		SELECT *
+		FROM INFORMATION_SCHEMA.COLUMNS
+		WHERE TABLE_NAME = 'RSVPEvent'
+			AND COLUMN_NAME = 'IdAccountHierarchy'
+		)
+BEGIN
+	ALTER TABLE RSVPEvent ADD IdAccountHierarchy NVARCHAR(200)
+END
+GO
+
+IF NOT EXISTS (
+		SELECT *
+		FROM INFORMATION_SCHEMA.COLUMNS
+		WHERE TABLE_NAME = 'ServiceProvider'
+			AND COLUMN_NAME = 'IdAccountHierarchy'
+		)
+BEGIN
+	ALTER TABLE ServiceProvider ADD IdAccountHierarchy NVARCHAR(200)
+END
+GO
+
+IF NOT EXISTS (
+		SELECT *
+		FROM INFORMATION_SCHEMA.COLUMNS
+		WHERE TABLE_NAME = 'File_Protected'
+			AND COLUMN_NAME = 'IdAccountHierarchy'
+		)
+BEGIN
+	ALTER TABLE File_Protected ADD IdAccountHierarchy NVARCHAR(200)
+END
+GO
+
+IF NOT EXISTS (
+		SELECT *
+		FROM INFORMATION_SCHEMA.COLUMNS
+		WHERE TABLE_NAME = 'Cache_ParentAccounts'
+			AND COLUMN_NAME = 'AccountHierarchy'
+		)
+BEGIN
+	ALTER TABLE Cache_ParentAccounts ADD AccountHierarchy NVARCHAR(200)
+END
+GO
+
+GO
+
+IF NOT EXISTS (
+		SELECT *
+		FROM INFORMATION_SCHEMA.COLUMNS
+		WHERE TABLE_NAME = 'Cache_ParentAccounts_Process'
+			AND COLUMN_NAME = 'AccountHierarchy'
+		)
+BEGIN
+	ALTER TABLE Cache_ParentAccounts_Process ADD AccountHierarchy NVARCHAR(200)
+END
+GO
+

@@ -23,6 +23,7 @@ BEGIN
 		,@IdAppUser INT
 		,@IdCampaigns_IN NVARCHAR(MAX) = ''
 		,@SQL NVARCHAR(MAX) = ''
+		,@IdAccountHierarchy NVARCHAR(255)
 	DECLARE @ChildRoles TABLE (IdAgent NVARCHAR(50))
 	DECLARE @IdCampaigns_OUT TABLE (IdCampaign INT)
 
@@ -31,11 +32,13 @@ BEGIN
 		,@AuthenticationToken = A.AuthenticationToken
 		,@IdAppUser = A.IdAppUser
 		,@IdAgent = CA.IdAgent
+		,@IdAccountHierarchy = A.IdAccountHierarchy
 	FROM AppUser_Contexts AC WITH (NOLOCK)
 	INNER JOIN AppUser A WITH (NOLOCK) ON AC.IdAppUser = A.IdAppUser
 	LEFT JOIN Cache_Agent CA WITH (NOLOCK) ON CA.IdAgent = AC.IdAgent
 		AND CA.IdAccountGroup = AC.IdAccountGroup
 	WHERE IdAppUserContext = @IdAppUserContext
+
 
 	SELECT @IdWebsite = IdWebsite
 	FROM Cache_ParentAccounts WITH (NOLOCK)
@@ -53,6 +56,7 @@ BEGIN
 	FROM Configuration_Campaigns WITH (NOLOCK)
 	WHERE IdWebsite = @IdWebsite
 
+
 	SELECT @ChildRole = CASE 
 			WHEN dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'has-clearing-center-manager-behavior') = 1
 				THEN 'Clearing Center Consultant'
@@ -61,6 +65,7 @@ BEGIN
 						THEN 'City Realty Consultant'
 					END
 			END
+
 
 	IF (@ChildRole IS NOT NULL)
 		INSERT INTO @ChildRoles
@@ -73,6 +78,7 @@ BEGIN
 			AND A.IdAccountGroup = @IdAccountGroup
 			AND R.IdWebsite = @IdWebsite
 			AND R.RoleName = @ChildRole
+
 
 	----------------------------------------------------------------------------------------------------------------------------
 	-- Generate Statistics
@@ -104,6 +110,7 @@ BEGIN
 			AND (
 				b.IdAccount = @IdAccount
 				OR @IdAccount = 0
+				OR b.IdAccountHierarchy LIKE @IdAccountHierarchy + '%'
 				)
 			AND b.IdCampaignType = 10
 			AND (
@@ -140,7 +147,7 @@ BEGIN
 			FROM #T
 
 			SET @IdCampaigns_IN = RIGHT(@IdCampaigns_IN, LEN(@IdCampaigns_IN) - 1)
-			SET @SQL = 'SELECT IdCampaign FROM OPENQUERY([$ListingsAlertLinkedServer$],''SELECT IdCampaign FROM CRM_ListingAlert.dbo.ListingAlerts WHERE IdCampaign IN(' + @IdCampaigns_IN + ') AND Active = 1'')'
+			SET @SQL = 'SELECT IdCampaign FROM OPENQUERY([172.20.5.93],''SELECT IdCampaign FROM CRM_ListingAlert.dbo.ListingAlerts WHERE IdCampaign IN(' + @IdCampaigns_IN + ') AND Active = 1'')'
 
 			INSERT INTO @IdCampaigns_OUT
 			EXEC sp_executesql @SQL
@@ -151,6 +158,7 @@ BEGIN
 			WHERE O.IdCampaign IS NULL
 		END
 	END
+
 
 	IF @IdCampaignType = 1000
 	BEGIN
@@ -169,17 +177,11 @@ BEGIN
 			FROM dbo.CampaignEmail a WITH (NOLOCK)
 			INNER JOIN dbo.Campaign b WITH (NOLOCK) ON a.IdCampaign = b.IdCampaign
 			LEFT JOIN dbo.Queue_DripEmail qde WITH (NOLOCK) ON b.IdCampaign = qde.IdCampaign
-			LEFT JOIN @ChildRoles CR ON CR.IdAgent = b.CreatedBy
 			WHERE (
 					(
 						b.CreatedBy = ISNULL(@IdAgent, b.CreatedBy)
-						AND @ChildRole IS NULL
 						)
 					OR qde.AuthenticationToken = @AuthenticationToken
-					OR (
-						@ChildRole IS NOT NULL
-						AND CR.IdAgent IS NOT NULL
-						)
 					)
 				AND b.IdAccountGroup = @IdAccountGroup
 				AND b.IdAccount = @IdAccount
@@ -222,6 +224,9 @@ BEGIN
 				,a.ValidationStatus
 	END
 
+	
+
+
 	----------------------------------------------------------------------------------------------------------------------------
 	-- Listing Search Campaigns
 	----------------------------------------------------------------------------------------------------------------------------
@@ -244,12 +249,13 @@ BEGIN
 			,EmailBounced = ISNULL(h.CNT, 0)
 			,CreatorName = ISNULL(AUP.FirstName + ' ' + AUP.LastName, '')
 			,SerializedSearchParameters = a.SerializedSearchParameters
-		FROM [$ListingsAlertLinkedServer$].CRM_ListingAlert.dbo.ListingAlerts a WITH (NOLOCK)
+		FROM [172.20.5.93].CRM_ListingAlert.dbo.ListingAlerts a WITH (NOLOCK)
 		INNER JOIN Campaign cam ON a.idcampaign = cam.IdCampaign
 			AND cam.IdAccountGroup = @IdAccountGroup
 			AND (
 				cam.IdAccount = @IdAccount
 				OR @IdAccount = 0
+				OR cam.IdAccountHierarchy LIKE @IdAccountHierarchy + '%'
 				)
 		INNER JOIN dbo.Lead b WITH (NOLOCK) ON a.IdLead = b.IdLead
 		INNER JOIN dbo.Contact ct WITH (NOLOCK) ON b.IdContact = ct.IdContact
@@ -278,9 +284,10 @@ BEGIN
 			AND (
 				ct.IdAccount = ISNULL(@IdAccount, ct.IdAccount)
 				OR @IdAccount = 0
+				OR ct.IdAccountHierarchy LIKE @IdAccountHierarchy + '%'
 				)
 			AND ct.IdAccountGroup = @IdAccountGroup
-			AND b.IdLeadStatus > 0
+			AND ct.IdContactStatus > 0
 			AND a.IdCampaignType = @IdCampaignType
 		ORDER BY a.DateCreated DESC
 	END
@@ -349,6 +356,7 @@ BEGIN
 				AND (
 					[dbo].[udf_CRM_GetPrimaryAccount](b.IdAccountGroup, b.IdAccount) = @IdAccount
 					OR @IdAccount = 0
+					OR a.IdAccountHierarchy LIKE @IdAccountHierarchy + '%'
 					)
 				AND a.IdCampaignType = @IdCampaignType
 				--AND (a.Active = 'Y' OR @ShowInactive = 1)
@@ -426,9 +434,10 @@ BEGIN
 			AND (
 				c.IdAccount = ISNULL(@IdAccount, c.IdAccount)
 				OR @IdAccount = 0
+				OR a.IdAccountHierarchy LIKE @IdAccountHierarchy + '%'
 				)
 			AND c.IdAccountGroup = @IdAccountGroup
-			AND b.IdLeadStatus > 0
+			AND c.IdContactStatus > 0
 			AND a.IdCampaignType = @IdCampaignType
 			AND (
 				a.Active = 'Y'

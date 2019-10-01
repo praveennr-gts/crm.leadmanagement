@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_CRM_CreateCampaignAutoResponderEvent') IS NOT NULL
 	DROP PROCEDURE usp_CRM_CreateCampaignAutoResponderEvent
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_CreateCampaignAutoResponderEvent] 
+CREATE PROCEDURE [dbo].[usp_CRM_CreateCampaignAutoResponderEvent] -- 563,562,'test','test',1630835,3319800,1,'test',10,'564-54736'
 	@PrimaryAccount INT
 	,@IdAccountGroup INT
 	,@LeadFlag VARCHAR(MAX)
@@ -34,6 +34,7 @@ BEGIN
 		,@IdCampaign INT
 		,@AuthenticationToken VARCHAR(500)
 		,@LeadSource VARCHAR(200)
+		,@IdAccountHierarchy NVARCHAR(200)
 
 	SELECT @LeadSource = NAME
 	FROM LeadType
@@ -98,6 +99,7 @@ BEGIN
 				AND @Title LIKE '%' + Zipcode + '%'
 			)
 		SET @IdEventType = 80
+	SET @IdAccountHierarchy = [dbo].[udf_CRM_GetAccountHierarchy](@IdAccountGroup, @PrimaryAccount)
 
 	--------------------------------------------
 	-- Get Email Template
@@ -155,6 +157,7 @@ BEGIN
 			,DateCreated
 			,CreatedBy
 			,IdCampaignType
+			,IdAccountHierarchy
 			)
 		VALUES (
 			ISNULL('[' + @Name + '] ', '') + @EventName
@@ -168,6 +171,7 @@ BEGIN
 			'CRM Auto Create'
 			,--CreatedBy
 			100 --IdCampaignType: New Lead Email Validation Type
+			,@IdAccountHierarchy
 			)
 
 		SET @IdCampaign = SCOPE_IDENTITY()

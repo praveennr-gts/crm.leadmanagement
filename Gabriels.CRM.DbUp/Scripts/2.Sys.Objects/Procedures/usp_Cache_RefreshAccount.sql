@@ -796,6 +796,21 @@ BEGIN
 		SET PrimaryContactEmail = 'info@saunders.com'
 		WHERE IdWebsite = 524
 
+		Truncate Table Admin_Internal_AccountWebsiteLink
+
+		Insert Into Admin_Internal_AccountWebsiteLink
+		Select * From [$DEEndecaServer$].[$DEEndecaDBName$].dbo.Admin_Internal_AccountWebsiteLink
+
+
+		UPDATE a   
+		SET a.AccountHierarchy = './'+CAST(a.IdAccountGroup AS VARCHAR)+'/'+CAST(a.IdWebSite AS VARCHAR)+'/'+  
+        STUFF((SELECT '/'+CAST(IdAccount AS VARCHAR)  
+        FROM dbo.[udfEndeca_GetParentAccounts_ByIdWebSite](a.IdWebSite, a.IdAccount)   
+        Order by [LEVEL] DESC  
+        FOR XML PATH('')),1,1,'')+'/'  
+        FROM Cache_ParentAccounts a  
+		Where a.IdWebsite=526
+
 		INSERT INTO CRM_Listings.dbo.Refresh_Log (Message)
 		VALUES ('usp_Cache_RefreshAccount - Delta Process Completed')
 
@@ -985,10 +1000,9 @@ BEGIN
 	FROM CRM_Listings.dbo.Refresh_Log
 	WHERE DATEDIFF(dd, LogDateTime, GETDATE()) > 30
 END
+
 GO
 
 GRANT EXEC
 	ON [dbo].usp_Cache_RefreshAccount
 	TO [crm]
-
-GO

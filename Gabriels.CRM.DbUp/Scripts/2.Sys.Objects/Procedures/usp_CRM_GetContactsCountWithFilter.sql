@@ -4,7 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('[usp_CRM_GetContactsCountWithFilter]') IS NOT NULL
+IF OBJECT_ID('usp_CRM_GetContactsCountWithFilter') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetContactsCountWithFilter
 GO
 
@@ -39,6 +39,7 @@ BEGIN
 		,@AllowAgentAccessBrokerContacts CHAR(1) = 'N'
 		,@IdAppUserContext_IdAgent NVARCHAR(50) = NULL
 		,@SendEmailOnBehalf BIT = 0
+		,@IdAccountHierarchy VARCHAR(200)
 		,@IdAppUser INT
 		,@ChildRole VARCHAR(255)
 
@@ -49,6 +50,7 @@ BEGIN
 	SELECT @IdAccount = dbo.udf_CRM_GetPrimaryAccount(A.IdAccountGroup, A.IdAccount)
 		,@IdAccountGroup = A.IdAccountGroup
 		,@IdAppUserContext_IdAgent = CA.IdAgent
+		,@IdAccountHierarchy = A.IdAccountHierarchy
 	FROM dbo.AppUser A WITH (NOLOCK)
 	LEFT JOIN dbo.Cache_Agent CA WITH (NOLOCK) ON A.IdAccountGroup = CA.IdAccountGroup
 		AND A.IdAccount = CA.IdAccount
@@ -199,6 +201,7 @@ BEGIN
 			a.IdAccount = @IdAccount
 			OR @IdAccount = 0
 			OR a.IdAccount = 0
+			OR a.IdAccountHierarchy LIKE @IdAccountHierarchy + '%'
 			)
 		AND a.IdAccountGroup = @IdAccountGroup
 		AND a.Active = 1
@@ -253,8 +256,6 @@ BEGIN
 			ELSE 0
 			END
 END
-
-
 GO
 
 GRANT EXEC
