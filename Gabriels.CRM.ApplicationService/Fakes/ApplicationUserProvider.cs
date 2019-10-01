@@ -1,7 +1,7 @@
 ﻿using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.Common.Authorization;
 
-namespace Gabriels.CRM.ListingService
+namespace Gabriels.CRM.ApplicationService
 {
 	public class ApplicationUserProvider : IApplicationUserProvider
 	{

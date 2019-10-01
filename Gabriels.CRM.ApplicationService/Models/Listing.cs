@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES;
 using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
 
-namespace ListingService.Models
+namespace Gabriels.CRM.ApplicationService.Models
 {
 	public class Listing : ListingES
 	{

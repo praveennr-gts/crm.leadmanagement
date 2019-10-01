@@ -2,7 +2,7 @@
 using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
 using System.Linq;
 
-namespace ListingService.Models
+namespace Gabriels.CRM.ApplicationService.Models
 {
 	public class ListingsMapperProfile : Profile
 	{

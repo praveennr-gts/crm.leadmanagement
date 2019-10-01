@@ -3,7 +3,7 @@ using Gabriels.CRM.ModuleContainer;
 using System.Web.Http;
 using Autofac;
 
-namespace ListingService
+namespace Gabriels.CRM.ApplicationService
 {
 	public class WebApiApplication : System.Web.HttpApplication
 	{

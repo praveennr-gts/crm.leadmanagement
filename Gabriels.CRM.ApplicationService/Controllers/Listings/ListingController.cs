@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Web.Http;
 using Gabriels.CRM.Common.Enums;
-using ListingService.Models;
+using Gabriels.CRM.ApplicationService.Models;
 using System.Threading.Tasks;
 
-namespace ListingService.Controllers
+namespace Gabriels.CRM.ApplicationService.Controllers.Listings
 {
 	public class ListingController : ApiController
 	{
@@ -57,7 +57,7 @@ namespace ListingService.Controllers
 			if (!string.IsNullOrEmpty(zip))
 				filters.Add("zip", zip);
 
-			var listings = new Listings();
+			var listings = new Gabriels.CRM.ApplicationService.Models.Listings();
 			return await listings.GetListings(idAccountGroup, idWebsite, filters, fields, type);
 		}		
 	}

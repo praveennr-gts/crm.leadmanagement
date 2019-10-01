@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Web.Http;
 
-namespace ListingService
+namespace Gabriels.CRM.ApplicationService
 {
 	public static class WebApiConfig
 	{

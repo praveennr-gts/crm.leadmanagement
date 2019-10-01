@@ -1,9 +1,9 @@
 ﻿using Autofac;
 using Gabriels.CRM.Common.Authorization;
-using Gabriels.CRM.ListingService;
+using Gabriels.CRM.ApplicationService;
 using Module = Autofac.Module;
 
-namespace ListingService
+namespace Gabriels.CRM.ApplicationService
 {
 	public class ListingServiceModule : Module
 	{

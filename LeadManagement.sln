@@ -66,7 +66,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Gabriels.CRM.ExchangeWebSer
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Gabriels.CRM.Listings.DbUp", "Gabriels.CRM.Listings.DbUp\Gabriels.CRM.Listings.DbUp.csproj", "{E6A6ED55-A375-41DA-8E8B-8F9A6D5110A0}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ListingService", "ListingService\ListingService.csproj", "{4DDFE7F2-7ACF-4F50-BA98-1A404B727460}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Gabriels.CRM.ApplicationService", "Gabriels.CRM.ApplicationService\Gabriels.CRM.ApplicationService.csproj", "{4DDFE7F2-7ACF-4F50-BA98-1A404B727460}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
