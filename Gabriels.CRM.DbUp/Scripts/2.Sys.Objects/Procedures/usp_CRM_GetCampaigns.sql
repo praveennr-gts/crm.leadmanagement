@@ -145,7 +145,7 @@ BEGIN
 			FROM #T
 
 			SET @IdCampaigns_IN = RIGHT(@IdCampaigns_IN, LEN(@IdCampaigns_IN) - 1)
-			SET @SQL = 'SELECT IdCampaign FROM OPENQUERY([172.20.5.93],''SELECT IdCampaign FROM CRM_ListingAlert.dbo.ListingAlerts WHERE IdCampaign IN(' + @IdCampaigns_IN + ') AND Active = 1'')'
+			SET @SQL = 'SELECT IdCampaign FROM OPENQUERY([$ListingsAlertLinkedServer$],''SELECT IdCampaign FROM CRM_ListingAlert.dbo.ListingAlerts WHERE IdCampaign IN(' + @IdCampaigns_IN + ') AND Active = 1'')'
 
 			INSERT INTO @IdCampaigns_OUT
 			EXEC sp_executesql @SQL
@@ -247,7 +247,7 @@ BEGIN
 			,EmailBounced = ISNULL(h.CNT, 0)
 			,CreatorName = ISNULL(AUP.FirstName + ' ' + AUP.LastName, '')
 			,SerializedSearchParameters = a.SerializedSearchParameters
-		FROM [172.20.5.93].CRM_ListingAlert.dbo.ListingAlerts a WITH (NOLOCK)
+		FROM [$ListingsAlertLinkedServer$].CRM_ListingAlert.dbo.ListingAlerts a WITH (NOLOCK)
 		INNER JOIN Campaign cam ON a.idcampaign = cam.IdCampaign
 			AND cam.IdAccountGroup = @IdAccountGroup
 			AND (
