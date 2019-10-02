@@ -26,7 +26,7 @@ BEGIN
 	DECLARE @IdAgent VARCHAR(50)
 		,@IdEmailTemplateType INT
 		,@IdAppUser INT
-		,@IdAccountHierarchy NVARCHAR(200)
+		,@AccountHierarchy NVARCHAR(200)
 
 	SELECT @IdAccount = IdAccount
 		,@IdAccountGroup = IdAccountGroup
@@ -36,7 +36,7 @@ BEGIN
 			ELSE NULL
 			END
 		,@IdAppUser = IdAppUser
-		,@IdAccountHierarchy = IdAccountHierarchy
+		,@AccountHierarchy = AccountHierarchy
 	FROM dbo.AppUser
 	WHERE AuthenticationToken = @AuthenticationToken
 
@@ -74,7 +74,7 @@ BEGIN
 		WHERE IdEmailTemplate = @IdEmailTemplate
 			AND (
 				(
-					(IdAccount = @IdAccount OR IdAccountHierarchy LIKE @IdAccountHierarchy+'%')
+					(IdAccount = @IdAccount OR AccountHierarchy LIKE @AccountHierarchy+'%')
 					AND IdAccountGroup = @IdAccountGroup
 					AND CreatedBy = ISNULL(@IdAgent, '')
 					)

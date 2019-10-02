@@ -16,9 +16,9 @@ CREATE PROCEDURE [dbo].[usp_CRM_GetRSVPEvents]
 AS
 BEGIN
 
-Declare @IdAccountHierarchy NVARCHAR(200)
+Declare @AccountHierarchy NVARCHAR(200)
 
-Select @IdAccountHierarchy=IdAccountHierarchy
+Select @AccountHierarchy=AccountHierarchy
 FROM AppUser WHERE IdAppUser=@IdAppUser
 
 	IF @IdAgent IS NULL
@@ -40,7 +40,7 @@ FROM AppUser WHERE IdAppUser=@IdAppUser
 		WHERE au.IdAccountGroup = @IdAccountGroup
 		AND IdEventStatus >= 0
 		GROUP BY IdRSVPEvent) b ON a.IdRSVPEvent = b.IdRSVPEvent
-		WHERE IdAccountGroup = @IdAccountGroup AND (IdAccount = @IdAccount OR @IdAccount=0 OR IdAccountHierarchy LIKE @IdAccountHierarchy+'%') 
+		WHERE IdAccountGroup = @IdAccountGroup AND (IdAccount = @IdAccount OR @IdAccount=0 OR AccountHierarchy LIKE @AccountHierarchy+'%') 
 		AND Active = 'Y'
 	ELSE
 		SELECT a.IdRSVPEvent ,
@@ -64,7 +64,7 @@ FROM AppUser WHERE IdAppUser=@IdAppUser
 		LEFT JOIN dbo.CalendarEvent c ON a.IdRSVPEvent = c.IdRSVPEvent 
 		AND c.IdAppUser=@IdAppUser
 		AND c.IdEventStatus >= 0
-		WHERE a.IdAccountGroup = @IdAccountGroup AND (IdAccount = @IdAccount OR @IdAccount=0 OR a.IdAccountHierarchy LIKE @IdAccountHierarchy+'%') 
+		WHERE a.IdAccountGroup = @IdAccountGroup AND (IdAccount = @IdAccount OR @IdAccount=0 OR a.AccountHierarchy LIKE @AccountHierarchy+'%') 
 		AND Active = 'Y'
 END
 

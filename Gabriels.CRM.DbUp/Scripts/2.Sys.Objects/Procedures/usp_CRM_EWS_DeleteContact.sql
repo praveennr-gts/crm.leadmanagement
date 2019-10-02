@@ -17,7 +17,7 @@ BEGIN
 	DECLARE @IdAccount INT
 		,@IdAccountGroup INT
 		,@IdAgent VARCHAR(50)
-		,@IdAccountHierarchy NVARCHAR(200)
+		,@AccountHierarchy NVARCHAR(200)
 
 	SELECT @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](IdAccountGroup, IdAccount)
 		,@IdAccountGroup = IdAccountGroup
@@ -26,7 +26,7 @@ BEGIN
 				THEN IdRecord
 			ELSE NULL
 			END
-		,@IdAccountHierarchy = IdAccountHierarchy	
+		,@AccountHierarchy = AccountHierarchy	
 	FROM dbo.AppUser WITH (NOLOCK)
 	WHERE AuthenticationToken = @AuthenticationToken
 
@@ -34,7 +34,7 @@ BEGIN
 			SELECT 1
 			FROM Contact WITH (NOLOCK)
 			WHERE IdAccountGroup = @IdAccountGroup
-				AND (IdAccount = @IdAccount OR IdAccountHierarchy LIKE @IdAccountHierarchy+'%')
+				AND (IdAccount = @IdAccount OR AccountHierarchy LIKE @AccountHierarchy+'%')
 				AND IdContact = @IdContact
 				AND IdAgent = ISNULL(@IdAgent, IdAgent)
 			)

@@ -19,10 +19,10 @@ BEGIN
 	SET @IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
 
 	DECLARE @IdAppUser INT
-		,@IdAccountHierarchy NVARCHAR(200)
+		,@AccountHierarchy NVARCHAR(200)
 
 	SELECT @IdAppUser = IdAppUser
-		,@IdAccountHierarchy = IdAccountHierarchy
+		,@AccountHierarchy = AccountHierarchy
 	FROM dbo.AppUser WITH (NOLOCK)
 	WHERE dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @IdAccount
 		AND IdAccountGroup = @IdAccountGroup
@@ -84,7 +84,7 @@ BEGIN
 					AND (
 						IdAccount = @IdAccount
 						OR IdAccount = 0
-						AND IdAccountHierarchy LIKE @IdAccountHierarchy + '%'
+						AND AccountHierarchy LIKE @AccountHierarchy + '%'
 						)
 					)
 				OR (
@@ -193,7 +193,7 @@ BEGIN
 					AND (
 						(
 							IdAccount = @IdAccount
-							OR IdAccountHierarchy LIKE @IdAccountHierarchy + '%'
+							OR AccountHierarchy LIKE @AccountHierarchy + '%'
 							)
 						OR (
 							IdAccount = 0
@@ -285,7 +285,7 @@ BEGIN
 					AND (
 						IdAccount = @IdAccount
 						OR IdAccount = 0
-						OR IdAccountHierarchy LIKE @IdAccountHierarchy + '%'
+						OR AccountHierarchy LIKE @AccountHierarchy + '%'
 						OR (
 							IdAccount = 0
 							AND IsShared = 'Y'

@@ -28,9 +28,9 @@ CREATE PROCEDURE [dbo].[usp_CRM_CreateDeal] @IdAccountGroup INT
 AS
 BEGIN
 	DECLARE @IdDeal INT
-			,@IdAccountHierarchy NVARCHAR(200)
+			,@AccountHierarchy NVARCHAR(200)
 			
-	SELECT @IdAccountHierarchy = AccountHierarchy
+	SELECT @AccountHierarchy = AccountHierarchy
 	FROM Cache_ParentAccounts
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount		
@@ -57,7 +57,7 @@ BEGIN
 		,IdDealType
 		,PaidDate
 		,StartDate
-		,IdAccountHierarchy
+		,AccountHierarchy
 		)
 	VALUES (
 		@IdAccountGroup
@@ -81,7 +81,7 @@ BEGIN
 		,@IdDealType
 		,@PaidDate
 		,@StartDate
-		,@IdAccountHierarchy
+		,@AccountHierarchy
 		)
 END
 GO

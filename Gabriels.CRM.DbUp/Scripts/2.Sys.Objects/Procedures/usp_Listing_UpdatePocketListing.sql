@@ -29,7 +29,7 @@ BEGIN
 		,@IdAccountGroup INT
 		,@IdAgent VARCHAR(50)
 		,@AllowBrokerListingAccess INT = 0
-		,@IdAccountHierarchy NVARCHAR(200)
+		,@AccountHierarchy NVARCHAR(200)
 
 	----------------------------------------------------------------
 	-- Get Account Details
@@ -41,7 +41,7 @@ BEGIN
 				THEN IdRecord
 			ELSE NULL
 			END
-		,@IdAccountHierarchy = IdAccountHierarchy
+		,@AccountHierarchy = AccountHierarchy
 	FROM dbo.AppUser
 	WHERE AuthenticationToken = @AuthenticationToken
 
@@ -73,7 +73,7 @@ BEGIN
 		WHERE (
 				IdAccount = @IdAccount
 				OR @IdAccount = 0
-				OR IdAccountHierarchy LIKE @IdAccountHierarchy+'%'
+				OR AccountHierarchy LIKE @AccountHierarchy+'%'
 				)
 			AND IdAccountGroup = @IdAccountGroup
 			AND (

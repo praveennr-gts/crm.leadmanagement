@@ -15,7 +15,7 @@ BEGIN
 	DECLARE @IdUser VARCHAR(500)
 		,@IdAccount INT
 		,@IdAccountGroup INT
-		,@IdAccountHierarchy NVARCHAR(200)
+		,@AccountHierarchy NVARCHAR(200)
 
 	SELECT @IdAccount = IdAccount
 		,@IdAccountGroup = IdAccountGroup
@@ -24,7 +24,7 @@ BEGIN
 				THEN IdRecord
 			ELSE NULL
 			END
-		,@IdAccountHierarchy = IdAccountHierarchy
+		,@AccountHierarchy = AccountHierarchy
 	FROM dbo.AppUser
 	WHERE AuthenticationToken = @AuthenticationToken
 
@@ -47,7 +47,7 @@ BEGIN
 					ON c.IdContact=cp.IdContact and cp.[Primary]=1
 	WHERE (FirstName+' '+LastName LIKE '%' + @Term + '%' OR cp.Phone LIKE '%' + @Term + '%' OR ce.Email LIKE '%' + @Term + '%')
 	AND IdAgent = ISNULL(@IdUser, IdAgent)
-	AND (IdAccount = @IdAccount OR @IdAccount = 0 OR c.IdAccountHierarchy LIKE @IdAccountHierarchy + '%')
+	AND (IdAccount = @IdAccount OR @IdAccount = 0 OR c.AccountHierarchy LIKE @AccountHierarchy + '%')
 	AND IdAccountGroup = @IdAccountGroup
 END
 END

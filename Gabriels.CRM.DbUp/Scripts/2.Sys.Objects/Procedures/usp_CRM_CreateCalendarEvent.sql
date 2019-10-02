@@ -40,9 +40,9 @@ BEGIN
 		,@IdAccount1 INT
 		,@IdAccountGroup1 INT
 		,@IdCalendarEvent INT
-		,@IdAccountHierarchy NVARCHAR(200)
+		,@AccountHierarchy NVARCHAR(200)
 
-	SELECT @IdAccountHierarchy = IdAccountHierarchy
+	SELECT @AccountHierarchy = AccountHierarchy
 	FROM AppUser
 	WHERE IdAppUser = @IdAppUser
 
@@ -111,7 +111,7 @@ BEGIN
 		,IdListing
 		,DateModified
 		,IdContact
-		,IdAccountHierarchy
+		,AccountHierarchy
 		)
 	VALUES (
 		@IdAppuser
@@ -146,7 +146,7 @@ BEGIN
 		,@IdListing
 		,ISNULL(@DateModified, GETDATE())
 		,@IdContact
-		,@IdAccountHierarchy
+		,@AccountHierarchy
 		)
 
 	SET @IdCalendarEvent = SCOPE_IDENTITY()

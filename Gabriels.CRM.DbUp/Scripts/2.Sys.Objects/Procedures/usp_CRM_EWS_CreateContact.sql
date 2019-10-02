@@ -32,11 +32,11 @@ BEGIN
 			,@IdLead INT
 			,@FirstName VARCHAR(200)
 			,@LastName VARCHAR(200)
-			,@IdAccountHierarchy NVARCHAR(255)
+			,@AccountHierarchy NVARCHAR(255)
 			
 			
 		SELECT @IdWebsite = IdWebsite
-			,@IdAccountHierarchy = AccountHierarchy
+			,@AccountHierarchy = AccountHierarchy
 			FROM Cache_ParentAccounts WITH (NOLOCK)
 			WHERE IdAccountGroup = @IdAccountGroup
 				AND IdAccount = @IdAccount
@@ -91,7 +91,7 @@ BEGIN
 				,DateModified
 				,SubscribedToEmails
 				,IdContactStatus
-				,IdAccountHierarchy
+				,AccountHierarchy
 				)
 			VALUES (
 				ISNULL(@IdAgent, '')
@@ -106,7 +106,7 @@ BEGIN
 				@DateModified
 				,1
 				,10
-				,@IdAccountHierarchy
+				,@AccountHierarchy
 				)
 
 			SET @IdContact = SCOPE_IDENTITY()

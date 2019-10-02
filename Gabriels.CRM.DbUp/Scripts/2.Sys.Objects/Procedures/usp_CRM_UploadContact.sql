@@ -52,10 +52,10 @@ BEGIN
 			,@IdAppuser_Agent INT = NULL
 			,@AgentName VARCHAR(200)
 			,@IsNewContact BIT = 0
-			,@IdAccountHierarchy VARCHAR(200)
+			,@AccountHierarchy VARCHAR(200)
 
 		SELECT @IdWebsite = IdWebsite
-				,@IdAccountHierarchy = AccountHierarchy
+				,@AccountHierarchy = AccountHierarchy
 		FROM Cache_ParentAccounts WITH (NOLOCK)
 		WHERE IdAccountGroup = @IdAccountGroup
 			AND IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
@@ -187,7 +187,7 @@ BEGIN
 				,IdCompany
 				,AdditionalInfo
 				,IdContactStatus
-				,IdAccountHierarchy
+				,AccountHierarchy
 				)
 			VALUES (
 				@IdParentContact
@@ -209,7 +209,7 @@ BEGIN
 				,@IdCompany
 				,@Notes
 				,10
-				,@IdAccountHierarchy
+				,@AccountHierarchy
 				)
 
 			SET @IdContact = SCOPE_IDENTITY()

@@ -136,7 +136,7 @@ BEGIN
 			,@EventName VARCHAR(1000)
 			,@IsDuplicate BIT = 0
 			,@NewIdCompany INT
-			,@IdAccountHierarchy VARCHAR(255)
+			,@AccountHierarchy VARCHAR(255)
 
 		IF @IdContactStatus IS NULL
 		BEGIN
@@ -218,7 +218,7 @@ BEGIN
 			AND Active = 1
 
 		SELECT @ClientIdWebsite = idwebsite
-			,@IdAccountHierarchy = AccountHierarchy
+			,@AccountHierarchy = AccountHierarchy
 		FROM Cache_ParentAccounts
 		WHERE Idaccountgroup = @IdAccountGroup
 			AND Idaccount =  @IdAccount
@@ -336,7 +336,7 @@ BEGIN
 						,idcompany
 						,IdAppUserConsultant
 						,IdContactStatus
-						,IdAccountHierarchy
+						,AccountHierarchy
 						)
 					VALUES (
 						@IdParentContact
@@ -372,7 +372,7 @@ BEGIN
 						,@IdCompany
 						,@IdAppUserConsultant
 						,@IdContactStatus
-						,@IdAccountHierarchy
+						,@AccountHierarchy
 						)
 
 					SET @IdContact = Scope_identity()

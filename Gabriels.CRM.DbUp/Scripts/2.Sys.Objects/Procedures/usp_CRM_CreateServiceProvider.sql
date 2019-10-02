@@ -30,9 +30,9 @@ BEGIN
 
 	SET @IdAccount = CASE WHEN @IdAccountGroup = 10 AND @IdAccount in (517,3001) THEN 83246 ELSE @IdAccount END
 	
-	DECLARE @IdAccountHierarchy NVARCHAR(200)
+	DECLARE @AccountHierarchy NVARCHAR(200)
 	
-	SELECT @IdAccountHierarchy = AccountHierarchy
+	SELECT @AccountHierarchy = AccountHierarchy
 	FROM Cache_ParentAccounts
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
@@ -40,11 +40,11 @@ BEGIN
 
 	INSERT INTO dbo.ServiceProvider
 	(
-		IdServiceProviderCategory, IdAccount, IdAccountGroup, Company, Name, Email, Phone, ExtraInfo, Tag, DateCreated, Active, Website, IdAccountHierarchy
+		IdServiceProviderCategory, IdAccount, IdAccountGroup, Company, Name, Email, Phone, ExtraInfo, Tag, DateCreated, Active, Website, AccountHierarchy
 	)
 	VALUES
 	(
-		@IdServiceProviderCategory, @IdAccount, @IdAccountGroup, @Company, @Name, @Email, @Phone, @ExtraInfo, @Tag, GETDATE(), 'Y', @Website, @IdAccountHierarchy
+		@IdServiceProviderCategory, @IdAccount, @IdAccountGroup, @Company, @Name, @Email, @Phone, @ExtraInfo, @Tag, GETDATE(), 'Y', @Website, @AccountHierarchy
 	)
 	
 	

@@ -23,12 +23,12 @@ BEGIN
 	DECLARE @IdAgent AS VARCHAR(50)
 	DECLARE @IdAccount AS INT
 	DECLARE @IdAccountGroup AS INT
-		,@IdAccountHierarchy NVARCHAR(200)
+		,@AccountHierarchy NVARCHAR(200)
 
 	SELECT @IdAgent = IdRecord
 		,@IdAccount = IdAccount
 		,@IdAccountGroup = IdAccountGroup
-		,@IdAccountHierarchy = IdAccountHierarchy
+		,@AccountHierarchy = AccountHierarchy
 	FROM dbo.AppUser
 	WHERE AuthenticationToken = @AuthenticationToken
 
@@ -48,7 +48,7 @@ BEGIN
 			,PasswordProtection
 			,IsPrivate
 			,DateCreated
-			,IdAccountHierarchy
+			,AccountHierarchy
 			)
 		VALUES (
 			@IdFileType
@@ -67,7 +67,7 @@ BEGIN
 			,-- PasswordProtection - varchar(500)  
 			@IsPrivate
 			,GETDATE()
-			,@IdAccountHierarchy
+			,@AccountHierarchy
 			)
 
 		DECLARE @IdFile AS INT = SCOPE_IDENTITY()

@@ -15,9 +15,9 @@ CREATE PROCEDURE [dbo].[usp_CRM_AcknowledgeRSVPEvent] @IdAccountGroup INT
 	,@IdRSVPEvent INT
 AS
 BEGIN
-	DECLARE @IdAccountHierarchy NVARCHAR(200)
+	DECLARE @AccountHierarchy NVARCHAR(200)
 
-	SELECT @IdAccountHierarchy = [dbo].[udf_CRM_GetAccountHierarchy](@IdAccountGroup, @IdAccount)
+	SELECT @AccountHierarchy = [dbo].[udf_CRM_GetAccountHierarchy](@IdAccountGroup, @IdAccount)
 
 	IF NOT EXISTS (
 			SELECT TOP 1 1
@@ -37,7 +37,7 @@ BEGIN
 			,DateCreated
 			,IdRSVPEvent
 			,DateModified
-			,IdAccountHierarchy
+			,AccountHierarchy
 			)
 		SELECT @IdAppUser,-- IdAgent - varchar(200)
 			Name
@@ -57,7 +57,7 @@ BEGIN
 			@IdRSVPEvent
 			,GETDATE()
 			,-- DateModified - datetime
-			@IdAccountHierarchy
+			@AccountHierarchy
 		FROM dbo.RSVPEvent
 		WHERE IdRSVPEvent = @IdRSVPEvent
 END

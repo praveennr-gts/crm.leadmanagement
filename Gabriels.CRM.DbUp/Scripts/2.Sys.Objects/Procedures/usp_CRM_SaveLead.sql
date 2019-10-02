@@ -90,7 +90,7 @@ BEGIN
 		,@IdChannel INT
 		,@FirstName VARCHAR(200)
 		,@LastName VARCHAR(200)
-		,@IdAccountHierarchy VARCHAR(200)
+		,@AccountHierarchy VARCHAR(200)
 
 	SET @DateCreated = ISNULL(@DateCreated, GETDATE())
 	SET @ProcessingTitle = @Title
@@ -238,7 +238,7 @@ BEGIN
 	BEGIN
 		SELECT TOP 1 @IdAccountGroup = IdAccountGroup
 			,@PrimaryAccount = IdAccountPrimary
-			,@IdAccountHierarchy = AccountHierarchy
+			,@AccountHierarchy = AccountHierarchy
 		FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
 		WHERE (
 				IdAccountGroup = 10
@@ -250,7 +250,7 @@ BEGIN
 	BEGIN
 		SELECT TOP 1 @IdAccountGroup = IdAccountGroup
 			,@PrimaryAccount = IdAccountPrimary
-			,@IdAccountHierarchy = AccountHierarchy
+			,@AccountHierarchy = AccountHierarchy
 		FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
 		WHERE (
 				IdWebsite = @IdWebsite
@@ -509,7 +509,8 @@ BEGIN
 		-----Peace SIR Zillow (ZTC) routing	
 		SELECT @IdChannel = IdChannel
 		FROM Configuration_Channel
-		WHERE [Name] = @Channel
+		WHERE [Name] = @Channel OR [Name]='All'
+		Order By IdChannel desc
 
 		SELECT @ContactIdAgent = ISNULL(ProcessingIdAgent, @ContactIdAgent)
 			,@PrimaryAccount = ISNULL(IdAccountPrimary, @PrimaryAccount)
@@ -537,7 +538,7 @@ BEGIN
 		--------------------------------------------
 		IF @IdAccountGroup = 581
 		BEGIN
-			SET @SQL = 'Select @id = id from Openquery([10.80.0.126],''select top 1 1 as id from RE_Independent_brokers.dbo.Endeca_ListingsByIdWebsite_Custom WITH (NOLOCK)
+			SET @SQL = 'Select @id = id from Openquery([$IBEndecaServer$],''select top 1 1 as id from [$IBEndecaDBName$].dbo.Endeca_ListingsByIdWebsite_Custom WITH (NOLOCK)
 				WHERE IdWebsite =' + CAST(@IdWebsite AS VARCHAR) + '  and IdListing_web=''''' + @IdRecord + ''''''')'
 			SET @PARAMDEFINITION = N'@id int OUTPUT';
 
@@ -550,7 +551,7 @@ BEGIN
 			BEGIN
 				DECLARE @Neighborhood VARCHAR(500)
 
-				SET @SQL_Assign = 'Select @Neighborhood = Neighborhood from Openquery([10.80.0.126],''select AddrNeighborhood_Custom as Neighborhood from RE_Independent_brokers.dbo.Endeca_ListingsByIdWebsite_Custom WITH (NOLOCK)
+				SET @SQL_Assign = 'Select @Neighborhood = Neighborhood from Openquery([$IBEndecaServer$],''select AddrNeighborhood_Custom as Neighborhood from [$IBEndecaDBName$].dbo.Endeca_ListingsByIdWebsite_Custom WITH (NOLOCK)
 					WHERE IdWebsite =' + CAST(@IdWebsite AS VARCHAR) + '  and IdListing_web=''''' + @IdRecord + ''''''')'
 				SET @PARAMDEFINITION_Assign = N'@Neighborhood VARCHAR(500) OUTPUT';
 
@@ -941,7 +942,7 @@ BEGIN
 				,Active
 				,ExtraInfo --,Tag
 				,IdContactStatus
-				,IdAccountHierarchy
+				,AccountHierarchy
 				)
 			VALUES (
 				COALESCE(@ContactIdAgent, '')
@@ -963,7 +964,7 @@ BEGIN
 				,1
 				,@ExtraInfo
 				,@IdContactStatus
-				,@IdAccountHierarchy
+				,@AccountHierarchy
 				)
 
 			--ISNULL(@Tag,'')

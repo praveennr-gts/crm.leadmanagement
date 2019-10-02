@@ -25,11 +25,11 @@ BEGIN
 		,@IdAccount INT
 		,@ChildRole NVARCHAR(50) = NULL
 		,@IdAgent VARCHAR(50) = NULL
-		,@IdAccountHierarchy NVARCHAR(200)
+		,@AccountHierarchy NVARCHAR(200)
 
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup,IdAccount)
-		,@IdAccountHierarchy = IdAccountHierarchy
+		,@AccountHierarchy = AccountHierarchy
 	FROM AppUser WITH (NOLOCK)
 	WHERE IdAppuser = @IdAppuser
 
@@ -136,7 +136,7 @@ BEGIN
 		WHERE a.IdAccountGroup = @IdAccountGroup
 			AND (
 				a.IdAccount = @IdAccount
-				OR a.IdAccountHierarchy LIKE @IdAccountHierarchy + '%'
+				OR a.AccountHierarchy LIKE @AccountHierarchy + '%'
 				)
 			AND (
 				a.IdAgentBuy = @IdAgent

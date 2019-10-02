@@ -18,7 +18,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_GetCalendarEvent] --10,517,NULL,'',2624
 	,@LastSyncTimeStamp DATETIME = NULL
 AS
 BEGIN
-	DECLARE @IdAccountHierarchy NVARCHAR(200)
+	DECLARE @AccountHierarchy NVARCHAR(200)
 
 	IF @IdAppUser IS NOT NULL
 		SELECT @IdAccountGroup = IdAccountGroup
@@ -28,7 +28,7 @@ BEGIN
 					THEN IdRecord
 				ELSE ''
 				END
-			,@IdAccountHierarchy = IdAccountHierarchy
+			,@AccountHierarchy = AccountHierarchy
 		FROM dbo.AppUser WITH (NOLOCK)
 		WHERE IdAppUser = @IdAppUser
 
@@ -79,7 +79,7 @@ BEGIN
 								AND (
 									IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
 									OR IdAccount = 0
-									OR a.IdAccountHierarchy LIKE @IdAccountHierarchy + '%'
+									OR a.AccountHierarchy LIKE @AccountHierarchy + '%'
 									)
 								AND dbo.udf_IsUserAuthorized(IdAppUser, 'view-calendar-public-events') = 1
 							)

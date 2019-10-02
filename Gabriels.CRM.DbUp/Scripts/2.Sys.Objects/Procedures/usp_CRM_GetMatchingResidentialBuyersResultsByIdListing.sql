@@ -26,7 +26,7 @@ BEGIN
 		,@IdAccountGroup INT
 		,@IdAgent VARCHAR(30)
 		,@IdWebsite INT
-		,@IdAccountHierarchy NVARCHAR(200)
+		,@AccountHierarchy NVARCHAR(200)
 
 	SELECT @IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
 		,@IdAccountGroup = IdAccountGroup
@@ -35,7 +35,7 @@ BEGIN
 				THEN IdRecord
 			ELSE NULL
 			END
-		,@IdAccountHierarchy = IdAccountHierarchy
+		,@AccountHierarchy = AccountHierarchy
 	FROM AppUser WITH (NOLOCK)
 	WHERE IdAppUser IN (
 			SELECT IdAppUser
@@ -56,9 +56,9 @@ BEGIN
 			,@Zip = b.AddrZip
 			,@Country = c.ISO3
 			,@MaxPrice = b.Price
-		FROM [10.80.0.161].RE_SIR.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK)
-		LEFT JOIN [10.80.0.161].RE_SIR.dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
-		LEFT JOIN [10.80.0.161].RE_SIR.dbo.SearchRegionsCountrycodes c WITH (NOLOCK) ON Left(b.AddrCountry, CHARINDEX(':', b.AddrCountry) - 1) = c.Country
+		FROM [$SIREndecaServer$].[$SIREndecaDBName$].dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK)
+		LEFT JOIN [$SIREndecaServer$].[$SIREndecaDBName$].dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
+		LEFT JOIN [$SIREndecaServer$].[$SIREndecaDBName$].dbo.SearchRegionsCountrycodes c WITH (NOLOCK) ON Left(b.AddrCountry, CHARINDEX(':', b.AddrCountry) - 1) = c.Country
 		WHERE a.IdWebsite = @IdWebsite
 			AND a.Idlisting_Web = @IdListing
 	ELSE IF @IdAccountGroup = 170
@@ -69,9 +69,9 @@ BEGIN
 			,@Zip = b.AddrZip
 			,@Country = c.ISO3
 			,@MaxPrice = b.Price
-		FROM [10.80.0.126].RE_CIRE.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK)
-		LEFT JOIN [10.80.0.126].RE_CIRE.dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
-		LEFT JOIN [10.80.0.126].RE_CIRE.dbo.SearchRegionsCountrycodes c WITH (NOLOCK) ON Left(b.AddrCountry, CHARINDEX(':', b.AddrCountry) - 1) = c.Country
+		FROM [$CIREEndecaServer$].[$CIREEndecaDBName$].dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK)
+		LEFT JOIN [$CIREEndecaServer$].[$CIREEndecaDBName$].dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
+		LEFT JOIN [$CIREEndecaServer$].[$CIREEndecaDBName$].dbo.SearchRegionsCountrycodes c WITH (NOLOCK) ON Left(b.AddrCountry, CHARINDEX(':', b.AddrCountry) - 1) = c.Country
 		WHERE a.IdWebsite = @IdWebsite
 			AND a.Idlisting_Web = @IdListing
 	ELSE IF @IdAccountGroup = 526
@@ -95,9 +95,9 @@ BEGIN
 			,@Zip = b.AddrZip
 			,@Country = c.ISO3
 			,@MaxPrice = b.Price
-		FROM [10.80.0.127].RE_SIR_IndAffiliates_G1.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK)
-		LEFT JOIN [10.80.0.127].RE_SIR_IndAffiliates_G1.dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
-		LEFT JOIN [10.80.0.127].RE_SIR_IndAffiliates_G1.dbo.SearchRegionsCountrycodes c WITH (NOLOCK) ON Left(b.AddrCountry, CHARINDEX(':', b.AddrCountry) - 1) = c.Country
+		FROM [$TTREndecaServer$].[$TTREndecaDBName$].dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK)
+		LEFT JOIN [$TTREndecaServer$].[$TTREndecaDBName$].dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
+		LEFT JOIN [$TTREndecaServer$].[$TTREndecaDBName$].dbo.SearchRegionsCountrycodes c WITH (NOLOCK) ON Left(b.AddrCountry, CHARINDEX(':', b.AddrCountry) - 1) = c.Country
 		WHERE a.IdWebsite = @IdWebsite
 			AND a.Idlisting_Web = @IdListing
 	ELSE
@@ -108,9 +108,9 @@ BEGIN
 			,@Zip = b.AddrZip
 			,@Country = c.ISO3
 			,@MaxPrice = b.Price
-		FROM [10.80.0.126].RE_Independent_Brokers.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK)
-		LEFT JOIN [10.80.0.126].RE_Independent_Brokers.dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
-		LEFT JOIN [10.80.0.126].RE_Independent_Brokers.dbo.SearchRegionsCountrycodes c WITH (NOLOCK) ON Left(b.AddrCountry, CHARINDEX(':', b.AddrCountry) - 1) = c.Country
+		FROM [$IBEndecaServer$].[$IBEndecaDBName$].dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK)
+		LEFT JOIN [$IBEndecaServer$].[$IBEndecaDBName$].dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
+		LEFT JOIN [$IBEndecaServer$].[$IBEndecaDBName$].dbo.SearchRegionsCountrycodes c WITH (NOLOCK) ON Left(b.AddrCountry, CHARINDEX(':', b.AddrCountry) - 1) = c.Country
 		WHERE a.IdWebsite = @IdWebsite
 			AND a.Idlisting_Web = @IdListing
 
@@ -138,7 +138,7 @@ BEGIN
 	WHERE a.IdAccountGroup = @IdAccountGroup
 		AND (
 			a.IdAccount = @IdAccount
-			OR a.IdAccountHierarchy LIKE @IdAccountHierarchy + '%'
+			OR a.AccountHierarchy LIKE @AccountHierarchy + '%'
 			)
 		AND a.Active = 1
 		AND a.IdAgent = ISNULL(@IdAgent, a.IdAgent)

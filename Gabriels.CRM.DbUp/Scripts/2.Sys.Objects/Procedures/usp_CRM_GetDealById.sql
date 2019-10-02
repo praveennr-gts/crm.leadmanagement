@@ -19,7 +19,7 @@ BEGIN
 	DECLARE @IdAccount INT
 		,@IdAccountGroup INT
 		,@IdAgent VARCHAR(50)
-		,@IdAccountHierarchy NVARCHAR(200)
+		,@AccountHierarchy NVARCHAR(200)
 
 	------------------------------------------------------
 	-- Account Details
@@ -31,7 +31,7 @@ BEGIN
 				THEN IdRecord
 			ELSE NULL
 			END
-		,@IdAccountHierarchy = IdAccountHierarchy
+		,@AccountHierarchy = AccountHierarchy
 	FROM dbo.AppUser
 	WHERE AuthenticationToken = @AuthenticationToken
 
@@ -74,7 +74,7 @@ BEGIN
 			AND (
 				a.IdAccount = @IdAccount
 				OR
-				a.IdAccountHierarchy LIKE @IdAccountHierarchy + '%'
+				a.AccountHierarchy LIKE @AccountHierarchy + '%'
 				)
 			AND a.IdAccountGroup = @IdAccountGroup
 	END

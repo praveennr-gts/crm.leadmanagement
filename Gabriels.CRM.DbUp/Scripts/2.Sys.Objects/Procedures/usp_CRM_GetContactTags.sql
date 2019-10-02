@@ -20,7 +20,7 @@ SET @IncludeCompanySendOnly=1
 	DECLARE @IdAccount INT
 		,@IdAccountgroup INT
 		,@IdAgent VARCHAR(50) = NULL
-		,@IdAccountHierarchy INT
+		,@AccountHierarchy INT
 		,@DisplayCompanySendOnly BIT = 0
 
 	SELECT @IdAccount = dbo.[udf_CRM_GetPrimaryAccount](IdAccountgroup, IdAccount)
@@ -30,7 +30,7 @@ SET @IncludeCompanySendOnly=1
 				THEN IdRecord
 			ELSE NULL
 			END
-		,@IdAccountHierarchy = IdAccountHierarchy
+		,@AccountHierarchy = AccountHierarchy
 	FROM appuser WITH (NOLOCK)
 	WHERE IdAppUser = @IdAppUser
 
@@ -55,7 +55,7 @@ SELECT co.IdTag
 			co.IdAccount = @IdAccount
 			OR @IdAccount = 0
 			OR co.IdAccount = 0
-			OR co.IdAccountHierarchy LIKE @IdAccountHierarchy+'%'
+			OR co.AccountHierarchy LIKE @AccountHierarchy+'%'
 			)
 		AND (
 			co.IdAppUser = @IdAppUser

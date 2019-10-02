@@ -16,7 +16,7 @@ BEGIN
 	DECLARE @IdAccountGroup INT
 		,@IdAccount INT
 		,@IdAgent VARCHAR(30)
-		,@IdAccountHierarchy NVARCHAR(200)
+		,@AccountHierarchy NVARCHAR(200)
 
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
@@ -25,7 +25,7 @@ BEGIN
 				THEN IdRecord
 			ELSE NULL
 			END
-		,@IdAccountHierarchy = IdAccountHierarchy
+		,@AccountHierarchy = AccountHierarchy
 	FROM AppUser WITH (NOLOCK)
 	WHERE IdAppUser = @IdAppUser
 
@@ -41,7 +41,7 @@ BEGIN
 		AND (
 			a.IdAccount = @IdAccount
 			OR @IdAccount = 0
-			OR a.IdAccountHierarchy LIKE @IdAccountHierarchy + '%'
+			OR a.AccountHierarchy LIKE @AccountHierarchy + '%'
 			)
 		AND a.IdAgent = ISNULL(@IdAgent, a.IdAgent)
 		AND fp.[FileName] LIKE '%' + @SearchTerm + '%'

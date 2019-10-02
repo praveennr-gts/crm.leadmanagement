@@ -20,7 +20,7 @@ BEGIN
 		,@IdAccountGroup INT
 		,@IdAgent VARCHAR(50)
 		,@EmailServiceUrl VARCHAR(500)
-		,@IdAccountHierarchy NVARCHAR(200)
+		,@AccountHierarchy NVARCHAR(200)
 
 	-----------------------------------------------------------------------
 	-- User & Account Details
@@ -32,7 +32,7 @@ BEGIN
 				THEN IdRecord
 			ELSE NULL
 			END
-		,@IdAccountHierarchy = IdAccountHierarchy
+		,@AccountHierarchy = AccountHierarchy
 	FROM dbo.AppUser
 	WHERE AuthenticationToken = @AuthenticationToken
 
@@ -100,7 +100,7 @@ BEGIN
 					WHERE IdAccountGroup = @IdAccountGroup
 						AND (
 							dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @IdAccount
-							OR IdAccountHierarchy LIKE @IdAccountHierarchy + '%'
+							OR AccountHierarchy LIKE @AccountHierarchy + '%'
 							)
 						AND IdRecord = a.CreatedBy
 					)
@@ -192,7 +192,7 @@ BEGIN
 					AND b.IdAccountGroup = @IdAccountGroup
 					AND (
 						[dbo].[udf_CRM_GetPrimaryAccount](b.IdAccountGroup, b.IdAccount) = @IdAccount
-						OR IdAccountHierarchy LIKE @IdAccountHierarchy + '%'
+						OR AccountHierarchy LIKE @AccountHierarchy + '%'
 						)
 					AND a.IdCampaignType = @IdCampaignType
 					AND a.Active = 'Y'

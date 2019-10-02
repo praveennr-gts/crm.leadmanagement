@@ -17,7 +17,7 @@ BEGIN
 	----------------------------------------------------------------
 	-- Get Broker Pocket Listing Access Setting
 	----------------------------------------------------------------
-	DECLARE @IdAccountHierarchy NVARCHAR(200),
+	DECLARE @AccountHierarchy NVARCHAR(200),
 	@AllowBrokerListingAccess INT = 0;
 
 	SELECT @AllowBrokerListingAccess = 1
@@ -26,7 +26,7 @@ BEGIN
 		AND IdAccount = @IdAccount
 		AND IdWebsite IN (487) --Mauritius SIR
 
-	SET @IdAccountHierarchy = [dbo].[udf_CRM_GetAccountHierarchy](@IdAccountGroup, @IdAccount)
+	SET @AccountHierarchy = [dbo].[udf_CRM_GetAccountHierarchy](@IdAccountGroup, @IdAccount)
 
 	----------------------------------------------------------------
 	-- Return Pocket Listings
@@ -54,7 +54,7 @@ LEFT JOIN Listing_PocketListingMatch b  WITH (NOLOCK) ON a.IdPocketListing = b.I
 	WHERE a.IdAccountGroup = @IdAccountGroup
 		AND (
 			a.IdAccount = @IdAccount
-			OR a.IdAccountHierarchy LIKE @IdAccountHierarchy+'%'
+			OR a.AccountHierarchy LIKE @AccountHierarchy+'%'
 			)
 		AND (
 			a.IdAgent = ISNULL(@IdAgent, IdAgent) --Brokers access all listings and Agents access their own only

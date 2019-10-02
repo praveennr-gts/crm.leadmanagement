@@ -17,7 +17,7 @@ BEGIN
 	DECLARE @IdAccountGroup INT
 	DECLARE @IdAgent VARCHAR(50)
 		,@IdAppUser INT
-		,@IdAccountHierarchy NVARCHAR(200)
+		,@AccountHierarchy NVARCHAR(200)
 
 	SELECT @IdAccount = IdAccount
 		,@IdAccountGroup = IdAccountGroup
@@ -27,7 +27,7 @@ BEGIN
 			ELSE NULL
 			END
 		,@IdAppUser = IdAppUser
-		,@IdAccountHierarchy = IdAccountHierarchy
+		,@AccountHierarchy = AccountHierarchy
 	FROM dbo.AppUser WITH (NOLOCK)
 	WHERE AuthenticationToken = @AuthenticationToken
 
@@ -66,7 +66,7 @@ BEGIN
 					AND (
 						IdAccount = @IdAccount
 						OR IdAccount = 0
-						OR IdAccountHierarchy LIKE @IdAccountHierarchy + '%'
+						OR AccountHierarchy LIKE @AccountHierarchy + '%'
 						)
 					THEN 'Y'
 				WHEN @AuthenticationToken = '0E6350F5-A2BD-4746-8D56-B3D30A74FC78'
@@ -95,7 +95,7 @@ BEGIN
 					(
 						IdAccount = @IdAccount
 						OR IdAccount = 0
-						OR IdAccountHierarchy LIKE @IdAccountHierarchy + '%'
+						OR AccountHierarchy LIKE @AccountHierarchy + '%'
 						)
 					AND IdAccountGroup = @IdAccountGroup
 					AND (

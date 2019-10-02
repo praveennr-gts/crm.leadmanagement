@@ -32,7 +32,7 @@ BEGIN
 		,@ChildRole VARCHAR(255) = NULL
 		,@IsShared BIT=0
 		,@IdWebsite_Status INT = 0
-		,@IdAccountHierarchy NVARCHAR(255)
+		,@AccountHierarchy NVARCHAR(255)
 
 	SELECT @Idlead = IdLead
 	FROM Lead WITH (NOLOCK)
@@ -47,7 +47,7 @@ BEGIN
 			,@IdAccountGroup = A.IdAccountGroup
 			,@AuthenticationToken = A.AuthenticationToken
 			,@IdAgent = CA.IdAgent
-			,@IdAccountHierarchy = A.IdAccountHierarchy
+			,@AccountHierarchy = A.AccountHierarchy
 		FROM dbo.AppUser A WITH (NOLOCK)
 		LEFT JOIN dbo.Cache_Agent CA WITH (NOLOCK) ON A.IdAccountGroup = CA.IdAccountGroup
 			AND A.IdAccount = CA.IdAccount
@@ -164,7 +164,7 @@ BEGIN
 		AND (
 			b.IdAccount = @IdAccount
 			OR b.IdAccount = 0
-			OR b.IdAccountHierarchy LIKE @IdAccountHierarchy + '%'
+			OR b.AccountHierarchy LIKE @AccountHierarchy + '%'
 			)
 	WHERE a.IdContact = @IdContact
 		AND a.Active = 1
@@ -313,7 +313,7 @@ BEGIN
 					(
 						a.IdAccount = @IdAccount
 						OR @IdAccount = 0
-						OR a.IdAccountHierarchy LIKE @IdAccountHierarchy + '%'
+						OR a.AccountHierarchy LIKE @AccountHierarchy + '%'
 						)
 					AND a.IdAccountGroup = @IdAccountGroup
 					AND (

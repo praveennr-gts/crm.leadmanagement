@@ -22,7 +22,7 @@ BEGIN
 		,@IdAgent VARCHAR(50)
 		,@RecordType INT
 		,@AllowBrokerAccessAgentContact CHAR(1) = 'Y'
-		,@IdAccountHierarchy NVARCHAR(200)
+		,@AccountHierarchy NVARCHAR(200)
 
 	SELECT @IdContacts = LTRIM(RTRIM(IdContacts))
 		,@IdStatusGroups = LTRIM(RTRIM(IdStatusGroups))
@@ -32,7 +32,7 @@ BEGIN
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
 		,@IdAgent = b.IdRecord
 		,@RecordType = b.RecordType
-		,@IdAccountHierarchy = b.IdAccountHierarchy
+		,@AccountHierarchy = b.AccountHierarchy
 	FROM dbo.Queue_DripEmail a WITH (NOLOCK)
 	INNER JOIN dbo.AppUser b WITH (NOLOCK) ON a.AuthenticationToken = B.AuthenticationToken
 	WHERE a.IdDripEmail = @IdDripEmail
@@ -121,7 +121,7 @@ BEGIN
 			AND (
 				a.IdAccount = @IdAccount
 				OR @IdAccount = 0
-				OR a.IdAccountHierarchy LIKE @IdAccountHierarchy + '%'
+				OR a.AccountHierarchy LIKE @AccountHierarchy + '%'
 				OR (
 					a.IdAccount = 0
 					AND a.IdAccountGroup IN (

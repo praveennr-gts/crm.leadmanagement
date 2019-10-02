@@ -21,11 +21,11 @@ BEGIN
 	DECLARE @IdAgent AS VARCHAR(50)
 	DECLARE @IdAccount AS INT
 	DECLARE @IdAccountGroup AS INT,
-	@IdAccountHierarchy NVARCHAR(200)
+	@AccountHierarchy NVARCHAR(200)
 	
 	SELECT @IdAccount = IdAccount, @IdAccountGroup = IdAccountGroup,
 	@IdAgent = CASE WHEN RecordType = 2 THEN IdRecord ELSE '' END,
-	@IdAccountHierarchy=IdAccountHierarchy
+	@AccountHierarchy=AccountHierarchy
 	FROM dbo.AppUser WHERE IdAppUser = @IdAppUser OR AuthenticationToken=@AuthenticationToken
 	
 	SET	@IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup,@IdAccount)
@@ -49,7 +49,7 @@ BEGIN
 		          Url ,
 		          DateCreated,
 		          Tag,
-		          IdAccountHierarchy
+		          AccountHierarchy
 		        )
 		VALUES  ( 
 				  @IdParentFile,
@@ -61,7 +61,7 @@ BEGIN
 				  @Url , -- Url - varchar(500)
 				  GETDATE(),
 				  @Tag,
-				  @IdAccountHierarchy
+				  @AccountHierarchy
 		        )
 		        
 		SELECT IdFile ,

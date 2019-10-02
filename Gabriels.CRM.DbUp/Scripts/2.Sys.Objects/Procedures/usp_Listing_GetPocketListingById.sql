@@ -19,7 +19,7 @@ BEGIN
 		,@IdAccount INT
 		,@IdAccountGroup INT
 		,@IdAgent VARCHAR(50)
-		,@IdAccountHierarchy NVARCHAR(200)
+		,@AccountHierarchy NVARCHAR(200)
 
 	----------------------------------------------------------------
 	-- Get Account Details
@@ -31,7 +31,7 @@ BEGIN
 	FROM dbo.AppUser_Contexts
 	WHERE IdAppUserContext = @IdAppUserContext
 
-	SELECT @IdAccountHierarchy = AccountHierarchy
+	SELECT @AccountHierarchy = AccountHierarchy
 	FROM Cache_ParentAccounts
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
@@ -65,7 +65,7 @@ BEGIN
 		WHERE a.IdAccountGroup = @IdAccountGroup
 			AND (
 				a.IdAccount = @IdAccount
-				OR a.IdAccountHierarchy LIKE @IdAccountHierarchy+'%'
+				OR a.AccountHierarchy LIKE @AccountHierarchy+'%'
 				)
 			AND a.IdAgent = ISNULL(@IdAgent, a.IdAgent)
 			AND a.Active = 1

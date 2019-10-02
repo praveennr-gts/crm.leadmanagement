@@ -29,9 +29,9 @@ BEGIN
 	SET NOCOUNT ON;
 
 	DECLARE @IdEmailTemplate INT,
-			@IdAccountHierarchy NVARCHAR(200)
+			@AccountHierarchy NVARCHAR(200)
 			
-	SELECT @IdAccountHierarchy = AccountHierarchy
+	SELECT @AccountHierarchy = AccountHierarchy
 	FROM Cache_ParentAccounts
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount		
@@ -68,7 +68,7 @@ BEGIN
 		,IdAppuser
 		,NoOfPages
 		,AdditionalData
-		,IdAccountHierarchy
+		,AccountHierarchy
 		)
 	VALUES (
 		@IdAccount
@@ -96,7 +96,7 @@ BEGIN
 		,@IdAppuser
 		,@NoOfPages
 		,@AdditionalData
-		,@IdAccountHierarchy
+		,@AccountHierarchy
 		)
 
 	SET @IdEmailTemplate = SCOPE_IDENTITY()

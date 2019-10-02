@@ -34,7 +34,7 @@ BEGIN
 		,@IdCampaign INT
 		,@AuthenticationToken VARCHAR(500)
 		,@LeadSource VARCHAR(200)
-		,@IdAccountHierarchy NVARCHAR(200)
+		,@AccountHierarchy NVARCHAR(200)
 
 	SELECT @LeadSource = NAME
 	FROM LeadType
@@ -99,7 +99,7 @@ BEGIN
 				AND @Title LIKE '%' + Zipcode + '%'
 			)
 		SET @IdEventType = 80
-	SET @IdAccountHierarchy = [dbo].[udf_CRM_GetAccountHierarchy](@IdAccountGroup, @PrimaryAccount)
+	SET @AccountHierarchy = [dbo].[udf_CRM_GetAccountHierarchy](@IdAccountGroup, @PrimaryAccount)
 
 	--------------------------------------------
 	-- Get Email Template
@@ -157,7 +157,7 @@ BEGIN
 			,DateCreated
 			,CreatedBy
 			,IdCampaignType
-			,IdAccountHierarchy
+			,AccountHierarchy
 			)
 		VALUES (
 			ISNULL('[' + @Name + '] ', '') + @EventName
@@ -171,7 +171,7 @@ BEGIN
 			'CRM Auto Create'
 			,--CreatedBy
 			100 --IdCampaignType: New Lead Email Validation Type
-			,@IdAccountHierarchy
+			,@AccountHierarchy
 			)
 
 		SET @IdCampaign = SCOPE_IDENTITY()

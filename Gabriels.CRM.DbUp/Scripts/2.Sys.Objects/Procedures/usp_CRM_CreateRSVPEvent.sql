@@ -20,9 +20,9 @@ CREATE PROCEDURE [dbo].[usp_CRM_CreateRSVPEvent]
 AS
 BEGIN
 
-	DECLARE @IdAccountHierarchy NVARCHAR(200)
+	DECLARE @AccountHierarchy NVARCHAR(200)
 	
-	SELECT @IdAccountHierarchy = AccountHierarchy
+	SELECT @AccountHierarchy = AccountHierarchy
 	FROM Cache_ParentAccounts
 	WHERE IdAccountGroup=@IdAccountGroup
 	AND IdAccount=@IdAccount
@@ -38,7 +38,7 @@ BEGIN
 	          ParticipantLimit ,
 	          Active ,
 	          DateCreated,
-			  IdAccountHierarchy
+			  AccountHierarchy
 	        )
 	VALUES  ( 
 	          @IdAccountGroup , -- IdAccountGroup - int
@@ -51,7 +51,7 @@ BEGIN
 	          @ParticipantLimit , -- ParticipantLimit - int
 	          'Y' , -- Active - char(1)
 	          GETDATE(),  -- DateCreated - datetime
-			  @IdAccountHierarchy
+			  @AccountHierarchy
 	        )
 			SELECT SCOPE_IDENTITY() AS IdRSVPEvent 
 END

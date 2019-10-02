@@ -33,10 +33,10 @@ BEGIN
 	DECLARE @IdWebsite INT
 	DECLARE @AgentWebsiteURL VARCHAR(500)
 	DECLARE @GTSAgentID VARCHAR(100)
-		,@IdAccountHierarchy NVARCHAR(200)
+		,@AccountHierarchy NVARCHAR(200)
 
 	SELECT @IdWebsite = IdWebsite
-		,@IdAccountHierarchy = AccountHierarchy
+		,@AccountHierarchy = AccountHierarchy
 	FROM Cache_ParentAccounts
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
@@ -101,7 +101,7 @@ BEGIN
 			,[LinkedInUrl]
 			,[RealtorProfileUrl]
 			,[GTSAgentId]
-			,[IdAccountHierarchy]
+			,[AccountHierarchy]
 			)
 		SELECT [Email] = @Email
 			,[FirstName] = @FirstName
@@ -125,7 +125,7 @@ BEGIN
 			,[LinkedInUrl] = @LinkedInUrl
 			,[RealtorProfileUrl] = @RealtorProfileUrl
 			,[GTSAgentID] = @GTSAgentID
-			,[IdAccountHierarchy] = @IdAccountHierarchy
+			,[AccountHierarchy] = @AccountHierarchy
 	END
 
 	SELECT @IdAppUser = IdAppUser

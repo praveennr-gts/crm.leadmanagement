@@ -19,12 +19,12 @@ BEGIN
 	DECLARE @IdRecord AS VARCHAR(50)
 	DECLARE @IdAccount AS INT
 	DECLARE @IdAccountGroup AS INT
-		,@IdAccountHierarchy NVARCHAR(200)
+		,@AccountHierarchy NVARCHAR(200)
 
 	SELECT @IdRecord = IdRecord
 		,@IdAccount = IdAccount
 		,@IdAccountGroup = IdAccountGroup
-		,@IdAccountHierarchy = IdAccountHierarchy
+		,@AccountHierarchy = AccountHierarchy
 	FROM dbo.AppUser
 	WHERE AuthenticationToken = @AuthenticationToken
 
@@ -39,7 +39,7 @@ BEGIN
 		WHERE IdFile = @IdFile
 			AND (
 				IdAccount = @IdAccount
-				OR IdAccountHierarchy LIKE @IdAccountHierarchy+'%'
+				OR AccountHierarchy LIKE @AccountHierarchy+'%'
 				)
 			AND IdAccountGroup = @IdAccountGroup
 END

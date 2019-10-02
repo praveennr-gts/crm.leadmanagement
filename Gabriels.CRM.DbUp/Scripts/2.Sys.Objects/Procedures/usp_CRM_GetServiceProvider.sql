@@ -24,11 +24,11 @@ BEGIN
 		,@AccountPrimaryContactPhone VARCHAR(100)
 		,@IdWebsite INT
 		,@WebsiteUrl VARCHAR(500)
-		,@IdAccountHierarchy NVARCHAR(200)
+		,@AccountHierarchy NVARCHAR(200)
 
 	SET @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
 
-	SELECT @IdAccountHierarchy = AccountHierarchy
+	SELECT @AccountHierarchy = AccountHierarchy
 	FROM Cache_ParentAccounts
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
@@ -71,7 +71,7 @@ BEGIN
 				ELSE @IdAccount
 				END
 			OR a.IdAccount = 0
-			OR IdAccountHierarchy LIKE @IdAccountHierarchy+'%'
+			OR AccountHierarchy LIKE @AccountHierarchy+'%'
 			)
 		AND a.IdAccountGroup = @IdAccountGroup
 		AND a.IdServiceProviderCategory = ISNULL(@IdServiceProviderCategory, a.IdServiceProviderCategory)

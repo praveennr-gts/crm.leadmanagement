@@ -17,7 +17,7 @@ BEGIN
 		,@IdAccount INT
 		,@IdAgent VARCHAR(30)
 		,@IdWebsite INT
-		,@IdAccountHierarchy NVARCHAR(200)
+		,@AccountHierarchy NVARCHAR(200)
 		
 
 	SELECT @IdAccountGroup = IdAccountGroup
@@ -27,7 +27,7 @@ BEGIN
 				THEN IdRecord
 			ELSE NULL
 			END
-		,@IdAccountHierarchy=IdAccountHierarchy
+		,@AccountHierarchy=AccountHierarchy
 	FROM AppUser WITH (NOLOCK)
 	WHERE IdAppUser = @IdAppUser
 
@@ -45,7 +45,7 @@ BEGIN
 		AND (
 			IdAccount = @IdAccount
 			OR @IdAccount = 0
-			OR sp.IdAccountHierarchy LIKE @IdAccountHierarchy+'%'
+			OR sp.AccountHierarchy LIKE @AccountHierarchy+'%'
 			)
 		AND Active = 'Y'
 		AND (

@@ -154,7 +154,7 @@ BEGIN
 			,DateCreated
 			,CreatedBy
 			,IdAccountGroup
-			,IdAccountHierarchy
+			,AccountHierarchy
 			)
 		SELECT IdCampaignType = @IdCampaignType
 			,NAME = ISNULL('[' + CASE @IdCampaignType

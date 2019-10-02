@@ -36,8 +36,8 @@ IF @IdLead IS NULL
 		,@IdAdminUser VARCHAR(50)
 		,@IdAccountAgent INT = NULL
 		,@IdWebsite INT
-		,@IdAccountHierarchy NVARCHAR(200)
-		,@AgentIdAccountHierarchy  NVARCHAR(200)
+		,@AccountHierarchy NVARCHAR(200)
+		,@AgentAccountHierarchy  NVARCHAR(200)
 
 	---Town residential Sylvia Ang Reassignment notification
 	IF @Idappuser = 4276
@@ -59,7 +59,7 @@ IF @IdLead IS NULL
 	-----------------------------------------------------------------
 	SELECT @PrimaryAccount = IdAccountPrimary
 		,@IdWebsite = IdWebsite
-		,@IdAccountHierarchy = AccountHierarchy
+		,@AccountHierarchy = AccountHierarchy
 	FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
@@ -97,7 +97,7 @@ IF @IdLead IS NULL
 	SET @IdAgent = ISNULL(@IdAgent, '')
 
 	SELECT @IdAccountAgent = IdAccount
-		,@AgentIdAccountHierarchy = IdAccountHierarchy
+		,@AgentAccountHierarchy = AccountHierarchy
 	FROM dbo.Cache_Agent WITH (NOLOCK)
 	WHERE IdAgent = @IdAgent
 		AND IdWebsite = @IdWebsite
@@ -110,7 +110,7 @@ IF @IdLead IS NULL
 		UPDATE a
 		SET IdAgent = @IdAgent
 			,IdAccount = ISNULL(@IdAccountAgent, @IdAccount)
-			,IdAccountHierarchy = ISNULL(@AgentIdAccountHierarchy, @IdAccountHierarchy)
+			,AccountHierarchy = ISNULL(@AgentAccountHierarchy, @AccountHierarchy)
 		FROM dbo.Contact a WITH (ROWLOCK)
 			,dbo.Lead b WITH (NOLOCK)
 		WHERE (
@@ -121,7 +121,7 @@ IF @IdLead IS NULL
 	ELSE
 		UPDATE a
 		SET IdAgent = @IdAgent
-			,IdAccountHierarchy = ISNULL(@AgentIdAccountHierarchy, @IdAccountHierarchy)
+			,AccountHierarchy = ISNULL(@AgentAccountHierarchy, @AccountHierarchy)
 		FROM dbo.Contact a WITH (ROWLOCK)
 			,dbo.Lead b WITH (NOLOCK)
 		WHERE (

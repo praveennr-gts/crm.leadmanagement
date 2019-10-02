@@ -18,7 +18,7 @@ BEGIN
 		,@IdAgent VARCHAR(50)
 		,@IdWebsite INT
 		,@FilePermission INT = 0
-		,@IdAccountHierarchy NVARCHAR(200)
+		,@AccountHierarchy NVARCHAR(200)
 
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
@@ -27,7 +27,7 @@ BEGIN
 	WHERE IdAppUserContext = @IdAppUserContext
 
 	SELECT @IdWebsite = IdWebsite
-		,@IdAccountHierarchy = AccountHierarchy
+		,@AccountHierarchy = AccountHierarchy
 	FROM dbo.Cache_ParentAccounts
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
@@ -77,7 +77,7 @@ BEGIN
 			LEFT JOIN Permissions P ON P.IdPermission = FPP.IdPermission
 			WHERE (
 					FP.IdAccount = @IdAccount
-					OR IdAccountHierarchy LIKE @IdAccountHierarchy+'%'
+					OR AccountHierarchy LIKE @AccountHierarchy+'%'
 					)
 				AND FP.IdAccountGroup = @IdAccountGroup
 				AND FP.IdAgent = ISNULL(@IdAgent, IdAgent)
@@ -137,7 +137,7 @@ BEGIN
 			WHERE (
 					FP.IdAccount = @IdAccount
 					OR FP.IdAccount = @GGSIR_IdPrimaryAccount
-					OR IdAccountHierarchy LIKE @IdAccountHierarchy+'%'
+					OR AccountHierarchy LIKE @AccountHierarchy+'%'
 					)
 				AND FP.IdAccountGroup = @IdAccountGroup
 				AND FP.IdAgent = ISNULL(@IdAgent, '')
@@ -178,7 +178,7 @@ BEGIN
 			LEFT JOIN Permissions P ON P.IdPermission = FPP.IdPermission
 			WHERE (
 					FP.IdAccount = @GGSIR_IdPrimaryAccount
-					OR IdAccountHierarchy LIKE @IdAccountHierarchy+'%'
+					OR AccountHierarchy LIKE @AccountHierarchy+'%'
 					)
 				AND FP.IdAccountGroup = @IdAccountGroup
 				AND (
@@ -225,7 +225,7 @@ BEGIN
 			FP.IdAccount = @IdAccount
 			OR FP.IdAccount = 0
 			OR @IdAccount = 0
-			OR IdAccountHierarchy LIKE @IdAccountHierarchy+'%'
+			OR AccountHierarchy LIKE @AccountHierarchy+'%'
 			)
 		AND FP.IdAccountGroup = @IdAccountGroup
 		AND (

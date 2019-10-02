@@ -21,9 +21,9 @@ CREATE PROCEDURE [dbo].[usp_Listing_CreatePocketListing] @IdAccountGroup INT
 	,@AddrDisplay VARCHAR(200) = NULL
 AS
 BEGIN
-	DECLARE @IdAccountHierarchy NVARCHAR(200)
+	DECLARE @AccountHierarchy NVARCHAR(200)
 
-	SELECT @IdAccountHierarchy = AccountHierarchy
+	SELECT @AccountHierarchy = AccountHierarchy
 	FROM Cache_ParentAccounts
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
@@ -41,7 +41,7 @@ BEGIN
 		,Country
 		,Channel
 		,Title
-		,IdAccountHierarchy
+		,AccountHierarchy
 		)
 	VALUES (
 		@IdAccountGroup
@@ -56,7 +56,7 @@ BEGIN
 		,@Country
 		,@Channel
 		,@AddrDisplay
-		,@IdAccountHierarchy
+		,@AccountHierarchy
 		)
 
 	SELECT SCOPE_IDENTITY() AS IdListing
