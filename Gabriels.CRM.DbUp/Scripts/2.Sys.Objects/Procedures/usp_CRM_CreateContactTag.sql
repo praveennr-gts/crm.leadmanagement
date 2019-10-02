@@ -66,7 +66,7 @@ BEGIN
 			,IsRestricted
 			,IsCompany
 			,IsCompanySendOnly
-			,IdAccountHierarchy
+			,AccountHierarchy
 			)
 		SELECT @Name
 			,@IsPredefined
