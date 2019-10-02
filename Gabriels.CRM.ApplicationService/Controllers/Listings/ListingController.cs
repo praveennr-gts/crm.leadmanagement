@@ -5,11 +5,19 @@ using System.Web.Http;
 using Gabriels.CRM.Common.Enums;
 using Gabriels.CRM.ApplicationService.Models;
 using System.Threading.Tasks;
+using Gabriels.CRM.BusinessLayer.Listings;
 
 namespace Gabriels.CRM.ApplicationService.Controllers.Listings
 {
 	public class ListingController : ApiController
 	{
+		private IListingsBL _listingsBL;
+
+		public ListingController(IListingsBL listingsBL)
+		{
+			_listingsBL = listingsBL;
+		}
+
 		public async Task<ProcessResult> Get(int idAccountGroup, int idWebsite, int searchType = 1, string idListings = null, string idMLS = null, string zip = null, string recordAttributes = null)
 		{
 			ElasticSearchType type;

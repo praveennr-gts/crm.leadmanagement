@@ -21,6 +21,7 @@ namespace Gabriels.CRM.ApplicationService.Models
 		Regex RegexIdAgent = new Regex(@"([0-9]+)-a-([0-9]+-.+)$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 		IMapper Mapper;
 
+
 		public Listings()
 		{
 			var listingProfile = new ListingsMapperProfile();
