@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_Report_GetListingShowing') IS NOT NULL
 	DROP PROCEDURE usp_Report_GetListingShowing
 GO
 
-CREATE PROCEDURE [dbo].[usp_Report_GetListingShowing] --10,724,'','2018-03-01','2018-03-20'
+CREATE PROCEDURE [dbo].[usp_Report_GetListingShowing] 
 	@IdAccountGroup INT
 	,@IdAccount INT
 	,@IdUser INT
@@ -17,13 +17,18 @@ CREATE PROCEDURE [dbo].[usp_Report_GetListingShowing] --10,724,'','2018-03-01','
 	,@IdAgent NVARCHARTVP READONLY
 AS
 BEGIN
-	DECLARE @AgentFlag BIT = 0
+	DECLARE @AgentFlag BIT = 0,
+	@AccountHierarchy NVARCHAR(200)
 
 	IF EXISTS (
 			SELECT TOP 1 1
 			FROM @IdAgent
 			)
 		SET @AgentFlag = 1
+
+	Select @AccountHierarchy = AccountHierarchy
+	From AppUser WITH(NOLOCK)
+	Where IdAppUser=@IdUser
 
 	--------------------------------------------------------
 	-- Create Temp Tables
@@ -107,6 +112,7 @@ BEGIN
 		AND (
 			b.IdAccount = @IdAccount
 			OR @IdAccount = 0
+			OR b.AccountHierarchy LIKE @AccountHierarchy+'%'
 			)
 		AND b.IdAccountGroup = @IdAccountGroup
 		AND (
@@ -137,6 +143,7 @@ BEGIN
 		,[Comments]
 	FROM #ShowingListings
 END
+
 GO
 
 GRANT EXEC
