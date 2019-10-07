@@ -94,7 +94,8 @@ namespace LeadManagement.Includes.ajax
                                 : ActionParameters.GetInt("ideventtype"),
                             !ActionParameters.Exists("idlead")
                                 ? -1
-                                : ActionParameters.GetInt("idlead"));
+                                : ActionParameters.GetInt("idlead"),
+							ActionParameters.GetString("idlisting"));
 
                         if (idRecurringEvent > 0)
                         {

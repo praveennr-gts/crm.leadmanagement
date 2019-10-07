@@ -233,7 +233,8 @@ namespace Gabriels.CRM.LeadManagement
                                     string StartTime,
                                     string EndTime,
                                     int IdEventType = 10,
-                                    int IdLead = 0)
+                                    int IdLead = 0,
+									string IdListing = null)
         {
             var currentUser = AuthenticationManager.CurrentUser;
 
@@ -245,25 +246,26 @@ namespace Gabriels.CRM.LeadManagement
 			var timezoneBL = Container.Resolve<ITimeZoneBL>();
 			var startDate = timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(StartDate), currentUser.UTCOffsetMinutes);
 			var endDate = timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(EndDate), currentUser.UTCOffsetMinutes);
-            SqlParameter[] parameters = new SqlParameter[]
-                                            {
-                                                new SqlParameter("@IdAppUser", IdAppUser),
-                                                new SqlParameter("@IdAccountGroup", IdAccountGroup),
-                                                new SqlParameter("@IdAccount", IdAccount),
-                                                new SqlParameter("@IdAgent", IdAgent),
-                                                new SqlParameter("@Title", Title),
-                                                new SqlParameter("@Description", Description),
-                                                new SqlParameter("@IsPrivate", IsPrivate),
-                                                new SqlParameter("@IsAllDay", IsAllDay),
-                                                new SqlParameter("@IsRepeating", IsRepeating),
-                                                new SqlParameter("@RepeatType", RepeatType),
-                                                new SqlParameter("@RepeatDays", RepeatDays),
-                                                new SqlParameter("@StartDate", startDate),
+			SqlParameter[] parameters = new SqlParameter[]
+											{
+												new SqlParameter("@IdAppUser", IdAppUser),
+												new SqlParameter("@IdAccountGroup", IdAccountGroup),
+												new SqlParameter("@IdAccount", IdAccount),
+												new SqlParameter("@IdAgent", IdAgent),
+												new SqlParameter("@Title", Title),
+												new SqlParameter("@Description", Description),
+												new SqlParameter("@IsPrivate", IsPrivate),
+												new SqlParameter("@IsAllDay", IsAllDay),
+												new SqlParameter("@IsRepeating", IsRepeating),
+												new SqlParameter("@RepeatType", RepeatType),
+												new SqlParameter("@RepeatDays", RepeatDays),
+												new SqlParameter("@StartDate", startDate),
 												new SqlParameter("@EndDate", endDate),
-                                                new SqlParameter("@StartTime", startDate != null ? startDate.Value.ToShortTimeString() : String.Empty),
-                                                new SqlParameter("@EndTime", endDate != null ? endDate.Value.ToShortTimeString() : String.Empty),
-                                                new SqlParameter("@IdEventType", IdEventType),
-                                                new SqlParameter("@IdLead", IdLead)
+												new SqlParameter("@StartTime", startDate != null ? startDate.Value.ToShortTimeString() : String.Empty),
+												new SqlParameter("@EndTime", endDate != null ? endDate.Value.ToShortTimeString() : String.Empty),
+												new SqlParameter("@IdEventType", IdEventType),
+												new SqlParameter("@IdLead", IdLead),
+												new SqlParameter("@IdListing", IdListing)
                                             };
             try
             {
