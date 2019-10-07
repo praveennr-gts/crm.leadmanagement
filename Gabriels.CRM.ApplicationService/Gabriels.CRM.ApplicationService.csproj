@@ -155,10 +155,8 @@
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
     <Compile Include="ListingServiceModule.cs" />
-    <Compile Include="Models\IListings.cs" />
     <Compile Include="Models\Listing.cs" />
-    <Compile Include="Models\Listings.cs" />
-    <Compile Include="Models\ListingsMapperProfile.cs" />
+    <Compile Include="App_Start\ListingsMapperProfile.cs" />
     <Compile Include="Models\ProcessResult.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
