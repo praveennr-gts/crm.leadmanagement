@@ -2,16 +2,15 @@
 using Gabriels.CRM.BusinessLayer.Entities.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using Gabriels.CRM.Common.Authorization;
+using Gabriels.CRM.Common.Interceptors.Attributes;
+using Gabriels.CRM.Common.Serialization;
 using Gabriels.CRM.DataAccessLayerContracts.Configuration;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using System;
-using System.Linq;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
-using Gabriels.CRM.Common.Serialization;
-using Gabriels.CRM.Common.ContextDataProvider;
-using Gabriels.CRM.Common.Interceptors.Attributes;
 
 namespace Gabriels.CRM.BusinessLayer.Configuration
 {
@@ -19,7 +18,7 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 	{
 		private readonly IApplicationUserProvider _applicationUserProvider;
 		private readonly IConfigurationDAL _configurationDAL;
-		private readonly IJSSerializer _jsSerializer;		
+		private readonly IJSSerializer _jsSerializer;
 		private readonly IAuthorizationManager _authorizationManager;
 
 		public ConfigurationBL(IConfigurationDAL configurationDAL)
@@ -56,7 +55,7 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 			int idAccountGroup = -1, int idAccount = -1)
 		{
 			// parse the seed configuration
-			var configurationJson = JObject.Parse(configuration);
+			var configurationJson = JObject.Parse(string.IsNullOrEmpty(configuration) ? "{}" : configuration);
 
 			// if account and account group are specified
 			if (idAccount > -1 && idAccountGroup > -1)
@@ -235,10 +234,10 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 			return dashboardWidgetsConfiguration;
 
 		}
-		
+
 		public async Task<WidgetConfiguration> GetLeadSummaryWidgetConfigurationAsync(int idWebsite)
 		{
-			
+
 			var result = await _configurationDAL.GetLeadSummaryWidgetConfigurationAsync(idWebsite);
 
 			return Mapper.Map<WidgetConfiguration>(result);
@@ -267,7 +266,7 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 			return Mapper.Map<WidgetConfiguration>(result);
 
 		}
-		
+
 		public async Task<WidgetConfiguration> GetRecentInquiriesWidgetConfigurationAsync(int idWebsite)
 		{
 			var result = await _configurationDAL.GetRecentInquiriesWidgetConfigurationAsync(idWebsite);
@@ -286,7 +285,7 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 
 		public async Task<WidgetConfiguration> GetCalendarEventsWidgetConfigurationAsync(int idWebsite)
 		{
-			
+
 			var result = await _configurationDAL.GetCalendarEventsWidgetConfigurationAsync(idWebsite);
 
 			return Mapper.Map<WidgetConfiguration>(result);

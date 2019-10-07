@@ -250,7 +250,7 @@ namespace LeadManagement
 				{
 					Current = AuthenticationManager.CurrentUser?.Configuration?.Current != null
 						? AuthenticationManager.CurrentUser?.Configuration?.Current.ToDictionary(kvp => kvp.Key, kvp => kvp.Value)
-						: ConfigurationBL.GetConfiguration().Current
+						: ConfigurationBL.GetConfiguration(SiteSettings.GetConfiguration()).Current
 				};
 
 				if (!config.Current.ContainsKey("siteSettings"))
