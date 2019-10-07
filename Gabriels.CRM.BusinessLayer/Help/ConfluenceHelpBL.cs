@@ -1,9 +1,9 @@
-﻿using System;
-using System.Threading.Tasks;
-using Gabriels.CRM.BusinessLayer.Base;
+﻿using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.Common.Interceptors.Attributes;
 using Gabriels.CRM.DataAccessLayerContracts.Help;
-using HtmlAgilityPack;
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace Gabriels.CRM.BusinessLayer.Help
 {
@@ -20,17 +20,26 @@ namespace Gabriels.CRM.BusinessLayer.Help
 		}
 
 		[BypassCacheAttribute]
-		public async Task<string> GetTooltipAsync(string pageTitle, string tooltip) {
+		public async Task<IEnumerable<Tuple<string, string>>> GetAllTooltipsAsync(string pageTitle)
+		{
+			var pageContent = await _confluenceHelpDAL.GetHelpPageAsync(pageTitle);
+
+			return _tooltipHtmlNodesProvider.GetNodesFromPageContent(pageContent);
+		}
+
+		[BypassCacheAttribute]
+		public async Task<string> GetTooltipAsync(string pageTitle, string tooltip)
+		{
 			var pageContent = await _confluenceHelpDAL.GetHelpPageAsync(pageTitle);
 
 			var nodes = _tooltipHtmlNodesProvider.GetNodesFromPageContent(pageContent);
-			
+
 			foreach (var node in nodes)
 			{
-				if(string.Equals(tooltip, node.Item1, StringComparison.InvariantCultureIgnoreCase))
+				if (string.Equals(tooltip, node.Item1, StringComparison.InvariantCultureIgnoreCase))
 				{
 					return node.Item2;
-				}	
+				}
 			}
 
 			return null;
