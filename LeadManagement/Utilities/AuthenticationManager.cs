@@ -44,15 +44,18 @@ namespace Gabriels.CRM.LeadManagement
 			{
 				// get user details
 				var user = AsyncPump.Run(() => Container.Resolve<IAccountBL>().GetApplicationUserInfoByIdAppUserAsync(int.Parse(securityIdentifier)));
-				// add user configuration
-				AddUserConfiguration(user);
-				// build new authenticated user object
-				authenticatedUser = new AuthenticatedUser(user, currentSessionId);
-				// update the authenticated user collection to use the newly created authenticated user
-				AuthenticatedUsers.AddOrUpdate(securityIdentifier, authenticatedUser, (userToken, oldLoginUserValue) => authenticatedUser);
+				if (user != null)
+				{
+					// add user configuration
+					AddUserConfiguration(user);
+					// build new authenticated user object
+					authenticatedUser = new AuthenticatedUser(user, currentSessionId);
+					// update the authenticated user collection to use the newly created authenticated user
+					AuthenticatedUsers.AddOrUpdate(securityIdentifier, authenticatedUser, (userToken, oldLoginUserValue) => authenticatedUser);
+				}
 			}
 
-			return authenticatedUser.ApplicationUser;
+			return authenticatedUser?.ApplicationUser;
 		}
 
 		public static ApplicationUser CurrentUser 

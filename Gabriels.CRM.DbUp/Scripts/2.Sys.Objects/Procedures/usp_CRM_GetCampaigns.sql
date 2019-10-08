@@ -12,6 +12,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_GetCampaigns] @IdAppUserContext INT
 	,@IdCampaignType INT = 10
 AS
 BEGIN
+
 	DECLARE @IdAccount INT
 		,@IdAccountGroup INT
 		,@IdAgent NVARCHAR(50)
@@ -37,6 +38,7 @@ BEGIN
 		AND CA.IdAccountGroup = AC.IdAccountGroup
 	WHERE IdAppUserContext = @IdAppUserContext
 
+
 	SELECT @IdWebsite = IdWebsite
 	FROM Cache_ParentAccounts WITH (NOLOCK)
 	WHERE IdAccount = @IdAccount
@@ -53,6 +55,7 @@ BEGIN
 	FROM Configuration_Campaigns WITH (NOLOCK)
 	WHERE IdWebsite = @IdWebsite
 
+
 	SELECT @ChildRole = CASE 
 			WHEN dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'has-clearing-center-manager-behavior') = 1
 				THEN 'Clearing Center Consultant'
@@ -61,6 +64,7 @@ BEGIN
 						THEN 'City Realty Consultant'
 					END
 			END
+
 
 	IF (@ChildRole IS NOT NULL)
 		INSERT INTO @ChildRoles
@@ -73,6 +77,7 @@ BEGIN
 			AND A.IdAccountGroup = @IdAccountGroup
 			AND R.IdWebsite = @IdWebsite
 			AND R.RoleName = @ChildRole
+
 
 	----------------------------------------------------------------------------------------------------------------------------
 	-- Generate Statistics
@@ -152,6 +157,7 @@ BEGIN
 		END
 	END
 
+
 	IF @IdCampaignType = 1000
 	BEGIN
 		IF @IdAccountGroup = 10
@@ -169,17 +175,11 @@ BEGIN
 			FROM dbo.CampaignEmail a WITH (NOLOCK)
 			INNER JOIN dbo.Campaign b WITH (NOLOCK) ON a.IdCampaign = b.IdCampaign
 			LEFT JOIN dbo.Queue_DripEmail qde WITH (NOLOCK) ON b.IdCampaign = qde.IdCampaign
-			LEFT JOIN @ChildRoles CR ON CR.IdAgent = b.CreatedBy
 			WHERE (
 					(
 						b.CreatedBy = ISNULL(@IdAgent, b.CreatedBy)
-						AND @ChildRole IS NULL
 						)
 					OR qde.AuthenticationToken = @AuthenticationToken
-					OR (
-						@ChildRole IS NOT NULL
-						AND CR.IdAgent IS NOT NULL
-						)
 					)
 				AND b.IdAccountGroup = @IdAccountGroup
 				AND b.IdAccount = @IdAccount
@@ -187,7 +187,7 @@ BEGIN
 				AND qde.IdCampaign <> 0
 			GROUP BY a.IdCampaign
 				,a.ValidationStatus
-				---select * from #T
+				
 		END
 		ELSE
 			INSERT INTO #T (
@@ -221,6 +221,9 @@ BEGIN
 			GROUP BY a.IdCampaign
 				,a.ValidationStatus
 	END
+
+	
+
 
 	----------------------------------------------------------------------------------------------------------------------------
 	-- Listing Search Campaigns
@@ -477,6 +480,7 @@ BEGIN
 		END
 */
 END
+
 GO
 
 GRANT EXEC

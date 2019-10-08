@@ -69,6 +69,11 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		{
 			var applicationUser = Mapper.Map<ApplicationUser>(applicationUserInfo);
 
+			if (applicationUser == null)
+			{
+				return null;
+			}
+
 			applicationUser.UnparsedConfiguration = GetFeatureConfiguration(applicationUser.IdAppUser, applicationUserInfo.FeatureConfiguration, applicationUserInfo.UserFeatures);
 
 			applicationUser.Website = await GetAccountWebsiteInfoAsync(applicationUser.IdAccountGroup, applicationUser.IdAccount);

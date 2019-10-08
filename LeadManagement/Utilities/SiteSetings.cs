@@ -1,11 +1,11 @@
-﻿using System;
+﻿using Gabriels.CRM.Common.Logging;
+using Gabriels.CRM.LeadCore.Utilities;
+using System;
 using System.Collections.Concurrent;
 using System.Data;
 using System.Data.SqlClient;
 using System.Net;
 using System.Web;
-using Gabriels.CRM.Common.Logging;
-using Gabriels.CRM.LeadCore.Utilities;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 
 namespace LeadManagement.Utilities
@@ -73,6 +73,11 @@ namespace LeadManagement.Utilities
 			}
 		}
 
+		public static string GetConfiguration()
+		{
+				return Current.Configuration;
+		}
+
 		public int IdWebsite { get; }
 		public int IdAccount { get; private set; }
 		public int IdAccountGroup { get; private set; }
@@ -84,6 +89,7 @@ namespace LeadManagement.Utilities
 		public string LoginPageLayout { get; private set; }
 		public string FavIconUrl { get; private set; }
 		public string GoogleMapKey { get; private set; }
+		private string Configuration { get; set; }
 
 		private SiteSettings(int idWebsite)
 		{
@@ -143,7 +149,8 @@ namespace LeadManagement.Utilities
 						LoginBackgroundImageUrl = Convert.ToString(websiteDataReader["LoginBackgroundImageUrl"]),
 						LoginPageLayout = Convert.ToString(websiteDataReader["LoginPageLayout"]),
 						FavIconUrl = Convert.ToString(websiteDataReader["FavIconUrl"]),
-						GoogleMapKey = Convert.ToString(websiteDataReader["GoogleMapKey"])
+						GoogleMapKey = Convert.ToString(websiteDataReader["GoogleMapKey"]),
+						Configuration = Convert.ToString(websiteDataReader["Configuration"])
 					};
 				}
 			}
