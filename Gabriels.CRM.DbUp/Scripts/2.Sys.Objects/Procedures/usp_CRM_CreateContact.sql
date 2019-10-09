@@ -136,6 +136,7 @@ BEGIN
 			,@EventName VARCHAR(1000)
 			,@IsDuplicate BIT = 0
 			,@NewIdCompany INT
+			,@IdAccountHierarchy VARCHAR(255)
 
 		IF @IdContactStatus IS NULL
 		BEGIN
@@ -172,6 +173,16 @@ BEGIN
 		SELECT NAME
 			,IdTag
 		FROM @ContactTags
+		UNION
+		SELECT b.Name
+			,b.IdTag
+		FROM Configuration_LeadConversion a
+		Inner Join Configuration_Tags b
+		ON a.IdTag=b.IdTag
+		Where a.IdAccountGroup=@IdAccountGroup
+		AND (a.IdAccount=dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup,@IdAccount) OR a.IdAccount=0)
+
+
 
 		SELECT @MinId = Min(idno)
 			,@MaxId = Max(idno)
@@ -217,6 +228,7 @@ BEGIN
 			AND Active = 1
 
 		SELECT @ClientIdWebsite = idwebsite
+			,@IdAccountHierarchy = AccountHierarchy
 		FROM Cache_ParentAccounts
 		WHERE Idaccountgroup = @IdAccountGroup
 			AND Idaccount = dbo.Udf_crm_getprimaryaccount(@IdAccountGroup, @IdAccount)
@@ -334,6 +346,7 @@ BEGIN
 						,idcompany
 						,IdAppUserConsultant
 						,IdContactStatus
+						,IdAccountHierarchy
 						)
 					VALUES (
 						@IdParentContact
@@ -369,6 +382,7 @@ BEGIN
 						,@IdCompany
 						,@IdAppUserConsultant
 						,@IdContactStatus
+						,@IdAccountHierarchy
 						)
 
 					SET @IdContact = Scope_identity()
@@ -616,7 +630,7 @@ BEGIN
 							,isdoormanrequired
 							,petsallowed
 							,isprimaryresidence
-							,isincomeproperty						
+							,isincomeproperty
 							,iscurrentlyrenting
 							,minceilingheight
 							,maxceilingheight
@@ -645,7 +659,7 @@ BEGIN
 							,@IsDoormanRequired
 							,@PetsAllowed
 							,@IsPrimaryResidence
-							,@IsIncomeProperty							
+							,@IsIncomeProperty
 							,@IsCurrentlyRenting
 							,@MinCeilingHeight
 							,@MaxCeilingHeight
@@ -837,7 +851,7 @@ BEGIN
 						INSERT INTO dbo.lead (
 							idwebsite
 							,idcontact
-							,iduser							
+							,iduser
 							,idleadtype
 							,leadflag
 							,referral
@@ -848,7 +862,7 @@ BEGIN
 							@IdContact
 							,-- IdContact - int 
 							0
-							,-- IdUser - int		
+							,-- IdUser - int 
 							@IdLeadType
 							,-- IdLeadType - int 
 							@LeadFlag
@@ -1177,6 +1191,7 @@ BEGIN
 		SELECT - 1 AS Result;
 	END CATCH
 END
+
 GO
 
 GRANT EXEC

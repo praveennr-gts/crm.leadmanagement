@@ -52,8 +52,10 @@ BEGIN
 			,@IdAppuser_Agent INT = NULL
 			,@AgentName VARCHAR(200)
 			,@IsNewContact BIT = 0
+			,@IdAccountHierarchy VARCHAR(200)
 
 		SELECT @IdWebsite = IdWebsite
+				,@IdAccountHierarchy = AccountHierarchy
 		FROM Cache_ParentAccounts WITH (NOLOCK)
 		WHERE IdAccountGroup = @IdAccountGroup
 			AND IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
@@ -185,6 +187,7 @@ BEGIN
 				,IdCompany
 				,AdditionalInfo
 				,IdContactStatus
+				,IdAccountHierarchy
 				)
 			VALUES (
 				@IdParentContact
@@ -206,6 +209,7 @@ BEGIN
 				,@IdCompany
 				,@Notes
 				,10
+				,@IdAccountHierarchy
 				)
 
 			SET @IdContact = SCOPE_IDENTITY()
@@ -249,7 +253,14 @@ BEGIN
 			INSERT INTO #Tag (TagName)
 			SELECT TagName = a.Value
 			FROM dbo.Split(@Tag, '^') a
-			WHERE ISNULL(a.value, '') <> '';;
+			WHERE ISNULL(a.value, '') <> ''
+			UNION
+			SELECT b.Name
+			FROM Configuration_LeadConversion a
+			Inner Join Configuration_Tags b
+			ON a.IdTag=b.IdTag
+			Where a.IdAccountGroup=@IdAccountGroup
+			AND (a.IdAccount=dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup,@IdAccount) OR a.IdAccount=0);;
 
 			WITH CTE
 			AS (
@@ -413,7 +424,7 @@ BEGIN
 				INSERT INTO dbo.Lead (
 					IdWebsite
 					,IdContact
-					,IdUser					
+					,IdUser
 					,IdLeadType
 					)
 				VALUES (
@@ -422,7 +433,7 @@ BEGIN
 					@IdContact
 					,-- IdContact - int
 					0
-					,-- IdUser - int				
+					,-- IdUser - int
 					40 -- LeadFlag - varchar(max)
 					)
 
@@ -566,6 +577,7 @@ BEGIN
 				,Title
 				,IdCompany
 				,AdditionalInfo
+				,IdContactStatus
 			INTO #TmpContact
 			FROM Contact WITH (NOLOCK)
 			WHERE IdContact = @IdContact
@@ -1069,7 +1081,7 @@ BEGIN
 					INSERT INTO dbo.Lead (
 						IdWebsite
 						,IdContact
-						,IdUser						
+						,IdUser
 						,IdLeadType
 						)
 					VALUES (
@@ -1078,7 +1090,7 @@ BEGIN
 						@IdContact
 						,-- IdContact - int
 						0
-						,-- IdUser - int						
+						,-- IdUser - int
 						40 -- LeadFlag - varchar(max)
 						)
 
@@ -1203,6 +1215,7 @@ BEGIN
 					,a.Title = b.Title
 					,a.IdCompany = b.IdCompany
 					,a.AdditionalInfo = b.AdditionalInfo
+					,a.IdContactStatus = b.IdContactStatus
 				FROM Contact a
 				INNER JOIN #TmpContact b ON a.IdContact = b.IdContact
 				WHERE a.IdContact = @IdContact
