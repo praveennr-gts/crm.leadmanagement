@@ -44,7 +44,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_CreateContact] @IdAgent VARCHAR(50)
 	,@ContactFamilyMembers ContactFamilyMemberTVP readonly
 	,@ContactTypes CONTACTTYPETVP readonly
 	,@Comments NVARCHAR(max) = NULL
-	,@IdLeadStatus INT = NULL
+	,@IdContactStatus INT = NULL
 	,@IdLeadType INT = NULL
 	,@LeadFlag VARCHAR(max) = NULL
 	,@ConvertToLead BIT = 0
@@ -136,11 +136,12 @@ BEGIN
 			,@EventName VARCHAR(1000)
 			,@IsDuplicate BIT = 0
 			,@NewIdCompany INT
+			,@IdAccountHierarchy VARCHAR(255)
 
-		IF @IdLeadStatus IS NULL
+		IF @IdContactStatus IS NULL
 		BEGIN
-			SELECT @IdLeadStatus = IdLeadStatus
-			FROM LeadStatus
+			SELECT @IdContactStatus = IdContactStatus
+			FROM Configuration_ContactStatus
 			WHERE [Name] = 'New'
 		END
 
@@ -174,7 +175,7 @@ BEGIN
 		FROM @ContactTags
 		UNION
 		SELECT b.Name
-			,IdTag
+			,b.IdTag
 		FROM Configuration_LeadConversion a
 		Inner Join Configuration_Tags b
 		ON a.IdTag=b.IdTag
@@ -227,6 +228,7 @@ BEGIN
 			AND Active = 1
 
 		SELECT @ClientIdWebsite = idwebsite
+			,@IdAccountHierarchy = AccountHierarchy
 		FROM Cache_ParentAccounts
 		WHERE Idaccountgroup = @IdAccountGroup
 			AND Idaccount = dbo.Udf_crm_getprimaryaccount(@IdAccountGroup, @IdAccount)
@@ -343,6 +345,8 @@ BEGIN
 						,officelocation
 						,idcompany
 						,IdAppUserConsultant
+						,IdContactStatus
+						,IdAccountHierarchy
 						)
 					VALUES (
 						@IdParentContact
@@ -377,6 +381,8 @@ BEGIN
 						,@OfficeLocation
 						,@IdCompany
 						,@IdAppUserConsultant
+						,@IdContactStatus
+						,@IdAccountHierarchy
 						)
 
 					SET @IdContact = Scope_identity()
@@ -625,7 +631,6 @@ BEGIN
 							,petsallowed
 							,isprimaryresidence
 							,isincomeproperty
-							,idleadstatus
 							,iscurrentlyrenting
 							,minceilingheight
 							,maxceilingheight
@@ -655,7 +660,6 @@ BEGIN
 							,@PetsAllowed
 							,@IsPrimaryResidence
 							,@IsIncomeProperty
-							,@IdLeadStatus
 							,@IsCurrentlyRenting
 							,@MinCeilingHeight
 							,@MaxCeilingHeight
@@ -848,7 +852,6 @@ BEGIN
 							idwebsite
 							,idcontact
 							,iduser
-							,idleadstatus
 							,idleadtype
 							,leadflag
 							,referral
@@ -860,9 +863,6 @@ BEGIN
 							,-- IdContact - int 
 							0
 							,-- IdUser - int 
-							@IdLeadStatus
-							,
-							-- IdLeadStatus - int 
 							@IdLeadType
 							,-- IdLeadType - int 
 							@LeadFlag
