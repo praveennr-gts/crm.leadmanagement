@@ -22,7 +22,7 @@ BEGIN
 		-- GET THE OVERALL DATA BASED LEAD STATUS
 	---------------------------------------------------------------------------------------------------------------------------------	
 	
-	CREATE TABLE #TEMP(IdLead INT, CustomerName VARCHAR(500), [Status] VARCHAR(500), Powering_Affinity INT, Powering_Xcelerate INT, IdLeadStatus INT)
+	CREATE TABLE #TEMP(IdLead INT, CustomerName VARCHAR(500), [Status] VARCHAR(500), Powering_Affinity INT, Powering_Xcelerate INT, IdContactStatus INT)
 	
 	DECLARE @IdWebsite_Status INT = 0 	
 
@@ -33,19 +33,19 @@ BEGIN
 	
 	IF NOT EXISTS (
 		SELECT TOP 1 1
-		FROM dbo.Configuration_LeadStatus WITH (NOLOCK)
+		FROM dbo.Configuration_ContactStatus WITH (NOLOCK)
 		WHERE IdWebsite = @IdWebsite_Status
 		)
 	SET @IdWebsite_Status = 0
 	
-	INSERT INTO #TEMP(IdLead, CustomerName, [Status], Powering_Affinity, Powering_Xcelerate,IdLeadStatus )
-	SELECT DISTINCT B.IdLead, A.Name, C.NAME, 
-	Powering_Affinity, Powering_Xcelerate, C.IdLeadStatus
+	INSERT INTO #TEMP(IdLead, CustomerName, [Status], Powering_Affinity, Powering_Xcelerate,IdContactStatus )
+	SELECT DISTINCT B.IdLead, A.FirstName +' '+A.LastName, C.NAME, 
+	Powering_Affinity, Powering_Xcelerate, C.IdContactStatus
 	FROM CONTACT A	WITH(NOLOCK)
 	INNER JOIN LEAD B WITH(NOLOCK)
 	ON A.IdContact = B.IdContact
-	INNER JOIN Configuration_LeadStatus C WITH(NOLOCK)
-	ON B.IdLeadStatus = C.IdLeadStatus AND C.IdWebsite = @IdWebsite_Status
+	INNER JOIN Configuration_ContactStatus C WITH(NOLOCK)
+	ON A.IdContactStatus = C.IdContactStatus AND C.IdWebsite = @IdWebsite_Status
 	LEFT JOIN LeadActivity D WITH(NOLOCK)
 	ON B.IdLead = D.IdLead
 	LEFT JOIN GTS_CustomerInfo E WITH(NOLOCK)
@@ -57,7 +57,7 @@ BEGIN
 	WHERE A.IdAccountGroup = @IdAccountGroup
 	AND A.IdAccount = @IdAccount
 	AND F.DateCreated BETWEEN @StartDate AND @EndDate AND a.Active = 1 AND F.IdLaunchStatus in(1300,1400)
-	AND B.IdLeadStatus IN(1100,1300,1500,1600) 
+	AND A.IdContactStatus IN(1100,1300,1500,1600) 
 	AND ct.TAG LIKE '%BROKER CUSTOMER%' AND ct.Active=1
 
 	
@@ -70,8 +70,8 @@ BEGIN
 	INSERT INTO #TEMP1(Idlead, IdleadActivity, [STATUS1])
 	SELECT DISTINCT a.IdLead, MAX(D.IdleadActivity), B.NAME
 	FROM #TEMP A	WITH(NOLOCK)
-	INNER JOIN Configuration_LeadStatus B WITH(NOLOCK)
-	ON A.IdLeadStatus = B.IdLeadStatus AND B.IdWebsite = @IdWebsite_Status
+	INNER JOIN Configuration_ContactStatus B WITH(NOLOCK)
+	ON A.IdContactStatus = B.IdContactStatus AND B.IdWebsite = @IdWebsite_Status
 	LEFT JOIN LeadActivity D WITH(NOLOCK)
 	ON A.IdLead = D.IdLead
 	WHERE ActivityType in (2910,2920)

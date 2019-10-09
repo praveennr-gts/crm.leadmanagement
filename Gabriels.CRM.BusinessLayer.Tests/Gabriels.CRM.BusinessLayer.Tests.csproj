@@ -137,7 +137,7 @@
     <Compile Include="Contacts\MetadataMappers\PropertyDescriptionTypeMetadataMapperTest.cs" />
     <Compile Include="Contacts\MetadataMappers\LifestyleMetadataMapperTest.cs" />
     <Compile Include="Contacts\MetadataMappers\LeadTypeMetadataMapperTest.cs" />
-    <Compile Include="Contacts\MetadataMappers\LeadStatusMetadataMapperTest.cs" />
+    <Compile Include="Contacts\MetadataMappers\ContactStatusMetadataMapperTest.cs" />
     <Compile Include="Contacts\MetadataMappers\ContactTypeMetadataMapperTest.cs" />
     <Compile Include="Contacts\MetadataMappers\ContactRelationshipTypeMetadataMapperTest.cs" />
     <Compile Include="Contacts\MetadataMappers\ContactPurchaseTypeMetadataMapperTest.cs" />

@@ -18,14 +18,19 @@ BEGIN
 	DECLARE	@Body VARCHAR(MAX),
 			@FromAddress VARCHAR(4000) = 'Xcelerate CRM <gts.xcelerate@gmail.com>',
 			@ToAddress VARCHAR(4000) = @Email,
-			@CCAddress VARCHAR(4000) = 'praveen@gabriels.net,ragul@gabriels.net,saranraj@gabriels.net,vinoth@gabriels.net',
+			@CCAddress VARCHAR(4000) = 'praveen@gabriels.net,ragul@gabriels.net,ramkumar@gabriels.net,vinoth@gabriels.net',
 			@Subject VARCHAR(200) = 'Referral Lead',
-			@IdAgent VARCHAR(100)
+			@IdAgent VARCHAR(100),
+			@IdWebsite INT = 0 
 	
 	SELECT
 		@IdAgent = CASE WHEN RecordType = 2 THEN IdRecord ELSE NULL END
-	FROM dbo.AppUser
-	WHERE AuthenticationToken = @AuthenticationToken
+		,@IdWebsite = CP.IdWebsite
+	FROM dbo.AppUser A WITH(NOLOCK) INNER JOIN Cache_ParentAccounts CP WITH(NOLOCK) ON A.IdAccountGroup = CP.IdAccountGroup AND A.IdAccount = CP.IdAccount
+	WHERE A.AuthenticationToken = @AuthenticationToken 
+
+	IF NOT EXISTS(SELECT TOP 1 1 FROM Configuration_ContactStatus WHERE IdWebsite = @IdWebsite)
+	SET @IdWebsite = 0
 	
 	
 	SELECT * INTO #TEMP FROM
@@ -35,7 +40,7 @@ BEGIN
 				IdAccountGroup			= c.IdAccountGroup,
 				IdLead					= b.IdLead,
 				IdContact				= b.IdContact,
-				LeadStatus				= f.Name,
+				ContactStatus				= f.Name,
 				LeadType				= e.Name,
 				ContactName				= ISNULL(c.FirstName,'')+' '+ISNULL(c.LastName,''),
 				ContactEmail			= ce.Email,
@@ -60,8 +65,8 @@ BEGIN
 					ON c.IdContact=cp.IdContact and cp.[Primary]=1
 				INNER JOIN dbo.LeadType e
 					ON b.IdLeadType = e.IdLeadType
-				INNER JOIN dbo.LeadStatus f
-					ON b.IdLeadStatus = f.IdLeadStatus
+				INNER JOIN dbo.Configuration_ContactStatus f
+					ON c.IdContactStatus = f.IdContactStatus AND f.IdWebsite = @IdWebsite
 				LEFT JOIN dbo.LeadRecordAssociation LA
 					ON b.IdLead = LA.IdLead 
 				LEFT JOIN dbo.RecordLookup RL

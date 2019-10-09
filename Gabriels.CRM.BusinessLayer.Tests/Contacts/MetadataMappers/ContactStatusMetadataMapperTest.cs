@@ -9,10 +9,10 @@ using NUnit.Framework;
 namespace Gabriels.CRM.BusinessLayer.Tests.Contacts.MetadataMappers
 {
 	[TestFixture]
-	public class LeadStatusMetadataMapperTest
+	public class ContactStatusMetadataMapperTest
 	{
 		private const string testKey = "test";
-		private readonly IEnumerable<LeadStatus> _collection = new List<LeadStatus> { new LeadStatus { Key = testKey } };
+		private readonly IEnumerable<ContactStatus> _collection = new List<ContactStatus> { new ContactStatus { Key = testKey } };
 
 		[Test]
 		public async Task Test_GetMetadataKeyByIdAsync()
@@ -20,10 +20,10 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts.MetadataMappers
 			//Arrange
 			var configurationBL = new Mock<IConfigurationBL>();
 
-			configurationBL.Setup(bl => bl.GetLeadStatusesAsync(It.IsAny<int?>()))
+			configurationBL.Setup(bl => bl.GetContactStatusesAsync(It.IsAny<int?>()))
 				.Returns(Task.FromResult(_collection));
 
-			var mapper = new LeadStatusMetadataMapper(configurationBL.Object);
+			var mapper = new ContactStatusMetadataMapper(configurationBL.Object);
 
 			//Act
 			var result = await mapper.GetMetadataKeyByIdAsync(It.IsAny<int>());
@@ -38,10 +38,10 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts.MetadataMappers
 			//Arrange
 			var configurationBL = new Mock<IConfigurationBL>();
 
-			configurationBL.Setup(bl => bl.GetLeadStatusesAsync(It.IsAny<int?>()))
+			configurationBL.Setup(bl => bl.GetContactStatusesAsync(It.IsAny<int?>()))
 				.Returns(Task.FromResult(_collection));
 
-			var mapper = new LeadStatusMetadataMapper(configurationBL.Object);
+			var mapper = new ContactStatusMetadataMapper(configurationBL.Object);
 
 			//Act
 			var result = await mapper.GetMetadataKeysByIdsAsync(new List<int> { It.IsAny<int>() });
@@ -56,10 +56,10 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts.MetadataMappers
 			//Arrange
 			var configurationBL = new Mock<IConfigurationBL>();
 
-			configurationBL.Setup(bl => bl.GetLeadStatusesAsync(It.IsAny<int?>()))
+			configurationBL.Setup(bl => bl.GetContactStatusesAsync(It.IsAny<int?>()))
 				.Returns(Task.FromResult(_collection));
 
-			var mapper = new LeadStatusMetadataMapper(configurationBL.Object);
+			var mapper = new ContactStatusMetadataMapper(configurationBL.Object);
 
 			//Act
 			var result = await mapper.GetRecordByMetadataKeyAsync(testKey);
@@ -74,10 +74,10 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts.MetadataMappers
 			//Arrange
 			var configurationBL = new Mock<IConfigurationBL>();
 
-			configurationBL.Setup(bl => bl.GetLeadStatusesAsync(It.IsAny<int?>()))
+			configurationBL.Setup(bl => bl.GetContactStatusesAsync(It.IsAny<int?>()))
 				.Returns(Task.FromResult(_collection));
 
-			var mapper = new LeadStatusMetadataMapper(configurationBL.Object);
+			var mapper = new ContactStatusMetadataMapper(configurationBL.Object);
 
 			//Act
 			var result = await mapper.GetRecordsByMetadataKeysAsync(new List<string> { testKey });

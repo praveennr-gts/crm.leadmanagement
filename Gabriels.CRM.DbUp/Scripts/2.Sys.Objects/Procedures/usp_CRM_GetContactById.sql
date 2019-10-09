@@ -31,6 +31,7 @@ BEGIN
 		,@AuthenticationToken VARCHAR(500) = NULL
 		,@ChildRole VARCHAR(255) = NULL
 		,@IsShared BIT=0
+		,@IdWebsite_Status INT = 0
 
 	SELECT @Idlead = IdLead
 	FROM Lead WITH (NOLOCK)
@@ -62,7 +63,14 @@ BEGIN
 	SELECT @IdWebsite = IdWebsite
 	FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
-		AND IdAccount = @IdAccount
+		AND IdAccount = @IdAccount		
+	
+	IF EXISTS (
+			SELECT TOP 1 1
+			FROM dbo.Configuration_ContactStatus WITH (NOLOCK)
+			WHERE IdWebsite = @IdWebsite
+			)
+		SET @IdWebsite_Status = @IdWebsite
 
 	IF (
 			(@IsAdminMode = 0)
@@ -181,7 +189,7 @@ BEGIN
 			,DateCreated = a.DateCreated
 			,Active = a.Active
 			,IdLead = COALESCE(d.IdLead, e.IdLead, - 1)
-			,IdLeadStatus = d.IdLeadStatus
+			,IdContactStatus = a.IdContactStatus
 			,SubscribedToEmails =  a.SubscribedToEmails
 			,(
 				SELECT (
@@ -230,8 +238,7 @@ BEGIN
 				ELSE 0
 				END
 			,IdUser = d.IdUser
-			,IdLeadStatus = d.IdLeadStatus
-			,LeadStatusName = s.NAME
+			,IdContactStatus = a.IdContactStatus			
 			,IdLeadType = d.IdLeadType
 			,LeadRoutingVerificationCode = ISNULL(CASE 
 					WHEN @IdAgent IS NULL
@@ -246,13 +253,10 @@ BEGIN
 			,d.DateAssigned
 		FROM dbo.Contact a WITH (NOLOCK)
 		LEFT JOIN dbo.Contact c WITH (NOLOCK) ON a.IdParentContact = c.IdContact
-		LEFT JOIN dbo.Lead d WITH (NOLOCK) ON a.IdContact = d.IdContact
-		--AND d.IdLeadStatus > 0
-		LEFT JOIN dbo.LeadStatus s WITH (NOLOCK) ON d.IdLeadStatus = s.IdLeadStatus
+		LEFT JOIN dbo.Lead d WITH (NOLOCK) ON a.IdContact = d.IdContact		
 		LEFT JOIN dbo.Process_LeadRouting p WITH (NOLOCK) ON @IsAdminMode = 0
 			AND d.IdLead = p.IdLead
-		LEFT JOIN dbo.Lead e WITH (NOLOCK) ON c.IdContact = e.IdContact
-		--AND e.IdLeadStatus > 0
+		LEFT JOIN dbo.Lead e WITH (NOLOCK) ON c.IdContact = e.IdContact	
 		LEFT JOIN ContactPurchaseType cpt WITH (NOLOCK) ON a.IdPurchaseType = cpt.IdPurchaseType
 		LEFT JOIN ContactEmails cee WITH (NOLOCK) ON a.IdContact = cee.Idcontact
 			AND cee.[Primary] = 1
@@ -300,8 +304,8 @@ BEGIN
 					AND a.IdAccountGroup = @IdAccountGroup
 					AND (
 						a.IdAgent = ISNULL(@IdAgent, a.IdAgent)
-						OR d.IdLeadStatus >= 1000
-						OR e.IdLeadStatus >= 1000
+						OR a.IdContactStatus >= 1000
+						OR c.IdContactStatus >= 1000
 						OR (
 							LEN(@RoutingAgents) > 0
 							AND ',' + @RoutingAgents + ',' LIKE '%,' + @IdAgent + ',%'
@@ -398,8 +402,7 @@ BEGIN
 		,IsDoormanRequired
 		,PetsAllowed
 		,IsPrimaryResidence
-		,IsIncomeProperty
-		,c.IdLeadStatus
+		,IsIncomeProperty		
 		,IsCurrentlyRenting
 		,MinCeilingHeight
 		,MaxCeilingHeight
@@ -419,7 +422,7 @@ BEGIN
 		,IdPropertyPurpose
 		,dbo.[udf_CRM_GetContactBuyersRank](c.IdContact, NULL) AS 'Rank'
 	FROM ContactPreference c WITH (NOLOCK)
-	LEFT JOIN dbo.LeadStatus s WITH (NOLOCK) ON c.IdLevelOfInterest = s.IdLeadStatus
+	LEFT JOIN dbo.Configuration_ContactStatus s WITH (NOLOCK) ON c.IdLevelOfInterest = s.IdContactStatus AND s.IdWebsite = @IdWebsite_Status
 	WHERE Idcontact = @IdContact
 	ORDER BY LevelOfInterest
 
@@ -547,8 +550,7 @@ BEGIN
 	  MAX(ExternalSyncId)
 	  FOR SyncProviderType IN ([1], [2], [3])
 	) PIV;
-	END
-	
+	END	
 	GO
 
 GRANT EXEC

@@ -17,12 +17,12 @@ CREATE PROCEDURE [dbo].[usp_Report_GetLastestLeadCount] @IdAccount INT = NULL
 AS
 BEGIN
 	DECLARE @NumDataPoint INT
-		,@IdLeadStatus INT = 0
+		,@IdContactStatus INT = 0
 
 	SET @NumDataPoint = 10;
 
-	SELECT @IdLeadStatus = IdLeadStatus
-	FROM Configuration_LeadStatus WITH(NOLOCK)
+	SELECT @IdContactStatus = IdContactStatus
+	FROM Configuration_ContactStatus WITH(NOLOCK)
 	WHERE [Key] = @LeadSatusKey
 
 	IF @TimeUnit = 0
@@ -58,7 +58,7 @@ BEGIN
 						OR @IdAccount = 0
 						)
 					AND IdAccountGroup = @IdAccountGroup
-					AND ((IdLeadStatus=@IdLeadstatus) OR (@IdLeadstatus=0 AND IdLeadStatus>@IdLeadstatus))
+					AND ((IdContactStatus=@IdContactStatus) OR (@IdContactStatus=0 AND IdContactStatus>@IdContactStatus))
 					AND DateCreated > DATEADD(DAY, - @NumDataPoint, GETDATE())
 					AND ct.Active=1
 				) a
@@ -106,7 +106,7 @@ BEGIN
 						OR @IdAccount = 0
 						)
 					AND IdAccountGroup = @IdAccountGroup
-					AND ((IdLeadStatus=@IdLeadstatus) OR (@IdLeadstatus=0 AND IdLeadStatus>@IdLeadstatus))
+					AND ((IdContactStatus=@IdContactStatus) OR (@IdContactStatus=0 AND IdContactStatus>@IdContactStatus))
 					AND DateCreated > DATEADD(WEEK, - (@NumDataPoint - 1), @FirstDayOfWeek)
 					AND ct.Active=1
 				) a
@@ -154,7 +154,7 @@ BEGIN
 						OR @IdAccount = 0
 						)
 					AND IdAccountGroup = @IdAccountGroup
-					AND ((IdLeadStatus=@IdLeadstatus) OR (@IdLeadstatus=0 AND IdLeadStatus>@IdLeadstatus))
+					AND ((IdContactStatus=@IdContactStatus) OR (@IdContactStatus=0 AND IdContactStatus>@IdContactStatus))
 					AND DateCreated > DATEADD(MONTH, - (@NumDataPoint - 1), @FirstDayOfMonth)
 					AND ct.Active=1
 				) a

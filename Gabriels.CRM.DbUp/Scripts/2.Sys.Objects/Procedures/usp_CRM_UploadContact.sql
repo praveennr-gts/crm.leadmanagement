@@ -184,6 +184,7 @@ BEGIN
 				,Title
 				,IdCompany
 				,AdditionalInfo
+				,IdContactStatus
 				)
 			VALUES (
 				@IdParentContact
@@ -204,6 +205,7 @@ BEGIN
 				,@Title
 				,@IdCompany
 				,@Notes
+				,10
 				)
 
 			SET @IdContact = SCOPE_IDENTITY()
@@ -411,8 +413,7 @@ BEGIN
 				INSERT INTO dbo.Lead (
 					IdWebsite
 					,IdContact
-					,IdUser
-					,IdLeadStatus
+					,IdUser					
 					,IdLeadType
 					)
 				VALUES (
@@ -421,9 +422,7 @@ BEGIN
 					@IdContact
 					,-- IdContact - int
 					0
-					,-- IdUser - int
-					10
-					,-- IdLeadStatus - int
+					,-- IdUser - int				
 					40 -- LeadFlag - varchar(max)
 					)
 
@@ -1070,8 +1069,7 @@ BEGIN
 					INSERT INTO dbo.Lead (
 						IdWebsite
 						,IdContact
-						,IdUser
-						,IdLeadStatus
+						,IdUser						
 						,IdLeadType
 						)
 					VALUES (
@@ -1080,9 +1078,7 @@ BEGIN
 						@IdContact
 						,-- IdContact - int
 						0
-						,-- IdUser - int
-						10
-						,-- IdLeadStatus - int
+						,-- IdUser - int						
 						40 -- LeadFlag - varchar(max)
 						)
 

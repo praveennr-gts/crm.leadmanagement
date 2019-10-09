@@ -19,7 +19,7 @@ BEGIN
 
 	IF EXISTS (
 			SELECT TOP 1 1
-			FROM dbo.Configuration_LeadStatus WITH (NOLOCK)
+			FROM dbo.Configuration_ContactStatus WITH (NOLOCK)
 			WHERE IdWebsite = @IdWebsite
 			)
 		SET @IdWebsite_Status = @IdWebsite
@@ -68,7 +68,7 @@ BEGIN
 	INNER JOIN Cache_ParentAccounts c WITH (NOLOCK) ON a.IdAccountGroup = c.IdAccountGroup
 		AND a.IdAccount = c.IdAccount
 	---AND c.IdWebsite = @IdWebsite
-	INNER JOIN dbo.Configuration_LeadStatus d WITH (NOLOCK) ON b.IdLeadStatus = d.IdLeadStatus
+	INNER JOIN dbo.Configuration_ContactStatus d WITH (NOLOCK) ON a.IdContactStatus = d.IdContactStatus
 		AND d.IdWebsite = @IdWebsite_Status
 	INNER JOIN #RuleStauses e ON d.[Key] = e.StatusName
 	WHERE a.Active = 1

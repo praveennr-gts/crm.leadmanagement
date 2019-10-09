@@ -120,7 +120,7 @@ BEGIN
 				BEGIN
 					SELECT DISTINCT
 						a.IdContact,
-						IdLead = COALESCE(c.IdLead, d.IdLead, 0),
+						IdLead = COALESCE(c.IdLead, L.IdLead, 0),
 						ISNULL(b.FirstName,'')+' '+ISNULL(b.LastName,'') as Name,
 						ce.Email,
 						cp.Phone,
@@ -131,9 +131,10 @@ BEGIN
 						LEFT JOIN dbo.Contact b
 							ON a.IdContact = b.IdContact AND (b.IdAccount = @IdAccount OR @IdAccount = 0) AND b.IdAccountGroup = @IdAccountGroup
 						LEFT JOIN dbo.Lead c
-							ON b.IdContact = c.IdContact AND c.IdLeadStatus > 0
-						LEFT JOIN dbo.Lead d
-							ON b.IdParentContact = d.IdContact AND d.IdLeadStatus > 0 AND b.IdParentContact<>0
+							ON b.IdContact = c.IdContact AND b.IdContactStatus > 0
+						LEFT JOIN dbo.Contact d
+							ON b.IdParentContact = d.IdContact AND d.IdContactStatus > 0 AND b.IdParentContact<>0
+						LEFT JOIN dbo.Lead L ON d.IdContact = L.IdContact
 						LEFT JOIN ContactEmails ce
 							ON b.IdContact=ce.IdContact and ce.[Primary] =1
 						LEFT JOIN ContactPhones cp
