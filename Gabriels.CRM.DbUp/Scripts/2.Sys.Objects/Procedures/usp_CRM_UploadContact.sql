@@ -184,7 +184,6 @@ BEGIN
 				,Title
 				,IdCompany
 				,AdditionalInfo
-				,IdContactStatus
 				)
 			VALUES (
 				@IdParentContact
@@ -205,7 +204,6 @@ BEGIN
 				,@Title
 				,@IdCompany
 				,@Notes
-				,10
 				)
 
 			SET @IdContact = SCOPE_IDENTITY()
@@ -249,7 +247,14 @@ BEGIN
 			INSERT INTO #Tag (TagName)
 			SELECT TagName = a.Value
 			FROM dbo.Split(@Tag, '^') a
-			WHERE ISNULL(a.value, '') <> '';;
+			WHERE ISNULL(a.value, '') <> ''
+			UNION
+			SELECT b.Name
+			FROM Configuration_LeadConversion a
+			Inner Join Configuration_Tags b
+			ON a.IdTag=b.IdTag
+			Where a.IdAccountGroup=@IdAccountGroup
+			AND (a.IdAccount=dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup,@IdAccount) OR a.IdAccount=0);;
 
 			WITH CTE
 			AS (
@@ -413,7 +418,8 @@ BEGIN
 				INSERT INTO dbo.Lead (
 					IdWebsite
 					,IdContact
-					,IdUser					
+					,IdUser
+					,IdLeadStatus
 					,IdLeadType
 					)
 				VALUES (
@@ -422,7 +428,9 @@ BEGIN
 					@IdContact
 					,-- IdContact - int
 					0
-					,-- IdUser - int				
+					,-- IdUser - int
+					10
+					,-- IdLeadStatus - int
 					40 -- LeadFlag - varchar(max)
 					)
 
@@ -1069,7 +1077,8 @@ BEGIN
 					INSERT INTO dbo.Lead (
 						IdWebsite
 						,IdContact
-						,IdUser						
+						,IdUser
+						,IdLeadStatus
 						,IdLeadType
 						)
 					VALUES (
@@ -1078,7 +1087,9 @@ BEGIN
 						@IdContact
 						,-- IdContact - int
 						0
-						,-- IdUser - int						
+						,-- IdUser - int
+						10
+						,-- IdLeadStatus - int
 						40 -- LeadFlag - varchar(max)
 						)
 
