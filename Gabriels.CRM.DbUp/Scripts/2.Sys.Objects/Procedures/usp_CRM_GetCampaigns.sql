@@ -283,7 +283,7 @@ BEGIN
 				OR @IdAccount = 0
 				)
 			AND ct.IdAccountGroup = @IdAccountGroup
-			AND b.IdLeadStatus > 0
+			AND ct.IdContactStatus > 0
 			AND a.IdCampaignType = @IdCampaignType
 		ORDER BY a.DateCreated DESC
 	END
@@ -431,7 +431,7 @@ BEGIN
 				OR @IdAccount = 0
 				)
 			AND c.IdAccountGroup = @IdAccountGroup
-			AND b.IdLeadStatus > 0
+			AND c.IdContactStatus > 0
 			AND a.IdCampaignType = @IdCampaignType
 			AND (
 				a.Active = 'Y'
@@ -485,4 +485,4 @@ GO
 
 GRANT EXEC
 	ON [dbo].usp_CRM_GetCampaigns
-	TO [crm]
+	TO [crm]	

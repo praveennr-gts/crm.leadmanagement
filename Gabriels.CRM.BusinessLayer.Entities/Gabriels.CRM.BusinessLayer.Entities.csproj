@@ -107,7 +107,7 @@
     <Compile Include="Contacts\FieldValidator.cs" />
     <Compile Include="Contacts\LaunchStatus.cs" />
     <Compile Include="Contacts\LandlordPreference.cs" />
-    <Compile Include="Contacts\LeadStatus.cs" />
+    <Compile Include="Contacts\ContactStatus.cs" />
     <Compile Include="Contacts\LeadSuggestResult.cs" />
     <Compile Include="Contacts\LeadType.cs" />
     <Compile Include="Contacts\RenterPreference.cs" />

@@ -67,7 +67,7 @@ BEGIN
 		,@ParamString NVARCHAR(MAX)
 		,@IdAdminUser VARCHAR(50)
 		,@EnableRouting CHAR(1) = 'N'
-		,@IdLeadStatus INT = 10
+		,@IdContactStatus INT = 10
 		,@IdContactGroup INT = 0
 		,@IdAgentTeam VARCHAR(100) = NULL
 		,-----Holds the matching team
@@ -583,13 +583,13 @@ BEGIN
 		---J.J. Elek Lead Status change for directly contacted agent
 		IF @IdWebsite = 504
 			AND @RecordType = 2
-			SET @IdLeadStatus = 40
+			SET @IdContactStatus = 40
 
 		--------------------------------------------
 		---Set United Kingdom Sotheby's International Realty default lead status to searching
 		IF @IdAccountGroup = 10
 			AND @PrimaryAccount = 691
-			SET @IdLeadStatus = 600
+			SET @IdContactStatus = 600
 
 		------------------------------------------------------------
 		--Assigning Contact Group as Lead for Terrace SIR
@@ -786,8 +786,7 @@ BEGIN
 							ELSE ct.IdAgent
 							END
 						), '')
-				AND ct.Active = 1
-				AND a.IdLeadStatus <> - 10
+				AND ct.Active = 1				
 			ORDER BY a.IdLead DESC
 		END
 
@@ -937,6 +936,7 @@ BEGIN
 				,DateCreated
 				,Active
 				,ExtraInfo --,Tag
+				,IdContactStatus
 				)
 			VALUES (
 				COALESCE(@ContactIdAgent, '')
@@ -957,6 +957,7 @@ BEGIN
 					END
 				,1
 				,@ExtraInfo
+				,@IdContactStatus
 				)
 
 			--ISNULL(@Tag,'')
@@ -1056,8 +1057,7 @@ BEGIN
 			INSERT INTO dbo.Lead (
 				IdWebsite
 				,IdContact
-				,IdUser
-				,IdLeadStatus
+				,IdUser				
 				,IdLeadType
 				,LeadFlag
 				)
@@ -1066,9 +1066,7 @@ BEGIN
 				,-- IdWebsite - int
 				@IdContact
 				,@IdUser
-				,-- IdUser - int
-				@IdLeadStatus
-				,-- New Lead/Warm Lead JJ Elek
+				,-- IdUser - int		
 				@IdLeadType
 				,-- Web Lead
 				@LeadFlag

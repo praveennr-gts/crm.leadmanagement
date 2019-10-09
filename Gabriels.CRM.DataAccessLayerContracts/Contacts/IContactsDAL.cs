@@ -51,7 +51,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 		bool orderAscending,
 		IEnumerable<string> contactTypeKeys,
 		IEnumerable<string> excludedContactTypeKeys,
-		IEnumerable<string> leadStatusKeys,
+		IEnumerable<string> contactStatuses,
 		IEnumerable<string> leadTypeKeys,
 		string leadFlag,
 		IEnumerable<int> idAppUserConsultants,
@@ -86,7 +86,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 														int? size,
 														string orderBy,
 														bool orderAscending,
-														string leadStatus);
+														string contactStatus);
 
 		Task<Tuple<IEnumerable<ContactESInfo>, int>> SearchContactsByFields(
 														int idAccountGroup,

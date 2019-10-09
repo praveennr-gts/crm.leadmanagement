@@ -46,7 +46,7 @@ BEGIN
 	WHERE ct.IdAgent = ISNULL(@IdAgent, ct.IdAgent)
 		AND (ct.IdAccount = @IdAccount OR @IdAccount =0 )
 		AND ct.IdAccountGroup = @IdAccountGroup
-		AND b.IdLeadStatus > 0
+		AND ct.IdContactStatus > 0
 		AND 1=CASE WHEN ct.IdAccountGroup=10 AND ct.IdAccount=874 AND ISNULL(@IdAgent,'')='' AND ISNULL(b.LeadFlag,'')<>'Company Lead' THEN 0
 							ELSE 1 END
 		AND 1=CASE WHEN @IdAccountGroup=530 AND ISNULL(@IdAgent,'')='' AND CONVERT(Date, a.DateCreated) <= CONVERT(Date,GETDATE()-7)  THEN 0 

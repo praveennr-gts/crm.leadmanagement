@@ -59,7 +59,7 @@ namespace LeadManagement.Includes.ajax
 							//TODO: should we modify here as well to load the data by team - that requires changes from Brians side
 							List<KeyValuePair<string, int>> latestLeadCount =
 								LeadController.GetLatestLeadCount(ActionParameters.GetInt("mode"),
-									ActionParameters.GetString("IdAgent"), ActionParameters.GetString("LeadStatusKey"));
+									ActionParameters.GetString("IdAgent"));
 							actionResult = new ProcessActionResult
 							{
 								Status = true,
@@ -95,9 +95,9 @@ namespace LeadManagement.Includes.ajax
 						{
 							int timeUnit = ActionParameters.GetInt("TimeUnit");
 							string idTeam = ActionParameters.GetString("IdTeam");
-							int idLeadStatus = ActionParameters.GetInt("IdLeadStatus");
+							int idContactStatus = ActionParameters.GetInt("IdContactStatus");
 							List<ActivitySummary> summary = LeadController.GetAgentActivitySummary(timeUnit, idTeam,
-								idLeadStatus);
+								idContactStatus);
 							actionResult = new ProcessActionResult { Status = true, Data = new { activitySummary = summary } };
 							returnValue = LeadManagementHelper.Serialize(actionResult);
 							break;
@@ -156,20 +156,20 @@ namespace LeadManagement.Includes.ajax
 
 					#endregion
 
-					#region GetLeadStatusCount
+					#region GetContactStatusCount
 
-					case PageAction.GetLeadStatusCount:
+					case PageAction.GetContactStatusCount:
 						{
 							//TODO: should we modify here as well to load the data by team - that requires changes from Brians side
-							List<KeyValuePair<string, int>> leadStatusCount =
-								LeadController.GetLeadStatusCount(ActionParameters.GetString("IdAgent"));
-							var result = leadStatusCount.Select(Kvp => new
+							List<KeyValuePair<string, int>> contactStatusCount =
+								LeadController.GetContactStatusCount(ActionParameters.GetString("IdAgent"));
+							var result = contactStatusCount.Select(Kvp => new
 							{
 								name = Kvp.Key,
 								count = Kvp.Value
 							}).ToList();
 							actionResult = new ProcessActionResult
-							{ Status = true, Data = new { leadStatusCount = result.ToArray() } };
+							{ Status = true, Data = new { contactStatusCount = result.ToArray() } };
 							returnValue = LeadManagementHelper.Serialize(actionResult);
 							break;
 						}

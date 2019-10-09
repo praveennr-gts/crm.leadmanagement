@@ -112,7 +112,7 @@ INSERT INTO @IdTagGroupsTable
 			AND  
 				(1 = 0
 					OR (LEN(@IdContacts) > 0 AND a.IdContact IN (SELECT IdContact FROM @IdContactsTable))
-					OR (LEN(@IdStatusGroups) > 0 AND l.IdLeadStatus IN (SELECT IdStatusGroup FROM @IdStatusGroupsTable))
+					OR (LEN(@IdStatusGroups) > 0 AND a.IdContactStatus IN (SELECT IdStatusGroup FROM @IdStatusGroupsTable))
 					OR (LEN(@IdLeadTypeGroups) > 0 AND l.IdLeadType IN (SELECT IdLeadTypeGroup FROM @IdLeadTypeGroupsTable))
 					OR (LEN(@IdTagGroups) > 0 AND t.IdTag IN (SELECT IdTagGroup FROM @IdTagGroupsTable))
 				)

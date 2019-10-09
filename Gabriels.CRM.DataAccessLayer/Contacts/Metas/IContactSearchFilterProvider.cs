@@ -36,7 +36,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 
 		QueryContainer GetContactsTypesFilter(IEnumerable<string> contactTypes, bool exclude = false);
 
-		QueryContainer GetLeadStatusesFilter(IEnumerable<string> leadStatuses);
+		QueryContainer GetContactStatusesFilter(IEnumerable<string> contactStatuses);
 
 		QueryContainer GetLeadTypesFilter(IEnumerable<string> leadTypes);
 

@@ -121,6 +121,7 @@ BEGIN
 			,LastName
 			,DateCreated
 			,Active
+			,IdContactStatus
 			)
 		SELECT CASE 
 				WHEN @IdWebsite = 479
@@ -137,6 +138,7 @@ BEGIN
 			,-- Name - nvarchar(100)
 			GETDATE()
 			,1
+			,10
 
 		SET @IdContact = SCOPE_IDENTITY()
 
@@ -233,8 +235,7 @@ BEGIN
 		INSERT INTO dbo.Lead (
 			IdWebsite
 			,IdContact
-			,IdUser
-			,IdLeadStatus
+			,IdUser			
 			,IdLeadType
 			)
 		VALUES (
@@ -242,10 +243,8 @@ BEGIN
 			,-- IdWebsite - int
 			@IdContact
 			,@IdUser
-			,-- IdUser - int					  
-			10
-			,-- New Lead
-			1110 -- Portfolio Lead
+			-- IdUser - int
+			,1110 -- Portfolio Lead
 			)
 
 		SET @IdLead = SCOPE_IDENTITY()

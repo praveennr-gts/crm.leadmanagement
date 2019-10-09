@@ -19,7 +19,7 @@ namespace Gabriels.CRM.LeadManagement
 		private static readonly Dictionary<string, Type> MultiSelectParameters = new Dictionary<string, Type>
 		{
 			{ "IdAgent", typeof(StringValue)},
-			{ "IdLeadStatus",  typeof(IntValue)},
+			{ "IdContactStatus",  typeof(IntValue)},
 			{ "IdContactType",  typeof(IntValue)},
 			{ "IdLeadType", typeof(IntValue)} 
 		};

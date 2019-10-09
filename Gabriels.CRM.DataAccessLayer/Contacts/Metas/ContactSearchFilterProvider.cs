@@ -233,12 +233,12 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 			return null;
 		}
 
-		public QueryContainer GetLeadStatusesFilter(IEnumerable<string> leadStatuses)
+		public QueryContainer GetContactStatusesFilter(IEnumerable<string> contactStatuses)
 		{
-			if (!leadStatuses.IsNullOrEmpty())
+			if (!contactStatuses.IsNullOrEmpty())
 			{
 				return
-					new QueryContainerDescriptor<ContactESInfo>().Terms(term => term.Field(field => field.Lead.Status).Terms(leadStatuses));
+					new QueryContainerDescriptor<ContactESInfo>().Terms(term => term.Field(field => field.ContactStatus).Terms(contactStatuses));
 			}
 
 			return null;

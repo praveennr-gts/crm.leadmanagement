@@ -45,15 +45,6 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 					Order = sortOrder
 				});
 			}
-			else if (string.Equals(orderBy, "LeadStatusName", StringComparison.CurrentCultureIgnoreCase))
-			{
-				sortFields.Add(new SortField
-				{
-					Field = new Field((Expression<Func<ContactESInfo, object>>)(item => item.Lead.Status)),
-					NestedPath = new Field((Expression<Func<ContactESInfo, object>>)(item => item.Lead)),
-					Order = sortOrder
-				});
-			}
 			else if (string.Equals(orderBy, "LastActive", StringComparison.CurrentCultureIgnoreCase))
 			{
 				sortFields.Add(new SortField

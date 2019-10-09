@@ -19,7 +19,7 @@ CREATE PROCEDURE [dbo].[usp_GetETeamReferralReport] @IdAccountGroup INT
 	,@IdPropertyType INT = NULL
 	,@Country VARCHAR(100) = NULL
 	,@HasDeals BIT = 0
-	,@IdLeadStatus IntTVP ReadOnly
+	,@IdContactStatus IntTVP ReadOnly
 	,@StartDate DATETIME = NULL
 	,@EndDate DATETIME = NULL
 	,@IdAppUserCityRealtyMember INT = NULL
@@ -55,7 +55,7 @@ BEGIN
 	
 	IF NOT EXISTS (
 		SELECT TOP 1 1
-		FROM dbo.Configuration_LeadStatus WITH (NOLOCK)
+		FROM dbo.Configuration_ContactStatus WITH (NOLOCK)
 		WHERE IdWebsite = @IdWebsite_Status
 		)
 	SET @IdWebsite_Status = 0
@@ -102,7 +102,7 @@ BEGIN
 	FROM Contact a WITH (NOLOCK)	
 	LEFT JOIN dbo.ContactPreference cp WITH (NOLOCK) ON a.IdContact = cp.idcontact
 	INNER JOIN dbo.Lead l WITH (NOLOCK) ON a.IdContact = l.IdContact
-	INNER JOIN dbo.Configuration_LeadStatus ls WITH (NOLOCK) ON l.IdLeadStatus = ls.IdLeadStatus AND ls.IdWebsite = @IdWebsite_Status
+	INNER JOIN dbo.Configuration_ContactStatus ls WITH (NOLOCK) ON a.IdContactStatus = ls.IdContactStatus AND ls.IdWebsite = @IdWebsite_Status
 	INNER JOIN dbo.LeadType lt WITH (NOLOCK) ON l.IdLeadType = lt.IdLeadType
 	LEFT JOIN dbo.Cache_Agent caa WITH (NOLOCK) ON a.IdAgent = caa.IdAgent
 	LEFT JOIN dbo.Cache_ParentAccounts cpa WITH (NOLOCK) ON caa.IdAccountGroup = cpa.IdAccountGroup
@@ -120,7 +120,7 @@ BEGIN
 		AND (lt.IdLeadType IN(Select Value  From  @IdLeadType) OR NOT EXISTS(Select 1 From @IdLeadType))
 		AND ISNULL(a.IdAppUserConsultant, '') = ISNULL(@IdAppUserETeamMember, ISNULL(a.IdAppUserConsultant, ''))
 		AND (cte.IdContactType IN(Select Value  From  @IdContactType) OR NOT EXISTS(Select 1 From @IdContactType))
-		AND (ls.IdLeadStatus IN(Select Value  From  @IdLeadStatus) OR NOT EXISTS(Select 1 From @IdLeadStatus))
+		AND (ls.IdContactStatus IN(Select Value  From  @IdContactStatus) OR NOT EXISTS(Select 1 From @IdContactStatus))
 		AND (
 			@HasDeals = 0
 			OR (

@@ -49,7 +49,7 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 		public Entities.Configuration.Configuration GetConfiguration(string configuration = "{}",
 			JToken leadType = null,
 			JToken leadFlag = null,
-			JToken leadStatus = null,
+			JToken contactStatus = null,
 			JToken templates = null,
 			JToken views = null,
 			int idAccountGroup = -1, int idAccount = -1)
@@ -62,7 +62,7 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 			{
 				configurationJson.Add("leadType", leadType);
 				configurationJson.Add("leadFlag", leadFlag);
-				configurationJson.Add("leadStatus", leadStatus);
+				configurationJson.Add("contactStatus", contactStatus);
 			}
 
 			// add website custom templates if they exist
@@ -173,11 +173,11 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 			return Mapper.Map<IEnumerable<ContactPurchaseType>>(result);
 		}
 
-		public async Task<IEnumerable<LeadStatus>> GetLeadStatusesAsync(int? idAppUser = null)
+		public async Task<IEnumerable<ContactStatus>> GetContactStatusesAsync(int? idAppUser = null)
 		{
-			var result = await _configurationDAL.GetLeadStatusesAsync(idAppUser);
+			var result = await _configurationDAL.GetContactStatusesAsync(idAppUser);
 
-			return Mapper.Map<IEnumerable<LeadStatus>>(result);
+			return Mapper.Map<IEnumerable<ContactStatus>>(result);
 		}
 
 		public async Task<IEnumerable<LeadType>> GetLeadTypesAsync(int? idAccountGroup = null, int? idAccount = null)

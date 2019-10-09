@@ -138,7 +138,7 @@
     <Compile Include="Contacts\ExternalSyncInfo.cs" />
     <Compile Include="Contacts\LandlordPreferenceInfo.cs" />
     <Compile Include="Contacts\LeadTypeInfo.cs" />
-    <Compile Include="Contacts\LeadStatusInfo.cs" />
+    <Compile Include="Contacts\ContactStatusInfo.cs" />
     <Compile Include="Contacts\ContactPurchaseTypeInfo.cs" />
     <Compile Include="Contacts\RenterPreferenceInfo.cs" />
     <Compile Include="Contacts\SecondaryOwnerInfo.cs" />

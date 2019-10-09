@@ -61,7 +61,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			bool orderAscending = true,
 			IEnumerable<ContactType> contactTypes = null,
 			IEnumerable<ContactType> excludedContactTypes = null,
-			IEnumerable<IntValue> leadStatuses = null,
+			IEnumerable<IntValue> contactStatuses = null,
 			IEnumerable<IntValue> leadTypes = null,
 			string leadFlag = null,
 			int? idAppUserConsultant = null)
@@ -114,8 +114,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 				? await _metadataMapperFactory.ContactTypeMetadataMapper.GetMetadataKeysByIdsAsync(excludedContactTypes.ToList().ConvertAll(item => item.IdContactType))
 				: Enumerable.Empty<string>();
 
-			var leadStatusKeys = leadStatuses != null
-				? await _metadataMapperFactory.LeadStatusMetadataMapper.GetMetadataKeysByIdsAsync(leadStatuses.ToList().ConvertAll(item => item.Value))
+			var contactStatusesKeys = contactStatuses != null
+				? await _metadataMapperFactory.ContactStatusMetadataMapper.GetMetadataKeysByIdsAsync(contactStatuses.ToList().ConvertAll(item => item.Value))
 				: Enumerable.Empty<string>();
 
 			var leadTypeKeys = leadTypes != null
@@ -129,7 +129,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			var contacts = await _contactsDAL.SearchContactsAsync(enableAgentContactGroup, user.IdAppUser, user.IdAccountGroup, user.IdAccount, idAgent?.ToLower(),
 				idContactsCollection, tags, recordsFrom,
 				recordsTo - recordsFrom, searchTerm?.ToLower(), orderBy, orderAscending,
-				contactTypeKeys, excludedContactTypeKeys, leadStatusKeys, leadTypeKeys, leadFlag,
+				contactTypeKeys, excludedContactTypeKeys, contactStatusesKeys, leadTypeKeys, leadFlag,
 				consultants, secondaryOwnerAssignment,
 				_configurationBL.AllowBrokerAccessAgentContacts(), _configurationBL.AllowAgentAccessBrokerContacts(),
 				teamMembersIdAgents);
