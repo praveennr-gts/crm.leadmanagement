@@ -12,6 +12,7 @@ using Gabriels.CRM.ModuleContainer;
 using log4net;
 using log4net.Config;
 using LeadManagement;
+using System.Net;
 
 // ReSharper disable once CheckNamespace
 namespace Gabriels.CRM.LeadManagement
@@ -59,7 +60,11 @@ namespace Gabriels.CRM.LeadManagement
 				ExceptionLogger.LogException(new CRMException("Office365SyncConfiguration Deserialization error", ex));
 			}
 
+
 			Container.Initialize(new List<Module> { new PresentationModule() });
+
+			//enable TLS support
+			ServicePointManager.SecurityProtocol = SecurityProtocolType.Ssl3 | SecurityProtocolType.Tls | SecurityProtocolType.Tls11 | SecurityProtocolType.Tls12;
 		}
 
 		void Application_End(object sender, EventArgs e)
