@@ -13,7 +13,10 @@ namespace Gabriels.CRM.DataAccessLayer.Base.Contracts
 
 		Task UpdatePartialAsync<T>(int id, object partialDocument) where T : class;
 
+		Task UpdateByQueryAsync<T>(Func<UpdateByQueryDescriptor<T>, IUpdateByQueryRequest> selector) where T : class;
+
 		Task DeleteAsync<T>(T document) where T : class;
+
 		Task DeleteByQueryAsync<T>(Func<DeleteByQueryDescriptor<T>, IDeleteByQueryRequest> selector) where T : class;
 	}
 }
