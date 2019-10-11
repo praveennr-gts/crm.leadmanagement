@@ -33,8 +33,6 @@ namespace Gabriels.CRM.BusinessLayer.Files
 
 			foreach (var file in uploadedFiles)
 			{
-				file.AllowDelete = user.RecordType != RecordType.Agent || file.IdAgent == user.IdUser;
-
 				if (string.IsNullOrEmpty(file.Url))
 				{
 					file.Type = FileType.Folder;
