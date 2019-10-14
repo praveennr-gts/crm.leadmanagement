@@ -49,7 +49,7 @@ namespace Gabriels.CRM.LeadManagement
 											};
 
 			string parametersValues = String.Join(",", parameters.Where(P => P.Value != null).Select(P => String.Format(" {0}='{1}'", P.ParameterName, (P.Value != null) ? P.Value.ToString() : "null")).ToArray());
-			//ExceptionLogger.LogException(new CRMException(String.Format("UpdateCalendarEvent parameters for testing - remove null parameters [usp_CRM_UpdateCalendarEvent {0}]", parametersValues)));
+			// ExceptionLogger.LogException(new CRMException(String.Format("UpdateCalendarEvent parameters for testing - remove null parameters [usp_CRM_UpdateCalendarEvent {0}]", parametersValues)));
 			try
 			{
 				int rowsAffected = 0;
@@ -510,6 +510,49 @@ namespace Gabriels.CRM.LeadManagement
 				ExceptionLogger.LogException(new CRMException(String.Format("DeleteRSVPEvent [{0}]", IdRsvpEvent), ex));
 			}
 			return false;
+		}
+		#endregion
+
+		#region Update RSVP Event
+		public static bool UpdateRsvpEvent(int IdRsvpEvent,
+										string Name,
+										string Description,
+										string StartDate,
+										string EndDate,
+										string IsAllDay,
+										int ParticipantLimit,
+										string Active = null
+									   )
+		{
+			var currentUser = AuthenticationManager.CurrentUser;
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
+
+			SqlParameter[] parameters = new SqlParameter[]
+											{
+												new SqlParameter("@IdRsvpEvent", IdRsvpEvent),
+												new SqlParameter("@Name", Name),
+												new SqlParameter("@Description", Description),
+												new SqlParameter("@StartDate", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(StartDate), currentUser.UTCOffsetMinutes)),
+												new SqlParameter("@EndDate", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(EndDate), currentUser.UTCOffsetMinutes)),
+												new SqlParameter("@IsAllDay", IsAllDay),
+												new SqlParameter("@ParticipantLimit", ParticipantLimit ),
+												new SqlParameter("@Active", Active )
+											};
+
+			string parametersValues = String.Join(",", parameters.Where(P => P.Value != null).Select(P => String.Format(" {0}='{1}'", P.ParameterName, (P.Value != null) ? P.Value.ToString() : "null")).ToArray());
+
+			try
+			{
+				int rowsAffected = 0;
+				DbHelperSQL.RunProcedure("usp_CRM_UpdateRSVPEvent", parameters, out rowsAffected);
+				return (rowsAffected > 0);
+			}
+			catch (Exception ex)
+			{
+				ExceptionLogger.LogException(new CRMException(String.Format("UpdateRsvpEvent [{0}]", parametersValues), ex));
+			}
+			return false;
+
 		}
 		#endregion
 
