@@ -270,9 +270,9 @@ namespace LeadManagement.Includes.ajax
 
 					#endregion
 
-					#region RemoveContactsTag
+					#region RemoveTags
 
-					case PageAction.RemoveContactsTag:
+					case PageAction.RemoveTags:
 						{
 							var idTags =
 								(List<IntValue>)
@@ -289,7 +289,7 @@ namespace LeadManagement.Includes.ajax
 									});
 								break;
 							}
-							await ContactsBL.RemoveContactTagAsync(idTags);
+							await ContactsBL.RemoveTagsAsync(idTags);
 							actionResult = new ProcessActionResult { Status = true };
 							returnValue = LeadManagementHelper.Serialize(actionResult);
 

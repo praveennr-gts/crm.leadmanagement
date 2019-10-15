@@ -302,7 +302,7 @@
 		ResendTestimonial,
 		TagContacts,
 		FlagContacts,
-		RemoveContactsTag,
+		RemoveTags,
 		GetStaticPage,
 		GetCMSWebsiteRedirect,
 		DeleteListingNote,

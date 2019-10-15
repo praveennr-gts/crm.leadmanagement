@@ -128,7 +128,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 
 		Task<ContactTagResultInfo> UpdateContactTagAsync(ContactTagInfo contactTagInfo, int idAppUser);
 
-		Task RemoveContactTagAsync(IEnumerable<IntValueInfo> idTags, int idAppUser);
+		Task RemoveContactTagsAsync(IEnumerable<IntValueInfo> idTags, int idAppUser);
 
 		Task TagContactsAsync(IEnumerable<IntValueInfo> idTags, IEnumerable<IntValueInfo> idContacts,
 			string authenticationToken);
@@ -164,6 +164,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 		Task DeleteByIdAsync(int idContact);
 
 		Task UpdateLastActiveDateAsync(int idContact, DateTime dateTime);
+
+		Task DisassociateTagsFromContactsAsync(IEnumerable<string> tagKeys);
 
 		Task<IEnumerable<ContactChangeLogInfo>> GetUnprocessedContactChangeLogsAsync();
 

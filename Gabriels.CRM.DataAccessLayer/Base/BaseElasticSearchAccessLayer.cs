@@ -93,6 +93,25 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 			}
 		}
 
+		public async Task UpdateByQueryAsync<T>(Func<UpdateByQueryDescriptor<T>, IUpdateByQueryRequest> selector) where T : class
+		{
+			try
+			{
+				var elasticClient = ElasticSearchClientProvider.GetClient();
+
+				var response = await elasticClient.UpdateByQueryAsync<T>(selector, CancellationToken.None);
+
+				if (!response.IsValid)
+				{
+					throw new CRMException(response.DebugInformation, response.OriginalException);
+				}
+			}
+			catch (Exception ex)
+			{
+				throw new CRMException(ex);
+			}
+		}
+
 		public async Task DeleteAsync<T>(T document) where T : class
 		{
 			try

@@ -42,7 +42,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			return await GetContactAsync("usp_CRM_GetContactById", new { IdContact = idContact, IdAppUser = idAppUser, IncludeCustomerInfo = includeCustomerInfo, IsAdminMode = isAdminMode }, includeCustomerInfo, isAdminMode);
 
 		}
-		
+
 		public async Task<ContactInfo> GetContactByIdLeadAsync(int idLead, int idAppUser = 0, bool isAdminMode = false)
 		{
 			return await GetContactAsync("usp_CRM_GetContactByIdLead", new { idLead = idLead, IdAppUser = idAppUser, IsAdminMode = isAdminMode }, isAdminMode: isAdminMode);
@@ -363,7 +363,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 									_contactSearchFilterProvider.GetAgentFilter(teamMemberIdAgents);
 
 				var accountFilter = _contactSearchFilterProvider.GetAccountFilter(idAccountGroup, idAccount);
-				
+
 
 				var secondaryOwnerFilter = _contactSearchFilterProvider.GetSecondaryOwnerFilter(idAccountGroup, idAccount);
 
@@ -767,7 +767,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				});
 		}
 
-		public async Task RemoveContactTagAsync(IEnumerable<IntValueInfo> idTags, int idAppUser)
+		public async Task RemoveContactTagsAsync(IEnumerable<IntValueInfo> idTags, int idAppUser)
 		{
 			await ExecuteAsync("usp_CRM_RemoveContactTag",
 				new
@@ -903,6 +903,20 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 		public async Task UpdateLastActiveDateAsync(int idContact, DateTime dateTime)
 		{
 			await UpdatePartialAsync<ContactESInfo>(idContact, new { Date = new { LastActive = dateTime } });
+		}
+
+		public async Task DisassociateTagsFromContactsAsync(IEnumerable<string> tagKeys)
+		{
+			await UpdateByQueryAsync<ContactESInfo>(selector =>
+			{
+				var formattedTags = string.Join(",", tagKeys.ToList().ConvertAll(item => $"'{item}'"));
+				
+				selector.Script($"ctx._source.tags.removeAll([{formattedTags}])");
+
+				selector.Query(descriptor => descriptor.Terms(term => term.Field(field => field.Tags).Terms(tagKeys)));
+
+				return selector;
+			});
 		}
 
 		public async Task<IEnumerable<ContactChangeLogInfo>> GetUnprocessedContactChangeLogsAsync()
