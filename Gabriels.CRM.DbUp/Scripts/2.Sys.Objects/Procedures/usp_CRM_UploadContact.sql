@@ -36,6 +36,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_UploadContact] @IdAgent VARCHAR(50)
 	,@RenterBudget DECIMAL(14, 2) = NULL
 	,@AgentEmail NVARCHAR(150) = NULL
 	,@IdAppUser INT = NULL
+	,@IdContactStatus INT = NULL
 AS
 BEGIN
 	SET NOCOUNT ON;
@@ -208,7 +209,7 @@ BEGIN
 				,@Title
 				,@IdCompany
 				,@Notes
-				,10
+				,@IdContactStatus
 				,@IdAccountHierarchy
 				)
 
@@ -791,6 +792,7 @@ BEGIN
 				,Title = @Title
 				,IdCompany = @IdCompany
 				,AdditionalInfo = @Notes
+				,IdContactStatus = @IdContactStatus
 			WHERE Idcontact = @IdContact
 
 			CREATE TABLE #Tag_Updated (
