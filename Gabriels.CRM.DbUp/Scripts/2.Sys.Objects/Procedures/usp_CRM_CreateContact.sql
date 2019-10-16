@@ -872,6 +872,12 @@ BEGIN
 						-- LeadFlag - varchar(max) 
 						SET @IdLead = Scope_identity()
 
+						INSERT INTO RecordLookup (IdRecord)
+						SELECT CL.IdListing
+						FROM @ContactListings CL
+						LEFT JOIN RecordLookup RL WITH (NOLOCK) ON CL.IdListing = RL.IdRecord
+						WHERE RL.IdRecord IS NULL
+
 						INSERT INTO LeadRecordAssociation (
 							IdLead
 							,IdRecord
