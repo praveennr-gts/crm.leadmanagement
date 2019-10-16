@@ -59,16 +59,7 @@ namespace LeadManagement.Includes.ajax
                             var idReport = ActionParameters.GetInt("IdReport");
                             var rd = ReportController.RunReport(idReport, ActionParameters);
 
-                            if (rd == null)
-                            {
-                                actionResult = new ProcessActionResult { Data = null, Message = "No report", Status = false };
-                                returnValue = LeadManagementHelper.Serialize(actionResult);
-                                break;
-                            }
-
 							actionResult = new ProcessActionResult { Data = new { reportData = rd }, Message = (rd.DataRows.Count > 0 ? "" : "No Report Data"), Status = true };
-
-
 						}
 						catch(Exception ex)
                         {
@@ -135,9 +126,10 @@ namespace LeadManagement.Includes.ajax
 						}
 						returnValue = strWriter.ToString();
 					}
-					catch (Exception)
+					catch (Exception ex)
                     {
-                        returnValue = "";
+							ExceptionLogger.LogException(new CRMException(string.Format("ToCSV {0}", LeadManagementHelper.Serialize(ActionParameters)), ex));
+							returnValue = "";
 					}
 					break;
 				}
