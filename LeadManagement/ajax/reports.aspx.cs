@@ -63,7 +63,7 @@ namespace LeadManagement.Includes.ajax
 						}
 						catch(Exception ex)
                         {
-                            string message = "Error retrieving report. Please contact techsupport.";
+                            string message = "Server error. Please contact techsupport.";
                             if (ex is AuthorizationException)
                             {
                                 message = "User has no permissions to view report.";
