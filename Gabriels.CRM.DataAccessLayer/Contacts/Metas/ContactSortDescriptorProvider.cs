@@ -29,7 +29,6 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 			{
 				sortDescriptor = sortDescriptor.Field(new Field((Expression<Func<ContactESInfo, object>>)(item => item.Emails.First().Email.Suffix(_fieldSuffixProvider.Keyword))), sortOrder);
 			}
-				sortDescriptor = sortDescriptor.Field(new Field((Expression<Func<ContactESInfo, object>>)(item => item.Lead.Status)), sortOrder);
 			else if (string.Equals(orderBy, "LastActive", StringComparison.CurrentCultureIgnoreCase))
 			{
 				sortDescriptor = sortDescriptor.Field(new Field((Expression<Func<ContactESInfo, object>>)(item => item.Date.LastActive)), sortOrder);
