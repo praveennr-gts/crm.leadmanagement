@@ -362,7 +362,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				var agentFilter = _contactSearchFilterProvider.GetAgentFilter(idAgent, allowAccessAgentContacts, allowAccessBrokerContacts, sharedContactTags, enableAgentContactGroup) ||
 									_contactSearchFilterProvider.GetAgentFilter(teamMemberIdAgents);
 
-				var accountFilter = _contactSearchFilterProvider.GetAccountFilter(idAccountGroup, idAccount);
+				var accountFilter = _contactSearchFilterProvider.GetAccountHierarchyFilter(idAccountGroup, idAccount);
 
 
 				var secondaryOwnerFilter = _contactSearchFilterProvider.GetSecondaryOwnerFilter(idAccountGroup, idAccount);
@@ -435,7 +435,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 		{
 			try
 			{
-				var queryContainer = _contactSearchFilterProvider.GetAccountFilter(idAccountGroup, idAccount) &&
+				var queryContainer = _contactSearchFilterProvider.GetAccountHierarchyFilter(idAccountGroup, idAccount) &&
 									   _contactSearchFilterProvider.GetRequiredAgentFilter(idAgent) &&
 									   _contactSearchFilterProvider.GetDateAssignedFilter(startAssignedServerDate, endAssignedServerDate);
 
@@ -489,7 +489,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 		{
 			try
 			{
-				var queryContainer = _contactSearchFilterProvider.GetAccountFilter(idAccountGroup, idAccount) &&
+				var queryContainer = _contactSearchFilterProvider.GetAccountHierarchyFilter(idAccountGroup, idAccount) &&
 									   _contactSearchFilterProvider.GetRequiredAgentFilter(idAgent) &&
 									   _contactSearchFilterProvider.GetLastActiveDateFilter(startLastActiveDate, endLastActiveDate) &&
 									   _contactSearchFilterProvider.GetContactStatusesFilter(new List<string> { contactStatus });

@@ -20,15 +20,9 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 			_fieldSuffixProvider = fieldSuffixProvider;
 		}
 
-		public QueryContainer GetAccountFilter(int idAccountGroup, int idAccount)
+		public QueryContainer GetAccountHierarchyFilter(string idAccountHierarchy)
 		{
-			var result = new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.IdAccountGroup).Value(idAccountGroup));
-			if (idAccount != 0)
-			{
-				return result && new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.IdAccount).Value(idAccount));
-			}
-
-			return result;
+			return new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.Account).Value(idAccountHierarchy));
 		}
 
 		public QueryContainer GetIdAccountGroupFilter(int idAccountGroup)

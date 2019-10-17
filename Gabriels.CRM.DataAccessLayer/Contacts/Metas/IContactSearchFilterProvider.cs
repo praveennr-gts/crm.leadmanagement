@@ -8,7 +8,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 {
 	internal interface IContactSearchFilterProvider
 	{
-		QueryContainer GetAccountFilter(int idAccountGroup, int idAccount);
+		QueryContainer GetAccountHierarchyFilter(string idAccountHierarchy);
 
 		QueryContainer GetIdAccountGroupFilter(int idAccountGroup);
 

@@ -24,7 +24,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 
 		public async Task<IEnumerable<ContactESInfo>> GetAsync(int idAccountGroup, int idAccount, string idAgent, string searchTerm, int resultCount)
 		{
-			var accountFilter = _contactSearchFilterProvider.GetAccountFilter(idAccountGroup, idAccount) && _contactSearchFilterProvider.GetAgentFilter(idAgent);
+			var accountFilter = _contactSearchFilterProvider.GetAccountHierarchyFilter(idAccountGroup, idAccount) && _contactSearchFilterProvider.GetAgentFilter(idAgent);
 
 			var searchTermFilter = _contactSearchFilterProvider.GetSearchTermFilter(searchTerm);
 
