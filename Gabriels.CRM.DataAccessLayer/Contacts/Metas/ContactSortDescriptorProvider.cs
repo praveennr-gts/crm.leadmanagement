@@ -1,7 +1,6 @@
 ﻿using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 using Nest;
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
 
@@ -22,32 +21,78 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 
 			if (string.Equals(orderBy, "Name", StringComparison.CurrentCultureIgnoreCase))
 			{
-				sortDescriptor = sortDescriptor.Field(new Field((Expression<Func<ContactESInfo, object>>)(item => item.FirstName.Suffix(_fieldSuffixProvider.Keyword))), sortOrder);
-				sortDescriptor = sortDescriptor.Field(new Field((Expression<Func<ContactESInfo, object>>)(item => item.LastName.Suffix(_fieldSuffixProvider.Keyword))), sortOrder);
+				sortDescriptor = sortDescriptor.Field(sortSelector => 
+					{
+					var fieldSortDescriptor = new FieldSortDescriptor<ContactESInfo>();
+					fieldSortDescriptor = fieldSortDescriptor.Field(field => field.FirstName.Suffix(_fieldSuffixProvider.Keyword));
+					fieldSortDescriptor = fieldSortDescriptor.Field(field => field.LastName.Suffix(_fieldSuffixProvider.Keyword));
+					fieldSortDescriptor.Order(sortOrder);
+					return fieldSortDescriptor;
+				});
 			}
 			else if (string.Equals(orderBy, "Email", StringComparison.CurrentCultureIgnoreCase))
 			{
-				sortDescriptor = sortDescriptor.Field(new Field((Expression<Func<ContactESInfo, object>>)(item => item.Emails.First().Email.Suffix(_fieldSuffixProvider.Keyword))), sortOrder);
+				sortDescriptor = sortDescriptor.Field(sortSelector =>
+				{
+					var fieldSortDescriptor = new FieldSortDescriptor<ContactESInfo>();
+					fieldSortDescriptor = fieldSortDescriptor.Field(field => field.Emails);
+					fieldSortDescriptor = fieldSortDescriptor.Nested(selector => selector.Path(path => path.Emails));
+					fieldSortDescriptor.Order(sortOrder);
+					return fieldSortDescriptor;
+				});
 			}
 			else if (string.Equals(orderBy, "LeadStatusName", StringComparison.CurrentCultureIgnoreCase))
 			{
-				sortDescriptor = sortDescriptor.Field(new Field((Expression<Func<ContactESInfo, object>>)(item => item.Lead.Status)), sortOrder);
+				sortDescriptor = sortDescriptor.Field(sortSelector =>
+				{
+					var fieldSortDescriptor = new FieldSortDescriptor<ContactESInfo>();
+					fieldSortDescriptor = fieldSortDescriptor.Field(field => field.Lead.Status);
+					fieldSortDescriptor.Order(sortOrder);
+					return fieldSortDescriptor;
+				});
 			}
 			else if (string.Equals(orderBy, "LastActive", StringComparison.CurrentCultureIgnoreCase))
 			{
-				sortDescriptor = sortDescriptor.Field(new Field((Expression<Func<ContactESInfo, object>>)(item => item.Date.LastActive)), sortOrder);
+				sortDescriptor = sortDescriptor.Field(sortSelector =>
+				{
+					var fieldSortDescriptor = new FieldSortDescriptor<ContactESInfo>();
+					fieldSortDescriptor = fieldSortDescriptor.Field(field => field.Date.LastActive);
+					fieldSortDescriptor = fieldSortDescriptor.Nested(selector => selector.Path(path => path.Date));
+					fieldSortDescriptor.Order(sortOrder);
+					return fieldSortDescriptor;
+				});
 			}
 			else if (string.Equals(orderBy, "AgentName", StringComparison.CurrentCultureIgnoreCase))
 			{
-				sortDescriptor = sortDescriptor.Field(new Field((Expression<Func<ContactESInfo, object>>)(item => item.AgentName)), sortOrder);
+				sortDescriptor = sortDescriptor.Field(sortSelector =>
+				{
+					var fieldSortDescriptor = new FieldSortDescriptor<ContactESInfo>();
+					fieldSortDescriptor = fieldSortDescriptor.Field(field => field.AgentName);
+					fieldSortDescriptor.Order(sortOrder);
+					return fieldSortDescriptor;
+				});
 			}
 			else if (string.Equals(orderBy, "DateAssigned", StringComparison.CurrentCultureIgnoreCase))
 			{
-				sortDescriptor = sortDescriptor.Field(new Field((Expression<Func<ContactESInfo, object>>)(item => item.Date.DateAssigned)), sortOrder);
+				sortDescriptor = sortDescriptor.Field(sortSelector =>
+				{
+					var fieldSortDescriptor = new FieldSortDescriptor<ContactESInfo>();
+					fieldSortDescriptor = fieldSortDescriptor.Field(field => field.Date.DateAssigned);
+					fieldSortDescriptor = fieldSortDescriptor.Nested(selector => selector.Path(path => path.Date));
+					fieldSortDescriptor.Order(sortOrder);
+					return fieldSortDescriptor;
+				});
 			}
 			else
 			{
-				sortDescriptor = sortDescriptor.Field(new Field((Expression<Func<ContactESInfo, object>>)(item => item.Date.DateCreated)), sortOrder);
+				sortDescriptor = sortDescriptor.Field(sortSelector =>
+				{
+					var fieldSortDescriptor = new FieldSortDescriptor<ContactESInfo>();
+					fieldSortDescriptor = fieldSortDescriptor.Field(field => field.Date.DateCreated);
+					fieldSortDescriptor = fieldSortDescriptor.Nested(selector => selector.Path(path => path.Date));
+					fieldSortDescriptor.Order(sortOrder);
+					return fieldSortDescriptor;
+				});
 			}
 
 			return sortDescriptor;
