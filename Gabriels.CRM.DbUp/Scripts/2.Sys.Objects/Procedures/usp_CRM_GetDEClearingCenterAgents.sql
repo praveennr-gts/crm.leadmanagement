@@ -26,6 +26,7 @@ BEGIN
 		,A.IdAppUser
 		,[dbo].[udf_CRM_GetPrimaryAccount](A.IdAccountGroup, A.IdAccount) AS IdAccount
 		,A.IdAccountGroup
+		,A.IdAccountHierarchy 
 	FROM dbo.Appuser A WITH (NOLOCK)
 	INNER JOIN dbo.AppUser_Contexts AC WITH (NOLOCK) ON A.IdAppUser = AC.IdAppUser
 	INNER JOIN dbo.AppUser_Context_Roles AR WITH (NOLOCK) ON AC.IdAppUserContext = AR.IdAppUserContext

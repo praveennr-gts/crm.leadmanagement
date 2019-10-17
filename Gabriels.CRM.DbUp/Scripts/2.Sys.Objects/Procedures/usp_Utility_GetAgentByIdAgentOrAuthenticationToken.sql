@@ -51,6 +51,7 @@ BEGIN
 		,@IdRecord VARCHAR(50)
 		,@IdAccount INT
 		,@IdAccountGroup INT
+		,@IdAccountHierarchy NVARCHAR(200)
 		,@RecordType INT
 		,@IdWebsite INT
 		,@WebsiteURL VARCHAR(500)
@@ -86,6 +87,7 @@ BEGIN
 	SELECT @IdRecord = IdRecord
 		,@IdAccount = IdAccount
 		,@IdAccountGroup = IdAccountGroup
+		,@IdAccountHierarchy = IdAccountHierarchy
 		,@RecordType = RecordType
 		,@FacebookUrl = FacebookUrl
 		,@TwitterUrl = TwitterUrl
@@ -283,9 +285,11 @@ BEGIN
 		--Agent Level User
 		IF @RecordType = 2
 		BEGIN
-			SELECT IdAccount = @IdAccount
+			SELECT 
+				a.IdAgent
+				,IdAccount = @IdAccount
 				,a.IdAccountGroup
-				,a.IdAgent
+				,IdAccountHierarchy = @IdAccountHierarchy
 				,AgentName = LTRIM(RTRIM(ISNULL(a.AgentNameFirst, '') + ' ' + ISNULL(a.AgentNameLast, '')))
 				,AgentNameFirst = a.AgentNameFirst
 				,AgentNameLast = a.AgentNameLast
@@ -454,9 +458,11 @@ BEGIN
 				--Broker-Level & Virtual Users
 		ELSE
 		BEGIN
-			SELECT IdAccount = @IdAccount
+			SELECT 
+				IdAgent = NULL
+				,IdAccount = @IdAccount
 				,IdAccountGroup = @IdAccountGroup
-				,IdAgent = NULL
+				,IdAccountHierarchy = @IdAccountHierarchy
 				,AgentName = @AccountName
 				,AgentEmail = @AccountPrimaryContactEmail
 				,AgentPhoto = @AccountLogo

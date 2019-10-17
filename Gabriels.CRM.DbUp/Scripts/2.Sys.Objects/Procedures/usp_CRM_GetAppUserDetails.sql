@@ -31,9 +31,10 @@ BEGIN
 		,Email = a.Email
 		,FirstName = a.FirstName
 		,LastName = a.LastName
-		,IdAccountGroup = UserIdentification.IdAccountGroup
-		,IdAccount = UserIdentification.PrimaryAccount
 		,IdRecord = a.IdRecord
+		,IdAccount = UserIdentification.PrimaryAccount
+		,IdAccountGroup = UserIdentification.IdAccountGroup
+		,IdAccountHierarchy
 		,RecordType = a.RecordType
 		,FacebookUrl = a.FacebookUrl
 		,TwitterUrl = a.TwitterUrl

@@ -8,11 +8,13 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Account
 	{
 		public int IdAppUser { get; set; }
 
-		public int IdAccountGroup { get; set; }
+		public string IdRecord { get; set; }
 
 		public int IdAccount { get; set; }
 
-		public string IdRecord { get; set; }
+		public int IdAccountGroup { get; set; }
+
+		public string IdAccountHierarchy { get; set; }
 
 		public string FacebookUrl { get; set; }
 
