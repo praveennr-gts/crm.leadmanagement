@@ -41,16 +41,6 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 					return fieldSortDescriptor;
 				});
 			}
-			else if (string.Equals(orderBy, "LeadStatusName", StringComparison.CurrentCultureIgnoreCase))
-			{
-				sortDescriptor = sortDescriptor.Field(sortSelector =>
-				{
-					var fieldSortDescriptor = new FieldSortDescriptor<ContactESInfo>();
-					fieldSortDescriptor = fieldSortDescriptor.Field(field => field.Lead.Status);
-					fieldSortDescriptor.Order(sortOrder);
-					return fieldSortDescriptor;
-				});
-			}
 			else if (string.Equals(orderBy, "LastActive", StringComparison.CurrentCultureIgnoreCase))
 			{
 				sortDescriptor = sortDescriptor.Field(sortSelector =>
