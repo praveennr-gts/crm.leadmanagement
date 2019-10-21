@@ -82,7 +82,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 				idAgent = string.Empty;
 			}
 
-			IEnumerable<int> consultants = idAppUserConsultant != null ? new List<int> { idAppUserConsultant.Value } : null;
+			var consultants = idAppUserConsultant != null ? new List<int> { idAppUserConsultant.Value } : null;
 
 			if (_authorizationManager.UserHasConsultantBehaviour && user.IsAgent)
 			{
@@ -96,6 +96,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			else if (_authorizationManager.UserHasManagerBehaviour && idAppUserConsultant == null)
 			{
 				consultants = (await _accountDAL.GetDEConsultants(user.CurrentContext.IdAppUserContext)).Select(item => item.IdAppUser).ToList();
+				if (!consultants.Any()) consultants = new List<int> { -1 };
 			}
 
 			var idContactsCollection = !string.IsNullOrEmpty(idContacts)
