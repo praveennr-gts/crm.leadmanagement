@@ -48,17 +48,15 @@ BEGIN
 			DECLARE @TotalSaleAssigned INT
 			DECLARE @TotalRentalAssigned INT
 
-			SELECT @TotalAssigned = COUNT(DISTINCT a.IdLead)
-			FROM dbo.Lead a WITH (NOLOCK)
-			INNER JOIN dbo.Contact b WITH (NOLOCK) ON a.IdContact = b.IdContact
+			SELECT @TotalAssigned = COUNT(DISTINCT IdContact)
+			FROM dbo.Contact  WITH (NOLOCK)
 			WHERE IdAgent = @IdAgent
-				AND b.IdAccount = @IdAccount
-				AND b.IdAccountGroup = @IdAccountGroup
-				AND b.Active = 1
+				AND IdAccount = @IdAccount
+				AND IdAccountGroup = @IdAccountGroup
+				AND Active = 1
 
-			SELECT @TotalSaleAssigned = COUNT(DISTINCT a.IdLead)
-			FROM dbo.Lead a WITH (NOLOCK)
-			INNER JOIN dbo.Contact b WITH (NOLOCK) ON a.IdContact = b.IdContact
+			SELECT @TotalSaleAssigned = COUNT(DISTINCT b.IdContact)
+			FROM dbo.Contact b WITH (NOLOCK) 
 			INNER JOIN dbo.ContactTag ct WITH (NOLOCK) ON b.IdContact = ct.IdContact
 			INNER JOIN dbo.Configuration_Tags cts WITH (NOLOCK) ON cts.IdTag = ct.IdTag
 			WHERE IdAgent = @IdAgent
@@ -68,9 +66,8 @@ BEGIN
 				AND b.Active = 1
 				AND ct.Active = 1
 
-			SELECT @TotalRentalAssigned = COUNT(DISTINCT a.IdLead)
-			FROM dbo.Lead a WITH (NOLOCK)
-			INNER JOIN dbo.Contact b WITH (NOLOCK) ON a.IdContact = b.IdContact
+			SELECT @TotalRentalAssigned = COUNT(DISTINCT b.IdContact)
+			FROM dbo.Contact b WITH (NOLOCK)
 			INNER JOIN dbo.ContactTag ct WITH (NOLOCK) ON b.IdContact = ct.IdContact
 			INNER JOIN dbo.Configuration_Tags cts WITH (NOLOCK) ON cts.IdTag = ct.IdTag
 			WHERE IdAgent = @IdAgent
@@ -123,17 +120,15 @@ BEGIN
 			DECLARE @TotalSaleUnassigned INT
 			DECLARE @TotalRentalUnassigned INT
 
-			SELECT @TotalUnassigned = COUNT(DISTINCT a.IdLead)
-			FROM dbo.Lead a WITH (NOLOCK)
-			INNER JOIN dbo.Contact b WITH (NOLOCK) ON a.IdContact = b.IdContact
+			SELECT @TotalUnassigned = COUNT(DISTINCT IdContact)
+			FROM  dbo.Contact b WITH (NOLOCK)
 			WHERE isnull(IdAgent, '') = ''
-				AND b.IdAccount = @IdAccount
-				AND b.IdAccountGroup = @IdAccountGroup
-				AND b.Active = 1
+				AND IdAccount = @IdAccount
+				AND IdAccountGroup = @IdAccountGroup
+				AND Active = 1
 
-			SELECT @TotalSaleUnassigned = COUNT(DISTINCT a.IdLead)
-			FROM dbo.Lead a WITH (NOLOCK)
-			INNER JOIN dbo.Contact b WITH (NOLOCK) ON a.IdContact = b.IdContact
+			SELECT @TotalSaleUnassigned = COUNT(DISTINCT b.IdContact)
+			FROM dbo.Contact b WITH (NOLOCK) 
 			INNER JOIN dbo.ContactTag ct WITH (NOLOCK) ON b.IdContact = ct.IdContact
 			INNER JOIN dbo.Configuration_Tags cts WITH (NOLOCK) ON cts.IdTag = ct.IdTag
 			WHERE isnull(IdAgent, '') = ''
@@ -143,9 +138,8 @@ BEGIN
 				AND b.Active = 1
 				AND ct.Active = 1
 
-			SELECT @TotalRentalUnassigned = COUNT(DISTINCT a.IdLead)
-			FROM dbo.Lead a WITH (NOLOCK)
-			INNER JOIN dbo.Contact b WITH (NOLOCK) ON a.IdContact = b.IdContact
+			SELECT @TotalRentalUnassigned = COUNT(DISTINCT b.IdContact)
+			FROM dbo.Contact b WITH (NOLOCK)
 			INNER JOIN dbo.ContactTag ct WITH (NOLOCK) ON b.IdContact = ct.IdContact
 			INNER JOIN dbo.Configuration_Tags cts WITH (NOLOCK) ON cts.IdTag = ct.IdTag
 			WHERE isnull(IdAgent, '') = ''
