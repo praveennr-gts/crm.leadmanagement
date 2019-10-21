@@ -25,14 +25,14 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 	class ListingsDAL : BaseDataAccessLayer, IListingsDAL
 	{
 		private IListingSearchFilterProvider _listingSearchFilterProvider;
-		private IListingSortFieldProvider _listingSortFieldProvider;
+		private IListingSortDescriptorProvider _listingSortDescriptorProvider;
 		private IElasticSearchClientProvider _elasticSearchClientProvider;
 
-		public ListingsDAL(ISqlConfigurationProvider sqlConfigurationProvider, IQueryStatsMessageProvider queryStatsMessageProvider, IElasticSearchClientProvider elasticSearchClientProvider, IElasticSearchConfigurationProvider elasticSearchConfigurationProvider, IListingSearchFilterProvider listingSearchFilterProvider, IListingSortFieldProvider listingSortFieldProvider)
+		public ListingsDAL(ISqlConfigurationProvider sqlConfigurationProvider, IQueryStatsMessageProvider queryStatsMessageProvider, IElasticSearchClientProvider elasticSearchClientProvider, IElasticSearchConfigurationProvider elasticSearchConfigurationProvider, IListingSearchFilterProvider listingSearchFilterProvider, IListingSortDescriptorProvider listingSortDescriptorProvider)
 			: base(sqlConfigurationProvider, queryStatsMessageProvider, elasticSearchClientProvider, elasticSearchConfigurationProvider)
 		{
 			_listingSearchFilterProvider = listingSearchFilterProvider;
-			_listingSortFieldProvider = listingSortFieldProvider;
+			_listingSortDescriptorProvider = listingSortDescriptorProvider;
 			_elasticSearchClientProvider = elasticSearchClientProvider;
 		}
 
@@ -91,6 +91,16 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 		public async Task<IEnumerable<CrossMarketingListingInfo>> GetCrossMarketingListingsAsync(int idAppUserContext)
 		{
 			return await QueryAsync<CrossMarketingListingInfo>("usp_CRM_GetCrossMarketingListings", new { IdAppUserContext = idAppUserContext });
+		}
+
+		public async Task<IEnumerable<PocketListingInfo>> GetPocketListingsAsync(int idAccount, int idAccountGroup, string idAgent)
+		{
+			return await QueryAsync<PocketListingInfo>("usp_Listing_GetPocketListings", new { IdAccount = idAccount, IdAccountGroup = idAccountGroup, IdAgent = idAgent });
+		}
+
+		public async Task<PocketListingInfo> GetPocketListingByIdAsync(int idAppUserContext, int idListing)
+		{
+			return await QueryFirstOrDefaultAsync<PocketListingInfo>("usp_Listing_GetPocketListingById", new { IdAppUserContext = idAppUserContext, IdListing = idListing });
 		}
 
 		public async Task<int> UpdateCrossMarketingEBlastDateAsync(int idAppUserContext, string idListing, DateTime? date)
@@ -585,11 +595,11 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 
 			if (!string.IsNullOrEmpty(orderBy))
 			{
-				var fieldSort = _listingSortFieldProvider.GetSortField(orderBy, orderAscending, queryContainer);
-				if (fieldSort != null)
-				{
-					searchDescriptor = searchDescriptor.Sort(sort => sort.Field(field => fieldSort));
-				}			
+				var sortDescriptor = _listingSortDescriptorProvider.GetSortDescriptor(orderBy, orderAscending);
+
+				searchDescriptor = new SearchDescriptor<ListingESInfo>().From(recordsFrom)
+										   .Sort(sort => sortDescriptor)
+										   .TrackTotalHits(true);
 			}		
 
 			var elasticClient = _elasticSearchClientProvider.GetClient(elasticSearchType);

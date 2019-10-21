@@ -106,11 +106,11 @@ namespace Gabriels.CRM.DataAccessLayer
 
 			
 			builder.RegisterType<DapperStatsMessageProvider>().As<IQueryStatsMessageProvider>();
-			builder.RegisterType<ContactSortFieldProvider>().As<IContactSortFieldProvider>();
-			builder.RegisterType<ListingSortFieldProvider>().As<IListingSortFieldProvider>();
+			builder.RegisterType<ContactSortDescriptorProvider>().As<IContactSortDescriptorProvider>();
+			builder.RegisterType<ListingSortDescriptorProvider>().As<IListingSortDescriptorProvider>();
 			builder.RegisterType<ContactSearchFilterProvider>().As<IContactSearchFilterProvider>();
 			builder.RegisterType<ListingSearchFilterProvider>().As<IListingSearchFilterProvider>();
-			builder.RegisterType<ContactsFieldSuffixProvider>().As<IContactsFieldSuffixProvider>();
+			builder.RegisterType<FieldSuffixProvider>().As<IFieldSuffixProvider>();
 			builder.RegisterType<ListingsFieldSuffixProvider>().As<IListingsFieldSuffixProvider>();
 			builder.RegisterType<CompanyLeadFlagProvider>().As<ICompanyLeadFlagProvider>();
 

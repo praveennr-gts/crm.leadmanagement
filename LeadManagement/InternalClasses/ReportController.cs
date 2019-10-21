@@ -19,7 +19,7 @@ namespace Gabriels.CRM.LeadManagement
 		private static readonly Dictionary<string, Type> MultiSelectParameters = new Dictionary<string, Type>
 		{
 			{ "IdAgent", typeof(StringValue)},
-			{ "IdLeadStatus",  typeof(IntValue)},
+			{ "IdContactStatus",  typeof(IntValue)},
 			{ "IdContactType",  typeof(IntValue)},
 			{ "IdLeadType", typeof(IntValue)} 
 		};
@@ -177,7 +177,7 @@ namespace Gabriels.CRM.LeadManagement
             }
 
 			// make sure to remove null TVPs
-			SQLParams.RemoveAll(p => p.SqlDbType==SqlDbType.Structured && (p.Value == null || p.SqlValue == null));
+			SQLParams.RemoveAll(p => p.SqlDbType==SqlDbType.Structured && p.Value == null);
 
 			SQLParams.Add(new SqlParameter("IdAccount", IdAccount));
             SQLParams.Add(new SqlParameter("IdAccountGroup", IdAccountGroup));
@@ -189,8 +189,7 @@ namespace Gabriels.CRM.LeadManagement
                  DataSet reportData = DbHelperSQL.RunProcedure(Procedure, SQLParams.ToArray(), "ReportData");
                  if (reportData != null)
                  {
-                     DataTable dt = reportData.Tables[0];                    
-                     return new ReportData(dt, IdWebsite);
+				 	return reportData.Tables.Count > 0 ? new ReportData(reportData.Tables[0], IdWebsite) : new ReportData();				
                  }
 
              }

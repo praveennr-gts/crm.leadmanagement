@@ -20,7 +20,7 @@ BEGIN
 	DECLARE @AllowBrokerListingAccess INT = 0;
 
 	SELECT @AllowBrokerListingAccess = 1
-	FROM dbo.Cache_ParentAccounts
+	FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
 		AND IdWebsite IN (487) --Mauritius SIR
@@ -35,8 +35,8 @@ BEGIN
 		,a.ListingInfo
 		,AllowUpdate = CASE 
 			WHEN a.IdAgent = ISNULL(@IdAgent, a.IdAgent)
-				THEN 'Y'
-			ELSE 'N'
+				THEN 1
+			ELSE 0
 			END
 		,a.ZipCode
 		,a.Address
@@ -46,8 +46,8 @@ BEGIN
 		,a.Channel
 		,a.Title
 		,b.IdListing AS 'IdActiveListing'
-	FROM dbo.Listing_PocketListing a
-	LEFT JOIN Listing_PocketListingMatch b ON a.IdPocketListing = b.IdPocketListing
+	FROM dbo.Listing_PocketListing a WITH (NOLOCK)
+	LEFT JOIN Listing_PocketListingMatch b WITH (NOLOCK) ON a.IdPocketListing = b.IdPocketListing
 	WHERE a.IdAccountGroup = @IdAccountGroup
 		AND a.IdAccount = @IdAccount
 		AND (
@@ -57,7 +57,7 @@ BEGIN
 				AND ISNULL(a.IdAgent, '') = ''
 				)
 			) --Agents can access Broker listings if setting is enabled
-		AND a.Active = 'Y'
+		AND a.Active = 1
 	ORDER BY a.IdPocketListing DESC
 END
 GO

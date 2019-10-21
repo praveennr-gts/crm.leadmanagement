@@ -987,7 +987,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 		}
 
 		[Test]
-		public async Task Test_RemoveContactTagAsync()
+		public async Task Test_RemoveTagsAsync()
 		{
 			//Arrange
 			var contactsDAL = new Mock<IContactsDAL>();
@@ -998,11 +998,6 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var listingsDAL = new Mock<IListingsDAL>();
 			var dxServiceProxyBL = new Mock<IDXServiceProxyBL>();
 
-			listingsDAL.Setup(
-				dal =>
-					dal.GetFilteredListingsAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<Dictionary<string, object>>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool>(), null, ElasticSearchType.Listings))
-				.Returns(
-					Task.FromResult(new Tuple<IEnumerable<ListingESInfo>, int>(new List<ListingESInfo>(), It.IsAny<int>())));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
 				.Returns(new ApplicationUser { Website = new Website() });
 
@@ -1011,7 +1006,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 
 			//Act
 			AsyncTestDelegate testDelegate =
-				async () => await contactsBL.RemoveContactTagAsync(It.IsNotNull<IEnumerable<IntValue>>());
+				async () => await contactsBL.RemoveTagsAsync(It.IsNotNull<IEnumerable<IntValue>>());
 
 			//Assert
 			Assert.DoesNotThrowAsync(testDelegate);

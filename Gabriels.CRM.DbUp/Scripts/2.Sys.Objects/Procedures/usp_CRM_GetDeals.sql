@@ -27,7 +27,7 @@ BEGIN
 		,@IdAgent VARCHAR(50) = NULL
 
 	SELECT @IdAccountGroup = IdAccountGroup
-		,@IdAccount = IdAccount
+		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup,IdAccount)
 	FROM AppUser_Contexts WITH (NOLOCK)
 	WHERE IdAppuser = @IdAppuser
 
@@ -37,7 +37,10 @@ BEGIN
 		AND AU.IdAccountGroup = CA.IdAccountGroup
 	WHERE AU.IdAppuser = @IdAppuser
 
-	DECLARE @TeamAgents TABLE (IdAgent NVARCHAR(50))
+	DECLARE @TeamAgents TABLE (
+		IdAgent NVARCHAR(50)
+		,IdAppuser INT
+		)
 
 	SELECT @ChildRole = CASE 
 			WHEN R.RoleName = 'Clearing Center Manager'
@@ -59,6 +62,7 @@ BEGIN
 	IF (@ChildRole IS NOT NULL)
 		INSERT INTO @TeamAgents
 		SELECT A.IdRecord
+			,A.IdAppUser
 		FROM Appuser A
 		INNER JOIN AppUser_Contexts AC ON A.IdAppUser = AC.IdAppUser
 		INNER JOIN AppUser_Context_Roles ACR ON AC.IdAppUserContext = ACR.IdAppUserContext
@@ -92,8 +96,7 @@ BEGIN
 			,a.CreatedBy
 			,a.IdDealStatus
 			,a.IdDealType
-			,ISNULL(c.FirstName,'')+' '+ISNULL(c.LastName,'') AS 'LeadName'
-			,ISNULL(c.IdContact, '') AS IdContact
+			,ISNULL(b.IdContact, '') AS IdContact
 			,ISNULL(a.PaidDate, '') AS PaidDate
 			,ROW_NUMBER() OVER (
 				ORDER BY CASE 
@@ -102,7 +105,7 @@ BEGIN
 									WHEN @OrderBy = 'ClosingDate'
 										THEN a.ClosingDate
 									WHEN @OrderBy = 'Contact'
-										THEN c.IdContact
+										THEN b.IdContact
 									WHEN @OrderBy = 'ListingAddress'
 										THEN a.AddressDisplay
 									ELSE a.IdDeal
@@ -114,7 +117,7 @@ BEGIN
 									WHEN @OrderBy = 'ClosingDate'
 										THEN a.ClosingDate
 									WHEN @OrderBy = 'Contact'
-										THEN c.IdContact
+										THEN b.IdContact
 									WHEN @OrderBy = 'ListingAddress'
 										THEN a.AddressDisplay
 									ELSE a.IdDeal
@@ -123,11 +126,10 @@ BEGIN
 				) AS RowNumber
 		FROM dbo.Deal a WITH (NOLOCK)
 		LEFT JOIN dbo.Lead b WITH (NOLOCK) ON a.IdLead = b.IdLead
-		LEFT JOIN dbo.Contact c WITH (NOLOCK) ON b.IdContact = c.IdContact
 		LEFT JOIN @TeamAgents T ON (
 				a.IdAgentBuy = T.IdAgent
 				OR a.IdAgentList = T.IdAgent
-				OR a.CreatedBy = T.IdAgent
+				OR a.CreatedBy = T.IdAppUser
 				)
 		WHERE a.IdAccountGroup = @IdAccountGroup
 			AND a.IdAccount = @IdAccount
@@ -141,7 +143,7 @@ BEGIN
 						)
 					OR T.IdAgent IS NOT NULL
 					)
-				OR a.CreatedBy = @IdAgent
+				OR a.CreatedBy = @IdAppuser
 				)
 			AND a.Active = 'Y'
 			AND a.IdDealType = CASE 
@@ -169,7 +171,7 @@ BEGIN
 				OR EXISTS (
 					SELECT 1
 					FROM ContactTypes WITH (NOLOCK)
-					WHERE IdContact = c.IdContact
+					WHERE IdContact = b.IdContact
 						AND IdContactType IN (
 							SELECT IdContactType
 							FROM @ContactType
@@ -182,7 +184,7 @@ BEGIN
 		,IdAccount
 		,IdLead
 		,IdListing
-		,AddressDisplay
+		,AddressDisplay as DisplayAddress
 		,ListingPrice
 		,MLSId
 		,ContractPrice
@@ -194,7 +196,6 @@ BEGIN
 		,CreatedBy
 		,IdDealStatus
 		,IdDealType
-		,LeadName
 		,IdContact
 		,PaidDate
 		,(

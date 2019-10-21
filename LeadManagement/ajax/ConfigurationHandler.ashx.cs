@@ -17,10 +17,9 @@ namespace LeadManagement.ajax
 		private const string GetChannelsAction = "GetChannels";
 		private const string GetClientCustomerTypesAction = "GetClientCustomerTypes";
 		private const string GetPropertyDescriptionTypesAction = "GetPropertyDescriptionTypes";
-		private const string GeLeadStatusesAction = "GetLeadStatuses";
 		private const string GetContactSecondaryOwnerConfigurationAction = "GetContactSecondaryOwnerConfiguration";
 		private const string GetFollowUpLeadConfigurationAction = "GetFollowUpLeadConfiguration";
-		private const string GetLeadStatusesAction = "GetLeadStatuses";
+		private const string GetContactStatusesAction = "GetContactStatuses";
 		private const string GetPropertyPurposes = "GetPropertyPurposes";
 		private const string GetDashboardWidgetsConfiguration = "GetDashboardWidgetsConfiguration";
 		private const string GetLeadSummaryConfiguration = "GetLeadSummaryConfiguration";
@@ -34,6 +33,7 @@ namespace LeadManagement.ajax
 		private const string GetMarketPulseWidgetConfiguration = "GetMarketPulseWidgetConfiguration";
 		private const string GetNewsWidgetConfiguration = "GetNewsWidgetConfiguration";
 		private const string GetValidatorConfiguration = "GetValidatorConfiguration";
+		private const string GetDocuSignConfiguration = "GetDocuSignConfiguration";
 
 		public IConfigurationBL ConfigurationBL { get; set; }
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
@@ -99,17 +99,17 @@ namespace LeadManagement.ajax
 							}
 						};
 					}
-				case GeLeadStatusesAction:
+				case GetContactStatusesAction:
 					{
-						var result = ShouldMockData ? Builder<LeadStatus>.CreateListOfSize(2).Build()
-															: await ConfigurationBL.GetLeadStatusesAsync(user.IdAppUser);
+						var result = ShouldMockData ? Builder<ContactStatus>.CreateListOfSize(2).Build()
+															: await ConfigurationBL.GetContactStatusesAsync(user.IdAppUser);
 
 						return new ProcessActionResult
 						{
 							Status = true,
 							Data = new
 							{
-								leadStatuses = result
+								contactStatuses = result
 							}
 						};
 					}
@@ -296,6 +296,19 @@ namespace LeadManagement.ajax
 				case GetValidatorConfiguration:
 					{
 						var result = await ConfigurationBL.GetValidatorConfigurationAsync(user.Website.IdWebsite);
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new
+							{
+								configuration = result
+							}
+						};
+					}
+				case GetDocuSignConfiguration:
+					{
+						var result = ShouldMockData ? Builder<DocusignConfiguration>.CreateNew().Build()
+															: await ConfigurationBL.GetDocuSignConfigurationAsync(user.Website.IdWebsite);
 						return new ProcessActionResult
 						{
 							Status = true,

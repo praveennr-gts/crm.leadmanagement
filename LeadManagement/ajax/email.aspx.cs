@@ -35,52 +35,7 @@ namespace LeadManagement.Includes.ajax
 				bool status = false;
 				switch (Action)
 				{
-					#region XcelerateConnectSendLink
-
-					case PageAction.XcelerateConnectSendLink:
-						{
-							int idlead = ActionParameters.GetInt("idlead");
-
-							var lead = await ContactsBL.GetContactByIdLeadAsync(idlead);
-							if (lead != null)
-							{
-								string connectUrl = LeadManagementHelper.XcelerateConnectUrl + "?token=" + lead.RecommendedLeadToken;
-
-								Template dbtemplate = TemplateController.GetNotificationTemplate(30);
-								string body = dbtemplate.Body.Replace("@XcelerateConnectUrl@", connectUrl);
-
-								PushDripCampaignQueue(currentUser,
-									Convert.ToString(lead.IdContact),
-									30,
-									"",
-									"",
-									"",
-									0,
-									"XcelerateConnect link has been sent",
-									body,
-									"XcelerateConnect - Recommended Listings",
-									"",
-									"",
-									"",
-									"",
-									"",
-									0,
-									new List<StringValue>(),
-									false);
-								ProcessActionResult result = new ProcessActionResult() { Status = true };
-								Response.Write(LeadManagementHelper.Serialize(result));
-							}
-							else
-							{
-								//set error 500
-								HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized lead");
-							}
-
-							break;
-						}
-
-					#endregion
-
+				
 					#region Email
 
 					case PageAction.Email:
@@ -110,8 +65,10 @@ namespace LeadManagement.Includes.ajax
 								}
 							}
 
-							bool sendForApproval = (AuthorizationManager.IsUserAuthorized(PermissionKey.AqApprovalEmail) && FeatureConfiguration.IsFeatureEnabled("enableApprovalQueue")) ||
-													Action == PageAction.AddApprovalTaskEmail;
+							bool isQuickMessage = ActionParameters.GetBoolorNull("isQuickMessage") ?? false;
+
+							bool sendForApproval = !isQuickMessage && ((AuthorizationManager.IsUserAuthorized(PermissionKey.AqApprovalEmail) && FeatureConfiguration.IsFeatureEnabled("enableApprovalQueue")) ||
+													Action == PageAction.AddApprovalTaskEmail);
 
 							bool updateApprovalRequest = (ActionParameters.GetInt("IdTask") > 0
 														&& FeatureConfiguration.IsFeatureEnabled("enableApprovalQueue")) ||

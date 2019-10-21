@@ -11,7 +11,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers.Metadata
 		public IContactPurchaseTypeMetadataMapper ContactPurchaseTypeMetadataMapper { get; set; }
 		public IContactRelationshipTypeMetadataMapper ContactRelationshipTypeMetadataMapper { get; set; }
 		public IContactTypeMetadataMapper ContactTypeMetadataMapper { get; set; }
-		public ILeadStatusMetadataMapper LeadStatusMetadataMapper { get; set; }
+		public IContactStatusMetadataMapper ContactStatusMetadataMapper { get; set; }
 		public ILifestyleMetadataMapper LifestyleMetadataMapper { get; set; }
 		public IPropertyDescriptionTypeMetadataMapper PropertyDescriptionTypeMetadataMapper { get; set; }
 		public IPropertyTypeMetadataMapper PropertyTypeMetadataMapper { get; set; }
@@ -24,7 +24,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers.Metadata
 			Func<ContactPurchaseTypeMetadataMapper> contactPurchaseTypeMetadataMapperDelegate,
 			Func<ContactRelationshipTypeMetadataMapper> contactRelationshipTypeMetadataMapperDelegate,
 			Func<ContactTypeMetadataMapper> contactTypeMetadataMapperDelegate,
-			Func<LeadStatusMetadataMapper> leadStatusMetadataMapperDelegate,
+			Func<ContactStatusMetadataMapper> contactStatusMetadataMapperDelegate,
 			Func<LifestyleMetadataMapper> lifestyleMetadataMapperDelegate,
 			Func<PropertyDescriptionTypeMetadataMapper> propertyDescriptionTypeMetadataMapperDelegate,
 			Func<PropertyTypeMetadataMapper> propertyTypeMetadataMapperDelegate,
@@ -37,7 +37,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers.Metadata
 			ContactPurchaseTypeMetadataMapper = contactPurchaseTypeMetadataMapperDelegate();
 			ContactRelationshipTypeMetadataMapper = contactRelationshipTypeMetadataMapperDelegate();
 			ContactTypeMetadataMapper = contactTypeMetadataMapperDelegate();
-			LeadStatusMetadataMapper = leadStatusMetadataMapperDelegate();
+			ContactStatusMetadataMapper = contactStatusMetadataMapperDelegate();
 			LifestyleMetadataMapper = lifestyleMetadataMapperDelegate();
 			PropertyDescriptionTypeMetadataMapper = propertyDescriptionTypeMetadataMapperDelegate();
 			PropertyTypeMetadataMapper = propertyTypeMetadataMapperDelegate();

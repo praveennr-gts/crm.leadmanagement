@@ -430,6 +430,9 @@ BEGIN
 				,HasConsultantBehaviour = (CASE WHEN(dbo.udf_IsUserAuthorized(b.IdAppUser, 'has-consultant-behavior') = 1
 													OR dbo.udf_IsUserAuthorized(b.IdAppUser, 'has-city-realty-consultant-behavior') = 1
 													OR dbo.udf_IsUserAuthorized(b.IdAppUser, 'has-clearing-center-consultant-behavior') = 1) THEN 1 ELSE 0 END)
+				,HasManagerBehaviour = (CASE WHEN(dbo.udf_IsUserAuthorized(b.IdAppUser, 'has-city-realty-manager-behavior') = 1
+													OR dbo.udf_IsUserAuthorized(b.IdAppUser, 'has-clearing-center-manager-behavior') = 1) THEN 1 ELSE 0 END)
+				,IdAppUserContext = (SELECT TOP 1 IdAppUserContext FROM Appuser_Contexts WHERE IdAppUser = b.IdAppUser)
 			FROM dbo.Cache_Agent a WITH (NOLOCK)
 			LEFT JOIN AppUser b WITH (NOLOCK) ON a.IdAccount = b.IdAccount
 				AND a.IdAccountGroup = b.IdAccountGroup
@@ -497,7 +500,12 @@ BEGIN
 				,BrokerPhone = @AccountPrimaryContactPhone
 				,BrokerEmail = @AccountPrimaryContactEmail
 				,BrokerOfficeName = @WebsiteURL
-				,HasConsultantBehaviour = 0
+				,HasConsultantBehaviour = (CASE WHEN(dbo.udf_IsUserAuthorized(@IdAppuser, 'has-consultant-behavior') = 1
+													OR dbo.udf_IsUserAuthorized(@IdAppuser, 'has-city-realty-consultant-behavior') = 1
+													OR dbo.udf_IsUserAuthorized(@IdAppuser, 'has-clearing-center-consultant-behavior') = 1) THEN 1 ELSE 0 END)
+				,HasManagerBehaviour = (CASE WHEN(dbo.udf_IsUserAuthorized(@IdAppuser, 'has-city-realty-manager-behavior') = 1
+													OR dbo.udf_IsUserAuthorized(@IdAppuser, 'has-clearing-center-manager-behavior') = 1) THEN 1 ELSE 0 END)
+				,IdAppUserContext = (SELECT TOP 1 IdAppUserContext FROM Appuser_Contexts WHERE IdAppUser = @IdAppuser)
 		END
 	END
 END

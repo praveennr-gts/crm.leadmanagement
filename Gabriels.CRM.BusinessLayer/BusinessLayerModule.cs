@@ -39,6 +39,7 @@ using Gabriels.CRM.BusinessLayer.Help;
 using Gabriels.CRM.BusinessLayer.Listings.Getters;
 using Gabriels.CRM.BusinessLayer.Tags.Getters;
 using Gabriels.CRM.BusinessLayer.Contacts.Searchers;
+using Gabriels.CRM.BusinessLayer.Deals.Processsors;
 
 namespace Gabriels.CRM.BusinessLayer
 {
@@ -77,6 +78,7 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<ContactCollectionCompanyInfoProcessor>().As<IContactCollectionCompanyInfoProcessor>();
 			builder.RegisterType<FilesBL>().As<IFilesBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<DealsBL>().As<IDealsBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<DealCollectionProcessor>().As<IDealCollectionProcessor>();
 			builder.RegisterType<LeadSuggestBL>().As<ILeadSuggestBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<ContactValidatorBL>().As<IContactValidatorBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<AppUserTagsSearcher>().As<IAppUserTagsSearcher>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
@@ -87,6 +89,7 @@ namespace Gabriels.CRM.BusinessLayer
 
 			builder.RegisterType<AgentsWithMatchingRentersSearcher>().As<IAgentsWithMatchingRentersSearcher>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<AgentsWithMatchingResidentialBuyersSearcher>().As<IAgentsWithMatchingResidentialBuyersSearcher>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<PocketListingByPocketListingInfoGetter>().As<IPocketListingByPocketListingInfoGetter>();
 			builder.RegisterType<ListingESByListingESInfoGetter>().As<IListingESByListingESInfoGetter>();
 			
 			//Singletons
@@ -143,7 +146,7 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<ContactPurchaseTypeMetadataMapper>().SingleInstance();
 			builder.RegisterType<ContactRelationshipTypeMetadataMapper>().SingleInstance().PropertiesAutowired(PropertyWiringOptions.AllowCircularDependencies);
 			builder.RegisterType<ContactTypeMetadataMapper>().SingleInstance().SingleInstance().PropertiesAutowired(PropertyWiringOptions.AllowCircularDependencies);
-			builder.RegisterType<LeadStatusMetadataMapper>().SingleInstance();
+			builder.RegisterType<ContactStatusMetadataMapper>().SingleInstance();
 			builder.RegisterType<LifestyleMetadataMapper>().SingleInstance();
 			builder.RegisterType<PropertyDescriptionTypeMetadataMapper>().SingleInstance();
 			builder.RegisterType<PropertyTypeMetadataMapper>().SingleInstance();

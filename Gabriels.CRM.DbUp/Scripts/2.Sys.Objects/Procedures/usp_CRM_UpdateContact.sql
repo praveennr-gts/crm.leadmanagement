@@ -42,7 +42,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_UpdateContact] @IdContact INT
 	,@ContactFamilyMembers ContactFamilyMemberTVP READONLY
 	,@ContactTypes ContactTypeTVP READONLY
 	,@Comments NVARCHAR(MAX) = NULL
-	,@IdLeadStatus INT = 10
+	,@IdContactStatus INT = 10
 	,@IdLeadType INT = 10
 	,@LeadFlag VARCHAR(MAX) = NULL
 	,@ContactLocations ContactLocationTVP READONLY
@@ -135,11 +135,15 @@ BEGIN
 		,@OldIdAppUserConsultant INT
 		,@OldIdAgent VARCHAR(30)
 		,@IdContact_Duplicate INT = NULL
-		,@IdLeadStatusDefault INT = NULL
+		,@IdContactStatusDefault INT = NULL
 		,@IdLeadTypeDefault INT = NULL
+		,@CurrentStatus AS INT
+		,@CompanyLeadFlag VARCHAR(100)
 
-	SELECT @IdLeadStatusDefault = IdLeadStatus
-	FROM LeadStatus
+		
+
+	SELECT @IdContactStatusDefault = IdContactStatus
+	FROM Configuration_ContactStatus
 	WHERE [Name] = 'New'
 
 	SELECT @IdLeadTypeDefault = IdLeadType
@@ -149,6 +153,8 @@ BEGIN
 	SELECT @Idlead = IdLead
 	FROM dbo.Lead WITH (NOLOCK)
 	WHERE IdContact = @IdContact
+
+	SELECT @CurrentStatus = IdContactStatus FROM Contact WITH(NOLOCK) WHERE @IdContact = IdContact
 
 	IF @FirstName IS NULL
 	BEGIN
@@ -568,6 +574,7 @@ BEGIN
 				,Website = ISNULL(@Website, Website)
 				,OfficeLocation = ISNULL(@OfficeLocation, OfficeLocation)
 				,IdAppUserConsultant = ISNULL(@IdAppUserConsultant, IdAppUserConsultant)
+				,IdContactStatus = ISNULL(@IdContactStatus, IdContactStatus)
 			WHERE IdContact = @IdContact
 				AND (
 					IdAgent = ISNULL(@IdUser, IdAgent)
@@ -1006,8 +1013,7 @@ BEGIN
 				INSERT INTO dbo.lead (
 					idwebsite
 					,idcontact
-					,iduser
-					,idleadstatus
+					,iduser					
 					,idleadtype
 					,leadflag
 					,referral
@@ -1019,9 +1025,6 @@ BEGIN
 					,-- IdContact - int 
 					0
 					,-- IdUser - int 
-					ISNULL(@IdLeadStatus, @IdLeadStatusDefault)
-					,
-					-- IdLeadStatus - int 
 					ISNULL(@IdLeadType, @IdLeadTypeDefault)
 					,-- IdLeadType - int 
 					@LeadFlag
@@ -1062,6 +1065,13 @@ BEGIN
 					FROM @ContactListings
 					WHERE Action = 'delete'
 					)
+
+			INSERT INTO RecordLookup (IdRecord)
+			SELECT CL.IdListing
+			FROM @ContactListings CL
+			LEFT JOIN RecordLookup RL WITH (NOLOCK) ON CL.IdListing = RL.IdRecord
+			WHERE CL.Action = 'add'
+				AND RL.IdRecord IS NULL
 
 			INSERT INTO LeadRecordAssociation (
 				IdLead
@@ -1295,8 +1305,7 @@ BEGIN
 					,IsDoormanRequired = ISNULL(@IsDoormanRequired, IsDoormanRequired)
 					,PetsAllowed = ISNULL(@PetsAllowed, PetsAllowed)
 					,IsPrimaryResidence = ISNULL(@IsPrimaryResidence, IsPrimaryResidence)
-					,IsIncomeProperty = ISNULL(@IsIncomeProperty, IsIncomeProperty)
-					,IdLeadStatus = ISNULL(@IdLeadStatus, IdLeadStatus)
+					,IsIncomeProperty = ISNULL(@IsIncomeProperty, IsIncomeProperty)					
 					,IsCurrentlyRenting = ISNULL(@IsCurrentlyRenting, IsCurrentlyRenting)
 					,MinCeilingHeight = CASE 
 						WHEN @MinCeilingHeight >= 0
@@ -1375,8 +1384,7 @@ BEGIN
 					,isdoormanrequired
 					,petsallowed
 					,isprimaryresidence
-					,isincomeproperty
-					,idleadstatus
+					,isincomeproperty					
 					,iscurrentlyrenting
 					,minceilingheight
 					,maxceilingheight
@@ -1405,8 +1413,7 @@ BEGIN
 					,@IsDoormanRequired
 					,@PetsAllowed
 					,@IsPrimaryResidence
-					,@IsIncomeProperty
-					,@IdLeadStatusDefault
+					,@IsIncomeProperty					
 					,@IsCurrentlyRenting
 					,@MinCeilingHeight
 					,@MaxCeilingHeight
@@ -1698,19 +1705,14 @@ BEGIN
 					WHEN ISNULL(@IdUser, '') = ''
 						THEN @LeadFlag
 					ELSE NULL
-					END --Only Broker-level users can set LeadFlag
+					END --Only Broker-level users can set LeadFlag			
 
-			DECLARE @CurrentStatus AS INT
-				,@CompanyLeadFlag VARCHAR(100)
-
-			SELECT @CurrentStatus = IdLeadStatus
-				,@CompanyLeadFlag = ISNULL(LeadFlag, '')
+			SELECT @CompanyLeadFlag = ISNULL(LeadFlag, '')
 			FROM dbo.Lead
 			WHERE IdLead = @IdLead
 
-			UPDATE dbo.Lead
-			SET IdLeadStatus = @IdLeadStatus
-				,IdLeadType = @IdLeadType
+			UPDATE dbo.Lead			
+			SET IdLeadType = @IdLeadType
 				,LeadFlag = ISNULL(@LeadFlag, LeadFlag)
 				,Referral = ISNULL(@Referral, Referral)
 				,DateLastActive = Getdate()
@@ -1728,21 +1730,21 @@ BEGIN
 				,@IdContact = @IdContact
 				,@IdAppUser = @IdAppUser
 
-			IF @CurrentStatus <> @IdLeadStatus
+			IF @CurrentStatus <> @IdContactStatus
 			BEGIN
-				DECLARE @LeadStatusName NVARCHAR(100)
+				DECLARE @ContactStatusName NVARCHAR(100)
 					,@IdCampaign INT
 
-				SELECT @LeadStatusName = NAME
-				FROM dbo.LeadStatus
-				WHERE IdLeadStatus = @IdLeadStatus
+				SELECT @ContactStatusName = [Name]
+				FROM dbo.Configuration_ContactStatus
+				WHERE IdContactStatus = @IdContactStatus
 
 				EXEC usp_CRM_AppendLeadActivity @IdLead = @IdLead
 					,@IdLeadContact = @IdContact
 					,@ActivityType = 40
 					,@IdAgent = @IdAgent
 					,@IdRecord = ''
-					,@Comments = @LeadStatusName
+					,@Comments = @ContactStatusName
 					,@IdContact = @IdContact
 			END
 
@@ -1750,7 +1752,7 @@ BEGIN
 			IF @IdAccountGroup = 10
 				AND @IdAccount = 874
 				IF ISNULL(@IdAgent, '') <> ''
-					AND @IdLeadStatus = 50
+					AND @IdContactStatus = 50
 					AND @CompanyLeadFlag = 'Company Lead'
 				BEGIN
 					EXEC usp_CRM_ReassignLead @IdLead = @IdLead

@@ -46,9 +46,9 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 			return await QueryAsync<ContactPurchaseTypeInfo>("usp_Configuration_GetPurchaseTypes");
 		}
 
-		public async Task<IEnumerable<LeadStatusInfo>> GetLeadStatusesAsync(int? idAppUser = null)
+		public async Task<IEnumerable<ContactStatusInfo>> GetContactStatusesAsync(int? idAppUser = null)
 		{
-			return await QueryAsync<LeadStatusInfo>("usp_Configuration_GetLeadStatus", new { IdAppUser = idAppUser });
+			return await QueryAsync<ContactStatusInfo>("usp_Configuration_GetContactStatus", new { IdAppUser = idAppUser });
 		}
 
 		public async Task<IEnumerable<LeadTypeInfo>> GetLeadTypesAsync(int? idAccountGroup = null, int? idAccount = null)
@@ -139,5 +139,9 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 			return await QueryFirstOrDefaultAsync<ValidatorConfigurationInfo>("usp_Configuration_GetModelValidators", new { IdWebsite = idWebsite });
 		}
 
+		public async Task<DocuSignConfigurationInfo> GetDocuSignConfigurationAsync(int idWebsite)
+		{
+			return await QueryFirstOrDefaultAsync<DocuSignConfigurationInfo>("usp_Configuration_GetDocuSignInfo", new { IdWebsite = idWebsite });
+		}
 	}
 }

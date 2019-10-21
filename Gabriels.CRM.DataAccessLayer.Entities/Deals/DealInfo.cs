@@ -1,0 +1,42 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using Gabriels.CRM.DataAccessLayer.Entities.Base;
+
+namespace Gabriels.CRM.DataAccessLayer.Entities.Deals
+{
+	public class DealInfo: IEntity
+	{
+		public int IdDeal { get; set; }
+		public int? IdContact { get; set; }
+		public int? IdLead { get; set; }
+		public int IdAccount { get; set; }
+		public int IdAccountGroup { get; set; }
+		public double ListingPrice { get; set; }
+		public string DisplayAddress { get; set; }
+		public string IdListing { get; set; }
+		public string MLSId { get; set; }
+		public double ContractPrice { get; set; }
+		public string StartDate { get; set; }
+		public string ClosingDate { get; set; }
+		public int IdDealSide { get; set; }
+		public string DealSide { get; set; }
+		public string IdAgentBuy { get; set; }
+		public string NameAgentBuy { get; set; }
+		public string IdAgentList { get; set; }
+		public string NameAgentList { get; set; }
+		public double CommissionBuy { get; set; }
+		public double CommissionList { get; set; }
+		public string DateCreated { get; set; }
+		public string PaidDate { get; set; }
+		public string CreatedBy { get; set; }
+		public string Channel { get; set; }
+		public string PropertyThumbnail { get; set; }
+		public int IdDealStatus { get; set; }
+		public int IdDealType { get; set; }
+		public int TotalResults { get; set; }
+		
+	}
+}

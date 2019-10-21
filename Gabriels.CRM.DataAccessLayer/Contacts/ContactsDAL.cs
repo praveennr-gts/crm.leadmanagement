@@ -27,13 +27,13 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 {
 	partial class ContactsDAL : BaseDataAccessLayer, IContactsDAL
 	{
-		private IContactSortFieldProvider _contactSortFieldProvider;
+		private IContactSortDescriptorProvider _contactSortDescriptorProvider;
 		private IContactSearchFilterProvider _contactSearchFilterProvider;
 
-		public ContactsDAL(ISqlConfigurationProvider sqlConfigurationProvider, IQueryStatsMessageProvider queryStatsMessageProvider, IElasticSearchClientProvider elasticSearchClientProvider, IElasticSearchConfigurationProvider elasticSearchConfigurationProvider, IContactSortFieldProvider contactSortFieldProvider, IContactSearchFilterProvider contactSearchFilterProvider)
+		public ContactsDAL(ISqlConfigurationProvider sqlConfigurationProvider, IQueryStatsMessageProvider queryStatsMessageProvider, IElasticSearchClientProvider elasticSearchClientProvider, IElasticSearchConfigurationProvider elasticSearchConfigurationProvider, IContactSortDescriptorProvider contactSortDescriptorProvider, IContactSearchFilterProvider contactSearchFilterProvider)
 			: base(sqlConfigurationProvider, queryStatsMessageProvider, elasticSearchClientProvider, elasticSearchConfigurationProvider)
 		{
-			_contactSortFieldProvider = contactSortFieldProvider;
+			_contactSortDescriptorProvider = contactSortDescriptorProvider;
 			_contactSearchFilterProvider = contactSearchFilterProvider;
 		}
 
@@ -42,7 +42,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			return await GetContactAsync("usp_CRM_GetContactById", new { IdContact = idContact, IdAppUser = idAppUser, IncludeCustomerInfo = includeCustomerInfo, IsAdminMode = isAdminMode }, includeCustomerInfo, isAdminMode);
 
 		}
-		
+
 		public async Task<ContactInfo> GetContactByIdLeadAsync(int idLead, int idAppUser = 0, bool isAdminMode = false)
 		{
 			return await GetContactAsync("usp_CRM_GetContactByIdLead", new { idLead = idLead, IdAppUser = idAppUser, IsAdminMode = isAdminMode }, isAdminMode: isAdminMode);
@@ -90,7 +90,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					ContactPropertyDescriptionTypes = (contactInfo.PropertyDescriptionTypes ?? new List<PropertyDescriptionTypeInfo>()).AsTableValuedParameter(TVPType.ContactPropertyDescriptionType, TVPColumnDefinition.ContactPropertyDescriptionType),
 					ContactNotes = (contactInfo.Notes ?? new List<ContactNoteInfo>()).AsTableValuedParameter(TVPType.ContactNoteType, TVPColumnDefinition.ContactNoteType),
 					ContactTags = (contactInfo.ContactTags ?? new List<ContactTagInfo>()).AsTableValuedParameter(TVPType.ContactTagType, TVPColumnDefinition.ContactTagType),
-					IdLeadStatus = contactInfo.IdLeadStatus,
+					IdContactStatus = contactInfo.IdContactStatus,
 					IdLeadType = contactInfo.IdLeadType,
 					LeadFlag = contactInfo.Flag,
 					Referral = contactInfo.Referral,
@@ -206,7 +206,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					ContactPropertyDescriptionTypes = (contactInfo.PropertyDescriptionTypes ?? new List<PropertyDescriptionTypeInfo>()).AsTableValuedParameter(TVPType.ContactPropertyDescriptionType, TVPColumnDefinition.ContactPropertyDescriptionType),
 					ContactNotes = (contactInfo.Notes ?? new List<ContactNoteInfo>()).AsTableValuedParameter(TVPType.ContactNoteType, TVPColumnDefinition.ContactNoteType),
 					ContactTags = (contactInfo.ContactTags ?? new List<ContactTagInfo>()).AsTableValuedParameter(TVPType.ContactTagType, TVPColumnDefinition.ContactTagType),
-					IdLeadStatus = contactInfo.IdLeadStatus,
+					IdContactStatus = contactInfo.IdContactStatus,
 					IdLeadType = contactInfo.IdLeadType,
 					LeadFlag = contactInfo.Flag,
 					Referral = contactInfo.Referral,
@@ -337,11 +337,11 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 																	bool orderAscending,
 																	IEnumerable<string> contactTypeKeys,
 																	IEnumerable<string> excludedContactTypeKeys,
-																	IEnumerable<string> leadStatusKeys,
+																	IEnumerable<string> contactStatusesKeys,
 																	IEnumerable<string> leadTypeKeys,
 																	string leadFlag,
-																	int? idAppUserConsultant,
-																	string secondaryOwnerAssignmentType,
+																	IEnumerable<int> idAppUserConsultants,
+																	bool secondaryOwnerAssignment,
 																	bool allowAccessAgentContacts,
 																	bool allowAccessBrokerContacts,
 																	IEnumerable<string> teamMemberIdAgents)
@@ -354,26 +354,28 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 								   _contactSearchFilterProvider.GetTagsFilter(tags) &&
 								   _contactSearchFilterProvider.GetContactsTypesFilter(contactTypeKeys) &&
 								   _contactSearchFilterProvider.GetContactsTypesFilter(excludedContactTypeKeys, true) &&
-								   _contactSearchFilterProvider.GetLeadStatusesFilter(leadStatusKeys) &&
+								   _contactSearchFilterProvider.GetContactStatusesFilter(contactStatusesKeys) &&
 								   _contactSearchFilterProvider.GetLeadTypesFilter(leadTypeKeys) &&
 								   _contactSearchFilterProvider.GetLeadFlagFilter(leadFlag) &&
-								   _contactSearchFilterProvider.GetConsultantFilter(idAppUserConsultant, secondaryOwnerAssignmentType);
+								   _contactSearchFilterProvider.GetConsultantsFilter(idAppUserConsultants, secondaryOwnerAssignment);
 
 				var agentFilter = _contactSearchFilterProvider.GetAgentFilter(idAgent, allowAccessAgentContacts, allowAccessBrokerContacts, sharedContactTags, enableAgentContactGroup) ||
 									_contactSearchFilterProvider.GetAgentFilter(teamMemberIdAgents);
 
 				var accountFilter = _contactSearchFilterProvider.GetAccountFilter(idAccountGroup, idAccount);
-				
+
 
 				var secondaryOwnerFilter = _contactSearchFilterProvider.GetSecondaryOwnerFilter(idAccountGroup, idAccount);
 
 
 				var queryContainer = miscFilter && agentFilter && (accountFilter || secondaryOwnerFilter);
 
-				var fieldSort = _contactSortFieldProvider.GetSortField(orderBy, orderAscending, queryContainer);
+				var sortDescriptor = _contactSortDescriptorProvider.GetSortDescriptor(orderBy, orderAscending);
 
 				var searchDescriptor = new SearchDescriptor<ContactESInfo>().From(recordsFrom).Size(size.HasValue ? size : 10)
-										   .Query(query => queryContainer).Sort(sort => sort.Field(field => fieldSort));
+										   .Query(query => queryContainer)
+										   .Sort(sort => sortDescriptor)
+										   .TrackTotalHits(true);
 
 				var elasticClient = ElasticSearchClientProvider.GetClient();
 
@@ -438,7 +440,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 									   _contactSearchFilterProvider.GetRequiredAgentFilter(idAgent) &&
 									   _contactSearchFilterProvider.GetDateAssignedFilter(startAssignedServerDate, endAssignedServerDate);
 
-				var fieldSort = _contactSortFieldProvider.GetSortField(orderBy, orderAscending, queryContainer);
+				var sortDescriptor = _contactSortDescriptorProvider.GetSortDescriptor(orderBy, orderAscending);
 
 				var searchDescriptor = new SearchDescriptor<ContactESInfo>().From(recordsFrom).Size(size.HasValue ? size : 15)
 										.Source(s => s
@@ -455,7 +457,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 												)
 											)
 										)
-										.Query(query => queryContainer).Sort(sort => sort.Field(field => fieldSort));
+										.Query(query => queryContainer).Sort(sort => sortDescriptor);
 
 				var elasticClient = ElasticSearchClientProvider.GetClient();
 
@@ -484,16 +486,16 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 														int? size,
 														string orderBy,
 														bool orderAscending,
-														string leadStatus)
+														string contactStatus)
 		{
 			try
 			{
 				var queryContainer = _contactSearchFilterProvider.GetAccountFilter(idAccountGroup, idAccount) &&
 									   _contactSearchFilterProvider.GetRequiredAgentFilter(idAgent) &&
 									   _contactSearchFilterProvider.GetLastActiveDateFilter(startLastActiveDate, endLastActiveDate) &&
-									   _contactSearchFilterProvider.GetLeadStatusesFilter(new List<string> { leadStatus });
+									   _contactSearchFilterProvider.GetContactStatusesFilter(new List<string> { contactStatus });
 
-				var fieldSort = _contactSortFieldProvider.GetSortField(orderBy, orderAscending, queryContainer);
+				var sortDescriptor = _contactSortDescriptorProvider.GetSortDescriptor(orderBy, orderAscending);
 
 				var searchDescriptor = new SearchDescriptor<ContactESInfo>().From(recordsFrom).Size(size.HasValue ? size : 15)
 										.Source(s => s
@@ -508,7 +510,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 												)
 											)
 										)
-										.Query(query => queryContainer).Sort(sort => sort.Field(field => fieldSort));
+										.Query(query => queryContainer).Sort(sort => sortDescriptor);
 
 				var elasticClient = ElasticSearchClientProvider.GetClient();
 
@@ -549,10 +551,10 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 
 				queryContainer = queryContainer && fieldsQueryContainer;
 
-				var fieldSort = _contactSortFieldProvider.GetSortField(orderBy, orderAscending, queryContainer);
+				var sortDescriptor = _contactSortDescriptorProvider.GetSortDescriptor(orderBy, orderAscending);
 
 				var searchDescriptor = new SearchDescriptor<ContactESInfo>().From(recordsFrom).Size(size.HasValue ? size : 15)
-										.Query(query => queryContainer).Sort(sort => sort.Field(field => fieldSort));
+										.Query(query => queryContainer).Sort(sort => sortDescriptor);
 
 				var elasticClient = ElasticSearchClientProvider.GetClient();
 
@@ -754,7 +756,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				});
 		}
 
-		public async Task RemoveContactTagAsync(IEnumerable<IntValueInfo> idTags, int idAppUser)
+		public async Task RemoveContactTagsAsync(IEnumerable<IntValueInfo> idTags, int idAppUser)
 		{
 			await ExecuteAsync("usp_CRM_RemoveContactTag",
 				new
@@ -890,6 +892,20 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 		public async Task UpdateLastActiveDateAsync(int idContact, DateTime dateTime)
 		{
 			await UpdatePartialAsync<ContactESInfo>(idContact, new { Date = new { LastActive = dateTime } });
+		}
+
+		public async Task DisassociateTagsFromContactsAsync(IEnumerable<string> tagKeys)
+		{
+			await UpdateByQueryAsync<ContactESInfo>(selector =>
+			{
+				var formattedTags = string.Join(",", tagKeys.ToList().ConvertAll(item => $"'{item}'"));
+				
+				selector.Script($"ctx._source.tags.removeAll([{formattedTags}])");
+
+				selector.Query(descriptor => descriptor.Terms(term => term.Field(field => field.Tags).Terms(tagKeys)));
+
+				return selector;
+			});
 		}
 
 		public async Task<IEnumerable<ContactChangeLogInfo>> GetUnprocessedContactChangeLogsAsync()

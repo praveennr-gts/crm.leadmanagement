@@ -23,7 +23,7 @@ BEGIN
 	INNER JOIN Roles r WITH (NOLOCK) ON cr.IdRole = r.IdRole
 	INNER JOIN RolePermissions rp WITH (NOLOCK) ON r.IdRole = rp.IdRole
 	INNER JOIN Permissions p WITH (NOLOCK) ON rp.IdPermission = p.IdPermission
-	WHERE c.IdAppUser = @IdAppUser
+	WHERE c.IdAppUser = @IdAppUser AND p.IsRoleSpecific = 0
 
 	SELECT p.idpermission
 		,p.PermissionName
@@ -33,7 +33,7 @@ BEGIN
 	INNER JOIN Roles r WITH (NOLOCK) ON cr.IdRole = r.IdRole
 	INNER JOIN RolePermissions rp WITH (NOLOCK) ON r.IdRole = rp.IdRole
 	INNER JOIN Permissions p WITH (NOLOCK) ON rp.IdPermission = p.IdPermission
-	WHERE c.IdAppUser = @CurrentIdAppUser
+	WHERE c.IdAppUser = @CurrentIdAppUser AND p.IsRoleSpecific = 0
 
 	SELECT @CurrentUserIdRecord = RecordType
 	FROM Appuser WITH (NOLOCK)

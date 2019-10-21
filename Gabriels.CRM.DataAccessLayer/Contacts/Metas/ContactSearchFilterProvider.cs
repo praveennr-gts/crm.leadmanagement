@@ -83,7 +83,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 									? new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.IdAgent).Value(idAgent))
 									: !new QueryContainerDescriptor<ContactESInfo>().Exists(exists => exists.Field(field => field.IdAgent));
 
-			if (!allowAccessAgentContacts && idAgent == null && allowAccessAgentContacts)
+			if (!allowAccessBrokerContacts && string.IsNullOrEmpty(idAgent) && allowAccessAgentContacts)
 			{
 				return result;
 			}
@@ -92,7 +92,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 			{
 				var sharedFilter = new QueryContainerDescriptor<ContactESInfo>().Terms(term => term.Field(field => field.Tags)
 																								   .Terms(sharedContactTagInfoCollection.ToList().ConvertAll(item => item.Key)));
-				if (idAgent == null)
+				if (string.IsNullOrEmpty(idAgent))
 				{
 					if (!allowAccessAgentContacts)
 					{
@@ -106,7 +106,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 				}
 			}
 
-			if (!enableAgentContactGroup && idAgent != null)
+			if (!enableAgentContactGroup && !string.IsNullOrEmpty(idAgent))
 			{
 				result = result && agentFilter;
 			}
@@ -142,14 +142,35 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 			return null;
 		}
 
+		public QueryContainer GetFullNameFilter(string fullName)
+		{
+			if (string.IsNullOrEmpty(fullName)) return null;
+
+			var nameParts = fullName.Split(new[] { " " }, StringSplitOptions.RemoveEmptyEntries).ToList();
+
+			var queries = nameParts.ConvertAll(item =>
+							new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.FullName).Value(item))
+						);
+			if (queries.Count > 0)
+			{
+				queries[queries.Count - 1] = new QueryContainerDescriptor<ContactESInfo>().Wildcard(wildcard => wildcard.Field(field => field.FullName).Value(nameParts[nameParts.Count - 1] + "*"));
+			}
+
+			QueryContainer result = null;
+
+			queries.ForEach(query =>
+			{
+				result = result && query;
+			});
+
+			return result;
+		}
+
 		public QueryContainer GetSearchTermFilter(string searchTerm)
 		{
 			if (!string.IsNullOrEmpty(searchTerm))
 			{
-
-
-				var searchTermQuery = new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.FirstName).Value(searchTerm))
-						|| new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.LastName).Value(searchTerm))
+				var searchTermQuery = GetFullNameFilter(searchTerm)
 						|| (new QueryContainerDescriptor<ContactESInfo>().Nested(
 							nested =>
 								nested.Path(path => path.Emails)
@@ -213,12 +234,12 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 			return null;
 		}
 
-		public QueryContainer GetLeadStatusesFilter(IEnumerable<string> leadStatuses)
+		public QueryContainer GetContactStatusesFilter(IEnumerable<string> contactStatuses)
 		{
-			if (!leadStatuses.IsNullOrEmpty())
+			if (!contactStatuses.IsNullOrEmpty())
 			{
 				return
-					new QueryContainerDescriptor<ContactESInfo>().Terms(term => term.Field(field => field.Lead.Status).Terms(leadStatuses));
+					new QueryContainerDescriptor<ContactESInfo>().Terms(term => term.Field(field => field.ContactStatus).Terms(contactStatuses));
 			}
 
 			return null;
@@ -246,28 +267,18 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 			return null;
 		}
 
-		public QueryContainer GetConsultantFilter(int? idAppUserConsultant, string secondaryOwnerAssignmentType)
+		public QueryContainer GetConsultantsFilter(IEnumerable<int> idAppUserConsultants, bool secondaryOwnerAssignment)
 		{
 
-			if (idAppUserConsultant.HasValue)
-			{
-				if (!string.IsNullOrEmpty(secondaryOwnerAssignmentType))
-					return new QueryContainerDescriptor<ContactESInfo>().Nested(
-							nested => nested.Path(path => path.SecondaryOwners)
-											.Query(query => query.Term(term => term.Field(field => field.SecondaryOwners.First().AssignmentType)
-																				   .Value(secondaryOwnerAssignmentType))))
-						&& new QueryContainerDescriptor<ContactESInfo>().Nested(
-							nested => nested.Path(path => path.SecondaryOwners)
-											.Query(query => query.Term(term => term.Field(field => field.SecondaryOwners.First().IdAppUser)
-																				   .Value(idAppUserConsultant))));
-				else
-					return
-						new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.IdAppUserConsultant).Value(idAppUserConsultant.Value));
-			}
+			if (idAppUserConsultants == null || !idAppUserConsultants.Any()) return null;
 
-			return null;
-
-
+			if (secondaryOwnerAssignment)
+				return new QueryContainerDescriptor<ContactESInfo>().Nested(
+						nested => nested.Path(path => path.SecondaryOwners)
+										.Query(query => query.Terms(term => term.Field(field => field.SecondaryOwners.First().IdAppUser).Terms(idAppUserConsultants))));
+			else
+				return
+					new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.IdAppUserConsultant).Value(idAppUserConsultants.First()));
 		}
 
 		public QueryContainer GetDateAssignedFilter(DateTime startAssignedServerDate, DateTime endAssignedServerDate)

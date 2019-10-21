@@ -69,6 +69,11 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		{
 			var applicationUser = Mapper.Map<ApplicationUser>(applicationUserInfo);
 
+			if (applicationUser == null)
+			{
+				return null;
+			}
+
 			applicationUser.UnparsedConfiguration = GetFeatureConfiguration(applicationUser.IdAppUser, applicationUserInfo.FeatureConfiguration, applicationUserInfo.UserFeatures);
 
 			applicationUser.Website = await GetAccountWebsiteInfoAsync(applicationUser.IdAccountGroup, applicationUser.IdAccount);
@@ -253,6 +258,15 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			var user = _applicationUserProvider.GetApplicationUser();
 
 			var result = await _accountDAL.GetAgentsBySearchTermAsync(user.CurrentContext.IdAppUserContext, searchTerm, count);
+
+			return Mapper.Map<IEnumerable<Agent>>(result);
+		}
+
+		public async Task<IEnumerable<Agent>> GetAgentsForReportFilterAsync(string searchTerm, int count)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var result = await _accountDAL.GetAgentsForReportFilterAsync(user.CurrentContext.IdAppUserContext, searchTerm, count);
 
 			return Mapper.Map<IEnumerable<Agent>>(result);
 		}

@@ -2,8 +2,6 @@
 using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.BusinessLayer.Contacts.Getters;
-using Gabriels.CRM.BusinessLayer.Contacts.Mappers.Metadata.Abstract;
-using Gabriels.CRM.BusinessLayer.Contacts.Processsors;
 using Gabriels.CRM.BusinessLayer.DXService;
 using Gabriels.CRM.BusinessLayer.DXServiceProxy;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
@@ -20,7 +18,6 @@ using Gabriels.CRM.Common.Utilities;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
-using Gabriels.CRM.DataAccessLayerContracts.Account;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts.Getters;
@@ -70,7 +67,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		public ContactsBL(IContactsDAL contactsDAL, ITimeZoneBL timeZoneBL, IApplicationUserProvider applicationUserProvider,
 			IConfigurationBL configurationBL, IListingSearchFilters listingSearchFilters, IListingsDAL listingsDAL, IDXServiceProxyBL dxServiceProxyBL,
 			IElasticSearchConfigurationProvider elasticSearchConfigurationProvider)
-			:this(contactsDAL, timeZoneBL, applicationUserProvider, configurationBL, listingSearchFilters, listingsDAL, dxServiceProxyBL)
+			: this(contactsDAL, timeZoneBL, applicationUserProvider, configurationBL, listingSearchFilters, listingsDAL, dxServiceProxyBL)
 		{
 			_elasticSearchConfigurationProvider = elasticSearchConfigurationProvider;
 		}
@@ -312,7 +309,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			}
 
 		}
-	
+
 		public async Task UpdateContactNoteAsync(ContactNote contactNote)
 		{
 			await _contactsDAL.UpdateContactNoteAsync(Mapper.Map<ContactNoteInfo>(contactNote));
@@ -321,7 +318,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			{
 				await UpdateAllContactNotesESAsync(contactNote.IdContact);
 			}
-			
+
 		}
 
 		public async Task DeleteContactNoteAsync(int idContactNote)
@@ -787,11 +784,20 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			return Mapper.Map<ContactTagResult>(result);
 		}
 
-		public async Task RemoveContactTagAsync(IEnumerable<IntValue> idTags)
+		public async Task RemoveTagsAsync(IEnumerable<IntValue> idTags)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			await _contactsDAL.RemoveContactTagAsync(Mapper.Map<IEnumerable<IntValueInfo>>(idTags), user.IdAppUser);
+			var idTagsInfo = Mapper.Map<IEnumerable<IntValueInfo>>(idTags);
+
+			var tags = await _contactsDAL.GetTagsByIdsAsync(idTagsInfo);
+
+			if (tags.Any())
+			{
+				await _contactsDAL.DisassociateTagsFromContactsAsync(tags.ToList().ConvertAll(item => item.Key));
+			}
+
+			await _contactsDAL.RemoveContactTagsAsync(idTagsInfo, user.IdAppUser);
 		}
 
 		public async Task RemoveTagFromAllContactsAsync(int idTag)
@@ -818,7 +824,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				_contactsDAL.FlagContactsAsync(Mapper.Map<IEnumerable<StringValueInfo>>(flags),
 					Mapper.Map<IEnumerable<IntValueInfo>>(idContacts), user.CurrentContext.IdAppUserContext);
 		}
-		
+
 		public async Task<IEnumerable<ETeamMember>> GetETeamMembersAsync()
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
@@ -827,7 +833,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			return Mapper.Map<IEnumerable<ETeamMember>>(result);
 		}
-		
+
 		public async Task<IEnumerable<Contact>> GetMatchingResidentialBuyersResultsByIdListingAsync(string idListing)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();

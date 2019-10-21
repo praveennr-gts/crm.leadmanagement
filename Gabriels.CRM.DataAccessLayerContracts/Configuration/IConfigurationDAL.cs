@@ -23,7 +23,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Configuration
 
 		Task<IEnumerable<ContactPurchaseTypeInfo>> GetPurchaseTypesAsync();
 
-		Task<IEnumerable<LeadStatusInfo>> GetLeadStatusesAsync(int? idAppUser = null);
+		Task<IEnumerable<ContactStatusInfo>> GetContactStatusesAsync(int? idAppUser = null);
 
 		Task<IEnumerable<LeadTypeInfo>> GetLeadTypesAsync(int? idAccountGroup = null, int? idAccount = null);
 
@@ -59,5 +59,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Configuration
 		Task<WidgetConfigurationInfo> GetNewsWidgetConfigurationAsync(int idWebsite);
 
 		Task<ValidatorConfigurationInfo> GetValidatorConfigurationAsync(int idWebsite);
+		Task<DocuSignConfigurationInfo> GetDocuSignConfigurationAsync(int idWebsite);
 	}
 }

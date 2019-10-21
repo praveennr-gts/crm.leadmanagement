@@ -17,12 +17,12 @@ CREATE PROCEDURE [dbo].[usp_Report_GetLastestLeadCount] @IdAccount INT = NULL
 AS
 BEGIN
 	DECLARE @NumDataPoint INT
-		,@IdLeadStatus INT = 0
+		,@IdContactStatus INT = 0
 
 	SET @NumDataPoint = 10;
 
-	SELECT @IdLeadStatus = IdLeadStatus
-	FROM Configuration_LeadStatus
+	SELECT @IdContactStatus = IdContactStatus
+	FROM Configuration_ContactStatus WITH(NOLOCK)
 	WHERE [Key] = @LeadSatusKey
 
 	IF @TimeUnit = 0
@@ -58,21 +58,9 @@ BEGIN
 						OR @IdAccount = 0
 						)
 					AND IdAccountGroup = @IdAccountGroup
-					AND (
-						(
-							IdLeadStatus > CASE 
-								WHEN @IdLeadstatus = 0
-									THEN @IdLeadstatus
-								END
-							)
-						OR (
-							IdLeadStatus = CASE 
-								WHEN @IdLeadstatus <> 0
-									THEN @IdLeadstatus
-								END
-							)
-						)
+					AND ((IdContactStatus=@IdContactStatus) OR (@IdContactStatus=0 AND IdContactStatus>@IdContactStatus))
 					AND DateCreated > DATEADD(DAY, - @NumDataPoint, GETDATE())
+					AND ct.Active=1
 				) a
 			GROUP BY DateUnit
 			) b ON a.RefDate = b.ReportDate
@@ -118,21 +106,9 @@ BEGIN
 						OR @IdAccount = 0
 						)
 					AND IdAccountGroup = @IdAccountGroup
-					AND (
-						(
-							IdLeadStatus > CASE 
-								WHEN @IdLeadstatus = 0
-									THEN @IdLeadstatus
-								END
-							)
-						OR (
-							IdLeadStatus = CASE 
-								WHEN @IdLeadstatus <> 0
-									THEN @IdLeadstatus
-								END
-							)
-						)
+					AND ((IdContactStatus=@IdContactStatus) OR (@IdContactStatus=0 AND IdContactStatus>@IdContactStatus))
 					AND DateCreated > DATEADD(WEEK, - (@NumDataPoint - 1), @FirstDayOfWeek)
+					AND ct.Active=1
 				) a
 			GROUP BY DateUnit
 			) b ON a.RefDate = b.ReportDate
@@ -178,21 +154,9 @@ BEGIN
 						OR @IdAccount = 0
 						)
 					AND IdAccountGroup = @IdAccountGroup
-					AND (
-						(
-							IdLeadStatus > CASE 
-								WHEN @IdLeadstatus = 0
-									THEN @IdLeadstatus
-								END
-							)
-						OR (
-							IdLeadStatus = CASE 
-								WHEN @IdLeadstatus <> 0
-									THEN @IdLeadstatus
-								END
-							)
-						)
+					AND ((IdContactStatus=@IdContactStatus) OR (@IdContactStatus=0 AND IdContactStatus>@IdContactStatus))
 					AND DateCreated > DATEADD(MONTH, - (@NumDataPoint - 1), @FirstDayOfMonth)
+					AND ct.Active=1
 				) a
 			GROUP BY DateUnit
 			) b ON a.RefDate = b.ReportDate
@@ -201,6 +165,7 @@ BEGIN
 			,DAY(a.RefDate) ASC
 	END
 END
+
 GO
 
 GRANT EXEC

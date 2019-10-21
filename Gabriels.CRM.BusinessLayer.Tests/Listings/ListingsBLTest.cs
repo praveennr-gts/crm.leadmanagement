@@ -13,6 +13,7 @@ using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 using System;
+using Gabriels.CRM.BusinessLayer.Entities.Listings;
 using Gabriels.CRM.BusinessLayer.Listings.Getters;
 using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.DataAccessLayer.Entities.RecordES.Listing;
@@ -35,11 +36,15 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 			var configurationBL = new Mock<IConfigurationBL>();
 			var listingESByListingESInfoGetter = new Mock<IListingESByListingESInfoGetter>();
 
+			var pocketListingByPocketListingInfoGetter = new Mock<IPocketListingByPocketListingInfoGetter>();
+
+            pocketListingByPocketListingInfoGetter.Setup(getter => getter.GetPocketListing(It.IsAny<PocketListingInfo>())).Returns(new PocketListing());
+			
 			listingDAL.Setup(dal => dal.DeleteListingEmailTemplateByIdListingAndIdEmailTemplateAsync(It.IsAny<string>(), It.IsAny<int>())).Returns(Task.FromResult(false));
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
 
-			var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, configurationBL.Object, listingESByListingESInfoGetter.Object);
+			var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, pocketListingByPocketListingInfoGetter.Object, configurationBL.Object, listingESByListingESInfoGetter.Object);
 
 			//Act
 			AsyncTestDelegate testDelegate = async () => await listingsBL.DeleteListingEmailTemplateByIdListingAndIdEmailTemplateAsync(It.IsAny<string>(), It.IsAny<int>());
@@ -57,11 +62,13 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 			var configurationBL = new Mock<IConfigurationBL>();
 			var listingESByListingESInfoGetter = new Mock<IListingESByListingESInfoGetter>();
+			var pocketListingByPocketListingInfoGetter = new Mock<IPocketListingByPocketListingInfoGetter>();
+            pocketListingByPocketListingInfoGetter.Setup(getter => getter.GetPocketListing(It.IsAny<PocketListingInfo>())).Returns(new PocketListing());
 
 			listingDAL.Setup(dal => dal.GetListingsSummaryAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<int>())).Returns(Task.FromResult(new AccountSummaryInfo()));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
 
-			var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, configurationBL.Object, listingESByListingESInfoGetter.Object);
+			var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, pocketListingByPocketListingInfoGetter.Object, configurationBL.Object, listingESByListingESInfoGetter.Object);
 
 			//Act
 			var result = await listingsBL.GetAccountSummaryAsync(It.IsAny<string>(), It.IsAny<int>());
@@ -79,12 +86,15 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 			var configurationBL = new Mock<IConfigurationBL>();
 			var listingESByListingESInfoGetter = new Mock<IListingESByListingESInfoGetter>();
+			
+			var pocketListingByPocketListingInfoGetter = new Mock<IPocketListingByPocketListingInfoGetter>();
+            pocketListingByPocketListingInfoGetter.Setup(getter => getter.GetPocketListing(It.IsAny<PocketListingInfo>())).Returns(new PocketListing());
 
 			listingDAL.Setup(dal => dal.GetMarketPulseDataAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<int>())).Returns(Task.FromResult(new MarketPulseDataInfo()));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
 
 
-			var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, configurationBL.Object, listingESByListingESInfoGetter.Object);
+			var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, pocketListingByPocketListingInfoGetter.Object, configurationBL.Object, listingESByListingESInfoGetter.Object);
 
 			//Act
 			var result = await listingsBL.GetMarketPulseDataAsync(It.IsAny<string>());
@@ -103,11 +113,14 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 			var configurationBL = new Mock<IConfigurationBL>();
 			var listingESByListingESInfoGetter = new Mock<IListingESByListingESInfoGetter>();
 
+			var pocketListingByPocketListingInfoGetter = new Mock<IPocketListingByPocketListingInfoGetter>();
+            pocketListingByPocketListingInfoGetter.Setup(getter => getter.GetPocketListing(It.IsAny<PocketListingInfo>())).Returns(new PocketListing());
+			
 			listingDAL.Setup(dal => dal.GetMarketPulseDataAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<int>())).Returns(Task.FromResult<MarketPulseDataInfo>(null));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
 
 
-			var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, configurationBL.Object, listingESByListingESInfoGetter.Object);
+			var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, pocketListingByPocketListingInfoGetter.Object, configurationBL.Object, listingESByListingESInfoGetter.Object);
 
 			//Act
 			var result = await listingsBL.GetMarketPulseDataAsync(It.IsAny<string>());
@@ -125,11 +138,14 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 			var configurationBL = new Mock<IConfigurationBL>();
 			var listingESByListingESInfoGetter = new Mock<IListingESByListingESInfoGetter>();
-
+			
+			var pocketListingByPocketListingInfoGetter = new Mock<IPocketListingByPocketListingInfoGetter>();
+            pocketListingByPocketListingInfoGetter.Setup(getter => getter.GetPocketListing(It.IsAny<PocketListingInfo>())).Returns(new PocketListing());
+			
 			listingDAL.Setup(dal => dal.CreatePocketListingAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>())).Returns(Task.FromResult(1));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
 
-			var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, configurationBL.Object, listingESByListingESInfoGetter.Object);
+			var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, pocketListingByPocketListingInfoGetter.Object, configurationBL.Object, listingESByListingESInfoGetter.Object);
 
 			//Act
 			var result = await listingsBL.CreatePocketListingAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>());
@@ -148,10 +164,13 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 			var configurationBL = new Mock<IConfigurationBL>();
 			var listingESByListingESInfoGetter = new Mock<IListingESByListingESInfoGetter>();
 
+			var pocketListingByPocketListingInfoGetter = new Mock<IPocketListingByPocketListingInfoGetter>();
+            pocketListingByPocketListingInfoGetter.Setup(getter => getter.GetPocketListing(It.IsAny<PocketListingInfo>())).Returns(new PocketListing());
+			
 			listingDAL.Setup(dal => dal.UpdatePocketListingAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>())).Returns(Task.FromResult(1));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
 
-			var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, configurationBL.Object, listingESByListingESInfoGetter.Object);
+			var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, pocketListingByPocketListingInfoGetter.Object, configurationBL.Object, listingESByListingESInfoGetter.Object);
 
 			//Act
 			var result = await listingsBL.UpdatePocketListingAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>());
@@ -169,10 +188,13 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 			var configurationBL = new Mock<IConfigurationBL>();
 			var listingESByListingESInfoGetter = new Mock<IListingESByListingESInfoGetter>();
+			
+			var pocketListingByPocketListingInfoGetter = new Mock<IPocketListingByPocketListingInfoGetter>();
+            pocketListingByPocketListingInfoGetter.Setup(getter => getter.GetPocketListing(It.IsAny<PocketListingInfo>())).Returns(new PocketListing());
 
 			listingDAL.Setup(dal => dal.GetListingExpenseCategoriesByIdWebsiteAsync(It.IsAny<int>())).Returns(Task.FromResult(Enumerable.Empty<ListingExpenseCategoryInfo>()));
 
-			var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, configurationBL.Object, listingESByListingESInfoGetter.Object);
+			var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, pocketListingByPocketListingInfoGetter.Object, configurationBL.Object, listingESByListingESInfoGetter.Object);
 
 			//Act
 			var result = await listingsBL.GetListingExpenseCategoriesByIdWebsiteAsync(It.IsAny<int>());
@@ -191,10 +213,13 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 			var configurationBL = new Mock<IConfigurationBL>();
 			var listingESByListingESInfoGetter = new Mock<IListingESByListingESInfoGetter>();
 
+			var pocketListingByPocketListingInfoGetter = new Mock<IPocketListingByPocketListingInfoGetter>();
+            pocketListingByPocketListingInfoGetter.Setup(getter => getter.GetPocketListing(It.IsAny<PocketListingInfo>())).Returns(new PocketListing());
+			
 			listingDAL.Setup(dal => dal.GetDailyQuickLookListingsByRegionAsync(It.IsAny<int>(), It.IsAny<string>())).Returns(Task.FromResult(Enumerable.Empty<string>()));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
 
-			var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, configurationBL.Object, listingESByListingESInfoGetter.Object);
+			var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, pocketListingByPocketListingInfoGetter.Object, configurationBL.Object, listingESByListingESInfoGetter.Object);
 
 			//Act
 			var result = await listingsBL.GetDailyQuickLookListingsByRegionAsync(It.IsAny<string>());
@@ -213,6 +238,9 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 			var configurationBL = new Mock<IConfigurationBL>();
 			var listingESByListingESInfoGetter = new Mock<IListingESByListingESInfoGetter>();
 
+			var pocketListingByPocketListingInfoGetter = new Mock<IPocketListingByPocketListingInfoGetter>();
+            pocketListingByPocketListingInfoGetter.Setup(getter => getter.GetPocketListing(It.IsAny<PocketListingInfo>())).Returns(new PocketListing());
+			
 			listingDAL.Setup(dal => dal.GetListingsDailyQuickLookConfigAsync(It.IsAny<int>(), It.IsAny<IEnumerable<StringValueInfo>>())).Returns(Task.FromResult<IEnumerable<ListingDailyQuickLookConfigInfo>>(new List<ListingDailyQuickLookConfigInfo>()));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
 			  .Returns(new ApplicationUser
@@ -220,7 +248,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 				  CurrentContext = new Context { IdAppUserContext = 1 }
 			  });
 
-			var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, configurationBL.Object, listingESByListingESInfoGetter.Object);
+			var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, pocketListingByPocketListingInfoGetter.Object, configurationBL.Object, listingESByListingESInfoGetter.Object);
 			
 			//Act
 			var result = await listingsBL.GetListingsDailyQuickLookConfigAsync(It.IsAny<IEnumerable<string>>());
@@ -239,6 +267,9 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 			var configurationBL = new Mock<IConfigurationBL>();
 			var listingESByListingESInfoGetter = new Mock<IListingESByListingESInfoGetter>();
 
+			var pocketListingByPocketListingInfoGetter = new Mock<IPocketListingByPocketListingInfoGetter>();
+            pocketListingByPocketListingInfoGetter.Setup(getter => getter.GetPocketListing(It.IsAny<PocketListingInfo>())).Returns(new PocketListing());
+			
 			listingDAL.Setup(dal => dal.AddRemoveListingForDailyQuickLookAsync(It.IsAny<int>(), It.IsAny<string>())).Returns(Task.FromResult(1));
 			appUserProvider.Setup(provider => provider.GetApplicationUser())
 			  .Returns(new ApplicationUser
@@ -246,7 +277,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 				  CurrentContext = new Context { IdAppUserContext = 1 }
 			  });
 
-			var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, appUserProvider.Object, configurationBL.Object, listingESByListingESInfoGetter.Object);
+			var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, appUserProvider.Object, pocketListingByPocketListingInfoGetter.Object, configurationBL.Object, listingESByListingESInfoGetter.Object);
 
 			//Act
 			var result = await listingsBL.AddRemoveListingForDailyQuickLookAsync(It.IsAny<string>());
@@ -264,6 +295,9 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 			var appUserProvider = new Mock<IApplicationUserProvider>();
 			var configurationBL = new Mock<IConfigurationBL>();
 			var listingESByListingESInfoGetter = new Mock<IListingESByListingESInfoGetter>();
+			
+			var pocketListingByPocketListingInfoGetter = new Mock<IPocketListingByPocketListingInfoGetter>();
+            pocketListingByPocketListingInfoGetter.Setup(getter => getter.GetPocketListing(It.IsAny<PocketListingInfo>())).Returns(new PocketListing());
 
 			listingDAL.Setup(dal => dal.AddRemoveListingForCrossMarketingAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<IEnumerable<IntValueInfo>>(), It.IsAny<string>())).Returns(Task.FromResult(1));
 			appUserProvider.Setup(provider => provider.GetApplicationUser())
@@ -272,7 +306,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 				  CurrentContext = new Context { IdAppUserContext = 1 }
 			  });
 
-			var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, appUserProvider.Object, configurationBL.Object, listingESByListingESInfoGetter.Object);
+			var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, appUserProvider.Object, pocketListingByPocketListingInfoGetter.Object, configurationBL.Object, listingESByListingESInfoGetter.Object);
 
 			//Act
 			var result = await listingsBL.AddRemoveListingForCrossMarketingAsync(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<IEnumerable<IntValue>>(), It.IsAny<string>());
@@ -291,6 +325,9 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 			var configurationBL = new Mock<IConfigurationBL>();
 			var listingESByListingESInfoGetter = new Mock<IListingESByListingESInfoGetter>();
 
+			var pocketListingByPocketListingInfoGetter = new Mock<IPocketListingByPocketListingInfoGetter>();
+            pocketListingByPocketListingInfoGetter.Setup(getter => getter.GetPocketListing(It.IsAny<PocketListingInfo>())).Returns(new PocketListing());
+			
 			var testValue = new CrossMarketingListingShareOptionInfo
 			{
 				IsSharedGlobally = 0,
@@ -303,7 +340,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 				  CurrentContext = new Context { IdAppUserContext = 1 }
 			  });
 
-			var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, appUserProvider.Object, configurationBL.Object, listingESByListingESInfoGetter.Object);
+			var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, appUserProvider.Object, pocketListingByPocketListingInfoGetter.Object, configurationBL.Object, listingESByListingESInfoGetter.Object);
 
 			//Act
 			var result = await listingsBL.GetListingForCrossMarketingAsync(It.IsAny<string>());
@@ -322,6 +359,9 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 			var configurationBL = new Mock<IConfigurationBL>();
 			var listingESByListingESInfoGetter = new Mock<IListingESByListingESInfoGetter>();
 
+			var pocketListingByPocketListingInfoGetter = new Mock<IPocketListingByPocketListingInfoGetter>();
+            pocketListingByPocketListingInfoGetter.Setup(getter => getter.GetPocketListing(It.IsAny<PocketListingInfo>())).Returns(new PocketListing());
+			
 			listingDAL.Setup(dal => dal.CheckIfCrossMarketingIsAvailableForListingAsync(It.IsAny<int>(), It.IsAny<string>())).Returns(Task.FromResult(true));
 			appUserProvider.Setup(provider => provider.GetApplicationUser())
 			  .Returns(new ApplicationUser
@@ -329,7 +369,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 				  CurrentContext = new Context { IdAppUserContext = 1 }
 			  });
 
-			var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, appUserProvider.Object, configurationBL.Object, listingESByListingESInfoGetter.Object);
+			var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, appUserProvider.Object, pocketListingByPocketListingInfoGetter.Object, configurationBL.Object, listingESByListingESInfoGetter.Object);
 
 			//Act
 			var result = await listingsBL.CheckIfCrossMarketingIsAvailableForListingAsync(It.IsAny<string>());
@@ -348,6 +388,9 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 			var configurationBL = new Mock<IConfigurationBL>();
 			var listingESByListingESInfoGetter = new Mock<IListingESByListingESInfoGetter>();
 
+			var pocketListingByPocketListingInfoGetter = new Mock<IPocketListingByPocketListingInfoGetter>();
+            pocketListingByPocketListingInfoGetter.Setup(getter => getter.GetPocketListing(It.IsAny<PocketListingInfo>())).Returns(new PocketListing());
+			
 			listingDAL.Setup(dal => dal.CheckIfCrossMarketingListingIsSharedAsync(It.IsAny<int>(), It.IsAny<string>())).Returns(Task.FromResult(true));
 			appUserProvider.Setup(provider => provider.GetApplicationUser())
 			  .Returns(new ApplicationUser
@@ -355,7 +398,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 				  CurrentContext = new Context { IdAppUserContext = 1 }
 			  });
 
-			var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, appUserProvider.Object, configurationBL.Object, listingESByListingESInfoGetter.Object);
+			var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, appUserProvider.Object, pocketListingByPocketListingInfoGetter.Object, configurationBL.Object, listingESByListingESInfoGetter.Object);
 
 			//Act
 			var result = await listingsBL.CheckIfCrossMarketingListingIsSharedAsync(It.IsAny<string>());
@@ -374,6 +417,9 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 			var configurationBL = new Mock<IConfigurationBL>();
 			var listingESByListingESInfoGetter = new Mock<IListingESByListingESInfoGetter>();
 
+			var pocketListingByPocketListingInfoGetter = new Mock<IPocketListingByPocketListingInfoGetter>();
+            pocketListingByPocketListingInfoGetter.Setup(getter => getter.GetPocketListing(It.IsAny<PocketListingInfo>())).Returns(new PocketListing());
+			
 			appUserProvider.Setup(provider => provider.GetApplicationUser())
 				.Returns(new ApplicationUser
 				{
@@ -387,7 +433,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 				.Returns(
 					Task.FromResult(new Tuple<IEnumerable<ListingESInfo>, int>(new List<ListingESInfo>(), It.IsAny<int>())));
 			
-			var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, appUserProvider.Object, configurationBL.Object, listingESByListingESInfoGetter.Object);
+			var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, appUserProvider.Object, pocketListingByPocketListingInfoGetter.Object, configurationBL.Object, listingESByListingESInfoGetter.Object);
 
 			//Act
 			var result = await listingsBL.GetCrossMarketingListingsAsync();
@@ -406,6 +452,9 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 			var configurationBL = new Mock<IConfigurationBL>();
 			var listingESByListingESInfoGetter = new Mock<IListingESByListingESInfoGetter>();
 
+			var pocketListingByPocketListingInfoGetter = new Mock<IPocketListingByPocketListingInfoGetter>();
+            pocketListingByPocketListingInfoGetter.Setup(getter => getter.GetPocketListing(It.IsAny<PocketListingInfo>())).Returns(new PocketListing());
+			
 			listingDAL.Setup(dal => dal.UpdateCrossMarketingEBlastDateAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<DateTime>())).Returns(Task.FromResult(1));
 			appUserProvider.Setup(provider => provider.GetApplicationUser())
 			   .Returns(new ApplicationUser
@@ -413,7 +462,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 				   CurrentContext = new Context { IdAppUserContext = 1 }
 			   });
 
-			var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, appUserProvider.Object, configurationBL.Object, listingESByListingESInfoGetter.Object);
+			var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, appUserProvider.Object, pocketListingByPocketListingInfoGetter.Object, configurationBL.Object, listingESByListingESInfoGetter.Object);
 
 			//Act
 			var result = await listingsBL.UpdateCrossMarketingEBlastDateAsync(It.IsAny<string>(), It.IsAny<DateTime>());
@@ -432,10 +481,13 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 			var configurationBL = new Mock<IConfigurationBL>();
 			var listingESByListingESInfoGetter = new Mock<IListingESByListingESInfoGetter>();
 
+			var pocketListingByPocketListingInfoGetter = new Mock<IPocketListingByPocketListingInfoGetter>();
+            pocketListingByPocketListingInfoGetter.Setup(getter => getter.GetPocketListing(It.IsAny<PocketListingInfo>())).Returns(new PocketListing());
+			
 			listingDAL.Setup(dal => dal.GetlistingImpressionsReportDataAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<DateTime>(), It.IsAny<DateTime>())).Returns(Task.FromResult(new Tuple<IEnumerable<ListingImpressionsInfo>, IEnumerable<ListingLeadInfo>>(new List<ListingImpressionsInfo>(), new List<ListingLeadInfo>())));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
 
-			var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, configurationBL.Object, listingESByListingESInfoGetter.Object);
+			var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, pocketListingByPocketListingInfoGetter.Object, configurationBL.Object, listingESByListingESInfoGetter.Object);
 
 			//Act
 			var result = await listingsBL.GetlistingImpressionsReportDataAsync("123-l-123123", It.IsAny<int>(), It.IsAny<DateTime>(), It.IsAny<DateTime>());
@@ -453,6 +505,9 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 			var appUserProvider = new Mock<IApplicationUserProvider>();
 			var configurationBL = new Mock<IConfigurationBL>();
 			var listingESByListingESInfoGetter = new Mock<IListingESByListingESInfoGetter>();
+			
+			var pocketListingByPocketListingInfoGetter = new Mock<IPocketListingByPocketListingInfoGetter>();
+            pocketListingByPocketListingInfoGetter.Setup(getter => getter.GetPocketListing(It.IsAny<PocketListingInfo>())).Returns(new PocketListing());
 
 			listingDAL.Setup(
 				dal =>
@@ -466,7 +521,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 					CurrentContext = new Context { IdAppUserContext = 1 }
 				});
 
-			var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, appUserProvider.Object, configurationBL.Object, listingESByListingESInfoGetter.Object);
+			var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, appUserProvider.Object, pocketListingByPocketListingInfoGetter.Object, configurationBL.Object, listingESByListingESInfoGetter.Object);
 
 			//Act
 			var result = await listingsBL.GetFilteredListingsAsync(new Dictionary<string, object>(), ListingFilterType.All, ElasticSearchType.Listings);
@@ -484,6 +539,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 			var appUserProvider = new Mock<IApplicationUserProvider>();
 			var configurationBL = new Mock<IConfigurationBL>();
 			var listingESByListingESInfoGetter = new Mock<IListingESByListingESInfoGetter>();
+			var pocketListingByPocketListingInfoGetter = new Mock<IPocketListingByPocketListingInfoGetter>();
+            pocketListingByPocketListingInfoGetter.Setup(getter => getter.GetPocketListing(It.IsAny<PocketListingInfo>())).Returns(new PocketListing());
 
 			timeZoneBL.Setup(bl => bl.ConvertDateTimeToString(It.IsAny<DateTime?>(), It.IsAny<string>())).Returns(It.IsAny<string>());
 			appUserProvider.Setup(provider => provider.GetApplicationUser())
@@ -500,7 +557,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 				.Setup(dal => dal.GetListingES(It.IsAny<ListingESInfo>(), It.IsAny<bool>(), It.IsAny<int>()))
 				.Returns(new ListingES());
 
-			var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, appUserProvider.Object, configurationBL.Object, listingESByListingESInfoGetter.Object);
+			var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, appUserProvider.Object, pocketListingByPocketListingInfoGetter.Object, configurationBL.Object, listingESByListingESInfoGetter.Object);
 
 			//Act
 			var result = await listingsBL.GetListingByIdMLSAsync(It.IsAny<string>(), ElasticSearchType.Listings);
@@ -508,5 +565,59 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 			//Assert
 			Assert.IsNotNull(result);
 		}
-	}
+
+		[Test]
+        public async Task Test_GetPocketListingsAsync()
+        {
+            //Arrange
+            var listingDAL = new Mock<IListingsDAL>();
+            var timeZoneBL = new Mock<ITimeZoneBL>();
+            var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			var configurationBL = new Mock<IConfigurationBL>();
+			var listingESByListingESInfoGetter = new Mock<IListingESByListingESInfoGetter>();
+            var pocketListingByPocketListingInfoGetter = new Mock<IPocketListingByPocketListingInfoGetter>();
+            pocketListingByPocketListingInfoGetter.Setup(getter => getter.GetPocketListing(It.IsAny<PocketListingInfo>())).Returns(new PocketListing());
+
+            listingDAL.Setup(dal => dal.GetPocketListingsAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>())).Returns(Task.FromResult((IEnumerable<PocketListingInfo>)(new List<PocketListingInfo>())));
+            applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
+
+            var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, pocketListingByPocketListingInfoGetter.Object, configurationBL.Object, listingESByListingESInfoGetter.Object);
+
+            //Act
+            var result = await listingsBL.GetPocketListingsAsync();
+
+            //Assert
+            Assert.IsNotNull(result);
+        }
+
+        [Test]
+        public async Task Test_GetPocketListingByIdAsync()
+        {
+            //Arrange
+            var listingDAL = new Mock<IListingsDAL>();
+            var timeZoneBL = new Mock<ITimeZoneBL>();
+            var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			var configurationBL = new Mock<IConfigurationBL>();
+			var listingESByListingESInfoGetter = new Mock<IListingESByListingESInfoGetter>();
+            var pocketListingByPocketListingInfoGetter = new Mock<IPocketListingByPocketListingInfoGetter>();
+            pocketListingByPocketListingInfoGetter.Setup(getter => getter.GetPocketListing(It.IsAny<PocketListingInfo>())).Returns(new PocketListing());
+
+            applicationUserProvider.Setup(provider => provider.GetApplicationUser())
+              .Returns(new ApplicationUser
+              {
+                  CurrentContext = new Context { IdAppUserContext = 1 }
+              });
+
+
+            listingDAL.Setup(dal => dal.GetPocketListingByIdAsync(It.IsAny<int>(), It.IsAny<int>())).Returns(Task.FromResult(new PocketListingInfo()));
+            
+            var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, pocketListingByPocketListingInfoGetter.Object, configurationBL.Object, listingESByListingESInfoGetter.Object);
+
+            //Act
+            var result = await listingsBL.GetPocketListingByIdAsync(It.IsAny<int>());
+
+            //Assert
+            Assert.IsNotNull(result);
+        }
+    }
 }

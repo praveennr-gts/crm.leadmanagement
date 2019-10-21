@@ -178,7 +178,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
             try
             {
                 DataSet newEvent = DbHelperSQL.RunProcedure("usp_CRM_CreateCalendarEvent", parameters, "Event");
-                if (newEvent != null)
+                if (newEvent != null && newEvent.Tables != null && newEvent.Tables.Count > 0 && newEvent.Tables[0].Rows != null && newEvent.Tables[0].Rows.Count > 0)
                 {
                     DataRow row = newEvent.Tables[0].Rows[0];
                     return Convert.ToInt32(row["IdCalendarEvent"]);
@@ -207,13 +207,14 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
             try
             {
                 DataSet eventResult = DbHelperSQL.RunProcedure("usp_Utility_ProcessExchangeCalendarEvent", parameters, "Events");
-                if (eventResult != null)
+                if (eventResult != null && eventResult.Tables != null && eventResult.Tables.Count > 0 && eventResult.Tables[0].Rows != null && eventResult.Tables[0].Rows.Count > 0)
                 {
                     events.AddRange(from DataRow record in eventResult.Tables[0].Rows select new CalendarEvent(record));
                     return events;
                 }
+				return new List<CalendarEvent>();
 
-            }
+			}
             catch (Exception ex)
             {
                 ExceptionLogger.LogException(new EWSException(String.Format("CRM Retrieving Calendar Events for {0} Error ", AuthenticationToken ), ex));

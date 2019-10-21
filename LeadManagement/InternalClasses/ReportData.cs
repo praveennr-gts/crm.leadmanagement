@@ -46,6 +46,13 @@ namespace Gabriels.CRM.LeadManagement
 		public List<Dictionary<string, string>> DataRows { get; set; }
 		private string[] prefix = new string[] { "TOTAL", "AVERAGE", "SUBTOTAL", "SUBTOTALKEY" };
 
+		public ReportData() 
+		{
+			Columns = new List<string>().ToArray();
+			DataRows = new List<Dictionary<string, string>>();
+			SubtotalKey = "";
+			SubtotalColumns = new List<string>();
+		}
 		public ReportData(DataTable DataTable, int IdWebsite)
 		{
 			DataRows = new List<Dictionary<string, string>>();
@@ -244,9 +251,6 @@ namespace Gabriels.CRM.LeadManagement
 			return summaryRow;
 		}
 
-		public ReportData()
-		{
-		}
 
 		#endregion
 	}

@@ -25,7 +25,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Configuration
 		private const string DisabledConfigurationKey = "disabled";
 		private const string LeadType = "leadType";
 		private const string LeadFlag = "leadFlag";
-		private const string LeadStatus = "leadStatus";
+		private const string ContactStatus = "contactStatus";
 		private const string Templates = "templates";
 		private const string Views = "views";
 
@@ -120,7 +120,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Configuration
 			//Assert
 			Assert.True(configurationBL.ExistsKeyInConfiguration(LeadType, result)
 				&& configurationBL.ExistsKeyInConfiguration(LeadFlag, result)
-				&& configurationBL.ExistsKeyInConfiguration(LeadStatus, result)
+				&& configurationBL.ExistsKeyInConfiguration(ContactStatus, result)
 				&& configurationBL.ExistsKeyInConfiguration(Templates, result)
 				&& configurationBL.ExistsKeyInConfiguration(Views, result));
 		}
@@ -322,16 +322,16 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Configuration
 		}
 
 		[Test]
-		public void Test_GetLeadStatusesAsync()
+		public void Test_GetContactStatusesAsync()
 		{
 			//Arrange
 			var configurationDAL = new Mock<IConfigurationDAL>();
 			var configurationBL = new ConfigurationBL(configurationDAL.Object);
 
-			configurationDAL.Setup(dal => dal.GetLeadStatusesAsync(It.IsAny<int>())).Returns(Task.FromResult<IEnumerable<LeadStatusInfo>>(new List<LeadStatusInfo>()));
+			configurationDAL.Setup(dal => dal.GetContactStatusesAsync(It.IsAny<int>())).Returns(Task.FromResult<IEnumerable<ContactStatusInfo>>(new List<ContactStatusInfo>()));
 
 			//Act
-			var result = configurationBL.GetLeadStatusesAsync();
+			var result = configurationBL.GetContactStatusesAsync();
 
 			//Assert
 			Assert.IsNotNull(result);
@@ -712,6 +712,25 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Configuration
 
 			//Act
 			var result = configurationBL.GetValidatorConfigurationAsync(It.IsAny<int>());
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
+		[Test]
+		public void Test_GetDocusignConfigurationAsync()
+		{
+			//Arrange
+			var configurationDAL = new Mock<IConfigurationDAL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+
+			configurationDAL.Setup(dal => dal.GetDocuSignConfigurationAsync(It.IsAny<int>())).Returns(Task.FromResult<DocuSignConfigurationInfo>(new DocuSignConfigurationInfo()));
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
+
+			var configurationBL = new ConfigurationBL(applicationUserProvider.Object, configurationDAL.Object);
+
+			//Act
+			var result = configurationBL.GetDocuSignConfigurationAsync(It.IsAny<int>());
 
 			//Assert
 			Assert.IsNotNull(result);

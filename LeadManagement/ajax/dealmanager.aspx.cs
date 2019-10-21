@@ -3,7 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Web.UI;
 using Gabriels.CRM.BusinessLayer.Contacts;
+using Gabriels.CRM.BusinessLayer.Deals;
 using Gabriels.CRM.Common.Logging;
+using Gabriels.CRM.Common.Utilities;
 using Gabriels.CRM.LeadManagement;
 
 namespace LeadManagement.ajax
@@ -11,6 +13,7 @@ namespace LeadManagement.ajax
 	public class DealManager : BaseAjaxPage
 	{
 		public IContactsBL ContactsBL { get; set; }
+		public IDealsBL DealsBL { get; set; }
 
 		protected void Page_Load(object sender, EventArgs e)
 		{
@@ -120,14 +123,14 @@ namespace LeadManagement.ajax
 									LeadManagementHelper.Deserialize(ActionParameters.GetString("contactTypes", "[]"),
 										typeof(List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType>));
 
-							var dealsTuple = DealController.GetDeals(recordsFrom, recordsTo, searchTerm, orderBy, orderAscending, dealStatus,
+							var dealsTuple = await DealsBL.GetDealsAsync(recordsFrom, recordsTo, searchTerm, orderBy, orderAscending, dealStatus,
 								channel, startDate, endDate, contactTypes);
 							//populate the names
 							ExceptionLogger.LogException(new CRMException("end getting deals "));
 							ExceptionLogger.LogException(
 								new CRMException("start getting NameAgentBuy, NameAgentList and lead name for each deal"));
 
-							foreach (Deal d in dealsTuple.Item1)
+							foreach (var d in dealsTuple.Item1)
 							{
 								d.NameAgentBuy = "";
 								if (!String.IsNullOrEmpty(d.IdAgentBuy))
@@ -158,9 +161,14 @@ namespace LeadManagement.ajax
 					case PageAction.Detail:
 						{
 							//TODO: refactor to return ProcessActionResult
-							Deal d = DealController.GetDeal(ActionParameters.GetInt("idDeal"));
+
+
+							// Deal d = DealController.GetDeal(ActionParameters.GetInt("idDeal"));
+							var d = await DealsBL.GetDealByIdDealAsync(ActionParameters.GetInt("idDeal"));
+
 							if (d != null)
 							{
+								
 								d.NameAgentBuy = "";
 								if (!String.IsNullOrEmpty(d.IdAgentBuy))
 								{
@@ -176,16 +184,11 @@ namespace LeadManagement.ajax
 									d.NameAgentList = agentInfo.AgentName;
 								}
 
-								var lead = await ContactsBL.GetContactByIdLeadAsync(d.IdLead);
-								if (lead != null)
-								{
-									d.LeadContactData = lead; // ContactController.GetContact(lead.IdContact);
-								}
-
 								actionResult = new ProcessActionResult { Status = true, Data = new { deal = d } };
 								returnValue = LeadManagementHelper.Serialize(actionResult);
 							}
 							break;
+							
 						}
 
 

@@ -19,11 +19,12 @@ using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.Common.Utilities;
 using Gabriels.CRM.BusinessLayer.Tags.Getters;
 using Gabriels.CRM.BusinessLayer.Contacts.Searchers;
+using System.Web.SessionState;
 
 namespace LeadManagement.Includes.ajax
 {
 
-	public class Contacts : BaseAjaxPage
+	public class Contacts : BaseAjaxPage, IReadOnlySessionState
 	{
 		public IContactsBL ContactsBL { get; set; }
 		public IContactSearcher ContactSearcher { get; set; }
@@ -60,7 +61,7 @@ namespace LeadManagement.Includes.ajax
 							var includeCompanyDetails = ActionParameters.GetBoolorNull("includeCompanyDetails");
 							var contactTypes = (List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType>)LeadManagementHelper.Deserialize(ActionParameters.GetString("contactTypes", "[]"), typeof(List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType>));
 							var excludedContactTypes = (List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType>)LeadManagementHelper.Deserialize(ActionParameters.GetString("excludedcontactTypes", "[]"), typeof(List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType>));
-							var leadStatuses = (List<IntValue>)LeadManagementHelper.Deserialize(ActionParameters.GetString("leadStatuses", "[]"), typeof(List<IntValue>));
+							var contactStatuses = (List<IntValue>)LeadManagementHelper.Deserialize(ActionParameters.GetString("contactStatuses", "[]"), typeof(List<IntValue>));
 							var leadTypes = (List<IntValue>)LeadManagementHelper.Deserialize(ActionParameters.GetString("leadTypes", "[]"), typeof(List<IntValue>));
 							var leadFlag = ActionParameters.GetString("leadFlag");
 							var idAppUserConsultant = ActionParameters.GetIntOrNull("idAppUserConsultant");
@@ -75,7 +76,7 @@ namespace LeadManagement.Includes.ajax
 																				searchTerm: searchTerm,
 																				contactTypes: contactTypes,
 																				excludedContactTypes: excludedContactTypes,
-																				leadStatuses: leadStatuses,
+																				contactStatuses: contactStatuses,
 																				leadTypes: leadTypes,
 																				leadFlag: leadFlag,
 																				idAppUserConsultant: idAppUserConsultant);
@@ -269,9 +270,9 @@ namespace LeadManagement.Includes.ajax
 
 					#endregion
 
-					#region RemoveContactsTag
+					#region RemoveTags
 
-					case PageAction.RemoveContactsTag:
+					case PageAction.RemoveTags:
 						{
 							var idTags =
 								(List<IntValue>)
@@ -288,7 +289,7 @@ namespace LeadManagement.Includes.ajax
 									});
 								break;
 							}
-							await ContactsBL.RemoveContactTagAsync(idTags);
+							await ContactsBL.RemoveTagsAsync(idTags);
 							actionResult = new ProcessActionResult { Status = true };
 							returnValue = LeadManagementHelper.Serialize(actionResult);
 

@@ -10,7 +10,7 @@ GO
 
 CREATE PROCEDURE [dbo].[usp_Listing_UpdatePocketListing] @IdListing INT
 	,@ListingInfo TEXT = NULL
-	,@Active CHAR(1) = NULL
+	,@Active BIT = NULL
 	,@AuthenticationToken VARCHAR(500) = NULL
 	,@ZipCode VARCHAR(50) = NULL
 	,@Address VARCHAR(200) = NULL

@@ -10,7 +10,7 @@
     <AppDesignerFolder>Properties</AppDesignerFolder>
     <RootNamespace>Gabriels.CRM.BusinessLayer.Tests</RootNamespace>
     <AssemblyName>Gabriels.CRM.BusinessLayer.Tests</AssemblyName>
-    <TargetFrameworkVersion>v4.5.2</TargetFrameworkVersion>
+    <TargetFrameworkVersion>v4.6.1</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <ProjectTypeGuids>{3AC096D0-A1C2-E12C-1390-A8335801FDAB};{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}</ProjectTypeGuids>
     <VisualStudioVersion Condition="'$(VisualStudioVersion)' == ''">10.0</VisualStudioVersion>
@@ -88,9 +88,8 @@
       <HintPath>..\packages\Moq.4.8.2\lib\net45\Moq.dll</HintPath>
       <Private>True</Private>
     </Reference>
-    <Reference Include="Newtonsoft.Json, Version=11.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
-      <HintPath>..\packages\Newtonsoft.Json.11.0.1\lib\net45\Newtonsoft.Json.dll</HintPath>
-      <Private>True</Private>
+    <Reference Include="Newtonsoft.Json, Version=12.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
+      <HintPath>..\packages\Newtonsoft.Json.12.0.2\lib\net45\Newtonsoft.Json.dll</HintPath>
     </Reference>
     <Reference Include="nunit.framework, Version=3.10.1.0, Culture=neutral, PublicKeyToken=2638cd05610744eb, processorArchitecture=MSIL">
       <HintPath>..\packages\NUnit.3.10.1\lib\net45\nunit.framework.dll</HintPath>
@@ -128,6 +127,7 @@
     <Compile Include="Contacts\Processors\ContactCollectionCompanyInfoProcessorTest.cs" />
     <Compile Include="Contacts\Processors\ContactCollectionCityRealtyConsultantProcessorTest.cs" />
     <Compile Include="Contacts\Processors\ContactCollectionParentContactProcessorTest.cs" />
+    <Compile Include="Deals\Processors\DealCollectionProcessorTest.cs" />
     <Compile Include="Help\ConfluenceHelpBLTest.cs" />
     <Compile Include="Deals\DealsBLTest.cs" />
     <Compile Include="Files\FilesBLTest.cs" />
@@ -136,7 +136,7 @@
     <Compile Include="Contacts\MetadataMappers\PropertyDescriptionTypeMetadataMapperTest.cs" />
     <Compile Include="Contacts\MetadataMappers\LifestyleMetadataMapperTest.cs" />
     <Compile Include="Contacts\MetadataMappers\LeadTypeMetadataMapperTest.cs" />
-    <Compile Include="Contacts\MetadataMappers\LeadStatusMetadataMapperTest.cs" />
+    <Compile Include="Contacts\MetadataMappers\ContactStatusMetadataMapperTest.cs" />
     <Compile Include="Contacts\MetadataMappers\ContactTypeMetadataMapperTest.cs" />
     <Compile Include="Contacts\MetadataMappers\ContactRelationshipTypeMetadataMapperTest.cs" />
     <Compile Include="Contacts\MetadataMappers\ContactPurchaseTypeMetadataMapperTest.cs" />

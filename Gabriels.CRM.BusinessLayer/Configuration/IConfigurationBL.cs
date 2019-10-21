@@ -18,7 +18,7 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 		Entities.Configuration.Configuration GetConfiguration(string configuration = "{}",
 			JToken leadType = null,
 			JToken leadFlag = null,
-			JToken leadStatus = null,
+			JToken contactStatus = null,
 			JToken templates = null,
 			JToken views = null,
 			int idAccountGroup = -1, int idAccount = -1);
@@ -43,7 +43,7 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 
 		Task<IEnumerable<ContactPurchaseType>> GetPurchaseTypesAsync();
 
-		Task<IEnumerable<LeadStatus>> GetLeadStatusesAsync(int? idAppUser = null);
+		Task<IEnumerable<ContactStatus>> GetContactStatusesAsync(int? idAppUser = null);
 
 		Task<IEnumerable<LeadType>> GetLeadTypesAsync(int? idAccountGroup = null, int? idAccount = null);
 
@@ -76,5 +76,7 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 		Task<WidgetConfiguration> GetNewsWidgetConfigurationAsync(int idWebsite);
 
 		Task<ValidatorConfiguration> GetValidatorConfigurationAsync(int idWebsite);
+		
+		Task<DocusignConfiguration> GetDocuSignConfigurationAsync(int idWebsite);
 	}
 }

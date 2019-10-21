@@ -14,11 +14,19 @@ CREATE PROCEDURE [dbo].[usp_Report_GetWebSource] @IdAccountGroup INT
 	,@StartDate DATETIME
 	,@EndDate DATETIME
 	,@IdLeadType INT = 0
-	,@IdAgent VARCHAR(50) = NULL
+	,@IdAgent NVARCHARTVP READONLY
 AS
 BEGIN
 	SET NOCOUNT ON;
-	
+
+	DECLARE @AgentFlag BIT = 0
+
+	IF EXISTS (
+			SELECT TOP 1 1
+			FROM @IdAgent
+			)
+		SET @AgentFlag = 1
+
 	DECLARE @IdWebsite_Status INT = 0
 
 	SELECT @IdWebsite_Status = IdWebsite
@@ -28,7 +36,7 @@ BEGIN
 
 	IF NOT EXISTS (
 			SELECT TOP 1 1
-			FROM dbo.Configuration_LeadStatus WITH (NOLOCK)
+			FROM dbo.Configuration_ContactStatus WITH (NOLOCK)
 			WHERE IdWebsite = @IdWebsite_Status
 			)
 		SET @IdWebsite_Status = 0
@@ -39,7 +47,7 @@ BEGIN
 	END
 
 	---Temp Result Table
-	CREATE TABLE #TempLeadStatus1 (
+	CREATE TABLE #TempContactStatus1 (
 		LeadType VARCHAR(200)
 		,[TOTAL_New] INT
 		,[TOTAL_Engaged] INT
@@ -66,7 +74,7 @@ BEGIN
 
 	--[TOTAL_AgentAssigned] int,[TOTAL_AgentUnAssigned] int,
 	--[TOTAL_Rental] int,[TOTAL_Buyer] int,[TOTAL_Listings] int)
-	INSERT INTO #TempLeadStatus1
+	INSERT INTO #TempContactStatus1
 	SELECT LeadType = CASE 
 			WHEN c.Name = 'WEB'
 				AND @IdAccountGroup = 10
@@ -89,102 +97,102 @@ BEGIN
 				THEN d.WebsiteName + ' Website'
 			ELSE c.Name
 			END
-		,[TOTAL_New] = SUM(CASE a.IdLeadStatus
+		,[TOTAL_New] = SUM(CASE b.IdContactStatus
 				WHEN 10
 					THEN 1
 				ELSE 0
 				END)
-		,[TOTAL_Engaged] = SUM(CASE a.IdLeadStatus
+		,[TOTAL_Engaged] = SUM(CASE b.IdContactStatus
 				WHEN 20
 					THEN 1
 				ELSE 0
 				END)
-		,[TOTAL_Contacted] = SUM(CASE a.IdLeadStatus
+		,[TOTAL_Contacted] = SUM(CASE b.IdContactStatus
 				WHEN 21
 					THEN 1
 				ELSE 0
 				END)
-		,[TOTAL_Hot] = SUM(CASE a.IdLeadStatus
+		,[TOTAL_Hot] = SUM(CASE b.IdContactStatus
 				WHEN 30
 					THEN 1
 				ELSE 0
 				END)
-		,[TOTAL_Warm] = SUM(CASE a.IdLeadStatus
+		,[TOTAL_Warm] = SUM(CASE b.IdContactStatus
 				WHEN 40
 					THEN 1
 				ELSE 0
 				END)
-		,[TOTAL_Cold] = SUM(CASE a.IdLeadStatus
+		,[TOTAL_Cold] = SUM(CASE b.IdContactStatus
 				WHEN 50
 					THEN 1
 				ELSE 0
 				END)
-		,[TOTAL_Closed] = SUM(CASE a.IdLeadStatus
+		,[TOTAL_Closed] = SUM(CASE b.IdContactStatus
 				WHEN 60
 					THEN 1
 				ELSE 0
 				END)
-		,[TOTAL_New - Verified] = SUM(CASE a.IdLeadStatus
+		,[TOTAL_New - Verified] = SUM(CASE b.IdContactStatus
 				WHEN 80
 					THEN 1
 				ELSE 0
 				END)
-		,[TOTAL_Dead] = SUM(CASE a.IdLeadStatus
+		,[TOTAL_Dead] = SUM(CASE b.IdContactStatus
 				WHEN 90
 					THEN 1
 				ELSE 0
 				END)
-		,[TOTAL_Deleted] = SUM(CASE a.IdLeadStatus
+		,[TOTAL_Deleted] = SUM(CASE b.IdContactStatus
 				WHEN 200
 					THEN 1
 				ELSE 0
 				END)
-		,[TOTAL_Assigned] = SUM(CASE a.IdLeadStatus
+		,[TOTAL_Assigned] = SUM(CASE b.IdContactStatus
 				WHEN 300
 					THEN 1
 				ELSE 0
 				END)
-		,[TOTAL_Assigned - Not Listed] = SUM(CASE a.IdLeadStatus
+		,[TOTAL_Assigned - Not Listed] = SUM(CASE b.IdContactStatus
 				WHEN 310
 					THEN 1
 				ELSE 0
 				END)
-		,[TOTAL_Listed] = SUM(CASE a.IdLeadStatus
+		,[TOTAL_Listed] = SUM(CASE b.IdContactStatus
 				WHEN 320
 					THEN 1
 				ELSE 0
 				END)
-		,[TOTAL_Under Contract] = SUM(CASE a.IdLeadStatus
+		,[TOTAL_Under Contract] = SUM(CASE b.IdContactStatus
 				WHEN 330
 					THEN 1
 				ELSE 0
 				END)
-		,[TOTAL_Released] = SUM(CASE a.IdLeadStatus
+		,[TOTAL_Released] = SUM(CASE b.IdContactStatus
 				WHEN 340
 					THEN 1
 				ELSE 0
 				END)
-		,[TOTAL_Bad] = SUM(CASE a.IdLeadStatus
+		,[TOTAL_Bad] = SUM(CASE b.IdContactStatus
 				WHEN 400
 					THEN 1
 				ELSE 0
 				END)
-		,[TOTAL_Nuture] = SUM(CASE a.IdLeadStatus
+		,[TOTAL_Nuture] = SUM(CASE b.IdContactStatus
 				WHEN 410
 					THEN 1
 				ELSE 0
 				END)
-		,[TOTAL_Lost] = SUM(CASE a.IdLeadStatus
+		,[TOTAL_Lost] = SUM(CASE b.IdContactStatus
 				WHEN 420
 					THEN 1
 				ELSE 0
 				END)
-		,[TOTAL_WOA] = SUM(CASE a.IdLeadStatus
+		,[TOTAL_WOA] = SUM(CASE b.IdContactStatus
 				WHEN 500
 					THEN 1
 				ELSE 0
 				END)
-		,[TOTAL_Bogus] = SUM(CASE a.IdLeadStatus
+		,[TOTAL_Bogus] = SUM(CASE b.IdContactStatus
 				WHEN 700
 					THEN 1
 				ELSE 0
@@ -196,6 +204,7 @@ BEGIN
 	INNER JOIN dbo.Cache_ParentAccounts d WITH (NOLOCK) ON b.IdAccountGroup = d.IdAccountGroup
 		AND b.IdAccount = d.IdAccount
 	LEFT JOIN dbo.vw_Admin_Website e WITH (NOLOCK) ON d.IdWebsite = e.IdWebSite
+	LEFT JOIN @IdAgent T ON b.IdAgent = T.Value
 	WHERE b.IdAccountGroup = @IdAccountGroup
 		AND (
 			b.IdAccount = @IdAccount
@@ -213,8 +222,11 @@ BEGIN
 				END
 			)
 		AND b.Active = 1
-		AND b.IdAgent = ISNULL(@IdAgent, b.IdAgent)
-		AND a.IdLeadStatus NOT IN (
+		AND (
+			@AgentFlag = 0
+			OR T.Value IS NOT NULL
+			)
+		AND b.IdContactStatus NOT IN (
 			10010
 			,- 10
 			)
@@ -288,7 +300,7 @@ BEGIN
 		AND B.Active = 1
 		AND ISNULL(A.Active, 1) = 1
 
-	CREATE TABLE #TempLeadStatus2 (
+	CREATE TABLE #TempContactStatus2 (
 		LeadType1 VARCHAR(200)
 		,[TOTAL_Agent Assigned] INT
 		,[TOTAL_Agent UnAssigned] INT
@@ -297,7 +309,7 @@ BEGIN
 		,[TOTAL_Listings] INT
 		)
 
-	INSERT INTO #TempLeadStatus2
+	INSERT INTO #TempContactStatus2
 	SELECT LeadType = CASE 
 			WHEN c.Name = 'WEB'
 				AND @IdAccountGroup = 10
@@ -353,6 +365,7 @@ BEGIN
 	INNER JOIN dbo.Cache_ParentAccounts d WITH (NOLOCK) ON b.IdAccountGroup = d.IdAccountGroup
 		AND b.IdAccount = d.IdAccount
 	LEFT JOIN dbo.vw_Admin_Website e WITH (NOLOCK) ON d.IdWebsite = e.IdWebSite
+	LEFT JOIN @IdAgent T ON b.IdAgent = T.Value
 	WHERE b.IdAccountGroup = @IdAccountGroup
 		AND (
 			b.IdAccount = @IdAccount
@@ -370,8 +383,11 @@ BEGIN
 				END
 			)
 		AND b.Active = 1
-		AND b.IdAgent = ISNULL(@IdAgent, b.IdAgent)
-		AND a.IdLeadStatus NOT IN (
+		AND (
+			@AgentFlag = 0
+			OR T.Value IS NOT NULL
+			)
+		AND b.IdContactStatus NOT IN (
 			10010
 			,- 10
 			)
@@ -424,25 +440,28 @@ BEGIN
 
 	---------------------------------------------------------------------------------------------------------------------------
 	SELECT *
-	INTO #TempLeadStatus
+	INTO #TempContactStatus
 	FROM (
 		SELECT A.*
 			,B.*
-		FROM #TempLeadStatus1 A
-		INNER JOIN #TempLeadStatus2 B ON A.LeadType = B.LeadType1
+		FROM #TempContactStatus1 A
+		INNER JOIN #TempContactStatus2 B ON A.LeadType = B.LeadType1
 		) dd
 
-	ALTER TABLE #TempLeadStatus ADD TOTAL_Total INT
+	ALTER TABLE #TempContactStatus ADD TOTAL_Total INT
 
-	--Update #TempLeadStatus SET TOTAL_Total = [TOTAL_Total1]+[TOTAL_Agent Assigned]+ [TOTAL_Agent UnAssigned]+[TOTAL_Rental]+[TOTAL_Buyer]+[TOTAL_Listings]
+	--Update #TempContactStatus SET TOTAL_Total = [TOTAL_Total1]+[TOTAL_Agent Assigned]+ [TOTAL_Agent UnAssigned]+[TOTAL_Rental]+[TOTAL_Buyer]+[TOTAL_Listings]
 	---Temp Table to get the available lead status for the site
 	CREATE TABLE #TempStatus (
-		IdLeadStatus INT
+		IdContactStatus INT
 		,[Name] VARCHAR(200)
 		)
 
 	INSERT INTO #TempStatus
-	SELECT IdLeadStatus,[Name] FROM Configuration_LeadStatus WITH(NOLOCK) WHERE IdWebSite = @IdWebsite_Status
+	SELECT IdContactStatus
+		,[Name]
+	FROM Configuration_ContactStatus WITH (NOLOCK)
+	WHERE IdWebSite = @IdWebsite_Status
 
 	ALTER TABLE #TempStatus ADD Updated_Name VARCHAR(200)
 
@@ -454,8 +473,8 @@ BEGIN
 
 	INSERT INTO #TempAvailableStatus
 	SELECT DISTINCT 'TOTAL_' + NAME
-	FROM dbo.Configuration_LeadStatus WITH (NOLOCK)
-	WHERE IdLeadStatus IN (
+	FROM dbo.Configuration_ContactStatus WITH (NOLOCK)
+	WHERE IdContactStatus IN (
 			10
 			,20
 			,30
@@ -515,24 +534,24 @@ BEGIN
 	END
 
 	---To Remove unwanted lead status from the result
-	SET @SQL = 'alter table #TempLeadStatus drop column ' + @Columnname
+	SET @SQL = 'alter table #TempContactStatus drop column ' + @Columnname
 
 	EXEC sp_executesql @SQL
 
-	ALTER TABLE #TempLeadStatus
+	ALTER TABLE #TempContactStatus
 
 	DROP COLUMN LeadType1
 
-	UPDATE #TempLeadStatus
+	UPDATE #TempContactStatus
 	SET TOTAL_Total = [TOTAL_Total1] --+[TOTAL_Agent Assigned]+ [TOTAL_Agent UnAssigned]+[TOTAL_Rental]+[TOTAL_Buyer]+[TOTAL_Listings]
 
-	ALTER TABLE #TempLeadStatus
+	ALTER TABLE #TempContactStatus
 
 	DROP COLUMN [TOTAL_Total1]
 
 	---To display the report
 	SELECT *
-	FROM #TempLeadStatus
+	FROM #TempContactStatus
 	ORDER BY [TOTAL_Total] DESC
 END
 GO

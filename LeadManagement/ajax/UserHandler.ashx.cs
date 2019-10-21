@@ -6,10 +6,11 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using System.Web.SessionState;
 
 namespace LeadManagement.ajax
 {
-	public class UserHandler : AjaxHandler
+	public class UserHandler : AjaxHandler, IReadOnlySessionState
 	{
 		private const string CanLoginAs = "CanLoginAs";
 		private const string GetSalesPipelineInfo = "GetSalesPipelineInfo";
@@ -22,6 +23,7 @@ namespace LeadManagement.ajax
 		private const string GetDECityRealtyAgents = "GetDECityRealtyAgents";
 		private const string GetApplicationUsersByIds = "GetApplicationUsersByIds";
 		private const string IsValidExchangeServerAccount = "IsValidExchangeServerAccount";
+		private const string GetAgentsForReportFilter = "GetAgentsForReportFilter";
 
 		private const string GetRegions = "GetRegions";
 
@@ -102,6 +104,19 @@ namespace LeadManagement.ajax
 				case GetAgentsBySearchTerm:
 					{
 						var agents = await AccountBL.GetAgentsBySearchTermAsync(ActionParameters.GetString("searchTerm"), ActionParameters.GetIntOrNull("count") ?? 20);
+
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new
+							{
+								agents = agents.Select(agent => new { Key = agent.IdAgent, Value = agent.AgentName }).ToArray(),
+							}
+						};
+					}
+				case GetAgentsForReportFilter:
+					{
+						var agents = await AccountBL.GetAgentsForReportFilterAsync(ActionParameters.GetString("searchTerm"), ActionParameters.GetIntOrNull("count") ?? 20);
 
 						return new ProcessActionResult
 						{

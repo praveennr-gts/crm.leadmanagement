@@ -9,7 +9,7 @@
     <AppDesignerFolder>Properties</AppDesignerFolder>
     <RootNamespace>Gabriels.CRM.BusinessLayer.Entities</RootNamespace>
     <AssemblyName>Gabriels.CRM.BusinessLayer.Entities</AssemblyName>
-    <TargetFrameworkVersion>v4.5.2</TargetFrameworkVersion>
+    <TargetFrameworkVersion>v4.6.1</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <TargetFrameworkProfile />
     <SolutionDir Condition="$(SolutionDir) == '' Or $(SolutionDir) == '*Undefined*'">..\</SolutionDir>
@@ -52,9 +52,8 @@
     <CodeAnalysisRuleSet>MinimumRecommendedRules.ruleset</CodeAnalysisRuleSet>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="Newtonsoft.Json, Version=11.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
-      <HintPath>..\packages\Newtonsoft.Json.11.0.1\lib\net45\Newtonsoft.Json.dll</HintPath>
-      <Private>True</Private>
+    <Reference Include="Newtonsoft.Json, Version=12.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
+      <HintPath>..\packages\Newtonsoft.Json.12.0.2\lib\net45\Newtonsoft.Json.dll</HintPath>
     </Reference>
     <Reference Include="System" />
     <Reference Include="System.Core" />
@@ -90,6 +89,7 @@
     <Compile Include="Configuration\FollowUpLeadConfiguration.cs" />
     <Compile Include="Configuration\PropertyPurpose.cs" />
     <Compile Include="Configuration\ValidatorConfiguration.cs" />
+    <Compile Include="Configuration\DocusignConfiguration.cs" />
     <Compile Include="Configuration\WidgetConfiguration.cs" />
     <Compile Include="Contacts\ActivityQuestion.cs" />
     <Compile Include="Contacts\ActivityTypeQuestionAnswer.cs" />
@@ -107,7 +107,7 @@
     <Compile Include="Contacts\FieldValidator.cs" />
     <Compile Include="Contacts\LaunchStatus.cs" />
     <Compile Include="Contacts\LandlordPreference.cs" />
-    <Compile Include="Contacts\LeadStatus.cs" />
+    <Compile Include="Contacts\ContactStatus.cs" />
     <Compile Include="Contacts\LeadSuggestResult.cs" />
     <Compile Include="Contacts\LeadType.cs" />
     <Compile Include="Contacts\RenterPreference.cs" />
@@ -119,6 +119,7 @@
     <Compile Include="Contacts\Validator.cs" />
     <Compile Include="Contacts\WidgetsStats.cs" />
     <Compile Include="DataMiddleware\ConnectionDetails.cs" />
+    <Compile Include="Deals\Deal.cs" />
     <Compile Include="Deals\DealStatus.cs" />
     <Compile Include="Deals\DealType.cs" />
     <Compile Include="DX\LocationSuggestResult.cs" />
@@ -137,6 +138,7 @@
     <Compile Include="Listings\ListingExpenseCategory.cs" />
     <Compile Include="Listings\ListingImpressionsReportData.cs" />
     <Compile Include="Listings\ListingLead.cs" />
+    <Compile Include="Listings\PocketListing.cs" />
     <Compile Include="Listings\ListingsES\ListingAgent.cs" />
     <Compile Include="Listings\ListingsES\ListingData.cs" />
     <Compile Include="Listings\ListingsES\ListingDataMultimedia.cs" />
@@ -222,7 +224,6 @@
   <ItemGroup>
     <None Include="packages.config" />
   </ItemGroup>
-  <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <Import Project="$(SolutionDir)\.nuget\NuGet.targets" Condition="Exists('$(SolutionDir)\.nuget\NuGet.targets')" />
   <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
