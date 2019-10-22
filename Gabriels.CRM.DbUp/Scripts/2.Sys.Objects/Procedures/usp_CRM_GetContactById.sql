@@ -176,9 +176,10 @@ BEGIN
 		SELECT IdContact = a.IdContact
 			,IdParentContact = a.IdParentContact
 			,ParentContactName = ISNULL(c.FirstName, '')+' '+ISNULL(c.LastName, '')
+			,IdAgent = a.IdAgent
 			,IdAccount = a.IdAccount
 			,IdAccountGroup = a.IdAccountGroup
-			,IdAgent = a.IdAgent
+			,IdAccountHierarchy = a.IdAccountHierarchy
 			,AgentName = cag.AgentNameFirst + ' ' + cag.AgentNameLast
 			,FirstName = ISNULL(a.FirstName, '')
 			,LastName = ISNULL(a.LastName, '')

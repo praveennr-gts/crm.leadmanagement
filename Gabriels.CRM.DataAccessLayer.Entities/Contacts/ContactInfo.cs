@@ -16,14 +16,15 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Contacts
 		public int IdLead { get; set; }
 		public int? IdParentContact { get; set; }
 		public string ParentContactName { get; set; }
+		public string IdAgent { get; set; }
 		public int IdAccount { get; set; }
+		public int IdAccountGroup { get; set; }
+		public string IdAccountHierarchy { get; set; }
 		public ContactCompanyInfo Company { get; set; }
 		public ContactPreferenceInfo Preference { get; set; }
 		public SellerPreferenceInfo SellerPreference { get; set; }
 		public RenterPreferenceInfo RenterPreference { get; set; }
 		public LandlordPreferenceInfo LandlordPreference { get; set; }
-		public int IdAccountGroup { get; set; }
-		public string IdAgent { get; set; }
 		public string AgentName { get; set; }
 		public string FirstName { get; set; }
 		public string LastName { get; set; }

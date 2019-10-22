@@ -162,9 +162,10 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				contactInfo.IdContact = contactResultInfo.IdContact;
 				contactInfo.IdLead = contactResultInfo.IdLead;
 				contactInfo.IdWebsite = user.Website.IdWebsite;
-				contactInfo.IdAccountGroup = user.IdAccountGroup;
-				contactInfo.IdAccount = user.IdAccount;
 				contactInfo.IdAgent = idAgent;
+				contactInfo.IdAccount = user.IdAccount;
+				contactInfo.IdAccountGroup = user.IdAccountGroup;
+				contactInfo.IdAccountHierarchy = user.IdAccountHierarchy;
 
 				var email = contactInfo.Emails.FirstOrDefault() != null ? contactInfo.Emails.First().Email : "";
 				// create filter fields dictionary to check for duplicate contacts by name and email, use JsonProperty name and for nested fields use the full path
