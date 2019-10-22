@@ -310,24 +310,20 @@ namespace LeadManagement.Includes.ajax
 					}
 				case PageAction.UpdateRsvpEvent:
 					{
-						bool updateStatus = CalendarController.UpdateEvent(
-							ActionParameters.GetInt("idevent"),
-							ActionParameters.GetString("title"),
-							ActionParameters.GetString("description"),
-							ActionParameters.Exists("isprivate")
-								? (ActionParameters.GetString("isPrivate") == "Y"
-									? "Y"
-									: "N")
-								: null,
-							ActionParameters.GetString("startdate"),
-							ActionParameters.GetString("enddate"),
-							ActionParameters.Exists("isallday")
-								? (ActionParameters.GetString("isallday") == "Y"
-									? "Y"
-									: "N")
-								: null,
-							ActionParameters.GetString("ideventtype"),
-							ActionParameters.GetString("idlead"));
+						bool updateStatus = CalendarController.UpdateRsvpEvent(
+																ActionParameters.GetInt("idRsvpEvent"),
+																ActionParameters.GetString("name"),
+																ActionParameters.GetString("description"),
+																ActionParameters.GetString("startdate"),
+																ActionParameters.GetString("enddate"),
+																(ActionParameters.Exists("isallday")
+																	 ? (ActionParameters.GetString("isallday") == "Y"
+																			? "Y"
+																			: "N")
+																	 : null),
+															   ActionParameters.GetInt("ParticipantLimit"),
+															   ActionParameters.GetString("Active"));
+
 
 						actionResult = new ProcessActionResult
 						{
