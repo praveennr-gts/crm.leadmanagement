@@ -65,10 +65,12 @@ BEGIN
 		,@PoweredBy VARCHAR(MAX)
 		,@PoweredByText VARCHAR(MAX)
 		,@RomanYear VARCHAR(100)
+		,@Year VARCHAR(4)
 
 	SET @RomanYear = (
 			SELECT dbo.fnConvertIntToRoman(YEAR(GETDATE()))
 			)
+	SET @Year = YEAR(GETDATE())
 	-----------------------------------------------------------------------------------------------------------------
 	-- Get Environment Variables
 	-----------------------------------------------------------------------------------------------------------------
@@ -76,8 +78,8 @@ BEGIN
 	SET @CRMEnvironment = dbo.udf_CRM_GetEnvironmentVariable('CRMEnvironment')
 	SET @EmailEnableTracking = dbo.udf_CRM_GetEnvironmentVariable('EmailEnableTracking') --'Y'
 	SET @EmailEnableUnsubscription = dbo.udf_CRM_GetEnvironmentVariable('EmailEnableUnsubscription')
-	SET @PoweredBy = '<div style="margin:0;padding:0;width:100%!important;line-height:100%!important;font-family:''Helvetica Neue'',Helvetica,Arial,sans-serif;"><table border="0" cellspacing="0" cellpadding="0" align="center" width="453"><tbody><td style="padding:0;"><p align="center" style="text-align:center;width:391px;text-decoration:none;"><span style="font-size:7.5pt; font-family:&quot;Arial&quot;,&quot;sans-serif&quot;; color:#666666">Powered By <a href="https://www.gabriels.net/">Gabriels Technology Solutions - Real Estate Websites & CRM</a></span></p></td></tr></tbody></table></div><br /><br />'
-	SET @PoweredBytext = 'Powered By Gabriels Technology Solutions - Real Estate Websites & CRM'
+	SET @PoweredBy = '<div style="margin:0;padding:0;width:100%!important;line-height:100%!important;font-family:''Helvetica Neue'',Helvetica,Arial,sans-serif;"><table border="0" cellspacing="0" cellpadding="0" align="center" width="453"><tbody><td style="padding:0;"><p align="center" style="text-align:center;width:391px;text-decoration:none;"><span style="font-size:7.5pt; font-family:&quot;Arial&quot;,&quot;sans-serif&quot;; color:#666666">Powered By <a href="https://www.gabriels.net/velocity#email">Velocity</a></span></p></td></tr></tbody></table></div><br /><br />'
+	SET @PoweredBytext = 'Powered By Velocity'
 	-----------------------------------------------------------------------------------------------------------------
 	-- Get Other Variables
 	-----------------------------------------------------------------------------------------------------------------
@@ -109,8 +111,8 @@ BEGIN
 					AND IdCampaignType = 50
 				)
 		BEGIN
-			SET @Unsubscribe = '<div style="margin:0;padding:0;width:100%!important;line-height:100%!important;font-family:''Helvetica Neue'',Helvetica,Arial,sans-serif;"><table border="0" cellspacing="0" cellpadding="0" align="center" width="600"><tbody><td style="padding:0;"><p align="center" style="text-align:center;width:600px;text-decoration:none;"><span style="font-size:7.5pt; font-family:"Arial","sans-serif"; color:#666666"> @2016 <a href="https://www.gabriels.net/" target="_blank" style="text-decoration:none;">Gabriels Technology Solutions</a> 9 East 40th Street, 2nd Floor New York, NY 10016 <br> <a target="_blank" href="' + @ServiceUrl + '/unsubscribe?verificationcode=' + @ValidationGuid + '">Unsubscribe</a> | <a target="_blank" href="https://www.gabriels.net/">Privacy Policy</a>'
-			SET @UnsubscribeText = '@2016 https://www.gabriels.net/ Gabriels Technology Solutions 9 East 40th Street, 2nd Floor New York, NY 10016' + @ServiceUrl + '/unsubscribe?verificationcode=' + @ValidationGuid + ' https://www.gabriels.net/ Privacy Policy'
+			SET @Unsubscribe = '<div style="margin:0;padding:0;width:100%!important;line-height:100%!important;font-family:''Helvetica Neue'',Helvetica,Arial,sans-serif;"><table border="0" cellspacing="0" cellpadding="0" align="center" width="600"><tbody><td style="padding:0;"><p align="center" style="text-align:center;width:600px;text-decoration:none;"><span style="font-size:7.5pt; font-family:"Arial","sans-serif"; color:#666666"> @'+@Year+' <a href="https://www.gabriels.net/" target="_blank" style="text-decoration:none;">Gabriels Technology Solutions</a> 9 East 40th Street, 2nd Floor New York, NY 10016 <br> <a target="_blank" href="' + @ServiceUrl + '/unsubscribe?verificationcode=' + @ValidationGuid + '">Unsubscribe</a> | <a target="_blank" href="https://www.gabriels.net/">Privacy Policy</a>'
+			SET @UnsubscribeText = '@'+@Year+' https://www.gabriels.net/ Gabriels Technology Solutions 9 East 40th Street, 2nd Floor New York, NY 10016' + @ServiceUrl + '/unsubscribe?verificationcode=' + @ValidationGuid + ' https://www.gabriels.net/ Privacy Policy'
 		END
 	END
 
@@ -354,15 +356,6 @@ BEGIN
 						AND a.IdAccountGroup = b.IdAccountGroup
 					WHERE a.IdAccount = @IdAccount
 						AND a.IdAccountGroup = @IdAccountGroup
-				ELSE IF @IdWebsite = 567
-					SET @Unsubscribe = '<div style="margin:0;padding:0;width:100%!important;line-height:100%!important;font-family:''Helvetica Neue'',Helvetica,Arial,sans-serif;"><table border="0" cellspacing="0" cellpadding="0" align="center" width="453"><tbody><tr><td style="padding:0;"><p align="center" style="text-align:center;width:391px;text-decoration:none;"><span style="font-size:8.5pt; font-family:&quot;Arial&quot;,&quot;sans-serif&quot;; color:#666666"> Town Residential LLC<br>
-												33 Irving Place, New York, NY 10003<br>
-												Office: 212.557.6500<br>
-												Town Residential LLC respects your privacy.<br>
-												To opt out of this mailing, please click here: ' + '<a target="_blank" href="' + @ServiceUrl + '/unsubscribe?verificationcode=' + @ValidationGuid + 
-						'">Unsubscribe</a>.<br>
-												Sent by Town Residential LLC.</span></p>
-												<p align="center" style="text-align:center;width:391px;text-decoration:none;"><span style="font-size:4pt; font-family:&quot;Arial&quot;,&quot;sans-serif&quot;; color:#666666">Powered By: GTS</p></td></tr></tbody></table></div>'
 				ELSE IF @IdWebsite = 452
 					SELECT @Unsubscribe = '<div style="margin:0;padding:0;width:100%!important;line-height:100%!important;font-family:''Helvetica Neue'',Helvetica,Arial,sans-serif;"><table border="0" cellspacing="0" cellpadding="0" align="center" width="453"><tbody><tr><td style="padding:0;"><p align="center" style="text-align:center;width:391px;text-decoration:none;"><span style="font-size:7.5pt; font-family:&quot;Arial&quot;,&quot;sans-serif&quot;; color:#666666"> This e-mail was sent by ' + ISNULL(a.AccountName, '') + '<br>located at ' + ISNULL(b.AccountAddress1, '') + ' ' + ISNULL(b.AccountAddress2, '') + ', ' + ISNULL(b.AccountAddressCity, '') + ', ' + ISNULL(b.AccountAddressState, '') + ' ' + ISNULL(b.AccountAddressZip, '') + '.<br>' + @AccountName + ' respect your privacy. To opt-out of this mailing, <br />please click here: ' + '<a target="_blank" href="' + @ServiceUrl + '/unsubscribe?verificationcode=' + @ValidationGuid + '">Unsubscribe</a>.</span></p></td></tr></tbody></table></div>'
 						,@UnsubscribeText = 'This e-mail was sent by Gabriels Technology Solutions on behalf of ' + ISNULL(a.AccountName, '') + ' located at ' + ISNULL(b.AccountAddress1, '') + ' ' + ISNULL(b.AccountAddress2, '') + ', ' + ISNULL(b.AccountAddressCity, '') + ', ' + ISNULL(b.AccountAddressState, '') + ' ' + ISNULL(b.AccountAddressZip, '') + '.' + @AccountName + ' respect your privacy. To opt-out of this mailing, 

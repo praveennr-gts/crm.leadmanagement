@@ -660,18 +660,22 @@ namespace LeadManagement.Includes.ajax
 											  "&idWebsite=" + currentUser.Website.IdWebsite;
 							if (section == "paw.templates")
 							{
-								pathRedirect = "/premium-agent-websites-view-profiles";
+								pathRedirect = "/paw-manage-homepage-carousel";
 								postData = "provider=xcelerate" +
 											  "&action=getToken" +
 											  "&section=" + section +
 											  "&username=" + currentUser.Email +
-											  //"&email=" + currentUser.Email +
+											  "&email=" + currentUser.Email +
 											  "&idAgent=" + currentUser.IdUser +
 											  "&idWebsite=" + currentUser.Website.IdWebsite;
 							}
+
+							//TO REMOVE ASAP
+							postData = "provider=xcelerate&action=getToken&section=paw.templates&email=joanne.douglas@elliman.com&username=joanne.douglas@elliman.com&idAgent=551-joand&idWebsite=527";
+							//
 							String url = "http://" + LeadManagementHelper.AdminV4SSOUrl + "/SSOProvider.ashx";
 							//String url = "http://admintool.cms-staging.gabriels.net" + "/SSOProvider.ashx";
-
+							
 							url += "?" + postData;
 							HttpWebRequest httpWReq = (HttpWebRequest)WebRequest.Create(url);
 
