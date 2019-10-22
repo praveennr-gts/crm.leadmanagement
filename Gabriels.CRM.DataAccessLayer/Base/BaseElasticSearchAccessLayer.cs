@@ -17,7 +17,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 			{
 				var elasticClient = ElasticSearchClientProvider.GetClient();
 
-				IIndexResponse response = await elasticClient.IndexAsync(document, descriptor => descriptor, CancellationToken.None);
+				var response = await elasticClient.IndexAsync(document, descriptor => descriptor, CancellationToken.None);
 
 				if (!response.IsValid)
 				{
@@ -36,7 +36,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 			{
 				var elasticClient = ElasticSearchClientProvider.GetClient();
 
-				IBulkResponse response = await elasticClient.IndexManyAsync(documents);
+				var response = await elasticClient.IndexManyAsync(documents);
 
 				if (!response.IsValid)
 				{
@@ -76,7 +76,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 			{
 				var elasticClient = ElasticSearchClientProvider.GetClient();
 
-				IUpdateResponse<T> response = await elasticClient.UpdateAsync(new UpdateRequest<T, object>(ElasticSearchConfigurationProvider.Alias, TypeName.From<T>(), new Id(id))
+				IUpdateResponse<T> response = await elasticClient.UpdateAsync(new UpdateRequest<T, object>(new Id(id))
 				{
 					Doc = partialDocument, 
 					DocAsUpsert = true
@@ -118,7 +118,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 			{
 				var elasticClient = ElasticSearchClientProvider.GetClient();
 
-				IDeleteResponse response = await elasticClient.DeleteAsync<T>(document, descriptor => descriptor, CancellationToken.None);
+				var response = await elasticClient.DeleteAsync<T>(document, descriptor => descriptor, CancellationToken.None);
 
 				if (!response.IsValid)
 				{
@@ -137,7 +137,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 			{
 				var elasticClient = ElasticSearchClientProvider.GetClient();
 
-				IDeleteByQueryResponse response = await elasticClient.DeleteByQueryAsync<T>(selector, CancellationToken.None);
+				var response = await elasticClient.DeleteByQueryAsync<T>(selector, CancellationToken.None);
 
 				if (!response.IsValid)
 				{

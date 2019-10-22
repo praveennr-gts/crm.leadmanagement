@@ -93,7 +93,7 @@ BEGIN
 			,@IdAccount = b.IdAccount
 			,@IdAgent = ISNULL(b.IdAgent, '')
 			,@IdLead = a.IdLead
-			,@ContactName = ISNULL(b.FirstName, '')+' '+ISNULL(b.LastName, '')
+			,@ContactName = ISNULL(b.FirstName, '') + ' ' + ISNULL(b.LastName, '')
 			,@ContactPhone = ISNULL(cp.Phone, '')
 			,@ContactEmail = ISNULL(ce.email, '')
 		FROM Lead a WITH (NOLOCK)
@@ -189,6 +189,43 @@ BEGIN
 
 	IF ISNULL(@DripIdCampaign, 0) > 0
 	BEGIN
+		IF (ISNULL(@IdLead, 0) <> 0)
+		BEGIN
+			DECLARE @IdWebsite INT
+				,@DefaultConfig BIT = 1
+				,@ActivityType INT = NULL
+
+			SELECT @IdWebsite = IdWebsite
+			FROM Cache_ParentAccounts WITH (NOLOCK)
+			WHERE IdAccountGroup = @IdAccountGroup
+				AND IdAccount = @IdAccount
+
+			IF EXISTS (
+					SELECT TOP 1 1
+					FROM Configuration_LeadActivity
+					WHERE IdWebsite = @IdWebsite
+					)
+				SET @DefaultConfig = 0
+
+			SELECT @ActivityType = ActivityType
+			FROM Configuration_LeadActivity
+			WHERE IdWebsite = CASE 
+					WHEN @DefaultConfig = 0
+						THEN @IdWebsite
+					ELSE 0
+					END
+				AND [Description] = 'Workflow Added'
+
+			IF @ActivityType IS NOT NULL
+			BEGIN
+				EXEC usp_CRM_AppendLeadActivity @IdLead = @IdLead
+					,@ActivityType = @ActivityType
+					,@Comments = 'Workflow Added'
+					,@IdAgent = @IdAgent
+					,@IdAppUser = @IdAppUser
+			END
+		END
+
 		-------------------------------------------------------------------------------------------------------
 		-- Add Emails to Queue
 		-------------------------------------------------------------------------------------------------------
@@ -391,8 +428,6 @@ BEGIN
 
 	COMMIT TRAN
 END
-
-
 GO
 
 GRANT EXEC

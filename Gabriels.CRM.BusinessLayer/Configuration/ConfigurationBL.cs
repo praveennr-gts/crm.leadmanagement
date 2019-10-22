@@ -25,6 +25,7 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 		{
 			_configurationDAL = configurationDAL;
 		}
+
 		public ConfigurationBL(IApplicationUserProvider applicationUserProvider, IConfigurationDAL configurationDAL, IJSSerializer jsSerializer, IAuthorizationManager authorizationManager)
 			: this(configurationDAL)
 		{

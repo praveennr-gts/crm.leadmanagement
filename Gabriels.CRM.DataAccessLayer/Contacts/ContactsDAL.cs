@@ -374,7 +374,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 
 				var searchDescriptor = new SearchDescriptor<ContactESInfo>().From(recordsFrom).Size(size.HasValue ? size : 10)
 										   .Query(query => queryContainer)
-										   .Sort(sort => sortDescriptor);
+										   .Sort(sort => sortDescriptor)
+										   .TrackTotalHits(true);
 
 				var elasticClient = ElasticSearchClientProvider.GetClient();
 

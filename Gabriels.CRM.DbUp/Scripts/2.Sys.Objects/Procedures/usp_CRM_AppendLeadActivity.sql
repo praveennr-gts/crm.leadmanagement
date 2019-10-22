@@ -89,12 +89,11 @@ BEGIN
 		--------------------------------------
 		IF @IdAccountGroup IS NULL
 			OR @IdAccount IS NULL
-			SELECT @IdAccountGroup = b.IdAccountGroup
-				,@IdAccount = b.IdAccount
-				,@CurrentStatus = b.IdContactStatus
-			FROM dbo.Lead a
-			INNER JOIN dbo.Contact b ON a.IdContact = b.IdContact
-			WHERE a.IdLead = @IdLead
+			SELECT @IdAccountGroup = IdAccountGroup
+				,@IdAccount = IdAccount
+				,@CurrentStatus = IdContactStatus
+			FROM dbo.Contact
+			WHERE IdContact = @IdContact
 
 		IF @IdWebsite IS NULL
 			SELECT @IdWebsite = IdWebsite
