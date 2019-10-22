@@ -86,8 +86,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 														string contactStatus);
 
 		Task<Tuple<IEnumerable<ContactESInfo>, int>> SearchContactsByFields(
-														int idAccountGroup,
-														int idAccount,
+														string idAccountHierarchy,
 														string idAgent,
 														Dictionary<string, object> fields,
 														int recordsFrom,

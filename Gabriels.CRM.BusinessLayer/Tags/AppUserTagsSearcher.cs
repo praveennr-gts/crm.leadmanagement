@@ -25,7 +25,7 @@ namespace Gabriels.CRM.BusinessLayer.Tags.Getters
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var tagsWithContactsCountDictionary = await _tagsContactsCountGetter.GetAsync(user.IdAccountGroup, user.IdAccount, user.IdAgent);
+			var tagsWithContactsCountDictionary = await _tagsContactsCountGetter.GetAsync(user.IdAccountHierarchy, user.IdAgent);
 
 			var tags = await _contactsDAL.GetContactTagsAsync(user.IdAppUser, includePredefined, includeCompany, includeCompanySendOnly, includeCreatedByInfo);
 

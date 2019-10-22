@@ -1405,13 +1405,13 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 
 			matchingRentersByAgentResultsGetter.Setup(
 				getter =>
-					getter.GetAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<LandlordESInfo>()))
+					getter.GetAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<LandlordESInfo>()))
 					.Returns(Task.FromResult<IEnumerable<ContactESInfo>>(new List<ContactESInfo>()));
 			
 			var matchingRentersByAgentSearcher = new MatchingRentersByAgentSearcher(matchingRentersByAgentResultsGetter.Object, contactInfoByContactESInfoGetter.Object);
 
 			//Act
-			var result = await matchingRentersByAgentSearcher.GetAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<LandlordESInfo>());
+			var result = await matchingRentersByAgentSearcher.GetAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<LandlordESInfo>());
 
 			//Assert
 			Assert.IsNotNull(result);
@@ -1440,7 +1440,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			matchingRentersByAgentSearcher
 			.Setup(
 				agentSearcher =>
-					agentSearcher.GetAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<LandlordESInfo>()))
+					agentSearcher.GetAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<LandlordESInfo>()))
 					.Returns(Task.FromResult<IEnumerable<Contact>>(new List<Contact>()));
 			
 
@@ -1472,7 +1472,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			matchingRentersByAgentSearcher
 			.Setup(
 				agentSearcher =>
-					agentSearcher.GetAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<LandlordESInfo>()))
+					agentSearcher.GetAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<LandlordESInfo>()))
 					.Returns(Task.FromResult<IEnumerable<Contact>>(new List<Contact>()));
 
 

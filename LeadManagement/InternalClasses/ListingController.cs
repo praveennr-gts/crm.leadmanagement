@@ -124,29 +124,6 @@ namespace Gabriels.CRM.LeadManagement
 
 	public static class ListingController
 	{
-		#region Obsolete ListingExtraInfo call
-		//public static Dictionary<string, string> GetListingExtraInfo(int idAccountGroup, int idAccount, string idListing)
-		//{
-		//    var result = new Dictionary<string, string>();
-		//    string id = idListing.Split(new string[] { "-l-" }, StringSplitOptions.None)[1];
-		//    var sqlparams = new SqlParameter[]
-		//                        {
-		//                            new SqlParameter("@IdAccountGroup", idAccountGroup),
-		//                            new SqlParameter("@IdAccount", idAccount),
-		//                            new SqlParameter("@IdListing", id)
-		//                        };
-		//    DataSet ds = DbHelperSQL.RunProcedure("usp_Listing_GetExtraInfo", sqlparams, "ExtraInfo");
-
-		//    if (ds.Tables.Count > 0 && ds.Tables[0].Rows.Count > 0)
-		//    {
-		//        foreach (DataColumn dc in ds.Tables[0].Columns)
-		//        {
-		//            result.Add(dc.ColumnName, Convert.ToString(ds.Tables[0].Rows[0][dc.ColumnName]));
-		//        }
-		//    }
-		//    return result;
-		//}
-		#endregion
 		#region EnhanceListing
 		public static List<TypeMultimedia> GetListingMultimedia (string IdListing, int IdWebsite)
 		{

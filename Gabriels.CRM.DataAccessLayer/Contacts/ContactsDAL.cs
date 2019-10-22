@@ -526,8 +526,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			}
 		}
 		public async Task<Tuple<IEnumerable<ContactESInfo>, int>> SearchContactsByFields(
-														int idAccountGroup,
-														int idAccount,
+														string idAccountHierarchy,
 														string idAgent,
 														Dictionary<string, object> fields,
 														int recordsFrom,
@@ -537,8 +536,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 		{
 			try
 			{
-				var queryContainer = _contactSearchFilterProvider.GetIdAccountGroupFilter(idAccountGroup) && _contactSearchFilterProvider.GetIdAccountFilter(idAccount) &&
-									   _contactSearchFilterProvider.GetRequiredAgentFilter(idAgent);
+				var queryContainer = _contactSearchFilterProvider.GetAccountHierarchyFilter(idAccountHierarchy) && _contactSearchFilterProvider.GetRequiredAgentFilter(idAgent);
 
 				var fieldsQueryContainer = new QueryContainer();
 				foreach (var field in fields)
