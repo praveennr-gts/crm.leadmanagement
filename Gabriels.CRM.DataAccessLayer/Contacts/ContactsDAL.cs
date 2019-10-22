@@ -325,8 +325,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 		public async Task<Tuple<IEnumerable<ContactESInfo>, int>> SearchContactsAsync(
 																	bool enableAgentContactGroup,
 																	int idAppUser,
-																	int idAccountGroup,
-																	int idAccount,
+																	string idAccountHierarchy,
 																	string idAgent,
 																	IEnumerable<int> idContacts,
 																	IEnumerable<string> tags,
@@ -362,10 +361,10 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				var agentFilter = _contactSearchFilterProvider.GetAgentFilter(idAgent, allowAccessAgentContacts, allowAccessBrokerContacts, sharedContactTags, enableAgentContactGroup) ||
 									_contactSearchFilterProvider.GetAgentFilter(teamMemberIdAgents);
 
-				var accountFilter = _contactSearchFilterProvider.GetAccountHierarchyFilter(idAccountGroup, idAccount);
+				var accountFilter = _contactSearchFilterProvider.GetAccountHierarchyFilter(idAccountHierarchy);
 
 
-				var secondaryOwnerFilter = _contactSearchFilterProvider.GetSecondaryOwnerFilter(idAccountGroup, idAccount);
+				var secondaryOwnerFilter = _contactSearchFilterProvider.GetSecondaryOwnerFilter(idAccountHierarchy);
 
 
 				var queryContainer = miscFilter && agentFilter && (accountFilter || secondaryOwnerFilter);
@@ -424,8 +423,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 		}
 
 		public async Task<Tuple<IEnumerable<ContactESInfo>, int>> SearchContactsByAgentAndDateAssignedAsync(
-														int idAccountGroup,
-														int idAccount,
+														string idAccountHierarchy,
 														string idAgent,
 														DateTime startAssignedServerDate,
 														DateTime endAssignedServerDate,
@@ -436,7 +434,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 		{
 			try
 			{
-				var queryContainer = _contactSearchFilterProvider.GetAccountHierarchyFilter(idAccountGroup, idAccount) &&
+				var queryContainer = _contactSearchFilterProvider.GetAccountHierarchyFilter(idAccountHierarchy) &&
 									   _contactSearchFilterProvider.GetRequiredAgentFilter(idAgent) &&
 									   _contactSearchFilterProvider.GetDateAssignedFilter(startAssignedServerDate, endAssignedServerDate);
 
@@ -477,8 +475,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 		}
 
 		public async Task<Tuple<IEnumerable<ContactESInfo>, int>> SearchFollowUpContactsAsync(
-														int idAccountGroup,
-														int idAccount,
+														string idAccountHierarchy,
 														string idAgent,
 														DateTime? startLastActiveDate,
 														DateTime endLastActiveDate,
@@ -490,7 +487,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 		{
 			try
 			{
-				var queryContainer = _contactSearchFilterProvider.GetAccountHierarchyFilter(idAccountGroup, idAccount) &&
+				var queryContainer = _contactSearchFilterProvider.GetAccountHierarchyFilter(idAccountHierarchy) &&
 									   _contactSearchFilterProvider.GetRequiredAgentFilter(idAgent) &&
 									   _contactSearchFilterProvider.GetLastActiveDateFilter(startLastActiveDate, endLastActiveDate) &&
 									   _contactSearchFilterProvider.GetContactStatusesFilter(new List<string> { contactStatus });
