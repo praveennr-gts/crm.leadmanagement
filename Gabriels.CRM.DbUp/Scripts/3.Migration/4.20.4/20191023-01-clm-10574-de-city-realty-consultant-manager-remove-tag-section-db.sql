@@ -1,4 +1,4 @@
-WITH AppUserContext_CTE (
+;WITH AppUserContext_CTE (
 	IdAppUserContext
 	,Count
 	)
