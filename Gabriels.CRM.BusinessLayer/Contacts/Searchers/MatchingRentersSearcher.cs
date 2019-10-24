@@ -43,7 +43,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 
 			LandlordESInfo landlordESInfo = contactES?.Preference?.Landlord ?? new LandlordESInfo();
 
-			return await _matchingRentersByAgentSearcher.GetAsync(appUserAgent.IdAccountHierarchy, appUserAgent.IdRecord, landlordESInfo);		
+			return await _matchingRentersByAgentSearcher.GetAsync(appUserAgent.AccountHierarchy, appUserAgent.IdRecord, landlordESInfo);		
 
 		}
 		public async Task<IEnumerable<Contact>> GetAsync(int idContact)

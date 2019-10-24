@@ -16,8 +16,8 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 		[JsonProperty("idAccountGroup")]
 		public int IdAccountGroup { get; set; }
 
-		[JsonProperty("idAccountHierarchy")]
-		public string IdAccountHierarchy { get; set; }
+		[JsonProperty("accountHierarchy")]
+		public string AccountHierarchy { get; set; }
 
 		[JsonProperty("assignmentType")]
 		public string AssignmentType { get; set; }

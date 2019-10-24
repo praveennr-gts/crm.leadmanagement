@@ -10,6 +10,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts.Getters
 	[Intercept(InterceptorService.Security)]
 	public interface ILeadSuggestResultGetter
 	{
-		Task<IEnumerable<ContactESInfo>> GetAsync(string idAccountHierarchy, string idAgent, string searchTerm, int resultCount);
+		Task<IEnumerable<ContactESInfo>> GetAsync(string accountHierarchy, string idAgent, string searchTerm, int resultCount);
 	}
 }

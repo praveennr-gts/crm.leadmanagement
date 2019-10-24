@@ -14,7 +14,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Account
 
 		public virtual int IdAccountGroup { get; set; }
 
-		public string IdAccountHierarchy { get; set; }
+		public string AccountHierarchy { get; set; }
 
 
 		public RecordType RecordType { get; set; }

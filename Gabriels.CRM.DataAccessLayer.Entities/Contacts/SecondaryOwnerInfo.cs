@@ -10,7 +10,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Contacts
 
 		public int IdAccountGroup { get; set; }
 
-		public string IdAccountHierarchy { get; set; }
+		public string AccountHierarchy { get; set; }
 
 		public string AssignmentType { get; set; }
 	}

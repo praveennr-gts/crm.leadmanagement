@@ -34,7 +34,7 @@ BEGIN
 		,IdRecord = a.IdRecord
 		,IdAccount = UserIdentification.PrimaryAccount
 		,IdAccountGroup = UserIdentification.IdAccountGroup
-		,IdAccountHierarchy
+		,AccountHierarchy
 		,RecordType = a.RecordType
 		,FacebookUrl = a.FacebookUrl
 		,TwitterUrl = a.TwitterUrl

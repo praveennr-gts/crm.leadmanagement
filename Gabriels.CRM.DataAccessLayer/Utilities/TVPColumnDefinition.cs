@@ -128,7 +128,7 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 			nameof(SecondaryOwnerInfo.IdAgent),
 			nameof(SecondaryOwnerInfo.IdAccount),
 			nameof(SecondaryOwnerInfo.IdAccountGroup),
-			nameof(SecondaryOwnerInfo.IdAccountHierarchy),
+			nameof(SecondaryOwnerInfo.AccountHierarchy),
 			nameof(SecondaryOwnerInfo.AssignmentType)
 		};
 

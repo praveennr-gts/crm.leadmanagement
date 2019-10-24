@@ -23,7 +23,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 				.ForMember(dst => dst.OfficeLocation,
 					map => map.ResolveUsing(src => !string.IsNullOrEmpty(src.OfficeLocation) ? src.OfficeLocation : null))
 				.ForMember(dst => dst.Account,
-					map => map.ResolveUsing(src => src.IdAccountHierarchy))
+					map => map.ResolveUsing(src => src.AccountHierarchy))
 				.ForMember(dst => dst.IsSubscribedToEmails,
 					map => map.ResolveUsing(src => src.SubscribedToEmails))
 				.ForMember(dst => dst.UnsubscribedFrom,

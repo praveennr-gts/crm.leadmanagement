@@ -23,7 +23,7 @@ namespace Gabriels.CRM.BusinessLayer.QuickSearch.Searcher
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var results = await _customerDetailsQuickSearchResultsGetter.GetAsync(user.IdAccountHierarchy, user.IdAgent, searchTerm, resultCount, cancellationToken);
+			var results = await _customerDetailsQuickSearchResultsGetter.GetAsync(user.AccountHierarchy, user.IdAgent, searchTerm, resultCount, cancellationToken);
 
 			return Mapper.Map<IEnumerable<QuickSearchResultItem>>(results);
 		}

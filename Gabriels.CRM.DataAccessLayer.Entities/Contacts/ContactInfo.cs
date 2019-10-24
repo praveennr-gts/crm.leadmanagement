@@ -19,7 +19,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Contacts
 		public string IdAgent { get; set; }
 		public int IdAccount { get; set; }
 		public int IdAccountGroup { get; set; }
-		public string IdAccountHierarchy { get; set; }
+		public string AccountHierarchy { get; set; }
 		public ContactCompanyInfo Company { get; set; }
 		public ContactPreferenceInfo Preference { get; set; }
 		public SellerPreferenceInfo SellerPreference { get; set; }

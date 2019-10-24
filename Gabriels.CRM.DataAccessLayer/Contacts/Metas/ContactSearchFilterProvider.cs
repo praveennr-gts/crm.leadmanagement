@@ -20,9 +20,9 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 			_fieldSuffixProvider = fieldSuffixProvider;
 		}
 
-		public QueryContainer GetAccountHierarchyFilter(string idAccountHierarchy)
+		public QueryContainer GetAccountHierarchyFilter(string accountHierarchy)
 		{
-			return new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.Account).Value(idAccountHierarchy));
+			return new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.Account).Value(accountHierarchy));
 		}
 
 		public QueryContainer GetIdAccountGroupFilter(int idAccountGroup)
@@ -107,12 +107,12 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 			return result;
 		}
 
-		public QueryContainer GetSecondaryOwnerFilter(string idAccountHierarchy)
+		public QueryContainer GetSecondaryOwnerFilter(string accountHierarchy)
 		{
 			return new QueryContainerDescriptor<ContactESInfo>().Nested(
 							nested => nested.Path(path => path.SecondaryOwners)
-											.Query(query => query.Term(term => term.Field(field => field.SecondaryOwners.First().IdAccountHierarchy)
-																				   .Value(idAccountHierarchy))));
+											.Query(query => query.Term(term => term.Field(field => field.SecondaryOwners.First().AccountHierarchy)
+																				   .Value(accountHierarchy))));
 		}
 
 

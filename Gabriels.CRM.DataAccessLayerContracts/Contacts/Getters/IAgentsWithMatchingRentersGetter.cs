@@ -11,6 +11,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts.Getters
 	[Intercept(InterceptorService.Security)]
 	public interface IAgentsWithMatchingRentersGetter
 	{
-		Task<IDictionary<string, long?>> GetAsync(string idAccountHierarchy, string IdAgent, DateTime? startDate, LandlordESInfo landlordESInfo);
+		Task<IDictionary<string, long?>> GetAsync(string accountHierarchy, string IdAgent, DateTime? startDate, LandlordESInfo landlordESInfo);
 	}
 }

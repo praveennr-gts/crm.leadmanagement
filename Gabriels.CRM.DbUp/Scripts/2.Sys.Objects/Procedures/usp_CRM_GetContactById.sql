@@ -179,7 +179,7 @@ BEGIN
 			,IdAgent = a.IdAgent
 			,IdAccount = a.IdAccount
 			,IdAccountGroup = a.IdAccountGroup
-			,IdAccountHierarchy = a.IdAccountHierarchy
+			,AccountHierarchy = a.AccountHierarchy
 			,AgentName = cag.AgentNameFirst + ' ' + cag.AgentNameLast
 			,FirstName = ISNULL(a.FirstName, '')
 			,LastName = ISNULL(a.LastName, '')

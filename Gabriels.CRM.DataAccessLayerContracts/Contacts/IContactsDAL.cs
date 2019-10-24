@@ -39,7 +39,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 		Task<Tuple<IEnumerable<ContactESInfo>, int>> SearchContactsAsync(
 		bool enableAgentContactGroup,
 		int idAppUser,
-		string idAccountHierarchy,
+		string accountHierarchy,
 		string idAgent,
 		IEnumerable<int> idContacts,
 		IEnumerable<string> tags,
@@ -65,7 +65,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 														int? size);
 
 		Task<Tuple<IEnumerable<ContactESInfo>, int>> SearchContactsByAgentAndDateAssignedAsync(
-														string idAccountHierarchy,
+														string accountHierarchy,
 														string idAgent,
 														DateTime startAssignedDate,
 														DateTime endAssignedDate,
@@ -75,7 +75,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 														bool orderAscending);
 
 		Task<Tuple<IEnumerable<ContactESInfo>, int>> SearchFollowUpContactsAsync(
-														string idAccountHierarchy,
+														string accountHierarchy,
 														string idAgent,
 														DateTime? startLastActiveDate,
 														DateTime endLastActiveDate,
@@ -86,7 +86,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 														string contactStatus);
 
 		Task<Tuple<IEnumerable<ContactESInfo>, int>> SearchContactsByFields(
-														string idAccountHierarchy,
+														string accountHierarchy,
 														string idAgent,
 														Dictionary<string, object> fields,
 														int recordsFrom,

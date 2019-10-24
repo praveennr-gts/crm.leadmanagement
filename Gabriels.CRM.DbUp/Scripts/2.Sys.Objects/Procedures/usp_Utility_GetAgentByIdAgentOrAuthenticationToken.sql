@@ -51,7 +51,7 @@ BEGIN
 		,@IdRecord VARCHAR(50)
 		,@IdAccount INT
 		,@IdAccountGroup INT
-		,@IdAccountHierarchy NVARCHAR(200)
+		,@AccountHierarchy NVARCHAR(200)
 		,@RecordType INT
 		,@IdWebsite INT
 		,@WebsiteURL VARCHAR(500)
@@ -87,7 +87,7 @@ BEGIN
 	SELECT @IdRecord = IdRecord
 		,@IdAccount = IdAccount
 		,@IdAccountGroup = IdAccountGroup
-		,@IdAccountHierarchy = IdAccountHierarchy
+		,@AccountHierarchy = AccountHierarchy
 		,@RecordType = RecordType
 		,@FacebookUrl = FacebookUrl
 		,@TwitterUrl = TwitterUrl
@@ -289,7 +289,7 @@ BEGIN
 				a.IdAgent
 				,IdAccount = @IdAccount
 				,a.IdAccountGroup
-				,IdAccountHierarchy = @IdAccountHierarchy
+				,AccountHierarchy = @AccountHierarchy
 				,AgentName = LTRIM(RTRIM(ISNULL(a.AgentNameFirst, '') + ' ' + ISNULL(a.AgentNameLast, '')))
 				,AgentNameFirst = a.AgentNameFirst
 				,AgentNameLast = a.AgentNameLast
@@ -462,7 +462,7 @@ BEGIN
 				IdAgent = NULL
 				,IdAccount = @IdAccount
 				,IdAccountGroup = @IdAccountGroup
-				,IdAccountHierarchy = @IdAccountHierarchy
+				,AccountHierarchy = @AccountHierarchy
 				,AgentName = @AccountName
 				,AgentEmail = @AccountPrimaryContactEmail
 				,AgentPhoto = @AccountLogo
