@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_Utility_ProcessDripEmailQueueByIdDripEmail') IS NOT NULL
 	DROP PROCEDURE usp_Utility_ProcessDripEmailQueueByIdDripEmail
 GO
 
-CREATE  PROCEDURE [dbo].[usp_Utility_ProcessDripEmailQueueByIdDripEmail] @IdDripEmail INT
+CREATE PROCEDURE [dbo].[usp_Utility_ProcessDripEmailQueueByIdDripEmail] @IdDripEmail INT
 AS
 BEGIN
 	DECLARE @IdAccount INT
@@ -128,9 +128,9 @@ BEGIN
 	IF @IdWebsite = 258
 	BEGIN
 		SET @FooterCode = '<div style="margin:0;padding:0;width:100%!important;line-height:100%!important; "><table border="0" cellspacing="0" cellpadding="0" align="center" width="600"><tbody><tr>
-												<td style="color:#737373; font-size: 6pt; line-height: 1.25em !important; font-family: Arial, Helvetica, sans-serif; padding: 20px;">&copy;' + @RomanYear + ' Sotheby�s International Realty Affiliates LLC. All rights reserved. Sotheby�s International Realty� and the Sotheby�s International Realty Logo are service marks licensed to Sotheby�s International Realty Affiliates LLC and used with permission. Atlanta Fine Homes, LCC fully supports the principles of the Fair Housing Act and the Equal Opportunity Act. Each franchise is independently owned and operated.
+												<td style="color:#737373; font-size: 6pt; line-height: 1.25em !important; font-family: Arial, Helvetica, sans-serif; padding: 20px;">&copy;' + @RomanYear + ' Sothebyï¿½s International Realty Affiliates LLC. All rights reserved. Sothebyï¿½s International Realtyï¿½ and the Sothebyï¿½s International Realty Logo are service marks licensed to Sothebyï¿½s International Realty Affiliates LLC and used with permission. Atlanta Fine Homes, LCC fully supports the principles of the Fair Housing Act and the Equal Opportunity Act. Each franchise is independently owned and operated.
 												</tr></tbody></table></div>'
-		SET @FooterCodeText = '�' + @RomanYear + ' Sotheby�s International Realty Affiliates LLC. All rights reserved. Sotheby�s International Realty� and the Sotheby�s International Realty Logo are service marks licensed to Sotheby�s International Realty Affiliates LLC and used with permission. Atlanta Fine Homes, LCC fully supports the principles of the Fair Housing Act and the Equal Opportunity Act. Each franchise is independently owned and operated.'
+		SET @FooterCodeText = 'ï¿½' + @RomanYear + ' Sothebyï¿½s International Realty Affiliates LLC. All rights reserved. Sothebyï¿½s International Realtyï¿½ and the Sothebyï¿½s International Realty Logo are service marks licensed to Sothebyï¿½s International Realty Affiliates LLC and used with permission. Atlanta Fine Homes, LCC fully supports the principles of the Fair Housing Act and the Equal Opportunity Act. Each franchise is independently owned and operated.'
 		SET @FooterChange = 1
 	END
 
@@ -226,6 +226,22 @@ BEGIN
 				AND a.IdAccountGroup = b.IdAccountGroup
 			WHERE a.IdAccount = @IdAccount
 				AND a.IdAccountGroup = @IdAccountGroup
+		ELSE IF @IdWebsite = 170
+					SELECT @Unsubscribe = '<div style="margin:0;padding:0;width:100%!important;line-height:100%!important;font-family:Arial">
+					<table border="0" cellspacing="0" cellpadding="0" align="center" width="480"><tbody><tr><td style="padding:0;line-height:21px;color:#AAAAAA;font-size:11pt;">
+					<p style="text-align:center;width:411px;text-decoration:none;"><span style="font-size:11pt; font-family:&quot;Arial&quot;,&quot;sans-serif&quot;; color:#AAAAAA"> 
+					This email was sent by:<br> <a href="https://www.christiesrealestate.com/" target="_blank" style="text-decoration:none;">
+					<span style="color:#AAAAAA">Christie''s International Real Estate</span></a> <br>' + LTRIM(RTRIM(ISNULL(b.AccountAddress1, ''))) + ' ' 
+					+ LTRIM(RTRIM(ISNULL(b.AccountAddress2, ''))) + ' ' + '| ' + dbo.INITCAP(LTRIM(RTRIM(ISNULL(b.AccountAddressCity, '')))) + ', ' + LTRIM(RTRIM(ISNULL(b.AccountAddressState, ''))) + ' ' 
+					+ '| ' + 
+					LTRIM(RTRIM(ISNULL(b.AccountAddressZip, ''))) + '<br/>' + '+1 212 974 4529' + '</p>' +'<div>'+ @AccountName + ' Group respects your privacy' + '.</div>' +'<div style="text-align:center;">'+
+						'To opt out of this mailing, please click to: ' + '<a target="_blank" href="' + @ServiceUrl + '/unsubscribe?verificationcode={@ValidationGuid}' + '" style="text-decoration-color:#AAAAAA;"><span style="color:#AAAAAA;">Unsubscribe</span></a></span></div></td></tr></tbody></table></div>'
+						,@UnsubscribeText = 'This e-mail was sent by Christie''s International Real Estate ' + LTRIM(RTRIM(ISNULL(b.AccountAddress1, ''))) + ' ' + LTRIM(RTRIM(ISNULL(b.AccountAddress2, ''))) + ' ' + '| ' + dbo.INITCAP(LTRIM(RTRIM(ISNULL(b.AccountAddressCity, '')))) + ', ' + LTRIM(RTRIM(ISNULL(b.AccountAddressState, ''))) + ' ' + '| ' + LTRIM(RTRIM(ISNULL(b.AccountAddressZip, ''))) + '<br/>' + ' +1 212 974 4529' + '<br><br>' + @AccountName + ' Group respect your privacy' + '.' + 'To opt-out of this mailing, please click here: ' + @ServiceUrl + '/unsubscribe?verificationcode={@ValidationGuid}'
+					FROM vw_Admin_Accounts a WITH (NOLOCK)
+					LEFT JOIN [Cache_Accounts_LocationInfo] b WITH (NOLOCK) ON a.IdAccount = b.IdAccount
+						AND a.IdAccountGroup = b.IdAccountGroup
+					WHERE a.IdAccount = @IdAccount
+						AND a.IdAccountGroup = @IdAccountGroup
 		ELSE IF @IdWebsite = 434
 			OR @IdAccountGroup = 434
 			SELECT @Unsubscribe = '<div style="margin:0;padding:0;width:100%!important;line-height:100%!important;font-family:''Helvetica Neue'',Helvetica,Arial,sans-serif;"><table border="0" cellspacing="0" cellpadding="0" align="center" width="453"><tbody><td style="padding:0;"><p align="center" style="text-align:center;width:391px;text-decoration:none;"><span style="font-size:7.5pt; font-family:&quot;Arial&quot;,&quot;sans-serif&quot;; color:#666666"> This e-mail was sent by <a href="https://www.gabriels.net/" target="_blank" style="text-decoration:none;">Gabriels Technology Solutions</a> ' + 'located at ' + b.AccountAddress1 + ' ' + ISNULL(b.AccountAddress2, '') + ', ' + b.AccountAddressCity + ', ' + b.AccountAddressState + ' ' + b.AccountAddressZip + '.<br>To unsubscribe, please ' + '<a target="_blank" href="' + @ServiceUrl + '/unsubscribe?verificationcode={ValidationGuid}' + '">follow this link</a>.</span></p></td></tr></tbody></table></div>'
@@ -307,9 +323,8 @@ BEGIN
 		,@FooterChange AS 'FooterChange'
 		,@ActivityType AS 'ActivityType'
 END
-
 GO
 
 GRANT EXEC
-	ON [dbo].usp_Utility_ProcessDripEmailQueueByIdDripEmail
+	ON [dbo].[usp_Utility_ProcessDripEmailQueueByIdDripEmail]
 	TO [crm]
