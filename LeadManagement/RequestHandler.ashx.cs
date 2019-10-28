@@ -323,9 +323,14 @@ namespace LeadManagement
 
 		private Configuration GetCurrentConfiguration()
 		{
-			return AuthenticationManager.CurrentUser != null
+			var config = AuthenticationManager.CurrentUser != null
 							? AuthenticationManager.CurrentUser.Configuration
 							: ConfigurationBL.GetConfiguration(SiteSettings.GetConfiguration());
+
+			return new Configuration
+			{
+				Current = config.Current.ToDictionary(kvp => kvp.Key, kvp => kvp.Value)
+			};
 		}
 	}
 }
