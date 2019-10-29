@@ -62,7 +62,7 @@ BEGIN
 	SELECT *
 	FROM #RuleStauses
 
-	SELECT DISTINCT a.IdAgent
+	SELECT DISTINCT a.IdAgent, c.AccountHierarchy
 	FROM contact a WITH (NOLOCK)
 	INNER JOIN lead b WITH (NOLOCK) ON a.idcontact = b.idcontact
 	INNER JOIN Cache_ParentAccounts c WITH (NOLOCK) ON a.IdAccountGroup = c.IdAccountGroup
