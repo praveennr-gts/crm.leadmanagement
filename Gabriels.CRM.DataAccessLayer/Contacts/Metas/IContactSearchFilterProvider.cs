@@ -8,7 +8,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 {
 	internal interface IContactSearchFilterProvider
 	{
-		QueryContainer GetAccountFilter(int idAccountGroup, int idAccount);
+		QueryContainer GetAccountHierarchyFilter(string accountHierarchy);
 
 		QueryContainer GetIdAccountGroupFilter(int idAccountGroup);
 
@@ -24,7 +24,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 
 		QueryContainer GetAgentFilter(string idAgent, bool allowAccessAgentContacts, bool allowAccessBrokerContacts, IEnumerable<ContactTagInfo> sharedContactTagInfoCollection, bool enableAgentContactGroup);
 
-		QueryContainer GetSecondaryOwnerFilter(int idAccountGroup, int idAccount);
+		QueryContainer GetSecondaryOwnerFilter(string accountHierarchy);
 
 		QueryContainer GetIdContactsFilter(IEnumerable<int> idContacts);
 

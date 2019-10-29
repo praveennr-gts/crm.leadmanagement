@@ -46,9 +46,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 
 			LandlordESInfo landlordESInfo = contactES?.Preference?.Landlord ?? new LandlordESInfo();
 
-			var allrentersresult = await _agentsWithMatchingRentersGetter.GetAsync(contactES.IdAccountGroup, contactES.IdAccount, contactES.IdAgent, null, landlordESInfo);
+			var allrentersresult = await _agentsWithMatchingRentersGetter.GetAsync(contactES.Account, contactES.IdAgent, null, landlordESInfo);
 
-			var newrentersresult = await _agentsWithMatchingRentersGetter.GetAsync(contactES.IdAccountGroup, contactES.IdAccount, contactES.IdAgent, DateTime.Now.AddHours(-24), landlordESInfo);
+			var newrentersresult = await _agentsWithMatchingRentersGetter.GetAsync(contactES.Account, contactES.IdAgent, DateTime.Now.AddHours(-24), landlordESInfo);
 
 			var ids = allrentersresult.Keys.ToList().Select(a => a.Split('/').Last()).ToList();
 

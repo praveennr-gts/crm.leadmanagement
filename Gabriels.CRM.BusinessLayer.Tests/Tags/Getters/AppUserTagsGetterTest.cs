@@ -43,7 +43,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Tags
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
 				.Returns(new ApplicationUser());
 
-			tagContactsNumberGetter.Setup(getter => getter.GetAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>()))
+			tagContactsNumberGetter.Setup(getter => getter.GetAsync(It.IsAny<string>(), It.IsAny<string>()))
 				.Returns(Task.FromResult((IDictionary<string, long?>)new Dictionary<string, long?>()));
 
 			contactsDAL.Setup(dal => dal.GetContactTagsAsync(It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>()))
