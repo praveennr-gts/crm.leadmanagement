@@ -18,6 +18,7 @@ BEGIN
 		,@IdAgent VARCHAR(50)
 		,@IdWebsite INT
 		,@FilePermission INT = 0
+		,@AccountHierarchy NVARCHAR(200)
 
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
@@ -26,6 +27,7 @@ BEGIN
 	WHERE IdAppUserContext = @IdAppUserContext
 
 	SELECT @IdWebsite = IdWebsite
+		,@AccountHierarchy = AccountHierarchy
 	FROM dbo.Cache_ParentAccounts
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
@@ -43,7 +45,6 @@ BEGIN
 			)
 		AND R.IdWebsite = 526
 		AND P.[Key] IN ('view-city-realty-folder')
-
 	--08/31/15: Adjust dates with UTC offset for display
 	IF @IdFileType = 10
 	BEGIN
@@ -69,12 +70,15 @@ BEGIN
 				,FP.Tag
 				,Permissions_IdPermission = P.IdPermission
 				,Permissions_Key = P.[Key]
-				,Permissions_PermissionName = P.PermissionName						
+				,Permissions_PermissionName = P.PermissionName
 				,Permissions_Category = P.Category
 			FROM dbo.File_Public FP
 			LEFT JOIN File_Public_Permissions FPP ON FP.IdFile = FPP.IdFile
-			LEFT JOIN Permissions P ON P.IdPermission = FPP.IdPermission  
-			WHERE FP.IdAccount = @IdAccount
+			LEFT JOIN Permissions P ON P.IdPermission = FPP.IdPermission
+			WHERE (
+					FP.IdAccount = @IdAccount
+					OR AccountHierarchy LIKE @AccountHierarchy+'%'
+					)
 				AND FP.IdAccountGroup = @IdAccountGroup
 				AND FP.IdAgent = ISNULL(@IdAgent, IdAgent)
 				AND FP.IdFileType = @IdFileType
@@ -125,14 +129,15 @@ BEGIN
 				,FP.Tag
 				,Permissions_IdPermission = P.IdPermission
 				,Permissions_Key = P.[Key]
-				,Permissions_PermissionName = P.PermissionName						
+				,Permissions_PermissionName = P.PermissionName
 				,Permissions_Category = P.Category
 			FROM dbo.File_Public FP
 			LEFT JOIN File_Public_Permissions FPP ON FP.IdFile = FPP.IdFile
-			LEFT JOIN Permissions P ON P.IdPermission = FPP.IdPermission  
+			LEFT JOIN Permissions P ON P.IdPermission = FPP.IdPermission
 			WHERE (
 					FP.IdAccount = @IdAccount
 					OR FP.IdAccount = @GGSIR_IdPrimaryAccount
+					OR AccountHierarchy LIKE @AccountHierarchy+'%'
 					)
 				AND FP.IdAccountGroup = @IdAccountGroup
 				AND FP.IdAgent = ISNULL(@IdAgent, '')
@@ -166,12 +171,15 @@ BEGIN
 				,FP.Tag
 				,Permissions_IdPermission = P.IdPermission
 				,Permissions_Key = P.[Key]
-				,Permissions_PermissionName = P.PermissionName						
+				,Permissions_PermissionName = P.PermissionName
 				,Permissions_Category = P.Category
 			FROM dbo.File_Public FP
 			LEFT JOIN File_Public_Permissions FPP ON FP.IdFile = FPP.IdFile
-			LEFT JOIN Permissions P ON P.IdPermission = FPP.IdPermission  
-			WHERE FP.IdAccount = @GGSIR_IdPrimaryAccount
+			LEFT JOIN Permissions P ON P.IdPermission = FPP.IdPermission
+			WHERE (
+					FP.IdAccount = @GGSIR_IdPrimaryAccount
+					OR AccountHierarchy LIKE @AccountHierarchy+'%'
+					)
 				AND FP.IdAccountGroup = @IdAccountGroup
 				AND (
 					ISNULL(FP.IdAgent, '') = ''
@@ -207,16 +215,17 @@ BEGIN
 		,DateCreated = FP.DateCreated
 		,FP.Tag
 		,Permissions_IdPermission = P.IdPermission
-				,Permissions_Key = P.[Key]
-				,Permissions_PermissionName = P.PermissionName						
-				,Permissions_Category = P.Category
-			FROM dbo.File_Public FP
-			LEFT JOIN File_Public_Permissions FPP ON FP.IdFile = FPP.IdFile
-			LEFT JOIN Permissions P ON P.IdPermission = FPP.IdPermission  
+		,Permissions_Key = P.[Key]
+		,Permissions_PermissionName = P.PermissionName
+		,Permissions_Category = P.Category
+	FROM dbo.File_Public FP
+	LEFT JOIN File_Public_Permissions FPP ON FP.IdFile = FPP.IdFile
+	LEFT JOIN Permissions P ON P.IdPermission = FPP.IdPermission
 	WHERE (
 			FP.IdAccount = @IdAccount
 			OR FP.IdAccount = 0
 			OR @IdAccount = 0
+			OR AccountHierarchy LIKE @AccountHierarchy+'%'
 			)
 		AND FP.IdAccountGroup = @IdAccountGroup
 		AND (

@@ -25,7 +25,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var results = await _leadSuggestResultGetter.GetAsync(user.IdAccountGroup, user.IdAccount, user.IdAgent, searchTerm, resultCount);
+			var results = await _leadSuggestResultGetter.GetAsync(user.AccountHierarchy, user.IdAgent, searchTerm, resultCount);
 
 			return Mapper.Map<IEnumerable<LeadSuggestResult>>(results);
 

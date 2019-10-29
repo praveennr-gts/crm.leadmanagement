@@ -1,7 +1,6 @@
-﻿using System.Collections.Generic;
-using System.ComponentModel;
-using Nest;
+﻿using Nest;
 using Newtonsoft.Json;
+using System.Collections.Generic;
 
 namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 {
@@ -9,9 +8,14 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 	[Nest.ElasticsearchType(IdProperty = "Id", Name = "contact")]
 	public class ContactESInfo
 	{
+		public ContactESInfo()
+		{
+			IsSubscribedToEmails = true;
+		}
+
 		[JsonProperty("id")]
 		public int Id { get; set; }
-		
+
 		[JsonProperty("idLead")]
 		public int IdLead { get; set; }
 
@@ -50,7 +54,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 
 		[JsonProperty("unsubscribedFrom")]
 		public IEnumerable<string> UnsubscribedFrom { get; set; }
-		
+
 		[JsonProperty("consultant")]
 		public string Consultant { get; set; }
 
@@ -121,6 +125,6 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 		[Nested]
 		[JsonProperty("notes")]
 		public IEnumerable<ContactNoteESInfo> Notes { get; set; }
-				
+
 	}
 }

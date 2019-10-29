@@ -10,6 +10,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 	[Intercept(InterceptorService.Security)]
 	public interface IMatchingRentersByAgentSearcher
 	{
-		Task<IEnumerable<Contact>> GetAsync(int idAccountGroup, int idAccount, string idAgent, LandlordESInfo landlordESInfo);
+		Task<IEnumerable<Contact>> GetAsync(string accountHierarchy, string idAgent, LandlordESInfo landlordESInfo);
 	}
 }
