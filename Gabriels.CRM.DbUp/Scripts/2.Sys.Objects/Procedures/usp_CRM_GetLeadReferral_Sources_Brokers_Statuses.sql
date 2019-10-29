@@ -41,10 +41,10 @@ BEGIN
 				)
 
 	IF @Type = 3 -----Status
-		SELECT IdLeadStatus
+		SELECT IdContactStatus
 			,[Name]
-		FROM dbo.Configuration_LeadStatus WITH (NOLOCK)
-		WHERE IdLeadStatus IN (
+		FROM dbo.Configuration_ContactStatus WITH (NOLOCK)
+		WHERE IdContactStatus IN (
 				10
 				,20
 				,30
@@ -53,12 +53,12 @@ BEGIN
 				,60
 				)
 			AND IdWebsite = 0
-		ORDER BY CASE IdLeadStatus
+		ORDER BY CASE IdContactStatus
 				WHEN 30
 					THEN 40
 				WHEN 40
 					THEN 30
-				ELSE IdLeadStatus
+				ELSE IdContactStatus
 				END
 END
 GO

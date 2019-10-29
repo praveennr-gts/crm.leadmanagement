@@ -76,59 +76,6 @@ namespace LeadManagement.Includes.ajax
 
 					#region ViewAll, LeadLookuP
 
-					case PageAction.ViewAll:
-						{
-
-							var leadResults = await ContactSearcher.SearchContactsAsync(
-												  idAgent: ActionParameters.GetString("agentId")
-												, tag: ActionParameters.GetString("tag")
-												, recordsFrom: ActionParameters.GetInt("from")
-												, recordsTo: 100000 //ActionParameters.GetIntOrNull("to")
-												, orderBy: ActionParameters.GetString("orderBy")
-												, orderAscending: ActionParameters.GetBoolorNull("orderAscending") ?? false
-												, searchTerm: ActionParameters.GetString("searchTerm")
-											);
-
-							// remove extra info from results page
-							List<Lead> leads = (List<Lead>)leadResults;
-
-							List<LeadWrapper> myleads =
-							leads.Select(L => L.ToWrapper())
-								.ToList();
-							List<AgentInfo> myagents = UserController.GetAgents();
-
-							foreach (LeadWrapper lead in myleads)
-							{
-								AgentInfo agentInfo =
-									LeadManagementHelper.AgentLookupById(myagents, lead.IdAgent);
-
-								lead.AgentName = String.IsNullOrEmpty(agentInfo.AgentName) ? "[unassigned]" : agentInfo.AgentName;
-								if (lead.AgentName == "[unassigned]")
-								{
-									//set idagent to empty string
-									lead.IdAgent = "";
-								}
-							}
-
-							actionResult = new ProcessActionResult
-							{
-								Message = "",
-								Status = true,
-								Data = new
-								{
-									leads = myleads,
-									totalResults = leadResults.Any() ? leadResults.First().TotalResults : 0,
-									draw = ActionParameters.GetInt("draw")
-								}
-							};
-
-							returnValue = LeadManagementHelper.Serialize(actionResult);
-							break;
-
-
-
-						}
-
 					case PageAction.LeadLookup:
 						{
 							var searchTerm = ActionParameters.GetString("match");
@@ -316,10 +263,10 @@ namespace LeadManagement.Includes.ajax
 
 								// get lead status
 
-								var leadStatuses = (await ConfigurationBL.GetLeadStatusesAsync(currentUser.IdAppUser)).Select(item => new
+								var contactStatuses = (await ConfigurationBL.GetContactStatusesAsync(currentUser.IdAppUser)).Select(item => new
 								{
 									Name = item.Name,
-									IdStatusGroup = item.IdLeadStatus
+									IdStatusGroup = item.IdContactStatus
 								});
 
 
@@ -389,7 +336,7 @@ namespace LeadManagement.Includes.ajax
 									Data =
 										new
 										{
-											statusgroups = leadStatuses,
+											statusgroups = contactStatuses,
 											templates,
 											templateGroups,
 											tagGroups = contactTags.Where(c => !c.IsPredefined).ToArray(),
@@ -459,31 +406,8 @@ namespace LeadManagement.Includes.ajax
 						}
 					#endregion
 
-					#region Reassign, Update, Delete, ConvertToCustomer,UpdateLeadStatus
+					#region Reassign, Update, Delete, ConvertToCustomer, UpdateContactStatus
 
-					case PageAction.Update:
-						{
-							bool success = LeadController.UpdateLead(ActionParameters.GetInt("idlead"),
-								ActionParameters.GetString("name"),
-								ActionParameters.GetString("email"),
-								ActionParameters.GetString("phone"),
-								ActionParameters.GetString("comments"),
-								ActionParameters.GetInt("leadstatus"),
-								ActionParameters.GetInt("leadtype"),
-								ActionParameters.GetString("LeadFlag"));
-
-							var contact = await ContactsBL.GetContactByIdLeadAsync(ActionParameters.GetInt("idlead"));
-							await ContactsBL.UpdateLastActiveDateAsync(contact.IdContact);
-
-							actionResult = new ProcessActionResult
-							{
-								Status = success,
-								Message = success ? "" : "Error Editing Lead",
-								Data = new { lead = contact }
-							};
-							returnValue = LeadManagementHelper.Serialize(actionResult);
-							break;
-						}
 					case PageAction.ReassignLead:
 						{
 							var lead = await ContactsBL.GetContactByIdLeadAsync(ActionParameters.GetInt("idlead"));
@@ -559,23 +483,21 @@ namespace LeadManagement.Includes.ajax
 
 
 
-					case PageAction.UpdateLeadStatus:
+					case PageAction.UpdateContactStatus:
 						{
-							var lead = await ContactsBL.GetContactByIdLeadAsync(ActionParameters.GetInt("idlead"));
-							if (lead == null)
+							var contact = await ContactsBL.GetContactByIdLeadAsync(ActionParameters.GetInt("idlead"));
+							if (contact == null)
 							{
 								//set error 500
 								HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized lead");
 							}
 							else
 							{
-								bool updateStatus = LeadController.UpdateLeadStatus(ActionParameters.GetInt("IdLead"),
-								ActionParameters.GetInt("leadstatus"),
+								bool updateStatus = LeadController.UpdateContactStatus(contact.IdContact,
+								ActionParameters.GetInt("contactStatus"),
 								ActionParameters.GetString("Reason"),
 								ActionParameters.GetString("Competitor"),
 								ActionParameters.GetString("Comments"));
-
-								var contact = await ContactsBL.GetContactByIdLeadAsync(ActionParameters.GetInt("idlead"));
 
 								await ContactsBL.UpdateLastActiveDateAsync(contact.IdContact);
 
@@ -832,8 +754,8 @@ namespace LeadManagement.Includes.ajax
 
 					#endregion
 
-					#region GetLeadStatusTypeAndFlag
-					case PageAction.GetLeadStatusTypeAndFlag:
+					#region GetContactStatusTypeAndFlag
+					case PageAction.GetContactStatusTypeAndFlag:
 						var configuration = ConfigurationBL.GetJsonConfiguration(AuthenticationManager.CurrentUser.Configuration);
 						returnValue = string.Format("{{ \"Status\" : \"{0}\", \"leadConfig\" : {1} }}", (!String.IsNullOrEmpty(configuration)) ? "true" : "false", configuration);
 						break;
@@ -861,9 +783,9 @@ namespace LeadManagement.Includes.ajax
 						{
 							HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action - cannot forward lead");
 						}
-						bool forwardLeadStatus = LeadController.ForwardLead(ActionParameters.GetInt("idlead"), ActionParameters.GetString("email"));
+						bool forwardLead = LeadController.ForwardLead(ActionParameters.GetInt("idlead"), ActionParameters.GetString("email"));
 						//TODO: should I email the lead info - any particular format, or we will do it on scheduled mailer process?
-						returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Status = forwardLeadStatus });
+						returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Status = forwardLead });
 
 						break;
 					#endregion
@@ -884,10 +806,10 @@ namespace LeadManagement.Includes.ajax
 							//CLM-4253
 							//The Spreadsheet -Backend - API calls
 							List<KeyValuePair<string, string>> leadReferralAgents = LeadController.GetLeadReferralAgents();
-							List<KeyValuePair<int, string>> leadReferralStatuses = LeadController.GetLeadReferralStatus();
+							List<KeyValuePair<int, string>> contactReferralStatuses = LeadController.GetContactReferralStatus();
 							List<KeyValuePair<int, string>> leadReferralCategories = LeadController.GetLeadReferralCategory();
 							List<KeyValuePair<int, string>> leadReferralSources = LeadController.GetLeadReferralSources();
-							actionResult = new ProcessActionResult { Status = true, Data = new { leadReferralAgents, leadReferralStatuses, leadReferralCategories, leadReferralSources } };
+							actionResult = new ProcessActionResult { Status = true, Data = new { leadReferralAgents, contactReferralStatuses, leadReferralCategories, leadReferralSources } };
 							returnValue = LeadManagementHelper.Serialize(actionResult);
 							break;
 						}

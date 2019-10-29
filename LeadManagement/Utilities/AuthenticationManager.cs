@@ -44,15 +44,18 @@ namespace Gabriels.CRM.LeadManagement
 			{
 				// get user details
 				var user = AsyncPump.Run(() => Container.Resolve<IAccountBL>().GetApplicationUserInfoByIdAppUserAsync(int.Parse(securityIdentifier)));
-				// add user configuration
-				AddUserConfiguration(user);
-				// build new authenticated user object
-				authenticatedUser = new AuthenticatedUser(user, currentSessionId);
-				// update the authenticated user collection to use the newly created authenticated user
-				AuthenticatedUsers.AddOrUpdate(securityIdentifier, authenticatedUser, (userToken, oldLoginUserValue) => authenticatedUser);
+				if (user != null)
+				{
+					// add user configuration
+					AddUserConfiguration(user);
+					// build new authenticated user object
+					authenticatedUser = new AuthenticatedUser(user, currentSessionId);
+					// update the authenticated user collection to use the newly created authenticated user
+					AuthenticatedUsers.AddOrUpdate(securityIdentifier, authenticatedUser, (userToken, oldLoginUserValue) => authenticatedUser);
+				}
 			}
 
-			return authenticatedUser.ApplicationUser;
+			return authenticatedUser?.ApplicationUser;
 		}
 
 		public static ApplicationUser CurrentUser 
@@ -114,14 +117,14 @@ namespace Gabriels.CRM.LeadManagement
 		{
 			var configurationBL = Container.Resolve<IConfigurationBL>();
 
-			var statuses = AsyncPump.Run(() => configurationBL.GetLeadStatusesAsync(user.IdAppUser));
+			var statuses = AsyncPump.Run(() => configurationBL.GetContactStatusesAsync(user.IdAppUser));
 
 
 			// add configuration
 			user.Configuration = configurationBL.GetConfiguration(user.UnparsedConfiguration,
 					JToken.FromObject(LeadController.GetLeadType(user.IdAccount, user.IdAccountGroup, user.Website.WebsiteUrl == null ? null : user.Website.WebsiteUrl.Replace("www.", "").Split('?')[0])),
 					JToken.FromObject(LeadController.GetLeadFlag(user.IdAccount, user.IdAccountGroup)),
-					JToken.FromObject(statuses.Select(item => new KeyValuePair<string, int>(item.Name, item.IdLeadStatus))),
+					JToken.FromObject(statuses.Select(item => new KeyValuePair<string, int>(item.Name, item.IdContactStatus))),
 					LeadManagementHelper.CustomTemplateCollection.ContainsKey(user.Website.IdWebsite) ? JToken.FromObject(LeadManagementHelper.CustomTemplateCollection[user.Website.IdWebsite]) : null,
 					LeadManagementHelper.CustomViewsCollection.ContainsKey(user.Website.IdWebsite) ? JToken.FromObject(LeadManagementHelper.CustomViewsCollection[user.Website.IdWebsite]) : null,
 					user.IdAccountGroup, user.IdAccount

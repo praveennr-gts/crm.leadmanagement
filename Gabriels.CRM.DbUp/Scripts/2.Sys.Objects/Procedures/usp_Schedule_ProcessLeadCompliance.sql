@@ -77,7 +77,7 @@ BEGIN
 				ON c.IdIntervalType = d.IdIntervalType
 			LEFT JOIN vw_CRM_LeadLastActivity e WITH(NOLOCK)
 				ON a.IdLead = e.IdLead
-		WHERE a.IdLeadStatus > 0
+		WHERE b.IdContactStatus > 0
 			AND b.Active = 1
 			AND c.Active = 'Y'
 			AND ISNULL(b.IdAgent,'') NOT IN ('',ISNULL(c.IdAgentReassign,''))
@@ -102,7 +102,7 @@ BEGIN
 						ELSE 0 END)
 			--Special Logic for J.J. Elek - Only apply rules to New and Engaged Leads
 			AND 1 = (CASE
-						WHEN c.IdAccountGroup = 504 AND c.IdAccount = 3 AND a.IdLeadStatus NOT IN (10,20)
+						WHEN c.IdAccountGroup = 504 AND c.IdAccount = 3 AND b.IdContactStatus NOT IN (10,20)
 							THEN 0
 						ELSE 1 END)
 
@@ -430,6 +430,3 @@ GO
 GRANT EXEC
 	ON [dbo].usp_Schedule_ProcessLeadCompliance
 	TO [crm]
-
-
-

@@ -193,17 +193,7 @@ BEGIN
 			,Active = a.Active
 			,IdLead = COALESCE(d.IdLead, e.IdLead, - 1)
 			,IdContactStatus = a.IdContactStatus
-			,SubscribedToEmails = CASE 
-				WHEN (
-						cee.Email = CU.Email
-						AND (
-							CU.IdAgent = ISNULL(@IdAgent, '')
-							OR CU.IdAgent = ''
-							)
-						)
-					THEN 0
-				ELSE a.SubscribedToEmails
-				END
+			,SubscribedToEmails =  a.SubscribedToEmails
 			,(
 				SELECT (
 						CASE 

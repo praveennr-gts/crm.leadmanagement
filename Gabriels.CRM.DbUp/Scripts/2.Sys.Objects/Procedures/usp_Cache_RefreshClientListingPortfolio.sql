@@ -11,10 +11,10 @@ GO
 CREATE PROCEDURE [dbo].[usp_Cache_RefreshClientListingPortfolio]
 AS
 BEGIN
-	SELECT *
+	SELECT a.*
 	INTO #Lead
-	FROM dbo.Lead a WITH (NOLOCK)
-	WHERE IdLeadStatus > 0
+	FROM dbo.Lead a WITH (NOLOCK) INNER JOIN Contact C WITH(NOLOCK) ON a.IdContact = C.IdContact
+	WHERE C.IdContactStatus > 0
 
 	SELECT IdLead
 		,dbo.udf_CRM_GetContactListingsCount(a.IdLead) AS ContactListingsCount

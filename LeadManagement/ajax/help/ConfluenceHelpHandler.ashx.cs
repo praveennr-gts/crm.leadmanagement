@@ -7,6 +7,7 @@ namespace LeadManagement.ajax.help
 {
 	public class ConfluenceHelpHandler : AjaxHandler
 	{
+		private const string GetAllTooltips = "GetAllTooltips";
 		private const string GetTooltip = "GetTooltip";
 
 		public IConfluenceHelpBL ConfluenceHelpBL { get; set; }
@@ -15,6 +16,18 @@ namespace LeadManagement.ajax.help
 		{
 			switch (action)
 			{
+				case GetAllTooltips:
+					{
+						var pageTitle = ActionParameters.GetString("pageTitle");
+
+						var result = await ConfluenceHelpBL.GetAllTooltipsAsync(pageTitle);
+
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = result
+						};
+					}
 				case GetTooltip:
 					{
 						var pageTitle = ActionParameters.GetString("pageTitle");

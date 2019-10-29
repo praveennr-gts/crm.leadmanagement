@@ -6,6 +6,8 @@ IF OBJECT_ID('Configuration_DocuSign') IS NULL
 		)
 GO
 
+DELETE FROM Configuration_DocuSign WHERE IdWebsite IN (0, 170)
+
 INSERT INTO dbo.[Configuration_DocuSign] (
 	[IdWebsite]
 	,[LoginUrl]

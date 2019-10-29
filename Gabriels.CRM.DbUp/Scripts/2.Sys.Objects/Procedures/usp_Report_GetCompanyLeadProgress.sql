@@ -17,12 +17,15 @@ CREATE PROCEDURE [dbo].[usp_Report_GetCompanyLeadProgress]
 AS
 BEGIN
 	
-	DECLARE @IdWebsite INT
+	DECLARE @IdWebsite INT,@IdWebsite_Status INT = 0
 	
 	SELECT @IdWebsite = IdWebsite 
 	FROM Cache_ParentAccounts WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountgroup
 	AND IdAccount = @IdAccount 
+
+	IF EXISTS(SELECT TOP 1 1 FROM dbo.Configuration_ContactStatus WHERE IdWebsite = @IdWebsite)
+	SET @IdWebsite_Status = @IdWebsite
 	
 	-------CLEAN DATES-----------
 	IF @StartDate = @EndDate
@@ -48,8 +51,8 @@ BEGIN
 							ON a.IdLead = b.IdLead
 						INNER JOIN Contact c WITH (NOLOCK)
 							ON b.IdContact = c.IdContact
-						INNER JOIN LeadStatus d WITH (NOLOCK)
-							ON b.IdLeadStatus = d.IdLeadStatus
+						INNER JOIN Configuration_ContactStatus d WITH (NOLOCK)
+							ON c.IdContactStatus = d.IdContactStatus AND d.IdWebsite = @IdWebsite_Status
 						INNER JOIN ActivityType e WITH (NOLOCK)
 							ON a.ActivityType = e.ActivityType
 						LEFT JOIN Cache_Agent f WITH (NOLOCK)
@@ -79,5 +82,3 @@ GO
 GRANT EXEC
 	ON [dbo].usp_Report_GetCompanyLeadProgress
 	TO [crm]
-
-

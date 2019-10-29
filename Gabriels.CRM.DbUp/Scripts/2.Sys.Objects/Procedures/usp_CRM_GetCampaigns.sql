@@ -12,6 +12,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_GetCampaigns] @IdAppUserContext INT
 	,@IdCampaignType INT = 10
 AS
 BEGIN
+
 	DECLARE @IdAccount INT
 		,@IdAccountGroup INT
 		,@IdAgent NVARCHAR(50)
@@ -189,7 +190,7 @@ BEGIN
 				AND qde.IdCampaign <> 0
 			GROUP BY a.IdCampaign
 				,a.ValidationStatus
-				---select * from #T
+				
 		END
 		ELSE
 			INSERT INTO #T (
@@ -486,8 +487,9 @@ BEGIN
 		END
 */
 END
+
 GO
 
 GRANT EXEC
 	ON [dbo].usp_CRM_GetCampaigns
-	TO [crm]
+	TO [crm]	

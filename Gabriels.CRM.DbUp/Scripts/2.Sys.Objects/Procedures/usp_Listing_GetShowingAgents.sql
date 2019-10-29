@@ -40,8 +40,7 @@ FOR XML PATH('')),1,1,''),
 					ON a.IdContact=ce.IdContact and ce.[Primary] =1
 				LEFT JOIN ContactPhones cp
 					ON a.IdContact=cp.IdContact and cp.[Primary]=1
-	WHERE IdContactGroup = 1
-		AND a.IdAccountGroup = @IdAccountGroup
+	WHERE a.IdAccountGroup = @IdAccountGroup
 		AND a.IdAccount = @IdAccount	
 END
 
