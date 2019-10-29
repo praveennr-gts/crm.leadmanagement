@@ -173,6 +173,15 @@ BEGIN
 		SELECT NAME
 			,IdTag
 		FROM @ContactTags
+		UNION
+		SELECT b.Name
+			,b.IdTag
+		FROM Configuration_LeadConversion a
+		Inner Join Configuration_Tags b
+		ON a.IdTag=b.IdTag
+		Where a.IdAccountGroup=@IdAccountGroup
+		AND (a.IdAccount=dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup,@IdAccount) OR a.IdAccount=0)
+
 
 		SELECT @MinId = Min(idno)
 			,@MaxId = Max(idno)
@@ -221,7 +230,7 @@ BEGIN
 			,@AccountHierarchy = AccountHierarchy
 		FROM Cache_ParentAccounts
 		WHERE Idaccountgroup = @IdAccountGroup
-			AND Idaccount =  @IdAccount
+			AND Idaccount =  dbo.Udf_crm_getprimaryaccount(@IdAccountGroup, @IdAccount)
 
 		IF @ClientIdWebsite = 258
 			AND EXISTS (
@@ -384,6 +393,7 @@ BEGIN
 						,IdAccount
 						,IdAgent
 						,AssignmentType
+						,AccountHierarchy
 						)
 					SELECT @IdContact
 						,IdAppUser
@@ -391,6 +401,7 @@ BEGIN
 						,IdAccount
 						,IdAgent
 						,AssignmentType
+						,AccountHierarchy
 					FROM @SecondaryOwners
 
 					WHILE @MinId <= @MaxID
@@ -862,6 +873,11 @@ BEGIN
 						-- LeadFlag - varchar(max) 
 						SET @IdLead = Scope_identity()
 
+						INSERT INTO RecordLookup (IdRecord)
+						SELECT CL.IdListing
+						FROM @ContactListings CL
+						LEFT JOIN RecordLookup RL WITH (NOLOCK) ON CL.IdListing = RL.IdRecord
+						WHERE RL.IdRecord IS NULL
 						INSERT INTO LeadRecordAssociation (
 							IdLead
 							,IdRecord

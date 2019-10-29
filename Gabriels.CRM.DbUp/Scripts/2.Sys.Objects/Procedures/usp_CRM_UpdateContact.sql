@@ -592,7 +592,7 @@ BEGIN
 				AND (
 					IdAccount = @IdAccount
 					OR @IdAccount = 0
-					OR AccountHierarchy LIKE '%'+@AccountHierarchy+'%'
+					OR AccountHierarchy LIKE @AccountHierarchy+'%'
 					)
 				AND IdAccountGroup = @IdAccountGroup
 
@@ -677,6 +677,7 @@ BEGIN
 					,IdAccount
 					,IdAgent
 					,AssignmentType
+					,AccountHierarchy
 					)
 				SELECT @IdContact
 					,IdAppUser
@@ -684,6 +685,7 @@ BEGIN
 					,IdAccount
 					,IdAgent
 					,AssignmentType
+					,AccountHierarchy
 				FROM @SecondaryOwners
 			END
 

@@ -36,6 +36,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_UploadContact] @IdAgent VARCHAR(50)
 	,@RenterBudget DECIMAL(14, 2) = NULL
 	,@AgentEmail NVARCHAR(150) = NULL
 	,@IdAppUser INT = NULL
+	,@IdContactStatus INT = NULL
 AS
 BEGIN
 	SET NOCOUNT ON;
@@ -208,7 +209,7 @@ BEGIN
 				,@Title
 				,@IdCompany
 				,@Notes
-				,10
+				,@IdContactStatus
 				,@AccountHierarchy
 				)
 
@@ -253,7 +254,14 @@ BEGIN
 			INSERT INTO #Tag (TagName)
 			SELECT TagName = a.Value
 			FROM dbo.Split(@Tag, '^') a
-			WHERE ISNULL(a.value, '') <> '';;
+			WHERE ISNULL(a.value, '') <> ''
+			UNION
+			SELECT b.Name
+			FROM Configuration_LeadConversion a
+			Inner Join Configuration_Tags b
+			ON a.IdTag=b.IdTag
+			Where a.IdAccountGroup=@IdAccountGroup
+			AND (a.IdAccount=dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup,@IdAccount) OR a.IdAccount=0);;
 
 			WITH CTE
 			AS (
@@ -784,6 +792,7 @@ BEGIN
 				,Title = @Title
 				,IdCompany = @IdCompany
 				,AdditionalInfo = @Notes
+				,IdContactStatus = @IdContactStatus
 			WHERE Idcontact = @IdContact
 
 			CREATE TABLE #Tag_Updated (

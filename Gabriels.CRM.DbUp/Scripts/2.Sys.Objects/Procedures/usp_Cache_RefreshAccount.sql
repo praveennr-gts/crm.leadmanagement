@@ -510,7 +510,7 @@ BEGIN
 			,PrimaryContactPhone2
 			,WebsiteName
 			)
-		SELECT TOP 7 IdAccountGroup
+		SELECT TOP 9 IdAccountGroup
 			,0
 			,--override for virtual account
 			IdParentAccount
@@ -803,13 +803,12 @@ BEGIN
 
 
 		UPDATE a   
-		SET a.AccountHierarchy = './'+CAST(a.IdAccountGroup AS VARCHAR)+'/'+CAST(a.IdWebSite AS VARCHAR)+'/'+  
+		SET a.AccountHierarchy =   
         STUFF((SELECT '/'+CAST(IdAccount AS VARCHAR)  
-        FROM dbo.[udfEndeca_GetParentAccounts_ByIdWebSite](a.IdWebSite, a.IdAccount)   
+        FROM dbo.[udfEndeca_GetParentAccounts](a.IdAccountGroup, a.IdAccount)   
         Order by [LEVEL] DESC  
         FOR XML PATH('')),1,1,'')+'/'  
         FROM Cache_ParentAccounts a  
-		Where a.IdWebsite=526
 
 		INSERT INTO CRM_Listings.dbo.Refresh_Log (Message)
 		VALUES ('usp_Cache_RefreshAccount - Delta Process Completed')

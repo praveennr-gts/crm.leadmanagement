@@ -16,7 +16,7 @@ CREATE FUNCTION [dbo].[udf_CRM_GetAccountHierarchy] (
 RETURNS VARCHAR(200)
 AS
 BEGIN
-	DECLARE @Result INT;
+	DECLARE @Result VARCHAR(200);
 
 	SELECT @Result = a.AccountHierarchy
 	FROM Cache_ParentAccounts a
@@ -24,7 +24,7 @@ BEGIN
 		AND a.IdAccount = @IdAccount
 
 	-- Return the result of the function
-	RETURN ISNULL(@Result, @IdAccount)
+	RETURN ISNULL(@Result, Convert(varchar,@IdAccount))
 END
 GO
 

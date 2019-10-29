@@ -22,12 +22,44 @@ BEGIN
 		,@AccountHierarchy NVARCHAR(200)
 
 	SELECT @IdAppUser = IdAppUser
-		,@AccountHierarchy = AccountHierarchy
 	FROM dbo.AppUser WITH (NOLOCK)
 	WHERE dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @IdAccount
 		AND IdAccountGroup = @IdAccountGroup
 		AND IdRecord = @IdAgent
 
+	SELECT @IdWebsite = IdWebsite
+		,@AccountHierarchy = AccountHierarchy
+	FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
+	WHERE IdAccountGroup = @IdAccountGroup
+		AND IdAccount = @IdAccount
+
+	
+IF EXISTS (
+			SELECT TOP 1 1
+			FROM dbo.Configuration_EmailTemplates WITH (NOLOCK)
+			WHERE (
+					@AccountHierarchy LIKE AccountHierarchy + '%'
+					OR IdWebsite = @IdWebsite
+					)
+				AND IdEmailTemplateType = @IdEmailTemplateType
+			)
+		SELECT @ShowDefaultTemplates = ShowDefaultTemplates
+			,@ShowDefaultTemplatesForAgents = ShowDefaultTemplatesForAgents
+		FROM dbo.Configuration_EmailTemplates WITH (NOLOCK)
+		WHERE (
+				@AccountHierarchy LIKE AccountHierarchy + '%'
+				OR IdWebsite = @IdWebsite
+				)
+			AND IdEmailTemplateType = @IdEmailTemplateType
+	ELSE
+		SELECT @ShowDefaultTemplates = ShowDefaultTemplates
+			,@ShowDefaultTemplatesForAgents = ShowDefaultTemplatesForAgents
+		FROM dbo.Configuration_EmailTemplates WITH (NOLOCK)
+		WHERE (
+				@AccountHierarchy LIKE AccountHierarchy + '%'
+				OR IdWebsite = 0
+				)
+			AND IdEmailTemplateType = @IdEmailTemplateType
 	IF @IdEmailTemplateType = 10
 	BEGIN
 		SELECT a.IdEmailTemplate
@@ -90,45 +122,13 @@ BEGIN
 				OR (
 					IdAccountGroup = 0
 					AND IdAccount = 0
-					) -- Exclude default templates for HG Christies
+					AND @ShowDefaultTemplates = 1
+					AND (
+						@ShowDefaultTemplatesForAgents = 1
+						OR ISNULL(@IdAgent, '') = ''
+						)
+					)
 				)
-			AND 1 = CASE 
-				WHEN @IdAccountGroup IN (
-						533
-						,562
-						,567
-						,558
-						,279
-						)
-					AND IdAccountGroup = 0
-					THEN 0
-				WHEN @IdAccountGroup = 170
-					AND @IdAccount = 82278
-					AND IdAccountGroup = 0
-					THEN 0
-				WHEN @IdAccountGroup = 10
-					AND @IdAccount IN (
-						83246
-						,517
-						,689
-						,3001
-						)
-					AND IdAccountGroup = 0
-					THEN 0
-				WHEN @IdAccountGroup = 10
-					AND @IdAccount = 4033
-					AND a.IdEmailTemplate IN (
-						2
-						,3
-						,4
-						,5
-						,6
-						,7
-						,5376
-						)
-					THEN 0
-				ELSE 1
-				END
 			AND IdEmailTemplateType IN (
 				10
 				,11
@@ -314,3 +314,4 @@ GRANT EXEC
 	ON [dbo].usp_CRM_GetEmailTemplates
 	TO [crm]
 GO
+
