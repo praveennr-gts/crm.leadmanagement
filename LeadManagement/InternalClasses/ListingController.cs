@@ -350,10 +350,10 @@ namespace Gabriels.CRM.LeadManagement
 		}
 		public static Listing GetListingByIdMLS(string IdMLS, PipelineType PipelineInfo = PipelineType.ActiveListings)
 		{
-			var currentUser = AuthenticationManager.CurrentUser;
+			var currentUser = AuthenticationManager.CurrentUser;			
 			Website Website = currentUser.Website;
 
-			List<Dictionary<string, string>> eneListings = EndecaUtility.GetRecordsBySearchTerm(Website.IdWebsite, IdMLS, "IdMLS", RecordType.Listing, new List<string>
+			List<Dictionary<string, string>> eneListings = EndecaUtility.GetRecordsBySearchTerm(Website.IdWebsite, currentUser.WebsiteAccountHierarchy, IdMLS, "IdMLS", RecordType.Listing, new List<string>
 																																						   {
 																	 "PropertyThumbnail",
 																	 "Photos",
@@ -615,12 +615,13 @@ namespace Gabriels.CRM.LeadManagement
 			int IdAccount = currentUser.IdAccount;
 			int IdAccountGroup = currentUser.IdAccountGroup;
 			Website Website = currentUser.Website;
-
+			
 			string IdAgent = currentUser.IdAgent;
 
 			bool BrokerListingsOnly = false;
 			bool IncludeRecentSales = false;
 			var UsePriceLocal = FeatureConfiguration.IsFeatureEnabled("enableLocalCurrency");
+			
 			if(FilterType == ListingFilterType.AgentListings)
 			{
 				BrokerListingsOnly = (currentUser.RecordType != RecordType.Agent);
@@ -774,7 +775,7 @@ namespace Gabriels.CRM.LeadManagement
 				{
 					IdOffice = Parameters.GetString("office");
 				}
-				IEnumerable<Dictionary<string, string>> eneResult = EndecaUtility.GetFilteredListings(Website.IdWebsite , refinements, IdOffice, Parameters.GetString("keyword"), customNeighborhoods, out totalRecords, priceMin, priceMax, sqFeetMin, sqFeetMax, beds, baths,  new List<string>
+				IEnumerable<Dictionary<string, string>> eneResult = EndecaUtility.GetFilteredListings(Website.IdWebsite, currentUser.WebsiteAccountHierarchy, refinements, IdOffice, Parameters.GetString("keyword"), customNeighborhoods, out totalRecords, priceMin, priceMax, sqFeetMin, sqFeetMax, beds, baths,  new List<string>
 																																																													   {
 																	 "PropertyThumbnail",
 																	 "Photos",
@@ -897,22 +898,15 @@ namespace Gabriels.CRM.LeadManagement
 
 			if (ShowExclusive)
 			{
-				if (currentUser.RecordType == RecordType.Agent)
-				{
-					IdOffice = IdAccount.ToString();
-				}
-				else
-				{
-					// broker or virtual
-					IdOffice = IdAccount == 0 ? string.Join(",", Offices.Select(officeInfo => officeInfo.IdAccount).ToArray()) : IdAccount.ToString();
-				}
+			    // agent's office id is taken care by AccountHierarchy now
+				IdOffice = IdAccount == 0 ? string.Join(",", Offices.Select(officeInfo => officeInfo.IdAccount).ToArray()) : IdAccount.ToString();
 			}
 		   
 			try
 			{
 				
 				IEnumerable<Dictionary<string, string>> eneResult =
-				EndecaUtility.GetExpiredListingsBySearchTerm(Website.IdWebsite, AddressDisplay, "Address", IdOffice, IdAgent, out totalRecords, loadedDaysAgo);
+				EndecaUtility.GetExpiredListingsBySearchTerm(Website.IdWebsite, currentUser.AccountHierarchy, AddressDisplay, "Address", IdOffice, IdAgent, out totalRecords, loadedDaysAgo);
 				listings.AddRange(eneResult.Select(ENERecord => new Listing(ENERecord, Website, UsePriceLocal:UsePriceLocal, pipelineType:PipelineType.ExpiredListings)));
 
 			}
