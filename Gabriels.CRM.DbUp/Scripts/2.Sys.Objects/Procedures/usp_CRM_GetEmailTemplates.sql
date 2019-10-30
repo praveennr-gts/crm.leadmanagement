@@ -18,7 +18,7 @@ BEGIN
 	--08/31/15: Adjust dates with UTC offset for display
 	SET @IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
 
-	DECLARE @IdAppUser INT, @IdWebsite INT, @ShowDefaultTemplates BIT = 1, @ShowDefaultTemplatesForAgents BIT = 1
+	DECLARE @IdAppUser INT
 		,@AccountHierarchy NVARCHAR(200)
 
 	SELECT @IdAppUser = IdAppUser

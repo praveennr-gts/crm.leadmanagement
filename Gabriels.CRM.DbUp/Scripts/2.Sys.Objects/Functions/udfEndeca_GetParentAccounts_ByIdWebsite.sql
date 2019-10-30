@@ -31,3 +31,6 @@ AS
 END
 GO
 
+GRANT EXEC
+	ON [dbo].udfEndeca_GetParentAccounts_ByIdWebsite
+	TO [crm]

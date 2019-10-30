@@ -791,7 +791,6 @@ BEGIN
 							END
 						), '')
 				AND ct.Active = 1
-				AND ct.IdContactStatus <> - 10
 			ORDER BY a.IdLead DESC
 		END
 

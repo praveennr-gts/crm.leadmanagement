@@ -179,10 +179,9 @@ BEGIN
 		SELECT IdContact = a.IdContact
 			,IdParentContact = a.IdParentContact
 			,ParentContactName = ISNULL(c.FirstName, '')+' '+ISNULL(c.LastName, '')
-			,IdAgent = a.IdAgent
 			,IdAccount = a.IdAccount
 			,IdAccountGroup = a.IdAccountGroup
-			,AccountHierarchy = a.AccountHierarchy
+			,IdAgent = a.IdAgent
 			,AgentName = ISNULL(cag.AgentNameFirst,'') + ' ' + ISNULL(cag.AgentNameLast,'')
 			,FirstName = ISNULL(a.FirstName, '')
 			,LastName = ISNULL(a.LastName, '')
@@ -194,7 +193,7 @@ BEGIN
 			,Active = a.Active
 			,IdLead = COALESCE(d.IdLead, e.IdLead, - 1)
 			,IdContactStatus = a.IdContactStatus
-			,SubscribedToEmails =  a.SubscribedToEmails
+			,SubscribedToEmails = a.SubscribedToEmails
 			,(
 				SELECT (
 						CASE 
