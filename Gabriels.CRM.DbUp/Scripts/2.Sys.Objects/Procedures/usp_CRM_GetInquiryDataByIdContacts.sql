@@ -11,23 +11,19 @@ GO
 CREATE PROCEDURE [dbo].[usp_CRM_GetInquiryDataByIdContacts] @IdContacts INTTVP READONLY
 AS
 BEGIN
-	SELECT b.IdContact
-		,b.InquirySource
+	SELECT b.IdContact	
 		,a.Message AS InquiryInfo
 	FROM LeadRecordAssociation a
 	INNER JOIN (
 		SELECT b.IdContact
-			,b.IdLead
-			,d.NAME AS InquirySource
+			,b.IdLead			
 			,Max(c.IdLeadRecordAssociation) AS IdRecentInquiry
 		FROM @IdContacts a
 		INNER JOIN Lead b WITH (NOLOCK) ON a.value = b.IdContact
-		INNER JOIN LeadRecordAssociation c WITH (NOLOCK) ON b.IdLead = c.IdLead
-		INNER JOIN LeadType d WITH (NOLOCK) ON b.IdLeadType = d.IdLeadType
+		INNER JOIN LeadRecordAssociation c WITH (NOLOCK) ON b.IdLead = c.IdLead		
 		WHERE ISNULL(c.ReferrerUrl, '') <> ''
-		GROUP BY b.IdContact
-			,b.IdLead
-			,d.NAME
+		GROUP BY b.IdContact			,b.IdLead
+			
 		) b ON a.IdLead = b.IdLead
 		AND a.IdLeadRecordAssociation = b.IdRecentInquiry
 END
