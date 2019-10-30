@@ -4,25 +4,17 @@ FROM Configuration_Feature A
 WHERE IdAccountGroup = 10
 	AND IdAccount = 3336
 
-INSERT INTO RolePermissions
-SELECT a.IdRole
-	,(
-		SELECT IdPermission
-		FROM Permissions
-		WHERE PermissionName = 'view followup lead'
-		)
-FROM Roles a
-LEFT JOIN RolePermissions b ON a.IdRole = b.IdRole
-	AND b.IdPermission = (
-		SELECT IdPermission
-		FROM Permissions
-		WHERE PermissionName = 'view followup lead'
-		)
-LEFT JOIN [Permissions] c ON b.IdPermission = c.IdPermission
-	AND c.PermissionName = 'view followup lead'
-WHERE RoleName IN (
-		'Master Admin'
-		,'Default Agent'
-		)
-	AND IdWebsite = 0
-	AND c.IdPermission IS NULL
+INSERT INTO RolePermissions (
+    IdRole
+    ,IdPermission
+    )
+SELECT R.IdRole
+    ,P.IdPermission
+FROM Roles R
+INNER JOIN [Permissions] P ON P.[Key] = 'view-followup-lead'
+LEFT JOIN RolePermissions RP ON RP.IdRole = R.IdRole
+    AND RP.IdPermission = P.IdPermission
+WHERE RP.IdRole IS NULL
+    AND R.IdWebsite = 0
+    AND R.RoleName in ('Master Admin', 'Default Agent')
+GO
