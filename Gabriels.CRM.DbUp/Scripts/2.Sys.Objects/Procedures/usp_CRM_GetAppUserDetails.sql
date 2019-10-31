@@ -72,7 +72,7 @@ BEGIN
 		,ExchangeServer = ae.ExchangeServer
 		,ExchangeServerPassword = ae.ExchangeServerPassword
 		,LowResolutionLimit = b.LowResolutionLimit
-		,AccountHierarchy = b.AccountHierarchy
+		,AccountHierarchy = a.AccountHierarchy
 		,WebsiteAccountHierarchy = CWAH.AccountHierarchy
 	FROM UserIdentification
 	INNER JOIN dbo.AppUser a WITH (NOLOCK) ON UserIdentification.IdAppUser = a.IdAppUser
