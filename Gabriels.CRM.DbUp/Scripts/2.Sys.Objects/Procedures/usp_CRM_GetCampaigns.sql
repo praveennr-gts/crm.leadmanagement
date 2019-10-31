@@ -24,6 +24,7 @@ BEGIN
 		,@IdAppUser INT
 		,@IdCampaigns_IN NVARCHAR(MAX) = ''
 		,@SQL NVARCHAR(MAX) = ''
+		,@AccountHierarchy NVARCHAR(255)
 	DECLARE @ChildRoles TABLE (IdAgent NVARCHAR(50))
 	DECLARE @IdCampaigns_OUT TABLE (IdCampaign INT)
 
@@ -32,6 +33,7 @@ BEGIN
 		,@AuthenticationToken = A.AuthenticationToken
 		,@IdAppUser = A.IdAppUser
 		,@IdAgent = CA.IdAgent
+		,@AccountHierarchy = A.AccountHierarchy
 	FROM AppUser_Contexts AC WITH (NOLOCK)
 	INNER JOIN AppUser A WITH (NOLOCK) ON AC.IdAppUser = A.IdAppUser
 	LEFT JOIN Cache_Agent CA WITH (NOLOCK) ON CA.IdAgent = AC.IdAgent
@@ -109,6 +111,7 @@ BEGIN
 			AND (
 				b.IdAccount = @IdAccount
 				OR @IdAccount = 0
+				OR b.AccountHierarchy LIKE @AccountHierarchy + '%'
 				)
 			AND b.IdCampaignType = 10
 			AND (
@@ -253,6 +256,7 @@ BEGIN
 			AND (
 				cam.IdAccount = @IdAccount
 				OR @IdAccount = 0
+				OR cam.AccountHierarchy LIKE @AccountHierarchy + '%'
 				)
 		INNER JOIN dbo.Lead b WITH (NOLOCK) ON a.IdLead = b.IdLead
 		INNER JOIN dbo.Contact ct WITH (NOLOCK) ON b.IdContact = ct.IdContact
@@ -281,6 +285,7 @@ BEGIN
 			AND (
 				ct.IdAccount = ISNULL(@IdAccount, ct.IdAccount)
 				OR @IdAccount = 0
+				OR ct.AccountHierarchy LIKE @AccountHierarchy + '%'
 				)
 			AND ct.IdAccountGroup = @IdAccountGroup
 			AND ct.IdContactStatus > 0
@@ -352,6 +357,7 @@ BEGIN
 				AND (
 					[dbo].[udf_CRM_GetPrimaryAccount](b.IdAccountGroup, b.IdAccount) = @IdAccount
 					OR @IdAccount = 0
+					OR a.AccountHierarchy LIKE @AccountHierarchy + '%'
 					)
 				AND a.IdCampaignType = @IdCampaignType
 				--AND (a.Active = 'Y' OR @ShowInactive = 1)
@@ -429,6 +435,7 @@ BEGIN
 			AND (
 				c.IdAccount = ISNULL(@IdAccount, c.IdAccount)
 				OR @IdAccount = 0
+				OR a.AccountHierarchy LIKE @AccountHierarchy + '%'
 				)
 			AND c.IdAccountGroup = @IdAccountGroup
 			AND c.IdContactStatus > 0

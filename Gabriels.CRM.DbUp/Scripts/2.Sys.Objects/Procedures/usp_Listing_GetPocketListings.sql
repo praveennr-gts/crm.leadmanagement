@@ -17,13 +17,16 @@ BEGIN
 	----------------------------------------------------------------
 	-- Get Broker Pocket Listing Access Setting
 	----------------------------------------------------------------
-	DECLARE @AllowBrokerListingAccess INT = 0;
+	DECLARE @AccountHierarchy NVARCHAR(200),
+	@AllowBrokerListingAccess INT = 0;
 
 	SELECT @AllowBrokerListingAccess = 1
-	FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
+	FROM dbo.Cache_ParentAccounts  WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
 		AND IdWebsite IN (487) --Mauritius SIR
+
+	SET @AccountHierarchy = [dbo].[udf_CRM_GetAccountHierarchy](@IdAccountGroup, @IdAccount)
 
 	----------------------------------------------------------------
 	-- Return Pocket Listings
@@ -47,11 +50,14 @@ BEGIN
 		,a.Title
 		,b.IdListing AS 'IdActiveListing'
 	FROM dbo.Listing_PocketListing a WITH (NOLOCK)
-	LEFT JOIN Listing_PocketListingMatch b WITH (NOLOCK) ON a.IdPocketListing = b.IdPocketListing
+LEFT JOIN Listing_PocketListingMatch b  WITH (NOLOCK) ON a.IdPocketListing = b.IdPocketListing
 	WHERE a.IdAccountGroup = @IdAccountGroup
-		AND a.IdAccount = @IdAccount
 		AND (
-			a.IdAgent = ISNULL(@IdAgent, a.IdAgent) --Brokers access all listings and Agents access their own only
+			a.IdAccount = @IdAccount
+			OR a.AccountHierarchy LIKE @AccountHierarchy+'%'
+			)
+		AND (
+			a.IdAgent = ISNULL(@IdAgent, IdAgent) --Brokers access all listings and Agents access their own only
 			OR (
 				@AllowBrokerListingAccess = 1
 				AND ISNULL(a.IdAgent, '') = ''

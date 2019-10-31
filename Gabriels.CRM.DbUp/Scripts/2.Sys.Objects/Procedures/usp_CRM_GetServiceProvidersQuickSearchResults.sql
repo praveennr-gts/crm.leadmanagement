@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_CRM_GetServiceProvidersQuickSearchResults') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetServiceProvidersQuickSearchResults
 GO
 
-CREATE PROCEDURE usp_CRM_GetServiceProvidersQuickSearchResults @IdAppUser INT
+CREATE PROCEDURE [dbo].[usp_CRM_GetServiceProvidersQuickSearchResults] @IdAppUser INT
 	,@SearchTerm VARCHAR(30)
 	,@ResultCount INT = 5
 AS
@@ -17,6 +17,8 @@ BEGIN
 		,@IdAccount INT
 		,@IdAgent VARCHAR(30)
 		,@IdWebsite INT
+		,@AccountHierarchy NVARCHAR(200)
+		
 
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
@@ -25,6 +27,7 @@ BEGIN
 				THEN IdRecord
 			ELSE NULL
 			END
+		,@AccountHierarchy=AccountHierarchy
 	FROM AppUser WITH (NOLOCK)
 	WHERE IdAppUser = @IdAppUser
 
@@ -37,11 +40,12 @@ BEGIN
 		, spc.Description AS Subtitle
 		,sp.IdServiceProvider AS Id
 	FROM ServiceProvider sp WITH (NOLOCK)
-	INNER JOIN ServiceProviderCategory spc WITH (NOLOCK) ON sp.IdServiceProviderCategory = spc.IdServiceProviderCategory
+	INNER JOIN ServiceProviderCategory spc  WITH (NOLOCK) ON sp.IdServiceProviderCategory = spc.IdServiceProviderCategory
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND (
 			IdAccount = @IdAccount
 			OR @IdAccount = 0
+			OR sp.AccountHierarchy LIKE @AccountHierarchy+'%'
 			)
 		AND Active = 'Y'
 		AND (
@@ -49,6 +53,7 @@ BEGIN
 			OR spc.Description LIKE '%' + @SearchTerm + '%'
 			)
 END
+
 GO
 
 GRANT EXEC

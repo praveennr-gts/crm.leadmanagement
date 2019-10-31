@@ -17,6 +17,7 @@ BEGIN
 		,@IdAccount INT
 		,@IdAgent VARCHAR(30)
 		,@IdWebsite INT
+		,@AccountHierarchy NVARCHAR(200)
 
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
@@ -25,6 +26,7 @@ BEGIN
 				THEN IdRecord
 			ELSE NULL
 			END
+		,@AccountHierarchy = AccountHierarchy
 	FROM AppUser WITH (NOLOCK)
 	WHERE IdAppUser = @IdAppUser
 
@@ -48,6 +50,7 @@ BEGIN
 		AND (
 			c.IdAccount = @IdAccount
 			OR @IdAccount = 0
+			OR c.AccountHierarchy LIKE @AccountHierarchy + '%'
 			)
 END
 GO

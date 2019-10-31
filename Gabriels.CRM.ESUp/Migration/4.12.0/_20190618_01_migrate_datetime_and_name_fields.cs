@@ -4,7 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
-namespace Gabriels.CRM.ESUp.Migration._4._12._0
+namespace Gabriels.CRM.ESUp.Migration._4._21._1
 {
 	public class _20190618_01_migrate_various_fields : BaseMigrationCode
 	{

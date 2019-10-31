@@ -32,13 +32,17 @@ BEGIN
 			,@IdLead INT
 			,@FirstName VARCHAR(200)
 			,@LastName VARCHAR(200)
-
-		SET @IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
-
+			,@AccountHierarchy NVARCHAR(255)
+			
+			
 		SELECT @IdWebsite = IdWebsite
+			,@AccountHierarchy = AccountHierarchy
 			FROM Cache_ParentAccounts WITH (NOLOCK)
 			WHERE IdAccountGroup = @IdAccountGroup
 				AND IdAccount = @IdAccount
+
+		SET @IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
+		
 
 		CREATE TABLE #Email (
 			IdEmail INT Identity(1, 1)
@@ -87,6 +91,7 @@ BEGIN
 				,DateModified
 				,SubscribedToEmails
 				,IdContactStatus
+				,AccountHierarchy
 				)
 			VALUES (
 				ISNULL(@IdAgent, '')
@@ -101,6 +106,7 @@ BEGIN
 				@DateModified
 				,1
 				,10
+				,@AccountHierarchy
 				)
 
 			SET @IdContact = SCOPE_IDENTITY()

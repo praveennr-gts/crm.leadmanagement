@@ -19,6 +19,7 @@ BEGIN
 	SET @IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
 
 	DECLARE @IdAppUser INT, @IdWebsite INT, @ShowDefaultTemplates BIT = 1, @ShowDefaultTemplatesForAgents BIT = 1
+		,@AccountHierarchy NVARCHAR(200)
 
 	SELECT @IdAppUser = IdAppUser
 	FROM dbo.AppUser WITH (NOLOCK)
@@ -26,15 +27,39 @@ BEGIN
 		AND IdAccountGroup = @IdAccountGroup
 		AND IdRecord = @IdAgent
 
-	SELECT @IdWebsite = IdWebsite FROM dbo.Cache_ParentAccounts WITH(NOLOCK) WHERE IdAccountGroup = @IdAccountGroup AND IdAccount = @IdAccount
+	SELECT @IdWebsite = IdWebsite
+		,@AccountHierarchy = AccountHierarchy
+	FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
+	WHERE IdAccountGroup = @IdAccountGroup
+		AND IdAccount = @IdAccount
 
-	IF EXISTS(SELECT TOP 1 1 FROM dbo.Configuration_EmailTemplates WITH(NOLOCK) WHERE IdWebsite = @IdWebsite AND IdEmailTemplateType = @IdEmailTemplateType)
-	SELECT @ShowDefaultTemplates = ShowDefaultTemplates, @ShowDefaultTemplatesForAgents = ShowDefaultTemplatesForAgents FROM dbo.Configuration_EmailTemplates WITH(NOLOCK)
-	WHERE IdWebsite = @IdWebsite AND IdEmailTemplateType = @IdEmailTemplateType
-	ELSE 
-	SELECT @ShowDefaultTemplates = ShowDefaultTemplates, @ShowDefaultTemplatesForAgents = ShowDefaultTemplatesForAgents FROM dbo.Configuration_EmailTemplates WITH(NOLOCK)
-	WHERE IdWebsite = 0 AND IdEmailTemplateType = @IdEmailTemplateType
-
+	
+IF EXISTS (
+			SELECT TOP 1 1
+			FROM dbo.Configuration_EmailTemplates WITH (NOLOCK)
+			WHERE (
+					@AccountHierarchy LIKE AccountHierarchy + '%'
+					OR IdWebsite = @IdWebsite
+					)
+				AND IdEmailTemplateType = @IdEmailTemplateType
+			)
+		SELECT @ShowDefaultTemplates = ShowDefaultTemplates
+			,@ShowDefaultTemplatesForAgents = ShowDefaultTemplatesForAgents
+		FROM dbo.Configuration_EmailTemplates WITH (NOLOCK)
+		WHERE (
+				@AccountHierarchy LIKE AccountHierarchy + '%'
+				OR IdWebsite = @IdWebsite
+				)
+			AND IdEmailTemplateType = @IdEmailTemplateType
+	ELSE
+		SELECT @ShowDefaultTemplates = ShowDefaultTemplates
+			,@ShowDefaultTemplatesForAgents = ShowDefaultTemplatesForAgents
+		FROM dbo.Configuration_EmailTemplates WITH (NOLOCK)
+		WHERE (
+				@AccountHierarchy LIKE AccountHierarchy + '%'
+				OR IdWebsite = 0
+				)
+			AND IdEmailTemplateType = @IdEmailTemplateType
 	IF @IdEmailTemplateType = 10
 	BEGIN
 		SELECT a.IdEmailTemplate
@@ -79,7 +104,7 @@ BEGIN
 					) AS RowNo
 			FROM EmailTemplate_Users
 			) b ON a.IdEmailTemplate = b.IdEmailTemplate
-			AND b.RowNo = 1		 
+			AND b.RowNo = 1
 		WHERE (
 				(
 					(
@@ -91,13 +116,19 @@ BEGIN
 					AND (
 						IdAccount = @IdAccount
 						OR IdAccount = 0
+						AND AccountHierarchy LIKE @AccountHierarchy + '%'
 						)
 					)
 				OR (
 					IdAccountGroup = 0
-					AND IdAccount = 0 AND @ShowDefaultTemplates = 1 AND (@ShowDefaultTemplatesForAgents = 1 OR ISNULL(@IdAgent,'') = '') 
-					) 
-				)			
+					AND IdAccount = 0
+					AND @ShowDefaultTemplates = 1
+					AND (
+						@ShowDefaultTemplatesForAgents = 1
+						OR ISNULL(@IdAgent, '') = ''
+						)
+					)
+				)
 			AND IdEmailTemplateType IN (
 				10
 				,11
@@ -160,7 +191,10 @@ BEGIN
 						) -- OR (CreatedBy = ISNULL(@IdAgent, CreatedBy) AND @IdAccountGroup=10 AND @IdAccount=948))
 					AND IdAccountGroup = @IdAccountGroup
 					AND (
-						IdAccount = @IdAccount
+						(
+							IdAccount = @IdAccount
+							OR AccountHierarchy LIKE @AccountHierarchy + '%'
+							)
 						OR (
 							IdAccount = 0
 							AND IsShared = 'Y'
@@ -250,6 +284,8 @@ BEGIN
 					AND IdAccountGroup = @IdAccountGroup
 					AND (
 						IdAccount = @IdAccount
+						OR IdAccount = 0
+						OR AccountHierarchy LIKE @AccountHierarchy + '%'
 						OR (
 							IdAccount = 0
 							AND IsShared = 'Y'
@@ -278,3 +314,4 @@ GRANT EXEC
 	ON [dbo].usp_CRM_GetEmailTemplates
 	TO [crm]
 GO
+

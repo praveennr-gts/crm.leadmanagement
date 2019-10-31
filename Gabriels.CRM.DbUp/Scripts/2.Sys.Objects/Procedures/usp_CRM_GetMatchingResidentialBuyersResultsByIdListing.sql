@@ -8,8 +8,7 @@ IF OBJECT_ID('usp_CRM_GetMatchingResidentialBuyersResultsByIdListing') IS NOT NU
 	DROP PROCEDURE usp_CRM_GetMatchingResidentialBuyersResultsByIdListing
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_GetMatchingResidentialBuyersResultsByIdListing] 
-	@IdListing VARCHAR(30)
+CREATE PROCEDURE [dbo].[usp_CRM_GetMatchingResidentialBuyersResultsByIdListing] @IdListing VARCHAR(30)
 	,@IdAppUserContext INT
 AS
 BEGIN
@@ -27,6 +26,7 @@ BEGIN
 		,@IdAccountGroup INT
 		,@IdAgent VARCHAR(30)
 		,@IdWebsite INT
+		,@AccountHierarchy NVARCHAR(200)
 
 	SELECT @IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
 		,@IdAccountGroup = IdAccountGroup
@@ -35,6 +35,7 @@ BEGIN
 				THEN IdRecord
 			ELSE NULL
 			END
+		,@AccountHierarchy = AccountHierarchy
 	FROM AppUser WITH (NOLOCK)
 	WHERE IdAppUser IN (
 			SELECT IdAppUser
@@ -55,9 +56,9 @@ BEGIN
 			,@Zip = b.AddrZip
 			,@Country = c.ISO3
 			,@MaxPrice = b.Price
-		FROM [$SIREndecaServer$].$SIREndecaDBName$.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK)
-		LEFT JOIN [$SIREndecaServer$].$SIREndecaDBName$.dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
-		LEFT JOIN [$SIREndecaServer$].$SIREndecaDBName$.dbo.SearchRegionsCountrycodes c WITH (NOLOCK) ON Left(b.AddrCountry, CHARINDEX(':', b.AddrCountry) - 1) = c.Country
+		FROM [$SIREndecaServer$].[$SIREndecaDBName$].dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK)
+		LEFT JOIN [$SIREndecaServer$].[$SIREndecaDBName$].dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
+		LEFT JOIN [$SIREndecaServer$].[$SIREndecaDBName$].dbo.SearchRegionsCountrycodes c WITH (NOLOCK) ON Left(b.AddrCountry, CHARINDEX(':', b.AddrCountry) - 1) = c.Country
 		WHERE a.IdWebsite = @IdWebsite
 			AND a.Idlisting_Web = @IdListing
 	ELSE IF @IdAccountGroup = 170
@@ -68,9 +69,9 @@ BEGIN
 			,@Zip = b.AddrZip
 			,@Country = c.ISO3
 			,@MaxPrice = b.Price
-		FROM [$CIREEndecaServer$].$CIREEndecaDBName$.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK)
-		LEFT JOIN [$CIREEndecaServer$].$CIREEndecaDBName$.dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
-		LEFT JOIN [$CIREEndecaServer$].$CIREEndecaDBName$.dbo.SearchRegionsCountrycodes c WITH (NOLOCK) ON Left(b.AddrCountry, CHARINDEX(':', b.AddrCountry) - 1) = c.Country
+		FROM [$CIREEndecaServer$].[$CIREEndecaDBName$].dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK)
+		LEFT JOIN [$CIREEndecaServer$].[$CIREEndecaDBName$].dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
+		LEFT JOIN [$CIREEndecaServer$].[$CIREEndecaDBName$].dbo.SearchRegionsCountrycodes c WITH (NOLOCK) ON Left(b.AddrCountry, CHARINDEX(':', b.AddrCountry) - 1) = c.Country
 		WHERE a.IdWebsite = @IdWebsite
 			AND a.Idlisting_Web = @IdListing
 	ELSE IF @IdAccountGroup = 526
@@ -94,9 +95,9 @@ BEGIN
 			,@Zip = b.AddrZip
 			,@Country = c.ISO3
 			,@MaxPrice = b.Price
-		FROM [$TTREndecaServer$].$TTREndecaDBName$.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK)
-		LEFT JOIN [$TTREndecaServer$].$TTREndecaDBName$.dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
-		LEFT JOIN [$TTREndecaServer$].$TTREndecaDBName$.dbo.SearchRegionsCountrycodes c WITH (NOLOCK) ON Left(b.AddrCountry, CHARINDEX(':', b.AddrCountry) - 1) = c.Country
+		FROM [$TTREndecaServer$].[$TTREndecaDBName$].dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK)
+		LEFT JOIN [$TTREndecaServer$].[$TTREndecaDBName$].dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
+		LEFT JOIN [$TTREndecaServer$].[$TTREndecaDBName$].dbo.SearchRegionsCountrycodes c WITH (NOLOCK) ON Left(b.AddrCountry, CHARINDEX(':', b.AddrCountry) - 1) = c.Country
 		WHERE a.IdWebsite = @IdWebsite
 			AND a.Idlisting_Web = @IdListing
 	ELSE
@@ -107,16 +108,16 @@ BEGIN
 			,@Zip = b.AddrZip
 			,@Country = c.ISO3
 			,@MaxPrice = b.Price
-		FROM [$IBEndecaServer$].$IBEndecaDBName$.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK)
-		LEFT JOIN [$IBEndecaServer$].$IBEndecaDBName$.dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
-		LEFT JOIN [$IBEndecaServer$].$IBEndecaDBName$.dbo.SearchRegionsCountrycodes c WITH (NOLOCK) ON Left(b.AddrCountry, CHARINDEX(':', b.AddrCountry) - 1) = c.Country
+		FROM [$IBEndecaServer$].[$IBEndecaDBName$].dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK)
+		LEFT JOIN [$IBEndecaServer$].[$IBEndecaDBName$].dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
+		LEFT JOIN [$IBEndecaServer$].[$IBEndecaDBName$].dbo.SearchRegionsCountrycodes c WITH (NOLOCK) ON Left(b.AddrCountry, CHARINDEX(':', b.AddrCountry) - 1) = c.Country
 		WHERE a.IdWebsite = @IdWebsite
 			AND a.Idlisting_Web = @IdListing
 
 	SELECT a.IdContact
-		,ISNULL(a.Firstname,'') as FirstName
-		,ISNULL(a.LastName,'') as LastName
-		,cee.Email		
+		,ISNULL(a.Firstname, '') AS FirstName
+		,ISNULL(a.LastName, '') AS LastName
+		,cee.Email
 		,i.NAME AS LeadTypeName
 		,(
 			CASE 
@@ -131,11 +132,14 @@ BEGIN
 	LEFT JOIN ContactEmails cee WITH (NOLOCK) ON a.IdContact = cee.IdContact
 		AND cee.[Primary] = 1
 	INNER JOIN ContactPreference e WITH (NOLOCK) ON a.idcontact = e.IdContact
-	INNER JOIN [Lead] g WITH (NOLOCK) ON a.idcontact = g.IdContact	
+	INNER JOIN [Lead] g WITH (NOLOCK) ON a.idcontact = g.IdContact
 	INNER JOIN LeadType i WITH (NOLOCK) ON g.IdLeadType = i.IdLeadType
 	LEFT JOIN LeadRecordAssociation f WITH (NOLOCK) ON g.IdLead = f.IdLead
 	WHERE a.IdAccountGroup = @IdAccountGroup
-		AND a.IdAccount = @IdAccount
+		AND (
+			a.IdAccount = @IdAccount
+			OR a.AccountHierarchy LIKE @AccountHierarchy + '%'
+			)
 		AND a.Active = 1
 		AND a.IdAgent = ISNULL(@IdAgent, a.IdAgent)
 		AND ISNULL(e.Bedrooms, 0) <= @Bedrooms

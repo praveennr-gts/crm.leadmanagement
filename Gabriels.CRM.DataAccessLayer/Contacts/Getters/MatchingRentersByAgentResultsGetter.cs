@@ -23,16 +23,15 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 			_contactSearchFilterProvider = contactSearchFilterProvider;
 			
 		}
-		public async Task<IEnumerable<ContactESInfo>> GetAsync(int IdAccountGroup, int IdAccount, string IdAgent, LandlordESInfo landlordESInfo)
+		public async Task<IEnumerable<ContactESInfo>> GetAsync(string AccountHierarchy, string IdAgent, LandlordESInfo landlordESInfo)
 		{
-			var idAccountGroupFilter = _contactSearchFilterProvider.GetIdAccountGroupFilter(IdAccountGroup);
-			var idAccountFilter = _contactSearchFilterProvider.GetIdAccountFilter(IdAccount);
+			var idAccountHierarchyFilter = _contactSearchFilterProvider.GetAccountHierarchyFilter(AccountHierarchy);
 			var idAgentFilter = _contactSearchFilterProvider.GetAgentFilter(IdAgent);
 
 
 			var matchingRenterPreference = _contactSearchFilterProvider.GetMatchedRenterPreferenceFilter(landlordESInfo);
 
-			var accountFilter = idAccountGroupFilter && idAccountFilter && idAgentFilter;
+			var accountFilter = idAccountHierarchyFilter && idAgentFilter;
 
 			var queryContainer = accountFilter && matchingRenterPreference;
 
