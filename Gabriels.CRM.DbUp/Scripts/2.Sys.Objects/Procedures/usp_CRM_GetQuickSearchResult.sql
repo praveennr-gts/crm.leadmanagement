@@ -50,7 +50,7 @@ BEGIN
 	AND (IdAccount = @IdAccount OR @IdAccount = 0 OR c.AccountHierarchy LIKE @AccountHierarchy + '%')
 	AND IdAccountGroup = @IdAccountGroup
 END
-END
+
 GO
 
 GRANT EXEC

@@ -337,7 +337,6 @@ BEGIN
 			,IdParentAccountTop
 			,IdWebsite
 			,WebsiteName
-			,ClientIdWebsite
 			)
 		SELECT IdAccountGroup = x.IdAccountGroup
 			,IdAccount = x.IdAccount
@@ -346,7 +345,6 @@ BEGIN
 			,IdParentAccountTop = x.IdParentAccountTop
 			,IdWebsite = y.IdWebsite
 			,WebsiteName = z.WebsiteName
-			,ClientIdWebsite = y.IdWebsite
 		FROM ParentAccounts x
 		INNER JOIN vw_Admin_AccountWebsiteLink y WITH (NOLOCK) ON x.IdAccountGroup = y.IdAccountGroup
 			AND x.IdParentAccountTop = y.IdAccount
@@ -774,7 +772,6 @@ BEGIN
 			,C.PrimaryContactPhone2 = CP.PrimaryContactPhone2
 			,C.WebsiteName = CP.WebsiteName
 			,C.OfficeName = CP.OfficeName
-			,C.ClientIdWebsite = CP.IdWebsite
 		FROM Cache_ParentAccounts C
 		INNER JOIN @Delta_Table D ON C.IdWebsite = D.IdWebsite
 			AND C.IdAccountGroup = D.IdAccountGroup

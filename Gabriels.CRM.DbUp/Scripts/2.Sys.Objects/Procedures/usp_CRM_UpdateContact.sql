@@ -139,12 +139,8 @@ BEGIN
 		,@IdLeadTypeDefault INT = NULL
 		,@CurrentStatus AS INT
 		,@CompanyLeadFlag VARCHAR(100)
-<<<<<<< Gabriels.CRM.DbUp/Scripts/2.Sys.Objects/Procedures/usp_CRM_UpdateContact.sql
 		,@AccountHierarchy VARCHAR(200)
 		,@AgentAccountHierarchy VARCHAR(200)
-=======
->>>>>>> Gabriels.CRM.DbUp/Scripts/2.Sys.Objects/Procedures/usp_CRM_UpdateContact.sql
-
 		
 
 	SELECT @IdContactStatusDefault = IdContactStatus
@@ -582,10 +578,7 @@ BEGIN
 				,OfficeLocation = ISNULL(@OfficeLocation, OfficeLocation)
 				,IdAppUserConsultant = ISNULL(@IdAppUserConsultant, IdAppUserConsultant)
 				,IdContactStatus = ISNULL(@IdContactStatus, IdContactStatus)
-<<<<<<< Gabriels.CRM.DbUp/Scripts/2.Sys.Objects/Procedures/usp_CRM_UpdateContact.sql
 				,AccountHierarchy = ISNULL(@AgentAccountHierarchy, @AccountHierarchy)
-=======
->>>>>>> Gabriels.CRM.DbUp/Scripts/2.Sys.Objects/Procedures/usp_CRM_UpdateContact.sql
 			WHERE IdContact = @IdContact
 				AND (
 					IdAgent = ISNULL(@IdUser, IdAgent)
