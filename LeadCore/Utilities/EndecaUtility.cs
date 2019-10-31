@@ -1001,7 +1001,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
 			{
 				return null;
 			}
-			return new ERecSearch("AccountHierarchy", String.Format("./{0}", AccountHierarchy));
+			return new ERecSearch("AccountHierarchy", String.Format("./{0}/", AccountHierarchy));
 		}
 		#endregion
 	}
