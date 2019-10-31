@@ -18,5 +18,6 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Files
 		public DateTime DateCreated { get; set; }
 		public string Tag { get; set; }
 		public IEnumerable<PermissionInfo> Permissions { get; set; }
+		public bool AllowDelete { get; set; }
 	}
 }

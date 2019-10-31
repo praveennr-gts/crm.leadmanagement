@@ -106,8 +106,10 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var elasticSearchConfigurationProvider = new Mock<IElasticSearchConfigurationProvider>();
 			var contactESInfoByContactInfoGetter = new Mock<IContactESInfoByContactInfoGetter>();
 			var contactValidatorBL = new Mock<IContactValidatorBL>();
+			var authorizationManager = new Mock<IAuthorizationManager>();
 
-			contactsDAL.Setup(
+
+		contactsDAL.Setup(
 					dal =>
 						dal.CreateContactAsync(It.IsAny<ContactInfo>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(),
 							It.IsAny<string>())).Returns(Task.FromResult(new ContactResultInfo()));
@@ -118,7 +120,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 
 			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object,
 				configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object, dxServiceProxyBL.Object, elasticSearchConfigurationProvider.Object,
-				contactESInfoByContactInfoGetter.Object, contactValidatorBL.Object);
+				contactESInfoByContactInfoGetter.Object, contactValidatorBL.Object, authorizationManager.Object);
 
 			//Act
 			var result = await contactsBL.CreateContactAsync(new Contact());
@@ -141,6 +143,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var elasticSearchConfigurationProvider = new Mock<IElasticSearchConfigurationProvider>();
 			var contactESInfoByContactInfoGetter = new Mock<IContactESInfoByContactInfoGetter>();
 			var contactValidatorBL = new Mock<IContactValidatorBL>();
+			var authorizationManager = new Mock<IAuthorizationManager>();
 
 			contactsDAL.Setup(
 				dal =>
@@ -155,7 +158,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 
 			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object,
 				configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object, dxServiceProxyBL.Object, elasticSearchConfigurationProvider.Object,
-				contactESInfoByContactInfoGetter.Object, contactValidatorBL.Object);
+				contactESInfoByContactInfoGetter.Object, contactValidatorBL.Object, authorizationManager.Object);
 
 			//Act
 			var result = await contactsBL.UpdateContactAsync(new Contact());
@@ -1318,6 +1321,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var dxServiceProxyBL = new Mock<IDXServiceProxyBL>();
 			var contactESInfoByContactInfoGetter = new Mock<IContactESInfoByContactInfoGetter>();
 			var contactValidatorBL = new Mock<IContactValidatorBL>();
+			var authorizationManager = new Mock<IAuthorizationManager>();
 
 			var accountDAL = new Mock<IAccountDAL>();
 
@@ -1336,7 +1340,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 
 			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object,
 				configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object, dxServiceProxyBL.Object, elasticSearchConfigurationProvider.Object,
-				contactESInfoByContactInfoGetter.Object, contactValidatorBL.Object);
+				contactESInfoByContactInfoGetter.Object, contactValidatorBL.Object, authorizationManager.Object);
 
 			//Act
 			var result =
