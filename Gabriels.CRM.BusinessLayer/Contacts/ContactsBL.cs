@@ -722,7 +722,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var filters = EndecaUtility.GetWebsiteFilters(user.Website.IdWebsite, user.IdAccount, user.IdAccountGroup);
+			var filters = EndecaUtility.GetWebsiteFilters(user.Website.IdWebsite, user.WebsiteAccountHierarchy, user.IdAccount, user.IdAccountGroup);
 
 			var refinements = new List<long>();
 
@@ -749,7 +749,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				refinements.AddRange(GetFilterOptions("Channel", channels.ToList().ConvertAll(item => item.Name), filters));
 			}
 
-			var listings = await _listingsDAL.GetMatchedListingsAsync(user.Website.IdWebsite, minPrice, maxPrice, bedrooms, bathrooms, refinements,
+			var listings = await _listingsDAL.GetMatchedListingsAsync(user.Website.IdWebsite, user.WebsiteAccountHierarchy, minPrice, maxPrice, bedrooms, bathrooms, refinements,
 						new List<string>
 						{
 							"Address",
