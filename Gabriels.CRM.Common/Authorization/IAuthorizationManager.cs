@@ -13,5 +13,7 @@ namespace Gabriels.CRM.Common.Authorization
 		bool UserHasConsultantBehaviour { get; }
 
 		bool UserHasManagerBehaviour { get; }
+
+		bool IsConfigurationFeatureEnabled(string key);
 	}
 }

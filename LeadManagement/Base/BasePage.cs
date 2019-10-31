@@ -34,6 +34,14 @@ namespace Gabriels.CRM.LeadManagement
 				return;
 			}
 
+			var configurationFeatureDictionaryKey = new Tuple<Type, PageAction>(GetType().BaseType, action);
+
+			if (PageActionsConfigurationFeatureDictionary.ContainsKey(configurationFeatureDictionaryKey) && !AuthorizationManager.IsConfigurationFeatureEnabled(PageActionsConfigurationFeatureDictionary[configurationFeatureDictionaryKey]))
+			{
+				HandleError((int)HttpStatusCode.InternalServerError, "Feature is not enabled");
+				return;
+			}
+
 			Action = action;
 
 			// parse the JSON parameters for defined action

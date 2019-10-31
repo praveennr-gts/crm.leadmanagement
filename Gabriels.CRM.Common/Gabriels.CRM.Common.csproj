@@ -98,6 +98,7 @@
     <Compile Include="Authorization\AuthorizeAttribute.cs" />
     <Compile Include="Authorization\IAuthorizationManager.cs" />
     <Compile Include="CommonModule.cs" />
+    <Compile Include="Configuration\ConfigurationFeatureKey.cs" />
     <Compile Include="Configuration\IWebsiteConfigurationProvider.cs" />
     <Compile Include="Configuration\WebsiteConfigurationProvider.cs" />
     <Compile Include="Constants\DateTimeFormats.cs" />
