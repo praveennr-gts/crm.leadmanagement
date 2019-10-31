@@ -20,7 +20,7 @@ SET @IncludeCompanySendOnly=1
 	DECLARE @IdAccount INT
 		,@IdAccountgroup INT
 		,@IdAgent VARCHAR(50) = NULL
-		,@AccountHierarchy INT
+		,@AccountHierarchy VARCHAR(200)
 		,@DisplayCompanySendOnly BIT = 0
 
 	SELECT @IdAccount = dbo.[udf_CRM_GetPrimaryAccount](IdAccountgroup, IdAccount)
