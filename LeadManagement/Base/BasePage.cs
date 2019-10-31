@@ -1,6 +1,7 @@
 ﻿using System;
 using System.IO.Compression;
 using System.Net;
+using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Logging;
 
@@ -9,6 +10,8 @@ namespace Gabriels.CRM.LeadManagement
 	public partial class BasePage : System.Web.UI.Page
 	{
 		public IAuthorizationManager AuthorizationManager { get; set; }
+
+		public IConfigurationBL ConfigurationBL { get; set; }
 
 		protected PageAction Action { get; private set; }
 		protected ActionParams ActionParameters { get; private set; }
@@ -36,7 +39,7 @@ namespace Gabriels.CRM.LeadManagement
 
 			var configurationFeatureDictionaryKey = new Tuple<Type, PageAction>(GetType().BaseType, action);
 
-			if (PageActionsConfigurationFeatureDictionary.ContainsKey(configurationFeatureDictionaryKey) && !AuthorizationManager.IsConfigurationFeatureEnabled(PageActionsConfigurationFeatureDictionary[configurationFeatureDictionaryKey]))
+			if (PageActionsConfigurationFeatureDictionary.ContainsKey(configurationFeatureDictionaryKey) && !ConfigurationBL.IsConfigurationFeatureEnabled(PageActionsConfigurationFeatureDictionary[configurationFeatureDictionaryKey]))
 			{
 				HandleError((int)HttpStatusCode.InternalServerError, "Feature is not enabled");
 				return;

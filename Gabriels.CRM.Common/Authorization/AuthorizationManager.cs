@@ -82,12 +82,5 @@ namespace Gabriels.CRM.Common.Authorization
 				return IsUserAuthorized(PermissionKey.HasCityRealtyManagerBehavior) || IsUserAuthorized(PermissionKey.HasClearingCenterManagerBehavior);
 			}
 		}
-
-		public bool IsConfigurationFeatureEnabled(string key)
-		{
-			var configuration = _applicationUserProvider.GetApplicationUser().Configuration;
-
-			return configuration != null && configuration.Current.ContainsKey(key) && Convert.ToBoolean(configuration.Current[key]);
-		}
 	}
 }

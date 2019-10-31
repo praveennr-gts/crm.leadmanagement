@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
+using Gabriels.CRM.BusinessLayer.Entities.Configuration;
 using Gabriels.CRM.Common.Authorization;
-using Gabriels.CRM.Common.Configuration;
 using LeadManagement.ajax;
 using LeadManagement.Includes.ajax;
 
@@ -102,7 +102,7 @@ namespace Gabriels.CRM.LeadManagement
 
 		protected static Dictionary<Tuple<Type, PageAction>, string> PageActionsConfigurationFeatureDictionary = new Dictionary<Tuple<Type, PageAction>, string>
 		{
-			{ new Tuple<Type, PageAction>(typeof(Utility), PageAction.GenerateTemplate), ConfigurationFeatureKey.EnableListingTemplateGeneration }
+			{ new Tuple<Type, PageAction>(typeof(Utility), PageAction.GenerateTemplate), ConfigurationFeature.EnableListingTemplateGeneration }
 		};
 	}
 }
