@@ -46,13 +46,13 @@ namespace LeadManagement.Includes.ajax
 						break;
 
 					case PageAction.Signup:
-						KeyValuePair<int, string> signupStatus = AuthenticationManager.CreateAppUser(ActionParameters);
+						KeyValuePair<int, string> signupStatus = AuthenticationManager.SignUpAppUser(ActionParameters);
 						result = (signupStatus.Key > -1);
 						message = signupStatus.Value;
 						break;
 
 					case PageAction.RegisterUser:
-						KeyValuePair<int, string> registerStatus = AuthenticationManager.CreateAppUser(ActionParameters);
+						KeyValuePair<int, string> registerStatus = AuthenticationManager.RegisterAppUser(ActionParameters);
 						result = (registerStatus.Key > -1);
 						id = Convert.ToString(registerStatus.Key);
 						message = registerStatus.Value;

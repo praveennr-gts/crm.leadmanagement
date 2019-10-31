@@ -16,6 +16,8 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Account
 
 		public string AccountHierarchy { get; set; }
 
+		public string WebsiteAccountHierarchy { get; set; }
+
 		public string FacebookUrl { get; set; }
 
 		public string TwitterUrl { get; set; }

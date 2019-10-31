@@ -329,8 +329,13 @@ namespace Gabriels.CRM.LeadCore.Utilities
 			eneQuery.NavDescriptors.AddDimValueId(0);
 
 			ERecSearchList erecSearchList = new ERecSearchList();
-			erecSearchList.Add(0, new ERecSearch("AccountHierarchy", AccountHierarchy));
-			erecSearchList.Add(1, new ERecSearch(Term, SearchId));
+			int i = 0;
+			if (!String.IsNullOrEmpty(AccountHierarchy))
+			{
+				erecSearchList.Add(i, SetAccountHierarchySearch(AccountHierarchy));
+				i++;
+			}
+			erecSearchList.Add(i, new ERecSearch(Term, SearchId));
 
 			eneQuery.NavERecSearches = erecSearchList;
 			try
@@ -503,7 +508,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
 			int i = 0;
 			if (!String.IsNullOrEmpty(AccountHierarchy))
 			{
-				erecSearchList.Add(i, new ERecSearch("AccountHierarchy", AccountHierarchy));
+				erecSearchList.Add(i, SetAccountHierarchySearch(AccountHierarchy));
 				i++;
 			}
 			if (!String.IsNullOrEmpty(IdAgent))
@@ -669,7 +674,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
 			if (!String.IsNullOrEmpty(AccountHierarchy))
 			{
 				erecSearchList.Add(i,
-					new ERecSearch("AccountHierarchy", AccountHierarchy));
+					SetAccountHierarchySearch(AccountHierarchy));
 				i++;
 			}
 
@@ -853,9 +858,11 @@ namespace Gabriels.CRM.LeadCore.Utilities
 
 		private static Dictionary<string, List<KeyValuePair<string, string>>> GetSearchFilters(int IdWebsite, string accountHierarchy, int IdAccount, int IdAccountGroup, IEnumerable<string> Refinements = null, PipelineType PipelineType = PipelineType.ActiveListings)
 		{
+
 			Dictionary<string, List<KeyValuePair<string, string>>> filters =
 				new Dictionary<string, List<KeyValuePair<string, string>>>();
 
+			
 			//List<Refinement> filters = new List<Refinement>();
 			ENEQuery eneQuery = new ENEQuery
 			{
@@ -867,8 +874,15 @@ namespace Gabriels.CRM.LeadCore.Utilities
 			};
 			//we dont need results we just need refinements for basic listing search of the site listings
 			eneQuery.NavDescriptors.AddDimValueId(0);
-			ERecSearchList erecSearchList = new ERecSearchList { { 0, new ERecSearch("AccountHierarchy", accountHierarchy) } };
-			eneQuery.NavERecSearches = erecSearchList;
+
+			ERecSearchList erecSearchList = new ERecSearchList();
+			
+			if (!String.IsNullOrEmpty(accountHierarchy))
+			{
+				erecSearchList.Add(0, SetAccountHierarchySearch(accountHierarchy));
+				eneQuery.NavERecSearches = erecSearchList;
+			}						
+			
 			try
 			{
 				HttpENEConnection httpEneConnection = SetConnection(IdWebsite, PipelineType);
@@ -981,6 +995,14 @@ namespace Gabriels.CRM.LeadCore.Utilities
 			return fieldList;
 		}
 
+		private static ERecSearch SetAccountHierarchySearch(string AccountHierarchy)
+		{
+			if(String.IsNullOrEmpty(AccountHierarchy))
+			{
+				return null;
+			}
+			return new ERecSearch("AccountHierarchy", String.Format("./{0}", AccountHierarchy));
+		}
 		#endregion
 	}
 }
