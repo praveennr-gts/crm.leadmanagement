@@ -149,6 +149,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 					IdAppUser = user.IdAppUser,
 					IdAccount = user.IdAccount,
 					IdAccountGroup = user.IdAccountGroup,
+					AccountHierarchy = user.AccountHierarchy,
 					AssignmentType = _authorizationManager.IsUserAuthorized(PermissionKey.HasClearingCenterManagerBehavior) ? SecondaryOwnerAssignmentType.ClearingCenter : SecondaryOwnerAssignmentType.CityRealty
 				});
 			}
