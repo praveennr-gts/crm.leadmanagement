@@ -315,6 +315,7 @@ BEGIN
 		FROM dbo.Configuration_LeadRouting
 		WHERE IdAccount = @PrimaryAccount
 			AND IdAccountGroup = @IdAccountGroup
+			AND @IdAgent=''
 
 		--Based on Laura Mail, added the below script to stop routing for Luann Flick
 		IF @IdAccountGroup = 483
@@ -552,6 +553,7 @@ BEGIN
 
 	COMMIT TRANSACTION
 END
+
 GO
 
 GRANT EXEC
