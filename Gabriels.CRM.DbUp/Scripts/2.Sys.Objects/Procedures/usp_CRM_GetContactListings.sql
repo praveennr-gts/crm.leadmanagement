@@ -33,7 +33,7 @@ BEGIN
 								+ ISNULL('<br/>Request Appointment: ' + REPLACE(REPLACE(NULLIF(b.RequestDateTime,''),'^',', '),'|',' - '), ''),
 		DateCreated			= CONVERT(VARCHAR, b.DateCreated, 20),
 		IdLogMPSEmail		= ISNULL(b.IdLogMPSEmail,0),
-		SeoURL				= CASE WHEN c.IdRecord LIKE '526-l%' THEN 'www.elliman.com/{{IdMLS}}' 
+		SeoURL				= CASE WHEN c.IdRecord LIKE '526-l%' THEN 'www.elliman.com/'+dbo.udf_CRM_GetListing_IdMLS(c.IdRecord)
 									ELSE dbo.udf_CRM_GetListingUrl_IdListing(c.IdRecord,'url') END
 	FROM dbo.Lead a
 		INNER JOIN dbo.LeadRecordAssociation b
