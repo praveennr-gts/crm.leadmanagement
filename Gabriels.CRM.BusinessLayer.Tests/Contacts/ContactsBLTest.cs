@@ -786,7 +786,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 					Task.FromResult(new Tuple<IEnumerable<Dictionary<string, string>>, long>(new List<Dictionary<string, string>>(),
 						It.IsAny<long>())));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
-				.Returns(new ApplicationUser { Website = new Website() });
+				.Returns(new ApplicationUser { Website = new Website(), AccountHierarchy = string.Empty, WebsiteAccountHierarchy = string.Empty });
 
 			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object,
 				configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object, dxServiceProxyBL.Object);
