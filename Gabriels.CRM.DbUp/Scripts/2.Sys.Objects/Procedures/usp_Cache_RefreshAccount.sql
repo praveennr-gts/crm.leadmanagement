@@ -421,6 +421,13 @@ BEGIN
 		SET WebsiteURL = 'www.warburgrealty.com?'
 		WHERE IdWebsite = 533
 
+		--Override Website URL for DE
+		UPDATE Cache_ParentAccounts_Process
+		WITH (ROWLOCK)
+
+		SET WebsiteURL = 'www.elliman.com'
+		WHERE IdAccountGroup = 526
+
 		-----Dreyfus IdAccount, Idwebsite update
 		--update dbo.Cache_ParentAccounts WITH(ROWLOCK)
 		--set IdAccountPrimary=3001,IdWebsite=561
@@ -558,12 +565,6 @@ BEGIN
 		WHERE a.IdAccountGroup = b.IdAccountGroup
 			AND a.IdAccount = b.IdAccount
 
-
-	  -- DE IdWebsite Update
-
-	  UPDATE Cache_ParentAccounts_Process SET IdWebsite = 526 WHERE IdAccountGroup = 526
-
-		--update Cache_ParentAccounts set idwebsite=398,idaccountprimary=3001 where IdAccount=4381 
 		INSERT INTO CRM_Listings.dbo.Refresh_Log (Message)
 		VALUES ('usp_Cache_RefreshAccount - Virtual Account Setup Completed')
 
@@ -780,17 +781,17 @@ BEGIN
 			AND CP.IdAccountGroup = D.IdAccountGroup
 			AND CP.IdAccount = D.IdAccount
 
-		UPDATE Cache_ParentAccounts
-		SET IdWebsite = 526
-			,IdAccountPrimary = 537
-			,IdParentAccount = 1
-			,IdParentAccountTop = 1
-		WHERE IdAccountGroup = 526
-			AND IdAccount IN (
-				564
-				,643
-				,704
-				)
+		--UPDATE Cache_ParentAccounts
+		--SET IdWebsite = 526
+		--	,IdAccountPrimary = 537
+		--	,IdParentAccount = 1
+		--	,IdParentAccountTop = 1
+		--WHERE IdAccountGroup = 526
+		--	AND IdAccount IN (
+		--		564
+		--		,643
+		--		,704
+		--		)
 
 		UPDATE Cache_ParentAccounts
 		SET PrimaryContactEmail = 'info@saunders.com'
@@ -809,6 +810,13 @@ BEGIN
         Order by [LEVEL] DESC  
         FOR XML PATH('')),1,1,'')+'/'  
         FROM Cache_ParentAccounts a  
+
+		Truncate Table Cache_Websites_AccountHierarchy
+
+		Insert Into Cache_Websites_AccountHierarchy(IdWebsite,AccountHierarchy)
+		select b.IdWebSite,b.AccountHierarchy from vw_Admin_AccountWebsiteLink a
+		Inner Join Cache_ParentAccounts b
+		On a.IdWebSite=b.IdWebsite and a.IdAccount=b.IdAccount
 
 		INSERT INTO CRM_Listings.dbo.Refresh_Log (Message)
 		VALUES ('usp_Cache_RefreshAccount - Delta Process Completed')

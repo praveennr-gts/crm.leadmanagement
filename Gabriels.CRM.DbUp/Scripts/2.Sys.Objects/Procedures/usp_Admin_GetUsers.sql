@@ -17,9 +17,8 @@ BEGIN
 		,@IsPrimaryAccount BIT = 0
 		,@ChildRole NVARCHAR(200) = NULL
 		,@ViewNonTeamUsers BIT = 1
-		,@AccountHierarchy NVARCHAR(200)
 
-SELECT @ChildRole = CASE 
+	SELECT @ChildRole = CASE 
 			WHEN dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'has-city-realty-manager-behavior') = 1
 				THEN 'City Realty Consultant'
 			ELSE CASE 
@@ -30,7 +29,7 @@ SELECT @ChildRole = CASE
 
 	SELECT @ViewNonTeamUsers = dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'view-non-team-users')
 
-	SELECT @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](AUC.IdAccountGroup,AUC.IdAccount)
+	SELECT @IdAccount = AUC.IdAccount
 		,@IdAccountGroup = AUC.IdAccountGroup
 		,@IdWebsite = CP.IdWebsite
 	FROM AppUser_Contexts AUC WITH (NOLOCK)
@@ -46,11 +45,8 @@ SELECT @ChildRole = CASE
 	BEGIN
 		SET @IsPrimaryAccount = 1
 	END
-	
-	SET @AccountHierarchy = [dbo].[udf_CRM_GetAccountHierarchy](@IdAccountGroup, @IdAccount)
 
-
-SELECT DISTINCT AU.IdAppUser
+	SELECT DISTINCT AU.IdAppUser
 		,AU.Email
 		,AU.FirstName
 		,AU.LastName
@@ -60,6 +56,7 @@ SELECT DISTINCT AU.IdAppUser
 		,AU.Active
 		,AU.LeadRoutingEnabled
 		,AUC.[Name] AS ContextName
+		,CP.IdWebsite
 	FROM dbo.AppUser AU WITH (NOLOCK)
 	INNER JOIN AppUser_Contexts AUC WITH (NOLOCK) ON AUC.IdAppUser = AU.IdAppUser
 	INNER JOIN Cache_ParentAccounts CP WITH (NOLOCK) ON AUC.IdAccount = CP.IdAccount
@@ -77,17 +74,14 @@ SELECT DISTINCT AU.IdAppUser
 					AND @ViewNonTeamUsers = 1
 					)
 				OR @IdAccount = 0
-				OR [dbo].[udf_CRM_GetPrimaryAccount](AUC.IdAccountGroup, AUC.IdAccount) = @IdAccount
-				OR AU.AccountHierarchy LIKE @AccountHierarchy+'%'
+				OR AUC.IdAccount = @IdAccount
 				)
 			)
 		AND (
 			@ChildRole IS NULL
 			OR R.IdRole IS NOT NULL
 			)
-
-
----To return Not Registered users
+	---To return Not Registered users
 	
 	UNION ALL
 	
@@ -101,6 +95,7 @@ SELECT DISTINCT AU.IdAppUser
 		,'N'
 		,'N'
 		,''
+		,CA.IdWebsite
 	FROM dbo.AppUser AU WITH (NOLOCK)
 	RIGHT JOIN dbo.Cache_Agent CA WITH (NOLOCK) ON AU.IdRecord = CA.Idagent
 		AND AU.IdAccountGroup = CA.IdAccountGroup
@@ -114,7 +109,6 @@ SELECT DISTINCT AU.IdAppUser
 					)
 				OR @IdAccount = 0
 				OR CA.IdAccount = @IdAccount
-				OR CA.AccountHierarchy LIKE @AccountHierarchy+'%'
 				)
 			)
 		AND @ChildRole IS NULL
