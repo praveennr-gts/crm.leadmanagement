@@ -43,6 +43,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		private readonly IContactESInfoByContactInfoGetter _contactESInfoByContactInfoGetter;
 		private readonly ILeadSuggestResultGetter _leadSuggestResultGetter;
 		private readonly IContactValidatorBL _contactValidatorBL;
+		private readonly IAuthorizationManager _authorizationManager;
 
 		public ContactsBL(IApplicationUserProvider applicationUserProvider, ILeadSuggestResultGetter leadSuggestResultGetter)
 		{
@@ -83,12 +84,14 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		public ContactsBL(IContactsDAL contactsDAL, ITimeZoneBL timeZoneBL, IApplicationUserProvider applicationUserProvider,
 			IConfigurationBL configurationBL, IListingSearchFilters listingSearchFilters, IListingsDAL listingsDAL, IDXServiceProxyBL dxServiceProxyBL,
 			IElasticSearchConfigurationProvider elasticSearchConfigurationProvider,
-			IContactESInfoByContactInfoGetter contactESInfoByContactInfoGetter, IContactValidatorBL contactValidatorBL)
+			IContactESInfoByContactInfoGetter contactESInfoByContactInfoGetter, IContactValidatorBL contactValidatorBL,
+			IAuthorizationManager authorizationManager)
 			: this(contactsDAL, timeZoneBL, applicationUserProvider, configurationBL, listingSearchFilters, listingsDAL, dxServiceProxyBL)
 		{
 			_elasticSearchConfigurationProvider = elasticSearchConfigurationProvider;
 			_contactESInfoByContactInfoGetter = contactESInfoByContactInfoGetter;
 			_contactValidatorBL = contactValidatorBL;
+			_authorizationManager = authorizationManager;
 		}
 
 		public async Task<Contact> GetContactByIdContactAsync(int idContact, bool includeCustomerInfo = false)
@@ -131,11 +134,24 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			if (idAgent == "0") idAgent = null;
 
-			if (contact.SecondaryOwners != null
-				&& contact.SecondaryOwners.FirstOrDefault(item => item.IdAppUser == user.IdAppUser) != null
+			contact.SecondaryOwners = contact.SecondaryOwners ?? new List<SecondaryOwner>();
+
+			if (contact.SecondaryOwners.FirstOrDefault(item => item.IdAppUser == user.IdAppUser) != null
 				&& string.Equals(idAgent, user.IdAgent, StringComparison.CurrentCultureIgnoreCase))
 			{
 				idAgent = null;
+			}
+
+			if (_authorizationManager.UserHasManagerBehaviour)
+			{
+				((List<SecondaryOwner>)contact.SecondaryOwners).Add(new SecondaryOwner
+				{
+					IdAppUser = user.IdAppUser,
+					IdAccount = user.IdAccount,
+					IdAccountGroup = user.IdAccountGroup,
+					AccountHierarchy = user.AccountHierarchy,
+					AssignmentType = _authorizationManager.IsUserAuthorized(PermissionKey.HasClearingCenterManagerBehavior) ? SecondaryOwnerAssignmentType.ClearingCenter : SecondaryOwnerAssignmentType.CityRealty
+				});
 			}
 
 			contact.Birthday =
