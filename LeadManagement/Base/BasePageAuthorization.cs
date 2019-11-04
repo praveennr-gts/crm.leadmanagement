@@ -1,9 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using Gabriels.CRM.BusinessLayer.Entities.Configuration;
+﻿using Gabriels.CRM.BusinessLayer.Entities.Configuration;
 using Gabriels.CRM.Common.Authorization;
 using LeadManagement.ajax;
 using LeadManagement.Includes.ajax;
+using System;
+using System.Collections.Generic;
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -86,6 +86,8 @@ namespace Gabriels.CRM.LeadManagement
 			{ new Tuple<Type, PageAction>(typeof(User), PageAction.CreateTeam), new List<string> { PermissionKey.AddEditTeams} },
 			{ new Tuple<Type, PageAction>(typeof(User), PageAction.UpdateTeam), new List<string> { PermissionKey.AddEditTeams} },
 			{ new Tuple<Type, PageAction>(typeof(User), PageAction.DeleteTeam), new List<string> { PermissionKey.DeleteTeam} },
+			{ new Tuple<Type, PageAction>(typeof(User), PageAction.GetTeams), new List<string> { PermissionKey.ViewTeams} },
+			{ new Tuple<Type, PageAction>(typeof(User), PageAction.GetTeamAgentsByTeamId), new List<string> { PermissionKey.ViewTeamsUsers } },
 			{ new Tuple<Type, PageAction>(typeof(Widget), PageAction.ViewAll), new List<string> { PermissionKey.ViewWidgets} },
 			{ new Tuple<Type, PageAction>(typeof(Widget), PageAction.UpdateWidget), new List<string> { PermissionKey.EditWidgets} },
 			{ new Tuple<Type, PageAction>(typeof(Calendar), PageAction.ViewAllRsvpEvents), new List<string> { PermissionKey.ViewRsvpEvents} },
