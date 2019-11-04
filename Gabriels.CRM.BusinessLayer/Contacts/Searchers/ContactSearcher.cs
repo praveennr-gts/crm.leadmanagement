@@ -70,7 +70,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 
 			var enableAgentContactGroup = _configurationBL.IsConfigurationFeatureEnabled(ConfigurationFeature.EnableAgentContactGroup);
 
-			var teamMembersIdAgents = (await _accountDAL.GetTeamMembersByTeamLeadIdAppUserAsync(user.IdAppUser)).Select(item => item.IdAgent).ToArray();
+			var teamMembers = _authorizationManager.UserHasConsultantBehaviour
+										? (await _accountDAL.GetTeamMembersByIdAppUserAsync(user.IdAppUser))
+										: (await _accountDAL.GetTeamMembersByTeamLeadIdAppUserAsync(user.IdAppUser));
 
 			//id agent can be sent for when filtering for agent team members
 			if ((string.Equals(idAgent, "-1") || string.IsNullOrEmpty(idAgent)) && user.IsAgent)
@@ -91,6 +93,11 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 				if (string.Equals(idAgent, user.IdAgent))
 				{
 					idAgent = null;
+				}
+
+				if(idAppUserConsultant == null)
+				{
+					consultants.AddRange(teamMembers.Select(item => item.IdAppUser));
 				}
 			}
 			else if (_authorizationManager.UserHasManagerBehaviour && idAppUserConsultant == null)
@@ -133,7 +140,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 				contactTypeKeys, excludedContactTypeKeys, contactStatusesKeys, leadTypeKeys, leadFlag,
 				consultants, secondaryOwnerAssignment,
 				_configurationBL.AllowBrokerAccessAgentContacts(), _configurationBL.AllowAgentAccessBrokerContacts(),
-				teamMembersIdAgents);
+				teamMembers.Select(item => item.IdAgent));
 
 			var contactInfoCollection = await Task.WhenAll(contacts.Item1.ToList().ConvertAll(async item => await _contactInfoByContactESInfoGetter.GetRecordAsync(item)));
 
