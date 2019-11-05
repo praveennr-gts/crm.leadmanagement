@@ -49,7 +49,6 @@ BEGIN
 		,@SignatureList VARCHAR(MAX)
 		,@PrimaryAccount INT
 		,@FlagNameCheck INT
-		,@FlagAgentCheck INT
 		,@RoutingActive CHAR(1)
 		,@Interval INT
 		,@IdEmailTemplate INT
@@ -736,33 +735,7 @@ BEGIN
 						THEN 1
 					ELSE 0
 					END
-			SET @FlagAgentCheck = CASE 
-					WHEN @IdAccountGroup = 10
-						AND @PrimaryAccount IN (
-							83246
-							,2188
-							,684
-							,948
-							,905
-							)
-						OR (
-							@IdAccountGroup = 10
-							AND @PrimaryAccount IN (
-								601
-								,874
-								)
-							AND @RecordType = 2
-							)
-						OR @IdAccountGroup IN (
-							533
-							,546
-							,279
-							,562
-							)
-						OR @AgentWebsiteInquiry = 'Y'
-						THEN 1
-					ELSE 0
-					END
+			
 
 			SELECT @IdLead = IdLead
 			FROM dbo.Lead a --WITH(NOLOCK)
@@ -783,15 +756,8 @@ BEGIN
 							ELSE ISNULL(ct.Firstname, '') + ' ' + ISNULL(ct.LastName, '')
 							END
 						), '')
-				AND ISNULL(ct.IdAgent, '') = ISNULL((
-						CASE 
-							WHEN @FlagAgentCheck = 1
-								THEN @ContactIdAgent
-							ELSE ct.IdAgent
-							END
-						), '')
+				AND ISNULL(ct.IdAgent, '') = @ContactIdAgent
 				AND ct.Active = 1
-				AND ct.IdContactStatus <> - 10
 			ORDER BY a.IdLead DESC
 		END
 
