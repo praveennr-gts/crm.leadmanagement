@@ -603,13 +603,14 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			return await QueryAsync<ContactInfo>("usp_Listing_GetShowingAgents", new { IdAccountGroup = idAccountGroup, IdAccount = idAccount });
 		}
 
-		public async Task<ContactFamilyMemberInfo> ConvertContactFamilyMemberToContactAsync(int idContactFamilyMember, string name, string email, IEnumerable<ContactTypeInfo> contactTypes)
+		public async Task<ContactFamilyMemberInfo> ConvertContactFamilyMemberToContactAsync(int idContactFamilyMember, string firstName, string lastName, string email, IEnumerable<ContactTypeInfo> contactTypes)
 		{
 			return await QueryFirstOrDefaultAsync<ContactFamilyMemberInfo>("usp_CRM_ConvertFamilyMemberToContact",
 				new
 				{
 					IdContactFamilyMember = idContactFamilyMember,
-					Name = name,
+					FirstName = firstName,
+					LastName = lastName,
 					Email = email,
 					ContactTypes = contactTypes.AsTableValuedParameter(TVPType.ContactType, TVPColumnDefinition.ContactType),
 				});

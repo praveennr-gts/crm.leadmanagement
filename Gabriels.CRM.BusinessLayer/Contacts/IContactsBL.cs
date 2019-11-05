@@ -66,7 +66,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 		Task<IEnumerable<Contact>> GetShowingAgentsAsync();
 
-		Task<ContactFamilyMember> ConvertContactFamilyMemberToContactAsync(int idContactFamilyMember, string name,
+		Task<ContactFamilyMember> ConvertContactFamilyMemberToContactAsync(int idContactFamilyMember, string firstName, string lastName,
 			string email, IEnumerable<ContactType> contactTypes);
 
 		Task ConvertContactToLeadAsync(int idContact, IEnumerable<ContactType> contactTypes);

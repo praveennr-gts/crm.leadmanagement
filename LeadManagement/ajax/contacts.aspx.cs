@@ -725,7 +725,8 @@ namespace LeadManagement.Includes.ajax
 						{
 							var familyMember = await ContactsBL.ConvertContactFamilyMemberToContactAsync(
 															ActionParameters.GetInt("idContactFamilyMember"),
-															ActionParameters.GetString("name"),
+															ActionParameters.GetString("firstName"),
+															ActionParameters.GetString("lastName"),
 															ActionParameters.GetString("email"),
 															(Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType[])
 																LeadManagementHelper.Deserialize(ActionParameters.GetString("contactTypes"), typeof(Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType[]))

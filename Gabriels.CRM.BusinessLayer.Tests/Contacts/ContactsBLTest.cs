@@ -719,7 +719,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 
 			contactsDAL.Setup(
 				dal =>
-					dal.ConvertContactFamilyMemberToContactAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(),
+					dal.ConvertContactFamilyMemberToContactAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(),
 						It.IsAny<IEnumerable<ContactTypeInfo>>())).Returns(Task.FromResult(new ContactFamilyMemberInfo()));
 			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object,
 				configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object, dxServiceProxyBL.Object);
@@ -727,7 +727,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			//Act
 			var result =
 				await
-					contactsBL.ConvertContactFamilyMemberToContactAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(),
+					contactsBL.ConvertContactFamilyMemberToContactAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(),
 						It.IsAny<IEnumerable<ContactType>>());
 
 			//Assert

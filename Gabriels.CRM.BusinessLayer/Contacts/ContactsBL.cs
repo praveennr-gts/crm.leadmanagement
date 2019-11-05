@@ -492,12 +492,12 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			return Mapper.Map<IEnumerable<Contact>>(result);
 		}
 
-		public async Task<ContactFamilyMember> ConvertContactFamilyMemberToContactAsync(int idContactFamilyMember, string name,
+		public async Task<ContactFamilyMember> ConvertContactFamilyMemberToContactAsync(int idContactFamilyMember, string firstName, string lastName,
 			string email, IEnumerable<ContactType> contactTypes)
 		{
 			var result =
 				await
-					_contactsDAL.ConvertContactFamilyMemberToContactAsync(idContactFamilyMember, name, email,
+					_contactsDAL.ConvertContactFamilyMemberToContactAsync(idContactFamilyMember, firstName, lastName, email,
 						Mapper.Map<IEnumerable<ContactTypeInfo>>(contactTypes));
 
 			return Mapper.Map<ContactFamilyMember>(result);
