@@ -2,6 +2,6 @@
 {
 	public class DateTimeFormats
 	{
-		public const string ESDateFormatString  = "yyyy-MM-dd HH:mm:ss zzz";
+		public const string ESDateFormatString  = "yyyy-MM-dd HH:mm:ss zz00";
 	}
 }

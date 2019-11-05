@@ -699,8 +699,7 @@ BEGIN
 				,IdLead
 				,IdWebsite
 				,IdContact
-				,IdUser
-				,IdLeadStatus
+				,IdUser				
 				,IdLeadType
 				,DateLastActive
 				,LeadFlag
@@ -710,8 +709,7 @@ BEGIN
 				,IdLead
 				,IdWebsite
 				,IdContact
-				,IdUser
-				,IdLeadStatus
+				,IdUser				
 				,IdLeadType
 				,DateLastActive
 				,LeadFlag
@@ -902,6 +900,7 @@ BEGIN
 				,Active
 				,IdEmailPreference
 				,ContactFlag
+				,IdContactStatus
 				)
 			SELECT @IdPurgeContact
 				,GETDATE()
@@ -925,6 +924,7 @@ BEGIN
 				,Active
 				,SubscribedToEmails
 				,ContactFlag
+				,IdContactStatus
 			FROM Contact a
 			WHERE IdContact = @IdContact
 

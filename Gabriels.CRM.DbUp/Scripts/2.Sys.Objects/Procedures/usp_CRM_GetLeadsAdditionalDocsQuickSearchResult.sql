@@ -8,41 +8,49 @@ IF OBJECT_ID('usp_CRM_GetLeadsAdditionalDocsQuickSearchResult') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetLeadsAdditionalDocsQuickSearchResult
 GO
 
-CREATE  Procedure [dbo].[usp_CRM_GetLeadsAdditionalDocsQuickSearchResult]
-@IdAppUser INT,
-@SearchTerm Varchar(30),
-@ResultCount INT=5
+CREATE PROCEDURE [dbo].[usp_CRM_GetLeadsAdditionalDocsQuickSearchResult] @IdAppUser INT
+	,@SearchTerm VARCHAR(30)
+	,@ResultCount INT = 5
+AS
+BEGIN
+	DECLARE @IdAccountGroup INT
+		,@IdAccount INT
+		,@IdAgent VARCHAR(30)
+		,@AccountHierarchy NVARCHAR(200)
 
-As
-Begin
+	SELECT @IdAccountGroup = IdAccountGroup
+		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
+		,@IdAgent = CASE 
+			WHEN Recordtype = 2
+				THEN IdRecord
+			ELSE NULL
+			END
+		,@AccountHierarchy = AccountHierarchy
+	FROM AppUser
+	WHERE IdAppUser = @IdAppUser
 
-Declare @IdAccountGroup INT,@IdAccount INT,@IdAgent Varchar(30)
-
-Select @IdAccountGroup=IdAccountGroup,
-@IdAccount=dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup,IdAccount),
-@IdAgent=case when Recordtype=2 then IdRecord ELSE NULL END
-From AppUser
-Where IdAppUser=@IdAppUser
-
-Select top (@ResultCount) ISNULL(a.Firstname,'')+' '+ISNULL(a.LastName,'')+'('+ISNULL(b.Email,'')+')</br>Document: '+fp.FileName as Title,'' as Subtitle,a.IdContact as Id
-From GTS_CustomerDocument gt
-Inner Join Lead l
-on gt.Idlead=l.IdLead
-Inner Join File_Protected fp
-on gt.IdFile=fp.IdFile and fp.Active='Y'
-Inner Join Contact a
-ON a.Idcontact=l.IdContact
-Left Join ContactEmails b
-ON a.Idcontact=b.IdContact AND b.[Primary]=1
-Where a.IdAccountGroup=@IdAccountGroup
-AND (a.IdAccount=@IdAccount or @IdAccount=0)
-AND a.IdAgent=ISNULL(@IdAgent,a.IdAgent)
-AND fp.[FileName] like '%'+@SearchTerm+'%' AND fp.Active='Y'
-AND a.Active=1
-
+	SELECT TOP (@ResultCount) ISNULL(a.Firstname, '') + ' ' + ISNULL(a.LastName, '') + '(' + ISNULL(b.Email, '') + ')</br>Document: ' + fp.FileName AS Title
+		,'' AS Subtitle
+		,a.IdContact AS Id
+	FROM GTS_CustomerDocument gt
+	INNER JOIN Lead l ON gt.Idlead = l.IdLead
+	INNER JOIN File_Protected fp ON gt.IdFile = fp.IdFile
+		AND fp.Active = 'Y'
+	INNER JOIN Contact a ON a.Idcontact = l.IdContact
+	LEFT JOIN ContactEmails b ON a.Idcontact = b.IdContact
+		AND b.[Primary] = 1
+	WHERE a.IdAccountGroup = @IdAccountGroup
+		AND (
+			a.IdAccount = @IdAccount
+			OR @IdAccount = 0
+			OR a.AccountHierarchy LIKE @AccountHierarchy + '%'
+			)
+		AND a.IdAgent = ISNULL(@IdAgent, a.IdAgent)
+		AND fp.[FileName] LIKE '%' + @SearchTerm + '%'
+		AND fp.Active = 'Y'
+		AND a.Active = 1
 END
-
-	GO
+GO
 
 GRANT EXEC
 	ON [dbo].usp_CRM_GetLeadsAdditionalDocsQuickSearchResult

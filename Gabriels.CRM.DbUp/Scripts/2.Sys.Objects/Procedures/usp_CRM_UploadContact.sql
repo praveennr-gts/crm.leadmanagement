@@ -36,6 +36,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_UploadContact] @IdAgent VARCHAR(50)
 	,@RenterBudget DECIMAL(14, 2) = NULL
 	,@AgentEmail NVARCHAR(150) = NULL
 	,@IdAppUser INT = NULL
+	,@IdContactStatus INT = NULL
 AS
 BEGIN
 	SET NOCOUNT ON;
@@ -52,8 +53,10 @@ BEGIN
 			,@IdAppuser_Agent INT = NULL
 			,@AgentName VARCHAR(200)
 			,@IsNewContact BIT = 0
+			,@AccountHierarchy VARCHAR(200)
 
 		SELECT @IdWebsite = IdWebsite
+				,@AccountHierarchy = AccountHierarchy
 		FROM Cache_ParentAccounts WITH (NOLOCK)
 		WHERE IdAccountGroup = @IdAccountGroup
 			AND IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
@@ -184,6 +187,8 @@ BEGIN
 				,Title
 				,IdCompany
 				,AdditionalInfo
+				,IdContactStatus
+				,AccountHierarchy
 				)
 			VALUES (
 				@IdParentContact
@@ -204,6 +209,8 @@ BEGIN
 				,@Title
 				,@IdCompany
 				,@Notes
+				,@IdContactStatus
+				,@AccountHierarchy
 				)
 
 			SET @IdContact = SCOPE_IDENTITY()
@@ -247,7 +254,14 @@ BEGIN
 			INSERT INTO #Tag (TagName)
 			SELECT TagName = a.Value
 			FROM dbo.Split(@Tag, '^') a
-			WHERE ISNULL(a.value, '') <> '';;
+			WHERE ISNULL(a.value, '') <> ''
+			UNION
+			SELECT b.Name
+			FROM Configuration_LeadConversion a
+			Inner Join Configuration_Tags b
+			ON a.IdTag=b.IdTag
+			Where a.IdAccountGroup=@IdAccountGroup
+			AND (a.IdAccount=dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup,@IdAccount) OR a.IdAccount=0);;
 
 			WITH CTE
 			AS (
@@ -411,8 +425,7 @@ BEGIN
 				INSERT INTO dbo.Lead (
 					IdWebsite
 					,IdContact
-					,IdUser
-					,IdLeadStatus
+					,IdUser					
 					,IdLeadType
 					)
 				VALUES (
@@ -421,9 +434,7 @@ BEGIN
 					@IdContact
 					,-- IdContact - int
 					0
-					,-- IdUser - int
-					10
-					,-- IdLeadStatus - int
+					,-- IdUser - int					
 					40 -- LeadFlag - varchar(max)
 					)
 
@@ -530,7 +541,7 @@ BEGIN
 				,Consultant
 				,Title
 				,IdCompany
-				,AdditionalInfo
+				,AdditionalInfo				
 				)
 			SELECT IdContact
 				,IdParentContact
@@ -547,7 +558,7 @@ BEGIN
 				,Consultant
 				,Title
 				,IdCompany
-				,AdditionalInfo
+				,AdditionalInfo				
 			FROM Contact WITH (NOLOCK)
 			WHERE IdContact = @IdContact
 
@@ -567,6 +578,7 @@ BEGIN
 				,Title
 				,IdCompany
 				,AdditionalInfo
+				,IdContactStatus
 			INTO #TmpContact
 			FROM Contact WITH (NOLOCK)
 			WHERE IdContact = @IdContact
@@ -780,6 +792,7 @@ BEGIN
 				,Title = @Title
 				,IdCompany = @IdCompany
 				,AdditionalInfo = @Notes
+				,IdContactStatus = @IdContactStatus
 			WHERE Idcontact = @IdContact
 
 			CREATE TABLE #Tag_Updated (
@@ -1070,8 +1083,7 @@ BEGIN
 					INSERT INTO dbo.Lead (
 						IdWebsite
 						,IdContact
-						,IdUser
-						,IdLeadStatus
+						,IdUser						
 						,IdLeadType
 						)
 					VALUES (
@@ -1080,9 +1092,7 @@ BEGIN
 						@IdContact
 						,-- IdContact - int
 						0
-						,-- IdUser - int
-						10
-						,-- IdLeadStatus - int
+						,-- IdUser - int						
 						40 -- LeadFlag - varchar(max)
 						)
 
@@ -1207,6 +1217,7 @@ BEGIN
 					,a.Title = b.Title
 					,a.IdCompany = b.IdCompany
 					,a.AdditionalInfo = b.AdditionalInfo
+					,a.IdContactStatus = b.IdContactStatus
 				FROM Contact a
 				INNER JOIN #TmpContact b ON a.IdContact = b.IdContact
 				WHERE a.IdContact = @IdContact

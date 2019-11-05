@@ -48,7 +48,7 @@ BEGIN
 		------------------------------------------------------------------------------------------------------
 		
 		;WITH CTE AS (
-		SELECT a.Firstname+' '+a.LastName as Name, a.Active, a.IdAgent, b.IdLead, b.IdLeadStatus, b.IdLeadType
+		SELECT a.Firstname+' '+a.LastName as Name, a.Active, a.IdAgent, b.IdLead, a.IdContactStatus, b.IdLeadType
 		FROM dbo.Contact a WITH (NOLOCK)
 		INNER JOIN dbo.Lead b WITH (NOLOCK)
 					ON a.IdContact=b.IdContact
@@ -65,8 +65,8 @@ BEGIN
 				CONVERT(Varchar,F.DateCreated) AS [Inquiry Date],
 				G.Channel AS [Inquiry Type]
 			FROM CTE a	
-			INNER JOIN dbo.LeadStatus c WITH (NOLOCK)
-					ON a.IdLeadStatus=c.IdLeadStatus
+			INNER JOIN dbo.Configuration_ContactStatus c WITH (NOLOCK)
+					ON a.IdContactStatus=c.IdContactStatus AND c.IdWebsite = @IdWebsite_Status
 			INNER JOIN dbo.LeadType e WITH (NOLOCK)
 					ON a.IdLeadType=e.IdLeadType
 			INNER JOIN dbo.LeadRecordAssociation f WITH (NOLOCK)
@@ -78,6 +78,8 @@ BEGIN
 			WHERE f.DateCreated BETWEEN @StartDate AND @EndDate
 		
 
+		--		LEFT JOIN dbo.LeadStatus c WITH (NOLOCK)
+		--			ON b.IdLeadStatus=c.IdLeadStatus
 END
 
 GO

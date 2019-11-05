@@ -39,7 +39,7 @@ BEGIN
 		Name VARCHAR(300),
 		Email VARCHAR(300),
 		Phone VARCHAR(100),
-		LeadStatus VARCHAR(300),
+		ContactStatus VARCHAR(300),
 		InquiryDate DATETIME,
 		InquiryMessage VARCHAR(MAX),
 		RequestDateTime DATETIME,
@@ -133,7 +133,7 @@ BEGIN
 
 			(
 
-				IdWebsite, WebsiteName, WebsiteURL, IdLead, Name, Email, Phone, LeadStatus, InquiryDate, InquiryMessage, RequestDateTime, ReferrerURL
+				IdWebsite, WebsiteName, WebsiteURL, IdLead, Name, Email, Phone, ContactStatus, InquiryDate, InquiryMessage, RequestDateTime, ReferrerURL
 
 			)
 
@@ -154,7 +154,7 @@ BEGIN
 
 		Phone				= d.Phone,
 
-		LeadStatus			= c.IdLeadStatus,
+		ContactStatus			= d.IdContactStatus,
 
 		InquiryDate			= a.DateCreated,
 
@@ -196,7 +196,7 @@ BEGIN
 
 			(
 
-				IdWebsite, WebsiteName, WebsiteURL, IdLead, Name, Email, Phone, LeadStatus, InquiryDate, InquiryMessage, RequestDateTime, ReferrerURL
+				IdWebsite, WebsiteName, WebsiteURL, IdLead, Name, Email, Phone, ContactStatus, InquiryDate, InquiryMessage, RequestDateTime, ReferrerURL
 
 			)
 
@@ -217,7 +217,7 @@ BEGIN
 
 		Phone				= d.Phone,
 
-		LeadStatus			= c.IdLeadStatus,
+		ContactStatus			= d.IdContactStatus,
 
 		InquiryDate			= a.DateCreated,
 
@@ -259,7 +259,7 @@ BEGIN
 
 			(
 
-				IdWebsite, WebsiteName, WebsiteURL, IdLead, Name, Email, Phone, LeadStatus, InquiryDate, InquiryMessage, RequestDateTime, ReferrerURL
+				IdWebsite, WebsiteName, WebsiteURL, IdLead, Name, Email, Phone, ContactStatus, InquiryDate, InquiryMessage, RequestDateTime, ReferrerURL
 
 			)
 			
@@ -281,7 +281,7 @@ BEGIN
 
 		Phone				= d.Phone,
 
-		LeadStatus			= c.IdLeadStatus,
+		ContactStatus			= d.IdContactStatus,
 
 		InquiryDate			= a.DateCreated,
 
@@ -371,4 +371,3 @@ GO
 GRANT EXEC
 	ON [dbo].usp_Report_GetListingInquirySummary
 	TO [crm]
-

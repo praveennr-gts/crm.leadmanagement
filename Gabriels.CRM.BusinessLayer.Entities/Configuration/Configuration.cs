@@ -79,7 +79,8 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Configuration
 			{"enableDuplicatedContactsNotificationWidget", false },
 			{"enableRecentInquiriesWidget", true },
 			{"enableCalendarWidget", true },
-			{"enableNewsWidget", true }
+			{"enableNewsWidget", true },
+			{"enableListingTemplateGeneration", true }
 		};
     }
 }

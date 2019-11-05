@@ -45,13 +45,13 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Getters
 				}
 			}
 
-			if (contactESInfo.Lead != null && !string.IsNullOrEmpty(contactESInfo.Lead.Status))
+			if (!string.IsNullOrEmpty(contactESInfo.ContactStatus))
 			{
-				var record = await _metadataMapperFactory.LeadStatusMetadataMapper.GetRecordByMetadataKeyAsync(contactESInfo.Lead.Status);
+				var record = await _metadataMapperFactory.ContactStatusMetadataMapper.GetRecordByMetadataKeyAsync(contactESInfo.ContactStatus);
 
 				if (record != null)
 				{
-					contactInfo.LeadStatusName = record.Name;
+					contactInfo.IdContactStatus = record.IdContactStatus;
 				}
 			}
 
@@ -104,11 +104,11 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Getters
 
 					if (!string.IsNullOrEmpty(contactESInfo.Preference.ResidentialBuyer.LevelOfInterest))
 					{
-						var record = await _metadataMapperFactory.LeadStatusMetadataMapper.GetRecordByMetadataKeyAsync(contactESInfo.Preference.ResidentialBuyer.LevelOfInterest);
+						var record = await _metadataMapperFactory.ContactStatusMetadataMapper.GetRecordByMetadataKeyAsync(contactESInfo.Preference.ResidentialBuyer.LevelOfInterest);
 
 						if (record != null)
 						{
-							contactInfo.Preference.IdLevelOfInterest = record.IdLeadStatus;
+							contactInfo.Preference.IdLevelOfInterest = record.IdContactStatus;
 						}
 					}
 

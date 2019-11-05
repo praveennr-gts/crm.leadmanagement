@@ -30,7 +30,7 @@ SELECT
 						IdContact			= ct.IdContact,
 						Name				= ISNULL(ct.Firstname,'')+' '+ISNULL(ct.LastName,''), 
 						Email				= ce.Email,
-						IdLeadStatus		= a.IdLeadStatus,
+						IdContactStatus		= ct.IdContactStatus,
 						IdLeadType			= a.IdLeadType,
 						IdEmailPreference	= ct.SubscribedToEmails,
 						IdAgent				= ISNULL(ct.IdAgent,''),
@@ -46,7 +46,7 @@ SELECT
 						ct.IdAgent=ISNULL(@IdAgent,ct.IdAgent)
 						AND (ct.IdAccount = @IdAccount OR @IdAccount = 0)
 						AND ct.IdAccountGroup = @IdAccountGroup
-						AND a.IdLeadStatus > 0
+						AND ct.IdContactStatus > 0
 						AND ct.Active = 1
 						AND 1=Case When ISNULL(@SearchTerm,'')='' THEN 1
 									WHEN (ISNULL(ct.Firstname,'')+' '+ISNULL(ct.LastName,'') LIKE '%'+@SearchTerm+'%') THEN 1

@@ -16,14 +16,15 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Contacts
 		public int IdLead { get; set; }
 		public int? IdParentContact { get; set; }
 		public string ParentContactName { get; set; }
+		public string IdAgent { get; set; }
 		public int IdAccount { get; set; }
+		public int IdAccountGroup { get; set; }
+		public string AccountHierarchy { get; set; }
 		public ContactCompanyInfo Company { get; set; }
 		public ContactPreferenceInfo Preference { get; set; }
 		public SellerPreferenceInfo SellerPreference { get; set; }
 		public RenterPreferenceInfo RenterPreference { get; set; }
 		public LandlordPreferenceInfo LandlordPreference { get; set; }
-		public int IdAccountGroup { get; set; }
-		public string IdAgent { get; set; }
 		public string AgentName { get; set; }
 		public string FirstName { get; set; }
 		public string LastName { get; set; }
@@ -65,7 +66,6 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Contacts
 		public int IdUser { get; set; }
 		public int IdWebsite { get; set; }
 		public DateTime? LastActive { get; set; }
-		public string LeadStatusName { get; set; }
 		public bool IsRegistered { get; set; }
 		public int ContactListingsCount { get; set; }
 		public int SavedListingsCount { get; set; }
@@ -75,7 +75,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Contacts
 		public string LeadRoutingVerificationCode { get; set; }
 		public string Flag { get; set; }
 		public string Comments { get; set; }
-		public int? IdLeadStatus { get; set; }
+		public int? IdContactStatus { get; set; }
 		public int? IdLeadType { get; set; }
 		public decimal? Referral { get; set; }
 		public int TotalResults { get; set; }

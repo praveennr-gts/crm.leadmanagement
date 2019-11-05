@@ -1,4 +1,4 @@
-﻿SET ANSI_NULLS ON
+SET ANSI_NULLS ON
 GO
 
 SET QUOTED_IDENTIFIER ON
@@ -38,7 +38,7 @@ BEGIN
 		AND a.IdAccount = @IdAccount
 		AND a.IdAgent = @IdAgent
 		AND a.Active = 1
-		AND b.IdLeadStatus = 10
+		AND a.IdContactStatus = 10
 
 	SELECT @NewInquiriesCount = Count(a.IdLeadRecordAssociation)
 	FROM dbo.LeadRecordAssociation a WITH (NOLOCK)

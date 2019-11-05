@@ -415,7 +415,7 @@ BEGIN
 			END
 		,Email = ce.Email
 		,Phone = cp.Phone
-		,LeadStatus = c.IdLeadStatus
+		,ContactStatus = d.IdContactStatus
 		,InquiryDate = a.DateCreated
 		,InquiryMessage = a.[Message]
 		,RequestDateTime = a.RequestDateTime

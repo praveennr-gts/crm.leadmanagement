@@ -94,7 +94,7 @@
 		UnRegisterPushNotification,
 
 		//stats
-		GetLeadStatusCount,
+		GetContactStatusCount,
 		GetLeadType,
 		GetLeadCount,
 		GetLeadMessage,
@@ -195,7 +195,7 @@
 		GetTagCount,
 		ViewMyListings,
 
-		UpdateLeadStatus,
+		UpdateContactStatus,
 		GenerateIdWebsite,
 		ConfigureAdminSetup,
 		CompleteBetaSiteSetup,
@@ -282,7 +282,7 @@
 		GetAgentBlog,
 		SendSSOLoginData,
 		ForwardLead,
-		GetLeadStatusTypeAndFlag,
+		GetContactStatusTypeAndFlag,
 		GetStaticConfigurations,
 		ViewAllRsvpEvents,
 		UpdateRsvpEvent,
@@ -302,7 +302,7 @@
 		ResendTestimonial,
 		TagContacts,
 		FlagContacts,
-		RemoveContactsTag,
+		RemoveTags,
 		GetStaticPage,
 		GetCMSWebsiteRedirect,
 		DeleteListingNote,

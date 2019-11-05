@@ -44,15 +44,18 @@ namespace Gabriels.CRM.LeadManagement
 			{
 				// get user details
 				var user = AsyncPump.Run(() => Container.Resolve<IAccountBL>().GetApplicationUserInfoByIdAppUserAsync(int.Parse(securityIdentifier)));
-				// add user configuration
-				AddUserConfiguration(user);
-				// build new authenticated user object
-				authenticatedUser = new AuthenticatedUser(user, currentSessionId);
-				// update the authenticated user collection to use the newly created authenticated user
-				AuthenticatedUsers.AddOrUpdate(securityIdentifier, authenticatedUser, (userToken, oldLoginUserValue) => authenticatedUser);
+				if (user != null)
+				{
+					// add user configuration
+					AddUserConfiguration(user);
+					// build new authenticated user object
+					authenticatedUser = new AuthenticatedUser(user, currentSessionId);
+					// update the authenticated user collection to use the newly created authenticated user
+					AuthenticatedUsers.AddOrUpdate(securityIdentifier, authenticatedUser, (userToken, oldLoginUserValue) => authenticatedUser);
+				}
 			}
 
-			return authenticatedUser.ApplicationUser;
+			return authenticatedUser?.ApplicationUser;
 		}
 
 		public static ApplicationUser CurrentUser 
@@ -114,14 +117,14 @@ namespace Gabriels.CRM.LeadManagement
 		{
 			var configurationBL = Container.Resolve<IConfigurationBL>();
 
-			var statuses = AsyncPump.Run(() => configurationBL.GetLeadStatusesAsync(user.IdAppUser));
+			var statuses = AsyncPump.Run(() => configurationBL.GetContactStatusesAsync(user.IdAppUser));
 
 
 			// add configuration
 			user.Configuration = configurationBL.GetConfiguration(user.UnparsedConfiguration,
 					JToken.FromObject(LeadController.GetLeadType(user.IdAccount, user.IdAccountGroup, user.Website.WebsiteUrl == null ? null : user.Website.WebsiteUrl.Replace("www.", "").Split('?')[0])),
 					JToken.FromObject(LeadController.GetLeadFlag(user.IdAccount, user.IdAccountGroup)),
-					JToken.FromObject(statuses.Select(item => new KeyValuePair<string, int>(item.Name, item.IdLeadStatus))),
+					JToken.FromObject(statuses.Select(item => new KeyValuePair<string, int>(item.Name, item.IdContactStatus))),
 					LeadManagementHelper.CustomTemplateCollection.ContainsKey(user.Website.IdWebsite) ? JToken.FromObject(LeadManagementHelper.CustomTemplateCollection[user.Website.IdWebsite]) : null,
 					LeadManagementHelper.CustomViewsCollection.ContainsKey(user.Website.IdWebsite) ? JToken.FromObject(LeadManagementHelper.CustomViewsCollection[user.Website.IdWebsite]) : null,
 					user.IdAccountGroup, user.IdAccount
@@ -245,13 +248,28 @@ namespace Gabriels.CRM.LeadManagement
 		}
 
 		// returns the success and the reason (if sign up fails)
-		public static KeyValuePair<int, string> CreateAppUser(ActionParams actionParameters)
+		public static KeyValuePair<int, string> RegisterAppUser(ActionParams actionParameters)
 		{
-			var username = string.Format("{0} {1}", actionParameters.GetString("firstname").Trim(), actionParameters.GetString("lastname").Trim());
-			var email = actionParameters.GetString("email").Trim().ToLower();
-			var websiteurl = actionParameters.GetString("hostname");
-			var idWebsite = -1;
-			IDataParameter[] parameters = { new SqlParameter("@WebsiteUrl", websiteurl) };
+			string firstName = actionParameters.GetString("firstname").Trim();
+			string lastName = actionParameters.GetString("lastname").Trim();
+			string email = actionParameters.GetString("email").Trim().ToLower();
+			string websiteUrl = actionParameters.GetString("hostname");
+			int idWebsite = actionParameters.GetInt("idwebsite");
+			
+			return CreateAppUser(firstName, lastName, email, idWebsite, websiteUrl);
+		}
+
+
+		// returns the success and the reason (if sign up fails)
+		public static KeyValuePair<int, string> SignUpAppUser(ActionParams actionParameters)
+		{
+			string firstName = actionParameters.GetString("firstname").Trim();
+			string lastName = actionParameters.GetString("lastname").Trim();
+			string email = actionParameters.GetString("email").Trim().ToLower();
+			string websiteUrl = actionParameters.GetString("hostname");
+			int idWebsite = -1;
+
+			IDataParameter[] parameters = { new SqlParameter("@WebsiteUrl", websiteUrl) };
 
 			try
 			{
@@ -266,9 +284,18 @@ namespace Gabriels.CRM.LeadManagement
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogException(new CRMException(string.Format("DB Get Website by Website URL {0}", websiteurl), ex));
+				ExceptionLogger.LogException(new CRMException(string.Format("DB Get Website by Website URL {0}", websiteUrl), ex));
 			}
-
+			
+			return CreateAppUser(firstName, lastName, email, idWebsite, websiteUrl);
+			
+		}
+		#region Helper Methods
+		// returns the success and the reason (if sign up fails)
+		private static KeyValuePair<int, string> CreateAppUser(string firstName, string lastName, string email, int idWebsite, string websiteUrl )
+		{
+			var username = string.Format("{0} {1}", firstName, lastName);
+			
 			if (GetUserCountByEmail(email))
 				return new KeyValuePair<int, string>(-1, "User has been already registered.");
 
@@ -286,20 +313,14 @@ namespace Gabriels.CRM.LeadManagement
 			//IF PROVIDED EMAIL IS NOT MATCHING WITH THE ONE ON THE ENDECA RECORD FOUND BY A NAME
 			if (string.IsNullOrEmpty(idRecord)) return new KeyValuePair<int, string>(-1, "Email does not match");
 
-			var appUserCreateStatus = SaveAppUser(email, actionParameters.GetString("firstname"),
-																		 actionParameters.GetString("lastname"),
-																		 tempPwdEncrypted, idRecord, idAccount,
-																		 idAccountGroup);
+			var appUserCreateStatus = SaveAppUser(email, firstName, lastName, tempPwdEncrypted, idRecord, idAccount, idAccountGroup, idWebsite);
 			if (appUserCreateStatus.Keys.Count > 0)
 			{
-				SendUserConfirmationEmail(Convert.ToInt32(appUserCreateStatus["IdAppUser"]), username, email, tempPwd, true, appUserCreateStatus["TemplateHeaderLogo"].ToString(), websiteurl);
+				SendUserConfirmationEmail(Convert.ToInt32(appUserCreateStatus["IdAppUser"]), username, email, tempPwd, true, appUserCreateStatus["TemplateHeaderLogo"].ToString(), websiteUrl);
 			}
 
-			return new KeyValuePair<int, string>((int)appUserCreateStatus["IdAppUser"], "Sign Up Succeeded.");
+			return new KeyValuePair<int, string>((int)appUserCreateStatus["IdAppUser"], "Sign Up/Register Succeeded.");
 		}
-
-		#region Helper Methods
-
 		private static bool GetUserCountByEmail(string email)
 		{
 
@@ -325,6 +346,7 @@ namespace Gabriels.CRM.LeadManagement
 			string idRecord,
 			int idAccount,
 			int idAccountGroup,
+			int? idWebsite = null,
 			string contactEmail = null,
 			string contactMobile = null,
 			string contactWebsite = null,
@@ -341,7 +363,8 @@ namespace Gabriels.CRM.LeadManagement
                                                new SqlParameter("@IdRecord", idRecord ),
                                                new SqlParameter("@IdAccount", idAccount),
                                                new SqlParameter("@IdAccountGroup", idAccountGroup),
-                                               new SqlParameter("@ContactEmail", contactEmail ),
+											   new SqlParameter("@IdWebsite", idWebsite),
+											   new SqlParameter("@ContactEmail", contactEmail ),
                                                new SqlParameter("@ContactMobile", contactMobile ),
                                                new SqlParameter("@ContactWebsite", contactWebsite),
                                                new SqlParameter("@InstagramUrl", instagramUrl),

@@ -18,5 +18,10 @@ namespace Gabriels.CRM.DataAccessLayer.Saml
 		{
 			return await QueryFirstOrDefaultAsync<IdentityProviderInfo>("usp_CRM_SAML_GetIdentityProvider", new { issuerId });
 		}
+
+		public async Task<IdentityProviderInfo> GetIdentityProviderInfoByIdWebsiteAsync(int idWebsite)
+		{
+			return await QueryFirstOrDefaultAsync<IdentityProviderInfo>("usp_CRM_SAML_GetIdentityProviderByIdWebsite", new { idWebsite });
+		}
 	}
 }

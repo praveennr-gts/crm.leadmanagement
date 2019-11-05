@@ -39,8 +39,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 		Task<Tuple<IEnumerable<ContactESInfo>, int>> SearchContactsAsync(
 		bool enableAgentContactGroup,
 		int idAppUser,
-		int idAccountGroup,
-		int idAccount,
+		string accountHierarchy,
 		string idAgent,
 		IEnumerable<int> idContacts,
 		IEnumerable<string> tags,
@@ -51,7 +50,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 		bool orderAscending,
 		IEnumerable<string> contactTypeKeys,
 		IEnumerable<string> excludedContactTypeKeys,
-		IEnumerable<string> leadStatusKeys,
+		IEnumerable<string> contactStatuses,
 		IEnumerable<string> leadTypeKeys,
 		string leadFlag,
 		IEnumerable<int> idAppUserConsultants,
@@ -66,8 +65,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 														int? size);
 
 		Task<Tuple<IEnumerable<ContactESInfo>, int>> SearchContactsByAgentAndDateAssignedAsync(
-														int idAccountGroup,
-														int idAccount,
+														string accountHierarchy,
 														string idAgent,
 														DateTime startAssignedDate,
 														DateTime endAssignedDate,
@@ -77,8 +75,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 														bool orderAscending);
 
 		Task<Tuple<IEnumerable<ContactESInfo>, int>> SearchFollowUpContactsAsync(
-														int idAccountGroup,
-														int idAccount,
+														string accountHierarchy,
 														string idAgent,
 														DateTime? startLastActiveDate,
 														DateTime endLastActiveDate,
@@ -86,11 +83,10 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 														int? size,
 														string orderBy,
 														bool orderAscending,
-														string leadStatus);
+														string contactStatus);
 
 		Task<Tuple<IEnumerable<ContactESInfo>, int>> SearchContactsByFields(
-														int idAccountGroup,
-														int idAccount,
+														string accountHierarchy,
 														string idAgent,
 														Dictionary<string, object> fields,
 														int recordsFrom,
@@ -128,7 +124,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 
 		Task<ContactTagResultInfo> UpdateContactTagAsync(ContactTagInfo contactTagInfo, int idAppUser);
 
-		Task RemoveContactTagAsync(IEnumerable<IntValueInfo> idTags, int idAppUser);
+		Task RemoveContactTagsAsync(IEnumerable<IntValueInfo> idTags, int idAppUser);
 
 		Task TagContactsAsync(IEnumerable<IntValueInfo> idTags, IEnumerable<IntValueInfo> idContacts,
 			string authenticationToken);
@@ -164,6 +160,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 		Task DeleteByIdAsync(int idContact);
 
 		Task UpdateLastActiveDateAsync(int idContact, DateTime dateTime);
+
+		Task DisassociateTagsFromContactsAsync(IEnumerable<string> tagKeys);
 
 		Task<IEnumerable<ContactChangeLogInfo>> GetUnprocessedContactChangeLogsAsync();
 

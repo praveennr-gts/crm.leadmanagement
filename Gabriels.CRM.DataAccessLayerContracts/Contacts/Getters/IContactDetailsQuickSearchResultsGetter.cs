@@ -10,6 +10,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts.Getters
 	[Intercept(InterceptorService.Security)]
 	public interface IContactDetailsQuickSearchResultsGetter
 	{
-		Task<IEnumerable<ContactESInfo>> GetAsync(int idAccountGroup, int idAccount, string idAgent, string searchTerm, int resultCount, CancellationToken cancellationToken);
+		Task<IEnumerable<ContactESInfo>> GetAsync(string accountHierarchy, string idAgent, string searchTerm, int resultCount, CancellationToken cancellationToken);
 	}
 }

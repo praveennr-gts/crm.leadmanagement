@@ -1,8 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using Gabriels.CRM.BusinessLayer.Entities.Configuration;
 using Gabriels.CRM.Common.Authorization;
 using LeadManagement.ajax;
 using LeadManagement.Includes.ajax;
+using System;
+using System.Collections.Generic;
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -52,7 +53,7 @@ namespace Gabriels.CRM.LeadManagement
 			{ new Tuple<Type, PageAction>(typeof(Contacts), PageAction.AddContact), new List<string> { PermissionKey.AddEditContact } },
 			{ new Tuple<Type, PageAction>(typeof(Contacts), PageAction.UpdateContact), new List<string> { PermissionKey.AddEditContact } },
 			{ new Tuple<Type, PageAction>(typeof(Contacts), PageAction.ConvertContactToLead), new List<string> { PermissionKey.ConvertToLead} },
-			{ new Tuple<Type, PageAction>(typeof(Contacts), PageAction.RemoveContactsTag), new List<string> { PermissionKey.RemoveTags } },
+			{ new Tuple<Type, PageAction>(typeof(Contacts), PageAction.RemoveTags), new List<string> { PermissionKey.RemoveTags } },
 			{ new Tuple<Type, PageAction>(typeof(CurrentUserLeads), PageAction.GetCustomerInfo), new List<string> { PermissionKey.ViewCustomer } },
 			{ new Tuple<Type, PageAction>(typeof(Contacts), PageAction.DeleteContact), new List<string> { PermissionKey.DeleteContact } },
 			{ new Tuple<Type, PageAction>(typeof(Contacts), PageAction.DeleteContacts), new List<string> { PermissionKey.DeleteContact } },
@@ -85,6 +86,8 @@ namespace Gabriels.CRM.LeadManagement
 			{ new Tuple<Type, PageAction>(typeof(User), PageAction.CreateTeam), new List<string> { PermissionKey.AddEditTeams} },
 			{ new Tuple<Type, PageAction>(typeof(User), PageAction.UpdateTeam), new List<string> { PermissionKey.AddEditTeams} },
 			{ new Tuple<Type, PageAction>(typeof(User), PageAction.DeleteTeam), new List<string> { PermissionKey.DeleteTeam} },
+			{ new Tuple<Type, PageAction>(typeof(User), PageAction.GetTeams), new List<string> { PermissionKey.ViewTeams} },
+			{ new Tuple<Type, PageAction>(typeof(User), PageAction.GetTeamAgentsByTeamId), new List<string> { PermissionKey.ViewTeamsUsers } },
 			{ new Tuple<Type, PageAction>(typeof(Widget), PageAction.ViewAll), new List<string> { PermissionKey.ViewWidgets} },
 			{ new Tuple<Type, PageAction>(typeof(Widget), PageAction.UpdateWidget), new List<string> { PermissionKey.EditWidgets} },
 			{ new Tuple<Type, PageAction>(typeof(Calendar), PageAction.ViewAllRsvpEvents), new List<string> { PermissionKey.ViewRsvpEvents} },
@@ -97,6 +100,11 @@ namespace Gabriels.CRM.LeadManagement
 			{ new Tuple<Type, PageAction>(typeof(Templates), PageAction.AddTemplate), new List<string> { PermissionKey.AddTemplates } },
 			{ new Tuple<Type, PageAction>(typeof(Templates), PageAction.UpdateTemplate), new List<string> { PermissionKey.EditTemplates } },
 			{ new Tuple<Type, PageAction>(typeof(Templates), PageAction.DeleteTemplate), new List<string> { PermissionKey.DeleteTemplate } },
+		};
+
+		protected static Dictionary<Tuple<Type, PageAction>, string> PageActionsConfigurationFeatureDictionary = new Dictionary<Tuple<Type, PageAction>, string>
+		{
+			{ new Tuple<Type, PageAction>(typeof(Utility), PageAction.GenerateTemplate), ConfigurationFeature.EnableListingTemplateGeneration }
 		};
 	}
 }

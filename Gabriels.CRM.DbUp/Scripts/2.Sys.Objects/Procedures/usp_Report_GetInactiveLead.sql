@@ -35,6 +35,12 @@ BEGIN
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
 
+	IF EXISTS(SELECT TOP 1 1
+			FROM dbo.Configuration_ContactStatus WITH (NOLOCK)
+			WHERE IdWebsite = @IdWebsite
+			)
+		SET @IdWebsite_Status = @IdWebsite
+
 	IF @StartDate = @EndDate
 	BEGIN
 		SET @EndDate = DATEADD(D, 1, @StartDate)
@@ -52,7 +58,7 @@ BEGIN
 		,e.Comments AS [Last Activity Comments]
 	FROM dbo.Contact a WITH (NOLOCK)
 	INNER JOIN dbo.Lead b WITH (NOLOCK) ON a.IdContact = b.IdContact
-	INNER JOIN dbo.LeadStatus c WITH (NOLOCK) ON b.IdLeadStatus = c.IdLeadStatus
+	INNER JOIN dbo.Configuration_ContactStatus c WITH (NOLOCK) ON a.IdContactStatus = c.IdContactStatus AND c.IdWebsite = @Idwebsite_Status
 	LEFT JOIN dbo.Cache_Agent d WITH (NOLOCK) ON a.IdAgent = d.IdAgent
 		AND d.IdWebsite = @IdWebsite
 	INNER JOIN dbo.LeadActivity e WITH (NOLOCK) ON b.IdLead = e.IdLead

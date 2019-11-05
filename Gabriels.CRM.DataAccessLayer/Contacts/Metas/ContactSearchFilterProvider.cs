@@ -20,15 +20,9 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 			_fieldSuffixProvider = fieldSuffixProvider;
 		}
 
-		public QueryContainer GetAccountFilter(int idAccountGroup, int idAccount)
+		public QueryContainer GetAccountHierarchyFilter(string accountHierarchy)
 		{
-			var result = new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.IdAccountGroup).Value(idAccountGroup));
-			if (idAccount != 0)
-			{
-				return result && new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.IdAccount).Value(idAccount));
-			}
-
-			return result;
+			return new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.Account).Value(accountHierarchy));
 		}
 
 		public QueryContainer GetIdAccountGroupFilter(int idAccountGroup)
@@ -113,21 +107,12 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 			return result;
 		}
 
-		public QueryContainer GetSecondaryOwnerFilter(int idAccountGroup, int idAccount)
+		public QueryContainer GetSecondaryOwnerFilter(string accountHierarchy)
 		{
-			var result = new QueryContainerDescriptor<ContactESInfo>().Nested(
+			return new QueryContainerDescriptor<ContactESInfo>().Nested(
 							nested => nested.Path(path => path.SecondaryOwners)
-											.Query(query => query.Term(term => term.Field(field => field.SecondaryOwners.First().IdAccountGroup)
-																				   .Value(idAccountGroup))));
-			if (idAccount != 0)
-			{
-				result = result && new QueryContainerDescriptor<ContactESInfo>().Nested(
-								nested => nested.Path(path => path.SecondaryOwners)
-												.Query(query => query.Term(term => term.Field(field => field.SecondaryOwners.First().IdAccount)
-																					   .Value(idAccount))));
-			}
-
-			return result;
+											.Query(query => query.Term(term => term.Field(field => field.SecondaryOwners.First().AccountHierarchy)
+																				   .Value(accountHierarchy))));
 		}
 
 
@@ -233,12 +218,12 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 			return null;
 		}
 
-		public QueryContainer GetLeadStatusesFilter(IEnumerable<string> leadStatuses)
+		public QueryContainer GetContactStatusesFilter(IEnumerable<string> contactStatuses)
 		{
-			if (!leadStatuses.IsNullOrEmpty())
+			if (!contactStatuses.IsNullOrEmpty())
 			{
 				return
-					new QueryContainerDescriptor<ContactESInfo>().Terms(term => term.Field(field => field.Lead.Status).Terms(leadStatuses));
+					new QueryContainerDescriptor<ContactESInfo>().Terms(term => term.Field(field => field.ContactStatus).Terms(contactStatuses));
 			}
 
 			return null;

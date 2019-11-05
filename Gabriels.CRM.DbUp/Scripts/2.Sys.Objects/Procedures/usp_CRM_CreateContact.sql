@@ -44,7 +44,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_CreateContact] @IdAgent VARCHAR(50)
 	,@ContactFamilyMembers ContactFamilyMemberTVP readonly
 	,@ContactTypes CONTACTTYPETVP readonly
 	,@Comments NVARCHAR(max) = NULL
-	,@IdLeadStatus INT = NULL
+	,@IdContactStatus INT = NULL
 	,@IdLeadType INT = NULL
 	,@LeadFlag VARCHAR(max) = NULL
 	,@ConvertToLead BIT = 0
@@ -136,11 +136,12 @@ BEGIN
 			,@EventName VARCHAR(1000)
 			,@IsDuplicate BIT = 0
 			,@NewIdCompany INT
+			,@AccountHierarchy VARCHAR(255)
 
-		IF @IdLeadStatus IS NULL
+		IF @IdContactStatus IS NULL
 		BEGIN
-			SELECT @IdLeadStatus = IdLeadStatus
-			FROM LeadStatus
+			SELECT @IdContactStatus = IdContactStatus
+			FROM Configuration_ContactStatus
 			WHERE [Name] = 'New'
 		END
 
@@ -172,6 +173,15 @@ BEGIN
 		SELECT NAME
 			,IdTag
 		FROM @ContactTags
+		UNION
+		SELECT b.Name
+			,b.IdTag
+		FROM Configuration_LeadConversion a
+		Inner Join Configuration_Tags b
+		ON a.IdTag=b.IdTag
+		Where a.IdAccountGroup=@IdAccountGroup
+		AND (a.IdAccount=dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup,@IdAccount) OR a.IdAccount=0)
+
 
 		SELECT @MinId = Min(idno)
 			,@MaxId = Max(idno)
@@ -217,9 +227,10 @@ BEGIN
 			AND Active = 1
 
 		SELECT @ClientIdWebsite = idwebsite
+			,@AccountHierarchy = AccountHierarchy
 		FROM Cache_ParentAccounts
 		WHERE Idaccountgroup = @IdAccountGroup
-			AND Idaccount = dbo.Udf_crm_getprimaryaccount(@IdAccountGroup, @IdAccount)
+			AND Idaccount =  dbo.Udf_crm_getprimaryaccount(@IdAccountGroup, @IdAccount)
 
 		IF @ClientIdWebsite = 258
 			AND EXISTS (
@@ -333,6 +344,8 @@ BEGIN
 						,officelocation
 						,idcompany
 						,IdAppUserConsultant
+						,IdContactStatus
+						,AccountHierarchy
 						)
 					VALUES (
 						@IdParentContact
@@ -367,6 +380,8 @@ BEGIN
 						,@OfficeLocation
 						,@IdCompany
 						,@IdAppUserConsultant
+						,@IdContactStatus
+						,@AccountHierarchy
 						)
 
 					SET @IdContact = Scope_identity()
@@ -378,6 +393,7 @@ BEGIN
 						,IdAccount
 						,IdAgent
 						,AssignmentType
+						,AccountHierarchy
 						)
 					SELECT @IdContact
 						,IdAppUser
@@ -385,6 +401,7 @@ BEGIN
 						,IdAccount
 						,IdAgent
 						,AssignmentType
+						,AccountHierarchy
 					FROM @SecondaryOwners
 
 					WHILE @MinId <= @MaxID
@@ -614,8 +631,7 @@ BEGIN
 							,isdoormanrequired
 							,petsallowed
 							,isprimaryresidence
-							,isincomeproperty
-							,idleadstatus
+							,isincomeproperty						
 							,iscurrentlyrenting
 							,minceilingheight
 							,maxceilingheight
@@ -644,8 +660,7 @@ BEGIN
 							,@IsDoormanRequired
 							,@PetsAllowed
 							,@IsPrimaryResidence
-							,@IsIncomeProperty
-							,@IdLeadStatus
+							,@IsIncomeProperty							
 							,@IsCurrentlyRenting
 							,@MinCeilingHeight
 							,@MaxCeilingHeight
@@ -837,8 +852,7 @@ BEGIN
 						INSERT INTO dbo.lead (
 							idwebsite
 							,idcontact
-							,iduser
-							,idleadstatus
+							,iduser							
 							,idleadtype
 							,leadflag
 							,referral
@@ -849,10 +863,7 @@ BEGIN
 							@IdContact
 							,-- IdContact - int 
 							0
-							,-- IdUser - int 
-							@IdLeadStatus
-							,
-							-- IdLeadStatus - int 
+							,-- IdUser - int		
 							@IdLeadType
 							,-- IdLeadType - int 
 							@LeadFlag
@@ -862,6 +873,11 @@ BEGIN
 						-- LeadFlag - varchar(max) 
 						SET @IdLead = Scope_identity()
 
+						INSERT INTO RecordLookup (IdRecord)
+						SELECT CL.IdListing
+						FROM @ContactListings CL
+						LEFT JOIN RecordLookup RL WITH (NOLOCK) ON CL.IdListing = RL.IdRecord
+						WHERE RL.IdRecord IS NULL
 						INSERT INTO LeadRecordAssociation (
 							IdLead
 							,IdRecord
@@ -1181,6 +1197,7 @@ BEGIN
 		SELECT - 1 AS Result;
 	END CATCH
 END
+
 GO
 
 GRANT EXEC

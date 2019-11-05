@@ -21,6 +21,7 @@ namespace Gabriels.CRM.LeadManagement
 		public string ContactEmail { get; set; }
 		public string ContactWebsite { get; set; }
 		public string AgentPhoto { get; set; }
+		public int? IdWebsite { get; set; }
 		public AppUserBase()
 		{
 		}
@@ -35,7 +36,7 @@ namespace Gabriels.CRM.LeadManagement
 			ContactWebsite = (Record.Table.Columns.Contains("ContactWebsite")) ? Convert.ToString(Record["ContactWebsite"]) : "";
 			ContactMobile = (Record.Table.Columns.Contains("ContactMobile")) ? Convert.ToString(Record["ContactMobile"]) : "";
 			AgentPhoto = (Record.Table.Columns.Contains("AgentPhoto")) ? Convert.ToString(Record["AgentPhoto"]) : "";
-
+			IdWebsite = Record.Table.Columns.Contains("IdWebsite") ? Record.Field<int?>("IdWebsite") : null;
 		}
 	}
 

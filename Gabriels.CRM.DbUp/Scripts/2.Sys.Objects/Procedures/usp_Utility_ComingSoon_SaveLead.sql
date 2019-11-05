@@ -63,7 +63,7 @@ BEGIN
 			AND ISNULL(ct.LastName, '') = ''
 			AND ISNULL(ct.IdAgent, '') = @IdAgent
 			AND ct.Active = 1
-			AND a.IdLeadStatus <> - 10
+			AND ct.IdContactStatus <> - 10
 		ORDER BY a.IdLead DESC
 	END
 
@@ -76,6 +76,7 @@ BEGIN
 			,FirstName
 			,DateCreated
 			,Active
+			,IdContactStatus
 			)
 		VALUES (
 			@IdAgent
@@ -84,6 +85,7 @@ BEGIN
 			,ISNULL(@Name, '')
 			,GetDate()
 			,1
+			,10
 			)
 
 		SET @IdContact = SCOPE_IDENTITY()
@@ -156,15 +158,13 @@ BEGIN
 		--------------------------------------------
 		INSERT INTO dbo.Lead (
 			IdWebsite
-			,IdContact
-			,IdLeadStatus
+			,IdContact			
 			,IdLeadType
 			)
 		VALUES (
 			@IdWebsite
 			,@IdContact
-			,10
-			,10
+			,10			
 			)
 
 		SET @IdLead = SCOPE_IDENTITY()
