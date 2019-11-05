@@ -56,7 +56,7 @@ BEGIN
 		'' AS 'IsAlert',
 		'',
 		'',
-		CASE WHEN ISNULL(CAST(@IdWebsite AS VARCHAR)+ '-l-' + IdListing,'') LIKE '526-l%' THEN 'www.elliman.com/'+dbo.udf_CRM_GetListing_IdMLS(CallString)
+		CASE WHEN ISNULL(CAST(@IdWebsite AS VARCHAR)+ '-l-' + IdListing,'') LIKE '526-l%' THEN 'www.elliman.com/'+dbo.udf_CRM_GetListing_IdMLS(CAST(@IdWebsite AS VARCHAR)+ '-l-' + IdListing)
 		ELSE dbo.udf_CRM_GetListingUrl_IdListing(CAST(@IdWebsite AS VARCHAR)+ '-l-' + IdListing,'url') END as SeoURL		
 	FROM dbo.Cache_MyPortfolio_ListingImpression a 
 	LEFT JOIN dbo.RecordLookup b

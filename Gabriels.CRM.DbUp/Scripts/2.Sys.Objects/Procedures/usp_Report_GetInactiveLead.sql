@@ -16,7 +16,7 @@ CREATE PROCEDURE [dbo].[usp_Report_GetInactiveLead] @IdAccountGroup INT
 	,@IdAgent NVARCHARTVP READONLY
 AS
 BEGIN
-	DECLARE @IdWebsite INT
+	DECLARE @IdWebsite INT, @IdWebsite_Status INT
 	DECLARE @AgentFlag BIT = 0,
 	@AccountHierarchy NVARCHAR(200)
 

@@ -23,7 +23,7 @@ BEGIN
 				SET @EndDate = DATEADD(D, 1, @StartDate)
 			END
 
-		DECLARE @IdWebsite INT,
+		DECLARE @IdWebsite INT, @IdWebsite_Status INT,
 				@AccountHierarchy NVARCHAR(200)
 
 		--------------------------------------------------------------------------------------
