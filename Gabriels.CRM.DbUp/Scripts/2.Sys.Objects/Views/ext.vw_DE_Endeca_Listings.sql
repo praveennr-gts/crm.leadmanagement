@@ -20,5 +20,6 @@ SELECT AddrZip
 	,DataSourceType
 	,IdListing
 	,CodeListingType
+	,IdMLS
 FROM [$DEEndecaServer$].[$DEEndecaDBName$].dbo.Endeca_Listings
 GO
