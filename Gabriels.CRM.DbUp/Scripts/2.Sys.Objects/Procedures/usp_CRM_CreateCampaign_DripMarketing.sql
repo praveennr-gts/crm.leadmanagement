@@ -154,6 +154,7 @@ BEGIN
 			,DateCreated
 			,CreatedBy
 			,IdAccountGroup
+			,AccountHierarchy
 			)
 		SELECT IdCampaignType = @IdCampaignType
 			,NAME = ISNULL('[' + CASE @IdCampaignType
@@ -166,6 +167,7 @@ BEGIN
 			,DateCreated = GETDATE()
 			,CreatedBy = @CreatedBy
 			,IdAccountGroup = @IdAccountGroup
+			,dbo.udf_CRM_GetAccountHierarchy(@IdAccountGroup, @IdAccount)
 		FROM dbo.DripMarketingWorkflow WITH (NOLOCK)
 		WHERE IdDripMarketingWorkflow = @IdDripMarketingWorkflow
 

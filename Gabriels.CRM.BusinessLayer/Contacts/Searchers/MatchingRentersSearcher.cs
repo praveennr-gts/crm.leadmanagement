@@ -43,12 +43,11 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 
 			LandlordESInfo landlordESInfo = contactES?.Preference?.Landlord ?? new LandlordESInfo();
 
-			return await _matchingRentersByAgentSearcher.GetAsync(appUserAgent.IdAccountGroup, appUserAgent.IdAccount, appUserAgent.IdRecord, landlordESInfo);		
+			return await _matchingRentersByAgentSearcher.GetAsync(appUserAgent.AccountHierarchy, appUserAgent.IdRecord, landlordESInfo);		
 
 		}
 		public async Task<IEnumerable<Contact>> GetAsync(int idContact)
 		{
-
 			var results = await _contactsByContactIdsResultGetter.GetAsync(new List<int> { idContact }, new List<Expression<Func<ContactESInfo, object>>> { contact => contact.Id, contact => contact.Preference.Landlord, contact => contact.IdAccount, contact => contact.IdAccountGroup, contact => contact.IdAgent });
 
 			if (!results.ToList().Any())
@@ -60,8 +59,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 
 			LandlordESInfo landlordESInfo = contactES?.Preference?.Landlord ?? new LandlordESInfo();
 
-			return await _matchingRentersByAgentSearcher.GetAsync(contactES.IdAccountGroup, contactES.IdAccount.HasValue ? contactES.IdAccount.Value : 0, contactES.IdAgent, landlordESInfo);
-
+			return await _matchingRentersByAgentSearcher.GetAsync(contactES.Account, contactES.IdAgent, landlordESInfo);
 		}
 		
 	}

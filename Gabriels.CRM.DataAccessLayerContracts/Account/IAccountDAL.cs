@@ -59,6 +59,10 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Account
 
 		Task<IEnumerable<AgentInfo>> GetDEConsultants(int idAppUserContext);
 
+		Task<IEnumerable<AgentInfo>> GetDEConsultantsAndManagers(int idAppUserContext);
+
+		Task<IEnumerable<AgentInfo>> GetTeamMembersByIdAppUserAsync(int idAppUser);
+
 		Task<IEnumerable<AgentInfo>> GetTeamMembersByTeamLeadIdAppUserAsync(int idAppUser);
 
 

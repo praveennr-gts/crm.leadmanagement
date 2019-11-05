@@ -136,7 +136,7 @@ BEGIN
 			,@EventName VARCHAR(1000)
 			,@IsDuplicate BIT = 0
 			,@NewIdCompany INT
-			,@IdAccountHierarchy VARCHAR(255)
+			,@AccountHierarchy VARCHAR(255)
 
 		IF @IdContactStatus IS NULL
 		BEGIN
@@ -183,7 +183,6 @@ BEGIN
 		AND (a.IdAccount=dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup,@IdAccount) OR a.IdAccount=0)
 
 
-
 		SELECT @MinId = Min(idno)
 			,@MaxId = Max(idno)
 		FROM #tag
@@ -228,10 +227,10 @@ BEGIN
 			AND Active = 1
 
 		SELECT @ClientIdWebsite = idwebsite
-			,@IdAccountHierarchy = AccountHierarchy
+			,@AccountHierarchy = AccountHierarchy
 		FROM Cache_ParentAccounts
 		WHERE Idaccountgroup = @IdAccountGroup
-			AND Idaccount = dbo.Udf_crm_getprimaryaccount(@IdAccountGroup, @IdAccount)
+			AND Idaccount =  dbo.Udf_crm_getprimaryaccount(@IdAccountGroup, @IdAccount)
 
 		IF @ClientIdWebsite = 258
 			AND EXISTS (
@@ -346,7 +345,7 @@ BEGIN
 						,idcompany
 						,IdAppUserConsultant
 						,IdContactStatus
-						,IdAccountHierarchy
+						,AccountHierarchy
 						)
 					VALUES (
 						@IdParentContact
@@ -382,7 +381,7 @@ BEGIN
 						,@IdCompany
 						,@IdAppUserConsultant
 						,@IdContactStatus
-						,@IdAccountHierarchy
+						,@AccountHierarchy
 						)
 
 					SET @IdContact = Scope_identity()
@@ -394,6 +393,7 @@ BEGIN
 						,IdAccount
 						,IdAgent
 						,AssignmentType
+						,AccountHierarchy
 						)
 					SELECT @IdContact
 						,IdAppUser
@@ -401,6 +401,7 @@ BEGIN
 						,IdAccount
 						,IdAgent
 						,AssignmentType
+						,AccountHierarchy
 					FROM @SecondaryOwners
 
 					WHILE @MinId <= @MaxID
@@ -630,7 +631,7 @@ BEGIN
 							,isdoormanrequired
 							,petsallowed
 							,isprimaryresidence
-							,isincomeproperty
+							,isincomeproperty						
 							,iscurrentlyrenting
 							,minceilingheight
 							,maxceilingheight
@@ -659,7 +660,7 @@ BEGIN
 							,@IsDoormanRequired
 							,@PetsAllowed
 							,@IsPrimaryResidence
-							,@IsIncomeProperty
+							,@IsIncomeProperty							
 							,@IsCurrentlyRenting
 							,@MinCeilingHeight
 							,@MaxCeilingHeight
@@ -851,7 +852,7 @@ BEGIN
 						INSERT INTO dbo.lead (
 							idwebsite
 							,idcontact
-							,iduser
+							,iduser							
 							,idleadtype
 							,leadflag
 							,referral
@@ -862,7 +863,7 @@ BEGIN
 							@IdContact
 							,-- IdContact - int 
 							0
-							,-- IdUser - int 
+							,-- IdUser - int		
 							@IdLeadType
 							,-- IdLeadType - int 
 							@LeadFlag
@@ -877,7 +878,6 @@ BEGIN
 						FROM @ContactListings CL
 						LEFT JOIN RecordLookup RL WITH (NOLOCK) ON CL.IdListing = RL.IdRecord
 						WHERE RL.IdRecord IS NULL
-
 						INSERT INTO LeadRecordAssociation (
 							IdLead
 							,IdRecord

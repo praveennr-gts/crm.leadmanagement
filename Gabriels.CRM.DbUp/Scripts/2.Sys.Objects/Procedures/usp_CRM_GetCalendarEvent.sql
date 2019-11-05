@@ -18,6 +18,8 @@ CREATE PROCEDURE [dbo].[usp_CRM_GetCalendarEvent] --10,517,NULL,'',2624
 	,@LastSyncTimeStamp DATETIME = NULL
 AS
 BEGIN
+	DECLARE @AccountHierarchy NVARCHAR(200)
+
 	IF @IdAppUser IS NOT NULL
 		SELECT @IdAccountGroup = IdAccountGroup
 			,@IdAccount = IdAccount
@@ -26,6 +28,7 @@ BEGIN
 					THEN IdRecord
 				ELSE ''
 				END
+			,@AccountHierarchy = AccountHierarchy
 		FROM dbo.AppUser WITH (NOLOCK)
 		WHERE IdAppUser = @IdAppUser
 
@@ -40,7 +43,7 @@ BEGIN
 		,StartDate = a.StartDate
 		,EndDate = a.EndDate
 		,IdLead = ISNULL(a.IdLead, 0)
-		,LeadName = ISNULL(c.FirstName, '')+' '+ISNULL(c.LastName, '')
+		,LeadName = ISNULL(c.FirstName, '') + ' ' + ISNULL(c.LastName, '')
 		,DateCreated = dbo.udf_CRM_GetUTCAdjustedDateTime(@IdAccountGroup, @IdAccount, a.DateCreated, NULL)
 		,AllowUpdate = CASE 
 			WHEN a.IdAppUser = @IdAppUser
@@ -56,7 +59,7 @@ BEGIN
 			ELSE NULL
 			END
 		,DateModified = ISNULL(a.DateModified, '')
-		,IdContact =  ISNULL(C.IdContact, 0)
+		,IdContact = ISNULL(C.IdContact, 0)
 	FROM dbo.CalendarEvent a WITH (NOLOCK)
 	LEFT JOIN dbo.Lead b WITH (NOLOCK) ON a.IdLead = b.IdLead
 	LEFT JOIN dbo.Contact c WITH (NOLOCK) ON b.IdContact = c.IdContact
@@ -76,6 +79,7 @@ BEGIN
 								AND (
 									IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
 									OR IdAccount = 0
+									OR a.AccountHierarchy LIKE @AccountHierarchy + '%'
 									)
 								AND dbo.udf_IsUserAuthorized(IdAppUser, 'view-calendar-public-events') = 1
 							)
@@ -176,8 +180,6 @@ BEGIN
 			)
 		-- AND a.IdEventStatus > 0 -- show deleted events
 END
-
-
 GO
 
 GRANT EXEC

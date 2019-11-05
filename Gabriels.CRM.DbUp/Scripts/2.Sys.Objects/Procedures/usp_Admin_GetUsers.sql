@@ -56,6 +56,7 @@ BEGIN
 		,AU.Active
 		,AU.LeadRoutingEnabled
 		,AUC.[Name] AS ContextName
+		,CP.IdWebsite
 	FROM dbo.AppUser AU WITH (NOLOCK)
 	INNER JOIN AppUser_Contexts AUC WITH (NOLOCK) ON AUC.IdAppUser = AU.IdAppUser
 	INNER JOIN Cache_ParentAccounts CP WITH (NOLOCK) ON AUC.IdAccount = CP.IdAccount
@@ -94,6 +95,7 @@ BEGIN
 		,'N'
 		,'N'
 		,''
+		,CA.IdWebsite
 	FROM dbo.AppUser AU WITH (NOLOCK)
 	RIGHT JOIN dbo.Cache_Agent CA WITH (NOLOCK) ON AU.IdRecord = CA.Idagent
 		AND AU.IdAccountGroup = CA.IdAccountGroup
@@ -111,6 +113,7 @@ BEGIN
 			)
 		AND @ChildRole IS NULL
 END
+
 GO
 
 GRANT EXEC

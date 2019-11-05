@@ -75,7 +75,7 @@ BEGIN
 			ISNULL(@IdRegion, '') = ''
 				OR (
 				ISNULL(@IdRegion, '') <> ''
-				AND c.IdAccountHierarchy  LIKE '%/%'+Convert(varchar,@IdRegion)+'%/%'
+				AND c.AccountHierarchy  LIKE '%/%'+Convert(varchar,@IdRegion)+'%/%'
 				)
 			);
 

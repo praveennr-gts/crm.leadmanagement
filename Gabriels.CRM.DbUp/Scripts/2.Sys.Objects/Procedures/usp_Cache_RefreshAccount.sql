@@ -811,6 +811,13 @@ BEGIN
         FOR XML PATH('')),1,1,'')+'/'  
         FROM Cache_ParentAccounts a  
 
+		Truncate Table Cache_Websites_AccountHierarchy
+
+		Insert Into Cache_Websites_AccountHierarchy(IdWebsite,AccountHierarchy)
+		select b.IdWebSite,b.AccountHierarchy from vw_Admin_AccountWebsiteLink a
+		Inner Join Cache_ParentAccounts b
+		On a.IdWebSite=b.IdWebsite and a.IdAccount=b.IdAccount
+
 		INSERT INTO CRM_Listings.dbo.Refresh_Log (Message)
 		VALUES ('usp_Cache_RefreshAccount - Delta Process Completed')
 

@@ -21,7 +21,8 @@ AS
 		SqFeetInterior,
 		DataSourceType,
 		IdListing,
-		CodeListingType
+		CodeListingType,
+		IdMLS
 	FROM [$SIREndecaServer$].[$SIREndecaDBName$].dbo.Endeca_Listings
 	
 GO
