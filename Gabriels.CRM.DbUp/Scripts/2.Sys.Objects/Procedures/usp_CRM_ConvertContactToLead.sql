@@ -84,15 +84,15 @@ BEGIN
 					,@IdRecord = ''
 					,@Comments = 'AUTO CONTACT CONVERT'
 					,@IdContact = @IdContact
-
-				INSERT INTO ContactTypes (
-					IdContact
-					,IdContactType
-					)
-				SELECT @IdContact
-					,IdContactType
-				FROM @ContactTypes
 			END
+
+			INSERT INTO ContactTypes (
+				IdContact
+				,IdContactType
+				)
+			SELECT @IdContact
+				,IdContactType
+			FROM @ContactTypes
 
 			-------------------------------------------------------------------------------------------------------------------------
 			-- Sync in ContactChangeLogs
