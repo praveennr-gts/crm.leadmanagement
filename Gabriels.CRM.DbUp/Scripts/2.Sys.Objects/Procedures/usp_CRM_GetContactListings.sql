@@ -74,3 +74,5 @@ GO
 GRANT EXEC
 	ON [dbo].usp_CRM_GetContactListings
 	TO [crm]
+
+

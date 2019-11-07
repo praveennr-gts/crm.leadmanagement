@@ -25,6 +25,7 @@ BEGIN
 		SELECT
 			Value
 		FROM dbo.Split(@IdListing, '-')
+		where @IdListing LIKE '%-%-%-%'
 
 	Select @IdWebsite=Val From @ListingValues Where Id=1
 	Select @IdAccount=Val From @ListingValues Where Id=3
@@ -44,6 +45,5 @@ BEGIN
 	RETURN @Value
 
 END
+
 GO
-
-

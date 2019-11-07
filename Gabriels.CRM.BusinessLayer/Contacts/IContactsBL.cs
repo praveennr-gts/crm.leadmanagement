@@ -35,15 +35,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		Task<Tuple<IEnumerable<ContactNote>, int>> GetContactNotesAsync(int idContact, int recordsFrom = 0,
 			int? recordsTo = null);
 
-		Task<Tuple<IEnumerable<ContactAssignment>, int>> SearchContactsByAgentAndDateAssignedAsync(
-													   string idAgent,
-													   DateTime startAssignedDate,
-													   DateTime endAssignedDate,
-													   int recordsFrom = 0,
-													   int? recordsTo = null,
-													   string orderBy = "dateassigned",
-													   bool orderAscending = false);
-
 		Task<Tuple<IEnumerable<ContactFollowUp>, int>> SearchFollowUpContactsAsync(
 														string status,
 														bool followUpToday,

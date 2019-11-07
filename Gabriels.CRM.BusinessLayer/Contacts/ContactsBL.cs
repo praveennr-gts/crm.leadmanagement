@@ -356,43 +356,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			return new Tuple<IEnumerable<ContactNote>, int>(Mapper.Map<IEnumerable<ContactNote>>(result.Item1), result.Item2);
 		}
 
-		public async Task<Tuple<IEnumerable<ContactAssignment>, int>> SearchContactsByAgentAndDateAssignedAsync(
-														string idAgent,
-														DateTime startAssignedDate,
-														DateTime endAssignedDate,
-														int recordsFrom = 0,
-														int? recordsTo = null,
-														string orderBy = "dateassigned",
-														bool orderAscending = false)
-		{
-			var user = _applicationUserProvider.GetApplicationUser();
-
-			var startAssignedServerDate = (DateTime)_timeZoneBL.ConvertToServerTimeZone(startAssignedDate, user.UTCOffsetMinutes);
-			var endAssignedServerDate = (DateTime)_timeZoneBL.ConvertToServerTimeZone(endAssignedDate, user.UTCOffsetMinutes);
-
-			var contactESInfoTuple = await _contactsDAL.SearchContactsByAgentAndDateAssignedAsync(user.AccountHierarchy, idAgent?.ToLower(), startAssignedServerDate, endAssignedServerDate, recordsFrom, recordsTo - recordsFrom, orderBy, orderAscending);
-
-			var contactAssignmentInfoCollection = Mapper.Map<IEnumerable<ContactAssignmentInfo>>(contactESInfoTuple.Item1);
-
-			if (contactAssignmentInfoCollection.Any())
-			{
-				var inquiryData = (await _contactsDAL.GetInquiryDataByIdContactsAsync(contactAssignmentInfoCollection.Select(item => new IntValueInfo { Value = item.IdContact }))).ToDictionary(item => item.IdContact, item => item);
-
-				if (inquiryData.Any())
-				{
-					foreach (ContactAssignmentInfo contact in contactAssignmentInfoCollection.Where(c => inquiryData.ContainsKey(c.IdContact)))
-					{
-						contact.InquiryInfo = inquiryData[contact.IdContact].InquiryInfo;
-						contact.InquirySource = inquiryData[contact.IdContact].InquirySource;
-					}
-				}
-			}
-
-			var contacts = Mapper.Map<IEnumerable<ContactAssignment>>(contactAssignmentInfoCollection);
-
-			return new Tuple<IEnumerable<ContactAssignment>, int>(contacts, contactESInfoTuple.Item2);
-		}
-
 		public async Task<Tuple<IEnumerable<ContactFollowUp>, int>> SearchFollowUpContactsAsync(
 														string status,
 														bool followUpToday,
