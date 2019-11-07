@@ -11,7 +11,6 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Contacts
 		public string AgentName { get; set; }
 		public DateTime DateAssigned { get; set; }
 		public string Source { get; set; }
-		public string InquirySource { get; set; }
 		public string InquiryInfo { get; set; }
 		public DateTime LastActive { get; set; }
 	}
