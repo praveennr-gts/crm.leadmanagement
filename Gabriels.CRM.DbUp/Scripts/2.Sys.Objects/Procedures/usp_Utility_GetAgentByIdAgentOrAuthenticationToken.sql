@@ -1,3 +1,4 @@
+
 SET ANSI_NULLS ON
 GO
 
@@ -81,6 +82,9 @@ BEGIN
 		,@ProfileImageUrl VARCHAR(MAX)
 		,@IdAppuser INT
 		,@FeatureConfiguration VARCHAR(MAX)
+		,@FirstName VARCHAR(200)
+		,@LastName VARCHAR(200)
+
 
 	------------------------------------------------------------------------------------------------
 	-- Get User
@@ -98,6 +102,8 @@ BEGIN
 		,@RealtorProfileUrl = ISNULL(RealtorProfileUrl, '')
 		,@ProfileImageUrl = ISNULL(ProfileImageUrl, '')
 		,@IdAppuser = a.IdAppUser
+		,@FirstName = a.FirstName
+		,@LastName	= a.LastName
 	FROM dbo.AppUser a WITH (NOLOCK)
 	LEFT JOIN dbo.AppUser_ProfileInfo b WITH (NOLOCK) ON a.IdAppUser = b.IdAppUser
 	WHERE AuthenticationToken = @AuthenticationToken
@@ -294,6 +300,8 @@ BEGIN
 				,AgentName = LTRIM(RTRIM(ISNULL(a.AgentNameFirst, '') + ' ' + ISNULL(a.AgentNameLast, '')))
 				,AgentNameFirst = a.AgentNameFirst
 				,AgentNameLast = a.AgentNameLast
+				,FirstName	= @FirstName
+				,LastName	= @LastName
 				,AgentEmail = CASE 
 					WHEN ISNULL(b.ContactEmail, '') = ''
 						THEN a.AgentEmail
@@ -466,6 +474,8 @@ BEGIN
 				,WebsiteAccountHierarchy = (SELECT AccountHierarchy FROM Cache_Websites_AccountHierarchy WITH (NOLOCK) WHERE IdWebsite = @IdWebsite)
 				,IdAgent = NULL
 				,AgentName = @AccountName
+				,FirstName	= @FirstName
+				,LastName	= @LastName
 				,AgentEmail = @AccountPrimaryContactEmail
 				,AgentPhoto = @AccountLogo
 				,AgentPhonePrimary = @AccountPrimaryContactPhone
