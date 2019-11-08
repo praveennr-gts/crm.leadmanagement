@@ -1,12 +1,9 @@
 using Castle.Core.Internal;
 using Gabriels.CRM.BusinessLayer.Base;
-using Gabriels.CRM.BusinessLayer.Entities.Configuration;
-using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using Gabriels.CRM.BusinessLayer.Contacts.Mappers.Metadata.Abstract;
 using Gabriels.CRM.BusinessLayer.DXServiceProxy;
 using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
