@@ -727,7 +727,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			//Act
 			var result =
 				await
-					contactsBL.ConvertContactFamilyMemberToContactAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(),
+					contactsBL.ConvertContactFamilyMemberToContactAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(),
 						It.IsAny<IEnumerable<ContactType>>());
 
 			//Assert
