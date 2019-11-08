@@ -413,18 +413,12 @@ namespace Gabriels.CRM.LeadManagement
 			return result;
 		}
 
-		public static List<KeyValuePair<string, int>> GetContactStatusCount(string IdAgentPassed = null)
+		public static List<KeyValuePair<string, int>> GetContactStatusCount()
 		{
-			var currentUser = AuthenticationManager.CurrentUser;
-			int IdAccount = currentUser.IdAccount;
-			int IdAccountGroup = currentUser.IdAccountGroup;
-			string IdAgent = IdAgentPassed ?? (currentUser.IdAgent);
 			List<KeyValuePair<string, int>> result = new List<KeyValuePair<string, int>>();
 			SqlParameter[] parameters = new SqlParameter[]
 											{
-											   new SqlParameter("@IdAgent", IdAgent),
-											   new SqlParameter("@IdAccountGroup", IdAccountGroup),
-											   new SqlParameter("@IdAccount", IdAccount)
+											   new SqlParameter("@IdAppUserContext", AuthenticationManager.CurrentUser.CurrentContext.IdAppUserContext),
 											};
 
 
@@ -439,7 +433,7 @@ namespace Gabriels.CRM.LeadManagement
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogException(new CRMException(String.Format("LeadController GetContactStatusCount  Error Agent:{0} IdAccount:{1} IdAccountGroup:{2} ", IdAgent ?? "", IdAccount, IdAccountGroup), ex));
+				ExceptionLogger.LogException(new CRMException(String.Format("LeadController GetContactStatusCount  Error IdAppUserContext:{0} ", AuthenticationManager.CurrentUser.CurrentContext.IdAppUserContext), ex));
 			}
 
 			return result;
