@@ -725,6 +725,7 @@ namespace LeadManagement.Includes.ajax
 						{
 							var familyMember = await ContactsBL.ConvertContactFamilyMemberToContactAsync(
 															ActionParameters.GetInt("idContactFamilyMember"),
+															ActionParameters.GetInt("idContact"),
 															ActionParameters.GetString("firstName"),
 															ActionParameters.GetString("lastName"),
 															ActionParameters.GetString("email"),

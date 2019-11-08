@@ -1,9 +1,12 @@
 using Castle.Core.Internal;
 using Gabriels.CRM.BusinessLayer.Base;
+using Gabriels.CRM.BusinessLayer.Entities.Configuration;
+using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using Gabriels.CRM.BusinessLayer.Contacts.Mappers.Metadata.Abstract;
 using Gabriels.CRM.BusinessLayer.DXServiceProxy;
 using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -19,6 +22,53 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Getters
 		{
 			_metadataMapperFactory = metadataMapperFactory;
 			_dxServiceProxyBL = dxServiceProxyBL;
+		}
+
+		public async Task<string> GetMetadataKeyByIdAsync(Type type, int id)
+		{
+			var keys = await GetMetadataKeysByIdsAsync(type, new List<int> { id });
+			return keys.First();
+		}
+
+		public async Task<IEnumerable<string>> GetMetadataKeysByIdsAsync(Type type, IEnumerable<int> ids)
+		{
+			if (type == typeof(Channel))
+				return await _metadataMapperFactory.ChannelMetadataMapper.GetMetadataKeysByIdsAsync(ids);
+
+			if (type == typeof(ClientCustomerType))
+				return await _metadataMapperFactory.ClientCustomerTypeMetadataMapper.GetMetadataKeysByIdsAsync(ids);
+
+			if (type == typeof(ContactPhone))
+				return await _metadataMapperFactory.ContactPhoneTypeMetadataMapper.GetMetadataKeysByIdsAsync(ids);
+
+			if (type == typeof(ContactPurchaseType))
+				return await _metadataMapperFactory.ContactPurchaseTypeMetadataMapper.GetMetadataKeysByIdsAsync(ids);
+
+			if (type == typeof(ContactRelationshipType))
+				return await _metadataMapperFactory.ContactRelationshipTypeMetadataMapper.GetMetadataKeysByIdsAsync(ids);
+
+			if (type == typeof(ContactStatus))
+				return await _metadataMapperFactory.ContactStatusMetadataMapper.GetMetadataKeysByIdsAsync(ids);
+
+			if (type == typeof(ContactType))
+				return await _metadataMapperFactory.ContactTypeMetadataMapper.GetMetadataKeysByIdsAsync(ids);
+
+			if (type == typeof(LeadType))
+				return await _metadataMapperFactory.LeadTypeMetadataMapper.GetMetadataKeysByIdsAsync(ids);
+
+			if (type == typeof(LifeStyle))
+				return await _metadataMapperFactory.LifestyleMetadataMapper.GetMetadataKeysByIdsAsync(ids);
+
+			if (type == typeof(PropertyDescriptionType))
+				return await _metadataMapperFactory.PropertyDescriptionTypeMetadataMapper.GetMetadataKeysByIdsAsync(ids);
+
+			if (type == typeof(PropertyPurpose))
+				return await _metadataMapperFactory.PropertyPurposeMetadataMapper.GetMetadataKeysByIdsAsync(ids);
+
+			if (type == typeof(PropertyType))
+				return await _metadataMapperFactory.PropertyTypeMetadataMapper.GetMetadataKeysByIdsAsync(ids);
+
+			return new List<string>();
 		}
 
 		public async Task<ContactESInfo> GetRecordAsync(ContactInfo dbContactInfo, ContactInfo contactInfo = null)

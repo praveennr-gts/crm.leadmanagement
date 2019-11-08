@@ -455,15 +455,41 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			return Mapper.Map<IEnumerable<Contact>>(result);
 		}
 
-		public async Task<ContactFamilyMember> ConvertContactFamilyMemberToContactAsync(int idContactFamilyMember, string firstName, string lastName,
+		public async Task<ContactFamilyMember> ConvertContactFamilyMemberToContactAsync(int idContactFamilyMember, int idContact, string firstName, string lastName,
 			string email, IEnumerable<ContactType> contactTypes)
 		{
-			var result =
+			var contactFamilyMemberInfo =
 				await
 					_contactsDAL.ConvertContactFamilyMemberToContactAsync(idContactFamilyMember, firstName, lastName, email,
 						Mapper.Map<IEnumerable<ContactTypeInfo>>(contactTypes));
 
-			return Mapper.Map<ContactFamilyMember>(result);
+			if (contactFamilyMemberInfo.IdContactConverted == null)
+				return null;
+
+			var contactsESInfo = await _contactsDAL.SearchContactsByIdsAsync(new List<int> { idContact }, 0, null);
+			if (contactsESInfo.Item2 == 0)
+				return null;
+
+			var contactESInfo = contactsESInfo.Item1.First();
+
+			var contactFamilyMemberESInfo = new ContactESInfo
+			{
+				Id = (int)contactFamilyMemberInfo.IdContactConverted,
+				IdAgent = contactESInfo.IdAgent,
+				IdAccount = contactESInfo.IdAccount,
+				IdAccountGroup = contactESInfo.IdAccountGroup,
+				Tags = contactESInfo.Tags,
+				Account = contactESInfo.Account,
+				Date = new DateContainerESInfo { DateCreated = DateTime.Now },
+				FirstName = firstName,
+				LastName = lastName,
+				Emails = new List<EmailESInfo> { new EmailESInfo { Email = email, IsPrimary = true, IsVerified = false } },
+				Types = await _contactESInfoByContactInfoGetter.GetMetadataKeysByIdsAsync(typeof(ContactType), contactTypes.Select(ct => ct.IdContactType))
+			};
+
+			await _contactsDAL.IndexAsync(contactFamilyMemberESInfo);
+
+			return Mapper.Map<ContactFamilyMember>(contactFamilyMemberInfo);
 		}
 
 		public async Task ConvertContactToLeadAsync(int idContact, IEnumerable<ContactType> contactTypes)
