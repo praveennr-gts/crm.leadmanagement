@@ -7,7 +7,7 @@ using Gabriels.CRM.Common.Interceptors.Setup;
 namespace Gabriels.CRM.BusinessLayer.Contacts
 {
 	[Intercept(InterceptorService.Security)]
-	public interface IFamilyMemeberToContactConverter
+	public interface IFamilyMemberToContactConverter
 	{
 		Task<ContactFamilyMember> ConvertContactFamilyMemberToContactAsync(int idContactFamilyMember, int idContact, string firstName, string lastName,
 			string email, IEnumerable<ContactType> contactTypes);

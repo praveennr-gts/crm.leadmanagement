@@ -395,13 +395,13 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 
 		public async Task<Tuple<IEnumerable<ContactESInfo>, int>> SearchContactsByIdsAsync(
 																	IEnumerable<int> idContacts,
-																	int recordsFrom,
-																	int? size)
+																	int recordsFrom = 0,
+																	int size = 10)
 		{
 			try
 			{
 
-				var searchDescriptor = new SearchDescriptor<ContactESInfo>().From(recordsFrom).Size(size.HasValue ? size : 10)
+				var searchDescriptor = new SearchDescriptor<ContactESInfo>().From(recordsFrom).Size(size)
 				   .Query(query =>
 				   _contactSearchFilterProvider.GetIdContactsFilter(idContacts));
 

@@ -61,8 +61,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 
 		Task<Tuple<IEnumerable<ContactESInfo>, int>> SearchContactsByIdsAsync(
 														IEnumerable<int> idContacts,
-														int recordsFrom,
-														int? size);
+														int recordsFrom = 0,
+														int size = 10);
 
 		Task<Tuple<IEnumerable<ContactESInfo>, int>> SearchContactsByAgentAndDateAssignedAsync(
 														string accountHierarchy,

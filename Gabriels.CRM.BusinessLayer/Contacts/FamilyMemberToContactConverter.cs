@@ -11,12 +11,12 @@ using Gabriels.CRM.DataAccessLayerContracts.Contacts;
 
 namespace Gabriels.CRM.BusinessLayer.Contacts
 {
-	public class FamilyMemeberToContactConverter : BaseBL, IFamilyMemeberToContactConverter
+	public class FamilyMemberToContactConverter : BaseBL, IFamilyMemberToContactConverter
 	{
 		private readonly IContactsDAL _contactsDAL;
 		private readonly IMetadataMapperFactory _metadataMapperFactory;
 
-		public FamilyMemeberToContactConverter(IContactsDAL contactsDAL, IMetadataMapperFactory metadataMapperFactory)
+		public FamilyMemberToContactConverter(IContactsDAL contactsDAL, IMetadataMapperFactory metadataMapperFactory)
 		{
 			_contactsDAL = contactsDAL;
 			_metadataMapperFactory = metadataMapperFactory;
@@ -33,31 +33,30 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			if (contactFamilyMemberInfo.IdContactConverted == null)
 				return null;
 
-			var contactsESInfo = await _contactsDAL.SearchContactsByIdsAsync(new List<int> { idContact }, 0, null);
+			var contactsESInfo = await _contactsDAL.SearchContactsByIdsAsync(new List<int> { idContact });
 			if (contactsESInfo.Item2 == 0)
 				return null;
 
 			var contactESInfo = contactsESInfo.Item1.First();
 
-			if (contactESInfo.IdAccountGroup > 0)
+			var contactFamilyMemberESInfo = new ContactESInfo
 			{
-				var contactFamilyMemberESInfo = new ContactESInfo
-				{
-					Id = (int)contactFamilyMemberInfo.IdContactConverted,
-					IdAgent = contactESInfo.IdAgent,
-					IdAccount = contactESInfo.IdAccount,
-					IdAccountGroup = contactESInfo.IdAccountGroup,
-					Tags = contactESInfo.Tags,
-					Account = contactESInfo.Account,
-					Date = new DateContainerESInfo { DateCreated = DateTime.Now },
-					FirstName = firstName,
-					LastName = lastName,
-					Emails = new List<EmailESInfo> { new EmailESInfo { Email = email, IsPrimary = true, IsVerified = false } },
-					Types = await _metadataMapperFactory.ContactTypeMetadataMapper.GetMetadataKeysByIdsAsync(contactTypes.Select(ct => ct.IdContactType))
-				};
+				Id = (int)contactFamilyMemberInfo.IdContactConverted,
+				IdAgent = contactESInfo.IdAgent,
+				IdAccount = contactESInfo.IdAccount,
+				IdAccountGroup = contactESInfo.IdAccountGroup,
+				Tags = contactESInfo.Tags,
+				Account = contactESInfo.Account,
+				Date = new DateContainerESInfo { DateCreated = DateTime.Now },
+				FirstName = firstName,
+				LastName = lastName,
+				Emails = new List<EmailESInfo> { new EmailESInfo { Email = email, IsPrimary = true, IsVerified = false } },
+				Types = contactTypes == null
+							? new List<string>()
+							: await _metadataMapperFactory.ContactTypeMetadataMapper.GetMetadataKeysByIdsAsync(contactTypes.Select(ct => ct.IdContactType))
+			};
 
-				await _contactsDAL.IndexAsync(contactFamilyMemberESInfo);
-			}
+			await _contactsDAL.IndexAsync(contactFamilyMemberESInfo);
 
 			return Mapper.Map<ContactFamilyMember>(contactFamilyMemberInfo);
 		}
