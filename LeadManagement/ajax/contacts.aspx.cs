@@ -36,6 +36,7 @@ namespace LeadManagement.Includes.ajax
 		public IMatchingResidentialBuyersSearcher MatchingResidentialBuyersSearcher { get; set; }
 		public IAppUserTagsSearcher AppUserTagsGetter { get; set; }
 		public IAgentsWithMatchingResidentialBuyersSearcher AgentsWithMatchingResidentialBuyersSearcher { get; set; }
+		public IFamilyMemeberToContactConverter FamilyMemeberToContactConverter { get; set; }
 
 		protected void Page_Load(object Sender, EventArgs E)
 		{
@@ -723,7 +724,7 @@ namespace LeadManagement.Includes.ajax
 						}
 					case PageAction.ConvertContactFamilyMemberToContact:
 						{
-							var familyMember = await ContactsBL.ConvertContactFamilyMemberToContactAsync(
+							var familyMember = await FamilyMemeberToContactConverter.ConvertContactFamilyMemberToContactAsync(
 															ActionParameters.GetInt("idContactFamilyMember"),
 															ActionParameters.GetInt("idContact"),
 															ActionParameters.GetString("firstName"),
