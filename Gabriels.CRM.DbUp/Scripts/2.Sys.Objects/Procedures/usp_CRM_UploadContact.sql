@@ -18,8 +18,6 @@ BEGIN
 	SET NOCOUNT ON;
 
 	BEGIN TRY
-		BEGIN TRANSACTION UploadContact
-
 		DECLARE @IdWebsite INT
 			,@ErrorMessage VARCHAR(4000)
 			,@AssignmentType VARCHAR(100) = NULL
@@ -28,6 +26,7 @@ BEGIN
 			,@IdAgentAccount INT
 			,@IdAgentAppUser INT
 			,@IsDefault BIT = 1
+			,@DateAdded DATETIME = GETDATE()
 		DECLARE @Contacts_Changed TABLE (
 			IdContact INT
 			,IdAccountGroup INT
@@ -37,6 +36,15 @@ BEGIN
 			,LastName NVARCHAR(100)
 			,Email VARCHAR(300)
 			)
+		DECLARE @ContactSecondaryOwners TABLE (
+			IdContact INT
+			,IdAccountGroup INT
+			,IdAccount INT
+			,IdAgent VARCHAR(50)
+			,IdAppUser INT
+			,AssignmentType NVARCHAR(200)
+			)
+		DECLARE @Lead TABLE (IdLead INT)
 
 		SELECT @IdWebsite = IdWebsite
 			,@AccountHierarchy = AccountHierarchy
@@ -240,10 +248,14 @@ BEGIN
 			AND ISNULL(CT.LastName, '') = ISNULL(CC.LastName, '')
 			AND CT.IdAccount = CC.IdAccount
 			AND ISNULL(CT.IdAgent, '') = ISNULL(CC.IdAgent, '')
-		INNER JOIN ContactEmails CE ON CC.IdContact = CE.IdContact
+		LEFT JOIN ContactEmails CE ON CC.IdContact = CE.IdContact
 			AND ISNULL(CT.PrimaryEmail, '') = ISNULL(CE.Email, '')
 			AND CE.[Primary] = 1
 		WHERE CC.IdAccountGroup = @IdAccountGroup
+			AND (
+				ISNULL(PrimaryEmail, '') = ''
+				OR CE.IdContact IS NOT NULL
+				)
 
 		INSERT INTO Contact (
 			IdParentContact
@@ -319,6 +331,7 @@ BEGIN
 			,Title
 			,IdCompany
 			,AdditionalInfo
+			,DateAdded
 			)
 		SELECT C.IdContact
 			,C.IdParentContact
@@ -336,6 +349,7 @@ BEGIN
 			,C.Title
 			,C.IdCompany
 			,C.AdditionalInfo
+			,@DateAdded
 		FROM Contact C WITH (NOLOCK)
 		INNER JOIN #Contacts T ON C.IdContact = T.IdContact
 		WHERE T.ActionType = 'UPDATE'
@@ -348,12 +362,12 @@ BEGIN
 			,FirstName = ISNULL(T.FirstName, '')
 			,LastName = ISNULL(T.LastName, '')
 			,ExtraInfo = T.ExtraInfo
-			,DateModified = GETDATE()
+			,DateModified = @DateAdded
 			,Consultant = ISNULL(T.Consultant, '')
 			,SubscribedToEmails = ISNULL(T.SubscribedToEmails, 1)
 			,Title = T.Title
 			,AdditionalInfo = T.Notes
-			,IdContactStatus = T.IdContactStatus
+			,IdContactStatus = T.IdContactStatus			 
 		FROM Contact C
 		INNER JOIN #Contacts T ON C.IdContact = T.IdContact
 		WHERE T.ActionType = 'UPDATE'
@@ -386,29 +400,20 @@ BEGIN
 		FROM #Contacts
 		WHERE ActionType = 'INSERT'
 
-		INSERT INTO Contact_Note (
-			IdContact
-			,Note
-			,IdUser
-			)
-		SELECT Idcontact
-			,Notes
-			,IdAppUser
-		FROM #Contacts
-		WHERE ISNULL(Notes, '') <> ''
-
 		INSERT INTO [Archive_Contact_Note_Upload] (
 			IdContactNote
 			,IdContact
 			,Note
 			,DateCreated
 			,IdUser
+			,DateAdded
 			)
 		SELECT IdContactNote
 			,CN.IdContact
 			,CN.Note
 			,CN.DateCreated
 			,CN.IdUser
+			,@DateAdded
 		FROM Contact_Note CN WITH (NOLOCK)
 		INNER JOIN #Contacts C ON C.IdContact = CN.IdContact
 		WHERE C.ActionType = 'UPDATE'
@@ -419,12 +424,14 @@ BEGIN
 			,Tag
 			,Active
 			,IdTag
+			,DateAdded
 			)
 		SELECT IdNo
 			,CT.IdContact
 			,CT.Tag
 			,CT.Active
 			,CT.IdTag
+			,@DateAdded
 		FROM ContactTag CT WITH (NOLOCK)
 		INNER JOIN #Contacts C ON C.IdContact = CT.IdContact
 		WHERE C.ActionType = 'UPDATE'
@@ -436,6 +443,7 @@ BEGIN
 			,Phone
 			,Verified
 			,[Primary]
+			,DateAdded
 			)
 		SELECT IdContactPhone
 			,CP.IdContact
@@ -443,6 +451,7 @@ BEGIN
 			,CP.Phone
 			,CP.Verified
 			,CP.[Primary]
+			,@DateAdded
 		FROM ContactPhones CP WITH (NOLOCK)
 		INNER JOIN #Contacts C ON C.IdContact = CP.IdContact
 		WHERE C.ActionType = 'UPDATE'
@@ -453,12 +462,14 @@ BEGIN
 			,Email
 			,Verified
 			,[Primary]
+			,DateAdded
 			)
 		SELECT IdContactEmail
 			,CE.IdContact
 			,CE.Email
 			,CE.Verified
 			,CE.[Primary]
+			,@DateAdded
 		FROM ContactEmails CE WITH (NOLOCK)
 		INNER JOIN #Contacts C ON C.IdContact = CE.IdContact
 		WHERE C.ActionType = 'UPDATE'
@@ -472,6 +483,7 @@ BEGIN
 			,STATE
 			,Zip
 			,Country
+			,DateAdded
 			)
 		SELECT IdContactAddress
 			,CA.IdContact
@@ -481,6 +493,7 @@ BEGIN
 			,CA.STATE
 			,CA.Zip
 			,CA.Country
+			,@DateAdded
 		FROM ContactAddresses CA WITH (NOLOCK)
 		INNER JOIN #Contacts C ON C.IdContact = CA.IdContact
 		WHERE C.ActionType = 'UPDATE'
@@ -488,9 +501,11 @@ BEGIN
 		INSERT INTO Archive_ContactTypes_Upload (
 			IdContact
 			,IdContactType
+			,DateAdded
 			)
 		SELECT CT.IdContact
 			,CT.IdContactType
+			,@DateAdded
 		FROM ContactTypes CT WITH (NOLOCK)
 		INNER JOIN #Contacts C ON C.IdContact = CT.IdContact
 		WHERE C.ActionType = 'UPDATE'
@@ -499,10 +514,12 @@ BEGIN
 			IdContact
 			,ResidentialBudget
 			,CommercialBudget
+			,DateAdded
 			)
 		SELECT CP.IdContact
 			,CP.ResidentialBudget
 			,CP.CommercialBudget
+			,@DateAdded
 		FROM ContactPreference CP WITH (NOLOCK)
 		INNER JOIN #Contacts C ON C.IdContact = CP.IdContact
 		WHERE C.ActionType = 'UPDATE'
@@ -510,9 +527,11 @@ BEGIN
 		INSERT INTO Archive_RenterPreference_Upload (
 			IdContact
 			,Budget
+			,DateAdded
 			)
 		SELECT RP.IdContact
 			,RP.Budget
+			,@DateAdded
 		FROM RenterPreference RP WITH (NOLOCK)
 		INNER JOIN #Contacts C ON C.IdContact = RP.IdContact
 		WHERE C.ActionType = 'UPDATE'
@@ -554,6 +573,17 @@ BEGIN
 		INNER JOIN #Contacts C ON C.IdContact = CT.IdContact
 		WHERE C.ActionType = 'UPDATE'
 			AND ISNULL(C.IdContactType, '') <> ''
+
+		INSERT INTO Contact_Note (
+			IdContact
+			,Note
+			,IdUser
+			)
+		SELECT Idcontact
+			,Notes
+			,IdAppUser
+		FROM #Contacts
+		WHERE ISNULL(Notes, '') <> ''
 
 		CREATE TABLE #Tag (
 			IdContact INT
@@ -670,7 +700,14 @@ BEGIN
 				UPDATE
 				SET CS.IdAppUser = C.IdAppUser
 					,CS.IdAccount = C.IdAccount
-					,CS.IdAgent = C.IdAgent;
+					,CS.IdAgent = C.IdAgent
+		OUTPUT DELETED.IdContact
+			,DELETED.IdAppUser
+			,DELETED.IdAccountGroup
+			,DELETED.IdAccount
+			,DELETED.IdAgent
+			,DELETED.AssignmentType
+		INTO @ContactSecondaryOwners;
 
 		INSERT INTO ContactPhones (
 			IdContact
@@ -817,6 +854,8 @@ BEGIN
 			,IdUser
 			,IdLeadType
 			)
+		OUTPUT INSERTED.IdLead
+		INTO @Lead
 		SELECT 0
 			,C.IdContact
 			,0
@@ -930,12 +969,245 @@ BEGIN
 					END) UpdatedContacts
 			,'' Error
 		FROM #Contacts
-
-		COMMIT TRANSACTION UploadContact
 	END TRY
 
 	BEGIN CATCH
-		ROLLBACK TRANSACTION UploadContact
+		DELETE C
+		FROM Contact_ExternalSync C
+		INNER JOIN #Contacts T ON C.IdContact = T.IdContact
+		WHERE T.ActionType = 'INSERT'
+
+		DELETE C
+		FROM Contact_Note C
+		INNER JOIN #Contacts T ON C.IdContact = T.IdContact
+		WHERE ISNULL(T.Notes, '') = ISNULL(C.Note, '')
+
+		DELETE AC
+		FROM Archive_Contact_Note_Upload AC
+		INNER JOIN #Contacts T ON T.IdContact = T.IdContact
+		WHERE AC.DateAdded = @DateAdded
+
+		DELETE C
+		FROM ContactTag C
+		INNER JOIN #Contacts T ON C.IdContact = T.IdContact
+		WHERE T.ActionType = 'INSERT'
+			OR ISNULL(T.Tag, '') <> ''
+
+		INSERT INTO ContactTag (
+			IdContact
+			,IdTag
+			)
+		SELECT C.IdContact
+			,C.IdTag
+		FROM Archive_ContactTag_Upload C
+		INNER JOIN #Contacts T ON C.IdContact = T.IdContact
+		WHERE C.DateAdded = @DateAdded
+
+		DELETE AC
+		FROM Archive_ContactTag_Upload AC
+		INNER JOIN #Contacts T ON T.IdContact = T.IdContact
+		WHERE AC.DateAdded = @DateAdded
+
+		DELETE C
+		FROM ContactEmails C
+		INNER JOIN #Contacts T ON C.IdContact = T.IdContact
+		WHERE T.ActionType = 'INSERT'
+			OR ISNULL(T.ContactEmails, '') <> ''
+
+		INSERT INTO ContactEmails (
+			IdContact
+			,Email
+			,Verified
+			,[Primary]
+			)
+		SELECT C.IdContact
+			,C.Email
+			,C.Verified
+			,C.[Primary]
+		FROM Archive_ContactEmails_Upload C
+		INNER JOIN #Contacts T ON C.IdContact = T.IdContact
+		WHERE C.DateAdded = @DateAdded
+
+		DELETE AC
+		FROM Archive_ContactEmails_Upload AC
+		INNER JOIN #Contacts T ON T.IdContact = T.IdContact
+		WHERE AC.DateAdded = @DateAdded
+
+		DELETE C
+		FROM ContactPhones C
+		INNER JOIN #Contacts T ON C.IdContact = T.IdContact
+		WHERE T.ActionType = 'INSERT'
+			OR (
+				ISNULL(T.WorkPhone, '') <> ''
+				OR ISNULL(T.MobilePhone, '') <> ''
+				OR ISNULL(T.PrimaryPhone, '') <> ''
+				)
+
+		INSERT INTO ContactPhones (
+			IdContact
+			,IdPhoneType
+			,Phone
+			,Verified
+			,[Primary]
+			)
+		SELECT C.IdContact
+			,C.IdPhoneType
+			,C.Phone
+			,C.Verified
+			,C.[Primary]
+		FROM Archive_ContactPhones_Upload C
+		INNER JOIN #Contacts T ON C.IdContact = T.IdContact
+		WHERE C.DateAdded = @DateAdded
+
+		DELETE AC
+		FROM Archive_ContactPhones_Upload AC
+		INNER JOIN #Contacts T ON T.IdContact = T.IdContact
+		WHERE AC.DateAdded = @DateAdded
+
+		DELETE C
+		FROM ContactTypes C
+		INNER JOIN #Contacts T ON C.IdContact = T.IdContact
+		WHERE T.ActionType = 'INSERT'
+			OR ISNULL(T.IdContactType, '') <> ''
+
+		INSERT INTO ContactTypes (
+			IdContact
+			,IdContactType
+			)
+		SELECT C.IdContact
+			,C.IdContactType
+		FROM Archive_ContactTypes_Upload C
+		INNER JOIN #Contacts T ON C.IdContact = T.IdContact
+		WHERE C.DateAdded = @DateAdded
+
+		DELETE AC
+		FROM Archive_ContactTypes_Upload AC
+		INNER JOIN #Contacts T ON T.IdContact = T.IdContact
+		WHERE AC.DateAdded = @DateAdded
+
+		DELETE C
+		FROM ContactAddresses C
+		INNER JOIN #Contacts T ON C.IdContact = T.IdContact
+		WHERE T.ActionType = 'INSERT'
+			OR (
+				ISNULL(T.Address1, '') <> ''
+				OR ISNULL(T.Address2, '') <> ''
+				OR ISNULL(T.City, '') <> ''
+				OR ISNULL(T.STATE, '') <> ''
+				OR ISNULL(T.Zip, '') <> ''
+				OR ISNULL(T.Country, '') <> ''
+				)
+
+		INSERT INTO ContactAddresses (
+			IdContact
+			,Address1
+			,Address2
+			,City
+			,STATE
+			,Zip
+			,Country
+			)
+		SELECT C.IdContact
+			,C.Address1
+			,C.Address2
+			,C.City
+			,C.STATE
+			,C.Zip
+			,C.Country
+		FROM Archive_ContactAddresses_Upload C
+		INNER JOIN #Contacts T ON C.IdContact = T.IdContact
+		WHERE C.DateAdded = @DateAdded
+
+		DELETE AC
+		FROM Archive_ContactAddresses_Upload AC
+		INNER JOIN #Contacts T ON T.IdContact = T.IdContact
+		WHERE AC.DateAdded = @DateAdded
+
+		DELETE C
+		FROM ContactSecondaryOwners C
+		INNER JOIN #Contacts T ON C.IdContact = T.IdContact
+		WHERE T.ActionType = 'INSERT'
+
+		UPDATE CS
+		SET CS.IdAccountGroup = T.IdAccountGroup
+			,CS.IdAccount = T.IdAccount
+			,CS.IdAgent = T.IdAgent
+			,CS.IdAppUser = T.IdAppUser
+			,CS.AssignmentType = T.AssignmentType
+		FROM ContactSecondaryOwners CS
+		INNER JOIN @ContactSecondaryOwners T ON CS.IdContact = T.IdContact
+
+		DELETE L
+		FROM [Lead] L
+		INNER JOIN @Lead T ON L.IdLead = T.IdLead
+
+		DELETE C
+		FROM ContactPreference C
+		INNER JOIN #Contacts T ON C.IdContact = T.IdContact
+		WHERE T.ActionType = 'INSERT'
+			OR ISNULL(T.ResidentialBudget, 0) <> 0
+			OR ISNULL(T.CommercialBudget, 0) <> 0
+
+		UPDATE CP
+		SET CP.ResidentialBudget = AC.ResidentialBudget
+			,CP.CommercialBudget = CP.CommercialBudget
+		FROM ContactPreference CP
+		INNER JOIN #Contacts T ON CP.IdContact = T.IdContact
+		INNER JOIN Archive_ContactPreference_Upload AC ON AC.IdContact = T.IdContact
+		WHERE AC.DateAdded = @DateAdded
+
+		DELETE AC
+		FROM Archive_ContactPreference_Upload AC
+		INNER JOIN #Contacts T ON T.IdContact = T.IdContact
+		WHERE AC.DateAdded = @DateAdded
+
+		DELETE C
+		FROM RenterPreference C
+		INNER JOIN #Contacts T ON C.IdContact = T.IdContact
+		WHERE T.ActionType = 'INSERT'
+			OR ISNULL(T.RenterBudget, 0) <> 0
+
+		UPDATE CP
+		SET CP.Budget = AC.Budget
+		FROM RenterPreference CP
+		INNER JOIN #Contacts T ON CP.IdContact = T.IdContact
+		INNER JOIN Archive_RenterPreference_Upload AC ON AC.IdContact = T.IdContact
+		WHERE AC.DateAdded = @DateAdded
+
+		DELETE AC
+		FROM Archive_RenterPreference_Upload AC
+		INNER JOIN #Contacts T ON T.IdContact = T.IdContact
+		WHERE AC.DateAdded = @DateAdded
+
+		DELETE C
+		FROM Contact C
+		INNER JOIN #Contacts T ON C.IdContact = T.IdContact
+		WHERE T.ActionType = 'INSERT'
+
+		UPDATE C
+		SET C.IdParentContact = AC.IdParentContact
+			,C.IdAgent = AC.IdAgent
+			,C.IdAccount = AC.IdAccount
+			,C.IdAccountGroup = AC.IdAccountGroup
+			,C.FirstName = AC.FirstName
+			,C.LastName = AC.LastName
+			,C.ExtraInfo = AC.ExtraInfo
+			,C.DateCreated = AC.DateCreated
+			,C.SubscribedToEmails = AC.SubscribedToEmails
+			,C.DateModified = AC.DateCreated
+			,C.Consultant = AC.Consultant
+			,C.Title = AC.Title
+			,C.IdCompany = AC.IdCompany
+			,C.AdditionalInfo = AC.AdditionalInfo
+		FROM Contact C WITH (NOLOCK)
+		INNER JOIN #Contacts T ON C.IdContact = T.IdContact
+		INNER JOIN Archive_Contact_Upload AC ON AC.IdContact = T.IdContact
+		WHERE AC.DateAdded = @DateAdded
+
+		DELETE AC
+		FROM Archive_Contact_Upload AC
+		INNER JOIN #Contacts T ON T.IdContact = T.IdContact
+		WHERE AC.DateAdded = @DateAdded
 
 		DECLARE @Message VARCHAR(MAX)
 
@@ -950,7 +1222,6 @@ BEGIN
 		SELECT 0 AddedContacts
 			,0 UpdatedContacts
 			,@Message Error
-		FROM @UploadContactTVP
 	END CATCH
 END
 GO
