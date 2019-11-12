@@ -10,7 +10,7 @@ LEFT JOIN RolePermissions RP ON RP.IdRole = R.IdRole
     AND RP.IdPermission = P.IdPermission
 WHERE RP.IdRole IS NULL
     AND R.IdWebsite = 526
-    AND R.RoleName = 'Master Admin'
+    AND R.RoleName  in('Clearing Center Manager','City Realty Manager')
 
 Go
 

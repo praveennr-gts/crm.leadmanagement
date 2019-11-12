@@ -8,32 +8,59 @@ IF OBJECT_ID('usp_CRM_GetAgentTeams') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetAgentTeams
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_GetAgentTeams] @IdAccountGroup INT
-	,@IdAccount INT
-	,@IdAgent VARCHAR(50) = NULL
+CREATE PROCEDURE [dbo].[usp_CRM_GetAgentTeams] @IdAppUser INT
 AS
 BEGIN
-	SET @IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
+	DECLARE @IdAccountGroup INT
+		,@IdAccount INT
+		,@IdAgent VARCHAR(50) = NULL
+		,@ChildRole NVARCHAR(200) = NULL
+		,@IdWebsite INT
 
-	SELECT IdTeam
-		,Name
-		,Description
-	FROM Team
-	WHERE (
-			IdAccount = @IdAccount
+	SELECT @ChildRole = CASE 
+			WHEN dbo.udf_IsUserAuthorized(@IdAppUser, 'has-city-realty-manager-behavior') = 1
+				THEN 'City Realty Consultant'
+			ELSE CASE 
+					WHEN dbo.udf_IsUserAuthorized(@IdAppUser, 'has-clearing-center-manager-behavior') = 1
+						THEN 'Clearing Center Consultant'
+					END
+			END
+
+	SELECT @IdAccountGroup = a.IdAccountGroup
+		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(a.IdAccountGroup, a.IdAccount)
+		,@IdAgent = CASE 
+			WHEN RecordType = 2
+				THEN IdRecord
+			ELSE NULL
+			END
+	FROM AppUser a WITH (NOLOCK)
+	INNER JOIN Cache_ParentAccounts CP WITH (NOLOCK) ON a.IdAccount = CP.IdAccount
+		AND a.IdAccountGroup = CP.IdAccountGroup
+	WHERE IdAppUser = @IdAppUser
+
+	SELECT DISTINCT t.IdTeam
+		,t.[Name]
+		,t.[Description]
+	FROM Team t
+	INNER JOIN dbo.TeamAgentAssociation a ON t.IdTeam = a.IdTeam
+	LEFT JOIN AppUser ap ON a.IdAgent = ap.IdRecord
+	LEFT JOIN AppUser_Contexts auc ON ap.IdAppUser = auc.IdAppUser
+	LEFT JOIN AppUser_Context_Roles aucr ON aucr.IdAppUserContext = auc.IdAppUserContext
+	LEFT JOIN Roles r WITH (NOLOCK) ON aucr.IdRole = r.IdRole
+		AND r.IdWebsite = @IdWebsite
+		AND r.RoleName = @ChildRole
+	WHERE a.IdAgent = ISNULL(@IdAgent, a.IdAgent)
+		AND (
+			t.IdAccount = @IdAccount
 			OR @IdAccount = 0
 			)
-		AND IdAccountGroup = @IdAccountGroup
+		AND t.IdAccountGroup = @IdAccountGroup
 		AND (
-			IdTeam IN (
-				SELECT IdTeam
-				FROM dbo.TeamAgentAssociation
-				WHERE IdAgent = @IdAgent
-				)
-			OR ISNULL(@IdAgent, '') = ''
+			@ChildRole IS NULL
+			OR R.IdRole IS NOT NULL
 			)
-		AND Active = 'Y'
-	ORDER BY Name
+		AND t.Active = 'Y'
+	ORDER BY t.[Name]
 END
 GO
 
