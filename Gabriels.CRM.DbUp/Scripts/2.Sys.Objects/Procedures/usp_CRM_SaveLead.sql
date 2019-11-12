@@ -90,6 +90,7 @@ BEGIN
 		,@IdChannel INT
 		,@FirstName VARCHAR(200)
 		,@LastName VARCHAR(200)
+		,@AccountHierarchy VARCHAR(200)
 
 	SET @DateCreated = ISNULL(@DateCreated, GETDATE())
 	SET @ProcessingTitle = @Title
@@ -237,6 +238,7 @@ BEGIN
 	BEGIN
 		SELECT TOP 1 @IdAccountGroup = IdAccountGroup
 			,@PrimaryAccount = IdAccountPrimary
+			,@AccountHierarchy = AccountHierarchy
 		FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
 		WHERE (
 				IdAccountGroup = 10
@@ -248,6 +250,7 @@ BEGIN
 	BEGIN
 		SELECT TOP 1 @IdAccountGroup = IdAccountGroup
 			,@PrimaryAccount = IdAccountPrimary
+			,@AccountHierarchy = AccountHierarchy
 		FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
 		WHERE (
 				IdWebsite = @IdWebsite
@@ -506,7 +509,8 @@ BEGIN
 		-----Peace SIR Zillow (ZTC) routing	
 		SELECT @IdChannel = IdChannel
 		FROM Configuration_Channel
-		WHERE [Name] = @Channel
+		WHERE [Name] = @Channel OR [Name]='All'
+		Order By IdChannel desc
 
 		SELECT @ContactIdAgent = ISNULL(ProcessingIdAgent, @ContactIdAgent)
 			,@PrimaryAccount = ISNULL(IdAccountPrimary, @PrimaryAccount)
@@ -787,6 +791,7 @@ BEGIN
 							END
 						), '')
 				AND ct.Active = 1				
+				AND ct.IdContactStatus <> - 10
 			ORDER BY a.IdLead DESC
 		END
 
@@ -937,6 +942,7 @@ BEGIN
 				,Active
 				,ExtraInfo --,Tag
 				,IdContactStatus
+				,AccountHierarchy
 				)
 			VALUES (
 				COALESCE(@ContactIdAgent, '')
@@ -958,6 +964,7 @@ BEGIN
 				,1
 				,@ExtraInfo
 				,@IdContactStatus
+				,@AccountHierarchy
 				)
 
 			--ISNULL(@Tag,'')
