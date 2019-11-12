@@ -247,7 +247,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 				return null;
 			}
 
-			var queryContainer = _listingSearchFilterProvider.GetIdClientFilter(idAccountGroup, idWebsite);
+			var queryContainer = new QueryContainer();// _listingSearchFilterProvider.GetIdClientFilter(idAccountGroup, idWebsite);
 
 			if (filters.ContainsKey("idbrokerpartial"))
 			{
@@ -272,17 +272,17 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 				var idListings = filters["idlistings"] != null ? filters["idlistings"].ToString() : null;
 				if (!string.IsNullOrEmpty(idListings))
 				{
-					Regex RegexIdListing = new Regex(@"([0-9]+-l-[0-9]+-)(.+)$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
-					var idWebList = idListings.Split(',').Select(l =>
-					{
-						var idWeb = l.Trim();
-						if (RegexIdListing.IsMatch(idWeb))
-						{
-							idWeb = RegexIdListing.Replace(idWeb, "$2");
-						}
-						return idWeb;
-					});
-					queryContainer = queryContainer && _listingSearchFilterProvider.GetIdWebArrayFilter(idWebList.ToArray());
+					//Regex RegexIdListing = new Regex(@"([0-9]+-l-[0-9]+-)(.+)$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+					//var idWebList = idListings.Split(',').Select(l =>
+					//{
+					//	var idWeb = l.Trim();
+					//	if (RegexIdListing.IsMatch(idWeb))
+					//	{
+					//		idWeb = RegexIdListing.Replace(idWeb, "$2");
+					//	}
+					//	return idWeb;
+					//});
+					queryContainer = queryContainer && _listingSearchFilterProvider.GetIdListingArrayFilter(idListings.Split(','));
 				}
 			}
 
@@ -559,7 +559,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 													f => f.Features.PopularFeatures,
 													f => f.Features.DescriptionTypes,
 
-													f => f.Id,
+													f => f._Id,
 													f => f.Location,
 
 													f => f.Media.Thumbnail,

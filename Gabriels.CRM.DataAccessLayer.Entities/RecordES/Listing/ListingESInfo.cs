@@ -11,6 +11,9 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.RecordES.Listing
 	[Nest.ElasticsearchType(IdProperty = "Id", Name = "listings")]
 	public class ListingESInfo : RawSalesRecord, IListingESInfo
 	{
+		[JsonProperty("_id")]
+		public string _Id { get; set; }
+
 		[Nested]
 		[JsonProperty("advertiser")]
 		public new ListingAdvertiser Advertiser

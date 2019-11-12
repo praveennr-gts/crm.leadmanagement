@@ -85,6 +85,16 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Search
 			return new QueryContainerDescriptor<ListingESInfo>().Terms(term => term.Field(field => field.Meta.IdWeb).Terms(idWebArray));
 		}
 
+		public QueryContainer GetIdListingArrayFilter(string[] idListingArray)
+		{
+			if (idListingArray == null || idListingArray.Length == 0)
+			{
+				return null;
+			}
+
+			return new QueryContainerDescriptor<ListingESInfo>().Terms(term => term.Field(field => field._Id).Terms(idListingArray));
+		}
+
 		public QueryContainer GetStatusFlagsFilter(string[] statusFlagKeys)
 		{
 			if (statusFlagKeys == null || statusFlagKeys.Length == 0)

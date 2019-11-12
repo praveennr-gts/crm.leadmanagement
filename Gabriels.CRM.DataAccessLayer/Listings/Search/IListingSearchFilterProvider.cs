@@ -16,6 +16,8 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Search
 
 		QueryContainer GetIdWebArrayFilter(string[] idWebArray);
 
+		QueryContainer GetIdListingArrayFilter(string[] idListingArray);
+
 		QueryContainer GetStatusFlagsFilter(string[] statusFlagKeys);
 
 		QueryContainer GetDataSourceTypeFilter(string dataSourceType);
