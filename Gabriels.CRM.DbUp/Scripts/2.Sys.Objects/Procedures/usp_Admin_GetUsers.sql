@@ -17,6 +17,7 @@ BEGIN
 		,@IsPrimaryAccount BIT = 0
 		,@ChildRole NVARCHAR(200) = NULL
 		,@ViewNonTeamUsers BIT = 1
+		,@AccountHierarchy NVARCHAR(200)
 
 	SELECT @ChildRole = CASE 
 			WHEN dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'has-city-realty-manager-behavior') = 1
@@ -29,9 +30,10 @@ BEGIN
 
 	SELECT @ViewNonTeamUsers = dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'view-non-team-users')
 
-	SELECT @IdAccount = AUC.IdAccount
+	SELECT @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](AUC.IdAccountGroup,AUC.IdAccount)
 		,@IdAccountGroup = AUC.IdAccountGroup
-		,@IdWebsite = CP.IdWebsite
+		,@IdWebsite = CP.ClientIdWebsite
+		,@AccountHierarchy = CP.AccountHierarchy
 	FROM AppUser_Contexts AUC WITH (NOLOCK)
 	INNER JOIN Cache_ParentAccounts CP WITH (NOLOCK) ON AUC.IdAccount = CP.IdAccount
 		AND AUC.IdAccountGroup = CP.IdAccountGroup
@@ -45,6 +47,7 @@ BEGIN
 	BEGIN
 		SET @IsPrimaryAccount = 1
 	END
+	
 
 	SELECT DISTINCT AU.IdAppUser
 		,AU.Email
@@ -74,7 +77,8 @@ BEGIN
 					AND @ViewNonTeamUsers = 1
 					)
 				OR @IdAccount = 0
-				OR AUC.IdAccount = @IdAccount
+				OR [dbo].[udf_CRM_GetPrimaryAccount](AUC.IdAccountGroup, AUC.IdAccount) = @IdAccount
+				OR AU.AccountHierarchy LIKE @AccountHierarchy+'%'
 				)
 			)
 		AND (
@@ -109,6 +113,7 @@ BEGIN
 					)
 				OR @IdAccount = 0
 				OR CA.IdAccount = @IdAccount
+				OR CA.AccountHierarchy LIKE @AccountHierarchy+'%'
 				)
 			)
 		AND @ChildRole IS NULL
