@@ -124,7 +124,7 @@ END
 
 END
 
-Select 0 as Result ;
+RETURN 1
     END TRY
     
     BEGIN CATCH
@@ -132,7 +132,7 @@ Select 0 as Result ;
 		SELECT @ErrorMessage = ERROR_MESSAGE();
 		RAISERROR (@ErrorMessage, 16, 1);
 		
-		Select 1 as Result ;
+		RETURN 0
     END CATCH
 
 END
