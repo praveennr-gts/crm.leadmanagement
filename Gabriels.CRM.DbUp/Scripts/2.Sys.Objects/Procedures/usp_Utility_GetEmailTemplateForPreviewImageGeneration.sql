@@ -37,7 +37,7 @@ BEGIN
 				) b
 		ON a.IdAccount = b.IdAccount AND a.IdAccountGroup = b.IdAccountGroup
 	WHERE ShouldGeneratePreviewImage = 'Y'
-	AND (Body NOT LIKE '%chrome-extension://%' AND Body NOT LIKE '%mailto:%')
+	--AND (Body NOT LIKE '%chrome-extension://%' AND Body NOT LIKE '%mailto:%')
 
 /*
 	SELECT IdEmailTemplate ,

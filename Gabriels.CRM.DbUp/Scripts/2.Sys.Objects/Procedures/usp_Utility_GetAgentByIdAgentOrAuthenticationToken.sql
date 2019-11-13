@@ -1,4 +1,5 @@
-ï»¿SET ANSI_NULLS ON
+
+SET ANSI_NULLS ON
 GO
 
 SET QUOTED_IDENTIFIER ON
@@ -51,6 +52,8 @@ BEGIN
 		,@IdRecord VARCHAR(50)
 		,@IdAccount INT
 		,@IdAccountGroup INT
+		,@AccountHierarchy NVARCHAR(200)
+		,@WebsiteAccountHierarchy NVARCHAR(200)
 		,@RecordType INT
 		,@IdWebsite INT
 		,@WebsiteURL VARCHAR(500)
@@ -79,6 +82,9 @@ BEGIN
 		,@ProfileImageUrl VARCHAR(MAX)
 		,@IdAppuser INT
 		,@FeatureConfiguration VARCHAR(MAX)
+		,@FirstName VARCHAR(200)
+		,@LastName VARCHAR(200)
+
 
 	------------------------------------------------------------------------------------------------
 	-- Get User
@@ -86,6 +92,7 @@ BEGIN
 	SELECT @IdRecord = IdRecord
 		,@IdAccount = IdAccount
 		,@IdAccountGroup = IdAccountGroup
+		,@AccountHierarchy = AccountHierarchy
 		,@RecordType = RecordType
 		,@FacebookUrl = FacebookUrl
 		,@TwitterUrl = TwitterUrl
@@ -95,6 +102,8 @@ BEGIN
 		,@RealtorProfileUrl = ISNULL(RealtorProfileUrl, '')
 		,@ProfileImageUrl = ISNULL(ProfileImageUrl, '')
 		,@IdAppuser = a.IdAppUser
+		,@FirstName = a.FirstName
+		,@LastName	= a.LastName
 	FROM dbo.AppUser a WITH (NOLOCK)
 	LEFT JOIN dbo.AppUser_ProfileInfo b WITH (NOLOCK) ON a.IdAppUser = b.IdAppUser
 	WHERE AuthenticationToken = @AuthenticationToken
@@ -199,7 +208,7 @@ BEGIN
 			SET @AccountPrimaryContactEmail = 'marketing@sothebysrealty.com'
 			SET @AccountPrimaryContactPhone = '+1 866.899.4747'
 			SET @AgentProfile = 
-				'Founded in 1976 to provide independent brokerages with a powerful marketing and referral program for luxury listings, the Sothebyâ€™s International Realty network was designed to connect the finest independent real estate companies to the most prestigious clientele in the world. Sothebyâ€™s International Realty Affiliates LLC is a subsidiary of Realogy Holdings Corp. (NYSE: RLGY), a global leader in real estate franchising and provider of real estate brokerage, relocation and settlement services. In February 2004, Realogy entered into a long-term strategic alliance with Sothebyâ€™s, the operator of the auction house. The agreement provided for the licensing of the Sothebyâ€™s International Realty name and the development of a full franchise system. Affiliations in the system are granted only to brokerages and individuals meeting strict qualifications. Sothebyâ€™s International Realty Affiliates LLC supports its affiliates with a host of operational, marketing, recruiting, educational and business development resources. Franchise affiliates also benefit from an association with the venerable Sothebyâ€™s auction house, established in 1744.'
+				'Founded in 1976 to provide independent brokerages with a powerful marketing and referral program for luxury listings, the Sotheby’s International Realty network was designed to connect the finest independent real estate companies to the most prestigious clientele in the world. Sotheby’s International Realty Affiliates LLC is a subsidiary of Realogy Holdings Corp. (NYSE: RLGY), a global leader in real estate franchising and provider of real estate brokerage, relocation and settlement services. In February 2004, Realogy entered into a long-term strategic alliance with Sotheby’s, the operator of the auction house. The agreement provided for the licensing of the Sotheby’s International Realty name and the development of a full franchise system. Affiliations in the system are granted only to brokerages and individuals meeting strict qualifications. Sotheby’s International Realty Affiliates LLC supports its affiliates with a host of operational, marketing, recruiting, educational and business development resources. Franchise affiliates also benefit from an association with the venerable Sotheby’s auction house, established in 1744.'
 			SET @IdDripProcessPreference = 20 -- New Drip Mode, Use App User Context
 			SET @AgentAddressHTML = '38 E 61st St,<br/>New York, NY 10065 USA'
 			SET @AgentAddressStreet = '38 E 61st St'
@@ -216,7 +225,7 @@ BEGIN
 			SET @AccountName = 'Xcelerate CRM'
 			SET @AccountPrimaryContactEmail = 'gts.xcelerate@gmail.com'
 			SET @AccountPrimaryContactPhone = '+1 212.741.0700'
-			SET @AgentProfile = 'Xcelerate is a complete real estate CRM, lead control and marketing platform that enables real estate brokers to convert real estate leads into sales and build long-term customer relationships with on-the-go, easy to use tools â€“ lead aggregation, lead routing, listing emails campaigns, marketing tools, contact management.'
+			SET @AgentProfile = 'Xcelerate is a complete real estate CRM, lead control and marketing platform that enables real estate brokers to convert real estate leads into sales and build long-term customer relationships with on-the-go, easy to use tools – lead aggregation, lead routing, listing emails campaigns, marketing tools, contact management.'
 			SET @IdDripProcessPreference = 20 -- New Drip Mode, Use App User Context
 			SET @AgentAddressHTML = '9 East 40th St,<br/>New York, NY 10037 USA'
 			SET @AgentAddressStreet = '9 East 40th St'
@@ -285,10 +294,14 @@ BEGIN
 		BEGIN
 			SELECT IdAccount = @IdAccount
 				,a.IdAccountGroup
+				,AccountHierarchy = @AccountHierarchy
+				,WebsiteAccountHierarchy = CWAH.AccountHierarchy
 				,a.IdAgent
 				,AgentName = LTRIM(RTRIM(ISNULL(a.AgentNameFirst, '') + ' ' + ISNULL(a.AgentNameLast, '')))
 				,AgentNameFirst = a.AgentNameFirst
 				,AgentNameLast = a.AgentNameLast
+				,FirstName	= @FirstName
+				,LastName	= @LastName
 				,AgentEmail = CASE 
 					WHEN ISNULL(b.ContactEmail, '') = ''
 						THEN a.AgentEmail
@@ -447,6 +460,7 @@ BEGIN
 			LEFT JOIN [dbo].AgentDesignation AD ON a.IdAgent = AD.IdAgent
 			INNER JOIN dbo.Cache_ParentAccounts d WITH (NOLOCK) ON a.IdAccount = d.IdAccount
 				AND a.IdAccountGroup = d.IdAccountGroup
+			LEFT JOIN Cache_Websites_AccountHierarchy CWAH WITH (NOLOCK) ON a.IdWebsite=CWAH.IdWebsite
 			WHERE a.IdAgent = @IdRecord
 				AND a.IdWebsite = @IdWebsite
 				AND a.IdWebsite <> 180
@@ -456,8 +470,12 @@ BEGIN
 		BEGIN
 			SELECT IdAccount = @IdAccount
 				,IdAccountGroup = @IdAccountGroup
+				,AccountHierarchy = @AccountHierarchy
+				,WebsiteAccountHierarchy = (SELECT AccountHierarchy FROM Cache_Websites_AccountHierarchy WITH (NOLOCK) WHERE IdWebsite = @IdWebsite)
 				,IdAgent = NULL
 				,AgentName = @AccountName
+				,FirstName	= @FirstName
+				,LastName	= @LastName
 				,AgentEmail = @AccountPrimaryContactEmail
 				,AgentPhoto = @AccountLogo
 				,AgentPhonePrimary = @AccountPrimaryContactPhone
@@ -510,10 +528,9 @@ BEGIN
 	END
 END
 
+
 GO
 
 GRANT EXEC
 	ON [dbo].usp_Utility_GetAgentByIdAgentOrAuthenticationToken
 	TO [crm]
-
-

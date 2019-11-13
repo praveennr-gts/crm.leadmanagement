@@ -19,7 +19,8 @@ AS
 BEGIN
 	SET NOCOUNT ON;
 
-	DECLARE @AgentFlag BIT = 0
+	DECLARE @AgentFlag BIT = 0,
+	@AccountHierarchy NVARCHAR(200)
 
 	IF EXISTS (
 			SELECT TOP 1 1
@@ -28,6 +29,10 @@ BEGIN
 		SET @AgentFlag = 1
 
 	DECLARE @IdWebsite_Status INT = 0
+
+	Select @AccountHierarchy = AccountHierarchy
+	From AppUser WITH(NOLOCK)
+	Where IdAppUser=@IdUser
 
 	SELECT @IdWebsite_Status = IdWebsite
 	FROM Cache_ParentAccounts WITH (NOLOCK)
@@ -202,6 +207,7 @@ BEGIN
 		AND (
 			b.IdAccount = @IdAccount
 			OR @IdAccount = 0
+			OR b.AccountHierarchy LIKE @AccountHierarchy+'%'
 			)
 		AND (
 			b.DateCreated BETWEEN @StartDate
@@ -365,8 +371,9 @@ BEGIN
 	FROM #TempLeadStatus
 	ORDER BY [TOTAL_Total] DESC
 END
+
 GO
 
 GRANT EXEC
-	ON [dbo].[usp_Report_GetLeadStatusSummary]
+	ON [dbo].usp_Report_GetLeadStatusSummary
 	TO [crm]

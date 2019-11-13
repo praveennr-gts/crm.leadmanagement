@@ -16,7 +16,9 @@ CREATE PROCEDURE [dbo].[usp_Report_GetInactiveLead] @IdAccountGroup INT
 	,@IdAgent NVARCHARTVP READONLY
 AS
 BEGIN
-	DECLARE @IdWebsite INT, @AgentFlag BIT = 0, @Idwebsite_Status INT = 0 
+	DECLARE @IdWebsite INT, @IdWebsite_Status INT
+	DECLARE @AgentFlag BIT = 0,
+	@AccountHierarchy NVARCHAR(200)
 
 	IF EXISTS (
 			SELECT TOP 1 1
@@ -44,6 +46,10 @@ BEGIN
 		SET @EndDate = DATEADD(D, 1, @StartDate)
 	END
 
+	Select @AccountHierarchy = AccountHierarchy
+	From AppUser WITH(NOLOCK)
+	Where IdAppUser=@IdUser
+
 	SELECT '<a target="_blank" href="/LeadDetail/' + CONVERT(VARCHAR(20), ISNULL(b.Idlead, '')) + '">' + ISNULL(a.Firstname + ' ' + a.LastName, '') + '</a>' AS [Lead Name]
 		,c.Name AS [Lead Status]
 		,ISNULL(d.AgentNameFirst + ' ' + d.AgentNameLast, '') AS [Lead Agent]
@@ -64,6 +70,7 @@ BEGIN
 				@IdAccount = 0
 				AND b.LeadFlag = 'Company Lead'
 				)
+			OR a.AccountHierarchy LIKE @AccountHierarchy+'%'
 			)
 		AND a.IdAccountGroup = @IdAccountGroup
 		AND a.DateCreated >= @StartDate
@@ -81,6 +88,8 @@ BEGIN
 			)
 	ORDER BY b.DateLastActive
 END
+
+
 GO
 
 GRANT EXEC

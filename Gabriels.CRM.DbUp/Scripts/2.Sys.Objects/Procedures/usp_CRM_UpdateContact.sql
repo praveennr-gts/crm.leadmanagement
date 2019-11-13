@@ -139,7 +139,8 @@ BEGIN
 		,@IdLeadTypeDefault INT = NULL
 		,@CurrentStatus AS INT
 		,@CompanyLeadFlag VARCHAR(100)
-
+		,@AccountHierarchy VARCHAR(200)
+		,@AgentAccountHierarchy VARCHAR(200)
 		
 
 	SELECT @IdContactStatusDefault = IdContactStatus
@@ -184,6 +185,7 @@ BEGIN
 				THEN IdRecord
 			ELSE NULL
 			END
+		,@AccountHierarchy = AccountHierarchy
 	FROM dbo.AppUser A WITH (NOLOCK)
 	LEFT JOIN AppUser_Contexts AC WITH (NOLOCK) ON A.IdAppUser = AC.IdAppUser
 	LEFT JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
@@ -200,6 +202,7 @@ BEGIN
 				WHERE IdWebsite = @IdWebsite
 				)
 	SELECT @IdAgentAccount = IdAccount
+	,@AgentAccountHierarchy = AccountHierarchy
 	FROM Appuser WITH (NOLOCK)
 	WHERE IdRecord = @IdAgent
 		AND IdAccountGroup = @IdAccountGroup
@@ -575,6 +578,7 @@ BEGIN
 				,OfficeLocation = ISNULL(@OfficeLocation, OfficeLocation)
 				,IdAppUserConsultant = ISNULL(@IdAppUserConsultant, IdAppUserConsultant)
 				,IdContactStatus = ISNULL(@IdContactStatus, IdContactStatus)
+				,AccountHierarchy = ISNULL(@AgentAccountHierarchy, @AccountHierarchy)
 			WHERE IdContact = @IdContact
 				AND (
 					IdAgent = ISNULL(@IdUser, IdAgent)
@@ -587,6 +591,7 @@ BEGIN
 				AND (
 					IdAccount = @IdAccount
 					OR @IdAccount = 0
+					OR AccountHierarchy LIKE @AccountHierarchy+'%'
 					)
 				AND IdAccountGroup = @IdAccountGroup
 
@@ -671,6 +676,7 @@ BEGIN
 					,IdAccount
 					,IdAgent
 					,AssignmentType
+					,AccountHierarchy
 					)
 				SELECT @IdContact
 					,IdAppUser
@@ -678,6 +684,7 @@ BEGIN
 					,IdAccount
 					,IdAgent
 					,AssignmentType
+					,AccountHierarchy
 				FROM @SecondaryOwners
 			END
 

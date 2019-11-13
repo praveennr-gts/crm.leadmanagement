@@ -18,6 +18,10 @@ BEGIN
 	-- SET NOCOUNT ON added to prevent extra result sets from
 	-- interfering with SELECT statements.
 	SET NOCOUNT ON;
+	
+	DECLARE @AccountHierarchy NVARCHAR(200)
+
+	SET @AccountHierarchy = [dbo].[udf_CRM_GetAccountHierarchy](@IdAccountGroup, @IdAccount)
 
 
 	--08/21/15: Adjust DateCreated with UTC offset for display
@@ -44,7 +48,7 @@ BEGIN
 		LEFT JOIN dbo.RecordLookup c WITH(NOLOCK)
 			ON a.IdRecord = c.IdRecord
 	WHERE ct.IdAgent = ISNULL(@IdAgent, ct.IdAgent)
-		AND (ct.IdAccount = @IdAccount OR @IdAccount =0 )
+		AND (ct.IdAccount = @IdAccount OR @IdAccount =0 OR ct.AccountHierarchy LIKE @AccountHierarchy+'%')
 		AND ct.IdAccountGroup = @IdAccountGroup
 		AND ct.IdContactStatus > 0
 		AND 1=CASE WHEN ct.IdAccountGroup=10 AND ct.IdAccount=874 AND ISNULL(@IdAgent,'')='' AND ISNULL(b.LeadFlag,'')<>'Company Lead' THEN 0

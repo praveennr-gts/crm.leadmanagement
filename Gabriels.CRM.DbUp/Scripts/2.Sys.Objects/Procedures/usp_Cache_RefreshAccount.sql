@@ -337,7 +337,6 @@ BEGIN
 			,IdParentAccountTop
 			,IdWebsite
 			,WebsiteName
-			,ClientIdWebsite
 			)
 		SELECT IdAccountGroup = x.IdAccountGroup
 			,IdAccount = x.IdAccount
@@ -346,7 +345,6 @@ BEGIN
 			,IdParentAccountTop = x.IdParentAccountTop
 			,IdWebsite = y.IdWebsite
 			,WebsiteName = z.WebsiteName
-			,ClientIdWebsite = y.IdWebsite
 		FROM ParentAccounts x
 		INNER JOIN vw_Admin_AccountWebsiteLink y WITH (NOLOCK) ON x.IdAccountGroup = y.IdAccountGroup
 			AND x.IdParentAccountTop = y.IdAccount
@@ -422,6 +420,13 @@ BEGIN
 
 		SET WebsiteURL = 'www.warburgrealty.com?'
 		WHERE IdWebsite = 533
+
+		--Override Website URL for DE
+		UPDATE Cache_ParentAccounts_Process
+		WITH (ROWLOCK)
+
+		SET WebsiteURL = 'www.elliman.com'
+		WHERE IdAccountGroup = 526
 
 		-----Dreyfus IdAccount, Idwebsite update
 		--update dbo.Cache_ParentAccounts WITH(ROWLOCK)
@@ -560,12 +565,6 @@ BEGIN
 		WHERE a.IdAccountGroup = b.IdAccountGroup
 			AND a.IdAccount = b.IdAccount
 
-
-	  -- DE IdWebsite Update
-
-	  UPDATE Cache_ParentAccounts_Process SET IdWebsite = 526 WHERE IdAccountGroup = 526
-
-		--update Cache_ParentAccounts set idwebsite=398,idaccountprimary=3001 where IdAccount=4381 
 		INSERT INTO CRM_Listings.dbo.Refresh_Log (Message)
 		VALUES ('usp_Cache_RefreshAccount - Virtual Account Setup Completed')
 
@@ -774,7 +773,6 @@ BEGIN
 			,C.PrimaryContactPhone2 = CP.PrimaryContactPhone2
 			,C.WebsiteName = CP.WebsiteName
 			,C.OfficeName = CP.OfficeName
-			,C.ClientIdWebsite = CP.IdWebsite
 		FROM Cache_ParentAccounts C
 		INNER JOIN @Delta_Table D ON C.IdWebsite = D.IdWebsite
 			AND C.IdAccountGroup = D.IdAccountGroup
@@ -783,17 +781,17 @@ BEGIN
 			AND CP.IdAccountGroup = D.IdAccountGroup
 			AND CP.IdAccount = D.IdAccount
 
-		UPDATE Cache_ParentAccounts
-		SET IdWebsite = 526
-			,IdAccountPrimary = 537
-			,IdParentAccount = 1
-			,IdParentAccountTop = 1
-		WHERE IdAccountGroup = 526
-			AND IdAccount IN (
-				564
-				,643
-				,704
-				)
+		--UPDATE Cache_ParentAccounts
+		--SET IdWebsite = 526
+		--	,IdAccountPrimary = 537
+		--	,IdParentAccount = 1
+		--	,IdParentAccountTop = 1
+		--WHERE IdAccountGroup = 526
+		--	AND IdAccount IN (
+		--		564
+		--		,643
+		--		,704
+		--		)
 
 		UPDATE Cache_ParentAccounts
 		SET PrimaryContactEmail = 'info@saunders.com'
@@ -806,13 +804,29 @@ BEGIN
 
 
 		UPDATE a   
-		SET a.AccountHierarchy = './'+CAST(a.IdAccountGroup AS VARCHAR)+'/'+CAST(a.IdWebSite AS VARCHAR)+'/'+  
+		SET a.AccountHierarchy =   
         STUFF((SELECT '/'+CAST(IdAccount AS VARCHAR)  
-        FROM dbo.[udfEndeca_GetParentAccounts_ByIdWebSite](a.IdWebSite, a.IdAccount)   
+        FROM dbo.[udfEndeca_GetParentAccounts](a.IdAccountGroup, a.IdAccount)   
         Order by [LEVEL] DESC  
         FOR XML PATH('')),1,1,'')+'/'  
         FROM Cache_ParentAccounts a  
-		Where a.IdWebsite=526
+        
+        UPDATE Cache_ParentAccounts
+        Set ClientIdWebSite=IdWebSite 
+        
+        UPDATE Cache_ParentAccounts
+        Set IdWebsite=170 Where IdWebSite IN(170,600,607)
+        
+         UPDATE Cache_ParentAccounts
+        Set IdWebsite=526 Where IdAccountGroup=526
+        
+        Truncate Table Cache_Websites_AccountHierarchy
+
+		Insert Into Cache_Websites_AccountHierarchy(IdWebsite,AccountHierarchy)
+		select b.IdWebSite,b.AccountHierarchy from vw_Admin_AccountWebsiteLink a
+		Inner Join Cache_ParentAccounts b
+		On a.IdWebSite=b.IdWebsite and a.IdAccount=b.IdAccount
+
 
 		INSERT INTO CRM_Listings.dbo.Refresh_Log (Message)
 		VALUES ('usp_Cache_RefreshAccount - Delta Process Completed')

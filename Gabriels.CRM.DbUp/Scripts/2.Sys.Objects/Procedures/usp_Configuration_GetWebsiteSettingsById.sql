@@ -16,9 +16,10 @@ BEGIN
 		, cf.Configuration
 	FROM Configuration_Website_Settings a WITH (NOLOCK)
 	LEFT JOIN [ext].[vw_Affinity_GoogleMapKey] b WITH (NOLOCK) ON a.IdWebsite = b.IdWebsite
-	LEFT JOIN Configuration_Feature cf WITH (NOLOCK) ON a.IdAccountGroup = cf.IdAccountGroup AND a.IdAccount = cf.IdAccount
+	LEFT JOIN Configuration_Feature cf WITH (NOLOCK) ON a.IdAccountGroup = cf.IdAccountGroup AND (a.IdAccount = cf.IdAccount OR cf.IdAccount=0)
 	WHERE a.IdWebsite = @IdWebsite
 END
+
 GO
 
 GRANT EXEC

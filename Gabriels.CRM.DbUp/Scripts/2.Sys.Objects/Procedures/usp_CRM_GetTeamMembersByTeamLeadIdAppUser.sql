@@ -24,7 +24,6 @@ BEGIN
 							WHERE IdAgent = (SELECT IdRecord FROM AppUser WHERE IdAppUser = @idappuser) 
 							AND IsTeamLeader = 'Y')
 	)
-	--AND IdAppUser <> @IdAppUser
 END
 GO
 

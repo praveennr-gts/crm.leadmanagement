@@ -24,6 +24,7 @@ BEGIN
 		,@ShareAgentHeadShots BIT = 0
 		,@ShareCompanyTagFiles BIT = 0
 		,@DefaultConfig BIT = 1
+		,@AccountHierarchy NVARCHAR(200)
 
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
@@ -32,6 +33,7 @@ BEGIN
 	WHERE IdAppUserContext = @IdAppUserContext
 
 	SELECT @IdWebsite = IdWebsite
+		,@AccountHierarchy = AccountHierarchy
 	FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
@@ -99,7 +101,7 @@ BEGIN
 	WHERE (
 			FP.IdAccount = @IdAccount
 			OR FP.IdAccount = 0
-			OR @IdAccount = 0
+			OR AccountHierarchy LIKE @AccountHierarchy+'%'
 			)
 		AND FP.IdAccountGroup = @IdAccountGroup
 		AND (

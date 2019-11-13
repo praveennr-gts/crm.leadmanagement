@@ -19,6 +19,7 @@ BEGIN
 		,@IdAccount INT
 		,@IdAccountGroup INT
 		,@IdAgent VARCHAR(50)
+		,@AccountHierarchy NVARCHAR(200)
 
 	----------------------------------------------------------------
 	-- Get Account Details
@@ -29,6 +30,11 @@ BEGIN
 		,@IdAgent = IdAgent
 	FROM dbo.AppUser_Contexts
 	WHERE IdAppUserContext = @IdAppUserContext
+
+	SELECT @AccountHierarchy = AccountHierarchy
+	FROM Cache_ParentAccounts
+	WHERE IdAccountGroup = @IdAccountGroup
+		AND IdAccount = @IdAccount
 
 	----------------------------------------------------------------
 	-- Get Broker Pocket Listing Access Setting
@@ -55,9 +61,12 @@ BEGIN
 			,a.Title
 			,b.IdListing AS 'IdActiveListing'
 		FROM dbo.Listing_PocketListing a WITH (NOLOCK)
-		LEFT JOIN Listing_PocketListingMatch b WITH (NOLOCK) ON a.IdPocketListing = b.IdPocketListing
+		LEFT JOIN Listing_PocketListingMatch b  WITH (NOLOCK) ON a.IdPocketListing = b.IdPocketListing
 		WHERE a.IdAccountGroup = @IdAccountGroup
-			AND a.IdAccount = @IdAccount
+			AND (
+				a.IdAccount = @IdAccount
+				OR a.AccountHierarchy LIKE @AccountHierarchy+'%'
+				)
 			AND a.IdAgent = ISNULL(@IdAgent, a.IdAgent)
 			AND a.Active = 1
 			AND a.IdPocketListing = @IdListing

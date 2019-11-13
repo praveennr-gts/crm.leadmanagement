@@ -8,6 +8,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts.Getters
 	[Intercept(InterceptorService.Security)]
 	public interface ITagsContactsCountGetter
 	{
-		Task<IDictionary<string, long?>> GetAsync(int idAccountGroup, int idAccount, string idAgent);
+		Task<IDictionary<string, long?>> GetAsync(string accountHierarchy, string idAgent);
 	}
 }

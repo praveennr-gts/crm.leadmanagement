@@ -25,9 +25,9 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 			_fieldSuffixProvider = fieldSuffixProvider;
 
 		}
-		public async Task<IDictionary<string, long?>> GetAsync(int idAccountGroup, int? idAccount, string idAgent, DateTime? startDate, LandlordESInfo landlordESInfo)
+		public async Task<IDictionary<string, long?>> GetAsync(string accountHierarchy, string idAgent, DateTime? startDate, LandlordESInfo landlordESInfo)
 		{
-			var accountFilter = _contactSearchFilterProvider.GetAccountFilter(idAccountGroup, idAccount.HasValue ? idAccount.Value : 0);
+			var accountFilter = _contactSearchFilterProvider.GetAccountHierarchyFilter(accountHierarchy);
 					
 			var matchingRenterPreference = _contactSearchFilterProvider.GetMatchedRenterPreferenceFilter(landlordESInfo);
 

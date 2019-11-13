@@ -53,10 +53,10 @@ BEGIN
 			,@IdAppuser_Agent INT = NULL
 			,@AgentName VARCHAR(200)
 			,@IsNewContact BIT = 0
-			,@IdAccountHierarchy VARCHAR(200)
+			,@AccountHierarchy VARCHAR(200)
 
 		SELECT @IdWebsite = IdWebsite
-				,@IdAccountHierarchy = AccountHierarchy
+				,@AccountHierarchy = AccountHierarchy
 		FROM Cache_ParentAccounts WITH (NOLOCK)
 		WHERE IdAccountGroup = @IdAccountGroup
 			AND IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
@@ -188,7 +188,7 @@ BEGIN
 				,IdCompany
 				,AdditionalInfo
 				,IdContactStatus
-				,IdAccountHierarchy
+				,AccountHierarchy
 				)
 			VALUES (
 				@IdParentContact
@@ -210,7 +210,7 @@ BEGIN
 				,@IdCompany
 				,@Notes
 				,@IdContactStatus
-				,@IdAccountHierarchy
+				,@AccountHierarchy
 				)
 
 			SET @IdContact = SCOPE_IDENTITY()
@@ -425,7 +425,7 @@ BEGIN
 				INSERT INTO dbo.Lead (
 					IdWebsite
 					,IdContact
-					,IdUser
+					,IdUser					
 					,IdLeadType
 					)
 				VALUES (
@@ -434,7 +434,7 @@ BEGIN
 					@IdContact
 					,-- IdContact - int
 					0
-					,-- IdUser - int
+					,-- IdUser - int					
 					40 -- LeadFlag - varchar(max)
 					)
 
@@ -541,7 +541,7 @@ BEGIN
 				,Consultant
 				,Title
 				,IdCompany
-				,AdditionalInfo
+				,AdditionalInfo				
 				)
 			SELECT IdContact
 				,IdParentContact
@@ -558,7 +558,7 @@ BEGIN
 				,Consultant
 				,Title
 				,IdCompany
-				,AdditionalInfo
+				,AdditionalInfo				
 			FROM Contact WITH (NOLOCK)
 			WHERE IdContact = @IdContact
 
@@ -1083,7 +1083,7 @@ BEGIN
 					INSERT INTO dbo.Lead (
 						IdWebsite
 						,IdContact
-						,IdUser
+						,IdUser						
 						,IdLeadType
 						)
 					VALUES (
@@ -1092,7 +1092,7 @@ BEGIN
 						@IdContact
 						,-- IdContact - int
 						0
-						,-- IdUser - int
+						,-- IdUser - int						
 						40 -- LeadFlag - varchar(max)
 						)
 
