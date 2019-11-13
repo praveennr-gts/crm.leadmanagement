@@ -488,5 +488,33 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
             //Assert
             Assert.IsNotNull(result);
         }
-    }
+
+		[Test]
+		public async Task Test_GetRegionalCorporateAddressAsync()
+		{
+			//Arrange
+			var listingDAL = new Mock<IListingsDAL>();
+			var timeZoneBL = new Mock<ITimeZoneBL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			var pocketListingByPocketListingInfoGetter = new Mock<IPocketListingByPocketListingInfoGetter>();
+			pocketListingByPocketListingInfoGetter.Setup(getter => getter.GetPocketListing(It.IsAny<PocketListingInfo>())).Returns(new PocketListing());
+
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
+			  .Returns(new ApplicationUser
+			  {
+				  CurrentContext = new Context { IdAppUserContext = 1 }
+			  });
+
+
+			listingDAL.Setup(dal => dal.GetRegionalCorporateAddressAsync(It.IsAny<int>())).Returns(Task.FromResult(string.Empty));
+
+			var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, pocketListingByPocketListingInfoGetter.Object);
+
+			//Act
+			var result = await listingsBL.GetRegionalCorporateAddressAsync();
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+	}
 }

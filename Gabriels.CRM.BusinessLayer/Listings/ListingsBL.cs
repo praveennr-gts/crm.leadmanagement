@@ -282,5 +282,12 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 			return pocketListing;
 		}
+
+		public async Task<string> GetRegionalCorporateAddressAsync()
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			return await _listingsDAL.GetRegionalCorporateAddressAsync(user.CurrentContext.IdAppUserContext);
+		}
 	}
 }
