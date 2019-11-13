@@ -44,6 +44,15 @@ BEGIN
 		,IdLogMPSEmail = ISNULL(b.IdLogMPSEmail, 0)
 		,SeoURL = CASE 
 			WHEN c.IdRecord LIKE '526-l%'
+				OR c.IdRecord LIKE '510-l%'
+				OR c.IdRecord LIKE '512-l%'
+				OR c.IdRecord LIKE '527-l%'
+				OR c.IdRecord LIKE '591-l%'
+				OR c.IdRecord LIKE '593-l%'
+				OR c.IdRecord LIKE '594-l%'
+				OR c.IdRecord LIKE '595-l%'
+				OR c.IdRecord LIKE '611-l%'
+				OR c.IdRecord LIKE '612-l%'
 				THEN 'www.elliman.com/' + dbo.udf_CRM_GetListing_IdMLS(c.IdRecord)
 			ELSE CASE 
 					WHEN c.IdRecord LIKE '%-%'
@@ -74,5 +83,3 @@ GO
 GRANT EXEC
 	ON [dbo].usp_CRM_GetContactListings
 	TO [crm]
-
-
