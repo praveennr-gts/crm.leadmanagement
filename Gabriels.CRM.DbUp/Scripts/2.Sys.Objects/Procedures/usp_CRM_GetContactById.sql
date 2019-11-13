@@ -58,6 +58,7 @@ BEGIN
 	BEGIN
 		SELECT @IdAccountGroup = IdAccountGroup
 			,@IdAccount = IdAccount
+			,@AccountHierarchy = AccountHierarchy
 		FROM Contact
 		WHERE IdContact = @IdContact
 	END
@@ -519,6 +520,7 @@ BEGIN
 		AND (
 			b.IdAccount = @IdAccount
 			OR b.IdAccount = 0
+			OR b.AccountHierarchy LIKE @AccountHierarchy + '%'
 			)
 	WHERE a.IdContact = @IdContact
 		AND a.Active = 1
