@@ -1,3 +1,4 @@
+
 SET ANSI_NULLS ON
 GO
 
@@ -928,7 +929,7 @@ BEGIN
 
 			WHILE @RelationMin <= @RelationMax
 			BEGIN
-				SELECT @RelationName = NAME
+				SELECT @RelationName = ISNULL(FirstName,'')+' '+ISNULL(LastName,'')
 					,@IdContactRelationshipType = IdContactRelationshipType
 					,@RelationBirthday = Birthday
 					,@RelationNotes = Notes
@@ -1806,6 +1807,7 @@ BEGIN
 		END CATCH
 	END
 END
+
 GO
 
 GRANT EXEC
