@@ -104,10 +104,14 @@ BEGIN
 
 	SELECT @PocketListings = COUNT(*)
 	FROM Listing_PocketListing
-	WHERE ZipCode = @Zipcode
+	WHERE Active = 1
+		AND ZipCode = @Zipcode
 		AND IdAgent = ISNULL(@PocketIdAgent, IdAgent)
 		AND IdAccountGroup = @IdAccountGroup
-		AND (IdAccount = @IdAccount OR @IdAccount = 0)
+		AND (
+			IdAccount = @IdAccount
+			OR @IdAccount = 0
+			)
 
 	IF ISNULL(@BuyerNeeds, 0) > 0
 		OR ISNULL(@ActiveListings, 0) > 0
