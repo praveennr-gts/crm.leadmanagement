@@ -10,6 +10,7 @@ using System.Linq;
 using System.IO;
 using System.Security.Cryptography.X509Certificates;
 using Microsoft.IdentityModel.Tokens;
+using Gabriels.CRM.Common.Configuration;
 
 namespace Gabriels.CRM.BusinessLayer.Saml
 {
@@ -20,15 +21,17 @@ namespace Gabriels.CRM.BusinessLayer.Saml
 		private readonly IServiceProviderDAL _serviceProviderDAL;
 		private readonly IIdentityProviderDAL _identityProviderDAL;
 		private Saml2Assertion _saml2Assertion;
+		private IApplicationConfigurationProvider _applicationConfigurationProvider;
 
 		public string IssuerId { get; private set; }
 
 		public IdentityProvider IdentityProvider { get; private set; }
 
-		public ServiceProviderBL(IServiceProviderDAL serviceProviderDAL, IIdentityProviderDAL identityProviderDAL)
+		public ServiceProviderBL(IServiceProviderDAL serviceProviderDAL, IIdentityProviderDAL identityProviderDAL, IApplicationConfigurationProvider applicationConfigurationProvider)
 		{
 			_identityProviderDAL = identityProviderDAL;
 			_serviceProviderDAL = serviceProviderDAL;
+			_applicationConfigurationProvider = applicationConfigurationProvider;
 		}
 
 		public async Task ParseSamlResponseAsync(string rawSamlResponseString)
@@ -77,7 +80,7 @@ namespace Gabriels.CRM.BusinessLayer.Saml
 			}
 
 			// check assertion date constraints
-			if (_saml2Assertion.Conditions.NotBefore.HasValue && _saml2Assertion.Conditions.NotBefore.Value > DateTime.UtcNow)
+			if (_saml2Assertion.Conditions.NotBefore.HasValue && _saml2Assertion.Conditions.NotBefore.Value > DateTime.UtcNow.AddMinutes(_applicationConfigurationProvider.GetSamlSkewMinutes()))
 			{
 				throw new SecurityTokenValidationException("Assertion not yet valid.");
 			}
