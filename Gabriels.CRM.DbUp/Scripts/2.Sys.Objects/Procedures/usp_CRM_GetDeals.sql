@@ -131,7 +131,7 @@ BEGIN
 		LEFT JOIN @TeamAgents T ON (
 				a.IdAgentBuy = T.IdAgent
 				OR a.IdAgentList = T.IdAgent
-				OR a.CreatedBy = T.IdAgent
+				OR a.CreatedBy = T.IdAppUser
 				)
 		WHERE a.IdAccountGroup = @IdAccountGroup
 			AND (
@@ -148,7 +148,7 @@ BEGIN
 						)
 					OR T.IdAgent IS NOT NULL
 					)
-				OR a.CreatedBy = @IdAgent
+				OR a.CreatedBy = @IdAppUser
 				)
 			AND a.Active = 'Y'
 			AND a.IdDealType = CASE 
