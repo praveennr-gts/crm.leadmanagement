@@ -68,6 +68,7 @@ namespace Gabriels.CRM.DataAccessLayer
 
 
 			builder.RegisterType<AccountDAL>().As<IAccountDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<AdminToolSSODAL>().As<IAdminToolSSODAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<AuthorizationDAL>().As<IAuthorizationDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<ServiceProviderDAL>().As<IServiceProviderDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<IdentityProviderDAL>().As<IIdentityProviderDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);

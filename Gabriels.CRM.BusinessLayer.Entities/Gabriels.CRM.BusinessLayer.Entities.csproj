@@ -66,6 +66,7 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Account\AdminToolToken.cs" />
     <Compile Include="Account\Agent.cs" />
     <Compile Include="Account\ApplicationUser.cs" />
     <Compile Include="Account\DERegion.cs" />

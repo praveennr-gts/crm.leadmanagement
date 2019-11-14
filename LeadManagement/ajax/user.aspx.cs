@@ -651,11 +651,9 @@ namespace LeadManagement.Includes.ajax
 											  "&action=getToken" +
 											  "&section=" + section +
 											  "&username=" + currentUser.Email +
-											  //"&email=" + currentUser.Email +
-											  //"&idAgent=" + currentUser.IdUser +
 											  "&idAccount=" + (currentUser.IdAccount == 0 ? 1 : currentUser.IdAccount) +
 											  "&idAccountGroup=" + currentUser.IdAccountGroup +
-											  "&idWebsite=" + currentUser.Website.IdWebsite;
+											  "&idWebsite=" + currentUser.Website.ClientIdWebsite;
 							if (section == "paw.templates")
 							{
 								pathRedirect = "/paw-manage-homepage-carousel";
@@ -665,14 +663,11 @@ namespace LeadManagement.Includes.ajax
 											  "&username=" + currentUser.Email +
 											  "&email=" + currentUser.Email +
 											  "&idAgent=" + currentUser.IdUser +
-											  "&idWebsite=" + currentUser.Website.IdWebsite;
+											  "&idWebsite=" + currentUser.Website.ClientIdWebsite;
 							}
 
-							//TO REMOVE ASAP
-							postData = "provider=xcelerate&action=getToken&section=paw.templates&email=joanne.douglas@elliman.com&username=joanne.douglas@elliman.com&idAgent=551-joand&idWebsite=527";
-							//
+							
 							String url = "http://" + LeadManagementHelper.AdminV4SSOUrl + "/SSOProvider.ashx";
-							//String url = "http://admintool.cms-staging.gabriels.net" + "/SSOProvider.ashx";
 							
 							url += "?" + postData;
 							HttpWebRequest httpWReq = (HttpWebRequest)WebRequest.Create(url);
