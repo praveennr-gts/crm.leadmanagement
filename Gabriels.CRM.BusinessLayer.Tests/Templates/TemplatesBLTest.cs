@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
@@ -291,6 +292,32 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Templates
 
 			//Act
 			var result = await templatesBL.GetTemplatesTagsAsync();
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
+		[Test]
+		public async Task Test_GetEmailTemplatesAsync()
+		{
+			//Arrange
+			var templatesDAL = new Mock<ITemplatesDAL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			var timeZoneBL = new Mock<ITimeZoneBL>();
+
+			templatesDAL.Setup(dal => dal.GetEmailTemplatesAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool?>(), It.IsAny<int?>(), It.IsAny<int>(), It.IsAny<int>()))
+				.Returns(Task.FromResult(Enumerable.Empty<EmailTemplateInfo>()));
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
+			  .Returns(new ApplicationUser
+			  {
+				  CurrentContext = new Context { IdAppUserContext = 1 }
+			  });
+			timeZoneBL.Setup(bl => bl.ConvertToServerTimeZone(It.IsAny<DateTime?>(), It.IsAny<int>())).Returns(DateTime.Now);
+
+			var templatesBL = new TemplatesBL(templatesDAL.Object, applicationUserProvider.Object, timeZoneBL.Object);
+
+			//Act
+			var result = await templatesBL.GetEmailTemplatesAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool?>(), It.IsAny<int?>(), It.IsAny<int>(), It.IsAny<int>());
 
 			//Assert
 			Assert.IsNotNull(result);

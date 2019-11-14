@@ -5,6 +5,7 @@ using Gabriels.CRM.BusinessLayer.Entities.Templates;
 using Gabriels.CRM.BusinessLayer.Templates;
 using Gabriels.CRM.LeadManagement;
 using Gabriels.CRM.Common.Utilities;
+using System.Linq;
 
 namespace LeadManagement.ajax
 {
@@ -22,6 +23,7 @@ namespace LeadManagement.ajax
 		private const string EnableCrossMarketingSettingForTemplates = "EnableCrossMarketingSettingForTemplates";
 		private const string GetTemplatesTags = "GetTemplatesTags";
 		private const string GetCrossMarketingWebsiteTemplates = "GetCrossMarketingWebsiteTemplates";
+		private const string GetEmailTemplates = "GetEmailTemplates";
 
 		public ITemplatesBL TemplatesBL { get; set; }
 
@@ -236,6 +238,30 @@ namespace LeadManagement.ajax
 							Data = new
 							{
 								templatesTags
+							}
+						};
+					}
+				case GetEmailTemplates:
+					{
+						var idEmailTemplateType = ActionParameters.GetIntOrNull("type");
+						var recordsFrom = ActionParameters.GetIntOrNull("from");
+						var recordsTo = ActionParameters.GetIntOrNull("to");
+
+						var emailTemplates = await TemplatesBL.GetEmailTemplatesAsync(
+							idEmailTemplateType ?? 20,
+							ActionParameters.GetString("searchTerm"), 
+							ActionParameters.GetBoolorNull("isShared"), 
+							ActionParameters.GetIntOrNull("idEmailTemplateGroup"),						
+							recordsFrom ?? 0,
+							recordsTo ?? 50);
+
+						return new ProcessActionResult
+						{
+							Status = true,
+							Message = "Success",
+							Data = new
+							{
+								templates = emailTemplates.ToArray()
 							}
 						};
 					}

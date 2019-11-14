@@ -115,5 +115,19 @@ namespace Gabriels.CRM.DataAccessLayer.Templates
 		{
 			return await QueryAsync<TemplatesTagsInfo>("usp_CRM_GetTemplatesTags");
 		}
+
+		public async Task<IEnumerable<EmailTemplateInfo>> GetEmailTemplatesAsync(int idAppUserContext, int idEmailTemplateType, string searchTerm, bool? isShared, int? idEmailTemplateGroup, int recordsFrom, int recordsTo)
+		{
+			return await QueryAsync<EmailTemplateInfo>("usp_CRM_GetEmailTemplates", new
+			{
+				IdAppUserContext = idAppUserContext,
+				SearchTerm = searchTerm,
+				IsShared = isShared,
+				IdEmailTemplateGroup = idEmailTemplateGroup,
+				IdEmailTemplateType = idEmailTemplateType,
+				RecordsFrom = recordsFrom,
+				RecordsTo = recordsTo
+			});
+		}
 	}
 }

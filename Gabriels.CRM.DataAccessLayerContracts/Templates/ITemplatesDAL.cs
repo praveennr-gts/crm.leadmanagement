@@ -33,5 +33,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Templates
 		Task<int> EnableCrossMarketingSettingForTemplatesAync(int idAppUserContext, IEnumerable<IntValueInfo> idTemplates);
 
 		Task<IEnumerable<TemplatesTagsInfo>> GetTemplatesTagsAsync();
+
+		Task<IEnumerable<EmailTemplateInfo>> GetEmailTemplatesAsync(int idAppUserContext, int idEmailTemplateType, string searchTerm, bool? isShared, int? idEmailTemplateGroup, int recordsFrom, int recordsTo);
 	}
 }

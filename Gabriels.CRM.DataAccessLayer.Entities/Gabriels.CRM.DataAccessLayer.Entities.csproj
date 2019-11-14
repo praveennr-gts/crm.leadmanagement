@@ -202,6 +202,7 @@
     <Compile Include="QuickSearch\QuickSearchConfigurationInfo.cs" />
     <Compile Include="QuickSearch\QuickSearchResultItemInfo.cs" />
     <Compile Include="Saml\IdentityProviderInfo.cs" />
+    <Compile Include="Templates\EmailTemplateInfo.cs" />
     <Compile Include="Templates\TemplateInfo.cs" />
     <Compile Include="Templates\TemplateShareOptionInfo.cs" />
     <Compile Include="Templates\TemplateShareUserInfo.cs" />

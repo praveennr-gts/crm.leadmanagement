@@ -7,6 +7,7 @@ using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayerContracts.Templates;
+using System.Linq;
 
 namespace Gabriels.CRM.BusinessLayer.Templates
 {
@@ -103,6 +104,23 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 		public async Task<IEnumerable<TemplatesTags>> GetTemplatesTagsAsync()
 		{
 			return Mapper.Map<IEnumerable<TemplatesTags>>(await _templatesDAL.GetTemplatesTagsAsync());
+		}
+
+		public async Task<IEnumerable<EmailTemplate>> GetEmailTemplatesAsync(int idEmailTemplateType = 20, string searchTerm = null, bool? isShared = null, int? idEmailTemplateGroup = null, int recordsFrom = 0, int recordsTo = 50)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var emailTemplates = Mapper.Map<IEnumerable<EmailTemplate>>(await _templatesDAL.GetEmailTemplatesAsync(user.CurrentContext.IdAppUserContext, idEmailTemplateType, searchTerm, isShared, idEmailTemplateGroup, recordsFrom, recordsTo));
+
+			if (emailTemplates != null)
+				emailTemplates.ToList().ForEach(emailTemplate =>
+				{
+					emailTemplate.DateModified =
+					_timeZoneBL.ConvertDateTimeToString(
+						_timeZoneBL.ConvertToLocalDateTime(emailTemplate.DateModified, user.UTCOffsetMinutes), DateFormat) ?? string.Empty;
+				});
+
+			return emailTemplates;
 		}
 	}
 }
