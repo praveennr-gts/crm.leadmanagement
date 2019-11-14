@@ -24,11 +24,12 @@ namespace LeadManagement.ajax
 		private const string GetApplicationUsersByIds = "GetApplicationUsersByIds";
 		private const string IsValidExchangeServerAccount = "IsValidExchangeServerAccount";
 		private const string GetAgentsForReportFilter = "GetAgentsForReportFilter";
-
 		private const string GetRegions = "GetRegions";
-
-
+		private const string GetSSORedirectUrlForRealestateListings = "GetSSORedirectUrlForRealestateListings";
+		private const string GetSSORedirectUrlForHomepageCarousel = "GetSSORedirectUrlForHomepageCarousel";
+		
 		public IAccountBL AccountBL { get; set; }
+		public IAdminToolSSOBL AdminToolSSOBL { get; set; }
 
 		public override async Task<ProcessActionResult> GetActionResult(string action)
 		{
@@ -197,6 +198,26 @@ namespace LeadManagement.ajax
 								regions = result
 							},
 							Status = true
+						};
+					}
+				case GetSSORedirectUrlForRealestateListings:
+					{
+						var url = await AdminToolSSOBL.GetSSORedirectUrlForRealestateListingsAsync(LeadManagementHelper.AdminV4SSOUrl);
+
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new { ssoredirecturl = url }
+						};
+					}
+				case GetSSORedirectUrlForHomepageCarousel:
+					{
+						var url = await AdminToolSSOBL.GetSSORedirectUrlForHomepageCarouselAsync(LeadManagementHelper.AdminV4SSOUrl);
+
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new { ssoredirecturl = url }
 						};
 					}
 				default:
