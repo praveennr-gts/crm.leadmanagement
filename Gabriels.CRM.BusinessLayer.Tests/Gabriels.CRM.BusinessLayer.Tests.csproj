@@ -119,6 +119,7 @@
     <Otherwise />
   </Choose>
   <ItemGroup>
+    <Compile Include="Account\AdminToolSSOBLTest.cs" />
     <Compile Include="Campaign\CampaignBLTest.cs" />
     <Compile Include="ComingSoonPropertyWebsite\ComingSoonPropertyWebsiteBLTest.cs" />
     <Compile Include="Contacts\ContactSearcherTest.cs" />

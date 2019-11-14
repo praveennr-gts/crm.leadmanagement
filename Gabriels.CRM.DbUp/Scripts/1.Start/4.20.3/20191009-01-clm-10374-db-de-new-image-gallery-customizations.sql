@@ -7,7 +7,8 @@ CREATE TABLE dbo.Configuration_Files(
 	ShareAdminTemplateStudioFiles BIT,
 	ShareAdminChartFiles BIT,
 	ShareAgentHeadShots BIT,
-	ShareCompanyTagFiles BIT
+	ShareCompanyTagFiles BIT,
+	AccountHierarchy NVARCHAR(200)
     )
 END
 GO

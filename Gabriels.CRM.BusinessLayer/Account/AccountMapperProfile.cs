@@ -37,6 +37,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 				});
 			CreateMap<AgentInfo, Agent>();
 			CreateMap<RegionInfo, Region>();
+			CreateMap<AdminToolTokenInfo, AdminToolToken>();
 		}
 	}
 }
