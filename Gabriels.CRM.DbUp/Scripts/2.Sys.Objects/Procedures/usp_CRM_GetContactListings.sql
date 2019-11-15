@@ -53,7 +53,7 @@ BEGIN
 				OR c.IdRecord LIKE '595-l%'
 				OR c.IdRecord LIKE '611-l%'
 				OR c.IdRecord LIKE '612-l%'
-				THEN 'www.elliman.com/' + dbo.udf_CRM_GetListing_IdMLS(c.IdRecord)
+				THEN 'http://www.elliman.com/' + dbo.udf_CRM_GetListing_IdMLS(c.IdRecord)
 			ELSE CASE 
 					WHEN c.IdRecord LIKE '%-%'
 						THEN CASE 
