@@ -263,7 +263,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 						return string.Empty;
 					}))
 				.ForMember(dst => dst.IdBroker, map => map.ResolveUsing(src => src.Broker != null && src.Broker.Id != null ? src.Broker.Id : string.Empty))
-				.ForMember(dst => dst.IdListing, map => map.ResolveUsing(src => !string.IsNullOrEmpty(src._Id) ? src._Id : string.Empty))
+				.ForMember(dst => dst.IdListing, map => map.ResolveUsing(src => !string.IsNullOrEmpty(src.Id) ? src.Id : string.Empty))
 				//map => map.ResolveUsing(src =>
 				//{
 				//	var accountItems = !string.IsNullOrEmpty(src.Account) ? src.Account.Split('/') : new string[] { };
