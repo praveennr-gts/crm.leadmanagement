@@ -399,21 +399,31 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 								)
 							);
 
+				var minPriceExists = new QueryContainerDescriptor<ContactESInfo>().Exists(exists => exists.Field(field => field.Preference.Renter.Price.Min));
+
 				var matchMinPrice = preferenceInfo.Price != null && preferenceInfo.Price.Max.HasValue ?
-						new QueryContainerDescriptor<ContactESInfo>()
-							.Nested(n => n
-								.Path(p => p.Preference.Renter)
-								.Query(q => q
-									.Range(dr => dr
-										.Field(field => field.Preference.Renter.Price.Min)
-										.LessThanOrEquals(Convert.ToDouble(preferenceInfo.Price.Max))
+						!minPriceExists || (
+							minPriceExists && 
+							new QueryContainerDescriptor<ContactESInfo>()
+								.Nested(n => n
+									.Path(p => p.Preference.Renter)
+									.Query(q => q
+										.Range(dr => dr
+											.Field(field => field.Preference.Renter.Price.Min)
+											.LessThanOrEquals(Convert.ToDouble(preferenceInfo.Price.Max))
+										)
 									)
 								)
 							)
 						: null;
 
+
+				var maxPriceExists = new QueryContainerDescriptor<ContactESInfo>().Exists(exists => exists.Field(field => field.Preference.Renter.Price.Max));
+
 				var matchMaxPrice = preferenceInfo.Price != null && preferenceInfo.Price.Min.HasValue ?
-						new QueryContainerDescriptor<ContactESInfo>()
+						!maxPriceExists || (
+							maxPriceExists &&
+							new QueryContainerDescriptor<ContactESInfo>()
 							.Nested(n => n
 								.Path(p => p.Preference.Renter)
 								.Query(q => q
@@ -423,6 +433,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 									)
 								)
 							)
+						)
 						: null;
 
 
@@ -511,8 +522,13 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 								)
 							);
 
+
+				var minPriceExists = new QueryContainerDescriptor<ContactESInfo>().Exists(exists => exists.Field(field => field.Preference.Renter.Price.Min));
+
 				var matchMinPrice = preferenceInfo.Price != null && preferenceInfo.Price.Max.HasValue ?
-						new QueryContainerDescriptor<ContactESInfo>()
+						!minPriceExists || (
+						minPriceExists &&
+							new QueryContainerDescriptor<ContactESInfo>()
 							.Nested(n => n
 								.Path(p => p.Preference.ResidentialBuyer)
 								.Query(q => q
@@ -522,19 +538,25 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 									)
 								)
 							)
+						)			
 						: null;
 
+
+				var maxPriceExists = new QueryContainerDescriptor<ContactESInfo>().Exists(exists => exists.Field(field => field.Preference.Renter.Price.Max));
+
 				var matchMaxPrice = preferenceInfo.Price != null && preferenceInfo.Price.Min.HasValue ?
-						new QueryContainerDescriptor<ContactESInfo>()
-							.Nested(n => n
-								.Path(p => p.Preference.ResidentialBuyer)
-								.Query(q => q
-									.Range(dr => dr
-										.Field(field => field.Preference.ResidentialBuyer.Price.Max)
-										.GreaterThanOrEquals(Convert.ToDouble(preferenceInfo.Price.Min))
+						!maxPriceExists || (
+						maxPriceExists && new QueryContainerDescriptor<ContactESInfo>()
+								.Nested(n => n
+									.Path(p => p.Preference.ResidentialBuyer)
+									.Query(q => q
+										.Range(dr => dr
+											.Field(field => field.Preference.ResidentialBuyer.Price.Max)
+											.GreaterThanOrEquals(Convert.ToDouble(preferenceInfo.Price.Min))
+										)
 									)
 								)
-							)
+						)						
 						: null;
 
 
