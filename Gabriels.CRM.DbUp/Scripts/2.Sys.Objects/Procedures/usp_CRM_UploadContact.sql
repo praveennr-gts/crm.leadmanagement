@@ -58,6 +58,12 @@ BEGIN
 		WHERE IdRecord = @IdAgent
 			AND IdAccountGroup = @IdAccountGroup
 
+		IF (@IdAgentAccount IS NULL)
+			SELECT @IdAgentAccount = IdAccount
+			FROM Cache_Agent WITH (NOLOCK)
+			WHERE IdAgent = @IdAgent
+				AND IdWebsite = @IdWebsite
+
 		CREATE TABLE #Contacts (
 			FirstName NVARCHAR(100)
 			,LastName NVARCHAR(100)
@@ -367,7 +373,7 @@ BEGIN
 			,SubscribedToEmails = ISNULL(T.SubscribedToEmails, 1)
 			,Title = T.Title
 			,AdditionalInfo = T.Notes
-			,IdContactStatus = T.IdContactStatus			 
+			,IdContactStatus = T.IdContactStatus
 		FROM Contact C
 		INNER JOIN #Contacts T ON C.IdContact = T.IdContact
 		WHERE T.ActionType = 'UPDATE'
