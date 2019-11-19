@@ -98,66 +98,6 @@ namespace LeadManagement.ajax
 							returnValue = LeadManagementHelper.Serialize(actionResult);
 							break;
 						}
-					case PageAction.ViewAll:
-						{
-							ExceptionLogger.LogException(new CRMException("start getting deals "));
-							var recordsFrom = ActionParameters.GetIntOrNull("from");
-							var recordsTo = ActionParameters.GetIntOrNull("to");
-							var searchTerm = ActionParameters.GetString("SearchTerm");
-							var orderBy = ActionParameters.GetString("OrderBy");
-							var orderAscending = ActionParameters.GetBoolorNull("OrderAscending");
-							var dealStatus = ActionParameters.GetIntOrNull("DealStatus");
-							var channel = ActionParameters.GetIntOrNull("Channel");
-							var startDate = ActionParameters.GetDateTimeOrNull("startDate");
-							if (startDate != null)
-							{
-								startDate = (DateTime)startDate;
-							}
-							var endDate = ActionParameters.GetDateTimeOrNull("endDate");
-							if (endDate != null)
-							{
-								endDate = (DateTime)endDate;
-							}
-							var contactTypes =
-								(List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType>)
-									LeadManagementHelper.Deserialize(ActionParameters.GetString("contactTypes", "[]"),
-										typeof(List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType>));
-
-							var dealsTuple = await DealsBL.GetDealsAsync(recordsFrom, recordsTo, searchTerm, orderBy, orderAscending, dealStatus,
-								channel, startDate, endDate, contactTypes);
-							//populate the names
-							ExceptionLogger.LogException(new CRMException("end getting deals "));
-							ExceptionLogger.LogException(
-								new CRMException("start getting NameAgentBuy, NameAgentList and lead name for each deal"));
-
-							foreach (var d in dealsTuple.Item1)
-							{
-								d.NameAgentBuy = "";
-								if (!String.IsNullOrEmpty(d.IdAgentBuy))
-								{
-
-									AgentInfo agentInfo =
-										LeadManagementHelper.AgentLookupById(userAgents, d.IdAgentBuy);
-									d.NameAgentBuy = agentInfo.AgentName;
-								}
-								d.NameAgentList = "";
-								if (!String.IsNullOrEmpty(d.IdAgentList))
-								{
-									AgentInfo agentInfo = LeadManagementHelper.AgentLookupById(userAgents, d.IdAgentList);
-									d.NameAgentList = agentInfo.AgentName;
-								}
-							}
-							ExceptionLogger.LogException(
-								new CRMException("start getting NameAgentBuy, NameAgentList and lead name for each deal"));
-
-							actionResult = new ProcessActionResult
-							{
-								Status = true,
-								Data = new { deals = dealsTuple.Item1, totalResults = dealsTuple.Item2 }
-							};
-							returnValue = LeadManagementHelper.Serialize(actionResult);
-							break;
-						}
 					case PageAction.Detail:
 						{
 							//TODO: refactor to return ProcessActionResult
@@ -190,7 +130,6 @@ namespace LeadManagement.ajax
 							break;
 							
 						}
-
 
 					#region AddDeal
 
