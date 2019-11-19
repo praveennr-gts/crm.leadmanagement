@@ -157,7 +157,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 				contactTypeKeys, excludedContactTypeKeys, contactStatusesKeys, leadTypeKeys, leadFlag,
 				consultants, secondaryOwnerAssignment,
 				_configurationBL.AllowBrokerAccessAgentContacts(), _configurationBL.AllowAgentAccessBrokerContacts(),
-				teamMembers.Select(item => item.IdAgent));
+				!_authorizationManager.UserHasConsultantBehaviour ? teamMembers.Select(item => item.IdAgent) : null);
 
 			var contactInfoCollection = await Task.WhenAll(contacts.Item1.ToList().ConvertAll(async item => await _contactInfoByContactESInfoGetter.GetRecordAsync(item)));
 

@@ -138,7 +138,7 @@ namespace LeadManagement.ajax
 							Status = true,
 							Data = new
 							{
-								agents = result.Item1.Select(agent => new { Key = agent.IdAgent, Value = agent.AgentName, agent.IdAppUser, agent.IdAccountGroup, agent.IdAccount }).ToArray(),
+								agents = result.Item1.Select(agent => new { Key = agent.IdAgent, Value = agent.AgentName, agent.IdAppUser, agent.IdAccountGroup, agent.IdAccount, agent.AccountHierarchy }).ToArray(),
 								totalNoOfAgents = result.Item2
 							}
 						};
@@ -153,7 +153,7 @@ namespace LeadManagement.ajax
 							Status = true,
 							Data = new
 							{
-								agents = result.Item1.Select(agent => new { Key = agent.IdAgent, Value = agent.AgentName, agent.IdAppUser, agent.IdAccountGroup, agent.IdAccount }).ToArray(),
+								agents = result.Item1.Select(agent => new { Key = agent.IdAgent, Value = agent.AgentName, agent.IdAppUser, agent.IdAccountGroup, agent.IdAccount, agent.AccountHierarchy }).ToArray(),
 								totalNoOfAgents = result.Item2
 							}
 						};
