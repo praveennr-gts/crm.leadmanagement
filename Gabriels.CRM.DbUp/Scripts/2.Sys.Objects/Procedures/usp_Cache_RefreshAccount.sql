@@ -184,7 +184,7 @@ BEGIN
 		SET AccountAddressCity = ' ' + AccountAddressCity
 		FROM Cache_Accounts_LocationInfo
 		WHERE IdAccountGroup = 279
-		AND ISNULL(AccountAddress2, '') <> ''
+			AND ISNULL(AccountAddress2, '') <> ''
 
 		INSERT INTO CRM_Listings.dbo.Refresh_Log (Message)
 		VALUES ('usp_Cache_RefreshAccount - Accounts LocationInfo Refresh Completed')
@@ -792,41 +792,57 @@ BEGIN
 		--		,643
 		--		,704
 		--		)
-
 		UPDATE Cache_ParentAccounts
 		SET PrimaryContactEmail = 'info@saunders.com'
 		WHERE IdWebsite = 524
 
-		Truncate Table Admin_Internal_AccountWebsiteLink
+		TRUNCATE TABLE Admin_Internal_AccountWebsiteLink
 
-		Insert Into Admin_Internal_AccountWebsiteLink
-		Select * From [$DEEndecaServer$].[$DEEndecaDBName$].dbo.Admin_Internal_AccountWebsiteLink
+		INSERT INTO Admin_Internal_AccountWebsiteLink
+		SELECT *
+		FROM [$DEEndecaServer$].[$DEEndecaDBName$].dbo.Admin_Internal_AccountWebsiteLink
 
+		UPDATE a
+		SET a.AccountHierarchy = STUFF((
+					SELECT '/' + CAST(IdAccount AS VARCHAR)
+					FROM dbo.[udfEndeca_GetParentAccounts](a.IdAccountGroup, a.IdAccount)
+					ORDER BY [LEVEL] DESC
+					FOR XML PATH('')
+					), 1, 1, '') + '/'
+		FROM Cache_ParentAccounts a
 
-		UPDATE a   
-		SET a.AccountHierarchy =   
-        STUFF((SELECT '/'+CAST(IdAccount AS VARCHAR)  
-        FROM dbo.[udfEndeca_GetParentAccounts](a.IdAccountGroup, a.IdAccount)   
-        Order by [LEVEL] DESC  
-        FOR XML PATH('')),1,1,'')+'/'  
-        FROM Cache_ParentAccounts a  
-        
-        UPDATE Cache_ParentAccounts
-        Set ClientIdWebSite=IdWebSite 
-        
-        UPDATE Cache_ParentAccounts
-        Set IdWebsite=170 Where IdWebSite IN(170,600,607)
-        
-         UPDATE Cache_ParentAccounts
-        Set IdWebsite=526 Where IdAccountGroup=526
-        
-        Truncate Table Cache_Websites_AccountHierarchy
+		UPDATE Cache_ParentAccounts
+		SET ClientIdWebSite = IdWebSite
 
-		Insert Into Cache_Websites_AccountHierarchy(IdWebsite,AccountHierarchy)
-		select b.IdWebSite,b.AccountHierarchy from vw_Admin_AccountWebsiteLink a
-		Inner Join Cache_ParentAccounts b
-		On a.IdWebSite=b.IdWebsite and a.IdAccount=b.IdAccount
+		UPDATE Cache_ParentAccounts
+		SET IdWebsite = 170
+		WHERE IdWebSite IN (
+				170
+				,600
+				,607
+				)
 
+		UPDATE Cache_ParentAccounts
+		SET IdWebsite = 526,ClientIdWebsite = 526
+		WHERE IdAccountGroup = 526
+
+		TRUNCATE TABLE Cache_Websites_AccountHierarchy
+
+		INSERT INTO Cache_Websites_AccountHierarchy (
+			IdWebsite
+			,AccountHierarchy
+			)
+		SELECT b.IdWebSite
+			,b.AccountHierarchy
+		FROM vw_Admin_AccountWebsiteLink a
+		INNER JOIN Cache_ParentAccounts b ON a.IdWebSite = b.IdWebsite
+			AND a.IdAccount = b.IdAccount
+
+		UPDATE CP
+		SET CP.AccountHierarchy = CW.AccountHierarchy
+		FROM Cache_ParentAccounts CP
+		INNER JOIN Cache_Websites_AccountHierarchy CW ON CP.IdWebsite = CW.IdWebsite
+		WHERE CP.AccountHierarchy IS NULL
 
 		INSERT INTO CRM_Listings.dbo.Refresh_Log (Message)
 		VALUES ('usp_Cache_RefreshAccount - Delta Process Completed')
@@ -1017,7 +1033,6 @@ BEGIN
 	FROM CRM_Listings.dbo.Refresh_Log
 	WHERE DATEDIFF(dd, LogDateTime, GETDATE()) > 30
 END
-
 GO
 
 GRANT EXEC
