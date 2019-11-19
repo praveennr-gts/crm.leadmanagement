@@ -8,24 +8,55 @@ IF OBJECT_ID('usp_CRM_GetEmailTemplates') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetEmailTemplates
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_GetEmailTemplates] ---NULL,10,948,10
-	@IdAgent VARCHAR(50) = NULL
-	,@IdAccountGroup INT
-	,@IdAccount INT
+CREATE PROCEDURE [dbo].[usp_CRM_GetEmailTemplates] @IdAppUserContext INT
 	,@IdEmailTemplateType INT = 20
+	,@SearchTerm VARCHAR(128) = NULL
+	,@IsShared BIT = NULL
+	,@IdEmailTemplateGroup INT = NULL
+	,@RecordsFrom INT = 0
+	,@RecordsTo INT = 50
 AS
 BEGIN
+	DECLARE @IdAgent VARCHAR(50) = NULL
+		,@IdAccountGroup INT
+		,@IdAccount INT
+		,@IdAppUser INT
+		,@IdWebsite INT
+		,@ShowDefaultTemplates BIT = 1
+		,@ShowDefaultTemplatesForAgents BIT = 1
+		,@AccountHierarchy NVARCHAR(200)
+	DECLARE @Templates TABLE (
+		IdEmailTemplate INT
+		,IdEmailTemplateType INT
+		,IdEmailTemplateGroup INT
+		,NAME VARCHAR(200)
+		,DefaultFrom VARCHAR(1000)
+		,DefaultCC VARCHAR(1000)
+		,DefaultBCC VARCHAR(1000)
+		,Subject VARCHAR(200)
+		,Body CHAR(1)
+		,DateModified DATETIME
+		,IsShared BIT
+		,PreviewImageUrl VARCHAR(500)
+		,ShouldGeneratePreviewImage CHAR(1)
+		,ListingSectionList VARCHAR(1000)
+		,AllowUpdate CHAR(1)
+		,useTemplateStudio CHAR(1)
+		,ShareType TINYINT
+		,RowNumber INT
+		)
+
+	SELECT @IdAppUser = AC.IdAppUser
+		,@IdAccount = AC.IdAccount
+		,@IdAccountGroup = AC.IdAccountGroup
+		,@IdAgent = CA.IdAgent
+	FROM AppUser_Contexts AC WITH (NOLOCK)
+	LEFT JOIN Cache_Agent CA WITH (NOLOCK) ON AC.IdAgent = CA.IdAgent
+		AND AC.IdAccountGroup = CA.IdAccountGroup
+	WHERE AC.IdAppUserContext = @IdAppUserContext
+
 	--08/31/15: Adjust dates with UTC offset for display
 	SET @IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
-
-	DECLARE @IdAppUser INT, @IdWebsite INT, @ShowDefaultTemplates BIT = 1, @ShowDefaultTemplatesForAgents BIT = 1
-		,@AccountHierarchy NVARCHAR(200)
-
-	SELECT @IdAppUser = IdAppUser
-	FROM dbo.AppUser WITH (NOLOCK)
-	WHERE dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @IdAccount
-		AND IdAccountGroup = @IdAccountGroup
-		AND IdRecord = @IdAgent
 
 	SELECT @IdWebsite = IdWebsite
 		,@AccountHierarchy = AccountHierarchy
@@ -33,8 +64,7 @@ BEGIN
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
 
-	
-IF EXISTS (
+	IF EXISTS (
 			SELECT TOP 1 1
 			FROM dbo.Configuration_EmailTemplates WITH (NOLOCK)
 			WHERE (
@@ -60,8 +90,10 @@ IF EXISTS (
 				OR IdWebsite = 0
 				)
 			AND IdEmailTemplateType = @IdEmailTemplateType
+
 	IF @IdEmailTemplateType = 10
 	BEGIN
+		INSERT INTO @Templates
 		SELECT a.IdEmailTemplate
 			,IdEmailTemplateType
 			,IdEmailTemplateGroup
@@ -84,13 +116,16 @@ IF EXISTS (
 				END
 			,ISNULL(useTemplateStudio, 'N') AS 'useTemplateStudio'
 			,CASE 
-				WHEN IsShared = 'Y'
+				WHEN IsShared = 1
 					THEN 0
-				WHEN IsShared = 'N'
+				WHEN IsShared = 0
 					AND b.IdAppUser IS NULL
 					THEN 1
 				ELSE 2
 				END AS 'ShareType'
+			,ROW_NUMBER() OVER (
+				ORDER BY NAME ASC
+				) AS RowNumber
 		FROM dbo.EmailTemplate a WITH (NOLOCK)
 		LEFT JOIN (
 			SELECT IdEmailTemplate
@@ -109,7 +144,7 @@ IF EXISTS (
 				(
 					(
 						CreatedBy = ISNULL(@IdAgent, '')
-						OR IsShared = 'Y'
+						OR IsShared = 1
 						OR b.IdAppUser = @IdAppUser
 						)
 					AND IdAccountGroup = @IdAccountGroup
@@ -135,10 +170,12 @@ IF EXISTS (
 				,12
 				)
 			AND Active = 'Y'
-		ORDER BY NAME ASC
+			AND IdEmailTemplateGroup = ISNULL(@IdEmailTemplateGroup, IdEmailTemplateGroup)
+			AND (@SearchTerm IS NULL OR Name LIKE '%' + @SearchTerm + '%')
 	END
 	ELSE IF @IdEmailTemplateType = 20
 	BEGIN
+		INSERT INTO @Templates
 		SELECT a.IdEmailTemplate
 			,IdEmailTemplateType
 			,IdEmailTemplateGroup
@@ -161,13 +198,16 @@ IF EXISTS (
 				END
 			,ISNULL(useTemplateStudio, 'N') AS 'useTemplateStudio'
 			,CASE 
-				WHEN IsShared = 'Y'
+				WHEN IsShared = 1
 					THEN 0
-				WHEN IsShared = 'N'
+				WHEN IsShared = 0
 					AND b.IdAppUser IS NULL
 					THEN 1
 				ELSE 2
 				END AS 'ShareType'
+			,ROW_NUMBER() OVER (
+				ORDER BY DateModified DESC
+				) RowNumber
 		FROM dbo.EmailTemplate a WITH (NOLOCK)
 		LEFT JOIN (
 			SELECT IdEmailTemplate
@@ -186,7 +226,7 @@ IF EXISTS (
 				(
 					(
 						CreatedBy = ISNULL(@IdAgent, '')
-						OR IsShared = 'Y'
+						OR IsShared = 1
 						OR b.IdAppUser = @IdAppUser
 						) -- OR (CreatedBy = ISNULL(@IdAgent, CreatedBy) AND @IdAccountGroup=10 AND @IdAccount=948))
 					AND IdAccountGroup = @IdAccountGroup
@@ -197,7 +237,7 @@ IF EXISTS (
 							)
 						OR (
 							IdAccount = 0
-							AND IsShared = 'Y'
+							AND IsShared = 1
 							OR b.IdAppUser = @IdAppUser
 							)
 						)
@@ -207,7 +247,7 @@ IF EXISTS (
 					AND IdAccount = 0
 					)
 				OR (
-					IdEmailTemplateGroup = 200
+					IdEmailTemplateGroup = ISNULL(@IdEmailTemplateGroup, 200)
 					AND IdAccountGroup = 493
 					AND IdAccount = 495
 					AND @IdAccountGroup NOT IN (
@@ -227,10 +267,12 @@ IF EXISTS (
 					)
 				)
 			AND Active = 'Y'
-		ORDER BY DateModified DESC
+			AND IdEmailTemplateGroup = ISNULL(@IdEmailTemplateGroup, IdEmailTemplateGroup)
+			AND (@SearchTerm IS NULL OR Name LIKE '%' + @SearchTerm + '%')
 	END
 	ELSE
 	BEGIN
+		INSERT INTO @Templates
 		SELECT a.IdEmailTemplate
 			,IdEmailTemplateType
 			,IdEmailTemplateGroup
@@ -253,13 +295,16 @@ IF EXISTS (
 				END
 			,ISNULL(useTemplateStudio, 'N') AS 'useTemplateStudio'
 			,CASE 
-				WHEN IsShared = 'Y'
+				WHEN IsShared = 1
 					THEN 0
-				WHEN IsShared = 'N'
+				WHEN IsShared = 0
 					AND b.IdAppUser IS NULL
 					THEN 1
 				ELSE 2
 				END AS 'ShareType'
+			,ROW_NUMBER() OVER (
+				ORDER BY DateModified DESC
+				) RowNumber
 		FROM dbo.EmailTemplate a WITH (NOLOCK)
 		LEFT JOIN (
 			SELECT IdEmailTemplate
@@ -278,7 +323,7 @@ IF EXISTS (
 				(
 					(
 						CreatedBy = ISNULL(@IdAgent, '')
-						OR IsShared = 'Y'
+						OR IsShared = 1
 						OR b.IdAppUser = @IdAppUser
 						)
 					AND IdAccountGroup = @IdAccountGroup
@@ -288,7 +333,7 @@ IF EXISTS (
 						OR AccountHierarchy LIKE @AccountHierarchy + '%'
 						OR (
 							IdAccount = 0
-							AND IsShared = 'Y'
+							AND IsShared = 1
 							OR b.IdAppUser = @IdAppUser
 							)
 						)
@@ -305,8 +350,31 @@ IF EXISTS (
 				)
 			AND IdEmailTemplateType = @IdEmailTemplateType
 			AND Active = 'Y'
-		ORDER BY DateModified DESC
+			AND IdEmailTemplateGroup = ISNULL(@IdEmailTemplateGroup, IdEmailTemplateGroup)
+			AND (@SearchTerm IS NULL OR Name LIKE '%' + @SearchTerm + '%')
 	END
+
+	SELECT IdEmailTemplate
+		,IdEmailTemplateType
+		,IdEmailTemplateGroup
+		,NAME
+		,DefaultFrom
+		,DefaultCC
+		,DefaultBCC
+		,Subject
+		,Body
+		,DateModified
+		,IsShared
+		,PreviewImageUrl
+		,ShouldGeneratePreviewImage
+		,ListingSectionList
+		,AllowUpdate
+		,useTemplateStudio
+		,ShareType
+	FROM @Templates
+	WHERE RowNumber BETWEEN @RecordsFrom
+			AND @RecordsTo
+	ORDER BY RowNumber;
 END
 GO
 
@@ -314,4 +382,3 @@ GRANT EXEC
 	ON [dbo].usp_CRM_GetEmailTemplates
 	TO [crm]
 GO
-
