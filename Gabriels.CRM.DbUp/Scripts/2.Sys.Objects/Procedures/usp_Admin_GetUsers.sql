@@ -25,16 +25,26 @@ BEGIN
 		SET @IsManager = 1
 
 		INSERT INTO @LoginRoles (IdPermission)
-		SELECT IdPermission FROM [Permissions] WHERE [Key] IN('has-clearing-center-manager-behavior','has-clearing-center-consultant-behavior','has-city-realty-manager-behavior'
-			,'has-city-realty-consultant-behavior') 
+		SELECT IdPermission
+		FROM [Permissions]
+		WHERE [Key] IN (
+				'has-clearing-center-manager-behavior'
+				,'has-clearing-center-consultant-behavior'
+				,'has-city-realty-manager-behavior'
+				,'has-city-realty-consultant-behavior'
+				)
 	END
 	ELSE IF (dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'has-city-realty-manager-behavior') = 1)
 	BEGIN
 		SET @IsManager = 1
 
 		INSERT INTO @LoginRoles (IdPermission)
-		SELECT IdPermission FROM [Permissions] WHERE [Key] IN('has-city-realty-manager-behavior',
-			'has-city-realty-consultant-behavior')
+		SELECT IdPermission
+		FROM [Permissions]
+		WHERE [Key] IN (
+				'has-city-realty-manager-behavior'
+				,'has-city-realty-consultant-behavior'
+				)
 	END
 
 	SELECT @ViewNonTeamUsers = dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'view-non-team-users')
@@ -72,9 +82,12 @@ BEGIN
 	INNER JOIN AppUser_Contexts AUC WITH (NOLOCK) ON AUC.IdAppUser = AU.IdAppUser
 	INNER JOIN Cache_ParentAccounts CP WITH (NOLOCK) ON AUC.IdAccount = CP.IdAccount
 		AND AUC.IdAccountGroup = CP.IdAccountGroup
-	LEFT JOIN AppUser_Context_Roles ACR WITH(NOLOCK)  ON ACR.IdAppUserContext = AUC.IdAppUserContext AND @IsManager = 1	
-	LEFT JOIN RolePermissions RP WITH(NOLOCK) ON ACR.IdRole = RP.IdRole AND @IsManager = 1
-	LEFT JOIN @LoginRoles L ON L.IdPermission = RP.IdPermission AND @IsManager = 1
+	LEFT JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON ACR.IdAppUserContext = AUC.IdAppUserContext
+		AND @IsManager = 1
+	LEFT JOIN RolePermissions RP WITH (NOLOCK) ON ACR.IdRole = RP.IdRole
+		AND @IsManager = 1
+	LEFT JOIN @LoginRoles L ON L.IdPermission = RP.IdPermission
+		AND @IsManager = 1
 	WHERE AU.Active = 'Y'
 		AND (
 			CP.IdWebsite = @IdWebsite
