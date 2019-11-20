@@ -506,7 +506,8 @@ BEGIN
 						,country
 					FROM @ContactAddresses
 
-					DECLARE @RelationName VARCHAR(32)
+					DECLARE @RelationshipFirstName VARCHAR(32)
+						,@RelationshipLastName VARCHAR(32)
 						,@IdContactRelationshipType INT
 						,@RelationBirthday DATE = NULL
 						,@RelationNotes VARCHAR(max) = NULL
@@ -519,7 +520,8 @@ BEGIN
 
 					WHILE @RelationMin <= @RelationMax
 					BEGIN
-						SELECT @RelationName = ISNULL(FirstName,'')+' '+ISNULL(LastName,'')
+						SELECT @RelationshipFirstName = FirstName
+							,@RelationshipLastName = LastName
 							,@IdContactRelationshipType = idcontactrelationshiptype
 							,@RelationBirthday = birthday
 							,@RelationNotes = notes
@@ -527,7 +529,8 @@ BEGIN
 						WHERE idcontactfamilymember = @RelationMin
 
 						EXEC [Usp_addcontactfamilymember] @IdContact = @IdContact
-							,@Name = @RelationName
+							,@FirstName = @RelationshipFirstName
+							,@LastName = @RelationshipLastName
 							,@IdContactRelationshipType = @IdContactRelationshipType
 							,@Birthday = @RelationBirthday
 							,@Notes = @RelationNotes

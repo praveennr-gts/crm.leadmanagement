@@ -10,7 +10,8 @@ GO
 
 CREATE Procedure [dbo].[usp_UpdateContactFamilyMember]
 @IdContactFamilyMember INT,
-@Name Varchar(32),
+@FirstName Varchar(32),
+@LastName Varchar(32),
 @IdContactRelationshipType INT,
 @Birthday Date=NULL,
 @Notes Varchar(max)=NULL
@@ -24,11 +25,12 @@ Begin Try
 
 Declare @ExistingBirthday Date,@ExistingMemberName Varchar(32),@IdContact INT,@IdLead INT,@ContactName Varchar(32)
 
-Select @ExistingBirthday=Birthday,@ExistingMemberName=Name,@IdContact=IdContact 
+Select @ExistingBirthday=Birthday,@ExistingMemberName=ISNULL(FirstName,'')+' '+ISNULL(LastName,''),@IdContact=IdContact 
 From ContactFamilyMembers Where IdContactFamilyMember=@IdContactFamilyMember
 
 Update ContactFamilyMembers
-Set Name=IsNull(@Name,Name),
+Set FirstName=IsNull(@FirstName,FirstName),
+LastName=IsNull(@LastName,LastName),
 IdContactRelationshipType=@IdContactRelationshipType,
 Birthday=@Birthday,
 Notes=@Notes
@@ -102,7 +104,7 @@ SELECT @EndDate=CONVERT(DATETIME,convert(varchar,@CurrentYear)+'-'+convert(varch
 END
 
 
-SET @CalendarTitle=@ContactName+'-'+@Name+' '+'Family Member Birthday'
+SET @CalendarTitle=@ContactName+'-'+@FirstName+' '+@LastName+' '+'Family Member Birthday'
 
 
 EXEC usp_CRM_CreateCalendarEvent

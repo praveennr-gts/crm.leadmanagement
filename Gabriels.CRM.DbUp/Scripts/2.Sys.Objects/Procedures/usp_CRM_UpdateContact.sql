@@ -915,7 +915,9 @@ BEGIN
 			WHERE b.Action = 'update'
 
 			----Family
-			DECLARE @RelationName VARCHAR(32)
+			
+			DECLARE @RelationshipFirstName VARCHAR(32)
+				,@RelationshipLastName VARCHAR(32)
 				,@IdContactRelationshipType INT
 				,@RelationBirthday DATE = NULL
 				,@RelationNotes VARCHAR(Max) = NULL
@@ -929,7 +931,8 @@ BEGIN
 
 			WHILE @RelationMin <= @RelationMax
 			BEGIN
-				SELECT @RelationName = ISNULL(FirstName,'')+' '+ISNULL(LastName,'')
+				SELECT @RelationshipFirstName = FirstName
+					,@RelationshipLastName = LastName
 					,@IdContactRelationshipType = IdContactRelationshipType
 					,@RelationBirthday = Birthday
 					,@RelationNotes = Notes
@@ -939,7 +942,8 @@ BEGIN
 
 				IF @Action = 'add'
 					EXEC [usp_AddcontactFamilyMember] @IdContact = @IdContact
-						,@Name = @RelationName
+						,@FirstName = @RelationshipFirstName
+						,@LastName = @RelationshipLastName
 						,@IdContactRelationshipType = @IdContactRelationshipType
 						,@Birthday = @RelationBirthday
 						,@Notes = @RelationNotes
@@ -947,7 +951,8 @@ BEGIN
 					EXEC [usp_RemoveContactFamilyMember] @IdContactFamilyMember = @RelationMin
 				ELSE IF @Action = 'update'
 					EXEC [usp_UpdateContactFamilyMember] @IdContactFamilyMember = @RelationMin
-						,@Name = @RelationName
+						,@FirstName = @RelationshipFirstName
+						,@LastName = @RelationshipLastName
 						,@IdContactRelationshipType = @IdContactRelationshipType
 						,@Birthday = @RelationBirthday
 						,@Notes = @RelationNotes

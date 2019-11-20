@@ -23,4 +23,23 @@ CREATE TYPE [dbo].[ContactFamilyMemberTVP] AS TABLE(
 )
 GO
 
+IF NOT EXISTS (
+		SELECT *
+		FROM INFORMATION_SCHEMA.COLUMNS
+		WHERE TABLE_NAME = 'ContactFamilyMembers'
+			AND COLUMN_NAME = 'FirstName'
+		)
+	ALTER TABLE ContactFamilyMembers ADD FirstName NVARCHAR(200)
+GO
+
+IF NOT EXISTS (
+		SELECT *
+		FROM INFORMATION_SCHEMA.COLUMNS
+		WHERE TABLE_NAME = 'ContactFamilyMembers'
+			AND COLUMN_NAME = 'LastName'
+		)
+	ALTER TABLE ContactFamilyMembers ADD LastName NVARCHAR(200)
+	
+GO
+
 
