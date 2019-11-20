@@ -153,6 +153,8 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Account\IWelcomeCardsBL.cs" />
+    <Compile Include="Account\WelcomeCardsBL.cs" />
     <Compile Include="Account\AdminToolSSOBL.cs" />
     <Compile Include="Account\IAdminToolSSOBL.cs" />
     <Compile Include="Campaign\CampaignBL.cs" />
