@@ -11,8 +11,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 		private readonly IApplicationUserProvider _applicationUserProvider;
 
-		public const string XcelerateSectionListings = "realestate.listings";
-		public const string XcelerateSectionPawTemplates = "paw.templates";
+		public const string VelocitySectionListings = "realestate.listings";
+		public const string VelocitySectionPawTemplates = "paw.templates";
 
 		public AdminToolSSOBL(IAdminToolSSODAL adminToolSSODAL, IApplicationUserProvider applicationUserProvider)
 		{
@@ -24,27 +24,44 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var queryString = $"provider=xcelerate&action=getToken&section={XcelerateSectionListings}&username={user.Email}&idAccount={(user.IdAccount == 0 ? 1 : user.IdAccount)}&idAccountGroup={user.IdAccountGroup}&idWebsite={user.Website.ClientIdWebsite}";
+			var queryString = $"provider=velocity&" +
+							$"action=getToken&" +
+							$"section={VelocitySectionListings}&" +
+							$"username={user.Email}&" +
+							$"idAccount={(user.IdAccount == 0 ? 1 : user.IdAccount)}&" +
+							$"idAccountGroup={user.IdAccountGroup}&" +
+							$"idWebsite={user.Website.ClientIdWebsite}";
 
 			var url = $"http://{adminV4SSOUrl}/SSOProvider.ashx?{queryString}";
 
 			var tokenInfo = await _adminToolSSODAL.GetTokenInfo(url);
 
-			return $"{tokenInfo.BaseUrl}/realestate-listings?&SSO=true&SSOProvider=xcelerate&SSOToken={tokenInfo.Token}";
+			return $"{tokenInfo.BaseUrl}/realestate-listings?" +
+				$"SSO=true&" +
+				$"SSOProvider=velocity&" +
+				$"SSOToken={tokenInfo.Token}";
 		}
 
 		public async Task<string> GetSSORedirectUrlForHomepageCarouselAsync(string adminV4SSOUrl)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var queryString = $"provider=xcelerate&action=getToken&section={XcelerateSectionPawTemplates}&username={user.Email}&email={user.Email}&idAgent={user.IdUser}&idWebsite={user.Website.ClientIdWebsite}";
+			var queryString = $"provider=velocity&" +
+							$"action=getToken&" +
+							$"section={VelocitySectionPawTemplates}&" +
+							$"username={user.Email}&" +
+							$"email={user.Email}&" +
+							$"idAgent={user.IdUser}&" +
+							$"idWebsite={user.Website.ClientIdWebsite}";
 
 			var url = $"http://{adminV4SSOUrl}/SSOProvider.ashx?{queryString}";
 
 			var tokenInfo = await _adminToolSSODAL.GetTokenInfo(url);
 
-			return $"{tokenInfo.BaseUrl}/paw-manage-homepage-carousel?&SSO=true&SSOProvider=xcelerate&SSOToken={tokenInfo.Token}";
+			return $"{tokenInfo.BaseUrl}/paw-manage-homepage-carousel?" +
+				$"SSO=true&" +
+				$"SSOProvider=velocity&" +
+				$"SSOToken={tokenInfo.Token}";
 		}
-
 	}
 }

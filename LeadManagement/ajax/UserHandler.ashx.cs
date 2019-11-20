@@ -27,9 +27,11 @@ namespace LeadManagement.ajax
 		private const string GetRegions = "GetRegions";
 		private const string GetSSORedirectUrlForRealestateListings = "GetSSORedirectUrlForRealestateListings";
 		private const string GetSSORedirectUrlForHomepageCarousel = "GetSSORedirectUrlForHomepageCarousel";
-		
+		private const string SendWelcomeCard = "SendWelcomeCard";
+
 		public IAccountBL AccountBL { get; set; }
 		public IAdminToolSSOBL AdminToolSSOBL { get; set; }
+		public IWelcomeCardsBL WelcomeCardsBL { get; set; }
 
 		public override async Task<ProcessActionResult> GetActionResult(string action)
 		{
@@ -218,6 +220,15 @@ namespace LeadManagement.ajax
 						{
 							Status = true,
 							Data = new { ssoredirecturl = url }
+						};
+					}
+				case SendWelcomeCard:
+					{
+						await WelcomeCardsBL.SendWelcomeCardAsync(LeadManagementHelper.AdminV4SSOUrl, ActionParameters.GetString("imageUrl"));
+
+						return new ProcessActionResult
+						{
+							Status = true,
 						};
 					}
 				default:

@@ -155,6 +155,8 @@
     <Compile Include="Utilities\HelperMethods.cs" />
     <Compile Include="Utilities\SignedXmlValidator.cs" />
     <Compile Include="Utilities\StringFormatters.cs" />
+    <Compile Include="Web\IWebRequestor.cs" />
+    <Compile Include="Web\WebRequestor.cs" />
   </ItemGroup>
   <ItemGroup />
   <ItemGroup>
