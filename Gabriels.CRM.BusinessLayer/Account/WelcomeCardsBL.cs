@@ -43,7 +43,6 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			await _webRequestor.GetWithNoResultAsync($"{tokenInfo.BaseUrl}/imageuploader.ashx?" +
 																			$"SSOToken={tokenInfo.Token}&" +
 																			$"imageUrl={HttpUtility.UrlEncode(imageUrl)}&" +
-																			$"name=welcomecard&" +
 																			$"path={VelocitySectionWelcomeCards}");
 		}
 	}
