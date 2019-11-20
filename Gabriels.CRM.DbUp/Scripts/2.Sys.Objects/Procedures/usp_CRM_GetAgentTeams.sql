@@ -33,6 +33,7 @@ BEGIN
 				THEN IdRecord
 			ELSE NULL
 			END
+		,@IdWebsite = cp.IdWebsite
 	FROM AppUser a WITH (NOLOCK)
 	INNER JOIN Cache_ParentAccounts CP WITH (NOLOCK) ON a.IdAccount = CP.IdAccount
 		AND a.IdAccountGroup = CP.IdAccountGroup
@@ -62,6 +63,8 @@ BEGIN
 		AND t.Active = 'Y'
 	ORDER BY t.[Name]
 END
+
+
 GO
 
 GRANT EXEC
