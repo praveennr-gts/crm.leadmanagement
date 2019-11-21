@@ -800,7 +800,7 @@ BEGIN
 
 		INSERT INTO Admin_Internal_AccountWebsiteLink
 		SELECT *
-		FROM [$DEEndecaServer$].[$DEEndecaDBName$].dbo.Admin_Internal_AccountWebsiteLink
+		FROM [10.80.0.124].[RE_Independent_Brokers_G2].dbo.Admin_Internal_AccountWebsiteLink
 
 		UPDATE a
 		SET a.AccountHierarchy = STUFF((
@@ -808,7 +808,7 @@ BEGIN
 					FROM dbo.[udfEndeca_GetParentAccounts](a.IdAccountGroup, a.IdAccount)
 					ORDER BY [LEVEL] DESC
 					FOR XML PATH('')
-					), 1, 1, '') + '/'
+					), 1, 1, '') 
 		FROM Cache_ParentAccounts a
 
 		UPDATE Cache_ParentAccounts
@@ -823,7 +823,7 @@ BEGIN
 				)
 
 		UPDATE Cache_ParentAccounts
-		SET IdWebsite = 526,ClientIdWebsite = 526
+		SET IdWebsite = 526,ClientIdWebSite=526
 		WHERE IdAccountGroup = 526
 
 		TRUNCATE TABLE Cache_Websites_AccountHierarchy
@@ -1033,6 +1033,7 @@ BEGIN
 	FROM CRM_Listings.dbo.Refresh_Log
 	WHERE DATEDIFF(dd, LogDateTime, GETDATE()) > 30
 END
+
 GO
 
 GRANT EXEC
