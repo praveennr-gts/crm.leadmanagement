@@ -23,7 +23,7 @@ BEGIN
 				SET @EndDate = DATEADD(D, 1, @StartDate)
 			END
 
-		DECLARE @IdWebsite INT, @IdWebsite_Status INT,
+		DECLARE @IdWebsite INT, @IdWebsite_Status INT=0,
 				@AccountHierarchy NVARCHAR(200)
 
 		--------------------------------------------------------------------------------------
@@ -42,6 +42,9 @@ BEGIN
 		Select @AccountHierarchy = AccountHierarchy
 			From AppUser WITH(NOLOCK)
 		Where IdAppUser=@IdUser
+		
+		IF EXISTS(SELECT TOP 1 1 FROM Configuration_ContactStatus WHERE IdWebsite=@IdWebsite)
+		SET @IdWebsite_Status=@IdWebsite
 
 		------------------------------------------------------------------------------------------------------
 		--- Final Results
