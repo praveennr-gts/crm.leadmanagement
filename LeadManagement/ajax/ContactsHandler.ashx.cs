@@ -24,9 +24,14 @@ namespace LeadManagement.ajax
 		private const string GetContactTagsForDrip = "GetContactTagsForDrip";
 		private const string GetShowingAgents = "GetShowingAgents";
 		private const string GetWidgetsStatsInfo = "GetWidgetsStats";
+		private const string BulkUpdateContactStatus = "BulkUpdateContactStatus";
+		private const string BulkUpdateContactTypes = "BulkUpdateContactTypes";
+		private const string BulkUpdateContactAgent = "BulkUpdateContactAgent";
 
 		public IContactsBL ContactsBL { get; set; }
-
+		public IContactStatusBulkHandlerBL ContactStatusBulkHandlerBL { get; set; }
+		public IContactTypesBulkHandlerBL ContactTypesBulkHandlerBL { get; set; }
+		public IContactAgentBulkHandlerBL ContactAgentBulkHandlerBL { get; set; }
 		public IContactSearcher ContactSearcher { get; set; }
 
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
@@ -205,6 +210,47 @@ namespace LeadManagement.ajax
 							{
 								widgetsStats = result
 							}
+						};
+
+					}
+
+				case BulkUpdateContactStatus:
+					{
+						var idContacts = (List<IntValue>)LeadManagementHelper.Deserialize(ActionParameters.GetString("idContacts", "[]"), typeof(List<IntValue>));
+						var idContactStatus = ActionParameters.GetInt("idContactStatus");
+
+						await ContactStatusBulkHandlerBL.BulkUpdateContactStatusAsync(idContacts, idContactStatus);
+
+						return new ProcessActionResult
+						{
+							Status = true
+						};
+
+					}
+				case BulkUpdateContactTypes:
+					{
+						var idContacts = (List<IntValue>)LeadManagementHelper.Deserialize(ActionParameters.GetString("idContacts", "[]"), typeof(List<IntValue>));
+						var contactTypes = (List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType>)LeadManagementHelper.Deserialize(ActionParameters.GetString("contactTypes", "[]"), typeof(List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType>));
+						
+						await ContactTypesBulkHandlerBL.BulkUpdateContactTypesAsync(idContacts, contactTypes);
+
+						return new ProcessActionResult
+						{
+							Status = true
+						};
+
+					}
+				case BulkUpdateContactAgent:
+					{
+
+						var idContacts = (List<IntValue>)LeadManagementHelper.Deserialize(ActionParameters.GetString("idContacts", "[]"), typeof(List<IntValue>));
+						var idAgent = ActionParameters.GetString("idAgent");
+
+						await ContactAgentBulkHandlerBL.BulkUpdateContactAgentAsync(idContacts, idAgent);
+
+						return new ProcessActionResult
+						{
+							Status = true
 						};
 
 					}

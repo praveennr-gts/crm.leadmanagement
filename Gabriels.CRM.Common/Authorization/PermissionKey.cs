@@ -282,5 +282,12 @@ namespace Gabriels.CRM.Common.Authorization
 		public const string HasClearingCenterManagerBehavior = "has-clearing-center-manager-behavior";
 		[JsonProperty]
 		public const string HasCityRealtyManagerBehavior = "has-city-realty-manager-behavior";
+		[JsonProperty]
+		public const string ReassignContactsAgents = "reassign-contacts-agent";
+		[JsonProperty]
+		public const string EditContactsTypes = "edit-contacts-types";
+		[JsonProperty]
+		public const string EditContactsStatus = "edit-contacts-status";
+
 	}
 }
