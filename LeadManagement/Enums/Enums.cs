@@ -259,7 +259,6 @@
 		ProcessPrintBrochurePayment,
 		CalculatePrintOrderAmount,
 		EnhanceListing,
-		GetUserAdminSSOLoginToken,
 		UpdatePrintOrderStatus,
 		UpdateDripEmailStatus,
 		DeleteTeam,

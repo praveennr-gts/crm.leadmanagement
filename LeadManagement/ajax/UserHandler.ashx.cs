@@ -24,11 +24,14 @@ namespace LeadManagement.ajax
 		private const string GetApplicationUsersByIds = "GetApplicationUsersByIds";
 		private const string IsValidExchangeServerAccount = "IsValidExchangeServerAccount";
 		private const string GetAgentsForReportFilter = "GetAgentsForReportFilter";
-
 		private const string GetRegions = "GetRegions";
-
+		private const string GetSSORedirectUrlForRealestateListings = "GetSSORedirectUrlForRealestateListings";
+		private const string GetSSORedirectUrlForHomepageCarousel = "GetSSORedirectUrlForHomepageCarousel";
+		private const string SendWelcomeCard = "SendWelcomeCard";
 
 		public IAccountBL AccountBL { get; set; }
+		public IAdminToolSSOBL AdminToolSSOBL { get; set; }
+		public IWelcomeCardsBL WelcomeCardsBL { get; set; }
 
 		public override async Task<ProcessActionResult> GetActionResult(string action)
 		{
@@ -137,7 +140,7 @@ namespace LeadManagement.ajax
 							Status = true,
 							Data = new
 							{
-								agents = result.Item1.Select(agent => new { Key = agent.IdAgent, Value = agent.AgentName, agent.IdAppUser, agent.IdAccountGroup, agent.IdAccount }).ToArray(),
+								agents = result.Item1.Select(agent => new { Key = agent.IdAgent, Value = agent.AgentName, agent.IdAppUser, agent.IdAccountGroup, agent.IdAccount, agent.AccountHierarchy }).ToArray(),
 								totalNoOfAgents = result.Item2
 							}
 						};
@@ -152,7 +155,7 @@ namespace LeadManagement.ajax
 							Status = true,
 							Data = new
 							{
-								agents = result.Item1.Select(agent => new { Key = agent.IdAgent, Value = agent.AgentName, agent.IdAppUser, agent.IdAccountGroup, agent.IdAccount }).ToArray(),
+								agents = result.Item1.Select(agent => new { Key = agent.IdAgent, Value = agent.AgentName, agent.IdAppUser, agent.IdAccountGroup, agent.IdAccount, agent.AccountHierarchy }).ToArray(),
 								totalNoOfAgents = result.Item2
 							}
 						};
@@ -197,6 +200,35 @@ namespace LeadManagement.ajax
 								regions = result
 							},
 							Status = true
+						};
+					}
+				case GetSSORedirectUrlForRealestateListings:
+					{
+						var url = await AdminToolSSOBL.GetSSORedirectUrlForRealestateListingsAsync(LeadManagementHelper.AdminV4SSOUrl);
+
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new { ssoredirecturl = url }
+						};
+					}
+				case GetSSORedirectUrlForHomepageCarousel:
+					{
+						var url = await AdminToolSSOBL.GetSSORedirectUrlForHomepageCarouselAsync(LeadManagementHelper.AdminV4SSOUrl);
+
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new { ssoredirecturl = url }
+						};
+					}
+				case SendWelcomeCard:
+					{
+						await WelcomeCardsBL.SendWelcomeCardAsync(LeadManagementHelper.AdminV4SSOUrl, ActionParameters.GetString("imageUrl"));
+
+						return new ProcessActionResult
+						{
+							Status = true,
 						};
 					}
 				default:

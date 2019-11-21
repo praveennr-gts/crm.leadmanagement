@@ -45,7 +45,7 @@ BEGIN
 				OR ISNULL(CallString, '') LIKE '595-l%'
 				OR ISNULL(CallString, '') LIKE '611-l%'
 				OR ISNULL(CallString, '') LIKE '612-l%'
-				THEN 'www.elliman.com/' + dbo.udf_CRM_GetListing_IdMLS(CallString)
+				THEN 'http://www.elliman.com/' + dbo.udf_CRM_GetListing_IdMLS(CallString)
 			ELSE dbo.udf_CRM_GetListingUrl_IdListing(CallString, 'url')
 			END AS SeoURL
 	FROM dbo.vw_Personalization_Saved_Searches_Listings
@@ -75,7 +75,7 @@ BEGIN
 				OR ISNULL(CAST(@IdWebsite AS VARCHAR) + '-l-' + IdListing, '') LIKE '595-l%'
 				OR ISNULL(CAST(@IdWebsite AS VARCHAR) + '-l-' + IdListing, '') LIKE '611-l%'
 				OR ISNULL(CAST(@IdWebsite AS VARCHAR) + '-l-' + IdListing, '') LIKE '612-l%'
-				THEN 'www.elliman.com/' + dbo.udf_CRM_GetListing_IdMLS(CAST(@IdWebsite AS VARCHAR) + '-l-' + IdListing)
+				THEN 'httt://www.elliman.com/' + dbo.udf_CRM_GetListing_IdMLS(CAST(@IdWebsite AS VARCHAR) + '-l-' + IdListing)
 			ELSE dbo.udf_CRM_GetListingUrl_IdListing(CAST(@IdWebsite AS VARCHAR) + '-l-' + IdListing, 'url')
 			END AS SeoURL
 	FROM dbo.Cache_MyPortfolio_ListingImpression a

@@ -15,22 +15,41 @@ BEGIN
 		,@IdAccount INT
 		,@IdAccountGroup INT
 		,@IsPrimaryAccount BIT = 0
-		,@ChildRole NVARCHAR(200) = NULL
+		,@IsManager BIT = 0
 		,@ViewNonTeamUsers BIT = 1
 		,@AccountHierarchy NVARCHAR(200)
+	DECLARE @LoginRoles TABLE (IdPermission INT)
 
-	SELECT @ChildRole = CASE 
-			WHEN dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'has-city-realty-manager-behavior') = 1
-				THEN 'City Realty Consultant'
-			ELSE CASE 
-					WHEN dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'has-clearing-center-manager-behavior') = 1
-						THEN 'Clearing Center Consultant'
-					END
-			END
+	IF (dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'has-clearing-center-manager-behavior') = 1)
+	BEGIN
+		SET @IsManager = 1
+
+		INSERT INTO @LoginRoles (IdPermission)
+		SELECT IdPermission
+		FROM [Permissions]
+		WHERE [Key] IN (
+				'has-clearing-center-manager-behavior'
+				,'has-clearing-center-consultant-behavior'
+				,'has-city-realty-manager-behavior'
+				,'has-city-realty-consultant-behavior'
+				)
+	END
+	ELSE IF (dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'has-city-realty-manager-behavior') = 1)
+	BEGIN
+		SET @IsManager = 1
+
+		INSERT INTO @LoginRoles (IdPermission)
+		SELECT IdPermission
+		FROM [Permissions]
+		WHERE [Key] IN (
+				'has-city-realty-manager-behavior'
+				,'has-city-realty-consultant-behavior'
+				)
+	END
 
 	SELECT @ViewNonTeamUsers = dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'view-non-team-users')
 
-	SELECT @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](AUC.IdAccountGroup,AUC.IdAccount)
+	SELECT @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](AUC.IdAccountGroup, AUC.IdAccount)
 		,@IdAccountGroup = AUC.IdAccountGroup
 		,@IdWebsite = CP.ClientIdWebsite
 		,@AccountHierarchy = CP.AccountHierarchy
@@ -47,7 +66,6 @@ BEGIN
 	BEGIN
 		SET @IsPrimaryAccount = 1
 	END
-	
 
 	SELECT DISTINCT AU.IdAppUser
 		,AU.Email
@@ -64,10 +82,12 @@ BEGIN
 	INNER JOIN AppUser_Contexts AUC WITH (NOLOCK) ON AUC.IdAppUser = AU.IdAppUser
 	INNER JOIN Cache_ParentAccounts CP WITH (NOLOCK) ON AUC.IdAccount = CP.IdAccount
 		AND AUC.IdAccountGroup = CP.IdAccountGroup
-	LEFT JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AUC.IdAppUserContext = ACR.IdAppUserContext
-	LEFT JOIN Roles R WITH (NOLOCK) ON ACR.IdRole = R.IdRole
-		AND R.IdWebsite = @IdWebsite
-		AND R.RoleName = @ChildRole
+	LEFT JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON ACR.IdAppUserContext = AUC.IdAppUserContext
+		AND @IsManager = 1
+	LEFT JOIN RolePermissions RP WITH (NOLOCK) ON ACR.IdRole = RP.IdRole
+		AND @IsManager = 1
+	LEFT JOIN @LoginRoles L ON L.IdPermission = RP.IdPermission
+		AND @IsManager = 1
 	WHERE AU.Active = 'Y'
 		AND (
 			CP.IdWebsite = @IdWebsite
@@ -78,12 +98,12 @@ BEGIN
 					)
 				OR @IdAccount = 0
 				OR [dbo].[udf_CRM_GetPrimaryAccount](AUC.IdAccountGroup, AUC.IdAccount) = @IdAccount
-				OR AU.AccountHierarchy LIKE @AccountHierarchy+'%'
+				OR AU.AccountHierarchy LIKE @AccountHierarchy + '%'
 				)
 			)
 		AND (
-			@ChildRole IS NULL
-			OR R.IdRole IS NOT NULL
+			@IsManager = 0
+			OR L.IdPermission IS NOT NULL
 			)
 	---To return Not Registered users
 	
@@ -113,12 +133,11 @@ BEGIN
 					)
 				OR @IdAccount = 0
 				OR CA.IdAccount = @IdAccount
-				OR CA.AccountHierarchy LIKE @AccountHierarchy+'%'
+				OR CA.AccountHierarchy LIKE @AccountHierarchy + '%'
 				)
 			)
-		AND @ChildRole IS NULL
+		AND @IsManager = 0
 END
-
 GO
 
 GRANT EXEC

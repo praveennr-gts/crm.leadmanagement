@@ -171,7 +171,7 @@ namespace Gabriels.CRM.Common.Authorization
 		[JsonProperty]
 		public const string ViewTeams = "view-teams";
 		[JsonProperty]
-		public const string ViewTeamsUsers = "view-teams-users";
+		public const string ViewTeamUsers = "view-team-users";
 		[JsonProperty]
 		public const string ViewIncomingSpreadsheet = "view-incoming-spreadsheet";
 		[JsonProperty]

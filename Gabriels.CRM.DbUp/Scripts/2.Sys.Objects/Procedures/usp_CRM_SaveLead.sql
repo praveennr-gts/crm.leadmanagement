@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_CRM_SaveLead') IS NOT NULL
 	DROP PROCEDURE usp_CRM_SaveLead
 GO
 
-CREATE  PROCEDURE [dbo].[usp_CRM_SaveLead] @IdWebsite INT
+CREATE PROCEDURE [dbo].[usp_CRM_SaveLead] @IdWebsite INT
 	,@IdAccount INT
 	,@Name NVARCHAR(100)
 	,@Email NVARCHAR(150)
@@ -509,8 +509,9 @@ BEGIN
 		-----Peace SIR Zillow (ZTC) routing	
 		SELECT @IdChannel = IdChannel
 		FROM Configuration_Channel
-		WHERE [Name] = @Channel OR [Name]='All'
-		Order By IdChannel desc
+		WHERE [Name] = @Channel
+			OR [Name] = 'All'
+		ORDER BY IdChannel DESC
 
 		SELECT @ContactIdAgent = ISNULL(ProcessingIdAgent, @ContactIdAgent)
 			,@PrimaryAccount = ISNULL(IdAccountPrimary, @PrimaryAccount)
@@ -736,33 +737,9 @@ BEGIN
 						THEN 1
 					ELSE 0
 					END
-			SET @FlagAgentCheck = CASE 
-					WHEN @IdAccountGroup = 10
-						AND @PrimaryAccount IN (
-							83246
-							,2188
-							,684
-							,948
-							,905
-							)
-						OR (
-							@IdAccountGroup = 10
-							AND @PrimaryAccount IN (
-								601
-								,874
-								)
-							AND @RecordType = 2
-							)
-						OR @IdAccountGroup IN (
-							533
-							,546
-							,279
-							,562
-							)
-						OR @AgentWebsiteInquiry = 'Y'
-						THEN 1
-					ELSE 0
-					END
+
+		IF EXISTS(Select Top 1 1 From Configuration_LeadMapping Where Idwebsite=@IdWebsite and AgentCheck=1) OR @AgentWebsiteInquiry = 'Y'
+		SET @FlagAgentCheck=1
 
 			SELECT @IdLead = IdLead
 			FROM dbo.Lead a --WITH(NOLOCK)
@@ -772,7 +749,7 @@ BEGIN
 				AND cee.[Primary] = 1
 			WHERE (
 					ct.IdAccount = @PrimaryAccount
-					OR @IdAccount = 0								
+					OR @IdAccount = 0
 					) -- Add master login deduplication check
 				AND ct.IdAccountGroup = @IdAccountGroup
 				AND ISNULL(cee.Email, '') = ISNULL(@Email, '')
@@ -1064,7 +1041,7 @@ BEGIN
 			INSERT INTO dbo.Lead (
 				IdWebsite
 				,IdContact
-				,IdUser				
+				,IdUser
 				,IdLeadType
 				,LeadFlag
 				)
@@ -1781,7 +1758,6 @@ BEGIN
 		--			@DateCreated = @DateCreated
 		--	END
 END
-
 GO
 
 GRANT EXEC
