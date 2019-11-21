@@ -15,7 +15,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 		private readonly IApplicationUserProvider _applicationUserProvider;
 
-		public const string VelocitySectionWelcomeCards = "welcome-cards";
+		private const string VelocityUserAgent = "Velocity";
 
 		public WelcomeCardsBL(IAdminToolSSODAL adminToolSSODAL, IApplicationUserProvider applicationUserProvider, IWebRequestor webRequestor)
 		{
@@ -30,7 +30,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 			var queryString = $"provider=velocity&" +
 							$"action=getToken&" +
-							$"section={VelocitySectionWelcomeCards}&" +
+							$"section=paw.templates&" +
 							$"username={user.Email}&" +
 							$"email={user.Email}&" +
 							$"idAgent={user.IdUser}&" +
@@ -40,10 +40,10 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 			var tokenInfo = await _adminToolSSODAL.GetTokenInfo(url);
 
-			await _webRequestor.GetWithNoResultAsync($"{tokenInfo.BaseUrl}/imageuploader.ashx?" +
+			await _webRequestor.GetWithNoResultAsync($"http:{tokenInfo.BaseUrl}/imageuploader.ashx?" +
 																			$"SSOToken={tokenInfo.Token}&" +
 																			$"imageUrl={HttpUtility.UrlEncode(imageUrl)}&" +
-																			$"path={VelocitySectionWelcomeCards}");
+																			$"path=welcome cards", VelocityUserAgent);
 		}
 	}
 }
