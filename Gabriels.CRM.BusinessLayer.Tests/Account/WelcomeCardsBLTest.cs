@@ -30,7 +30,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 
 			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(() => new ApplicationUser { Website = new Website() });
 
-			webRequestor.Setup(requestor => requestor.GetWithNoResultAsync(It.IsAny<string>())).Returns(Task.FromResult<object>(null));
+			webRequestor.Setup(requestor => requestor.GetWithNoResultAsync(It.IsAny<string>(), It.IsAny<string>())).Returns(Task.FromResult<object>(null));
 
 			var welcomeCardsBL = new WelcomeCardsBL(adminToolSSODAL.Object, appUserProvider.Object, webRequestor.Object);
 

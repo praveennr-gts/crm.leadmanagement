@@ -11,9 +11,6 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 		private readonly IApplicationUserProvider _applicationUserProvider;
 
-		public const string VelocitySectionListings = "realestate.listings";
-		public const string VelocitySectionPawTemplates = "paw.templates";
-
 		public AdminToolSSOBL(IAdminToolSSODAL adminToolSSODAL, IApplicationUserProvider applicationUserProvider)
 		{
 			_adminToolSSODAL = adminToolSSODAL;
@@ -26,7 +23,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 			var queryString = $"provider=velocity&" +
 							$"action=getToken&" +
-							$"section={VelocitySectionListings}&" +
+							$"section=realestate.listings&" +
 							$"username={user.Email}&" +
 							$"idAccount={(user.IdAccount == 0 ? 1 : user.IdAccount)}&" +
 							$"idAccountGroup={user.IdAccountGroup}&" +
@@ -36,7 +33,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 			var tokenInfo = await _adminToolSSODAL.GetTokenInfo(url);
 
-			return $"{tokenInfo.BaseUrl}/realestate-listings?" +
+			return $"{tokenInfo.BaseUrl}/realestate-listings?&" +
 				$"SSO=true&" +
 				$"SSOProvider=velocity&" +
 				$"SSOToken={tokenInfo.Token}";
@@ -48,7 +45,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 			var queryString = $"provider=velocity&" +
 							$"action=getToken&" +
-							$"section={VelocitySectionPawTemplates}&" +
+							$"section=paw.templates&" +
 							$"username={user.Email}&" +
 							$"email={user.Email}&" +
 							$"idAgent={user.IdUser}&" +
@@ -58,7 +55,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 			var tokenInfo = await _adminToolSSODAL.GetTokenInfo(url);
 
-			return $"{tokenInfo.BaseUrl}/paw-manage-homepage-carousel?" +
+			return $"{tokenInfo.BaseUrl}/paw-manage-homepage-carousel?&" +
 				$"SSO=true&" +
 				$"SSOProvider=velocity&" +
 				$"SSOToken={tokenInfo.Token}";

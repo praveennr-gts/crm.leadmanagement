@@ -8,9 +8,7 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 	class AdminToolSSODAL : IAdminToolSSODAL
 	{
 		private IWebRequestor _webRequestor;
-
 		private const string VelocityUserAgent = "Velocity";
-
 		public AdminToolSSODAL(IWebRequestor webRequestor)
 		{
 			_webRequestor = webRequestor;

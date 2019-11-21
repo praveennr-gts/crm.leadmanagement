@@ -6,10 +6,15 @@ namespace Gabriels.CRM.Common.Web
 	public class WebRequestor : IWebRequestor
 	{
 		private const string GetMethod = "GET";
-		public async Task GetWithNoResultAsync(string url)
+		public async Task GetWithNoResultAsync(string url, string userAgent)
 		{
 			
 			var request = (HttpWebRequest)WebRequest.Create(url);
+
+			if (!string.IsNullOrEmpty(userAgent))
+			{
+				request.UserAgent = userAgent;
+			}
 
 			request.Method = GetMethod;
 
@@ -22,7 +27,7 @@ namespace Gabriels.CRM.Common.Web
 
 			if (!string.IsNullOrEmpty(userAgent))
 			{
-				request.UserAgent = "Xcelerate";
+				request.UserAgent = userAgent;
 			}
 			if (timeout != null)
 			{
