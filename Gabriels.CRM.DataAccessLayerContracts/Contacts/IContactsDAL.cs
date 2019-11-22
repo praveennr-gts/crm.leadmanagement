@@ -37,7 +37,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 			int? recordsTo = null);
 
 		Task<Tuple<IEnumerable<ContactESInfo>, int>> SearchContactsAsync(
-		bool enableAgentContactGroup,
 		int idAppUser,
 		string accountHierarchy,
 		string idAgent,
