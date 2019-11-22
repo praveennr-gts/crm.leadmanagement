@@ -1595,7 +1595,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 				.Setup(
 					getter => 
 						getter.GetAsync(It.IsAny<IEnumerable<int>>(), It.IsAny<DateTime?>(), It.IsAny<SellerESInfo>()))
-				.Returns(Task.FromResult<IDictionary<string, long?>>(new Dictionary<string, long?>()));
+				.Returns(Task.FromResult<IDictionary<string, int>>(new Dictionary<string, int>()));
 
 			contactsByContactIdsResultGetter
 				.Setup(
