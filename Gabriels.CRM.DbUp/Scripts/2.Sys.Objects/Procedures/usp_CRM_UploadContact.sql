@@ -262,6 +262,7 @@ BEGIN
 				ISNULL(PrimaryEmail, '') = ''
 				OR CE.IdContact IS NOT NULL
 				)
+			AND CC.Active = 1
 
 		INSERT INTO Contact (
 			IdParentContact
