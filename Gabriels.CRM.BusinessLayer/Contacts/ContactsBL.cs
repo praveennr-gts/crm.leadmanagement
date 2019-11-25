@@ -167,7 +167,20 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			await ProcessCityRegionId(contact);
 
-			var contactInfo = Mapper.Map<ContactInfo>(contact);
+			if (contact.Emails == null || contact.Emails.Count == 0 || (contact.Emails.Count == 1 && string.IsNullOrEmpty(contact.Emails[0].Email)))
+			{
+				var emailList = new List<ContactEmail>();
+				emailList.Add(new ContactEmail
+				{
+					Action = "add",
+					Email = string.Empty,
+					Primary = true
+				});
+
+				contact.Emails = emailList;
+			}
+
+			var contactInfo = Mapper.Map<ContactInfo>(contact);			
 
 			//using (var transaction = new TransactionScope(TransactionScopeAsyncFlowOption.Enabled))
 			//{
@@ -242,6 +255,19 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			contact.LastActive = _timeZoneBL.ConvertToServerTimeZone(_timeZoneBL.ConvertStringToDateTime(DateTime.Now.ToString()), user.UTCOffsetMinutes).ToString();
 
 			await ProcessCityRegionId(contact);
+
+			if (contact.Emails == null || contact.Emails.Count == 0 || (contact.Emails.Count == 1 && string.IsNullOrEmpty(contact.Emails[0].Email)))
+			{
+				var emailList = new List<ContactEmail>();
+				emailList.Add(new ContactEmail
+				{
+					Action = "update",
+					Email = string.Empty,
+					Primary = true
+				});
+
+				contact.Emails = emailList;
+			}
 
 			var contactInfo = Mapper.Map<ContactInfo>(contact);
 
