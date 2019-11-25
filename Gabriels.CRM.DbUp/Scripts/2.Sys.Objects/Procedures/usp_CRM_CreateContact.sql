@@ -1,3 +1,4 @@
+
 SET ANSI_NULLS ON
 GO
 
@@ -505,7 +506,8 @@ BEGIN
 						,country
 					FROM @ContactAddresses
 
-					DECLARE @RelationName VARCHAR(32)
+					DECLARE @RelationshipFirstName VARCHAR(32)
+						,@RelationshipLastName VARCHAR(32)
 						,@IdContactRelationshipType INT
 						,@RelationBirthday DATE = NULL
 						,@RelationNotes VARCHAR(max) = NULL
@@ -518,7 +520,8 @@ BEGIN
 
 					WHILE @RelationMin <= @RelationMax
 					BEGIN
-						SELECT @RelationName = NAME
+						SELECT @RelationshipFirstName = FirstName
+							,@RelationshipLastName = LastName
 							,@IdContactRelationshipType = idcontactrelationshiptype
 							,@RelationBirthday = birthday
 							,@RelationNotes = notes
@@ -526,7 +529,8 @@ BEGIN
 						WHERE idcontactfamilymember = @RelationMin
 
 						EXEC [Usp_addcontactfamilymember] @IdContact = @IdContact
-							,@Name = @RelationName
+							,@FirstName = @RelationshipFirstName
+							,@LastName = @RelationshipLastName
 							,@IdContactRelationshipType = @IdContactRelationshipType
 							,@Birthday = @RelationBirthday
 							,@Notes = @RelationNotes
@@ -1197,9 +1201,11 @@ BEGIN
 		SELECT - 1 AS Result;
 	END CATCH
 END
-
 GO
+
 
 GRANT EXEC
 	ON [dbo].usp_CRM_CreateContact
 	TO [crm]
+
+
