@@ -68,11 +68,11 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			{
 				var idagent = kvp.Key.Split('/').Last();
 
-				var agent = appUserLookup.FirstOrDefault(rec => rec.IdRecord == idagent) ?? null;
+				var agent = appUserLookup.FirstOrDefault(rec => string.Equals(rec.IdRecord, idagent, StringComparison.CurrentCultureIgnoreCase)) ?? null;
 
 				if (agent == null) continue;
 
-				int numberOfNewLeads = newLeadsresult.FirstOrDefault(r => r.Key == idagent).Value;
+				int numberOfNewLeads = newLeadsresult.FirstOrDefault(r => string.Equals(r.Key, idagent, StringComparison.CurrentCultureIgnoreCase)).Value;
 
 				agentMatchingResidentialBuyersResult.Add(new AgentMatchingResidentialBuyers
 				{
