@@ -367,7 +367,7 @@ namespace LeadManagement.Includes.ajax
 								var contact = (Gabriels.CRM.BusinessLayer.Entities.Contacts.Contact)LeadManagementHelper.Deserialize(contactData, typeof(Gabriels.CRM.BusinessLayer.Entities.Contacts.Contact));
 
 								//we can switch here to call processAddLead if one of the contact types selected is lead? if so, can we pass lead in the parameters? 
-								if (contact == null || contact.Emails == null || contact.Emails.Count == 0 || !contact.Emails.Exists(m => !String.IsNullOrEmpty(m.Email) && m.Primary))
+								if (contact == null)
 								{
 									actionResult.Message = "Invalid Contact";
 									returnValue = LeadManagementHelper.Serialize(actionResult);
