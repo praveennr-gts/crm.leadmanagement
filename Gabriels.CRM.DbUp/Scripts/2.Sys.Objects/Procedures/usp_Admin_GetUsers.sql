@@ -90,7 +90,7 @@ BEGIN
 		AND @IsManager = 1
 	WHERE AU.Active = 'Y'
 		AND (
-			CP.IdWebsite = @IdWebsite
+			(CP.IdWebsite = @IdWebsite OR CP.ClientIdWebsite = @IdWebsite)
 			AND (
 				(
 					@IsPrimaryAccount = 1
@@ -138,6 +138,7 @@ BEGIN
 			)
 		AND @IsManager = 0
 END
+
 GO
 
 GRANT EXEC
