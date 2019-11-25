@@ -125,7 +125,6 @@
     <Compile Include="ComingSoonPropertyWebsite\ComingSoonPropertyWebsiteBLTest.cs" />
     <Compile Include="Contacts\FamilyMemberToContactConverterTest.cs" />
     <Compile Include="Contacts\ContactSearcherTest.cs" />
-    <Compile Include="Contacts\ContactSearcherTest.cs" />
     <Compile Include="Contacts\ContactStatusBulkHandlerBLTest.cs" />
     <Compile Include="Contacts\ContactTypesBulkHandlerBLTest.cs" />
     <Compile Include="Contacts\ContactValidatorBLTest.cs" />
