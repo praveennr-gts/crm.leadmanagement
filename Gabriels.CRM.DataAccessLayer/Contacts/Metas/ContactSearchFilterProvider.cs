@@ -103,11 +103,6 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 				}
 			}
 
-			if (!allowAccessBrokerContacts && !string.IsNullOrEmpty(idAgent))
-			{
-				result = result && agentFilter;
-			}
-
 			return result;
 		}
 
