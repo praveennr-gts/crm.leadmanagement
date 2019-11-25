@@ -19,10 +19,12 @@ BEGIN
 		,@IdAccount INT
 		,@IdAccountGroup INT
 		,@IdAgent VARCHAR(30)
+		,@AccountHierarchy VARCHAR(200)
 
 	SELECT @IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
 		,@IdAccountGroup = IdAccountGroup
 		,@IdAgent = IdRecord
+		,@AccountHierarchy = AccountHierarchy
 	FROM AppUser
 	WHERE IdAppUser = @IdAppUser
 
@@ -38,7 +40,7 @@ BEGIN
 	INNER JOIN lead g ON a.idcontact = g.IdContact
 	LEFT JOIN LeadRecordAssociation f ON g.IdLead = f.IdLead
 	WHERE a.IdAccountGroup = @IdAccountGroup
-		AND a.IdAccount = @IdAccount
+		AND (a.IdAccount = @IdAccount OR a.AccountHierarchy LIKE @AccountHierarchy + '%')
 		AND a.Active = 1
 		AND a.IdAgent = @IdAgent		
 		AND 1 = CASE 
