@@ -36,6 +36,7 @@ namespace LeadManagement.Includes.ajax
 		public IMatchingResidentialBuyersSearcher MatchingResidentialBuyersSearcher { get; set; }
 		public IAppUserTagsSearcher AppUserTagsGetter { get; set; }
 		public IAgentsWithMatchingResidentialBuyersSearcher AgentsWithMatchingResidentialBuyersSearcher { get; set; }
+		public IFamilyMemberToContactConverter FamilyMemberToContactConverter { get; set; }
 
 		protected void Page_Load(object Sender, EventArgs E)
 		{
@@ -366,7 +367,7 @@ namespace LeadManagement.Includes.ajax
 								var contact = (Gabriels.CRM.BusinessLayer.Entities.Contacts.Contact)LeadManagementHelper.Deserialize(contactData, typeof(Gabriels.CRM.BusinessLayer.Entities.Contacts.Contact));
 
 								//we can switch here to call processAddLead if one of the contact types selected is lead? if so, can we pass lead in the parameters? 
-								if (contact == null || contact.Emails == null || contact.Emails.Count == 0 || !contact.Emails.Exists(m => !String.IsNullOrEmpty(m.Email) && m.Primary))
+								if (contact == null)
 								{
 									actionResult.Message = "Invalid Contact";
 									returnValue = LeadManagementHelper.Serialize(actionResult);
@@ -723,9 +724,11 @@ namespace LeadManagement.Includes.ajax
 						}
 					case PageAction.ConvertContactFamilyMemberToContact:
 						{
-							var familyMember = await ContactsBL.ConvertContactFamilyMemberToContactAsync(
+							var familyMember = await FamilyMemberToContactConverter.ConvertContactFamilyMemberToContactAsync(
 															ActionParameters.GetInt("idContactFamilyMember"),
-															ActionParameters.GetString("name"),
+															ActionParameters.GetInt("idContact"),
+															ActionParameters.GetString("firstName"),
+															ActionParameters.GetString("lastName"),
 															ActionParameters.GetString("email"),
 															(Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType[])
 																LeadManagementHelper.Deserialize(ActionParameters.GetString("contactTypes"), typeof(Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType[]))

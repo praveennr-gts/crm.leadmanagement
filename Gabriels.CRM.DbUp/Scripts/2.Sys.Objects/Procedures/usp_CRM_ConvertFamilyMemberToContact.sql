@@ -1,3 +1,4 @@
+
 SET ANSI_NULLS ON
 GO
 
@@ -9,7 +10,8 @@ IF OBJECT_ID('usp_CRM_ConvertFamilyMemberToContact') IS NOT NULL
 GO
 
 CREATE PROCEDURE [dbo].[usp_CRM_ConvertFamilyMemberToContact] @IdContactFamilyMember INT
-	,@Name VARCHAR(100)
+	,@FirstName VARCHAR(100)
+	,@LastName VARCHAR(100)
 	,@Email VARCHAR(100)
 	,@ContactTypes ContactTypeTVP READONLY
 AS
@@ -22,8 +24,7 @@ BEGIN
 		,@IdContactRelationshipType INT
 		,@Birthday DATE
 		,@Notes VARCHAR(max)
-		,@FirstName VARCHAR(100)
-		,@LastName VARCHAR(100)
+		,@AccountHierarchy NVARCHAR(200)
 
 	SELECT @Maincontact = Idcontact
 		,@IdContactRelationshipType = IdContactRelationshipType
@@ -32,12 +33,11 @@ BEGIN
 	FROM ContactFamilyMembers
 	WHERE IdContactFamilyMember = @IdContactFamilyMember
 
-	SET @FirstName = left(@Name, len(@Name)-CHARINDEX(' ', REVERSE(@Name))) 
-	SET @LastName = substring(@Name, len(@Name)-CHARINDEX(' ', REVERSE(@Name))+1, len(@Name))
 
 	SELECT @IdAgent = IsNULL(Idagent, '')
 		,@IdAccount = IdAccount
 		,@IdAccountGroup = IdAccountGroup
+		,@AccountHierarchy = AccountHierarchy
 	FROM Contact
 	WHERE IdContact = @Maincontact
 
@@ -66,6 +66,7 @@ BEGIN
 			,Active
 			,DateModified
 			,SubscribedToEmails
+			,AccountHierarchy
 			)
 		VALUES (
 			0
@@ -80,6 +81,7 @@ BEGIN
 			,-- Active - char(1)
 			GETDATE()
 			,1
+			,@AccountHierarchy
 			)
 
 		SET @IdContact = SCOPE_IDENTITY()
@@ -136,7 +138,8 @@ BEGIN
 
 	SELECT @IdContact AS IdContactConverted
 		,@IdContactFamilyMember AS IdContactFamilyMember
-		,@Name AS NAME
+		,@FirstName AS FirstName
+		,@LastName AS LastName
 		,@IdContactRelationshipType AS IdContactRelationshipType
 		,STUFF((
 				SELECT '^' + Convert(VARCHAR, IdContactType)
@@ -146,7 +149,6 @@ BEGIN
 		,@Birthday AS Birthday
 		,@Notes AS Notes
 END
-
 
 GO
 

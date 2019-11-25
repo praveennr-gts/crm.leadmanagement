@@ -18,10 +18,12 @@ BEGIN
 	DECLARE @IdAccount INT
 		,@IdAccountGroup INT
 		,@IdAgent VARCHAR(30)
+		,@AccountHierarchy NVARCHAR(200)
 
 	SELECT @IdAccount = IdAccount
 		,@IdAccountGroup = IdAccountGroup
 		,@IdAgent = IdAgent
+		,@AccountHierarchy = AccountHierarchy
 	FROM Contact
 	WHERE IdContact = @IdContact
 
@@ -31,7 +33,7 @@ BEGIN
 	INNER JOIN lead g ON a.idcontact = g.IdContact	
 	LEFT JOIN LeadRecordAssociation f ON g.IdLead = f.IdLead
 	WHERE a.IdAccountGroup = @IdAccountGroup
-		AND a.IdAccount = @IdAccount
+		AND (a.IdAccount = @IdAccount OR a.AccountHierarchy LIKE @AccountHierarchy + '%')
 		AND a.Active = 1
 		AND a.IdAgent = @IdAgent
 		AND 1 = CASE 

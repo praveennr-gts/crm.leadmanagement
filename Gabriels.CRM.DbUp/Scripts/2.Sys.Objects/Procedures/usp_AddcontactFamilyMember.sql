@@ -10,7 +10,8 @@ GO
 
 CREATE Procedure [dbo].[usp_AddContactFamilyMember]
 @IdContact Int,
-@Name Varchar(32),
+@FirstName Varchar(32),
+@LastName Varchar(32),
 @IdContactRelationshipType Int,
 @Birthday Date=NULL,
 @Notes Varchar(Max)=NULL
@@ -23,8 +24,8 @@ Declare @IdContactFamilyMember Int
 Set NoCount On;
 
 
-Insert into ContactFamilyMembers(IdContact,Name,IdContactRelationshipType,Birthday,Notes)
-Select @IdContact,@Name,@IdContactRelationshipType,@Birthday,@Notes
+Insert into ContactFamilyMembers(IdContact,FirstName,LastName,Name,IdContactRelationshipType,Birthday,Notes)
+Select @IdContact,@FirstName,@LastName,@FirstName+' '+@LastName,@IdContactRelationshipType,@Birthday,@Notes
 
 SET @IdContactFamilyMember=SCOPE_IDENTITY()
 
@@ -83,7 +84,7 @@ SELECT @EndDate=CONVERT(DATETIME,convert(varchar,@CurrentYear)+'-'+convert(varch
 END
 
 
-SET @CalendarTitle=@ContactName+'-'+@Name+' '+'Family Member Birthday'
+SET @CalendarTitle=@ContactName+'-'+@FirstName+' '+@LastName+' '+'Family Member Birthday'
 
 
 EXEC usp_CRM_CreateCalendarEvent
