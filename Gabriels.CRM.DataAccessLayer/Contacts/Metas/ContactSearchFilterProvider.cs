@@ -347,8 +347,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 
 					var queryCD = new QueryContainerDescriptor<ContactESInfo>().Nested(
 									nested =>
-										nested.Path(new Field(nestedPath))
-												.Query(query => query.Term(term => term.Field(searchFieldName).Value(value))));
+										nested.Verbatim().Path(new Field(nestedPath))
+												.Query(query => query.Term(term => term.Verbatim().Field(searchFieldName).Value(value))));
 					if (checkIsPrimary)
 					{
 						queryCD = queryCD && new QueryContainerDescriptor<ContactESInfo>().Nested(
@@ -360,7 +360,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 					return queryCD;
 				}
 
-				return new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(searchFieldName).Value(value));
+				return new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Verbatim().Field(searchFieldName).Value(value));
 			};
 
 			return null;
