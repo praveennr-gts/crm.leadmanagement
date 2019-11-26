@@ -11,7 +11,7 @@ using Gabriels.CRM.BusinessLayer.Base;
 
 namespace Gabriels.CRM.BusinessLayer.Contacts
 {
-	[Authorize(new[] { PermissionKey.ReassignContactsAgents })]
+	[Authorize(new[] { PermissionKey.BulkReassignContactsAgents })]
 	public class ContactAgentBulkHandlerBL : BaseBL, IContactAgentBulkHandlerBL
 	{
 		private readonly IContactsDAL _contactsDAL;
@@ -37,12 +37,12 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			ApplicationUserInfo appUserAgentInfo = appUserAgent.First();
 
 			string agentName = $"{ appUserAgentInfo.FirstName ?? "" } { appUserAgentInfo.LastName ?? "" }";
+			
+			var idContactsInfo = Mapper.Map<IEnumerable<IntValueInfo>>(idContacts);
+
+			await _contactsDAL.BulkUpdateContactAgentAsync(idContactsInfo, user.IdAppUser, idAgent);
 
 			await _contactsDAL.BulkUpdateContactESAgentAsync(idContacts.ToList().ConvertAll(p => p.Value), appUserAgentInfo.IdAccountGroup, appUserAgentInfo.IdAccount, appUserAgentInfo.AccountHierarchy, appUserAgentInfo.IdRecord, agentName.Trim());
-
-			var idContactsInfo = Mapper.Map<IEnumerable<IntValueInfo>>(idContacts);
-			
-			await _contactsDAL.BulkUpdateContactAgentAsync(idContactsInfo,  user.IdAppUser, idAgent);
 
 		}
 	}

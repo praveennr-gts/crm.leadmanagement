@@ -13,20 +13,19 @@ using Gabriels.CRM.BusinessLayer.Configuration;
 
 namespace Gabriels.CRM.BusinessLayer.Contacts
 {
-	[Authorize(new[] { PermissionKey.EditContactsStatus })]
+	[Authorize(new[] { PermissionKey.BulkEditContactsStatus })]
 	public class ContactStatusBulkHandlerBL: BaseBL, IContactStatusBulkHandlerBL
 	{
 		private readonly IContactsDAL _contactsDAL;
 		private readonly IApplicationUserProvider _applicationUserProvider;
-		// private readonly IMetadataMapperFactory _metadataMapperFactory;
-		private readonly IConfigurationBL _configurationBL;
+		private readonly IMetadataMapperFactory _metadataMapperFactory;
+		
 
-		// public ContactStatusBulkHandlerBL(IApplicationUserProvider applicationUserProvider, IContactsDAL contactsDAL, IMetadataMapperFactory metadataMapperFactory)
-		public ContactStatusBulkHandlerBL(IApplicationUserProvider applicationUserProvider, IContactsDAL contactsDAL, IConfigurationBL configurationBL)
-		{
+		public ContactStatusBulkHandlerBL(IApplicationUserProvider applicationUserProvider, IContactsDAL contactsDAL, IMetadataMapperFactory metadataMapperFactory)
+		{ 
 			_applicationUserProvider = applicationUserProvider;
 			_contactsDAL = contactsDAL;
-			_configurationBL = configurationBL;
+			_metadataMapperFactory = metadataMapperFactory;
 		}
 
 		public async Task BulkUpdateContactStatusAsync(IEnumerable<IntValue> idContacts, int idContactStatus)
@@ -36,19 +35,18 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			// Robert - the ContactStatusMetadataMapper is used here as static class, seems that it has configurationBL dependancy
 			// I was not sure how to go around it - to make the Configuration public property?
 
-			// var contactStatusKeys = await _metadataMapperFactory.ContactStatusMetadataMapper.GetMetadataKeysByIdsAsync(new List<int> { idContactStatus }) ?? Enumerable.Empty<string>();
-
-			var contactStatuses = await _configurationBL.GetContactStatusesAsync(user.IdAppUser);
-			var contactStatusKeys = contactStatuses.ToList().Where(c => c.IdContactStatus == idContactStatus);
+			var contactStatusKeys = await _metadataMapperFactory.ContactStatusMetadataMapper.GetMetadataKeysByIdsAsync(new List<int> { idContactStatus }) ?? Enumerable.Empty<string>();
 
 			if (!(contactStatusKeys.Any() && idContacts.Any()))
 				return;
 
-			await _contactsDAL.BulkUpdateContactESStatusAsync(idContacts.ToList().ConvertAll(p => p.Value), contactStatusKeys.First().Key);
-
 			var idContactsInfo = Mapper.Map<IEnumerable<IntValueInfo>>(idContacts);
 
 			await _contactsDAL.BulkUpdateContactStatusAsync(idContactsInfo, idContactStatus, user.IdAppUser);
+
+			await _contactsDAL.BulkUpdateContactESStatusAsync(idContacts.ToList().ConvertAll(p => p.Value), contactStatusKeys.First());
+
+			
 
 		}
 	}

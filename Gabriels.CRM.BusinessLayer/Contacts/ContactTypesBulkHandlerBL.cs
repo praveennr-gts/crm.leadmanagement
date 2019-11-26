@@ -40,14 +40,14 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			if (!(contactTypeKeys.Any() && idContacts.Any()))
 				return;
-		
-			await _contactsDAL.BulkUpdateContactESTypesAsync(idContacts.ToList().ConvertAll(p => p.Value), contactTypeKeys);
-		
+
 			var idContactsInfo = Mapper.Map<IEnumerable<IntValueInfo>>(idContacts);
+
 			var idContactTypesInfo = Mapper.Map<IEnumerable<ContactTypeInfo>>(contactTypes);
 
 			await _contactsDAL.BulkUpdateContactTypesAsync(idContactsInfo, idContactTypesInfo, user.IdAppUser);
 
+			await _contactsDAL.BulkUpdateContactESTypesAsync(idContacts.ToList().ConvertAll(p => p.Value), contactTypeKeys);
 		}
 	}
 }

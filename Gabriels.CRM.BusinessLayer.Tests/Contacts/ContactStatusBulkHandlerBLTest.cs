@@ -22,9 +22,10 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			//Arrange
 			var contactsDAL = new Mock<IContactsDAL>();
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
-			// var metadataMapperFactory = new Mock<IMetadataMapperFactory>();
-			
-			var configurationBL = new Mock<IConfigurationBL>();
+			var metadataMapperFactory = new Mock<IMetadataMapperFactory>();
+			var contactStatusMetadataMapper = new Mock<IContactStatusMetadataMapper>();
+
+			metadataMapperFactory.Setup(factory => factory.ContactStatusMetadataMapper).Returns(contactStatusMetadataMapper.Object);
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
 				.Returns(new ApplicationUser { Website = new Website() });
@@ -33,8 +34,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 
 			contactsDAL.Setup(dal => dal.BulkUpdateContactESStatusAsync(It.IsAny<IEnumerable<int>>(), It.IsAny<string>())).Returns(Task.FromResult(false));
 
-			var contactStatusBulkHandlerBL = new ContactStatusBulkHandlerBL(applicationUserProvider.Object, contactsDAL.Object, configurationBL.Object);
-			// var contactStatusBulkHandlerBL = new ContactStatusBulkHandlerBL(applicationUserProvider.Object, contactsDAL.Object, metadataMapperFactory.Object);
+			var contactStatusBulkHandlerBL = new ContactStatusBulkHandlerBL(applicationUserProvider.Object, contactsDAL.Object, metadataMapperFactory.Object);
 
 			//Act
 			AsyncTestDelegate testDelegate = async () => await contactStatusBulkHandlerBL.BulkUpdateContactStatusAsync(It.IsAny<IEnumerable<IntValue>>(), It.IsAny<int>());
