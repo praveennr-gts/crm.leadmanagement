@@ -10,13 +10,14 @@ GO
 
 CREATE PROCEDURE [dbo].[usp_CRM_GetMatchingResidentialBuyerIdsByAgent] @IdContact INT
 	,@IdAppUser INT
+	,@Country NVARCHAR(30)
+	,@State NVARCHAR(50)
+	,@City NVARCHAR(50)
+	,@Zip NVARCHAR(20)
 AS
 BEGIN
-	DECLARE @Country NVARCHAR(30)
-		,@State NVARCHAR(50)
-		,@City NVARCHAR(50)
-		,@Zip NVARCHAR(20)
-		,@IdAccount INT
+	DECLARE 
+		@IdAccount INT
 		,@IdAccountGroup INT
 		,@IdAgent VARCHAR(30)
 		,@AccountHierarchy VARCHAR(200)
@@ -27,13 +28,6 @@ BEGIN
 		,@AccountHierarchy = AccountHierarchy
 	FROM AppUser
 	WHERE IdAppUser = @IdAppUser
-
-	SELECT @Country = Country
-		,@State = STATE
-		,@City = City
-		,@Zip = Zip		
-	FROM SellerPreference
-	WHERE Idcontact = @IdContact
 
 	SELECT a.IdContact		
 	FROM contact a
