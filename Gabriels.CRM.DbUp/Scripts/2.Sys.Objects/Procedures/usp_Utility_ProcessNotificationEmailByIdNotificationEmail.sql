@@ -414,8 +414,7 @@ BEGIN
 			,b.LastName
 			,b.Email AS AgentEmail
 			,c.TemplateHeaderLogo
-			,d.WebsiteUrl AS HostName
-			,a.IdNotificationType
+			,d.WebsiteUrl AS HostName			
 			,b.IdAccountGroup
 			,dbo.udf_CRM_GetPrimaryAccount(b.idaccountgroup, b.idaccount) AS IdAccount
 			,a.NotificationData
