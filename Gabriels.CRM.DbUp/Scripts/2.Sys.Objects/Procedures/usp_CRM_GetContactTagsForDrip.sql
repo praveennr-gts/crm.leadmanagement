@@ -1,4 +1,3 @@
-
 SET ANSI_NULLS ON
 GO
 
@@ -24,9 +23,11 @@ BEGIN
 		,@IdAccountgroup INT
 		,@IdAgentAppUser INT = NULL
 		,@IdAgent VARCHAR(50) = NULL
+		,@AccountHierarchy VARCHAR(200)
 
 	SELECT @IdAccount = dbo.[udf_CRM_GetPrimaryAccount](IdAccountgroup, IdAccount)
 		,@IdAccountgroup = IdAccountgroup
+		,@AccountHierarchy = AccountHierarchy
 	FROM appuser WITH (NOLOCK)
 	WHERE IdAppUser = @IdAppUser
 
@@ -57,6 +58,7 @@ BEGIN
 			co.IdAccount = @IdAccount
 			OR @IdAccount = 0
 			OR co.IdAccount = 0
+			OR co.AccountHierarchy LIKE @AccountHierarchy+'%'
 			)
 		AND (
 			(
@@ -84,7 +86,6 @@ BEGIN
 			)
 	ORDER BY NAME
 END
-
 GO
 
 GRANT EXEC
