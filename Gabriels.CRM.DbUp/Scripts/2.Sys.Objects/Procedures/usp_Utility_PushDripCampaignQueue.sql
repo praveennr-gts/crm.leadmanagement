@@ -36,9 +36,11 @@ BEGIN
 		,@IdTagGroupsNames VARCHAR(max) = ''
 		,@TempIdAgent VARCHAR(30)
 		,@MainIdCampaign INT
+		,@AccountHierarchy NVARCHAR(200)
 
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
+		,@AccountHierarchy = AccountHierarchy
 	FROM appuser
 	WHERE authenticationtoken = @AuthenticationToken
 
@@ -76,8 +78,8 @@ BEGIN
 				IF EXISTS (
 						SELECT 1
 						FROM AppUser
-						WHERE IdAccountGroup = 10
-							AND @IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
+						WHERE IdAccountGroup = @IdAccountGroup
+							AND (@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) OR AccountHierarchy LIKE @AccountHierarchy +'%')
 							AND IdRecord = @TempIdAgent
 							AND Active = 'Y'
 						)
@@ -201,7 +203,7 @@ BEGIN
 				FROM #MultipleDrips a
 				INNER JOIN appuser b ON a.IdAgent = b.idrecord
 					AND b.idaccountgroup = @IdAccountGroup
-					AND dbo.Udf_crm_getprimaryaccount(b.idaccountgroup, b.idaccount) = @IdAccount
+					AND (dbo.Udf_crm_getprimaryaccount(b.idaccountgroup, b.idaccount) = @IdAccount OR AccountHierarchy LIKE @AccountHierarchy +'%')
 					AND a.IdNo = @MinId
 
 			DECLARE @IdDripEmail INT = SCOPE_IDENTITY();
@@ -374,6 +376,7 @@ BEGIN
 			)
 	END
 END
+
 GO
 
 GRANT EXEC
