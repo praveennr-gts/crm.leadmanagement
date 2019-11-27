@@ -11,17 +11,16 @@ GO
 CREATE PROCEDURE usp_CRM_GetRegionalCorporateAddress @IdAppUserContext INT
 AS
 BEGIN
-	DECLARE @IdRegion INT
+	DECLARE @AccountHierarchy NVARCHAR(200)
 		,@IdAccountGroup INT
 		,@IdAccount INT
 
 	SELECT @IdAccountGroup = a.IdAccountGroup
 		,@IdAccount = a.IdAccount
-		,@IdRegion = c.IdRegion
+		,@AccountHierarchy = b.AccountHierarchy
 	FROM AppUser_Contexts a
 	INNER JOIN Cache_ParentAccounts b ON a.IdAccountGroup = b.IdAccountGroup
 		AND a.IdAccount = b.IdAccount
-	LEFT JOIN Regions c ON b.ClientIdWebSite = c.IdWebsite
 	WHERE a.IdAppUserContext = @IdAppUserContext
 
 	IF EXISTS (
@@ -38,12 +37,12 @@ BEGIN
 			SELECT TOP 1 1
 			FROM Configuration_ClientAddress
 			WHERE IdAccountGroup = @IdAccountGroup
-				AND IdRegion = @IdRegion
+				AND @AccountHierarchy LIKE AccountHierarchy+'%'
 			)
 		SELECT [Address]
 		FROM Configuration_ClientAddress
 		WHERE IdAccountGroup = @IdAccountGroup
-			AND IdRegion = @IdRegion
+			AND @AccountHierarchy LIKE AccountHierarchy+'%'
 	ELSE
 		SELECT [Address]
 		FROM Configuration_ClientAddress
