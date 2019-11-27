@@ -17,14 +17,10 @@ namespace Gabriels.CRM.LeadManagement
         {
             var currentUser = AuthenticationManager.CurrentUser;
 
-            int IdAccount = currentUser.IdAccount;
-            int IdAccountGroup = currentUser.IdAccountGroup;
-
             int idTeam = -1;
             SqlParameter[] parameters = new SqlParameter[]
                                             {
-                                                new SqlParameter("@IdAccountGroup", IdAccountGroup),
-                                                new SqlParameter("@IdAccount", IdAccount),
+                                                new SqlParameter("@IdAppUser", currentUser.IdAppUser),
                                                 new SqlParameter("@Name", Name),
                                                 new SqlParameter("@Description", Description),
                                                 new SqlParameter("@IdAgentList", IdAgentList),
@@ -41,7 +37,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("Create Team {0}-{1}", IdAccountGroup, IdAccount), ex));
+                ExceptionLogger.LogException(new CRMException(String.Format("Create Team {0} Error", currentUser.IdAppUser), ex));
             }
             return idTeam;
         }
@@ -52,15 +48,10 @@ namespace Gabriels.CRM.LeadManagement
         {
             var currentUser = AuthenticationManager.CurrentUser;
             
-            var IdAccount = currentUser.IdAccount;
-            var IdAccountGroup = currentUser.IdAccountGroup;
-			var IdAgent = currentUser.IdAgent;
             var agentTeams = new List<Team>();
 
             IDataParameter[] parameters = {
-                new SqlParameter("@IdAccountGroup", IdAccountGroup),
-                new SqlParameter("@IdAccount", IdAccount),
-                new SqlParameter("@IdAgent", IdAgent),
+				new SqlParameter("@IdAppUser", currentUser.IdAppUser)
             };
 
             try
@@ -75,7 +66,7 @@ namespace Gabriels.CRM.LeadManagement
             catch (Exception ex)
             {
                 ExceptionLogger.LogException(
-                    new CRMException(String.Format("GetAgentTeams {0}-{1} Error ", IdAccountGroup, IdAccount), ex));
+                    new CRMException(String.Format("GetAgentTeams {0} Error ", currentUser.IdAppUser), ex));
             }
 
             return agentTeams;

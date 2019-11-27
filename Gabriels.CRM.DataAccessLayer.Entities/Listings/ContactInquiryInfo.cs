@@ -8,7 +8,8 @@
         public int RecordType { get; set; }
         public string ReferrerUrl { get; set; }
         public string Message { get; set; }
-        public string PropertyLink { get; set; }
+		public string SeoURL { get; set; }
+		public string PropertyLink { get; set; }
         public string Channel { get; set; }
         public string PropertyThumbnail { get; set; }
         public string DateCreated { get; set; }
