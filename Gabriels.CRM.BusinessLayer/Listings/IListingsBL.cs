@@ -48,5 +48,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 		Task<IEnumerable<PocketListing>> GetPocketListingsAsync();
 
 		Task<PocketListing> GetPocketListingByIdAsync(int idListing);
+
+		Task<string> GetRegionalCorporateAddressAsync();
 	}
 }

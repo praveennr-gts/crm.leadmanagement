@@ -134,5 +134,10 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 		{
 			return await QueryMultipleAsync<ListingImpressionsInfo, ListingLeadInfo>("usp_Report_GetListingInquiryImpressions", new { IdAccountGroup = idAccountGroup, IdAccount = idAccount, IdListing = idListing, ReportMode = mode, StartDate = startDate, EndDate = endDate });
 		}
+
+		public async Task<string> GetRegionalCorporateAddressAsync(int idAppUserContext)
+		{
+			return await QueryFirstOrDefaultAsync<string>("usp_CRM_GetRegionalCorporateAddress", new { IdAppUserContext = idAppUserContext });
+		}
 	}
 }
