@@ -22,7 +22,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 
 		QueryContainer GetAgentFilter(IEnumerable<string> idAgents);
 
-		QueryContainer GetAgentFilter(string idAgent, bool allowAccessAgentContacts, bool allowAccessBrokerContacts, IEnumerable<ContactTagInfo> sharedContactTagInfoCollection, bool enableAgentContactGroup);
+		QueryContainer GetAgentFilter(string idAgent, bool allowAccessAgentContacts, bool allowAccessBrokerContacts, IEnumerable<ContactTagInfo> sharedContactTagInfoCollection);
 
 		QueryContainer GetSecondaryOwnerFilter(string accountHierarchy);
 
