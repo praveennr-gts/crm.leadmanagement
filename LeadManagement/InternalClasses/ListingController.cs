@@ -615,6 +615,7 @@ namespace Gabriels.CRM.LeadManagement
 			int IdAccount = currentUser.IdAccount;
 			int IdAccountGroup = currentUser.IdAccountGroup;
 			Website Website = currentUser.Website;
+			string accountHierarchy = currentUser.WebsiteAccountHierarchy;
 			
 			string IdAgent = currentUser.IdAgent;
 
@@ -625,6 +626,7 @@ namespace Gabriels.CRM.LeadManagement
 			if(FilterType == ListingFilterType.AgentListings)
 			{
 				BrokerListingsOnly = (currentUser.RecordType != RecordType.Agent);
+				accountHierarchy = currentUser.AccountHierarchy;
 			}
 			else if (FilterType == ListingFilterType.CompanyListings)
 			{
@@ -634,6 +636,7 @@ namespace Gabriels.CRM.LeadManagement
 			else if(FilterType == ListingFilterType.AgentSoldListings)
 			{
 				BrokerListingsOnly = (currentUser.RecordType != RecordType.Agent);
+				accountHierarchy = currentUser.AccountHierarchy;
 				IncludeRecentSales = true;
 			}
 			else
@@ -775,7 +778,7 @@ namespace Gabriels.CRM.LeadManagement
 				{
 					IdOffice = Parameters.GetString("office");
 				}
-				IEnumerable<Dictionary<string, string>> eneResult = EndecaUtility.GetFilteredListings(Website.IdWebsite, currentUser.WebsiteAccountHierarchy, refinements, IdOffice, Parameters.GetString("keyword"), customNeighborhoods, out totalRecords, priceMin, priceMax, sqFeetMin, sqFeetMax, beds, baths,  new List<string>
+				IEnumerable<Dictionary<string, string>> eneResult = EndecaUtility.GetFilteredListings(Website.IdWebsite, accountHierarchy, refinements, IdOffice, Parameters.GetString("keyword"), customNeighborhoods, out totalRecords, priceMin, priceMax, sqFeetMin, sqFeetMax, beds, baths,  new List<string>
 																																																													   {
 																	 "PropertyThumbnail",
 																	 "Photos",
