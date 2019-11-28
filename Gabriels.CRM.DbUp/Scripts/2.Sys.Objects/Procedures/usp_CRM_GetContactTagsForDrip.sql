@@ -35,6 +35,7 @@ BEGIN
 	FROM @IdAgents
 
 	SELECT @IdAgentAppUser = IdAppUser
+		,@AccountHierarchy = AccountHierarchy
 	FROM dbo.AppUser WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdRecord = @IdAgent
