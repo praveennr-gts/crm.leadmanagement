@@ -21,10 +21,16 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 
 			if (string.Equals(orderBy, "Name", StringComparison.CurrentCultureIgnoreCase))
 			{
-				sortDescriptor = sortDescriptor.Field(sortSelector => 
-					{
+				sortDescriptor = sortDescriptor.Field(sortSelector =>
+				{
 					var fieldSortDescriptor = new FieldSortDescriptor<ContactESInfo>();
 					fieldSortDescriptor = fieldSortDescriptor.Field(field => field.FirstName.Suffix(_fieldSuffixProvider.Keyword));
+					fieldSortDescriptor.Order(sortOrder);
+					return fieldSortDescriptor;
+				}); 
+				sortDescriptor = sortDescriptor.Field(sortSelector =>
+				{
+					var fieldSortDescriptor = new FieldSortDescriptor<ContactESInfo>();
 					fieldSortDescriptor = fieldSortDescriptor.Field(field => field.LastName.Suffix(_fieldSuffixProvider.Keyword));
 					fieldSortDescriptor.Order(sortOrder);
 					return fieldSortDescriptor;

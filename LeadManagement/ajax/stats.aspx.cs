@@ -162,7 +162,7 @@ namespace LeadManagement.Includes.ajax
 						{
 							//TODO: should we modify here as well to load the data by team - that requires changes from Brians side
 							List<KeyValuePair<string, int>> contactStatusCount =
-								LeadController.GetContactStatusCount(ActionParameters.GetString("IdAgent"));
+								LeadController.GetContactStatusCount();
 							var result = contactStatusCount.Select(Kvp => new
 							{
 								name = Kvp.Key,

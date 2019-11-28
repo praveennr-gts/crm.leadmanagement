@@ -40,10 +40,11 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 					var fieldValues = new List<string>();
 					if (fieldValidator.FieldName == "Email")
 					{
-						foreach (var contactEmail in contact.Emails.Where(e => !string.IsNullOrEmpty(e.Email)))
-						{
-							fieldValues.Add(contactEmail.Email);
-						}
+						if (contact.Emails != null)
+							foreach (var contactEmail in contact.Emails.Where(e => !string.IsNullOrEmpty(e.Email)))
+							{
+								fieldValues.Add(contactEmail.Email);
+							}
 					}
 					else
 					{

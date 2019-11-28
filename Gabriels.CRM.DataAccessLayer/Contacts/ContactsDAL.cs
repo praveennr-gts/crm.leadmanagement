@@ -323,10 +323,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 		}
 
 		public async Task<Tuple<IEnumerable<ContactESInfo>, int>> SearchContactsAsync(
-																	bool enableAgentContactGroup,
 																	int idAppUser,
-																	int idAccountGroup,
-																	int idAccount,
+																	string accountHierarchy,
 																	string idAgent,
 																	IEnumerable<int> idContacts,
 																	IEnumerable<string> tags,
@@ -359,13 +357,13 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 								   _contactSearchFilterProvider.GetLeadFlagFilter(leadFlag) &&
 								   _contactSearchFilterProvider.GetConsultantsFilter(idAppUserConsultants, secondaryOwnerAssignment);
 
-				var agentFilter = _contactSearchFilterProvider.GetAgentFilter(idAgent, allowAccessAgentContacts, allowAccessBrokerContacts, sharedContactTags, enableAgentContactGroup) ||
+				var agentFilter = _contactSearchFilterProvider.GetAgentFilter(idAgent, allowAccessAgentContacts, allowAccessBrokerContacts, sharedContactTags) ||
 									_contactSearchFilterProvider.GetAgentFilter(teamMemberIdAgents);
 
-				var accountFilter = _contactSearchFilterProvider.GetAccountFilter(idAccountGroup, idAccount);
+				var accountFilter = _contactSearchFilterProvider.GetAccountHierarchyFilter(accountHierarchy);
 
 
-				var secondaryOwnerFilter = _contactSearchFilterProvider.GetSecondaryOwnerFilter(idAccountGroup, idAccount);
+				var secondaryOwnerFilter = _contactSearchFilterProvider.GetSecondaryOwnerFilter(accountHierarchy);
 
 
 				var queryContainer = miscFilter && agentFilter && (accountFilter || secondaryOwnerFilter);
@@ -396,13 +394,13 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 
 		public async Task<Tuple<IEnumerable<ContactESInfo>, int>> SearchContactsByIdsAsync(
 																	IEnumerable<int> idContacts,
-																	int recordsFrom,
-																	int? size)
+																	int recordsFrom = 0,
+																	int size = 10)
 		{
 			try
 			{
 
-				var searchDescriptor = new SearchDescriptor<ContactESInfo>().From(recordsFrom).Size(size.HasValue ? size : 10)
+				var searchDescriptor = new SearchDescriptor<ContactESInfo>().From(recordsFrom).Size(size)
 				   .Query(query =>
 				   _contactSearchFilterProvider.GetIdContactsFilter(idContacts));
 
@@ -424,8 +422,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 		}
 
 		public async Task<Tuple<IEnumerable<ContactESInfo>, int>> SearchContactsByAgentAndDateAssignedAsync(
-														int idAccountGroup,
-														int idAccount,
+														string accountHierarchy,
 														string idAgent,
 														DateTime startAssignedServerDate,
 														DateTime endAssignedServerDate,
@@ -436,7 +433,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 		{
 			try
 			{
-				var queryContainer = _contactSearchFilterProvider.GetAccountFilter(idAccountGroup, idAccount) &&
+				var queryContainer = _contactSearchFilterProvider.GetAccountHierarchyFilter(accountHierarchy) &&
 									   _contactSearchFilterProvider.GetRequiredAgentFilter(idAgent) &&
 									   _contactSearchFilterProvider.GetDateAssignedFilter(startAssignedServerDate, endAssignedServerDate);
 
@@ -477,8 +474,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 		}
 
 		public async Task<Tuple<IEnumerable<ContactESInfo>, int>> SearchFollowUpContactsAsync(
-														int idAccountGroup,
-														int idAccount,
+														string accountHierarchy,
 														string idAgent,
 														DateTime? startLastActiveDate,
 														DateTime endLastActiveDate,
@@ -490,7 +486,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 		{
 			try
 			{
-				var queryContainer = _contactSearchFilterProvider.GetAccountFilter(idAccountGroup, idAccount) &&
+				var queryContainer = _contactSearchFilterProvider.GetAccountHierarchyFilter(accountHierarchy) &&
 									   _contactSearchFilterProvider.GetRequiredAgentFilter(idAgent) &&
 									   _contactSearchFilterProvider.GetLastActiveDateFilter(startLastActiveDate, endLastActiveDate) &&
 									   _contactSearchFilterProvider.GetContactStatusesFilter(new List<string> { contactStatus });
@@ -529,8 +525,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			}
 		}
 		public async Task<Tuple<IEnumerable<ContactESInfo>, int>> SearchContactsByFields(
-														int idAccountGroup,
-														int idAccount,
+														string accountHierarchy,
 														string idAgent,
 														Dictionary<string, object> fields,
 														int recordsFrom,
@@ -540,8 +535,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 		{
 			try
 			{
-				var queryContainer = _contactSearchFilterProvider.GetIdAccountGroupFilter(idAccountGroup) && _contactSearchFilterProvider.GetIdAccountFilter(idAccount) &&
-									   _contactSearchFilterProvider.GetRequiredAgentFilter(idAgent);
+				var queryContainer = _contactSearchFilterProvider.GetAccountHierarchyFilter(accountHierarchy) && _contactSearchFilterProvider.GetRequiredAgentFilter(idAgent);
 
 				var fieldsQueryContainer = new QueryContainer();
 				foreach (var field in fields)
@@ -608,13 +602,14 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			return await QueryAsync<ContactInfo>("usp_Listing_GetShowingAgents", new { IdAccountGroup = idAccountGroup, IdAccount = idAccount });
 		}
 
-		public async Task<ContactFamilyMemberInfo> ConvertContactFamilyMemberToContactAsync(int idContactFamilyMember, string name, string email, IEnumerable<ContactTypeInfo> contactTypes)
+		public async Task<ContactFamilyMemberInfo> ConvertContactFamilyMemberToContactAsync(int idContactFamilyMember, string firstName, string lastName, string email, IEnumerable<ContactTypeInfo> contactTypes)
 		{
 			return await QueryFirstOrDefaultAsync<ContactFamilyMemberInfo>("usp_CRM_ConvertFamilyMemberToContact",
 				new
 				{
 					IdContactFamilyMember = idContactFamilyMember,
-					Name = name,
+					FirstName = firstName,
+					LastName = lastName,
 					Email = email,
 					ContactTypes = contactTypes.AsTableValuedParameter(TVPType.ContactType, TVPColumnDefinition.ContactType),
 				});

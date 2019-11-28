@@ -82,7 +82,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
 		/// </summary>
 		private static List<KeyValuePair<int, List<ConnectionInfo>>> PipelinesInfoLookup { get; set; }
 
-		private static Dictionary<int, Dictionary<string, List<KeyValuePair<string, string>>>> RefinementsLookup = new Dictionary<int, Dictionary<string, List<KeyValuePair<string, string>>>>();
+		private static Dictionary<string, Dictionary<string, List<KeyValuePair<string, string>>>> RefinementsLookup = new Dictionary<string, Dictionary<string, List<KeyValuePair<string, string>>>>();
 
 		private static List<KeyValuePair<int, List<ConnectionInfo>>> GetPipelinesLookup()
 		{
@@ -115,7 +115,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
 		/// <param name="IdWebsite"></param>
 		/// <param name="Refinements"></param>
 		/// <returns></returns>
-		public static Dictionary<string, List<KeyValuePair<string, string>>> GetWebsiteFilters(int IdWebsite, int IdAccount, int IdAccountGroup)
+		public static Dictionary<string, List<KeyValuePair<string, string>>> GetWebsiteFilters(int IdWebsite, string AccountHierarchy, int IdAccount, int IdAccountGroup)
 		{
 			//we should not pass refinements but define it here. as we are cashing them...
 			IdWebsite = new WebsiteConfigurationProvider().GetOverrideIdWebsite(IdWebsite);
@@ -131,7 +131,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
 													  "Parking",
 													  "Lot_Acreage"
 												  };
-			if (!RefinementsLookup.ContainsKey(IdWebsite) || RefinementsLookup[IdWebsite] == null)
+			if (!RefinementsLookup.ContainsKey(AccountHierarchy) || RefinementsLookup[AccountHierarchy] == null)
 			{
 				List<KeyValuePair<string, string>> agents = new List<KeyValuePair<string, string>>();
 				List<KeyValuePair<string, string>> offices = new List<KeyValuePair<string, string>>();
@@ -205,16 +205,16 @@ namespace Gabriels.CRM.LeadCore.Utilities
 
 				}
 
-				Dictionary<string, List<KeyValuePair<string, string>>> filters = GetSearchFilters(IdWebsite, IdAccount, IdAccountGroup, refinements);
+				Dictionary<string, List<KeyValuePair<string, string>>> filters = GetSearchFilters(IdWebsite, AccountHierarchy, IdAccount, IdAccountGroup, refinements);
 				if (filters != null)
 				{
 					filters.Add("agents", agents);
 					filters.Add("offices", offices);
 					filters.Add("neighborhood", customNeihgborhood);
-					RefinementsLookup.Add(IdWebsite, filters);
+					RefinementsLookup.Add(AccountHierarchy, filters);
 				}
 			}
-			return RefinementsLookup.ContainsKey(IdWebsite) ? RefinementsLookup[IdWebsite] : null;
+			return RefinementsLookup.ContainsKey(AccountHierarchy) ? RefinementsLookup[AccountHierarchy] : null;
 		}
 
 
@@ -248,11 +248,13 @@ namespace Gabriels.CRM.LeadCore.Utilities
 			return null;
 		}
 
-		private static Dictionary<string, List<KeyValuePair<string, string>>> GetSearchFilters(int IdWebsite, int IdAccount, int IdAccountGroup, IEnumerable<string> Refinements = null, PipelineType PipelineType = PipelineType.ActiveListings)
+		private static Dictionary<string, List<KeyValuePair<string, string>>> GetSearchFilters(int IdWebsite, string accountHierarchy, int IdAccount, int IdAccountGroup, IEnumerable<string> Refinements = null, PipelineType PipelineType = PipelineType.ActiveListings)
 		{
+
 			Dictionary<string, List<KeyValuePair<string, string>>> filters =
 				new Dictionary<string, List<KeyValuePair<string, string>>>();
 
+			
 			//List<Refinement> filters = new List<Refinement>();
 			ENEQuery eneQuery = new ENEQuery
 			{
@@ -264,8 +266,15 @@ namespace Gabriels.CRM.LeadCore.Utilities
 			};
 			//we dont need results we just need refinements for basic listing search of the site listings
 			eneQuery.NavDescriptors.AddDimValueId(0);
-			ERecSearchList erecSearchList = new ERecSearchList { { 0, new ERecSearch("IdClient", IdWebsite.ToString()) } };
-			eneQuery.NavERecSearches = erecSearchList;
+
+			ERecSearchList erecSearchList = new ERecSearchList();
+			
+			if (!String.IsNullOrEmpty(accountHierarchy))
+			{
+				erecSearchList.Add(0, SetAccountHierarchySearch(accountHierarchy));
+				eneQuery.NavERecSearches = erecSearchList;
+			}						
+			
 			try
 			{
 				HttpENEConnection httpEneConnection = SetConnection(IdWebsite, PipelineType);
@@ -368,6 +377,23 @@ namespace Gabriels.CRM.LeadCore.Utilities
 				ExceptionLogger.LogException(new CRMException(String.Format("Querying Endeca GetSearchFilters {0}", IdWebsite.ToString())));
 				return null;
 			}
+		}
+
+		private static FieldList SetIncludedRecordAttributes(IEnumerable<string> Attributes)
+		{
+			FieldList fieldList = new FieldList();
+			foreach (string attr in Attributes)
+				fieldList.AddField(attr);
+			return fieldList;
+		}
+
+		private static ERecSearch SetAccountHierarchySearch(string AccountHierarchy)
+		{
+			if(String.IsNullOrEmpty(AccountHierarchy))
+			{
+				return null;
+			}
+			return new ERecSearch("AccountHierarchy", String.Format("./{0}/", AccountHierarchy));
 		}
 		#endregion
 	}

@@ -23,6 +23,7 @@ AS
 		DataSourceType,
 		IdListing,
 		CodeListingType
+		,IdMLS
 	FROM [$TTREndecaServer$].[$TTREndecaDBName$].dbo.Endeca_Listings
 	
 GO

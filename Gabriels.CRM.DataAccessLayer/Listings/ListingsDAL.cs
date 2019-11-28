@@ -230,6 +230,11 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 				throw new CRMException(ex);
 			}
 		}
+		
+		public async Task<string> GetRegionalCorporateAddressAsync(int idAppUserContext)
+		{
+			return await QueryFirstOrDefaultAsync<string>("usp_CRM_GetRegionalCorporateAddress", new { IdAppUserContext = idAppUserContext });
+		}
 
 		public async Task<Tuple<IEnumerable<ListingESInfo>, int>> GetFilteredListingsAsync(
 														int idAccountGroup,

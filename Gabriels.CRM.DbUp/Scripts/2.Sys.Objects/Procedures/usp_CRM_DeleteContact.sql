@@ -50,9 +50,14 @@ BEGIN
 	FROM ContactFamilyMembers
 	WHERE IdContact = @IdContact
 
-	DELETE
-	FROM ContactFamilyMembers
-	WHERE IdContact = @IdContact
+	IF EXISTS (
+			SELECT 1
+			FROM ContactFamilyMembers
+			WHERE IdContactConverted = @IdContact
+			)
+		UPDATE ContactFamilyMembers
+		SET IdContactConverted = NULL
+		WHERE IdContactConverted = @IdContact
 
 	DELETE
 	FROM dbo.ContactSecondaryOwners

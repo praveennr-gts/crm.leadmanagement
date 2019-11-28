@@ -1,3 +1,4 @@
+
 SET ANSI_NULLS ON
 GO
 
@@ -139,7 +140,8 @@ BEGIN
 		,@IdLeadTypeDefault INT = NULL
 		,@CurrentStatus AS INT
 		,@CompanyLeadFlag VARCHAR(100)
-
+		,@AccountHierarchy VARCHAR(200)
+		,@AgentAccountHierarchy VARCHAR(200)
 		
 
 	SELECT @IdContactStatusDefault = IdContactStatus
@@ -184,6 +186,7 @@ BEGIN
 				THEN IdRecord
 			ELSE NULL
 			END
+		,@AccountHierarchy = AccountHierarchy
 	FROM dbo.AppUser A WITH (NOLOCK)
 	LEFT JOIN AppUser_Contexts AC WITH (NOLOCK) ON A.IdAppUser = AC.IdAppUser
 	LEFT JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
@@ -200,6 +203,7 @@ BEGIN
 				WHERE IdWebsite = @IdWebsite
 				)
 	SELECT @IdAgentAccount = IdAccount
+	,@AgentAccountHierarchy = AccountHierarchy
 	FROM Appuser WITH (NOLOCK)
 	WHERE IdRecord = @IdAgent
 		AND IdAccountGroup = @IdAccountGroup
@@ -575,6 +579,7 @@ BEGIN
 				,OfficeLocation = ISNULL(@OfficeLocation, OfficeLocation)
 				,IdAppUserConsultant = ISNULL(@IdAppUserConsultant, IdAppUserConsultant)
 				,IdContactStatus = ISNULL(@IdContactStatus, IdContactStatus)
+				,AccountHierarchy = ISNULL(@AgentAccountHierarchy, @AccountHierarchy)
 			WHERE IdContact = @IdContact
 				AND (
 					IdAgent = ISNULL(@IdUser, IdAgent)
@@ -587,6 +592,7 @@ BEGIN
 				AND (
 					IdAccount = @IdAccount
 					OR @IdAccount = 0
+					OR AccountHierarchy LIKE @AccountHierarchy+'%'
 					)
 				AND IdAccountGroup = @IdAccountGroup
 
@@ -671,6 +677,7 @@ BEGIN
 					,IdAccount
 					,IdAgent
 					,AssignmentType
+					,AccountHierarchy
 					)
 				SELECT @IdContact
 					,IdAppUser
@@ -678,6 +685,7 @@ BEGIN
 					,IdAccount
 					,IdAgent
 					,AssignmentType
+					,AccountHierarchy
 				FROM @SecondaryOwners
 			END
 
@@ -907,7 +915,9 @@ BEGIN
 			WHERE b.Action = 'update'
 
 			----Family
-			DECLARE @RelationName VARCHAR(32)
+			
+			DECLARE @RelationshipFirstName VARCHAR(32)
+				,@RelationshipLastName VARCHAR(32)
 				,@IdContactRelationshipType INT
 				,@RelationBirthday DATE = NULL
 				,@RelationNotes VARCHAR(Max) = NULL
@@ -921,7 +931,8 @@ BEGIN
 
 			WHILE @RelationMin <= @RelationMax
 			BEGIN
-				SELECT @RelationName = NAME
+				SELECT @RelationshipFirstName = FirstName
+					,@RelationshipLastName = LastName
 					,@IdContactRelationshipType = IdContactRelationshipType
 					,@RelationBirthday = Birthday
 					,@RelationNotes = Notes
@@ -931,7 +942,8 @@ BEGIN
 
 				IF @Action = 'add'
 					EXEC [usp_AddcontactFamilyMember] @IdContact = @IdContact
-						,@Name = @RelationName
+						,@FirstName = @RelationshipFirstName
+						,@LastName = @RelationshipLastName
 						,@IdContactRelationshipType = @IdContactRelationshipType
 						,@Birthday = @RelationBirthday
 						,@Notes = @RelationNotes
@@ -939,7 +951,8 @@ BEGIN
 					EXEC [usp_RemoveContactFamilyMember] @IdContactFamilyMember = @RelationMin
 				ELSE IF @Action = 'update'
 					EXEC [usp_UpdateContactFamilyMember] @IdContactFamilyMember = @RelationMin
-						,@Name = @RelationName
+						,@FirstName = @RelationshipFirstName
+						,@LastName = @RelationshipLastName
 						,@IdContactRelationshipType = @IdContactRelationshipType
 						,@Birthday = @RelationBirthday
 						,@Notes = @RelationNotes
@@ -1799,6 +1812,7 @@ BEGIN
 		END CATCH
 	END
 END
+
 GO
 
 GRANT EXEC

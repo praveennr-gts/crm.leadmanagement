@@ -32,6 +32,7 @@ BEGIN
 		,@ChildRole VARCHAR(255) = NULL
 		,@IsShared BIT=0
 		,@IdWebsite_Status INT = 0
+		,@AccountHierarchy NVARCHAR(255)
 
 	SELECT @Idlead = IdLead
 	FROM Lead WITH (NOLOCK)
@@ -46,6 +47,7 @@ BEGIN
 			,@IdAccountGroup = A.IdAccountGroup
 			,@AuthenticationToken = A.AuthenticationToken
 			,@IdAgent = CA.IdAgent
+			,@AccountHierarchy = A.AccountHierarchy
 		FROM dbo.AppUser A WITH (NOLOCK)
 		LEFT JOIN dbo.Cache_Agent CA WITH (NOLOCK) ON A.IdAccountGroup = CA.IdAccountGroup
 			AND A.IdAccount = CA.IdAccount
@@ -56,6 +58,7 @@ BEGIN
 	BEGIN
 		SELECT @IdAccountGroup = IdAccountGroup
 			,@IdAccount = IdAccount
+			,@AccountHierarchy = AccountHierarchy
 		FROM Contact
 		WHERE IdContact = @IdContact
 	END
@@ -162,6 +165,7 @@ BEGIN
 		AND (
 			b.IdAccount = @IdAccount
 			OR b.IdAccount = 0
+			OR b.AccountHierarchy LIKE @AccountHierarchy + '%'
 			)
 	WHERE a.IdContact = @IdContact
 		AND a.Active = 1
@@ -176,10 +180,11 @@ BEGIN
 		SELECT IdContact = a.IdContact
 			,IdParentContact = a.IdParentContact
 			,ParentContactName = ISNULL(c.FirstName, '')+' '+ISNULL(c.LastName, '')
+			,IdAgent = a.IdAgent
 			,IdAccount = a.IdAccount
 			,IdAccountGroup = a.IdAccountGroup
-			,IdAgent = a.IdAgent
-			,AgentName = cag.AgentNameFirst + ' ' + cag.AgentNameLast
+			,AccountHierarchy = a.AccountHierarchy
+			,AgentName = ISNULL(cag.AgentNameFirst,'') + ' ' + ISNULL(cag.AgentNameLast,'')
 			,FirstName = ISNULL(a.FirstName, '')
 			,LastName = ISNULL(a.LastName, '')
 			,Email = cee.Email
@@ -300,6 +305,7 @@ BEGIN
 					(
 						a.IdAccount = @IdAccount
 						OR @IdAccount = 0
+						OR a.AccountHierarchy LIKE @AccountHierarchy + '%'
 						)
 					AND a.IdAccountGroup = @IdAccountGroup
 					AND (
@@ -514,6 +520,7 @@ BEGIN
 		AND (
 			b.IdAccount = @IdAccount
 			OR b.IdAccount = 0
+			OR b.AccountHierarchy LIKE @AccountHierarchy + '%'
 			)
 	WHERE a.IdContact = @IdContact
 		AND a.Active = 1

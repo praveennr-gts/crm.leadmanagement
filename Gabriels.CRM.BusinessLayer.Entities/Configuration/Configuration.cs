@@ -57,7 +57,6 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Configuration
 		    {"enableSendEmailUsingTemplateStudio", false},
 		    {"enableRSVP", false},
 		    {"enableProjectManager", false},
-		    {"enableAgentContactGroup", false},
 		    {"enableOpenHouse", false},
 		    {"enableSendSMSToLead", false},
 		    {"enableShowLeadDeals", false},
@@ -79,7 +78,8 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Configuration
 			{"enableDuplicatedContactsNotificationWidget", false },
 			{"enableRecentInquiriesWidget", true },
 			{"enableCalendarWidget", true },
-			{"enableNewsWidget", true }
+			{"enableNewsWidget", true },
+			{"enableListingTemplateGeneration", true }
 		};
     }
 }

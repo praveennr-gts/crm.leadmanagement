@@ -287,6 +287,13 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 			return pocketListing;
 		}
+		
+		public async Task<string> GetRegionalCorporateAddressAsync()
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			return await _listingsDAL.GetRegionalCorporateAddressAsync(user.CurrentContext.IdAppUserContext);
+		}
 
 		public async Task<Tuple<IEnumerable<ListingES>, int>> GetFilteredListingsAsync(Dictionary<string, object> filters, ListingFilterType filterType = ListingFilterType.All, ElasticSearchType elasticSearchType = ElasticSearchType.Listings)
 		{

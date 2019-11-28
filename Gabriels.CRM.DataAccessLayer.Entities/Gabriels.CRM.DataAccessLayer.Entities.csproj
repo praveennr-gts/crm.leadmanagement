@@ -80,6 +80,7 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Account\AdminToolTokenInfo.cs" />
     <Compile Include="Account\DERegionInfo.cs" />
     <Compile Include="Account\RentalsPipelineInfo.cs" />
     <Compile Include="Account\SalesPipelineInfo.cs" />

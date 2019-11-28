@@ -691,6 +691,13 @@ namespace Gabriels.CRM.LeadManagement
 			set { }
 		}
 
+		public string AccountHierarchy
+		{
+			get { return !_EneListing.ContainsKey("AccountHierarchy") ? "" : Convert.ToString(_EneListing["AccountHierarchy"]); }
+			set { }
+		}
+
+
 		public string IdListing
 		{
 			get { return !_EneListing.ContainsKey("IdListing") ? "" : Convert.ToString(_EneListing["IdListing"]); }

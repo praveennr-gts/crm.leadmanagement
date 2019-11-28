@@ -11,64 +11,104 @@ GO
 CREATE PROCEDURE [dbo].[usp_CRM_UploadContact] @IdAgent VARCHAR(50)
 	,@IdAccount INT
 	,@IdAccountGroup INT
-	,@FirstName NVARCHAR(100)
-	,@LastName NVARCHAR(100)
-	,@ContactEmails ContactEmailTVP readonly
-	,@ExtraInfo VARCHAR(MAX) = '[]'
-	,@Tag VARCHAR(MAX) = ''
-	,@IdParentContact INT = NULL
-	,@Consultant VARCHAR(200) = NULL
-	,@Title VARCHAR(32) = NULL
-	,@AutoConvertToLead BIT = 0
-	,@ContactPhones ContactPhoneTVP readonly
-	,@IdContactType VARCHAR(30) = NULL
-	,@Company VARCHAR(128) = NULL
-	,@Address1 VARCHAR(150) = NULL
-	,@Address2 VARCHAR(150) = NULL
-	,@City VARCHAR(50) = NULL
-	,@State VARCHAR(50) = NULL
-	,@Zip VARCHAR(20) = NULL
-	,@Country VARCHAR(30) = NULL
-	,@Notes VARCHAR(max) = NULL
-	,@SubscribedToEmails BIT = NULL
-	,@CommercialBudget DECIMAL(14, 2) = NULL
-	,@ResidentialBudget DECIMAL(14, 2) = NULL
-	,@RenterBudget DECIMAL(14, 2) = NULL
-	,@AgentEmail NVARCHAR(150) = NULL
 	,@IdAppUser INT = NULL
-	,@IdContactStatus INT = NULL
+	,@UploadContactTVP UploadContactTVP ReadOnly
 AS
 BEGIN
 	SET NOCOUNT ON;
 
 	BEGIN TRY
-		DECLARE @IdContact INT
-			,@IdCompany INT
-			,@IdWebsite INT
-			,@IdLead INT
+		DECLARE @IdWebsite INT
 			,@ErrorMessage VARCHAR(4000)
-			,@Contact_IdAgent VARCHAR(50) = NULL
 			,@AssignmentType VARCHAR(100) = NULL
 			,@SecondaryOwnerTVP SecondaryOwnerTVP
-			,@IdAppuser_Agent INT = NULL
-			,@AgentName VARCHAR(200)
-			,@IsNewContact BIT = 0
-			,@IdAccountHierarchy VARCHAR(200)
+			,@IdAgentAccount INT
+			,@IdAgentAppUser INT
+			,@IsDefault BIT = 1
+			,@DateAdded DATETIME = GETDATE()
+		DECLARE @Contacts_Changed TABLE (
+			IdContact INT
+			,IdAccountGroup INT
+			,IdAccount INT
+			,IdAgent VARCHAR(50)
+			,FirstName NVARCHAR(100)
+			,LastName NVARCHAR(100)
+			,Email VARCHAR(300)
+			)
+		DECLARE @ContactSecondaryOwners TABLE (
+			IdContact INT
+			,IdAccountGroup INT
+			,IdAccount INT
+			,IdAgent VARCHAR(50)
+			,IdAppUser INT
+			,AssignmentType NVARCHAR(200)
+			)
+		DECLARE @Lead TABLE (IdLead INT)
 
 		SELECT @IdWebsite = IdWebsite
-				,@IdAccountHierarchy = AccountHierarchy
 		FROM Cache_ParentAccounts WITH (NOLOCK)
 		WHERE IdAccountGroup = @IdAccountGroup
 			AND IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
 
-		IF (@IdAccountGroup = 526)
+		SELECT @IdAgentAccount = IdAccount
+			,@IdAgentAppUser = IdAppUser
+		FROM AppUser WITH (NOLOCK)
+		WHERE IdRecord = @IdAgent
+			AND IdAccountGroup = @IdAccountGroup
+
+		IF (@IdAgentAccount IS NULL)
+			SELECT @IdAgentAccount = IdAccount
+			FROM Cache_Agent WITH (NOLOCK)
+			WHERE IdAgent = @IdAgent
+				AND IdWebsite = @IdWebsite
+
+		CREATE TABLE #Contacts (
+			FirstName NVARCHAR(100)
+			,LastName NVARCHAR(100)
+			,ContactEmails VARCHAR(MAX)
+			,ExtraInfo VARCHAR(MAX)
+			,Tag VARCHAR(MAX)
+			,IdParentContact INT
+			,Consultant VARCHAR(200)
+			,Title VARCHAR(32)
+			,AutoConvertToLead BIT
+			,PrimaryPhone VARCHAR(40)
+			,MobilePhone VARCHAR(40)
+			,WorkPhone VARCHAR(40)
+			,IdContactType VARCHAR(30)
+			,Company VARCHAR(128)
+			,Address1 VARCHAR(150)
+			,Address2 VARCHAR(150)
+			,City VARCHAR(50)
+			,STATE VARCHAR(50)
+			,Zip VARCHAR(20)
+			,Country VARCHAR(30)
+			,Notes VARCHAR(MAX)
+			,SubscribedToEmails BIT
+			,CommercialBudget DECIMAL(14, 2)
+			,ResidentialBudget DECIMAL(14, 2)
+			,RenterBudget DECIMAL(14, 2)
+			,IdContactStatus INT
+			,AgentEmail NVARCHAR(150)
+			,IdAgent VARCHAR(50)
+			,IdAccount INT
+			,IdContact INT
+			,ActionType VARCHAR(50)
+			,IdAppUser INT
+			,PrimaryEmail VARCHAR(300)
+			,AccountHierarchy VARCHAR(400)
+			)
+
+		IF EXISTS (
+				SELECT TOP 1 1
+				FROM Configuration_ContactSecondaryOwners
+				WHERE IdWebsite = @IdWebsite
+				)
 		BEGIN
 			SELECT @AssignmentType = CASE 
 					WHEN dbo.udf_IsUserAuthorized(@IdAppUser, 'has-clearing-center-consultant-behavior') = 1
-						AND dbo.udf_IsUserAuthorized(@IdAppUser, 'has-clearing-center-manager-behavior') = 0
 						THEN 'clearing-center'
 					WHEN dbo.udf_IsUserAuthorized(@IdAppUser, 'has-city-realty-consultant-behavior') = 1
-						AND dbo.udf_IsUserAuthorized(@IdAppUser, 'has-city-realty-manager-behavior') = 0
 						THEN 'city-realty'
 					END
 
@@ -91,1320 +131,1111 @@ BEGIN
 			END
 		END
 
-		IF ISNULL(@AgentEmail, '') <> ''
-		BEGIN
-			SELECT @Contact_IdAgent = CA.IdAgent
-			FROM Cache_Agent CA WITH (NOLOCK)
-			INNER JOIN AppUser A WITH (NOLOCK) ON CA.AgentEmail = A.Email
-				AND CA.IdAccountGroup = A.IdAccountGroup
-				AND (
-					CA.IdAgent = A.IdRecord
-					OR CA.GTSAgentId = A.GTSAgentId
-					)
-			WHERE CA.AgentEmail = @AgentEmail
-				AND CA.IdWebsite = @IdWebsite
-				AND A.Active = 'Y'
-
-			IF @Contact_IdAgent IS NULL
-				SELECT @Contact_IdAgent = IdAgent
-				FROM Cache_Agent WITH (NOLOCK)
-				WHERE AgentEmail = @AgentEmail
-					AND IdWebsite = @IdWebsite
-					AND (
-						dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @IdAccount
-						OR @IdAccount = 0
-						)
-		END
-
-		SELECT @IdAppuser_Agent = IdAppUser
-			,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
-			,@AgentName = FirstName + ' ' + LastName
-		FROM AppUser WITH (NOLOCK)
-		WHERE IdAccountGroup = @IdAccountGroup
+		INSERT INTO #Contacts (
+			FirstName
+			,LastName
+			,ContactEmails
+			,ExtraInfo
+			,Tag
+			,IdParentContact
+			,Consultant
+			,Title
+			,AutoConvertToLead
+			,PrimaryPhone
+			,MobilePhone
+			,WorkPhone
+			,IdContactType
+			,Company
+			,Address1
+			,Address2
+			,City
+			,STATE
+			,Zip
+			,Country
+			,Notes
+			,SubscribedToEmails
+			,CommercialBudget
+			,ResidentialBudget
+			,RenterBudget
+			,IdContactStatus
+			,AgentEmail
+			,IdAgent
+			,IdAccount
+			,IdAppUser
+			)
+		SELECT UC.FirstName
+			,UC.LastName
+			,UC.ContactEmails
+			,UC.ExtraInfo
+			,UC.Tag
+			,UC.IdParentContact
+			,UC.Consultant
+			,UC.Title
+			,UC.AutoConvertToLead
+			,UC.PrimaryPhone
+			,UC.MobilePhone
+			,UC.WorkPhone
+			,UC.IdContactType
+			,UC.Company
+			,UC.Address1
+			,UC.Address2
+			,UC.City
+			,UC.STATE
+			,UC.Zip
+			,UC.Country
+			,UC.Notes
+			,UC.SubscribedToEmails
+			,UC.CommercialBudget
+			,UC.ResidentialBudget
+			,UC.RenterBudget
+			,UC.IdContactStatus
+			,UC.AgentEmail
+			,COALESCE(CA.IdAgent, @IdAgent, '')
+			,CASE 
+				WHEN CW.IdWebsite IS NOT NULL
+					THEN CW.IdAccountPrimary
+				ELSE CASE 
+						WHEN CA.IdAgent IS NOT NULL
+							THEN CA.IdAccount
+						ELSE CASE 
+								WHEN @IdAgent IS NOT NULL
+									THEN @IdAgentAccount
+								ELSE @IdAccount
+								END
+						END
+				END
+			,COALESCE(A.IdAppUser, @IdAgentAppUser, @IdAppUser)
+		FROM @UploadContactTVP UC
+		LEFT JOIN Cache_Agent CA WITH (NOLOCK) ON ISNULL(UC.AgentEmail, '') <> ''
+			AND UC.AgentEmail = CA.AgentEmail
+			AND CA.IdWebsite = @IdWebsite
+		LEFT JOIN AppUser A WITH (NOLOCK) ON CA.AgentEmail = A.Email
+			AND A.Active = 'Y'
+			AND CA.IdAccountGroup = A.IdAccountGroup
 			AND (
-				dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @IdAccount
-				OR @IdAccount = 0
+				CA.IdAgent = A.IdRecord
+				OR CA.GTSAgentId = A.GTSAgentId
 				)
-			AND IdRecord = ISNULL(@Contact_IdAgent, @IdAgent)
+		LEFT JOIN Configuration_WebsitePrimaryAccount CW WITH (NOLOCK) ON CW.IdWebsite = @IdWebsite
 
-		IF NOT EXISTS (
-				SELECT 1
-				FROM dbo.Configuration_WebsitePrimaryAccount WITH (NOLOCK)
-				WHERE IdWebsite = @IdWebsite
+		UPDATE #Contacts
+		SET PrimaryEmail = CASE 
+				WHEN ContactEmails LIKE '%,%'
+					THEN LEFT(ContactEmails, CHARINDEX(',', ContactEmails) - 1)
+				ELSE ContactEmails
+				END;
+
+		WITH CTE
+		AS (
+			SELECT FirstName
+				,LastName
+				,PrimaryEmail
+				,IdAccount
+				,IdAgent
+				,ROW_NUMBER() OVER (
+					PARTITION BY FirstName
+					,LastName
+					,PrimaryEmail
+					,IdAccount
+					,IdAgent ORDER BY FirstName
+					) RN
+			FROM #Contacts
+			)
+		DELETE
+		FROM CTE
+		WHERE RN > 1
+
+		UPDATE C
+		SET C.AccountHierarchy = CP.AccountHierarchy
+		FROM #Contacts C
+		INNER JOIN Cache_ParentAccounts CP ON C.IdAccount = CP.IdAccount
+			AND CP.IdAccountGroup = @IdAccountGroup
+
+		UPDATE CT
+		SET CT.IdContact = CC.IdContact
+			,CT.ActionType = 'UPDATE'
+		FROM #Contacts CT
+		INNER JOIN Contact CC WITH (NOLOCK) ON ISNULL(CT.FirstName, '') = ISNULL(CC.FirstName, '')
+			AND ISNULL(CT.LastName, '') = ISNULL(CC.LastName, '')
+			AND CT.IdAccount = CC.IdAccount
+			AND ISNULL(CT.IdAgent, '') = ISNULL(CC.IdAgent, '')
+		LEFT JOIN ContactEmails CE ON CC.IdContact = CE.IdContact
+			AND ISNULL(CT.PrimaryEmail, '') = ISNULL(CE.Email, '')
+			AND CE.[Primary] = 1
+		WHERE CC.IdAccountGroup = @IdAccountGroup
+			AND (
+				ISNULL(PrimaryEmail, '') = ''
+				OR CE.IdContact IS NOT NULL
 				)
-			SELECT @IdAccount = IdAccount
-			FROM Appuser WITH (NOLOCK)
-			WHERE IdRecord = ISNULL(@Contact_IdAgent, @IdAgent)
-				AND IdAccountGroup = @IdAccountGroup
+			AND CC.Active = 1
 
-		DECLARE @EmailCheck VARCHAR(150)
+		INSERT INTO Contact (
+			IdParentContact
+			,IdAgent
+			,IdAccount
+			,IdAccountGroup
+			,FirstName
+			,LastName
+			,ExtraInfo
+			,DateCreated
+			,Active
+			,DateModified
+			,Consultant
+			,SubscribedToEmails
+			,Title
+			,AdditionalInfo
+			,IdContactStatus
+			,AccountHierarchy
+			,Email
+			)
+		OUTPUT INSERTED.IdContact
+			,INSERTED.IdAccountGroup
+			,INSERTED.IdAccount
+			,INSERTED.IdAgent
+			,INSERTED.FirstName
+			,INSERTED.LastName
+			,INSERTED.Email
+		INTO @Contacts_Changed
+		SELECT IdParentContact
+			,IdAgent
+			,IdAccount
+			,@IdAccountGroup
+			,ISNULL(FirstName, '')
+			,ISNULL(LastName, '')
+			,ExtraInfo
+			,GETDATE()
+			,1
+			,GETDATE()
+			,ISNULL(Consultant, '')
+			,ISNULL(SubscribedToEmails, 1)
+			,Title
+			,Notes
+			,IdContactStatus
+			,AccountHierarchy
+			,PrimaryEmail
+		FROM #Contacts
+		WHERE IdContact IS NULL
 
-		SELECT @EmailCheck = Email
-		FROM @ContactEmails
-		WHERE [Primary] = 1
+		UPDATE CT
+		SET CT.IdContact = CC.IdContact
+			,CT.ActionType = 'INSERT'
+		FROM #Contacts CT
+		INNER JOIN @Contacts_Changed CC ON ISNULL(CT.PrimaryEmail, '') = ISNULL(CC.Email, '')
+			AND ISNULL(CT.FirstName, '') = ISNULL(CC.FirstName, '')
+			AND ISNULL(CT.LastName, '') = ISNULL(CC.LastName, '')
+			AND CT.IdAccount = CC.IdAccount
+			AND ISNULL(CT.IdAgent, '') = ISNULL(CC.IdAgent, '')
 
-		CREATE TABLE #ContactType (
-			IdContactType INT Identity(1, 1)
-			,ContactType INT
+		INSERT INTO [Archive_Contact_Upload] (
+			IdContact
+			,IdParentContact
+			,IdAgent
+			,IdAccount
+			,IdAccountGroup
+			,FirstName
+			,LastName
+			,ExtraInfo
+			,DateCreated
+			,Active
+			,SubscribedToEmails
+			,DateModified
+			,Consultant
+			,Title
+			,IdCompany
+			,AdditionalInfo
+			,DateAdded
+			)
+		SELECT C.IdContact
+			,C.IdParentContact
+			,C.IdAgent
+			,C.IdAccount
+			,C.IdAccountGroup
+			,C.FirstName
+			,C.LastName
+			,C.ExtraInfo
+			,C.DateCreated
+			,1
+			,C.SubscribedToEmails
+			,C.DateModified
+			,C.Consultant
+			,C.Title
+			,C.IdCompany
+			,C.AdditionalInfo
+			,@DateAdded
+		FROM Contact C WITH (NOLOCK)
+		INNER JOIN #Contacts T ON C.IdContact = T.IdContact
+		WHERE T.ActionType = 'UPDATE'
+
+		UPDATE C
+		SET C.IdParentContact = T.IdParentContact
+			,C.IdAgent = ISNULL(T.IdAgent, C.IdAgent)
+			,IdAccount = T.IdAccount
+			,IdAccountGroup = @IdAccountGroup
+			,FirstName = ISNULL(T.FirstName, '')
+			,LastName = ISNULL(T.LastName, '')
+			,ExtraInfo = T.ExtraInfo
+			,DateModified = @DateAdded
+			,Consultant = ISNULL(T.Consultant, '')
+			,SubscribedToEmails = ISNULL(T.SubscribedToEmails, 1)
+			,Title = T.Title
+			,AdditionalInfo = T.Notes
+			,IdContactStatus = T.IdContactStatus
+		FROM Contact C
+		INNER JOIN #Contacts T ON C.IdContact = T.IdContact
+		WHERE T.ActionType = 'UPDATE'
+			AND C.IdAccountGroup = @IdAccountGroup
+
+		INSERT INTO Contact_ExternalSync (
+			Idcontact
+			,ExternalSyncId
+			,SyncProviderType
+			)
+		SELECT IdContact
+			,''
+			,1
+		FROM #Contacts
+		WHERE ActionType = 'INSERT'
+		
+		UNION ALL
+		
+		SELECT IdContact
+			,''
+			,2
+		FROM #Contacts
+		WHERE ActionType = 'INSERT'
+		
+		UNION ALL
+		
+		SELECT IdContact
+			,''
+			,3
+		FROM #Contacts
+		WHERE ActionType = 'INSERT'
+
+		INSERT INTO [Archive_Contact_Note_Upload] (
+			IdContactNote
+			,IdContact
+			,Note
+			,DateCreated
+			,IdUser
+			,DateAdded
+			)
+		SELECT IdContactNote
+			,CN.IdContact
+			,CN.Note
+			,CN.DateCreated
+			,CN.IdUser
+			,@DateAdded
+		FROM Contact_Note CN WITH (NOLOCK)
+		INNER JOIN #Contacts C ON C.IdContact = CN.IdContact
+		WHERE C.ActionType = 'UPDATE'
+
+		INSERT INTO [Archive_ContactTag_Upload] (
+			IdNo
+			,IdContact
+			,Tag
+			,Active
+			,IdTag
+			,DateAdded
+			)
+		SELECT IdNo
+			,CT.IdContact
+			,CT.Tag
+			,CT.Active
+			,CT.IdTag
+			,@DateAdded
+		FROM ContactTag CT WITH (NOLOCK)
+		INNER JOIN #Contacts C ON C.IdContact = CT.IdContact
+		WHERE C.ActionType = 'UPDATE'
+
+		INSERT INTO [Archive_ContactPhones_Upload] (
+			IdContactPhone
+			,IdContact
+			,IdPhoneType
+			,Phone
+			,Verified
+			,[Primary]
+			,DateAdded
+			)
+		SELECT IdContactPhone
+			,CP.IdContact
+			,CP.IdPhoneType
+			,CP.Phone
+			,CP.Verified
+			,CP.[Primary]
+			,@DateAdded
+		FROM ContactPhones CP WITH (NOLOCK)
+		INNER JOIN #Contacts C ON C.IdContact = CP.IdContact
+		WHERE C.ActionType = 'UPDATE'
+
+		INSERT INTO Archive_ContactEmails_Upload (
+			IdContactEmail
+			,IdContact
+			,Email
+			,Verified
+			,[Primary]
+			,DateAdded
+			)
+		SELECT IdContactEmail
+			,CE.IdContact
+			,CE.Email
+			,CE.Verified
+			,CE.[Primary]
+			,@DateAdded
+		FROM ContactEmails CE WITH (NOLOCK)
+		INNER JOIN #Contacts C ON C.IdContact = CE.IdContact
+		WHERE C.ActionType = 'UPDATE'
+
+		INSERT INTO Archive_ContactAddresses_Upload (
+			IdContactAddress
+			,IdContact
+			,Address1
+			,Address2
+			,City
+			,STATE
+			,Zip
+			,Country
+			,DateAdded
+			)
+		SELECT IdContactAddress
+			,CA.IdContact
+			,CA.Address1
+			,CA.Address2
+			,CA.City
+			,CA.STATE
+			,CA.Zip
+			,CA.Country
+			,@DateAdded
+		FROM ContactAddresses CA WITH (NOLOCK)
+		INNER JOIN #Contacts C ON C.IdContact = CA.IdContact
+		WHERE C.ActionType = 'UPDATE'
+
+		INSERT INTO Archive_ContactTypes_Upload (
+			IdContact
+			,IdContactType
+			,DateAdded
+			)
+		SELECT CT.IdContact
+			,CT.IdContactType
+			,@DateAdded
+		FROM ContactTypes CT WITH (NOLOCK)
+		INNER JOIN #Contacts C ON C.IdContact = CT.IdContact
+		WHERE C.ActionType = 'UPDATE'
+
+		INSERT INTO Archive_ContactPreference_Upload (
+			IdContact
+			,ResidentialBudget
+			,CommercialBudget
+			,DateAdded
+			)
+		SELECT CP.IdContact
+			,CP.ResidentialBudget
+			,CP.CommercialBudget
+			,@DateAdded
+		FROM ContactPreference CP WITH (NOLOCK)
+		INNER JOIN #Contacts C ON C.IdContact = CP.IdContact
+		WHERE C.ActionType = 'UPDATE'
+
+		INSERT INTO Archive_RenterPreference_Upload (
+			IdContact
+			,Budget
+			,DateAdded
+			)
+		SELECT RP.IdContact
+			,RP.Budget
+			,@DateAdded
+		FROM RenterPreference RP WITH (NOLOCK)
+		INNER JOIN #Contacts C ON C.IdContact = RP.IdContact
+		WHERE C.ActionType = 'UPDATE'
+
+		DELETE CT
+		FROM ContactTag CT
+		INNER JOIN #Contacts C ON C.IdContact = CT.IdContact
+		WHERE ISNULL(C.Tag, '') <> ''
+
+		DELETE CP
+		FROM ContactPhones CP
+		INNER JOIN #Contacts C ON C.IdContact = CP.IdContact
+		WHERE (
+				ISNULL(C.WorkPhone, '') <> ''
+				OR ISNULL(C.MobilePhone, '') <> ''
+				OR ISNULL(C.PrimaryPhone, '') <> ''
+				)
+
+		DELETE CE
+		FROM ContactEmails CE
+		INNER JOIN #Contacts C ON C.IdContact = CE.IdContact
+		WHERE ISNULL(C.ContactEmails, '') <> ''
+
+		DELETE CA
+		FROM ContactAddresses CA
+		INNER JOIN #Contacts C ON C.IdContact = CA.IdContact
+		WHERE C.ActionType = 'UPDATE'
+			AND (
+				ISNULL(C.Address1, '') <> ''
+				OR ISNULL(C.Address2, '') <> ''
+				OR ISNULL(C.City, '') <> ''
+				OR ISNULL(C.STATE, '') <> ''
+				OR ISNULL(C.Zip, '') <> ''
+				OR ISNULL(C.Country, '') <> ''
+				)
+
+		DELETE CT
+		FROM ContactTypes CT
+		INNER JOIN #Contacts C ON C.IdContact = CT.IdContact
+		WHERE C.ActionType = 'UPDATE'
+			AND ISNULL(C.IdContactType, '') <> ''
+
+		INSERT INTO Contact_Note (
+			IdContact
+			,Note
+			,IdUser
+			)
+		SELECT Idcontact
+			,Notes
+			,IdAppUser
+		FROM #Contacts
+		WHERE ISNULL(Notes, '') <> ''
+
+		CREATE TABLE #Tag (
+			IdContact INT
+			,IdAppUser INT
+			,IdAccount INT
+			,IdTag INT
+			,TagName VARCHAR(100)
 			)
 
-		INSERT INTO #ContactType (ContactType)
-		SELECT Convert(INT, a.Value)
-		FROM dbo.Split(@IdContactType, '^') a
-		WHERE ISNULL(a.Value, '') <> ''
+		INSERT INTO #Tag (
+			IdContact
+			,IdAppUser
+			,IdAccount
+			,TagName
+			)
+		SELECT DISTINCT C.IdContact
+			,C.IdAppUser
+			,IdAccount
+			,a.[Value]
+		FROM #Contacts C
+		CROSS APPLY dbo.fn_split(C.Tag, '^') a
+		WHERE ISNULL(C.Tag, '') <> ''
+		
+		UNION
+		
+		SELECT IdContact
+			,C.IdAppUser
+			,C.IdAccount
+			,b.[Name]
+		FROM #Contacts C
+		INNER JOIN Configuration_LeadConversion a ON 1 = 1
+		INNER JOIN Configuration_Tags b ON a.IdTag = b.IdTag
+		WHERE a.IdAccountGroup = @IdAccountGroup
+			AND (
+				a.IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
+				OR a.IdAccount = 0
+				);
 
-		SELECT @IdContact = a.IdContact
-		FROM dbo.Contact a WITH (NOLOCK)
-		INNER JOIN ContactEmails b WITH (NOLOCK) ON a.idcontact = b.IdContact
-			AND b.[Primary] = 1
-		WHERE ISNULL(b.Email, '') = ISNULL(@EmailCheck, '')
-			AND ISNULL(FirstName, '') = ISNULL(@FirstName, '')
-			AND ISNULL(LastName, '') = ISNULL(@LastName, '')
-			AND IdAccount = @IdAccount
-			AND IdAccountGroup = @IdAccountGroup
-			AND ISNULL(IdAgent, '') = COALESCE(@Contact_IdAgent, @IdAgent, '')
-			AND Active = 1
+		WITH CTE
+		AS (
+			SELECT C.IdTag
+				,C.NAME
+				,ROW_Number() OVER (
+					PARTITION BY T.TagName ORDER BY CASE 
+							WHEN T.IdAppUser = C.IdAppUser
+								THEN 1
+							ELSE 2
+							END
+					) Id
+			FROM Configuration_Tags C WITH (NOLOCK)
+			INNER JOIN #Tag T ON C.IdAccountGroup = @IdAccountGroup
+				AND (
+					C.IdAccount = T.IdAccount
+					OR C.IdAccount = 0
+					OR @IdAccount = 0
+					)
+				AND T.TagName = C.NAME
+				AND (
+					ISNULL(T.IdAppUser, '') = ISNULL(C.IdAppUser, '')
+					OR IsCompany = 1
+					OR IsPredefined = 1
+					)
+			)
+		UPDATE T
+		SET T.IdTag = M.IdTag
+		FROM #Tag T
+		INNER JOIN CTE M ON TagName = M.NAME
+			AND M.Id = 1
 
-		DECLARE @action VARCHAR(10) = 'added'
+		INSERT INTO ContactTag (
+			IdContact
+			,IdTag
+			,Active
+			)
+		SELECT IdContact
+			,IdTag
+			,1
+		FROM #Tag
+		WHERE ISNULL(IdTag, '') <> ''
 
-		IF @IdContact IS NULL
-		BEGIN
-			SET @IsNewContact = 1
-
-			INSERT INTO dbo.Contact (
-				IdParentContact
-				,IdAgent
-				,IdAccount
-				,IdAccountGroup
-				,FirstName
-				,LastName
-				,ExtraInfo
-				,DateCreated
-				,Active
-				,DateModified
-				,Consultant
-				,SubscribedToEmails
-				,Title
-				,IdCompany
-				,AdditionalInfo
-				,IdContactStatus
-				,IdAccountHierarchy
-				)
-			VALUES (
-				@IdParentContact
-				,COALESCE(@Contact_IdAgent, @IdAgent, '')
-				,@IdAccount
-				,@IdAccountGroup
-				,ISNULL(@FirstName, '')
-				,ISNULL(@LastName, '')
-				,@ExtraInfo
-				,-- ExtraInfo - varchar(max)
-				GETDATE()
-				,-- DateCreated - datetime
-				1
-				,-- Active - char(1)
-				Getdate()
-				,ISNULL(@Consultant, '')
-				,ISNULL(@SubscribedToEmails, 1)
-				,@Title
-				,@IdCompany
-				,@Notes
-				,@IdContactStatus
-				,@IdAccountHierarchy
-				)
-
-			SET @IdContact = SCOPE_IDENTITY()
-
-			INSERT INTO Contact_ExternalSync (
-				Idcontact
-				,ExternalSyncId
-				,SyncProviderType
-				)
-			SELECT @IdContact
-				,''
-				,1
-			
-			UNION
-			
-			SELECT @IdContact
-				,''
-				,2
-			
-			UNION
-			
-			SELECT @IdContact
-				,''
-				,3
-
-			IF ISNULL(@Notes, '') <> ''
-				INSERT INTO Contact_Note (
+		MERGE ContactSecondaryOwners CS
+		USING (
+			SELECT IdContact
+				,S.IdAppUser
+				,S.IdAccountGroup
+				,S.IdAccount
+				,S.IdAgent
+				,S.AssignmentType
+			FROM @SecondaryOwnerTVP S
+			INNER JOIN #Contacts C ON ISNULL(S.AssignmentType, '') <> ''
+			) C
+			ON C.IdContact = CS.IdContact
+				AND C.AssignmentType = CS.AssignmentType
+		WHEN NOT MATCHED
+			THEN
+				INSERT (
 					IdContact
-					,Note
-					,IdUser
-					)
-				SELECT @Idcontact
-					,@Notes
-					,ISNULL(@IdAppuser_Agent, @IdAppUser)
-
-			CREATE TABLE #Tag (
-				IdTag INT
-				,TagName VARCHAR(100)
-				)
-
-			INSERT INTO #Tag (TagName)
-			SELECT TagName = a.Value
-			FROM dbo.Split(@Tag, '^') a
-			WHERE ISNULL(a.value, '') <> ''
-			UNION
-			SELECT b.Name
-			FROM Configuration_LeadConversion a
-			Inner Join Configuration_Tags b
-			ON a.IdTag=b.IdTag
-			Where a.IdAccountGroup=@IdAccountGroup
-			AND (a.IdAccount=dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup,@IdAccount) OR a.IdAccount=0);;
-
-			WITH CTE
-			AS (
-				SELECT C.IdTag
-					,C.NAME
-					,ROW_Number() OVER (
-						PARTITION BY T.TagName ORDER BY CASE 
-								WHEN @IdAppuser_Agent = IdAppUser
-									THEN 1
-								WHEN @IdAppuser = IdAppUser
-									THEN 2
-								ELSE 3
-								END
-						) Id
-				FROM Configuration_Tags C WITH (NOLOCK)
-				INNER JOIN #Tag T ON C.IdAccountGroup = @IdAccountGroup
-					AND (
-						C.IdAccount = @IdAccount
-						OR C.IdAccount = 0
-						OR @IdAccount = 0
-						)
-					AND T.TagName = C.NAME
-					AND (
-						ISNULL(IdAppUser, '') = ISNULL(@IdAppUser, '')
-						OR ISNULL(IdAppUser, '') = ISNULL(@IdAppuser_Agent, '')
-						OR IsCompany = 1
-						OR IsPredefined = 1
-						)
-				)
-			UPDATE T
-			SET T.IdTag = M.IdTag
-			FROM #Tag T
-			INNER JOIN CTE M ON TagName = M.NAME
-				AND M.Id = 1
-
-			INSERT INTO ContactTag (
-				IdContact
-				,IdTag
-				,Active
-				)
-			SELECT @IdContact
-				,IdTag
-				,1
-			FROM #Tag
-
-			INSERT INTO ContactSecondaryOwners (
-				IdContact
-				,IdAppUser
-				,IdAccountGroup
-				,IdAccount
-				,IdAgent
-				,AssignmentType
-				)
-			SELECT @IdContact
-				,IdAppUser
-				,IdAccountGroup
-				,IdAccount
-				,IdAgent
-				,AssignmentType
-			FROM @SecondaryOwnerTVP
-
-			INSERT INTO ContactPhones (
-				IdContact
-				,IdPhoneType
-				,Phone
-				,Verified
-				,[Primary]
-				)
-			SELECT ph.IdContact
-				,ph.IdPhoneType
-				,ph.Phone
-				,ph.Verified
-				,CASE 
-					WHEN RowNumber = 1
-						THEN 1
-					ELSE 0
-					END AS [Primary]
-			FROM (
-				SELECT @IdContact AS IdContact
-					,ISNULL(IdPhoneType, 0) AS IdPhoneType
-					,Phone
-					,0 AS Verified
-					,1 AS [Primary]
-					,ROW_NUMBER() OVER (
-						ORDER BY Phone
-						) AS RowNumber
-				FROM @ContactPhones
-				) ph
-
-			INSERT INTO ContactEmails (
-				IdContact
-				,Email
-				,Verified
-				,[Primary]
-				)
-			SELECT @IdContact
-				,Email
-				,Verified
-				,[Primary]
-			FROM @ContactEmails
-
-			IF ISNULL(@Company, '') <> ''
-			BEGIN
-				SELECT @IdCompany = IdCompany
-				FROM ContactCompanies WITH (NOLOCK)
-				WHERE IdWebsite = @IdWebsite
-					AND NAME = @Company
-
-				IF ISNULL(@IdCompany, '') = ''
-				BEGIN
-					INSERT INTO ContactCompanies (
-						IdWebsite
-						,NAME
-						)
-					SELECT @IdWebsite
-						,@Company
-
-					SET @IdCompany = SCOPE_IDENTITY()
-				END
-
-				UPDATE Contact
-				WITH (ROWLOCK)
-
-				SET IdCompany = @IdCompany
-				WHERE Idcontact = @Idcontact
-			END
-
-			IF ISNULL(@Address1, '') <> ''
-				OR ISNULL(@Address2, '') <> ''
-				OR ISNULL(@City, '') <> ''
-				OR ISNULL(@State, '') <> ''
-				OR ISNULL(@Zip, '') <> ''
-				OR ISNULL(@Country, '') <> ''
-				INSERT INTO ContactAddresses (
-					Idcontact
-					,Address1
-					,Address2
-					,City
-					,STATE
-					,Zip
-					,Country
-					)
-				SELECT @Idcontact
-					,@Address1
-					,@Address2
-					,@City
-					,@State
-					,@Zip
-					,@Country
-
-			INSERT INTO ContactTypes (
-				IdContact
-				,IdContactType
-				)
-			SELECT @IdContact
-				,ContactType
-			FROM #ContactType
-
-			IF @AutoConvertToLead = 1
-			BEGIN
-				INSERT INTO dbo.Lead (
-					IdWebsite
-					,IdContact
-					,IdUser
-					,IdLeadType
+					,IdAppUser
+					,IdAccountGroup
+					,IdAccount
+					,IdAgent
+					,AssignmentType
 					)
 				VALUES (
-					0
-					,-- IdWebsite - int
-					@IdContact
-					,-- IdContact - int
-					0
-					,-- IdUser - int
-					40 -- LeadFlag - varchar(max)
+					C.IdContact
+					,C.IdAppUser
+					,C.IdAccountGroup
+					,C.IdAccount
+					,C.IdAgent
+					,C.AssignmentType
 					)
+		WHEN MATCHED
+			THEN
+				UPDATE
+				SET CS.IdAppUser = C.IdAppUser
+					,CS.IdAccount = C.IdAccount
+					,CS.IdAgent = C.IdAgent
+		OUTPUT DELETED.IdContact
+			,DELETED.IdAppUser
+			,DELETED.IdAccountGroup
+			,DELETED.IdAccount
+			,DELETED.IdAgent
+			,DELETED.AssignmentType
+		INTO @ContactSecondaryOwners;
 
-				SET @IdLead = SCOPE_IDENTITY()
+		INSERT INTO ContactPhones (
+			IdContact
+			,IdPhoneType
+			,Phone
+			,Verified
+			,[Primary]
+			)
+		SELECT IdContact
+			,0
+			,PrimaryPhone
+			,0
+			,1
+		FROM #Contacts
+		WHERE ISNULL(PrimaryPhone, '') <> ''
 
-				IF NOT EXISTS (
-						SELECT 1
-						FROM ContactTypes WITH (NOLOCK)
-						WHERE IdContact = @IdContact
-						)
-					INSERT INTO ContactTypes (
-						IdContact
-						,IdContactType
-						)
-					SELECT @IdContact
-						,IdContactType
-					FROM Contact_ContactTypes WITH (NOLOCK)
-					WHERE NAME = 'Residential Buyer'
+		INSERT INTO ContactPhones (
+			IdContact
+			,IdPhoneType
+			,Phone
+			,Verified
+			,[Primary]
+			)
+		SELECT IdContact
+			,0
+			,MobilePhone
+			,0
+			,CASE 
+				WHEN ISNULL(PrimaryPhone, '') = ''
+					THEN 1
+				ELSE 0
+				END
+		FROM #Contacts
+		WHERE ISNULL(MobilePhone, '') <> ''
 
-				IF EXISTS (
-						SELECT 1
-						FROM Contact_ContactTypes WITH (NOLOCK)
-						WHERE NAME IN (
-								'Residential Buyer'
-								,'Commercial Buyer'
-								)
-							AND IdContactType IN (
-								SELECT ContactType
-								FROM #ContactType
-								)
-							AND (
-								ISNULL(@ResidentialBudget, 0) > 0
-								OR ISNULL(@CommercialBudget, 0) > 0
-								)
-						)
-					INSERT INTO ContactPreference (
-						IdContact
-						,ResidentialBudget
-						,CommercialBudget
-						)
-					SELECT @IdContact
-						,@ResidentialBudget
-						,@CommercialBudget
+		INSERT INTO ContactPhones (
+			IdContact
+			,IdPhoneType
+			,Phone
+			,Verified
+			,[Primary]
+			)
+		SELECT IdContact
+			,2
+			,WorkPhone
+			,0
+			,CASE 
+				WHEN ISNULL(PrimaryPhone, '') = ''
+					AND ISNULL(MobilePhone, '') = ''
+					THEN 1
+				ELSE 0
+				END
+		FROM #Contacts
+		WHERE ISNULL(WorkPhone, '') <> ''
 
-				IF EXISTS (
-						SELECT 1
-						FROM Contact_ContactTypes WITH (NOLOCK)
-						WHERE NAME IN ('Renter')
-							AND IdContactType IN (
-								SELECT ContactType
-								FROM #ContactType
-								)
-							AND ISNULL(@RenterBudget, 0) > 0
-						)
-					INSERT INTO RenterPreference (
-						IdContact
-						,Budget
-						,Address1
-						,Country
-						,City
-						,Zip
-						,Bedrooms
-						,Bathrooms
-						)
-					SELECT @IdContact
-						,@RenterBudget
-						,'' ---Address1
-						,'' ---Country
-						,'' ---City
-						,'' ---Zip
-						,0 ---Bedrooms
-						,0 ---Bathrooms
-			END
+		INSERT INTO ContactEmails (
+			IdContact
+			,Email
+			,Verified
+			,[Primary]
+			)
+		SELECT DISTINCT C.IdContact
+			,F.[Value]
+			,0
+			,CASE 
+				WHEN F.Id = 1
+					THEN 1
+				ELSE 0
+				END
+		FROM #Contacts C
+		CROSS APPLY dbo.fn_split(ContactEmails, ',') F
+		WHERE ISNULL(ContactEmails, '') <> ''
 
-			-------------------------------------------------------------------------------------------------------------------------
-			-- Sync in ContactChangeLogs
-			-------------------------------------------------------------------------------------------------------------------------
-			INSERT INTO ContactChangeLogs (
-				IdContact
-				,[Action]
-				,[Source]
-				)
-			SELECT @IdContact
-				,'insert'
-				,'aws::upload::usp_CRM_UploadContact'
-		END
-		ELSE
-		BEGIN
-			SET @action = 'updated'
+		INSERT INTO ContactCompanies (
+			IdWebsite
+			,[Name]
+			)
+		SELECT @IdWebsite
+			,Company
+		FROM #Contacts C
+		LEFT JOIN ContactCompanies CC ON C.Company = CC.[Name]
+			AND CC.IdWebsite = @IdWebsite
+		WHERE CC.[Name] IS NULL
+			AND ISNULL(C.Company, '') <> ''
 
-			INSERT INTO [Archive_Contact_Upload] (
-				IdContact
-				,IdParentContact
-				,IdAgent
-				,IdAccount
-				,IdAccountGroup
-				,FirstName
-				,LastName
-				,ExtraInfo
-				,DateCreated
-				,Active
-				,SubscribedToEmails
-				,DateModified
-				,Consultant
-				,Title
-				,IdCompany
-				,AdditionalInfo
-				)
-			SELECT IdContact
-				,IdParentContact
-				,IdAgent
-				,IdAccount
-				,IdAccountGroup
-				,FirstName
-				,LastName
-				,ExtraInfo
-				,DateCreated
-				,Active
-				,SubscribedToEmails
-				,DateModified
-				,Consultant
-				,Title
-				,IdCompany
-				,AdditionalInfo
-			FROM Contact WITH (NOLOCK)
-			WHERE IdContact = @IdContact
+		UPDATE C
+		SET C.IdCompany = CC.IdCompany
+		FROM Contact C
+		INNER JOIN #Contacts CT ON C.IdContact = CT.IdContact
+		INNER JOIN ContactCompanies CC ON CT.Company = CC.[Name]
+		WHERE ISNULL(CT.Company, '') <> ''
+			AND CC.IdWebsite = @IdWebsite
 
-			SELECT IdContact
-				,IdParentContact
-				,IdAgent
-				,IdAccount
-				,IdAccountGroup
-				,FirstName
-				,LastName
-				,ExtraInfo
-				,DateCreated
-				,Active
-				,SubscribedToEmails
-				,DateModified
-				,Consultant
-				,Title
-				,IdCompany
-				,AdditionalInfo
-				,IdContactStatus
-			INTO #TmpContact
-			FROM Contact WITH (NOLOCK)
-			WHERE IdContact = @IdContact
+		INSERT INTO ContactAddresses (
+			Idcontact
+			,Address1
+			,Address2
+			,City
+			,STATE
+			,Zip
+			,Country
+			)
+		SELECT Idcontact
+			,Address1
+			,Address2
+			,City
+			,STATE
+			,Zip
+			,Country
+		FROM #Contacts
+		WHERE ISNULL(Address1, '') <> ''
+			OR ISNULL(Address2, '') <> ''
+			OR ISNULL(City, '') <> ''
+			OR ISNULL(STATE, '') <> ''
+			OR ISNULL(Zip, '') <> ''
+			OR ISNULL(Country, '') <> ''
 
-			INSERT INTO [Archive_Contact_Note_Upload] (
-				IdContactNote
-				,IdContact
-				,Note
-				,DateCreated
-				,IdUser
-				)
-			SELECT IdContactNote
-				,IdContact
-				,Note
-				,DateCreated
-				,IdUser
-			FROM Contact_Note WITH (NOLOCK)
-			WHERE IdContact = @IdContact
-
-			SELECT IdContactNote
-				,IdContact
-				,Note
-				,DateCreated
-				,IdUser
-			INTO #TmpContact_Note
-			FROM Contact_Note WITH (NOLOCK)
-			WHERE IdContact = @IdContact
-
-			INSERT INTO [Archive_ContactTag_Upload] (
-				IdNo
-				,IdContact
-				,Tag
-				,Active
-				,IdTag
-				)
-			SELECT IdNo
-				,IdContact
-				,Tag
-				,Active
-				,IdTag
-			FROM ContactTag WITH (NOLOCK)
-			WHERE IdContact = @IdContact
-
-			SELECT IdNo
-				,IdContact
-				,Tag
-				,Active
-				,IdTag
-			INTO #TmpContactTag
-			FROM ContactTag WITH (NOLOCK)
-			WHERE IdContact = @IdContact
-
-			INSERT INTO [Archive_ContactPhones_Upload] (
-				IdContactPhone
-				,IdContact
-				,IdPhoneType
-				,Phone
-				,Verified
-				,[Primary]
-				)
-			SELECT IdContactPhone
-				,IdContact
-				,IdPhoneType
-				,Phone
-				,Verified
-				,[Primary]
-			FROM ContactPhones WITH (NOLOCK)
-			WHERE IdContact = @IdContact
-
-			SELECT IdContactPhone
-				,IdContact
-				,IdPhoneType
-				,Phone
-				,Verified
-				,[Primary]
-			INTO #TmpContactPhones
-			FROM ContactPhones WITH (NOLOCK)
-			WHERE IdContact = @IdContact
-
-			INSERT INTO Archive_ContactEmails_Upload (
-				IdContactEmail
-				,IdContact
-				,Email
-				,Verified
-				,[Primary]
-				)
-			SELECT IdContactEmail
-				,IdContact
-				,Email
-				,Verified
-				,[Primary]
-			FROM ContactEmails WITH (NOLOCK)
-			WHERE IdContact = @IdContact
-
-			SELECT IdContactEmail
-				,IdContact
-				,Email
-				,Verified
-				,[Primary]
-			INTO #TmpContactEmails
-			FROM ContactEmails WITH (NOLOCK)
-			WHERE IdContact = @IdContact
-
-			INSERT INTO Archive_ContactAddresses_Upload (
-				IdContactAddress
-				,IdContact
-				,Address1
-				,Address2
-				,City
-				,STATE
-				,Zip
-				,Country
-				)
-			SELECT IdContactAddress
-				,IdContact
-				,Address1
-				,Address2
-				,City
-				,STATE
-				,Zip
-				,Country
-			FROM ContactAddresses WITH (NOLOCK)
-			WHERE IdContact = @IdContact
-
-			SELECT IdContactAddress
-				,IdContact
-				,Address1
-				,Address2
-				,City
-				,STATE
-				,Zip
-				,Country
-			INTO #TmpContactAddresses
-			FROM ContactAddresses WITH (NOLOCK)
-			WHERE IdContact = @IdContact
-
-			INSERT INTO Archive_ContactTypes_Upload (
-				IdContact
-				,IdContactType
-				)
-			SELECT IdContact
-				,IdContactType
-			FROM ContactTypes WITH (NOLOCK)
-			WHERE IdContact = @IdContact
-
-			SELECT IdContact
-				,IdContactType
-			INTO #TmpContactTypes
-			FROM ContactTypes WITH (NOLOCK)
-			WHERE IdContact = @IdContact
-
-			INSERT INTO Archive_ContactPreference_Upload (
-				IdContact
-				,ResidentialBudget
-				,CommercialBudget
-				)
-			SELECT IdContact
-				,ResidentialBudget
-				,CommercialBudget
-			FROM ContactPreference WITH (NOLOCK)
-			WHERE IdContact = @IdContact
-
-			SELECT IdContact
-				,ResidentialBudget
-				,CommercialBudget
-			INTO #TmpContactPreference
-			FROM ContactPreference WITH (NOLOCK)
-			WHERE IdContact = @IdContact
-
-			INSERT INTO Archive_RenterPreference_Upload (
-				IdContact
-				,Budget
-				)
-			SELECT IdContact
-				,Budget
-			FROM RenterPreference WITH (NOLOCK)
-			WHERE IdContact = @IdContact
-
-			SELECT IdContact
-				,Budget
-			INTO #TmpRenterPreference
-			FROM RenterPreference WITH (NOLOCK)
-			WHERE IdContact = @IdContact
-
-			SELECT *
-			INTO #TmpLead
-			FROM Lead WITH (NOLOCK)
-			WHERE IdContact = @IdContact
-
-			SELECT IdContact
-				,IdAppUser
-				,IdAccountGroup
-				,IdAccount
-				,IdAgent
-				,AssignmentType
-			INTO #TmpContactSecondaryOwners
-			FROM ContactSecondaryOwners WITH (NOLOCK)
-			WHERE IdContact = @IdContact
-
-			UPDATE Contact
-			SET IdParentContact = @IdParentContact
-				,IdAgent = COALESCE(@Contact_IdAgent, @IdAgent, IdAgent)
-				,IdAccount = @IdAccount
-				,IdAccountGroup = @IdAccountGroup
-				,FirstName = ISNULL(@FirstName, '')
-				,LastName = ISNULL(@LastName, '')
-				,ExtraInfo = @ExtraInfo
-				,DateModified = Getdate()
-				,Consultant = ISNULL(@Consultant, '')
-				,SubscribedToEmails = ISNULL(@SubscribedToEmails, 1)
-				,Title = @Title
-				,IdCompany = @IdCompany
-				,AdditionalInfo = @Notes
-				,IdContactStatus = @IdContactStatus
-			WHERE Idcontact = @IdContact
-
-			CREATE TABLE #Tag_Updated (
-				IdTag INT
-				,TagName VARCHAR(100)
-				)
-
-			INSERT INTO #Tag_Updated (TagName)
-			SELECT TagName = a.Value
-			FROM dbo.Split(@Tag, '^') a
-			WHERE ISNULL(a.value, '') <> '';
-
-			IF EXISTS (
-					SELECT TOP 1 1
-					FROM #Tag_Updated
-					)
-			BEGIN
-				DELETE
-				FROM ContactTag
-				WHERE Idcontact = @IdContact;
-
-				WITH CTE_Update
-				AS (
-					SELECT C.IdTag
-						,C.NAME
-						,ROW_Number() OVER (
-							PARTITION BY T.TagName ORDER BY CASE 
-									WHEN @IdAppUser_Agent = IdAppUser
-										THEN 1
-									WHEN @IdAppUser = IdAppUser
-										THEN 2
-									ELSE 3
-									END
-							) Id
-					FROM Configuration_Tags C WITH (NOLOCK)
-					INNER JOIN #Tag_Updated T ON C.IdAccountGroup = @IdAccountGroup
-						AND (
-							C.IdAccount = @IdAccount
-							OR C.IdAccount = 0
-							OR @IdAccount = 0
-							)
-						AND T.TagName = C.NAME
-						AND (
-							ISNULL(IdAppUser, '') = ISNULL(@IdAppUser, '')
-							OR ISNULL(IdAppUser, '') = ISNULL(@IdAppUser_Agent, '')
-							OR IsCompany = 1
-							OR IsPredefined = 1
-							)
-					)
-				UPDATE T
-				SET T.IdTag = M.IdTag
-				FROM #Tag_Updated T
-				INNER JOIN CTE_Update M ON TagName = M.NAME
-					AND M.Id = 1
-
-				INSERT INTO ContactTag (
-					IdContact
-					,IdTag
-					,Active
-					)
-				SELECT @IdContact
-					,IdTag
-					,1
-				FROM #Tag_Updated
-				WHERE IdTag NOT IN (
-						SELECT IdTag
-						FROM ContactTag WITH (NOLOCK)
-						WHERE IdContact = @IdContact
-						)
-			END
-
-			IF EXISTS (
-					SELECT TOP 1 1
-					FROM @SecondaryOwnerTVP
-					)
-			BEGIN
-				DELETE
-				FROM ContactSecondaryOwners
-				WHERE IdContact = @IdContact
-					AND AssignmentType = @AssignmentType
-
-				INSERT INTO ContactSecondaryOwners (
-					IdContact
-					,IdAppUser
-					,IdAccountGroup
-					,IdAccount
-					,IdAgent
-					,AssignmentType
-					)
-				SELECT @IdContact
-					,IdAppUser
-					,IdAccountGroup
-					,IdAccount
-					,IdAgent
-					,AssignmentType
-				FROM @SecondaryOwnerTVP
-			END
-
-			IF ISNULL(@Notes, '') <> ''
-				INSERT INTO Contact_Note (
-					IdContact
-					,Note
-					,IdUser
-					)
-				SELECT @Idcontact
-					,@Notes
-					,ISNULL(@IdAppUser_Agent, @IdAppUser)
-
-			IF EXISTS (
-					SELECT 1
-					FROM @ContactPhones
-					)
-			BEGIN
-				DELETE
-				FROM ContactPhones
-				WHERE IdContact = @IdContact
-
-				INSERT INTO ContactPhones (
-					IdContact
-					,IdPhoneType
-					,Phone
-					,Verified
-					,[Primary]
-					)
-				SELECT @IdContact
-					,ISNULL(IdPhoneType, 0)
-					,Phone
-					,0
-					,[Primary]
-				FROM @ContactPhones
-			END
-
-			IF EXISTS (
-					SELECT 1
-					FROM @ContactEmails
-					)
-			BEGIN
-				DELETE
-				FROM ContactEmails
-				WHERE IdContact = @IdContact
-
-				INSERT INTO ContactEmails (
-					IdContact
-					,Email
-					,Verified
-					,[Primary]
-					)
-				SELECT @IdContact
-					,Email
-					,Verified
-					,[Primary]
-				FROM @ContactEmails
-			END
-
-			IF ISNULL(@Company, '') <> ''
-			BEGIN
-				SELECT @IdCompany = IdCompany
-				FROM ContactCompanies
+		IF EXISTS (
+				SELECT TOP 1 1
+				FROM Configuration_Website_ContactTypes
 				WHERE IdWebsite = @IdWebsite
-					AND NAME = @Company
-
-				IF ISNULL(@IdCompany, '') = ''
-				BEGIN
-					INSERT INTO ContactCompanies (
-						IdWebsite
-						,NAME
-						)
-					SELECT @IdWebsite
-						,@Company
-
-					SET @IdCompany = SCOPE_IDENTITY()
-				END
-
-				UPDATE Contact
-				SET IdCompany = @IdCompany
-				WHERE Idcontact = @Idcontact
-			END
-
-			IF ISNULL(@Address1, '') <> ''
-				OR ISNULL(@Address2, '') <> ''
-				OR ISNULL(@City, '') <> ''
-				OR ISNULL(@State, '') <> ''
-				OR ISNULL(@Zip, '') <> ''
-				OR ISNULL(@Country, '') <> ''
-			BEGIN
-				DELETE
-				FROM ContactAddresses
-				WHERE IdContact = @Idcontact
-
-				INSERT INTO ContactAddresses (
-					Idcontact
-					,Address1
-					,Address2
-					,City
-					,STATE
-					,Zip
-					,Country
-					)
-				SELECT @Idcontact
-					,@Address1
-					,@Address2
-					,@City
-					,@State
-					,@Zip
-					,@Country
-			END
-
-			IF EXISTS (
-					SELECT 1
-					FROM #ContactType
-					)
-			BEGIN
-				DELETE
-				FROM ContactTypes
-				WHERE Idcontact = @IdContact
-
-				INSERT INTO ContactTypes (
-					IdContact
-					,IdContactType
-					)
-				SELECT @IdContact
-					,ContactType
-				FROM #ContactType
-			END
-
-			IF ISNULL(@ResidentialBudget, 0) > 0
-				OR ISNULL(@CommercialBudget, 0) > 0
-			BEGIN
-				IF EXISTS (
-						SELECT 1
-						FROM ContactPreference
-						WHERE IdContact = @IdContact
-						)
-					UPDATE ContactPreference
-					SET ResidentialBudget = ISNULL(@ResidentialBudget, ResidentialBudget)
-						,CommercialBudget = ISNULL(@CommercialBudget, CommercialBudget)
-					WHERE Idcontact = @IdContact
-				ELSE
-					INSERT INTO ContactPreference (
-						IdContact
-						,ResidentialBudget
-						,CommercialBudget
-						)
-					SELECT @IdContact
-						,@ResidentialBudget
-						,@CommercialBudget
-			END
-
-			IF ISNULL(@RenterBudget, 0) > 0
-			BEGIN
-				IF EXISTS (
-						SELECT 1
-						FROM RenterPreference
-						WHERE IdContact = @IdContact
-						)
-					UPDATE RenterPreference
-					SET Budget = @RenterBudget
-					WHERE Idcontact = @IdContact
-				ELSE
-					INSERT INTO RenterPreference (
-						IdContact
-						,Budget
-						,Address1
-						,Country
-						,City
-						,Zip
-						,Bedrooms
-						,Bathrooms
-						)
-					SELECT @IdContact
-						,@RenterBudget
-						,'' ---Address1
-						,'' ---Country
-						,'' ---City
-						,'' ---Zip
-						,0 ---Bedrooms
-						,0 ---Bathrooms
-			END
-
-			IF @AutoConvertToLead = 1
-			BEGIN
-				IF NOT EXISTS (
-						SELECT 1
-						FROM Lead
-						WHERE IdContact = @IdContact
-						)
-				BEGIN
-					INSERT INTO dbo.Lead (
-						IdWebsite
-						,IdContact
-						,IdUser
-						,IdLeadType
-						)
-					VALUES (
-						0
-						,-- IdWebsite - int
-						@IdContact
-						,-- IdContact - int
-						0
-						,-- IdUser - int
-						40 -- LeadFlag - varchar(max)
-						)
-
-					SET @IdLead = SCOPE_IDENTITY()
-
-					IF NOT EXISTS (
-							SELECT 1
-							FROM ContactTypes WITH (NOLOCK)
-							WHERE IdContact = @IdContact
-							)
-						INSERT INTO ContactTypes (
-							IdContact
-							,IdContactType
-							)
-						SELECT @IdContact
-							,IdContactType
-						FROM Contact_ContactTypes WITH (NOLOCK)
-						WHERE NAME = 'Residential Buyer'
-				END
-			END
-
-			INSERT INTO ContactChangeLogs (
-				IdContact
-				,[Action]
-				,[Source]
 				)
-			SELECT @IdContact
-				,'insert'
-				,'aws::upload::usp_CRM_UploadContact'
-		END
+			SET @IsDefault = 0
 
-		---SET @ErrorMessage = 'Contact Updated : ' + @Name + ' / ' + @Email
-		SELECT @IdContact AS IdContact
-			,@action AS [Action]
-			,STUFF((
-					SELECT ',' + Con.[Key]
-					FROM ContactTag CT WITH (NOLOCK)
-					INNER JOIN Configuration_Tags con ON CT.IdTag = con.IdTag
-					WHERE CT.IdContact = @IdContact
-						AND ISNULL(CT.Active, 1) = 1
-					FOR XML PATH('')
-					), 1, 1, '') AS Tags
-			,ISNULL(@Contact_IdAgent, @IdAgent) AS IdAgent
-			,@AgentName AS AgentName
+		INSERT INTO ContactTypes (
+			IdContact
+			,IdContactType
+			)
+		SELECT DISTINCT C.IdContact
+			,CONVERT(INT, F.[Value])
+		FROM #Contacts C
+		CROSS APPLY dbo.Split(IdContactType, '^') F
+		INNER JOIN Configuration_Website_ContactTypes CW WITH (NOLOCK) ON CW.IdContactType = F.[Value]
+			AND CW.IDWebsite = CASE 
+				WHEN @IsDefault = 0
+					THEN @IdWebsite
+				ELSE 0
+				END
+		WHERE ISNUMERIC(F.[Value]) = 1
+
+		INSERT INTO dbo.[Lead] (
+			IdWebsite
+			,IdContact
+			,IdUser
+			,IdLeadType
+			)
+		OUTPUT INSERTED.IdLead
+		INTO @Lead
+		SELECT 0
+			,C.IdContact
+			,0
+			,40
+		FROM #Contacts C
+		LEFT JOIN [Lead] L WITH (NOLOCK) ON C.IdContact = L.IdContact
+		WHERE C.AutoConvertToLead = 1
+			AND L.IdContact IS NULL
+
+		INSERT INTO ContactTypes (
+			IdContact
+			,IdContactType
+			)
+		SELECT C.IdContact
+			,CCT.IdContactType
+		FROM Contact_ContactTypes CCT WITH (NOLOCK)
+		INNER JOIN #Contacts C ON CCT.[NAME] = 'Residential Buyer'
+		LEFT JOIN ContactTypes CT WITH (NOLOCK) ON C.IdContact = CT.IdContact
+		INNER JOIN Configuration_Website_ContactTypes CWC WITH (NOLOCK) ON CWC.IdWebsite = @IdWebsite
+			AND CCT.IdContactType = CWC.IdContactType
+		WHERE CT.IdContact IS NULL
+			AND C.AutoConvertToLead = 1
+
+		UPDATE CP
+		SET CP.ResidentialBudget = ISNULL(C.ResidentialBudget, CP.ResidentialBudget)
+			,CommercialBudget = ISNULL(C.CommercialBudget, CP.CommercialBudget)
+		FROM ContactPreference CP WITH (NOLOCK)
+		INNER JOIN #Contacts C ON CP.IdContact = C.IdContact
+		WHERE (
+				ISNULL(C.ResidentialBudget, 0) > 0
+				OR ISNULL(C.CommercialBudget, 0) > 0
+				)
+
+		INSERT INTO ContactPreference (
+			IdContact
+			,ResidentialBudget
+			,CommercialBudget
+			)
+		SELECT DISTINCT C.IdContact
+			,C.ResidentialBudget
+			,C.CommercialBudget
+		FROM #Contacts C
+		INNER JOIN Contact_ContactTypes CCT WITH (NOLOCK) ON CCT.[NAME] IN (
+				'Residential Buyer'
+				,'Commercial Buyer'
+				)
+		INNER JOIN ContactTypes CT WITH (NOLOCK) ON C.IdContact = CT.IdContact
+			AND CCT.IdContactType = CT.IdContactType
+		LEFT JOIN ContactPreference CP WITH (NOLOCK) ON C.IdContact = CP.IdContact
+		WHERE (
+				ISNULL(C.ResidentialBudget, 0) > 0
+				OR ISNULL(C.CommercialBudget, 0) > 0
+				)
+			AND CP.IdContact IS NULL
+
+		UPDATE RP
+		SET RP.Budget = C.RenterBudget
+		FROM RenterPreference RP WITH (NOLOCK)
+		INNER JOIN #Contacts C ON RP.IdContact = C.IdContact
+		WHERE ISNULL(C.RenterBudget, 0) > 0
+
+		INSERT INTO RenterPreference (
+			IdContact
+			,Budget
+			,Address1
+			,Country
+			,City
+			,Zip
+			,Bedrooms
+			,Bathrooms
+			)
+		SELECT C.IdContact
+			,C.RenterBudget
+			,'' ---Address1
+			,'' ---Country
+			,'' ---City
+			,'' ---Zip
+			,0 ---Bedrooms
+			,0 ---Bathrooms
+		FROM #Contacts C
+		INNER JOIN Contact_ContactTypes CCT WITH (NOLOCK) ON CCT.[NAME] = 'Renter'
+		INNER JOIN ContactTypes CT WITH (NOLOCK) ON C.IdContact = CT.IdContact
+			AND CCT.IdContactType = CT.IdContactType
+		LEFT JOIN RenterPreference RP WITH (NOLOCK) ON C.IdContact = RP.IdContact
+		WHERE ISNULL(C.RenterBudget, 0) > 0
+			AND RP.IdContact IS NULL
+
+		INSERT INTO ContactChangeLogs (
+			IdContact
+			,[Action]
+			,[Source]
+			)
+		SELECT IdContact
+			,CASE 
+				WHEN ActionType = 'UPDATE'
+					THEN 'update'
+				ELSE 'insert'
+				END
+			,'aws::upload::usp_CRM_UploadContact'
+		FROM #Contacts
+
+		SELECT SUM(CASE 
+					WHEN ActionType = 'INSERT'
+						THEN 1
+					ELSE 0
+					END) AddedContacts
+			,SUM(CASE 
+					WHEN ActionType = 'UPDATE'
+						THEN 1
+					ELSE 0
+					END) UpdatedContacts
+			,'' Error
+		FROM #Contacts
 	END TRY
 
 	BEGIN CATCH
-		SELECT @ErrorMessage = ERROR_MESSAGE();
+		DELETE C
+		FROM Contact_ExternalSync C
+		INNER JOIN #Contacts T ON C.IdContact = T.IdContact
+		WHERE T.ActionType = 'INSERT'
 
-		IF @IsNewContact = 1
-		BEGIN
-			DELETE
-			FROM Contact_ExternalSync
-			WHERE IdContact = @IdContact
+		DELETE C
+		FROM Contact_Note C
+		INNER JOIN #Contacts T ON C.IdContact = T.IdContact
+		WHERE ISNULL(T.Notes, '') = ISNULL(C.Note, '')
 
-			DELETE
-			FROM Contact_Note
-			WHERE IdContact = @IdContact
+		DELETE AC
+		FROM Archive_Contact_Note_Upload AC
+		INNER JOIN #Contacts T ON T.IdContact = T.IdContact
+		WHERE AC.DateAdded = @DateAdded
 
-			DELETE
-			FROM ContactTag
-			WHERE IdContact = @IdContact
+		DELETE C
+		FROM ContactTag C
+		INNER JOIN #Contacts T ON C.IdContact = T.IdContact
+		WHERE T.ActionType = 'INSERT'
+			OR ISNULL(T.Tag, '') <> ''
 
-			DELETE
-			FROM ContactSecondaryOwners
-			WHERE IdContact = @IdContact
+		INSERT INTO ContactTag (
+			IdContact
+			,IdTag
+			)
+		SELECT C.IdContact
+			,C.IdTag
+		FROM Archive_ContactTag_Upload C
+		INNER JOIN #Contacts T ON C.IdContact = T.IdContact
+		WHERE C.DateAdded = @DateAdded
 
-			DELETE
-			FROM ContactPhones
-			WHERE IdContact = @IdContact
+		DELETE AC
+		FROM Archive_ContactTag_Upload AC
+		INNER JOIN #Contacts T ON T.IdContact = T.IdContact
+		WHERE AC.DateAdded = @DateAdded
 
-			DELETE
-			FROM ContactEmails
-			WHERE IdContact = @IdContact
+		DELETE C
+		FROM ContactEmails C
+		INNER JOIN #Contacts T ON C.IdContact = T.IdContact
+		WHERE T.ActionType = 'INSERT'
+			OR ISNULL(T.ContactEmails, '') <> ''
 
-			DELETE
-			FROM ContactAddresses
-			WHERE IdContact = @IdContact
+		INSERT INTO ContactEmails (
+			IdContact
+			,Email
+			,Verified
+			,[Primary]
+			)
+		SELECT C.IdContact
+			,C.Email
+			,C.Verified
+			,C.[Primary]
+		FROM Archive_ContactEmails_Upload C
+		INNER JOIN #Contacts T ON C.IdContact = T.IdContact
+		WHERE C.DateAdded = @DateAdded
 
-			DELETE
-			FROM ContactTypes
-			WHERE IdContact = @IdContact
+		DELETE AC
+		FROM Archive_ContactEmails_Upload AC
+		INNER JOIN #Contacts T ON T.IdContact = T.IdContact
+		WHERE AC.DateAdded = @DateAdded
 
-			DELETE
-			FROM Lead
-			WHERE IdContact = @IdContact
+		DELETE C
+		FROM ContactPhones C
+		INNER JOIN #Contacts T ON C.IdContact = T.IdContact
+		WHERE T.ActionType = 'INSERT'
+			OR (
+				ISNULL(T.WorkPhone, '') <> ''
+				OR ISNULL(T.MobilePhone, '') <> ''
+				OR ISNULL(T.PrimaryPhone, '') <> ''
+				)
 
-			DELETE
-			FROM ContactPreference
-			WHERE IdContact = @IdContact
+		INSERT INTO ContactPhones (
+			IdContact
+			,IdPhoneType
+			,Phone
+			,Verified
+			,[Primary]
+			)
+		SELECT C.IdContact
+			,C.IdPhoneType
+			,C.Phone
+			,C.Verified
+			,C.[Primary]
+		FROM Archive_ContactPhones_Upload C
+		INNER JOIN #Contacts T ON C.IdContact = T.IdContact
+		WHERE C.DateAdded = @DateAdded
 
-			DELETE
-			FROM RenterPreference
-			WHERE IdContact = @IdContact
+		DELETE AC
+		FROM Archive_ContactPhones_Upload AC
+		INNER JOIN #Contacts T ON T.IdContact = T.IdContact
+		WHERE AC.DateAdded = @DateAdded
 
-			DELETE
-			FROM ContactChangeLogs
-			WHERE IdContact = @IdContact
+		DELETE C
+		FROM ContactTypes C
+		INNER JOIN #Contacts T ON C.IdContact = T.IdContact
+		WHERE T.ActionType = 'INSERT'
+			OR ISNULL(T.IdContactType, '') <> ''
 
-			DELETE
-			FROM Contact
-			WHERE IdContact = @IdContact
-		END
+		INSERT INTO ContactTypes (
+			IdContact
+			,IdContactType
+			)
+		SELECT C.IdContact
+			,C.IdContactType
+		FROM Archive_ContactTypes_Upload C
+		INNER JOIN #Contacts T ON C.IdContact = T.IdContact
+		WHERE C.DateAdded = @DateAdded
 
-		IF @IsNewContact = 0
-		BEGIN
-			IF OBJECT_ID('#TmpContact') IS NOT NULL
-			BEGIN
-				UPDATE a
-				SET a.IdParentContact = b.IdParentContact
-					,a.IdAgent = b.IdAgent
-					,a.IdAccount = b.IdAccount
-					,a.IdAccountGroup = b.IdAccountGroup
-					,a.FirstName = b.FirstName
-					,a.LastName = b.LastName
-					,a.ExtraInfo = b.ExtraInfo
-					,a.DateCreated = b.DateCreated
-					,a.Active = b.Active
-					,a.SubscribedToEmails = b.SubscribedToEmails
-					,a.DateModified = b.DateModified
-					,a.Consultant = b.Consultant
-					,a.Title = b.Title
-					,a.IdCompany = b.IdCompany
-					,a.AdditionalInfo = b.AdditionalInfo
-					,a.IdContactStatus = b.IdContactStatus
-				FROM Contact a
-				INNER JOIN #TmpContact b ON a.IdContact = b.IdContact
-				WHERE a.IdContact = @IdContact
-			END
+		DELETE AC
+		FROM Archive_ContactTypes_Upload AC
+		INNER JOIN #Contacts T ON T.IdContact = T.IdContact
+		WHERE AC.DateAdded = @DateAdded
 
-			IF OBJECT_ID('#TmpContact_Note') IS NOT NULL
-			BEGIN
-				DELETE
-				FROM Contact_Note
-				WHERE IdContact = @IdContact
+		DELETE C
+		FROM ContactAddresses C
+		INNER JOIN #Contacts T ON C.IdContact = T.IdContact
+		WHERE T.ActionType = 'INSERT'
+			OR (
+				ISNULL(T.Address1, '') <> ''
+				OR ISNULL(T.Address2, '') <> ''
+				OR ISNULL(T.City, '') <> ''
+				OR ISNULL(T.STATE, '') <> ''
+				OR ISNULL(T.Zip, '') <> ''
+				OR ISNULL(T.Country, '') <> ''
+				)
 
-				INSERT INTO Contact_Note (
-					IdContact
-					,Note
-					,DateCreated
-					,IdUser
-					)
-				SELECT IdContact
-					,Note
-					,DateCreated
-					,IdUser
-				FROM #TmpContact_Note
-			END
+		INSERT INTO ContactAddresses (
+			IdContact
+			,Address1
+			,Address2
+			,City
+			,STATE
+			,Zip
+			,Country
+			)
+		SELECT C.IdContact
+			,C.Address1
+			,C.Address2
+			,C.City
+			,C.STATE
+			,C.Zip
+			,C.Country
+		FROM Archive_ContactAddresses_Upload C
+		INNER JOIN #Contacts T ON C.IdContact = T.IdContact
+		WHERE C.DateAdded = @DateAdded
 
-			IF OBJECT_ID('#TmpContactTag') IS NOT NULL
-			BEGIN
-				DELETE
-				FROM ContactTag
-				WHERE IdContact = @IdContact
+		DELETE AC
+		FROM Archive_ContactAddresses_Upload AC
+		INNER JOIN #Contacts T ON T.IdContact = T.IdContact
+		WHERE AC.DateAdded = @DateAdded
 
-				INSERT INTO ContactTag (
-					IdContact
-					,Tag
-					,Active
-					,IdTag
-					)
-				SELECT IdContact
-					,Tag
-					,Active
-					,IdTag
-				FROM #TmpContactTag
-			END
+		DELETE C
+		FROM ContactSecondaryOwners C
+		INNER JOIN #Contacts T ON C.IdContact = T.IdContact
+		WHERE T.ActionType = 'INSERT'
 
-			IF OBJECT_ID('#TmpContactPhones') IS NOT NULL
-			BEGIN
-				DELETE
-				FROM ContactPhones
-				WHERE IdContact = @IdContact
+		UPDATE CS
+		SET CS.IdAccountGroup = T.IdAccountGroup
+			,CS.IdAccount = T.IdAccount
+			,CS.IdAgent = T.IdAgent
+			,CS.IdAppUser = T.IdAppUser
+			,CS.AssignmentType = T.AssignmentType
+		FROM ContactSecondaryOwners CS
+		INNER JOIN @ContactSecondaryOwners T ON CS.IdContact = T.IdContact
 
-				INSERT INTO ContactPhones (
-					IdContact
-					,IdPhoneType
-					,Phone
-					,Verified
-					,[Primary]
-					)
-				SELECT IdContact
-					,IdPhoneType
-					,Phone
-					,Verified
-					,[Primary]
-				FROM #TmpContactPhones
-			END
+		DELETE L
+		FROM [Lead] L
+		INNER JOIN @Lead T ON L.IdLead = T.IdLead
 
-			IF OBJECT_ID('#TmpContactEmails') IS NOT NULL
-			BEGIN
-				DELETE
-				FROM ContactEmails
-				WHERE IdContact = @IdContact
+		DELETE C
+		FROM ContactPreference C
+		INNER JOIN #Contacts T ON C.IdContact = T.IdContact
+		WHERE T.ActionType = 'INSERT'
+			OR ISNULL(T.ResidentialBudget, 0) <> 0
+			OR ISNULL(T.CommercialBudget, 0) <> 0
 
-				INSERT INTO ContactEmails (
-					IdContact
-					,Email
-					,Verified
-					,[Primary]
-					)
-				SELECT IdContact
-					,Email
-					,Verified
-					,[Primary]
-				FROM #TmpContactEmails
-			END
+		UPDATE CP
+		SET CP.ResidentialBudget = AC.ResidentialBudget
+			,CP.CommercialBudget = CP.CommercialBudget
+		FROM ContactPreference CP
+		INNER JOIN #Contacts T ON CP.IdContact = T.IdContact
+		INNER JOIN Archive_ContactPreference_Upload AC ON AC.IdContact = T.IdContact
+		WHERE AC.DateAdded = @DateAdded
 
-			IF OBJECT_ID('#TmpContactAddresses') IS NOT NULL
-			BEGIN
-				DELETE
-				FROM ContactAddresses
-				WHERE IdContact = @IdContact
+		DELETE AC
+		FROM Archive_ContactPreference_Upload AC
+		INNER JOIN #Contacts T ON T.IdContact = T.IdContact
+		WHERE AC.DateAdded = @DateAdded
 
-				INSERT INTO ContactAddresses (
-					IdContact
-					,Address1
-					,Address2
-					,City
-					,STATE
-					,Zip
-					,Country
-					)
-				SELECT IdContact
-					,Address1
-					,Address2
-					,City
-					,STATE
-					,Zip
-					,Country
-				FROM #TmpContactAddresses
-			END
+		DELETE C
+		FROM RenterPreference C
+		INNER JOIN #Contacts T ON C.IdContact = T.IdContact
+		WHERE T.ActionType = 'INSERT'
+			OR ISNULL(T.RenterBudget, 0) <> 0
 
-			IF OBJECT_ID('#TmpContactTypes') IS NOT NULL
-			BEGIN
-				DELETE
-				FROM ContactTypes
-				WHERE IdContact = @IdContact
+		UPDATE CP
+		SET CP.Budget = AC.Budget
+		FROM RenterPreference CP
+		INNER JOIN #Contacts T ON CP.IdContact = T.IdContact
+		INNER JOIN Archive_RenterPreference_Upload AC ON AC.IdContact = T.IdContact
+		WHERE AC.DateAdded = @DateAdded
 
-				INSERT INTO ContactTypes (
-					IdContact
-					,IdContactType
-					)
-				SELECT IdContact
-					,IdContactType
-				FROM #TmpContactTypes
-			END
+		DELETE AC
+		FROM Archive_RenterPreference_Upload AC
+		INNER JOIN #Contacts T ON T.IdContact = T.IdContact
+		WHERE AC.DateAdded = @DateAdded
 
-			IF OBJECT_ID('#TmpContactPreference') IS NOT NULL
-			BEGIN
-				UPDATE a
-				SET a.ResidentialBudget = b.ResidentialBudget
-					,a.CommercialBudget = b.CommercialBudget
-				FROM ContactPreference a
-				INNER JOIN #TmpContactPreference b ON a.IdContact = b.IdContact
-				WHERE a.IdContact = @IdContact
-			END
+		DELETE C
+		FROM Contact C
+		INNER JOIN #Contacts T ON C.IdContact = T.IdContact
+		WHERE T.ActionType = 'INSERT'
 
-			IF OBJECT_ID('#TmpRenterPreference') IS NOT NULL
-			BEGIN
-				UPDATE a
-				SET a.Budget = b.Budget
-				FROM RenterPreference a
-				INNER JOIN #TmpRenterPreference b ON a.IdContact = b.IdContact
-				WHERE a.IdContact = @IdContact
-			END
+		UPDATE C
+		SET C.IdParentContact = AC.IdParentContact
+			,C.IdAgent = AC.IdAgent
+			,C.IdAccount = AC.IdAccount
+			,C.IdAccountGroup = AC.IdAccountGroup
+			,C.FirstName = AC.FirstName
+			,C.LastName = AC.LastName
+			,C.ExtraInfo = AC.ExtraInfo
+			,C.DateCreated = AC.DateCreated
+			,C.SubscribedToEmails = AC.SubscribedToEmails
+			,C.DateModified = AC.DateCreated
+			,C.Consultant = AC.Consultant
+			,C.Title = AC.Title
+			,C.IdCompany = AC.IdCompany
+			,C.AdditionalInfo = AC.AdditionalInfo
+		FROM Contact C WITH (NOLOCK)
+		INNER JOIN #Contacts T ON C.IdContact = T.IdContact
+		INNER JOIN Archive_Contact_Upload AC ON AC.IdContact = T.IdContact
+		WHERE AC.DateAdded = @DateAdded
 
-			IF OBJECT_ID('#TmpLead') IS NOT NULL
-			BEGIN
-				IF NOT EXISTS (
-						SELECT TOP 1 1
-						FROM #TmpLead
-						)
-				BEGIN
-					DELETE
-					FROM Lead
-					WHERE IdContact = @IdContact
-				END
-			END
+		DELETE AC
+		FROM Archive_Contact_Upload AC
+		INNER JOIN #Contacts T ON T.IdContact = T.IdContact
+		WHERE AC.DateAdded = @DateAdded
 
-			IF OBJECT_ID('#TmpContactSecondaryOwners') IS NOT NULL
-			BEGIN
-				DELETE
-				FROM ContactSecondaryOwners
-				WHERE IdContact = @IdContact
+		DECLARE @Message VARCHAR(MAX)
 
-				INSERT INTO ContactSecondaryOwners (
-					IdContact
-					,IdAppUser
-					,IdAccountGroup
-					,IdAccount
-					,IdAgent
-					,AssignmentType
-					)
-				SELECT IdContact
-					,IdAppUser
-					,IdAccountGroup
-					,IdAccount
-					,IdAgent
-					,AssignmentType
-				FROM #TmpContactSecondaryOwners
-			END
-		END
+		SET @Message = ERROR_MESSAGE()
 
 		RAISERROR (
-				@ErrorMessage
+				@Message
 				,16
 				,1
 				);
+
+		SELECT 0 AddedContacts
+			,0 UpdatedContacts
+			,@Message Error
 	END CATCH
 END
-
 GO
 
 GRANT EXEC

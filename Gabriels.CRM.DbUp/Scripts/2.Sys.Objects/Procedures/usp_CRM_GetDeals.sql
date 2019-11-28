@@ -25,10 +25,12 @@ BEGIN
 		,@IdAccount INT
 		,@ChildRole NVARCHAR(50) = NULL
 		,@IdAgent VARCHAR(50) = NULL
+		,@AccountHierarchy NVARCHAR(200)
 
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup,IdAccount)
-	FROM AppUser_Contexts WITH (NOLOCK)
+		,@AccountHierarchy = AccountHierarchy
+	FROM AppUser WITH (NOLOCK)
 	WHERE IdAppuser = @IdAppuser
 
 	SELECT @IdAgent = AU.IdRecord
@@ -132,7 +134,10 @@ BEGIN
 				OR a.CreatedBy = T.IdAppUser
 				)
 		WHERE a.IdAccountGroup = @IdAccountGroup
-			AND a.IdAccount = @IdAccount
+			AND (
+				a.IdAccount = @IdAccount
+				OR a.AccountHierarchy LIKE @AccountHierarchy + '%'
+				)
 			AND (
 				a.IdAgentBuy = @IdAgent
 				OR a.IdAgentList = @IdAgent
@@ -143,7 +148,7 @@ BEGIN
 						)
 					OR T.IdAgent IS NOT NULL
 					)
-				OR a.CreatedBy = @IdAppuser
+				OR a.CreatedBy = @IdAppUser
 				)
 			AND a.Active = 'Y'
 			AND a.IdDealType = CASE 
@@ -184,7 +189,7 @@ BEGIN
 		,IdAccount
 		,IdLead
 		,IdListing
-		,AddressDisplay as DisplayAddress
+		,AddressDisplay  as DisplayAddress
 		,ListingPrice
 		,MLSId
 		,ContractPrice

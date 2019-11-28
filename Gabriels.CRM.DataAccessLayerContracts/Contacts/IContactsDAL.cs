@@ -37,10 +37,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 			int? recordsTo = null);
 
 		Task<Tuple<IEnumerable<ContactESInfo>, int>> SearchContactsAsync(
-		bool enableAgentContactGroup,
 		int idAppUser,
-		int idAccountGroup,
-		int idAccount,
+		string accountHierarchy,
 		string idAgent,
 		IEnumerable<int> idContacts,
 		IEnumerable<string> tags,
@@ -62,12 +60,11 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 
 		Task<Tuple<IEnumerable<ContactESInfo>, int>> SearchContactsByIdsAsync(
 														IEnumerable<int> idContacts,
-														int recordsFrom,
-														int? size);
+														int recordsFrom = 0,
+														int size = 10);
 
 		Task<Tuple<IEnumerable<ContactESInfo>, int>> SearchContactsByAgentAndDateAssignedAsync(
-														int idAccountGroup,
-														int idAccount,
+														string accountHierarchy,
 														string idAgent,
 														DateTime startAssignedDate,
 														DateTime endAssignedDate,
@@ -77,8 +74,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 														bool orderAscending);
 
 		Task<Tuple<IEnumerable<ContactESInfo>, int>> SearchFollowUpContactsAsync(
-														int idAccountGroup,
-														int idAccount,
+														string accountHierarchy,
 														string idAgent,
 														DateTime? startLastActiveDate,
 														DateTime endLastActiveDate,
@@ -89,8 +85,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 														string contactStatus);
 
 		Task<Tuple<IEnumerable<ContactESInfo>, int>> SearchContactsByFields(
-														int idAccountGroup,
-														int idAccount,
+														string accountHierarchy,
 														string idAgent,
 														Dictionary<string, object> fields,
 														int recordsFrom,
@@ -112,7 +107,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 
 		Task<IEnumerable<ContactInfo>> GetShowingAgentsAsync(int idAccountGroup, int idAccount);
 
-		Task<ContactFamilyMemberInfo> ConvertContactFamilyMemberToContactAsync(int idContactFamilyMember, string name,
+		Task<ContactFamilyMemberInfo> ConvertContactFamilyMemberToContactAsync(int idContactFamilyMember, string firstName, string lastName,
 			string email, IEnumerable<ContactTypeInfo> contactTypes);
 
 		Task ConvertContactToLeadAsync(int idContact, IEnumerable<ContactTypeInfo> contactTypes, string authenticationToken);

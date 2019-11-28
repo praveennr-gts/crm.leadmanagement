@@ -72,6 +72,8 @@ BEGIN
 		,ExchangeServer = ae.ExchangeServer
 		,ExchangeServerPassword = ae.ExchangeServerPassword
 		,LowResolutionLimit = b.LowResolutionLimit
+		,AccountHierarchy = a.AccountHierarchy
+		,WebsiteAccountHierarchy = CWAH.AccountHierarchy
 	FROM UserIdentification
 	INNER JOIN dbo.AppUser a WITH (NOLOCK) ON UserIdentification.IdAppUser = a.IdAppUser
 	LEFT JOIN dbo.AppUser_GoogleSync ag WITH (NOLOCK) ON a.IdAppUser = ag.IdAppUser
@@ -84,6 +86,7 @@ BEGIN
 	LEFT JOIN dbo.AppUser_Features af WITH (NOLOCK) ON a.IdAppUser = af.IdAppUser
 	INNER JOIN dbo.Cache_ParentAccounts c WITH (NOLOCK) ON a.IdAccountGroup = c.IdAccountGroup
 		AND a.IdAccount = c.IdAccount
+	LEFT JOIN Cache_Websites_AccountHierarchy CWAH WITH (NOLOCK) ON c.IdWebsite=CWAH.IdWebsite
 END
 
 GO

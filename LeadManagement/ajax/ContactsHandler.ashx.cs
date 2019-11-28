@@ -149,7 +149,7 @@ namespace LeadManagement.ajax
 						var orderBy = ActionParameters.GetString("orderBy");
 						var orderAscending = ActionParameters.GetBoolorNull("orderAscending") ?? false;
 
-						var result = await ContactsBL.SearchContactsByAgentAndDateAssignedAsync(
+						var result = await ContactSearcher.SearchContactsByAgentAndDateAssignedAsync(
 														idAgent,
 														(DateTime)startAssignedDate,
 														(DateTime)endAssignedDate,

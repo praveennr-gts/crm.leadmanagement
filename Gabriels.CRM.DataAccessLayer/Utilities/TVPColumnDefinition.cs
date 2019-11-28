@@ -47,7 +47,8 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 		private static readonly List<string> contactFamilyMember = new List<string>
 		{
 			nameof(ContactFamilyMemberInfo.IdContactFamilyMember),
-			nameof(ContactFamilyMemberInfo.Name),
+			nameof(ContactFamilyMemberInfo.FirstName),
+			nameof(ContactFamilyMemberInfo.LastName),
 			nameof(ContactFamilyMemberInfo.IdContactRelationshipType),
 			nameof(ContactFamilyMemberInfo.Birthday),
 			nameof(ContactFamilyMemberInfo.Notes),
@@ -125,9 +126,10 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 		private static readonly List<string> secondaryOwner = new List<string>
 		{
 			nameof(SecondaryOwnerInfo.IdAppUser),
-			nameof(SecondaryOwnerInfo.IdAccountGroup),
-			nameof(SecondaryOwnerInfo.IdAccount),
 			nameof(SecondaryOwnerInfo.IdAgent),
+			nameof(SecondaryOwnerInfo.IdAccount),
+			nameof(SecondaryOwnerInfo.IdAccountGroup),
+			nameof(SecondaryOwnerInfo.AccountHierarchy),
 			nameof(SecondaryOwnerInfo.AssignmentType)
 		};
 

@@ -29,6 +29,7 @@ BEGIN
 		,@IdAccountGroup INT
 		,@IdAgent VARCHAR(50)
 		,@AllowBrokerListingAccess INT = 0
+		,@AccountHierarchy NVARCHAR(200)
 
 	----------------------------------------------------------------
 	-- Get Account Details
@@ -40,6 +41,7 @@ BEGIN
 				THEN IdRecord
 			ELSE NULL
 			END
+		,@AccountHierarchy = AccountHierarchy
 	FROM dbo.AppUser
 	WHERE AuthenticationToken = @AuthenticationToken
 
@@ -53,7 +55,6 @@ BEGIN
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
 		AND IdWebsite IN (487) --Mauritius SIR
-
 	----------------------------------------------------------------
 	-- Update Pocket Listing
 	----------------------------------------------------------------
@@ -69,7 +70,11 @@ BEGIN
 			,Country = ISNULL(@Country, Country)
 			,Channel = ISNULL(@Channel, Channel)
 			,Title = ISNULL(@AddrDisplay, Title)
-		WHERE IdAccount = @IdAccount
+		WHERE (
+				IdAccount = @IdAccount
+				OR @IdAccount = 0
+				OR AccountHierarchy LIKE @AccountHierarchy+'%'
+				)
 			AND IdAccountGroup = @IdAccountGroup
 			AND (
 				IdAgent = ISNULL(@IdAgent, IdAgent) --Brokers access all listings and Agents access their own only

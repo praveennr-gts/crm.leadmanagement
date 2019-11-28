@@ -48,6 +48,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Listings
 		Task<IEnumerable<PocketListingInfo>> GetPocketListingsAsync(int idAccount, int idAccountGroup, string idAgent);
 
 		Task<PocketListingInfo> GetPocketListingByIdAsync(int idAppUserContext, int idListing);
+		
+		Task<string> GetRegionalCorporateAddressAsync(int idAppUserContext);
 
 		Task<ListingESInfo> GetListingByIdMLSAsync(int idAccountGroup, int idWebsite, string idMLS, ElasticSearchType elasticSearchType);
 

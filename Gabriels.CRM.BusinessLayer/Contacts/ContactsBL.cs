@@ -45,6 +45,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		private readonly IContactESInfoByContactInfoGetter _contactESInfoByContactInfoGetter;
 		private readonly ILeadSuggestResultGetter _leadSuggestResultGetter;
 		private readonly IContactValidatorBL _contactValidatorBL;
+		private readonly IAuthorizationManager _authorizationManager;
 
 		public ContactsBL(IApplicationUserProvider applicationUserProvider, ILeadSuggestResultGetter leadSuggestResultGetter)
 		{
@@ -85,12 +86,14 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		public ContactsBL(IContactsDAL contactsDAL, ITimeZoneBL timeZoneBL, IApplicationUserProvider applicationUserProvider,
 			IConfigurationBL configurationBL, IListingSearchFilters listingSearchFilters, IListingsDAL listingsDAL, IDXServiceProxyBL dxServiceProxyBL,
 			IElasticSearchConfigurationProvider elasticSearchConfigurationProvider,
-			IContactESInfoByContactInfoGetter contactESInfoByContactInfoGetter, IContactValidatorBL contactValidatorBL)
+			IContactESInfoByContactInfoGetter contactESInfoByContactInfoGetter, IContactValidatorBL contactValidatorBL,
+			IAuthorizationManager authorizationManager)
 			: this(contactsDAL, timeZoneBL, applicationUserProvider, configurationBL, listingSearchFilters, listingsDAL, dxServiceProxyBL)
 		{
 			_elasticSearchConfigurationProvider = elasticSearchConfigurationProvider;
 			_contactESInfoByContactInfoGetter = contactESInfoByContactInfoGetter;
 			_contactValidatorBL = contactValidatorBL;
+			_authorizationManager = authorizationManager;
 		}
 
 		public async Task<Contact> GetContactByIdContactAsync(int idContact, bool includeCustomerInfo = false)
@@ -133,11 +136,24 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			if (idAgent == "0") idAgent = null;
 
-			if (contact.SecondaryOwners != null
-				&& contact.SecondaryOwners.FirstOrDefault(item => item.IdAppUser == user.IdAppUser) != null
+			contact.SecondaryOwners = contact.SecondaryOwners ?? new List<SecondaryOwner>();
+
+			if (contact.SecondaryOwners.FirstOrDefault(item => item.IdAppUser == user.IdAppUser) != null
 				&& string.Equals(idAgent, user.IdAgent, StringComparison.CurrentCultureIgnoreCase))
 			{
 				idAgent = null;
+			}
+
+			if (_authorizationManager.UserHasManagerBehaviour)
+			{
+				((List<SecondaryOwner>)contact.SecondaryOwners).Add(new SecondaryOwner
+				{
+					IdAppUser = user.IdAppUser,
+					IdAccount = user.IdAccount,
+					IdAccountGroup = user.IdAccountGroup,
+					AccountHierarchy = user.AccountHierarchy,
+					AssignmentType = _authorizationManager.IsUserAuthorized(PermissionKey.HasClearingCenterManagerBehavior) ? SecondaryOwnerAssignmentType.ClearingCenter : SecondaryOwnerAssignmentType.CityRealty
+				});
 			}
 
 			contact.Birthday =
@@ -153,7 +169,20 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			await ProcessCityRegionId(contact);
 
-			var contactInfo = Mapper.Map<ContactInfo>(contact);
+			if (contact.Emails == null || contact.Emails.Count == 0 || (contact.Emails.Count == 1 && string.IsNullOrEmpty(contact.Emails[0].Email)))
+			{
+				var emailList = new List<ContactEmail>();
+				emailList.Add(new ContactEmail
+				{
+					Action = "add",
+					Email = string.Empty,
+					Primary = true
+				});
+
+				contact.Emails = emailList;
+			}
+
+			var contactInfo = Mapper.Map<ContactInfo>(contact);			
 
 			//using (var transaction = new TransactionScope(TransactionScopeAsyncFlowOption.Enabled))
 			//{
@@ -164,15 +193,16 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				contactInfo.IdContact = contactResultInfo.IdContact;
 				contactInfo.IdLead = contactResultInfo.IdLead;
 				contactInfo.IdWebsite = user.Website.IdWebsite;
-				contactInfo.IdAccountGroup = user.IdAccountGroup;
-				contactInfo.IdAccount = user.IdAccount;
 				contactInfo.IdAgent = idAgent;
+				contactInfo.IdAccount = user.IdAccount;
+				contactInfo.IdAccountGroup = user.IdAccountGroup;
+				contactInfo.AccountHierarchy = user.AccountHierarchy;
 
 				var email = contactInfo.Emails.FirstOrDefault() != null ? contactInfo.Emails.First().Email : "";
 				// create filter fields dictionary to check for duplicate contacts by name and email, use JsonProperty name and for nested fields use the full path
 				var fields = new Dictionary<string, object> { { "emails.email", email }, { "firstName", contactInfo.FirstName }, { "lastName", contactInfo.LastName } };
 				// get duplicated contacts
-				var duplicatedContacts = await _contactsDAL.SearchContactsByFields(user.IdAccountGroup, user.IdAccount, idAgent, fields, 0, 1, "dateCreated", false);
+				var duplicatedContacts = await _contactsDAL.SearchContactsByFields(user.AccountHierarchy, idAgent, fields, 0, 1, "dateCreated", false);
 
 				if (duplicatedContacts == null)
 				{
@@ -228,6 +258,19 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			await ProcessCityRegionId(contact);
 
+			if (contact.Emails == null || contact.Emails.Count == 0 || (contact.Emails.Count == 1 && string.IsNullOrEmpty(contact.Emails[0].Email)))
+			{
+				var emailList = new List<ContactEmail>();
+				emailList.Add(new ContactEmail
+				{
+					Action = "update",
+					Email = string.Empty,
+					Primary = true
+				});
+
+				contact.Emails = emailList;
+			}
+
 			var contactInfo = Mapper.Map<ContactInfo>(contact);
 
 			//using (var transaction = new TransactionScope(TransactionScopeAsyncFlowOption.Enabled))
@@ -242,7 +285,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				// create filter fields dictionary to check for duplicate contacts by name and email, use JsonProperty name and for nested fields use the full path
 				var fields = new Dictionary<string, object> { { "emails.email", email }, { "firstName", dbContactInfo.FirstName }, { "lastName", dbContactInfo.LastName } };
 				// get duplicated contacts
-				var duplicatedContacts = await _contactsDAL.SearchContactsByFields(user.IdAccountGroup, user.IdAccount, dbContactInfo.IdAgent, fields, 0, 1, "dateCreated", false);
+				var duplicatedContacts = await _contactsDAL.SearchContactsByFields(user.AccountHierarchy, dbContactInfo.IdAgent, fields, 0, 1, "dateCreated", false);
 
 				if (duplicatedContacts == null)
 				{
@@ -341,43 +384,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			return new Tuple<IEnumerable<ContactNote>, int>(Mapper.Map<IEnumerable<ContactNote>>(result.Item1), result.Item2);
 		}
 
-		public async Task<Tuple<IEnumerable<ContactAssignment>, int>> SearchContactsByAgentAndDateAssignedAsync(
-														string idAgent,
-														DateTime startAssignedDate,
-														DateTime endAssignedDate,
-														int recordsFrom = 0,
-														int? recordsTo = null,
-														string orderBy = "dateassigned",
-														bool orderAscending = false)
-		{
-			var user = _applicationUserProvider.GetApplicationUser();
-
-			var startAssignedServerDate = (DateTime)_timeZoneBL.ConvertToServerTimeZone(startAssignedDate, user.UTCOffsetMinutes);
-			var endAssignedServerDate = (DateTime)_timeZoneBL.ConvertToServerTimeZone(endAssignedDate, user.UTCOffsetMinutes);
-
-			var contactESInfoTuple = await _contactsDAL.SearchContactsByAgentAndDateAssignedAsync(user.IdAccountGroup, user.IdAccount, idAgent?.ToLower(), startAssignedServerDate, endAssignedServerDate, recordsFrom, recordsTo - recordsFrom, orderBy, orderAscending);
-
-			var contactAssignmentInfoCollection = Mapper.Map<IEnumerable<ContactAssignmentInfo>>(contactESInfoTuple.Item1);
-
-			if (contactAssignmentInfoCollection.Any())
-			{
-				var inquiryData = (await _contactsDAL.GetInquiryDataByIdContactsAsync(contactAssignmentInfoCollection.Select(item => new IntValueInfo { Value = item.IdContact }))).ToDictionary(item => item.IdContact, item => item);
-
-				if (inquiryData.Any())
-				{
-					foreach (ContactAssignmentInfo contact in contactAssignmentInfoCollection.Where(c => inquiryData.ContainsKey(c.IdContact)))
-					{
-						contact.InquiryInfo = inquiryData[contact.IdContact].InquiryInfo;
-						contact.InquirySource = inquiryData[contact.IdContact].InquirySource;
-					}
-				}
-			}
-
-			var contacts = Mapper.Map<IEnumerable<ContactAssignment>>(contactAssignmentInfoCollection);
-
-			return new Tuple<IEnumerable<ContactAssignment>, int>(contacts, contactESInfoTuple.Item2);
-		}
-
 		public async Task<Tuple<IEnumerable<ContactFollowUp>, int>> SearchFollowUpContactsAsync(
 														string status,
 														bool followUpToday,
@@ -398,7 +404,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				DateTime? start = followUpToday ? (DateTime?)DateTime.Today.AddDays(-(inactiveDays + 1)) : null;
 				var endDate = followUpToday ? DateTime.Today.AddDays(-inactiveDays) : DateTime.Today.AddDays(-(inactiveDays + 1));
 
-				var contactESInfoTuple = await _contactsDAL.SearchFollowUpContactsAsync(user.IdAccountGroup, user.IdAccount, user.IdAgent?.ToLower(), start, endDate, recordsFrom, recordsTo - recordsFrom, orderBy, orderAscending, status);
+				var contactESInfoTuple = await _contactsDAL.SearchFollowUpContactsAsync(user.AccountHierarchy, user.IdAgent?.ToLower(), start, endDate, recordsFrom, recordsTo - recordsFrom, orderBy, orderAscending, status);
 
 				var contactFollowUpInfoCollection = Mapper.Map<IEnumerable<ContactFollowUpInfo>>(contactESInfoTuple.Item1);
 
@@ -475,17 +481,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			var result = await _contactsDAL.GetShowingAgentsAsync(user.IdAccountGroup, user.IdAccount);
 
 			return Mapper.Map<IEnumerable<Contact>>(result);
-		}
-
-		public async Task<ContactFamilyMember> ConvertContactFamilyMemberToContactAsync(int idContactFamilyMember, string name,
-			string email, IEnumerable<ContactType> contactTypes)
-		{
-			var result =
-				await
-					_contactsDAL.ConvertContactFamilyMemberToContactAsync(idContactFamilyMember, name, email,
-						Mapper.Map<IEnumerable<ContactTypeInfo>>(contactTypes));
-
-			return Mapper.Map<ContactFamilyMember>(result);
 		}
 
 		public async Task ConvertContactToLeadAsync(int idContact, IEnumerable<ContactType> contactTypes)
@@ -1089,7 +1084,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var results = await _leadSuggestResultGetter.GetAsync(user.IdAccountGroup, user.IdAccount, user.IdAgent, searchTerm, resultCount);
+			var results = await _leadSuggestResultGetter.GetAsync(user.AccountHierarchy, user.IdAgent, searchTerm, resultCount);
 
 			return Mapper.Map<IEnumerable<LeadSuggestResult>>(results);
 

@@ -21,15 +21,9 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 			_fieldSuffixProvider = fieldSuffixProvider;
 		}
 
-		public QueryContainer GetAccountFilter(int idAccountGroup, int idAccount)
+		public QueryContainer GetAccountHierarchyFilter(string accountHierarchy)
 		{
-			var result = new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.IdAccountGroup).Value(idAccountGroup));
-			if (idAccount != 0)
-			{
-				return result && new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.IdAccount).Value(idAccount));
-			}
-
-			return result;
+			return new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.Account).Value(accountHierarchy));
 		}
 
 		public QueryContainer GetIdAccountGroupFilter(int idAccountGroup)
@@ -75,7 +69,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 			return new QueryContainerDescriptor<ContactESInfo>().Terms(term => term.Field(field => field.IdAgent).Terms(idAgents));
 		}
 
-		public QueryContainer GetAgentFilter(string idAgent, bool allowAccessAgentContacts, bool allowAccessBrokerContacts, IEnumerable<ContactTagInfo> sharedContactTagInfoCollection, bool enableAgentContactGroup)
+		public QueryContainer GetAgentFilter(string idAgent, bool allowAccessAgentContacts, bool allowAccessBrokerContacts, IEnumerable<ContactTagInfo> sharedContactTagInfoCollection)
 		{
 			QueryContainer result = null;
 
@@ -99,6 +93,10 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 						result = sharedFilter || new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.Lead.Flag)
 																												.Value(_companyLeadFlagProvider.Value));
 					}
+					else
+					{
+						return null;
+					}
 				}
 				else
 				{
@@ -106,29 +104,15 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 				}
 			}
 
-			if (!enableAgentContactGroup && !string.IsNullOrEmpty(idAgent))
-			{
-				result = result && agentFilter;
-			}
-
 			return result;
 		}
 
-		public QueryContainer GetSecondaryOwnerFilter(int idAccountGroup, int idAccount)
+		public QueryContainer GetSecondaryOwnerFilter(string accountHierarchy)
 		{
-			var result = new QueryContainerDescriptor<ContactESInfo>().Nested(
+			return new QueryContainerDescriptor<ContactESInfo>().Nested(
 							nested => nested.Path(path => path.SecondaryOwners)
-											.Query(query => query.Term(term => term.Field(field => field.SecondaryOwners.First().IdAccountGroup)
-																				   .Value(idAccountGroup))));
-			if (idAccount != 0)
-			{
-				result = result && new QueryContainerDescriptor<ContactESInfo>().Nested(
-								nested => nested.Path(path => path.SecondaryOwners)
-												.Query(query => query.Term(term => term.Field(field => field.SecondaryOwners.First().IdAccount)
-																					   .Value(idAccount))));
-			}
-
-			return result;
+											.Query(query => query.Term(term => term.Field(field => field.SecondaryOwners.First().AccountHierarchy)
+																				   .Value(accountHierarchy))));
 		}
 
 
@@ -363,8 +347,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 
 					var queryCD = new QueryContainerDescriptor<ContactESInfo>().Nested(
 									nested =>
-										nested.Path(new Field(nestedPath))
-												.Query(query => query.Term(term => term.Field(searchFieldName).Value(value))));
+										nested.Verbatim().Path(new Field(nestedPath))
+												.Query(query => query.Term(term => term.Verbatim().Field(searchFieldName).Value(value))));
 					if (checkIsPrimary)
 					{
 						queryCD = queryCD && new QueryContainerDescriptor<ContactESInfo>().Nested(
@@ -376,7 +360,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 					return queryCD;
 				}
 
-				return new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(searchFieldName).Value(value));
+				return new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Verbatim().Field(searchFieldName).Value(value));
 			};
 
 			return null;
@@ -415,7 +399,10 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 								)
 							);
 
+				var minPriceExists = new QueryContainerDescriptor<ContactESInfo>().Exists(exists => exists.Field(field => field.Preference.Renter.Price.Min));
+
 				var matchMinPrice = preferenceInfo.Price != null && preferenceInfo.Price.Max.HasValue ?
+						!minPriceExists ||
 						new QueryContainerDescriptor<ContactESInfo>()
 							.Nested(n => n
 								.Path(p => p.Preference.Renter)
@@ -428,7 +415,11 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 							)
 						: null;
 
+
+				var maxPriceExists = new QueryContainerDescriptor<ContactESInfo>().Exists(exists => exists.Field(field => field.Preference.Renter.Price.Max));
+
 				var matchMaxPrice = preferenceInfo.Price != null && preferenceInfo.Price.Min.HasValue ?
+						!maxPriceExists ||
 						new QueryContainerDescriptor<ContactESInfo>()
 							.Nested(n => n
 								.Path(p => p.Preference.Renter)
@@ -527,7 +518,11 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 								)
 							);
 
+
+				var minPriceExists = new QueryContainerDescriptor<ContactESInfo>().Exists(exists => exists.Field(field => field.Preference.Renter.Price.Min));
+
 				var matchMinPrice = preferenceInfo.Price != null && preferenceInfo.Price.Max.HasValue ?
+						!minPriceExists ||
 						new QueryContainerDescriptor<ContactESInfo>()
 							.Nested(n => n
 								.Path(p => p.Preference.ResidentialBuyer)
@@ -540,7 +535,11 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 							)
 						: null;
 
+
+				var maxPriceExists = new QueryContainerDescriptor<ContactESInfo>().Exists(exists => exists.Field(field => field.Preference.Renter.Price.Max));
+
 				var matchMaxPrice = preferenceInfo.Price != null && preferenceInfo.Price.Min.HasValue ?
+						!maxPriceExists ||
 						new QueryContainerDescriptor<ContactESInfo>()
 							.Nested(n => n
 								.Path(p => p.Preference.ResidentialBuyer)

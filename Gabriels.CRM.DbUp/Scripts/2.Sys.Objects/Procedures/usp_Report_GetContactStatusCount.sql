@@ -8,39 +8,39 @@ IF OBJECT_ID('usp_Report_GetContactStatusCount') IS NOT NULL
 	DROP PROCEDURE usp_Report_GetContactStatusCount
 GO
 
-CREATE PROCEDURE [dbo].[usp_Report_GetContactStatusCount] @IdAccountGroup INT
-	,-- IdAgent is uniquely identified under each IdAccountGroup
-	@IdAgent NVARCHAR(50) = NULL
-	,@IdAccount INT = NULL
+CREATE PROCEDURE [dbo].[usp_Report_GetContactStatusCount] @IdAppUserContext INT
 AS
 BEGIN
-	-- SET NOCOUNT ON added to prevent extra result sets from
-	-- interfering with SELECT statements.
 	SET NOCOUNT ON;
 
-	DECLARE @IdWebsite_Status INT = 0
+	DECLARE @IdAccountGroup INT
+		,@IdAgent NVARCHAR(50) = NULL
+		,@AccountHierarchy NVARCHAR(255)
+		,@IdAppUser INT
+		,@IdWebsite INT
 
-	SELECT @IdWebsite_Status = IdWebsite
+	SELECT @IdAccountGroup = AC.IdAccountGroup
+		,@AccountHierarchy = A.AccountHierarchy
+		,@IdAgent = CA.IdAgent
+		,@IdAppUser = AC.IdAppUser
+	FROM AppUser_Contexts AC WITH (NOLOCK)
+	INNER JOIN AppUser A WITH (NOLOCK) ON AC.IdAppUser = A.IdAppUser
+	LEFT JOIN Cache_Agent CA WITH (NOLOCK) ON CA.IdAgent = AC.IdAgent
+		AND CA.IdAccountGroup = AC.IdAccountGroup
+	WHERE IdAppUserContext = @IdAppUserContext
+
+	SELECT @IdWebsite = IdWebsite
 	FROM Cache_ParentAccounts WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
-		AND IdAccount = @IdAccount
+		AND AccountHierarchy = @AccountHierarchy
 
-	IF NOT EXISTS (
-			SELECT TOP 1 1
-			FROM dbo.Configuration_ContactStatus WITH (NOLOCK)
-			WHERE IdWebsite = @IdWebsite_Status
-			)
-		SET @IdWebsite_Status = 0
-
-	--DECLARE @T TABLE (IdContactStatus INT, NAME VARCHAR(200))
 	CREATE TABLE #Result (
 		IdContactStatus INT
 		,NAME VARCHAR(300)
 		,CNT INT
 		)
 
-	IF @IdAccount = 948
-		AND @IdAccountGroup = 10
+	IF @IdWebsite = 258
 	BEGIN
 		IF ISNULL(@IdAgent, '') <> ''
 		BEGIN
@@ -49,18 +49,18 @@ BEGIN
 			DECLARE @TotalRentalAssigned INT
 
 			SELECT @TotalAssigned = COUNT(DISTINCT IdContact)
-			FROM dbo.Contact  WITH (NOLOCK)
+			FROM dbo.Contact WITH (NOLOCK)
 			WHERE IdAgent = @IdAgent
-				AND IdAccount = @IdAccount
+				AND AccountHierarchy LIKE @AccountHierarchy + '%'
 				AND IdAccountGroup = @IdAccountGroup
 				AND Active = 1
 
 			SELECT @TotalSaleAssigned = COUNT(DISTINCT b.IdContact)
-			FROM dbo.Contact b WITH (NOLOCK) 
+			FROM dbo.Contact b WITH (NOLOCK)
 			INNER JOIN dbo.ContactTag ct WITH (NOLOCK) ON b.IdContact = ct.IdContact
 			INNER JOIN dbo.Configuration_Tags cts WITH (NOLOCK) ON cts.IdTag = ct.IdTag
 			WHERE IdAgent = @IdAgent
-				AND b.IdAccount = @IdAccount
+				AND b.AccountHierarchy LIKE @AccountHierarchy + '%'
 				AND b.IdAccountGroup = @IdAccountGroup
 				AND cts.NAME = 'Sales'
 				AND b.Active = 1
@@ -71,7 +71,7 @@ BEGIN
 			INNER JOIN dbo.ContactTag ct WITH (NOLOCK) ON b.IdContact = ct.IdContact
 			INNER JOIN dbo.Configuration_Tags cts WITH (NOLOCK) ON cts.IdTag = ct.IdTag
 			WHERE IdAgent = @IdAgent
-				AND b.IdAccount = @IdAccount
+				AND b.AccountHierarchy LIKE @AccountHierarchy + '%'
 				AND b.IdAccountGroup = @IdAccountGroup
 				AND cts.NAME = 'Rentals'
 				AND b.Active = 1
@@ -121,18 +121,18 @@ BEGIN
 			DECLARE @TotalRentalUnassigned INT
 
 			SELECT @TotalUnassigned = COUNT(DISTINCT IdContact)
-			FROM  dbo.Contact b WITH (NOLOCK)
+			FROM dbo.Contact b WITH (NOLOCK)
 			WHERE isnull(IdAgent, '') = ''
-				AND IdAccount = @IdAccount
+				AND b.AccountHierarchy LIKE @AccountHierarchy + '%'
 				AND IdAccountGroup = @IdAccountGroup
 				AND Active = 1
 
 			SELECT @TotalSaleUnassigned = COUNT(DISTINCT b.IdContact)
-			FROM dbo.Contact b WITH (NOLOCK) 
+			FROM dbo.Contact b WITH (NOLOCK)
 			INNER JOIN dbo.ContactTag ct WITH (NOLOCK) ON b.IdContact = ct.IdContact
 			INNER JOIN dbo.Configuration_Tags cts WITH (NOLOCK) ON cts.IdTag = ct.IdTag
 			WHERE isnull(IdAgent, '') = ''
-				AND b.IdAccount = @IdAccount
+				AND b.AccountHierarchy LIKE @AccountHierarchy + '%'
 				AND b.IdAccountGroup = @IdAccountGroup
 				AND cts.NAME = 'Sales'
 				AND b.Active = 1
@@ -143,7 +143,7 @@ BEGIN
 			INNER JOIN dbo.ContactTag ct WITH (NOLOCK) ON b.IdContact = ct.IdContact
 			INNER JOIN dbo.Configuration_Tags cts WITH (NOLOCK) ON cts.IdTag = ct.IdTag
 			WHERE isnull(IdAgent, '') = ''
-				AND b.IdAccount = @IdAccount
+				AND b.AccountHierarchy LIKE @AccountHierarchy + '%'
 				AND b.IdAccountGroup = @IdAccountGroup
 				AND cts.NAME = 'Rentals'
 				AND b.Active = 1
@@ -195,11 +195,7 @@ BEGIN
 			)
 
 		INSERT INTO #TEMP
-		SELECT IdContactStatus
-			,[NAME]
-			,[KEY]
-		FROM dbo.Configuration_ContactStatus WITH (NOLOCK)
-		WHERE IdWebsite = @IdWebsite_Status
+		EXEC usp_Configuration_GetContactStatus @IdAppUser
 
 		CREATE TABLE #TEMP1 (
 			IdContactStatus INT
@@ -212,10 +208,7 @@ BEGIN
 		FROM Lead a WITH (NOLOCK)
 		INNER JOIN dbo.Contact ct WITH (NOLOCK) ON a.idContact = ct.IdContact
 		WHERE IdAgent = ISNULL(@IdAgent, IdAgent)
-			AND (
-				IdAccount = ISNULL(@IdAccount, IdAccount)
-				OR @IdAccount = 0
-				)
+			AND ct.AccountHierarchy LIKE @AccountHierarchy + '%'
 			AND IdAccountGroup = @IdAccountGroup
 			AND ct.IdContactStatus > 0
 			AND ct.Active = 1
@@ -240,8 +233,7 @@ BEGIN
 		ORDER BY a.IdContactStatus
 	END
 
-	IF @IdAccount = 874
-		AND @IdAccountGroup = 10
+	IF @IdWebsite = 452
 		SELECT IdContactStatus
 			,NAME
 			,CNT

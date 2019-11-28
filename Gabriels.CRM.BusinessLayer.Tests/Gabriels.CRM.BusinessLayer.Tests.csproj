@@ -119,8 +119,11 @@
     <Otherwise />
   </Choose>
   <ItemGroup>
+    <Compile Include="Account\WelcomeCardsBLTest.cs" />
+    <Compile Include="Account\AdminToolSSOBLTest.cs" />
     <Compile Include="Campaign\CampaignBLTest.cs" />
     <Compile Include="ComingSoonPropertyWebsite\ComingSoonPropertyWebsiteBLTest.cs" />
+    <Compile Include="Contacts\FamilyMemberToContactConverterTest.cs" />
     <Compile Include="Contacts\ContactSearcherTest.cs" />
     <Compile Include="Contacts\ContactValidatorBLTest.cs" />
     <Compile Include="Contacts\MetadataMappers\PropertyPurposeMetadataMapperTest.cs" />

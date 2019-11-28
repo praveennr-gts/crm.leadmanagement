@@ -25,6 +25,7 @@ namespace LeadManagement.ajax
 		private const string GetListingsDailyQuickLookConfig = "GetListingsDailyQuickLookConfig";
 		private const string GetDailyQuickLookListingsByRegion = "GetDailyQuickLookListingsByRegion";
 		private const string GetlistingImpressionsReportData = "GetlistingImpressionsReportData";
+		private const string GetRegionalCorporateAddress = "GetRegionalCorporateAddress";
 
 
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
@@ -198,6 +199,20 @@ namespace LeadManagement.ajax
 							Data = new
 							{
 								listingImpressionsReportData = listingImpressions
+							}
+						};
+					}
+
+				case GetRegionalCorporateAddress:
+					{
+						var regionalCorporateAddress = await ListingsBL.GetRegionalCorporateAddressAsync();
+
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new
+							{
+								regionalCorporateAddress
 							}
 						};
 					}

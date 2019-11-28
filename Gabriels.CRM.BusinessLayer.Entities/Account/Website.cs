@@ -5,8 +5,13 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Account
 	public class Website : IBusinessEntity
 	{
 		public int IdWebsite { get; set; }
+
+		public int ClientIdWebsite { get; set; }
+
 		public string WebsiteUrl { get; set; }
+		
 		public string WebsiteName { get; set; }
+		
 		public string WebsiteDisplayName { get; set; }
 
 		public Website() { }
