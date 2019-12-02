@@ -1,0 +1,103 @@
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+IF OBJECT_ID('usp_Listing_GetListingDocument') IS NOT NULL
+	DROP PROCEDURE usp_Listing_GetListingDocument
+GO
+
+CREATE PROCEDURE [dbo].[usp_Listing_GetListingDocument] @IdListing VARCHAR(50)
+AS
+BEGIN
+		;
+
+	WITH CTE
+	AS (
+		SELECT P.IdDocument
+			,ISNULL(P.IdDocumentTemplate, '') IdDocumentTemplate
+			,ISNULL(P.IdDocumentType, 0) IdDocumentType
+			,ISNULL(P.DocumentName, '') DocumentName
+			,ISNULL(P.DocumentContent, '') DocumentContent
+			,ISNULL(P.DateCreated, '') DateCreated
+			,ISNULL(P.DateModified, '') DateModified
+			,ISNULL(P.DocumentMetaData, '') DocumentMetaData
+			,ISNULL(P.IdAppuser, 0) IdAppuser
+			,P.IdApprovalStatus
+		FROM [dbo].PrintDocuments P WITH (NOLOCK)
+		INNER JOIN Listing_PrintDocuments LP WITH (NOLOCK) ON LP.IdPrintDocument = P.IdDocument
+		WHERE LP.IdListing = @IdListing
+			AND ISNULL(P.Active, 'Y') = 'Y'
+			AND P.IdApprovalStatus IN (
+				0
+				,1
+				,2
+				)
+		)
+	SELECT DISTINCT IdDocument
+		,STUFF((
+				SELECT ',' + b.IdListing
+				FROM Listing_PrintDocuments b WITH (NOLOCK)
+				WHERE b.IdPrintDocument = a.IdDocument
+				FOR XML PATH('')
+				), 1, 1, '') AS IdListing
+		,IdDocumentTemplate = ISNULL(IdDocumentTemplate, '')
+		,IdDocumentType = ISNULL(IdDocumentType, 0)
+		,DocumentName = ISNULL(DocumentName, '')
+		,DocumentContent = ISNULL(DocumentContent, '')
+		,DateCreated = ISNULL(DateCreated, '')
+		,DateModified = ISNULL(DateModified, '')
+		,DocumentMetaData = ISNULL(DocumentMetaData, '')
+		,IdAppuser = ISNULL(IdAppuser, 0)
+		,IdApprovalStatus
+	FROM CTE a WITH (NOLOCK)
+	
+	UNION ALL
+	
+	SELECT DISTINCT a.IdEmailTemplate AS IdDocument
+		,a.IdListing
+		,''
+		,20 AS IdDocumentType
+		,a.Name AS DocumentName
+		,''
+		,ISNULL(a.DateModified, '') AS DateCreated
+		,ISNULL(a.DateModified, '') AS DateModified
+		,''
+		,''
+		,0
+	FROM [dbo].[EmailTemplate] a WITH (NOLOCK)
+	INNER JOIN EmailTemplate_Listings b WITH (NOLOCK) ON a.IdEmailTemplate = b.IdEmailTemplate
+	WHERE (',' + a.IdListing + ',') LIKE '%,' + @IdListing + ',%'
+		AND IdEmailTemplateType = 25
+		AND Active = 'Y'
+		AND b.IdApprovalStatus IN (
+			1
+			,2
+			)
+	
+	UNION ALL
+	
+	SELECT a1.IdListingDocument AS IdDocument
+		,b1.IdListing
+		,''
+		,30 AS IdDocumentType
+		,a1.DocumentName AS DocumentName
+		,a1.DocumentUrl AS DocumentContent
+		,a1.DateCreated AS DateCreated
+		,a1.DateCreated AS DateModified
+		,''
+		,a1.IdAppUser AS IdAppUser
+		,0
+	FROM PropertyMarketing_Packages_ListingDocuments a1 WITH (NOLOCK)
+	INNER JOIN Project_Tasks b1 WITH (NOLOCK) ON a1.IdTask = b1.IdTask
+	WHERE (',' + IdListing + ',') LIKE '%,' + @IdListing + ',%'
+END
+GO
+
+
+GO
+
+GRANT EXEC
+	ON [dbo].usp_Listing_GetListingDocument
+	TO [crm]
