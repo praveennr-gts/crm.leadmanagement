@@ -9,8 +9,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Listings
 	[Intercept(InterceptorService.Security)]
 	public interface IListingsDataDAL
 	{
-		Task<ListingDataInfo> GetListingInfoAsync(int idWebsite, string idListing);
+		Task<ListingDataInfo> GetListingInfoAsync(string accountHierarchy, string idListing);
 
-		Task<IEnumerable<ListingDataMultimediaInfo>> GetListingMultimediaAsync(int idWebsite, string idListing);
+		Task<IEnumerable<ListingDataMultimediaInfo>> GetListingMultimediaAsync(string accountHierarchy, string idListing);
 	}
 }

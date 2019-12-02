@@ -15,16 +15,16 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			_listingsDataDAL = listingsDataDAL;
 		}
 
-		public async Task<ListingData> GetListingInfoAsync(int idWebsite, string idListing)
+		public async Task<ListingData> GetListingInfoAsync(string accountHierarchy, string idListing)
 		{
-			var result = await _listingsDataDAL.GetListingInfoAsync(idWebsite, idListing);
+			var result = await _listingsDataDAL.GetListingInfoAsync(accountHierarchy, idListing);
 
 			return Mapper.Map<ListingData>(result);
 		}
 
-		public async Task<IEnumerable<ListingDataMultimedia>> GetListingMultimediaAsync(int idWebsite, string idListing)
+		public async Task<IEnumerable<ListingDataMultimedia>> GetListingMultimediaAsync(string accountHierarchy, string idListing)
 		{
-			var result = await _listingsDataDAL.GetListingMultimediaAsync(idWebsite, idListing);
+			var result = await _listingsDataDAL.GetListingMultimediaAsync(accountHierarchy, idListing);
 
 			return Mapper.Map<IEnumerable<ListingDataMultimedia>>(result);
 		}

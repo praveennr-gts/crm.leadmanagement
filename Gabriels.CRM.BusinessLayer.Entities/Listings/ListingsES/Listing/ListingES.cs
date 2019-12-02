@@ -109,6 +109,8 @@ namespace Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing
 
 		public string IdBroker { get; set; }
 
+		public int IdClient { get; set; }
+
 		public string IdListing { get; set; }
 
 		public string IdMLS { get; set; }

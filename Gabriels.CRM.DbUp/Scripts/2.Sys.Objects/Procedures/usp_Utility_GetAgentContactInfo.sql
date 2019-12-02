@@ -8,16 +8,10 @@ IF OBJECT_ID('usp_Utility_GetAgentContactInfo') IS NOT NULL
 	DROP PROCEDURE usp_Utility_GetAgentContactInfo
 GO
 
-CREATE PROCEDURE [dbo].[usp_Utility_GetAgentContactInfo]  @IdClient INT
+CREATE PROCEDURE [dbo].[usp_Utility_GetAgentContactInfo] @AccountHierarchy VARCHAR(200)
 	,@IdAgent VARCHAR(50)
 AS
 BEGIN
-	DECLARE @WebsiteUrl VARCHAR(500)
-
-	SELECT @WebsiteUrl = WebsiteUrl
-	FROM vw_CMS_WebsiteURLsPerId
-	WHERE IdWebsite = @IdClient
-		AND IsDefault = 1
 
 	SELECT a.IdWebsite
 		,AgentPhoto = ISNULL(API.ProfileImageUrl, a.AgentPhoto)
@@ -49,8 +43,8 @@ BEGIN
 			WHEN ISNULL(adc.AgentUrlAppendValue, '') <> ''
 				AND ISNULL(a.AgentUrl, '') <> ''
 				THEN 'http://' + a.AgentUrl + adc.AgentUrlAppendValue
-			WHEN ISNULL(@IdClient, '') <> ''
-				THEN 'http://' + CONVERT(VARCHAR, @WebsiteUrl) + '/associate/' + CONVERT(VARCHAR, @IdClient) + '-a-' + a.IdAgent
+			WHEN ISNULL(w.WebsiteUrl, '') <> ''
+				THEN 'http://' + CONVERT(VARCHAR, w.WebsiteUrl) + '/associate/' + CONVERT(VARCHAR, a.IdWebsite) + '-a-' + a.IdAgent
 			ELSE ''
 			END
 		,a.AgentProfile
@@ -91,7 +85,8 @@ BEGIN
 	INNER JOIN dbo.Cache_ParentAccounts d WITH (NOLOCK) ON a.IdAccount = d.IdAccount
 		AND a.IdAccountGroup = d.IdAccountGroup
 	LEFT JOIN [dbo].AgentDesignation AD WITH (NOLOCK) ON a.IdAgent = AD.IdAgent
-	WHERE a.IdWebsite = @IdClient
+	LEFT JOIN vw_CMS_WebsiteURLsPerId w WITH (NOLOCK) ON a.IdWebsite = w.IdWebsite AND w.IsDefault = 1
+	WHERE a.AccountHierarchy = @AccountHierarchy
 		AND a.IdAgent IN (
 			SELECT a.Value
 			FROM dbo.Split(@IdAgent, ',') a

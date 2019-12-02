@@ -219,39 +219,39 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 						return floorplans;
 					}))
 				.ForMember(dst => dst.GeoLatLng, map => map.ResolveUsing(src => src.Location != null && src.Location.Length > 0 ? string.Format("{0},{1}", src.Location[1], src.Location[0]) : string.Empty))
-				.ForMember(dst => dst.IdAccount,
-					map => map.ResolveUsing(src =>
-					{
-						var accountItems = !string.IsNullOrEmpty(src.Account) ? src.Account.Split('/') : new string[] { };
-						int idAccount = 0;
-						if (accountItems.Length > 2 && int.TryParse(accountItems[2], out idAccount))
-						{
-							return idAccount;
-						}
-						return 0;
-					}))
-				.ForMember(dst => dst.IdAccountGroup,
-					map => map.ResolveUsing(src =>
-					{
-						var accountItems = !string.IsNullOrEmpty(src.Account) ? src.Account.Split('/') : new string[] { };
-						int idAccountGroup = 0;
-						if (accountItems.Length > 0 && int.TryParse(accountItems[0], out idAccountGroup))
-						{
-							return idAccountGroup;
-						}
-						return 0;
-					}))
+				//.ForMember(dst => dst.IdAccount,
+				//	map => map.ResolveUsing(src =>
+				//	{
+				//		var accountItems = !string.IsNullOrEmpty(src.Account) ? src.Account.Split('/') : new string[] { };
+				//		int idAccount = 0;
+				//		if (accountItems.Length > 2 && int.TryParse(accountItems[2], out idAccount))
+				//		{
+				//			return idAccount;
+				//		}
+				//		return 0;
+				//	}))
+				//.ForMember(dst => dst.IdAccountGroup,
+				//	map => map.ResolveUsing(src =>
+				//	{
+				//		var accountItems = !string.IsNullOrEmpty(src.Account) ? src.Account.Split('/') : new string[] { };
+				//		int idAccountGroup = 0;
+				//		if (accountItems.Length > 0 && int.TryParse(accountItems[0], out idAccountGroup))
+				//		{
+				//			return idAccountGroup;
+				//		}
+				//		return 0;
+				//	}))
 
-				.ForMember(dst => dst.IdActiveListing,
-					map => map.ResolveUsing(src =>
-					{
-						var accountItems = !string.IsNullOrEmpty(src.Account) ? src.Account.Split('/') : new string[] { };
-						if (src.Meta != null && src.Meta.IdWeb != null && accountItems.Length > 2)
-						{
-							return string.Format("{0}-l-{1}-{2}", accountItems[1], accountItems[2], src.Meta.IdWeb);
-						}
-						return string.Empty;
-					}))
+				//.ForMember(dst => dst.IdActiveListing,
+				//	map => map.ResolveUsing(src =>
+				//	{
+				//		var accountItems = !string.IsNullOrEmpty(src.Account) ? src.Account.Split('/') : new string[] { };
+				//		if (src.Meta != null && src.Meta.IdWeb != null && accountItems.Length > 2)
+				//		{
+				//			return string.Format("{0}-l-{1}-{2}", accountItems[1], accountItems[2], src.Meta.IdWeb);
+				//		}
+				//		return string.Empty;
+				//	}))
 
 				.ForMember(dst => dst.IdAgents,
 					map => map.ResolveUsing(src =>
@@ -263,16 +263,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 						return string.Empty;
 					}))
 				.ForMember(dst => dst.IdBroker, map => map.ResolveUsing(src => src.Broker != null && src.Broker.Id != null ? src.Broker.Id : string.Empty))
+				.ForMember(dst => dst.IdClient, map => map.ResolveUsing(src => src.IdClient))
 				.ForMember(dst => dst.IdListing, map => map.ResolveUsing(src => !string.IsNullOrEmpty(src.Id) ? src.Id : string.Empty))
-				//map => map.ResolveUsing(src =>
-				//{
-				//	var accountItems = !string.IsNullOrEmpty(src.Account) ? src.Account.Split('/') : new string[] { };
-				//	if (src.Meta != null && src.Meta.IdWeb != null && accountItems.Length > 2)
-				//	{
-				//		return string.Format("{0}-l-{1}-{2}", accountItems[1], accountItems[2], src.Meta.IdWeb);
-				//	}
-				//	return string.Empty;
-				//}))
 				.ForMember(dst => dst.IdMLS, map => map.ResolveUsing(src => src.Meta != null && src.Meta.IdMLS != null ? src.Meta.IdMLS : string.Empty))
 				.ForMember(dst => dst.IdWeb, map => map.ResolveUsing(src => src.Meta != null && src.Meta.IdWeb != null ? src.Meta.IdWeb : string.Empty))
 				.ForMember(dst => dst.Inclusions,

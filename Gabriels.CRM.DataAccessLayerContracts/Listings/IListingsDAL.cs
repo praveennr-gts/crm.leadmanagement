@@ -7,6 +7,7 @@ using Gabriels.CRM.DataAccessLayer.Entities.Listings;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayer.Entities.RecordES.Listing;
 using Gabriels.CRM.Common.Enums;
+using Nest;
 
 namespace Gabriels.CRM.DataAccessLayerContracts.Listings
 {
@@ -54,6 +55,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Listings
 		Task<ListingESInfo> GetListingByIdMLSAsync(int idAccountGroup, int idWebsite, string idMLS, ElasticSearchType elasticSearchType);
 
 		Task<Tuple<IEnumerable<ListingESInfo>, int>> GetFilteredListingsAsync(
+														string accountHierarchy,
 														int idAccountGroup,
 														int idWebsite,
 														Dictionary<string, object> filters,
@@ -64,8 +66,10 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Listings
 														string[] fields = null,
 														ElasticSearchType elasticSearchType = ElasticSearchType.Listings);
 
-		Task<IEnumerable<ListingAgentInfo>> GetAgentContactInfoAsync(int idClient, string idAgents);
+		Task<Tuple<IEnumerable<ListingESInfo>, int>> GetListingsByIdsAsync(string[] idListings, string[] fields = null, ElasticSearchType elasticSearchType = ElasticSearchType.Listings);
 
-		Task<ListingExtraDataInfo> GetListingExtraInfoAsync(int idAccountGroup, int idAccount, string idListing);
+		Task<IEnumerable<ListingAgentInfo>> GetAgentContactInfoAsync(string accountHierarchy, string idAgents);
+
+		Task<ListingExtraDataInfo> GetListingExtraInfoAsync(string accountHierarchy, string idListing);
 	}
 }

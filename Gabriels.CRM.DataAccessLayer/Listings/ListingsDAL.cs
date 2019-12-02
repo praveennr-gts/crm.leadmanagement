@@ -237,6 +237,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 		}
 
 		public async Task<Tuple<IEnumerable<ListingESInfo>, int>> GetFilteredListingsAsync(
+														string accountHierarchy,
 														int idAccountGroup,
 														int idWebsite,
 														Dictionary<string, object> filters,
@@ -277,16 +278,6 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 				var idListings = filters["idlistings"] != null ? filters["idlistings"].ToString() : null;
 				if (!string.IsNullOrEmpty(idListings))
 				{
-					//Regex RegexIdListing = new Regex(@"([0-9]+-l-[0-9]+-)(.+)$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
-					//var idWebList = idListings.Split(',').Select(l =>
-					//{
-					//	var idWeb = l.Trim();
-					//	if (RegexIdListing.IsMatch(idWeb))
-					//	{
-					//		idWeb = RegexIdListing.Replace(idWeb, "$2");
-					//	}
-					//	return idWeb;
-					//});
 					queryContainer = queryContainer && _listingSearchFilterProvider.GetIdListingArrayFilter(idListings.Split(','));
 				}
 			}
@@ -527,6 +518,106 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 										.Source(s => s
 											.Includes(i => i
 												.Fields(
+													f => f._Id,
+													f => f.Account,
+
+													f => f.Addresses[0].City,
+													f => f.Addresses[0].Country,
+													f => f.Addresses[0].County,
+													f => f.Addresses[0].CountryISO3,
+													f => f.Addresses[0].Neighborhood,
+													f => f.Addresses[0].State,
+													f => f.Addresses[0].StateAbbreviation,
+													f => f.Addresses[0].Street,
+													f => f.Addresses[0].StreetDisplay,
+													f => f.Addresses[0].Subdivision,
+													f => f.Addresses[0].Zip,
+
+													f => f.Advertiser.Name,
+
+													f => f.Agents.Select(a => a.Id),
+													f => f.Agents.Select(a => a.Name),
+													f => f.Agents.Select(a => a.Contact.Email),
+
+													f => f.Broker.Id,
+
+													f => f.BuildingOrCommunity.UnitId,
+
+													f => f.Description.Details.Full,
+													f => f.Description.Details.Excerpt,
+													f => f.Description.Details.Alternative,
+
+													f => f.Features.Baths.Full,
+													f => f.Features.Baths.Partial,
+													f => f.Features.Bedrooms,
+													f => f.Features.BuiltYear,
+													f => f.Features.ParkingTypes,
+													f => f.Features.PropertyType,
+													f => f.Features.PopularFeatures,
+													f => f.Features.DescriptionTypes,
+
+													f => f.IdClient,
+													f => f.Location,
+
+													f => f.Media.Thumbnail,
+													f => f.Media.Photos,
+													f => f.Media.Floorplans,
+													f => f.Media.VideoTour,
+													f => f.Media.VirtualTour,
+
+													f => f.Meta.MarketStatus,
+													f => f.Meta.Type,
+													f => f.Meta.IdWeb,
+													f => f.Meta.IdMLS,
+													f => f.Meta.Website,
+													f => f.Meta.Date.Added,
+													f => f.Meta.Date.LastUpdated,
+
+													f => f.OpenHouses,
+
+													f => f.Price,
+
+													f => f.Size.Interior.Imperial,
+													f => f.Size.Lot.Imperial
+												)
+											)
+										);
+			}
+			else
+			{
+				searchDescriptor = searchDescriptor.Source(s => s.Includes(i => i.Fields(fields)));
+			}
+
+			searchDescriptor = searchDescriptor.Query(query => queryContainer);
+
+			if (!string.IsNullOrEmpty(orderBy))
+			{
+				var sortDescriptor = _listingSortDescriptorProvider.GetSortDescriptor(orderBy, orderAscending);
+
+				searchDescriptor = new SearchDescriptor<ListingESInfo>().From(recordsFrom)
+										   .Sort(sort => sortDescriptor)
+										   .TrackTotalHits(true);
+			}
+
+			return await GetListingsAsync(searchDescriptor, elasticSearchType);
+		}
+
+		public async Task<Tuple<IEnumerable<ListingESInfo>, int>> GetListingsByIdsAsync(string[] idListings, string[] fields = null, ElasticSearchType elasticSearchType = ElasticSearchType.Listings)
+		{
+			if (!Enum.IsDefined(typeof(ElasticSearchType), elasticSearchType) || idListings == null || idListings.Length == 0)
+			{
+				return null;
+			}
+
+			var queryContainer = _listingSearchFilterProvider.GetIdListingArrayFilter(idListings);
+
+			var searchDescriptor = new SearchDescriptor<ListingESInfo>();
+			if (fields == null)
+			{
+				searchDescriptor = searchDescriptor
+										.Source(s => s
+											.Includes(i => i
+												.Fields(
 													f => f.Account,
 
 													f => f.Addresses[0].City,
@@ -598,15 +689,21 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 
 			searchDescriptor = searchDescriptor.Query(query => queryContainer);
 
-			if (!string.IsNullOrEmpty(orderBy))
-			{
-				var sortDescriptor = _listingSortDescriptorProvider.GetSortDescriptor(orderBy, orderAscending);
+			return await GetListingsAsync(searchDescriptor, elasticSearchType);
+		}
 
-				searchDescriptor = new SearchDescriptor<ListingESInfo>().From(recordsFrom)
-										   .Sort(sort => sortDescriptor)
-										   .TrackTotalHits(true);
-			}		
+		public async Task<IEnumerable<ListingAgentInfo>> GetAgentContactInfoAsync(string accountHierarchy, string idAgents)
+		{
+			return await QueryAsync<ListingAgentInfo>("usp_Utility_GetAgentContactInfo", new { AccountHierarchy = accountHierarchy, IdAgent = idAgents });
+		}
 
+		public async Task<ListingExtraDataInfo> GetListingExtraInfoAsync(string accountHierarchy, string idListing)
+		{
+			return await QueryFirstOrDefaultAsync<ListingExtraDataInfo>("usp_Listing_GetExtraInfo", new { AccountHierarchy = accountHierarchy, IdListing = idListing });
+		}
+
+		private async Task<Tuple<IEnumerable<ListingESInfo>, int>> GetListingsAsync(SearchDescriptor<ListingESInfo> searchDescriptor, ElasticSearchType elasticSearchType)
+		{
 			var elasticClient = _elasticSearchClientProvider.GetClient(elasticSearchType);
 			try
 			{
@@ -629,16 +726,6 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 			{
 				throw new CRMException(ex);
 			}
-		}
-
-		public async Task<IEnumerable<ListingAgentInfo>> GetAgentContactInfoAsync(int idClient, string idAgents)
-		{
-			return await QueryAsync<ListingAgentInfo>("usp_Utility_GetAgentContactInfo", new { IdClient = idClient, IdAgent = idAgents });
-		}
-
-		public async Task<ListingExtraDataInfo> GetListingExtraInfoAsync(int idAccountGroup, int idAccount, string idListing)
-		{
-			return await QueryFirstOrDefaultAsync<ListingExtraDataInfo>("usp_Listing_GetExtraInfo", new { IdAccountGroup = idAccountGroup, IdAccount = idAccount, IdListing = idListing });
 		}
 	}
 }

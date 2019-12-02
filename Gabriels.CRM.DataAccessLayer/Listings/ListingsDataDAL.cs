@@ -13,14 +13,14 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 		public ListingsDataDAL(ICRMListingsSqlConfigurationProvider sqlConfigurationProvider, IQueryStatsMessageProvider queryStatsMessageProvider) : base(sqlConfigurationProvider, queryStatsMessageProvider)
 		{ }
 
-		public async Task<ListingDataInfo> GetListingInfoAsync(int idWebsite, string idListing)
+		public async Task<ListingDataInfo> GetListingInfoAsync(string accountHierarchy, string idListing)
 		{
-			return await QueryFirstOrDefaultAsync<ListingDataInfo>("usp_EnhanceListing_GetListingInfo", new { IdWebsite = idWebsite, IdListing = idListing });
+			return await QueryFirstOrDefaultAsync<ListingDataInfo>("usp_EnhanceListing_GetListingInfo", new { AccountHierarchy = accountHierarchy, IdListing = idListing });
 		}
 
-		public async Task<IEnumerable<ListingDataMultimediaInfo>> GetListingMultimediaAsync(int idWebsite, string idListing)
+		public async Task<IEnumerable<ListingDataMultimediaInfo>> GetListingMultimediaAsync(string accountHierarchy, string idListing)
 		{
-			return await QueryAsync<ListingDataMultimediaInfo>("usp_EnhanceListing_GetMultimedia", new { IdWebsite = idWebsite, IdListing = idListing });
-		}
+			return await QueryAsync<ListingDataMultimediaInfo>("usp_EnhanceListing_GetMultimedia", new { AccountHierarchy = accountHierarchy, IdListing = idListing });
+		}		
 	}
 }

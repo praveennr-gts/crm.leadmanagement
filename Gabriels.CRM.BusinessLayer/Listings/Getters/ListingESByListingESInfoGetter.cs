@@ -27,7 +27,6 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Getters
 		public ListingES GetListingES(ListingESInfo listingESInfo, bool usePriceLocal = false, int noOfPhotos = 6)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			Website website = user.Website;
 
 			var listingES = Mapper.Map<ListingES>(listingESInfo);
 
@@ -38,10 +37,9 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Getters
 										? _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(listingES.DateLastUpdated, user.UTCOffsetMinutes), DateFormat)
 										: string.Empty;
 
-
-			if (string.IsNullOrEmpty(listingES.SeoURL) && !string.IsNullOrEmpty(website.WebsiteUrl))
+			if (string.IsNullOrEmpty(listingES.SeoURL) && !string.IsNullOrEmpty(listingESInfo.Meta.Website))
 			{
-				listingES.SeoURL = string.Format("http://{0}/id/{1}", website.WebsiteUrl, listingES.IdListing);
+				listingES.SeoURL = string.Format("http://{0}/id/{1}", listingESInfo.Meta.Website, listingES.IdListing);
 			}
 
 
