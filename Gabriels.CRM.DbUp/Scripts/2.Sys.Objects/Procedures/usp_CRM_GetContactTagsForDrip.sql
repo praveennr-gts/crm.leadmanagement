@@ -59,7 +59,7 @@ BEGIN
 			co.IdAccount = @IdAccount
 			OR @IdAccount = 0
 			OR co.IdAccount = 0
-			OR co.AccountHierarchy LIKE @AccountHierarchy+'%'
+			OR @AccountHierarchy LIKE co.AccountHierarchy+'%'
 			)
 		AND (
 			(
