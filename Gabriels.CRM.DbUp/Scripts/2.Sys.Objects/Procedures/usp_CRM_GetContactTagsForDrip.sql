@@ -12,7 +12,6 @@ CREATE PROCEDURE [dbo].[usp_CRM_GetContactTagsForDrip] @IdAppUser INT
 	,@IncludePredefined BIT = 1
 	,@IncludeCompany BIT = 1
 	,@IncludeCreatedByInfo BIT = 0
-	,@EnableAgentContactGroup BIT = 0
 	,@IncludeCompanySendOnly BIT = 1
 	,@IdAgents NVarCharTVP READONLY
 	,@OnBehalfOfMultipleAgents BIT = 0
@@ -25,6 +24,7 @@ BEGIN
 		,@IdAgent VARCHAR(50) = NULL
 		,@AccountHierarchy VARCHAR(200)
 
+
 	SELECT @IdAccount = dbo.[udf_CRM_GetPrimaryAccount](IdAccountgroup, IdAccount)
 		,@IdAccountgroup = IdAccountgroup
 		,@AccountHierarchy = AccountHierarchy
@@ -34,7 +34,8 @@ BEGIN
 	SELECT @IdAgent = Value
 	FROM @IdAgents
 
-	SELECT @IdAgentAppUser = IdAppUser
+	SELECT @IdAgentAppUser = IdAppUser,
+	@AccountHierarchy = AccountHierarchy
 	FROM dbo.AppUser WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdRecord = @IdAgent
@@ -60,6 +61,7 @@ BEGIN
 			OR co.IdAccount = 0
 			OR co.AccountHierarchy LIKE @AccountHierarchy+'%'
 			)
+
 		AND (
 			(
 				@OnBehalfOfMultipleAgents = 0
@@ -86,6 +88,7 @@ BEGIN
 			)
 	ORDER BY NAME
 END
+
 GO
 
 GRANT EXEC
