@@ -70,15 +70,13 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 
 		public QueryContainer GetAgentFilter(string idAgent, bool allowAccessAgentContacts, bool allowAccessBrokerContacts, IEnumerable<ContactTagInfo> sharedContactTagInfoCollection)
 		{
-			QueryContainer result = null;
-
 			var agentFilter = !string.IsNullOrEmpty(idAgent)
 									? new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.IdAgent).Value(idAgent))
 									: !new QueryContainerDescriptor<ContactESInfo>().Exists(exists => exists.Field(field => field.IdAgent));
 
 			if (!allowAccessBrokerContacts && string.IsNullOrEmpty(idAgent) && allowAccessAgentContacts)
 			{
-				return result;
+				return null;
 			}
 
 			if (!allowAccessBrokerContacts)
@@ -89,7 +87,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 				{
 					if (!allowAccessAgentContacts)
 					{
-						result = sharedFilter || new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.Lead.Flag)
+						return sharedFilter || new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.Lead.Flag)
 																												.Value(_companyLeadFlagProvider.Value));
 					}
 					else
@@ -99,11 +97,11 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 				}
 				else
 				{
-					result = sharedFilter || agentFilter;
+					return agentFilter;
 				}
 			}
 
-			return result;
+			return null;
 		}
 
 		public QueryContainer GetSecondaryOwnerFilter(string accountHierarchy)
