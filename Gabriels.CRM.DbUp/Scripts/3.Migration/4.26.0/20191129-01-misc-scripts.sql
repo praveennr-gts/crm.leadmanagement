@@ -9,3 +9,7 @@ SET
 	)
 WHERE
 	IdAccount = 83246
+
+--GGSIR add sold listing section list https://workflow.gabriels.net/browse/GOLDENGATE-1338
+UPDATE EmailTemplate SET ListingSectionList = 'Listings,Sold'
+WHERE IdAccountGroup = 10 AND IdAccount = 83246 AND IdEmailTemplateType = 10
