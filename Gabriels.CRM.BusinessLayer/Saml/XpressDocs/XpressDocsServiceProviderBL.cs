@@ -42,7 +42,6 @@ namespace Gabriels.CRM.BusinessLayer.Saml.XpressDocs
 		{
 			// build the saml response
 			var samlAuthenticationResponse = await BuildSamlResponseAsync(xpressDocsServiceProvider, applicationUser, samlAuthenticationRequest, relayState);
-			ExceptionLogger.LogInfo(new SamlException(samlAuthenticationResponse));
 
 			// get the contents returned from the saml authentication response returned to the service provider
 			var samlAuthResponse = await _httpRequestor.GetPostResponseContentsAsync(samlAuthenticationRequest.AssertionConsumerServiceURL, samlAuthenticationResponse);

@@ -85,8 +85,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var enableAgentContactGroup = _configurationBL.IsConfigurationFeatureEnabled(ConfigurationFeature.EnableAgentContactGroup);
-
 			var teamMembers = _authorizationManager.UserHasConsultantBehaviour
 										? (await _accountDAL.GetTeamMembersByIdAppUserAsync(user.IdAppUser))
 										: (await _accountDAL.GetTeamMembersByTeamLeadIdAppUserAsync(user.IdAppUser));
@@ -151,7 +149,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 						? true
 						: false;
 
-			var contacts = await _contactsDAL.SearchContactsAsync(enableAgentContactGroup, user.IdAppUser, user.AccountHierarchy, idAgent?.ToLower(),
+			var contacts = await _contactsDAL.SearchContactsAsync(user.IdAppUser, user.AccountHierarchy, idAgent?.ToLower(),
 				idContactsCollection, tags, recordsFrom,
 				recordsTo - recordsFrom, searchTerm?.ToLower(), orderBy, orderAscending,
 				contactTypeKeys, excludedContactTypeKeys, contactStatusesKeys, leadTypeKeys, leadFlag,
