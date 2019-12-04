@@ -25,7 +25,6 @@ BEGIN
 		,@ShowDefaultTemplates BIT = 1
 		,@ShowDefaultTemplatesForAgents BIT = 1
 		,@AccountHierarchy NVARCHAR(200)
-		,@TotalCount INT = 0
 	DECLARE @Templates TABLE (
 		IdEmailTemplate INT
 		,IdEmailTemplateType INT
@@ -370,7 +369,7 @@ BEGIN
 	SELECT IdEmailTemplate
 		,IdEmailTemplateType
 		,IdEmailTemplateGroup
-		,NAME
+		,Name
 		,DefaultFrom
 		,DefaultCC
 		,DefaultBCC
@@ -384,11 +383,14 @@ BEGIN
 		,AllowUpdate
 		,useTemplateStudio
 		,ShareType
-		,@TotalCount TotalCount
+		,RowNumber
 	FROM @Templates
 	WHERE RowNumber BETWEEN @RecordsFrom
 			AND @RecordsTo
 	ORDER BY RowNumber;
+
+	SELECT ISNULL(MAX(RowNumber), 0) AS TotalResults
+	FROM @Templates
 END
 GO
 

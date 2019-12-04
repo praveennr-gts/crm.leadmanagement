@@ -1,4 +1,5 @@
-﻿using Gabriels.CRM.BusinessLayer.Entities.Base;
+﻿using System;
+using Gabriels.CRM.BusinessLayer.Entities.Base;
 
 namespace Gabriels.CRM.BusinessLayer.Entities.Templates
 {
@@ -13,7 +14,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Templates
 		public string Body { get; set; }
 		public string DefaultFrom { get; set; }
 		public string DateModified { get; set; }
-		public string IsShared { get; set; }
+		public bool IsShared { get; set; }
 		public string AllowUpdate { get; set; }
 		public string PreviewImageUrl { get; set; }
 		public int IdEmailTemplateType { get; set; }

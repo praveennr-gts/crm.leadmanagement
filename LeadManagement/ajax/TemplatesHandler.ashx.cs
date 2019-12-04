@@ -261,7 +261,8 @@ namespace LeadManagement.ajax
 							Message = "Success",
 							Data = new
 							{
-								templates = emailTemplates.ToArray()
+								templates = emailTemplates.Item1,
+								totalResults = emailTemplates.Item2
 							}
 						};
 					}

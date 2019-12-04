@@ -273,7 +273,8 @@ namespace LeadManagement.Includes.ajax
 
 
 								// get templates
-								var templates = (await TemplatesBL.GetEmailTemplatesAsync(ActionParameters.GetInt("type"))).Select(Template => new
+								var emailTeamplates = await TemplatesBL.GetEmailTemplatesAsync(ActionParameters.GetInt("type"));
+								var templates = (emailTeamplates.Item1).Select(Template => new
 								{
 									id = Template.IdEmailTemplate,
 									name = Template.Name,

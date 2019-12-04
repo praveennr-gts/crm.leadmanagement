@@ -8,6 +8,7 @@ using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayerContracts.Templates;
 using System.Linq;
+using System;
 
 namespace Gabriels.CRM.BusinessLayer.Templates
 {
@@ -106,11 +107,13 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 			return Mapper.Map<IEnumerable<TemplatesTags>>(await _templatesDAL.GetTemplatesTagsAsync());
 		}
 
-		public async Task<IEnumerable<EmailTemplate>> GetEmailTemplatesAsync(int idEmailTemplateType = 20, string searchTerm = null, bool? isShared = null, int? idEmailTemplateGroup = null, int recordsFrom = 0, int recordsTo = 50)
+		public async Task<Tuple<IEnumerable<EmailTemplate>, int>> GetEmailTemplatesAsync(int idEmailTemplateType = 20, string searchTerm = null, bool? isShared = null, int? idEmailTemplateGroup = null, int recordsFrom = 0, int recordsTo = 50)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var emailTemplates = Mapper.Map<IEnumerable<EmailTemplate>>(await _templatesDAL.GetEmailTemplatesAsync(user.CurrentContext.IdAppUserContext, idEmailTemplateType, searchTerm, isShared, idEmailTemplateGroup, recordsFrom, recordsTo));
+			var result = await _templatesDAL.GetEmailTemplatesAsync(user.CurrentContext.IdAppUserContext, idEmailTemplateType, searchTerm, isShared, idEmailTemplateGroup, recordsFrom, recordsTo);
+
+			var emailTemplates = Mapper.Map<IEnumerable<EmailTemplate>>(result.Item1);
 
 			if (emailTemplates != null)
 				emailTemplates.ToList().ForEach(emailTemplate =>
@@ -120,7 +123,7 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 						_timeZoneBL.ConvertToLocalDateTime(emailTemplate.DateModified, user.UTCOffsetMinutes), DateFormat) ?? string.Empty;
 				});
 
-			return emailTemplates;
+			return new Tuple<IEnumerable<EmailTemplate>, int>(emailTemplates, result.Item2);
 		}
 	}
 }

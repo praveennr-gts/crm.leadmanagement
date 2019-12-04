@@ -306,7 +306,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Templates
 			var timeZoneBL = new Mock<ITimeZoneBL>();
 
 			templatesDAL.Setup(dal => dal.GetEmailTemplatesAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool?>(), It.IsAny<int?>(), It.IsAny<int>(), It.IsAny<int>()))
-				.Returns(Task.FromResult(Enumerable.Empty<EmailTemplateInfo>()));
+				.Returns(Task.FromResult(new Tuple<IEnumerable<EmailTemplateInfo>, int>(Enumerable.Empty<EmailTemplateInfo>(), 0)));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
 			  .Returns(new ApplicationUser
 			  {

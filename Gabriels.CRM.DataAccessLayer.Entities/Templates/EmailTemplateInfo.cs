@@ -1,4 +1,5 @@
-﻿using Gabriels.CRM.DataAccessLayer.Entities.Base;
+﻿using System;
+using Gabriels.CRM.DataAccessLayer.Entities.Base;
 
 namespace Gabriels.CRM.DataAccessLayer.Entities.Templates
 {
@@ -12,8 +13,8 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Templates
 		public string Subject { get; set; }
 		public string Body { get; set; }
 		public string DefaultFrom { get; set; }
-		public string DateModified { get; set; }
-		public string IsShared { get; set; }
+		public DateTime? DateModified { get; set; }
+		public bool IsShared { get; set; }
 		public string AllowUpdate { get; set; }
 		public string PreviewImageUrl { get; set; }
 		public int IdEmailTemplateType { get; set; }
