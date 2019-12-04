@@ -52,21 +52,23 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Listings
 		
 		Task<string> GetRegionalCorporateAddressAsync(int idAppUserContext);
 
-		Task<ListingESInfo> GetListingByIdMLSAsync(int idAccountGroup, int idWebsite, string idMLS, ElasticSearchType elasticSearchType);
+		Task<ListingESInfo> GetListingByIdMLSAsync(string accountHierarchy, string idMLS, ElasticSearchType elasticSearchType);
 
 		Task<Tuple<IEnumerable<ListingESInfo>, int>> GetFilteredListingsAsync(
 														string accountHierarchy,
-														int idAccountGroup,
-														int idWebsite,
 														Dictionary<string, object> filters,
+														string[] fields,
+														ElasticSearchType elasticSearchType,
 														int recordsFrom = 0,
 														int size = 500,
 														string orderBy = null,
-														bool orderAscending = false,
-														string[] fields = null,
-														ElasticSearchType elasticSearchType = ElasticSearchType.Listings);
+														bool orderAscending = false);
 
-		Task<Tuple<IEnumerable<ListingESInfo>, int>> GetListingsByIdsAsync(string[] idListings, string[] fields = null, ElasticSearchType elasticSearchType = ElasticSearchType.Listings);
+		Task<Tuple<IEnumerable<ListingESInfo>, int>> GetRecordsByIdsAsync(string[] ids, string[] fields, ElasticSearchType elasticSearchType);
+
+		Task<Tuple<IEnumerable<ListingESInfo>, int>> GetListingsByIdMLSAndZipAsync(string idMLS, string zip, string[] fields, ElasticSearchType elasticSearchType);
+
+		Task<Tuple<IEnumerable<ListingESInfo>, int>> GetRecordByIdAgentAsync(string idAgent, string[] fields, ElasticSearchType elasticSearchType);
 
 		Task<IEnumerable<ListingAgentInfo>> GetAgentContactInfoAsync(string accountHierarchy, string idAgents);
 

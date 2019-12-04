@@ -6,7 +6,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Search
 {
 	interface IListingSearchFilterProvider
 	{
-		QueryContainer GetAccountsFilter(int idAccountGroup, int idClient, int[] idAccounts);
+		QueryContainer GetAccountsHierarchyFilter(string[] accountsHierarchy);
 
 		QueryContainer GetIdAgentFilter(string idAgent);
 
@@ -56,6 +56,6 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Search
 
 		QueryContainer GetLoadedDaysAgoFilter(int loadedDaysAgo);
 
-		QueryContainer GetIdClientFilter(int idAccountGroup, int idClient);
+		QueryContainer GetIdClientFilter(int idClient);
 	}
 }

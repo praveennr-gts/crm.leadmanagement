@@ -15,12 +15,10 @@ CREATE TABLE [dbo].[Configuration_ElasticSearch](
 	[Uri_Contacts] [varchar](50) NOT NULL,
 	[Uri_Listings] [varchar](50) NOT NULL,
 	[Uri_Agents] [varchar](50) NOT NULL,
-	[Uri_ExpiredListings] [varchar](50) NOT NULL,
 	[Uri_OfflineListings] [varchar](50) NOT NULL,
 	[Alias_Contacts] [varchar](50) NOT NULL,
 	[Alias_Listings] [varchar](50) NOT NULL,
 	[Alias_Agents] [varchar](50) NOT NULL,
-	[Alias_ExpiredListings] [varchar](50) NOT NULL,
 	[Alias_OfflineListings] [varchar](50) NOT NULL,	
  CONSTRAINT [PK_Configuration_ElasticSearch] PRIMARY KEY CLUSTERED 
 (
@@ -38,12 +36,10 @@ INSERT INTO [dbo].[Configuration_ElasticSearch]
            ,[Uri_Contacts]
            ,[Uri_Listings]
 		   ,[Uri_Agents]
-		   ,[Uri_ExpiredListings]
 		   ,[Uri_OfflineListings]
 		   ,[Alias_Contacts]
 		   ,[Alias_Listings]
 		   ,[Alias_Agents]
-		   ,[Alias_ExpiredListings]
 		   ,[Alias_OfflineListings])
      VALUES
            (0
@@ -54,10 +50,9 @@ INSERT INTO [dbo].[Configuration_ElasticSearch]
 		   ,'http://172.20.0.53:9200'
 		   ,'http://172.20.0.53:9200'
 		   ,'development-crm-contacts'
-		   ,'production-listings'
-		   ,'production-agents'
-		   ,'production-expired-listings-global'
-		   ,'production-listings')
+		   ,'listings'
+		   ,'agents'
+		   ,'offline-listings')
 GO
 
 

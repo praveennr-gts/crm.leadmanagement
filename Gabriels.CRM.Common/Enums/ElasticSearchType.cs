@@ -5,7 +5,8 @@
 		Contacts = 0,
 		Listings = 1,
 		ExpiredListings = 2,
-		Agents = 3,
-		OfflineListings = 4
+		PocketListings = 3,
+		OfflineListings = 4,
+		Agents = 5
 	}
 }

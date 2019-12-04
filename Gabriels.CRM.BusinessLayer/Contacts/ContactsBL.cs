@@ -580,7 +580,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 					var filters = new Dictionary<string, object> { { "idlistings", string.Join(",", ids) } };
 					var fields = new string[] { "addresses.street", "addresses.city", "addresses.stateAbbreviation", "addresses.zip", "price", "features.bedrooms", "features.baths", "account", "meta.idWeb" };
-					var listingESInfoList = await _listingsDAL.GetFilteredListingsAsync(user.AccountHierarchy, user.IdAccountGroup, user.Website.IdWebsite, filters, 0, 100, fields: fields, elasticSearchType: ElasticSearchType.ExpiredListings);
+					var listingESInfoList = await _listingsDAL.GetRecordsByIdsAsync(ids.ToArray(), fields, ElasticSearchType.ExpiredListings);
 					var listingESList = new Tuple<IEnumerable<ListingES>, int>(Mapper.Map<IEnumerable<ListingES>>(listingESInfoList.Item1), listingESInfoList.Item2);
 
 					foreach (var listing in listingESList.Item1)
@@ -748,7 +748,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			var fields = new string[] { "addresses.street", "addresses.city", "addresses.stateAbbreviation", "addresses.zip", "price", "features.bedrooms", "features.baths", "account", "meta.idWeb", "meta.type", "agents.id" };
 
-			var listingESInfoList = await _listingsDAL.GetFilteredListingsAsync(user.WebsiteAccountHierarchy, user.IdAccountGroup, user.Website.IdWebsite, filt, recordsFrom, recordsTo - recordsFrom, "IdAgents", false, fields);
+			var listingESInfoList = await _listingsDAL.GetFilteredListingsAsync(user.WebsiteAccountHierarchy, filt, fields, ElasticSearchType.Listings, recordsFrom, recordsTo - recordsFrom, "IdAgents", false);
 
 			return new Tuple<IEnumerable<ListingES>, int>(Mapper.Map<IEnumerable<ListingES>>(listingESInfoList.Item1), listingESInfoList.Item2);
 		}

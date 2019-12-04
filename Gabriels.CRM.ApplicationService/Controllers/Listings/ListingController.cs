@@ -10,6 +10,8 @@ using System.Text.RegularExpressions;
 using AutoMapper;
 using System.Web;
 using System.Web.Script.Serialization;
+using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
+using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES;
 
 namespace Gabriels.CRM.ApplicationService.Controllers.Listings
 {
@@ -35,9 +37,9 @@ namespace Gabriels.CRM.ApplicationService.Controllers.Listings
 			Mapper = mapperConfiguration.CreateMapper();
 		}
 
-		public async Task<ProcessResult> Get(string accountHierarchy, string idListings, int searchType = 1, string recordAttributes = null)
+		public async Task<ProcessResult> Get(string id, string idMLS, string zip, string idAgent, int searchType = 1, string recordAttributes = null)
 		{
-			ElasticSearchType type;
+			ElasticSearchType elasticSearchType;
 			if (!Enum.IsDefined(typeof(ElasticSearchType), searchType) || searchType == (int)ElasticSearchType.Contacts)
 				return new ProcessResult
 				{
@@ -46,15 +48,21 @@ namespace Gabriels.CRM.ApplicationService.Controllers.Listings
 					Success = false
 				};
 			else
-				type = (ElasticSearchType)searchType;
+				elasticSearchType = (ElasticSearchType)searchType;
 
-			if (string.IsNullOrEmpty(idListings))
+			if (string.IsNullOrEmpty(id) && string.IsNullOrEmpty(idMLS) && string.IsNullOrEmpty(zip) && string.IsNullOrEmpty(idAgent))
 				return new ProcessResult
 				{
 					Data = null,
-					Message = "Invalid idListings parameter.",
+					Message = "Invalid parameter(s).",
 					Success = false
 				};
+
+			bool pocketListings = (!string.IsNullOrEmpty(id) && id.Contains("-pocket")) || elasticSearchType == ElasticSearchType.PocketListings;
+			if (pocketListings)
+			{
+
+			}
 
 			var defaultRecordAttributes = new string[]
 												 {
@@ -72,79 +80,93 @@ namespace Gabriels.CRM.ApplicationService.Controllers.Listings
 								? recordAttributes.Split(',').Union(defaultRecordAttributes).ToArray()
 								: null;
 
-			//if (!string.IsNullOrEmpty(idMLS))
-			//	filters.Add("idmls", idMLS);
-
-			//if (!string.IsNullOrEmpty(zip))
-			//	filters.Add("zip", zip);
-
-			var listingsES = await _listingsBL.GetListingsByIdsAsync(idListings.Split(','), fields, type);
+			var listingsES = !string.IsNullOrEmpty(id)
+								? await _listingsBL.GeRecordsByIdsAsync(new[] { id }, fields, elasticSearchType)
+								: !string.IsNullOrEmpty(idAgent)
+									? await _listingsBL.GetRecordByIdAgentAsync(idAgent, fields, elasticSearchType)
+									: await _listingsBL.GetListingsByIdMLSAndZipAsync(idMLS, zip, fields, elasticSearchType);
 
 			if (listingsES.Item2 > 0)
 			{
-				var idAgentsPerListing = new Dictionary<string, List<string>>();
-				foreach (var listing in listingsES.Item1.Where(l => !string.IsNullOrEmpty(l.IdAgents)))
+				var listings = await ProcessESListings(listingsES.Item1, elasticSearchType);
+
+				return new ProcessResult
 				{
-					idAgentsPerListing.Add(listing.IdListing, listing.IdAgents.Split('^').Select(id => RegexIdAgent.Replace(id, "$2")).Distinct().ToList());
+					Data = listings.OrderBy(l => l.IdListing).ToList(),
+					Message = listingsES.Item2.ToString(),
+					Success = true
+				};
+			}
+
+			return new ProcessResult
+			{
+				Data = null,
+				Message = listingsES.Item2 > 0 ? listingsES.Item2.ToString() : "No listings found.",
+				Success = listingsES.Item2 > 0 ? true : false
+			};
+		}
+		
+		private async Task<IEnumerable<Listing>> ProcessESListings(IEnumerable<ListingES> listingsES, ElasticSearchType elasticSearchType)
+		{
+			var listings = new List<Listing>();
+			foreach (var listingES in listingsES)
+			{
+				Listing listing = Mapper.Map<Listing>(listingES);
+
+				IEnumerable<ListingAgent> listingAgents = new List<ListingAgent>();
+				if (!string.IsNullOrEmpty(listing.IdAgents))
+				{
+					listingAgents = await _listingsBL.GetAgentContactInfoAsync(listingES.Account, listing.IdAgents.Split('^').Select(id => RegexIdAgent.Replace(id, "$2")).Distinct());
 				}
-
-				var allAgents = await _listingsBL.GetAgentContactInfoAsync(accountHierarchy, idAgentsPerListing.SelectMany(a => a.Value).Distinct());
-
-				var listings = new List<Listing>();
-				foreach (var listingES in listingsES.Item1)
+				
+				if (listingAgents.Any())
 				{
-					Listing listing = Mapper.Map<Listing>(listingES);
+					listing.ContactListingAgentInfo = listingAgents.ToList();
 
-					if (allAgents.Any())
+					var agentPhotos = listingAgents.Select(a => a.AgentPhoto);
+					if (agentPhotos.Any())
 					{
-						var idAgents = idAgentsPerListing[listing.IdListing];
-						var agents = allAgents.Where(a => idAgents.Contains(a.AgentId)).ToList();
-
-						if (!string.IsNullOrEmpty(idListings))
-							listing.ContactListingAgentInfo = agents;
-
-						var agentPhotos = agents.Select(a => a.AgentPhoto);
-						if (agentPhotos.Any())
-						{
-							listing.ContactPhotos = string.Join("^", agentPhotos);
-							listing.PrimaryContactPhoto = agentPhotos.First();
-						}
-
-						var agentEmails = agents.Select(a => a.AgentEmail);
-						if (agentEmails.Any())
-						{
-							listing.ContactEmails = string.Join("^", agentEmails);
-							listing.PrimaryContactEmail = agentEmails.First();
-						}
-
-						var agentProfile = agents.Select(a => a.AgentProfile);
-						if (agentProfile.Any())
-						{
-							listing.AgentProfile = string.Join("^", agentProfile);
-							listing.PrimaryAgentProfile = agentProfile.First();
-						}
-
-						var agentTitle = agents.Select(a => a.AgentTitle);
-						if (agentTitle.Any())
-						{
-							listing.AgentTitle = string.Join("^", agentTitle);
-							listing.ContactTitle = listing.AgentTitle;
-							listing.PrimaryContactTitle = agentTitle.First();
-						}
-
-						listing.AgentFax = string.Join("^", agents.Select(a => a.AgentFax));
-						listing.AgentDesignation = string.Join("^", agents.Select(a => a.AgentDesignation));
-
-						listing.FacebookUrl = string.Join("^", agents.Select(a => a.FacebookUrl));
-						listing.TwitterUrl = string.Join("^", agents.Select(a => a.TwitterUrl));
-						listing.LinkedInUrl = string.Join("^", agents.Select(a => a.LinkedInUrl));
-						listing.InstagramUrl = string.Join("^", agents.Select(a => a.InstagramUrl));
+						listing.ContactPhotos = string.Join("^", agentPhotos);
+						listing.PrimaryContactPhoto = agentPhotos.First();
 					}
 
-					if (type != ElasticSearchType.ExpiredListings)
+					var agentEmails = listingAgents.Select(a => a.AgentEmail);
+					if (agentEmails.Any())
 					{
-						string idListing = listing.IdListing.Split(new string[] { "-l-" }, StringSplitOptions.None)[1];
-						var extraListingData = await _listingsBL.GetListingExtraInfoAsync(accountHierarchy, idListing);
+						listing.ContactEmails = string.Join("^", agentEmails);
+						listing.PrimaryContactEmail = agentEmails.First();
+					}
+
+					var agentProfile = listingAgents.Select(a => a.AgentProfile);
+					if (agentProfile.Any())
+					{
+						listing.AgentProfile = string.Join("^", agentProfile);
+						listing.PrimaryAgentProfile = agentProfile.First();
+					}
+
+					var agentTitle = listingAgents.Select(a => a.AgentTitle);
+					if (agentTitle.Any())
+					{
+						listing.AgentTitle = string.Join("^", agentTitle);
+						listing.ContactTitle = listing.AgentTitle;
+						listing.PrimaryContactTitle = agentTitle.First();
+					}
+
+					listing.AgentFax = string.Join("^", listingAgents.Select(a => a.AgentFax));
+					listing.AgentDesignation = string.Join("^", listingAgents.Select(a => a.AgentDesignation));
+
+					listing.FacebookUrl = string.Join("^", listingAgents.Select(a => a.FacebookUrl));
+					listing.TwitterUrl = string.Join("^", listingAgents.Select(a => a.TwitterUrl));
+					listing.LinkedInUrl = string.Join("^", listingAgents.Select(a => a.LinkedInUrl));
+					listing.InstagramUrl = string.Join("^", listingAgents.Select(a => a.InstagramUrl));
+				}
+
+				if (elasticSearchType != ElasticSearchType.ExpiredListings)
+				{
+					string partialIdListing = listing.IdListing.Split(new string[] { "-l-" }, StringSplitOptions.None).Skip(1).FirstOrDefault();
+					if (!string.IsNullOrEmpty(partialIdListing))
+					{
+						var extraListingData = await _listingsBL.GetListingExtraInfoAsync(listingES.Account, partialIdListing);
 						if (extraListingData != null)
 						{
 							listing.ListingAreaDescription = extraListingData.ListingAreaDescription;
@@ -158,12 +180,12 @@ namespace Gabriels.CRM.ApplicationService.Controllers.Listings
 							}
 						}
 
-						if (type == ElasticSearchType.OfflineListings)
+						if (elasticSearchType == ElasticSearchType.OfflineListings)
 						{
-							idListing += "-offline";
+							partialIdListing += "-offline";
 						}
 
-						var listingInfo = await _listingsDataBL.GetListingInfoAsync(accountHierarchy, idListing);
+						var listingInfo = await _listingsDataBL.GetListingInfoAsync(listingES.Account, partialIdListing);
 						if (listingInfo != null)
 						{
 							listing.CommentsLong = listingInfo.CommentsLong;
@@ -171,7 +193,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers.Listings
 							listing.SearchLastUpdate = listingInfo.SearchLastUpdate;
 						}
 
-						var multimedia = await _listingsDataBL.GetListingMultimediaAsync(accountHierarchy, idListing);
+						var multimedia = await _listingsDataBL.GetListingMultimediaAsync(listingES.Account, partialIdListing);
 						if (multimedia != null)
 						{
 							var photos = multimedia.Where(p => p.Type == 1).Select(p => p.Path);
@@ -193,24 +215,12 @@ namespace Gabriels.CRM.ApplicationService.Controllers.Listings
 							}
 						}
 					}
-
-					listings.Add(listing);
 				}
 
-				return new ProcessResult
-				{
-					Data = !string.IsNullOrEmpty(idListings) ? listings.OrderBy(l => l.IdListing).ToList() : listings,
-					Message = listingsES.Item2.ToString(),
-					Success = true
-				};
+				listings.Add(listing);
 			}
 
-			return new ProcessResult
-			{
-				Data = null,
-				Message = listingsES.Item2 > 0 ? listingsES.Item2.ToString() : "No listings found.",
-				Success = listingsES.Item2 > 0 ? true : false
-			};
-		}		
+			return listings;
+		}
 	}
 }

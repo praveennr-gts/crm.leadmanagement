@@ -23,26 +23,14 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Search
 			_fieldSuffixProvider = fieldSuffixProvider;
 		}
 
-		public QueryContainer GetAccountsFilter(int idAccountGroup, int idClient, int[] idAccounts)
+		public QueryContainer GetAccountsHierarchyFilter(string[] accountsHierarchy)
 		{
-			if (idAccounts == null || idAccounts.Length == 0)
+			if (accountsHierarchy == null || accountsHierarchy.Length == 0)
 			{
 				return null;
 			}
 
-			var accountsFilter = new List<string>();
-			foreach (var idAccount in idAccounts)
-			{
-				accountsFilter.Add(string.Format("{0}{1}{2}", idAccountGroup, idClient, idAccount));
-			}
-			
-
-			if (accountsFilter.Count == 0)
-			{
-				return null;
-			}
-
-			return new QueryContainerDescriptor<ListingESInfo>().Terms(term => term.Field(field => field.Account).Terms(accountsFilter));
+			return new QueryContainerDescriptor<ListingESInfo>().Terms(term => term.Field(field => field.Account).Terms(accountsHierarchy));
 		}
 
 		public QueryContainer GetIdAgentFilter(string idAgent)
@@ -455,14 +443,14 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Search
 										.TimeZone("EST"));
 		}
 
-		public QueryContainer GetIdClientFilter(int idAccountGroup, int idClient)
+		public QueryContainer GetIdClientFilter(int idClient)
 		{
-			if (idAccountGroup == 0 || idClient == 0)
+			if (idClient == 0)
 			{
 				return null;
 			}
 
-			return new QueryContainerDescriptor<ListingESInfo>().Wildcard(field => field.Account, string.Format("{0}/{1}/*", idAccountGroup, idClient));
+			return new QueryContainerDescriptor<ListingESInfo>().Term(field => field.IdClient, idClient);
 		}
 	}
 }

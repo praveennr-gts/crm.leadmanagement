@@ -135,125 +135,42 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 		{
 			return await QueryMultipleAsync<ListingImpressionsInfo, ListingLeadInfo>("usp_Report_GetListingInquiryImpressions", new { IdAccountGroup = idAccountGroup, IdAccount = idAccount, IdListing = idListing, ReportMode = mode, StartDate = startDate, EndDate = endDate });
 		}
-
-		public async Task<ListingESInfo> GetListingByIdMLSAsync(int idAccountGroup, int idWebsite, string idMLS, ElasticSearchType elasticSearchType)
-		{
-			if (!Enum.IsDefined(typeof(ElasticSearchType), elasticSearchType))
-			{
-				return null;
-			}
-
-			var queryContainer = _listingSearchFilterProvider.GetIdClientFilter(idAccountGroup, idWebsite) && _listingSearchFilterProvider.GetIdMLSFilter(idMLS);
-
-
-			var searchDescriptor = new SearchDescriptor<ListingESInfo>().From(0).Size(1)
-										.Source(s => s
-											.Includes(i => i
-												.Fields(
-													f => f.Account,
-
-													f => f.Addresses[0].City,
-													f => f.Addresses[0].Country,
-													f => f.Addresses[0].CountryISO3,
-													f => f.Addresses[0].Neighborhood,
-													f => f.Addresses[0].State,
-													f => f.Addresses[0].StateAbbreviation,
-													f => f.Addresses[0].Street,
-													f => f.Addresses[0].StreetDisplay,
-													f => f.Addresses[0].Subdivision,
-													f => f.Addresses[0].Zip,
-
-													f => f.Advertiser.Name,
-
-													f => f.Agents.Select(a => a.Id),
-													f => f.Agents.Select(a => a.Name),
-													f => f.Agents.Select(a => a.Contact.Email),
-
-													f => f.Broker.Id,
-
-													f => f.BuildingOrCommunity.UnitId,
-
-													f => f.Description.Details.Full,
-													f => f.Description.Details.Excerpt,
-													f => f.Description.Details.Alternative,
-
-													f => f.Features.Baths.Full,
-													f => f.Features.Baths.Partial,
-													f => f.Features.Bedrooms,
-													f => f.Features.BuiltYear,
-													f => f.Features.ParkingTypes,
-													f => f.Features.PropertyType,
-													f => f.Features.PopularFeatures,
-													f => f.Features.DescriptionTypes,
-
-													f => f.Location,
-
-													f => f.Media.Thumbnail,
-													f => f.Media.Photos,
-													f => f.Media.Floorplans,
-													f => f.Media.VideoTour,
-													f => f.Media.VirtualTour,
-
-													f => f.Meta.MarketStatus,
-													f => f.Meta.Type,
-													f => f.Meta.IdWeb,
-													f => f.Meta.IdMLS,
-													f => f.Meta.Website,
-													f => f.Meta.Date.Added,
-													f => f.Meta.Date.LastUpdated,
-
-													f => f.OpenHouses,
-
-													f => f.Price,
-
-													f => f.Size.Interior.Imperial,
-													f => f.Size.Lot.Imperial
-												)
-										)
-									)
-			.Query(query => queryContainer);
-
-			var elasticClient = ElasticSearchClientProvider.GetClient(elasticSearchType);
-			try
-			{
-				var result = await elasticClient.SearchAsync<ListingESInfo>(search => searchDescriptor);
-
-				if (!result.IsValid)
-				{
-					throw new CRMException(result.DebugInformation, result.OriginalException);
-				}
-
-				return result.Documents.Count() > 0 ? result.Documents.First() : null;
-			}
-			catch (Exception ex)
-			{
-				throw new CRMException(ex);
-			}
-		}
 		
 		public async Task<string> GetRegionalCorporateAddressAsync(int idAppUserContext)
 		{
 			return await QueryFirstOrDefaultAsync<string>("usp_CRM_GetRegionalCorporateAddress", new { IdAppUserContext = idAppUserContext });
 		}
 
-		public async Task<Tuple<IEnumerable<ListingESInfo>, int>> GetFilteredListingsAsync(
-														string accountHierarchy,
-														int idAccountGroup,
-														int idWebsite,
-														Dictionary<string, object> filters,
-														int recordsFrom = 0,
-														int size = 500,
-														string orderBy = null,
-														bool orderAscending = false,
-														string[] fields = null,
-														ElasticSearchType elasticSearchType = ElasticSearchType.Listings)
+		public async Task<ListingESInfo> GetListingByIdMLSAsync(string accountHierarchy, string idMLS, ElasticSearchType elasticSearchType)
 		{
-			if (!Enum.IsDefined(typeof(ElasticSearchType), elasticSearchType))
+			if (!Enum.IsDefined(typeof(ElasticSearchType), elasticSearchType) || string.IsNullOrEmpty(idMLS) || string.IsNullOrEmpty(accountHierarchy))
 			{
 				return null;
 			}
 
-			var queryContainer = new QueryContainer();// _listingSearchFilterProvider.GetIdClientFilter(idAccountGroup, idWebsite);
+			var queryContainer = _listingSearchFilterProvider.GetAccountsHierarchyFilter(new [] { accountHierarchy }) && _listingSearchFilterProvider.GetIdMLSFilter(idMLS);
+
+			var listings = await GetListingsAsync(queryContainer, null, elasticSearchType);
+
+			return listings.Item2 > 0 ? listings.Item1.First() : null;
+		}
+
+		public async Task<Tuple<IEnumerable<ListingESInfo>, int>> GetFilteredListingsAsync(
+														string accountHierarchy,
+														Dictionary<string, object> filters,
+														string[] fields,
+														ElasticSearchType elasticSearchType,
+														int recordsFrom = 0,
+														int size = 500,
+														string orderBy = null,
+														bool orderAscending = false)
+		{
+			if (!Enum.IsDefined(typeof(ElasticSearchType), elasticSearchType) || string.IsNullOrEmpty(accountHierarchy))
+			{
+				return null;
+			}
+
+			var queryContainer = _listingSearchFilterProvider.GetAccountsHierarchyFilter(new[] { accountHierarchy });
 
 			if (filters.ContainsKey("idbrokerpartial"))
 			{
@@ -457,10 +374,6 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 				var idAgent = filters["agent"] != null ? filters["agent"].ToString() : null;
 				if (!string.IsNullOrEmpty(idAgent))
 				{
-					if (!idAgent.Contains("-a-"))
-					{
-						idAgent = string.Format("{0}-a-{1}", idWebsite, idAgent);
-					}
 					queryContainer = queryContainer && _listingSearchFilterProvider.GetIdAgentFilter(idAgent);
 				}
 			}
@@ -470,10 +383,10 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 				var accounts = filters["office"] != null ? filters["office"].ToString() : null;
 				if (!string.IsNullOrEmpty(accounts))
 				{
-					var idAccounts = accounts.Split(';').Select(int.Parse).ToArray();
-					if (idAccounts.Length > 0)
+					var accountsHierarchy = accounts.Split(';');
+					if (accountsHierarchy.Length > 0)
 					{
-						queryContainer = queryContainer && _listingSearchFilterProvider.GetAccountsFilter(idAccountGroup, idWebsite, idAccounts);
+						queryContainer = queryContainer && _listingSearchFilterProvider.GetAccountsHierarchyFilter(accountsHierarchy);
 					}
 				}
 			}
@@ -511,185 +424,43 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 				}
 			}
 
-			var searchDescriptor = new SearchDescriptor<ListingESInfo>().From(recordsFrom).Size(size);
-			if (fields == null)
-			{
-				searchDescriptor = searchDescriptor
-										.Source(s => s
-											.Includes(i => i
-												.Fields(
-													f => f._Id,
-													f => f.Account,
-
-													f => f.Addresses[0].City,
-													f => f.Addresses[0].Country,
-													f => f.Addresses[0].County,
-													f => f.Addresses[0].CountryISO3,
-													f => f.Addresses[0].Neighborhood,
-													f => f.Addresses[0].State,
-													f => f.Addresses[0].StateAbbreviation,
-													f => f.Addresses[0].Street,
-													f => f.Addresses[0].StreetDisplay,
-													f => f.Addresses[0].Subdivision,
-													f => f.Addresses[0].Zip,
-
-													f => f.Advertiser.Name,
-
-													f => f.Agents.Select(a => a.Id),
-													f => f.Agents.Select(a => a.Name),
-													f => f.Agents.Select(a => a.Contact.Email),
-
-													f => f.Broker.Id,
-
-													f => f.BuildingOrCommunity.UnitId,
-
-													f => f.Description.Details.Full,
-													f => f.Description.Details.Excerpt,
-													f => f.Description.Details.Alternative,
-
-													f => f.Features.Baths.Full,
-													f => f.Features.Baths.Partial,
-													f => f.Features.Bedrooms,
-													f => f.Features.BuiltYear,
-													f => f.Features.ParkingTypes,
-													f => f.Features.PropertyType,
-													f => f.Features.PopularFeatures,
-													f => f.Features.DescriptionTypes,
-
-													f => f.IdClient,
-													f => f.Location,
-
-													f => f.Media.Thumbnail,
-													f => f.Media.Photos,
-													f => f.Media.Floorplans,
-													f => f.Media.VideoTour,
-													f => f.Media.VirtualTour,
-
-													f => f.Meta.MarketStatus,
-													f => f.Meta.Type,
-													f => f.Meta.IdWeb,
-													f => f.Meta.IdMLS,
-													f => f.Meta.Website,
-													f => f.Meta.Date.Added,
-													f => f.Meta.Date.LastUpdated,
-
-													f => f.OpenHouses,
-
-													f => f.Price,
-
-													f => f.Size.Interior.Imperial,
-													f => f.Size.Lot.Imperial
-												)
-											)
-										);
-			}
-			else
-			{
-				searchDescriptor = searchDescriptor.Source(s => s.Includes(i => i.Fields(fields)));
-			}
-
-			searchDescriptor = searchDescriptor.Query(query => queryContainer);
-
-			if (!string.IsNullOrEmpty(orderBy))
-			{
-				var sortDescriptor = _listingSortDescriptorProvider.GetSortDescriptor(orderBy, orderAscending);
-
-				searchDescriptor = new SearchDescriptor<ListingESInfo>().From(recordsFrom)
-										   .Sort(sort => sortDescriptor)
-										   .TrackTotalHits(true);
-			}
-
-			return await GetListingsAsync(searchDescriptor, elasticSearchType);
+			return await GetListingsAsync(queryContainer, fields, elasticSearchType, recordsFrom, size, orderBy);
 		}
 
-		public async Task<Tuple<IEnumerable<ListingESInfo>, int>> GetListingsByIdsAsync(string[] idListings, string[] fields = null, ElasticSearchType elasticSearchType = ElasticSearchType.Listings)
+		public async Task<Tuple<IEnumerable<ListingESInfo>, int>> GetRecordsByIdsAsync(string[] ids, string[] fields, ElasticSearchType elasticSearchType)
 		{
-			if (!Enum.IsDefined(typeof(ElasticSearchType), elasticSearchType) || idListings == null || idListings.Length == 0)
+			if (!Enum.IsDefined(typeof(ElasticSearchType), elasticSearchType) || ids == null || ids.Length == 0)
 			{
 				return null;
 			}
 
-			var queryContainer = _listingSearchFilterProvider.GetIdListingArrayFilter(idListings);
+			var queryContainer = _listingSearchFilterProvider.GetIdListingArrayFilter(ids);
 
-			var searchDescriptor = new SearchDescriptor<ListingESInfo>();
-			if (fields == null)
+			return await GetListingsAsync(queryContainer, fields, elasticSearchType);
+		}
+
+		public async Task<Tuple<IEnumerable<ListingESInfo>, int>> GetListingsByIdMLSAndZipAsync(string idMLS, string zip, string[] fields, ElasticSearchType elasticSearchType)
+		{
+			if (!Enum.IsDefined(typeof(ElasticSearchType), elasticSearchType) || string.IsNullOrEmpty(idMLS) || string.IsNullOrEmpty(zip))
 			{
-				searchDescriptor = searchDescriptor
-										.Source(s => s
-											.Includes(i => i
-												.Fields(
-													f => f.Account,
-
-													f => f.Addresses[0].City,
-													f => f.Addresses[0].Country,
-													f => f.Addresses[0].County,
-													f => f.Addresses[0].CountryISO3,
-													f => f.Addresses[0].Neighborhood,
-													f => f.Addresses[0].State,
-													f => f.Addresses[0].StateAbbreviation,
-													f => f.Addresses[0].Street,
-													f => f.Addresses[0].StreetDisplay,
-													f => f.Addresses[0].Subdivision,
-													f => f.Addresses[0].Zip,
-
-													f => f.Advertiser.Name,
-
-													f => f.Agents.Select(a => a.Id),
-													f => f.Agents.Select(a => a.Name),
-													f => f.Agents.Select(a => a.Contact.Email),
-
-													f => f.Broker.Id,
-
-													f => f.BuildingOrCommunity.UnitId,
-
-													f => f.Description.Details.Full,
-													f => f.Description.Details.Excerpt,
-													f => f.Description.Details.Alternative,
-
-													f => f.Features.Baths.Full,
-													f => f.Features.Baths.Partial,
-													f => f.Features.Bedrooms,
-													f => f.Features.BuiltYear,
-													f => f.Features.ParkingTypes,
-													f => f.Features.PropertyType,
-													f => f.Features.PopularFeatures,
-													f => f.Features.DescriptionTypes,
-
-													f => f._Id,
-													f => f.Location,
-
-													f => f.Media.Thumbnail,
-													f => f.Media.Photos,
-													f => f.Media.Floorplans,
-													f => f.Media.VideoTour,
-													f => f.Media.VirtualTour,
-
-													f => f.Meta.MarketStatus,
-													f => f.Meta.Type,
-													f => f.Meta.IdWeb,
-													f => f.Meta.IdMLS,
-													f => f.Meta.Website,
-													f => f.Meta.Date.Added,
-													f => f.Meta.Date.LastUpdated,
-
-													f => f.OpenHouses,
-
-													f => f.Price,
-
-													f => f.Size.Interior.Imperial,
-													f => f.Size.Lot.Imperial
-												)
-											)
-										);
-			}
-			else
-			{
-				searchDescriptor = searchDescriptor.Source(s => s.Includes(i => i.Fields(fields)));
+				return null;
 			}
 
-			searchDescriptor = searchDescriptor.Query(query => queryContainer);
+			var queryContainer = _listingSearchFilterProvider.GetIdMLSFilter(idMLS) && _listingSearchFilterProvider.GetZipFilter(zip);
 
-			return await GetListingsAsync(searchDescriptor, elasticSearchType);
+			return await GetListingsAsync(queryContainer, fields, elasticSearchType);
+		}
+
+		public async Task<Tuple<IEnumerable<ListingESInfo>, int>> GetRecordByIdAgentAsync(string idAgent, string[] fields, ElasticSearchType elasticSearchType)
+		{
+			if (!Enum.IsDefined(typeof(ElasticSearchType), elasticSearchType) || string.IsNullOrEmpty(idAgent))
+			{
+				return null;
+			}
+
+			var queryContainer = _listingSearchFilterProvider.GetIdAgentFilter(idAgent);
+
+			return await GetListingsAsync(queryContainer, fields, elasticSearchType);
 		}
 
 		public async Task<IEnumerable<ListingAgentInfo>> GetAgentContactInfoAsync(string accountHierarchy, string idAgents)
@@ -702,8 +473,106 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 			return await QueryFirstOrDefaultAsync<ListingExtraDataInfo>("usp_Listing_GetExtraInfo", new { AccountHierarchy = accountHierarchy, IdListing = idListing });
 		}
 
-		private async Task<Tuple<IEnumerable<ListingESInfo>, int>> GetListingsAsync(SearchDescriptor<ListingESInfo> searchDescriptor, ElasticSearchType elasticSearchType)
+		private async Task<Tuple<IEnumerable<ListingESInfo>, int>> GetListingsAsync(
+			QueryContainer queryContainer, 
+			string[] fields, 
+			ElasticSearchType elasticSearchType, 
+			int recordsFrom = 0, 
+			int size = 500, 
+			string orderBy = null,
+			bool orderAscending = false)
 		{
+			var searchDescriptor = new SearchDescriptor<ListingESInfo>().From(recordsFrom).Size(size);
+
+			if (elasticSearchType == ElasticSearchType.ExpiredListings)
+			{
+				queryContainer = queryContainer && _listingSearchFilterProvider.GetChannelFilter("Expired");
+			}
+
+			searchDescriptor = searchDescriptor.Query(query => queryContainer);
+
+			if (fields == null)
+			{
+				searchDescriptor = searchDescriptor
+										.Source(s => s
+											.Includes(i => i
+												.Fields(
+													f => f.Account,
+
+													f => f.Addresses[0].City,
+													f => f.Addresses[0].Country,
+													f => f.Addresses[0].County,
+													f => f.Addresses[0].CountryISO3,
+													f => f.Addresses[0].Neighborhood,
+													f => f.Addresses[0].State,
+													f => f.Addresses[0].StateAbbreviation,
+													f => f.Addresses[0].Street,
+													f => f.Addresses[0].StreetDisplay,
+													f => f.Addresses[0].Subdivision,
+													f => f.Addresses[0].Zip,
+
+													f => f.Advertiser.Name,
+
+													f => f.Agents.Select(a => a.Id),
+													f => f.Agents.Select(a => a.Name),
+													f => f.Agents.Select(a => a.Contact.Email),
+
+													f => f.Broker.Id,
+
+													f => f.BuildingOrCommunity.UnitId,
+
+													f => f.Description.Details.Full,
+													f => f.Description.Details.Excerpt,
+													f => f.Description.Details.Alternative,
+
+													f => f.Features.Baths.Full,
+													f => f.Features.Baths.Partial,
+													f => f.Features.Bedrooms,
+													f => f.Features.BuiltYear,
+													f => f.Features.ParkingTypes,
+													f => f.Features.PropertyType,
+													f => f.Features.PopularFeatures,
+													f => f.Features.DescriptionTypes,
+
+													f => f._Id,
+													f => f.Location,
+
+													f => f.Media.Thumbnail,
+													f => f.Media.Photos,
+													f => f.Media.Floorplans,
+													f => f.Media.VideoTour,
+													f => f.Media.VirtualTour,
+
+													f => f.Meta.MarketStatus,
+													f => f.Meta.Type,
+													f => f.Meta.IdWeb,
+													f => f.Meta.IdMLS,
+													f => f.Meta.Website,
+													f => f.Meta.Date.Added,
+													f => f.Meta.Date.LastUpdated,
+
+													f => f.OpenHouses,
+
+													f => f.Price,
+
+													f => f.Size.Interior.Imperial,
+													f => f.Size.Lot.Imperial
+												)
+											)
+										);
+			}
+			else
+			{
+				searchDescriptor = searchDescriptor.Source(s => s.Includes(i => i.Fields(fields)));
+			}
+
+			if (!string.IsNullOrEmpty(orderBy))
+			{
+				var sortDescriptor = _listingSortDescriptorProvider.GetSortDescriptor(orderBy, orderAscending);
+
+				searchDescriptor = new SearchDescriptor<ListingESInfo>().Sort(sort => sortDescriptor);
+			}
+
 			var elasticClient = _elasticSearchClientProvider.GetClient(elasticSearchType);
 			try
 			{

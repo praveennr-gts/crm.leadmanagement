@@ -6,6 +6,8 @@ namespace Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing
 {
 	public class ListingES
 	{
+		public string Account { get; set; }
+
 		public string AddrCity { get; set; }
 
 		public string AddrCountry { get; set; }
@@ -98,10 +100,6 @@ namespace Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing
 		public List<KeyValuePair<int, string>> Floorplans { get; set; }
 
 		public string GeoLatLng { get; set; }
-
-		public int IdAccount { get; set; }
-
-		public int IdAccountGroup { get; set; }
 
 		public string IdActiveListing { get; set; }
 
