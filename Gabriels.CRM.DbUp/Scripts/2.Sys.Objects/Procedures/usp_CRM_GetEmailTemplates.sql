@@ -25,6 +25,7 @@ BEGIN
 		,@ShowDefaultTemplates BIT = 1
 		,@ShowDefaultTemplatesForAgents BIT = 1
 		,@AccountHierarchy NVARCHAR(200)
+		,@TotalCount INT = 0
 	DECLARE @Templates TABLE (
 		IdEmailTemplate INT
 		,IdEmailTemplateType INT
@@ -171,7 +172,10 @@ BEGIN
 				)
 			AND Active = 'Y'
 			AND IdEmailTemplateGroup = ISNULL(@IdEmailTemplateGroup, IdEmailTemplateGroup)
-			AND (@SearchTerm IS NULL OR Name LIKE '%' + @SearchTerm + '%')
+			AND (
+				@SearchTerm IS NULL
+				OR Name LIKE '%' + @SearchTerm + '%'
+				)
 	END
 	ELSE IF @IdEmailTemplateType = 20
 	BEGIN
@@ -268,7 +272,10 @@ BEGIN
 				)
 			AND Active = 'Y'
 			AND IdEmailTemplateGroup = ISNULL(@IdEmailTemplateGroup, IdEmailTemplateGroup)
-			AND (@SearchTerm IS NULL OR Name LIKE '%' + @SearchTerm + '%')
+			AND (
+				@SearchTerm IS NULL
+				OR Name LIKE '%' + @SearchTerm + '%'
+				)
 	END
 	ELSE
 	BEGIN
@@ -351,8 +358,14 @@ BEGIN
 			AND IdEmailTemplateType = @IdEmailTemplateType
 			AND Active = 'Y'
 			AND IdEmailTemplateGroup = ISNULL(@IdEmailTemplateGroup, IdEmailTemplateGroup)
-			AND (@SearchTerm IS NULL OR Name LIKE '%' + @SearchTerm + '%')
+			AND (
+				@SearchTerm IS NULL
+				OR Name LIKE '%' + @SearchTerm + '%'
+				)
 	END
+
+	SELECT @TotalCount = COUNT(IdEmailTemplate)
+	FROM @Templates
 
 	SELECT IdEmailTemplate
 		,IdEmailTemplateType
@@ -371,6 +384,7 @@ BEGIN
 		,AllowUpdate
 		,useTemplateStudio
 		,ShareType
+		,@TotalCount TotalCount
 	FROM @Templates
 	WHERE RowNumber BETWEEN @RecordsFrom
 			AND @RecordsTo
