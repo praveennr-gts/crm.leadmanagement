@@ -435,6 +435,17 @@ BEGIN
 			SET @ContactIdAgent = ''
 		END
 
+		IF EXISTS (
+				SELECT TOP 1 1
+				FROM Configuration_StopLeadIncoming WITH (NOLOCK)
+				WHERE IdWebsite = @IdWebsite
+				)
+		BEGIN
+			COMMIT TRANSACTION
+
+			RETURN
+		END
+
 		-- https://workflow.gabriels.net/browse/CLM-1775
 		IF @Channel = 'Rentals'
 			AND @PrimaryAccount = 2777
