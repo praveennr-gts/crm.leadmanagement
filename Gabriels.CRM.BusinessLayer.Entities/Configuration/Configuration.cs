@@ -57,7 +57,6 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Configuration
 		    {"enableSendEmailUsingTemplateStudio", false},
 		    {"enableRSVP", false},
 		    {"enableProjectManager", false},
-		    {"enableAgentContactGroup", false},
 		    {"enableOpenHouse", false},
 		    {"enableSendSMSToLead", false},
 		    {"enableShowLeadDeals", false},

@@ -323,7 +323,6 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 		}
 
 		public async Task<Tuple<IEnumerable<ContactESInfo>, int>> SearchContactsAsync(
-																	bool enableAgentContactGroup,
 																	int idAppUser,
 																	string accountHierarchy,
 																	string idAgent,
@@ -358,7 +357,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 								   _contactSearchFilterProvider.GetLeadFlagFilter(leadFlag) &&
 								   _contactSearchFilterProvider.GetConsultantsFilter(idAppUserConsultants, secondaryOwnerAssignment);
 
-				var agentFilter = _contactSearchFilterProvider.GetAgentFilter(idAgent, allowAccessAgentContacts, allowAccessBrokerContacts, sharedContactTags, enableAgentContactGroup) ||
+				var agentFilter = _contactSearchFilterProvider.GetAgentFilter(idAgent, allowAccessAgentContacts, allowAccessBrokerContacts, sharedContactTags) ||
 									_contactSearchFilterProvider.GetAgentFilter(teamMemberIdAgents);
 
 				var accountFilter = _contactSearchFilterProvider.GetAccountHierarchyFilter(accountHierarchy);
@@ -395,13 +394,13 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 
 		public async Task<Tuple<IEnumerable<ContactESInfo>, int>> SearchContactsByIdsAsync(
 																	IEnumerable<int> idContacts,
-																	int recordsFrom,
-																	int? size)
+																	int recordsFrom = 0,
+																	int size = 10)
 		{
 			try
 			{
 
-				var searchDescriptor = new SearchDescriptor<ContactESInfo>().From(recordsFrom).Size(size.HasValue ? size : 10)
+				var searchDescriptor = new SearchDescriptor<ContactESInfo>().From(recordsFrom).Size(size)
 				   .Query(query =>
 				   _contactSearchFilterProvider.GetIdContactsFilter(idContacts));
 
@@ -603,13 +602,14 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			return await QueryAsync<ContactInfo>("usp_Listing_GetShowingAgents", new { IdAccountGroup = idAccountGroup, IdAccount = idAccount });
 		}
 
-		public async Task<ContactFamilyMemberInfo> ConvertContactFamilyMemberToContactAsync(int idContactFamilyMember, string name, string email, IEnumerable<ContactTypeInfo> contactTypes)
+		public async Task<ContactFamilyMemberInfo> ConvertContactFamilyMemberToContactAsync(int idContactFamilyMember, string firstName, string lastName, string email, IEnumerable<ContactTypeInfo> contactTypes)
 		{
 			return await QueryFirstOrDefaultAsync<ContactFamilyMemberInfo>("usp_CRM_ConvertFamilyMemberToContact",
 				new
 				{
 					IdContactFamilyMember = idContactFamilyMember,
-					Name = name,
+					FirstName = firstName,
+					LastName = lastName,
 					Email = email,
 					ContactTypes = contactTypes.AsTableValuedParameter(TVPType.ContactType, TVPColumnDefinition.ContactType),
 				});

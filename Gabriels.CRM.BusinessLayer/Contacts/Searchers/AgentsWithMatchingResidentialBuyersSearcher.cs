@@ -60,26 +60,26 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 
 			var newLeadsresult = await _agentsWithMatchingResidentialBuyersGetter.GetAsync(matchingBuyersIds, DateTime.Now.AddHours(-24), sellerESInfo);
 
-			var ids = allLeadsresult.Keys.ToList().Select(a => a.Split('/').Last()).ToList();
+			var ids = allLeadsresult.Keys.ToList();
 
 			var appUserLookup = await _accountDAL.GetApplicationUsersByIdAgentsAsync(ids);
 
-			foreach (KeyValuePair<string, long?> kvp in allLeadsresult)
+			foreach (KeyValuePair<string, int> kvp in allLeadsresult)
 			{
 				var idagent = kvp.Key.Split('/').Last();
 
-				var agent = appUserLookup.FirstOrDefault(rec => rec.IdRecord == idagent) ?? null;
+				var agent = appUserLookup.FirstOrDefault(rec => string.Equals(rec.IdRecord, idagent, StringComparison.CurrentCultureIgnoreCase)) ?? null;
 
 				if (agent == null) continue;
 
-				long numberOfNewLeads = newLeadsresult.FirstOrDefault(r => r.Key == idagent).Value ?? 0;
+				int numberOfNewLeads = newLeadsresult.FirstOrDefault(r => string.Equals(r.Key, idagent, StringComparison.CurrentCultureIgnoreCase)).Value;
 
 				agentMatchingResidentialBuyersResult.Add(new AgentMatchingResidentialBuyers
 				{
 					IdAppUser = agent.IdAppUser,
 					AgentName = String.Format("{0} {1}", agent.FirstName, agent.LastName),
 					NumberOfNewLeads = numberOfNewLeads,
-					NumberOfLeads = kvp.Value.HasValue ? kvp.Value.Value : 0
+					NumberOfLeads = kvp.Value
 				});
 			}
 

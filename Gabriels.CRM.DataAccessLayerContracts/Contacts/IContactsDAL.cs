@@ -37,7 +37,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 			int? recordsTo = null);
 
 		Task<Tuple<IEnumerable<ContactESInfo>, int>> SearchContactsAsync(
-		bool enableAgentContactGroup,
 		int idAppUser,
 		string accountHierarchy,
 		string idAgent,
@@ -61,8 +60,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 
 		Task<Tuple<IEnumerable<ContactESInfo>, int>> SearchContactsByIdsAsync(
 														IEnumerable<int> idContacts,
-														int recordsFrom,
-														int? size);
+														int recordsFrom = 0,
+														int size = 10);
 
 		Task<Tuple<IEnumerable<ContactESInfo>, int>> SearchContactsByAgentAndDateAssignedAsync(
 														string accountHierarchy,
@@ -108,7 +107,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 
 		Task<IEnumerable<ContactInfo>> GetShowingAgentsAsync(int idAccountGroup, int idAccount);
 
-		Task<ContactFamilyMemberInfo> ConvertContactFamilyMemberToContactAsync(int idContactFamilyMember, string name,
+		Task<ContactFamilyMemberInfo> ConvertContactFamilyMemberToContactAsync(int idContactFamilyMember, string firstName, string lastName,
 			string email, IEnumerable<ContactTypeInfo> contactTypes);
 
 		Task<IEnumerable<Dictionary<string, string>>> GetContactsViewedEneListingsByIdsAsync(int idWebsite,

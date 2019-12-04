@@ -1,4 +1,4 @@
-﻿SET ANSI_NULLS ON
+SET ANSI_NULLS ON
 GO
 
 SET QUOTED_IDENTIFIER ON
@@ -53,8 +53,7 @@ BEGIN
 			ELSE ap.FirstName + ' ' + ap.LastName
 			END
 		,HasEmailPreviewData = CASE 
-			WHEN a.ActivityType = 10
-				AND a.IdCampaignEmail IS NOT NULL
+			WHEN a.IdCampaignEmail IS NOT NULL
 				THEN 1
 			ELSE 0
 			END
@@ -70,6 +69,8 @@ BEGIN
 		AND a.ActivityType <> 30
 	ORDER BY a.DateCreated DESC
 END
+
+
 GO
 
 GRANT EXEC

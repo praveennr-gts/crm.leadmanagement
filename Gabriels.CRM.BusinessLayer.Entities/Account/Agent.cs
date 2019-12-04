@@ -8,6 +8,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Account
 		public int IdAccountGroup { get; set; }
 		public int IdAccount { get; set; }
 		public string IdAgent { get; set; }
+		public string AccountHierarchy { get; set; }
 		public string AgentName { get; set; }
 		public string AgentPhonePrimary { get; set; }
 		public string AgentPhoneOffice { get; set; }
