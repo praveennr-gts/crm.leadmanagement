@@ -37,7 +37,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers.Listings
 			Mapper = mapperConfiguration.CreateMapper();
 		}
 
-		public async Task<ProcessResult> Get(string id, string idMLS, string zip, string idAgent, int searchType = 1, string recordAttributes = null)
+		public async Task<ProcessResult> Get(string ids, string idMLS, string zip, string idAgent, string accountHierarchy, int idAppUserContext, int searchType = 1, string recordAttributes = null)
 		{
 			ElasticSearchType elasticSearchType;
 			if (!Enum.IsDefined(typeof(ElasticSearchType), searchType) || searchType == (int)ElasticSearchType.Contacts)
@@ -50,7 +50,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers.Listings
 			else
 				elasticSearchType = (ElasticSearchType)searchType;
 
-			if (string.IsNullOrEmpty(id) && string.IsNullOrEmpty(idMLS) && string.IsNullOrEmpty(zip) && string.IsNullOrEmpty(idAgent))
+			if (string.IsNullOrEmpty(ids) && string.IsNullOrEmpty(idMLS) && string.IsNullOrEmpty(zip) && string.IsNullOrEmpty(idAgent))
 				return new ProcessResult
 				{
 					Data = null,
@@ -58,10 +58,26 @@ namespace Gabriels.CRM.ApplicationService.Controllers.Listings
 					Success = false
 				};
 
-			bool pocketListings = (!string.IsNullOrEmpty(id) && id.Contains("-pocket")) || elasticSearchType == ElasticSearchType.PocketListings;
-			if (pocketListings)
+			bool isPocketListing = (!string.IsNullOrEmpty(ids) && ids.Contains("-pocket")) || elasticSearchType == ElasticSearchType.PocketListings;
+			if (isPocketListing)
 			{
+				int idListing;
+				if (idAppUserContext <= 0 || !int.TryParse(ids.Replace("-pocket", ""), out idListing))
+					return new ProcessResult
+					{
+						Data = null,
+						Message = "Invalid parameter(s).",
+						Success = false
+					};
 
+				var pocketListing = await _listingsBL.GetPocketListingByIdAsync(idListing, idAppUserContext);
+
+				return new ProcessResult
+				{
+					Data = new[] { Mapper.Map<Listing>(pocketListing) },
+					Message = "Invalid parameter(s).",
+					Success = false
+				};
 			}
 
 			var defaultRecordAttributes = new string[]
@@ -80,15 +96,28 @@ namespace Gabriels.CRM.ApplicationService.Controllers.Listings
 								? recordAttributes.Split(',').Union(defaultRecordAttributes).ToArray()
 								: null;
 
-			var listingsES = !string.IsNullOrEmpty(id)
-								? await _listingsBL.GeRecordsByIdsAsync(new[] { id }, fields, elasticSearchType)
+			var listingsES = !string.IsNullOrEmpty(ids)
+								? await _listingsBL.GeRecordsByIdsAsync(ids.Split('|'), fields, elasticSearchType)
 								: !string.IsNullOrEmpty(idAgent)
 									? await _listingsBL.GetRecordByIdAgentAsync(idAgent, fields, elasticSearchType)
 									: await _listingsBL.GetListingsByIdMLSAndZipAsync(idMLS, zip, fields, elasticSearchType);
 
+			if (!string.IsNullOrEmpty(ids))
+			{
+				var listingIds = ids.Split('|');
+				if (elasticSearchType == ElasticSearchType.OfflineListings)
+					listingIds = listingIds.Select(id => id.Replace("-offline", "")).ToArray();
+
+				listingsES = await _listingsBL.GeRecordsByIdsAsync(listingIds, fields, elasticSearchType);
+			}
+			else if (!string.IsNullOrEmpty(idAgent))
+				listingsES = await _listingsBL.GetRecordByIdAgentAsync(idAgent, fields, elasticSearchType);
+			else
+				listingsES = await _listingsBL.GetListingsByIdMLSAndZipAsync(idMLS, zip, fields, elasticSearchType);
+
 			if (listingsES.Item2 > 0)
 			{
-				var listings = await ProcessESListings(listingsES.Item1, elasticSearchType);
+				var listings = await ProcessESListings(listingsES.Item1, elasticSearchType, accountHierarchy);
 
 				return new ProcessResult
 				{
@@ -106,17 +135,20 @@ namespace Gabriels.CRM.ApplicationService.Controllers.Listings
 			};
 		}
 		
-		private async Task<IEnumerable<Listing>> ProcessESListings(IEnumerable<ListingES> listingsES, ElasticSearchType elasticSearchType)
+		private async Task<IEnumerable<Listing>> ProcessESListings(IEnumerable<ListingES> listingsES, ElasticSearchType elasticSearchType, string accountHierarchy)
 		{
 			var listings = new List<Listing>();
 			foreach (var listingES in listingsES)
 			{
 				Listing listing = Mapper.Map<Listing>(listingES);
 
+				if (string.IsNullOrEmpty(accountHierarchy))
+					accountHierarchy = listingES.Account;
+
 				IEnumerable<ListingAgent> listingAgents = new List<ListingAgent>();
 				if (!string.IsNullOrEmpty(listing.IdAgents))
 				{
-					listingAgents = await _listingsBL.GetAgentContactInfoAsync(listingES.Account, listing.IdAgents.Split('^').Select(id => RegexIdAgent.Replace(id, "$2")).Distinct());
+					listingAgents = await _listingsBL.GetAgentContactInfoAsync(accountHierarchy, listing.IdAgents.Split('^').Select(id => RegexIdAgent.Replace(id, "$2")).Distinct());
 				}
 				
 				if (listingAgents.Any())
@@ -166,7 +198,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers.Listings
 					string partialIdListing = listing.IdListing.Split(new string[] { "-l-" }, StringSplitOptions.None).Skip(1).FirstOrDefault();
 					if (!string.IsNullOrEmpty(partialIdListing))
 					{
-						var extraListingData = await _listingsBL.GetListingExtraInfoAsync(listingES.Account, partialIdListing);
+						var extraListingData = await _listingsBL.GetListingExtraInfoAsync(accountHierarchy, partialIdListing);
 						if (extraListingData != null)
 						{
 							listing.ListingAreaDescription = extraListingData.ListingAreaDescription;
@@ -185,7 +217,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers.Listings
 							partialIdListing += "-offline";
 						}
 
-						var listingInfo = await _listingsDataBL.GetListingInfoAsync(listingES.Account, partialIdListing);
+						var listingInfo = await _listingsDataBL.GetListingInfoAsync(accountHierarchy, partialIdListing);
 						if (listingInfo != null)
 						{
 							listing.CommentsLong = listingInfo.CommentsLong;
@@ -193,7 +225,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers.Listings
 							listing.SearchLastUpdate = listingInfo.SearchLastUpdate;
 						}
 
-						var multimedia = await _listingsDataBL.GetListingMultimediaAsync(listingES.Account, partialIdListing);
+						var multimedia = await _listingsDataBL.GetListingMultimediaAsync(accountHierarchy, partialIdListing);
 						if (multimedia != null)
 						{
 							var photos = multimedia.Where(p => p.Type == 1).Select(p => p.Path);

@@ -273,11 +273,12 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 		}
 
-		public async Task<PocketListing> GetPocketListingByIdAsync(int idListing)
+		public async Task<PocketListing> GetPocketListingByIdAsync(int idListing, int idAppUserContext = -1)
 		{
-			var user = _applicationUserProvider.GetApplicationUser();
+			if (idAppUserContext < 0)
+				idAppUserContext = _applicationUserProvider.GetApplicationUser().CurrentContext.IdAppUserContext;
 
-			var result = await _listingsDAL.GetPocketListingByIdAsync(user.CurrentContext.IdAppUserContext, idListing);
+			var result = await _listingsDAL.GetPocketListingByIdAsync(idAppUserContext, idListing);
 
 			var pocketListing = new PocketListing();
 			if (result != null)

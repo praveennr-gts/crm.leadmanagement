@@ -15,11 +15,25 @@ namespace Gabriels.CRM.ApplicationService.Models
 
 		public string AgentTitle { get; set; }
 
-		public string ContactTitle { get; set; }
+		public bool AllowUpdate { get; set; }
+
+		public string ContactEmail { get; set; }
+
+		public string ContactName { get; set; }
+
+		public string ContactPhone { get; set; }
 
 		public List<ListingAgent> ContactListingAgentInfo { get; set; }
 
+		public string ContactTitle { get; set; }
+
+		public string DecodeLifeStyle { get; set; }
+
 		public string FacebookUrl { get; set; }
+
+		public int IdAccount { get; set; }
+
+		public int IdAccountGroup { get; set; }
 
 		public string InstagramUrl { get; set; }
 

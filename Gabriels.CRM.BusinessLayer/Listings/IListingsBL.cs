@@ -49,7 +49,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 		
 		Task<IEnumerable<PocketListing>> GetPocketListingsAsync();
 
-		Task<PocketListing> GetPocketListingByIdAsync(int idListing);
+		Task<PocketListing> GetPocketListingByIdAsync(int idListing, int idAppUserContext = -1);
 		
 		Task<string> GetRegionalCorporateAddressAsync();
 
