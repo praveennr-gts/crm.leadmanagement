@@ -15,6 +15,7 @@ using LeadManagement.InternalClasses;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 using Gabriels.CRM.Common.Utilities;
 using Gabriels.CRM.BusinessLayer.Contacts.Searchers;
+using Gabriels.CRM.BusinessLayer.Templates;
 
 namespace LeadManagement.Includes.ajax
 {
@@ -24,6 +25,7 @@ namespace LeadManagement.Includes.ajax
 		public IContactsBL ContactsBL { get; set; }
 		public IContactSearcher ContactSearcher { get; set; }
 		public ILeadSuggestBL LeadSuggestBL { get; set; }
+		public ITemplatesBL TemplatesBL { get; set; }
 
 		public IDXServiceProxyBL DXServiceProxyBL { get; set; }
 
@@ -271,7 +273,8 @@ namespace LeadManagement.Includes.ajax
 
 
 								// get templates
-								var templates = TemplateController.GetTemplates(ActionParameters.GetInt("type")).Select(Template => new
+								var emailTeamplates = await TemplatesBL.GetEmailTemplatesAsync(ActionParameters.GetInt("type"));
+								var templates = (emailTeamplates.Item1).Select(Template => new
 								{
 									id = Template.IdEmailTemplate,
 									name = Template.Name,

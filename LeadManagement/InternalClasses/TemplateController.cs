@@ -57,43 +57,7 @@ namespace Gabriels.CRM.LeadManagement
 			return templateListingSection;
 		}
 		#endregion
-		#region Get Templates and Template Groups
-		public static List<Template> GetTemplates(int IdType = 20)
-		{
-			var currentUser = AuthenticationManager.CurrentUser;
-			int IdAppUser = currentUser.IdAppUser;
-			int IdAccount = currentUser.IdAccount;
-			int IdAccountGroup = currentUser.IdAccountGroup;
-			string IdAgent = currentUser.IdAgent;
-			List<Template> templates = new List<Template>();
-			SqlParameter[] parameters = new SqlParameter[]
-											{
-												new SqlParameter("@IdAccountGroup", IdAccountGroup),
-												new SqlParameter("@IdAccount", IdAccount),
-												new SqlParameter("@IdAgent", IdAgent),
-												new SqlParameter("@IdEmailTemplateType", IdType)
-											};
-			try
-			{
-				//string strSqlProcedureLog = "usp_CRM_GetEmailTemplates " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-				//ExceptionLogger.LogException(new CRMException("start getting contacts " + strSqlProcedureLog));
-
-				DataSet tblTemplates = DbHelperSQL.RunProcedure("usp_CRM_GetEmailTemplates", parameters, "Templates");
-				if (tblTemplates != null)
-				{
-					templates.AddRange(from DataRow record in tblTemplates.Tables[0].Rows select new Template(record));
-				}
-
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(
-					new CRMException(String.Format("CRM User Retrieving templates for {0} Error ", IdAccount), ex));
-
-			}
-			return templates;
-
-		}
+		#region Get Template Groups
 		public static List<KeyValuePair<string, int>> GetEmailTemplateGroups()
 		{
 			var currentUser = AuthenticationManager.CurrentUser;

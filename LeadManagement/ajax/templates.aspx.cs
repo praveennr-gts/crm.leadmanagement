@@ -15,26 +15,6 @@ namespace LeadManagement.Includes.ajax
 			ProcessActionResult actionResult;
 			switch (Action)
 			{
-				#region ViewAll
-
-				case PageAction.ViewAll:
-					{
-						List<Template> templates = new List<Template>();
-						if (ActionParameters.Exists("Type"))
-						{
-							templates = TemplateController.GetTemplates(ActionParameters.GetInt("Type"));
-						}
-						else
-						{
-							templates = TemplateController.GetTemplates();
-						}
-
-						actionResult = new ProcessActionResult
-						{ Status = true, Data = new { templates = templates.ToArray() } };
-						returnValue = LeadManagementHelper.Serialize(actionResult);
-						break;
-					}
-				#endregion
 				#region Detail
 				case PageAction.Detail:
 					{
