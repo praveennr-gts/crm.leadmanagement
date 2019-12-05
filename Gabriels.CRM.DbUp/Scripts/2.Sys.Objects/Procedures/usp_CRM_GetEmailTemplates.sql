@@ -363,9 +363,6 @@ BEGIN
 				)
 	END
 
-	SELECT @TotalCount = COUNT(IdEmailTemplate)
-	FROM @Templates
-
 	SELECT IdEmailTemplate
 		,IdEmailTemplateType
 		,IdEmailTemplateGroup

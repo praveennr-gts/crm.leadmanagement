@@ -101,7 +101,7 @@ BEGIN
 					AND (
 						CreatedBy = ISNULL(@IdAgent, '')
 						OR b.IdAppUser = @IdAppUser
-						OR IsShared = 'Y'
+						OR IsShared = 1
 						OR (
 							CreatedBy = ISNULL(@IdAgent, CreatedBy)
 							AND (
