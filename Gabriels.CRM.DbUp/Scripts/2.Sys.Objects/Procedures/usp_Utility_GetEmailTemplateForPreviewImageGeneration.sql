@@ -12,7 +12,7 @@ CREATE PROCEDURE [dbo].[usp_Utility_GetEmailTemplateForPreviewImageGeneration]
 AS
 BEGIN
 
-	SELECT TOP 20 IdEmailTemplate
+	SELECT TOP 20 IdEmailTemplate,
 		IdEmailTemplateType,
 		IdAccount,
 		IdAccountGroup,
