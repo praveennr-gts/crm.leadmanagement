@@ -17,7 +17,7 @@ BEGIN
 		,@WebsiteUrl VARCHAR(500)
 		,@IdAgent VARCHAR(50) = NULL
 
-	SELECT @IdWebsite = IdWebSite
+	SELECT @IdWebsite = ClientIdWebSite
 		,@WebsiteUrl = ISNULL(WebsiteUrl, '')
 		,@IdAgent = CASE 
 			WHEN c.RecordType > 2
