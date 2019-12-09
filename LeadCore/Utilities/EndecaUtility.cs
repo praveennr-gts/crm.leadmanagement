@@ -267,7 +267,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
 
 				}
 
-				Dictionary<string, List<KeyValuePair<string, string>>> filters = GetSearchFilters(IdWebsite, AccountHierarchy, IdAccount, IdAccountGroup, refinements);
+				Dictionary<string, List<KeyValuePair<string, string>>> filters = GetSearchFilters(IdWebsite, AccountHierarchy, ListingsQueryAccountFilterType, IdAccount, IdAccountGroup, refinements);
 				if (filters != null)
 				{
 					filters.Add("agents", agents);

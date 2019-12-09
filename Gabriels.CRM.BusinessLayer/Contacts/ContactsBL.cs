@@ -727,7 +727,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				refinements.AddRange(GetFilterOptions("Channel", channels.ToList().ConvertAll(item => item.Name), filters));
 			}
 
-			var listings = await _listingsDAL.GetMatchedListingsAsync(user.Website.ClientIdWebsite, user.WebsiteAccountHierarchy, minPrice, maxPrice, bedrooms, bathrooms, refinements,
+			var listings = await _listingsDAL.GetMatchedListingsAsync(user.Website.ClientIdWebsite, user.WebsiteAccountHierarchy, user.ListingsQueryAccountFilterType, minPrice, maxPrice, bedrooms, bathrooms, refinements,
 						new List<string>
 						{
 							"Address",
