@@ -353,7 +353,7 @@ namespace Gabriels.CRM.LeadManagement
 			var currentUser = AuthenticationManager.CurrentUser;			
 			Website Website = currentUser.Website;
 
-			List<Dictionary<string, string>> eneListings = EndecaUtility.GetRecordsBySearchTerm(Website.IdWebsite, currentUser.WebsiteAccountHierarchy, IdMLS, "IdMLS", RecordType.Listing, new List<string>
+			List<Dictionary<string, string>> eneListings = EndecaUtility.GetRecordsBySearchTerm(Website.IdWebsite, currentUser.WebsiteAccountHierarchy, currentUser.ListingsQueryAccountFilterType, IdMLS, "IdMLS", RecordType.Listing, new List<string>
 																																						   {
 																	 "PropertyThumbnail",
 																	 "Photos",
@@ -616,7 +616,7 @@ namespace Gabriels.CRM.LeadManagement
 			int IdAccountGroup = currentUser.IdAccountGroup;
 			Website Website = currentUser.Website;
 			string accountHierarchy = currentUser.WebsiteAccountHierarchy;
-			
+			ListingsQueryType listingsQueryAccountFilterType = currentUser.ListingsQueryAccountFilterType;
 			string IdAgent = currentUser.IdAgent;
 
 			bool BrokerListingsOnly = false;
@@ -778,7 +778,7 @@ namespace Gabriels.CRM.LeadManagement
 				{
 					IdOffice = Parameters.GetString("office");
 				}
-				IEnumerable<Dictionary<string, string>> eneResult = EndecaUtility.GetFilteredListings(Website.ClientIdWebsite, accountHierarchy, refinements, IdOffice, Parameters.GetString("keyword"), customNeighborhoods, out totalRecords, priceMin, priceMax, sqFeetMin, sqFeetMax, beds, baths,  new List<string>
+				IEnumerable<Dictionary<string, string>> eneResult = EndecaUtility.GetFilteredListings(Website.ClientIdWebsite, accountHierarchy, listingsQueryAccountFilterType, refinements, IdOffice, Parameters.GetString("keyword"), customNeighborhoods, out totalRecords, priceMin, priceMax, sqFeetMin, sqFeetMax, beds, baths,  new List<string>
 																																																													   {
 																	 "PropertyThumbnail",
 																	 "Photos",
@@ -909,7 +909,7 @@ namespace Gabriels.CRM.LeadManagement
 			{
 				
 				IEnumerable<Dictionary<string, string>> eneResult =
-				EndecaUtility.GetExpiredListingsBySearchTerm(Website.IdWebsite, currentUser.AccountHierarchy, AddressDisplay, "Address", IdOffice, IdAgent, out totalRecords, loadedDaysAgo);
+				EndecaUtility.GetExpiredListingsBySearchTerm(Website.IdWebsite, currentUser.AccountHierarchy, currentUser.ListingsQueryAccountFilterType, AddressDisplay, "Address", IdOffice, IdAgent, out totalRecords, loadedDaysAgo);
 				listings.AddRange(eneResult.Select(ENERecord => new Listing(ENERecord, Website, UsePriceLocal:UsePriceLocal, pipelineType:PipelineType.ExpiredListings)));
 
 			}

@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using Gabriels.CRM.DataAccessLayer.Entities.Authorization;
 using Gabriels.CRM.DataAccessLayer.Entities.Base;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
 
 namespace Gabriels.CRM.DataAccessLayer.Entities.Account
 {
@@ -95,5 +96,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Account
 		public int LowResolutionLimit { get; set; }
 
 		public IEnumerable<ContextInfo> Contexts { get; set; }
+
+		public ListingsQueryType ListingsQueryAccountFilterType { get; set; }
 	}
 }
