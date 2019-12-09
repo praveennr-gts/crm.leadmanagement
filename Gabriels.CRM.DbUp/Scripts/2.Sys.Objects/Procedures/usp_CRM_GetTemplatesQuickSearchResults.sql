@@ -43,14 +43,14 @@ BEGIN
 			(
 				(
 					CreatedBy = ISNULL(@IdAgent, '')
-					OR IsShared = 'Y'
+					OR IsShared = 1
 					)
 				AND IdAccountGroup = @IdAccountGroup
 				AND (
 					(IdAccount = @IdAccount OR AccountHierarchy LIKE @AccountHierarchy+'%')
 					OR (
 						IdAccount = 0
-						AND IsShared = 'Y'
+						AND IsShared = 1
 						)
 					)
 				)
