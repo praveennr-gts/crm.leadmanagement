@@ -427,7 +427,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 			return await GetListingsAsync(queryContainer, fields, elasticSearchType, recordsFrom, size, orderBy);
 		}
 
-		public async Task<Tuple<IEnumerable<ListingESInfo>, int>> GetRecordsByIdsAsync(string[] ids, string[] fields, ElasticSearchType elasticSearchType)
+		public async Task<Tuple<IEnumerable<ListingESInfo>, int>> GetRecordsByIdsAsync(string accountHierarchy, string[] ids, string[] fields, ElasticSearchType elasticSearchType)
 		{
 			if (!Enum.IsDefined(typeof(ElasticSearchType), elasticSearchType) || ids == null || ids.Length == 0)
 			{
@@ -436,10 +436,13 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 
 			var queryContainer = _listingSearchFilterProvider.GetIdListingArrayFilter(ids);
 
+			if (!string.IsNullOrEmpty(accountHierarchy))
+				queryContainer = queryContainer && _listingSearchFilterProvider.GetAccountsHierarchyFilter(new[] { accountHierarchy });
+
 			return await GetListingsAsync(queryContainer, fields, elasticSearchType);
 		}
 
-		public async Task<Tuple<IEnumerable<ListingESInfo>, int>> GetListingsByIdMLSAndZipAsync(string idMLS, string zip, string[] fields, ElasticSearchType elasticSearchType)
+		public async Task<Tuple<IEnumerable<ListingESInfo>, int>> GetListingsByIdMLSAndZipAsync(string accountHierarchy, string idMLS, string zip, string[] fields, ElasticSearchType elasticSearchType)
 		{
 			if (!Enum.IsDefined(typeof(ElasticSearchType), elasticSearchType) || string.IsNullOrEmpty(idMLS) || string.IsNullOrEmpty(zip))
 			{
@@ -448,10 +451,13 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 
 			var queryContainer = _listingSearchFilterProvider.GetIdMLSFilter(idMLS) && _listingSearchFilterProvider.GetZipFilter(zip);
 
+			if (!string.IsNullOrEmpty(accountHierarchy))
+				queryContainer = queryContainer && _listingSearchFilterProvider.GetAccountsHierarchyFilter(new[] { accountHierarchy });
+
 			return await GetListingsAsync(queryContainer, fields, elasticSearchType);
 		}
 
-		public async Task<Tuple<IEnumerable<ListingESInfo>, int>> GetRecordByIdAgentAsync(string idAgent, string[] fields, ElasticSearchType elasticSearchType)
+		public async Task<Tuple<IEnumerable<ListingESInfo>, int>> GetRecordByIdAgentAsync(string accountHierarchy, string idAgent, string[] fields, ElasticSearchType elasticSearchType)
 		{
 			if (!Enum.IsDefined(typeof(ElasticSearchType), elasticSearchType) || string.IsNullOrEmpty(idAgent))
 			{
@@ -459,6 +465,9 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 			}
 
 			var queryContainer = _listingSearchFilterProvider.GetIdAgentFilter(idAgent);
+
+			if (!string.IsNullOrEmpty(accountHierarchy))
+				queryContainer = queryContainer && _listingSearchFilterProvider.GetAccountsHierarchyFilter(new[] { accountHierarchy });
 
 			return await GetListingsAsync(queryContainer, fields, elasticSearchType);
 		}

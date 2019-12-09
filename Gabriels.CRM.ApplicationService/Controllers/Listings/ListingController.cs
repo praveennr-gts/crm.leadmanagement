@@ -96,24 +96,19 @@ namespace Gabriels.CRM.ApplicationService.Controllers.Listings
 								? recordAttributes.Split(',').Union(defaultRecordAttributes).ToArray()
 								: null;
 
-			var listingsES = !string.IsNullOrEmpty(ids)
-								? await _listingsBL.GeRecordsByIdsAsync(ids.Split('|'), fields, elasticSearchType)
-								: !string.IsNullOrEmpty(idAgent)
-									? await _listingsBL.GetRecordByIdAgentAsync(idAgent, fields, elasticSearchType)
-									: await _listingsBL.GetListingsByIdMLSAndZipAsync(idMLS, zip, fields, elasticSearchType);
-
+			Tuple<IEnumerable<ListingES>, int> listingsES;
 			if (!string.IsNullOrEmpty(ids))
 			{
 				var listingIds = ids.Split('|');
 				if (elasticSearchType == ElasticSearchType.OfflineListings)
 					listingIds = listingIds.Select(id => id.Replace("-offline", "")).ToArray();
 
-				listingsES = await _listingsBL.GeRecordsByIdsAsync(listingIds, fields, elasticSearchType);
+				listingsES = await _listingsBL.GeRecordsByIdsAsync(accountHierarchy, listingIds, fields, elasticSearchType);
 			}
 			else if (!string.IsNullOrEmpty(idAgent))
-				listingsES = await _listingsBL.GetRecordByIdAgentAsync(idAgent, fields, elasticSearchType);
+				listingsES = await _listingsBL.GetRecordByIdAgentAsync(accountHierarchy, idAgent, fields, elasticSearchType);
 			else
-				listingsES = await _listingsBL.GetListingsByIdMLSAndZipAsync(idMLS, zip, fields, elasticSearchType);
+				listingsES = await _listingsBL.GetListingsByIdMLSAndZipAsync(accountHierarchy, idMLS, zip, fields, elasticSearchType);
 
 			if (listingsES.Item2 > 0)
 			{

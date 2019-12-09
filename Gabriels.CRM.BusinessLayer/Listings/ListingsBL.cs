@@ -296,6 +296,21 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			return await _listingsDAL.GetRegionalCorporateAddressAsync(user.CurrentContext.IdAppUserContext);
 		}
 
+		public async Task<ListingES> GetListingByIdMLSAsync(string IdMLS, ElasticSearchType elasticSearchType = ElasticSearchType.Listings)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var listingESInfo = await _listingsDAL.GetListingByIdMLSAsync(user.AccountHierarchy, IdMLS, elasticSearchType);
+
+			var listingES = new ListingES();
+			if (listingESInfo != null)
+			{
+				listingES = _listingESByListingESInfoGetter.GetListingES(listingESInfo, false);
+			}
+
+			return listingES;
+		}
+
 		public async Task<Tuple<IEnumerable<ListingES>, int>> GetFilteredListingsAsync(Dictionary<string, object> filters, ListingFilterType filterType = ListingFilterType.All, ElasticSearchType elasticSearchType = ElasticSearchType.Listings)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
@@ -328,7 +343,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 			if (showOnlyBrokersListings)
 			{
-				filters.Add("idbrokerpartial", user.Website.IdWebsite + "-b");
+				filters.Add("idbrokerpartial", user.Website.ClientIdWebsite + "-b");
 			}
 
 			if (filters.ContainsKey("agent"))
@@ -339,7 +354,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 					if (!idAgent.Contains("-a-"))
 					{
 						filters.Remove("agent");
-						filters.Add("agent", string.Format("{0}-a-{1}", user.Website.IdWebsite, idAgent));
+						filters.Add("agent", string.Format("{0}-a-{1}", user.Website.ClientIdWebsite, idAgent));
 					}
 				}
 			}
@@ -386,9 +401,9 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			return new Tuple<IEnumerable<ListingES>, int>(listingESList, listingESInfoList.Item2);
 		}
 
-		public async Task<Tuple<IEnumerable<ListingES>, int>> GeRecordsByIdsAsync(string[] ids, string[] fields = null, ElasticSearchType elasticSearchType = ElasticSearchType.Listings)
+		public async Task<Tuple<IEnumerable<ListingES>, int>> GeRecordsByIdsAsync(string accountHierarchy, string[] ids, string[] fields = null, ElasticSearchType elasticSearchType = ElasticSearchType.Listings)
 		{
-			var listingESInfoList = await _listingsDAL.GetRecordsByIdsAsync(ids, fields: fields, elasticSearchType: elasticSearchType);
+			var listingESInfoList = await _listingsDAL.GetRecordsByIdsAsync(accountHierarchy, ids, fields: fields, elasticSearchType: elasticSearchType);
 
 			var listingESList = new List<ListingES>();
 			if (listingESInfoList != null && listingESInfoList.Item2 > 0)
@@ -399,9 +414,9 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			return new Tuple<IEnumerable<ListingES>, int>(listingESList, listingESInfoList.Item2);
 		}
 
-		public async Task<Tuple<IEnumerable<ListingES>, int>> GetListingsByIdMLSAndZipAsync(string idMLS, string zip, string[] fields = null, ElasticSearchType elasticSearchType = ElasticSearchType.Listings)
+		public async Task<Tuple<IEnumerable<ListingES>, int>> GetListingsByIdMLSAndZipAsync(string accountHierarchy, string idMLS, string zip, string[] fields = null, ElasticSearchType elasticSearchType = ElasticSearchType.Listings)
 		{
-			var listingESInfoList = await _listingsDAL.GetListingsByIdMLSAndZipAsync(idMLS, zip, fields, elasticSearchType);
+			var listingESInfoList = await _listingsDAL.GetListingsByIdMLSAndZipAsync(accountHierarchy, idMLS, zip, fields, elasticSearchType);
 
 			var listingESList = new List<ListingES>();
 			if (listingESInfoList != null && listingESInfoList.Item2 > 0)
@@ -410,26 +425,11 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			}
 
 			return new Tuple<IEnumerable<ListingES>, int>(listingESList, listingESInfoList.Item2);
-		}
+		}		
 
-		public async Task<ListingES> GetListingByIdMLSAsync(string IdMLS, ElasticSearchType elasticSearchType = ElasticSearchType.Listings)
+		public async Task<Tuple<IEnumerable<ListingES>, int>> GetRecordByIdAgentAsync(string accountHierarchy, string idAgent, string[] fields = null, ElasticSearchType elasticSearchType = ElasticSearchType.Listings)
 		{
-			var user = _applicationUserProvider.GetApplicationUser();
-
-			var listingESInfo = await _listingsDAL.GetListingByIdMLSAsync(user.AccountHierarchy, IdMLS, elasticSearchType);
-
-			var listingES = new ListingES();
-			if (listingESInfo != null)
-			{
-				listingES = _listingESByListingESInfoGetter.GetListingES(listingESInfo, false);
-			}
-
-			return listingES;
-		}
-
-		public async Task<Tuple<IEnumerable<ListingES>, int>> GetRecordByIdAgentAsync(string idAgent, string[] fields = null, ElasticSearchType elasticSearchType = ElasticSearchType.Listings)
-		{
-			var listingESInfoList = await _listingsDAL.GetRecordByIdAgentAsync(idAgent, fields, elasticSearchType);
+			var listingESInfoList = await _listingsDAL.GetRecordByIdAgentAsync(accountHierarchy, idAgent, fields, elasticSearchType);
 
 			var listingESList = new List<ListingES>();
 			if (listingESInfoList != null && listingESInfoList.Item2 > 0)

@@ -64,11 +64,11 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Listings
 														string orderBy = null,
 														bool orderAscending = false);
 
-		Task<Tuple<IEnumerable<ListingESInfo>, int>> GetRecordsByIdsAsync(string[] ids, string[] fields, ElasticSearchType elasticSearchType);
+		Task<Tuple<IEnumerable<ListingESInfo>, int>> GetRecordsByIdsAsync(string accountHierarchy, string[] ids, string[] fields, ElasticSearchType elasticSearchType);
 
-		Task<Tuple<IEnumerable<ListingESInfo>, int>> GetListingsByIdMLSAndZipAsync(string idMLS, string zip, string[] fields, ElasticSearchType elasticSearchType);
+		Task<Tuple<IEnumerable<ListingESInfo>, int>> GetListingsByIdMLSAndZipAsync(string accountHierarchy, string idMLS, string zip, string[] fields, ElasticSearchType elasticSearchType);
 
-		Task<Tuple<IEnumerable<ListingESInfo>, int>> GetRecordByIdAgentAsync(string idAgent, string[] fields, ElasticSearchType elasticSearchType);
+		Task<Tuple<IEnumerable<ListingESInfo>, int>> GetRecordByIdAgentAsync(string accountHierarchy, string idAgent, string[] fields, ElasticSearchType elasticSearchType);
 
 		Task<IEnumerable<ListingAgentInfo>> GetAgentContactInfoAsync(string accountHierarchy, string idAgents);
 
