@@ -1090,9 +1090,6 @@ BEGIN
 				,10980
 				)
 
-			INSERT INTO CRM_Listings.dbo.Refresh_Log (Message)
-			VALUES ('usp_Cache_RefreshAccount - Pipeline Info Refresh Started')
-
 			COMMIT TRAN
 		END TRY
 
