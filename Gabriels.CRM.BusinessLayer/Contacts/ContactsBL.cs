@@ -167,7 +167,20 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			await ProcessCityRegionId(contact);
 
-			var contactInfo = Mapper.Map<ContactInfo>(contact);
+			if (contact.Emails == null || contact.Emails.Count == 0 || (contact.Emails.Count == 1 && string.IsNullOrEmpty(contact.Emails[0].Email)))
+			{
+				var emailList = new List<ContactEmail>();
+				emailList.Add(new ContactEmail
+				{
+					Action = "add",
+					Email = string.Empty,
+					Primary = true
+				});
+
+				contact.Emails = emailList;
+			}
+
+			var contactInfo = Mapper.Map<ContactInfo>(contact);			
 
 			//using (var transaction = new TransactionScope(TransactionScopeAsyncFlowOption.Enabled))
 			//{
@@ -242,6 +255,19 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			contact.LastActive = _timeZoneBL.ConvertToServerTimeZone(_timeZoneBL.ConvertStringToDateTime(DateTime.Now.ToString()), user.UTCOffsetMinutes).ToString();
 
 			await ProcessCityRegionId(contact);
+
+			if (contact.Emails == null || contact.Emails.Count == 0 || (contact.Emails.Count == 1 && string.IsNullOrEmpty(contact.Emails[0].Email)))
+			{
+				var emailList = new List<ContactEmail>();
+				emailList.Add(new ContactEmail
+				{
+					Action = "update",
+					Email = string.Empty,
+					Primary = true
+				});
+
+				contact.Emails = emailList;
+			}
 
 			var contactInfo = Mapper.Map<ContactInfo>(contact);
 
@@ -453,17 +479,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			var result = await _contactsDAL.GetShowingAgentsAsync(user.IdAccountGroup, user.IdAccount);
 
 			return Mapper.Map<IEnumerable<Contact>>(result);
-		}
-
-		public async Task<ContactFamilyMember> ConvertContactFamilyMemberToContactAsync(int idContactFamilyMember, string name,
-			string email, IEnumerable<ContactType> contactTypes)
-		{
-			var result =
-				await
-					_contactsDAL.ConvertContactFamilyMemberToContactAsync(idContactFamilyMember, name, email,
-						Mapper.Map<IEnumerable<ContactTypeInfo>>(contactTypes));
-
-			return Mapper.Map<ContactFamilyMember>(result);
 		}
 
 		public async Task ConvertContactToLeadAsync(int idContact, IEnumerable<ContactType> contactTypes)
@@ -712,7 +727,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				refinements.AddRange(GetFilterOptions("Channel", channels.ToList().ConvertAll(item => item.Name), filters));
 			}
 
-			var listings = await _listingsDAL.GetMatchedListingsAsync(user.Website.IdWebsite, user.WebsiteAccountHierarchy, minPrice, maxPrice, bedrooms, bathrooms, refinements,
+			var listings = await _listingsDAL.GetMatchedListingsAsync(user.Website.ClientIdWebsite, user.WebsiteAccountHierarchy, minPrice, maxPrice, bedrooms, bathrooms, refinements,
 						new List<string>
 						{
 							"Address",

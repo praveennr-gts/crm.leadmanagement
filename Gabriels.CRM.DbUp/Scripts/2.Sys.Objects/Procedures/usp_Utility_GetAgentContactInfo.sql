@@ -9,7 +9,7 @@ IF OBJECT_ID('usp_Utility_GetAgentContactInfo') IS NOT NULL
 GO
 
 CREATE PROCEDURE [dbo].[usp_Utility_GetAgentContactInfo]  @IdClient INT
-	,@IdAgent VARCHAR(50)
+	,@IdAgent VARCHAR(500)
 AS
 BEGIN
 	DECLARE @WebsiteUrl VARCHAR(500)
@@ -98,6 +98,7 @@ BEGIN
 			WHERE ISNULL(a.Value, '') <> ''
 			)
 END
+
 
 GO
 

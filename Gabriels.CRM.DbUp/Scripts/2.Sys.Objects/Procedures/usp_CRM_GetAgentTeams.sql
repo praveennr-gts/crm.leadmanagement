@@ -16,6 +16,9 @@ BEGIN
 		,@IdAgent VARCHAR(50) = NULL
 		,@ChildRole NVARCHAR(200) = NULL
 		,@IdWebsite INT
+		,@AccountHierarchy VARCHAR(400)
+
+		
 
 	SELECT @ChildRole = CASE 
 			WHEN dbo.udf_IsUserAuthorized(@IdAppUser, 'has-city-realty-manager-behavior') = 1
@@ -33,17 +36,21 @@ BEGIN
 				THEN IdRecord
 			ELSE NULL
 			END
+		,@IdWebsite = cp.IdWebsite
+		,@AccountHierarchy = a.AccountHierarchy
 	FROM AppUser a WITH (NOLOCK)
 	INNER JOIN Cache_ParentAccounts CP WITH (NOLOCK) ON a.IdAccount = CP.IdAccount
 		AND a.IdAccountGroup = CP.IdAccountGroup
 	WHERE IdAppUser = @IdAppUser
+
 
 	SELECT DISTINCT t.IdTeam
 		,t.[Name]
 		,t.[Description]
 	FROM Team t
 	INNER JOIN dbo.TeamAgentAssociation a ON t.IdTeam = a.IdTeam
-	LEFT JOIN AppUser ap ON a.IdAgent = ap.IdRecord
+	LEFT JOIN Cache_Agent CA ON a.IdAgent = CA.IdAgent  AND CA.IdWebsite = @IdWebsite
+	LEFT JOIN AppUser ap ON a.IdAgent = ap.IdRecord AND ap.IdAccountGroup = @IdAccountGroup
 	LEFT JOIN AppUser_Contexts auc ON ap.IdAppUser = auc.IdAppUser
 	LEFT JOIN AppUser_Context_Roles aucr ON aucr.IdAppUserContext = auc.IdAppUserContext
 	LEFT JOIN Roles r WITH (NOLOCK) ON aucr.IdRole = r.IdRole
@@ -53,6 +60,8 @@ BEGIN
 		AND (
 			t.IdAccount = @IdAccount
 			OR @IdAccount = 0
+			OR CA.AccountHierarchy LIKE @AccountHierarchy + '%' 
+			OR ap.AccountHierarchy LIKE @AccountHierarchy + '%'
 			)
 		AND t.IdAccountGroup = @IdAccountGroup
 		AND (
@@ -62,6 +71,8 @@ BEGIN
 		AND t.Active = 'Y'
 	ORDER BY t.[Name]
 END
+
+
 GO
 
 GRANT EXEC

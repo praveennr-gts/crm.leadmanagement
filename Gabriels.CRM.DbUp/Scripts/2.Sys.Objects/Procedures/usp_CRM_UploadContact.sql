@@ -22,7 +22,6 @@ BEGIN
 			,@ErrorMessage VARCHAR(4000)
 			,@AssignmentType VARCHAR(100) = NULL
 			,@SecondaryOwnerTVP SecondaryOwnerTVP
-			,@AccountHierarchy VARCHAR(200)
 			,@IdAgentAccount INT
 			,@IdAgentAppUser INT
 			,@IsDefault BIT = 1
@@ -47,7 +46,6 @@ BEGIN
 		DECLARE @Lead TABLE (IdLead INT)
 
 		SELECT @IdWebsite = IdWebsite
-			,@AccountHierarchy = AccountHierarchy
 		FROM Cache_ParentAccounts WITH (NOLOCK)
 		WHERE IdAccountGroup = @IdAccountGroup
 			AND IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
@@ -57,6 +55,12 @@ BEGIN
 		FROM AppUser WITH (NOLOCK)
 		WHERE IdRecord = @IdAgent
 			AND IdAccountGroup = @IdAccountGroup
+
+		IF (@IdAgentAccount IS NULL)
+			SELECT @IdAgentAccount = IdAccount
+			FROM Cache_Agent WITH (NOLOCK)
+			WHERE IdAgent = @IdAgent
+				AND IdWebsite = @IdWebsite
 
 		CREATE TABLE #Contacts (
 			FirstName NVARCHAR(100)
@@ -92,6 +96,7 @@ BEGIN
 			,ActionType VARCHAR(50)
 			,IdAppUser INT
 			,PrimaryEmail VARCHAR(300)
+			,AccountHierarchy VARCHAR(400)
 			)
 
 		IF EXISTS (
@@ -240,6 +245,12 @@ BEGIN
 		FROM CTE
 		WHERE RN > 1
 
+		UPDATE C
+		SET C.AccountHierarchy = CP.AccountHierarchy
+		FROM #Contacts C
+		INNER JOIN Cache_ParentAccounts CP ON C.IdAccount = CP.IdAccount
+			AND CP.IdAccountGroup = @IdAccountGroup
+
 		UPDATE CT
 		SET CT.IdContact = CC.IdContact
 			,CT.ActionType = 'UPDATE'
@@ -256,6 +267,7 @@ BEGIN
 				ISNULL(PrimaryEmail, '') = ''
 				OR CE.IdContact IS NOT NULL
 				)
+			AND CC.Active = 1
 
 		INSERT INTO Contact (
 			IdParentContact
@@ -299,7 +311,7 @@ BEGIN
 			,Title
 			,Notes
 			,IdContactStatus
-			,@AccountHierarchy
+			,AccountHierarchy
 			,PrimaryEmail
 		FROM #Contacts
 		WHERE IdContact IS NULL
@@ -367,7 +379,7 @@ BEGIN
 			,SubscribedToEmails = ISNULL(T.SubscribedToEmails, 1)
 			,Title = T.Title
 			,AdditionalInfo = T.Notes
-			,IdContactStatus = T.IdContactStatus			 
+			,IdContactStatus = T.IdContactStatus
 		FROM Contact C
 		INNER JOIN #Contacts T ON C.IdContact = T.IdContact
 		WHERE T.ActionType = 'UPDATE'

@@ -435,6 +435,17 @@ BEGIN
 			SET @ContactIdAgent = ''
 		END
 
+		IF EXISTS (
+				SELECT TOP 1 1
+				FROM Configuration_StopLeadIncoming WITH (NOLOCK)
+				WHERE IdWebsite = @IdWebsite
+				)
+		BEGIN
+			COMMIT TRANSACTION
+
+			RETURN
+		END
+
 		-- https://workflow.gabriels.net/browse/CLM-1775
 		IF @Channel = 'Rentals'
 			AND @PrimaryAccount = 2777
@@ -738,8 +749,14 @@ BEGIN
 					ELSE 0
 					END
 
-		IF EXISTS(Select Top 1 1 From Configuration_LeadMapping Where Idwebsite=@IdWebsite and AgentCheck=1) OR @AgentWebsiteInquiry = 'Y'
-		SET @FlagAgentCheck=1
+			IF EXISTS (
+					SELECT TOP 1 1
+					FROM Configuration_LeadMapping
+					WHERE Idwebsite = @IdWebsite
+						AND AgentCheck = 1
+					)
+				OR @AgentWebsiteInquiry = 'Y'
+				SET @FlagAgentCheck = 1
 
 			SELECT @IdLead = IdLead
 			FROM dbo.Lead a --WITH(NOLOCK)
@@ -1395,7 +1412,10 @@ BEGIN
 			FROM dbo.Configuration_Feature a WITH (NOLOCK)
 			WHERE (
 					a.IdAccount = @PrimaryAccount
-					OR a.IdAccount = 0
+					OR (
+						a.IdAccount = 0
+						AND @PrimaryAccountSetup = 'N'
+						)
 					)
 				AND a.IdAccountGroup = @IdAccountGroup
 

@@ -184,7 +184,7 @@ BEGIN
 		SET AccountAddressCity = ' ' + AccountAddressCity
 		FROM Cache_Accounts_LocationInfo
 		WHERE IdAccountGroup = 279
-		AND ISNULL(AccountAddress2, '') <> ''
+			AND ISNULL(AccountAddress2, '') <> ''
 
 		INSERT INTO CRM_Listings.dbo.Refresh_Log (Message)
 		VALUES ('usp_Cache_RefreshAccount - Accounts LocationInfo Refresh Completed')
@@ -792,41 +792,57 @@ BEGIN
 		--		,643
 		--		,704
 		--		)
-
 		UPDATE Cache_ParentAccounts
 		SET PrimaryContactEmail = 'info@saunders.com'
 		WHERE IdWebsite = 524
 
-		Truncate Table Admin_Internal_AccountWebsiteLink
+		TRUNCATE TABLE Admin_Internal_AccountWebsiteLink
 
-		Insert Into Admin_Internal_AccountWebsiteLink
-		Select * From [$DEEndecaServer$].[$DEEndecaDBName$].dbo.Admin_Internal_AccountWebsiteLink
+		INSERT INTO Admin_Internal_AccountWebsiteLink
+		SELECT *
+		FROM [10.80.0.124].[RE_Independent_Brokers_G2].dbo.Admin_Internal_AccountWebsiteLink
 
+		UPDATE a
+		SET a.AccountHierarchy = STUFF((
+					SELECT '/' + CAST(IdAccount AS VARCHAR)
+					FROM dbo.[udfEndeca_GetParentAccounts](a.IdAccountGroup, a.IdAccount)
+					ORDER BY [LEVEL] DESC
+					FOR XML PATH('')
+					), 1, 1, '') 
+		FROM Cache_ParentAccounts a
 
-		UPDATE a   
-		SET a.AccountHierarchy =   
-        STUFF((SELECT '/'+CAST(IdAccount AS VARCHAR)  
-        FROM dbo.[udfEndeca_GetParentAccounts](a.IdAccountGroup, a.IdAccount)   
-        Order by [LEVEL] DESC  
-        FOR XML PATH('')),1,1,'')+'/'  
-        FROM Cache_ParentAccounts a  
-        
-        UPDATE Cache_ParentAccounts
-        Set ClientIdWebSite=IdWebSite 
-        
-        UPDATE Cache_ParentAccounts
-        Set IdWebsite=170 Where IdWebSite IN(170,600,607)
-        
-         UPDATE Cache_ParentAccounts
-        Set IdWebsite=526 Where IdAccountGroup=526
-        
-        Truncate Table Cache_Websites_AccountHierarchy
+		UPDATE Cache_ParentAccounts
+		SET ClientIdWebSite = IdWebSite
 
-		Insert Into Cache_Websites_AccountHierarchy(IdWebsite,AccountHierarchy)
-		select b.IdWebSite,b.AccountHierarchy from vw_Admin_AccountWebsiteLink a
-		Inner Join Cache_ParentAccounts b
-		On a.IdWebSite=b.IdWebsite and a.IdAccount=b.IdAccount
+		UPDATE Cache_ParentAccounts
+		SET IdWebsite = 170
+		WHERE IdWebSite IN (
+				170
+				,600
+				,607
+				)
 
+		UPDATE Cache_ParentAccounts
+		SET IdWebsite = 526,ClientIdWebSite=526
+		WHERE IdAccountGroup = 526
+
+		TRUNCATE TABLE Cache_Websites_AccountHierarchy
+
+		INSERT INTO Cache_Websites_AccountHierarchy (
+			IdWebsite
+			,AccountHierarchy
+			)
+		SELECT b.IdWebSite
+			,b.AccountHierarchy
+		FROM vw_Admin_AccountWebsiteLink a
+		INNER JOIN Cache_ParentAccounts b ON a.IdWebSite = b.IdWebsite
+			AND a.IdAccount = b.IdAccount
+
+		UPDATE CP
+		SET CP.AccountHierarchy = CW.AccountHierarchy
+		FROM Cache_ParentAccounts CP
+		INNER JOIN Cache_Websites_AccountHierarchy CW ON CP.IdWebsite = CW.IdWebsite
+		WHERE CP.AccountHierarchy IS NULL
 
 		INSERT INTO CRM_Listings.dbo.Refresh_Log (Message)
 		VALUES ('usp_Cache_RefreshAccount - Delta Process Completed')
@@ -996,6 +1012,83 @@ BEGIN
 
 			SET port = 10986
 			WHERE idwebsite = 567
+
+			INSERT INTO CRM_Listings.dbo.Refresh_Log (Message)
+			VALUES ('usp_Cache_RefreshAccount - Pipeline Info Refresh Started')
+
+			COMMIT TRAN
+		END TRY
+
+		BEGIN CATCH
+			ROLLBACK TRAN
+
+			RETURN
+		END CATCH
+	END
+	
+	IF dbo.udf_CRM_GetEnvironmentVariable('CRMEnvironment') = 'Development'
+	BEGIN
+		BEGIN TRY
+			BEGIN TRAN
+
+			TRUNCATE TABLE dbo.Cache_PipelineInfo
+
+			INSERT INTO dbo.Cache_PipelineInfo (
+				IdWebsite
+				,Host
+				,Port
+				)
+			SELECT IdWebsite
+				,Host
+				,Port
+			FROM dbo.vw_CMS_RENO_Pipelines WITH (NOLOCK)
+			WHERE IdPipelineType = 1
+
+			IF NOT EXISTS (
+					SELECT *
+					FROM Cache_PipelineInfo WITH (NOLOCK)
+					WHERE IdWebsite = 493
+					)
+			BEGIN
+				INSERT INTO Cache_PipelineInfo (
+					IdWebsite
+					,Host
+					,Port
+					)
+				VALUES (
+					493
+					,'172.20.0.68'
+					,10980
+					)
+			END
+
+			DELETE
+			FROM Cache_PipelineInfo
+			WHERE IdWebsite IN (
+					524
+					,514
+					)
+
+			INSERT INTO Cache_PipelineInfo (
+				IdWebsite
+				,Host
+				,Port
+				)
+			VALUES (
+				524
+				,'172.20.0.68'
+				,10980
+				)
+				,(
+				514
+				,'172.20.0.68'
+				,10980
+				)
+				,(
+				562
+				,'172.20.0.68'
+				,10980
+				)
 
 			INSERT INTO CRM_Listings.dbo.Refresh_Log (Message)
 			VALUES ('usp_Cache_RefreshAccount - Pipeline Info Refresh Started')

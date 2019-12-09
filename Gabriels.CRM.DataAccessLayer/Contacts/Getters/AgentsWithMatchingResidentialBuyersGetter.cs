@@ -25,7 +25,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 			_fieldSuffixProvider = fieldSuffixProvider;
 
 		}
-		public async Task<IDictionary<string, long?>> GetAsync(IEnumerable<int> idContacts, DateTime? startDate, SellerESInfo sellerESInfo)
+		public async Task<IDictionary<string, int>> GetAsync(IEnumerable<int> idContacts, DateTime? startDate, SellerESInfo sellerESInfo)
 		{
 			var idContactsFilter = _contactSearchFilterProvider.GetIdContactsFilter(idContacts);
 
@@ -46,9 +46,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 												)
 											)
 										)
-									.Query(query => queryContainer)
-									.Aggregations(aggregation => aggregation.Terms(nameof(queryContainer),
-																	selector => selector.Field(field => field.Account.Suffix(_fieldSuffixProvider.Keyword)).Size(int.MaxValue)));
+									.Query(query => queryContainer);
 
 			var elasticClient = _elasticSearchClientProvider.GetClient();
 
@@ -59,7 +57,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 				throw new CRMException(result.DebugInformation, result.OriginalException);
 			}
 
-			var dictionary = result.Aggregations.Terms(nameof(queryContainer)).Buckets.ToDictionary(z => z.Key, ss => ss.DocCount);
+			var dictionary = result.Documents.GroupBy(item => item.IdAgent).ToDictionary(group => group.Key, group => group.Count());
 
 			return dictionary;
 

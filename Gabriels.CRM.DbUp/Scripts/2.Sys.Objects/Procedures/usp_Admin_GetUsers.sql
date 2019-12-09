@@ -18,25 +18,33 @@ BEGIN
 		,@IsManager BIT = 0
 		,@ViewNonTeamUsers BIT = 1
 		,@AccountHierarchy NVARCHAR(200)
-	DECLARE @LoginRoles TABLE (PermissionKey VARCHAR(800))
+	DECLARE @LoginRoles TABLE (IdPermission INT)
 
 	IF (dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'has-clearing-center-manager-behavior') = 1)
 	BEGIN
 		SET @IsManager = 1
 
-		INSERT INTO @LoginRoles (PermissionKey)
-		VALUES ('has-clearing-center-manager-behavior')
-			,('has-clearing-center-consultant-behavior')
-			,('has-city-realty-manager-behavior')
-			,('has-city-realty-consultant-behavior')
+		INSERT INTO @LoginRoles (IdPermission)
+		SELECT IdPermission
+		FROM [Permissions]
+		WHERE [Key] IN (
+				'has-clearing-center-manager-behavior'
+				,'has-clearing-center-consultant-behavior'
+				,'has-city-realty-manager-behavior'
+				,'has-city-realty-consultant-behavior'
+				)
 	END
 	ELSE IF (dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'has-city-realty-manager-behavior') = 1)
 	BEGIN
 		SET @IsManager = 1
 
-		INSERT INTO @LoginRoles
-		VALUES ('has-city-realty-manager-behavior')
-			,('has-city-realty-consultant-behavior')
+		INSERT INTO @LoginRoles (IdPermission)
+		SELECT IdPermission
+		FROM [Permissions]
+		WHERE [Key] IN (
+				'has-city-realty-manager-behavior'
+				,'has-city-realty-consultant-behavior'
+				)
 	END
 
 	SELECT @ViewNonTeamUsers = dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'view-non-team-users')
@@ -74,10 +82,15 @@ BEGIN
 	INNER JOIN AppUser_Contexts AUC WITH (NOLOCK) ON AUC.IdAppUser = AU.IdAppUser
 	INNER JOIN Cache_ParentAccounts CP WITH (NOLOCK) ON AUC.IdAccount = CP.IdAccount
 		AND AUC.IdAccountGroup = CP.IdAccountGroup
-	LEFT JOIN @LoginRoles L ON dbo.udf_IsUserAuthorizedByContext(AUC.IdAppUserContext, L.PermissionKey) = 1
+	LEFT JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON ACR.IdAppUserContext = AUC.IdAppUserContext
+		AND @IsManager = 1
+	LEFT JOIN RolePermissions RP WITH (NOLOCK) ON ACR.IdRole = RP.IdRole
+		AND @IsManager = 1
+	LEFT JOIN @LoginRoles L ON L.IdPermission = RP.IdPermission
+		AND @IsManager = 1
 	WHERE AU.Active = 'Y'
 		AND (
-			CP.IdWebsite = @IdWebsite
+			(CP.IdWebsite = @IdWebsite OR CP.ClientIdWebsite = @IdWebsite)
 			AND (
 				(
 					@IsPrimaryAccount = 1
@@ -90,7 +103,7 @@ BEGIN
 			)
 		AND (
 			@IsManager = 0
-			OR L.PermissionKey IS NOT NULL
+			OR L.IdPermission IS NOT NULL
 			)
 	---To return Not Registered users
 	
@@ -125,6 +138,7 @@ BEGIN
 			)
 		AND @IsManager = 0
 END
+
 GO
 
 GRANT EXEC

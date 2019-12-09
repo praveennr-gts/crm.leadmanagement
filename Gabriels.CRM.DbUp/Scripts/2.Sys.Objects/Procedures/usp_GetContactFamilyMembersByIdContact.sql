@@ -14,7 +14,8 @@ BEGIN
 	SELECT a.IdContact
 		,b.IdLead
 		,IdContactFamilyMember
-		,Name
+		,FirstName
+		,LastName
 		,IdContactRelationshipType
 		,Birthday
 		,Notes

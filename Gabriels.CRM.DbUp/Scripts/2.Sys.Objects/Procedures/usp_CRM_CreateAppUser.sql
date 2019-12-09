@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_CRM_CreateAppUser') IS NOT NULL
 	DROP PROCEDURE usp_CRM_CreateAppUser
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_CreateAppUser] @Email VARCHAR(500)
+CREATE  PROCEDURE [dbo].[usp_CRM_CreateAppUser] @Email VARCHAR(500)
 	,@FirstName VARCHAR(100)
 	,@LastName VARCHAR(100)
 	,@Password VARCHAR(500)
@@ -26,11 +26,11 @@ CREATE PROCEDURE [dbo].[usp_CRM_CreateAppUser] @Email VARCHAR(500)
 	,@TwitterUrl VARCHAR(500) = NULL
 	,@LinkedInUrl VARCHAR(500) = NULL
 	,@RealtorProfileUrl VARCHAR(500) = NULL
+	,@IdWebsite INT = NULL
 AS
 BEGIN
 	DECLARE @AuthenticationToken VARCHAR(500)
 	DECLARE @IdAppUser INT
-	DECLARE @IdWebsite INT
 	DECLARE @AgentWebsiteURL VARCHAR(500)
 	DECLARE @GTSAgentID VARCHAR(100)
 		,@AccountHierarchy NVARCHAR(200)
@@ -220,6 +220,7 @@ BEGIN
 		END
 	END
 END
+
 GO
 
 GRANT EXEC

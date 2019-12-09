@@ -144,7 +144,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 					 case RecordType.Broker:
 						 return string.IsNullOrEmpty(src.ReferrerUrl) ? "" : src.ReferrerUrl;
 					 case RecordType.Listing:
-						 return src.PropertyLink;
+						 return src.SeoURL;
 				 }
 				 return string.Empty;
 			 }));

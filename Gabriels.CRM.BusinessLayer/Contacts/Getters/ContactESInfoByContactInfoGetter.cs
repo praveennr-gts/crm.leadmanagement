@@ -24,7 +24,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Getters
 		public async Task<ContactESInfo> GetRecordAsync(ContactInfo dbContactInfo, ContactInfo contactInfo = null)
 		{
 			var contactESInfo = Mapper.Map<ContactESInfo>(dbContactInfo);
-			
+
 			await PopulateFromDBEntity(contactESInfo, dbContactInfo);
 
 			await PopulateFromEntity(contactESInfo, contactInfo);
