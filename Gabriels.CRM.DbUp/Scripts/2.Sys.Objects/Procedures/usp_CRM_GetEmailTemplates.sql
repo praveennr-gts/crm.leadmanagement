@@ -171,6 +171,7 @@ BEGIN
 				)
 			AND Active = 'Y'
 			AND IdEmailTemplateGroup = ISNULL(@IdEmailTemplateGroup, IdEmailTemplateGroup)
+			AND IsShared = ISNULL(@IsShared, IsShared)
 			AND (
 				@SearchTerm IS NULL
 				OR Name LIKE '%' + @SearchTerm + '%'
@@ -271,6 +272,7 @@ BEGIN
 				)
 			AND Active = 'Y'
 			AND IdEmailTemplateGroup = ISNULL(@IdEmailTemplateGroup, IdEmailTemplateGroup)
+			AND IsShared = ISNULL(@IsShared, IsShared)
 			AND (
 				@SearchTerm IS NULL
 				OR Name LIKE '%' + @SearchTerm + '%'
@@ -357,6 +359,7 @@ BEGIN
 			AND IdEmailTemplateType = @IdEmailTemplateType
 			AND Active = 'Y'
 			AND IdEmailTemplateGroup = ISNULL(@IdEmailTemplateGroup, IdEmailTemplateGroup)
+			AND IsShared = ISNULL(@IsShared, IsShared)
 			AND (
 				@SearchTerm IS NULL
 				OR Name LIKE '%' + @SearchTerm + '%'
