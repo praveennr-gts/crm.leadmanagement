@@ -14,8 +14,8 @@ CREATE PROCEDURE [dbo].[usp_CRM_GetDeals] @IdAppuser INT
 	,@SearchTerm VARCHAR(128) = NULL
 	,@OrderBy NVARCHAR(64) = NULL
 	,@OrderAscending BIT = 0
-	,@DealStatus INT = NULL
-	,@Channel INT = NULL
+	,@IdDealStatus INT = NULL
+	,@IdDealType INT = NULL
 	,@StartDate DATETIME = NULL
 	,@EndDate DATETIME = NULL
 	,@ContactType ContactTypeTVP READONLY
@@ -28,7 +28,7 @@ BEGIN
 		,@AccountHierarchy NVARCHAR(200)
 
 	SELECT @IdAccountGroup = IdAccountGroup
-		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup,IdAccount)
+		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
 		,@AccountHierarchy = AccountHierarchy
 	FROM AppUser WITH (NOLOCK)
 	WHERE IdAppuser = @IdAppuser
@@ -151,14 +151,8 @@ BEGIN
 				OR a.CreatedBy = @IdAppUser
 				)
 			AND a.Active = 'Y'
-			AND a.IdDealType = CASE 
-				WHEN @Channel = 1
-					THEN 10
-				WHEN @Channel = 2
-					THEN 20
-				ELSE a.IdDealType
-				END
-			AND a.IdDealStatus = ISNULL(@DealStatus, a.IdDealStatus)
+			AND a.IdDealType = ISNULL(@IdDealType, a.IdDealType)
+			AND a.IdDealStatus = ISNULL(@IdDealStatus, a.IdDealStatus)
 			AND 1 = CASE 
 				WHEN ISNULL(@SearchTerm, '') = ''
 					THEN 1
@@ -189,7 +183,7 @@ BEGIN
 		,IdAccount
 		,IdLead
 		,IdListing
-		,AddressDisplay  as DisplayAddress
+		,AddressDisplay AS DisplayAddress
 		,ListingPrice
 		,MLSId
 		,ContractPrice
