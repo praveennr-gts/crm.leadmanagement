@@ -74,3 +74,14 @@ LEFT JOIN dbo.[RolePermissions] RP ON R.IdRole = RP.IdRole
 WHERE R.IdWebsite = 552
 	AND RP.IdRole IS NULL
 GO
+
+UPDATE C
+SET C.idrole = E.IdRole
+FROM Appuser A
+INNER JOIN AppUser_Contexts B ON A.IdAppUser = B.IdAppUser
+INNER JOIN AppUser_Context_Roles C ON B.IdAppUserContext = C.IdAppUserContext
+INNER JOIN Roles D ON C.IdRole = D.IdRole
+LEFT JOIN Roles E ON E.IdWebsite = 552
+	AND D.RoleName = E.RoleName
+WHERE A.IdAccountGroup = 552
+GO
