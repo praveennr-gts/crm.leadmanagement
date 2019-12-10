@@ -62,14 +62,14 @@ namespace Gabriels.CRM.BusinessLayer.Deals
 		}
 
 		public async Task<Tuple<IEnumerable<Deal>, int>> GetDealsAsync(int? recordsFrom, int? recordsTo, string searchTerm, string orderBy,
-			bool? orderAscending, int? dealStatus, int? channel, DateTime? startDate, DateTime? endDate,
+			bool? orderAscending, int? idDealStatus, int? idDealType, DateTime? startDate, DateTime? endDate,
 			IEnumerable<ContactType> contactTypes)
 			{
 				var user = _applicationUserProvider.GetApplicationUser();
 
 				
 				var result = await _dealsDAL.GetDealsAsync(user.IdAppUser, recordsFrom, recordsTo, searchTerm, orderBy, orderAscending,
-					dealStatus, channel, _timeZoneBL.ConvertToServerTimeZone(startDate, user.UTCOffsetMinutes), _timeZoneBL.ConvertToServerTimeZone(endDate, user.UTCOffsetMinutes), Mapper.Map<IEnumerable<ContactTypeInfo>>(contactTypes));
+					idDealStatus, idDealType, _timeZoneBL.ConvertToServerTimeZone(startDate, user.UTCOffsetMinutes), _timeZoneBL.ConvertToServerTimeZone(endDate, user.UTCOffsetMinutes), Mapper.Map<IEnumerable<ContactTypeInfo>>(contactTypes));
 				
 				var deals = Mapper.Map<IEnumerable<Deal>>(result.Item1);
 				

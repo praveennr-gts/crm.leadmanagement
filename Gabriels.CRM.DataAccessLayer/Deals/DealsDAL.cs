@@ -41,7 +41,7 @@ namespace Gabriels.CRM.DataAccessLayer.Deals
 		}
 
 		public async Task<Tuple<IEnumerable<DealInfo>, int>> GetDealsAsync(int idAppUser, int? recordsFrom, int? recordsTo, string searchTerm, string orderBy,
-			bool? orderAscending, int? dealStatus, int? channel, DateTime? startDate, DateTime? endDate,
+			bool? orderAscending, int? idDealStatus, int? idDealType, DateTime? startDate, DateTime? endDate,
 			IEnumerable<ContactTypeInfo> contactTypes)
 		{
 			var result = await QueryAsync<DealInfo>("usp_CRM_GetDeals", new
@@ -49,8 +49,8 @@ namespace Gabriels.CRM.DataAccessLayer.Deals
 
 				EndDate = endDate,
 				StartDate = startDate,
-				Channel = channel,
-				DealStatus = dealStatus,
+				IdDealType = idDealType,
+				IdDealStatus = idDealStatus,
 				OrderAscending = orderAscending,
 				IdAppUser = idAppUser,
 				OrderBy = orderBy,
