@@ -317,6 +317,9 @@
       <DependentUpon>calendar.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
+    <Compile Include="ajax\CalendarHandler.ashx.cs">
+      <DependentUpon>CalendarHandler.ashx</DependentUpon>
+    </Compile>
     <Compile Include="ajax\campaigns.aspx.cs">
       <DependentUpon>campaigns.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -615,6 +618,7 @@
     <Content Include="ajax\DealsHandler.ashx" />
     <Content Include="ajax\help\ConfluenceHelpHandler.ashx" />
     <Content Include="ajax\CustomerServiceHandler.ashx" />
+    <Content Include="ajax\CalendarHandler.ashx" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.eot" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.ttf" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.woff" />
