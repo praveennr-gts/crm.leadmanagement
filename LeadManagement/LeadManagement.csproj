@@ -342,6 +342,9 @@
     <Compile Include="ajax\help\ConfluenceHelpHandler.ashx.cs">
       <DependentUpon>ConfluenceHelpHandler.ashx</DependentUpon>
     </Compile>
+    <Compile Include="ajax\ListingDocumentsHandler.ashx.cs">
+      <DependentUpon>ListingDocumentsHandler.ashx</DependentUpon>
+    </Compile>
     <Compile Include="ajax\ListingsHandler.ashx.cs">
       <DependentUpon>ListingsHandler.ashx</DependentUpon>
     </Compile>
@@ -615,6 +618,7 @@
     <Content Include="ajax\DealsHandler.ashx" />
     <Content Include="ajax\help\ConfluenceHelpHandler.ashx" />
     <Content Include="ajax\CustomerServiceHandler.ashx" />
+    <Content Include="ajax\ListingDocumentsHandler.ashx" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.eot" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.ttf" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.woff" />
