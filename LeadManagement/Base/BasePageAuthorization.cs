@@ -80,10 +80,6 @@ namespace Gabriels.CRM.LeadManagement
 
 			//Templates
 			{ new Tuple<Type, PageAction>(typeof(PrintOrders), PageAction.ViewAll), new List<string> { PermissionKey.ViewPrintOrder } },
-			{ new Tuple<Type, PageAction>(typeof(Templates), PageAction.Detail), new List<string> { PermissionKey.ViewTemplate } },
-			{ new Tuple<Type, PageAction>(typeof(Templates), PageAction.AddTemplate), new List<string> { PermissionKey.AddTemplates } },
-			{ new Tuple<Type, PageAction>(typeof(Templates), PageAction.UpdateTemplate), new List<string> { PermissionKey.EditTemplates } },
-			{ new Tuple<Type, PageAction>(typeof(Templates), PageAction.DeleteTemplate), new List<string> { PermissionKey.DeleteTemplate } },
 		};
 
 		protected static Dictionary<Tuple<Type, PageAction>, string> PageActionsConfigurationFeatureDictionary = new Dictionary<Tuple<Type, PageAction>, string>

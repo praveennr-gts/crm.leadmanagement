@@ -221,7 +221,6 @@
     <Content Include="ajax\reports.aspx" />
     <Content Include="ajax\serviceproviders.aspx" />
     <Content Include="ajax\subscribe.aspx" />
-    <Content Include="ajax\templates.aspx" />
     <Content Include="ajax\utility.aspx" />
     <Content Include="ajax\widget.aspx" />
     <Content Include="OAuth\OAuth.aspx" />
@@ -401,10 +400,6 @@
     </Compile>
     <Compile Include="ajax\subscribe.aspx.cs">
       <DependentUpon>subscribe.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="ajax\templates.aspx.cs">
-      <DependentUpon>templates.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="ajax\utility.aspx.cs">

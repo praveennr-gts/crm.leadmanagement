@@ -5,7 +5,7 @@ using System.Collections.Generic;
 
 namespace LeadManagement.ajax
 {
-    public abstract partial class AjaxHandler
+	public abstract partial class AjaxHandler
 	{
 		protected static Dictionary<Tuple<Type, PageAction>, List<string>> PageActionsPermissionsDictionary =
 			new Dictionary<Tuple<Type, PageAction>, List<string>>
@@ -63,12 +63,29 @@ namespace LeadManagement.ajax
 					new Tuple<Type, PageAction>(typeof(CalendarHandler), PageAction.UpdateRsvpEvent),
 					new List<string> {PermissionKey.AddEditRsvpEvent}
 				},
+
+				//Templates
+				{
+					new Tuple<Type, PageAction>(typeof(TemplatesHandler), PageAction.Detail),
+					new List<string> {PermissionKey.ViewTemplate}
+				},
+				{
+					new Tuple<Type, PageAction>(typeof(TemplatesHandler), PageAction.AddTemplate),
+					new List<string> {PermissionKey.AddTemplates}
+				},
+				{
+					new Tuple<Type, PageAction>(typeof(TemplatesHandler), PageAction.UpdateTemplate),
+					new List<string> {PermissionKey.EditTemplates}
+				},
+				{
+					new Tuple<Type, PageAction>(typeof(TemplatesHandler), PageAction.DeleteTemplate),
+					new List<string> {PermissionKey.DeleteTemplate}
+				},
 			};
 
 
 		protected static Dictionary<Tuple<Type, PageAction>, string> PageActionsConfigurationFeatureDictionary =
 			new Dictionary<Tuple<Type, PageAction>, string>
-			{
-			};
+				{ };
 	}
 }
