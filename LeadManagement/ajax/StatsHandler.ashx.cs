@@ -16,6 +16,23 @@ namespace LeadManagement.ajax
     /// </summary>
     public class StatsHandler : AjaxHandler
     {
+        private const string GetLeadMessage = "GetLeadMessage";
+        private const string GetLeadCount = "GetLeadCount";
+        private const string GetAllActivityType = "GetAllActivityType";
+        private const string GetAgentActivitySummary = "GetAgentActivitySummary";
+        private const string AeConfiguration = "AEConfiguration";
+        private const string AppendAeProjectLog = "AppendAEProjectLog";
+        private const string GetContactStatusCount = "GetContactStatusCount";
+        private const string GetTagCount = "GetTagCount";
+        private const string GetActivityType = "GetActivityType";
+        private const string GetSuggest = "GetSuggest";
+        private const string GetLaunchAllStatus = "GetLaunchAllStatus";
+        private const string GetLaunchStatusById = "GetLaunchStatusById";
+        private const string UpdateLaunchStatus = "UpdateLaunchStatus";
+        private const string GetMassEmailStats = "GetMassEmailStats";
+        private const string GetMassEmailClickThroughUrlStats = "GetMassEmailClickThroughUrlStats";
+        private const string GetMassEmailContactStats = "GetMassEmailContactStats";
+        private const string GetPredefinedTagValues = "GetPredefinedTagValues";
         public IDXServiceProxyBL DxServiceProxyBL { get; set; }
         public IMassEmailBL MassEmailBL { get; set; }
         public IAppUserTagsSearcher AppUserTagsGetter { get; set; }
@@ -32,7 +49,7 @@ namespace LeadManagement.ajax
         {
             switch (action)
             {
-                case "GetLeadMessage":
+                case GetLeadMessage:
                 {
                     var recordCount = (ActionParameters.GetInt("count") == 0)
                         ? 10
@@ -43,7 +60,7 @@ namespace LeadManagement.ajax
                     //                   {Status = true, Data = new {leadMessage = latestLeadMessage.ToArray()}};
                 }
 
-                case "GetLeadCount":
+                case GetLeadCount:
                 {
                     //TODO: should we modify here as well to load the data by team - that requires changes from Brians side
                     var latestLeadCount = LeadController.GetLatestLeadCount(
@@ -56,7 +73,7 @@ namespace LeadManagement.ajax
                     };
                 }
 
-                case "GetAllActivityType":
+                case GetAllActivityType:
                 {
                     var actTypes = LeadController.GetAllActivityType(ActionParameters.GetIntOrNull("IdTeam"));
                     var statsActivityTypes = actTypes.Where(a => a.EnableStats)
@@ -69,7 +86,7 @@ namespace LeadManagement.ajax
 
                 }
 
-                case "GetAgentActivitySummary":
+                case GetAgentActivitySummary:
                 {
                     var timeUnit = ActionParameters.GetInt("TimeUnit");
                     var idTeam = ActionParameters.GetString("IdTeam");
@@ -82,7 +99,7 @@ namespace LeadManagement.ajax
                     };
                 }
 
-                case "AEConfiguration":
+                case AeConfiguration:
                 {
                     var aeConfig = AEProjectController.GetAEProjectConfig();
                     var result = aeConfig.GroupBy(p => p.GroupName, p => new {Key = p.Name, Value = p.IdaeProject},
@@ -98,7 +115,7 @@ namespace LeadManagement.ajax
                     };
                 }
 
-                case "AppendAEProjectLog":
+                case AppendAeProjectLog:
                 {
                     var appended = AEProjectController.AppendAEProjectLog(ActionParameters.GetInt("IdAEProject"),
                         ActionParameters.GetString("Description"),
@@ -122,7 +139,7 @@ namespace LeadManagement.ajax
                     };
                 }
 
-                case "GetContactStatusCount":
+                case GetContactStatusCount:
                 {
                     //TODO: should we modify here as well to load the data by team - that requires changes from Brians side
                     var contactStatusCount = LeadController.GetContactStatusCount();
@@ -136,7 +153,7 @@ namespace LeadManagement.ajax
                     };
                 }
 
-                case "GetTagCount":
+                case GetTagCount:
                 {
                     var tags = await AppUserTagsGetter.GetAsync();
                     var result = tags.Select(t => new {name = t.Name, count = t.NumberOfContacts});
@@ -146,7 +163,7 @@ namespace LeadManagement.ajax
                     };
                 }
 
-                case "GetActivityType":
+                case GetActivityType:
                 {
                     var isCustomer = ActionParameters.GetBoolorNull("isCustomer") ?? false;
                     //gets the enum values for lead type
@@ -163,7 +180,7 @@ namespace LeadManagement.ajax
                     };
                 }
 
-                case "GetSuggest":
+                case GetSuggest:
                 {
                     var suggestWithCount = ActionParameters.GetBoolorNull("suggestWithCount") ?? true;
                     var levels = ActionParameters.GetString("levels");
@@ -212,7 +229,7 @@ namespace LeadManagement.ajax
                     };
                 }
 
-                case "GetLaunchAllStatus":
+                case GetLaunchAllStatus:
                 {
                     var customerAllStatus = LeadController.GetCustomerAllStatus();
                     return new ProcessActionResult
@@ -222,7 +239,7 @@ namespace LeadManagement.ajax
                     };
                 }
 
-                case "GetLaunchStatusById":
+                case GetLaunchStatusById:
                 {
                     var customerStatus = LeadController.GetCustomerStatusById(ActionParameters.GetInt("IdLead"));
                     return new ProcessActionResult
@@ -232,7 +249,7 @@ namespace LeadManagement.ajax
                     };
                 }
 
-                case "UpdateLaunchStatus":
+                case UpdateLaunchStatus:
                 {
                     var status = LeadController.UpdateLaunchStatus(
                         ActionParameters.GetInt("IdLead"),
@@ -248,7 +265,7 @@ namespace LeadManagement.ajax
                     };
                 }
 
-                case "GetMassEmailStats":
+                case GetMassEmailStats:
                 {
                     var massEmailStats =
                         await MassEmailBL.GetMassEmailStatsAsync(ActionParameters.GetInt("IdCampaign"));
@@ -259,7 +276,7 @@ namespace LeadManagement.ajax
                     };
                 }
 
-                case "GetMassEmailClickThroughUrlStats":
+                case GetMassEmailClickThroughUrlStats:
                 {
                     var clickThroughUrlStats = await MassEmailBL.GetMassEmailClickThroughUrlStatsAsync(
                         ActionParameters.GetInt("IdCampaign"));
@@ -270,7 +287,7 @@ namespace LeadManagement.ajax
                     };
                 }
 
-                case "GetMassEmailContactStats":
+                case GetMassEmailContactStats:
                 {
                     var massEmailContactsStats = await MassEmailBL.GetMassEmailContactStatsAsync(
                         idCampaign: ActionParameters.GetInt("idCampaign"),
@@ -294,7 +311,7 @@ namespace LeadManagement.ajax
                     };
                 }
 
-                case "GetPredefinedTagValues":
+                case GetPredefinedTagValues:
                 {
                     var contactTags = await AppUserTagsGetter.GetAsync();
                     return new ProcessActionResult
