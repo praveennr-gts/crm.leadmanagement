@@ -208,7 +208,6 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
-    <Content Include="ajax\calendar.aspx" />
     <Content Include="ajax\campaigns.aspx" />
     <Content Include="ajax\contacts.aspx" />
     <Content Include="ajax\dealmanager.aspx" />
@@ -313,9 +312,8 @@
     <Compile Include="admin\ClearCacheHandler.ashx.cs">
       <DependentUpon>ClearCacheHandler.ashx</DependentUpon>
     </Compile>
-    <Compile Include="ajax\calendar.aspx.cs">
-      <DependentUpon>calendar.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
+    <Compile Include="ajax\CalendarHandler.ashx.cs">
+      <DependentUpon>CalendarHandler.ashx</DependentUpon>
     </Compile>
     <Compile Include="ajax\campaigns.aspx.cs">
       <DependentUpon>campaigns.aspx</DependentUpon>
@@ -420,6 +418,7 @@
       <DependentUpon>widget.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
+    <Compile Include="Base\AjaxHandlerAuthorization.cs" />
     <Compile Include="InternalClasses\OAuthSyncConfiguration.cs" />
     <Compile Include="OAuth\OAuth.aspx.cs">
       <DependentUpon>OAuth.aspx</DependentUpon>
@@ -618,6 +617,7 @@
     <Content Include="ajax\DealsHandler.ashx" />
     <Content Include="ajax\help\ConfluenceHelpHandler.ashx" />
     <Content Include="ajax\CustomerServiceHandler.ashx" />
+    <Content Include="ajax\CalendarHandler.ashx" />
     <Content Include="ajax\ListingDocumentsHandler.ashx" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.eot" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.ttf" />
