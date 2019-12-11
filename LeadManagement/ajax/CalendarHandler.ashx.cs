@@ -1,12 +1,12 @@
-﻿using System;
+﻿using Gabriels.CRM.Common.Authorization;
+using Gabriels.CRM.LeadManagement;
+using LeadManagement.Utilities;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net;
 using System.Threading.Tasks;
 using System.Web;
-using Gabriels.CRM.LeadManagement;
-using System.Collections.Generic;
-using System.Net;
-using System.Linq;
-using LeadManagement.Utilities;
-using Gabriels.CRM.Common.Authorization;
 
 namespace LeadManagement.ajax
 {
@@ -410,25 +410,6 @@ namespace LeadManagement.ajax
                 Status = false,
                 Message = "Error Processing Calendar."
             };
-        }
-
-        protected void HandleError(int statusCode, string message)
-        {
-            HttpContext.Current.Response.Clear();
-            HttpContext.Current.Response.ClearContent();
-            HttpContext.Current.Response.ClearHeaders();
-
-            HttpContext.Current.Response.StatusCode = statusCode;
-
-            var actionResult = new ProcessActionResult
-            {
-                Status = false,
-                Message = message,
-            };
-
-            HttpContext.Current.Response.ContentType = "application/json";
-            HttpContext.Current.Response.Write(LeadManagementHelper.Serialize(actionResult));
-            HttpContext.Current.Response.End();
         }
     }
 }
