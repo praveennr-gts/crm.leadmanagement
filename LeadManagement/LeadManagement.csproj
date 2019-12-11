@@ -212,7 +212,6 @@
     <Content Include="ajax\contacts.aspx" />
     <Content Include="ajax\dealmanager.aspx" />
     <Content Include="ajax\customformmanager.aspx" />
-    <Content Include="ajax\listingdocuments.aspx" />
     <Content Include="ajax\misc.aspx" />
     <Content Include="ajax\mobile.aspx" />
     <Content Include="ajax\notifications.aspx" />
@@ -365,10 +364,6 @@
     </Compile>
     <Compile Include="ajax\customformmanager.aspx.cs">
       <DependentUpon>customformmanager.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="ajax\listingdocuments.aspx.cs">
-      <DependentUpon>listingdocuments.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="ajax\mobile.aspx.cs">

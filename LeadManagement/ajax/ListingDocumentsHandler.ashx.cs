@@ -1,12 +1,12 @@
-﻿using System;
-using System.Net;
-using System.Threading.Tasks;
-using System.Web;
-using Gabriels.CRM.BusinessLayer.Listings;
+﻿using Gabriels.CRM.BusinessLayer.Listings;
 using Gabriels.CRM.BusinessLayer.Saml.XpressDocs;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.ContextDataProvider;
 using Gabriels.CRM.LeadManagement;
+using System;
+using System.Net;
+using System.Threading.Tasks;
+using System.Web;
 
 namespace LeadManagement.ajax
 {
@@ -15,8 +15,6 @@ namespace LeadManagement.ajax
     /// </summary>
     public class ListingDocumentsHandler : AjaxHandler
     {
-        public IAuthorizationManager AuthorizationManager { get; set; }
-
         public IListingsBL ListingsBL { get; set; }
 
         public IXpressDocsServiceProviderBL XpressDocsServiceProviderBL { get; set; }
@@ -98,25 +96,22 @@ namespace LeadManagement.ajax
                 case "ConnectToMyMarketingMattersPrintPortal":
                 {
                     //parameters
-                    var useragent = HttpContext.Current.Request.Url.Host;
+                    var urlHost = HttpContext.Current.Request.Url.Host;
                     var idListing = ActionParameters.GetString("IdListing");
                     var idDocument = ActionParameters.GetString("IdDocument");
                     var artworkUrl = ActionParameters.GetString("pdfUrl");
                     var supplierPartId = ActionParameters.GetString("supplierPartID");
-                    var returnUrl = string.Format("{0}{1}/ListingDetail/{2}?referer=mylistingmanager",
-                        (HttpContext.Current.Request.IsSecureConnection
-                            ? "https://"
-                            : "http://"),
-                        HttpContext.Current.Request.Url.Host,
-                        idListing);
+                    var isSecureConnection = HttpContext.Current.Request.IsSecureConnection ? "https://" : "http://";
+                    var returnUrl = $"{isSecureConnection}{urlHost}/ListingDetail/{idListing}?referer=mylistingmanager";
                     var buyerSessionId = HttpContext.Current.Session.SessionID;
 
-                    var responseData = MyMarketingMattersController.PunchoutToPortalAndGetRedirectUrl(useragent,
+                    var responseData = MyMarketingMattersController.PunchoutToPortalAndGetRedirectUrl(urlHost,
                         artworkUrl, returnUrl, idDocument, supplierPartId, buyerSessionId);
 
                     return new ProcessActionResult
                     {
-                        Status = string.IsNullOrEmpty(responseData.Value), Message = responseData.Value,
+                        Status = string.IsNullOrEmpty(responseData.Value),
+                        Message = responseData.Value,
                         Data = new {redirectUrl = responseData.Key}
                     };
                 }
@@ -248,25 +243,6 @@ namespace LeadManagement.ajax
                 Status = false,
                 Message = "Error Processing Calendar."
             };
-        }
-
-        protected void HandleError(int statusCode, string message)
-        {
-            HttpContext.Current.Response.Clear();
-            HttpContext.Current.Response.ClearContent();
-            HttpContext.Current.Response.ClearHeaders();
-
-            HttpContext.Current.Response.StatusCode = statusCode;
-
-            var actionResult = new ProcessActionResult
-            {
-                Status = false,
-                Message = message,
-            };
-
-            HttpContext.Current.Response.ContentType = "application/json";
-            HttpContext.Current.Response.Write(LeadManagementHelper.Serialize(actionResult));
-            HttpContext.Current.Response.End();
         }
     }
 }

@@ -10,6 +10,16 @@ namespace LeadManagement.ajax
 		protected static Dictionary<Tuple<Type, PageAction>, List<string>> PageActionsPermissionsDictionary =
 			new Dictionary<Tuple<Type, PageAction>, List<string>>
 			{
+				//Business Documents
+				{
+					new Tuple<Type, PageAction>(typeof(ListingDocumentsHandler), PageAction.DeleteListingDocument),
+					new List<string> {PermissionKey.DeletePrintListingTemplate}
+				},
+				{
+					new Tuple<Type, PageAction>(typeof(ListingDocumentsHandler), PageAction.DeleteEmailListingTemplate),
+					new List<string> {PermissionKey.DeleteEmailListingTemplate}
+				},
+
 				//Calendar
 				{
 					new Tuple<Type, PageAction>(typeof(CalendarHandler), PageAction.ViewAll),
