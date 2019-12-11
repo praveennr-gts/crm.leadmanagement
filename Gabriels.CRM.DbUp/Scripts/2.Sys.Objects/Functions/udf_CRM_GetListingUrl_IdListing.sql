@@ -34,7 +34,7 @@ BEGIN
 	Select @ClientIdWebsite=ClientIdWebsite,
 	@WebSiteUrl=WebsiteURL
 	From Cache_ParentAccounts
-	Where IdWebsite=Convert(INT,@IdWebsite)
+	Where ClientIdWebsite=Convert(INT,@IdWebsite)
 	AND IdAccount= Convert(INT,@IdAccount)
 
 	IF @Key='IdListing'
@@ -45,5 +45,4 @@ BEGIN
 	RETURN @Value
 
 END
-
 GO

@@ -55,10 +55,10 @@ BEGIN
 		AND AC.IdAccountGroup = CA.IdAccountGroup
 	WHERE AC.IdAppUserContext = @IdAppUserContext
 
-	--08/31/15: Adjust dates with UTC offset for display
+	--08/31/15: Adjust dates with UTC offset for display  
 	SET @IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
 
-	SELECT @IdWebsite = IdWebsite
+	SELECT @IdWebsite = ClientIdWebSite
 		,@AccountHierarchy = AccountHierarchy
 	FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
@@ -110,7 +110,7 @@ BEGIN
 			,ListingSectionList
 			,AllowUpdate = CASE 
 				WHEN CreatedBy = ISNULL(@IdAgent, '')
-					AND IdAccount = @IdAccount
+					AND a.IdAccount = @IdAccount
 					THEN 'Y'
 				ELSE 'N'
 				END
@@ -140,6 +140,8 @@ BEGIN
 			FROM EmailTemplate_Users
 			) b ON a.IdEmailTemplate = b.IdEmailTemplate
 			AND b.RowNo = 1
+		LEFT JOIN Cache_ParentAccounts CP ON a.IdAccountGroup = CP.IdAccountGroup
+			AND a.IdAccount = CP.IdAccount
 		WHERE (
 				(
 					(
@@ -147,16 +149,17 @@ BEGIN
 						OR IsShared = 1
 						OR b.IdAppUser = @IdAppUser
 						)
-					AND IdAccountGroup = @IdAccountGroup
+					AND a.IdAccountGroup = @IdAccountGroup
 					AND (
-						IdAccount = @IdAccount
-						OR IdAccount = 0
-						AND AccountHierarchy LIKE @AccountHierarchy + '%'
+						a.IdAccount = @IdAccount
+						OR a.IdAccount = 0
+						AND a.AccountHierarchy LIKE @AccountHierarchy + '%'
+						OR @AccountHierarchy LIKE a.AccountHierarchy + '%'
 						)
 					)
 				OR (
-					IdAccountGroup = 0
-					AND IdAccount = 0
+					a.IdAccountGroup = 0
+					AND a.IdAccount = 0
 					AND @ShowDefaultTemplates = 1
 					AND (
 						@ShowDefaultTemplatesForAgents = 1
@@ -175,6 +178,13 @@ BEGIN
 			AND (
 				@SearchTerm IS NULL
 				OR Name LIKE '%' + @SearchTerm + '%'
+				)
+			AND (
+				CP.ClientIdWebSite = @IdWebsite
+				OR (
+					CP.ClientIdWebSite IS NULL
+					AND a.IdAccountGroup = 0
+					)
 				)
 	END
 	ELSE IF @IdEmailTemplateType = 20
@@ -232,7 +242,7 @@ BEGIN
 						CreatedBy = ISNULL(@IdAgent, '')
 						OR IsShared = 1
 						OR b.IdAppUser = @IdAppUser
-						) -- OR (CreatedBy = ISNULL(@IdAgent, CreatedBy) AND @IdAccountGroup=10 AND @IdAccount=948))
+						) -- OR (CreatedBy = ISNULL(@IdAgent, CreatedBy) AND @IdAccountGroup=10 AND @IdAccount=948))  
 					AND IdAccountGroup = @IdAccountGroup
 					AND (
 						(
@@ -353,8 +363,8 @@ BEGIN
 				OR IdEmailTemplateType IN (
 					1000
 					,1010
-					) -- If Templates are in Xcelerate Library or in SIR Branding, they will be shared across all clients.
-				--OR (IdEmailTemplateType = 25 AND IdAccountGroup = 533  AND @IdAccountGroup = 533)-- CLM-2905 Warburg Realty - Listing Detail - Listing Document - Allow Access to Email Template
+					) -- If Templates are in Xcelerate Library or in SIR Branding, they will be shared across all clients.  
+				--OR (IdEmailTemplateType = 25 AND IdAccountGroup = 533  AND @IdAccountGroup = 533)-- CLM-2905 Warburg Realty - Listing Detail - Listing Document - Allow Access to Email Template  
 				)
 			AND IdEmailTemplateType = @IdEmailTemplateType
 			AND Active = 'Y'
@@ -392,9 +402,9 @@ BEGIN
 	SELECT ISNULL(MAX(RowNumber), 0) AS TotalResults
 	FROM @Templates
 END
+
 GO
 
-GRANT EXEC
-	ON [dbo].usp_CRM_GetEmailTemplates
+GRANT EXEC 
+	ON [dbo].[usp_CRM_GetEmailTemplates]
 	TO [crm]
-GO
