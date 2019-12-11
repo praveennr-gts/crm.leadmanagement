@@ -220,7 +220,6 @@
     <Content Include="ajax\projects.aspx" />
     <Content Include="ajax\reports.aspx" />
     <Content Include="ajax\serviceproviders.aspx" />
-    <Content Include="ajax\stats.aspx" />
     <Content Include="ajax\subscribe.aspx" />
     <Content Include="ajax\templates.aspx" />
     <Content Include="ajax\utility.aspx" />
@@ -345,6 +344,9 @@
     <Compile Include="ajax\ListingsHandler.ashx.cs">
       <DependentUpon>ListingsHandler.ashx</DependentUpon>
     </Compile>
+    <Compile Include="ajax\StatsHandler.ashx.cs">
+      <DependentUpon>StatsHandler.ashx</DependentUpon>
+    </Compile>
     <Compile Include="ajax\UserHandler.ashx.cs">
       <DependentUpon>UserHandler.ashx</DependentUpon>
     </Compile>
@@ -431,10 +433,6 @@
     </Compile>
     <Compile Include="ajax\misc.aspx.cs">
       <DependentUpon>misc.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="ajax\stats.aspx.cs">
-      <DependentUpon>stats.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="Billing\ajax\billing.aspx.cs">
@@ -614,6 +612,7 @@
     <Content Include="ajax\CustomerServiceHandler.ashx" />
     <Content Include="ajax\CalendarHandler.ashx" />
     <Content Include="ajax\ListingDocumentsHandler.ashx" />
+    <Content Include="ajax\StatsHandler.ashx" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.eot" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.ttf" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.woff" />
