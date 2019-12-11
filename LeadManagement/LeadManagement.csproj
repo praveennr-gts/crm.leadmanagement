@@ -208,12 +208,10 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
-    <Content Include="ajax\calendar.aspx" />
     <Content Include="ajax\campaigns.aspx" />
     <Content Include="ajax\contacts.aspx" />
     <Content Include="ajax\dealmanager.aspx" />
     <Content Include="ajax\customformmanager.aspx" />
-    <Content Include="ajax\listingdocuments.aspx" />
     <Content Include="ajax\misc.aspx" />
     <Content Include="ajax\mobile.aspx" />
     <Content Include="ajax\notifications.aspx" />
@@ -222,7 +220,6 @@
     <Content Include="ajax\projects.aspx" />
     <Content Include="ajax\reports.aspx" />
     <Content Include="ajax\serviceproviders.aspx" />
-    <Content Include="ajax\stats.aspx" />
     <Content Include="ajax\subscribe.aspx" />
     <Content Include="ajax\templates.aspx" />
     <Content Include="ajax\utility.aspx" />
@@ -313,9 +310,8 @@
     <Compile Include="admin\ClearCacheHandler.ashx.cs">
       <DependentUpon>ClearCacheHandler.ashx</DependentUpon>
     </Compile>
-    <Compile Include="ajax\calendar.aspx.cs">
-      <DependentUpon>calendar.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
+    <Compile Include="ajax\CalendarHandler.ashx.cs">
+      <DependentUpon>CalendarHandler.ashx</DependentUpon>
     </Compile>
     <Compile Include="ajax\campaigns.aspx.cs">
       <DependentUpon>campaigns.aspx</DependentUpon>
@@ -342,8 +338,14 @@
     <Compile Include="ajax\help\ConfluenceHelpHandler.ashx.cs">
       <DependentUpon>ConfluenceHelpHandler.ashx</DependentUpon>
     </Compile>
+    <Compile Include="ajax\ListingDocumentsHandler.ashx.cs">
+      <DependentUpon>ListingDocumentsHandler.ashx</DependentUpon>
+    </Compile>
     <Compile Include="ajax\ListingsHandler.ashx.cs">
       <DependentUpon>ListingsHandler.ashx</DependentUpon>
+    </Compile>
+    <Compile Include="ajax\StatsHandler.ashx.cs">
+      <DependentUpon>StatsHandler.ashx</DependentUpon>
     </Compile>
     <Compile Include="ajax\UserHandler.ashx.cs">
       <DependentUpon>UserHandler.ashx</DependentUpon>
@@ -364,10 +366,6 @@
     </Compile>
     <Compile Include="ajax\customformmanager.aspx.cs">
       <DependentUpon>customformmanager.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="ajax\listingdocuments.aspx.cs">
-      <DependentUpon>listingdocuments.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="ajax\mobile.aspx.cs">
@@ -417,6 +415,7 @@
       <DependentUpon>widget.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
+    <Compile Include="Base\AjaxHandlerAuthorization.cs" />
     <Compile Include="InternalClasses\OAuthSyncConfiguration.cs" />
     <Compile Include="OAuth\OAuth.aspx.cs">
       <DependentUpon>OAuth.aspx</DependentUpon>
@@ -434,10 +433,6 @@
     </Compile>
     <Compile Include="ajax\misc.aspx.cs">
       <DependentUpon>misc.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="ajax\stats.aspx.cs">
-      <DependentUpon>stats.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="Billing\ajax\billing.aspx.cs">
@@ -615,6 +610,9 @@
     <Content Include="ajax\DealsHandler.ashx" />
     <Content Include="ajax\help\ConfluenceHelpHandler.ashx" />
     <Content Include="ajax\CustomerServiceHandler.ashx" />
+    <Content Include="ajax\CalendarHandler.ashx" />
+    <Content Include="ajax\ListingDocumentsHandler.ashx" />
+    <Content Include="ajax\StatsHandler.ashx" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.eot" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.ttf" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.woff" />

@@ -17,10 +17,7 @@ namespace Gabriels.CRM.LeadManagement
 			{ new Tuple<Type, PageAction>(typeof(DealManager), PageAction.DeleteDeal), new List<string> { PermissionKey.DeleteDeal } },
 			{ new Tuple<Type, PageAction>(typeof(DealManager), PageAction.GetDealStatus), new List<string> { PermissionKey.ViewDeal } },
 			{ new Tuple<Type, PageAction>(typeof(DealManager), PageAction.GetLeadDeals), new List<string> { PermissionKey.ViewLead } },
-
-			//Business Documents
-			{ new Tuple<Type, PageAction>(typeof(ListingDocuments), PageAction.DeleteListingDocument), new List<string> { PermissionKey.DeletePrintListingTemplate } },
-	
+			
 			//Business Reports
 			{ new Tuple<Type, PageAction>(typeof(Reports), PageAction.ViewAll), new List<string> { PermissionKey.ViewReports } },
 
@@ -32,15 +29,6 @@ namespace Gabriels.CRM.LeadManagement
 			{ new Tuple<Type, PageAction>(typeof(ServiceProviders), PageAction.DeleteServiceProvider), new List<string> { PermissionKey.DeleteServiceProvider } },
 			{ new Tuple<Type, PageAction>(typeof(ServiceProviders), PageAction.ReviewServiceProvider), new List<string> { PermissionKey.AddReview } },
 
-			//Calendar
-			{ new Tuple<Type, PageAction>(typeof(Calendar), PageAction.ViewAll), new List<string> { PermissionKey.ViewCalendar } },
-			{ new Tuple<Type, PageAction>(typeof(Calendar), PageAction.ViewAllEvents), new List<string> { PermissionKey.ViewCalendar } },
-			{ new Tuple<Type, PageAction>(typeof(Calendar), PageAction.ViewScheduled), new List<string> { PermissionKey.ViewCalendar } },
-			{ new Tuple<Type, PageAction>(typeof(Calendar), PageAction.AddEvent), new List<string> { PermissionKey.AddEditEvent } },
-			{ new Tuple<Type, PageAction>(typeof(Calendar), PageAction.AddRecurringEvent), new List<string> { PermissionKey.AddEditEvent } },
-			{ new Tuple<Type, PageAction>(typeof(Calendar), PageAction.AddAssistantAvailability), new List<string> { PermissionKey.AddEditAvailability } },
-			{ new Tuple<Type, PageAction>(typeof(Calendar), PageAction.UpdateAssistantAvailability), new List<string> { PermissionKey.AddEditAvailability } },
-			
 			//Campaigns
 			{ new Tuple<Type, PageAction>(typeof(Campaigns), PageAction.ViewAll), new List<string> { PermissionKey.ViewListingAlert } },
 			{ new Tuple<Type, PageAction>(typeof(Campaigns), PageAction.CreateDripMarketingWorkflow), new List<string> { PermissionKey.AddEditWorkflow } },
@@ -78,7 +66,6 @@ namespace Gabriels.CRM.LeadManagement
 			{ new Tuple<Type, PageAction>(typeof(Utility), PageAction.CreatePropertyDomain), new List<string> { PermissionKey.PropertyDomain} },
 			{ new Tuple<Type, PageAction>(typeof(Listings), PageAction.ViewCompanyListings), new List<string> { PermissionKey.ViewCompanyListing} },
 			{ new Tuple<Type, PageAction>(typeof(Listings), PageAction.ViewSoldListings), new List<string> { PermissionKey.ViewSoldListings} },
-			{ new Tuple<Type, PageAction>(typeof(ListingDocuments), PageAction.DeleteEmailListingTemplate), new List<string> { PermissionKey.DeleteEmailListingTemplate} },
 			{ new Tuple<Type, PageAction>(typeof(Listings), PageAction.GetPropertyWebsite), new List<string> { PermissionKey.ViewPropertyWebsite} },
 			{ new Tuple<Type, PageAction>(typeof(CurrentUserLeads), PageAction.RequestFloorDuty), new List<string> { PermissionKey.FloorDuty} },
 	
@@ -90,9 +77,6 @@ namespace Gabriels.CRM.LeadManagement
 			{ new Tuple<Type, PageAction>(typeof(User), PageAction.GetTeamAgentsByTeamId), new List<string> { PermissionKey.ViewTeamUsers } },
 			{ new Tuple<Type, PageAction>(typeof(Widget), PageAction.ViewAll), new List<string> { PermissionKey.ViewWidgets} },
 			{ new Tuple<Type, PageAction>(typeof(Widget), PageAction.UpdateWidget), new List<string> { PermissionKey.EditWidgets} },
-			{ new Tuple<Type, PageAction>(typeof(Calendar), PageAction.ViewAllRsvpEvents), new List<string> { PermissionKey.ViewRsvpEvents} },
-			{ new Tuple<Type, PageAction>(typeof(Calendar), PageAction.CreateRsvpEvent), new List<string> { PermissionKey.AddEditRsvpEvent } },
-			{ new Tuple<Type, PageAction>(typeof(Calendar), PageAction.UpdateRsvpEvent), new List<string> { PermissionKey.AddEditRsvpEvent } },
 
 			//Templates
 			{ new Tuple<Type, PageAction>(typeof(PrintOrders), PageAction.ViewAll), new List<string> { PermissionKey.ViewPrintOrder } },
