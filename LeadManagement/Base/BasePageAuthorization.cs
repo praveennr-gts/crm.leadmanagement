@@ -11,13 +11,6 @@ namespace Gabriels.CRM.LeadManagement
 	{
 		protected static Dictionary<Tuple<Type, PageAction>, List<string>> PageActionsPermissionsDictionary = new Dictionary<Tuple<Type, PageAction>, List<string>>
 		{
-			//Business Deals
-			{ new Tuple<Type, PageAction>(typeof(DealManager), PageAction.AddDeal), new List<string> { PermissionKey.AddEditDeal } },
-			{ new Tuple<Type, PageAction>(typeof(DealManager), PageAction.UpdateDeal), new List<string> { PermissionKey.AddEditDeal } },
-			{ new Tuple<Type, PageAction>(typeof(DealManager), PageAction.DeleteDeal), new List<string> { PermissionKey.DeleteDeal } },
-			{ new Tuple<Type, PageAction>(typeof(DealManager), PageAction.GetDealStatus), new List<string> { PermissionKey.ViewDeal } },
-			{ new Tuple<Type, PageAction>(typeof(DealManager), PageAction.GetLeadDeals), new List<string> { PermissionKey.ViewLead } },
-			
 			//Business Reports
 			{ new Tuple<Type, PageAction>(typeof(Reports), PageAction.ViewAll), new List<string> { PermissionKey.ViewReports } },
 

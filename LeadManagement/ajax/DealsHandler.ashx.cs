@@ -2,20 +2,35 @@
 using Gabriels.CRM.LeadManagement;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace LeadManagement.ajax
 {
-	public class DealsHandler : AjaxHandler
+    public class DealsHandler : AjaxHandler
 	{
 		private const string GetDealTypesStatusesAction = "GetDealTypesStatuses";
 		private const string GetDeals = "GetDeals";
+		
+		private const string AddDeal = "AddDeal";
+		private const string UpdateDeal = "UpdateDeal";
+		private const string Detail = "Detail";
+		private const string DeleteDeal = "DeleteDeal";
+        private const string GetLeadDeals = "GetLeadDeals";
 
-		public IDealsBL DealsBL { get; set; }
+		private const string GetTestimonial = "GetTestimonial";
+		private const string RequestTestimonial = "RequestTestimonial";
+		private const string ResendTestimonial = "ResendTestimonial";
+
+        public IDealsBL DealsBL { get; set; }
 
 		public override async Task<ProcessActionResult> GetActionResult(string action)
 		{
-			switch (action)
+			var currentUser = AuthenticationManager.CurrentUser;
+			var userAgents = UserController.GetAgents();
+			bool status;
+
+            switch (action)
 			{
 				case GetDealTypesStatusesAction:
 				{
@@ -30,7 +45,6 @@ namespace LeadManagement.ajax
 
 				case GetDeals:
 				{
-					var userAgents = UserController.GetAgents();
 					var recordsFrom = ActionParameters.GetIntOrNull("from");
 					var recordsTo = ActionParameters.GetIntOrNull("to");
 					var searchTerm = ActionParameters.GetString("SearchTerm");
@@ -72,9 +86,189 @@ namespace LeadManagement.ajax
 					};
 				}
 
+				case GetLeadDeals:
+				{
+					var idLead = ActionParameters.GetInt("IdLead");
+					var deals = DealController.GetLeadDeals(idLead, currentUser.Website.WebsiteUrl);
+					return new ProcessActionResult
+					{
+						Status = deals != null,
+						Data = new {deals}
+					};
+				}
 
+				case ResendTestimonial:
+				{
+					var idDeal = ActionParameters.GetInt("IdDeal");
+					var idTestimonial = ActionParameters.GetInt("IdTestimonial");
+					status = TestimonialController.ResendTestimonial(idTestimonial);
+					var testimonial = new Testimonial();
+					if (status)
+					{
+						var testimonials = TestimonialController.GetTestimonials(idDeal);
+						if (testimonials.Count > 0)
+						{
+							testimonial = testimonials.FirstOrDefault(test => test.IdTestimonial == idTestimonial);
+						}
+					}
+					else
+					{
+						testimonial.ProcessStatus = -1;
+					}
 
+					return new ProcessActionResult
+					{
+						Status = status,
+						Data = new {testimonial}
+					};
+				}
 
+				case RequestTestimonial:
+				{
+					var idDeal = ActionParameters.GetInt("IdDeal");
+					var idTestimonial = TestimonialController.RequestTestimonial(idDeal);
+					var testimonial = new Testimonial();
+					if (idTestimonial > 0)
+					{
+						var testimonials = TestimonialController.GetTestimonials(idDeal);
+						if (testimonials.Count > 0)
+						{
+							testimonial = testimonials.FirstOrDefault(test => test.IdTestimonial == idTestimonial);
+						}
+					}
+					else
+					{
+						testimonial.ProcessStatus = -1;
+					}
+
+					return new ProcessActionResult
+					{
+						Status = idTestimonial > 0,
+						Data = new {testimonial}
+					};
+				}
+
+				case GetTestimonial:
+				{
+					var testimonials = TestimonialController.GetTestimonials(ActionParameters.GetInt("IdDeal"));
+					var testimonial = new Testimonial();
+					if (testimonials.Count > 0)
+					{
+						testimonial = testimonials.OrderByDescending(test => test.DateCreated).FirstOrDefault();
+					}
+					else
+					{
+						testimonial.ProcessStatus = -10;
+					}
+
+					return new ProcessActionResult
+					{
+						//TODO check if the testimonials != null should be replaced with testimonials.Count>0
+						Status = testimonials != null,
+						Data = new {testimonial}
+					};
+				}
+
+				case Detail:
+				{
+					//TODO: refactor to return ProcessActionResult
+					// Deal d = DealController.GetDeal(ActionParameters.GetInt("idDeal"));
+					var deal = await DealsBL.GetDealByIdDealAsync(ActionParameters.GetInt("idDeal"));
+
+					if (deal != null)
+					{
+						deal.NameAgentBuy = string.Empty;
+						if (!string.IsNullOrEmpty(deal.IdAgentBuy))
+						{
+							var agentInfo = LeadManagementHelper.AgentLookupById(userAgents, deal.IdAgentBuy);
+							deal.NameAgentBuy = agentInfo.AgentName;
+						}
+
+						deal.NameAgentList = string.Empty;
+						if (!string.IsNullOrEmpty(deal.IdAgentList))
+						{
+							var agentInfo = LeadManagementHelper.AgentLookupById(userAgents, deal.IdAgentList);
+							deal.NameAgentList = agentInfo.AgentName;
+						}
+
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new {deal}
+						};
+					}
+
+					return new ProcessActionResult
+					{
+						Status = false,
+						Data = null
+					};
+				}
+
+				case AddDeal:
+				{
+					var startDate = ActionParameters.GetDateTimeOrNull("StartDate");
+					var closingDate = ActionParameters.GetDateTimeOrNull("EndDate");
+					status = DealController.AddDeal(
+						currentUser.IdAppUser,
+						ActionParameters.GetInt("IdLead"),
+						ActionParameters.GetString("IdListing"),
+						ActionParameters.GetIntOrNull("IdDealStatus"),
+						ActionParameters.GetString("DisplayAddress"),
+						ActionParameters.GetDouble("ListingPrice"),
+						ActionParameters.GetString("MLSID"),
+						ActionParameters.GetDouble("ContractPrice"),
+						startDate,
+						closingDate,
+						ActionParameters.GetInt("IdDealSide"),
+						ActionParameters.GetInt("IdAgentBuy"),
+						ActionParameters.GetString("IdAgentList"),
+						ActionParameters.GetIntOrNull("IdDealType"));
+
+					return new ProcessActionResult
+					{
+						Status = status,
+						Message = status ? "Deal has been created" : "Error creating deal"
+					};
+				}
+
+				case UpdateDeal:
+				{
+					var startDate = ActionParameters.GetDateTimeOrNull("StartDate");
+					var closingDate = ActionParameters.GetDateTimeOrNull("EndDate");
+					status = DealController.UpdateDeal(
+						ActionParameters.GetInt("IdDeal"),
+						ActionParameters.GetIntOrNull("IdLead"),
+						ActionParameters.GetIntOrNull("IdDealStatus"),
+						ActionParameters.GetDoubleOrNull("ListingPrice"),
+						ActionParameters.GetDoubleOrNull("ContractPrice"),
+						startDate,
+						closingDate,
+						ActionParameters.GetString("DealSide"),
+						ActionParameters.GetString("IdAgentBuy"),
+						ActionParameters.GetString("IdAgentList"),
+						ActionParameters.GetDoubleOrNull("CommissionBuy"),
+						ActionParameters.GetDoubleOrNull("CommissionList"),
+						ActionParameters.GetIntOrNull("IdDealType"),
+						ActionParameters.GetString("PaidDate"));
+
+					return new ProcessActionResult
+					{
+						Status = status,
+						Message = status ? "Deal has been updated" : "Error updating deal"
+					};
+				}
+
+				case DeleteDeal:
+				{
+					status = DealController.DeleteDeal(ActionParameters.GetInt("IdDeal"));
+					return new ProcessActionResult
+					{
+						Status = status,
+						Message = status ? string.Empty : "Error deleting deal",
+						Data = null
+					};
+				}
 
 				default:
 				{
