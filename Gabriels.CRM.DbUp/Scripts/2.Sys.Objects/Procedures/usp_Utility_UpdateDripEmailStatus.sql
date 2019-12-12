@@ -51,8 +51,6 @@ BEGIN
 	-- get number of rows updated (if any)
 	SET @campaignUpdateRowCount = @@ROWCOUNT
 
-	EXEC usp_CRM_Redis_AddDripEmail @IdDripEmail
-
 	COMMIT TRANSACTION
 
 	--Drip Workflow Email Completed  
