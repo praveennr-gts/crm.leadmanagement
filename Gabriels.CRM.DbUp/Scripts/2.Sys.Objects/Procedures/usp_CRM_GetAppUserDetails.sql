@@ -87,6 +87,8 @@ BEGIN
 	INNER JOIN dbo.Cache_ParentAccounts c WITH (NOLOCK) ON a.IdAccountGroup = c.IdAccountGroup
 		AND a.IdAccount = c.IdAccount
 	LEFT JOIN Cache_Websites_AccountHierarchy CWAH WITH (NOLOCK) ON c.ClientIdWebSite = CWAH.IdWebsite
+	LEFT JOIN dbo.Configuration_WebsitePrimaryAccount cwp WITH (NOLOCK) ON cwp.IdWebsite=c.ClientIdWebSite
+	where ((cwp.IdWebsite IS NOT NULL AND b.IdAccount<>0 ) OR cwp.IdWebsite IS NULL)
 END
 
 GO
