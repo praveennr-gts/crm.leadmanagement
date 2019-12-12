@@ -53,28 +53,6 @@ namespace LeadManagement.ajax
 				ExceptionLogger.LogException(new CRMException("Casting ActionParams", ex));
 			}
 
-			// get page action
-			Gabriels.CRM.LeadManagement.PageAction action;
-			if (!Enum.TryParse(context.Request["action"], true, out action))
-			{
-				HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action");
-				return;
-			}
-
-			var permissionsDictionaryKey = new Tuple<Type, PageAction>(GetType().BaseType, action);
-			if (PageActionsPermissionsDictionary.ContainsKey(permissionsDictionaryKey) && !AuthorizationManager.IsUserAuthorized(PageActionsPermissionsDictionary[permissionsDictionaryKey]))
-			{
-				HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action");
-				return;
-			}
-
-            var configurationFeatureDictionaryKey = new Tuple<Type, PageAction>(GetType().BaseType, action);
-            if (PageActionsConfigurationFeatureDictionary.ContainsKey(configurationFeatureDictionaryKey) && !ConfigurationBL.IsConfigurationFeatureEnabled(PageActionsConfigurationFeatureDictionary[configurationFeatureDictionaryKey]))
-            {
-                HandleError((int)HttpStatusCode.InternalServerError, "Feature is not enabled");
-                return;
-            }
-
             var result = LeadManagementHelper.Serialize(await GetActionResult(context.Request["action"]));
 
 			context.Response.Write(result);
