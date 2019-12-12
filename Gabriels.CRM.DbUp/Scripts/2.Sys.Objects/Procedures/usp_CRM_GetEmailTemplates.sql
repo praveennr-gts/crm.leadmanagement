@@ -206,7 +206,7 @@ BEGIN
 			,ListingSectionList
 			,AllowUpdate = CASE 
 				WHEN CreatedBy = ISNULL(@IdAgent, '')
-					AND IdAccount = @IdAccount
+					AND a.IdAccount = @IdAccount
 					THEN 'Y'
 				ELSE 'N'
 				END
@@ -236,6 +236,8 @@ BEGIN
 			FROM EmailTemplate_Users
 			) b ON a.IdEmailTemplate = b.IdEmailTemplate
 			AND b.RowNo = 1
+		LEFT JOIN dbo.Cache_ParentAccounts CP WITH (NOLOCK) ON a.IdAccount = CP.IdAccount
+			AND a.IdAccountGroup = CP.IdAccountGroup
 		WHERE (
 				(
 					(
@@ -243,27 +245,27 @@ BEGIN
 						OR IsShared = 1
 						OR b.IdAppUser = @IdAppUser
 						) -- OR (CreatedBy = ISNULL(@IdAgent, CreatedBy) AND @IdAccountGroup=10 AND @IdAccount=948))  
-					AND IdAccountGroup = @IdAccountGroup
+					AND a.IdAccountGroup = @IdAccountGroup
 					AND (
 						(
-							IdAccount = @IdAccount
-							OR AccountHierarchy LIKE @AccountHierarchy + '%'
+							a.IdAccount = @IdAccount
+							OR a.AccountHierarchy LIKE @AccountHierarchy + '%'
 							)
 						OR (
-							IdAccount = 0
+							a.IdAccount = 0
 							AND IsShared = 1
 							OR b.IdAppUser = @IdAppUser
 							)
 						)
 					)
 				OR (
-					IdAccountGroup = 0
-					AND IdAccount = 0
+					a.IdAccountGroup = 0
+					AND a.IdAccount = 0
 					)
 				OR (
 					IdEmailTemplateGroup = ISNULL(@IdEmailTemplateGroup, 200)
-					AND IdAccountGroup = 493
-					AND IdAccount = 495
+					AND a.IdAccountGroup = 493
+					AND a.IdAccount = 495
 					AND @IdAccountGroup NOT IN (
 						514
 						,533
@@ -287,6 +289,13 @@ BEGIN
 				@SearchTerm IS NULL
 				OR Name LIKE '%' + @SearchTerm + '%'
 				)
+			AND (
+				CP.ClientIdWebSite = @IdWebsite
+				OR (
+					CP.ClientIdWebSite IS NULL
+					AND a.IdAccountGroup = 0
+					)
+				)
 	END
 	ELSE
 	BEGIN
@@ -307,7 +316,7 @@ BEGIN
 			,ListingSectionList
 			,AllowUpdate = CASE 
 				WHEN CreatedBy = ISNULL(@IdAgent, '')
-					AND IdAccount = @IdAccount
+					AND a.IdAccount = @IdAccount
 					THEN 'Y'
 				ELSE 'N'
 				END
@@ -337,6 +346,8 @@ BEGIN
 			FROM EmailTemplate_Users
 			) b ON a.IdEmailTemplate = b.IdEmailTemplate
 			AND b.RowNo = 1
+		LEFT JOIN Cache_ParentAccounts CP ON a.IdAccountGroup = CP.IdAccountGroup
+			AND a.IdAccount = CP.IdAccount
 		WHERE (
 				(
 					(
@@ -344,21 +355,21 @@ BEGIN
 						OR IsShared = 1
 						OR b.IdAppUser = @IdAppUser
 						)
-					AND IdAccountGroup = @IdAccountGroup
+					AND a.IdAccountGroup = @IdAccountGroup
 					AND (
-						IdAccount = @IdAccount
-						OR IdAccount = 0
-						OR AccountHierarchy LIKE @AccountHierarchy + '%'
+						a.IdAccount = @IdAccount
+						OR a.IdAccount = 0
+						OR a.AccountHierarchy LIKE @AccountHierarchy + '%'
 						OR (
-							IdAccount = 0
+							a.IdAccount = 0
 							AND IsShared = 1
 							OR b.IdAppUser = @IdAppUser
 							)
 						)
 					)
 				OR (
-					IdAccountGroup = 0
-					AND IdAccount = 0
+					a.IdAccountGroup = 0
+					AND a.IdAccount = 0
 					)
 				OR IdEmailTemplateType IN (
 					1000
@@ -373,6 +384,13 @@ BEGIN
 			AND (
 				@SearchTerm IS NULL
 				OR Name LIKE '%' + @SearchTerm + '%'
+				)
+			AND (
+				CP.ClientIdWebSite = @IdWebsite
+				OR (
+					CP.ClientIdWebSite IS NULL
+					AND a.IdAccountGroup = 0
+					)
 				)
 	END
 
@@ -402,9 +420,8 @@ BEGIN
 	SELECT ISNULL(MAX(RowNumber), 0) AS TotalResults
 	FROM @Templates
 END
-
 GO
 
-GRANT EXEC 
+GRANT EXEC
 	ON [dbo].[usp_CRM_GetEmailTemplates]
 	TO [crm]
