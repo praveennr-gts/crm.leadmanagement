@@ -22,7 +22,8 @@ BEGIN
 	--------------------------------------------------------
 
 	DECLARE @PrimaryIdAccount INT,
-	@AccountHierarchy NVARCHAR(200)
+	@AccountHierarchy NVARCHAR(200),
+	@IdWebsite INT
 
     SET @EndDate = CASE WHEN @StartDate = @EndDate THEN dateadd(dd,1,@EndDate) ELSE @EndDate END
 
@@ -46,7 +47,8 @@ BEGIN
 	-- Get Primary IdAccount
 	--------------------------------------------------------
 
-	SELECT @PrimaryIdAccount = IdAccountPrimary
+	SELECT @PrimaryIdAccount = IdAccountPrimary,
+	@IdWebsite =ClientIdWebSite
 	FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
@@ -69,13 +71,12 @@ BEGIN
 		[Last Login]		= NULL,
 		[Login Count]		= 0
 	FROM dbo.AppUser x WITH (NOLOCK)
-	WHERE EXISTS (SELECT *
-				  FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
-				  WHERE IdAccountGroup = x.IdAccountGroup
-						AND (IdAccount = x.IdAccount OR @IdAccount=0 OR AccountHierarchy LIKE @AccountHierarchy+'%')
-						AND IdAccountGroup = @IdAccountGroup
-						AND (IdAccountPrimary = @PrimaryIdAccount OR AccountHierarchy LIKE @AccountHierarchy+'%'))
-
+	Inner Join Cache_ParentAccounts cp WITH (NOLOCK)
+	on x.IdAccountGroup=cp.IdAccountGroup AND x.IdAccount=cp.IdAccount
+	Left Join Configuration_WebsitePrimaryAccount cwp WITH (NOLOCK)
+	on cp.ClientIdWebSite=cwp.IdWebsite
+	Where (cp.ClientIdWebSite=@IdWebsite AND cwp.IdWebsite IS NOT NULL)
+	OR (cp.IdAccountGroup=@IdAccountGroup AND cwp.IdWebsite IS NULL AND cp.AccountHierarchy LIKE @AccountHierarchy+'%')
         
 	--------------------------------------------------------
 	-- Get Login Information
@@ -119,11 +120,6 @@ END
 
 GO
 
-GRANT EXEC
+GRANT EXEC 
 	ON [dbo].usp_Report_GetUserLoginStats
 	TO [crm]
-
-
-
-
-
