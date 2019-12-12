@@ -17,10 +17,7 @@ namespace Gabriels.CRM.LeadManagement
 			{ new Tuple<Type, PageAction>(typeof(DealManager), PageAction.DeleteDeal), new List<string> { PermissionKey.DeleteDeal } },
 			{ new Tuple<Type, PageAction>(typeof(DealManager), PageAction.GetDealStatus), new List<string> { PermissionKey.ViewDeal } },
 			{ new Tuple<Type, PageAction>(typeof(DealManager), PageAction.GetLeadDeals), new List<string> { PermissionKey.ViewLead } },
-
-			//Business Documents
-			{ new Tuple<Type, PageAction>(typeof(ListingDocuments), PageAction.DeleteListingDocument), new List<string> { PermissionKey.DeletePrintListingTemplate } },
-	
+			
 			//Business Reports
 			{ new Tuple<Type, PageAction>(typeof(Reports), PageAction.ViewAll), new List<string> { PermissionKey.ViewReports } },
 
@@ -69,7 +66,6 @@ namespace Gabriels.CRM.LeadManagement
 			{ new Tuple<Type, PageAction>(typeof(Utility), PageAction.CreatePropertyDomain), new List<string> { PermissionKey.PropertyDomain} },
 			{ new Tuple<Type, PageAction>(typeof(Listings), PageAction.ViewCompanyListings), new List<string> { PermissionKey.ViewCompanyListing} },
 			{ new Tuple<Type, PageAction>(typeof(Listings), PageAction.ViewSoldListings), new List<string> { PermissionKey.ViewSoldListings} },
-			{ new Tuple<Type, PageAction>(typeof(ListingDocuments), PageAction.DeleteEmailListingTemplate), new List<string> { PermissionKey.DeleteEmailListingTemplate} },
 			{ new Tuple<Type, PageAction>(typeof(Listings), PageAction.GetPropertyWebsite), new List<string> { PermissionKey.ViewPropertyWebsite} },
 			{ new Tuple<Type, PageAction>(typeof(CurrentUserLeads), PageAction.RequestFloorDuty), new List<string> { PermissionKey.FloorDuty} },
 	
@@ -84,10 +80,6 @@ namespace Gabriels.CRM.LeadManagement
 
 			//Templates
 			{ new Tuple<Type, PageAction>(typeof(PrintOrders), PageAction.ViewAll), new List<string> { PermissionKey.ViewPrintOrder } },
-			{ new Tuple<Type, PageAction>(typeof(Templates), PageAction.Detail), new List<string> { PermissionKey.ViewTemplate } },
-			{ new Tuple<Type, PageAction>(typeof(Templates), PageAction.AddTemplate), new List<string> { PermissionKey.AddTemplates } },
-			{ new Tuple<Type, PageAction>(typeof(Templates), PageAction.UpdateTemplate), new List<string> { PermissionKey.EditTemplates } },
-			{ new Tuple<Type, PageAction>(typeof(Templates), PageAction.DeleteTemplate), new List<string> { PermissionKey.DeleteTemplate } },
 		};
 
 		protected static Dictionary<Tuple<Type, PageAction>, string> PageActionsConfigurationFeatureDictionary = new Dictionary<Tuple<Type, PageAction>, string>
