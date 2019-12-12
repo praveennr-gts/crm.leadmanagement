@@ -211,6 +211,7 @@ namespace LeadManagement
 							FacebookUrl = curLoginUser.FacebookUrl,
 							LinkedInUrl = curLoginUser.LinkedInUrl,
 							IdWebsite = curLoginUser.Website.IdWebsite,
+							ClientIdWebsite = curLoginUser.Website.ClientIdWebsite,
 							InstagramUrl = curLoginUser.InstagramUrl,
 							ContactEmail = curLoginUser.ContactEmail,
 							ContactMobile = curLoginUser.ContactMobile,

@@ -321,6 +321,7 @@ namespace LeadManagement.Includes.ajax
 									ContactWebsite = currentUser.ContactWebsite,
 									LeadRoutingEnabled = currentUser.LeadRoutingEnabled,
 									IdWebsite = currentUser.Website.IdWebsite,
+									ClientIdWebsite = currentUser.Website.ClientIdWebsite,
 									TemplateHeaderLogo = currentUser.TemplateHeaderLogo,
 									TemplateHeaderLogoDark = currentUser.TemplateHeaderLogoDark,
 									IdNotificationPreference = currentUser.IdNotificationPreference,
