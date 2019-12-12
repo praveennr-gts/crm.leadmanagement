@@ -443,7 +443,8 @@
 		MatchActiveListing,
 		GetMatchedActiveListings,
 		GetDealTypesStatuses,
-		GetEmailTemplates
+		GetEmailTemplates,
+		GetDeals
 	}
 
 	public enum ListingFilterType
