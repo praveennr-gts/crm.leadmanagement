@@ -12,6 +12,12 @@ namespace LeadManagement.ajax
     /// </summary>
     public class AuthenticationHandler : AjaxHandler
     {
+        private const string Logout = "Logout";
+        private const string Login = "Login";
+        private const string SignUp = "Signup";
+        private const string RegisterUser = "RegisterUser";
+        private const string ForgotPassword = "ForgotPassword";
+
         /// <inheritdoc />
         public override async Task<ProcessActionResult> GetActionResult(string action)
         {
@@ -22,7 +28,7 @@ namespace LeadManagement.ajax
 
             switch (action)
             {
-                case "Logout":
+                case Logout:
                 {
                     AuthenticationManager.SignOutCurrentUser();
                     token = string.Empty;
@@ -30,14 +36,14 @@ namespace LeadManagement.ajax
                     break;
                 }
 
-                case PageAction.Login:
+                case Login:
 
                     try
                     {
-                        var emailUser = ActionParameters.GetString("email") == null ? null : ActionParameters.GetString("email").ToLower().Trim();
-                        var password = ActionParameters.GetString("password") == null ? null : ActionParameters.GetString("password").Trim();
-
-                        var user = await AuthenticationManager.SetLoginUserByUsernameAndPasswordAsync(emailUser, password);
+                        var emailUser = ActionParameters.GetString("email")?.ToLower().Trim();
+                        var password = ActionParameters.GetString("password")?.Trim();
+                        var user = await AuthenticationManager.SetLoginUserByUsernameAndPasswordAsync(
+                            emailUser, password);
                         if (user != null)
                         {
                             token = user.Token;
@@ -48,41 +54,49 @@ namespace LeadManagement.ajax
                     {
                         //handle the error?
                     }
+
                     break;
 
-                case PageAction.Signup:
-                    KeyValuePair<int, string> signupStatus = AuthenticationManager.SignUpAppUser(ActionParameters);
-                    result = (signupStatus.Key > -1);
-                    message = signupStatus.Value;
+                case SignUp:
+                {
+                    //TODO: confirm that this is not used anywhere
+                    var signUpStatus = AuthenticationManager.SignUpAppUser(ActionParameters);
+                    result = signUpStatus.Key > -1;
+                    message = signUpStatus.Value;
                     break;
+                }
 
-                case PageAction.RegisterUser:
-                    KeyValuePair<int, string> registerStatus = AuthenticationManager.RegisterAppUser(ActionParameters);
-                    result = (registerStatus.Key > -1);
+                case RegisterUser:
+                {
+                    var registerStatus = AuthenticationManager.RegisterAppUser(ActionParameters);
+                    result = registerStatus.Key > -1;
                     id = Convert.ToString(registerStatus.Key);
                     message = registerStatus.Value;
                     break;
+                }
 
-                case PageAction.ForgotPassword:
-                    KeyValuePair<bool, string> found = await AuthenticationManager.ResetPasswordByEmail(ActionParameters);
+                case ForgotPassword:
+                {
+                    var found = await AuthenticationManager.ResetPasswordByEmail(ActionParameters);
                     result = found.Key;
                     message = found.Value;
                     break;
+                }
+
+                default:
+                {
+                    throw new Exception($"Action implementation is missing for {action}.");
+                }
             }
 
-            return new ProcessActionResult
+            return new ProcessLoginActionResult
             {
                 Status = result,
-                Data = new
-                {
-                    id = id,
-                    success = "true",
-                    token = string.Empty,
-                    message = string.Empty
-                }
+                id = id,
+                success = result ? "true" : "false",
+                token = token,
+                message = message
             };
-
-            //Response.Write($"{{ \"id\" : \"{id}\", \"success\" : {((result) ? "true" : "false")}, \"token\" : \"{token}\", \"message\" : \"{message}\" }}");
         }
     }
 }

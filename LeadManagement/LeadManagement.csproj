@@ -285,7 +285,6 @@
     <Content Include="Impersonate.aspx" />
     <Content Include="Global.asax" />
     <Content Include="ajax\user.aspx" />
-    <Content Include="ajax\auth.aspx" />
     <Content Include="ajax\email.aspx" />
     <Content Include="ajax\leads.aspx" />
     <Content Include="ajax\listings.aspx" />
@@ -415,6 +414,7 @@
     </Compile>
     <Compile Include="Base\AjaxHandlerAuthorization.cs" />
     <Compile Include="InternalClasses\OAuthSyncConfiguration.cs" />
+    <Compile Include="InternalClasses\ProcessLoginActionResult.cs" />
     <Compile Include="OAuth\OAuth.aspx.cs">
       <DependentUpon>OAuth.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -520,10 +520,6 @@
     <Compile Include="Enums\Enums.cs" />
     <Compile Include="ajax\user.aspx.cs">
       <DependentUpon>user.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="ajax\auth.aspx.cs">
-      <DependentUpon>auth.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="ajax\email.aspx.cs">
