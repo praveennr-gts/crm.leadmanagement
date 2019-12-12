@@ -1,8 +1,8 @@
-﻿using System;
-using System.Threading.Tasks;
+﻿using Gabriels.CRM.BusinessLayer.Deals;
 using Gabriels.CRM.LeadManagement;
-using Gabriels.CRM.BusinessLayer.Deals;
+using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace LeadManagement.ajax
 {
@@ -18,75 +18,69 @@ namespace LeadManagement.ajax
 			switch (action)
 			{
 				case GetDealTypesStatusesAction:
-					{
-						var dealTypes = await DealsBL.GetDealTypesStatusesAsync();
+				{
+					var dealTypes = await DealsBL.GetDealTypesStatusesAsync();
 
-						return new ProcessActionResult
-						{
-							Status = true,
-							Data = new
-							{
-								dealTypes
-							}
-						};
-						
-					}
+					return new ProcessActionResult
+					{
+						Status = true, Data = new {dealTypes}
+					};
+
+				}
+
 				case GetDeals:
+				{
+					var userAgents = UserController.GetAgents();
+					var recordsFrom = ActionParameters.GetIntOrNull("from");
+					var recordsTo = ActionParameters.GetIntOrNull("to");
+					var searchTerm = ActionParameters.GetString("SearchTerm");
+					var orderBy = ActionParameters.GetString("OrderBy");
+					var orderAscending = ActionParameters.GetBoolorNull("OrderAscending");
+					var idDealStatus = ActionParameters.GetIntOrNull("IdDealStatus");
+					var idDealType = ActionParameters.GetIntOrNull("IdDealType");
+					var startDate = ActionParameters.GetDateTimeOrNull("startDate");
+					var endDate = ActionParameters.GetDateTimeOrNull("endDate");
+
+					var contactTypes = (List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType>)
+						LeadManagementHelper.Deserialize(ActionParameters.GetString("contactTypes", "[]"),
+							typeof(List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType>));
+
+					var dealsTuple = await DealsBL.GetDealsAsync(recordsFrom, recordsTo, searchTerm, orderBy,
+						orderAscending, idDealStatus, idDealType, startDate, endDate, contactTypes);
+
+					foreach (var deal in dealsTuple.Item1)
 					{
-						var userAgents = UserController.GetAgents();
-
-						var recordsFrom = ActionParameters.GetIntOrNull("from");
-						var recordsTo = ActionParameters.GetIntOrNull("to");
-						var searchTerm = ActionParameters.GetString("SearchTerm");
-						var orderBy = ActionParameters.GetString("OrderBy");
-						var orderAscending = ActionParameters.GetBoolorNull("OrderAscending");
-						var idDealStatus = ActionParameters.GetIntOrNull("IdDealStatus");
-						var idDealType = ActionParameters.GetIntOrNull("IdDealType");
-						var startDate = ActionParameters.GetDateTimeOrNull("startDate");
-						if (startDate != null)
+						deal.NameAgentBuy = string.Empty;
+						if (!string.IsNullOrEmpty(deal.IdAgentBuy))
 						{
-							startDate = (DateTime)startDate;
+							var agentInfo = LeadManagementHelper.AgentLookupById(userAgents, deal.IdAgentBuy);
+							deal.NameAgentBuy = agentInfo.AgentName;
 						}
-						var endDate = ActionParameters.GetDateTimeOrNull("endDate");
-						if (endDate != null)
+
+						deal.NameAgentList = string.Empty;
+						if (!string.IsNullOrEmpty(deal.IdAgentList))
 						{
-							endDate = (DateTime)endDate;
+							var agentInfo = LeadManagementHelper.AgentLookupById(userAgents, deal.IdAgentList);
+							deal.NameAgentList = agentInfo.AgentName;
 						}
-						var contactTypes =
-							(List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType>)
-								LeadManagementHelper.Deserialize(ActionParameters.GetString("contactTypes", "[]"),
-									typeof(List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType>));
-
-						var dealsTuple = await DealsBL.GetDealsAsync(recordsFrom, recordsTo, searchTerm, orderBy, orderAscending, idDealStatus,
-							idDealType, startDate, endDate, contactTypes);
-
-						foreach (var d in dealsTuple.Item1)
-						{
-							d.NameAgentBuy = "";
-							if (!String.IsNullOrEmpty(d.IdAgentBuy))
-							{
-
-								AgentInfo agentInfo =
-									LeadManagementHelper.AgentLookupById(userAgents, d.IdAgentBuy);
-								d.NameAgentBuy = agentInfo.AgentName;
-							}
-							d.NameAgentList = "";
-							if (!String.IsNullOrEmpty(d.IdAgentList))
-							{
-								AgentInfo agentInfo = LeadManagementHelper.AgentLookupById(userAgents, d.IdAgentList);
-								d.NameAgentList = agentInfo.AgentName;
-							}							
-						}
-						return new ProcessActionResult
-						{
-							Status = true,
-							Data = new { deals = dealsTuple.Item1, totalResults = dealsTuple.Item2 }
-						};
 					}
-				default:
-					throw new Exception($"Action implementation is missing for {action}.");
-			}
 
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new {deals = dealsTuple.Item1, totalResults = dealsTuple.Item2}
+					};
+				}
+
+
+
+
+
+				default:
+				{
+					throw new Exception($"Action implementation is missing for {action}.");
+				}
+			}
 		}
 	}
 }
