@@ -441,7 +441,9 @@
 		GetAgentsDetailsByIds,
 		Deactivate,
 		MatchActiveListing,
-		GetMatchedActiveListings
+		GetMatchedActiveListings,
+		GetDealTypesStatuses,
+		GetEmailTemplates
 	}
 
 	public enum ListingFilterType
