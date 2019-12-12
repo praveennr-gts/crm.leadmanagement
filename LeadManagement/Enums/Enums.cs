@@ -444,7 +444,9 @@
 		GetMatchedActiveListings,
 		GetDealTypesStatuses,
 		GetEmailTemplates,
-		GetDeals
+		GetDeals,
+		GetListingExpenseCategories,
+		GetTemplateDrafts
 	}
 
 	public enum ListingFilterType
