@@ -45,7 +45,7 @@ BEGIN
 		,TemplateHeaderLogo = ISNULL(b.TemplateHeaderLogo, '')
 		,TemplateHeaderLogoDark = Replace(b.TemplateHeaderLogo, '/bright/', '/dark/')
 		,AuthenticationToken = a.AuthenticationToken
-		,IdWebsite = c.IdWebsite
+		,IdWebsite = c.ClientIdWebSite
 		,WebsiteURL = c.WebsiteURL
 		,LeadRoutingEnabled = a.LeadRoutingEnabled
 		,UTCOffsetMinutes = b.UTCOffsetMinutes
@@ -65,7 +65,7 @@ BEGIN
 		,FollowUpEmail = a.FollowUpEmail
 		,FollowUpCalendar = a.FollowUpCalendar
 		,ConfluenceHelpEnabled = a.ConfluenceHelpEnabled
-		,IncludeMyListingInDailyQuickLook = ISNULL(a.IncludeMyListingInDailyQuickLook,1)
+		,IncludeMyListingInDailyQuickLook = ISNULL(a.IncludeMyListingInDailyQuickLook, 1)
 		,ExchangeServerSyncEnabled = ISNULL(ae.ExchangeServerSyncEnabled, 0)
 		,ExchangeServerEmail = ae.ExchangeServerEmail
 		,ExchangeServerLogin = ae.ExchangeServerLogin
@@ -86,11 +86,11 @@ BEGIN
 	LEFT JOIN dbo.AppUser_Features af WITH (NOLOCK) ON a.IdAppUser = af.IdAppUser
 	INNER JOIN dbo.Cache_ParentAccounts c WITH (NOLOCK) ON a.IdAccountGroup = c.IdAccountGroup
 		AND a.IdAccount = c.IdAccount
-	LEFT JOIN Cache_Websites_AccountHierarchy CWAH WITH (NOLOCK) ON c.IdWebsite=CWAH.IdWebsite
+	LEFT JOIN Cache_Websites_AccountHierarchy CWAH WITH (NOLOCK) ON c.ClientIdWebSite = CWAH.IdWebsite
 END
 
 GO
 
-GRANT EXEC
-	ON [dbo].usp_CRM_GetAppUserDetails
+GRANT EXEC 
+	ON [dbo].[usp_CRM_GetAppUserDetails]
 	TO [crm]

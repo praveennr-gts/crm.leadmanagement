@@ -12,7 +12,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_GetEmailTemplateById] @IdEmailTemplate INT
 	,@AuthenticationToken VARCHAR(500) = NULL
 AS
 BEGIN
-	--08/31/15: Adjust dates with UTC offset for display
+	--08/31/15: Adjust dates with UTC offset for display  
 	DECLARE @IdAccount INT
 	DECLARE @IdAccountGroup INT
 	DECLARE @IdAgent VARCHAR(50)
@@ -67,10 +67,11 @@ BEGIN
 						IdAccount = @IdAccount
 						OR IdAccount = 0
 						OR AccountHierarchy LIKE @AccountHierarchy + '%'
+						OR @AccountHierarchy LIKE a.AccountHierarchy + '%'
 						)
 					THEN 'Y'
 				WHEN @AuthenticationToken = '0E6350F5-A2BD-4746-8D56-B3D30A74FC78'
-					THEN 'Y' -- Allow Shared GTS Account to Update ANY Template
+					THEN 'Y' -- Allow Shared GTS Account to Update ANY Template  
 				ELSE 'N'
 				END
 			,ISNULL(useTemplateStudio, 'N') AS 'useTemplateStudio'
@@ -96,6 +97,7 @@ BEGIN
 						IdAccount = @IdAccount
 						OR IdAccount = 0
 						OR AccountHierarchy LIKE @AccountHierarchy + '%'
+						OR @AccountHierarchy LIKE a.AccountHierarchy + '%'
 						)
 					AND IdAccountGroup = @IdAccountGroup
 					AND (
@@ -129,11 +131,12 @@ BEGIN
 					)
 				OR IdEmailTemplateType = 1000
 				OR @AuthenticationToken = '0E6350F5-A2BD-4746-8D56-B3D30A74FC78'
-				) -- Allow Shared GTS Account to Update ANY Template
+				) -- Allow Shared GTS Account to Update ANY Template  
 	END
 END
+
 GO
 
-GRANT EXEC
-	ON [dbo].usp_CRM_GetEmailTemplateById
+GRANT EXEC 
+	ON [dbo].[usp_CRM_GetEmailTemplateById]
 	TO [crm]
