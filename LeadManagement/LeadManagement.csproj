@@ -309,6 +309,9 @@
     <Compile Include="admin\ClearCacheHandler.ashx.cs">
       <DependentUpon>ClearCacheHandler.ashx</DependentUpon>
     </Compile>
+    <Compile Include="ajax\AuthenticationHandler.ashx.cs">
+      <DependentUpon>AuthenticationHandler.ashx</DependentUpon>
+    </Compile>
     <Compile Include="ajax\CalendarHandler.ashx.cs">
       <DependentUpon>CalendarHandler.ashx</DependentUpon>
     </Compile>
@@ -608,6 +611,7 @@
     <Content Include="ajax\CalendarHandler.ashx" />
     <Content Include="ajax\ListingDocumentsHandler.ashx" />
     <Content Include="ajax\StatsHandler.ashx" />
+    <Content Include="ajax\AuthenticationHandler.ashx" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.eot" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.ttf" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.woff" />
