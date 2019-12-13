@@ -66,7 +66,7 @@ BEGIN
 					IdLead				= a.IdLead,
 					LeadName			= ISNULL(c.FirstName,'')+' '+ISNULL(c.LastName,''),
 					--IdContact			= a.IdContact,
-					--ContactName			= ISNULL(d.Name,''),
+					--ContactName		= ISNULL(d.FirstName,'')+' '+ISNULL(d.LastName,''),
 					DateCreated			= a.DateCreated,
 					AllowUpdate			= CASE WHEN @UpdateAnyPublicEvent = 'Y' AND a.IsPrivate = 'N' THEN 'Y'
 											   WHEN ISNULL(a.IdAgent,'') = '' THEN 'N'
@@ -111,7 +111,7 @@ BEGIN
 						IdLead				= a.IdLead,
 						LeadName			= ISNULL(c.FirstName,'')+' '+ISNULL(c.LastName,''),
 						--IdContact			= a.IdContact,
-						--ContactName			= ISNULL(d.Name,''),
+						--ContactName		= ISNULL(d.FirstName,'')+' '+ISNULL(d.LastName,''),
 						DateCreated			= a.DateCreated,
 						AllowUpdate			= CASE WHEN @UpdateAnyPublicEvent = 'Y' AND a.IsPrivate = 'N' THEN 'Y'
 												   WHEN ISNULL(a.IdAgent,'') = '' THEN 'Y'

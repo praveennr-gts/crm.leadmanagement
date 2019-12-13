@@ -77,7 +77,7 @@ BEGIN
 
 	SELECT DISTINCT a.Idcontact
 		,b.IdLead
-		,a.NAME
+		,ISNULL(a.FirstName,'')+' '+ISNULL(a.LastName,'')
 		,b.Referral AS 'Referral Value'
 		,f.NAME AS 'ContactType'
 	INTO #TotalReferrals
