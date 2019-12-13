@@ -61,7 +61,11 @@ namespace Gabriels.CRM.LeadManagement
 			{ new Tuple<Type, PageAction>(typeof(Listings), PageAction.ViewSoldListings), new List<string> { PermissionKey.ViewSoldListings} },
 			{ new Tuple<Type, PageAction>(typeof(Listings), PageAction.GetPropertyWebsite), new List<string> { PermissionKey.ViewPropertyWebsite} },
 			{ new Tuple<Type, PageAction>(typeof(CurrentUserLeads), PageAction.RequestFloorDuty), new List<string> { PermissionKey.FloorDuty} },
-	
+
+			//Projects
+			{ new Tuple<Type, PageAction>(typeof(CalendarHandler), PageAction.AddAssistantAvailability), new List<string> {PermissionKey.AddEditAvailability} },
+			{ new Tuple<Type, PageAction>(typeof(CalendarHandler), PageAction.UpdateAssistantAvailability), new List<string> {PermissionKey.AddEditAvailability} },
+
 			//Settings Users
 			{ new Tuple<Type, PageAction>(typeof(User), PageAction.CreateTeam), new List<string> { PermissionKey.AddEditTeams} },
 			{ new Tuple<Type, PageAction>(typeof(User), PageAction.UpdateTeam), new List<string> { PermissionKey.AddEditTeams} },

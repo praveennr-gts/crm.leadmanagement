@@ -16,9 +16,9 @@ namespace LeadManagement.ajax
     public class ListingDocumentsHandler : AjaxHandler
     {
         private const string ViewAll = "ViewAll";
-        private const string DeleteEmailListingTemplate = "DeleteEmailListingTemplate";
+        internal const string DeleteEmailListingTemplate = "DeleteEmailListingTemplate";
         private const string UpdateListingDocument = "UpdateListingDocument";
-        private const string DeleteListingDocument = "DeleteListingDocument";
+        internal const string DeleteListingDocument = "DeleteListingDocument";
         private const string ConnectToMyMarketingMattersPrintPortal = "ConnectToMyMarketingMattersPrintPortal";
         private const string GetListingDocumentTypes = "GetListingDocumentTypes";
         private const string CloneAqTask = "CloneAqTask";

@@ -9,14 +9,14 @@ namespace LeadManagement.ajax
 {
     public class DealsHandler : AjaxHandler
 	{
-		private const string GetDealTypesStatusesAction = "GetDealTypesStatuses";
+		internal const string GetDealTypesStatusesAction = "GetDealTypesStatuses";
 		private const string GetDeals = "GetDeals";
 		
-		private const string AddDeal = "AddDeal";
-		private const string UpdateDeal = "UpdateDeal";
+		internal const string AddDeal = "AddDeal";
+		internal const string UpdateDeal = "UpdateDeal";
 		private const string Detail = "Detail";
-		private const string DeleteDeal = "DeleteDeal";
-        private const string GetLeadDeals = "GetLeadDeals";
+		internal const string DeleteDeal = "DeleteDeal";
+		internal const string GetLeadDeals = "GetLeadDeals";
 
 		private const string GetTestimonial = "GetTestimonial";
 		private const string RequestTestimonial = "RequestTestimonial";
