@@ -40,7 +40,7 @@ namespace Gabriels.CRM.LeadManagement
 
 			AuthenticatedUser authenticatedUser;
 			if (!AuthenticatedUsers.TryGetValue(securityIdentifier, out authenticatedUser) || !authenticatedUser.IsValidForSession(currentSessionId)
-				|| authenticatedUser?.AuthenticationDateTime < dynamicDataProviderFactory.SessionDataProvider.UpdateProfileDateTime)
+				|| authenticatedUser.AuthenticationDateTime < dynamicDataProviderFactory.SessionDataProvider.UpdateProfileDateTime)
 			{
 				// get user details
 				var user = AsyncPump.Run(() => Container.Resolve<IAccountBL>().GetApplicationUserInfoByIdAppUserAsync(int.Parse(securityIdentifier)));
