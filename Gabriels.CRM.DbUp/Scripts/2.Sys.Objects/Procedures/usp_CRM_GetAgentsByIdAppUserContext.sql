@@ -16,6 +16,9 @@ BEGIN
 	DECLARE @IdWebsite INT
 		,@WebsiteUrl VARCHAR(500)
 		,@IdAgent VARCHAR(50) = NULL
+		,@IsPrimaryAccount BIT = 0
+		,@IdAccount INT
+		,@AccountHierarchy NVARCHAR(200)
 
 	SELECT @IdWebsite = ClientIdWebSite
 		,@WebsiteUrl = ISNULL(WebsiteUrl, '')
@@ -24,11 +27,22 @@ BEGIN
 				THEN NULL
 			ELSE IdRecord
 			END
+		,@IdAccount = c.IdAccount
+		,@AccountHierarchy = c.AccountHierarchy
 	FROM Cache_ParentAccounts a WITH (NOLOCK)
 	INNER JOIN AppUser_Contexts b WITH (NOLOCK) ON a.IdAccountGroup = b.IdAccountGroup
 		AND a.IdAccount = b.IdAccount
 	INNER JOIN AppUser c WITH (NOLOCK) ON b.IdAppUser = c.IdAppUser
 	WHERE b.IdAppUserContext = @IdAppUserContext
+
+	IF EXISTS (
+			SELECT TOP 1 1
+			FROM Configuration_WebsitePrimaryAccount
+			WHERE IdWebsite = @IdWebsite
+			)
+	BEGIN
+		SET @IsPrimaryAccount = 1
+	END
 
 	SELECT TOP (@Count) IdAgent = LOWER(a.IdAgent)
 		,AgentName = ISNULL(a.AgentNameFirst, '') + ISNULL(' ' + a.AgentNameLast, '')
@@ -42,6 +56,12 @@ BEGIN
 			b.RecordType = 2
 			OR b.RecordType IS NULL
 			)
+		AND (
+				@IsPrimaryAccount = 1
+				OR @IdAccount = 0
+				OR a.IdAccount = @IdAccount
+				OR a.AccountHierarchy LIKE @AccountHierarchy + '%'
+				)
 		AND (
 			ISNULL(@SearchTerm, '') = ''
 			OR ISNULL(a.AgentNameFirst, '') + ISNULL(' ' + a.AgentNameLast, '') LIKE '%' + @SearchTerm + '%'
@@ -66,6 +86,6 @@ END
 
 GO
 
-GRANT EXEC
-	ON [dbo].usp_CRM_GetAgentsByIdAppUserContext
+GRANT EXEC 
+	ON [dbo].[usp_CRM_GetAgentsByIdAppUserContext]
 	TO [crm]
