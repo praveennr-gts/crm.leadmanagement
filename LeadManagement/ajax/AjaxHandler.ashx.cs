@@ -55,7 +55,7 @@ namespace LeadManagement.ajax
 
 			// get page action
 			var action = context.Request["action"];
-			if (!string.IsNullOrWhiteSpace(action))
+			if (string.IsNullOrWhiteSpace(action))
 			{
 				HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action");
 				return;
