@@ -1,9 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
+﻿using Gabriels.CRM.LeadManagement;
+using System;
 using System.Threading.Tasks;
-using System.Web;
-using Gabriels.CRM.LeadManagement;
 
 namespace LeadManagement.ajax
 {
@@ -14,7 +11,6 @@ namespace LeadManagement.ajax
     {
         private const string Logout = "Logout";
         private const string Login = "Login";
-        private const string SignUp = "Signup";
         private const string RegisterUser = "RegisterUser";
         private const string ForgotPassword = "ForgotPassword";
 
@@ -37,7 +33,7 @@ namespace LeadManagement.ajax
                 }
 
                 case Login:
-
+                {
                     try
                     {
                         var emailUser = ActionParameters.GetString("email")?.ToLower().Trim();
@@ -55,14 +51,6 @@ namespace LeadManagement.ajax
                         //handle the error?
                     }
 
-                    break;
-
-                case SignUp:
-                {
-                    //TODO: confirm that this is not used anywhere
-                    var signUpStatus = AuthenticationManager.SignUpAppUser(ActionParameters);
-                    result = signUpStatus.Key > -1;
-                    message = signUpStatus.Value;
                     break;
                 }
 
@@ -92,11 +80,7 @@ namespace LeadManagement.ajax
             return new ProcessActionResult
             {
                 Status = result,
-                Data = new
-                {
-                    id = id,
-                    token = token
-                },
+                Data = new {id, token},
                 Message = message
             };
         }

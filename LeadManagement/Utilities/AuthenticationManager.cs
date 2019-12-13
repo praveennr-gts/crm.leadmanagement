@@ -259,37 +259,6 @@ namespace Gabriels.CRM.LeadManagement
 			return CreateAppUser(firstName, lastName, email, idWebsite, websiteUrl);
 		}
 
-
-		// returns the success and the reason (if sign up fails)
-		public static KeyValuePair<int, string> SignUpAppUser(ActionParams actionParameters)
-		{
-			string firstName = actionParameters.GetString("firstname").Trim();
-			string lastName = actionParameters.GetString("lastname").Trim();
-			string email = actionParameters.GetString("email").Trim().ToLower();
-			string websiteUrl = actionParameters.GetString("hostname");
-			int idWebsite = -1;
-
-			IDataParameter[] parameters = { new SqlParameter("@WebsiteUrl", websiteUrl) };
-
-			try
-			{
-				var website = DbHelperSQL.RunProcedure("usp_CRM_GetIdWebsiteByUrl", parameters, "website");
-				if (website != null && website.Tables[0] != null)
-				{
-					foreach (DataRow record in website.Tables[0].Rows)
-					{
-						idWebsite = Convert.ToInt32(record["IdWebsite"]);
-					}
-				}
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(new CRMException(string.Format("DB Get Website by Website URL {0}", websiteUrl), ex));
-			}
-			
-			return CreateAppUser(firstName, lastName, email, idWebsite, websiteUrl);
-			
-		}
 		#region Helper Methods
 		// returns the success and the reason (if sign up fails)
 		private static KeyValuePair<int, string> CreateAppUser(string firstName, string lastName, string email, int idWebsite, string websiteUrl )
