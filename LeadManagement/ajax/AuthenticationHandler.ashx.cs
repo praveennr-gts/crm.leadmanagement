@@ -89,13 +89,15 @@ namespace LeadManagement.ajax
                 }
             }
 
-            return new ProcessLoginActionResult
+            return new ProcessActionResult
             {
                 Status = result,
-                id = id,
-                success = result ? "true" : "false",
-                token = token,
-                message = message
+                Data = new
+                {
+                    id = id,
+                    token = token
+                },
+                Message = message
             };
         }
     }

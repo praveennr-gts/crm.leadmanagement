@@ -409,7 +409,6 @@
     </Compile>
     <Compile Include="Base\AjaxHandlerAuthorization.cs" />
     <Compile Include="InternalClasses\OAuthSyncConfiguration.cs" />
-    <Compile Include="InternalClasses\ProcessLoginActionResult.cs" />
     <Compile Include="OAuth\OAuth.aspx.cs">
       <DependentUpon>OAuth.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>

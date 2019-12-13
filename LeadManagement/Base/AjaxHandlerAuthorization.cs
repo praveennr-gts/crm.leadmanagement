@@ -5,17 +5,32 @@ using System.Collections.Generic;
 
 namespace LeadManagement.ajax
 {
-	public abstract partial class AjaxHandler
+    public abstract partial class AjaxHandler
 	{
 		protected static Dictionary<Tuple<Type, PageAction>, List<string>> PageActionsPermissionsDictionary =
 			new Dictionary<Tuple<Type, PageAction>, List<string>>
 			{
 				//Business Deals
-				{ new Tuple<Type, PageAction>(typeof(DealsHandler), PageAction.AddDeal), new List<string> { PermissionKey.AddEditDeal } },
-				{ new Tuple<Type, PageAction>(typeof(DealsHandler), PageAction.UpdateDeal), new List<string> { PermissionKey.AddEditDeal } },
-				{ new Tuple<Type, PageAction>(typeof(DealsHandler), PageAction.DeleteDeal), new List<string> { PermissionKey.DeleteDeal } },
-				{ new Tuple<Type, PageAction>(typeof(DealsHandler), PageAction.GetDealStatus), new List<string> { PermissionKey.ViewDeal } },
-				{ new Tuple<Type, PageAction>(typeof(DealsHandler), PageAction.GetLeadDeals), new List<string> { PermissionKey.ViewLead } },
+				{
+					new Tuple<Type, PageAction>(typeof(DealsHandler), PageAction.AddDeal),
+					new List<string> {PermissionKey.AddEditDeal}
+				},
+				{
+					new Tuple<Type, PageAction>(typeof(DealsHandler), PageAction.UpdateDeal),
+					new List<string> {PermissionKey.AddEditDeal}
+				},
+				{
+					new Tuple<Type, PageAction>(typeof(DealsHandler), PageAction.DeleteDeal),
+					new List<string> {PermissionKey.DeleteDeal}
+				},
+				{
+					new Tuple<Type, PageAction>(typeof(DealsHandler), PageAction.GetDealStatus),
+					new List<string> {PermissionKey.ViewDeal}
+				},
+				{
+					new Tuple<Type, PageAction>(typeof(DealsHandler), PageAction.GetLeadDeals),
+					new List<string> {PermissionKey.ViewLead}
+				},
 
 				//Business Documents
 				{
