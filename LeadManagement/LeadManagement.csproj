@@ -212,7 +212,6 @@
     <Content Include="ajax\contacts.aspx" />
     <Content Include="ajax\dealmanager.aspx" />
     <Content Include="ajax\customformmanager.aspx" />
-    <Content Include="ajax\listingdocuments.aspx" />
     <Content Include="ajax\misc.aspx" />
     <Content Include="ajax\mobile.aspx" />
     <Content Include="ajax\notifications.aspx" />
@@ -340,6 +339,9 @@
     <Compile Include="ajax\help\ConfluenceHelpHandler.ashx.cs">
       <DependentUpon>ConfluenceHelpHandler.ashx</DependentUpon>
     </Compile>
+    <Compile Include="ajax\ListingDocumentsHandler.ashx.cs">
+      <DependentUpon>ListingDocumentsHandler.ashx</DependentUpon>
+    </Compile>
     <Compile Include="ajax\ListingsHandler.ashx.cs">
       <DependentUpon>ListingsHandler.ashx</DependentUpon>
     </Compile>
@@ -362,10 +364,6 @@
     </Compile>
     <Compile Include="ajax\customformmanager.aspx.cs">
       <DependentUpon>customformmanager.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="ajax\listingdocuments.aspx.cs">
-      <DependentUpon>listingdocuments.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="ajax\mobile.aspx.cs">
@@ -615,6 +613,7 @@
     <Content Include="ajax\help\ConfluenceHelpHandler.ashx" />
     <Content Include="ajax\CustomerServiceHandler.ashx" />
     <Content Include="ajax\CalendarHandler.ashx" />
+    <Content Include="ajax\ListingDocumentsHandler.ashx" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.eot" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.ttf" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.woff" />
