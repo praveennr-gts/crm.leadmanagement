@@ -92,6 +92,7 @@ BEGIN
 		,Permissions_Category = P.Category
 		,AllowDelete = CASE 
 			WHEN FP.IdAgent = ISNULL(@IdAgent, FP.IdAgent)
+				AND FP.AccountHierarchy LIKE @AccountHierarchy + '%'
 				THEN 1
 			ELSE 0
 			END
@@ -101,7 +102,12 @@ BEGIN
 	WHERE (
 			FP.IdAccount = @IdAccount
 			OR FP.IdAccount = 0
-			OR AccountHierarchy LIKE @AccountHierarchy+'%'
+			OR AccountHierarchy LIKE @AccountHierarchy + '%'
+			OR (
+				FP.IdAgent = ''
+				AND @ShareAdminFiles = 1
+				AND @AccountHierarchy LIKE FP.AccountHierarchy + '%'
+				)
 			)
 		AND FP.IdAccountGroup = @IdAccountGroup
 		AND (
