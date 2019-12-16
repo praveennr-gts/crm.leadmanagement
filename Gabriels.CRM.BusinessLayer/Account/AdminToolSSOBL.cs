@@ -29,7 +29,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 							$"idAccountGroup={user.IdAccountGroup}&" +
 							$"idWebsite={user.Website.ClientIdWebsite}";
 
-			var url = $"http://{adminV4SSOUrl}/SSOProvider.ashx?{queryString}";
+			var url = $"{adminV4SSOUrl}/SSOProvider.ashx?{queryString}";
 
 			var tokenInfo = await _adminToolSSODAL.GetTokenInfo(url);
 
@@ -51,7 +51,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 							$"idAgent={user.IdUser}&" +
 							$"idWebsite={user.Website.ClientIdWebsite}";
 
-			var url = $"http://{adminV4SSOUrl}/SSOProvider.ashx?{queryString}";
+			var url = $"{adminV4SSOUrl}/SSOProvider.ashx?{queryString}";
 
 			var tokenInfo = await _adminToolSSODAL.GetTokenInfo(url);
 

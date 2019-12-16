@@ -35,7 +35,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			var welcomeCardsBL = new WelcomeCardsBL(adminToolSSODAL.Object, appUserProvider.Object, webRequestor.Object);
 
 			//Act
-			AsyncTestDelegate testDelegate = async () => await welcomeCardsBL.SendWelcomeCardAsync(It.IsAny<string>(), It.IsAny<string>());
+			AsyncTestDelegate testDelegate = async () => await welcomeCardsBL.SendWelcomeCardAsync("http://admintool.gabriels.net", It.IsAny<string>());
 
 			//Assert
 			Assert.DoesNotThrowAsync(testDelegate);
