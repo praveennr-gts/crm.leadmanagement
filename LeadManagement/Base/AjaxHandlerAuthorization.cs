@@ -1,5 +1,4 @@
 ﻿using Gabriels.CRM.Common.Authorization;
-using Gabriels.CRM.LeadManagement;
 using System;
 using System.Collections.Generic;
 
@@ -64,6 +63,24 @@ namespace LeadManagement.ajax
 				{
 					new Tuple<Type, string>(typeof(CalendarHandler), CalendarHandler.AddRecurringEvent),
 					new List<string> {PermissionKey.AddEditEvent}
+				},
+
+				//Campaigns
+				{
+					new Tuple<Type, string>(typeof(CampaignHandler), CampaignHandler.ViewAll),
+					new List<string> {PermissionKey.ViewListingAlert}
+				},
+				{
+					new Tuple<Type, string>(typeof(CampaignHandler), CampaignHandler.CreateDripMarketingWorkflow),
+					new List<string> {PermissionKey.AddEditWorkflow}
+				},
+				{
+					new Tuple<Type, string>(typeof(CampaignHandler), CampaignHandler.UpdateDripMarketingWorkflow),
+					new List<string> {PermissionKey.AddEditWorkflow}
+				},
+				{
+					new Tuple<Type, string>(typeof(CampaignHandler), CampaignHandler.RemoveWorkflow),
+					new List<string> {PermissionKey.DeleteWorkflow}
 				},
 
 				//Settings Users
