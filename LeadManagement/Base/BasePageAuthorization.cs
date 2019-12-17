@@ -21,12 +21,7 @@ namespace Gabriels.CRM.LeadManagement
 			{ new Tuple<Type, PageAction>(typeof(ServiceProviders), PageAction.UpdateServiceProvider), new List<string> { PermissionKey.AddEditServiceProvider } },
 			{ new Tuple<Type, PageAction>(typeof(ServiceProviders), PageAction.DeleteServiceProvider), new List<string> { PermissionKey.DeleteServiceProvider } },
 			{ new Tuple<Type, PageAction>(typeof(ServiceProviders), PageAction.ReviewServiceProvider), new List<string> { PermissionKey.AddReview } },
-
-			//Campaigns
-			{ new Tuple<Type, PageAction>(typeof(Campaigns), PageAction.ViewAll), new List<string> { PermissionKey.ViewListingAlert } },
-			{ new Tuple<Type, PageAction>(typeof(Campaigns), PageAction.CreateDripMarketingWorkflow), new List<string> { PermissionKey.AddEditWorkflow } },
-			{ new Tuple<Type, PageAction>(typeof(Campaigns), PageAction.UpdateDripMarketingWorkflow), new List<string> { PermissionKey.AddEditWorkflow } },
-			{ new Tuple<Type, PageAction>(typeof(Campaigns), PageAction.RemoveWorkflow), new List<string> { PermissionKey.DeleteWorkflow } },
+			
 			{ new Tuple<Type, PageAction>(typeof(Utility), PageAction.PreviewListingAlertResults), new List<string> { PermissionKey.ViewListingAlert } },
 
 			//Contacts

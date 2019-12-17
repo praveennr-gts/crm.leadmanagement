@@ -208,7 +208,6 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
-    <Content Include="ajax\campaigns.aspx" />
     <Content Include="ajax\contacts.aspx" />
     <Content Include="ajax\customformmanager.aspx" />
     <Content Include="ajax\misc.aspx" />
@@ -313,10 +312,6 @@
     <Compile Include="ajax\CalendarHandler.ashx.cs">
       <DependentUpon>CalendarHandler.ashx</DependentUpon>
     </Compile>
-    <Compile Include="ajax\campaigns.aspx.cs">
-      <DependentUpon>campaigns.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
     <Compile Include="ajax\AjaxHandler.ashx.cs">
       <DependentUpon>AjaxHandler.ashx</DependentUpon>
     </Compile>
@@ -408,6 +403,8 @@
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="Base\AjaxHandlerAuthorization.cs" />
+    <Compile Include="InternalClasses\CampaignEmailListing.cs" />
+    <Compile Include="InternalClasses\ListingImpressions.cs" />
     <Compile Include="InternalClasses\OAuthSyncConfiguration.cs" />
     <Compile Include="OAuth\OAuth.aspx.cs">
       <DependentUpon>OAuth.aspx</DependentUpon>
