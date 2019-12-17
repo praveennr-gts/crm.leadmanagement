@@ -84,34 +84,34 @@ namespace LeadManagement.ajax
 				},
 
 				//Contacts
-				//{
-				//	new Tuple<Type, string>(typeof(ContactsHandler), ContactsHandler.Detail),
-				//	new List<string> {PermissionKey.ViewContact}
-				//},
-				//{
-				//	new Tuple<Type, string>(typeof(ContactsHandler), ContactsHandler.AddContact),
-				//	new List<string> {PermissionKey.AddEditContact}
-				//},
-				//{
-				//	new Tuple<Type, string>(typeof(ContactsHandler), ContactsHandler.UpdateContact),
-				//	new List<string> {PermissionKey.AddEditContact}
-				//},
-				//{
-				//	new Tuple<Type, string>(typeof(ContactsHandler), ContactsHandler.ConvertContactToLead),
-				//	new List<string> {PermissionKey.ConvertToLead}
-				//},
-				//{
-				//	new Tuple<Type, string>(typeof(ContactsHandler), ContactsHandler.RemoveTags),
-				//	new List<string> {PermissionKey.RemoveTags}
-				//},
-				//{
-				//	new Tuple<Type, string>(typeof(ContactsHandler), ContactsHandler.DeleteContact),
-				//	new List<string> {PermissionKey.DeleteContact}
-				//},
-				//{
-				//	new Tuple<Type, string>(typeof(ContactsHandler), ContactsHandler.DeleteContacts),
-				//	new List<string> {PermissionKey.DeleteContact}
-				//},
+				{
+					new Tuple<Type, string>(typeof(ContactsHandler), ContactsHandler.Detail),
+					new List<string> {PermissionKey.ViewContact}
+				},
+				{
+					new Tuple<Type, string>(typeof(ContactsHandler), ContactsHandler.AddContact),
+					new List<string> {PermissionKey.AddEditContact}
+				},
+				{
+					new Tuple<Type, string>(typeof(ContactsHandler), ContactsHandler.UpdateContact),
+					new List<string> {PermissionKey.AddEditContact}
+				},
+				{
+					new Tuple<Type, string>(typeof(ContactsHandler), ContactsHandler.ConvertContactToLead),
+					new List<string> {PermissionKey.ConvertToLead}
+				},
+				{
+					new Tuple<Type, string>(typeof(ContactsHandler), ContactsHandler.RemoveTags),
+					new List<string> {PermissionKey.RemoveTags}
+				},
+				{
+					new Tuple<Type, string>(typeof(ContactsHandler), ContactsHandler.DeleteContact),
+					new List<string> {PermissionKey.DeleteContact}
+				},
+				{
+					new Tuple<Type, string>(typeof(ContactsHandler), ContactsHandler.DeleteContacts),
+					new List<string> {PermissionKey.DeleteContact}
+				},
 
 
 				//Settings Users

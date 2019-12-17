@@ -37,7 +37,47 @@ namespace LeadManagement.ajax
 		private const string BulkUpdateContactTypes = "BulkUpdateContactTypes";
 		private const string BulkUpdateContactAgent = "BulkUpdateContactAgent";
 
+		private const string ViewAll = "ViewAll";
+		private const string UpdateContactTag = "UpdateContactTag";
+		private const string AddContactTag = "AddContactTag";
+		private const string GetTags = "GetTags";
+		private const string TagContacts = "TagContacts";
+		private const string FlagContacts = "FlagContacts";
+		internal const string RemoveTags = "RemoveTags";
+		private const string RemoveTagFromAllContacts = "RemoveTagFromAllContacts";
 		internal const string Detail = "Detail";
+		internal const string AddContact = "AddContact";
+		internal const string UpdateContact = "UpdateContact";
+		internal const string DeleteContact = "DeleteContact";
+		internal const string DeleteContacts = "DeleteContacts";
+		internal const string ConvertContactToLead = "ConvertContactToLead";
+		private const string GetContactRelationshipTypes = "GetContactRelationshipTypes";
+		private const string GetContactCompaniesByIdWebsite = "GetContactCompaniesByIdWebsite";
+		private const string GetContactTypesByIdWebsite = "GetContactTypesByIdWebsite";
+		private const string GetContactTypesByIdContact = "GetContactTypesByIdContact";
+		private const string SetContactPhonePrimary = "SetContactPhonePrimary";
+		private const string RemoveContactPhoneByIdContactPhone = "RemoveContactPhoneByIdContactPhone";
+		private const string UpdateContactPhone = "UpdateContactPhone";
+		private const string GetContactPhoneTypes = "GetContactPhoneTypes";
+		private const string GetContactListingsSummary = "GetContactListingsSummary";
+		private const string GetContactFamilyMembersByIdContact = "GetContactFamilyMembersByIdContact";
+		private const string AddContactNote = "AddContactNote";
+		private const string UpdateContactNote = "UpdateContactNote";
+		private const string DeleteContactNote = "DeleteContactNote";
+		private const string GetContactsNotes = "GetContactsNotes";
+		private const string ConvertContactFamilyMemberToContact = "ConvertContactFamilyMemberToContact";
+		private const string GetContactMatchedListings = "GetContactMatchedListings";
+		private const string GetMatchingResidentialBuyersResultsFromOtherAgents = "GetMatchingResidentialBuyersResultsFromOtherAgents";
+		private const string GetMatchingResidentialBuyersResultsByIdListing = "GetMatchingResidentialBuyersResultsByIdListing";
+		private const string GetOwnMatchingResidentialBuyersResults = "GetOwnMatchingResidentialBuyersResults";
+		private const string ContactLeadAgent = "ContactLeadAgent";
+		private const string ContactRenterAgent = "ContactRenterAgent";
+		private const string GetMatchingRentersResultsFromOtherAgents = "GetMatchingRentersResultsFromOtherAgents";
+		private const string GetOwnMatchingRentersResults = "GetOwnMatchingRentersResults";
+		private const string ContactListingAgent = "ContactListingAgent";
+		private const string GetETeamMembers = "GetETeamMembers";
+		private const string GetConsultants = "GetConsultants";
+		private const string GetGtsConsultants = "GetGTSConsultants";
 
 		public IContactsBL ContactsBL { get; set; }
 		public IContactStatusBulkHandlerBL ContactStatusBulkHandlerBL { get; set; }
@@ -255,7 +295,7 @@ namespace LeadManagement.ajax
 
 				}
 
-				case "ViewAll":
+				case ViewAll:
 				{
 					var idAgent = ActionParameters.GetString("idAgent");
 					var tag = ActionParameters.GetString("tag");
@@ -309,7 +349,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "UpdateContactTag":
+				case UpdateContactTag:
 				{
 					var contactTagData = ActionParameters.GetString("contactTag");
 					var contactTag = (ContactTag) LeadManagementHelper.Deserialize(contactTagData, typeof(ContactTag));
@@ -329,7 +369,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "AddContactTag":
+				case AddContactTag:
 				{
 					actionResult = new ProcessActionResult();
 					var contactTagData = ActionParameters.GetString("contactTag");
@@ -371,7 +411,7 @@ namespace LeadManagement.ajax
 					}
 				}
 
-				case "GetTags":
+				case GetTags:
 				{
 					var tags = await AppUserTagsGetter.GetAsync(
 						ActionParameters.GetBoolorNull("includePredefinedTags") ?? true,
@@ -385,7 +425,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "TagContacts":
+				case TagContacts:
 				{
 					try
 					{
@@ -418,7 +458,7 @@ namespace LeadManagement.ajax
 					}
 				}
 
-				case "FlagContacts":
+				case FlagContacts:
 				{
 					try
 					{
@@ -449,7 +489,7 @@ namespace LeadManagement.ajax
 					}
 				}
 
-				case "RemoveTags":
+				case RemoveTags:
 				{
 					var idTags = (List<IntValue>) LeadManagementHelper.Deserialize(
 						ActionParameters.GetString("idTag", "[]"), typeof(List<IntValue>));
@@ -468,7 +508,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "RemoveTagFromAllContacts":
+				case RemoveTagFromAllContacts:
 				{
 					var idTag = ActionParameters.GetIntOrNull("idTag") ?? 0;
 					try
@@ -499,7 +539,7 @@ namespace LeadManagement.ajax
 					}
 				}
 
-				case "Detail":
+				case Detail:
 				{
 					var idContact = ActionParameters.GetInt("idcontact");
 					var includeCustomerInfo = ActionParameters.GetBoolorNull("includeCustomerInfo");
@@ -517,7 +557,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "AddContact":
+				case AddContact:
 				{
 					var contactData = ActionParameters.GetString("contact");
 					actionResult = new ProcessActionResult
@@ -556,7 +596,7 @@ namespace LeadManagement.ajax
 					return actionResult;
 				}
 
-				case "UpdateContact":
+				case UpdateContact:
 				{
 					var contactData = ActionParameters.GetString("contact");
 					actionResult = new ProcessActionResult
@@ -597,7 +637,7 @@ namespace LeadManagement.ajax
 					return actionResult;
 				}
 
-				case "DeleteContact":
+				case DeleteContact:
 				{
 					if (ActionParameters.GetInt("idcontact") > 0)
 					{
@@ -618,7 +658,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "DeleteContacts":
+				case DeleteContacts:
 				{
 					var contacts = ActionParameters.GetString("idcontacts").Contains(",")
 						? ActionParameters.GetString("idcontacts")
@@ -644,7 +684,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "ConvertContactToLead":
+				case ConvertContactToLead:
 				{
 					await ContactsBL.ConvertContactToLeadAsync(
 						ActionParameters.GetInt("IdContact"),
@@ -660,7 +700,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "GetContactRelationshipTypes":
+				case GetContactRelationshipTypes:
 				{
 					var contactRelationshipTypes = await ContactsBL.GetContactRelationshipTypesAsync();
 					return new ProcessActionResult
@@ -669,7 +709,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "GetContactCompaniesByIdWebsite":
+				case GetContactCompaniesByIdWebsite:
 				{
 					var contactCompanies = await ContactsBL.GetContactCompaniesAsync();
 					return new ProcessActionResult
@@ -679,7 +719,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "GetContactTypesByIdWebsite":
+				case GetContactTypesByIdWebsite:
 				{
 					var contactTypes = await ContactsBL.GetContactTypesAsync(
 						ApplicationUserProvider.GetApplicationUser().Website.IdWebsite);
@@ -689,7 +729,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "GetContactTypesByIdContact":
+				case GetContactTypesByIdContact:
 				{
 					if (ActionParameters.GetInt("idcontact") == 0)
 					{
@@ -705,7 +745,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "SetContactPhonePrimary":
+				case SetContactPhonePrimary:
 				{
 					//not implemented yet
 					return new ProcessActionResult
@@ -714,7 +754,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "RemoveContactPhoneByIdContactPhone":
+				case RemoveContactPhoneByIdContactPhone:
 				{
 					//not implemented yet
 					return new ProcessActionResult
@@ -723,7 +763,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "UpdateContactPhone":
+				case UpdateContactPhone:
 				{
 					//not implemented yet
 					return new ProcessActionResult
@@ -732,7 +772,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "GetContactPhoneTypes":
+				case GetContactPhoneTypes:
 				{
 					var contactPhoneTypes = await ContactsBL.GetContactPhoneTypesAsync();
 
@@ -742,7 +782,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "GetContactListingsSummary":
+				case GetContactListingsSummary:
 				{
 					var listingSummaryResult = await ListingsBL.GetAccountSummaryAsync(
 						ActionParameters.GetString("email"),
@@ -754,7 +794,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "GetContactFamilyMembersByIdContact":
+				case GetContactFamilyMembersByIdContact:
 				{
 					if (ActionParameters.GetInt("idcontact") == 0)
 					{
@@ -774,7 +814,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "AddContactNote":
+				case AddContactNote:
 				{
 					var contactNoteData = ActionParameters.GetString("contactNote");
 					var contactNote = (ContactNote) LeadManagementHelper.Deserialize(
@@ -786,7 +826,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "UpdateContactNote":
+				case UpdateContactNote:
 				{
 					var contactNoteData = ActionParameters.GetString("contactNote");
 					var contactNote = (ContactNote) LeadManagementHelper.Deserialize(
@@ -798,7 +838,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "DeleteContactNote":
+				case DeleteContactNote:
 				{
 					await ContactsBL.DeleteContactNoteAsync(ActionParameters.GetInt("idContactNote"));
 					return new ProcessActionResult
@@ -807,7 +847,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "GetContactsNotes":
+				case GetContactsNotes:
 				{
 					var notes = await ContactsBL.GetContactNotesAsync(ActionParameters.GetInt("idContact"),
 						ActionParameters.GetInt("from"), ActionParameters.GetIntOrNull("to"));
@@ -817,7 +857,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "ConvertContactFamilyMemberToContact":
+				case ConvertContactFamilyMemberToContact:
 				{
 					var familyMember = await FamilyMemberToContactConverter.ConvertContactFamilyMemberToContactAsync(
 						ActionParameters.GetInt("idContactFamilyMember"),
@@ -836,7 +876,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "GetContactMatchedListings":
+				case GetContactMatchedListings:
 				{
 					var recordsFrom = ActionParameters.GetIntOrNull("recordsFrom") ?? 0;
 					var recordsTo = ActionParameters.GetIntOrNull("recordsTo") ?? 15;
@@ -864,7 +904,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "GetMatchingResidentialBuyersResultsFromOtherAgents":
+				case GetMatchingResidentialBuyersResultsFromOtherAgents:
 				{
 					var results = await AgentsWithMatchingResidentialBuyersSearcher.GetAsync(
 						ActionParameters.GetInt("idContact"));
@@ -874,7 +914,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "GetMatchingResidentialBuyersResultsByIdListing":
+				case GetMatchingResidentialBuyersResultsByIdListing:
 				{
 					var results = await ContactsBL.GetMatchingResidentialBuyersResultsByIdListingAsync(
 						ActionParameters.GetString("idListing"));
@@ -884,7 +924,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "GetOwnMatchingResidentialBuyersResults":
+				case GetOwnMatchingResidentialBuyersResults:
 				{
 					var results = await MatchingResidentialBuyersSearcher.GetAsync(
 						ActionParameters.GetInt("idContact"));
@@ -894,8 +934,8 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "ContactLeadAgent":
-				case "ContactRenterAgent":
+				case ContactLeadAgent:
+				case ContactRenterAgent:
 				{
 					var idAppUser = ActionParameters.GetInt("idAppUser");
 					var idListing = ActionParameters.GetString("idListing");
@@ -905,7 +945,7 @@ namespace LeadManagement.ajax
 					var currentAgentInfo =
 						await AccountBL.GetAgentInfoByAuthenticationTokenAsync(currentUser.Token);
 					var agentInfo = await AccountBL.GetAgentInfoByAuthenticationTokenAsync(appUser.Token);
-					var contacts = action == "ContactLeadAgent"
+					var contacts = action == ContactLeadAgent
 						? await MatchingResidentialBuyersSearcher.GetAsync(idAppUser, idContact)
 						: await MatchingRentersSearcher.GetAsync(idAppUser, idContact);
 					var contactsDetails = string.Join("</br>", contacts.ToList().ConvertAll(
@@ -943,7 +983,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "GetMatchingRentersResultsFromOtherAgents":
+				case GetMatchingRentersResultsFromOtherAgents:
 				{
 					// var results = await ContactsBL.GetMatchingRentersResultsFromOtherAgentsAsync(ActionParameters.GetInt("idContact"));
 					var results = await AgentsWithMatchingRentersSearcher.GetAsync(
@@ -954,7 +994,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "GetOwnMatchingRentersResults":
+				case GetOwnMatchingRentersResults:
 				{
 					var results = await MatchingRentersSearcher.GetAsync(ActionParameters.GetInt("idContact"));
 					return new ProcessActionResult
@@ -963,7 +1003,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "ContactListingAgent":
+				case ContactListingAgent:
 				{
 					var currentUser = ApplicationUserProvider.GetApplicationUser();
 					var currentAgentInfo = await AccountBL.GetAgentInfoByAuthenticationTokenAsync(
@@ -991,7 +1031,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "GetETeamMembers":
+				case GetETeamMembers:
 				{
 					var results = await ContactsBL.GetETeamMembersAsync();
 					return new ProcessActionResult
@@ -1000,7 +1040,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "GetConsultants":
+				case GetConsultants:
 				{
 					var results = await ContactsBL.GetConsultantsAsync();
 					return new ProcessActionResult
@@ -1009,7 +1049,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "GetGTSConsultants":
+				case GetGtsConsultants:
 				{
 					var results = await ContactsBL.GetGTSConsultantsAsync();
 					return new ProcessActionResult
