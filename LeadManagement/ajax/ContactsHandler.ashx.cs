@@ -37,6 +37,8 @@ namespace LeadManagement.ajax
 		private const string BulkUpdateContactTypes = "BulkUpdateContactTypes";
 		private const string BulkUpdateContactAgent = "BulkUpdateContactAgent";
 
+		internal const string Detail = "Detail";
+
 		public IContactsBL ContactsBL { get; set; }
 		public IContactStatusBulkHandlerBL ContactStatusBulkHandlerBL { get; set; }
 		public IContactTypesBulkHandlerBL ContactTypesBulkHandlerBL { get; set; }
@@ -140,7 +142,6 @@ namespace LeadManagement.ajax
 						Data = new {lead = await ContactsBL.GetContactByIdLeadAsync(ActionParameters.GetInt("idlead"))}
 					};
 				}
-
 
 				case GetActivityQuestionsByTypeAction:
 				{
