@@ -91,6 +91,7 @@ BEGIN
 		,@FirstName VARCHAR(200)
 		,@LastName VARCHAR(200)
 		,@AccountHierarchy VARCHAR(200)
+		,@EnableLeadNotification BIT
 
 	SET @DateCreated = ISNULL(@DateCreated, GETDATE())
 	SET @ProcessingTitle = @Title
@@ -238,7 +239,6 @@ BEGIN
 	BEGIN
 		SELECT TOP 1 @IdAccountGroup = IdAccountGroup
 			,@PrimaryAccount = IdAccountPrimary
-			,@AccountHierarchy = AccountHierarchy
 		FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
 		WHERE (
 				IdAccountGroup = 10
@@ -250,7 +250,6 @@ BEGIN
 	BEGIN
 		SELECT TOP 1 @IdAccountGroup = IdAccountGroup
 			,@PrimaryAccount = IdAccountPrimary
-			,@AccountHierarchy = AccountHierarchy
 		FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
 		WHERE (
 				IdWebsite = @IdWebsite
@@ -261,6 +260,13 @@ BEGIN
 				)
 			AND IdAccount = @IdAccount
 	END
+
+
+	SELECT @AccountHierarchy = AccountHierarchy
+		FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
+		WHERE IdAccountGroup=@IdAccountGroup
+			AND IdAccount = @PrimaryAccount
+
 
 	----------------
 	-- CLM-8871
@@ -550,7 +556,7 @@ BEGIN
 		--------------------------------------------
 		IF @IdAccountGroup = 581
 		BEGIN
-			SET @SQL = 'Select @id = id from Openquery([$IBEndecaServer$],''select top 1 1 as id from [$IBEndecaDBName$].dbo.Endeca_ListingsByIdWebsite_Custom WITH (NOLOCK)
+			SET @SQL = 'Select @id = id from Openquery([10.80.0.126],''select top 1 1 as id from [RE_Independent_Brokers].dbo.Endeca_ListingsByIdWebsite_Custom WITH (NOLOCK)
 				WHERE IdWebsite =' + CAST(@IdWebsite AS VARCHAR) + '  and IdListing_web=''''' + @IdRecord + ''''''')'
 			SET @PARAMDEFINITION = N'@id int OUTPUT';
 
@@ -563,7 +569,7 @@ BEGIN
 			BEGIN
 				DECLARE @Neighborhood VARCHAR(500)
 
-				SET @SQL_Assign = 'Select @Neighborhood = Neighborhood from Openquery([$IBEndecaServer$],''select AddrNeighborhood_Custom as Neighborhood from [$IBEndecaDBName$].dbo.Endeca_ListingsByIdWebsite_Custom WITH (NOLOCK)
+				SET @SQL_Assign = 'Select @Neighborhood = Neighborhood from Openquery([10.80.0.126],''select AddrNeighborhood_Custom as Neighborhood from [RE_Independent_Brokers].dbo.Endeca_ListingsByIdWebsite_Custom WITH (NOLOCK)
 					WHERE IdWebsite =' + CAST(@IdWebsite AS VARCHAR) + '  and IdListing_web=''''' + @IdRecord + ''''''')'
 				SET @PARAMDEFINITION_Assign = N'@Neighborhood VARCHAR(500) OUTPUT';
 
@@ -1466,6 +1472,10 @@ BEGIN
 					AND ISNULL(@ContactIdAgent, '') <> ''
 					SET @IdNotificationType = 26
 
+				IF EXISTS (Select 1 From Configuration_Website_Settings WHERE IdWebsite=@IdWebsite AND LeadNotificationForNonRegisteredAgents=1)
+				OR EXISTS (Select 1 From AppUser Where IdAccountGroup=@IdAccountGroup AND IdRecord=@ContactIdAgent AND Active='Y')
+				SET @EnableLeadNotification=1
+
 				IF NOT EXISTS (
 						SELECT 1
 						FROM Appuser
@@ -1474,7 +1484,7 @@ BEGIN
 								0
 								,2
 								)
-						)
+						) AND @EnableLeadNotification=1
 				BEGIN
 					--Send Email Notification
 					INSERT INTO dbo.Queue_EmailNotification (
@@ -1778,6 +1788,8 @@ BEGIN
 		--			@DateCreated = @DateCreated
 		--	END
 END
+
+
 GO
 
 GRANT EXEC

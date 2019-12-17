@@ -1,4 +1,15 @@
-﻿using System;
+﻿using Gabriels.CRM.BusinessLayer.Account;
+using Gabriels.CRM.BusinessLayer.Configuration;
+using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BusinessLayer.Security;
+using Gabriels.CRM.Common.ContextDataProvider;
+using Gabriels.CRM.Common.Logging;
+using Gabriels.CRM.LeadCore.Utilities;
+using Gabriels.CRM.ModuleContainer;
+using LeadManagement.Utilities;
+using Microsoft.AspNet.SignalR;
+using Newtonsoft.Json.Linq;
+using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Data;
@@ -10,22 +21,11 @@ using System.Security.Claims;
 using System.Threading.Tasks;
 using System.Web;
 using System.Web.SessionState;
-using Gabriels.CRM.BusinessLayer.Account;
-using Gabriels.CRM.BusinessLayer.Configuration;
-using Gabriels.CRM.BusinessLayer.Entities.Account;
-using Gabriels.CRM.BusinessLayer.Security;
-using Gabriels.CRM.Common.ContextDataProvider;
-using Gabriels.CRM.Common.Logging;
-using Gabriels.CRM.LeadCore.Utilities;
-using Gabriels.CRM.ModuleContainer;
-using LeadManagement.Utilities;
-using Microsoft.AspNet.SignalR;
-using Newtonsoft.Json.Linq;
 
 // ReSharper disable once CheckNamespace
 namespace Gabriels.CRM.LeadManagement
 {
-	public static class AuthenticationManager
+    public static class AuthenticationManager
 	{
 		public const string DefaultLoginPage = "/Home";
 		public const string DefaultLandingPage = "/Dashboard";
@@ -122,7 +122,7 @@ namespace Gabriels.CRM.LeadManagement
 
 			// add configuration
 			user.Configuration = configurationBL.GetConfiguration(user.UnparsedConfiguration,
-					JToken.FromObject(LeadController.GetLeadType(user.IdAccount, user.IdAccountGroup, user.Website.WebsiteUrl == null ? null : user.Website.WebsiteUrl.Replace("www.", "").Split('?')[0])),
+					JToken.FromObject(LeadController.GetLeadType(user.IdAccount, user.IdAccountGroup, user.Website.WebsiteUrl?.Replace("www.", "").Split('?')[0])),
 					JToken.FromObject(LeadController.GetLeadFlag(user.IdAccount, user.IdAccountGroup)),
 					JToken.FromObject(statuses.Select(item => new KeyValuePair<string, int>(item.Name, item.IdContactStatus))),
 					LeadManagementHelper.CustomTemplateCollection.ContainsKey(user.Website.IdWebsite) ? JToken.FromObject(LeadManagementHelper.CustomTemplateCollection[user.Website.IdWebsite]) : null,
@@ -145,8 +145,8 @@ namespace Gabriels.CRM.LeadManagement
 			{
 				new Claim(ClaimTypes.Name, user.AppUserName),
 				new Claim(ClaimTypes.Sid, user.IdAppUser.ToString()),
-				new Claim(ClaimTypes.UserData, string.Format("IdAccountGroup:{0}", user.IdAccountGroup)),
-				new Claim(ClaimTypes.UserData, string.Format("IdAccount:{0}", user.IdAccount))
+				new Claim(ClaimTypes.UserData, $"IdAccountGroup:{user.IdAccountGroup}"),
+				new Claim(ClaimTypes.UserData, $"IdAccount:{user.IdAccount}")
 			});
 
 			// generate identity
@@ -230,7 +230,8 @@ namespace Gabriels.CRM.LeadManagement
 		                    {"IdAccountGroup", Convert.ToString(row["IdAccountGroup"])},
 		                    {"IdAgent", Convert.ToString(row["IdAgent"])},
 		                    {"AgentEmail", Convert.ToString(row["AgentEmail"])},
-		                    { "AgentName", string.Format("{0} {1}", Convert.ToString(row["AgentNameFirst"]), Convert.ToString(row["AgentNameLast"])) }
+		                    { "AgentName", $"{Convert.ToString(row["AgentNameFirst"])} {Convert.ToString(row["AgentNameLast"])}"
+							}
 	                    };
 						agents.Add(temp);
 					}
@@ -259,42 +260,11 @@ namespace Gabriels.CRM.LeadManagement
 			return CreateAppUser(firstName, lastName, email, idWebsite, websiteUrl);
 		}
 
-
-		// returns the success and the reason (if sign up fails)
-		public static KeyValuePair<int, string> SignUpAppUser(ActionParams actionParameters)
-		{
-			string firstName = actionParameters.GetString("firstname").Trim();
-			string lastName = actionParameters.GetString("lastname").Trim();
-			string email = actionParameters.GetString("email").Trim().ToLower();
-			string websiteUrl = actionParameters.GetString("hostname");
-			int idWebsite = -1;
-
-			IDataParameter[] parameters = { new SqlParameter("@WebsiteUrl", websiteUrl) };
-
-			try
-			{
-				var website = DbHelperSQL.RunProcedure("usp_CRM_GetIdWebsiteByUrl", parameters, "website");
-				if (website != null && website.Tables[0] != null)
-				{
-					foreach (DataRow record in website.Tables[0].Rows)
-					{
-						idWebsite = Convert.ToInt32(record["IdWebsite"]);
-					}
-				}
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(new CRMException(string.Format("DB Get Website by Website URL {0}", websiteUrl), ex));
-			}
-			
-			return CreateAppUser(firstName, lastName, email, idWebsite, websiteUrl);
-			
-		}
 		#region Helper Methods
 		// returns the success and the reason (if sign up fails)
 		private static KeyValuePair<int, string> CreateAppUser(string firstName, string lastName, string email, int idWebsite, string websiteUrl )
 		{
-			var username = string.Format("{0} {1}", firstName, lastName);
+			var username = $"{firstName} {lastName}";
 			
 			if (GetUserCountByEmail(email))
 				return new KeyValuePair<int, string>(-1, "User has been already registered.");
@@ -403,10 +373,10 @@ namespace Gabriels.CRM.LeadManagement
 		        {"Message", userSignUpData},
 		        {"TemplateHeaderLogo", templateHeaderLogo}
 	        };
-			var notificationdata = LeadManagementHelper.Serialize(renderData);
+			var notificationData = LeadManagementHelper.Serialize(renderData);
 			var idNotificationType = (isSignUp) ? 1 : 2;
 
-			NotificationController.AddEmailNotification(idNotificationType, "", idAppUser, notificationdata);
+			NotificationController.AddEmailNotification(idNotificationType, "", idAppUser, notificationData);
 		}
 
 		#endregion

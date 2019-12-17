@@ -21,7 +21,7 @@ SELECT IdWebsite
 	,MaxPerPage
 	,Host
 	,CertificatePath
-FROM [172.20.1.92].CMS_RENO_Staging.dbo.RENO_Pipelines
+FROM [CMS_RENO_DEV].dbo.RENO_Pipelines
 GO
 
 SET NOEXEC OFF
