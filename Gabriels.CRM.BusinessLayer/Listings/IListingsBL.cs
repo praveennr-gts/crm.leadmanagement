@@ -5,7 +5,6 @@ using Autofac.Extras.DynamicProxy;
 using Gabriels.CRM.BusinessLayer.Entities.Listings;
 using Gabriels.CRM.Common.Interceptors.Setup;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
-using Gabriels.CRM.BusinessLayer.Entities.Enums;
 
 namespace Gabriels.CRM.BusinessLayer.Listings
 {
@@ -16,7 +15,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 		Task<AccountSummary> GetAccountSummaryAsync(string email, int idContact);
 
-		Task<Tuple<IEnumerable<Dictionary<string, string>>, long>> GetFilteredListingsAsync(int idWebsite, string accountHierarchy, ListingsQueryType listingsQueryAccountFilterType, decimal? minPrice, decimal? maxPrice, int? bedrooms, int? bathrooms, IEnumerable<long> refinements, IEnumerable<string> attributes, int recordsFrom, int recordsTo);
+		Task<Tuple<IEnumerable<Dictionary<string, string>>, long>> GetFilteredListingsAsync(int idWebsite, string accountHierarchy, int listingsQueryAccountFilterType, decimal? minPrice, decimal? maxPrice, int? bedrooms, int? bathrooms, IEnumerable<long> refinements, IEnumerable<string> attributes, int recordsFrom, int recordsTo);
 
 		Task<MarketPulseData> GetMarketPulseDataAsync(string addrZip);
 

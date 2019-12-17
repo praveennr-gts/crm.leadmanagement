@@ -125,7 +125,6 @@
     <Compile Include="DX\LocationSuggestResult.cs" />
     <Compile Include="Enums\ContactTypes.cs" />
     <Compile Include="Enums\FileType.cs" />
-    <Compile Include="Enums\ListingsQueryType.cs" />
     <Compile Include="Enums\PipelineType.cs" />
     <Compile Include="Enums\ShareType.cs" />
     <Compile Include="Files\UploadedFile.cs" />

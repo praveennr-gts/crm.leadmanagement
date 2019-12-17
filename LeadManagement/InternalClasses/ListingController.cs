@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
-using System.Text.RegularExpressions;
 using System.Xml;
 using System.Xml.Linq;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
@@ -14,8 +13,7 @@ using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.ModuleContainer;
 using LeadManagement.Utilities;
 using Newtonsoft.Json;
-using System.Threading.Tasks;
-using Gabriels.CRM.BusinessLayer.DXService;
+
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -616,7 +614,7 @@ namespace Gabriels.CRM.LeadManagement
 			int IdAccountGroup = currentUser.IdAccountGroup;
 			Website Website = currentUser.Website;
 			string accountHierarchy = currentUser.WebsiteAccountHierarchy;
-			ListingsQueryType listingsQueryAccountFilterType = currentUser.ListingsQueryAccountFilterType;
+			int listingsQueryAccountFilterType = currentUser.ListingsQueryAccountFilterType;
 			string IdAgent = currentUser.IdAgent;
 
 			bool BrokerListingsOnly = false;

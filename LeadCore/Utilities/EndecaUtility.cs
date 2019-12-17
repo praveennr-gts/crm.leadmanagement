@@ -177,7 +177,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
 		/// <param name="IdWebsite"></param>
 		/// <param name="Refinements"></param>
 		/// <returns></returns>
-		public static Dictionary<string, List<KeyValuePair<string, string>>> GetWebsiteFilters(int IdWebsite, string AccountHierarchy, ListingsQueryType ListingsQueryAccountFilterType, int IdAccount, int IdAccountGroup)
+		public static Dictionary<string, List<KeyValuePair<string, string>>> GetWebsiteFilters(int IdWebsite, string AccountHierarchy, int ListingsQueryAccountFilterType, int IdAccount, int IdAccountGroup)
 		{
 			//we should not pass refinements but define it here. as we are cashing them...
 			IdWebsite = new WebsiteConfigurationProvider().GetOverrideIdWebsite(IdWebsite);
@@ -290,7 +290,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
 		/// <returns></returns>
 		public static List<Dictionary<string, string>> GetRecordsBySearchTerm(int IdWebsite,
 			string AccountHierarchy,
-			ListingsQueryType ListingsQueryAccountFilterType,
+			int ListingsQueryAccountFilterType,
 			string SearchId,
 			string Term,
 			RecordType RecordType = RecordType.Undefined,
@@ -479,7 +479,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
 		public static List<Dictionary<string, string>> GetExpiredListingsBySearchTerm(
 			int IdWebsite,
 			string AccountHierarchy,
-			ListingsQueryType ListingsQueryAccountFilterType,
+			int ListingsQueryAccountFilterType,
 			string SearchId,
 			string Term,
 			string IdOffice,
@@ -572,7 +572,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
 		public static IEnumerable<Dictionary<string, string>> GetFilteredListings
 			(int idWebsite,
 			string AccountHierarchy,
-			ListingsQueryType ListingsQueryAccountFilterType,
+			int ListingsQueryAccountFilterType,
 			IEnumerable<long> refinements,
 			string idOffice,
 			string keyword,
@@ -855,7 +855,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
 			return null;
 		}
 
-		private static Dictionary<string, List<KeyValuePair<string, string>>> GetSearchFilters(int IdWebsite, string accountHierarchy, ListingsQueryType ListingsQueryAccountFilterType, int IdAccount, int IdAccountGroup, IEnumerable<string> Refinements = null, PipelineType PipelineType = PipelineType.ActiveListings)
+		private static Dictionary<string, List<KeyValuePair<string, string>>> GetSearchFilters(int IdWebsite, string accountHierarchy, int ListingsQueryAccountFilterType, int IdAccount, int IdAccountGroup, IEnumerable<string> Refinements = null, PipelineType PipelineType = PipelineType.ActiveListings)
 		{
 
 			Dictionary<string, List<KeyValuePair<string, string>>> filters =
@@ -996,13 +996,13 @@ namespace Gabriels.CRM.LeadCore.Utilities
 			return fieldList;
 		}
 
-		private static ERecSearch SetAccountHierarchySearch(string AccountHierarchy, ListingsQueryType ListingsQueryAccountFilterType)
+		private static ERecSearch SetAccountHierarchySearch(string AccountHierarchy, int ListingsQueryAccountFilterType)
 		{
-			
 			switch (ListingsQueryAccountFilterType)
 			{
-				case ListingsQueryType.UseAccountHierarchy:
-				case ListingsQueryType.UseAccountHierarchyAndIdClient:
+				// UseAccountHierarchy and UseAccountHierarchyAndClient
+				case 1: 
+				case 2:
 					{
 						if (String.IsNullOrEmpty(AccountHierarchy))
 						{
@@ -1021,13 +1021,14 @@ namespace Gabriels.CRM.LeadCore.Utilities
 			}
 			
 		}
-		private static string SetIdClient(int IdWebsite, ListingsQueryType ListingsQueryAccountFilterType)
+		private static string SetIdClient(int IdWebsite, int ListingsQueryAccountFilterType)
 		{
 
 			switch (ListingsQueryAccountFilterType)
 			{
-				case ListingsQueryType.UseIdClient:
-				case ListingsQueryType.UseAccountHierarchyAndIdClient:
+				// UseAccountHierarchyAndClient and UseIdClient
+				case 2:
+				case 3:
 					{
 						if (IdWebsite <= 0)
 						{
