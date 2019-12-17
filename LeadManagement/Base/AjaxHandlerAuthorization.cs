@@ -5,7 +5,7 @@ using System.Collections.Generic;
 
 namespace LeadManagement.ajax
 {
-    public abstract partial class AjaxHandler
+	public abstract partial class AjaxHandler
 	{
 		protected static Dictionary<Tuple<Type, PageAction>, List<string>> PageActionsPermissionsDictionary =
 			new Dictionary<Tuple<Type, PageAction>, List<string>>
@@ -49,6 +49,37 @@ namespace LeadManagement.ajax
 					new Tuple<Type, PageAction>(typeof(CalendarHandler), PageAction.UpdateAssistantAvailability),
 					new List<string> {PermissionKey.AddEditAvailability}
 				},
+
+				//Contacts
+				{
+					new Tuple<Type, PageAction>(typeof(ContactsHandler), PageAction.Detail),
+					new List<string> {PermissionKey.ViewContact}
+				},
+				{
+					new Tuple<Type, PageAction>(typeof(ContactsHandler), PageAction.AddContact),
+					new List<string> {PermissionKey.AddEditContact}
+				},
+				{
+					new Tuple<Type, PageAction>(typeof(ContactsHandler), PageAction.UpdateContact),
+					new List<string> {PermissionKey.AddEditContact}
+				},
+				{
+					new Tuple<Type, PageAction>(typeof(ContactsHandler), PageAction.ConvertContactToLead),
+					new List<string> {PermissionKey.ConvertToLead}
+				},
+				{
+					new Tuple<Type, PageAction>(typeof(ContactsHandler), PageAction.RemoveTags),
+					new List<string> {PermissionKey.RemoveTags}
+				},
+				{
+					new Tuple<Type, PageAction>(typeof(ContactsHandler), PageAction.DeleteContact),
+					new List<string> {PermissionKey.DeleteContact}
+				},
+				{
+					new Tuple<Type, PageAction>(typeof(ContactsHandler), PageAction.DeleteContacts),
+					new List<string> {PermissionKey.DeleteContact}
+				},
+
 
 				//Settings Users
 				{
