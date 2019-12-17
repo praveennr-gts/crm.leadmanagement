@@ -212,14 +212,6 @@ BEGIN
 			AND IdAccountGroup = @IdAccountGroup
 			AND ct.IdContactStatus > 0
 			AND ct.Active = 1
-			AND 1 = CASE 
-				WHEN ct.IdAccountGroup = 10
-					AND ct.IdAccount = 874
-					AND ISNULL(@IdAgent, '') = ''
-					AND ISNULL(a.LeadFlag, '') <> 'Company Lead'
-					THEN 0
-				ELSE 1
-				END
 		GROUP BY IdContactStatus
 
 		INSERT INTO #Result
@@ -232,21 +224,6 @@ BEGIN
 			AND a.IdContactStatus < 1000
 		ORDER BY a.IdContactStatus
 	END
-
-	IF @IdWebsite = 452
-		SELECT IdContactStatus
-			,NAME
-			,CNT
-		FROM #Result
-		ORDER BY CASE IdContactStatus
-				WHEN 30
-					THEN 40
-				WHEN 40
-					THEN 30
-				ELSE IdContactStatus
-				END
-			,NAME
-	ELSE
 		SELECT IdContactStatus
 			,NAME
 			,CNT
@@ -254,6 +231,7 @@ BEGIN
 		ORDER BY IdContactStatus
 			,NAME
 END
+
 GO
 
 GRANT EXEC
