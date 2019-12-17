@@ -25,15 +25,15 @@ namespace LeadManagement.ajax
 		private const string EnableCrossMarketingSettingForTemplates = "EnableCrossMarketingSettingForTemplates";
 		private const string GetEmailTemplates = "GetEmailTemplates";
 
-        private const string AddTemplate = "AddTemplate";
-		private const string UpdateTemplate = "UpdateTemplate";
-		private const string DeleteTemplate = "DeleteTemplate";
+		internal const string AddTemplate = "AddTemplate";
+		internal const string UpdateTemplate = "UpdateTemplate";
+		internal const string DeleteTemplate = "DeleteTemplate";
 
-		private const string AddTemplate2 = "AddTemplate2";
-		private const string UpdateTemplate2 = "UpdateTemplate2";
-		private const string DeleteTemplate2 = "DeleteTemplate2";
+		private const string AddEmailTemplate = "AddTemplate2";
+		private const string UpdateEmailTemplate = "UpdateTemplate2";
+		private const string DeleteEmailTemplate = "DeleteTemplate2";
 
-		private const string Detail = "Detail";
+		internal const string Detail = "Detail";
 		private const string AddEventTemplateAssociation = "AddEventTemplateAssociation";
 		private const string GetEventTemplateAssociations = "GetEventTemplateAssociations";
 		private const string GetEmailTemplateGroups = "GetEmailTemplateGroups";
@@ -185,9 +185,9 @@ namespace LeadManagement.ajax
 
 					var result = await TemplatesBL.AddTemplateAsync(
 						ActionParameters.GetString("name"),
-						ActionParameters.GetString("content"), 
+						ActionParameters.GetString("content"),
 						ActionParameters.GetBool("forPrint"),
-						ActionParameters.GetBool("forEmail"), 
+						ActionParameters.GetBool("forEmail"),
 						idTemplateTags);
 					return new ProcessActionResult
 					{
@@ -211,10 +211,10 @@ namespace LeadManagement.ajax
 
 					var result = await TemplatesBL.UpdateTemplateAsync(
 						ActionParameters.GetInt("idTemplate"),
-						ActionParameters.GetString("name"), 
+						ActionParameters.GetString("name"),
 						ActionParameters.GetString("content"),
-						ActionParameters.GetBool("forPrint"), 
-						ActionParameters.GetBool("forEmail"), 
+						ActionParameters.GetBool("forPrint"),
+						ActionParameters.GetBool("forEmail"),
 						idTemplateTags);
 					return new ProcessActionResult
 					{
@@ -310,9 +310,9 @@ namespace LeadManagement.ajax
 						: new ProcessActionResult {Status = true, Data = new {template}};
 				}
 
-				case AddTemplate2:
+				case AddEmailTemplate:
 				{
-					if (action == AddTemplate2 || ActionParameters.GetInt("IdEmailTemplate") > 0)
+					if (action == AddEmailTemplate || ActionParameters.GetInt("IdEmailTemplate") > 0)
 					{
 						var idEmailTemplate = TemplateController.AddTemplate(
 							ActionParameters.GetString("Name"),
@@ -345,7 +345,7 @@ namespace LeadManagement.ajax
 					break;
 				}
 
-				case UpdateTemplate2:
+				case UpdateEmailTemplate:
 				{
 					string defaultFrom = null;
 					if (ActionParameters.Exists("DefaultFromName"))
@@ -395,7 +395,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case DeleteTemplate2:
+				case DeleteEmailTemplate:
 				{
 					status = TemplateController.DeleteTemplate(ActionParameters.GetInt("IdEmailTemplate"));
 					return new ProcessActionResult
@@ -506,7 +506,7 @@ namespace LeadManagement.ajax
 			{
 				Status = false,
 				Message = "Error Processing Templates."
-            };
-        }
+			};
+		}
 	}
 }

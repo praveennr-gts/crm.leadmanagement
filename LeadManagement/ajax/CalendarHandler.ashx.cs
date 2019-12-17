@@ -16,22 +16,24 @@ namespace LeadManagement.ajax
     public class CalendarHandler : AjaxHandler
     {
         private const string AcknowledgeRsvpEvent = "AcknowledgeRsvpEvent";
-        private const string ViewRsvpEventDetail = "ViewRsvpEventDetail";
-        private const string ViewAllRsvpEvents = "ViewAllRsvpEvents";
+        internal const string CreateRsvpEvent = "CreateRsvpEvent";
+        private const string DeleteRsvpEvent = "DeleteRsvpEvent";
         private const string GetRsvpEventRecipientsById = "GetRsvpEventRecipientsById";
-        private const string AddRecurringEvent = "AddRecurringEvent";
-        private const string AddEvent = "AddEvent";
-        private const string UpdateRecurringEvent = "UpdateRecurringEvent";
+        internal const string UpdateRsvpEvent = "UpdateRsvpEvent";
+        internal const string ViewAllRsvpEvents = "ViewAllRsvpEvents";
+        private const string ViewRsvpEventDetail = "ViewRsvpEventDetail";
+
+        internal const string AddEvent = "AddEvent";
         private const string DeleteEvent = "DeleteEvent";
-        private const string DeleteRecurringEvent = "DeleteRecurringEvent";
         private const string MarkAsCompleted = "MarkAsCompleted";
         private const string UpdateEvent = "UpdateEvent";
-        private const string UpdateRsvpEvent = "UpdateRsvpEvent";
-        private const string CreateRsvpEvent = "CreateRsvpEvent";
-        private const string DeleteRsvpEvent = "DeleteRsvpEvent";
-        private const string ViewAllEvents = "ViewAllEvents";
-        private const string ViewAll = "ViewAll";
-        private const string ViewScheduled = "ViewScheduled";
+        internal const string ViewAll = "ViewAll";
+        internal const string ViewAllEvents = "ViewAllEvents";
+        internal const string ViewScheduled = "ViewScheduled";
+        
+        internal const string AddRecurringEvent = "AddRecurringEvent";
+        private const string UpdateRecurringEvent = "UpdateRecurringEvent";
+        private const string DeleteRecurringEvent = "DeleteRecurringEvent";
         private const string GetRecurringEventById = "GetRecurringEventById";
 
         public IApplicationUserProvider ApplicationUserProvider { get; set; }
