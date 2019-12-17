@@ -210,7 +210,6 @@
   <ItemGroup>
     <Content Include="ajax\campaigns.aspx" />
     <Content Include="ajax\contacts.aspx" />
-    <Content Include="ajax\dealmanager.aspx" />
     <Content Include="ajax\customformmanager.aspx" />
     <Content Include="ajax\misc.aspx" />
     <Content Include="ajax\mobile.aspx" />
@@ -285,7 +284,6 @@
     <Content Include="Impersonate.aspx" />
     <Content Include="Global.asax" />
     <Content Include="ajax\user.aspx" />
-    <Content Include="ajax\auth.aspx" />
     <Content Include="ajax\email.aspx" />
     <Content Include="ajax\leads.aspx" />
     <Content Include="ajax\listings.aspx" />
@@ -308,6 +306,9 @@
   <ItemGroup>
     <Compile Include="admin\ClearCacheHandler.ashx.cs">
       <DependentUpon>ClearCacheHandler.ashx</DependentUpon>
+    </Compile>
+    <Compile Include="ajax\AuthenticationHandler.ashx.cs">
+      <DependentUpon>AuthenticationHandler.ashx</DependentUpon>
     </Compile>
     <Compile Include="ajax\CalendarHandler.ashx.cs">
       <DependentUpon>CalendarHandler.ashx</DependentUpon>
@@ -357,10 +358,6 @@
     </Compile>
     <Compile Include="ajax\contacts.aspx.cs">
       <DependentUpon>contacts.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="ajax\dealmanager.aspx.cs">
-      <DependentUpon>dealmanager.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="ajax\customformmanager.aspx.cs">
@@ -519,10 +516,6 @@
       <DependentUpon>user.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
-    <Compile Include="ajax\auth.aspx.cs">
-      <DependentUpon>auth.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
     <Compile Include="ajax\email.aspx.cs">
       <DependentUpon>email.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -608,6 +601,7 @@
     <Content Include="ajax\CalendarHandler.ashx" />
     <Content Include="ajax\ListingDocumentsHandler.ashx" />
     <Content Include="ajax\StatsHandler.ashx" />
+    <Content Include="ajax\AuthenticationHandler.ashx" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.eot" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.ttf" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.woff" />
