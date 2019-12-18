@@ -44,11 +44,11 @@ namespace Gabriels.CRM.BusinessLayer.Account
 					{
 						agentName = (!string.IsNullOrEmpty(src.AgentNameFirst) ? src.AgentNameFirst : "") + " " + (!string.IsNullOrEmpty(src.AgentNameLast) ? src.AgentNameLast : "");
 					}
-					return  agentName.Trim();
+					return agentName.Trim();
 				}));
-				
+
 			CreateMap<RegionInfo, Region>();
-			CreateMap<AdminToolTokenInfo, AdminToolToken>();				
+			CreateMap<AdminToolTokenInfo, AdminToolToken>();
 		}
 	}
 }
