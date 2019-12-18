@@ -283,7 +283,6 @@
     <Content Include="Global.asax" />
     <Content Include="ajax\user.aspx" />
     <Content Include="ajax\email.aspx" />
-    <Content Include="ajax\leads.aspx" />
     <Content Include="ajax\listings.aspx" />
     <Content Include="Scripts\jquery.signalR-2.2.2.js" />
     <Content Include="Scripts\jquery.signalR-2.2.2.min.js" />
@@ -331,6 +330,9 @@
     </Compile>
     <Compile Include="ajax\help\ConfluenceHelpHandler.ashx.cs">
       <DependentUpon>ConfluenceHelpHandler.ashx</DependentUpon>
+    </Compile>
+    <Compile Include="ajax\LeadsHandler.ashx.cs">
+      <DependentUpon>LeadsHandler.ashx</DependentUpon>
     </Compile>
     <Compile Include="ajax\ListingDocumentsHandler.ashx.cs">
       <DependentUpon>ListingDocumentsHandler.ashx</DependentUpon>
@@ -512,10 +514,6 @@
       <DependentUpon>email.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
-    <Compile Include="ajax\leads.aspx.cs">
-      <DependentUpon>leads.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
     <Compile Include="ajax\listings.aspx.cs">
       <DependentUpon>listings.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -594,6 +592,7 @@
     <Content Include="ajax\ListingDocumentsHandler.ashx" />
     <Content Include="ajax\StatsHandler.ashx" />
     <Content Include="ajax\AuthenticationHandler.ashx" />
+    <Content Include="ajax\LeadsHandler.ashx" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.eot" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.ttf" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.woff" />

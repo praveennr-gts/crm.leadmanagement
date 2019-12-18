@@ -112,7 +112,48 @@ namespace LeadManagement.ajax
 					new Tuple<Type, string>(typeof(ContactsHandler), ContactsHandler.DeleteContacts),
 					new List<string> {PermissionKey.DeleteContact}
 				},
-
+				
+				//Leads
+				{
+					new Tuple<Type, string>(typeof(LeadsHandler), LeadsHandler.GetCustomerInfo),
+					new List<string> {PermissionKey.ViewCustomer}
+				},
+				{
+					new Tuple<Type, string>(typeof(LeadsHandler), LeadsHandler.Detail),
+					new List<string> {PermissionKey.ViewLead}
+				},
+				{
+					new Tuple<Type, string>(typeof(LeadsHandler), LeadsHandler.RequestLeadUpdate),
+					new List<string> {PermissionKey.AddEditLead}
+				},
+				{
+					new Tuple<Type, string>(typeof(LeadsHandler), LeadsHandler.DeleteLead),
+					new List<string> {PermissionKey.DeleteLead}
+				},
+				{
+					new Tuple<Type, string>(typeof(LeadsHandler), LeadsHandler.GetLeadRoutingList),
+					new List<string> {PermissionKey.RouteLead}
+				},
+				{
+					new Tuple<Type, string>(typeof(LeadsHandler), LeadsHandler.StartLeadRouting),
+					new List<string> {PermissionKey.RouteLead}
+				},
+				{
+					new Tuple<Type, string>(typeof(LeadsHandler), LeadsHandler.GetLeadRouting),
+					new List<string> {PermissionKey.RouteLead}
+				},
+				{
+					new Tuple<Type, string>(typeof(LeadsHandler), LeadsHandler.UpdateLeadRouting),
+					new List<string> {PermissionKey.RouteLead}
+				},
+				{
+					new Tuple<Type, string>(typeof(LeadsHandler), LeadsHandler.ViewAllPortfolioUsers),
+					new List<string> {PermissionKey.ViewMyPortfolioUsers}
+				},
+				{
+					new Tuple<Type, string>(typeof(LeadsHandler), LeadsHandler.RequestFloorDuty),
+					new List<string> {PermissionKey.FloorDuty}
+				},
 
 				//Settings Users
 				{
@@ -146,7 +187,6 @@ namespace LeadManagement.ajax
 					new List<string> {PermissionKey.DeleteTemplate}
 				},
 			};
-
 
 		protected static Dictionary<Tuple<Type, string>, string> PageActionsConfigurationFeatureDictionary =
 			new Dictionary<Tuple<Type, string>, string>();
