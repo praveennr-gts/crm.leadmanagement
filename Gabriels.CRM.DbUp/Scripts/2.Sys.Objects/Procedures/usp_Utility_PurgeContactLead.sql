@@ -699,8 +699,7 @@ BEGIN
 				,IdLead
 				,IdWebsite
 				,IdContact
-				,IdUser
-				,IdLeadStatus
+				,IdUser				
 				,IdLeadType
 				,DateLastActive
 				,LeadFlag
@@ -710,8 +709,7 @@ BEGIN
 				,IdLead
 				,IdWebsite
 				,IdContact
-				,IdUser
-				,IdLeadStatus
+				,IdUser				
 				,IdLeadType
 				,DateLastActive
 				,LeadFlag
@@ -882,48 +880,6 @@ BEGIN
 					WHERE IdLead = a.IdLead
 					)
 
-			INSERT INTO Archive_RecommendedLeadTokens (
-				IdPurgeContact
-				,DateArchived
-				,IdLead
-				,RecommendedLeadToken
-				,DateCreated
-				)
-			SELECT @IdPurgeContact
-				,GETDATE()
-				,IdLead
-				,RecommendedLeadToken
-				,DateCreated
-			FROM RecommendedLeadTokens a
-			WHERE EXISTS (
-					SELECT *
-					FROM #LeadsToPurge
-					WHERE IdLead = a.IdLead
-					)
-
-			INSERT INTO Archive_RecommendedListings (
-				IdPurgeContact
-				,DateArchived
-				,IdRecommendedListing
-				,IdLead
-				,IdListing
-				,IdRecommendedStatus
-				,DateCreated
-				)
-			SELECT @IdPurgeContact
-				,GETDATE()
-				,IdRecommendedListing
-				,IdLead
-				,IdListing
-				,IdRecommendedStatus
-				,DateCreated
-			FROM RecommendedListings a
-			WHERE EXISTS (
-					SELECT *
-					FROM #LeadsToPurge
-					WHERE IdLead = a.IdLead
-					)
-
 			--------------------------------------------
 			-- Archive IdContact Dependencies
 			--------------------------------------------
@@ -932,7 +888,6 @@ BEGIN
 				,DateArchived
 				,IdContact
 				,IdParentContact
-				,IdContactGroup
 				,IdAgent
 				,IdAccount
 				,IdAccountGroup
@@ -945,12 +900,12 @@ BEGIN
 				,Active
 				,IdEmailPreference
 				,ContactFlag
+				,IdContactStatus
 				)
 			SELECT @IdPurgeContact
 				,GETDATE()
 				,IdContact
 				,IdParentContact
-				,IdContactGroup
 				,IdAgent
 				,IdAccount
 				,IdAccountGroup
@@ -969,6 +924,7 @@ BEGIN
 				,Active
 				,SubscribedToEmails
 				,ContactFlag
+				,IdContactStatus
 			FROM Contact a
 			WHERE IdContact = @IdContact
 
@@ -1243,8 +1199,10 @@ BEGIN
 		END CATCH
 	END
 END
+
+
 GO
 
 GRANT EXEC
-	ON [dbo].[usp_Utility_PurgeContactLead]
+	ON [dbo].usp_Utility_PurgeContactLead
 	TO [crm]

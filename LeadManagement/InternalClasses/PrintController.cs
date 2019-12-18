@@ -56,7 +56,6 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region GetPrintOrders
-        [RequiresAuthentication]
         public static List<PrintOrder> GetPrintOrders()
         {
             var currentUser = AuthenticationManager.CurrentUser;

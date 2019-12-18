@@ -83,7 +83,7 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 					GoogleSyncAccessToken = googleSyncAccessToken,
 					GoogleSyncExpirationDate = googleSyncExpirationDate,
 					GoogleSyncRefreshToken = googleSyncRefreshToken,
-					
+
 					ExchangeSyncEnabled = exchangeSyncEnabled,
 					ExchangeSyncAccessToken = exchangeSyncAccessToken,
 					ExchangeSyncExpirationDate = exchangeSyncExpirationDate,
@@ -130,6 +130,18 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 				new { IdAppUsers = (idAppUsers ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType) });
 		}
 
+		public async Task<IEnumerable<ApplicationUserInfo>> GetApplicationUsersByIdAgentsAsync(IEnumerable<string> idAgents)
+		{
+
+			if (idAgents == null || !idAgents.ToList().Any())
+			{
+				return Enumerable.Empty<ApplicationUserInfo>();
+			}
+			var ids = idAgents.ToList<string>().ConvertAll(item => new StringValueInfo { Value = item }).AsTableValuedParameter(TVPType.String, TVPColumnDefinition.StringType);
+			
+			return await QueryAsync<ApplicationUserInfo>("usp_CRM_GetAppUsersByIdAgents", new { IdAgents = ids });			
+		}
+
 		public async Task<Tuple<IEnumerable<AgentInfo>, int>> GetAgentsByTeamAsync(int idTeam, int idAppUserContext, string searchTerm, int? maxNoOfAgents)
 		{
 			var resultSets = await QueryMultipleAsync<dynamic, int>("usp_CRM_GetAgentsByTeam", new { IdTeam = idTeam, IdAppUserContext = idAppUserContext, SearchTerm = searchTerm, MaxNoOfAgents = maxNoOfAgents });
@@ -167,6 +179,11 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 		{
 			return await QueryAsync<AgentInfo>("usp_CRM_GetAgentsDetailsByIds", new { IdWebsite = idWebsite, IdAgents = (idAgents ?? new List<StringValueInfo>()).AsTableValuedParameter(TVPType.String, TVPColumnDefinition.StringType) });
 		}
+		
+		public async Task<IEnumerable<AgentInfo>> GetAgentsForReportFilterAsync(int idAppUserContext, string searchTerm, int count)
+		{
+			return await QueryAsync<AgentInfo>("usp_CRM_GetAgentsByIdAppUserContext", new { IdAppUserContext = idAppUserContext, SearchTerm = searchTerm, Count = count });
+		}
 
 		public async Task<Tuple<IEnumerable<AgentInfo>, int>> GetDEClearingCenterAgentsAsync(int idAppUserContext, string searchTerm, int? maxNoOfAgents)
 		{
@@ -182,9 +199,29 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 			return new Tuple<IEnumerable<AgentInfo>, int>(Slapper.AutoMapper.MapDynamic<AgentInfo>(resultSets.Item1), resultSets.Item2.FirstOrDefault());
 		}
 
+		public async Task<IEnumerable<AgentInfo>> GetDEConsultants(int idAppUserContext)
+		{
+			return await QueryAsync<AgentInfo>("usp_CRM_GetDEConsultants", new { IdAppUserContext = idAppUserContext });
+		}
+
+		public async Task<IEnumerable<AgentInfo>> GetDEConsultantsAndManagers(int idAppUserContext)
+		{
+			return await QueryAsync<AgentInfo>("usp_CRM_GetDEConsultantsAndManagers", new { IdAppUserContext = idAppUserContext });
+		}
+
+		public async Task<IEnumerable<AgentInfo>> GetTeamMembersByIdAppUserAsync(int idAppUser)
+		{
+			return await QueryAsync<AgentInfo>("usp_CRM_GetTeamMembersByIdAppUser", new { IdAppUser = idAppUser });
+		}
+
 		public async Task<IEnumerable<AgentInfo>> GetTeamMembersByTeamLeadIdAppUserAsync(int idAppUser)
 		{
 			return await QueryAsync<AgentInfo>("usp_CRM_GetTeamMembersByTeamLeadIdAppUser", new { IdAppUser = idAppUser });
+		}
+
+		public async Task<IEnumerable<RegionInfo>> GetRegionsAsync(int idWebsite)
+		{
+			return await QueryAsync<RegionInfo>("usp_CRM_GetRegions", new { IdWebsite = idWebsite });
 		}
 	}
 }

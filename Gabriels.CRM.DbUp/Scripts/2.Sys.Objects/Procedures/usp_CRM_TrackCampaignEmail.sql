@@ -42,32 +42,32 @@ BEGIN
 
 		IF @IdAccountGroup = 10
 			SELECT @Region = Left(b.AddrCity, CHARINDEX(':', b.AddrCity) - 1)
-			FROM [10.80.0.161].RE_SIR.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK)
-			LEFT JOIN [10.80.0.161].RE_SIR.dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
+			FROM [$SIREndecaServer$].$SIREndecaDBName$.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK)
+			LEFT JOIN [$SIREndecaServer$].$SIREndecaDBName$.dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
 			WHERE a.IdWebsite = @IdWebsite
 				AND a.Idlisting_Web = @ListingId
 		ELSE IF @IdAccountGroup = 170
 			SELECT @Region = Left(b.AddrCity, CHARINDEX(':', b.AddrCity) - 1)
-			FROM [10.80.0.126].RE_CIRE.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK)
-			LEFT JOIN [10.80.0.126].RE_CIRE.dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
+			FROM [$CIREEndecaServer$].$CIREEndecaDBName$.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK)
+			LEFT JOIN [$CIREEndecaServer$].$CIREEndecaDBName$.dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
 			WHERE a.IdWebsite = @IdWebsite
 				AND a.Idlisting_Web = @ListingId
 		ELSE IF @IdAccountGroup = 526
 			SELECT @Region = Left(b.AddrCity, CHARINDEX(':', b.AddrCity) - 1)
-			FROM [10.80.0.166].RE_Independent_Brokers_G2.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK)
-			LEFT JOIN [10.80.0.166].RE_Independent_Brokers_G2.dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
+			FROM [$DEEndecaServer$].$DEEndecaDBName$.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK)
+			LEFT JOIN [$DEEndecaServer$].$DEEndecaDBName$.dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
 			WHERE a.IdWebsite = @IdWebsite
 				AND a.Idlisting_Web = @ListingId
 		ELSE IF @IdAccountGroup = 279
 			SELECT @Region = Left(b.AddrCity, CHARINDEX(':', b.AddrCity) - 1)
-			FROM [10.80.0.127].RE_SIR_IndAffiliates_G1.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK)
-			LEFT JOIN [10.80.0.127].RE_SIR_IndAffiliates_G1.dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
+			FROM [$TTREndecaServer$].$TTREndecaDBName$.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK)
+			LEFT JOIN [$TTREndecaServer$].$TTREndecaDBName$.dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
 			WHERE a.IdWebsite = @IdWebsite
 				AND a.Idlisting_Web = @ListingId
 		ELSE
 			SELECT @Region = Left(b.AddrCity, CHARINDEX(':', b.AddrCity) - 1)
-			FROM [10.80.0.126].RE_Independent_Brokers.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK)
-			LEFT JOIN [10.80.0.126].RE_Independent_Brokers.dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
+			FROM [$IBEndecaServer$].$IBEndecaDBName$.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK)
+			LEFT JOIN [$IBEndecaServer$].$IBEndecaDBName$.dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
 			WHERE a.IdWebsite = @IdWebsite
 				AND a.Idlisting_Web = @ListingId
 	END
@@ -129,7 +129,7 @@ BEGIN
 	INNER JOIN ContactEmails ce ON a.IdContact = ce.IdContact
 		AND ce.[Primary] = 1
 	WHERE d.ValidationGuid = @ValidationGuid
-		AND b.IdLeadStatus = 10 --New
+		AND a.IdContactStatus = 10 --New
 		---AND (a.IdAccountGroup = 493 AND a.IdAccount = 495)
 		AND verified = 0
 		AND c.IdCampaignType = 100

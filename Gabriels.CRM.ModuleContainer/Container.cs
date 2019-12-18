@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using Autofac;
 using Autofac.Core;
 using Autofac.Integration.Web;
@@ -18,7 +19,7 @@ namespace Gabriels.CRM.ModuleContainer
 			get { return _containerProvider; }
 		}
 
-		public static void Initialize(IEnumerable<Module> modules = null)
+		public static IContainer Initialize(IEnumerable<Module> modules = null, Action<ContainerBuilder> initializeAction = null)
 		{
 			var builder = new ContainerBuilder();
 
@@ -34,8 +35,12 @@ namespace Gabriels.CRM.ModuleContainer
 				}
 			}
 
+			initializeAction?.Invoke(builder);
+
 			_container = builder.Build();
 			_containerProvider = new ContainerProvider(_container);
+
+			return _container;
 		}
 
 		public static T Resolve<T>()

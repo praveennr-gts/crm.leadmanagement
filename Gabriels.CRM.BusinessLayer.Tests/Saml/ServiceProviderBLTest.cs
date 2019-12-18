@@ -1,4 +1,5 @@
 ﻿using Gabriels.CRM.BusinessLayer.Saml;
+using Gabriels.CRM.Common.Configuration;
 using Gabriels.CRM.DataAccessLayer.Entities.Saml;
 using Gabriels.CRM.DataAccessLayerContracts.Saml;
 using Moq;
@@ -74,11 +75,12 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Saml
 			//Arrange
 			var serviceProviderDAL = new Mock<IServiceProviderDAL>();
 			var identityProviderDAL = new Mock<IIdentityProviderDAL>();
+			var applicationConfigurationProvider = new Mock<IApplicationConfigurationProvider>();
 
 			identityProviderDAL.Setup(dal => dal.GetIdentityProviderInfoAsync(It.IsAny<string>()))
 				.Returns(Task.FromResult(new IdentityProviderInfo()));
 
-			var serviceProviderBL = new ServiceProviderBL(serviceProviderDAL.Object, identityProviderDAL.Object);
+			var serviceProviderBL = new ServiceProviderBL(serviceProviderDAL.Object, identityProviderDAL.Object, applicationConfigurationProvider.Object);
 
 			//Act
 			AsyncTestDelegate testDelegate = async () => await serviceProviderBL.ParseSamlResponseAsync(It.IsAny<string>());
@@ -94,11 +96,12 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Saml
 			//Arrange
 			var serviceProviderDAL = new Mock<IServiceProviderDAL>();
 			var identityProviderDAL = new Mock<IIdentityProviderDAL>();
+			var applicationConfigurationProvider = new Mock<IApplicationConfigurationProvider>();
 
 			identityProviderDAL.Setup(dal => dal.GetIdentityProviderInfoAsync(It.IsAny<string>()))
 				.Returns(Task.FromResult(new IdentityProviderInfo()));
 
-			var serviceProviderBL = new ServiceProviderBL(serviceProviderDAL.Object, identityProviderDAL.Object);
+			var serviceProviderBL = new ServiceProviderBL(serviceProviderDAL.Object, identityProviderDAL.Object, applicationConfigurationProvider.Object);
 
 			var validSamlRequest = Encoding.UTF8.GetString(Convert.FromBase64String(ValidSamlRequestBase64Encoded));
 
@@ -115,6 +118,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Saml
 			//Arrange
 			var serviceProviderDAL = new Mock<IServiceProviderDAL>();
 			var identityProviderDAL = new Mock<IIdentityProviderDAL>();
+			var applicationConfigurationProvider = new Mock<IApplicationConfigurationProvider>();
 
 			identityProviderDAL.Setup(dal => dal.GetIdentityProviderInfoAsync(It.IsAny<string>()))
 				.Returns(Task.FromResult(new IdentityProviderInfo
@@ -122,7 +126,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Saml
 					Certificate = IdentityProviderSampleCertificate
 				}));
 
-			var serviceProviderBL = new ServiceProviderBL(serviceProviderDAL.Object, identityProviderDAL.Object);
+			var serviceProviderBL = new ServiceProviderBL(serviceProviderDAL.Object, identityProviderDAL.Object, applicationConfigurationProvider.Object);
 
 			var validSamlRequest = Encoding.UTF8.GetString(Convert.FromBase64String(ValidSamlRequestBase64Encoded));
 
@@ -140,6 +144,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Saml
 			//Arrange
 			var serviceProviderDAL = new Mock<IServiceProviderDAL>();
 			var identityProviderDAL = new Mock<IIdentityProviderDAL>();
+			var applicationConfigurationProvider = new Mock<IApplicationConfigurationProvider>();
 
 			identityProviderDAL.Setup(dal => dal.GetIdentityProviderInfoAsync(It.IsAny<string>()))
 				.Returns(Task.FromResult(new IdentityProviderInfo
@@ -148,7 +153,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Saml
 					NameIdFormat = "urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress"
 				}));
 
-			var serviceProviderBL = new ServiceProviderBL(serviceProviderDAL.Object, identityProviderDAL.Object);
+			var serviceProviderBL = new ServiceProviderBL(serviceProviderDAL.Object, identityProviderDAL.Object, applicationConfigurationProvider.Object);
 
 			var validSamlRequest = Encoding.UTF8.GetString(Convert.FromBase64String(ValidSamlRequestBase64Encoded));
 
@@ -167,6 +172,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Saml
 			//Arrange
 			var serviceProviderDAL = new Mock<IServiceProviderDAL>();
 			var identityProviderDAL = new Mock<IIdentityProviderDAL>();
+			var applicationConfigurationProvider = new Mock<IApplicationConfigurationProvider>();
 
 			identityProviderDAL.Setup(dal => dal.GetIdentityProviderInfoAsync(It.IsAny<string>()))
 				.Returns(Task.FromResult(new IdentityProviderInfo
@@ -176,7 +182,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Saml
 					AllowUnsignedSamlResponse = true
 				}));
 
-			var serviceProviderBL = new ServiceProviderBL(serviceProviderDAL.Object, identityProviderDAL.Object);
+			var serviceProviderBL = new ServiceProviderBL(serviceProviderDAL.Object, identityProviderDAL.Object, applicationConfigurationProvider.Object);
 
 			var validSamlRequest = Encoding.UTF8.GetString(Convert.FromBase64String(ValidSamlRequestClaimsBasedBase64Encoded));
 
@@ -195,6 +201,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Saml
 			//Arrange
 			var serviceProviderDAL = new Mock<IServiceProviderDAL>();
 			var identityProviderDAL = new Mock<IIdentityProviderDAL>();
+			var applicationConfigurationProvider = new Mock<IApplicationConfigurationProvider>();
 
 			identityProviderDAL.Setup(dal => dal.GetIdentityProviderInfoAsync(It.IsAny<string>()))
 				.Returns(Task.FromResult(new IdentityProviderInfo
@@ -202,7 +209,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Saml
 					Certificate = IdentityProviderCertificateMatchingClaimsBasedSamlRequest
 				}));
 
-			var serviceProviderBL = new ServiceProviderBL(serviceProviderDAL.Object, identityProviderDAL.Object);
+			var serviceProviderBL = new ServiceProviderBL(serviceProviderDAL.Object, identityProviderDAL.Object, applicationConfigurationProvider.Object);
 
 			var validSamlRequest = Encoding.UTF8.GetString(Convert.FromBase64String(ValidSamlRequestClaimsBasedBase64Encoded));
 
@@ -220,6 +227,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Saml
 			//Arrange
 			var serviceProviderDAL = new Mock<IServiceProviderDAL>();
 			var identityProviderDAL = new Mock<IIdentityProviderDAL>();
+			var applicationConfigurationProvider = new Mock<IApplicationConfigurationProvider>();
 
 			serviceProviderDAL.Setup(dal => dal.GetIdAppUserByEmailAsync(It.IsAny<string>(), It.IsAny<int>()))
 				.ReturnsAsync(1);
@@ -229,7 +237,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Saml
 					Certificate = IdentityProviderCertificateMatchingSamlRequest
 				}));
 
-			var serviceProviderBL = new ServiceProviderBL(serviceProviderDAL.Object, identityProviderDAL.Object);
+			var serviceProviderBL = new ServiceProviderBL(serviceProviderDAL.Object, identityProviderDAL.Object, applicationConfigurationProvider.Object);
 			var validSamlRequest = Encoding.UTF8.GetString(Convert.FromBase64String(ValidSamlRequestBase64Encoded));
 
 			//Act

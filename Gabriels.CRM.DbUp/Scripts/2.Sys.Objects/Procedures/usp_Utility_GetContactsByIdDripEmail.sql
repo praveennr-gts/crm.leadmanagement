@@ -4,7 +4,6 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-
 IF OBJECT_ID('usp_Utility_GetContactsByIdDripEmail') IS NOT NULL
 	DROP PROCEDURE usp_Utility_GetContactsByIdDripEmail
 GO
@@ -69,11 +68,6 @@ BEGIN
 	INSERT INTO #Contacts
 	EXEC usp_CRM_GetContactsByIdDripEmail @IdDripEmail
 
-	SELECT *
-	INTO #Cache_Agent_ContactInfo_Temp
-	FROM Cache_Agent_ContactInfo WITH (NOLOCK)
-	WHERE IdWebsite = @IdWebsite
-
 	SELECT @AccountName = CASE 
 			WHEN @IdAccountGroup = 514
 				THEN 'Berkshire Hathaway HomeServices New Jersey Properties'
@@ -82,7 +76,7 @@ BEGIN
 		,@AccountLogo = ISNULL(b.BrokerPhoto, ISNULL(a.AccountLogo, ''))
 		,@AccountPrimaryContactEmail = ISNULL(a.PrimaryContactEmail, 'crm@gabriels.net')
 		,@AccountPrimaryContactPhone = COALESCE(a.PrimaryContactPhone1, a.PrimaryContactPhone2, '')
-		,@IdWebsite = a.IdWebsite
+		,@IdWebsite = a.ClientIdWebsite
 		,@WebsiteUrl = ISNULL(a.WebsiteUrl, '')
 	FROM dbo.Cache_ParentAccounts a WITH (NOLOCK)
 	LEFT JOIN dbo.Configuration_Feature b WITH (NOLOCK) ON (
@@ -92,6 +86,11 @@ BEGIN
 		AND a.IdAccountGroup = b.IdAccountGroup
 	WHERE a.IdAccount = @IdAccount
 		AND a.IdAccountGroup = @IdAccountGroup
+
+			SELECT *
+	INTO #Cache_Agent_ContactInfo_Temp
+	FROM Cache_Agent_ContactInfo WITH (NOLOCK)
+	WHERE IdWebsite = @IdWebsite
 
 	SELECT @AgentAddressHTML = CASE 
 			WHEN @PrimaryIdAccount = 82278
@@ -142,12 +141,8 @@ BEGIN
 		,ExtraInfo = a.ExtraInfo
 		,
 		-- For token purpose  
-		ContactName = a.NAME
-		,ContactFirstName = CASE 
-			WHEN a.NAME LIKE '% %'
-				THEN LEFT(a.NAME, CHARINDEX(' ', a.NAME) - 1)
-			ELSE a.NAME
-			END
+		ContactName = ISNULL(a.Firstname,'')+' '+ISNULL(a.LastName,'')
+		,ContactFirstName = ISNULL(a.Firstname,'')
 		,AgentEmail = CASE 
 			WHEN a.IdAccountGroup = 10
 				AND a.IdAccount IN (
@@ -292,7 +287,6 @@ BEGIN
 	INNER JOIN #Contacts X ON a.IdContact = X.IdContact
 	LEFT JOIN dbo.Cache_Agent b WITH (NOLOCK) ON ISNULL(@IdAgent, a.IdAgent) = b.IdAgent --Use @IdAgent's info for sender when not NULL  
 		AND b.IdWebsite = @IdWebsite --Agent is distinct by IdWebsite level  
-	LEFT JOIN dbo.ContactGroup c WITH (NOLOCK) ON a.IdContactGroup = c.IdContactGroup
 	LEFT JOIN dbo.Cache_ParentAccounts cp WITH (NOLOCK) ON b.IdAccountGroup = cp.IdAccountGroup
 		AND b.IdAccount = cp.IdAccount
 		AND cp.IdWebsite = @IdWebsite
@@ -314,5 +308,5 @@ END
 GO
 
 GRANT EXEC
-ON [dbo].usp_Utility_GetContactsByIdDripEmail
-TO [crm]
+	ON [dbo].usp_Utility_GetContactsByIdDripEmail
+	TO [crm]

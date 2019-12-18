@@ -115,5 +115,22 @@ namespace Gabriels.CRM.DataAccessLayer.Templates
 		{
 			return await QueryAsync<TemplatesTagsInfo>("usp_CRM_GetTemplatesTags");
 		}
+
+		public async Task<Tuple<IEnumerable<EmailTemplateInfo>, int>> GetEmailTemplatesAsync(int idAppUserContext, int idEmailTemplateType, string searchTerm, bool? isShared, int? idEmailTemplateGroup, int recordsFrom, int recordsTo)
+		{
+			var result = await QueryMultipleAsync<dynamic, int>("usp_CRM_GetEmailTemplates", new
+			{
+				IdAppUserContext = idAppUserContext,
+				SearchTerm = searchTerm,
+				IsShared = isShared,
+				IdEmailTemplateGroup = idEmailTemplateGroup,
+				IdEmailTemplateType = idEmailTemplateType,
+				RecordsFrom = recordsFrom,
+				RecordsTo = recordsTo
+			});
+
+			var templates = Slapper.AutoMapper.MapDynamic<EmailTemplateInfo>(result.Item1);
+			return new Tuple<IEnumerable<EmailTemplateInfo>, int>(templates, result.Item2.FirstOrDefault());
+		}
 	}
 }

@@ -20,6 +20,15 @@ BEGIN
 	DECLARE @IdAccount INT
 		,@IdAccountGroup INT
 		,@IdAgent VARCHAR(50)
+		,@FirstName VARCHAR(200)
+		,@LastName VARCHAR(200)
+		,@AccountHierarchy NVARCHAR(200)
+
+	IF ISNULL(@Name,'')<>''
+		Begin
+		SET @FirstName = LTRIM(RTRIM(left(@Name, len(@Name)-CHARINDEX(' ', REVERSE(@Name))))) 
+		SET @LastName = LTRIM(RTRIM(substring(@Name, len(@Name)-CHARINDEX(' ', REVERSE(@Name))+2, len(@Name))))
+		End
 
 	SELECT @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](IdAccountGroup, IdAccount)
 		,@IdAccountGroup = IdAccountGroup
@@ -28,6 +37,7 @@ BEGIN
 				THEN IdRecord
 			ELSE NULL
 			END
+		,@AccountHierarchy = AccountHierarchy	
 	FROM dbo.AppUser WITH (NOLOCK)
 	WHERE AuthenticationToken = @AuthenticationToken
 
@@ -35,13 +45,14 @@ BEGIN
 			SELECT 1
 			FROM Contact WITH (NOLOCK)
 			WHERE IdAccountGroup = @IdAccountGroup
-				AND IdAccount = @IdAccount
+				AND (IdAccount = @IdAccount OR AccountHierarchy LIKE @AccountHierarchy+'%')
 				AND IdContact = @IdContact
 				AND IdAgent = ISNULL(@IdAgent, IdAgent)
 			)
 	BEGIN
 		UPDATE Contact
-		SET NAME = @Name
+		SET FirstName = ISNULL(@FirstName,FirstName)
+			,LastName  = ISNULL(@LastName,LastName)
 			,DateModified = @DateModified
 		WHERE IdContact = @IdContact
 
@@ -105,6 +116,7 @@ BEGIN
 			,Getdate()
 	END
 END
+
 GO
 
 GRANT EXEC

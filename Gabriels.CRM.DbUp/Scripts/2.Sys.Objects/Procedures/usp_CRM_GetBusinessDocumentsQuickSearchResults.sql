@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_CRM_GetBusinessDocumentsQuickSearchResults') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetBusinessDocumentsQuickSearchResults
 GO
 
-CREATE PROCEDURE usp_CRM_GetBusinessDocumentsQuickSearchResults ---3,'irina',50
+CREATE PROCEDURE [dbo].[usp_CRM_GetBusinessDocumentsQuickSearchResults] ---3,'irina',50
 	@IdAppUser INT
 	,@SearchTerm VARCHAR(30)
 	,@ResultCount INT = 5
@@ -17,6 +17,7 @@ BEGIN
 	DECLARE @IdAccountGroup INT
 		,@IdAccount INT
 		,@IdAgent VARCHAR(30)
+		,@AccountHierarchy NVARCHAR(200)
 
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
@@ -25,17 +26,19 @@ BEGIN
 				THEN IdRecord
 			ELSE NULL
 			END
-	FROM AppUser
+		,@AccountHierarchy = AccountHierarchy	
+	FROM AppUser WITH (NOLOCK)
 	WHERE IdAppUser = @IdAppUser
 
 	SELECT TOP (@ResultCount) f.FileName AS Title
 		,'' AS Subtitle
 		,f.IdFile AS Id
-	FROM File_Public f
+	FROM File_Public f WITH (NOLOCK)
 	WHERE f.IdAccountGroup = @IdAccountGroup
 		AND (
 			f.IdAccount = @IdAccount
 			OR @IdAccount = 0
+			OR f.AccountHierarchy LIKE @AccountHierarchy+'%'
 			)
 		AND f.IdAgent = ISNULL(@IdAgent, f.IdAgent)
 		AND f.FileName LIKE '%' + @SearchTerm + '%'

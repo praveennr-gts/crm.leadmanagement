@@ -13,11 +13,17 @@ CREATE PROCEDURE [dbo].[usp_Report_GetLastestLeadCount] @IdAccount INT = NULL
 	,@TimeUnit INT = 0
 	,-- 0 for DAY, 1 for Week, 2 for Month
 	@IdAccountGroup INT
+	,@LeadSatusKey NVARCHAR(400) = NULL
 AS
 BEGIN
 	DECLARE @NumDataPoint INT
+		,@IdContactStatus INT = 0
 
 	SET @NumDataPoint = 10;
+
+	SELECT @IdContactStatus = IdContactStatus
+	FROM Configuration_ContactStatus WITH(NOLOCK)
+	WHERE [Key] = @LeadSatusKey
 
 	IF @TimeUnit = 0
 	BEGIN
@@ -52,12 +58,15 @@ BEGIN
 						OR @IdAccount = 0
 						)
 					AND IdAccountGroup = @IdAccountGroup
-					AND IdLeadStatus > 0
+					AND ((IdContactStatus=@IdContactStatus) OR (@IdContactStatus=0 AND IdContactStatus>@IdContactStatus))
 					AND DateCreated > DATEADD(DAY, - @NumDataPoint, GETDATE())
+					AND ct.Active=1
 				) a
 			GROUP BY DateUnit
 			) b ON a.RefDate = b.ReportDate
-		ORDER BY YEAR(a.RefDate),MONTH(a.RefDate),DAY(a.RefDate) ASC
+		ORDER BY YEAR(a.RefDate)
+			,MONTH(a.RefDate)
+			,DAY(a.RefDate) ASC
 	END
 
 	IF @TimeUnit = 1
@@ -97,12 +106,15 @@ BEGIN
 						OR @IdAccount = 0
 						)
 					AND IdAccountGroup = @IdAccountGroup
-					AND IdLeadStatus > 0
+					AND ((IdContactStatus=@IdContactStatus) OR (@IdContactStatus=0 AND IdContactStatus>@IdContactStatus))
 					AND DateCreated > DATEADD(WEEK, - (@NumDataPoint - 1), @FirstDayOfWeek)
+					AND ct.Active=1
 				) a
 			GROUP BY DateUnit
 			) b ON a.RefDate = b.ReportDate
-		ORDER BY YEAR(a.RefDate),MONTH(a.RefDate),DAY(a.RefDate) ASC
+		ORDER BY YEAR(a.RefDate)
+			,MONTH(a.RefDate)
+			,DAY(a.RefDate) ASC
 	END
 
 	IF @TimeUnit = 2
@@ -142,18 +154,20 @@ BEGIN
 						OR @IdAccount = 0
 						)
 					AND IdAccountGroup = @IdAccountGroup
-					AND IdLeadStatus > 0
+					AND ((IdContactStatus=@IdContactStatus) OR (@IdContactStatus=0 AND IdContactStatus>@IdContactStatus))
 					AND DateCreated > DATEADD(MONTH, - (@NumDataPoint - 1), @FirstDayOfMonth)
+					AND ct.Active=1
 				) a
 			GROUP BY DateUnit
 			) b ON a.RefDate = b.ReportDate
-		ORDER BY YEAR(a.RefDate),MONTH(a.RefDate),DAY(a.RefDate) ASC
+		ORDER BY YEAR(a.RefDate)
+			,MONTH(a.RefDate)
+			,DAY(a.RefDate) ASC
 	END
 END
+
 GO
 
 GRANT EXEC
 	ON [dbo].usp_Report_GetLastestLeadCount
 	TO [crm]
-
-GO

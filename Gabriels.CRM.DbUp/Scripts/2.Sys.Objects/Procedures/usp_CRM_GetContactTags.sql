@@ -12,13 +12,16 @@ CREATE PROCEDURE [dbo].[usp_CRM_GetContactTags] @IdAppUser INT
 	,@IncludePredefined BIT = 1
 	,@IncludeCompany BIT = 1
 	,@IncludeCreatedByInfo BIT = 0
-	,@EnableAgentContactGroup BIT = 0
+	,@IncludeCompanySendOnly BIT = 0
 	WITH RECOMPILE
 AS
 BEGIN
+SET @IncludeCompanySendOnly=1
 	DECLARE @IdAccount INT
 		,@IdAccountgroup INT
 		,@IdAgent VARCHAR(50) = NULL
+		,@AccountHierarchy VARCHAR(200)
+		,@DisplayCompanySendOnly BIT = 0
 
 	SELECT @IdAccount = dbo.[udf_CRM_GetPrimaryAccount](IdAccountgroup, IdAccount)
 		,@IdAccountgroup = IdAccountgroup
@@ -27,54 +30,24 @@ BEGIN
 				THEN IdRecord
 			ELSE NULL
 			END
+		,@AccountHierarchy = AccountHierarchy
 	FROM appuser WITH (NOLOCK)
-	WHERE IdAppUser = @IdAppUser;;
+	WHERE IdAppUser = @IdAppUser
 
-	WITH CTEResults
-	AS (
-		SELECT CT.IdTag
-			,Count(*) AS 'Count'
-		FROM dbo.Contact a WITH (NOLOCK)
-		INNER JOIN dbo.ContactGroup b WITH (NOLOCK) ON a.IdContactGroup = b.IdContactGroup
-		INNER JOIN dbo.ContactTag CT WITH (NOLOCK) ON a.IdContact = CT.IdContact
-		WHERE a.IdAccountGroup = @IdAccountGroup
-			AND (
-				a.IdAccount = @IdAccount
-				OR @IdAccount = 0
-				OR a.IdAccount = 0
-				)
-			AND (
-				a.IdAgent = ISNULL(@IdAgent, IdAgent)
-				OR (
-					1 = CASE 
-						WHEN (@IdAgent IS NOT NULL)
-							AND @EnableAgentContactGroup = 0
-							THEN 0
-						WHEN b.IsShared = 'Y'
-							AND b.IdAccountGroup = @IdAccountGroup
-							AND (
-								b.IdAccount = @IdAccount
-								OR b.IdAccount = 0
-								)
-							THEN 1
-						ELSE 0
-						END
-					)
-				)
-			AND a.Active = 1
-			AND ISNULL(CT.Active, 0) = 1
-		GROUP BY CT.IdTag
-		)
-	SELECT co.IdTag
+	IF (dbo.udf_IsUserAuthorized(@IdAppUser, 'associate-company-send-only-tag') = 1)
+		AND (dbo.udf_IsUserAuthorized(@IdAppUser, 'manage-company-send-only-tag') = 1)
+		AND @IncludeCompanySendOnly=1
+	SET @DisplayCompanySendOnly=1
+
+SELECT co.IdTag
 		,Co.NAME AS NAME
 		,co.IsPredefined
 		,co.IsCompany
-		,ISNULL(ce.Count, 0) AS 'NumberOfContacts'
 		,au.FirstName + ' ' + au.LastName AS 'UserName'
 		,co.IsRestricted
 		,co.[Key] AS 'Key'
+		,co.IsCompanySendOnly
 	FROM Configuration_Tags Co WITH (NOLOCK)
-	LEFT JOIN CTEResults ce WITH (NOLOCK) ON Co.IdTag = ce.IdTag
 	LEFT JOIN AppUser au ON @IncludeCreatedByInfo = 1
 		AND Co.IdAppUser = au.IdAppUser
 	WHERE co.IdAccountGroup = @IdAccountGroup
@@ -82,6 +55,7 @@ BEGIN
 			co.IdAccount = @IdAccount
 			OR @IdAccount = 0
 			OR co.IdAccount = 0
+			OR co.AccountHierarchy LIKE @AccountHierarchy+'%'
 			)
 		AND (
 			co.IdAppUser = @IdAppUser
@@ -93,9 +67,14 @@ BEGIN
 				@IncludeCompany = 1
 				AND co.IsCompany = 1
 				)
+			OR (
+				@DisplayCompanySendOnly = 1
+				AND co.IsCompanySendOnly = 1
+				)
 			)
 	ORDER BY NAME
 END
+
 GO
 
 GRANT EXEC

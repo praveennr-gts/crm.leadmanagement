@@ -20,6 +20,7 @@ BEGIN
 		,@WebsiteUrl VARCHAR(500)
 		,@IsPrimaryAccount BIT = 0
 		,@AccessBrokerAgents BIT = 0
+		,@AccountHierarchy NVARCHAR(200)
 
 	
 	SET @AccessBrokerAgents = dbo.udf_IsUserAuthorized(@IdAppuser,'access-broker-agents')
@@ -50,8 +51,9 @@ BEGIN
 				)
 	END
 
-	SELECT @IdWebsite = IdWebsite
+	SELECT @IdWebsite = ClientIdWebSite
 		,@WebsiteUrl = ISNULL(WebsiteUrl, '')
+		,@AccountHierarchy = AccountHierarchy
 	FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = CASE 
@@ -391,7 +393,7 @@ BEGIN
 			WHERE (
 					a.IdAccount = @IdAccount
 					OR @IdAccount = 0
-					OR @IsPrimaryAccount = 0
+					OR d.AccountHierarchy LIKE @AccountHierarchy+'%'
 					)
 				AND a.IdAccountGroup = @IdAccountGroup
 				AND (
@@ -458,6 +460,7 @@ BEGIN
 			ORDER BY FirstName
 	END
 END
+
 GO
 
 GRANT EXEC

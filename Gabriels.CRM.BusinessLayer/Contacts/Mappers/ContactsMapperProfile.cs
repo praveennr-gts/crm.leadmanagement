@@ -9,6 +9,7 @@ using Gabriels.CRM.BusinessLayer.Entities.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Entities.Listings;
+using Gabriels.CRM.Common.Utilities;
 using Gabriels.CRM.DataAccessLayer.Entities.Calendar;
 using Gabriels.CRM.DataAccessLayer.Entities.Campaigns;
 using Gabriels.CRM.DataAccessLayer.Entities.Configuration;
@@ -80,7 +81,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 			
 			CreateMap<ContactConsultantInfo, ContactConsultant>();
 			CreateMap<ContactPurchaseTypeInfo, ContactPurchaseType>();
-			CreateMap<LeadStatusInfo, LeadStatus>();
+			CreateMap<ContactStatusInfo, ContactStatus>();
 			CreateMap<ContactAssignmentInfo, ContactAssignmentInfo>();
 			CreateMap<LeadTypeInfo, LeadType>();
 			CreateMap<ContactChangeLogInfo, ContactChangeLog>();
@@ -90,8 +91,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 			CreateMap<ContactFollowUpInfo, ContactFollowUp>();
 
 			CreateMap<Contact, ContactInfo>()
-				.ForMember(dst => dst.IdContactGroup, map => map.NullSubstitute(0))
-				.ForMember(dst => dst.IsContactGroupRestricted, map => map.NullSubstitute(false))
 				.ForMember(dst => dst.Birthday,
 					map => map.ResolveUsing(src => !string.IsNullOrEmpty(src.Birthday) ? Convert.ToDateTime(src.Birthday) : (DateTime?)null))
 				.ForMember(dst => dst.Anniversary,
@@ -145,7 +144,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 					 case RecordType.Broker:
 						 return string.IsNullOrEmpty(src.ReferrerUrl) ? "" : src.ReferrerUrl;
 					 case RecordType.Listing:
-						 return src.PropertyLink;
+						 return src.SeoURL;
 				 }
 				 return string.Empty;
 			 }));
@@ -194,18 +193,25 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 				
 			CreateMap<ContactTagInfo, ContactTag>();
 
-			CreateMap<ContactGroupInfo, ContactGroup>();
-			
 			CreateMap<AgentMatchingResidentialBuyersInfo, AgentMatchingResidentialBuyers>();
 			CreateMap<AgentMatchingRentersInfo, AgentMatchingRenters>();
 
 			CreateMap<ContactConsultant, ContactConsultantInfo>();
 			CreateMap<ContactPurchaseType, ContactPurchaseTypeInfo>();
-			CreateMap<LeadStatus, LeadStatusInfo>();
+			CreateMap<ContactStatus, ContactStatusInfo>();
 			CreateMap<ContactAssignment, ContactAssignmentInfo>();
 			CreateMap<SecondaryOwner, SecondaryOwnerInfo>();
 			CreateMap<ExternalSync, ExternalSyncInfo>();
 			CreateMap<ContactFollowUp, ContactFollowUpInfo>();
+			CreateMap<WidgetsStats, WidgetsStatsInfo>();
+
+			CreateMap<ContactESInfo, LeadSuggestResult>()
+				.ForMember(dst => dst.IdContact, map => map.MapFrom(src => src.Id))
+				.ForMember(dst => dst.IdLead, map => map.ResolveUsing(src => src.IdLead))
+				.ForMember(dst => dst.Name, map => map.MapFrom(src => !(String.IsNullOrEmpty(src.FirstName) && String.IsNullOrEmpty(src.LastName)) ? StringFormatters.JoinStrings(new[] { src.FirstName, src.LastName }) : String.Empty))
+				.ForMember(dst => dst.IdAgent, map => map.ResolveUsing(src => !String.IsNullOrEmpty(src.IdAgent) ? src.IdAgent : ""))
+				.ForMember(dst => dst.AgentName, map => map.ResolveUsing(src => !String.IsNullOrEmpty(src.AgentName) ? src.AgentName : ""))
+				.ForMember(dst => dst.Email, map => map.ResolveUsing(src => src.Emails != null && src.Emails.FirstOrDefault(item => item.IsPrimary) != null ? src.Emails.FirstOrDefault(item => item.IsPrimary).Email : null));
 		}
 	}
 }

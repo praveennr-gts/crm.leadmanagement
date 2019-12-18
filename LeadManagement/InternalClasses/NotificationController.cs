@@ -30,7 +30,6 @@ namespace Gabriels.CRM.LeadManagement
 
         #region Get LeadRouting List
 
-        [RequiresAuthentication]
         public static Notification GetLeadRoutingList()
         {
             var currentUser = AuthenticationManager.CurrentUser;
@@ -74,7 +73,6 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region AcknowledgeLeadRouting
-        [RequiresAuthentication]
         public static int AcknowledgeLeadRouting(string VerificationCode )
         {
             if (!AuthorizationManager.IsUserAuthorized(PermissionKey.RouteLead)) return -1;

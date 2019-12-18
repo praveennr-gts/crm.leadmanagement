@@ -26,7 +26,6 @@ namespace Gabriels.CRM.LeadManagement
 
 	    #endregion
 
-		[RequiresAuthentication]
         public static AppUserInfo UpdateAppUser(int IdAppUserPassed, bool Active, string Password, bool SendNotification)
         {
             var currentUser = AuthenticationManager.CurrentUser;
@@ -81,7 +80,6 @@ namespace Gabriels.CRM.LeadManagement
             return null;
         }
         
-        [RequiresAuthentication]
         public static string GetTempAuthenticationToken(int idAppUserPassed)
         {
 	        if (!AuthorizationManager.IsUserAuthorized(PermissionKey.ManageUsers)) return null;
@@ -110,19 +108,15 @@ namespace Gabriels.CRM.LeadManagement
             return null;
         }
 
-        [RequiresAuthentication]
         public static List<AppUserInfo> GetAppUsers()
         {
             var currentUser = AuthenticationManager.CurrentUser;
 
-            int IdAccount = currentUser.IdAccount;
-            int IdAccountGroup = currentUser.IdAccountGroup;
             var users = new List<AppUserInfo>();
 
             IDataParameter[] parameters =
             {
-                new SqlParameter("@IdAccountGroup", IdAccountGroup),
-                new SqlParameter("@IdAccount", IdAccount)
+                new SqlParameter("@IdAppUserContext", currentUser.CurrentContext.IdAppUserContext),
             };
 
             try
@@ -136,13 +130,12 @@ namespace Gabriels.CRM.LeadManagement
             catch (Exception ex)
             {
                 ExceptionLogger.LogException(new CRMException(
-	                $"CRM usp_Admin_GetUsers {IdAccount} Error", ex));
+	                $"CRM usp_Admin_GetUsers {currentUser.CurrentContext.IdAppUserContext} Error", ex));
 
             }
             return users;
         }
 
-        [RequiresAuthentication]
         public static SsoCredentials GetSSOLoginCredentials(SSOProvider ssoProvider)
         {
             var currentUser = AuthenticationManager.CurrentUser;            
@@ -176,7 +169,6 @@ namespace Gabriels.CRM.LeadManagement
             return new SsoCredentials();
         }
 
-		[RequiresAuthentication]
         public static List<KeyValuePair<string, int>> GetLeadType()
         {
             var currentUser = AuthenticationManager.CurrentUser;
@@ -188,7 +180,6 @@ namespace Gabriels.CRM.LeadManagement
 
         }
        
-        [RequiresAuthentication]
         public static List<OfficeInfo> GetOffices()
         {
             var currentUser = AuthenticationManager.CurrentUser;
@@ -218,7 +209,6 @@ namespace Gabriels.CRM.LeadManagement
             return offices;
         }
 
-        [RequiresAuthentication]
         public static string GetAgentCMSWebsiteUrl()
         {
             var currentUser = AuthenticationManager.CurrentUser;
@@ -270,7 +260,6 @@ namespace Gabriels.CRM.LeadManagement
             return null;
         }
 
-        [RequiresAuthentication]
         public static bool AppendAgentBlogLog(string idAgentPassed, string websiteUrl, string username, string password)
         {
             var currentUser = AuthenticationManager.CurrentUser;
@@ -301,7 +290,6 @@ namespace Gabriels.CRM.LeadManagement
             return false;
         }
 
-        [RequiresAuthentication]
         public static AgentBlog GetAgentBlog(int idAppUserPassed)
         {
             //we will override the parameter with curLoginUser IdUser if it is Agent
@@ -338,7 +326,6 @@ namespace Gabriels.CRM.LeadManagement
             
         }
 
-        [RequiresAuthentication]
         public static Dictionary<string, object> GetRenderContext()
         {
             var currentUser = AuthenticationManager.CurrentUser;
@@ -370,7 +357,6 @@ namespace Gabriels.CRM.LeadManagement
 
             return renderContext;
         }
-        [RequiresAuthentication]
         public static string GetPropertyWebsiteURL()
         {
 
@@ -406,7 +392,6 @@ namespace Gabriels.CRM.LeadManagement
             return url;
         }
 
-        [RequiresAuthentication]
         public static Dictionary<string, List<KeyValuePair<string, string>>> GetSearchFilters()
         {
             var currentUser = AuthenticationManager.CurrentUser;
@@ -415,7 +400,7 @@ namespace Gabriels.CRM.LeadManagement
             int IdAccountGroup = currentUser.IdAccountGroup;
             Website Website = currentUser.Website;
 
-            return EndecaUtility.GetWebsiteFilters(Website.IdWebsite, IdAccount, IdAccountGroup);
+            return EndecaUtility.GetWebsiteFilters(Website.IdWebsite, currentUser.WebsiteAccountHierarchy, (int)currentUser.ListingsQueryAccountFilterType, IdAccount, IdAccountGroup);
         }
 
 

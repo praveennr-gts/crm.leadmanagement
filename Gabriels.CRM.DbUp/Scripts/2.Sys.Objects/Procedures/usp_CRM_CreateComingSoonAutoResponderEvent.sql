@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_CRM_CreateComingSoonAutoResponderEvent') IS NOT NULL
 	DROP PROCEDURE usp_CRM_CreateComingSoonAutoResponderEvent
 GO
 
-CREATE PROCEDURE usp_CRM_CreateComingSoonAutoResponderEvent @IdPocketListing INT
+CREATE PROCEDURE [dbo].[usp_CRM_CreateComingSoonAutoResponderEvent] @IdPocketListing INT
 	,@IdLead INT
 	,@IdContact INT
 	,@Name NVARCHAR(100) = NULL
@@ -53,7 +53,6 @@ BEGIN
 
 	EXEC dbo.usp_Utility_PushDripCampaignQueue @IdContacts = @IdContact
 		,@IdStatusGroups = ''
-		,@IdContactGroups = ''
 		,@IdTagGroups = ''
 		,@IdLeadTypeGroups = ''
 		,@IncludeChildrenContactsOnly = 'N'
@@ -62,9 +61,8 @@ BEGIN
 		,@ActivityComments = 'Coming Soon Auto Responder Email'
 		,@Subject = 'Thanks For Your Interest'
 		,@Body = @AutoresponderMessage
-		,@BCCAddress = 'gtsautoresponder@gmail.com,praveennrjobs@gmail.com'
+		,@BCCAddress = ''
 END
-
 GO
 
 GRANT EXEC

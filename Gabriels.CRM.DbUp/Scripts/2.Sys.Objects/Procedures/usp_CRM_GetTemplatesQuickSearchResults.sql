@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_CRM_GetTemplatesQuickSearchResults') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetTemplatesQuickSearchResults
 GO
 
-CREATE PROCEDURE usp_CRM_GetTemplatesQuickSearchResults @IdAppUser INT
+CREATE PROCEDURE [dbo].[usp_CRM_GetTemplatesQuickSearchResults] @IdAppUser INT
 	,@SearchTerm VARCHAR(30)
 	,@ResultCount INT = 5
 AS
@@ -17,6 +17,7 @@ BEGIN
 		,@IdAccount INT
 		,@IdAgent VARCHAR(30)
 		,@IdWebsite INT
+		,@AccountHierarchy NVARCHAR(200)
 
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
@@ -25,6 +26,7 @@ BEGIN
 				THEN IdRecord
 			ELSE NULL
 			END
+		,@AccountHierarchy=AccountHierarchy
 	FROM AppUser
 	WHERE IdAppUser = @IdAppUser
 
@@ -41,14 +43,14 @@ BEGIN
 			(
 				(
 					CreatedBy = ISNULL(@IdAgent, '')
-					OR IsShared = 'Y'
+					OR IsShared = 1
 					)
 				AND IdAccountGroup = @IdAccountGroup
 				AND (
-					IdAccount = @IdAccount
+					(IdAccount = @IdAccount OR AccountHierarchy LIKE @AccountHierarchy+'%')
 					OR (
 						IdAccount = 0
-						AND IsShared = 'Y'
+						AND IsShared = 1
 						)
 					)
 				)
@@ -64,6 +66,7 @@ BEGIN
 		AND Active = 'Y'
 		AND e.NAME LIKE '%' + @SearchTerm + '%'
 END
+
 GO
 
 GRANT EXEC

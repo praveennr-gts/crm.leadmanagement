@@ -74,6 +74,53 @@ BEGIN
 			)
 		AND a.IdAccount = @IdAccount
 
+		INSERT INTO #ListingsByIdWebsite (
+		IdWebsite
+		,WebsiteName
+		,WebsiteURL
+		,IdListing_Web
+		)
+	SELECT '900001' Idwebsite
+		,'Realtor.com' Websitename
+		,'' WebsiteURL
+		,'900001-l-' + @IdListing
+	
+	UNION
+	
+	SELECT '900002' Idwebsite
+		,'Trulia' Websitename
+		,'' WebsiteURL
+		,'900002-l-' + @IdListing
+	
+	UNION
+	
+	SELECT '900003' Idwebsite
+		,'Zillow' Websitename
+		,'' WebsiteURL
+		,'900003-l-' + @IdListing
+	
+	UNION
+	
+	SELECT '900004' Idwebsite
+		,'StreetEasy' Websitename
+		,'' WebsiteURL
+		,'900004-l-' + @IdListing
+	
+	UNION
+	
+	SELECT '900005' Idwebsite
+		,'NYTimes' Websitename
+		,'' WebsiteURL
+		,'900005-l-' + @IdListing
+	
+	UNION
+	
+	SELECT '900006' Idwebsite
+		,'Samaki' Websitename
+		,'' WebsiteURL
+		,'900006-l-' + @IdListing
+
+
 	-- allow listing impressino data for SIR Corp
 	--------------------------------------------------------------------
 	-- Get Listing Impressions (Monthly)
@@ -361,14 +408,14 @@ BEGIN
 		--WebsiteName			= b.WebsiteName,
 		WebsiteURL = b.WebsiteURL
 		,IdContact = d.IdContact
-		,NAME = d.NAME + CASE 
+		,NAME = d.FirstName+' '+d.LastName + CASE 
 			WHEN ISNULL(dbo.udf_CRM_GetExtraInfoKeyValue(d.ExtraInfo, 'otherreferralagents'), '') <> ''
 				THEN '<br/>' + dbo.udf_CRM_GetExtraInfoKeyValue(d.ExtraInfo, 'otherreferralagents')
 			ELSE ''
 			END
 		,Email = ce.Email
 		,Phone = cp.Phone
-		,LeadStatus = c.IdLeadStatus
+		,ContactStatus = d.IdContactStatus
 		,InquiryDate = a.DateCreated
 		,InquiryMessage = a.[Message]
 		,RequestDateTime = a.RequestDateTime
@@ -385,6 +432,8 @@ BEGIN
 	ORDER BY b.IdWebsite
 		,a.DateCreated
 END
+
+
 GO
 
 GRANT EXEC

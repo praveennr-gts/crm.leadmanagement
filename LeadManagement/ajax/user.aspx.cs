@@ -1,11 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Net;
-using System.Net.Mail;
-using System.Web.UI;
-using Gabriels.CRM.BusinessLayer.Account;
+﻿using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.Contacts;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.Common.Authorization;
@@ -13,19 +6,26 @@ using Gabriels.CRM.Common.ContextDataProvider;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.LeadManagement;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Net;
+using System.Net.Mail;
+using System.Web.UI;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 
 namespace LeadManagement.Includes.ajax
 {
-    public class User : BaseAjaxPage
-    {
+	public class User : BaseAjaxPage
+	{
 		public IAccountBL AccountBL { get; set; }
 		public IContactsBL ContactsBL { get; set; }
-	    public IApplicationUserProvider ApplicationUserProvider { get; set; }
+		public IApplicationUserProvider ApplicationUserProvider { get; set; }
 		public IDynamicDataProviderFactory DynamicDataProviderFactory { get; set; }
 
-	    protected void Page_Load(object Sender, EventArgs E)
-        {
+		protected void Page_Load(object Sender, EventArgs E)
+		{
 			RegisterAsyncTask(new PageAsyncTask(async cancellationToken =>
 			{
 				var currentUser = AuthenticationManager.CurrentUser;
@@ -118,7 +118,7 @@ namespace LeadManagement.Includes.ajax
 							returnValue = LeadManagementHelper.Serialize(actionResult);
 							break;
 						}
-				case PageAction.ViewAllUsers:
+					case PageAction.ViewAllUsers:
 						{
 							//gets the app users
 							List<AppUserInfo> users = UserController.GetAppUsers();
@@ -126,15 +126,15 @@ namespace LeadManagement.Includes.ajax
 							foreach (AppUserInfo u in users)
 							{
 								u.RecordTypeDisplay = (u.RecordType == 3) ? "Administrator" : "Agent";
-                                u.AllowLoginUserFullControl = false;
-                                if(AuthorizationManager.IsUserAuthorized(PermissionKey.ManageUsers))//user is an admin with lesser permission group
-                                {
-                                    u.AllowLoginUserFullControl = true;
-                                }
+								u.AllowLoginUserFullControl = false;
+								if (AuthorizationManager.IsUserAuthorized(PermissionKey.ManageUsers))//user is an admin with lesser permission group
+								{
+									u.AllowLoginUserFullControl = true;
+								}
 							}
 							//users = users.Where(U => (U.RecordType < (Int32)currentUser.RecordType) || (U.RecordType == (Int32)currentUser.RecordType) && U.IdPermissionGroup < currentUser.IdPermissionGroup).ToList();
 
-                            actionResult = new ProcessActionResult { Status = true, Data = new { users = users.ToArray() } };
+							actionResult = new ProcessActionResult { Status = true, Data = new { users = users.ToArray() } };
 							returnValue = LeadManagementHelper.Serialize(actionResult);
 							break;
 						}
@@ -148,7 +148,7 @@ namespace LeadManagement.Includes.ajax
 							break;
 						}
 					#endregion
-					
+
 					#region Agents
 					case PageAction.GetAgentContactInfo:
 					{
@@ -164,7 +164,7 @@ namespace LeadManagement.Includes.ajax
 						List<AgentInfo> agents = TeamController.GetTeamAgentsByTeamId(2);
 						AgentInfo a = agents.FirstOrDefault(A => A.AgentId == currentUser.IdUser);
 
-						actionResult = new ProcessActionResult { Status = true, Data = new { allowSiteSetup = (lead.IdLeadStatus == 1200 && ((a != null) || (currentUser.RecordType != RecordType.Agent))) } };
+						actionResult = new ProcessActionResult { Status = true, Data = new { allowSiteSetup = (lead.IdContactStatus == 1200 && ((a != null) || (currentUser.RecordType != RecordType.Agent))) } };
 						returnValue = LeadManagementHelper.Serialize(actionResult);
 						break;
 
@@ -300,7 +300,8 @@ namespace LeadManagement.Includes.ajax
 									FollowUpEmail = currentUser.FollowUpEmail,
 									FollowUpCalendar = currentUser.FollowUpCalendar,
 									IncludeMyListingInDailyQuickLook = currentUser.IncludeMyListingInDailyQuickLook,
-									ConfluenceHelpEnabled = currentUser.ConfluenceHelpEnabled
+									ConfluenceHelpEnabled = currentUser.ConfluenceHelpEnabled,
+									LowResolutionLimit = currentUser.LowResolutionLimit
 								};
 							actionResult = new ProcessActionResult { Status = true, Data = new { user = currUserDetailDataObject } };
 							returnValue = LeadManagementHelper.Serialize(actionResult);
@@ -320,17 +321,17 @@ namespace LeadManagement.Includes.ajax
 							break;
 						}
 					case PageAction.SetContextData:
-					{
-					    var idAppUserContext = ActionParameters.GetInt("currentContext");
+						{
+							var idAppUserContext = ActionParameters.GetInt("currentContext");
 
-						currentUser.CurrentContext = currentUser.Contexts.FirstOrDefault(ctx => ctx.IdAppUserContext == idAppUserContext);
+							currentUser.CurrentContext = currentUser.Contexts.FirstOrDefault(ctx => ctx.IdAppUserContext == idAppUserContext);
 
-						await AccountBL.UpdateApplicationUserInfoContextAsync(currentUser.IdAppUser, currentUser.CurrentContext.IdAppUserContext);
+							await AccountBL.UpdateApplicationUserInfoContextAsync(currentUser.IdAppUser, currentUser.CurrentContext.IdAppUserContext);
 
-						returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Status = true });
+							returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Status = true });
 
-						break;
-					}
+							break;
+						}
 
 					case PageAction.UpdateProfile:
 						{
@@ -345,9 +346,9 @@ namespace LeadManagement.Includes.ajax
 								googleSyncEnabled: ActionParameters.GetBoolorNull("googleSyncEnabled") ?? false,
 								exchangeSyncEnabled: ActionParameters.GetBoolorNull("exchangeSyncEnabled") ?? false,
 								exchangeServerSyncEnabled: ActionParameters.GetBoolorNull("exchangeServerSyncEnabled") ?? false,
-								exchangeServerEmail: ActionParameters.GetString("exchangeServerEmail"), 
-								exchangeServerLogin: ActionParameters.GetString("exchangeServerLogin"), 
-								exchangeServerPassword: ActionParameters.GetString("exchangeServerPassword"), 
+								exchangeServerEmail: ActionParameters.GetString("exchangeServerEmail"),
+								exchangeServerLogin: ActionParameters.GetString("exchangeServerLogin"),
+								exchangeServerPassword: ActionParameters.GetString("exchangeServerPassword"),
 								exchangeServer: ActionParameters.GetString("exchangeServer"),
 								leadRoutingEnabled: ActionParameters.GetString("LeadRoutingEnabled"),
 								contactEmail: ActionParameters.GetString("ContactEmail"),
@@ -365,7 +366,7 @@ namespace LeadManagement.Includes.ajax
 								includeMyListingInDailyQuickLook: ActionParameters.GetBoolorNull("includeMyListingInDailyQuickLook") ?? false,
 								confluenceHelpEnabled: ActionParameters.GetBoolorNull("confluenceHelpEnabled") ?? true
 								);
-							
+
 							string message = status ? "" : "Error Updating Profile";
 
 							actionResult = new ProcessActionResult() { Status = status, Message = message };
@@ -419,7 +420,8 @@ namespace LeadManagement.Includes.ajax
 									FollowUpEmail = currentUser.FollowUpEmail,
 									FollowUpCalendar = currentUser.FollowUpCalendar,
 									IncludeMyListingInDailyQuickLook = currentUser.IncludeMyListingInDailyQuickLook,
-									ConfluenceHelpEnabled = currentUser.ConfluenceHelpEnabled
+									ConfluenceHelpEnabled = currentUser.ConfluenceHelpEnabled,
+									LowResolutionLimit = currentUser.LowResolutionLimit
 								};
 
 							actionResult.Data = new { user = currUserDetailDataObject };
@@ -434,7 +436,6 @@ namespace LeadManagement.Includes.ajax
 							//TODO: right now we are using it only in upload-protected-manager and upload-manager module only 
 							string fileServiceUrl = LeadManagementHelper.FileServiceUrl;
 							string emailServiceUrl = LeadManagementHelper.EmailServiceUrl;
-							string xcelerateConnectUrl = LeadManagementHelper.XcelerateConnectUrl;
 							string chartingServiceUrl = LeadManagementHelper.ChartingServiceUrl;
 							var uploadsettings =
 								new
@@ -442,7 +443,6 @@ namespace LeadManagement.Includes.ajax
 									Token = currentUser.Token,
 									ServiceUrl = fileServiceUrl,
 									EmailServiceUrl = emailServiceUrl,
-									XcelerateConnectUrl = xcelerateConnectUrl,
 									ChartingServiceUrl = chartingServiceUrl
 
 								};
@@ -605,104 +605,6 @@ namespace LeadManagement.Includes.ajax
 							List<KeyValuePair<string, int>> types = LeadController.GetCustomerDocumentTypes();
 							returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Status = true, Data = new { customerDocumentTypes = types.ToArray() } });
 							break;
-						}
-					#endregion
-					#region GetUserAdminSSOLoginToken
-					case PageAction.GetUserAdminSSOLoginToken:
-						{
-							string section = ActionParameters.GetString("section");
-							if (section == "paw.templates" && !AuthorizationManager.IsUserAuthorized(PermissionKey.ViewTemplate))
-							{
-								returnValue =
-										LeadManagementHelper.Serialize(new ProcessActionResult()
-										{
-											Status = false,
-											Message = "Unauthorize to login in paw section.",
-											Data = null
-										});
-							}
-							else
-							{
-								string pathRedirect = "/realestate-listings";
-								String postData = "provider=xcelerate" +
-												  "&action=getToken" +
-												  "&section=" + section +
-												  "&username=" + currentUser.Email +
-									//"&email=" + currentUser.Email +
-									//"&idAgent=" + currentUser.IdUser +
-												  "&idAccount=" + (currentUser.IdAccount == 0 ? 1 : currentUser.IdAccount) +
-												  "&idAccountGroup=" + currentUser.IdAccountGroup +
-												  "&idWebsite=" + currentUser.Website.IdWebsite;
-								if (section == "paw.templates")
-								{
-									pathRedirect = "/premium-agent-websites-view-profiles";
-									postData = "provider=xcelerate" +
-												  "&action=getToken" +
-												  "&section=" + section +
-												  "&username=" + currentUser.Email +
-										//"&email=" + currentUser.Email +
-												  "&idAgent=" + currentUser.IdUser +
-												  "&idWebsite=" + currentUser.Website.IdWebsite;
-								}
-								String url = "http://" + LeadManagementHelper.AdminV4SSOUrl + "/SSOProvider.ashx";
-								//String url = "http://admintool.cms-staging.gabriels.net" + "/SSOProvider.ashx";
-
-								url += "?" + postData;
-								HttpWebRequest httpWReq = (HttpWebRequest)WebRequest.Create(url);
-
-								httpWReq.UserAgent = "Xcelerate";
-								httpWReq.Timeout = 300000;
-								httpWReq.Method = "GET";
-
-								try
-								{
-
-
-									HttpWebResponse response = (HttpWebResponse)httpWReq.GetResponse();
-									string adminV4SSOToken = response.GetResponseHeader("Token");
-									string adminV4SSOBaseUrl = response.GetResponseHeader("BaseUrl");
-
-									if (String.IsNullOrEmpty(adminV4SSOToken) || string.IsNullOrEmpty(adminV4SSOBaseUrl))
-									{
-										returnValue =
-										   LeadManagementHelper.Serialize(new ProcessActionResult()
-										   {
-											   Status = false,
-											   Message = "Error.",
-											   Data = null
-										   });
-
-									}
-									else
-									{
-
-										string ssoredirecturl = adminV4SSOBaseUrl + pathRedirect + "?&SSO=true&SSOProvider=xcelerate&SSOToken=" +
-																adminV4SSOToken;
-										returnValue =
-											LeadManagementHelper.Serialize(new ProcessActionResult()
-											{
-												Status = true,
-												Message = "",
-												Data = new { ssoredirecturl = ssoredirecturl }
-											});
-									}
-
-								}
-								catch (Exception ex)
-								{
-									ExceptionLogger.LogException(new CRMException(String.Format("AdminV4SSOLogin error {0} for {1}", url, postData), ex));
-									returnValue =
-											LeadManagementHelper.Serialize(new ProcessActionResult()
-											{
-												Status = false,
-												Message = "Error.",
-												Data = null
-											});
-								}
-							}
-
-							break;
-
 						}
 					#endregion
 
@@ -960,7 +862,7 @@ namespace LeadManagement.Includes.ajax
 							break;
 
 						}
-					#endregion
+						#endregion
 
 				}
 				if (!Response.IsClientConnected) return;
@@ -968,6 +870,6 @@ namespace LeadManagement.Includes.ajax
 				Response.Write(returnValue);
 
 			}));
-        }
-    }
+		}
+	}
 }

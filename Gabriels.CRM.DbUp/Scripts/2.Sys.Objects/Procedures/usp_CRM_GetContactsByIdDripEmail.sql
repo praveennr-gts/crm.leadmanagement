@@ -1,6 +1,6 @@
-
 SET ANSI_NULLS ON
 GO
+
 SET QUOTED_IDENTIFIER ON
 GO
 
@@ -8,145 +8,190 @@ IF OBJECT_ID('usp_CRM_GetContactsByIdDripEmail') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetContactsByIdDripEmail
 GO
 
-Create PROCEDURE [dbo].[usp_CRM_GetContactsByIdDripEmail] 
-@IdDripEmail INT
-
+CREATE PROCEDURE [dbo].[usp_CRM_GetContactsByIdDripEmail] @IdDripEmail INT
 AS
 BEGIN
+	DECLARE @DeduplicationPolicy INT
+		,@IdContacts VARCHAR(MAX)
+		,@IdStatusGroups VARCHAR(MAX)
+		,@IdLeadTypeGroups VARCHAR(MAX)
+		,@IdTagGroups VARCHAR(MAX)
+		,@IdAccountGroup INT
+		,@IdAccount INT
+		,@IdWebsite INT
+		,@IdAgent VARCHAR(50)
+		,@RecordType INT
+		,@AllowBrokerAccessAgentContact CHAR(1) = 'Y'
+		,@AccountHierarchy NVARCHAR(200)
 
-DECLARE @DeduplicationPolicy INT,
-@IdContacts VARCHAR(MAX),
-@IdContactGroups VARCHAR(MAX),
-@IdStatusGroups VARCHAR(MAX),
-@IdLeadTypeGroups VARCHAR(MAX),
-@IdTagGroups VARCHAR(MAX),
-@IdAccountGroup INT,
-@IdAccount INT,
-@IdWebsite INT,
-@IdAgent VARCHAR(50),
-@RecordType INT,
-@AllowBrokerAccessAgentContact CHAR(1)='Y'
+	SELECT @IdContacts = LTRIM(RTRIM(IdContacts))
+		,@IdStatusGroups = LTRIM(RTRIM(IdStatusGroups))
+		,@IdTagGroups = LTRIM(RTRIM(IdTagGroups))
+		,@IdLeadTypeGroups = LTRIM(RTRIM(IdLeadTypeGroups))
+		,@IdAccountGroup = IdAccountGroup
+		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
+		,@IdAgent = b.IdRecord
+		,@RecordType = b.RecordType
+		,@AccountHierarchy = b.AccountHierarchy
+	FROM dbo.Queue_DripEmail a WITH (NOLOCK)
+	INNER JOIN dbo.AppUser b WITH (NOLOCK) ON a.AuthenticationToken = B.AuthenticationToken
+	WHERE a.IdDripEmail = @IdDripEmail
 
+	SET @IdAgent = CASE 
+			WHEN @RecordType > 2
+				THEN NULL
+			ELSE @IdAgent
+			END
 
+	IF @IdAccountGroup = 530
+		AND @IdAccount = 1
+	BEGIN
+		SET @AllowBrokerAccessAgentContact = 'N'
+	END
 
+	IF @IdAccountGroup = 10
+		AND @IdAccount = 4033
+	BEGIN
+		SET @AllowBrokerAccessAgentContact = 'N'
+	END
 
-SELECT @IdContacts=LTRIM(RTRIM(IdContacts)),
-@IdContactGroups=LTRIM(RTRIM(IdContactGroups)),
-@IdStatusGroups = LTRIM(RTRIM(IdStatusGroups)),
-@IdTagGroups = LTRIM(RTRIM(IdTagGroups)),
-@IdLeadTypeGroups = LTRIM(RTRIM(IdLeadTypeGroups)),
-@IdAccountGroup=IdAccountGroup,
-@IdAccount=dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup,IdAccount),
-@IdAgent=b.IdRecord,
-@RecordType=b.RecordType
-FROM dbo.Queue_DripEmail a WITH(NOLOCK)
-INNER JOIN dbo.AppUser b WITH(NOLOCK)
-ON a.AuthenticationToken=B.AuthenticationToken
-WHERE a.IdDripEmail=@IdDripEmail
+	SELECT @IdWebsite = ClientIdWebSite
+	FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
+	WHERE IdAccount = @IdAccount
+		AND IdAccountGroup = @IdAccountGroup
 
+	DECLARE @IdContactsTable TABLE (IdContact INT PRIMARY KEY)
 
-SET @IdAgent=CASE WHEN @RecordType>2 THEN NULL ELSE @IdAgent END
+	INSERT INTO @IdContactsTable
+	SELECT DISTINCT LTRIM(RTRIM([Value]))
+	FROM dbo.Split(@IdContacts, ',')
 
-IF @IdAccountGroup = 530 AND @IdAccount = 1
-		BEGIN
-			SET @AllowBrokerAccessAgentContact = 'N'
-		END
+	DECLARE @IdStatusGroupsTable TABLE (IdStatusGroup INT PRIMARY KEY)
 
-IF @IdAccountGroup = 10 AND @IdAccount = 4033
-		BEGIN
-			SET @AllowBrokerAccessAgentContact = 'N'
-		END
+	INSERT INTO @IdStatusGroupsTable
+	SELECT DISTINCT LTRIM(RTRIM([Value]))
+	FROM dbo.Split(@IdStatusGroups, ',')
 
-SELECT  @IdWebsite=IdWebsite 
-FROM dbo.Cache_ParentAccounts WITH(NOLOCK)
-WHERE IdAccount=@IdAccount
-AND IdAccountGroup=@IdAccountGroup
+	DECLARE @IdLeadTypeGroupsTable TABLE (IdLeadTypeGroup INT PRIMARY KEY)
 
+	INSERT INTO @IdLeadTypeGroupsTable
+	SELECT DISTINCT LTRIM(RTRIM([Value]))
+	FROM dbo.Split(@IdLeadTypeGroups, ',')
 
-DECLARE @IdContactsTable TABLE (IdContact INT PRIMARY KEY)
-INSERT INTO @IdContactsTable
-	SELECT DISTINCT LTRIM(RTRIM([Value])) FROM dbo.Split(@IdContacts, ',')
+	DECLARE @IdTagGroupsTable TABLE (IdTagGroup INT PRIMARY KEY)
 
+	INSERT INTO @IdTagGroupsTable
+	SELECT DISTINCT LTRIM(RTRIM([Value]))
+	FROM dbo.Split(@IdTagGroups, ',');
 
-
-DECLARE @IdContactGroupsTable TABLE (IdContactGroup INT PRIMARY KEY)
-INSERT INTO @IdContactGroupsTable
-	SELECT DISTINCT LTRIM(RTRIM([Value])) FROM dbo.Split(@IdContactGroups, ',')
-
-
-DECLARE @IdStatusGroupsTable TABLE (IdStatusGroup INT PRIMARY KEY)
-INSERT INTO @IdStatusGroupsTable
-	SELECT DISTINCT LTRIM(RTRIM([Value])) FROM dbo.Split(@IdStatusGroups, ',')
-
-
-DECLARE @IdLeadTypeGroupsTable TABLE (IdLeadTypeGroup INT PRIMARY KEY)
-INSERT INTO @IdLeadTypeGroupsTable
-	SELECT DISTINCT LTRIM(RTRIM([Value])) FROM dbo.Split(@IdLeadTypeGroups, ',')
-
-DECLARE @IdTagGroupsTable TABLE (IdTagGroup INT PRIMARY KEY)
-INSERT INTO @IdTagGroupsTable
-	SELECT DISTINCT LTRIM(RTRIM([Value])) FROM dbo.Split(@IdTagGroups, ',')
-
-
-;WITH 
-	-- get raw contacts matching any of the filters
-	Raw_Contacts AS (
-		SELECT a.IdContact, 
-				CASE 
-					WHEN @DeduplicationPolicy = 20 THEN a.IdAgent + '|' + ce.Email
-					ELSE Replace(ce.Email,' ','')
+	WITH
+		-- get raw contacts matching any of the filters
+	Raw_Contacts
+	AS (
+		SELECT a.IdContact
+			,CASE 
+				WHEN @DeduplicationPolicy = 20
+					THEN a.IdAgent + '|' + ce.Email
+				ELSE Replace(ce.Email, ' ', '')
 				END AS discriminant
-			FROM Contact a WITH(NOLOCK)
-				INNER JOIN dbo.ContactGroup b WITH(NOLOCK)
-					ON a.IdContactGroup = b.IdContactGroup
-				LEFT JOIN Lead l WITH(NOLOCK)
-					ON a.IdContact = l.IdContact
-				LEFT JOIN ContactTag t WITH(NOLOCK)
-					ON a.IdContact = t.IdContact AND t.Active=1
-				INNER Join ContactEmails ce
-					ON ce.IdContact=a.IdContact and ce.[Primary]=1
-			WHERE
-			(
-			
-			((@AllowBrokerAccessAgentContact = 'Y' OR l.LeadFlag='Company Lead') AND ISNULL(@IdAgent,'')='')
-			OR b.IsShared = 'Y'
-			OR a.IdAgent IN(SELECT a11.Value
-							FROM dbo.Split(@IdAgent,',') a11
-						WHERE ISNULL(a11.Value,'')<>'')
-			)
-			AND
-			a.IdAccountGroup=@IdAccountGroup AND (a.IdAccount=@IdAccount OR @IdAccount=0 OR (a.IdAccount=0 AND a.IdAccountGroup=546))
-			AND a.Active=1
-			AND  
-				(1 = 0
-					OR (LEN(@IdContacts) > 0 AND a.IdContact IN (SELECT IdContact FROM @IdContactsTable))
-					OR (LEN(@IdContactGroups) > 0 AND a.IdContactGroup IN (SELECT IdContactGroup FROM @IdContactGroupsTable))
-					OR (LEN(@IdStatusGroups) > 0 AND l.IdLeadStatus IN (SELECT IdStatusGroup FROM @IdStatusGroupsTable))
-					OR (LEN(@IdLeadTypeGroups) > 0 AND l.IdLeadType IN (SELECT IdLeadTypeGroup FROM @IdLeadTypeGroupsTable))
-					OR (LEN(@IdTagGroups) > 0 AND t.IdTag IN (SELECT IdTagGroup FROM @IdTagGroupsTable))
+		FROM Contact a WITH (NOLOCK)
+		LEFT JOIN Lead l WITH (NOLOCK) ON a.IdContact = l.IdContact
+		LEFT JOIN ContactTag t WITH (NOLOCK) ON a.IdContact = t.IdContact
+			AND t.Active = 1
+		LEFT JOIN Configuration_Tags cts WITH (NOLOCK) ON t.IdTag = cts.IdTag
+			AND cts.IsCompanySendOnly = 1
+		INNER JOIN ContactEmails ce ON ce.IdContact = a.IdContact
+			AND ce.[Primary] = 1
+		LEFT JOIN Cache_ParentAccounts CP
+		ON a.IdAccountGroup = CP.IdAccountGroup AND a.IdAccount = CP.IdAccount
+		WHERE CP.ClientIdWebSite = @IdWebsite
+		AND
+		(
+				(
+					(
+						@AllowBrokerAccessAgentContact = 'Y'
+						OR l.LeadFlag = 'Company Lead'
+						)
+					AND ISNULL(@IdAgent, '') = ''
+					)
+				OR cts.IsCompanySendOnly = 1
+				OR a.IdAgent IN (
+					SELECT a11.Value
+					FROM dbo.Split(@IdAgent, ',') a11
+					WHERE ISNULL(a11.Value, '') <> ''
+					)
 				)
-				AND a.SubscribedToEmails = 1		--Contact didn't unsubscribe
-							AND NOT EXISTS (SELECT *
-											FROM dbo.Configuration_UnSubscribedEmails  WITH(NOLOCK)
-											WHERE IdWebsite = @IdWebsite
-												AND Email = ce.Email
-												AND (Idagent IN(SELECT a12.Value
-							FROM dbo.Split(@IdAgent,',') a12
-						WHERE ISNULL(a12.Value,'')<>'') OR ISNULL(IdAgent,'')=''))
-	),
-	-- deduplicate contacts based on discriminant
-	UniqueContacts AS (
+			AND a.IdAccountGroup = @IdAccountGroup
+			AND (
+				a.IdAccount = @IdAccount
+				OR @IdAccount = 0
+				OR a.AccountHierarchy LIKE @AccountHierarchy + '%'
+				OR @AccountHierarchy LIKE a.AccountHierarchy+'%'
+				OR a.IdAccount = 0
+				)
+			AND a.Active = 1
+			AND (
+				1 = 0
+				OR (
+					LEN(@IdContacts) > 0
+					AND a.IdContact IN (
+						SELECT IdContact
+						FROM @IdContactsTable
+						)
+					)
+				OR (
+					LEN(@IdStatusGroups) > 0
+					AND a.IdContactStatus IN (
+						SELECT IdStatusGroup
+						FROM @IdStatusGroupsTable
+						)
+					)
+				OR (
+					LEN(@IdLeadTypeGroups) > 0
+					AND l.IdLeadType IN (
+						SELECT IdLeadTypeGroup
+						FROM @IdLeadTypeGroupsTable
+						)
+					)
+				OR (
+					LEN(@IdTagGroups) > 0
+					AND t.IdTag IN (
+						SELECT IdTagGroup
+						FROM @IdTagGroupsTable
+						)
+					)
+				)
+			AND a.SubscribedToEmails = 1 --Contact didn't unsubscribe
+			AND NOT EXISTS (
+				SELECT *
+				FROM dbo.Configuration_UnSubscribedEmails WITH (NOLOCK)
+				WHERE IdWebsite = @IdWebsite
+					AND Email = ce.Email
+					AND (
+						Idagent IN (
+							SELECT a12.Value
+							FROM dbo.Split(@IdAgent, ',') a12
+							WHERE ISNULL(a12.Value, '') <> ''
+							)
+						OR ISNULL(IdAgent, '') = ''
+						)
+				)
+		)
+		,
+		-- deduplicate contacts based on discriminant
+	UniqueContacts
+	AS (
 		SELECT MAX(IdContact) AS IdContact
-			FROM Raw_Contacts
+		FROM Raw_Contacts
 		GROUP BY discriminant
-	)
+		)
 	-- get any additional details per contact
 	SELECT IdContact
-		FROM UniqueContacts
-
-
+	FROM UniqueContacts
 END
 
 GO
 
-GRANT EXEC ON [dbo].[usp_CRM_GetContactsByIdDripEmail] TO [crm]
+GRANT EXEC
+	ON [dbo].usp_CRM_GetContactsByIdDripEmail
+	TO [crm]

@@ -13,6 +13,9 @@ CREATE PROCEDURE [dbo].[usp_GetETeamBrokerStatsReport] @IdAccountGroup INT
 	,@IdUser INT
 	,@StartDate DATETIME = NULL
 	,@EndDate DATETIME = NULL
+	,@IdAgent NVARCharTVP ReadOnly
+	,@IdAppUserCityRealtyMember INT = NULL
+	,@IdRegion INT = NULL
 AS
 BEGIN
 	SET NOCOUNT ON
@@ -27,16 +30,6 @@ BEGIN
 		RETURN
 	END
 
-	DECLARE @BaseAgents TABLE (
-		IdAgent VARCHAR(50)
-		,IdAccount INT
-		,AgentName VARCHAR(100)
-		,OfficeName VARCHAR(300)
-		,TotalCommission MONEY
-		,Avg_Referral INT
-		,Deals INT
-		,Referrals INT
-		)
 	DECLARE @Leads TABLE (
 		IdAgent VARCHAR(50)
 		,IdLead INT
@@ -49,45 +42,42 @@ BEGIN
 		,Commission MONEY
 		)
 	DECLARE @IdPrimaryAccount INT
-		,@IdAgent VARCHAR(50)
+	,@IdAgentUserCityRealtyMember VARCHAR(30)=NULL
 
-	SELECT @IdAgent = GTSAgentId
-	FROM AppUser
-	WHERE RecordType = 2
-		AND IdAppUser = @IdUser
-
+	Select @IdAgentUserCityRealtyMember=Case When RecordType=2 THEN IdRecord Else NULL End
+	From AppUser 
+	Where IdAppUser=@IdAppUserCityRealtyMember
+	
 	SELECT @IdPrimaryAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
-
-	INSERT INTO @BaseAgents (
-		IdAgent
-		,IdAccount
-		,AgentName
-		,OfficeName
-		)
-	SELECT CA.IdAgent
-		,CA.IdAccount
-		,CA.AgentNameFirst + ' ' + ISNULL(CA.AgentNameLast, '')
-		,CP.AccountName
-	FROM Cache_Agent CA WITH (NOLOCK)
-	INNER JOIN Cache_ParentAccounts CP WITH (NOLOCK) ON CA.IdAccount = CP.IdAccount
-		AND CP.IdAccountGroup = CA.IdAccountGroup
-	WHERE CA.IdAccountGroup = @IdAccountGroup
-		AND (
-			CA.IdAgent = @IdAgent
-			OR @IdAgent IS NULL
-			)
 
 	INSERT INTO @Leads
 	SELECT C.IdAgent
 		,L.IdLead
 		,L.Referral
 	FROM Contact C WITH (NOLOCK)
-	INNER JOIN @BaseAgents BA ON C.IdAgent = BA.IdAgent
 	INNER JOIN LEAD L WITH (NOLOCK) ON L.IdContact = C.IdContact
+	LEFT JOIN ContactSecondaryOwners cso WITH(NOLOCK)
+	ON c.IdContact=cso.IdContact
+	LEFT JOIN dbo.Cache_Agent caa WITH (NOLOCK) ON c.IdAgent = caa.IdAgent
 	WHERE C.Active = 1
 		AND C.DateCreated >= @StartDate
 		AND C.DateCreated <= @EndDate
-		AND C.IdAccountGroup = @IdAccountGroup;
+		AND C.IdAccountGroup = @IdAccountGroup
+		AND (
+			ISNULL(@IdAgentUserCityRealtyMember, '') = ''
+				OR (
+				ISNULL(@IdAgentUserCityRealtyMember, '') <> ''
+				AND cso.IdAgent = @IdAgentUserCityRealtyMember
+				)
+			)
+		AND (C.IdAgent IN(Select Value  From  @IdAgent) OR NOT EXISTS(Select 1 From @IdAgent))
+		AND (
+			ISNULL(@IdRegion, '') = ''
+				OR (
+				ISNULL(@IdRegion, '') <> ''
+				AND c.AccountHierarchy  LIKE '%/%'+Convert(varchar,@IdRegion)+'%/%'
+				)
+			);
 
 	WITH CTE
 	AS (
@@ -114,22 +104,24 @@ BEGIN
 	FROM CTE
 	WHERE RN = 1
 
-	SELECT BA.AgentName [Agent Name]
-		,BA.OfficeName [Office/Region]
+	SELECT ISNULL(BA.AgentNameFirst,'')+' ',ISNULL(BA.AgentNameLast,'')  [Agent Name]
+		,CP.OfficeName [Office/Region]
 		,SUM(D.Commission) [Total Commissions]
 		,NULLIF(CAST(AVG(L.Referral) AS DECIMAL(4, 2)), 0.00) [Avg Referral Fee]
 		,NULLIF(CAST(CAST(COUNT(D.IdDeal) AS FLOAT) / CAST(COUNT(L.IdLead) AS FLOAT) AS DECIMAL(4, 2)) * 100, 0.00) [Conversion Rate]
 		,NULLIF(COUNT(L.IdLead), 0) [Number of Referrals Received]
-	FROM @BaseAgents BA
-	LEFT JOIN @Leads L ON BA.IdAgent = L.IdAgent
+	FROM @Leads L
+	Inner Join Cache_Agent BA ON BA.IdAgent = L.IdAgent AND BA.IdAccountGroup=@IdAccountGroup
+	Inner Join Cache_ParentAccounts CP ON BA.IdAccountGroup=CP.IdAccountGroup AND BA.IdAccount=CP.IdAccount
 	LEFT JOIN @Deals D ON L.IdLead = D.IdLead
-	GROUP BY BA.AgentName
-		,BA.OfficeName
+	GROUP BY ISNULL(BA.AgentNameFirst,'')+' ',ISNULL(BA.AgentNameLast,'')
+		,CP.OfficeName
 	HAVING COUNT(L.IdLead) > 0
 	ORDER BY COUNT(L.IdLead) DESC
 
 	SET NOCOUNT OFF
 END
+
 GO
 
 GRANT EXEC

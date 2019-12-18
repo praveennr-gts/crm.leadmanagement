@@ -59,22 +59,11 @@ namespace LeadManagement.Includes.ajax
                             var idReport = ActionParameters.GetInt("IdReport");
                             var rd = ReportController.RunReport(idReport, ActionParameters);
 
-                            if (rd == null)
-                            {
-                                actionResult = new ProcessActionResult { Data = null, Message = "No report", Status = false };
-                                returnValue = LeadManagementHelper.Serialize(actionResult);
-                                break;
-                            }
-
-                            if (rd.DataRows.Count > 0)
-                            {
-                                actionResult = new ProcessActionResult { Data = new { reportData = rd }, Message = "", Status = true };
-                            }
-
-                           
-                        }catch(Exception ex)
+							actionResult = new ProcessActionResult { Data = new { reportData = rd }, Message = (rd.DataRows.Count > 0 ? "" : "No Report Data"), Status = true };
+						}
+						catch(Exception ex)
                         {
-                            string message = "Error retrieving report. Please contact techsupport.";
+                            string message = "Server error. Please contact techsupport.";
                             if (ex is AuthorizationException)
                             {
                                 message = "User has no permissions to view report.";
@@ -137,9 +126,10 @@ namespace LeadManagement.Includes.ajax
 						}
 						returnValue = strWriter.ToString();
 					}
-					catch (Exception)
+					catch (Exception ex)
                     {
-                        returnValue = "";
+							ExceptionLogger.LogException(new CRMException(string.Format("ToCSV {0}", LeadManagementHelper.Serialize(ActionParameters)), ex));
+							returnValue = "";
 					}
 					break;
 				}

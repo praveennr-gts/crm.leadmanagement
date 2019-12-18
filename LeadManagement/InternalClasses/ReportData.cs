@@ -15,8 +15,9 @@ namespace Gabriels.CRM.LeadManagement
         public string StoredProcedureName { get; set; }
         public string ReportGroupName { get; set; }
         public int IdReport { get; set;  }
-       
-        public ReportConfig(DataRow Record)
+		public bool AutoPopulate { get; set; }
+
+		public ReportConfig(DataRow Record)
         {
             IdReport = (Record.Table.Columns.Contains("IdReport")) ? Convert.ToInt32(Record["IdReport"]) : 0;
             ReportName = (Record.Table.Columns.Contains("ReportName")) ? Convert.ToString(Record["ReportName"]) : "";
@@ -24,8 +25,8 @@ namespace Gabriels.CRM.LeadManagement
             string fields = (Record.Table.Columns.Contains("StoredProcedureParams")) ? Convert.ToString(Record["StoredProcedureParams"]) : "";
             StoredProcedureParams = fields==""? new string[ ]{}: fields.Split(',');
             StoredProcedureName = (Record.Table.Columns.Contains("StoredProcedureName")) ? Convert.ToString(Record["StoredProcedureName"]) : "";
-           
-        }
+			AutoPopulate = (!Record.Table.Columns.Contains("AutoPopulate") || Record["AutoPopulate"] is DBNull) ? false : Convert.ToBoolean(Record["AutoPopulate"]);
+		}
         public ReportConfig()
         {
         }
@@ -42,6 +43,13 @@ namespace Gabriels.CRM.LeadManagement
         public List<Dictionary<string, string>> DataRows { get; set; }
         private string[] prefix = new string[] { "TOTAL", "AVERAGE", "SUBTOTAL", "SUBTOTALKEY" };
      
+		public ReportData() 
+		{
+			Columns = new List<string>().ToArray();
+			DataRows = new List<Dictionary<string, string>>();
+			SubtotalKey = "";
+			SubtotalColumns = new List<string>();
+		}
         public ReportData (DataTable DataTable, int IdWebsite)
         {
             DataRows = new List<Dictionary<string, string>>();
@@ -230,9 +238,6 @@ namespace Gabriels.CRM.LeadManagement
             return summaryRow;
         }
 
-        public ReportData()
-        {
-        }
 
         #endregion
     }

@@ -14,7 +14,7 @@
     <AppDesignerFolder>Properties</AppDesignerFolder>
     <RootNamespace>LeadManagement</RootNamespace>
     <AssemblyName>LeadManagement</AssemblyName>
-    <TargetFrameworkVersion>v4.5.2</TargetFrameworkVersion>
+    <TargetFrameworkVersion>v4.6.1</TargetFrameworkVersion>
     <UseIISExpress>false</UseIISExpress>
     <FileUpgradeFlags>
     </FileUpgradeFlags>
@@ -41,6 +41,7 @@
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
     <Prefer32Bit>false</Prefer32Bit>
+    <GenerateSerializationAssemblies>Off</GenerateSerializationAssemblies>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
     <DebugType>pdbonly</DebugType>
@@ -152,9 +153,8 @@
       <HintPath>..\packages\Microsoft.Web.Infrastructure.1.0.0.0\lib\net40\Microsoft.Web.Infrastructure.dll</HintPath>
       <Private>True</Private>
     </Reference>
-    <Reference Include="Newtonsoft.Json, Version=11.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
-      <HintPath>..\packages\Newtonsoft.Json.11.0.1\lib\net45\Newtonsoft.Json.dll</HintPath>
-      <Private>True</Private>
+    <Reference Include="Newtonsoft.Json, Version=12.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
+      <HintPath>..\packages\Newtonsoft.Json.12.0.2\lib\net45\Newtonsoft.Json.dll</HintPath>
     </Reference>
     <Reference Include="Nustache.Core, Version=1.16.0.4, Culture=neutral, PublicKeyToken=efd6f3d8f76ecd9f, processorArchitecture=MSIL">
       <HintPath>..\packages\Nustache.1.16.0.4\lib\net20\Nustache.Core.dll</HintPath>
@@ -170,10 +170,24 @@
     <Reference Include="System.IdentityModel" />
     <Reference Include="System.identitymodel.services" />
     <Reference Include="System.IO.Compression.FileSystem" />
-    <Reference Include="System.Net.Http" />
+    <Reference Include="System.Net.Http, Version=4.1.1.3, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Net.Http.4.3.4\lib\net46\System.Net.Http.dll</HintPath>
+    </Reference>
     <Reference Include="System.Numerics" />
     <Reference Include="System.Runtime.Serialization" />
     <Reference Include="System.Security" />
+    <Reference Include="System.Security.Cryptography.Algorithms, Version=4.1.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Security.Cryptography.Algorithms.4.3.0\lib\net461\System.Security.Cryptography.Algorithms.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Security.Cryptography.Encoding, Version=4.0.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Security.Cryptography.Encoding.4.3.0\lib\net46\System.Security.Cryptography.Encoding.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Security.Cryptography.Primitives, Version=4.0.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Security.Cryptography.Primitives.4.3.0\lib\net46\System.Security.Cryptography.Primitives.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Security.Cryptography.X509Certificates, Version=4.1.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Security.Cryptography.X509Certificates.4.3.0\lib\net461\System.Security.Cryptography.X509Certificates.dll</HintPath>
+    </Reference>
     <Reference Include="System.ServiceModel" />
     <Reference Include="System.ServiceModel.Web" />
     <Reference Include="System.Transactions" />
@@ -194,12 +208,7 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
-    <Content Include="ajax\calendar.aspx" />
-    <Content Include="ajax\campaigns.aspx" />
-    <Content Include="ajax\contacts.aspx" />
-    <Content Include="ajax\dealmanager.aspx" />
     <Content Include="ajax\customformmanager.aspx" />
-    <Content Include="ajax\listingdocuments.aspx" />
     <Content Include="ajax\misc.aspx" />
     <Content Include="ajax\mobile.aspx" />
     <Content Include="ajax\notifications.aspx" />
@@ -208,9 +217,7 @@
     <Content Include="ajax\projects.aspx" />
     <Content Include="ajax\reports.aspx" />
     <Content Include="ajax\serviceproviders.aspx" />
-    <Content Include="ajax\stats.aspx" />
     <Content Include="ajax\subscribe.aspx" />
-    <Content Include="ajax\templates.aspx" />
     <Content Include="ajax\utility.aspx" />
     <Content Include="ajax\widget.aspx" />
     <Content Include="OAuth\OAuth.aspx" />
@@ -275,7 +282,6 @@
     <Content Include="Impersonate.aspx" />
     <Content Include="Global.asax" />
     <Content Include="ajax\user.aspx" />
-    <Content Include="ajax\auth.aspx" />
     <Content Include="ajax\email.aspx" />
     <Content Include="ajax\leads.aspx" />
     <Content Include="ajax\listings.aspx" />
@@ -299,19 +305,20 @@
     <Compile Include="admin\ClearCacheHandler.ashx.cs">
       <DependentUpon>ClearCacheHandler.ashx</DependentUpon>
     </Compile>
-    <Compile Include="ajax\calendar.aspx.cs">
-      <DependentUpon>calendar.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
+    <Compile Include="ajax\AuthenticationHandler.ashx.cs">
+      <DependentUpon>AuthenticationHandler.ashx</DependentUpon>
     </Compile>
-    <Compile Include="ajax\campaigns.aspx.cs">
-      <DependentUpon>campaigns.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
+    <Compile Include="ajax\CalendarHandler.ashx.cs">
+      <DependentUpon>CalendarHandler.ashx</DependentUpon>
     </Compile>
     <Compile Include="ajax\AjaxHandler.ashx.cs">
       <DependentUpon>AjaxHandler.ashx</DependentUpon>
     </Compile>
     <Compile Include="ajax\CampaignHandler.ashx.cs">
       <DependentUpon>CampaignHandler.ashx</DependentUpon>
+    </Compile>
+    <Compile Include="ajax\CustomerServiceHandler.ashx.cs">
+      <DependentUpon>CustomerServiceHandler.ashx</DependentUpon>
     </Compile>
     <Compile Include="ajax\ContactsHandler.ashx.cs">
       <DependentUpon>ContactsHandler.ashx</DependentUpon>
@@ -325,8 +332,14 @@
     <Compile Include="ajax\help\ConfluenceHelpHandler.ashx.cs">
       <DependentUpon>ConfluenceHelpHandler.ashx</DependentUpon>
     </Compile>
+    <Compile Include="ajax\ListingDocumentsHandler.ashx.cs">
+      <DependentUpon>ListingDocumentsHandler.ashx</DependentUpon>
+    </Compile>
     <Compile Include="ajax\ListingsHandler.ashx.cs">
       <DependentUpon>ListingsHandler.ashx</DependentUpon>
+    </Compile>
+    <Compile Include="ajax\StatsHandler.ashx.cs">
+      <DependentUpon>StatsHandler.ashx</DependentUpon>
     </Compile>
     <Compile Include="ajax\UserHandler.ashx.cs">
       <DependentUpon>UserHandler.ashx</DependentUpon>
@@ -337,20 +350,8 @@
     <Compile Include="ajax\QuickSearchHandler.ashx.cs">
       <DependentUpon>QuickSearchHandler.ashx</DependentUpon>
     </Compile>
-    <Compile Include="ajax\contacts.aspx.cs">
-      <DependentUpon>contacts.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="ajax\dealmanager.aspx.cs">
-      <DependentUpon>dealmanager.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
     <Compile Include="ajax\customformmanager.aspx.cs">
       <DependentUpon>customformmanager.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="ajax\listingdocuments.aspx.cs">
-      <DependentUpon>listingdocuments.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="ajax\mobile.aspx.cs">
@@ -388,10 +389,6 @@
       <DependentUpon>subscribe.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
-    <Compile Include="ajax\templates.aspx.cs">
-      <DependentUpon>templates.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
     <Compile Include="ajax\utility.aspx.cs">
       <DependentUpon>utility.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -400,6 +397,9 @@
       <DependentUpon>widget.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
+    <Compile Include="Base\AjaxHandlerAuthorization.cs" />
+    <Compile Include="InternalClasses\CampaignEmailListing.cs" />
+    <Compile Include="InternalClasses\ListingImpressions.cs" />
     <Compile Include="InternalClasses\OAuthSyncConfiguration.cs" />
     <Compile Include="OAuth\OAuth.aspx.cs">
       <DependentUpon>OAuth.aspx</DependentUpon>
@@ -419,10 +419,6 @@
       <DependentUpon>misc.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
-    <Compile Include="ajax\stats.aspx.cs">
-      <DependentUpon>stats.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
     <Compile Include="Billing\ajax\billing.aspx.cs">
       <DependentUpon>billing.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -435,7 +431,6 @@
     <Compile Include="InternalClasses\ContactCompany.cs" />
     <Compile Include="InternalClasses\ContactPhone.cs" />
     <Compile Include="InternalClasses\ContactResult.cs" />
-    <Compile Include="InternalClasses\ContactType.cs" />
     <Compile Include="InternalClasses\SamlDotloopHandler.cs" />
     <Compile Include="InternalClasses\SamlXpressDocsHandler.cs" />
     <Compile Include="InternalClasses\StringCipher.cs" />
@@ -444,7 +439,6 @@
     <Compile Include="InternalClasses\AETask.cs" />
     <Compile Include="InternalClasses\AODAssistant.cs" />
     <Compile Include="InternalClasses\AODTask.cs" />
-    <Compile Include="InternalClasses\Attributes\RequiresAuthenticationAttribute.cs" />
     <Compile Include="InternalClasses\AQProjectTaskController.cs" />
     <Compile Include="InternalClasses\FilteredTableSearchResult.cs" />
     <Compile Include="InternalClasses\FormController.cs" />
@@ -480,7 +474,6 @@
     <Compile Include="InternalClasses\GTSCustomerLaunchStatus.cs" />
     <Compile Include="InternalClasses\ListingDocument.cs" />
     <Compile Include="InternalClasses\ListingDocumentController.cs" />
-    <Compile Include="InternalClasses\ListingImpressionsReportData.cs" />
     <Compile Include="InternalClasses\ListingNote.cs" />
     <Compile Include="InternalClasses\MassEmail.cs" />
     <Compile Include="InternalClasses\MessageCenterController.cs" />
@@ -513,10 +506,6 @@
     <Compile Include="Enums\Enums.cs" />
     <Compile Include="ajax\user.aspx.cs">
       <DependentUpon>user.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="ajax\auth.aspx.cs">
-      <DependentUpon>auth.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="ajax\email.aspx.cs">
@@ -600,6 +589,11 @@
     <Content Include="ajax\ContactsHandler.ashx" />
     <Content Include="ajax\DealsHandler.ashx" />
     <Content Include="ajax\help\ConfluenceHelpHandler.ashx" />
+    <Content Include="ajax\CustomerServiceHandler.ashx" />
+    <Content Include="ajax\CalendarHandler.ashx" />
+    <Content Include="ajax\ListingDocumentsHandler.ashx" />
+    <Content Include="ajax\StatsHandler.ashx" />
+    <Content Include="ajax\AuthenticationHandler.ashx" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.eot" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.ttf" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.woff" />
@@ -703,8 +697,10 @@
     <Error Condition="!Exists('..\packages\Magick.NET-Q16-x64.7.0.3.502\build\net40-client\Magick.NET-Q16-x64.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Magick.NET-Q16-x64.7.0.3.502\build\net40-client\Magick.NET-Q16-x64.targets'))" />
     <Error Condition="!Exists('$(SolutionDir)\.nuget\NuGet.targets')" Text="$([System.String]::Format('$(ErrorText)', '$(SolutionDir)\.nuget\NuGet.targets'))" />
     <Error Condition="!Exists('..\packages\Microsoft.Net.Compilers.2.8.2\build\Microsoft.Net.Compilers.props')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Microsoft.Net.Compilers.2.8.2\build\Microsoft.Net.Compilers.props'))" />
+    <Error Condition="!Exists('..\packages\NETStandard.Library.2.0.3\build\netstandard2.0\NETStandard.Library.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\NETStandard.Library.2.0.3\build\netstandard2.0\NETStandard.Library.targets'))" />
   </Target>
   <Import Project="$(SolutionDir)\.nuget\NuGet.targets" Condition="Exists('$(SolutionDir)\.nuget\NuGet.targets')" />
+  <Import Project="..\packages\NETStandard.Library.2.0.3\build\netstandard2.0\NETStandard.Library.targets" Condition="Exists('..\packages\NETStandard.Library.2.0.3\build\netstandard2.0\NETStandard.Library.targets')" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
        Other similar extension points exist, see Microsoft.Common.targets.
   <Target Name="BeforeBuild">

@@ -1,13 +1,13 @@
-﻿using System;
+﻿using Gabriels.CRM.BusinessLayer.Account;
+using Gabriels.CRM.BusinessLayer.Security;
+using Gabriels.CRM.Common.Logging;
+using Gabriels.CRM.LeadManagement;
+using System;
 using System.IO;
 using System.Net;
 using System.Text;
 using System.Web;
 using System.Web.UI;
-using Gabriels.CRM.BusinessLayer.Account;
-using Gabriels.CRM.BusinessLayer.Security;
-using Gabriels.CRM.Common.Logging;
-using Gabriels.CRM.LeadManagement;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 
 namespace LeadManagement
@@ -15,10 +15,12 @@ namespace LeadManagement
 	public class OAuth : BasePage
 	{
 		private string _code = string.Empty;
+		private const string ProtocolHeader = "X-Forwarded-Proto";
+
 		public bool Success = false;
 
 		public string OAuthType { get; set; }
-		
+
 		public IAccountBL AccountBL { get; set; }
 		public IMD5Hasher MD5Hasher { get; set; }
 
@@ -52,7 +54,7 @@ namespace LeadManagement
 							string postData = "code=" + _code;
 							postData += "&client_id=" + oauthSyncConfiguration.client_id;
 							postData += "&client_secret=" + HttpUtility.UrlEncode(oauthSyncConfiguration.client_secret); //for office365 the client secret needs to be url encoded
-							postData += "&redirect_uri=" + (Request.IsSecureConnection ? "https://" : "http://") + Request.Url.Host + "/" + oauthSyncConfiguration.crm_oauth_path;
+							postData += "&redirect_uri=" + (IsSecureConnection ? "https://" : "http://") + Request.Url.Host + "/" + oauthSyncConfiguration.crm_oauth_path;
 							postData += "&grant_type=authorization_code";
 
 							byte[] data = Encoding.UTF8.GetBytes(postData);
@@ -73,6 +75,9 @@ namespace LeadManagement
 								if (streamTxt != null)
 								{
 									string responseString = new StreamReader(streamTxt).ReadToEnd();
+
+									ExceptionLogger.LogInfo(new CRMException(String.Format("OAuth Response: {0}", response)));
+									
 									OAuthSyncResponse obj = (OAuthSyncResponse)LeadManagementHelper.Deserialize(responseString, typeof(OAuthSyncResponse));
 									if (!obj.Equals(default(OAuthSyncResponse)))
 									{
@@ -107,7 +112,7 @@ namespace LeadManagement
 							}
 							catch (Exception ex)
 							{
-								ExceptionLogger.LogException(new CRMException(String.Format("GoogleSync Getting Response from Google from {0} - {1}", Request.Url.Host, currentUser.Token), ex));
+								ExceptionLogger.LogException(new CRMException(String.Format("Getting OAuth Response from {0} - {1}", Request.Url.Host, currentUser.Token), ex));
 							}
 
 							Session.Remove(userState);
@@ -126,7 +131,7 @@ namespace LeadManagement
 								oauthSyncConfiguration.auth_uri,
 								oauthSyncConfiguration.client_id,
 								oauthSyncConfiguration.scope,
-								(Request.IsSecureConnection ? "https://" : "http://") + Request.Url.Host + "/" + oauthSyncConfiguration.crm_oauth_path,
+								(IsSecureConnection ? "https://" : "http://") + Request.Url.Host + "/" + oauthSyncConfiguration.crm_oauth_path,
 								state
 							);
 							Response.Redirect(authCodeUrl);
@@ -150,7 +155,20 @@ namespace LeadManagement
 			}));
 		}
 
-		private OAuthSyncConfiguration GetOAuthSyncConfiguration(){
+		private bool IsSecureConnection
+		{
+			get
+			{
+				if (Action == PageAction.Office365OAuth) return true;
+
+				var protocol = Request.Headers[ProtocolHeader] ?? string.Empty;
+
+				return Request.IsSecureConnection || String.Equals(protocol.Trim(), "https", StringComparison.InvariantCultureIgnoreCase);
+			}
+		}
+
+		private OAuthSyncConfiguration GetOAuthSyncConfiguration()
+		{
 			return Action == PageAction.GoogleOAuth ? LeadManagementHelper.GoogleSyncConfiguration : LeadManagementHelper.Office365SyncConfiguration;
 		}
 	}

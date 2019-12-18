@@ -285,15 +285,6 @@ namespace Gabriels.CRM.LeadManagement
         public string ParentContactName { get; set; }
 
         /// <summary>
-        /// Id Group 
-        /// </summary>
-        public int? IdContactGroup { get; set; }
-        /// <summary>
-        /// Contact Group Name
-        /// </summary>
-        public string ContactGroupName { get; set; }
-
-        /// <summary>
         /// IdWebsite - comes as part of a listing id
         /// </summary>
         public int IdAccount { get; set; }
@@ -418,6 +409,10 @@ namespace Gabriels.CRM.LeadManagement
 		/// </summary>
 		public string Website { get; set; }
 
+		public int IdContactStatus { get; set; }
+
+		public string ContactStatusName { get; set; }
+
 		#endregion
 		public Contact[] ChildContacts { get; set; }
 
@@ -441,12 +436,6 @@ namespace Gabriels.CRM.LeadManagement
                 Type = (IdParentContact != -1) ? (IdParentContact > 0 ? "Contact" : "Company") : "";
                 
                 ParentContactName = (Record.Table.Columns.Contains("ParentContactName")) ? Convert.ToString(Record["ParentContactName"]) : "";
-                IdContactGroup = (Record.Table.Columns.Contains("IdContactGroup"))
-                                     ? Convert.ToInt32(Record["IdContactGroup"])
-                                     : 0;
-                ContactGroupName = (Record.Table.Columns.Contains("ContactGroupName"))
-                                     ? Convert.ToString(Record["ContactGroupName"])
-                                     : "";
                 IdAgent = (Record.Table.Columns.Contains("IdAgent")) ? Convert.ToString(Record["IdAgent"]) : "";
                 //the AgentName is set when needed only
                 IdAccount = (Record.Table.Columns.Contains("IdAccount")) ? Convert.ToInt32(Record["IdAccount"]) : 0;
@@ -515,125 +504,5 @@ namespace Gabriels.CRM.LeadManagement
         public Contact()
         {
         }
-    }
-
-    public class LeadSuggestResult
-    {
-        #region Fields And Properties
-        /// <summary>
-        /// IdLead
-        /// </summary>
-        public int IdLead { get; set; }
-        /// <summary>
-        /// IdContact
-        /// </summary>
-        public int IdContact { get; set; }
-
-        /// <summary>
-        /// IdAgent
-        /// </summary>
-        public string IdAgent { get; set; }
-
-        /// <summary>
-        /// Name
-        /// </summary>
-        public string Name { get; set; }
-        /// <summary>
-        /// Email
-        /// </summary>
-        public string Email { get; set; }
-
-        /// <summary>
-        /// AgentName
-        /// </summary>
-        public string AgentName { get; set; }
-        #endregion
-
-
-        /// <summary>
-        /// used to instantiate 
-        /// </summary>
-        /// <param name="Record"></param>
-        public LeadSuggestResult(DataRow Record)
-        {
-            try
-            {
-                IdLead = (Record.Table.Columns.Contains("IdLead")) ? Convert.ToInt32(Record["IdLead"]) : 0;
-                IdContact = (Record.Table.Columns.Contains("IdContact")) ? Convert.ToInt32(Record["IdContact"]) : 0;
-                Name = (Record.Table.Columns.Contains("Name")) ? Convert.ToString(Record["Name"]) : "";
-                IdAgent = (Record.Table.Columns.Contains("IdAgent")) ? Convert.ToString(Record["IdAgent"]) : "";
-                AgentName = (Record.Table.Columns.Contains("AgentName")) ? Convert.ToString(Record["AgentName"]) : "";
-                Email = (Record.Table.Columns.Contains("Email")) ? Convert.ToString(Record["Email"]) : "";
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(new CRMException(String.Format("LeadSuggestResult Constructor - DbRecord" + LeadManagementHelper.Serialize(Record.ItemArray)), ex));
-            }
-        }
-
-        public LeadSuggestResult()
-        {
-        }
-    }
-
-    public class QuickSearchResult {
-
-        #region Fields And Properties
-        /// <summary>
-        /// ResultId
-        /// </summary>
-        public int ResultId { get; set; }
-        /// <summary>
-        /// ResultType
-        /// </summary>
-        public string ResultType { get; set; }
-
-        /// <summary>
-        /// DisplayHTML
-        /// </summary>
-        public string DisplayHTML { get; set; }
-
-        /// <summary>
-        /// DisplayName
-        /// </summary>
-        public string DisplayName { get; set; }
-        /// <summary>
-        /// Link
-        /// </summary>
-        public string Link { get; set; }
-
-        /// <summary>
-        /// LinkTarget
-        /// </summary>
-        public string LinkTarget { get; set; }
-
-        #endregion
-
-        /// <summary>
-        /// used to instantiate 
-        /// </summary>
-        /// <param name="Record"></param>
-        public QuickSearchResult(DataRow Record)
-        {
-            try
-            {
-                ResultId = (Record.Table.Columns.Contains("ResultId")) ? Convert.ToInt32(Record["ResultId"]) : 0;
-                ResultType = (Record.Table.Columns.Contains("ResultType")) ? Convert.ToString(Record["ResultType"]) : "";
-                DisplayHTML = (Record.Table.Columns.Contains("DisplayHTML")) ? Convert.ToString(Record["DisplayHTML"]) : "";
-                DisplayName = (Record.Table.Columns.Contains("DisplayName")) ? Convert.ToString(Record["DisplayName"]) : "";
-                Link = (Record.Table.Columns.Contains("Link")) ? Convert.ToString(Record["Link"]) : "";
-                LinkTarget= (Record.Table.Columns.Contains("LinkTarget")) ? Convert.ToString(Record["LinkTarget"]) : "";
-                
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(new CRMException(String.Format("QuickSearchResult Constructor - DbRecord" + LeadManagementHelper.Serialize(Record.ItemArray)), ex));
-            }
-        }
-
-        public QuickSearchResult()
-        {
-        }
-
     }
 }

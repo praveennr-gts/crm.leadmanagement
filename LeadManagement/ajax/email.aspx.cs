@@ -37,53 +37,7 @@ namespace LeadManagement.Includes.ajax
 				bool status = false;
 				switch (Action)
 				{
-					#region XcelerateConnectSendLink
-
-					case PageAction.XcelerateConnectSendLink:
-						{
-							int idlead = ActionParameters.GetInt("idlead");
-
-							var lead = await ContactsBL.GetContactByIdLeadAsync(idlead);
-							if (lead != null)
-							{
-								string connectUrl = LeadManagementHelper.XcelerateConnectUrl + "?token=" + lead.RecommendedLeadToken;
-
-								Template dbtemplate = TemplateController.GetNotificationTemplate(30);
-								string body = dbtemplate.Body.Replace("@XcelerateConnectUrl@", connectUrl);
-
-								PushDripCampaignQueue(currentUser,
-									Convert.ToString(lead.IdContact),
-									30,
-									"",
-									"",
-									"",
-									"",
-									0,
-									"XcelerateConnect link has been sent",
-									body,
-									"XcelerateConnect - Recommended Listings",
-									"",
-									"",
-									"",
-									"",
-									"",
-									0,
-									new List<StringValue>(),
-									false);
-								ProcessActionResult result = new ProcessActionResult() { Status = true };
-								Response.Write(LeadManagementHelper.Serialize(result));
-							}
-							else
-							{
-								//set error 500
-								HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized lead");
-							}
-
-							break;
-						}
-
-					#endregion
-
+				
 					#region Email
 
 					case PageAction.Email:
@@ -112,8 +66,10 @@ namespace LeadManagement.Includes.ajax
 								}
 							}
 
-							bool sendForApproval = (AuthorizationManager.IsUserAuthorized(PermissionKey.AqApprovalEmail) && FeatureConfiguration.IsFeatureEnabled("enableApprovalQueue")) ||
-													Action == PageAction.AddApprovalTaskEmail;
+							bool isQuickMessage = ActionParameters.GetBoolorNull("isQuickMessage") ?? false;
+
+							bool sendForApproval = !isQuickMessage && ((AuthorizationManager.IsUserAuthorized(PermissionKey.AqApprovalEmail) && FeatureConfiguration.IsFeatureEnabled("enableApprovalQueue")) ||
+													Action == PageAction.AddApprovalTaskEmail);
 
 							bool updateApprovalRequest = (ActionParameters.GetInt("IdTask") > 0
 														&& FeatureConfiguration.IsFeatureEnabled("enableApprovalQueue")) ||
@@ -126,8 +82,7 @@ namespace LeadManagement.Includes.ajax
 							if ((String.IsNullOrEmpty(ActionParameters.GetString("idcontacts")) &&
 								String.IsNullOrEmpty(ActionParameters.GetString("idstatusgroups")) &&
 								String.IsNullOrEmpty(ActionParameters.GetString("idtaggroups")) &&
-								String.IsNullOrEmpty(ActionParameters.GetString("idleadtypegroups")) &&
-								String.IsNullOrEmpty(ActionParameters.GetString("idgroups"))))
+								String.IsNullOrEmpty(ActionParameters.GetString("idleadtypegroups"))))
 							{
 								HandleError((int)HttpStatusCode.InternalServerError, "Invalid call");
 								return;
@@ -204,7 +159,6 @@ namespace LeadManagement.Includes.ajax
 									ActionParameters.GetString("idcontacts", ""),
 									idtemplate,
 									ActionParameters.GetString("idstatusgroups", ""),
-									ActionParameters.GetString("idgroups", ""),
 									ActionParameters.GetString("idtaggroups", ""),
 									ActionParameters.GetString("idleadtypegroups", ""),
 									auth_token,
@@ -232,7 +186,6 @@ namespace LeadManagement.Includes.ajax
 									ActionParameters.GetInt("idtask"),
 									ActionParameters.GetString("idcontacts", ""),
 									ActionParameters.GetString("idstatusgroups", ""),
-									ActionParameters.GetString("idgroups", ""),
 									ActionParameters.GetString("idtaggroups", ""),
 									ActionParameters.GetString("idleadtypegroups", ""),
 									bodyNoContactRender,
@@ -247,7 +200,6 @@ namespace LeadManagement.Includes.ajax
 									ActionParameters.GetString("idcontacts", ""),
 									idtemplate,
 									ActionParameters.GetString("idstatusgroups", ""),
-									ActionParameters.GetString("idgroups", ""),
 									ActionParameters.GetString("idtaggroups", ""),
 									ActionParameters.GetString("idleadtypegroups", ""),
 									campaignId,
@@ -309,7 +261,6 @@ namespace LeadManagement.Includes.ajax
 							var lead = await ContactsBL.GetContactByIdLeadAsync(ActionParameters.GetInt("idlead"));
 							PushDripCampaignQueue(currentUser, ActionParameters.GetString("IdContact"),
 								188,
-								"",
 								"",
 								"",
 								"",
@@ -428,7 +379,6 @@ namespace LeadManagement.Includes.ajax
 			string IdContacts,
 			int IdEmailTemplate,
 			string IdStatusGroups,
-			string IdContactGroups,
 			string IdTagGroups,
 			string IdLeadTypeGroups,
 			int IdCampaign,
@@ -450,7 +400,6 @@ namespace LeadManagement.Includes.ajax
 				new SqlParameter("@IdAppUser", currentUser.IdAppUser),
 				new SqlParameter("@IdContacts", IdContacts),
 				new SqlParameter("@IdStatusGroups", IdStatusGroups),
-				new SqlParameter("@IdContactGroups", IdContactGroups),
 				new SqlParameter("@IdTagGroups", IdTagGroups),
 				new SqlParameter("@IdLeadTypeGroups", IdLeadTypeGroups),
 				new SqlParameter("@AuthenticationToken",

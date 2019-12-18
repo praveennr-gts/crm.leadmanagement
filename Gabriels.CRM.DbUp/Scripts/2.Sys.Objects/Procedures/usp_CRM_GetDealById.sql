@@ -19,6 +19,7 @@ BEGIN
 	DECLARE @IdAccount INT
 		,@IdAccountGroup INT
 		,@IdAgent VARCHAR(50)
+		,@AccountHierarchy NVARCHAR(200)
 
 	------------------------------------------------------
 	-- Account Details
@@ -30,6 +31,7 @@ BEGIN
 				THEN IdRecord
 			ELSE NULL
 			END
+		,@AccountHierarchy = AccountHierarchy
 	FROM dbo.AppUser
 	WHERE AuthenticationToken = @AuthenticationToken
 
@@ -61,22 +63,24 @@ BEGIN
 			,CreatedBy = a.CreatedBy
 			,IdDealStatus = a.IdDealStatus
 			,IdDealType = a.IdDealType
-			,ISNULL(d.NAME, '') AS 'LeadName'
 			,PaidDate = a.PaidDate
-			,IdContact = ISNULL(d.IdContact, 0)
+			,IdContact = ISNULL(c.IdContact, 0)
 			,StartDate = a.StartDate
 		FROM dbo.Deal a
 		LEFT JOIN dbo.RecordLookup b ON a.IdListing = b.IdRecord
 		LEFT JOIN dbo.Lead c ON a.IdLead = c.IdLead
-		LEFT JOIN dbo.Contact d ON c.IdContact = d.IdContact
 		WHERE a.IdDeal = @IdDeal
 			AND a.Active = 'Y'
-			AND a.IdAccount = @IdAccount
+			AND (
+				a.IdAccount = @IdAccount
+				OR
+				a.AccountHierarchy LIKE @AccountHierarchy + '%'
+				)
 			AND a.IdAccountGroup = @IdAccountGroup
 	END
 END
 GO
 
 GRANT EXEC
-	ON [dbo].[usp_CRM_GetDealById]
+	ON [dbo].usp_CRM_GetDealById
 	TO [crm]

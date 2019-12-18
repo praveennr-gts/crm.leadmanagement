@@ -8,8 +8,8 @@ IF OBJECT_ID('usp_Utility_GetAgentContactInfo') IS NOT NULL
 	DROP PROCEDURE usp_Utility_GetAgentContactInfo
 GO
 
-CREATE PROCEDURE [dbo].[usp_Utility_GetAgentContactInfo] @IdClient INT
-	,@IdAgent VARCHAR(50)
+CREATE PROCEDURE [dbo].[usp_Utility_GetAgentContactInfo]  @IdClient INT
+	,@IdAgent VARCHAR(500)
 AS
 BEGIN
 	DECLARE @WebsiteUrl VARCHAR(500)
@@ -68,6 +68,17 @@ BEGIN
 		,LinkedInUrl = ISNULL(c.LinkedInUrl, b.LinkedInUrl)
 		,a.IdAgent
 		,YoutubeUrl = c.YoutubeUrl
+		,AgentAddress = REPLACE(REPLACE(REPLACE(ISNULL(c.AccountAddress1 + ' ', '') + ISNULL(c.AccountAddress2 + ' ', '') + dbo.udf_InitCap(ISNULL(c.AccountAddressCity + ', ', '')) + COALESCE(Us.Abbreviation + ' ', ISNULL(c.AccountAddressState + ' ', ' ')) + ISNULL(c.AccountAddressZip, ''),
+							', ,', ','), ',.', '.'), '  ', ' ')
+		,AgentNameFirst = a.AgentNameFirst
+		,AgentNameLast = a.AgentNameLast
+		,BrokerAddress2 = c.AccountAddress2
+		,BrokerName = d.AccountName
+		,BrokerOfficeName = d.WebsiteURL
+		,BrokerPhone = c.PrimaryContactPhone1
+		,BrokerEmail = c.PrimaryContactEmail
+		,AgentDecodeSpokenLanguages = ISNULL(c.AgentDecodeSpokenLanguages, '')
+		,MobileAppCode = ISNULL(AD.MobileAppCode, '')
 	FROM dbo.Cache_Agent a WITH (NOLOCK)
 	LEFT JOIN AppUser b WITH (NOLOCK) ON a.IdAccount = b.IdAccount
 		AND a.IdAccountGroup = b.IdAccountGroup
@@ -77,6 +88,9 @@ BEGIN
 	LEFT JOIN dbo.AppUser_ProfileInfo API WITH (NOLOCK) ON b.IdAppUser = API.IdAppUser
 	LEFT JOIN dbo.Configuration_AgentData adc WITH (NOLOCK) ON a.IdWebsite = adc.IdWebsite
 	LEFT JOIN US_Abbreviations Us WITH (NOLOCK) ON c.AccountAddressState = Us.[state]
+	INNER JOIN dbo.Cache_ParentAccounts d WITH (NOLOCK) ON a.IdAccount = d.IdAccount
+		AND a.IdAccountGroup = d.IdAccountGroup
+	LEFT JOIN [dbo].AgentDesignation AD WITH (NOLOCK) ON a.IdAgent = AD.IdAgent
 	WHERE a.IdWebsite = @IdClient
 		AND a.IdAgent IN (
 			SELECT a.Value
@@ -84,6 +98,8 @@ BEGIN
 			WHERE ISNULL(a.Value, '') <> ''
 			)
 END
+
+
 GO
 
 GRANT EXEC

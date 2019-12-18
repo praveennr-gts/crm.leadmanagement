@@ -1,0 +1,154 @@
+﻿using Gabriels.CRM.Common.Authorization;
+using System;
+using System.Collections.Generic;
+
+namespace LeadManagement.ajax
+{
+	public abstract partial class AjaxHandler
+	{
+		protected static Dictionary<Tuple<Type, string>, List<string>> PageActionsPermissionsDictionary =
+			new Dictionary<Tuple<Type, string>, List<string>>
+			{
+				//Business Deals
+				{
+					new Tuple<Type, string>(typeof(DealsHandler), DealsHandler.AddDeal),
+					new List<string> {PermissionKey.AddEditDeal}
+				},
+				{
+					new Tuple<Type, string>(typeof(DealsHandler), DealsHandler.UpdateDeal),
+					new List<string> {PermissionKey.AddEditDeal}
+				},
+				{
+					new Tuple<Type, string>(typeof(DealsHandler), DealsHandler.DeleteDeal),
+					new List<string> {PermissionKey.DeleteDeal}
+				},
+				{
+					new Tuple<Type, string>(typeof(DealsHandler), DealsHandler.GetDealTypesStatusesAction),
+					new List<string> {PermissionKey.ViewDeal}
+				},
+				{
+					new Tuple<Type, string>(typeof(DealsHandler), DealsHandler.GetLeadDeals),
+					new List<string> {PermissionKey.ViewLead}
+				},
+
+				//Business Documents
+				{
+					new Tuple<Type, string>(typeof(ListingDocumentsHandler),
+						ListingDocumentsHandler.DeleteListingDocument),
+					new List<string> {PermissionKey.DeletePrintListingTemplate}
+				},
+				{
+					new Tuple<Type, string>(typeof(ListingDocumentsHandler),
+						ListingDocumentsHandler.DeleteEmailListingTemplate),
+					new List<string> {PermissionKey.DeleteEmailListingTemplate}
+				},
+
+				//Calendar
+				{
+					new Tuple<Type, string>(typeof(CalendarHandler), CalendarHandler.ViewAll),
+					new List<string> {PermissionKey.ViewCalendar}
+				},
+				{
+					new Tuple<Type, string>(typeof(CalendarHandler), CalendarHandler.ViewAllEvents),
+					new List<string> {PermissionKey.ViewCalendar}
+				},
+				{
+					new Tuple<Type, string>(typeof(CalendarHandler), CalendarHandler.ViewScheduled),
+					new List<string> {PermissionKey.ViewCalendar}
+				},
+				{
+					new Tuple<Type, string>(typeof(CalendarHandler), CalendarHandler.AddEvent),
+					new List<string> {PermissionKey.AddEditEvent}
+				},
+				{
+					new Tuple<Type, string>(typeof(CalendarHandler), CalendarHandler.AddRecurringEvent),
+					new List<string> {PermissionKey.AddEditEvent}
+				},
+
+				//Campaigns
+				{
+					new Tuple<Type, string>(typeof(CampaignHandler), CampaignHandler.ViewAll),
+					new List<string> {PermissionKey.ViewListingAlert}
+				},
+				{
+					new Tuple<Type, string>(typeof(CampaignHandler), CampaignHandler.CreateDripMarketingWorkflow),
+					new List<string> {PermissionKey.AddEditWorkflow}
+				},
+				{
+					new Tuple<Type, string>(typeof(CampaignHandler), CampaignHandler.UpdateDripMarketingWorkflow),
+					new List<string> {PermissionKey.AddEditWorkflow}
+				},
+				{
+					new Tuple<Type, string>(typeof(CampaignHandler), CampaignHandler.RemoveWorkflow),
+					new List<string> {PermissionKey.DeleteWorkflow}
+				},
+
+				//Contacts
+				{
+					new Tuple<Type, string>(typeof(ContactsHandler), ContactsHandler.Detail),
+					new List<string> {PermissionKey.ViewContact}
+				},
+				{
+					new Tuple<Type, string>(typeof(ContactsHandler), ContactsHandler.AddContact),
+					new List<string> {PermissionKey.AddEditContact}
+				},
+				{
+					new Tuple<Type, string>(typeof(ContactsHandler), ContactsHandler.UpdateContact),
+					new List<string> {PermissionKey.AddEditContact}
+				},
+				{
+					new Tuple<Type, string>(typeof(ContactsHandler), ContactsHandler.ConvertContactToLead),
+					new List<string> {PermissionKey.ConvertToLead}
+				},
+				{
+					new Tuple<Type, string>(typeof(ContactsHandler), ContactsHandler.RemoveTags),
+					new List<string> {PermissionKey.RemoveTags}
+				},
+				{
+					new Tuple<Type, string>(typeof(ContactsHandler), ContactsHandler.DeleteContact),
+					new List<string> {PermissionKey.DeleteContact}
+				},
+				{
+					new Tuple<Type, string>(typeof(ContactsHandler), ContactsHandler.DeleteContacts),
+					new List<string> {PermissionKey.DeleteContact}
+				},
+
+
+				//Settings Users
+				{
+					new Tuple<Type, string>(typeof(CalendarHandler), CalendarHandler.ViewAllRsvpEvents),
+					new List<string> {PermissionKey.ViewRsvpEvents}
+				},
+				{
+					new Tuple<Type, string>(typeof(CalendarHandler), CalendarHandler.CreateRsvpEvent),
+					new List<string> {PermissionKey.AddEditRsvpEvent}
+				},
+				{
+					new Tuple<Type, string>(typeof(CalendarHandler), CalendarHandler.UpdateRsvpEvent),
+					new List<string> {PermissionKey.AddEditRsvpEvent}
+				},
+
+				//Templates
+				{
+					new Tuple<Type, string>(typeof(TemplatesHandler), TemplatesHandler.Detail),
+					new List<string> {PermissionKey.ViewTemplate}
+				},
+				{
+					new Tuple<Type, string>(typeof(TemplatesHandler), TemplatesHandler.AddTemplate),
+					new List<string> {PermissionKey.AddTemplates}
+				},
+				{
+					new Tuple<Type, string>(typeof(TemplatesHandler), TemplatesHandler.UpdateTemplate),
+					new List<string> {PermissionKey.EditTemplates}
+				},
+				{
+					new Tuple<Type, string>(typeof(TemplatesHandler), TemplatesHandler.DeleteTemplate),
+					new List<string> {PermissionKey.DeleteTemplate}
+				},
+			};
+
+
+		protected static Dictionary<Tuple<Type, string>, string> PageActionsConfigurationFeatureDictionary =
+			new Dictionary<Tuple<Type, string>, string>();
+	}
+}

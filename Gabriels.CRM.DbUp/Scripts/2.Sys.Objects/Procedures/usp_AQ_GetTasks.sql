@@ -1,137 +1,148 @@
 SET ANSI_NULLS ON
 GO
+
 SET QUOTED_IDENTIFIER ON
 GO
 
 IF OBJECT_ID('usp_AQ_GetTasks') IS NOT NULL
-    DROP PROCEDURE usp_AQ_GetTasks
+	DROP PROCEDURE usp_AQ_GetTasks
 GO
 
-CREATE PROCEDURE [dbo].[usp_AQ_GetTasks] @IdappUser int,
-@IdDocumentType int,
-@IdStatus int = NULL,
-@IdOffice int = NULL,
-@ExcludeApprovedTasks bit = 0,
-@OfficeState VARCHAR(200)=NULL
-
+CREATE PROCEDURE [dbo].[usp_AQ_GetTasks] @IdappUser INT
+	,@IdDocumentType INT = 1
+	,@IdStatus INT = NULL
+	,@IdOffice INT = NULL
+	,@ExcludeApprovedTasks BIT = 0
+	,@OfficeState VARCHAR(200) = NULL
 AS
 BEGIN
-
 	SET NOCOUNT ON;
 
+	DECLARE @IdAccountGroup INT
+		,@IdAccount INT
+		,@IdAgent VARCHAR(30)
+		,@RecordType INT
+		,@IdWebsite INT
+		,@IsPrintTaskAdmin BIT = 0
+		,@IsEmailTaskAdmin BIT = 0
 
-	DECLARE	@IdAccountGroup int,
-					@IdAccount int,
-					@IdAgent varchar(30),
-					@RecordType int
-
-	SELECT
-		@IdAccountGroup = IdAccountGroup,
-		@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount),
-		@IdAgent = IdRecord,
-		@RecordType = RecordType
+	SELECT @IdAccountGroup = IdAccountGroup
+		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
+		,@IdAgent = IdRecord
+		,@RecordType = RecordType
 	FROM AppUser
 	WHERE IdAppUser = @IdAppUser
 
+	SELECT @IdWebsite = IdWebsite
+	FROM Cache_ParentAccounts WITH (NOLOCK)
+	WHERE IdAccountGroup = @IdAccountGroup
+		AND IdAccount = @IdAccount
+		
+	SELECT @IsPrintTaskAdmin = dbo.udf_IsUserAuthorized(@IdAppUser,'aq-print-task-admin')
 
-	IF @IdDocumentType = 1
-	BEGIN
-
-		SELECT
-			a.IdTask,
-			c.IdOrder,
-			c.OrderTitle AS TemplateName,
-			'Print' as TemplateType,
-			a.IdStatus,
-			b.IdOffice,
-			e.AccountName AS OfficeName,
-			f.AccountAddressState AS OfficeState,
-			d.FirstName + ' ' + d.LastName AS ReporterName,
-			a.DateCreated AS CreatedDate,
-			a.IdTaskRef			
-		FROM Project_Tasks a
-		INNER JOIN ApprovalQueue_Tasks b
-			ON a.IdTask = b.IdTask
-		INNER JOIN ApprovalQueue_Tasks_PrintDocumentDetails c
-			ON b.IdTask = c.IdTask
-		INNER JOIN AppUser d
-			ON a.CreatedBy = d.IdAppUser
-		INNER JOIN Cache_ParentAccounts e
-			ON d.IdAccountGroup = e.IdAccountGroup
-			AND d.IdAccount = e.IdAccount
-		LEFT JOIN vw_Admin_Accounts_LocationInfo f
-			ON d.IdAccountGroup = f.IdAccountGroup
-			AND d.IdAccount = f.IdAccount
-		WHERE (a.CreatedBy = @IdAppUser
-			OR a.Assignee = @IdAppUser
-			OR (a.Reporter = @IdAppUser)
-			OR dbo.udf_IsUserAuthorized(@IdappUser, 'aq-task-admin') = 1)
-		AND a.IdStatus = ISNULL(@IdStatus, a.IdStatus)
-		AND a.Active = 1
-		AND b.IdOffice = ISNULL(@IdOffice, b.IdOffice)
-		AND 1 =
-						CASE
-							WHEN @ExcludeApprovedTasks = 1 AND
-								a.IdStatus IN(5,6,12) THEN 0
-							ELSE 1
+	SELECT @IsEmailTaskAdmin = dbo.udf_IsUserAuthorized(@IdAppUser,'aq-email-task-admin')
+	
+		(
+				SELECT a.IdTask
+					,c.IdOrder
+					,c.OrderTitle AS TemplateName
+					,'Print' AS TemplateType
+					,a.IdStatus
+					,b.IdOffice
+					,ISNULL(f.AccountAddress1, e.AccountName) + ', ' + ISNULL(f.AccountAddressCity, '') + ', ' + ISNULL(f.AccountAddressZip, '') AS OfficeName
+					,f.AccountAddressState AS OfficeState
+					,d.FirstName + ' ' + d.LastName AS ReporterName
+					,a.DateCreated AS CreatedDate
+					,a.IdTaskRef
+				FROM dbo.Project_Tasks a WITH (NOLOCK)
+				INNER JOIN dbo.ApprovalQueue_Tasks b WITH (NOLOCK) ON a.IdTask = b.IdTask
+				INNER JOIN dbo.ApprovalQueue_Tasks_PrintDocumentDetails c WITH (NOLOCK) ON b.IdTask = c.IdTask
+				INNER JOIN dbo.AppUser d WITH (NOLOCK) ON a.CreatedBy = d.IdAppUser
+				INNER JOIN dbo.Cache_ParentAccounts e WITH (NOLOCK) ON d.IdAccountGroup = e.IdAccountGroup
+					AND d.IdAccount = e.IdAccount
+				LEFT JOIN dbo.Cache_Accounts_LocationInfo f WITH (NOLOCK) ON d.IdAccountGroup = f.IdAccountGroup
+					AND d.IdAccount = f.IdAccount
+				WHERE a.IdWebsite = @IdWebsite
+					AND (
+						a.CreatedBy = @IdAppUser
+						OR a.Assignee = @IdAppUser
+						OR a.Reporter = @IdAppUser
+						OR @IsPrintTaskAdmin = 1
+						)
+					AND a.IdStatus = ISNULL(@IdStatus, a.IdStatus)
+					AND a.Active = 1
+					AND b.IdOffice = ISNULL(@IdOffice, b.IdOffice)
+					AND 1 = CASE 
+						WHEN @ExcludeApprovedTasks = 1
+							AND a.IdStatus IN (
+								5
+								,6
+								,12
+								)
+							THEN 0
+						ELSE 1
 						END
-		AND 1= CASE WHEN ISNULL(@OfficeState ,'')='' THEN 1
-				WHEN f.AccountAddressState like '%'+@OfficeState+'%' THEN 1
-				ELSE 0 END
-		ORDER BY a.IdTask DESC
-
-	END
-
-	IF @IdDocumentType = 2
-	BEGIN
-
-		SELECT
-			a.IdTask,
-			-1 AS IdOrder,
-			c.TemplateName,
-			'Email' as TemplateType,
-			a.IdStatus,
-			b.IdOffice,
-			e.AccountName AS OfficeName,
-			f.AccountAddressState AS OfficeState,
-			d.FirstName + ' ' + d.LastName AS ReporterName,
-			a.DateCreated AS CreatedDate,
-			a.IdTaskRef
-		FROM Project_Tasks a
-		INNER JOIN ApprovalQueue_Tasks b
-			ON a.IdTask = b.IdTask
-		INNER JOIN ApprovalQueue_Tasks_EmailDetails c
-			ON b.IdTask = c.IdTask
-		INNER JOIN AppUser d
-			ON a.CreatedBy = d.IdAppUser
-		INNER JOIN Cache_ParentAccounts e
-			ON d.IdAccountGroup = e.IdAccountGroup
-			AND d.IdAccount = e.IdAccount
-		LEFT JOIN vw_Admin_Accounts_LocationInfo f
-			ON d.IdAccountGroup = f.IdAccountGroup
-			AND d.IdAccount = f.IdAccount
-		WHERE (a.CreatedBy = @IdAppUser
-		OR a.Assignee = @IdAppUser
-		OR (a.Reporter = @IdAppUser)
-		OR (@RecordType > 2))
-		AND a.IdStatus = ISNULL(@IdStatus, a.IdStatus)
-		AND a.Active = 1
-		AND b.IdOffice = ISNULL(@IdOffice, b.IdOffice)
-		AND 1 =
-						CASE
-							WHEN @ExcludeApprovedTasks = 1 AND
-								a.IdStatus IN(5,6,12) THEN 0
-							ELSE 1
+					AND 1 = CASE 
+						WHEN ISNULL(@OfficeState, '') = ''
+							THEN 1
+						WHEN f.AccountAddressState LIKE '%' + @OfficeState + '%'
+							THEN 1
+						ELSE 0
 						END
-		AND 1= CASE WHEN ISNULL(@OfficeState ,'')='' THEN 1
-				WHEN f.AccountAddressState like '%'+@OfficeState+'%' THEN 1
-				ELSE 0 END
-		ORDER BY a.IdTask DESC
-
+				
+				UNION ALL
+				
+				SELECT a.IdTask
+					,- 1 AS IdOrder
+					,c.TemplateName
+					,'Email' AS TemplateType
+					,a.IdStatus
+					,b.IdOffice
+					,ISNULL(f.AccountAddress1, e.AccountName) + ', ' + ISNULL(f.AccountAddressCity, '') + ', ' + ISNULL(f.AccountAddressZip, '') AS OfficeName
+					,f.AccountAddressState AS OfficeState
+					,d.FirstName + ' ' + d.LastName AS ReporterName
+					,a.DateCreated AS CreatedDate
+					,a.IdTaskRef
+				FROM dbo.Project_Tasks a
+				INNER JOIN dbo.ApprovalQueue_Tasks b WITH (NOLOCK) ON a.IdTask = b.IdTask
+				INNER JOIN dbo.ApprovalQueue_Tasks_EmailDetails c WITH (NOLOCK) ON b.IdTask = c.IdTask
+				INNER JOIN dbo.AppUser d WITH (NOLOCK) ON a.CreatedBy = d.IdAppUser
+				INNER JOIN dbo.Cache_ParentAccounts e WITH (NOLOCK) ON d.IdAccountGroup = e.IdAccountGroup
+					AND d.IdAccount = e.IdAccount
+				LEFT JOIN dbo.Cache_Accounts_LocationInfo f WITH (NOLOCK) ON d.IdAccountGroup = f.IdAccountGroup
+					AND d.IdAccount = f.IdAccount
+				WHERE a.IdWebsite = @IdWebsite
+					AND (
+						a.CreatedBy = @IdAppUser
+						OR a.Assignee = @IdAppUser
+						OR a.Reporter = @IdAppUser
+						OR @IsEmailTaskAdmin = 1
+						)
+					AND a.IdStatus = ISNULL(@IdStatus, a.IdStatus)
+					AND a.Active = 1
+					AND b.IdOffice = ISNULL(@IdOffice, b.IdOffice)
+					AND 1 = CASE 
+						WHEN @ExcludeApprovedTasks = 1
+							AND a.IdStatus IN (
+								5
+								,6
+								,12
+								)
+							THEN 0
+						ELSE 1
+						END
+					AND 1 = CASE 
+						WHEN ISNULL(@OfficeState, '') = ''
+							THEN 1
+						WHEN f.AccountAddressState LIKE '%' + @OfficeState + '%'
+							THEN 1
+						ELSE 0
+						END
+				)
+		ORDER BY IdTask DESC
 	END
-
-END
-
 GO
 
-GRANT EXEC ON [dbo].[usp_AQ_GetTasks] TO [crm]
+GRANT EXEC
+	ON [dbo].[usp_AQ_GetTasks]
+	TO [crm]

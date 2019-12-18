@@ -46,9 +46,9 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 			return await QueryAsync<ContactPurchaseTypeInfo>("usp_Configuration_GetPurchaseTypes");
 		}
 
-		public async Task<IEnumerable<LeadStatusInfo>> GetLeadStatusesAsync(int? idAccountGroup = null, int? idAccount = null)
+		public async Task<IEnumerable<ContactStatusInfo>> GetContactStatusesAsync(int? idAppUser = null)
 		{
-			return await QueryAsync<LeadStatusInfo>("usp_Configuration_LeadStatus", new { IdAccountGroup = idAccountGroup, IdAccount = idAccount });
+			return await QueryAsync<ContactStatusInfo>("usp_Configuration_GetContactStatus", new { IdAppUser = idAppUser });
 		}
 
 		public async Task<IEnumerable<LeadTypeInfo>> GetLeadTypesAsync(int? idAccountGroup = null, int? idAccount = null)
@@ -77,6 +77,71 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 		public async Task<IEnumerable<PropertyPurposeInfo>> GetPropertyPurposesAsync(int idWebsite)
 		{
 			return await QueryAsync<PropertyPurposeInfo>("usp_Configuration_GetPropertyPurposes", new { IdWebsite = idWebsite });
+		}
+
+		public async Task<DashboardWidgetsConfigurationInfo> GetDashboardWidgetsConfigurationAsyncByIdWebsiteAsync(int idWebsite)
+		{
+			return await QueryFirstOrDefaultAsync<DashboardWidgetsConfigurationInfo>("usp_Configuration_GetDashboardWidgets", new { IdWebsite = idWebsite });
+		}
+
+		public async Task<WidgetConfigurationInfo> GetLeadSummaryWidgetConfigurationAsync(int idWebsite)
+		{
+			return await QueryFirstOrDefaultAsync<WidgetConfigurationInfo>("usp_Configuration_GetLeadSummary", new { IdWebsite = idWebsite });
+		}
+
+		public async Task<WidgetConfigurationInfo> GetWidgetsStatsConfigurationByIdWebsiteAsync(int idWebsite)
+		{
+			return await QueryFirstOrDefaultAsync<WidgetConfigurationInfo>("usp_Configuration_GetWidgetsStats", new { IdWebsite = idWebsite });
+		}
+
+		public async Task<WidgetConfigurationInfo> GetDuplicatedContactsWidgetConfigurationAsync(int idWebsite)
+		{
+			return await QueryFirstOrDefaultAsync<WidgetConfigurationInfo>("usp_Configuration_GetDuplicatedContactsWidget", new { IdWebsite = idWebsite });
+		}
+
+		public async Task<WidgetConfigurationInfo> GetDuplicatedContactsNotificationWidgetConfigurationAsync(int idWebsite)
+		{
+			return await QueryFirstOrDefaultAsync<WidgetConfigurationInfo>("usp_Configuration_GetDuplicatedContactsNotificationWidget", new { IdWebsite = idWebsite });
+		}
+
+		public async Task<WidgetConfigurationInfo> GetRecentInquiriesWidgetConfigurationAsync(int idWebsite)
+		{
+			return await QueryFirstOrDefaultAsync<WidgetConfigurationInfo>("usp_Configuration_GetRecentInquiriesWidget", new { IdWebsite = idWebsite });
+		}
+
+		public async Task<WidgetConfigurationInfo> GetSalesPipelineWidgetConfigurationAsync(int idWebsite)
+		{
+			return await QueryFirstOrDefaultAsync<WidgetConfigurationInfo>("usp_Configuration_GetSalesPipelineWidget", new { IdWebsite = idWebsite });
+		}
+
+		public async Task<WidgetConfigurationInfo> GetCalendarEventsWidgetConfigurationAsync(int idWebsite)
+		{
+			return await QueryFirstOrDefaultAsync<WidgetConfigurationInfo>("usp_Configuration_GetCalendarEventsWidget", new { IdWebsite = idWebsite });
+		}
+
+		public async Task<WidgetConfigurationInfo> GetNewListingsWidgetConfigurationAsync(int idWebsite)
+		{
+			return await QueryFirstOrDefaultAsync<WidgetConfigurationInfo>("usp_Configuration_GetNewListingsWidget", new { IdWebsite = idWebsite });
+		}
+
+		public async Task<WidgetConfigurationInfo> GetMarketPulseWidgetConfigurationAsync(int idWebsite)
+		{
+			return await QueryFirstOrDefaultAsync<WidgetConfigurationInfo>("usp_Configuration_GetMarketPulseWidget", new { IdWebsite = idWebsite });
+		}
+
+		public async Task<WidgetConfigurationInfo> GetNewsWidgetConfigurationAsync(int idWebsite)
+		{
+			return await QueryFirstOrDefaultAsync<WidgetConfigurationInfo>("usp_Configuration_GetNewsWidget", new { IdWebsite = idWebsite });
+		}
+
+		public async Task<ValidatorConfigurationInfo> GetValidatorConfigurationAsync(int idWebsite)
+		{
+			return await QueryFirstOrDefaultAsync<ValidatorConfigurationInfo>("usp_Configuration_GetModelValidators", new { IdWebsite = idWebsite });
+		}
+
+		public async Task<DocuSignConfigurationInfo> GetDocuSignConfigurationAsync(int idWebsite)
+		{
+			return await QueryFirstOrDefaultAsync<DocuSignConfigurationInfo>("usp_Configuration_GetDocuSignInfo", new { IdWebsite = idWebsite });
 		}
 	}
 }

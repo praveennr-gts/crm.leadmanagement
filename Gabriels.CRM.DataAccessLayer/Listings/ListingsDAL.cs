@@ -30,14 +30,14 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 			return await QueryFirstOrDefaultAsync<AccountSummaryInfo>("usp_CRM_GetListingsSummary", new { Email = email, IdContact = idContact, IdWebsite = idWebsite });
 		}
 
-		public async Task<Tuple<IEnumerable<Dictionary<string, string>>, long>> GetFilteredListingsAsync(int idWebsite, decimal? minPrice, decimal? maxPrice, int? bedrooms, int? bathrooms, IEnumerable<long> refinements, IEnumerable<string> attributes, int recordsFrom, int recordsTo)
+		public async Task<Tuple<IEnumerable<Dictionary<string, string>>, long>> GetFilteredListingsAsync(int idWebsite, string accountHierarchy, int listingsQueryAccountFilterType, decimal? minPrice, decimal? maxPrice, int? bedrooms, int? bathrooms, IEnumerable<long> refinements, IEnumerable<string> attributes, int recordsFrom, int recordsTo)
 		{
-			return await GetEndecaFilteredListingsAsync(idWebsite, minPrice, maxPrice, bedrooms, bathrooms, refinements, attributes, recordsFrom, recordsTo);
+			return await GetEndecaFilteredListingsAsync(idWebsite, accountHierarchy, listingsQueryAccountFilterType, minPrice, maxPrice, bedrooms, bathrooms, refinements, attributes, recordsFrom, recordsTo);
 		}
 
-		public async Task<Tuple<IEnumerable<Dictionary<string, string>>, long>> GetMatchedListingsAsync(int idWebsite, decimal? minPrice, decimal? maxPrice, int? bedrooms, int? bathrooms, IEnumerable<long> refinements, IEnumerable<string> attributes, int recordsFrom, int recordsTo)
+		public async Task<Tuple<IEnumerable<Dictionary<string, string>>, long>> GetMatchedListingsAsync(int idWebsite, string accountHierarchy, int listingsQueryAccountFilterType, decimal? minPrice, decimal? maxPrice, int? bedrooms, int? bathrooms, IEnumerable<long> refinements, IEnumerable<string> attributes, int recordsFrom, int recordsTo)
 		{
-			return await GetEndecaFilteredListingsAsync(idWebsite, minPrice, maxPrice, bedrooms, bathrooms, refinements, attributes, recordsFrom, recordsTo, new[] { new EndecaStratifySort("IdAgents") });
+			return await GetEndecaFilteredListingsAsync(idWebsite, accountHierarchy, listingsQueryAccountFilterType, minPrice, maxPrice, bedrooms, bathrooms, refinements, attributes, recordsFrom, recordsTo, new[] { new EndecaStratifySort("IdAgents") });
 		}
 
 		public async Task<MarketPulseDataInfo> GetMarketPulseDataAsync(string zipcode, int idWebsite, int idAppUser)
@@ -92,6 +92,16 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 			return await GetEndecaRecordsAsync(idWebsite, ids, null, PipelineType.ActiveListings);
 		}
 
+		public async Task<IEnumerable<PocketListingInfo>> GetPocketListingsAsync(int idAccount, int idAccountGroup, string idAgent)
+		{
+			return await QueryAsync<PocketListingInfo>("usp_Listing_GetPocketListings", new { IdAccount = idAccount, IdAccountGroup = idAccountGroup, IdAgent = idAgent });
+		}
+
+		public async Task<PocketListingInfo> GetPocketListingByIdAsync(int idAppUserContext, int idListing)
+		{
+			return await QueryFirstOrDefaultAsync<PocketListingInfo>("usp_Listing_GetPocketListingById", new { IdAppUserContext = idAppUserContext, IdListing = idListing });
+		}
+
 		public async Task<int> UpdateCrossMarketingEBlastDateAsync(int idAppUserContext, string idListing, DateTime? date)
 		{
 			return await ExecuteAsync("usp_CRM_UpdateCrossMarketingEBlastDate", new { IdAppUserContext = idAppUserContext, IdListing = idListing, Date = date });
@@ -123,6 +133,11 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 		public async Task<Tuple<IEnumerable<ListingImpressionsInfo>, IEnumerable<ListingLeadInfo>>> GetlistingImpressionsReportDataAsync(int idAccountGroup, int idAccount, string idListing, int mode, DateTime? startDate, DateTime? endDate)
 		{
 			return await QueryMultipleAsync<ListingImpressionsInfo, ListingLeadInfo>("usp_Report_GetListingInquiryImpressions", new { IdAccountGroup = idAccountGroup, IdAccount = idAccount, IdListing = idListing, ReportMode = mode, StartDate = startDate, EndDate = endDate });
+		}
+
+		public async Task<string> GetRegionalCorporateAddressAsync(int idAppUserContext)
+		{
+			return await QueryFirstOrDefaultAsync<string>("usp_CRM_GetRegionalCorporateAddress", new { IdAppUserContext = idAppUserContext });
 		}
 	}
 }

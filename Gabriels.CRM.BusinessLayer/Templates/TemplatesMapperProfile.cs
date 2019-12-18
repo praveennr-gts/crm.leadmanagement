@@ -20,6 +20,10 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 					map => map.ResolveUsing(ti => !string.IsNullOrEmpty(ti.TemplatePath) ? ti.TemplatePath.Split('\\').Last() : ti.TemplatePath));
 
 			CreateMap<TemplatesTagsInfo, TemplatesTags>();
+
+			CreateMap<EmailTemplateInfo, EmailTemplate>()
+				.ForMember(dst => dst.DateModified,
+					map => map.ResolveUsing(src => src.DateModified.HasValue ? src.DateModified.ToString() : null));
 		}
 	}
 }

@@ -14,8 +14,8 @@ namespace Gabriels.CRM.LeadManagement
 	public static class DealController
 	{
 		#region AddDeal
-		[RequiresAuthentication]
-		public static bool AddDeal(int IdLead,
+		public static bool AddDeal(int IdAppUser,
+							int IdLead,
 							string IdListing,
 							int? IdDealStatus,
 							string DisplayAddress,
@@ -44,6 +44,7 @@ namespace Gabriels.CRM.LeadManagement
 
 				SqlParameter[] parameters = new SqlParameter[]
 												{
+													new SqlParameter("@IdAppUser", IdAppUser),
 													new SqlParameter("@IdLead", IdLead),
 													new SqlParameter("@IdAccount", IdAccount),
 													new SqlParameter("@IdAccountGroup", IdAccountGroup),
@@ -183,15 +184,11 @@ namespace Gabriels.CRM.LeadManagement
 		#endregion
 		#region GetDeals
 
-		[RequiresAuthentication]
 		public static Tuple<List<Deal>, int> GetDeals(int? recordsFrom, int? recordsTo, string searchTerm, string orderBy,
 			bool? orderAscending, int? dealStatus, int? channel, DateTime? startDate, DateTime? endDate,
 			List<BusinessLayer.Entities.Contacts.ContactType> contactTypes)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
-			var idAccount = currentUser.IdAccount;
-			var idAccountGroup = currentUser.IdAccountGroup;
-			var idAgent = currentUser.IdAgent;
 			var website = currentUser.Website;
 
 			var timezoneBL = Container.Resolve<ITimeZoneBL>();
@@ -199,9 +196,7 @@ namespace Gabriels.CRM.LeadManagement
 			var deals = new List<Deal>();
 			IDataParameter[] parameters =
 			{
-				new SqlParameter("@IdAgent", idAgent),
-				new SqlParameter("@IdAccountGroup", idAccountGroup),
-				new SqlParameter("@IdAccount", idAccount),
+				new SqlParameter("@IdAppUser", currentUser.IdAppUser),
 				new SqlParameter("@RecordsFrom", recordsFrom),
 				new SqlParameter("@RecordsTo", recordsTo),
 				new SqlParameter("@SearchTerm", searchTerm),
@@ -235,13 +230,12 @@ namespace Gabriels.CRM.LeadManagement
 				ExceptionLogger.LogException(
 					new CRMException(
 						String.Format("CRM Agent Retrieving deals for {0} Error ",
-							(string.IsNullOrEmpty(idAgent) ? idAccount.ToString() : idAgent)), ex));
+							(string.IsNullOrEmpty(currentUser.IdAgent) ? currentUser.IdAccount.ToString() : currentUser.IdAgent)), ex));
 
 			}
 			return null;
 		}
 
-		[RequiresAuthentication]
 		public static Deal GetDeal(int IdDeal)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;

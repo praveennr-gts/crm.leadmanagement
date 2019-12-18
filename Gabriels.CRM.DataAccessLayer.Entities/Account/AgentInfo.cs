@@ -7,6 +7,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Account
 		public int IdAppUser { get; set; }
 		public int IdAccountGroup { get; set; }
 		public int IdAccount { get; set; }
+		public string AccountHierarchy { get; set; }
 		public string IdAgent { get; set; }
 		public string AgentName { get; set; }
 		public string AgentPhonePrimary { get; set; }

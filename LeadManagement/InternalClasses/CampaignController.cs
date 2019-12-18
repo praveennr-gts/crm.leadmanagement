@@ -20,7 +20,6 @@ namespace Gabriels.CRM.LeadManagement
 
 	    #endregion
 
-        [RequiresAuthentication]
         public static QueueDripEmailPending GetQueueDripEmailPending(int IdCampaign)
         {
 			if (!AuthorizationManager.IsUserAuthorized(PermissionKey.ViewMassEmailDetails))
@@ -47,62 +46,6 @@ namespace Gabriels.CRM.LeadManagement
             }
             return null;
         }
-        #region Campaign Email Tracking
-        public static bool TrackCampaignEmail(string ValidationGuid)
-        {
-            SqlParameter[] parameters = new SqlParameter[]
-                                            {
-                                                new SqlParameter("@ValidationGuid", ValidationGuid)
-                                                
-                                            };
-            try
-            {
-                int rowsAffected = 0;
-                DbHelperSQL.RunProcedure("usp_CRM_TrackCampaignEmail", parameters, out rowsAffected);
-                return (rowsAffected > 0);
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(new CRMException(String.Format("TrackCampaignEmail Campaign {0}", ValidationGuid), ex));
-            }
-            return false;
-            
-        }
-        /// <summary>
-        /// used to get guid for campaign email - now being used only on the test page
-        /// </summary>
-        /// <param name="IdCampaign"></param>
-        /// <param name="IdRecords"></param>
-        /// <returns></returns>
-        public static string GetCampaignGuid(int IdCampaign, string IdRecords)
-        {
-            string returnGuid = "";
-            SqlParameter[] parameters = new SqlParameter[]
-                                           {
-                                               new SqlParameter("@IdCampaign", IdCampaign),
-                                               new SqlParameter("@IdRecords", IdRecords)
-                                           };
-
-            try
-            {
-                DataSet result = DbHelperSQL.RunProcedure("usp_CRM_CreateCampaignEmail", parameters, "guid");
-                if (result != null)
-                {
-                    returnGuid = result.Tables[0].Rows[0]["ValidationGuid"].ToString();
-                }
-
-
-            }
-            catch (Exception ex)
-            {
-               //do nothing for now
-
-            }
-
-            return returnGuid;
-        }
-
-        #endregion
 
         #region UpdateDripEmail subject and body for peding campaigns
         public static bool UpdateQueueDripEmail(int IdDripEmail,  string Subject, string Body)
@@ -203,22 +146,16 @@ namespace Gabriels.CRM.LeadManagement
         /// <param name="IdAgent"></param>
         /// <returns></returns>
         /// 
-        [RequiresAuthentication]
         public static List<ListingSearchCampaign> GetListingSearches()
         {
             var currentUser = AuthenticationManager.CurrentUser;
-            
-            int IdAccount = currentUser.IdAccount;
-            int IdAccountGroup = currentUser.IdAccountGroup;
-            string AuthenticationToken = currentUser.Token;
-            string IdAgent = currentUser.IdAgent;
+
             List<ListingSearchCampaign> lstSearches = new List<ListingSearchCampaign>();
+
             SqlParameter[] parameters = new SqlParameter[]
                                            {
-                                               new SqlParameter("@IdAgent", IdAgent),
-                                               new SqlParameter("@IdAccount", IdAccount),
-                                               new SqlParameter("@IdAccountGroup", IdAccountGroup),
-                                               new SqlParameter("@IdCampaignType", (int)CampaignType.ListingSearch)
+											   new SqlParameter("@IdAppUserContext", currentUser.CurrentContext.IdAppUserContext),
+											   new SqlParameter("@IdCampaignType", (int)CampaignType.ListingSearch)
                                            };
 
             try
@@ -232,7 +169,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("Retrieving ListingSearches for {0} Error ", IdAgent ?? IdAccount.ToString()), ex));
+                ExceptionLogger.LogException(new CRMException(String.Format("Retrieving ListingSearches for {0} Error ", currentUser.CurrentContext.IdAppUserContext), ex));
 
             }
 
@@ -250,19 +187,12 @@ namespace Gabriels.CRM.LeadManagement
         public static List<MassEmailCampaign> GetMassEmailCampaign()
         {
             var currentUser = AuthenticationManager.CurrentUser;
-            
-            int IdAccount = currentUser.IdAccount;
-            int IdAccountGroup = currentUser.IdAccountGroup;           
-            string IdAgent = currentUser.IdAgent;
 
             List<MassEmailCampaign> lstMassCampaigns = new List<MassEmailCampaign>();
             SqlParameter[] parameters = new SqlParameter[]
                                             {
-                                                new SqlParameter("@IdAccountGroup", IdAccountGroup ),
-                                                new SqlParameter("@IdAccount", IdAccount ),
-                                                new SqlParameter("@IdAgent", IdAgent ),
+                                                new SqlParameter("@IdAppUserContext", currentUser.CurrentContext.IdAppUserContext),
                                                 new SqlParameter("@IdCampaignType", (int)CampaignType.MassEmail)
-                                                
                                             };
             try
             {
@@ -276,7 +206,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("CRM Getting MassEmailCampaign for {0} Error ", IdAccount), ex));
+                ExceptionLogger.LogException(new CRMException(String.Format("CRM Getting MassEmailCampaign for {0} Error ", currentUser.CurrentContext.IdAppUserContext), ex));
 
             }
             return lstMassCampaigns;
@@ -291,7 +221,6 @@ namespace Gabriels.CRM.LeadManagement
         /// <param name="IdCampaignType"></param>
         /// <returns></returns>
                
-        [RequiresAuthentication]
         public static List<DripMarketingWorkflow> GetDripMarketingWorkflows(int IdCampaignType)
         {
             var currentUser = AuthenticationManager.CurrentUser;
@@ -325,7 +254,6 @@ namespace Gabriels.CRM.LeadManagement
             return lstWorkflows;
 
         }
-        [RequiresAuthentication]
         public static DripMarketingWorkflow GetDripMarketingWorkflowById(int IdDripMarketingWorkflow)
         {
             var currentUser = AuthenticationManager.CurrentUser;
@@ -356,22 +284,15 @@ namespace Gabriels.CRM.LeadManagement
             return null;
 
         }
-        [RequiresAuthentication]
         public static List<DripMarketingCampaign> GetDripMarketingCampaigns()
         {
             var currentUser = AuthenticationManager.CurrentUser;
 
-            int IdAccount = currentUser.IdAccount;
-            int IdAccountGroup = currentUser.IdAccountGroup;
-            string IdAgent = currentUser.IdAgent;
-
             List<DripMarketingCampaign> lstCampaigns = new List<DripMarketingCampaign>();
             SqlParameter[] parameters = new SqlParameter[]
                                            {
-                                               new SqlParameter("@IdAgent", IdAgent),
-                                               new SqlParameter("@IdAccount", IdAccount),
-                                               new SqlParameter("@IdAccountGroup", IdAccountGroup),
-                                               new SqlParameter("@IdCampaignType", (int)CampaignType.DripMarketing )
+											   new SqlParameter("@IdAppUserContext", currentUser.CurrentContext.IdAppUserContext),
+											   new SqlParameter("@IdCampaignType", (int)CampaignType.DripMarketing )
                                            };
 
             try
@@ -388,7 +309,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("Retrieving Drip Marketing workflows for {0} Error ", IdAgent ?? IdAccount.ToString()), ex));
+                ExceptionLogger.LogException(new CRMException(String.Format("Retrieving Drip Marketing workflows for {0} Error ", currentUser.CurrentContext.IdAppUserContext), ex));
 
             }
 
@@ -398,7 +319,6 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Get GetDripMarketingCampaigns By IdLead / By IdListing
-        [RequiresAuthentication]
         public static List<DripMarketingCampaign> GetDripMarketingCampaignsByIdLead(int IdLead)
         {
 
@@ -430,7 +350,6 @@ namespace Gabriels.CRM.LeadManagement
 
             return lstCampaigns;
         }
-        [RequiresAuthentication]
         public static List<DripMarketingCampaign> GetDripMarketingCampaignsByIdListing(string IdListing)
         {
             var currentUser = AuthenticationManager.CurrentUser;
@@ -462,7 +381,6 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Get Campaign / CampaignEmails By Id Campaign
-        [RequiresAuthentication]
         public static ListingSearchCampaign GetListingSearchById(int Id)
         {
 
@@ -718,7 +636,6 @@ namespace Gabriels.CRM.LeadManagement
             }
             return false;
         }
-        [RequiresAuthentication]
         public static bool AddDripMarketingCampaign(int IdContact, 
             int IdDripMarketingWorkflow,             
             string StartDate, 
@@ -764,7 +681,6 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Mass Email Campaign
-        [RequiresAuthentication]
         public static List<CampaignStats> GetMassEmailUserStatusDetail(int IdCampaign)
         {
             var currentUser = AuthenticationManager.CurrentUser;
@@ -792,7 +708,6 @@ namespace Gabriels.CRM.LeadManagement
 
             return userGroups;
         }
-        [RequiresAuthentication]
         public static int AddMassEmailCampaign(string CampaignName,int IdEmailTemplate,string PreviewEmailHTML, string PreviewEmailSubject, bool postToYapmo= false)
         {
 
@@ -871,7 +786,6 @@ namespace Gabriels.CRM.LeadManagement
 
             return new CampaignReciepientGroups(); 
         }
-        [RequiresAuthentication]
         public static int CreateDripMarketingWorkflow(string Name, 
             string Description, 
             int? IdDripMarketingWorkflowCopySource, 
@@ -912,7 +826,6 @@ namespace Gabriels.CRM.LeadManagement
             }
             return 0;
         }
-        [RequiresAuthentication]
         public static int CreateDripMarketingWorkflowTask(
             int IdDripMarketingWorkflow, 
             int TaskType, 
@@ -965,7 +878,6 @@ namespace Gabriels.CRM.LeadManagement
             }
             return 0;
         }
-        [RequiresAuthentication]
         public static bool UpdateDripMarketingWorkflowTask(           
            int IdDripMarketingWorkflow,
            int IdDripMarketingWorkflowTask,
@@ -1043,7 +955,6 @@ namespace Gabriels.CRM.LeadManagement
 
             return tasks;
         }
-        [RequiresAuthentication]
         public static bool RemoveWorkflowTask(int IdDripMarketingWorkflowTask, int IdDripMarketingWorkflow)
         {
             var currentUser = AuthenticationManager.CurrentUser;
@@ -1068,7 +979,6 @@ namespace Gabriels.CRM.LeadManagement
             }
             return false;
         }
-        [RequiresAuthentication]
         public static bool RemoveWorkflow(int IdDripMarketingWorkflow)
         {
 
@@ -1095,7 +1005,6 @@ namespace Gabriels.CRM.LeadManagement
             return false;
         }
 
-        [RequiresAuthentication]
         public static bool UpdateDripMarketingWorkflow(int IdDripMarketingWorkflow, 
             string Name, 
             string Description,           

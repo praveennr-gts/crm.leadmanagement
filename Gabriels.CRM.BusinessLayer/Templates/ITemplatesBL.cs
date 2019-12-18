@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Autofac.Extras.DynamicProxy;
@@ -33,5 +34,7 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 		Task<int> EnableCrossMarketingSettingForTemplatesAsync(IEnumerable<IntValue> idTemplates);
 
 		Task<IEnumerable<TemplatesTags>> GetTemplatesTagsAsync();
+
+		Task<Tuple<IEnumerable<EmailTemplate>, int>> GetEmailTemplatesAsync(int idEmailTemplateType = 20, string searchTerm = null, bool? isShared = null, int? idEmailTemplateGroup = null, int recordsFrom = 0, int recordsTo = 50);
 	}
 }

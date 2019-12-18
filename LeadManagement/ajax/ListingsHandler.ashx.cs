@@ -1,18 +1,18 @@
-﻿using System;
-using System.Collections;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Gabriels.CRM.BusinessLayer.Entities.Common;
+﻿using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Listings;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.LeadManagement;
-using System.Web;
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
 using System.Net;
+using System.Threading.Tasks;
+using System.Web;
 
 namespace LeadManagement.ajax
 {
-	public class ListingsHandler : AjaxHandler
+    public class ListingsHandler : AjaxHandler
 	{
 		private const string GetListingExpenseCategories = "GetListingExpenseCategories";
 		private const string AddRemoveListingForCrossMarketing = "AddRemoveListingForCrossMarketing";
@@ -25,6 +25,7 @@ namespace LeadManagement.ajax
 		private const string GetListingsDailyQuickLookConfig = "GetListingsDailyQuickLookConfig";
 		private const string GetDailyQuickLookListingsByRegion = "GetDailyQuickLookListingsByRegion";
 		private const string GetlistingImpressionsReportData = "GetlistingImpressionsReportData";
+		private const string GetRegionalCorporateAddress = "GetRegionalCorporateAddress";
 
 
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
@@ -196,10 +197,24 @@ namespace LeadManagement.ajax
 
 						return new ProcessActionResult
 						{
-							Status = listingImpressions.Impressions.Any() || listingImpressions.LeadData.Any(),
+							Status = true,
 							Data = new
 							{
 								listingImpressionsReportData = listingImpressions
+							}
+						};
+					}
+
+				case GetRegionalCorporateAddress:
+					{
+						var regionalCorporateAddress = await ListingsBL.GetRegionalCorporateAddressAsync();
+
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new
+							{
+								regionalCorporateAddress
 							}
 						};
 					}

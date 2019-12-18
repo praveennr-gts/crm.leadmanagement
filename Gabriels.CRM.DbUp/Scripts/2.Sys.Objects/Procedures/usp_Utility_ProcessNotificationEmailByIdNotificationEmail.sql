@@ -29,7 +29,7 @@ BEGIN
 			,AgentName = LTRIM(RTRIM(ISNULL(c.AgentNameFirst, '') + ' ' + ISNULL(c.AgentNameLast, '')))
 			,AgentPhonePrimary = c.AgentPhonePrimary
 			,AgentPhoneOffice = c.AgentPhoneOffice
-			,ShowingAgent_AgentName = d.NAME
+			,ShowingAgent_AgentName = ISNULL(d.Firstname,'')+' '+ISNULL(d.LastName,'')
 			,ShowingAgent_AgentEmail = ce.Email
 			,ShowingAgent_AgentPhonePrimary = cp.Phone
 			,ShowingAgent_ExtraInfo = d.ExtraInfo
@@ -64,8 +64,12 @@ BEGIN
 				)
 			AND d.IdAccountGroup = cf.IdAccountGroup
 		WHERE a.ProcessStatus IN (
-				0
-				,3
+				SELECT IdEmailProcessStatus
+				FROM Configuration_EmailProcessStatus
+				WHERE [NAME] IN (
+						'ReadyToProcess'
+						,'Preparing'
+						)
 				)
 			AND a.IdNotificationType = 10
 			AND b.Active = 'Y'
@@ -84,7 +88,7 @@ BEGIN
 			,AgentPhonePrimary = c.AgentPhonePrimary
 			,AgentPhoneOffice = c.AgentPhoneOffice
 			,AgentPhoto = c.AgentPhoto
-			,ShowingAgent_AgentName = d.NAME
+			,ShowingAgent_AgentName = ISNULL(d.Firstname,'')+' '+ISNULL(d.LastName,'')
 			,ShowingAgent_AgentEmail = ce.Email
 			,ShowingAgent_AgentPhonePrimary = cp.Phone
 			,ShowingAgent_ExtraInfo = d.ExtraInfo
@@ -140,7 +144,7 @@ BEGIN
 			,AgentPhonePrimary = c.AgentPhonePrimary
 			,AgentPhoneOffice = c.AgentPhoneOffice
 			,AgentPhoto = c.AgentPhoto
-			,ShowingAgent_AgentName = d.NAME
+			,ShowingAgent_AgentName = ISNULL(d.Firstname,'')+' '+ISNULL(d.LastName,'')
 			,ShowingAgent_AgentEmail = ce.Email
 			,ShowingAgent_AgentPhonePrimary = cp.Phone
 			,ShowingAgent_ExtraInfo = d.ExtraInfo
@@ -203,9 +207,9 @@ BEGIN
 			,IdLead = a.IdLead
 			,IdContact = b.IdContact
 			,IdUser = b.IdUser
-			,LeadStatus = f.NAME
+			,ContactStatus = f.NAME
 			,LeadType = e.NAME
-			,ContactName = c.NAME
+			,ContactName = ISNULL(c.Firstname,'')+' '+ISNULL(c.LastName,'')
 			,ContactEmail = ce.Email
 			,ContactPhone = cp.Phone
 			,ContactTag = STUFF((
@@ -260,7 +264,11 @@ BEGIN
 		LEFT JOIN ContactPhones cp ON c.IdContact = cp.IdContact
 			AND cp.[Primary] = 1
 		INNER JOIN dbo.LeadType e WITH (NOLOCK) ON b.IdLeadType = e.IdLeadType
-		INNER JOIN dbo.LeadStatus f WITH (NOLOCK) ON b.IdLeadStatus = f.IdLeadStatus
+		CROSS APPLY (
+			SELECT TOP 1 [Name]
+			FROM dbo.Configuration_ContactStatus WITH (NOLOCK)
+			WHERE c.IdContactStatus = IdContactStatus
+			) f
 		INNER JOIN dbo.#Configuration_Feature g WITH (NOLOCK) ON (
 				c.IdAccount = g.IdAccount
 				OR g.IdAccount = 0
@@ -282,8 +290,12 @@ BEGIN
 		LEFT JOIN dbo.BHHS_Office_NotificationEmail bo WITH (NOLOCK) ON c.IdAccountGroup = bo.IdAccountGroup
 			AND c.IdAccount = bo.IdAccount
 		WHERE a.ProcessStatus IN (
-				0
-				,3
+				SELECT IdEmailProcessStatus
+				FROM Configuration_EmailProcessStatus
+				WHERE [NAME] IN (
+						'ReadyToProcess'
+						,'Preparing'
+						)
 				)
 			AND a.IdNotificationType = @IdNotificationType
 			AND c.Active = 1
@@ -298,10 +310,10 @@ BEGIN
 			,IdLead = a.IdLead
 			,IdContact = b.IdContact
 			,IdUser = b.IdUser
-			,LeadStatus = f.NAME
+			,ContactStatus = f.NAME
 			,LeadType = e.NAME
 			,LeadDateLastActive = b.DateLastActive
-			,ContactName = c.NAME
+			,ContactName = ISNULL(c.Firstname,'')+' '+ISNULL(c.LastName,'')
 			,ContactEmail = ce.Email
 			,ContactPhone = cp.Phone
 			,ContactTag = STUFF((
@@ -344,7 +356,11 @@ BEGIN
 		LEFT JOIN ContactPhones cp ON c.IdContact = cp.IdContact
 			AND cp.[Primary] = 1
 		INNER JOIN dbo.LeadType e ON b.IdLeadType = e.IdLeadType
-		INNER JOIN dbo.LeadStatus f ON b.IdLeadStatus = f.IdLeadStatus
+		CROSS APPLY (
+			SELECT TOP 1 [Name]
+			FROM dbo.Configuration_ContactStatus WITH (NOLOCK)
+			WHERE c.IdContactStatus = IdContactStatus
+			) f
 		INNER JOIN dbo.Configuration_Feature g ON (
 				c.IdAccount = g.IdAccount
 				OR g.IdAccount = 0
@@ -364,8 +380,12 @@ BEGIN
 			AND d.IdAccountGroup = j.IdAccountGroup
 			AND j.RecordType = 2 -- Assume notification on agent level
 		WHERE a.ProcessStatus IN (
-				0
-				,3
+				SELECT IdEmailProcessStatus
+				FROM Configuration_EmailProcessStatus
+				WHERE [NAME] IN (
+						'ReadyToProcess'
+						,'Preparing'
+						)
 				)
 			AND a.IdNotificationType = @IdNotificationType
 			AND c.Active = 1
@@ -394,8 +414,7 @@ BEGIN
 			,b.LastName
 			,b.Email AS AgentEmail
 			,c.TemplateHeaderLogo
-			,d.WebsiteUrl AS HostName
-			,a.IdNotificationType
+			,d.WebsiteUrl AS HostName			
 			,b.IdAccountGroup
 			,dbo.udf_CRM_GetPrimaryAccount(b.idaccountgroup, b.idaccount) AS IdAccount
 			,a.NotificationData
@@ -416,12 +435,17 @@ BEGIN
 				)
 		WHERE a.IdNotificationType = @IdNotificationType
 			AND a.ProcessStatus IN (
-				0
-				,3
+				SELECT IdEmailProcessStatus
+				FROM Configuration_EmailProcessStatus
+				WHERE [NAME] IN (
+						'ReadyToProcess'
+						,'Preparing'
+						)
 				)
 			AND a.IdNotificationEmail = @IdNotificationEmail
 	END
 END
+
 GO
 
 GRANT EXEC

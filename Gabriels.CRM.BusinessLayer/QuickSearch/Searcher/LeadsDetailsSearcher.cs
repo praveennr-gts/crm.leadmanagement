@@ -3,22 +3,29 @@ using System.Threading;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Entities.QuickSearch;
-using Gabriels.CRM.DataAccessLayerContracts.QuickSearch;
+using Gabriels.CRM.Common.Authorization;
+using Gabriels.CRM.DataAccessLayerContracts.Contacts.Getters;
 
 namespace Gabriels.CRM.BusinessLayer.QuickSearch.Searcher
 {
 	public class LeadsDetailsSearcher : BaseBL, ISearcher
 	{
-		private readonly IQuickSearcherDAL _quickSearcherDAL;
+		private readonly IApplicationUserProvider _applicationUserProvider;
+		private readonly ILeadsDetailsQuickSearchResultsGetter _leadsDetailsQuickSearchResultsGetter;
 
-		public LeadsDetailsSearcher(IQuickSearcherDAL quickSearcherDAL)
+		public LeadsDetailsSearcher(IApplicationUserProvider applicationUserProvider, ILeadsDetailsQuickSearchResultsGetter leadsDetailsQuickSearchResultsGetter)
 		{
-			_quickSearcherDAL = quickSearcherDAL;
+			_applicationUserProvider = applicationUserProvider;
+			_leadsDetailsQuickSearchResultsGetter = leadsDetailsQuickSearchResultsGetter;
 		}
 
 		public async Task<IEnumerable<QuickSearchResultItem>> GetQuickSearchResultsAsync(int idAppUser, string searchTerm, int resultCount, CancellationToken cancellationToken)
 		{
-			return Mapper.Map<IEnumerable<QuickSearchResultItem>>(await _quickSearcherDAL.GetLeadsDetailsQuickSearchResultsAsync(idAppUser, searchTerm, resultCount, cancellationToken));
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var results = await _leadsDetailsQuickSearchResultsGetter.GetAsync(user.AccountHierarchy, user.IdAgent, searchTerm, resultCount, cancellationToken);
+
+			return Mapper.Map<IEnumerable<QuickSearchResultItem>>(results);
 		}
 	}
 }

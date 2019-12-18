@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_CRM_GetUsersQuickSearchResults') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetUsersQuickSearchResults
 GO
 
-CREATE PROCEDURE usp_CRM_GetUsersQuickSearchResults @IdAppUser INT
+CREATE PROCEDURE [dbo].[usp_CRM_GetUsersQuickSearchResults] @IdAppUser INT
 	,@SearchTerm VARCHAR(30)
 	,@ResultCount INT = 5
 AS
@@ -17,6 +17,7 @@ BEGIN
 		,@IdAccount INT
 		,@IdAgent VARCHAR(30)
 		,@IdWebsite INT
+		,@AccountHierarchy NVARCHAR(200)
 
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
@@ -25,22 +26,24 @@ BEGIN
 				THEN IdRecord
 			ELSE NULL
 			END
-	FROM AppUser
+		,@AccountHierarchy = AccountHierarchy
+	FROM AppUser  WITH (NOLOCK)
 	WHERE IdAppUser = @IdAppUser
 
 	SELECT @IdWebsite = IdWebsite
-	FROM Cache_ParentAccounts
+	FROM Cache_ParentAccounts  WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
 
 	SELECT TOP (@ResultCount) a.FirstName + ' ' + a.LastName + ', ' + a.Email AS Title
 		,'' AS Subtitle
 		,a.IdAppUser AS Id
-	FROM appuser a
+	FROM appuser a  WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND (
 			dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @IdAccount
 			OR @IdAccount = 0
+			OR AccountHierarchy LIKE @AccountHierarchy+'%'
 			)
 		AND (
 			a.FirstName LIKE '%' + @SearchTerm + '%'

@@ -39,7 +39,6 @@ namespace Gabriels.CRM.LeadManagement
     {
 
         #region Get Config
-        [RequiresAuthentication]
         public static List<FormConfig> GetFormConfigurations()
         {
             var currentUser = AuthenticationManager.CurrentUser;
@@ -109,7 +108,6 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region PushCustomFormSubmission
-        [RequiresAuthentication]
         public static bool PushCustomFormSubmission(int IdCustomForm, string SubmissionData) {
 
             var currentUser = AuthenticationManager.CurrentUser;

@@ -1,8 +1,9 @@
 ﻿using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
+using Gabriels.CRM.ESUp.Migration.Base;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
-namespace Gabriels.CRM.ESUp.Migration._4._7._0
+namespace Gabriels.CRM.ESUp.Migration._4._10._0
 {
 	public class _20190225_01_migrate_dateassigned : BaseMigrationCode
 	{

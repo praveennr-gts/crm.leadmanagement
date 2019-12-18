@@ -16,6 +16,7 @@ BEGIN
 	DECLARE @IdAccountGroup INT
 		,@IdAccount INT
 		,@IdAgent VARCHAR(30)
+		,@AccountHierarchy NVARCHAR(200)
 
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
@@ -24,23 +25,23 @@ BEGIN
 				THEN IdRecord
 			ELSE NULL
 			END
-	FROM AppUser
+		,@AccountHierarchy = AccountHierarchy
+	FROM AppUser WITH (NOLOCK)
 	WHERE IdAppUser = @IdAppUser
 
-	SELECT TOP (@ResultCount) a.NAME AS Title
+	SELECT TOP (@ResultCount) ISNULL(a.FirstName, '') + ' ' + ISNULL(a.LastName, '') AS Title
 		,'Document:' + fp.FileName AS Subtitle
 		,a.IdContact AS Id
-	FROM GTS_CustomerDocument gt
+	FROM GTS_CustomerDocument gt WITH (NOLOCK)
 	INNER JOIN Lead l ON gt.Idlead = l.IdLead
 	INNER JOIN File_Protected fp ON gt.IdFile = fp.IdFile
 		AND fp.Active = 'Y'
 	INNER JOIN Contact a ON a.Idcontact = l.IdContact
-	LEFT JOIN ContactEmails b ON a.Idcontact = b.IdContact
-		AND b.[Primary] = 1
 	WHERE a.IdAccountGroup = @IdAccountGroup
 		AND (
 			a.IdAccount = @IdAccount
 			OR @IdAccount = 0
+			OR a.AccountHierarchy LIKE @AccountHierarchy + '%'
 			)
 		AND a.IdAgent = ISNULL(@IdAgent, a.IdAgent)
 		AND fp.[FileName] LIKE '%' + @SearchTerm + '%'

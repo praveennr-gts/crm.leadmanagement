@@ -8,74 +8,98 @@ IF OBJECT_ID('usp_CRM_ContactListingAddressUpdate') IS NOT NULL
 	DROP PROCEDURE usp_CRM_ContactListingAddressUpdate
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_ContactListingAddressUpdate] @IdContact INT
+CREATE PROCEDURE [dbo].[usp_CRM_ContactListingAddressUpdate]  @IdContact INT
 	,@IdAccountGroup INT
 	,@IdWebsite INT
 AS
 BEGIN
 	DECLARE @Idlead INT
-		,@IdListing VARCHAR(200)
 		,@SQL NVARCHAR(MAX)
-		,@PARAMDEFINITION NVARCHAR(MAX)
-		,@Address VARCHAR(200)
-		,@NameCountryISO3 VARCHAR(200)
-		,@AddrStateAbbr VARCHAR(200)
-		,@city VARCHAR(200)
-		,@AddrZip VARCHAR(200);
 
 	SELECT @Idlead = Idlead
 	FROM LEAD WITH (NOLOCK)
 	WHERE IdContact = @IdContact
 
-	SELECT @IdListing = IdRecord
-	FROM LeadRecordAssociation WITH (NOLOCK)
-	WHERE Idlead = @Idlead
-		AND ISNULL(Address1, '') = '';
-
 	IF @IdAccountGroup = 10
 	BEGIN
-		SET @SQL = 'Select @Address = Address,@NameCountryISO3 = NameCountryISO3,@AddrStateAbbr=AddrStateAbbr,@city=city,@AddrZip=AddrZip from Openquery([10.80.0.161],''SELECT b.Address as Address,b.NameCountryISO3 as NameCountryISO3,b.AddrStateAbbr as AddrStateAbbr,Left(b.AddrCity, CHARINDEX('''':'''', b.AddrCity) - 1) as city,b.AddrZip as AddrZip  FROM RE_SIR.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK) INNER JOIN 
-		RE_SIR.dbo.Endeca_Listings b WITH (NOLOCK)  ON a.IdListing = b.IdListing Where a.Idwebsite =' + CAST(@IdWebsite AS VARCHAR) + '  and a.IdListing_web=''''' + @IdListing + ''''''')'
+		
+		SET @SQL = 'Update c
+		SET c.Address1=b.Address,
+		c.Country=b.NameCountryISO3,
+		c.STATE=b.AddrStateAbbr,
+		c.city=b.city,
+		c.Zip=AddrZip from Openquery([$SIREndecaServer$],''SELECT b.Address as Address,b.NameCountryISO3 as NameCountryISO3,b.AddrStateAbbr as AddrStateAbbr,Left(b.AddrCity, CHARINDEX('''':'''', b.AddrCity) - 1) as city,b.AddrZip as AddrZip,a.IdListing_web as   IdListing_web,a.IdWebsite as IdWebsite
+		FROM $SIREndecaDBName$.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK) 
+		INNER JOIN $SIREndecaDBName$.dbo.Endeca_Listings b WITH (NOLOCK)  ON a.IdListing = b.IdListing'') b 
+INNER JOIN LeadRecordAssociation c WITH(NOLOCK) ON b.IdListing_web = c.IdRecord 
+Where c.IdLead='+convert(varchar,@Idlead) +' and  b.Idwebsite =' + CAST(@IdWebsite AS VARCHAR) + '  and ISNULL(c.Address1,'''')='''''
+
 	END
 	ELSE IF @IdAccountGroup = 170
 	BEGIN
-		SET @SQL = 'Select @Address = Address,@NameCountryISO3 = NameCountryISO3,@AddrStateAbbr=AddrStateAbbr,@city=city,@AddrZip=AddrZip from Openquery([10.80.0.126],''SELECT b.Address as Address,b.NameCountryISO3 as NameCountryISO3,b.AddrStateAbbr as AddrStateAbbr,Left(b.AddrCity, CHARINDEX('''':'''', b.AddrCity) - 1) as city,b.AddrZip as AddrZip  FROM RE_CIRE.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK) INNER JOIN 
-		RE_CIRE.dbo.Endeca_Listings b WITH (NOLOCK)  ON a.IdListing = b.IdListing Where a.Idwebsite =' + CAST(@IdWebsite AS VARCHAR) + '  and a.IdListing_web=''''' + @IdListing + ''''''')'
+	
+		SET @SQL = 'Update c
+		SET c.Address1=b.Address,
+		c.Country=b.NameCountryISO3,
+		c.STATE=b.AddrStateAbbr,
+		c.city=b.city,
+		c.Zip=AddrZip from Openquery([$CIREEndecaServer$],''SELECT b.Address as Address,b.NameCountryISO3 as NameCountryISO3,b.AddrStateAbbr as AddrStateAbbr,Left(b.AddrCity, CHARINDEX('''':'''', b.AddrCity) - 1) as city,b.AddrZip as AddrZip,a.IdListing_web as   IdListing_web,a.IdWebsite as IdWebsite
+		FROM $CIREEndecaDBName$.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK) 
+		INNER JOIN $CIREEndecaDBName$.dbo.Endeca_Listings b WITH (NOLOCK)  ON a.IdListing = b.IdListing'') b 
+INNER JOIN LeadRecordAssociation c WITH(NOLOCK) ON b.IdListing_web = c.IdRecord 
+Where c.IdLead='+convert(varchar,@Idlead) +' and  b.Idwebsite =' + CAST(@IdWebsite AS VARCHAR) + '  and ISNULL(c.Address1,'''')='''''
+
 	END
 	ELSE IF @IdAccountGroup = 526
 	BEGIN
-		SET @SQL = 'Select @Address = Address,@NameCountryISO3 = NameCountryISO3,@AddrStateAbbr=AddrStateAbbr,@city=city,@AddrZip=AddrZip from Openquery([10.80.0.166],''SELECT b.Address as Address,b.NameCountryISO3 as NameCountryISO3,b.AddrStateAbbr as AddrStateAbbr,Left(b.AddrCity, CHARINDEX('''':'''', b.AddrCity) - 1) as city,b.AddrZip as AddrZip  FROM RE_Independent_Brokers_G2.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK) INNER JOIN 
-		RE_Independent_Brokers_G2.dbo.Endeca_Listings b WITH (NOLOCK)  ON a.IdListing = b.IdListing Where a.Idwebsite =' + CAST(@IdWebsite AS VARCHAR) + ' and a.IdListing_web=''''' + @IdListing + ''''''')'
+
+			SET @SQL = 'Update c
+		SET c.Address1=b.Address,
+		c.Country=b.NameCountryISO3,
+		c.STATE=b.AddrStateAbbr,
+		c.city=b.city,
+		c.Zip=AddrZip from Openquery([$DEEndecaServer$],''SELECT b.Address as Address,b.NameCountryISO3 as NameCountryISO3,b.AddrStateAbbr as AddrStateAbbr,Left(b.AddrCity, CHARINDEX('''':'''', b.AddrCity) - 1) as city,b.AddrZip as AddrZip,a.IdListing_web as   IdListing_web,a.IdWebsite as IdWebsite
+		FROM $DEEndecaDBName$.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK) 
+		INNER JOIN $DEEndecaDBName$.dbo.Endeca_Listings b WITH (NOLOCK)  ON a.IdListing = b.IdListing'') b 
+INNER JOIN LeadRecordAssociation c WITH(NOLOCK) ON b.IdListing_web = c.IdRecord 
+Where c.IdLead='+convert(varchar,@Idlead) +' and  b.Idwebsite =' + CAST(@IdWebsite AS VARCHAR) + '  and ISNULL(c.Address1,'''')='''''
 	END
 	ELSE IF @IdAccountGroup = 279
 	BEGIN
-		SET @SQL = 'Select @Address = Address,@NameCountryISO3 = NameCountryISO3,@AddrStateAbbr=AddrStateAbbr,@city=city,@AddrZip=AddrZip from Openquery([10.80.0.127],''SELECT b.Address as Address,b.NameCountryISO3 as NameCountryISO3,b.AddrStateAbbr as AddrStateAbbr,Left(b.AddrCity, CHARINDEX('''':'''', b.AddrCity) - 1) as city,b.AddrZip as AddrZip  FROM RE_SIR_IndAffiliates_G1.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK) INNER JOIN 
-		RE_SIR_IndAffiliates_G1.dbo.Endeca_Listings b WITH (NOLOCK)  ON a.IdListing = b.IdListing Where a.Idwebsite =' + CAST(@IdWebsite AS VARCHAR) + '  and a.IdListing_web=''''' + @IdListing + ''''''')'
+		
+				SET @SQL = 'Update c
+		SET c.Address1=b.Address,
+		c.Country=b.NameCountryISO3,
+		c.STATE=b.AddrStateAbbr,
+		c.city=b.city,
+		c.Zip=AddrZip from Openquery([$TTREndecaServer$],''SELECT b.Address as Address,b.NameCountryISO3 as NameCountryISO3,b.AddrStateAbbr as AddrStateAbbr,Left(b.AddrCity, CHARINDEX('''':'''', b.AddrCity) - 1) as city,b.AddrZip as AddrZip,a.IdListing_web as   IdListing_web,a.IdWebsite as IdWebsite
+		FROM $TTREndecaDBName$.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK) 
+		INNER JOIN $TTREndecaDBName$.dbo.Endeca_Listings b WITH (NOLOCK)  ON a.IdListing = b.IdListing'') b 
+INNER JOIN LeadRecordAssociation c WITH(NOLOCK) ON b.IdListing_web = c.IdRecord 
+Where c.IdLead='+convert(varchar,@Idlead) +' and  b.Idwebsite =' + CAST(@IdWebsite AS VARCHAR) + '  and ISNULL(c.Address1,'''')='''''
 	END
 	ELSE
 	BEGIN
-		SET @SQL = 'Select @Address = Address,@NameCountryISO3 = NameCountryISO3,@AddrStateAbbr=AddrStateAbbr,@city=city,@AddrZip=AddrZip from Openquery([10.80.0.126],''SELECT b.Address as Address,b.NameCountryISO3 as NameCountryISO3,b.AddrStateAbbr as AddrStateAbbr,Left(b.AddrCity, CHARINDEX('''':'''', b.AddrCity) - 1) as city,b.AddrZip as AddrZip  FROM RE_Independent_Brokers.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK) INNER JOIN 
-		RE_Independent_Brokers.dbo.Endeca_Listings b WITH (NOLOCK)  ON a.IdListing = b.IdListing Where a.Idwebsite =' + CAST(@IdWebsite AS VARCHAR) + '  and a.IdListing_web=''''' + @IdListing + ''''''')'
+		
+		SET @SQL = 'Update c
+		SET c.Address1=b.Address,
+		c.Country=b.NameCountryISO3,
+		c.STATE=b.AddrStateAbbr,
+		c.city=b.city,
+		c.Zip=AddrZip from Openquery([$IBEndecaServer$],''SELECT b.Address as Address,b.NameCountryISO3 as NameCountryISO3,b.AddrStateAbbr as AddrStateAbbr,Left(b.AddrCity, CHARINDEX('''':'''', b.AddrCity) - 1) as city,b.AddrZip as AddrZip,a.IdListing_web as   IdListing_web,a.IdWebsite as IdWebsite
+		FROM $IBEndecaDBName$.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK) 
+		INNER JOIN $IBEndecaDBName$.dbo.Endeca_Listings b WITH (NOLOCK)  ON a.IdListing = b.IdListing'') b 
+INNER JOIN LeadRecordAssociation c WITH(NOLOCK) ON b.IdListing_web = c.IdRecord 
+Where c.IdLead='+convert(varchar,@Idlead) +' and  b.Idwebsite =' + CAST(@IdWebsite AS VARCHAR) + '  and ISNULL(c.Address1,'''')='''''
+
+
+
 	END
 
-	SET @PARAMDEFINITION = N'@Address varchar(200) OUTPUT,@NameCountryISO3 varchar(200) OUTPUT,@AddrStateAbbr varchar(200) OUTPUT,@city varchar(200) OUTPUT,@AddrZip varchar(200) OUTPUT';
+	Execute SP_EXECUTESQL  @SQL
 
-	EXECUTE SP_EXECUTESQL @SQL
-		,@PARAMDEFINITION
-		,@Address = @Address OUTPUT
-		,@NameCountryISO3 = @NameCountryISO3 OUTPUT
-		,@AddrStateAbbr = @AddrStateAbbr OUTPUT
-		,@city = @city OUTPUT
-		,@AddrZip = @AddrZip OUTPUT
-
-	UPDATE LeadRecordAssociation
-	SET Address1 = @Address
-		,Country = @NameCountryISO3
-		,STATE = @AddrStateAbbr
-		,City = @city
-		,Zip = @AddrZip
-	WHERE Idlead = @Idlead
 END
+
 GO
 
 GRANT EXEC

@@ -27,7 +27,7 @@ BEGIN
 	-- Account Group
 	------------------------------------------------------------------------------------------------------------------------------
 	BEGIN TRY
-		BEGIN TRANSACTION
+		BEGIN TRAN
 
 		INSERT INTO CRM_Listings.dbo.Refresh_Log (Message)
 		VALUES ('usp_Cache_RefreshAccount - Account Group Refresh Started')
@@ -61,11 +61,11 @@ BEGIN
 		INSERT INTO CRM_Listings.dbo.Refresh_Log (Message)
 		VALUES ('usp_Cache_RefreshAccount - Account Group Refresh Completed')
 
-		COMMIT TRANSACTION
+		COMMIT TRAN
 	END TRY
 
 	BEGIN CATCH
-		ROLLBACK TRANSACTION
+		ROLLBACK TRAN
 
 		RETURN
 	END CATCH
@@ -74,7 +74,7 @@ BEGIN
 	-- Website Links
 	------------------------------------------------------------------------------------------------------------------------------
 	BEGIN TRY
-		BEGIN TRANSACTION
+		BEGIN TRAN
 
 		INSERT INTO CRM_Listings.dbo.Refresh_Log (Message)
 		VALUES ('usp_Cache_RefreshAccount - Website Links Refresh Started')
@@ -98,11 +98,11 @@ BEGIN
 		INSERT INTO CRM_Listings.dbo.Refresh_Log (Message)
 		VALUES ('usp_Cache_RefreshAccount - Website Links Refresh Completed')
 
-		COMMIT TRANSACTION
+		COMMIT TRAN
 	END TRY
 
 	BEGIN CATCH
-		ROLLBACK TRANSACTION
+		ROLLBACK TRAN
 
 		RETURN
 	END CATCH
@@ -111,7 +111,7 @@ BEGIN
 	-- Accounts LocationInfo
 	------------------------------------------------------------------------------------------------------------------------------
 	BEGIN TRY
-		BEGIN TRANSACTION
+		BEGIN TRAN
 
 		INSERT INTO CRM_Listings.dbo.Refresh_Log (Message)
 		VALUES ('usp_Cache_RefreshAccount - Accounts LocationInfo Refresh Started')
@@ -189,11 +189,11 @@ BEGIN
 		INSERT INTO CRM_Listings.dbo.Refresh_Log (Message)
 		VALUES ('usp_Cache_RefreshAccount - Accounts LocationInfo Refresh Completed')
 
-		COMMIT TRANSACTION
+		COMMIT TRAN
 	END TRY
 
 	BEGIN CATCH
-		ROLLBACK TRANSACTION
+		ROLLBACK TRAN
 
 		RETURN
 	END CATCH
@@ -202,7 +202,7 @@ BEGIN
 	-- Accounts
 	------------------------------------------------------------------------------------------------------------------------------
 	BEGIN TRY
-		BEGIN TRANSACTION
+		BEGIN TRAN
 
 		/*
 			Cache_ParentAccounts Field Definitions:
@@ -393,11 +393,6 @@ BEGIN
 		FROM Cache_ParentAccounts_Process a WITH (ROWLOCK)
 		LEFT JOIN Configuration_WebsitePrimaryAccount b ON a.IdWebsite = b.IdWebsite
 
-		-- DE IdWebsite Update
-		UPDATE Cache_ParentAccounts_Process
-		SET IdWebsite = 526
-		WHERE IdAccountGroup = 526
-
 		--Get Primary Website URL
 		UPDATE a
 		SET WebsiteURL = b.WebsiteUrl
@@ -425,6 +420,13 @@ BEGIN
 
 		SET WebsiteURL = 'www.warburgrealty.com?'
 		WHERE IdWebsite = 533
+
+		--Override Website URL for DE
+		UPDATE Cache_ParentAccounts_Process
+		WITH (ROWLOCK)
+
+		SET WebsiteURL = 'www.elliman.com'
+		WHERE IdAccountGroup = 526
 
 		-----Dreyfus IdAccount, Idwebsite update
 		--update dbo.Cache_ParentAccounts WITH(ROWLOCK)
@@ -515,7 +517,7 @@ BEGIN
 			,PrimaryContactPhone2
 			,WebsiteName
 			)
-		SELECT TOP 7 IdAccountGroup
+		SELECT TOP 9 IdAccountGroup
 			,0
 			,--override for virtual account
 			IdParentAccount
@@ -563,7 +565,6 @@ BEGIN
 		WHERE a.IdAccountGroup = b.IdAccountGroup
 			AND a.IdAccount = b.IdAccount
 
-		--update Cache_ParentAccounts set idwebsite=398,idaccountprimary=3001 where IdAccount=4381 
 		INSERT INTO CRM_Listings.dbo.Refresh_Log (Message)
 		VALUES ('usp_Cache_RefreshAccount - Virtual Account Setup Completed')
 
@@ -677,13 +678,6 @@ BEGIN
 				,106
 				)
 
-		---DAMIANOS SIR - Update the default From email address
-		UPDATE Cache_ParentAccounts_Process
-		WITH (ROWLOCK)
-
-		SET PrimaryContactEmail = 'info@sirbahamas.com'
-		WHERE IdWebsite = 198
-
 		UPDATE Cache_ParentAccounts_Process
 		SET PrimaryContactEmail = 'broker@guamhome.com'
 			,PrimaryContactPhone1 = '671 649 4361'
@@ -787,21 +781,68 @@ BEGIN
 			AND CP.IdAccountGroup = D.IdAccountGroup
 			AND CP.IdAccount = D.IdAccount
 
-		UPDATE Cache_ParentAccounts
-		SET IdWebsite = 526
-			,IdAccountPrimary = 537
-			,IdParentAccount = 1
-			,IdParentAccountTop = 1
-		WHERE IdAccountGroup = 526
-			AND IdAccount IN (
-				564
-				,643
-				,704
-				)
-
+		--UPDATE Cache_ParentAccounts
+		--SET IdWebsite = 526
+		--	,IdAccountPrimary = 537
+		--	,IdParentAccount = 1
+		--	,IdParentAccountTop = 1
+		--WHERE IdAccountGroup = 526
+		--	AND IdAccount IN (
+		--		564
+		--		,643
+		--		,704
+		--		)
 		UPDATE Cache_ParentAccounts
 		SET PrimaryContactEmail = 'info@saunders.com'
 		WHERE IdWebsite = 524
+
+		TRUNCATE TABLE Admin_Internal_AccountWebsiteLink
+
+		INSERT INTO Admin_Internal_AccountWebsiteLink
+		SELECT *
+		FROM [10.80.0.124].[RE_Independent_Brokers_G2].dbo.Admin_Internal_AccountWebsiteLink
+
+		UPDATE a
+		SET a.AccountHierarchy = STUFF((
+					SELECT '/' + CAST(IdAccount AS VARCHAR)
+					FROM dbo.[udfEndeca_GetParentAccounts](a.IdAccountGroup, a.IdAccount)
+					ORDER BY [LEVEL] DESC
+					FOR XML PATH('')
+					), 1, 1, '') 
+		FROM Cache_ParentAccounts a
+
+		UPDATE Cache_ParentAccounts
+		SET ClientIdWebSite = IdWebSite
+
+		UPDATE Cache_ParentAccounts
+		SET IdWebsite = 170
+		WHERE IdWebSite IN (
+				170
+				,600
+				,607
+				)
+
+		UPDATE Cache_ParentAccounts
+		SET IdWebsite = 526,ClientIdWebSite=526
+		WHERE IdAccountGroup = 526
+
+		TRUNCATE TABLE Cache_Websites_AccountHierarchy
+
+		INSERT INTO Cache_Websites_AccountHierarchy (
+			IdWebsite
+			,AccountHierarchy
+			)
+		SELECT b.IdWebSite
+			,b.AccountHierarchy
+		FROM vw_Admin_AccountWebsiteLink a
+		INNER JOIN Cache_ParentAccounts b ON a.IdWebSite = b.IdWebsite
+			AND a.IdAccount = b.IdAccount
+
+		UPDATE CP
+		SET CP.AccountHierarchy = CW.AccountHierarchy
+		FROM Cache_ParentAccounts CP
+		INNER JOIN Cache_Websites_AccountHierarchy CW ON CP.IdWebsite = CW.IdWebsite
+		WHERE CP.AccountHierarchy IS NULL
 
 		INSERT INTO CRM_Listings.dbo.Refresh_Log (Message)
 		VALUES ('usp_Cache_RefreshAccount - Delta Process Completed')
@@ -875,11 +916,11 @@ BEGIN
 		INSERT INTO CRM_Listings.dbo.Refresh_Log (Message)
 		VALUES ('usp_Cache_RefreshAccount - Email Process Completed')
 
-		COMMIT TRANSACTION
+		COMMIT TRAN
 	END TRY
 
 	BEGIN CATCH
-		ROLLBACK TRANSACTION
+		ROLLBACK TRAN
 
 		RETURN
 	END CATCH
@@ -893,7 +934,7 @@ BEGIN
 	IF dbo.udf_CRM_GetEnvironmentVariable('CRMEnvironment') = 'Production'
 	BEGIN
 		BEGIN TRY
-			BEGIN TRANSACTION
+			BEGIN TRAN
 
 			TRUNCATE TABLE dbo.Cache_PipelineInfo
 
@@ -975,16 +1016,16 @@ BEGIN
 			INSERT INTO CRM_Listings.dbo.Refresh_Log (Message)
 			VALUES ('usp_Cache_RefreshAccount - Pipeline Info Refresh Started')
 
-			COMMIT TRANSACTION
+			COMMIT TRAN
 		END TRY
 
 		BEGIN CATCH
-			ROLLBACK TRANSACTION
+			ROLLBACK TRAN
 
 			RETURN
 		END CATCH
 	END
-
+	
 	INSERT INTO CRM_Listings.dbo.Refresh_Log (Message)
 	VALUES ('usp_Cache_RefreshAccount - SP Execution Completed')
 
@@ -992,9 +1033,9 @@ BEGIN
 	FROM CRM_Listings.dbo.Refresh_Log
 	WHERE DATEDIFF(dd, LogDateTime, GETDATE()) > 30
 END
+
 GO
 
 GRANT EXEC
 	ON [dbo].usp_Cache_RefreshAccount
 	TO [crm]
-GO

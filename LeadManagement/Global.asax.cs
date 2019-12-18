@@ -12,6 +12,7 @@ using Gabriels.CRM.ModuleContainer;
 using log4net;
 using log4net.Config;
 using LeadManagement;
+using System.Net;
 
 // ReSharper disable once CheckNamespace
 namespace Gabriels.CRM.LeadManagement
@@ -38,7 +39,6 @@ namespace Gabriels.CRM.LeadManagement
 			LeadManagementHelper.FileServiceUrl = HttpContext.Current.IsDebuggingEnabled ? "http://localhost:9411" : LeadManagementHelper.GetEnvironmentVariable("FileServiceUrl");
 			LeadManagementHelper.ChartingServiceUrl = LeadManagementHelper.GetEnvironmentVariable("ChartingServiceUrl");
 			LeadManagementHelper.EmailServiceUrl = LeadManagementHelper.GetEnvironmentVariable("EmailServiceUrl");
-			LeadManagementHelper.XcelerateConnectUrl = LeadManagementHelper.GetEnvironmentVariable("XcelerateConnectUrl");
 			LeadManagementHelper.AdminV4SSOUrl = LeadManagementHelper.GetEnvironmentVariable("AdminV4SSOUrl");
 			LeadManagementHelper.IsDebugEnabled = HttpContext.Current.IsDebuggingEnabled;
 
@@ -60,7 +60,11 @@ namespace Gabriels.CRM.LeadManagement
 				ExceptionLogger.LogException(new CRMException("Office365SyncConfiguration Deserialization error", ex));
 			}
 
+
 			Container.Initialize(new List<Module> { new PresentationModule() });
+
+			//enable TLS support
+			ServicePointManager.SecurityProtocol = SecurityProtocolType.Ssl3 | SecurityProtocolType.Tls | SecurityProtocolType.Tls11 | SecurityProtocolType.Tls12;
 		}
 
 		void Application_End(object sender, EventArgs e)

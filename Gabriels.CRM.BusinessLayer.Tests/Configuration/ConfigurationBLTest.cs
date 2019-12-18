@@ -11,6 +11,10 @@ using Moq;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
+using Gabriels.CRM.Common.ContextDataProvider;
+using Gabriels.CRM.Common.Serialization;
+using Gabriels.CRM.BusinessLayer.Entities.Configuration;
+using System.Linq;
 
 namespace Gabriels.CRM.BusinessLayer.Tests.Configuration
 {
@@ -21,7 +25,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Configuration
 		private const string DisabledConfigurationKey = "disabled";
 		private const string LeadType = "leadType";
 		private const string LeadFlag = "leadFlag";
-		private const string LeadStatus = "leadStatus";
+		private const string ContactStatus = "contactStatus";
 		private const string Templates = "templates";
 		private const string Views = "views";
 
@@ -116,7 +120,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Configuration
 			//Assert
 			Assert.True(configurationBL.ExistsKeyInConfiguration(LeadType, result)
 				&& configurationBL.ExistsKeyInConfiguration(LeadFlag, result)
-				&& configurationBL.ExistsKeyInConfiguration(LeadStatus, result)
+				&& configurationBL.ExistsKeyInConfiguration(ContactStatus, result)
 				&& configurationBL.ExistsKeyInConfiguration(Templates, result)
 				&& configurationBL.ExistsKeyInConfiguration(Views, result));
 		}
@@ -318,16 +322,16 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Configuration
 		}
 
 		[Test]
-		public void Test_GetLeadStatusesAsync()
+		public void Test_GetContactStatusesAsync()
 		{
 			//Arrange
 			var configurationDAL = new Mock<IConfigurationDAL>();
 			var configurationBL = new ConfigurationBL(configurationDAL.Object);
 
-			configurationDAL.Setup(dal => dal.GetLeadStatusesAsync(It.IsAny<int>(), It.IsAny<int>())).Returns(Task.FromResult<IEnumerable<LeadStatusInfo>>(new List<LeadStatusInfo>()));
+			configurationDAL.Setup(dal => dal.GetContactStatusesAsync(It.IsAny<int>())).Returns(Task.FromResult<IEnumerable<ContactStatusInfo>>(new List<ContactStatusInfo>()));
 
 			//Act
-			var result = configurationBL.GetLeadStatusesAsync();
+			var result = configurationBL.GetContactStatusesAsync();
 
 			//Assert
 			Assert.IsNotNull(result);
@@ -416,6 +420,317 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Configuration
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
 			//Act
 			var result = configurationBL.GetPropertyDescriptionTypesAsync();
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
+		[Test]
+		public async Task Test_GetWidgetsStatsConfigurationAsync()
+		{
+			//Arrange
+			var configurationDAL = new Mock<IConfigurationDAL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+
+			var configurationBL = new ConfigurationBL(applicationUserProvider.Object, configurationDAL.Object);
+
+			configurationDAL.Setup(dal => dal.GetWidgetsStatsConfigurationByIdWebsiteAsync(It.IsAny<int>())).Returns(Task.FromResult<WidgetConfigurationInfo>(new WidgetConfigurationInfo()));
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
+
+			//Act
+			var result = await configurationBL.GetWidgetsStatsConfigurationAsync(It.IsAny<int>());
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
+		
+		[Test]
+		public async Task Test_GetDashboardWidgetsConfigurationAsync_WhenNoRecord_Returns_Null()
+		{
+			//Arrange
+			var configurationDAL = new Mock<IConfigurationDAL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			var authorizationManager = new Mock<IAuthorizationManager>();
+			var jsSerializer = new Mock<IJSSerializer>();
+						
+			configurationDAL.Setup(dal => dal.GetDashboardWidgetsConfigurationAsyncByIdWebsiteAsync(It.IsAny<int>())).Returns(() => Task.FromResult<DashboardWidgetsConfigurationInfo>(null));
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
+			
+			var configurationBL = new ConfigurationBL(applicationUserProvider.Object, configurationDAL.Object, jsSerializer.Object, authorizationManager.Object);
+
+			//Act
+			var result = await configurationBL.GetDashboardWidgetsConfigurationAsync(It.IsAny<int>());
+
+			//Assert
+			Assert.IsNull(result);
+		}
+
+		[Test]
+		public async Task Test_GetDashboardWidgetsConfigurationAsync_WhenEmptyOrNullConfiguration_Returns_Null()
+		{
+			//Arrange
+			var configurationDAL = new Mock<IConfigurationDAL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			var authorizationManager = new Mock<IAuthorizationManager>();
+			var jsSerializer = new Mock<IJSSerializer>();			
+			
+			configurationDAL.Setup(dal => dal.GetDashboardWidgetsConfigurationAsyncByIdWebsiteAsync(It.IsAny<int>())).Returns(() => Task.FromResult(new DashboardWidgetsConfigurationInfo()));
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
+			
+			var configurationBL = new ConfigurationBL(applicationUserProvider.Object, configurationDAL.Object, jsSerializer.Object, authorizationManager.Object);
+
+			//Act
+			var result = await configurationBL.GetDashboardWidgetsConfigurationAsync(It.IsAny<int>());
+
+			//Assert
+			Assert.IsNull(result);
+		}
+
+		[Test]
+		public async Task Test_GetDashboardWidgetsConfigurationAsync_Widgets_Should_Be_Removed_When_Permission_Missing()
+		{
+			//Arrange
+			var configurationDAL = new Mock<IConfigurationDAL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			var authorizationManager = new Mock<IAuthorizationManager>();
+			var jsSerializer = new Mock<IJSSerializer>();
+			
+
+			configurationDAL.Setup(dal => dal.GetDashboardWidgetsConfigurationAsyncByIdWebsiteAsync(It.IsAny<int>())).Returns(() => Task.FromResult(new DashboardWidgetsConfigurationInfo { Configuration = "test" }));
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
+			
+			authorizationManager.Setup(manager => manager.IsUserAuthorized(It.IsAny<IEnumerable<string>>(), It.IsAny<int>())).Returns(false);
+			jsSerializer.Setup(serializer => serializer.Deserialize<Entities.Configuration.DashboardWidgetsConfiguration>(It.IsAny<string>()))
+				.Returns(new Entities.Configuration.DashboardWidgetsConfiguration
+				{
+					Widgets = new[]
+					{
+						new Entities.Configuration.DashboardWidgetConfig
+						{
+							Permissions = new string[]{ "somepermissions" }
+						}						
+
+					}
+					
+
+				});
+						
+
+			var configurationBL = new ConfigurationBL(applicationUserProvider.Object, configurationDAL.Object, jsSerializer.Object, authorizationManager.Object);
+
+			//Act
+			var result = await configurationBL.GetDashboardWidgetsConfigurationAsync(It.IsAny<int>());
+
+			//Assert
+			Assert.IsEmpty(result.Widgets);			
+		}
+
+		
+		[Test]
+		public void Test_GetLeadSummaryConfigurationAsync()
+		{
+			//Arrange
+			var configurationDAL = new Mock<IConfigurationDAL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+
+			var configurationBL = new ConfigurationBL(applicationUserProvider.Object, configurationDAL.Object);
+
+			configurationDAL.Setup(dal => dal.GetLeadSummaryWidgetConfigurationAsync(It.IsAny<int>())).Returns(Task.FromResult<WidgetConfigurationInfo>(new WidgetConfigurationInfo()));
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
+
+			//Act
+			var result = configurationBL.GetLeadSummaryWidgetConfigurationAsync(It.IsAny<int>());
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
+		[Test]
+		public void Test_GetDuplicatedContactsWidgetConfigurationAsync()
+		{
+			//Arrange
+			var configurationDAL = new Mock<IConfigurationDAL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+
+			var configurationBL = new ConfigurationBL(applicationUserProvider.Object, configurationDAL.Object);
+
+			configurationDAL.Setup(dal => dal.GetDuplicatedContactsWidgetConfigurationAsync(It.IsAny<int>())).Returns(Task.FromResult<WidgetConfigurationInfo>(new WidgetConfigurationInfo()));
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
+
+			//Act
+			var result = configurationBL.GetDuplicatedContactsWidgetConfigurationAsync(It.IsAny<int>());
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
+		[Test]
+		public void Test_GetDuplicatedContactsNotificationWidgetConfigurationAsync()
+		{
+			//Arrange
+			var configurationDAL = new Mock<IConfigurationDAL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+
+			var configurationBL = new ConfigurationBL(applicationUserProvider.Object, configurationDAL.Object);
+
+			configurationDAL.Setup(dal => dal.GetDuplicatedContactsNotificationWidgetConfigurationAsync(It.IsAny<int>())).Returns(Task.FromResult<WidgetConfigurationInfo>(new WidgetConfigurationInfo()));
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
+
+			//Act
+			var result = configurationBL.GetDuplicatedContactsNotificationWidgetConfigurationAsync(It.IsAny<int>());
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
+		[Test]
+		public void Test_GetRecentInquiriesWidgetConfigurationAsync()
+		{
+			//Arrange
+			var configurationDAL = new Mock<IConfigurationDAL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+
+			var configurationBL = new ConfigurationBL(applicationUserProvider.Object, configurationDAL.Object);
+
+			configurationDAL.Setup(dal => dal.GetRecentInquiriesWidgetConfigurationAsync(It.IsAny<int>())).Returns(Task.FromResult<WidgetConfigurationInfo>(new WidgetConfigurationInfo()));
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
+
+			//Act
+			var result = configurationBL.GetRecentInquiriesWidgetConfigurationAsync(It.IsAny<int>());
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
+		[Test]
+		public void Test_GetSalesPipelineWidgetConfigurationAsync()
+		{
+			//Arrange
+			var configurationDAL = new Mock<IConfigurationDAL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+
+			var configurationBL = new ConfigurationBL(applicationUserProvider.Object, configurationDAL.Object);
+
+			configurationDAL.Setup(dal => dal.GetSalesPipelineWidgetConfigurationAsync(It.IsAny<int>())).Returns(Task.FromResult<WidgetConfigurationInfo>(new WidgetConfigurationInfo()));
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
+
+			//Act
+			var result = configurationBL.GetSalesPipelineWidgetConfigurationAsync(It.IsAny<int>());
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
+		[Test]
+		public void Test_GetCalendarEventsWidgetConfigurationAsync()
+		{
+			//Arrange
+			var configurationDAL = new Mock<IConfigurationDAL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+
+			var configurationBL = new ConfigurationBL(applicationUserProvider.Object, configurationDAL.Object);
+
+			configurationDAL.Setup(dal => dal.GetCalendarEventsWidgetConfigurationAsync(It.IsAny<int>())).Returns(Task.FromResult<WidgetConfigurationInfo>(new WidgetConfigurationInfo()));
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
+
+			//Act
+			var result = configurationBL.GetCalendarEventsWidgetConfigurationAsync(It.IsAny<int>());
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
+		[Test]
+		public void Test_GetNewListingsWidgetConfigurationAsync()
+		{
+			//Arrange
+			var configurationDAL = new Mock<IConfigurationDAL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+
+			var configurationBL = new ConfigurationBL(applicationUserProvider.Object, configurationDAL.Object);
+
+			configurationDAL.Setup(dal => dal.GetNewListingsWidgetConfigurationAsync(It.IsAny<int>())).Returns(Task.FromResult<WidgetConfigurationInfo>(new WidgetConfigurationInfo()));
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
+
+			//Act
+			var result = configurationBL.GetNewListingsWidgetConfigurationAsync(It.IsAny<int>());
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
+		[Test]
+		public void Test_GetMarketPulseWidgetConfigurationAsync()
+		{
+			//Arrange
+			var configurationDAL = new Mock<IConfigurationDAL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+
+			var configurationBL = new ConfigurationBL(applicationUserProvider.Object, configurationDAL.Object);
+
+			configurationDAL.Setup(dal => dal.GetMarketPulseWidgetConfigurationAsync(It.IsAny<int>())).Returns(Task.FromResult<WidgetConfigurationInfo>(new WidgetConfigurationInfo()));
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
+
+			//Act
+			var result = configurationBL.GetMarketPulseWidgetConfigurationAsync(It.IsAny<int>());
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
+		[Test]
+		public void Test_GetNewsWidgetConfigurationAsync()
+		{
+			//Arrange
+			var configurationDAL = new Mock<IConfigurationDAL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+
+			var configurationBL = new ConfigurationBL(applicationUserProvider.Object, configurationDAL.Object);
+
+			configurationDAL.Setup(dal => dal.GetNewsWidgetConfigurationAsync(It.IsAny<int>())).Returns(Task.FromResult<WidgetConfigurationInfo>(new WidgetConfigurationInfo()));
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
+
+			//Act
+			var result = configurationBL.GetNewsWidgetConfigurationAsync(It.IsAny<int>());
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
+		[Test]
+		public void Test_GetValidatorConfigurationAsync()
+		{
+			//Arrange
+			var configurationDAL = new Mock<IConfigurationDAL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+
+			configurationDAL.Setup(dal => dal.GetValidatorConfigurationAsync(It.IsAny<int>())).Returns(Task.FromResult<ValidatorConfigurationInfo>(new ValidatorConfigurationInfo()));
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
+
+			var configurationBL = new ConfigurationBL(applicationUserProvider.Object, configurationDAL.Object);
+
+			//Act
+			var result = configurationBL.GetValidatorConfigurationAsync(It.IsAny<int>());
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
+		[Test]
+		public void Test_GetDocusignConfigurationAsync()
+		{
+			//Arrange
+			var configurationDAL = new Mock<IConfigurationDAL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+
+			configurationDAL.Setup(dal => dal.GetDocuSignConfigurationAsync(It.IsAny<int>())).Returns(Task.FromResult<DocuSignConfigurationInfo>(new DocuSignConfigurationInfo()));
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
+
+			var configurationBL = new ConfigurationBL(applicationUserProvider.Object, configurationDAL.Object);
+
+			//Act
+			var result = configurationBL.GetDocuSignConfigurationAsync(It.IsAny<int>());
 
 			//Assert
 			Assert.IsNotNull(result);

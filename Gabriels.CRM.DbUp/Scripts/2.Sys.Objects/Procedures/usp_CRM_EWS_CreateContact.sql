@@ -8,8 +8,8 @@ IF OBJECT_ID('usp_CRM_EWS_CreateContact') IS NOT NULL
 	DROP PROCEDURE usp_CRM_EWS_CreateContact
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_EWS_CreateContact] @IdContactGroup INT
-	,@IdAgent VARCHAR(50)
+CREATE PROCEDURE [dbo].[usp_CRM_EWS_CreateContact]
+	@IdAgent VARCHAR(50)
 	,@IdAccount INT
 	,@IdAccountGroup INT
 	,@IdAppUser INT
@@ -30,8 +30,19 @@ BEGIN
 			,@IdContactType INT
 			,@IdWebsite INT
 			,@IdLead INT
+			,@FirstName VARCHAR(200)
+			,@LastName VARCHAR(200)
+			,@AccountHierarchy NVARCHAR(255)
+			
+			
+		SELECT @IdWebsite = IdWebsite
+			,@AccountHierarchy = AccountHierarchy
+			FROM Cache_ParentAccounts WITH (NOLOCK)
+			WHERE IdAccountGroup = @IdAccountGroup
+				AND IdAccount = @IdAccount
 
 		SET @IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
+		
 
 		CREATE TABLE #Email (
 			IdEmail INT Identity(1, 1)
@@ -49,12 +60,19 @@ BEGIN
 		FROM #Email
 		WHERE IdEmail = 1
 
+		IF ISNULL(@Name,'')<>''
+		Begin
+		SET @FirstName = LTRIM(RTRIM(left(@Name, len(@Name)-CHARINDEX(' ', REVERSE(@Name))))) 
+		SET @LastName = LTRIM(RTRIM(substring(@Name, len(@Name)-CHARINDEX(' ', REVERSE(@Name))+2, len(@Name))))
+		End
+
 		SELECT @IdContact = a.IdContact
 		FROM dbo.Contact a WITH (NOLOCK)
 		INNER JOIN ContactEmails b WITH (NOLOCK) ON a.IdContact = b.IdContact
 			AND b.[Primary] = 1
 		WHERE ISNULL(b.Email, '') = ISNULL(@EmailCheck, '')
-			AND ISNULL(NAME, '') = ISNULL(@Name, '')
+			AND ISNULL(a.FirstName, '') = ISNULL(@FirstName, '')
+			AND ISNULL(a.LastName, '') = ISNULL(@LastName, '')
 			AND IdAccount = @IdAccount
 			AND IdAccountGroup = @IdAccountGroup
 			AND ISNULL(IdAgent, '') = ISNULL(@IdAgent, '')
@@ -63,28 +81,32 @@ BEGIN
 		IF @IdContact IS NULL
 		BEGIN
 			INSERT INTO dbo.Contact (
-				IdContactGroup
-				,IdAgent
+				IdAgent
 				,IdAccount
 				,IdAccountGroup
-				,NAME
+				,FirstName
+				,LastName
 				,DateCreated
 				,Active
 				,DateModified
 				,SubscribedToEmails
+				,IdContactStatus
+				,AccountHierarchy
 				)
 			VALUES (
-				@IdContactGroup
-				,ISNULL(@IdAgent, '')
+				ISNULL(@IdAgent, '')
 				,@IdAccount
 				,@IdAccountGroup
-				,ISNULL(@Name, '')
+				,ISNULL(@FirstName, '')
+				,ISNULL(@LastName, '')
 				,GETDATE()
 				,-- DateCreated - datetime
 				1
 				,-- Active - char(1)
 				@DateModified
 				,1
+				,10
+				,@AccountHierarchy
 				)
 
 			SET @IdContact = SCOPE_IDENTITY()
@@ -123,16 +145,10 @@ BEGIN
 			FROM Contact_ContactTypes WITH (NOLOCK)
 			WHERE NAME = 'Residential Buyer'
 
-			SELECT @IdWebsite = IdWebsite
-			FROM Cache_ParentAccounts WITH (NOLOCK)
-			WHERE IdAccountGroup = @IdAccountGroup
-				AND IdAccount = @IdAccount
-
 			INSERT INTO dbo.Lead (
 				IdWebsite
 				,IdContact
-				,IdUser
-				,IdLeadStatus
+				,IdUser				
 				,IdLeadType
 				,LeadFlag
 				)
@@ -141,9 +157,7 @@ BEGIN
 				,-- IdWebsite - int
 				@IdContact
 				,0
-				,-- IdUser - int
-				10
-				,-- New Lead
+				,-- IdUser - int				
 				10
 				,-- Web Lead
 				''
@@ -219,6 +233,7 @@ BEGIN
 				);
 	END CATCH
 END
+
 GO
 
 GRANT EXEC

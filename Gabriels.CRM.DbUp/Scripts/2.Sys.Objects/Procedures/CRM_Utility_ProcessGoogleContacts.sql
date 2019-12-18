@@ -20,13 +20,15 @@ BEGIN
 		,@TempDateModified DATETIME
 		,@TempEmail VARCHAR(200)
 		,@TempPhone VARCHAR(100)
-		,@TempName VARCHAR(100)
+		,@TempFirstName VARCHAR(100)
+		,@TempLastName VARCHAR(100)
 		,@TempIdContact INT
 		,@IdAgent VARCHAR(50)
 		,@IdAccount INT
 		,@IdAccountGroup INT
 		,@IdContact INT = 0
 		,@DateModified DATETIME
+		,@IdDefaultTag INT
 
 	SET NOCOUNT ON;
 
@@ -79,7 +81,8 @@ BEGIN
 				,@TempDateModified = DateModified
 				,@TempEmail = Email
 				,@TempPhone = Phone
-				,@TempName = NAME
+				,@TempFirstName = left(Name, len(Name)-CHARINDEX(' ', REVERSE(Name))) 
+				,@TempLastName = substring(Name, len(Name)-CHARINDEX(' ', REVERSE(Name))+1, len(Name))
 				,@TempIdContact = IdContact
 			FROM #SyncGoogleContacts
 			WHERE IdNo = @MinId
@@ -142,7 +145,8 @@ BEGIN
 					AND @TempDateModified > @DateModified
 				BEGIN
 					UPDATE Contact
-					SET NAME = @TempName
+					SET FirstName = @TempFirstName,
+						LastName = @TempLastName
 						,DateModified = ISNULL(@TempDateModified, GetDate())
 					WHERE IdContact = @IdContact
 
@@ -158,7 +162,7 @@ BEGIN
 
 					UPDATE Contact_ExternalSync
 					SET ExternalSyncId = ISNULL(@TempExternalSyncId, ExternalSyncId)
-					WHERE IdContact = @IdContact AND SyncProviderType = 2
+					WHERE IdContact = @IdContact
 
 					INSERT INTO ContactChangeLogs (
 						IdContact
@@ -176,27 +180,49 @@ BEGIN
 				ELSE
 				BEGIN
 					INSERT INTO dbo.Contact (
-						IdContactGroup
-						,IdAgent
+						IdAgent
 						,IdAccount
 						,IdAccountGroup
-						,NAME
+						,FirstName
+						,LastName
 						,DateCreated
 						,DateModified
 						,Active
 						)
 					VALUES (
-						0
-						,@IdAgent
+						@IdAgent
 						,@IdAccount
 						,@IdAccountGroup
-						,@TempName
+						,@TempFirstName
+						,@TempLastName
 						,@TempDateModified
 						,@TempDateModified
 						,1
 						)
 
 					SET @IdContact = SCOPE_IDENTITY()
+
+					SELECT @IdDefaultTag = IdTag
+					FROM Configuration_Tags
+					WHERE IdAccountGroup = @IdAccountGroup
+						AND (
+							IdAccount = @IdAccount
+							OR IdAccount = 0
+							)
+						AND Name = 'Default'
+						AND IsCompany = 1
+
+					IF @IdDefaultTag > 0
+						INSERT INTO dbo.ContactTag (
+							IdContact
+							,Idtag
+							,Active
+							)
+						VALUES (
+							@IdContact
+							,ISNULL(@IdDefaultTag, '')
+							,1
+							)
 
 					INSERT INTO ContactPhones (
 						Idcontact
@@ -267,8 +293,10 @@ BEGIN
 		SELECT - 1 AS Result;
 	END CATCH
 END
+
 GO
 
 GRANT EXEC
 	ON [dbo].CRM_Utility_ProcessGoogleContacts
 	TO [crm]
+

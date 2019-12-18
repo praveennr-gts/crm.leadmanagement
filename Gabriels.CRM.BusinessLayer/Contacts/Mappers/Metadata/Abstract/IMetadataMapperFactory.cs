@@ -8,7 +8,7 @@
 		IContactPurchaseTypeMetadataMapper ContactPurchaseTypeMetadataMapper { get; set; }
 		IContactRelationshipTypeMetadataMapper ContactRelationshipTypeMetadataMapper { get; set; }
 		IContactTypeMetadataMapper ContactTypeMetadataMapper { get; set; }
-		ILeadStatusMetadataMapper LeadStatusMetadataMapper { get; set; }
+		IContactStatusMetadataMapper ContactStatusMetadataMapper { get; set; }
 		ILifestyleMetadataMapper LifestyleMetadataMapper { get; set; }
 		IPropertyDescriptionTypeMetadataMapper PropertyDescriptionTypeMetadataMapper { get; set; }
 		IPropertyTypeMetadataMapper PropertyTypeMetadataMapper { get; set; }

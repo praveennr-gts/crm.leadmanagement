@@ -1,6 +1,6 @@
-﻿using System.Collections.Generic;
-using Nest;
+﻿using Nest;
 using Newtonsoft.Json;
+using System.Collections.Generic;
 
 namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 {
@@ -8,9 +8,14 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 	[Nest.ElasticsearchType(IdProperty = "Id", Name = "contact")]
 	public class ContactESInfo
 	{
+		public ContactESInfo()
+		{
+			IsSubscribedToEmails = true;
+		}
+
 		[JsonProperty("id")]
 		public int Id { get; set; }
-		
+
 		[JsonProperty("idLead")]
 		public int IdLead { get; set; }
 
@@ -29,8 +34,14 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 		[JsonProperty("account")]
 		public string Account { get; set; }
 
-		[JsonProperty("name")]
-		public string Name { get; set; }
+		[JsonProperty("firstName")]
+		public string FirstName { get; set; }
+
+		[JsonProperty("lastName")]
+		public string LastName { get; set; }
+
+		[JsonProperty("fullName")]
+		public string FullName { get; set; }
 
 		[JsonProperty("agentName")]
 		public string AgentName { get; set; }
@@ -38,12 +49,12 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 		[JsonProperty("extraInfo")]
 		public string ExtraInfo { get; set; }
 
-		[JsonProperty("isSubscribedToEmails")]
+		[JsonProperty("isSubscribedToEmails", DefaultValueHandling = DefaultValueHandling.Include)]
 		public bool IsSubscribedToEmails { get; set; }
 
 		[JsonProperty("unsubscribedFrom")]
 		public IEnumerable<string> UnsubscribedFrom { get; set; }
-		
+
 		[JsonProperty("consultant")]
 		public string Consultant { get; set; }
 
@@ -62,8 +73,8 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 		[JsonProperty("officeLocation")]
 		public string OfficeLocation { get; set; }
 
-		[JsonProperty("companyName")]
-		public string CompanyName { get; set; }
+		[JsonProperty("idCompany")]
+		public int? IdCompany { get; set; }
 
 		[JsonProperty("purchaseType")]
 		public string PurchaseType { get; set; }
@@ -74,8 +85,8 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 		[JsonProperty("lead")]
 		public LeadContainerESInfo Lead { get; set; }
 
-		[JsonProperty("contactGroup")]
-		public string ContactGroup { get; set; }
+		[JsonProperty("contactStatus")]
+		public string ContactStatus { get; set; }
 
 		[JsonProperty("types")]
 		public IEnumerable<string> Types { get; set; }
@@ -99,6 +110,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 		[JsonProperty("addresses")]
 		public IEnumerable<AddressESInfo> Addresses { get; set; }
 
+		[Nested]
 		[JsonProperty("preference")]
 		public PreferenceContainerESInfo Preference { get; set; }
 
@@ -109,5 +121,10 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 		[Nested]
 		[JsonProperty("externalSyncInfo")]
 		public ExternalSyncESInfo ExternalSyncInfo { get; set; }
+
+		[Nested]
+		[JsonProperty("notes")]
+		public IEnumerable<ContactNoteESInfo> Notes { get; set; }
+
 	}
 }

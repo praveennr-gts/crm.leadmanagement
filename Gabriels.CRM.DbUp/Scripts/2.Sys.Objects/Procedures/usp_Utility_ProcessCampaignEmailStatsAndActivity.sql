@@ -8,73 +8,134 @@ IF OBJECT_ID('usp_Utility_ProcessCampaignEmailStatsAndActivity') IS NOT NULL
 	DROP PROCEDURE usp_Utility_ProcessCampaignEmailStatsAndActivity
 GO
 
-CREATE PROCEDURE [dbo].[usp_Utility_ProcessCampaignEmailStatsAndActivity] @IdContact INT
-	,@ActivityType INT
-	,@IdAgent VARCHAR(30)
-	,@IdRecord VARCHAR(MAX) = ''
-	,@Comments VARCHAR(MAX)
-	,@IdAccountGroup INT
-	,@IdAccount INT
-	,@IdWebsite INT
-	,@IdCampaign INT
-	,@DateCreated DATETIME
-	,@ValidationGuid VARCHAR(500)
-	,@ValidationStatus INT
-	,@IdDripEmail INT
-	,@ContactName VARCHAR(200) = NULL
-	,@ContactEmail VARCHAR(200) = NULL
-	,@ContactPhone VARCHAR(30) = NULL
-	,@ContactIdAgent VARCHAR(30) = NULL
+CREATE  PROCEDURE usp_Utility_ProcessCampaignEmailStatsAndActivity @CampaignEmail CampaignEmailTVP READONLY
 AS
 BEGIN
-	DECLARE @IdLeadActivity INT
+	DECLARE @MinId INT
+		,@MaxId INT
+		,@IdLeadActivity INT
 		,@IdCampaignEmail INT
+		,@IdContact INT
+		,@ActivityType INT
+		,@IdAgentDrip VARCHAR(30)
+		,@IdRecord VARCHAR(max)
+		,@Comments VARCHAR(max)
+		,@IdAccountGroup INT
+		,@IdAccount INT
+		,@ValidationGuid VARCHAR(500)
+		,@ValidationStatus INT
+		,@ContactName VARCHAR(200)
+		,@ContactEmail VARCHAR(200)
+		,@ContactPhone VARCHAR(30)
+		,@IdAgent VARCHAR(30)
+		,@IdMessage VARCHAR(200)
+		,@IdWebsite INT
+		,@IdCampaign INT
+		,@IdDripEmail INT
 
-	EXEC @IdLeadActivity = [usp_CRM_AppendLeadActivity] @IdLeadContact = @IdContact
-		,@ActivityType = @ActivityType
-		,@IdAgent = @IdAgent
-		,@IdRecord = ''
-		,@Comments = @Comments
-		,@IdContact = @IdContact
-		,@IdAccountGroup = @IdAccountGroup
-		,@IdAccount = @IdAccount
-		,@IdWebsite = @IdWebsite
-
-	INSERT INTO dbo.CampaignEmail (
-		IdCampaign
-		,IdContact
-		,IdRecords
-		,DateCreated
-		,ValidationGuid
-		,ValidationStatus
-		,IdDripEmail
-		,ContactName
-		,ContactEmail
-		,ContactPhone
-		,ContactIdAgent
+	CREATE TABLE #CampaignEmail (
+		IdNo INT IDENTITY(1, 1)
+		,IdContact INT
+		,ActivityType INT
+		,IdAgentDrip VARCHAR(30)
+		,IdRecord VARCHAR(max)
+		,Comments VARCHAR(max)
+		,IdAccountGroup INT
+		,IdAccount INT
+		,ValidationGuid VARCHAR(500)
+		,ValidationStatus INT
+		,ContactName VARCHAR(200)
+		,ContactEmail VARCHAR(200)
+		,ContactPhone VARCHAR(30)
+		,IdAgent VARCHAR(30)
+		,IdMessage VARCHAR(200)
+		,IdWebsite INT
+		,IdCampaign INT
+		,IdDripEmail INT
 		)
-	VALUES (
-		@IdCampaign
-		,@IdContact
-		,@IdRecord
-		,GETDATE()
-		,@ValidationGuid
-		,0
-		,@IdDripEmail
-		,@ContactName
-		,@ContactEmail
-		,@ContactPhone
-		,@ContactIdAgent
-		)
 
-	SET @IdCampaignEmail = SCOPE_IDENTITY()
+	INSERT INTO #CampaignEmail
+	SELECT *
+	FROM @CampaignEmail
 
-	UPDATE dbo.LeadActivity
-	WITH (ROWLOCK)
+	SELECT @MinId = Min(IdNo)
+		,@MaxId = Max(IdNo)
+	FROM #CampaignEmail
 
-	SET IdCampaignEmail = @IdCampaignEmail
-	WHERE IdLeadActivity = @IdLeadActivity
+	WHILE @MinId <= @MaxId
+	BEGIN
+		SELECT @IdContact = IdContact
+			,@ActivityType = ActivityType
+			,@IdAgentDrip = IdAgentDrip
+			,@IdRecord = IdRecord
+			,@Comments = Comments
+			,@IdAccountGroup = IdAccountGroup
+			,@IdAccount = IdAccount
+			,@ValidationGuid = ValidationGuid
+			,@ValidationStatus = ValidationStatus
+			,@ContactName = ContactName
+			,@ContactEmail = ContactEmail
+			,@ContactPhone = ContactPhone
+			,@IdAgent = IdAgent
+			,@IdMessage = IdMessage
+			,@IdWebsite = IdWebsite
+			,@IdCampaign = IdCampaign
+			,@IdDripEmail = IdDripEmail
+		FROM #CampaignEmail
+		WHERE IdNo = @MinId
+
+		EXEC @IdLeadActivity = [usp_CRM_AppendLeadActivity] @IdLeadContact = @IdContact
+			,@ActivityType = @ActivityType
+			,@IdAgent = @IdAgent
+			,@IdRecord = ''
+			,@Comments = @Comments
+			,@IdContact = @IdContact
+			,@IdAccountGroup = @IdAccountGroup
+			,@IdAccount = @IdAccount
+			,@IdWebsite = @IdWebsite
+
+		INSERT INTO dbo.CampaignEmail (
+			IdCampaign
+			,IdContact
+			,IdRecords
+			,DateCreated
+			,ValidationGuid
+			,ValidationStatus
+			,IdDripEmail
+			,ContactName
+			,ContactEmail
+			,ContactPhone
+			,ContactIdAgent
+			,IdMessage
+			)
+		VALUES (
+			@IdCampaign
+			,@IdContact
+			,@IdRecord
+			,GETDATE()
+			,@ValidationGuid
+			,0
+			,@IdDripEmail
+			,@ContactName
+			,@ContactEmail
+			,@ContactPhone
+			,@IdAgent
+			,@IdMessage
+			)
+
+		SET @IdCampaignEmail = SCOPE_IDENTITY()
+
+		UPDATE dbo.LeadActivity
+		WITH (ROWLOCK)
+
+		SET IdCampaignEmail = @IdCampaignEmail
+		WHERE IdLeadActivity = @IdLeadActivity
+		SET @MinId = @MinId + 1
+		SET @IdLeadActivity = 0
+		SET @IdCampaignEmail = 0
+	END
 END
+
 GO
 
 GRANT EXEC

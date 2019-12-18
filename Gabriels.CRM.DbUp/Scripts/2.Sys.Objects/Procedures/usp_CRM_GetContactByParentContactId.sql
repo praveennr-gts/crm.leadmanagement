@@ -13,12 +13,11 @@ AS
 BEGIN
 	--08/21/15: Adjust DateCreated with UTC offset for display
 	SELECT IdContact = a.IdContact
-		,IdContactGroup = a.IdContactGroup
-		,ContactGroupName = b.NAME
 		,IdAgent = a.IdAgent
 		,IdAccount = a.IdAccount
-		,IdAccountGroup = a.IdAccountGroup
-		,Name = a.NAME
+		,IdAccountGroup = a.IdAccountGroup		
+		,FirstName = a.Firstname
+		,LastName = a.LastName
 		,Email = ce.Email
 		,Phone = cp.Phone
 		,Title = a.Title
@@ -35,7 +34,6 @@ BEGIN
 		,Active = a.Active
 		,IdEmailPreference = a.SubscribedToEmails
 	FROM dbo.Contact a
-	INNER JOIN dbo.ContactGroup b ON a.IdContactGroup = b.IdContactGroup
 	LEFT JOIN ContactEmails ce ON a.IdContact = ce.IdContact
 		AND ce.[Primary] = 1
 	LEFT JOIN ContactPhones cp ON a.IdContact = cp.IdContact
@@ -44,6 +42,7 @@ BEGIN
 		AND a.Active = 1
 	ORDER BY a.Name
 END
+
 GO
 
 GRANT EXEC

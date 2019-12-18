@@ -1,4 +1,3 @@
-
 SET ANSI_NULLS ON
 GO
 
@@ -20,8 +19,12 @@ BEGIN
 
 	SELECT IdRecord AS 'IdListing'
 		,'' AS 'ListingAddress'
-	FROM LeadRecordAssociation WITH (NOLOCK)
-	WHERE IdLead = @Idlead  AND IdRecord NOT LIKE 'FormSubmission-l-%' AND IdRecord NOT LIKE 'contactform-l-%'
+	FROM LeadRecordAssociation LR WITH (NOLOCK)
+	LEFT JOIN dbo.Log_LeadRecordAssociationChange LRA WITH (NOLOCK) ON LR.IdLeadRecordAssociation = LRA.IdleadrecordAssociation
+	WHERE IdLead = @Idlead
+		AND IdRecord NOT LIKE 'FormSubmission-l-%'
+		AND IdRecord NOT LIKE 'contactform-l-%'
+		AND LRA.IdleadrecordAssociation IS NULL
 	ORDER BY IdRecord
 END
 GO

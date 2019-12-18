@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_CRM_GetRSVPQuickSearchResults') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetRSVPQuickSearchResults
 GO
 
-CREATE PROCEDURE usp_CRM_GetRSVPQuickSearchResults @IdAppUser INT
+CREATE PROCEDURE [dbo].[usp_CRM_GetRSVPQuickSearchResults] @IdAppUser INT
 	,@SearchTerm VARCHAR(30)
 	,@ResultCount INT = 5
 AS
@@ -17,6 +17,7 @@ BEGIN
 		,@IdAccount INT
 		,@IdAgent VARCHAR(30)
 		,@IdWebsite INT
+		,@AccountHierarchy NVARCHAR(200)
 
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
@@ -25,22 +26,24 @@ BEGIN
 				THEN IdRecord
 			ELSE NULL
 			END
+		,@AccountHierarchy = AccountHierarchy
 	FROM AppUser
 	WHERE IdAppUser = @IdAppUser
 
 	SELECT @IdWebsite = IdWebsite
-	FROM Cache_ParentAccounts
+	FROM Cache_ParentAccounts WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
 
 	SELECT TOP (@ResultCount) r.NAME AS Title
 		,'' AS Subtitle
 		,r.IdRSVPEvent AS Id
-	FROM RSVPEvent r
+	FROM RSVPEvent r  WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND (
 			IdAccount = @IdAccount
 			OR @IdAccount = 0
+			OR AccountHierarchy LIKE @AccountHierarchy+'%'
 			)
 		AND r.NAME LIKE '%' + @SearchTerm + '%'
 		AND Active = 'Y'

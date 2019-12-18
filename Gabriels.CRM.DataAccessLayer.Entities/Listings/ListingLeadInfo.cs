@@ -4,12 +4,14 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Listings
 {
 	public class ListingLeadInfo
 	{
-		public WebsiteInfo Website { get; set; }
+		public int IdWebsite { get; set; }
+		public string WebsiteUrl { get; set; }
+		public string WebsiteName { get; set; }
 		public int IdContact { get; set; }
 		public string Name { get; set; }
 		public string Email { get; set; }
 		public string Phone { get; set; }
-		public int LeadStatus { get; set; }
+		public int IdContactStatus { get; set; }
 		public string InquiryDate { get; set; }
 		public string InquiryMessage { get; set; }
 		public string RequestDateTime { get; set; }

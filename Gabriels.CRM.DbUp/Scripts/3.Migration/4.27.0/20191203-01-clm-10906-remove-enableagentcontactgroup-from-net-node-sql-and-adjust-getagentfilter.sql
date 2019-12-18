@@ -1,0 +1,1 @@
+Update Configuration_Feature set configuration=Replace(configuration,',"enableAgentContactGroup":true,',',') where configuration like '%EnableAgentContactGroup%' and IdAccount in(861,82278)
