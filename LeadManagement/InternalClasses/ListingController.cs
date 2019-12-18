@@ -930,7 +930,7 @@ namespace Gabriels.CRM.LeadManagement
 			long totalRecords = 0;
 			try
 			{
-				IEnumerable<Dictionary<string, string>> eneResult = EndecaUtility.GetListingsByMarketStatusAndAddress(Website.IdWebsite, currentUser.AccountHierarchy, currentUser.IdAgent, MarketStatus, AddressDisplay, pipelineType, out totalRecords);
+				IEnumerable<Dictionary<string, string>> eneResult = EndecaUtility.GetListingsByMarketStatusAndAddress(Website.IdWebsite, currentUser.AccountHierarchy, (int)currentUser.ListingsQueryAccountFilterType, currentUser.IdAgent, MarketStatus, AddressDisplay, pipelineType, out totalRecords);
 				listings.AddRange(eneResult.Select(ENERecord => new Listing(ENERecord, Website, pipelineType: pipelineType)));
 			}
 			catch (Exception ex)

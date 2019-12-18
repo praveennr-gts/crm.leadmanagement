@@ -569,6 +569,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
 		public static List<Dictionary<string, string>> GetListingsByMarketStatusAndAddress(
 			int idWebsite,
 			string accountHierarchy,
+			int listingsQueryAccountFilterType,
 			string idAgent,
 			string marketStatus,
 			string addressDisplay,
@@ -580,18 +581,18 @@ namespace Gabriels.CRM.LeadCore.Utilities
 
 			ENEQuery eneQuery = new ENEQuery
 			{
-				NavDescriptors = new DimValIdList(),
-				NavRangeFilters = new RangeFilterList(),
-				NavERecSearches = new ERecSearchList(),
+				NavDescriptors = new DimValIdList("0"),
 				NavERecsOffset = 0,
 				NavNumERecs = 500			
 			};
 
 			ERecSearchList erecSearchList = new ERecSearchList();
 			int i = 0;
-			if (!string.IsNullOrEmpty(accountHierarchy))
+
+			ERecSearch accountFilter = SetAccountHierarchySearch(accountHierarchy, listingsQueryAccountFilterType);
+			if (accountFilter != null)
 			{
-				erecSearchList.Add(i, SetAccountHierarchySearch(accountHierarchy));
+				erecSearchList.Add(i, accountFilter);
 				i++;
 			}
 
@@ -606,9 +607,9 @@ namespace Gabriels.CRM.LeadCore.Utilities
 				erecSearchList.Add(i, new ERecSearch("Address", addressDisplay));
 			}
 
-			eneQuery.NavRecordStructureExpr = string.Format("collection()/record[MarketStatus=collection(\"dimensions\")/dval[name=\"MarketStatus\"]/dval[name=\"{0}\"]//id]", marketStatus);
-			eneQuery.NavDescriptors.AddDimValueId(0);
 			eneQuery.NavERecSearches = erecSearchList;
+			eneQuery.NavRecordStructureExpr = string.Format("collection()/record[MarketStatus=collection(\"dimensions\")/dval[name=\"MarketStatus\"]/dval[name=\"{0}\"]//id]", marketStatus);
+			
 			try
 			{
 				var httpEneConnection = SetConnection(new WebsiteConfigurationProvider().GetOverrideIdWebsite(idWebsite), pipelineType);
