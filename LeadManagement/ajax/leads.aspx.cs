@@ -347,7 +347,6 @@ namespace LeadManagement.Includes.ajax
 											leadtypegroups = leadTypes,
 											agents = currentUser.RecordType != RecordType.Agent
 												? UserController.GetRegisteredAgents()
-													.Where(AgentInfo => !string.IsNullOrEmpty(AgentInfo.Token))
 													.Select(AgentInfo => new { AgentInfo.AgentId, AgentInfo.AgentName })
 												: null
 										}
