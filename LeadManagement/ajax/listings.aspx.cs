@@ -423,12 +423,12 @@ namespace LeadManagement.Includes.ajax
 							result = new ProcessActionResult();
 							try
 							{
-								//if (AuthorizationManager.IsUserAuthorized(PermissionKey.ViewContractSignedListing) || FeatureConfiguration.IsFeatureEnabled("enableContractSignedListings"))
-								//{
-								//	result.Status = false;
-								//	result.Message = "ErrorAuthorizingAction";
-								//}
-								//else
+								if (!FeatureConfiguration.IsFeatureEnabled("enableContractSignedListings") || !AuthorizationManager.IsUserAuthorized(PermissionKey.ViewContractSignedListing))
+								{
+									result.Status = false;
+									result.Message = "ErrorAuthorizingAction";
+								}
+								else
 								{
 									var listings = ListingController.GetListingsByMarketStatusAndAddress("Contract Signed", ActionParameters.GetString("addressDisplay"), PipelineType.ActiveListings);
 
@@ -466,12 +466,12 @@ namespace LeadManagement.Includes.ajax
 							result = new ProcessActionResult();
 							try
 							{
-								//if (AuthorizationManager.IsUserAuthorized(PermissionKey.ViewTemporaryOffMarketListing) || FeatureConfiguration.IsFeatureEnabled("enableTemporaryOffMarketListings"))
-								//{
-								//	result.Status = false;
-								//	result.Message = "ErrorAuthorizingAction";
-								//}
-								//else
+								if (!FeatureConfiguration.IsFeatureEnabled("enableTemporaryOffMarketListings") || !AuthorizationManager.IsUserAuthorized(PermissionKey.ViewTemporaryOffMarketListing))
+								{
+									result.Status = false;
+									result.Message = "ErrorAuthorizingAction";
+								}
+								else
 								{
 									var listings = ListingController.GetListingsByMarketStatusAndAddress("Temporarily Off Market", ActionParameters.GetString("addressDisplay"), PipelineType.OfflineListings);
 
