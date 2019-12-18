@@ -1,5 +1,9 @@
-﻿using Gabriels.CRM.BusinessLayer.Entities.Common;
+﻿using Gabriels.CRM.BusinessLayer.Account;
+using Gabriels.CRM.BusinessLayer.ComingSoonPropertyWebsite;
+using Gabriels.CRM.BusinessLayer.Contacts;
+using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Listings;
+using Gabriels.CRM.BusinessLayer.PropertyWebsite;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.LeadManagement;
 using System;
@@ -9,10 +13,23 @@ using System.Linq;
 using System.Net;
 using System.Threading.Tasks;
 using System.Web;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.BusinessLayer.Entities.Listings;
+using Gabriels.CRM.BusinessLayer.TimeZone;
+using Gabriels.CRM.Common.Logging;
+using Gabriels.CRM.ModuleContainer;
+using LeadManagement.Utilities;
+using Newtonsoft.Json;
+using System.Web.SessionState;
+using System.Web.UI;
+using ContactType = Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType;
+using Listing = Gabriels.CRM.LeadManagement.Listing;
+
+
 
 namespace LeadManagement.ajax
 {
-	public class ListingsHandler : AjaxHandler
+	public class ListingsHandler : AjaxHandler, IReadOnlySessionState
 	{
 		private const string GetListingExpenseCategories = "GetListingExpenseCategories";
 		private const string AddRemoveListingForCrossMarketing = "AddRemoveListingForCrossMarketing";
@@ -30,6 +47,11 @@ namespace LeadManagement.ajax
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
 		public IListingsBL ListingsBL { get; set; }
 
+		public IAccountBL AccountBL { get; set; }
+		public IContactsBL ContactsBL { get; set; }
+		public IPropertyWebsiteBL PropertyWebsiteBL { get; set; }
+		public IComingSoonPropertyWebsiteBL ComingSoonPropertyWebsiteBL { get; set; }
+
 		public override async Task<ProcessActionResult> GetActionResult(string action)
 		{
 			switch (action)
@@ -37,10 +59,11 @@ namespace LeadManagement.ajax
 				case GetListingExpenseCategories:
 				{
 					var idWebsite = ApplicationUserProvider.GetApplicationUser().Website.IdWebsite;
-					var result = await ListingsBL.GetListingExpenseCategoriesByIdWebsiteAsync(idWebsite);
+					var listingExpenseCategories = await ListingsBL.GetListingExpenseCategoriesByIdWebsiteAsync(
+						idWebsite);
 					return new ProcessActionResult
 					{
-						Status = true, Data = new {result = result}
+						Status = true, Data = new {result = listingExpenseCategories}
 					};
 				}
 
@@ -159,7 +182,7 @@ namespace LeadManagement.ajax
 					{
 						Status = true,
 						Message = "Success",
-						Data = new {listings, totalListingCount = listings.Count()}
+						Data = new {listings, totalListingCount = listings.Count}
 					};
 				}
 
@@ -199,6 +222,12 @@ namespace LeadManagement.ajax
 						Status = true, Data = new {regionalCorporateAddress}
 					};
 				}
+
+
+
+
+
+
 
 				default:
 				{
