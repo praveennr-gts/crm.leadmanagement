@@ -346,8 +346,7 @@ namespace LeadManagement.Includes.ajax
 											predefinedTagGroups = contactTags.Where(c => c.IsPredefined).ToArray(),
 											leadtypegroups = leadTypes,
 											agents = currentUser.RecordType != RecordType.Agent
-												? UserController.GetRegisteredAgents()
-													.Where(AgentInfo => !string.IsNullOrEmpty(AgentInfo.Token))
+												? UserController.GetAgentsWithUserAccounts()
 													.Select(AgentInfo => new { AgentInfo.AgentId, AgentInfo.AgentName })
 												: null
 										}
