@@ -562,6 +562,88 @@ namespace Gabriels.CRM.LeadCore.Utilities
 			}
 		}
 
+		public static List<Dictionary<string, string>> GetListingsByMarketStatusAndAddress(
+			int idWebsite,
+			string accountHierarchy,
+			string idAgent,
+			string marketStatus,
+			string addressDisplay,
+			PipelineType pipelineType,
+			out long totalRecords)
+		{
+			totalRecords = 0;
+			List<Dictionary<string, string>> recList = new List<Dictionary<string, string>>();
+
+			ENEQuery eneQuery = new ENEQuery
+			{
+				NavDescriptors = new DimValIdList(),
+				NavRangeFilters = new RangeFilterList(),
+				NavERecSearches = new ERecSearchList(),
+				NavERecsOffset = 0,
+				NavNumERecs = 500			
+			};
+
+			ERecSearchList erecSearchList = new ERecSearchList();
+			int i = 0;
+			if (!string.IsNullOrEmpty(accountHierarchy))
+			{
+				erecSearchList.Add(i, SetAccountHierarchySearch(accountHierarchy));
+				i++;
+			}
+
+			if (!string.IsNullOrEmpty(idAgent))
+			{
+				erecSearchList.Add(i, new ERecSearch("IdAgent", idAgent));
+				i++;
+			}
+
+			if (!string.IsNullOrEmpty(addressDisplay))
+			{
+				erecSearchList.Add(i, new ERecSearch("Address", addressDisplay));
+			}
+
+			eneQuery.NavRecordStructureExpr = string.Format("collection()/record[MarketStatus=collection(\"dimensions\")/dval[name=\"MarketStatus\"]/dval[name=\"{0}\"]//id]", marketStatus);
+			eneQuery.NavDescriptors.AddDimValueId(0);
+			eneQuery.NavERecSearches = erecSearchList;
+			try
+			{
+				var httpEneConnection = SetConnection(new WebsiteConfigurationProvider().GetOverrideIdWebsite(idWebsite), pipelineType);
+				var eneQueryResults = httpEneConnection.Query(eneQuery);
+
+				if (eneQueryResults == null)
+				{
+					return recList;
+				}
+
+				if (!eneQueryResults.ContainsNavigation())
+				{
+					return recList;
+				}
+
+				if (eneQueryResults.Navigation.ERecs == null)
+				{
+					return recList;
+				}
+
+				var records = eneQueryResults.Navigation.ERecs;
+				totalRecords = eneQueryResults.Navigation.TotalNumERecs;
+
+				foreach (ERec rec in records)
+				{
+					var dictionary = rec.Properties.Keys.Cast<string>().ToDictionary(Key => Key, Key => rec.Properties[Key].ToString());
+
+					recList.Add(dictionary);
+				}
+
+				return recList;
+			}
+			catch (Exception ex)
+			{
+				ExceptionLogger.LogException(new CRMException(String.Format("Querying Endeca GetOfflineListingsByMarketStatusAndAddress {0}{1}", marketStatus, addressDisplay)));
+				return recList;
+			}
+		}
+
 		#endregion
 
 		#region Filtered Listings

@@ -922,6 +922,28 @@ namespace Gabriels.CRM.LeadManagement
 			return new KeyValuePair<long, List<Listing>>(totalRecords, listings);
 
 		}
+
+		public static KeyValuePair<long, List<Listing>> GetListingsByMarketStatusAndAddress(string MarketStatus, string AddressDisplay, PipelineType pipelineType)
+		{
+			var currentUser = AuthenticationManager.CurrentUser;
+			var Website = currentUser.Website;
+
+			List<Listing> listings = new List<Listing>();
+			long totalRecords = 0;
+			try
+			{
+				IEnumerable<Dictionary<string, string>> eneResult = EndecaUtility.GetListingsByMarketStatusAndAddress(Website.IdWebsite, currentUser.AccountHierarchy, currentUser.IdAgent, MarketStatus, AddressDisplay, pipelineType, out totalRecords);
+				listings.AddRange(eneResult.Select(ENERecord => new Listing(ENERecord, Website, pipelineType: pipelineType)));
+			}
+			catch (Exception ex)
+			{
+				ExceptionLogger.LogException(
+					new CRMException(string.Format("ListingController GetOfflineListingsByMarketStatusAndAddress {0}", Website.IdWebsite.ToString()), ex));
+			}
+
+			return new KeyValuePair<long, List<Listing>>(totalRecords, listings);
+		}
+
 		public static List<Listing> GetListingsByIds(string IDs, Website Website, PipelineType pipelineType = PipelineType.ActiveListings)
 		{
 			List<Listing> listingsByIds = new List<Listing>();
