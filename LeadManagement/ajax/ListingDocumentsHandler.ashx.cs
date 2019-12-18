@@ -7,13 +7,14 @@ using System;
 using System.Net;
 using System.Threading.Tasks;
 using System.Web;
+using System.Web.SessionState;
 
 namespace LeadManagement.ajax
 {
     /// <summary>
     /// Summary description for ListingDocumentsHandler
     /// </summary>
-    public class ListingDocumentsHandler : AjaxHandler
+    public class ListingDocumentsHandler : AjaxHandler, IRequiresSessionState
     {
         private const string ViewAll = "ViewAll";
         internal const string DeleteEmailListingTemplate = "DeleteEmailListingTemplate";
