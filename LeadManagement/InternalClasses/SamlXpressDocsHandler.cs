@@ -112,7 +112,7 @@ namespace LeadManagement.InternalClasses
 			    };
 
 				var printOrderDetailsXml = XMLSerializerBL.Serialize(order);
-
+				ExceptionLogger.LogInfo(new SamlException(string.Format("Print order request: {0}", printOrderDetailsXml)));
 				// post to the print order API and get result
 				var orderApiCallResponseString = await HttpRequestor.GetPostResponseContentsAsync(xpressDocsPrintProviderBL.PrintApiEndpointUri, printOrderDetailsXml);
 				ExceptionLogger.LogInfo(new SamlException(string.Format("Print order response: {0}", orderApiCallResponseString)));
