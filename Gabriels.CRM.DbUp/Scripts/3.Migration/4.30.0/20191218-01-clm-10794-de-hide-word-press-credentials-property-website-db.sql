@@ -25,3 +25,4 @@ INNER JOIN Permissions P ON P.[Key] = 'view-property-website-credentials'
 LEFT JOIN RolePermissions RP ON RP.IdPermission = P.IdPermission
 	AND RP.IdRole = R.IdRole
 WHERE R.IdWebsite NOT IN(526,561)
+AND RP.IdRole IS NULL
