@@ -83,6 +83,7 @@ BEGIN
 		,@FeatureConfiguration VARCHAR(MAX)
 		,@FirstName VARCHAR(200)
 		,@LastName VARCHAR(200)
+		,@ListingsQueryAccountFilterType INT
 
 	------------------------------------------------------------------------------------------------  
 	-- Get User  
@@ -166,9 +167,11 @@ BEGIN
 		,@AccountPrimaryContactEmail = ISNULL(a.PrimaryContactEmail, 'crm@gabriels.net')
 		,@AccountPrimaryContactPhone = ISNULL(ISNULL(a.PrimaryContactPhone1, a.PrimaryContactPhone2), '')
 		,@AccountLogo = COALESCE(b.BrokerPhoto, a.AccountLogo, '')
+		,@ListingsQueryAccountFilterType = ISNULL(cws.ListingsQueryAccountFilterType,3)
 	FROM dbo.Cache_ParentAccounts a WITH (NOLOCK)
 	LEFT JOIN dbo.Configuration_Feature b WITH (NOLOCK) ON a.IdAccountGroup = b.IdAccountGroup
 		AND a.IdAccount = b.IdAccount
+	LEFT JOIN dbo.Configuration_Website_Settings cws WITH (NOLOCK) ON cws.IdWebsite=a.ClientIdWebSite
 	WHERE a.IdAccountGroup = @IdAccountGroup
 		AND a.IdAccount = @IdAccount
 
@@ -471,6 +474,7 @@ s have earned us a reputation as skilled property consultants with an effective 
 					FROM Appuser_Contexts
 					WHERE IdAppUser = b.IdAppUser
 					)
+				,ListingsQueryAccountFilterType = @ListingsQueryAccountFilterType
 			FROM dbo.Cache_Agent a WITH (NOLOCK)
 			LEFT JOIN AppUser b WITH (NOLOCK) ON a.IdAccount = b.IdAccount
 				AND a.IdAccountGroup = b.IdAccountGroup
@@ -573,12 +577,13 @@ s have earned us a reputation as skilled property consultants with an effective 
 					FROM Appuser_Contexts
 					WHERE IdAppUser = @IdAppuser
 					)
+				,ListingsQueryAccountFilterType = @ListingsQueryAccountFilterType
 		END
 	END
 END
 
 GO
 
-GRANT EXEC 
-	ON [dbo].[usp_Utility_GetAgentByIdAgentOrAuthenticationToken]
+GRANT EXEC
+	ON [dbo].usp_Utility_GetAgentByIdAgentOrAuthenticationToken
 	TO [crm]

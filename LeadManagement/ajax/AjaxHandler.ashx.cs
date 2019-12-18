@@ -53,6 +53,28 @@ namespace LeadManagement.ajax
 				ExceptionLogger.LogException(new CRMException("Casting ActionParams", ex));
 			}
 
+			// get page action
+			var action = context.Request["action"];
+			if (string.IsNullOrWhiteSpace(action))
+			{
+				HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action");
+				return;
+			}
+
+			var permissionsDictionaryKey = new Tuple<Type, string>(GetType().BaseType, action);
+			if (PageActionsPermissionsDictionary.ContainsKey(permissionsDictionaryKey) && !AuthorizationManager.IsUserAuthorized(PageActionsPermissionsDictionary[permissionsDictionaryKey]))
+			{
+				HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action");
+				return;
+			}
+
+			var configurationFeatureDictionaryKey = new Tuple<Type, string>(GetType().BaseType, action);
+			if (PageActionsConfigurationFeatureDictionary.ContainsKey(configurationFeatureDictionaryKey) && !ConfigurationBL.IsConfigurationFeatureEnabled(PageActionsConfigurationFeatureDictionary[configurationFeatureDictionaryKey]))
+			{
+				HandleError((int)HttpStatusCode.InternalServerError, "Feature is not enabled");
+				return;
+			}
+
             var result = LeadManagementHelper.Serialize(await GetActionResult(context.Request["action"]));
 
 			context.Response.Write(result);

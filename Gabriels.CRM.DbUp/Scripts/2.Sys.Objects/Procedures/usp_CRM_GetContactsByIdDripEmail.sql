@@ -55,7 +55,7 @@ BEGIN
 		SET @AllowBrokerAccessAgentContact = 'N'
 	END
 
-	SELECT @IdWebsite = IdWebsite
+	SELECT @IdWebsite = ClientIdWebSite
 	FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
 	WHERE IdAccount = @IdAccount
 		AND IdAccountGroup = @IdAccountGroup
@@ -102,7 +102,11 @@ BEGIN
 			AND cts.IsCompanySendOnly = 1
 		INNER JOIN ContactEmails ce ON ce.IdContact = a.IdContact
 			AND ce.[Primary] = 1
-		WHERE (
+		LEFT JOIN Cache_ParentAccounts CP
+		ON a.IdAccountGroup = CP.IdAccountGroup AND a.IdAccount = CP.IdAccount
+		WHERE CP.ClientIdWebSite = @IdWebsite
+		AND
+		(
 				(
 					(
 						@AllowBrokerAccessAgentContact = 'Y'
@@ -122,13 +126,8 @@ BEGIN
 				a.IdAccount = @IdAccount
 				OR @IdAccount = 0
 				OR a.AccountHierarchy LIKE @AccountHierarchy + '%'
-				OR (
-					a.IdAccount = 0
-					AND a.IdAccountGroup IN (
-						546
-						,279
-						)
-					)
+				OR @AccountHierarchy LIKE a.AccountHierarchy+'%'
+				OR a.IdAccount = 0
 				)
 			AND a.Active = 1
 			AND (
@@ -190,6 +189,7 @@ BEGIN
 	SELECT IdContact
 	FROM UniqueContacts
 END
+
 GO
 
 GRANT EXEC

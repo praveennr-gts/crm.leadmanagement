@@ -74,6 +74,7 @@ BEGIN
 		,LowResolutionLimit = b.LowResolutionLimit
 		,AccountHierarchy = a.AccountHierarchy
 		,WebsiteAccountHierarchy = CWAH.AccountHierarchy
+		,ListingsQueryAccountFilterType  = ISNULL(cws.ListingsQueryAccountFilterType,3)
 	FROM UserIdentification
 	INNER JOIN dbo.AppUser a WITH (NOLOCK) ON UserIdentification.IdAppUser = a.IdAppUser
 	LEFT JOIN dbo.AppUser_GoogleSync ag WITH (NOLOCK) ON a.IdAppUser = ag.IdAppUser
@@ -88,11 +89,12 @@ BEGIN
 		AND a.IdAccount = c.IdAccount
 	LEFT JOIN Cache_Websites_AccountHierarchy CWAH WITH (NOLOCK) ON c.ClientIdWebSite = CWAH.IdWebsite
 	LEFT JOIN dbo.Configuration_WebsitePrimaryAccount cwp WITH (NOLOCK) ON cwp.IdWebsite=c.ClientIdWebSite
+	LEFT JOIN dbo.Configuration_Website_Settings cws WITH (NOLOCK) ON cws.IdWebsite=c.ClientIdWebSite
 	where ((cwp.IdWebsite IS NOT NULL AND b.IdAccount<>0 ) OR cwp.IdWebsite IS NULL)
 END
 
 GO
 
-GRANT EXEC 
-	ON [dbo].[usp_CRM_GetAppUserDetails]
+GRANT EXEC
+	ON [dbo].usp_CRM_GetAppUserDetails
 	TO [crm]

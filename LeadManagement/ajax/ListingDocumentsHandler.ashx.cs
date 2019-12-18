@@ -15,6 +15,17 @@ namespace LeadManagement.ajax
     /// </summary>
     public class ListingDocumentsHandler : AjaxHandler
     {
+        private const string ViewAll = "ViewAll";
+        internal const string DeleteEmailListingTemplate = "DeleteEmailListingTemplate";
+        private const string UpdateListingDocument = "UpdateListingDocument";
+        internal const string DeleteListingDocument = "DeleteListingDocument";
+        private const string ConnectToMyMarketingMattersPrintPortal = "ConnectToMyMarketingMattersPrintPortal";
+        private const string GetListingDocumentTypes = "GetListingDocumentTypes";
+        private const string CloneAqTask = "CloneAqTask";
+        private const string AddListingDocument = "AddListingDocument";
+        private const string AddApprovalTaskPrint = "AddApprovalTaskPrint";
+        private const string InitiateXpressDocsPrintOrder = "InitiateXpressDocsPrintOrder";
+
         public IListingsBL ListingsBL { get; set; }
 
         public IXpressDocsServiceProviderBL XpressDocsServiceProviderBL { get; set; }
@@ -26,7 +37,7 @@ namespace LeadManagement.ajax
             var status = false;
             switch (action)
             {
-                case "ViewAll":
+                case ViewAll:
                 {
                     var idListing = ActionParameters.GetString("idlisting");
                     var listingDocuments = ListingDocumentController.GetListingDocuments(idListing);
@@ -38,7 +49,7 @@ namespace LeadManagement.ajax
                     };
                 }
 
-                case "DeleteEmailListingTemplate":
+                case DeleteEmailListingTemplate:
                 {
                     if (AuthorizationManager.IsUserAuthorized(PermissionKey.DeleteEmailListingTemplate))
                     {
@@ -64,7 +75,7 @@ namespace LeadManagement.ajax
                     }
                 }
 
-                case "UpdateListingDocument":
+                case UpdateListingDocument:
                 {
                     status = ListingDocumentController.UpdateListingDocument(
                         ActionParameters.GetInt("IdDocument"),
@@ -83,7 +94,7 @@ namespace LeadManagement.ajax
                     };
                 }
 
-                case "DeleteListingDocument":
+                case DeleteListingDocument:
                 {
                     status = ListingDocumentController.DeleteListingDocument(ActionParameters.GetInt("IdDocument"));
                     return new ProcessActionResult
@@ -93,7 +104,7 @@ namespace LeadManagement.ajax
                     };
                 }
 
-                case "ConnectToMyMarketingMattersPrintPortal":
+                case ConnectToMyMarketingMattersPrintPortal:
                 {
                     //parameters
                     var urlHost = HttpContext.Current.Request.Url.Host;
@@ -116,7 +127,7 @@ namespace LeadManagement.ajax
                     };
                 }
 
-                case "GetListingDocumentTypes":
+                case GetListingDocumentTypes:
                 {
                     var listingDocumentTypes = ListingDocumentController.GetListingDocumentTypes();
                     return new ProcessActionResult
@@ -125,7 +136,7 @@ namespace LeadManagement.ajax
                     };
                 }
 
-                case "CloneAQTask":
+                case CloneAqTask:
                 {
                     var idCloneTask = ProjectTaskController.CloneApprovalTask(
                         ActionParameters.GetInt("IdPrintDocument"),
@@ -145,7 +156,7 @@ namespace LeadManagement.ajax
                     };
                 }
 
-                case "AddListingDocument":
+                case AddListingDocument:
                 {
                     var idListingDocument = ListingDocumentController.AddListingDocument(
                         ActionParameters.GetString("IdListing"),
@@ -170,7 +181,7 @@ namespace LeadManagement.ajax
                     };
                 }
 
-                case "AddApprovalTaskPrint":
+                case AddApprovalTaskPrint:
                 {
                     var idTask = ProjectTaskController.AddApprovalTaskPrint(
                         ActionParameters.GetString("IdPrintDocument"),
@@ -196,7 +207,7 @@ namespace LeadManagement.ajax
                     };
                 }
 
-                case "InitiateXpressDocsPrintOrder":
+                case InitiateXpressDocsPrintOrder:
                 {
                     if (!string.IsNullOrEmpty(ActionParameters.GetString("pdfUrl")))
                     {

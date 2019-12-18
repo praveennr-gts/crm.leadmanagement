@@ -15,24 +15,26 @@ namespace LeadManagement.ajax
     /// </summary>
     public class CalendarHandler : AjaxHandler
     {
-        private const string AcknowledgeRsvpEventAction = "AcknowledgeRsvpEvent";
-        private const string ViewRsvpEventDetailAction = "ViewRsvpEventDetail";
-        private const string ViewAllRsvpEventsAction = "ViewAllRsvpEvents";
-        private const string GetRsvpEventRecipientsByIdAction = "GetRsvpEventRecipientsById";
-        private const string AddRecurringEventAction = "AddRecurringEvent";
-        private const string AddEventAction = "AddEvent";
-        private const string UpdateRecurringEventAction = "UpdateRecurringEvent";
-        private const string DeleteEventAction = "DeleteEvent";
-        private const string DeleteRecurringEventAction = "DeleteRecurringEvent";
-        private const string MarkAsCompletedAction = "MarkAsCompleted";
-        private const string UpdateEventAction = "UpdateEvent";
-        private const string UpdateRsvpEventAction = "UpdateRsvpEvent";
-        private const string CreateRsvpEventAction = "CreateRsvpEvent";
-        private const string DeleteRsvpEventAction = "DeleteRsvpEvent";
-        private const string ViewAllEventsAction = "ViewAllEvents";
-        private const string ViewAllAction = "ViewAll";
-        private const string ViewScheduledAction = "ViewScheduled";
-        private const string GetRecurringEventByIdAction = "GetRecurringEventById";
+        private const string AcknowledgeRsvpEvent = "AcknowledgeRsvpEvent";
+        internal const string CreateRsvpEvent = "CreateRsvpEvent";
+        private const string DeleteRsvpEvent = "DeleteRsvpEvent";
+        private const string GetRsvpEventRecipientsById = "GetRsvpEventRecipientsById";
+        internal const string UpdateRsvpEvent = "UpdateRsvpEvent";
+        internal const string ViewAllRsvpEvents = "ViewAllRsvpEvents";
+        private const string ViewRsvpEventDetail = "ViewRsvpEventDetail";
+
+        internal const string AddEvent = "AddEvent";
+        private const string DeleteEvent = "DeleteEvent";
+        private const string MarkAsCompleted = "MarkAsCompleted";
+        private const string UpdateEvent = "UpdateEvent";
+        internal const string ViewAll = "ViewAll";
+        internal const string ViewAllEvents = "ViewAllEvents";
+        internal const string ViewScheduled = "ViewScheduled";
+        
+        internal const string AddRecurringEvent = "AddRecurringEvent";
+        private const string UpdateRecurringEvent = "UpdateRecurringEvent";
+        private const string DeleteRecurringEvent = "DeleteRecurringEvent";
+        private const string GetRecurringEventById = "GetRecurringEventById";
 
         public IApplicationUserProvider ApplicationUserProvider { get; set; }
 
@@ -46,354 +48,356 @@ namespace LeadManagement.ajax
 
             switch (action)
             {
-                case AcknowledgeRsvpEventAction:
+                case AcknowledgeRsvpEvent:
+                {
+                    var acknowledged = CalendarController.AcknowledgeRsvpEvent(ActionParameters.GetInt("IdRsvpEvent"));
+                    return new ProcessActionResult
                     {
-                        var acknowledged = CalendarController.AcknowledgeRsvpEvent(ActionParameters.GetInt("IdRsvpEvent"));
-                        return new ProcessActionResult
-                        {
-                            Status = acknowledged
-                        };
-                    }
+                        Status = acknowledged
+                    };
+                }
 
-                case ViewRsvpEventDetailAction:
+                case ViewRsvpEventDetail:
+                {
+                    var rsvpEvent = CalendarController.GetRsvpEventById(ActionParameters.GetInt("id"));
+                    if (rsvpEvent != null)
                     {
-                        var rsvpEvent = CalendarController.GetRsvpEventById(ActionParameters.GetInt("id"));
-                        if (rsvpEvent != null)
-                        {
-                            return new ProcessActionResult
-                            {
-                                Status = true,
-                                Data = new { rsvpEvent }
-                            };
-                        }
-
-                        HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized to view event");
-                        break;
-                    }
-
-                case ViewAllRsvpEventsAction:
-                    {
-                        var rsvpEvents = CalendarController.GetRsvpEvents();
                         return new ProcessActionResult
                         {
                             Status = true,
-                            Data = new { rsvpEvents }
+                            Data = new {rsvpEvent}
                         };
                     }
 
-                case GetRsvpEventRecipientsByIdAction:
+                    HandleError((int) HttpStatusCode.InternalServerError, "Unauthorized to view event");
+                    break;
+                }
+
+                case ViewAllRsvpEvents:
+                {
+                    var rsvpEvents = CalendarController.GetRsvpEvents();
+                    return new ProcessActionResult
                     {
-                        var recipients = CalendarController.GetRsvpEventRecipientsById(
-                            ActionParameters.GetInt("IdRsvpEvent"));
-                        return new ProcessActionResult
-                        {
-                            Status = true,
-                            Data = new { participants = recipients }
-                        };
-                    }
+                        Status = true,
+                        Data = new {rsvpEvents}
+                    };
+                }
 
-                case AddRecurringEventAction:
+                case GetRsvpEventRecipientsById:
+                {
+                    var recipients = CalendarController.GetRsvpEventRecipientsById(
+                        ActionParameters.GetInt("IdRsvpEvent"));
+                    return new ProcessActionResult
                     {
-                        var idRecurringEvent = CalendarController.CreateCalendarRecurringEvent(
-                            ActionParameters.GetString("title"),
-                            ActionParameters.GetString("description"),
-                            ActionParameters.Exists("isprivate")
-                                ? (ActionParameters.GetString("isPrivate") == "Y" ? 'Y' : 'N')
-                                : 'Y',
-                            ActionParameters.Exists("isallday")
-                                ? (ActionParameters.GetString("isallday") == "Y" ? 'Y' : 'N')
-                                : 'N',
-                            ActionParameters.Exists("isrepeating")
-                                ? (ActionParameters.GetString("isrepeating") == "Y" ? 'Y' : 'N')
-                                : 'N',
-                            ActionParameters.GetString("repeattype"),
-                            ActionParameters.GetString("repeatdays"),
-                            ActionParameters.GetString("startdate"),
-                            ActionParameters.GetString("enddate"),
-                            ActionParameters.GetString("starttime"),
-                            ActionParameters.GetString("endtime"),
-                            !ActionParameters.Exists("ideventtype")
-                                ? 10
-                                : ActionParameters.GetInt("ideventtype"),
-                            !ActionParameters.Exists("idlead")
-                                ? -1
-                                : ActionParameters.GetInt("idlead"),
-                            ActionParameters.GetString("idlisting"));
+                        Status = true,
+                        Data = new {participants = recipients}
+                    };
+                }
 
-                        if (idRecurringEvent > 0)
-                        {
-                            status = true;
-                        }
+                case AddRecurringEvent:
+                {
+                    var idRecurringEvent = CalendarController.CreateCalendarRecurringEvent(
+                        ActionParameters.GetString("title"),
+                        ActionParameters.GetString("description"),
+                        ActionParameters.Exists("isprivate")
+                            ? (ActionParameters.GetString("isPrivate") == "Y" ? 'Y' : 'N')
+                            : 'Y',
+                        ActionParameters.Exists("isallday")
+                            ? (ActionParameters.GetString("isallday") == "Y" ? 'Y' : 'N')
+                            : 'N',
+                        ActionParameters.Exists("isrepeating")
+                            ? (ActionParameters.GetString("isrepeating") == "Y" ? 'Y' : 'N')
+                            : 'N',
+                        ActionParameters.GetString("repeattype"),
+                        ActionParameters.GetString("repeatdays"),
+                        ActionParameters.GetString("startdate"),
+                        ActionParameters.GetString("enddate"),
+                        ActionParameters.GetString("starttime"),
+                        ActionParameters.GetString("endtime"),
+                        !ActionParameters.Exists("ideventtype")
+                            ? 10
+                            : ActionParameters.GetInt("ideventtype"),
+                        !ActionParameters.Exists("idlead")
+                            ? -1
+                            : ActionParameters.GetInt("idlead"),
+                        ActionParameters.GetString("idlisting"));
 
-                        return new ProcessActionResult
-                        {
-                            Status = status,
-                            Message = status ? "New recurring event is added" : "Error recurring calendar event",
-                            Data = new { IdRecurringEvent = idRecurringEvent }
-                        };
-                    }
-
-                case AddEventAction:
+                    if (idRecurringEvent > 0)
                     {
-                        var idCalendarEvent = CalendarController.AddEvent(
-                            ActionParameters.GetString("eventtitle"),
-                            ActionParameters.GetString("description"),
-                            ActionParameters.Exists("isprivate")
-                                ? (ActionParameters.GetString("isPrivate") == "Y" ? 'Y' : 'N')
-                                : 'Y',
-                            ActionParameters.GetString("startdate"),
-                            ActionParameters.GetString("enddate"),
-                            ActionParameters.Exists("isallday")
-                                ? (ActionParameters.GetString("isallday") == "Y" ? 'Y' : 'N')
-                                : 'N',
-                            !ActionParameters.Exists("ideventtype")
-                                ? 10
-                                : ActionParameters.GetInt("ideventtype"),
-                            !ActionParameters.Exists("idlead")
-                                ? 0
-                                : ActionParameters.GetInt("idlead"),
-                            ActionParameters.GetString("idlisting"));
-
-                        if (idCalendarEvent > 0)
-                        {
-                            status = true;
-                        }
-
-                        return new ProcessActionResult
-                        {
-                            Status = status,
-                            Message = status ? "New calendar event is added" : "Error creating calendar event",
-                            Data = new { IdCalendarEvent = idCalendarEvent }
-                        };
+                        status = true;
                     }
 
-                case UpdateRecurringEventAction:
+                    return new ProcessActionResult
                     {
-                        status = CalendarController.UpdateRecurringEvent(
-                            ActionParameters.GetInt("idrecurringevent"),
-                            ActionParameters.GetString("title"),
-                            ActionParameters.GetString("description"),
-                            ActionParameters.Exists("isprivate")
-                                ? (ActionParameters.GetString("isPrivate") == "Y" ? 'Y' : 'N')
-                                : 'Y',
-                            ActionParameters.Exists("isallday")
-                                ? (ActionParameters.GetString("isallday") == "Y" ? 'Y' : 'N')
-                                : 'N',
-                            ActionParameters.Exists("isrepeating")
-                                ? (ActionParameters.GetString("isrepeating") == "Y" ? 'Y' : 'N')
-                                : 'N',
-                            ActionParameters.GetString("repeattype"),
-                            ActionParameters.GetString("repeatdays"),
-                            ActionParameters.Exists("forceupdate")
-                                ? (ActionParameters.GetString("forceupdate") == "Y" ? 'Y' : 'N')
-                                : 'N',
-                            ActionParameters.GetString("startdate"),
-                            ActionParameters.GetString("enddate"),
-                            ActionParameters.GetString("starttime"),
-                            ActionParameters.GetString("endtime"),
-                            !ActionParameters.Exists("ideventtype")
-                                ? 10
-                                : ActionParameters.GetInt("ideventtype"),
-                            ActionParameters.GetString("idlead"));
+                        Status = status,
+                        Message = status ? "New recurring event is added" : "Error recurring calendar event",
+                        Data = new {IdRecurringEvent = idRecurringEvent}
+                    };
+                }
 
-                        return new ProcessActionResult
-                        {
-                            Status = status,
-                            Message = status
-                                ? "Success updating calendar event"
-                                : "Error updating calendar event"
-                        };
-                    }
+                case AddEvent:
+                {
+                    var idCalendarEvent = CalendarController.AddEvent(
+                        ActionParameters.GetString("eventtitle"),
+                        ActionParameters.GetString("description"),
+                        ActionParameters.Exists("isprivate")
+                            ? (ActionParameters.GetString("isPrivate") == "Y" ? 'Y' : 'N')
+                            : 'Y',
+                        ActionParameters.GetString("startdate"),
+                        ActionParameters.GetString("enddate"),
+                        ActionParameters.Exists("isallday")
+                            ? (ActionParameters.GetString("isallday") == "Y" ? 'Y' : 'N')
+                            : 'N',
+                        !ActionParameters.Exists("ideventtype")
+                            ? 10
+                            : ActionParameters.GetInt("ideventtype"),
+                        !ActionParameters.Exists("idlead")
+                            ? 0
+                            : ActionParameters.GetInt("idlead"),
+                        ActionParameters.GetString("idlisting"));
 
-                case DeleteEventAction:
+                    if (idCalendarEvent > 0)
                     {
-                        status = CalendarController.UpdateEventStatus(ActionParameters.GetInt("idevent"),
-                            EventStatus.Deleted);
-                        return new ProcessActionResult
-                        {
-                            Status = status,
-                            Message = status
-                                ? "Success deleting calendar event"
-                                : "Error deleting calendar event"
-                        };
+                        status = true;
                     }
 
-                case DeleteRecurringEventAction:
+                    return new ProcessActionResult
                     {
-                        status = CalendarController.DeleteRecurringEvent(
-                            ActionParameters.GetInt("idrecurringevent"),
-                            ActionParameters.Exists("forceupdate")
-                                ? (ActionParameters.GetString("forceupdate") == "Y" ? 'Y' : 'N')
-                                : 'N');
-                        return new ProcessActionResult
-                        {
-                            Status = status,
-                            Message = status
-                                ? "Success deleting recurring event"
-                                : "Error deleting recurring event"
-                        };
-                    }
+                        Status = status,
+                        Message = status ? "New calendar event is added" : "Error creating calendar event",
+                        Data = new {IdCalendarEvent = idCalendarEvent}
+                    };
+                }
 
-                case MarkAsCompletedAction:
+                case UpdateRecurringEvent:
+                {
+                    status = CalendarController.UpdateRecurringEvent(
+                        ActionParameters.GetInt("idrecurringevent"),
+                        ActionParameters.GetString("title"),
+                        ActionParameters.GetString("description"),
+                        ActionParameters.Exists("isprivate")
+                            ? (ActionParameters.GetString("isPrivate") == "Y" ? 'Y' : 'N')
+                            : 'Y',
+                        ActionParameters.Exists("isallday")
+                            ? (ActionParameters.GetString("isallday") == "Y" ? 'Y' : 'N')
+                            : 'N',
+                        ActionParameters.Exists("isrepeating")
+                            ? (ActionParameters.GetString("isrepeating") == "Y" ? 'Y' : 'N')
+                            : 'N',
+                        ActionParameters.GetString("repeattype"),
+                        ActionParameters.GetString("repeatdays"),
+                        ActionParameters.Exists("forceupdate")
+                            ? (ActionParameters.GetString("forceupdate") == "Y" ? 'Y' : 'N')
+                            : 'N',
+                        ActionParameters.GetString("startdate"),
+                        ActionParameters.GetString("enddate"),
+                        ActionParameters.GetString("starttime"),
+                        ActionParameters.GetString("endtime"),
+                        !ActionParameters.Exists("ideventtype")
+                            ? 10
+                            : ActionParameters.GetInt("ideventtype"),
+                        ActionParameters.GetString("idlead"));
+
+                    return new ProcessActionResult
                     {
-                        status = CalendarController.UpdateEventStatus(ActionParameters.GetInt("idevent"),
-                            EventStatus.Completed);
-                        return new ProcessActionResult
-                        {
-                            Status = status,
-                            Message = status
-                                ? "Success completing calendar event"
-                                : "Error completing calendar event"
-                        };
-                    }
+                        Status = status,
+                        Message = status
+                            ? "Success updating calendar event"
+                            : "Error updating calendar event"
+                    };
+                }
 
-                case UpdateEventAction:
+                case DeleteEvent:
+                {
+                    status = CalendarController.UpdateEventStatus(ActionParameters.GetInt("idevent"),
+                        EventStatus.Deleted);
+                    return new ProcessActionResult
                     {
-                        var updateEventResult = CalendarController.UpdateEvent(
-                            ActionParameters.GetInt("idevent"),
-                            ActionParameters.GetString("title"),
-                            ActionParameters.GetString("description"),
-                            ActionParameters.Exists("isprivate")
-                                ? (ActionParameters.GetString("isPrivate") == "Y" ? "Y" : "N")
-                                : null,
-                            ActionParameters.GetString("startdate"),
-                            ActionParameters.GetString("enddate"),
-                            ActionParameters.Exists("isallday")
-                                ? (ActionParameters.GetString("isallday") == "Y" ? "Y" : "N")
-                                : null,
-                            ActionParameters.GetString("ideventtype"),
-                            ActionParameters.GetString("idlead"));
+                        Status = status,
+                        Message = status
+                            ? "Success deleting calendar event"
+                            : "Error deleting calendar event"
+                    };
+                }
 
-                        return new ProcessActionResult
-                        {
-                            Status = updateEventResult,
-                            Message = updateEventResult
-                                ? "Success updating calendar event"
-                                : "Error updating calendar event"
-                        };
-                    }
-
-                case UpdateRsvpEventAction:
+                case DeleteRecurringEvent:
+                {
+                    status = CalendarController.DeleteRecurringEvent(
+                        ActionParameters.GetInt("idrecurringevent"),
+                        ActionParameters.Exists("forceupdate")
+                            ? (ActionParameters.GetString("forceupdate") == "Y" ? 'Y' : 'N')
+                            : 'N');
+                    return new ProcessActionResult
                     {
-                        var updateStatus = CalendarController.UpdateRsvpEvent(
-                            ActionParameters.GetInt("idRsvpEvent"),
-                            ActionParameters.GetString("name"),
-                            ActionParameters.GetString("description"),
-                            ActionParameters.GetString("startdate"),
-                            ActionParameters.GetString("enddate"),
-                            (ActionParameters.Exists("isallday")
-                                ? (ActionParameters.GetString("isallday") == "Y" ? "Y" : "N")
-                                : null),
-                            ActionParameters.GetInt("ParticipantLimit"),
-                            ActionParameters.GetString("Active"));
+                        Status = status,
+                        Message = status
+                            ? "Success deleting recurring event"
+                            : "Error deleting recurring event"
+                    };
+                }
 
-                        return new ProcessActionResult
-                        {
-                            Status = updateStatus,
-                            Message = updateStatus
-                                ? "Success updating calendar event"
-                                : "Error updating calendar event"
-                        };
-                    }
-
-                case CreateRsvpEventAction:
+                case MarkAsCompleted:
+                {
+                    status = CalendarController.UpdateEventStatus(ActionParameters.GetInt("idevent"),
+                        EventStatus.Completed);
+                    return new ProcessActionResult
                     {
-                        var idRsvpEvent = CalendarController.AddRsvpEvent(
-                            ActionParameters.GetString("Name"),
-                            ActionParameters.GetString("Description"),
-                            ActionParameters.GetString("startdate"),
-                            ActionParameters.GetString("enddate"),
-                            ActionParameters.Exists("isallday")
-                                ? (ActionParameters.GetString("isallday") == "Y" ? 'Y' : 'N')
-                                : 'N',
-                            !ActionParameters.Exists("ParticipantLimit")
-                                ? 0
-                                : ActionParameters.GetInt("ParticipantLimit"));
+                        Status = status,
+                        Message = status
+                            ? "Success completing calendar event"
+                            : "Error completing calendar event"
+                    };
+                }
 
-                        return new ProcessActionResult
-                        {
-                            Status = (idRsvpEvent > 0),
-                            Message = (idRsvpEvent > 0) ? "New RSVP Event is added" : "Error creating RSVP Event",
-                            Data = new { idRsvpEvent }
-                        };
-                    }
+                case UpdateEvent:
+                {
+                    var updateEventResult = CalendarController.UpdateEvent(
+                        ActionParameters.GetInt("idevent"),
+                        ActionParameters.GetString("title"),
+                        ActionParameters.GetString("description"),
+                        ActionParameters.Exists("isprivate")
+                            ? (ActionParameters.GetString("isPrivate") == "Y" ? "Y" : "N")
+                            : null,
+                        ActionParameters.GetString("startdate"),
+                        ActionParameters.GetString("enddate"),
+                        ActionParameters.Exists("isallday")
+                            ? (ActionParameters.GetString("isallday") == "Y" ? "Y" : "N")
+                            : null,
+                        ActionParameters.GetString("ideventtype"),
+                        ActionParameters.GetString("idlead"));
 
-                case DeleteRsvpEventAction:
+                    return new ProcessActionResult
                     {
-                        var stat = CalendarController.DeleteRsvpEvent(ActionParameters.GetInt("IdRsvpEvent"));
-                        return new ProcessActionResult
-                        {
-                            Status = stat
-                        };
-                    }
+                        Status = updateEventResult,
+                        Message = updateEventResult
+                            ? "Success updating calendar event"
+                            : "Error updating calendar event"
+                    };
+                }
 
-                case ViewAllEventsAction:
+                case UpdateRsvpEvent:
+                {
+                    var updateStatus = CalendarController.UpdateRsvpEvent(
+                        ActionParameters.GetInt("idRsvpEvent"),
+                        ActionParameters.GetString("name"),
+                        ActionParameters.GetString("description"),
+                        ActionParameters.GetString("startdate"),
+                        ActionParameters.GetString("enddate"),
+                        (ActionParameters.Exists("isallday")
+                            ? (ActionParameters.GetString("isallday") == "Y" ? "Y" : "N")
+                            : null),
+                        ActionParameters.GetInt("ParticipantLimit"),
+                        ActionParameters.GetString("Active"));
+
+                    return new ProcessActionResult
+                    {
+                        Status = updateStatus,
+                        Message = updateStatus
+                            ? "Success updating calendar event"
+                            : "Error updating calendar event"
+                    };
+                }
+
+                case CreateRsvpEvent:
+                {
+                    var idRsvpEvent = CalendarController.AddRsvpEvent(
+                        ActionParameters.GetString("Name"),
+                        ActionParameters.GetString("Description"),
+                        ActionParameters.GetString("startdate"),
+                        ActionParameters.GetString("enddate"),
+                        ActionParameters.Exists("isallday")
+                            ? (ActionParameters.GetString("isallday") == "Y" ? 'Y' : 'N')
+                            : 'N',
+                        !ActionParameters.Exists("ParticipantLimit")
+                            ? 0
+                            : ActionParameters.GetInt("ParticipantLimit"));
+
+                    return new ProcessActionResult
+                    {
+                        Status = (idRsvpEvent > 0),
+                        Message = (idRsvpEvent > 0) ? "New RSVP Event is added" : "Error creating RSVP Event",
+                        Data = new {idRsvpEvent}
+                    };
+                }
+
+                case DeleteRsvpEvent:
+                {
+                    var stat = CalendarController.DeleteRsvpEvent(ActionParameters.GetInt("IdRsvpEvent"));
+                    return new ProcessActionResult
+                    {
+                        Status = stat
+                    };
+                }
+
+                case ViewAllEvents:
                     var myAODAvailEvents = new List<AODAssistantAvailability>();
+                {
+                    var myEvents = CalendarController.GetCalendarEvents();
+                    var listingShowings = new List<Showing>();
+
+                    if (ActionParameters.GetBool("IncludeListingShowing"))
                     {
-                        var myEvents = CalendarController.GetCalendarEvents();
-                        var listingShowings = new List<Showing>();
+                        listingShowings = ListingController.GetAllShowings();
+                    }
 
-                        if (ActionParameters.GetBool("IncludeListingShowing"))
+                    if (ActionParameters.GetBool("IncludeAODAssistantEvents") &&
+                        FeatureConfiguration.IsFeatureEnabled("enableAssistanceOnDemandManager"))
+                    {
+                        myAODAvailEvents = ProjectTaskController.AODAssistantAvailabilityCalendar();
+                    }
+
+                    return new ProcessActionResult
+                    {
+                        Status = true,
+                        Data = new
                         {
-                            listingShowings = ListingController.GetAllShowings();
+                            calendarEvents = myEvents.ToArray(),
+                            showings = listingShowings.ToArray(),
+                            aodevents = myAODAvailEvents.ToArray()
                         }
+                    };
+                }
 
-                        if (ActionParameters.GetBool("IncludeAODAssistantEvents") &&
-                            FeatureConfiguration.IsFeatureEnabled("enableAssistanceOnDemandManager"))
-                        {
-                            myAODAvailEvents = ProjectTaskController.AODAssistantAvailabilityCalendar();
-                        }
+                case ViewAll:
+                {
+                    var myEvents = CalendarController.GetCalendarEvents();
+                    //TODO: check if this is possible
 
+                    if (action == ViewScheduled)
+                    {
+                        myEvents = myEvents.Where(e => e.IdEventStatus == (int) EventStatus.Scheduled).ToList();
+                    }
+
+                    return new ProcessActionResult
+                    {
+                        Status = true,
+                        Data = new {calendarEvents = myEvents.ToArray()}
+                    };
+                }
+
+                case GetRecurringEventById:
+                {
+                    var idRecurringEvent = ActionParameters.GetInt("IdRecurringEvent");
+                    if (idRecurringEvent > 0)
+                    {
+
+                        var recurringEvent = CalendarController.GetRecurringEventById(idRecurringEvent);
                         return new ProcessActionResult
                         {
-                            Status = true,
-                            Data = new
-                            {
-                                calendarEvents = myEvents.ToArray(),
-                                showings = listingShowings.ToArray(),
-                                aodevents = myAODAvailEvents.ToArray()
-                            }
+                            Status = (recurringEvent != null),
+                            Data = new {recurringEvent}
                         };
                     }
 
-                case ViewAllAction:
-                    {
-                        var myEvents = CalendarController.GetCalendarEvents();
-                        //TODO: check if this is possible
-
-                        if (action == ViewScheduledAction)
-                        {
-                            myEvents = myEvents.Where(e => e.IdEventStatus == (int)EventStatus.Scheduled).ToList();
-                        }
-
-                        return new ProcessActionResult
-                        {
-                            Status = true,
-                            Data = new { calendarEvents = myEvents.ToArray() }
-                        };
-                    }
-
-                case GetRecurringEventByIdAction:
-                    {
-                        var idRecurringEvent = ActionParameters.GetInt("IdRecurringEvent");
-                        if (idRecurringEvent > 0)
-                        {
-
-                            var recurringEvent = CalendarController.GetRecurringEventById(idRecurringEvent);
-                            return new ProcessActionResult
-                            {
-                                Status = (recurringEvent != null),
-                                Data = new { recurringEvent }
-                            };
-                        }
-
-                        HandleError((int)HttpStatusCode.InternalServerError,
-                            "Invalid parameters for action - IdRecurringEvent is required!");
-                        break;
-                    }
+                    HandleError((int) HttpStatusCode.InternalServerError,
+                        "Invalid parameters for action - IdRecurringEvent is required!");
+                    break;
+                }
 
                 default:
+                {
                     throw new Exception($"Action implementation is missing for {action}.");
+                }
             }
 
             if (!HttpContext.Current.Response.IsClientConnected)

@@ -48,7 +48,8 @@ BEGIN
 			@ProfileImageUrl VARCHAR(MAX),
 			@FeatureConfiguration VARCHAR(MAX),
 			@FirstName VARCHAR(200),
-			@LastName VARCHAR(200)
+			@LastName VARCHAR(200),
+			@ListingsQueryAccountFilterType INT
 
 
 	------------------------------------------------------------------------------------------------
@@ -159,10 +160,12 @@ BEGIN
 		@AccountName					= a.AccountName,
 		@AccountPrimaryContactEmail		= ISNULL(a.PrimaryContactEmail, 'crm@gabriels.net'),
 		@AccountPrimaryContactPhone		= ISNULL(ISNULL(a.PrimaryContactPhone1, a.PrimaryContactPhone2), ''),
-		@AccountLogo					= COALESCE(b.BrokerPhoto, a.AccountLogo, '')
+		@AccountLogo					= COALESCE(b.BrokerPhoto, a.AccountLogo, ''),
+		@ListingsQueryAccountFilterType = ISNULL(cws.ListingsQueryAccountFilterType,3)
 	FROM dbo.Cache_ParentAccounts a WITH(NOLOCK)
 		LEFT JOIN dbo.Configuration_Feature b WITH(NOLOCK)
 			ON a.IdAccountGroup = b.IdAccountGroup AND a.IdAccount = b.IdAccount 
+		LEFT JOIN dbo.Configuration_Website_Settings cws WITH (NOLOCK) ON cws.IdWebsite=a.ClientIdWebSite
 	WHERE a.IdAccountGroup = @IdAccountGroup AND a.IdAccount = @IdAccount
 	
 	--------------------------------------------------------------------------------------------------
@@ -365,7 +368,8 @@ BEGIN
 						IdAppUser				= b.IdAppUser,
 						MarketReport				= CASE WHEN @IdAccountGroup=10 AND @IdAccount=83246 AND a.AgentUrl like 'http://%' THEN a.AgentUrl+'/eng/market-report'
 																WHEN @IdAccountGroup=10 AND @IdAccount=83246 AND a.AgentUrl not like 'http://%' AND ISNULL(a.AgentUrl,'')<>'' THEN 'http://'+a.AgentUrl+'.goldengatesir.com/eng/market-report'
-																ELSE '' END							
+																ELSE '' END,
+						ListingsQueryAccountFilterType = @ListingsQueryAccountFilterType
 					FROM dbo.Cache_Agent a WITH(NOLOCK)
 					LEFT JOIN AppUser b	WITH(NOLOCK)			
 						ON a.IdAccount = b.IdAccount AND a.IdAccountGroup = b.IdAccountGroup AND a.IdAgent = b.IdRecord
@@ -430,10 +434,13 @@ BEGIN
 						IdAppUser				= @IdAppuser,
 						BrokerPhone				= @AccountPrimaryContactPhone,
 						BrokerEmail				= @AccountPrimaryContactEmail,
-						BrokerOfficeName		= @WebsiteURL
+						BrokerOfficeName		= @WebsiteURL,
+						ListingsQueryAccountFilterType = @ListingsQueryAccountFilterType
+
 				END
 		END
-END	
+END
+
 
 GO
 

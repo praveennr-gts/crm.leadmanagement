@@ -11,13 +11,6 @@ namespace Gabriels.CRM.LeadManagement
 	{
 		protected static Dictionary<Tuple<Type, PageAction>, List<string>> PageActionsPermissionsDictionary = new Dictionary<Tuple<Type, PageAction>, List<string>>
 		{
-			//Business Deals
-			{ new Tuple<Type, PageAction>(typeof(DealManager), PageAction.AddDeal), new List<string> { PermissionKey.AddEditDeal } },
-			{ new Tuple<Type, PageAction>(typeof(DealManager), PageAction.UpdateDeal), new List<string> { PermissionKey.AddEditDeal } },
-			{ new Tuple<Type, PageAction>(typeof(DealManager), PageAction.DeleteDeal), new List<string> { PermissionKey.DeleteDeal } },
-			{ new Tuple<Type, PageAction>(typeof(DealManager), PageAction.GetDealStatus), new List<string> { PermissionKey.ViewDeal } },
-			{ new Tuple<Type, PageAction>(typeof(DealManager), PageAction.GetLeadDeals), new List<string> { PermissionKey.ViewLead } },
-			
 			//Business Reports
 			{ new Tuple<Type, PageAction>(typeof(Reports), PageAction.ViewAll), new List<string> { PermissionKey.ViewReports } },
 
@@ -28,12 +21,7 @@ namespace Gabriels.CRM.LeadManagement
 			{ new Tuple<Type, PageAction>(typeof(ServiceProviders), PageAction.UpdateServiceProvider), new List<string> { PermissionKey.AddEditServiceProvider } },
 			{ new Tuple<Type, PageAction>(typeof(ServiceProviders), PageAction.DeleteServiceProvider), new List<string> { PermissionKey.DeleteServiceProvider } },
 			{ new Tuple<Type, PageAction>(typeof(ServiceProviders), PageAction.ReviewServiceProvider), new List<string> { PermissionKey.AddReview } },
-
-			//Campaigns
-			{ new Tuple<Type, PageAction>(typeof(Campaigns), PageAction.ViewAll), new List<string> { PermissionKey.ViewListingAlert } },
-			{ new Tuple<Type, PageAction>(typeof(Campaigns), PageAction.CreateDripMarketingWorkflow), new List<string> { PermissionKey.AddEditWorkflow } },
-			{ new Tuple<Type, PageAction>(typeof(Campaigns), PageAction.UpdateDripMarketingWorkflow), new List<string> { PermissionKey.AddEditWorkflow } },
-			{ new Tuple<Type, PageAction>(typeof(Campaigns), PageAction.RemoveWorkflow), new List<string> { PermissionKey.DeleteWorkflow } },
+			
 			{ new Tuple<Type, PageAction>(typeof(Utility), PageAction.PreviewListingAlertResults), new List<string> { PermissionKey.ViewListingAlert } },
 
 			//Contacts
@@ -68,7 +56,11 @@ namespace Gabriels.CRM.LeadManagement
 			{ new Tuple<Type, PageAction>(typeof(Listings), PageAction.ViewSoldListings), new List<string> { PermissionKey.ViewSoldListings} },
 			{ new Tuple<Type, PageAction>(typeof(Listings), PageAction.GetPropertyWebsite), new List<string> { PermissionKey.ViewPropertyWebsite} },
 			{ new Tuple<Type, PageAction>(typeof(CurrentUserLeads), PageAction.RequestFloorDuty), new List<string> { PermissionKey.FloorDuty} },
-	
+
+			//Projects
+			{ new Tuple<Type, PageAction>(typeof(CalendarHandler), PageAction.AddAssistantAvailability), new List<string> {PermissionKey.AddEditAvailability} },
+			{ new Tuple<Type, PageAction>(typeof(CalendarHandler), PageAction.UpdateAssistantAvailability), new List<string> {PermissionKey.AddEditAvailability} },
+
 			//Settings Users
 			{ new Tuple<Type, PageAction>(typeof(User), PageAction.CreateTeam), new List<string> { PermissionKey.AddEditTeams} },
 			{ new Tuple<Type, PageAction>(typeof(User), PageAction.UpdateTeam), new List<string> { PermissionKey.AddEditTeams} },
@@ -80,10 +72,6 @@ namespace Gabriels.CRM.LeadManagement
 
 			//Templates
 			{ new Tuple<Type, PageAction>(typeof(PrintOrders), PageAction.ViewAll), new List<string> { PermissionKey.ViewPrintOrder } },
-			{ new Tuple<Type, PageAction>(typeof(Templates), PageAction.Detail), new List<string> { PermissionKey.ViewTemplate } },
-			{ new Tuple<Type, PageAction>(typeof(Templates), PageAction.AddTemplate), new List<string> { PermissionKey.AddTemplates } },
-			{ new Tuple<Type, PageAction>(typeof(Templates), PageAction.UpdateTemplate), new List<string> { PermissionKey.EditTemplates } },
-			{ new Tuple<Type, PageAction>(typeof(Templates), PageAction.DeleteTemplate), new List<string> { PermissionKey.DeleteTemplate } },
 		};
 
 		protected static Dictionary<Tuple<Type, PageAction>, string> PageActionsConfigurationFeatureDictionary = new Dictionary<Tuple<Type, PageAction>, string>
