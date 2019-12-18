@@ -12,7 +12,7 @@ using System.Web;
 
 namespace LeadManagement.ajax
 {
-    public class ListingsHandler : AjaxHandler
+	public class ListingsHandler : AjaxHandler
 	{
 		private const string GetListingExpenseCategories = "GetListingExpenseCategories";
 		private const string AddRemoveListingForCrossMarketing = "AddRemoveListingForCrossMarketing";
@@ -24,9 +24,8 @@ namespace LeadManagement.ajax
 		private const string AddRemoveListingForDailyQuickLook = "AddRemoveListingForDailyQuickLook";
 		private const string GetListingsDailyQuickLookConfig = "GetListingsDailyQuickLookConfig";
 		private const string GetDailyQuickLookListingsByRegion = "GetDailyQuickLookListingsByRegion";
-		private const string GetlistingImpressionsReportData = "GetlistingImpressionsReportData";
+		private const string GetListingImpressionsReportData = "GetlistingImpressionsReportData";
 		private const string GetRegionalCorporateAddress = "GetRegionalCorporateAddress";
-
 
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
 		public IListingsBL ListingsBL { get; set; }
@@ -36,191 +35,175 @@ namespace LeadManagement.ajax
 			switch (action)
 			{
 				case GetListingExpenseCategories:
+				{
+					var idWebsite = ApplicationUserProvider.GetApplicationUser().Website.IdWebsite;
+					var result = await ListingsBL.GetListingExpenseCategoriesByIdWebsiteAsync(idWebsite);
+					return new ProcessActionResult
 					{
-						var idWebsite = ApplicationUserProvider.GetApplicationUser().Website.IdWebsite;
-						var result = await ListingsBL.GetListingExpenseCategoriesByIdWebsiteAsync(idWebsite);
+						Status = true, Data = new {result = result}
+					};
+				}
 
-						return new ProcessActionResult
-						{
-							Status = true,
-							Data = new
-							{
-								result = result
-							}
-						};
-					}
 				#region Daily QuickLook
+
 				case AddRemoveListingForDailyQuickLook:
+				{
+					var idListing = ActionParameters.GetString("idListing");
+					var result = await ListingsBL.AddRemoveListingForDailyQuickLookAsync(idListing);
+					return new ProcessActionResult
 					{
-						var idListing = ActionParameters.GetString("idListing");
-						var result = await ListingsBL.AddRemoveListingForDailyQuickLookAsync(idListing);
+						Status = result > 0, Message = result > 0 ? "Success" : "Error"
+					};
+				}
 
-						return new ProcessActionResult
-						{
-							Status = result > 0,
-							Message = result > 0 ? "Success" : "Error"
-						};
-					}
 				case GetListingsDailyQuickLookConfig:
+				{
+					var idListings = (List<string>) LeadManagementHelper.Deserialize(
+						ActionParameters.GetString("idListings"), typeof(List<string>));
+					var listings = await ListingsBL.GetListingsDailyQuickLookConfigAsync(idListings);
+					return new ProcessActionResult
 					{
-						var idListings = (List<string>)LeadManagementHelper.Deserialize(ActionParameters.GetString("idListings"), typeof(List<string>));
-						var listings = await ListingsBL.GetListingsDailyQuickLookConfigAsync(idListings);
+						Status = true,
+						Data = new {listings}
+					};
+				}
 
-							return new ProcessActionResult
-							{
-								Status = true,
-								Data = new { listings } 
-							};
-					}
 				case GetDailyQuickLookListingsByRegion:
 				{
-						var region = ActionParameters.GetString("region");
-						region = String.IsNullOrEmpty(region) ? null : region;
-						var listings = await ListingsBL.GetDailyQuickLookListingsByRegionAsync(region);
+					var region = ActionParameters.GetString("region");
+					region = string.IsNullOrEmpty(region) ? null : region;
+					var listings = await ListingsBL.GetDailyQuickLookListingsByRegionAsync(region);
+					return new ProcessActionResult
+					{
+						Status = true, Data = new {listings}
+					};
+				}
 
-						return new ProcessActionResult
-						{
-							Status = true,
-							Data = new { listings }
-						};
-					}
 				#endregion
+
 				#region Cross Marketing
+
 				case AddRemoveListingForCrossMarketing:
+				{
+					var sharedIdAppUsers = (ArrayList) ActionParameters.GetObject("idAppUsers");
+					List<IntValue> idAppUsers;
+					try
 					{
-						var sharedIdAppUsers = (ArrayList)ActionParameters.GetObject("idAppUsers");
-						List<IntValue> idAppUsers;
-						try
-						{
-							idAppUsers = sharedIdAppUsers.Cast<int>().Select(value => new IntValue { Value = value }).ToList();
-						}
-						catch (Exception)
-						{
-							return new ProcessActionResult
-							{
-								Status = false,
-								Message = "Invalid 'idAppUsers' parameter."
-							};
-						}
-
-						var idListing = ActionParameters.GetString("idListing");
-						var renderData = new Dictionary<string, object>
-						{
-							{"forCrossMarketingListing", true},
-							{"listingUrl", string.Format("http://{0}/listingdetail/{1}", HttpContext.Current.Request.Headers[HttpRequestHeader.Host.ToString()], idListing)}
-						};
-
-						var notificationData = LeadManagementHelper.Serialize(renderData);
-
-						var result = await ListingsBL.AddRemoveListingForCrossMarketingAsync(idListing, ActionParameters.GetBool("isSharedGlobally"), idAppUsers, notificationData);
-
+						idAppUsers = sharedIdAppUsers.Cast<int>().Select(
+							value => new IntValue {Value = value}).ToList();
+					}
+					catch (Exception)
+					{
 						return new ProcessActionResult
 						{
-							Status = result > 0,
-							Message = result > 0 ? "Success" : "Error"
+							Status = false, Message = "Invalid 'idAppUsers' parameter."
 						};
 					}
+
+					var idListing = ActionParameters.GetString("idListing");
+					var renderData = new Dictionary<string, object>
+					{
+						{
+							"forCrossMarketingListing", true
+						},
+						{
+							"listingUrl",
+							$"http://{HttpContext.Current.Request.Headers[HttpRequestHeader.Host.ToString()]}/listingdetail/{idListing}"
+						}
+					};
+					var notificationData = LeadManagementHelper.Serialize(renderData);
+					var result = await ListingsBL.AddRemoveListingForCrossMarketingAsync(idListing,
+						ActionParameters.GetBool("isSharedGlobally"), idAppUsers, notificationData);
+
+					return new ProcessActionResult
+					{
+						Status = result > 0, Message = result > 0 ? "Success" : "Error"
+					};
+				}
+
 				case GetListingForCrossMarketing:
+				{
+					var idListing = ActionParameters.GetString("idListing");
+					var listingForCrossMarketing = await ListingsBL.GetListingForCrossMarketingAsync(idListing);
+					return new ProcessActionResult
 					{
-						var idListing = ActionParameters.GetString("idListing");
+						Status = true, Message = "Success", Data = new {listingForCrossMarketing}
+					};
+				}
 
-						var listingForCrossMarketing = await ListingsBL.GetListingForCrossMarketingAsync(idListing);
-
-						return new ProcessActionResult
-						{
-							Status = true,
-							Message = "Success",
-							Data = new
-							{
-								listingForCrossMarketing
-							}
-						};
-					}
 				case CheckIfCrossMarketingIsAvailableForListing:
+				{
+					var result = await ListingsBL.CheckIfCrossMarketingIsAvailableForListingAsync(
+						ActionParameters.GetString("idListing"));
+					return new ProcessActionResult
 					{
-						var result = await ListingsBL.CheckIfCrossMarketingIsAvailableForListingAsync(ActionParameters.GetString("idListing"));
+						Status = true, Data = new {result}
+					};
+				}
 
-						return new ProcessActionResult
-						{
-							Status = true,
-							Data = new
-							{
-								result
-							}
-						};
-					}
 				case CheckIfCrossMarketingListingIsShared:
+				{
+					var result = await ListingsBL.CheckIfCrossMarketingListingIsSharedAsync(
+						ActionParameters.GetString("idListing"));
+					return new ProcessActionResult
 					{
-						var result = await ListingsBL.CheckIfCrossMarketingListingIsSharedAsync(ActionParameters.GetString("idListing"));
+						Status = true, Data = new {result}
+					};
+				}
 
-						return new ProcessActionResult
-						{
-							Status = true,
-							Data = new
-							{
-								result
-							}
-						};
-					}
 				case GetCrossMarketingListings:
+				{
+					var eneRecords = await ListingsBL.GetCrossMarketingListingsAsync();
+					var listings = eneRecords.Select(rec => new Listing(rec)).ToList();
+					return new ProcessActionResult
 					{
-						var eneRecords = await ListingsBL.GetCrossMarketingListingsAsync();
+						Status = true,
+						Message = "Success",
+						Data = new {listings, totalListingCount = listings.Count()}
+					};
+				}
 
-						var listings = eneRecords.Select(rec => new Listing(rec));
-
-						return new ProcessActionResult
-						{
-							Status = true,
-							Message = "Success",
-							Data = new
-							{
-								listings,
-								totalListingCount = listings.Count()
-							}
-						};
-					}
 				case UpdateCrossMarketingEBlastDate:
+				{
+					var result = await ListingsBL.UpdateCrossMarketingEBlastDateAsync(
+						ActionParameters.GetString("idListing"), ActionParameters.GetDateTimeOrNull("date"));
+					return new ProcessActionResult
 					{
-						var result = await ListingsBL.UpdateCrossMarketingEBlastDateAsync(ActionParameters.GetString("idListing"), ActionParameters.GetDateTimeOrNull("date"));
+						Status = result > 0, Message = result > 0 ? "Success" : "Error"
+					};
+				}
 
-						return new ProcessActionResult
-						{
-							Status = result > 0,
-							Message = result > 0 ? "Success" : "Error"
-						};
-					}
 				#endregion
 
-				case GetlistingImpressionsReportData:
-					{
-						var listingImpressions = await ListingsBL.GetlistingImpressionsReportDataAsync(ActionParameters.GetString("idListing"), ActionParameters.GetInt("mode"), ActionParameters.GetDateTimeOrNull("startDate"), ActionParameters.GetDateTimeOrNull("endDate"));
+				case GetListingImpressionsReportData:
+				{
+					var listingImpressions = await ListingsBL.GetlistingImpressionsReportDataAsync(
+						ActionParameters.GetString("idListing"),
+						ActionParameters.GetInt("mode"),
+						ActionParameters.GetDateTimeOrNull("startDate"),
+						ActionParameters.GetDateTimeOrNull("endDate"));
 
-						return new ProcessActionResult
-						{
-							Status = true,
-							Data = new
-							{
-								listingImpressionsReportData = listingImpressions
-							}
-						};
-					}
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new {listingImpressionsReportData = listingImpressions}
+					};
+				}
 
 				case GetRegionalCorporateAddress:
-					{
-						var regionalCorporateAddress = await ListingsBL.GetRegionalCorporateAddressAsync();
+				{
+					var regionalCorporateAddress = await ListingsBL.GetRegionalCorporateAddressAsync();
 
-						return new ProcessActionResult
-						{
-							Status = true,
-							Data = new
-							{
-								regionalCorporateAddress
-							}
-						};
-					}
+					return new ProcessActionResult
+					{
+						Status = true, Data = new {regionalCorporateAddress}
+					};
+				}
 
 				default:
+				{
 					throw new Exception($"Action implementation is missing for {action}.");
+				}
 			}
 		}
 	}
