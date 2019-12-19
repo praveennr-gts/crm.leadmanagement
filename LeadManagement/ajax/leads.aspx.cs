@@ -351,7 +351,6 @@ namespace LeadManagement.Includes.ajax
 											leadtypegroups = leadTypes,
 											agents = currentUser.RecordType != RecordType.Agent
 												? (await AccountBL.GetAgentsWithOrWithoutUserAccountsByAccountDataAsync(currentUser.IdAccount, currentUser.IdAgent, null, 50)).Item1
-													.Where(agent => !string.IsNullOrEmpty(agent.AuthenticationToken))
 													.Select(agentData => new { agentData.IdAgent, agentData.AgentName })
 												: null
 										}

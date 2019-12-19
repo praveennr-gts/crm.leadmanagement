@@ -22,6 +22,8 @@ BEGIN
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
 
+	SET @MaxNoOfAgents = ISNULL(@MaxNoOfAgents, 50)
+
 	SELECT TOP (@MaxNoOfAgents) b.IdAgent
 		,a.FirstName + ' ' + a.LastName AS 'AgentName'
 		,a.IdAppUser
