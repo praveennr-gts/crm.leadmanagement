@@ -11,7 +11,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Net;
-using System.Net.Mail;
 using System.Web.UI;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 
@@ -30,749 +29,885 @@ namespace LeadManagement.Includes.ajax
 			{
 				var currentUser = AuthenticationManager.CurrentUser;
 
-				String returnValue = "";
+				var returnValue = string.Empty;
 				ProcessActionResult actionResult;
-				bool status = false;
+				var status = false;
 				switch (Action)
 				{
-
 					#region Users
+
 					case PageAction.GetStaticPage:
+					{
+						// int IdPage = ActionParameters.GetInt("id");
+						const string content = "<h1>Marketing Guide</h1>";
+						actionResult = new ProcessActionResult
 						{
-							// int IdPage = ActionParameters.GetInt("id");
-							string content = "<h1>Marketing Guide</h1>";
-							actionResult = new ProcessActionResult { Status = content != null, Data = new { PageContent = content } };
-							returnValue = LeadManagementHelper.Serialize(actionResult);
-							break;
-						}
+							Status = content != null, Data = new {PageContent = content}
+						};
+						returnValue = LeadManagementHelper.Serialize(actionResult);
+						break;
+					}
+
 					case PageAction.ViewAllMessages:
+					{
+						var filterMonthLimit = 2;
+						if (ActionParameters.GetBool("showall"))
 						{
-							int filterMonthLimit = 2;
-							if (ActionParameters.GetBool("showall"))
-								filterMonthLimit = 0;
-							List<MessageQueueItem> messages = MessageCenterController.GetAllMessageQueueItem(filterMonthLimit);
-							actionResult = new ProcessActionResult { Status = (messages != null), Data = new { messages = messages } };
-							returnValue = LeadManagementHelper.Serialize(actionResult);
-							break;
+							filterMonthLimit = 0;
 						}
+
+						var messages = MessageCenterController.GetAllMessageQueueItem(filterMonthLimit);
+						actionResult = new ProcessActionResult
+						{
+							Status = (messages != null), Data = new {messages}
+						};
+						returnValue = LeadManagementHelper.Serialize(actionResult);
+						break;
+					}
 
 					case PageAction.PushLeadSMSMessage:
+					{
+						status = MessageCenterController.PushLeadSMSMessageQueue(
+							ActionParameters.GetInt("IdLead"),
+							ActionParameters.GetString("SmsMessageBody"),
+							ActionParameters.GetString("ToPhoneNumber"));
+						actionResult = new ProcessActionResult
 						{
-							status = MessageCenterController.PushLeadSMSMessageQueue(ActionParameters.GetInt("IdLead"), ActionParameters.GetString("SmsMessageBody"), ActionParameters.GetString("ToPhoneNumber"));
-							actionResult = new ProcessActionResult { Status = status, Message = status ? "" : "Error sending SML" };
-							returnValue = LeadManagementHelper.Serialize(actionResult);
-							break;
-						}
-					case PageAction.PushMessage:
-						{
-							int messageVia = ActionParameters.GetInt("MessageVia");
-							string idAgents = ActionParameters.GetString("IdAgents");
-							string body = ActionParameters.GetString("Body");
-							status = false;
-							if (messageVia == 30)
-							{
-								status = MessageCenterController.PushMessageQueue(idAgents, body, 10) && MessageCenterController.PushMessageQueue(idAgents, body, 20);
-							}
-							else
-							{
-								status = MessageCenterController.PushMessageQueue(idAgents, body, messageVia);
-							}
+							Status = status, Message = status ? string.Empty : "Error sending SML"
+						};
+						returnValue = LeadManagementHelper.Serialize(actionResult);
+						break;
+					}
 
-							actionResult = new ProcessActionResult { Status = status };
-							returnValue = LeadManagementHelper.Serialize(actionResult);
-							break;
-						}
+					case PageAction.PushMessage:
+					{
+						var messageVia = ActionParameters.GetInt("MessageVia");
+						var idAgents = ActionParameters.GetString("IdAgents");
+						var body = ActionParameters.GetString("Body");
+						status = messageVia == 30
+							? MessageCenterController.PushMessageQueue(idAgents, body) &&
+							MessageCenterController.PushMessageQueue(idAgents, body, 20)
+							: MessageCenterController.PushMessageQueue(idAgents, body, messageVia);
+						actionResult = new ProcessActionResult
+						{
+							Status = status
+						};
+						returnValue = LeadManagementHelper.Serialize(actionResult);
+						break;
+					}
 
 					case PageAction.GetTempAuthenticationToken:
-						{
-							int idAppUser = ActionParameters.GetInt("idAppUser");
-							string tempAuthToken = UserController.GetTempAuthenticationToken(idAppUser);
-							actionResult = !String.IsNullOrEmpty(tempAuthToken) ?
-								new ProcessActionResult { Status = true, Data = new { url = "Impersonate.aspx?token=" + tempAuthToken } } :
-								new ProcessActionResult { Status = false, Data = null, Message = "Error" };
-							returnValue = LeadManagementHelper.Serialize(actionResult);
-							break;
-						}
+					{
+						var idAppUser = ActionParameters.GetInt("idAppUser");
+						var tempAuthToken = UserController.GetTempAuthenticationToken(idAppUser);
+						actionResult = !string.IsNullOrEmpty(tempAuthToken)
+							? new ProcessActionResult
+							{
+								Status = true, Data = new {url = "Impersonate.aspx?token=" + tempAuthToken}
+							}
+							: new ProcessActionResult
+							{
+								Status = false, Data = null, Message = "Error"
+							};
+						returnValue = LeadManagementHelper.Serialize(actionResult);
+						break;
+					}
+
 					case PageAction.UpdateAppUser:
+					{
+						var idAppUserPassed = ActionParameters.GetInt("IdAppUser");
+						var active = ActionParameters.GetBool("Active");
+						var password = ActionParameters.GetString("password");
+						var sendNotification = ActionParameters.Exists("ShouldNotifyAgentByEmail") &&
+												ActionParameters.GetString("ShouldNotifyAgentByEmail") == "Y";
+						var appUser = UserController.UpdateAppUser(idAppUserPassed, active, password, sendNotification);
+						if (appUser != null)
 						{
-							int idAppUserPassed = ActionParameters.GetInt("IdAppUser");
-							bool Active = ActionParameters.GetBool("Active");
-							string password = ActionParameters.GetString("password");
-							bool sendNotification = ActionParameters.Exists("ShouldNotifyAgentByEmail") && ActionParameters.GetString("ShouldNotifyAgentByEmail") == "Y";
-							AppUserInfo appUser = UserController.UpdateAppUser(idAppUserPassed, Active, password, sendNotification);
-							if (appUser != null)
-							{
-
-								actionResult = new ProcessActionResult
-								{
-									Status = true,
-									Message = "Success updating appuser",
-									Data = new { appUser }
-								};
-							}
-							else
-							{
-								actionResult = new ProcessActionResult { Status = false, Message = "Error", Data = null };
-							}
-
-							returnValue = LeadManagementHelper.Serialize(actionResult);
-							break;
-						}
-					case PageAction.ViewAllUsers:
-						{
-							//gets the app users
-							List<AppUserInfo> users = UserController.GetAppUsers();
-
-							foreach (AppUserInfo u in users)
-							{
-								u.RecordTypeDisplay = (u.RecordType == 3) ? "Administrator" : "Agent";
-								u.AllowLoginUserFullControl = false;
-								if (AuthorizationManager.IsUserAuthorized(PermissionKey.ManageUsers))//user is an admin with lesser permission group
-								{
-									u.AllowLoginUserFullControl = true;
-								}
-							}
-							//users = users.Where(U => (U.RecordType < (Int32)currentUser.RecordType) || (U.RecordType == (Int32)currentUser.RecordType) && U.IdPermissionGroup < currentUser.IdPermissionGroup).ToList();
-
-							actionResult = new ProcessActionResult { Status = true, Data = new { users = users.ToArray() } };
-							returnValue = LeadManagementHelper.Serialize(actionResult);
-							break;
-						}
-					#endregion
-					#region Offices
-					case PageAction.GetOffices:
-						{
-							var offices = UserController.GetOffices();
-							actionResult = new ProcessActionResult { Status = true, Data = new { offices } };
-							returnValue = LeadManagementHelper.Serialize(actionResult);
-							break;
-						}
-					#endregion
-
-					#region Agents
-					case PageAction.GetAgentContactInfo:
-						{
-							actionResult = new ProcessActionResult { Status = true, Data = new { agentContactInfo = UserController.GetRenderContext() } };
-							returnValue = LeadManagementHelper.Serialize(actionResult);
-							break;
-						}
-					case PageAction.ViewAll:
-						{
-							//gets the agent registered...
 							actionResult = new ProcessActionResult
 							{
 								Status = true,
-								Data = new { agents = UserController.GetAgents().Select(agent => new { Key = agent.AgentId, Value = agent.AgentName, agent.IdTeam, agent.Active, agent.IdAppUser }).ToArray() }
+								Message = "Success updating appuser",
+								Data = new {appUser}
 							};
-							returnValue = LeadManagementHelper.Serialize(actionResult);
-							break;
 						}
-					case PageAction.GetBrokerAgents:
+						else
 						{
-							var myagents = UserController.GetBrokerAgents().Select(A => new { Key = A.AgentId, Value = A.AgentName, Active = A.Active }).ToList();
-							actionResult = new ProcessActionResult { Status = true, Data = new { brokerAgents = myagents.ToArray() } };
-							returnValue = LeadManagementHelper.Serialize(actionResult);
-							break;
+							actionResult = new ProcessActionResult
+							{
+								Status = false, Message = "Error", Data = null
+							};
 						}
 
-					case PageAction.GetAgentsWithUserAccounts:
-						{
-							var agentsWithUserAccounts = UserController.GetAgentsWithUserAccounts().Select(agent => new { Key = agent.AgentId, Value = agent.AgentName, agent.IdAppUser }).ToList();
-							actionResult = new ProcessActionResult { Status = true, Data = new { agents = agentsWithUserAccounts.ToArray() } };
-							returnValue = LeadManagementHelper.Serialize(actionResult);
-							break;
-						}
-
-					case PageAction.GetAgentsDetailsByIds:
-						var user = ApplicationUserProvider.GetApplicationUser();
-						var ids = (List<string>)LeadManagementHelper.Deserialize(ActionParameters.GetString("idAgents", "[]"), typeof(List<string>)) ?? new List<string>();
-						var agentsInfo = UserController.GetAgentsDetailsByIds(user.Website.IdWebsite, ids);
-
-						actionResult = new ProcessActionResult { Status = true, Data = agentsInfo };
 						returnValue = LeadManagementHelper.Serialize(actionResult);
 						break;
+					}
+
+					case PageAction.ViewAllUsers:
+					{
+						//gets the app users
+						var users = UserController.GetAppUsers();
+
+						foreach (var userInfo in users)
+						{
+							userInfo.RecordTypeDisplay = (userInfo.RecordType == 3) ? "Administrator" : "Agent";
+							userInfo.AllowLoginUserFullControl = false ||
+																AuthorizationManager.IsUserAuthorized(PermissionKey
+																	.ManageUsers); //user is an admin with lesser permission group
+						}
+						//users = users.Where(U => (U.RecordType < (Int32)currentUser.RecordType) || (U.RecordType == (Int32)currentUser.RecordType) && U.IdPermissionGroup < currentUser.IdPermissionGroup).ToList();
+
+						actionResult = new ProcessActionResult {Status = true, Data = new {users = users.ToArray()}};
+						returnValue = LeadManagementHelper.Serialize(actionResult);
+						break;
+					}
+
+					#endregion
+
+					#region Offices
+
+					case PageAction.GetOffices:
+					{
+						var offices = UserController.GetOffices();
+						actionResult = new ProcessActionResult
+						{
+							Status = true, Data = new {offices}
+						};
+						returnValue = LeadManagementHelper.Serialize(actionResult);
+						break;
+					}
+
+					#endregion
+
+					#region Agents
+
+					case PageAction.GetAgentContactInfo:
+					{
+						actionResult = new ProcessActionResult
+						{
+							Status = true, Data = new {agentContactInfo = UserController.GetRenderContext()}
+						};
+						returnValue = LeadManagementHelper.Serialize(actionResult);
+						break;
+					}
+
+					case PageAction.ViewAll:
+					{
+						//gets the agent registered...
+						actionResult = new ProcessActionResult
+						{
+							Status = true,
+							Data = new
+							{
+								agents = UserController.GetAgents().Select(agent => new
+								{
+									Key = agent.AgentId, Value = agent.AgentName,
+									agent.IdTeam, agent.Active,
+									agent.IdAppUser
+								}).ToArray()
+							}
+						};
+						returnValue = LeadManagementHelper.Serialize(actionResult);
+						break;
+					}
+
+					case PageAction.GetBrokerAgents:
+					{
+						var myAgents = UserController.GetBrokerAgents().Select(agentInfo => new
+						{
+							Key = agentInfo.AgentId, Value = agentInfo.AgentName, Active = agentInfo.Active
+						}).ToList();
+						actionResult = new ProcessActionResult
+						{
+							Status = true, Data = new {brokerAgents = myAgents.ToArray()}
+						};
+						returnValue = LeadManagementHelper.Serialize(actionResult);
+						break;
+					}
+
+					case PageAction.GetAgentsWithUserAccounts:
+					{
+						var agentsWithUserAccounts = UserController.GetAgentsWithUserAccounts().Select(agent => new
+						{
+							Key = agent.AgentId, Value = agent.AgentName, agent.IdAppUser
+						}).ToList();
+						actionResult = new ProcessActionResult
+						{
+							Status = true, Data = new {agents = agentsWithUserAccounts.ToArray()}
+						};
+						returnValue = LeadManagementHelper.Serialize(actionResult);
+						break;
+					}
+
+					case PageAction.GetAgentsDetailsByIds:
+					{
+						var user = ApplicationUserProvider.GetApplicationUser();
+						var ids = (List<string>) LeadManagementHelper.Deserialize(
+									ActionParameters.GetString("idAgents", "[]"), typeof(List<string>))
+								?? new List<string>();
+						var agentsInfo = UserController.GetAgentsDetailsByIds(user.Website.IdWebsite, ids);
+						actionResult = new ProcessActionResult
+						{
+							Status = true, Data = agentsInfo
+						};
+						returnValue = LeadManagementHelper.Serialize(actionResult);
+						break;
+					}
+
 					#endregion
 
 					#region Teams
-					case PageAction.AllowSiteSetup:
-						var lead = await ContactsBL.GetContactByIdLeadAsync(ActionParameters.GetInt("idlead"));
-						List<AgentInfo> agents = TeamController.GetTeamAgentsByTeamId(2);
-						AgentInfo a = agents.FirstOrDefault(A => A.AgentId == currentUser.IdUser);
 
-						actionResult = new ProcessActionResult { Status = true, Data = new { allowSiteSetup = (lead.IdContactStatus == 1200 && ((a != null) || (currentUser.RecordType != RecordType.Agent))) } };
+					case PageAction.AllowSiteSetup:
+					{
+						var lead = await ContactsBL.GetContactByIdLeadAsync(ActionParameters.GetInt("idlead"));
+						var agents = TeamController.GetTeamAgentsByTeamId(2);
+						var agentInfo = agents.FirstOrDefault(agent => agent.AgentId == currentUser.IdUser);
+						actionResult = new ProcessActionResult
+						{
+							Status = true,
+							Data = new
+							{
+								allowSiteSetup = lead.IdContactStatus == 1200 &&
+												(agentInfo != null || currentUser.RecordType != RecordType.Agent)
+							}
+						};
 						returnValue = LeadManagementHelper.Serialize(actionResult);
 						break;
+					}
 
 					case PageAction.GetTeamAgentsByTeamId:
+					{
 						var idTeam = ActionParameters.GetInt("idTeam");
-						List<AgentInfo> teamAgents = TeamController.GetTeamAgentsByTeamId(idTeam);
+						var teamAgents = TeamController.GetTeamAgentsByTeamId(idTeam);
 						//actionResult = new ProcessActionResult { Status = true, Data = new { teamAgents = teamAgents.Select(A => A.AgentId).ToArray() } };
-						actionResult = new ProcessActionResult { Status = true, Data = new { teamAgents = teamAgents.ToArray() } };
+						actionResult = new ProcessActionResult
+						{
+							Status = true, Data = new {teamAgents = teamAgents.ToArray()}
+						};
 						returnValue = LeadManagementHelper.Serialize(actionResult);
 						break;
+					}
+
 					case PageAction.GetTeams:
+					{
+						var teams = TeamController.GetAgentTeams();
+						actionResult = new ProcessActionResult
 						{
-							List<Team> teams = TeamController.GetAgentTeams();
-							actionResult = new ProcessActionResult { Status = true, Data = new { teams = teams.ToArray() } };
-							returnValue = LeadManagementHelper.Serialize(actionResult);
-							break;
-						}
+							Status = true, Data = new {teams = teams.ToArray()}
+						};
+						returnValue = LeadManagementHelper.Serialize(actionResult);
+						break;
+					}
+
 					case PageAction.CreateTeam:
+					{
+						var idTeam = TeamController.CreateTeam(
+							ActionParameters.GetString("Name"),
+							ActionParameters.GetString("Description"),
+							ActionParameters.GetString("IdAgentList"),
+							ActionParameters.GetString("IdAgentTeamLeaderList"));
+
+						if (idTeam == -1)
 						{
-							var IdTeam = TeamController.CreateTeam(
-								ActionParameters.GetString("Name"),
-								ActionParameters.GetString("Description"),
-								ActionParameters.GetString("IdAgentList"),
-								ActionParameters.GetString("IdAgentTeamLeaderList"));
-
-							if (IdTeam == -1)
-							{
-								actionResult = new ProcessActionResult
-								{
-									Data = null,
-									Status = false
-								};
-
-							}
-
 							actionResult = new ProcessActionResult
 							{
-								Data = new
-								{
-									idTeam = IdTeam
-								},
-								Status = true
+								Data = null, Status = false
 							};
-							returnValue = LeadManagementHelper.Serialize(actionResult);
-							break;
-
 						}
+
+						actionResult = new ProcessActionResult
+						{
+							Data = new {idTeam}, Status = true
+						};
+						returnValue = LeadManagementHelper.Serialize(actionResult);
+						break;
+					}
+
 					case PageAction.UpdateTeam:
-						{
-							status = TeamController.UpdateAgentTeam(ActionParameters.GetInt("IdTeam"),
-								ActionParameters.GetString("Name"),
-								ActionParameters.GetString("Description"),
-								ActionParameters.GetString("IdAgentList"),
-								ActionParameters.GetString("IdAgentTeamLeaderList"),
-								ActionParameters.GetString("Active"));
+					{
+						status = TeamController.UpdateAgentTeam(ActionParameters.GetInt("IdTeam"),
+							ActionParameters.GetString("Name"),
+							ActionParameters.GetString("Description"),
+							ActionParameters.GetString("IdAgentList"),
+							ActionParameters.GetString("IdAgentTeamLeaderList"),
+							ActionParameters.GetString("Active"));
 
-							actionResult = new ProcessActionResult
-							{
-								Data = null,
-								Status = status,
-								Message = status ? "Error Updating Team" : "Success Updating Team"
-							};
-							returnValue = LeadManagementHelper.Serialize(actionResult);
-							break;
-						}
+						actionResult = new ProcessActionResult
+						{
+							Data = null,
+							Status = status,
+							Message = status ? "Error Updating Team" : "Success Updating Team"
+						};
+						returnValue = LeadManagementHelper.Serialize(actionResult);
+						break;
+					}
+
 					case PageAction.DeleteTeam:
+					{
+						status = TeamController.DeleteTeam(ActionParameters.GetInt("IdTeam"));
+						actionResult = new ProcessActionResult
 						{
-							status = TeamController.DeleteTeam(ActionParameters.GetInt("IdTeam"));
-							actionResult = new ProcessActionResult
-							{
-								Data = null,
-								Status = status,
-								Message = status ? "Error Deleting Team" : "Success Deleting Team"
-							};
-							returnValue = LeadManagementHelper.Serialize(actionResult);
-							break;
-						}
+							Data = null,
+							Status = status,
+							Message = status ? "Error Deleting Team" : "Success Deleting Team"
+						};
+						returnValue = LeadManagementHelper.Serialize(actionResult);
+						break;
+					}
+
 					#endregion
+
 					#region User
+
 					case PageAction.GetCMSWebsiteRedirect:
+					{
+						string websiteUrl = UserController.GetAgentCMSWebsiteUrl();
+						actionResult = new ProcessActionResult
 						{
-							string websiteUrl = UserController.GetAgentCMSWebsiteUrl();
-							actionResult = new ProcessActionResult { Status = !String.IsNullOrEmpty(websiteUrl), Data = new { websiteURL = websiteUrl } };
-							returnValue = LeadManagementHelper.Serialize(actionResult);
-							break;
-						}
+							Status = !String.IsNullOrEmpty(websiteUrl), Data = new {websiteURL = websiteUrl}
+						};
+						returnValue = LeadManagementHelper.Serialize(actionResult);
+						break;
+					}
+
 					case PageAction.Detail:
+					{
+						var userDetailDataObject = new
 						{
-							var currUserDetailDataObject =
-								new
-								{
-									IdAccount = currentUser.IdAccount,
-									IdAccountGroup = currentUser.IdAccountGroup,
-									IdUser = currentUser.IdUser,
-									IdAppUser = currentUser.IdAppUser,
-									AppUserName = currentUser.AppUserName,
-									ProfileImageUrl = currentUser.ProfileImageUrl,
-									//UserType = Enum.GetName(typeof(UserType), currentUser.UserType),
-									RecordType = Enum.GetName(typeof(RecordType), currentUser.RecordType),
-									Name = currentUser.Name,
-									LastName = currentUser.LastName,
-									FirstName = currentUser.FirstName,
-									Email = currentUser.Email,
-									PhotoUrl = currentUser.PhotoUrl,
-									TwitterUrl = currentUser.TwitterUrl,
-									FacebookUrl = currentUser.FacebookUrl,
-									LinkedInUrl = currentUser.LinkedInUrl,
-									RealtorProfileUrl = currentUser.RealtorProfileUrl,
-									GoogleSyncEnabled = currentUser.GoogleSyncEnabled,
-									ExchangeSyncEnabled = currentUser.ExchangeSyncEnabled,
-									ExchangeServerSyncEnabled = currentUser.ExchangeServerSyncEnabled,
-									ExchangeServerEmail = currentUser.ExchangeServerEmail,
-									ExchangeServerLogin = currentUser.ExchangeServerLogin,
-									ExchangeServerPassword = currentUser.ExchangeServerPassword,
-									ExchangeServer = currentUser.ExchangeServer,
-									InstagramUrl = currentUser.InstagramUrl,
-									ContactEmail = currentUser.ContactEmail,
-									ContactMobile = currentUser.ContactMobile,
-									ContactWebsite = currentUser.ContactWebsite,
-									LeadRoutingEnabled = currentUser.LeadRoutingEnabled,
-									IdWebsite = currentUser.Website.IdWebsite,
-									TemplateHeaderLogo = currentUser.TemplateHeaderLogo,
-									TemplateHeaderLogoDark = currentUser.TemplateHeaderLogoDark,
-									IdNotificationPreference = currentUser.IdNotificationPreference,
-									AgentDecodeSpokenLanguages = currentUser.AgentDecodeSpokenLanguages,
-									DateFormat = currentUser.DateFormat,
-									TimeFormat = currentUser.TimeFormat,
-									SalesGoal = currentUser.SalesGoal,
-									RentalsGoal = currentUser.RentalsGoal,
-									SalesCommissionGoal = currentUser.SalesCommissionGoal,
-									RentalsCommissionGoal = currentUser.RentalsCommissionGoal,
-									FollowUpSMS = currentUser.FollowUpSMS,
-									FollowUpEmail = currentUser.FollowUpEmail,
-									FollowUpCalendar = currentUser.FollowUpCalendar,
-									IncludeMyListingInDailyQuickLook = currentUser.IncludeMyListingInDailyQuickLook,
-									ConfluenceHelpEnabled = currentUser.ConfluenceHelpEnabled,
-									LowResolutionLimit = currentUser.LowResolutionLimit
-								};
-							actionResult = new ProcessActionResult { Status = true, Data = new { user = currUserDetailDataObject } };
-							returnValue = LeadManagementHelper.Serialize(actionResult);
-							break;
-						}
+							IdAccount = currentUser.IdAccount,
+							IdAccountGroup = currentUser.IdAccountGroup,
+							IdUser = currentUser.IdUser,
+							IdAppUser = currentUser.IdAppUser,
+							AppUserName = currentUser.AppUserName,
+							ProfileImageUrl = currentUser.ProfileImageUrl,
+							//UserType = Enum.GetName(typeof(UserType), currentUser.UserType),
+							RecordType = Enum.GetName(typeof(RecordType), currentUser.RecordType),
+							Name = currentUser.Name,
+							LastName = currentUser.LastName,
+							FirstName = currentUser.FirstName,
+							Email = currentUser.Email,
+							PhotoUrl = currentUser.PhotoUrl,
+							TwitterUrl = currentUser.TwitterUrl,
+							FacebookUrl = currentUser.FacebookUrl,
+							LinkedInUrl = currentUser.LinkedInUrl,
+							RealtorProfileUrl = currentUser.RealtorProfileUrl,
+							GoogleSyncEnabled = currentUser.GoogleSyncEnabled,
+							ExchangeSyncEnabled = currentUser.ExchangeSyncEnabled,
+							ExchangeServerSyncEnabled = currentUser.ExchangeServerSyncEnabled,
+							ExchangeServerEmail = currentUser.ExchangeServerEmail,
+							ExchangeServerLogin = currentUser.ExchangeServerLogin,
+							ExchangeServerPassword = currentUser.ExchangeServerPassword,
+							ExchangeServer = currentUser.ExchangeServer,
+							InstagramUrl = currentUser.InstagramUrl,
+							ContactEmail = currentUser.ContactEmail,
+							ContactMobile = currentUser.ContactMobile,
+							ContactWebsite = currentUser.ContactWebsite,
+							LeadRoutingEnabled = currentUser.LeadRoutingEnabled,
+							IdWebsite = currentUser.Website.IdWebsite,
+							TemplateHeaderLogo = currentUser.TemplateHeaderLogo,
+							TemplateHeaderLogoDark = currentUser.TemplateHeaderLogoDark,
+							IdNotificationPreference = currentUser.IdNotificationPreference,
+							AgentDecodeSpokenLanguages = currentUser.AgentDecodeSpokenLanguages,
+							DateFormat = currentUser.DateFormat,
+							TimeFormat = currentUser.TimeFormat,
+							SalesGoal = currentUser.SalesGoal,
+							RentalsGoal = currentUser.RentalsGoal,
+							SalesCommissionGoal = currentUser.SalesCommissionGoal,
+							RentalsCommissionGoal = currentUser.RentalsCommissionGoal,
+							FollowUpSMS = currentUser.FollowUpSMS,
+							FollowUpEmail = currentUser.FollowUpEmail,
+							FollowUpCalendar = currentUser.FollowUpCalendar,
+							IncludeMyListingInDailyQuickLook = currentUser.IncludeMyListingInDailyQuickLook,
+							ConfluenceHelpEnabled = currentUser.ConfluenceHelpEnabled,
+							LowResolutionLimit = currentUser.LowResolutionLimit
+						};
+						actionResult = new ProcessActionResult
+						{
+							Status = true, Data = new {user = userDetailDataObject}
+						};
+						returnValue = LeadManagementHelper.Serialize(actionResult);
+						break;
+					}
 
 					case PageAction.GetContextData:
+					{
+						var contextData = new
 						{
-							var contextData =
-								new
-								{
-									currentUser.CurrentContext,
-									Contexts = currentUser.Contexts.Select(context => new { context.IdAppUserContext, context.IdAppUser, context.IdAccountGroup, context.IdAccount, context.IdAgent, context.Name, context.Permissions, context.Dashboard })
-								};
+							currentUser.CurrentContext,
+							Contexts = currentUser.Contexts.Select(context => new
+							{
+								context.IdAppUserContext, context.IdAppUser, context.IdAccountGroup,
+								context.IdAccount, context.IdAgent, context.Name, context.Permissions,
+								context.Dashboard
+							})
+						};
+						returnValue = LeadManagementHelper.Serialize(new ProcessActionResult
+						{
+							Status = true, Data = new {contextData}
+						});
+						break;
+					}
 
-							returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Status = true, Data = new { contextData } });
-							break;
-						}
 					case PageAction.SetContextData:
+					{
+						var idAppUserContext = ActionParameters.GetInt("currentContext");
+						currentUser.CurrentContext = currentUser.Contexts.FirstOrDefault(
+							ctx => ctx.IdAppUserContext == idAppUserContext);
+						await AccountBL.UpdateApplicationUserInfoContextAsync(
+							currentUser.IdAppUser, currentUser.CurrentContext.IdAppUserContext);
+						returnValue = LeadManagementHelper.Serialize(new ProcessActionResult
 						{
-							var idAppUserContext = ActionParameters.GetInt("currentContext");
-
-							currentUser.CurrentContext = currentUser.Contexts.FirstOrDefault(ctx => ctx.IdAppUserContext == idAppUserContext);
-
-							await AccountBL.UpdateApplicationUserInfoContextAsync(currentUser.IdAppUser, currentUser.CurrentContext.IdAppUserContext);
-
-							returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Status = true });
-
-							break;
-						}
+							Status = true
+						});
+						break;
+					}
 
 					case PageAction.UpdateProfile:
+					{
+
+						status = await AccountBL.UpdateApplicationUserAsync(
+							ApplicationUserProvider.GetApplicationUser().Email,
+							ActionParameters.GetString("password"),
+							ActionParameters.GetString("facebookurl"),
+							ActionParameters.GetString("twitterurl"),
+							ActionParameters.GetString("IdNotificationPreference"),
+							ActionParameters.GetString("linkedinurl"),
+							ActionParameters.GetString("RealtorProfileUrl"),
+							googleSyncEnabled: ActionParameters.GetBoolorNull("googleSyncEnabled") ?? false,
+							exchangeSyncEnabled: ActionParameters.GetBoolorNull("exchangeSyncEnabled") ?? false,
+							exchangeServerSyncEnabled: ActionParameters.GetBoolorNull("exchangeServerSyncEnabled") ??
+														false,
+							exchangeServerEmail: ActionParameters.GetString("exchangeServerEmail"),
+							exchangeServerLogin: ActionParameters.GetString("exchangeServerLogin"),
+							exchangeServerPassword: ActionParameters.GetString("exchangeServerPassword"),
+							exchangeServer: ActionParameters.GetString("exchangeServer"),
+							leadRoutingEnabled: ActionParameters.GetString("LeadRoutingEnabled"),
+							contactEmail: ActionParameters.GetString("ContactEmail"),
+							contactMobile: ActionParameters.GetString("ContactMobile"),
+							contactWebsite: ActionParameters.GetString("ContactWebsite"),
+							instagramUrl: ActionParameters.GetString("InstagramUrl"),
+							profileImageUrl: ActionParameters.GetString("ProfileImageUrl"),
+							salesGoal: ActionParameters.GetDecimalOrNull("SalesGoal"),
+							rentalsGoal: ActionParameters.GetDecimalOrNull("RentalsGoal"),
+							salesCommissionGoal: ActionParameters.GetDoubleOrNull("SalesCommissionGoal"),
+							rentalsCommissionGoal: ActionParameters.GetDoubleOrNull("RentalsCommissionGoal"),
+							followUpSMS: ActionParameters.GetBoolorNull("FollowUpSMS") ?? false,
+							followUpEmail: ActionParameters.GetBoolorNull("FollowUpEmail") ?? false,
+							followUpCalendar: ActionParameters.GetBoolorNull("FollowUpCalendar") ?? false,
+							includeMyListingInDailyQuickLook: ActionParameters.GetBoolorNull(
+																"includeMyListingInDailyQuickLook") ?? false,
+							confluenceHelpEnabled: ActionParameters.GetBoolorNull("confluenceHelpEnabled") ?? true
+						);
+						var message = status ? string.Empty : "Error Updating Profile";
+						actionResult = new ProcessActionResult()
 						{
+							Status = status, Message = message
+						};
 
-							status = await AccountBL.UpdateApplicationUserAsync(ApplicationUserProvider.GetApplicationUser().Email,
-								ActionParameters.GetString("password"),
-								ActionParameters.GetString("facebookurl"),
-								ActionParameters.GetString("twitterurl"),
-								ActionParameters.GetString("IdNotificationPreference"),
-								ActionParameters.GetString("linkedinurl"),
-								ActionParameters.GetString("RealtorProfileUrl"),
-								googleSyncEnabled: ActionParameters.GetBoolorNull("googleSyncEnabled") ?? false,
-								exchangeSyncEnabled: ActionParameters.GetBoolorNull("exchangeSyncEnabled") ?? false,
-								exchangeServerSyncEnabled: ActionParameters.GetBoolorNull("exchangeServerSyncEnabled") ?? false,
-								exchangeServerEmail: ActionParameters.GetString("exchangeServerEmail"),
-								exchangeServerLogin: ActionParameters.GetString("exchangeServerLogin"),
-								exchangeServerPassword: ActionParameters.GetString("exchangeServerPassword"),
-								exchangeServer: ActionParameters.GetString("exchangeServer"),
-								leadRoutingEnabled: ActionParameters.GetString("LeadRoutingEnabled"),
-								contactEmail: ActionParameters.GetString("ContactEmail"),
-								contactMobile: ActionParameters.GetString("ContactMobile"),
-								contactWebsite: ActionParameters.GetString("ContactWebsite"),
-								instagramUrl: ActionParameters.GetString("InstagramUrl"),
-								profileImageUrl: ActionParameters.GetString("ProfileImageUrl"),
-								salesGoal: ActionParameters.GetDecimalOrNull("SalesGoal"),
-								rentalsGoal: ActionParameters.GetDecimalOrNull("RentalsGoal"),
-								salesCommissionGoal: ActionParameters.GetDoubleOrNull("SalesCommissionGoal"),
-								rentalsCommissionGoal: ActionParameters.GetDoubleOrNull("RentalsCommissionGoal"),
-								followUpSMS: ActionParameters.GetBoolorNull("FollowUpSMS") ?? false,
-								followUpEmail: ActionParameters.GetBoolorNull("FollowUpEmail") ?? false,
-								followUpCalendar: ActionParameters.GetBoolorNull("FollowUpCalendar") ?? false,
-								includeMyListingInDailyQuickLook: ActionParameters.GetBoolorNull("includeMyListingInDailyQuickLook") ?? false,
-								confluenceHelpEnabled: ActionParameters.GetBoolorNull("confluenceHelpEnabled") ?? true
-								);
-
-							string message = status ? "" : "Error Updating Profile";
-
-							actionResult = new ProcessActionResult() { Status = status, Message = message };
-
-							if (status)
-							{
-								DynamicDataProviderFactory.SessionDataProvider.UpdateProfileDateTime = DateTime.Now;
-							}
-							currentUser = AuthenticationManager.CurrentUser;
-
-							var currUserDetailDataObject =
-								new
-								{
-									IdAccount = currentUser.IdAccount,
-									IdAccountGrop = currentUser.IdAccountGroup,
-									IdUser = currentUser.IdUser,
-									IdAppUser = currentUser.IdAppUser,
-									AppUserName = currentUser.AppUserName,
-									ProfileImageUrl = currentUser.ProfileImageUrl,
-									RecordType = Enum.GetName(typeof(RecordType), currentUser.RecordType),
-									Name = currentUser.Name,
-									LastName = currentUser.LastName,
-									FirstName = currentUser.FirstName,
-									Email = currentUser.Email,
-									PhotoUrl = currentUser.PhotoUrl,
-									TwitterUrl = currentUser.TwitterUrl,
-									FacebookUrl = currentUser.FacebookUrl,
-									LinkedInUrl = currentUser.LinkedInUrl,
-									RealtorProfileUrl = currentUser.RealtorProfileUrl,
-									GoogleSyncEnabled = currentUser.GoogleSyncEnabled,
-									ExchangeSyncEnabled = currentUser.ExchangeSyncEnabled,
-									ExchangeServerSyncEnabled = currentUser.ExchangeServerSyncEnabled,
-									ExchangeServerEmail = currentUser.ExchangeServerEmail,
-									ExchangeServerLogin = currentUser.ExchangeServerLogin,
-									ExchangeServerPassword = currentUser.ExchangeServerPassword,
-									ExchangeServer = currentUser.ExchangeServer,
-									InstagramUrl = currentUser.InstagramUrl,
-									ContactEmail = currentUser.ContactEmail,
-									ContactMobile = currentUser.ContactMobile,
-									ContactWebsite = currentUser.ContactWebsite,
-									LeadRoutingEnabled = currentUser.LeadRoutingEnabled,
-									IdWebsite = currentUser.Website.IdWebsite,
-									TemplateHeaderLogo = currentUser.TemplateHeaderLogo,
-									TemplateHeaderLogoDark = currentUser.TemplateHeaderLogoDark,
-									IdNotificationPreference = currentUser.IdNotificationPreference,
-									SalesGoal = currentUser.SalesGoal,
-									RentalsGoal = currentUser.RentalsGoal,
-									SalesCommissionGoal = currentUser.SalesCommissionGoal,
-									RentalsCommissionGoal = currentUser.RentalsCommissionGoal,
-									FollowUpSMS = currentUser.FollowUpSMS,
-									FollowUpEmail = currentUser.FollowUpEmail,
-									FollowUpCalendar = currentUser.FollowUpCalendar,
-									IncludeMyListingInDailyQuickLook = currentUser.IncludeMyListingInDailyQuickLook,
-									ConfluenceHelpEnabled = currentUser.ConfluenceHelpEnabled,
-									LowResolutionLimit = currentUser.LowResolutionLimit
-								};
-
-							actionResult.Data = new { user = currUserDetailDataObject };
-							returnValue = LeadManagementHelper.Serialize(actionResult);
-							break;
+						if (status)
+						{
+							DynamicDataProviderFactory.SessionDataProvider.UpdateProfileDateTime = DateTime.Now;
 						}
+
+						currentUser = AuthenticationManager.CurrentUser;
+						var userDetailDataObject = new
+						{
+							IdAccount = currentUser.IdAccount,
+							IdAccountGrop = currentUser.IdAccountGroup,
+							IdUser = currentUser.IdUser,
+							IdAppUser = currentUser.IdAppUser,
+							AppUserName = currentUser.AppUserName,
+							ProfileImageUrl = currentUser.ProfileImageUrl,
+							RecordType = Enum.GetName(typeof(RecordType), currentUser.RecordType),
+							Name = currentUser.Name,
+							LastName = currentUser.LastName,
+							FirstName = currentUser.FirstName,
+							Email = currentUser.Email,
+							PhotoUrl = currentUser.PhotoUrl,
+							TwitterUrl = currentUser.TwitterUrl,
+							FacebookUrl = currentUser.FacebookUrl,
+							LinkedInUrl = currentUser.LinkedInUrl,
+							RealtorProfileUrl = currentUser.RealtorProfileUrl,
+							GoogleSyncEnabled = currentUser.GoogleSyncEnabled,
+							ExchangeSyncEnabled = currentUser.ExchangeSyncEnabled,
+							ExchangeServerSyncEnabled = currentUser.ExchangeServerSyncEnabled,
+							ExchangeServerEmail = currentUser.ExchangeServerEmail,
+							ExchangeServerLogin = currentUser.ExchangeServerLogin,
+							ExchangeServerPassword = currentUser.ExchangeServerPassword,
+							ExchangeServer = currentUser.ExchangeServer,
+							InstagramUrl = currentUser.InstagramUrl,
+							ContactEmail = currentUser.ContactEmail,
+							ContactMobile = currentUser.ContactMobile,
+							ContactWebsite = currentUser.ContactWebsite,
+							LeadRoutingEnabled = currentUser.LeadRoutingEnabled,
+							IdWebsite = currentUser.Website.IdWebsite,
+							TemplateHeaderLogo = currentUser.TemplateHeaderLogo,
+							TemplateHeaderLogoDark = currentUser.TemplateHeaderLogoDark,
+							IdNotificationPreference = currentUser.IdNotificationPreference,
+							SalesGoal = currentUser.SalesGoal,
+							RentalsGoal = currentUser.RentalsGoal,
+							SalesCommissionGoal = currentUser.SalesCommissionGoal,
+							RentalsCommissionGoal = currentUser.RentalsCommissionGoal,
+							FollowUpSMS = currentUser.FollowUpSMS,
+							FollowUpEmail = currentUser.FollowUpEmail,
+							FollowUpCalendar = currentUser.FollowUpCalendar,
+							IncludeMyListingInDailyQuickLook = currentUser.IncludeMyListingInDailyQuickLook,
+							ConfluenceHelpEnabled = currentUser.ConfluenceHelpEnabled,
+							LowResolutionLimit = currentUser.LowResolutionLimit
+						};
+						actionResult.Data = new
+						{
+							user = userDetailDataObject
+						};
+						returnValue = LeadManagementHelper.Serialize(actionResult);
+						break;
+					}
+
 					#endregion
+
 					#region GetUtilityServiceContext
-					case PageAction.GetUtilityServiceContext:
-						{
-							//TODO: once we need more broad usage we can change the name as well as what we return
-							//TODO: right now we are using it only in upload-protected-manager and upload-manager module only 
-							string fileServiceUrl = LeadManagementHelper.FileServiceUrl;
-							string emailServiceUrl = LeadManagementHelper.EmailServiceUrl;
-							string chartingServiceUrl = LeadManagementHelper.ChartingServiceUrl;
-							var uploadsettings =
-								new
-								{
-									Token = currentUser.Token,
-									ServiceUrl = fileServiceUrl,
-									EmailServiceUrl = emailServiceUrl,
-									ChartingServiceUrl = chartingServiceUrl
 
-								};
-							actionResult = new ProcessActionResult { Status = true, Data = new { utilityServiceSettings = uploadsettings } };
-							returnValue = LeadManagementHelper.Serialize(actionResult);
-							break;
-						}
+					case PageAction.GetUtilityServiceContext:
+					{
+						//TODO: once we need more broad usage we can change the name as well as what we return
+						//TODO: right now we are using it only in upload-protected-manager and upload-manager module only 
+						var fileServiceUrl = LeadManagementHelper.FileServiceUrl;
+						var emailServiceUrl = LeadManagementHelper.EmailServiceUrl;
+						var chartingServiceUrl = LeadManagementHelper.ChartingServiceUrl;
+						var uploadSettings = new
+						{
+							Token = currentUser.Token,
+							ServiceUrl = fileServiceUrl,
+							EmailServiceUrl = emailServiceUrl,
+							ChartingServiceUrl = chartingServiceUrl
+						};
+						actionResult = new ProcessActionResult
+						{
+							Status = true, Data = new {utilityServiceSettings = uploadSettings}
+						};
+						returnValue = LeadManagementHelper.Serialize(actionResult);
+						break;
+					}
+
 					#endregion
+
 					#region Files
+
 					case PageAction.GetProtectedFiles:
+					{
+						var result = FileController.GetProtectedFiles(
+							ActionParameters.GetString("idsource"),
+							ActionParameters.GetInt("IdFileType"));
+						actionResult = new ProcessActionResult
 						{
-							List<UploadedProtectedFile> result = FileController.GetProtectedFiles(ActionParameters.GetString("idsource"), ActionParameters.GetInt("IdFileType"));
-							actionResult = new ProcessActionResult { Status = true, Data = new { files = result } };
-							returnValue = LeadManagementHelper.Serialize(actionResult);
-							break;
-						}
+							Status = true, Data = new {files = result}
+						};
+						returnValue = LeadManagementHelper.Serialize(actionResult);
+						break;
+					}
+
 					case PageAction.DeleteFile:
+					{
+						status = FileController.DeleteFile(ActionParameters.GetInt("IdFile"));
+						actionResult = new ProcessActionResult
 						{
-							status = FileController.DeleteFile(ActionParameters.GetInt("IdFile"));
-							actionResult = new ProcessActionResult
-							{
-								Status = status,
-								Message = status ? "Document has been deleted" : "Error deleting document"
-							};
-							returnValue = LeadManagementHelper.Serialize(actionResult);
-							break;
-						}
+							Status = status,
+							Message = status ? "Document has been deleted" : "Error deleting document"
+						};
+						returnValue = LeadManagementHelper.Serialize(actionResult);
+						break;
+					}
+
 					#endregion
+
 					#region UpdateFile
 
 					case PageAction.UpdateFile:
+					{
+						status = FileController.UpdateFile(ActionParameters.GetInt("IdFile"),
+							ActionParameters.GetInt("IdParentFile"),
+							ActionParameters.GetString("FileName"), ActionParameters.GetString("IdAgent"),
+							ActionParameters.GetString("Tag"));
+						actionResult = new ProcessActionResult
 						{
-							status = FileController.UpdateFile(ActionParameters.GetInt("IdFile"), ActionParameters.GetInt("IdParentFile"),
-								ActionParameters.GetString("FileName"), ActionParameters.GetString("IdAgent"),
-								ActionParameters.GetString("Tag"));
+							Status = status,
+							Message = status ? string.Empty : "Error Updating document"
+						};
 
-							actionResult = new ProcessActionResult
-							{
-								Status = status,
-								Message = status ? "" : "Error Updating document"
-							};
-
-							returnValue = LeadManagementHelper.Serialize(actionResult);
-							break;
-						}
+						returnValue = LeadManagementHelper.Serialize(actionResult);
+						break;
+					}
 
 					#endregion
 
 					#region UpdateProtectedFile
 
 					case PageAction.UpdateProtectedFile:
+					{
+						status = FileController.UpdateProtectedFile(
+							ActionParameters.GetInt("IdFile"),
+							ActionParameters.GetInt("IdDocumentType"));
+						actionResult = new ProcessActionResult
 						{
-							status = FileController.UpdateProtectedFile(ActionParameters.GetInt("IdFile"),
-								ActionParameters.GetInt("IdDocumentType"));
-
-							actionResult = new ProcessActionResult
-							{
-								Status = status,
-								Message = status ? "" : "Error Updating document"
-							};
-
-							returnValue = LeadManagementHelper.Serialize(actionResult);
-							break;
-						}
+							Status = status,
+							Message = status ? string.Empty : "Error Updating document"
+						};
+						returnValue = LeadManagementHelper.Serialize(actionResult);
+						break;
+					}
 
 					#endregion
+
 					#region DeleteProtectedFile
 
 					case PageAction.DeleteProtectedFile:
+					{
+						status = FileController.DeleteProtectedFile(ActionParameters.GetInt("idfile"));
+						actionResult = new ProcessActionResult
 						{
-							status = FileController.DeleteProtectedFile(ActionParameters.GetInt("idfile"));
-							actionResult = new ProcessActionResult
-							{
-								Status = status,
-								Message = status ? "" : "Error Deleting document"
-							};
-
-							returnValue = LeadManagementHelper.Serialize(actionResult);
-							break;
-						}
+							Status = status,
+							Message = status ? string.Empty : "Error Deleting document"
+						};
+						returnValue = LeadManagementHelper.Serialize(actionResult);
+						break;
+					}
 
 					#endregion
+
 					#region CreateFolder
 
 					case PageAction.CreateFolder:
+					{
+						var idFile = FileController.CreateFolder(ActionParameters.GetInt("IdFileType"),
+							ActionParameters.GetString("FileName"), ActionParameters.GetInt("IdParentFile"),
+							ActionParameters.GetString("Tag", string.Empty));
+						if (idFile > -1)
 						{
-							var idFile = FileController.CreateFolder(ActionParameters.GetInt("IdFileType"),
-								ActionParameters.GetString("FileName"), ActionParameters.GetInt("IdParentFile"), ActionParameters.GetString("Tag", ""));
-
-							if (idFile > -1)
-							{
-								status = true;
-							}
-
-							ProcessActionResult result = new ProcessActionResult
-							{
-								Status = status,
-								Message = status ? "Document has been created" : "Error creating document",
-								Data = new
-								{
-									idFile = idFile
-								}
-							};
-
-							returnValue = LeadManagementHelper.Serialize(result);
-							break;
+							status = true;
 						}
+
+						var result = new ProcessActionResult
+						{
+							Status = status,
+							Message = status ? "Document has been created" : "Error creating document",
+							Data = new {idFile}
+						};
+
+						returnValue = LeadManagementHelper.Serialize(result);
+						break;
+					}
 
 					#endregion
 
 					#region SendSSOLoginData
+
 					case PageAction.SendSSOLoginData:
+					{
+						//lets send the email with either fileurl or/and comments
+						var ssoType = ActionParameters.GetString("ssotype");
+						var userProvidedEmail = ActionParameters.GetString("email");
+						try
 						{
-
-							//lets send the email with either fileurl or/and comments
-							string ssotype = ActionParameters.GetString("ssotype");
-							string userProvidedEmail = ActionParameters.GetString("email");
-							try
+							var renderData = new Dictionary<string, object>
 							{
-
-								Dictionary<string, object> renderData = new Dictionary<string, object>();
-								renderData.Add("User", currentUser.IdUser);
-								renderData.Add("Email", currentUser.Email);
-								renderData.Add("Name", ActionParameters.GetString("name"));
-								renderData.Add("UserProvidedEmail", userProvidedEmail);
-								renderData.Add("OfficeName", ActionParameters.GetString("officename"));
-								renderData.Add("ssotype", ssotype);
-
-								string notificationdata = LeadManagementHelper.Serialize<Dictionary<string, object>>(renderData);
-								bool notificationSent = NotificationController.AddEmailNotification(4, ActionParameters.GetString("comments"), currentUser.IdAppUser, notificationdata);
-								returnValue =
-									LeadManagementHelper.Serialize(new ProcessActionResult()
-									{
-										Status = notificationSent,
-										Message = notificationSent ? "Your " + ssotype + " login request has been sent!" : "Your " + ssotype + " login request cannot be sent at this time. Please contact tech support!"
-									});
-							}
-							catch (Exception ex)
+								{"User", currentUser.IdUser},
+								{"Email", currentUser.Email},
+								{"Name", ActionParameters.GetString("name")},
+								{"UserProvidedEmail", userProvidedEmail},
+								{"OfficeName", ActionParameters.GetString("officename")},
+								{"ssotype", ssoType}
+							};
+							var notificationData = LeadManagementHelper.Serialize(renderData);
+							var notificationSent = NotificationController.AddEmailNotification(4,
+								ActionParameters.GetString("comments"), currentUser.IdAppUser, notificationData);
+							returnValue = LeadManagementHelper.Serialize(new ProcessActionResult()
 							{
-								ExceptionLogger.LogException(new CRMException(String.Format("Send toolkit/xpressdoc login data account: {0} user:{1}, comments:{2}", currentUser.IdAccount, currentUser.IdAgent, ActionParameters.GetString("comments")), ex));
-								returnValue =
-									LeadManagementHelper.Serialize(new ProcessActionResult()
-									{
-										Status = false,
-										Message = "Error sending " + ssotype + " login request."
-									});
-
-							}
-
-
-							break;
-
+								Status = notificationSent,
+								Message = notificationSent
+									? $"Your {ssoType} login request has been sent!"
+									: $"Your {ssoType} login request cannot be sent at this time. Please contact tech support!"
+							});
 						}
+						catch (Exception ex)
+						{
+							ExceptionLogger.LogException(new CRMException(
+								$"Send toolkit/xpressdoc login data account: {currentUser.IdAccount} user:{currentUser.IdAgent}, comments:{ActionParameters.GetString("comments")}",
+								ex));
+							returnValue = LeadManagementHelper.Serialize(new ProcessActionResult()
+							{
+								Status = false, Message = "Error sending " + ssoType + " login request."
+							});
+						}
+
+						break;
+					}
+
 					#endregion
 
-
 					#region GetCustomerDocumentTypes
+
 					case PageAction.GetCustomerDocumentTypes:
+					{
+						var types = LeadController.GetCustomerDocumentTypes();
+						returnValue = LeadManagementHelper.Serialize(new ProcessActionResult
 						{
-							List<KeyValuePair<string, int>> types = LeadController.GetCustomerDocumentTypes();
-							returnValue = LeadManagementHelper.Serialize(new ProcessActionResult { Status = true, Data = new { customerDocumentTypes = types.ToArray() } });
-							break;
-						}
+							Status = true, Data = new {customerDocumentTypes = types.ToArray()}
+						});
+						break;
+					}
+
 					#endregion
 
 					#region AgentBlog
+
 					case PageAction.CreateAgentBlog:
-						{
-							int idAppUser = ActionParameters.GetInt("IdAppUser");
-							AgentBlog agentBlog = UserController.GetAgentBlog(idAppUser);
-							if (agentBlog.ProcessStatus == 1)
-							{
-								returnValue =
-									LeadManagementHelper.Serialize(new ProcessActionResult
-									{
-										Data = new { agentBlog = agentBlog.ToAgentBlogWrapper() },
-										Message = "",
-										Status = true
-									});
-							}
-							else if (agentBlog.ProcessStatus == -10)
-							{
-								//TODO: I need token by idAppUser
-								string serviceUrl = "http://172.20.3.55:13000/GenerateAgentBlog?token=" + agentBlog.AuthenticationToken;
+					{
+						var idAppUser = ActionParameters.GetInt("IdAppUser");
+						var agentBlog = UserController.GetAgentBlog(idAppUser);
 
-								HttpWebRequest httpWReq = (HttpWebRequest)WebRequest.Create(serviceUrl);
-								httpWReq.Timeout = 300000;
-								httpWReq.Method = "GET";
-								try
+						if (agentBlog.ProcessStatus == 1)
+						{
+							returnValue = LeadManagementHelper.Serialize(
+								new ProcessActionResult
 								{
-
-									HttpWebResponse response = (HttpWebResponse)httpWReq.GetResponse();
-									Stream streamTxt = response.GetResponseStream();
-
-									if (streamTxt != null)
-									{
-										string responseString = new StreamReader(streamTxt).ReadToEnd();
-										GenerateAgentStatusResponse obj = (GenerateAgentStatusResponse)LeadManagementHelper.Deserialize(responseString, typeof(GenerateAgentStatusResponse));
-										if (!obj.Equals(default(GenerateAgentStatusResponse)))
-										{
-
-											bool createBlogStatus = obj.Status;
-
-											bool stat = false;
-											if (createBlogStatus)
-											{
-
-												stat = UserController.AppendAgentBlogLog(agentBlog.IdAgent, obj.WebsiteUrl, obj.Username, obj.Password);
-
-											}
-
-											agentBlog = UserController.GetAgentBlog(idAppUser);
-
-											returnValue = LeadManagementHelper.Serialize((createBlogStatus && stat) ?
-												new ProcessActionResult { Data = new { agentBlog = agentBlog }, Message = "", Status = (agentBlog.ProcessStatus == 1) } :
-												new ProcessActionResult { Data = new { agentBlog = new AgentBlog(-1) }, Message = obj.Message + "[" + obj.TimeStamp + "]", Status = false });
-										}
-									}
-
-								}
-								catch (Exception ex)
-								{
-									ExceptionLogger.LogException(new CRMException(String.Format("CRM GetHTTPResponse to generate AgentBlog  IdAppUser[ {0} ] Error ", idAppUser), ex));
-									returnValue =
-									LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { agentBlog = new AgentBlog(-1) }, Message = "Service Error Setting Up Agent Blog", Status = false });
-								}
-							}
-							else
-							{
-								returnValue =
-									LeadManagementHelper.Serialize(new ProcessActionResult { Data = new { agentBlog = new AgentBlog(-1) }, Message = "Service Error Setting Up Agent Blog", Status = false });
-							}
-
-							break;
+									Data = new {agentBlog = agentBlog.ToAgentBlogWrapper()},
+									Message = string.Empty,
+									Status = true
+								});
 						}
-
-					case PageAction.GetAgentBlog:
+						else if (agentBlog.ProcessStatus == -10)
 						{
-							int idAppUser = ActionParameters.GetInt("IdAppUser");
-							AgentBlog agentBlog = UserController.GetAgentBlog(idAppUser);
-							returnValue =
-									LeadManagementHelper.Serialize(new ProcessActionResult
-									{
-										Data = new { agentBlog = agentBlog.ToAgentBlogWrapper() },
-										Message = "",
-										Status = true
-									});
-
-							break;
-						}
-					#endregion
-
-
-
-					#region RequestListingSupport
-					case PageAction.RequestListingSupport:
-						{
+							//TODO: I need token by idAppUser
+							var serviceUrl = "http://172.20.3.55:13000/GenerateAgentBlog?token=" +
+											agentBlog.AuthenticationToken;
+							var httpWReq = (HttpWebRequest) WebRequest.Create(serviceUrl);
+							httpWReq.Timeout = 300000;
+							httpWReq.Method = "GET";
 							try
 							{
-								Dictionary<string, object> renderData = new Dictionary<string, object>();
+								var response = (HttpWebResponse) httpWReq.GetResponse();
+								var streamTxt = response.GetResponseStream();
 
-								if (!String.IsNullOrEmpty(ActionParameters.GetString("advertising")))
+								if (streamTxt != null)
 								{
-									renderData.Add("advertising", ActionParameters.GetString("advertising").Split(';'));
-								}
-								if (!String.IsNullOrEmpty(ActionParameters.GetString("quicklisting")))
-								{
-									renderData.Add("quicklisting", ActionParameters.GetString("quicklisting").Split(';'));
-								}
-								if (!String.IsNullOrEmpty(ActionParameters.GetString("quicklisting")))
-								{
-									renderData.Add("postcard", ActionParameters.GetString("postcard").Split(';'));
-								}
-								if (!String.IsNullOrEmpty(ActionParameters.GetString("bookphotography")))
-								{
-									renderData.Add("bookphotography", ActionParameters.GetString("bookphotography").Split(';'));
-								}
-								if (!String.IsNullOrEmpty(ActionParameters.GetString("templates")))
-								{
-									renderData.Add("templates", ActionParameters.GetString("templates").Split(';'));
-								}
-								if (!String.IsNullOrEmpty(ActionParameters.GetString("copyforeblast")))
-								{
-									renderData.Add("copyforeblast", ActionParameters.GetString("copyforeblast").Split(';'));
-								}
-								if (!String.IsNullOrEmpty(ActionParameters.GetString("allselected")))
-								{
-									renderData.Add("allselected", ActionParameters.GetString("allselected"));
-								}
+									var responseString = new StreamReader(streamTxt).ReadToEnd();
+									var obj = (GenerateAgentStatusResponse) LeadManagementHelper.Deserialize(
+										responseString, typeof(GenerateAgentStatusResponse));
+									if (!obj.Equals(default(GenerateAgentStatusResponse)))
+									{
+										var createBlogStatus = obj.Status;
+										var stat = false;
+										if (createBlogStatus)
+										{
+											stat = UserController.AppendAgentBlogLog(
+												agentBlog.IdAgent, obj.WebsiteUrl,
+												obj.Username, obj.Password);
+										}
 
-								Listing listing = ListingController.GetListingByIdMLS(ActionParameters.GetString("IdMLS"));
+										agentBlog = UserController.GetAgentBlog(idAppUser);
+										returnValue = LeadManagementHelper.Serialize((createBlogStatus && stat)
+											? new ProcessActionResult
+											{
+												Data = new {agentBlog},
+												Message = string.Empty,
+												Status = (agentBlog.ProcessStatus == 1)
+											}
+											: new ProcessActionResult
+											{
+												Data = new {agentBlog = new AgentBlog(-1)},
+												Message = obj.Message + "[" + obj.TimeStamp + "]",
+												Status = false
+											});
+									}
+								}
+							}
+							catch (Exception ex)
+							{
+								ExceptionLogger.LogException(new CRMException(
+									$"CRM GetHTTPResponse to generate AgentBlog  IdAppUser[ {idAppUser} ] Error ", ex));
+								returnValue = LeadManagementHelper.Serialize(new ProcessActionResult
+								{
+									Data = new {agentBlog = new AgentBlog(-1)},
+									Message = "Service Error Setting Up Agent Blog", Status = false
+								});
+							}
+						}
+						else
+						{
+							returnValue = LeadManagementHelper.Serialize(
+								new ProcessActionResult
+								{
+									Data = new {agentBlog = new AgentBlog(-1)},
+									Message = "Service Error Setting Up Agent Blog",
+									Status = false
+								});
+						}
 
-								renderData.Add("listing", listing);
+						break;
+					}
 
-								string template = @"
+					case PageAction.GetAgentBlog:
+					{
+						var idAppUser = ActionParameters.GetInt("IdAppUser");
+						var agentBlog = UserController.GetAgentBlog(idAppUser);
+						returnValue = LeadManagementHelper.Serialize(new ProcessActionResult
+						{
+							Data = new {agentBlog = agentBlog.ToAgentBlogWrapper()},
+							Message = string.Empty,
+							Status = true
+						});
+
+						break;
+					}
+
+					#endregion
+
+					#region RequestListingSupport
+
+					case PageAction.RequestListingSupport:
+					{
+						try
+						{
+							var renderData = new Dictionary<string, object>();
+							if (!string.IsNullOrEmpty(ActionParameters.GetString("advertising")))
+							{
+								renderData.Add("advertising", ActionParameters.GetString("advertising").Split(';'));
+							}
+
+							if (!string.IsNullOrEmpty(ActionParameters.GetString("quicklisting")))
+							{
+								renderData.Add("quicklisting", ActionParameters.GetString("quicklisting").Split(';'));
+							}
+
+							if (!string.IsNullOrEmpty(ActionParameters.GetString("quicklisting")))
+							{
+								renderData.Add("postcard", ActionParameters.GetString("postcard").Split(';'));
+							}
+
+							if (!string.IsNullOrEmpty(ActionParameters.GetString("bookphotography")))
+							{
+								renderData.Add("bookphotography",
+									ActionParameters.GetString("bookphotography").Split(';'));
+							}
+
+							if (!string.IsNullOrEmpty(ActionParameters.GetString("templates")))
+							{
+								renderData.Add("templates", ActionParameters.GetString("templates").Split(';'));
+							}
+
+							if (!string.IsNullOrEmpty(ActionParameters.GetString("copyforeblast")))
+							{
+								renderData.Add("copyforeblast", ActionParameters.GetString("copyforeblast").Split(';'));
+							}
+
+							if (!string.IsNullOrEmpty(ActionParameters.GetString("allselected")))
+							{
+								renderData.Add("allselected", ActionParameters.GetString("allselected"));
+							}
+
+							var listing = ListingController.GetListingByIdMLS(ActionParameters.GetString("IdMLS"));
+							renderData.Add("listing", listing);
+							var template = @"
    <table border='0' cellpadding='0' cellspacing='0' style='color:#707070;font-family:Helvetica,Arial,sans-serif;font-size:12px;line-height:160%' width='680'>
       <tbody>
       {{#listing}}
@@ -865,45 +1000,45 @@ namespace LeadManagement.Includes.ajax
       </tbody>
    </table>
 ";
-
-								string message =
-									Nustache.Core.Render.StringToString(template, renderData);
-
-								SmtpClient mailclient = MailUtility.GetSmtpClient(BaseConfiguration.SmtpPort, BaseConfiguration.SmtpHost);
-								MailMessage mailMessage = MailUtility.GetMailMessage(BaseConfiguration.LocalTestEmail,
-																						"Request Listing Support", message);
-								mailclient.Send(mailMessage);
-								returnValue =
-									LeadManagementHelper.Serialize(new ProcessActionResult()
-									{
-										Status = true,
-										Message = "Your listing support request has been sent."
-									});
-
-							}
-							catch (Exception ex)
-							{
-								ExceptionLogger.LogException(new CRMException(String.Format("Send listing support request account: {0} user:{1}, listing:{2}", currentUser.IdAccount, currentUser.IdAgent, ActionParameters.GetString("listing")), ex));
-								returnValue =
-									LeadManagementHelper.Serialize(new ProcessActionResult()
-									{
-										Status = false,
-										Message = "Error sending listing support request."
-									});
-
-							}
-
-
-							break;
-
+							var message = Nustache.Core.Render.StringToString(template, renderData);
+							var emailClient = MailUtility.GetSmtpClient(BaseConfiguration.SmtpPort,
+								BaseConfiguration.SmtpHost);
+							var mailMessage = MailUtility.GetMailMessage(
+								BaseConfiguration.LocalTestEmail, "Request Listing Support", message);
+							emailClient.Send(mailMessage);
+							returnValue = LeadManagementHelper.Serialize(
+								new ProcessActionResult()
+								{
+									Status = true,
+									Message = "Your listing support request has been sent."
+								});
 						}
-						#endregion
+						catch (Exception ex)
+						{
+							ExceptionLogger.LogException(new CRMException(
+								$"Send listing support request account: {currentUser.IdAccount} user:{currentUser.IdAgent}, listing:{ActionParameters.GetString("listing")}",
+								ex));
+							returnValue =
+								LeadManagementHelper.Serialize(new ProcessActionResult()
+								{
+									Status = false, Message = "Error sending listing support request."
+								});
+						}
+
+						break;
+					}
+
+					#endregion
 
 				}
-				if (!Response.IsClientConnected) return;
+
+				if (!Response.IsClientConnected)
+				{
+					return;
+				}
+
 				returnValue = returnValue.Trim();
 				Response.Write(returnValue);
-
 			}));
 		}
 	}
