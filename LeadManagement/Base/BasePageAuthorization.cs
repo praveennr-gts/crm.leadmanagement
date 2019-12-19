@@ -23,19 +23,8 @@ namespace Gabriels.CRM.LeadManagement
 			{ new Tuple<Type, PageAction>(typeof(ServiceProviders), PageAction.ReviewServiceProvider), new List<string> { PermissionKey.AddReview } },
 			
 			{ new Tuple<Type, PageAction>(typeof(Utility), PageAction.PreviewListingAlertResults), new List<string> { PermissionKey.ViewListingAlert } },
-
-			//Listings
-			{ new Tuple<Type, PageAction>(typeof(Listings), PageAction.ViewMyListings), new List<string> { PermissionKey.ViewMylisting} },
-			{ new Tuple<Type, PageAction>(typeof(Listings), PageAction.GetListingByMLSId), new List<string> { PermissionKey.ViewMlsListing} },
-			{ new Tuple<Type, PageAction>(typeof(Listings), PageAction.AddPocketListing), new List<string> { PermissionKey.AddEditPocketListing} },
-			{ new Tuple<Type, PageAction>(typeof(Listings), PageAction.UpdatePocketListing), new List<string> { PermissionKey.AddEditPocketListing} },
-			{ new Tuple<Type, PageAction>(typeof(Listings), PageAction.EnhanceListing), new List<string> { PermissionKey.AddListingEnhancement} },
-			{ new Tuple<Type, PageAction>(typeof(Listings), PageAction.AddShowing), new List<string> { PermissionKey.ScheduleShowings} },
 			{ new Tuple<Type, PageAction>(typeof(Utility), PageAction.CreatePropertyDomain), new List<string> { PermissionKey.PropertyDomain} },
-			{ new Tuple<Type, PageAction>(typeof(Listings), PageAction.ViewCompanyListings), new List<string> { PermissionKey.ViewCompanyListing} },
-			{ new Tuple<Type, PageAction>(typeof(Listings), PageAction.ViewSoldListings), new List<string> { PermissionKey.ViewSoldListings} },
-			{ new Tuple<Type, PageAction>(typeof(Listings), PageAction.GetPropertyWebsite), new List<string> { PermissionKey.ViewPropertyWebsite} },
-
+			
 			//Projects
 			{ new Tuple<Type, PageAction>(typeof(CalendarHandler), PageAction.AddAssistantAvailability), new List<string> {PermissionKey.AddEditAvailability} },
 			{ new Tuple<Type, PageAction>(typeof(CalendarHandler), PageAction.UpdateAssistantAvailability), new List<string> {PermissionKey.AddEditAvailability} },
