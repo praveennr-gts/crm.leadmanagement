@@ -460,7 +460,6 @@ namespace LeadManagement.ajax
 
 				case GetAgentsAllFields:
 				{
-					//TODO: check if this is OK
 					return new ProcessActionResult
 					{
 						Status = true,
@@ -470,7 +469,6 @@ namespace LeadManagement.ajax
 
 				case GetEmailTemplateListingSection:
 				{
-					//TODO: check if this is OK
 					return new ProcessActionResult
 					{
 						Status = true,
