@@ -1255,58 +1255,69 @@ namespace Gabriels.CRM.LeadManagement
 			}
 			return result;
 		}
-		
-		public static string GetListingRawDataById(string IdListing)
+
+		public static string GetListingRawDataById(string idListing)
 		{
-			if(String.IsNullOrEmpty( IdListing))
+			if (string.IsNullOrEmpty(idListing))
 			{
 				return "{\"Status\":false,\"Data\":null,\"Message\":\"Error\"}";
 			}
+
 			try
 			{
-				IdListing = IdListing.Split(new string[] { "-l-" }, StringSplitOptions.None)[1].ToUpper();
-				SqlParameter[] parameters = new SqlParameter[]
-											{
-												new SqlParameter("@IdListing", IdListing )
-											};
-				DataSet listingRawData = DbHelperSQL.RunProcedure("usp_Listings_GetRawXMLDataById", parameters, "listingrawxml");
-				if(listingRawData!=null  && listingRawData.Tables.Count > 0 && listingRawData.Tables[0].Rows.Count > 0 )
+				idListing = idListing.Split(new string[] {"-l-"}, StringSplitOptions.None)[1].ToUpper();
+				var parameters = new SqlParameter[]
+				{
+					new SqlParameter("@IdListing", idListing)
+				};
+				var listingRawData = DbHelperSQL.RunProcedure("usp_Listings_GetRawXMLDataById", parameters, "listingrawxml");
+				if (listingRawData != null && listingRawData.Tables.Count > 0 &&
+					listingRawData.Tables[0].Rows.Count > 0)
 				{
 					var timezoneBL = Container.Resolve<ITimeZoneBL>();
-					string date = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(listingRawData.Tables[0].Rows[0]["DateAvailable"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "dddd, MMMM dd, yyyy") ?? String.Empty;
-					string xml = "<Data>" + Convert.ToString(listingRawData.Tables[0].Rows[0]["RawData"]) +
-								 Convert.ToString(listingRawData.Tables[0].Rows[0]["Sellers"]) +
-								 "<DateAvailable>" + date + "</DateAvailable>" + "</Data>";
-					string rawData = SerilizeXmlNode(xml);
+					var date = timezoneBL.ConvertDateTimeToString(
+									timezoneBL.ConvertToLocalDateTime(
+										listingRawData.Tables[0].Rows[0]["DateAvailable"],
+										AuthenticationManager.CurrentUser.UTCOffsetMinutes),
+									"dddd, MMMM dd, yyyy")
+								?? string.Empty;
+					var xml = "<Data>" +
+							Convert.ToString(listingRawData.Tables[0].Rows[0]["RawData"]) +
+							Convert.ToString(listingRawData.Tables[0].Rows[0]["Sellers"]) +
+							"<DateAvailable>" + date + "</DateAvailable>" +
+							"</Data>";
+					var rawData = SerializeXmlNode(xml);
 					return rawData;
 					//return JsonConvert.SerializeXmlNode(doc);
 				}
 
-			}catch(Exception ex)
-			{
-				ExceptionLogger.LogException(new CRMException(String.Format("CRM GetListingRawDataById IdListing[ {0} ] Error ", IdListing), ex));
-
 			}
+			catch (Exception ex)
+			{
+				ExceptionLogger.LogException(new CRMException(
+					$"CRM GetListingRawDataById IdListing[ {idListing} ] Error ", ex));
+			}
+
 			return "{\"Status\":false,\"Data\":null,\"Message\":\"Error\"}";
 		}
 
-		
-
-		private static string SerilizeXmlNode(string Xml)
+		private static string SerializeXmlNode(string xml)
 		{
-			
-				XDocument d = XDocument.Parse(Xml);
-				foreach (var des in d.Descendants())
-					des.RemoveAttributes();
-				XmlDocument doc = new XmlDocument();
-				using (var xmlReader = d.CreateReader())
-				{
-					doc.Load(xmlReader);
-				}
-				return JsonConvert.SerializeXmlNode(doc); 
-			
+			var d = XDocument.Parse(xml);
+			foreach (var des in d.Descendants())
+			{
+				des.RemoveAttributes();
+			}
+
+			var doc = new XmlDocument();
+			using (var xmlReader = d.CreateReader())
+			{
+				doc.Load(xmlReader);
+			}
+
+			return JsonConvert.SerializeXmlNode(doc);
 		}
-		
+
 		public static bool UpdateListingNote(int IdNote, string Note, string IdAgent)
 		{
 			try
