@@ -1484,7 +1484,8 @@ namespace LeadManagement.ajax
 
 				case GetListingRawDataById:
 				{
-					//TODO: check if this is correct
+					//TODO: check if this is still used, if it's correct and why it crashes - usp_Listings_GetRawXMLDataById
+					//Invalid object name 'CRM_Listings.dbo.ListingData_RawXML'.
 					return (ProcessActionResult) LeadManagementHelper.Deserialize(
 						ListingController.GetListingRawDataById(ActionParameters.GetString("idlisting")),
 						typeof(ProcessActionResult));
