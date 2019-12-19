@@ -159,7 +159,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 								&& new QueryContainerDescriptor<ContactESInfo>().Nested(
 									nested =>
 										nested.Path(path => path.Emails)
-											  .Query(query => query.Term(term => term.Field(field => field.Emails.First().Email).Value(searchTerm)))))
+											  .Query(query => query.Wildcard(wildcard => wildcard.Field(field => field.Emails.First().Email).Value("*" + searchTerm + "*")))))
 						|| (new QueryContainerDescriptor<ContactESInfo>().Nested(
 							nested =>
 								nested.Path(path => path.Phones)
