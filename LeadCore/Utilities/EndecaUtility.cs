@@ -571,7 +571,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
 			string accountHierarchy,
 			int listingsQueryAccountFilterType,
 			string idAgent,
-			string marketStatus,
+			string[] marketStatuses,
 			string addressDisplay,
 			PipelineType pipelineType,
 			out long totalRecords)
@@ -608,7 +608,16 @@ namespace Gabriels.CRM.LeadCore.Utilities
 			}
 
 			eneQuery.NavERecSearches = erecSearchList;
-			eneQuery.NavRecordStructureExpr = string.Format("collection()/record[MarketStatus=collection(\"dimensions\")/dval[name=\"MarketStatus\"]/dval[name=\"{0}\"]//id]", marketStatus);
+			
+			if (marketStatuses.Length > 0)
+			{
+				var marketStatusQuery = new List<string>();
+				foreach (var marketStatus in marketStatuses)
+				{
+					marketStatusQuery.Add(string.Format("MarketStatus=collection(\"dimensions\")/dval[name=\"MarketStatus\"]/dval[name=\"{0}\"]//id", marketStatus));
+				}
+				eneQuery.NavRecordStructureExpr = string.Format("collection()/record[{0}]", string.Join(" or ", marketStatusQuery));
+			}
 			
 			try
 			{
@@ -644,7 +653,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogException(new CRMException(String.Format("Querying Endeca GetOfflineListingsByMarketStatusAndAddress {0}{1}", marketStatus, addressDisplay)));
+				ExceptionLogger.LogException(new CRMException(String.Format("Querying Endeca GetOfflineListingsByMarketStatusAndAddress {0}{1}", string.Join(", ", marketStatuses), addressDisplay)));
 				return recList;
 			}
 		}

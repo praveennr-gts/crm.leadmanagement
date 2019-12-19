@@ -430,7 +430,7 @@ namespace LeadManagement.Includes.ajax
 								}
 								else
 								{
-									var listings = ListingController.GetListingsByMarketStatusAndAddress("Contract Signed", ActionParameters.GetString("addressDisplay"), PipelineType.ActiveListings);
+									var listings = ListingController.GetListingsByMarketStatusAndAddress(new string[] { "Under Contract", "Contract Pending" }, ActionParameters.GetString("addressDisplay"), PipelineType.ActiveListings);
 
 									var count = ActionParameters.GetInt("count");
 
@@ -473,7 +473,7 @@ namespace LeadManagement.Includes.ajax
 								}
 								else
 								{
-									var listings = ListingController.GetListingsByMarketStatusAndAddress("Temporarily Off Market", ActionParameters.GetString("addressDisplay"), PipelineType.OfflineListings);
+									var listings = ListingController.GetListingsByMarketStatusAndAddress(new string[] { "Temporarily Off Market"}, ActionParameters.GetString("addressDisplay"), PipelineType.OfflineListings);
 
 									var count = ActionParameters.GetInt("count");
 

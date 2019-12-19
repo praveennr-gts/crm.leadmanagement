@@ -921,22 +921,22 @@ namespace Gabriels.CRM.LeadManagement
 
 		}
 
-		public static KeyValuePair<long, List<Listing>> GetListingsByMarketStatusAndAddress(string MarketStatus, string AddressDisplay, PipelineType pipelineType)
+		public static KeyValuePair<long, List<Listing>> GetListingsByMarketStatusAndAddress(string[] marketStatuses, string addressDisplay, PipelineType pipelineType)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
-			var Website = currentUser.Website;
+			var website = currentUser.Website;
 
 			List<Listing> listings = new List<Listing>();
 			long totalRecords = 0;
 			try
 			{
-				IEnumerable<Dictionary<string, string>> eneResult = EndecaUtility.GetListingsByMarketStatusAndAddress(Website.IdWebsite, currentUser.AccountHierarchy, (int)currentUser.ListingsQueryAccountFilterType, currentUser.IdAgent, MarketStatus, AddressDisplay, pipelineType, out totalRecords);
-				listings.AddRange(eneResult.Select(ENERecord => new Listing(ENERecord, Website, pipelineType: pipelineType)));
+				IEnumerable<Dictionary<string, string>> eneResult = EndecaUtility.GetListingsByMarketStatusAndAddress(website.IdWebsite, currentUser.AccountHierarchy, (int)currentUser.ListingsQueryAccountFilterType, currentUser.IdAgent, marketStatuses, addressDisplay, pipelineType, out totalRecords);
+				listings.AddRange(eneResult.Select(ENERecord => new Listing(ENERecord, website, pipelineType: pipelineType)));
 			}
 			catch (Exception ex)
 			{
 				ExceptionLogger.LogException(
-					new CRMException(string.Format("ListingController GetOfflineListingsByMarketStatusAndAddress {0}", Website.IdWebsite.ToString()), ex));
+					new CRMException(string.Format("ListingController GetListingsByMarketStatusAndAddress {0}", website.IdWebsite.ToString()), ex));
 			}
 
 			return new KeyValuePair<long, List<Listing>>(totalRecords, listings);
