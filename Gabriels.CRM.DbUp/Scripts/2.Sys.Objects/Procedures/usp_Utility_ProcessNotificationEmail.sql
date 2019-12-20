@@ -203,14 +203,7 @@ BEGIN
 			,ContactName = ISNULL(c.Firstname,'')+' '+ISNULL(c.LastName,'')
 			,ContactEmail = ce.Email
 			,ContactPhone = cp.Phone
-			,ContactTag = STUFF((
-					SELECT ',' + Con.NAME
-					FROM ContactTag CT
-					INNER JOIN Configuration_Tags con ON CT.IdTag = con.IdTag
-					WHERE CT.IdContact = c.IdContact
-						AND ISNULL(CT.Active, 1) = 1
-					FOR XML PATH('')
-					), 1, 1, '')
+			,ContactTag = ''
 			,ContactDateCreated = CONVERT(VARCHAR, c.DateCreated, 101)
 			,IdAgent = ISNULL(d.IdAgent, '')
 			,AgentEmail = ISNULL(CASE 
@@ -281,6 +274,7 @@ BEGIN
 			AND j.RecordType = 2 -- Assume notification on agent level
 		LEFT JOIN dbo.BHHS_Office_NotificationEmail bo WITH (NOLOCK) ON c.IdAccountGroup = bo.IdAccountGroup
 			AND c.IdAccount = bo.IdAccount
+		LEFT JOIN dbo.Configuration_WebsitePrimaryAccount cwp WITH (NOLOCK) ON cwp.IdWebsite=h.ClientIdWebSite
 		WHERE a.ProcessStatus = (
 				SELECT IdEmailProcessStatus
 				FROM Configuration_EmailProcessStatus
@@ -288,6 +282,7 @@ BEGIN
 				)
 			AND a.IdNotificationType = @IdNotificationType
 			AND c.Active = 1
+			AND ((cwp.IdWebsite IS NOT NULL AND g.IdAccount<>0 AND u.IdAccount <> 0) OR cwp.IdWebsite IS NULL)
 	END
 
 	IF @IdNotificationType IN (40)
@@ -426,8 +421,9 @@ BEGIN
 				)
 	END
 END
+
 GO
 
-GRANT EXEC
-	ON [dbo].usp_Utility_ProcessNotificationEmail
+GRANT EXEC 
+	ON [dbo].[usp_Utility_ProcessNotificationEmail]
 	TO [crm]

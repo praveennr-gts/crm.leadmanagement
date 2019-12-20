@@ -176,5 +176,17 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 
 		Task<WidgetsStatsInfo> GetWidgetsStatsByIdAppUserAsync(int idAppUser);
 
+		Task BulkUpdateContactESStatusAsync(IEnumerable<int> idContacts, string contactStatusKey);
+
+		Task BulkUpdateContactStatusAsync(IEnumerable<IntValueInfo> idContacts, int idContactStatus, int idAppUser);
+
+		Task BulkUpdateContactESTypesAsync(IEnumerable<int> idContacts, IEnumerable<string> contactTypeKeys);
+
+		Task BulkUpdateContactTypesAsync(IEnumerable<IntValueInfo> idContacts, IEnumerable<ContactTypeInfo> contactTypes, int idAppUser);
+
+		Task BulkUpdateContactESAgentAsync(IEnumerable<int> idContacts, int idAccountGroup, int idAccount, string accountHeierarchy, string idAgent, string agentName);
+
+		Task BulkUpdateContactAgentAsync(IEnumerable<IntValueInfo> idContacts, int idAppUser, string idAgent);
+
 	}
 }

@@ -11,59 +11,36 @@ GO
 CREATE PROCEDURE [dbo].[usp_Utility_GetEmailTemplateForPreviewImageGeneration]
 AS
 BEGIN
-	--  RETURN;
-	
-	SELECT top 20 IdEmailTemplate ,
-	        IdEmailTemplateType ,
-	        a.IdAccount ,
-	        a.IdAccountGroup ,
-	        b.AuthenticationToken,
-	        Name ,
-	        DefaultCC ,
-	        DefaultBCC ,
-	        Subject ,
-	        Body ,
-	        CreatedBy ,
-	        DateModified ,
-	        a.Active ,
-	        PreviewImageUrl ,
-	        ShouldGeneratePreviewImage,
-			ISNULL(useTemplateStudio,'N') as 'useTemplateStudio'
-	FROM dbo.EmailTemplate a
-	LEFT JOIN (SELECT IdAccount, IdAccountGroup, MIN(AuthenticationToken) AS AuthenticationToken
-				FROM AppUser b
-				WHERE b.RecordType IN (3,4) AND b.Active = 'Y'
-				GROUP BY IdAccount, IdAccountGroup
-				) b
-		ON a.IdAccount = b.IdAccount AND a.IdAccountGroup = b.IdAccountGroup
-	WHERE ShouldGeneratePreviewImage = 'Y'
-	--AND (Body NOT LIKE '%chrome-extension://%' AND Body NOT LIKE '%mailto:%')
 
-/*
-	SELECT IdEmailTemplate ,
-	        IdEmailTemplateType ,
-	        a.IdAccount ,
-	        a.IdAccountGroup ,
-	        b.AuthenticationToken,
-	        Name ,
-	        DefaultCC ,
-	        DefaultBCC ,
-	        Subject ,
-	        Body ,
-	        CreatedBy ,
-	        DateModified ,
-	        a.Active ,
-	        PreviewImageUrl ,
-	        ShouldGeneratePreviewImage
-	FROM dbo.EmailTemplate a
-	LEFT JOIN (SELECT *, ROW_NUMBER() OVER (PARTITION BY IdAccount, IdAccountGroup ORDER BY AuthenticationToken) AS RowNum
-				FROM AppUser b
-				WHERE b.RecordType IN (3,4) AND b.Active = 'Y'
-				) b
-		ON a.IdAccount = b.IdAccount AND a.IdAccountGroup = b.IdAccountGroup
-	WHERE ShouldGeneratePreviewImage = 'Y'
-		AND b.RowNum = 1
-*/
+	SELECT TOP 20 IdEmailTemplate,
+		IdEmailTemplateType,
+		IdAccount,
+		IdAccountGroup,
+		AuthenticationToken = (
+			-- when app user exists, use that to get authentication token
+			CASE WHEN IdAppUser IS NOT NULL THEN (SELECT TOP 1 AuthenticationToken FROM AppUser b WHERE b.IdAppUser = IdAppUser)
+			-- otherwise, get it based on account and user type
+			ELSE (SELECT TOP 1 MIN(AuthenticationToken)
+						FROM AppUser b
+						WHERE b.RecordType IN (3,4) AND b.Active = 'Y'
+								AND b.IdAccount = IdAccount AND b.IdAccountGroup = IdAccountGroup
+						GROUP BY IdAccount, IdAccountGroup
+			) END
+		),
+		Name,
+		DefaultCC,
+		DefaultBCC,
+		Subject,
+		Body,
+		CreatedBy,
+		DateModified,
+		Active,
+		PreviewImageUrl,
+		ShouldGeneratePreviewImage,
+		ISNULL(useTemplateStudio,'N') AS 'useTemplateStudio'
+	FROM dbo.EmailTemplate
+	WHERE ShouldGeneratePreviewImage = 'Y'  
+
 
 END
 

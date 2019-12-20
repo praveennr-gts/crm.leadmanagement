@@ -12,7 +12,6 @@ CREATE PROCEDURE [dbo].[usp_CRM_GetCampaigns] @IdAppUserContext INT
 	,@IdCampaignType INT = 10
 AS
 BEGIN
-
 	DECLARE @IdAccount INT
 		,@IdAccountGroup INT
 		,@IdAgent NVARCHAR(50)
@@ -25,6 +24,8 @@ BEGIN
 		,@IdCampaigns_IN NVARCHAR(MAX) = ''
 		,@SQL NVARCHAR(MAX) = ''
 		,@AccountHierarchy NVARCHAR(255)
+		,@IsSecondaryOwners BIT = 0
+		,@PartialProcessStatus INT
 	DECLARE @ChildRoles TABLE (IdAgent NVARCHAR(50))
 	DECLARE @IdCampaigns_OUT TABLE (IdCampaign INT)
 
@@ -39,7 +40,6 @@ BEGIN
 	LEFT JOIN Cache_Agent CA WITH (NOLOCK) ON CA.IdAgent = AC.IdAgent
 		AND CA.IdAccountGroup = AC.IdAccountGroup
 	WHERE IdAppUserContext = @IdAppUserContext
-
 
 	SELECT @IdWebsite = IdWebsite
 	FROM Cache_ParentAccounts WITH (NOLOCK)
@@ -57,29 +57,41 @@ BEGIN
 	FROM Configuration_Campaigns WITH (NOLOCK)
 	WHERE IdWebsite = @IdWebsite
 
+	SELECT @PartialProcessStatus = IdEmailProcessStatus
+	FROM Configuration_EmailProcessStatus WITH (NOLOCK)
+	WHERE [Name] = 'PartiallySent'
 
-	SELECT @ChildRole = CASE 
-			WHEN dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'has-clearing-center-manager-behavior') = 1
-				THEN 'Clearing Center Consultant'
-			ELSE CASE 
-					WHEN dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'has-city-realty-manager-behavior') = 1
-						THEN 'City Realty Consultant'
-					END
-			END
+	IF EXISTS (
+			SELECT TOP 1 1
+			FROM Configuration_ContactSecondaryOwners
+			WHERE IdWebsite = @IdWebsite
+			)
+	BEGIN
+		SELECT @ChildRole = CASE 
+				WHEN dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'has-clearing-center-manager-behavior') = 1
+					THEN 'Clearing Center Consultant'
+				ELSE CASE 
+						WHEN dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'has-city-realty-manager-behavior') = 1
+							THEN 'City Realty Consultant'
+						END
+				END
 
+		IF (@ChildRole IS NOT NULL)
+		BEGIN
+			SET @IsSecondaryOwners = 1
 
-	IF (@ChildRole IS NOT NULL)
-		INSERT INTO @ChildRoles
-		SELECT AC.IdAgent
-		FROM AppUser_Contexts AC WITH (NOLOCK)
-		INNER JOIN Appuser A WITH (NOLOCK) ON AC.IdAppUser = A.IdAppUser
-		INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
-		INNER JOIN Roles R WITH (NOLOCK) ON ACR.IdRole = R.IdRole
-		WHERE A.Active = 'Y'
-			AND A.IdAccountGroup = @IdAccountGroup
-			AND R.IdWebsite = @IdWebsite
-			AND R.RoleName = @ChildRole
-
+			INSERT INTO @ChildRoles
+			SELECT AC.IdAgent
+			FROM AppUser_Contexts AC WITH (NOLOCK)
+			INNER JOIN Appuser A WITH (NOLOCK) ON AC.IdAppUser = A.IdAppUser
+			INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
+			INNER JOIN Roles R WITH (NOLOCK) ON ACR.IdRole = R.IdRole
+			WHERE A.Active = 'Y'
+				AND A.IdAccountGroup = @IdAccountGroup
+				AND R.IdWebsite = @IdWebsite
+				AND R.RoleName = @ChildRole
+		END
+	END
 
 	----------------------------------------------------------------------------------------------------------------------------
 	-- Generate Statistics
@@ -107,6 +119,13 @@ BEGIN
 		INNER JOIN dbo.Campaign b WITH (NOLOCK) ON a.IdCampaign = b.IdCampaign
 		LEFT JOIN dbo.Lead d WITH (NOLOCK) ON b.IdLead = d.IdLead
 		LEFT JOIN dbo.Contact e WITH (NOLOCK) ON d.IdContact = e.IdContact
+		LEFT JOIN ContactSecondaryOwners CS WITH (NOLOCK) ON CS.IdContact = e.IdContact
+			AND @IsSecondaryOwners = 1
+		LEFT JOIN @ChildRoles CR ON (
+				CS.IdAgent = CR.IdAgent
+				OR b.CreatedBy = CR.IdAgent
+				)
+			AND @IsSecondaryOwners = 1
 		WHERE b.IdAccountGroup = @IdAccountGroup
 			AND (
 				b.IdAccount = @IdAccount
@@ -120,21 +139,9 @@ BEGIN
 						b.CreatedBy = ISNULL(@IdAgent, b.CreatedBy)
 						OR e.IdAgent = @IdAgent
 						)
-					AND @ChildRole IS NULL
+					AND @IsSecondaryOwners = 0
 					)
-				OR (
-					(
-						e.IdAgent IN (
-							SELECT IdAgent
-							FROM @ChildRoles
-							)
-						OR b.CreatedBy IN (
-							SELECT IdAgent
-							FROM @ChildRoles
-							)
-						AND @ChildRole IS NOT NULL
-						)
-					)
+				OR (CR.IdAgent IS NOT NULL)
 				)
 		GROUP BY a.IdCampaign
 			,a.ValidationStatus
@@ -160,7 +167,6 @@ BEGIN
 		END
 	END
 
-
 	IF @IdCampaignType = 1000
 	BEGIN
 		IF @IdAccountGroup = 10
@@ -179,9 +185,7 @@ BEGIN
 			INNER JOIN dbo.Campaign b WITH (NOLOCK) ON a.IdCampaign = b.IdCampaign
 			LEFT JOIN dbo.Queue_DripEmail qde WITH (NOLOCK) ON b.IdCampaign = qde.IdCampaign
 			WHERE (
-					(
-						b.CreatedBy = ISNULL(@IdAgent, b.CreatedBy)
-						)
+					(b.CreatedBy = ISNULL(@IdAgent, b.CreatedBy))
 					OR qde.AuthenticationToken = @AuthenticationToken
 					)
 				AND b.IdAccountGroup = @IdAccountGroup
@@ -190,7 +194,6 @@ BEGIN
 				AND qde.IdCampaign <> 0
 			GROUP BY a.IdCampaign
 				,a.ValidationStatus
-				
 		END
 		ELSE
 			INSERT INTO #T (
@@ -207,14 +210,15 @@ BEGIN
 			INNER JOIN dbo.Campaign b WITH (NOLOCK) ON a.IdCampaign = b.IdCampaign
 			LEFT JOIN dbo.Queue_DripEmail qde WITH (NOLOCK) ON b.IdCampaign = qde.IdCampaign
 			LEFT JOIN @ChildRoles CR ON b.CreatedBy = CR.IdAgent
+				AND @IsSecondaryOwners = 1
 			WHERE (
 					(
 						b.CreatedBy = ISNULL(@IdAgent, b.CreatedBy)
-						AND @ChildRole IS NULL
+						AND @IsSecondaryOwners = 0
 						)
 					OR qde.AuthenticationToken = @AuthenticationToken
 					OR (
-						@ChildRole IS NOT NULL
+						@IsSecondaryOwners = 1
 						AND CR.IdAgent IS NOT NULL
 						)
 					)
@@ -224,9 +228,6 @@ BEGIN
 			GROUP BY a.IdCampaign
 				,a.ValidationStatus
 	END
-
-	
-
 
 	----------------------------------------------------------------------------------------------------------------------------
 	-- Listing Search Campaigns
@@ -271,16 +272,15 @@ BEGIN
 		LEFT JOIN #T h ON a.IdCampaign = h.IdCampaign
 			AND h.ValidationStatus = - 100
 		LEFT JOIN dbo.AppUser AUP WITH (NOLOCK) ON a.IdAppUser = AUP.IdAppuser
-		LEFT JOIN @ChildRoles CR ON CR.IdAgent = ct.IdAgent
+		LEFT JOIN ContactSecondaryOwners CS WITH (NOLOCK) ON CS.IdContact = ct.IdContact
+			AND @IsSecondaryOwners = 1
+		LEFT JOIN @ChildRoles CR ON CR.IdAgent = CS.IdAgent
 		WHERE (
 				(
 					ct.IdAgent = ISNULL(@IdAgent, ct.IdAgent)
-					AND @ChildRole IS NULL
+					AND @IsSecondaryOwners = 0
 					)
-				OR (
-					@ChildRole IS NOT NULL
-					AND CR.IdAgent IS NOT NULL
-					)
+				OR (CR.IdAgent IS NOT NULL)
 				)
 			AND (
 				ct.IdAccount = ISNULL(@IdAccount, ct.IdAccount)
@@ -323,7 +323,15 @@ BEGIN
 				,EmailOpened = ISNULL(d.CNT, 0) + ISNULL(e.CNT, 0) + ISNULL(f.CNT, 0)
 				,EmailClicked = ISNULL(e.CNT, 0)
 				,EmailUnsubscribed = ISNULL(f.CNT, 0)
-				,ProcessStatus = qd.ProcessStatus
+				,ProcessStatus = CASE 
+					WHEN qd.ProcessStatus IN (
+							- 1
+							,2
+							)
+						AND C.IdCampaign IS NOT NULL
+						THEN @PartialProcessStatus
+					ELSE qd.ProcessStatus
+					END
 				,ScheduledDateTime = ISNULL(CONVERT(VARCHAR, qd.ScheduledDateTime, 20), '')
 				,Active = a.Active
 			FROM dbo.Campaign a WITH (NOLOCK)
@@ -338,19 +346,17 @@ BEGIN
 			LEFT JOIN #T f ON a.IdCampaign = f.IdCampaign
 				AND f.ValidationStatus = - 1
 			LEFT JOIN @ChildRoles CR ON CR.IdAgent = a.CreatedBy
+				AND @IsSecondaryOwners = 1
 			WHERE (
 					(
 						(
 							a.CreatedBy = ISNULL(@IdAgent, a.CreatedBy)
 							OR @ShowAllCampaigns = 1
 							)
-						AND @ChildRole IS NULL
+						AND @IsSecondaryOwners = 0
 						)
 					OR qd.AuthenticationToken = @AuthenticationToken
-					OR (
-						@ChildRole IS NOT NULL
-						AND CR.IdAgent IS NOT NULL
-						)
+					OR (CR.IdAgent IS NOT NULL)
 					)
 				AND ISNULL(a.IdAccountGroup, @IdAccountGroup) = @IdAccountGroup
 				AND b.IdAccountGroup = @IdAccountGroup
@@ -421,16 +427,15 @@ BEGIN
 		INNER JOIN #CampaignReciptient i ON h.IdDripMarketingWorkflow = i.IdDripMarketingWorkflow
 			AND i.IdCampaign = a.IdCampaign
 		LEFT JOIN dbo.AppUser AUP ON a.IdAppUser = AUP.IdAppuser
-		LEFT JOIN @ChildRoles CR ON CR.IdAgent = c.IdAgent
+		LEFT JOIN ContactSecondaryOwners CS WITH (NOLOCK) ON CS.IdContact = c.IdContact
+			AND @IsSecondaryOwners = 1
+		LEFT JOIN @ChildRoles CR ON CR.IdAgent = CS.IdAgent
 		WHERE (
 				(
 					c.IdAgent = ISNULL(@IdAgent, c.IdAgent)
-					AND @ChildRole IS NULL
+					AND @IsSecondaryOwners = 0
 					)
-				OR (
-					@ChildRole IS NOT NULL
-					AND CR.IdAgent IS NOT NULL
-					)
+				OR (CR.IdAgent IS NOT NULL)
 				)
 			AND (
 				c.IdAccount = ISNULL(@IdAccount, c.IdAccount)
@@ -487,9 +492,8 @@ BEGIN
 		END
 */
 END
-
 GO
 
 GRANT EXEC
 	ON [dbo].usp_CRM_GetCampaigns
-	TO [crm]	
+	TO [crm]

@@ -12,7 +12,6 @@ CREATE PROCEDURE [dbo].[usp_CRM_GetContactTagsForDrip] @IdAppUser INT
 	,@IncludePredefined BIT = 1
 	,@IncludeCompany BIT = 1
 	,@IncludeCreatedByInfo BIT = 0
-	,@EnableAgentContactGroup BIT = 0
 	,@IncludeCompanySendOnly BIT = 1
 	,@IdAgents NVarCharTVP READONLY
 	,@OnBehalfOfMultipleAgents BIT = 0
@@ -24,24 +23,33 @@ BEGIN
 		,@IdAgentAppUser INT = NULL
 		,@IdAgent VARCHAR(50) = NULL
 		,@AccountHierarchy VARCHAR(200)
+		,@IdWebsite INT
+
+
 
 	SELECT @IdAccount = dbo.[udf_CRM_GetPrimaryAccount](IdAccountgroup, IdAccount)
 		,@IdAccountgroup = IdAccountgroup
 		,@AccountHierarchy = AccountHierarchy
 	FROM appuser WITH (NOLOCK)
 	WHERE IdAppUser = @IdAppUser
+	
+	SELECT @IdWebsite = IdWebsite
+	FROM Cache_ParentAccounts 
+	WHERE IdAccountGroup = @IdAccountgroup
+	AND IdAccount = @IdAccount
 
 	SELECT @IdAgent = Value
 	FROM @IdAgents
 
-	SELECT @IdAgentAppUser = IdAppUser
+	SELECT @IdAgentAppUser = IdAppUser,
+	@AccountHierarchy = AccountHierarchy
 	FROM dbo.AppUser WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdRecord = @IdAgent
 
 	SELECT @IncludeCompanySendOnly = dbo.udf_IsUserAuthorized(@IdAppUser, 'send-email-company-send-only-tag')
 
-	SELECT co.IdTag
+	SELECT DISTINCT co.IdTag
 		,co.NAME AS NAME
 		,co.IsPredefined
 		,co.IsCompany
@@ -53,13 +61,18 @@ BEGIN
 	FROM Configuration_Tags Co WITH (NOLOCK)
 	LEFT JOIN AppUser au WITH (NOLOCK) ON @IncludeCreatedByInfo = 1
 		AND Co.IdAppUser = au.IdAppUser
-	WHERE co.IdAccountGroup = @IdAccountGroup
+	LEFT JOIN Cache_ParentAccounts CP
+		ON Co.IdAccountGroup = CP.IdAccountGroup AND Co.IdAccount = CP.IdAccount
+	WHERE CP.IdWebsite = @IdWebsite
+		AND co.IdAccountGroup = @IdAccountGroup
 		AND (
 			co.IdAccount = @IdAccount
 			OR @IdAccount = 0
 			OR co.IdAccount = 0
 			OR co.AccountHierarchy LIKE @AccountHierarchy+'%'
+			OR @AccountHierarchy LIKE co.AccountHierarchy+'%'
 			)
+
 		AND (
 			(
 				@OnBehalfOfMultipleAgents = 0
@@ -86,6 +99,7 @@ BEGIN
 			)
 	ORDER BY NAME
 END
+
 GO
 
 GRANT EXEC

@@ -571,7 +571,7 @@ BEGIN
 				,Title = ISNULL(@Title, Title)
 				,Birthday = ISNULL(@Birthday, Birthday)
 				,Anniversary = ISNULL(@Anniversary, Anniversary)
-				,IdCompany = @IdCompany
+				,IdCompany = ISNULL(@IdCompany,0)
 				,IdPurchaseType = ISNULL(@IdPurchaseType, IdPurchaseType)
 				,PurchaseDate = ISNULL(@PurchaseDate, PurchaseDate)
 				,AdditionalInfo = ISNULL(@AdditionalInfo, AdditionalInfo)

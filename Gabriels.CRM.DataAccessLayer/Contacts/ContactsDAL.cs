@@ -968,5 +968,80 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			});
 		}
 
+		public async Task BulkUpdateContactESStatusAsync(IEnumerable<int> idContacts, string contactStatusKey)
+		{
+			await UpdateByQueryAsync<ContactESInfo>(selector =>
+			{
+				selector.Script($"ctx._source.contactStatus='{contactStatusKey}'");
+
+				selector.Query(descriptor => descriptor.Terms(term => term.Field(field => field.Id).Terms(idContacts)));
+
+				return selector;
+			});
+		}
+
+		public async Task BulkUpdateContactStatusAsync(IEnumerable<IntValueInfo> idContacts, int idContactStatus, int idAppUser)
+		{
+			await ExecuteAsync("usp_CRM_BulkUpdateContacts_ContactStatus",
+				new
+				{
+					IdContacts = (idContacts ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType),
+					IdContactStatus = idContactStatus,
+					IdAppUser = idAppUser
+				});
+		}
+
+		public async Task BulkUpdateContactESTypesAsync(IEnumerable<int> idContacts, IEnumerable<string> contactTypeKeys)
+		{
+			await UpdateByQueryAsync<ContactESInfo>(selector =>
+			{
+				var formattedTypes = string.Join(",", contactTypeKeys.ToList().ConvertAll(item => $"'{item}'"));
+
+				var contactTypeField = "'types'";
+
+				selector.Script($"if(ctx._source.containsKey({ contactTypeField })) {{ ctx._source.types.addAll([{ formattedTypes }]); ctx._source.types = ctx._source.types.stream().distinct().collect(Collectors.toList()); }} else {{ ctx._source.types = [{ formattedTypes }] }}");
+
+				selector.Query(descriptor => descriptor.Terms(term => term.Field(field => field.Id).Terms(idContacts)));
+
+				return selector;
+			});
+		}
+
+		public async Task BulkUpdateContactTypesAsync(IEnumerable<IntValueInfo> idContacts, IEnumerable<ContactTypeInfo> contactTypes, int idAppUser)
+		{
+
+			await ExecuteAsync("usp_CRM_BulkUpdateContacts_ContactTypes",
+					new
+					{
+						IdContacts = (idContacts ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType),
+						ContactTypes = (contactTypes ?? new List<ContactTypeInfo>()).AsTableValuedParameter(TVPType.ContactType, TVPColumnDefinition.ContactType),
+						IdAppUser = idAppUser
+					});
+		}
+
+		public async Task BulkUpdateContactESAgentAsync(IEnumerable<int> idContacts, int idAccountGroup, int idAccount, string accountHeierarchy, string idAgent, string agentName)
+		{
+			await UpdateByQueryAsync<ContactESInfo>(selector =>
+			{
+				selector.Script($"ctx._source.account = '{ accountHeierarchy }'; ctx._source.idAccount = { idAccount }; ctx._source.idAccountGroup = { idAccountGroup }; ctx._source.idAgent = '{idAgent}'; ctx._source.agentName = '{agentName}';");
+				
+				selector.Query(descriptor => descriptor.Terms(term => term.Field(field => field.Id).Terms(idContacts)));
+
+				return selector;
+			});
+		}
+
+		public async Task BulkUpdateContactAgentAsync(IEnumerable<IntValueInfo> idContacts, int idAppUser, string idAgent)
+		{
+
+			await ExecuteAsync("usp_CRM_BulkUpdateContacts_Agent",
+					new
+					{
+						IdContacts = (idContacts ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType),
+						IdAppUser = idAppUser,
+						IdAgent = idAgent
+					});
+		}
+
 	}
 }

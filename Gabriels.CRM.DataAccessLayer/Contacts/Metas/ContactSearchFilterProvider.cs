@@ -71,15 +71,13 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 
 		public QueryContainer GetAgentFilter(string idAgent, bool allowAccessAgentContacts, bool allowAccessBrokerContacts, IEnumerable<ContactTagInfo> sharedContactTagInfoCollection)
 		{
-			QueryContainer result = null;
-
 			var agentFilter = !string.IsNullOrEmpty(idAgent)
 									? new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.IdAgent).Value(idAgent))
 									: !new QueryContainerDescriptor<ContactESInfo>().Exists(exists => exists.Field(field => field.IdAgent));
 
 			if (!allowAccessBrokerContacts && string.IsNullOrEmpty(idAgent) && allowAccessAgentContacts)
 			{
-				return result;
+				return null;
 			}
 
 			if (!allowAccessBrokerContacts)
@@ -90,7 +88,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 				{
 					if (!allowAccessAgentContacts)
 					{
-						result = sharedFilter || new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.Lead.Flag)
+						return sharedFilter || new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.Lead.Flag)
 																												.Value(_companyLeadFlagProvider.Value));
 					}
 					else
@@ -100,11 +98,11 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 				}
 				else
 				{
-					result = sharedFilter || agentFilter;
+					return agentFilter;
 				}
 			}
 
-			return result;
+			return null;
 		}
 
 		public QueryContainer GetSecondaryOwnerFilter(string accountHierarchy)
@@ -162,7 +160,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 								&& new QueryContainerDescriptor<ContactESInfo>().Nested(
 									nested =>
 										nested.Path(path => path.Emails)
-											  .Query(query => query.Term(term => term.Field(field => field.Emails.First().Email).Value(searchTerm)))))
+											  .Query(query => query.Wildcard(wildcard => wildcard.Field(field => field.Emails.First().Email).Value("*" + searchTerm + "*")))))
 						|| (new QueryContainerDescriptor<ContactESInfo>().Nested(
 							nested =>
 								nested.Path(path => path.Phones)

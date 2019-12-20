@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_CRM_GetCalendarEvent') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetCalendarEvent
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_GetCalendarEvent] --10,517,NULL,'',2624
+CREATE PROCEDURE [dbo].[usp_CRM_GetCalendarEvent] 
 	@IdAccountGroup INT
 	,@IdAccount INT
 	,@IdAgent NVARCHAR(50) = NULL
@@ -18,7 +18,8 @@ CREATE PROCEDURE [dbo].[usp_CRM_GetCalendarEvent] --10,517,NULL,'',2624
 	,@LastSyncTimeStamp DATETIME = NULL
 AS
 BEGIN
-	DECLARE @AccountHierarchy NVARCHAR(200)
+	DECLARE @AccountHierarchy NVARCHAR(200),
+	@PrimaryAccount INT
 
 	IF @IdAppUser IS NOT NULL
 		SELECT @IdAccountGroup = IdAccountGroup
@@ -29,6 +30,7 @@ BEGIN
 				ELSE ''
 				END
 			,@AccountHierarchy = AccountHierarchy
+			,@PrimaryAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
 		FROM dbo.AppUser WITH (NOLOCK)
 		WHERE IdAppUser = @IdAppUser
 
@@ -173,13 +175,10 @@ BEGIN
 					OR a.DateModified > @LastSyncTimeStamp
 					)
 				)
-			OR (
-				dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount) = 82278
-				AND c.IdAgent = @IdAgent
-				)
+			OR  c.IdAgent = @IdAgent
 			)
-		-- AND a.IdEventStatus > 0 -- show deleted events
 END
+
 GO
 
 GRANT EXEC

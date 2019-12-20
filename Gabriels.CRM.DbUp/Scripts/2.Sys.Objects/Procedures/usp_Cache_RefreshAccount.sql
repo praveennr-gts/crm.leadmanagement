@@ -1025,7 +1025,7 @@ BEGIN
 			RETURN
 		END CATCH
 	END
-
+	
 	INSERT INTO CRM_Listings.dbo.Refresh_Log (Message)
 	VALUES ('usp_Cache_RefreshAccount - SP Execution Completed')
 

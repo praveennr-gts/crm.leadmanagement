@@ -62,8 +62,8 @@ BEGIN
 
 		IF ISNULL(@Name,'')<>''
 		Begin
-		SET @FirstName = left(@Name, len(@Name)-CHARINDEX(' ', REVERSE(@Name))) 
-		SET @LastName = substring(@Name, len(@Name)-CHARINDEX(' ', REVERSE(@Name))+1, len(@Name))
+		SET @FirstName = LTRIM(RTRIM(left(@Name, len(@Name)-CHARINDEX(' ', REVERSE(@Name))))) 
+		SET @LastName = LTRIM(RTRIM(substring(@Name, len(@Name)-CHARINDEX(' ', REVERSE(@Name))+2, len(@Name))))
 		End
 
 		SELECT @IdContact = a.IdContact

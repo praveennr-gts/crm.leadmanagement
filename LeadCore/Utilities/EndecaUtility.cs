@@ -115,7 +115,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
 		/// <param name="IdWebsite"></param>
 		/// <param name="Refinements"></param>
 		/// <returns></returns>
-		public static Dictionary<string, List<KeyValuePair<string, string>>> GetWebsiteFilters(int IdWebsite, string AccountHierarchy, int IdAccount, int IdAccountGroup)
+		public static Dictionary<string, List<KeyValuePair<string, string>>> GetWebsiteFilters(int IdWebsite, string AccountHierarchy, int ListingsQueryAccountFilterType, int IdAccount, int IdAccountGroup)
 		{
 			//we should not pass refinements but define it here. as we are cashing them...
 			IdWebsite = new WebsiteConfigurationProvider().GetOverrideIdWebsite(IdWebsite);
@@ -205,7 +205,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
 
 				}
 
-				Dictionary<string, List<KeyValuePair<string, string>>> filters = GetSearchFilters(IdWebsite, AccountHierarchy, IdAccount, IdAccountGroup, refinements);
+				Dictionary<string, List<KeyValuePair<string, string>>> filters = GetSearchFilters(IdWebsite, AccountHierarchy, ListingsQueryAccountFilterType, IdAccount, IdAccountGroup, refinements);
 				if (filters != null)
 				{
 					filters.Add("agents", agents);
@@ -248,7 +248,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
 			return null;
 		}
 
-		private static Dictionary<string, List<KeyValuePair<string, string>>> GetSearchFilters(int IdWebsite, string accountHierarchy, int IdAccount, int IdAccountGroup, IEnumerable<string> Refinements = null, PipelineType PipelineType = PipelineType.ActiveListings)
+		private static Dictionary<string, List<KeyValuePair<string, string>>> GetSearchFilters(int IdWebsite, string accountHierarchy, int ListingsQueryAccountFilterType, int IdAccount, int IdAccountGroup, IEnumerable<string> Refinements = null, PipelineType PipelineType = PipelineType.ActiveListings)
 		{
 
 			Dictionary<string, List<KeyValuePair<string, string>>> filters =
@@ -258,7 +258,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
 			//List<Refinement> filters = new List<Refinement>();
 			ENEQuery eneQuery = new ENEQuery
 			{
-				NavRecordStructureExpr = "collection()/record[RecordType=\"L\"]",
+				NavRecordStructureExpr = String.Format("collection()/record[RecordType=\"L\" {0}]", SetIdClient(IdWebsite, ListingsQueryAccountFilterType)),
 				NavDescriptors = new DimValIdList(),
 				NavNumERecs = 0,
 				NavAllRefinements = true
@@ -269,9 +269,11 @@ namespace Gabriels.CRM.LeadCore.Utilities
 
 			ERecSearchList erecSearchList = new ERecSearchList();
 			
-			if (!String.IsNullOrEmpty(accountHierarchy))
+			// ERecSearchList erecSearchList = new ERecSearchList { { 0, new ERecSearch("IdClient", IdWebsite.ToString()) } };
+			ERecSearch accountFilter = SetAccountHierarchySearch(accountHierarchy, ListingsQueryAccountFilterType);
+			if (accountFilter != null)
 			{
-				erecSearchList.Add(0, SetAccountHierarchySearch(accountHierarchy));
+				erecSearchList.Add(0, accountFilter);
 				eneQuery.NavERecSearches = erecSearchList;
 			}						
 			
@@ -387,13 +389,54 @@ namespace Gabriels.CRM.LeadCore.Utilities
 			return fieldList;
 		}
 
-		private static ERecSearch SetAccountHierarchySearch(string AccountHierarchy)
+		private static ERecSearch SetAccountHierarchySearch(string AccountHierarchy, int ListingsQueryAccountFilterType)
 		{
-			if(String.IsNullOrEmpty(AccountHierarchy))
+			switch (ListingsQueryAccountFilterType)
 			{
-				return null;
+				// UseAccountHierarchy and UseAccountHierarchyAndClient
+				case 1: 
+				case 2:
+					{
+						if (String.IsNullOrEmpty(AccountHierarchy))
+						{
+							return null;
+						}
+
+					return new ERecSearch("AccountHierarchy", String.Format("./{0}/", AccountHierarchy));
+
+
+					}
+				default:
+				{
+					return null;
+				}
+
 			}
-			return new ERecSearch("AccountHierarchy", String.Format("./{0}/", AccountHierarchy));
+			
+		}
+		private static string SetIdClient(int IdWebsite, int ListingsQueryAccountFilterType)
+		{
+
+			switch (ListingsQueryAccountFilterType)
+			{
+				// UseAccountHierarchyAndClient and UseIdClient
+				case 2:
+				case 3:
+					{
+						if (IdWebsite <= 0)
+						{
+							return "";
+						}
+						return String.Format("and IdClient = {0}", IdWebsite);
+
+					}
+				default:
+					{
+						return "";
+					}
+
+			}
+
 		}
 		#endregion
 	}

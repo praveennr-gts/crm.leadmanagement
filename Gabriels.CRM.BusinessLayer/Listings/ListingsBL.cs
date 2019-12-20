@@ -8,7 +8,6 @@ using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
-using Gabriels.CRM.Common.Logging;
 using System.Linq;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
@@ -17,7 +16,6 @@ using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.BusinessLayer.Listings.Getters;
 using Gabriels.CRM.Common.Enums;
 using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES;
-using Gabriels.CRM.DataAccessLayer.Entities.Listings;
 
 namespace Gabriels.CRM.BusinessLayer.Listings
 {

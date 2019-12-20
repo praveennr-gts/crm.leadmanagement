@@ -17,16 +17,23 @@ BEGIN
 		,ISNULL(DedicatedDomain, '') AS DedicatedDomain
 		,DateCreated
 	FROM Listing_PropertyWebsite
-	WHERE IdListing LIKE CAST(@IdWebsite AS VARCHAR(50)) + '-%'
+	WHERE LEFT(IdListing, charindex('-', idlisting) - 1) IN (
+			SELECT DISTINCT ClientIdWebSite
+			FROM Cache_ParentAccounts WITH (NOLOCK)
+			WHERE IdWebSite = @IdWebsite
+			)
 		AND ProcessStatus = 1
 		AND DateExpired > Getdate()
 		AND (
-			DateCreated > cast(@LastRunTime AS DATETIME)
-			OR @LastRunTime IS NULL
-			);
+			@LastRunTime IS NULL
+			OR RenewedDate > cast(@LastRunTime AS DATETIME)
+			OR DateCreated > cast(@LastRunTime AS DATETIME)
+			)
+		AND IdListing LIKE '%-%';
 END
+
 GO
 
-GRANT EXEC
-	ON [dbo].usp_Utility_GetPropertyWebsites
+GRANT EXEC 
+	ON [dbo].[usp_Utility_GetPropertyWebsites]
 	TO [crm]

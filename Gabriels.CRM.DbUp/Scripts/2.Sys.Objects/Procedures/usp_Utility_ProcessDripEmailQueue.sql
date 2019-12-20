@@ -34,7 +34,7 @@ BEGIN
 		,IdAccountGroup = c.IdAccountGroup
 		,IdAccount = c.IdAccountPrimary
 		,AccountName = c.AccountName
-		,IdWebsite = c.IdWebsite
+		,IdWebsite = c.ClientIdWebSite
 		,PublicAccessToken = CM.PublicAccessToken
 	FROM dbo.Queue_DripEmail a WITH (NOLOCK)
 	LEFT JOIN dbo.AppUser b WITH (NOLOCK) ON a.AuthenticationToken = b.AuthenticationToken
@@ -55,6 +55,7 @@ BEGIN
 			AND GETDATE() >= a.ScheduledDateTime
 			)
 END
+
 GO
 
 GRANT EXEC

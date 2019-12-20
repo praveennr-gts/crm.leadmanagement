@@ -128,6 +128,7 @@
     <Compile Include="Enums\CustomFilter.cs" />
     <Compile Include="Enums\FileType.cs" />
     <Compile Include="Enums\ListingFilterType.cs" />
+    <Compile Include="Enums\ListingsQueryType.cs" />
     <Compile Include="Enums\PipelineType.cs" />
     <Compile Include="Enums\ShareType.cs" />
     <Compile Include="Files\UploadedFile.cs" />
@@ -148,6 +149,7 @@
     <Compile Include="MassEmail\MassEmailClickThroughURLStats.cs" />
     <Compile Include="MassEmail\MassEmailContactStats.cs" />
     <Compile Include="MassEmail\MassEmailStats.cs" />
+    <Compile Include="Templates\EmailTemplate.cs" />
     <Compile Include="Templates\Template.cs" />
     <Compile Include="PropertyWebsite\PropertyWebsiteData.cs" />
     <Compile Include="PropertyWebsite\PropertyWebsiteTheme.cs" />

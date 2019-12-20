@@ -442,6 +442,11 @@
 		Deactivate,
 		MatchActiveListing,
 		GetMatchedActiveListings,
+		GetDealTypesStatuses,
+		GetEmailTemplates,
+		GetDeals,
+		GetListingExpenseCategories,
+		GetTemplateDrafts,
 		GetFilteredListings
 	}
 
