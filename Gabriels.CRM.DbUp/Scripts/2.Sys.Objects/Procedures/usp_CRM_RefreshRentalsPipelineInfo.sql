@@ -33,6 +33,8 @@ BEGIN
 		,@TotalClosedListingsForLandlords INT
 		,@Commission DECIMAL(14, 2)
 		,@IdWebsite INT
+		,@AccountHierarchy VARCHAR(400)
+		,@ClientIdWebsite INT
 
 	SELECT @IdAccountGroup = b.IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(a.IdAccountGroup, a.IdAccount)
@@ -42,11 +44,13 @@ BEGIN
 			ELSE NULL
 			END
 		,@IdAppUser = b.IdAppUser
+		,@AccountHierarchy = b.AccountHierarchy
 	FROM dbo.AppUser_Contexts a WITH (NOLOCK)
 	INNER JOIN dbo.AppUser b WITH (NOLOCK) ON a.IdAppUser = b.IdAppUser
 	WHERE a.IdAppUserContext = @IdAppUserContext
 
-	SELECT @IdWebsite = IdWebsite
+	SELECT @IdWebsite = IdWebsite,
+	@ClientIdWebsite = ClientIdWebSite
 	FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
@@ -75,6 +79,7 @@ BEGIN
 		AND (
 			a.IdAccount = @IdAccount
 			OR @IdAccount = 0
+			OR a.AccountHierarchy LIKE @AccountHierarchy +'%'
 			)
 		AND a.Active = 1
 		AND c.ContactType = 'R'
@@ -91,6 +96,7 @@ BEGIN
 		AND (
 			a.IdAccount = @IdAccount
 			OR @IdAccount = 0
+			OR a.AccountHierarchy LIKE @AccountHierarchy +'%'
 			)
 		AND a.Active = 1
 		AND c.ContactType = 'L'
@@ -108,6 +114,7 @@ BEGIN
 		AND (
 			IdAccount = @IdAccount
 			OR @IdAccount = 0
+			OR AccountHierarchy LIKE @AccountHierarchy +'%'
 			)
 		AND Active = 1
 		AND dbo.[udf_CRM_GetExtraInfoKeyValue_Channel](ListingInfo, 'Channel') = '119604|Rentals'
@@ -119,6 +126,7 @@ BEGIN
 		AND (
 			IdAccount = @IdAccount
 			OR @IdAccount = 0
+			OR AccountHierarchy LIKE @AccountHierarchy +'%'
 			)
 		AND Active = 1
 		AND IdAgent = ISNULL(@IdAgent, IdAgent)
@@ -142,6 +150,7 @@ BEGIN
 		AND (
 			a.IdAccount = @IdAccount
 			OR @IdAccount = 0
+			OR a.AccountHierarchy LIKE @AccountHierarchy +'%'
 			)
 		AND a.Active = 1
 		AND d.DateCreated >= @StartDate
@@ -180,6 +189,7 @@ BEGIN
 		AND (
 			a.IdAccount = @IdAccount
 			OR @IdAccount = 0
+			OR a.AccountHierarchy LIKE @AccountHierarchy +'%'
 			)
 		AND a.Active = 1
 		AND d.DateCreated >= @StartDate
@@ -297,7 +307,7 @@ BEGIN
 	BEGIN
 		SELECT @TotalRepresentedLandlordsListings = RentalListingCount
 		FROM ClientBrokerListingCount WITH (NOLOCK)
-		WHERE IdWebSite = @IdWebsite
+		WHERE IdWebSite = @ClientIdWebsite
 			AND IdAgent = ISNULL(@IdAgent, '')
 
 		SELECT @TotalAmountOfLandlordsHomePrices = SUM(ISNULL(f.price, ISNULL(b.MaxPrice, 0)))
@@ -368,6 +378,7 @@ BEGIN
 		,@TotalClosedListingsForLandlords AS TotalClosedListingsForLandlords
 		,ISNULL(@Commission, 0) AS Commission
 		,GetDate()
+		,@AccountHierarchy
 END
 
 
