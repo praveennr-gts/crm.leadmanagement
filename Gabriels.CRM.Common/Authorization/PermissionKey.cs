@@ -161,6 +161,10 @@ namespace Gabriels.CRM.Common.Authorization
 		[JsonProperty]
 		public const string ViewOfflineListing = "view-offline-listing";
 		[JsonProperty]
+		public const string ViewContractSignedListing = "view-contract-signed-listing";
+		[JsonProperty]
+		public const string ViewTemporaryOffMarketListing = "view-temporary-off-market-listing";
+		[JsonProperty]
 		public const string ViewAgentBranding = "view-agent-branding";
 		[JsonProperty]
 		public const string ViewCompanyTemplate = "view-company-template";
