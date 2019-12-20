@@ -281,7 +281,6 @@
     <Content Include="Billing\js\vendor\placeholder.js" />
     <Content Include="Impersonate.aspx" />
     <Content Include="Global.asax" />
-    <Content Include="ajax\user.aspx" />
     <Content Include="ajax\email.aspx" />
     <Content Include="Scripts\jquery.signalR-2.2.2.js" />
     <Content Include="Scripts\jquery.signalR-2.2.2.min.js" />
@@ -505,10 +504,6 @@
     <Compile Include="InternalClasses\ContactListing.cs" />
     <Compile Include="InternalClasses\LatestLeadMessage.cs" />
     <Compile Include="Enums\Enums.cs" />
-    <Compile Include="ajax\user.aspx.cs">
-      <DependentUpon>user.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
     <Compile Include="ajax\email.aspx.cs">
       <DependentUpon>email.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>

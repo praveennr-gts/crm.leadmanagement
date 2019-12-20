@@ -197,6 +197,13 @@ namespace LeadManagement.ajax
 					new Tuple<Type, string>(typeof(TemplatesHandler), TemplatesHandler.DeleteTemplate),
 					new List<string> {PermissionKey.DeleteTemplate}
 				},
+
+				//Settings Users
+				//{ new Tuple<Type, string>(typeof(User), UserHandler.CreateTeam), new List<string> { PermissionKey.AddEditTeams} },
+				//{ new Tuple<Type, string>(typeof(User), UserHandler.UpdateTeam), new List<string> { PermissionKey.AddEditTeams} },
+				//{ new Tuple<Type, string>(typeof(User), UserHandler.DeleteTeam), new List<string> { PermissionKey.DeleteTeam} },
+				//{ new Tuple<Type, string>(typeof(User), UserHandler.GetTeams), new List<string> { PermissionKey.ViewTeams} },
+				//{ new Tuple<Type, string>(typeof(User), UserHandler.GetTeamAgentsByTeamId), new List<string> { PermissionKey.ViewTeamUsers } },
 			};
 
 		protected static Dictionary<Tuple<Type, string>, string> PageActionsConfigurationFeatureDictionary =
