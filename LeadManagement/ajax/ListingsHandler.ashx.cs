@@ -536,7 +536,10 @@ namespace LeadManagement.ajax
 						return new ProcessActionResult
 						{
 							Status = true,
-							Data = new {totalListingCount = totalListingCount, listings = myListings.ToArray()}
+							Data = new
+							{
+								totalListingCount, listings = myListings.ToArray()
+							}
 						};
 					}
 					catch (Exception ex)
@@ -584,8 +587,7 @@ namespace LeadManagement.ajax
 							result.Status = true;
 							result.Data = new
 							{
-								totalListingCount = totalListingCount,
-								listings = myListings.ToArray()
+								totalListingCount, listings = myListings.ToArray()
 							};
 						}
 					}
@@ -627,7 +629,10 @@ namespace LeadManagement.ajax
 						return new ProcessActionResult
 						{
 							Status = true,
-							Data = new {totalListingCount = totalListingCount, listings = soldListings.ToArray()}
+							Data = new
+							{
+								totalListingCount, listings = soldListings.ToArray()
+							}
 						};
 					}
 					catch (Exception ex)
@@ -658,7 +663,7 @@ namespace LeadManagement.ajax
 						{
 							var count = ActionParameters.GetInt("count");
 							var listings = ListingController.GetListingsByMarketStatusAndAddress(
-								new string[] {"Under Contract", "Contract Pending"},
+								new[] {"Under Contract", "Contract Pending"},
 								ActionParameters.GetString("addressDisplay"),
 								count > 0 ? count : 500, PipelineType.ActiveListings);
 							return new ProcessActionResult
@@ -705,7 +710,7 @@ namespace LeadManagement.ajax
 						{
 							var count = ActionParameters.GetInt("count");
 							var listings = ListingController.GetListingsByMarketStatusAndAddress(
-								new string[] {"Temporarily Off Market"}, ActionParameters.GetString("addressDisplay"),
+								new[] {"Temporarily Off Market"}, ActionParameters.GetString("addressDisplay"),
 								count > 0 ? count : 500, PipelineType.OfflineListings);
 							return new ProcessActionResult
 							{
@@ -720,6 +725,9 @@ namespace LeadManagement.ajax
 					}
 					catch (Exception ex)
 					{
+						ExceptionLogger.LogException(new CRMException(
+							$"Listing:ViewContractSignedListings {LeadManagementHelper.Serialize(ActionParameters)}",
+							ex));
 						return new ProcessActionResult
 						{
 							Status = false, Data = new
@@ -727,10 +735,6 @@ namespace LeadManagement.ajax
 								totalListingCount = 0, listings = new List<Listing>()
 							}
 						};
-
-						ExceptionLogger.LogException(new CRMException(
-							$"Listing:ViewContractSignedListings {LeadManagementHelper.Serialize(ActionParameters)}",
-							ex));
 					}
 				}
 
