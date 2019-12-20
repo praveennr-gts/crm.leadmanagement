@@ -80,6 +80,8 @@ namespace LeadManagement.ajax
 		private const string UpdatePropertyWebsiteSettings = "UpdatePropertyWebsiteSettings";
 		private const string GetListingRawDataById = "GetListingRawDataById";
 		private const string GetMarketPulseData = "GetMarketPulseData";
+		private const string ViewContractSignedListings = "ViewContractSignedListings";
+		private const string ViewTemporaryOffMarketListings = "ViewTemporaryOffMarketListings";
 
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
 		public IListingsBL ListingsBL { get; set; }
@@ -637,6 +639,98 @@ namespace LeadManagement.ajax
 							Status = false,
 							Data = new {totalListingCount = 0, listings = new List<Listing>()}
 						};
+					}
+				}
+
+				case ViewContractSignedListings:
+				{
+					try
+					{
+						if (!FeatureConfiguration.IsFeatureEnabled("enableContractSignedListings") ||
+							!AuthorizationManager.IsUserAuthorized(PermissionKey.ViewContractSignedListing))
+						{
+							return new ProcessActionResult
+							{
+								Status = false, Message = "ErrorAuthorizingAction"
+							};
+						}
+						else
+						{
+							var count = ActionParameters.GetInt("count");
+							var listings = ListingController.GetListingsByMarketStatusAndAddress(
+								new string[] {"Under Contract", "Contract Pending"},
+								ActionParameters.GetString("addressDisplay"),
+								count > 0 ? count : 500, PipelineType.ActiveListings);
+							return new ProcessActionResult
+							{
+								Status = true,
+								Data = new
+								{
+									totalListingCount = listings.Key, listings = listings.Value
+								}
+							};
+
+						}
+					}
+					catch (Exception ex)
+					{
+						ExceptionLogger.LogException(new CRMException(
+							$"Listing:ViewContractSignedListings {LeadManagementHelper.Serialize(ActionParameters)}",
+							ex));
+						return new ProcessActionResult
+						{
+							Status = false, Data = new
+							{
+								totalListingCount = 0, listings = new List<Listing>()
+							}
+						};
+
+					}
+				}
+
+				case ViewTemporaryOffMarketListings:
+				{
+					try
+					{
+						if (!FeatureConfiguration.IsFeatureEnabled("enableTemporaryOffMarketListings") ||
+							!AuthorizationManager.IsUserAuthorized(PermissionKey.ViewTemporaryOffMarketListing))
+						{
+							return new ProcessActionResult
+							{
+								Status = false, Message = "ErrorAuthorizingAction"
+							};
+
+						}
+						else
+						{
+							var count = ActionParameters.GetInt("count");
+							var listings = ListingController.GetListingsByMarketStatusAndAddress(
+								new string[] {"Temporarily Off Market"}, ActionParameters.GetString("addressDisplay"),
+								count > 0 ? count : 500, PipelineType.OfflineListings);
+							return new ProcessActionResult
+							{
+								Status = true,
+								Data = new
+								{
+									totalListingCount = listings.Key, listings = listings.Value
+								}
+							};
+
+						}
+					}
+					catch (Exception ex)
+					{
+						return new ProcessActionResult
+						{
+							Status = false, Data = new
+							{
+								totalListingCount = 0, listings = new List<Listing>()
+							}
+						};
+
+						ExceptionLogger.LogException(new CRMException(
+							$"Listing:ViewContractSignedListings {LeadManagementHelper.Serialize(ActionParameters)}",
+							ex));
 					}
 				}
 

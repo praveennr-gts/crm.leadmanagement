@@ -8,13 +8,14 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Web;
+using System.Web.SessionState;
 
 namespace LeadManagement.ajax
 {
     /// <summary>
     /// Summary description for StatsHandler
     /// </summary>
-    public class StatsHandler : AjaxHandler
+    public class StatsHandler : AjaxHandler, IReadOnlySessionState
     {
         private const string GetLeadMessage = "GetLeadMessage";
         private const string GetLeadCount = "GetLeadCount";

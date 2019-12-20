@@ -1,8 +1,12 @@
 UPDATE EmailTemplate
 SET IsShared = CASE 
-		WHEN IsShared = 'Y'
+		WHEN CAST(IsShared AS VARCHAR) = 'Y'
 			THEN 1
-		ELSE 0
+		ELSE CASE 
+				WHEN CAST(IsShared AS VARCHAR) = 'N'
+					THEN 0
+				ELSE IsShared
+				END
 		END
 GO
 

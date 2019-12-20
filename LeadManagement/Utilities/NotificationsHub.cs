@@ -71,7 +71,10 @@ namespace LeadManagement.Utilities
 				return;
 			}
 
-			ExceptionLogger.LogInfo(new AuthorizationException(user.IdAppUser, string.Join(",", permissions)));
+			ExceptionLogger.LogInfo(new AuthorizationException(user.IdAppUser,
+				permissions != null
+					? string.Join(",", permissions)
+					: "NULL permission"));
 		}
 
 		/// <summary>
