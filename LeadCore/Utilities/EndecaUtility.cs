@@ -573,6 +573,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
 			string idAgent,
 			string[] marketStatuses,
 			string addressDisplay,
+			int count,
 			PipelineType pipelineType,
 			out long totalRecords)
 		{
@@ -583,7 +584,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
 			{
 				NavDescriptors = new DimValIdList("0"),
 				NavERecsOffset = 0,
-				NavNumERecs = 500			
+				NavNumERecs = count			
 			};
 
 			ERecSearchList erecSearchList = new ERecSearchList();
@@ -653,7 +654,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogException(new CRMException(String.Format("Querying Endeca GetOfflineListingsByMarketStatusAndAddress {0}{1}", string.Join(", ", marketStatuses), addressDisplay)));
+				ExceptionLogger.LogException(new CRMException(String.Format("Querying Endeca GetistingsByMarketStatusAndAddress {0}{1}", string.Join(", ", marketStatuses), addressDisplay)));
 				return recList;
 			}
 		}

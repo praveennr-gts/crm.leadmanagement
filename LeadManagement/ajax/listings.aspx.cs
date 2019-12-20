@@ -430,14 +430,13 @@ namespace LeadManagement.Includes.ajax
 								}
 								else
 								{
-									var listings = ListingController.GetListingsByMarketStatusAndAddress(new string[] { "Under Contract", "Contract Pending" }, ActionParameters.GetString("addressDisplay"), PipelineType.ActiveListings);
-
 									var count = ActionParameters.GetInt("count");
+									var listings = ListingController.GetListingsByMarketStatusAndAddress(new string[] { "Under Contract", "Contract Pending" }, ActionParameters.GetString("addressDisplay"), count > 0 ? count : 500, PipelineType.ActiveListings);
 
 									result.Data = new
 									{
 										totalListingCount = listings.Key,
-										listings = ActionParameters.GetInt("count") > 0 ? listings.Value.Take(ActionParameters.GetInt("count")) : listings.Value
+										listings = listings.Value
 
 									};
 									result.Status = true;
@@ -473,14 +472,13 @@ namespace LeadManagement.Includes.ajax
 								}
 								else
 								{
-									var listings = ListingController.GetListingsByMarketStatusAndAddress(new string[] { "Temporarily Off Market"}, ActionParameters.GetString("addressDisplay"), PipelineType.OfflineListings);
-
 									var count = ActionParameters.GetInt("count");
+									var listings = ListingController.GetListingsByMarketStatusAndAddress(new string[] { "Temporarily Off Market"}, ActionParameters.GetString("addressDisplay"), count > 0 ? count : 500, PipelineType.OfflineListings);
 
 									result.Data = new
 									{
 										totalListingCount = listings.Key,
-										listings = ActionParameters.GetInt("count") > 0 ? listings.Value.Take(ActionParameters.GetInt("count")) : listings.Value
+										listings = listings.Value
 
 									};
 									result.Status = true;

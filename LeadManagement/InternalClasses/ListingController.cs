@@ -921,7 +921,7 @@ namespace Gabriels.CRM.LeadManagement
 
 		}
 
-		public static KeyValuePair<long, List<Listing>> GetListingsByMarketStatusAndAddress(string[] marketStatuses, string addressDisplay, PipelineType pipelineType)
+		public static KeyValuePair<long, List<Listing>> GetListingsByMarketStatusAndAddress(string[] marketStatuses, string addressDisplay, int count, PipelineType pipelineType)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
 			var website = currentUser.Website;
@@ -930,7 +930,7 @@ namespace Gabriels.CRM.LeadManagement
 			long totalRecords = 0;
 			try
 			{
-				IEnumerable<Dictionary<string, string>> eneResult = EndecaUtility.GetListingsByMarketStatusAndAddress(website.IdWebsite, currentUser.AccountHierarchy, (int)currentUser.ListingsQueryAccountFilterType, currentUser.IdAgent, marketStatuses, addressDisplay, pipelineType, out totalRecords);
+				IEnumerable<Dictionary<string, string>> eneResult = EndecaUtility.GetListingsByMarketStatusAndAddress(website.IdWebsite, currentUser.AccountHierarchy, (int)currentUser.ListingsQueryAccountFilterType, currentUser.IdAgent, marketStatuses, addressDisplay, count, pipelineType, out totalRecords);
 				listings.AddRange(eneResult.Select(ENERecord => new Listing(ENERecord, website, pipelineType: pipelineType)));
 			}
 			catch (Exception ex)
