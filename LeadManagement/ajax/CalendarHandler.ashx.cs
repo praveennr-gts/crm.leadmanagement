@@ -7,13 +7,14 @@ using System.Linq;
 using System.Net;
 using System.Threading.Tasks;
 using System.Web;
+using System.Web.SessionState;
 
 namespace LeadManagement.ajax
 {
     /// <summary>
     /// Summary description for CalendarHandler
     /// </summary>
-    public class CalendarHandler : AjaxHandler
+    public class CalendarHandler : AjaxHandler, IReadOnlySessionState
     {
         private const string AcknowledgeRsvpEvent = "AcknowledgeRsvpEvent";
         internal const string CreateRsvpEvent = "CreateRsvpEvent";

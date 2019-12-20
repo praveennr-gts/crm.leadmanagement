@@ -315,12 +315,7 @@ s have earned us a reputation as skilled property consultants with an effective 
 						THEN a.AgentEmail
 					ELSE b.ContactEmail
 					END
-				,AgentPhoto = CASE 
-					WHEN @IdWebsite = 470
-						AND ISNULL(@ProfileImageUrl, '') <> ''
-						THEN @ProfileImageUrl
-					ELSE ISNULL(a.AgentPhoto, '')
-					END
+				,AgentPhoto = ISNULL(@ProfileImageUrl, a.AgentPhoto) 	
 				,a.AgentPhonePrimary
 				,a.AgentPhoneOffice
 				,AgentPhoneMobile = CASE 
@@ -581,7 +576,6 @@ s have earned us a reputation as skilled property consultants with an effective 
 		END
 	END
 END
-
 GO
 
 GRANT EXEC

@@ -80,6 +80,8 @@ namespace LeadManagement.ajax
 		private const string UpdatePropertyWebsiteSettings = "UpdatePropertyWebsiteSettings";
 		private const string GetListingRawDataById = "GetListingRawDataById";
 		private const string GetMarketPulseData = "GetMarketPulseData";
+		private const string ViewContractSignedListings = "ViewContractSignedListings";
+		private const string ViewTemporaryOffMarketListings = "ViewTemporaryOffMarketListings";
 
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
 		public IListingsBL ListingsBL { get; set; }
@@ -534,7 +536,10 @@ namespace LeadManagement.ajax
 						return new ProcessActionResult
 						{
 							Status = true,
-							Data = new {totalListingCount = totalListingCount, listings = myListings.ToArray()}
+							Data = new
+							{
+								totalListingCount, listings = myListings.ToArray()
+							}
 						};
 					}
 					catch (Exception ex)
@@ -582,7 +587,7 @@ namespace LeadManagement.ajax
 							result.Status = true;
 							result.Data = new
 							{
-								totalListingCount = totalListingCount,
+								totalListingCount,
 								listings = myListings.ToArray()
 							};
 						}
@@ -625,7 +630,10 @@ namespace LeadManagement.ajax
 						return new ProcessActionResult
 						{
 							Status = true,
-							Data = new {totalListingCount = totalListingCount, listings = soldListings.ToArray()}
+							Data = new
+							{
+								totalListingCount, listings = soldListings.ToArray()
+							}
 						};
 					}
 					catch (Exception ex)
@@ -636,6 +644,105 @@ namespace LeadManagement.ajax
 						{
 							Status = false,
 							Data = new {totalListingCount = 0, listings = new List<Listing>()}
+						};
+					}
+				}
+
+				case ViewContractSignedListings:
+				{
+					try
+					{
+						if (!FeatureConfiguration.IsFeatureEnabled("enableContractSignedListings") ||
+							!AuthorizationManager.IsUserAuthorized(PermissionKey.ViewContractSignedListing))
+						{
+							return new ProcessActionResult
+							{
+								Status = false,
+								Message = "ErrorAuthorizingAction"
+							};
+						}
+						else
+						{
+							var count = ActionParameters.GetInt("count");
+							var listings = ListingController.GetListingsByMarketStatusAndAddress(
+								new[] {"Under Contract", "Contract Pending"},
+								ActionParameters.GetString("addressDisplay"),
+								count > 0 ? count : 500, PipelineType.ActiveListings);
+							return new ProcessActionResult
+							{
+								Status = true,
+								Data = new
+								{
+									totalListingCount = listings.Key,
+									listings = listings.Value
+								}
+							};
+
+						}
+					}
+					catch (Exception ex)
+					{
+						ExceptionLogger.LogException(new CRMException(
+							$"Listing:ViewContractSignedListings {LeadManagementHelper.Serialize(ActionParameters)}",
+							ex));
+						return new ProcessActionResult
+						{
+							Status = false,
+							Data = new
+							{
+								totalListingCount = 0,
+								listings = new List<Listing>()
+							}
+						};
+
+					}
+				}
+
+				case ViewTemporaryOffMarketListings:
+				{
+					try
+					{
+						if (!FeatureConfiguration.IsFeatureEnabled("enableTemporaryOffMarketListings") ||
+							!AuthorizationManager.IsUserAuthorized(PermissionKey.ViewTemporaryOffMarketListing))
+						{
+							return new ProcessActionResult
+							{
+								Status = false,
+								Message = "ErrorAuthorizingAction"
+							};
+
+						}
+						else
+						{
+							var count = ActionParameters.GetInt("count");
+							var listings = ListingController.GetListingsByMarketStatusAndAddress(
+								new[] {"Temporarily Off Market"}, ActionParameters.GetString("addressDisplay"),
+								count > 0 ? count : 500, PipelineType.OfflineListings);
+							return new ProcessActionResult
+							{
+								Status = true,
+								Data = new
+								{
+									totalListingCount = listings.Key,
+									listings = listings.Value
+								}
+							};
+
+						}
+					}
+					catch (Exception ex)
+					{
+						ExceptionLogger.LogException(new CRMException(
+							$"Listing:ViewContractSignedListings {LeadManagementHelper.Serialize(ActionParameters)}",
+							ex));
+						return new ProcessActionResult
+						{
+							Status = false,
+							Data = new
+							{
+								totalListingCount = 0,
+								listings = new List<Listing>()
+							}
 						};
 					}
 				}
