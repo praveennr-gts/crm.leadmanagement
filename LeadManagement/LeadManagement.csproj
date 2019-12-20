@@ -393,6 +393,9 @@
       <DependentUpon>utility.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
+    <Compile Include="ajax\UtilityHandler.ashx.cs">
+      <DependentUpon>UtilityHandler.ashx</DependentUpon>
+    </Compile>
     <Compile Include="ajax\widget.aspx.cs">
       <DependentUpon>widget.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -583,6 +586,7 @@
     <Content Include="ajax\StatsHandler.ashx" />
     <Content Include="ajax\AuthenticationHandler.ashx" />
     <Content Include="ajax\LeadsHandler.ashx" />
+    <Content Include="ajax\UtilityHandler.ashx" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.eot" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.ttf" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.woff" />

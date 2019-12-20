@@ -1,18 +1,17 @@
-﻿using System;
+﻿using Gabriels.CRM.BusinessLayer.Contacts;
+using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BusinessLayer.Entities.Common;
+using Gabriels.CRM.Common.Logging;
+using Gabriels.CRM.LeadManagement;
+using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Net;
 using System.Text;
 using System.Threading;
 using System.Web;
-using Gabriels.CRM.LeadManagement;
-using System.Linq;
 using System.Web.UI;
-using Gabriels.CRM.BusinessLayer.Contacts;
-using Gabriels.CRM.BusinessLayer.Entities.Account;
-using Gabriels.CRM.BusinessLayer.Entities.Common;
-using Gabriels.CRM.BusinessLayer.Entities.Enums;
-using Gabriels.CRM.Common.Logging;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 
 namespace LeadManagement.Includes.ajax
@@ -28,29 +27,26 @@ namespace LeadManagement.Includes.ajax
 				var currentUser = AuthenticationManager.CurrentUser;
 
 				base.OnLoad(e);
-				String returnValue = "";
-				ProcessActionResult actionResult;
-				string postData = "";
-				string url = "";
+				string returnValue = string.Empty;
+				string postData;
+				string url;
+
 				switch (Action)
 				{
 					//CompleteBetaSiteCMSSetup
 
-					#region CompleteBetaSiteCMSSetup
-
 					case PageAction.CompleteBetaSiteCMSSetup:
+					{
 						postData = "idlead=" + ActionParameters.GetString("idlead");
 						postData += "&siteUrl=" + ActionParameters.GetString("siteUrl");
 						postData += "&idWebsite=" + ActionParameters.GetString("idWebsite");
 						url = LeadManagementHelper.FileServiceUrl + "/completeBetaSiteCMSSetup";
 						returnValue = GetUtilityActionResultString(currentUser, url, postData);
 						break;
-
-					#endregion
-
-					#region CompleteBetaSiteSetup
+					}
 
 					case PageAction.CompleteBetaSiteSetup:
+					{
 						postData = "siteName=" + ActionParameters.GetString("siteName");
 						postData += "&siteUrl=" + ActionParameters.GetString("siteUrl");
 						postData += "&idlead=" + ActionParameters.GetString("idLead");
@@ -58,12 +54,10 @@ namespace LeadManagement.Includes.ajax
 						url = LeadManagementHelper.FileServiceUrl + "/completeBetaSiteSetup";
 						returnValue = GetUtilityActionResultString(currentUser, url, postData);
 						break;
-
-					#endregion
-
-					#region ConfigureAdminSetup
+					}
 
 					case PageAction.ConfigureAdminSetup:
+					{
 						postData = "idAccountGroup=" + ActionParameters.GetString("IdAccountGroup");
 						postData += "&idWebsite=" + ActionParameters.GetString("idWebsite");
 						postData += "&siteUrl=" + ActionParameters.GetString("siteUrl");
@@ -74,25 +68,20 @@ namespace LeadManagement.Includes.ajax
 						url = LeadManagementHelper.FileServiceUrl + "/configureAdminSetup";
 						returnValue = GetUtilityActionResultString(currentUser, url, postData);
 						break;
-
-					#endregion
-
-					#region GenerateIdWebsite
+					}
 
 					case PageAction.GenerateIdWebsite:
+					{
 						postData = "websiteName=" + ActionParameters.GetString("siteName");
 						postData += "&pipelineGroup=" + ActionParameters.GetString("pipelineGroup");
 						postData += "&idlead=" + ActionParameters.GetString("idlead");
 						url = LeadManagementHelper.FileServiceUrl + "/generateIdWebsite";
-
 						returnValue = GetUtilityActionResultString(currentUser, url, postData);
 						break;
-
-					#endregion
-
-					#region emailPdfBrochure
+					}
 
 					case PageAction.EmailPdfBrochure:
+					{
 						postData = "content=" + ActionParameters.GetString("content");
 						postData += "&title=" + ActionParameters.GetString("title");
 						postData += "&pdfsettings=" + ActionParameters.GetString("pdfsettings");
@@ -100,327 +89,289 @@ namespace LeadManagement.Includes.ajax
 						postData += "&cc=" + ActionParameters.GetString("cc");
 						postData += "&body=" + ActionParameters.GetString("body");
 						postData += "&subject=" +
-									(!String.IsNullOrEmpty(ActionParameters.GetString("subject"))
+									(!string.IsNullOrEmpty(ActionParameters.GetString("subject"))
 										? HttpUtility.UrlEncode(ActionParameters.GetString("subject"))
-										: "");
+										: string.Empty);
 						url = LeadManagementHelper.FileServiceUrl + "/emailPdfBrochure";
 						returnValue = GetUtilityActionResultString(currentUser, url, postData);
 						break;
-
-					#endregion
-
-					#region processPdfBrochure
+					}
 
 					case PageAction.ProcessPdfBrochure:
+					{
 						postData = "content=" + ActionParameters.GetString("content");
 						postData += "&title=" + ActionParameters.GetString("title");
 						postData += "&pdfsettings=" + ActionParameters.GetString("pdfsettings");
 						url = LeadManagementHelper.FileServiceUrl + "/processPdfBrochure";
 						returnValue = GetUtilityActionResultString(currentUser, url, postData);
 						break;
-
-					#endregion
-
-					#region sharePdfBrochure
+					}
 
 					case PageAction.SharePdfBrochure:
-
+					{
 						postData = "content=" + ActionParameters.GetString("content");
 						postData += "&title=" + ActionParameters.GetString("title");
 						postData += "&pdfsettings=" + ActionParameters.GetString("pdfsettings");
 						url = LeadManagementHelper.FileServiceUrl + "/sharePdfBrochure";
 						returnValue = GetUtilityActionResultString(currentUser, url, postData);
 						break;
-
-					#endregion
-
-					#region sharePdfBrochure
+					}
 
 					case PageAction.TempStorePdfBrochure:
+					{
 						postData = "content=" + ActionParameters.GetString("content");
 						postData += "&title=" + ActionParameters.GetString("title");
 						postData += "&pdfsettings=" + ActionParameters.GetString("pdfsettings");
 						url = LeadManagementHelper.FileServiceUrl + "/tempStorePdfBrochure";
 						returnValue = GetUtilityActionResultString(currentUser, url, postData);
 						break;
-
-					#endregion
-
-				
-					#region PreviewEmailTemplate
+					}
 
 					case PageAction.PreviewEmailTemplate:
+					{
+						var idContacts = ActionParameters.GetString("idcontacts");
+						var idLead = ActionParameters.GetString("idlead");
+						var idStatusGroups = ActionParameters.GetString("idstatusgroups");
+						var idTagGroups = !string.IsNullOrEmpty(ActionParameters.GetString("idtaggroups"))
+							? HttpUtility.UrlEncode(ActionParameters.GetString("idtaggroups"))
+							: string.Empty;
+						var idGroups = ActionParameters.GetString("idgroups");
+						var idLeadTypeGroups = ActionParameters.GetString("idleadtypegroups");
+						string idAgent = null;
+
+						var idAgents = (List<StringValue>) LeadManagementHelper.Deserialize(
+											ActionParameters.GetString("idagent", "[]"), typeof(List<StringValue>))
+										?? new List<StringValue>();
+						if (idAgents.Count > 0)
 						{
-							String idcontacts = ActionParameters.GetString("idcontacts");
-							String idlead = ActionParameters.GetString("idlead");
-							String idstatusgroups = ActionParameters.GetString("idstatusgroups");
-							String idtaggroups = !String.IsNullOrEmpty(ActionParameters.GetString("idtaggroups"))
-								? HttpUtility.UrlEncode(ActionParameters.GetString("idtaggroups"))
-								: "";
-							String idgroups = ActionParameters.GetString("idgroups");
-							String idleadtypegroups = ActionParameters.GetString("idleadtypegroups");
-							String idagent = null;
-
-							var idagents =
-								(List<StringValue>)
-									LeadManagementHelper.Deserialize(ActionParameters.GetString("idagent", "[]"),
-										typeof(List<StringValue>)) ?? new List<StringValue>();
-							if (idagents.Count > 0)
-							{
-								idagent = String.Join(",", idagents.Select(a => a.Value).ToArray());
-							}
-							String childContactsOnly = ActionParameters.Exists("childContactsOnly") &&
-														ActionParameters.GetBool("childContactsOnly")
-								? "Y"
-								: "N";
-
-							url = LeadManagementHelper.FileServiceUrl + "/previewDripTemplate";
-
-							int idtemplate = ActionParameters.GetInt("idtemplate");
-							int listingtype = ActionParameters.GetInt("listingtype") == 0 ? 1 : ActionParameters.GetInt("listingtype");
-							int type = ActionParameters.GetInt("type");
-							string bcc = ActionParameters.GetString("DefaultBCC");
-							string cc = ActionParameters.GetString("DefaultCC");
-							string from = ActionParameters.GetString("DefaultFrom");
-							string subject = !String.IsNullOrEmpty(ActionParameters.GetString("subject"))
-								? HttpUtility.UrlEncode(ActionParameters.GetString("subject"))
-								: "";
-							string body = !String.IsNullOrEmpty(ActionParameters.GetString("body"))
-								? HttpUtility.UrlEncode(ActionParameters.GetString("body"))
-								: "";
-							string idlistings = ActionParameters.GetString("idlistings");
-							postData = "idcontacts=" + idcontacts;
-							if (!String.IsNullOrEmpty(idlead))
-							{
-								postData += "&idlead=" + idlead;
-							}
-							postData += "&idstatusgroups=" + idstatusgroups;
-							postData += "&idgroups=" + idgroups;
-							postData += "&idtaggroups=" + idtaggroups;
-							postData += "&idleadtypegroups=" + idleadtypegroups;
-							postData += "&idagent=" + idagent;
-							postData += "&childContactsOnly=" + childContactsOnly;
-							postData += "&idtemplate=" + idtemplate;
-							postData += "&type=" + type;
-							postData += "&DefaultBCC=" + bcc;
-							postData += "&DefaultCC=" + cc;
-							postData += "&DefaultFrom=" + from;
-							postData += "&Subject=" + subject;
-							postData += "&idlistings=" + idlistings;
-							postData += "&listingtype=" + listingtype;
-							postData += "&body=" + body;
-
-							returnValue = GetUtilityActionResultString(currentUser, url, postData);
-							break;
+							idAgent = string.Join(",", idAgents.Select(a => a.Value).ToArray());
 						}
 
-					#endregion
+						var childContactsOnly = ActionParameters.Exists("childContactsOnly") &&
+													ActionParameters.GetBool("childContactsOnly")
+							? "Y"
+							: "N";
 
-					#region ConvertToImageAndUpload - temp test remove after testing...
+						url = LeadManagementHelper.FileServiceUrl + "/previewDripTemplate";
+
+						var idTemplate = ActionParameters.GetInt("idtemplate");
+						var listingType = ActionParameters.GetInt("listingtype") == 0
+							? 1
+							: ActionParameters.GetInt("listingtype");
+						var type = ActionParameters.GetInt("type");
+						var bcc = ActionParameters.GetString("DefaultBCC");
+						var cc = ActionParameters.GetString("DefaultCC");
+						var from = ActionParameters.GetString("DefaultFrom");
+						var subject = !string.IsNullOrEmpty(ActionParameters.GetString("subject"))
+							? HttpUtility.UrlEncode(ActionParameters.GetString("subject"))
+							: string.Empty;
+						var body = !string.IsNullOrEmpty(ActionParameters.GetString("body"))
+							? HttpUtility.UrlEncode(ActionParameters.GetString("body"))
+							: string.Empty;
+						var idListings = ActionParameters.GetString("idlistings");
+						postData = "idcontacts=" + idContacts;
+						if (!string.IsNullOrEmpty(idLead))
+						{
+							postData += "&idlead=" + idLead;
+						}
+
+						postData += "&idstatusgroups=" + idStatusGroups;
+						postData += "&idgroups=" + idGroups;
+						postData += "&idtaggroups=" + idTagGroups;
+						postData += "&idleadtypegroups=" + idLeadTypeGroups;
+						postData += "&idagent=" + idAgent;
+						postData += "&childContactsOnly=" + childContactsOnly;
+						postData += "&idtemplate=" + idTemplate;
+						postData += "&type=" + type;
+						postData += "&DefaultBCC=" + bcc;
+						postData += "&DefaultCC=" + cc;
+						postData += "&DefaultFrom=" + from;
+						postData += "&Subject=" + subject;
+						postData += "&idlistings=" + idListings;
+						postData += "&listingtype=" + listingType;
+						postData += "&body=" + body;
+
+						returnValue = GetUtilityActionResultString(currentUser, url, postData);
+						break;
+					}
 
 					case PageAction.ConvertToImageAndUpload:
-						{
-							Thread.Sleep(200000);
-							url = LeadManagementHelper.FileServiceUrl + "/htmlToImage";
+					{
+						Thread.Sleep(200000);
+						url = LeadManagementHelper.FileServiceUrl + "/htmlToImage";
 
+						var data = !string.IsNullOrEmpty(ActionParameters.GetString("data"))
+							? HttpUtility.UrlEncode(ActionParameters.GetString("data"))
+							: string.Empty;
+						var width = !string.IsNullOrEmpty(ActionParameters.GetString("width"))
+							? ActionParameters.GetString("width")
+							: "600";
 
-							string data = !String.IsNullOrEmpty(ActionParameters.GetString("data"))
-								? HttpUtility.UrlEncode(ActionParameters.GetString("data"))
-								: "";
-							string width = !String.IsNullOrEmpty(ActionParameters.GetString("width"))
-								? ActionParameters.GetString("width")
-								: "600";
+						postData = "width=" + width;
+						postData += "&data=" + data;
 
-							postData = "width=" + width;
-							postData += "&data=" + data;
-							returnValue = GetUtilityActionResultString(currentUser, url, postData);
-							break;
-						}
-
-					#endregion
-
-					#region PreviewGeneratedTemplate
+						returnValue = GetUtilityActionResultString(currentUser, url, postData);
+						break;
+					}
 
 					case PageAction.PreviewGeneratedTemplate:
-						{
-							List<TemplateListingSection> sections = TemplateController.GetEmailTemplateListingSection();
-							string[] sectionData =
-								sections.Select(S => S.Value + "=" + ActionParameters.GetString(S.Value)).ToArray();
-							url = LeadManagementHelper.FileServiceUrl + "/previewGeneratedTemplate";
-							//postData += "&OpenHouse=" + ActionParameters.GetString("OpenHouse"); - for each template section we create something like that...
-							postData = "Template=" + ActionParameters.GetInt("Template");
-							postData += "&idlistings=" + ActionParameters.GetString("idlistings");
-							postData += "&" + String.Join("&", sectionData);
-							returnValue = GetUtilityActionResultString(currentUser, url, postData);
-							break;
-						}
+					{
+						var sections = TemplateController.GetEmailTemplateListingSection();
+						var sectionData = sections.Select(
+								section => section.Value + "=" + ActionParameters.GetString(section.Value))
+							.ToArray();
+						url = LeadManagementHelper.FileServiceUrl + "/previewGeneratedTemplate";
+						//postData += "&OpenHouse=" + ActionParameters.GetString("OpenHouse"); - for each template section we create something like that...
 
-					#endregion
+						postData = "Template=" + ActionParameters.GetInt("Template");
+						postData += "&idlistings=" + ActionParameters.GetString("idlistings");
+						postData += "&" + string.Join("&", sectionData);
 
-					#region GenerateTemplate
+						returnValue = GetUtilityActionResultString(currentUser, url, postData);
+						break;
+					}
 
 					case PageAction.GenerateTemplate:
-						{
-							List<TemplateListingSection> sections = TemplateController.GetEmailTemplateListingSection();
-							string[] sectionData =
-								sections.Select(S => S.Value + "=" + ActionParameters.GetString(S.Value)).ToArray();
-
-							url = LeadManagementHelper.FileServiceUrl + "/generateTemplate";
-							postData = "Template=" + ActionParameters.GetInt("Template");
-							postData += "&Name=" + ActionParameters.GetString("Name");
-							postData += "&idlistings=" + ActionParameters.GetString("idlistings");
-							postData += "&" + String.Join("&", sectionData);
-							returnValue = GetUtilityActionResultString(currentUser, url, postData);
-							break;
-						}
-
-					#endregion
-
-					#region SendTestEmail
+					{
+						var sections = TemplateController.GetEmailTemplateListingSection();
+						var sectionData = sections.Select(
+								section => section.Value + "=" + ActionParameters.GetString(section.Value))
+							.ToArray();
+						url = LeadManagementHelper.FileServiceUrl + "/generateTemplate";
+						postData = "Template=" + ActionParameters.GetInt("Template");
+						postData += "&Name=" + ActionParameters.GetString("Name");
+						postData += "&idlistings=" + ActionParameters.GetString("idlistings");
+						postData += "&" + string.Join("&", sectionData);
+						returnValue = GetUtilityActionResultString(currentUser, url, postData);
+						break;
+					}
 
 					case PageAction.SendTestEmail:
-						{
-							url = LeadManagementHelper.FileServiceUrl + "/sendTestEmail";
-							string defaultFrom = !String.IsNullOrEmpty(ActionParameters.GetString("defaultFrom"))
-								? ActionParameters.GetString("defaultFrom")
-								: "";
-							string body = !String.IsNullOrEmpty(ActionParameters.GetString("body"))
-								? HttpUtility.UrlEncode(ActionParameters.GetString("body"))
-								: "";
-							string subject = !String.IsNullOrEmpty(ActionParameters.GetString("subject"))
-								? HttpUtility.UrlEncode(ActionParameters.GetString("subject"))
-								: "";
-							postData = "&to=" + ActionParameters.GetString("to");
-							postData += "&subject=" + subject;
-							postData += "&defaultFrom=" + defaultFrom;
-							postData += "&body=" + body;
+					{
+						url = LeadManagementHelper.FileServiceUrl + "/sendTestEmail";
+						var defaultFrom = !string.IsNullOrEmpty(ActionParameters.GetString("defaultFrom"))
+							? ActionParameters.GetString("defaultFrom")
+							: string.Empty;
+						var body = !string.IsNullOrEmpty(ActionParameters.GetString("body"))
+							? HttpUtility.UrlEncode(ActionParameters.GetString("body"))
+							: string.Empty;
+						var subject = !string.IsNullOrEmpty(ActionParameters.GetString("subject"))
+							? HttpUtility.UrlEncode(ActionParameters.GetString("subject"))
+							: string.Empty;
 
-							returnValue = GetUtilityActionResultString(currentUser, url, postData);
-							break;
-						}
+						postData = "&to=" + ActionParameters.GetString("to");
+						postData += "&subject=" + subject;
+						postData += "&defaultFrom=" + defaultFrom;
+						postData += "&body=" + body;
 
-					#endregion
-
-					#region GetCampaignEmailById
+						returnValue = GetUtilityActionResultString(currentUser, url, postData);
+						break;
+					}
 
 					case PageAction.GetCampaignEmailById:
+					{
+						url = LeadManagementHelper.FileServiceUrl + "/viewCampaignEmailById";
+						postData = "&IdCampaignEmail=" + ActionParameters.GetInt("IdCampaignEmail");
+						postData += "&IdContact=" + ActionParameters.GetInt("IdContact");
+						if (!string.IsNullOrEmpty(ActionParameters.GetString("IdLead")))
 						{
-							url = LeadManagementHelper.FileServiceUrl + "/viewCampaignEmailById";
-							postData = "&IdCampaignEmail=" + ActionParameters.GetInt("IdCampaignEmail");
-							postData += "&IdContact=" + ActionParameters.GetInt("IdContact");
-							if (!String.IsNullOrEmpty(ActionParameters.GetString("IdLead")))
-							{
-								postData += "&idlead=" + ActionParameters.GetString("idlead");
-							}
-							returnValue = GetUtilityActionResultString(currentUser, url, postData);
-							break;
+							postData += "&idlead=" + ActionParameters.GetString("idlead");
 						}
-
-					#endregion
-
-					#region CheckDomainNames
+						returnValue = GetUtilityActionResultString(currentUser, url, postData);
+						break;
+					}
 
 					case PageAction.CheckDomainNames:
-						{
-							url = LeadManagementHelper.FileServiceUrl + "/checkDomainNames";
-							postData = "domainlist=" + ActionParameters.GetString("domainname");
-							returnValue = GetUtilityActionResultString(currentUser, url, postData);
-							break;
-						}
-
-					#endregion
-
-					#region  PreviewListingAlertResults
+					{
+						url = LeadManagementHelper.FileServiceUrl + "/checkDomainNames";
+						postData = "domainlist=" + ActionParameters.GetString("domainname");
+						returnValue = GetUtilityActionResultString(currentUser, url, postData);
+						break;
+					}
 
 					case PageAction.PreviewListingAlertResults:
-						{
-							String filters = ActionParameters.GetString("filters");
-							int idlead = ActionParameters.GetInt("idlead");
-							var lead = await ContactsBL.GetContactByIdLeadAsync(idlead);
-							string idcontact = (lead != null) ? lead.IdContact.ToString() : "";
-							//url = LeadManagementHelper.FileServiceUrl + "/previewListingAlertResults";
-							url = "http://localhost:9441" + "/previewListingAlertResults";
+					{
+						var filters = ActionParameters.GetString("filters");
+						var idLead = ActionParameters.GetInt("idlead");
+						var lead = await ContactsBL.GetContactByIdLeadAsync(idLead);
+						var idContact = (lead != null) ? lead.IdContact.ToString() : string.Empty;
+						//url = LeadManagementHelper.FileServiceUrl + "/previewListingAlertResults";
+						url = "http://localhost:9441" + "/previewListingAlertResults";
 
-							postData = "filters=" + HttpUtility.UrlEncode(filters);
-							postData += "&idcontact=" + idcontact;
-							postData += "&idaccount=" + currentUser.IdAccount.ToString();
-							postData += "&idaccountgroup=" + currentUser.IdAccountGroup.ToString();
-							postData += "&idwebsite=" + currentUser.Website.IdWebsite.ToString();
-							postData += "&websiteurl=" + currentUser.Website.WebsiteUrl;
-							postData += "&idagent=" + currentUser.IdAgent;
+						postData = "filters=" + HttpUtility.UrlEncode(filters);
+						postData += "&idcontact=" + idContact;
+						postData += "&idaccount=" + currentUser.IdAccount.ToString();
+						postData += "&idaccountgroup=" + currentUser.IdAccountGroup.ToString();
+						postData += "&idwebsite=" + currentUser.Website.IdWebsite.ToString();
+						postData += "&websiteurl=" + currentUser.Website.WebsiteUrl;
+						postData += "&idagent=" + currentUser.IdAgent;
 
-							returnValue = GetUtilityActionResultString(currentUser, url, postData);
-							break;
-						}
-
-					#endregion
-
-					#region  GetCampaignSocialCounts
+						returnValue = GetUtilityActionResultString(currentUser, url, postData);
+						break;
+					}
 
 					case PageAction.GetCampaignSocialCounts:
-						{
-							String campaignPublicAccessToken = ActionParameters.GetString("campaignPublicAccessToken");
-							url = LeadManagementHelper.FileServiceUrl + "/getCampaignSocialCounts";
-							postData = "campaignPublicAccessToken=" + campaignPublicAccessToken;
-							returnValue = GetUtilityActionResultString(currentUser, url, postData);
-							break;
-						}
-
-					#endregion
-
-					#region  SubmitMarketingRequest
+					{
+						var campaignPublicAccessToken = ActionParameters.GetString("campaignPublicAccessToken");
+						url = LeadManagementHelper.FileServiceUrl + "/getCampaignSocialCounts";
+						postData = "campaignPublicAccessToken=" + campaignPublicAccessToken;
+						returnValue = GetUtilityActionResultString(currentUser, url, postData);
+						break;
+					}
 
 					case PageAction.SubmitMarketingRequest:
-						{
-							String campaignPublicAccessToken = ActionParameters.GetString("campaignPublicAccessToken");
-							url = LeadManagementHelper.FileServiceUrl + "/submitMarketingRequest";
-							postData = "campaignPublicAccessToken=" + campaignPublicAccessToken;
-							returnValue = GetUtilityActionResultString(currentUser, url, postData);
-							break;
-						}
-
-						#endregion
+					{
+						var campaignPublicAccessToken = ActionParameters.GetString("campaignPublicAccessToken");
+						url = LeadManagementHelper.FileServiceUrl + "/submitMarketingRequest";
+						postData = "campaignPublicAccessToken=" + campaignPublicAccessToken;
+						returnValue = GetUtilityActionResultString(currentUser, url, postData);
+						break;
+					}
 				}
 
 				if (!Response.IsClientConnected) return;
-				// TODO: enable for loader testing and then remove it!
-				// Thread.Sleep((int)TimeSpan.FromSeconds(5).TotalMilliseconds);
 				returnValue = returnValue.Trim();
 
 				Response.Write(returnValue);
 			}));
 		}
 
-		private ProcessActionResult GetUtilityActionResult(ApplicationUser currentUser, string URL, string PostData)
+		private string GetUtilityActionResultString(ApplicationUser currentUser, string url, string postData)
 		{
-			string token = currentUser.Token;
-			int idAppUser = currentUser.IdAppUser;
-			PostData += "&token=" + token;
-			PostData += "&IdAppUser=" + idAppUser;
+			var result = GetUtilityActionResult(currentUser, url, postData);
+			return LeadManagementHelper.Serialize(result);
+		}
 
-			HttpWebRequest httpWReq = (HttpWebRequest)WebRequest.Create(URL);
+		private ProcessActionResult GetUtilityActionResult(ApplicationUser currentUser, string url, string postData)
+		{
+			var token = currentUser.Token;
+			var idAppUser = currentUser.IdAppUser;
+			postData += "&token=" + token;
+			postData += "&IdAppUser=" + idAppUser;
+
+			var httpWReq = (HttpWebRequest) WebRequest.Create(url);
 			httpWReq.Timeout = 300000;
 
-			byte[] data = Encoding.UTF8.GetBytes(PostData);
+			var data = Encoding.UTF8.GetBytes(postData);
 			httpWReq.Method = "POST";
 			httpWReq.ContentType = "application/x-www-form-urlencoded";
 			httpWReq.ContentLength = data.Length;
 
 			try
 			{
-				using (Stream stream = httpWReq.GetRequestStream())
+				using (var stream = httpWReq.GetRequestStream())
 				{
 					stream.Write(data, 0, data.Length);
 				}
-				HttpWebResponse response = (HttpWebResponse)httpWReq.GetResponse();
-				Stream streamTxt = response.GetResponseStream();
+
+				var response = (HttpWebResponse) httpWReq.GetResponse();
+				var streamTxt = response.GetResponseStream();
 
 				if (streamTxt != null)
 				{
-					string responseString = new StreamReader(streamTxt).ReadToEnd();
-
-					ProcessActionResult result =
-						(ProcessActionResult)LeadManagementHelper.Deserialize(responseString, typeof(ProcessActionResult));
+					var responseString = new StreamReader(streamTxt).ReadToEnd();
+					var result = (ProcessActionResult) LeadManagementHelper.Deserialize(
+						responseString, typeof(ProcessActionResult));
 					if (!result.Equals(default(ProcessActionResult)))
 					{
 						return result;
@@ -429,16 +380,17 @@ namespace LeadManagement.Includes.ajax
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogException(new CRMException(String.Format("{0} for {1}", URL, PostData), ex));
-				return new ProcessActionResult { Status = false, Message = "Error", Data = null };
+				ExceptionLogger.LogException(new CRMException($"{url} for {postData}", ex));
+				return new ProcessActionResult
+				{
+					Status = false, Message = "Error", Data = null
+				};
 			}
-			return new ProcessActionResult { Status = false, Message = "NoData", Data = null };
-		}
 
-		private string GetUtilityActionResultString(ApplicationUser currentUser, string URL, string PostData)
-		{
-			ProcessActionResult result = GetUtilityActionResult(currentUser, URL, PostData);
-			return LeadManagementHelper.Serialize(result);
+			return new ProcessActionResult
+			{
+				Status = false, Message = "NoData", Data = null
+			};
 		}
 	}
 }
