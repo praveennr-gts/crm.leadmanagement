@@ -5,6 +5,7 @@ using System.Data.SqlClient;
 using System.Linq;
 using System.Xml;
 using System.Xml.Linq;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadCore.Utilities;
@@ -269,6 +270,28 @@ namespace Gabriels.CRM.LeadManagement
 		#endregion
 
 		
+
+
+		public static KeyValuePair<long, List<Listing>> GetListingsByMarketStatusAndAddress(string[] marketStatuses, string addressDisplay, int count, PipelineType pipelineType)
+		{
+			var currentUser = AuthenticationManager.CurrentUser;
+			var website = currentUser.Website;
+
+			List<Listing> listings = new List<Listing>();
+			long totalRecords = 0;
+			try
+			{
+				IEnumerable<Dictionary<string, string>> eneResult = EndecaUtility.GetListingsByMarketStatusAndAddress(website.IdWebsite, currentUser.AccountHierarchy, (int)currentUser.ListingsQueryAccountFilterType, currentUser.IdAgent, marketStatuses, addressDisplay, count, pipelineType, out totalRecords);
+				listings.AddRange(eneResult.Select(ENERecord => new Listing(ENERecord, website, pipelineType: pipelineType)));
+			}
+			catch (Exception ex)
+			{
+				ExceptionLogger.LogException(
+					new CRMException(string.Format("ListingController GetListingsByMarketStatusAndAddress {0}", website.IdWebsite.ToString()), ex));
+			}
+
+			return new KeyValuePair<long, List<Listing>>(totalRecords, listings);
+		}
 
 		#region Showings And Instructions
 		public static bool UpdateShowing(int IdShowing,

@@ -218,6 +218,99 @@ namespace Gabriels.CRM.LeadCore.Utilities
 		}
 
 
+		public static List<Dictionary<string, string>> GetListingsByMarketStatusAndAddress(
+			int idWebsite,
+			string accountHierarchy,
+			int listingsQueryAccountFilterType,
+			string idAgent,
+			string[] marketStatuses,
+			string addressDisplay,
+			int count,
+			PipelineType pipelineType,
+			out long totalRecords)
+		{
+			totalRecords = 0;
+			List<Dictionary<string, string>> recList = new List<Dictionary<string, string>>();
+
+			ENEQuery eneQuery = new ENEQuery
+			{
+				NavDescriptors = new DimValIdList("0"),
+				NavERecsOffset = 0,
+				NavNumERecs = count			
+			};
+
+			ERecSearchList erecSearchList = new ERecSearchList();
+			int i = 0;
+
+			ERecSearch accountFilter = SetAccountHierarchySearch(accountHierarchy, listingsQueryAccountFilterType);
+			if (accountFilter != null)
+			{
+				erecSearchList.Add(i, accountFilter);
+				i++;
+			}
+
+			if (!string.IsNullOrEmpty(idAgent))
+			{
+				erecSearchList.Add(i, new ERecSearch("IdAgent", idAgent));
+				i++;
+			}
+
+			if (!string.IsNullOrEmpty(addressDisplay))
+			{
+				erecSearchList.Add(i, new ERecSearch("Address", addressDisplay));
+			}
+
+			eneQuery.NavERecSearches = erecSearchList;
+			
+			if (marketStatuses.Length > 0)
+			{
+				var marketStatusQuery = new List<string>();
+				foreach (var marketStatus in marketStatuses)
+				{
+					marketStatusQuery.Add(string.Format("MarketStatus=collection(\"dimensions\")/dval[name=\"MarketStatus\"]/dval[name=\"{0}\"]//id", marketStatus));
+				}
+				eneQuery.NavRecordStructureExpr = string.Format("collection()/record[{0}]", string.Join(" or ", marketStatusQuery));
+			}
+			
+			try
+			{
+				var httpEneConnection = SetConnection(new WebsiteConfigurationProvider().GetOverrideIdWebsite(idWebsite), pipelineType);
+				var eneQueryResults = httpEneConnection.Query(eneQuery);
+
+				if (eneQueryResults == null)
+				{
+					return recList;
+				}
+
+				if (!eneQueryResults.ContainsNavigation())
+				{
+					return recList;
+				}
+
+				if (eneQueryResults.Navigation.ERecs == null)
+				{
+					return recList;
+				}
+
+				var records = eneQueryResults.Navigation.ERecs;
+				totalRecords = eneQueryResults.Navigation.TotalNumERecs;
+
+				foreach (ERec rec in records)
+				{
+					var dictionary = rec.Properties.Keys.Cast<string>().ToDictionary(Key => Key, Key => rec.Properties[Key].ToString());
+
+					recList.Add(dictionary);
+				}
+
+				return recList;
+			}
+			catch (Exception ex)
+			{
+				ExceptionLogger.LogException(new CRMException(String.Format("Querying Endeca GetistingsByMarketStatusAndAddress {0}{1}", string.Join(", ", marketStatuses), addressDisplay)));
+				return recList;
+			}
+		}
+
 		#region Helper Methods
 		//used on listing to check isbrokerlisting 
 		public static ConnectionInfo GetConnectionInfo(int IdWebsite, PipelineType PipelineType)

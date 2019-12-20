@@ -447,6 +447,8 @@
 		GetDeals,
 		GetListingExpenseCategories,
 		GetTemplateDrafts,
+		ViewContractSignedListings,
+		ViewTemporaryOffMarketListings,
 		GetFilteredListings
 	}
 
