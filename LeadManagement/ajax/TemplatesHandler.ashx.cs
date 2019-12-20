@@ -463,7 +463,7 @@ namespace LeadManagement.ajax
 					return new ProcessActionResult
 					{
 						Status = true,
-						Data = LeadManagementHelper.Serialize(UserController.GetDBAgentsAllFields())
+						Data = UserController.GetDBAgentsAllFields()
 					};
 				}
 
@@ -472,7 +472,7 @@ namespace LeadManagement.ajax
 					return new ProcessActionResult
 					{
 						Status = true,
-						Data = LeadManagementHelper.Serialize(TemplateController.GetEmailTemplateListingSection())
+						Data = TemplateController.GetEmailTemplateListingSection()
 					};
 				}
 
