@@ -150,9 +150,9 @@ namespace LeadManagement.Includes.ajax
 						foreach (var userInfo in users)
 						{
 							userInfo.RecordTypeDisplay = (userInfo.RecordType == 3) ? "Administrator" : "Agent";
-							userInfo.AllowLoginUserFullControl = false ||
-																AuthorizationManager.IsUserAuthorized(PermissionKey
-																	.ManageUsers); //user is an admin with lesser permission group
+							//user is an admin with lesser permission group
+							userInfo.AllowLoginUserFullControl =
+								AuthorizationManager.IsUserAuthorized(PermissionKey.ManageUsers);
 						}
 						//users = users.Where(U => (U.RecordType < (Int32)currentUser.RecordType) || (U.RecordType == (Int32)currentUser.RecordType) && U.IdPermissionGroup < currentUser.IdPermissionGroup).ToList();
 
@@ -307,18 +307,12 @@ namespace LeadManagement.Includes.ajax
 							ActionParameters.GetString("IdAgentList"),
 							ActionParameters.GetString("IdAgentTeamLeaderList"));
 
-						if (idTeam == -1)
-						{
-							actionResult = new ProcessActionResult
-							{
-								Data = null, Status = false
-							};
-						}
-
 						actionResult = new ProcessActionResult
 						{
-							Data = new {idTeam}, Status = true
+							Status = idTeam != -1,
+							Data = idTeam != -1 ? new {idTeam} : null
 						};
+
 						returnValue = LeadManagementHelper.Serialize(actionResult);
 						break;
 					}
@@ -361,7 +355,7 @@ namespace LeadManagement.Includes.ajax
 
 					case PageAction.GetCMSWebsiteRedirect:
 					{
-						string websiteUrl = UserController.GetAgentCMSWebsiteUrl();
+						var websiteUrl = UserController.GetAgentCMSWebsiteUrl();
 						actionResult = new ProcessActionResult
 						{
 							Status = !String.IsNullOrEmpty(websiteUrl), Data = new {websiteURL = websiteUrl}
