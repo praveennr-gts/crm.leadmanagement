@@ -78,19 +78,13 @@ namespace Gabriels.CRM.LeadManagement
 		public static ProcessActionResult GetLatestLeadMessage(int RecordCount = 10)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
-			int IdAppUser = currentUser.IdAppUser;
-			int IdAccount = currentUser.IdAccount;
-			int IdAccountGroup = currentUser.IdAccountGroup;
-			string AuthenticationToken = currentUser.Token;
-			string IdAgent = currentUser.IdAgent;
+			int IdAppUserContext = currentUser.CurrentContext.IdAppUserContext;
 			Website Website = currentUser.Website;
 			ProcessActionResult result = new ProcessActionResult();
 			List<LatestLeadMessage> leads = new List<LatestLeadMessage>();
 			SqlParameter[] parameters = new SqlParameter[]
 											{
-											  new SqlParameter("@IdAgent", IdAgent),
-											  new SqlParameter("@IdAccountGroup", IdAccountGroup),
-											  new SqlParameter("@IdAccount", IdAccount),
+											  new SqlParameter("@IdAppUserContext", IdAppUserContext),
 											  new SqlParameter("@RecordCount", RecordCount + 1) //we are checking if there are more records for the next page set - see logic for eof
 											};
 
@@ -134,7 +128,7 @@ namespace Gabriels.CRM.LeadManagement
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogException(new CRMException(String.Format("LeadController GetAgentLatestLeadMessage  Error {0} {1}", IdAgent, IdAccountGroup), ex));
+				ExceptionLogger.LogException(new CRMException(String.Format("LeadController GetAgentLatestLeadMessage  Error IdAppUserContext {0}", IdAppUserContext), ex));
 				result.Status = false;
 				result.Data = null;
 				result.Message = "Error";
@@ -148,16 +142,13 @@ namespace Gabriels.CRM.LeadManagement
 		public static List<KeyValuePair<string, int>> GetLatestLeadCount(int Mode, string IdAgentPassed = null)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
-			int IdAppUser = currentUser.IdAppUser;
-			int IdAccount = currentUser.IdAccount;
-			int IdAccountGroup = currentUser.IdAccountGroup;
-			string IdAgent = IdAgentPassed ?? (currentUser.IdAgent);
+			int IdAppUserContext = currentUser.CurrentContext.IdAppUserContext;
+			string IdAgent = IdAgentPassed ?? null;
 			List<KeyValuePair<string, int>> leadcounts = new List<KeyValuePair<string, int>>();
 			SqlParameter[] parameters = new SqlParameter[]
 											{
+											   new SqlParameter("@IdAppUserContext", IdAppUserContext),
 											   new SqlParameter("@IdAgent", IdAgent),
-											   new SqlParameter("@IdAccount", IdAccount),
-											   new SqlParameter("@IdAccountGroup", IdAccountGroup),
 											   new SqlParameter("@TimeUnit", Mode)
 											};
 
@@ -172,13 +163,13 @@ namespace Gabriels.CRM.LeadManagement
 					 from DataRow record in latestLeadCounts.Tables[0].Rows
 					 select new KeyValuePair<string, int>(
 						timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(record["ReportDate"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "yyyy-MM-dd"),
-						 Convert.ToInt32(record["ReportCount"])));
+						Convert.ToInt32(record["ReportCount"])));
 				}
 
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogException(new CRMException(String.Format("LeadController GeLatestLeadCount  Error {0} {1} {2}", IdAgent ?? "", IdAccount, IdAccountGroup), ex));
+				ExceptionLogger.LogException(new CRMException(String.Format("LeadController GeLatestLeadCount  Error IdAppUserContext[{0}] and IdAgent passed ", IdAgent ?? "", IdAppUserContext), ex));
 
 			}
 
