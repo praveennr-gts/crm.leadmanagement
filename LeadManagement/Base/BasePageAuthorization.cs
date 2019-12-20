@@ -24,15 +24,7 @@ namespace Gabriels.CRM.LeadManagement
 			
 			{ new Tuple<Type, PageAction>(typeof(Utility), PageAction.PreviewListingAlertResults), new List<string> { PermissionKey.ViewListingAlert } },
 
-			//Contacts
-			{ new Tuple<Type, PageAction>(typeof(Contacts), PageAction.Detail), new List<string> { PermissionKey.ViewContact } },
-			{ new Tuple<Type, PageAction>(typeof(Contacts), PageAction.AddContact), new List<string> { PermissionKey.AddEditContact } },
-			{ new Tuple<Type, PageAction>(typeof(Contacts), PageAction.UpdateContact), new List<string> { PermissionKey.AddEditContact } },
-			{ new Tuple<Type, PageAction>(typeof(Contacts), PageAction.ConvertContactToLead), new List<string> { PermissionKey.ConvertToLead} },
-			{ new Tuple<Type, PageAction>(typeof(Contacts), PageAction.RemoveTags), new List<string> { PermissionKey.RemoveTags } },
 			{ new Tuple<Type, PageAction>(typeof(CurrentUserLeads), PageAction.GetCustomerInfo), new List<string> { PermissionKey.ViewCustomer } },
-			{ new Tuple<Type, PageAction>(typeof(Contacts), PageAction.DeleteContact), new List<string> { PermissionKey.DeleteContact } },
-			{ new Tuple<Type, PageAction>(typeof(Contacts), PageAction.DeleteContacts), new List<string> { PermissionKey.DeleteContact } },
 
 			//Leads
 			{ new Tuple<Type, PageAction>(typeof(CurrentUserLeads), PageAction.Detail), new List<string> { PermissionKey.ViewLead } },

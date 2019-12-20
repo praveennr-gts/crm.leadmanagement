@@ -208,7 +208,6 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
-    <Content Include="ajax\contacts.aspx" />
     <Content Include="ajax\customformmanager.aspx" />
     <Content Include="ajax\misc.aspx" />
     <Content Include="ajax\mobile.aspx" />
@@ -350,10 +349,6 @@
     </Compile>
     <Compile Include="ajax\QuickSearchHandler.ashx.cs">
       <DependentUpon>QuickSearchHandler.ashx</DependentUpon>
-    </Compile>
-    <Compile Include="ajax\contacts.aspx.cs">
-      <DependentUpon>contacts.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="ajax\customformmanager.aspx.cs">
       <DependentUpon>customformmanager.aspx</DependentUpon>
