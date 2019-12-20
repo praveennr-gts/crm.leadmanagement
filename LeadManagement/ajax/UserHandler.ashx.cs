@@ -21,6 +21,13 @@ namespace LeadManagement.ajax
 {
 	public class UserHandler : AjaxHandler, IReadOnlySessionState
 	{
+		internal const string GetTeamAgentsByTeamId = "GetTeamAgentsByTeamId";
+		internal const string GetTeams = "GetTeams";
+		internal const string CreateTeam = "CreateTeam";
+		internal const string UpdateTeam = "UpdateTeam";
+		internal const string DeleteTeam = "DeleteTeam";
+
+
 		private const string CanLoginAs = "CanLoginAs";
 		private const string GetSalesPipelineInfo = "GetSalesPipelineInfo";
 		private const string GetRentalsPipelineInfo = "GetRentalsPipelineInfo";
@@ -37,6 +44,38 @@ namespace LeadManagement.ajax
 		private const string GetSSORedirectUrlForRealEstateListings = "GetSSORedirectUrlForRealestateListings";
 		private const string GetSSORedirectUrlForHomepageCarousel = "GetSSORedirectUrlForHomepageCarousel";
 		private const string SendWelcomeCard = "SendWelcomeCard";
+
+		private const string GetStaticPage = "GetStaticPage";
+		private const string ViewAllMessages = "ViewAllMessages";
+		private const string PushLeadSMSMessage = "PushLeadSMSMessage";
+		private const string PushMessage = "PushMessage";
+		private const string GetTempAuthenticationToken = "GetTempAuthenticationToken";
+		private const string UpdateAppUser = "UpdateAppUser";
+		private const string ViewAllUsers = "ViewAllUsers";
+		private const string GetOffices = "GetOffices";
+		private const string GetAgentContactInfo = "GetAgentContactInfo";
+		private const string ViewAll = "ViewAll";
+		private const string GetBrokerAgents = "GetBrokerAgents";
+		private const string GetAgentsWithUserAccounts = "GetAgentsWithUserAccounts";
+		private const string GetAgentsDetailsByIds = "GetAgentsDetailsByIds";
+		private const string AllowSiteSetup = "AllowSiteSetup";
+		private const string GetCMSWebsiteRedirect = "GetCMSWebsiteRedirect";
+		private const string Detail = "Detail";
+		private const string GetContextData = "GetContextData";
+		private const string SetContextData = "SetContextData";
+		private const string UpdateProfile = "UpdateProfile";
+		private const string GetUtilityServiceContext = "GetUtilityServiceContext";
+		private const string GetProtectedFiles = "GetProtectedFiles";
+		private const string DeleteFile = "DeleteFile";
+		private const string UpdateFile = "UpdateFile";
+		private const string UpdateProtectedFile = "UpdateProtectedFile";
+		private const string DeleteProtectedFile = "DeleteProtectedFile";
+		private const string CreateFolder = "CreateFolder";
+		private const string SendSSOLoginData = "SendSSOLoginData";
+		private const string GetCustomerDocumentTypes = "GetCustomerDocumentTypes";
+		private const string CreateAgentBlog = "CreateAgentBlog";
+		private const string GetAgentBlog = "GetAgentBlog";
+		private const string RequestListingSupport = "RequestListingSupport";
 
 		public IAccountBL AccountBL { get; set; }
 		public IAdminToolSSOBL AdminToolSingleSignOnBl { get; set; }
@@ -281,7 +320,7 @@ namespace LeadManagement.ajax
 					
 				#region Users
 
-				case "GetStaticPage":
+				case GetStaticPage:
 				{
 					// int IdPage = ActionParameters.GetInt("id");
 					const string content = "<h1>Marketing Guide</h1>";
@@ -292,7 +331,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "ViewAllMessages":
+				case ViewAllMessages:
 				{
 					var filterMonthLimit = 2;
 					if (ActionParameters.GetBool("showall"))
@@ -308,7 +347,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "PushLeadSMSMessage":
+				case PushLeadSMSMessage:
 				{
 					status = MessageCenterController.PushLeadSMSMessageQueue(
 						ActionParameters.GetInt("IdLead"),
@@ -321,7 +360,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "PushMessage":
+				case PushMessage:
 				{
 					var messageVia = ActionParameters.GetInt("MessageVia");
 					var idAgents = ActionParameters.GetString("IdAgents");
@@ -336,7 +375,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "GetTempAuthenticationToken":
+				case GetTempAuthenticationToken:
 				{
 					var idAppUser = ActionParameters.GetInt("idAppUser");
 					var tempAuthToken = UserController.GetTempAuthenticationToken(idAppUser);
@@ -354,7 +393,7 @@ namespace LeadManagement.ajax
 						};
 				}
 
-				case "UpdateAppUser":
+				case UpdateAppUser:
 				{
 					var idAppUserPassed = ActionParameters.GetInt("IdAppUser");
 					var active = ActionParameters.GetBool("Active");
@@ -382,7 +421,7 @@ namespace LeadManagement.ajax
 					}
 				}
 
-				case "ViewAllUsers":
+				case ViewAllUsers:
 				{
 					//gets the app users
 					var users = UserController.GetAppUsers();
@@ -406,7 +445,7 @@ namespace LeadManagement.ajax
 
 				#region Offices
 
-				case "GetOffices":
+				case GetOffices:
 				{
 					var offices = UserController.GetOffices();
 					return new ProcessActionResult
@@ -419,7 +458,7 @@ namespace LeadManagement.ajax
 
 				#region Agents
 
-				case "GetAgentContactInfo":
+				case GetAgentContactInfo:
 				{
 					return new ProcessActionResult
 					{
@@ -427,7 +466,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "ViewAll":
+				case ViewAll:
 				{
 					//gets the agent registered...
 					return new ProcessActionResult
@@ -447,7 +486,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "GetBrokerAgents":
+				case GetBrokerAgents:
 				{
 					var myAgents = UserController.GetBrokerAgents().Select(agentInfo => new
 					{
@@ -462,7 +501,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "GetAgentsWithUserAccounts":
+				case GetAgentsWithUserAccounts:
 				{
 					var agentsWithUserAccounts = UserController.GetAgentsWithUserAccounts().Select(agent => new
 					{
@@ -476,7 +515,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "GetAgentsDetailsByIds":
+				case GetAgentsDetailsByIds:
 				{
 					var user = ApplicationUserProvider.GetApplicationUser();
 					var ids = (List<string>) LeadManagementHelper.Deserialize(
@@ -493,7 +532,7 @@ namespace LeadManagement.ajax
 
 				#region Teams
 
-				case "AllowSiteSetup":
+				case AllowSiteSetup:
 				{
 					var lead = await ContactsBL.GetContactByIdLeadAsync(ActionParameters.GetInt("idlead"));
 					var agents = TeamController.GetTeamAgentsByTeamId(2);
@@ -509,7 +548,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "GetTeamAgentsByTeamId":
+				case GetTeamAgentsByTeamId:
 				{
 					var idTeam = ActionParameters.GetInt("idTeam");
 					var teamAgents = TeamController.GetTeamAgentsByTeamId(idTeam);
@@ -520,7 +559,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "GetTeams":
+				case GetTeams:
 				{
 					var teams = TeamController.GetAgentTeams();
 					return new ProcessActionResult
@@ -529,7 +568,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "CreateTeam":
+				case CreateTeam:
 				{
 					var idTeam = TeamController.CreateTeam(
 						ActionParameters.GetString("Name"),
@@ -543,7 +582,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "UpdateTeam":
+				case UpdateTeam:
 				{
 					status = TeamController.UpdateAgentTeam(ActionParameters.GetInt("IdTeam"),
 						ActionParameters.GetString("Name"),
@@ -560,7 +599,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "DeleteTeam":
+				case DeleteTeam:
 				{
 					status = TeamController.DeleteTeam(ActionParameters.GetInt("IdTeam"));
 					return new ProcessActionResult
@@ -575,7 +614,7 @@ namespace LeadManagement.ajax
 
 				#region User
 
-				case "GetCMSWebsiteRedirect":
+				case GetCMSWebsiteRedirect:
 				{
 					var websiteUrl = UserController.GetAgentCMSWebsiteUrl();
 					return new ProcessActionResult
@@ -585,7 +624,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "Detail":
+				case Detail:
 				{
 					var userDetailDataObject = new
 					{
@@ -643,7 +682,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "GetContextData":
+				case GetContextData:
 				{
 					var contextData = new
 					{
@@ -666,7 +705,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "SetContextData":
+				case SetContextData:
 				{
 					var idAppUserContext = ActionParameters.GetInt("currentContext");
 					currentUser.CurrentContext = currentUser.Contexts.FirstOrDefault(
@@ -679,7 +718,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "UpdateProfile":
+				case UpdateProfile:
 				{
 
 					status = await AccountBL.UpdateApplicationUserAsync(
@@ -783,7 +822,7 @@ namespace LeadManagement.ajax
 
 				#region GetUtilityServiceContext
 
-				case "GetUtilityServiceContext":
+				case GetUtilityServiceContext:
 				{
 					//TODO: once we need more broad usage we can change the name as well as what we return
 					//TODO: right now we are using it only in upload-protected-manager and upload-manager module only 
@@ -808,7 +847,7 @@ namespace LeadManagement.ajax
 
 				#region Files
 
-				case "GetProtectedFiles":
+				case GetProtectedFiles:
 				{
 					var result = FileController.GetProtectedFiles(
 						ActionParameters.GetString("idsource"),
@@ -819,7 +858,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "DeleteFile":
+				case DeleteFile:
 				{
 					status = FileController.DeleteFile(ActionParameters.GetInt("IdFile"));
 					return new ProcessActionResult
@@ -832,7 +871,7 @@ namespace LeadManagement.ajax
 
 				#region UpdateFile
 
-				case "UpdateFile":
+				case UpdateFile:
 				{
 					status = FileController.UpdateFile(ActionParameters.GetInt("IdFile"),
 						ActionParameters.GetInt("IdParentFile"),
@@ -848,7 +887,7 @@ namespace LeadManagement.ajax
 
 				#region UpdateProtectedFile
 
-				case "UpdateProtectedFile":
+				case UpdateProtectedFile:
 				{
 					status = FileController.UpdateProtectedFile(
 						ActionParameters.GetInt("IdFile"),
@@ -863,7 +902,7 @@ namespace LeadManagement.ajax
 
 				#region DeleteProtectedFile
 
-				case "DeleteProtectedFile":
+				case DeleteProtectedFile:
 				{
 					status = FileController.DeleteProtectedFile(ActionParameters.GetInt("idfile"));
 					return new ProcessActionResult
@@ -876,7 +915,7 @@ namespace LeadManagement.ajax
 
 				#region CreateFolder
 
-				case "CreateFolder":
+				case CreateFolder:
 				{
 					var idFile = FileController.CreateFolder(ActionParameters.GetInt("IdFileType"),
 						ActionParameters.GetString("FileName"), ActionParameters.GetInt("IdParentFile"),
@@ -898,7 +937,7 @@ namespace LeadManagement.ajax
 
 				#region SendSSOLoginData
 
-				case "SendSSOLoginData":
+				case SendSSOLoginData:
 				{
 					//lets send the email with either fileurl or/and comments
 					var ssoType = ActionParameters.GetString("ssotype");
@@ -941,7 +980,7 @@ namespace LeadManagement.ajax
 
 				#region GetCustomerDocumentTypes
 
-				case "GetCustomerDocumentTypes":
+				case GetCustomerDocumentTypes:
 				{
 					var types = LeadController.GetCustomerDocumentTypes();
 					return new ProcessActionResult
@@ -955,7 +994,7 @@ namespace LeadManagement.ajax
 
 				#region AgentBlog
 
-				case "CreateAgentBlog":
+				case CreateAgentBlog:
 				{
 					var idAppUser = ActionParameters.GetInt("IdAppUser");
 					var agentBlog = UserController.GetAgentBlog(idAppUser);
@@ -1045,7 +1084,7 @@ namespace LeadManagement.ajax
 					}
 				}
 
-				case "GetAgentBlog":
+				case GetAgentBlog:
 				{
 					var idAppUser = ActionParameters.GetInt("IdAppUser");
 					var agentBlog = UserController.GetAgentBlog(idAppUser);
@@ -1061,7 +1100,7 @@ namespace LeadManagement.ajax
 
 				#region RequestListingSupport
 
-				case "RequestListingSupport":
+				case RequestListingSupport:
 				{
 					try
 					{
