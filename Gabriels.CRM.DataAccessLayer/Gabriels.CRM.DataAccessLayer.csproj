@@ -171,6 +171,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Account\AdminToolSSODAL.cs" />
+    <Compile Include="Agents\AgentsDAL.cs" />
     <Compile Include="Base\BaseElasticSearchAccessLayer.cs" />
     <Compile Include="Base\BaseDataAccessLayer.cs" />
     <Compile Include="Base\Configuration\ElasticSearch\ElasticSearchClientProvider.cs" />

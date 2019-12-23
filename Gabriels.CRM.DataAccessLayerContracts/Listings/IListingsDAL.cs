@@ -8,6 +8,7 @@ using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayer.Entities.RecordES.Listing;
 using Gabriels.CRM.Common.Enums;
 using Nest;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
 
 namespace Gabriels.CRM.DataAccessLayerContracts.Listings
 {
@@ -56,6 +57,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Listings
 
 		Task<Tuple<IEnumerable<ListingESInfo>, int>> GetFilteredListingsAsync(
 														string accountHierarchy,
+														int idClient,
+														ListingsQueryType listingsQueryType,
 														Dictionary<string, object> filters,
 														string[] fields,
 														ElasticSearchType elasticSearchType,

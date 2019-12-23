@@ -429,7 +429,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 			listingDAL.Setup(dal => dal.GetCrossMarketingListingsAsync(It.IsAny<int>())).Returns(Task.FromResult(new List<CrossMarketingListingInfo>().AsEnumerable()));
 			listingDAL.Setup(
 				dal =>
-					dal.GetFilteredListingsAsync(It.IsAny<string>(), It.IsAny<Dictionary<string, object>>(), null, ElasticSearchType.Listings, It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool>()))
+					dal.GetFilteredListingsAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<ListingsQueryType>(), It.IsAny<Dictionary<string, object>>(), null, ElasticSearchType.Listings, It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool>()))
 				.Returns(
 					Task.FromResult(new Tuple<IEnumerable<ListingESInfo>, int>(new List<ListingESInfo>(), It.IsAny<int>())));
 			
@@ -511,7 +511,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 
 			listingDAL.Setup(
 				dal =>
-					dal.GetFilteredListingsAsync(It.IsAny<string>(), It.IsAny<Dictionary<string, object>>(), null, ElasticSearchType.Listings, It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool>()))
+					dal.GetFilteredListingsAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<ListingsQueryType>(), It.IsAny<Dictionary<string, object>>(), null, ElasticSearchType.Listings, It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool>()))
 				.Returns(
 					Task.FromResult(new Tuple<IEnumerable<ListingESInfo>, int>(new List<ListingESInfo>(), It.IsAny<int>())));
 			appUserProvider.Setup(provider => provider.GetApplicationUser())

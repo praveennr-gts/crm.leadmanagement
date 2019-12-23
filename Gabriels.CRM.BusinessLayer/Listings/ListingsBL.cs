@@ -135,7 +135,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 			var listingIds = Mapper.Map<IEnumerable<CrossMarketingListing>>(await _listingsDAL.GetCrossMarketingListingsAsync(user.CurrentContext.IdAppUserContext)).Select(l => l.IdListing);
 
-			var listingESInfoList = await _listingsDAL.GetFilteredListingsAsync(user.AccountHierarchy, new Dictionary<string, object> { { "idlistings", string.Join(",", listingIds) } }, null, ElasticSearchType.Listings, 0, 100);
+			var listingESInfoList = await _listingsDAL.GetFilteredListingsAsync(user.AccountHierarchy, user.Website.ClientIdWebsite, user.ListingsQueryAccountFilterType, new Dictionary<string, object> { { "idlistings", string.Join(",", listingIds) } }, null, ElasticSearchType.Listings, 0, 100);
 
 			return new Tuple<IEnumerable<ListingES>, int>(Mapper.Map<IEnumerable<ListingES>>(listingESInfoList.Item1), listingESInfoList.Item2);
 		}
@@ -387,7 +387,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 				maxRecords = Convert.ToInt32(filters["maxrecords"]);
 			}
 
-			var listingESInfoList = await _listingsDAL.GetFilteredListingsAsync(accountHierarchy, filters, null, elasticSearchType, 0, maxRecords, orderBy, false);
+			var listingESInfoList = await _listingsDAL.GetFilteredListingsAsync(accountHierarchy, user.Website.ClientIdWebsite, user.ListingsQueryAccountFilterType,  filters, null, elasticSearchType, 0, maxRecords, orderBy, false);
 
 			var listingESList = new List<ListingES>();
 			if (listingESInfoList != null && listingESInfoList.Item2 > 0)

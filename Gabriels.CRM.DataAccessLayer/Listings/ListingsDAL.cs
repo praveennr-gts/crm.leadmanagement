@@ -157,6 +157,8 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 
 		public async Task<Tuple<IEnumerable<ListingESInfo>, int>> GetFilteredListingsAsync(
 														string accountHierarchy,
+														int idClient,
+														ListingsQueryType listingsQueryType,
 														Dictionary<string, object> filters,
 														string[] fields,
 														ElasticSearchType elasticSearchType,
@@ -170,7 +172,13 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 				return null;
 			}
 
-			var queryContainer = _listingSearchFilterProvider.GetAccountsHierarchyFilter(new[] { accountHierarchy });
+			var queryContainer = new QueryContainer();
+
+			if (listingsQueryType == ListingsQueryType.UseAccountHierarchy || listingsQueryType == ListingsQueryType.UseAccountHierarchyAndIdClient)
+				_listingSearchFilterProvider.GetAccountsHierarchyFilter(new[] { accountHierarchy });
+
+			if (listingsQueryType == ListingsQueryType.UseAccountHierarchyAndIdClient || listingsQueryType == ListingsQueryType.UseIdClient)
+				_listingSearchFilterProvider.GetIdClientFilter(idClient);
 
 			if (filters.ContainsKey("idbrokerpartial"))
 			{

@@ -12,6 +12,7 @@ using System.Web;
 using System.Web.Script.Serialization;
 using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
 using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
 
 namespace Gabriels.CRM.ApplicationService.Controllers.Listings
 {
