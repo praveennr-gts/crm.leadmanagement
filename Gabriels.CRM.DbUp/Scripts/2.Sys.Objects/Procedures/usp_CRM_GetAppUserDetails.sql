@@ -74,7 +74,9 @@ BEGIN
 		,LowResolutionLimit = b.LowResolutionLimit
 		,AccountHierarchy = a.AccountHierarchy
 		,WebsiteAccountHierarchy = CWAH.AccountHierarchy
-		,ListingsQueryAccountFilterType  = ISNULL(cws.ListingsQueryAccountFilterType,3)
+		,ListingsQueryAccountFilterType  = CASE WHEN a.RecordType<3 THEN 3
+											ELSE ISNULL(cws.ListingsQueryAccountFilterType,3)
+											END
 	FROM UserIdentification
 	INNER JOIN dbo.AppUser a WITH (NOLOCK) ON UserIdentification.IdAppUser = a.IdAppUser
 	LEFT JOIN dbo.AppUser_GoogleSync ag WITH (NOLOCK) ON a.IdAppUser = ag.IdAppUser
