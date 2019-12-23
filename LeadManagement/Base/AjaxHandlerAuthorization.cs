@@ -1,6 +1,7 @@
 ﻿using Gabriels.CRM.Common.Authorization;
 using System;
 using System.Collections.Generic;
+using Gabriels.CRM.BusinessLayer.Entities.Configuration;
 
 namespace LeadManagement.ajax
 {
@@ -246,9 +247,17 @@ namespace LeadManagement.ajax
 					new Tuple<Type, string>(typeof(UserHandler), UserHandler.GetTeamAgentsByTeamId),
 					new List<string> {PermissionKey.ViewTeamUsers}
 				},
+
+				//Utility
+				{
+					new Tuple<Type, string>(typeof(UtilityHandler), UtilityHandler.PreviewListingAlertResults),
+					new List<string> {PermissionKey.ViewListingAlert}
+				},
 			};
 
-		protected static Dictionary<Tuple<Type, string>, string> PageActionsConfigurationFeatureDictionary =
-			new Dictionary<Tuple<Type, string>, string>();
+		protected static Dictionary<Tuple<Type, string>, string> PageActionsConfigurationFeatureDictionary = new Dictionary<Tuple<Type, string>, string>
+		{
+			{ new Tuple<Type, string>(typeof(UtilityHandler), UtilityHandler.GenerateTemplate), ConfigurationFeature.EnableListingTemplateGeneration }
+		};
 	}
 }
