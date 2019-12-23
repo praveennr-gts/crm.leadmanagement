@@ -566,8 +566,12 @@ namespace Gabriels.CRM.LeadCore.Utilities
 			}
 		}
 
+		#endregion
+
+		#region Filtered Listings
+	
 		public static List<Dictionary<string, string>> GetListingsByMarketStatusAndAddress(
-			int idWebsite,
+			int idClient,
 			string accountHierarchy,
 			int listingsQueryAccountFilterType,
 			string idAgent,
@@ -597,6 +601,12 @@ namespace Gabriels.CRM.LeadCore.Utilities
 				i++;
 			}
 
+			if (listingsQueryAccountFilterType == (int)ListingsQueryType.UseAccountHierarchyAndIdClient || listingsQueryAccountFilterType == (int)ListingsQueryType.UseIdClient)
+			{
+				erecSearchList.Add(i, new ERecSearch("IdClient", idClient.ToString()));
+				i++;
+			}
+
 			if (!string.IsNullOrEmpty(idAgent))
 			{
 				erecSearchList.Add(i, new ERecSearch("IdAgent", idAgent));
@@ -622,7 +632,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
 			
 			try
 			{
-				var httpEneConnection = SetConnection(new WebsiteConfigurationProvider().GetOverrideIdWebsite(idWebsite), pipelineType);
+				var httpEneConnection = SetConnection(new WebsiteConfigurationProvider().GetOverrideIdWebsite(idClient), pipelineType);
 				var eneQueryResults = httpEneConnection.Query(eneQuery);
 
 				if (eneQueryResults == null)
@@ -659,9 +669,6 @@ namespace Gabriels.CRM.LeadCore.Utilities
 			}
 		}
 
-		#endregion
-
-		#region Filtered Listings
 		public static IEnumerable<Dictionary<string, string>> GetFilteredListings
 			(int idWebsite,
 			string AccountHierarchy,

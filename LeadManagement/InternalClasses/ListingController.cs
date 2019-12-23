@@ -930,13 +930,13 @@ namespace Gabriels.CRM.LeadManagement
 			long totalRecords = 0;
 			try
 			{
-				IEnumerable<Dictionary<string, string>> eneResult = EndecaUtility.GetListingsByMarketStatusAndAddress(website.IdWebsite, currentUser.AccountHierarchy, (int)currentUser.ListingsQueryAccountFilterType, currentUser.IdAgent, marketStatuses, addressDisplay, count, pipelineType, out totalRecords);
+				IEnumerable<Dictionary<string, string>> eneResult = EndecaUtility.GetListingsByMarketStatusAndAddress(website.ClientIdWebsite, currentUser.AccountHierarchy, (int)currentUser.ListingsQueryAccountFilterType, currentUser.IdAgent, marketStatuses, addressDisplay, count, pipelineType, out totalRecords);
 				listings.AddRange(eneResult.Select(ENERecord => new Listing(ENERecord, website, pipelineType: pipelineType)));
 			}
 			catch (Exception ex)
 			{
 				ExceptionLogger.LogException(
-					new CRMException(string.Format("ListingController GetListingsByMarketStatusAndAddress {0}", website.IdWebsite.ToString()), ex));
+					new CRMException(string.Format("ListingController GetListingsByMarketStatusAndAddress {0}", website.ClientIdWebsite.ToString()), ex));
 			}
 
 			return new KeyValuePair<long, List<Listing>>(totalRecords, listings);
