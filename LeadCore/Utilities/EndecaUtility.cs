@@ -180,7 +180,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
 		public static Dictionary<string, List<KeyValuePair<string, string>>> GetWebsiteFilters(int IdWebsite, string AccountHierarchy, int ListingsQueryAccountFilterType, int IdAccount, int IdAccountGroup)
 		{
 			//we should not pass refinements but define it here. as we are cashing them...
-			RefinementsLookup = new Dictionary<string, Dictionary<string, List<KeyValuePair<string, string>>>>();
+			
 			IdWebsite = new WebsiteConfigurationProvider().GetOverrideIdWebsite(IdWebsite);
 			IEnumerable<string> refinements = new List<string>
 												  {
