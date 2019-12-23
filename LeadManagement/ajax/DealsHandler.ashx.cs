@@ -27,7 +27,6 @@ namespace LeadManagement.ajax
 		public override async Task<ProcessActionResult> GetActionResult(string action)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
-			var userAgents = UserController.GetAgents();
 			bool status;
 
             switch (action)
@@ -61,23 +60,6 @@ namespace LeadManagement.ajax
 
 					var dealsTuple = await DealsBL.GetDealsAsync(recordsFrom, recordsTo, searchTerm, orderBy,
 						orderAscending, idDealStatus, idDealType, startDate, endDate, contactTypes);
-
-					foreach (var deal in dealsTuple.Item1)
-					{
-						deal.NameAgentBuy = string.Empty;
-						if (!string.IsNullOrEmpty(deal.IdAgentBuy))
-						{
-							var agentInfo = LeadManagementHelper.AgentLookupById(userAgents, deal.IdAgentBuy);
-							deal.NameAgentBuy = agentInfo.AgentName;
-						}
-
-						deal.NameAgentList = string.Empty;
-						if (!string.IsNullOrEmpty(deal.IdAgentList))
-						{
-							var agentInfo = LeadManagementHelper.AgentLookupById(userAgents, deal.IdAgentList);
-							deal.NameAgentList = agentInfo.AgentName;
-						}
-					}
 
 					return new ProcessActionResult
 					{
@@ -174,29 +156,6 @@ namespace LeadManagement.ajax
 					//TODO: refactor to return ProcessActionResult
 					// Deal d = DealController.GetDeal(ActionParameters.GetInt("idDeal"));
 					var deal = await DealsBL.GetDealByIdDealAsync(ActionParameters.GetInt("idDeal"));
-
-					if (deal != null)
-					{
-						deal.NameAgentBuy = string.Empty;
-						if (!string.IsNullOrEmpty(deal.IdAgentBuy))
-						{
-							var agentInfo = LeadManagementHelper.AgentLookupById(userAgents, deal.IdAgentBuy);
-							deal.NameAgentBuy = agentInfo.AgentName;
-						}
-
-						deal.NameAgentList = string.Empty;
-						if (!string.IsNullOrEmpty(deal.IdAgentList))
-						{
-							var agentInfo = LeadManagementHelper.AgentLookupById(userAgents, deal.IdAgentList);
-							deal.NameAgentList = agentInfo.AgentName;
-						}
-
-						return new ProcessActionResult
-						{
-							Status = true,
-							Data = new {deal}
-						};
-					}
 
 					return new ProcessActionResult
 					{
