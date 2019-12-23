@@ -180,6 +180,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
 		public static Dictionary<string, List<KeyValuePair<string, string>>> GetWebsiteFilters(int IdWebsite, string AccountHierarchy, int ListingsQueryAccountFilterType, int IdAccount, int IdAccountGroup)
 		{
 			//we should not pass refinements but define it here. as we are cashing them...
+			RefinementsLookup = new Dictionary<string, Dictionary<string, List<KeyValuePair<string, string>>>>();
 			IdWebsite = new WebsiteConfigurationProvider().GetOverrideIdWebsite(IdWebsite);
 			IEnumerable<string> refinements = new List<string>
 												  {
@@ -1009,6 +1010,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
 					if (d != null)
 					{
 						DimValList dvl = d.Refinements;
+					
 						if (refinementName == "Areas")
 						{
 							refFilter.AddRange(from DimVal dimVal in dvl orderby dimVal.Name select new KeyValuePair<string, string>(dimVal.Name.Split(':')[0], String.Format("{0}:{1}", Convert.ToString(dimVal.Id), dimVal.Name.Split(':')[1]) + "|" + dimVal.Name));
@@ -1066,9 +1068,10 @@ namespace Gabriels.CRM.LeadCore.Utilities
 							}
 							else
 							{
-								refFilter.AddRange(from DimVal dimVal in dvl orderby dimVal.Name select new KeyValuePair<string, string>(dimVal.Name, Convert.ToString(dimVal.Id) + "|" + dimVal.Name));
+								refFilter.AddRange(from DimVal dimVal in dvl where dimVal.Name != "VacationRentals" orderby dimVal.Name select new KeyValuePair<string, string>(dimVal.Name, Convert.ToString(dimVal.Id) + "|" + dimVal.Name));
 							}
 						}
+						
 						filters.Add(refinementName, refFilter);
 					}
 				}
