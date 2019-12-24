@@ -5,9 +5,12 @@ using Newtonsoft.Json;
 
 namespace Gabriels.CRM.DataAccessLayer.Entities.RecordES.Agent
 {
-    public class RawAgent : RawAgentBrokerBase, IRawAgent
+    public class AgentESInfo : RawAgentBrokerBase, IAgentESInfo
     {
-        [JsonProperty("features")]
+		[JsonProperty("_id")]
+		public string _Id { get; set; }
+
+		[JsonProperty("features")]
         public new AgentFeatures Features
         {
             get { return base.Features as AgentFeatures; }

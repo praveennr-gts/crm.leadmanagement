@@ -10,6 +10,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Agents
 	[Intercept(InterceptorService.Security)]
 	public interface IAgentsDAL
 	{
-		Task<Tuple<IEnumerable<RawAgent>, int>> GetRecordsByIdsAsync(string accountHierarchy, string[] ids, string[] fields);
+		Task<Tuple<IEnumerable<AgentESInfo>, int>> GetRecordsByIdsAsync(string accountHierarchy, string[] ids, string[] fields);
 	}
 }

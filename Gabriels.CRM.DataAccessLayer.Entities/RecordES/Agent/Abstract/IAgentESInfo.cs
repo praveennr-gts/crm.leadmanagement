@@ -3,7 +3,7 @@ using Gabriels.CRM.DataAccessLayer.Entities.RecordES.Base.AgentBroker.Abstract;
 
 namespace Gabriels.CRM.DataAccessLayer.Entities.RecordES.Agent.Abstract
 {
-    public interface IRawAgent : IRawAgentBrokerRecord
+    public interface IAgentESInfo : IRawAgentBrokerRecord
     {
         new AgentFeatures Features { get; }
         AgentAdvertiser Advertiser { get; }

@@ -30,7 +30,7 @@ namespace Gabriels.CRM.DataAccessLayer.Agents
 			_elasticSearchClientProvider = elasticSearchClientProvider;
 		}
 
-		public async Task<Tuple<IEnumerable<RawAgent>, int>> GetRecordsByIdsAsync(string accountHierarchy, string[] ids, string[] fields)
+		public async Task<Tuple<IEnumerable<AgentESInfo>, int>> GetRecordsByIdsAsync(string accountHierarchy, string[] ids, string[] fields)
 		{
 			if (ids == null || ids.Length == 0)
 			{
@@ -42,100 +42,59 @@ namespace Gabriels.CRM.DataAccessLayer.Agents
 			if (!string.IsNullOrEmpty(accountHierarchy))
 				queryContainer = queryContainer && _listingSearchFilterProvider.GetAccountsHierarchyFilter(new[] { accountHierarchy });
 
-			var searchDescriptor = new SearchDescriptor<RawAgent>().Query(query => queryContainer);
+			var searchDescriptor = new SearchDescriptor<AgentESInfo>().Query(query => queryContainer);
 
-			//if (fields == null)
-			//{
-			//	searchDescriptor = searchDescriptor
-			//							.Source(s => s
-			//								.Includes(i => i
-			//									.Fields(
-			//										f => f.Account,
+			if (fields == null)
+			{
+				searchDescriptor = searchDescriptor
+										.Source(s => s
+											.Includes(i => i
+												.Fields(
+													f => f._Id,
 
-			//										f => f.Addresses[0].City,
-			//										f => f.Addresses[0].Country,
-			//										f => f.Addresses[0].County,
-			//										f => f.Addresses[0].CountryISO3,
-			//										f => f.Addresses[0].Neighborhood,
-			//										f => f.Addresses[0].State,
-			//										f => f.Addresses[0].StateAbbreviation,
-			//										f => f.Addresses[0].Street,
-			//										f => f.Addresses[0].StreetDisplay,
-			//										f => f.Addresses[0].Subdivision,
-			//										f => f.Addresses[0].Zip,
+													f => f.Addresses[0].City,
+													f => f.Addresses[0].Country,
+													f => f.Addresses[0].CountryISO3,
+													f => f.Addresses[0].State,
+													f => f.Addresses[0].StateAbbreviation,
+													f => f.Addresses[0].Street,
+													f => f.Addresses[0].StreetDisplay,
+													f => f.Addresses[0].Zip,
 
-			//										f => f.Advertiser.Name,
+													f => f.Description.Details.Full,
+													f => f.Description.Title,
 
-			//										f => f.Agents.Select(a => a.Id),
-			//										f => f.Agents.Select(a => a.Name),
-			//										f => f.Agents.Select(a => a.Contact.Email),
+													f => f.Media.Photo,
 
-			//										f => f.Broker.Id,
-
-			//										f => f.BuildingOrCommunity.UnitId,
-
-			//										f => f.Description.Details.Full,
-			//										f => f.Description.Details.Excerpt,
-			//										f => f.Description.Details.Alternative,
-
-			//										f => f.Features.Baths.Full,
-			//										f => f.Features.Baths.Partial,
-			//										f => f.Features.Bedrooms,
-			//										f => f.Features.BuiltYear,
-			//										f => f.Features.ParkingTypes,
-			//										f => f.Features.PropertyType,
-			//										f => f.Features.PopularFeatures,
-			//										f => f.Features.DescriptionTypes,
-
-			//										f => f._Id,
-			//										f => f.Location,
-
-			//										f => f.Media.Thumbnail,
-			//										f => f.Media.Photos,
-			//										f => f.Media.Floorplans,
-			//										f => f.Media.VideoTour,
-			//										f => f.Media.VirtualTour,
-
-			//										f => f.Meta.MarketStatus,
-			//										f => f.Meta.Type,
-			//										f => f.Meta.IdWeb,
-			//										f => f.Meta.IdMLS,
-			//										f => f.Meta.Website,
-			//										f => f.Meta.Date.Added,
-			//										f => f.Meta.Date.LastUpdated,
-
-			//										f => f.OpenHouses,
-
-			//										f => f.Price,
-
-			//										f => f.Size.Interior.Imperial,
-			//										f => f.Size.Lot.Imperial
-			//									)
-			//								)
-			//							);
-			//}
-			//else
-			//{
-			//	searchDescriptor = searchDescriptor.Source(s => s.Includes(i => i.Fields(fields)));
-			//}
+													f => f.Meta.Contact,
+													f => f.Meta.LastName,
+													f => f.Meta.Name												
+												)
+											)
+										);
+			}
+			else
+			{
+				searchDescriptor = searchDescriptor.Source(s => s.Includes(i => i.Fields(fields)));
+			}
 
 			var elasticClient = _elasticSearchClientProvider.GetClient(ElasticSearchType.Agents);
 			try
 			{
-				var result = await elasticClient.SearchAsync<RawAgent>(search => searchDescriptor);
+				var result = await elasticClient.SearchAsync<AgentESInfo>(search => searchDescriptor);
 
 				if (!result.IsValid)
 				{
 					throw new CRMException(result.DebugInformation, result.OriginalException);
 				}
 
-				var listingsWithIds = result.Hits.Select(l =>
+				var agentsWithIds = result.Hits.Select(l =>
 				{
 					l.Source.Id = l.Id;
 					return l.Source;
 				});
 
-				return new Tuple<IEnumerable<RawAgent>, int>(listingsWithIds, (int)result.Total);
+				return new Tuple<IEnumerable<AgentESInfo>, int>(agentsWithIds, (int)result.Total);
 			}
 			catch (Exception ex)
 			{
