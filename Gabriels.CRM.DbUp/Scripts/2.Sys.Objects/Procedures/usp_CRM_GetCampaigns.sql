@@ -169,8 +169,8 @@ BEGIN
 
 	IF @IdCampaignType = 1000
 	BEGIN
-		IF @IdAccountGroup = 10
-		BEGIN
+		IF @IsSecondaryOwners = 0
+		BEGIN		
 			INSERT INTO #T (
 				IdCampaign
 				,ValidationStatus
@@ -180,7 +180,7 @@ BEGIN
 			SELECT IdCampaign = a.IdCampaign
 				,ValidationStatus = a.ValidationStatus
 				,CNT = COUNT(*)
-				,LastDateValidated = MAX(a.DateValidated)
+				,LastDateValidated = MAX(a.DateValidated)			
 			FROM dbo.CampaignEmail a WITH (NOLOCK)
 			INNER JOIN dbo.Campaign b WITH (NOLOCK) ON a.IdCampaign = b.IdCampaign
 			LEFT JOIN dbo.Queue_DripEmail qde WITH (NOLOCK) ON b.IdCampaign = qde.IdCampaign
@@ -209,18 +209,10 @@ BEGIN
 			FROM dbo.CampaignEmail a WITH (NOLOCK)
 			INNER JOIN dbo.Campaign b WITH (NOLOCK) ON a.IdCampaign = b.IdCampaign
 			LEFT JOIN dbo.Queue_DripEmail qde WITH (NOLOCK) ON b.IdCampaign = qde.IdCampaign
-			LEFT JOIN @ChildRoles CR ON b.CreatedBy = CR.IdAgent
-				AND @IsSecondaryOwners = 1
-			WHERE (
-					(
-						b.CreatedBy = ISNULL(@IdAgent, b.CreatedBy)
-						AND @IsSecondaryOwners = 0
-						)
-					OR qde.AuthenticationToken = @AuthenticationToken
-					OR (
-						@IsSecondaryOwners = 1
-						AND CR.IdAgent IS NOT NULL
-						)
+			LEFT JOIN @ChildRoles CR ON b.CreatedBy = CR.IdAgent		
+			WHERE (					
+					 qde.AuthenticationToken = @AuthenticationToken
+					OR CR.IdAgent IS NOT NULL						
 					)
 				AND b.IdAccountGroup = @IdAccountGroup
 				AND b.IdCampaignType = 1000
@@ -298,6 +290,84 @@ BEGIN
 	----------------------------------------------------------------------------------------------------------------------------
 	IF @IdCampaignType = 1000
 	BEGIN
+	IF @IsSecondaryOwners = 0
+	BEGIN
+		SELECT a.IdCampaign
+			,a.CampaignName
+			,a.DateCreated
+			,a.CreatedBy
+			,a.EmailSent
+			,a.EmailOpened
+			,a.EmailClicked
+			,a.EmailUnsubscribed
+			,a.ProcessStatus
+			,a.ScheduledDateTime
+			,'' AS ScheduleStatus
+			,--TO BE DEPRECATED -- ADDED FOR BACKWARD COMPATIBILITY
+			ISNULL(b.PublicAccessToken, '') AS PublicAccessToken
+			,a.Active
+			,CreatorName = ISNULL(AU.FirstName + ' ' + AU.LastName, '')
+		FROM (
+			SELECT DISTINCT IdCampaign = a.IdCampaign
+				,CampaignName = a.Name
+				,DateCreated = a.DateCreated
+				,CreatedBy = a.CreatedBy
+				,IdAppuser = ISNULL(a.IdAppuser, '')
+				,EmailSent = ISNULL(c.CNT, 0) + ISNULL(d.CNT, 0) + ISNULL(e.CNT, 0) + ISNULL(f.CNT, 0)
+				,EmailOpened = ISNULL(d.CNT, 0) + ISNULL(e.CNT, 0) + ISNULL(f.CNT, 0)
+				,EmailClicked = ISNULL(e.CNT, 0)
+				,EmailUnsubscribed = ISNULL(f.CNT, 0)
+				,ProcessStatus = CASE 
+					WHEN qd.ProcessStatus IN (
+							- 1
+							,2
+							)
+						AND C.IdCampaign IS NOT NULL
+						THEN @PartialProcessStatus
+					ELSE qd.ProcessStatus
+					END
+				,ScheduledDateTime = ISNULL(CONVERT(VARCHAR, qd.ScheduledDateTime, 20), '')
+				,Active = a.Active
+			FROM dbo.Campaign a WITH (NOLOCK)
+			INNER JOIN dbo.AppUser b WITH (NOLOCK) ON a.IdAppUser = b.IdAppUser
+			INNER JOIN dbo.Queue_DripEmail qd WITH (NOLOCK) ON a.IdCampaign = qd.IdCampaign
+			LEFT JOIN #T c ON a.IdCampaign = c.IdCampaign
+				AND c.ValidationStatus = 0
+			LEFT JOIN #T d ON a.IdCampaign = d.IdCampaign
+				AND d.ValidationStatus = 1
+			LEFT JOIN #T e ON a.IdCampaign = e.IdCampaign
+				AND e.ValidationStatus = 10
+			LEFT JOIN #T f ON a.IdCampaign = f.IdCampaign
+				AND f.ValidationStatus = - 1				
+			WHERE (
+					
+						(
+							a.CreatedBy = ISNULL(@IdAgent, a.CreatedBy)
+							OR @ShowAllCampaigns = 1
+							)
+						
+					OR qd.AuthenticationToken = @AuthenticationToken					
+					)
+				AND ISNULL(a.IdAccountGroup, @IdAccountGroup) = @IdAccountGroup
+				AND b.IdAccountGroup = @IdAccountGroup
+				AND (
+					b.IdAccount = @IdAccount
+					OR @IdAccount = 0
+					OR a.AccountHierarchy LIKE @AccountHierarchy + '%'
+					)
+				AND a.IdCampaignType = @IdCampaignType
+				--AND (a.Active = 'Y' OR @ShowInactive = 1)
+			) a
+		LEFT JOIN dbo.Campaign_MassEmail b WITH (NOLOCK) ON a.IdCampaign = b.IdCampaign
+		LEFT JOIN dbo.AppUser AU WITH (NOLOCK) ON a.IdAppUser = AU.IdAppUser
+		ORDER BY a.DateCreated DESC
+
+		END
+
+
+		ELSE 
+
+		BEGIN
 		SELECT a.IdCampaign
 			,a.CampaignName
 			,a.DateCreated
@@ -345,23 +415,15 @@ BEGIN
 				AND e.ValidationStatus = 10
 			LEFT JOIN #T f ON a.IdCampaign = f.IdCampaign
 				AND f.ValidationStatus = - 1
-			LEFT JOIN @ChildRoles CR ON CR.IdAgent = a.CreatedBy
-				AND @IsSecondaryOwners = 1
+			LEFT JOIN @ChildRoles CR ON CR.IdAgent = a.CreatedBy			
 			WHERE (
-					(
-						(
-							a.CreatedBy = ISNULL(@IdAgent, a.CreatedBy)
-							OR @ShowAllCampaigns = 1
-							)
-						AND @IsSecondaryOwners = 0
-						)
-					OR qd.AuthenticationToken = @AuthenticationToken
-					OR (CR.IdAgent IS NOT NULL)
+					qd.AuthenticationToken = @AuthenticationToken
+					OR CR.IdAgent IS NOT NULL
 					)
 				AND ISNULL(a.IdAccountGroup, @IdAccountGroup) = @IdAccountGroup
 				AND b.IdAccountGroup = @IdAccountGroup
 				AND (
-					[dbo].[udf_CRM_GetPrimaryAccount](b.IdAccountGroup, b.IdAccount) = @IdAccount
+					b.IdAccount = @IdAccount
 					OR @IdAccount = 0
 					OR a.AccountHierarchy LIKE @AccountHierarchy + '%'
 					)
@@ -371,6 +433,8 @@ BEGIN
 		LEFT JOIN dbo.Campaign_MassEmail b WITH (NOLOCK) ON a.IdCampaign = b.IdCampaign
 		LEFT JOIN dbo.AppUser AU WITH (NOLOCK) ON a.IdAppUser = AU.IdAppUser
 		ORDER BY a.DateCreated DESC
+
+		END
 	END
 
 	----------------------------------------------------------------------------------------------------------------------------
