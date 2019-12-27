@@ -156,11 +156,12 @@ namespace LeadManagement.ajax
 					//TODO: refactor to return ProcessActionResult
 					// Deal d = DealController.GetDeal(ActionParameters.GetInt("idDeal"));
 					var deal = await DealsBL.GetDealByIdDealAsync(ActionParameters.GetInt("idDeal"));
-
+					status = (deal != null); 
 					return new ProcessActionResult
 					{
-						Status = false,
-						Data = null
+						Status = status,
+						Message = status ? string.Empty : "Error retrieving deal",
+						Data = status ? new { deal } : null 
 					};
 				}
 
