@@ -1,56 +1,52 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using Gabriels.CRM.LeadManagement;
+using System;
 using System.Linq;
 using System.Net;
-using Gabriels.CRM.LeadManagement;
 
 namespace LeadManagement.Includes.ajax
 {
     public class ServiceProviders : BaseAjaxPage
     {
-       
         protected void Page_Load(object Sender, EventArgs E)
         {
-            String returnValue = "";
-            bool result = false;
+            var returnValue = string.Empty;
             ProcessActionResult actionResult;
             switch (Action)
             {
-                #region ViewAll
                 case PageAction.ViewAll:
                 {
-                    List<ServiceProvider> providers = ServiceProviderController.GetServiceProviders(ActionParameters.GetIntOrNull("IdServiceProviderCategory"));
-                    string strAllTags = String.Join(",", providers.Select(O => O.Tag).ToArray());
-                    string[] allTags = strAllTags.Split(',').Distinct().ToArray();
+                    var providers = ServiceProviderController.GetServiceProviders(
+                        ActionParameters.GetIntOrNull("IdServiceProviderCategory"));
+                    var strAllTags = string.Join(",", providers.Select(serviceProvider => serviceProvider.Tag).ToArray());
+                    var allTags = strAllTags.Split(',').Distinct().ToArray();
                     actionResult = new ProcessActionResult
                     {
-                        Message = "",
+                        Message = string.Empty,
                         Status = true,
                         Data = new
-                            {
-                                serviceProviders = providers,
-                                tags = allTags
-                            }
+                        {
+                            serviceProviders = providers,
+                            tags = allTags
+                        }
                     };
                     returnValue = LeadManagementHelper.Serialize(actionResult);
                     break;
                 }
-                #endregion
-                #region ViewAllReviews
+
                 case PageAction.ViewAllReviews:
                 {
-                    List<ServiceProviderReview> reviews = ServiceProviderController.GetServiceProviderReviews(ActionParameters.GetInt("IdServiceProvider"));
-                    foreach (ServiceProviderReview review in reviews)
+                    var reviews = ServiceProviderController.GetServiceProviderReviews(
+                        ActionParameters.GetInt("IdServiceProvider"));
+                    foreach (var review in reviews)
                     {
-                        List<AgentInfo> myagents = UserController.GetBrokerAgents(); ;
-                        AgentInfo agentInfo =
-                            LeadManagementHelper.AgentLookupById(myagents, review.IdAgent);
-
-                        review.AgentName = String.IsNullOrEmpty(agentInfo.AgentName) ? "Admin" : agentInfo.AgentName;
+                        var myAgents = UserController.GetBrokerAgents();
+                        var agentInfo = LeadManagementHelper.AgentLookupById(myAgents, review.IdAgent);
+                        review.AgentName = string.IsNullOrEmpty(agentInfo.AgentName) ? "Admin" : agentInfo.AgentName;
                     }
+
                     actionResult = new ProcessActionResult
                     {
-                        Message = "",
+                        Message = string.Empty,
                         Status = true,
                         Data = new
                         {
@@ -60,133 +56,145 @@ namespace LeadManagement.Includes.ajax
                     returnValue = LeadManagementHelper.Serialize(actionResult);
                     break;
                 }
-                #endregion
-                #region Detail
+
                 case PageAction.Detail:
-                        {
-                            ServiceProvider provider = ServiceProviderController.GetServiceProvider(ActionParameters.GetInt("idserviceprovider"));
-                            if (provider == null)
-                            {
-                                HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized provider");
-                            }
-                            actionResult = new ProcessActionResult { Status = true, Data = new { serviceProvider = provider } };
-                            returnValue = LeadManagementHelper.Serialize(actionResult);
-                            break;
-                        }
-                #endregion
-                #region ViewAllCategories
+                {
+                    var provider = ServiceProviderController.GetServiceProvider(
+                        ActionParameters.GetInt("idserviceprovider"));
+                    if (provider == null)
+                    {
+                        HandleError((int) HttpStatusCode.InternalServerError, "Unauthorized provider");
+                    }
+
+                    actionResult = new ProcessActionResult
+                    {
+                        Status = true, Data = new {serviceProvider = provider}
+                    };
+                    returnValue = LeadManagementHelper.Serialize(actionResult);
+                    break;
+                }
+
                 case PageAction.ViewAllCategories:
-                        List<KeyValuePair<int, string>> categories = ServiceProviderController.GetServiceProviderCategories();
-                    actionResult = new ProcessActionResult { Status = true, Data = new { serviceProviderCategories = categories.ToArray() } };
-                        returnValue = LeadManagementHelper.Serialize(actionResult);
-                        break;
-                #endregion
-                #region AddServiceProvider,UpdateServiceProvider,ReviewServiceProvider:
-                
+                {
+                    var categories = ServiceProviderController.GetServiceProviderCategories();
+                    actionResult = new ProcessActionResult
+                    {
+                        Status = true, Data = new {serviceProviderCategories = categories.ToArray()}
+                    };
+                    returnValue = LeadManagementHelper.Serialize(actionResult);
+                    break;
+                }
+
                 case PageAction.AddServiceProvider:
+                {
+                    string strErrors;
+                    var status = false;
+                    var kvpStatus = ServiceProviderController.AddServiceProvider(
+                        ActionParameters.GetInt("IdServiceProviderCategory"),
+                        ActionParameters.GetString("Name"),
+                        ActionParameters.GetString("Email"),
+                        ActionParameters.GetString("Phone"),
+                        ActionParameters.GetString("Company"),
+                        ActionParameters.GetString("ExtraInfo"),
+                        ActionParameters.GetString("Website"),
+                        ActionParameters.GetString("Tag"));
+                    if (kvpStatus.Key > -1)
                     {
-                        string strerror;
-                        bool status = false;
-                        var kvpStatus = ServiceProviderController.AddServiceProvider(ActionParameters.GetInt("IdServiceProviderCategory"),
-                            ActionParameters.GetString("Name"),
-                            ActionParameters.GetString("Email"),
-                            ActionParameters.GetString("Phone"),
-                            ActionParameters.GetString("Company"),
-                            ActionParameters.GetString("ExtraInfo"),
-                            ActionParameters.GetString("Website"),
-                            ActionParameters.GetString("Tag"));
-
-                        if (kvpStatus.Key > -1)
-                        {
-                            status = true;
-                            strerror = "";
-                        }
-                        else
-                        {
-                            strerror = kvpStatus.Value;
-                        }
-
-                        actionResult =  new ProcessActionResult
-                        {
-                            Status = status,
-                            Message = strerror
-                        };
-                        returnValue = LeadManagementHelper.Serialize(actionResult);
-                        break;
-
+                        status = true;
+                        strErrors = string.Empty;
                     }
+                    else
+                    {
+                        strErrors = kvpStatus.Value;
+                    }
+
+                    actionResult = new ProcessActionResult
+                    {
+                        Status = status,
+                        Message = strErrors
+                    };
+                    returnValue = LeadManagementHelper.Serialize(actionResult);
+                    break;
+                }
+
                 case PageAction.UpdateServiceProvider:
-                    {
-                        bool status = ServiceProviderController.UpdateServiceProvider(
-                            ActionParameters.GetInt("IdServiceProvider"),
-                            ActionParameters.GetInt("IdServiceProviderCategory"),
-                            ActionParameters.GetString("Name"),
-                            ActionParameters.GetString("Email"),
-                            ActionParameters.GetString("Phone"),
-                            ActionParameters.GetString("Company"),
-                            ActionParameters.GetString("ExtraInfo"),
-                            ActionParameters.GetString("Website"),
-                            ActionParameters.GetString("Tag"));
+                {
+                    bool status = ServiceProviderController.UpdateServiceProvider(
+                        ActionParameters.GetInt("IdServiceProvider"),
+                        ActionParameters.GetInt("IdServiceProviderCategory"),
+                        ActionParameters.GetString("Name"),
+                        ActionParameters.GetString("Email"),
+                        ActionParameters.GetString("Phone"),
+                        ActionParameters.GetString("Company"),
+                        ActionParameters.GetString("ExtraInfo"),
+                        ActionParameters.GetString("Website"),
+                        ActionParameters.GetString("Tag"));
 
-                        actionResult = new ProcessActionResult
-                        {
-                            Status = status,
-                            Message = status ? "Success Updating Service Provider" : "Error Updating Service Provider",
-                            Data = new { serviceProvider = status ? ServiceProviderController.GetServiceProvider(ActionParameters.GetInt("IdServiceProvider")) : null }
-                        };
-                        returnValue = LeadManagementHelper.Serialize(actionResult);
-                        break;
-                    }
-                case PageAction.ReviewServiceProvider:
+                    actionResult = new ProcessActionResult
                     {
-                        bool status = ServiceProviderController.ReviewServiceProvider(
-                            ActionParameters.GetInt("IdServiceProvider"),
-                            ActionParameters.GetInt("Rating"),
-                            ActionParameters.GetString("Comments"));
-
-                        actionResult = new ProcessActionResult
+                        Status = status,
+                        Message = status ? "Success Updating Service Provider" : "Error Updating Service Provider",
+                        Data = new
                         {
-                            Status = status,
-                            Message = status ? "" : "Error Reviewing Service Provider"
-                        };
-                        returnValue = LeadManagementHelper.Serialize(actionResult);
-                        break;
-                    }
-                case PageAction.DeleteServiceProvider:
-                    {
-                        int id = ActionParameters.GetInt("idserviceprovider");
-
-                        if(id > 0)
-                        {
-                            ServiceProvider provider = ServiceProviderController.GetServiceProvider(id);
-                            if(provider==null)
-                            {
-                                HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized");
-                            }
+                            serviceProvider = status
+                                ? ServiceProviderController.GetServiceProvider(
+                                    ActionParameters.GetInt("IdServiceProvider"))
+                                : null
                         }
+                    };
+                    returnValue = LeadManagementHelper.Serialize(actionResult);
+                    break;
+                }
 
-                   
-                        bool status = ServiceProviderController.DeleteServiceProvider(ActionParameters.GetInt("IdServiceProvider"));
-                        actionResult =  new ProcessActionResult
+                case PageAction.ReviewServiceProvider:
+                {
+                    var status = ServiceProviderController.ReviewServiceProvider(
+                        ActionParameters.GetInt("IdServiceProvider"),
+                        ActionParameters.GetInt("Rating"),
+                        ActionParameters.GetString("Comments"));
+                    actionResult = new ProcessActionResult
+                    {
+                        Status = status,
+                        Message = status ? string.Empty : "Error Reviewing Service Provider"
+                    };
+                    returnValue = LeadManagementHelper.Serialize(actionResult);
+                    break;
+                }
+
+                case PageAction.DeleteServiceProvider:
+                {
+                    var id = ActionParameters.GetInt("idserviceprovider");
+                    if (id > 0)
+                    {
+                        var provider = ServiceProviderController.GetServiceProvider(id);
+                        if (provider == null)
                         {
-                            Status = status,
-                            Message = status ? "Success Deleting Service Provider" : "Error Deleting Service Provider"
-                        };                    
-                    
-                        returnValue = LeadManagementHelper.Serialize(actionResult);
-                        break;
+                            HandleError((int) HttpStatusCode.InternalServerError, "Unauthorized");
+                        }
                     }
-                #endregion
 
+                    var status = ServiceProviderController.DeleteServiceProvider(
+                        ActionParameters.GetInt("IdServiceProvider"));
+                    actionResult = new ProcessActionResult
+                    {
+                        Status = status,
+                        Message = status ? "Success Deleting Service Provider" : "Error Deleting Service Provider"
+                    };
+                    returnValue = LeadManagementHelper.Serialize(actionResult);
+                    break;
+                }
             }
-            
 
-            if (!Response.IsClientConnected) return;
+
+            if (!Response.IsClientConnected)
+            {
+                return;
+            }
+
             // TODO: enable for loader testing and then remove it!
             // Thread.Sleep((int)TimeSpan.FromSeconds(3).TotalMilliseconds);
             returnValue = returnValue.Trim();
             Response.Write(returnValue);
-        
         }
     }
 }
