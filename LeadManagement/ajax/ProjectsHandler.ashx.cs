@@ -14,6 +14,62 @@ namespace LeadManagement.ajax
 	/// </summary>
 	public class ProjectsHandler : AjaxHandler, IReadOnlySessionState
 	{
+		private const string ViewAll = "ViewAll";
+		private const string GetTaskPropertyWebsiteDomain = "GetTaskPropertyWebsiteDomain";
+		private const string PMPGetDesigners = "PMPGetDesigners";
+		private const string PMPGetAvailabilityStatuses = "PMPGetAvailabilityStatuses";
+		private const string PMPGetServices = "PMPGetServices";
+		private const string PMPGetDesignerAvailabilityStatus = "PMPGetDesignerAvailabilityStatus";
+		private const string PMPSetDesignerAvailabilityStatus = "PMPSetDesignerAvailabilityStatus";
+		private const string GetProjectSubTasks = "GetProjectSubtasks";
+		private const string GetPackageUploadPdfs = "GetPackageUploadPdfs";
+		private const string AssignAQTaskForReview = "AssignAQTaskForReview";
+		private const string CancelAQTask = "CancelAQTask";
+		private const string ApproveAQTask = "ApproveAQTask";
+		private const string UpdateProjectTask = "UpdateProjectTask";
+		private const string AddProjectSubmissionPM = "AddProjectSubmissionPM";
+		private const string AddAEProjectTask = "AddAEProjectTask";
+		private const string AddProjectTask = "AddProjectTask";
+		private const string AddProjectSubmission = "AddProjectSubmission";
+		private const string CompleteWithTimePM = "CompleteWithTimePM";
+		private const string UpdateProjectSubmission = "UpdateProjectSubmission";
+		private const string CompleteAEProject = "CompleteAEProject";
+		private const string CompleteAODTask = "CompleteAODTask";
+		private const string RejectAODTask = "RejectAODTask";
+		private const string AcceptRequestPM = "AcceptRequestPM";
+		private const string RejectRequestPM = "RejectRequestPM";
+		private const string CancelPM = "CancelPM";
+		private const string ClosePM = "ClosePM";
+		private const string ReassignPM = "ReassignPM";
+		private const string AddAssistantAvailability = "AddAssistantAvailability";
+		private const string ImportToListingDocumentsPM = "ImportToListingDocumentsPM";
+		private const string DeleteProjectTask = "DeleteProjectTask";
+		private const string GetAEProjectUsers = "GetAEProjectUsers";
+		private const string GetTransitions = "GetTransitions";
+		private const string Detail = "Detail";
+		private const string DeleteProjectAttachment = "DeleteProjectAttachment";
+		private const string RequestChange = "RequestChange";
+		private const string ApproveTask = "ApproveTask";
+		private const string TransitionTask = "TransitionTask";
+		private const string GetProjectStatus = "GetProjectStatus";
+		private const string GetAETaskType = "GetAETaskType";
+		private const string GetAODTaskType = "GetAODTaskType";
+		private const string AddProjectTasks = "AddProjectTasks";
+		private const string GetAvailableAssistants = "GetAvailableAssistants";
+		private const string GetAllAssistants = "GetAllAssistants";
+		private const string GetAssistantAvailabilityCalendarAdminView = "GetAssistantAvailabilityCalendarAdminView";
+		private const string GetAODTaskStatus = "GetAODTaskStatus";
+		private const string GetAODCalendar = "GetAODCalendar";
+		private const string DeleteAssistantAvailability = "DeleteAssistantAvailability";
+		private const string UpdateAssistantAvailability = "UpdateAssistantAvailability";
+		private const string GetPackageExtraOptions = "GetPackageExtraOptions";
+		private const string GetPMPackages = "GetPMPackages";
+		private const string GetListingHasPackageRequest = "GetListingHasPackageRequest";
+		private const string CheckIfListingHasAcceptedPackageRequest = "CheckIfListingHasAcceptedPackageRequest";
+		private const string CreateALaCarteRequest = "CreateALaCarteRequest";
+		private const string CreatePMPackageRequest = "CreatePMPackageRequest";
+		private const string GetAQTaskDocument = "GetAQTaskDocument";
+
 		public IPropertyMarketingPackageBL PropertyMarketingPackageBL { get; set; }
 
 		/// <inheritdoc />
@@ -24,7 +80,7 @@ namespace LeadManagement.ajax
 
 			switch (action)
 			{
-				case "ViewAll":
+				case ViewAll:
 				{
 					//we should not allow render ProjectManager without IdTaskType or TaskTypeGroup passed
 
@@ -60,7 +116,7 @@ namespace LeadManagement.ajax
 					}
 				}
 
-				case "GetTaskPropertyWebsiteDomain":
+				case GetTaskPropertyWebsiteDomain:
 				{
 					var dedicatedDomain = ProjectTaskController.GetTaskPropertyWebsiteDomain(
 						ActionParameters.GetInt("IdTask"));
@@ -71,7 +127,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "PMPGetDesigners":
+				case PMPGetDesigners:
 				{
 					var designers = ProjectTaskController.PMPGetDesigners();
 					return new ProcessActionResult
@@ -81,7 +137,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "PMPGetAvailabilityStatuses":
+				case PMPGetAvailabilityStatuses:
 				{
 					var availabilityStatus = ProjectTaskController.PMPGetAvailabilityStatuses();
 					return new ProcessActionResult
@@ -91,7 +147,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "PMPGetServices":
+				case PMPGetServices:
 				{
 					var pmpServices = ProjectTaskController.PMPGetServices();
 					return new ProcessActionResult
@@ -101,7 +157,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "PMPGetDesignerAvailabilityStatus":
+				case PMPGetDesignerAvailabilityStatus:
 				{
 					var idAvailabilityStatus = ProjectTaskController.PMPGetDesignerAvailabilityStatus();
 					return new ProcessActionResult
@@ -111,7 +167,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "PMPSetDesignerAvailabilityStatus":
+				case PMPSetDesignerAvailabilityStatus:
 				{
 					var newIdAvailabilityStatus = ActionParameters.GetInt("IdAvailabilityStatus");
 					var updatedIdAvailabilityStatus = ProjectTaskController.PMPSetDesignerAvailabilityStatus(
@@ -123,7 +179,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "GetProjectSubtasks":
+				case GetProjectSubTasks:
 				{
 					var subTasks = ProjectTaskController.GetProjectSubTasks(
 						ActionParameters.GetInt("IdTask"),
@@ -135,7 +191,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "GetPackageUploadPdfs":
+				case GetPackageUploadPdfs:
 				{
 					var uploads = ProjectTaskController.GetPackageUploadPdfs(
 						ActionParameters.GetInt("IdTask"),
@@ -147,7 +203,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "AssignAQTaskForReview":
+				case AssignAQTaskForReview:
 				{
 					status = ProjectTaskController.AssignAQTaskForReview(
 						ActionParameters.GetInt("IdTask"),
@@ -161,7 +217,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "CancelAQTask":
+				case CancelAQTask:
 				{
 					status = ProjectTaskController.CancelAQTask(
 						ActionParameters.GetInt("IdTask"),
@@ -175,7 +231,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "ApproveAQTask":
+				case ApproveAQTask:
 				{
 					status = ProjectTaskController.ApproveAQTask(
 						ActionParameters.GetInt("IdTask"),
@@ -189,7 +245,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "UpdateProjectTask":
+				case UpdateProjectTask:
 				{
 					status = ProjectTaskController.UpdateProjectTask(
 						ActionParameters.GetInt("IdTask"),
@@ -212,7 +268,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "AddProjectSubmissionPM":
+				case AddProjectSubmissionPM:
 				{
 					status = ProjectTaskController.AddProjectSubmissionPM(
 								ActionParameters.GetInt("IdTask"),
@@ -231,7 +287,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "AddAEProjectTask":
+				case AddAEProjectTask:
 				{
 					var idTask = ProjectTaskController.AddAEProjectTask(
 						ActionParameters.GetString("IdAgent"),
@@ -262,7 +318,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "AddProjectTask":
+				case AddProjectTask:
 				{
 					var idTask = ProjectTaskController.AddProjectTask(
 						ActionParameters.GetString("IdListing"),
@@ -292,7 +348,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "AddProjectSubmission":
+				case AddProjectSubmission:
 				{
 					status = ProjectTaskController.AddProjectSubmission(
 								ActionParameters.GetInt("IdTask"),
@@ -307,7 +363,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "CompleteWithTimePM":
+				case CompleteWithTimePM:
 				{
 					status = ProjectTaskController.CompleteWithTimePM(
 						ActionParameters.GetInt("IdTask"),
@@ -322,7 +378,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "UpdateProjectSubmission":
+				case UpdateProjectSubmission:
 				{
 					status = ProjectTaskController.UpdateProjectSubmission(
 						ActionParameters.GetInt("IdSubmission"),
@@ -335,7 +391,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "CompleteAEProject":
+				case CompleteAEProject:
 				{
 					status = ProjectTaskController.CompleteAEProject(
 						ActionParameters.GetInt("IdTask"),
@@ -362,7 +418,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "CompleteAODTask":
+				case CompleteAODTask:
 				{
 					status = ProjectTaskController.CompleteAODTask(
 						ActionParameters.GetInt("IdTask"),
@@ -377,7 +433,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "RejectAODTask":
+				case RejectAODTask:
 				{
 					status = ProjectTaskController.RejectAODTask(ActionParameters.GetInt("IdTask"));
 
@@ -389,7 +445,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "AcceptRequestPM":
+				case AcceptRequestPM:
 				{
 					status = ProjectTaskController.AcceptRequestPM(ActionParameters.GetInt("IdTask"),
 						ActionParameters.GetInt("IdTransition"));
@@ -401,7 +457,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "RejectRequestPM":
+				case RejectRequestPM:
 				{
 					status = ProjectTaskController.RejectRequestPM(ActionParameters.GetInt("IdTask"));
 					return new ProcessActionResult
@@ -412,7 +468,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "CancelPM":
+				case CancelPM:
 				{
 					status = ProjectTaskController.CancelRequestPM(
 						ActionParameters.GetInt("IdTask"),
@@ -425,7 +481,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "ClosePM":
+				case ClosePM:
 				{
 					status = ProjectTaskController.CloseRequestPM(ActionParameters.GetInt("IdTask"),
 						ActionParameters.GetInt("IdTransition"));
@@ -438,7 +494,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "ReassignPM":
+				case ReassignPM:
 				{
 					if (ActionParameters.GetInt("Assignee") > 0)
 					{
@@ -463,7 +519,7 @@ namespace LeadManagement.ajax
 					}
 				}
 
-				case "AddAssistantAvailability":
+				case AddAssistantAvailability:
 				{
 					status = ProjectTaskController.AddAssistantAvailability(
 						ActionParameters.GetInt("IsRepeating"),
@@ -480,7 +536,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "ImportToListingDocumentsPM":
+				case ImportToListingDocumentsPM:
 				{
 					status = ProjectTaskController.ImportToListingDocumentsPM(
 								ActionParameters.GetInt("IdTask"),
@@ -493,7 +549,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "DeleteProjectTask":
+				case DeleteProjectTask:
 				{
 					var message = ProjectTaskController.DeleteProjectTask(
 						ActionParameters.GetInt("IdTask"));
@@ -504,7 +560,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "GetAEProjectUsers":
+				case GetAEProjectUsers:
 				{
 					var users = ProjectTaskController.GetAEAppUsers();
 					return new ProcessActionResult
@@ -515,7 +571,7 @@ namespace LeadManagement.ajax
 				}
 
 				// Transitions - called on manager page to generate view related list of actions - menu action in each row
-				case "GetTransitions":
+				case GetTransitions:
 				{
 					var transitions = ProjectTaskController.GetTaskTransitions(
 						ActionParameters.GetInt("IdTask"),
@@ -527,7 +583,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "Detail":
+				case Detail:
 				{
 					var submissions = new List<ProjectSubmission>();
 					var transitions = new List<TaskTransition>();
@@ -552,7 +608,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "DeleteProjectAttachment":
+				case DeleteProjectAttachment:
 				{
 					status = ProjectTaskController.DeleteProjectAttachments(
 						ActionParameters.GetInt("IdTask"),
@@ -564,7 +620,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "RequestChange":
+				case RequestChange:
 				{
 					var stat = false;
 					if (ActionParameters.Exists("IdTask") &&
@@ -585,7 +641,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "ApproveTask":
+				case ApproveTask:
 				{
 					var stat = false;
 					if (ActionParameters.Exists("IdTask") &&
@@ -606,7 +662,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "TransitionTask":
+				case TransitionTask:
 				{
 					var stat = false;
 					if (ActionParameters.Exists("IdTask") &&
@@ -628,7 +684,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "GetProjectStatus":
+				case GetProjectStatus:
 				{
 					List<KeyValuePair<int, string>> projectStatus;
 					var idTaskType = !string.IsNullOrEmpty(ActionParameters.GetString("IdTaskType"))
@@ -655,7 +711,7 @@ namespace LeadManagement.ajax
 				}
 
 				// Custom Task Types : GetAETaskType, GetAODTaskType
-				case "GetAETaskType":
+				case GetAETaskType:
 				{
 					var aeTaskType = AEProjectController.GetAETaskType();
 					var result = aeTaskType.GroupBy(
@@ -674,7 +730,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "GetAODTaskType":
+				case GetAODTaskType:
 				{
 					var aodTaskType = ProjectTaskController.GetAODTaskType();
 					return new ProcessActionResult
@@ -684,7 +740,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "AddProjectTasks":
+				case AddProjectTasks:
 				{
 					// TODO: move it to ProjectTaskController and change the call to transactional
 					var allStatus = false;
@@ -704,7 +760,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "GetAvailableAssistants":
+				case GetAvailableAssistants:
 				{
 					var taskRequests = (List<AODTaskRequest>) LeadManagementHelper.Deserialize(
 						ActionParameters.GetString("aodRequests"), typeof(List<AODTaskRequest>));
@@ -716,7 +772,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "GetAllAssistants":
+				case GetAllAssistants:
 				{
 					var assistants = ProjectTaskController.GetAllAssistants();
 					return new ProcessActionResult
@@ -726,7 +782,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "GetAssistantAvailabilityCalendarAdminView":
+				case GetAssistantAvailabilityCalendarAdminView:
 				{
 					var assistantAvailability = ProjectTaskController.GetAssistantAvailabilityCalendarAdminView();
 					var assistants = ProjectTaskController.GetAllAssistants();
@@ -737,7 +793,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "GetAODTaskStatus":
+				case GetAODTaskStatus:
 				{
 					var aodTaskStatus = ProjectTaskController.GetAODTaskStatus();
 					return new ProcessActionResult
@@ -747,7 +803,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "GetAODCalendar":
+				case GetAODCalendar:
 				{
 					var myAODAvailEvents = ProjectTaskController.AODAssistantAvailabilityCalendar();
 					return new ProcessActionResult
@@ -757,7 +813,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "DeleteAssistantAvailability":
+				case DeleteAssistantAvailability:
 				{
 					return new ProcessActionResult
 					{
@@ -766,7 +822,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "UpdateAssistantAvailability":
+				case UpdateAssistantAvailability:
 				{
 					return new ProcessActionResult
 					{
@@ -777,7 +833,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "GetPackageExtraOptions":
+				case GetPackageExtraOptions:
 				{
 					var opts = ProjectTaskController.PMP_ExtraOptions();
 					return new ProcessActionResult
@@ -787,7 +843,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "GetPMPackages":
+				case GetPMPackages:
 				{
 					var packages = ProjectTaskController.PMP_GetPackages();
 					return new ProcessActionResult
@@ -797,7 +853,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "GetListingHasPackageRequest":
+				case GetListingHasPackageRequest:
 				{
 					var hasPackage = ProjectTaskController.PMP_GetListingHasPackageRequest(
 						ActionParameters.GetString("IdListing"));
@@ -808,7 +864,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "CheckIfListingHasAcceptedPackageRequest":
+				case CheckIfListingHasAcceptedPackageRequest:
 				{
 					var hasAcceptedPackage = await PropertyMarketingPackageBL
 						.CheckIfListingHasAcceptedPackageRequest(
@@ -821,7 +877,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case "CreateALaCarteRequest":
+				case CreateALaCarteRequest:
 				{
 					var result = new ProcessActionResult
 					{
@@ -872,7 +928,7 @@ namespace LeadManagement.ajax
 					return result;
 				}
 
-				case "CreatePMPackageRequest":
+				case CreatePMPackageRequest:
 				{
 					var result = new ProcessActionResult
 					{
@@ -958,7 +1014,7 @@ namespace LeadManagement.ajax
 					return result;
 				}
 
-				case "GetAQTaskDocument":
+				case GetAQTaskDocument:
 				{
 					var document = ProjectTaskController.GetAQTaskDocument(ActionParameters.GetInt("IdTask"));
 					return new ProcessActionResult
