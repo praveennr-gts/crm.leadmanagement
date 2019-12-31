@@ -936,14 +936,14 @@ namespace LeadManagement.ajax
 				return new ProcessActionResult
 				{
 					Status = false,
-					Message = "Error Processing Contacts - Client is not connected."
+					Message = "Error Processing Leads - Client is not connected."
 				};
 			}
 
 			return new ProcessActionResult
 			{
 				Status = false,
-				Message = "Error Processing Contacts."
+				Message = "Error Processing Leads."
 			};
 		}
 	}
