@@ -1,13 +1,5 @@
-﻿using System;
-using System.Collections;
-using System.Collections.Generic;
-using System.Collections.Specialized;
-using System.IO;
-using System.Reflection;
-using System.Text.RegularExpressions;
-using System.Web;
-using CsvHelper;
-using Gabriels.CRM.LeadManagement;
+﻿using Gabriels.CRM.LeadManagement;
+using System;
 
 namespace LeadManagement.Includes.ajax
 {
@@ -15,51 +7,44 @@ namespace LeadManagement.Includes.ajax
     {
         protected void Page_Load(object sender, EventArgs e)
         {
-            String returnValue = "";
-            ProcessActionResult actionResult;
-            
+            var returnValue = string.Empty;
+
             switch (Action)
             {
-                #region ViewAll
                 case PageAction.ViewAll:
+                {
+                    var customForms = FormController.GetFormConfigurations();
+                    var result = new ProcessActionResult
                     {
-                        List<FormConfig> customforms = FormController.GetFormConfigurations();
-                        ProcessActionResult result = new ProcessActionResult { Status = true, Data = new { customForms = customforms } };
-                        returnValue = LeadManagementHelper.Serialize(result);
-                        break;
-                    }
-                #endregion
-
-                #region PushCustomFormSubmission
+                        Status = true, Data = new {customForms = customForms}
+                    };
+                    returnValue = LeadManagementHelper.Serialize(result);
+                    break;
+                }
 
                 case PageAction.PushCustomFormSubmission:
+                {
+                    var status = FormController.PushCustomFormSubmission(
+                        ActionParameters.GetInt("IdCustomForm"),
+                        ActionParameters.GetString("SubmissionData"));
+                    var actionResult = new ProcessActionResult
                     {
-                        bool status = FormController.PushCustomFormSubmission(ActionParameters.GetInt("IdCustomForm"),
-                            ActionParameters.GetString("SubmissionData"));
-                       
-                        actionResult =  new ProcessActionResult
-                        {
-                            Status = status,
-                            Message = !status?"Error Processing Custom Form " : "",
-                            Data = null
-                        };
-                        
-                        returnValue = LeadManagementHelper.Serialize(actionResult);
-                        break;
-                    }
-
-                #endregion
-
-               
+                        Status = status,
+                        Message = !status ? "Error Processing Custom Form " : string.Empty,
+                        Data = null
+                    };
+                    returnValue = LeadManagementHelper.Serialize(actionResult);
+                    break;
+                }
             }
 
-            if (!Response.IsClientConnected) return;
+            if (!Response.IsClientConnected)
+            {
+                return;
+            }
+
             returnValue = returnValue.Trim();
-
             Response.Write(returnValue);
-
-            }
         }
-
-        
+    }
 }

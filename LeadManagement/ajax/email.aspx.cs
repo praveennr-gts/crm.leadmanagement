@@ -17,7 +17,6 @@ using System.Linq;
 using System.Net;
 using System.Web.UI;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
-using Template = Gabriels.CRM.LeadManagement.Template;
 
 namespace LeadManagement.Includes.ajax
 {
@@ -30,430 +29,394 @@ namespace LeadManagement.Includes.ajax
 			RegisterAsyncTask(new PageAsyncTask(async cancellationToken =>
 			{
 				var currentUser = AuthenticationManager.CurrentUser;
-
-				bool childContactsOnly = false;
-				bool status = false;
+				var childContactsOnly = false;
+				bool status;
 				switch (Action)
 				{
-				
-					#region Email
-
 					case PageAction.Email:
 					case PageAction.AddApprovalTaskEmail:
 					case PageAction.UpdateApprovalTaskEmail:
+					{
+						var idAgents = (List<StringValue>) LeadManagementHelper.Deserialize(
+											ActionParameters.GetString("idAgent", "[]"),
+											typeof(List<StringValue>)) ?? new List<StringValue>();
+
+						if (!AuthorizationManager.IsUserAuthorized(PermissionKey.SendEblastOnBehalfOfMultipleAgents)
+							&& idAgents.Count > 1)
 						{
-							var idagents =
-								(List<StringValue>)
-									LeadManagementHelper.Deserialize(ActionParameters.GetString("idAgent", "[]"),
-										typeof(List<StringValue>)) ?? new List<StringValue>();
-
-							if (!AuthorizationManager.IsUserAuthorized(PermissionKey.SendEblastOnBehalfOfMultipleAgents)
-								&& idagents.Count > 1)
-							{
-								throw new AuthorizationException();
-							}
-							string auth_token = currentUser.Token;
-							if (idagents.Count == 1 &&
-								currentUser.RecordType != RecordType.Agent)
-							{
-								AgentInfo agentSelected =
-									UserController.GetRegisteredAgents().FirstOrDefault(A => A.AgentId == idagents[0].Value);
-
-								if (agentSelected != null)
-								{
-									auth_token = agentSelected.Token;
-								}
-							}
-
-							bool isQuickMessage = ActionParameters.GetBoolorNull("isQuickMessage") ?? false;
-
-							bool sendForApproval = !isQuickMessage && ((AuthorizationManager.IsUserAuthorized(PermissionKey.AqApprovalEmail) && FeatureConfiguration.IsFeatureEnabled("enableApprovalQueue")) ||
-													Action == PageAction.AddApprovalTaskEmail);
-
-							bool updateApprovalRequest = (ActionParameters.GetInt("IdTask") > 0
-														&& FeatureConfiguration.IsFeatureEnabled("enableApprovalQueue")) ||
-														Action == PageAction.UpdateApprovalTaskEmail;
-
-							if (updateApprovalRequest) sendForApproval = false;
-
-							if (ActionParameters.GetBoolorNull("isCrossMarketing") == true) sendForApproval = false;
-
-							if ((String.IsNullOrEmpty(ActionParameters.GetString("idcontacts")) &&
-								String.IsNullOrEmpty(ActionParameters.GetString("idstatusgroups")) &&
-								String.IsNullOrEmpty(ActionParameters.GetString("idtaggroups")) &&
-								String.IsNullOrEmpty(ActionParameters.GetString("idleadtypegroups"))))
-							{
-								HandleError((int)HttpStatusCode.InternalServerError, "Invalid call");
-								return;
-							}
-							string scheduledDateTime = null;
-							if (ActionParameters.Exists("schedulecalendar") &&
-								!String.IsNullOrEmpty(ActionParameters.GetString("calendardate")))
-							{
-								scheduledDateTime = ActionParameters.GetString("calendardate") + " " + ActionParameters.GetString("calendartime");
-							}
-
-							string bodyNoContactRender = String.IsNullOrEmpty(ActionParameters.GetString("body"))
-								? ""
-								: ActionParameters.GetString("body");
-							string idRecords = String.IsNullOrEmpty(ActionParameters.GetString("idRecords"))
-								? ""
-								: ActionParameters.GetString("idRecords");
-							int numberofrecipients = ActionParameters.GetIntOrNull("numberofrecipients") == null
-								? 0
-								: ActionParameters.GetInt("numberofrecipients");
-							if (ActionParameters.Exists("childContactsOnly"))
-								childContactsOnly = ActionParameters.GetBool("childContactsOnly");
-
-
-							string subject = String.IsNullOrEmpty(ActionParameters.GetString("Subject"))
-								? "No Subject"
-								: ActionParameters.GetString("Subject");
-							string cc = ActionParameters.GetString("DefaultCC");
-							string bcc = ActionParameters.GetString("DefaultBCC");
-							string from = "";
-							int idtemplate = -1;
-							if (ActionParameters.Exists("idtemplate"))
-							{
-								idtemplate = ActionParameters.GetInt("idtemplate");
-								Template dbtemplate = TemplateController.GetTemplate(ActionParameters.GetInt("idtemplate"));
-
-								if (dbtemplate != null)
-								{
-									from = dbtemplate.DefaultFrom;
-								}
-							}
-							string activityComments = String.Format("Subject: [{0}]{1}",
-								subject,
-								String.IsNullOrEmpty(
-									ActionParameters.GetString("idlistings"))
-									? ""
-									: String.Format(" --- Listings: [{0}]",
-										ActionParameters.GetString(
-											"idlistings")));
-
-							int campaignId = 0;
-							bool postToYapmo = FeatureConfiguration.IsFeatureEnabled("enableYapmoIntegration") &&
-												ActionParameters.Exists("postToYapmo") && ActionParameters.GetBool("postToYapmo");
-
-							var campaignName = ActionParameters.GetString("campaignname");
-
-							if (string.IsNullOrEmpty(campaignName))
-							{
-								var timezoneBL = Container.Resolve<ITimeZoneBL>();
-								campaignName = "[" + subject + "]" +
-												timezoneBL.ConvertDateTimeToString(
-													timezoneBL.ConvertToLocalDateTime(DateTime.Now, AuthenticationManager.CurrentUser.UTCOffsetMinutes),
-													"M/d/yyyy");
-							}
-
-							campaignId = CampaignController.AddMassEmailCampaign(campaignName, idtemplate, bodyNoContactRender, subject,
-								postToYapmo);
-
-							ProcessActionResult result = new ProcessActionResult() { Status = false };
-
-							if (sendForApproval)
-							{
-								int idTask = ProjectTaskController.AddApprovalTaskEmail(
-									ActionParameters.GetString("idcontacts", ""),
-									idtemplate,
-									ActionParameters.GetString("idstatusgroups", ""),
-									ActionParameters.GetString("idtaggroups", ""),
-									ActionParameters.GetString("idleadtypegroups", ""),
-									auth_token,
-									campaignId,
-									activityComments,
-									bodyNoContactRender,
-									subject,
-									from,
-									cc,
-									bcc,
-									idRecords,
-									childContactsOnly);
-
-								if (idTask > 0)
-								{
-									result.Status = true;
-									result.Data = new { idTask };
-								}
-							}
-							else if (updateApprovalRequest)
-							{
-								//call procedure to save existion approval request
-								result.Status = ProjectTaskController.UpdateApprovalTaskEmail(
-									currentUser.IdAppUser,
-									ActionParameters.GetInt("idtask"),
-									ActionParameters.GetString("idcontacts", ""),
-									ActionParameters.GetString("idstatusgroups", ""),
-									ActionParameters.GetString("idtaggroups", ""),
-									ActionParameters.GetString("idleadtypegroups", ""),
-									bodyNoContactRender,
-									subject,
-									from,
-									cc,
-									bcc);
-							}
-							else
-							{
-								PushDripCampaignQueue(currentUser,
-									ActionParameters.GetString("idcontacts", ""),
-									idtemplate,
-									ActionParameters.GetString("idstatusgroups", ""),
-									ActionParameters.GetString("idtaggroups", ""),
-									ActionParameters.GetString("idleadtypegroups", ""),
-									campaignId,
-									activityComments,
-									bodyNoContactRender,
-									subject,
-									from,
-									cc,
-									bcc,
-									idRecords,
-									scheduledDateTime,
-									numberofrecipients,
-									idagents,
-									childContactsOnly,
-									auth_token);
-
-								result.Status = true;
-							}
-							Response.Write(LeadManagementHelper.Serialize(result));
-							break;
+							throw new AuthorizationException();
 						}
 
-					#endregion
+						var authToken = currentUser.Token;
+						if (idAgents.Count == 1 && currentUser.RecordType != RecordType.Agent)
+						{
+							var agentSelected = UserController.GetRegisteredAgents()
+								.FirstOrDefault(agentInfo => agentInfo.AgentId == idAgents[0].Value);
+							if (agentSelected != null)
+							{
+								authToken = agentSelected.Token;
+							}
+						}
 
-					#region SaveCustomerAccountHealthSurvey
+						var isQuickMessage = ActionParameters.GetBoolorNull("isQuickMessage") ?? false;
+						var sendForApproval = !isQuickMessage &&
+											(AuthorizationManager.IsUserAuthorized(PermissionKey.AqApprovalEmail) &&
+											FeatureConfiguration.IsFeatureEnabled("enableApprovalQueue") ||
+											Action == PageAction.AddApprovalTaskEmail);
+						var updateApprovalRequest = ActionParameters.GetInt("IdTask") > 0 &&
+													FeatureConfiguration.IsFeatureEnabled("enableApprovalQueue") ||
+													Action == PageAction.UpdateApprovalTaskEmail;
+						if (updateApprovalRequest)
+						{
+							sendForApproval = false;
+						}
 
-					//Template surveyTemplate = GetTemplate(188); //hardcoded special template both the dev and gts have the same id for the template
+						if (ActionParameters.GetBoolorNull("isCrossMarketing") == true)
+						{
+							sendForApproval = false;
+						}
 
-					//    List<SqlParameter> parameters = new List<SqlParameter>
-					//                        {
-					//                            new SqlParameter("@IdContacts", Parameters.GetInt("IdContact")),
-					//                            new SqlParameter("@IdStatusGroups", ""),
-					//                            new SqlParameter("@IdContactGroups", ""),
-					//                            new SqlParameter("@IdTagGroups", ""),
-					//                            new SqlParameter("@IdLeadTypeGroups", ""),
-					//                            new SqlParameter("@AuthenticationToken", this.Token),
-					//                            new SqlParameter("@Body", surveyTemplate.Body.Replace("{{SurveyResponse}}",Parameters.GetString("SurveyResponse"))),
-					//                            new SqlParameter("@BCCAddress", surveyTemplate.DefaultBCC),
-					//                            new SqlParameter("@Subject", surveyTemplate.Subject),
-					//                            new SqlParameter("@FromAddress", surveyTemplate.DefaultFrom),
-					//                            new SqlParameter("@CCAddress", surveyTemplate.DefaultCC ),
-					//                            new SqlParameter("@IncludeChildrenContactsOnly", "Y")
-					//                        };
-					//    string parametersValues = String.Join(",", parameters.Select(P => String.Format("{0}='{1}',", P.ParameterName, (P.Value != null) ? P.Value.ToString() : "null")).ToArray());
+						if ((string.IsNullOrEmpty(ActionParameters.GetString("idcontacts")) &&
+							string.IsNullOrEmpty(ActionParameters.GetString("idstatusgroups")) &&
+							string.IsNullOrEmpty(ActionParameters.GetString("idtaggroups")) &&
+							string.IsNullOrEmpty(ActionParameters.GetString("idleadtypegroups"))))
+						{
+							HandleError((int) HttpStatusCode.InternalServerError, "Invalid call");
+							return;
+						}
 
-					//    try
-					//    {
-					//        int rowsAffected = 0;
-					//        DbHelperSQL.RunProcedure("usp_Utility_PushDripCampaignQueue", parameters.ToArray(), out rowsAffected);
-					//    }
-					//    catch (Exception ex)
-					//    {
-					//        ExceptionLogger.LogException(new CRMException(String.Format("Survey Drip Email  [{0}] ", parametersValues), ex));
-					//    }
+						string scheduledDateTime = null;
+						if (ActionParameters.Exists("schedulecalendar") &&
+							!string.IsNullOrEmpty(ActionParameters.GetString("calendardate")))
+						{
+							scheduledDateTime = string.Format("{0} {1}",
+								ActionParameters.GetString("calendardate"),
+								ActionParameters.GetString("calendartime"));
+						}
+
+						var bodyNoContactRender = string.IsNullOrEmpty(ActionParameters.GetString("body"))
+							? string.Empty
+							: ActionParameters.GetString("body");
+						var idRecords = string.IsNullOrEmpty(ActionParameters.GetString("idRecords"))
+							? string.Empty
+							: ActionParameters.GetString("idRecords");
+						var numberOfRecipients = ActionParameters.GetIntOrNull("numberofrecipients") == null
+							? 0
+							: ActionParameters.GetInt("numberofrecipients");
+						if (ActionParameters.Exists("childContactsOnly"))
+						{
+							childContactsOnly = ActionParameters.GetBool("childContactsOnly");
+						}
+
+
+						var subject = string.IsNullOrEmpty(ActionParameters.GetString("Subject"))
+							? "No Subject"
+							: ActionParameters.GetString("Subject");
+						var cc = ActionParameters.GetString("DefaultCC");
+						var bcc = ActionParameters.GetString("DefaultBCC");
+						var from = string.Empty;
+						var idEmailTemplate = -1;
+						if (ActionParameters.Exists("idtemplate"))
+						{
+							idEmailTemplate = ActionParameters.GetInt("idtemplate");
+							var dbTemplate = TemplateController.GetTemplate(ActionParameters.GetInt("idtemplate"));
+							if (dbTemplate != null)
+							{
+								from = dbTemplate.DefaultFrom;
+							}
+						}
+
+						var activityComments = string.Format("Subject: [{0}]{1}", subject,
+							string.IsNullOrEmpty(ActionParameters.GetString("idlistings"))
+								? string.Empty
+								: $" --- Listings: [{ActionParameters.GetString("idlistings")}]");
+
+						var postToYapmo = FeatureConfiguration.IsFeatureEnabled("enableYapmoIntegration") &&
+										ActionParameters.Exists("postToYapmo") &&
+										ActionParameters.GetBool("postToYapmo");
+						var campaignName = ActionParameters.GetString("campaignname");
+						if (string.IsNullOrEmpty(campaignName))
+						{
+							var timezoneBL = Container.Resolve<ITimeZoneBL>();
+							campaignName = string.Format("[{0}]{1}", subject,
+								timezoneBL.ConvertDateTimeToString(
+									timezoneBL.ConvertToLocalDateTime(DateTime.Now,
+										AuthenticationManager.CurrentUser.UTCOffsetMinutes),
+									"M/d/yyyy"));
+						}
+
+						var campaignId = CampaignController.AddMassEmailCampaign(
+							campaignName, idEmailTemplate, bodyNoContactRender, subject, postToYapmo);
+
+						var result = new ProcessActionResult()
+						{
+							Status = false
+						};
+
+						if (sendForApproval)
+						{
+							var idTask = ProjectTaskController.AddApprovalTaskEmail(
+								ActionParameters.GetString("idcontacts", string.Empty),
+								idEmailTemplate,
+								ActionParameters.GetString("idstatusgroups", string.Empty),
+								ActionParameters.GetString("idtaggroups", string.Empty),
+								ActionParameters.GetString("idleadtypegroups", string.Empty),
+								authToken,
+								campaignId,
+								activityComments,
+								bodyNoContactRender,
+								subject,
+								from,
+								cc,
+								bcc,
+								idRecords,
+								childContactsOnly);
+							if (idTask > 0)
+							{
+								result.Status = true;
+								result.Data = new {idTask};
+							}
+						}
+						else if (updateApprovalRequest)
+						{
+							//call procedure to save existing approval request
+							result.Status = ProjectTaskController.UpdateApprovalTaskEmail(
+								currentUser.IdAppUser,
+								ActionParameters.GetInt("idtask"),
+								ActionParameters.GetString("idcontacts", string.Empty),
+								ActionParameters.GetString("idstatusgroups", string.Empty),
+								ActionParameters.GetString("idtaggroups", string.Empty),
+								ActionParameters.GetString("idleadtypegroups", string.Empty),
+								bodyNoContactRender,
+								subject,
+								from,
+								cc,
+								bcc);
+						}
+						else
+						{
+							PushDripCampaignQueue(currentUser,
+								ActionParameters.GetString("idcontacts", string.Empty),
+								idEmailTemplate,
+								ActionParameters.GetString("idstatusgroups", string.Empty),
+								ActionParameters.GetString("idtaggroups", string.Empty),
+								ActionParameters.GetString("idleadtypegroups", string.Empty),
+								campaignId,
+								activityComments,
+								bodyNoContactRender,
+								subject,
+								from,
+								cc,
+								bcc,
+								idRecords,
+								scheduledDateTime,
+								numberOfRecipients,
+								idAgents,
+								childContactsOnly,
+								authToken);
+							result.Status = true;
+						}
+
+						Response.Write(LeadManagementHelper.Serialize(result));
+						break;
+					}
 
 					case PageAction.SaveCustomerAccountHealthSurvey:
+					{
+						var surveyTemplate = TemplateController.GetTemplate(188); //SPECIAL 
+						//TODO Check: this isn't used anywhere
+						var lead = await ContactsBL.GetContactByIdLeadAsync(ActionParameters.GetInt("idlead"));
+						PushDripCampaignQueue(currentUser, ActionParameters.GetString("IdContact"),
+							188,
+							string.Empty,
+							string.Empty,
+							string.Empty,
+							0,
+							ActionParameters.GetString("SurveyResponse"),
+							surveyTemplate.Body.Replace("{{SurveyResponse}}",
+								ActionParameters.GetString("SurveyResponse")),
+							surveyTemplate.Subject,
+							surveyTemplate.DefaultFrom,
+							surveyTemplate.DefaultCC,
+							surveyTemplate.DefaultBCC,
+							string.Empty,
+							string.Empty,
+							0,
+							new List<StringValue>(),
+							true);
+						status = LeadController.SaveCustomerAccountHealthSurvey(ActionParameters.GetInt("IdLead"),
+							ActionParameters.GetInt("RatingOverall"),
+							ActionParameters.GetString("CommentsOverall"),
+							ActionParameters.GetInt("RatingAffinity"),
+							ActionParameters.GetString("CommentsAffinity"),
+							ActionParameters.GetInt("RatingXcelerate"),
+							ActionParameters.GetString("CommentsXcelerate"),
+							ActionParameters.GetInt("RatingCustomerService"),
+							ActionParameters.GetString("CommentsCustomerService")
+						);
+
+						var actionResult = new ProcessActionResult
 						{
-							Template surveyTemplate = TemplateController.GetTemplate(188); //SPECIAL 
-							var lead = await ContactsBL.GetContactByIdLeadAsync(ActionParameters.GetInt("idlead"));
-							PushDripCampaignQueue(currentUser, ActionParameters.GetString("IdContact"),
-								188,
-								"",
-								"",
-								"",
-								0,
-								ActionParameters.GetString("SurveyResponse"),
-								surveyTemplate.Body.Replace("{{SurveyResponse}}",
-									ActionParameters.GetString("SurveyResponse")),
-								surveyTemplate.Subject,
-								surveyTemplate.DefaultFrom,
-								surveyTemplate.DefaultCC,
-								surveyTemplate.DefaultBCC,
-								"",
-								"",
-								0,
-								new List<StringValue>(),
-								true);
-							status = LeadController.SaveCustomerAccountHealthSurvey(ActionParameters.GetInt("IdLead"),
-								ActionParameters.GetInt("RatingOverall"),
-								ActionParameters.GetString("CommentsOverall"),
-								ActionParameters.GetInt("RatingAffinity"),
-								ActionParameters.GetString("CommentsAffinity"),
-								ActionParameters.GetInt("RatingXcelerate"),
-								ActionParameters.GetString("CommentsXcelerate"),
-								ActionParameters.GetInt("RatingCustomerService"),
-								ActionParameters.GetString("CommentsCustomerService")
-								);
+							Status = status,
+							Message = status ? string.Empty : "Error Saving Customer Account Health Survey",
+							Data = null
+						};
 
-							ProcessActionResult actionResult = new ProcessActionResult
-							{
-								Status = status,
-								Message = status ? "" : "Error Saving Customer Account Health Survey",
-								Data = null
-							};
-
-							Response.Write(LeadManagementHelper.Serialize(actionResult));
-							break;
-						}
-
-					#endregion
-
-					#region CreateDripMarketingWorkflowTask and UpdateDripMarketingWorkflowTask
+						Response.Write(LeadManagementHelper.Serialize(actionResult));
+						break;
+					}
 
 					case PageAction.CreateDripMarketingWorkflowTask:
+					{
+						var idDripMarketingWorkflowTask = CampaignController.CreateDripMarketingWorkflowTask(
+							ActionParameters.GetInt("IdDripMarketingWorkflow"),
+							ActionParameters.GetInt("TaskType"),
+							ActionParameters.Exists("DelayUnit") ? ActionParameters.GetInt("DelayUnit") : -1,
+							ActionParameters.Exists("DelayValue") ? ActionParameters.GetInt("DelayValue") : -1,
+							ActionParameters.GetString("ScheduledDate"),
+							ActionParameters.GetString("WorkflowTaskDescription"),
+							ActionParameters.GetString("Email_Subject"),
+							ActionParameters.GetString("Email_Body"),
+							ActionParameters.GetString("CalendarEvent_Title"),
+							ActionParameters.GetString("CalendarEvent_Description"));
+
+						var actionResult = new ProcessActionResult
 						{
-							var idDripMarketingWorkflowTask = CampaignController.CreateDripMarketingWorkflowTask(
-								ActionParameters.GetInt("IdDripMarketingWorkflow"),
-								ActionParameters.GetInt("TaskType"),
-								ActionParameters.Exists("DelayUnit") ? ActionParameters.GetInt("DelayUnit") : -1,
-								ActionParameters.Exists("DelayValue") ? ActionParameters.GetInt("DelayValue") : -1,
-								ActionParameters.GetString("ScheduledDate"),
-								ActionParameters.GetString("WorkflowTaskDescription"),
-								ActionParameters.GetString("Email_Subject"),
-								ActionParameters.GetString("Email_Body"),
-								ActionParameters.GetString("CalendarEvent_Title"),
-								ActionParameters.GetString("CalendarEvent_Description"));
+							Status = idDripMarketingWorkflowTask > 0,
+							Data = new {id = idDripMarketingWorkflowTask},
+							Message =
+								idDripMarketingWorkflowTask > 0
+									? "Success Creating Drip Workflow Task"
+									: "Error Creating Drip Workflow Task"
+						};
+						Response.Write(LeadManagementHelper.Serialize(actionResult));
+						break;
+					}
 
-							ProcessActionResult actionResult = new ProcessActionResult
-							{
-								Status = idDripMarketingWorkflowTask > 0,
-								Data = new { id = idDripMarketingWorkflowTask },
-								Message =
-									idDripMarketingWorkflowTask > 0 ? "Success Creating Drip Workflow Task" : "Error Creating Drip Workflow Task"
-							};
-
-							Response.Write(LeadManagementHelper.Serialize(actionResult));
-							break;
-						}
 					case PageAction.UpdateDripMarketingWorkflowTask:
-						{
-							var statusUpdateTask = CampaignController.UpdateDripMarketingWorkflowTask(
-								ActionParameters.GetInt("IdDripMarketingWorkflow"),
-								ActionParameters.GetInt("IdDripMarketingWorkflowTask"),
-								ActionParameters.GetInt("TaskType"),
-								ActionParameters.Exists("DelayUnit") ? ActionParameters.GetInt("DelayUnit") : -1,
-								ActionParameters.Exists("DelayValue") ? ActionParameters.GetInt("DelayValue") : -1,
-								ActionParameters.GetString("ScheduledDate"),
-								ActionParameters.GetString("WorkflowTaskDescription"),
-								ActionParameters.GetString("Email_Subject"),
-								ActionParameters.GetString("Email_Body"),
-								ActionParameters.GetString("CalendarEvent_Title"),
-								ActionParameters.GetString("CalendarEvent_Description"));
+					{
+						var statusUpdateTask = CampaignController.UpdateDripMarketingWorkflowTask(
+							ActionParameters.GetInt("IdDripMarketingWorkflow"),
+							ActionParameters.GetInt("IdDripMarketingWorkflowTask"),
+							ActionParameters.GetInt("TaskType"),
+							ActionParameters.Exists("DelayUnit") ? ActionParameters.GetInt("DelayUnit") : -1,
+							ActionParameters.Exists("DelayValue") ? ActionParameters.GetInt("DelayValue") : -1,
+							ActionParameters.GetString("ScheduledDate"),
+							ActionParameters.GetString("WorkflowTaskDescription"),
+							ActionParameters.GetString("Email_Subject"),
+							ActionParameters.GetString("Email_Body"),
+							ActionParameters.GetString("CalendarEvent_Title"),
+							ActionParameters.GetString("CalendarEvent_Description"));
 
-							ProcessActionResult actionResult = new ProcessActionResult
-							{
-								Status = statusUpdateTask,
-								Data = null,
-								Message = statusUpdateTask ? "Success Updating Drip Workflow Task" : "Error Updating Drip Workflow Task"
-							};
-							Response.Write(LeadManagementHelper.Serialize(actionResult));
-							break;
-						}
+						var actionResult = new ProcessActionResult
+						{
+							Status = statusUpdateTask,
+							Data = null,
+							Message = statusUpdateTask
+								? "Success Updating Drip Workflow Task"
+								: "Error Updating Drip Workflow Task"
+						};
+						Response.Write(LeadManagementHelper.Serialize(actionResult));
+						break;
+					}
+
 					case PageAction.UpdateQueueDripEmail:
+					{
+						status = CampaignController.UpdateQueueDripEmail(ActionParameters.GetInt("IdDripEmail"),
+							ActionParameters.GetString("Subject"), ActionParameters.GetString("Body"));
+
+						var actionResult = new ProcessActionResult
 						{
-							status = CampaignController.UpdateQueueDripEmail(ActionParameters.GetInt("IdDripEmail"),
-								ActionParameters.GetString("Subject"), ActionParameters.GetString("Body"));
+							Status = status,
+							Message = status ? string.Empty : "Error updating pending drip email",
+							Data = null
+						};
 
-							ProcessActionResult actionResult = new ProcessActionResult
-							{
-								Status = status,
-								Message = status ? "" : "Error updating pending drip email",
-								Data = null
-							};
-
-							String returnValue = LeadManagementHelper.Serialize(actionResult);
-							returnValue = returnValue.Trim();
-							Response.Write(returnValue);
-							break;
-						}
-
-						#endregion
+						var returnValue = LeadManagementHelper.Serialize(actionResult);
+						returnValue = returnValue.Trim();
+						Response.Write(returnValue);
+						break;
+					}
 				}
 			}));
 		}
 
 		private void PushDripCampaignQueue(ApplicationUser currentUser,
-			string IdContacts,
-			int IdEmailTemplate,
-			string IdStatusGroups,
-			string IdTagGroups,
-			string IdLeadTypeGroups,
-			int IdCampaign,
-			string ActivityComments,
-			string Body,
-			string Subject,
-			string From,
-			string CC,
-			string BCC,
-			string IdRecords,
-			string ScheduledDateTime,
-			int NumberOfReciepients,
-			List<StringValue> IdAgents,
-			bool IncludeChildrenContactsOnly = false,
-			string AgentAuthenticationToken = null)
+			string idContacts,
+			int idEmailTemplate,
+			string idStatusGroups,
+			string idTagGroups,
+			string idLeadTypeGroups,
+			int idCampaign,
+			string activityComments,
+			string body, string subject, string from, string cc, string bcc,
+			string idRecords, string scheduledDateTime, int numberOfRecipients,
+			List<StringValue> idAgents,
+			bool includeChildrenContactsOnly = false,
+			string agentAuthenticationToken = null)
 		{
-			List<SqlParameter> parameters = new List<SqlParameter>
+			var parameters = new List<SqlParameter>
 			{
 				new SqlParameter("@IdAppUser", currentUser.IdAppUser),
-				new SqlParameter("@IdContacts", IdContacts),
-				new SqlParameter("@IdStatusGroups", IdStatusGroups),
-				new SqlParameter("@IdTagGroups", IdTagGroups),
-				new SqlParameter("@IdLeadTypeGroups", IdLeadTypeGroups),
-				new SqlParameter("@AuthenticationToken",
-					String.IsNullOrEmpty(AgentAuthenticationToken) ? currentUser.Token : AgentAuthenticationToken),
-				new SqlParameter("@IdCampaign", Convert.ToInt32(IdCampaign)),
-				new SqlParameter("@ActivityComments", ActivityComments),
-				new SqlParameter("@Body", Body),
-				new SqlParameter("@BCCAddress", BCC),
-				new SqlParameter("@Subject", Subject),
-				new SqlParameter("@FromAddress", From),
-				new SqlParameter("@CCAddress", CC),
-				new SqlParameter("@IdRecords", IdRecords),
-				new SqlParameter("@IncludeChildrenContactsOnly", IncludeChildrenContactsOnly ? "Y" : "N")
+				new SqlParameter("@IdContacts", idContacts),
+				new SqlParameter("@IdStatusGroups", idStatusGroups),
+				new SqlParameter("@IdTagGroups", idTagGroups),
+				new SqlParameter("@IdLeadTypeGroups", idLeadTypeGroups),
+				new SqlParameter("@AuthenticationToken", string.IsNullOrEmpty(agentAuthenticationToken)
+					? currentUser.Token
+					: agentAuthenticationToken),
+				new SqlParameter("@IdCampaign", Convert.ToInt32(idCampaign)),
+				new SqlParameter("@ActivityComments", activityComments),
+				new SqlParameter("@Body", body),
+				new SqlParameter("@BCCAddress", bcc),
+				new SqlParameter("@Subject", subject),
+				new SqlParameter("@FromAddress", from),
+				new SqlParameter("@CCAddress", cc),
+				new SqlParameter("@IdRecords", idRecords),
+				new SqlParameter("@IncludeChildrenContactsOnly", includeChildrenContactsOnly ? "Y" : "N")
 			};
-			if (IdAgents != null && IdAgents.Count > 0)
+
+			if (idAgents != null && idAgents.Count > 0)
 			{
-				DataTable dtIdAgents = LeadManagementHelper.ConvertToDataTable<StringValue>(IdAgents);
-				SqlParameter agentsParameter = new SqlParameter("@IdAgent", dtIdAgents) { SqlDbType = SqlDbType.Structured };
+				var dtIdAgents = LeadManagementHelper.ConvertToDataTable(idAgents);
+				var agentsParameter = new SqlParameter("@IdAgent", dtIdAgents) {SqlDbType = SqlDbType.Structured};
 				parameters.Add(agentsParameter);
 			}
 
-			if (!String.IsNullOrEmpty(ScheduledDateTime))
+			if (!string.IsNullOrEmpty(scheduledDateTime))
 			{
 				var timezoneBL = Container.Resolve<ITimeZoneBL>();
 				parameters.Add(new SqlParameter("@ScheduledDateTime",
-					timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(ScheduledDateTime),
+					timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(scheduledDateTime),
 						currentUser.UTCOffsetMinutes)));
 			}
-			if (NumberOfReciepients > 5 && FeatureConfiguration.IsFeatureEnabled("enableMassEmailAudit") &&
-				Convert.ToInt32(IdCampaign) > 0)
+
+			if (numberOfRecipients > 5 && Convert.ToInt32(idCampaign) > 0 &&
+				FeatureConfiguration.IsFeatureEnabled("enableMassEmailAudit"))
 			{
 				parameters.Add(new SqlParameter("@ProcessStatus", 100));
 			}
-			if (IdEmailTemplate > 0)
+
+			if (idEmailTemplate > 0)
 			{
-				parameters.Add(new SqlParameter("@IdEmailTemplate", IdEmailTemplate));
+				parameters.Add(new SqlParameter("@IdEmailTemplate", idEmailTemplate));
 			}
 
-			string parametersValues = String.Join(",",
-				parameters.Select(P => String.Format("{0}='{1}',", P.ParameterName, (P.Value != null) ? P.Value.ToString() : "null"))
-					.ToArray());
+			var parametersValues = string.Join(",", parameters.Select(sqlParameter =>
+					string.Format("{0}='{1}',", sqlParameter.ParameterName,
+						(sqlParameter.Value != null) ? sqlParameter.Value.ToString() : "null"))
+				.ToArray());
+
 			try
 			{
-				int rowsAffected = 0;
+				int rowsAffected;
+				//TODO Check: Co-variant array conversion from SqlParameter[] to IDataParameter[] can cause run-time exception on write operation.
 				DbHelperSQL.RunProcedure("usp_Utility_PushDripCampaignQueue", parameters.ToArray(), out rowsAffected);
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogException(new CRMException(String.Format("QueueDripCampaignQueue [{0}] ", parametersValues), ex));
+				ExceptionLogger.LogException(new CRMException($"QueueDripCampaignQueue [{parametersValues}] ", ex));
 			}
 		}
 	}
 }
-
-
-
-
-
