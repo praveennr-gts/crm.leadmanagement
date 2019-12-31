@@ -153,7 +153,7 @@ BEGIN
 					AND (
 						a.IdAccount = @IdAccount
 						OR a.IdAccount = 0
-						AND a.AccountHierarchy LIKE @AccountHierarchy + '%'
+						OR a.AccountHierarchy LIKE @AccountHierarchy + '%'
 						OR @AccountHierarchy LIKE a.AccountHierarchy + '%'
 						)
 					)
