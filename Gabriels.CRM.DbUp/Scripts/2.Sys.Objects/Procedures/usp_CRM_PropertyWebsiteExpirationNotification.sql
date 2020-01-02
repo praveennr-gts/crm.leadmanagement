@@ -30,10 +30,14 @@ BEGIN
 		,@TempAddress VARCHAR(300)
 		,@TempExpiryDay INT
 		,@Year INT = YEAR(GETDATE())
-		,@Logo VARCHAR(800)	
+		,@Logo VARCHAR(800)
 		,@BccAddress VARCHAR(4000)
 		,@HelpAddress VARCHAR(400)
 		,@IdWebsite INT
+		,@WebsiteURL VARCHAR(800)
+		,@OfficeName VARCHAR(400)
+		,@OfficeAddress VARCHAR(4000)
+		,@IdSMTPConfig INT = NULL
 
 	CREATE TABLE #PropertyWebsiteExpiration (
 		IdNo INT IDENTITY(1, 1)
@@ -50,6 +54,8 @@ BEGIN
 		,FromAddress VARCHAR(400)
 		,BccAddress VARCHAR(4000)
 		,HelpAddress VARCHAR(400)
+		,OfficeName VARCHAR(400)
+		,OfficeAddress VARCHAR(4000)
 		)
 
 	INSERT INTO #PropertyWebsiteExpiration
@@ -70,6 +76,8 @@ BEGIN
 		,b.FromAddress
 		,b.BccAddress
 		,b.HelpAddress
+		,b.OfficeName
+		,b.OfficeAddress
 	FROM Listing_PropertyWebsite a WITH (NOLOCK)
 	INNER JOIN Configuration_PropertyWebsiteExpirationNotification b WITH (NOLOCK) ON left(a.IdListing, CHARINDEX('-', a.IdListing) - 1) = b.IdWebsite
 	INNER JOIN [10.80.0.161].[RE_SIR].dbo.Endeca_ListingsByIdWebsite c WITH (NOLOCK) ON REPLACE(a.IdListing, '-offline', '') = c.IdListing_Web
@@ -82,7 +90,8 @@ BEGIN
 	WHERE a.IdListing LIKE '%-%'
 		AND DATEDIFF(DAY, GETDATE(), DateExpired) = b.DayToBeNotified
 		AND LEFT(a.IdListing, CHARINDEX('-', a.IdListing) - 1) = b.Idwebsite
-		AND B.[Platform] = 'SIR' AND b.Active = 1
+		AND B.[Platform] = 'SIR'
+		AND b.Active = 1
 
 	INSERT INTO #PropertyWebsiteExpiration
 	SELECT LEFT(a.IdListing, CHARINDEX('-', a.IdListing) - 1) AS IdWebsite
@@ -102,12 +111,15 @@ BEGIN
 		,b.FromAddress
 		,b.BccAddress
 		,b.HelpAddress
+		,b.OfficeName
+		,b.OfficeAddress
 	FROM Listing_PropertyWebsite a WITH (NOLOCK)
-	INNER JOIN Configuration_PropertyWebsiteExpirationNotification b WITH (NOLOCK) ON a.IdListing LIKE CAST(b.IdWebsite AS VARCHAR)+'-%offline%'
+	INNER JOIN Configuration_PropertyWebsiteExpirationNotification b WITH (NOLOCK) ON a.IdListing LIKE CAST(b.IdWebsite AS VARCHAR) + '-%offline%'
 	INNER JOIN [10.80.0.126].[RE_RENO_PersistentRecords].dbo.Endeca_Listings_History EL WITH (NOLOCK) ON EL.IdRecord_Web = REPLACE(a.IdListing, '-offline', '')
 		AND EL.Idwebsite = b.IdWebsite
 	WHERE a.ProcessStatus = 1
-		AND DATEDIFF(DAY, GETDATE(), DateExpired) = b.DayToBeNotified  AND b.Active = 1
+		AND DATEDIFF(DAY, GETDATE(), DateExpired) = b.DayToBeNotified
+		AND b.Active = 1
 
 	IF EXISTS (
 			SELECT 1
@@ -133,33 +145,52 @@ BEGIN
 				,@BccAddress = BccAddress
 				,@HelpAddress = HelpAddress
 				,@IdWebsite = IdWebsite
+				,@OfficeName = OfficeName
+				,@OfficeAddress = OfficeAddress
 			FROM #PropertyWebsiteExpiration
 			WHERE IdNo = @Min
 
-			
+			SELECT @IdSMTPConfig = CC.IdSMTPConfig
+			FROM Configuration_CustomSMTP CC WITH (NOLOCK)
+			LEFT JOIN Configuration_WebsitePrimaryAccount CW WITH (NOLOCK) ON CW.IdWebsite = @IdWebsite
+			INNER JOIN Cache_ParentAccounts CP WITH (NOLOCK) ON CC.IdAccountGroup = CP.IdAccountGroup
+				AND CC.IdAccount = CASE 
+					WHEN CW.IdWebsite IS NULL
+						THEN CC.IdAccount
+					ELSE CP.IdAccount
+					END
+			WHERE CP.ClientIdWebSite = @IdWebsite
 
-			SELECT  TOP 1 @Logo =  REPLACE(CF.TemplateHeaderLogo,'/bright/','/dark/') FROM Configuration_Feature CF WITH(NOLOCK) 
-							INNER JOIN Cache_ParentAccounts CP  WITH(NOLOCK) ON CF.IdAccountGroup = CP.IdAccountGroup AND CF.IdAccount = CP.IdAccount AND CP.ClientIdWebSite = @IdWebsite	
+			SELECT TOP 1 @Logo = REPLACE(CF.TemplateHeaderLogo, '/bright/', '/dark/')
+				,@WebsiteURL = CASE 
+					WHEN CP.WebsiteURL LIKE 'http%://%'
+						THEN CP.WebsiteURL
+					ELSE 'http://' + CP.WebsiteURL
+					END
+			FROM Configuration_Feature CF WITH (NOLOCK)
+			INNER JOIN Cache_ParentAccounts CP WITH (NOLOCK) ON CF.IdAccountGroup = CP.IdAccountGroup
+				AND CF.IdAccount = CP.IdAccount
+				AND CP.ClientIdWebSite = @IdWebsite
 
 			SET @Subject = 'Property Website Expiration Notice - ' + COALESCE(@TempAddress, @TempPropertyWebsiteURL, '')
 			--- Generate Message Body
-			SET @Body = 
-				'<body style="min-height: 1000px;background-color: #ebebeb;">
+			SET @Body = '<body style="min-height: 1000px;background-color: #ebebeb;">
 <table id="emailBody" width="100%" style="height: 100%;width: 100%;min-height: 1000px;background-color: #ebebeb;">
 <tr>
 <td align="center" valign="top"  style="padding-top: 32px;padding-bottom: 32px;padding-left: 16px;padding-right: 16px;font-family: Arial, Helvetica, sans-serif;min-height: 1000px;background-color: #ebebeb;"><table width="490" style="margin-left: auto;margin-right: auto;width: 490px;">
 <tr>
 <td style="padding-bottom: 16px;padding-left: 16px;padding-right: 16px;border-collapse: collapse;font-family: Arial, Helvetica, sans-serif;width: 512px;background-color: #ffffff;"><table style="border-collapse: collapse;">
 <tr>
-<td style="font-family: Arial, Helvetica, sans-serif;height: 48px;text-align: left;font-weight: bold;color: #ffffff;padding-top: 12px;"><a href="#" style="display: inline-block;font-family: Arial, Helvetica, sans-serif;color: #ffffff;height: 48px;text-align: left;font-size: 18px;font-weight: bold;"><img src="'+ISNULL(@Logo,'')+'" width="200" alt="GGSIR" style="width: 200px;-ms-interpolation-mode: bicubic;display: block;"></a></td>
+<td style="font-family: Arial, Helvetica, sans-serif;height: 48px;text-align: left;font-weight: bold;color: #ffffff;padding-top: 12px;"><a href="' + @WebsiteURL + 
+				'" style="display: inline-block;font-family: Arial, Helvetica, sans-serif;color: #ffffff;height: 48px;text-align: left;font-size: 18px;font-weight: bold;"><img src="' + ISNULL(@Logo, '') + '" width="200" alt="GGSIR" style="width: 200px;-ms-interpolation-mode: bicubic;display: block;"></a></td>
 </tr>
 </table></td>
 </tr>
 <tr>
 <td style="padding-top: 16px;padding-bottom: 16px;padding-left: 16px;padding-right: 16px;border-collapse: collapse;font-family: Arial, Helvetica, sans-serif;text-align: left;width: 512px;color: #54565c;background-color: #ffffff;"><p style="margin-bottom: 24px;font-family: Arial, Helvetica, sans-serif;font-size: 14px;line-height: 22px;text-align: left;">Dear {{Agent}},</p>
-<p style="margin-bottom: 24px;font-family: Arial, Helvetica, sans-serif;font-size: 14px;line-height: 22px;text-align: left;">Below is a list of property websites that will expire in the next ' 
-				+ CONVERT(VARCHAR, @TempExpiryDay) + 
-				' day(s).<br><br>If you would like to renew the site, please forward this email to '+ISNULL(@HelpAddress,'')+'</p>
+<p style="margin-bottom: 24px;font-family: Arial, Helvetica, sans-serif;font-size: 14px;line-height: 22px;text-align: left;">Below is a list of property websites that will expire in the next ' + CONVERT(VARCHAR, @TempExpiryDay) + 
+				' day(s).<br><br>If you would like to renew the site, please reply to this email or email ' + ISNULL(@HelpAddress, '') + 
+				'</p>
 </tr>
 <tr>
 <td style="border-collapse: collapse;font-family: Arial, Helvetica, sans-serif;"><table style="border-collapse: collapse;background-color: #ffffff;">
@@ -171,7 +202,7 @@ BEGIN
               </tr>
 '
 
-			SELECT @Body = @Body + '<tr bgcolor ="#FFFF99">' + '<td style="padding-bottom: 14px;padding-right: 16px;border-collapse: collapse;font-family: Arial, Helvetica, sans-serif;text-align: center;font-size: 14px;line-height: 19px;color: #54565c;vertical-align: top;">' + CONVERT(CHAR(10), @TempDateCreated, 126) + '</td>' + '<td style="padding-bottom: 14px;padding-right: 16px;border-collapse: collapse;font-family: Arial, Helvetica, sans-serif;text-align: center;vertical-align: top;font-size: 14px;line-height: 19px;color: #54565c;">' + ISNULL(@TempIdListing, 'N/A') + '&nbsp;<br/> 
+			SELECT @Body = @Body + '<tr bgcolor ="#FFFF99">' + '<td style="padding-bottom: 14px;padding-right: 16px;border-collapse: collapse;font-family: Arial, Helvetica, sans-serif;text-align: center;font-size: 14px;line-height: 19px;color: #54565c;vertical-align: top;">' + CONVERT(CHAR(10), @TempDateCreated, 126) + '</td>' + '<td style="padding-bottom: 14px;padding-right: 16px;border-collapse: collapse;font-family: Arial, Helvetica, sans-serif;text-align: center;vertical-align: top;font-size: 14px;line-height: 19px;color: #54565c;">  
                <a href="' + ISNULL(@TempPropertyWebsiteURL, '') + '" target="_blank" style="font-size:0.8em;">' + ISNULL(@TempPropertyWebsiteURL, '') + '</a></td>' + '<td style="padding-bottom: 14px;border-collapse: collapse;font-family: Arial, Helvetica, sans-serif;text-align: center;font-size: 14px;line-height: 19px;color: #54565c;vertical-align: top;">' + CONVERT(CHAR(10), @TempDateExpired, 126) + '</td>' + 
 				'<td style="padding-bottom: 14px;padding-right: 16px;border-collapse: collapse;font-family: Arial, Helvetica, sans-serif;text-align: right;vertical-align: top;width: 64px;font-size: 14px;line-height: 19px;color: #54565c;">' + Convert(VARCHAR, @TempExpiryDay) + ' Day(s)</td>' + '</tr>'
 
@@ -180,8 +211,10 @@ BEGIN
         </tr>
 
         <tr>
-          <td style="padding-top: 14px;border-collapse: collapse;font-family: Arial, Helvetica, sans-serif;text-align: center;font-size: 12px;line-height: 21px;width: 544px;color: #b2b2b2;">© ' + CAST(@YEAR AS VARCHAR) + ' Velocity. All Rights Reserved. <br>
-            <a href="#" style="display: inline-block;font-family: Arial, Helvetica, sans-serif;color: #b2b2b2;cursor: pointer;"><span style="color: #b2b2b2;cursor: pointer;">9 East 40th St, New York, NY 10017</span></a></td>
+          <td style="padding-top: 14px;border-collapse: collapse;font-family: Arial, Helvetica, sans-serif;text-align: center;font-size: 12px;line-height: 21px;width: 544px;color: #b2b2b2;">This e-mail was sent by <a href="https://www.gabriels.net" target="_blank" style="display: inline-block;font-family: Arial, Helvetica, sans-serif;color: #b2b2b2;cursor: pointer;"><span style="color: #b2b2b2;cursor: pointer;">Gabriels Technology Solutions</span></a> on behalf of ' + @OfficeName + '
+
+located at ' + @OfficeAddress + ' <br>
+            Powered by <a href="https://www.gabriels.net/velocity#email" target="_blank" style="display: inline-block;font-family: Arial, Helvetica, sans-serif;color: #b2b2b2;cursor: pointer;"><span style="color: #b2b2b2;cursor: pointer;">Velocity</span></a></td>
         </tr>
       </table>
   </tr>
@@ -203,7 +236,7 @@ BEGIN
 				)
 			VALUES (
 				@FromAddress
-				,''
+				,@HelpAddress
 				,@ToAddress				
 				,@BccAddress
 				,@Subject
@@ -211,7 +244,7 @@ BEGIN
 				,''
 				,''
 				,GETDATE()
-				,100
+				,ISNULL(@IdSMTPConfig, 100)
 				)
 
 			SET @Min = @Min + 1
