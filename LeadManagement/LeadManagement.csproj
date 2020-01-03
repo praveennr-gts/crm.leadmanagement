@@ -212,7 +212,6 @@
     <Content Include="ajax\misc.aspx" />
     <Content Include="ajax\mobile.aspx" />
     <Content Include="ajax\notifications.aspx" />
-    <Content Include="ajax\processPayment.aspx" />
     <Content Include="ajax\subscribe.aspx" />
     <Content Include="ajax\widget.aspx" />
     <Content Include="OAuth\OAuth.aspx" />
@@ -336,6 +335,9 @@
     <Compile Include="ajax\PrintOrdersHandler.ashx.cs">
       <DependentUpon>PrintOrdersHandler.ashx</DependentUpon>
     </Compile>
+    <Compile Include="ajax\ProcessPaymentHandler.ashx.cs">
+      <DependentUpon>ProcessPaymentHandler.ashx</DependentUpon>
+    </Compile>
     <Compile Include="ajax\ProjectsHandler.ashx.cs">
       <DependentUpon>ProjectsHandler.ashx</DependentUpon>
     </Compile>
@@ -367,10 +369,6 @@
     </Compile>
     <Compile Include="ajax\notifications.aspx.cs">
       <DependentUpon>notifications.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="ajax\processPayment.aspx.cs">
-      <DependentUpon>processPayment.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="ajax\ConfigurationHandler.ashx.cs">
@@ -578,6 +576,7 @@
     <Content Include="ajax\ReportsHandler.ashx" />
     <Content Include="ajax\ServiceProvidersHandler.ashx" />
     <Content Include="ajax\PrintOrdersHandler.ashx" />
+    <Content Include="ajax\ProcessPaymentHandler.ashx" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.eot" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.ttf" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.woff" />

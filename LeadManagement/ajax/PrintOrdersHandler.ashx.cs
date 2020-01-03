@@ -1,7 +1,6 @@
 ﻿using Gabriels.CRM.LeadManagement;
 using System;
 using System.Threading.Tasks;
-using System.Web;
 using System.Web.SessionState;
 
 namespace LeadManagement.ajax
@@ -47,21 +46,6 @@ namespace LeadManagement.ajax
 					throw new Exception($"Action implementation is missing for {action}.");
 				}
 			}
-
-			if (!HttpContext.Current.Response.IsClientConnected)
-			{
-				return new ProcessActionResult
-				{
-					Status = false,
-					Message = "Error Processing Print Orders - Client is not connected."
-				};
-			}
-
-			return new ProcessActionResult
-			{
-				Status = false,
-				Message = "Error Processing Print Orders."
-			};
 		}
 	}
 }
