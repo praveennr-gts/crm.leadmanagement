@@ -29,12 +29,6 @@ namespace Gabriels.CRM.LeadManagement
 					new Tuple<Type, PageAction>(typeof(Widget), PageAction.UpdateWidget),
 					new List<string> {PermissionKey.EditWidgets}
 				},
-
-				//Templates
-				{
-					new Tuple<Type, PageAction>(typeof(PrintOrders), PageAction.ViewAll),
-					new List<string> {PermissionKey.ViewPrintOrder}
-				},
 			};
 
 		protected static Dictionary<Tuple<Type, PageAction>, string> PageActionsConfigurationFeatureDictionary =
