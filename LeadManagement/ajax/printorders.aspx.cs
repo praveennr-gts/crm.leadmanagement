@@ -1,49 +1,46 @@
-﻿using System;
-using System.Collections.Generic;
-using Gabriels.CRM.LeadManagement;
+﻿using Gabriels.CRM.LeadManagement;
+using System;
 
 namespace LeadManagement.Includes.ajax
 {
-
     public class PrintOrders : BaseAjaxPage
     {
-
         protected void Page_Load(object Sender, EventArgs E)
         {
-            String returnValue = "";
-            bool status = false;
+            var returnValue = string.Empty;
             switch (Action)
             {
                 case PageAction.ViewAll:
+                {
+                    var printOrders = PrintController.GetPrintOrders();
+                    var orders = new ProcessActionResult
                     {
-                        List<PrintOrder> printOrders = PrintController.GetPrintOrders();
-                        ProcessActionResult orders = new ProcessActionResult {Status=true, Message="", Data = new {printOrders = printOrders}};
-                        returnValue = LeadManagementHelper.Serialize(orders);
-                        break;
-                    }
-                
-                #region UpdatePrintOrderStatus
+                        Status = true, Message = string.Empty, Data = new {printOrders}
+                    };
+                    returnValue = LeadManagementHelper.Serialize(orders);
+                    break;
+                }
 
                 case PageAction.UpdatePrintOrderStatus:
+                {
+                    var status = PrintController.UpdatePrintOrderStatus(ActionParameters.GetInt("IdPrintOrder"));
+                    var result = new ProcessActionResult
                     {
-                        status = PrintController.UpdatePrintOrderStatus(ActionParameters.GetInt("IdPrintOrder"));
-                        ProcessActionResult result =  new ProcessActionResult
-                        {
-                            Status = status,
-                            Message = status ? "Print order was resent" : "Error resending print order"
-                        };
-                        returnValue = LeadManagementHelper.Serialize(result);
-                        break;
-                    }
-
-                    #endregion
-
+                        Status = status,
+                        Message = status ? "Print order was resent" : "Error resending print order"
+                    };
+                    returnValue = LeadManagementHelper.Serialize(result);
+                    break;
+                }
             }
 
-            if (!Response.IsClientConnected) return;
+            if (!Response.IsClientConnected)
+            {
+                return;
+            }
+
             returnValue = returnValue.Trim();
             Response.Write(returnValue);
-
         }
     }
 }
