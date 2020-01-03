@@ -20,15 +20,6 @@ namespace Gabriels.CRM.LeadManagement
 					new Tuple<Type, PageAction>(typeof(CalendarHandler), PageAction.UpdateAssistantAvailability),
 					new List<string> {PermissionKey.AddEditAvailability}
 				},
-
-				{
-					new Tuple<Type, PageAction>(typeof(Widget), PageAction.ViewAll),
-					new List<string> {PermissionKey.ViewWidgets}
-				},
-				{
-					new Tuple<Type, PageAction>(typeof(Widget), PageAction.UpdateWidget),
-					new List<string> {PermissionKey.EditWidgets}
-				},
 			};
 
 		protected static Dictionary<Tuple<Type, PageAction>, string> PageActionsConfigurationFeatureDictionary =

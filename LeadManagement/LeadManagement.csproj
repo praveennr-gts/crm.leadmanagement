@@ -212,7 +212,6 @@
     <Content Include="ajax\misc.aspx" />
     <Content Include="ajax\mobile.aspx" />
     <Content Include="ajax\notifications.aspx" />
-    <Content Include="ajax\widget.aspx" />
     <Content Include="OAuth\OAuth.aspx" />
     <Content Include="Billing\ajax\billing.aspx" />
     <Content Include="Billing\billingmanager.aspx" />
@@ -379,9 +378,8 @@
     <Compile Include="ajax\UtilityHandler.ashx.cs">
       <DependentUpon>UtilityHandler.ashx</DependentUpon>
     </Compile>
-    <Compile Include="ajax\widget.aspx.cs">
-      <DependentUpon>widget.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
+    <Compile Include="ajax\WidgetHandler.ashx.cs">
+      <DependentUpon>WidgetHandler.ashx</DependentUpon>
     </Compile>
     <Compile Include="Base\AjaxHandlerAuthorization.cs" />
     <Compile Include="InternalClasses\CampaignEmailListing.cs" />
@@ -576,6 +574,7 @@
     <Content Include="ajax\PrintOrdersHandler.ashx" />
     <Content Include="ajax\ProcessPaymentHandler.ashx" />
     <Content Include="ajax\SubscribeHandler.ashx" />
+    <Content Include="ajax\WidgetHandler.ashx" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.eot" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.ttf" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.woff" />

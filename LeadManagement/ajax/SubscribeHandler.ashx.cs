@@ -13,12 +13,14 @@ namespace LeadManagement.ajax
     /// </summary>
     public class SubscribeHandler : AjaxHandler, IReadOnlySessionState
     {
+        private const string Unsubscribe = "Unsubscribe";
+
         public override async Task<ProcessActionResult> GetActionResult(string action)
         {
             var result = new ProcessActionResult();
             switch (action)
             {
-                case "Unsubscribe":
+                case Unsubscribe:
                 {
                     var validationGuid = ActionParameters.GetString("id");
                     if (string.IsNullOrEmpty(validationGuid))
