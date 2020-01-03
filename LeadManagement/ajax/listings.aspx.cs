@@ -417,6 +417,90 @@ namespace LeadManagement.Includes.ajax
 						}
 					#endregion
 
+					#region ViewContractSignedListings
+					case PageAction.ViewContractSignedListings:
+						{
+							result = new ProcessActionResult();
+							try
+							{
+								if (!FeatureConfiguration.IsFeatureEnabled("enableContractSignedListings") || !AuthorizationManager.IsUserAuthorized(PermissionKey.ViewContractSignedListing))
+								{
+									result.Status = false;
+									result.Message = "ErrorAuthorizingAction";
+								}
+								else
+								{
+									var count = ActionParameters.GetInt("count");
+									var listings = ListingController.GetListingsByMarketStatusAndAddress(new string[] { "Under Contract", "Contract Pending" }, ActionParameters.GetString("addressDisplay"), count > 0 ? count : 500, PipelineType.ActiveListings);
+
+									result.Data = new
+									{
+										totalListingCount = listings.Key,
+										listings = listings.Value
+
+									};
+									result.Status = true;
+								}	
+							}
+							catch (Exception ex)
+							{
+								result.Status = false;
+								result.Data = new
+								{
+									totalListingCount = 0,
+									listings = new List<Listing>()
+
+								};
+								ExceptionLogger.LogException(new CRMException(string.Format("Listing:ViewContractSignedListings {0}", LeadManagementHelper.Serialize(ActionParameters)), ex));
+							}
+
+							returnValue = LeadManagementHelper.Serialize(result);
+							break;
+						}
+					#endregion
+
+					#region ViewTemporaryOffMarketListings
+					case PageAction.ViewTemporaryOffMarketListings:
+						{
+							result = new ProcessActionResult();
+							try
+							{
+								if (!FeatureConfiguration.IsFeatureEnabled("enableTemporaryOffMarketListings") || !AuthorizationManager.IsUserAuthorized(PermissionKey.ViewTemporaryOffMarketListing))
+								{
+									result.Status = false;
+									result.Message = "ErrorAuthorizingAction";
+								}
+								else
+								{
+									var count = ActionParameters.GetInt("count");
+									var listings = ListingController.GetListingsByMarketStatusAndAddress(new string[] { "Temporarily Off Market"}, ActionParameters.GetString("addressDisplay"), count > 0 ? count : 500, PipelineType.OfflineListings);
+
+									result.Data = new
+									{
+										totalListingCount = listings.Key,
+										listings = listings.Value
+
+									};
+									result.Status = true;
+								}
+							}
+							catch (Exception ex)
+							{
+								result.Status = false;
+								result.Data = new
+								{
+									totalListingCount = 0,
+									listings = new List<Listing>()
+
+								};
+								ExceptionLogger.LogException(new CRMException(string.Format("Listing:ViewContractSignedListings {0}", LeadManagementHelper.Serialize(ActionParameters)), ex));
+							}
+
+							returnValue = LeadManagementHelper.Serialize(result);
+							break;
+						}
+					#endregion
+
 					#region PocketListingDetail
 					case PageAction.PocketListingDetail:
 						{

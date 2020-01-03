@@ -18,7 +18,7 @@ CREATE PROCEDURE [dbo].[usp_GetETeamSummaryReport] @IdAccountGroup INT
 	,@IdContactType IntTVP ReadOnly
 	,@IdPropertyType INT = NULL
 	,@Country VARCHAR(100) = NULL
-	,@HasDeals BIT = 0
+	,@HasDeals INT = - 1
 	,@IdContactStatus IntTVP ReadOnly
 	,@StartDate DATETIME = NULL
 	,@EndDate DATETIME = NULL
@@ -39,24 +39,27 @@ BEGIN
 	DECLARE @IdAccountGroup1 INT = NULL
 		,@IdAccount1 INT = NULL
 		,@IdWebsite_Status INT = 0
-		,@IdAgentUserCityRealtyMember VARCHAR(30)=NULL
+		,@IdAgentUserCityRealtyMember VARCHAR(30) = NULL
 
 	SELECT @IdWebsite_Status = IdWebsite
 	FROM Cache_ParentAccounts WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
 
-	Select @IdAgentUserCityRealtyMember=Case When RecordType=2 THEN IdRecord Else NULL End
-	From AppUser 
-	Where IdAppUser=@IdAppUserCityRealtyMember
+	SELECT @IdAgentUserCityRealtyMember = CASE 
+			WHEN RecordType = 2
+				THEN IdRecord
+			ELSE NULL
+			END
+	FROM AppUser
+	WHERE IdAppUser = @IdAppUserCityRealtyMember
 
-	
 	IF NOT EXISTS (
-		SELECT TOP 1 1
-		FROM dbo.Configuration_ContactStatus WITH (NOLOCK)
-		WHERE IdWebsite = @IdWebsite_Status
-		)
-	SET @IdWebsite_Status = 0
+			SELECT TOP 1 1
+			FROM dbo.Configuration_ContactStatus WITH (NOLOCK)
+			WHERE IdWebsite = @IdWebsite_Status
+			)
+		SET @IdWebsite_Status = 0
 
 	CREATE TABLE #AccountValues (
 		IdNo INT IDENTITY(1, 1)
@@ -78,14 +81,15 @@ BEGIN
 	SELECT DISTINCT a.Idcontact
 		,b.IdLead
 		,a.NAME
-		,b.Referral AS 'Referral Value'
+		,ISNULL(b.Referral, de.ReferralRate) AS 'Referral Value'
 		,f.NAME AS 'ContactType'
 	INTO #TotalReferrals
 	FROM Contact a WITH (NOLOCK)
 	INNER JOIN Lead b WITH (NOLOCK) ON a.IdContact = b.IdContact
 	INNER JOIN ContactTypes e WITH (NOLOCK) ON a.IdContact = e.IdContact
 	INNER JOIN Contact_ContactTypes f WITH (NOLOCK) ON e.IdContactType = f.IdContactType
-	INNER JOIN dbo.Configuration_ContactStatus ls WITH (NOLOCK) ON a.IdContactStatus = ls.IdContactStatus AND ls.IdWebsite = @IdWebsite_Status
+	INNER JOIN dbo.Configuration_ContactStatus ls WITH (NOLOCK) ON a.IdContactStatus = ls.IdContactStatus
+		AND ls.IdWebsite = @IdWebsite_Status
 	INNER JOIN dbo.LeadType lt WITH (NOLOCK) ON b.IdLeadType = lt.IdLeadType
 	LEFT JOIN dbo.Cache_Agent caa WITH (NOLOCK) ON a.IdAgent = caa.IdAgent
 	LEFT JOIN dbo.Cache_ParentAccounts cpa WITH (NOLOCK) ON caa.IdAccountGroup = cpa.IdAccountGroup
@@ -103,22 +107,61 @@ BEGIN
 		FROM dbo.ContactAddresses WITH (NOLOCK)
 		) ca ON a.IdContact = ca.IdContact
 		AND RowNo = 1
-	LEFT JOIN ContactSecondaryOwners cso WITH(NOLOCK)
-	ON a.IdContact=cso.IdContact
+	LEFT JOIN ContactSecondaryOwners cso WITH (NOLOCK) ON a.IdContact = cso.IdContact
 	WHERE a.IdAccountGroup = ISNULL(@IdAccountGroup1, @IdAccountGroup)
 		AND a.IdAccount = ISNULL(@IdAccount1, @IdAccount)
 		AND a.Active = 1
-		AND (a.IdAgent IN(Select Value  From  @IdAgent) OR NOT EXISTS(Select 1 From @IdAgent))
-		AND (lt.IdLeadType IN(Select Value  From  @IdLeadType) OR NOT EXISTS(Select 1 From @IdLeadType))
-		AND ISNULL(a.IdAppUserConsultant, '') = ISNULL(@IdAppUserETeamMember, ISNULL(a.IdAppUserConsultant, ''))
-		AND (cte.IdContactType IN(Select Value  From  @IdContactType) OR NOT EXISTS(Select 1 From @IdContactType))
-		AND (ls.IdContactStatus IN(Select Value  From  @IdContactStatus) OR NOT EXISTS(Select 1 From @IdContactStatus))
 		AND (
-			@HasDeals = 0
+			a.IdAgent IN (
+				SELECT Value
+				FROM @IdAgent
+				)
+			OR NOT EXISTS (
+				SELECT 1
+				FROM @IdAgent
+				)
+			)
+		AND (
+			lt.IdLeadType IN (
+				SELECT Value
+				FROM @IdLeadType
+				)
+			OR NOT EXISTS (
+				SELECT 1
+				FROM @IdLeadType
+				)
+			)
+		AND ISNULL(a.IdAppUserConsultant, '') = ISNULL(@IdAppUserETeamMember, ISNULL(a.IdAppUserConsultant, ''))
+		AND (
+			cte.IdContactType IN (
+				SELECT Value
+				FROM @IdContactType
+				)
+			OR NOT EXISTS (
+				SELECT 1
+				FROM @IdContactType
+				)
+			)
+		AND (
+			ls.IdContactStatus IN (
+				SELECT Value
+				FROM @IdContactStatus
+				)
+			OR NOT EXISTS (
+				SELECT 1
+				FROM @IdContactStatus
+				)
+			)
+		AND (
+			(
+				@HasDeals = 0
+				AND de.IdDeal IS NULL
+				)
 			OR (
 				@HasDeals = 1
 				AND de.IdDeal IS NOT NULL
 				)
+			OR @HasDeals = - 1
 			)
 		AND (
 			ISNULL(@IdPropertyType, '') = ''
@@ -136,7 +179,7 @@ BEGIN
 			)
 		AND (
 			ISNULL(@IdAgentUserCityRealtyMember, '') = ''
-				OR (
+			OR (
 				ISNULL(@IdAgentUserCityRealtyMember, '') <> ''
 				AND cso.IdAgent = @IdAgentUserCityRealtyMember
 				)
@@ -247,7 +290,6 @@ BEGIN
 		,@ConversionRate AS 'Conversion Rate'
 		,@DEAgentCommissionbase AS 'DE Agent Commission'
 END
-
 GO
 
 GRANT EXEC

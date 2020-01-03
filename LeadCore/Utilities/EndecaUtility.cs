@@ -180,6 +180,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
 		public static Dictionary<string, List<KeyValuePair<string, string>>> GetWebsiteFilters(int IdWebsite, string AccountHierarchy, int ListingsQueryAccountFilterType, int IdAccount, int IdAccountGroup)
 		{
 			//we should not pass refinements but define it here. as we are cashing them...
+			
 			IdWebsite = new WebsiteConfigurationProvider().GetOverrideIdWebsite(IdWebsite);
 			IEnumerable<string> refinements = new List<string>
 												  {
@@ -569,6 +570,106 @@ namespace Gabriels.CRM.LeadCore.Utilities
 		#endregion
 
 		#region Filtered Listings
+	
+		public static List<Dictionary<string, string>> GetListingsByMarketStatusAndAddress(
+			int idClient,
+			string accountHierarchy,
+			int listingsQueryAccountFilterType,
+			string idAgent,
+			string[] marketStatuses,
+			string addressDisplay,
+			int count,
+			PipelineType pipelineType,
+			out long totalRecords)
+		{
+			totalRecords = 0;
+			List<Dictionary<string, string>> recList = new List<Dictionary<string, string>>();
+
+			ENEQuery eneQuery = new ENEQuery
+			{
+				NavDescriptors = new DimValIdList("0"),
+				NavERecsOffset = 0,
+				NavNumERecs = count			
+			};
+
+			ERecSearchList erecSearchList = new ERecSearchList();
+			int i = 0;
+
+			ERecSearch accountFilter = SetAccountHierarchySearch(accountHierarchy, listingsQueryAccountFilterType);
+			if (accountFilter != null)
+			{
+				erecSearchList.Add(i, accountFilter);
+				i++;
+			}
+
+			if (listingsQueryAccountFilterType == (int)ListingsQueryType.UseAccountHierarchyAndIdClient || listingsQueryAccountFilterType == (int)ListingsQueryType.UseIdClient)
+			{
+				erecSearchList.Add(i, new ERecSearch("IdClient", idClient.ToString()));
+				i++;
+			}
+
+			if (!string.IsNullOrEmpty(idAgent))
+			{
+				erecSearchList.Add(i, new ERecSearch("IdAgent", idAgent));
+				i++;
+			}
+
+			if (!string.IsNullOrEmpty(addressDisplay))
+			{
+				erecSearchList.Add(i, new ERecSearch("Address", addressDisplay));
+			}
+
+			eneQuery.NavERecSearches = erecSearchList;
+			
+			if (marketStatuses.Length > 0)
+			{
+				var marketStatusQuery = new List<string>();
+				foreach (var marketStatus in marketStatuses)
+				{
+					marketStatusQuery.Add(string.Format("MarketStatus=collection(\"dimensions\")/dval[name=\"MarketStatus\"]/dval[name=\"{0}\"]//id", marketStatus));
+				}
+				eneQuery.NavRecordStructureExpr = string.Format("collection()/record[{0}]", string.Join(" or ", marketStatusQuery));
+			}
+			
+			try
+			{
+				var httpEneConnection = SetConnection(new WebsiteConfigurationProvider().GetOverrideIdWebsite(idClient), pipelineType);
+				var eneQueryResults = httpEneConnection.Query(eneQuery);
+
+				if (eneQueryResults == null)
+				{
+					return recList;
+				}
+
+				if (!eneQueryResults.ContainsNavigation())
+				{
+					return recList;
+				}
+
+				if (eneQueryResults.Navigation.ERecs == null)
+				{
+					return recList;
+				}
+
+				var records = eneQueryResults.Navigation.ERecs;
+				totalRecords = eneQueryResults.Navigation.TotalNumERecs;
+
+				foreach (ERec rec in records)
+				{
+					var dictionary = rec.Properties.Keys.Cast<string>().ToDictionary(Key => Key, Key => rec.Properties[Key].ToString());
+
+					recList.Add(dictionary);
+				}
+
+				return recList;
+			}
+			catch (Exception ex)
+			{
+				ExceptionLogger.LogException(new CRMException(String.Format("Querying Endeca GetistingsByMarketStatusAndAddress {0}{1}", string.Join(", ", marketStatuses), addressDisplay)));
+				return recList;
+			}
+		}
+
 		public static IEnumerable<Dictionary<string, string>> GetFilteredListings
 			(int idWebsite,
 			string AccountHierarchy,
@@ -909,6 +1010,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
 					if (d != null)
 					{
 						DimValList dvl = d.Refinements;
+					
 						if (refinementName == "Areas")
 						{
 							refFilter.AddRange(from DimVal dimVal in dvl orderby dimVal.Name select new KeyValuePair<string, string>(dimVal.Name.Split(':')[0], String.Format("{0}:{1}", Convert.ToString(dimVal.Id), dimVal.Name.Split(':')[1]) + "|" + dimVal.Name));
@@ -966,9 +1068,10 @@ namespace Gabriels.CRM.LeadCore.Utilities
 							}
 							else
 							{
-								refFilter.AddRange(from DimVal dimVal in dvl orderby dimVal.Name select new KeyValuePair<string, string>(dimVal.Name, Convert.ToString(dimVal.Id) + "|" + dimVal.Name));
+								refFilter.AddRange(from DimVal dimVal in dvl where dimVal.Name != "Vacation Rentals" orderby dimVal.Name select new KeyValuePair<string, string>(dimVal.Name, Convert.ToString(dimVal.Id) + "|" + dimVal.Name));
 							}
 						}
+						
 						filters.Add(refinementName, refFilter);
 					}
 				}

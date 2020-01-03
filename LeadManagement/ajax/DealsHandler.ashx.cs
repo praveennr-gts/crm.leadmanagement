@@ -1,6 +1,4 @@
-﻿using Gabriels.CRM.BusinessLayer.Account;
-using Gabriels.CRM.BusinessLayer.Deals;
-using Gabriels.CRM.BusinessLayer.Entities.Common;
+﻿using Gabriels.CRM.BusinessLayer.Deals;
 using Gabriels.CRM.LeadManagement;
 using System;
 using System.Collections.Generic;
@@ -25,7 +23,6 @@ namespace LeadManagement.ajax
 		private const string ResendTestimonial = "ResendTestimonial";
 
         public IDealsBL DealsBL { get; set; }
-		public IAccountBL AccountBL { get; set; }
 
 		public override async Task<ProcessActionResult> GetActionResult(string action)
 		{
@@ -63,27 +60,6 @@ namespace LeadManagement.ajax
 
 					var dealsTuple = await DealsBL.GetDealsAsync(recordsFrom, recordsTo, searchTerm, orderBy,
 						orderAscending, idDealStatus, idDealType, startDate, endDate, contactTypes);
-
-					var userAgents = await AccountBL.GetAgentsDetailsByIdsAsync(
-															dealsTuple.Item1.Where(d => !string.IsNullOrEmpty(d.IdAgentBuy)).Select(deal => new StringValue { Value = deal.IdAgentBuy })
-															.Union(dealsTuple.Item1.Where(dd => !string.IsNullOrEmpty(dd.IdAgentList)).Select(deal => new StringValue { Value = deal.IdAgentList })).Distinct());
-
-					foreach (var deal in dealsTuple.Item1)
-					{
-						deal.NameAgentBuy = string.Empty;
-						if (!string.IsNullOrEmpty(deal.IdAgentBuy))
-						{
-							var agentInfo = LeadManagementHelper.AgentLookupById(userAgents, deal.IdAgentBuy);
-							deal.NameAgentBuy = agentInfo.AgentName;
-						}
-
-						deal.NameAgentList = string.Empty;
-						if (!string.IsNullOrEmpty(deal.IdAgentList))
-						{
-							var agentInfo = LeadManagementHelper.AgentLookupById(userAgents, deal.IdAgentList);
-							deal.NameAgentList = agentInfo.AgentName;
-						}
-					}
 
 					return new ProcessActionResult
 					{
@@ -177,46 +153,15 @@ namespace LeadManagement.ajax
 
 				case Detail:
 				{
+					//TODO: refactor to return ProcessActionResult
+					// Deal d = DealController.GetDeal(ActionParameters.GetInt("idDeal"));
 					var deal = await DealsBL.GetDealByIdDealAsync(ActionParameters.GetInt("idDeal"));
-
-					if (deal != null)
-					{
-						var idAgents = new List<StringValue>();
-						if (!string.IsNullOrEmpty(deal.IdAgentBuy))
-							idAgents.Add(new StringValue { Value = deal.IdAgentBuy });
-
-						if (!string.IsNullOrEmpty(deal.IdAgentList))
-							idAgents.Add(new StringValue { Value = deal.IdAgentList });
-
-						if (idAgents.Count > 0)
-						{
-							var userAgents = await AccountBL.GetAgentsDetailsByIdsAsync(idAgents);
-							deal.NameAgentBuy = string.Empty;
-							if (!string.IsNullOrEmpty(deal.IdAgentBuy))
-							{
-								var agentInfo = LeadManagementHelper.AgentLookupById(userAgents, deal.IdAgentBuy);
-								deal.NameAgentBuy = agentInfo.AgentName;
-							}
-
-							deal.NameAgentList = string.Empty;
-							if (!string.IsNullOrEmpty(deal.IdAgentList))
-							{
-								var agentInfo = LeadManagementHelper.AgentLookupById(userAgents, deal.IdAgentList);
-								deal.NameAgentList = agentInfo.AgentName;
-							}
-						}
-
-						return new ProcessActionResult
-						{
-							Status = true,
-							Data = new {deal}
-						};
-					}
-
+					status = (deal != null); 
 					return new ProcessActionResult
 					{
-						Status = false,
-						Data = null
+						Status = status,
+						Message = status ? string.Empty : "Error retrieving deal",
+						Data = status ? new { deal } : null 
 					};
 				}
 

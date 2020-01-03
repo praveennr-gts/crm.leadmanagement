@@ -20,22 +20,24 @@ BEGIN
 		,@IdAccountGroup INT
 		,@IdAgent VARCHAR(50)
 		,@AccountHierarchy NVARCHAR(200)
+		,@IdWebsite INT
 
 	------------------------------------------------------
 	-- Account Details
 	------------------------------------------------------
-	SELECT @IdAccount = IdAccount
-		,@IdAccountGroup = IdAccountGroup
+	SELECT @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](a.IdAccountGroup, a.IdAccount)
+		,@IdAccountGroup = a.IdAccountGroup
 		,@IdAgent = CASE 
 			WHEN RecordType = 2
 				THEN IdRecord
 			ELSE NULL
 			END
-		,@AccountHierarchy = AccountHierarchy
-	FROM dbo.AppUser
+		,@AccountHierarchy = a.AccountHierarchy
+		,@IdWebsite = b.ClientIdWebSite
+	FROM AppUser a WITH (NOLOCK)
+	INNER JOIN Cache_ParentAccounts b WITH (NOLOCK)
+	ON a.IdAccountGroup=b.IdAccountGroup AND a.IdAccount=b.IdAccount
 	WHERE AuthenticationToken = @AuthenticationToken
-
-	SET @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
 
 	------------------------------------------------------
 	-- Account Details
@@ -56,7 +58,9 @@ BEGIN
 			,ClosingDate = a.ClosingDate
 			,IdDealSide = a.IdDealSide
 			,IdAgentBuy = a.IdAgentBuy
+			,NameAgentBuy = d.AgentNameFirst+' '+d.AgentNameLast
 			,IdAgentList = a.IdAgentList
+			,NameAgentList = e.AgentNameFirst+' '+e.AgentNameLast
 			,CommissionBuy = a.CommissionBuy
 			,CommissionList = a.CommissionList
 			,DateCreated = a.DateCreated
@@ -66,9 +70,15 @@ BEGIN
 			,PaidDate = a.PaidDate
 			,IdContact = ISNULL(c.IdContact, 0)
 			,StartDate = a.StartDate
-		FROM dbo.Deal a
-		LEFT JOIN dbo.RecordLookup b ON a.IdListing = b.IdRecord
-		LEFT JOIN dbo.Lead c ON a.IdLead = c.IdLead
+			,ReferralAmount = a.ReferralAmount
+			,ReferralRate = ISNULL(a.ReferralRate,c.Referral)
+		FROM dbo.Deal a WITH (NOLOCK)
+		LEFT JOIN dbo.RecordLookup b WITH (NOLOCK) ON a.IdListing = b.IdRecord
+		LEFT JOIN dbo.Lead c WITH (NOLOCK) ON a.IdLead = c.IdLead
+		LEFT JOIN Cache_Agent d WITH (NOLOCK)
+		ON a.IdAgentBuy=d.IdAgent AND d.IdWebsite=@IdWebsite
+		LEFT JOIN Cache_Agent e WITH (NOLOCK)
+		ON a.IdAgentList=e.IdAgent AND e.IdWebsite=@IdWebsite
 		WHERE a.IdDeal = @IdDeal
 			AND a.Active = 'Y'
 			AND (
@@ -79,6 +89,7 @@ BEGIN
 			AND a.IdAccountGroup = @IdAccountGroup
 	END
 END
+
 GO
 
 GRANT EXEC

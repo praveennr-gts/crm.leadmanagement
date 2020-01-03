@@ -167,7 +167,9 @@ BEGIN
 		,@AccountPrimaryContactEmail = ISNULL(a.PrimaryContactEmail, 'crm@gabriels.net')
 		,@AccountPrimaryContactPhone = ISNULL(ISNULL(a.PrimaryContactPhone1, a.PrimaryContactPhone2), '')
 		,@AccountLogo = COALESCE(b.BrokerPhoto, a.AccountLogo, '')
-		,@ListingsQueryAccountFilterType = ISNULL(cws.ListingsQueryAccountFilterType,3)
+		,@ListingsQueryAccountFilterType = CASE WHEN @RecordType<3 THEN 3
+											ELSE ISNULL(cws.ListingsQueryAccountFilterType,3)
+											END
 	FROM dbo.Cache_ParentAccounts a WITH (NOLOCK)
 	LEFT JOIN dbo.Configuration_Feature b WITH (NOLOCK) ON a.IdAccountGroup = b.IdAccountGroup
 		AND a.IdAccount = b.IdAccount
@@ -315,12 +317,7 @@ s have earned us a reputation as skilled property consultants with an effective 
 						THEN a.AgentEmail
 					ELSE b.ContactEmail
 					END
-				,AgentPhoto = CASE 
-					WHEN @IdWebsite = 470
-						AND ISNULL(@ProfileImageUrl, '') <> ''
-						THEN @ProfileImageUrl
-					ELSE ISNULL(a.AgentPhoto, '')
-					END
+				,AgentPhoto = ISNULL(@ProfileImageUrl, a.AgentPhoto) 	
 				,a.AgentPhonePrimary
 				,a.AgentPhoneOffice
 				,AgentPhoneMobile = CASE 
@@ -581,7 +578,6 @@ s have earned us a reputation as skilled property consultants with an effective 
 		END
 	END
 END
-
 GO
 
 GRANT EXEC

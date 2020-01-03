@@ -460,11 +460,10 @@ namespace LeadManagement.ajax
 
 				case GetEmailTemplateListingSection:
 				{
-					//TODO: check if this is OK
 					return new ProcessActionResult
 					{
 						Status = true,
-						Data = LeadManagementHelper.Serialize(TemplateController.GetEmailTemplateListingSection())
+						Data = TemplateController.GetEmailTemplateListingSection()
 					};
 				}
 
