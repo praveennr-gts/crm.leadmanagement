@@ -250,6 +250,7 @@ BEGIN
 						(
 							a.IdAccount = @IdAccount
 							OR a.AccountHierarchy LIKE @AccountHierarchy + '%'
+							OR @AccountHierarchy LIKE a.AccountHierarchy + '%'
 							)
 						OR (
 							a.IdAccount = 0
@@ -420,8 +421,9 @@ BEGIN
 	SELECT ISNULL(MAX(RowNumber), 0) AS TotalResults
 	FROM @Templates
 END
+
 GO
 
 GRANT EXEC
-	ON [dbo].[usp_CRM_GetEmailTemplates]
+	ON [dbo].usp_CRM_GetEmailTemplates
 	TO [crm]
