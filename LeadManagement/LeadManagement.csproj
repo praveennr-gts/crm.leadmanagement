@@ -480,7 +480,6 @@
     <Compile Include="InternalClasses\MassEmail.cs" />
     <Compile Include="InternalClasses\MessageCenterController.cs" />
     <Compile Include="InternalClasses\MessageQueueItem.cs" />
-    <Compile Include="InternalClasses\MyPortfolioUser.cs" />
     <Compile Include="InternalClasses\NotificationController.cs" />
     <Compile Include="InternalClasses\PrintController.cs" />
     <Compile Include="InternalClasses\PropertyWebsite.cs" />
