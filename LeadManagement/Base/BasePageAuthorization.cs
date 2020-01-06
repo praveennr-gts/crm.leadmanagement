@@ -24,18 +24,6 @@ namespace Gabriels.CRM.LeadManagement
 			
 			{ new Tuple<Type, PageAction>(typeof(Utility), PageAction.PreviewListingAlertResults), new List<string> { PermissionKey.ViewListingAlert } },
 
-			{ new Tuple<Type, PageAction>(typeof(CurrentUserLeads), PageAction.GetCustomerInfo), new List<string> { PermissionKey.ViewCustomer } },
-
-			//Leads
-			{ new Tuple<Type, PageAction>(typeof(CurrentUserLeads), PageAction.Detail), new List<string> { PermissionKey.ViewLead } },
-			{ new Tuple<Type, PageAction>(typeof(CurrentUserLeads), PageAction.Update), new List<string> { PermissionKey.AddEditLead } },
-			{ new Tuple<Type, PageAction>(typeof(CurrentUserLeads), PageAction.DeleteLead), new List<string> { PermissionKey.DeleteLead} },
-			{ new Tuple<Type, PageAction>(typeof(CurrentUserLeads), PageAction.GetLeadRoutingList), new List<string> { PermissionKey.RouteLead} },
-			{ new Tuple<Type, PageAction>(typeof(CurrentUserLeads), PageAction.StartLeadRouting), new List<string> { PermissionKey.RouteLead} },
-			{ new Tuple<Type, PageAction>(typeof(CurrentUserLeads), PageAction.GetLeadRouting), new List<string> { PermissionKey.RouteLead} },
-			{ new Tuple<Type, PageAction>(typeof(CurrentUserLeads), PageAction.UpdateLeadRouting), new List<string> { PermissionKey.RouteLead} },
-			{ new Tuple<Type, PageAction>(typeof(CurrentUserLeads), PageAction.ViewAllPortfolioUsers), new List<string> { PermissionKey.ViewMyPortfolioUsers} },
-
 			//Listings
 			{ new Tuple<Type, PageAction>(typeof(Listings), PageAction.ViewMyListings), new List<string> { PermissionKey.ViewMylisting} },
 			{ new Tuple<Type, PageAction>(typeof(Listings), PageAction.GetListingByMLSId), new List<string> { PermissionKey.ViewMlsListing} },
@@ -47,7 +35,6 @@ namespace Gabriels.CRM.LeadManagement
 			{ new Tuple<Type, PageAction>(typeof(Listings), PageAction.ViewCompanyListings), new List<string> { PermissionKey.ViewCompanyListing} },
 			{ new Tuple<Type, PageAction>(typeof(Listings), PageAction.ViewSoldListings), new List<string> { PermissionKey.ViewSoldListings} },
 			{ new Tuple<Type, PageAction>(typeof(Listings), PageAction.GetPropertyWebsite), new List<string> { PermissionKey.ViewPropertyWebsite} },
-			{ new Tuple<Type, PageAction>(typeof(CurrentUserLeads), PageAction.RequestFloorDuty), new List<string> { PermissionKey.FloorDuty} },
 
 			//Projects
 			{ new Tuple<Type, PageAction>(typeof(CalendarHandler), PageAction.AddAssistantAvailability), new List<string> {PermissionKey.AddEditAvailability} },
