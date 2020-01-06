@@ -19,8 +19,6 @@ namespace Gabriels.CRM.Common.Authorization
 		[JsonProperty]
 		public const string RouteLead = "route-lead";
 		[JsonProperty]
-		public const string ViewMyPortfolioUsers = "view-myportfolio-users";
-		[JsonProperty]
 		public const string ViewAllLeads = "view-all-leads";
 		[JsonProperty]
 		public const string ViewMylisting = "view-mylisting";

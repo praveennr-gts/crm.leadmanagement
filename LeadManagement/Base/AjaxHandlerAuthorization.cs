@@ -147,10 +147,6 @@ namespace LeadManagement.ajax
 					new List<string> {PermissionKey.RouteLead}
 				},
 				{
-					new Tuple<Type, string>(typeof(LeadsHandler), LeadsHandler.ViewAllPortfolioUsers),
-					new List<string> {PermissionKey.ViewMyPortfolioUsers}
-				},
-				{
 					new Tuple<Type, string>(typeof(LeadsHandler), LeadsHandler.RequestFloorDuty),
 					new List<string> {PermissionKey.FloorDuty}
 				},

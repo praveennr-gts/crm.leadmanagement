@@ -27,7 +27,6 @@ namespace LeadManagement.ajax
 	{
 		internal const string Detail = "Detail";
 		internal const string DeleteLead = "DeleteLead";
-		internal const string ViewAllPortfolioUsers = "ViewAllPortfolioUsers";
 		internal const string GetLeadRoutingList = "GetLeadRoutingList";
 		internal const string StartLeadRouting = "StartLeadRouting";
 		internal const string GetLeadRouting = "GetLeadRouting";
