@@ -35,5 +35,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Deals
 		public string SeoURL { get; set; }
 		public int IdDealStatus { get; set; }
 		public int IdDealType { get; set; }
+		public double? ReferralAmount { get; set; }
+		public decimal? ReferralRate { get; set; }
 	}
 }
