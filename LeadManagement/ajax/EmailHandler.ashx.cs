@@ -236,8 +236,6 @@ namespace LeadManagement.ajax
 				case SaveCustomerAccountHealthSurvey:
 				{
 					var surveyTemplate = TemplateController.GetTemplate(188); //SPECIAL 
-					//TODO Check: this isn't used anywhere
-					var lead = await ContactsBL.GetContactByIdLeadAsync(ActionParameters.GetInt("idlead"));
 					PushDripCampaignQueue(currentUser, ActionParameters.GetString("IdContact"),
 						188,
 						string.Empty,

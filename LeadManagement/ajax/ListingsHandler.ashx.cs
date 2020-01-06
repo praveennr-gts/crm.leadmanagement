@@ -616,11 +616,10 @@ namespace LeadManagement.ajax
 							throw new AuthorizationException();
 						}
 
-						long totalListingCount = 0;
 						var listingWithCount = ListingController.GetFilteredListings(
 							ActionParameters, ListingFilterType.AgentSoldListings);
 						var soldListings = listingWithCount.Value;
-						totalListingCount = listingWithCount.Key;
+						var totalListingCount = listingWithCount.Key;
 						foreach (var listing in soldListings)
 						{
 							listing.CommentsLong = string.Empty;

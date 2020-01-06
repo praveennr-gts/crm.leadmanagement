@@ -145,16 +145,13 @@ namespace LeadManagement.ajax
 
 					return new ProcessActionResult
 					{
-						//TODO check if the testimonials != null should be replaced with testimonials.Count>0
-						Status = testimonials != null,
+						Status = testimonials.Count > 0,
 						Data = new {testimonial}
 					};
 				}
 
 				case Detail:
 				{
-					//TODO: refactor to return ProcessActionResult
-					// Deal d = DealController.GetDeal(ActionParameters.GetInt("idDeal"));
 					var deal = await DealsBL.GetDealByIdDealAsync(ActionParameters.GetInt("idDeal"));
 					status = (deal != null); 
 					return new ProcessActionResult
