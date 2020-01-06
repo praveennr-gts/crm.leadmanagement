@@ -25,6 +25,8 @@ CREATE PROCEDURE [dbo].[usp_CRM_UpdateDeal] @IdDeal INT
 	,@IdDealType INT = NULL
 	,@PaidDate DATETIME = NULL
 	,@StartDate DATETIME = NULL
+	,@ReferralAmount MONEY = NULL
+	,@ReferralRate DECIMAL(4, 2) = NULL
 AS
 BEGIN
 	DECLARE @IdAccountGroup INT
@@ -47,6 +49,8 @@ BEGIN
 		,IdDealType = ISNULL(@IdDealType, IdDealType)
 		,PaidDate = ISNULL(@PaidDate, PaidDate)
 		,StartDate = ISNULL(@StartDate, StartDate)
+		,ReferralAmount = ISNULL(@ReferralAmount, ReferralAmount)
+		,ReferralRate = ISNULL(@ReferralRate, ReferralRate)
 	WHERE IdDeal = @IdDeal
 
 	SELECT @IdAccountGroup = IdAccountGroup

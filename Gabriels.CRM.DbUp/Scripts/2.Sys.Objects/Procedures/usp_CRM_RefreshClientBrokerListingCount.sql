@@ -28,19 +28,13 @@ BEGIN
 		IdWebsite
 		,IdAccountGroup
 		)
-	SELECT Idwebsite
+	SELECT DISTINCT CASE WHEN b.IdAccountGroup = 170 THEN ClientIdWebsite ELSE IdWebsite END
 		,b.IdAccountGroup
 	FROM dbo.Cache_ParentAccounts a WITH (NOLOCK)
 	INNER JOIN dbo.Configuration_Feature b WITH (NOLOCK) ON a.IdAccountGroup = b.IdAccountGroup
-		AND a.IdAccount = b.IdAccount
-	WHERE a.IdWebsite NOT IN (
-			180
-			,170
-			)
-
-	SELECT *
-	FROM #RequiredWebsites
-
+		AND a.IdAccount = CASE WHEN b.IdAccountGroup = 170 AND a.ClientIdWebSite IN(170,600,607,617) THEN a.IdAccount ELSE  b.IdAccount END
+	WHERE a.IdWebsite !=180
+	
 	SELECT @MinIdNo = Min(IdNo)
 		,@MaxIdNo = Max(IdNo)
 	FROM #RequiredWebsites
