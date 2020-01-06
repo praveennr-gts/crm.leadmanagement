@@ -108,7 +108,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 				{
 					IdAccountGroup = Convert.ToUInt16(currentUser.IdAccountGroup),
 					IdLanguage = 1,
-					IdWebsite = Convert.ToUInt16(currentUser.Website.IdWebsite),
+					IdWebsite = Convert.ToUInt16(currentUser.Website.ClientIdWebsite),
 				}
 			};
 
@@ -177,7 +177,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 				{
 					IdAccountGroup = Convert.ToUInt16(currentUser.IdAccountGroup),
 					IdLanguage = 1,
-					IdWebsite = Convert.ToUInt16(currentUser.Website.IdWebsite),
+					IdWebsite = Convert.ToUInt16(currentUser.Website.ClientIdWebsite),
 				}
 			};
 
@@ -230,7 +230,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			{
 				IdAccountGroup = Convert.ToUInt16(currentUser.IdAccountGroup),
 				IdLanguage = 1,
-				IdWebsite = Convert.ToUInt16(currentUser.Website.IdWebsite),
+				IdWebsite = Convert.ToUInt16(currentUser.Website.ClientIdWebsite),
 				PortNumber = port
 			};
 		}
