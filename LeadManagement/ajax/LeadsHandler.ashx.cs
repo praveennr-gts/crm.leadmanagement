@@ -36,8 +36,7 @@ namespace LeadManagement.ajax
 		internal const string GetCustomerInfo = "GetCustomerInfo";
 		internal const string RequestLeadUpdate = "RequestLeadUpdate";
 
-		private const string GetLeadEmailContext = "GetLeadEmailContext";
-		private const string LeadLookup = "LeadLookup";
+		private const string GetLeadEmailContext = "GetLeadEmailContext";		
 		private const string GetCustomerLeads = "GetCustomerLeads";
 		private const string GetChildContacts = "GetChildContacts";
 		private const string GetContacts = "GetContacts";
@@ -65,7 +64,6 @@ namespace LeadManagement.ajax
 
 		public IContactsBL ContactsBL { get; set; }
 		public IContactSearcher ContactSearcher { get; set; }
-		public ILeadSuggestBL LeadSuggestBL { get; set; }
 		public ITemplatesBL TemplatesBL { get; set; }
 
 		public IDXServiceProxyBL DxServiceProxyBL { get; set; }
@@ -104,19 +102,6 @@ namespace LeadManagement.ajax
 						HandleError((int) HttpStatusCode.InternalServerError, "Invalid parameters for action");
 						break;
 					}
-				}
-
-				case LeadLookup:
-				{
-					var searchTerm = ActionParameters.GetString("match");
-					var resultCount = ActionParameters.GetIntOrNull("maxResults") ?? 50;
-					var leads = await LeadSuggestBL.GetLeadSuggestAsync(searchTerm, resultCount);
-					return new ProcessActionResult
-					{
-						Status = true,
-						Message = string.Empty,
-						Data = new {leads}
-					};
 				}
 
 				case GetCustomerLeads:
