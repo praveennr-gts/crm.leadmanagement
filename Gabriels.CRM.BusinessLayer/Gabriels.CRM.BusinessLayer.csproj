@@ -176,7 +176,7 @@
     <Compile Include="Configuration\FeatureFlags.cs" />
     <Compile Include="Contacts\FamilyMemberToContactConverter.cs" />
     <Compile Include="Contacts\IFamilyMemberToContactConverter.cs" />
-       <Compile Include="Contacts\ContactAgentBulkHandlerBL.cs" />
+    <Compile Include="Contacts\ContactAgentBulkHandlerBL.cs" />
     <Compile Include="Contacts\ContactStatusBulkHandlerBL.cs" />
     <Compile Include="Contacts\ContactTypesBulkHandlerBL.cs" />
     <Compile Include="Contacts\IContactAgentBulkHandlerBL.cs" />
@@ -287,6 +287,8 @@
     </Compile>
     <Compile Include="Tags\AppUserTagsSearcher.cs" />
     <Compile Include="Tags\IAppUserTagsSearcher.cs" />
+    <Compile Include="Teams\ITeamsBL.cs" />
+    <Compile Include="Teams\TeamsBL.cs" />
     <Compile Include="Templates\TemplatesMapperProfile.cs" />
     <Compile Include="Templates\TemplatesBL.cs" />
     <Compile Include="Templates\ITemplatesBL.cs" />

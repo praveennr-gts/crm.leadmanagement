@@ -651,14 +651,6 @@ namespace Gabriels.CRM.LeadManagement
 			return false;
 		}
 
-
-		public static bool IsAuthorizedReassignAgentLead()
-		{
-			var teams = TeamController.GetAgentTeams();
-
-			return AuthorizationManager.IsUserAuthorized(PermissionKey.ReassignLead) || teams.Count != 0 || FeatureConfiguration.IsFeatureEnabled("enableGTS");
-		}
-
 		public static bool ReassignAgentLead(int IdLead, string IdAgent, string Comments, string ShouldNotifyAgentByEmail = "Y")
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
