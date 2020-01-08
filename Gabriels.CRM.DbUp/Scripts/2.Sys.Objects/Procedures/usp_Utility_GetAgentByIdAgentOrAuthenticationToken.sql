@@ -317,7 +317,11 @@ s have earned us a reputation as skilled property consultants with an effective 
 						THEN a.AgentEmail
 					ELSE b.ContactEmail
 					END
-				,AgentPhoto = ISNULL(@ProfileImageUrl, a.AgentPhoto) 	
+				,AgentPhoto = CASE 
+					WHEN ISNULL(@ProfileImageUrl, '') = ''
+						THEN a.AgentPhoto
+					ELSE @ProfileImageUrl
+					END 	
 				,a.AgentPhonePrimary
 				,a.AgentPhoneOffice
 				,AgentPhoneMobile = CASE 

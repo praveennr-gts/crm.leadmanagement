@@ -587,7 +587,8 @@ namespace LeadManagement.ajax
 							result.Status = true;
 							result.Data = new
 							{
-								totalListingCount, listings = myListings.ToArray()
+								totalListingCount,
+								listings = myListings.ToArray()
 							};
 						}
 					}
@@ -656,7 +657,8 @@ namespace LeadManagement.ajax
 						{
 							return new ProcessActionResult
 							{
-								Status = false, Message = "ErrorAuthorizingAction"
+								Status = false,
+								Message = "ErrorAuthorizingAction"
 							};
 						}
 						else
@@ -671,7 +673,8 @@ namespace LeadManagement.ajax
 								Status = true,
 								Data = new
 								{
-									totalListingCount = listings.Key, listings = listings.Value
+									totalListingCount = listings.Key,
+									listings = listings.Value
 								}
 							};
 
@@ -684,9 +687,11 @@ namespace LeadManagement.ajax
 							ex));
 						return new ProcessActionResult
 						{
-							Status = false, Data = new
+							Status = false,
+							Data = new
 							{
-								totalListingCount = 0, listings = new List<Listing>()
+								totalListingCount = 0,
+								listings = new List<Listing>()
 							}
 						};
 
@@ -702,7 +707,8 @@ namespace LeadManagement.ajax
 						{
 							return new ProcessActionResult
 							{
-								Status = false, Message = "ErrorAuthorizingAction"
+								Status = false,
+								Message = "ErrorAuthorizingAction"
 							};
 
 						}
@@ -717,7 +723,8 @@ namespace LeadManagement.ajax
 								Status = true,
 								Data = new
 								{
-									totalListingCount = listings.Key, listings = listings.Value
+									totalListingCount = listings.Key,
+									listings = listings.Value
 								}
 							};
 
@@ -730,9 +737,11 @@ namespace LeadManagement.ajax
 							ex));
 						return new ProcessActionResult
 						{
-							Status = false, Data = new
+							Status = false,
+							Data = new
 							{
-								totalListingCount = 0, listings = new List<Listing>()
+								totalListingCount = 0,
+								listings = new List<Listing>()
 							}
 						};
 					}
