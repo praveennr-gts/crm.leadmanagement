@@ -60,5 +60,10 @@ namespace Gabriels.CRM.LeadManagement
 		{
 			get { return ConfigurationManager.AppSettings["EWSDefaultUrl"]; }
 		}
+
+		public static string AccountHierarchyRoot
+		{
+			get { return ConfigurationManager.AppSettings["AccountHierarchyRoot"]; }
+		}
 	}
 }

@@ -26,11 +26,15 @@ BEGIN
 		,@ChildRole NVARCHAR(50) = NULL
 		,@IdAgent VARCHAR(50) = NULL
 		,@AccountHierarchy NVARCHAR(200)
+		,@IdWebsite INT
 
-	SELECT @IdAccountGroup = IdAccountGroup
-		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
-		,@AccountHierarchy = AccountHierarchy
-	FROM AppUser WITH (NOLOCK)
+	SELECT @IdAccountGroup = a.IdAccountGroup
+		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(a.IdAccountGroup, a.IdAccount)
+		,@AccountHierarchy = a.AccountHierarchy
+		,@IdWebsite = b.ClientIdWebSite
+	FROM AppUser a WITH (NOLOCK)
+	INNER JOIN Cache_ParentAccounts b WITH (NOLOCK)
+	ON a.IdAccountGroup=b.IdAccountGroup AND a.IdAccount=b.IdAccount
 	WHERE IdAppuser = @IdAppuser
 
 	SELECT @IdAgent = AU.IdRecord
@@ -93,7 +97,9 @@ BEGIN
 			,a.ClosingDate
 			,a.IdDealSide
 			,a.IdAgentBuy
+			,NameAgentBuy = c.AgentNameFirst+' '+c.AgentNameLast
 			,a.IdAgentList
+			,NameAgentList = d.AgentNameFirst+' '+d.AgentNameLast
 			,DateCreated = a.DateCreated
 			,a.CreatedBy
 			,a.IdDealStatus
@@ -133,6 +139,10 @@ BEGIN
 				OR a.IdAgentList = T.IdAgent
 				OR a.CreatedBy = T.IdAppUser
 				)
+		LEFT JOIN Cache_Agent c WITH (NOLOCK)
+		ON a.IdAgentBuy=c.IdAgent AND c.IdWebsite=@IdWebsite
+		LEFT JOIN Cache_Agent d WITH (NOLOCK)
+		ON a.IdAgentList=d.IdAgent AND d.IdWebsite=@IdWebsite
 		WHERE a.IdAccountGroup = @IdAccountGroup
 			AND (
 				a.IdAccount = @IdAccount
@@ -190,7 +200,9 @@ BEGIN
 		,ClosingDate
 		,IdDealSide
 		,IdAgentBuy
+		,NameAgentBuy
 		,IdAgentList
+		,NameAgentList
 		,DateCreated
 		,CreatedBy
 		,IdDealStatus
@@ -207,6 +219,7 @@ BEGIN
 			AND @RecordsTo
 	ORDER BY RowNumber;
 END
+
 GO
 
 GRANT EXEC
