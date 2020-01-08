@@ -608,6 +608,7 @@
     <None Include="Billing\fonts\icons\foundation-icons.ttf" />
     <None Include="Billing\fonts\icons\foundation-icons.woff" />
     <Content Include="packages.config" />
+    <Content Include="log4net.config" />
     <None Include="Properties\PublishProfiles\Local Export.pubxml" />
     <None Include="Properties\PublishProfiles\Local File System.pubxml" />
     <Content Include="ServiceProxy.ashx" />
