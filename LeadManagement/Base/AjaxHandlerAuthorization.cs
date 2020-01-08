@@ -113,6 +113,17 @@ namespace LeadManagement.ajax
 					new List<string> {PermissionKey.DeleteContact}
 				},
 				
+				//Listings
+				{ new Tuple<Type, string>(typeof(ListingsHandler), ListingsHandler.ViewMyListings), new List<string> { PermissionKey.ViewMylisting} },
+				{ new Tuple<Type, string>(typeof(ListingsHandler), ListingsHandler.GetListingByMlsId), new List<string> { PermissionKey.ViewMlsListing} },
+				{ new Tuple<Type, string>(typeof(ListingsHandler), ListingsHandler.AddPocketListing), new List<string> { PermissionKey.AddEditPocketListing} },
+				{ new Tuple<Type, string>(typeof(ListingsHandler), ListingsHandler.UpdatePocketListing), new List<string> { PermissionKey.AddEditPocketListing} },
+				{ new Tuple<Type, string>(typeof(ListingsHandler), ListingsHandler.EnhanceListing), new List<string> { PermissionKey.AddListingEnhancement} },
+				{ new Tuple<Type, string>(typeof(ListingsHandler), ListingsHandler.AddShowing), new List<string> { PermissionKey.ScheduleShowings} },
+				{ new Tuple<Type, string>(typeof(ListingsHandler), ListingsHandler.ViewCompanyListings), new List<string> { PermissionKey.ViewCompanyListing} },
+				{ new Tuple<Type, string>(typeof(ListingsHandler), ListingsHandler.ViewSoldListings), new List<string> { PermissionKey.ViewSoldListings} },
+				{ new Tuple<Type, string>(typeof(ListingsHandler), ListingsHandler.GetPropertyWebsite), new List<string> { PermissionKey.ViewPropertyWebsite} },
+
 				//Leads
 				{
 					new Tuple<Type, string>(typeof(LeadsHandler), LeadsHandler.GetCustomerInfo),
