@@ -252,7 +252,7 @@ BEGIN
 			,@PrimaryAccount = IdAccountPrimary
 		FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
 		WHERE (
-				IdWebsite = @IdWebsite
+				ClientIdWebSite = @IdWebsite
 				OR (
 					@IdWebsite = 10
 					AND IdAccountGroup = 10
@@ -1788,7 +1788,6 @@ BEGIN
 		--			@DateCreated = @DateCreated
 		--	END
 END
-
 
 GO
 
