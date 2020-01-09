@@ -8,8 +8,7 @@ IF OBJECT_ID('usp_CRM_GetSalesPipelineInfo') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetSalesPipelineInfo
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_GetSalesPipelineInfo]
-	@IdAppUserContext INT
+CREATE PROCEDURE [dbo].[usp_CRM_GetSalesPipelineInfo] @IdAppUserContext INT
 	,@StartDate DATETIME
 	,@EndDate DATETIME
 AS
@@ -19,6 +18,7 @@ BEGIN
 		,@IdAgent VARCHAR(50) = NULL
 		,@IdAppUser INT
 		,@IdWebsite INT
+		,@AccountHierarchy VARCHAR(400)
 
 	SELECT @IdAccountGroup = b.IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(a.IdAccountGroup, a.IdAccount)
@@ -27,6 +27,7 @@ BEGIN
 				THEN IdRecord
 			ELSE NULL
 			END
+		,@AccountHierarchy = b.AccountHierarchy
 	FROM dbo.AppUser_Contexts a WITH (NOLOCK)
 	INNER JOIN dbo.AppUser b WITH (NOLOCK) ON a.IdAppUser = b.IdAppUser
 	WHERE a.IdAppUserContext = @IdAppUserContext
@@ -41,7 +42,13 @@ BEGIN
 			FROM Cache_SalesPipelineInfo
 			WHERE IdWebsite = @IdWebsite
 				AND IdAccountGroup = @IdAccountGroup
-				AND IdAccount = @IdAccount
+				AND (
+					(
+						IdAccount = @IdAccount
+						AND ISNULL(@IdAgent, '') != ''
+						)
+					OR AccountHierarchy = @AccountHierarchy
+					)
 				AND IdAgent = ISNULL(@IdAgent, '')
 				AND StartDate = @StartDate
 				AND EndDate = @EndDate
@@ -52,7 +59,7 @@ BEGIN
 			,@StartDate = @StartDate
 			,@EndDate = @EndDate
 
-		SELECT  TotalAmountOfBuyersBudgets
+		SELECT TotalAmountOfBuyersBudgets
 			,TotalRepresentedBuyers
 			,TotalAmountOfSellersHomePrices
 			,TotalRepresentedSellersListings
@@ -70,7 +77,13 @@ BEGIN
 		FROM Cache_SalesPipelineInfo
 		WHERE IdWebsite = @IdWebsite
 			AND IdAccountGroup = @IdAccountGroup
-			AND IdAccount = @IdAccount
+			AND (
+				(
+					IdAccount = @IdAccount
+					AND ISNULL(@IdAgent, '') != ''
+					)
+				OR AccountHierarchy = @AccountHierarchy
+				)
 			AND IdAgent = ISNULL(@IdAgent, '')
 			AND StartDate = @StartDate
 			AND EndDate = @EndDate
@@ -80,8 +93,14 @@ BEGIN
 		FROM Cache_SalesPipelineInfo
 		WHERE IdWebsite = @IdWebsite
 			AND IdAccountGroup = @IdAccountGroup
-			AND IdAccount = @IdAccount
-			AND IdAgent = isnull(@IdAgent, '')
+			AND (
+				(
+					IdAccount = @IdAccount
+					AND ISNULL(@IdAgent, '') != ''
+					)
+				OR AccountHierarchy = @AccountHierarchy
+				)
+			AND IdAgent = ISNULL(@IdAgent, '')
 			AND Convert(DATE, DateAdded) <> Convert(DATE, getdate())
 	END
 	ELSE
@@ -103,13 +122,18 @@ BEGIN
 		FROM Cache_SalesPipelineInfo
 		WHERE IdWebsite = @IdWebsite
 			AND IdAccountGroup = @IdAccountGroup
-			AND IdAccount = @IdAccount
+			AND (
+				(
+					IdAccount = @IdAccount
+					AND ISNULL(@IdAgent, '') != ''
+					)
+				OR AccountHierarchy = @AccountHierarchy
+				)
 			AND IdAgent = ISNULL(@IdAgent, '')
 			AND StartDate = @StartDate
 			AND EndDate = @EndDate
 			AND Convert(DATE, DateAdded) = Convert(DATE, GetDate())
 END
-
 GO
 
 GRANT EXEC

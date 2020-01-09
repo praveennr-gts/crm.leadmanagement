@@ -198,8 +198,6 @@
     <Compile Include="Contacts\Searchers\IAgentsWithMatchingResidentialBuyersSearcher.cs" />
     <Compile Include="Contacts\Searchers\IMatchingRentersSearcher.cs" />
     <Compile Include="Contacts\Searchers\IAgentsWithMatchingRentersSearcher.cs" />
-    <Compile Include="Contacts\ILeadSuggestBL.cs" />
-    <Compile Include="Contacts\LeadSuggestBL.cs" />
     <Compile Include="Contacts\Mappers\ContactESInfoToContactInfoMapperProfile.cs" />
     <Compile Include="Contacts\Mappers\ContactInfoToContactESInfoMapperProfile.cs" />
     <Compile Include="Contacts\Mappers\LeadSuggestMapperProfile.cs" />

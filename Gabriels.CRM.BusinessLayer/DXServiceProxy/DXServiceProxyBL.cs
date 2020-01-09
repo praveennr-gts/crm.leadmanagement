@@ -29,7 +29,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 		public async Task<IEnumerable<LocationSuggestResult>> GetRegionsByNameWithCountAsync(string term, string channel, List<int> regionLevels, IEnumerable<string> recordType = null, int maxResults = 50)
 		{
 			var currentUser = _applicationUserProvider.GetApplicationUser();
-			var idWebsite = currentUser.Website.IdWebsite;
+			var idWebsite = currentUser.Website.ClientIdWebsite;
 			var levels = regionLevels.Select(Convert.ToByte).ToArray();
 
 			var connectionInfo = await _endecaConfigurationProvider.GetConnectionInfoAsync(idWebsite, PipelineType.ActiveListings);
@@ -114,7 +114,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 				{
 					IdAccountGroup = Convert.ToUInt16(currentUser.IdAccountGroup),
 					IdLanguage = 1,
-					IdWebsite = Convert.ToUInt16(currentUser.Website.IdWebsite),
+					IdWebsite = Convert.ToUInt16(currentUser.Website.ClientIdWebsite),
 				}
 			};
 
@@ -183,7 +183,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 				{
 					IdAccountGroup = Convert.ToUInt16(currentUser.IdAccountGroup),
 					IdLanguage = 1,
-					IdWebsite = Convert.ToUInt16(currentUser.Website.IdWebsite),
+					IdWebsite = Convert.ToUInt16(currentUser.Website.ClientIdWebsite),
 				}
 			};
 
@@ -236,7 +236,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			{
 				IdAccountGroup = Convert.ToUInt16(currentUser.IdAccountGroup),
 				IdLanguage = 1,
-				IdWebsite = Convert.ToUInt16(currentUser.Website.IdWebsite),
+				IdWebsite = Convert.ToUInt16(currentUser.Website.ClientIdWebsite),
 				PortNumber = port
 			};
 		}

@@ -170,7 +170,8 @@
     <Compile Include="MassEmail\MassEmailStatsInfo.cs" />
     <Compile Include="PropertyWebsite\PropertyWebsiteDataInfo.cs" />
     <Compile Include="PropertyWebsite\PropertyWebsiteThemeInfo.cs" />
-    <Compile Include="RecordES\Agent\Abstract\IRawAgent.cs" />
+    <Compile Include="RecordES\Agent\Abstract\IAgentESInfo.cs" />
+    <Compile Include="RecordES\Agent\AgentESInfo.cs" />
     <Compile Include="RecordES\Agent\AgentTypeKeys.cs" />
     <Compile Include="RecordES\Agent\Elements\Advertiser.cs" />
     <Compile Include="RecordES\Agent\Elements\AgentContact.cs" />
@@ -186,7 +187,6 @@
     <Compile Include="RecordES\Agent\Elements\PriceRange.cs" />
     <Compile Include="RecordES\Agent\Elements\Team.cs" />
     <Compile Include="RecordES\Agent\Elements\Video.cs" />
-    <Compile Include="RecordES\Agent\RawAgent.cs" />
     <Compile Include="RecordES\Base\AgentBroker\Abstract\IRawAgentBrokerRecord.cs" />
     <Compile Include="RecordES\Base\AgentBroker\Elements\Abstract\AgentBrokerContactBase.cs" />
     <Compile Include="RecordES\Base\AgentBroker\Elements\Abstract\AgentBrokerDescriptionBase.cs" />

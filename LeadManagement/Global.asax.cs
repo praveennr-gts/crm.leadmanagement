@@ -1,18 +1,17 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.IdentityModel.Services;
-using System.Security.Cryptography;
-using System.Web;
-using Autofac;
+﻿using Autofac;
 using Autofac.Integration.Web;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.ModuleContainer;
+using LeadManagement;
 using log4net;
 using log4net.Config;
-using LeadManagement;
+using System;
+using System.Collections.Generic;
+using System.IdentityModel.Services;
 using System.Net;
+using System.Security.Cryptography;
+using System.Web;
 
 // ReSharper disable once CheckNamespace
 namespace Gabriels.CRM.LeadManagement
@@ -23,10 +22,13 @@ namespace Gabriels.CRM.LeadManagement
 		{
 			// set log4net variables
 			GlobalContext.Properties["CRM_LogPath"] = Server.MapPath("~");
-			XmlConfigurator.Configure();
+			XmlConfigurator.ConfigureAndWatch(new System.IO.FileInfo(Server.MapPath("~") + "log4net.config"));
 
 			// define connection string
 			DbHelperSQL.ConnectionString = BaseConfiguration.CRMConnectionString;
+
+			//
+			EndecaUtility.AccountHierarchyRoot = BaseConfiguration.AccountHierarchyRoot;
 
 			// set resource version
 			var version = LeadManagementHelper.GetEnvironmentVariable("ApplicationResourceVersion");
@@ -98,14 +100,11 @@ namespace Gabriels.CRM.LeadManagement
 		void Session_End(object sender, EventArgs e)
 		{
 			// Code that runs when a session ends. 
-			// Note: The Session_End event is raised only when the sessionstate mode
+			// Note: The Session_End event is raised only when the session state mode
 			// is set to InProc in the Web.config file. If session mode is set to StateServer 
 			// or SQLServer, the event is not raised.
 		}
 
-		public IContainerProvider ContainerProvider
-		{
-			get { return Container.ContainerProvider; }
-		}
+		public IContainerProvider ContainerProvider => Container.ContainerProvider;
 	}
 }

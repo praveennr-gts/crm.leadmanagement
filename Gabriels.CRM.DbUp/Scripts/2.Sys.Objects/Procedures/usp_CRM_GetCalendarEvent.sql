@@ -8,8 +8,7 @@ IF OBJECT_ID('usp_CRM_GetCalendarEvent') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetCalendarEvent
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_GetCalendarEvent] 
-	@IdAccountGroup INT
+CREATE PROCEDURE [dbo].[usp_CRM_GetCalendarEvent] @IdAccountGroup INT
 	,@IdAccount INT
 	,@IdAgent NVARCHAR(50) = NULL
 	,@IdListing NVARCHAR(100) = NULL
@@ -18,8 +17,8 @@ CREATE PROCEDURE [dbo].[usp_CRM_GetCalendarEvent]
 	,@LastSyncTimeStamp DATETIME = NULL
 AS
 BEGIN
-	DECLARE @AccountHierarchy NVARCHAR(200),
-	@PrimaryAccount INT
+	DECLARE @AccountHierarchy NVARCHAR(200)
+		,@PrimaryAccount INT
 
 	IF @IdAppUser IS NOT NULL
 		SELECT @IdAccountGroup = IdAccountGroup
@@ -82,6 +81,7 @@ BEGIN
 									IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
 									OR IdAccount = 0
 									OR a.AccountHierarchy LIKE @AccountHierarchy + '%'
+									OR @AccountHierarchy LIKE a.AccountHierarchy + '%'
 									)
 								AND dbo.udf_IsUserAuthorized(IdAppUser, 'view-calendar-public-events') = 1
 							)
@@ -175,10 +175,12 @@ BEGIN
 					OR a.DateModified > @LastSyncTimeStamp
 					)
 				)
-			OR  c.IdAgent = @IdAgent
+			OR (
+				c.IdAgent = @IdAgent
+				AND C.IdAccountGroup = @IdAccountGroup
+				)
 			)
 END
-
 GO
 
 GRANT EXEC

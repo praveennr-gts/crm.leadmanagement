@@ -43,15 +43,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		private readonly IDXServiceProxyBL _dxServiceProxyBL;
 		private readonly IElasticSearchConfigurationProvider _elasticSearchConfigurationProvider;
 		private readonly IContactESInfoByContactInfoGetter _contactESInfoByContactInfoGetter;
-		private readonly ILeadSuggestResultGetter _leadSuggestResultGetter;
 		private readonly IContactValidatorBL _contactValidatorBL;
 		private readonly IAuthorizationManager _authorizationManager;
-
-		public ContactsBL(IApplicationUserProvider applicationUserProvider, ILeadSuggestResultGetter leadSuggestResultGetter)
-		{
-			_applicationUserProvider = applicationUserProvider;
-			_leadSuggestResultGetter = leadSuggestResultGetter;
-		}
 
 		public ContactsBL(IContactsDAL contactsDAL, ITimeZoneBL timeZoneBL, IApplicationUserProvider applicationUserProvider,
 			IConfigurationBL configurationBL, IListingSearchFilters listingSearchFilters, IListingsDAL listingsDAL, IDXServiceProxyBL dxServiceProxyBL)
@@ -1078,16 +1071,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 					_contactsDAL.AddLeadActivityAsync(user.IdAppUser, idContact, idLead, activityType, idAgent, comments, idRecord,
 						activityTypeQuestionAnswersInfo) > 0);
 			return status;
-		}
-
-		public async Task<IEnumerable<LeadSuggestResult>> GetLeadSuggestAsync(string searchTerm = null, int resultCount = 50)
-		{
-			var user = _applicationUserProvider.GetApplicationUser();
-
-			var results = await _leadSuggestResultGetter.GetAsync(user.AccountHierarchy, user.IdAgent, searchTerm, resultCount);
-
-			return Mapper.Map<IEnumerable<LeadSuggestResult>>(results);
-
 		}
 
 		public async Task<WidgetsStats> GetWidgetsStatsAsync(int idAppUser)

@@ -8,16 +8,33 @@ IF OBJECT_ID('usp_Report_GetLastestLeadCount') IS NOT NULL
 	DROP PROCEDURE usp_Report_GetLastestLeadCount
 GO
 
-CREATE PROCEDURE [dbo].[usp_Report_GetLastestLeadCount] @IdAccount INT = NULL
+CREATE PROCEDURE [dbo].[usp_Report_GetLastestLeadCount] @IdAppUserContext INT 
 	,@IdAgent NVARCHAR(50) = NULL
 	,@TimeUnit INT = 0
-	,-- 0 for DAY, 1 for Week, 2 for Month
-	@IdAccountGroup INT
+	-- 0 for DAY, 1 for Week, 2 for Month	
 	,@LeadSatusKey NVARCHAR(400) = NULL
 AS
 BEGIN
 	DECLARE @NumDataPoint INT
 		,@IdContactStatus INT = 0
+		,@IdAccountGroup INT
+		,@IdAccount INT
+		,@AccountHierarchy NVARCHAR(400)
+
+	SELECT @IdAccountGroup = IdAccountGroup FROM AppUser_Contexts WHERE IdAppUserContext = @IdAppUserContext
+
+	IF(ISNULL(@IdAgent,'')='')
+	SELECT @AccountHierarchy = A.AccountHierarchy
+		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(A.IdAccountGroup, A.IdAccount)				
+	FROM AppUser A WITH (NOLOCK)
+	INNER JOIN AppUser_Contexts AC WITH (NOLOCK) ON A.IdAppUser = AC.IdAppUser
+	WHERE AC.IdAppUserContext = @IdAppUserContext 
+
+	ELSE
+	SELECT @AccountHierarchy = A.AccountHierarchy
+		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(A.IdAccountGroup, A.IdAccount)
+	FROM AppUser A WITH (NOLOCK)
+	WHERE A.IdRecord = @IdAgent AND A.IdAccountGroup = @IdAccountGroup
 
 	SET @NumDataPoint = 10;
 
@@ -54,8 +71,9 @@ BEGIN
 				INNER JOIN dbo.Contact ct WITH (NOLOCK) ON a.idContact = ct.IdContact
 				WHERE IdAgent = ISNULL(@IdAgent, IdAgent)
 					AND (
-						IdAccount = @IdAccount
+						ct.IdAccount = @IdAccount
 						OR @IdAccount = 0
+						OR ct.AccountHierarchy LIKE @AccountHierarchy +'%'
 						)
 					AND IdAccountGroup = @IdAccountGroup
 					AND ((IdContactStatus=@IdContactStatus) OR (@IdContactStatus=0 AND IdContactStatus>@IdContactStatus))
@@ -104,6 +122,7 @@ BEGIN
 					AND (
 						IdAccount = @IdAccount
 						OR @IdAccount = 0
+						OR ct.AccountHierarchy LIKE @AccountHierarchy +'%'
 						)
 					AND IdAccountGroup = @IdAccountGroup
 					AND ((IdContactStatus=@IdContactStatus) OR (@IdContactStatus=0 AND IdContactStatus>@IdContactStatus))
@@ -152,12 +171,14 @@ BEGIN
 					AND (
 						IdAccount = @IdAccount
 						OR @IdAccount = 0
+						OR ct.AccountHierarchy LIKE @AccountHierarchy +'%'
 						)
 					AND IdAccountGroup = @IdAccountGroup
 					AND ((IdContactStatus=@IdContactStatus) OR (@IdContactStatus=0 AND IdContactStatus>@IdContactStatus))
 					AND DateCreated > DATEADD(MONTH, - (@NumDataPoint - 1), @FirstDayOfMonth)
 					AND ct.Active=1
 				) a
+
 			GROUP BY DateUnit
 			) b ON a.RefDate = b.ReportDate
 		ORDER BY YEAR(a.RefDate)

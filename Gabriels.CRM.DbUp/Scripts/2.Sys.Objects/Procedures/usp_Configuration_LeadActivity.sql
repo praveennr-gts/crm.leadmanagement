@@ -24,7 +24,7 @@ BEGIN
 
 
 		SET @SQL = 
-			'SELECT a.ActivityType,a.[Description],''Y'' AS AllowLogActivity'
+			'SELECT a.ActivityType,a.[Description],''Y'' AS AllowLogActivity,a.EnableStats'
 			SET @SQL = @SQL+CASE WHEN ISNULL( +@IdCategory, + '') <> '' THEN ',b.IdCategory,b.CategoryName' ELSE '' END
 			SET @SQL = @SQL+' FROM dbo.Configuration_LeadActivity a WITH (NOLOCK)'
 			SET @SQL = @SQL+CASE WHEN ISNULL( + @IdCategory, + '') <> '' THEN  'LEFT JOIN dbo.Configuration_ActivityTypeCategories b WITH (NOLOCK) ON a.IdCategory = b.IdCategory  WHERE IdWebsite ='  + @IdWebsite  ELSE '' END
@@ -38,6 +38,7 @@ BEGIN
 	EXECUTE SP_EXECUTESQL @SQL
 	
 END
+
 GO
 
 GRANT EXEC

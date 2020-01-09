@@ -218,7 +218,6 @@
     <Content Include="ajax\reports.aspx" />
     <Content Include="ajax\serviceproviders.aspx" />
     <Content Include="ajax\subscribe.aspx" />
-    <Content Include="ajax\utility.aspx" />
     <Content Include="ajax\widget.aspx" />
     <Content Include="OAuth\OAuth.aspx" />
     <Content Include="Billing\ajax\billing.aspx" />
@@ -281,10 +280,7 @@
     <Content Include="Billing\js\vendor\placeholder.js" />
     <Content Include="Impersonate.aspx" />
     <Content Include="Global.asax" />
-    <Content Include="ajax\user.aspx" />
     <Content Include="ajax\email.aspx" />
-    <Content Include="ajax\leads.aspx" />
-    <Content Include="ajax\listings.aspx" />
     <Content Include="Scripts\jquery.signalR-2.2.2.js" />
     <Content Include="Scripts\jquery.signalR-2.2.2.min.js" />
     <Content Include="sso\auth.aspx" />
@@ -331,6 +327,9 @@
     </Compile>
     <Compile Include="ajax\help\ConfluenceHelpHandler.ashx.cs">
       <DependentUpon>ConfluenceHelpHandler.ashx</DependentUpon>
+    </Compile>
+    <Compile Include="ajax\LeadsHandler.ashx.cs">
+      <DependentUpon>LeadsHandler.ashx</DependentUpon>
     </Compile>
     <Compile Include="ajax\ListingDocumentsHandler.ashx.cs">
       <DependentUpon>ListingDocumentsHandler.ashx</DependentUpon>
@@ -389,9 +388,8 @@
       <DependentUpon>subscribe.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
-    <Compile Include="ajax\utility.aspx.cs">
-      <DependentUpon>utility.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
+    <Compile Include="ajax\UtilityHandler.ashx.cs">
+      <DependentUpon>UtilityHandler.ashx</DependentUpon>
     </Compile>
     <Compile Include="ajax\widget.aspx.cs">
       <DependentUpon>widget.aspx</DependentUpon>
@@ -478,7 +476,6 @@
     <Compile Include="InternalClasses\MassEmail.cs" />
     <Compile Include="InternalClasses\MessageCenterController.cs" />
     <Compile Include="InternalClasses\MessageQueueItem.cs" />
-    <Compile Include="InternalClasses\MyPortfolioUser.cs" />
     <Compile Include="InternalClasses\NotificationController.cs" />
     <Compile Include="InternalClasses\PrintController.cs" />
     <Compile Include="InternalClasses\PropertyWebsite.cs" />
@@ -504,20 +501,8 @@
     <Compile Include="InternalClasses\ContactListing.cs" />
     <Compile Include="InternalClasses\LatestLeadMessage.cs" />
     <Compile Include="Enums\Enums.cs" />
-    <Compile Include="ajax\user.aspx.cs">
-      <DependentUpon>user.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
     <Compile Include="ajax\email.aspx.cs">
       <DependentUpon>email.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="ajax\leads.aspx.cs">
-      <DependentUpon>leads.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="ajax\listings.aspx.cs">
-      <DependentUpon>listings.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="InternalClasses\ActionParameters.cs" />
@@ -594,6 +579,8 @@
     <Content Include="ajax\ListingDocumentsHandler.ashx" />
     <Content Include="ajax\StatsHandler.ashx" />
     <Content Include="ajax\AuthenticationHandler.ashx" />
+    <Content Include="ajax\LeadsHandler.ashx" />
+    <Content Include="ajax\UtilityHandler.ashx" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.eot" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.ttf" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.woff" />
@@ -610,6 +597,7 @@
     <None Include="Billing\fonts\icons\foundation-icons.ttf" />
     <None Include="Billing\fonts\icons\foundation-icons.woff" />
     <Content Include="packages.config" />
+    <Content Include="log4net.config" />
     <None Include="Properties\PublishProfiles\Local Export.pubxml" />
     <None Include="Properties\PublishProfiles\Local File System.pubxml" />
     <Content Include="ServiceProxy.ashx" />

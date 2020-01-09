@@ -281,13 +281,13 @@ namespace Gabriels.CRM.LeadManagement
 			long totalRecords = 0;
 			try
 			{
-				IEnumerable<Dictionary<string, string>> eneResult = EndecaUtility.GetListingsByMarketStatusAndAddress(website.IdWebsite, currentUser.AccountHierarchy, (int)currentUser.ListingsQueryAccountFilterType, currentUser.IdAgent, marketStatuses, addressDisplay, count, pipelineType, out totalRecords);
+				IEnumerable<Dictionary<string, string>> eneResult = EndecaUtility.GetListingsByMarketStatusAndAddress(website.ClientIdWebsite, currentUser.AccountHierarchy, (int)currentUser.ListingsQueryAccountFilterType, currentUser.IdAgent, marketStatuses, addressDisplay, count, pipelineType, out totalRecords);
 				listings.AddRange(eneResult.Select(ENERecord => new Listing(ENERecord, website, pipelineType: pipelineType)));
 			}
 			catch (Exception ex)
 			{
 				ExceptionLogger.LogException(
-					new CRMException(string.Format("ListingController GetListingsByMarketStatusAndAddress {0}", website.IdWebsite.ToString()), ex));
+					new CRMException(string.Format("ListingController GetListingsByMarketStatusAndAddress {0}", website.ClientIdWebsite.ToString()), ex));
 			}
 
 			return new KeyValuePair<long, List<Listing>>(totalRecords, listings);
@@ -619,28 +619,37 @@ namespace Gabriels.CRM.LeadManagement
 			return result;
 		}
 
-		public static string GetListingRawDataById(string IdListing)
+		public static string GetListingRawDataById(string idListing)
 		{
-			if (String.IsNullOrEmpty(IdListing))
+			if (string.IsNullOrEmpty(idListing))
 			{
 				return "{\"Status\":false,\"Data\":null,\"Message\":\"Error\"}";
 			}
+
 			try
 			{
-				IdListing = IdListing.Split(new string[] { "-l-" }, StringSplitOptions.None)[1].ToUpper();
-				SqlParameter[] parameters = new SqlParameter[]
-											{
-												new SqlParameter("@IdListing", IdListing )
-											};
-				DataSet listingRawData = DbHelperSQL.RunProcedure("usp_Listings_GetRawXMLDataById", parameters, "listingrawxml");
-				if (listingRawData != null && listingRawData.Tables.Count > 0 && listingRawData.Tables[0].Rows.Count > 0)
+				idListing = idListing.Split(new string[] {"-l-"}, StringSplitOptions.None)[1].ToUpper();
+				var parameters = new SqlParameter[]
+				{
+					new SqlParameter("@IdListing", idListing)
+				};
+				var listingRawData = DbHelperSQL.RunProcedure("usp_Listings_GetRawXMLDataById", parameters, "listingrawxml");
+				if (listingRawData != null && listingRawData.Tables.Count > 0 &&
+					listingRawData.Tables[0].Rows.Count > 0)
 				{
 					var timezoneBL = Container.Resolve<ITimeZoneBL>();
-					string date = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(listingRawData.Tables[0].Rows[0]["DateAvailable"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "dddd, MMMM dd, yyyy") ?? String.Empty;
-					string xml = "<Data>" + Convert.ToString(listingRawData.Tables[0].Rows[0]["RawData"]) +
-								 Convert.ToString(listingRawData.Tables[0].Rows[0]["Sellers"]) +
-								 "<DateAvailable>" + date + "</DateAvailable>" + "</Data>";
-					string rawData = SerilizeXmlNode(xml);
+					var date = timezoneBL.ConvertDateTimeToString(
+									timezoneBL.ConvertToLocalDateTime(
+										listingRawData.Tables[0].Rows[0]["DateAvailable"],
+										AuthenticationManager.CurrentUser.UTCOffsetMinutes),
+									"dddd, MMMM dd, yyyy")
+								?? string.Empty;
+					var xml = "<Data>" +
+							Convert.ToString(listingRawData.Tables[0].Rows[0]["RawData"]) +
+							Convert.ToString(listingRawData.Tables[0].Rows[0]["Sellers"]) +
+							"<DateAvailable>" + date + "</DateAvailable>" +
+							"</Data>";
+					var rawData = SerializeXmlNode(xml);
 					return rawData;
 					//return JsonConvert.SerializeXmlNode(doc);
 				}
@@ -648,28 +657,33 @@ namespace Gabriels.CRM.LeadManagement
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogException(new CRMException(String.Format("CRM GetListingRawDataById IdListing[ {0} ] Error ", IdListing), ex));
-
+				ExceptionLogger.LogException(new CRMException(
+					$"CRM GetListingRawDataById IdListing[ {idListing} ] Error ", ex));
 			}
+
 			return "{\"Status\":false,\"Data\":null,\"Message\":\"Error\"}";
 		}
 
-		private static string SerilizeXmlNode(string Xml)
+		private static string SerializeXmlNode(string xml)
 		{
-
-			XDocument d = XDocument.Parse(Xml);
+			
+			var d = XDocument.Parse(xml);
 			foreach (var des in d.Descendants())
+			{
 				des.RemoveAttributes();
-			XmlDocument doc = new XmlDocument();
+			}
+
+			var doc = new XmlDocument();
 			using (var xmlReader = d.CreateReader())
 			{
 				doc.Load(xmlReader);
 			}
-			return JsonConvert.SerializeXmlNode(doc);
 
+			return JsonConvert.SerializeXmlNode(doc);
+			
 		}
 
-						
+		
 			   
 		public static bool UpdateListingNote(int IdNote, string Note, string IdAgent)
 		{
