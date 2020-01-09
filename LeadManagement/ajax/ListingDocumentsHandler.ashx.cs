@@ -42,11 +42,9 @@ namespace LeadManagement.ajax
                 {
                     var idListing = ActionParameters.GetString("idlisting");
                     var listingDocuments = ListingDocumentController.GetListingDocuments(idListing);
-
                     return new ProcessActionResult
                     {
-                        Status = true,
-                        Data = new {listingDocuments = listingDocuments.ToArray()}
+                        Status = true, Data = new {listingDocuments = listingDocuments.ToArray()}
                     };
                 }
 
@@ -56,22 +54,18 @@ namespace LeadManagement.ajax
                     {
                         var idListing = ActionParameters.GetString("idlisting");
                         var idEmailTemplate = ActionParameters.GetInt("idEmailTemplate");
-
                         await ListingsBL.DeleteListingEmailTemplateByIdListingAndIdEmailTemplateAsync(
                             idListing, idEmailTemplate);
-
                         return new ProcessActionResult
                         {
-                            Status = true,
-                            Message = "Success deleting listing document"
+                            Status = true, Message = "Success deleting listing document"
                         };
                     }
                     else
                     {
                         return new ProcessActionResult
                         {
-                            Status = false,
-                            Message = "Error deleting listing document"
+                            Status = false, Message = "Error deleting listing document"
                         };
                     }
                 }
@@ -85,7 +79,6 @@ namespace LeadManagement.ajax
                         ActionParameters.GetString("DocumentName"),
                         ActionParameters.GetString("DocumentContent"),
                         ActionParameters.GetString("DocumentMetaData"));
-
                     return new ProcessActionResult
                     {
                         Status = status,
@@ -213,10 +206,8 @@ namespace LeadManagement.ajax
                     if (!string.IsNullOrEmpty(ActionParameters.GetString("pdfUrl")))
                     {
                         var currentUser = Gabriels.CRM.LeadManagement.AuthenticationManager.CurrentUser;
-
                         var serviceProvider = await XpressDocsServiceProviderBL.GetServiceProviderByIdWebsiteAsync(
                             currentUser.Website.IdWebsite);
-
                         DynamicDataProviderFactory.SessionDataProvider.PdfUrl = ActionParameters.GetString("pdfUrl");
                         DynamicDataProviderFactory.SessionDataProvider.ProductId =
                             ActionParameters.GetString("productid");

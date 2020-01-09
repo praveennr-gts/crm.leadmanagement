@@ -112,7 +112,45 @@ namespace LeadManagement.ajax
 					new Tuple<Type, string>(typeof(ContactsHandler), ContactsHandler.DeleteContacts),
 					new List<string> {PermissionKey.DeleteContact}
 				},
-				
+
+				//Listings
+				{
+					new Tuple<Type, string>(typeof(ListingsHandler), ListingsHandler.ViewMyListings),
+					new List<string> {PermissionKey.ViewMylisting}
+				},
+				{
+					new Tuple<Type, string>(typeof(ListingsHandler), ListingsHandler.GetListingByMlsId),
+					new List<string> {PermissionKey.ViewMlsListing}
+				},
+				{
+					new Tuple<Type, string>(typeof(ListingsHandler), ListingsHandler.AddPocketListing),
+					new List<string> {PermissionKey.AddEditPocketListing}
+				},
+				{
+					new Tuple<Type, string>(typeof(ListingsHandler), ListingsHandler.UpdatePocketListing),
+					new List<string> {PermissionKey.AddEditPocketListing}
+				},
+				{
+					new Tuple<Type, string>(typeof(ListingsHandler), ListingsHandler.EnhanceListing),
+					new List<string> {PermissionKey.AddListingEnhancement}
+				},
+				{
+					new Tuple<Type, string>(typeof(ListingsHandler), ListingsHandler.AddShowing),
+					new List<string> {PermissionKey.ScheduleShowings}
+				},
+				{
+					new Tuple<Type, string>(typeof(ListingsHandler), ListingsHandler.ViewCompanyListings),
+					new List<string> {PermissionKey.ViewCompanyListing}
+				},
+				{
+					new Tuple<Type, string>(typeof(ListingsHandler), ListingsHandler.ViewSoldListings),
+					new List<string> {PermissionKey.ViewSoldListings}
+				},
+				{
+					new Tuple<Type, string>(typeof(ListingsHandler), ListingsHandler.GetPropertyWebsite),
+					new List<string> {PermissionKey.ViewPropertyWebsite}
+				},
+
 				//Leads
 				{
 					new Tuple<Type, string>(typeof(LeadsHandler), LeadsHandler.GetCustomerInfo),
@@ -145,10 +183,6 @@ namespace LeadManagement.ajax
 				{
 					new Tuple<Type, string>(typeof(LeadsHandler), LeadsHandler.UpdateLeadRouting),
 					new List<string> {PermissionKey.RouteLead}
-				},
-				{
-					new Tuple<Type, string>(typeof(LeadsHandler), LeadsHandler.ViewAllPortfolioUsers),
-					new List<string> {PermissionKey.ViewMyPortfolioUsers}
 				},
 				{
 					new Tuple<Type, string>(typeof(LeadsHandler), LeadsHandler.RequestFloorDuty),
@@ -185,6 +219,28 @@ namespace LeadManagement.ajax
 				{
 					new Tuple<Type, string>(typeof(TemplatesHandler), TemplatesHandler.DeleteTemplate),
 					new List<string> {PermissionKey.DeleteTemplate}
+				},
+
+				//Settings Users
+				{
+					new Tuple<Type, string>(typeof(UserHandler), UserHandler.CreateTeam),
+					new List<string> {PermissionKey.AddEditTeams}
+				},
+				{
+					new Tuple<Type, string>(typeof(UserHandler), UserHandler.UpdateTeam),
+					new List<string> {PermissionKey.AddEditTeams}
+				},
+				{
+					new Tuple<Type, string>(typeof(UserHandler), UserHandler.DeleteTeam),
+					new List<string> {PermissionKey.DeleteTeam}
+				},
+				{
+					new Tuple<Type, string>(typeof(UserHandler), UserHandler.GetTeams),
+					new List<string> {PermissionKey.ViewTeams}
+				},
+				{
+					new Tuple<Type, string>(typeof(UserHandler), UserHandler.GetTeamAgentsByTeamId),
+					new List<string> {PermissionKey.ViewTeamUsers}
 				},
 			};
 

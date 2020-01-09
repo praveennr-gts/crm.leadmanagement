@@ -1314,26 +1314,6 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 		}
 
 		[Test]
-		public async Task Test_GetLeadSuggestAsync()
-		{
-			//Arrange
-			var applicationUserProvider = new Mock<IApplicationUserProvider>();
-			var leadSuggestResultGetter = new Mock<ILeadSuggestResultGetter>();
-
-			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
-				.Returns(new ApplicationUser { Website = new Website() });
-
-			var leadSuggestBL = new LeadSuggestBL(applicationUserProvider.Object, leadSuggestResultGetter.Object);
-
-			//Act
-			var result = await leadSuggestBL.GetLeadSuggestAsync(It.IsAny<string>(), It.IsAny<int>());
-
-			//Assert
-			Assert.IsNotNull(result);
-
-		}
-
-		[Test]
 		public async Task Test_MatchingRentersByAgentSearcher_GetAsync()
 		{
 			//Arrange

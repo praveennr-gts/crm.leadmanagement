@@ -433,6 +433,7 @@ namespace Gabriels.CRM.LeadManagement
 		#endregion
 
 		#region LeadRouting
+		
 		public static List<FloorDuty> GetFloorDutySchedule(string StartDate = null, string EndDate = null)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
@@ -464,6 +465,7 @@ namespace Gabriels.CRM.LeadManagement
 			return result;
 
 		}
+		
 		public static List<KeyValuePair<int, string>> GetLeadRoutingType()
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
@@ -492,6 +494,7 @@ namespace Gabriels.CRM.LeadManagement
 
 			return lrTypes;
 		}
+		
 		public static LeadRouting GetLeadRouting()
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
@@ -530,6 +533,7 @@ namespace Gabriels.CRM.LeadManagement
 			string AuthenticationToken = currentUser.Token;
 			return UpdateLeadRoutingConfiguration(true, 2, UserId, DateTime.Now, AuthenticationToken);
 		}
+		
 		public static bool UpdateLeadRouting(bool Active,
 											int RoutingMode,
 											string RoutingAgentList,
@@ -542,6 +546,7 @@ namespace Gabriels.CRM.LeadManagement
 			int IdAccountGroup = currentUser.IdAccountGroup;
 			return UpdateLeadRoutingConfiguration(Active, RoutingMode, RoutingAgentList, DateTimeModified, AuthenticationToken);
 		}
+		
 		private static bool UpdateLeadRoutingConfiguration(bool Active,
 											int RoutingMode,
 											string RoutingAgentList,
@@ -630,6 +635,7 @@ namespace Gabriels.CRM.LeadManagement
 			}
 			return false;
 		}
+
 		public static bool DeleteLead(int IdLead, int IdContact, bool MarkAsSpam = false)
 		{
 			SqlParameter[] parameters = new SqlParameter[]
@@ -676,6 +682,9 @@ namespace Gabriels.CRM.LeadManagement
 			return false;
 
 		}
+
+		// This method is not used anywhere else. It can be removed after confirmation.
+		[Obsolete]
 		public static List<SavedEntry> GetSavedEntries(EntryType Type, int IdUser, Website Website)
 		{
 			List<SavedEntry> entries = new List<SavedEntry>();
@@ -697,6 +706,9 @@ namespace Gabriels.CRM.LeadManagement
 			}
 			return entries;
 		}
+
+		// This method is not used anywhere else. It can be removed after confirmation.
+		[Obsolete]
 		public static List<Activity> GetLeadActivities(int IdLead)
 		{
 			List<Activity> activities = new List<Activity>();
@@ -720,6 +732,8 @@ namespace Gabriels.CRM.LeadManagement
 			return activities;
 		}
 
+		// This method is not used anywhere else. It can be removed after confirmation.
+		[Obsolete]
 		public static List<ContactListing> GetContactListings(int IdLead, Website Website)
 		{
 			List<ContactListing> contactListings = new List<ContactListing>();
@@ -746,41 +760,6 @@ namespace Gabriels.CRM.LeadManagement
 			return contactListings;
 		}
 
-		public static List<MyPortfolioUser> GetPortfolioUsers()
-		{
-			var currentUser = AuthenticationManager.CurrentUser;
-			if (!AuthorizationManager.IsUserAuthorized(PermissionKey.ViewMyPortfolioUsers))
-				return new List<MyPortfolioUser>();
-
-			int IdAppUser = currentUser.IdAppUser;
-			int IdAccount = currentUser.IdAccount;
-			int IdAccountGroup = currentUser.IdAccountGroup;
-			int IdWebsite = currentUser.Website.IdWebsite;
-			string WebsiteUrl = currentUser.Website.WebsiteUrl;
-			List<MyPortfolioUser> users = new List<MyPortfolioUser>();
-
-			//TODO: procedure for getting registered users
-			SqlParameter[] parameters = new SqlParameter[]
-										{
-											new SqlParameter("@IdWebsite", IdWebsite),
-											new SqlParameter("@IdAccount", IdAccount),
-											new SqlParameter("@IdAccountGroup", IdAccountGroup)
-										};
-			try
-			{
-				DataSet websiteUsers = DbHelperSQL.RunProcedure("usp_CRM_GetMyPortfolioUsers", parameters, "Users");
-				if (websiteUsers != null)
-				{
-					users.AddRange(from DataRow record in websiteUsers.Tables[0].Rows select new MyPortfolioUser(record));
-
-				}
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(new CRMException(String.Format("Getting MyPortfolio users for IdWebsite:{0}; Url:{1}", IdWebsite.ToString(), WebsiteUrl), ex));
-			}
-			return users;
-		}
 		public static Tuple<int, int> ConvertPortfolioUserToLead(int IdUser)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
@@ -840,6 +819,9 @@ namespace Gabriels.CRM.LeadManagement
 
 			return false;
 		}
+
+		// This method is not used anywhere else. It can be removed after confirmation.
+		[Obsolete]
 		public static int CreateOpenHouseLead(Website Website,
 			 int IdAccount,
 			 int IdAccountGroup,
