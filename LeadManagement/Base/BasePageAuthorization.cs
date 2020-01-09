@@ -28,13 +28,7 @@ namespace Gabriels.CRM.LeadManagement
 			//Projects
 			{ new Tuple<Type, PageAction>(typeof(CalendarHandler), PageAction.AddAssistantAvailability), new List<string> {PermissionKey.AddEditAvailability} },
 			{ new Tuple<Type, PageAction>(typeof(CalendarHandler), PageAction.UpdateAssistantAvailability), new List<string> {PermissionKey.AddEditAvailability} },
-
-			//Settings Users
-			{ new Tuple<Type, PageAction>(typeof(User), PageAction.CreateTeam), new List<string> { PermissionKey.AddEditTeams} },
-			{ new Tuple<Type, PageAction>(typeof(User), PageAction.UpdateTeam), new List<string> { PermissionKey.AddEditTeams} },
-			{ new Tuple<Type, PageAction>(typeof(User), PageAction.DeleteTeam), new List<string> { PermissionKey.DeleteTeam} },
-			{ new Tuple<Type, PageAction>(typeof(User), PageAction.GetTeams), new List<string> { PermissionKey.ViewTeams} },
-			{ new Tuple<Type, PageAction>(typeof(User), PageAction.GetTeamAgentsByTeamId), new List<string> { PermissionKey.ViewTeamUsers } },
+			
 			{ new Tuple<Type, PageAction>(typeof(Widget), PageAction.ViewAll), new List<string> { PermissionKey.ViewWidgets} },
 			{ new Tuple<Type, PageAction>(typeof(Widget), PageAction.UpdateWidget), new List<string> { PermissionKey.EditWidgets} },
 
