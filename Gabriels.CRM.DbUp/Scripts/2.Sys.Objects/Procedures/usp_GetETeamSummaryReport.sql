@@ -81,7 +81,7 @@ BEGIN
 	SELECT DISTINCT a.Idcontact
 		,b.IdLead
 		,a.NAME
-		,b.Referral AS 'Referral Value'
+		,ISNULL(b.Referral, de.ReferralRate) AS 'Referral Value'
 		,f.NAME AS 'ContactType'
 	INTO #TotalReferrals
 	FROM Contact a WITH (NOLOCK)

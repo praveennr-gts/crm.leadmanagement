@@ -17,15 +17,11 @@ BEGIN
 	DECLARE @IdWebsite INT = dbo.udf_GetIdWebsiteByIdDripEmail(@IdDripEmail)
 	DECLARE @IdClient INT = dbo.udf_GetRedisPrefixByIdWebsite(@IdWebsite)
 	DECLARE @ScheduledDateTime DATETIME;
-
-	SELECT @ScheduledDateTime = ScheduledDateTime
-	FROM Queue_DripEmail
-	WHERE IdDripEmail = @IdDripEmail
-
 	DECLARE @ProcessStatus INT;
 
-	SELECT @ProcessStatus = ProcessStatus
-	FROM Queue_DripEmail
+	SELECT @ScheduledDateTime = ScheduledDateTime,
+	@ProcessStatus = ProcessStatus
+	FROM Queue_DripEmail WITH(NOLOCK)
 	WHERE IdDripEmail = @IdDripEmail
 
 	DECLARE @EmailServiceUrl VARCHAR(50) = dbo.udf_CRM_GetEnvironmentVariable('EmailServiceUrl');
@@ -35,12 +31,12 @@ BEGIN
 		IF (
 				@ProcessStatus = (
 					SELECT IdEmailProcessStatus
-					FROM Configuration_EmailProcessStatus
+					FROM Configuration_EmailProcessStatus  WITH(NOLOCK)
 					WHERE [NAME] = 'ReadyToProcess'
 					)
 				OR @ProcessStatus = (
 					SELECT IdEmailProcessStatus
-					FROM Configuration_EmailProcessStatus
+					FROM Configuration_EmailProcessStatus  WITH(NOLOCK)
 					WHERE [NAME] = 'Scheduled'
 					)
 				)
@@ -78,8 +74,9 @@ BEGIN
 		PRINT ERROR_MESSAGE()
 	END CATCH
 END
+
 GO
 
 GRANT EXEC
-	ON [dbo].[usp_CRM_Redis_AddDripEmail]
+	ON [dbo].usp_CRM_Redis_AddDripEmail
 	TO [crm]

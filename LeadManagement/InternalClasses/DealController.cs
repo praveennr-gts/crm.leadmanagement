@@ -27,8 +27,9 @@ namespace Gabriels.CRM.LeadManagement
 							int IdDealSide,
 							int IdAgentBuy,
 							string IdAgentList,
-
-							int? IdDealType
+							int? IdDealType,
+							double? ReferralAmount,
+							decimal? ReferralRate
 							)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
@@ -60,7 +61,9 @@ namespace Gabriels.CRM.LeadManagement
 													new SqlParameter("@IdAgentBuy ", IdAgentBuy),
 													new SqlParameter("@IdAgentList", IdAgentList),
 													new SqlParameter("@CreatedBy", IdUser),
-													new SqlParameter("@IdDealType", IdDealType)
+													new SqlParameter("@IdDealType", IdDealType),
+													new SqlParameter("@ReferralAmount", ReferralAmount),
+													new SqlParameter("@ReferralRate", ReferralRate)
 												};
 
 				rowsAffected = 0;
@@ -92,7 +95,9 @@ namespace Gabriels.CRM.LeadManagement
 							double? CommissionBuy,
 							double? CommissionList,
 							int? IdDealType,
-							string PaidDate
+							string PaidDate,
+							double? ReferralAmount,
+							decimal? ReferralRate
 							)
 		{
 
@@ -135,7 +140,9 @@ namespace Gabriels.CRM.LeadManagement
 												new SqlParameter("@IdAgentList", IdAgentList),
 												new SqlParameter("@CommissionBuy", CommissionBuy),
 												new SqlParameter("@CommissionList", CommissionList),
-												new SqlParameter("@PaidDate", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(PaidDate), currentUser.UTCOffsetMinutes))
+												new SqlParameter("@PaidDate", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(PaidDate), currentUser.UTCOffsetMinutes)),
+												new SqlParameter("@ReferralAmount", ReferralAmount),
+												new SqlParameter("@ReferralRate", ReferralRate)
 											};
 			try
 			{

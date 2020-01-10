@@ -70,6 +70,8 @@ BEGIN
 			,PaidDate = a.PaidDate
 			,IdContact = ISNULL(c.IdContact, 0)
 			,StartDate = a.StartDate
+			,ReferralAmount = a.ReferralAmount
+			,ReferralRate = ISNULL(a.ReferralRate,c.Referral)
 		FROM dbo.Deal a WITH (NOLOCK)
 		LEFT JOIN dbo.RecordLookup b WITH (NOLOCK) ON a.IdListing = b.IdRecord
 		LEFT JOIN dbo.Lead c WITH (NOLOCK) ON a.IdLead = c.IdLead
