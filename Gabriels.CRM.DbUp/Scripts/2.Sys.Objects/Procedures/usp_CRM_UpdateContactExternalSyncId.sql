@@ -17,23 +17,20 @@ BEGIN
 	--------------------------------------
 	-- Update Contact
 	--------------------------------------
-	IF(EXISTS(SELECT * FROM Contact_ExternalSync WHERE IdContact = @IdContact AND SyncProviderType = @SyncProviderType))
-	BEGIN
-		UPDATE dbo.Contact_ExternalSync
-		SET ExternalSyncId = ISNULL(@ExternalSyncId, ExternalSyncId)
-		WHERE IdContact = @IdContact
-			AND SyncProviderType = @SyncProviderType
-	END
-	ELSE 
-	BEGIN
+	UPDATE dbo.Contact_ExternalSync
+	SET ExternalSyncId = ISNULL(@ExternalSyncId, ExternalSyncId)
+	WHERE IdContact = @IdContact
+		AND SyncProviderType = @SyncProviderType
+
+	IF @@rowcount = 0
 		INSERT INTO Contact_ExternalSync (
 			Idcontact
 			,ExternalSyncId
-			,SyncProviderType)
+			,SyncProviderType
+			)
 		SELECT @IdContact
-				,ISNULL(@ExternalSyncId, '')
-				,@SyncProviderType
-	END
+			,ISNULL(@ExternalSyncId, '')
+			,@SyncProviderType
 END
 
 GO

@@ -69,7 +69,8 @@ namespace LeadManagement.ajax
 			}
 
 			var configurationFeatureDictionaryKey = new Tuple<Type, string>(GetType().BaseType, action);
-			if (PageActionsConfigurationFeatureDictionary.ContainsKey(configurationFeatureDictionaryKey) && !ConfigurationBL.IsConfigurationFeatureEnabled(PageActionsConfigurationFeatureDictionary[configurationFeatureDictionaryKey]))
+			if (PageActionsConfigurationFeatureDictionary.ContainsKey(configurationFeatureDictionaryKey) && 
+				!ConfigurationBL.IsConfigurationFeatureEnabled(PageActionsConfigurationFeatureDictionary[configurationFeatureDictionaryKey]))
 			{
 				HandleError((int)HttpStatusCode.InternalServerError, "Feature is not enabled");
 				return;

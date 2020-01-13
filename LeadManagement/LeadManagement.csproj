@@ -214,11 +214,9 @@
     <Content Include="ajax\notifications.aspx" />
     <Content Include="ajax\printorders.aspx" />
     <Content Include="ajax\processPayment.aspx" />
-    <Content Include="ajax\projects.aspx" />
     <Content Include="ajax\reports.aspx" />
     <Content Include="ajax\serviceproviders.aspx" />
     <Content Include="ajax\subscribe.aspx" />
-    <Content Include="ajax\utility.aspx" />
     <Content Include="ajax\widget.aspx" />
     <Content Include="OAuth\OAuth.aspx" />
     <Content Include="Billing\ajax\billing.aspx" />
@@ -338,6 +336,9 @@
     <Compile Include="ajax\ListingsHandler.ashx.cs">
       <DependentUpon>ListingsHandler.ashx</DependentUpon>
     </Compile>
+    <Compile Include="ajax\ProjectsHandler.ashx.cs">
+      <DependentUpon>ProjectsHandler.ashx</DependentUpon>
+    </Compile>
     <Compile Include="ajax\StatsHandler.ashx.cs">
       <DependentUpon>StatsHandler.ashx</DependentUpon>
     </Compile>
@@ -370,10 +371,6 @@
       <DependentUpon>processPayment.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
-    <Compile Include="ajax\projects.aspx.cs">
-      <DependentUpon>projects.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
     <Compile Include="ajax\reports.aspx.cs">
       <DependentUpon>reports.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -389,9 +386,8 @@
       <DependentUpon>subscribe.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
-    <Compile Include="ajax\utility.aspx.cs">
-      <DependentUpon>utility.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
+    <Compile Include="ajax\UtilityHandler.ashx.cs">
+      <DependentUpon>UtilityHandler.ashx</DependentUpon>
     </Compile>
     <Compile Include="ajax\widget.aspx.cs">
       <DependentUpon>widget.aspx</DependentUpon>
@@ -582,6 +578,8 @@
     <Content Include="ajax\StatsHandler.ashx" />
     <Content Include="ajax\AuthenticationHandler.ashx" />
     <Content Include="ajax\LeadsHandler.ashx" />
+    <Content Include="ajax\UtilityHandler.ashx" />
+    <Content Include="ajax\ProjectsHandler.ashx" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.eot" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.ttf" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.woff" />
