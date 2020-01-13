@@ -125,7 +125,7 @@ namespace Gabriels.CRM.DataAccessLayer.Templates
 				IsShared = isShared,
 				IdEmailTemplateGroup = idEmailTemplateGroup,
 				IdEmailTemplateType = idEmailTemplateType,
-				RecordsFrom = recordsFrom,
+				RecordsFrom = recordsFrom + 1,
 				RecordsTo = recordsTo
 			});
 

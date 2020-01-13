@@ -285,6 +285,8 @@
     </Compile>
     <Compile Include="Tags\AppUserTagsSearcher.cs" />
     <Compile Include="Tags\IAppUserTagsSearcher.cs" />
+    <Compile Include="Teams\ITeamsBL.cs" />
+    <Compile Include="Teams\TeamsBL.cs" />
     <Compile Include="Templates\TemplatesMapperProfile.cs" />
     <Compile Include="Templates\TemplatesBL.cs" />
     <Compile Include="Templates\ITemplatesBL.cs" />
