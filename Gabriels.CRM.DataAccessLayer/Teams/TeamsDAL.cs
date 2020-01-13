@@ -22,7 +22,7 @@ namespace Gabriels.CRM.DataAccessLayer.Teams
 			var result = await QueryMultipleAsync<dynamic, int>("usp_CRM_GetAgentTeams", new
 			{
 				IdAppUser = idAppUser,
-				RecordsFrom = recordsFrom,
+				RecordsFrom = recordsFrom + 1,
 				RecordsTo = recordsTo,
 				SearchTerm = searchTerm,
 				OrderBy = orderBy,
