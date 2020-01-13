@@ -1146,7 +1146,7 @@
             
             //serializing form
             
-            var initialized = <%=JSBillingItems %>;
+            var initialized = <%=JsBillingItems %>;
             
             $.each(initialized, function(ind, ele) {
                 var type = ele.FieldName.split('_')[0];
