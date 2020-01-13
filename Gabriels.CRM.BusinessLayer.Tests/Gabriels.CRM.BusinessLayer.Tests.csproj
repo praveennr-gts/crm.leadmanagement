@@ -164,6 +164,7 @@
     <Compile Include="MassEmail\MassEmailBLTest.cs" />
     <Compile Include="PropertyMarketingPackage\PropertyMarketingPackageBLTest.cs" />
     <Compile Include="Tags\Getters\AppUserTagsGetterTest.cs" />
+    <Compile Include="Teams\TeamsBLTest.cs" />
     <Compile Include="Templates\TemplatesBLTest.cs" />
     <Compile Include="ListingSearchFilters\ListingSearchFiltersBLTest.cs" />
     <Compile Include="Listings\ListingsBLTest.cs" />

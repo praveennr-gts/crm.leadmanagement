@@ -3,12 +3,14 @@ using Gabriels.CRM.BusinessLayer.Contacts.Searchers;
 using Gabriels.CRM.BusinessLayer.DXServiceProxy;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.BusinessLayer.Teams;
 using Gabriels.CRM.BusinessLayer.Templates;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.Common.Utilities;
 using Gabriels.CRM.LeadManagement;
 using LeadManagement.InternalClasses;
+using LeadManagement.Utilities;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -64,6 +66,7 @@ namespace LeadManagement.ajax
 		public IContactsBL ContactsBL { get; set; }
 		public IContactSearcher ContactSearcher { get; set; }
 		public ITemplatesBL TemplatesBL { get; set; }
+		public ITeamsBL TeamsBL { get; set; }
 
 		public IDXServiceProxyBL DxServiceProxyBL { get; set; }
 
@@ -384,7 +387,8 @@ namespace LeadManagement.ajax
 					}
 					else
 					{
-						if (!LeadController.IsAuthorizedReassignAgentLead())
+						var teams = await TeamsBL.GetTeamsAsync(recordsTo: 0);
+						if (!AuthorizationManager.IsUserAuthorized(PermissionKey.ReassignLead) && teams.Item2 == 0 && !FeatureConfiguration.IsFeatureEnabled("enableGTS"))
 						{
 							return new ProcessActionResult
 							{

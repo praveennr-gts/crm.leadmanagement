@@ -186,6 +186,7 @@
     <Compile Include="RecordES\Agent\Elements\ListingInfoForChannel.cs" />
     <Compile Include="RecordES\Agent\Elements\PriceRange.cs" />
     <Compile Include="RecordES\Agent\Elements\Team.cs" />
+    <Compile Include="Teams\TeamInfo.cs" />
     <Compile Include="RecordES\Agent\Elements\Video.cs" />
     <Compile Include="RecordES\Base\AgentBroker\Abstract\IRawAgentBrokerRecord.cs" />
     <Compile Include="RecordES\Base\AgentBroker\Elements\Abstract\AgentBrokerContactBase.cs" />
@@ -320,7 +321,6 @@
       <Name>Gabriels.CRM.BusinessLayer.Entities</Name>
     </ProjectReference>
   </ItemGroup>
-  <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <Import Project="$(SolutionDir)\.nuget\NuGet.targets" Condition="Exists('$(SolutionDir)\.nuget\NuGet.targets')" />
   <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
