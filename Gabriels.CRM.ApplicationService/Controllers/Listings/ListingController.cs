@@ -41,7 +41,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers.Listings
 			_mapper = mapperConfiguration.CreateMapper();
 		}
 
-		public async Task<ProcessResult> Get(string ids, string idMLS, string zip, string idAgent, string accountHierarchy, int idAppUserContext, int searchType = 1, string recordAttributes = null)
+		public async Task<ProcessResult> Get(string idListing, string idMLS, string zip, string idAgent, string accountHierarchy, int idAppUserContext, int searchType = 1, string recordAttributes = null)
 		{
 			if (!Enum.IsDefined(typeof(ElasticSearchType), searchType) || searchType == (int)ElasticSearchType.Contacts)
 				return new ProcessResult
@@ -52,7 +52,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers.Listings
 				};
 			var elasticSearchType = (ElasticSearchType)searchType;
 
-			if (string.IsNullOrEmpty(ids) && string.IsNullOrEmpty(idMLS) && string.IsNullOrEmpty(zip) && string.IsNullOrEmpty(idAgent))
+			if (string.IsNullOrEmpty(idListing) && string.IsNullOrEmpty(idMLS) && string.IsNullOrEmpty(zip) && string.IsNullOrEmpty(idAgent))
 				return new ProcessResult
 				{
 					Data = null,
@@ -60,10 +60,10 @@ namespace Gabriels.CRM.ApplicationService.Controllers.Listings
 					Success = false
 				};
 
-			if (!string.IsNullOrEmpty(ids))
-				if (ids.Contains("-pocket") || elasticSearchType == ElasticSearchType.PocketListings)
+			if (!string.IsNullOrEmpty(idListing))
+				if (idListing.Contains("-pocket") || elasticSearchType == ElasticSearchType.PocketListings)
 				{
-					if (idAppUserContext <= 0 || !int.TryParse(ids.Replace("-pocket", ""), out var idListing))
+					if (idAppUserContext <= 0 || !int.TryParse(idListing.Replace("-pocket", ""), out var id))
 						return new ProcessResult
 						{
 							Data = null,
@@ -71,7 +71,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers.Listings
 							Success = false
 						};
 
-					var pocketListing = await _listingsBL.GetPocketListingByIdAsync(idListing, idAppUserContext);
+					var pocketListing = await _listingsBL.GetPocketListingByIdAsync(id, idAppUserContext);
 
 					return new ProcessResult
 					{
@@ -98,9 +98,9 @@ namespace Gabriels.CRM.ApplicationService.Controllers.Listings
 								: null;
 
 			Tuple<IEnumerable<ListingES>, int> listingsES;
-			if (!string.IsNullOrEmpty(ids))
+			if (!string.IsNullOrEmpty(idListing))
 			{
-				var listingIds = ids.Split('|');
+				var listingIds = idListing.Split('|');
 				if (elasticSearchType == ElasticSearchType.OfflineListings)
 					listingIds = listingIds.Select(id => id.Replace("-offline", "")).ToArray();
 
