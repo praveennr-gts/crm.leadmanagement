@@ -6,7 +6,7 @@ using System.Web.UI;
 
 namespace LeadManagement.Billing
 {
-	public partial class BillingManager : BaseAjaxPage
+	public class BillingManager : BaseAjaxPage
 	{
 		protected string CustomerName { get; set; }
 		protected int IdLead { get; set; }
