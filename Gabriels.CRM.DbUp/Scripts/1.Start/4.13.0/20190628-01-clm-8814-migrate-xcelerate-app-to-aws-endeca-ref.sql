@@ -48,7 +48,6 @@ INSERT INTO [dbo].[Configuration_ElasticSearch]
            ,'http://172.20.0.53:9200'
 		   ,'http://172.20.0.53:9200'
 		   ,'http://172.20.0.53:9200'
-		   ,'http://172.20.0.53:9200'
 		   ,'development-crm-contacts'
 		   ,'listings'
 		   ,'agents'
