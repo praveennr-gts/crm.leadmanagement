@@ -1116,7 +1116,7 @@
                 
                 $.ajax({
                     async: true,
-                    url: "ajax/BillingHandler.ashx",
+                    url: "ajax/BillingHandler.ashx?action=billing",
                     method: "POST",
                     dataType: "json",
                     data: { "params": JSON.stringify(params) }
