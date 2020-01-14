@@ -43,36 +43,6 @@ namespace Gabriels.CRM.LeadManagement
         }
         #endregion
 
-        #region Get 
-        public static List<Team> GetAgentTeams()
-        {
-            var currentUser = AuthenticationManager.CurrentUser;
-            
-            var agentTeams = new List<Team>();
-
-            IDataParameter[] parameters = {
-				new SqlParameter("@IdAppUser", currentUser.IdAppUser)
-            };
-
-            try
-            {
-                var teams = DbHelperSQL.RunProcedure("usp_CRM_GetAgentTeams", parameters, "teams");
-                if (teams != null)
-                {
-                    agentTeams.AddRange(from DataRow record in teams.Tables[0].Rows select new Team(record));
-                }
-
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(
-                    new CRMException(String.Format("GetAgentTeams {0} Error ", currentUser.IdAppUser), ex));
-            }
-
-            return agentTeams;
-        }
-        #endregion
-
         #region update
         public static bool UpdateAgentTeam(int IdTeam, string Name, string Description, string IdAgentList, string IdAgentTeamLeaderList, string Active)
         {
