@@ -10,6 +10,6 @@ namespace Gabriels.CRM.BusinessLayer.Agents
 	[Intercept(InterceptorService.Security)]
 	public interface IAgentsBL
 	{
-		Task<Tuple<IEnumerable<AgentES>, int>> GeRecordsByIdsAsync(string accountHierarchy, string[] ids, string[] fields = null);
+		Task<Tuple<IEnumerable<AgentES>, int>> GetRecordsByIdsAsync(string accountHierarchy, string[] ids, string[] fields = null);
 	}
 }

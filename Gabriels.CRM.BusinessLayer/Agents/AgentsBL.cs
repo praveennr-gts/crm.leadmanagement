@@ -17,9 +17,9 @@ namespace Gabriels.CRM.BusinessLayer.Agents
 			_agentsDAL = agentsDAL;
 		}
 
-		public async Task<Tuple<IEnumerable<AgentES>, int>> GeRecordsByIdsAsync(string accountHierarchy, string[] ids, string[] fields = null)
+		public async Task<Tuple<IEnumerable<AgentES>, int>> GetRecordsByIdsAsync(string accountHierarchy, string[] ids, string[] fields = null)
 		{
-			var rawAgentList = await _agentsDAL.GetRecordsByIdsAsync(accountHierarchy, ids, fields: fields);
+			var rawAgentList = await _agentsDAL.GetRecordsByIdsAsync(accountHierarchy, ids, fields);
 
 			return new Tuple<IEnumerable<AgentES>, int>(Mapper.Map<IEnumerable<AgentES>>(rawAgentList.Item1), rawAgentList.Item2);
 		}

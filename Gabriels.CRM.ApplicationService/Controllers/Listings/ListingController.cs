@@ -6,27 +6,30 @@ using Gabriels.CRM.Common.Enums;
 using Gabriels.CRM.ApplicationService.Models;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Listings;
+using Gabriels.CRM.BusinessLayer.Agents;
 using System.Text.RegularExpressions;
 using AutoMapper;
 using System.Web;
 using System.Web.Script.Serialization;
 using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
 using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES;
-using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.BusinessLayer.Entities.Agents;
 
 namespace Gabriels.CRM.ApplicationService.Controllers.Listings
 {
 	public class ListingController : ApiController
 	{
-		Regex RegexIdAgent = new Regex(@"([0-9]+)-a-([0-9]+-.+)$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
-		IMapper Mapper;
-		private IListingsBL _listingsBL;
-		private IListingsDataBL _listingsDataBL;
+		readonly Regex _regexIdAgent = new Regex(@"([0-9]+)-a-([0-9]+-.+)$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+		readonly IMapper _mapper;
+		private readonly IListingsBL _listingsBL;
+		private readonly IListingsDataBL _listingsDataBL;
+		private readonly IAgentsBL _agentsBL;
 
-		public ListingController(IListingsBL listingsBL, IListingsDataBL listingsDataBL)
+		public ListingController(IListingsBL listingsBL, IListingsDataBL listingsDataBL, IAgentsBL agentsBL)
 		{
 			_listingsBL = listingsBL;
 			_listingsDataBL = listingsDataBL;
+			_agentsBL = agentsBL;
 
 			var listingProfile = new ListingsMapperProfile();
 			var mapperConfiguration = new MapperConfiguration(cfg =>
@@ -35,12 +38,11 @@ namespace Gabriels.CRM.ApplicationService.Controllers.Listings
 				cfg.ValidateInlineMaps = false;
 			});
 
-			Mapper = mapperConfiguration.CreateMapper();
+			_mapper = mapperConfiguration.CreateMapper();
 		}
 
 		public async Task<ProcessResult> Get(string ids, string idMLS, string zip, string idAgent, string accountHierarchy, int idAppUserContext, int searchType = 1, string recordAttributes = null)
 		{
-			ElasticSearchType elasticSearchType;
 			if (!Enum.IsDefined(typeof(ElasticSearchType), searchType) || searchType == (int)ElasticSearchType.Contacts)
 				return new ProcessResult
 				{
@@ -48,8 +50,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers.Listings
 					Message = "Invalid value for searchType parameter.",
 					Success = false
 				};
-			else
-				elasticSearchType = (ElasticSearchType)searchType;
+			var elasticSearchType = (ElasticSearchType)searchType;
 
 			if (string.IsNullOrEmpty(ids) && string.IsNullOrEmpty(idMLS) && string.IsNullOrEmpty(zip) && string.IsNullOrEmpty(idAgent))
 				return new ProcessResult
@@ -59,29 +60,28 @@ namespace Gabriels.CRM.ApplicationService.Controllers.Listings
 					Success = false
 				};
 
-			bool isPocketListing = (!string.IsNullOrEmpty(ids) && ids.Contains("-pocket")) || elasticSearchType == ElasticSearchType.PocketListings;
-			if (isPocketListing)
-			{
-				int idListing;
-				if (idAppUserContext <= 0 || !int.TryParse(ids.Replace("-pocket", ""), out idListing))
+			if (!string.IsNullOrEmpty(ids))
+				if (ids.Contains("-pocket") || elasticSearchType == ElasticSearchType.PocketListings)
+				{
+					if (idAppUserContext <= 0 || !int.TryParse(ids.Replace("-pocket", ""), out var idListing))
+						return new ProcessResult
+						{
+							Data = null,
+							Message = "Invalid parameter(s).",
+							Success = false
+						};
+
+					var pocketListing = await _listingsBL.GetPocketListingByIdAsync(idListing, idAppUserContext);
+
 					return new ProcessResult
 					{
-						Data = null,
+						Data = new[] { _mapper.Map<Listing>(pocketListing) },
 						Message = "Invalid parameter(s).",
 						Success = false
 					};
+				}
 
-				var pocketListing = await _listingsBL.GetPocketListingByIdAsync(idListing, idAppUserContext);
-
-				return new ProcessResult
-				{
-					Data = new[] { Mapper.Map<Listing>(pocketListing) },
-					Message = "Invalid parameter(s).",
-					Success = false
-				};
-			}
-
-			var defaultRecordAttributes = new string[]
+			var defaultRecordAttributes = new[]
 												 {
 													 "meta.idWeb",
 													 "agents",
@@ -107,28 +107,40 @@ namespace Gabriels.CRM.ApplicationService.Controllers.Listings
 				listingsES = await _listingsBL.GeRecordsByIdsAsync(accountHierarchy, listingIds, fields, elasticSearchType);
 			}
 			else if (!string.IsNullOrEmpty(idAgent))
-				listingsES = await _listingsBL.GetRecordByIdAgentAsync(accountHierarchy, idAgent, fields, elasticSearchType);
+				if (elasticSearchType == ElasticSearchType.Agents)
+				{
+					var agentsES = await _agentsBL.GetRecordsByIdsAsync(accountHierarchy, new[] {idAgent}, fields);
+					var agents = await ProcessESAgents(agentsES.Item1, accountHierarchy);
+
+					return new ProcessResult
+					{
+						Data = agents,
+						Message = agentsES.Item2.ToString(),
+						Success = true
+					};
+				}
+				else
+					listingsES = await _listingsBL.GetRecordByIdAgentAsync(accountHierarchy, idAgent, fields, elasticSearchType);
 			else
 				listingsES = await _listingsBL.GetListingsByIdMLSAndZipAsync(accountHierarchy, idMLS, zip, fields, elasticSearchType);
 
-			if (listingsES.Item2 > 0)
-			{
-				var listings = await ProcessESListings(listingsES.Item1, elasticSearchType, accountHierarchy);
-
+			if (listingsES == null || listingsES.Item2 <= 0)
 				return new ProcessResult
 				{
-					Data = listings.OrderBy(l => l.IdListing).ToList(),
-					Message = listingsES.Item2.ToString(),
-					Success = true
+					Data = null,
+					Message = "No listings found.",
+					Success = false
 				};
-			}
+
+			var listings = await ProcessESListings(listingsES.Item1, elasticSearchType, accountHierarchy);
 
 			return new ProcessResult
 			{
-				Data = null,
-				Message = listingsES.Item2 > 0 ? listingsES.Item2.ToString() : "No listings found.",
-				Success = listingsES.Item2 > 0 ? true : false
+				Data = listings.OrderBy(l => l.IdListing).ToList(),
+				Message = listingsES.Item2.ToString(),
+				Success = true
 			};
+
 		}
 		
 		private async Task<IEnumerable<Listing>> ProcessESListings(IEnumerable<ListingES> listingsES, ElasticSearchType elasticSearchType, string accountHierarchy)
@@ -136,7 +148,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers.Listings
 			var listings = new List<Listing>();
 			foreach (var listingES in listingsES)
 			{
-				Listing listing = Mapper.Map<Listing>(listingES);
+				Listing listing = _mapper.Map<Listing>(listingES);
 
 				if (string.IsNullOrEmpty(accountHierarchy))
 					accountHierarchy = listingES.Account;
@@ -144,7 +156,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers.Listings
 				IEnumerable<ListingAgent> listingAgents = new List<ListingAgent>();
 				if (!string.IsNullOrEmpty(listing.IdAgents))
 				{
-					listingAgents = await _listingsBL.GetAgentContactInfoAsync(accountHierarchy, listing.IdAgents.Split('^').Select(id => RegexIdAgent.Replace(id, "$2")).Distinct());
+					listingAgents = await _listingsBL.GetAgentContactInfoAsync(accountHierarchy, listing.IdAgents.Split('^').Select(id => _regexIdAgent.Replace(id, "$2")).Distinct());
 				}
 				
 				if (listingAgents.Any())
@@ -191,7 +203,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers.Listings
 
 				if (elasticSearchType != ElasticSearchType.ExpiredListings)
 				{
-					string partialIdListing = listing.IdListing.Split(new string[] { "-l-" }, StringSplitOptions.None).Skip(1).FirstOrDefault();
+					string partialIdListing = listing.IdListing.Split(new[] { "-l-" }, StringSplitOptions.None).Skip(1).FirstOrDefault();
 					if (!string.IsNullOrEmpty(partialIdListing))
 					{
 						var extraListingData = await _listingsBL.GetListingExtraInfoAsync(accountHierarchy, partialIdListing);
@@ -228,13 +240,13 @@ namespace Gabriels.CRM.ApplicationService.Controllers.Listings
 							if (photos.Any())
 							{
 								listing.Photos = string.Join("^", photos);
-								listing.PhotosUrlEncoded = string.Join("^", photos.Select(p => HttpUtility.UrlEncode(p)));
+								listing.PhotosUrlEncoded = string.Join("^", photos.Select(HttpUtility.UrlEncode));
 							}
 
-							string[] virtualtours = multimedia.Where(p => p.Type == 16).Select(p => p.Path).ToArray();
-							if (virtualtours.Length == 1)
+							string[] virtualTours = multimedia.Where(p => p.Type == 16).Select(p => p.Path).ToArray();
+							if (virtualTours.Length == 1)
 							{
-								listing.VirtualTour = virtualtours[0];
+								listing.VirtualTour = virtualTours[0];
 							}
 							string[] videos = multimedia.Where(p => p.Type == 32).Select(p => p.Path).ToArray();
 							if (videos.Length == 1)
@@ -249,6 +261,56 @@ namespace Gabriels.CRM.ApplicationService.Controllers.Listings
 			}
 
 			return listings;
+		}
+
+		private async Task<IEnumerable<AgentES>> ProcessESAgents(IEnumerable<AgentES> agentsES, string accountHierarchy)
+		{
+			var agents = new List<AgentES>();
+			foreach (var agentES in agentsES)
+			{
+				if (string.IsNullOrEmpty(accountHierarchy))
+					accountHierarchy = agentES.Account;
+
+				var listingAgents = await _listingsBL.GetAgentContactInfoAsync(accountHierarchy, new []{ agentES.IdAgent });
+
+				if (listingAgents.Any())
+				{
+					var agentPhotos = listingAgents.Select(a => a.AgentPhoto);
+					if (agentPhotos.Any())
+					{
+						agentES.PrimaryContactPhoto = agentPhotos.First();
+					}
+
+					var agentEmails = listingAgents.Select(a => a.AgentEmail);
+					if (agentEmails.Any())
+					{
+						agentES.PrimaryContactEmail = agentEmails.First();
+					}
+
+					var agentProfile = listingAgents.Select(a => a.AgentProfile);
+					if (agentProfile.Any())
+					{
+						agentES.PrimaryAgentProfile = agentProfile.First();
+					}
+
+					var agentTitle = listingAgents.Select(a => a.AgentTitle);
+					if (agentTitle.Any())
+					{
+						agentES.AgentTitle = string.Join("^", agentTitle);
+					}
+
+					agentES.AgentDesignation = string.Join("^", listingAgents.Select(a => a.AgentDesignation));
+
+					agentES.FacebookUrl = string.Join("^", listingAgents.Select(a => a.FacebookUrl));
+					agentES.LinkedInUrl = string.Join("^", listingAgents.Select(a => a.LinkedInUrl));
+					agentES.InstagramUrl = string.Join("^", listingAgents.Select(a => a.InstagramUrl));
+					agentES.TwitterUrl = string.Join("^", listingAgents.Select(a => a.TwitterUrl));
+				}
+
+				agents.Add(agentES);
+			}
+
+			return agents;
 		}
 	}
 }

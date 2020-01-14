@@ -64,11 +64,14 @@ namespace Gabriels.CRM.DataAccessLayer.Agents
 													f => f.Description.Details.Full,
 													f => f.Description.Title,
 
+													f => f.Features.Designations,
+
 													f => f.Media.Photo,
 
 													f => f.Meta.Contact,
 													f => f.Meta.LastName,
-													f => f.Meta.Name												
+													f => f.Meta.Name,
+													f => f.Meta.SocialMedia
 												)
 											)
 										);

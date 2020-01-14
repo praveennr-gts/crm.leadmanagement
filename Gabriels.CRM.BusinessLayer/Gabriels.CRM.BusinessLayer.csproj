@@ -159,6 +159,7 @@
     <Compile Include="Account\IAdminToolSSOBL.cs" />
     <Compile Include="Agents\AgentsBL.cs" />
     <Compile Include="Agents\IAgentsBL.cs" />
+    <Compile Include="Agents\Mappers\AgentESInfoToAgentESMapperProfile.cs" />
     <Compile Include="Campaign\CampaignBL.cs" />
     <Compile Include="Campaign\CampaignMapperProfile.cs" />
     <Compile Include="Account\AccountMapperProfile.cs" />

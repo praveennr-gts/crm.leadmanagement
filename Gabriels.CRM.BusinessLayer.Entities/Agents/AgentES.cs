@@ -2,6 +2,7 @@
 {
 	public class AgentES
 	{
+		public string Account { get; set; }
 		public string AddrCity { get; set; }
 		public string AddrCountry { get; set; }
 		public string AddrState { get; set; }
@@ -13,6 +14,7 @@
 		public string AgentPhonePrimary { get; set; }
 		public string AgentTitle { get; set; }
 		public string FacebookUrl { get; set; }
+		public string IdAgent { get; set; }
 		public string InstagramUrl { get; set; }
 		public string LinkedInUrl { get; set; }
 		public string PrimaryAgentProfile { get; set; }
