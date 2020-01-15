@@ -3,6 +3,7 @@ using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.Contacts;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.BusinessLayer.Teams;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.ContextDataProvider;
 using Gabriels.CRM.Common.Logging;
@@ -83,6 +84,7 @@ namespace LeadManagement.ajax
 		public IContactsBL ContactsBL { get; set; }
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
 		public IDynamicDataProviderFactory DynamicDataProviderFactory { get; set; }
+		public ITeamsBL TeamsBL { get; set; }
 
 		public override async Task<ProcessActionResult> GetActionResult(string action)
 		{
@@ -560,13 +562,25 @@ namespace LeadManagement.ajax
 				}
 
 				case GetTeams:
-				{
-					var teams = TeamController.GetAgentTeams();
-					return new ProcessActionResult
 					{
-						Status = true, Data = new {teams = teams.ToArray()}
-					};
-				}
+						var teams = await TeamsBL.GetTeamsAsync(
+							ActionParameters.GetIntOrNull("from") ?? 0,
+							ActionParameters.GetIntOrNull("to") ?? 50,
+							ActionParameters.GetString("searchTerm"),
+							ActionParameters.GetString("orderBy") ?? "Name",
+							ActionParameters.GetBoolorNull("orderAscending") ?? true);
+
+						return new ProcessActionResult
+						{
+							Status = true,
+							Message = "Success",
+							Data = new
+							{
+								teams = teams.Item1,
+								totalResults = teams.Item2
+							}
+						};
+					}
 				#endregion
 
 				#region User

@@ -1,8 +1,5 @@
-﻿using System;
-using Gabriels.CRM.BusinessLayer.Entities.Enums;
-using Gabriels.CRM.LeadCore;
-using Gabriels.CRM.LeadManagement;
-using LeadManagement.Utilities;
+﻿using Gabriels.CRM.LeadManagement;
+using System;
 
 namespace LeadManagement
 {
@@ -12,80 +9,84 @@ namespace LeadManagement
         protected string ssoTypeDisplay;
         protected string url;
         protected SsoCredentials LoginSSO = new SsoCredentials();
-        protected string version = "";
+        protected string version = string.Empty;
+
         protected void Page_Load(object sender, EventArgs e)
         {
             var version = LeadManagementHelper.GetRefreshVersion(Cache);
             var currentUser = AuthenticationManager.CurrentUser;
 
-			url = (Request.IsSecureConnection ? "https://" : "http://") + Request.Url.Host + "/ajax/user.aspx";
+            url = (Request.IsSecureConnection ? "https://" : "http://") + Request.Url.Host + "/ajax/UserHandler.ashx";
             if (currentUser == null)
             {
                 Response.Redirect("home");
                 Response.End();
                 return;
             }
-            
+
             ssoType = Request.QueryString["type"];
             switch (ssoType)
             {
                 case "toolkitcma":
-                    {
-                        LoginSSO = UserController.GetSSOLoginCredentials(SSOProvider.ToolkitCMA);
-                        ssoTypeDisplay = "Toolkit CMA";
-                        break;
-                    }
+                {
+                    LoginSSO = UserController.GetSSOLoginCredentials(SSOProvider.ToolkitCMA);
+                    ssoTypeDisplay = "Toolkit CMA";
+                    break;
+                }
                 case "xpressdocs":
-                    {
-                        LoginSSO = UserController.GetSSOLoginCredentials(SSOProvider.XpressDocs);
-                        ssoTypeDisplay = "Xpressdocs";
-                        break;
-                    }              
+                {
+                    LoginSSO = UserController.GetSSOLoginCredentials(SSOProvider.XpressDocs);
+                    ssoTypeDisplay = "Xpressdocs";
+                    break;
+                }
                 case "listhub":
+                {
+                    ssoTypeDisplay = "ListHub";
+                    LoginSSO = UserController.GetSSOLoginCredentials(SSOProvider.ListHub);
+                    var listHubUrl = LoginSSO.GetListHubRedirectURL();
+                    if (!string.IsNullOrEmpty(listHubUrl))
                     {
-                        ssoTypeDisplay = "ListHub";
-                        LoginSSO = UserController.GetSSOLoginCredentials(SSOProvider.ListHub);
-                        string listHubURL = LoginSSO.GetListHubRedirectURL();
-                        if(!string.IsNullOrEmpty(listHubURL))
-                        {
-                            Response.Redirect(listHubURL);
-                            Response.End();
-                            return;                           
-                        } 
-                        LoginSSO.IsValid = false;
-                        break;
-                        //
+                        Response.Redirect(listHubUrl);
+                        Response.End();
+                        return;
                     }
+
+                    LoginSSO.IsValid = false;
+                    break;
+                    //
+                }
                 case "olr":
+                {
+                    ssoTypeDisplay = "OLR";
+                    LoginSSO = UserController.GetSSOLoginCredentials(SSOProvider.OLR);
+                    var olrUrl = LoginSSO.GetOLRRedirectURL();
+                    if (!string.IsNullOrEmpty(olrUrl))
                     {
-                        ssoTypeDisplay = "OLR";
-                        LoginSSO = UserController.GetSSOLoginCredentials(SSOProvider.OLR);
-                        string olrURL = LoginSSO.GetOLRRedirectURL();
-                        if (!string.IsNullOrEmpty(olrURL))
-                        {
-                            Response.Redirect(olrURL);
-                            Response.End();
-                            return;
-                        }
-                        LoginSSO.IsValid = false;
-                        break;
-                        //
+                        Response.Redirect(olrUrl);
+                        Response.End();
+                        return;
                     }
+
+                    LoginSSO.IsValid = false;
+                    break;
+                    //
+                }
                 case "cloudcma":
+                {
+                    ssoTypeDisplay = "CloudCMA";
+                    LoginSSO = UserController.GetSSOLoginCredentials(SSOProvider.CloudCMA);
+                    var cloudCmaRedirectUrl = LoginSSO.GetCloudCMARedirectURL();
+                    if (!string.IsNullOrEmpty(cloudCmaRedirectUrl))
                     {
-                        ssoTypeDisplay = "CloudCMA";
-                        LoginSSO = UserController.GetSSOLoginCredentials(SSOProvider.CloudCMA);
-                        string cloudCMAURL = LoginSSO.GetCloudCMARedirectURL();
-                        if (!string.IsNullOrEmpty(cloudCMAURL))
-                        {
-                            Response.Redirect(cloudCMAURL);
-                            Response.End();
-                            return;                           
-                        }
-                        LoginSSO.IsValid = false;
-                        break;
-                        //
+                        Response.Redirect(cloudCmaRedirectUrl);
+                        Response.End();
+                        return;
                     }
+
+                    LoginSSO.IsValid = false;
+                    break;
+                    //
+                }
             }
         }
     }

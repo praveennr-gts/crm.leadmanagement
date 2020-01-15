@@ -1,6 +1,7 @@
 ﻿using Gabriels.CRM.Common.Authorization;
 using System;
 using System.Collections.Generic;
+using Gabriels.CRM.BusinessLayer.Entities.Configuration;
 
 namespace LeadManagement.ajax
 {
@@ -42,6 +43,43 @@ namespace LeadManagement.ajax
 						ListingDocumentsHandler.DeleteEmailListingTemplate),
 					new List<string> {PermissionKey.DeleteEmailListingTemplate}
 				},
+
+				//Business Reports
+				{
+					new Tuple<Type, string>(typeof(ReportsHandler), ReportsHandler.ViewAll),
+					new List<string> {PermissionKey.ViewReports}
+				},
+
+				//Business Service Providers
+				{
+					new Tuple<Type, string>(typeof(ServiceProvidersHandler), ServiceProvidersHandler.ViewAll),
+					new List<string> {PermissionKey.ViewServiceProvider}
+				},
+				{
+					new Tuple<Type, string>(typeof(ServiceProvidersHandler), ServiceProvidersHandler.Detail),
+					new List<string> {PermissionKey.ViewServiceProvider}
+				},
+				{
+					new Tuple<Type, string>(typeof(ServiceProvidersHandler),
+						ServiceProvidersHandler.AddServiceProvider),
+					new List<string> {PermissionKey.AddEditServiceProvider}
+				},
+				{
+					new Tuple<Type, string>(typeof(ServiceProvidersHandler),
+						ServiceProvidersHandler.UpdateServiceProvider),
+					new List<string> {PermissionKey.AddEditServiceProvider}
+				},
+				{
+					new Tuple<Type, string>(typeof(ServiceProvidersHandler),
+						ServiceProvidersHandler.DeleteServiceProvider),
+					new List<string> {PermissionKey.DeleteServiceProvider}
+				},
+				{
+					new Tuple<Type, string>(typeof(ServiceProvidersHandler),
+						ServiceProvidersHandler.ReviewServiceProvider),
+					new List<string> {PermissionKey.AddReview}
+				},
+
 
 				//Calendar
 				{
@@ -242,9 +280,21 @@ namespace LeadManagement.ajax
 					new Tuple<Type, string>(typeof(UserHandler), UserHandler.GetTeamAgentsByTeamId),
 					new List<string> {PermissionKey.ViewTeamUsers}
 				},
+
+				//Utility
+				{
+					new Tuple<Type, string>(typeof(UtilityHandler), UtilityHandler.PreviewListingAlertResults),
+					new List<string> {PermissionKey.ViewListingAlert}
+				},
 			};
 
 		protected static Dictionary<Tuple<Type, string>, string> PageActionsConfigurationFeatureDictionary =
-			new Dictionary<Tuple<Type, string>, string>();
+			new Dictionary<Tuple<Type, string>, string>
+			{
+				{
+					new Tuple<Type, string>(typeof(UtilityHandler), UtilityHandler.GenerateTemplate),
+					ConfigurationFeature.EnableListingTemplateGeneration
+				}
+			};
 	}
 }

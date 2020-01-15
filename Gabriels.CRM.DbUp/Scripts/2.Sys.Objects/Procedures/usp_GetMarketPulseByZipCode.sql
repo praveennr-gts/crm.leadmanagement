@@ -75,12 +75,12 @@ BEGIN
 		AND ZipCode = @Zipcode
 		AND CodeMarketStatus = 16
 
-	SELECT @AverageTimeOnMarket = avg(ISNULL(datediff(d, SoldDate, LoadDate), 0))
+	SELECT @AverageTimeOnMarket = AVG(ISNULL(datediff(d, LoadDate, SoldDate), 0))
 		,@AverageSoldPrice = Avg(ISNULL(Price, 0))
 	FROM ListingDetails_MarketPulse
 	WHERE Idwebsite = @Idwebsite
 		AND ZipCode = @Zipcode
-		AND CodeMarketStatus = 4
+		AND CodeMarketStatus = 4 AND SoldDate <> '1900-01-01 00:00:00.000' AND LoadDate <> '1900-01-01 00:00:00.000'
 
 	SELECT @AveragePricePerSquareFoot = avg(SquareFeet)
 	FROM ListingDetails_MarketPulse
@@ -130,6 +130,7 @@ BEGIN
 			,@AveragePricePerSquareFoot AS AveragePricePerSquareFoot
 			,@BrokerListings AS BrokerListings
 END
+
 GO
 
 GRANT EXEC

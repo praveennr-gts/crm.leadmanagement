@@ -687,6 +687,8 @@ BEGIN
 		SET PrimaryContactEmail = 'info@ttrsir.com'
 		WHERE IdAccountGroup = 279
 
+		UPDATE Cache_ParentAccounts_Process
+		SET ClientIdWebsite = IdWebsite
 		INSERT INTO CRM_Listings.dbo.Refresh_Log (Message)
 		VALUES ('usp_Cache_RefreshAccount - Delta Process Started')
 
@@ -773,6 +775,7 @@ BEGIN
 			,C.PrimaryContactPhone2 = CP.PrimaryContactPhone2
 			,C.WebsiteName = CP.WebsiteName
 			,C.OfficeName = CP.OfficeName
+			,C.ClientIdWebSite = CP.IdWebsite
 		FROM Cache_ParentAccounts C
 		INNER JOIN @Delta_Table D ON C.IdWebsite = D.IdWebsite
 			AND C.IdAccountGroup = D.IdAccountGroup
@@ -803,16 +806,13 @@ BEGIN
 		FROM [10.80.0.124].[RE_Independent_Brokers_G2].dbo.Admin_Internal_AccountWebsiteLink
 
 		UPDATE a
-		SET a.AccountHierarchy = STUFF((
+		SET a.AccountHierarchy = CAST(a.IdAccountGroup AS VARCHAR)+'/'+STUFF((
 					SELECT '/' + CAST(IdAccount AS VARCHAR)
 					FROM dbo.[udfEndeca_GetParentAccounts](a.IdAccountGroup, a.IdAccount)
 					ORDER BY [LEVEL] DESC
 					FOR XML PATH('')
-					), 1, 1, '') 
+					), 1, 1, '')
 		FROM Cache_ParentAccounts a
-
-		UPDATE Cache_ParentAccounts
-		SET ClientIdWebSite = IdWebSite
 
 		UPDATE Cache_ParentAccounts
 		SET IdWebsite = 170
@@ -823,7 +823,7 @@ BEGIN
 				)
 
 		UPDATE Cache_ParentAccounts
-		SET IdWebsite = 526,ClientIdWebSite=526
+		SET IdWebsite = 526
 		WHERE IdAccountGroup = 526
 
 		TRUNCATE TABLE Cache_Websites_AccountHierarchy
@@ -832,16 +832,16 @@ BEGIN
 			IdWebsite
 			,AccountHierarchy
 			)
-		SELECT b.IdWebSite
+		SELECT b.ClientIdWebSite
 			,b.AccountHierarchy
 		FROM vw_Admin_AccountWebsiteLink a
-		INNER JOIN Cache_ParentAccounts b ON a.IdWebSite = b.IdWebsite
+		INNER JOIN Cache_ParentAccounts b ON a.IdWebSite = b.ClientIdWebSite
 			AND a.IdAccount = b.IdAccount
 
 		UPDATE CP
 		SET CP.AccountHierarchy = CW.AccountHierarchy
 		FROM Cache_ParentAccounts CP
-		INNER JOIN Cache_Websites_AccountHierarchy CW ON CP.IdWebsite = CW.IdWebsite
+		INNER JOIN Cache_Websites_AccountHierarchy CW ON CP.ClientIdWebSite = CW.IdWebsite
 		WHERE CP.AccountHierarchy IS NULL
 
 		INSERT INTO CRM_Listings.dbo.Refresh_Log (Message)
@@ -998,7 +998,7 @@ BEGIN
 			UPDATE Cache_PipelineInfo
 			WITH (ROWLOCK)
 
-			SET Port = 10950
+			SET Port = 10940
 			WHERE IdWebsite = 170
 
 			UPDATE Cache_PipelineInfo
@@ -1025,7 +1025,7 @@ BEGIN
 			RETURN
 		END CATCH
 	END
-	
+
 	INSERT INTO CRM_Listings.dbo.Refresh_Log (Message)
 	VALUES ('usp_Cache_RefreshAccount - SP Execution Completed')
 
