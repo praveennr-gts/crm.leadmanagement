@@ -217,7 +217,6 @@
     <Content Include="ajax\subscribe.aspx" />
     <Content Include="ajax\widget.aspx" />
     <Content Include="OAuth\OAuth.aspx" />
-    <Content Include="Billing\ajax\billing.aspx" />
     <Content Include="Billing\billingmanager.aspx" />
     <Content Include="Billing\css\custom.css" />
     <Content Include="Billing\css\foundation-icons.css" />
@@ -390,6 +389,9 @@
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="Base\AjaxHandlerAuthorization.cs" />
+    <Compile Include="Billing\ajax\BillingHandler.ashx.cs">
+      <DependentUpon>BillingHandler.ashx</DependentUpon>
+    </Compile>
     <Compile Include="InternalClasses\CampaignEmailListing.cs" />
     <Compile Include="InternalClasses\ListingImpressions.cs" />
     <Compile Include="InternalClasses\OAuthSyncConfiguration.cs" />
@@ -409,10 +411,6 @@
     </Compile>
     <Compile Include="ajax\misc.aspx.cs">
       <DependentUpon>misc.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Billing\ajax\billing.aspx.cs">
-      <DependentUpon>billing.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="Billing\billingmanager.aspx.cs">
@@ -576,6 +574,7 @@
     <Content Include="ajax\LeadsHandler.ashx" />
     <Content Include="ajax\UtilityHandler.ashx" />
     <Content Include="ajax\ProjectsHandler.ashx" />
+    <Content Include="Billing\ajax\BillingHandler.ashx" />
     <Content Include="ajax\ReportsHandler.ashx" />
     <Content Include="ajax\ServiceProvidersHandler.ashx" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.eot" />

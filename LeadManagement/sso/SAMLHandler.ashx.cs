@@ -1,15 +1,15 @@
-﻿using System;
-using System.Threading.Tasks;
-using System.Web;
+﻿using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.Saml;
-using Gabriels.CRM.ModuleContainer;
-using System.Collections.Generic;
-using System.Text;
-using Gabriels.CRM.LeadManagement;
-using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.Common.Logging;
+using Gabriels.CRM.LeadManagement;
+using Gabriels.CRM.ModuleContainer;
 using LeadManagement.Base;
 using LeadManagement.Utilities;
+using System;
+using System.Collections.Generic;
+using System.Text;
+using System.Threading.Tasks;
+using System.Web;
 
 namespace LeadManagement.sso
 {
@@ -48,7 +48,7 @@ namespace LeadManagement.sso
 			//	2. validates the SAMLAssertion in the SAMLResponse to ensure that it is meant for this application, and that the assertion is valid (not expired, and not sent ahead of validity time)
 			//	3. retrieves the corresponding IdAppUser for the SAMLAssertion subject and validates that it exists for the IdentityProvider configuration associated to the entity sending the SAMLResponse
 			//	4. logs in the user with the retrieved IdAppUser
-			//	5. redirects the user to the landing apge
+			//	5. redirects the user to the landing page
 
 			var rawSamlResponse = context.Request.Form["SAMLResponse"];
 			string samlResponseString = null;
@@ -120,6 +120,5 @@ namespace LeadManagement.sso
 				await RenderPageAsync(context, new Dictionary<string, object> { { "error", "Invalid user or user is not authorized." }, { "ssoRedirectUrl", ServiceProviderBL.IdentityProvider.SSOHttpRedirectBinding } }, ViewName.SSO);
 			}
 		}
-
 	}
 }
