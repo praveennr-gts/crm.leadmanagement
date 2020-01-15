@@ -8,15 +8,21 @@ IF OBJECT_ID('usp_Utility_ProcessExchangeContact') IS NOT NULL
 	DROP PROCEDURE usp_Utility_ProcessExchangeContact
 GO
 
-CREATE PROCEDURE [dbo].[usp_Utility_ProcessExchangeContact] @AuthenticationToken VARCHAR(200) = NULL
+CREATE PROCEDURE [dbo].[usp_Utility_ProcessExchangeContact]  @AuthenticationToken VARCHAR(500)
 	,@SyncProviderType INT = 1
 AS
 BEGIN
+	DECLARE @IdAccount INT
+
+	SELECT @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](IdAccountGroup, IdAccount)
+	FROM AppUser
+	WHERE AuthenticationToken = @AuthenticationToken
+
 	SELECT a.IdAgent
 		,a.IdAccount
 		,a.IdAccountGroup
 		,a.IdContact
-		,ISNULL(a.Firstname,'')+' '+ISNULL(a.LastName,'') as Name
+		,ISNULL(a.Firstname, '') + ' ' + ISNULL(a.LastName, '') AS Name
 		,ce.Email AS ContactEmail
 		,cp.Phone
 		,a.Active
@@ -32,16 +38,10 @@ BEGIN
 		AND ces.SyncProviderType = @SyncProviderType
 	INNER JOIN dbo.AppUser au WITH (NOLOCK) ON a.IdAccountGroup = au.IdAccountGroup
 		AND (
-			(
-				au.IdRecord = a.IdAgent
-				AND au.RecordType = 2
-				)
-			OR (
-				au.RecordType = 3
-				AND ISNULL(a.IdAgent, '') = ''
-				)
+			au.IdRecord = a.IdAgent
+			AND au.RecordType = 2
 			)
-		AND a.IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](au.IdAccountGroup, au.IdAccount)
+		AND a.IdAccount = @IdAccount
 	INNER JOIN dbo.AppUser_ExchangeSync ag WITH (NOLOCK) ON au.IdAppUser = ag.IdAppUser
 	WHERE (
 			(
@@ -63,7 +63,7 @@ BEGIN
 				AND ag.ExchangeServerSyncIdContactFolder <> ''
 				)
 			)
-		AND au.AuthenticationToken = ISNULL(@AuthenticationToken, au.AuthenticationToken)
+		AND au.AuthenticationToken = @AuthenticationToken
 END
 
 GO
