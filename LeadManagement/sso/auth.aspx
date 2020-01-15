@@ -8,11 +8,11 @@
 </head>
 <body id="pageContent">
    
-  <script src="/includes/js/application.min.js?v="<%= version %>" type="text/javascript"></script>
-  <script src="/includes/js/custom/extension.js?v="<%= version %>"" type="text/javascript"></script>
+  <script src="/includes/js/application.min.js?v="<%= Version %>" type="text/javascript"></script>
+  <script src="/includes/js/custom/extension.js?v="<%= Version %>"" type="text/javascript"></script>
     <% if (LoginSSO.IsValid)
        {%>
-    <% if (ssoType == "toolkitcma")
+    <% if (SSOType == "toolkitcma")
        {%>
         <script Language="JavaScript" src="http://www.toolkitcma.com/signuplink/asu.js"></script>
         <form action="http://www.toolkitcma.com/signuplink/" method="POST" id="form_sso">
@@ -34,7 +34,7 @@
         </form>
         
     <% }
-       else if (ssoType == "xpressdocs")
+       else if (SSOType == "xpressdocs")
        {%>
         <form name="Xpressdocslink" action="https://www.Xpressdocs.com/next/default_link.php" method="post" id="form_sso">
             <input type="hidden" name="company" value="<%= LoginSSO.CompanyID %>">
@@ -69,14 +69,14 @@
 
             <div class="box">
               <div class="box-header">
-                <span class="title"><i class="icon-warning-sign"></i> There was a problem logging you to <%=ssoTypeDisplay%>. Please, submit your name, email, office name to our technical support team.</span>
+                <span class="title"><i class="icon-warning-sign"></i> There was a problem logging you to <%=SSOTypeDisplay%>. Please, submit your name, email, office name to our technical support team.</span>
               </div>
 
               <div class="box-content">
 
      
                 <form class="form-horizontal fill-up" id="frmFillup">
-                    <input type="hidden" name="ssotype" value="<%=ssoTypeDisplay%>"/>
+                    <input type="hidden" name="ssotype" value="<%=SSOTypeDisplay%>"/>
                     <div class="padded">
                     <div class="form-group">
                         <label class="control-label col-lg-2">Name</label>
@@ -135,15 +135,15 @@
                    };
                    
                    $.ajax({
-                       url: "<%=url %>",
+                       url: "<%=Url %>",
                        type: 'POST',
                        data: { "action": "SendSSOLoginData",  "params": JSON.stringify(params) },
                        dataType: 'json',
                        success: function (response) {
                            if (response.Status)
-                                Growl.success({ title: "<%=ssoTypeDisplay%> Login", text: "<%=ssoTypeDisplay%> login support request has been successfully sent to our tech team. " });
+                                Growl.success({ title: "<%=SSOTypeDisplay%> Login", text: "<%=SSOTypeDisplay%> login support request has been successfully sent to our tech team. " });
                            else 
-                               Growl.error({ title: "<%=ssoTypeDisplay%> Login", text: "<%=ssoTypeDisplay%> login support request has been successfully sent to our tech team. " });
+                               Growl.error({ title: "<%=SSOTypeDisplay%> Login", text: "<%=SSOTypeDisplay%> login support request has been successfully sent to our tech team. " });
                        }
                    }).error(function (err, ajaxOptions, thrownError) {
                        console.log(err);

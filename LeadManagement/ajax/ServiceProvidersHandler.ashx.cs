@@ -3,6 +3,7 @@ using System;
 using System.Linq;
 using System.Net;
 using System.Threading.Tasks;
+using System.Web;
 using System.Web.SessionState;
 
 namespace LeadManagement.ajax
@@ -65,6 +66,7 @@ namespace LeadManagement.ajax
                     if (provider == null)
                     {
                         HandleError((int) HttpStatusCode.InternalServerError, "Unauthorized provider");
+                        break;
                     }
 
                     return new ProcessActionResult
@@ -163,6 +165,7 @@ namespace LeadManagement.ajax
                         if (provider == null)
                         {
                             HandleError((int) HttpStatusCode.InternalServerError, "Unauthorized");
+                            break;
                         }
                     }
 
@@ -180,6 +183,21 @@ namespace LeadManagement.ajax
                     throw new Exception($"Action implementation is missing for {action}.");
                 }
             }
+
+            if (!HttpContext.Current.Response.IsClientConnected)
+            {
+                return new ProcessActionResult
+                {
+                    Status = false,
+                    Message = "Error Processing Service Providers - Client is not connected."
+                };
+            }
+
+            return new ProcessActionResult
+            {
+                Status = false,
+                Message = "Error Processing Service Providers."
+            };
         }
     }
 }
