@@ -162,33 +162,39 @@ namespace Gabriels.CRM.LeadManagement
 			return events;
 		}
 
-		public static RecurringEvent GetRecurringEventById(int IdRecurringEvent)
+		public static RecurringEvent GetRecurringEventById(int idRecurringEvent)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
-			string AuthenticationToken = currentUser.Token;
 
-			SqlParameter[] parameters = new SqlParameter[]
-											{
-												new SqlParameter("@AuthenticationToken", AuthenticationToken),
-												new SqlParameter("@IdRecurringEvent", IdRecurringEvent)
-											};
+			var idAccount = currentUser.IdAccount;
+			var idAccountGroup = currentUser.IdAccountGroup;
+			var idAgent = currentUser.IdAgent;
+
+			var parameters = new[]
+			{
+				new SqlParameter("@IdAccountGroup", idAccountGroup),
+				new SqlParameter("@IdAccount", idAccount),
+				new SqlParameter("@IdAgent", idAgent),
+				new SqlParameter("@IdRecurringEvent", idRecurringEvent)
+			};
 			try
 			{
-				DataSet eventResult = DbHelperSQL.RunProcedure("usp_CRM_GetCalendarRecurringEventById", parameters, "Event");
+				var eventResult = DbHelperSQL.RunProcedure("usp_CRM_GetCalendarRecurringEventById",
+					parameters, "Event");
 				if (eventResult != null && eventResult.Tables[0].Rows.Count > 0)
 				{
 					return new RecurringEvent(eventResult.Tables[0].Rows[0]);
 				}
-
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogException(new CRMException(String.Format("CRM Retrieving Calendar RecurringEvent id = {0} Error ", IdRecurringEvent.ToString()), ex));
-
+				ExceptionLogger.LogException(new CRMException(
+					$"CRM Retrieving Calendar RecurringEvent id = {idRecurringEvent.ToString()} Error ", ex));
 			}
 
 			return null;
 		}
+		
 		#endregion
 
 		#region DeleteEvent, Mark as Completed
@@ -220,161 +226,204 @@ namespace Gabriels.CRM.LeadManagement
 		#endregion
 
 		#region CreateCalendarRecurringEvent
+
 		public static int CreateCalendarRecurringEvent(
-									string Title,
-									string Description,
-									char IsPrivate,
-									char IsAllDay,
-									char IsRepeating,
-									string RepeatType,
-									string RepeatDays,
-									string StartDate,
-									string EndDate,
-									string StartTime,
-									string EndTime,
-									int IdEventType = 10,
-									int IdLead = 0,
-									string IdListing = null)
+			string title,
+			string description,
+			char isPrivate,
+			char isAllDay,
+			char isRepeating,
+			string repeatType,
+			string repeatDays,
+			string startDate,
+			string endDate,
+			string startTime,
+			string endTime,
+			int idEventType = 10,
+			int idLead = 0,
+			string idListing = null)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
 
-			int IdAccount = currentUser.IdAccount;
-			int IdAccountGroup = currentUser.IdAccountGroup;
-			string IdAgent = currentUser.IdAgent;
-			int IdAppUser = currentUser.IdAppUser;
+			var idAccount = currentUser.IdAccount;
+			var idAccountGroup = currentUser.IdAccountGroup;
+			var idAgent = currentUser.IdAgent;
+			var idAppUser = currentUser.IdAppUser;
 
 			var timezoneBL = Container.Resolve<ITimeZoneBL>();
-			var startDate = timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(StartDate), currentUser.UTCOffsetMinutes);
-			var endDate = timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(EndDate), currentUser.UTCOffsetMinutes);
-			SqlParameter[] parameters = new SqlParameter[]
-											{
-												new SqlParameter("@IdAppUser", IdAppUser),
-												new SqlParameter("@IdAccountGroup", IdAccountGroup),
-												new SqlParameter("@IdAccount", IdAccount),
-												new SqlParameter("@IdAgent", IdAgent),
-												new SqlParameter("@Title", Title),
-												new SqlParameter("@Description", Description),
-												new SqlParameter("@IsPrivate", IsPrivate),
-												new SqlParameter("@IsAllDay", IsAllDay),
-												new SqlParameter("@IsRepeating", IsRepeating),
-												new SqlParameter("@RepeatType", RepeatType),
-												new SqlParameter("@RepeatDays", RepeatDays),
-												new SqlParameter("@StartDate", startDate),
-												new SqlParameter("@EndDate", endDate),
-												new SqlParameter("@StartTime", startDate != null ? startDate.Value.ToShortTimeString() : String.Empty),
-												new SqlParameter("@EndTime", endDate != null ? endDate.Value.ToShortTimeString() : String.Empty),
-												new SqlParameter("@IdEventType", IdEventType),
-												new SqlParameter("@IdLead", IdLead),
-												new SqlParameter("@IdListing", IdListing)
-											};
+			var startDateTimeZoneConverted = timezoneBL.ConvertToServerTimeZone(
+				timezoneBL.ConvertStringToDateTime(startDate), currentUser.UTCOffsetMinutes);
+			var endDateTimeZoneConverted = timezoneBL.ConvertToServerTimeZone(
+				timezoneBL.ConvertStringToDateTime(endDate), currentUser.UTCOffsetMinutes);
+			var parameters = new[]
+			{
+				new SqlParameter("@IdAppUser", idAppUser),
+				new SqlParameter("@IdAccountGroup", idAccountGroup),
+				new SqlParameter("@IdAccount", idAccount),
+				new SqlParameter("@IdAgent", idAgent),
+				new SqlParameter("@Title", title),
+				new SqlParameter("@Description", description),
+				new SqlParameter("@IsPrivate", isPrivate),
+				new SqlParameter("@IsAllDay", isAllDay),
+				new SqlParameter("@IsRepeating", isRepeating),
+				new SqlParameter("@RepeatType", repeatType),
+				new SqlParameter("@RepeatDays", repeatDays),
+				new SqlParameter("@StartDate", startDateTimeZoneConverted),
+				new SqlParameter("@EndDate", endDateTimeZoneConverted),
+				new SqlParameter("@StartTime", startDateTimeZoneConverted != null
+					? startDateTimeZoneConverted.Value.ToShortTimeString()
+					: string.Empty),
+				new SqlParameter("@EndTime", endDateTimeZoneConverted != null
+					? endDateTimeZoneConverted.Value.ToShortTimeString()
+					: string.Empty),
+				new SqlParameter("@IdEventType", idEventType),
+				new SqlParameter("@IdLead", idLead),
+				new SqlParameter("@IdListing", idListing)
+			};
 			try
 			{
-				string parametersValues = String.Join(",", parameters.Where(P => P.Value != null).Select(P => String.Format(" {0}='{1}'", P.ParameterName, (P.Value != null) ? P.Value.ToString() : "null")).ToArray());
+				var parametersValues = string.Join(",", parameters.Where(
+						sqlParameter => sqlParameter.Value != null).Select(parameter =>
+						$" {parameter.ParameterName}='{((parameter.Value != null) ? parameter.Value.ToString() : "null")}'")
+					.ToArray());
 				ExceptionLogger.LogException(new CRMException(parametersValues));
-				DataSet newRecurringEvent = DbHelperSQL.RunProcedure("usp_CRM_CreateCalendarRecurringEvent", parameters, "RecurringEvent");
+				var newRecurringEvent = DbHelperSQL.RunProcedure("usp_CRM_CreateCalendarRecurringEvent", parameters,
+					"RecurringEvent");
 				if (newRecurringEvent != null)
 				{
-					DataRow row = newRecurringEvent.Tables[0].Rows[0];
+					var row = newRecurringEvent.Tables[0].Rows[0];
 					return Convert.ToInt32(row["IdRecurringEvent"]);
 				}
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogException(new CRMException(String.Format("CreateCalendarRecurringEvent {0} - {1}  {2}", Title, Convert.ToString(IdAccount), String.IsNullOrEmpty(IdAgent) ? "Admin" : IdAgent, ex)));
+				ExceptionLogger.LogException(new CRMException(
+					$"CreateCalendarRecurringEvent {title} - {Convert.ToString(idAccount)}  {(string.IsNullOrEmpty(idAgent) ? "Admin" : idAgent)} {ex.Message}"));
 			}
+
 			return -1;
 		}
+
 		#endregion
 
 		#region Update RecurringEvent
+
 		public static bool UpdateRecurringEvent(
-										int IdRecurringEvent,
-										string Title,
-										string Description,
-										char IsPrivate,
-										char IsAllDay,
-										char IsRepeating,
-										string RepeatType,
-										string RepeatDays,
-										char ForceUpdate,
-										string StartDate,
-										string EndDate,
-										string StartTime,
-										string EndTime,
-										int IdEventType = 10,
-										string IdLead = null)
+			int idRecurringEvent,
+			string title,
+			string description,
+			char isPrivate,
+			char isAllDay,
+			char isRepeating,
+			string repeatType,
+			string repeatDays,
+			char forceUpdate,
+			string startDate,
+			string endDate,
+			string startTime,
+			string endTime,
+			int idEventType = 10,
+			string idLead = null)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
-			string AuthenticationToken = currentUser.Token;
-			var timezoneBL = Container.Resolve<ITimeZoneBL>();
-			var startDate = timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(StartDate), currentUser.UTCOffsetMinutes);
-			var endDate = timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(EndDate), currentUser.UTCOffsetMinutes);
-			SqlParameter[] parameters = new SqlParameter[]
-											{
-												new SqlParameter("@IdRecurringEvent", IdRecurringEvent),
-												new SqlParameter("@IdEventType", IdEventType),
-												new SqlParameter("@Title", Title),
-												new SqlParameter("@Description", Description),
-												new SqlParameter("@IsPrivate", IsPrivate),
-												new SqlParameter("@IsRepeating", IsRepeating),
-												new SqlParameter("@RepeatType", RepeatType),
-												new SqlParameter("@RepeatDays", RepeatDays),
-												new SqlParameter("@ForceUpdate", ForceUpdate),
-												new SqlParameter("@StartDate", startDate),
-												new SqlParameter("@EndDate", endDate),
-												new SqlParameter("@StartTime", startDate != null ? startDate.Value.ToShortTimeString() : String.Empty),
-												new SqlParameter("@EndTime", endDate != null ? endDate.Value.ToShortTimeString() : String.Empty),
-												new SqlParameter("@IsAllDay ", IsAllDay),
-												new SqlParameter("@IdLead", IdLead ),
-												new SqlParameter("@AuthenticationToken", AuthenticationToken)
-											};
 
-			string parametersValues = String.Join(",", parameters.Select(P => String.Format("{0}='{1}',", P.ParameterName, (P.Value != null) ? P.Value.ToString() : "null")).ToArray());
+			var idAccount = currentUser.IdAccount;
+			var idAccountGroup = currentUser.IdAccountGroup;
+			var idAgent = currentUser.IdAgent;
+			var idAppUser = currentUser.IdAppUser;
+
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
+			var startDateTimeZoneConverted = timezoneBL.ConvertToServerTimeZone(
+				timezoneBL.ConvertStringToDateTime(startDate), currentUser.UTCOffsetMinutes);
+			var endDateTimeZoneConverted = timezoneBL.ConvertToServerTimeZone(
+				timezoneBL.ConvertStringToDateTime(endDate), currentUser.UTCOffsetMinutes);
+			var parameters = new[]
+			{
+				new SqlParameter("@IdRecurringEvent", idRecurringEvent),
+				new SqlParameter("@IdEventType", idEventType),
+				new SqlParameter("@Title", title),
+				new SqlParameter("@Description", description),
+				new SqlParameter("@IsPrivate", isPrivate),
+				new SqlParameter("@IsRepeating", isRepeating),
+				new SqlParameter("@RepeatType", repeatType),
+				new SqlParameter("@RepeatDays", repeatDays),
+				new SqlParameter("@ForceUpdate", forceUpdate),
+				new SqlParameter("@StartDate", startDateTimeZoneConverted),
+				new SqlParameter("@EndDate", endDateTimeZoneConverted),
+				new SqlParameter("@StartTime", startDateTimeZoneConverted != null
+						? startDateTimeZoneConverted.Value.ToShortTimeString()
+						: string.Empty),
+				new SqlParameter("@EndTime", endDateTimeZoneConverted != null
+						? endDateTimeZoneConverted.Value.ToShortTimeString()
+						: string.Empty),
+				new SqlParameter("@IsAllDay ", isAllDay),
+				new SqlParameter("@IdLead", idLead),
+				new SqlParameter("@IdAppUser", idAppUser),
+				new SqlParameter("@IdAccountGroup", idAccountGroup),
+				new SqlParameter("@IdAccount", idAccount),
+				new SqlParameter("@IdAgent", idAgent)
+			};
+
+			var parametersValues = string.Join(",", parameters.Select(sqlParameter =>
+					$"{sqlParameter.ParameterName}='{((sqlParameter.Value != null) ? sqlParameter.Value.ToString() : "null")}',")
+				.ToArray());
 			try
 			{
-				int rowsAffected = 0;
+				var rowsAffected = 0;
 				DbHelperSQL.RunProcedure("usp_CRM_UpdateCalendarRecurringEvent", parameters, out rowsAffected);
-				return (rowsAffected > 0);
+				return rowsAffected > 0;
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogException(new CRMException("CreateCalendarEvent", ex));
+				ExceptionLogger.LogException(new CRMException(
+					$"UpdateRecurringEvent {title} - {Convert.ToString(idAccount)}  {(string.IsNullOrEmpty(idAgent) ? "Admin" : idAgent)} {ex.Message}"));
 			}
 			return false;
-
 		}
+
 		#endregion
 
 		#region Delete RecurringEvent
-		public static bool DeleteRecurringEvent(int IdRecurringEvent, char ForceUpdate)
+
+		public static bool DeleteRecurringEvent(int idRecurringEvent, char forceUpdate)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
-			string AuthenticationToken = currentUser.Token;
 
-			SqlParameter[] parameters = new SqlParameter[]
-											{
-												new SqlParameter("@IdRecurringEvent", IdRecurringEvent),
-												new SqlParameter("@ForceUpdate", ForceUpdate),
-												new SqlParameter("@AuthenticationToken", AuthenticationToken)
-											};
+			var idAccount = currentUser.IdAccount;
+			var idAccountGroup = currentUser.IdAccountGroup;
+			var idAgent = currentUser.IdAgent;
+			var idAppUser = currentUser.IdAppUser;
 
-			string parametersValues = String.Join(",", parameters.Select(P => String.Format("{0}='{1}',", P.ParameterName, (P.Value != null) ? P.Value.ToString() : "null")).ToArray());
+			var parameters = new[]
+			{
+				new SqlParameter("@IdRecurringEvent", idRecurringEvent),
+				new SqlParameter("@ForceUpdate", forceUpdate),
+				new SqlParameter("@IdAppUser", idAppUser),
+				new SqlParameter("@IdAccountGroup", idAccountGroup),
+				new SqlParameter("@IdAccount", idAccount),
+				new SqlParameter("@IdAgent", idAgent)
+			};
+
+			var parametersValues = string.Join(",", parameters.Select(sqlParameter =>
+					$"{sqlParameter.ParameterName}='{(sqlParameter.Value != null ? sqlParameter.Value.ToString() : "null")}',")
+				.ToArray());
 			try
 			{
-				int rowsAffected = 0;
+				var rowsAffected = 0;
 				DbHelperSQL.RunProcedure("usp_CRM_DeleteCalendarRecurringEvent", parameters, out rowsAffected);
-				return (rowsAffected > 0);
+				return rowsAffected > 0;
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogException(new CRMException(String.Format("DeleteRecurringEvent - {0}", AuthenticationToken), ex));
+				ExceptionLogger.LogException(new CRMException(
+					$"DeleteRecurringEvent {(string.IsNullOrEmpty(idAgent) ? "Admin" : idAgent)} {ex}"));
 			}
+
 			return false;
-
 		}
+
 		#endregion
-
-
+		
 		#region Get RSVPEvents
 		public static List<RsvpEvent> GetRsvpEvents()
 		{
@@ -555,8 +604,7 @@ namespace Gabriels.CRM.LeadManagement
 
 		}
 		#endregion
-
-
+		
 		#region Acknowledge RSVPEvent
 
 		//
