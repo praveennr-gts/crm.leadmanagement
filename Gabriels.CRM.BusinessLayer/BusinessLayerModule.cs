@@ -58,7 +58,6 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<IdentityProviderBL>().As<IIdentityProviderBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<ServiceProviderBL>().As<IServiceProviderBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<ListingsBL>().As<IListingsBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-			builder.RegisterType<ListingsDataBL>().As<IListingsDataBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<ViewsBL>().As<IViewsBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<ContactsBL>().As<IContactsBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<ContactSearcher>().As<IContactSearcher>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);

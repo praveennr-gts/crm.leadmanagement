@@ -272,8 +272,6 @@
     <Compile Include="Listings\Getters\ListingESByListingESInfoGetter.cs" />
     <Compile Include="Listings\Getters\PocketListingByPocketListingInfoGetter.cs" />
     <Compile Include="Listings\Mappers\PocketListingInfoToPocketListingMapperProfile.cs" />
-    <Compile Include="Listings\IListingsDataBL.cs" />
-    <Compile Include="Listings\ListingsDataBL.cs" />
     <Compile Include="Listings\Mappers\ListingESInfoToListingESMapperProfile.cs" />
     <Compile Include="PropertyWebsite\IPropertyWebsiteBL.cs" />
     <Compile Include="PropertyWebsite\PropertyWebsiteBL.cs" />

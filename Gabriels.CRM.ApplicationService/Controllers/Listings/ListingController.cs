@@ -22,13 +22,11 @@ namespace Gabriels.CRM.ApplicationService.Controllers.Listings
 		readonly Regex _regexIdAgent = new Regex(@"([0-9]+)-a-([0-9]+-.+)$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 		readonly IMapper _mapper;
 		private readonly IListingsBL _listingsBL;
-		private readonly IListingsDataBL _listingsDataBL;
 		private readonly IAgentsBL _agentsBL;
 
-		public ListingController(IListingsBL listingsBL, IListingsDataBL listingsDataBL, IAgentsBL agentsBL)
+		public ListingController(IListingsBL listingsBL, IAgentsBL agentsBL)
 		{
 			_listingsBL = listingsBL;
-			_listingsDataBL = listingsDataBL;
 			_agentsBL = agentsBL;
 
 			var listingProfile = new ListingsMapperProfile();
@@ -46,7 +44,6 @@ namespace Gabriels.CRM.ApplicationService.Controllers.Listings
 			if (!Enum.IsDefined(typeof(ElasticSearchType), searchType) || searchType == (int)ElasticSearchType.Contacts)
 				return new ProcessResult
 				{
-					Data = null,
 					Message = "Invalid value for searchType parameter.",
 					Success = false
 				};
@@ -55,7 +52,6 @@ namespace Gabriels.CRM.ApplicationService.Controllers.Listings
 			if (string.IsNullOrEmpty(idListing) && string.IsNullOrEmpty(idMLS) && string.IsNullOrEmpty(zip) && string.IsNullOrEmpty(idAgent))
 				return new ProcessResult
 				{
-					Data = null,
 					Message = "Invalid parameter(s).",
 					Success = false
 				};
@@ -66,7 +62,6 @@ namespace Gabriels.CRM.ApplicationService.Controllers.Listings
 					if (idAppUserContext <= 0 || !int.TryParse(idListing.Replace("-pocket", ""), out var id))
 						return new ProcessResult
 						{
-							Data = null,
 							Message = "Invalid parameter(s).",
 							Success = false
 						};
@@ -75,7 +70,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers.Listings
 
 					return new ProcessResult
 					{
-						Data = new[] { _mapper.Map<Listing>(pocketListing) },
+						Listings = new[] { _mapper.Map<Listing>(pocketListing) },
 						Message = "Invalid parameter(s).",
 						Success = false
 					};
@@ -109,12 +104,20 @@ namespace Gabriels.CRM.ApplicationService.Controllers.Listings
 			else if (!string.IsNullOrEmpty(idAgent))
 				if (elasticSearchType == ElasticSearchType.Agents)
 				{
-					var agentsES = await _agentsBL.GetRecordsByIdsAsync(accountHierarchy, new[] {idAgent}, fields);
+					var agentsES = await _agentsBL.GetRecordsByIdsAsync(accountHierarchy, new[] { idAgent }, fields);
+
+					if (agentsES == null || agentsES.Item2 <= 0)
+						return new ProcessResult
+						{
+							Message = "No agents found.",
+							Success = false
+						};
+
 					var agents = await ProcessESAgents(agentsES.Item1, accountHierarchy);
 
 					return new ProcessResult
 					{
-						Data = agents,
+						Agents = agents,
 						Message = agentsES.Item2.ToString(),
 						Success = true
 					};
@@ -127,7 +130,6 @@ namespace Gabriels.CRM.ApplicationService.Controllers.Listings
 			if (listingsES == null || listingsES.Item2 <= 0)
 				return new ProcessResult
 				{
-					Data = null,
 					Message = "No listings found.",
 					Success = false
 				};
@@ -136,13 +138,13 @@ namespace Gabriels.CRM.ApplicationService.Controllers.Listings
 
 			return new ProcessResult
 			{
-				Data = listings.OrderBy(l => l.IdListing).ToList(),
+				Listings = listings.OrderBy(l => l.IdListing).ToList(),
 				Message = listingsES.Item2.ToString(),
 				Success = true
 			};
 
 		}
-		
+
 		private async Task<IEnumerable<Listing>> ProcessESListings(IEnumerable<ListingES> listingsES, ElasticSearchType elasticSearchType, string accountHierarchy)
 		{
 			var listings = new List<Listing>();
@@ -225,7 +227,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers.Listings
 							partialIdListing += "-offline";
 						}
 
-						var listingInfo = await _listingsDataBL.GetListingInfoAsync(accountHierarchy, partialIdListing);
+						var listingInfo = await _listingsBL.GetListingInfoAsync(accountHierarchy, partialIdListing);
 						if (listingInfo != null)
 						{
 							listing.CommentsLong = listingInfo.CommentsLong;
@@ -233,7 +235,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers.Listings
 							listing.SearchLastUpdate = listingInfo.SearchLastUpdate;
 						}
 
-						var multimedia = await _listingsDataBL.GetListingMultimediaAsync(accountHierarchy, partialIdListing);
+						var multimedia = await _listingsBL.GetListingMultimediaAsync(accountHierarchy, partialIdListing);
 						if (multimedia != null)
 						{
 							var photos = multimedia.Where(p => p.Type == 1).Select(p => p.Path);

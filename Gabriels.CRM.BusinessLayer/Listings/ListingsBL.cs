@@ -13,6 +13,7 @@ using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Configuration;
+using Gabriels.CRM.BusinessLayer.Entities.Listings.ListingsES;
 using Gabriels.CRM.BusinessLayer.Listings.Getters;
 using Gabriels.CRM.Common.Enums;
 using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES;
@@ -450,6 +451,20 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			var result = await _listingsDAL.GetListingExtraInfoAsync(accountHierarchy, idListing);
 
 			return Mapper.Map<ListingExtraData>(result);
+		}
+
+		public async Task<ListingData> GetListingInfoAsync(string accountHierarchy, string idListing)
+		{
+			var result = await _listingsDAL.GetListingInfoAsync(accountHierarchy, idListing);
+
+			return Mapper.Map<ListingData>(result);
+		}
+
+		public async Task<IEnumerable<ListingDataMultimedia>> GetListingMultimediaAsync(string accountHierarchy, string idListing)
+		{
+			var result = await _listingsDAL.GetListingMultimediaAsync(accountHierarchy, idListing);
+
+			return Mapper.Map<IEnumerable<ListingDataMultimedia>>(result);
 		}
 	}
 

@@ -8,6 +8,7 @@ using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
 using Gabriels.CRM.Common.Enums;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.BusinessLayer.Entities.Listings.ListingsES;
 using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES;
 
 namespace Gabriels.CRM.BusinessLayer.Listings
@@ -66,5 +67,9 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 		Task<IEnumerable<ListingAgent>> GetAgentContactInfoAsync(string accountHierarchy, IEnumerable<string> idAgents);
 
 		Task<ListingExtraData> GetListingExtraInfoAsync(string accountHierarchy, string idListing);
+
+		Task<ListingData> GetListingInfoAsync(string accountHierarchy, string idListing);
+
+		Task<IEnumerable<ListingDataMultimedia>> GetListingMultimediaAsync(string accountHierarchy, string idListing);
 	}
 }
