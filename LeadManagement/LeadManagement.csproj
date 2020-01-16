@@ -208,10 +208,6 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
-    <Content Include="ajax\customformmanager.aspx" />
-    <Content Include="ajax\misc.aspx" />
-    <Content Include="ajax\mobile.aspx" />
-    <Content Include="ajax\notifications.aspx" />
     <Content Include="ajax\printorders.aspx" />
     <Content Include="ajax\processPayment.aspx" />
     <Content Include="ajax\subscribe.aspx" />
@@ -276,7 +272,6 @@
     <Content Include="Billing\js\vendor\placeholder.js" />
     <Content Include="Impersonate.aspx" />
     <Content Include="Global.asax" />
-    <Content Include="ajax\email.aspx" />
     <Content Include="Scripts\jquery.signalR-2.2.2.js" />
     <Content Include="Scripts\jquery.signalR-2.2.2.min.js" />
     <Content Include="sso\auth.aspx" />
@@ -315,6 +310,12 @@
     <Compile Include="ajax\ContactsHandler.ashx.cs">
       <DependentUpon>ContactsHandler.ashx</DependentUpon>
     </Compile>
+    <Compile Include="ajax\CustomFormManagerHandler.ashx.cs">
+      <DependentUpon>CustomFormManagerHandler.ashx</DependentUpon>
+    </Compile>
+    <Compile Include="ajax\EmailHandler.ashx.cs">
+      <DependentUpon>EmailHandler.ashx</DependentUpon>
+    </Compile>
     <Compile Include="ajax\FilesHandler.ashx.cs">
       <DependentUpon>FilesHandler.ashx</DependentUpon>
     </Compile>
@@ -332,6 +333,15 @@
     </Compile>
     <Compile Include="ajax\ListingsHandler.ashx.cs">
       <DependentUpon>ListingsHandler.ashx</DependentUpon>
+    </Compile>
+    <Compile Include="ajax\MiscHandler.ashx.cs">
+      <DependentUpon>MiscHandler.ashx</DependentUpon>
+    </Compile>
+    <Compile Include="ajax\MobileHandler.ashx.cs">
+      <DependentUpon>MobileHandler.ashx</DependentUpon>
+    </Compile>
+    <Compile Include="ajax\NotificationsHandler.ashx.cs">
+      <DependentUpon>NotificationsHandler.ashx</DependentUpon>
     </Compile>
     <Compile Include="ajax\ProjectsHandler.ashx.cs">
       <DependentUpon>ProjectsHandler.ashx</DependentUpon>
@@ -353,18 +363,6 @@
     </Compile>
     <Compile Include="ajax\QuickSearchHandler.ashx.cs">
       <DependentUpon>QuickSearchHandler.ashx</DependentUpon>
-    </Compile>
-    <Compile Include="ajax\customformmanager.aspx.cs">
-      <DependentUpon>customformmanager.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="ajax\mobile.aspx.cs">
-      <DependentUpon>mobile.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="ajax\notifications.aspx.cs">
-      <DependentUpon>notifications.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="ajax\printorders.aspx.cs">
       <DependentUpon>printorders.aspx</DependentUpon>
@@ -407,10 +405,6 @@
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="Base\BasePage.cs">
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="ajax\misc.aspx.cs">
-      <DependentUpon>misc.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="Billing\billingmanager.aspx.cs">
@@ -493,10 +487,6 @@
     <Compile Include="InternalClasses\ContactListing.cs" />
     <Compile Include="InternalClasses\LatestLeadMessage.cs" />
     <Compile Include="Enums\Enums.cs" />
-    <Compile Include="ajax\email.aspx.cs">
-      <DependentUpon>email.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
     <Compile Include="InternalClasses\ActionParameters.cs" />
     <Compile Include="Base\BaseConfiguration.cs" />
     <Compile Include="InternalClasses\Contact.cs" />
@@ -577,6 +567,11 @@
     <Content Include="Billing\ajax\BillingHandler.ashx" />
     <Content Include="ajax\ReportsHandler.ashx" />
     <Content Include="ajax\ServiceProvidersHandler.ashx" />
+    <Content Include="ajax\CustomFormManagerHandler.ashx" />
+    <Content Include="ajax\EmailHandler.ashx" />
+    <Content Include="ajax\MiscHandler.ashx" />
+    <Content Include="ajax\MobileHandler.ashx" />
+    <Content Include="ajax\NotificationsHandler.ashx" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.eot" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.ttf" />
     <None Include="Billing\fonts\Avenir\AvenirLT-Heavy.woff" />
