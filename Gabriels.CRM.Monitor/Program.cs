@@ -10,7 +10,7 @@ namespace Gabriels.CRM.Monitor
 {
 	static class Program
 	{
-		private static ILog Logger;
+		private static ILog _logger;
 
 		/// <summary>
 		/// The main entry point for the application.
@@ -18,29 +18,28 @@ namespace Gabriels.CRM.Monitor
 		static void Main()
 		{
 			XmlConfigurator.Configure();
-			Logger = LogManager.GetLogger("MonitorExceptionLogger");
+			_logger = LogManager.GetLogger("MonitorExceptionLogger");
 
 			TaskScheduler.UnobservedTaskException += TaskScheduler_UnobservedTaskException;
-			AsyncContext.Run(() => MainAsync());
+			AsyncContext.Run(MainAsync);
 		}
 
 		static void TaskScheduler_UnobservedTaskException(object sender, UnobservedTaskExceptionEventArgs e)
 		{
-			Logger.Error("UnobservedTaskException", e.Exception);
+			_logger.Error("UnobservedTaskException", e.Exception);
 		}
 
 		static async Task MainAsync()
 		{
 			await Task.Run(async () =>
 			{
-				Gabriels.CRM.ModuleContainer.Container.Initialize(new List<Module> { new MonitorModule() });
+				ModuleContainer.Container.Initialize(new List<Module> {new MonitorModule()});
 
-				ServiceBase[] ServicesToRun;
-				ServicesToRun = new ServiceBase[]
+				var servicesToRun = new ServiceBase[]
 				{
 					new ContactMonitorService()
 				};
-				ServiceBase.Run(ServicesToRun);
+				ServiceBase.Run(servicesToRun);
 			});
 		}
 	}

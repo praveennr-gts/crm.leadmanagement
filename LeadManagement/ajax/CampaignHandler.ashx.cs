@@ -53,7 +53,7 @@ namespace LeadManagement.ajax
 			{
 				type = (CampaignType) ActionParameters.GetInt("campaigntype");
 			}
-			catch (Exception ex)
+			catch (Exception)
 			{
 				//let type be ListingSearch
 			}
@@ -296,7 +296,7 @@ namespace LeadManagement.ajax
 											//join the dates each listing was clicked by ,
 										}).ToList();
 								}
-								catch (Exception ex)
+								catch (Exception)
 								{
 									//
 								}
@@ -344,8 +344,8 @@ namespace LeadManagement.ajax
 								campaignEmail.Listings.AddRange(listing);
 								campaignEmails.Add(campaignEmail);
 							}
-							catch (Exception ex)
-							{
+							catch (Exception)
+								{
 								//
 							}
 						}

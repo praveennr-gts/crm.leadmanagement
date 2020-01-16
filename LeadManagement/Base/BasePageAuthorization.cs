@@ -1,6 +1,5 @@
 ﻿using Gabriels.CRM.Common.Authorization;
 using LeadManagement.ajax;
-using LeadManagement.Includes.ajax;
 using System;
 using System.Collections.Generic;
 

@@ -14,7 +14,7 @@ CREATE PROCEDURE [dbo].[usp_Utility_UpdateDripEmailStatus] @IdDripEmail INT
 AS
 BEGIN
 	-- this will store the number of rows affected by the update to the new status
-	DECLARE @campaignUpdateRowCount INT
+	DECLARE @campaignUpdateRowCount INT = 0
 
 	-- make this serializable to ensure the max level of data access consistency
 	SET TRANSACTION ISOLATION LEVEL SERIALIZABLE
@@ -53,6 +53,9 @@ BEGIN
 
 	COMMIT TRANSACTION
 
+	-- Return the number of updated records
+	SELECT @campaignUpdateRowCount as Updated
+
 	--Drip Workflow Email Completed  
 	IF (
 			@ProcessStatus = (
@@ -77,6 +80,7 @@ BEGIN
 		WHERE b.IdDripEmail = @IdDripEmail
 			AND c.Sequence > a.Sequence
 	END
+	
 END
 GO
 

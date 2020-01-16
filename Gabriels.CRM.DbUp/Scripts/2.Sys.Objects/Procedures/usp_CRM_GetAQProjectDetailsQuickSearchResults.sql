@@ -34,7 +34,13 @@ BEGIN
 		AND IdAccount = @IdAccount
 
 	SELECT TOP (@ResultCount) T.Title AS Title
-		,ISNULL(pt.NAME, '') AS Subtitle
+		,CASE 
+				WHEN  ap.OrderTitle LIKE '%' + @SearchTerm + '%'
+					THEN ap.OrderTitle
+				WHEN ae.TemplateName LIKE '%' + @SearchTerm + '%'
+					THEN ae.TemplateName
+				ELSE ISNULL(pt.NAME, '')
+				END AS Subtitle
 		,t.IdTask AS Id
 	FROM Project_Tasks t WITH (NOLOCK)
 	INNER JOIN Project_TaskTypes pt WITH (NOLOCK) ON t.IdTaskType = pt.IdProjectTaskType

@@ -138,6 +138,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
 	public static class EndecaUtility
 	{
 
+
 		#region Private Members
 		/// <summary>
 		/// the lookup to get Pipeline info by idwebsite
@@ -170,6 +171,8 @@ namespace Gabriels.CRM.LeadCore.Utilities
 			return lookup;
 		}
 		#endregion
+
+		public static string AccountHierarchyRoot { get; set; }
 
 		/// <summary>
 		/// Returnes cached refinemntes for search filters
@@ -1112,7 +1115,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
 							return null;
 						}
 
-					return new ERecSearch("AccountHierarchy", String.Format("./{0}/", AccountHierarchy));
+					return new ERecSearch("AccountHierarchy", String.Format("{0}/{1}/", AccountHierarchyRoot, AccountHierarchy));
 
 
 					}
