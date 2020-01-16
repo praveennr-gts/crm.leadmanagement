@@ -46,6 +46,7 @@ BEGIN
 	END
 
 	SELECT A.IdAppUser
+		, IdRecord AS IdAgent
 		,A.FirstName + ' ' + A.LastName AS 'Name'
 	FROM AppUser A WITH (NOLOCK)
 	INNER JOIN AppUser_Contexts AC WITH (NOLOCK) ON A.IdAppUser = AC.IdAppUser
