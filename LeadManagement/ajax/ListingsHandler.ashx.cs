@@ -617,11 +617,10 @@ namespace LeadManagement.ajax
 							throw new AuthorizationException();
 						}
 
-						long totalListingCount = 0;
 						var listingWithCount = ListingController.GetFilteredListings(
 							ActionParameters, ListingFilterType.AgentSoldListings);
 						var soldListings = listingWithCount.Value;
-						totalListingCount = listingWithCount.Key;
+						var totalListingCount = listingWithCount.Key;
 						foreach (var listing in soldListings)
 						{
 							listing.CommentsLong = string.Empty;
@@ -661,24 +660,35 @@ namespace LeadManagement.ajax
 								Message = "ErrorAuthorizingAction"
 							};
 						}
-						else
+						var addressDisplay = ActionParameters.GetString("addressDisplay");
+						if (string.IsNullOrEmpty(addressDisplay) &&
+							!FeatureConfiguration.IsFeatureEnabled("enableContractSignedListingsOnLoad"))
 						{
-							var count = ActionParameters.GetInt("count");
-							var listings = ListingController.GetListingsByMarketStatusAndAddress(
-								new[] {"Under Contract", "Contract Pending"},
-								ActionParameters.GetString("addressDisplay"),
-								count > 0 ? count : 500, PipelineType.ActiveListings);
 							return new ProcessActionResult
 							{
 								Status = true,
 								Data = new
 								{
-									totalListingCount = listings.Key,
-									listings = listings.Value
+									totalListingCount = 0,
+									listings = new List<Listing>().ToArray()
 								}
 							};
-
 						}
+
+						var count = ActionParameters.GetInt("count");
+						var listings = ListingController.GetListingsByMarketStatusAndAddress(
+							new[] {"Under Contract", "Contract Pending"},
+							addressDisplay,
+							count > 0 ? count : 500, PipelineType.ActiveListings);
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new
+							{
+								totalListingCount = listings.Key,
+								listings = listings.Value
+							}
+						};
 					}
 					catch (Exception ex)
 					{
@@ -712,23 +722,36 @@ namespace LeadManagement.ajax
 							};
 
 						}
-						else
+
+						var addressDisplay = ActionParameters.GetString("addressDisplay");
+						if (string.IsNullOrEmpty(addressDisplay) &&
+							!FeatureConfiguration.IsFeatureEnabled("enableTemporaryOffMarketListingsOnLoad"))
 						{
-							var count = ActionParameters.GetInt("count");
-							var listings = ListingController.GetListingsByMarketStatusAndAddress(
-								new[] {"Temporarily Off Market"}, ActionParameters.GetString("addressDisplay"),
-								count > 0 ? count : 500, PipelineType.OfflineListings);
 							return new ProcessActionResult
 							{
 								Status = true,
 								Data = new
 								{
-									totalListingCount = listings.Key,
-									listings = listings.Value
+									totalListingCount = 0,
+									listings = new List<Listing>().ToArray()
 								}
 							};
-
 						}
+
+						var count = ActionParameters.GetInt("count");
+						var listings = ListingController.GetListingsByMarketStatusAndAddress(
+							new[] {"Temporarily Off Market"}, 
+							addressDisplay,
+							count > 0 ? count : 500, PipelineType.OfflineListings);
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new
+							{
+								totalListingCount = listings.Key,
+								listings = listings.Value
+							}
+						};
 					}
 					catch (Exception ex)
 					{

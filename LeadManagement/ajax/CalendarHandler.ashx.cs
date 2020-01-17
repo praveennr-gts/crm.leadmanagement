@@ -43,10 +43,6 @@ namespace LeadManagement.ajax
         {
             var status = false;
 
-            // TODO: enable for loader testing and then remove it!
-            // Thread.Sleep((int)TimeSpan.FromSeconds(3).TotalMilliseconds);
-            // await Task.Delay((int)TimeSpan.FromSeconds(3).TotalMilliseconds);
-
             switch (action)
             {
                 case AcknowledgeRsvpEvent:
