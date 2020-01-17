@@ -1,0 +1,98 @@
+﻿using Gabriels.CRM.LeadManagement;
+using System;
+using System.Net;
+using System.Threading.Tasks;
+using System.Web;
+using System.Web.SessionState;
+
+namespace LeadManagement.ajax
+{
+    /// <summary>
+    /// Summary description for WidgetHandler
+    /// </summary>
+    public class WidgetHandler : AjaxHandler, IReadOnlySessionState
+    {
+        internal const string ViewAll = "ViewAll";
+        internal const string UpdateWidget = "UpdateWidget";
+
+        private const string Detail = "Detail";
+
+        public override async Task<ProcessActionResult> GetActionResult(string action)
+        {
+            switch (action)
+            {
+                case ViewAll:
+                {
+                    var widgets = CustomWidgetController.GetCustomWidgetConfigurations();
+                    return new ProcessActionResult
+                    {
+                        Status = true,
+                        Data = new
+                        {
+                            widgets = widgets?.ToArray(),
+                            ServiceUrl = LeadManagementHelper.FileServiceUrl
+                        }
+                    };
+                }
+
+                case Detail:
+                {
+                    if (ActionParameters.GetInt("IdCustomWidgetTemplate") == 0)
+                    {
+                        HandleError((int) HttpStatusCode.InternalServerError, "Invalid parameters");
+                        break;
+                    }
+
+                    var widget = CustomWidgetController.GetCustomWidgetByIdWidgetTemplate(
+                        ActionParameters.GetInt("IdCustomWidgetTemplate"));
+
+                    return new ProcessActionResult
+                    {
+                        Status = widget != null,
+                        Data = new {widget}
+                    };
+                }
+
+                case UpdateWidget:
+                {
+                    if (ActionParameters.GetInt("IdCustomWidget") == 0)
+                    {
+                        HandleError((int) HttpStatusCode.InternalServerError, "Invalid parameters");
+                        break;
+                    }
+
+                    var status = CustomWidgetController.UpdateCustomWidgetbyId(
+                        ActionParameters.GetInt("IdCustomWidget"),
+                        ActionParameters.GetString("WidgetConfiguration"));
+
+                    return new ProcessActionResult
+                    {
+                        Status = status,
+                        Message = status ? string.Empty : "Success updating widget configuration",
+                        Data = null
+                    };
+                }
+
+                default:
+                {
+                    throw new Exception($"Action implementation is missing for {action}.");
+                }
+            }
+
+            if (!HttpContext.Current.Response.IsClientConnected)
+            {
+                return new ProcessActionResult
+                {
+                    Status = false,
+                    Message = "Error Processing Calendar - Client is not connected."
+                };
+            }
+
+            return new ProcessActionResult
+            {
+                Status = false,
+                Message = "Error Processing Calendar."
+            };
+        }
+    }
+}

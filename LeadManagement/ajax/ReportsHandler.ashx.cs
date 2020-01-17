@@ -1,0 +1,221 @@
+﻿using CsvHelper;
+using Gabriels.CRM.BusinessLayer.TimeZone;
+using Gabriels.CRM.Common.Logging;
+using Gabriels.CRM.LeadManagement;
+using Gabriels.CRM.ModuleContainer;
+using System;
+using System.IO;
+using System.Text.RegularExpressions;
+using System.Threading.Tasks;
+using System.Web;
+using System.Web.SessionState;
+
+namespace LeadManagement.ajax
+{
+	/// <summary>
+	/// Summary description for ReportsHandler
+	/// </summary>
+	public class ReportsHandler : AjaxHandler, IReadOnlySessionState
+	{
+		internal const string ViewAll = "ViewAll";
+
+		private const string Detail = "Detail";
+		private const string RunReport = "RunReport";
+		private const string RunReportAction = "RunReportAction";
+		private const string GetWidgetsConfigurations = "GetWidgetsConfigurations";
+		private const string GetWidgetData = "GetWidgetData";
+		private const string ToCsv = "ToCSV";
+
+		public override async Task<ProcessActionResult> GetActionResult(string action)
+		{
+			string returnValue;
+			switch (action)
+			{
+				case ViewAll:
+				{
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new {reports = ReportController.GetReports()}
+					};
+				}
+
+				case Detail:
+				{
+					var reportData = ReportController.GetReportConfigById(ActionParameters.GetInt("IdReport"));
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new {report = reportData}
+					};
+				}
+
+				case RunReport:
+				{
+					try
+					{
+						var idReport = ActionParameters.GetInt("IdReport");
+						var rd = ReportController.RunReport(idReport, ActionParameters);
+						return new ProcessActionResult
+						{
+							Data = new {reportData = rd},
+							Message = rd.DataRows.Count > 0 ? string.Empty : "No Report Data",
+							Status = true
+						};
+					}
+					catch (Exception ex)
+					{
+						ExceptionLogger.LogException(new CRMException(
+							$"RunReport {LeadManagementHelper.Serialize(ActionParameters)}", ex));
+
+						var message = ex is AuthorizationException
+							? "User has no permissions to view report."
+							: "Server error. Please contact techsupport.";
+						return new ProcessActionResult
+						{
+							Status = false,
+							Message = message
+						};
+					}
+				}
+
+				case RunReportAction:
+				{
+					var statusActionReport = ReportController.RunReportAction(
+						ActionParameters.GetString("action"),
+						ActionParameters.GetString("id"));
+					return new ProcessActionResult
+					{
+						Data = null,
+						Status = statusActionReport
+					};
+				}
+
+				case GetWidgetsConfigurations:
+				{
+					var idTaskType = !string.IsNullOrEmpty(ActionParameters.GetString("IdTaskType"))
+						? ActionParameters.GetString("IdTaskType")
+						: null;
+
+					string type = null;
+					//pmp
+					if (idTaskType != null)
+					{
+						if (Convert.ToInt16(idTaskType) == 2)
+						{
+							type = "AOD";
+						}
+						else if (Convert.ToInt16(idTaskType) == 3)
+						{
+							type = "PropertyMarketingPackages";
+						}
+					}
+
+					var configs = ReportController.GetWidgetsConfigurations(type);
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new {widgetConfigs = configs.ToArray()}
+					};
+				}
+
+				case GetWidgetData:
+				{
+					var data = ReportController.GetWidgetData(ActionParameters);
+					return new ProcessActionResult
+					{
+						Status = data != null,
+						Data = data == null ? null : new {widgetData = data.ToArray()}
+					};
+				}
+
+				case ToCsv:
+				{
+					var idReport = ActionParameters.GetInt("IdReport");
+					try
+					{
+						var rd = ReportController.RunReport(idReport, ActionParameters);
+						var columns = rd.Columns;
+						var rows = rd.DataRows;
+						var writer = new StringWriter();
+						var csv = new CsvWriter(writer);
+						foreach (var col in columns)
+						{
+							csv.WriteField(col);
+						}
+
+						csv.NextRecord();
+						foreach (var row in rows)
+						{
+							foreach (var col in columns)
+							{
+								csv.WriteField(row.ContainsKey(col)
+									? Regex.Replace(row[col], @"<[^>]+>|&nbsp;", string.Empty).Trim()
+									: string.Empty);
+							}
+
+							csv.NextRecord();
+						}
+
+						returnValue = writer.ToString();
+					}
+					catch (Exception ex)
+					{
+						ExceptionLogger.LogException(new CRMException(
+							$"ToCSV {LeadManagementHelper.Serialize(ActionParameters)}", ex));
+						returnValue = string.Empty;
+					}
+
+					break;
+				}
+
+				default:
+				{
+					throw new Exception($"Action implementation is missing for {action}.");
+				}
+			}
+
+			returnValue = returnValue.Trim();
+
+			if (string.Equals(action, ToCsv, StringComparison.OrdinalIgnoreCase))
+			{
+				var timezoneBL = Container.Resolve<ITimeZoneBL>();
+				var attachment = string.Format("attachment; filename=report-{0}.csv",
+					timezoneBL.ConvertDateTimeToString(
+						timezoneBL.ConvertToLocalDateTime(DateTime.Now,
+							AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy"));
+				HttpContext.Current.Response.Clear();
+				HttpContext.Current.Response.ClearHeaders();
+				HttpContext.Current.Response.ClearContent();
+				HttpContext.Current.Response.AddHeader("content-disposition", attachment);
+				HttpContext.Current.Response.ContentType = "text/csv";
+				HttpContext.Current.Response.AddHeader("Pragma", "public");
+
+				HttpContext.Current.Response.Write(returnValue);
+
+				return new ProcessActionResult
+				{
+					Status = true,
+					Message = "CSV Generated Successfully!"
+				};
+			}
+
+			HttpContext.Current.Response.Write(returnValue);
+
+			if (!HttpContext.Current.Response.IsClientConnected)
+			{
+				return new ProcessActionResult
+				{
+					Status = false,
+					Message = "Error Processing Reports - Client is not connected."
+				};
+			}
+
+			return new ProcessActionResult
+			{
+				Status = false,
+				Message = "Error Processing Reports."
+			};
+		}
+	}
+}

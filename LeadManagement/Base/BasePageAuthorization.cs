@@ -1,6 +1,5 @@
 ﻿using Gabriels.CRM.Common.Authorization;
 using LeadManagement.ajax;
-using LeadManagement.Includes.ajax;
 using System;
 using System.Collections.Generic;
 
@@ -11,38 +10,6 @@ namespace Gabriels.CRM.LeadManagement
 		protected static Dictionary<Tuple<Type, PageAction>, List<string>> PageActionsPermissionsDictionary =
 			new Dictionary<Tuple<Type, PageAction>, List<string>>
 			{
-				//Business Reports
-				{
-					new Tuple<Type, PageAction>(typeof(Reports), PageAction.ViewAll),
-					new List<string> {PermissionKey.ViewReports}
-				},
-
-				//Business Service Providers
-				{
-					new Tuple<Type, PageAction>(typeof(ServiceProviders), PageAction.ViewAll),
-					new List<string> {PermissionKey.ViewServiceProvider}
-				},
-				{
-					new Tuple<Type, PageAction>(typeof(ServiceProviders), PageAction.Detail),
-					new List<string> {PermissionKey.ViewServiceProvider}
-				},
-				{
-					new Tuple<Type, PageAction>(typeof(ServiceProviders), PageAction.AddServiceProvider),
-					new List<string> {PermissionKey.AddEditServiceProvider}
-				},
-				{
-					new Tuple<Type, PageAction>(typeof(ServiceProviders), PageAction.UpdateServiceProvider),
-					new List<string> {PermissionKey.AddEditServiceProvider}
-				},
-				{
-					new Tuple<Type, PageAction>(typeof(ServiceProviders), PageAction.DeleteServiceProvider),
-					new List<string> {PermissionKey.DeleteServiceProvider}
-				},
-				{
-					new Tuple<Type, PageAction>(typeof(ServiceProviders), PageAction.ReviewServiceProvider),
-					new List<string> {PermissionKey.AddReview}
-				},
-
 				//Projects
 				{
 					new Tuple<Type, PageAction>(typeof(CalendarHandler), PageAction.AddAssistantAvailability),
@@ -51,21 +18,6 @@ namespace Gabriels.CRM.LeadManagement
 				{
 					new Tuple<Type, PageAction>(typeof(CalendarHandler), PageAction.UpdateAssistantAvailability),
 					new List<string> {PermissionKey.AddEditAvailability}
-				},
-
-				{
-					new Tuple<Type, PageAction>(typeof(Widget), PageAction.ViewAll),
-					new List<string> {PermissionKey.ViewWidgets}
-				},
-				{
-					new Tuple<Type, PageAction>(typeof(Widget), PageAction.UpdateWidget),
-					new List<string> {PermissionKey.EditWidgets}
-				},
-
-				//Templates
-				{
-					new Tuple<Type, PageAction>(typeof(PrintOrders), PageAction.ViewAll),
-					new List<string> {PermissionKey.ViewPrintOrder}
 				},
 			};
 

@@ -44,6 +44,43 @@ namespace LeadManagement.ajax
 					new List<string> {PermissionKey.DeleteEmailListingTemplate}
 				},
 
+				//Business Reports
+				{
+					new Tuple<Type, string>(typeof(ReportsHandler), ReportsHandler.ViewAll),
+					new List<string> {PermissionKey.ViewReports}
+				},
+
+				//Business Service Providers
+				{
+					new Tuple<Type, string>(typeof(ServiceProvidersHandler), ServiceProvidersHandler.ViewAll),
+					new List<string> {PermissionKey.ViewServiceProvider}
+				},
+				{
+					new Tuple<Type, string>(typeof(ServiceProvidersHandler), ServiceProvidersHandler.Detail),
+					new List<string> {PermissionKey.ViewServiceProvider}
+				},
+				{
+					new Tuple<Type, string>(typeof(ServiceProvidersHandler),
+						ServiceProvidersHandler.AddServiceProvider),
+					new List<string> {PermissionKey.AddEditServiceProvider}
+				},
+				{
+					new Tuple<Type, string>(typeof(ServiceProvidersHandler),
+						ServiceProvidersHandler.UpdateServiceProvider),
+					new List<string> {PermissionKey.AddEditServiceProvider}
+				},
+				{
+					new Tuple<Type, string>(typeof(ServiceProvidersHandler),
+						ServiceProvidersHandler.DeleteServiceProvider),
+					new List<string> {PermissionKey.DeleteServiceProvider}
+				},
+				{
+					new Tuple<Type, string>(typeof(ServiceProvidersHandler),
+						ServiceProvidersHandler.ReviewServiceProvider),
+					new List<string> {PermissionKey.AddReview}
+				},
+
+
 				//Calendar
 				{
 					new Tuple<Type, string>(typeof(CalendarHandler), CalendarHandler.ViewAll),
@@ -244,16 +281,36 @@ namespace LeadManagement.ajax
 					new List<string> {PermissionKey.ViewTeamUsers}
 				},
 
+				//Templates
+				{
+					new Tuple<Type, string>(typeof(PrintOrdersHandler), PrintOrdersHandler.ViewAll),
+					new List<string> {PermissionKey.ViewPrintOrder}
+				},
+
 				//Utility
 				{
 					new Tuple<Type, string>(typeof(UtilityHandler), UtilityHandler.PreviewListingAlertResults),
 					new List<string> {PermissionKey.ViewListingAlert}
 				},
+
+				//Widget
+				{
+					new Tuple<Type, string>(typeof(WidgetHandler), WidgetHandler.ViewAll),
+					new List<string> {PermissionKey.ViewWidgets}
+				},
+				{
+					new Tuple<Type, string>(typeof(WidgetHandler), WidgetHandler.UpdateWidget),
+					new List<string> {PermissionKey.EditWidgets}
+				},
 			};
 
-		protected static Dictionary<Tuple<Type, string>, string> PageActionsConfigurationFeatureDictionary = new Dictionary<Tuple<Type, string>, string>
-		{
-			{ new Tuple<Type, string>(typeof(UtilityHandler), UtilityHandler.GenerateTemplate), ConfigurationFeature.EnableListingTemplateGeneration }
-		};
+		protected static Dictionary<Tuple<Type, string>, string> PageActionsConfigurationFeatureDictionary =
+			new Dictionary<Tuple<Type, string>, string>
+			{
+				{
+					new Tuple<Type, string>(typeof(UtilityHandler), UtilityHandler.GenerateTemplate),
+					ConfigurationFeature.EnableListingTemplateGeneration
+				}
+			};
 	}
 }

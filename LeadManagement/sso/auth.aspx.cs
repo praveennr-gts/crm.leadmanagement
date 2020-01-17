@@ -5,18 +5,17 @@ namespace LeadManagement
 {
     public class SSOAuth : BasePage
     {
-        protected string ssoType;
-        protected string ssoTypeDisplay;
-        protected string url;
+        protected string SSOType;
+        protected string SSOTypeDisplay;
+        protected string Url;
         protected SsoCredentials LoginSSO = new SsoCredentials();
-        protected string version = string.Empty;
+        protected string Version = string.Empty;
 
         protected void Page_Load(object sender, EventArgs e)
         {
-            var version = LeadManagementHelper.GetRefreshVersion(Cache);
             var currentUser = AuthenticationManager.CurrentUser;
 
-            url = (Request.IsSecureConnection ? "https://" : "http://") + Request.Url.Host + "/ajax/UserHandler.ashx";
+            Url = (Request.IsSecureConnection ? "https://" : "http://") + Request.Url.Host + "/ajax/UserHandler.ashx";
             if (currentUser == null)
             {
                 Response.Redirect("home");
@@ -24,24 +23,24 @@ namespace LeadManagement
                 return;
             }
 
-            ssoType = Request.QueryString["type"];
-            switch (ssoType)
+            SSOType = Request.QueryString["type"];
+            switch (SSOType)
             {
                 case "toolkitcma":
                 {
                     LoginSSO = UserController.GetSSOLoginCredentials(SSOProvider.ToolkitCMA);
-                    ssoTypeDisplay = "Toolkit CMA";
+                    SSOTypeDisplay = "Toolkit CMA";
                     break;
                 }
                 case "xpressdocs":
                 {
                     LoginSSO = UserController.GetSSOLoginCredentials(SSOProvider.XpressDocs);
-                    ssoTypeDisplay = "Xpressdocs";
+                    SSOTypeDisplay = "Xpressdocs";
                     break;
                 }
                 case "listhub":
                 {
-                    ssoTypeDisplay = "ListHub";
+                    SSOTypeDisplay = "ListHub";
                     LoginSSO = UserController.GetSSOLoginCredentials(SSOProvider.ListHub);
                     var listHubUrl = LoginSSO.GetListHubRedirectURL();
                     if (!string.IsNullOrEmpty(listHubUrl))
@@ -57,7 +56,7 @@ namespace LeadManagement
                 }
                 case "olr":
                 {
-                    ssoTypeDisplay = "OLR";
+                    SSOTypeDisplay = "OLR";
                     LoginSSO = UserController.GetSSOLoginCredentials(SSOProvider.OLR);
                     var olrUrl = LoginSSO.GetOLRRedirectURL();
                     if (!string.IsNullOrEmpty(olrUrl))
@@ -73,7 +72,7 @@ namespace LeadManagement
                 }
                 case "cloudcma":
                 {
-                    ssoTypeDisplay = "CloudCMA";
+                    SSOTypeDisplay = "CloudCMA";
                     LoginSSO = UserController.GetSSOLoginCredentials(SSOProvider.CloudCMA);
                     var cloudCmaRedirectUrl = LoginSSO.GetCloudCMARedirectURL();
                     if (!string.IsNullOrEmpty(cloudCmaRedirectUrl))
