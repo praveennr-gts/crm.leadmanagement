@@ -208,10 +208,6 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
-    <Content Include="ajax\printorders.aspx" />
-    <Content Include="ajax\processPayment.aspx" />
-    <Content Include="ajax\subscribe.aspx" />
-    <Content Include="ajax\widget.aspx" />
     <Content Include="OAuth\OAuth.aspx" />
     <Content Include="Billing\billingmanager.aspx" />
     <Content Include="Billing\css\custom.css" />
@@ -343,6 +339,12 @@
     <Compile Include="ajax\NotificationsHandler.ashx.cs">
       <DependentUpon>NotificationsHandler.ashx</DependentUpon>
     </Compile>
+    <Compile Include="ajax\PrintOrdersHandler.ashx.cs">
+      <DependentUpon>PrintOrdersHandler.ashx</DependentUpon>
+    </Compile>
+    <Compile Include="ajax\ProcessPaymentHandler.ashx.cs">
+      <DependentUpon>ProcessPaymentHandler.ashx</DependentUpon>
+    </Compile>
     <Compile Include="ajax\ProjectsHandler.ashx.cs">
       <DependentUpon>ProjectsHandler.ashx</DependentUpon>
     </Compile>
@@ -355,6 +357,9 @@
     <Compile Include="ajax\StatsHandler.ashx.cs">
       <DependentUpon>StatsHandler.ashx</DependentUpon>
     </Compile>
+    <Compile Include="ajax\SubscribeHandler.ashx.cs">
+      <DependentUpon>SubscribeHandler.ashx</DependentUpon>
+    </Compile>
     <Compile Include="ajax\UserHandler.ashx.cs">
       <DependentUpon>UserHandler.ashx</DependentUpon>
     </Compile>
@@ -364,27 +369,14 @@
     <Compile Include="ajax\QuickSearchHandler.ashx.cs">
       <DependentUpon>QuickSearchHandler.ashx</DependentUpon>
     </Compile>
-    <Compile Include="ajax\printorders.aspx.cs">
-      <DependentUpon>printorders.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="ajax\processPayment.aspx.cs">
-      <DependentUpon>processPayment.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
     <Compile Include="ajax\ConfigurationHandler.ashx.cs">
       <DependentUpon>ConfigurationHandler.ashx</DependentUpon>
-    </Compile>
-    <Compile Include="ajax\subscribe.aspx.cs">
-      <DependentUpon>subscribe.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="ajax\UtilityHandler.ashx.cs">
       <DependentUpon>UtilityHandler.ashx</DependentUpon>
     </Compile>
-    <Compile Include="ajax\widget.aspx.cs">
-      <DependentUpon>widget.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
+    <Compile Include="ajax\WidgetHandler.ashx.cs">
+      <DependentUpon>WidgetHandler.ashx</DependentUpon>
     </Compile>
     <Compile Include="Base\AjaxHandlerAuthorization.cs" />
     <Compile Include="Billing\ajax\BillingHandler.ashx.cs">
@@ -567,6 +559,10 @@
     <Content Include="Billing\ajax\BillingHandler.ashx" />
     <Content Include="ajax\ReportsHandler.ashx" />
     <Content Include="ajax\ServiceProvidersHandler.ashx" />
+    <Content Include="ajax\PrintOrdersHandler.ashx" />
+    <Content Include="ajax\ProcessPaymentHandler.ashx" />
+    <Content Include="ajax\SubscribeHandler.ashx" />
+    <Content Include="ajax\WidgetHandler.ashx" />
     <Content Include="ajax\CustomFormManagerHandler.ashx" />
     <Content Include="ajax\EmailHandler.ashx" />
     <Content Include="ajax\MiscHandler.ashx" />

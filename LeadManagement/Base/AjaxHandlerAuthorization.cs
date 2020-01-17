@@ -281,10 +281,26 @@ namespace LeadManagement.ajax
 					new List<string> {PermissionKey.ViewTeamUsers}
 				},
 
+				//Templates
+				{
+					new Tuple<Type, string>(typeof(PrintOrdersHandler), PrintOrdersHandler.ViewAll),
+					new List<string> {PermissionKey.ViewPrintOrder}
+				},
+
 				//Utility
 				{
 					new Tuple<Type, string>(typeof(UtilityHandler), UtilityHandler.PreviewListingAlertResults),
 					new List<string> {PermissionKey.ViewListingAlert}
+				},
+
+				//Widget
+				{
+					new Tuple<Type, string>(typeof(WidgetHandler), WidgetHandler.ViewAll),
+					new List<string> {PermissionKey.ViewWidgets}
+				},
+				{
+					new Tuple<Type, string>(typeof(WidgetHandler), WidgetHandler.UpdateWidget),
+					new List<string> {PermissionKey.EditWidgets}
 				},
 			};
 
