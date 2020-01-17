@@ -3,16 +3,32 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Runtime.Serialization;
+using System.Threading.Tasks;
 using System.Xml;
 using Gabriels.CRM.BusinessLayer.Base;
+using Gabriels.CRM.BusinessLayer.DXServiceProxy;
 using Gabriels.CRM.BusinessLayer.Entities.ListingSearchFilters;
+using Gabriels.CRM.Common.Interceptors.Attributes;
 using Gabriels.CRM.Common.Logging;
+using Gabriels.CRM.DataAccessLayerContracts.Listings;
 using Newtonsoft.Json;
 
 namespace Gabriels.CRM.BusinessLayer.ListingSearchFilters
 {
 	public class ListingSearchFiltersBL : BaseBL, IListingSearchFilters
 	{
+		private readonly IListingsDAL _listingsDAL;
+		private readonly IDXServiceProxyBL _dxServiceProxyBL;
+
+		public ListingSearchFiltersBL() { }
+
+		public ListingSearchFiltersBL(IListingsDAL listingsDAL, IDXServiceProxyBL dxServiceProxyBL)
+		{
+			_listingsDAL = listingsDAL;
+			_dxServiceProxyBL = dxServiceProxyBL;
+		}
+
+		[BypassCache]
 		public KeyValuePair<string, string> ToXml(string jsonFilters)
 		{
 			string exception = "Error converting JSON Filters";
@@ -258,6 +274,8 @@ namespace Gabriels.CRM.BusinessLayer.ListingSearchFilters
 			}
 			return new KeyValuePair<string, string>(exception, xmlResult);
 		}
+
+		[BypassCache]
 		public string ToJson(string xmlFilters)
 		{
 			Dictionary<string, object> tempJson = new Dictionary<string, object>();
@@ -380,6 +398,31 @@ namespace Gabriels.CRM.BusinessLayer.ListingSearchFilters
 				return "";
 
 			}
+		}
+
+		public async Task<Dictionary<string, IEnumerable<KeyValuePair<string, string>>>> GetSearchFilters(int idAccountGroup, int idWebsite)
+		{
+			var offices = await _listingsDAL.GetClientOfficeAsync(idWebsite);
+
+			var customNeihgborhoods = await _listingsDAL.GetCustomNeighborhoodsAsync(idWebsite);
+
+			var t = _dxServiceProxyBL.GetSearchFilters(idAccountGroup, idWebsite);
+
+			var filters = new Dictionary<string, List<KeyValuePair<string, string>>>();
+			if (filters != null)
+			{
+				filters.Add("offices", offices.Select(o => new KeyValuePair<string, string>(
+					$"{o.AccountName} ({o.IdAccount})",
+					$"{o.IdAccount}|{o.AccountName} ({o.IdAccount})"
+				)).ToList());
+				filters.Add("neighborhood", customNeihgborhoods.Select(n => new KeyValuePair<string, string>(
+					n.RegionName,
+					string.Format("{0}:{1}|{0}", n.RegionName, n.IdRegion)
+				)).ToList());
+				//RefinementsLookup.Add(AccountHierarchy, filters);
+			}
+
+			return new Dictionary<string, IEnumerable<KeyValuePair<string, string>>>();
 		}
 	}
 }

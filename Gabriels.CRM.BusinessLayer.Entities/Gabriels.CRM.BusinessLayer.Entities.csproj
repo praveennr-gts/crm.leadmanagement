@@ -133,6 +133,7 @@
     <Compile Include="Enums\FileType.cs" />
     <Compile Include="Enums\ListingFilterType.cs" />
     <Compile Include="Enums\ListingsQueryType.cs" />
+    <Compile Include="Configuration\MetaTypeValue.cs" />
     <Compile Include="Enums\PipelineType.cs" />
     <Compile Include="Enums\ShareType.cs" />
     <Compile Include="Files\UploadedFile.cs" />

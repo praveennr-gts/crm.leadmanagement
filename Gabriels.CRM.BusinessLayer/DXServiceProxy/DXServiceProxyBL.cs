@@ -195,6 +195,42 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 					: GetLocationsSuggestResultFromRenoRegion(zipsByNameResponse.Result);
 		}
 
+		public async Task<IEnumerable<string>> GetSearchFilters(int idAccountGroup, int idWebsite)
+		{
+			var connectionInfo = await _endecaConfigurationProvider.GetConnectionInfoAsync(idWebsite, PipelineType.ActiveListings);
+
+			var dimensions = new List<string>
+			{
+				"PropertyType",
+				"Channel",
+				"LifeStyle",
+				"Open_House",
+				"DataSourceType",
+				"PetPolicy",
+				"Areas",
+				"Parking",
+				"Lot_Acreage"
+			};
+			var dimensionsNames = dimensions.Select(d => new NameWithParentName { Name = d }).ToArray();
+
+			var dimensionsByNamesAndParentNamesRequest = new DimensionsByNamesAndParentNamesRequest
+			{
+				NamesAndParentNames = dimensionsNames,
+				OverrideContext = new OverrideContext
+				{
+					IdAccountGroup = Convert.ToUInt16(idAccountGroup),
+					IdLanguage = 1,
+					IdWebsite = Convert.ToUInt16(idWebsite),
+					PortNumber = connectionInfo.Port
+				}
+			};
+
+			var dxServiceClient = await _dxServiceProvider.GetDXServiceInstanceAsync();
+			var f = await dxServiceClient.GetDimensionsByNamesAndParentNamesAsync(dimensionsByNamesAndParentNamesRequest);
+
+			return new List<string>();
+		}
+
 		private static IEnumerable<LocationSuggestResult> GetLocationsSuggestResultFromRenoRegion(IEnumerable<RenoRegionWithCount> regionsWithCount)
 		{
 			return GetLocationsSuggestResultFromRenoRegion(regionsWithCount.Select(r => r.Region)).ToList();

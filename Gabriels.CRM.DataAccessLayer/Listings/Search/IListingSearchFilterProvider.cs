@@ -57,5 +57,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Search
 		QueryContainer GetLoadedDaysAgoFilter(int loadedDaysAgo);
 
 		QueryContainer GetIdClientFilter(int idClient);
+
+		QueryContainer GetMarketStatusesFilter(string[] marketStatuses);
 	}
 }

@@ -19,6 +19,7 @@ using Gabriels.CRM.DataAccessLayer.Entities.RecordES.Listing.Elements;
 using Gabriels.CRM.Common.Enums;
 using System.Text.RegularExpressions;
 using System.Collections;
+using Gabriels.CRM.DataAccessLayer.Entities.Account;
 
 namespace Gabriels.CRM.DataAccessLayer.Listings
 {
@@ -432,6 +433,15 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 				}
 			}
 
+			if (filters.ContainsKey("marketstatus"))
+			{
+				var marketStatuses = filters["marketstatus"] != null ? filters["marketstatus"].ToString() : null;
+				if (!string.IsNullOrEmpty(marketStatuses))
+				{
+					queryContainer = queryContainer && _listingSearchFilterProvider.GetMarketStatusesFilter(marketStatuses.Split(';').Select(l => l.Trim()).ToArray());
+				}
+			}
+
 			return await GetListingsAsync(queryContainer, fields, elasticSearchType, recordsFrom, size, orderBy);
 		}
 
@@ -498,6 +508,16 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 		public async Task<IEnumerable<ListingDataMultimediaInfo>> GetListingMultimediaAsync(string accountHierarchy, string idListing)
 		{
 			return await QueryAsync<ListingDataMultimediaInfo>("usp_EnhanceListing_GetMultimedia", new { AccountHierarchy = accountHierarchy, IdListing = idListing });
+		}
+
+		public async Task<IEnumerable<OfficeInfo>> GetClientOfficeAsync(int idWebsite)
+		{
+			return await QueryAsync<OfficeInfo>("usp_CRM_GetClientOffice", new { IdWebsite = idWebsite });
+		}
+
+		public async Task<IEnumerable<RegionInfo>> GetCustomNeighborhoodsAsync(int idWebsite)
+		{
+			return await QueryAsync<RegionInfo>("usp_CRM_GetCustomNeighborhoods", new { IdWebsite = idWebsite });
 		}
 
 		private async Task<Tuple<IEnumerable<ListingESInfo>, int>> GetListingsAsync(

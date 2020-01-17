@@ -136,30 +136,10 @@ namespace Gabriels.CRM.LeadCore.Utilities
 												  };
 			if (!RefinementsLookup.ContainsKey(AccountHierarchy) || RefinementsLookup[AccountHierarchy] == null)
 			{
-				List<KeyValuePair<string, string>> agents = new List<KeyValuePair<string, string>>();
 				List<KeyValuePair<string, string>> offices = new List<KeyValuePair<string, string>>();
-				SqlParameter[] parameters = new SqlParameter[]
-											{
-												new SqlParameter("@IdAgent", null),
-												new SqlParameter("@IdAccountGroup", IdAccountGroup),
-												new SqlParameter("@IdAccount", IdAccount)
-											};
+				
 				try
 				{
-					DataSet agentslist = DbHelperSQL.RunProcedure("usp_CRM_GetAgents", parameters, "agents");
-					if (agentslist != null)
-					{
-						foreach (DataRow record in agentslist.Tables[0].Rows)
-						{
-							string agentName = (record.Table.Columns.Contains("AgentNameFirst")) ? Convert.ToString(record["AgentNameFirst"]) : "";
-							agentName += (record.Table.Columns.Contains("AgentNameLast")) ? " " + Convert.ToString(record["AgentNameLast"]) : "";
-							agentName = agentName.Trim();
-
-							string agentId = (record.Table.Columns.Contains("IdAgent")) ? Convert.ToString(record["IdAgent"]) : "";
-							agents.Add(new KeyValuePair<string, string>(agentName, agentId + "|" + agentName));
-						}
-					}
-
 					DataSet officelist = DbHelperSQL.RunProcedure("usp_CRM_GetClientOffice", new SqlParameter[]
 											{
 												new SqlParameter("@IdWebsite", IdWebsite)
@@ -183,7 +163,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
 
 				//get custom neighborhoods
 				List<KeyValuePair<string, string>> customNeihgborhood = new List<KeyValuePair<string, string>>();
-				parameters = new SqlParameter[]
+				var parameters = new SqlParameter[]
 											{
 												new SqlParameter("@IdWebsite", IdWebsite)
 											};
@@ -211,113 +191,12 @@ namespace Gabriels.CRM.LeadCore.Utilities
 				Dictionary<string, List<KeyValuePair<string, string>>> filters = GetSearchFilters(IdWebsite, AccountHierarchy, ListingsQueryAccountFilterType, IdAccount, IdAccountGroup, refinements);
 				if (filters != null)
 				{
-					filters.Add("agents", agents);
 					filters.Add("offices", offices);
 					filters.Add("neighborhood", customNeihgborhood);
 					RefinementsLookup.Add(AccountHierarchy, filters);
 				}
 			}
 			return RefinementsLookup.ContainsKey(AccountHierarchy) ? RefinementsLookup[AccountHierarchy] : null;
-		}
-
-
-		public static List<Dictionary<string, string>> GetListingsByMarketStatusAndAddress(
-			int idClient,
-			string accountHierarchy,
-			int listingsQueryAccountFilterType,
-			string idAgent,
-			string[] marketStatuses,
-			string addressDisplay,
-			int count,
-			PipelineType pipelineType,
-			out long totalRecords)
-		{
-			totalRecords = 0;
-			List<Dictionary<string, string>> recList = new List<Dictionary<string, string>>();
-
-			ENEQuery eneQuery = new ENEQuery
-			{
-				NavDescriptors = new DimValIdList("0"),
-				NavERecsOffset = 0,
-				NavNumERecs = count			
-			};
-
-			ERecSearchList erecSearchList = new ERecSearchList();
-			int i = 0;
-
-			ERecSearch accountFilter = SetAccountHierarchySearch(accountHierarchy, listingsQueryAccountFilterType);
-			if (accountFilter != null)
-			{
-				erecSearchList.Add(i, accountFilter);
-				i++;
-			}
-
-			if (listingsQueryAccountFilterType == (int)ListingsQueryType.UseAccountHierarchyAndIdClient || listingsQueryAccountFilterType == (int)ListingsQueryType.UseIdClient)
-			{
-				erecSearchList.Add(i, new ERecSearch("IdClient", idClient.ToString()));
-				i++;
-			}
-
-			if (!string.IsNullOrEmpty(idAgent))
-			{
-				erecSearchList.Add(i, new ERecSearch("IdAgent", idAgent));
-				i++;
-			}
-
-			if (!string.IsNullOrEmpty(addressDisplay))
-			{
-				erecSearchList.Add(i, new ERecSearch("Address", addressDisplay));
-			}
-
-			eneQuery.NavERecSearches = erecSearchList;
-			
-			if (marketStatuses.Length > 0)
-			{
-				var marketStatusQuery = new List<string>();
-				foreach (var marketStatus in marketStatuses)
-				{
-					marketStatusQuery.Add(string.Format("MarketStatus=collection(\"dimensions\")/dval[name=\"MarketStatus\"]/dval[name=\"{0}\"]//id", marketStatus));
-				}
-				eneQuery.NavRecordStructureExpr = string.Format("collection()/record[{0}]", string.Join(" or ", marketStatusQuery));
-			}
-			
-			try
-			{
-				var httpEneConnection = SetConnection(new WebsiteConfigurationProvider().GetOverrideIdWebsite(idClient), pipelineType);
-				var eneQueryResults = httpEneConnection.Query(eneQuery);
-
-				if (eneQueryResults == null)
-				{
-					return recList;
-				}
-
-				if (!eneQueryResults.ContainsNavigation())
-				{
-					return recList;
-				}
-
-				if (eneQueryResults.Navigation.ERecs == null)
-				{
-					return recList;
-				}
-
-				var records = eneQueryResults.Navigation.ERecs;
-				totalRecords = eneQueryResults.Navigation.TotalNumERecs;
-
-				foreach (ERec rec in records)
-				{
-					var dictionary = rec.Properties.Keys.Cast<string>().ToDictionary(Key => Key, Key => rec.Properties[Key].ToString());
-
-					recList.Add(dictionary);
-				}
-
-				return recList;
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(new CRMException(String.Format("Querying Endeca GetistingsByMarketStatusAndAddress {0}{1}", string.Join(", ", marketStatuses), addressDisplay)));
-				return recList;
-			}
 		}
 
 		#region Helper Methods
@@ -485,13 +364,6 @@ namespace Gabriels.CRM.LeadCore.Utilities
 			}
 		}
 
-		private static FieldList SetIncludedRecordAttributes(IEnumerable<string> Attributes)
-		{
-			FieldList fieldList = new FieldList();
-			foreach (string attr in Attributes)
-				fieldList.AddField(attr);
-			return fieldList;
-		}
 
 		private static ERecSearch SetAccountHierarchySearch(string AccountHierarchy, int ListingsQueryAccountFilterType)
 		{

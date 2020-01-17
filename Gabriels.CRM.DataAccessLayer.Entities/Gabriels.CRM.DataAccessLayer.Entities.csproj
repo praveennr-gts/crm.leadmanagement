@@ -84,7 +84,8 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Account\AdminToolTokenInfo.cs" />
-    <Compile Include="Account\DERegionInfo.cs" />
+    <Compile Include="Account\OfficeInfo.cs" />
+    <Compile Include="Account\RegionInfo.cs" />
     <Compile Include="Account\RentalsPipelineInfo.cs" />
     <Compile Include="Account\SalesPipelineInfo.cs" />
     <Compile Include="Account\AgentInfo.cs" />

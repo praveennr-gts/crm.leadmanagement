@@ -7,8 +7,8 @@ using Gabriels.CRM.DataAccessLayer.Entities.Listings;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayer.Entities.RecordES.Listing;
 using Gabriels.CRM.Common.Enums;
-using Nest;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.DataAccessLayer.Entities.Account;
 
 namespace Gabriels.CRM.DataAccessLayerContracts.Listings
 {
@@ -80,5 +80,9 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Listings
 		Task<ListingDataInfo> GetListingInfoAsync(string accountHierarchy, string idListing);
 		
 		Task<IEnumerable<ListingDataMultimediaInfo>> GetListingMultimediaAsync(string accountHierarchy, string idListing);
+
+		Task<IEnumerable<OfficeInfo>> GetClientOfficeAsync(int idWebsite);
+
+		Task<IEnumerable<RegionInfo>> GetCustomNeighborhoodsAsync(int idWebsite);
 	}
 }

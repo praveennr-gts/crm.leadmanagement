@@ -452,5 +452,15 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Search
 
 			return new QueryContainerDescriptor<ListingESInfo>().Term(field => field.IdClient, idClient);
 		}
+
+		public QueryContainer GetMarketStatusesFilter(string[] marketStatuses)
+		{
+			if (marketStatuses == null || marketStatuses.Length == 0)
+			{
+				return null;
+			}
+
+			return new QueryContainerDescriptor<ListingESInfo>().Terms(term => term.Field(field => field.Meta.MarketStatus).Terms(marketStatuses));
+		}
 	}
 }

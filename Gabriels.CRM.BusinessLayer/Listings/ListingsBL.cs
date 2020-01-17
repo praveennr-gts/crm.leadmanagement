@@ -337,7 +337,6 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			else
 			{
 				filterByIdAgent = false;
-				showOnlyBrokersListings = false;
 			}
 
 			if (showOnlyBrokersListings)
@@ -386,6 +385,14 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			if (filters.ContainsKey("maxrecords"))
 			{
 				maxRecords = Convert.ToInt32(filters["maxrecords"]);
+			}
+
+			
+			if (filters.ContainsKey("count"))
+			{
+				var count = Convert.ToInt32(filters["count"]);
+				if (count > 0)
+					maxRecords = count;
 			}
 
 			var listingESInfoList = await _listingsDAL.GetFilteredListingsAsync(accountHierarchy, user.Website.ClientIdWebsite, user.ListingsQueryAccountFilterType,  filters, null, elasticSearchType, 0, maxRecords, orderBy, false);
@@ -466,15 +473,5 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 			return Mapper.Map<IEnumerable<ListingDataMultimedia>>(result);
 		}
-	}
-
-	public class MetaTypeValue
-	{
-		public const string Sales = "Sales";
-		public const string SalesCommunities = "Sales Communities";
-		public const string Rentals = "Rentals";
-		public const string Sold = "Sold";
-		public const string Rented = "Rented";
-		public const string VacationRentals = "Vacation Rentals";
 	}
 }
