@@ -8,6 +8,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Gabriels.CRM.DataAccessLayer.Contacts.Search;
 
 
 namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
@@ -16,13 +17,13 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 	{
 		private IElasticSearchClientProvider _elasticSearchClientProvider;
 		private IContactSearchFilterProvider _contactSearchFilterProvider;
-		private readonly IFieldSuffixProvider _fieldSuffixProvider;
+		private readonly IContactsFieldSuffixProvider _contactsFieldSuffixProvider;
 
-		public AgentsWithMatchingResidentialBuyersGetter(IElasticSearchClientProvider elasticSearchClientProvider, IContactSearchFilterProvider contactSearchFilterProvider, IFieldSuffixProvider fieldSuffixProvider)
+		public AgentsWithMatchingResidentialBuyersGetter(IElasticSearchClientProvider elasticSearchClientProvider, IContactSearchFilterProvider contactSearchFilterProvider, IContactsFieldSuffixProvider contactsFieldSuffixProvider)
 		{
 			_elasticSearchClientProvider = elasticSearchClientProvider;
 			_contactSearchFilterProvider = contactSearchFilterProvider;
-			_fieldSuffixProvider = fieldSuffixProvider;
+			_contactsFieldSuffixProvider = contactsFieldSuffixProvider;
 
 		}
 		public async Task<IDictionary<string, int>> GetAsync(IEnumerable<int> idContacts, DateTime? startDate, SellerESInfo sellerESInfo)

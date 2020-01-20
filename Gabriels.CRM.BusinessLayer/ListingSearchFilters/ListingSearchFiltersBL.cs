@@ -19,9 +19,7 @@ namespace Gabriels.CRM.BusinessLayer.ListingSearchFilters
 	{
 		private readonly IListingsDAL _listingsDAL;
 		private readonly IDXServiceProxyBL _dxServiceProxyBL;
-
-		public ListingSearchFiltersBL() { }
-
+		
 		public ListingSearchFiltersBL(IListingsDAL listingsDAL, IDXServiceProxyBL dxServiceProxyBL)
 		{
 			_listingsDAL = listingsDAL;
@@ -399,7 +397,7 @@ namespace Gabriels.CRM.BusinessLayer.ListingSearchFilters
 
 			}
 		}
-
+		[BypassCache]
 		public async Task<Dictionary<string, IEnumerable<KeyValuePair<string, string>>>> GetSearchFilters(int idAccountGroup, int idWebsite)
 		{
 			var offices = await _listingsDAL.GetClientOfficeAsync(idWebsite);

@@ -949,7 +949,7 @@ namespace LeadManagement.ajax
 
 				case GetSearchFilters:
 				{
-					var searchFilters = ListingSearchFiltersingsBL.GetSearchFilters(currentUser.IdAccountGroup, currentUser.Website.IdWebsite);//UserController.GetSearchFilters();
+					var searchFilters = await ListingSearchFiltersingsBL.GetSearchFilters(currentUser.IdAccountGroup, currentUser.Website.IdWebsite);//UserController.GetSearchFilters();
 					return new ProcessActionResult
 					{
 						Data = new {filters = searchFilters},

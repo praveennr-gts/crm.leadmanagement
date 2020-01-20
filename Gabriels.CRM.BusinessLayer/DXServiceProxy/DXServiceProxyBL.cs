@@ -197,7 +197,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 
 		public async Task<IEnumerable<string>> GetSearchFilters(int idAccountGroup, int idWebsite)
 		{
-			var connectionInfo = await _endecaConfigurationProvider.GetConnectionInfoAsync(idWebsite, PipelineType.ActiveListings);
+			//var connectionInfo = await _endecaConfigurationProvider.GetConnectionInfoAsync(idWebsite, PipelineType.ActiveListings);
 
 			var dimensions = new List<string>
 			{
@@ -221,7 +221,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 					IdAccountGroup = Convert.ToUInt16(idAccountGroup),
 					IdLanguage = 1,
 					IdWebsite = Convert.ToUInt16(idWebsite),
-					PortNumber = connectionInfo.Port
+					//PortNumber = connectionInfo.Port
 				}
 			};
 
