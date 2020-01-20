@@ -54,6 +54,7 @@ BEGIN
 	FROM dbo.AppUser
 	WHERE IdAccountGroup =  @IdAccountGroup 
 		AND IdAccount = @IdAccount
+		AND IdAppUer = @IdAppUser
 
 	-------------------------------------------------------------------------------------------------------------------
 	-- Check Enable Updates On Any Public Event
