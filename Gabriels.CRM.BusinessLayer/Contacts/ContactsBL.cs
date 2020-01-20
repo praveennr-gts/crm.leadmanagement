@@ -193,7 +193,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				// create filter fields dictionary to check for duplicate contacts by name and email, use JsonProperty name and for nested fields use the full path
 				var fields = new Dictionary<string, object> { { "emails.email", email }, { "firstName", contactInfo.FirstName }, { "lastName", contactInfo.LastName } };
 				// get duplicated contacts
-				var duplicatedContacts = await _contactsDAL.SearchContactsByFields(user.AccountHierarchy, idAgent, fields, 0, 1, "dateCreated", false);
+				var duplicatedContacts = await _contactsDAL.SearchContactsByFields(user.AccountHierarchy, idAgent, string.IsNullOrEmpty(user.IdAgent), fields, 0, 1, "dateCreated", false);
 
 				if (duplicatedContacts == null)
 				{
@@ -276,7 +276,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				// create filter fields dictionary to check for duplicate contacts by name and email, use JsonProperty name and for nested fields use the full path
 				var fields = new Dictionary<string, object> { { "emails.email", email }, { "firstName", dbContactInfo.FirstName }, { "lastName", dbContactInfo.LastName } };
 				// get duplicated contacts
-				var duplicatedContacts = await _contactsDAL.SearchContactsByFields(user.AccountHierarchy, dbContactInfo.IdAgent, fields, 0, 1, "dateCreated", false);
+				var duplicatedContacts = await _contactsDAL.SearchContactsByFields(user.AccountHierarchy, dbContactInfo.IdAgent, string.IsNullOrEmpty(user.IdAgent), fields, 0, 1, "dateCreated", false);
 
 				if (duplicatedContacts == null)
 				{
