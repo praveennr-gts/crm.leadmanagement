@@ -357,6 +357,80 @@ Where a.Idwebsite ='
 				SET @PetsAllowed = 1
 		END
 	END
+	ELSE IF @IdAccountGroup IN (
+			524
+			,584
+			,605
+			,536
+			)
+	BEGIN
+		SET @SQL_Exists = 'Select @Id = id from Openquery([$IBG3EndecaServer$],''select top 1 1 as id from $IBG3EndecaDBName$.dbo.Endeca_ListingsByIdWebsite WITH (NOLOCK)
+		WHERE IdWebsite =' + CAST(@IdWebsite AS VARCHAR) + '  and IdListing_web=''''' + @IdListing + ''''''')'
+		SET @PARAMDEFINITION_Exists = N'@Id int OUTPUT';
+
+		EXECUTE SP_EXECUTESQL @SQL_Exists
+			,@PARAMDEFINITION_Exists
+			,@Id = @Id OUTPUT
+
+		IF @Id = 1
+		BEGIN
+			SET @ToProceed = 1
+			SET @SQL_Assign = 
+				'Select @Bedrooms = Bedrooms,@Bathrooms=Bathrooms,@InteriorSizeMax=InteriorSizeMax,@LotAcreage=LotAcreage,@ListingType=ListingType,
+@Address=Address,@City=City,@State=State,@Zip=Zip,@Country=Country,@PropertyType=PropertyType,
+@PriceMaxRange=PriceMaxRange,@Location=Location,@Area=Area,@ListingAddress=ListingAddress
+from Openquery([$IBG3EndecaServer$],''SELECT b.BedRoom as Bedrooms,b.BathsFull as Bathrooms,b.SqFeetInterior as InteriorSizeMax ,b.LotAcreage as LotAcreage,
+CASE WHEN b.CodeListingType = ''''S'''' THEN ''''Sales'''' ELSE ''''Rental'''' END as ListingType,b.Address as Address,Left(b.AddrCity, CHARINDEX('''':'''', b.AddrCity) - 1) as City,
+b.AddrStateAbbr as State,b.AddrZip as Zip,c.ISO3 as Country,b.CodePropertyType as PropertyType,b.Price as PriceMaxRange,
+CASE WHEN isnull(b.AddrNeighborhood, '''''''') <> '''''''' THEN Left(b.AddrNeighborhood, CHARINDEX('''':'''', b.AddrNeighborhood) - 1) + '''','''' ELSE '''''''' END + 
+CASE WHEN isnull(b.AddrCity, '''''''') <> '''''''' THEN Left(b.AddrCity, CHARINDEX('''':'''', b.AddrCity) - 1) + '''','''' ELSE '''''''' END + 
+isnull(AddrStateAbbr, '''''''') + '''','''' + 
+CASE WHEN ISNULL(b.AddrCountry, '''''''') <> '''''''' THEN c.ISO3 ELSE '''''''' END as Location,
+CASE WHEN ISNULL(b.AddrCountyPrimary, '''''''') <> '''''''' THEN Left(b.AddrCountyPrimary, CHARINDEX('''':'''', b.AddrCountyPrimary) - 1) ELSE '''''''' END as Area,
+CASE WHEN isnull(b.address, '''''''') <> '''''''' THEN b.address + '''', '''' ELSE '''''''' END + CASE 
+WHEN ISNULL(b.AddrCity, '''''''') <> '''''''' THEN Left(b.AddrCity, CHARINDEX('''':'''', b.AddrCity) - 1) + '''', ''''
+ELSE '''''''' END + isnull(AddrStateAbbr, '''''''') + '''', '''' + CASE WHEN ISNULL(b.AddrCountry, '''''''') <> '''''''' THEN c.ISO3 ELSE '''''''' END as ListingAddress
+FROM $IBG3EndecaDBName$.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK) LEFT JOIN 
+		$IBG3EndecaDBName$.dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing LEFT JOIN $IBG3EndecaDBName$.dbo.SearchRegionsCountrycodes c WITH (NOLOCK) ON CASE 
+WHEN isnull(b.AddrCountry, '''''''') <> '''''''' THEN Left(b.AddrCountry, CHARINDEX('''':'''', b.AddrCountry) - 1) ELSE '''''''' END = c.Country 
+Where a.Idwebsite =' 
+				+ CAST(@IdWebsite AS VARCHAR) + '  and a.IdListing_web=''''' + @IdListing + ''''''')'
+			SET @SQL_Insert = 'INSERT INTO #TempListingsAmenities '
+			SET @SQL_Insert = @SQL_Insert + 'Select Idlisting_Web,value from Openquery([$IBG3EndecaServer$],''SELECT Idlisting_Web,value from $IBG3EndecaDBName$.dbo.Endeca_ListingsAmenities_ByIdWebsite WITH (NOLOCK)
+	WHERE (IdListing_web=''''' + @IdListing + '''''  OR IdListing_web=''''' + @IdRecord + ''''') AND VALUE IN (''''87'''',''''318'''',''''879'''',''''270'''',''''382'''',''''895'''',''''839'''')'')'
+
+			EXECUTE SP_EXECUTESQL @SQL_Insert
+
+			IF EXISTS (
+					SELECT TOP 1 1
+					FROM #TempListingsAmenities
+					WHERE AmenitiesId = '87'
+					)
+				SET @IncomeProperty = 1
+
+			IF EXISTS (
+					SELECT TOP 1 1
+					FROM #TempListingsAmenities
+					WHERE AmenitiesId IN (
+							'318'
+							,'879'
+							)
+					)
+				SET @DoormanRequired = 1
+
+			IF EXISTS (
+					SELECT TOP 1 1
+					FROM #TempListingsAmenities
+					WHERE AmenitiesId IN (
+							'270'
+							,'382'
+							,'895'
+							,'839'
+							)
+					)
+				SET @PetsAllowed = 1
+		END
+	END
 	ELSE
 	BEGIN
 		SET @SQL_Exists = 'Select @Id = id from Openquery([$IBEndecaServer$],''select top 1 1 as id from $IBEndecaDBName$.dbo.Endeca_ListingsByIdWebsite WITH (NOLOCK)
@@ -554,6 +628,21 @@ from Openquery([$TTREndecaServer$],''SELECT MIN(ISNULL(b.BedRoom, 0)) as Bedroom
 MIN(ISNULL(b.Price, 0)) as PriceMinRange,MAX(ISNULL(b.Price, 0)) as PriceMaxRange,MIN(ISNULL(b.SqFeetInterior, 0)) as InteriorSizeMin,MAX(ISNULL(b.SqFeetInterior, 0)) as InteriorSizeMax 
 FROM $TTREndecaDBName$.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK) LEFT JOIN 
 		$TTREndecaDBName$.dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing  
+Where a.Idwebsite =' + CAST(@IdWebsite AS VARCHAR) + '  and (IdListing_web=''''' + @IdListing + '''''  OR IdListing_web=''''' + @IdRecord + ''''')'')'
+		END
+		ELSE IF @IdAccountGroup IN (
+				524
+				,584
+				,605
+				,536
+				)
+		BEGIN
+			SET @SQL_Update = 'Select @Bedrooms = Bedrooms,@Bathrooms=Bathrooms,@budget=budget,@PriceMinRange=PriceMinRange,@PriceMaxRange=PriceMaxRange,
+@InteriorSizeMin=InteriorSizeMin,@InteriorSizeMax=InteriorSizeMax
+from Openquery([$IBG3EndecaServer$],''SELECT MIN(ISNULL(b.BedRoom, 0)) as Bedrooms,MIN(ISNULL(b.BathsFull, 0)) as Bathrooms,AVG(ISNULL(b.Price, 0)) as budget, 
+MIN(ISNULL(b.Price, 0)) as PriceMinRange,MAX(ISNULL(b.Price, 0)) as PriceMaxRange,MIN(ISNULL(b.SqFeetInterior, 0)) as InteriorSizeMin,MAX(ISNULL(b.SqFeetInterior, 0)) as InteriorSizeMax 
+FROM $IBG3EndecaDBName$.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK) LEFT JOIN 
+		$IBG3EndecaDBName$.dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing  
 Where a.Idwebsite =' + CAST(@IdWebsite AS VARCHAR) + '  and (IdListing_web=''''' + @IdListing + '''''  OR IdListing_web=''''' + @IdRecord + ''''')'')'
 		END
 		ELSE

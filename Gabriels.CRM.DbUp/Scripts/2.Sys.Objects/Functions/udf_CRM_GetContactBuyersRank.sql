@@ -221,6 +221,37 @@ BEGIN
 					AND @IdUser <> 0
 					AND c.AddrStateAbbr = @Region
 				) a
+		ELSE IF @IdAccountGroup IN (
+			524
+			,584
+			,605
+			,536
+			)
+			SELECT @NumberofSavedListings = COUNT(*)
+			FROM (
+				SELECT ISNULL(Channel, '') AS Channel
+				FROM dbo.vw_Personalization_Saved_Searches_Listings a WITH (NOLOCK)
+				INNER JOIN [$IBG3EndecaServer$].$IBG3EndecaDBName$.dbo.Endeca_ListingsByIdWebsite b WITH (NOLOCK) ON a.CallString = b.Idlisting_Web
+				INNER JOIN [$IBG3EndecaServer$].$IBG3EndecaDBName$.dbo.Endeca_Listings c WITH (NOLOCK) ON b.IdListing = c.IdListing
+				WHERE b.IdWebsite = @IdWebsite
+					AND IdUser = @IdUser
+					AND @IdUser <> 0
+					AND a.IdWebsite = ISNULL(@IdWebsite, a.IdWebsite)
+					AND MarkToDelete = 0
+					AND EntryType = 'Listing'
+					AND c.AddrStateAbbr = @Region
+				
+				UNION
+				
+				SELECT 'sales' AS Channel
+				FROM dbo.Cache_MyPortfolio_ListingImpression a WITH (NOLOCK)
+				INNER JOIN [$IBG3EndecaServer$].$IBG3EndecaDBName$.dbo.Endeca_ListingsByIdWebsite b WITH (NOLOCK) ON CAST(@IdWebsite AS VARCHAR) + '-l-' + a.IdListing = b.Idlisting_Web
+				INNER JOIN [$IBG3EndecaServer$].$IBG3EndecaDBName$.dbo.Endeca_Listings c WITH (NOLOCK) ON b.IdListing = c.IdListing
+				WHERE b.IdWebsite = @IdWebsite
+					AND IdUser = @IdUser
+					AND @IdUser <> 0
+					AND c.AddrStateAbbr = @Region
+				) a
 		ELSE
 			SELECT @NumberofSavedListings = COUNT(*)
 			FROM (
