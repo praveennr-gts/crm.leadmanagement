@@ -8,6 +8,7 @@ using System.Net;
 using System.Threading.Tasks;
 using System.Web;
 using System.Web.SessionState;
+using Gabriels.CRM.Common.Logging;
 
 namespace LeadManagement.ajax
 {
@@ -206,15 +207,19 @@ namespace LeadManagement.ajax
                     if (!string.IsNullOrEmpty(ActionParameters.GetString("pdfUrl")))
                     {
                         var currentUser = Gabriels.CRM.LeadManagement.AuthenticationManager.CurrentUser;
-                        var serviceProvider = await XpressDocsServiceProviderBL.GetServiceProviderByIdWebsiteAsync(
-                            currentUser.Website.IdWebsite);
+                        var serviceProvider = await XpressDocsServiceProviderBL.GetServiceProviderByIdWebsiteAsync(currentUser.Website.IdWebsite);
+
+                        ExceptionLogger.LogInfo(new CRMException(string.Format("InitiateXpressDocsPrintOrder1: {0} {1} {2}", ActionParameters.GetString("pdfUrl"), ActionParameters.GetString("productid"), ActionParameters.GetString("templatekey"))));
+
                         DynamicDataProviderFactory.SessionDataProvider.PdfUrl = ActionParameters.GetString("pdfUrl");
                         DynamicDataProviderFactory.SessionDataProvider.ProductId =
                             ActionParameters.GetString("productid");
                         DynamicDataProviderFactory.SessionDataProvider.TemplateKey =
                             ActionParameters.GetString("templatekey");
 
-                        return new ProcessActionResult
+						ExceptionLogger.LogInfo(new CRMException(string.Format("InitiateXpressDocsPrintOrder2: {0} {1} {2}", DynamicDataProviderFactory.SessionDataProvider.PdfUrl, DynamicDataProviderFactory.SessionDataProvider.ProductId, DynamicDataProviderFactory.SessionDataProvider.TemplateKey)));
+
+                            return new ProcessActionResult
                         {
                             Status = true,
                             Data = new {redirectUrl = Convert.ToString(serviceProvider.SSOHttpRedirectBinding)}
