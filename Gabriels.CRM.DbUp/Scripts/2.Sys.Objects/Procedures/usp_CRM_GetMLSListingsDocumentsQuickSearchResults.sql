@@ -68,9 +68,9 @@ BEGIN
 			,'Document: ' + sr.DocumentName AS Subtitle
 			,sr.IdListing AS Id
 		FROM #SearchResults sr WITH (NOLOCK)
-		LEFT JOIN [$SIREndecaServer$].$SIRENDECADBNAME$.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK) ON sr.IdListing = a.IdListing_Web
+		LEFT JOIN [$SIREndecaServer$].$SIREndecaDBName$.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK) ON sr.IdListing = a.IdListing_Web
 			AND a.IdWebsite = @IdWebsite
-		LEFT JOIN [$SIREndecaServer$].$SIRENDECADBNAME$.dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
+		LEFT JOIN [$SIREndecaServer$].$SIREndecaDBName$.dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
 		WHERE b.DataSourceType <> 640
 	END
 	ELSE IF @IdAccountGroup = 170
@@ -85,9 +85,9 @@ BEGIN
 			,'Document: ' + sr.DocumentName AS Subtitle
 			,sr.IdListing AS Id
 		FROM #SearchResults sr WITH (NOLOCK)
-		LEFT JOIN [$CIREEndecaServer$].$CIREENDECADBNAME$.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK) ON sr.IdListing = a.IdListing_Web
+		LEFT JOIN [$CIREEndecaServer$].$CIREEndecaDBName$.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK) ON sr.IdListing = a.IdListing_Web
 			AND a.IdWebsite = @IdWebsite
-		LEFT JOIN [$CIREEndecaServer$].$CIREENDECADBNAME$.dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
+		LEFT JOIN [$CIREEndecaServer$].$CIREEndecaDBName$.dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
 		WHERE b.DataSourceType <> 640
 	END
 	ELSE IF @IdAccountGroup = 526
@@ -119,9 +119,9 @@ BEGIN
 			,'Document: ' + sr.DocumentName AS Subtitle
 			,sr.IdListing AS Id
 		FROM #SearchResults sr WITH (NOLOCK)
-		LEFT JOIN [$TTREndecaServer$].$TTRENDECADBNAME$.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK) ON sr.IdListing = a.IdListing_Web
+		LEFT JOIN [$TTREndecaServer$].$TTREndecaDBName$.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK) ON sr.IdListing = a.IdListing_Web
 			AND a.IdWebsite = @IdWebsite
-		LEFT JOIN [$TTREndecaServer$].$TTRENDECADBNAME$.dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
+		LEFT JOIN [$TTREndecaServer$].$TTREndecaDBName$.dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
 		WHERE b.DataSourceType <> 640
 	END
 	ELSE IF @IdAccountGroup IN (
@@ -141,9 +141,9 @@ BEGIN
 			,'Document: ' + sr.DocumentName AS Subtitle
 			,sr.IdListing AS Id
 		FROM #SearchResults sr WITH (NOLOCK)
-		LEFT JOIN [$IBG3EndecaServer$].$IBG3ENDECADBNAME$.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK) ON sr.IdListing = a.IdListing_Web
+		LEFT JOIN [$IBG3EndecaServer$].$IBG3EndecaDBName$.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK) ON sr.IdListing = a.IdListing_Web
 			AND a.IdWebsite = @IdWebsite
-		LEFT JOIN [$IBG3EndecaServer$].$IBG3ENDECADBNAME$.dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
+		LEFT JOIN [$IBG3EndecaServer$].$IBG3EndecaDBName$.dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
 		WHERE b.DataSourceType <> 640
 	END
 	ELSE
@@ -158,9 +158,9 @@ BEGIN
 			,'Document: ' + sr.DocumentName AS Subtitle
 			,sr.IdListing AS Id
 		FROM #SearchResults sr WITH (NOLOCK)
-		LEFT JOIN [$IBEndecaServer$].$IBENDECADBNAME$.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK) ON sr.IdListing = a.IdListing_Web
+		LEFT JOIN [$IBEndecaServer$].$IBEndecaDBName$.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK) ON sr.IdListing = a.IdListing_Web
 			AND a.IdWebsite = @IdWebsite
-		LEFT JOIN [$IBEndecaServer$].$IBENDECADBNAME$.dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
+		LEFT JOIN [$IBEndecaServer$].$IBEndecaDBName$.dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
 		WHERE b.DataSourceType <> 640
 	END
 END

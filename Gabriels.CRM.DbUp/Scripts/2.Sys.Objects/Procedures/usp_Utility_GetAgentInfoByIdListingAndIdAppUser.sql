@@ -36,7 +36,7 @@ BEGIN
 	IF @IdAccountGroup = 10
 	BEGIN
 		SELECT @Agents = value
-		FROM [$SIREndecaServer$].$SIRENDECADBNAME$.dbo.Endeca_ListingsAgents WITH (NOLOCK)
+		FROM [$SIREndecaServer$].$SIREndecaDBName$.dbo.Endeca_ListingsAgents WITH (NOLOCK)
 		WHERE IdListing_Web = @IdListing
 			AND fieldname = 'idagents'
 
@@ -61,7 +61,7 @@ BEGIN
 	ELSE IF @IdAccountGroup = 170
 	BEGIN
 		SELECT @Agents = value
-		FROM [$CIREEndecaServer$].$CIREENDECADBNAME$.dbo.Endeca_ListingsAgents WITH (NOLOCK)
+		FROM [$CIREEndecaServer$].$CIREEndecaDBName$.dbo.Endeca_ListingsAgents WITH (NOLOCK)
 		WHERE IdListing_Web = @IdListing
 			AND fieldname = 'idagents'
 
@@ -111,7 +111,7 @@ BEGIN
 	ELSE IF @IdAccountGroup = 279
 	BEGIN
 		SELECT @Agents = value
-		FROM [$TTREndecaServer$].$TTRENDECADBNAME$.dbo.Endeca_ListingsAgents WITH (NOLOCK)
+		FROM [$TTREndecaServer$].$TTREndecaDBName$.dbo.Endeca_ListingsAgents WITH (NOLOCK)
 		WHERE IdListing_Web = @IdListing
 			AND fieldname = 'idagents'
 
@@ -136,7 +136,7 @@ BEGIN
 	ELSE IF @IdAccountGroup = 279
 	BEGIN
 		SELECT @Agents = value
-		FROM [$TTREndecaServer$].$TTRENDECADBNAME$.dbo.Endeca_ListingsAgents WITH (NOLOCK)
+		FROM [$TTREndecaServer$].$TTREndecaDBName$.dbo.Endeca_ListingsAgents WITH (NOLOCK)
 		WHERE IdListing_Web = @IdListing
 			AND fieldname = 'idagents'
 
@@ -166,7 +166,7 @@ BEGIN
 			)
 	BEGIN
 		SELECT @Agents = value
-		FROM [$IBG3EndecaServer$].$IBG3ENDECADBNAME$.dbo.Endeca_ListingsAgents WITH (NOLOCK)
+		FROM [$IBG3EndecaServer$].$IBG3EndecaDBName$.dbo.Endeca_ListingsAgents WITH (NOLOCK)
 		WHERE IdListing_Web = @IdListing
 			AND fieldname = 'idagents'
 
@@ -191,7 +191,7 @@ BEGIN
 	ELSE
 	BEGIN
 		SELECT @Agents = value
-		FROM [$IBEndecaServer$].$IBENDECADBNAME$.dbo.Endeca_ListingsAgents WITH (NOLOCK)
+		FROM [$IBEndecaServer$].$IBEndecaDBName$.dbo.Endeca_ListingsAgents WITH (NOLOCK)
 		WHERE IdListing_Web = @IdListing
 			AND fieldname = 'idagents'
 
