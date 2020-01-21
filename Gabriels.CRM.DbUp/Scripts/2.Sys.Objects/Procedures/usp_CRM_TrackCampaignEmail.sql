@@ -54,8 +54,8 @@ BEGIN
 				AND a.Idlisting_Web = @ListingId
 		ELSE IF @IdAccountGroup = 526
 			SELECT @Region = Left(b.AddrCity, CHARINDEX(':', b.AddrCity) - 1)
-			FROM [$DEEndecaServer$].$DEENDECADBNAME$.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK)
-			LEFT JOIN [$DEEndecaServer$].$DEENDECADBNAME$.dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
+			FROM [$DEEndecaServer$].$DEEndecaDBName$.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK)
+			LEFT JOIN [$DEEndecaServer$].$DEEndecaDBName$.dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
 			WHERE a.IdWebsite = @IdWebsite
 				AND a.Idlisting_Web = @ListingId
 		ELSE IF @IdAccountGroup = 279

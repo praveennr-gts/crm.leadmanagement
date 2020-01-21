@@ -86,7 +86,7 @@ BEGIN
 	ELSE IF @IdAccountGroup = 526
 	BEGIN
 		SELECT @Agents = value
-		FROM [$DEEndecaServer$].$DEENDECADBNAME$.dbo.Endeca_ListingsAgents WITH (NOLOCK)
+		FROM [$DEEndecaServer$].$DEEndecaDBName$.dbo.Endeca_ListingsAgents WITH (NOLOCK)
 		WHERE IdListing_Web = @IdListing
 			AND fieldname = 'idagents'
 
