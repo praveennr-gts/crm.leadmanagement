@@ -49,7 +49,10 @@ FROM OPENQUERY([$SIREndecaServer$],
 		AgentDecodeSpokenLanguages = REPLACE(d.[Value],''^'',''; ''),
 		GTSAgentId				= a.GTSAgentId,
 		ExternalLinkHandler     = a.ExternalLinkHandler,
-		VideoSlides				= ''''
+		VideoSlides				= '''',
+		IdTeam					= a.IdTeam,
+		CodeAgentType	        = a.CodeAgentType 
+		
 	FROM RE_SIR_Prevload.dbo.Prevload_Agents a
 		INNER JOIN RE_SIR_Prevload.dbo.Prevload_Endeca_AgentsByIdWebsite b 
 			ON CAST(a.IdAccountGroup AS VARCHAR) + ''-a-'' + a.IdAgent = b.IdAgent
@@ -88,7 +91,9 @@ FROM OPENQUERY([$IBEndecaServer$],
 		AgentDecodeSpokenLanguages = REPLACE(d.[Value],''^'',''; ''),
 		GTSAgentId				= a.GTSAgentId,
 		ExternalLinkHandler     = a.ExternalLinkHandler,
-		VideoSlides				= ''''
+		VideoSlides				= '''',
+		IdTeam					= a.IdTeam,
+		CodeAgentType	        = a.CodeAgentType 
 	FROM $IBEndecaDBName$.dbo.Prevload_Agents a 
 		INNER JOIN $IBEndecaDBName$.dbo.Prevload_Endeca_AgentsByIdWebsite b 
 			ON CAST(a.IdAccountGroup AS VARCHAR) + ''-a-'' + a.IdAgent = b.IdAgent
@@ -128,7 +133,9 @@ FROM OPENQUERY([$CIREEndecaServer$],
 		AgentDecodeSpokenLanguages = REPLACE(d.[Value],''^'',''; ''),
 		GTSAgentId				= a.GTSAgentId,
 		ExternalLinkHandler     = a.ExternalLinkHandler,
-		VideoSlides				= ''''
+		VideoSlides				= '''',
+		IdTeam					= a.IdTeam,
+		CodeAgentType	        = a.CodeAgentType 
 	FROM $CIREEndecaDBName$.dbo.Prevload_Agents a 
 		INNER JOIN $CIREEndecaDBName$.dbo.Prevload_Endeca_AgentsByIdWebsite b 
 			ON CAST(a.IdAccountGroup AS VARCHAR) + ''-a-'' + a.IdAgent = b.IdAgent
@@ -169,7 +176,9 @@ FROM OPENQUERY([$TTREndecaServer$],
 		AgentDecodeSpokenLanguages = REPLACE(d.[Value],''^'',''; ''),
 		GTSAgentId				= a.GTSAgentId,
 		ExternalLinkHandler     = a.ExternalLinkHandler,
-		VideoSlides				= ''''
+		VideoSlides				= '''',
+		IdTeam					= a.IdTeam,
+		CodeAgentType	        = a.CodeAgentType 
 	FROM $TTREndecaDBName$.dbo.Prevload_Agents a 
 		INNER JOIN $TTREndecaDBName$.dbo.Prevload_Endeca_AgentsByIdWebsite b 
 			ON CAST(a.IdAccountGroup AS VARCHAR) + ''-a-'' + a.IdAgent = b.IdAgent
@@ -208,7 +217,9 @@ FROM OPENQUERY([$DEEndecaServer$],
 		AgentDecodeSpokenLanguages = REPLACE(d.[Value],''^'',''; ''),
 		GTSAgentId				= a.GTSAgentId,
 		ExternalLinkHandler     = a.ExternalLinkHandler,
-		VideoSlides				= CAST(VideoSlides AS VARCHAR(MAX))
+		VideoSlides				= CAST(VideoSlides AS VARCHAR(MAX)),
+		IdTeam					= a.IdTeam,
+		CodeAgentType	        = a.CodeAgentType 
 	FROM [$DEEndecaDBName$].dbo.Prevload_Agents a
 		INNER JOIN [$DEEndecaDBName$].dbo.Prevload_Endeca_AgentsByIdWebsite b 
 			ON CAST(a.IdAccountGroup AS VARCHAR) + ''-a-'' + a.IdAgent = b.IdAgent 
@@ -221,5 +232,45 @@ FROM OPENQUERY([$DEEndecaServer$],
 				AND b.IdAgent_Web = d.IdAgent_Web
 				AND d.FieldName = ''DecodeSpokenLanguages'''
 	)
-GO
 
+UNION
+
+SELECT *
+FROM OPENQUERY([$IBG3EndecaServer$], 
+		'SELECT 
+		AdminGroup				= ''Brokers'',
+		IdAccount				= a.IdAccount,
+		IdAccountGroup			= a.IdAccountGroup,
+		IdAgent					= a.IdAgent,
+		IdWebSite				= b.IdWebSite,
+		AgentNameFirst			= a.AgentNameFirst,
+		AgentNameLast			= a.AgentNameLast,
+		AgentEmail				= ISNULL(a.AgentEmail1, a.AgentEmail2),
+		AgentPhoto				= a.AgentPhoto,
+		AgentPhonePrimary		= a.AgentPhonePrimary,
+		AgentPhoneOffice		= a.AgentPhoneOffice,
+		AgentPhoneMobile		= a.AgentPhoneMobile,
+		AgentUrl				= b.AgentSubDomain_Web,
+		AgentProfile			= a.AgentProfile,
+		AgentTitle				= a.AgentTitle,
+		AgentDesignation		= REPLACE(c.[Value],''^'',''; ''),
+		AgentFax				= a.AgentFax,
+		AgentDecodeSpokenLanguages = REPLACE(d.[Value],''^'',''; ''),
+		GTSAgentId				= a.GTSAgentId,
+		ExternalLinkHandler     = a.ExternalLinkHandler,
+		VideoSlides				= CAST(VideoSlides AS VARCHAR(MAX)),
+		IdTeam					= a.IdTeam,
+		CodeAgentType	        = a.CodeAgentType 
+	FROM [$IBG3EndecaDBName$].dbo.Prevload_Agents a
+		INNER JOIN [$IBG3EndecaDBName$].dbo.Prevload_Endeca_AgentsByIdWebsite b 
+			ON CAST(a.IdAccountGroup AS VARCHAR) + ''-a-'' + a.IdAgent = b.IdAgent 
+		LEFT JOIN [$IBG3EndecaDBName$].dbo.Prevload_Endeca_AgentsCategoryValues_ByIdWebsite c
+			ON a.IdAccountGroup = c.IdAccountGroup
+				AND b.IdAgent_Web = c.IdAgent_Web
+				AND c.FieldName = ''DecodeAgentDesignations''
+		LEFT JOIN [$IBG3EndecaDBName$].dbo.Prevload_Endeca_AgentsCategoryValues_ByIdWebsite d
+			ON a.IdAccountGroup = d.IdAccountGroup
+				AND b.IdAgent_Web = d.IdAgent_Web
+				AND d.FieldName = ''DecodeSpokenLanguages'''
+	)
+GO
