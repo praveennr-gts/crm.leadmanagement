@@ -624,8 +624,9 @@ namespace Gabriels.CRM.LeadManagement
 			
 			if(FilterType == ListingFilterType.AgentListings)
 			{
-				BrokerListingsOnly = (currentUser.RecordType != RecordType.Agent);
-				accountHierarchy = currentUser.AccountHierarchy;
+				accountHierarchy = currentUser.IsAgent ? currentUser.WebsiteAccountHierarchy : currentUser.AccountHierarchy;
+				BrokerListingsOnly = !currentUser.IsAgent;
+				listingsQueryAccountFilterType = currentUser.IsAgent ? ListingsQueryType.UseAccountHierarchy : listingsQueryAccountFilterType;
 				idAgents = idAgentsFromTeam ?? new List<string> { currentUser.IdAgent };
 
 			}
@@ -635,8 +636,9 @@ namespace Gabriels.CRM.LeadManagement
 			}
 			else if(FilterType == ListingFilterType.AgentSoldListings)
 			{
-				BrokerListingsOnly = (currentUser.RecordType != RecordType.Agent);
-				accountHierarchy = currentUser.AccountHierarchy;
+				accountHierarchy = currentUser.IsAgent ? currentUser.WebsiteAccountHierarchy : currentUser.AccountHierarchy;
+				BrokerListingsOnly = !currentUser.IsAgent;
+				listingsQueryAccountFilterType = currentUser.IsAgent ? ListingsQueryType.UseAccountHierarchy : listingsQueryAccountFilterType;
 				IncludeRecentSales = true;
 				idAgents = idAgentsFromTeam ?? new List<string> { currentUser.IdAgent };
 			}
@@ -898,6 +900,8 @@ namespace Gabriels.CRM.LeadManagement
 
 			string IdOffice = null;
 			string IdAgent = currentUser.IdAgent;
+			string accountHierarchy = currentUser.IsAgent ? currentUser.WebsiteAccountHierarchy : currentUser.AccountHierarchy;
+			var listingsQueryAccountFilterType = currentUser.IsAgent ? ListingsQueryType.UseAccountHierarchy : currentUser.ListingsQueryAccountFilterType;
 
 			if (ShowExclusive)
 			{
@@ -909,7 +913,7 @@ namespace Gabriels.CRM.LeadManagement
 			{
 				
 				IEnumerable<Dictionary<string, string>> eneResult =
-				EndecaUtility.GetExpiredListingsBySearchTerm(Website.IdWebsite, currentUser.AccountHierarchy, (int)currentUser.ListingsQueryAccountFilterType, AddressDisplay, "Address", IdOffice, IdAgent, out totalRecords, loadedDaysAgo);
+				EndecaUtility.GetExpiredListingsBySearchTerm(Website.IdWebsite, accountHierarchy, (int)listingsQueryAccountFilterType, AddressDisplay, "Address", IdOffice, IdAgent, out totalRecords, loadedDaysAgo);
 				listings.AddRange(eneResult.Select(ENERecord => new Listing(ENERecord, Website, UsePriceLocal:UsePriceLocal, pipelineType:PipelineType.ExpiredListings)));
 
 			}
@@ -927,12 +931,13 @@ namespace Gabriels.CRM.LeadManagement
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
 			var website = currentUser.Website;
-
+			var listingsQueryType = currentUser.IsAgent ? ListingsQueryType.UseAccountHierarchy : currentUser.ListingsQueryAccountFilterType;
+			var accountHierarchy = currentUser.IsAgent ? currentUser.WebsiteAccountHierarchy : currentUser.AccountHierarchy;
 			List<Listing> listings = new List<Listing>();
 			long totalRecords = 0;
 			try
 			{
-				IEnumerable<Dictionary<string, string>> eneResult = EndecaUtility.GetListingsByMarketStatusAndAddress(website.ClientIdWebsite, currentUser.AccountHierarchy, (int)currentUser.ListingsQueryAccountFilterType, currentUser.IdAgent, marketStatuses, addressDisplay, count, pipelineType, out totalRecords);
+				IEnumerable<Dictionary<string, string>> eneResult = EndecaUtility.GetListingsByMarketStatusAndAddress(website.ClientIdWebsite, accountHierarchy, (int)listingsQueryType, currentUser.IdAgent, marketStatuses, addressDisplay, count, pipelineType, out totalRecords);
 				listings.AddRange(eneResult.Select(ENERecord => new Listing(ENERecord, website, pipelineType: pipelineType)));
 			}
 			catch (Exception ex)

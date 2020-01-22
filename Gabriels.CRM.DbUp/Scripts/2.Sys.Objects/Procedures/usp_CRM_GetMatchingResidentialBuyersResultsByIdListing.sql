@@ -100,6 +100,24 @@ BEGIN
 		LEFT JOIN [$TTREndecaServer$].[$TTREndecaDBName$].dbo.SearchRegionsCountrycodes c WITH (NOLOCK) ON Left(b.AddrCountry, CHARINDEX(':', b.AddrCountry) - 1) = c.Country
 		WHERE a.IdWebsite = @IdWebsite
 			AND a.Idlisting_Web = @IdListing
+	ELSE IF @IdAccountGroup IN (
+			524
+			,584
+			,605
+			,536
+			)
+		SELECT @Bedrooms = b.BedRoom
+			,@Bathrooms = b.BathsFull
+			,@City = Left(b.AddrCity, CHARINDEX(':', b.AddrCity) - 1)
+			,@State = b.AddrStateAbbr
+			,@Zip = b.AddrZip
+			,@Country = c.ISO3
+			,@MaxPrice = b.Price
+		FROM [$IBG3EndecaServer$].[$IBG3EndecaDBName$].dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK)
+		LEFT JOIN [$IBG3EndecaServer$].[$IBG3EndecaDBName$].dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
+		LEFT JOIN [$IBG3EndecaServer$].[$IBG3EndecaDBName$].dbo.SearchRegionsCountrycodes c WITH (NOLOCK) ON Left(b.AddrCountry, CHARINDEX(':', b.AddrCountry) - 1) = c.Country
+		WHERE a.IdWebsite = @IdWebsite
+			AND a.Idlisting_Web = @IdListing
 	ELSE
 		SELECT @Bedrooms = b.BedRoom
 			,@Bathrooms = b.BathsFull

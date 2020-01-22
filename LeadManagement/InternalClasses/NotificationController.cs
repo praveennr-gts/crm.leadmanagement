@@ -1,14 +1,12 @@
-﻿using System;
+﻿using Gabriels.CRM.Common.Authorization;
+using Gabriels.CRM.Common.Logging;
+using Gabriels.CRM.LeadCore.Utilities;
+using Gabriels.CRM.ModuleContainer;
+using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
-using Gabriels.CRM.BusinessLayer.Entities.Enums;
-using Gabriels.CRM.Common.Authorization;
-using Gabriels.CRM.Common.Logging;
-using Gabriels.CRM.LeadCore.Utilities;
-using Gabriels.CRM.ModuleContainer;
-using LeadManagement.Includes.ajax;
 
 namespace Gabriels.CRM.LeadManagement
 {
