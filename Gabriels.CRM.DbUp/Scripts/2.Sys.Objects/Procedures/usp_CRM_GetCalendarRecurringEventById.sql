@@ -37,7 +37,7 @@ BEGIN
 	FROM dbo.AppUser
 	WHERE IdAccountGroup =  @IdAccountGroup 
 		AND IdAccount = @IdAccount		
-		AND IdAppUer = @IdAppUser
+		AND IdAppUser = @IdAppUser
 
 	---------------------------------------------------------------------------------------
 	-- Enable for Alta Realty Broker-Level Users
