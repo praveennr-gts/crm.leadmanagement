@@ -5,6 +5,7 @@ using Gabriels.CRM.Common.Authorization.Validators;
 using Gabriels.CRM.Common.Configuration;
 using Gabriels.CRM.Common.ContextDataProvider;
 using Gabriels.CRM.Common.ContextDataProvider.CacheContext;
+using Gabriels.CRM.Common.ContextDataProvider.CookieContext;
 using Gabriels.CRM.Common.ContextDataProvider.HttpContext;
 using Gabriels.CRM.Common.ContextDataProvider.SessionContext;
 using Gabriels.CRM.Common.ContextDataProvider.StaticContext;
@@ -39,14 +40,17 @@ namespace Gabriels.CRM.Common
 
 			//Contexts
 			builder.RegisterType<CacheContextGetter>();
+			builder.RegisterType<CookieContextGetter>();
 			builder.RegisterType<HttpContextGetter>();
 			builder.RegisterType<SessionContextGetter>();
 			builder.RegisterType<StaticContextGetter>();
 			builder.RegisterType<CacheContextSetter>();
+			builder.RegisterType<CookieContextSetter>();
 			builder.RegisterType<HttpContextSetter>();
 			builder.RegisterType<SessionContextSetter>();
 			builder.RegisterType<StaticContextSetter>();
 			builder.RegisterType<CacheContextRemover>();
+			builder.RegisterType<CookieContextRemover>();
 			builder.RegisterType<HttpContextRemover>();
 			builder.RegisterType<SessionContextRemover>();
 			builder.RegisterType<StaticContextRemover>();

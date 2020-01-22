@@ -1116,7 +1116,7 @@
                 
                 $.ajax({
                     async: true,
-                    url: "ajax/billing.aspx",
+                    url: "ajax/BillingHandler.ashx?action=billing",
                     method: "POST",
                     dataType: "json",
                     data: { "params": JSON.stringify(params) }
@@ -1146,7 +1146,7 @@
             
             //serializing form
             
-            var initialized = <%=JSBillingItems %>;
+            var initialized = <%=JsBillingItems %>;
             
             $.each(initialized, function(ind, ele) {
                 var type = ele.FieldName.split('_')[0];

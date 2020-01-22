@@ -24,7 +24,7 @@ BEGIN
 		,@AccountHierarchy VARCHAR(400)
 		,@MaxAllowedRecords INT = 100
 	DECLARE @Teams TABLE (
-		IdTeam NVARCHAR(400)
+		IdTeam INT
 		,[Name] VARCHAR(500)
 		,[Description] VARCHAR(2000)
 		,RowNumber INT

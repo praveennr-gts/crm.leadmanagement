@@ -3,12 +3,14 @@ using Gabriels.CRM.BusinessLayer.Contacts.Searchers;
 using Gabriels.CRM.BusinessLayer.DXServiceProxy;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.BusinessLayer.Teams;
 using Gabriels.CRM.BusinessLayer.Templates;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.Common.Utilities;
 using Gabriels.CRM.LeadManagement;
 using LeadManagement.InternalClasses;
+using LeadManagement.Utilities;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -27,7 +29,6 @@ namespace LeadManagement.ajax
 	{
 		internal const string Detail = "Detail";
 		internal const string DeleteLead = "DeleteLead";
-		internal const string ViewAllPortfolioUsers = "ViewAllPortfolioUsers";
 		internal const string GetLeadRoutingList = "GetLeadRoutingList";
 		internal const string StartLeadRouting = "StartLeadRouting";
 		internal const string GetLeadRouting = "GetLeadRouting";
@@ -36,8 +37,7 @@ namespace LeadManagement.ajax
 		internal const string GetCustomerInfo = "GetCustomerInfo";
 		internal const string RequestLeadUpdate = "RequestLeadUpdate";
 
-		private const string GetLeadEmailContext = "GetLeadEmailContext";
-		private const string LeadLookup = "LeadLookup";
+		private const string GetLeadEmailContext = "GetLeadEmailContext";		
 		private const string GetCustomerLeads = "GetCustomerLeads";
 		private const string GetChildContacts = "GetChildContacts";
 		private const string GetContacts = "GetContacts";
@@ -65,8 +65,8 @@ namespace LeadManagement.ajax
 
 		public IContactsBL ContactsBL { get; set; }
 		public IContactSearcher ContactSearcher { get; set; }
-		public ILeadSuggestBL LeadSuggestBL { get; set; }
 		public ITemplatesBL TemplatesBL { get; set; }
+		public ITeamsBL TeamsBL { get; set; }
 
 		public IDXServiceProxyBL DxServiceProxyBL { get; set; }
 
@@ -104,19 +104,6 @@ namespace LeadManagement.ajax
 						HandleError((int) HttpStatusCode.InternalServerError, "Invalid parameters for action");
 						break;
 					}
-				}
-
-				case LeadLookup:
-				{
-					var searchTerm = ActionParameters.GetString("match");
-					var resultCount = ActionParameters.GetIntOrNull("maxResults") ?? 50;
-					var leads = await LeadSuggestBL.GetLeadSuggestAsync(searchTerm, resultCount);
-					return new ProcessActionResult
-					{
-						Status = true,
-						Message = string.Empty,
-						Data = new {leads}
-					};
 				}
 
 				case GetCustomerLeads:
@@ -400,7 +387,8 @@ namespace LeadManagement.ajax
 					}
 					else
 					{
-						if (!LeadController.IsAuthorizedReassignAgentLead())
+						var teams = await TeamsBL.GetTeamsAsync(recordsTo: 0);
+						if (!AuthorizationManager.IsUserAuthorized(PermissionKey.ReassignLead) && teams.Item2 == 0 && !FeatureConfiguration.IsFeatureEnabled("enableGTS"))
 						{
 							return new ProcessActionResult
 							{
@@ -553,78 +541,12 @@ namespace LeadManagement.ajax
 					break;
 				}
 
-				case ViewAllPortfolioUsers:
-				{
-					if (!AuthorizationManager.IsUserAuthorized(PermissionKey.ViewMyPortfolioUsers))
-					{
-						//not permitted
-						HandleError((int) HttpStatusCode.InternalServerError,
-							"Unauthorized action - view all portfolio users not allowed to agent account");
-						break;
-					}
-
-					//Stopwatch sw = Stopwatch.StartNew();
-
-					//TODO: Come back and check if using the session could be eliminated from here.
-					List<MyPortfolioUser> users;
-					if (HttpContext.Current.Session["PortfolioUsers"] != null)
-					{
-						users = (List<MyPortfolioUser>) (HttpContext.Current.Session["PortfolioUsers"]);
-					}
-					else
-					{
-						users = LeadController.GetPortfolioUsers();
-						var brokerAgents = UserController.GetBrokerAgents();
-						foreach (var portfolioUser in users)
-						{
-							var agentInfo = LeadManagementHelper.AgentLookupById(
-								brokerAgents, portfolioUser.IdAgent);
-							portfolioUser.AgentName = !string.IsNullOrEmpty(agentInfo.AgentName)
-								? agentInfo.AgentName
-								: string.Empty;
-						}
-
-						HttpContext.Current.Session["PortfolioUsers"] = users;
-					}
-
-					//sw.Stop();
-					//ExceptionLogger.LogException(new CRMException(String.Format("Total time (ms): {0}", sw.ElapsedMilliseconds)));
-
-					var recordOffset = ActionParameters.GetInt("recordoffset");
-					var lastPage = (users.Count - recordOffset <= 10);
-					var count = users.Count;
-					var next = (!lastPage) ? 10 : users.Count - recordOffset;
-					//Stopwatch sl = Stopwatch.StartNew();
-					users = users.Skip(recordOffset).Take(next).ToList();
-					//sl.Stop();
-					//ExceptionLogger.LogException(new CRMException(String.Format("Total time linq (ms): {0}", sl.ElapsedMilliseconds)));
-
-					return new ProcessActionResult
-					{
-						Status = true,
-						Message = string.Empty,
-						Data = new
-						{
-							Users = users.ToArray(),
-							FirstPage = recordOffset == 0,
-							LastPage = lastPage,
-							TotalCount = count
-						}
-					};
-				}
-
 				case ConvertPortfolioUserToLead:
 				{
 					var result = new Tuple<int, int>(-1, -1);
 					if (ActionParameters.Exists("IdUser"))
 					{
 						result = LeadController.ConvertPortfolioUserToLead(ActionParameters.GetInt("IdUser"));
-					}
-
-					if (result.Item1 > 0)
-					{
-						//TODO: Come back and check if using the session could be eliminated from here.
-						HttpContext.Current.Session["PortfolioUsers"] = null; //force refresh cache to reflect new converted users.
 					}
 
 					if (result.Item2 > 0)
@@ -936,14 +858,14 @@ namespace LeadManagement.ajax
 				return new ProcessActionResult
 				{
 					Status = false,
-					Message = "Error Processing Contacts - Client is not connected."
+					Message = "Error Processing Leads - Client is not connected."
 				};
 			}
 
 			return new ProcessActionResult
 			{
 				Status = false,
-				Message = "Error Processing Contacts."
+				Message = "Error Processing Leads."
 			};
 		}
 	}

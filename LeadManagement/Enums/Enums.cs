@@ -63,7 +63,6 @@
 		GetAccounts,
 		ViewAll,
 		Detail,
-		ViewAllPortfolioUsers,
 		GetContextData,
 		SetContextData,
 

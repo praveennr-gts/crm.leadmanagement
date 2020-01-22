@@ -1,12 +1,10 @@
 ﻿using FizzWare.NBuilder;
-using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.LeadManagement;
 using System;
 using System.Threading.Tasks;
-using System.Linq;
 
 namespace LeadManagement.ajax
 {
@@ -33,9 +31,8 @@ namespace LeadManagement.ajax
 		private const string GetMarketPulseWidgetConfiguration = "GetMarketPulseWidgetConfiguration";
 		private const string GetNewsWidgetConfiguration = "GetNewsWidgetConfiguration";
 		private const string GetValidatorConfiguration = "GetValidatorConfiguration";
-		private const string GetDocuSignConfiguration = "GetDocuSignConfiguration";
+		private const string GetDocumentsSignConfiguration = "GetDocuSignConfiguration";
 
-		public IConfigurationBL ConfigurationBL { get; set; }
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
 
 		public override async Task<ProcessActionResult> GetActionResult(string action)
@@ -305,7 +302,7 @@ namespace LeadManagement.ajax
 							}
 						};
 					}
-				case GetDocuSignConfiguration:
+				case GetDocumentsSignConfiguration:
 					{
 						var result = ShouldMockData ? Builder<DocusignConfiguration>.CreateNew().Build()
 															: await ConfigurationBL.GetDocuSignConfigurationAsync(user.Website.IdWebsite);

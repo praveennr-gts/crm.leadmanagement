@@ -183,7 +183,7 @@ namespace LeadManagement.ajax
 
                 case GetSuggest:
                 {
-                    var suggestWithCount = ActionParameters.GetBoolorNull("suggestWithCount") ?? true;
+                    var suggestWithCount = ActionParameters.GetBoolorNull("suggestWithCount") ?? false;
                     var levels = ActionParameters.GetString("levels");
 
                     var regionLevels = new List<int>();

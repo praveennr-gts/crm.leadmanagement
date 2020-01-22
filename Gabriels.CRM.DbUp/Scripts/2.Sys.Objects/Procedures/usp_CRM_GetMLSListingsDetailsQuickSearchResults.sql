@@ -83,6 +83,23 @@ WHERE b.addrdisplay LIKE ''''%' + @SearchTerm + '%''''
 OR b.IdMLS LIKE ''''%' + @SearchTerm + '%''''
 AND b.DataSourceType <> 640'')'
 	END
+	ELSE IF @IdAccountGroup IN (
+			524
+			,584
+			,605
+			,536
+			)
+	BEGIN
+		SET @SQL = 'Select *
+from Openquery([$IBG3EndecaServer$],''
+SELECT TOP ' + CAST(@ResultCount AS VARCHAR) + ' (CASE WHEN ISNULL(Address, '''''''') = '''''''' THEN '''''''' ELSE Address + '''', '''' END ) + SUBSTRING(AddrCity, 0, CHARINDEX('''':'''', AddrCity)) + '''', '''' + AddrStateAbbr + '''', '''' + AddrZip AS Title,'''''''' AS Subtitle,a.IdListing_Web AS Id
+FROM $IBG3EndecaDBName$.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK)
+LEFT JOIN $IBG3EndecaDBName$.dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
+AND a.IdWebsite =' + CAST(@IdWebsite AS VARCHAR) + '
+WHERE b.addrdisplay LIKE ''''%' + @SearchTerm + '%''''
+OR b.IdMLS LIKE ''''%' + @SearchTerm + '%''''
+AND b.DataSourceType <> 640'')'
+	END
 	ELSE
 	BEGIN
 		SET @SQL = 'Select *

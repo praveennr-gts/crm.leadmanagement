@@ -232,8 +232,8 @@ FROM OPENQUERY([$DEEndecaServer$],
 				AND b.IdAgent_Web = d.IdAgent_Web
 				AND d.FieldName = ''DecodeSpokenLanguages'''
 	)
-
-UNION
+	
+	UNION
 
 SELECT *
 FROM OPENQUERY([$IBG3EndecaServer$], 

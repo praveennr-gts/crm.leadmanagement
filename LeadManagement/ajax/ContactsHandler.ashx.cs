@@ -105,8 +105,6 @@ namespace LeadManagement.ajax
 				case GetShowingAgents:
 				{
 					var recordsTo = ActionParameters.GetIntOrNull("to") ?? 10000;
-					//TODO: check if we need this parameter
-					//var includeCompanyDetails = ActionParameters.GetBoolorNull("includeCompanyDetails") ?? true;
 					var showingAgentContactType = new Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType
 					{
 						IdContactType = (int) ContactTypeIds.ShowingAgent
@@ -304,8 +302,6 @@ namespace LeadManagement.ajax
 					var orderBy = ActionParameters.GetString("orderBy");
 					var orderAscending = ActionParameters.GetBoolorNull("orderAscending") ?? false;
 					var searchTerm = ActionParameters.GetString("searchTerm");
-					//TODO: check if we need this parameter
-					//var includeCompanyDetails = ActionParameters.GetBoolorNull("includeCompanyDetails");
 					var contactTypes = (List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType>)
 						LeadManagementHelper.Deserialize(ActionParameters.GetString("contactTypes", "[]"),
 							typeof(List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType>));
@@ -449,7 +445,7 @@ namespace LeadManagement.ajax
 							Status = true
 						};
 					}
-					catch (Exception ex)
+					catch (Exception)
 					{
 						return new ProcessActionResult
 						{
@@ -480,7 +476,7 @@ namespace LeadManagement.ajax
 							Status = true
 						};
 					}
-					catch (Exception ex)
+					catch (Exception)
 					{
 						return new ProcessActionResult
 						{
