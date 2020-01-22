@@ -98,16 +98,14 @@ namespace LeadManagement.InternalClasses
 					throw new SecurityTokenInvalidIssuerException("Cannot find print provider configuration.");
 				}
 
-				ExceptionLogger.LogInfo(new CRMException(string.Format("InitiateXpressDocsPrintOrder3: {0} {1} {2}", DynamicDataProviderFactory.SessionDataProvider.PdfUrl, DynamicDataProviderFactory.SessionDataProvider.ProductId, DynamicDataProviderFactory.SessionDataProvider.TemplateKey)));
-				
 				// get the print order details
 				var order = new XpressDocsPrintOrder
 			    {
 				    Sessionid = sessionId,
 					ExternalOrderId = Guid.NewGuid().ToString(),
-					Productid = DynamicDataProviderFactory.SessionDataProvider.ProductId,
-					Templatekey = DynamicDataProviderFactory.SessionDataProvider.TemplateKey,
-					PdfUrl = DynamicDataProviderFactory.SessionDataProvider.PdfUrl
+					Productid = DynamicDataProviderFactory.CookieDataProvider.ProductId,
+					Templatekey = DynamicDataProviderFactory.CookieDataProvider.TemplateKey,
+					PdfUrl = DynamicDataProviderFactory.CookieDataProvider.PdfUrl
 
 			    };
 
