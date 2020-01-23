@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Gabriels.CRM.DataAccessLayer.Base;
+﻿using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 using Gabriels.CRM.DataAccessLayer.Entities.Deals;
 using Gabriels.CRM.DataAccessLayer.Utilities;
@@ -10,6 +6,10 @@ using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts.Getters;
 using Gabriels.CRM.DataAccessLayerContracts.Deals;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace Gabriels.CRM.DataAccessLayer.Deals
 {
@@ -32,6 +32,13 @@ namespace Gabriels.CRM.DataAccessLayer.Deals
 			var result = await QueryAsync<dynamic>("usp_Configuration_GetDealTypesStatuses", new { IdWebsite = idWebsite });
 
 			return Slapper.AutoMapper.MapDynamic<DealTypeInfo>(result);
+		}
+		
+		public async Task<IEnumerable<DealSideInfo>> GetDealSidesStatusesAsync(int idWebsite)
+		{
+			var result = await QueryAsync<dynamic>("usp_Configuration_GetDealSides", new { IdWebsite = idWebsite });
+
+			return Slapper.AutoMapper.MapDynamic<DealSideInfo>(result);
 		}
 
 		public async Task<DealInfo> GetDealByIdDealAsync(int idDeal, string authenticationToken)
