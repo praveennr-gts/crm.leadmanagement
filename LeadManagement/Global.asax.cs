@@ -79,7 +79,10 @@ namespace Gabriels.CRM.LeadManagement
 			// Code that runs when an unhandled error occurs
 			var error = Server.GetLastError();
 
-			if (error == null) return;
+			if (error == null)
+			{
+				return;
+			}
 
 			ExceptionLogger.LogException(new CRMException(error));
 
