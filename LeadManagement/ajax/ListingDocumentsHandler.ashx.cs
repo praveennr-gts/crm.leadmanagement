@@ -215,7 +215,6 @@ namespace LeadManagement.ajax
 
 							DynamicDataProviderFactory.CookieDataProvider.PdfUrl = ActionParameters.GetString("pdfUrl");
 							DynamicDataProviderFactory.CookieDataProvider.ProductId = ActionParameters.GetString("productid");
-							DynamicDataProviderFactory.CookieDataProvider.TemplateKey = ActionParameters.GetString("templatekey");
 
 							return new ProcessActionResult
 							{
