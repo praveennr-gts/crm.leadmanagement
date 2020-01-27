@@ -42,6 +42,9 @@ namespace LeadManagement.ajax
 		private const string GetEmailTemplateListingSection = "GetEmailTemplateListingSection";
 		private const string GetThemes = "GetThemes";
 
+		private const string GetFavoriteTemplates = "GetFavoriteTemplates";
+		private const string SetFavoriteEmailTemplate = "SetFavoriteEmailTemplate";
+
 		public ITemplatesBL TemplatesBL { get; set; }
 
 		public override async Task<ProcessActionResult> GetActionResult(string action)
@@ -478,12 +481,51 @@ namespace LeadManagement.ajax
 
 				case GetThemes:
 				{
-					var themeList = TemplateController.GetThemes(ActionParameters.GetString("Section"));
-					var themeWrappers = themeList.Select(T => T.ToWrapper()).ToList();
 					return new ProcessActionResult
 					{
 						Status = true,
-						Data = new {themes = themeWrappers}
+						Data = new {themes = await TemplatesBL.GetThemesAsync(ActionParameters.GetString("Section")) }
+					};
+				}
+
+				case GetFavoriteTemplates:
+					{
+						var recordsFrom = ActionParameters.GetIntOrNull("from");
+						var recordsTo = ActionParameters.GetIntOrNull("to");
+
+						var favoriteTemplates = await TemplatesBL.GetFavoriteTemplatesAsync(
+							ActionParameters.GetString("searchTerm"),
+							recordsFrom ?? 0,
+							recordsTo ?? 50);
+
+						return new ProcessActionResult
+						{
+							Status = true,
+							Message = "Success",
+							Data = new
+							{
+								templates = favoriteTemplates.Item1,
+								totalResults = favoriteTemplates.Item2
+							}
+						};
+					}
+
+				case SetFavoriteEmailTemplate:
+				{
+					var idEmailTemplate = ActionParameters.GetIntOrNull("idEmailTemplate");
+					if (idEmailTemplate == null)
+					{
+						return new ProcessActionResult
+						{
+							Status = false,
+							Message = "Invalid 'idEmailTemplate' parameter."
+						};
+					}
+					var result = await TemplatesBL.SetFavoriteEmailTemplateAsync(ActionParameters.GetInt("IdEmailTemplate"), ActionParameters.GetBool("isFavorite"));
+					return new ProcessActionResult
+					{
+						Status = result > 0,
+						Message = result > 0 ? "Success setting favorite template" : "Error setting favorite template"
 					};
 				}
 
