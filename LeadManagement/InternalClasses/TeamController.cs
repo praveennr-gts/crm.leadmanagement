@@ -11,6 +11,86 @@ namespace Gabriels.CRM.LeadManagement
 {
     public static class TeamController
     {
+
+        #region Create
+        public static int CreateTeam(string Name, string Description, string IdAgentList, string IdAgentTeamLeaderList)
+        {
+            var currentUser = AuthenticationManager.CurrentUser;
+
+            int idTeam = -1;
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdAppUser", currentUser.IdAppUser),
+                                                new SqlParameter("@Name", Name),
+                                                new SqlParameter("@Description", Description),
+                                                new SqlParameter("@IdAgentList", IdAgentList),
+                                                new SqlParameter("@IdAgentTeamLeaderList", IdAgentTeamLeaderList)
+                                            };
+            try
+            {
+                DataSet result = DbHelperSQL.RunProcedure("usp_CRM_CreateAgentTeam", parameters, "team");
+                if (result.Tables[0].Rows.Count > 0)
+                {
+                   idTeam = Convert.ToInt32(result.Tables[0].Rows[0]["IdTeam"]);
+                  
+                }
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("Create Team {0} Error", currentUser.IdAppUser), ex));
+            }
+            return idTeam;
+        }
+        #endregion
+
+        #region update
+        public static bool UpdateAgentTeam(int IdTeam, string Name, string Description, string IdAgentList, string IdAgentTeamLeaderList, string Active)
+        {
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdTeam", IdTeam),
+                                                new SqlParameter("@Name", Name),
+                                                new SqlParameter("@Description", Description),
+                                                new SqlParameter("@Active", Active),
+                                                new SqlParameter("@IdAgentList ", IdAgentList ),
+                                                new SqlParameter("@IdAgentTeamLeaderList", IdAgentTeamLeaderList)
+                                            };
+            try
+            {
+                int rowsAffected = 0;
+                DbHelperSQL.RunProcedure("usp_CRM_UpdateAgentTeam", parameters, out rowsAffected);
+                return (rowsAffected > 0);
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("UpdateTeam {0}", IdTeam), ex));
+            }
+            return false;
+
+        }
+        #endregion
+
+        #region Delete
+        public static bool DeleteTeam(int IdTeam)
+        {
+            SqlParameter[] parameters = new SqlParameter[]
+                                            {
+                                                new SqlParameter("@IdTeam", IdTeam)
+                                            };
+            try
+            {
+                int rowsAffected = 0;
+                DbHelperSQL.RunProcedure("usp_CRM_DeleteAgentTeam", parameters, out rowsAffected);
+                return (rowsAffected > 0);
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogException(new CRMException(String.Format("DeleteTeam {0}", IdTeam), ex));
+            }
+            return false;
+
+        }
+        #endregion
         public static List<AgentInfo> GetTeamAgentsByTeamId(int IdTeam)
         {
             // either one parameter is null - if you pass idlisting the files would be retrieved for idlisting

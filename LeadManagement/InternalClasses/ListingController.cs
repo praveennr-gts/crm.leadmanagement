@@ -606,8 +606,7 @@ namespace Gabriels.CRM.LeadManagement
 		public static KeyValuePair<long, List<Listing>> GetFilteredListings(            
 			ActionParams Parameters,
 			ListingFilterType FilterType = ListingFilterType.All,
-			PipelineType pipelineType = PipelineType.ActiveListings,
-			List<string> idAgentsFromTeam = null)
+			PipelineType pipelineType = PipelineType.ActiveListings)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
 			int IdAppUser = currentUser.IdAppUser;
@@ -616,7 +615,7 @@ namespace Gabriels.CRM.LeadManagement
 			Website Website = currentUser.Website;
 			string accountHierarchy = currentUser.WebsiteAccountHierarchy;
 			var listingsQueryAccountFilterType = currentUser.ListingsQueryAccountFilterType;
-			List<string> idAgents = null;
+			string IdAgent = currentUser.IdAgent;
 
 			bool BrokerListingsOnly = false;
 			bool IncludeRecentSales = false;
@@ -627,11 +626,10 @@ namespace Gabriels.CRM.LeadManagement
 				accountHierarchy = currentUser.IsAgent ? currentUser.WebsiteAccountHierarchy : currentUser.AccountHierarchy;
 				BrokerListingsOnly = !currentUser.IsAgent;
 				listingsQueryAccountFilterType = currentUser.IsAgent ? ListingsQueryType.UseAccountHierarchy : listingsQueryAccountFilterType;
-				idAgents = idAgentsFromTeam ?? new List<string> { currentUser.IdAgent };
-
 			}
 			else if (FilterType == ListingFilterType.CompanyListings)
 			{
+				IdAgent = null;
 				BrokerListingsOnly = true;
 			}
 			else if(FilterType == ListingFilterType.AgentSoldListings)
@@ -640,10 +638,10 @@ namespace Gabriels.CRM.LeadManagement
 				BrokerListingsOnly = !currentUser.IsAgent;
 				listingsQueryAccountFilterType = currentUser.IsAgent ? ListingsQueryType.UseAccountHierarchy : listingsQueryAccountFilterType;
 				IncludeRecentSales = true;
-				idAgents = idAgentsFromTeam ?? new List<string> { currentUser.IdAgent };
 			}
 			else
 			{
+				IdAgent = null;
 				BrokerListingsOnly = false;
 			}
 
@@ -773,7 +771,7 @@ namespace Gabriels.CRM.LeadManagement
 				}
 				if(!String.IsNullOrEmpty(Parameters.GetString("agent")))
 				{
-					idAgents = new List<string> { Parameters.GetString("agent") };
+					IdAgent = Parameters.GetString("agent");
 				}
 				string IdOffice = null;
 				if (!String.IsNullOrEmpty(Parameters.GetString("office")))
@@ -847,7 +845,7 @@ namespace Gabriels.CRM.LeadManagement
 																	IncludeRecentSales,
 																	pipelineType,
 																	Parameters.GetString("si"), 
-																	idAgents, 
+																	IdAgent, 
 																	BrokerListingsOnly,
 																	ids.Count > 0 ? String.Join(" ", ids.ToArray()) : null, 
 																	UsePriceLocal,

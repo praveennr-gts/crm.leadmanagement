@@ -581,6 +581,49 @@ namespace LeadManagement.ajax
 							}
 						};
 					}
+
+				case CreateTeam:
+				{
+					var idTeam = TeamController.CreateTeam(
+						ActionParameters.GetString("Name"),
+						ActionParameters.GetString("Description"),
+						ActionParameters.GetString("IdAgentList"),
+						ActionParameters.GetString("IdAgentTeamLeaderList"));
+
+					return new ProcessActionResult
+					{
+						Status = idTeam != -1, Data = idTeam != -1 ? new {idTeam} : null
+					};
+				}
+
+				case UpdateTeam:
+				{
+					status = TeamController.UpdateAgentTeam(ActionParameters.GetInt("IdTeam"),
+						ActionParameters.GetString("Name"),
+						ActionParameters.GetString("Description"),
+						ActionParameters.GetString("IdAgentList"),
+						ActionParameters.GetString("IdAgentTeamLeaderList"),
+						ActionParameters.GetString("Active"));
+
+					return new ProcessActionResult
+					{
+						Data = null,
+						Status = status,
+						Message = status ? "Error Updating Team" : "Success Updating Team"
+					};
+				}
+
+				case DeleteTeam:
+				{
+					status = TeamController.DeleteTeam(ActionParameters.GetInt("IdTeam"));
+					return new ProcessActionResult
+					{
+						Data = null,
+						Status = status,
+						Message = status ? "Error Deleting Team" : "Success Deleting Team"
+					};
+				}
+
 				#endregion
 
 				#region User
