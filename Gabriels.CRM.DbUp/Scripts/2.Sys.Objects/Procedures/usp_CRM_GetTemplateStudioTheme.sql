@@ -9,8 +9,7 @@ IF OBJECT_ID('usp_CRM_GetTemplateStudioTheme') IS NOT NULL
 GO
 
 CREATE PROCEDURE [dbo].[usp_CRM_GetTemplateStudioTheme] (
-	@IdAccountGroup INT
-	,@IdAccount INT
+	@IdAppUserContext INT
 	,@Section VARCHAR(50) = NULL
 	)
 AS
@@ -18,10 +17,17 @@ BEGIN
 	DECLARE @Configuration_EnvironmentVariable VARCHAR(100)
 		,@ShowDefaultThemes BIT = 1
 		,@IdWebsite INT
+		,@IdAccountGroup INT
+		,@IdAccount INT
 
 	SELECT @Configuration_EnvironmentVariable = VariableValue
 	FROM dbo.Configuration_EnvironmentVariable WITH (NOLOCK)
 	WHERE VariableName = 'CRMEnvironment'
+
+	SELECT @IdAccountGroup = IdAccountGroup
+		,@IdAccount = IdAccount
+	FROM AppUser_Contexts WITH (NOLOCK)
+	WHERE IdAppUserContext = @IdAppUserContext
 
 	SELECT @IdWebsite = IdWebsite
 	FROM Cache_ParentAccounts WITH (NOLOCK)
