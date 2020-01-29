@@ -85,6 +85,7 @@ BEGIN
 		,BrokerEmail = c.PrimaryContactEmail
 		,AgentDecodeSpokenLanguages = ISNULL(c.AgentDecodeSpokenLanguages, '')
 		,MobileAppCode = ISNULL(AD.MobileAppCode, '')
+		,AgentOfficeAccountWebsiteUrl = ISNULL(d.LocalSiteURL,'')
 	FROM dbo.Cache_Agent a WITH (NOLOCK)
 	LEFT JOIN AppUser b WITH (NOLOCK) ON a.IdAccount = b.IdAccount
 		AND a.IdAccountGroup = b.IdAccountGroup
