@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_CRM_ForwardLead') IS NOT NULL
 	DROP PROCEDURE usp_CRM_ForwardLead
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_ForwardLead]
+CREATE PROCEDURE [dbo].[usp_CRM_ForwardLead] 
 	@IdLead INT,
 	@Email VARCHAR(100),
 	@AuthenticationToken VARCHAR(100)
@@ -87,25 +87,25 @@ BEGIN
 				
 		SELECT @Body = Body FROM EmailTemplate WHERE IdEmailTemplate = 4649
 				
-			SELECT @Body= REPLACE(@Body,'{{TemplateHeaderLogo}}',TemplateHeaderLogo1) FROM #TEMP
+			SELECT @Body= REPLACE(@Body,'{{TemplateHeaderLogo}}',ISNULL(TemplateHeaderLogo1,'')) FROM #TEMP
 				
-				SELECT @Body = REPLACE(@Body,'[AgentName]',AgentName) FROM #TEMP
+				SELECT @Body = REPLACE(@Body,'[AgentName]',ISNULL(AgentName,'')) FROM #TEMP
 				
-					SELECT  @Body = REPLACE(@Body,'[BrokerName]',WebsiteName) FROM #TEMP
+					SELECT  @Body = REPLACE(@Body,'[BrokerName]',ISNULL(WebsiteName,'')) FROM #TEMP
 				
-						SELECT @Body  = REPLACE(@Body,'{{LEADTYPE}}',LeadType) FROM #TEMP
+						SELECT @Body  = REPLACE(@Body,'{{LEADTYPE}}',ISNULL(LeadType,'')) FROM #TEMP
 				
-							SELECT  @Body  = REPLACE(@Body,'{{ContactName}}',ContactName) FROM #TEMP
+							SELECT  @Body  = REPLACE(@Body,'{{ContactName}}',ISNULL(ContactName,'')) FROM #TEMP
 				
-								SELECT @Body  = REPLACE(@Body,'{{ContactEmail}}',ContactEmail) FROM #TEMP
+								SELECT @Body  = REPLACE(@Body,'{{ContactEmail}}',ISNULL(ContactEmail,'')) FROM #TEMP
 				
-									SELECT @Body  = REPLACE(@Body,'{{ContactPhone}}',ContactPhone) FROM #TEMP
+									SELECT @Body  = REPLACE(@Body,'{{ContactPhone}}',ISNULL(ContactPhone,'')) FROM #TEMP
 				
-										SELECT @Body  = REPLACE(@Body,'{{DateCreated}}',ContactDateCreated) FROM #TEMP
+										SELECT @Body  = REPLACE(@Body,'{{DateCreated}}',ISNULL(ContactDateCreated,'')) FROM #TEMP
 				
 											SELECT @Body  =REPLACE(REPLACE(@Body,'{{{SeoURL}}}',ISNULL(PropertyLink,'')),'{{Title}}',ISNULL(Title,'')) FROM #TEMP
 				
-												SELECT @Body  = REPLACE(@Body,'{{{Message}}}',Comments) FROM #TEMP
+												SELECT @Body  = REPLACE(@Body,'{{{Message}}}',ISNULL(Comments,'')) FROM #TEMP
 				
 													SELECT @Body = REPLACE(@Body,'{{#ContactListings}}','')
 				
