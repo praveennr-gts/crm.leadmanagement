@@ -220,6 +220,7 @@
     <Compile Include="Help\ConfluenceHelpDAL.cs" />
     <Compile Include="MassEmail\MassEmailDAL.cs" />
     <Compile Include="PropertyWebsite\PropertyWebsiteDAL.cs" />
+    <Compile Include="Saml\IdentityProviderLoggerDAL.cs" />
     <Compile Include="Teams\TeamsDAL.cs" />
     <Compile Include="Templates\TemplatesDAL.cs" />
     <Compile Include="Instrumentation\DapperStatsMessageProvider.cs" />

@@ -20,6 +20,8 @@ namespace LeadManagement.sso
 	{
 		public IServiceProviderBL ServiceProviderBL { get; set; }
 
+		public IIdentityProviderLoggerBL IdentityProviderLoggerBL { get; set; }
+
 		/// <summary>
 		/// When overridden in a derived class, gets a value that indicates whether the task handler class instance can be reused for another asynchronous task.
 		/// </summary>
@@ -112,6 +114,7 @@ namespace LeadManagement.sso
 
 				// sign in user and redirect to landing page
 				AuthenticationManager.SignInUser(applicationUser);
+				IdentityProviderLoggerBL.LogLoginRequest(idAppUser, ServiceProviderBL.IdentityProvider.IdIdentityProvider);
 				context.Response.Redirect(AuthenticationManager.DefaultLandingPage, true);
 			}
 			catch (Exception ex)
