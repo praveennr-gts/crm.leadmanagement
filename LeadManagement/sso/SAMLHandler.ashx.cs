@@ -114,7 +114,7 @@ namespace LeadManagement.sso
 
 				// sign in user and redirect to landing page
 				AuthenticationManager.SignInUser(applicationUser);
-				IdentityProviderLoggerBL.LogLoginRequest(idAppUser, ServiceProviderBL.IdentityProvider.IdIdentityProvider);
+				await IdentityProviderLoggerBL.LogLoginRequest(idAppUser, ServiceProviderBL.IdentityProvider.IdIdentityProvider);
 				context.Response.Redirect(AuthenticationManager.DefaultLandingPage, true);
 			}
 			catch (Exception ex)

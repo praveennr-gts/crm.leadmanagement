@@ -1,4 +1,5 @@
 ﻿using Gabriels.CRM.DataAccessLayerContracts.Saml;
+using System.Threading.Tasks;
 
 namespace Gabriels.CRM.BusinessLayer.Saml
 {
@@ -12,9 +13,9 @@ namespace Gabriels.CRM.BusinessLayer.Saml
 		}
 
 		/// <inheritdoc />
-		public void LogLoginRequest(int idAppUser, int identityProviderId)
+		public async Task LogLoginRequest(int idAppUser, int identityProviderId)
 		{
-			_identityProviderLoggerDAL.LogLoginRequest(idAppUser, identityProviderId);
+			await _identityProviderLoggerDAL.LogLoginRequest(idAppUser, identityProviderId);
 		}
 	}
 }

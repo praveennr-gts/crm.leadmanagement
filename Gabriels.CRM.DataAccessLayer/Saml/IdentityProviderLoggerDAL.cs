@@ -2,6 +2,7 @@
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
 using Gabriels.CRM.DataAccessLayerContracts.Saml;
+using System.Threading.Tasks;
 
 namespace Gabriels.CRM.DataAccessLayer.Saml
 {
@@ -14,7 +15,7 @@ namespace Gabriels.CRM.DataAccessLayer.Saml
 		}
 
 		/// <inheritdoc />
-		public async void LogLoginRequest(int idAppUser, int identityProviderId)
+		public async Task LogLoginRequest(int idAppUser, int identityProviderId)
 		{
 			await ExecuteAsync("usp_CRM_LogIdentityProviderLoginRequest",
 				new {IdAppUser = idAppUser, IdIdentityProvider = identityProviderId});
