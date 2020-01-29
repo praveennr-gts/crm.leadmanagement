@@ -14,9 +14,6 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Saml.XpressDocs
 		[XmlElement(ElementName = "productid")]
 		public string Productid { get; set; }
 
-		[XmlElement(ElementName = "templatekey")]
-		public string Templatekey { get; set; }
-
 		[XmlElement(ElementName = "pdfUrl")]
 		public string PdfUrl { get; set; }
 	}

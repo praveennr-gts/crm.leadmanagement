@@ -629,29 +629,6 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 		}
 
 		[Test]
-		public async Task Test_GetTeamMembersByIdAppUserForListingsAsync()
-		{
-			//Arrange
-			var accountDAL = new Mock<IAccountDAL>();
-			var authBL = new Mock<IAuthorizationBL>();
-			var appUserProvider = new Mock<IApplicationUserProvider>();
-			var timezoneBL = new Mock<ITimeZoneBL>();
-			var md5Hasher = new Mock<IMD5Hasher>();
-
-			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(() => new ApplicationUser());
-			accountDAL.Setup(dal => dal.GetTeamMembersByIdAppUserForListingsAsync(It.IsAny<int>())).Returns(Task.FromResult((IEnumerable<AgentInfo>)new List<AgentInfo>()));
-			timezoneBL.Setup(bl => bl.ConvertToServerTimeZone(It.IsAny<DateTime>(), It.IsAny<int>())).Returns(DateTime.Now);
-
-			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object, timezoneBL.Object, md5Hasher.Object);
-
-			//Act
-			var result = await accountBL.GetTeamMembersByIdAppUserForListingsAsync();
-
-			//Assert
-			Assert.IsNotNull(result);
-		}
-
-		[Test]
 		public async Task Test_GetDEClearingCenterAgentsAsync()
 		{
 			//Arrange

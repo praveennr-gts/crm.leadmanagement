@@ -693,7 +693,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
 			bool includeRecentSales = false,
 			PipelineType pipelineType = PipelineType.ActiveListings,
 			string searchInterface = null,
-			List<string> idAgents = null,
+			string idAgent = null,
 			bool showBrokerListingsOnly = false,
 			string ids = null,
 			bool usePriceLocal = false,
@@ -836,10 +836,11 @@ namespace Gabriels.CRM.LeadCore.Utilities
 				}
 			}
 
-			var idAgentsEql = string.Empty;
-			if (idAgents != null && idAgents.Any())
+			if (!String.IsNullOrEmpty(idAgent))
 			{
-				idAgentsEql = string.Format(" and ({0})", string.Join(" or ", idAgents.Select(idAgent => string.Format("endeca:matches(., \"IdAgents\", \"{0}\", \"all\")", idAgent))));
+				erecSearchList.Add(i,
+					new ERecSearch("IdAgents", string.Format("{0}-a-{1}", idWebsite, idAgent)));
+				i++;
 			}
 
 			if (showBrokerListingsOnly)
@@ -851,8 +852,8 @@ namespace Gabriels.CRM.LeadCore.Utilities
 			eneQuery.NavERecSearches = erecSearchList;
 			//last step - custom filters
 
-			eneQuery.NavRecordStructureExpr = String.Format("collection()/record[{0} {1} {2} {3} {4} {5} {6}]",
-				eqlRecordType, eqlMatchSelectedIds, eqlMatchSelectedIdAccounts, eqlMatchKeyword, customNeighborhoodsEql, idAgentsEql, SetIdClient(idWebsite, ListingsQueryAccountFilterType));
+			eneQuery.NavRecordStructureExpr = String.Format("collection()/record[{0} {1} {2} {3} {4} {5}]",
+				eqlRecordType, eqlMatchSelectedIds, eqlMatchSelectedIdAccounts, eqlMatchKeyword, customNeighborhoodsEql, SetIdClient(idWebsite, ListingsQueryAccountFilterType));
 			
 			eneQuery = CustomFilterHelper.SetCustomFiltersToENEQuery(customFilters, eneQuery);
 
@@ -1070,7 +1071,13 @@ namespace Gabriels.CRM.LeadCore.Utilities
 							}
 							else
 							{
-								refFilter.AddRange(from DimVal dimVal in dvl where dimVal.Name != "Vacation Rentals" orderby dimVal.Name select new KeyValuePair<string, string>(dimVal.Name, Convert.ToString(dimVal.Id) + "|" + dimVal.Name));
+								refFilter.AddRange(
+									from DimVal dimVal in dvl
+									where !dimVal.Name.Equals("Vacation Rentals", StringComparison.InvariantCultureIgnoreCase)
+									orderby dimVal.Name
+									select dimVal.Name.Equals("VacationRentals", StringComparison.InvariantCultureIgnoreCase)
+												? new KeyValuePair<string, string>("Rentals", Convert.ToString(dimVal.Id) + "|" + "Rentals")
+												: new KeyValuePair<string, string>(dimVal.Name, Convert.ToString(dimVal.Id) + "|" + dimVal.Name));
 							}
 						}
 						

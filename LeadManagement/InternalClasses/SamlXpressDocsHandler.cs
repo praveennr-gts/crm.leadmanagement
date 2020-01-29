@@ -104,7 +104,6 @@ namespace LeadManagement.InternalClasses
 				    Sessionid = sessionId,
 					ExternalOrderId = Guid.NewGuid().ToString(),
 					Productid = DynamicDataProviderFactory.CookieDataProvider.ProductId,
-					Templatekey = DynamicDataProviderFactory.CookieDataProvider.TemplateKey,
 					PdfUrl = DynamicDataProviderFactory.CookieDataProvider.PdfUrl
 
 			    };

@@ -1,5 +1,4 @@
-﻿using Gabriels.CRM.BusinessLayer.Account;
-using Gabriels.CRM.BusinessLayer.ComingSoonPropertyWebsite;
+﻿using Gabriels.CRM.BusinessLayer.ComingSoonPropertyWebsite;
 using Gabriels.CRM.BusinessLayer.Contacts;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
@@ -90,7 +89,6 @@ namespace LeadManagement.ajax
 		public IContactsBL ContactsBL { get; set; }
 		public IPropertyWebsiteBL PropertyWebsiteBL { get; set; }
 		public IComingSoonPropertyWebsiteBL ComingSoonPropertyWebsiteBL { get; set; }
-		public IAccountBL AccountBL { get; set; }
 
 		public override async Task<ProcessActionResult> GetActionResult(string action)
 		{
@@ -505,15 +503,8 @@ namespace LeadManagement.ajax
 								throw new AuthorizationException();
 							}
 
-							List<string> idAgentsFromTeam = null;
-							if (FeatureConfiguration.IsFeatureEnabled("enableViewTeamMembersListings"))
-								idAgentsFromTeam = (await AccountBL.GetTeamMembersByIdAppUserForListingsAsync()).Select(agent => agent.IdAgent).ToList();
-
 							var listingWithCount = ListingController.GetFilteredListings(
-								ActionParameters, 
-								ListingFilterType.AgentListings,
-								PipelineType.ActiveListings,
-								idAgentsFromTeam);
+								ActionParameters, ListingFilterType.AgentListings);
 							myListings = listingWithCount.Value;
 							totalListingCount = listingWithCount.Key;
 							//reset comments long - we don't need them on frontend 
@@ -531,16 +522,8 @@ namespace LeadManagement.ajax
 								throw new AuthorizationException();
 							}
 
-							List<string> idAgentsFromTeam = null;
-							if (FeatureConfiguration.IsFeatureEnabled("enableViewTeamMembersListings"))
-								idAgentsFromTeam = (await AccountBL.GetTeamMembersByIdAppUserForListingsAsync()).Select(agent => agent.IdAgent).ToList();
-
 							var offlineListingsResult = ListingController.GetFilteredListings(
-								ActionParameters,
-								ListingFilterType.AgentListings,
-								PipelineType.OfflineListings,
-								idAgentsFromTeam);
-
+								ActionParameters, ListingFilterType.AgentListings, PipelineType.OfflineListings);
 							totalListingCount = offlineListingsResult.Key;
 							myListings = offlineListingsResult.Value;
 						}
@@ -634,16 +617,8 @@ namespace LeadManagement.ajax
 							throw new AuthorizationException();
 						}
 
-						List<string> idAgentsFromTeam = null;
-						if (FeatureConfiguration.IsFeatureEnabled("enableViewTeamMembersListings"))
-							idAgentsFromTeam = (await AccountBL.GetTeamMembersByIdAppUserForListingsAsync()).Select(agent => agent.IdAgent).ToList();
-
 						var listingWithCount = ListingController.GetFilteredListings(
-							ActionParameters,
-							ListingFilterType.AgentSoldListings,
-							PipelineType.ActiveListings,
-							idAgentsFromTeam);
-
+							ActionParameters, ListingFilterType.AgentSoldListings);
 						var soldListings = listingWithCount.Value;
 						var totalListingCount = listingWithCount.Key;
 						foreach (var listing in soldListings)
