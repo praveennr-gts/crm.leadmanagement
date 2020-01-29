@@ -129,6 +129,20 @@ BEGIN
 			AND c.FieldName = 'IdAgents'
 		WHERE a.DataSourceType = 640
 			AND c.Value LIKE '%' + @IdAgent + '%'
+	ELSE IF @IdAccountGroup IN (
+			524
+			,584
+			,605
+			,536
+			)
+		SELECT @NewExclusiveListingsCount = Count(*)
+		FROM ext.vw_IBG3_Endeca_Listings a
+		INNER JOIN ext.vw_IBG3_Endeca_ListingsByIdWebsite b ON a.IdListing = b.IdListing
+			AND b.idwebsite = @IdWesite
+		INNER JOIN ext.vw_IBG3_Endeca_ListingsAgents c ON b.IdListing_Web = c.IdListing_Web
+			AND c.FieldName = 'IdAgents'
+		WHERE a.DataSourceType = 640
+			AND c.Value LIKE '%' + @IdAgent + '%'
 	ELSE
 		SELECT @NewExclusiveListingsCount = Count(*)
 		FROM ext.vw_IB_Endeca_Listings a
