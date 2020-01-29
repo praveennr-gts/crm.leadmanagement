@@ -8,7 +8,7 @@ namespace Gabriels.CRM.Common.ContextDataProvider.CookieContext
 		{
 			if (System.Web.HttpContext.Current != null)
 			{
-				System.Web.HttpContext.Current.Request.Cookies.Set(new HttpCookie(key, value.ToString()));
+				System.Web.HttpContext.Current.Response.Cookies.Set(new HttpCookie(key, value.ToString()));
 			}
 
 			return true;
