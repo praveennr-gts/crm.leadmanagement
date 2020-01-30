@@ -170,15 +170,7 @@ BEGIN
 
 	-----------------------------------------------------------------------------------------------------------------
 	--Decker Bullock link to view the mail in the browser
-	IF @IdAccountGroup = 10
-		AND @IdAccount IN (
-			517
-			,4246
-			,83246
-			,948
-			)
-		AND @IdCampaign <> 0
-		OR @IdAccountGroup = 493
+	IF @IdCampaign <> 0	
 	BEGIN
 		--SELECT @PublicAccessToken=PublicAccessToken FROM dbo.Campaign_MassEmail  WITH(NOLOCK)
 		--							WHERE IdCampaign=@IdCampaign
