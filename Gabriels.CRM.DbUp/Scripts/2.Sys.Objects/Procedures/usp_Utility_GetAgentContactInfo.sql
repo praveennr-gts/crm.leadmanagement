@@ -15,14 +15,17 @@ BEGIN
 		Id INT IDENTITY(1, 1)
 		,IdAgent VARCHAR(300)
 		,IdWebsite INT
+		,IdAgentClient VARCHAR(300)
 		)
 
 	INSERT INTO @IdClientAgents (
 		IdAgent
 		,IdWebsite
+		,IdAgentClient
 		)
 	SELECT REPLACE(SUBSTRING(a.Value, CHARINDEX('a', a.value), LEN(a.value)), 'a-', '')
 		,LEFT(a.value, CHARINDEX('-a-', a.Value) - 1)
+		,a.Value
 	FROM dbo.Split(@IdAgent, '^') a
 	WHERE ISNULL(a.Value, '') <> ''
 
@@ -73,7 +76,7 @@ BEGIN
 		,TwitterUrl = ISNULL(c.TwitterUrl, b.TwitterUrl)
 		,InstagramUrl = ISNULL(c.InstagramUrl, b.InstagramUrl)
 		,LinkedInUrl = ISNULL(c.LinkedInUrl, b.LinkedInUrl)
-		,a.IdAgent
+		,ICA.IdAgentClient AS IdAgent
 		,YoutubeUrl = c.YoutubeUrl
 		,AgentAddress = REPLACE(REPLACE(REPLACE(ISNULL(c.AccountAddress1 + ' ', '') + ISNULL(c.AccountAddress2 + ' ', '') + dbo.udf_InitCap(ISNULL(c.AccountAddressCity + ', ', '')) + COALESCE(Us.Abbreviation + ' ', ISNULL(c.AccountAddressState + ' ', ' ')) + ISNULL(c.AccountAddressZip, ''), ', ,', ','), ',.', '.'), '  ', ' ')
 		,AgentNameFirst = a.AgentNameFirst
