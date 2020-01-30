@@ -82,6 +82,7 @@ namespace LeadManagement.ajax
 		private const string GetMarketPulseData = "GetMarketPulseData";
 		private const string ViewContractSignedListings = "ViewContractSignedListings";
 		private const string ViewTemporaryOffMarketListings = "ViewTemporaryOffMarketListings";
+		private const string ViewMlsListings = "ViewMlsListings";
 
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
 		public IListingsBL ListingsBL { get; set; }
@@ -435,7 +436,7 @@ namespace LeadManagement.ajax
 								break;
 							}
 
-							case 4:
+							case 4: //offline listings
 							{
 								if (!AuthorizationManager.UserHasPermissions(new[]
 									{PermissionKey.ViewOfflineListing}))
@@ -607,6 +608,60 @@ namespace LeadManagement.ajax
 
 					return result;
 				}
+
+				case ViewMlsListings:
+				{
+						var type = ActionParameters.GetInt("type");
+						result = new ProcessActionResult();
+						try
+						{
+							if (type == 1) //active listing
+							{
+								if (!AuthorizationManager.UserHasPermissions(new[] { PermissionKey.ViewMlsListing }))
+								{
+									throw new AuthorizationException();
+								}
+
+								var listingWithCount = ListingController.GetFilteredListings(
+									ActionParameters, ListingFilterType.MlsListings);
+								var myListings = listingWithCount.Value;
+								var totalListingCount = listingWithCount.Key;
+								//reset comments long - we don't need them on frontend 
+
+								foreach (var listing in myListings)
+								{
+									listing.CommentsLong = string.Empty;
+
+								}
+
+								if (ActionParameters.GetInt("count") > 0)
+								{
+									myListings = myListings.Take(ActionParameters.GetInt("count")).ToList();
+								}
+
+								result.Status = true;
+								result.Data = new
+								{
+									totalListingCount,
+									listings = myListings.ToArray()
+								};
+							}
+						}
+						catch (Exception ex)
+						{
+							result.Status = false;
+							result.Data = new
+							{
+								totalListingCount = 0,
+								listings = new List<Listing>()
+
+							};
+							ExceptionLogger.LogException(new CRMException(
+								$"Listing:ViewMlsListings {LeadManagementHelper.Serialize(ActionParameters)}", ex));
+						}
+
+						return result;
+					}
 
 				case ViewSoldListings:
 				{
