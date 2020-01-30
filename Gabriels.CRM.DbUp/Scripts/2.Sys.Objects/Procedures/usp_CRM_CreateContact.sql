@@ -182,6 +182,7 @@ BEGIN
 		ON a.IdTag=b.IdTag
 		Where a.IdAccountGroup=@IdAccountGroup
 		AND (a.IdAccount=dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup,@IdAccount) OR a.IdAccount=0)
+		AND ((a.IsAgentTag=1 AND Isnull(@IdAgent, '')<>'') OR a.IsAgentTag=0)
 
 
 		SELECT @MinId = Min(idno)
@@ -1201,6 +1202,7 @@ BEGIN
 		SELECT - 1 AS Result;
 	END CATCH
 END
+
 GO
 
 
