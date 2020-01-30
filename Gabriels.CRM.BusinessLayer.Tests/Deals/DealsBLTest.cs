@@ -67,6 +67,28 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Deals
 		}
 
 		[Test]
+		public void Test_ExceptionThrownWhileGettingDealSidesStatuses()
+		{
+			//Arrange
+			var dealsDal = new Mock<IDealsDAL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+
+			dealsDal.Setup(dal => dal.GetDealSidesStatusesAsync(It.IsAny<int>())).Throws<Exception>();
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser
+			{
+				Website = new Website { IdWebsite = 0 }
+			});
+
+			var dealsBL = new DealsBL(dealsDal.Object, applicationUserProvider.Object);
+
+			//Act
+			AsyncTestDelegate result = async () => await dealsBL.GetDealSidesStatusesAsync();
+
+			//Assert
+			Assert.ThrowsAsync<Exception>(result);
+		}
+
+		[Test]
 		public async Task Test_GetDealByIdDealAsync()
 		{
 			//Arrange
