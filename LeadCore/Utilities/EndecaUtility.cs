@@ -703,8 +703,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
 			PipelineType pipelineType = PipelineType.ActiveListings,
 			string searchInterface = null,
 			string idAgent = null,
-			bool showCompanyListingsOnly = false,
-			bool showMlsListingsOnly = false,
+			bool showBrokerListingsOnly = false,
 			string ids = null,
 			bool usePriceLocal = false,
 			long navERecsOffset = 0,
@@ -715,8 +714,6 @@ namespace Gabriels.CRM.LeadCore.Utilities
 			idWebsite = new WebsiteConfigurationProvider().GetOverrideIdWebsite(idWebsite);
 			totalRecords = 0;
 			var eqlMatchSelectedIds = "";
-			var eqlCompanyListingsOnlyKeyword = "";
-			var eqlMlsListingsOnlyKeyword = "";
 			var eqlRecordType = "RecordType=\"L\"";
 			//master accounts having 0 as idaccount - should not be passed, there are no listings with IdAccount=0 in endeca       
 			var eqlMatchSelectedIdAccounts = String.IsNullOrEmpty(idOffice) || Convert.ToInt32(idOffice) == 0
@@ -855,37 +852,17 @@ namespace Gabriels.CRM.LeadCore.Utilities
 				i++;
 			}
 
-			// showCompanyListingsOnly and showMlsListingsOnly are exclusive conditions, however not Company may mean MLS/Agent or All listings
-		
-			if (showCompanyListingsOnly)
+			if (showBrokerListingsOnly)
 			{
-				// include Broker Listings (dimension) and those Mls listings with IdAgents or IdBroker defined
-				List<string> companyListings = new List<string>();
-				companyListings.Add("DataSourceType=collection(\"dimensions\")/dval[name=\"DataSourceType\"]/dval[name=\"Broker Listings\"]//id");
-				companyListings.Add("IdBroker or IdAgent");
-				
-
-				eqlCompanyListingsOnlyKeyword =
-					 string.Format("and ({0})", string.Join(" or ", companyListings.ToArray()));
-
-
-			} else if(showMlsListingsOnly)
-			{
-				// include Local MLS Listings (dimension) without IdBroker or IdAgents defined
-				List<string> companyListings = new List<string>();
-				companyListings.Add("DataSourceType=collection(\"dimensions\")/dval[name=\"DataSourceType\"]/dval[name=\"Local MLS Listings\"]//id");
-				companyListings.Add("not(IdBroker or IdAgent)");
-
-				eqlMlsListingsOnlyKeyword =
-					 string.Format("and ({0})", string.Join(" and ", companyListings.ToArray()));
+				erecSearchList.Add(i, new ERecSearch("IdBroker", string.Format("{0}-b", idWebsite)));
 			}
 
 			
 			eneQuery.NavERecSearches = erecSearchList;
 			//last step - custom filters
 
-			eneQuery.NavRecordStructureExpr = String.Format("collection()/record[{0} {1} {2} {3} {4} {5} {6} {7}]",
-				eqlRecordType, eqlMatchSelectedIds, eqlMatchSelectedIdAccounts, eqlMatchKeyword, customNeighborhoodsEql, SetIdClient(idWebsite, ListingsQueryAccountFilterType), eqlCompanyListingsOnlyKeyword, eqlMlsListingsOnlyKeyword);
+			eneQuery.NavRecordStructureExpr = String.Format("collection()/record[{0} {1} {2} {3} {4} {5}]",
+				eqlRecordType, eqlMatchSelectedIds, eqlMatchSelectedIdAccounts, eqlMatchKeyword, customNeighborhoodsEql, SetIdClient(idWebsite, ListingsQueryAccountFilterType));
 			
 			eneQuery = CustomFilterHelper.SetCustomFiltersToENEQuery(customFilters, eneQuery);
 

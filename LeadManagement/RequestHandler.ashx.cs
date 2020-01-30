@@ -143,10 +143,6 @@ namespace LeadManagement
 						{
 							redirectUrl = "CompanyListingManager";
 						}
-						else if (redirectUrl.Equals("ListingManager/MlsListings", StringComparison.CurrentCultureIgnoreCase))
-						{
-							redirectUrl = "MlsListingManager";
-						}
 						else if (redirectUrl.Equals("OfflineListingManager/MyPrivate", StringComparison.CurrentCultureIgnoreCase))
 						{
 							redirectUrl = "MyOfflineListingManager";

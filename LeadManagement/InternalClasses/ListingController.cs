@@ -617,40 +617,32 @@ namespace Gabriels.CRM.LeadManagement
 			var listingsQueryAccountFilterType = currentUser.ListingsQueryAccountFilterType;
 			string IdAgent = currentUser.IdAgent;
 
-			bool CompanyListingsOnly = false;
-			bool MlsListingsOnly = false;
-
+			bool BrokerListingsOnly = false;
 			bool IncludeRecentSales = false;
 			var UsePriceLocal = FeatureConfiguration.IsFeatureEnabled("enableLocalCurrency");
 			
 			if(FilterType == ListingFilterType.AgentListings)
 			{
 				accountHierarchy = currentUser.IsAgent ? currentUser.WebsiteAccountHierarchy : currentUser.AccountHierarchy;
-				CompanyListingsOnly = !currentUser.IsAgent;
+				BrokerListingsOnly = !currentUser.IsAgent;
 				listingsQueryAccountFilterType = currentUser.IsAgent ? ListingsQueryType.UseAccountHierarchy : listingsQueryAccountFilterType;
 			}
 			else if (FilterType == ListingFilterType.CompanyListings)
 			{
 				IdAgent = null;
-				CompanyListingsOnly = true;
+				BrokerListingsOnly = true;
 			}
 			else if(FilterType == ListingFilterType.AgentSoldListings)
 			{
 				accountHierarchy = currentUser.IsAgent ? currentUser.WebsiteAccountHierarchy : currentUser.AccountHierarchy;
-				CompanyListingsOnly = !currentUser.IsAgent;
+				BrokerListingsOnly = !currentUser.IsAgent;
 				listingsQueryAccountFilterType = currentUser.IsAgent ? ListingsQueryType.UseAccountHierarchy : listingsQueryAccountFilterType;
 				IncludeRecentSales = true;
-			}
-			else if(FilterType == ListingFilterType.MlsListings)
-			{
-				MlsListingsOnly = true;
-				IdAgent = null;
-				CompanyListingsOnly = false;
 			}
 			else
 			{
 				IdAgent = null;
-				CompanyListingsOnly = false;
+				BrokerListingsOnly = false;
 			}
 
 
@@ -854,8 +846,7 @@ namespace Gabriels.CRM.LeadManagement
 																	pipelineType,
 																	Parameters.GetString("si"), 
 																	IdAgent, 
-																	CompanyListingsOnly,
-																	MlsListingsOnly,
+																	BrokerListingsOnly,
 																	ids.Count > 0 ? String.Join(" ", ids.ToArray()) : null, 
 																	UsePriceLocal,
 																	0,
