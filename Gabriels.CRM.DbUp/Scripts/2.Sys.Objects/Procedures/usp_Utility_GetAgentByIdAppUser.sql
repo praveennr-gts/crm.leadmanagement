@@ -23,6 +23,7 @@ BEGIN
 			@IdAccountGroup INT,
 			@RecordType INT,
 			@IdWebsite INT,
+			@ClientIdWebsite INT,
 			@WebsiteURL VARCHAR(500),
 			@TemplateHeaderLogo VARCHAR(500),
 			@FacebookUrl VARCHAR(500),
@@ -157,6 +158,7 @@ BEGIN
 
 	SELECT
 		@IdWebsite						= a.IdWebsite,
+		@ClientIdWebsite 				= a.ClientIdWebSite,
 		@WebsiteURL						= ISNULL(a.WebsiteUrl, ''),
 		@AccountName					= a.AccountName,
 		@AccountPrimaryContactEmail		= ISNULL(a.PrimaryContactEmail, 'crm@gabriels.net'),
@@ -391,7 +393,7 @@ BEGIN
 					INNER JOIN dbo.Cache_ParentAccounts d WITH(NOLOCK)
 						ON a.IdAccount = d.IdAccount
 							AND a.IdAccountGroup = d.IdAccountGroup
-					WHERE a.IdAgent = @IdRecord AND a.IdWebsite = @IdWebsite  AND a.IdWebsite<>180
+					WHERE a.IdAgent = @IdRecord AND ((a.IdWebsite = @IdWebsite) OR (a.IdWebsite = @ClientIdWebSite)) AND a.IdWebsite<>180 AND b.Active = 'Y'
 				END
 
 
