@@ -4,7 +4,6 @@ using System.Threading.Tasks;
 
 namespace Gabriels.CRM.DataAccessLayerContracts.Saml
 {
-	[Intercept(InterceptorService.Security)]
 	public interface IIdentityProviderLoggerDAL 
 	{
 		Task LogLoginRequest(int idAppUser, int identityProviderId);
