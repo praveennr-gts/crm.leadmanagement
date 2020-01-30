@@ -46,6 +46,7 @@ BEGIN
 		,@ListIdAgentUpdate NVARCHAR(50)
 		,@FirstName NVARCHAR(100)
 		,@LastName NVARCHAR(100)
+		,@AccountHierarchy NVARCHAR(200)
 
 	--------------------------------------------------------------------------------------------------
 	-- Get Portfolio Details
@@ -75,6 +76,11 @@ BEGIN
 					AND IdAgent = @IdAgent
 				)
 	END
+
+	Select @AccountHierarchy=AccountHierarchy
+	From Cache_ParentAccounts
+	Where IdAccountGroup=@IdAccountGroup
+	AND IdAccount=@IdAccount
 
 	--------------------------------------------------------------------------------------------------
 	-- Check For Existing Lead
@@ -122,6 +128,7 @@ BEGIN
 			,DateCreated
 			,Active
 			,IdContactStatus
+			,AccountHierarchy
 			)
 		SELECT CASE 
 				WHEN @IdWebsite = 479
@@ -139,22 +146,19 @@ BEGIN
 			GETDATE()
 			,1
 			,10
+			,@AccountHierarchy
 
 		SET @IdContact = SCOPE_IDENTITY()
 
-		IF @IdWebsite IN (
-				279
-				,561
-				)
-			SELECT @IdTag = IdTag
-			FROM configuration_tags
-			WHERE IdAccountGroup = @IdAccountGroup
-				AND (
-					IdAccount = @IdAccount
-					OR IdAccount = 0
-					)
-				AND NAME = 'Agent Private Group'
-		ELSE
+		SELECT @IdTag=a.IdTag
+		FROM Configuration_LeadConversion a
+		Inner Join Configuration_Tags b
+		ON a.IdTag=b.IdTag
+		Where a.IdAccountGroup=@IdAccountGroup
+		AND (a.IdAccount=dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup,@IdAccount) OR a.IdAccount=0)
+		AND ((a.IsAgentTag=1 AND Isnull(@IdAgent, '')<>'') OR a.IsAgentTag=0)
+		
+		IF @IdTag<1
 			SELECT @IdTag = IdTag
 			FROM configuration_tags
 			WHERE IdAccountGroup = @IdAccountGroup
@@ -324,6 +328,7 @@ BEGIN
 				WHERE IdAccountgroup = @IdAccountGroup
 					AND RoutingAgentList = '484-500046'
 				)
+			OR (@IdAccountGroup=10 AND @IdAccount=749)
 			SET @RoutingActive = 'N'
 
 		IF @RoutingActive = 'Y'
@@ -552,6 +557,7 @@ BEGIN
 
 	COMMIT TRANSACTION
 END
+
 GO
 
 GRANT EXEC

@@ -252,7 +252,7 @@ BEGIN
 			,@PrimaryAccount = IdAccountPrimary
 		FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
 		WHERE (
-				ClientIdWebSite = @IdWebsite
+				(ClientIdWebSite = @IdWebsite OR IdWebsite=@IdWebsite)
 				OR (
 					@IdWebsite = 10
 					AND IdAccountGroup = 10
@@ -627,20 +627,6 @@ BEGIN
 				AND IdAccount = @PrimaryAccount
 				AND Name = 'Lead'
 				AND IsCompany = 1
-		ELSE IF @Idaccountgroup = 279
-			OR (
-				@Idaccountgroup = 10
-				AND @PrimaryAccount = 83246
-				)
-			SELECT @IdTag = IdTag
-			FROM Configuration_Tags
-			WHERE IdAccountGroup = @Idaccountgroup
-				AND (
-					IdAccount = @PrimaryAccount
-					OR IdAccount = 0
-					)
-				AND Name = 'Agent Private Group'
-				AND IsCompany = 1
 		ELSE
 			SELECT @IdTag = IdTag
 			FROM Configuration_Tags
@@ -762,6 +748,7 @@ BEGIN
 						AND AgentCheck = 1
 					)
 				OR @AgentWebsiteInquiry = 'Y'
+				OR @RecordType=2
 				SET @FlagAgentCheck = 1
 
 			SELECT @IdLead = IdLead
@@ -1006,6 +993,24 @@ BEGIN
 					,1
 					)
 
+			INSERT INTO contacttag (
+						Idcontact
+						,IdTag
+						,Active
+						)
+					
+			SELECT @IdContact
+				,b.IdTag
+				,1
+			FROM Configuration_LeadConversion a
+				Inner Join Configuration_Tags b
+				ON a.IdTag=b.IdTag
+			Where a.IdAccountGroup=@IdAccountGroup
+			AND (a.IdAccount=dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup,@IdAccount) OR a.IdAccount=0)
+			AND ((a.IsAgentTag=1 AND Isnull(@ContactIdAgent,'')<>'') OR a.IsAgentTag=0)
+
+
+
 			IF EXISTS (
 					SELECT TOP 1 1
 					FROM Configuration_LeadConversion_ContactTypes
@@ -1136,11 +1141,11 @@ BEGIN
 				AND ISNULL(@LeadFlag, '') <> 'Company Lead'
 				SET @EnableRouting = 'N'
 
-			---Kuper Lead Routing Check
+			---Kurfis Lead Routing Check
 			IF @IdAccountgroup = 10
-				AND @PrimaryAccount = 874
+				AND @PrimaryAccount = 749
 				AND @ProcessingTitle = @Title
-				SET @EnableRouting = 'N'
+				SET @EnableRouting = 'Y'
 
 			IF @EnableRouting = 'Y'
 			BEGIN
