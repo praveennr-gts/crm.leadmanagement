@@ -1,3 +1,4 @@
+
 SET ANSI_NULLS ON
 GO
 
@@ -1379,6 +1380,8 @@ BEGIN
 			,@IdLogMPSEmail
 			)
 
+		Update Lead Set DateLastActive=Getdate() WHERE IdLead=@IdLead
+
 		--------------------------------------------
 		-- Send Notification
 		--------------------------------------------
@@ -1794,8 +1797,12 @@ BEGIN
 		--	END
 END
 
+
 GO
+
 
 GRANT EXEC
 	ON [dbo].usp_CRM_SaveLead
 	TO [crm]
+
+
