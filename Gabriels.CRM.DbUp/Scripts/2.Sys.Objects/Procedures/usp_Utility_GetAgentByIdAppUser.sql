@@ -391,7 +391,7 @@ BEGIN
 					INNER JOIN dbo.Cache_ParentAccounts d WITH(NOLOCK)
 						ON a.IdAccount = d.IdAccount
 							AND a.IdAccountGroup = d.IdAccountGroup
-					WHERE a.IdAgent = @IdRecord AND a.IdWebsite = @IdWebsite  AND a.IdWebsite<>180
+					WHERE a.IdAgent = @IdRecord AND a.IdAccountGroup = @IdAccountGroup  AND a.IdWebsite<>180
 				END
 
 
