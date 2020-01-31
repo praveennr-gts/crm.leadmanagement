@@ -22,5 +22,6 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Templates
 		public string ListingSectionList { get; set; }
 		public string UseTemplateStudio { get; set; }
 		public string AdditionalData { get; set; }
+		public bool IsFavorite { get; set; }
 	}
 }

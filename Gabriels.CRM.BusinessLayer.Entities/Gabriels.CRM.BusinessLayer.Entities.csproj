@@ -216,6 +216,7 @@
     <Compile Include="Templates\TemplateShareUser.cs" />
     <Compile Include="Templates\TemplatesTags.cs" />
     <Compile Include="Templates\TemplateType.cs" />
+    <Compile Include="Templates\Theme.cs" />
     <Compile Include="Views\FeatureFlag.cs" />
     <Compile Include="Views\ViewFeatureFlags.cs" />
     <Compile Include="Saml\XpressDocs\XpressDocsServiceProviderUser.cs" />

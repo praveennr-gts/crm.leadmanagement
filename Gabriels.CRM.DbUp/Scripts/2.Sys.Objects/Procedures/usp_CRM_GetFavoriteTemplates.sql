@@ -134,13 +134,6 @@ BEGIN
 					)				
 				
 				)
-			AND  IdEmailTemplateType IN (
-					10
-					,11
-					,12
-					,20
-					,500					
-					) 
 			AND Active = 'Y'				
 			AND (
 				@SearchTerm IS NULL
