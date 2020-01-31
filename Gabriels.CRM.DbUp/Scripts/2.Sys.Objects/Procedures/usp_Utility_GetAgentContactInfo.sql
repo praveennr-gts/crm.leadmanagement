@@ -26,7 +26,7 @@ BEGIN
 	SELECT REPLACE(SUBSTRING(a.Value, CHARINDEX('a', a.value), LEN(a.value)), 'a-', '')
 		,LEFT(a.value, CHARINDEX('-a-', a.Value) - 1)
 		,a.Value
-	FROM dbo.Split(@IdAgent, '^') a
+	FROM dbo.Split(@IdAgent, ',') a
 	WHERE ISNULL(a.Value, '') <> ''
 
 	SELECT DISTINCT a.IdWebsite
