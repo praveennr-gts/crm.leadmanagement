@@ -452,7 +452,7 @@
 
 	public enum ListingFilterType
 	{
-		CompanyListings, AgentListings, AgentSoldListings, All
+		CompanyListings, AgentListings, AgentSoldListings, All, MlsListings
 	}
 
 	public enum RegionLevel
