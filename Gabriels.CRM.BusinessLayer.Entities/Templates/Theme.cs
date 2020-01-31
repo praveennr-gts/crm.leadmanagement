@@ -4,12 +4,12 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Templates
 {
 	public class Theme : IBusinessEntity
 	{
-		public string IdTheme { get; set; }
-		public string Name { get; set; }
-		public string Description { get; set; }
-		public string ThemeGroup { get; set; }
-		public string PreviewImageUrl { get; set; }
-		public string Font { get; set; }
+		public string id { get; set; }
+		public string title { get; set; }
+		public string description { get; set; }
+		public string themeGroup { get; set; }
+		public string img { get; set; }
+		public string font { get; set; }
 		public string ThemeFlag { get; set; }
 	}
 }
