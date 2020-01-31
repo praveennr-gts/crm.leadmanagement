@@ -525,8 +525,10 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 			return await QueryAsync<CustomFilterInfo>("usp_Listing_GetCustomFilter", new { IdAccountGroup = idAccountGroup, IdAccount = idAccount });
 		}
 
-		public async Task<IDictionary<string, long?>> GetSearchFiltersAsync(string accountHierarchy, int idWebsite, ListingsQueryType listingsQueryType)
+		public async Task<Dictionary<string, IEnumerable<KeyValuePair<string, string>>>> GetSearchFiltersAsync(string accountHierarchy, int idWebsite, ListingsQueryType listingsQueryType)
 		{
+			var filters = new Dictionary<string, IEnumerable<KeyValuePair<string, string>>>();
+
 			var queryContainer = new QueryContainer();
 
 			if (listingsQueryType == ListingsQueryType.UseAccountHierarchy || listingsQueryType == ListingsQueryType.UseAccountHierarchyAndIdClient)
@@ -535,44 +537,69 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 			if (listingsQueryType == ListingsQueryType.UseAccountHierarchyAndIdClient || listingsQueryType == ListingsQueryType.UseIdClient)
 				queryContainer = queryContainer && _listingSearchFilterProvider.GetIdClientFilter(idWebsite);
 
-			var dimensions = new List<string>
+			var elasticClient = _elasticSearchClientProvider.GetClient(ElasticSearchType.Listings);
+			var searchDescriptor = new SearchDescriptor<ListingESInfo>().Query(query => queryContainer);
+
+			var dimensions = new List<KeyValuePair<string, string>>
 			{
-				"features.propertyType",
-				"meta.type",
-				"features.lifeStyleTypes",
-				"openHouses",
-				"meta.dataSourceType",
-				"features.petPolicies",
-				"addresses.county",
-				"features.parkingTypes"
-				//"size.lot."
+				new KeyValuePair<string, string>("PropertyType","features.propertyType"),
+				new KeyValuePair<string, string>("Channel","meta.type"),
+				new KeyValuePair<string, string>("LifeStyle","features.lifeStyleTypes"),
+				new KeyValuePair<string, string>("Open_House","flags.status"),
+				new KeyValuePair<string, string>("DataSourceType","meta.dataSourceType"),
+				new KeyValuePair<string, string>("PetPolicy","features.petPolicies"),
+				new KeyValuePair<string, string>("Areas","addresses.county.eng"),
+				new KeyValuePair<string, string>("Parking","features.parkingTypes")
 			};
 
-			var searchDescriptor = new SearchDescriptor<ListingESInfo>()
-				.Source(s => s
-					.Includes(i => i
-						.Fields(
-							f => f.Features.PropertyType
-						)
-					)
-				)
-				.Query(query => queryContainer)
-				.Aggregations(aggregation => aggregation.Terms(nameof(queryContainer),
-					selector => selector.Field("features.propertyType").Size(int.MaxValue)));
-
-			var elasticClient = _elasticSearchClientProvider.GetClient(ElasticSearchType.Listings);
-
-			var result = await elasticClient.SearchAsync<ListingESInfo>(search => searchDescriptor);
-
-			if (!result.IsValid)
+			foreach (var dimension in dimensions)
 			{
-				throw new CRMException(result.DebugInformation, result.OriginalException);
+				searchDescriptor = searchDescriptor.Source(s => s.Includes(i => i.Fields(dimension.Value)));
+
+				if (dimension.Key == "Open_House")
+					searchDescriptor = searchDescriptor.Query(query => queryContainer && new QueryContainerDescriptor<ListingESInfo>().Terms(term => term.Field(field => field.Flags.Status).Terms(StatusFlagKeys.OpenHouse)));
+				else
+					searchDescriptor = searchDescriptor.Aggregations(aggregation => aggregation.Terms(nameof(queryContainer),
+										selector => selector.Field(dimension.Value).Size(int.MaxValue)));
+
+				var result = await elasticClient.SearchAsync<ListingESInfo>(search => searchDescriptor);
+
+				if (!result.IsValid)
+				{
+					throw new CRMException(result.DebugInformation, result.OriginalException);
+				}
+
+				var dimensionValues = dimension.Key == "Open_House"
+										? result.Total > 0 ? new[]{ "YES" } : null
+										: result.Aggregations.Terms(nameof(queryContainer)).Buckets.Select(d => d.Key);
+
+				if (dimensionValues != null)
+					filters.Add(dimension.Key, dimensionValues.Select(d => new KeyValuePair<string, string>(
+						$"{d}",
+						$"{0}|{d}"
+					)));
 			}
 
-			var dictionary = result.Aggregations.Terms(nameof(queryContainer)).Buckets.ToDictionary(z => z.Key, ss => ss.DocCount);
+			var lotAcreage = new[]
+			{
+				"Less Than 1/4 Acre",
+				"1/4 Acre +",
+				"1/2 Acre +",
+				"3/4 Acre +",
+				"1 Acre +",
+				"2 Acre +",
+				"3 Acre +",
+				"5 Acre +",
+				"10 Acre +",
+				"100 Acre +"
+			};
 
-			return dictionary;
+			filters.Add("Lot_Acreage", lotAcreage.Select(d => new KeyValuePair<string, string>(
+				$"{d}",
+				$"{0}|{d}"
+			)));
 
+			return filters;
 		}
 
 		private async Task<Tuple<IEnumerable<ListingESInfo>, int>> GetListingsAsync(

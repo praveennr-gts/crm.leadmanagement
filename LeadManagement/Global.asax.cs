@@ -27,9 +27,6 @@ namespace Gabriels.CRM.LeadManagement
 			// define connection string
 			DbHelperSQL.ConnectionString = BaseConfiguration.CRMConnectionString;
 
-			//
-			EndecaUtility.AccountHierarchyRoot = BaseConfiguration.AccountHierarchyRoot;
-
 			// set resource version
 			var version = LeadManagementHelper.GetEnvironmentVariable("ApplicationResourceVersion");
 			// insert into cache

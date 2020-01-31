@@ -762,8 +762,9 @@ namespace LeadManagement.ajax
 
 						var pocketListing = await ListingsBL.GetPocketListingByIdAsync(
 							ActionParameters.GetInt("idlisting"));
-						var filters = UserController.GetSearchFilters();
-						var fileServiceUrl = LeadManagementHelper.FileServiceUrl;
+						var filters = await ListingSearchFiltersingsBL.GetSearchFiltersAsync(currentUser.AccountHierarchy, currentUser.IdAccountGroup, currentUser.IdAccount, currentUser.Website.IdWebsite, currentUser.ListingsQueryAccountFilterType);
+
+							var fileServiceUrl = LeadManagementHelper.FileServiceUrl;
 
 						if (filters.Count > 0)
 						{
@@ -950,11 +951,11 @@ namespace LeadManagement.ajax
 				case GetSearchFilters:
 				{
 					var searchFilters = await ListingSearchFiltersingsBL.GetSearchFiltersAsync(currentUser.AccountHierarchy, currentUser.IdAccountGroup, currentUser.IdAccount, currentUser.Website.IdWebsite, currentUser.ListingsQueryAccountFilterType);
-					//var searchFilters = UserController.GetSearchFilters();
+
 					return new ProcessActionResult
 					{
 						Data = new {filters = searchFilters},
-						Status = true//searchFilters.Count != 0
+						Status = searchFilters.Count != 0
 					};
 				}
 

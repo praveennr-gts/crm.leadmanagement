@@ -87,6 +87,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Listings
 
 		Task<IEnumerable<CustomFilterInfo>> GetCustomFiltersAsync(int idAccountGroup, int idAccount);
 
-		Task<IDictionary<string, long?>> GetSearchFiltersAsync(string accountHierarchy, int idClient, ListingsQueryType listingsQueryType);
+		Task<Dictionary<string, IEnumerable<KeyValuePair<string, string>>>> GetSearchFiltersAsync(string accountHierarchy, int idClient, ListingsQueryType listingsQueryType);
 	}
 }

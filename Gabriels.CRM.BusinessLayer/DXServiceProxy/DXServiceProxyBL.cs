@@ -195,43 +195,6 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 					: GetLocationsSuggestResultFromRenoRegion(zipsByNameResponse.Result);
 		}
 
-		public async Task<IEnumerable<string>> GetSearchFilters(int idWebsite)
-		{
-			var dimensions = new List<string>
-			{
-				"PropertyType",
-				"Channel",
-				"LifeStyle",
-				"Open_House",
-				"DataSourceType",
-				"PetPolicy",
-				"Areas",
-				"Parking",
-				"Lot_Acreage"
-			};
-
-			var dimensionsByParentNameRequest = new DimensionsByParentNameRequest
-			{
-				OverrideContext = new OverrideContext
-				{
-					IdLanguage = 1,
-					IdWebsite = Convert.ToUInt16(idWebsite)
-				}
-			};
-
-			var dxServiceClient = await _dxServiceProvider.GetDXServiceInstanceAsync();
-
-			foreach (var dimension in dimensions)
-			{
-				dimensionsByParentNameRequest.ParentName = dimension;
-				var f = await dxServiceClient.GetDimensionsByParentNameAsync(dimensionsByParentNameRequest);
-				
-			}
-			
-
-			return new List<string>();
-		}
-
 		private static IEnumerable<LocationSuggestResult> GetLocationsSuggestResultFromRenoRegion(IEnumerable<RenoRegionWithCount> regionsWithCount)
 		{
 			return GetLocationsSuggestResultFromRenoRegion(regionsWithCount.Select(r => r.Region)).ToList();
