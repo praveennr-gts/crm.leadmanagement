@@ -18,6 +18,6 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 
 		Task<IEnumerable<LocationSuggestResult>> GetRegionsByZipAsync(string zip);
 
-		Task<IEnumerable<string>> GetSearchFilters(int idAccountGroup, int idWebsite);
+		Task<IEnumerable<string>> GetSearchFilters(int idWebsite);
 	}
 }

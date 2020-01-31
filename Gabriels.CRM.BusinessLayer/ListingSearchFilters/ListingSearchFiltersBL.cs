@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using System.Xml;
 using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.DXServiceProxy;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Entities.ListingSearchFilters;
 using Gabriels.CRM.Common.Interceptors.Attributes;
 using Gabriels.CRM.Common.Logging;
@@ -397,30 +398,40 @@ namespace Gabriels.CRM.BusinessLayer.ListingSearchFilters
 
 			}
 		}
+
 		[BypassCache]
-		public async Task<Dictionary<string, IEnumerable<KeyValuePair<string, string>>>> GetSearchFilters(int idAccountGroup, int idWebsite)
+		public async Task<Dictionary<string, IEnumerable<KeyValuePair<string, string>>>> GetSearchFiltersAsync(string accountHierarchy, int idAccountGroup, int idAccount, int idWebsite, ListingsQueryType listingsQueryType)
 		{
-			var offices = await _listingsDAL.GetClientOfficeAsync(idWebsite);
+			
 
-			var customNeihgborhoods = await _listingsDAL.GetCustomNeighborhoodsAsync(idWebsite);
+			//var t = await _dxServiceProxyBL.GetSearchFilters(idWebsite);
+			var t = await _listingsDAL.GetSearchFiltersAsync(accountHierarchy, idWebsite, listingsQueryType);
 
-			var t = _dxServiceProxyBL.GetSearchFilters(idAccountGroup, idWebsite);
+			var filters = new Dictionary<string, IEnumerable<KeyValuePair<string, string>>>();
 
-			var filters = new Dictionary<string, List<KeyValuePair<string, string>>>();
+
 			if (filters != null)
 			{
+				var customFilters = await _listingsDAL.GetCustomFiltersAsync(idAccountGroup, idAccount);
+				filters.Add("Custom Filters", customFilters.Select(f => new KeyValuePair<string, string>(
+					$"{f.Name}",
+					$"{f.IdFilter}|{f.Name}"
+				)));
+
+				var offices = await _listingsDAL.GetClientOfficeAsync(idWebsite);
 				filters.Add("offices", offices.Select(o => new KeyValuePair<string, string>(
 					$"{o.AccountName} ({o.IdAccount})",
 					$"{o.IdAccount}|{o.AccountName} ({o.IdAccount})"
-				)).ToList());
-				filters.Add("neighborhood", customNeihgborhoods.Select(n => new KeyValuePair<string, string>(
+				)));
+
+				var customNeighborhoods = await _listingsDAL.GetCustomNeighborhoodsAsync(idWebsite);
+				filters.Add("neighborhood", customNeighborhoods.Select(n => new KeyValuePair<string, string>(
 					n.RegionName,
 					string.Format("{0}:{1}|{0}", n.RegionName, n.IdRegion)
-				)).ToList());
-				//RefinementsLookup.Add(AccountHierarchy, filters);
+				)));
 			}
 
-			return new Dictionary<string, IEnumerable<KeyValuePair<string, string>>>();
+			return filters;
 		}
 	}
 }

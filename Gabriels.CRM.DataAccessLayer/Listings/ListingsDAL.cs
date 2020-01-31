@@ -520,6 +520,61 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 			return await QueryAsync<RegionInfo>("usp_CRM_GetCustomNeighborhoods", new { IdWebsite = idWebsite });
 		}
 
+		public async Task<IEnumerable<CustomFilterInfo>> GetCustomFiltersAsync(int idAccountGroup, int idAccount)
+		{
+			return await QueryAsync<CustomFilterInfo>("usp_Listing_GetCustomFilter", new { IdAccountGroup = idAccountGroup, IdAccount = idAccount });
+		}
+
+		public async Task<IDictionary<string, long?>> GetSearchFiltersAsync(string accountHierarchy, int idWebsite, ListingsQueryType listingsQueryType)
+		{
+			var queryContainer = new QueryContainer();
+
+			if (listingsQueryType == ListingsQueryType.UseAccountHierarchy || listingsQueryType == ListingsQueryType.UseAccountHierarchyAndIdClient)
+				queryContainer = queryContainer && _listingSearchFilterProvider.GetAccountsHierarchyFilter(new[] { accountHierarchy });
+
+			if (listingsQueryType == ListingsQueryType.UseAccountHierarchyAndIdClient || listingsQueryType == ListingsQueryType.UseIdClient)
+				queryContainer = queryContainer && _listingSearchFilterProvider.GetIdClientFilter(idWebsite);
+
+			var dimensions = new List<string>
+			{
+				"features.propertyType",
+				"meta.type",
+				"features.lifeStyleTypes",
+				"openHouses",
+				"meta.dataSourceType",
+				"features.petPolicies",
+				"addresses.county",
+				"features.parkingTypes"
+				//"size.lot."
+			};
+
+			var searchDescriptor = new SearchDescriptor<ListingESInfo>()
+				.Source(s => s
+					.Includes(i => i
+						.Fields(
+							f => f.Features.PropertyType
+						)
+					)
+				)
+				.Query(query => queryContainer)
+				.Aggregations(aggregation => aggregation.Terms(nameof(queryContainer),
+					selector => selector.Field("features.propertyType").Size(int.MaxValue)));
+
+			var elasticClient = _elasticSearchClientProvider.GetClient(ElasticSearchType.Listings);
+
+			var result = await elasticClient.SearchAsync<ListingESInfo>(search => searchDescriptor);
+
+			if (!result.IsValid)
+			{
+				throw new CRMException(result.DebugInformation, result.OriginalException);
+			}
+
+			var dictionary = result.Aggregations.Terms(nameof(queryContainer)).Buckets.ToDictionary(z => z.Key, ss => ss.DocCount);
+
+			return dictionary;
+
+		}
+
 		private async Task<Tuple<IEnumerable<ListingESInfo>, int>> GetListingsAsync(
 			QueryContainer queryContainer, 
 			string[] fields, 
@@ -617,7 +672,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 			{
 				var sortDescriptor = _listingSortDescriptorProvider.GetSortDescriptor(orderBy, orderAscending);
 
-				searchDescriptor = new SearchDescriptor<ListingESInfo>().Sort(sort => sortDescriptor);
+				searchDescriptor = searchDescriptor.Sort(sort => sortDescriptor);
 			}
 
 			var elasticClient = _elasticSearchClientProvider.GetClient(elasticSearchType);

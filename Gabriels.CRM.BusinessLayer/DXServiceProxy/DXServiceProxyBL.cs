@@ -195,10 +195,8 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 					: GetLocationsSuggestResultFromRenoRegion(zipsByNameResponse.Result);
 		}
 
-		public async Task<IEnumerable<string>> GetSearchFilters(int idAccountGroup, int idWebsite)
+		public async Task<IEnumerable<string>> GetSearchFilters(int idWebsite)
 		{
-			//var connectionInfo = await _endecaConfigurationProvider.GetConnectionInfoAsync(idWebsite, PipelineType.ActiveListings);
-
 			var dimensions = new List<string>
 			{
 				"PropertyType",
@@ -211,22 +209,25 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 				"Parking",
 				"Lot_Acreage"
 			};
-			var dimensionsNames = dimensions.Select(d => new NameWithParentName { Name = d }).ToArray();
 
-			var dimensionsByNamesAndParentNamesRequest = new DimensionsByNamesAndParentNamesRequest
+			var dimensionsByParentNameRequest = new DimensionsByParentNameRequest
 			{
-				NamesAndParentNames = dimensionsNames,
 				OverrideContext = new OverrideContext
 				{
-					IdAccountGroup = Convert.ToUInt16(idAccountGroup),
 					IdLanguage = 1,
-					IdWebsite = Convert.ToUInt16(idWebsite),
-					//PortNumber = connectionInfo.Port
+					IdWebsite = Convert.ToUInt16(idWebsite)
 				}
 			};
 
 			var dxServiceClient = await _dxServiceProvider.GetDXServiceInstanceAsync();
-			var f = await dxServiceClient.GetDimensionsByNamesAndParentNamesAsync(dimensionsByNamesAndParentNamesRequest);
+
+			foreach (var dimension in dimensions)
+			{
+				dimensionsByParentNameRequest.ParentName = dimension;
+				var f = await dxServiceClient.GetDimensionsByParentNameAsync(dimensionsByParentNameRequest);
+				
+			}
+			
 
 			return new List<string>();
 		}

@@ -949,7 +949,8 @@ namespace LeadManagement.ajax
 
 				case GetSearchFilters:
 				{
-					var searchFilters = await ListingSearchFiltersingsBL.GetSearchFilters(currentUser.IdAccountGroup, currentUser.Website.IdWebsite);//UserController.GetSearchFilters();
+					var searchFilters = await ListingSearchFiltersingsBL.GetSearchFiltersAsync(currentUser.AccountHierarchy, currentUser.IdAccountGroup, currentUser.IdAccount, currentUser.Website.IdWebsite, currentUser.ListingsQueryAccountFilterType);
+					//var searchFilters = UserController.GetSearchFilters();
 					return new ProcessActionResult
 					{
 						Data = new {filters = searchFilters},
