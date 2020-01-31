@@ -173,6 +173,14 @@ BEGIN
 			ON a.IdAccountGroup = b.IdAccountGroup AND a.IdAccount = b.IdAccount 
 		LEFT JOIN dbo.Configuration_Website_Settings cws WITH (NOLOCK) ON cws.IdWebsite=a.ClientIdWebSite
 	WHERE a.IdAccountGroup = @IdAccountGroup AND a.IdAccount = @IdAccount
+
+	
+	IF EXISTS(SELECT TOP 1 1 FROM Configuration_Region_Feature WHERE IdWebsite = @ClientIdWebsite AND ISNULL(TemplateHeaderLogo,'')<>'')
+	BEGIN
+		SELECT @TemplateHeaderLogo = TemplateHeaderLogo 
+		FROM Configuration_Region_Feature 
+		WHERE IdWebsite = @ClientIdWebsite
+	END
 	
 	--------------------------------------------------------------------------------------------------
 	---- Agent Address

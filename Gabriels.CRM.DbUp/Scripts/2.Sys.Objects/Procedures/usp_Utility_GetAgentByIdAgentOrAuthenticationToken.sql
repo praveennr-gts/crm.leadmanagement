@@ -179,6 +179,13 @@ BEGIN
 	WHERE a.IdAccountGroup = @IdAccountGroup
 		AND a.IdAccount = @IdAccount
 
+	IF EXISTS(SELECT TOP 1 1 FROM Configuration_Region_Feature WHERE IdWebsite = @IdWebsite AND ISNULL(TemplateHeaderLogo,'')<>'')
+	BEGIN
+		SELECT @TemplateHeaderLogo = TemplateHeaderLogo 
+		FROM Configuration_Region_Feature 
+		WHERE IdWebsite = @IdWebsite
+	END
+
 	--------------------------------------------------------------------------------------------------  
 	---- Agent Address  
 	--------------------------------------------------------------------------------------------------  

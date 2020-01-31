@@ -42,8 +42,8 @@ BEGIN
 		,ExchangeSyncEnabled = ISNULL(ae.ExchangeSyncEnabled, 0)
 		,FeatureConfiguration = ISNULL(b.Configuration, '')
 		,UserFeatures = ISNULL(af.Features, '')
-		,TemplateHeaderLogo = ISNULL(b.TemplateHeaderLogo, '')
-		,TemplateHeaderLogoDark = Replace(b.TemplateHeaderLogo, '/bright/', '/dark/')
+		,TemplateHeaderLogo = COALESCE(CR.TemplateHeaderLogo,b.TemplateHeaderLogo, '')
+		,TemplateHeaderLogoDark = REPLACE(COALESCE(CR.TemplateHeaderLogo,b.TemplateHeaderLogo, ''), '/bright/', '/dark/')
 		,AuthenticationToken = a.AuthenticationToken
 		,IdWebsite = c.ClientIdWebSite
 		,WebsiteURL = c.WebsiteURL
@@ -90,6 +90,7 @@ BEGIN
 	LEFT JOIN dbo.AppUser_Features af WITH (NOLOCK) ON a.IdAppUser = af.IdAppUser
 	INNER JOIN dbo.Cache_ParentAccounts c WITH (NOLOCK) ON a.IdAccountGroup = c.IdAccountGroup
 		AND a.IdAccount = c.IdAccount
+	LEFT JOIN dbo.Configuration_Region_Feature CR WITH(NOLOCK) ON CR.IdWebsite = c.ClientIdWebSite AND ISNULL(CR.TemplateHeaderLogo,'')<>''
 	LEFT JOIN Cache_Websites_AccountHierarchy CWAH WITH (NOLOCK) ON c.ClientIdWebSite = CWAH.IdWebsite
 	LEFT JOIN dbo.Configuration_WebsitePrimaryAccount cwp WITH (NOLOCK) ON cwp.IdWebsite=c.ClientIdWebSite
 	LEFT JOIN dbo.Configuration_Website_Settings cws WITH (NOLOCK) ON cws.IdWebsite=c.ClientIdWebSite
