@@ -1,8 +1,8 @@
 IF OBJECT_ID('Configuration_Region_Feature') IS NULL
 BEGIN
 	CREATE TABLE [dbo].[Configuration_Region_Feature] (
-		[IdWebsite] [int] NOT NULL
-		,[TemplateHeaderLogo] [varchar](500) NULL CONSTRAINT [PK_Configuration_Region_Feature] PRIMARY KEY CLUSTERED ([IdWebsite] ASC) WITH (
+		[AccountHierarchy] NVARCHAR(400) NOT NULL
+		,[TemplateHeaderLogo] VARCHAR(500) NULL CONSTRAINT [PK_Configuration_Region_Feature] PRIMARY KEY CLUSTERED ([AccountHierarchy] ASC) WITH (
 			PAD_INDEX = OFF
 			,STATISTICS_NORECOMPUTE = OFF
 			,IGNORE_DUP_KEY = OFF
@@ -15,25 +15,25 @@ END
 GO
 
 INSERT INTO Configuration_Region_Feature (
-	IdWebsite
+	[AccountHierarchy]
 	,TemplateHeaderLogo
 	)
-SELECT A.IdWebsite
+SELECT A.[AccountHierarchy]
 	,A.TemplateHeaderLogo
 FROM (
-	SELECT 600 IdWebsite
+	SELECT '170/165/2/169/170/83772' [AccountHierarchy]
 		,'https://s3.amazonaws.com/xcelerate.xcelerate-us/logos/bright/CIRE_Westchester.png' TemplateHeaderLogo
 	
 	UNION ALL
 	
-	SELECT 607 IdWebsite
+	SELECT '170/165/2/169/170/83822' [AccountHierarchy]
 		,'https://s3.amazonaws.com/xcelerate.xcelerate-us/logos/bright/CIRE_NNJ.png' TemplateHeaderLogo
 	
 	UNION ALL
 	
-	SELECT 617 IdWebsite
+	SELECT '170/165/2/169/170/83872' [AccountHierarchy]
 		,'https://s3.amazonaws.com/xcelerate.xcelerate-us/logos/bright/CIRE_SEATTLE.png' TemplateHeaderLogo
 	) A
-LEFT JOIN Configuration_Region_Feature B ON A.IdWebsite = B.IdWebsite
-WHERE B.IdWebsite IS NULL
+LEFT JOIN Configuration_Region_Feature B ON A.[AccountHierarchy] = B.[AccountHierarchy]
+WHERE B.[AccountHierarchy] IS NULL
 GO
