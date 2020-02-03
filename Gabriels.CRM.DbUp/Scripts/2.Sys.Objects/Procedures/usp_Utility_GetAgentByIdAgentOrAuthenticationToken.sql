@@ -162,20 +162,34 @@ BEGIN
 			OR IdAccount = 0
 			)
 
+	IF EXISTS (
+			SELECT TOP 1 1
+			FROM Configuration_Region_Feature
+			WHERE @AccountHierarchy LIKE AccountHierarchy + '%'
+				AND ISNULL(TemplateHeaderLogo, '') <> ''
+			)
+	BEGIN
+		SELECT @TemplateHeaderLogo = TemplateHeaderLogo
+		FROM Configuration_Region_Feature
+		WHERE @AccountHierarchy LIKE AccountHierarchy + '%'
+	END
+
 	SELECT @IdWebsite = a.ClientIdWebsite
 		,@WebsiteURL = ISNULL(a.WebsiteUrl, '')
 		,@AccountName = a.AccountName
 		,@AccountPrimaryContactEmail = ISNULL(a.PrimaryContactEmail, 'crm@gabriels.net')
 		,@AccountPrimaryContactPhone = ISNULL(ISNULL(a.PrimaryContactPhone1, a.PrimaryContactPhone2), '')
 		,@AccountLogo = COALESCE(b.BrokerPhoto, a.AccountLogo, '')
-		,@ListingsQueryAccountFilterType = CASE WHEN @RecordType<3 THEN 3
-											ELSE ISNULL(cws.ListingsQueryAccountFilterType,3)
-											END
+		,@ListingsQueryAccountFilterType = CASE 
+			WHEN @RecordType < 3
+				THEN 3
+			ELSE ISNULL(cws.ListingsQueryAccountFilterType, 3)
+			END
 		,@AgentOfficeAccountWebsiteUrl = a.LocalSiteURL
 	FROM dbo.Cache_ParentAccounts a WITH (NOLOCK)
 	LEFT JOIN dbo.Configuration_Feature b WITH (NOLOCK) ON a.IdAccountGroup = b.IdAccountGroup
 		AND a.IdAccount = b.IdAccount
-	LEFT JOIN dbo.Configuration_Website_Settings cws WITH (NOLOCK) ON cws.IdWebsite=a.ClientIdWebSite
+	LEFT JOIN dbo.Configuration_Website_Settings cws WITH (NOLOCK) ON cws.IdWebsite = a.ClientIdWebSite
 	WHERE a.IdAccountGroup = @IdAccountGroup
 		AND a.IdAccount = @IdAccount
 
@@ -323,7 +337,7 @@ s have earned us a reputation as skilled property consultants with an effective 
 					WHEN ISNULL(@ProfileImageUrl, '') = ''
 						THEN a.AgentPhoto
 					ELSE @ProfileImageUrl
-					END 	
+					END
 				,a.AgentPhonePrimary
 				,a.AgentPhoneOffice
 				,AgentPhoneMobile = CASE 
