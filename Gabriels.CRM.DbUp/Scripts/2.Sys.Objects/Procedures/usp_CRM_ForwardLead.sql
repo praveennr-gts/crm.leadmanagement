@@ -21,13 +21,19 @@ BEGIN
 			@CCAddress VARCHAR(4000) = 'praveen@gabriels.net,ragul@gabriels.net,ramkumar@gabriels.net,vinoth@gabriels.net',
 			@Subject VARCHAR(200) = 'Referral Lead',
 			@IdAgent VARCHAR(100),
-			@IdWebsite INT = 0 
+			@IdWebsite INT = 0 ,
+			@IdSMTP INT = 100
 	
 	SELECT
 		@IdAgent = CASE WHEN RecordType = 2 THEN IdRecord ELSE NULL END
 		,@IdWebsite = CP.IdWebsite
 	FROM dbo.AppUser A WITH(NOLOCK) INNER JOIN Cache_ParentAccounts CP WITH(NOLOCK) ON A.IdAccountGroup = CP.IdAccountGroup AND A.IdAccount = CP.IdAccount
 	WHERE A.AuthenticationToken = @AuthenticationToken 
+
+	Select @FromAddress=FromAddress,
+	@IdSMTP=IdSMTP
+	From Configuration_ClientNotificationFromAddress
+	Where IdWebsite=@IdWebsite
 
 	IF NOT EXISTS(SELECT TOP 1 1 FROM Configuration_ContactStatus WHERE IdWebsite = @IdWebsite)
 	SET @IdWebsite = 0
@@ -123,7 +129,7 @@ BEGIN
 		)
 		VALUES
 		(
-			@FromAddress, '', @ToAddress, '', @CCAddress, @Subject, @Body, '', '', GETDATE(), 100
+			@FromAddress, '', @ToAddress, '', @CCAddress, @Subject, @Body, '', '', GETDATE(), @IdSMTP
 		)
 		END			
 			
