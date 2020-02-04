@@ -60,7 +60,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 		Task<Tuple<IEnumerable<ListingES>, int>> GeRecordsByIdsAsync(string accountHierarchy, string[] ids, string[] fields = null, ElasticSearchType elasticSearchType = ElasticSearchType.Listings);
 
-		Task<Tuple<IEnumerable<ListingES>, int>> GetListingsByIdMLSAndZipAsync(string accountHierarchy, string idMLS, string zip, string[] fields = null, ElasticSearchType elasticSearchType = ElasticSearchType.Listings);
+		Task<Tuple<IEnumerable<ListingES>, int>> GetListingsByIdMLSAndZipAsync(string accountHierarchy, string[] channels, string idMLS, string zip, string[] fields = null);
 
 		Task<Tuple<IEnumerable<ListingES>, int>> GetRecordByIdAgentAsync(string accountHierarchy, string idAgent, string[] fields = null, ElasticSearchType elasticSearchType = ElasticSearchType.Listings);
 

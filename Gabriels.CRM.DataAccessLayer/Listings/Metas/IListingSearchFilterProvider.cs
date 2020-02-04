@@ -12,7 +12,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Search
 
 		QueryContainer GetShowOnlyBrokersFilter(string idBrokerPartial);
 
-		QueryContainer GetChannelFilter(string type);
+		QueryContainer GetChannelsFilter(string[] type);
 
 		QueryContainer GetIdWebArrayFilter(string[] idWebArray);
 

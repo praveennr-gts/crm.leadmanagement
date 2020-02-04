@@ -53,14 +53,14 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Search
 			return new QueryContainerDescriptor<ListingESInfo>().Wildcard(field => field.Broker.Id, string.Format("{0}*", idBrokerPartial));
 		}
 
-		public QueryContainer GetChannelFilter(string channel)
+		public QueryContainer GetChannelsFilter(string[] channels)
 		{
-			if (string.IsNullOrEmpty(channel))
+			if (channels == null || channels.Length == 0)
 			{
 				return null;
 			}
 
-			return new QueryContainerDescriptor<ListingESInfo>().Term(field => field.Meta.Type, channel);
+			return new QueryContainerDescriptor<ListingESInfo>().Terms(term => term.Field(field => field.Meta.Type).Terms(channels));
 		}
 
 		public QueryContainer GetIdWebArrayFilter(string[] idWebArray)

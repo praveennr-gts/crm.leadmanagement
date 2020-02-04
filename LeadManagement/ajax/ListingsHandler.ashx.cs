@@ -364,6 +364,7 @@ namespace LeadManagement.ajax
 								{
 									var filters = new Dictionary<string, object>
 									{
+										{ "channel", MetaTypeValue.Expired },
 										{ "address", addressDisplay },
 										{ "loadeddaysago", ActionParameters.GetInt("loadedDaysAgo") },
 										{ "agent", currentUser.IdAgent }
@@ -376,7 +377,7 @@ namespace LeadManagement.ajax
 																: string.Join(",", UserController.GetOffices().Select(officeInfo => officeInfo.IdAccount)));
 									}
 
-									var expiredListings = await ListingsBL.GetFilteredListingsAsync(filters, elasticSearchType: ElasticSearchType.ExpiredListings);
+									var expiredListings = await ListingsBL.GetFilteredListingsAsync(filters);
 
 									result.Status = true;
 									result.Data = new

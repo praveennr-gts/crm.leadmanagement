@@ -157,6 +157,7 @@
     <Compile Include="Models\Listing.cs" />
     <Compile Include="Models\ListingsMapperProfile.cs" />
     <Compile Include="Models\ProcessResult.cs" />
+    <Compile Include="Models\SearchType.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>

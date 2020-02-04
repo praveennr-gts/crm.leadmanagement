@@ -317,7 +317,6 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			string accountHierarchy = user.WebsiteAccountHierarchy;
 			bool showOnlyBrokersListings = false;
 			bool filterByIdAgent = true;
-			bool recentSalesListings = false;
 			if (filterType == ListingFilterType.AgentListings)
 			{
 				accountHierarchy = user.AccountHierarchy;
@@ -332,7 +331,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			{
 				accountHierarchy = user.AccountHierarchy;
 				showOnlyBrokersListings = (user.RecordType != RecordType.Agent);
-				recentSalesListings = true;
+				filters.Remove("channel");
+				filters.Add("channel", MetaTypeValue.Sold + "," + MetaTypeValue.Rented);
 			}
 			else
 			{
@@ -361,26 +361,6 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 				filters.Add("agent", user.IdAgent);
 			}
 
-			if (recentSalesListings)
-			{
-				filters.Add("channel", MetaTypeValue.Sold);
-			}
-			else if (filters.ContainsKey("channel"))
-			{
-				var channel = filters["channel"].ToString();
-				if (!string.IsNullOrEmpty(channel))
-				{
-					filters.Remove("channel");
-					filters.Add("channel", channel == "sales" ? MetaTypeValue.Sales : MetaTypeValue.Rentals);
-				}
-			}
-
-			string orderBy = null;
-			if (elasticSearchType == ElasticSearchType.ExpiredListings)
-			{
-				orderBy = "DateLastLoaded";
-			}
-
 			var maxRecords = 500;
 			if (filters.ContainsKey("maxrecords"))
 			{
@@ -395,7 +375,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 					maxRecords = count;
 			}
 
-			var listingESInfoList = await _listingsDAL.GetFilteredListingsAsync(accountHierarchy, user.Website.ClientIdWebsite, user.ListingsQueryAccountFilterType,  filters, null, elasticSearchType, 0, maxRecords, orderBy, false);
+			var listingESInfoList = await _listingsDAL.GetFilteredListingsAsync(accountHierarchy, user.Website.ClientIdWebsite, user.ListingsQueryAccountFilterType,  filters, null, elasticSearchType, 0, maxRecords);
 
 			var listingESList = new List<ListingES>();
 			if (listingESInfoList != null && listingESInfoList.Item2 > 0)
@@ -420,9 +400,9 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			return new Tuple<IEnumerable<ListingES>, int>(listingESList, listingESInfoList.Item2);
 		}
 
-		public async Task<Tuple<IEnumerable<ListingES>, int>> GetListingsByIdMLSAndZipAsync(string accountHierarchy, string idMLS, string zip, string[] fields = null, ElasticSearchType elasticSearchType = ElasticSearchType.Listings)
+		public async Task<Tuple<IEnumerable<ListingES>, int>> GetListingsByIdMLSAndZipAsync(string accountHierarchy, string[] channels, string idMLS, string zip, string[] fields = null)
 		{
-			var listingESInfoList = await _listingsDAL.GetListingsByIdMLSAndZipAsync(accountHierarchy, idMLS, zip, fields, elasticSearchType);
+			var listingESInfoList = await _listingsDAL.GetListingsByIdMLSAndZipAsync(accountHierarchy, channels, idMLS, zip, fields);
 
 			var listingESList = new List<ListingES>();
 			if (listingESInfoList != null && listingESInfoList.Item2 > 0)

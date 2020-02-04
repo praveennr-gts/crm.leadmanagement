@@ -190,13 +190,20 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 				}
 			}
 
-			if (filters.ContainsKey("channel"))
+			if (filters.ContainsKey("channels"))
 			{
-				var channel = filters["channel"] != null ? filters["channel"].ToString() : null;
-				if (!string.IsNullOrEmpty(channel))
+				var channels = filters["channels"] != null ? filters["channels"].ToString() : null;
+				if (!string.IsNullOrEmpty(channels))
 				{
-					queryContainer = queryContainer && _listingSearchFilterProvider.GetChannelFilter(channel);
+					queryContainer = queryContainer && _listingSearchFilterProvider.GetChannelsFilter(channels.Split(','));
+
+					if (channels == MetaTypeValue.Expired)
+						orderBy = "DateLastLoaded";
 				}
+			}
+			else
+			{
+				queryContainer = queryContainer && _listingSearchFilterProvider.GetChannelsFilter(new[] { MetaTypeValue.Sales, MetaTypeValue.Rentals });
 			}
 
 			if (filters.ContainsKey("idlistings"))
@@ -460,9 +467,9 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 			return await GetListingsAsync(queryContainer, fields, elasticSearchType);
 		}
 
-		public async Task<Tuple<IEnumerable<ListingESInfo>, int>> GetListingsByIdMLSAndZipAsync(string accountHierarchy, string idMLS, string zip, string[] fields, ElasticSearchType elasticSearchType)
+		public async Task<Tuple<IEnumerable<ListingESInfo>, int>> GetListingsByIdMLSAndZipAsync(string accountHierarchy, string[] channels, string idMLS, string zip, string[] fields)
 		{
-			if (!Enum.IsDefined(typeof(ElasticSearchType), elasticSearchType) || string.IsNullOrEmpty(idMLS) || string.IsNullOrEmpty(zip))
+			if (string.IsNullOrEmpty(idMLS) || string.IsNullOrEmpty(zip))
 			{
 				return null;
 			}
@@ -472,7 +479,9 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 			if (!string.IsNullOrEmpty(accountHierarchy))
 				queryContainer = queryContainer && _listingSearchFilterProvider.GetAccountsHierarchyFilter(new[] { accountHierarchy });
 
-			return await GetListingsAsync(queryContainer, fields, elasticSearchType);
+			queryContainer = queryContainer && _listingSearchFilterProvider.GetChannelsFilter(channels);
+
+			return await GetListingsAsync(queryContainer, fields, ElasticSearchType.Listings);
 		}
 
 		public async Task<Tuple<IEnumerable<ListingESInfo>, int>> GetRecordByIdAgentAsync(string accountHierarchy, string idAgent, string[] fields, ElasticSearchType elasticSearchType)
@@ -576,7 +585,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 				if (dimensionValues != null)
 					filters.Add(dimension.Key, dimensionValues.Select(d => new KeyValuePair<string, string>(
 						$"{d}",
-						$"{0}|{d}"
+						$"{d}"
 					)));
 			}
 
@@ -596,7 +605,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 
 			filters.Add("Lot_Acreage", lotAcreage.Select(d => new KeyValuePair<string, string>(
 				$"{d}",
-				$"{0}|{d}"
+				$"{d}"
 			)));
 
 			return filters;
@@ -612,11 +621,6 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 			bool orderAscending = false)
 		{
 			var searchDescriptor = new SearchDescriptor<ListingESInfo>().From(recordsFrom).Size(size);
-
-			if (elasticSearchType == ElasticSearchType.ExpiredListings)
-			{
-				queryContainer = queryContainer && _listingSearchFilterProvider.GetChannelFilter("Expired");
-			}
 
 			searchDescriptor = searchDescriptor.Query(query => queryContainer);
 

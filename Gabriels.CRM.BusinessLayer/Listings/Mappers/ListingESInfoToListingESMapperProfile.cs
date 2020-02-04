@@ -91,10 +91,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 				// ????
 				.ForMember(dst => dst.Category, map => map.ResolveUsing(src => string.Empty))
 
-				.ForMember(dst => dst.Channel, map => map.ResolveUsing(src => src.Meta != null && !string.IsNullOrEmpty(src.Meta.Type) && src.Meta.Type != "Sold" 
-																				? src.Meta.Type == "Rented" 
-																					? "Rentals" 
-																					: src.Meta.Type 
+				.ForMember(dst => dst.Channel, map => map.ResolveUsing(src => src.Meta != null && !string.IsNullOrEmpty(src.Meta.Type)
+																				? src.Meta.Type 
 																				: string.Empty))
 				.ForMember(dst => dst.CodeMarketStatus,
 					map => map.ResolveUsing(src =>

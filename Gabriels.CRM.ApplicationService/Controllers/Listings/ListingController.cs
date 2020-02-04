@@ -14,6 +14,7 @@ using System.Web.Script.Serialization;
 using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
 using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES;
 using Gabriels.CRM.BusinessLayer.Entities.Agents;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
 
 namespace Gabriels.CRM.ApplicationService.Controllers.Listings
 {
@@ -41,13 +42,26 @@ namespace Gabriels.CRM.ApplicationService.Controllers.Listings
 
 		public async Task<ProcessResult> Get(string idListing, string idMLS, string zip, string idAgent, string accountHierarchy, int idAppUserContext, int searchType = 1, string recordAttributes = null)
 		{
-			if (!Enum.IsDefined(typeof(ElasticSearchType), searchType) || searchType == (int)ElasticSearchType.Contacts)
+			if (!Enum.IsDefined(typeof(SearchType), searchType))
 				return new ProcessResult
 				{
 					Message = "Invalid value for searchType parameter.",
 					Success = false
 				};
-			var elasticSearchType = (ElasticSearchType)searchType;
+
+			ElasticSearchType elasticSearchType;
+			switch (searchType)
+			{
+				case (int)SearchType.OfflineListings:
+					elasticSearchType = ElasticSearchType.OfflineListings;
+					break;
+				case (int)SearchType.Agents:
+					elasticSearchType = ElasticSearchType.Agents;
+					break;
+				default:
+					elasticSearchType = ElasticSearchType.Listings;
+					break;
+			}
 
 			if (string.IsNullOrEmpty(idListing) && string.IsNullOrEmpty(idMLS) && string.IsNullOrEmpty(zip) && string.IsNullOrEmpty(idAgent))
 				return new ProcessResult
@@ -57,7 +71,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers.Listings
 				};
 
 			if (!string.IsNullOrEmpty(idListing))
-				if (idListing.Contains("-pocket") || elasticSearchType == ElasticSearchType.PocketListings)
+				if (idListing.Contains("-pocket") || searchType == (int)SearchType.PocketListings)
 				{
 					if (idAppUserContext <= 0 || !int.TryParse(idListing.Replace("-pocket", ""), out var id))
 						return new ProcessResult
@@ -125,7 +139,12 @@ namespace Gabriels.CRM.ApplicationService.Controllers.Listings
 				else
 					listingsES = await _listingsBL.GetRecordByIdAgentAsync(accountHierarchy, idAgent, fields, elasticSearchType);
 			else
-				listingsES = await _listingsBL.GetListingsByIdMLSAndZipAsync(accountHierarchy, idMLS, zip, fields, elasticSearchType);
+			{
+				var channels = searchType == (int)SearchType.ExpiredListings 
+					? new[] {  MetaTypeValue.Expired } 
+					: new [] { MetaTypeValue.Sales, MetaTypeValue.Rentals };
+				listingsES = await _listingsBL.GetListingsByIdMLSAndZipAsync(accountHierarchy, channels, idMLS, zip, fields);
+			}
 
 			if (listingsES == null || listingsES.Item2 <= 0)
 				return new ProcessResult
@@ -203,7 +222,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers.Listings
 					listing.InstagramUrl = string.Join("^", listingAgents.Select(a => a.InstagramUrl));
 				}
 
-				if (elasticSearchType != ElasticSearchType.ExpiredListings)
+				if (listingES.Channel != MetaTypeValue.Expired)
 				{
 					string partialIdListing = listing.IdListing.Split(new[] { "-l-" }, StringSplitOptions.None).Skip(1).FirstOrDefault();
 					if (!string.IsNullOrEmpty(partialIdListing))
