@@ -60,7 +60,7 @@ BEGIN
 				AND ISNULL(a.AgentUrl, '') <> ''
 				THEN 'http://' + a.AgentUrl + adc.AgentUrlAppendValue
 			WHEN ISNULL(ICA.IdWebsite, '') <> ''
-				THEN 'http://' + CONVERT(VARCHAR, VCW.WebsiteUrl) + '/associate/' + CONVERT(VARCHAR, ICA.IdWebsite) + '-a-' + a.IdAgent
+				THEN 'http://' + VCW.WebsiteUrl + '/associate/' + CAST(ICA.IdWebsite AS VARCHAR) + '-a-' + a.IdAgent
 			ELSE ''
 			END
 		,a.AgentProfile
