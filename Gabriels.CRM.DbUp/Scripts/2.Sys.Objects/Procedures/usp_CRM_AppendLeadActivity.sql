@@ -22,6 +22,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_AppendLeadActivity] @IdLead INT = NULL
 	,@IdWebsite INT = NULL
 	,@IdAppUser INT = NULL
 	,@ActivityTypeQuestionAnswerTVP ActivityTypeQuestionAnswerTVP READONLY
+	,@AddedInUI BIT = 0 
 AS
 BEGIN
 	------------------------------------------------------------------------------------------------------
@@ -530,12 +531,13 @@ BEGIN
 			END
 		END
 
-		IF @IdWebsite <> 434
+		IF @IdWebsite <> 434 
 		BEGIN
 			IF @ActivityType < 1000
 				AND @ActivityType <> 40
 				AND @Comments <> 'Automated My Portfolio User Converted to Lead'
 				AND @Comments <> 'Automated Lead Reassignment - Marked as Cold by Agent' ----KUPER-409
+				AND @AddedInUI <> 1
 				-- Only move lead to engaged if it is a user event.
 			BEGIN
 				--Rule 3: Activity Type "Lead Assigned", move to Status "New"

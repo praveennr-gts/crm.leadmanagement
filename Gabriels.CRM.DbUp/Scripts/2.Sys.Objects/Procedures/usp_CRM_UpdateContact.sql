@@ -1067,6 +1067,7 @@ BEGIN
 						,@IdAgent = @IdAgent
 						,@IdRecord = ''
 						,@Comments = 'Lead Assigned'
+						,@AddedInUI = 1
 			END
 
 			IF NOT EXISTS (
