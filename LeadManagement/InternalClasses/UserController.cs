@@ -6,406 +6,403 @@ using System.Linq;
 using Gabriels.CRM.LeadCore.Utilities;
 using System.Security.Cryptography;
 using System.Text;
-using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Security;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.ModuleContainer;
-using Gabriels.CRM.BusinessLayer.Entities.Common;
 
 namespace Gabriels.CRM.LeadManagement
 {
-    
-    public static class UserController
-    {
+
+	public static class UserController
+	{
 		#region Authorization
 
-	    public static IAuthorizationManager AuthorizationManager => Container.Resolve<IAuthorizationManager>();
+		public static IAuthorizationManager AuthorizationManager => Container.Resolve<IAuthorizationManager>();
 
-	    #endregion
+		#endregion
 
-        public static AppUserInfo UpdateAppUser(int IdAppUserPassed, bool Active, string Password, bool SendNotification)
-        {
-            var currentUser = AuthenticationManager.CurrentUser;
-            int IdAppUser = currentUser.IdAppUser; //used to log
-            
-            
-            var password = Password == null ?
-                        null :
-                        Password.Trim();
-            var hashedPwd = password == null ?
-                    null :
-                    Container.Resolve<IMD5Hasher>().GetHash(password);
+		public static AppUserInfo UpdateAppUser(int IdAppUserPassed, bool Active, string Password, bool SendNotification)
+		{
+			var currentUser = AuthenticationManager.CurrentUser;
+			int IdAppUser = currentUser.IdAppUser; //used to log
 
 
-            IDataParameter[] parameters =                {
-                            new SqlParameter("@IdAppUser", IdAppUserPassed),
-                            new SqlParameter("@Password", hashedPwd),
-                            new SqlParameter("@Active", Active ? "Y" : "N")
-                        };
+			var password = Password == null ?
+						null :
+						Password.Trim();
+			var hashedPwd = password == null ?
+					null :
+					Container.Resolve<IMD5Hasher>().GetHash(password);
 
 
-            try
-            {
-                var aUser = DbHelperSQL.RunProcedure("usp_Admin_UpdateUser", parameters, "AppUser");
-                if (aUser.Tables.Count > 0)
-                {
-                    var rows = aUser.Tables[0].Rows;
-                    // the id is unique identifier we should have one contact
-                    if (rows.Count > 0)
-                    {
-                        var record = rows[0];
-                        if (SendNotification)
-                        {
-                            var nameparts = new List<string> { record["FirstName"].ToString(), record["LastName"].ToString() };
-                            nameparts.RemoveAll(string.IsNullOrEmpty);
-
-                            var agentName = string.Join(" ", nameparts.ToArray());
-                            AuthenticationManager.SendUserConfirmationEmail(Convert.ToInt32(record["IdAppUser"]), agentName,
-                                record["Email"].ToString(), password, false, record["TemplateHeaderLogo"].ToString());
-                        }
-                        
-                        return new AppUserInfo(record);
-
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(new CRMException(string.Format("usp_Admin_UpdateUser {0}", IdAppUser), ex));
-            }
-
-            return null;
-        }
-        
-        public static string GetTempAuthenticationToken(int idAppUserPassed)
-        {
-	        if (!AuthorizationManager.IsUserAuthorized(PermissionKey.ManageUsers)) return null;
-
-            string AuthenticationToken = AuthenticationManager.CurrentUser.Token;
-            IDataParameter[] parameters =
-            {
-                new SqlParameter("@IdAppUser", idAppUserPassed),
-                new SqlParameter("@AuthenticationToken", AuthenticationToken)
-            };
-
-            try
-            {
-		            var token = DbHelperSQL.RunProcedure("usp_Admin_GetTempAuthenticationToken", parameters, "token");
-		            if (token != null && token.Tables.Count > 0 && token.Tables[0].Rows.Count > 0)
-		            {
-			            return Convert.ToString(token.Tables[0].Rows[0]["TempAuthenticationToken"]);
-		            }
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(new CRMException(
-	                $"CRM GetTempAuthenticationToken  {idAppUserPassed} Error ", ex));
-            }
-
-            return null;
-        }
-
-        public static List<AppUserInfo> GetAppUsers()
-        {
-            var currentUser = AuthenticationManager.CurrentUser;
-
-            var users = new List<AppUserInfo>();
-
-            IDataParameter[] parameters =
-            {
-                new SqlParameter("@IdAppUserContext", currentUser.CurrentContext.IdAppUserContext),
-            };
-
-            try
-            {
-                var userslist = DbHelperSQL.RunProcedure("usp_Admin_GetUsers", parameters, "agents");
-                if (userslist != null)
-                {
-                    users.AddRange(from DataRow record in userslist.Tables[0].Rows select new AppUserInfo(record));
-                }
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(new CRMException(
-	                $"CRM usp_Admin_GetUsers {currentUser.CurrentContext.IdAppUserContext} Error", ex));
-
-            }
-            return users;
-        }
-
-        public static SsoCredentials GetSSOLoginCredentials(SSOProvider ssoProvider)
-        {
-            var currentUser = AuthenticationManager.CurrentUser;            
-            string Email = currentUser.Email;
-            string AuthenticationToken = currentUser.Token;
-
-            if (ssoProvider == SSOProvider.CloudCMA)
-                return new SsoCredentials(Email);
-
-            IDataParameter[] parameters =
-            {
-                new SqlParameter("@AuthenticationToken", AuthenticationToken),
-                new SqlParameter("@IdSSOProvider", (int) ssoProvider)
-            };
-
-            try
-            {
-                var loginData = DbHelperSQL.RunProcedure("usp_Utility_GetSSOMetaDataByAuthenticationToken", parameters, "ssologincredentials");
-                if (loginData != null && loginData.Tables.Count > 0 && loginData.Tables[0].Rows.Count > 0)
-                {
-                    return new SsoCredentials(loginData.Tables[0].Rows[0], ssoProvider);
-                }
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(
-                    new CRMException(string.Format("usp_Utility_GetSSOMetaDataByAuthenticationToken {0} Error", AuthenticationToken), ex));
-
-            }
-
-            return new SsoCredentials();
-        }
-
-        public static List<KeyValuePair<string, int>> GetLeadType()
-        {
-            var currentUser = AuthenticationManager.CurrentUser;
-            int IdAccount = currentUser.IdAccount;
-            int IdAccountGroup = currentUser.IdAccountGroup;
-            Website Website = currentUser.Website;
-            string WebsiteName = Website.WebsiteName;
-            return LeadController.GetLeadType(IdAccount, IdAccountGroup, WebsiteName = null);
-
-        }
-       
-        public static List<OfficeInfo> GetOffices()
-        {
-            var currentUser = AuthenticationManager.CurrentUser;
-            int IdWebsite = currentUser.Website.IdWebsite;
-            
-            var offices = new List<OfficeInfo>();
-
-            IDataParameter[] parameters =
-            {
-                new SqlParameter("@IdWebsite", IdWebsite)
-            };
-
-            try
-            {
-                var officeslist = DbHelperSQL.RunProcedure("usp_CRM_GetClientOffice", parameters, "offices");
-                if (officeslist != null)
-                {
-                    offices.AddRange(from DataRow record in officeslist.Tables[0].Rows select new OfficeInfo(record));
-                }
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(
-                    new CRMException(string.Format("CRM GetOffices {0} Error",IdWebsite), ex));
-            }
-
-            return offices;
-        }
-
-        public static string GetAgentCMSWebsiteUrl()
-        {
-            var currentUser = AuthenticationManager.CurrentUser;
-            if (currentUser.RecordType == RecordType.Broker)
-                return null;
-
-            int IdAppUser = currentUser.IdAppUser;
-            string AuthenticationToken = currentUser.Token;
-            int IdWebsite = currentUser.Website.IdWebsite;
-            string IdUser = currentUser.IdUser;
-
-            IDataParameter[] parameters = { new SqlParameter("@AuthenticationToken", AuthenticationToken) };
-
-            try
-            {
-                var website = DbHelperSQL.RunProcedure("usp_CRM_Kuper_GetAgentWebsite", parameters, "agentwebsite");
-                if (website != null && website.Tables.Count > 0 && website.Tables[0].Rows.Count > 0)
-                {
-                    var websiteUrl = Convert.ToString(website.Tables[0].Rows[0]["WebsiteURL"]);
-                    var secretKey = "ILkaserHLzposyhelAAsTLSDTtreiSZxMUyr";
-                    var urlFormat = "{0}/authenticate?idagent={1}-a-{2}&time={3}&passcode={4}";
-                    var timestamp = DateTime.Now.ToString("yyyy:MM:dd:HH:mm");
-                    var s = string.Format("{0}-a-{1}|{2}|{3}", IdWebsite, IdUser, timestamp, secretKey);
-
-                    var md5Hasher = MD5.Create();
-                    // Convert the input string to a byte array and compute the hash.
-                    var hashBytes = md5Hasher.ComputeHash(Encoding.Default.GetBytes(s));
-                    // Create a new StringBuilder to collect the bytes
-                    // and create a string.
-                    var sBuilder = new StringBuilder();
-                    // Loop through each byte of the hashed data 
-                    // and format each one as a hexadecimal string.
-                    foreach (var b in hashBytes)
-                    {
-                        sBuilder.Append(b.ToString("x2"));
-                    }
-
-                    // Return the hexadecimal string.
-                    var hash = sBuilder.ToString();
-                    return string.Format(urlFormat, websiteUrl, IdWebsite, IdUser, timestamp, hash);
-                }
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(
-                    new CRMException(string.Format("GetAgentCMSWebsiteUrl {0} Error", AuthenticationToken), ex));
-            }
-
-            return null;
-        }
-
-        public static bool AppendAgentBlogLog(string idAgentPassed, string websiteUrl, string username, string password)
-        {
-            var currentUser = AuthenticationManager.CurrentUser;
-            idAgentPassed = !string.IsNullOrEmpty(currentUser.IdAgent) ? currentUser.IdAgent : idAgentPassed;
-
-            IDataParameter[] parameters =
-            {
-                new SqlParameter("@IdAgent", idAgentPassed),
-                new SqlParameter("@AgentBlogUrl", websiteUrl),
-                new SqlParameter("@Username", username),
-                new SqlParameter("@Password", password)
-            };
-
-            try
-            {
-                int rowsAffected;
-                DbHelperSQL.RunProcedure("usp_TMP_BHHSNJ_AppendAgentBlogLog", parameters, out rowsAffected);
-                return rowsAffected > 0;
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(
-                    new CRMException(
-                        string.Format("CRM AppendAgentBlogLog {0},{1},{2},{3} Error ", idAgentPassed, websiteUrl, username, password), ex));
-
-            }
-
-            return false;
-        }
-
-        public static AgentBlog GetAgentBlog(int idAppUserPassed)
-        {
-            //we will override the parameter with curLoginUser IdUser if it is Agent
-            var currentUser = AuthenticationManager.CurrentUser;
-            idAppUserPassed = (currentUser.RecordType==RecordType.Agent)?
-                currentUser.IdAppUser : idAppUserPassed;
-            
-            IDataParameter[] parameters =
-            {
-                new SqlParameter("@IdAppUser", idAppUserPassed)
-            };
-
-            var ab = new AgentBlog(-1);
-            try
-            {
-                var agentBlog = DbHelperSQL.RunProcedure("usp_TMP_BHHSNJ_GetAgentBlogByIdAppUser", parameters, "blog");
-                if (agentBlog != null && agentBlog.Tables.Count > 0 && agentBlog.Tables[0].Rows.Count > 0)
-                {
-                    ab = new AgentBlog(agentBlog.Tables[0].Rows[0]);
-                }
-                else
-                {
-                    ab = new AgentBlog(-10);
-                }
-
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(
-                    new CRMException(string.Format("CRM GetAgentBlog {0} Error", idAppUserPassed), ex));
-            }
-
-            return ab;
-            
-        }
-
-        public static Dictionary<string, object> GetRenderContext()
-        {
-            var currentUser = AuthenticationManager.CurrentUser;
-            string AuthenticationToken = currentUser.Token;
-            int IdAppUser = currentUser.IdAppUser;
-            var renderContext = new Dictionary<string, object>();
-            IDataParameter[] parameters =
-            {
-                new SqlParameter("@AuthenticationToken", AuthenticationToken)
-            };
-
-            try
-            {
-                var result = DbHelperSQL.RunProcedure("usp_Utility_GetAgentByIdAgentOrAuthenticationToken", parameters, "record");
+			IDataParameter[] parameters =                {
+							new SqlParameter("@IdAppUser", IdAppUserPassed),
+							new SqlParameter("@Password", hashedPwd),
+							new SqlParameter("@Active", Active ? "Y" : "N")
+						};
 
 
-                if (result != null && result.Tables.Count > 0)
-                {
-                    renderContext =
-                        result.Tables[0].Rows[0].Table.Columns.Cast<DataColumn>()
-                            .ToDictionary(column => column.ColumnName, column => result.Tables[0].Rows[0][column.ColumnName]);
-                }
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(
-                    new CRMException(string.Format("UserController.GetRenderContext for IdAppUser {0} Error ", IdAppUser), ex));
-            }
+			try
+			{
+				var aUser = DbHelperSQL.RunProcedure("usp_Admin_UpdateUser", parameters, "AppUser");
+				if (aUser.Tables.Count > 0)
+				{
+					var rows = aUser.Tables[0].Rows;
+					// the id is unique identifier we should have one contact
+					if (rows.Count > 0)
+					{
+						var record = rows[0];
+						if (SendNotification)
+						{
+							var nameparts = new List<string> { record["FirstName"].ToString(), record["LastName"].ToString() };
+							nameparts.RemoveAll(string.IsNullOrEmpty);
 
-            return renderContext;
-        }
-        public static string GetPropertyWebsiteURL()
-        {
+							var agentName = string.Join(" ", nameparts.ToArray());
+							AuthenticationManager.SendUserConfirmationEmail(Convert.ToInt32(record["IdAppUser"]), agentName,
+								record["Email"].ToString(), password, false, record["TemplateHeaderLogo"].ToString());
+						}
 
-            var currentUser = AuthenticationManager.CurrentUser;
-            int IdAppUser = currentUser.IdAppUser;
-            int IdAccount = currentUser.IdAccount;
-            int IdAccountGroup = currentUser.IdAccountGroup;
-            string IdAgent = currentUser.IdAgent;
+						return new AppUserInfo(record);
 
-            var url = "";
+					}
+				}
+			}
+			catch (Exception ex)
+			{
+				ExceptionLogger.LogException(new CRMException(string.Format("usp_Admin_UpdateUser {0}", IdAppUser), ex));
+			}
 
-            IDataParameter[] parameters =
-            {
-                new SqlParameter("@IdAccountGroup", IdAccountGroup),
-                new SqlParameter("@IdAccount", IdAccount)
-            };
+			return null;
+		}
 
-            try
-            {
-                var result = DbHelperSQL.RunProcedure("usp_Configuration_PropertyWebsite", parameters, "record");
+		public static string GetTempAuthenticationToken(int idAppUserPassed)
+		{
+			if (!AuthorizationManager.IsUserAuthorized(PermissionKey.ManageUsers)) return null;
 
-                if (result != null && result.Tables[0] != null)
-                {
-                    url = Convert.ToString(result.Tables[0].Rows[0]["GeneratePropertyWebsiteAPI"]);
-                }
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(
-                    new CRMException(string.Format("UserController.GetPropertyWebsiteURL User {0} Error ", IdAppUser), ex));
-            }
+			string AuthenticationToken = AuthenticationManager.CurrentUser.Token;
+			IDataParameter[] parameters =
+			{
+				new SqlParameter("@IdAppUser", idAppUserPassed),
+				new SqlParameter("@AuthenticationToken", AuthenticationToken)
+			};
 
-            return url;
-        }
+			try
+			{
+				var token = DbHelperSQL.RunProcedure("usp_Admin_GetTempAuthenticationToken", parameters, "token");
+				if (token != null && token.Tables.Count > 0 && token.Tables[0].Rows.Count > 0)
+				{
+					return Convert.ToString(token.Tables[0].Rows[0]["TempAuthenticationToken"]);
+				}
+			}
+			catch (Exception ex)
+			{
+				ExceptionLogger.LogException(new CRMException(
+					$"CRM GetTempAuthenticationToken  {idAppUserPassed} Error ", ex));
+			}
 
-        public static Dictionary<string, List<KeyValuePair<string, string>>> GetSearchFilters()
-        {
-            var currentUser = AuthenticationManager.CurrentUser;
-            int IdAppUser = currentUser.IdAppUser;
-            int IdAccount = currentUser.IdAccount;
-            int IdAccountGroup = currentUser.IdAccountGroup;
-            Website Website = currentUser.Website;
+			return null;
+		}
 
-            return EndecaUtility.GetWebsiteFilters(Website.IdWebsite, currentUser.WebsiteAccountHierarchy, (int)currentUser.ListingsQueryAccountFilterType, IdAccount, IdAccountGroup);
-        }
+		public static List<AppUserInfo> GetAppUsers()
+		{
+			var currentUser = AuthenticationManager.CurrentUser;
+
+			var users = new List<AppUserInfo>();
+
+			IDataParameter[] parameters =
+			{
+				new SqlParameter("@IdAppUserContext", currentUser.CurrentContext.IdAppUserContext),
+			};
+
+			try
+			{
+				var userslist = DbHelperSQL.RunProcedure("usp_Admin_GetUsers", parameters, "agents");
+				if (userslist != null)
+				{
+					users.AddRange(from DataRow record in userslist.Tables[0].Rows select new AppUserInfo(record));
+				}
+			}
+			catch (Exception ex)
+			{
+				ExceptionLogger.LogException(new CRMException(
+					$"CRM usp_Admin_GetUsers {currentUser.CurrentContext.IdAppUserContext} Error", ex));
+
+			}
+			return users;
+		}
+
+		public static SsoCredentials GetSSOLoginCredentials(SSOProvider ssoProvider)
+		{
+			var currentUser = AuthenticationManager.CurrentUser;
+			string Email = currentUser.Email;
+			string AuthenticationToken = currentUser.Token;
+
+			if (ssoProvider == SSOProvider.CloudCMA)
+				return new SsoCredentials(Email);
+
+			IDataParameter[] parameters =
+			{
+				new SqlParameter("@AuthenticationToken", AuthenticationToken),
+				new SqlParameter("@IdSSOProvider", (int) ssoProvider)
+			};
+
+			try
+			{
+				var loginData = DbHelperSQL.RunProcedure("usp_Utility_GetSSOMetaDataByAuthenticationToken", parameters, "ssologincredentials");
+				if (loginData != null && loginData.Tables.Count > 0 && loginData.Tables[0].Rows.Count > 0)
+				{
+					return new SsoCredentials(loginData.Tables[0].Rows[0], ssoProvider);
+				}
+			}
+			catch (Exception ex)
+			{
+				ExceptionLogger.LogException(
+					new CRMException(string.Format("usp_Utility_GetSSOMetaDataByAuthenticationToken {0} Error", AuthenticationToken), ex));
+
+			}
+
+			return new SsoCredentials();
+		}
+		public static List<KeyValuePair<string, int>> GetLeadType()
+		{
+			var currentUser = AuthenticationManager.CurrentUser;
+			int IdAccount = currentUser.IdAccount;
+			int IdAccountGroup = currentUser.IdAccountGroup;
+			Website Website = currentUser.Website;
+			string WebsiteName = Website.WebsiteName;
+			return LeadController.GetLeadType(IdAccount, IdAccountGroup, WebsiteName = null);
+
+		}
+
+		public static List<OfficeInfo> GetOffices()
+		{
+			var currentUser = AuthenticationManager.CurrentUser;
+			int IdWebsite = currentUser.Website.IdWebsite;
+
+			var offices = new List<OfficeInfo>();
+
+			IDataParameter[] parameters =
+			{
+				new SqlParameter("@IdWebsite", IdWebsite)
+			};
+
+			try
+			{
+				var officeslist = DbHelperSQL.RunProcedure("usp_CRM_GetClientOffice", parameters, "offices");
+				if (officeslist != null)
+				{
+					offices.AddRange(from DataRow record in officeslist.Tables[0].Rows select new OfficeInfo(record));
+				}
+			}
+			catch (Exception ex)
+			{
+				ExceptionLogger.LogException(
+					new CRMException(string.Format("CRM GetOffices {0} Error", IdWebsite), ex));
+			}
+
+			return offices;
+		}
+
+		public static string GetAgentCMSWebsiteUrl()
+		{
+			var currentUser = AuthenticationManager.CurrentUser;
+			if (currentUser.RecordType == RecordType.Broker)
+				return null;
+
+			int IdAppUser = currentUser.IdAppUser;
+			string AuthenticationToken = currentUser.Token;
+			int IdWebsite = currentUser.Website.IdWebsite;
+			string IdUser = currentUser.IdUser;
+
+			IDataParameter[] parameters = { new SqlParameter("@AuthenticationToken", AuthenticationToken) };
+
+			try
+			{
+				var website = DbHelperSQL.RunProcedure("usp_CRM_Kuper_GetAgentWebsite", parameters, "agentwebsite");
+				if (website != null && website.Tables.Count > 0 && website.Tables[0].Rows.Count > 0)
+				{
+					var websiteUrl = Convert.ToString(website.Tables[0].Rows[0]["WebsiteURL"]);
+					var secretKey = "ILkaserHLzposyhelAAsTLSDTtreiSZxMUyr";
+					var urlFormat = "{0}/authenticate?idagent={1}-a-{2}&time={3}&passcode={4}";
+					var timestamp = DateTime.Now.ToString("yyyy:MM:dd:HH:mm");
+					var s = string.Format("{0}-a-{1}|{2}|{3}", IdWebsite, IdUser, timestamp, secretKey);
+
+					var md5Hasher = MD5.Create();
+					// Convert the input string to a byte array and compute the hash.
+					var hashBytes = md5Hasher.ComputeHash(Encoding.Default.GetBytes(s));
+					// Create a new StringBuilder to collect the bytes
+					// and create a string.
+					var sBuilder = new StringBuilder();
+					// Loop through each byte of the hashed data 
+					// and format each one as a hexadecimal string.
+					foreach (var b in hashBytes)
+					{
+						sBuilder.Append(b.ToString("x2"));
+					}
+
+					// Return the hexadecimal string.
+					var hash = sBuilder.ToString();
+					return string.Format(urlFormat, websiteUrl, IdWebsite, IdUser, timestamp, hash);
+				}
+			}
+			catch (Exception ex)
+			{
+				ExceptionLogger.LogException(
+					new CRMException(string.Format("GetAgentCMSWebsiteUrl {0} Error", AuthenticationToken), ex));
+			}
+
+			return null;
+		}
+
+		public static bool AppendAgentBlogLog(string idAgentPassed, string websiteUrl, string username, string password)
+		{
+			var currentUser = AuthenticationManager.CurrentUser;
+			idAgentPassed = !string.IsNullOrEmpty(currentUser.IdAgent) ? currentUser.IdAgent : idAgentPassed;
+
+			IDataParameter[] parameters =
+			{
+				new SqlParameter("@IdAgent", idAgentPassed),
+				new SqlParameter("@AgentBlogUrl", websiteUrl),
+				new SqlParameter("@Username", username),
+				new SqlParameter("@Password", password)
+			};
+
+			try
+			{
+				int rowsAffected;
+				DbHelperSQL.RunProcedure("usp_TMP_BHHSNJ_AppendAgentBlogLog", parameters, out rowsAffected);
+				return rowsAffected > 0;
+			}
+			catch (Exception ex)
+			{
+				ExceptionLogger.LogException(
+					new CRMException(
+						string.Format("CRM AppendAgentBlogLog {0},{1},{2},{3} Error ", idAgentPassed, websiteUrl, username, password), ex));
+
+			}
+
+			return false;
+		}
+
+		public static AgentBlog GetAgentBlog(int idAppUserPassed)
+		{
+			//we will override the parameter with curLoginUser IdUser if it is Agent
+			var currentUser = AuthenticationManager.CurrentUser;
+			idAppUserPassed = (currentUser.RecordType == RecordType.Agent) ?
+				currentUser.IdAppUser : idAppUserPassed;
+
+			IDataParameter[] parameters =
+			{
+				new SqlParameter("@IdAppUser", idAppUserPassed)
+			};
+
+			var ab = new AgentBlog(-1);
+			try
+			{
+				var agentBlog = DbHelperSQL.RunProcedure("usp_TMP_BHHSNJ_GetAgentBlogByIdAppUser", parameters, "blog");
+				if (agentBlog != null && agentBlog.Tables.Count > 0 && agentBlog.Tables[0].Rows.Count > 0)
+				{
+					ab = new AgentBlog(agentBlog.Tables[0].Rows[0]);
+				}
+				else
+				{
+					ab = new AgentBlog(-10);
+				}
+
+			}
+			catch (Exception ex)
+			{
+				ExceptionLogger.LogException(
+					new CRMException(string.Format("CRM GetAgentBlog {0} Error", idAppUserPassed), ex));
+			}
+
+			return ab;
+
+		}
+
+		public static Dictionary<string, object> GetRenderContext()
+		{
+			var currentUser = AuthenticationManager.CurrentUser;
+			string AuthenticationToken = currentUser.Token;
+			int IdAppUser = currentUser.IdAppUser;
+			var renderContext = new Dictionary<string, object>();
+			IDataParameter[] parameters =
+			{
+				new SqlParameter("@AuthenticationToken", AuthenticationToken)
+			};
+
+			try
+			{
+				var result = DbHelperSQL.RunProcedure("usp_Utility_GetAgentByIdAgentOrAuthenticationToken", parameters, "record");
 
 
-       
+				if (result != null && result.Tables.Count > 0)
+				{
+					renderContext =
+						result.Tables[0].Rows[0].Table.Columns.Cast<DataColumn>()
+							.ToDictionary(column => column.ColumnName, column => result.Tables[0].Rows[0][column.ColumnName]);
+				}
+			}
+			catch (Exception ex)
+			{
+				ExceptionLogger.LogException(
+					new CRMException(string.Format("UserController.GetRenderContext for IdAppUser {0} Error ", IdAppUser), ex));
+			}
+
+			return renderContext;
+		}
+		public static string GetPropertyWebsiteURL()
+		{
+
+			var currentUser = AuthenticationManager.CurrentUser;
+			int IdAppUser = currentUser.IdAppUser;
+			int IdAccount = currentUser.IdAccount;
+			int IdAccountGroup = currentUser.IdAccountGroup;
+			string IdAgent = currentUser.IdAgent;
+
+			var url = "";
+
+			IDataParameter[] parameters =
+			{
+				new SqlParameter("@IdAccountGroup", IdAccountGroup),
+				new SqlParameter("@IdAccount", IdAccount)
+			};
+
+			try
+			{
+				var result = DbHelperSQL.RunProcedure("usp_Configuration_PropertyWebsite", parameters, "record");
+
+				if (result != null && result.Tables[0] != null)
+				{
+					url = Convert.ToString(result.Tables[0].Rows[0]["GeneratePropertyWebsiteAPI"]);
+				}
+			}
+			catch (Exception ex)
+			{
+				ExceptionLogger.LogException(
+					new CRMException(string.Format("UserController.GetPropertyWebsiteURL User {0} Error ", IdAppUser), ex));
+			}
+
+			return url;
+		}
+
+		public static Dictionary<string, List<KeyValuePair<string, string>>> GetSearchFilters()
+		{
+			var currentUser = AuthenticationManager.CurrentUser;
+			int IdAppUser = currentUser.IdAppUser;
+			int IdAccount = currentUser.IdAccount;
+			int IdAccountGroup = currentUser.IdAccountGroup;
+			Website Website = currentUser.Website;
+
+			return EndecaUtility.GetWebsiteFilters(Website.IdWebsite, currentUser.WebsiteAccountHierarchy, (int)currentUser.ListingsQueryAccountFilterType, IdAccount, IdAccountGroup);
+		}
 
 
-    }
+
+
+
+	}
 }

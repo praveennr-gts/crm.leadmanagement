@@ -8,7 +8,8 @@ IF OBJECT_ID('usp_CRM_CreateCalendarRecurringEvent') IS NOT NULL
 	DROP PROCEDURE usp_CRM_CreateCalendarRecurringEvent
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_CreateCalendarRecurringEvent] @IdAccountGroup INT
+CREATE PROCEDURE [dbo].[usp_CRM_CreateCalendarRecurringEvent] 
+	@IdAccountGroup INT
 	,@IdAccount INT
 	,@IdAgent VARCHAR(200)
 	,@IdEventType INT=10
@@ -29,7 +30,10 @@ CREATE PROCEDURE [dbo].[usp_CRM_CreateCalendarRecurringEvent] @IdAccountGroup IN
 AS
 BEGIN
 
----To add entries into CalendarRecurringEvent Table
+	---------------------------------------------------------------------------------------
+	-- To add entries into CalendarRecurringEvent Table
+	---------------------------------------------------------------------------------------
+	
 	INSERT INTO dbo.CalendarRecurringEvent
 			( IdAccountGroup,
 			  IdAccount,
@@ -77,14 +81,19 @@ BEGIN
 		@TempIdRecurringEvent INT,
 		@TempIdAgent VARCHAR(200)
 
-
----------RETURN new IdRecurringEvent
+	---------------------------------------------------------------------------------------
+	-- RETURN new IdRecurringEvent
+	---------------------------------------------------------------------------------------
+	
 	SELECT SCOPE_IDENTITY() AS IdRecurringEvent 
 
 		SET @TempIdRecurringEvent=(SELECT MAX(IdRecurringEvent) FROM CalendarRecurringEvent WITH (NOLOCK))
 		SET @TempIdAgent=ISNULL(@IdAgent, '')
+
+	---------------------------------------------------------------------------------------
+	-- For Daily recurrence
+	---------------------------------------------------------------------------------------
 	
----------For Daily recurrence
 	IF @RepeatType='Daily'
 	BEGIN
 		--DECLARE @DailyStartDate DATETIME,
@@ -123,7 +132,10 @@ BEGIN
 			END
 	END
 
----------For Weekly recurrence
+	---------------------------------------------------------------------------------------
+	-- For Weekly recurrence
+	---------------------------------------------------------------------------------------
+	
 	IF @RepeatType='Weekly'
 	BEGIN
 		
@@ -168,7 +180,10 @@ BEGIN
 			END
 	END
 
-	---------For Monthly Recurrence
+	---------------------------------------------------------------------------------------
+	-- For Monthly Recurrence
+	---------------------------------------------------------------------------------------
+	
 	IF @RepeatType='Monthly'
 	BEGIN
 	
@@ -208,7 +223,10 @@ BEGIN
 			END
 	END
 
-	---------For Yearly Recurrence
+	---------------------------------------------------------------------------------------
+	-- For Yearly Recurrence
+	---------------------------------------------------------------------------------------
+	
 	IF @RepeatType='Yearly'
 	BEGIN
 
@@ -248,12 +266,10 @@ BEGIN
 			END
 	END
 	
-	
 END	
-
 
 GO
 
 GRANT EXEC
-	ON [dbo].usp_CRM_CreateCalendarEvent
+	ON [dbo].usp_CRM_CreateCalendarRecurringEvent
 	TO [crm]

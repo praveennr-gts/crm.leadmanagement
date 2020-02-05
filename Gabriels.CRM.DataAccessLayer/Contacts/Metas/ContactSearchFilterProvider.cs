@@ -42,6 +42,15 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 									: new QueryContainerDescriptor<ContactESInfo>().Exists(exists => exists.Field(field => field.IdAgent));
 		}
 
+		public QueryContainer GetUnassignedAgentFilter()
+		{
+
+			return (new QueryContainerDescriptor<ContactESInfo>().Bool(b1 => b1.Must(query1 =>
+					query1.Term(term => term.Verbatim().Field(field => field.IdAgent).Value(string.Empty)) 
+				|| new QueryContainerDescriptor<ContactESInfo>().Bool(b2 => b2.MustNot(query2 =>
+						query2.Exists(exists => exists.Field(field => field.IdAgent)))))));
+		}
+
 		public QueryContainer GetRequiredOtherAgentFilter(string idAgent)
 		{
 

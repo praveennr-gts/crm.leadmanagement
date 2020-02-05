@@ -125,7 +125,7 @@ BEGIN
 				END AS 'ShareType'
 			,ROW_NUMBER() OVER (
 				ORDER BY NAME ASC
-				) AS RowNumber
+				) AS RowNumber			
 		FROM dbo.EmailTemplate a WITH (NOLOCK)
 		LEFT JOIN (
 			SELECT IdEmailTemplate
@@ -250,6 +250,7 @@ BEGIN
 						(
 							a.IdAccount = @IdAccount
 							OR a.AccountHierarchy LIKE @AccountHierarchy + '%'
+							OR @AccountHierarchy LIKE a.AccountHierarchy + '%'
 							)
 						OR (
 							a.IdAccount = 0
@@ -394,7 +395,7 @@ BEGIN
 				)
 	END
 
-	SELECT IdEmailTemplate
+	SELECT T.IdEmailTemplate
 		,IdEmailTemplateType
 		,IdEmailTemplateGroup
 		,Name
@@ -411,8 +412,10 @@ BEGIN
 		,AllowUpdate
 		,useTemplateStudio
 		,ShareType
+		,CASE WHEN F.IdEmailTemplate IS NULL THEN 0 ELSE 1 END IsFavorite 
 		,RowNumber
-	FROM @Templates
+	FROM @Templates T
+	LEFT JOIN FavoriteEmailTemplates F WITH(NOLOCK) ON T.IdEmailTemplate = F.IdEmailTemplate
 	WHERE RowNumber BETWEEN @RecordsFrom
 			AND @RecordsTo
 	ORDER BY RowNumber;
@@ -420,8 +423,9 @@ BEGIN
 	SELECT ISNULL(MAX(RowNumber), 0) AS TotalResults
 	FROM @Templates
 END
+
 GO
 
 GRANT EXEC
-	ON [dbo].[usp_CRM_GetEmailTemplates]
+	ON [dbo].usp_CRM_GetEmailTemplates
 	TO [crm]

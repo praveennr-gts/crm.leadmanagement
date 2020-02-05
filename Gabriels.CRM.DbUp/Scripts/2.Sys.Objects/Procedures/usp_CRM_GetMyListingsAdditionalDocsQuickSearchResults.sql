@@ -109,6 +109,26 @@ BEGIN
 			AND a.IdWebsite = @IdWebsite
 		LEFT JOIN [$TTREndecaServer$].$TTREndecaDBName$.dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
 		WHERE b.DataSourceType = 640
+	ELSE IF @IdAccountGroup IN (
+			524
+			,584
+			,605
+			,536
+			)
+		SELECT TOP (@ResultCount) (
+				CASE 
+					WHEN ISNULL(b.Address, '') = ''
+						THEN ''
+					ELSE b.Address + ', '
+					END
+				) + SUBSTRING(b.AddrCity, 0, CHARINDEX(':', b.AddrCity)) + ', ' + b.AddrStateAbbr + ', ' + b.AddrZip AS Title
+			,'Additional Doc:' + sr.FileName AS Subtitle
+			,sr.IdSource AS Id
+		FROM #SearchResults sr WITH (NOLOCK)
+		LEFT JOIN [$IBG3EndecaServer$].$IBG3EndecaDBName$.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK) ON sr.idsource = a.IdListing_Web
+			AND a.IdWebsite = @IdWebsite
+		LEFT JOIN [$IBG3EndecaServer$].$IBG3EndecaDBName$.dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
+		WHERE b.DataSourceType = 640
 	ELSE
 		SELECT TOP (@ResultCount) (
 				CASE 

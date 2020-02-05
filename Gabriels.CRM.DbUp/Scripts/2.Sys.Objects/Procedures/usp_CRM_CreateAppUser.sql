@@ -39,7 +39,7 @@ BEGIN
 		,@AccountHierarchy = AccountHierarchy
 	FROM Cache_ParentAccounts
 	WHERE IdAccountGroup = @IdAccountGroup
-		AND IdAccount = @IdAccount
+		AND IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup,@IdAccount)
 
 	SELECT @GTSAgentID = GTSAgentId
 	FROM Cache_Agent

@@ -550,6 +550,20 @@ BEGIN
 				,[Action]
 				,IdTag
 			FROM @ContactTags
+			
+			UNION
+			SELECT b.Name,
+			'add'
+			,b.IdTag
+		FROM Configuration_LeadConversion a
+		INNER JOIN Configuration_Tags b
+		ON a.IdTag=b.IdTag
+		LEFT JOIN ContactTag c
+		ON b.IdTag=c.IdTag AND c.IdContact=@IdContact
+		Where a.IdAccountGroup=@IdAccountGroup
+		AND (a.IdAccount=dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup,@IdAccount) OR a.IdAccount=0)
+		AND ((a.IsAgentTag=1 AND Isnull(@IdAgent, '')<>'') OR a.IsAgentTag=0) AND c.Tag IS NULL
+
 
 			SELECT @MinId = MIN(IdNo)
 				,@MaxId = MAX(IdNo)
@@ -1013,7 +1027,7 @@ BEGIN
 
 			IF ISNULL(@Idlead, '') = ''
 				AND EXISTS (
-					SELECT 1
+					SELECT Top 1 1
 					FROM Contact_ContactTypes WITH (NOLOCK)
 					WHERE IdContactType IN (
 							SELECT IdContactType
@@ -1053,10 +1067,11 @@ BEGIN
 						,@IdAgent = @IdAgent
 						,@IdRecord = ''
 						,@Comments = 'Lead Assigned'
+						,@AddedInUI = 1
 			END
 
 			IF NOT EXISTS (
-					SELECT 1
+					SELECT Top 1 1
 					FROM Contact_ContactTypes a WITH (NOLOCK)
 					INNER JOIN ContactTypes b WITH (NOLOCK) ON a.IdContactType = b.IdContactType
 					WHERE b.IdContact = @IdContact
@@ -1098,6 +1113,7 @@ BEGIN
 				,Getdate()
 			FROM @ContactListings
 			WHERE Action = 'add'
+
 
 			---contact Locations
 			DELETE

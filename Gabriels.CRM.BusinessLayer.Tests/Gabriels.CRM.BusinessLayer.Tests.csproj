@@ -61,6 +61,9 @@
     <ErrorReport>prompt</ErrorReport>
     <CodeAnalysisRuleSet>MinimumRecommendedRules.ruleset</CodeAnalysisRuleSet>
   </PropertyGroup>
+  <PropertyGroup>
+    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
+  </PropertyGroup>
   <ItemGroup>
     <Reference Include="Castle.Core, Version=4.0.0.0, Culture=neutral, PublicKeyToken=407dd0808d44fbdc, processorArchitecture=MSIL">
       <HintPath>..\packages\Castle.Core.4.2.1\lib\net45\Castle.Core.dll</HintPath>
@@ -150,6 +153,7 @@
     <Compile Include="Contacts\MetadataMappers\ClientCustomerTypeMetadataMapperTest.cs" />
     <Compile Include="Contacts\MetadataMappers\ChannelMetadataMapperTest.cs" />
     <Compile Include="Contacts\Processors\ContactCollectionConsultantProcessorTest.cs" />
+    <Compile Include="Saml\IdentityProviderLoggerBLTests.cs" />
     <Compile Include="Security\DecryptorTest.cs" />
     <Compile Include="Security\EncryptorTest.cs" />
     <Compile Include="Security\MD5HasherTest.cs" />
@@ -164,6 +168,7 @@
     <Compile Include="MassEmail\MassEmailBLTest.cs" />
     <Compile Include="PropertyMarketingPackage\PropertyMarketingPackageBLTest.cs" />
     <Compile Include="Tags\Getters\AppUserTagsGetterTest.cs" />
+    <Compile Include="Teams\TeamsBLTest.cs" />
     <Compile Include="Templates\TemplatesBLTest.cs" />
     <Compile Include="ListingSearchFilters\ListingSearchFiltersBLTest.cs" />
     <Compile Include="Listings\ListingsBLTest.cs" />

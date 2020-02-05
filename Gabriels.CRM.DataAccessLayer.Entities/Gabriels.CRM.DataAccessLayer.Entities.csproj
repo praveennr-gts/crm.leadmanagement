@@ -51,6 +51,9 @@
     <ErrorReport>prompt</ErrorReport>
     <CodeAnalysisRuleSet>MinimumRecommendedRules.ruleset</CodeAnalysisRuleSet>
   </PropertyGroup>
+  <PropertyGroup>
+    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
+  </PropertyGroup>
   <ItemGroup>
     <Reference Include="Elasticsearch.Net, Version=7.0.0.0, Culture=neutral, PublicKeyToken=96c599bbe3e70f5d, processorArchitecture=MSIL">
       <HintPath>..\packages\Elasticsearch.Net.7.3.1\lib\net461\Elasticsearch.Net.dll</HintPath>
@@ -170,6 +173,7 @@
     <Compile Include="MassEmail\MassEmailStatsInfo.cs" />
     <Compile Include="PropertyWebsite\PropertyWebsiteDataInfo.cs" />
     <Compile Include="PropertyWebsite\PropertyWebsiteThemeInfo.cs" />
+    <Compile Include="Teams\TeamInfo.cs" />
     <Compile Include="Templates\TemplateDraftInfo.cs" />
     <Compile Include="Listings\ContactInquiryInfo.cs" />
     <Compile Include="Contacts\ContactNoteInfo.cs" />
@@ -208,6 +212,7 @@
     <Compile Include="Templates\TemplateShareUserInfo.cs" />
     <Compile Include="Saml\Dotloop\DotloopServiceProviderInfo.cs" />
     <Compile Include="Templates\TemplatesTagsInfo.cs" />
+    <Compile Include="Templates\ThemeInfo.cs" />
     <Compile Include="Views\FeatureFlagInfo.cs" />
     <Compile Include="Views\ViewFeatureFlagsInfo.cs" />
     <Compile Include="Saml\XpressDocs\XpressDocsServiceProviderInfo.cs" />

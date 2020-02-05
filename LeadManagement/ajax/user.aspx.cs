@@ -1,6 +1,7 @@
 ﻿using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.Contacts;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.BusinessLayer.Teams;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.ContextDataProvider;
 using Gabriels.CRM.Common.Logging;
@@ -23,6 +24,7 @@ namespace LeadManagement.Includes.ajax
 		public IContactsBL ContactsBL { get; set; }
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
 		public IDynamicDataProviderFactory DynamicDataProviderFactory { get; set; }
+		public ITeamsBL TeamsBL { get; set; }
 
 		protected void Page_Load(object Sender, EventArgs E)
 		{
@@ -177,8 +179,24 @@ namespace LeadManagement.Includes.ajax
 						break;
 					case PageAction.GetTeams:
 						{
-							List<Team> teams = TeamController.GetAgentTeams();
-							actionResult = new ProcessActionResult { Status = true, Data = new { teams = teams.ToArray() } };
+							var teams = await TeamsBL.GetTeamsAsync(
+								ActionParameters.GetIntOrNull("from") ?? 0,
+								ActionParameters.GetIntOrNull("to") ?? 50,
+								ActionParameters.GetString("searchTerm"),
+								ActionParameters.GetString("orderBy") ?? "Name",
+								ActionParameters.GetBoolorNull("orderAscending") ?? true);
+
+							actionResult = new ProcessActionResult
+							{
+								Status = true,
+								Message = "Success",
+								Data = new
+								{
+									teams = teams.Item1,
+									totalResults = teams.Item2
+								}
+							};
+
 							returnValue = LeadManagementHelper.Serialize(actionResult);
 							break;
 						}

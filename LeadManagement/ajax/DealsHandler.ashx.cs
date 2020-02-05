@@ -7,11 +7,11 @@ using System.Threading.Tasks;
 
 namespace LeadManagement.ajax
 {
-    public class DealsHandler : AjaxHandler
+	public class DealsHandler : AjaxHandler
 	{
 		internal const string GetDealTypesStatusesAction = "GetDealTypesStatuses";
 		private const string GetDeals = "GetDeals";
-		
+
 		internal const string AddDeal = "AddDeal";
 		internal const string UpdateDeal = "UpdateDeal";
 		private const string Detail = "Detail";
@@ -22,14 +22,14 @@ namespace LeadManagement.ajax
 		private const string RequestTestimonial = "RequestTestimonial";
 		private const string ResendTestimonial = "ResendTestimonial";
 
-        public IDealsBL DealsBL { get; set; }
+		public IDealsBL DealsBL { get; set; }
 
 		public override async Task<ProcessActionResult> GetActionResult(string action)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
 			bool status;
 
-            switch (action)
+			switch (action)
 			{
 				case GetDealTypesStatusesAction:
 				{
@@ -37,7 +37,8 @@ namespace LeadManagement.ajax
 
 					return new ProcessActionResult
 					{
-						Status = true, Data = new {dealTypes}
+						Status = true,
+						Data = new {dealTypes}
 					};
 
 				}
@@ -145,23 +146,20 @@ namespace LeadManagement.ajax
 
 					return new ProcessActionResult
 					{
-						//TODO check if the testimonials != null should be replaced with testimonials.Count>0
-						Status = testimonials != null,
+						Status = testimonials.Count > 0,
 						Data = new {testimonial}
 					};
 				}
 
 				case Detail:
 				{
-					//TODO: refactor to return ProcessActionResult
-					// Deal d = DealController.GetDeal(ActionParameters.GetInt("idDeal"));
 					var deal = await DealsBL.GetDealByIdDealAsync(ActionParameters.GetInt("idDeal"));
-					status = (deal != null); 
+					status = (deal != null);
 					return new ProcessActionResult
 					{
 						Status = status,
 						Message = status ? string.Empty : "Error retrieving deal",
-						Data = status ? new { deal } : null 
+						Data = status ? new {deal} : null
 					};
 				}
 
@@ -169,12 +167,13 @@ namespace LeadManagement.ajax
 				{
 					var startDate = ActionParameters.GetDateTimeOrNull("StartDate");
 					var closingDate = ActionParameters.GetDateTimeOrNull("EndDate");
+					var displayAddress = ActionParameters.GetString("DisplayAddress");
 					status = DealController.AddDeal(
 						currentUser.IdAppUser,
 						ActionParameters.GetInt("IdLead"),
 						ActionParameters.GetString("IdListing"),
 						ActionParameters.GetIntOrNull("IdDealStatus"),
-						ActionParameters.GetString("DisplayAddress"),
+						string.IsNullOrEmpty(displayAddress) ? "" : displayAddress,
 						ActionParameters.GetDouble("ListingPrice"),
 						ActionParameters.GetString("MLSID"),
 						ActionParameters.GetDouble("ContractPrice"),
@@ -183,7 +182,9 @@ namespace LeadManagement.ajax
 						ActionParameters.GetInt("IdDealSide"),
 						ActionParameters.GetInt("IdAgentBuy"),
 						ActionParameters.GetString("IdAgentList"),
-						ActionParameters.GetIntOrNull("IdDealType"));
+						ActionParameters.GetIntOrNull("IdDealType"),
+						ActionParameters.GetDoubleOrNull("ReferralAmount"),
+						ActionParameters.GetDecimalOrNull("ReferralRate"));
 
 					return new ProcessActionResult
 					{
@@ -210,7 +211,9 @@ namespace LeadManagement.ajax
 						ActionParameters.GetDoubleOrNull("CommissionBuy"),
 						ActionParameters.GetDoubleOrNull("CommissionList"),
 						ActionParameters.GetIntOrNull("IdDealType"),
-						ActionParameters.GetString("PaidDate"));
+						ActionParameters.GetString("PaidDate"),
+						ActionParameters.GetDoubleOrNull("ReferralAmount"),
+						ActionParameters.GetDecimalOrNull("ReferralRate"));
 
 					return new ProcessActionResult
 					{

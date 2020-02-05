@@ -98,16 +98,13 @@ namespace LeadManagement.InternalClasses
 					throw new SecurityTokenInvalidIssuerException("Cannot find print provider configuration.");
 				}
 
-
-
 				// get the print order details
-			    var order = new XpressDocsPrintOrder
+				var order = new XpressDocsPrintOrder
 			    {
 				    Sessionid = sessionId,
 					ExternalOrderId = Guid.NewGuid().ToString(),
-					Productid = DynamicDataProviderFactory.SessionDataProvider.ProductId,
-					Templatekey = DynamicDataProviderFactory.SessionDataProvider.TemplateKey,
-					PdfUrl = DynamicDataProviderFactory.SessionDataProvider.PdfUrl
+					Productid = DynamicDataProviderFactory.CookieDataProvider.ProductId,
+					PdfUrl = DynamicDataProviderFactory.CookieDataProvider.PdfUrl
 
 			    };
 
