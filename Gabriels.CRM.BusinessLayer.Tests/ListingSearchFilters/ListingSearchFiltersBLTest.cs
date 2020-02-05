@@ -14,7 +14,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.ListingSearchFilters
 		//public void Test_ToJson()
 		//{
 		//	//Arrange
-		//	var listingSearchFiltersBL = new ListingSearchFiltersBL();
+		//	var listingSearchFiltersBL = new ListingSearchFilters();
 
 		//	//Act
 		//	var validXml =
@@ -31,7 +31,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.ListingSearchFilters
 		//public void Test_ToJson_WhenXmlStringIsNull_ShouldReturn_EmptyString()
 		//{
 		//	//Arrange
-		//	var listingSearchFiltersBL = new ListingSearchFiltersBL();
+		//	var listingSearchFiltersBL = new ListingSearchFilters();
 		//	//Act
 		//	var resultJson = listingSearchFiltersBL.ToJson(null);
 		//	//Assert
@@ -42,7 +42,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.ListingSearchFilters
 		//public void Test_ToJson_WhenXmlStringIsEmpty_ShouldReturn_EmptyString()
 		//{
 		//	//Arrange
-		//	var listingSearchFiltersBL = new ListingSearchFiltersBL();
+		//	var listingSearchFiltersBL = new ListingSearchFilters();
 		//	//Act
 		//	var resultJson = listingSearchFiltersBL.ToJson("");
 		//	//Assert
@@ -53,7 +53,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.ListingSearchFilters
 		//public void Test_ToXml()
 		//{
 		//	//Arrange
-		//	var listingSearchFiltersBL = new ListingSearchFiltersBL();
+		//	var listingSearchFiltersBL = new ListingSearchFilters();
 			
 		//	var shouldReturnXml =
 		//		"<searchParametersxmlns:i=\"http://www.w3.org/2001/XMLSchema-instance\"><bathrooms><name>3+</name><value>3</value></bathrooms><bedrooms><name>3+</name><value>3</value></bedrooms><pricemax>999000000</pricemax><pricemin>0</pricemin><sizemax>999000000</sizemax><sizemin>0</sizemin></searchParameters>";
@@ -67,7 +67,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.ListingSearchFilters
 		//public void Test_ToXml_WhenJsonStringIsEmpty_ShouldReturn_EmptyString()
 		//{
 		//	//Arrange
-		//	var listingSearchFiltersBL = new ListingSearchFiltersBL();
+		//	var listingSearchFiltersBL = new ListingSearchFilters();
 		//	//Act
 		//	var rKeyValuePair = listingSearchFiltersBL.ToXml("");
 		//	//Assert
@@ -78,7 +78,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.ListingSearchFilters
 		//public void Test_ToXml_WhenJsonStringIsNull_ShouldReturn_EmptyString()
 		//{
 		//	//Arrange
-		//	var listingSearchFiltersBL = new ListingSearchFiltersBL();
+		//	var listingSearchFiltersBL = new ListingSearchFilters();
 		//	//Act
 		//	var rKeyValuePair = listingSearchFiltersBL.ToXml(null);
 		//	//Assert
@@ -89,7 +89,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.ListingSearchFilters
 		//public void Test_ToXml_WhenJsonStringIsInvalid_ShouldReturn_EmptyString()
 		//{
 		//	//Arrange
-		//	var listingSearchFiltersBL = new ListingSearchFiltersBL();
+		//	var listingSearchFiltersBL = new ListingSearchFilters();
 		//	//Act
 		//	var rKeyValuePair = listingSearchFiltersBL.ToXml("{invalidjson");
 		//	//Assert

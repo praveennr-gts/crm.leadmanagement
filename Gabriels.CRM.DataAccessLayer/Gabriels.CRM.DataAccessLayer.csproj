@@ -217,6 +217,7 @@
     <Compile Include="EWS\EWSDAL.cs" />
     <Compile Include="Files\FilesDAL.cs" />
     <Compile Include="Help\ConfluenceHelpDAL.cs" />
+    <Compile Include="ListingSearchFilters\ListingSearchFiltersDAL.cs" />
     <Compile Include="Listings\Metas\IListingsFieldSuffixProvider.cs" />
     <Compile Include="Listings\Metas\IListingSortDescriptorProvider.cs" />
     <Compile Include="Listings\Metas\ListingsFieldSuffixProvider.cs" />

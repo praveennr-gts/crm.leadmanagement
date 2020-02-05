@@ -59,8 +59,10 @@ using Gabriels.CRM.DataAccessLayerContracts.EWS;
 using Gabriels.CRM.DataAccessLayer.Listings.Search;
 using Gabriels.CRM.DataAccessLayer.Contacts.Search;
 using Gabriels.CRM.DataAccessLayer.Agents;
+using Gabriels.CRM.DataAccessLayer.ListingSearchFilters;
 using Gabriels.CRM.DataAccessLayerContracts.Agents;
 using Gabriels.CRM.DataAccessLayer.Teams;
+using Gabriels.CRM.DataAccessLayerContracts.ListingSearchFilters;
 using Gabriels.CRM.DataAccessLayerContracts.Teams;
 
 namespace Gabriels.CRM.DataAccessLayer
@@ -79,6 +81,7 @@ namespace Gabriels.CRM.DataAccessLayer
 			builder.RegisterType<ServiceProviderDAL>().As<IServiceProviderDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<IdentityProviderDAL>().As<IIdentityProviderDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<ListingsDAL>().As<IListingsDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<ListingSearchFiltersDAL>().As<IListingSearchFiltersDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<ViewsDAL>().As<IViewsDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<XpressDocsServiceProviderDAL>().As<IXpressDocsServiceProviderDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<XpressDocsPrintProviderDAL>().As<IXpressDocsPrintProviderDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);

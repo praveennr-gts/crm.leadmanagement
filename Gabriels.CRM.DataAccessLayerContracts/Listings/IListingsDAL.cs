@@ -80,13 +80,5 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Listings
 		Task<ListingDataInfo> GetListingInfoAsync(string accountHierarchy, string idListing);
 		
 		Task<IEnumerable<ListingDataMultimediaInfo>> GetListingMultimediaAsync(string accountHierarchy, string idListing);
-
-		Task<IEnumerable<OfficeInfo>> GetClientOfficeAsync(int idWebsite);
-
-		Task<IEnumerable<RegionInfo>> GetCustomNeighborhoodsAsync(int idWebsite);
-
-		Task<IEnumerable<CustomFilterInfo>> GetCustomFiltersAsync(int idAccountGroup, int idAccount);
-
-		Task<Dictionary<string, IEnumerable<KeyValuePair<string, string>>>> GetSearchFiltersAsync(string accountHierarchy, int idClient, ListingsQueryType listingsQueryType);
 	}
 }

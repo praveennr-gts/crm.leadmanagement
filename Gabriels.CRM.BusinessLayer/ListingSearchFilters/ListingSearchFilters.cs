@@ -6,23 +6,25 @@ using System.Runtime.Serialization;
 using System.Threading.Tasks;
 using System.Xml;
 using Gabriels.CRM.BusinessLayer.Base;
-using Gabriels.CRM.BusinessLayer.DXServiceProxy;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Entities.ListingSearchFilters;
 using Gabriels.CRM.Common.Interceptors.Attributes;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.DataAccessLayerContracts.Listings;
+using Gabriels.CRM.DataAccessLayerContracts.ListingSearchFilters;
 using Newtonsoft.Json;
 
 namespace Gabriels.CRM.BusinessLayer.ListingSearchFilters
 {
-	public class ListingSearchFiltersBL : BaseBL, IListingSearchFilters
+	public class ListingSearchFilters : BaseBL, IListingSearchFilters
 	{
 		private readonly IListingsDAL _listingsDAL;
+		private readonly IListingSearchFiltersDAL _listingSearchFiltersDAL;
 
-		public ListingSearchFiltersBL(IListingsDAL listingsDAL, IDXServiceProxyBL dxServiceProxyBL)
+		public ListingSearchFilters(IListingsDAL listingsDAL, IListingSearchFiltersDAL listingSearchFiltersDAL)
 		{
 			_listingsDAL = listingsDAL;
+			_listingSearchFiltersDAL = listingSearchFiltersDAL;
 		}
 
 		[BypassCache]
@@ -397,23 +399,30 @@ namespace Gabriels.CRM.BusinessLayer.ListingSearchFilters
 			}
 		}
 
-		public async Task<Dictionary<string, IEnumerable<KeyValuePair<string, string>>>> GetSearchFiltersAsync(string accountHierarchy, int idAccountGroup, int idAccount, int idWebsite, ListingsQueryType listingsQueryType)
+		public async Task<Dictionary<string, IEnumerable<KeyValuePair<string, string>>>> GetSearchFiltersAsync(string accountHierarchy, int idAccountGroup, int idAccount, int idWebsite, ListingsQueryType listingsQueryType, string listingType = null)
 		{
-			var filters = await _listingsDAL.GetSearchFiltersAsync(accountHierarchy, idWebsite, listingsQueryType);
+			var filters = await _listingSearchFiltersDAL.GetSearchFiltersAsync(accountHierarchy, idWebsite, listingsQueryType);
 
-			var customFilters = await _listingsDAL.GetCustomFiltersAsync(idAccountGroup, idAccount);
+			var channels = _listingSearchFiltersDAL.GetChannelDisplayValues(listingType);
+
+			filters.Add("Channel", channels.Select(c => new KeyValuePair<string, string>(
+				$"{c}",
+				$"{_listingSearchFiltersDAL.GetESFilterValue(idWebsite, c)}|{c}"
+			)));
+
+			var customFilters = await _listingSearchFiltersDAL.GetCustomFiltersAsync(idAccountGroup, idAccount);
 			filters.Add("Custom Filters", customFilters.Select(f => new KeyValuePair<string, string>(
 				$"{f.Name}",
 				$"{f.IdFilter}|{f.Name}"
 			)));
 
-			var offices = await _listingsDAL.GetClientOfficeAsync(idWebsite);
+			var offices = await _listingSearchFiltersDAL.GetClientOfficeAsync(idWebsite);
 			filters.Add("offices", offices.Select(o => new KeyValuePair<string, string>(
 				$"{o.AccountName} ({o.IdAccount})",
 				$"{o.IdAccount}|{o.AccountName} ({o.IdAccount})"
 			)));
 
-			var customNeighborhoods = await _listingsDAL.GetCustomNeighborhoodsAsync(idWebsite);
+			var customNeighborhoods = await _listingSearchFiltersDAL.GetCustomNeighborhoodsAsync(idWebsite);
 			filters.Add("neighborhood", customNeighborhoods.Select(n => new KeyValuePair<string, string>(
 				n.RegionName,
 				string.Format("{0}:{1}|{0}", n.RegionName, n.IdRegion)
