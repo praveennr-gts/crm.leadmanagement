@@ -183,15 +183,15 @@ BEGIN
 		BEGIN
 			IF EXISTS (
 					SELECT TOP 1 1
-					FROM Configuration_LinkToViewMail
+					FROM Configuration_LinkToViewMailInBrowser
 					WHERE @AccountHierarchy LIKE AccountHierarchy + '%'
 					)
 				SELECT @Body = REPLACE(REPLACE(HTML, '@ServiceUrl', @ServiceUrl), '@PublicAccessToken', @PublicAccessToken)
-				FROM Configuration_LinkToViewMail
+				FROM Configuration_LinkToViewMailInBrowser
 				WHERE @AccountHierarchy LIKE AccountHierarchy + '%'
 			ELSE
 				SELECT @Body = REPLACE(REPLACE(HTML, '@ServiceUrl', @ServiceUrl), '@PublicAccessToken', @PublicAccessToken)
-				FROM Configuration_LinkToViewMail
+				FROM Configuration_LinkToViewMailInBrowser
 				WHERE AccountHierarchy = '0'
 
 			SET @BodyText = 'Having difficulty reading this e-mail? ' + @ServiceUrl + '/viewInBrowser?accesstoken=' + @PublicAccessToken + 'View it in your Web Browser' + @BodyText

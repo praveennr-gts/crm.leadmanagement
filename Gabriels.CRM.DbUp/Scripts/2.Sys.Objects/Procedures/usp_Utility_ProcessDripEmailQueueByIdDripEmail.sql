@@ -167,13 +167,13 @@ BEGIN
 	IF @IdCampaign > 0 AND @PublicAccessToken IS NOT NULL
 	BEGIN
 		SET @PrependLinkToViewMailInBrowser = 1
-		IF EXISTS(SELECT TOP 1 1 FROM Configuration_LinkToViewMail WHERE @AccountHierarchy LIKE AccountHierarchy+'%')
+		IF EXISTS(SELECT TOP 1 1 FROM Configuration_LinkToViewMailInBrowser WHERE @AccountHierarchy LIKE AccountHierarchy+'%')
 		BEGIN
-		SELECT @LinkToViewMailInBrowserBody  = REPLACE(REPLACE(HTML,'@ServiceUrl',@ServiceUrl),'@PublicAccessToken',@PublicAccessToken) FROM Configuration_LinkToViewMail WHERE @AccountHierarchy LIKE AccountHierarchy+'%'
+		SELECT @LinkToViewMailInBrowserBody  = REPLACE(REPLACE(HTML,'@ServiceUrl',@ServiceUrl),'@PublicAccessToken',@PublicAccessToken) FROM Configuration_LinkToViewMailInBrowser WHERE @AccountHierarchy LIKE AccountHierarchy+'%'
 		END
 		ELSE
 		BEGIN
-		SELECT @LinkToViewMailInBrowserBody  = REPLACE(REPLACE(HTML,'@ServiceUrl',@ServiceUrl),'@PublicAccessToken',@PublicAccessToken) FROM Configuration_LinkToViewMail WHERE AccountHierarchy = '0'
+		SELECT @LinkToViewMailInBrowserBody  = REPLACE(REPLACE(HTML,'@ServiceUrl',@ServiceUrl),'@PublicAccessToken',@PublicAccessToken) FROM Configuration_LinkToViewMailInBrowser WHERE AccountHierarchy = '0'
 		END
 
 		SET @LinkToViewMailInBrowserText = 'Having difficulty reading this e-mail? ' + @ServiceUrl + '/viewInBrowser?accesstoken=' + @PublicAccessToken + 'View it in your Web Browser'
