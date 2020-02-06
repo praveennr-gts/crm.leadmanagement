@@ -14,8 +14,15 @@ namespace Gabriels.CRM.BusinessLayer.ListingSearchFilters
 
 		string ToJson(string xmlFilters);
 
-		Task<Dictionary<string, IEnumerable<KeyValuePair<string, string>>>> GetSearchFiltersAsync(
-			string accountHierarchy, int idAccountGroup, int idAccount, int idWebsite,
-			ListingsQueryType listingsQueryType, string listingType = null);
+		Task<Dictionary<string, IEnumerable<KeyValuePair<string, string>>>> GetESSearchFiltersAsync(
+			string accountHierarchy, int idWebsite, ListingsQueryType listingsQueryType);
+
+		Dictionary<string, IEnumerable<KeyValuePair<string, string>>> GetFixedSearchFilters();
+
+		Dictionary<string, IEnumerable<KeyValuePair<string, string>>> GetChannelSearchFilters(int idWebsite, string listingType = null);
+
+		Task<Dictionary<string, IEnumerable<KeyValuePair<string, string>>>> GetCustomFiltersAsync(int idAccountGroup, int idAccount);
+
+		Task<Dictionary<string, IEnumerable<KeyValuePair<string, string>>>> GetDbSearchFiltersAsync(int idWebsite);
 	}
 }

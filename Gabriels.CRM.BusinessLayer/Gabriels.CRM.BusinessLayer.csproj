@@ -267,6 +267,8 @@
     <Compile Include="Help\IConfluenceHelpBL.cs" />
     <Compile Include="Help\ITooltipHtmlNodesProvider.cs" />
     <Compile Include="Help\TooltipHtmlNodesProvider.cs" />
+    <Compile Include="ListingSearchFilters\IListingSearchFiltersBuilder.cs" />
+    <Compile Include="ListingSearchFilters\ListingSearchFiltersBuilder.cs" />
     <Compile Include="Listings\Getters\IListingESByListingESInfoGetter.cs" />
     <Compile Include="Listings\Getters\IPocketListingByPocketListingInfoGetter.cs" />
     <Compile Include="Listings\Getters\ListingESByListingESInfoGetter.cs" />

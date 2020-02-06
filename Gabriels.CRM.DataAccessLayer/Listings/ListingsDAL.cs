@@ -19,6 +19,7 @@ using Gabriels.CRM.DataAccessLayer.Entities.RecordES.Listing.Elements;
 using Gabriels.CRM.Common.Enums;
 using System.Text.RegularExpressions;
 using System.Collections;
+using Gabriels.CRM.BusinessLayer.Entities.ListingSearchFilters;
 using Gabriels.CRM.DataAccessLayer.Entities.Account;
 
 namespace Gabriels.CRM.DataAccessLayer.Listings
@@ -306,6 +307,15 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 				}
 			}
 
+			if (filters.ContainsKey("lifestyle"))
+			{
+				var lifestyle = filters["lifestyle"] != null ? filters["lifestyle"].ToString() : null;
+				if (!string.IsNullOrEmpty(lifestyle))
+				{
+					queryContainer = queryContainer && _listingSearchFilterProvider.GetLifeStyleTypesFilter(lifestyle.Split(';').Select(l => l.Trim()).ToArray());
+				}
+			}
+
 			if (filters.ContainsKey("areas"))
 			{
 				var counties = filters["areas"] != null ? filters["areas"].ToString() : null;
@@ -528,7 +538,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 			string orderBy = null,
 			bool orderAscending = false)
 		{
-			var searchDescriptor = new SearchDescriptor<ListingESInfo>().From(recordsFrom).Size(size);
+			var searchDescriptor = new SearchDescriptor<ListingESInfo>().From(recordsFrom).Size(size).TrackTotalHits();
 
 			searchDescriptor = searchDescriptor.Query(query => queryContainer);
 

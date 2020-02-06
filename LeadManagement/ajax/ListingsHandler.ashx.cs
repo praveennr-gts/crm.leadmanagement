@@ -87,7 +87,7 @@ namespace LeadManagement.ajax
 
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
 		public IListingsBL ListingsBL { get; set; }
-		public IListingSearchFilters ListingSearchFiltersingsBL { get; set; }
+		public IListingSearchFiltersBuilder ListingSearchFiltersBuilder { get; set; }
 		public IContactsBL ContactsBL { get; set; }
 		public IPropertyWebsiteBL PropertyWebsiteBL { get; set; }
 		public IComingSoonPropertyWebsiteBL ComingSoonPropertyWebsiteBL { get; set; }
@@ -763,7 +763,7 @@ namespace LeadManagement.ajax
 
 						var pocketListing = await ListingsBL.GetPocketListingByIdAsync(
 							ActionParameters.GetInt("idlisting"));
-						var filters = await ListingSearchFiltersingsBL.GetSearchFiltersAsync(currentUser.AccountHierarchy, currentUser.IdAccountGroup, currentUser.IdAccount, currentUser.Website.IdWebsite, currentUser.ListingsQueryAccountFilterType);
+						var filters = await ListingSearchFiltersBuilder.GetSearchFiltersAsync(currentUser.AccountHierarchy, currentUser.IdAccountGroup, currentUser.IdAccount, currentUser.Website.IdWebsite, currentUser.ListingsQueryAccountFilterType);
 
 							var fileServiceUrl = LeadManagementHelper.FileServiceUrl;
 
@@ -951,13 +951,9 @@ namespace LeadManagement.ajax
 
 				case GetSearchFilters:
 				{
-					var searchFilters = await ListingSearchFiltersingsBL.GetSearchFiltersAsync(
-						currentUser.AccountHierarchy, 
-						currentUser.IdAccountGroup, 
-						currentUser.IdAccount, 
-						currentUser.Website.IdWebsite, 
-						currentUser.ListingsQueryAccountFilterType,
-						ActionParameters.GetString("listingType"));
+					var searchFilters = await ListingSearchFiltersBuilder.GetSearchFiltersAsync(
+						currentUser.AccountHierarchy, currentUser.IdAccountGroup, currentUser.IdAccount,
+						currentUser.Website.IdWebsite, currentUser.ListingsQueryAccountFilterType, ActionParameters.GetString("listingType"));
 
 					return new ProcessActionResult
 					{

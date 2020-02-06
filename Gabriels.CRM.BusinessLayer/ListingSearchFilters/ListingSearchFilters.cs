@@ -10,7 +10,6 @@ using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Entities.ListingSearchFilters;
 using Gabriels.CRM.Common.Interceptors.Attributes;
 using Gabriels.CRM.Common.Logging;
-using Gabriels.CRM.DataAccessLayerContracts.Listings;
 using Gabriels.CRM.DataAccessLayerContracts.ListingSearchFilters;
 using Newtonsoft.Json;
 
@@ -18,12 +17,10 @@ namespace Gabriels.CRM.BusinessLayer.ListingSearchFilters
 {
 	public class ListingSearchFilters : BaseBL, IListingSearchFilters
 	{
-		private readonly IListingsDAL _listingsDAL;
 		private readonly IListingSearchFiltersDAL _listingSearchFiltersDAL;
 
-		public ListingSearchFilters(IListingsDAL listingsDAL, IListingSearchFiltersDAL listingSearchFiltersDAL)
+		public ListingSearchFilters(IListingSearchFiltersDAL listingSearchFiltersDAL)
 		{
-			_listingsDAL = listingsDAL;
 			_listingSearchFiltersDAL = listingSearchFiltersDAL;
 		}
 
@@ -399,9 +396,31 @@ namespace Gabriels.CRM.BusinessLayer.ListingSearchFilters
 			}
 		}
 
-		public async Task<Dictionary<string, IEnumerable<KeyValuePair<string, string>>>> GetSearchFiltersAsync(string accountHierarchy, int idAccountGroup, int idAccount, int idWebsite, ListingsQueryType listingsQueryType, string listingType = null)
+		public async Task<Dictionary<string, IEnumerable<KeyValuePair<string, string>>>> GetESSearchFiltersAsync(string accountHierarchy, int idWebsite, ListingsQueryType listingsQueryType)
 		{
-			var filters = await _listingSearchFiltersDAL.GetSearchFiltersAsync(accountHierarchy, idWebsite, listingsQueryType);
+			return await _listingSearchFiltersDAL.GetSearchFiltersAsync(accountHierarchy, idWebsite, listingsQueryType);
+		}
+
+		public Dictionary<string, IEnumerable<KeyValuePair<string, string>>> GetFixedSearchFilters()
+		{
+			var filters = new Dictionary<string, IEnumerable<KeyValuePair<string, string>>>
+			{
+				{"Open_House", new[] {new KeyValuePair<string, string>("YES", "YES")}}
+			};
+
+
+			var lotAcreage = _listingSearchFiltersDAL.GetLotAcreageDisplayValues();
+			filters.Add("Lot_Acreage", lotAcreage.Select(d => new KeyValuePair<string, string>(
+				$"{d}",
+				$"{d}"
+			)));
+
+			return filters;
+		}
+
+		public Dictionary<string, IEnumerable<KeyValuePair<string, string>>> GetChannelSearchFilters(int idWebsite, string listingType = null)
+		{
+			var filters = new Dictionary<string, IEnumerable<KeyValuePair<string, string>>>();
 
 			var channels = _listingSearchFiltersDAL.GetChannelDisplayValues(listingType);
 
@@ -410,11 +429,25 @@ namespace Gabriels.CRM.BusinessLayer.ListingSearchFilters
 				$"{_listingSearchFiltersDAL.GetESFilterValue(idWebsite, c)}|{c}"
 			)));
 
+			return filters;
+		}
+
+		public async Task<Dictionary<string, IEnumerable<KeyValuePair<string, string>>>> GetCustomFiltersAsync(int idAccountGroup, int idAccount)
+		{
+			var filters = new Dictionary<string, IEnumerable<KeyValuePair<string, string>>>();
+
 			var customFilters = await _listingSearchFiltersDAL.GetCustomFiltersAsync(idAccountGroup, idAccount);
 			filters.Add("Custom Filters", customFilters.Select(f => new KeyValuePair<string, string>(
 				$"{f.Name}",
 				$"{f.IdFilter}|{f.Name}"
 			)));
+
+			return filters;
+		}
+
+		public async Task<Dictionary<string, IEnumerable<KeyValuePair<string, string>>>> GetDbSearchFiltersAsync(int idWebsite)
+		{
+			var filters = new Dictionary<string, IEnumerable<KeyValuePair<string, string>>>();
 
 			var offices = await _listingSearchFiltersDAL.GetClientOfficeAsync(idWebsite);
 			filters.Add("offices", offices.Select(o => new KeyValuePair<string, string>(

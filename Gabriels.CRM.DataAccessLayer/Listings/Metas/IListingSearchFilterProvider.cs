@@ -30,6 +30,8 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Search
 
 		QueryContainer GetPropertyTypesFilter(string[] propertyTypes);
 
+		QueryContainer GetLifeStyleTypesFilter(string[] lifeStyleTypes);
+
 		QueryContainer GetCountiesFilter(string[] counties);
 
 		QueryContainer GetNeighborhoodsFilter(string[] neighborhoods);

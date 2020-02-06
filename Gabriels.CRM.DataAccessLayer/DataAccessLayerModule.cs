@@ -59,6 +59,7 @@ using Gabriels.CRM.DataAccessLayerContracts.EWS;
 using Gabriels.CRM.DataAccessLayer.Listings.Search;
 using Gabriels.CRM.DataAccessLayer.Contacts.Search;
 using Gabriels.CRM.DataAccessLayer.Agents;
+using Gabriels.CRM.DataAccessLayer.Listings.Metas;
 using Gabriels.CRM.DataAccessLayer.ListingSearchFilters;
 using Gabriels.CRM.DataAccessLayerContracts.Agents;
 using Gabriels.CRM.DataAccessLayer.Teams;

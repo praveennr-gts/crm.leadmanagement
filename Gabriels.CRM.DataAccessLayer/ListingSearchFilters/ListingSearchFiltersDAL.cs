@@ -12,14 +12,13 @@ using Nest;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.Linq;
-using Gabriels.CRM.DataAccessLayer.Entities.RecordES.Listing.Elements;
 using Gabriels.CRM.Common.Enums;
 using Gabriels.CRM.DataAccessLayer.Entities.Account;
 using Gabriels.CRM.DataAccessLayerContracts.ListingSearchFilters;
 
 namespace Gabriels.CRM.DataAccessLayer.ListingSearchFilters
 {
-	class ListingSearchFiltersDAL : BaseDataAccessLayer, IListingSearchFiltersDAL
+	internal class ListingSearchFiltersDAL : BaseDataAccessLayer, IListingSearchFiltersDAL
 	{
 		private readonly IListingSearchFilterProvider _listingSearchFilterProvider;
 		private readonly IElasticSearchClientProvider _elasticSearchClientProvider;
@@ -61,26 +60,14 @@ namespace Gabriels.CRM.DataAccessLayer.ListingSearchFilters
 			var elasticClient = _elasticSearchClientProvider.GetClient(ElasticSearchType.Listings);
 			var searchDescriptor = new SearchDescriptor<ListingESInfo>().Query(query => queryContainer);
 
-			var dimensions = new List<KeyValuePair<string, string>>
-			{
-				new KeyValuePair<string, string>("PropertyType","features.propertyType"),
-				new KeyValuePair<string, string>("LifeStyle","features.lifeStyleTypes"),
-				new KeyValuePair<string, string>("Open_House","flags.status"),
-				new KeyValuePair<string, string>("DataSourceType","meta.dataSourceType"),
-				new KeyValuePair<string, string>("PetPolicy","features.petPolicies"),
-				new KeyValuePair<string, string>("Areas","addresses.county.eng"),
-				new KeyValuePair<string, string>("Parking","features.parkingTypes")
-			};
+			var fields = GetESFiltersFields();
 
-			foreach (var dimension in dimensions)
+			foreach (var field in fields)
 			{
-				searchDescriptor = searchDescriptor.Source(s => s.Includes(i => i.Fields(dimension.Value)));
-
-				if (dimension.Key == "Open_House")
-					searchDescriptor = searchDescriptor.Query(query => queryContainer && new QueryContainerDescriptor<ListingESInfo>().Terms(term => term.Field(field => field.Flags.Status).Terms(StatusFlagKeys.OpenHouse)));
-				else
-					searchDescriptor = searchDescriptor.Aggregations(aggregation => aggregation.Terms(nameof(queryContainer),
-										selector => selector.Field(dimension.Value).Size(int.MaxValue)));
+				searchDescriptor = searchDescriptor
+					.Source(s => s.Includes(i => i.Fields(field.Value)))
+					.Aggregations(aggregation => aggregation.Terms(nameof(queryContainer),
+										selector => selector.Field(field.Value).Size(int.MaxValue)));
 
 				var result = await elasticClient.SearchAsync<ListingESInfo>(search => searchDescriptor);
 
@@ -89,18 +76,34 @@ namespace Gabriels.CRM.DataAccessLayer.ListingSearchFilters
 					throw new CRMException(result.DebugInformation, result.OriginalException);
 				}
 
-				var dimensionValues = dimension.Key == "Open_House"
-										? result.Total > 0 ? new[]{ "YES" } : null
-										: result.Aggregations.Terms(nameof(queryContainer)).Buckets.Select(d => d.Key);
+				var dimensionValues = result.Aggregations.Terms(nameof(queryContainer)).Buckets.Select(d => d.Key);
 
-				if (dimensionValues != null)
-					filters.Add(dimension.Key, dimensionValues.Select(d => new KeyValuePair<string, string>(
-						$"{d}",
-						$"{d}"
-					)));
+				filters.Add(field.Key, dimensionValues.Select(d => new KeyValuePair<string, string>(
+					$"{d}",
+					$"{d}"
+				)));
 			}
 
-			var lotAcreage = new[]
+			return filters;
+		}
+
+		public string[] GetChannelDisplayValues(string listingType)
+		{
+			return !string.IsNullOrEmpty(listingType) && listingType.Equals("sold", StringComparison.InvariantCultureIgnoreCase)
+				? new[] { MetaTypeValue.Sold, MetaTypeValue.Rented }
+				: new[] { MetaTypeValue.Sales, MetaTypeValue.Rentals };
+		}
+
+		public string GetESFilterValue(int idWebsite, string filter)
+		{
+			return idWebsite == 526 && filter.Equals("rentals", StringComparison.InvariantCultureIgnoreCase)
+				? "VacationRentals"
+				: filter;
+		}
+
+		public IEnumerable<string> GetLotAcreageDisplayValues()
+		{
+			return new[]
 			{
 				"Less Than 1/4 Acre",
 				"1/4 Acre +",
@@ -113,26 +116,19 @@ namespace Gabriels.CRM.DataAccessLayer.ListingSearchFilters
 				"10 Acre +",
 				"100 Acre +"
 			};
-
-			filters.Add("Lot_Acreage", lotAcreage.Select(d => new KeyValuePair<string, string>(
-				$"{d}",
-				$"{d}"
-			)));
-
-			return filters;
 		}
 
-		public string[] GetChannelDisplayValues(string listingType)
+		private static IEnumerable<KeyValuePair<string, string>> GetESFiltersFields()
 		{
-			return !string.IsNullOrEmpty(listingType) && listingType.Equals("sold", StringComparison.InvariantCultureIgnoreCase)
-				? new[] { MetaTypeValue.Sold, MetaTypeValue.Rented }
-				: new[] { MetaTypeValue.Sales, MetaTypeValue.Rentals };
-		}
-		public string GetESFilterValue(int idWebsite, string filter)
-		{
-			return idWebsite == 526 && filter.Equals("rentals", StringComparison.InvariantCultureIgnoreCase)
-				? "VacationRentals"
-				: filter;
+			return new List<KeyValuePair<string, string>>
+			{
+				new KeyValuePair<string, string>("PropertyType","features.propertyType"),
+				new KeyValuePair<string, string>("LifeStyle","features.lifeStyleTypes"),
+				new KeyValuePair<string, string>("DataSourceType","meta.dataSourceType"),
+				new KeyValuePair<string, string>("PetPolicy","features.petPolicies"),
+				new KeyValuePair<string, string>("Areas","addresses.county.eng"),
+				new KeyValuePair<string, string>("Parking","features.parkingTypes")
+			};
 		}
 	}
 }

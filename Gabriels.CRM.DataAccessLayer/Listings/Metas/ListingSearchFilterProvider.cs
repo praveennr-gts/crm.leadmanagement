@@ -4,18 +4,19 @@ using System.Globalization;
 using System.Linq;
 using System.Text.RegularExpressions;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
-using Gabriels.CRM.DataAccessLayer.Entities.RecordES.Listing;
-using Nest;
 using Gabriels.CRM.Common.Constants;
+using Gabriels.CRM.DataAccessLayer.Entities.RecordES.Listing;
+using Gabriels.CRM.DataAccessLayer.Listings.Search;
+using Nest;
 
-namespace Gabriels.CRM.DataAccessLayer.Listings.Search
+namespace Gabriels.CRM.DataAccessLayer.Listings.Metas
 {
 	class ListingSearchFilterProvider : IListingSearchFilterProvider
 	{
 		private static readonly Regex USZipRegex = new Regex(@"^[0-9]{5}$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
-		private static readonly Regex CANRegex = new Regex(@"^[ABCEGHJKLMNPRSTVXY]\d[ABCEGHJKLMNPRSTVWXYZ] ?\d[ABCEGHJKLMNPRSTVWXYZ]\d$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+		private static readonly Regex CanRegex = new Regex(@"^[ABCEGHJKLMNPRSTVXY]\d[ABCEGHJKLMNPRSTVWXYZ] ?\d[ABCEGHJKLMNPRSTVWXYZ]\d$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
-		private static readonly TextInfo textInfo = CultureInfo.InvariantCulture.TextInfo;
+		private static readonly TextInfo TextInfo = CultureInfo.InvariantCulture.TextInfo;
 
 		private readonly IListingsFieldSuffixProvider _fieldSuffixProvider;
 		public ListingSearchFilterProvider(IListingsFieldSuffixProvider fieldSuffixProvider)
@@ -50,7 +51,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Search
 				return null;
 			}
 
-			return new QueryContainerDescriptor<ListingESInfo>().Wildcard(field => field.Broker.Id, string.Format("{0}*", idBrokerPartial));
+			return new QueryContainerDescriptor<ListingESInfo>().Wildcard(field => field.Broker.Id, $"{idBrokerPartial}*");
 		}
 
 		public QueryContainer GetChannelsFilter(string[] channels)
@@ -167,6 +168,16 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Search
 			return new QueryContainerDescriptor<ListingESInfo>().Terms(term => term.Field(field => field.Features.PropertyType).Terms(propertyTypes));
 		}
 
+		public QueryContainer GetLifeStyleTypesFilter(string[] lifeStyleTypes)
+		{
+			if (lifeStyleTypes == null || lifeStyleTypes.Length == 0)
+			{
+				return null;
+			}
+
+			return new QueryContainerDescriptor<ListingESInfo>().Terms(term => term.Field(field => field.Features.LifeStyleTypes).Terms(lifeStyleTypes));
+		}
+
 		public QueryContainer GetCountiesFilter(string[] counties)
 		{
 			if (counties == null || counties.Length == 0)
@@ -197,7 +208,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Search
 			var queryLocations = new QueryContainer();
 			foreach (var location in locations.Where(loc => !string.IsNullOrEmpty(loc)))
 			{
-				var queryLocation = new QueryContainer();
+				QueryContainer queryLocation;
 				var locationTerms = location.Split(new[] { ", " }, StringSplitOptions.RemoveEmptyEntries);
 
 				// if location is a country then it will be have the full name, otherwise it will be the ISO3 value
@@ -224,7 +235,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Search
 
 						if (locationTerms.Length == 4)
 						{
-							if (USZipRegex.IsMatch(locationTerms[0]) || CANRegex.IsMatch(locationTerms[0]))
+							if (USZipRegex.IsMatch(locationTerms[0]) || CanRegex.IsMatch(locationTerms[0]))
 							{
 								// query by zip
 								queryLocation = queryLocation && new QueryContainerDescriptor<ListingESInfo>().Term(field => field.Addresses.First().Zip, locationTerms[0]);
@@ -245,7 +256,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Search
 
 		public QueryContainer GetZipFilter(string zip)
 		{
-			if (!USZipRegex.IsMatch(zip) && !CANRegex.IsMatch(zip))
+			if (!USZipRegex.IsMatch(zip) && !CanRegex.IsMatch(zip))
 			{
 				return null;
 			}
@@ -332,11 +343,11 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Search
 
 			var wildCardKeyword = "*" + keyword.ToLowerInvariant() + "*";
 
-			var queryAddress = new QueryContainerDescriptor<ListingESInfo>().Wildcard(field => field.Addresses.First().Neighborhood.Suffix(_fieldSuffixProvider.Language), textInfo.ToTitleCase(wildCardKeyword))
+			var queryAddress = new QueryContainerDescriptor<ListingESInfo>().Wildcard(field => field.Addresses.First().Neighborhood.Suffix(_fieldSuffixProvider.Language), TextInfo.ToTitleCase(wildCardKeyword))
 								|| new QueryContainerDescriptor<ListingESInfo>().MatchPhrase(term => term.Field(field => field.Addresses.First().Full.Suffix(_fieldSuffixProvider.Language).Suffix(_fieldSuffixProvider.Suggest))
 																			.Query(keyword.ToLowerInvariant()));
 			var queryIdMLS = GetIdMLSFilter(keyword);
-			var queryKeyword = GetIdWebArrayFilter(new string[] { keyword })
+			var queryKeyword = GetIdWebArrayFilter(new[] { keyword })
 						|| new QueryContainerDescriptor<ListingESInfo>().Term(field => field.Meta.IdProperty, keyword)
 						|| new QueryContainerDescriptor<ListingESInfo>().Wildcard(field => field.Addresses.First().StreetDisplay.Suffix(_fieldSuffixProvider.Language), wildCardKeyword)
 						|| new QueryContainerDescriptor<ListingESInfo>().Wildcard(field => field.Advertiser.Name, wildCardKeyword)
@@ -372,28 +383,23 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Search
 					case CustomFilter.OpenHousesPlus2Days:
 						{
 							query = query || new QueryContainerDescriptor<ListingESInfo>().DateRange(
-								term =>
-									term.Field(field => field.OpenHouses.First().From)
-										.GreaterThanOrEquals(today.ToString(DateTimeFormats.ESDateFormatString))
-										.Format(DateTimeFormats.ESDateFormatString)
-										.TimeZone("EST"))
+										term =>
+											term.Field(field => field.OpenHouses.First().From)
+												.GreaterThanOrEquals(today.ToString(DateTimeFormats.ESDateFormatString)))
 									&& new QueryContainerDescriptor<ListingESInfo>().DateRange(
 										term =>
 											term.Field(field => field.OpenHouses.First().To)
-												.LessThanOrEquals(today.AddDays(2).ToString(DateTimeFormats.ESDateFormatString))
-												.Format(DateTimeFormats.ESDateFormatString)
-												.TimeZone("EST"));
+														.LessThanOrEquals(today.AddDays(2)
+															.ToString(DateTimeFormats.ESDateFormatString)));
 							break;
 						}
 					case CustomFilter.NewListingsLast7Days:
 						{
 							query = query || new QueryContainerDescriptor<ListingESInfo>().DateRange(
-								term =>
-									term.Field(field => field.Meta.Date.Added)
-										.LessThanOrEquals(today.ToString(DateTimeFormats.ESDateFormatString))
-										.GreaterThanOrEquals(today.AddDays(-7).ToString(DateTimeFormats.ESDateFormatString))
-										.Format(DateTimeFormats.ESDateFormatString)
-										.TimeZone("EST"));
+										term =>
+											term.Field(field => field.Meta.Date.Added)
+												.LessThanOrEquals(today.ToString(DateTimeFormats.ESDateFormatString))
+												.GreaterThanOrEquals(today.AddDays(-7).ToString(DateTimeFormats.ESDateFormatString)));
 							break;
 						}
 					case CustomFilter.PriceChangesLast60Days:
@@ -407,17 +413,15 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Search
 							var nextSaturday = today.AddDays(daysUntilSaturday);
 
 							query = query || new QueryContainerDescriptor<ListingESInfo>().DateRange(
-								term =>
-									term.Field(field => field.OpenHouses.First().From)
-										.GreaterThanOrEquals(nextSaturday.ToString(DateTimeFormats.ESDateFormatString))
-										.Format(DateTimeFormats.ESDateFormatString)
-										.TimeZone("EST"))
+										term =>
+											term.Field(field => field.OpenHouses.First().From)
+												.GreaterThanOrEquals(
+													nextSaturday.ToString(DateTimeFormats.ESDateFormatString)))
 									&& new QueryContainerDescriptor<ListingESInfo>().DateRange(
 										term =>
 											term.Field(field => field.OpenHouses.First().To)
-												.LessThanOrEquals(today.AddDays(2).ToString(DateTimeFormats.ESDateFormatString))
-												.Format(DateTimeFormats.ESDateFormatString)
-												.TimeZone("EST"));
+												.LessThanOrEquals(today.AddDays(2)
+													.ToString(DateTimeFormats.ESDateFormatString)));
 							break;
 						}
 				}
