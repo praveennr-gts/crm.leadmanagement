@@ -90,7 +90,7 @@ namespace LeadManagement.Utilities
 		public string FavIconUrl { get; private set; }
 		public string GoogleMapKey { get; private set; }
 		private string Configuration { get; set; }
-		private string AgentHelpIconInfo { get; set; }
+		public string AgentHelpIconInfo { get; set; }
 
 		private SiteSettings(int idWebsite)
 		{
