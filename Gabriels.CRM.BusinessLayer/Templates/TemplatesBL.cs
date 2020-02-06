@@ -125,5 +125,38 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 
 			return new Tuple<IEnumerable<EmailTemplate>, int>(emailTemplates, result.Item2);
 		}
+
+		public async Task<IEnumerable<Theme>> GetThemesAsync(string section)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			return Mapper.Map <IEnumerable<Theme>>(await _templatesDAL.GetThemesAsync(user.CurrentContext.IdAppUserContext, section));
+		}
+
+		public async Task<Tuple<IEnumerable<EmailTemplate>, int>> GetFavoriteTemplatesAsync(string searchTerm = null, int recordsFrom = 0, int recordsTo = 50)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var result = await _templatesDAL.GetFavoriteTemplatesAsync(user.CurrentContext.IdAppUserContext, searchTerm, recordsFrom, recordsTo);
+
+			var emailTemplates = Mapper.Map<IEnumerable<EmailTemplate>>(result.Item1);
+
+			if (emailTemplates != null)
+				emailTemplates.ToList().ForEach(emailTemplate =>
+				{
+					emailTemplate.DateModified =
+						_timeZoneBL.ConvertDateTimeToString(
+							_timeZoneBL.ConvertToLocalDateTime(emailTemplate.DateModified, user.UTCOffsetMinutes), DateFormat) ?? string.Empty;
+				});
+
+			return new Tuple<IEnumerable<EmailTemplate>, int>(emailTemplates, result.Item2);
+		}
+
+		public async Task<int> SetFavoriteEmailTemplateAsync(int idEmailTemplate, bool isFavorite)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			return await _templatesDAL.SetFavoriteEmailTemplateAsync(user.IdAppUser, idEmailTemplate, isFavorite);
+		}
 	}
 }

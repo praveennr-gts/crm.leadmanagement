@@ -26,7 +26,7 @@ BEGIN
 	SELECT REPLACE(SUBSTRING(a.Value, CHARINDEX('a', a.value), LEN(a.value)), 'a-', '')
 		,LEFT(a.value, CHARINDEX('-a-', a.Value) - 1)
 		,a.Value
-	FROM dbo.Split(@IdAgent, '^') a
+	FROM dbo.Split(@IdAgent, ',') a
 	WHERE ISNULL(a.Value, '') <> ''
 
 	SELECT DISTINCT a.IdWebsite
@@ -60,7 +60,7 @@ BEGIN
 				AND ISNULL(a.AgentUrl, '') <> ''
 				THEN 'http://' + a.AgentUrl + adc.AgentUrlAppendValue
 			WHEN ISNULL(ICA.IdWebsite, '') <> ''
-				THEN 'http://' + CONVERT(VARCHAR, VCW.WebsiteUrl) + '/associate/' + CONVERT(VARCHAR, ICA.IdWebsite) + '-a-' + a.IdAgent
+				THEN 'http://' + VCW.WebsiteUrl + '/associate/' + CAST(ICA.IdWebsite AS VARCHAR) + '-a-' + a.IdAgent
 			ELSE ''
 			END
 		,a.AgentProfile

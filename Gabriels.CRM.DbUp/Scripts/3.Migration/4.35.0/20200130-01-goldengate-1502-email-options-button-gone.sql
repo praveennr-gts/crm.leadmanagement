@@ -8,7 +8,7 @@ INSERT INTO RolePermissions (
 	IdRole
 	,IdPermission
 	)
-SELECT RP1.IdRole
+SELECT DISTINCT RP1.IdRole
 	,@IdPermission
 FROM RolePermissions RP1
 INNER JOIN [Permissions] P ON P.[Key] IN (

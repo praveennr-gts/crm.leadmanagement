@@ -42,8 +42,8 @@ BEGIN
 		,ExchangeSyncEnabled = ISNULL(ae.ExchangeSyncEnabled, 0)
 		,FeatureConfiguration = ISNULL(b.Configuration, '')
 		,UserFeatures = ISNULL(af.Features, '')
-		,TemplateHeaderLogo = ISNULL(b.TemplateHeaderLogo, '')
-		,TemplateHeaderLogoDark = Replace(b.TemplateHeaderLogo, '/bright/', '/dark/')
+		,TemplateHeaderLogo = COALESCE(CR.TemplateHeaderLogo, b.TemplateHeaderLogo, '')
+		,TemplateHeaderLogoDark = REPLACE(COALESCE(CR.TemplateHeaderLogo, b.TemplateHeaderLogo, ''), '/bright/', '/dark/')
 		,AuthenticationToken = a.AuthenticationToken
 		,IdWebsite = c.ClientIdWebSite
 		,WebsiteURL = c.WebsiteURL
@@ -74,10 +74,12 @@ BEGIN
 		,LowResolutionLimit = b.LowResolutionLimit
 		,AccountHierarchy = a.AccountHierarchy
 		,WebsiteAccountHierarchy = CWAH.AccountHierarchy
-		,ListingsQueryAccountFilterType  = CASE WHEN a.RecordType<3 THEN 3
-											ELSE ISNULL(cws.ListingsQueryAccountFilterType,3)
-											END
-		,AgentOfficeAccountWebsiteUrl  = c.LocalSiteURL
+		,ListingsQueryAccountFilterType = CASE 
+			WHEN a.RecordType < 3
+				THEN 3
+			ELSE ISNULL(cws.ListingsQueryAccountFilterType, 3)
+			END
+		,AgentOfficeAccountWebsiteUrl = c.LocalSiteURL
 	FROM UserIdentification
 	INNER JOIN dbo.AppUser a WITH (NOLOCK) ON UserIdentification.IdAppUser = a.IdAppUser
 	LEFT JOIN dbo.AppUser_GoogleSync ag WITH (NOLOCK) ON a.IdAppUser = ag.IdAppUser
@@ -90,12 +92,19 @@ BEGIN
 	LEFT JOIN dbo.AppUser_Features af WITH (NOLOCK) ON a.IdAppUser = af.IdAppUser
 	INNER JOIN dbo.Cache_ParentAccounts c WITH (NOLOCK) ON a.IdAccountGroup = c.IdAccountGroup
 		AND a.IdAccount = c.IdAccount
+	LEFT JOIN dbo.Configuration_Region_Feature CR WITH (NOLOCK) ON C.AccountHierarchy LIKE CR.AccountHierarchy + '%'
+		AND ISNULL(CR.TemplateHeaderLogo, '') <> ''
 	LEFT JOIN Cache_Websites_AccountHierarchy CWAH WITH (NOLOCK) ON c.ClientIdWebSite = CWAH.IdWebsite
-	LEFT JOIN dbo.Configuration_WebsitePrimaryAccount cwp WITH (NOLOCK) ON cwp.IdWebsite=c.ClientIdWebSite
-	LEFT JOIN dbo.Configuration_Website_Settings cws WITH (NOLOCK) ON cws.IdWebsite=c.ClientIdWebSite
-	where ((cwp.IdWebsite IS NOT NULL AND b.IdAccount<>0 ) OR cwp.IdWebsite IS NULL)
+	LEFT JOIN dbo.Configuration_WebsitePrimaryAccount cwp WITH (NOLOCK) ON cwp.IdWebsite = c.ClientIdWebSite
+	LEFT JOIN dbo.Configuration_Website_Settings cws WITH (NOLOCK) ON cws.IdWebsite = c.ClientIdWebSite
+	WHERE (
+			(
+				cwp.IdWebsite IS NOT NULL
+				AND b.IdAccount <> 0
+				)
+			OR cwp.IdWebsite IS NULL
+			)
 END
-
 GO
 
 GRANT EXEC

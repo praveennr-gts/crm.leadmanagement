@@ -901,6 +901,7 @@ BEGIN
 							,@IdAgent = @IdAgent
 							,@IdRecord = ''
 							,@Comments = 'AUTO CONTACT CONVERT'
+							,@AddedInUI = 1
 
 						IF ISNULL(@IdAgent, '') <> ''
 							EXEC Usp_crm_appendleadactivity @IdLead = @IdLead
@@ -909,6 +910,7 @@ BEGIN
 								,@IdAgent = @IdAgent
 								,@IdRecord = ''
 								,@Comments = 'Lead Assigned'
+								,@AddedInUI = 1
 					END
 				END
 
@@ -1209,5 +1211,3 @@ GO
 GRANT EXEC
 	ON [dbo].usp_CRM_CreateContact
 	TO [crm]
-
-

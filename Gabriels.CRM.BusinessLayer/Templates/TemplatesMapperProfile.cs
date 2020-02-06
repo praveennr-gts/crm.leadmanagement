@@ -24,6 +24,22 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 			CreateMap<EmailTemplateInfo, EmailTemplate>()
 				.ForMember(dst => dst.DateModified,
 					map => map.ResolveUsing(src => src.DateModified.HasValue ? src.DateModified.ToString() : null));
+
+			CreateMap<ThemeInfo, Theme>()
+				.ForMember(dst => dst.id,
+					map => map.ResolveUsing(src => src.IdTheme))
+				.ForMember(dst => dst.title,
+					map => map.ResolveUsing(src => src.Name))
+				.ForMember(dst => dst.description,
+					map => map.ResolveUsing(src => src.Description))
+				.ForMember(dst => dst.themeGroup,
+					map => map.ResolveUsing(src => src.ThemeGroup))
+				.ForMember(dst => dst.img,
+					map => map.ResolveUsing(src => src.PreviewImageUrl))
+				.ForMember(dst => dst.font,
+					map => map.ResolveUsing(src => src.Font))
+				.ForMember(dst => dst.ThemeFlag,
+					map => map.ResolveUsing(src => src.ThemeFlag));
 		}
 	}
 }
