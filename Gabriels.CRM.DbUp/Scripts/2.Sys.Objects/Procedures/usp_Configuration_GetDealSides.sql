@@ -20,6 +20,7 @@ BEGIN
 
 	SELECT IdDealSide
 		,[Name]
+		,[Description]
 	FROM Configuration_DealSides WITH (NOLOCK)
 	WHERE IdWebsite = @IdWebsite
 END
