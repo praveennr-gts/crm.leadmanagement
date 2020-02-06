@@ -54,14 +54,12 @@ BEGIN
 				OR c.IdRecord LIKE '611-l%'
 				OR c.IdRecord LIKE '612-l%'
 				THEN 'http://www.elliman.com/' + dbo.udf_CRM_GetListing_IdMLS(c.IdRecord)
-			ELSE CASE 
-					WHEN c.IdRecord LIKE '%-%'
-						THEN CASE 
-								WHEN ISNUMERIC(LEFT(c.IdRecord, CHARINDEX('-', c.IdRecord) - 1)) = 1
-									THEN dbo.udf_CRM_GetListingUrl_IdListing(c.IdRecord, 'url')
-								ELSE b.ReferrerUrl
-								END
-					END
+			WHEN ISNULL(b.ReferrerUrl, '') <> ''
+				THEN b.ReferrerUrl
+			WHEN c.IdRecord LIKE '%-%'
+				AND ISNUMERIC(LEFT(c.IdRecord, CHARINDEX('-', c.IdRecord) - 1)) = 1
+				THEN dbo.udf_CRM_GetListingUrl_IdListing(c.IdRecord, 'url')
+			ELSE b.ReferrerUrl
 			END
 	FROM dbo.[Lead] a
 	INNER JOIN dbo.LeadRecordAssociation b ON a.IdLead = b.IdLead
@@ -78,6 +76,7 @@ BEGIN
 		AND g.IdleadrecordAssociation IS NULL
 	ORDER BY b.DateCreated DESC
 END
+
 GO
 
 GRANT EXEC

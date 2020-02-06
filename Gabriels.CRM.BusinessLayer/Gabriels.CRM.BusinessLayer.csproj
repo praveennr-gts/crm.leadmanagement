@@ -279,7 +279,9 @@
     <Compile Include="PropertyWebsite\PropertyWebsiteBL.cs" />
     <Compile Include="PropertyWebsite\PropertyWebsiteMapperProfile.cs" />
     <Compile Include="Saml\IdentityProviderBL.cs" />
+    <Compile Include="Saml\IdentityProviderLoggerBL.cs" />
     <Compile Include="Saml\IIdentityProviderBL.cs" />
+    <Compile Include="Saml\IIdentityProviderLoggerBL.cs" />
     <Compile Include="Security\Decryptor.cs" />
     <Compile Include="Security\Encryptor.cs" />
     <Compile Include="Security\IDecryptor.cs" />

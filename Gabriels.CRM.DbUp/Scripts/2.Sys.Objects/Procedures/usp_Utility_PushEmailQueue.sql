@@ -31,6 +31,7 @@ CREATE PROCEDURE [dbo].[usp_Utility_PushEmailQueue] @IdContact INT
 	,@AccountName VARCHAR(500) = NULL
 	,@IdWebsite INT = NULL
 	,@PublicAccessToken VARCHAR(500) = NULL
+	,@AccountHierarchy NVARCHAR(400)
 AS
 BEGIN
 	-- SET NOCOUNT ON added to prevent extra result sets from
@@ -87,8 +88,8 @@ BEGIN
 						,617
 						)
 					)
-				THEN '<div style="margin:0;padding:0;width:100%!important;line-height:100%!important;font-family:''Helvetica Neue'',Helvetica,Arial,sans-serif;"><table border="0" cellspacing="0" cellpadding="0" align="center" width="453"><tbody><td style="padding:0;"><p align="center" style="text-align:center;width:391px;text-decoration:none;color:#666666"><span style="font-size:7.5pt; font-family:&quot;Arial&quot;,&quot;sans-serif&quot;;">Powered By <a href="https://www.gabriels.net/velocity#email" style="text-decoration:none;" ><span style="color:#AAAAAA;">Velocity</span></a></span></p></td></tr></tbody></table></div><br /><br />'
-			ELSE '<div style="margin:0;padding:0;width:100%!important;line-height:100%!important;font-family:''Helvetica Neue'',Helvetica,Arial,sans-serif;"><table border="0" cellspacing="0" cellpadding="0" align="center" width="453"><tbody><td style="padding:0;"><p align="center" style="text-align:center;width:391px;text-decoration:none;"><span style="font-size:7.5pt; font-family:&quot;Arial&quot;,&quot;sans-serif&quot;; color:#666666">Powered By <a href="https://www.gabriels.net/velocity#email">Velocity</a></span></p></td></tr></tbody></table></div><br /><br />'
+				THEN '<div style="margin:0;padding:0;width:100%!important;line-height:100%!important;font-family:''Helvetica Neue'',Helvetica,Arial,sans-serif;"><table border="0" cellspacing="0" cellpadding="0" align="center" width="100%"><tbody><td style="padding:0;"><p align="center" style="text-align:center;text-decoration:none;color:#666666"><span style="font-size:7.5pt; font-family:"Arial","sans-serif";">Powered By <a href="https://www.gabriels.net/velocity#email" style="text-decoration:none;" ><span style="color:#AAAAAA;">Velocity</span></a></span></p></td></tr></tbody></table></div><br /><br />'
+			ELSE '<div style="margin:0;padding:0;width:100%!important;line-height:100%!important;font-family:''Helvetica Neue'',Helvetica,Arial,sans-serif;"><table border="0" cellspacing="0" cellpadding="0" align="center" width="100%"><tbody><td style="padding:0;"><p align="center" style="text-align:center;text-decoration:none;"><span style="font-size:7.5pt; font-family:"Arial","sans-serif"; color:#666666">Powered By <a href="https://www.gabriels.net/velocity#email">Velocity</a></span></p></td></tr></tbody></table></div><br /><br />'
 			END
 	SET @PoweredBytext = 'Powered By Velocity'
 	-----------------------------------------------------------------------------------------------------------------
@@ -168,24 +169,31 @@ BEGIN
 	IF @IdWebsite = 452
 		SET @ServiceUrl = 'http://subscription.kupersir.com'
 
-	-----------------------------------------------------------------------------------------------------------------
-	--Decker Bullock link to view the mail in the browser
-	IF @IdAccountGroup = 10
-		AND @IdAccount IN (
-			517
-			,4246
-			,83246
-			,948
-			)
-		AND @IdCampaign <> 0
-		OR @IdAccountGroup = 493
+	SELECT @AccountHierarchy = AccountHierarchy
+	FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
+	WHERE IdAccountGroup = @IdAccountGroup
+		AND IdAccount = @IdAccount
+
+	IF @IdCampaign <> 0
 	BEGIN
 		--SELECT @PublicAccessToken=PublicAccessToken FROM dbo.Campaign_MassEmail  WITH(NOLOCK)
 		--							WHERE IdCampaign=@IdCampaign
 		-- Listing Alert Campaign doesn't have its own public access url, need to exclude. --11/04/2016 by Brian
 		IF @PublicAccessToken IS NOT NULL
 		BEGIN
-			SET @Body = '<div style="margin:0;padding:0;width:100%!important;line-height:100%!important;font-family:''Helvetica Neue'',Helvetica,Arial,sans-serif;mso-hide:all;"><table border="0" cellspacing="0" cellpadding="0" align="center" width="453"><tbody><td style="padding:0;"><p align="center" style="text-align:center;width:391px;text-decoration:none;"><span style="font-size:7.5pt; font-family:&quot;Arial&quot;,&quot;sans-serif&quot;; color:#666666">Having difficulty reading this e-mail? <a href="' + @ServiceUrl + '/viewInBrowser?accesstoken=' + @PublicAccessToken + '">View it in your Web Browser</a></span></p></td></tr></tbody></table></div><br /><br />' + @Body
+			IF EXISTS (
+					SELECT TOP 1 1
+					FROM Configuration_LinkToViewMailInBrowser
+					WHERE @AccountHierarchy LIKE AccountHierarchy + '%'
+					)
+				SELECT @Body = REPLACE(REPLACE(HTML, '@ServiceUrl', @ServiceUrl), '@PublicAccessToken', @PublicAccessToken) + @Body
+				FROM Configuration_LinkToViewMailInBrowser
+				WHERE @AccountHierarchy LIKE AccountHierarchy + '%'
+			ELSE
+				SELECT @Body = REPLACE(REPLACE(HTML, '@ServiceUrl', @ServiceUrl), '@PublicAccessToken', @PublicAccessToken) + @Body
+				FROM Configuration_LinkToViewMailInBrowser
+				WHERE AccountHierarchy = '0'
+
 			SET @BodyText = 'Having difficulty reading this e-mail? ' + @ServiceUrl + '/viewInBrowser?accesstoken=' + @PublicAccessToken + 'View it in your Web Browser' + @BodyText
 		END
 	END

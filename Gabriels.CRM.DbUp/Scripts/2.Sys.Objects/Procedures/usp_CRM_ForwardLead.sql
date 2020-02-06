@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_CRM_ForwardLead') IS NOT NULL
 	DROP PROCEDURE usp_CRM_ForwardLead
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_ForwardLead]
+CREATE PROCEDURE [dbo].[usp_CRM_ForwardLead] 
 	@IdLead INT,
 	@Email VARCHAR(100),
 	@AuthenticationToken VARCHAR(100)
@@ -21,13 +21,19 @@ BEGIN
 			@CCAddress VARCHAR(4000) = 'praveen@gabriels.net,ragul@gabriels.net,ramkumar@gabriels.net,vinoth@gabriels.net',
 			@Subject VARCHAR(200) = 'Referral Lead',
 			@IdAgent VARCHAR(100),
-			@IdWebsite INT = 0 
+			@IdWebsite INT = 0 ,
+			@IdSMTP INT = 100
 	
 	SELECT
 		@IdAgent = CASE WHEN RecordType = 2 THEN IdRecord ELSE NULL END
 		,@IdWebsite = CP.IdWebsite
 	FROM dbo.AppUser A WITH(NOLOCK) INNER JOIN Cache_ParentAccounts CP WITH(NOLOCK) ON A.IdAccountGroup = CP.IdAccountGroup AND A.IdAccount = CP.IdAccount
 	WHERE A.AuthenticationToken = @AuthenticationToken 
+
+	Select @FromAddress=FromAddress,
+	@IdSMTP=IdSMTP
+	From Configuration_ClientNotificationFromAddress
+	Where IdWebsite=@IdWebsite
 
 	IF NOT EXISTS(SELECT TOP 1 1 FROM Configuration_ContactStatus WHERE IdWebsite = @IdWebsite)
 	SET @IdWebsite = 0
@@ -87,25 +93,25 @@ BEGIN
 				
 		SELECT @Body = Body FROM EmailTemplate WHERE IdEmailTemplate = 4649
 				
-			SELECT @Body= REPLACE(@Body,'{{TemplateHeaderLogo}}',TemplateHeaderLogo1) FROM #TEMP
+			SELECT @Body= REPLACE(@Body,'{{TemplateHeaderLogo}}',ISNULL(TemplateHeaderLogo1,'')) FROM #TEMP
 				
-				SELECT @Body = REPLACE(@Body,'[AgentName]',AgentName) FROM #TEMP
+				SELECT @Body = REPLACE(@Body,'[AgentName]',ISNULL(AgentName,'')) FROM #TEMP
 				
-					SELECT  @Body = REPLACE(@Body,'[BrokerName]',WebsiteName) FROM #TEMP
+					SELECT  @Body = REPLACE(@Body,'[BrokerName]',ISNULL(WebsiteName,'')) FROM #TEMP
 				
-						SELECT @Body  = REPLACE(@Body,'{{LEADTYPE}}',LeadType) FROM #TEMP
+						SELECT @Body  = REPLACE(@Body,'{{LEADTYPE}}',ISNULL(LeadType,'')) FROM #TEMP
 				
-							SELECT  @Body  = REPLACE(@Body,'{{ContactName}}',ContactName) FROM #TEMP
+							SELECT  @Body  = REPLACE(@Body,'{{ContactName}}',ISNULL(ContactName,'')) FROM #TEMP
 				
-								SELECT @Body  = REPLACE(@Body,'{{ContactEmail}}',ContactEmail) FROM #TEMP
+								SELECT @Body  = REPLACE(@Body,'{{ContactEmail}}',ISNULL(ContactEmail,'')) FROM #TEMP
 				
-									SELECT @Body  = REPLACE(@Body,'{{ContactPhone}}',ContactPhone) FROM #TEMP
+									SELECT @Body  = REPLACE(@Body,'{{ContactPhone}}',ISNULL(ContactPhone,'')) FROM #TEMP
 				
-										SELECT @Body  = REPLACE(@Body,'{{DateCreated}}',ContactDateCreated) FROM #TEMP
+										SELECT @Body  = REPLACE(@Body,'{{DateCreated}}',ISNULL(ContactDateCreated,'')) FROM #TEMP
 				
 											SELECT @Body  =REPLACE(REPLACE(@Body,'{{{SeoURL}}}',ISNULL(PropertyLink,'')),'{{Title}}',ISNULL(Title,'')) FROM #TEMP
 				
-												SELECT @Body  = REPLACE(@Body,'{{{Message}}}',Comments) FROM #TEMP
+												SELECT @Body  = REPLACE(@Body,'{{{Message}}}',ISNULL(Comments,'')) FROM #TEMP
 				
 													SELECT @Body = REPLACE(@Body,'{{#ContactListings}}','')
 				
@@ -123,7 +129,7 @@ BEGIN
 		)
 		VALUES
 		(
-			@FromAddress, '', @ToAddress, '', @CCAddress, @Subject, @Body, '', '', GETDATE(), 100
+			@FromAddress, '', @ToAddress, '', @CCAddress, @Subject, @Body, '', '', GETDATE(), @IdSMTP
 		)
 		END			
 			

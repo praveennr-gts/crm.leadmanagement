@@ -8,12 +8,28 @@ IF OBJECT_ID('usp_Utility_GetAgentContactInfo') IS NOT NULL
 	DROP PROCEDURE usp_Utility_GetAgentContactInfo
 GO
 
-CREATE PROCEDURE [dbo].[usp_Utility_GetAgentContactInfo] @AccountHierarchy VARCHAR(200)
-	,@IdAgent VARCHAR(50)
+CREATE PROCEDURE [dbo].[usp_Utility_GetAgentContactInfo] @IdAgent VARCHAR(500)
 AS
 BEGIN
+	DECLARE @IdClientAgents TABLE (
+		Id INT IDENTITY(1, 1)
+		,IdAgent VARCHAR(300)
+		,IdWebsite INT
+		,IdAgentClient VARCHAR(300)
+		)
 
-	SELECT a.IdWebsite
+	INSERT INTO @IdClientAgents (
+		IdAgent
+		,IdWebsite
+		,IdAgentClient
+		)
+	SELECT REPLACE(SUBSTRING(a.Value, CHARINDEX('a', a.value), LEN(a.value)), 'a-', '')
+		,LEFT(a.value, CHARINDEX('-a-', a.Value) - 1)
+		,a.Value
+	FROM dbo.Split(@IdAgent, ',') a
+	WHERE ISNULL(a.Value, '') <> ''
+
+	SELECT DISTINCT a.IdWebsite
 		,AgentPhoto = ISNULL(API.ProfileImageUrl, a.AgentPhoto)
 		,AgentName = ISNULL(a.AgentNameFirst, '') + ' ' + ISNULL(a.AgentNameLast, '')
 		,AgentEmail = CASE 
@@ -43,8 +59,8 @@ BEGIN
 			WHEN ISNULL(adc.AgentUrlAppendValue, '') <> ''
 				AND ISNULL(a.AgentUrl, '') <> ''
 				THEN 'http://' + a.AgentUrl + adc.AgentUrlAppendValue
-			WHEN ISNULL(w.WebsiteUrl, '') <> ''
-				THEN 'http://' + CONVERT(VARCHAR, w.WebsiteUrl) + '/associate/' + CONVERT(VARCHAR, a.IdWebsite) + '-a-' + a.IdAgent
+			WHEN ISNULL(ICA.IdWebsite, '') <> ''
+				THEN 'http://' + VCW.WebsiteUrl + '/associate/' + CAST(ICA.IdWebsite AS VARCHAR) + '-a-' + a.IdAgent
 			ELSE ''
 			END
 		,a.AgentProfile
@@ -60,10 +76,9 @@ BEGIN
 		,TwitterUrl = ISNULL(c.TwitterUrl, b.TwitterUrl)
 		,InstagramUrl = ISNULL(c.InstagramUrl, b.InstagramUrl)
 		,LinkedInUrl = ISNULL(c.LinkedInUrl, b.LinkedInUrl)
-		,a.IdAgent
+		,ICA.IdAgentClient AS IdAgent
 		,YoutubeUrl = c.YoutubeUrl
-		,AgentAddress = REPLACE(REPLACE(REPLACE(ISNULL(c.AccountAddress1 + ' ', '') + ISNULL(c.AccountAddress2 + ' ', '') + dbo.udf_InitCap(ISNULL(c.AccountAddressCity + ', ', '')) + COALESCE(Us.Abbreviation + ' ', ISNULL(c.AccountAddressState + ' ', ' ')) + ISNULL(c.AccountAddressZip, ''),
-							', ,', ','), ',.', '.'), '  ', ' ')
+		,AgentAddress = REPLACE(REPLACE(REPLACE(ISNULL(c.AccountAddress1 + ' ', '') + ISNULL(c.AccountAddress2 + ' ', '') + dbo.udf_InitCap(ISNULL(c.AccountAddressCity + ', ', '')) + COALESCE(Us.Abbreviation + ' ', ISNULL(c.AccountAddressState + ' ', ' ')) + ISNULL(c.AccountAddressZip, ''), ', ,', ','), ',.', '.'), '  ', ' ')
 		,AgentNameFirst = a.AgentNameFirst
 		,AgentNameLast = a.AgentNameLast
 		,BrokerAddress2 = c.AccountAddress2
@@ -73,6 +88,7 @@ BEGIN
 		,BrokerEmail = c.PrimaryContactEmail
 		,AgentDecodeSpokenLanguages = ISNULL(c.AgentDecodeSpokenLanguages, '')
 		,MobileAppCode = ISNULL(AD.MobileAppCode, '')
+		,AgentOfficeAccountWebsiteUrl = ISNULL(d.LocalSiteURL,'')
 	FROM dbo.Cache_Agent a WITH (NOLOCK)
 	LEFT JOIN AppUser b WITH (NOLOCK) ON a.IdAccount = b.IdAccount
 		AND a.IdAccountGroup = b.IdAccountGroup
@@ -85,15 +101,11 @@ BEGIN
 	INNER JOIN dbo.Cache_ParentAccounts d WITH (NOLOCK) ON a.IdAccount = d.IdAccount
 		AND a.IdAccountGroup = d.IdAccountGroup
 	LEFT JOIN [dbo].AgentDesignation AD WITH (NOLOCK) ON a.IdAgent = AD.IdAgent
-	LEFT JOIN vw_CMS_WebsiteURLsPerId w WITH (NOLOCK) ON a.IdWebsite = w.IdWebsite AND w.IsDefault = 1
-	WHERE a.AccountHierarchy = @AccountHierarchy
-		AND a.IdAgent IN (
-			SELECT a.Value
-			FROM dbo.Split(@IdAgent, ',') a
-			WHERE ISNULL(a.Value, '') <> ''
-			)
+	INNER JOIN @IdClientAgents ICA ON a.IdAgent = ICA.IdAgent
+		AND a.IdWebsite = ICA.IdWebsite
+	LEFT JOIN dbo.vw_CMS_WebsiteURLsPerId VCW ON VCW.IdWebsite = ICA.IdWebsite
+		AND VCW.IsDefault = 1
 END
-
 GO
 
 GRANT EXEC

@@ -127,6 +127,7 @@
     <Compile Include="ListingSearchFilters\IListingSearchFiltersDAL.cs" />
     <Compile Include="MassEmail\IMassEmailDAL.cs" />
     <Compile Include="PropertyWebsite\IPropertyWebsiteDAL.cs" />
+    <Compile Include="Saml\IIdentityProviderLoggerDAL.cs" />
     <Compile Include="Teams\ITeamsDAL.cs" />
     <Compile Include="Templates\ITemplatesDAL.cs" />
     <Compile Include="Instrumentation\IQueryStatsMessageProvider.cs" />

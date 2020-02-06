@@ -472,6 +472,7 @@ BEGIN
 			,PrimaryContactEmail = NULLIF(c.PrimaryContactEmail, '')
 			,PrimaryContactPhone1 = ISNULL(c.PrimaryContactPhone1, ISNULL(bm.BrokerPhonePrimary, ''))
 			,PrimaryContactPhone2 = NULLIF(c.PrimaryContactPhone2, '')
+			,LocalSiteURL = ISNULL(bm.LocalSiteURL,'')
 		FROM dbo.Cache_ParentAccounts_Process a WITH (NOLOCK)
 		LEFT JOIN dbo.vw_Admin_Accounts b WITH (NOLOCK) ON a.IdAccountGroup = b.IdAccountGroup
 			AND a.IdAccount = b.IdAccount
@@ -516,6 +517,7 @@ BEGIN
 			,PrimaryContactPhone1
 			,PrimaryContactPhone2
 			,WebsiteName
+			,LocalSiteURL
 			)
 		SELECT TOP 9 IdAccountGroup
 			,0
@@ -535,6 +537,7 @@ BEGIN
 			,PrimaryContactPhone1
 			,PrimaryContactPhone2
 			,WebsiteName
+			,LocalSiteURL
 		FROM Cache_ParentAccounts_Process WITH (NOLOCK)
 		WHERE IdAccountGroup IN (
 				SELECT IdAccountGroup
@@ -739,6 +742,7 @@ BEGIN
 				,PrimaryContactPhone2
 				,WebsiteName
 				,OfficeName
+				,LocalSiteURL
 			FROM Cache_ParentAccounts
 			
 			EXCEPT
@@ -757,6 +761,7 @@ BEGIN
 				,PrimaryContactPhone2
 				,WebsiteName
 				,OfficeName
+				,LocalSiteURL
 			FROM Cache_ParentAccounts_Process
 			) T
 
@@ -776,6 +781,7 @@ BEGIN
 			,C.WebsiteName = CP.WebsiteName
 			,C.OfficeName = CP.OfficeName
 			,C.ClientIdWebSite = CP.IdWebsite
+			,C.LocalSiteURL = CP.LocalSiteURL
 		FROM Cache_ParentAccounts C
 		INNER JOIN @Delta_Table D ON C.IdWebsite = D.IdWebsite
 			AND C.IdAccountGroup = D.IdAccountGroup

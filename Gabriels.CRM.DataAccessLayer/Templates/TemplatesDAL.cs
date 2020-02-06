@@ -132,5 +132,30 @@ namespace Gabriels.CRM.DataAccessLayer.Templates
 			var templates = Slapper.AutoMapper.MapDynamic<EmailTemplateInfo>(result.Item1);
 			return new Tuple<IEnumerable<EmailTemplateInfo>, int>(templates, result.Item2.FirstOrDefault());
 		}
+
+		public async Task<IEnumerable<ThemeInfo>> GetThemesAsync(int idAppUserContext, string section)
+		{
+			return await QueryAsync<ThemeInfo>("usp_CRM_GetTemplateStudioTheme", new { IdAppUserContext = idAppUserContext, Section =section });
+		}
+
+		public async Task<Tuple<IEnumerable<EmailTemplateInfo>, int>> GetFavoriteTemplatesAsync(int idAppUserContext, string searchTerm, int recordsFrom, int recordsTo)
+		{
+			var result = await QueryMultipleAsync<dynamic, int>("usp_CRM_GetFavoriteTemplates", new
+			{
+				IdAppUserContext = idAppUserContext,
+				SearchTerm = searchTerm,
+				RecordsFrom = recordsFrom + 1,
+				RecordsTo = recordsTo
+			});
+
+			var templates = Slapper.AutoMapper.MapDynamic<EmailTemplateInfo>(result.Item1);
+			return new Tuple<IEnumerable<EmailTemplateInfo>, int>(templates, result.Item2.FirstOrDefault());
+		}
+
+		public async Task<int> SetFavoriteEmailTemplateAsync(int idAppUser, int idEmailTemplate, bool isFavorite)
+		{
+			return await ExecuteAsync("usp_CRM_SetFavoriteEmailTemplate", new { IdAppUser = idAppUser, IdEmailTemplate = idEmailTemplate, IsFavorite = isFavorite });
+
+		}
 	}
 }
