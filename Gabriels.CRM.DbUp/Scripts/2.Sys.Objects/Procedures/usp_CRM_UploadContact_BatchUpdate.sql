@@ -265,6 +265,19 @@ BEGIN
 				OR ISNULL(C.MobilePhone, '') <> ''
 				)
 
+		UPDATE #Contacts
+		SET MobilePhone = ''
+		WHERE ISNULL(MobilePhone, '') <> ''
+			AND PrimaryPhone = MobilePhone
+
+		UPDATE #Contacts
+		SET WorkPhone = ''
+		WHERE ISNULL(WorkPhone, '') <> ''
+			AND (
+				PrimaryPhone = WorkPhone
+				OR MobilePhone = WorkPhone
+				)
+
 		INSERT INTO ContactPhones (
 			IdContact
 			,IdPhoneType
