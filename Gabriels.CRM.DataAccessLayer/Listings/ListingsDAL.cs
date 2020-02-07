@@ -182,11 +182,15 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 			if (listingsQueryType == ListingsQueryType.UseAccountHierarchyAndIdClient || listingsQueryType == ListingsQueryType.UseIdClient)
 				_listingSearchFilterProvider.GetIdClientFilter(idClient);
 
-			if (filters.ContainsKey("existbrokerid") && bool.TryParse(filters["existbrokerid"].ToString(), out var existBrokerId))
-				queryContainer = queryContainer && _listingSearchFilterProvider.GetExistBrokerIdFilter(existBrokerId);
+			if (filters.ContainsKey("onlycompanylistings") && bool.TryParse(filters["onlycompanylistings"].ToString(), out var onlyCompanyListings) && onlyCompanyListings)
+				queryContainer = queryContainer && (_listingSearchFilterProvider.GetDataSourceTypeFilter("Broker Listings") ||
+													_listingSearchFilterProvider.GetExistBrokerIdFilter(true) || 
+													_listingSearchFilterProvider.GetExistAgentIdFilter(true));
 
-			if (filters.ContainsKey("existagentid") && bool.TryParse(filters["existagentid"].ToString(), out var existAgentId))
-				queryContainer = queryContainer && _listingSearchFilterProvider.GetExistAgentIdFilter(existAgentId);
+			if (filters.ContainsKey("onlymlslistings") && bool.TryParse(filters["onlymlslistings"].ToString(), out var onlyMlsListings) && onlyMlsListings)
+				queryContainer = queryContainer && _listingSearchFilterProvider.GetDataSourceTypeFilter("Local MLS Listings") &&
+													_listingSearchFilterProvider.GetExistBrokerIdFilter(false) &&
+													_listingSearchFilterProvider.GetExistAgentIdFilter(false);
 
 			if (filters.ContainsKey("channel"))
 			{

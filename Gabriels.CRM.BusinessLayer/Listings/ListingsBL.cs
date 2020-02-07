@@ -344,26 +344,14 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 			if (showCompanyListingsOnly)
 			{
-				filters.Remove("datasourcetype");
-				filters.Add("datasourcetype", "Broker Listings");
-
-				filters.Remove("existbrokerid");
-				filters.Add("existbrokerid", true);
-
-				filters.Remove("existagentid");
-				filters.Add("existagentid", true);
+				filters.Remove("onlycompanylistings");
+				filters.Add("onlycompanylistings", true);
 			}
 
 			if (filterType == ListingFilterType.MlsListings)
 			{
-				filters.Remove("datasourcetype");
-				filters.Add("datasourcetype", "Local MLS Listings");
-
-				filters.Remove("existbrokerid");
-				filters.Add("existbrokerid", false);
-
-				filters.Remove("existagentid");
-				filters.Add("existagentid", false);
+				filters.Remove("onlymlslistings");
+				filters.Add("onlymlslistings", true);
 			}
 
 			var idAgent = filterType == ListingFilterType.AgentListings || filterType == ListingFilterType.AgentSoldListings
@@ -411,7 +399,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 		public async Task<Tuple<IEnumerable<ListingES>, int>> GeRecordsByIdsAsync(string accountHierarchy, string[] ids, string[] fields = null, ElasticSearchType elasticSearchType = ElasticSearchType.Listings)
 		{
-			var listingESInfoList = await _listingsDAL.GetRecordsByIdsAsync(accountHierarchy, ids, fields: fields, elasticSearchType: elasticSearchType);
+			var listingESInfoList = await _listingsDAL.GetRecordsByIdsAsync(accountHierarchy, ids, fields, elasticSearchType);
 
 			var listingESList = new List<ListingES>();
 			if (listingESInfoList != null && listingESInfoList.Item2 > 0)

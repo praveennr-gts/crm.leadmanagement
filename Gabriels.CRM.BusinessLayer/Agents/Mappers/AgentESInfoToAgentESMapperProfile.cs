@@ -69,7 +69,7 @@ namespace Gabriels.CRM.BusinessLayer.Agents.Mappers
 				.ForMember(dst => dst.FacebookUrl,
 					map => map.ResolveUsing(src =>
 					{
-						if (src.Meta != null && src.Meta.SocialMedia != null && src.Meta.SocialMedia.Items != null)
+						if (src.Meta != null && src.Meta.SocialMedia != null && src.Meta.SocialMedia.Items != null && src.Meta.SocialMedia.Items.Any())
 						{
 							var item = src.Meta.SocialMedia.Items.First(sm => sm.Name.Equals("facebook", StringComparison.InvariantCultureIgnoreCase));
 							if (item != null)
@@ -82,7 +82,7 @@ namespace Gabriels.CRM.BusinessLayer.Agents.Mappers
 				.ForMember(dst => dst.InstagramUrl,
 					map => map.ResolveUsing(src =>
 					{
-						if (src.Meta != null && src.Meta.SocialMedia != null && src.Meta.SocialMedia.Items != null)
+						if (src.Meta != null && src.Meta.SocialMedia != null && src.Meta.SocialMedia.Items != null && src.Meta.SocialMedia.Items.Any())
 						{
 							var item = src.Meta.SocialMedia.Items.First(sm => sm.Name.Equals("instagram", StringComparison.InvariantCultureIgnoreCase));
 							if (item != null)
@@ -94,7 +94,7 @@ namespace Gabriels.CRM.BusinessLayer.Agents.Mappers
 				.ForMember(dst => dst.LinkedInUrl,
 					map => map.ResolveUsing(src =>
 					{
-						if (src.Meta != null && src.Meta.SocialMedia != null && src.Meta.SocialMedia.Items != null)
+						if (src.Meta != null && src.Meta.SocialMedia != null && src.Meta.SocialMedia.Items != null && src.Meta.SocialMedia.Items.Any())
 						{
 							var item = src.Meta.SocialMedia.Items.First(sm => sm.Name.Equals("linkedin", StringComparison.InvariantCultureIgnoreCase));
 							if (item != null)
@@ -120,7 +120,7 @@ namespace Gabriels.CRM.BusinessLayer.Agents.Mappers
 				.ForMember(dst => dst.TwitterUrl,
 					map => map.ResolveUsing(src =>
 					{
-						if (src.Meta != null && src.Meta.SocialMedia != null && src.Meta.SocialMedia.Items != null)
+						if (src.Meta != null && src.Meta.SocialMedia != null && src.Meta.SocialMedia.Items != null && src.Meta.SocialMedia.Items.Any())
 						{
 							var item = src.Meta.SocialMedia.Items.First(sm => sm.Name.Equals("twitter", StringComparison.InvariantCultureIgnoreCase));
 							if (item != null)
