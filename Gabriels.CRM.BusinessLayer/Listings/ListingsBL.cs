@@ -314,51 +314,73 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			string accountHierarchy = user.WebsiteAccountHierarchy;
-			bool showOnlyBrokersListings = false;
-			bool filterByIdAgent = true;
-			if (filterType == ListingFilterType.AgentListings)
+			string accountHierarchy;
+			bool showCompanyListingsOnly;
+
+			switch (filterType)
 			{
-				accountHierarchy = user.AccountHierarchy;
-				showOnlyBrokersListings = (user.RecordType != RecordType.Agent);
-			}
-			else if (filterType == ListingFilterType.CompanyListings)
-			{
-				filterByIdAgent = false;
-				showOnlyBrokersListings = true;
-			}
-			else if (filterType == ListingFilterType.AgentSoldListings)
-			{
-				accountHierarchy = user.AccountHierarchy;
-				showOnlyBrokersListings = (user.RecordType != RecordType.Agent);
-				filters.Remove("channel");
-				filters.Add("channel", MetaTypeValue.Sold + "," + MetaTypeValue.Rented);
-			}
-			else
-			{
-				filterByIdAgent = false;
+				case ListingFilterType.AgentListings:
+					accountHierarchy = user.AccountHierarchy;
+					showCompanyListingsOnly = (user.RecordType != RecordType.Agent);
+					break;
+				case ListingFilterType.CompanyListings:
+					accountHierarchy = user.WebsiteAccountHierarchy;
+					showCompanyListingsOnly = true;
+					break;
+				case ListingFilterType.AgentSoldListings:
+					accountHierarchy = user.AccountHierarchy;
+					showCompanyListingsOnly = (user.RecordType != RecordType.Agent);
+					filters.Remove("channel");
+					filters.Add("channel", MetaTypeValue.Sold + "," + MetaTypeValue.Rented);
+					break;
+				case ListingFilterType.MlsListings:
+				case ListingFilterType.All:
+					accountHierarchy = user.WebsiteAccountHierarchy;
+					showCompanyListingsOnly = false;
+					break;
+				default:
+					throw new ArgumentOutOfRangeException(nameof(filterType), filterType, null);
 			}
 
-			if (showOnlyBrokersListings)
+			if (showCompanyListingsOnly)
 			{
-				filters.Add("idbrokerpartial", user.Website.ClientIdWebsite + "-b");
+				filters.Remove("datasourcetype");
+				filters.Add("datasourcetype", "Broker Listings");
+
+				filters.Remove("existbrokerid");
+				filters.Add("existbrokerid", true);
+
+				filters.Remove("existagentid");
+				filters.Add("existagentid", true);
 			}
+
+			if (filterType == ListingFilterType.MlsListings)
+			{
+				filters.Remove("datasourcetype");
+				filters.Add("datasourcetype", "Local MLS Listings");
+
+				filters.Remove("existbrokerid");
+				filters.Add("existbrokerid", false);
+
+				filters.Remove("existagentid");
+				filters.Add("existagentid", false);
+			}
+
+			var idAgent = filterType == ListingFilterType.AgentListings || filterType == ListingFilterType.AgentSoldListings
+					? user.IdAgent
+					: null;
 
 			if (filters.ContainsKey("agent"))
 			{
-				var idAgent = filters["agent"] != null ? filters["agent"].ToString() : null;
-				if (!string.IsNullOrEmpty(idAgent))
-				{
-					if (!idAgent.Contains("-a-"))
-					{
-						filters.Remove("agent");
-						filters.Add("agent", string.Format("{0}-a-{1}", user.Website.ClientIdWebsite, idAgent));
-					}
-				}
+				idAgent = filters["agent"] != null ? filters["agent"].ToString() : null;
+				if (!string.IsNullOrEmpty(idAgent) && !idAgent.Contains("-a-"))
+					idAgent = $"{user.Website.ClientIdWebsite}-a-{idAgent}";
 			}
-			else if (filterByIdAgent)
+
+			if (!string.IsNullOrEmpty(idAgent))
 			{
-				filters.Add("agent", user.IdAgent);
+				filters.Remove("agent");
+				filters.Add("agent", idAgent);
 			}
 
 			var maxRecords = 500;

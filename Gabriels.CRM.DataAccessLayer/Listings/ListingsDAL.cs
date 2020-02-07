@@ -182,14 +182,11 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 			if (listingsQueryType == ListingsQueryType.UseAccountHierarchyAndIdClient || listingsQueryType == ListingsQueryType.UseIdClient)
 				_listingSearchFilterProvider.GetIdClientFilter(idClient);
 
-			if (filters.ContainsKey("idbrokerpartial"))
-			{
-				var idBrokerPartial = filters["idbrokerpartial"] != null ? filters["idbrokerpartial"].ToString() : null;
-				if (!string.IsNullOrEmpty(idBrokerPartial))
-				{
-					queryContainer = queryContainer && _listingSearchFilterProvider.GetShowOnlyBrokersFilter(idBrokerPartial);
-				}
-			}
+			if (filters.ContainsKey("existbrokerid") && bool.TryParse(filters["existbrokerid"].ToString(), out var existBrokerId))
+				queryContainer = queryContainer && _listingSearchFilterProvider.GetExistBrokerIdFilter(existBrokerId);
+
+			if (filters.ContainsKey("existagentid") && bool.TryParse(filters["existagentid"].ToString(), out var existAgentId))
+				queryContainer = queryContainer && _listingSearchFilterProvider.GetExistAgentIdFilter(existAgentId);
 
 			if (filters.ContainsKey("channel"))
 			{

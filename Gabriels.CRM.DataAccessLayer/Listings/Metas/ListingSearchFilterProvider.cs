@@ -44,14 +44,20 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Metas
 			return new QueryContainerDescriptor<ListingESInfo>().Terms(term => term.Field(field => field.Agents.Select(a => a.Id)).Terms(idAgent));
 		}
 
-		public QueryContainer GetShowOnlyBrokersFilter(string idBrokerPartial)
+		public QueryContainer GetExistBrokerIdFilter(bool existBrokerId)
 		{
-			if (string.IsNullOrEmpty(idBrokerPartial))
-			{
-				return null;
-			}
+			if (!existBrokerId)
+				return new QueryContainerDescriptor<ListingESInfo>().Bool(b => b.MustNot(query => query.Exists(exists => exists.Field(field => field.Broker.Id))));
+			
+			return new QueryContainerDescriptor<ListingESInfo>().Exists(exists => exists.Field(field => field.Broker.Id));
+		}
 
-			return new QueryContainerDescriptor<ListingESInfo>().Wildcard(field => field.Broker.Id, $"{idBrokerPartial}*");
+		public QueryContainer GetExistAgentIdFilter(bool existAgentId)
+		{
+			if (!existAgentId)
+				return new QueryContainerDescriptor<ListingESInfo>().Bool(b => b.MustNot(query => query.Exists(exists => exists.Field(field => field.Agents.Select(a => a.Id)))));
+
+			return new QueryContainerDescriptor<ListingESInfo>().Exists(exists => exists.Field(field => field.Agents.Select(a => a.Id)));
 		}
 
 		public QueryContainer GetChannelsFilter(string[] channels)
