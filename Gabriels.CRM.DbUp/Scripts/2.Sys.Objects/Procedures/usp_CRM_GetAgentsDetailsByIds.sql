@@ -95,8 +95,7 @@ BEGIN
 		,LinkedInUrl = b.LinkedInUrl
 		,InstagramUrl = b.InstagramUrl
 		,IdAppUser = ISNULL(b.IdAppUser, 0)
-		,AgentOfficeAccountWebsiteUrl = ISNULL(d.LocalSiteURL,'')
-		,AgentOfficeAccountWebsiteUrlDomain = ISNULL(d.LocalSiteURL,'')
+		,AgentOfficeAccountWebsiteUrl = ISNULL(d.LocalSiteURL,'')		
 	FROM dbo.Cache_Agent_ContactInfo a WITH (NOLOCK)
 	INNER JOIN dbo.Cache_ParentAccounts d WITH (NOLOCK) ON a.IdAccount = d.IdAccount
 		AND a.IdAccountGroup = d.IdAccountGroup
