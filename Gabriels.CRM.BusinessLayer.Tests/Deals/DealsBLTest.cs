@@ -44,13 +44,13 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Deals
 		}
 
 		[Test]
-		public async Task Test_GetDealSidesStatusesAsync()
+		public async Task Test_GetDealSidesSync()
 		{
 			//Arrange
 			var dealsDal = new Mock<IDealsDAL>();
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 
-			dealsDal.Setup(dal => dal.GetDealSidesStatusesAsync(It.IsAny<int>()))
+			dealsDal.Setup(dal => dal.GetDealSidesAsync(It.IsAny<int>()))
 				.Returns(Task.FromResult(Enumerable.Empty<DealSideInfo>()));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser
 			{
@@ -60,20 +60,20 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Deals
 			var dealsBL = new DealsBL(dealsDal.Object, applicationUserProvider.Object);
 
 			//Act
-			var result = await dealsBL.GetDealSidesStatusesAsync();
+			var result = await dealsBL.GetDealSidesAsync();
 
 			//Assert
 			Assert.IsNotNull(result);
 		}
 
 		[Test]
-		public void Test_ExceptionThrownWhileGettingDealSidesStatuses()
+		public void Test_ExceptionThrownWhileGettingDealSides()
 		{
 			//Arrange
 			var dealsDal = new Mock<IDealsDAL>();
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 
-			dealsDal.Setup(dal => dal.GetDealSidesStatusesAsync(It.IsAny<int>())).Throws<Exception>();
+			dealsDal.Setup(dal => dal.GetDealSidesAsync(It.IsAny<int>())).Throws<Exception>();
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser
 			{
 				Website = new Website { IdWebsite = 0 }
@@ -82,7 +82,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Deals
 			var dealsBL = new DealsBL(dealsDal.Object, applicationUserProvider.Object);
 
 			//Act
-			AsyncTestDelegate result = async () => await dealsBL.GetDealSidesStatusesAsync();
+			AsyncTestDelegate result = async () => await dealsBL.GetDealSidesAsync();
 
 			//Assert
 			Assert.ThrowsAsync<Exception>(result);

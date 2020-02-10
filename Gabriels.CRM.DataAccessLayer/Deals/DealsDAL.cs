@@ -34,7 +34,7 @@ namespace Gabriels.CRM.DataAccessLayer.Deals
 			return Slapper.AutoMapper.MapDynamic<DealTypeInfo>(result);
 		}
 		
-		public async Task<IEnumerable<DealSideInfo>> GetDealSidesStatusesAsync(int idWebsite)
+		public async Task<IEnumerable<DealSideInfo>> GetDealSidesAsync(int idWebsite)
 		{
 			var result = await QueryAsync<dynamic>("usp_Configuration_GetDealSides", new { IdWebsite = idWebsite });
 

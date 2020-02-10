@@ -13,7 +13,7 @@ namespace Gabriels.CRM.BusinessLayer.Deals
 	{
 		Task<IEnumerable<DealType>> GetDealTypesStatusesAsync();
 
-		Task<IEnumerable<DealSide>> GetDealSidesStatusesAsync();
+		Task<IEnumerable<DealSide>> GetDealSidesAsync();
 
 		Task<Deal> GetDealByIdDealAsync(int idDeal);
 
