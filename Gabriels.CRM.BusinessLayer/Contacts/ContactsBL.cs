@@ -693,7 +693,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var filters = EndecaUtility.GetWebsiteFilters(user.Website.IdWebsite, user.WebsiteAccountHierarchy, (int)user.ListingsQueryAccountFilterType,  user.IdAccount, user.IdAccountGroup);
+			var filters = EndecaUtility.GetWebsiteFilters(user.Website.ClientIdWebsite, user.WebsiteAccountHierarchy, (int)user.ListingsQueryAccountFilterType,  user.IdAccount, user.IdAccountGroup);
 
 			var refinements = new List<long>();
 
