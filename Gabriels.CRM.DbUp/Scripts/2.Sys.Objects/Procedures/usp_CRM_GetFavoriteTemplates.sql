@@ -41,6 +41,7 @@ BEGIN
 		,AllowUpdate CHAR(1)
 		,useTemplateStudio CHAR(1)
 		,ShareType TINYINT
+		,IsFavorite BIT
 		,RowNumber INT
 		)
 
@@ -93,6 +94,7 @@ BEGIN
 					THEN 1
 				ELSE 2
 				END AS 'ShareType'
+				,1 AS 'IsFavorite'
 			,ROW_NUMBER() OVER (
 				ORDER BY DateModified DESC
 				) RowNumber
@@ -159,6 +161,7 @@ BEGIN
 		,AllowUpdate
 		,useTemplateStudio
 		,ShareType
+		,IsFavorite
 		,RowNumber
 	FROM @Templates
 	WHERE RowNumber BETWEEN @RecordsFrom
