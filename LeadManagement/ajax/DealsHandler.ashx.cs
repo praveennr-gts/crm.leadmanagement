@@ -216,7 +216,7 @@ namespace LeadManagement.ajax
 						ActionParameters.GetDoubleOrNull("ContractPrice"),
 						startDate,
 						closingDate,
-						ActionParameters.GetIntOrNull("IdDealSide "),
+						ActionParameters.GetIntOrNull("IdDealSide"),
 						ActionParameters.GetString("IdAgentBuy"),
 						ActionParameters.GetString("IdAgentList"),
 						ActionParameters.GetDoubleOrNull("CommissionBuy"),
