@@ -7,7 +7,7 @@ IF NOT EXISTS (
 BEGIN
 	CREATE TABLE Configuration_WidgestsStats(
 		IdWebsite INT
-		,[Configuration] VARCHAR(500)
+		,[Configuration] VARCHAR(MAX)
 		,DateCreated DATETIME
 		,DateUpdated DATETIME
 		)
@@ -31,5 +31,3 @@ BEGIN
 		,GETDATE()
 		,GETDATE()
 END
-
-
