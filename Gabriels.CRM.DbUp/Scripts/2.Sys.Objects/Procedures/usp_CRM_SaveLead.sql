@@ -1,4 +1,3 @@
-
 SET ANSI_NULLS ON
 GO
 
@@ -443,15 +442,26 @@ BEGIN
 		END
 
 		IF EXISTS (
-				SELECT TOP 1 1
-				FROM Configuration_StopLeadIncoming WITH (NOLOCK)
-				WHERE IdWebsite = @IdWebsite
-				)
-		BEGIN
-			COMMIT TRANSACTION
+					SELECT TOP 1 1
+					FROM Configuration_StopLeadIncoming WITH (NOLOCK)
+					WHERE (
+								(
+									IdAccountGroup = @IdAccountgroup
+									AND IdAccount = @PrimaryAccount
+									)
+								OR IdWebsite = @IdWebsite
+								)
+						AND (
+							FromIdWebsite = @Idwebsite
+							OR AllLeads = 1
+							OR IdLeadType = @IdLeadType
+								)
+					)
+				BEGIN
+					COMMIT TRANSACTION
 
-			RETURN
-		END
+					RETURN
+				END
 
 		-- https://workflow.gabriels.net/browse/CLM-1775
 		IF @Channel = 'Rentals'
@@ -1804,5 +1814,4 @@ GO
 GRANT EXEC
 	ON [dbo].usp_CRM_SaveLead
 	TO [crm]
-
 
