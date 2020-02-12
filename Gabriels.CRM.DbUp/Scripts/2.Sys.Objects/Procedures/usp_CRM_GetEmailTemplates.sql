@@ -142,6 +142,8 @@ BEGIN
 			AND b.RowNo = 1
 		LEFT JOIN Cache_ParentAccounts CP ON a.IdAccountGroup = CP.IdAccountGroup
 			AND a.IdAccount = CP.IdAccount
+		LEFT JOIN Configuration_CorpRegionWebsiteMapping CCRM ON CCRM.CorpIdWebsite=CP.IdWebSite 
+		AND CCRM.RegionIdWebsite=@IdWebsite
 		WHERE (
 				(
 					(
@@ -181,6 +183,8 @@ BEGIN
 				)
 			AND (
 				CP.ClientIdWebSite = @IdWebsite
+				OR
+				CCRM.RegionIdWebsite IS NOT NULL
 				OR (
 					CP.ClientIdWebSite IS NULL
 					AND a.IdAccountGroup = 0
@@ -238,6 +242,8 @@ BEGIN
 			AND b.RowNo = 1
 		LEFT JOIN dbo.Cache_ParentAccounts CP WITH (NOLOCK) ON a.IdAccount = CP.IdAccount
 			AND a.IdAccountGroup = CP.IdAccountGroup
+		LEFT JOIN Configuration_CorpRegionWebsiteMapping CCRM ON CCRM.CorpIdWebsite=CP.IdWebSite 
+		AND CCRM.RegionIdWebsite=@IdWebsite
 		WHERE (
 				(
 					(
@@ -292,6 +298,7 @@ BEGIN
 				)
 			AND (
 				CP.ClientIdWebSite = @IdWebsite
+				OR CCRM.RegionIdWebsite IS NOT NULL
 				OR (
 					CP.ClientIdWebSite IS NULL
 					AND a.IdAccountGroup = 0
@@ -349,6 +356,9 @@ BEGIN
 			AND b.RowNo = 1
 		LEFT JOIN Cache_ParentAccounts CP ON a.IdAccountGroup = CP.IdAccountGroup
 			AND a.IdAccount = CP.IdAccount
+		LEFT JOIN Configuration_CorpRegionWebsiteMapping CCRM ON CCRM.CorpIdWebsite=CP.IdWebSite 
+		AND CCRM.RegionIdWebsite=@IdWebsite
+
 		WHERE (
 				(
 					(
@@ -361,6 +371,7 @@ BEGIN
 						a.IdAccount = @IdAccount
 						OR a.IdAccount = 0
 						OR a.AccountHierarchy LIKE @AccountHierarchy + '%'
+						OR @AccountHierarchy LIKE a.AccountHierarchy + '%'
 						OR (
 							a.IdAccount = 0
 							AND IsShared = 1
@@ -388,6 +399,7 @@ BEGIN
 				)
 			AND (
 				CP.ClientIdWebSite = @IdWebsite
+				OR CCRM.RegionIdWebsite IS NOT NULL
 				OR (
 					CP.ClientIdWebSite IS NULL
 					AND a.IdAccountGroup = 0
