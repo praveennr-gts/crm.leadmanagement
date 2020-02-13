@@ -31,7 +31,7 @@ BEGIN
 
 	SELECT b.IdContact
 		,ISNULL(c.Firstname,'')+' '+ISNULL(c.LastName,'') as Name
-		,c.Email
+		,ce.Email
 		,cp.Phone
 		,CASE 
 			WHEN ci.ValidationStatus = 1
