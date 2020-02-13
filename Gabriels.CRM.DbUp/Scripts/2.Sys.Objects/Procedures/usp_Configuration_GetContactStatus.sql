@@ -60,7 +60,7 @@ BEGIN
 		END
 		ELSE IF EXISTS (
 				SELECT TOP 1 1
-				FROM Configuration_ContactStatus_Roles
+				FROM Configuration_ContactStatus_Role
 				WHERE IdRole = @IdRole
 				)
 		BEGIN
@@ -68,7 +68,7 @@ BEGIN
 				,CL.[Name]
 				,CL.[Key] AS 'Key'
 			FROM dbo.Configuration_ContactStatus CL WITH (NOLOCK)
-			INNER JOIN dbo.Configuration_ContactStatus_Roles CCR WITH (NOLOCK) ON CL.IdContactStatus = CCR.IdContactStatus
+			INNER JOIN dbo.Configuration_ContactStatus_Role CCR WITH (NOLOCK) ON CL.IdContactStatus = CCR.IdContactStatus
 			WHERE IdWebsite = @IdWebsite
 				AND CCR.IdRole = @IdRole
 			ORDER BY [Name]
