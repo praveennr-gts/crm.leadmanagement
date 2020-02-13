@@ -41,6 +41,7 @@ BEGIN
 		,[Last Login] DATETIME
 		,[Login Count] INT
 		,IdAppUser INT
+		,[OfficeLocation] NVARCHAR(4000)
 		)
 
 	--------------------------------------------------------
@@ -61,6 +62,7 @@ BEGIN
 		,[Last Login]
 		,[Login Count]
 		,IdAppUser
+		,[OfficeLocation]
 		)
 	SELECT [Name] = CASE 
 			WHEN ISNULL(x.FirstName, '') <> ''
@@ -72,9 +74,12 @@ BEGIN
 		,[Last Login] = NULL
 		,[Login Count] = 0
 		,IdAppUser = x.IdAppUser
+		,[OfficeLocation] = ISNULL(CL.AccountAddress1 + ISNULL(', ' + CL.AccountAddressCity, ''), CP.AccountName)
 	FROM dbo.AppUser x WITH (NOLOCK)
 	INNER JOIN Cache_ParentAccounts cp WITH (NOLOCK) ON x.IdAccountGroup = cp.IdAccountGroup
 		AND x.IdAccount = cp.IdAccount
+	LEFT JOIN Cache_Accounts_LocationInfo CL WITH (NOLOCK) ON CP.IdAccountGroup = CL.IdAccountGroup
+		AND CP.IdAccount = CL.IdAccount
 	LEFT JOIN Configuration_WebsitePrimaryAccount cwp WITH (NOLOCK) ON cp.ClientIdWebSite = cwp.IdWebsite
 	WHERE (
 			cp.ClientIdWebSite = @IdWebsite
@@ -112,6 +117,7 @@ BEGIN
 	--------------------------------------------------------
 	SELECT [Name]
 		,[Email / User]
+		,[OfficeLocation] [Office Location]
 		,[Last Login] = CONVERT(VARCHAR, [Last Login])
 		,[Login Count]
 	FROM #Users
