@@ -32,7 +32,7 @@ BEGIN
 	FROM dbo.AppUser_Contexts WITH (NOLOCK)
 	WHERE IdAppUserContext = @IdAppUserContext
 
-	SELECT @IdWebsite = IdWebsite
+	SELECT @IdWebsite = ClientIdWebsite
 		,@AccountHierarchy = AccountHierarchy
 	FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
@@ -71,9 +71,17 @@ BEGIN
 		AND R.RoleName IN (
 			'City Realty Manager'
 			,'City Realty Consultant'
+			,'Assistant Administrator NYC'
+			,'Default Agent NYC'
 			)
-		AND R.IdWebsite = 526
-		AND P.[Key] IN ('view-city-realty-folder')
+		AND R.IdWebsite IN (
+			526
+			,170
+			)
+		AND P.[Key] IN (
+			'view-city-realty-folder'
+			,'view-cire-nyc-folder'
+			)
 
 	-- All Default Fallback
 	SELECT FP.IdFile
@@ -92,7 +100,6 @@ BEGIN
 		,Permissions_Category = P.Category
 		,AllowDelete = CASE 
 			WHEN FP.IdAgent = ISNULL(@IdAgent, FP.IdAgent)
-				AND FP.AccountHierarchy LIKE @AccountHierarchy + '%'
 				THEN 1
 			ELSE 0
 			END
