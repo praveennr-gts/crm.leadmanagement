@@ -14,52 +14,58 @@ GO
 IF EXISTS (
 		SELECT *
 		FROM sys.indexes
-		WHERE name = 'IX_Contact_IdAccountGroup_Active'
+		WHERE name = 'IDX_Contact_IdAccountIdAccountGroupActive'
 			AND object_id = OBJECT_ID('dbo.Contact')
 		)
 BEGIN
-	CREATE INDEX IX_Contact_IdAccountGroup_Active ON Contact (
-		IdAccountGroup
-		,Active
-		,IdContact
-		,IdContactGroup
-		,IdAgent
-		,IdAccount
-		,Email
-		,Phone
-		,DateCreated
-		,SubscribedToEmails
-		,ContactFlag
-		,FirstName
-		,LastName
+	CREATE NONCLUSTERED INDEX [IDX_Contact_IdAccountIdAccountGroupActive] ON [dbo].[Contact] (
+		[IdAccount] ASC
+		,[IdAccountGroup] ASC
+		,[Active] ASC
+		) INCLUDE (
+		[IdContact]
+		,[IdContactGroup]
+		,[IdAgent]
+		,[Email]
+		,[Phone]
+		,[ExtraInfo]
+		,[DateCreated]
+		,[SubscribedToEmails]
+		,[FirstName]
+		,[LastName]
+		,[Title]
+		,[IdParentContact]
 		)
-		WITH (DROP_EXISTING = ON)
+		WITH (DROP_EXISTING = ON) ON [PRIMARY]
 END
 GO
 
 IF EXISTS (
 		SELECT *
 		FROM sys.indexes
-		WHERE name = 'IDX_Contact_IdAccountIdAccountGroupActive'
+		WHERE name = 'IDX_Contact_IdParentAccountActive'
 			AND object_id = OBJECT_ID('dbo.Contact')
 		)
 BEGIN
-	CREATE INDEX IDX_Contact_IdAccountIdAccountGroupActive ON Contact (
-		IdAccount
-		,IdAccountGroup
-		,Active
-		,IdContact
-		,IdParentContact
-		,IdContactGroup
-		,IdAgent
-		,Email
-		,Phone
-		,DateCreated
-		,SubscribedToEmails
-		,FirstName
-		,LastName
+	CREATE NONCLUSTERED INDEX [IDX_Contact_IdParentAccountActive] ON [dbo].[Contact] (
+		[IdParentContact] ASC
+		,[Active] ASC
+		) INCLUDE (
+		[IdContact]
+		,[IdContactGroup]
+		,[IdAgent]
+		,[Email]
+		,[Phone]
+		,[ExtraInfo]
+		,[DateCreated]
+		,[SubscribedToEmails]
+		,[FirstName]
+		,[LastName]
+		,[Title]
+		,[IdAccountGroup]
+		,[IdAccount]
 		)
-		WITH (DROP_EXISTING = ON)
+		WITH (DROP_EXISTING = ON) ON [PRIMARY]
 END
 GO
 
@@ -70,21 +76,22 @@ IF EXISTS (
 			AND object_id = OBJECT_ID('dbo.Contact')
 		)
 BEGIN
-	CREATE INDEX IDX_Contacts_IdAccount_IdAccountGroup_Active ON Contact (
-		IdAccount
-		,IdAccountGroup
-		,Active
-		,IdContact
-		,IdContactGroup
-		,IdAgent
-		,Email
-		,Phone
-		,DateCreated
-		,IdParentContact
-		,FirstName
-		,LastName
+	CREATE NONCLUSTERED INDEX [IDX_Contacts_IdAccount_IdAccountGroup_Active] ON [dbo].[Contact] (
+		[IdAccount] ASC
+		,[IdAccountGroup] ASC
+		,[Active] ASC
+		) INCLUDE (
+		[IdContact]
+		,[IdContactGroup]
+		,[IdAgent]
+		,[Email]
+		,[Phone]
+		,[DateCreated]
+		,[IdParentContact]
+		,[FirstName]
+		,[LastName]
 		)
-		WITH (DROP_EXISTING = ON)
+		WITH (DROP_EXISTING = ON) ON [PRIMARY]
 END
 GO
 
@@ -95,20 +102,21 @@ IF EXISTS (
 			AND object_id = OBJECT_ID('dbo.Contact')
 		)
 BEGIN
-	CREATE INDEX IDX_Contact_IdAccountGroup_Active_MultipleInclusion ON Contact (
-		IdAccountGroup
-		,Active
-		,IdContact
-		,IdContactGroup
-		,IdAgent
-		,IdAccount
-		,DateCreated
-		,SubscribedToEmails
-		,IdCompany
-		,FirstName
-		,LastName
+	CREATE NONCLUSTERED INDEX [IDX_Contact_IdAccountGroup_Active_MultipleInclusion] ON [dbo].[Contact] (
+		[IdAccountGroup] ASC
+		,[Active] ASC
+		) INCLUDE (
+		[IdContact]
+		,[IdContactGroup]
+		,[IdAgent]
+		,[IdAccount]
+		,[DateCreated]
+		,[SubscribedToEmails]
+		,[IdCompany]
+		,[FirstName]
+		,[LastName]
 		)
-		WITH (DROP_EXISTING = ON)
+		WITH (DROP_EXISTING = ON) ON [PRIMARY]
 END
 GO
 
