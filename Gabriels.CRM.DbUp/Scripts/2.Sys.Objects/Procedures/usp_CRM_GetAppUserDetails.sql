@@ -74,11 +74,7 @@ BEGIN
 		,LowResolutionLimit = b.LowResolutionLimit
 		,AccountHierarchy = a.AccountHierarchy
 		,WebsiteAccountHierarchy = CWAH.AccountHierarchy
-		,ListingsQueryAccountFilterType = CASE 
-			WHEN a.RecordType < 3
-				THEN 3
-			ELSE ISNULL(cws.ListingsQueryAccountFilterType, 3)
-			END
+		,ListingsQueryAccountFilterType = ISNULL(cws.ListingsQueryAccountFilterType, 3)
 		,AgentOfficeAccountWebsiteUrl = c.LocalSiteURL
 	FROM UserIdentification
 	INNER JOIN dbo.AppUser a WITH (NOLOCK) ON UserIdentification.IdAppUser = a.IdAppUser
