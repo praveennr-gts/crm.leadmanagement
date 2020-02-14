@@ -28,7 +28,7 @@ BEGIN
 
 		SELECT @CreatorAppUserContext = IdAppUserContext
 		FROM dbo.AppUser_Contexts WITH (NOLOCK)
-		WHERE IdAppUser = @CreatorIdAppUser
+		WHERE IdAppUser = @CreatorIdAppUser	
 
 		IF dbo.[udf_IsUserAuthorizedByContext](@CreatorAppUserContext, 'send-eblast-behalf-multiple-agents') = 1
 			OR dbo.[udf_IsUserAuthorizedByContext](@CreatorAppUserContext, 'send-eblast-behalf-single-agent') = 1
@@ -180,11 +180,7 @@ BEGIN
 		,@AccountPrimaryContactEmail = ISNULL(a.PrimaryContactEmail, 'crm@gabriels.net')
 		,@AccountPrimaryContactPhone = ISNULL(ISNULL(a.PrimaryContactPhone1, a.PrimaryContactPhone2), '')
 		,@AccountLogo = COALESCE(b.BrokerPhoto, a.AccountLogo, '')
-		,@ListingsQueryAccountFilterType = CASE 
-			WHEN @RecordType < 3
-				THEN 3
-			ELSE ISNULL(cws.ListingsQueryAccountFilterType, 3)
-			END
+		,@ListingsQueryAccountFilterType = ISNULL(cws.ListingsQueryAccountFilterType, 3)
 		,@AgentOfficeAccountWebsiteUrl = a.LocalSiteURL
 	FROM dbo.Cache_ParentAccounts a WITH (NOLOCK)
 	LEFT JOIN dbo.Configuration_Feature b WITH (NOLOCK) ON a.IdAccountGroup = b.IdAccountGroup
