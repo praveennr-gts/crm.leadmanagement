@@ -904,7 +904,7 @@ BEGIN
 					FROM dbo.Configuration_LeadRouting WITH (NOLOCK)
 					WHERE IdAccountgroup = @IdWebsite
 						AND RoutingAgentList = '484-500046'
-					)
+					) AND @ContactIdAgent <> '484-500046'
 			BEGIN
 				SET @ContactIdAgent = CASE 
 						WHEN @IdLeadType IN (
@@ -1814,4 +1814,3 @@ GO
 GRANT EXEC
 	ON [dbo].usp_CRM_SaveLead
 	TO [crm]
-
