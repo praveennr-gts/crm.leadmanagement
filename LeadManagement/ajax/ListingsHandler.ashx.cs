@@ -1,19 +1,41 @@
-﻿using System;
+﻿using Gabriels.CRM.BusinessLayer.ComingSoonPropertyWebsite;
+using Gabriels.CRM.BusinessLayer.Contacts;
+using Gabriels.CRM.BusinessLayer.Entities.Common;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.BusinessLayer.Entities.Listings;
+using Gabriels.CRM.BusinessLayer.Listings;
+using Gabriels.CRM.BusinessLayer.PropertyWebsite;
+using Gabriels.CRM.Common.Authorization;
+using Gabriels.CRM.Common.Logging;
+using Gabriels.CRM.LeadManagement;
+using LeadManagement.Utilities;
+using Newtonsoft.Json;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using System.Threading.Tasks;
-using Gabriels.CRM.BusinessLayer.Entities.Common;
-using Gabriels.CRM.BusinessLayer.Listings;
-using Gabriels.CRM.Common.Authorization;
-using Gabriels.CRM.LeadManagement;
-using System.Web;
 using System.Net;
+using System.Threading.Tasks;
+using System.Web;
+using System.Web.SessionState;
+using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
+using ContactType = Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType;
+using Listing = Gabriels.CRM.LeadManagement.Listing;
 
 namespace LeadManagement.ajax
 {
-	public class ListingsHandler : AjaxHandler
+	public class ListingsHandler : AjaxHandler, IReadOnlySessionState
 	{
+		internal const string ViewMyListings = "ViewMyListings";
+		internal const string ViewCompanyListings = "ViewCompanyListings";
+		internal const string ViewSoldListings = "ViewSoldListings";
+		internal const string GetListingByMlsId = "GetListingByMLSId";
+		internal const string AddShowing = "AddShowing";
+		internal const string AddPocketListing = "AddPocketListing";
+		internal const string UpdatePocketListing = "UpdatePocketListing";
+		internal const string GetPropertyWebsite = "GetPropertyWebsite";
+		internal const string EnhanceListing = "EnhanceListing";
+
 		private const string GetListingExpenseCategories = "GetListingExpenseCategories";
 		private const string AddRemoveListingForCrossMarketing = "AddRemoveListingForCrossMarketing";
 		private const string CheckIfCrossMarketingIsAvailableForListing = "CheckIfCrossMarketingIsAvailableForListing";
@@ -24,204 +46,1709 @@ namespace LeadManagement.ajax
 		private const string AddRemoveListingForDailyQuickLook = "AddRemoveListingForDailyQuickLook";
 		private const string GetListingsDailyQuickLookConfig = "GetListingsDailyQuickLookConfig";
 		private const string GetDailyQuickLookListingsByRegion = "GetDailyQuickLookListingsByRegion";
-		private const string GetlistingImpressionsReportData = "GetlistingImpressionsReportData";
+		private const string GetListingImpressionsReportData = "GetlistingImpressionsReportData";
 		private const string GetRegionalCorporateAddress = "GetRegionalCorporateAddress";
-
+		private const string ViewAll = "ViewAll";
+		private const string PocketListingDetail = "PocketListingDetail";
+		private const string UpdateListingNote = "UpdateListingNote";
+		private const string DeleteListingNote = "DeleteListingNote";
+		private const string GetListingNotes = "GetListingNotes";
+		private const string AddListingNote = "AddListingNote";
+		private const string DeleteListingExpense = "DeleteListingExpense";
+		private const string AddListingExpense = "AddListingExpense";
+		private const string GetListingExpense = "GetListingExpense";
+		private const string GetListingCalendarEvents = "GetListingCalendarEvents";
+		private const string GetSearchFilters = "GetSearchFilters";
+		private const string GetInstructions = "GetInstructions";
+		private const string GetShowings = "GetShowings";
+		private const string GetAllShowings = "GetAllShowings";
+		private const string UpdateInstructions = "UpdateInstructions";
+		private const string UpdateShowing = "UpdateShowing";
+		private const string DeleteShowing = "DeleteShowing";
+		private const string DeletePocketListing = "DeletePocketListing";
+		private const string RequestMarketingPackage = "RequestMarketingPackage";
+		private const string GetListingMarketingRequest = "GetListingMarketingRequest";
+		private const string GetShowingAgents = "GetShowingAgents";
+		private const string MatchActiveListing = "MatchActiveListing";
+		private const string Deactivate = "Deactivate";
+		private const string GetMatchedActiveListings = "GetMatchedActiveListings";
+		private const string GetComingSoonPropertyWebsite = "GetComingSoonPropertyWebsite";
+		private const string CreateComingSoonPropertyWebsiteRequest = "CreateComingSoonPropertyWebsiteRequest";
+		private const string CreatePropertyWebsite = "CreatePropertyWebsite";
+		private const string GetPropertyWebsiteThemes = "GetPropertyWebsiteThemes";
+		private const string AppendRecordLookup = "AppendRecordLookup";
+		private const string UpdatePropertyWebsiteSettings = "UpdatePropertyWebsiteSettings";
+		private const string GetListingRawDataById = "GetListingRawDataById";
+		private const string GetMarketPulseData = "GetMarketPulseData";
+		private const string ViewContractSignedListings = "ViewContractSignedListings";
+		private const string ViewTemporaryOffMarketListings = "ViewTemporaryOffMarketListings";
+		private const string ViewMlsListings = "ViewMlsListings";		
 
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
 		public IListingsBL ListingsBL { get; set; }
 
+		public IContactsBL ContactsBL { get; set; }
+		public IPropertyWebsiteBL PropertyWebsiteBL { get; set; }
+		public IComingSoonPropertyWebsiteBL ComingSoonPropertyWebsiteBL { get; set; }
+
 		public override async Task<ProcessActionResult> GetActionResult(string action)
 		{
+			var currentUser = AuthenticationManager.CurrentUser;
+
+			ProcessActionResult result;
+			var status = false;
+
 			switch (action)
 			{
 				case GetListingExpenseCategories:
+				{
+					var idWebsite = ApplicationUserProvider.GetApplicationUser().Website.IdWebsite;
+					var listingExpenseCategories = await ListingsBL.GetListingExpenseCategoriesByIdWebsiteAsync(
+						idWebsite);
+					return new ProcessActionResult
 					{
-						var idWebsite = ApplicationUserProvider.GetApplicationUser().Website.IdWebsite;
-						var result = await ListingsBL.GetListingExpenseCategoriesByIdWebsiteAsync(idWebsite);
+						Status = true, Data = new {result = listingExpenseCategories}
+					};
+				}
+
+				#region Daily QuickLook
+
+				case AddRemoveListingForDailyQuickLook:
+				{
+					var idListing = ActionParameters.GetString("idListing");
+					var listingForDailyQuickLookAsync =
+						await ListingsBL.AddRemoveListingForDailyQuickLookAsync(idListing);
+					return new ProcessActionResult
+					{
+						Status = listingForDailyQuickLookAsync > 0,
+						Message = listingForDailyQuickLookAsync > 0 ? "Success" : "Error"
+					};
+				}
+
+				case GetListingsDailyQuickLookConfig:
+				{
+					var idListings = (List<string>) LeadManagementHelper.Deserialize(
+						ActionParameters.GetString("idListings"), typeof(List<string>));
+					var listings = await ListingsBL.GetListingsDailyQuickLookConfigAsync(idListings);
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new {listings}
+					};
+				}
+
+				case GetDailyQuickLookListingsByRegion:
+				{
+					var region = ActionParameters.GetString("region");
+					region = string.IsNullOrEmpty(region) ? null : region;
+					var listings = await ListingsBL.GetDailyQuickLookListingsByRegionAsync(region);
+					return new ProcessActionResult
+					{
+						Status = true, Data = new {listings}
+					};
+				}
+
+				#endregion
+
+				#region Cross Marketing
+
+				case AddRemoveListingForCrossMarketing:
+				{
+					var sharedIdAppUsers = (ArrayList) ActionParameters.GetObject("idAppUsers");
+					List<IntValue> idAppUsers;
+					try
+					{
+						idAppUsers = sharedIdAppUsers.Cast<int>().Select(
+							value => new IntValue {Value = value}).ToList();
+					}
+					catch (Exception)
+					{
+						return new ProcessActionResult
+						{
+							Status = false, Message = "Invalid 'idAppUsers' parameter."
+						};
+					}
+
+					var idListing = ActionParameters.GetString("idListing");
+					var renderData = new Dictionary<string, object>
+					{
+						{
+							"forCrossMarketingListing", true
+						},
+						{
+							"listingUrl",
+							$"http://{HttpContext.Current.Request.Headers[HttpRequestHeader.Host.ToString()]}/listingdetail/{idListing}"
+						}
+					};
+					var notificationData = LeadManagementHelper.Serialize(renderData);
+					var listingForCrossMarketingAsync = await ListingsBL.AddRemoveListingForCrossMarketingAsync(
+						idListing, ActionParameters.GetBool("isSharedGlobally"), idAppUsers, notificationData);
+
+					return new ProcessActionResult
+					{
+						Status = listingForCrossMarketingAsync > 0,
+						Message = listingForCrossMarketingAsync > 0 ? "Success" : "Error"
+					};
+				}
+
+				case GetListingForCrossMarketing:
+				{
+					var idListing = ActionParameters.GetString("idListing");
+					var listingForCrossMarketing = await ListingsBL.GetListingForCrossMarketingAsync(idListing);
+					return new ProcessActionResult
+					{
+						Status = true, Message = "Success", Data = new {listingForCrossMarketing}
+					};
+				}
+
+				case CheckIfCrossMarketingIsAvailableForListing:
+				{
+					var isAvailableForListingAsync = await ListingsBL.CheckIfCrossMarketingIsAvailableForListingAsync(
+						ActionParameters.GetString("idListing"));
+					return new ProcessActionResult
+					{
+						Status = true, Data = new {result = isAvailableForListingAsync}
+					};
+				}
+
+				case CheckIfCrossMarketingListingIsShared:
+				{
+					var isSharedAsync = await ListingsBL.CheckIfCrossMarketingListingIsSharedAsync(
+						ActionParameters.GetString("idListing"));
+					return new ProcessActionResult
+					{
+						Status = true, Data = new {result = isSharedAsync}
+					};
+				}
+
+				case GetCrossMarketingListings:
+				{
+					var eneRecords = await ListingsBL.GetCrossMarketingListingsAsync();
+					var listings = eneRecords.Select(rec => new Listing(rec)).ToList();
+					return new ProcessActionResult
+					{
+						Status = true,
+						Message = "Success",
+						Data = new {listings, totalListingCount = listings.Count}
+					};
+				}
+
+				case UpdateCrossMarketingEBlastDate:
+				{
+					var blastDateAsync = await ListingsBL.UpdateCrossMarketingEBlastDateAsync(
+						ActionParameters.GetString("idListing"), ActionParameters.GetDateTimeOrNull("date"));
+					return new ProcessActionResult
+					{
+						Status = blastDateAsync > 0, Message = blastDateAsync > 0 ? "Success" : "Error"
+					};
+				}
+
+				#endregion
+
+				case GetListingImpressionsReportData:
+				{
+					var listingImpressions = await ListingsBL.GetlistingImpressionsReportDataAsync(
+						ActionParameters.GetString("idListing"),
+						ActionParameters.GetInt("mode"),
+						ActionParameters.GetDateTimeOrNull("startDate"),
+						ActionParameters.GetDateTimeOrNull("endDate"));
+
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new {listingImpressionsReportData = listingImpressions}
+					};
+				}
+
+				case GetRegionalCorporateAddress:
+				{
+					var regionalCorporateAddress = await ListingsBL.GetRegionalCorporateAddressAsync();
+
+					return new ProcessActionResult
+					{
+						Status = true, Data = new {regionalCorporateAddress}
+					};
+				}
+
+				//ajax/listings.aspx?action=ToCSV&filters=location=&pricemin=0&pricemax=500000&keyword=&beds=2&baths=3&channel=119604&openhouse=&datasourcetype=119212
+				//The list of agents for filtered listings - if listings are to be downloaded as CSV then we will need more spec. page action definitions
+
+				#region FilteredAgents and FilteredAgentsToCSV
+
+				//case "FilteredAgentsToCSV":
+				//case "FilteredAgents":
+				//	{
+				//		List<CSVAgentInfo> agents = currentUser.GetFitleredAgents(ActionParameters.GetString("agentfilter"));
+				//		if (Action == PageAction.FilteredAgents)
+				//		{
+				//			result = new ProcessActionResult { Status = true, Data = new { filteredAgents = agents } };
+				//			returnValue = LeadManagementHelper.Serialize(result);
+				//		}
+				//		else
+				//		{
+				//			returnValue = LeadManagementHelper.ToCsv<CSVAgentInfo>(",", agents,
+				//								   new List<string> { "AdvertiserName",
+				//				"AgentName",
+				//				"AgentEmail1",
+				//				"AgentPhone1",
+				//				"AgentPhone2"
+				//			});
+				//		}
+
+				//		break;
+				//	}
+
+				#endregion
+
+				case ViewAll:
+				{
+					var type = ActionParameters.GetInt("type");
+					var listings = new List<Listing>();
+					result = new ProcessActionResult();
+					try
+					{
+						long totalListingCount;
+						KeyValuePair<long, List<Listing>> listingWithCount;
+						switch (type)
+						{
+							//active listing
+							case 1:
+							{
+								if (!AuthorizationManager.UserHasPermissions(new[] {PermissionKey.ViewListings}))
+								{
+									throw new AuthorizationException();
+								}
+
+								listingWithCount = ListingController.GetFilteredListings(ActionParameters);
+								listings = listingWithCount.Value;
+								totalListingCount = listingWithCount.Key;
+								//reset comments long - we don't need them on frontend 
+								foreach (var listing in listings)
+								{
+									listing.CommentsLong = string.Empty;
+								}
+
+								if (ActionParameters.GetInt("count") > 0)
+								{
+									listings = listings.Take(ActionParameters.GetInt("count")).ToList();
+								}
+
+								result.Status = true;
+								result.Data = new
+								{
+									totalListingCount,
+									listings = listings.ToArray()
+
+								};
+								break;
+							}
+
+							//expired listings
+							case 2:
+							{
+								if (!AuthorizationManager.UserHasPermissions(new[]
+									{PermissionKey.ViewExpiredListing}))
+								{
+									throw new AuthorizationException();
+								}
+
+								var addressDisplay = ActionParameters.GetString("addressDisplay");
+								var loadedDaysAgo = 0;
+								var showExclusive = ActionParameters.Exists("showExclusive") &&
+													ActionParameters.GetBool("showExclusive");
+								if (ActionParameters.Exists("loadedDaysAgo") &&
+									ActionParameters.GetInt("loadedDaysAgo") >= 0)
+								{
+									loadedDaysAgo = ActionParameters.GetInt("loadedDaysAgo");
+								}
+
+								if (string.IsNullOrEmpty(addressDisplay) &&
+									!FeatureConfiguration.IsFeatureEnabled("enableExpiredListingsOnLoad"))
+								{
+									result.Status = true;
+									result.Data = new
+									{
+										totalListingCount = 0,
+										listings = new List<Listing>().ToArray()
+
+									};
+								}
+								else
+								{
+									listingWithCount = ListingController.GetExpiredListings(
+										addressDisplay, showExclusive, loadedDaysAgo);
+									listings = listingWithCount.Value;
+									totalListingCount = listingWithCount.Key;
+									if (ActionParameters.GetInt("count") > 0)
+									{
+										listings = listings.Take(ActionParameters.GetInt("count")).ToList();
+									}
+
+									result.Status = true;
+									result.Data = new
+									{
+										totalListingCount,
+										listings = listings.ToArray()
+
+									};
+								}
+
+								break;
+							}
+
+							//pocket listings
+							case 3:
+							{
+								if (!AuthorizationManager.UserHasPermissions(
+									new[] {PermissionKey.ViewPocketListing}))
+								{
+									throw new AuthorizationException();
+								}
+
+								var pocketListings =
+									(List<PocketListing>) await ListingsBL.GetPocketListingsAsync();
+								if (pocketListings != null)
+								{
+									totalListingCount = pocketListings.Count;
+									if (ActionParameters.GetInt("count") > 0)
+									{
+										pocketListings = pocketListings.Take(ActionParameters.GetInt("count"))
+											.ToList();
+									}
+
+									result.Status = true;
+									result.Data = new
+									{
+										totalListingCount,
+										listings = pocketListings.ToArray()
+									};
+								}
+								else
+								{
+									result.Status = false;
+									result.Data = new
+									{
+										totalListingCount = 0,
+										listings = new List<PocketListing>().ToArray()
+									};
+								}
+
+								break;
+							}
+
+							case 4:
+							{
+								if (!AuthorizationManager.UserHasPermissions(new[]
+									{PermissionKey.ViewOfflineListing}))
+								{
+									throw new AuthorizationException();
+								}
+
+								var offlineListingsResult = ListingController.GetFilteredListings(
+									ActionParameters, pipelineType: PipelineType.OfflineListings);
+								totalListingCount = offlineListingsResult.Key;
+								listings = offlineListingsResult.Value;
+								if (ActionParameters.GetInt("count") > 0)
+								{
+									listings = listings.Take(ActionParameters.GetInt("count")).ToList();
+								}
+
+								result.Status = true;
+								result.Data = new
+								{
+									totalListingCount,
+									listings = listings.ToArray()
+								};
+								break;
+							}
+
+							default:
+							{
+								result.Status = true;
+								result.Data = new
+								{
+									totalListingCount = 0,
+									listings = listings.ToArray()
+								};
+								break;
+							}
+						}
+					}
+					catch (Exception ex)
+					{
+						result.Status = false;
+						result.Data = new
+						{
+							totalListingCount = 0,
+							listings = new List<Listing>()
+						};
+						ExceptionLogger.LogException(new CRMException(
+							$"Listing:ViewAll {LeadManagementHelper.Serialize(ActionParameters)}", ex));
+					}
+
+					return result;
+				}
+
+				case ViewMyListings:
+				{
+					var type = ActionParameters.GetInt("type");
+					var myListings = new List<Listing>();
+					long totalListingCount = 0;
+
+					try
+					{
+						if (type == 1) //active listing
+						{
+							if (!AuthorizationManager.UserHasPermissions(new[] {PermissionKey.ViewMylisting}))
+							{
+								throw new AuthorizationException();
+							}
+
+							var listingWithCount = ListingController.GetFilteredListings(
+								ActionParameters, ListingFilterType.AgentListings);
+							myListings = listingWithCount.Value;
+							totalListingCount = listingWithCount.Key;
+							//reset comments long - we don't need them on frontend 
+
+							foreach (var listing in myListings)
+							{
+								listing.CommentsLong = string.Empty;
+							}
+						}
+						else if (type == 4)
+						{
+							if (!AuthorizationManager.UserHasPermissions(new[]
+								{PermissionKey.ViewDbOfflineListing}))
+							{
+								throw new AuthorizationException();
+							}
+
+							var offlineListingsResult = ListingController.GetFilteredListings(
+								ActionParameters, ListingFilterType.AgentListings, PipelineType.OfflineListings);
+							totalListingCount = offlineListingsResult.Key;
+							myListings = offlineListingsResult.Value;
+						}
+
+						if (ActionParameters.GetInt("count") > 0)
+						{
+							myListings = myListings.Take(ActionParameters.GetInt("count")).ToList();
+						}
 
 						return new ProcessActionResult
 						{
 							Status = true,
 							Data = new
 							{
-								result = result
+								totalListingCount, listings = myListings.ToArray()
 							}
 						};
 					}
-				#region Daily QuickLook
-				case AddRemoveListingForDailyQuickLook:
+					catch (Exception ex)
 					{
-						var idListing = ActionParameters.GetString("idListing");
-						var result = await ListingsBL.AddRemoveListingForDailyQuickLookAsync(idListing);
-
+						ExceptionLogger.LogException(new CRMException(
+							$"Listing:ViewMyListings {LeadManagementHelper.Serialize(ActionParameters)}", ex));
 						return new ProcessActionResult
 						{
-							Status = result > 0,
-							Message = result > 0 ? "Success" : "Error"
+							Status = false,
+							Data = new {totalListingCount = 0, listings = new List<Listing>()}
 						};
 					}
-				case GetListingsDailyQuickLookConfig:
-					{
-						var idListings = (List<string>)LeadManagementHelper.Deserialize(ActionParameters.GetString("idListings"), typeof(List<string>));
-						var listings = await ListingsBL.GetListingsDailyQuickLookConfigAsync(idListings);
+				}
 
-							return new ProcessActionResult
-							{
-								Status = true,
-								Data = new { listings } 
-							};
-					}
-				case GetDailyQuickLookListingsByRegion:
+				case ViewCompanyListings:
 				{
-						var region = ActionParameters.GetString("region");
-						region = String.IsNullOrEmpty(region) ? null : region;
-						var listings = await ListingsBL.GetDailyQuickLookListingsByRegionAsync(region);
+					var type = ActionParameters.GetInt("type");
+					result = new ProcessActionResult();
+					try
+					{
+						if (type == 1) //active listing
+						{
+							if (!AuthorizationManager.UserHasPermissions(new[] {PermissionKey.ViewCompanyListing}))
+							{
+								throw new AuthorizationException();
+							}
+
+							var listingWithCount = ListingController.GetFilteredListings(
+								ActionParameters, ListingFilterType.CompanyListings);
+							var myListings = listingWithCount.Value;
+							var totalListingCount = listingWithCount.Key;
+							//reset comments long - we don't need them on frontend 
+
+							foreach (var listing in myListings)
+							{
+								listing.CommentsLong = string.Empty;
+
+							}
+
+							if (ActionParameters.GetInt("count") > 0)
+							{
+								myListings = myListings.Take(ActionParameters.GetInt("count")).ToList();
+							}
+
+							result.Status = true;
+							result.Data = new
+							{
+								totalListingCount,
+								listings = myListings.ToArray()
+							};
+						}
+					}
+					catch (Exception ex)
+					{
+						result.Status = false;
+						result.Data = new
+						{
+							totalListingCount = 0,
+							listings = new List<Listing>()
+
+						};
+						ExceptionLogger.LogException(new CRMException(
+							$"Listing:ViewCompanyListings {LeadManagementHelper.Serialize(ActionParameters)}", ex));
+					}
+
+					return result;
+				}
+
+				case ViewMlsListings:
+					{
+						var type = ActionParameters.GetInt("type");
+						result = new ProcessActionResult();
+						try
+						{
+							if (type == 1) //active listing
+							{
+								if (!AuthorizationManager.UserHasPermissions(new[] { PermissionKey.ViewMlsListing }))
+								{
+									throw new AuthorizationException();
+								}
+
+								var listingWithCount = ListingController.GetFilteredListings(
+									ActionParameters, ListingFilterType.MlsListings);
+								var mlsListings = listingWithCount.Value;
+								var totalListingCount = listingWithCount.Key;
+								//reset comments long - we don't need them on frontend 
+
+								foreach (var listing in mlsListings)
+								{
+									listing.CommentsLong = string.Empty;
+
+								}
+
+								if (ActionParameters.GetInt("count") > 0)
+								{
+									mlsListings = mlsListings.Take(ActionParameters.GetInt("count")).ToList();
+								}
+
+								result.Status = true;
+								result.Data = new
+								{
+									totalListingCount,
+									listings = mlsListings.ToArray()
+								};
+							}
+						}
+						catch (Exception ex)
+						{
+							result.Status = false;
+							result.Data = new
+							{
+								totalListingCount = 0,
+								listings = new List<Listing>()
+
+							};
+							ExceptionLogger.LogException(new CRMException(
+								$"Listing:ViewMlsListings {LeadManagementHelper.Serialize(ActionParameters)}", ex));
+						}
+
+						return result;
+					}
+
+				case ViewSoldListings:
+				{
+					try
+					{
+						if (!AuthorizationManager.UserHasPermissions(new[] {PermissionKey.ViewSoldListings}))
+						{
+							throw new AuthorizationException();
+						}
+
+						var listingWithCount = ListingController.GetFilteredListings(
+							ActionParameters, ListingFilterType.AgentSoldListings);
+						var soldListings = listingWithCount.Value;
+						var totalListingCount = listingWithCount.Key;
+						foreach (var listing in soldListings)
+						{
+							listing.CommentsLong = string.Empty;
+						}
 
 						return new ProcessActionResult
 						{
 							Status = true,
-							Data = new { listings }
+							Data = new
+							{
+								totalListingCount, listings = soldListings.ToArray()
+							}
 						};
 					}
-				#endregion
-				#region Cross Marketing
-				case AddRemoveListingForCrossMarketing:
+					catch (Exception ex)
 					{
-						var sharedIdAppUsers = (ArrayList)ActionParameters.GetObject("idAppUsers");
-						List<IntValue> idAppUsers;
-						try
+						ExceptionLogger.LogException(new CRMException(
+							$"Listing:ViewSoldListings {LeadManagementHelper.Serialize(ActionParameters)}", ex));
+						return new ProcessActionResult
 						{
-							idAppUsers = sharedIdAppUsers.Cast<int>().Select(value => new IntValue { Value = value }).ToList();
-						}
-						catch (Exception)
+							Status = false,
+							Data = new {totalListingCount = 0, listings = new List<Listing>()}
+						};
+					}
+				}
+
+				case ViewContractSignedListings:
+				{
+					try
+					{
+						if (!FeatureConfiguration.IsFeatureEnabled("enableContractSignedListings") ||
+							!AuthorizationManager.IsUserAuthorized(PermissionKey.ViewContractSignedListing))
 						{
 							return new ProcessActionResult
 							{
 								Status = false,
-								Message = "Invalid 'idAppUsers' parameter."
+								Message = "ErrorAuthorizingAction"
+							};
+						}
+						var addressDisplay = ActionParameters.GetString("addressDisplay");
+						if (string.IsNullOrEmpty(addressDisplay) &&
+							!FeatureConfiguration.IsFeatureEnabled("enableContractSignedListingsOnLoad"))
+						{
+							return new ProcessActionResult
+							{
+								Status = true,
+								Data = new
+								{
+									totalListingCount = 0,
+									listings = new List<Listing>().ToArray()
+								}
 							};
 						}
 
-						var idListing = ActionParameters.GetString("idListing");
-						var renderData = new Dictionary<string, object>
-						{
-							{"forCrossMarketingListing", true},
-							{"listingUrl", string.Format("http://{0}/listingdetail/{1}", HttpContext.Current.Request.Headers[HttpRequestHeader.Host.ToString()], idListing)}
-						};
-
-						var notificationData = LeadManagementHelper.Serialize(renderData);
-
-						var result = await ListingsBL.AddRemoveListingForCrossMarketingAsync(idListing, ActionParameters.GetBool("isSharedGlobally"), idAppUsers, notificationData);
-
-						return new ProcessActionResult
-						{
-							Status = result > 0,
-							Message = result > 0 ? "Success" : "Error"
-						};
-					}
-				case GetListingForCrossMarketing:
-					{
-						var idListing = ActionParameters.GetString("idListing");
-
-						var listingForCrossMarketing = await ListingsBL.GetListingForCrossMarketingAsync(idListing);
-
-						return new ProcessActionResult
-						{
-							Status = true,
-							Message = "Success",
-							Data = new
-							{
-								listingForCrossMarketing
-							}
-						};
-					}
-				case CheckIfCrossMarketingIsAvailableForListing:
-					{
-						var result = await ListingsBL.CheckIfCrossMarketingIsAvailableForListingAsync(ActionParameters.GetString("idListing"));
-
+						var count = ActionParameters.GetInt("count");
+						var listings = ListingController.GetListingsByMarketStatusAndAddress(
+							new[] {"Under Contract", "Contract Pending"},
+							addressDisplay,
+							count > 0 ? count : 500, PipelineType.ActiveListings);
 						return new ProcessActionResult
 						{
 							Status = true,
 							Data = new
 							{
-								result
+								totalListingCount = listings.Key,
+								listings = listings.Value
 							}
 						};
 					}
-				case CheckIfCrossMarketingListingIsShared:
+					catch (Exception ex)
 					{
-						var result = await ListingsBL.CheckIfCrossMarketingListingIsSharedAsync(ActionParameters.GetString("idListing"));
+						ExceptionLogger.LogException(new CRMException(
+							$"Listing:ViewContractSignedListings {LeadManagementHelper.Serialize(ActionParameters)}",
+							ex));
+						return new ProcessActionResult
+						{
+							Status = false,
+							Data = new
+							{
+								totalListingCount = 0,
+								listings = new List<Listing>()
+							}
+						};
 
+					}
+				}
+
+				case ViewTemporaryOffMarketListings:
+				{
+					try
+					{
+						if (!FeatureConfiguration.IsFeatureEnabled("enableTemporaryOffMarketListings") ||
+							!AuthorizationManager.IsUserAuthorized(PermissionKey.ViewTemporaryOffMarketListing))
+						{
+							return new ProcessActionResult
+							{
+								Status = false,
+								Message = "ErrorAuthorizingAction"
+							};
+
+						}
+
+						var addressDisplay = ActionParameters.GetString("addressDisplay");
+						if (string.IsNullOrEmpty(addressDisplay) &&
+							!FeatureConfiguration.IsFeatureEnabled("enableTemporaryOffMarketListingsOnLoad"))
+						{
+							return new ProcessActionResult
+							{
+								Status = true,
+								Data = new
+								{
+									totalListingCount = 0,
+									listings = new List<Listing>().ToArray()
+								}
+							};
+						}
+
+						var count = ActionParameters.GetInt("count");
+						var listings = ListingController.GetListingsByMarketStatusAndAddress(
+							new[] {"Temporarily Off Market"}, 
+							addressDisplay,
+							count > 0 ? count : 500, PipelineType.OfflineListings);
 						return new ProcessActionResult
 						{
 							Status = true,
 							Data = new
 							{
-								result
+								totalListingCount = listings.Key,
+								listings = listings.Value
 							}
 						};
 					}
-				case GetCrossMarketingListings:
+					catch (Exception ex)
 					{
-						var eneRecords = await ListingsBL.GetCrossMarketingListingsAsync();
+						ExceptionLogger.LogException(new CRMException(
+							$"Listing:ViewContractSignedListings {LeadManagementHelper.Serialize(ActionParameters)}",
+							ex));
+						return new ProcessActionResult
+						{
+							Status = false,
+							Data = new
+							{
+								totalListingCount = 0,
+								listings = new List<Listing>()
+							}
+						};
+					}
+				}
 
-						var listings = eneRecords.Select(rec => new Listing(rec));
+				case PocketListingDetail:
+				{
+					try
+					{
+						if (!AuthorizationManager.UserHasPermissions(new[] {PermissionKey.ViewPocketListing}))
+						{
+							throw new AuthorizationException();
+						}
 
+						var pocketListing = await ListingsBL.GetPocketListingByIdAsync(
+							ActionParameters.GetInt("idlisting"));
+						var filters = UserController.GetSearchFilters();
+						var fileServiceUrl = LeadManagementHelper.FileServiceUrl;
+
+						if (filters.Count > 0)
+						{
+							var context = UserController.GetRenderContext();
+							return new ProcessActionResult
+							{
+								Status = true,
+								Data = new
+								{
+									Listing = pocketListing,
+									Filters = filters,
+									ServiceUrl = fileServiceUrl,
+									ContactInfo = new
+									{
+										ContactName = context["AgentName"],
+										ContactPhone = context["AgentPhonePrimary"],
+										ContactEmail = context["AgentEmail"],
+									}
+								}
+							};
+
+						}
+						else
+						{
+							return new ProcessActionResult {Status = false};
+
+						}
+					}
+					catch (Exception ex)
+					{
+						ExceptionLogger.LogException(new CRMException(
+							$"Listing:PocketListingDetail {LeadManagementHelper.Serialize(ActionParameters)}", ex));
+						return new ProcessActionResult
+						{
+							Status = false, Data = new PocketListing()
+						};
+					}
+				}
+
+				case UpdateListingNote:
+				{
+					if (ActionParameters.GetInt("IdNote") != 0)
+					{
+						status = ListingController.UpdateListingNote(ActionParameters.GetInt("IdNote"),
+							ActionParameters.GetString("Note"), currentUser.IdUser);
+						return new ProcessActionResult
+						{
+							Status = status,
+							Data = null
+						};
+					}
+
+					break;
+				}
+
+				case DeleteListingNote:
+				{
+					if (ActionParameters.GetInt("IdNote") != 0)
+					{
+						status = ListingController.DeleteListingNote(ActionParameters.GetInt("IdNote"));
+						return new ProcessActionResult
+						{
+							Status = status,
+							Data = null
+						};
+					}
+
+					break;
+				}
+
+				case GetListingNotes:
+				{
+					if (!string.IsNullOrEmpty(ActionParameters.GetString("idlisting")))
+					{
+						var notes = ListingController.GetListingNotes(ActionParameters.GetString("idlisting"));
+						//for each note lookup agent name
+						return new ProcessActionResult
+						{
+							Status = notes != null,
+							Data = new {listingNotes = notes?.ToArray()}
+						};
+					}
+
+					break;
+				}
+
+				case AddListingNote:
+				{
+					var noteCreated = ListingController.AddListingNote(
+						ActionParameters.GetString("idlisting"),
+						ActionParameters.GetString("Note"),
+						currentUser.IdUser);
+					return new ProcessActionResult
+					{
+						Status = noteCreated
+					};
+				}
+
+				case DeleteListingExpense:
+				{
+					if (ActionParameters.GetInt("idlistingexpense") != 0)
+					{
+						status = ListingController.DeleteListingExpense(
+							ActionParameters.GetInt("idlistingexpense"));
+						return new ProcessActionResult
+						{
+							Status = status,
+							Data = null
+						};
+					}
+
+					break;
+				}
+
+				case AddListingExpense:
+				{
+					var expense = ListingController.AddListingExpense(
+						ActionParameters.GetString("idlisting"),
+						ActionParameters.GetString("Date"),
+						ActionParameters.GetString("Category"),
+						ActionParameters.GetDouble("Amount"),
+						ActionParameters.GetString("Comments"),
+						ActionParameters.GetString("Attachments"));
+					return new ProcessActionResult
+					{
+						Status = expense != null,
+						Data = new {listingExpense = expense}
+					};
+				}
+
+				case GetListingExpense:
+				{
+					if (!string.IsNullOrEmpty(ActionParameters.GetString("idlisting")))
+					{
+						var expenses = ListingController.GetListingExpenses(
+							ActionParameters.GetString("idlisting"));
+
+						return new ProcessActionResult
+						{
+							Status = expenses != null,
+							Data = new
+							{
+								listingExpense = expenses,
+								categories = expenses?.Select(x => x.Category).Distinct()
+							}
+						};
+					}
+
+					break;
+				}
+
+				case GetListingCalendarEvents:
+				{
+					if (!string.IsNullOrEmpty(ActionParameters.GetString("idlisting")))
+					{
+						var dripCalendarEvents = CalendarController.GetCalendarEvents(
+							ActionParameters.GetString("idlisting"));
 						return new ProcessActionResult
 						{
 							Status = true,
-							Message = "Success",
-							Data = new
-							{
-								listings,
-								totalListingCount = listings.Count()
-							}
+							Data = new {DripCalendarEvents = dripCalendarEvents}
 						};
 					}
-				case UpdateCrossMarketingEBlastDate:
-					{
-						var result = await ListingsBL.UpdateCrossMarketingEBlastDateAsync(ActionParameters.GetString("idListing"), ActionParameters.GetDateTimeOrNull("date"));
 
+					break;
+				}
+
+				case GetListingByMlsId:
+				{
+					if (!string.IsNullOrEmpty(ActionParameters.GetString("idmls")))
+					{
+						var listingByIdMls = ListingController.GetListingByIdMLS(
+							ActionParameters.GetString("idmls"),
+							(PipelineType) ActionParameters.GetInt("pipeline"));
 						return new ProcessActionResult
 						{
-							Status = result > 0,
-							Message = result > 0 ? "Success" : "Error"
+							Status = listingByIdMls != null,
+							Data = new {listing = listingByIdMls}
 						};
 					}
-				#endregion
 
-				case GetlistingImpressionsReportData:
+					break;
+				}
+
+				case GetSearchFilters:
+				{
+					var searchFilters = UserController.GetSearchFilters();
+					return new ProcessActionResult
 					{
-						var listingImpressions = await ListingsBL.GetlistingImpressionsReportDataAsync(ActionParameters.GetString("idListing"), ActionParameters.GetInt("mode"), ActionParameters.GetDateTimeOrNull("startDate"), ActionParameters.GetDateTimeOrNull("endDate"));
+						Data = new {filters = searchFilters},
+						Status = searchFilters.Count != 0
+					};
+				}
 
+				case GetInstructions:
+				{
+					var instruct = ListingController.GetInstructions(ActionParameters.GetString("idlisting"));
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new {instructions = instruct}
+					};
+				}
+
+				case GetShowings:
+				{
+					var listingShowings = ListingController.GetShowings(
+						ActionParameters.GetString("idlisting"));
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new {showings = listingShowings}
+					};
+				}
+
+				case GetAllShowings:
+				{
+					var listingShowings = ListingController.GetAllShowings();
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new {showings = listingShowings}
+					};
+				}
+
+				case UpdateInstructions:
+				{
+					status = ListingController.UpdateInstructions(
+						ActionParameters.GetString("idlisting"),
+						ActionParameters.GetString("ifActive") == "No" ? 'N' : 'Y',
+						ActionParameters.GetString("ifVacant") == "No" ? 'N' : 'Y',
+						ActionParameters.GetInt("showingInstruct"),
+						ActionParameters.GetInt("entryInstruct"),
+						ActionParameters.GetString("instructDetails"),
+						ActionParameters.GetString("Note"));
+					return new ProcessActionResult
+					{
+						Status = status,
+						Message = status
+							? "Success updating showing instructions"
+							: "Error updating showing instructions"
+					};
+				}
+
+				case UpdateShowing:
+				{
+					var idContact = ActionParameters.GetInt("agentName");
+					//create a new contact first and pass the id of a new contact 
+					if (idContact == -1)
+					{
+						// showingAgent.IdContactGroup = 1;
+						var showingAgent = new Gabriels.CRM.BusinessLayer.Entities.Contacts.Contact
+						{
+							FirstName = ActionParameters.GetString("FirstName"),
+							LastName = ActionParameters.GetString("LastName"),
+							Emails = new List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactEmail>
+							{
+								new Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactEmail
+								{
+									Email = ActionParameters.GetString("Email"), Primary = true
+								}
+							},
+							Phones = new List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactPhone>
+							{
+								new Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactPhone
+								{
+									Phone = ActionParameters.GetString("Phone"), Primary = true
+								}
+							},
+							Company = new Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactCompany
+							{
+								Name = ActionParameters.GetString("Company")
+							}
+						};
+						var contactResult = await ContactsBL.CreateContactAsync(showingAgent);
+						idContact = contactResult.IdContact;
+					}
+
+					status = idContact > 0 && ListingController.UpdateShowing(
+								ActionParameters.GetInt("IdShowing"),
+								ActionParameters.GetString("startDate"),
+								ActionParameters.GetString("endDate"),
+								idContact,
+								ActionParameters.GetInt("status"),
+								ActionParameters.GetString("note"),
+								ActionParameters.GetString("Buyer"));
+
+					return new ProcessActionResult
+					{
+						Status = status,
+						Message = status ? "Success updating showing " : "Error updating showing"
+					};
+				}
+
+				case DeleteShowing:
+				{
+					status = ListingController.DeleteShowing(ActionParameters.GetInt("idshowing"));
+					return new ProcessActionResult
+					{
+						Status = status,
+						Message = status ? "Showing has been deleted" : "Error deleting showing"
+					};
+				}
+
+				case AddShowing:
+				{
+					if (AuthorizationManager.IsUserAuthorized(PermissionKey.ScheduleShowings))
+					{
+						var idContact = ActionParameters.GetInt("agentName");
+						if (idContact == -1)
+						{
+							//create a new contact first and pass the id of a new contact 
+							// showingAgent.IdContactGroup = 1;
+							var showingAgentContactType = new ContactType
+							{
+								IdContactType = (int) ContactTypeIds.ShowingAgent
+							};
+							var showingAgent = new Gabriels.CRM.BusinessLayer.Entities.Contacts.Contact
+							{
+								ContactTypes = new List<ContactType> {showingAgentContactType},
+								FirstName = ActionParameters.GetString("FirstName"),
+								LastName = ActionParameters.GetString("LastName"),
+								Emails = new List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactEmail>
+								{
+									new Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactEmail
+									{
+										Email = ActionParameters.GetString("Email"), Primary = true
+									}
+								},
+								Phones = new List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactPhone>
+								{
+									new Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactPhone
+									{
+										Phone = ActionParameters.GetString("Phone"), Primary = true
+									}
+								},
+								Company = new Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactCompany
+								{
+									Name = ActionParameters.GetString("Company")
+								}
+							};
+							var contactResult = await ContactsBL.CreateContactAsync(showingAgent);
+							idContact = contactResult.IdContact;
+						}
+
+						status = idContact >= 0 && ListingController.AddShowing(
+									ActionParameters.GetString("idlisting"),
+									ActionParameters.GetString("startDate"),
+									ActionParameters.GetString("endDate"),
+									idContact,
+									ActionParameters.GetInt("status"),
+									ActionParameters.GetString("note"),
+									ActionParameters.GetString("IdListingAgent"),
+									ActionParameters.GetString("Buyer"));
+					}
+
+					return new ProcessActionResult
+					{
+						Status = status,
+						Message = status ? "Success adding showing" : "Error adding showing"
+					};
+				}
+
+				case AddPocketListing:
+				{
+					var listingInfo = ActionParameters.GetString("listinginfo");
+					var listingInfoDictionary =
+						JsonConvert.DeserializeObject<Dictionary<string, string>>(listingInfo);
+					var idListing = await ListingsBL.CreatePocketListingAsync(
+						listingInfo,
+						listingInfoDictionary.ContainsKey("AddrZip")
+							? listingInfoDictionary["AddrZip"]
+							: string.Empty,
+						listingInfoDictionary.ContainsKey("Address")
+							? listingInfoDictionary["Address"]
+							: string.Empty,
+						listingInfoDictionary.ContainsKey("AddrDisplay")
+							? listingInfoDictionary["AddrDisplay"]
+							: string.Empty,
+						listingInfoDictionary.ContainsKey("AddrCity")
+							? listingInfoDictionary["AddrCity"]
+							: string.Empty,
+						listingInfoDictionary.ContainsKey("AddrState")
+							? listingInfoDictionary["AddrState"]
+							: string.Empty,
+						listingInfoDictionary.ContainsKey("AddrCountry")
+							? listingInfoDictionary["AddrCountry"]
+							: string.Empty,
+						listingInfoDictionary.ContainsKey("Channel")
+							? listingInfoDictionary["Channel"].Split('|').Last().Trim()
+							: string.Empty
+					);
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = idListing,
+					};
+				}
+
+				case DeletePocketListing:
+				{
+					status = await ListingsBL.UpdatePocketListingAsync(
+						ActionParameters.GetInt("idlisting"), null, "N", null, null, null, null, null, null, null);
+					return new ProcessActionResult
+					{
+						Status = status,
+						Message = status ? string.Empty : "Error Deleting Listing"
+					};
+				}
+
+				case UpdatePocketListing:
+				{
+					var listingInfo = ActionParameters.GetString("listinginfo");
+					var listingInfoDictionary =
+						JsonConvert.DeserializeObject<Dictionary<string, string>>(listingInfo);
+
+					status = await ListingsBL.UpdatePocketListingAsync(
+						ActionParameters.GetInt("idlisting"),
+						ActionParameters.GetString("listinginfo"),
+						ActionParameters.GetString("active"),
+						listingInfoDictionary.ContainsKey("AddrZip")
+							? listingInfoDictionary["AddrZip"]
+							: string.Empty,
+						listingInfoDictionary.ContainsKey("Address")
+							? listingInfoDictionary["Address"]
+							: string.Empty,
+						listingInfoDictionary.ContainsKey("AddrDisplay")
+							? listingInfoDictionary["AddrDisplay"]
+							: string.Empty,
+						listingInfoDictionary.ContainsKey("AddrCity")
+							? listingInfoDictionary["AddrCity"]
+							: string.Empty,
+						listingInfoDictionary.ContainsKey("AddrState")
+							? listingInfoDictionary["AddrState"]
+							: string.Empty,
+						listingInfoDictionary.ContainsKey("AddrCountry")
+							? listingInfoDictionary["AddrCountry"]
+							: string.Empty,
+						listingInfoDictionary.ContainsKey("Channel")
+							? listingInfoDictionary["Channel"].Split('|').Last().Trim()
+							: string.Empty);
+
+					return new ProcessActionResult
+					{
+						Status = status,
+						Message = status ? string.Empty : "Error Updating Pocket Listing"
+					};
+				}
+
+				case AppendRecordLookup:
+				{
+					status = ListingController.AppendRecordLookup(
+						ActionParameters.GetString("idlisting"),
+						ActionParameters.GetString("thumbnail"),
+						ActionParameters.GetString("channel"),
+						ActionParameters.GetString("title"));
+
+					return new ProcessActionResult
+					{
+						Status = status,
+						Message = status ? "Success" : "Error"
+					};
+				}
+
+				case RequestMarketingPackage:
+				{
+					status = ListingController.CreateListingMarketingRequest(
+						ActionParameters.GetString("IdListing"),
+						ActionParameters.GetString("MarketingRequestData"),
+						ActionParameters.GetInt("Designer"),
+						ActionParameters.GetString("Comments"));
+
+					return new ProcessActionResult
+					{
+						Status = status,
+						Message = status ? "Success" : "Error"
+					};
+				}
+
+				case GetListingMarketingRequest:
+				{
+					if (!string.IsNullOrEmpty(ActionParameters.GetString("IdListing")))
+					{
+						var listingMarketingRequest = ListingController.GetListingMarketingRequest(
+							ActionParameters.GetString("IdListing"));
+						return new ProcessActionResult
+						{
+							Status = listingMarketingRequest != null,
+							Data = new {marketingRequest = listingMarketingRequest}
+						};
+					}
+
+					break;
+				}
+
+				case GetShowingAgents:
+				{
+					var showingAgents = (await ContactsBL.GetShowingAgentsAsync()).ToList()
+						.OrderBy(contact => contact.FirstName).ToList();
+
+					return new ProcessActionResult
+					{
+						Data = new {contacts = showingAgents},
+						Message = string.Empty,
+						Status = true
+					};
+				}
+
+				case MatchActiveListing:
+				{
+					var idPocketListing = ActionParameters.GetInt("idPocketListing");
+					var idListing = ActionParameters.GetString("idListing");
+					if (idPocketListing == 0 || String.IsNullOrEmpty(idListing))
+					{
+						return new ProcessActionResult
+						{
+							Status = false,
+							Message = "Bad Parameters"
+						};
+					}
+
+					try
+					{
+						await ComingSoonPropertyWebsiteBL.MatchActiveListingAsync(idPocketListing, idListing);
+						return new ProcessActionResult
+						{
+							Status = true
+						};
+					}
+					catch (Exception ex)
+					{
+						//error
+						ExceptionLogger.LogException(new CRMException(
+							$"MatchActiveListing {idPocketListing} with {idListing}", ex));
+						return new ProcessActionResult
+						{
+							Status = false,
+							Message = "Bad Parameters"
+						};
+					}
+				}
+
+				case Deactivate:
+				{
+					var idPocketListing = ActionParameters.GetInt("idPocketListing");
+					if (idPocketListing == 0)
+					{
+						return new ProcessActionResult
+						{
+							Status = false,
+							Message = "Bad Parameters"
+						};
+					}
+
+					try
+					{
+						await ComingSoonPropertyWebsiteBL.DeactivateAsync(idPocketListing);
+						return new ProcessActionResult
+						{
+							Status = true
+						};
+					}
+					catch (Exception ex)
+					{
+						//error
+						ExceptionLogger.LogException(new CRMException($"Deactivate {idPocketListing}", ex));
+						return new ProcessActionResult
+						{
+							Status = false,
+							Message = "Bad Parameters"
+						};
+					}
+				}
+
+				case GetMatchedActiveListings:
+				{
+					var idPocketListing = ActionParameters.GetInt("idPocketListing");
+					if (idPocketListing == 0)
+					{
+						return new ProcessActionResult
+						{
+							Status = false,
+							Message = "Bad Parameters"
+						};
+					}
+
+					try
+					{
+						var listings = await ComingSoonPropertyWebsiteBL.GetMatchedActiveListingsAsync(idPocketListing);
 						return new ProcessActionResult
 						{
 							Status = true,
-							Data = new
-							{
-								listingImpressionsReportData = listingImpressions
-							}
+							Data = new {listings}
+						};
+					}
+					catch (Exception ex)
+					{
+						//error
+						ExceptionLogger.LogException(new CRMException(
+							$"GetMatchedActiveListings {idPocketListing}", ex));
+						return new ProcessActionResult
+						{
+							Status = false,
+							Message = "Bad Parameters"
+						};
+					}
+				}
+
+				case GetComingSoonPropertyWebsite:
+				{
+					var idPocketListing = ActionParameters.GetInt("idPocketListing");
+					if (idPocketListing == 0)
+					{
+						return new ProcessActionResult
+						{
+							Status = false,
+							Message = "Bad Parameters"
 						};
 					}
 
-				case GetRegionalCorporateAddress:
+					try
 					{
-						var regionalCorporateAddress = await ListingsBL.GetRegionalCorporateAddressAsync();
-
+						var comingSoonPropertyWebsite =
+							await ComingSoonPropertyWebsiteBL.GetComingSoonPropertyWebsiteAsync(idPocketListing);
 						return new ProcessActionResult
 						{
 							Status = true,
-							Data = new
-							{
-								regionalCorporateAddress
-							}
+							Data = new {comingSoonPropertyWebsite}
 						};
 					}
+					catch (Exception ex)
+					{
+						//error
+						ExceptionLogger.LogException(new CRMException(
+							$"GetComingSoonPropertyWebsite {idPocketListing}", ex));
+						return new ProcessActionResult
+						{
+							Status = false,
+							Message = "Bad Parameters"
+						};
+					}
+				}
+
+				case CreateComingSoonPropertyWebsiteRequest:
+				{
+					var idPocketListing = ActionParameters.GetInt("idPocketListing");
+					//var idComingSoonPropertyWebsite = ActionParameters.GetInt("idComingSoonPropertyWebsite");
+					var listingAddress = ActionParameters.GetString("listingAddress");
+					var backgroundImageUrl = ActionParameters.GetString("backgroundImageUrl");
+					var propertyNameHeadline = ActionParameters.GetString("propertyNameHeadline");
+					var propertySubHeadline = ActionParameters.GetString("propertySubHeadline");
+					var propertyDescriptionMinimal = ActionParameters.GetString("propertyDescriptionMinimal");
+					var agentEmail = ActionParameters.GetString("AgentEmail");
+					var autoResponderMessage = ActionParameters.GetString("autoresponderMessage");
+					var includeInquiryEmailField = ActionParameters.GetBool("includeInquiryEmailField");
+					var dateTimeToCountdownUnixTimeSeconds = ActionParameters.GetInt("dateTimeToCountdown");
+					var timezone = ActionParameters.GetInt("Timezone");
+					var domainName = ActionParameters.GetString("domainName");
+
+					try
+					{
+						// TODO: add logic to validate for idComingSoonPropertyWebsite - recreate
+						// add logic for countdown 
+						if (idPocketListing == 0 || string.IsNullOrEmpty(backgroundImageUrl) ||
+							string.IsNullOrEmpty(propertyNameHeadline) ||
+							string.IsNullOrEmpty(propertySubHeadline) ||
+							string.IsNullOrEmpty(propertyDescriptionMinimal) ||
+							dateTimeToCountdownUnixTimeSeconds == 0)
+						{
+							return new ProcessActionResult
+							{
+								Status = false,
+								Message = "Bad Parameters"
+							};
+						}
+
+						var dateTimeToCountDown = new DateTime(1970, 1, 1, 0, 0, 0, 0);
+						dateTimeToCountDown = dateTimeToCountDown.AddSeconds(dateTimeToCountdownUnixTimeSeconds);
+
+						var comingSoonPropertyWebsite =
+							await ComingSoonPropertyWebsiteBL.CreateComingSoonPropertyWebsiteRequestAsync(
+								idPocketListing,
+								listingAddress,
+								backgroundImageUrl,
+								propertyNameHeadline,
+								propertySubHeadline,
+								propertyDescriptionMinimal,
+								agentEmail,
+								autoResponderMessage,
+								includeInquiryEmailField,
+								dateTimeToCountDown,
+								timezone,
+								domainName
+							);
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new {comingSoonPropertyWebsite}
+						};
+					}
+					catch (Exception ex)
+					{
+						//error
+						ExceptionLogger.LogException(new CRMException(
+							$"CreateComingSoonPropertyWebsiteRequest {idPocketListing}", ex));
+						return new ProcessActionResult
+						{
+							Status = false,
+							Message = "Error processing request"
+						};
+					}
+				}
+
+				case CreatePropertyWebsite:
+				{
+					var idListing = ActionParameters.GetString("idlisting");
+					if (string.IsNullOrEmpty(idListing))
+					{
+						return new ProcessActionResult
+						{
+							Status = false,
+							Message = "Bad Parameters"
+						};
+					}
+
+					var listingType = ActionParameters.GetInt("listingtype");
+					//var ListingTypeEnum = { ACTIVE: 1, EXPIRED: 2, POCKET: 3, OFFLINE:4 };
+					switch (listingType)
+					{
+						//offline listing
+						case 4:
+							idListing += "-offline";
+							break;
+						case 3:
+							idListing += "-pocket";
+							break;
+						//do we support the expired listings property website?
+						case 2:
+							idListing += "-expired";
+							break;
+					}
+
+					var idTemplate = ActionParameters.Exists("IdTemplate")
+						? ActionParameters.GetInt("IdTemplate")
+						: -1;
+					var domainName = ActionParameters.GetString("domainName");
+
+					var listingAddress = ActionParameters.GetString("listingAddress");
+
+					var propertyWebsite = await PropertyWebsiteBL.CreatePropertyWebsiteRequestAsync(
+						idListing, listingAddress, domainName, idTemplate);
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new {propertyWebsite}
+					};
+				}
+
+				case GetPropertyWebsiteThemes:
+				{
+					var themes = await PropertyWebsiteBL.GetPropertyWebsiteThemesAsync();
+
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new {themes}
+					};
+				}
+
+				case GetPropertyWebsite:
+				{
+					//ListingTypeEnum = { ACTIVE: 1, EXPIRED: 2, POCKET: 3, OFFLINE:4 };
+					var idListing = ActionParameters.GetString("idlisting");
+					if (string.IsNullOrEmpty(idListing))
+					{
+						return new ProcessActionResult
+						{
+							Status = false,
+							Message = "Bad Parameters"
+						};
+					}
+
+					var propertyWebsite = await PropertyWebsiteBL.GetPropertyWebsiteAsync(idListing);
+					var themes = await PropertyWebsiteBL.GetPropertyWebsiteThemesAsync();
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new {propertyWebsite, themes}
+					};
+				}
+
+				case UpdatePropertyWebsiteSettings:
+				{
+					var siteSettings = ActionParameters.GetString("siteSettings");
+					var idPropertyWebsite = ActionParameters.GetInt("IdPropertyWebsite");
+					int? processStatus = ActionParameters.GetIntOrNull("ProcessStatus");
+					if (!(idPropertyWebsite > 0 && processStatus.HasValue))
+					{
+						return new ProcessActionResult
+						{
+							Status = false,
+							Message = "Bad Parameters"
+						};
+					}
+
+					try
+					{
+						//TODO: check processStatus default value?
+						await PropertyWebsiteBL.UpdatePropertyWebsiteSiteSettingsAsync(
+							idPropertyWebsite, processStatus.Value, siteSettings);
+						return new ProcessActionResult
+						{
+							Status = true
+						};
+					}
+					catch (Exception ex)
+					{
+						//error parsing contact
+						ExceptionLogger.LogException(new CRMException(
+							$"UpdatePropertyWebsiteSettings parsing error {idPropertyWebsite} - {siteSettings}",
+							ex));
+						return new ProcessActionResult
+						{
+							Status = false,
+							Message = "Bad Parameters"
+						};
+					}
+				}
+
+				case GetListingRawDataById:
+				{
+					//TODO: check if this is still used, if it's correct and why it crashes - usp_Listings_GetRawXMLDataById
+					//Invalid object name 'CRM_Listings.dbo.ListingData_RawXML'.
+					return (ProcessActionResult) LeadManagementHelper.Deserialize(
+						ListingController.GetListingRawDataById(ActionParameters.GetString("idlisting")),
+						typeof(ProcessActionResult));
+				}
+
+				case EnhanceListing:
+				{
+					var idListing = ActionParameters.GetString("idlisting");
+					if (!string.IsNullOrEmpty(idListing))
+					{
+						if (ActionParameters.Exists("listingtype") && ActionParameters.GetInt("listingtype") == 4)
+						{
+							idListing += "-offline";
+						}
+
+						status = ListingController.EnhanceListing(idListing,
+							HttpContext.Current.Request.UserHostAddress,
+							ActionParameters);
+
+						return new ProcessActionResult
+						{
+							Status = status,
+							Message = status
+								? "Success updating listing multimedia"
+								: "Error updating listing multimedia"
+						};
+					}
+
+					break;
+				}
+
+				case GetMarketPulseData:
+				{
+					if (!AuthorizationManager.UserHasPermissions(new[] {PermissionKey.ViewMarketPulseData}))
+					{
+						throw new AuthorizationException();
+					}
+
+					var zipcode = ActionParameters.GetString("zipcode");
+
+					if (string.IsNullOrEmpty(zipcode))
+					{
+						return new ProcessActionResult
+						{
+							Status = false,
+							Message = "Bad Parameters"
+						};
+					}
+
+					var marketPulseDataResult = await ListingsBL.GetMarketPulseDataAsync(zipcode);
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new {marketPulseDataResult},
+						Message = string.Empty
+					};
+				}
 
 				default:
+				{
 					throw new Exception($"Action implementation is missing for {action}.");
+				}
 			}
+
+			if (!HttpContext.Current.Response.IsClientConnected)
+			{
+				return new ProcessActionResult
+				{
+					Status = false,
+					Message = "Error Processing Contacts - Client is not connected."
+				};
+			}
+
+			return new ProcessActionResult
+			{
+				Status = false,
+				Message = "Error Processing Contacts."
+			};
 		}
 	}
 }

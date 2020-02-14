@@ -138,6 +138,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
 	public static class EndecaUtility
 	{
 
+
 		#region Private Members
 		/// <summary>
 		/// the lookup to get Pipeline info by idwebsite
@@ -171,15 +172,18 @@ namespace Gabriels.CRM.LeadCore.Utilities
 		}
 		#endregion
 
+		public static string AccountHierarchyRoot { get; set; }
+
 		/// <summary>
 		/// Returnes cached refinemntes for search filters
 		/// </summary>
 		/// <param name="IdWebsite"></param>
 		/// <param name="Refinements"></param>
 		/// <returns></returns>
-		public static Dictionary<string, List<KeyValuePair<string, string>>> GetWebsiteFilters(int IdWebsite, string AccountHierarchy, int IdAccount, int IdAccountGroup)
+		public static Dictionary<string, List<KeyValuePair<string, string>>> GetWebsiteFilters(int IdWebsite, string AccountHierarchy, int ListingsQueryAccountFilterType, int IdAccount, int IdAccountGroup)
 		{
 			//we should not pass refinements but define it here. as we are cashing them...
+			
 			IdWebsite = new WebsiteConfigurationProvider().GetOverrideIdWebsite(IdWebsite);
 			IEnumerable<string> refinements = new List<string>
 												  {
@@ -267,7 +271,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
 
 				}
 
-				Dictionary<string, List<KeyValuePair<string, string>>> filters = GetSearchFilters(IdWebsite, AccountHierarchy, IdAccount, IdAccountGroup, refinements);
+				Dictionary<string, List<KeyValuePair<string, string>>> filters = GetSearchFilters(IdWebsite, AccountHierarchy, ListingsQueryAccountFilterType, IdAccount, IdAccountGroup, refinements);
 				if (filters != null)
 				{
 					filters.Add("agents", agents);
@@ -290,6 +294,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
 		/// <returns></returns>
 		public static List<Dictionary<string, string>> GetRecordsBySearchTerm(int IdWebsite,
 			string AccountHierarchy,
+			int ListingsQueryAccountFilterType,
 			string SearchId,
 			string Term,
 			RecordType RecordType = RecordType.Undefined,
@@ -298,7 +303,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
 		{
 			IdWebsite = new WebsiteConfigurationProvider().GetOverrideIdWebsite(IdWebsite);
 			List<Dictionary<string, string>> recList = new List<Dictionary<string, string>>();
-			if (String.IsNullOrEmpty(SearchId) && String.IsNullOrEmpty(AccountHierarchy))
+			if (String.IsNullOrEmpty(SearchId))
 			{
 				return recList;
 			}
@@ -319,7 +324,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
 
 			ENEQuery eneQuery = new ENEQuery
 			{
-				NavRecordStructureExpr = (!string.IsNullOrEmpty(type)) ? String.Format("collection()/record[RecordType=\"{0}\"]", type) : "",
+			    NavRecordStructureExpr = (!string.IsNullOrEmpty(type)) ? String.Format("collection()/record[RecordType=\"{0}\" {1}]", type, SetIdClient(IdWebsite, ListingsQueryAccountFilterType)) : "",
 				NavDescriptors = new DimValIdList(),
 				NavRangeFilters = new RangeFilterList(),
 				NavNumERecs = 500,
@@ -330,9 +335,10 @@ namespace Gabriels.CRM.LeadCore.Utilities
 
 			ERecSearchList erecSearchList = new ERecSearchList();
 			int i = 0;
-			if (!String.IsNullOrEmpty(AccountHierarchy))
+			ERecSearch accountFilter = SetAccountHierarchySearch(AccountHierarchy, ListingsQueryAccountFilterType);
+			if (accountFilter != null)
 			{
-				erecSearchList.Add(i, SetAccountHierarchySearch(AccountHierarchy));
+				erecSearchList.Add(i, accountFilter);
 				i++;
 			}
 			erecSearchList.Add(i, new ERecSearch(Term, SearchId));
@@ -477,6 +483,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
 		public static List<Dictionary<string, string>> GetExpiredListingsBySearchTerm(
 			int IdWebsite,
 			string AccountHierarchy,
+			int ListingsQueryAccountFilterType,
 			string SearchId,
 			string Term,
 			string IdOffice,
@@ -487,12 +494,10 @@ namespace Gabriels.CRM.LeadCore.Utilities
 		{
 			List<Dictionary<string, string>> recList = new List<Dictionary<string, string>>();
 			IdWebsite = new WebsiteConfigurationProvider().GetOverrideIdWebsite(IdWebsite);
-			string eqlMatchSelectedIdAccounts = String.IsNullOrEmpty(IdOffice) ? "" : String.Format(" and ({0})", String.Join(" or ", IdOffice.Split(',').Select(S => String.Format("IdAccount={0}", S)).ToList()));
 
 			TotalRecords = 0;
 			ENEQuery eneQuery = new ENEQuery
 			{
-				NavRecordStructureExpr = "",
 				NavDescriptors = new DimValIdList(),
 				NavRangeFilters = new RangeFilterList(),
 				NavNumERecs = 500
@@ -506,9 +511,10 @@ namespace Gabriels.CRM.LeadCore.Utilities
 
 			ERecSearchList erecSearchList = new ERecSearchList();
 			int i = 0;
-			if (!String.IsNullOrEmpty(AccountHierarchy))
+			ERecSearch accountFilter = SetAccountHierarchySearch(AccountHierarchy, ListingsQueryAccountFilterType);
+			if (accountFilter != null)
 			{
-				erecSearchList.Add(i, SetAccountHierarchySearch(AccountHierarchy));
+				erecSearchList.Add(i, accountFilter);
 				i++;
 			}
 			if (!String.IsNullOrEmpty(IdAgent))
@@ -529,7 +535,18 @@ namespace Gabriels.CRM.LeadCore.Utilities
 				eneQuery.NavRangeFilters.Add(0, new RangeFilter(String.Format("DateLastLoaded|LTEQ {0}", Math.Round(sevenDaysAgoLoaded).ToString())));
 			}
 
-			eneQuery.NavRecordStructureExpr = String.Format("collection()/record[{0}]", eqlMatchSelectedIdAccounts);
+			var eqlExpressions = new List<string>();
+
+			if (!string.IsNullOrEmpty(IdOffice))
+				eqlExpressions.Add(string.Format("({0})", string.Join(" or ", IdOffice.Split(',').Select(s => string.Format("IdAccount={0}", s.Trim())))));
+
+			if ((ListingsQueryAccountFilterType == (int)ListingsQueryType.UseAccountHierarchyAndIdClient ||
+				ListingsQueryAccountFilterType == (int)ListingsQueryType.UseIdClient) && IdWebsite > 0)
+				eqlExpressions.Add(string.Format("IdClient = {0}", IdWebsite));
+
+			if (eqlExpressions.Any())
+				eneQuery.NavRecordStructureExpr = string.Format("collection()/record[{0}]", string.Join(" and ", eqlExpressions));
+
 			eneQuery.NavERecSearches = erecSearchList;
 			try
 			{
@@ -565,9 +582,110 @@ namespace Gabriels.CRM.LeadCore.Utilities
 		#endregion
 
 		#region Filtered Listings
+	
+		public static List<Dictionary<string, string>> GetListingsByMarketStatusAndAddress(
+			int idClient,
+			string accountHierarchy,
+			int listingsQueryAccountFilterType,
+			string idAgent,
+			string[] marketStatuses,
+			string addressDisplay,
+			int count,
+			PipelineType pipelineType,
+			out long totalRecords)
+		{
+			totalRecords = 0;
+			List<Dictionary<string, string>> recList = new List<Dictionary<string, string>>();
+
+			ENEQuery eneQuery = new ENEQuery
+			{
+				NavDescriptors = new DimValIdList("0"),
+				NavERecsOffset = 0,
+				NavNumERecs = count			
+			};
+
+			ERecSearchList erecSearchList = new ERecSearchList();
+			int i = 0;
+
+			ERecSearch accountFilter = SetAccountHierarchySearch(accountHierarchy, listingsQueryAccountFilterType);
+			if (accountFilter != null)
+			{
+				erecSearchList.Add(i, accountFilter);
+				i++;
+			}
+
+			if (listingsQueryAccountFilterType == (int)ListingsQueryType.UseAccountHierarchyAndIdClient || listingsQueryAccountFilterType == (int)ListingsQueryType.UseIdClient)
+			{
+				erecSearchList.Add(i, new ERecSearch("IdClient", idClient.ToString()));
+				i++;
+			}
+
+			if (!string.IsNullOrEmpty(idAgent))
+			{
+				erecSearchList.Add(i, new ERecSearch("IdAgent", idAgent));
+				i++;
+			}
+
+			if (!string.IsNullOrEmpty(addressDisplay))
+			{
+				erecSearchList.Add(i, new ERecSearch("Address", addressDisplay));
+			}
+
+			eneQuery.NavERecSearches = erecSearchList;
+			
+			if (marketStatuses.Length > 0)
+			{
+				var marketStatusQuery = new List<string>();
+				foreach (var marketStatus in marketStatuses)
+				{
+					marketStatusQuery.Add(string.Format("MarketStatus=collection(\"dimensions\")/dval[name=\"MarketStatus\"]/dval[name=\"{0}\"]//id", marketStatus));
+				}
+				eneQuery.NavRecordStructureExpr = string.Format("collection()/record[{0}]", string.Join(" or ", marketStatusQuery));
+			}
+			
+			try
+			{
+				var httpEneConnection = SetConnection(new WebsiteConfigurationProvider().GetOverrideIdWebsite(idClient), pipelineType);
+				var eneQueryResults = httpEneConnection.Query(eneQuery);
+
+				if (eneQueryResults == null)
+				{
+					return recList;
+				}
+
+				if (!eneQueryResults.ContainsNavigation())
+				{
+					return recList;
+				}
+
+				if (eneQueryResults.Navigation.ERecs == null)
+				{
+					return recList;
+				}
+
+				var records = eneQueryResults.Navigation.ERecs;
+				totalRecords = eneQueryResults.Navigation.TotalNumERecs;
+
+				foreach (ERec rec in records)
+				{
+					var dictionary = rec.Properties.Keys.Cast<string>().ToDictionary(Key => Key, Key => rec.Properties[Key].ToString());
+
+					recList.Add(dictionary);
+				}
+
+				return recList;
+			}
+			catch (Exception ex)
+			{
+				ExceptionLogger.LogException(new CRMException(String.Format("Querying Endeca GetistingsByMarketStatusAndAddress {0}{1}", string.Join(", ", marketStatuses), addressDisplay)));
+				return recList;
+			}
+		}
+
 		public static IEnumerable<Dictionary<string, string>> GetFilteredListings
 			(int idWebsite,
 			string AccountHierarchy,
+			int ListingsQueryAccountFilterType,
 			IEnumerable<long> refinements,
 			string idOffice,
 			string keyword,
@@ -585,7 +703,8 @@ namespace Gabriels.CRM.LeadCore.Utilities
 			PipelineType pipelineType = PipelineType.ActiveListings,
 			string searchInterface = null,
 			string idAgent = null,
-			bool showBrokerListingsOnly = false,
+			bool showCompanyListingsOnly = false,
+			bool showMlsListingsOnly = false,
 			string ids = null,
 			bool usePriceLocal = false,
 			long navERecsOffset = 0,
@@ -593,8 +712,11 @@ namespace Gabriels.CRM.LeadCore.Utilities
 			IEnumerable<IEndecaSort> sorts = null)
 		{
 			List<Dictionary<string, string>> recList = new List<Dictionary<string, string>>();
+			idWebsite = new WebsiteConfigurationProvider().GetOverrideIdWebsite(idWebsite);
 			totalRecords = 0;
 			var eqlMatchSelectedIds = "";
+			var eqlCompanyListingsOnlyKeyword = "";
+			var eqlMlsListingsOnlyKeyword = "";
 			var eqlRecordType = "RecordType=\"L\"";
 			//master accounts having 0 as idaccount - should not be passed, there are no listings with IdAccount=0 in endeca       
 			var eqlMatchSelectedIdAccounts = String.IsNullOrEmpty(idOffice) || Convert.ToInt32(idOffice) == 0
@@ -616,7 +738,6 @@ namespace Gabriels.CRM.LeadCore.Utilities
 			var eneQuery = new ENEQuery
 			{
 				NavRecordStructureExpr = "",
-				//String.Format("collection()/record[{0} and IdClient={1} {2}]", eqlRecordType, OverrideIdWebsite(IdWebsite).ToString(), eqlMatchSelectedIds),
 				NavDescriptors = new DimValIdList(),
 				NavRangeFilters = new RangeFilterList(),
 				NavERecSearches = new ERecSearchList(),
@@ -671,10 +792,11 @@ namespace Gabriels.CRM.LeadCore.Utilities
 			var erecSearchList = new ERecSearchList();
 			
 			var i = 0;
-			if (!String.IsNullOrEmpty(AccountHierarchy))
+			ERecSearch accountFilter = SetAccountHierarchySearch(AccountHierarchy, ListingsQueryAccountFilterType);
+
+			if (accountFilter != null)
 			{
-				erecSearchList.Add(i,
-					SetAccountHierarchySearch(AccountHierarchy));
+				erecSearchList.Add(i, accountFilter);
 				i++;
 			}
 
@@ -729,29 +851,42 @@ namespace Gabriels.CRM.LeadCore.Utilities
 			if (!String.IsNullOrEmpty(idAgent))
 			{
 				erecSearchList.Add(i,
-					new ERecSearch("IdAgents", string.Format("{0}-a-{1}", new WebsiteConfigurationProvider().GetOverrideIdWebsite(idWebsite), idAgent)));
+					new ERecSearch("IdAgents", string.Format("{0}-a-{1}", idWebsite, idAgent)));
 				i++;
 			}
 
-			if (showBrokerListingsOnly)
+			// showCompanyListingsOnly and showMlsListingsOnly are exclusive conditions, however not Company may mean MLS/Agent or All listings
+		
+			if (showCompanyListingsOnly)
 			{
-				erecSearchList.Add(i, new ERecSearch("IdBroker", string.Format("{0}-b", new WebsiteConfigurationProvider().GetOverrideIdWebsite(idWebsite))));
+				// include Broker Listings (dimension) and those Mls listings with IdAgents or IdBroker defined
+				List<string> companyListings = new List<string>();
+				companyListings.Add("DataSourceType=collection(\"dimensions\")/dval[name=\"DataSourceType\"]/dval[name=\"Broker Listings\"]//id");
+				companyListings.Add("IdBroker or IdAgent");
+				
+
+				eqlCompanyListingsOnlyKeyword =
+					 string.Format("and ({0})", string.Join(" or ", companyListings.ToArray()));
+
+
+			} else if(showMlsListingsOnly)
+			{
+				// include Local MLS Listings (dimension) without IdBroker or IdAgents defined
+				List<string> companyListings = new List<string>();
+				companyListings.Add("DataSourceType=collection(\"dimensions\")/dval[name=\"DataSourceType\"]/dval[name=\"Local MLS Listings\"]//id");
+				companyListings.Add("not(IdBroker or IdAgent)");
+
+				eqlMlsListingsOnlyKeyword =
+					 string.Format("and ({0})", string.Join(" and ", companyListings.ToArray()));
 			}
 
-			/*if (Ids!=null)
-			{
-				foreach(string idlisting in Ids)
-				{
-					erecSearchList.Add(i, new ERecSearch("IdListing", string.Format("{0}-l-{1}", IdWebsite, idlisting),));
-					i++;
-				}
-                
-			}*/
-
+			
 			eneQuery.NavERecSearches = erecSearchList;
 			//last step - custom filters
-			eneQuery.NavRecordStructureExpr = String.Format("collection()/record[{0} {1} {2} {3} {4}]",
-				eqlRecordType, eqlMatchSelectedIds, eqlMatchSelectedIdAccounts, eqlMatchKeyword, customNeighborhoodsEql);
+
+			eneQuery.NavRecordStructureExpr = String.Format("collection()/record[{0} {1} {2} {3} {4} {5} {6} {7}]",
+				eqlRecordType, eqlMatchSelectedIds, eqlMatchSelectedIdAccounts, eqlMatchKeyword, customNeighborhoodsEql, SetIdClient(idWebsite, ListingsQueryAccountFilterType), eqlCompanyListingsOnlyKeyword, eqlMlsListingsOnlyKeyword);
+			
 			eneQuery = CustomFilterHelper.SetCustomFiltersToENEQuery(customFilters, eneQuery);
 
 			if (sorts != null)
@@ -776,7 +911,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
 				}
 
 				var watch1 = Stopwatch.StartNew();
-				var httpEneConnection = SetConnection(new WebsiteConfigurationProvider().GetOverrideIdWebsite(idWebsite), pipelineType);
+				var httpEneConnection = SetConnection(idWebsite, pipelineType);
 				var eneQueryResults = httpEneConnection.Query(eneQuery);
 				watch1.Stop();
 				var elapsedMs1 = watch1.ElapsedMilliseconds;
@@ -856,7 +991,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
 			return null;
 		}
 
-		private static Dictionary<string, List<KeyValuePair<string, string>>> GetSearchFilters(int IdWebsite, string accountHierarchy, int IdAccount, int IdAccountGroup, IEnumerable<string> Refinements = null, PipelineType PipelineType = PipelineType.ActiveListings)
+		private static Dictionary<string, List<KeyValuePair<string, string>>> GetSearchFilters(int IdWebsite, string accountHierarchy, int ListingsQueryAccountFilterType, int IdAccount, int IdAccountGroup, IEnumerable<string> Refinements = null, PipelineType PipelineType = PipelineType.ActiveListings)
 		{
 
 			Dictionary<string, List<KeyValuePair<string, string>>> filters =
@@ -866,7 +1001,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
 			//List<Refinement> filters = new List<Refinement>();
 			ENEQuery eneQuery = new ENEQuery
 			{
-				NavRecordStructureExpr = "collection()/record[RecordType=\"L\"]",
+				NavRecordStructureExpr = String.Format("collection()/record[RecordType=\"L\" {0}]", SetIdClient(IdWebsite, ListingsQueryAccountFilterType)),
 				NavDescriptors = new DimValIdList(),
 				NavNumERecs = 0,
 				NavAllRefinements = true
@@ -877,9 +1012,11 @@ namespace Gabriels.CRM.LeadCore.Utilities
 
 			ERecSearchList erecSearchList = new ERecSearchList();
 			
-			if (!String.IsNullOrEmpty(accountHierarchy))
+			// ERecSearchList erecSearchList = new ERecSearchList { { 0, new ERecSearch("IdClient", IdWebsite.ToString()) } };
+			ERecSearch accountFilter = SetAccountHierarchySearch(accountHierarchy, ListingsQueryAccountFilterType);
+			if (accountFilter != null)
 			{
-				erecSearchList.Add(0, SetAccountHierarchySearch(accountHierarchy));
+				erecSearchList.Add(0, accountFilter);
 				eneQuery.NavERecSearches = erecSearchList;
 			}						
 			
@@ -908,6 +1045,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
 					if (d != null)
 					{
 						DimValList dvl = d.Refinements;
+					
 						if (refinementName == "Areas")
 						{
 							refFilter.AddRange(from DimVal dimVal in dvl orderby dimVal.Name select new KeyValuePair<string, string>(dimVal.Name.Split(':')[0], String.Format("{0}:{1}", Convert.ToString(dimVal.Id), dimVal.Name.Split(':')[1]) + "|" + dimVal.Name));
@@ -965,9 +1103,16 @@ namespace Gabriels.CRM.LeadCore.Utilities
 							}
 							else
 							{
-								refFilter.AddRange(from DimVal dimVal in dvl orderby dimVal.Name select new KeyValuePair<string, string>(dimVal.Name, Convert.ToString(dimVal.Id) + "|" + dimVal.Name));
+								refFilter.AddRange(
+									from DimVal dimVal in dvl
+									where !dimVal.Name.Equals("Vacation Rentals", StringComparison.InvariantCultureIgnoreCase)
+									orderby dimVal.Name
+									select dimVal.Name.Equals("VacationRentals", StringComparison.InvariantCultureIgnoreCase)
+												? new KeyValuePair<string, string>("Rentals", Convert.ToString(dimVal.Id) + "|" + "Rentals")
+												: new KeyValuePair<string, string>(dimVal.Name, Convert.ToString(dimVal.Id) + "|" + dimVal.Name));
 							}
 						}
+						
 						filters.Add(refinementName, refFilter);
 					}
 				}
@@ -995,13 +1140,54 @@ namespace Gabriels.CRM.LeadCore.Utilities
 			return fieldList;
 		}
 
-		private static ERecSearch SetAccountHierarchySearch(string AccountHierarchy)
+		private static ERecSearch SetAccountHierarchySearch(string AccountHierarchy, int ListingsQueryAccountFilterType)
 		{
-			if(String.IsNullOrEmpty(AccountHierarchy))
+			switch (ListingsQueryAccountFilterType)
 			{
-				return null;
+				// UseAccountHierarchy and UseAccountHierarchyAndClient
+				case 1: 
+				case 2:
+					{
+						if (String.IsNullOrEmpty(AccountHierarchy))
+						{
+							return null;
+						}
+
+					return new ERecSearch("AccountHierarchy", String.Format("{0}/{1}/", AccountHierarchyRoot, AccountHierarchy));
+
+
+					}
+				default:
+				{
+					return null;
+				}
+
 			}
-			return new ERecSearch("AccountHierarchy", String.Format("./{0}/", AccountHierarchy));
+			
+		}
+		private static string SetIdClient(int IdWebsite, int ListingsQueryAccountFilterType)
+		{
+
+			switch (ListingsQueryAccountFilterType)
+			{
+				// UseAccountHierarchyAndClient and UseIdClient
+				case 2:
+				case 3:
+					{
+						if (IdWebsite <= 0)
+						{
+							return "";
+						}
+						return String.Format("and IdClient = {0}", IdWebsite);
+
+					}
+				default:
+					{
+						return "";
+					}
+
+			}
+
 		}
 		#endregion
 	}

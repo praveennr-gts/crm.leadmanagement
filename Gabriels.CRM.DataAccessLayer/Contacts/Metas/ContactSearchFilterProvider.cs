@@ -42,6 +42,15 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 									: new QueryContainerDescriptor<ContactESInfo>().Exists(exists => exists.Field(field => field.IdAgent));
 		}
 
+		public QueryContainer GetUnassignedAgentFilter()
+		{
+
+			return (new QueryContainerDescriptor<ContactESInfo>().Bool(b1 => b1.Must(query1 =>
+					query1.Term(term => term.Verbatim().Field(field => field.IdAgent).Value(string.Empty)) 
+				|| new QueryContainerDescriptor<ContactESInfo>().Bool(b2 => b2.MustNot(query2 =>
+						query2.Exists(exists => exists.Field(field => field.IdAgent)))))));
+		}
+
 		public QueryContainer GetRequiredOtherAgentFilter(string idAgent)
 		{
 
@@ -159,7 +168,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 								&& new QueryContainerDescriptor<ContactESInfo>().Nested(
 									nested =>
 										nested.Path(path => path.Emails)
-											  .Query(query => query.Term(term => term.Field(field => field.Emails.First().Email).Value(searchTerm)))))
+											  .Query(query => query.Wildcard(wildcard => wildcard.Field(field => field.Emails.First().Email).Value("*" + searchTerm + "*")))))
 						|| (new QueryContainerDescriptor<ContactESInfo>().Nested(
 							nested =>
 								nested.Path(path => path.Phones)

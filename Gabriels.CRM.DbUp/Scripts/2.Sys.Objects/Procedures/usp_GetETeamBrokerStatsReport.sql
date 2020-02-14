@@ -104,7 +104,7 @@ BEGIN
 	FROM CTE
 	WHERE RN = 1
 
-	SELECT ISNULL(BA.AgentNameFirst,'')+' ',ISNULL(BA.AgentNameLast,'')  [Agent Name]
+	SELECT ISNULL(BA.AgentNameFirst,'')+' '+ISNULL(BA.AgentNameLast,'')  [Agent Name]
 		,CP.OfficeName [Office/Region]
 		,SUM(D.Commission) [Total Commissions]
 		,NULLIF(CAST(AVG(L.Referral) AS DECIMAL(4, 2)), 0.00) [Avg Referral Fee]

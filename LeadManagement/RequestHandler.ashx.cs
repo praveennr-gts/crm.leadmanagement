@@ -76,7 +76,9 @@ namespace LeadManagement
 						}
 					}
 
-					if (config["view"].ToString() != "homeview" && config["view"].ToString() != "signupview")
+					if (config["view"].ToString() != "homeview" 
+						&& config["view"].ToString() != "signupview" 
+						&& config["view"].ToString() != "privacypolicyview")
 					{
 						var redirectUrl = view + (!string.IsNullOrEmpty(context.Request["id"]) ? "/" + context.Request["id"] : "");
 
@@ -142,6 +144,10 @@ namespace LeadManagement
 						else if (redirectUrl.Equals("ListingManager/CompanyListings", StringComparison.CurrentCultureIgnoreCase))
 						{
 							redirectUrl = "CompanyListingManager";
+						}
+						else if (redirectUrl.Equals("ListingManager/MlsListings", StringComparison.CurrentCultureIgnoreCase))
+						{
+							redirectUrl = "MlsListingManager";
 						}
 						else if (redirectUrl.Equals("OfflineListingManager/MyPrivate", StringComparison.CurrentCultureIgnoreCase))
 						{

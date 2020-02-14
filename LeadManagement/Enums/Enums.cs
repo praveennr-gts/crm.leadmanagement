@@ -63,7 +63,6 @@
 		GetAccounts,
 		ViewAll,
 		Detail,
-		ViewAllPortfolioUsers,
 		GetContextData,
 		SetContextData,
 
@@ -446,12 +445,14 @@
 		GetEmailTemplates,
 		GetDeals,
 		GetListingExpenseCategories,
-		GetTemplateDrafts
+		GetTemplateDrafts,
+		ViewContractSignedListings,
+		ViewTemporaryOffMarketListings
 	}
 
 	public enum ListingFilterType
 	{
-		CompanyListings, AgentListings, AgentSoldListings, All
+		CompanyListings, AgentListings, AgentSoldListings, All, MlsListings
 	}
 
 	public enum RegionLevel

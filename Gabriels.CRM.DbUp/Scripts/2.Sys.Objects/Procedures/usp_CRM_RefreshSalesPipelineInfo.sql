@@ -8,13 +8,11 @@ IF OBJECT_ID('usp_CRM_RefreshSalesPipelineInfo') IS NOT NULL
 	DROP PROCEDURE usp_CRM_RefreshSalesPipelineInfo
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_RefreshSalesPipelineInfo]
-	@IdAppUserContext INT
+CREATE PROCEDURE [dbo].[usp_CRM_RefreshSalesPipelineInfo] @IdAppUserContext INT
 	,@StartDate DATETIME
 	,@EndDate DATETIME
 AS
 BEGIN
-
 	DECLARE @IdAccountGroup INT
 		,@IdAccount INT
 		,@IdAgent VARCHAR(50) = NULL
@@ -35,6 +33,8 @@ BEGIN
 		,@TotalClosedListingsForSellers INT
 		,@Commission DECIMAL(14, 2)
 		,@IdWebsite INT
+		,@AccountHierarchy VARCHAR(400)
+		,@ClientIdWebsite INT
 
 	SELECT @IdAccountGroup = b.IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(a.IdAccountGroup, a.IdAccount)
@@ -43,13 +43,14 @@ BEGIN
 				THEN IdRecord
 			ELSE NULL
 			END
-		,@IdAppUser=b.IdAppUser
-		
+		,@IdAppUser = b.IdAppUser
+		,@AccountHierarchy = b.AccountHierarchy
 	FROM dbo.AppUser_Contexts a WITH (NOLOCK)
 	INNER JOIN dbo.AppUser b WITH (NOLOCK) ON a.IdAppUser = b.IdAppUser
 	WHERE a.IdAppUserContext = @IdAppUserContext
 
 	SELECT @IdWebsite = IdWebsite
+		,@ClientIdWebsite = ClientIdWebsite
 	FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
@@ -81,6 +82,7 @@ BEGIN
 		AND (
 			a.IdAccount = @IdAccount
 			OR @IdAccount = 0
+			OR a.AccountHierarchy LIKE @AccountHierarchy + '%'
 			)
 		AND a.Active = 1
 		AND c.ContactType = 'B'
@@ -89,25 +91,20 @@ BEGIN
 	SELECT @TotalAmountOfBuyersBudgets = SUM(ISNULL(a.Budget, 0))
 	FROM dbo.#Buyers a WITH (NOLOCK)
 
-
-
 	SELECT @TotalRepresentedBuyers = Count(DISTINCT a.IdContact)
 	FROM dbo.#Buyers a WITH (NOLOCK)
 
-
-
-	SELECT @TotalAmountOfSellersPocketListingPrices = SUM(Convert(DECIMAL, ISNULL(replace(dbo.[udf_CRM_GetExtraInfoKeyValue_Price](ListingInfo, 'Price'),',',''), 0)))
+	SELECT @TotalAmountOfSellersPocketListingPrices = SUM(Convert(DECIMAL, ISNULL(replace(dbo.[udf_CRM_GetExtraInfoKeyValue_Price](ListingInfo, 'Price'), ',', ''), 0)))
 	FROM dbo.Listing_PocketListing WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND (
 			IdAccount = @IdAccount
 			OR @IdAccount = 0
+			OR AccountHierarchy LIKE @AccountHierarchy + '%'
 			)
 		AND Active = 1
 		AND dbo.[udf_CRM_GetExtraInfoKeyValue_Channel](ListingInfo, 'Channel') = '119603|Sales'
 		AND IdAgent = ISNULL(@IdAgent, IdAgent)
-
-	
 
 	SELECT @TotalRepresentedSellersPocketListings = Count(*)
 	FROM dbo.Listing_PocketListing WITH (NOLOCK)
@@ -115,6 +112,7 @@ BEGIN
 		AND (
 			IdAccount = @IdAccount
 			OR @IdAccount = 0
+			OR AccountHierarchy LIKE @AccountHierarchy + '%'
 			)
 		AND Active = 1
 		AND IdAgent = ISNULL(@IdAgent, IdAgent)
@@ -138,6 +136,7 @@ BEGIN
 		AND (
 			a.IdAccount = @IdAccount
 			OR @IdAccount = 0
+			OR a.AccountHierarchy LIKE @AccountHierarchy + '%'
 			)
 		AND a.Active = 1
 		AND d.DateCreated >= @StartDate
@@ -174,6 +173,7 @@ BEGIN
 		AND (
 			a.IdAccount = @IdAccount
 			OR @IdAccount = 0
+			OR a.AccountHierarchy LIKE @AccountHierarchy + '%'
 			)
 		AND a.Active = 1
 		AND d.DateCreated >= @StartDate
@@ -271,130 +271,37 @@ BEGIN
 			)
 		AND d.IdDealStatus = 20
 
-	IF @IdAccountGroup = 10
-	BEGIN
-		SELECT @TotalRepresentedSellersListings = SalesListingCount
-		FROM ClientBrokerListingCount WITH (NOLOCK)
-		WHERE IdWebSite = @IdWebsite
-			AND IdAgent = ISNULL(@IdAgent, '')
+	-------
+	SELECT @TotalRepresentedSellersListings = SalesListingCount
+	FROM ClientBrokerListingCount WITH (NOLOCK)
+	WHERE IdWebsite = @IdWebsite
+		AND IdAgent = ISNULL(@IdAgent, '')
 
-		SELECT @TotalAmountOfSellersHomePrices = SUM(ISNULL(f.price, ISNULL(c.MaxPrice, 0)))
-		FROM dbo.Contact a WITH (NOLOCK)
-		INNER JOIN dbo.ContactTypes b WITH (NOLOCK) ON a.IdContact = b.IdContact
-		INNER JOIN dbo.SellerPreference c WITH (NOLOCK) ON a.Idcontact = c.IdContact
-		INNER JOIN dbo.#BuyerType d WITH (NOLOCK) ON b.IdContactType = d.IdContactType
-		LEFT JOIN [ext].[vw_SIR_Endeca_ListingsByIdWebsite] e WITH (NOLOCK) ON c.IdListing = e.IdListing_Web
-		LEFT JOIN [ext].[vw_SIR_Endeca_Listings] f WITH (NOLOCK) ON f.IdListing = e.IdListing
-			AND f.CodeListingType = 'S'
-		WHERE a.IdAccountGroup = @IdAccountGroup
-			AND (
-				a.IdAccount = @IdAccount
-				OR @IdAccount = 0
-				)
-			AND a.Active = 1
-			AND d.ContactType = 'S'
-			AND a.IdAgent = ISNULL(@IdAgent, a.IdAgent)
-	END
-	ELSE IF @IdAccountGroup = 170
-	BEGIN
-		SELECT @TotalRepresentedSellersListings = SalesListingCount
-		FROM ClientBrokerListingCount WITH (NOLOCK)
-		WHERE IdWebSite = @IdWebsite
-			AND IdAgent = ISNULL(@IdAgent, '')
+	SELECT @TotalAmountOfSellersHomePrices = SUM(ISNULL(e.price, ISNULL(c.MaxPrice, 0)))
+	FROM dbo.Contact a WITH (NOLOCK)
+	INNER JOIN dbo.ContactTypes b WITH (NOLOCK) ON a.IdContact = b.IdContact
+	INNER JOIN dbo.SellerPreference c WITH (NOLOCK) ON a.Idcontact = c.IdContact
+	INNER JOIN dbo.#BuyerType d WITH (NOLOCK) ON b.IdContactType = d.IdContactType
+	LEFT JOIN dbo.ListingDetails_MarketPulse e WITH (NOLOCK) ON c.IdListing = e.IdListing
+		AND e.CodeListingType = 'S'
+	WHERE a.IdAccountGroup = @IdAccountGroup
+		AND (
+			a.IdAccount = @IdAccount
+			OR @IdAccount = 0
+			OR a.AccountHierarchy LIKE @AccountHierarchy + '%'
+			)
+		AND a.Active = 1
+		AND d.ContactType = 'S'
+		AND a.IdAgent = ISNULL(@IdAgent, a.IdAgent)
 
-		SELECT @TotalAmountOfSellersHomePrices = SUM(ISNULL(f.price, ISNULL(c.MaxPrice, 0)))
-		FROM dbo.Contact a WITH (NOLOCK)
-		INNER JOIN dbo.ContactTypes b WITH (NOLOCK) ON a.IdContact = b.IdContact
-		INNER JOIN dbo.SellerPreference c WITH (NOLOCK) ON a.Idcontact = c.IdContact
-		INNER JOIN dbo.#BuyerType d WITH (NOLOCK) ON b.IdContactType = d.IdContactType
-		LEFT JOIN [ext].[vw_CIRE_Endeca_ListingsByIdWebsite] e WITH (NOLOCK) ON c.IdListing = e.IdListing_Web
-		LEFT JOIN [ext].[vw_CIRE_Endeca_Listings] f WITH (NOLOCK) ON f.IdListing = e.IdListing
-			AND f.CodeListingType = 'S'
-		WHERE a.IdAccountGroup = @IdAccountGroup
-			AND (
-				a.IdAccount = @IdAccount
-				OR @IdAccount = 0
-				)
-			AND a.Active = 1
-			AND d.ContactType = 'S'
-			AND a.IdAgent = ISNULL(@IdAgent, a.IdAgent)
-	END
-	ELSE IF @IdAccountGroup = 526
-	BEGIN
-		SELECT @TotalRepresentedSellersListings = SalesListingCount
-		FROM ClientBrokerListingCount
-		WHERE IdWebSite = @IdWebsite
-			AND IdAgent = ISNULL(@IdAgent, '')
-
-		SELECT @TotalAmountOfSellersHomePrices = SUM(ISNULL(f.price, ISNULL(c.MaxPrice, 0)))
-		FROM dbo.Contact a WITH (NOLOCK)
-		INNER JOIN dbo.ContactTypes b WITH (NOLOCK) ON a.IdContact = b.IdContact
-		INNER JOIN dbo.SellerPreference c WITH (NOLOCK) ON a.Idcontact = c.IdContact
-		INNER JOIN dbo.#BuyerType d WITH (NOLOCK) ON b.IdContactType = d.IdContactType
-		LEFT JOIN [ext].[vw_DE_Endeca_ListingsByIdWebsite] e WITH (NOLOCK) ON c.IdListing = e.IdListing_Web
-		LEFT JOIN [ext].[vw_DE_Endeca_Listings] f WITH (NOLOCK) ON f.IdListing = e.IdListing
-			AND f.CodeListingType = 'S'
-		WHERE a.IdAccountGroup = @IdAccountGroup
-			AND (
-				a.IdAccount = @IdAccount
-				OR @IdAccount = 0
-				)
-			AND a.Active = 1
-			AND d.ContactType = 'S'
-			AND a.IdAgent = ISNULL(@IdAgent, a.IdAgent)
-	END
-	ELSE IF @IdAccountGroup = 279
-	BEGIN
-		SELECT @TotalRepresentedSellersListings = SalesListingCount
-		FROM ClientBrokerListingCount WITH (NOLOCK)
-		WHERE IdWebSite = @IdWebsite
-			AND IdAgent = ISNULL(@IdAgent, '')
-
-		SELECT @TotalAmountOfSellersHomePrices = SUM(ISNULL(f.price, ISNULL(c.MaxPrice, 0)))
-		FROM dbo.Contact a WITH (NOLOCK)
-		INNER JOIN dbo.ContactTypes b WITH (NOLOCK) ON a.IdContact = b.IdContact
-		INNER JOIN dbo.SellerPreference c WITH (NOLOCK) ON a.Idcontact = c.IdContact
-		INNER JOIN dbo.#BuyerType d WITH (NOLOCK) ON b.IdContactType = d.IdContactType
-		LEFT JOIN [ext].[vw_TTR_Endeca_ListingsByIdWebsite] e WITH (NOLOCK) ON c.IdListing = e.IdListing_Web
-		LEFT JOIN [ext].[vw_TTR_Endeca_Listings] f WITH (NOLOCK) ON f.IdListing = e.IdListing
-			AND f.CodeListingType = 'S'
-		WHERE a.IdAccountGroup = @IdAccountGroup
-			AND (
-				a.IdAccount = @IdAccount
-				OR @IdAccount = 0
-				)
-			AND a.Active = 1
-			AND d.ContactType = 'S'
-			AND a.IdAgent = ISNULL(@IdAgent, a.IdAgent)
-	END
-	ELSE
-	BEGIN
-		SELECT @TotalRepresentedSellersListings = SalesListingCount
-		FROM ClientBrokerListingCount WITH (NOLOCK)
-		WHERE IdWebSite = @IdWebsite
-			AND IdAgent = ISNULL(@IdAgent, '')
-
-		SELECT @TotalAmountOfSellersHomePrices = SUM(ISNULL(f.price, ISNULL(c.MaxPrice, 0)))
-		FROM dbo.Contact a WITH (NOLOCK)
-		INNER JOIN dbo.ContactTypes b WITH (NOLOCK) ON a.IdContact = b.IdContact
-		INNER JOIN dbo.SellerPreference c WITH (NOLOCK) ON a.Idcontact = c.IdContact
-		INNER JOIN dbo.#BuyerType d WITH (NOLOCK) ON b.IdContactType = d.IdContactType
-		LEFT JOIN [ext].[vw_IB_Endeca_ListingsByIdWebsite] e WITH (NOLOCK) ON c.IdListing = e.IdListing_Web
-		LEFT JOIN [ext].[vw_IB_Endeca_Listings] f WITH (NOLOCK) ON f.IdListing = e.IdListing
-			AND f.CodeListingType = 'S'
-		WHERE a.IdAccountGroup = @IdAccountGroup
-			AND (
-				a.IdAccount = @IdAccount
-				OR @IdAccount = 0
-				)
-			AND a.Active = 1
-			AND d.ContactType = 'S'
-			AND a.IdAgent = ISNULL(@IdAgent, a.IdAgent)
-	END
-
-	Insert Into Cache_SalesPipelineInfo
-	SELECT @IdWebsite as IdWebsite,ISNULL(@IdAgent,'') as IdAgent,@IdAccountGroup as IdAccountGroup,@IdAccount as IdAccount, @StartDate as StartDate,
-		@EndDate as EndDate,ISNULL(@TotalAmountOfBuyersBudgets, 0) AS TotalAmountOfBuyersBudgets
+	INSERT INTO Cache_SalesPipelineInfo
+	SELECT @IdWebsite AS IdWebsite
+		,ISNULL(@IdAgent, '') AS IdAgent
+		,@IdAccountGroup AS IdAccountGroup
+		,@IdAccount AS IdAccount
+		,@StartDate AS StartDate
+		,@EndDate AS EndDate
+		,ISNULL(@TotalAmountOfBuyersBudgets, 0) AS TotalAmountOfBuyersBudgets
 		,@TotalRepresentedBuyers AS TotalRepresentedBuyers
 		,ISNULL(@TotalAmountOfSellersHomePrices, 0) AS TotalAmountOfSellersHomePrices
 		,@TotalRepresentedSellersListings AS TotalRepresentedSellersListings
@@ -410,8 +317,8 @@ BEGIN
 		,@TotalClosedListingsForSellers AS TotalClosedListingsForSellers
 		,@Commission AS Commission
 		,GetDate()
+		,@AccountHierarchy
 END
-
 GO
 
 GRANT EXEC

@@ -19,8 +19,6 @@ namespace Gabriels.CRM.Common.Authorization
 		[JsonProperty]
 		public const string RouteLead = "route-lead";
 		[JsonProperty]
-		public const string ViewMyPortfolioUsers = "view-myportfolio-users";
-		[JsonProperty]
 		public const string ViewAllLeads = "view-all-leads";
 		[JsonProperty]
 		public const string ViewMylisting = "view-mylisting";
@@ -160,6 +158,10 @@ namespace Gabriels.CRM.Common.Authorization
 		public const string ViewDashboard = "view-dashboard";
 		[JsonProperty]
 		public const string ViewOfflineListing = "view-offline-listing";
+		[JsonProperty]
+		public const string ViewContractSignedListing = "view-contract-signed-listing";
+		[JsonProperty]
+		public const string ViewTemporaryOffMarketListing = "view-temporary-off-market-listing";
 		[JsonProperty]
 		public const string ViewAgentBranding = "view-agent-branding";
 		[JsonProperty]

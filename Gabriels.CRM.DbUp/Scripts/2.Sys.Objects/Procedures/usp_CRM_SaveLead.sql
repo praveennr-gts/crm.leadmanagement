@@ -91,6 +91,7 @@ BEGIN
 		,@FirstName VARCHAR(200)
 		,@LastName VARCHAR(200)
 		,@AccountHierarchy VARCHAR(200)
+		,@EnableLeadNotification BIT
 
 	SET @DateCreated = ISNULL(@DateCreated, GETDATE())
 	SET @ProcessingTitle = @Title
@@ -238,7 +239,6 @@ BEGIN
 	BEGIN
 		SELECT TOP 1 @IdAccountGroup = IdAccountGroup
 			,@PrimaryAccount = IdAccountPrimary
-			,@AccountHierarchy = AccountHierarchy
 		FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
 		WHERE (
 				IdAccountGroup = 10
@@ -250,10 +250,9 @@ BEGIN
 	BEGIN
 		SELECT TOP 1 @IdAccountGroup = IdAccountGroup
 			,@PrimaryAccount = IdAccountPrimary
-			,@AccountHierarchy = AccountHierarchy
 		FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
 		WHERE (
-				IdWebsite = @IdWebsite
+				(ClientIdWebSite = @IdWebsite OR IdWebsite=@IdWebsite)
 				OR (
 					@IdWebsite = 10
 					AND IdAccountGroup = 10
@@ -261,6 +260,13 @@ BEGIN
 				)
 			AND IdAccount = @IdAccount
 	END
+
+
+	SELECT @AccountHierarchy = AccountHierarchy
+		FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
+		WHERE IdAccountGroup=@IdAccountGroup
+			AND IdAccount = @PrimaryAccount
+
 
 	----------------
 	-- CLM-8871
@@ -436,15 +442,26 @@ BEGIN
 		END
 
 		IF EXISTS (
-				SELECT TOP 1 1
-				FROM Configuration_StopLeadIncoming WITH (NOLOCK)
-				WHERE IdWebsite = @IdWebsite
-				)
-		BEGIN
-			COMMIT TRANSACTION
+					SELECT TOP 1 1
+					FROM Configuration_StopLeadIncoming WITH (NOLOCK)
+					WHERE (
+								(
+									IdAccountGroup = @IdAccountgroup
+									AND IdAccount = @PrimaryAccount
+									)
+								OR IdWebsite = @IdWebsite
+								)
+						AND (
+							FromIdWebsite = @Idwebsite
+							OR AllLeads = 1
+							OR IdLeadType = @IdLeadType
+								)
+					)
+				BEGIN
+					COMMIT TRANSACTION
 
-			RETURN
-		END
+					RETURN
+				END
 
 		-- https://workflow.gabriels.net/browse/CLM-1775
 		IF @Channel = 'Rentals'
@@ -550,7 +567,7 @@ BEGIN
 		--------------------------------------------
 		IF @IdAccountGroup = 581
 		BEGIN
-			SET @SQL = 'Select @id = id from Openquery([$IBEndecaServer$],''select top 1 1 as id from [$IBEndecaDBName$].dbo.Endeca_ListingsByIdWebsite_Custom WITH (NOLOCK)
+			SET @SQL = 'Select @id = id from Openquery([10.80.0.126],''select top 1 1 as id from [RE_Independent_Brokers].dbo.Endeca_ListingsByIdWebsite_Custom WITH (NOLOCK)
 				WHERE IdWebsite =' + CAST(@IdWebsite AS VARCHAR) + '  and IdListing_web=''''' + @IdRecord + ''''''')'
 			SET @PARAMDEFINITION = N'@id int OUTPUT';
 
@@ -563,7 +580,7 @@ BEGIN
 			BEGIN
 				DECLARE @Neighborhood VARCHAR(500)
 
-				SET @SQL_Assign = 'Select @Neighborhood = Neighborhood from Openquery([$IBEndecaServer$],''select AddrNeighborhood_Custom as Neighborhood from [$IBEndecaDBName$].dbo.Endeca_ListingsByIdWebsite_Custom WITH (NOLOCK)
+				SET @SQL_Assign = 'Select @Neighborhood = Neighborhood from Openquery([10.80.0.126],''select AddrNeighborhood_Custom as Neighborhood from [RE_Independent_Brokers].dbo.Endeca_ListingsByIdWebsite_Custom WITH (NOLOCK)
 					WHERE IdWebsite =' + CAST(@IdWebsite AS VARCHAR) + '  and IdListing_web=''''' + @IdRecord + ''''''')'
 				SET @PARAMDEFINITION_Assign = N'@Neighborhood VARCHAR(500) OUTPUT';
 
@@ -620,20 +637,6 @@ BEGIN
 			WHERE IdAccountGroup = @Idaccountgroup
 				AND IdAccount = @PrimaryAccount
 				AND Name = 'Lead'
-				AND IsCompany = 1
-		ELSE IF @Idaccountgroup = 279
-			OR (
-				@Idaccountgroup = 10
-				AND @PrimaryAccount = 83246
-				)
-			SELECT @IdTag = IdTag
-			FROM Configuration_Tags
-			WHERE IdAccountGroup = @Idaccountgroup
-				AND (
-					IdAccount = @PrimaryAccount
-					OR IdAccount = 0
-					)
-				AND Name = 'Agent Private Group'
 				AND IsCompany = 1
 		ELSE
 			SELECT @IdTag = IdTag
@@ -756,6 +759,7 @@ BEGIN
 						AND AgentCheck = 1
 					)
 				OR @AgentWebsiteInquiry = 'Y'
+				OR @RecordType=2
 				SET @FlagAgentCheck = 1
 
 			SELECT @IdLead = IdLead
@@ -1000,6 +1004,24 @@ BEGIN
 					,1
 					)
 
+			INSERT INTO contacttag (
+						Idcontact
+						,IdTag
+						,Active
+						)
+					
+			SELECT @IdContact
+				,b.IdTag
+				,1
+			FROM Configuration_LeadConversion a
+				Inner Join Configuration_Tags b
+				ON a.IdTag=b.IdTag
+			Where a.IdAccountGroup=@IdAccountGroup
+			AND (a.IdAccount=dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup,@IdAccount) OR a.IdAccount=0)
+			AND ((a.IsAgentTag=1 AND Isnull(@ContactIdAgent,'')<>'') OR a.IsAgentTag=0)
+
+
+
 			IF EXISTS (
 					SELECT TOP 1 1
 					FROM Configuration_LeadConversion_ContactTypes
@@ -1130,11 +1152,11 @@ BEGIN
 				AND ISNULL(@LeadFlag, '') <> 'Company Lead'
 				SET @EnableRouting = 'N'
 
-			---Kuper Lead Routing Check
+			---Kurfis Lead Routing Check
 			IF @IdAccountgroup = 10
-				AND @PrimaryAccount = 874
+				AND @PrimaryAccount = 749
 				AND @ProcessingTitle = @Title
-				SET @EnableRouting = 'N'
+				SET @EnableRouting = 'Y'
 
 			IF @EnableRouting = 'Y'
 			BEGIN
@@ -1368,6 +1390,8 @@ BEGIN
 			,@IdLogMPSEmail
 			)
 
+		Update Lead Set DateLastActive=Getdate() WHERE IdLead=@IdLead
+
 		--------------------------------------------
 		-- Send Notification
 		--------------------------------------------
@@ -1466,6 +1490,10 @@ BEGIN
 					AND ISNULL(@ContactIdAgent, '') <> ''
 					SET @IdNotificationType = 26
 
+				IF EXISTS (Select 1 From Configuration_Website_Settings WHERE IdWebsite=@IdWebsite AND LeadNotificationForNonRegisteredAgents=1)
+				OR EXISTS (Select 1 From AppUser Where IdAccountGroup=@IdAccountGroup AND IdRecord=@ContactIdAgent AND Active='Y')
+				SET @EnableLeadNotification=1
+
 				IF NOT EXISTS (
 						SELECT 1
 						FROM Appuser
@@ -1474,7 +1502,7 @@ BEGIN
 								0
 								,2
 								)
-						)
+						) AND @EnableLeadNotification=1
 				BEGIN
 					--Send Email Notification
 					INSERT INTO dbo.Queue_EmailNotification (
@@ -1778,8 +1806,12 @@ BEGIN
 		--			@DateCreated = @DateCreated
 		--	END
 END
+
+
 GO
+
 
 GRANT EXEC
 	ON [dbo].usp_CRM_SaveLead
 	TO [crm]
+

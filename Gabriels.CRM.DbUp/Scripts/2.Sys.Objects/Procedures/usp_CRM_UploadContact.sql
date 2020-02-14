@@ -621,18 +621,28 @@ BEGIN
 		
 		UNION
 		
-		SELECT IdContact
+		SELECT C.IdContact
 			,C.IdAppUser
 			,C.IdAccount
 			,b.[Name]
 		FROM #Contacts C
 		INNER JOIN Configuration_LeadConversion a ON 1 = 1
 		INNER JOIN Configuration_Tags b ON a.IdTag = b.IdTag
+		LEFT JOIN ContactTag d ON b.IdTag = d.IdTag
+			AND c.IdContact = d.IdContact
 		WHERE a.IdAccountGroup = @IdAccountGroup
 			AND (
 				a.IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
 				OR a.IdAccount = 0
-				);
+				)
+			AND (
+				(
+					a.IsAgentTag = 1
+					AND Isnull(@IdAgent, '') <> ''
+					)
+				OR a.IsAgentTag = 0
+				)
+			AND d.Tag IS NULL;
 
 		WITH CTE
 		AS (
@@ -720,6 +730,19 @@ BEGIN
 			,DELETED.IdAgent
 			,DELETED.AssignmentType
 		INTO @ContactSecondaryOwners;
+
+		UPDATE #Contacts
+		SET MobilePhone = ''
+		WHERE ISNULL(MobilePhone, '') <> ''
+			AND PrimaryPhone = MobilePhone
+
+		UPDATE #Contacts
+		SET WorkPhone = ''
+		WHERE ISNULL(WorkPhone, '') <> ''
+			AND (
+				PrimaryPhone = WorkPhone
+				OR MobilePhone = WorkPhone
+				)
 
 		INSERT INTO ContactPhones (
 			IdContact

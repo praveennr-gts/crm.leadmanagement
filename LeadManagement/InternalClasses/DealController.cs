@@ -25,10 +25,11 @@ namespace Gabriels.CRM.LeadManagement
 							DateTime? startDate,
 							DateTime? closingDate,
 							int IdDealSide,
-							int IdAgentBuy,
+							string IdAgentBuy,
 							string IdAgentList,
-
-							int? IdDealType
+							int? IdDealType,
+							double? ReferralAmount,
+							decimal? ReferralRate
 							)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
@@ -60,7 +61,9 @@ namespace Gabriels.CRM.LeadManagement
 													new SqlParameter("@IdAgentBuy ", IdAgentBuy),
 													new SqlParameter("@IdAgentList", IdAgentList),
 													new SqlParameter("@CreatedBy", IdUser),
-													new SqlParameter("@IdDealType", IdDealType)
+													new SqlParameter("@IdDealType", IdDealType),
+													new SqlParameter("@ReferralAmount", ReferralAmount),
+													new SqlParameter("@ReferralRate", ReferralRate)
 												};
 
 				rowsAffected = 0;
@@ -86,33 +89,17 @@ namespace Gabriels.CRM.LeadManagement
 							double? ContractPrice,
 							DateTime? startDate,
 							DateTime? closingDate,
-							string DealSide,
+							int? idDealSide,
 							string IdAgentBuy,
 							string IdAgentList,
 							double? CommissionBuy,
 							double? CommissionList,
 							int? IdDealType,
-							string PaidDate
+							string PaidDate,
+							double? ReferralAmount,
+							decimal? ReferralRate
 							)
 		{
-
-			int? idDealSide = null;
-			if (DealSide != null)
-			{
-				switch (DealSide.ToLower())
-				{
-					case "both":
-						idDealSide = 3;
-						break;
-					case "list":
-						idDealSide = 2;
-						break;
-					case "buy":
-						idDealSide = 1;
-						break;
-				}
-			}
-
 			List<KeyValuePair<string, int>> leadcounts = new List<KeyValuePair<string, int>>();
 			var currentUser = AuthenticationManager.CurrentUser;
 			var timezoneBL = Container.Resolve<ITimeZoneBL>();
@@ -135,7 +122,9 @@ namespace Gabriels.CRM.LeadManagement
 												new SqlParameter("@IdAgentList", IdAgentList),
 												new SqlParameter("@CommissionBuy", CommissionBuy),
 												new SqlParameter("@CommissionList", CommissionList),
-												new SqlParameter("@PaidDate", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(PaidDate), currentUser.UTCOffsetMinutes))
+												new SqlParameter("@PaidDate", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(PaidDate), currentUser.UTCOffsetMinutes)),
+												new SqlParameter("@ReferralAmount", ReferralAmount),
+												new SqlParameter("@ReferralRate", ReferralRate)
 											};
 			try
 			{

@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_Report_GetAgentRoster') IS NOT NULL
 	DROP PROCEDURE usp_Report_GetAgentRoster
 GO
 
-CREATE PROCEDURE [dbo].[usp_Report_GetAgentRoster]
+CREATE PROCEDURE [dbo].[usp_Report_GetAgentRoster]--- 170,82486,9058
 	@IdAccountgroup INT,
 	@IdAccount INT,
 	@IdUser INT
@@ -20,13 +20,14 @@ BEGIN
 	
 	DECLARE @IdAccountPrimary INT,
 			@IdWebsite INT,
-			@AccountHierarchy NVARCHAR(200)
+			@AccountHierarchy NVARCHAR(200),
+			@IsPrimaryAccount BIT = 0
 	
 
 	-------- GET ACCOUNT PRIMARY AND WEBSITE ID ---------------
 	
 	SELECT @IdAccountPrimary = IdAccountPrimary,
-			@IdWebsite = IdWebsite
+			@IdWebsite = ClientIdWebSite
 	FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
@@ -34,6 +35,15 @@ BEGIN
 	Select @AccountHierarchy = AccountHierarchy
 	From AppUser WITH(NOLOCK)
 	Where IdAppUser=@IdUser
+
+	IF EXISTS (
+			SELECT TOP 1 1
+			FROM Configuration_WebsitePrimaryAccount
+			WHERE IdWebsite = @IdWebsite
+			)
+	BEGIN
+		SET @IsPrimaryAccount = 1
+	END
 
 				 
 	
@@ -49,13 +59,13 @@ BEGIN
 	AgentPhonePrimary	=	ISNULL(A.AgentPhonePrimary,''),
 	AgentPhoneMobile	=	ISNULL(A.AgentPhoneMobile,'')
 	FROM Cache_Agent A WITH (NOLOCK)
-	WHERE EXISTS (SELECT *
-				  FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
-				  WHERE IdAccountGroup = A.IdAccountGroup
-						AND (IdAccount = A.IdAccount OR @IdAccount = 0 OR AccountHierarchy LIKE @AccountHierarchy+'%')
-						AND IdAccountGroup = @IdAccountGroup
-						AND (IdAccountPrimary = @IdAccountPrimary OR AccountHierarchy LIKE @AccountHierarchy+'%'))
-						AND IdWebsite = @IdWebsite
+	WHERE IdWebsite = @IdWebsite
+	AND (
+				@IsPrimaryAccount = 1
+				OR @IdAccount = 0
+				OR a.IdAccount = @IdAccount
+				OR a.AccountHierarchy LIKE @AccountHierarchy + '%'
+				)
 	ORDER BY AgentName 
 
 END
@@ -65,5 +75,3 @@ GO
 GRANT EXEC
 	ON [dbo].usp_Report_GetAgentRoster
 	TO [crm]
-
-

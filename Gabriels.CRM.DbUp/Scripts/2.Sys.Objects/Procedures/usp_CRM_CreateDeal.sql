@@ -26,15 +26,25 @@ CREATE PROCEDURE [dbo].[usp_CRM_CreateDeal] @IdAppUser INT = NULL
 	,@IdDealType INT = 10
 	,@PaidDate DATETIME = NULL
 	,@StartDate DATETIME = NULL
+	,@ReferralAmount MONEY = NULL
+	,@ReferralRate DECIMAL(4, 2) = NULL
 AS
 BEGIN
 	DECLARE @IdDeal INT
-			,@AccountHierarchy NVARCHAR(200)
-			
+		,@AccountHierarchy NVARCHAR(200)
+
 	SELECT @AccountHierarchy = AccountHierarchy
-	FROM Cache_ParentAccounts
+	FROM Cache_ParentAccounts WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
-		AND IdAccount = @IdAccount		
+		AND IdAccount = @IdAccount
+
+	IF (
+			ISNULL(@ReferralRate, 0) = 0
+			AND ISNULL(@IdLead, 0) != 0
+			)
+		SELECT @ReferralRate = Referral
+		FROM Lead WITH (NOLOCK)
+		WHERE IdLead = @IdLead
 
 	INSERT INTO dbo.Deal (
 		IdAccountGroup
@@ -59,6 +69,8 @@ BEGIN
 		,PaidDate
 		,StartDate
 		,AccountHierarchy
+		,ReferralAmount
+		,ReferralRate
 		)
 	VALUES (
 		@IdAccountGroup
@@ -83,6 +95,8 @@ BEGIN
 		,@PaidDate
 		,@StartDate
 		,@AccountHierarchy
+		,@ReferralAmount
+		,@ReferralRate
 		)
 END
 GO

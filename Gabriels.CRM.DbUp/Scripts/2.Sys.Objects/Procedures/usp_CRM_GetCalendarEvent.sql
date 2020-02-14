@@ -8,8 +8,7 @@ IF OBJECT_ID('usp_CRM_GetCalendarEvent') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetCalendarEvent
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_GetCalendarEvent] --10,517,NULL,'',2624
-	@IdAccountGroup INT
+CREATE PROCEDURE [dbo].[usp_CRM_GetCalendarEvent] @IdAccountGroup INT
 	,@IdAccount INT
 	,@IdAgent NVARCHAR(50) = NULL
 	,@IdListing NVARCHAR(100) = NULL
@@ -19,6 +18,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_GetCalendarEvent] --10,517,NULL,'',2624
 AS
 BEGIN
 	DECLARE @AccountHierarchy NVARCHAR(200)
+		,@PrimaryAccount INT
 
 	IF @IdAppUser IS NOT NULL
 		SELECT @IdAccountGroup = IdAccountGroup
@@ -29,6 +29,7 @@ BEGIN
 				ELSE ''
 				END
 			,@AccountHierarchy = AccountHierarchy
+			,@PrimaryAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
 		FROM dbo.AppUser WITH (NOLOCK)
 		WHERE IdAppUser = @IdAppUser
 
@@ -80,6 +81,7 @@ BEGIN
 									IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
 									OR IdAccount = 0
 									OR a.AccountHierarchy LIKE @AccountHierarchy + '%'
+									OR @AccountHierarchy LIKE a.AccountHierarchy + '%'
 									)
 								AND dbo.udf_IsUserAuthorized(IdAppUser, 'view-calendar-public-events') = 1
 							)
@@ -174,11 +176,10 @@ BEGIN
 					)
 				)
 			OR (
-				dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount) = 82278
-				AND c.IdAgent = @IdAgent
+				c.IdAgent = @IdAgent
+				AND C.IdAccountGroup = @IdAccountGroup
 				)
 			)
-		-- AND a.IdEventStatus > 0 -- show deleted events
 END
 GO
 

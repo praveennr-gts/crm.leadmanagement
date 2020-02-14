@@ -98,21 +98,18 @@ namespace LeadManagement.InternalClasses
 					throw new SecurityTokenInvalidIssuerException("Cannot find print provider configuration.");
 				}
 
-
-
 				// get the print order details
-			    var order = new XpressDocsPrintOrder
+				var order = new XpressDocsPrintOrder
 			    {
 				    Sessionid = sessionId,
 					ExternalOrderId = Guid.NewGuid().ToString(),
-					Productid = DynamicDataProviderFactory.SessionDataProvider.ProductId,
-					Templatekey = DynamicDataProviderFactory.SessionDataProvider.TemplateKey,
-					PdfUrl = DynamicDataProviderFactory.SessionDataProvider.PdfUrl
+					Productid = DynamicDataProviderFactory.CookieDataProvider.ProductId,
+					PdfUrl = DynamicDataProviderFactory.CookieDataProvider.PdfUrl
 
 			    };
 
 				var printOrderDetailsXml = XMLSerializerBL.Serialize(order);
-
+				ExceptionLogger.LogInfo(new SamlException(string.Format("Print order request: {0}", printOrderDetailsXml)));
 				// post to the print order API and get result
 				var orderApiCallResponseString = await HttpRequestor.GetPostResponseContentsAsync(xpressDocsPrintProviderBL.PrintApiEndpointUri, printOrderDetailsXml);
 				ExceptionLogger.LogInfo(new SamlException(string.Format("Print order response: {0}", orderApiCallResponseString)));

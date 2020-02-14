@@ -28,7 +28,7 @@ BEGIN
 
 		SELECT @CreatorAppUserContext = IdAppUserContext
 		FROM dbo.AppUser_Contexts WITH (NOLOCK)
-		WHERE IdAppUser = @CreatorIdAppUser
+		WHERE IdAppUser = @CreatorIdAppUser	
 
 		IF dbo.[udf_IsUserAuthorizedByContext](@CreatorAppUserContext, 'send-eblast-behalf-multiple-agents') = 1
 			OR dbo.[udf_IsUserAuthorizedByContext](@CreatorAppUserContext, 'send-eblast-behalf-single-agent') = 1
@@ -83,6 +83,8 @@ BEGIN
 		,@FeatureConfiguration VARCHAR(MAX)
 		,@FirstName VARCHAR(200)
 		,@LastName VARCHAR(200)
+		,@ListingsQueryAccountFilterType INT
+		,@AgentOfficeAccountWebsiteUrl NVARCHAR(300)
 
 	------------------------------------------------------------------------------------------------  
 	-- Get User  
@@ -160,15 +162,30 @@ BEGIN
 			OR IdAccount = 0
 			)
 
+	IF EXISTS (
+			SELECT TOP 1 1
+			FROM Configuration_Region_Feature
+			WHERE @AccountHierarchy LIKE AccountHierarchy + '%'
+				AND ISNULL(TemplateHeaderLogo, '') <> ''
+			)
+	BEGIN
+		SELECT @TemplateHeaderLogo = TemplateHeaderLogo
+		FROM Configuration_Region_Feature
+		WHERE @AccountHierarchy LIKE AccountHierarchy + '%'
+	END
+
 	SELECT @IdWebsite = a.ClientIdWebsite
 		,@WebsiteURL = ISNULL(a.WebsiteUrl, '')
 		,@AccountName = a.AccountName
 		,@AccountPrimaryContactEmail = ISNULL(a.PrimaryContactEmail, 'crm@gabriels.net')
 		,@AccountPrimaryContactPhone = ISNULL(ISNULL(a.PrimaryContactPhone1, a.PrimaryContactPhone2), '')
 		,@AccountLogo = COALESCE(b.BrokerPhoto, a.AccountLogo, '')
+		,@ListingsQueryAccountFilterType = ISNULL(cws.ListingsQueryAccountFilterType, 3)
+		,@AgentOfficeAccountWebsiteUrl = a.LocalSiteURL
 	FROM dbo.Cache_ParentAccounts a WITH (NOLOCK)
 	LEFT JOIN dbo.Configuration_Feature b WITH (NOLOCK) ON a.IdAccountGroup = b.IdAccountGroup
 		AND a.IdAccount = b.IdAccount
+	LEFT JOIN dbo.Configuration_Website_Settings cws WITH (NOLOCK) ON cws.IdWebsite = a.ClientIdWebSite
 	WHERE a.IdAccountGroup = @IdAccountGroup
 		AND a.IdAccount = @IdAccount
 
@@ -206,11 +223,11 @@ BEGIN
 			SET @AccountPrimaryContactEmail = 'marketing@sothebysrealty.com'
 			SET @AccountPrimaryContactPhone = '+1 866.899.4747'
 			SET @AgentProfile = 
-				'Founded in 1976 to provide independent brokerages with a powerful marketing and referral program for luxury listings, the Sotheby’s International Realty network was designed to connect the finest independent real estate companies to the most prestigi
-ous clientele in the world. Sotheby’s International Realty Affiliates LLC is a subsidiary of Realogy Holdings Corp. (NYSE: RLGY), a global leader in real estate franchising and provider of real estate brokerage, relocation and settlement services. In Febr
-uary 2004, Realogy entered into a long-term strategic alliance with Sotheby’s, the operator of the auction house. The agreement provided for the licensing of the Sotheby’s International Realty name and the development of a full franchise system. Affiliati
-ons in the system are granted only to brokerages and individuals meeting strict qualifications. Sotheby’s International Realty Affiliates LLC supports its affiliates with a host of operational, marketing, recruiting, educational and business development r
-esources. Franchise affiliates also benefit from an association with the venerable Sotheby’s auction house, established in 1744.'
+				'Founded in 1976 to provide independent brokerages with a powerful marketing and referral program for luxury listings, the Sothebyï¿½s International Realty network was designed to connect the finest independent real estate companies to the most prestigi
+ous clientele in the world. Sothebyï¿½s International Realty Affiliates LLC is a subsidiary of Realogy Holdings Corp. (NYSE: RLGY), a global leader in real estate franchising and provider of real estate brokerage, relocation and settlement services. In Febr
+uary 2004, Realogy entered into a long-term strategic alliance with Sothebyï¿½s, the operator of the auction house. The agreement provided for the licensing of the Sothebyï¿½s International Realty name and the development of a full franchise system. Affiliati
+ons in the system are granted only to brokerages and individuals meeting strict qualifications. Sothebyï¿½s International Realty Affiliates LLC supports its affiliates with a host of operational, marketing, recruiting, educational and business development r
+esources. Franchise affiliates also benefit from an association with the venerable Sothebyï¿½s auction house, established in 1744.'
 			SET @IdDripProcessPreference = 20 -- New Drip Mode, Use App User Context  
 			SET @AgentAddressHTML = '38 E 61st St,<br/>New York, NY 10065 USA'
 			SET @AgentAddressStreet = '38 E 61st St'
@@ -227,7 +244,7 @@ esources. Franchise affiliates also benefit from an association with the venerab
 			SET @AccountName = 'Xcelerate CRM'
 			SET @AccountPrimaryContactEmail = 'gts.xcelerate@gmail.com'
 			SET @AccountPrimaryContactPhone = '+1 212.741.0700'
-			SET @AgentProfile = 'Xcelerate is a complete real estate CRM, lead control and marketing platform that enables real estate brokers to convert real estate leads into sales and build long-term customer relationships with on-the-go, easy to use tools – le
+			SET @AgentProfile = 'Xcelerate is a complete real estate CRM, lead control and marketing platform that enables real estate brokers to convert real estate leads into sales and build long-term customer relationships with on-the-go, easy to use tools ï¿½ le
 ad aggregation, lead routing, listing emails campaigns, marketing tools, contact management.'
 			SET @IdDripProcessPreference = 20 -- New Drip Mode, Use App User Context  
 			SET @AgentAddressHTML = '9 East 40th St,<br/>New York, NY 10037 USA'
@@ -313,10 +330,9 @@ s have earned us a reputation as skilled property consultants with an effective 
 					ELSE b.ContactEmail
 					END
 				,AgentPhoto = CASE 
-					WHEN @IdWebsite = 470
-						AND ISNULL(@ProfileImageUrl, '') <> ''
-						THEN @ProfileImageUrl
-					ELSE ISNULL(a.AgentPhoto, '')
+					WHEN ISNULL(@ProfileImageUrl, '') = ''
+						THEN a.AgentPhoto
+					ELSE @ProfileImageUrl
 					END
 				,a.AgentPhonePrimary
 				,a.AgentPhoneOffice
@@ -471,6 +487,8 @@ s have earned us a reputation as skilled property consultants with an effective 
 					FROM Appuser_Contexts
 					WHERE IdAppUser = b.IdAppUser
 					)
+				,ListingsQueryAccountFilterType = @ListingsQueryAccountFilterType
+				,AgentOfficeAccountWebsiteUrl = d.LocalSiteURL
 			FROM dbo.Cache_Agent a WITH (NOLOCK)
 			LEFT JOIN AppUser b WITH (NOLOCK) ON a.IdAccount = b.IdAccount
 				AND a.IdAccountGroup = b.IdAccountGroup
@@ -573,12 +591,13 @@ s have earned us a reputation as skilled property consultants with an effective 
 					FROM Appuser_Contexts
 					WHERE IdAppUser = @IdAppuser
 					)
+				,ListingsQueryAccountFilterType = @ListingsQueryAccountFilterType
+				,AgentOfficeAccountWebsiteUrl = @AgentOfficeAccountWebsiteUrl
 		END
 	END
 END
-
 GO
 
-GRANT EXEC 
-	ON [dbo].[usp_Utility_GetAgentByIdAgentOrAuthenticationToken]
+GRANT EXEC
+	ON [dbo].usp_Utility_GetAgentByIdAgentOrAuthenticationToken
 	TO [crm]

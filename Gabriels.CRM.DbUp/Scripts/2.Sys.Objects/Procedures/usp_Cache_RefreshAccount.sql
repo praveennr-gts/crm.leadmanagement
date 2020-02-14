@@ -472,6 +472,7 @@ BEGIN
 			,PrimaryContactEmail = NULLIF(c.PrimaryContactEmail, '')
 			,PrimaryContactPhone1 = ISNULL(c.PrimaryContactPhone1, ISNULL(bm.BrokerPhonePrimary, ''))
 			,PrimaryContactPhone2 = NULLIF(c.PrimaryContactPhone2, '')
+			,LocalSiteURL = ISNULL(bm.LocalSiteURL,'')
 		FROM dbo.Cache_ParentAccounts_Process a WITH (NOLOCK)
 		LEFT JOIN dbo.vw_Admin_Accounts b WITH (NOLOCK) ON a.IdAccountGroup = b.IdAccountGroup
 			AND a.IdAccount = b.IdAccount
@@ -516,6 +517,7 @@ BEGIN
 			,PrimaryContactPhone1
 			,PrimaryContactPhone2
 			,WebsiteName
+			,LocalSiteURL
 			)
 		SELECT TOP 9 IdAccountGroup
 			,0
@@ -535,6 +537,7 @@ BEGIN
 			,PrimaryContactPhone1
 			,PrimaryContactPhone2
 			,WebsiteName
+			,LocalSiteURL
 		FROM Cache_ParentAccounts_Process WITH (NOLOCK)
 		WHERE IdAccountGroup IN (
 				SELECT IdAccountGroup
@@ -687,6 +690,8 @@ BEGIN
 		SET PrimaryContactEmail = 'info@ttrsir.com'
 		WHERE IdAccountGroup = 279
 
+		UPDATE Cache_ParentAccounts_Process
+		SET ClientIdWebsite = IdWebsite
 		INSERT INTO CRM_Listings.dbo.Refresh_Log (Message)
 		VALUES ('usp_Cache_RefreshAccount - Delta Process Started')
 
@@ -737,6 +742,7 @@ BEGIN
 				,PrimaryContactPhone2
 				,WebsiteName
 				,OfficeName
+				,LocalSiteURL
 			FROM Cache_ParentAccounts
 			
 			EXCEPT
@@ -755,6 +761,7 @@ BEGIN
 				,PrimaryContactPhone2
 				,WebsiteName
 				,OfficeName
+				,LocalSiteURL
 			FROM Cache_ParentAccounts_Process
 			) T
 
@@ -773,6 +780,8 @@ BEGIN
 			,C.PrimaryContactPhone2 = CP.PrimaryContactPhone2
 			,C.WebsiteName = CP.WebsiteName
 			,C.OfficeName = CP.OfficeName
+			,C.ClientIdWebSite = CP.IdWebsite
+			,C.LocalSiteURL = CP.LocalSiteURL
 		FROM Cache_ParentAccounts C
 		INNER JOIN @Delta_Table D ON C.IdWebsite = D.IdWebsite
 			AND C.IdAccountGroup = D.IdAccountGroup
@@ -803,16 +812,13 @@ BEGIN
 		FROM [10.80.0.124].[RE_Independent_Brokers_G2].dbo.Admin_Internal_AccountWebsiteLink
 
 		UPDATE a
-		SET a.AccountHierarchy = STUFF((
+		SET a.AccountHierarchy = CAST(a.IdAccountGroup AS VARCHAR)+'/'+STUFF((
 					SELECT '/' + CAST(IdAccount AS VARCHAR)
 					FROM dbo.[udfEndeca_GetParentAccounts](a.IdAccountGroup, a.IdAccount)
 					ORDER BY [LEVEL] DESC
 					FOR XML PATH('')
-					), 1, 1, '') 
+					), 1, 1, '')
 		FROM Cache_ParentAccounts a
-
-		UPDATE Cache_ParentAccounts
-		SET ClientIdWebSite = IdWebSite
 
 		UPDATE Cache_ParentAccounts
 		SET IdWebsite = 170
@@ -823,7 +829,7 @@ BEGIN
 				)
 
 		UPDATE Cache_ParentAccounts
-		SET IdWebsite = 526,ClientIdWebSite=526
+		SET IdWebsite = 526
 		WHERE IdAccountGroup = 526
 
 		TRUNCATE TABLE Cache_Websites_AccountHierarchy
@@ -832,16 +838,16 @@ BEGIN
 			IdWebsite
 			,AccountHierarchy
 			)
-		SELECT b.IdWebSite
+		SELECT b.ClientIdWebSite
 			,b.AccountHierarchy
 		FROM vw_Admin_AccountWebsiteLink a
-		INNER JOIN Cache_ParentAccounts b ON a.IdWebSite = b.IdWebsite
+		INNER JOIN Cache_ParentAccounts b ON a.IdWebSite = b.ClientIdWebSite
 			AND a.IdAccount = b.IdAccount
 
 		UPDATE CP
 		SET CP.AccountHierarchy = CW.AccountHierarchy
 		FROM Cache_ParentAccounts CP
-		INNER JOIN Cache_Websites_AccountHierarchy CW ON CP.IdWebsite = CW.IdWebsite
+		INNER JOIN Cache_Websites_AccountHierarchy CW ON CP.ClientIdWebSite = CW.IdWebsite
 		WHERE CP.AccountHierarchy IS NULL
 
 		INSERT INTO CRM_Listings.dbo.Refresh_Log (Message)
@@ -998,7 +1004,7 @@ BEGIN
 			UPDATE Cache_PipelineInfo
 			WITH (ROWLOCK)
 
-			SET Port = 10950
+			SET Port = 10940
 			WHERE IdWebsite = 170
 
 			UPDATE Cache_PipelineInfo
@@ -1015,80 +1021,6 @@ BEGIN
 
 			INSERT INTO CRM_Listings.dbo.Refresh_Log (Message)
 			VALUES ('usp_Cache_RefreshAccount - Pipeline Info Refresh Started')
-
-			COMMIT TRAN
-		END TRY
-
-		BEGIN CATCH
-			ROLLBACK TRAN
-
-			RETURN
-		END CATCH
-	END
-	
-	IF dbo.udf_CRM_GetEnvironmentVariable('CRMEnvironment') = 'Development'
-	BEGIN
-		BEGIN TRY
-			BEGIN TRAN
-
-			TRUNCATE TABLE dbo.Cache_PipelineInfo
-
-			INSERT INTO dbo.Cache_PipelineInfo (
-				IdWebsite
-				,Host
-				,Port
-				)
-			SELECT IdWebsite
-				,Host
-				,Port
-			FROM dbo.vw_CMS_RENO_Pipelines WITH (NOLOCK)
-			WHERE IdPipelineType = 1
-
-			IF NOT EXISTS (
-					SELECT *
-					FROM Cache_PipelineInfo WITH (NOLOCK)
-					WHERE IdWebsite = 493
-					)
-			BEGIN
-				INSERT INTO Cache_PipelineInfo (
-					IdWebsite
-					,Host
-					,Port
-					)
-				VALUES (
-					493
-					,'172.20.0.68'
-					,10980
-					)
-			END
-
-			DELETE
-			FROM Cache_PipelineInfo
-			WHERE IdWebsite IN (
-					524
-					,514
-					)
-
-			INSERT INTO Cache_PipelineInfo (
-				IdWebsite
-				,Host
-				,Port
-				)
-			VALUES (
-				524
-				,'172.20.0.68'
-				,10980
-				)
-				,(
-				514
-				,'172.20.0.68'
-				,10980
-				)
-				,(
-				562
-				,'172.20.0.68'
-				,10980
-				)
 
 			COMMIT TRAN
 		END TRY

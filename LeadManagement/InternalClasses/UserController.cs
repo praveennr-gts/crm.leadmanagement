@@ -276,7 +276,7 @@ namespace Gabriels.CRM.LeadManagement
             int IdAccount = currentUser.IdAccount;
             int IdAccountGroup = currentUser.IdAccountGroup;
             string IdAgent = currentUser.IdAgent;
-            return GetDbAgents(IdAgent, IdAccountGroup, IdAccount, (currentUser.RecordType != RecordType.Agent));
+            return GetDbAgents(IdAgent, IdAccountGroup, IdAccount, (currentUser.RecordType != RecordType.Agent), 10, false);
         }
         public static List<Dictionary<string, object>> GetDBAgentsAllFields()
         {
@@ -536,7 +536,7 @@ namespace Gabriels.CRM.LeadManagement
             int IdAccountGroup = currentUser.IdAccountGroup;
             Website Website = currentUser.Website;
 
-            return EndecaUtility.GetWebsiteFilters(Website.IdWebsite, currentUser.WebsiteAccountHierarchy, IdAccount, IdAccountGroup);
+            return EndecaUtility.GetWebsiteFilters(Website.ClientIdWebsite, currentUser.WebsiteAccountHierarchy, (int)currentUser.ListingsQueryAccountFilterType, IdAccount, IdAccountGroup);
         }
 
 

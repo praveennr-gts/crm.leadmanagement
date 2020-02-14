@@ -1,4 +1,5 @@
-﻿using Gabriels.CRM.BusinessLayer.Base;
+﻿using System;
+using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Web;
 using Gabriels.CRM.DataAccessLayer.Account;
@@ -36,11 +37,11 @@ namespace Gabriels.CRM.BusinessLayer.Account
 							$"idAgent={user.IdUser}&" +
 							$"idWebsite={user.Website.ClientIdWebsite}";
 
-			var url = $"http://{adminV4SSOUrl}/SSOProvider.ashx?{queryString}";
+			var url = $"{adminV4SSOUrl}/SSOProvider.ashx?{queryString}";
 
 			var tokenInfo = await _adminToolSSODAL.GetTokenInfo(url);
 
-			await _webRequestor.GetWithNoResultAsync($"http:{tokenInfo.BaseUrl}/imageuploader.ashx?" +
+			await _webRequestor.GetWithNoResultAsync($"{new Uri(url).Scheme}:{tokenInfo.BaseUrl}/imageuploader.ashx?" +
 																			$"SSOToken={tokenInfo.Token}&" +
 																			$"imageUrl={HttpUtility.UrlEncode(imageUrl)}&" +
 																			$"path=welcome cards", VelocityUserAgent);

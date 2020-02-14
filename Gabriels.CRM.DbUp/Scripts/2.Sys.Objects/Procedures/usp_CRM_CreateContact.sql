@@ -182,6 +182,7 @@ BEGIN
 		ON a.IdTag=b.IdTag
 		Where a.IdAccountGroup=@IdAccountGroup
 		AND (a.IdAccount=dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup,@IdAccount) OR a.IdAccount=0)
+		AND ((a.IsAgentTag=1 AND Isnull(@IdAgent, '')<>'') OR a.IsAgentTag=0)
 
 
 		SELECT @MinId = Min(idno)
@@ -900,6 +901,7 @@ BEGIN
 							,@IdAgent = @IdAgent
 							,@IdRecord = ''
 							,@Comments = 'AUTO CONTACT CONVERT'
+							,@AddedInUI = 1
 
 						IF ISNULL(@IdAgent, '') <> ''
 							EXEC Usp_crm_appendleadactivity @IdLead = @IdLead
@@ -908,6 +910,7 @@ BEGIN
 								,@IdAgent = @IdAgent
 								,@IdRecord = ''
 								,@Comments = 'Lead Assigned'
+								,@AddedInUI = 1
 					END
 				END
 
@@ -1201,11 +1204,10 @@ BEGIN
 		SELECT - 1 AS Result;
 	END CATCH
 END
+
 GO
 
 
 GRANT EXEC
 	ON [dbo].usp_CRM_CreateContact
 	TO [crm]
-
-
