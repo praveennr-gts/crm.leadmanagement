@@ -25,7 +25,7 @@ namespace Gabriels.CRM.LeadManagement
 							DateTime? startDate,
 							DateTime? closingDate,
 							int IdDealSide,
-							int IdAgentBuy,
+							string IdAgentBuy,
 							string IdAgentList,
 							int? IdDealType,
 							double? ReferralAmount,
@@ -89,7 +89,7 @@ namespace Gabriels.CRM.LeadManagement
 							double? ContractPrice,
 							DateTime? startDate,
 							DateTime? closingDate,
-							string DealSide,
+							int? idDealSide,
 							string IdAgentBuy,
 							string IdAgentList,
 							double? CommissionBuy,
@@ -100,24 +100,6 @@ namespace Gabriels.CRM.LeadManagement
 							decimal? ReferralRate
 							)
 		{
-
-			int? idDealSide = null;
-			if (DealSide != null)
-			{
-				switch (DealSide.ToLower())
-				{
-					case "both":
-						idDealSide = 3;
-						break;
-					case "list":
-						idDealSide = 2;
-						break;
-					case "buy":
-						idDealSide = 1;
-						break;
-				}
-			}
-
 			List<KeyValuePair<string, int>> leadcounts = new List<KeyValuePair<string, int>>();
 			var currentUser = AuthenticationManager.CurrentUser;
 			var timezoneBL = Container.Resolve<ITimeZoneBL>();

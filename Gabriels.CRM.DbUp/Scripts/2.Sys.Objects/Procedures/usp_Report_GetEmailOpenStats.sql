@@ -32,7 +32,7 @@ BEGIN
 	-----------------------------------------------------------------------------------------------------------------
 	-- Get Email Sent Details
 	-----------------------------------------------------------------------------------------------------------------
-	SELECT b.NAME AS [Lead Name]
+	SELECT ISNULL(b.FirstName,'')+' '+ISNULL(b.LastName,'') AS [Lead Name]
 		,b.Email AS [Lead Email]
 		,a.DateCreated AS [Mail Created Date]
 		,a.IdCampaignEmail

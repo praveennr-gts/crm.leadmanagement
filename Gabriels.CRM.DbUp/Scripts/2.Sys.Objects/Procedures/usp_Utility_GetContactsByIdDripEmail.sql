@@ -32,6 +32,7 @@ BEGIN
 		,@AgentAddressHTML VARCHAR(MAX) = ''
 		,@AgentIdAccount INT
 		,@AgentPhoto VARCHAR(500)
+		,@AgentOfficeAccountWebsiteUrlDomain NVARCHAR(500)
 
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
@@ -78,6 +79,7 @@ BEGIN
 		,@AccountPrimaryContactPhone = COALESCE(a.PrimaryContactPhone1, a.PrimaryContactPhone2, '')
 		,@IdWebsite = a.ClientIdWebsite
 		,@WebsiteUrl = ISNULL(a.WebsiteUrl, '')
+		,@AgentOfficeAccountWebsiteUrlDomain = REPLACE(REPLACE(REPLACE(a.localsiteurl,'http://',''),'https://',''),'www.','')
 	FROM dbo.Cache_ParentAccounts a WITH (NOLOCK)
 	LEFT JOIN dbo.Configuration_Feature b WITH (NOLOCK) ON (
 			a.IdAccount = b.IdAccount
@@ -201,6 +203,11 @@ BEGIN
 				THEN @AccountPrimaryContactPhone
 			ELSE b.AgentPhoneOffice
 			END
+		,AgentPhoneMobile = CASE 
+					WHEN ISNULL(ap.ContactMobile, '') = ''
+						THEN CAT.AgentPhoneMobile
+					ELSE ap.ContactMobile
+					END
 		,AgentPhoto = CASE 
 			WHEN a.IdAccountGroup = 10
 				AND a.IdAccount = 948
@@ -283,6 +290,7 @@ BEGIN
 		,AgentAddress = REPLACE(@AgentAddressHTML, '<br/>', '')
 		,AgentAddressHTML = REPLACE(@AgentAddressHTML, '<br/>', '')
 		,CacheAgentMail = b.AgentEmail
+		,AgentOfficeAccountWebsiteUrlDomain = @AgentOfficeAccountWebsiteUrlDomain
 	FROM dbo.Contact a WITH (NOLOCK)
 	INNER JOIN #Contacts X ON a.IdContact = X.IdContact
 	LEFT JOIN dbo.Cache_Agent b WITH (NOLOCK) ON ISNULL(@IdAgent, a.IdAgent) = b.IdAgent --Use @IdAgent's info for sender when not NULL  

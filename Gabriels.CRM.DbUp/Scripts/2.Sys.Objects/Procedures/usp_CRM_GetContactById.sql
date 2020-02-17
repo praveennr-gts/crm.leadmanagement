@@ -23,6 +23,7 @@ BEGIN
 		,@IdAccountGroup INT
 		,@IdAgent VARCHAR(50)
 		,@IdWebsite INT
+		,@ClientIdWebsite INT
 		,@VerificationCode VARCHAR(4000)
 		,@LatestNotifiedAgent VARCHAR(50)
 		,@RoutingAgents VARCHAR(4000)
@@ -64,10 +65,11 @@ BEGIN
 	END
 
 	SELECT @IdWebsite = IdWebsite
+		,@ClientIdWebsite = ClientIdWebSite
 	FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
-		AND IdAccount = @IdAccount		
-	
+		AND IdAccount = @IdAccount
+
 	IF EXISTS (
 			SELECT TOP 1 1
 			FROM dbo.Configuration_ContactStatus WITH (NOLOCK)
@@ -293,7 +295,10 @@ BEGIN
 		LEFT JOIN dbo.LeadType ltt WITH (NOLOCK) ON @IsAdminMode = 0
 			AND d.IdLeadType = ltt.IdLeadType
 		LEFT JOIN Cache_Agent cag WITH (NOLOCK) ON a.IdAgent = cag.IdAgent
-			AND cag.IdWebsite = @IdWebsite
+			AND (
+				(cag.IdWebsite = @IdWebsite)
+				OR (cag.IdWebsite = @ClientIdWebsite)
+				)
 		LEFT JOIN ContactSecondaryOwners CSO WITH (NOLOCK) ON a.IdContact = CSO.IdContact
 			AND CSO.IdAppUser = @IdAppUser
 		WHERE a.IdContact = @IdContact

@@ -125,6 +125,7 @@
     <Compile Include="Contacts\WidgetsStats.cs" />
     <Compile Include="DataMiddleware\ConnectionDetails.cs" />
     <Compile Include="Deals\Deal.cs" />
+    <Compile Include="Deals\DealSide.cs" />
     <Compile Include="Deals\DealStatus.cs" />
     <Compile Include="Deals\DealType.cs" />
     <Compile Include="DX\LocationSuggestResult.cs" />

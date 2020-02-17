@@ -76,7 +76,9 @@ namespace LeadManagement
 						}
 					}
 
-					if (config["view"].ToString() != "homeview" && config["view"].ToString() != "signupview")
+					if (config["view"].ToString() != "homeview" 
+						&& config["view"].ToString() != "signupview" 
+						&& config["view"].ToString() != "privacypolicyview")
 					{
 						var redirectUrl = view + (!string.IsNullOrEmpty(context.Request["id"]) ? "/" + context.Request["id"] : "");
 

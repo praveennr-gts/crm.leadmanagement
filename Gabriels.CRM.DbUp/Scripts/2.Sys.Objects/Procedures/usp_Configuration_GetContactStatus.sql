@@ -11,8 +11,8 @@ GO
 CREATE PROCEDURE [dbo].[usp_Configuration_GetContactStatus] @IdAppUser INT = NULL
 AS
 BEGIN
-	IF(@IdAppUser IS NULL)
-	BEGIN 
+	IF (@IdAppUser IS NULL)
+	BEGIN
 		SELECT DISTINCT IdContactStatus
 			,[Name]
 			,[Key] AS 'Key'
@@ -21,14 +21,20 @@ BEGIN
 	END
 	ELSE
 	BEGIN
-
 		DECLARE @IdWebsite INT = 0
+			,@IdRole INT
 
 		SELECT @IdWebsite = IdWebsite
 		FROM AppUser_Contexts AC
 		INNER JOIN dbo.Cache_ParentAccounts CP WITH (NOLOCK) ON AC.IdAccountGroup = CP.IdAccountGroup
 			AND AC.IdAccount = CP.IdAccount
 		WHERE AC.IdAppUser = @IdAppUser
+
+		SELECT @IdRole = r.IdRole
+		FROM Roles r
+		INNER JOIN AppUser_Context_Roles c ON r.IdRole = c.IdRole
+		INNER JOIN AppUser_Contexts ac ON c.IdAppUserContext = ac.IdAppUserContext
+		WHERE ac.IdAppUser = @IdAppUser
 
 		IF NOT EXISTS (
 				SELECT TOP 1 1
@@ -52,6 +58,21 @@ BEGIN
 				AND CLA.IdAppuser = @IdAppUser
 			ORDER BY [Name]
 		END
+		ELSE IF EXISTS (
+				SELECT TOP 1 1
+				FROM Configuration_ContactStatus_Role
+				WHERE IdRole = @IdRole
+				)
+		BEGIN
+			SELECT CL.IdContactStatus
+				,CL.[Name]
+				,CL.[Key] AS 'Key'
+			FROM dbo.Configuration_ContactStatus CL WITH (NOLOCK)
+			INNER JOIN dbo.Configuration_ContactStatus_Role CCR WITH (NOLOCK) ON CL.IdContactStatus = CCR.IdContactStatus
+			WHERE IdWebsite = @IdWebsite
+				AND CCR.IdRole = @IdRole
+			ORDER BY [Name]
+		END
 		ELSE
 		BEGIN
 			SELECT IdContactStatus
@@ -64,7 +85,6 @@ BEGIN
 		END
 	END
 END
-GO
 
 GRANT EXEC
 	ON [dbo].usp_Configuration_GetContactStatus

@@ -16,12 +16,14 @@ CREATE PROCEDURE [dbo].[usp_CRM_GetContactTags] @IdAppUser INT
 	WITH RECOMPILE
 AS
 BEGIN
-SET @IncludeCompanySendOnly=1
+	SET @IncludeCompanySendOnly = 1
+
 	DECLARE @IdAccount INT
 		,@IdAccountgroup INT
 		,@IdAgent VARCHAR(50) = NULL
 		,@AccountHierarchy VARCHAR(200)
 		,@DisplayCompanySendOnly BIT = 0
+		,@IdRole INT
 
 	SELECT @IdAccount = dbo.[udf_CRM_GetPrimaryAccount](IdAccountgroup, IdAccount)
 		,@IdAccountgroup = IdAccountgroup
@@ -34,12 +36,18 @@ SET @IncludeCompanySendOnly=1
 	FROM appuser WITH (NOLOCK)
 	WHERE IdAppUser = @IdAppUser
 
+	SELECT @IdRole = r.IdRole
+	FROM Roles r
+	INNER JOIN AppUser_Context_Roles c ON r.IdRole = c.IdRole
+	INNER JOIN AppUser_Contexts ac ON c.IdAppUserContext = ac.IdAppUserContext
+	WHERE ac.IdAppUser = @IdAppUser
+
 	IF (dbo.udf_IsUserAuthorized(@IdAppUser, 'associate-company-send-only-tag') = 1)
 		AND (dbo.udf_IsUserAuthorized(@IdAppUser, 'manage-company-send-only-tag') = 1)
-		AND @IncludeCompanySendOnly=1
-	SET @DisplayCompanySendOnly=1
+		AND @IncludeCompanySendOnly = 1
+		SET @DisplayCompanySendOnly = 1
 
-SELECT co.IdTag
+	SELECT co.IdTag
 		,Co.NAME AS NAME
 		,co.IsPredefined
 		,co.IsCompany
@@ -50,12 +58,14 @@ SELECT co.IdTag
 	FROM Configuration_Tags Co WITH (NOLOCK)
 	LEFT JOIN AppUser au ON @IncludeCreatedByInfo = 1
 		AND Co.IdAppUser = au.IdAppUser
+	LEFT JOIN Configuration_TagRole cr ON co.IdTag = cr.IdTag
+		AND cr.IdRole = @IdRole
 	WHERE co.IdAccountGroup = @IdAccountGroup
 		AND (
 			co.IdAccount = @IdAccount
 			OR @IdAccount = 0
 			OR co.IdAccount = 0
-			OR co.AccountHierarchy LIKE @AccountHierarchy+'%'
+			OR co.AccountHierarchy LIKE @AccountHierarchy + '%'
 			)
 		AND (
 			co.IdAppUser = @IdAppUser
@@ -72,10 +82,13 @@ SELECT co.IdTag
 				AND co.IsCompanySendOnly = 1
 				)
 			)
+		AND (
+			ISNULL(Co.IsRoleTag, 0) = 0
+			OR cr.IdTag IS NOT NULL
+			)
 	ORDER BY NAME
 END
 
-GO
 
 GRANT EXEC
 	ON [dbo].usp_CRM_GetContactTags
