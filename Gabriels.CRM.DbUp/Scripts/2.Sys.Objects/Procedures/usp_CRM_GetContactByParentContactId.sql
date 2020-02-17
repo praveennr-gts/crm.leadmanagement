@@ -40,7 +40,7 @@ BEGIN
 		AND cp.[Primary] = 1
 	WHERE a.IdParentContact = @IdParentContact
 		AND a.Active = 1
-	ORDER BY a.Name
+	ORDER BY ISNULL(a.FirstName,'')+' '+ISNULL(a.LastName,'')
 END
 
 GO

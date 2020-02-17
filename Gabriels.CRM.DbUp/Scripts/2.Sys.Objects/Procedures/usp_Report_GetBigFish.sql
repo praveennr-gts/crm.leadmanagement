@@ -32,7 +32,7 @@ BEGIN
 	----------------------------------------------------------------
 	--- Get the Lead details and Extrainfo values
 	----------------------------------------------------------------
-	SELECT '<a target="_blank" href="http://gtscrm.gabriels.net/LeadDetail/' + CONVERT(VARCHAR(20), ISNULL(a.Idlead, '')) + '">' + ISNULL(b.Name, '') + '</a>' AS [Company Name]
+	SELECT '<a target="_blank" href="http://gtscrm.gabriels.net/LeadDetail/' + CONVERT(VARCHAR(20), ISNULL(a.Idlead, '')) + '">' + ISNULL(b.FirstName,'')+' '+ISNULL(b.LastName,'') + '</a>' AS [Company Name]
 		,DATEDIFF(DAY, a.DateLastActive, GETDATE()) AS LastActiveDaysElapsed
 		,b.ExtraInfo
 		,CONVERT(VARCHAR, a.DateLastActive, 101) AS [Date Last Activity]

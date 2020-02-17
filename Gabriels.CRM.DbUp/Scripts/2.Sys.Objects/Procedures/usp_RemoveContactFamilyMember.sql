@@ -20,12 +20,12 @@ Begin Try
 
 Declare @Birthday date,@IdContact INT,@MemberName Varchar(32),@IdLead INT
 
-Select @Birthday=Birthday,@MemberName=Name,@IdContact=IdContact
+Select @Birthday=Birthday,@MemberName=ISNULL(FirstName,'')+' '+ISNULL(LastName,''),@IdContact=IdContact
 FROM ContactFamilyMembers Where IdContactFamilyMember=@IdContactFamilyMember
 
 Delete from ContactFamilyMembers Where IdContactFamilyMember=@IdContactFamilyMember
 
-IF ISNULL(@Birthday,'')<>''
+IF ISNULL(@Birthday,'') <> ''
 Begin
 
 Declare @ContactName Varchar(32),@DeleteEventName Varchar(200)

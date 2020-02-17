@@ -909,7 +909,7 @@ BEGIN
 				,IdAgent
 				,IdAccount
 				,IdAccountGroup
-				,Name
+				,ISNULL(FirstName,'')+' '+ISNULL(LastName,'')
 				,Email
 				,Phone
 				,ExtraInfo
