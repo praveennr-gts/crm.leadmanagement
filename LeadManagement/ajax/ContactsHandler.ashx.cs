@@ -205,6 +205,7 @@ namespace LeadManagement.ajax
 					var recordsTo = ActionParameters.GetIntOrNull("to");
 					var orderBy = ActionParameters.GetString("orderBy");
 					var orderAscending = ActionParameters.GetBoolorNull("orderAscending") ?? false;
+					var searchTerm = ActionParameters.GetString("searchTerm");
 					var result = await ContactSearcher.SearchContactsByAgentAndDateAssignedAsync(
 						idAgent,
 						startAssignedDate,
@@ -212,7 +213,8 @@ namespace LeadManagement.ajax
 						recordsFrom,
 						recordsTo,
 						orderBy,
-						orderAscending);
+						orderAscending,
+						searchTerm);
 					return new ProcessActionResult
 					{
 						Status = true, Data = new {contacts = result.Item1, totalResults = result.Item2}
