@@ -29,7 +29,7 @@ BEGIN
 		,OpenHouse4Date
 		,OpenHouse3Time
 		,OpenHouse4Time
-	FROM [CRM_Listings_Dev].dbo.Enhanced_Listings WITH (NOLOCK)
+	FROM [$ListingsDatabase$].dbo.Enhanced_Listings WITH (NOLOCK)
 	WHERE Idlisting = @IdListing 
 		AND IdAccountGroup = @IdAccountGroup
 	ORDER BY SearchLastUpdate DESC
