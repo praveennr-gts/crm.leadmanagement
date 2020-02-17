@@ -8,23 +8,33 @@ IF OBJECT_ID('usp_Utility_GetIdAgentbyAgentEmail') IS NOT NULL
 	DROP PROCEDURE usp_Utility_GetIdAgentbyAgentEmail
 GO
 
-CREATE procedure [dbo].[usp_Utility_GetIdAgentbyAgentEmail]
-	@AgentEmail VARCHAR(500)
+CREATE PROCEDURE [dbo].[usp_Utility_GetIdAgentbyAgentEmail] @AgentEmail VARCHAR(500)
+	,@IdAccountGroup INT
 AS
 BEGIN
-
-	
-	SELECT a.IdAgent, a.IdWebsite, a.IdAccountGroup, a.IdAccount FROM Cache_Agent a
-	INNER JOIN Cache_ParentAccounts b
-	ON a.IdAccountGroup=b.IdAccountGroup AND a.IdAccount=b.IdAccount AND a.IdWebsite=b.IdWebsite
-	LEFT JOIN AppUser c
-	ON a.IdAccountGroup=c.IdAccountGroup AND a.IdAccount=c.IdAccount AND a.IdAgent=c.IdRecord
-	WHERE (AgentEmail = @AgentEmail OR AgentEmail=REPLACE(@AgentEmail,'@sothebysrealty.com','@sir.com')) AND a.IdWebsite <> 180-- Exclude from SIR Corp
-	ORDER BY CASE WHEN c.IdAppUser IS NOT NULL THEN 1
-					ELSE 2 END
-	
+	SELECT a.IdAgent
+		,a.IdWebsite
+		,a.IdAccountGroup
+		,a.IdAccount
+	FROM Cache_Agent a
+	INNER JOIN Cache_ParentAccounts b ON a.IdAccountGroup = b.IdAccountGroup
+		AND a.IdAccount = b.IdAccount
+		AND a.IdWebsite = b.IdWebsite
+	LEFT JOIN AppUser c ON a.IdAccountGroup = c.IdAccountGroup
+		AND a.IdAccount = c.IdAccount
+		AND a.IdAgent = c.IdRecord
+	WHERE (
+			AgentEmail = @AgentEmail
+			OR AgentEmail = REPLACE(@AgentEmail, '@sothebysrealty.com', '@sir.com')
+			)
+		AND a.IdAccountGroup = @IdAccountGroup
+		AND a.IdWebsite <> 180 -- Exclude from SIR Corp
+	ORDER BY CASE 
+			WHEN c.IdAppUser IS NOT NULL
+				THEN 1
+			ELSE 2
+			END
 END
-
 GO
 
 GRANT EXEC
