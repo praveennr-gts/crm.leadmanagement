@@ -82,7 +82,7 @@ BEGIN
 
 	WITH CTE
 	AS (
-		SELECT DISTINCT a.NAME AS 'Client Name'
+		SELECT DISTINCT ISNULL(a.Firstname,'')+' '+ISNULL(a.LastName,'') AS 'Client Name'
 			,a.IdContact
 			,STUFF((
 					SELECT ',' + CTT.NAME
