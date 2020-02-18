@@ -1,3 +1,4 @@
+
 SET ANSI_NULLS ON
 GO
 
@@ -17,7 +18,8 @@ BEGIN
 	DECLARE @IdWebsite INT = dbo.udf_GetIdWebsiteByIdDripEmail(@IdDripEmail)
 	DECLARE @IdClient INT = dbo.udf_GetRedisPrefixByIdWebsite(@IdWebsite)
 	DECLARE @ScheduledDateTime DATETIME;
-	DECLARE @ProcessStatus INT;
+	DECLARE @ProcessStatus INT,
+	@IsRedisEnabled INT = 0
 
 	SELECT @ScheduledDateTime = ScheduledDateTime,
 	@ProcessStatus = ProcessStatus
@@ -25,6 +27,9 @@ BEGIN
 	WHERE IdDripEmail = @IdDripEmail
 
 	DECLARE @EmailServiceUrl VARCHAR(50) = dbo.udf_CRM_GetEnvironmentVariable('EmailServiceUrl');
+
+	IF EXISTS( Select Top 1 1 From Configuration_RedisClients Where IdWebSite=@IdWebsite)
+	SET @IsRedisEnabled=1
 
 	--SET @FileServiceUrl = 'http://10.20.4.124:9401';
 	BEGIN TRY
@@ -39,7 +44,7 @@ BEGIN
 					FROM Configuration_EmailProcessStatus  WITH(NOLOCK)
 					WHERE [NAME] = 'Scheduled'
 					)
-				)
+				) AND @IsRedisEnabled=1
 		BEGIN
 			IF (
 					@ScheduledDateTime IS NULL
