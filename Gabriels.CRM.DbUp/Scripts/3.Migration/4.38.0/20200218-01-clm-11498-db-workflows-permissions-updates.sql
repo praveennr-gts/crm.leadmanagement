@@ -33,6 +33,8 @@ IF NOT EXISTS (
 		,0
 		
 GO
+
+----add-workflow should not be assigned to CIRE agents
 		
 INSERT INTO RolePermissions (
 	IdRole
