@@ -1,4 +1,3 @@
-
 SET ANSI_NULLS ON
 GO
 
@@ -32,7 +31,6 @@ BEGIN
 		,@Notes = Notes
 	FROM ContactFamilyMembers
 	WHERE IdContactFamilyMember = @IdContactFamilyMember
-
 
 	SELECT @IdAgent = IsNULL(Idagent, '')
 		,@IdAccount = IdAccount
@@ -148,11 +146,10 @@ BEGIN
 				), 1, 1, '') AS ContactTypes
 		,@Birthday AS Birthday
 		,@Notes AS Notes
+		,@Email AS Email
 END
-
 GO
 
 GRANT EXEC
 	ON [dbo].usp_CRM_ConvertFamilyMemberToContact
 	TO [crm]
-
