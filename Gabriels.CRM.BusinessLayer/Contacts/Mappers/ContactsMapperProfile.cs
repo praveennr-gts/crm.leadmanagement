@@ -46,6 +46,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 			CreateMap<ContactListingInfo, ContactListing>();
 			CreateMap<ContactFamilyMemberInfo, ContactFamilyMember>()
 				.ForMember(dst => dst.Birthday, map => map.ResolveUsing(src => src.Birthday.HasValue ? src.Birthday.ToString() : null))
+				.ForMember(dst => dst.Email, map => map.ResolveUsing(src => !string.IsNullOrEmpty(src.Email) ? src.Email : string.Empty))
 				.ForMember(dst => dst.ContactTypeIds, map => map.ResolveUsing(src =>
 				{
 					var result = new List<int>();
@@ -108,8 +109,14 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 			CreateMap<ContactAddress, ContactAddressInfo>();
 			CreateMap<ContactListing, ContactListingInfo>();
 			CreateMap<ContactFamilyMember, ContactFamilyMemberInfo>()
-				.ForMember(dst => dst.Birthday,
-					map => map.ResolveUsing(src => !string.IsNullOrEmpty(src.Birthday) ? Convert.ToDateTime(src.Birthday) : (DateTime?)null));
+				.ForMember(dst => dst.Birthday, map => map.ResolveUsing(src =>
+					!string.IsNullOrEmpty(src.Birthday)
+						? Convert.ToDateTime(src.Birthday)
+						: (DateTime?) null))
+				.ForMember(dst => dst.Email, map => map.ResolveUsing(src =>
+					!string.IsNullOrEmpty(src.Email)
+						? src.Email
+						: string.Empty));
 			CreateMap<ContactType, ContactTypeInfo>();
 			CreateMap<ContactNote, ContactNoteInfo>();
 
