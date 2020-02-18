@@ -42,7 +42,8 @@ BEGIN
 		IdAgent
 		,IdAccount
 		,IdAccountGroup
-		,NAME
+		,FirstName
+		,LastName
 		,ExtraInfo
 		,DateCreated
 		,Active
@@ -57,7 +58,8 @@ BEGIN
 		,-- IdAccount - int
 		10
 		,-- IdAccountGroup - int
-		AgentNameFirst + ' ' + AgentNameLast
+		ISNULL(AgentNameFirst,'')
+		,ISNULL(AgentNameLast,'')
 		,-- Name - nvarchar(100)
 		''
 		,-- ExtraInfo - varchar(max)

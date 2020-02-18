@@ -494,12 +494,10 @@ namespace Gabriels.CRM.LeadCore.Utilities
 		{
 			List<Dictionary<string, string>> recList = new List<Dictionary<string, string>>();
 			IdWebsite = new WebsiteConfigurationProvider().GetOverrideIdWebsite(IdWebsite);
-			string eqlMatchSelectedIdAccounts = String.IsNullOrEmpty(IdOffice) ? "" : String.Format(" and ({0})", String.Join(" or ", IdOffice.Split(',').Select(S => String.Format("IdAccount={0}", S)).ToList()));
 
 			TotalRecords = 0;
 			ENEQuery eneQuery = new ENEQuery
 			{
-				NavRecordStructureExpr = "",
 				NavDescriptors = new DimValIdList(),
 				NavRangeFilters = new RangeFilterList(),
 				NavNumERecs = 500
@@ -537,7 +535,18 @@ namespace Gabriels.CRM.LeadCore.Utilities
 				eneQuery.NavRangeFilters.Add(0, new RangeFilter(String.Format("DateLastLoaded|LTEQ {0}", Math.Round(sevenDaysAgoLoaded).ToString())));
 			}
 
-			eneQuery.NavRecordStructureExpr = String.Format("collection()/record[{0} {1}]", eqlMatchSelectedIdAccounts, SetIdClient(IdWebsite, ListingsQueryAccountFilterType));
+			var eqlExpressions = new List<string>();
+
+			if (!string.IsNullOrEmpty(IdOffice))
+				eqlExpressions.Add(string.Format("({0})", string.Join(" or ", IdOffice.Split(',').Select(s => string.Format("IdAccount={0}", s.Trim())))));
+
+			if ((ListingsQueryAccountFilterType == (int)ListingsQueryType.UseAccountHierarchyAndIdClient ||
+				ListingsQueryAccountFilterType == (int)ListingsQueryType.UseIdClient) && IdWebsite > 0)
+				eqlExpressions.Add(string.Format("IdClient = {0}", IdWebsite));
+
+			if (eqlExpressions.Any())
+				eneQuery.NavRecordStructureExpr = string.Format("collection()/record[{0}]", string.Join(" and ", eqlExpressions));
+
 			eneQuery.NavERecSearches = erecSearchList;
 			try
 			{
@@ -694,7 +703,8 @@ namespace Gabriels.CRM.LeadCore.Utilities
 			PipelineType pipelineType = PipelineType.ActiveListings,
 			string searchInterface = null,
 			string idAgent = null,
-			bool showBrokerListingsOnly = false,
+			bool showCompanyListingsOnly = false,
+			bool showMlsListingsOnly = false,
 			string ids = null,
 			bool usePriceLocal = false,
 			long navERecsOffset = 0,
@@ -705,6 +715,8 @@ namespace Gabriels.CRM.LeadCore.Utilities
 			idWebsite = new WebsiteConfigurationProvider().GetOverrideIdWebsite(idWebsite);
 			totalRecords = 0;
 			var eqlMatchSelectedIds = "";
+			var eqlCompanyListingsOnlyKeyword = "";
+			var eqlMlsListingsOnlyKeyword = "";
 			var eqlRecordType = "RecordType=\"L\"";
 			//master accounts having 0 as idaccount - should not be passed, there are no listings with IdAccount=0 in endeca       
 			var eqlMatchSelectedIdAccounts = String.IsNullOrEmpty(idOffice) || Convert.ToInt32(idOffice) == 0
@@ -843,17 +855,37 @@ namespace Gabriels.CRM.LeadCore.Utilities
 				i++;
 			}
 
-			if (showBrokerListingsOnly)
+			// showCompanyListingsOnly and showMlsListingsOnly are exclusive conditions, however not Company may mean MLS/Agent or All listings
+		
+			if (showCompanyListingsOnly)
 			{
-				erecSearchList.Add(i, new ERecSearch("IdBroker", string.Format("{0}-b", idWebsite)));
+				// include Broker Listings (dimension) and those Mls listings with IdAgents or IdBroker defined
+				List<string> companyListings = new List<string>();
+				companyListings.Add("DataSourceType=collection(\"dimensions\")/dval[name=\"DataSourceType\"]/dval[name=\"Broker Listings\"]//id");
+				companyListings.Add("IdBroker or IdAgent");
+				
+
+				eqlCompanyListingsOnlyKeyword =
+					 string.Format("and ({0})", string.Join(" or ", companyListings.ToArray()));
+
+
+			} else if(showMlsListingsOnly)
+			{
+				// include Local MLS Listings (dimension) without IdBroker or IdAgents defined
+				List<string> companyListings = new List<string>();
+				companyListings.Add("DataSourceType=collection(\"dimensions\")/dval[name=\"DataSourceType\"]/dval[name=\"Local MLS Listings\"]//id");
+				companyListings.Add("not(IdBroker or IdAgent)");
+
+				eqlMlsListingsOnlyKeyword =
+					 string.Format("and ({0})", string.Join(" and ", companyListings.ToArray()));
 			}
 
 			
 			eneQuery.NavERecSearches = erecSearchList;
 			//last step - custom filters
 
-			eneQuery.NavRecordStructureExpr = String.Format("collection()/record[{0} {1} {2} {3} {4} {5}]",
-				eqlRecordType, eqlMatchSelectedIds, eqlMatchSelectedIdAccounts, eqlMatchKeyword, customNeighborhoodsEql, SetIdClient(idWebsite, ListingsQueryAccountFilterType));
+			eneQuery.NavRecordStructureExpr = String.Format("collection()/record[{0} {1} {2} {3} {4} {5} {6} {7}]",
+				eqlRecordType, eqlMatchSelectedIds, eqlMatchSelectedIdAccounts, eqlMatchKeyword, customNeighborhoodsEql, SetIdClient(idWebsite, ListingsQueryAccountFilterType), eqlCompanyListingsOnlyKeyword, eqlMlsListingsOnlyKeyword);
 			
 			eneQuery = CustomFilterHelper.SetCustomFiltersToENEQuery(customFilters, eneQuery);
 
@@ -1071,7 +1103,13 @@ namespace Gabriels.CRM.LeadCore.Utilities
 							}
 							else
 							{
-								refFilter.AddRange(from DimVal dimVal in dvl where dimVal.Name != "Vacation Rentals" orderby dimVal.Name select new KeyValuePair<string, string>(dimVal.Name, Convert.ToString(dimVal.Id) + "|" + dimVal.Name));
+								refFilter.AddRange(
+									from DimVal dimVal in dvl
+									where !dimVal.Name.Equals("Vacation Rentals", StringComparison.InvariantCultureIgnoreCase)
+									orderby dimVal.Name
+									select dimVal.Name.Equals("VacationRentals", StringComparison.InvariantCultureIgnoreCase)
+												? new KeyValuePair<string, string>("Rentals", Convert.ToString(dimVal.Id) + "|" + "Rentals")
+												: new KeyValuePair<string, string>(dimVal.Name, Convert.ToString(dimVal.Id) + "|" + dimVal.Name));
 							}
 						}
 						

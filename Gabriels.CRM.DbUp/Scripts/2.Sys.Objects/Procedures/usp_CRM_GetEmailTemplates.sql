@@ -125,7 +125,7 @@ BEGIN
 				END AS 'ShareType'
 			,ROW_NUMBER() OVER (
 				ORDER BY NAME ASC
-				) AS RowNumber
+				) AS RowNumber			
 		FROM dbo.EmailTemplate a WITH (NOLOCK)
 		LEFT JOIN (
 			SELECT IdEmailTemplate
@@ -142,6 +142,8 @@ BEGIN
 			AND b.RowNo = 1
 		LEFT JOIN Cache_ParentAccounts CP ON a.IdAccountGroup = CP.IdAccountGroup
 			AND a.IdAccount = CP.IdAccount
+		LEFT JOIN Configuration_CorpRegionWebsiteMapping CCRM ON CCRM.CorpIdWebsite=CP.IdWebSite 
+		AND CCRM.RegionIdWebsite=@IdWebsite
 		WHERE (
 				(
 					(
@@ -181,6 +183,8 @@ BEGIN
 				)
 			AND (
 				CP.ClientIdWebSite = @IdWebsite
+				OR
+				CCRM.RegionIdWebsite IS NOT NULL
 				OR (
 					CP.ClientIdWebSite IS NULL
 					AND a.IdAccountGroup = 0
@@ -238,6 +242,8 @@ BEGIN
 			AND b.RowNo = 1
 		LEFT JOIN dbo.Cache_ParentAccounts CP WITH (NOLOCK) ON a.IdAccount = CP.IdAccount
 			AND a.IdAccountGroup = CP.IdAccountGroup
+		LEFT JOIN Configuration_CorpRegionWebsiteMapping CCRM ON CCRM.CorpIdWebsite=CP.IdWebSite 
+		AND CCRM.RegionIdWebsite=@IdWebsite
 		WHERE (
 				(
 					(
@@ -292,6 +298,7 @@ BEGIN
 				)
 			AND (
 				CP.ClientIdWebSite = @IdWebsite
+				OR CCRM.RegionIdWebsite IS NOT NULL
 				OR (
 					CP.ClientIdWebSite IS NULL
 					AND a.IdAccountGroup = 0
@@ -349,6 +356,9 @@ BEGIN
 			AND b.RowNo = 1
 		LEFT JOIN Cache_ParentAccounts CP ON a.IdAccountGroup = CP.IdAccountGroup
 			AND a.IdAccount = CP.IdAccount
+		LEFT JOIN Configuration_CorpRegionWebsiteMapping CCRM ON CCRM.CorpIdWebsite=CP.IdWebSite 
+		AND CCRM.RegionIdWebsite=@IdWebsite
+
 		WHERE (
 				(
 					(
@@ -361,6 +371,7 @@ BEGIN
 						a.IdAccount = @IdAccount
 						OR a.IdAccount = 0
 						OR a.AccountHierarchy LIKE @AccountHierarchy + '%'
+						OR @AccountHierarchy LIKE a.AccountHierarchy + '%'
 						OR (
 							a.IdAccount = 0
 							AND IsShared = 1
@@ -388,6 +399,7 @@ BEGIN
 				)
 			AND (
 				CP.ClientIdWebSite = @IdWebsite
+				OR CCRM.RegionIdWebsite IS NOT NULL
 				OR (
 					CP.ClientIdWebSite IS NULL
 					AND a.IdAccountGroup = 0
@@ -395,7 +407,7 @@ BEGIN
 				)
 	END
 
-	SELECT IdEmailTemplate
+	SELECT T.IdEmailTemplate
 		,IdEmailTemplateType
 		,IdEmailTemplateGroup
 		,Name
@@ -412,8 +424,10 @@ BEGIN
 		,AllowUpdate
 		,useTemplateStudio
 		,ShareType
+		,CASE WHEN F.IdEmailTemplate IS NULL THEN 0 ELSE 1 END IsFavorite 
 		,RowNumber
-	FROM @Templates
+	FROM @Templates T
+	LEFT JOIN FavoriteEmailTemplates F WITH(NOLOCK) ON T.IdEmailTemplate = F.IdEmailTemplate
 	WHERE RowNumber BETWEEN @RecordsFrom
 			AND @RecordsTo
 	ORDER BY RowNumber;

@@ -90,7 +90,7 @@ BEGIN
 			IF ISNULL(@IdContacts, '') <> ''
 			BEGIN
 				SET @RecipientType = 'Contacts '
-				SET @sql = 'SELECT STUFF( (SELECT '','' + ISNULL(Name,'''') FROM dbo.Contact WHERE IdContact IN(' + @IdContacts + ') FOR XML PATH ('''')), 1, 1, '''')'
+				SET @sql = 'SELECT STUFF( (SELECT '','' + ISNULL(FirstName,'''')+'' ''+ISNULL(LastName,'''') FROM dbo.Contact WHERE IdContact IN(' + @IdContacts + ') FOR XML PATH ('''')), 1, 1, '''')'
 
 				INSERT INTO #Recipient
 				EXEC sp_executesql @sql

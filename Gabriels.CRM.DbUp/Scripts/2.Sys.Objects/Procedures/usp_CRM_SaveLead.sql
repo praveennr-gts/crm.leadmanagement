@@ -252,7 +252,7 @@ BEGIN
 			,@PrimaryAccount = IdAccountPrimary
 		FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
 		WHERE (
-				ClientIdWebSite = @IdWebsite
+				(ClientIdWebSite = @IdWebsite OR IdWebsite=@IdWebsite)
 				OR (
 					@IdWebsite = 10
 					AND IdAccountGroup = 10
@@ -442,15 +442,26 @@ BEGIN
 		END
 
 		IF EXISTS (
-				SELECT TOP 1 1
-				FROM Configuration_StopLeadIncoming WITH (NOLOCK)
-				WHERE IdWebsite = @IdWebsite
-				)
-		BEGIN
-			COMMIT TRANSACTION
+					SELECT TOP 1 1
+					FROM Configuration_StopLeadIncoming WITH (NOLOCK)
+					WHERE (
+								(
+									IdAccountGroup = @IdAccountgroup
+									AND IdAccount = @PrimaryAccount
+									)
+								OR IdWebsite = @IdWebsite
+								)
+						AND (
+							FromIdWebsite = @Idwebsite
+							OR AllLeads = 1
+							OR IdLeadType = @IdLeadType
+								)
+					)
+				BEGIN
+					COMMIT TRANSACTION
 
-			RETURN
-		END
+					RETURN
+				END
 
 		-- https://workflow.gabriels.net/browse/CLM-1775
 		IF @Channel = 'Rentals'
@@ -627,20 +638,6 @@ BEGIN
 				AND IdAccount = @PrimaryAccount
 				AND Name = 'Lead'
 				AND IsCompany = 1
-		ELSE IF @Idaccountgroup = 279
-			OR (
-				@Idaccountgroup = 10
-				AND @PrimaryAccount = 83246
-				)
-			SELECT @IdTag = IdTag
-			FROM Configuration_Tags
-			WHERE IdAccountGroup = @Idaccountgroup
-				AND (
-					IdAccount = @PrimaryAccount
-					OR IdAccount = 0
-					)
-				AND Name = 'Agent Private Group'
-				AND IsCompany = 1
 		ELSE
 			SELECT @IdTag = IdTag
 			FROM Configuration_Tags
@@ -762,6 +759,7 @@ BEGIN
 						AND AgentCheck = 1
 					)
 				OR @AgentWebsiteInquiry = 'Y'
+				OR @RecordType=2
 				SET @FlagAgentCheck = 1
 
 			SELECT @IdLead = IdLead
@@ -906,7 +904,7 @@ BEGIN
 					FROM dbo.Configuration_LeadRouting WITH (NOLOCK)
 					WHERE IdAccountgroup = @IdWebsite
 						AND RoutingAgentList = '484-500046'
-					)
+					) AND @ContactIdAgent <> '484-500046'
 			BEGIN
 				SET @ContactIdAgent = CASE 
 						WHEN @IdLeadType IN (
@@ -1005,6 +1003,24 @@ BEGIN
 					,@IdTag
 					,1
 					)
+
+			INSERT INTO contacttag (
+						Idcontact
+						,IdTag
+						,Active
+						)
+					
+			SELECT @IdContact
+				,b.IdTag
+				,1
+			FROM Configuration_LeadConversion a
+				Inner Join Configuration_Tags b
+				ON a.IdTag=b.IdTag
+			Where a.IdAccountGroup=@IdAccountGroup
+			AND (a.IdAccount=dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup,@IdAccount) OR a.IdAccount=0)
+			AND ((a.IsAgentTag=1 AND Isnull(@ContactIdAgent,'')<>'') OR a.IsAgentTag=0)
+
+
 
 			IF EXISTS (
 					SELECT TOP 1 1
@@ -1136,11 +1152,11 @@ BEGIN
 				AND ISNULL(@LeadFlag, '') <> 'Company Lead'
 				SET @EnableRouting = 'N'
 
-			---Kuper Lead Routing Check
+			---Kurfis Lead Routing Check
 			IF @IdAccountgroup = 10
-				AND @PrimaryAccount = 874
+				AND @PrimaryAccount = 749
 				AND @ProcessingTitle = @Title
-				SET @EnableRouting = 'N'
+				SET @EnableRouting = 'Y'
 
 			IF @EnableRouting = 'Y'
 			BEGIN
@@ -1373,6 +1389,8 @@ BEGIN
 			,@DateCreated
 			,@IdLogMPSEmail
 			)
+
+		Update Lead Set DateLastActive=Getdate() WHERE IdLead=@IdLead
 
 		--------------------------------------------
 		-- Send Notification
@@ -1789,7 +1807,9 @@ BEGIN
 		--	END
 END
 
+
 GO
+
 
 GRANT EXEC
 	ON [dbo].usp_CRM_SaveLead

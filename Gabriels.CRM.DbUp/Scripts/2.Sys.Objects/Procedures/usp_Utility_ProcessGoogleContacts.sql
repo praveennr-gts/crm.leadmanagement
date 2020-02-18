@@ -133,9 +133,8 @@ BEGIN
 					AND @TempDateModified >= @DateModified
 				BEGIN
 					UPDATE Contact
-					SET NAME = @TempName
-					, FirstName = left(@TempName, len(@TempName)-CHARINDEX(' ', REVERSE(@TempName))) 
-					,LastName = substring(@TempName, len(@TempName)-CHARINDEX(' ', REVERSE(@TempName))+1, len(@TempName))
+					SET FirstName = left(@TempName, len(@TempName)-CHARINDEX(' ', REVERSE(@TempName))) 
+					,LastName = substring(@TempName, len(@TempName)-CHARINDEX(' ', REVERSE(@TempName))+2, len(@TempName))
 					,DateModified = ISNULL(@TempDateModified, GetDate())
 					WHERE IdContact = @IdContact
 
@@ -173,7 +172,8 @@ BEGIN
 						IdAgent
 						,IdAccount
 						,IdAccountGroup
-						,NAME
+						,FirstName
+						,LastName
 						,DateCreated
 						,DateModified
 						,Active
@@ -182,7 +182,8 @@ BEGIN
 						@IdAgent
 						,@IdAccount
 						,@IdAccountGroup
-						,@TempName
+						,left(@TempName, len(@TempName)-CHARINDEX(' ', REVERSE(@TempName))) 
+						,substring(@TempName, len(@TempName)-CHARINDEX(' ', REVERSE(@TempName))+2, len(@TempName))
 						,@TempDateModified
 						,@TempDateModified
 						,1

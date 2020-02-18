@@ -101,7 +101,7 @@ BEGIN
 		LEFT JOIN Configuration_Tags cts WITH (NOLOCK) ON t.IdTag = cts.IdTag
 			AND cts.IsCompanySendOnly = 1
 		INNER JOIN ContactEmails ce ON ce.IdContact = a.IdContact
-			AND ce.[Primary] = 1
+			AND ce.[Primary] = 1 AND ISNULL(ce.Email,'')<>''
 		LEFT JOIN Cache_ParentAccounts CP
 		ON a.IdAccountGroup = CP.IdAccountGroup AND a.IdAccount = CP.IdAccount
 		WHERE CP.ClientIdWebSite = @IdWebsite

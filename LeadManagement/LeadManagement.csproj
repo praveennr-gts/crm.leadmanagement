@@ -208,6 +208,7 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <Content Include="ApplicationError.html" />
     <Content Include="OAuth\OAuth.aspx" />
     <Content Include="Billing\billingmanager.aspx" />
     <Content Include="Billing\css\custom.css" />
@@ -465,7 +466,6 @@
     <Compile Include="InternalClasses\SSOCredentials.cs" />
     <Compile Include="InternalClasses\Team.cs" />
     <Compile Include="InternalClasses\TeamController.cs" />
-    <Compile Include="InternalClasses\Theme.cs" />
     <Compile Include="InternalClasses\UploadedProtectedFile.cs" />
     <Compile Include="InternalClasses\ShowingsInstructions.cs" />
     <Compile Include="InternalClasses\Template.cs" />

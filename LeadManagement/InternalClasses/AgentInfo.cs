@@ -68,8 +68,8 @@ namespace Gabriels.CRM.LeadManagement
 		public string AgentPhonePrimary { get; set; }
 		public string AgentPhoneOffice { get; set; }
 		public string AgentPhoneMobile { get; set; }
-
 		public string AgentUrl { get; set; }
+		public string AgentOfficeAccountWebsiteUrl { get; set; }
 		public string AgentProfile { get; set; }
 		public string AgentTitle { get; set; }
 		public string AgentDestination { get; set; }
@@ -98,6 +98,7 @@ namespace Gabriels.CRM.LeadManagement
 			AgentPhoneMobile = record.Table.Columns.Contains("AgentPhoneMobile") ? Convert.ToString(record["AgentPhoneMobile"]) : "";
 			AgentFax = record.Table.Columns.Contains("AgentFax") ? Convert.ToString(record["AgentFax"]) : "";
 			AgentUrl = record.Table.Columns.Contains("AgentUrl") ? Convert.ToString(record["AgentUrl"]) : "";
+			AgentOfficeAccountWebsiteUrl = record.Table.Columns.Contains("AgentOfficeAccountWebsiteUrl") ? Convert.ToString(record["AgentOfficeAccountWebsiteUrl"]) : "";
 			AgentProfile = record.Table.Columns.Contains("AgentProfile") ? Convert.ToString(record["AgentProfile"]) : "";
 			AgentTitle = record.Table.Columns.Contains("AgentTitle") ? Convert.ToString(record["AgentTitle"]) : "";
 			AgentDestination = record.Table.Columns.Contains("AgentDestination") ? Convert.ToString(record["AgentDestination"]) : "";

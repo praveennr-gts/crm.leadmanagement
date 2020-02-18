@@ -116,7 +116,7 @@ BEGIN
 										THEN b.IdContact
 									WHEN @OrderBy = 'ListingAddress'
 										THEN a.AddressDisplay
-									ELSE a.IdDeal
+									ELSE  CAST(a.IdDeal as VARCHAR)
 									END
 						END ASC
 					,CASE 
@@ -128,12 +128,13 @@ BEGIN
 										THEN b.IdContact
 									WHEN @OrderBy = 'ListingAddress'
 										THEN a.AddressDisplay
-									ELSE a.IdDeal
+									ELSE CAST(a.IdDeal as VARCHAR)
 									END
 						END DESC
 				) AS RowNumber
 		FROM dbo.Deal a WITH (NOLOCK)
 		LEFT JOIN dbo.Lead b WITH (NOLOCK) ON a.IdLead = b.IdLead
+		LEFT JOIN dbo.Contact co WITH (NOLOCK) ON co.IdContact = b.IdContact
 		LEFT JOIN @TeamAgents T ON (
 				a.IdAgentBuy = T.IdAgent
 				OR a.IdAgentList = T.IdAgent
@@ -167,6 +168,8 @@ BEGIN
 				WHEN ISNULL(@SearchTerm, '') = ''
 					THEN 1
 				WHEN Convert(VARCHAR, a.AddressDisplay) LIKE '%' + @SearchTerm + '%'
+					THEN 1
+				WHEN co.FirstName+' '+co.LastName LIKE '%' + @SearchTerm + '%'
 					THEN 1
 				ELSE 0
 				END
@@ -219,6 +222,7 @@ BEGIN
 			AND @RecordsTo
 	ORDER BY RowNumber;
 END
+
 
 GO
 

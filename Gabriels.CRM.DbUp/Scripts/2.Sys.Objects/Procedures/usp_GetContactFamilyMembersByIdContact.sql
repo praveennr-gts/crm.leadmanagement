@@ -29,7 +29,7 @@ BEGIN
 	FROM ContactFamilyMembers a
 	LEFT JOIN Lead b ON a.IdContact = b.IdContact
 	WHERE a.Idcontact = @IdContact
-	ORDER BY Name
+	ORDER BY ISNULL(FirstName,'')+' '+ISNULL(LastName,'')
 END
 GO
 

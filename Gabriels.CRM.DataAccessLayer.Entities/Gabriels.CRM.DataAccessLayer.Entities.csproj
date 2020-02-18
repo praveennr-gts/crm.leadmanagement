@@ -157,6 +157,7 @@
     <Compile Include="Contacts\WidgetsStatsInfo.cs" />
     <Compile Include="DataMiddleware\ConnectionDetailsInfo.cs" />
     <Compile Include="Deals\DealInfo.cs" />
+    <Compile Include="Deals\DealSideInfo.cs" />
     <Compile Include="Deals\DealStatusInfo.cs" />
     <Compile Include="Deals\DealTypeInfo.cs" />
     <Compile Include="Files\UploadedFileInfo.cs" />
@@ -212,6 +213,7 @@
     <Compile Include="Templates\TemplateShareUserInfo.cs" />
     <Compile Include="Saml\Dotloop\DotloopServiceProviderInfo.cs" />
     <Compile Include="Templates\TemplatesTagsInfo.cs" />
+    <Compile Include="Templates\ThemeInfo.cs" />
     <Compile Include="Views\FeatureFlagInfo.cs" />
     <Compile Include="Views\ViewFeatureFlagsInfo.cs" />
     <Compile Include="Saml\XpressDocs\XpressDocsServiceProviderInfo.cs" />

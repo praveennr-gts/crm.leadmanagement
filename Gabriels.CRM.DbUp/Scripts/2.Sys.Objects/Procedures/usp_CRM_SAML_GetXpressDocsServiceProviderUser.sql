@@ -43,7 +43,7 @@ BEGIN
 			FROM AppUser_Contexts
 			WHERE IdAppUserContext = @idAppUserContext
 		
-		SELECT 0 AS UserExists, apc.IdAppUser, NULL AS UserId, NULL AS Email, xdo.OfficeLinkID AS OfficeId, NULL AS Role, xdo.OfficeName, xdo.OfficeAddress1, xdo.OfficeAddress2, xdo.OfficeCity, xdo.OfficeState, xdo.OfficeZip, xdo.OfficePhone
+		SELECT 0 AS UserExists, apc.IdAppUser, apc.IdAppUser AS UserId, NULL AS Email, xdo.OfficeLinkID AS OfficeId, NULL AS Role, xdo.OfficeName, xdo.OfficeAddress1, xdo.OfficeAddress2, xdo.OfficeCity, xdo.OfficeState, xdo.OfficeZip, xdo.OfficePhone
 			FROM SSO_XpressDocs_Office xdo
 				INNER JOIN AppUser_Contexts apc ON apc.IdAccountGroup = xdo.IdAccountGroup AND (apc.IdAccount = xdo.IdAccount OR xdo.IdAccount = 0)
 				INNER JOIN Configuration_SAML_XpressDocsServiceProviders xdp ON xdp.CompanyId = xdo.CompanyId

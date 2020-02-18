@@ -123,6 +123,7 @@
     <Compile Include="Contacts\WidgetsStats.cs" />
     <Compile Include="DataMiddleware\ConnectionDetails.cs" />
     <Compile Include="Deals\Deal.cs" />
+    <Compile Include="Deals\DealSide.cs" />
     <Compile Include="Deals\DealStatus.cs" />
     <Compile Include="Deals\DealType.cs" />
     <Compile Include="DX\LocationSuggestResult.cs" />
@@ -216,6 +217,7 @@
     <Compile Include="Templates\TemplateShareUser.cs" />
     <Compile Include="Templates\TemplatesTags.cs" />
     <Compile Include="Templates\TemplateType.cs" />
+    <Compile Include="Templates\Theme.cs" />
     <Compile Include="Views\FeatureFlag.cs" />
     <Compile Include="Views\ViewFeatureFlags.cs" />
     <Compile Include="Saml\XpressDocs\XpressDocsServiceProviderUser.cs" />

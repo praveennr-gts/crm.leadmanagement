@@ -9,7 +9,8 @@ namespace LeadManagement.ajax
 {
 	public class DealsHandler : AjaxHandler
 	{
-		internal const string GetDealTypesStatusesAction = "GetDealTypesStatuses";
+		internal const string GetDealTypesStatuses = "GetDealTypesStatuses";
+		internal const string GetDealSides = "GetDealSides";
 		private const string GetDeals = "GetDeals";
 
 		internal const string AddDeal = "AddDeal";
@@ -31,7 +32,7 @@ namespace LeadManagement.ajax
 
 			switch (action)
 			{
-				case GetDealTypesStatusesAction:
+				case GetDealTypesStatuses:
 				{
 					var dealTypes = await DealsBL.GetDealTypesStatusesAsync();
 
@@ -40,7 +41,17 @@ namespace LeadManagement.ajax
 						Status = true,
 						Data = new {dealTypes}
 					};
+				}
 
+				case GetDealSides:
+				{
+					var dealSides = await DealsBL.GetDealSidesAsync();
+
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new { dealSides }
+					};
 				}
 
 				case GetDeals:
@@ -180,7 +191,7 @@ namespace LeadManagement.ajax
 						startDate,
 						closingDate,
 						ActionParameters.GetInt("IdDealSide"),
-						ActionParameters.GetInt("IdAgentBuy"),
+						ActionParameters.GetString("IdAgentBuy"),
 						ActionParameters.GetString("IdAgentList"),
 						ActionParameters.GetIntOrNull("IdDealType"),
 						ActionParameters.GetDoubleOrNull("ReferralAmount"),
@@ -205,7 +216,7 @@ namespace LeadManagement.ajax
 						ActionParameters.GetDoubleOrNull("ContractPrice"),
 						startDate,
 						closingDate,
-						ActionParameters.GetString("DealSide"),
+						ActionParameters.GetIntOrNull("IdDealSide"),
 						ActionParameters.GetString("IdAgentBuy"),
 						ActionParameters.GetString("IdAgentList"),
 						ActionParameters.GetDoubleOrNull("CommissionBuy"),

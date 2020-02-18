@@ -370,7 +370,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 
 				var sortDescriptor = _contactSortDescriptorProvider.GetSortDescriptor(orderBy, orderAscending);
 
-				var searchDescriptor = new SearchDescriptor<ContactESInfo>().From(recordsFrom).Size(size.HasValue ? size : 10)
+				var searchDescriptor = new SearchDescriptor<ContactESInfo>().From(recordsFrom).Size(size ?? 10)
 										   .Query(query => queryContainer)
 										   .Sort(sort => sortDescriptor)
 										   .TrackTotalHits(true);
@@ -422,50 +422,47 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 		}
 
 		public async Task<Tuple<IEnumerable<ContactESInfo>, int>> SearchContactsByAgentAndDateAssignedAsync(
-														string accountHierarchy,
-														string idAgent,
-														DateTime startAssignedServerDate,
-														DateTime endAssignedServerDate,
-														int recordsFrom,
-														int? size,
-														string orderBy,
-														bool orderAscending)
+			string accountHierarchy,
+			string idAgent,
+			DateTime startAssignedServerDate,
+			DateTime endAssignedServerDate,
+			int recordsFrom,
+			int? size,
+			string orderBy,
+			bool orderAscending,
+			string searchTerm)
 		{
 			try
 			{
-				var queryContainer = _contactSearchFilterProvider.GetAccountHierarchyFilter(accountHierarchy) &&
-									   _contactSearchFilterProvider.GetRequiredAgentFilter(idAgent) &&
-									   _contactSearchFilterProvider.GetDateAssignedFilter(startAssignedServerDate, endAssignedServerDate);
+				var queryContainer = _contactSearchFilterProvider.GetSearchTermFilter(searchTerm) &&
+									_contactSearchFilterProvider.GetAccountHierarchyFilter(accountHierarchy) &&
+									_contactSearchFilterProvider.GetRequiredAgentFilter(idAgent) &&
+									_contactSearchFilterProvider.GetDateAssignedFilter(startAssignedServerDate,
+										endAssignedServerDate);
 
 				var sortDescriptor = _contactSortDescriptorProvider.GetSortDescriptor(orderBy, orderAscending);
 
-				var searchDescriptor = new SearchDescriptor<ContactESInfo>().From(recordsFrom).Size(size.HasValue ? size : 15)
-										.Source(s => s
-											.Includes(i => i
-												.Fields(
-													f => f.Id,
-													f => f.Date.DateCreated,
-													f => f.FirstName,
-													f => f.LastName,
-													f => f.AgentName,
-													f => f.Date.DateAssigned,
-													f => f.Lead.Type,
-													f => f.Date.LastActive
-												)
-											)
-										)
-										.Query(query => queryContainer).Sort(sort => sortDescriptor);
-
+				var searchDescriptor = new SearchDescriptor<ContactESInfo>().From(recordsFrom)
+					.Size(size ?? 15)
+					.Source(s => s.Includes(
+						i => i.Fields(
+							f => f.Id,
+							f => f.Date.DateCreated,
+							f => f.FirstName,
+							f => f.LastName,
+							f => f.AgentName,
+							f => f.Date.DateAssigned,
+							f => f.Lead.Type,
+							f => f.Date.LastActive
+						))).Query(query => queryContainer).Sort(sort => sortDescriptor);
 				var elasticClient = ElasticSearchClientProvider.GetClient();
-
 				var result = await elasticClient.SearchAsync<ContactESInfo>(search => searchDescriptor);
-
 				if (!result.IsValid)
 				{
 					throw new CRMException(result.DebugInformation, result.OriginalException);
 				}
 
-				return new Tuple<IEnumerable<ContactESInfo>, int>(result.Documents, (int)result.Total);
+				return new Tuple<IEnumerable<ContactESInfo>, int>(result.Documents, (int) result.Total);
 			}
 			catch (Exception ex)
 			{
@@ -493,7 +490,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 
 				var sortDescriptor = _contactSortDescriptorProvider.GetSortDescriptor(orderBy, orderAscending);
 
-				var searchDescriptor = new SearchDescriptor<ContactESInfo>().From(recordsFrom).Size(size.HasValue ? size : 15)
+				var searchDescriptor = new SearchDescriptor<ContactESInfo>().From(recordsFrom).Size(size ?? 15)
 										.Source(s => s
 											.Includes(i => i
 												.Fields(
@@ -551,7 +548,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 
 				var sortDescriptor = _contactSortDescriptorProvider.GetSortDescriptor(orderBy, orderAscending);
 
-				var searchDescriptor = new SearchDescriptor<ContactESInfo>().From(recordsFrom).Size(size.HasValue ? size : 15)
+				var searchDescriptor = new SearchDescriptor<ContactESInfo>().From(recordsFrom).Size(size ?? 15)
 										.Query(query => queryContainer).Sort(sort => sortDescriptor);
 
 				var elasticClient = ElasticSearchClientProvider.GetClient();
@@ -1035,11 +1032,11 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					});
 		}
 
-		public async Task BulkUpdateContactESAgentAsync(IEnumerable<int> idContacts, int idAccountGroup, int idAccount, string accountHeierarchy, string idAgent, string agentName)
+		public async Task BulkUpdateContactESAgentAsync(IEnumerable<int> idContacts, int idAccountGroup, int idAccount, string accountHierarchy, string idAgent, string agentName)
 		{
 			await UpdateByQueryAsync<ContactESInfo>(selector =>
 			{
-				selector.Script($"ctx._source.account = '{ accountHeierarchy }'; ctx._source.idAccount = { idAccount }; ctx._source.idAccountGroup = { idAccountGroup }; ctx._source.idAgent = '{idAgent}'; ctx._source.agentName = '{agentName}';");
+				selector.Script($"ctx._source.account = '{ accountHierarchy }'; ctx._source.idAccount = { idAccount }; ctx._source.idAccountGroup = { idAccountGroup }; ctx._source.idAgent = '{idAgent}'; ctx._source.agentName = '{agentName}';");
 				
 				selector.Query(descriptor => descriptor.Terms(term => term.Field(field => field.Id).Terms(idContacts)));
 

@@ -80,7 +80,7 @@ BEGIN
 
 	SELECT DISTINCT a.Idcontact
 		,b.IdLead
-		,a.NAME
+		,ISNULL(a.FirstName,'')+' '+ISNULL(a.LastName,'')
 		,ISNULL(b.Referral, de.ReferralRate) AS 'Referral Value'
 		,f.NAME AS 'ContactType'
 	INTO #TotalReferrals
