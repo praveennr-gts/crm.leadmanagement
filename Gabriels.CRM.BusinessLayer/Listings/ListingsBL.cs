@@ -299,12 +299,12 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var listingESInfo = await _listingsDAL.GetListingByIdMLSAsync(user.AccountHierarchy, IdMLS, elasticSearchType);
+			var listingESInfo = await _listingsDAL.GetListingByIdMLSAsync(user.WebsiteAccountHierarchy, user.Website.IdWebsite, user.ListingsQueryAccountFilterType, IdMLS, elasticSearchType);
 
 			var listingES = new ListingES();
 			if (listingESInfo != null)
 			{
-				listingES = _listingESByListingESInfoGetter.GetListingES(listingESInfo, false);
+				listingES = _listingESByListingESInfoGetter.GetListingES(listingESInfo);
 			}
 
 			return listingES;

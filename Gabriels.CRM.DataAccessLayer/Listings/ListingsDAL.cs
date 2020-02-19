@@ -143,14 +143,19 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 			return await QueryFirstOrDefaultAsync<string>("usp_CRM_GetRegionalCorporateAddress", new { IdAppUserContext = idAppUserContext });
 		}
 
-		public async Task<ListingESInfo> GetListingByIdMLSAsync(string accountHierarchy, string idMLS, ElasticSearchType elasticSearchType)
+		public async Task<ListingESInfo> GetListingByIdMLSAsync(
+									string accountHierarchy, 
+									int idClient,
+									ListingsQueryType listingsQueryType, 
+									string idMLS, 
+									ElasticSearchType elasticSearchType)
 		{
-			if (!Enum.IsDefined(typeof(ElasticSearchType), elasticSearchType) || string.IsNullOrEmpty(idMLS) || string.IsNullOrEmpty(accountHierarchy))
+			if (!Enum.IsDefined(typeof(ElasticSearchType), elasticSearchType) || string.IsNullOrEmpty(idMLS))
 			{
 				return null;
 			}
 
-			var queryContainer = _listingSearchFilterProvider.GetAccountsHierarchyFilter(new [] { accountHierarchy }) && _listingSearchFilterProvider.GetIdMLSFilter(idMLS);
+			var queryContainer = SetAccountHierarchyIdClientFilter(accountHierarchy, idClient, listingsQueryType) && _listingSearchFilterProvider.GetIdMLSFilter(idMLS);
 
 			var listings = await GetListingsAsync(queryContainer, null, elasticSearchType);
 
@@ -174,13 +179,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 				return null;
 			}
 
-			var queryContainer = new QueryContainer();
-
-			if (listingsQueryType == ListingsQueryType.UseAccountHierarchy || listingsQueryType == ListingsQueryType.UseAccountHierarchyAndIdClient)
-				_listingSearchFilterProvider.GetAccountsHierarchyFilter(new[] { accountHierarchy });
-
-			if (listingsQueryType == ListingsQueryType.UseAccountHierarchyAndIdClient || listingsQueryType == ListingsQueryType.UseIdClient)
-				_listingSearchFilterProvider.GetIdClientFilter(idClient);
+			var queryContainer = SetAccountHierarchyIdClientFilter(accountHierarchy, idClient, listingsQueryType);
 
 			if (filters.ContainsKey("onlycompanylistings") && bool.TryParse(filters["onlycompanylistings"].ToString(), out var onlyCompanyListings) && onlyCompanyListings)
 				queryContainer = queryContainer && (_listingSearchFilterProvider.GetDataSourceTypeFilter("Broker Listings") ||
@@ -647,6 +646,19 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 			{
 				throw new CRMException(ex);
 			}
+		}
+
+		private QueryContainer SetAccountHierarchyIdClientFilter(string accountHierarchy, int idClient, ListingsQueryType listingsQueryType)
+		{
+			var queryContainer = new QueryContainer();
+
+			if (listingsQueryType == ListingsQueryType.UseAccountHierarchy || listingsQueryType == ListingsQueryType.UseAccountHierarchyAndIdClient)
+				queryContainer = queryContainer && _listingSearchFilterProvider.GetAccountsHierarchyFilter(new[] { accountHierarchy });
+
+			if (listingsQueryType == ListingsQueryType.UseAccountHierarchyAndIdClient || listingsQueryType == ListingsQueryType.UseIdClient)
+				queryContainer = queryContainer && _listingSearchFilterProvider.GetIdClientFilter(idClient);
+
+			return queryContainer;
 		}
 	}
 }

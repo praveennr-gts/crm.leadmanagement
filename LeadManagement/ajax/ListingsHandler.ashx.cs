@@ -982,9 +982,10 @@ namespace LeadManagement.ajax
 				case GetListingByMlsId:
 				{
 					var idMLS = ActionParameters.GetString("idmls").ToLowerInvariant();
+					var pipeline = ActionParameters.GetIntOrNull("pipeline") ?? 1;
 					if (!string.IsNullOrEmpty(idMLS))
 					{
-						var listingByIdMls = await ListingsBL.GetListingByIdMLSAsync(idMLS, (ElasticSearchType)ActionParameters.GetInt("pipeline"));
+						var listingByIdMls = await ListingsBL.GetListingByIdMLSAsync(idMLS, (ElasticSearchType)pipeline);
 						return new ProcessActionResult
 						{
 							Status = listingByIdMls != null,

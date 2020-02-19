@@ -550,7 +550,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 				});
 			listingDAL.Setup(
 				dal =>
-					dal.GetListingByIdMLSAsync(It.IsAny<string>(), It.IsAny<string>(), ElasticSearchType.Listings))
+					dal.GetListingByIdMLSAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<ListingsQueryType>(), It.IsAny<string>(), ElasticSearchType.Listings))
 				.Returns(
 					Task.FromResult(new ListingESInfo()));			
 			listingESByListingESInfoGetter
