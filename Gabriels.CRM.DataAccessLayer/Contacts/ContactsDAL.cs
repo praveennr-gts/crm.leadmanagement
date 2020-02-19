@@ -1056,5 +1056,9 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					});
 		}
 
+		public async Task LogUnsubscribedContact(int idAppUser, int idContact)
+		{
+			await ExecuteAsync("usp_CRM_LogUnsubscribedContact", new {IdContact = idContact, IdAppUser = idAppUser});
+		}
 	}
 }

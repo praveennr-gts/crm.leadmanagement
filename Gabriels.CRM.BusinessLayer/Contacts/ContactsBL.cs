@@ -217,6 +217,11 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				}
 			}
 
+			if (contactResultInfo.IdContact > -1 && (!contactInfo.SubscribedToEmails ?? false))
+			{
+				await _contactsDAL.LogUnsubscribedContact(user.IdAppUser, contactResultInfo.IdContact);
+			}
+
 			//	transaction.Complete();
 
 			return Mapper.Map<ContactResult>(contactResultInfo);
