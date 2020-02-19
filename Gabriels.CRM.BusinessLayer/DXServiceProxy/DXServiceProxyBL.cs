@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.ConfigurationProviders.Endeca;
 using Gabriels.CRM.BusinessLayer.DXService;
+using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.DX;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.Common.Authorization;
@@ -36,8 +37,8 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			if (connectionInfo == null)
 				return new List<LocationSuggestResult>();
 
-			if (recordType == null || recordType.Count() == 0)
-				recordType = new string[] { "Listing", "Recent Sales" };
+			if (recordType == null || !recordType.Any())
+				recordType = new[] { "Listing", "Recent Sales" };
 
 			var regionsByNameWithCountRequest = new RegionsByNameWithCountRequest
 			{
@@ -66,11 +67,11 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 					DataSource = WithCountRequestDataSource.Endeca,
 					Filters = new FiltersWithKeyContainer
 					{
-						FilterGroupsContainers = new FilterGroupsListContainer[]
+						FilterGroupsContainers = new[]
 						{
 							new FilterGroupsListContainer
 							{
-								Groups = new FilterGroup[]
+								Groups = new[]
 								{
 									new FilterGroup
 									{
@@ -83,7 +84,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 						UniqueKey = "Record_Type_Dimension_UniqueKey"
 					}
 				},
-				OverrideContext = GetOverrideContext(connectionInfo.Port)
+				OverrideContext = GetOverrideContext(currentUser, connectionInfo.Port)
 			};
 			try
 			{
@@ -105,17 +106,16 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			var currentUser = _applicationUserProvider.GetApplicationUser();
 			var levels = regionLevels.Select(Convert.ToByte).ToArray();
 
+			var connectionInfo = await _endecaConfigurationProvider.GetConnectionInfoAsync(currentUser.Website.ClientIdWebsite, PipelineType.ActiveListings);
+			if (connectionInfo == null)
+				return new List<LocationSuggestResult>();
+
 			var regionsByNameRequest = new RegionsByNameRequest
 			{
 				SearchTerm = term,
 				SrLevels = levels,
 				MaxResultsNumber = maxResults,
-				OverrideContext = new OverrideContext
-				{
-					IdAccountGroup = Convert.ToUInt16(currentUser.IdAccountGroup),
-					IdLanguage = 1,
-					IdWebsite = Convert.ToUInt16(currentUser.Website.ClientIdWebsite),
-				}
+				OverrideContext = GetOverrideContext(currentUser, connectionInfo.Port)
 			};
 
 			var dxServiceClient = await _dxServiceProvider.GetDXServiceInstanceAsync();
@@ -139,7 +139,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			var request = new RegionsByRegionIdsRequest
 			{
 				RegionIds = regionIds.ToArray(),
-				OverrideContext = GetOverrideContext(connectionInfo.Port)
+				OverrideContext = GetOverrideContext(currentUser, connectionInfo.Port)
 			};
 
 			var dxServiceClient = await _dxServiceProvider.GetDXServiceInstanceAsync();
@@ -162,7 +162,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			var request = new RegionsBySeoPathsRequest
 			{
 				SeoPaths = regionSeoPaths.ToArray(),
-				OverrideContext = GetOverrideContext(connectionInfo.Port)
+				OverrideContext = GetOverrideContext(currentUser, connectionInfo.Port)
 			};
 
 			var dxServiceClient = await _dxServiceProvider.GetDXServiceInstanceAsync();
@@ -228,15 +228,13 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			return locationName;
 		}
 
-		private OverrideContext GetOverrideContext(ushort port)
+		private static OverrideContext GetOverrideContext(ApplicationUser user, ushort port)
 		{
-			var currentUser = _applicationUserProvider.GetApplicationUser();
-
 			return new OverrideContext
 			{
-				IdAccountGroup = Convert.ToUInt16(currentUser.IdAccountGroup),
+				IdAccountGroup = Convert.ToUInt16(user.IdAccountGroup),
 				IdLanguage = 1,
-				IdWebsite = Convert.ToUInt16(currentUser.Website.ClientIdWebsite),
+				IdWebsite = Convert.ToUInt16(user.Website.ClientIdWebsite),
 				PortNumber = port
 			};
 		}
