@@ -27,7 +27,7 @@ IF NOT EXISTS (
 		,Category
 		,IsRoleSpecific
 		)
-	SELECT 'Edit-workflow'
+	SELECT 'edit-workflow'
 		,'Edit Workflow'
 		,'Campaigns'
 		,0
@@ -71,3 +71,10 @@ on a.IdPermission=b.IdPermission
 where a.[key]='add-edit-workflow')
 	AND RP.IdRole IS NULL
 GO
+
+Delete From RolePermissions Where IdPermission IN(
+Select IdPermission FROM Permissions WHERE [KEY]='add-edit-workflow')
+
+GO
+
+Delete FROM Permissions WHERE [KEY]='add-edit-workflow'
