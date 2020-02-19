@@ -25,5 +25,8 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 
 		[JsonProperty("idConvertedContact")]
 		public int? IdConvertedContact { get; set; }
+
+		[JsonProperty("email")]
+		public string Email { get; set; }
 	}
 }
