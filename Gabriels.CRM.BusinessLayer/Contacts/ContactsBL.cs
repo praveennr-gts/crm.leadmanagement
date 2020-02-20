@@ -259,10 +259,12 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			}
 
 			var contactInfo = Mapper.Map<ContactInfo>(contact);
-
-			//using (var transaction = new TransactionScope(TransactionScopeAsyncFlowOption.Enabled))
-			//{
 			var contactResultInfo = await _contactsDAL.UpdateContactAsync(contactInfo, user.Website.IdWebsite, user.IdAppUser);
+
+			if (contactResultInfo.IdContact > -1 && (!contact.SubscribedToEmails ?? false))
+			{
+				await _contactsDAL.LogUnsubscribedContact(user.IdAppUser, contactResultInfo.IdContact);
+			}
 
 			if (_elasticSearchConfigurationProvider.Enabled && !contactResultInfo.IsDuplicate && contactResultInfo.IdContact > 0)
 			{
