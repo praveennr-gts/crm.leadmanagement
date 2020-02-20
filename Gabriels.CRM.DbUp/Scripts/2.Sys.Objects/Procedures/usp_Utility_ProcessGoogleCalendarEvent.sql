@@ -28,7 +28,7 @@ BEGIN
 	a.IdLead ,
 	ISNULL(c.Firstname,'')+' '+ISNULL(c.LastName,'') AS LeadName,
 	--a.IdContact ,
-	--ISNULL(d.Name, '') AS ContactName,
+	--ISNULL(d.FirstName,'')+' '+ISNULL(d.LastName,'') AS ContactName,
 	CONVERT(varchar, a.DateCreated, 20) AS DateCreated,
 	au.AuthenticationToken,
 	ag.GoogleSyncAccessToken,	

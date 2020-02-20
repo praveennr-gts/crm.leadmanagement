@@ -22,8 +22,16 @@ BEGIN
 		,@AccessBrokerAgents BIT = 0
 		,@AccountHierarchy NVARCHAR(200)
 
-	
-	SET @AccessBrokerAgents = dbo.udf_IsUserAuthorized(@IdAppuser,'access-broker-agents')
+	IF EXISTS (
+			SELECT TOP 1 1
+			FROM AppUser_Contexts AC WITH (NOLOCK)
+			INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
+			INNER JOIN RolePermissions RP WITH (NOLOCK) ON ACR.IdRole = RP.IdRole
+			INNER JOIN [Permissions] P WITH (NOLOCK) ON RP.IdPermission = P.IdPermission
+			WHERE AC.IdAppUser = @IdAppuser
+				AND P.[Key] = 'access-broker-agents'
+			)
+		SET @AccessBrokerAgents = 1
 
 	--05/12/15: CLM-1103 - Return largest IdTeam value for each Agent only	
 	IF @IdAccount = 0
@@ -109,7 +117,7 @@ BEGIN
 					ELSE b.ContactEmail
 					END
 				,AgentPhoto = CASE 
-					WHEN adc.AgentPhotoTable = 'AppUser_ProfileInfo'
+					WHEN @IdWebsite = 470
 						AND ISNULL(API.ProfileImageUrl, '') <> ''
 						THEN API.ProfileImageUrl
 					ELSE a.AgentPhoto
@@ -122,7 +130,14 @@ BEGIN
 					ELSE b.ContactMobile
 					END
 				,AgentUrl = CASE 
-					WHEN adc.AgentUrlTable = 'AppUser'
+					WHEN dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount) IN (
+							887
+							,517
+							,689
+							,3001
+							,83246
+							,4033
+							)
 						AND (
 							B.ContactWebsite LIKE 'http://%'
 							OR B.ContactWebsite LIKE 'www.%'
@@ -132,11 +147,29 @@ BEGIN
 					WHEN a.AgentUrl LIKE '%http://%'
 						OR a.AgentUrl LIKE '%https://%'
 						THEN a.AgentUrl
-					WHEN ISNULL(adc.AgentUrlAppendValue, '') <> ''
+					WHEN dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount) IN (
+							517
+							,689
+							,3001
+							,83246
+							)
 						AND ISNULL(a.AgentUrl, '') <> ''
-						THEN 'http://' + a.AgentUrl + adc.AgentUrlAppendValue
+						THEN 'http://' + a.AgentUrl + '.goldengatesir.com'
+					WHEN dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount) IN (887)
+						AND ISNULL(a.AgentUrl, '') <> ''
+						THEN 'http://' + a.AgentUrl + '.todaysothebysrealty.com'
 					WHEN ISNULL(@WebsiteUrl, '') <> ''
-						THEN 'http://' + @WebsiteUrl + '/associate/' + CONVERT(VARCHAR, @IdWebsite) + '-a-' + a.IdAgent
+						THEN 'http://' + @WebsiteUrl + '/associate/' + CONVERT(VARCHAR, (
+									CASE 
+										WHEN @IdWebsite IN (
+												288
+												,395
+												,398
+												)
+											THEN 561
+										ELSE @IdWebsite
+										END
+									)) + '-a-' + a.IdAgent
 					ELSE ''
 					END
 				,AgentProfile = a.AgentProfile
@@ -195,7 +228,7 @@ BEGIN
 				AND b.Active = 'Y'
 			LEFT JOIN dbo.AppUser_ProfileInfo API WITH (NOLOCK) ON b.IdAppUser = API.IdAppUser
 			LEFT JOIN [dbo].AgentDesignation AD WITH (NOLOCK) ON a.IdAgent = AD.IdAgent
-			LEFT JOIN dbo.Configuration_AgentData adc WITH (NOLOCK) ON a.IdWebsite = adc.IdWebsite
+			LEFT JOIN dbo.AppUser_Contexts AC WITH (NOLOCK) ON b.IdAppUser=Ac.IdAppUser
 			WHERE a.IdWebsite = @IdWebsite
 				AND
 				--AND (a.IdAgent = ISNULL(@IdAgent, a.IdAgent)
@@ -214,12 +247,8 @@ BEGIN
 					OR @AccessBrokerAgents = 1
 					)
 				AND (
-					b.RecordType NOT IN (
-						5
-						,6
-						,7
-						)
-					OR b.RecordType IS NULL
+					AC.Name NOT IN ('City Realty Consultant','Clearing Center Consultant')
+					OR AC.IdAppUserContext IS NULL
 					)
 				AND (
 					(@IncludeAgentsWithoutUserAccounts = 1)
@@ -302,12 +331,7 @@ BEGIN
 						THEN a.AgentEmail
 					ELSE b.ContactEmail
 					END
-				,AgentPhoto = CASE 
-					WHEN adc.AgentPhotoTable = 'AppUser_ProfileInfo'
-						AND ISNULL(API.ProfileImageUrl, '') <> ''
-						THEN API.ProfileImageUrl
-					ELSE a.AgentPhoto
-					END
+				,AgentPhoto = a.AgentPhoto
 				,AgentPhonePrimary = a.AgentPhonePrimary
 				,AgentPhoneOffice = a.AgentPhoneOffice
 				,AgentPhoneMobile = CASE 
@@ -316,22 +340,9 @@ BEGIN
 					ELSE b.ContactMobile
 					END
 				,AgentUrl = CASE 
-					WHEN adc.AgentUrlTable = 'AppUser'
-						AND (
-							B.ContactWebsite LIKE 'http://%'
-							OR B.ContactWebsite LIKE 'www.%'
-							OR B.ContactWebsite LIKE 'https://%'
-							)
-						THEN B.ContactWebsite
 					WHEN a.AgentUrl LIKE '%http://%'
-						OR a.AgentUrl LIKE '%https://%'
 						THEN a.AgentUrl
-					WHEN ISNULL(adc.AgentUrlAppendValue, '') <> ''
-						AND ISNULL(a.AgentUrl, '') <> ''
-						THEN 'http://' + a.AgentUrl + adc.AgentUrlAppendValue
-					WHEN ISNULL(@WebsiteUrl, '') <> ''
-						THEN 'http://' + @WebsiteUrl + '/associate/' + CONVERT(VARCHAR, @IdWebsite) + '-a-' + a.IdAgent
-					ELSE ''
+					ELSE 'http://' + @WebsiteUrl + '/associate/' + CONVERT(VARCHAR, @IdWebsite) + '-a-' + a.IdAgent
 					END
 				,AgentProfile = a.AgentProfile
 				,AuthenticationToken = ISNULL(b.AuthenticationToken, '')
@@ -388,8 +399,7 @@ BEGIN
 				AND a.IdAccount = b.IdAccount
 				AND a.IdAccountGroup = b.IdAccountGroup
 				AND b.Active = 'Y'
-			LEFT JOIN dbo.AppUser_ProfileInfo API WITH (NOLOCK) ON b.IdAppUser = API.IdAppUser
-			LEFT JOIN dbo.Configuration_AgentData adc WITH (NOLOCK) ON a.IdWebsite = adc.IdWebsite
+			LEFT JOIN dbo.AppUser_Contexts AC WITH (NOLOCK) ON b.IdAppUser=Ac.IdAppUser
 			WHERE (
 					a.IdAccount = @IdAccount
 					OR @IdAccount = 0
@@ -412,12 +422,8 @@ BEGIN
 					)
 				AND a.IdWebsite = @IdWebsite
 				AND (
-					b.RecordType NOT IN (
-						5
-						,6
-						,7
-						)
-					OR b.RecordType IS NULL
+					AC.Name NOT IN ('City Realty Consultant','Clearing Center Consultant')
+					OR AC.IdAppUserContext IS NULL
 					)
 				AND (
 					(@IncludeAgentsWithoutUserAccounts = 1)

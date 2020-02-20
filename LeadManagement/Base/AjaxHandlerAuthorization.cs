@@ -24,7 +24,11 @@ namespace LeadManagement.ajax
 					new List<string> {PermissionKey.DeleteDeal}
 				},
 				{
-					new Tuple<Type, string>(typeof(DealsHandler), DealsHandler.GetDealTypesStatusesAction),
+					new Tuple<Type, string>(typeof(DealsHandler), DealsHandler.GetDealTypesStatuses),
+					new List<string> {PermissionKey.ViewDeal}
+				},
+				{
+					new Tuple<Type, string>(typeof(DealsHandler), DealsHandler.GetDealSides),
 					new List<string> {PermissionKey.ViewDeal}
 				},
 				{

@@ -24,8 +24,8 @@ Declare @IdContactFamilyMember Int
 Set NoCount On;
 
 
-Insert into ContactFamilyMembers(IdContact,FirstName,LastName,Name,IdContactRelationshipType,Birthday,Notes)
-Select @IdContact,@FirstName,@LastName,@FirstName+' '+@LastName,@IdContactRelationshipType,@Birthday,@Notes
+Insert into ContactFamilyMembers(IdContact,FirstName,LastName,IdContactRelationshipType,Birthday,Notes)
+Select @IdContact,@FirstName,@LastName,@IdContactRelationshipType,@Birthday,@Notes
 
 SET @IdContactFamilyMember=SCOPE_IDENTITY()
 
@@ -35,7 +35,7 @@ Begin
 Declare @IdAgent Varchar(30),@IdAccountGroup INT,@IdAccount INT,@IdAppUser INT,
 @ContactName Varchar(100),@CalendarTitle Varchar(500),@IdLead INT
 
-Select @IdAgent=IdAgent,@IdAccountGroup=IdAccountGroup,@IdAccount=IdAccount,@ContactName=FirstName+' '+LastName
+Select @IdAgent=IdAgent,@IdAccountGroup=IdAccountGroup,@IdAccount=IdAccount,@ContactName=ISNULL(FirstName,'')+' '+ISNULL(LastName,'')
 FROM Contact Where IdContact=@IdContact
 
 Select @IdLead=IdLead From Lead where IdContact=@IdContact

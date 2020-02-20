@@ -397,7 +397,7 @@ namespace Gabriels.CRM.LeadManagement
 			int IdAccountGroup = currentUser.IdAccountGroup;
 			Website Website = currentUser.Website;
 
-			return EndecaUtility.GetWebsiteFilters(Website.IdWebsite, currentUser.WebsiteAccountHierarchy, (int)currentUser.ListingsQueryAccountFilterType, IdAccount, IdAccountGroup);
+            return EndecaUtility.GetWebsiteFilters(Website.ClientIdWebsite, currentUser.WebsiteAccountHierarchy, (int)currentUser.ListingsQueryAccountFilterType, IdAccount, IdAccountGroup);
 		}
 
 

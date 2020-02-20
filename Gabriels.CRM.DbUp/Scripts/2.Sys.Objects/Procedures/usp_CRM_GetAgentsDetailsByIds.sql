@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_CRM_GetAgentsDetailsByIds') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetAgentsDetailsByIds
 GO
 
-CREATE PROCEDURE usp_CRM_GetAgentsDetailsByIds @IdWebsite INT
+CREATE  PROCEDURE [dbo].[usp_CRM_GetAgentsDetailsByIds] @IdWebsite INT
 	,@IdAgents NVarCharTVP READONLY
 AS
 BEGIN
@@ -94,6 +94,7 @@ BEGIN
 		,LinkedInUrl = b.LinkedInUrl
 		,InstagramUrl = b.InstagramUrl
 		,IdAppUser = ISNULL(b.IdAppUser, 0)
+		,AgentOfficeAccountWebsiteUrl = ISNULL(d.LocalSiteURL,'')		
 	FROM dbo.Cache_Agent_ContactInfo a WITH (NOLOCK)
 	INNER JOIN dbo.Cache_ParentAccounts d WITH (NOLOCK) ON a.IdAccount = d.IdAccount
 		AND a.IdAccountGroup = d.IdAccountGroup
@@ -105,13 +106,9 @@ BEGIN
 	LEFT JOIN dbo.AppUser_ProfileInfo API WITH (NOLOCK) ON b.IdAppUser = API.IdAppUser
 	LEFT JOIN [dbo].AgentDesignation AD WITH (NOLOCK) ON a.IdAgent = AD.IdAgent
 	LEFT JOIN dbo.Configuration_AgentData adc WITH (NOLOCK) ON a.IdWebsite = adc.IdWebsite
-	WHERE a.IdWebsite = @IdWebsite
+	WHERE (d.IdWebsite = @IdWebsite OR d.ClientIdWebSite = @IdWebsite)
 		AND (
-			b.RecordType NOT IN (
-				5
-				,6
-				,7
-				)
+			b.RecordType=2
 			OR b.RecordType IS NULL
 			)
 		AND a.IdAgent IN (
