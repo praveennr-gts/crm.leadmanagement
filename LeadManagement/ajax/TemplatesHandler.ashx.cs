@@ -37,7 +37,6 @@ namespace LeadManagement.ajax
 		private const string GetEventTemplateAssociations = "GetEventTemplateAssociations";
 		private const string GetEmailTemplateGroups = "GetEmailTemplateGroups";
 		private const string MoveEmailTemplateGroup = "MoveEmailTemplateGroup";
-		private const string GetAgentsAllFields = "GetAgentsAllFields";
 		private const string GetEmailTemplateListingSection = "GetEmailTemplateListingSection";
 		private const string GetThemes = "GetThemes";
 

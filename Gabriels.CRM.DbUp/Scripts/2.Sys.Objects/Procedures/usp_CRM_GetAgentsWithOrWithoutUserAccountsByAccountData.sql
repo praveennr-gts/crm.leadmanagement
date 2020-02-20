@@ -81,7 +81,7 @@ BEGIN
 			)
 		AND (
 			ISNULL(@SearchTerm, '') = ''
-			OR CA.AgentNameFirst + ' ' + CA.AgentNameLast LIKE '%' + @SearchTerm + '%'
+			OR ISNULL(CA.AgentNameFirst,'') + ' ' + ISNULL(CA.AgentNameLast,'') LIKE '%' + @SearchTerm + '%'
 			)
 		AND (
 			ISNULL(@IdAgent, '') = ''
@@ -92,6 +92,7 @@ BEGIN
 				)
 			OR @AccessBrokerAgents = 1
 			)
+	ORDER BY CA.AgentNameFirst
 
 	SELECT COUNT(*) AS 'TotalNoOfAgent'
 	FROM dbo.Cache_Agent CA WITH (NOLOCK)
@@ -104,7 +105,7 @@ BEGIN
 			)
 		AND (
 			ISNULL(@SearchTerm, '') = ''
-			OR CA.AgentNameFirst + ' ' + CA.AgentNameLast LIKE '%' + @SearchTerm + '%'
+			OR ISNULL(CA.AgentNameFirst,'') + ' ' + ISNULL(CA.AgentNameLast,'') LIKE '%' + @SearchTerm + '%'
 			)
 		AND (
 			ISNULL(@IdAgent, '') = ''
