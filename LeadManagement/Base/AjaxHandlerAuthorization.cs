@@ -114,11 +114,11 @@ namespace LeadManagement.ajax
 				},
 				{
 					new Tuple<Type, string>(typeof(CampaignHandler), CampaignHandler.CreateDripMarketingWorkflow),
-					new List<string> {PermissionKey.AddEditWorkflow}
+					new List<string> {PermissionKey.AddWorkflow}
 				},
 				{
 					new Tuple<Type, string>(typeof(CampaignHandler), CampaignHandler.UpdateDripMarketingWorkflow),
-					new List<string> {PermissionKey.AddEditWorkflow}
+					new List<string> {PermissionKey.EditWorkflow}
 				},
 				{
 					new Tuple<Type, string>(typeof(CampaignHandler), CampaignHandler.RemoveWorkflow),

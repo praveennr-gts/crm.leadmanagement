@@ -37,7 +37,9 @@ namespace Gabriels.CRM.Common.Authorization
 		[JsonProperty]
 		public const string ViewWorkflows = "view-workflows";
 		[JsonProperty]
-		public const string AddEditWorkflow = "add-edit-workflow";
+		public const string AddWorkflow = "add-workflow";
+		[JsonProperty]
+		public const string EditWorkflow = "edit-workflow";
 		[JsonProperty]
 		public const string DeleteWorkflow = "delete-workflow";
 		[JsonProperty]
