@@ -84,7 +84,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers.Listings
 			if (elasticSearchType == ElasticSearchType.OfflineListings)
 				listingIds = listingIds.Select(id => id.Replace("-offline", "")).ToArray();
 
-			var listingsES = await _listingsBL.GeRecordsByIdsAsync(accountHierarchy, listingIds, fields, elasticSearchType);
+			var listingsES = await _listingsBL.GetRecordsByIdsAsync(accountHierarchy, listingIds, fields, elasticSearchType);
 
 			if (listingsES == null || listingsES.Item2 <= 0)
 				return new ProcessResult

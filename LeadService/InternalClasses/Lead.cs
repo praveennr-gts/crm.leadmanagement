@@ -10,12 +10,10 @@ namespace Gabriels.CRM.LeadService
 {
 	public class Lead
 	{
-		public IListingsBL ListingsBL { get; set; }
-
 		#region Fields
-		/// <summary>
-		/// IdLead generated for the lead in db
-		/// </summary>
+			/// <summary>
+			/// IdLead generated for the lead in db
+			/// </summary>
 		public int IdLead { get; set; }
 
 		/// <summary>
@@ -172,7 +170,10 @@ namespace Gabriels.CRM.LeadService
 			IdWebsite = Convert.ToInt32(data[RequestKeys.IdWebsite]);
 			IdRecord = data[RequestKeys.IdRecord];
 
-			var listings = ListingsBL.GetFilteredListingsAsync(new Dictionary<string, object> { { "idlistings", data[RequestKeys.IdRecord] }, { "idwebsite", IdWebsite } }).Result;
+			var listingsBL = ModuleContainer.Container.Resolve<IListingsBL>();
+
+			var listings = listingsBL.GetRecordsByIdsAsync(null, new [] { IdRecord }).GetAwaiter().GetResult();
+
 			ListingES listing = null;
 			if (listings.Item2 > 0)
 			{
@@ -186,7 +187,7 @@ namespace Gabriels.CRM.LeadService
 				Address = listing != null && !string.IsNullOrEmpty(listing.AddressDisplay) ? listing.AddressDisplay.Replace(", apt.", "") : "";
 				PropertyThumbnail = listing != null && !string.IsNullOrEmpty(listing.PropertyThumbnail) ? listing.PropertyThumbnail : "";
 				Channel = listing != null && !string.IsNullOrEmpty(listing.Channel) ? listing.Channel : "";
-				ListingPrice = listing != null && !string.IsNullOrEmpty(listing.Price) && decimal.TryParse(listing.Price, out price) ? (decimal?)price : null;
+				ListingPrice = listing != null && listing.PriceUnformatted > 0  ? (decimal?)listing.PriceUnformatted : null;
 				EneContactId = ContactIdAgent = (data[RequestKeys.ContactAgentId].Contains("^")) ? data[RequestKeys.ContactAgentId].Split('^')[0] : data[RequestKeys.ContactAgentId];
 				ContactIdAgent = RemoveSiteAndRecordTypePrefix(ContactIdAgent);
 			}
@@ -262,7 +263,11 @@ namespace Gabriels.CRM.LeadService
 		private string SetTitle(ListingES listing)
 		{
 			var title = !string.IsNullOrEmpty(listing.AddressDisplay) ? listing.AddressDisplay.Replace(", apt.", "") : "";
-			title += !string.IsNullOrEmpty(listing.Price) ? string.Format(" {0:C} ", Convert.ToDecimal(listing.Price)) : "";
+			title += !string.IsNullOrEmpty(listing.Price)
+						? decimal.TryParse(listing.Price, out decimal price)
+							? string.Format(" {0:C} ", price)
+							: listing.Price
+						: "";
 			title += string.Format("{0}/{1}", !string.IsNullOrEmpty(listing.Bedroom) ? " " + listing.Bedroom + " BD " : "", !string.IsNullOrEmpty(listing.BathsFull) ? " " + listing.BathsFull + " BA" : "").Trim('/');
 			return title.Trim();
 		}

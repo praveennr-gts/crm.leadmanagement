@@ -53,7 +53,7 @@ namespace Gabriels.CRM.LeadManagement
 			SubtotalKey = "";
 			SubtotalColumns = new List<string>();
 		}
-		public ReportData(DataTable DataTable, int IdWebsite)
+		public ReportData(DataTable DataTable, string accountHierarchy)
 		{
 			DataRows = new List<Dictionary<string, string>>();
 			SubtotalColumns = new List<string>();
@@ -116,10 +116,10 @@ namespace Gabriels.CRM.LeadManagement
 				{
 					case "IdListing_PRIVATE":
 						{
-							List<string> ids = (from DataRow record in DataTable.Rows
-												select record[eneIdProperty].ToString()).Distinct().ToList();
+							var ids = (from DataRow record in DataTable.Rows
+												select record[eneIdProperty].ToString()).Distinct().ToArray();
 
-							var listings = ListingsBL.GetFilteredListingsAsync(new Dictionary<string, object> { { "idlistings", string.Join(",", ids) }, { "idwebsite", IdWebsite } }).Result;
+							var listings = ListingsBL.GetRecordsByIdsAsync(accountHierarchy, ids).GetAwaiter().GetResult();
 
 							//now I need to build the data from either the datatable or from lookup
 

@@ -397,15 +397,14 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			return new Tuple<IEnumerable<ListingES>, int>(listingESList, listingESInfoList.Item2);
 		}
 
-		public async Task<Tuple<IEnumerable<ListingES>, int>> GeRecordsByIdsAsync(string accountHierarchy, string[] ids, string[] fields = null, ElasticSearchType elasticSearchType = ElasticSearchType.Listings)
+		public async Task<Tuple<IEnumerable<ListingES>, int>> GetRecordsByIdsAsync(string accountHierarchy, string[] ids, string[] fields = null, ElasticSearchType elasticSearchType = ElasticSearchType.Listings)
 		{
 			var listingESInfoList = await _listingsDAL.GetRecordsByIdsAsync(accountHierarchy, ids, fields, elasticSearchType);
 
-			var listingESList = new List<ListingES>();
-			if (listingESInfoList != null && listingESInfoList.Item2 > 0)
-			{
-				listingESList = listingESInfoList.Item1.ToList().ConvertAll(item => _listingESByListingESInfoGetter.GetListingES(item, false, int.MaxValue));
-			}
+			if (listingESInfoList == null || !listingESInfoList.Item1.Any())
+				return new Tuple<IEnumerable<ListingES>, int>(new List<ListingES>(), 0);
+
+			var listingESList = listingESInfoList.Item1.ToList().ConvertAll(item => _listingESByListingESInfoGetter.GetListingES(item, false, int.MaxValue));
 
 			return new Tuple<IEnumerable<ListingES>, int>(listingESList, listingESInfoList.Item2);
 		}

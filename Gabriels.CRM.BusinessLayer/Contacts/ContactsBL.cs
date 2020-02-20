@@ -562,37 +562,37 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 					});
 				}
 
-				if (contact.SavedListings != null)
+				if (contact.SavedListings != null && contact.SavedListings.Any())
 				{
-					List<Listing> viewedlistings = contact.SavedListings.Where(L => !L.IsSaved).ToList();
-					List<string> savedIds = contact.SavedListings.Where(L => L.IsSaved).Select(L => L.IdListing).ToList();
+					var savedListingIds = contact.SavedListings.Where(l => l.IsSaved).Select(l => l.IdListing);
+					var viewedNotSavedListingIds = contact.SavedListings
+						.Where(l => !l.IsSaved && !savedListingIds.Contains(l.IdListing)).Select(l => l.IdListing)
+						.ToArray();
 
-					//removing viewed listings from saved
-					IEnumerable<string> ids =
-						(from s in viewedlistings where !savedIds.Contains(s.IdListing) select s.IdListing).ToArray();
-
-					var fields = new string[] { "addresses.street", "addresses.city", "addresses.stateAbbreviation", "addresses.zip", "price", "features.bedrooms", "features.baths", "account", "meta.idWeb" };
-					var listingESInfoList = await _listingsDAL.GetRecordsByIdsAsync(user.AccountHierarchy, ids.ToArray(), fields, ElasticSearchType.Listings);
-					var listingESList = new Tuple<IEnumerable<ListingES>, int>(Mapper.Map<IEnumerable<ListingES>>(listingESInfoList.Item1), listingESInfoList.Item2);
-
-					foreach (var listing in listingESList.Item1)
+					if (viewedNotSavedListingIds.Any())
 					{
-						Listing savedListing =
-							contact.SavedListings.FirstOrDefault(
-								M => M.IdListing == listing.IdListing && string.IsNullOrEmpty(M.Title));
-						if (savedListing != null)
+						var fields = new[] { "addresses.street", "addresses.city", "addresses.stateAbbreviation", "addresses.zip", "price", "features.bedrooms", "features.baths", "account", "meta.idWeb" };
+						var listingESInfoList = await _listingsDAL.GetRecordsByIdsAsync(user.AccountHierarchy, viewedNotSavedListingIds, fields, ElasticSearchType.Listings);
+						var listingESList = new Tuple<IEnumerable<ListingES>, int>(Mapper.Map<IEnumerable<ListingES>>(listingESInfoList.Item1), listingESInfoList.Item2);
+
+						foreach (var listing in listingESList.Item1)
 						{
-							savedListing.Title = savedListing.DisplayTitle = SetTitleFromListing(listing);
+							var savedListing = contact.SavedListings.FirstOrDefault(c => c.IdListing == listing.IdListing && string.IsNullOrEmpty(c.Title));
+							if (savedListing != null)
+							{
+								savedListing.Title = savedListing.DisplayTitle = SetTitleFromListing(listing);
+							}
 						}
 					}
-					contact.SavedListings = contact.SavedListings.Where(L => !String.IsNullOrEmpty(L.Title)).ToList();
+					
+					contact.SavedListings = contact.SavedListings.Where(l => !string.IsNullOrEmpty(l.Title)).ToList();
 					contact.SavedListings.ForEach(
-						savedlisting =>
+						l =>
 						{
-							savedlisting.DateCreated =
+							l.DateCreated =
 								_timeZoneBL.ConvertDateTimeToString(
-									_timeZoneBL.ConvertToLocalDateTime(savedlisting.DateCreated, user.UTCOffsetMinutes), DateFormat) ??
-								String.Empty;
+									_timeZoneBL.ConvertToLocalDateTime(l.DateCreated, user.UTCOffsetMinutes), DateFormat) ??
+								string.Empty;
 						});
 				}
 
