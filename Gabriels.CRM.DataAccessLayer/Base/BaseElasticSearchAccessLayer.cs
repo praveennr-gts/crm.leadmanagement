@@ -71,15 +71,15 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 			}
 		}
 
-		public async Task UpdatePartialAsync<T>(int id, object partialDocument, ElasticSearchType type = ElasticSearchType.Contacts) where T : class
+		public async Task UpdatePartialAsync<T>(int id, object partialDocument) where T : class
 		{
 			try
 			{
 				var elasticClient = ElasticSearchClientProvider.GetClient();
 
-				IUpdateResponse<T> response = await elasticClient.UpdateAsync(new UpdateRequest<T, object>(IndexName.From<T>(ElasticSearchConfigurationProvider.GetAlias(type)), new Id(id))
+				IUpdateResponse<T> response = await elasticClient.UpdateAsync(new UpdateRequest<T, object>(new Id(id))
 				{
-					Doc = partialDocument, 
+					Doc = partialDocument,
 					DocAsUpsert = true
 				});
 

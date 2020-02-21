@@ -2,8 +2,6 @@
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
-using Gabriels.CRM.BusinessLayer.Listings;
-using Gabriels.CRM.LeadCore.Utilities;
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -36,8 +34,6 @@ namespace Gabriels.CRM.LeadManagement
 	}
 	public class ReportData
 	{
-		public IListingsBL ListingsBL { get; set; }
-
 		#region Fields and Properties
 
 		public string[] Columns { get; set; }
@@ -46,25 +42,17 @@ namespace Gabriels.CRM.LeadManagement
 		public List<Dictionary<string, string>> DataRows { get; set; }
 		private string[] prefix = new string[] { "TOTAL", "AVERAGE", "SUBTOTAL", "SUBTOTALKEY" };
 
-		public ReportData() 
+		public ReportData()
 		{
 			Columns = new List<string>().ToArray();
 			DataRows = new List<Dictionary<string, string>>();
 			SubtotalKey = "";
 			SubtotalColumns = new List<string>();
 		}
-		public ReportData(DataTable DataTable, string accountHierarchy)
+		public ReportData(DataTable DataTable)
 		{
 			DataRows = new List<Dictionary<string, string>>();
 			SubtotalColumns = new List<string>();
-			List<KeyValuePair<string, string>> enePropLookup = new List<KeyValuePair<string, string>>
-																   {
-																	   new KeyValuePair<string, string>(
-																		   "ListingAddressDisplay_TBP", "AddrDisplay"),
-																	   new KeyValuePair<string, string>(
-																		   "ListingPropertyThumbnail_TBP",
-																		   "PropertyThumbnail")
-																   };
 
 			//display colums
 			List<string> tempColumns = new List<string>();
@@ -102,92 +90,19 @@ namespace Gabriels.CRM.LeadManagement
 
 			Columns = tempColumns.ToArray();
 
-			var eneIdProperty = (from DataColumn column in DataTable.Columns
-								 where (column.ColumnName.EndsWith("_PRIVATE"))
-								 select column.ColumnName).FirstOrDefault();
-
-			var eneProperties = (from DataColumn column in DataTable.Columns
-								 where (column.ColumnName.EndsWith("_TBP"))
-								 select enePropLookup.Where(Kvp => Kvp.Key == column.ColumnName).Select(Kvp => Kvp.Value).FirstOrDefault()).ToList();
-
-			if (!string.IsNullOrEmpty(eneIdProperty))
+			foreach (DataRow dr in DataTable.Rows)
 			{
-				switch (eneIdProperty)
+				var record = new Dictionary<string, string>();
+				foreach (DataColumn c in (from DataColumn column in DataTable.Columns where (!column.ColumnName.EndsWith("_PRIVATE")) select column))
 				{
-					case "IdListing_PRIVATE":
-						{
-							var ids = (from DataRow record in DataTable.Rows
-												select record[eneIdProperty].ToString()).Distinct().ToArray();
+					string[] cols = c.ColumnName.Split('_');
 
-							var listings = ListingsBL.GetRecordsByIdsAsync(accountHierarchy, ids).GetAwaiter().GetResult();
+					string name = (prefix.Contains(cols[0])) ? cols[1] : cols[0];
 
-							//now I need to build the data from either the datatable or from lookup
-
-							foreach (DataRow dr in DataTable.Rows)
-							{
-								var record = new Dictionary<string, string>();
-
-								foreach (DataColumn c in (from DataColumn column in DataTable.Columns where (!column.ColumnName.EndsWith("_PRIVATE")) select column))
-								{
-									if (c.ColumnName.EndsWith("_TBP"))
-									{
-										var eneproperty = enePropLookup.Where(Kvp => Kvp.Key == c.ColumnName).Select(Kvp => Kvp.Value).FirstOrDefault();
-										if (eneproperty != null && listings.Item1 != null && listings.Item2 > 0)
-										{
-											var listing = listings.Item1.FirstOrDefault(l => l.IdListing == dr["IdListing_PRIVATE"].ToString());
-											if (listing != null)
-											{
-												var value = "";
-												if (eneproperty == "AddrDisplay")
-												{
-													value = listing.AddrDisplay;
-												}
-												if (eneproperty == "PropertyThumbnail")
-												{
-													value = listing.PropertyThumbnail;
-												}
-
-												record.Add(c.ColumnName.Split('_')[0], value);
-											}
-										}
-									}
-									else if (!c.ColumnName.EndsWith("_PRIVATE"))
-									{
-										string[] cols = c.ColumnName.Split('_');
-
-										string name = (prefix.Contains(cols[0])) ? cols[1] : cols[0];
-
-										record.Add(name, dr[c.ColumnName].ToString());
-									}
-								}
-
-								DataRows.Add(record);
-							}
-							break;
-						}
+					record.Add(name, dr[c.ColumnName].ToString());
 				}
-			}
-			else
-			{
 
-
-
-				foreach (DataRow dr in DataTable.Rows)
-				{
-					var record = new Dictionary<string, string>();
-					foreach (DataColumn c in (from DataColumn column in DataTable.Columns where (!column.ColumnName.EndsWith("_PRIVATE")) select column))
-					{
-						string[] cols = c.ColumnName.Split('_');
-
-						string name = (prefix.Contains(cols[0])) ? cols[1] : cols[0];
-
-						record.Add(name, dr[c.ColumnName].ToString());
-					}
-
-					DataRows.Add(record);
-
-
-				}
+				DataRows.Add(record);
 			}
 
 			if (createSummaryRecord)

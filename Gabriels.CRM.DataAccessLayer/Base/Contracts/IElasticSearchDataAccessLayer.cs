@@ -12,7 +12,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base.Contracts
 
 		Task UpdateAsync<T>(T document, string script, Dictionary<string, object> scriptParams) where T : class;
 
-		Task UpdatePartialAsync<T>(int id, object partialDocument, ElasticSearchType type = ElasticSearchType.Contacts) where T : class;
+		Task UpdatePartialAsync<T>(int id, object partialDocument) where T : class;
 
 		Task UpdateByQueryAsync<T>(Func<UpdateByQueryDescriptor<T>, IUpdateByQueryRequest> selector) where T : class;
 
