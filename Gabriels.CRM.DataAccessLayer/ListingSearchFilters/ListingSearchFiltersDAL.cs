@@ -12,6 +12,7 @@ using Nest;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.Linq;
+using System.Net;
 using Gabriels.CRM.Common.Enums;
 using Gabriels.CRM.DataAccessLayer.Entities.Account;
 using Gabriels.CRM.DataAccessLayerContracts.ListingSearchFilters;
@@ -76,15 +77,43 @@ namespace Gabriels.CRM.DataAccessLayer.ListingSearchFilters
 					throw new CRMException(result.DebugInformation, result.OriginalException);
 				}
 
-				var dimensionValues = result.Aggregations.Terms(nameof(queryContainer)).Buckets.Select(d => d.Key);
+				var dimensionValues = result.Aggregations.Terms(nameof(queryContainer)).Buckets.Select(d => d.Key).OrderBy(dim => dim);
 
 				filters.Add(field.Key, dimensionValues.Select(d => new KeyValuePair<string, string>(
 					$"{d}",
-					$"{d}"
+					$"{d}|{d}"
 				)));
 			}
 
 			return filters;
+		}
+
+		public async Task<IEnumerable<decimal>> GetCountiesRegionIdsAsync(string accountHierarchy, int idWebsite, ListingsQueryType listingsQueryType)
+		{
+			var queryContainer = new QueryContainer();
+
+			if (listingsQueryType == ListingsQueryType.UseAccountHierarchy || listingsQueryType == ListingsQueryType.UseAccountHierarchyAndIdClient)
+				queryContainer = queryContainer && _listingSearchFilterProvider.GetAccountsHierarchyFilter(new[] { accountHierarchy });
+
+			if (listingsQueryType == ListingsQueryType.UseAccountHierarchyAndIdClient || listingsQueryType == ListingsQueryType.UseIdClient)
+				queryContainer = queryContainer && _listingSearchFilterProvider.GetIdClientFilter(idWebsite);
+
+			var elasticClient = _elasticSearchClientProvider.GetClient(ElasticSearchType.Listings);
+			var searchDescriptor = new SearchDescriptor<ListingESInfo>().Query(query => queryContainer);
+
+			searchDescriptor = searchDescriptor
+				.Source(s => s.Includes(i => i.Fields("addresses")))
+				.Aggregations(aggregation => aggregation.Terms(nameof(queryContainer),
+					selector => selector.Field("addresses.county.eng").Size(int.MaxValue)));
+
+			var result = await elasticClient.SearchAsync<ListingESInfo>(search => searchDescriptor);
+
+			if (!result.IsValid)
+			{
+				throw new CRMException(result.DebugInformation, result.OriginalException);
+			}
+			var r= result.Aggregations.Terms(nameof(queryContainer)).Buckets.Select(d => d.Key);
+			return new List<decimal>();
 		}
 
 		public string[] GetChannelDisplayValues(string listingType)
@@ -126,7 +155,6 @@ namespace Gabriels.CRM.DataAccessLayer.ListingSearchFilters
 				new KeyValuePair<string, string>("LifeStyle","features.lifeStyleTypes"),
 				new KeyValuePair<string, string>("DataSourceType","meta.dataSourceType"),
 				new KeyValuePair<string, string>("PetPolicy","features.petPolicies"),
-				new KeyValuePair<string, string>("Areas","addresses.county.eng"),
 				new KeyValuePair<string, string>("Parking","features.parkingTypes")
 			};
 		}

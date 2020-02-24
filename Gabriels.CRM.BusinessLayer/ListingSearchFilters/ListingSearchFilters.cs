@@ -6,6 +6,7 @@ using System.Runtime.Serialization;
 using System.Threading.Tasks;
 using System.Xml;
 using Gabriels.CRM.BusinessLayer.Base;
+using Gabriels.CRM.BusinessLayer.DXServiceProxy;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Entities.ListingSearchFilters;
 using Gabriels.CRM.Common.Interceptors.Attributes;
@@ -17,11 +18,13 @@ namespace Gabriels.CRM.BusinessLayer.ListingSearchFilters
 {
 	public class ListingSearchFilters : BaseBL, IListingSearchFilters
 	{
+		private readonly IDXServiceProxyBL _dxServiceProxyBL;
 		private readonly IListingSearchFiltersDAL _listingSearchFiltersDAL;
 
-		public ListingSearchFilters(IListingSearchFiltersDAL listingSearchFiltersDAL)
+		public ListingSearchFilters(IDXServiceProxyBL dxServiceProxyBL, IListingSearchFiltersDAL listingSearchFiltersDAL)
 		{
 			_listingSearchFiltersDAL = listingSearchFiltersDAL;
+			_dxServiceProxyBL = dxServiceProxyBL;
 		}
 
 		[BypassCache]
@@ -400,19 +403,34 @@ namespace Gabriels.CRM.BusinessLayer.ListingSearchFilters
 		{
 			return await _listingSearchFiltersDAL.GetSearchFiltersAsync(accountHierarchy, idWebsite, listingsQueryType);
 		}
+		[BypassCache]
+		public async Task<Dictionary<string, IEnumerable<KeyValuePair<string, string>>>> GetCountiesFiltersAsync(string accountHierarchy, int idAccountGroup, int idWebsite, ListingsQueryType listingsQueryType)
+		{
+			var c = await _dxServiceProxyBL.GetRegionsByLevelWithCountAsync(idAccountGroup, idWebsite, 30);
+
+			var countiesRegionIds = await _listingSearchFiltersDAL.GetCountiesRegionIdsAsync(accountHierarchy, idWebsite, listingsQueryType);
+
+			var counties = await _dxServiceProxyBL.GetRegionsByRegionIdsAsync(countiesRegionIds);
+
+			return new Dictionary<string, IEnumerable<KeyValuePair<string, string>>>
+			{
+				{ "Areas", counties.ToList().Select(county => new KeyValuePair<string, string>(county.Name, $"{county.EndecaId}:{county.Id}|{county.Name}:{county.Id}")) }
+			};
+
+		}
 
 		public Dictionary<string, IEnumerable<KeyValuePair<string, string>>> GetFixedSearchFilters()
 		{
 			var filters = new Dictionary<string, IEnumerable<KeyValuePair<string, string>>>
 			{
-				{"Open_House", new[] {new KeyValuePair<string, string>("YES", "YES")}}
+				{"Open_House", new[] {new KeyValuePair<string, string>("YES", "YES|YES")}}
 			};
 
 
 			var lotAcreage = _listingSearchFiltersDAL.GetLotAcreageDisplayValues();
 			filters.Add("Lot_Acreage", lotAcreage.Select(d => new KeyValuePair<string, string>(
 				$"{d}",
-				$"{d}"
+				$"{d}|{d}"
 			)));
 
 			return filters;

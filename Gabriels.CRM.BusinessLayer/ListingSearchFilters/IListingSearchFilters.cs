@@ -17,6 +17,9 @@ namespace Gabriels.CRM.BusinessLayer.ListingSearchFilters
 		Task<Dictionary<string, IEnumerable<KeyValuePair<string, string>>>> GetESSearchFiltersAsync(
 			string accountHierarchy, int idWebsite, ListingsQueryType listingsQueryType);
 
+		Task<Dictionary<string, IEnumerable<KeyValuePair<string, string>>>> GetCountiesFiltersAsync(
+			string accountHierarchy, int idAccountGroup, int idWebsite, ListingsQueryType listingsQueryType);
+
 		Dictionary<string, IEnumerable<KeyValuePair<string, string>>> GetFixedSearchFilters();
 
 		Dictionary<string, IEnumerable<KeyValuePair<string, string>>> GetChannelSearchFilters(int idWebsite, string listingType = null);

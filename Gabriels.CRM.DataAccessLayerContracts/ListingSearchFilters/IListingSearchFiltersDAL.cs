@@ -20,6 +20,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.ListingSearchFilters
 
 		Task<Dictionary<string, IEnumerable<KeyValuePair<string, string>>>> GetSearchFiltersAsync(string accountHierarchy, int idClient, ListingsQueryType listingsQueryType);
 
+		Task<IEnumerable<decimal>> GetCountiesRegionIdsAsync(string accountHierarchy, int idWebsite, ListingsQueryType listingsQueryType);
+
 		string[] GetChannelDisplayValues(string listingType);
 
 		string GetESFilterValue(int idWebsite, string filter);
