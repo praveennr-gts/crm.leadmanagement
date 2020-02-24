@@ -176,52 +176,63 @@ namespace Gabriels.CRM.LeadManagement
             return lstSearches;
             
         }
+
         /// <summary>
         /// Gets Mass Email Campaigns
         /// </summary>
-        /// <param name="IdAccountGroup"></param>
-        /// <param name="IdAccount"></param>
-        /// <param name="IdAgent"></param>
+        /// <param name="recordsFrom"></param>
+        /// <param name="recordsTo"></param>
+        /// <param name="showActive"></param>
+        /// <param name="searchTeam"></param>
+        /// <param name="orderBy"></param>
+        /// <param name="orderAscending"></param>
         /// <returns></returns>
         /// 
-        public static List<MassEmailCampaign> GetMassEmailCampaign()
+        public static Tuple<List<MassEmailCampaign>, int> GetMassEmailCampaign(
+            int recordsFrom, int recordsTo, string showActive, string searchTeam, string orderBy, bool orderAscending)
         {
             var currentUser = AuthenticationManager.CurrentUser;
+            var emailCampaigns = new List<MassEmailCampaign>();
+            var parameters = new SqlParameter[]
+            {
+                new SqlParameter("@IdAppUserContext", currentUser.CurrentContext.IdAppUserContext),
+                new SqlParameter("@IdCampaignType", (int) CampaignType.MassEmail),
+                new SqlParameter("@RecordsFrom", recordsFrom),
+                new SqlParameter("@RecordsTo", recordsTo),
+                new SqlParameter("@ShowActive", showActive),
+                new SqlParameter("@SearchTerm", searchTeam),
+                new SqlParameter("@OrderBy", orderBy),
+                new SqlParameter("@OrderAscending", orderAscending)
+            };
 
-            List<MassEmailCampaign> lstMassCampaigns = new List<MassEmailCampaign>();
-            SqlParameter[] parameters = new SqlParameter[]
-                                            {
-                                                new SqlParameter("@IdAppUserContext", currentUser.CurrentContext.IdAppUserContext),
-                                                new SqlParameter("@IdCampaignType", (int)CampaignType.MassEmail)
-                                            };
             try
             {
-                DataSet masscampaigns = DbHelperSQL.RunProcedure("usp_CRM_GetCampaigns", parameters, "MassEmailCampaign");
-
-                if (masscampaigns != null)
+                var massCampaignsData = DbHelperSQL.RunProcedure(
+                    "usp_CRM_GetCampaigns", parameters, "MassEmailCampaign");
+                if (massCampaignsData != null)
                 {
-                    lstMassCampaigns.AddRange(from DataRow record in masscampaigns.Tables[0].Rows select new MassEmailCampaign(record));
+                    emailCampaigns.AddRange(from DataRow record in massCampaignsData.Tables[0].Rows
+                        select new MassEmailCampaign(record));
+                    var totalResults = Convert.ToInt32(massCampaignsData.Tables[1].Rows[0]["TotalResults"]);
+                    return new Tuple<List<MassEmailCampaign>, int>(emailCampaigns, totalResults);
                 }
-
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("CRM Getting MassEmailCampaign for {0} Error ", currentUser.CurrentContext.IdAppUserContext), ex));
-
+                ExceptionLogger.LogException(new CRMException(
+                    $"CRM Getting MassEmailCampaign for {currentUser.CurrentContext.IdAppUserContext} Error ", ex));
             }
-            return lstMassCampaigns;
-        }
 
+            return new Tuple<List<MassEmailCampaign>, int>(emailCampaigns, 0);
+        }
 
         /// <summary>
         /// Gets all campaigns by iduser or idaccount (for broker)
         /// </summary>
-        /// <param name="IdAccount"></param>
-        /// <param name="IdAccountGroup"></param>
-        /// <param name="IdCampaignType"></param>
+        /// <param name="idCampaignType"></param>
         /// <returns></returns>
                
-        public static List<DripMarketingWorkflow> GetDripMarketingWorkflows(int IdCampaignType)
+        public static List<DripMarketingWorkflow> GetDripMarketingWorkflows(int idCampaignType)
         {
             var currentUser = AuthenticationManager.CurrentUser;
             int IdAccount = currentUser.IdAccount;
@@ -232,7 +243,7 @@ namespace Gabriels.CRM.LeadManagement
                                            {
                                                new SqlParameter("@IdAccount", IdAccount),
                                                new SqlParameter("@IdAccountGroup", IdAccountGroup),
-                                               new SqlParameter("@IdCampaignType", IdCampaignType),
+                                               new SqlParameter("@IdCampaignType", idCampaignType),
                                                new SqlParameter("@IdAgent", IdAgent),
                                            };
 
