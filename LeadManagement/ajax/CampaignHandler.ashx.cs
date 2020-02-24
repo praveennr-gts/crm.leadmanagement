@@ -221,7 +221,7 @@ namespace LeadManagement.ajax
 
 				case GetMassEmailRecipientGroups:
 				{
-					var campaign = CampaignController.GetMassEmailReciepientGroups(
+					var campaign = CampaignController.GetMassEmailRecipientGroups(
 						ActionParameters.GetInt("idcampaign"));
 					if (campaign != null)
 					{
@@ -509,7 +509,7 @@ namespace LeadManagement.ajax
 						ActionParameters.GetString("Name"),
 						ActionParameters.GetString("Description"),
 						ActionParameters.GetIntOrNull("IdDripMarketingWorkflow"),
-						FixedDate: ActionParameters.Exists("FixedDate")
+						fixedDate: ActionParameters.Exists("FixedDate")
 							? ActionParameters.GetString("FixedDate")
 							: "N");
 					var success = idDripMarketingWorkflow > 0;
