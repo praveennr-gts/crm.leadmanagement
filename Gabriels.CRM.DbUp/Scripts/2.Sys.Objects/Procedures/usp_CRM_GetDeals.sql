@@ -105,15 +105,16 @@ BEGIN
 			,a.IdDealStatus
 			,a.IdDealType
 			,ISNULL(b.IdContact, '') AS IdContact
+			,co.FirstName+' '+co.LastName as LeadName
 			,ISNULL(a.PaidDate, '') AS PaidDate
 			,ROW_NUMBER() OVER (
 				ORDER BY CASE 
 						WHEN @OrderAscending = 1
 							THEN CASE 
 									WHEN @OrderBy = 'ClosingDate'
-										THEN a.ClosingDate
+										THEN CONVERT(CHAR(20),a.ClosingDate, 120)
 									WHEN @OrderBy = 'Contact'
-										THEN b.IdContact
+										THEN CAST(b.IdContact as VARCHAR)
 									WHEN @OrderBy = 'ListingAddress'
 										THEN a.AddressDisplay
 									ELSE  CAST(a.IdDeal as VARCHAR)
@@ -123,9 +124,9 @@ BEGIN
 						WHEN @OrderAscending = 0
 							THEN CASE 
 									WHEN @OrderBy = 'ClosingDate'
-										THEN a.ClosingDate
+										THEN CONVERT(CHAR(20),a.ClosingDate, 120)
 									WHEN @OrderBy = 'Contact'
-										THEN b.IdContact
+										THEN CAST(b.IdContact as VARCHAR)
 									WHEN @OrderBy = 'ListingAddress'
 										THEN a.AddressDisplay
 									ELSE CAST(a.IdDeal as VARCHAR)
@@ -211,6 +212,7 @@ BEGIN
 		,IdDealStatus
 		,IdDealType
 		,IdContact
+		,LeadName
 		,PaidDate
 		,(
 			SELECT COUNT(*)
@@ -222,7 +224,6 @@ BEGIN
 			AND @RecordsTo
 	ORDER BY RowNumber;
 END
-
 
 GO
 
