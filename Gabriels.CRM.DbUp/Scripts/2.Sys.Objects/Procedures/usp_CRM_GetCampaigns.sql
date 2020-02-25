@@ -120,7 +120,7 @@ BEGIN
 	BEGIN
 		SELECT IdCampaign
 		INTO #T1
-		FROM [172.20.5.93].[CRM_ListingAlert].dbo.[ListingAlerts]
+		FROM [$ListingsAlertLinkedServer$].[CRM_ListingAlert].dbo.[ListingAlerts]
 		WHERE (
 				(
 					@IdAccountGroup = 10
@@ -271,7 +271,7 @@ BEGIN
 			,EmailBounced = ISNULL(h.CNT, 0)
 			,CreatorName = ISNULL(AUP.FirstName + ' ' + AUP.LastName, '')
 			,SerializedSearchParameters = a.SerializedSearchParameters
-		FROM [172.20.5.93].CRM_ListingAlert.dbo.ListingAlerts a WITH (NOLOCK)
+		FROM [$ListingsAlertLinkedServer$].CRM_ListingAlert.dbo.ListingAlerts a WITH (NOLOCK)
 		INNER JOIN Campaign cam ON a.idcampaign = cam.IdCampaign
 			AND cam.IdAccountGroup = @IdAccountGroup
 			AND (
