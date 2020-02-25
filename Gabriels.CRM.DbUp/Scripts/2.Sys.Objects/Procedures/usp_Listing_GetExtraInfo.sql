@@ -57,7 +57,7 @@ BEGIN
 
 	SELECT
 		@Refreshments = Refreshments
-	FROM [$ListingsDatabase$].dbo.ListingData_AFHSIR WITH (NOLOCK)
+	FROM [$ListingsDatabase$].[dbo].[ListingData_AFHSIR] WITH (NOLOCK)
 	WHERE IdListing = CONVERT(varchar, @IdWebsite) + '-l-' + @IdListing
 	AND IdWebsite = 258
 
