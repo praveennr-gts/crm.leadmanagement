@@ -511,9 +511,9 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 			return await GetListingsAsync(queryContainer, fields, elasticSearchType);
 		}
 
-		public async Task<IEnumerable<ListingAgentInfo>> GetAgentContactInfoAsync(string accountHierarchy, string idAgents)
+		public async Task<IEnumerable<ListingAgentInfo>> GetAgentContactInfoAsync(string idAgents)
 		{
-			return await QueryAsync<ListingAgentInfo>("usp_Utility_GetAgentContactInfo", new { AccountHierarchy = accountHierarchy, IdAgent = idAgents });
+			return await QueryAsync<ListingAgentInfo>("usp_Utility_GetAgentContactInfo", new { IdAgent = idAgents });
 		}
 
 		public async Task<ListingExtraDataInfo> GetListingExtraInfoAsync(string accountHierarchy, string idListing)

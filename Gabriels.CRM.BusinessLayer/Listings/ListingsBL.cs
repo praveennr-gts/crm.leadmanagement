@@ -435,9 +435,9 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			return new Tuple<IEnumerable<ListingES>, int>(listingESList, listingESInfoList.Item2);
 		}
 
-		public async Task<IEnumerable<ListingAgent>> GetAgentContactInfoAsync(string accountHierarchy, IEnumerable<string> idAgents)
+		public async Task<IEnumerable<ListingAgent>> GetAgentContactInfoAsync(IEnumerable<string> idAgents)
 		{
-			var result = await _listingsDAL.GetAgentContactInfoAsync(accountHierarchy, string.Join(",", idAgents));
+			var result = await _listingsDAL.GetAgentContactInfoAsync(string.Join(",", idAgents));
 
 			return Mapper.Map<IEnumerable<ListingAgent>>(result);
 		}

@@ -228,7 +228,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers.Listings
 				IEnumerable<ListingAgent> listingAgents = new List<ListingAgent>();
 				if (!string.IsNullOrEmpty(listing.IdAgents))
 				{
-					listingAgents = await _listingsBL.GetAgentContactInfoAsync(accountHierarchy,
+					listingAgents = await _listingsBL.GetAgentContactInfoAsync(
 						listing.IdAgents.Split('^').Select(id => _regexIdAgent.Replace(id, "$2")).Distinct());
 				}
 
@@ -351,7 +351,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers.Listings
 					accountHierarchy = agentES.Account;
 
 				var listingAgents =
-					await _listingsBL.GetAgentContactInfoAsync(accountHierarchy, new[] { agentES.IdAgent });
+					await _listingsBL.GetAgentContactInfoAsync(new[] { agentES.IdAgent });
 
 				if (listingAgents.Any())
 				{

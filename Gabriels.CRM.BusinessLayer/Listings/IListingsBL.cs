@@ -64,7 +64,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 		Task<Tuple<IEnumerable<ListingES>, int>> GetRecordByIdAgentAsync(string accountHierarchy, string idAgent, string[] fields = null, ElasticSearchType elasticSearchType = ElasticSearchType.Listings);
 
-		Task<IEnumerable<ListingAgent>> GetAgentContactInfoAsync(string accountHierarchy, IEnumerable<string> idAgents);
+		Task<IEnumerable<ListingAgent>> GetAgentContactInfoAsync(IEnumerable<string> idAgents);
 
 		Task<ListingExtraData> GetListingExtraInfoAsync(string accountHierarchy, string idListing);
 
