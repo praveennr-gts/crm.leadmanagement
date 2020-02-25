@@ -224,16 +224,13 @@ namespace Gabriels.CRM.LeadManagement
         public static List<DripMarketingWorkflow> GetDripMarketingWorkflows(int IdCampaignType)
         {
             var currentUser = AuthenticationManager.CurrentUser;
-            int IdAccount = currentUser.IdAccount;
-            int IdAccountGroup = currentUser.IdAccountGroup;
-            string IdAgent = currentUser.IdAgent;
+
             List<DripMarketingWorkflow> lstWorkflows = new List<DripMarketingWorkflow>();
             SqlParameter[] parameters = new SqlParameter[]
                                            {
-                                               new SqlParameter("@IdAccount", IdAccount),
-                                               new SqlParameter("@IdAccountGroup", IdAccountGroup),
-                                               new SqlParameter("@IdCampaignType", IdCampaignType),
-                                               new SqlParameter("@IdAgent", IdAgent),
+                                               new SqlParameter("@IdAppUserContext", currentUser.CurrentContext.IdAppUserContext),
+												new SqlParameter("@IdCampaignType", IdCampaignType),
+                                               new SqlParameter("@IdAgent", currentUser.IdAgent),
                                            };
 
             try
@@ -247,7 +244,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("Retrieving Workflows for {0} Error ", IdAccount.ToString()), ex));
+                ExceptionLogger.LogException(new CRMException(String.Format("Retrieving Workflows for {0} Error ", currentUser.CurrentContext.IdAppUserContext.ToString()), ex));
 
             }
 
