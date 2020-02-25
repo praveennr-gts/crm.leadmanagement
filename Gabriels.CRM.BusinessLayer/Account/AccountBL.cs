@@ -234,7 +234,9 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 			var result = await _accountDAL.GetAgentsByAccountDataAsync(idAccount, user.IdAccountGroup, user.CurrentContext.IdAppUserContext, searchTerm, maxNoOfAgents);
 
-			return new Tuple<IEnumerable<Agent>, int>(Mapper.Map<IEnumerable<Agent>>(result.Item1), result.Item2);
+			var agents = Mapper.Map<IEnumerable<Agent>>(result.Item1).OrderBy(a => a.AgentName);
+
+			return new Tuple<IEnumerable<Agent>, int>(agents, result.Item2);
 		}
 
 		public async Task<Tuple<IEnumerable<Agent>, int>> GetAgentsWithOrWithoutUserAccountsByAccountDataAsync(int idAccount, string idAgent, string searchTerm, int maxNoOfAgents)
