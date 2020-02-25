@@ -181,12 +181,14 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 
 			var queryContainer = SetAccountHierarchyIdClientFilter(accountHierarchy, idClient, listingsQueryType);
 
-			if (filters.ContainsKey("onlycompanylistings") && bool.TryParse(filters["onlycompanylistings"].ToString(), out var onlyCompanyListings) && onlyCompanyListings)
+			bool onlyCompanyListings;
+			if (filters.ContainsKey("onlycompanylistings") && bool.TryParse(filters["onlycompanylistings"].ToString(), out onlyCompanyListings) && onlyCompanyListings)
 				queryContainer = queryContainer && (_listingSearchFilterProvider.GetDataSourceTypeFilter("Broker Listings") ||
 													_listingSearchFilterProvider.GetExistBrokerIdFilter(true) || 
 													_listingSearchFilterProvider.GetExistAgentIdFilter(true));
 
-			if (filters.ContainsKey("onlymlslistings") && bool.TryParse(filters["onlymlslistings"].ToString(), out var onlyMlsListings) && onlyMlsListings)
+			bool onlyMlsListings;
+			if (filters.ContainsKey("onlymlslistings") && bool.TryParse(filters["onlymlslistings"].ToString(), out onlyMlsListings) && onlyMlsListings)
 				queryContainer = queryContainer && _listingSearchFilterProvider.GetDataSourceTypeFilter("Local MLS Listings") &&
 													_listingSearchFilterProvider.GetExistBrokerIdFilter(false) &&
 													_listingSearchFilterProvider.GetExistAgentIdFilter(false);

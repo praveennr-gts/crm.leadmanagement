@@ -21,7 +21,7 @@ BEGIN
 		,OrderNo
 		,Caption
 		,[Type]
-	FROM [CRM_Listings_Dev].[dbo].[Enhanced_ListingsMultimedia]  WITH (NOLOCK)
+	FROM [$ListingsDatabase$].[dbo].[Enhanced_ListingsMultimedia]  WITH (NOLOCK)
 	WHERE Idlisting = @IdListing
 		AND IdAccountGroup = @IdAccountGroup
     

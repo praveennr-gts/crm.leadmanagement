@@ -59,7 +59,8 @@ namespace Gabriels.CRM.ApplicationService.Controllers.Listings
 
 			if (idListing.Contains("-pocket") || searchType == (int)SearchType.PocketListings)
 			{
-				if (idAppUserContext <= 0 || !int.TryParse(idListing.Replace("-pocket", ""), out var id))
+				int id;
+				if (idAppUserContext <= 0 || !int.TryParse(idListing.Replace("-pocket", ""), out id))
 					return new ProcessResult
 					{
 						Message = "Invalid parameter(s).",
