@@ -105,7 +105,6 @@ BEGIN
 			,a.IdDealStatus
 			,a.IdDealType
 			,ISNULL(b.IdContact, '') AS IdContact
-			,co.FirstName+' '+co.LastName as LeadName
 			,ISNULL(a.PaidDate, '') AS PaidDate
 			,ROW_NUMBER() OVER (
 				ORDER BY CASE 
@@ -212,7 +211,6 @@ BEGIN
 		,IdDealStatus
 		,IdDealType
 		,IdContact
-		,LeadName
 		,PaidDate
 		,(
 			SELECT COUNT(*)
