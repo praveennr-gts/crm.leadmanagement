@@ -18,12 +18,11 @@ namespace Gabriels.CRM.Common.Tests.Interceptors
 		{
 			//Arrange
 			var authValidator = new Mock<IAuthorizationAttributeValidatorFactory>();
-			var reflector = new Mock<IReflector>();
-			var interceptor = new SecurityInterceptor(authValidator.Object, reflector.Object);
+			var securityInterceptor = new Mock<IAsyncSecurityInterceptor>();
+			var interceptor = new SecurityInterceptor(securityInterceptor.Object);
 			var invocation = new Mock<IInvocation>();
 
 			authValidator.SetupGet(auth => auth.AuthorizationAttributeValidator).Returns(new AuthorizationAttributeValidator(null, null));
-			reflector.Setup(refl => refl.GetAttributes<AuthorizeAttribute>(It.IsAny<MethodInfo>())).Returns(() => null);
 
 			//Act
 
@@ -36,12 +35,11 @@ namespace Gabriels.CRM.Common.Tests.Interceptors
 		{
 			//Arrange
 			var authValidator = new Mock<IAuthorizationAttributeValidatorFactory>();
-			var reflector = new Mock<IReflector>();
-			var interceptor = new SecurityInterceptor(authValidator.Object, reflector.Object);
+			var securityInterceptor = new Mock<IAsyncSecurityInterceptor>();
+			var interceptor = new SecurityInterceptor(securityInterceptor.Object);
 			var invocation = new Mock<IInvocation>();
 
 			authValidator.SetupGet(auth => auth.AuthorizationAttributeValidator).Returns(new AuthorizationAttributeValidator(null, null));
-			reflector.Setup(refl => refl.GetAttributes<AuthorizeAttribute>(It.IsAny<MethodInfo>())).Returns(Enumerable.Empty<AuthorizeAttribute>());
 
 			//Act
 

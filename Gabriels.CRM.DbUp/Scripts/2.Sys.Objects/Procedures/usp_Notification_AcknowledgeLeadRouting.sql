@@ -182,7 +182,8 @@ BEGIN
 			FROM dbo.Split(@VerificationCode,'~')
 		WHERE Id = 2
 
-		SELECT @IdLead=a.Idlead 
+		SELECT @IdLead=a.Idlead,
+				@IdContact=b.IdContact 
 			FROM Archive_LeadRouting a
 				INNER JOIN Lead b
 					ON a.IdLead=b.Idlead
