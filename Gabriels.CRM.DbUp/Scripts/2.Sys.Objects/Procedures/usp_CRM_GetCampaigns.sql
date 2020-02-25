@@ -224,6 +224,14 @@ BEGIN
 				a.Active = 'Y'
 				OR CAST(ISNULL(@ShowInactive, 'Y') AS CHAR) = 'Y'
 				)
+			AND 1 = CASE 
+				WHEN ISNULL(@SearchTerm, '') = ''
+					THEN 1
+				WHEN Convert(VARCHAR, a.Name) LIKE '%' + @SearchTerm + '%'
+					THEN 1
+				ELSE 0
+				END
+
 
 		SELECT IdCampaign
 			,RowNumber
