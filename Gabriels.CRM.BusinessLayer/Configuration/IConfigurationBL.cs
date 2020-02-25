@@ -9,7 +9,6 @@ using Newtonsoft.Json.Linq;
 namespace Gabriels.CRM.BusinessLayer.Configuration
 {
 	[Intercept(InterceptorService.Security)]
-	[Intercept(InterceptorService.Caching)]
 	public interface IConfigurationBL
 	{
 		string GetJsonConfiguration(Entities.Configuration.Configuration configuration);
