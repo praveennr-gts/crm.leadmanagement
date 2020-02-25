@@ -263,8 +263,9 @@ namespace Gabriels.CRM.LeadService
 		private string SetTitle(ListingES listing)
 		{
 			var title = !string.IsNullOrEmpty(listing.AddressDisplay) ? listing.AddressDisplay.Replace(", apt.", "") : "";
+			decimal price;
 			title += !string.IsNullOrEmpty(listing.Price)
-						? decimal.TryParse(listing.Price, out decimal price)
+						? decimal.TryParse(listing.Price, out price)
 							? string.Format(" {0:C} ", price)
 							: listing.Price
 						: "";
