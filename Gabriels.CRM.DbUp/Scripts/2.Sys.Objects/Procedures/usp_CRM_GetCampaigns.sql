@@ -22,8 +22,6 @@ BEGIN
 		,@IdAccountGroup INT
 		,@IdAgent NVARCHAR(50)
 		,@IdWebsite INT
-		,@ShowAllCampaigns BIT = 0
-		,@ShowInActive BIT = 0
 		,@AuthenticationToken VARCHAR(500) = ''
 		,@ChildRole VARCHAR(100) = NULL
 		,@IdAppUser INT
@@ -57,15 +55,6 @@ BEGIN
 		AND IdAccountGroup = @IdAccountGroup
 
 	SET @IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
-
-	SELECT @ShowAllCampaigns = ShowAllCampaigns
-		,@ShowInActive = CASE 
-			WHEN ISNULL(@IdAgent, '') = ''
-				THEN ShowInActiveCampaigns
-			ELSE 0
-			END
-	FROM Configuration_Campaigns WITH (NOLOCK)
-	WHERE IdWebsite = @IdWebsite
 
 	SELECT @PartialProcessStatus = IdEmailProcessStatus
 	FROM Configuration_EmailProcessStatus WITH (NOLOCK)
@@ -207,7 +196,6 @@ BEGIN
 		WHERE (
 				(
 					a.CreatedBy = ISNULL(@IdAgent, a.CreatedBy)
-					OR @ShowAllCampaigns = 1
 					)
 				OR qd.AuthenticationToken = @AuthenticationToken
 				OR CR.IdAgent IS NOT NULL
@@ -457,10 +445,7 @@ BEGIN
 			AND c.IdAccountGroup = @IdAccountGroup
 			AND c.IdContactStatus > 0
 			AND a.IdCampaignType = @IdCampaignType
-			AND (
-				a.Active = 'Y'
-				OR @ShowInactive = 1
-				)
+			AND a.Active = 'Y'
 		ORDER BY a.Name
 	END
 END
