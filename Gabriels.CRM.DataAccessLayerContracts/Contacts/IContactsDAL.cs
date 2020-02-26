@@ -205,5 +205,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 		Task BulkUpdateContactAgentAsync(IEnumerable<IntValueInfo> idContacts, int idAppUser, string idAgent);
 
 		Task LogUnsubscribedContact(int userIdAppUser, int idContact);
+
+		Task<IEnumerable<ActivityTypeInfo>> GetActivityTypesAsync(int idAccountGroup, int idAccount, string idAgent,
+			bool isCustomer, bool isCompanyLead, int? idTeam);
 	}
 }
