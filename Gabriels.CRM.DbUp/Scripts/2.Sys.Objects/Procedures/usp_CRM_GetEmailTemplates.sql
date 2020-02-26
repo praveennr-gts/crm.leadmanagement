@@ -125,7 +125,7 @@ BEGIN
 				END AS 'ShareType'
 			,ROW_NUMBER() OVER (
 				ORDER BY NAME ASC
-				) AS RowNumber			
+				) AS RowNumber
 		FROM dbo.EmailTemplate a WITH (NOLOCK)
 		LEFT JOIN (
 			SELECT IdEmailTemplate
@@ -402,12 +402,13 @@ BEGIN
 				OR CCRM.RegionIdWebsite IS NOT NULL
 				OR (
 					CP.ClientIdWebSite IS NULL
-					AND a.IdAccountGroup = 0
+					AND (a.IdAccountGroup = 0 OR
+					(a.IdAccountGroup = 10 AND @IdAccountGroup=10 AND a.IdAccount=0))
 					)
 				)
 	END
 
-	SELECT T.IdEmailTemplate
+	SELECT IdEmailTemplate
 		,IdEmailTemplateType
 		,IdEmailTemplateGroup
 		,Name
@@ -424,10 +425,8 @@ BEGIN
 		,AllowUpdate
 		,useTemplateStudio
 		,ShareType
-		,CASE WHEN F.IdEmailTemplate IS NULL THEN 0 ELSE 1 END IsFavorite 
 		,RowNumber
-	FROM @Templates T
-	LEFT JOIN FavoriteEmailTemplates F WITH(NOLOCK) ON T.IdEmailTemplate = F.IdEmailTemplate
+	FROM @Templates
 	WHERE RowNumber BETWEEN @RecordsFrom
 			AND @RecordsTo
 	ORDER BY RowNumber;
