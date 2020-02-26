@@ -408,7 +408,7 @@ BEGIN
 				)
 	END
 
-	SELECT IdEmailTemplate
+	SELECT T.IdEmailTemplate
 		,IdEmailTemplateType
 		,IdEmailTemplateGroup
 		,Name
@@ -425,8 +425,14 @@ BEGIN
 		,AllowUpdate
 		,useTemplateStudio
 		,ShareType
+		,CASE 
+			WHEN F.IdEmailTemplate IS NULL
+				THEN 0
+			ELSE 1
+			END IsFavorite
 		,RowNumber
-	FROM @Templates
+	FROM @Templates T
+	LEFT JOIN FavoriteEmailTemplates F WITH (NOLOCK) ON T.IdEmailTemplate = F.IdEmailTemplate
 	WHERE RowNumber BETWEEN @RecordsFrom
 			AND @RecordsTo
 	ORDER BY RowNumber;
