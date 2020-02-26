@@ -555,7 +555,7 @@ BEGIN
 	SELECT [1] AS ExchangeOffice365, [2] AS Google, [3] AS ExchangeServer
 	FROM
 	(
-	  SELECT ExternalSyncId, SyncProviderType FROM contact_externalsync WHERE @IdContact = @IdContact
+	  SELECT ExternalSyncId, SyncProviderType FROM contact_externalsync WHERE IdContact = @IdContact
 	) d
 	PIVOT
 	(
