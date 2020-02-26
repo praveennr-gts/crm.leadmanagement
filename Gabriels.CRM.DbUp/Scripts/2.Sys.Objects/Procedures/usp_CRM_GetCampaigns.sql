@@ -221,8 +221,8 @@ BEGIN
 				)
 			AND a.IdCampaignType = @IdCampaignType
 			AND (
-				a.Active = 'Y'
-				OR CAST(ISNULL(@ShowInactive, 'Y') AS CHAR) = 'Y'
+				(a.Active = 'Y' AND @ShowActive ='Y')
+				OR CAST(ISNULL(@ShowActive, 'N') AS CHAR) = 'N'
 				)
 			AND 1 = CASE 
 				WHEN ISNULL(@SearchTerm, '') = ''
