@@ -26,7 +26,7 @@ BEGIN
 	IF(ISNULL(@IdAgent,'')='')
 	SELECT @AccountHierarchy = A.AccountHierarchy
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(A.IdAccountGroup, A.IdAccount)
-        ,@IdAgent = AC.IdAgent		
+		,@IdAgent = CASE WHEN a.recordtype>2 THEN NULL ELSE a.IdRecord END
 	FROM AppUser A WITH (NOLOCK)
 	INNER JOIN AppUser_Contexts AC WITH (NOLOCK) ON A.IdAppUser = AC.IdAppUser
 	WHERE AC.IdAppUserContext = @IdAppUserContext 
