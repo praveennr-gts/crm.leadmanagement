@@ -13,5 +13,6 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Contacts
 		public IEnumerable<int> ContactTypeIds { get; set; }
 		public string Birthday { get; set; }
 		public string Notes { get; set; }
+		public string Email { get; set; }
 	}
 }

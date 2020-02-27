@@ -27,8 +27,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 {
 	partial class ContactsDAL : BaseDataAccessLayer, IContactsDAL
 	{
-		private IContactSortDescriptorProvider _contactSortDescriptorProvider;
-		private IContactSearchFilterProvider _contactSearchFilterProvider;
+		private readonly IContactSortDescriptorProvider _contactSortDescriptorProvider;
+		private readonly IContactSearchFilterProvider _contactSearchFilterProvider;
 
 		public ContactsDAL(ISqlConfigurationProvider sqlConfigurationProvider, IQueryStatsMessageProvider queryStatsMessageProvider, IElasticSearchClientProvider elasticSearchClientProvider, IElasticSearchConfigurationProvider elasticSearchConfigurationProvider, IContactSortDescriptorProvider contactSortDescriptorProvider, IContactSearchFilterProvider contactSearchFilterProvider)
 			: base(sqlConfigurationProvider, queryStatsMessageProvider, elasticSearchClientProvider, elasticSearchConfigurationProvider)
@@ -72,9 +72,9 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					Website = contactInfo.Website,
 					OfficeLocation = contactInfo.OfficeLocation,
 					IdWebsite = idWebsite,
-					IdCompany = contactInfo.Company != null ? contactInfo.Company.IdCompany : (int?)null,
-					CompanyName = contactInfo.Company != null ? contactInfo.Company.Name : null,
-					CompanyEmployeeCount = contactInfo.Company != null ? contactInfo.Company.EmployeeCount : null,
+					IdCompany = contactInfo.Company?.IdCompany,
+					CompanyName = contactInfo.Company?.Name,
+					CompanyEmployeeCount = contactInfo.Company?.EmployeeCount,
 					ContactPhones = (contactInfo.Phones ?? new List<ContactPhoneInfo>()).AsTableValuedParameter(TVPType.ContactPhone, TVPColumnDefinition.ContactPhone),
 					ContactEmails = (contactInfo.Emails ?? new List<ContactEmailInfo>()).AsTableValuedParameter(TVPType.ContactEmail, TVPColumnDefinition.ContactEmail),
 					ContactAddresses = (contactInfo.Addresses ?? new List<ContactAddressInfo>()).AsTableValuedParameter(TVPType.ContactAddress, TVPColumnDefinition.ContactAddress),
@@ -98,70 +98,70 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					IdAppUserConsultant = contactInfo.IdAppUserConsultant,
 					SecondaryOwners = (contactInfo.SecondaryOwners ?? new List<SecondaryOwnerInfo>()).AsTableValuedParameter(TVPType.SecondaryOwner, TVPColumnDefinition.SecondaryOwner),
 
-					Bedrooms = contactInfo.Preference != null ? contactInfo.Preference.Bedrooms : null,
-					Bathrooms = contactInfo.Preference != null ? contactInfo.Preference.Bathrooms : null,
-					MinPriceResidential = contactInfo.Preference != null ? contactInfo.Preference.MinPriceResidential : null,
-					MaxPriceResidential = contactInfo.Preference != null ? contactInfo.Preference.MaxPriceResidential : null,
-					MinSqFtResidential = contactInfo.Preference != null ? contactInfo.Preference.MinSqFtResidential : null,
-					MaxSqFtResidential = contactInfo.Preference != null ? contactInfo.Preference.MaxSqFtResidential : null,
-					MinPriceCommercial = contactInfo.Preference != null ? contactInfo.Preference.MinPriceCommercial : null,
-					MaxPriceCommercial = contactInfo.Preference != null ? contactInfo.Preference.MaxPriceCommercial : null,
-					MinSqFtCommercial = contactInfo.Preference != null ? contactInfo.Preference.MinSqFtCommercial : null,
-					MaxSqFtCommercial = contactInfo.Preference != null ? contactInfo.Preference.MaxSqFtCommercial : null,
-					LotAcreage = contactInfo.Preference != null ? contactInfo.Preference.LotAcreage : null,
-					IsDoormanRequired = contactInfo.Preference != null ? contactInfo.Preference.IsDoormanRequired : null,
-					PetsAllowed = contactInfo.Preference != null ? contactInfo.Preference.PetsAllowed : null,
-					IsPrimaryResidence = contactInfo.Preference != null ? contactInfo.Preference.IsPrimaryResidence : null,
-					IsIncomeProperty = contactInfo.Preference != null ? contactInfo.Preference.IsIncomeProperty : null,
-					IdLevelOfInterest = contactInfo.Preference != null ? contactInfo.Preference.IdLevelOfInterest : null,
-					IsCurrentlyRenting = contactInfo.Preference != null ? contactInfo.Preference.IsCurrentlyRenting : null,
-					MinCeilingHeight = contactInfo.Preference != null ? contactInfo.Preference.MinCeilingHeight : null,
-					MaxCeilingHeight = contactInfo.Preference != null ? contactInfo.Preference.MaxCeilingHeight : null,
-					HasLoadingDock = contactInfo.Preference != null ? contactInfo.Preference.HasLoadingDock : null,
-					MinPercentageOfOffice = contactInfo.Preference != null ? contactInfo.Preference.MinPercentageOfOffice : null,
-					MaxPercentageOfOffice = contactInfo.Preference != null ? contactInfo.Preference.MaxPercentageOfOffice : null,
-					MinCapRate = contactInfo.Preference != null ? contactInfo.Preference.MinCapRate : null,
-					MaxCapRate = contactInfo.Preference != null ? contactInfo.Preference.MaxCapRate : null,
-					ResidentialBudget = contactInfo.Preference != null ? contactInfo.Preference.ResidentialBudget : null,
-					CommercialBudget = contactInfo.Preference != null ? contactInfo.Preference.CommercialBudget : null,
-					IdPropertyPurpose = contactInfo.Preference != null ? contactInfo.Preference.IdPropertyPurpose : null,
+					Bedrooms = contactInfo.Preference?.Bedrooms,
+					Bathrooms = contactInfo.Preference?.Bathrooms,
+					MinPriceResidential = contactInfo.Preference?.MinPriceResidential,
+					MaxPriceResidential = contactInfo.Preference?.MaxPriceResidential,
+					MinSqFtResidential = contactInfo.Preference?.MinSqFtResidential,
+					MaxSqFtResidential = contactInfo.Preference?.MaxSqFtResidential,
+					MinPriceCommercial = contactInfo.Preference?.MinPriceCommercial,
+					MaxPriceCommercial = contactInfo.Preference?.MaxPriceCommercial,
+					MinSqFtCommercial = contactInfo.Preference?.MinSqFtCommercial,
+					MaxSqFtCommercial = contactInfo.Preference?.MaxSqFtCommercial,
+					LotAcreage = contactInfo.Preference?.LotAcreage,
+					IsDoormanRequired = contactInfo.Preference?.IsDoormanRequired,
+					PetsAllowed = contactInfo.Preference?.PetsAllowed,
+					IsPrimaryResidence = contactInfo.Preference?.IsPrimaryResidence,
+					IsIncomeProperty = contactInfo.Preference?.IsIncomeProperty,
+					IdLevelOfInterest = contactInfo.Preference?.IdLevelOfInterest,
+					IsCurrentlyRenting = contactInfo.Preference?.IsCurrentlyRenting,
+					MinCeilingHeight = contactInfo.Preference?.MinCeilingHeight,
+					MaxCeilingHeight = contactInfo.Preference?.MaxCeilingHeight,
+					HasLoadingDock = contactInfo.Preference?.HasLoadingDock,
+					MinPercentageOfOffice = contactInfo.Preference?.MinPercentageOfOffice,
+					MaxPercentageOfOffice = contactInfo.Preference?.MaxPercentageOfOffice,
+					MinCapRate = contactInfo.Preference?.MinCapRate,
+					MaxCapRate = contactInfo.Preference?.MaxCapRate,
+					ResidentialBudget = contactInfo.Preference?.ResidentialBudget,
+					CommercialBudget = contactInfo.Preference?.CommercialBudget,
+					IdPropertyPurpose = contactInfo.Preference?.IdPropertyPurpose,
 
-					SellerIdListing = contactInfo.SellerPreference != null ? contactInfo.SellerPreference.IdListing : null,
-					SellerAddress1 = contactInfo.SellerPreference != null ? contactInfo.SellerPreference.Address1 : null,
-					SellerAddress2 = contactInfo.SellerPreference != null ? contactInfo.SellerPreference.Address2 : null,
-					SellerCountry = contactInfo.SellerPreference != null ? contactInfo.SellerPreference.Country : null,
-					SellerState = contactInfo.SellerPreference != null ? contactInfo.SellerPreference.State : null,
-					SellerCity = contactInfo.SellerPreference != null ? contactInfo.SellerPreference.City : null,
-					SellerZip = contactInfo.SellerPreference != null ? contactInfo.SellerPreference.Zip : null,
-					SellerBedrooms = contactInfo.SellerPreference != null ? contactInfo.SellerPreference.Bedrooms : null,
-					SellerBathrooms = contactInfo.SellerPreference != null ? contactInfo.SellerPreference.Bathrooms : null,
-					SellerMinPrice = contactInfo.SellerPreference != null ? contactInfo.SellerPreference.MinPrice : null,
-					SellerMaxPrice = contactInfo.SellerPreference != null ? contactInfo.SellerPreference.MaxPrice : null,
+					SellerIdListing = contactInfo.SellerPreference?.IdListing,
+					SellerAddress1 = contactInfo.SellerPreference?.Address1,
+					SellerAddress2 = contactInfo.SellerPreference?.Address2,
+					SellerCountry = contactInfo.SellerPreference?.Country,
+					SellerState = contactInfo.SellerPreference?.State,
+					SellerCity = contactInfo.SellerPreference?.City,
+					SellerZip = contactInfo.SellerPreference?.Zip,
+					SellerBedrooms = contactInfo.SellerPreference?.Bedrooms,
+					SellerBathrooms = contactInfo.SellerPreference?.Bathrooms,
+					SellerMinPrice = contactInfo.SellerPreference?.MinPrice,
+					SellerMaxPrice = contactInfo.SellerPreference?.MaxPrice,
 
-					RenterIdListing = contactInfo.RenterPreference != null ? contactInfo.RenterPreference.IdListing : null,
-					RenterAddress1 = contactInfo.RenterPreference != null ? contactInfo.RenterPreference.Address1 : null,
-					RenterAddress2 = contactInfo.RenterPreference != null ? contactInfo.RenterPreference.Address2 : null,
-					RenterCountry = contactInfo.RenterPreference != null ? contactInfo.RenterPreference.Country : null,
-					RenterState = contactInfo.RenterPreference != null ? contactInfo.RenterPreference.State : null,
-					RenterCity = contactInfo.RenterPreference != null ? contactInfo.RenterPreference.City : null,
-					RenterZip = contactInfo.RenterPreference != null ? contactInfo.RenterPreference.Zip : null,
-					RenterBedrooms = contactInfo.RenterPreference != null ? contactInfo.RenterPreference.Bedrooms : null,
-					RenterBathrooms = contactInfo.RenterPreference != null ? contactInfo.RenterPreference.Bathrooms : null,
-					RenterMinPrice = contactInfo.RenterPreference != null ? contactInfo.RenterPreference.MinPrice : null,
-					RenterMaxPrice = contactInfo.RenterPreference != null ? contactInfo.RenterPreference.MaxPrice : null,
-					RenterBudget = contactInfo.RenterPreference != null ? contactInfo.RenterPreference.Budget : null,
+					RenterIdListing = contactInfo.RenterPreference?.IdListing,
+					RenterAddress1 = contactInfo.RenterPreference?.Address1,
+					RenterAddress2 = contactInfo.RenterPreference?.Address2,
+					RenterCountry = contactInfo.RenterPreference?.Country,
+					RenterState = contactInfo.RenterPreference?.State,
+					RenterCity = contactInfo.RenterPreference?.City,
+					RenterZip = contactInfo.RenterPreference?.Zip,
+					RenterBedrooms = contactInfo.RenterPreference?.Bedrooms,
+					RenterBathrooms = contactInfo.RenterPreference?.Bathrooms,
+					RenterMinPrice = contactInfo.RenterPreference?.MinPrice,
+					RenterMaxPrice = contactInfo.RenterPreference?.MaxPrice,
+					RenterBudget = contactInfo.RenterPreference?.Budget,
 
-					LandlordIdListing = contactInfo.LandlordPreference != null ? contactInfo.LandlordPreference.IdListing : null,
-					LandlordAddress1 = contactInfo.LandlordPreference != null ? contactInfo.LandlordPreference.Address1 : null,
-					LandlordAddress2 = contactInfo.LandlordPreference != null ? contactInfo.LandlordPreference.Address2 : null,
-					LandlordCountry = contactInfo.LandlordPreference != null ? contactInfo.LandlordPreference.Country : null,
-					LandlordState = contactInfo.LandlordPreference != null ? contactInfo.LandlordPreference.State : null,
-					LandlordCity = contactInfo.LandlordPreference != null ? contactInfo.LandlordPreference.City : null,
-					LandlordZip = contactInfo.LandlordPreference != null ? contactInfo.LandlordPreference.Zip : null,
-					LandlordBedrooms = contactInfo.LandlordPreference != null ? contactInfo.LandlordPreference.Bedrooms : null,
-					LandlordBathrooms = contactInfo.LandlordPreference != null ? contactInfo.LandlordPreference.Bathrooms : null,
-					LandlordMinPrice = contactInfo.LandlordPreference != null ? contactInfo.LandlordPreference.MinPrice : null,
-					LandlordMaxPrice = contactInfo.LandlordPreference != null ? contactInfo.LandlordPreference.MaxPrice : null
+					LandlordIdListing = contactInfo.LandlordPreference?.IdListing,
+					LandlordAddress1 = contactInfo.LandlordPreference?.Address1,
+					LandlordAddress2 = contactInfo.LandlordPreference?.Address2,
+					LandlordCountry = contactInfo.LandlordPreference?.Country,
+					LandlordState = contactInfo.LandlordPreference?.State,
+					LandlordCity = contactInfo.LandlordPreference?.City,
+					LandlordZip = contactInfo.LandlordPreference?.Zip,
+					LandlordBedrooms = contactInfo.LandlordPreference?.Bedrooms,
+					LandlordBathrooms = contactInfo.LandlordPreference?.Bathrooms,
+					LandlordMinPrice = contactInfo.LandlordPreference?.MinPrice,
+					LandlordMaxPrice = contactInfo.LandlordPreference?.MaxPrice
 				});
 		}
 
@@ -188,9 +188,9 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					contactInfo.Website,
 					contactInfo.OfficeLocation,
 					IdWebsite = idWebsite,
-					IdCompany = contactInfo.Company != null ? contactInfo.Company.IdCompany : (int?)null,
-					CompanyName = contactInfo.Company != null ? contactInfo.Company.Name : null,
-					CompanyEmployeeCount = contactInfo.Company != null ? contactInfo.Company.EmployeeCount : null,
+					IdCompany = contactInfo.Company?.IdCompany,
+					CompanyName = contactInfo.Company?.Name,
+					CompanyEmployeeCount = contactInfo.Company?.EmployeeCount,
 					ContactPhones = (contactInfo.Phones ?? new List<ContactPhoneInfo>()).AsTableValuedParameter(TVPType.ContactPhone, TVPColumnDefinition.ContactPhone),
 					ContactEmails = (contactInfo.Emails ?? new List<ContactEmailInfo>()).AsTableValuedParameter(TVPType.ContactEmail, TVPColumnDefinition.ContactEmail),
 					ContactAddresses = (contactInfo.Addresses ?? new List<ContactAddressInfo>()).AsTableValuedParameter(TVPType.ContactAddress, TVPColumnDefinition.ContactAddress),
@@ -214,70 +214,70 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					IdAppUserConsultant = contactInfo.IdAppUserConsultant,
 					SecondaryOwners = (contactInfo.SecondaryOwners ?? new List<SecondaryOwnerInfo>()).AsTableValuedParameter(TVPType.SecondaryOwner, TVPColumnDefinition.SecondaryOwner),
 
-					Bedrooms = contactInfo.Preference != null ? contactInfo.Preference.Bedrooms : null,
-					Bathrooms = contactInfo.Preference != null ? contactInfo.Preference.Bathrooms : null,
-					MinPriceResidential = contactInfo.Preference != null ? contactInfo.Preference.MinPriceResidential : null,
-					MaxPriceResidential = contactInfo.Preference != null ? contactInfo.Preference.MaxPriceResidential : null,
-					MinSqFtResidential = contactInfo.Preference != null ? contactInfo.Preference.MinSqFtResidential : null,
-					MaxSqFtResidential = contactInfo.Preference != null ? contactInfo.Preference.MaxSqFtResidential : null,
-					MinPriceCommercial = contactInfo.Preference != null ? contactInfo.Preference.MinPriceCommercial : null,
-					MaxPriceCommercial = contactInfo.Preference != null ? contactInfo.Preference.MaxPriceCommercial : null,
-					MinSqFtCommercial = contactInfo.Preference != null ? contactInfo.Preference.MinSqFtCommercial : null,
-					MaxSqFtCommercial = contactInfo.Preference != null ? contactInfo.Preference.MaxSqFtCommercial : null,
-					LotAcreage = contactInfo.Preference != null ? contactInfo.Preference.LotAcreage : null,
-					IsDoormanRequired = contactInfo.Preference != null ? contactInfo.Preference.IsDoormanRequired : null,
-					PetsAllowed = contactInfo.Preference != null ? contactInfo.Preference.PetsAllowed : null,
-					IsPrimaryResidence = contactInfo.Preference != null ? contactInfo.Preference.IsPrimaryResidence : null,
-					IsIncomeProperty = contactInfo.Preference != null ? contactInfo.Preference.IsIncomeProperty : null,
-					IdLevelOfInterest = contactInfo.Preference != null ? contactInfo.Preference.IdLevelOfInterest : null,
-					IsCurrentlyRenting = contactInfo.Preference != null ? contactInfo.Preference.IsCurrentlyRenting : null,
-					MinCeilingHeight = contactInfo.Preference != null ? contactInfo.Preference.MinCeilingHeight : null,
-					MaxCeilingHeight = contactInfo.Preference != null ? contactInfo.Preference.MaxCeilingHeight : null,
-					HasLoadingDock = contactInfo.Preference != null ? contactInfo.Preference.HasLoadingDock : null,
-					MinPercentageOfOffice = contactInfo.Preference != null ? contactInfo.Preference.MinPercentageOfOffice : null,
-					MaxPercentageOfOffice = contactInfo.Preference != null ? contactInfo.Preference.MaxPercentageOfOffice : null,
-					MinCapRate = contactInfo.Preference != null ? contactInfo.Preference.MinCapRate : null,
-					MaxCapRate = contactInfo.Preference != null ? contactInfo.Preference.MaxCapRate : null,
-					ResidentialBudget = contactInfo.Preference != null ? contactInfo.Preference.ResidentialBudget : null,
-					CommercialBudget = contactInfo.Preference != null ? contactInfo.Preference.CommercialBudget : null,
-					IdPropertyPurpose = contactInfo.Preference != null ? contactInfo.Preference.IdPropertyPurpose : null,
+					Bedrooms = contactInfo.Preference?.Bedrooms,
+					Bathrooms = contactInfo.Preference?.Bathrooms,
+					MinPriceResidential = contactInfo.Preference?.MinPriceResidential,
+					MaxPriceResidential = contactInfo.Preference?.MaxPriceResidential,
+					MinSqFtResidential = contactInfo.Preference?.MinSqFtResidential,
+					MaxSqFtResidential = contactInfo.Preference?.MaxSqFtResidential,
+					MinPriceCommercial = contactInfo.Preference?.MinPriceCommercial,
+					MaxPriceCommercial = contactInfo.Preference?.MaxPriceCommercial,
+					MinSqFtCommercial = contactInfo.Preference?.MinSqFtCommercial,
+					MaxSqFtCommercial = contactInfo.Preference?.MaxSqFtCommercial,
+					LotAcreage = contactInfo.Preference?.LotAcreage,
+					IsDoormanRequired = contactInfo.Preference?.IsDoormanRequired,
+					PetsAllowed = contactInfo.Preference?.PetsAllowed,
+					IsPrimaryResidence = contactInfo.Preference?.IsPrimaryResidence,
+					IsIncomeProperty = contactInfo.Preference?.IsIncomeProperty,
+					IdLevelOfInterest = contactInfo.Preference?.IdLevelOfInterest,
+					IsCurrentlyRenting = contactInfo.Preference?.IsCurrentlyRenting,
+					MinCeilingHeight = contactInfo.Preference?.MinCeilingHeight,
+					MaxCeilingHeight = contactInfo.Preference?.MaxCeilingHeight,
+					HasLoadingDock = contactInfo.Preference?.HasLoadingDock,
+					MinPercentageOfOffice = contactInfo.Preference?.MinPercentageOfOffice,
+					MaxPercentageOfOffice = contactInfo.Preference?.MaxPercentageOfOffice,
+					MinCapRate = contactInfo.Preference?.MinCapRate,
+					MaxCapRate = contactInfo.Preference?.MaxCapRate,
+					ResidentialBudget = contactInfo.Preference?.ResidentialBudget,
+					CommercialBudget = contactInfo.Preference?.CommercialBudget,
+					IdPropertyPurpose = contactInfo.Preference?.IdPropertyPurpose,
 
-					SellerIdListing = contactInfo.SellerPreference != null ? contactInfo.SellerPreference.IdListing : null,
-					SellerAddress1 = contactInfo.SellerPreference != null ? contactInfo.SellerPreference.Address1 : null,
-					SellerAddress2 = contactInfo.SellerPreference != null ? contactInfo.SellerPreference.Address2 : null,
-					SellerCountry = contactInfo.SellerPreference != null ? contactInfo.SellerPreference.Country : null,
-					SellerState = contactInfo.SellerPreference != null ? contactInfo.SellerPreference.State : null,
-					SellerCity = contactInfo.SellerPreference != null ? contactInfo.SellerPreference.City : null,
-					SellerZip = contactInfo.SellerPreference != null ? contactInfo.SellerPreference.Zip : null,
-					SellerBedrooms = contactInfo.SellerPreference != null ? contactInfo.SellerPreference.Bedrooms : null,
-					SellerBathrooms = contactInfo.SellerPreference != null ? contactInfo.SellerPreference.Bathrooms : null,
-					SellerMinPrice = contactInfo.SellerPreference != null ? contactInfo.SellerPreference.MinPrice : null,
-					SellerMaxPrice = contactInfo.SellerPreference != null ? contactInfo.SellerPreference.MaxPrice : null,
+					SellerIdListing = contactInfo.SellerPreference?.IdListing,
+					SellerAddress1 = contactInfo.SellerPreference?.Address1,
+					SellerAddress2 = contactInfo.SellerPreference?.Address2,
+					SellerCountry = contactInfo.SellerPreference?.Country,
+					SellerState = contactInfo.SellerPreference?.State,
+					SellerCity = contactInfo.SellerPreference?.City,
+					SellerZip = contactInfo.SellerPreference?.Zip,
+					SellerBedrooms = contactInfo.SellerPreference?.Bedrooms,
+					SellerBathrooms = contactInfo.SellerPreference?.Bathrooms,
+					SellerMinPrice = contactInfo.SellerPreference?.MinPrice,
+					SellerMaxPrice = contactInfo.SellerPreference?.MaxPrice,
 
-					RenterIdListing = contactInfo.RenterPreference != null ? contactInfo.RenterPreference.IdListing : null,
-					RenterAddress1 = contactInfo.RenterPreference != null ? contactInfo.RenterPreference.Address1 : null,
-					RenterAddress2 = contactInfo.RenterPreference != null ? contactInfo.RenterPreference.Address2 : null,
-					RenterCountry = contactInfo.RenterPreference != null ? contactInfo.RenterPreference.Country : null,
-					RenterState = contactInfo.RenterPreference != null ? contactInfo.RenterPreference.State : null,
-					RenterCity = contactInfo.RenterPreference != null ? contactInfo.RenterPreference.City : null,
-					RenterZip = contactInfo.RenterPreference != null ? contactInfo.RenterPreference.Zip : null,
-					RenterBedrooms = contactInfo.RenterPreference != null ? contactInfo.RenterPreference.Bedrooms : null,
-					RenterBathrooms = contactInfo.RenterPreference != null ? contactInfo.RenterPreference.Bathrooms : null,
-					RenterMinPrice = contactInfo.RenterPreference != null ? contactInfo.RenterPreference.MinPrice : null,
-					RenterMaxPrice = contactInfo.RenterPreference != null ? contactInfo.RenterPreference.MaxPrice : null,
-					RenterBudget = contactInfo.RenterPreference != null ? contactInfo.RenterPreference.Budget : null,
+					RenterIdListing = contactInfo.RenterPreference?.IdListing,
+					RenterAddress1 = contactInfo.RenterPreference?.Address1,
+					RenterAddress2 = contactInfo.RenterPreference?.Address2,
+					RenterCountry = contactInfo.RenterPreference?.Country,
+					RenterState = contactInfo.RenterPreference?.State,
+					RenterCity = contactInfo.RenterPreference?.City,
+					RenterZip = contactInfo.RenterPreference?.Zip,
+					RenterBedrooms = contactInfo.RenterPreference?.Bedrooms,
+					RenterBathrooms = contactInfo.RenterPreference?.Bathrooms,
+					RenterMinPrice = contactInfo.RenterPreference?.MinPrice,
+					RenterMaxPrice = contactInfo.RenterPreference?.MaxPrice,
+					RenterBudget = contactInfo.RenterPreference?.Budget,
 
-					LandlordIdListing = contactInfo.LandlordPreference != null ? contactInfo.LandlordPreference.IdListing : null,
-					LandlordAddress1 = contactInfo.LandlordPreference != null ? contactInfo.LandlordPreference.Address1 : null,
-					LandlordAddress2 = contactInfo.LandlordPreference != null ? contactInfo.LandlordPreference.Address2 : null,
-					LandlordCountry = contactInfo.LandlordPreference != null ? contactInfo.LandlordPreference.Country : null,
-					LandlordState = contactInfo.LandlordPreference != null ? contactInfo.LandlordPreference.State : null,
-					LandlordCity = contactInfo.LandlordPreference != null ? contactInfo.LandlordPreference.City : null,
-					LandlordZip = contactInfo.LandlordPreference != null ? contactInfo.LandlordPreference.Zip : null,
-					LandlordBedrooms = contactInfo.LandlordPreference != null ? contactInfo.LandlordPreference.Bedrooms : null,
-					LandlordBathrooms = contactInfo.LandlordPreference != null ? contactInfo.LandlordPreference.Bathrooms : null,
-					LandlordMinPrice = contactInfo.LandlordPreference != null ? contactInfo.LandlordPreference.MinPrice : null,
-					LandlordMaxPrice = contactInfo.LandlordPreference != null ? contactInfo.LandlordPreference.MaxPrice : null
+					LandlordIdListing = contactInfo.LandlordPreference?.IdListing,
+					LandlordAddress1 = contactInfo.LandlordPreference?.Address1,
+					LandlordAddress2 = contactInfo.LandlordPreference?.Address2,
+					LandlordCountry = contactInfo.LandlordPreference?.Country,
+					LandlordState = contactInfo.LandlordPreference?.State,
+					LandlordCity = contactInfo.LandlordPreference?.City,
+					LandlordZip = contactInfo.LandlordPreference?.Zip,
+					LandlordBedrooms = contactInfo.LandlordPreference?.Bedrooms,
+					LandlordBathrooms = contactInfo.LandlordPreference?.Bathrooms,
+					LandlordMinPrice = contactInfo.LandlordPreference?.MinPrice,
+					LandlordMaxPrice = contactInfo.LandlordPreference?.MaxPrice
 				});
 		}
 
@@ -865,6 +865,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			await base.IndexManyAsync(contacts);
 		}
 
+		//TODO: remove unused method
 		public async Task UpdateAsync(ContactESInfo contactInfo, string script, Dictionary<string, object> scriptParams)
 		{
 			await base.UpdateAsync(contactInfo, script, scriptParams);
@@ -882,7 +883,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 
 		public async Task DeleteByIdAsync(int idContact)
 		{
-			await base.DeleteByQueryAsync<ContactESInfo>(selector => selector.Query(query => query.Term(term => term.Field(field => field.Id).Value(idContact))));
+			await DeleteByQueryAsync<ContactESInfo>(selector => selector.Query(
+				query => query.Term(term => term.Field(field => field.Id).Value(idContact))));
 		}
 
 		public async Task UpdateLastActiveDateAsync(int idContact, DateTime dateTime)
@@ -894,11 +896,13 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 		{
 			await UpdateByQueryAsync<ContactESInfo>(selector =>
 			{
-				var formattedTags = string.Join(",", tagKeys.ToList().ConvertAll(item => $"'{item}'"));
+				var keys = tagKeys.ToList();
+
+				var formattedTags = string.Join(",", keys.ToList().ConvertAll(item => $"'{item}'"));
 				
 				selector.Script($"ctx._source.tags.removeAll([{formattedTags}])");
 
-				selector.Query(descriptor => descriptor.Terms(term => term.Field(field => field.Tags).Terms(tagKeys)));
+				selector.Query(descriptor => descriptor.Terms(term => term.Field(field => field.Tags).Terms(keys)));
 
 				return selector;
 			});
@@ -1044,5 +1048,9 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					});
 		}
 
+		public async Task LogUnsubscribedContact(int idAppUser, int idContact)
+		{
+			await ExecuteAsync("usp_CRM_LogUnsubscribedContact", new {IdContact = idContact, IdAppUser = idAppUser});
+		}
 	}
 }
