@@ -5,41 +5,57 @@ using System.Text;
 namespace Gabriels.CRM.BusinessLayer.Entities.Contacts
 {
     /// <summary>
-    /// 
+    /// SyncContact used to synchronize with Real Plus - reSource API
     /// </summary>
-    [DataContract]
+    [DataContract(Name = "customer") ]
 	public class SyncContact
-	{
+    {
+        /// <summary>
+        /// Contact's agent email
+        /// </summary>
+        /// <value>Contact's agent email</value>
+        [DataMember(Name = "agentEmail", EmitDefaultValue = false)]
+        [JsonProperty(PropertyName = "agentEmail")]
+        public string AgentEmail { get; set; }
+
         /// <summary>
         /// Id
         /// </summary>
         /// <value>Id</value>
-        [DataMember(Name = "Id", EmitDefaultValue = false)]
-        [JsonProperty(PropertyName = "Id")]
+        [DataMember(Name = "id", EmitDefaultValue = true)]
+        [JsonProperty(PropertyName = "id")]
         public long? Id { get; set; }
+
+        /// <summary>
+        /// SyncedContactId
+        /// </summary>
+        /// <value>Id</value>
+        [DataMember(Name = "syncedContactId", EmitDefaultValue = false)]
+        [JsonProperty(PropertyName = "syncedContactId")]
+        public long? SyncedContactId { get; set; }
 
         /// <summary>
         /// First Name
         /// </summary>
         /// <value>First Name</value>
-        [DataMember(Name = "FirstName", EmitDefaultValue = false)]
-        [JsonProperty(PropertyName = "FirstName")]
+        [DataMember(Name = "firstName", EmitDefaultValue = true)]
+        [JsonProperty(PropertyName = "firstName")]
         public string FirstName { get; set; }
 
         /// <summary>
         /// Last Name
         /// </summary>
         /// <value>Last Name</value>
-        [DataMember(Name = "LastName", EmitDefaultValue = false)]
-        [JsonProperty(PropertyName = "LastName")]
+        [DataMember(Name = "lastName", EmitDefaultValue = true)]
+        [JsonProperty(PropertyName = "lastName")]
         public string LastName { get; set; }
 
         /// <summary>
         /// Contact's title
         /// </summary>
         /// <value>Contact's title</value>
-        [DataMember(Name = "Title", EmitDefaultValue = false)]
-        [JsonProperty(PropertyName = "Title")]
+        [DataMember(Name = "title", EmitDefaultValue = false)]
+        [JsonProperty(PropertyName = "title")]
         public string Title { get; set; }
 
 		//TODO: see if we can sync this from ContactPhone
@@ -48,41 +64,33 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Contacts
         /// Contact's primary phone
         /// </summary>
         /// <value>Contact's primary phone</value>
-        [DataMember(Name = "PrimaryPhone", EmitDefaultValue = false)]
-        [JsonProperty(PropertyName = "PrimaryPhone")]
+        [DataMember(Name = "primaryPhone", EmitDefaultValue = false)]
+        [JsonProperty(PropertyName = "primaryPhone")]
         public string PrimaryPhone { get; set; }
 
         /// <summary>
         /// Contact's mobile phone
         /// </summary>
         /// <value>Contact's mobile phone</value>
-        [DataMember(Name = "MobilePhone", EmitDefaultValue = false)]
-        [JsonProperty(PropertyName = "MobilePhone")]
+        [DataMember(Name = "mobilePhone", EmitDefaultValue = false)]
+        [JsonProperty(PropertyName = "mobilePhone")]
         public string MobilePhone { get; set; }
 
         /// <summary>
         /// Contact's work phone
         /// </summary>
         /// <value>Contact's work phone</value>
-        [DataMember(Name = "WorkPhone", EmitDefaultValue = false)]
-        [JsonProperty(PropertyName = "WorkPhone")]
+        [DataMember(Name = "workPhone", EmitDefaultValue = false)]
+        [JsonProperty(PropertyName = "workPhone")]
         public string WorkPhone { get; set; }
 
         /// <summary>
         /// Contact's email
         /// </summary>
         /// <value>Contact's email</value>
-        [DataMember(Name = "Email", EmitDefaultValue = false)]
-        [JsonProperty(PropertyName = "Email")]
+        [DataMember(Name = "email", EmitDefaultValue = false)]
+        [JsonProperty(PropertyName = "email")]
         public string Email { get; set; }
-
-        /// <summary>
-        /// Contact's agent email
-        /// </summary>
-        /// <value>Contact's agent email</value>
-        [DataMember(Name = "AgentEmail", EmitDefaultValue = false)]
-        [JsonProperty(PropertyName = "AgentEmail")]
-        public string AgentEmail { get; set; }
 
 		//TODO: see if we can sync with first ContactAddress
 
@@ -90,40 +98,40 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Contacts
         /// Contact's address
         /// </summary>
         /// <value>Contact's address</value>
-        [DataMember(Name = "Address1", EmitDefaultValue = false)]
-        [JsonProperty(PropertyName = "Address1")]
+        [DataMember(Name = "address1", EmitDefaultValue = false)]
+        [JsonProperty(PropertyName = "address1")]
         public string Address1 { get; set; }
 
         /// <summary>
         /// Contact's address (2)
         /// </summary>
         /// <value>Contact's address (2)</value>
-        [DataMember(Name = "Address2", EmitDefaultValue = false)]
-        [JsonProperty(PropertyName = "Address2")]
+        [DataMember(Name = "address2", EmitDefaultValue = false)]
+        [JsonProperty(PropertyName = "address2")]
         public string Address2 { get; set; }
 
         /// <summary>
         /// Contact's city
         /// </summary>
         /// <value>Contact's city</value>
-        [DataMember(Name = "City", EmitDefaultValue = false)]
-        [JsonProperty(PropertyName = "City")]
+        [DataMember(Name = "city", EmitDefaultValue = false)]
+        [JsonProperty(PropertyName = "city")]
         public string City { get; set; }
 
         /// <summary>
         /// Contact's state
         /// </summary>
         /// <value>Contact's state</value>
-        [DataMember(Name = "State", EmitDefaultValue = false)]
-        [JsonProperty(PropertyName = "State")]
+        [DataMember(Name = "state", EmitDefaultValue = false)]
+        [JsonProperty(PropertyName = "state")]
         public string State { get; set; }
 
         /// <summary>
         /// Contact's zip code
         /// </summary>
         /// <value>Contact's zip code</value>
-        [DataMember(Name = "Zip", EmitDefaultValue = false)]
-        [JsonProperty(PropertyName = "Zip")]
+        [DataMember(Name = "zip", EmitDefaultValue = false)]
+        [JsonProperty(PropertyName = "zip")]
         public string Zip { get; set; }
 
         //TODO: see if we can sync with first ContactNote
@@ -132,8 +140,8 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Contacts
         /// Notes about this contact
         /// </summary>
         /// <value>Notes about this contact</value>
-        [DataMember(Name = "Notes", EmitDefaultValue = false)]
-        [JsonProperty(PropertyName = "Notes")]
+        [DataMember(Name = "notes", EmitDefaultValue = false)]
+        [JsonProperty(PropertyName = "notes")]
         public string Notes { get; set; }
 
 
