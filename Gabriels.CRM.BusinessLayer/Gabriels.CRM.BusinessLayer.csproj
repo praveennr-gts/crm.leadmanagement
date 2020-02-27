@@ -108,6 +108,9 @@
     <Reference Include="Newtonsoft.Json, Version=12.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
       <HintPath>..\packages\Newtonsoft.Json.12.0.2\lib\net45\Newtonsoft.Json.dll</HintPath>
     </Reference>
+    <Reference Include="RestSharp, Version=106.0.0.0, Culture=neutral, PublicKeyToken=598062e77f915f75, processorArchitecture=MSIL">
+      <HintPath>..\packages\RestSharp.106.10.1\lib\net452\RestSharp.dll</HintPath>
+    </Reference>
     <Reference Include="System" />
     <Reference Include="System.Buffers, Version=4.0.3.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Buffers.4.5.0\lib\netstandard2.0\System.Buffers.dll</HintPath>
@@ -246,6 +249,13 @@
     <Compile Include="Contacts\Searchers\MatchingRentersByAgentSearcher.cs" />
     <Compile Include="Contacts\Searchers\MatchingResidentialBuyersSearcher.cs" />
     <Compile Include="Contacts\Searchers\MatchingResidentialBuyersByIdsSearcher.cs" />
+    <Compile Include="Contacts\SyncApi\ApiClient.cs" />
+    <Compile Include="Contacts\SyncApi\ApiException.cs" />
+    <Compile Include="Contacts\SyncApi\ApiResponse.cs" />
+    <Compile Include="Contacts\SyncApi\ApiResponseForList.cs" />
+    <Compile Include="Contacts\SyncApi\Configuration.cs" />
+    <Compile Include="Contacts\SyncApi\ContactSyncApi.cs" />
+    <Compile Include="Contacts\SyncApi\IContactSyncApi.cs" />
     <Compile Include="Deals\IDealsBL.cs" />
     <Compile Include="Deals\DealsBL.cs" />
     <Compile Include="Deals\DealsMapperProfile.cs" />

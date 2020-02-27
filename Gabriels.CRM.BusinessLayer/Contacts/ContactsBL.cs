@@ -730,7 +730,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var idTagsInfo = Mapper.Map<IEnumerable<IntValueInfo>>(idTags).ToList();
+			var idTagsInfo = Mapper.Map<IEnumerable<IntValueInfo>>(idTags)?.ToList();
 
 			var tags = await _contactsDAL.GetTagsByIdsAsync(idTagsInfo);
 			var contactTagInfos = tags.ToList();
