@@ -20,7 +20,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
         /// Initializes a new instance of the <see cref="ApiClient" /> class.
         /// </summary>
         /// <param name="basePath">The base path.</param>
-        public ApiClient(String basePath = "https://virtserver.swaggerhub.com/mihai.gabriels/Wireframe/1.0.0")
+        public ApiClient(String basePath = "https://virtserver.swaggerhub.com/RealPlus/CoreAPI/1.0.0")
         {
             BasePath = basePath;
             RestClient = new RestClient(BasePath);

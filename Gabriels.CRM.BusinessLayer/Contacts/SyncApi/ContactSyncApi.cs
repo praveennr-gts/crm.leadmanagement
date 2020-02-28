@@ -2,6 +2,7 @@
 using RestSharp;
 using System;
 using System.Collections.Generic;
+using Gabriels.CRM.BusinessLayer.Entities.Contacts.SyncApi;
 
 namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
 {
@@ -63,7 +64,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
         /// </summary>
         /// <param name="body">Contact object that needs to be added.</param> 
         /// <returns>ApiResponse</returns>            
-        public ApiResponse CreateContact(SyncContact body)
+        public CustomerOperationResponse CreateContact(SyncContact body)
         {
 
             // verify the required parameter 'body' is set
@@ -92,15 +93,15 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
             else if (((int)response.StatusCode) == 0)
                 throw new ApiException((int)response.StatusCode, "Error calling CreateContact: " + response.ErrorMessage, response.ErrorMessage);
 
-            return (ApiResponse)ApiClient.Deserialize(response.Content, typeof(ApiResponse), response.Headers);
+            return (CustomerOperationResponse)ApiClient.Deserialize(response.Content, typeof(CustomerOperationResponse), response.Headers);
         }
-        
+
         /// <summary>
         /// Creates list of contacts with given list. 
         /// </summary>
         /// <param name="body">List of contacts object</param> 
-        /// <returns>ApiResponseForList</returns>            
-        public ApiResponseForList CreateContactsWithList(List<SyncContact> body)
+        /// <returns>List<CustomerOperationResponse></returns>            
+        public List<CustomerOperationResponse> CreateContactsWithList(List<SyncContact> body)
         {
 
             // verify the required parameter 'body' is set
@@ -129,7 +130,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
             else if (((int)response.StatusCode) == 0)
                 throw new ApiException((int)response.StatusCode, "Error calling CreateContactsWithList: " + response.ErrorMessage, response.ErrorMessage);
 
-            return (ApiResponseForList)ApiClient.Deserialize(response.Content, typeof(ApiResponseForList), response.Headers);
+            return (List<CustomerOperationResponse>)ApiClient.Deserialize(response.Content, typeof(List<CustomerOperationResponse>), response.Headers);
         }
 
         /// <summary>
@@ -137,7 +138,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
         /// </summary>
         /// <param name="syncedContactId">The Id of the contact that needs to be deleted.</param> 
         /// <returns>ApiResponse</returns>            
-        public ApiResponse DeleteContact(string syncedContactId)
+        public void DeleteContact(string syncedContactId)
         {
 
             // verify the required parameter 'syncedContactId' is set
@@ -166,7 +167,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
             else if (((int)response.StatusCode) == 0)
                 throw new ApiException((int)response.StatusCode, "Error calling DeleteContact: " + response.ErrorMessage, response.ErrorMessage);
 
-            return (ApiResponse)ApiClient.Deserialize(response.Content, typeof(ApiResponse), response.Headers);
+            //return (CustomerOperationResponse)ApiClient.Deserialize(response.Content, typeof(CustomerOperationResponse), response.Headers);
         }
 
         /// <summary>
@@ -175,7 +176,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
         /// <param name="syncedContactId">The Id of the contact that needs to be updated.</param> 
         /// <param name="body">Updated contact object</param> 
         /// <returns>ApiResponseSuccess</returns>            
-        public ApiResponse UpdateContact(string syncedContactId, SyncContact body)
+        public CustomerOperationResponse UpdateContact(string syncedContactId, SyncContact body)
         {
 
             // verify the required parameter 'syncedContactId' is set
@@ -208,7 +209,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
             else if (((int)response.StatusCode) == 0)
                 throw new ApiException((int)response.StatusCode, "Error calling UpdateContact: " + response.ErrorMessage, response.ErrorMessage);
 
-            return (ApiResponse)ApiClient.Deserialize(response.Content, typeof(ApiResponse), response.Headers);
+            return (CustomerOperationResponse)ApiClient.Deserialize(response.Content, typeof(CustomerOperationResponse), response.Headers);
         }
 
         /// <summary>
@@ -217,7 +218,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
         /// <param name="syncedContactIds">The Id of the contact that needs to be updated.</param> 
         /// <param name="body">Updated list of contacts objects.</param> 
         /// <returns>ApiResponseForList</returns>            
-        public ApiResponseForList UpdateContactsWithList(List<string> syncedContactIds, List<SyncContact> body)
+        public List<CustomerOperationResponse> UpdateContactsWithList(List<string> syncedContactIds, List<SyncContact> body)
         {
 
             // verify the required parameter 'syncedContactIds' is set
@@ -250,9 +251,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
             else if (((int)response.StatusCode) == 0)
                 throw new ApiException((int)response.StatusCode, "Error calling UpdateContactsWithList: " + response.ErrorMessage, response.ErrorMessage);
 
-            return (ApiResponseForList)ApiClient.Deserialize(response.Content, typeof(ApiResponseForList), response.Headers);
+            return (List<CustomerOperationResponse>)ApiClient.Deserialize(response.Content, typeof(List<CustomerOperationResponse>), response.Headers);
         }
 
     }
 }
-

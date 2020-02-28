@@ -1,5 +1,6 @@
 ﻿using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using System.Collections.Generic;
+using Gabriels.CRM.BusinessLayer.Entities.Contacts.SyncApi;
 
 namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
 {
@@ -13,21 +14,21 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
 		/// </summary>
 		/// <param name="body">Contact object that needs to be added.</param>
 		/// <returns>ApiResponseSuccess</returns>
-		ApiResponse CreateContact(SyncContact body);
+		CustomerOperationResponse CreateContact(SyncContact body);
 
 		/// <summary>
 		/// Creates list of contacts with given list. 
 		/// </summary>
 		/// <param name="body">List of contacts object</param>
 		/// <returns>ApiResponseForList</returns>
-		ApiResponseForList CreateContactsWithList(List<SyncContact> body);
+		List<CustomerOperationResponse> CreateContactsWithList(List<SyncContact> body);
 
 		/// <summary>
 		/// Delete contact Deletes an existing contact.
 		/// </summary>
 		/// <param name="syncedContactId">The Id of the contact that needs to be deleted.</param>
 		/// <returns>ApiResponseSuccess</returns>
-		ApiResponse DeleteContact(string syncedContactId);
+		void DeleteContact(string syncedContactId);
 
 		/// <summary>
 		/// Update contact Update an existing contact.
@@ -35,7 +36,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
 		/// <param name="syncedContactId">The Id of the contact that needs to be updated.</param>
 		/// <param name="body">Updated contact object</param>
 		/// <returns>ApiResponseSuccess</returns>
-		ApiResponse UpdateContact(string syncedContactId, SyncContact body);
+		CustomerOperationResponse UpdateContact(string syncedContactId, SyncContact body);
 
 		/// <summary>
 		/// Update contacts Updates a list of contacts with given list.
@@ -43,6 +44,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
 		/// <param name="syncedContactIds">The Id of the contact that needs to be updated.</param>
 		/// <param name="body">Updated list of contacts objects.</param>
 		/// <returns>ApiResponseForList</returns>
-		ApiResponseForList UpdateContactsWithList(List<string> syncedContactIds, List<SyncContact> body);
+		List<CustomerOperationResponse> UpdateContactsWithList(List<string> syncedContactIds, List<SyncContact> body);
 	}
 }

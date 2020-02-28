@@ -251,8 +251,6 @@
     <Compile Include="Contacts\Searchers\MatchingResidentialBuyersByIdsSearcher.cs" />
     <Compile Include="Contacts\SyncApi\ApiClient.cs" />
     <Compile Include="Contacts\SyncApi\ApiException.cs" />
-    <Compile Include="Contacts\SyncApi\ApiResponse.cs" />
-    <Compile Include="Contacts\SyncApi\ApiResponseForList.cs" />
     <Compile Include="Contacts\SyncApi\Configuration.cs" />
     <Compile Include="Contacts\SyncApi\ContactSyncApi.cs" />
     <Compile Include="Contacts\SyncApi\IContactSyncApi.cs" />
