@@ -173,16 +173,35 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Contacts.SyncApi
             string address2, string city, string state, string zip, string notes)
         {
             // to ensure "id" is required (not null)
-            Id = id ?? throw new InvalidDataException(
-                     "id is a required property for SyncContact and cannot be null");
+            if (id != null)
+            {
+                Id = id;
+            }
+            else
+            {
+                throw new InvalidDataException("id is a required property for SyncContact and cannot be null");
+
+            }
 
             // to ensure "firstName" is required (not null)
-            FirstName = firstName ?? throw new InvalidDataException(
-                            "firstName is a required property for SyncContact and cannot be null");
+            if (firstName != null)
+            {
+                FirstName = firstName;
+            }
+            else
+            {
+                throw new InvalidDataException("firstName is a required property for SyncContact and cannot be null");
+            }
 
             // to ensure "lastName" is required (not null)
-            LastName = lastName ?? throw new InvalidDataException(
-                           "lastName is a required property for SyncContact and cannot be null");
+            if (lastName != null)
+            {
+                LastName = lastName;
+            }
+            else
+            {
+                throw new InvalidDataException("lastName is a required property for SyncContact and cannot be null");
+            }
 
             SyncedContactId = syncedContactId;
             Title = title;
