@@ -168,24 +168,21 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Contacts.SyncApi
         /// <param name="state">state.</param>
         /// <param name="zip">zip.</param>
         /// <param name="notes">notes.</param>
-        public SyncContact(int? id = default, int? syncedContactId = default,
-            string firstName = default, string lastName = default, string title = default,
-            string primaryPhone = default, string mobilePhone = default, string workPhone = default, 
-            string email = default, string agentEmail = default,
-            string address1 = default, string address2 = default, string city = default,
-            string state = default, string zip = default, string notes = default)
+        public SyncContact(int? id, int? syncedContactId, string firstName, string lastName, string title,
+            string primaryPhone, string mobilePhone, string workPhone, string email, string agentEmail, string address1,
+            string address2, string city, string state, string zip, string notes)
         {
             // to ensure "id" is required (not null)
             Id = id ?? throw new InvalidDataException(
-                        "id is a required property for SyncContact and cannot be null");
+                     "id is a required property for SyncContact and cannot be null");
 
             // to ensure "firstName" is required (not null)
             FirstName = firstName ?? throw new InvalidDataException(
-                        "firstName is a required property for SyncContact and cannot be null");
+                            "firstName is a required property for SyncContact and cannot be null");
 
             // to ensure "lastName" is required (not null)
             LastName = lastName ?? throw new InvalidDataException(
-                        "lastName is a required property for SyncContact and cannot be null");
+                           "lastName is a required property for SyncContact and cannot be null");
 
             SyncedContactId = syncedContactId;
             Title = title;
@@ -201,7 +198,6 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Contacts.SyncApi
             Zip = zip;
             Notes = notes;
         }
-
 
         /// <summary>
         /// Get the string representation of the object
