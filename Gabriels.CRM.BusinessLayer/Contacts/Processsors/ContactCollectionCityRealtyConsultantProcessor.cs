@@ -19,8 +19,11 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Processsors
 
 		public async Task ProcessAsync(IEnumerable<Contact> contacts)
 		{
-			var contactsToBeProcessed = contacts.Where(contact => !contact.SecondaryOwners.IsNullOrEmpty()
-													&& contact.SecondaryOwners.Where(i => i.AssignmentType == SecondaryOwnerAssignmentType.CityRealty).Any()).ToList();
+			var contactsToBeProcessed = contacts.Where(
+				contact => !contact.SecondaryOwners.IsNullOrEmpty()
+							&& !string.IsNullOrEmpty(contact.IdAgent)
+							&& contact.SecondaryOwners.Any(
+								i => i.AssignmentType == SecondaryOwnerAssignmentType.CityRealty)).ToList();
 			if (contactsToBeProcessed.Any())
 			{
 				var appUsersDictionary = (await _accountDAL.GetApplicationUsersByIdsAsync(contactsToBeProcessed
