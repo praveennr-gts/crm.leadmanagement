@@ -121,13 +121,27 @@ namespace LeadManagement.ajax
 						}
 						case CampaignType.MassEmail:
 						{
-							var massEmails = CampaignController.GetMassEmailCampaign();
+							var recordsFrom = ActionParameters.GetIntOrNull("recordsFrom") ?? 0;
+							var recordsTo = ActionParameters.GetIntOrNull("recordsTo") ?? 10;
+							var showActive = ActionParameters.GetString("showActive"); //default value is null
+							var searchTeam = ActionParameters.GetString("searchTeam"); //default value is null
+							var orderBy = ActionParameters.GetString("orderBy") ?? "DateCreated";
+							var orderAscending = ActionParameters.GetBoolorNull("orderAscending") ?? false;
+
+							var massEmails = CampaignController.GetMassEmailCampaign(
+								recordsFrom, recordsTo, showActive, searchTeam, orderBy, orderAscending);
+
 							return new ProcessActionResult
 							{
 								Status = true,
-								Data = new {campaigns = massEmails}
+								Data = new
+								{
+									campaigns = massEmails.Item1, 
+									TotalResults = massEmails.Item2
+								}
 							};
 						}
+
 						case CampaignType.DripMarketing:
 						{
 							var dripMarkCampaigns = CampaignController.GetDripMarketingCampaigns();
@@ -137,6 +151,7 @@ namespace LeadManagement.ajax
 								Data = new {campaigns = dripMarkCampaigns}
 							};
 						}
+
 						default:
 						{
 							throw new Exception($"Action implementation is missing for {action} and type {type}.");
@@ -206,7 +221,7 @@ namespace LeadManagement.ajax
 
 				case GetMassEmailRecipientGroups:
 				{
-					var campaign = CampaignController.GetMassEmailReciepientGroups(
+					var campaign = CampaignController.GetMassEmailRecipientGroups(
 						ActionParameters.GetInt("idcampaign"));
 					if (campaign != null)
 					{
@@ -345,7 +360,7 @@ namespace LeadManagement.ajax
 								campaignEmails.Add(campaignEmail);
 							}
 							catch (Exception)
-								{
+							{
 								//
 							}
 						}
@@ -494,7 +509,7 @@ namespace LeadManagement.ajax
 						ActionParameters.GetString("Name"),
 						ActionParameters.GetString("Description"),
 						ActionParameters.GetIntOrNull("IdDripMarketingWorkflow"),
-						FixedDate: ActionParameters.Exists("FixedDate")
+						fixedDate: ActionParameters.Exists("FixedDate")
 							? ActionParameters.GetString("FixedDate")
 							: "N");
 					var success = idDripMarketingWorkflow > 0;
