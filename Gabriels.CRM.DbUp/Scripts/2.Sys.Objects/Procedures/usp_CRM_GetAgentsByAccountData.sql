@@ -8,44 +8,51 @@ IF OBJECT_ID('usp_CRM_GetAgentsByAccountData') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetAgentsByAccountData
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_GetAgentsByAccountData] 
-@IdAccountGroup INT,
-@IdAccount INT,
-@IdAppUserContext  INT,
-@SearchTerm VARCHAR(50) =  NULL,
-@MaxNoOfAgents INT = 50
+CREATE PROCEDURE [dbo].[usp_CRM_GetAgentsByAccountData] @IdAccountGroup INT
+	,@IdAccount INT
+	,@IdAppUserContext INT
+	,@SearchTerm VARCHAR(50) = NULL
+	,@MaxNoOfAgents INT = 50
+AS
+BEGIN
+	DECLARE @IdWebsite INT
 
-As
-Begin
+	SELECT @IdWebsite = ClientIdWebSite
+	FROM Cache_ParentAccounts WITH (NOLOCK)
+	WHERE IdAccountGroup = @IdAccountGroup
+		AND IdAccount = @IdAccount
 
-Declare @IdWebsite INT
+	SELECT TOP (@MaxNoOfAgents) b.IdAgent
+		,a.FirstName + ' ' + a.LastName AS 'AgentName'
+		,a.IdAppUser
+	FROM dbo.Appuser a WITH (NOLOCK)
+	INNER JOIN Cache_Agent b WITH (NOLOCK) ON b.IdAgent = a.IdRecord
+		AND a.IdAccountGroup = b.IdAccountGroup
+		AND a.IdAccount = b.IdAccount
+		AND b.IdWebsite = @IdWebsite
+	WHERE a.IdAccountGroup = @IdAccountGroup
+		AND a.IdAccount = @IdAccount
+		AND a.Active = 'Y'
+		AND a.RecordType = 2
+		AND (
+			ISNULL(@SearchTerm, '') = ''
+			OR a.FirstName + ' ' + a.LastName LIKE '%' + @SearchTerm + '%'
+			)
 
-Select @IdWebsite=ClientIdWebSite
-From Cache_ParentAccounts WITH(NOLOCK)
-WHERE IdAccountGroup=@IdAccountGroup AND IdAccount=@IdAccount
-
-Select Top (@MaxNoOfAgents)
-b.IdAgent,
-a.FirstName+' '+a.LastName as 'AgentName' ,
-a.IdAppUser
-FROM dbo.Appuser a WITH(NOLOCK)
-INNER JOIN Cache_Agent b WITH(NOLOCK)
-ON b.IdAgent=a.IdRecord AND a.IdAccountGroup=b.IdAccountGroup AND a.IdAccount=b.IdAccount AND b.IdWebsite=@IdWebsite
-WHERE a.IdAccountGroup=@IdAccountGroup AND a.IdAccount=@IdAccount AND a.Active='Y' AND a.RecordType=2
-AND (ISNULL(@SearchTerm,'')='' OR a.FirstName+' '+a.LastName LIKE '%'+@SearchTerm+'%')
-
-
-Select Count(*) as 'TotalNoOfAgent'
-FROM dbo.Appuser a WITH(NOLOCK)
-INNER JOIN Cache_Agent b WITH(NOLOCK)
-ON b.IdAgent=a.IdRecord AND a.IdAccountGroup=b.IdAccountGroup AND a.IdAccount=b.IdAccount AND b.IdWebsite=@IdWebsite
-WHERE a.IdAccountGroup=@IdAccountGroup AND a.IdAccount=@IdAccount AND a.Active='Y' AND a.RecordType=2
-
+	SELECT Count(*) AS 'TotalNoOfAgent'
+	FROM dbo.Appuser a WITH (NOLOCK)
+	INNER JOIN Cache_Agent b WITH (NOLOCK) ON b.IdAgent = a.IdRecord
+		AND a.IdAccountGroup = b.IdAccountGroup
+		AND a.IdAccount = b.IdAccount
+		AND b.IdWebsite = @IdWebsite
+	WHERE a.IdAccountGroup = @IdAccountGroup
+		AND a.IdAccount = @IdAccount
+		AND a.Active = 'Y'
+		AND a.RecordType = 2
 END
-
-
 GO
 
 GRANT EXEC
 	ON [dbo].usp_CRM_GetAgentsByAccountData
 	TO [crm]
+
