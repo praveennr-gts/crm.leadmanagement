@@ -809,7 +809,7 @@ BEGIN
 
 		INSERT INTO Admin_Internal_AccountWebsiteLink
 		SELECT *
-		FROM [10.80.0.124].[RE_Independent_Brokers_G2].dbo.Admin_Internal_AccountWebsiteLink
+		FROM [$DEEndecaServer$].[$DEEndecaDBName$].dbo.Admin_Internal_AccountWebsiteLink
 
 		UPDATE a
 		SET a.AccountHierarchy = CAST(a.IdAccountGroup AS VARCHAR)+'/'+STUFF((
