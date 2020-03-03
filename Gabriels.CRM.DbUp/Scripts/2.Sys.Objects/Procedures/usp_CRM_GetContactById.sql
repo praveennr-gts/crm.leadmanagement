@@ -53,7 +53,7 @@ BEGIN
 	BEGIN
 
 	IF ISNULL(@IdAgent,'')=''
-	Begin
+	BEGIN
 		SELECT @IdAccount = A.IdAccount
 			,@IdAccountGroup = A.IdAccountGroup
 			,@AuthenticationToken = A.AuthenticationToken
@@ -66,7 +66,7 @@ BEGIN
 		WHERE A.IdAppUser = @IdAppUser
 	END
 	ELSE 
-	Begin
+	BEGIN
 	SELECT @IdAccount = A.IdAccount
 			,@IdAccountGroup = A.IdAccountGroup
 			,@AuthenticationToken = A.AuthenticationToken
