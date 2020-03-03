@@ -186,12 +186,12 @@ namespace Gabriels.CRM.LeadManagement
         /// <param name="recordsFrom"></param>
         /// <param name="recordsTo"></param>
         /// <param name="showActive"></param>
-        /// <param name="searchTeam"></param>
+        /// <param name="searchTerm"></param>
         /// <param name="orderBy"></param>
         /// <param name="orderAscending"></param>
         /// <returns></returns>
         public static Tuple<List<MassEmailCampaign>, int> GetMassEmailCampaign(
-            int recordsFrom, int recordsTo, string showActive, string searchTeam, string orderBy, bool orderAscending)
+            int recordsFrom, int recordsTo, string showActive, string searchTerm, string orderBy, bool orderAscending)
         {
             var currentUser = AuthenticationManager.CurrentUser;
             var emailCampaigns = new List<MassEmailCampaign>();
@@ -202,7 +202,7 @@ namespace Gabriels.CRM.LeadManagement
                 new SqlParameter("@RecordsFrom", recordsFrom),
                 new SqlParameter("@RecordsTo", recordsTo),
                 new SqlParameter("@ShowActive", showActive),
-                new SqlParameter("@SearchTerm", searchTeam),
+                new SqlParameter("@SearchTerm", searchTerm),
                 new SqlParameter("@OrderBy", orderBy),
                 new SqlParameter("@OrderAscending", orderAscending)
             };

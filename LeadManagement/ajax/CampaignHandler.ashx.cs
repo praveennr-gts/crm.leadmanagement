@@ -121,10 +121,10 @@ namespace LeadManagement.ajax
 						}
 						case CampaignType.MassEmail:
 						{
-							var recordsFrom = ActionParameters.GetIntOrNull("recordsFrom") ?? 0;
-							var recordsTo = ActionParameters.GetIntOrNull("recordsTo") ?? 10;
+							var recordsFrom = ActionParameters.GetIntOrNull("from") ?? 0;
+							var recordsTo = ActionParameters.GetIntOrNull("to") ?? 10;
 							var showActive = ActionParameters.GetString("showActive"); //default value is null
-							var searchTeam = ActionParameters.GetString("searchTeam"); //default value is null
+							var searchTeam = ActionParameters.GetString("searchTerm"); //default value is null
 							var orderBy = ActionParameters.GetString("orderBy") ?? "DateCreated";
 							var orderAscending = ActionParameters.GetBoolorNull("orderAscending") ?? false;
 
