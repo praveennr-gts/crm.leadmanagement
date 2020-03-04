@@ -45,7 +45,7 @@ namespace Gabriels.CRM.BusinessLayer.Agents.Mappers
 				.ForMember(dst => dst.AgentDesignation,
 					map => map.ResolveUsing(src =>
 						src.Features != null && src.Features.Designations != null
-							? string.Join("^", src.Features.Designations)
+							? string.Join("^", src.Features.Designations.Where(d => !string.IsNullOrEmpty(d)))
 							: string.Empty))
 				.ForMember(dst => dst.Agent1NameLast,
 					map => map.ResolveUsing(src =>

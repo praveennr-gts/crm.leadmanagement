@@ -6,7 +6,6 @@ using System.Runtime.Serialization;
 using System.Threading.Tasks;
 using System.Xml;
 using Gabriels.CRM.BusinessLayer.Base;
-using Gabriels.CRM.BusinessLayer.DXServiceProxy;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Entities.ListingSearchFilters;
 using Gabriels.CRM.Common.Interceptors.Attributes;
@@ -18,16 +17,13 @@ namespace Gabriels.CRM.BusinessLayer.ListingSearchFilters
 {
 	public class ListingSearchFilters : BaseBL, IListingSearchFilters
 	{
-		private readonly IDXServiceProxyBL _dxServiceProxyBL;
 		private readonly IListingSearchFiltersDAL _listingSearchFiltersDAL;
 
-		public ListingSearchFilters(IDXServiceProxyBL dxServiceProxyBL, IListingSearchFiltersDAL listingSearchFiltersDAL)
+		public ListingSearchFilters(IListingSearchFiltersDAL listingSearchFiltersDAL)
 		{
 			_listingSearchFiltersDAL = listingSearchFiltersDAL;
-			_dxServiceProxyBL = dxServiceProxyBL;
 		}
 
-		[BypassCache]
 		public KeyValuePair<string, string> ToXml(string jsonFilters)
 		{
 			string exception = "Error converting JSON Filters";
@@ -274,7 +270,6 @@ namespace Gabriels.CRM.BusinessLayer.ListingSearchFilters
 			return new KeyValuePair<string, string>(exception, xmlResult);
 		}
 
-		[BypassCache]
 		public string ToJson(string xmlFilters)
 		{
 			Dictionary<string, object> tempJson = new Dictionary<string, object>();
@@ -403,20 +398,10 @@ namespace Gabriels.CRM.BusinessLayer.ListingSearchFilters
 		{
 			return await _listingSearchFiltersDAL.GetSearchFiltersAsync(accountHierarchy, idWebsite, listingsQueryType);
 		}
-		[BypassCache]
+
 		public async Task<Dictionary<string, IEnumerable<KeyValuePair<string, string>>>> GetCountiesFiltersAsync(string accountHierarchy, int idAccountGroup, int idWebsite, ListingsQueryType listingsQueryType)
 		{
-			var c = await _dxServiceProxyBL.GetRegionsByLevelWithCountAsync(idAccountGroup, idWebsite, 30);
-
-			var countiesRegionIds = await _listingSearchFiltersDAL.GetCountiesRegionIdsAsync(accountHierarchy, idWebsite, listingsQueryType);
-
-			var counties = await _dxServiceProxyBL.GetRegionsByRegionIdsAsync(countiesRegionIds);
-
-			return new Dictionary<string, IEnumerable<KeyValuePair<string, string>>>
-			{
-				{ "Areas", counties.ToList().Select(county => new KeyValuePair<string, string>(county.Name, $"{county.EndecaId}:{county.Id}|{county.Name}:{county.Id}")) }
-			};
-
+			return await _listingSearchFiltersDAL.GetAreasFilterValuesAsync(accountHierarchy, idWebsite, listingsQueryType);
 		}
 
 		public Dictionary<string, IEnumerable<KeyValuePair<string, string>>> GetFixedSearchFilters()

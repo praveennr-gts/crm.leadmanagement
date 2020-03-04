@@ -21,6 +21,9 @@ namespace Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES
 		public string AgentPhoneMobile { get; set; }
 
 		public string AgentUrl { get; set; }
+		public string AgentUrlDomain { get; set; }
+		public string AgentOfficeAccountWebsiteUrl { get; set; }
+		public string AgentOfficeAccountWebsiteUrlDomain { get; set; }
 		public string AgentProfile { get; set; }
 		public string AgentTitle { get; set; }
 		public string AgentDestination { get; set; }
@@ -45,5 +48,15 @@ namespace Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES
 		public string TwitterUrl { get; set; }
 		public string LinkedInUrl { get; set; }
 		public string InstagramUrl { get; set; }
+
+		public string AgentAddress { get; set; }
+		public string AgentNameFirst { get; set; }
+		public string AgentNameLast { get; set; }
+		public string BrokerAddress2 { get; set; }
+		public string BrokerName { get; set; }
+		public string BrokerOfficeName { get; set; }
+		public string BrokerPhone { get; set; }
+		public string BrokerEmail { get; set; }
+		public string MobileAppCode { get; set; }
 	}
 }

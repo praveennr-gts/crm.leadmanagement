@@ -49,9 +49,15 @@ namespace Gabriels.CRM.ApplicationService.Models
 
 		public new string PhotosUrlEncoded { get; set; }
 
+		public new string Price { get; set; }
+
 		public string PrimaryAgentProfile { get; set; }
 
 		public string PrimaryContactTitle { get; set; }
+
+		public new string RealEstateTaxAnnual { get; set; }
+
+		public new string RealEstateTaxMonthly { get; set; }
 
 		public string Refreshments { get; set; }
 

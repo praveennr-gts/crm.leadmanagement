@@ -8,11 +8,25 @@ namespace Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing
 	{
 		public string Account { get; set; }
 
+		public string AccountEmailBCC { get; set; }
+
+		public string AccountEmailLeadType { get; set; }
+
 		public string AddrCity { get; set; }
 
 		public string AddrCountry { get; set; }
 
+		public string AddrCounty { get; set; }
+
+		public string AddrCountyPrimary { get; set; }
+
+		public string AddrCrossStreet { get; set; }
+
 		public string AddrDisplay { get; set; }
+
+		public string AddrNeighborhood { get; set; }
+
+		public string AddrNeighborhoodPrimary { get; set; }
 
 		public string AddrState { get; set; }
 
@@ -28,6 +42,10 @@ namespace Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing
 
 		public string AdvertiserName { get; set; }
 
+		public string AgentDirectoryAddress1s { get; set; }
+
+		public string AgentDirectoryAddress2s { get; set; }
+
 		public string AgentDirectoryEmail { get; set; }
 
 		public string AgentDirectoryEmails { get; set; }
@@ -36,6 +54,14 @@ namespace Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing
 
 		public string AgentDirectoryNames { get; set; }
 
+		public string AgentDirectoryPhonePrimaries { get; set; }
+
+		public string AgentDirectoryPhoneSecondaries { get; set; }
+
+		public string AgentDirectorySubDomains { get; set; }
+
+		public string AgentDirectoryTitles { get; set; }
+
 		public string BathsCombined { get; set; }
 
 		public string BathsFull { get; set; }
@@ -43,6 +69,14 @@ namespace Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing
 		public string BathsPartial { get; set; }
 
 		public string Bedroom { get; set; }
+
+		public string BrokerEmails { get; set; }
+
+		public string BrokerName { get; set; }
+
+		public string BrokerPhonePrimary { get; set; }
+
+		public string BrokerPhoneSecondary { get; set; }
 
 		public string BuiltYear { get; set; }
 
@@ -82,11 +116,19 @@ namespace Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing
 
 		public int DaysOnMarket { get; set; }
 
+		public string DecodeConstructionType { get; set; }
+
+		public string DecodeCoolingType { get; set; }
+
 		public string DecodeListingDescriptionType { get; set; }
 
 		public string DecodeMarketStatus { get; set; }
 
+		public string DecodeOptions { get; set; }
+
 		public string DecodeParking { get; set; }
+
+		public string DecodePopularFeature { get; set; }
 
 		public string DecodePropertyType { get; set; }
 
@@ -118,6 +160,8 @@ namespace Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing
 		public string Inclusions { get; set; }
 
 		public bool IsBrokerListing { get; set; }
+
+		public string LotAcreage { get; set; }
 
 		public string LotSizeDisplay { get; set; }
 
@@ -187,9 +231,13 @@ namespace Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing
 
 		public string RealEstateTaxAnnual { get; set; }
 
+		public string RealEstateTaxAnnualLocal { get; set; }
+
 		public double RealEstateTaxAnnualUnformatted { get; set; }
 
 		public string RealEstateTaxMonthly { get; set; }
+
+		public string RealEstateTaxMonthlyLocal { get; set; }
 
 		public double RealEstateTaxMonthlyUnformatted { get; set; }
 

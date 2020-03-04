@@ -544,77 +544,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 
 			searchDescriptor = searchDescriptor.Query(query => queryContainer);
 
-			if (fields == null)
-			{
-				searchDescriptor = searchDescriptor
-										.Source(s => s
-											.Includes(i => i
-												.Fields(
-													f => f.Account,
-
-													f => f.Addresses[0].City,
-													f => f.Addresses[0].Country,
-													f => f.Addresses[0].County,
-													f => f.Addresses[0].CountryISO3,
-													f => f.Addresses[0].Neighborhood,
-													f => f.Addresses[0].State,
-													f => f.Addresses[0].StateAbbreviation,
-													f => f.Addresses[0].Street,
-													f => f.Addresses[0].StreetDisplay,
-													f => f.Addresses[0].Subdivision,
-													f => f.Addresses[0].Zip,
-
-													f => f.Advertiser.Name,
-
-													f => f.Agents.Select(a => a.Id),
-													f => f.Agents.Select(a => a.Name),
-													f => f.Agents.Select(a => a.Contact.Email),
-
-													f => f.Broker.Id,
-
-													f => f.BuildingOrCommunity.UnitId,
-
-													f => f.Description.Details.Full,
-													f => f.Description.Details.Excerpt,
-													f => f.Description.Details.Alternative,
-
-													f => f.Features.Baths.Full,
-													f => f.Features.Baths.Partial,
-													f => f.Features.Bedrooms,
-													f => f.Features.BuiltYear,
-													f => f.Features.ParkingTypes,
-													f => f.Features.PropertyType,
-													f => f.Features.PopularFeatures,
-													f => f.Features.DescriptionTypes,
-
-													f => f._Id,
-													f => f.Location,
-
-													f => f.Media.Thumbnail,
-													f => f.Media.Photos,
-													f => f.Media.Floorplans,
-													f => f.Media.VideoTour,
-													f => f.Media.VirtualTour,
-
-													f => f.Meta.MarketStatus,
-													f => f.Meta.Type,
-													f => f.Meta.IdWeb,
-													f => f.Meta.IdMLS,
-													f => f.Meta.Website,
-													f => f.Meta.Date.Added,
-													f => f.Meta.Date.LastUpdated,
-
-													f => f.OpenHouses,
-
-													f => f.Price,
-
-													f => f.Size.Interior.Imperial,
-													f => f.Size.Lot.Imperial
-												)
-											)
-										);
-			}
-			else
+			if (fields != null && fields.Length > 0)
 			{
 				searchDescriptor = searchDescriptor.Source(s => s.Includes(i => i.Fields(fields)));
 			}

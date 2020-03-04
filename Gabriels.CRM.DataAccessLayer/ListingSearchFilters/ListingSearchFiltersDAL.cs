@@ -88,7 +88,7 @@ namespace Gabriels.CRM.DataAccessLayer.ListingSearchFilters
 			return filters;
 		}
 
-		public async Task<IEnumerable<decimal>> GetCountiesRegionIdsAsync(string accountHierarchy, int idWebsite, ListingsQueryType listingsQueryType)
+		public async Task<Dictionary<string, IEnumerable<KeyValuePair<string, string>>>> GetAreasFilterValuesAsync(string accountHierarchy, int idWebsite, ListingsQueryType listingsQueryType)
 		{
 			var queryContainer = new QueryContainer();
 
@@ -98,13 +98,23 @@ namespace Gabriels.CRM.DataAccessLayer.ListingSearchFilters
 			if (listingsQueryType == ListingsQueryType.UseAccountHierarchyAndIdClient || listingsQueryType == ListingsQueryType.UseIdClient)
 				queryContainer = queryContainer && _listingSearchFilterProvider.GetIdClientFilter(idWebsite);
 
+			queryContainer = queryContainer && new QueryContainerDescriptor<ListingESInfo>().Term(field => field.Addresses.Where(a => a.Primary), true);
+
 			var elasticClient = _elasticSearchClientProvider.GetClient(ElasticSearchType.Listings);
 			var searchDescriptor = new SearchDescriptor<ListingESInfo>().Query(query => queryContainer);
 
+			var aggregations = new AggregationContainerDescriptor<ListingESInfo>()
+				.Terms(nameof(queryContainer), parentAgg => parentAgg
+					.Field("addresses.regions.county.raw")
+					.Aggregations(a => new AggregationContainerDescriptor<ListingESInfo>()
+						.Terms("county", childAgg => childAgg
+							.Field("addresses.county.eng")
+							.Size(1)))
+					.Size(int.MaxValue));
+
 			searchDescriptor = searchDescriptor
-				.Source(s => s.Includes(i => i.Fields("addresses")))
-				.Aggregations(aggregation => aggregation.Terms(nameof(queryContainer),
-					selector => selector.Field("addresses.county.eng").Size(int.MaxValue)));
+				.Source(s => s.Includes(i => i.Field("_id")))
+				.Aggregations(a => aggregations);
 
 			var result = await elasticClient.SearchAsync<ListingESInfo>(search => searchDescriptor);
 
@@ -112,8 +122,16 @@ namespace Gabriels.CRM.DataAccessLayer.ListingSearchFilters
 			{
 				throw new CRMException(result.DebugInformation, result.OriginalException);
 			}
-			var r= result.Aggregations.Terms(nameof(queryContainer)).Buckets.Select(d => d.Key);
-			return new List<decimal>();
+
+			var counties = result.Aggregations.Terms(nameof(queryContainer)).Buckets.Select(bucket =>
+				new KeyValuePair<string, string>(bucket.Terms("county").Buckets.First().Key,
+					bucket.Key.Split('/').Last())).ToList();
+
+			return new Dictionary<string, IEnumerable<KeyValuePair<string, string>>>
+			{
+				{ "Areas", counties.Select(county => new KeyValuePair<string, string>(county.Key, $"{0}:{county.Value}|{county.Key}:{county.Value}")).OrderBy(c => c.Key) }
+			};
+
 		}
 
 		public string[] GetChannelDisplayValues(string listingType)

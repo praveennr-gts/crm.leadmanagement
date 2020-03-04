@@ -7,7 +7,6 @@ using Gabriels.CRM.ApplicationService.Models;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Listings;
 using Gabriels.CRM.BusinessLayer.Agents;
-using System.Text.RegularExpressions;
 using AutoMapper;
 using System.Web;
 using System.Web.Script.Serialization;
@@ -20,8 +19,6 @@ namespace Gabriels.CRM.ApplicationService.Controllers.Listings
 {
 	public class ListingController : ApiController
 	{
-		readonly Regex _regexIdAgent = new Regex(@"([0-9]+)-a-([0-9]+-.+)$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
-
 		private readonly IMapper _mapper;
 		private readonly IListingsBL _listingsBL;
 		private readonly IAgentsBL _agentsBL;
@@ -31,7 +28,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers.Listings
 			_listingsBL = listingsBL;
 			_agentsBL = agentsBL;
 
-			var listingProfile = new ListingsMapperProfile();
+			var listingProfile = new Models.ListingsMapperProfile();
 			var mapperConfiguration = new MapperConfiguration(cfg =>
 			{
 				cfg.AddProfile(listingProfile);
@@ -229,7 +226,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers.Listings
 				if (!string.IsNullOrEmpty(listing.IdAgents))
 				{
 					listingAgents = await _listingsBL.GetAgentContactInfoAsync(
-						listing.IdAgents.Split('^').Select(id => _regexIdAgent.Replace(id, "$2")).Distinct());
+						listing.IdAgents.Split('^').Distinct());
 				}
 
 				if (listingAgents.Any())
