@@ -42,18 +42,7 @@ BEGIN
 		,[Message] = REPLACE(b.[Message], '\n', '<br/>') + ISNULL('<br/>Request Appointment: ' + REPLACE(REPLACE(NULLIF(b.RequestDateTime, ''), '^', ', '), '|', ' - '), '')
 		,DateCreated = CONVERT(VARCHAR, b.DateCreated, 20)
 		,IdLogMPSEmail = ISNULL(b.IdLogMPSEmail, 0)
-		,SeoURL = CASE 
-			WHEN c.IdRecord LIKE '526-l%'
-				OR c.IdRecord LIKE '510-l%'
-				OR c.IdRecord LIKE '512-l%'
-				OR c.IdRecord LIKE '527-l%'
-				OR c.IdRecord LIKE '591-l%'
-				OR c.IdRecord LIKE '593-l%'
-				OR c.IdRecord LIKE '594-l%'
-				OR c.IdRecord LIKE '595-l%'
-				OR c.IdRecord LIKE '611-l%'
-				OR c.IdRecord LIKE '612-l%'
-				THEN 'http://www.elliman.com/' + dbo.udf_CRM_GetListing_IdMLS(c.IdRecord)
+		,SeoURL = CASE
 			WHEN ISNULL(b.ReferrerUrl, '') <> ''
 				THEN b.ReferrerUrl
 			WHEN c.IdRecord LIKE '%-%'
