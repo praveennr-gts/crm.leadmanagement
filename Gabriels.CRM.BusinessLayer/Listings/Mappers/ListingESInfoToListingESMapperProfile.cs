@@ -37,7 +37,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 					{
 						if (src.Addresses != null && src.Addresses.Length > 0)
 						{
-							var address = src.Addresses.First(a => a.Primary);
+							var address = src.Addresses.FirstOrDefault(a => a.Primary);
 							if (address != null && !string.IsNullOrEmpty(address.County.Value))
 								return address.County.Value;
 						}
@@ -59,7 +59,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 					{
 						if (src.Addresses != null && src.Addresses.Length > 0)
 						{
-							var address = src.Addresses.First(a => a.Primary);
+							var address = src.Addresses.FirstOrDefault(a => a.Primary);
 							if (address != null && !string.IsNullOrEmpty(address.Neighborhood.Value))
 								return address.Neighborhood.Value;
 						}
@@ -100,7 +100,9 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 					{
 						if (src.Agents != null && src.Agents.Length > 0)
 						{
-							return src.Agents.First(agent => agent.Address != null && !string.IsNullOrEmpty(agent.Address.Street)).Address.Street;
+							var agent = src.Agents.FirstOrDefault(a => a.Address != null && !string.IsNullOrEmpty(a.Address.Street));
+							if (agent != null)
+								return agent.Address.Street;
 						}
 						return string.Empty;
 					}))
@@ -109,8 +111,9 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 					{
 						if (src.Agents != null && src.Agents.Length > 0)
 						{
-							var address = src.Agents.First(agent => agent.Address != null).Address;
-							return string.Join(", ", address.City.Value, address.State.Value, address.Zip, address.Country.Value);
+							var agent = src.Agents.FirstOrDefault(a => a.Address != null);
+							if (agent != null)
+								return string.Join(", ", agent.Address.City.Value, agent.Address.State.Value, agent.Address.Zip, agent.Address.Country.Value);
 						}
 						return string.Empty;
 					}))
@@ -178,7 +181,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 						if (src.Broker != null && src.Broker.Contact != null && src.Broker.Contact.Phones.Length > 0)
 						{
 							return src.Broker.Contact.Phones
-								.First(b => !string.IsNullOrEmpty(b.Number) && b.Type.Equals("primary")).Number;
+								.FirstOrDefault(b => !string.IsNullOrEmpty(b.Number) && b.Type.Equals("primary")).Number;
 						}
 						return null;
 					}))
@@ -188,7 +191,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 						if (src.Broker != null && src.Broker.Contact != null && src.Broker.Contact.Phones.Length > 0)
 						{
 							return src.Broker.Contact.Phones
-								.First(b => !string.IsNullOrEmpty(b.Number) && b.Type.Equals("secondary")).Number;
+								.FirstOrDefault(b => !string.IsNullOrEmpty(b.Number) && b.Type.Equals("secondary")).Number;
 						}
 						return null;
 					}))
@@ -249,8 +252,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 						{
 							var phones = src.Agents
 								.Where(a => a.Contact != null && a.Contact.Phones != null && a.Contact.Phones.Length > 0)
-								.Select(ag => ag.Contact.Phones.First(pp => pp.Type.Equals(PhoneType.Primary)));
-							return string.Join("^", phones.Select(p => p.Number));
+								.Select(ag => ag.Contact.Phones.FirstOrDefault(pp => pp.Type.Equals(PhoneType.Primary)));
+							return string.Join("^", phones.Where(phone => phone != null && !string.IsNullOrEmpty(phone.Number)).Select(p => p.Number));
 						}
 						return null;
 					}))
@@ -261,8 +264,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 						{
 							var phones = src.Agents
 								.Where(a => a.Contact != null && a.Contact.Phones != null && a.Contact.Phones.Length > 0)
-								.Select(ag => ag.Contact.Phones.First(pp => pp.Type.Equals(PhoneType.Secondary)));
-							return string.Join("^", phones.Select(p => p.Number));
+								.Select(ag => ag.Contact.Phones.FirstOrDefault(pp => pp.Type.Equals(PhoneType.Secondary)));
+							return string.Join("^", phones.Where(phone => phone != null && !string.IsNullOrEmpty(phone.Number)).Select(p => p.Number));
 						}
 						return null;
 					}))
@@ -560,7 +563,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 						{
 							var agent = src.Agents.Where(a => !string.IsNullOrEmpty(a.Name));
 							if (agent.Any())
-								return agent.First().Name;
+								return agent.FirstOrDefault().Name;
 						}
 						return null;
 					}))
@@ -575,7 +578,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 								{
 									var agentWithPhone = agent.Contact.Phones.Where(p => p.Type == PhoneType.Primary && !string.IsNullOrEmpty(p.Number));
 									if (agentWithPhone.Any())
-										return agentWithPhone.First().Number;
+										return agentWithPhone.FirstOrDefault().Number;
 								}
 							}
 						}
@@ -588,7 +591,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 						{
 							var agent = src.Agents.Where(a => !string.IsNullOrEmpty(a.Photo));
 							if (agent.Any())
-								return agent.First().Photo;
+								return agent.FirstOrDefault().Photo;
 						}
 						return null;
 					}))
