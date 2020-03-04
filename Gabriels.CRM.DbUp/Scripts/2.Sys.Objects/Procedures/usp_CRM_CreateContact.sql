@@ -1,4 +1,3 @@
-
 SET ANSI_NULLS ON
 GO
 
@@ -512,33 +511,36 @@ BEGIN
 						,@IdContactRelationshipType INT
 						,@RelationBirthday DATE = NULL
 						,@RelationNotes VARCHAR(max) = NULL
+						,@RelationshipEmail VARCHAR(100)
 						,@RelationMin INT
 						,@RelationMax INT
 
-					SELECT @RelationMin = Min(idcontactfamilymember)
-						,@RelationMax = Max(idcontactfamilymember)
+					SELECT @RelationMin = Min(Idcontactfamilymember)
+						,@RelationMax = Max(IdContactFamilyMember)
 					FROM @ContactFamilyMembers
 
 					WHILE @RelationMin <= @RelationMax
 					BEGIN
 						SELECT @RelationshipFirstName = FirstName
 							,@RelationshipLastName = LastName
-							,@IdContactRelationshipType = idcontactrelationshiptype
+							,@IdContactRelationshipType = IdContactRelationshipType
 							,@RelationBirthday = birthday
 							,@RelationNotes = notes
+							,@RelationshipEmail = Email
 						FROM @ContactFamilyMembers
-						WHERE idcontactfamilymember = @RelationMin
+						WHERE IdContactFamilyMember = @RelationMin
 
-						EXEC [Usp_addcontactfamilymember] @IdContact = @IdContact
+						EXEC [usp_AddContactFamilyMember] @IdContact = @IdContact
 							,@FirstName = @RelationshipFirstName
 							,@LastName = @RelationshipLastName
 							,@IdContactRelationshipType = @IdContactRelationshipType
 							,@Birthday = @RelationBirthday
 							,@Notes = @RelationNotes
+							,@Email = @RelationshipEmail
 
-						SELECT @RelationMin = Min(idcontactfamilymember)
+						SELECT @RelationMin = Min(IdContactFamilyMember)
 						FROM @ContactFamilyMembers
-						WHERE idcontactfamilymember > @RelationMin
+						WHERE IdContactFamilyMember > @RelationMin
 					END
 
 					INSERT INTO contacttypes (
@@ -1206,7 +1208,6 @@ BEGIN
 END
 
 GO
-
 
 GRANT EXEC
 	ON [dbo].usp_CRM_CreateContact

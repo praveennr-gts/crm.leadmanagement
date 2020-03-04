@@ -1,33 +1,35 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Data;
-using System.Data.SqlClient;
-using System.Linq;
-using Gabriels.CRM.BusinessLayer.Entities.Enums;
-using Gabriels.CRM.BusinessLayer.TimeZone;
+﻿using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.ModuleContainer;
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Data.SqlClient;
+using System.Diagnostics.CodeAnalysis;
+using System.Linq;
 
+// ReSharper disable once CheckNamespace
 namespace Gabriels.CRM.LeadManagement
 {
+    [SuppressMessage("ReSharper", "CoVariantArrayConversion")]
     public static class CampaignController
     {
-		#region Authorization
+        #region Authorization
 
-	    public static IAuthorizationManager AuthorizationManager => Container.Resolve<IAuthorizationManager>();
+        public static IAuthorizationManager AuthorizationManager => Container.Resolve<IAuthorizationManager>();
 
-	    #endregion
+        #endregion
 
-        public static QueueDripEmailPending GetQueueDripEmailPending(int IdCampaign)
+        public static QueueDripEmailPending GetQueueDripEmailPending(int idCampaign)
         {
-			if (!AuthorizationManager.IsUserAuthorized(PermissionKey.ViewMassEmailDetails))
+            if (!AuthorizationManager.IsUserAuthorized(PermissionKey.ViewMassEmailDetails))
                 return null;
 
             IDataParameter[] parameters =
             {
-                new SqlParameter("@IdCampaign", IdCampaign)
+                new SqlParameter("@IdCampaign", idCampaign)
             };
 
             try
@@ -42,194 +44,204 @@ namespace Gabriels.CRM.LeadManagement
             catch (Exception ex)
             {
                 ExceptionLogger.LogException(
-                    new CRMException(string.Format("Retrieving GetQueueDrip IdDripEmail {0} Error", IdCampaign), ex));
+                    new CRMException($"Retrieving GetQueueDrip IdDripEmail {idCampaign} Error", ex));
             }
+
             return null;
         }
 
         #region UpdateDripEmail subject and body for peding campaigns
-        public static bool UpdateQueueDripEmail(int IdDripEmail,  string Subject, string Body)
+
+        public static bool UpdateQueueDripEmail(int idDripEmail, string subject, string body)
         {
-            SqlParameter[] parameters = new SqlParameter[]
-                                            {
-                                                new SqlParameter("@IdDripEmail", IdDripEmail),
-                                                //new SqlParameter("@AuthenticationToken",AuthenticationToken),
-                                                new SqlParameter("@Body",Body),
-                                                new SqlParameter("@Subject",Subject)
-                                            };
+            var parameters = new[]
+            {
+                new SqlParameter("@IdDripEmail", idDripEmail),
+                //new SqlParameter("@AuthenticationToken",AuthenticationToken),
+                new SqlParameter("@Body", body),
+                new SqlParameter("@Subject", subject)
+            };
 
             try
             {
-                int rowsAffected = 0;
+                int rowsAffected;
                 DbHelperSQL.RunProcedure("usp_CRM_UpdateQueueDripEmail", parameters, out rowsAffected);
-                return (rowsAffected > 0);
+                return rowsAffected > 0;
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("Update UpdateQueueDripEmail (body or subject) {0}", IdDripEmail), ex));
+                ExceptionLogger.LogException(
+                    new CRMException($"Update UpdateQueueDripEmail (body or subject) {idDripEmail}", ex));
             }
+
             return false;
-            
         }
+
         #endregion
 
         #region UpdateDripEmailStatus - approve/reject
-        public static bool UpdateDripEmailStatus(int IdDripEmail, int ProcessStatus)
+
+        public static bool UpdateDripEmailStatus(int idDripEmail, int processStatus)
         {
-            SqlParameter[] parameters = new SqlParameter[]
-                                            {
-                                                new SqlParameter("@IdDripEmail", IdDripEmail),
-                                                new SqlParameter("@ProcessStatus",ProcessStatus)
-                                            };
-           
+            SqlParameter[] parameters = new[]
+            {
+                new SqlParameter("@IdDripEmail", idDripEmail),
+                new SqlParameter("@ProcessStatus", processStatus)
+            };
+
             try
             {
-                int rowsAffected = 0;
+                int rowsAffected;
                 DbHelperSQL.RunProcedure("usp_Utility_UpdateDripEmailStatus", parameters, out rowsAffected);
-                return (rowsAffected > 0);
+                return rowsAffected > 0;
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("Update Drip Status (approve or reject) {0}", IdDripEmail), ex));
+                ExceptionLogger.LogException(
+                    new CRMException($"Update Drip Status (approve or reject) {idDripEmail}", ex));
             }
+
             return false;
-            
         }
+
         #endregion
 
         #region Update Campaign
-        
+
         /// <summary>
         /// Enables/Disables campaign 
         /// </summary>
-        /// <param name="IdCampaign"></param>
-        /// <param name="Type"></param>
-        /// <param name="Status"></param>
-        /// <param name="Reset"></param>
+        /// <param name="idCampaign"></param>
+        /// <param name="type"></param>
+        /// <param name="status"></param>
         /// <returns></returns>
-        public static bool UpdateCampaignStatus(int IdCampaign, CampaignType Type, bool Status)
+        public static bool UpdateCampaignStatus(int idCampaign, CampaignType type, bool status)
         {
-            char? active = Status? 'Y': 'N';
-            SqlParameter[] parameters = new SqlParameter[]
-                                            {
-                                                new SqlParameter("@IdCampaign", IdCampaign),
-                                                new SqlParameter("@Active", active)
-                                            };
-
+            var active = status ? 'Y' : 'N';
+            var parameters = new[]
+            {
+                new SqlParameter("@IdCampaign", idCampaign),
+                new SqlParameter("@Active", active)
+            };
 
             try
             {
-                int rowsAffected = 0;
+                int rowsAffected;
                 DbHelperSQL.RunProcedure("usp_CRM_UpdateCampaign", parameters, out rowsAffected);
-                return (rowsAffected > 0);
+                return rowsAffected > 0;
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("Update Campaign {0}", IdCampaign), ex));
+                ExceptionLogger.LogException(new CRMException($"Update Campaign {idCampaign}", ex));
             }
+
             return false;
-
         }
-
-
-       
 
         #endregion
 
-        
+
         #region Get Campaigns
+
         /// <summary>
-        /// Gets all campaigns by iduser or idaccount (for broker)
+        /// Gets all campaigns by idUser or idAccount (for broker)
         /// </summary>
-        /// <param name="IdAccount"></param>
-        /// <param name="IdAccountGroup"></param>
-        /// <param name="IdAgent"></param>
         /// <returns></returns>
-        /// 
         public static List<ListingSearchCampaign> GetListingSearches()
         {
             var currentUser = AuthenticationManager.CurrentUser;
 
-            List<ListingSearchCampaign> lstSearches = new List<ListingSearchCampaign>();
+            var lstSearches = new List<ListingSearchCampaign>();
 
-            SqlParameter[] parameters = new SqlParameter[]
-                                           {
-											   new SqlParameter("@IdAppUserContext", currentUser.CurrentContext.IdAppUserContext),
-											   new SqlParameter("@IdCampaignType", (int)CampaignType.ListingSearch)
-                                           };
+            var parameters = new[]
+            {
+                new SqlParameter("@IdAppUserContext", currentUser.CurrentContext.IdAppUserContext),
+                new SqlParameter("@IdCampaignType", (int) CampaignType.ListingSearch)
+            };
 
             try
             {
-                DataSet searches = DbHelperSQL.RunProcedure("usp_CRM_GetCampaigns", parameters, "Searches");
+                var searches = DbHelperSQL.RunProcedure("usp_CRM_GetCampaigns", parameters, "Searches");
                 if (searches != null)
                 {
-                    lstSearches.AddRange(from DataRow record in searches.Tables[0].Rows select new ListingSearchCampaign(record));
+                    lstSearches.AddRange(from DataRow record in searches.Tables[0].Rows
+                        select new ListingSearchCampaign(record));
                 }
 
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("Retrieving ListingSearches for {0} Error ", currentUser.CurrentContext.IdAppUserContext), ex));
+                ExceptionLogger.LogException(new CRMException(
+                    $"Retrieving ListingSearches for {currentUser.CurrentContext.IdAppUserContext} Error ", ex));
 
             }
 
             return lstSearches;
-            
+
         }
+
         /// <summary>
         /// Gets Mass Email Campaigns
         /// </summary>
-        /// <param name="IdAccountGroup"></param>
-        /// <param name="IdAccount"></param>
-        /// <param name="IdAgent"></param>
+        /// <param name="recordsFrom"></param>
+        /// <param name="recordsTo"></param>
+        /// <param name="showActive"></param>
+        /// <param name="searchTerm"></param>
+        /// <param name="orderBy"></param>
+        /// <param name="orderAscending"></param>
         /// <returns></returns>
-        /// 
-        public static List<MassEmailCampaign> GetMassEmailCampaign()
+        public static Tuple<List<MassEmailCampaign>, int> GetMassEmailCampaign(
+            int recordsFrom, int recordsTo, string showActive, string searchTerm, string orderBy, bool orderAscending)
         {
             var currentUser = AuthenticationManager.CurrentUser;
+            var emailCampaigns = new List<MassEmailCampaign>();
+            var parameters = new[]
+            {
+                new SqlParameter("@IdAppUserContext", currentUser.CurrentContext.IdAppUserContext),
+                new SqlParameter("@IdCampaignType", (int) CampaignType.MassEmail),
+                new SqlParameter("@RecordsFrom", recordsFrom),
+                new SqlParameter("@RecordsTo", recordsTo),
+                new SqlParameter("@ShowActive", showActive),
+                new SqlParameter("@SearchTerm", searchTerm),
+                new SqlParameter("@OrderBy", orderBy),
+                new SqlParameter("@OrderAscending", orderAscending)
+            };
 
-            List<MassEmailCampaign> lstMassCampaigns = new List<MassEmailCampaign>();
-            SqlParameter[] parameters = new SqlParameter[]
-                                            {
-                                                new SqlParameter("@IdAppUserContext", currentUser.CurrentContext.IdAppUserContext),
-                                                new SqlParameter("@IdCampaignType", (int)CampaignType.MassEmail)
-                                            };
             try
             {
-                DataSet masscampaigns = DbHelperSQL.RunProcedure("usp_CRM_GetCampaigns", parameters, "MassEmailCampaign");
-
-                if (masscampaigns != null)
+                var massCampaignsData = DbHelperSQL.RunProcedure(
+                    "usp_CRM_GetCampaigns", parameters, "MassEmailCampaign");
+                if (massCampaignsData != null)
                 {
-                    lstMassCampaigns.AddRange(from DataRow record in masscampaigns.Tables[0].Rows select new MassEmailCampaign(record));
+                    emailCampaigns.AddRange(from DataRow record in massCampaignsData.Tables[0].Rows
+                        select new MassEmailCampaign(record));
+                    var totalResults = Convert.ToInt32(massCampaignsData.Tables[1].Rows[0]["TotalResults"]);
+                    return new Tuple<List<MassEmailCampaign>, int>(emailCampaigns, totalResults);
                 }
-
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("CRM Getting MassEmailCampaign for {0} Error ", currentUser.CurrentContext.IdAppUserContext), ex));
-
+                ExceptionLogger.LogException(new CRMException(
+                    $"CRM Getting MassEmailCampaign for {currentUser.CurrentContext.IdAppUserContext} Error ", ex));
             }
-            return lstMassCampaigns;
+
+            return new Tuple<List<MassEmailCampaign>, int>(emailCampaigns, 0);
         }
 
-
         /// <summary>
-        /// Gets all campaigns by iduser or idaccount (for broker)
+        /// Gets all campaigns by idUser or idAccount (for broker)
         /// </summary>
-        /// <param name="IdAccount"></param>
-        /// <param name="IdAccountGroup"></param>
-        /// <param name="IdCampaignType"></param>
+        /// <param name="idCampaignType"></param>
         /// <returns></returns>
-               
-		public static List<DripMarketingWorkflow> GetDripMarketingWorkflows(int IdCampaignType)
-		{
-			var currentUser = AuthenticationManager.CurrentUser;
+        public static List<DripMarketingWorkflow> GetDripMarketingWorkflows(int idCampaignType)
+        {
+            var currentUser = AuthenticationManager.CurrentUser;
 
-			List<DripMarketingWorkflow> lstWorkflows = new List<DripMarketingWorkflow>();
-			SqlParameter[] parameters = new SqlParameter[]
+			var lstWorkflows = new List<DripMarketingWorkflow>();
+			var parameters = new[]
 			{
 				new SqlParameter("@IdAppUserContext", currentUser.CurrentContext.IdAppUserContext),
-				new SqlParameter("@IdCampaignType", IdCampaignType),
+				new SqlParameter("@IdCampaignType", idCampaignType),
 				new SqlParameter("@IdAgent", currentUser.IdAgent),
 			};
 
@@ -248,23 +260,23 @@ namespace Gabriels.CRM.LeadManagement
 
 			return lstWorkflows;
 		}
-        public static DripMarketingWorkflow GetDripMarketingWorkflowById(int IdDripMarketingWorkflow)
+        public static DripMarketingWorkflow GetDripMarketingWorkflowById(int idDripMarketingWorkflow)
         {
             var currentUser = AuthenticationManager.CurrentUser;
-            string AuthenticationToken = currentUser.Token;
+            var authenticationToken = currentUser.Token;
 
-            SqlParameter[] parameters = new SqlParameter[]
-                                           {
-                                               new SqlParameter("@IdDripMarketingWorkflow", IdDripMarketingWorkflow),
-                                               new SqlParameter("@AuthenticationToken", AuthenticationToken)
-                                           };
+            var parameters = new[]
+            {
+                new SqlParameter("@IdDripMarketingWorkflow", idDripMarketingWorkflow),
+                new SqlParameter("@AuthenticationToken", authenticationToken)
+            };
 
             try
             {
-                DataSet workflow = DbHelperSQL.RunProcedure("usp_CRM_GetDripMarketingWorkflowById", parameters, "Workflow");
+                var workflow = DbHelperSQL.RunProcedure("usp_CRM_GetDripMarketingWorkflowById", parameters, "Workflow");
                 if (workflow != null)
                 {
-                    DataRow record = workflow.Tables[0].Rows[0];
+                    var record = workflow.Tables[0].Rows[0];
                     return new DripMarketingWorkflow(record);
 
                 }
@@ -272,39 +284,41 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("Retrieving Workflow for {0}; IdDripMarketingWorkflow {1} Error ", AuthenticationToken, IdDripMarketingWorkflow), ex));
+                ExceptionLogger.LogException(new CRMException(
+                    $"Retrieving Workflow for {authenticationToken}; IdDripMarketingWorkflow {idDripMarketingWorkflow} Error ",
+                    ex));
 
             }
+
             return null;
 
         }
+
         public static List<DripMarketingCampaign> GetDripMarketingCampaigns()
         {
             var currentUser = AuthenticationManager.CurrentUser;
 
-            List<DripMarketingCampaign> lstCampaigns = new List<DripMarketingCampaign>();
-            SqlParameter[] parameters = new SqlParameter[]
-                                           {
-											   new SqlParameter("@IdAppUserContext", currentUser.CurrentContext.IdAppUserContext),
-											   new SqlParameter("@IdCampaignType", (int)CampaignType.DripMarketing )
-                                           };
+            var lstCampaigns = new List<DripMarketingCampaign>();
+            var parameters = new[]
+            {
+                new SqlParameter("@IdAppUserContext", currentUser.CurrentContext.IdAppUserContext),
+                new SqlParameter("@IdCampaignType", (int) CampaignType.DripMarketing)
+            };
 
             try
             {
-                string parametersValues = String.Join(",", parameters.Select(P => String.Format("{0}='{1}'", P.ParameterName, (P.Value != null) ? P.Value.ToString() : null)).ToArray());
-           
-                DataSet drips = DbHelperSQL.RunProcedure("usp_CRM_GetCampaigns", parameters, "DripMarketing");
+                var drips = DbHelperSQL.RunProcedure("usp_CRM_GetCampaigns", parameters, "DripMarketing");
                 if (drips != null)
                 {
-                    int count = drips.Tables[0].Rows.Count;
-                    lstCampaigns.AddRange(from DataRow record in drips.Tables[0].Rows select new DripMarketingCampaign(record));
+                    lstCampaigns.AddRange(from DataRow record in drips.Tables[0].Rows
+                        select new DripMarketingCampaign(record));
                 }
-
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("Retrieving Drip Marketing workflows for {0} Error ", currentUser.CurrentContext.IdAppUserContext), ex));
-
+                ExceptionLogger.LogException(new CRMException(
+                    $"Retrieving Drip Marketing workflows for {currentUser.CurrentContext.IdAppUserContext} Error ",
+                    ex));
             }
 
             return lstCampaigns;
@@ -313,502 +327,501 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Get GetDripMarketingCampaigns By IdLead / By IdListing
-        public static List<DripMarketingCampaign> GetDripMarketingCampaignsByIdLead(int IdLead)
+
+        public static List<DripMarketingCampaign> GetDripMarketingCampaignsByIdLead(int idLead)
         {
-
             var currentUser = AuthenticationManager.CurrentUser;
-            string AuthenticationToken = currentUser.Token;
+            var authenticationToken = currentUser.Token;
 
-            List<DripMarketingCampaign> lstCampaigns = new List<DripMarketingCampaign>();
-            SqlParameter[] parameters = new SqlParameter[]
-                                           {
-                                               new SqlParameter("@IdLead", IdLead),
-                                               new SqlParameter("@IdCampaignType", (int)CampaignType.DripMarketing),
-                                               new SqlParameter("@AuthenticationToken", AuthenticationToken)
-                                           };
+            var lstCampaigns = new List<DripMarketingCampaign>();
+            var parameters = new[]
+            {
+                new SqlParameter("@IdLead", idLead),
+                new SqlParameter("@IdCampaignType", (int) CampaignType.DripMarketing),
+                new SqlParameter("@AuthenticationToken", authenticationToken)
+            };
 
             try
             {
-                DataSet leadCampaigns = DbHelperSQL.RunProcedure("usp_CRM_GetCampaignByIdLead", parameters, "LeadCampaigns");
+                DataSet leadCampaigns =
+                    DbHelperSQL.RunProcedure("usp_CRM_GetCampaignByIdLead", parameters, "LeadCampaigns");
                 if (leadCampaigns != null)
                 {
-                    lstCampaigns.AddRange(from DataRow record in leadCampaigns.Tables[0].Rows select new DripMarketingCampaign(record));
+                    lstCampaigns.AddRange(from DataRow record in leadCampaigns.Tables[0].Rows
+                        select new DripMarketingCampaign(record));
                 }
 
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("Retrieving Lead Campaigns for {0} Error ", IdLead), ex));
+                ExceptionLogger.LogException(new CRMException($"Retrieving Lead Campaigns for {idLead} Error ", ex));
 
             }
 
             return lstCampaigns;
         }
-        public static List<DripMarketingCampaign> GetDripMarketingCampaignsByIdListing(string IdListing)
+
+        public static List<DripMarketingCampaign> GetDripMarketingCampaignsByIdListing(string idListing)
         {
             var currentUser = AuthenticationManager.CurrentUser;
-            string AuthenticationToken = currentUser.Token;
+            string authenticationToken = currentUser.Token;
             List<DripMarketingCampaign> lstCampaigns = new List<DripMarketingCampaign>();
-            SqlParameter[] parameters = new SqlParameter[]
-                                           {
-                                               new SqlParameter("@IdListing", IdListing),
-                                               new SqlParameter("@AuthenticationToken", AuthenticationToken)
-                                           };
+            SqlParameter[] parameters = new[]
+            {
+                new SqlParameter("@IdListing", idListing),
+                new SqlParameter("@AuthenticationToken", authenticationToken)
+            };
 
             try
             {
-                DataSet leadCampaigns = DbHelperSQL.RunProcedure("usp_CRM_GetCampaignsByIdListing", parameters, "ListingCampaigns");
+                DataSet leadCampaigns =
+                    DbHelperSQL.RunProcedure("usp_CRM_GetCampaignsByIdListing", parameters, "ListingCampaigns");
                 if (leadCampaigns != null)
                 {
-                    lstCampaigns.AddRange(from DataRow record in leadCampaigns.Tables[0].Rows select new DripMarketingCampaign(record));
+                    lstCampaigns.AddRange(from DataRow record in leadCampaigns.Tables[0].Rows
+                        select new DripMarketingCampaign(record));
                 }
 
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("Retrieving Listing Campaigns for {0} Error ", IdListing), ex));
+                ExceptionLogger.LogException(new CRMException($"Retrieving Listing Campaigns for {idListing} Error ",
+                    ex));
 
             }
 
             return lstCampaigns;
         }
+
         #endregion
 
         #region Get Campaign / CampaignEmails By Id Campaign
-        public static ListingSearchCampaign GetListingSearchById(int Id)
+
+        public static ListingSearchCampaign GetListingSearchById(int id)
         {
 
             var currentUser = AuthenticationManager.CurrentUser;
-            string AuthenticationToken = currentUser.Token;
-            
-            SqlParameter[] parameters = new SqlParameter[]
-                                           {
-                                               new SqlParameter("@IdCampaign", Id),
-                                               new SqlParameter("@AuthenticationToken", AuthenticationToken)
-                                           };
+            var authenticationToken = currentUser.Token;
+
+            var parameters = new[]
+            {
+                new SqlParameter("@IdCampaign", id),
+                new SqlParameter("@AuthenticationToken", authenticationToken)
+            };
 
             try
             {
-                DataSet result = DbHelperSQL.RunProcedure("usp_CRM_GetCampaignById", parameters, "campaign");
+                var result = DbHelperSQL.RunProcedure("usp_CRM_GetCampaignById", parameters, "campaign");
                 if (result != null)
                 {
-                    ListingSearchCampaign campaign = new ListingSearchCampaign(result.Tables[0].Rows[0]);
+                    var campaign = new ListingSearchCampaign(result.Tables[0].Rows[0]);
                     return campaign;
                 }
                 else
                 {
                     return null;
                 }
-
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 return null;
             }
-
-            return null;
-
         }
-        public static DataRowCollection GetCampaignEmails(int ID)
+
+        public static DataRowCollection GetCampaignEmails(int id)
         {
-            SqlParameter[] parameters = new SqlParameter[]
-                                           {
-                                               new SqlParameter("@IdCampaign", ID)
-                                           };
+            var parameters = new[]
+            {
+                new SqlParameter("@IdCampaign", id)
+            };
 
             try
             {
-                DataSet emails = DbHelperSQL.RunProcedure("usp_CRM_GetCampaignEmails", parameters, "Emails");
+                var emails = DbHelperSQL.RunProcedure("usp_CRM_GetCampaignEmails", parameters, "Emails");
                 if (emails != null)
                 {
                     return emails.Tables[0].Rows;
                 }
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-
-                ExceptionLogger.LogException(new CRMException(String.Format("Retrieving Emails for Campaign id {0} Error ", ID , ex)));
-
+                ExceptionLogger.LogException(new CRMException($"Retrieving Emails for Campaign id {id} Error "));
             }
 
             return null;
         }
-        public static DataRowCollection GetCampaignEmailImpressions(int ID)
+
+        public static DataRowCollection GetCampaignEmailImpressions(int id)
         {
-            SqlParameter[] parameters = new SqlParameter[]
-                                           {
-                                               new SqlParameter("@IdCampaign", ID)
-                                           };
+            var parameters = new[]
+            {
+                new SqlParameter("@IdCampaign", id)
+            };
 
             try
             {
-                DataSet emails = DbHelperSQL.RunProcedure("usp_CRM_GetCampaignEmailImpressions", parameters, "Emails");
+                var emails = DbHelperSQL.RunProcedure("usp_CRM_GetCampaignEmailImpressions", parameters, "Emails");
                 if (emails != null)
                 {
                     return emails.Tables[0].Rows;
                 }
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-
-                ExceptionLogger.LogException(new CRMException(String.Format("Retrieving listing impressions for Campaign id {0} Error ", ID, ex)));
-
+                ExceptionLogger.LogException(new CRMException(
+                    $"Retrieving listing impressions for Campaign id {id} Error "));
             }
 
             return null;
         }
+
         #endregion
 
 
 
         #region Add Campaign
+
         /// <summary>
-        /// AddLeadCampaign - adds campgaign AKA listing search alert 
+        /// AddLeadCampaign - adds campaign AKA listing search alert 
         /// </summary>
-        /// <param name="IdAccount"></param>
-        /// <param name="IdAccountGroup"></param>
-        /// <param name="IdLead"></param>
-        /// <param name="CreatedBy"></param>
-        /// <param name="Name"></param>
-        /// <param name="Frequency"></param>
-        /// <param name="SerializedSearchParameters"></param>
+        /// <param name="idAppUser"></param>
+        /// <param name="idAccountGroup"></param>
+        /// <param name="idLead"></param>
+        /// <param name="createdBy"></param>
+        /// <param name="name"></param>
+        /// <param name="frequency"></param>
+        /// <param name="serializedSearchParameters"></param>
+        /// <param name="active"></param>
         /// <returns></returns>
-        public static int AddLeadCampaign(  int IdAppUser,
-                                            int IdAccountGroup,
-                                            string CreatedBy,
-                                            string Name, 
-                                            int IdLead,                                            
-                                            int Frequency, 
-                                            string SerializedSearchParameters,
-                                            bool? Active 
-                                            )
+        public static int AddLeadCampaign(int idAppUser,
+            int idAccountGroup,
+            string createdBy,
+            string name,
+            int idLead,
+            int frequency,
+            string serializedSearchParameters,
+            bool? active
+        )
         {
-                      
-           
-            List<SqlParameter> parameters = new List<SqlParameter>
-                                            {
-                                                new SqlParameter("@IdAppUser", IdAppUser),
-                                                new SqlParameter("@Name", Name),
-                                                new SqlParameter("@IdLead", IdLead),                                                                                        
-                                                new SqlParameter("@SerializedSearchParameters", SerializedSearchParameters),
-                                                new SqlParameter("@IdAccountGroup", IdAccountGroup),
-                                                new SqlParameter("@CreatedBy", CreatedBy ),
-                                                new SqlParameter("@Active", Active ),
-                                            };
-            SqlParameter p = new SqlParameter("@Frequency", SqlDbType.Int);
-            p.Value = Frequency;
+            var parameters = new List<SqlParameter>
+            {
+                new SqlParameter("@IdAppUser", idAppUser),
+                new SqlParameter("@Name", name),
+                new SqlParameter("@IdLead", idLead),
+                new SqlParameter("@SerializedSearchParameters", serializedSearchParameters),
+                new SqlParameter("@IdAccountGroup", idAccountGroup),
+                new SqlParameter("@CreatedBy", createdBy),
+                new SqlParameter("@Active", active),
+            };
+            var p = new SqlParameter("@Frequency", SqlDbType.Int)
+            {
+                Value = frequency
+            };
             parameters.Add(p);
 
             try
             {
-                string strSqlProcedureLog = "usp_CRM_CreateCampaign_ListingSearch  " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+                var strSqlProcedureLog = "usp_CRM_CreateCampaign_ListingSearch  " +
+                                         string.Join(" ,", parameters.Select(sqlParameter =>
+                                                 $" {sqlParameter.ParameterName}='{Convert.ToString(sqlParameter.Value)}' ")
+                                             .ToArray());
                 ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
 
-                DataSet campaign = DbHelperSQL.RunProcedure("usp_CRM_CreateCampaign_ListingSearch", parameters.ToArray(), "campaign", BaseConfiguration.CRMListingAlertConnectionString);
+                var campaign = DbHelperSQL.RunProcedure("usp_CRM_CreateCampaign_ListingSearch",
+                    parameters.ToArray(), "campaign", BaseConfiguration.CRMListingAlertConnectionString);
 
-                if (campaign != null && campaign.Tables.Count > 0 && campaign.Tables[0].Rows.Count>0)
+                if (campaign != null && campaign.Tables.Count > 0 && campaign.Tables[0].Rows.Count > 0)
                 {
                     return Convert.ToInt32(campaign.Tables[0].Rows[0]["IdCampaign"]);
                 }
-                
+
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("AddLeadCompaign Lead {0}-{1}", IdAppUser, SerializedSearchParameters), ex));
+                ExceptionLogger.LogException(new CRMException(
+                    $"AddLeadCompaign Lead {idAppUser}-{serializedSearchParameters}", ex));
             }
+
             return 0;
         }
+
         #endregion
 
 
         #region DeleteListingSearchCampaign
-        public static bool DeleteListingSearchCampaign(
-                int IdAppUser,               
-                int IdCampaign,              
-                string IdAgent
-            )
 
+        public static bool DeleteListingSearchCampaign(int idAppUser, int idCampaign, string idAgent)
         {
+            var parameters = new List<SqlParameter>
+            {
+                new SqlParameter("@IdCampaign", idCampaign),
+                new SqlParameter("@IdAppUser", idAppUser),
+                new SqlParameter("@IdAgent", idAgent)
+            };
 
-            List<SqlParameter> parameters = new List<SqlParameter>
-                                                {
-                                                    new SqlParameter("@IdCampaign", IdCampaign),
-                                                    new SqlParameter("@IdAppUser", IdAppUser),                                                   
-                                                    new SqlParameter("@IdAgent", IdAgent)                                                    
-                                                };
-
-            string strSqlProcedureLog = "usp_CRM_DeleteCampaign_ListingSearch  " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+            var strSqlProcedureLog = "usp_CRM_DeleteCampaign_ListingSearch  " +
+                                     string.Join(" ,", parameters.Select(sqlParameter =>
+                                             $" {sqlParameter.ParameterName}='{Convert.ToString(sqlParameter.Value)}' ")
+                                         .ToArray());
             ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
 
             try
             {
-                int rowsAffected = 0;
-                DbHelperSQL.RunProcedure("usp_CRM_DeleteCampaign_ListingSearch", parameters.ToArray(), out rowsAffected, BaseConfiguration.CRMListingAlertConnectionString);
-                return true;  //(rowsAffected > 0);
+                int rowsAffected;
+                DbHelperSQL.RunProcedure("usp_CRM_DeleteCampaign_ListingSearch",
+                    parameters.ToArray(), out rowsAffected, BaseConfiguration.CRMListingAlertConnectionString);
+                return true; //(rowsAffected > 0);
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("Delete Campaign {0}", IdCampaign), ex));
+                ExceptionLogger.LogException(new CRMException($"Delete Campaign {idCampaign}", ex));
             }
-            return false;
 
+            return false;
         }
+
         #endregion
+
         #region Update Listing Search Campaign
 
-        public static bool UpdateListingSearchCampaign(
-                int IdAppUser,
-                int IdAccountGroup,
-                int IdCampaign,
-                string SerializedSearchParameters,
-                string IdAgent,
-                string Name,
-                int? Frequency,
-                bool? Active,
-                bool? Reset
-            )
-
+        public static bool UpdateListingSearchCampaign(int idAppUser, int idAccountGroup, int idCampaign,
+            string serializedSearchParameters, string idAgent, string name, int? frequency, bool? active, bool? reset)
         {
-
-            List<SqlParameter> parameters = new List<SqlParameter>
-                                                {
-                                                    new SqlParameter("@IdCampaign", IdCampaign),
-                                                    new SqlParameter("@IdAppUser", IdAppUser),
-                                                    new SqlParameter("@IdAccountGroup", IdAccountGroup ),
-                                                    new SqlParameter("@SerializedSearchParameters", SerializedSearchParameters),
-                                                    new SqlParameter("@IdAgent", IdAgent),
-                                                    new SqlParameter("@Name", Name),
-                                                    new SqlParameter("@Active", Active),
-                                                    new SqlParameter("@Reset", Reset)
-                                                };
-            if (Frequency != null)
+            var parameters = new List<SqlParameter>
             {
-                SqlParameter p = new SqlParameter("@Frequency", SqlDbType.Int);
-                p.Value = Frequency;
-                parameters.Add(p);
+                new SqlParameter("@IdCampaign", idCampaign),
+                new SqlParameter("@IdAppUser", idAppUser),
+                new SqlParameter("@IdAccountGroup", idAccountGroup),
+                new SqlParameter("@SerializedSearchParameters", serializedSearchParameters),
+                new SqlParameter("@IdAgent", idAgent),
+                new SqlParameter("@Name", name),
+                new SqlParameter("@Active", active),
+                new SqlParameter("@Reset", reset)
+            };
+
+            if (frequency != null)
+            {
+                var frequencyParameter = new SqlParameter("@Frequency", SqlDbType.Int) {Value = frequency};
+                parameters.Add(frequencyParameter);
             }
 
             try
             {
-                int rowsAffected = 0;
-                DbHelperSQL.RunProcedure("usp_CRM_UpdateCampaign_ListingSearch", parameters.ToArray(), out rowsAffected, BaseConfiguration.CRMListingAlertConnectionString);
-                return true;  //(rowsAffected > 0);
+                int rowsAffected;
+                DbHelperSQL.RunProcedure("usp_CRM_UpdateCampaign_ListingSearch", parameters.ToArray(), out rowsAffected,
+                    BaseConfiguration.CRMListingAlertConnectionString);
+                return true; //rowsAffected > 0;
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("Update Campaign {0}", IdCampaign), ex));
+                ExceptionLogger.LogException(new CRMException($"Update Campaign {idCampaign}", ex));
             }
+
             return false;
-
-
         }
+
         #endregion
 
         #region UpdateCampaign
-        public static bool UpdateDripMarketingCampaign(int IdDripEmail, 
-            string Subject, 
-            string Body, 
-            string ProcessStatus)
+
+        public static bool UpdateDripMarketingCampaign(int idDripEmail, string subject, string body,
+            string processStatus)
         {
             try
             {
-                int rowsAffected = 0;
-                SqlParameter[]  parameters = new SqlParameter[]
-                                                    {
-                                                        new SqlParameter("@IdDripEmail", IdDripEmail),
-                                                        new SqlParameter("@Subject", Subject),
-                                                        new SqlParameter("@Body", Body),
-                                                        new SqlParameter("@ProcessStatus", ProcessStatus)
-                                                    };
-
+                int rowsAffected;
+                var parameters = new[]
+                {
+                    new SqlParameter("@IdDripEmail", idDripEmail),
+                    new SqlParameter("@Subject", subject),
+                    new SqlParameter("@Body", body),
+                    new SqlParameter("@ProcessStatus", processStatus)
+                };
                 DbHelperSQL.RunProcedure("usp_CRM_UpdateDripEmail", parameters, out rowsAffected);
-                return (rowsAffected > 0);
+                return rowsAffected > 0;
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("UpdateDripMarketingCampaign Lead {0}", IdDripEmail), ex));
+                ExceptionLogger.LogException(new CRMException($"UpdateDripMarketingCampaign Lead {idDripEmail}", ex));
             }
+
             return false;
         }
-        public static bool AddDripMarketingCampaign(int IdContact, 
-            int IdDripMarketingWorkflow,             
-            string StartDate, 
-            string IdListing, 
-            int IdCampaignType)
+
+        public static bool AddDripMarketingCampaign(int idContact,int idDripMarketingWorkflow,string startDate,string idListing,int idCampaignType)
         {
             try
             {
                 var currentUser = AuthenticationManager.CurrentUser;
 
-                int IdAccount = currentUser.IdAccount;
-                int IdAccountGroup = currentUser.IdAccountGroup;
-                string IdAgent = currentUser.IdAgent;
-                int IdAppUser = currentUser.IdAppUser;
-                string CreatedBy = currentUser.IdUser;
-                int rowsAffected = 0;
+                var idAccount = currentUser.IdAccount;
+                var idAccountGroup = currentUser.IdAccountGroup;
+                var idAgent = currentUser.IdAgent;
+                var idAppUser = currentUser.IdAppUser;
+                var createdBy = currentUser.IdUser;
+                int rowsAffected;
 
-				var timezoneBL = Container.Resolve<ITimeZoneBL>();
-                SqlParameter[] parameters = new SqlParameter[]
-                                            {
-                                                new SqlParameter("@IdAppUser", IdAppUser),
-                                                new SqlParameter("@IdContact", IdContact),
-                                                new SqlParameter("@IdDripMarketingWorkflow", IdDripMarketingWorkflow),
-                                                new SqlParameter("@CreatedBy ", CreatedBy),
-                                                new SqlParameter("@StartDate", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(StartDate), currentUser.UTCOffsetMinutes)),
-                                                new SqlParameter("@IdListing", IdListing),
-                                                new SqlParameter("@IdAccount", IdAccount),
-                                                new SqlParameter("@IdAccountGroup", IdAccountGroup),
-                                                new SqlParameter("@IdAgent", String.IsNullOrEmpty(IdAgent)? "":IdAgent),
-                                                new SqlParameter("@IdCampaignType", IdCampaignType)
-                                            };
-            
+                var timezoneBL = Container.Resolve<ITimeZoneBL>();
+                SqlParameter[] parameters = new[]
+                {
+                    new SqlParameter("@IdAppUser", idAppUser),
+                    new SqlParameter("@IdContact", idContact),
+                    new SqlParameter("@IdDripMarketingWorkflow", idDripMarketingWorkflow),
+                    new SqlParameter("@CreatedBy ", createdBy),
+                    new SqlParameter("@StartDate",
+                        timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(startDate),
+                            currentUser.UTCOffsetMinutes)),
+                    new SqlParameter("@IdListing", idListing),
+                    new SqlParameter("@IdAccount", idAccount),
+                    new SqlParameter("@IdAccountGroup", idAccountGroup),
+                    new SqlParameter("@IdAgent", string.IsNullOrEmpty(idAgent) ? "" : idAgent),
+                    new SqlParameter("@IdCampaignType", idCampaignType)
+                };
+
                 DbHelperSQL.RunProcedure("usp_CRM_CreateCampaign_DripMarketing", parameters, out rowsAffected);
-                return (rowsAffected > 0);
+                return rowsAffected > 0;
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("AddDripMarketingCompaign Lead {0}-{1}", IdContact, IdDripMarketingWorkflow), ex));
+                ExceptionLogger.LogException(new CRMException(
+                    $"AddDripMarketingCompaign Lead {idContact}-{idDripMarketingWorkflow}", ex));
             }
+
             return false;
         }
 
         #endregion
 
         #region Mass Email Campaign
-        public static List<CampaignStats> GetMassEmailUserStatusDetail(int IdCampaign)
+
+        //TODO: this is not used anymore. might consider deleting it.
+        public static List<CampaignStats> GetMassEmailUserStatusDetail(int idCampaign)
         {
             var currentUser = AuthenticationManager.CurrentUser;
-            string AuthenticationToken = currentUser.Token;
-            List<CampaignStats> userGroups = new List<CampaignStats>();
-            SqlParameter[] parameters = new SqlParameter[]
-                                            {
-                                                new SqlParameter("@IdCampaign", IdCampaign ),
-                                                new SqlParameter("@AuthenticationToken", AuthenticationToken)
-                                            };
+            var authenticationToken = currentUser.Token;
+            var userGroups = new List<CampaignStats>();
+            var parameters = new[]
+            {
+                new SqlParameter("@IdCampaign", idCampaign),
+                new SqlParameter("@AuthenticationToken", authenticationToken)
+            };
             try
             {
-                DataSet users = DbHelperSQL.RunProcedure("usp_CRM_GetCampaignById", parameters, "stats");
-
+                var users = DbHelperSQL.RunProcedure("usp_CRM_GetCampaignById", parameters, "stats");
                 if (users != null)
                 {
                     userGroups.AddRange(from DataRow record in users.Tables[0].Rows select new CampaignStats(record));
                 }
-
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("CRM Getting MassEmailCampaign Status Details for {0} Error ", IdCampaign), ex));
+                ExceptionLogger.LogException(new CRMException(
+                    $"CRM Getting MassEmailCampaign Status Details for {idCampaign} Error ", ex));
             }
 
             return userGroups;
         }
-        public static int AddMassEmailCampaign(string CampaignName,int IdEmailTemplate,string PreviewEmailHTML, string PreviewEmailSubject, bool postToYapmo= false)
-        {
 
+        public static int AddMassEmailCampaign(string campaignName, int idEmailTemplate, string previewEmailHtml,
+            string previewEmailSubject, bool postToYapmo = false)
+        {
             var currentUser = AuthenticationManager.CurrentUser;
 
-            int IdAccount = currentUser.IdAccount;
-            int IdAccountGroup = currentUser.IdAccountGroup;
-            string IdUser = currentUser.IdUser;
-            int IdAppUser = currentUser.IdAppUser;
+            var idAccountGroup = currentUser.IdAccountGroup;
+            var idUser = currentUser.IdUser;
+            var idAppUser = currentUser.IdAppUser;
 
-	        int IdWebsite = currentUser.Website.IdWebsite;
-
-            List<SqlParameter> parameters = new List<SqlParameter>
-                                            {
-                                                new SqlParameter("@Name", CampaignName ),
-                                                new SqlParameter("@CreatedBy", IdUser ),
-                                                new SqlParameter("@PreviewEmailHTML", PreviewEmailHTML ),
-                                                new SqlParameter("@IdAccountGroup", IdAccountGroup ),
-                                                new SqlParameter("@PreviewEmailSubject", PreviewEmailSubject ),
-                                                new SqlParameter("@IdAppUser", IdAppUser ),
-												new SqlParameter("@PostToYapmo", postToYapmo ? 1 : 0 )
-                                            };
-            if (IdEmailTemplate > 0)
+            var parameters = new List<SqlParameter>
             {
-                parameters.Add(new SqlParameter("@IdEmailTemplate", IdEmailTemplate));
-            } 
+                new SqlParameter("@Name", campaignName),
+                new SqlParameter("@CreatedBy", idUser),
+                new SqlParameter("@PreviewEmailHTML", previewEmailHtml),
+                new SqlParameter("@IdAccountGroup", idAccountGroup),
+                new SqlParameter("@PreviewEmailSubject", previewEmailSubject),
+                new SqlParameter("@IdAppUser", idAppUser),
+                new SqlParameter("@PostToYapmo", postToYapmo ? 1 : 0)
+            };
+            if (idEmailTemplate > 0)
+            {
+                parameters.Add(new SqlParameter("@IdEmailTemplate", idEmailTemplate));
+            }
+
             try
             {
-                string parametersValues = String.Join(",", parameters.Select(P => String.Format("{0}='{1}'", P.ParameterName, (P.Value != null) ? P.Value.ToString() : null)).ToArray());
-                DataSet newCampaign = DbHelperSQL.RunProcedure("usp_CRM_CreateCampaign_MassEmail", parameters.ToArray(), "MassEmailCampaign");
+                var newCampaign = DbHelperSQL.RunProcedure("usp_CRM_CreateCampaign_MassEmail", parameters.ToArray(),
+                    "MassEmailCampaign");
                 if (newCampaign != null)
                 {
-                    DataRow row = newCampaign.Tables[0].Rows[0];
+                    var row = newCampaign.Tables[0].Rows[0];
                     return Convert.ToInt32(row["IdCampaign"]);
                 }
-
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("CRM Adding MassEmailCampaign by {0} Error ", IdUser), ex));
+                ExceptionLogger.LogException(new CRMException($"CRM Adding MassEmailCampaign by {idUser} Error ", ex));
 
             }
+
             return 0;
         }
-        
+
         #endregion
 
         #region workflowtasks
 
-      
 
-        
+
+
         #endregion
 
-        public static CampaignReciepientGroups GetMassEmailReciepientGroups(int IdCampaign)
+        public static CampaignReciepientGroups GetMassEmailRecipientGroups(int idCampaign)
         {
-            
-            SqlParameter[] parameters = new SqlParameter[]
-                                            {
-                                                new SqlParameter("@IdCampaign", IdCampaign )
-                                            };
+            var parameters = new[]
+            {
+                new SqlParameter("@IdCampaign", idCampaign)
+            };
+
             try
             {
-                DataSet groups = DbHelperSQL.RunProcedure("usp_CRM_GetCampaignMassEmailById", parameters, "groups");
-
+                var groups = DbHelperSQL.RunProcedure("usp_CRM_GetCampaignMassEmailById", parameters, "groups");
                 if (groups != null && groups.Tables.Count > 0)
                 {
                     return new CampaignReciepientGroups(groups.Tables[0].Rows[0]);
                 }
-
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("CRM Getting MassEmailCampaign Reciepient Groups Details for {0} Error ", IdCampaign), ex));
+                ExceptionLogger.LogException(new CRMException(
+                    $"CRM Getting MassEmailCampaign Reciepient Groups Details for {idCampaign} Error ", ex));
             }
 
-            return new CampaignReciepientGroups(); 
+            return new CampaignReciepientGroups();
         }
-        public static int CreateDripMarketingWorkflow(string Name, 
-            string Description, 
-            int? IdDripMarketingWorkflowCopySource, 
-            int IdCampaignType = 50,
-            string FixedDate = "N")
-        {
 
+        public static int CreateDripMarketingWorkflow(string name, string description,
+            int? idDripMarketingWorkflowCopySource, int idCampaignType = 50, string fixedDate = "N")
+        {
             var currentUser = AuthenticationManager.CurrentUser;
 
-            int IdAccount = currentUser.IdAccount;
-            int IdAccountGroup = currentUser.IdAccountGroup;
-            string IdAgent = currentUser.IdAgent;
+            var idAccount = currentUser.IdAccount;
+            var idAccountGroup = currentUser.IdAccountGroup;
+            var idAgent = currentUser.IdAgent;
 
-            SqlParameter[] parameters = new SqlParameter[]
-                                            {
-                                                new SqlParameter("@Name",Name),
-                                                new SqlParameter("@Description", Description),
-                                                new SqlParameter("@IdDripMarketingWorkflowCopySource", IdDripMarketingWorkflowCopySource ),
-                                                new SqlParameter("@IdAccount", IdAccount),
-                                                new SqlParameter("@IdAccountGroup", IdAccountGroup),
-                                                new SqlParameter("@IdAgent", IdAgent),
-                                                new SqlParameter("@IdCampaignType", IdCampaignType),
-                                                new SqlParameter("@FixedDate", FixedDate)
-                                            };
+            var parameters = new[]
+            {
+                new SqlParameter("@Name", name),
+                new SqlParameter("@Description", description),
+                new SqlParameter("@IdDripMarketingWorkflowCopySource", idDripMarketingWorkflowCopySource),
+                new SqlParameter("@IdAccount", idAccount),
+                new SqlParameter("@IdAccountGroup", idAccountGroup),
+                new SqlParameter("@IdAgent", idAgent),
+                new SqlParameter("@IdCampaignType", idCampaignType),
+                new SqlParameter("@FixedDate", fixedDate)
+            };
 
-            string parametersValues = String.Join(",", parameters.Select(P => String.Format("{0}='{1}',", P.ParameterName, (P.Value != null) ? P.Value.ToString() : "null")).ToArray());
             try
             {
-                DataSet workflow = DbHelperSQL.RunProcedure("usp_CRM_CreateDripMarketingWorkflow", parameters, "workflow");
+                var workflow = DbHelperSQL.RunProcedure("usp_CRM_CreateDripMarketingWorkflow", parameters, "workflow");
                 if (workflow != null && workflow.Tables.Count > 0 && workflow.Tables[0].Rows.Count > 0)
                 {
                     return Convert.ToInt32(workflow.Tables[0].Rows[0]["IdDripMarketingWorkflow"]);
@@ -816,221 +829,243 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("Create new workflow {0}-{1}-{2}", Name, IdAccount, !String.IsNullOrEmpty(IdAgent)? IdAgent:"Admin"), ex));
+                ExceptionLogger.LogException(new CRMException(
+                    $"Create new workflow {name}-{idAccount}-{(!string.IsNullOrEmpty(idAgent) ? idAgent : "Admin")}",
+                    ex));
             }
+
             return 0;
         }
+
         public static int CreateDripMarketingWorkflowTask(
-            int IdDripMarketingWorkflow, 
-            int TaskType, 
-            int DelayUnit,
-            int DelayValue,
-            string ScheduledDate,
-            string Description,
-            string EmailSubject,
-            string EmailBody,
-            string CalendarEventTitle,
-            string CalendarEventDescription)
+            int idDripMarketingWorkflow,
+            int taskType,
+            int delayUnit,
+            int delayValue,
+            string scheduledDate,
+            string description,
+            string emailSubject,
+            string emailBody,
+            string calendarEventTitle,
+            string calendarEventDescription)
         {
             var currentUser = AuthenticationManager.CurrentUser;
-            string AuthenticationToken = currentUser.Token;
-            List<SqlParameter> parameters = new List<SqlParameter>
-                                            {
-                                                new SqlParameter("@AuthenticationToken",AuthenticationToken),
-                                                new SqlParameter("@IdDripMarketingWorkflow", IdDripMarketingWorkflow ),
-                                                new SqlParameter("@TaskType", TaskType ),                                                
-                                                new SqlParameter("@Description", Description ),
-                                                new SqlParameter("@Email_Subject", EmailSubject),
-                                                new SqlParameter("@Email_Body", EmailBody),
-                                                new SqlParameter("@CalendarEvent_Title", CalendarEventTitle), 
-                                                new SqlParameter("@CalendarEvent_Description", CalendarEventDescription), 
-
-                                            };
-
-            if (DelayUnit > 0 && DelayValue > 0)
+            var authenticationToken = currentUser.Token;
+            var parameters = new List<SqlParameter>
             {
-                parameters.Add(new SqlParameter("@DelayUnit", DelayUnit));
-                parameters.Add(new SqlParameter("@DelayValue", DelayValue));
+                new SqlParameter("@AuthenticationToken", authenticationToken),
+                new SqlParameter("@IdDripMarketingWorkflow", idDripMarketingWorkflow),
+                new SqlParameter("@TaskType", taskType),
+                new SqlParameter("@Description", description),
+                new SqlParameter("@Email_Subject", emailSubject),
+                new SqlParameter("@Email_Body", emailBody),
+                new SqlParameter("@CalendarEvent_Title", calendarEventTitle),
+                new SqlParameter("@CalendarEvent_Description", calendarEventDescription),
+            };
+
+            if (delayUnit > 0 && delayValue > 0)
+            {
+                parameters.Add(new SqlParameter("@DelayUnit", delayUnit));
+                parameters.Add(new SqlParameter("@DelayValue", delayValue));
             }
-            if (!String.IsNullOrEmpty(ScheduledDate))
+
+            if (!string.IsNullOrEmpty(scheduledDate))
             {
-				var timezoneBL = Container.Resolve<ITimeZoneBL>();
-                parameters.Add(new SqlParameter("@ScheduledDate", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(ScheduledDate), currentUser.UTCOffsetMinutes)));
-            }           
+                var timezoneBL = Container.Resolve<ITimeZoneBL>();
+                parameters.Add(new SqlParameter("@ScheduledDate",
+                    timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(scheduledDate),
+                        currentUser.UTCOffsetMinutes)));
+            }
 
             try
             {
-                DataSet workflowtask = DbHelperSQL.RunProcedure("usp_CRM_CreateDripMarketingWorkflowTask", parameters.ToArray(), "workflowtask");
-                if (workflowtask != null && workflowtask.Tables.Count > 0 && workflowtask.Tables[0].Rows.Count > 0)
+                var workflowTask = DbHelperSQL.RunProcedure("usp_CRM_CreateDripMarketingWorkflowTask",
+                    parameters.ToArray(), "workflowtask");
+                if (workflowTask != null && workflowTask.Tables.Count > 0 && workflowTask.Tables[0].Rows.Count > 0)
                 {
-                    return Convert.ToInt32(workflowtask.Tables[0].Rows[0]["IdDripMarketingWorkflowTask"]);
+                    return Convert.ToInt32(workflowTask.Tables[0].Rows[0]["IdDripMarketingWorkflowTask"]);
                 }
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("Create new workflow task user[{0}]- workflow[{1}]", AuthenticationToken, IdDripMarketingWorkflow), ex));
+                ExceptionLogger.LogException(new CRMException(
+                    $"Create new workflow task user[{authenticationToken}]- workflow[{idDripMarketingWorkflow}]", ex));
             }
+
             return 0;
         }
-        public static bool UpdateDripMarketingWorkflowTask(           
-           int IdDripMarketingWorkflow,
-           int IdDripMarketingWorkflowTask,
-           int TaskType,
-           int DelayUnit,
-           int DelayValue,
-           string ScheduledDate,
-           string Description,
-           string EmailSubject,
-           string EmailBody,
-           string CalendarEventTitle,
-           string CalendarEventDescription)
+
+        public static bool UpdateDripMarketingWorkflowTask(
+            int idDripMarketingWorkflow,
+            int idDripMarketingWorkflowTask,
+            int taskType,
+            int delayUnit,
+            int delayValue,
+            string scheduledDate,
+            string description,
+            string emailSubject,
+            string emailBody,
+            string calendarEventTitle,
+            string calendarEventDescription)
         {
             var currentUser = AuthenticationManager.CurrentUser;
-            string AuthenticationToken = currentUser.Token;
+            var authenticationToken = currentUser.Token;
 
-            List<SqlParameter> parameters = new List<SqlParameter>
-                                            {
-                                                new SqlParameter("@AuthenticationToken",AuthenticationToken),
-                                                new SqlParameter("@IdDripMarketingWorkflow", IdDripMarketingWorkflow ),
-                                                new SqlParameter("@IdDripMarketingWorkflowTask", IdDripMarketingWorkflowTask ),
-                                                new SqlParameter("@TaskType", TaskType ),
-                                                new SqlParameter("@Description", Description ),
-                                                new SqlParameter("@Email_Subject", EmailSubject),
-                                                new SqlParameter("@Email_Body", EmailBody),
-                                                new SqlParameter("@CalendarEvent_Title", CalendarEventTitle), 
-                                                new SqlParameter("@CalendarEvent_Description", CalendarEventDescription), 
-                                            };
+            var parameters = new List<SqlParameter>
+            {
+                new SqlParameter("@AuthenticationToken", authenticationToken),
+                new SqlParameter("@IdDripMarketingWorkflow", idDripMarketingWorkflow),
+                new SqlParameter("@IdDripMarketingWorkflowTask", idDripMarketingWorkflowTask),
+                new SqlParameter("@TaskType", taskType),
+                new SqlParameter("@Description", description),
+                new SqlParameter("@Email_Subject", emailSubject),
+                new SqlParameter("@Email_Body", emailBody),
+                new SqlParameter("@CalendarEvent_Title", calendarEventTitle),
+                new SqlParameter("@CalendarEvent_Description", calendarEventDescription),
+            };
 
-            if (DelayUnit > 0 && DelayValue > 0)
+            if (delayUnit > 0 && delayValue > 0)
             {
-                parameters.Add(new SqlParameter("@DelayUnit", DelayUnit));
-                parameters.Add(new SqlParameter("@DelayValue", DelayValue));
+                parameters.Add(new SqlParameter("@DelayUnit", delayUnit));
+                parameters.Add(new SqlParameter("@DelayValue", delayValue));
             }
-            if (!String.IsNullOrEmpty(ScheduledDate))
+
+            if (!string.IsNullOrEmpty(scheduledDate))
             {
-				var timezoneBL = Container.Resolve<ITimeZoneBL>();
-				parameters.Add(new SqlParameter("@ScheduledDate", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(ScheduledDate), currentUser.UTCOffsetMinutes)));
+                var timezoneBL = Container.Resolve<ITimeZoneBL>();
+                parameters.Add(new SqlParameter("@ScheduledDate",
+                    timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(scheduledDate),
+                        currentUser.UTCOffsetMinutes)));
             }
+
             try
             {
                 int recordsAffected;
-                DbHelperSQL.RunProcedure("usp_CRM_UpdateDripMarketingWorkflowTask", parameters.ToArray(), out recordsAffected);
+                DbHelperSQL.RunProcedure("usp_CRM_UpdateDripMarketingWorkflowTask", parameters.ToArray(),
+                    out recordsAffected);
                 return recordsAffected > 0;
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("Create new workflow task user[{0}]- workflow[{1}]", AuthenticationToken, IdDripMarketingWorkflow), ex));
+                ExceptionLogger.LogException(new CRMException(
+                    $"Create new workflow task user[{authenticationToken}]- workflow[{idDripMarketingWorkflow}]", ex));
             }
+
             return false;
         }
 
-        public static List<WorkflowTask> GetDripMarketingWorkflowTasks(int IdDripMarketingWorkflow)
+        public static List<WorkflowTask> GetDripMarketingWorkflowTasks(int idDripMarketingWorkflow)
         {
-            List<WorkflowTask> tasks = new List<WorkflowTask>();
-            SqlParameter[] parameters = new SqlParameter[]
-                                            {
-                                               
-                                                new SqlParameter("@IdDripMarketingWorkflow", IdDripMarketingWorkflow)
-                                            };
+            var tasks = new List<WorkflowTask>();
+            var parameters = new[]
+            {
+                new SqlParameter("@IdDripMarketingWorkflow", idDripMarketingWorkflow)
+            };
             try
             {
-                DataSet workflowtasks = DbHelperSQL.RunProcedure("usp_CRM_GetDripMarketingWorkflowTasks", parameters, "tasks");
-
-                if (workflowtasks != null)
+                var workflowTasks =
+                    DbHelperSQL.RunProcedure("usp_CRM_GetDripMarketingWorkflowTasks", parameters, "tasks");
+                if (workflowTasks != null)
                 {
-                   tasks.AddRange(from DataRow record in workflowtasks.Tables[0].Rows select new WorkflowTask(record));
+                    tasks.AddRange(from DataRow record in workflowTasks.Tables[0].Rows select new WorkflowTask(record));
                 }
-
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("CRM Getting GetDripMarketingWorkflowTasks  Details for {0} Error ", IdDripMarketingWorkflow), ex));
+                ExceptionLogger.LogException(new CRMException(
+                    $"CRM Getting GetDripMarketingWorkflowTasks  Details for {idDripMarketingWorkflow} Error ", ex));
             }
 
             return tasks;
         }
-        public static bool RemoveWorkflowTask(int IdDripMarketingWorkflowTask, int IdDripMarketingWorkflow)
+
+        public static bool RemoveWorkflowTask(int idDripMarketingWorkflowTask, int idDripMarketingWorkflow)
         {
             var currentUser = AuthenticationManager.CurrentUser;
-            string AuthenticationToken = currentUser.Token;
-            SqlParameter[] parameters = new SqlParameter[]
-                                            {
-                                                new SqlParameter("@AuthenticationToken", AuthenticationToken),
-                                                new SqlParameter("@IdDripMarketingWorkflow", IdDripMarketingWorkflow),
-                                                new SqlParameter("@IdDripMarketingWorkflowTask", IdDripMarketingWorkflowTask)
-                                            };
+            var authenticationToken = currentUser.Token;
+            var parameters = new[]
+            {
+                new SqlParameter("@AuthenticationToken", authenticationToken),
+                new SqlParameter("@IdDripMarketingWorkflow", idDripMarketingWorkflow),
+                new SqlParameter("@IdDripMarketingWorkflowTask", idDripMarketingWorkflowTask)
+            };
             try
             {
-                int rowsAffected = 0;
+                int rowsAffected;
                 DbHelperSQL.RunProcedure("usp_CRM_DeleteDripMarketingWorkflowTask", parameters, out rowsAffected);
-                return (rowsAffected > 0);
+                return rowsAffected > 0;
 
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("CampaignController DeleteTask  Error - IdDripMarketingWorkflowTask [{0}-{1}-{2}]", IdDripMarketingWorkflowTask, IdDripMarketingWorkflow, AuthenticationToken), ex));
+                ExceptionLogger.LogException(new CRMException(
+                    $"CampaignController DeleteTask  Error - IdDripMarketingWorkflowTask [{idDripMarketingWorkflowTask}-{idDripMarketingWorkflow}-{authenticationToken}]",
+                    ex));
 
             }
+
             return false;
         }
-        public static bool RemoveWorkflow(int IdDripMarketingWorkflow)
+
+        public static bool RemoveWorkflow(int idDripMarketingWorkflow)
         {
 
             var currentUser = AuthenticationManager.CurrentUser;
-            string AuthenticationToken = currentUser.Token;
-            SqlParameter[] parameters = new SqlParameter[]
-                                            {
-                                                new SqlParameter("@AuthenticationToken", AuthenticationToken),
-                                                new SqlParameter("@IdDripMarketingWorkflow", IdDripMarketingWorkflow)
-                                                
-                                            };
+            var authenticationToken = currentUser.Token;
+            var parameters = new[]
+            {
+                new SqlParameter("@AuthenticationToken", authenticationToken),
+                new SqlParameter("@IdDripMarketingWorkflow", idDripMarketingWorkflow)
+
+            };
             try
             {
-                int rowsAffected = 0;
+                int rowsAffected;
                 DbHelperSQL.RunProcedure("usp_CRM_DeleteDripMarketingWorkflow", parameters, out rowsAffected);
-                return (rowsAffected > 0);
+                return rowsAffected > 0;
 
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("CampaignController RemoveWorkflow  Error - IdDripMarketingWorkflow [{0}-{1}]",  IdDripMarketingWorkflow, AuthenticationToken), ex));
+                ExceptionLogger.LogException(new CRMException(
+                    $"CampaignController RemoveWorkflow  Error - IdDripMarketingWorkflow [{idDripMarketingWorkflow}-{authenticationToken}]",
+                    ex));
 
             }
+
             return false;
         }
 
-        public static bool UpdateDripMarketingWorkflow(int IdDripMarketingWorkflow, 
-            string Name, 
-            string Description,           
-            char FixedDate = 'N')
+        public static bool UpdateDripMarketingWorkflow(int idDripMarketingWorkflow, string name, string description,
+            char fixedDate = 'N')
         {
             var currentUser = AuthenticationManager.CurrentUser;
-            string AuthenticationToken = currentUser.Token;
+            var authenticationToken = currentUser.Token;
 
+            var parameters = new[]
+            {
+                new SqlParameter("@IdDripMarketingWorkflow", idDripMarketingWorkflow),
+                new SqlParameter("@Name", name),
+                new SqlParameter("@Description", description),
+                new SqlParameter("@AuthenticationToken", authenticationToken),
+                new SqlParameter("@FixedDate", fixedDate)
+            };
 
-            SqlParameter[] parameters = new SqlParameter[]
-                                             {
-                                               new SqlParameter("@IdDripMarketingWorkflow", IdDripMarketingWorkflow),
-                                               new SqlParameter("@Name", Name),
-                                               new SqlParameter("@Description", Description)  ,
-                                               new SqlParameter("@AuthenticationToken", AuthenticationToken),
-                                               new SqlParameter("@FixedDate", FixedDate)
-                                             };
             try
             {
-                int rowsAffected = 0;
+                int rowsAffected;
                 DbHelperSQL.RunProcedure("usp_CRM_UpdateDripMarketingWorkflow", parameters, out rowsAffected);
-                return (rowsAffected > 0);
-
+                return rowsAffected > 0;
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("CampaignController usp_CRM_UpdateDripMarketingWorkflow  Error - IdDripMarketingWorkflow [{0}-{1}]", IdDripMarketingWorkflow, AuthenticationToken), ex));
+                ExceptionLogger.LogException(new CRMException(
+                    $"CampaignController usp_CRM_UpdateDripMarketingWorkflow  Error - IdDripMarketingWorkflow [{idDripMarketingWorkflow}-{authenticationToken}]",
+                    ex));
 
             }
+
             return false;
         }
     }
-
-    
 }

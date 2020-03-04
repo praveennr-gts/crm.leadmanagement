@@ -6,8 +6,6 @@ using System.Threading.Tasks;
 
 namespace Gabriels.CRM.BusinessLayer.Help
 {
-	[Intercept(InterceptorService.Caching)]
-
 	public interface IConfluenceHelpBL
 	{
 		Task<IEnumerable<Tuple<string, string>>> GetAllTooltipsAsync(string pageTitle);

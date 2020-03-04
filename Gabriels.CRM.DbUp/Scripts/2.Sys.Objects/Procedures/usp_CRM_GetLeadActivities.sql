@@ -53,7 +53,7 @@ BEGIN
 			ELSE ap.FirstName + ' ' + ap.LastName
 			END
 		,HasEmailPreviewData = CASE 
-			WHEN a.IdCampaignEmail IS NOT NULL
+			WHEN a.IdCampaignEmail IS NOT NULL AND a.ActivityType <> 1160
 				THEN 1
 			ELSE 0
 			END

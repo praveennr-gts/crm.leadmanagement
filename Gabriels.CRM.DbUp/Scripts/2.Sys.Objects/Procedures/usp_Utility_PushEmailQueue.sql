@@ -31,7 +31,6 @@ CREATE PROCEDURE [dbo].[usp_Utility_PushEmailQueue] @IdContact INT
 	,@AccountName VARCHAR(500) = NULL
 	,@IdWebsite INT = NULL
 	,@PublicAccessToken VARCHAR(500) = NULL
-	,@AccountHierarchy NVARCHAR(400)
 AS
 BEGIN
 	-- SET NOCOUNT ON added to prevent extra result sets from
@@ -67,6 +66,7 @@ BEGIN
 		,@PoweredByText VARCHAR(MAX)
 		,@RomanYear VARCHAR(100)
 		,@Year VARCHAR(4)
+		,@AccountHierarchy NVARCHAR(400)
 
 	SET @RomanYear = (
 			SELECT dbo.fnConvertIntToRoman(YEAR(GETDATE()))
