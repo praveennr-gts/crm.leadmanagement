@@ -7,7 +7,7 @@ using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.BusinessLayer.Contacts;
 using Gabriels.CRM.BusinessLayer.DXServiceProxy;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
-using Gabriels.CRM.BusinessLayer.ListingSearchFilters;
+using Gabriels.CRM.BusinessLayer.ListingSearch;
 using Gabriels.CRM.BusinessLayer.PropertyWebsite;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;

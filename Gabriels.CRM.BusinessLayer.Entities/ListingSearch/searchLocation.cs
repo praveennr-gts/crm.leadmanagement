@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Runtime.Serialization;
 
-namespace Gabriels.CRM.BusinessLayer.Entities.ListingSearchFilters
+namespace Gabriels.CRM.BusinessLayer.Entities.ListingSearch
 {
     /// <remarks/>   
     [Serializable]

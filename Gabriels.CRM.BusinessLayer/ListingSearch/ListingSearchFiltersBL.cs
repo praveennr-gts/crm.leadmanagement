@@ -5,11 +5,11 @@ using System.Linq;
 using System.Runtime.Serialization;
 using System.Xml;
 using Gabriels.CRM.BusinessLayer.Base;
-using Gabriels.CRM.BusinessLayer.Entities.ListingSearchFilters;
+using Gabriels.CRM.BusinessLayer.Entities.ListingSearch;
 using Gabriels.CRM.Common.Logging;
 using Newtonsoft.Json;
 
-namespace Gabriels.CRM.BusinessLayer.ListingSearchFilters
+namespace Gabriels.CRM.BusinessLayer.ListingSearch
 {
 	public class ListingSearchFiltersBL : BaseBL, IListingSearchFilters
 	{
@@ -19,7 +19,7 @@ namespace Gabriels.CRM.BusinessLayer.ListingSearchFilters
 			string xmlResult = "";
 			try
 			{
-				Entities.ListingSearchFilters.ListingSearchFilters result = new Entities.ListingSearchFilters.ListingSearchFilters();
+				Entities.ListingSearch.ListingSearchFilters result = new Entities.ListingSearch.ListingSearchFilters();
 				Dictionary<string, object> filters = JsonConvert.DeserializeObject<Dictionary<string, object>>(jsonFilters);
 				List<location> tempLocations = new List<location>();
 				string tempKeyword = "";
@@ -239,7 +239,7 @@ namespace Gabriels.CRM.BusinessLayer.ListingSearchFilters
 					using (var writer = new XmlTextWriter(output) { Formatting = System.Xml.Formatting.Indented })
 					{
 						List<Type> types = new List<Type> { typeof(searchLocation), typeof(nameIdField), typeof(nameValueField) };
-						var dataContractSerializer = new DataContractSerializer(typeof(Entities.ListingSearchFilters.ListingSearchFilters), "searchParameters", "", new List<Type> { typeof(searchLocation), typeof(nameIdField), typeof(nameValueField) }, int.MaxValue, true, false, null);
+						var dataContractSerializer = new DataContractSerializer(typeof(Entities.ListingSearch.ListingSearchFilters), "searchParameters", "", new List<Type> { typeof(searchLocation), typeof(nameIdField), typeof(nameValueField) }, int.MaxValue, true, false, null);
 						dataContractSerializer.WriteObject(writer, result);
 						exception = "";
 						xmlResult = output.GetStringBuilder().ToString();
@@ -263,7 +263,7 @@ namespace Gabriels.CRM.BusinessLayer.ListingSearchFilters
 			Dictionary<string, object> tempJson = new Dictionary<string, object>();
 			try
 			{
-				DataContractSerializer serializer = new DataContractSerializer(typeof(Entities.ListingSearchFilters.ListingSearchFilters));
+				DataContractSerializer serializer = new DataContractSerializer(typeof(Entities.ListingSearch.ListingSearchFilters));
 				using (Stream stream = new MemoryStream())
 				{
 
@@ -271,8 +271,8 @@ namespace Gabriels.CRM.BusinessLayer.ListingSearchFilters
 					stream.Write(data, 0, data.Length);
 					stream.Position = 0;
 
-					var dataContractSerializer = new DataContractSerializer(typeof(Entities.ListingSearchFilters.ListingSearchFilters), "searchParameters", "", new List<Type> { typeof(Entities.ListingSearchFilters.ListingSearchFilters), typeof(searchLocation), typeof(nameIdField), typeof(nameValueField) }, int.MaxValue, true, false, null);
-					Entities.ListingSearchFilters.ListingSearchFilters searchFilters = (Entities.ListingSearchFilters.ListingSearchFilters)dataContractSerializer.ReadObject(stream);
+					var dataContractSerializer = new DataContractSerializer(typeof(Entities.ListingSearch.ListingSearchFilters), "searchParameters", "", new List<Type> { typeof(Entities.ListingSearch.ListingSearchFilters), typeof(searchLocation), typeof(nameIdField), typeof(nameValueField) }, int.MaxValue, true, false, null);
+					Entities.ListingSearch.ListingSearchFilters searchFilters = (Entities.ListingSearch.ListingSearchFilters)dataContractSerializer.ReadObject(stream);
 
 					if (searchFilters.locations != null && searchFilters.locations.Count > 0)
 					{

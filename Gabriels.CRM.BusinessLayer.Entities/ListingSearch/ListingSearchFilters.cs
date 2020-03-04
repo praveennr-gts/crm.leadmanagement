@@ -4,7 +4,7 @@ using System.Collections.Specialized;
 using System.Runtime.Serialization;
 
 
-namespace Gabriels.CRM.BusinessLayer.Entities.ListingSearchFilters
+namespace Gabriels.CRM.BusinessLayer.Entities.ListingSearch
 {
 	[Serializable]
 	[DataContract(Namespace = "")]

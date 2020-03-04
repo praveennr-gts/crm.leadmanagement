@@ -1,4 +1,5 @@
-﻿using Gabriels.CRM.BusinessLayer.TimeZone;
+﻿using Gabriels.CRM.BusinessLayer.Entities.Common;
+using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadCore.Utilities;
@@ -438,12 +439,13 @@ namespace Gabriels.CRM.LeadManagement
             }
         }
 
-        public static DataRowCollection GetCampaignEmails(int id)
+        public static DataRowCollection GetCampaignEmails(int idCampaign, int idContact)
         {
             var parameters = new[]
             {
-                new SqlParameter("@IdCampaign", id)
-            };
+                new SqlParameter("@IdCampaign", idCampaign),
+				new SqlParameter("@IdContact", idContact)
+			};
 
             try
             {
@@ -455,18 +457,19 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception)
             {
-                ExceptionLogger.LogException(new CRMException($"Retrieving Emails for Campaign id {id} Error "));
+                ExceptionLogger.LogException(new CRMException($"Retrieving Emails for Campaign id {idCampaign} - idContact {idContact} Error "));
             }
 
             return null;
         }
 
-        public static DataRowCollection GetCampaignEmailImpressions(int id)
+        public static DataRowCollection GetCampaignEmailImpressions(int idCampaign, int idContact)
         {
             var parameters = new[]
             {
-                new SqlParameter("@IdCampaign", id)
-            };
+                new SqlParameter("@IdCampaign", idCampaign),
+				new SqlParameter("@IdContact", idContact)
+			};
 
             try
             {
@@ -479,7 +482,7 @@ namespace Gabriels.CRM.LeadManagement
             catch (Exception)
             {
                 ExceptionLogger.LogException(new CRMException(
-                    $"Retrieving listing impressions for Campaign id {id} Error "));
+                    $"Retrieving listing impressions for Campaign id {idCampaign} - idContact {idContact} Error "));
             }
 
             return null;
@@ -496,7 +499,7 @@ namespace Gabriels.CRM.LeadManagement
         /// </summary>
         /// <param name="idAppUser"></param>
         /// <param name="idAccountGroup"></param>
-        /// <param name="idLead"></param>
+        /// <param name="idLeads"></param>
         /// <param name="createdBy"></param>
         /// <param name="name"></param>
         /// <param name="frequency"></param>
@@ -507,20 +510,25 @@ namespace Gabriels.CRM.LeadManagement
             int idAccountGroup,
             string createdBy,
             string name,
-            int idLead,
+            List<IntValue> idContacts,
             int frequency,
+			int idTemplate, 
+			int alertType,
             string serializedSearchParameters,
             bool? active
         )
         {
-            var parameters = new List<SqlParameter>
+			
+
+			var parameters = new List<SqlParameter>
             {
                 new SqlParameter("@IdAppUser", idAppUser),
                 new SqlParameter("@Name", name),
-                new SqlParameter("@IdLead", idLead),
                 new SqlParameter("@SerializedSearchParameters", serializedSearchParameters),
                 new SqlParameter("@IdAccountGroup", idAccountGroup),
-                new SqlParameter("@CreatedBy", createdBy),
+				new SqlParameter("@IdTemplate", idTemplate),
+				new SqlParameter("@AlertType", alertType),
+				new SqlParameter("@CreatedBy", createdBy),
                 new SqlParameter("@Active", active),
             };
             var p = new SqlParameter("@Frequency", SqlDbType.Int)
@@ -529,14 +537,15 @@ namespace Gabriels.CRM.LeadManagement
             };
             parameters.Add(p);
 
-            try
+			if (idContacts != null && idContacts.Count > 0)
+			{
+				var dtIdContacts = LeadManagementHelper.ConvertToDataTable(idContacts);
+				var leadsParameter = new SqlParameter("@idContact", dtIdContacts) { SqlDbType = SqlDbType.Structured };
+				parameters.Add(leadsParameter);
+			}
+			try
             {
-                var strSqlProcedureLog = "usp_CRM_CreateCampaign_ListingSearch  " +
-                                         string.Join(" ,", parameters.Select(sqlParameter =>
-                                                 $" {sqlParameter.ParameterName}='{Convert.ToString(sqlParameter.Value)}' ")
-                                             .ToArray());
-                ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
-
+              
                 var campaign = DbHelperSQL.RunProcedure("usp_CRM_CreateCampaign_ListingSearch",
                     parameters.ToArray(), "campaign", BaseConfiguration.CRMListingAlertConnectionString);
 
@@ -595,21 +604,26 @@ namespace Gabriels.CRM.LeadManagement
         #region Update Listing Search Campaign
 
         public static bool UpdateListingSearchCampaign(int idAppUser, int idAccountGroup, int idCampaign,
-            string serializedSearchParameters, string idAgent, string name, int? frequency, bool? active, bool? reset)
+            string idAgent, string name, List<IntValue> idContacts, int? frequency)
         {
             var parameters = new List<SqlParameter>
             {
                 new SqlParameter("@IdCampaign", idCampaign),
                 new SqlParameter("@IdAppUser", idAppUser),
                 new SqlParameter("@IdAccountGroup", idAccountGroup),
-                new SqlParameter("@SerializedSearchParameters", serializedSearchParameters),
                 new SqlParameter("@IdAgent", idAgent),
                 new SqlParameter("@Name", name),
-                new SqlParameter("@Active", active),
-                new SqlParameter("@Reset", reset)
+           
             };
 
-            if (frequency != null)
+			if (idContacts != null && idContacts.Count > 0)
+			{
+				var dtIdContacts = LeadManagementHelper.ConvertToDataTable(idContacts);
+				var leadsParameter = new SqlParameter("@idContact", dtIdContacts) { SqlDbType = SqlDbType.Structured };
+				parameters.Add(leadsParameter);
+			}
+
+			if (frequency != null)
             {
                 var frequencyParameter = new SqlParameter("@Frequency", SqlDbType.Int) {Value = frequency};
                 parameters.Add(frequencyParameter);
