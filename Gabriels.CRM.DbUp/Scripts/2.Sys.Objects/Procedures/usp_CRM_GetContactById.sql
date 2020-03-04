@@ -36,13 +36,23 @@ BEGIN
 		,@AccountHierarchy NVARCHAR(255)
 
 	SELECT @Idlead = IdLead
-	FROM Lead WITH (NOLOCK)
+	FROM Lead a WITH (NOLOCK)
 	WHERE IdContact = @IdContact
+
+
+	SELECT @IdAgent = IdAgent
+	FROM Contact a WITH (NOLOCK)
+	WHERE IdContact = @IdContact
+
+
 
 	------------------------------------------------------------------
 	-- User Details
 	------------------------------------------------------------------
 	IF (@IsAdminMode = 0)
+	BEGIN
+
+	IF ISNULL(@IdAgent,'')=''
 	BEGIN
 		SELECT @IdAccount = A.IdAccount
 			,@IdAccountGroup = A.IdAccountGroup
@@ -54,6 +64,20 @@ BEGIN
 			AND A.IdAccount = CA.IdAccount
 			AND A.IdRecord = CA.IdAgent
 		WHERE A.IdAppUser = @IdAppUser
+	END
+	ELSE 
+	BEGIN
+	SELECT @IdAccount = A.IdAccount
+			,@IdAccountGroup = A.IdAccountGroup
+			,@AuthenticationToken = A.AuthenticationToken
+			,@IdAgent = CA.IdAgent
+			,@AccountHierarchy = A.AccountHierarchy
+		FROM dbo.AppUser A WITH (NOLOCK)
+		LEFT JOIN dbo.Cache_Agent CA WITH (NOLOCK) ON A.IdAccountGroup = CA.IdAccountGroup
+			AND A.IdAccount = CA.IdAccount
+			AND A.IdRecord = CA.IdAgent
+		WHERE a.IdRecord=@IdAgent
+	END
 	END
 	ELSE
 	BEGIN
@@ -552,17 +576,24 @@ BEGIN
 			,@Idlead
 	END
 
+	DECLARE @ExternalSync AS TABLE(ExchangeOffice365 VARCHAR(200), Google VARCHAR(200), ExchangeServer VARCHAR(200))
+	INSERT INTO @ExternalSync
 	SELECT [1] AS ExchangeOffice365, [2] AS Google, [3] AS ExchangeServer
 	FROM
 	(
-	  SELECT ExternalSyncId, SyncProviderType FROM contact_externalsync WHERE @IdContact = @IdContact
+	  SELECT ExternalSyncId, SyncProviderType FROM contact_externalsync WHERE IdContact = @IdContact
 	) d
 	PIVOT
 	(
 	  MAX(ExternalSyncId)
 	  FOR SyncProviderType IN ([1], [2], [3])
-	) PIV;
-	END	
+	) PIV
+	UNION
+	SELECT '','',''------ To Satisfy Code side. Code side except a row to be returned
+
+	SELECT * FROM @ExternalSync
+	END
+	
 	GO
 
 GRANT EXEC
