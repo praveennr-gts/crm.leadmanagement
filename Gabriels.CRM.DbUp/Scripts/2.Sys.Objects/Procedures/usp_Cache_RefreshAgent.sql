@@ -250,6 +250,12 @@ BEGIN
 		WHERE IdAgent = '82278-me44142'
 			AND IdWebsite = 529
 
+		---DECRMDEV-1239 
+		UPDATE dbo.InternalProcessing_Cache_Agent
+		SET AgentEmail = 'deniroteam@elliman.com'
+		WHERE GTSAgentId = 'df1810121758526556189'
+			AND IdAccountGroup = 526
+
 		------- PeaceSIR - Email Change -------------------------
 		UPDATE A
 		SET AgentEmail = REPLACE(AgentEmail, '@sothebysrealty.com', '@peacesir.com')
