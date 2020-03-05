@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Data;
+using Gabriels.CRM.BusinessLayer.Entities.Templates;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.ModuleContainer;
 
@@ -47,6 +48,27 @@ namespace Gabriels.CRM.LeadManagement
 			IdEmailTemplateGroup = (Record.Table.Columns.Contains("IdEmailTemplateGroup")) ? Convert.ToInt32(Record["IdEmailTemplateGroup"]) : 0;
 			ListingSectionList = (Record.Table.Columns.Contains("ListingSectionList")) ? Convert.ToString(Record["ListingSectionList"]) : "";
 			AdditionalData = (Record.Table.Columns.Contains("AdditionalData")) ? Convert.ToString(Record["AdditionalData"]) : null;
+		}
+
+		public Template(EmailTemplate emailTemplate)
+		{
+			IdEmailTemplate = emailTemplate.IdEmailTemplate;
+			Name = !string.IsNullOrEmpty(emailTemplate.Name) ? emailTemplate.Name : string.Empty;
+			DefaultCC = !string.IsNullOrEmpty(emailTemplate.DefaultCC) ? emailTemplate.DefaultCC : string.Empty;
+			DefaultBCC = !string.IsNullOrEmpty(emailTemplate.DefaultBCC) ? emailTemplate.DefaultBCC : string.Empty;
+			Body = !string.IsNullOrEmpty(emailTemplate.Body) ? emailTemplate.Body : string.Empty;
+			Subject = !string.IsNullOrEmpty(emailTemplate.Subject) ?  emailTemplate.Subject : string.Empty;
+			DefaultFrom = !string.IsNullOrEmpty(emailTemplate.DefaultFrom) ? emailTemplate.DefaultFrom : string.Empty;
+			DefaultFromName = DefaultFrom;
+			DateModified = emailTemplate.DateModified;
+			IsShared = emailTemplate.IsShared ? "True" : "False";
+			UseTemplateStudio = emailTemplate.UseTemplateStudio;
+			PreviewImageUrl = emailTemplate.PreviewImageUrl;
+			AllowUpdate = emailTemplate.AllowUpdate;
+			IdEmailTemplateType = emailTemplate.IdEmailTemplateType > 0 ? emailTemplate.IdEmailTemplateType : -1;
+			IdEmailTemplateGroup = emailTemplate.IdEmailTemplateGroup;
+			ListingSectionList = !string.IsNullOrEmpty(emailTemplate.ListingSectionList) ? emailTemplate.ListingSectionList : string.Empty;
+			AdditionalData = emailTemplate.AdditionalData;
 		}
 	}
 

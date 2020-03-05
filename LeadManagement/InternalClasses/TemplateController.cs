@@ -155,69 +155,6 @@ namespace Gabriels.CRM.LeadManagement
 		}
 		#endregion
 
-		#region Get Template by ID, Get Notification Template by IdNotificationType (for reassing, support, sign up notifications), ListingSearchType
-		public static Template GetTemplate(int ID)
-		{
-			var currentUser = AuthenticationManager.CurrentUser;
-			string AuthenticationToken = currentUser.Token;
-
-			SqlParameter[] parameters = new SqlParameter[]
-										{
-											new SqlParameter("@IdEmailTemplate", ID),
-											new SqlParameter("@AuthenticationToken", AuthenticationToken)
-										};
-			try
-			{
-				DataSet templates = DbHelperSQL.RunProcedure("usp_CRM_GetEmailTemplateById", parameters, "Template");
-				if (templates.Tables.Count > 0)
-				{
-					DataRowCollection rows = templates.Tables[0].Rows;
-					//the id is unique identifier we should have one contact
-					if (rows.Count > 0)
-					{
-						DataRow record = rows[0];
-						return new Template(record);
-					}
-				}
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(new CRMException(String.Format("CRM GetTemplate {0}", ID), ex));
-			}
-			return null;
-		}
-
-		public static Template GetNotificationTemplate(int IdNotificationType)
-		{
-			SqlParameter[] parameters = new SqlParameter[]
-											{
-												new SqlParameter("@IdNotificationType", IdNotificationType)
-											};
-			try
-			{
-				DataSet templates = DbHelperSQL.RunProcedure("usp_CRM_GetEmailTemplate_Notification", parameters, "Template");
-				if (templates.Tables.Count > 0)
-				{
-					DataRowCollection rows = templates.Tables[0].Rows;
-					//the id is unique identifier we should have one contact
-					if (rows.Count > 0)
-					{
-						DataRow record = rows[0];
-						return new Template(record);
-					}
-				}
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(
-					new CRMException(String.Format("CRM User Retrieving notificationtemplates  Notification Type - {0} Error ", IdNotificationType), ex));
-
-			}
-			return null;
-		}
-		#endregion
-
-
 		#region Update Template
 		public static bool UpdateTemplate(
 											int ID,
