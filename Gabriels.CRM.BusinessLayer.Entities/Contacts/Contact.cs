@@ -50,7 +50,6 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Contacts
 		public List<ContactFamilyMember> FamilyMembers { get; set; }
 		public List<ContactType> ContactTypes { get; set; }
 		public List<ContactLocation> Locations { get; set; }
-		public List<ContactArea> Areas { get; set; }
 		public List<PropertyType> PropertyTypes { get; set; }
 		public List<LifeStyle> LifeStyles { get; set; }
 		public List<Channel> Channels { get; set; }
