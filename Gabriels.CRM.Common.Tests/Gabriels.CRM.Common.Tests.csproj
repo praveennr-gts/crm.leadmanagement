@@ -93,7 +93,6 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Authorization\AuthenticationAttributeValidatorTest.cs" />
-    <Compile Include="Interceptors\SecurityInterceptorTest.cs" />
     <Compile Include="Authorization\AuthorizationAttributeValidatorTest.cs" />
     <Compile Include="Authorization\AuthorizationManagerTest.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
