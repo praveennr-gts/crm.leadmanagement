@@ -1,4 +1,5 @@
-﻿using System.Linq;
+﻿using System;
+using System.Linq;
 using AutoMapper;
 using Gabriels.CRM.BusinessLayer.Entities.Templates;
 using Gabriels.CRM.DataAccessLayer.Entities.Templates;
@@ -23,7 +24,9 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 
 			CreateMap<EmailTemplateInfo, EmailTemplate>()
 				.ForMember(dst => dst.DateModified,
-					map => map.ResolveUsing(src => src.DateModified.HasValue ? src.DateModified.ToString() : null));
+					map => map.ResolveUsing(src => src.DateModified.HasValue ? src.DateModified.ToString() : null))
+				.ForMember(dst => dst.DefaultFromName,
+					map => map.ResolveUsing(src => !string.IsNullOrEmpty(src.DefaultFrom) ? src.DefaultFrom : string.Empty));
 
 			CreateMap<ThemeInfo, Theme>()
 				.ForMember(dst => dst.id,
