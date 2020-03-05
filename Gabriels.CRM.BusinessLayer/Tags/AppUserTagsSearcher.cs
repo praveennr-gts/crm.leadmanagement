@@ -90,6 +90,5 @@ namespace Gabriels.CRM.BusinessLayer.Tags.Getters
 		{
 			return !_authorizationManager.UserHasConsultantBehaviour ? teamMembers.Select(item => item.IdAgent) : null;
 		}
-
 	}
 }
