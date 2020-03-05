@@ -393,5 +393,25 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Templates
 			//Assert
 			Assert.IsTrue(result > 0);
 		}
+
+		[Test]
+		public async Task Test_GetEmailTemplateByIdAsync()
+		{
+			//Arrange
+			var templatesDAL = new Mock<ITemplatesDAL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			var timeZoneBL = new Mock<ITimeZoneBL>();
+
+			templatesDAL.Setup(dal => dal.GetEmailTemplateByIdAsync(It.IsAny<int>(), It.IsAny<string>())).Returns(Task.FromResult(new EmailTemplateInfo()));
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
+
+			var templatesBL = new TemplatesBL(templatesDAL.Object, applicationUserProvider.Object, timeZoneBL.Object);
+
+			//Act
+			var result = await templatesBL.GetEmailTemplateByIdAsync(It.IsAny<int>());
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
 	}
 }

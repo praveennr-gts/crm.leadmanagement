@@ -157,5 +157,11 @@ namespace Gabriels.CRM.DataAccessLayer.Templates
 			return await ExecuteAsync("usp_CRM_SetFavoriteEmailTemplate", new { IdAppUser = idAppUser, IdEmailTemplate = idEmailTemplate, IsFavorite = isFavorite });
 
 		}
+
+		public async Task<EmailTemplateInfo> GetEmailTemplateByIdAsync(int idEmailTemplate, string authenticationToken)
+		{
+			return await QueryFirstOrDefaultAsync<EmailTemplateInfo>("usp_CRM_GetEmailTemplateById", new { IdEmailTemplate = idEmailTemplate, AuthenticationToken = authenticationToken });
+
+		}
 	}
 }

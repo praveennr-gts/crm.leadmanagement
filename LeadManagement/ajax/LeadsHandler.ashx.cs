@@ -18,6 +18,7 @@ using System.Net;
 using System.Threading.Tasks;
 using System.Web;
 using System.Web.SessionState;
+using Gabriels.CRM.BusinessLayer.Entities.Templates;
 using Gabriels.CRM.BusinessLayer.Account;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 
@@ -263,16 +264,18 @@ namespace LeadManagement.ajax
 								IdStatusGroup = item.IdContactStatus
 							});
 
-						// get templates
-						var emailTemplatesAsync = await TemplatesBL.GetEmailTemplatesAsync(
-							ActionParameters.GetInt("type"));
-						var templates = (emailTemplatesAsync.Item1).Select(template => new
+						var idEmailTemplate = ActionParameters.GetInt("idEmailTemplate");
+						var emailTemplatesAsync = idEmailTemplate > 0
+							? new[] {await TemplatesBL.GetEmailTemplateByIdAsync(idEmailTemplate)}
+							: (await TemplatesBL.GetEmailTemplatesAsync(ActionParameters.GetInt("type"),
+								ActionParameters.GetString("searchTerm"))).Item1.ToArray();
+
+						var templates = emailTemplatesAsync.Select(template => new
 						{
 							id = template.IdEmailTemplate,
 							name = template.Name,
 							groupId = template.IdEmailTemplateGroup
-						}).ToArray();
-						// templates.Insert(0, new { id = 0, name = "[Blank]"});
+						});
 
 						// get the template groups, and build them to reference the templates
 						var templateGroups = TemplateController.GetEmailTemplateGroups().Select(

@@ -315,14 +315,16 @@ namespace LeadManagement.ajax
 
 				case Detail:
 					{
-						var template = TemplateController.GetTemplate(ActionParameters.GetInt("IdEmailTemplate"));
+						var emailTemplate = await TemplatesBL.GetEmailTemplateByIdAsync(ActionParameters.GetInt("IdEmailTemplate"));
 
 						//TODO: should we add here if (template == null) 
 						//HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized Template");
 
-						return template == null
-							? new ProcessActionResult { Status = false, Data = null, Message = "Unauthorized" }
-							: new ProcessActionResult { Status = true, Data = new { template } };
+						if (emailTemplate == null)
+							return new ProcessActionResult { Status = false, Data = null, Message = "Unauthorized" };
+
+						var template = new Template(emailTemplate);
+						return new ProcessActionResult { Status = true, Data = new { template } };
 					}
 
 				case AddEmailTemplate:
@@ -396,11 +398,14 @@ namespace LeadManagement.ajax
 								? ActionParameters.GetString("AdditionalData")
 								: null);
 
-						Template template = null;
-						if (status)
-						{
-							template = TemplateController.GetTemplate(ActionParameters.GetInt("IdEmailTemplate"));
-						}
+
+						var emailTemplate = status 
+							? await TemplatesBL.GetEmailTemplateByIdAsync(ActionParameters.GetInt("IdEmailTemplate"))
+							: null;
+
+						var template = emailTemplate != null
+							? new Template(emailTemplate)
+							: null;
 
 						return new ProcessActionResult
 						{

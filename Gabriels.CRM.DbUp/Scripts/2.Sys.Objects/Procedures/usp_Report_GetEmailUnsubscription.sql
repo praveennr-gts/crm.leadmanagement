@@ -11,7 +11,10 @@ GO
 CREATE PROCEDURE [dbo].[usp_Report_GetEmailUnsubscription]
 	@IdAccountGroup INT,
 	@IdAccount INT,
-	@IdUser INT
+	@IdUser INT,
+	@IdAgent NVARCHARTVP READONLY,
+	@StartDate DATETIME,
+	@EndDate DATETIME
 AS
 
 BEGIN
@@ -21,45 +24,41 @@ BEGIN
 	--------------------------------------------------------
 
 	DECLARE @IdWebsite INT,
-	@AccountHierarchy NVARCHAR(200)
+	@AccountHierarchy NVARCHAR(200),
+	@AgentExists BIT = 0 
+
+	IF EXISTS(SELECT TOP 1 1 FROM @IdAgent)
+	SET @AgentExists = 1
 
 	--------------------------------------------------------
 	-- Get Website Info
 	--------------------------------------------------------
 
 	SELECT
-		@IdWebsite		= IdWebsite
+		@IdWebsite = ClientIdWebSite
+		,@AccountHierarchy = AccountHierarchy
 	FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount 
-
-	Select @AccountHierarchy = AccountHierarchy
-	From AppUser WITH(NOLOCK)
-	Where IdAppUser=@IdUser
 
 
 	--------------------------------------------------------
 	-- Get Unsubscription Email Details
 	--------------------------------------------------------
 
-	SELECT	a.email as [Email],
-			b.AgentNameFirst+' '+b.AgentNameLast as [Unsubscribed Agent],
+	SELECT	A.Email as [Email],
+			B.AgentNameFirst+ISNULL(' '+B.AgentNameLast,'') as [Unsubscribed Agent],
 			a.DateCreated as [Date Unsubscribed] 
+			,a.[Source] [Type]
 	FROM dbo.Configuration_UnsubscribedEmails a WITH (NOLOCK)
-		JOIN Cache_Agent b WITH (NOLOCK)
-		ON a.IdAgent=b.IdAgent
-	WHERE ((a.IdWebsite=@IdWebsite AND AccountHierarchy LIKE @AccountHierarchy+'%')
-			OR (a.IdWebsite=@IdWebsite AND ISNULL(@AccountHierarchy,'') =''))
-
-	UNION
-
-	select	email as [Email],
-			'' as [Unsubscribed Agent],
-			DateCreated as [Date Unsubscribed]
-	FROM dbo.Configuration_UnsubscribedEmails WITH (NOLOCK)
-	WHERE IdWebsite=@IdWebsite 
-	AND ISNULL(idagent,'')=''
-	ORDER BY [Email]
+		INNER JOIN Cache_Agent B WITH (NOLOCK)
+		ON a.IdAgent = b.IdAgent
+		LEFT JOIN @IdAgent C ON C.Value = B.IdAgent	
+		LEFT JOIN Configuration_CorpRegionWebsiteMapping CW ON CW.RegionIdWebsite = B.IdWebsite
+	WHERE (a.IdWebsite=@IdWebsite OR a.IdWebsite = CW.RegionIdWebsite) 
+	AND B.AccountHierarchy LIKE @AccountHierarchy+'%'
+	AND (@AgentExists = 0 OR C.[Value] IS NOT NULL)	AND DateCreated >= @StartDate AND DateCreated < @EndDate		
+	ORDER BY [Email]	
 
 END
 
@@ -68,6 +67,3 @@ GO
 GRANT EXEC
 	ON [dbo].usp_Report_GetEmailUnsubscription
 	TO [crm]
-
-
-

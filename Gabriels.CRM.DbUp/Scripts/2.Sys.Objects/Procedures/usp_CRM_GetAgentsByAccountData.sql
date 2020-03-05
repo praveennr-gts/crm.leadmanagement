@@ -17,12 +17,10 @@ AS
 BEGIN
 	DECLARE @IdWebsite INT
 
-	SELECT @IdWebsite = IdWebSite
+	SELECT @IdWebsite = ClientIdWebSite
 	FROM Cache_ParentAccounts WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
-
-	SET @MaxNoOfAgents = ISNULL(@MaxNoOfAgents, 50)
 
 	SELECT TOP (@MaxNoOfAgents) b.IdAgent
 		,a.FirstName + ' ' + a.LastName AS 'AgentName'
@@ -41,7 +39,7 @@ BEGIN
 			OR a.FirstName + ' ' + a.LastName LIKE '%' + @SearchTerm + '%'
 			)
 
-	SELECT COUNT(*) AS 'TotalNoOfAgent'
+	SELECT Count(*) AS 'TotalNoOfAgent'
 	FROM dbo.Appuser a WITH (NOLOCK)
 	INNER JOIN Cache_Agent b WITH (NOLOCK) ON b.IdAgent = a.IdRecord
 		AND a.IdAccountGroup = b.IdAccountGroup
@@ -57,3 +55,4 @@ GO
 GRANT EXEC
 	ON [dbo].usp_CRM_GetAgentsByAccountData
 	TO [crm]
+

@@ -145,12 +145,16 @@ namespace LeadManagement.ajax
 						}
 
 						csv.NextRecord();
+
+						string emptyTagsAndSpaceEntity = @"<[^>]+>|&nbsp;";						
+						Regex regexClean = new Regex(emptyTagsAndSpaceEntity, RegexOptions.Compiled);
+						
 						foreach (var row in rows)
 						{
 							foreach (var col in columns)
 							{
 								csv.WriteField(row.ContainsKey(col)
-									? Regex.Replace(row[col], @"<[^>]+>|&nbsp;", string.Empty).Trim()
+									? regexClean.Replace(row[col], string.Empty).Trim()
 									: string.Empty);
 							}
 
@@ -190,14 +194,8 @@ namespace LeadManagement.ajax
 				HttpContext.Current.Response.AddHeader("content-disposition", attachment);
 				HttpContext.Current.Response.ContentType = "text/csv";
 				HttpContext.Current.Response.AddHeader("Pragma", "public");
-
 				HttpContext.Current.Response.Write(returnValue);
-
-				return new ProcessActionResult
-				{
-					Status = true,
-					Message = "CSV Generated Successfully!"
-				};
+				HttpContext.Current.Response.End();
 			}
 
 			HttpContext.Current.Response.Write(returnValue);

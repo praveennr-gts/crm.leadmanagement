@@ -158,5 +158,19 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 
 			return await _templatesDAL.SetFavoriteEmailTemplateAsync(user.IdAppUser, idEmailTemplate, isFavorite);
 		}
+
+		public async Task<EmailTemplate> GetEmailTemplateByIdAsync(int idEmailTemplate)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var emailTemplate = Mapper.Map<EmailTemplate>(await _templatesDAL.GetEmailTemplateByIdAsync(idEmailTemplate, user.Token));
+
+			if (emailTemplate != null)
+				emailTemplate.DateModified =
+					_timeZoneBL.ConvertDateTimeToString(
+						_timeZoneBL.ConvertToLocalDateTime(emailTemplate.DateModified, user.UTCOffsetMinutes), DateFormat) ?? string.Empty;
+
+			return emailTemplate;
+		}
 	}
 }

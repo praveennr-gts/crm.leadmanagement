@@ -25,35 +25,39 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		public async Task<ContactFamilyMember> ConvertContactFamilyMemberToContactAsync(int idContactFamilyMember, int idContact, string firstName, string lastName,
 			string email, IEnumerable<ContactType> contactTypes)
 		{
-			var contactFamilyMemberInfo =
-				await
-					_contactsDAL.ConvertContactFamilyMemberToContactAsync(idContactFamilyMember, firstName, lastName, email,
-						Mapper.Map<IEnumerable<ContactTypeInfo>>(contactTypes));
+			var contactFamilyMemberInfo = await _contactsDAL.ConvertContactFamilyMemberToContactAsync(
+				idContactFamilyMember, firstName, lastName, email,
+				Mapper.Map<IEnumerable<ContactTypeInfo>>(contactTypes));
 
 			if (contactFamilyMemberInfo.IdContactConverted == null)
+			{
 				return null;
+			}
 
 			var contactsESInfo = await _contactsDAL.SearchContactsByIdsAsync(new List<int> { idContact });
 			if (contactsESInfo.Item2 == 0)
+			{
 				return null;
+			}
 
 			var contactESInfo = contactsESInfo.Item1.First();
 
 			var contactFamilyMemberESInfo = new ContactESInfo
 			{
-				Id = (int)contactFamilyMemberInfo.IdContactConverted,
+				Id = (int) contactFamilyMemberInfo.IdContactConverted,
 				IdAgent = contactESInfo.IdAgent,
 				IdAccount = contactESInfo.IdAccount,
 				IdAccountGroup = contactESInfo.IdAccountGroup,
 				Tags = contactESInfo.Tags,
 				Account = contactESInfo.Account,
-				Date = new DateContainerESInfo { DateCreated = DateTime.Now },
+				Date = new DateContainerESInfo {DateCreated = DateTime.Now},
 				FirstName = firstName,
 				LastName = lastName,
-				Emails = new List<EmailESInfo> { new EmailESInfo { Email = email, IsPrimary = true, IsVerified = false } },
+				Emails = new List<EmailESInfo> {new EmailESInfo {Email = email, IsPrimary = true, IsVerified = false}},
 				Types = contactTypes == null
-							? new List<string>()
-							: await _metadataMapperFactory.ContactTypeMetadataMapper.GetMetadataKeysByIdsAsync(contactTypes.Select(ct => ct.IdContactType))
+					? new List<string>()
+					: await _metadataMapperFactory.ContactTypeMetadataMapper.GetMetadataKeysByIdsAsync(
+						contactTypes.Select(ct => ct.IdContactType))
 			};
 
 			await _contactsDAL.IndexAsync(contactFamilyMemberESInfo);
