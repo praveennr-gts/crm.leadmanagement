@@ -7,8 +7,8 @@ using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 
 namespace Gabriels.CRM.BusinessLayer.ListingSearch
 {
-	public interface IListingSearchContactsBL
+	public interface IContactsByIdCampaignSearcher
 	{
-		Task<IEnumerable<LeadSuggestResult>> GetContactsByIdCampaignAsync(int IdCampaign);
+		Task<IEnumerable<LeadSuggestResult>> GetAsync(int IdCampaign);
 	}
 }

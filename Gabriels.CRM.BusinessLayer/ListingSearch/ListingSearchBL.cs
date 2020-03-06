@@ -22,19 +22,19 @@ namespace Gabriels.CRM.BusinessLayer.ListingSearch
 		public async Task<bool> ResetListingSearchAsync(int idCampaign, bool reset)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			return await _listingSearchDAL.ResetListingSearchAsync(user.CurrentContext.IdAppUserContext, idCampaign, reset);
+			return (await _listingSearchDAL.ResetListingSearchAsync(user.CurrentContext.IdAppUserContext, idCampaign, reset) > 0);
 		}
 
 		public async Task<bool> UpdateListingSearchFiltersAsync(int idCampaign, string serializedSearchParameters)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			return await _listingSearchDAL.UpdateListingSearchFiltersAsync(user.CurrentContext.IdAppUserContext, idCampaign, serializedSearchParameters);
+			return (await _listingSearchDAL.UpdateListingSearchFiltersAsync(user.CurrentContext.IdAppUserContext, idCampaign, serializedSearchParameters) > 0);
 		}
 
 		public async Task<bool> UpdateListingSearchStatusAsync(int idCampaign, bool status)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			return await _listingSearchDAL.UpdateListingSearchStatusAsync(user.CurrentContext.IdAppUserContext, idCampaign, status);
+			return (await _listingSearchDAL.UpdateListingSearchStatusAsync(user.CurrentContext.IdAppUserContext, idCampaign, status) > 0);
 		}
 	}
 }

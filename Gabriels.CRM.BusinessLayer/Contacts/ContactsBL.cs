@@ -1079,5 +1079,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			return Mapper.Map<WidgetsStats>(result);
 		}
+
 	}
 }

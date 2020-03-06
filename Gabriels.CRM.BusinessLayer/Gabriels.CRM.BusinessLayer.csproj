@@ -265,9 +265,9 @@
     <Compile Include="Help\ITooltipHtmlNodesProvider.cs" />
     <Compile Include="Help\TooltipHtmlNodesProvider.cs" />
     <Compile Include="ListingSearch\IListingSearchBL.cs" />
-    <Compile Include="ListingSearch\IListingSearchContactsBL.cs" />
+    <Compile Include="ListingSearch\IContactsByIdCampaignSearcher.cs" />
     <Compile Include="ListingSearch\ListingSearchBL.cs" />
-    <Compile Include="ListingSearch\ListingSearchContactsBL.cs" />
+    <Compile Include="ListingSearch\ContactsByIdCampaignSearcher.cs" />
     <Compile Include="ListingSearch\ListingSearchMapperProfile.cs" />
     <Compile Include="ListingSearch\IListingSearchTemplatesBL.cs" />
     <Compile Include="ListingSearch\ListingSearchTemplatesBL.cs" />

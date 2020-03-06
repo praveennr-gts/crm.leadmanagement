@@ -108,6 +108,7 @@ namespace Gabriels.CRM.DataAccessLayer
 			builder.RegisterType<AgentsWithMatchingResidentialBuyersGetter>().As<IAgentsWithMatchingResidentialBuyersGetter>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<TeamsDAL>().As<ITeamsDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<ListingSearchTemplatesDAL>().As<IListingSearchTemplatesDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<ListingSearchDAL>().As<IListingSearchDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 
 			builder.RegisterType<DapperStatsMessageProvider>().As<IQueryStatsMessageProvider>();
 			builder.RegisterType<ContactSortDescriptorProvider>().As<IContactSortDescriptorProvider>();

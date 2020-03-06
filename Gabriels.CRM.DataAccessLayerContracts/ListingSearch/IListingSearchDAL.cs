@@ -8,8 +8,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.ListingSearch
 {
 	public interface IListingSearchDAL
 	{
-		Task<bool> UpdateListingSearchFiltersAsync(int idAppUserContext, int idCampaign, string serializedSearchParameters);
-		Task<bool> UpdateListingSearchStatusAsync(int idAppUserContext, int idCampaign, bool status);
-		Task<bool> ResetListingSearchAsync(int idAppUserContext, int idCampaign, bool reset);
+		Task<int> UpdateListingSearchFiltersAsync(int idAppUserContext, int idCampaign, string serializedSearchParameters);
+		Task<int> UpdateListingSearchStatusAsync(int idAppUserContext, int idCampaign, bool status);
+		Task<int> ResetListingSearchAsync(int idAppUserContext, int idCampaign, bool reset);
 	}
 }

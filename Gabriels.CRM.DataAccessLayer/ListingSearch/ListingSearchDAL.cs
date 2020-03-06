@@ -16,19 +16,18 @@ namespace Gabriels.CRM.DataAccessLayer.ListingSearch
 			: base(sqlConfigurationProvider, queryStatsMessageProvider)
 		{
 		}
-		public Task<bool> ResetListingSearchAsync(int idAppUserContext, int idCampaign, bool reset)
+		public Task<int> ResetListingSearchAsync(int idAppUserContext, int idCampaign, bool reset)
 		{
-			throw new NotImplementedException();
+			return ExecuteAsync("usp_CRM_UpdateListingSearch_Reset", new { IdAppUserContext = idAppUserContext, IdCampaign = idCampaign, Reset = reset });
 		}
 
-		public Task<bool> UpdateListingSearchFiltersAsync(int idAppUserContext, int idCampaign, string serializedSearchParameters)
+		public Task<int> UpdateListingSearchFiltersAsync(int idAppUserContext, int idCampaign, string serializedSearchParameters)
 		{
-			throw new NotImplementedException();
+			return ExecuteAsync("usp_CRM_UpdateListingSearch_SearchParameters", new { IdAppUserContext = idAppUserContext, IdCampaign = idCampaign, SerializedSearchParameters = serializedSearchParameters });
 		}
-
-		public Task<bool> UpdateListingSearchStatusAsync(int idAppUserContext, int idCampaign, bool status)
+		public Task<int> UpdateListingSearchStatusAsync(int idAppUserContext, int idCampaign, bool status)
 		{
-			throw new NotImplementedException();
+			return ExecuteAsync("usp_CRM_UpdateListingSearch_Status", new { IdAppUserContext = idAppUserContext, IdCampaign = idCampaign, Active = status });
 		}
 	}
 }

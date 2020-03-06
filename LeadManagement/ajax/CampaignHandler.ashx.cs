@@ -54,7 +54,7 @@ namespace LeadManagement.ajax
 		public IContactSearcher ContactSearcher { get; set; }
 		public IListingSearchFilters ListingSearchFiltersBL { get; set; }
 		public IListingSearchTemplatesBL ListingSearchTemplatesBL { get; set; }
-		public IListingSearchContactsBL ListingSearchContactsBL { get; set; }
+		public IContactsByIdCampaignSearcher ListingSearchContactsBL { get; set; }
 		public IListingSearchBL ListingSearchBL { get; set; }		
 
 		public override async Task<ProcessActionResult> GetActionResult(string action)
@@ -440,7 +440,7 @@ namespace LeadManagement.ajax
 
 						var contacts = ShouldMockData
 							? new List<LeadSuggestResult>(Builder<LeadSuggestResult>.CreateListOfSize(10).Build())
-							: await ListingSearchContactsBL.GetContactsByIdCampaignAsync(idCampaign);												
+							: await ListingSearchContactsBL.GetAsync(idCampaign);												
 
 					return new ProcessActionResult
 					{

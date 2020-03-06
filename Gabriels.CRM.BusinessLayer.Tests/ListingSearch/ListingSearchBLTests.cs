@@ -21,7 +21,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.ListingSearch
 			var listingSearchDAL = new Mock<IListingSearchDAL>();
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 
-			listingSearchDAL.Setup(dal => dal.UpdateListingSearchFiltersAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>())).Returns(Task.FromResult(true));
+			listingSearchDAL.Setup(dal => dal.UpdateListingSearchFiltersAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>())).Returns(Task.FromResult(1));
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
 			  .Returns(new ApplicationUser
@@ -46,7 +46,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.ListingSearch
 			var listingSearchDAL = new Mock<IListingSearchDAL>();
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 
-			listingSearchDAL.Setup(dal => dal.UpdateListingSearchStatusAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<bool>())).Returns(Task.FromResult(true));
+			listingSearchDAL.Setup(dal => dal.UpdateListingSearchStatusAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<bool>())).Returns(Task.FromResult(1));
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
 			  .Returns(new ApplicationUser
@@ -71,7 +71,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.ListingSearch
 			var listingSearchDAL = new Mock<IListingSearchDAL>();
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 
-			listingSearchDAL.Setup(dal => dal.ResetListingSearchAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<bool>())).Returns(Task.FromResult(true));
+			listingSearchDAL.Setup(dal => dal.ResetListingSearchAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<bool>())).Returns(Task.FromResult(1));
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
 			  .Returns(new ApplicationUser
