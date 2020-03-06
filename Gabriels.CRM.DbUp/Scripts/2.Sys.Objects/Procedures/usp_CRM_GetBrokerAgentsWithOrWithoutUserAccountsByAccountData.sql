@@ -16,21 +16,41 @@ CREATE PROCEDURE [dbo].usp_CRM_GetBrokerAgentsWithOrWithoutUserAccountsByAccount
 AS
 BEGIN
 	DECLARE @IdWebsite INT
-		,@IsPrimaryAccount BIT = 0
-		,@AccessBrokerAgents BIT = 0
+		,@AccountHierarchy NVARCHAR(200)
+		,@IdConsultants NVARCHARTVP
 
-	SELECT @IdWebsite = IdWebSite
-	FROM Cache_ParentAccounts WITH (NOLOCK)
+	SELECT @IdWebsite = ClientIdWebSite
+		,@AccountHierarchy = AccountHierarchy
+	FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
 
-	IF EXISTS (
-			SELECT TOP 1 1
-			FROM dbo.Configuration_WebsitePrimaryAccount WITH (NOLOCK)
-			WHERE IdWebsite = @IdWebsite
+	INSERT INTO @IdConsultants
+	SELECT A.IdRecord
+	FROM Appuser A
+	INNER JOIN AppUser_Contexts AC ON A.IdAppUser = AC.IdAppUser
+	INNER JOIN AppUser_Context_Roles ACR ON AC.IdAppUserContext = ACR.IdAppUserContext
+	INNER JOIN RolePermissions RP ON RP.IdRole = ACR.IdRole
+	INNER JOIN [Permissions] P ON P.IdPermission = RP.IdPermission
+	WHERE A.IdAccountGroup = @IdAccountGroup
+		AND A.Active = 'Y'
+		AND P.[Key] IN (
+			'has-city-realty-consultant-behavior'
+			,'has-clearing-center-consultant-behavior'
 			)
-		SET @IsPrimaryAccount = 1
-	SET @AccessBrokerAgents = [dbo].[udf_IsUserAuthorizedByContext](@IdAppUserContext, 'access-broker-agents')
+		AND A.AccountHierarchy LIKE @AccountHierarchy + '%'
+
+	SELECT *
+	INTO #Cache_Agent_ContactInfo_Temp
+	FROM Cache_Agent_ContactInfo a WITH (NOLOCK)
+	LEFT JOIN Configuration_CorpRegionWebsiteMapping CCRM ON CCRM.RegionIdWebsite = a.IdWebsite
+		AND CCRM.CorpIdWebsite = @IdWebsite
+	LEFT JOIN @IdConsultants C ON a.IdAgent = C.[Value]
+	WHERE (
+			a.IdWebsite = @IdWebsite
+			OR CCRM.CorpIdWebsite IS NOT NULL
+			)
+		AND C.[Value] IS NULL
 
 	SELECT TOP (@MaxNoOfAgents) IdAgent = CA.IdAgent
 		,AgentName = CA.AgentNameFirst + ' ' + CA.AgentNameLast
@@ -45,46 +65,35 @@ BEGIN
 					AND X.IdAccount = CA.IdAccount
 					AND Y.IdAgent = CA.IdAgent
 				), 0)
-		,AgentDecodeSpokenLanguages = CAC.AgentDecodeSpokenLanguages
+		,AgentDecodeSpokenLanguages = CA.AgentDecodeSpokenLanguages
 		,Active = CASE 
 			WHEN A.IdAppUser IS NULL
 				THEN 0
 			ELSE 1
 			END
-	FROM dbo.Cache_Agent CA WITH (NOLOCK)
-	INNER JOIN dbo.Cache_Agent_ContactInfo CAC WITH (NOLOCK) ON CA.IdAgent = CAC.IdAgent
-		AND CA.IdWebsite = CAC.IdWebsite
+	FROM #Cache_Agent_ContactInfo_Temp CA
 	LEFT JOIN dbo.Appuser A WITH (NOLOCK) ON CA.IdAgent = A.IdRecord
 		AND CA.IdAccountGroup = A.IdAccountGroup
 		AND CA.IdAccount = A.IdAccount
 		AND A.Active = 'Y'
 		AND A.RecordType = 2
-	WHERE CA.IdAccountGroup = @IdAccountGroup
-		AND CA.IdWebsite = @IdWebsite
-		AND (
+	WHERE (
 			CA.IdAccount = @IdAccount
 			OR @IdAccount = 0
-			OR @IsPrimaryAccount = 0
+			OR CA.AccountHierarchy LIKE @AccountHierarchy + '%'
 			)
 		AND (
 			ISNULL(@SearchTerm, '') = ''
-			OR ISNULL(CA.AgentNameFirst,'') + ' ' + ISNULL(CA.AgentNameLast,'') LIKE '%' + @SearchTerm + '%'
+			OR CA.AgentNameFirst + ' ' + CA.AgentNameLast LIKE '%' + @SearchTerm + '%'
 			)
-	ORDER BY CA.AgentNameFirst
 
 	SELECT COUNT(*) AS 'TotalNoOfAgent'
-	FROM dbo.Cache_Agent CA WITH (NOLOCK)
-	WHERE CA.IdAccountGroup = @IdAccountGroup
-		AND CA.IdWebsite = @IdWebsite
-		AND (
+	FROM #Cache_Agent_ContactInfo_Temp CA WITH (NOLOCK)
+	WHERE (
 			CA.IdAccount = @IdAccount
 			OR @IdAccount = 0
-			OR @IsPrimaryAccount = 0
-			)
-		AND (
-			ISNULL(@SearchTerm, '') = ''
-			OR ISNULL(CA.AgentNameFirst,'') + ' ' + ISNULL(CA.AgentNameLast,'') LIKE '%' + @SearchTerm + '%'
-			)
+			OR CA.AccountHierarchy LIKE @AccountHierarchy + '%'
+			)		
 END
 GO
 
