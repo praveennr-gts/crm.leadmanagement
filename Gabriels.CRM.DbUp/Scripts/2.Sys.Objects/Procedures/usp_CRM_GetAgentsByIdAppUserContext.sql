@@ -23,8 +23,7 @@ BEGIN
 		,@IdAccountGroup INT
 
 	SELECT @IdWebsite = ClientIdWebSite
-		,@IdAccountGroup = b.IdAccountGroup
-		,@WebsiteUrl = ISNULL(WebsiteUrl, '')
+		,@IdAccountGroup = b.IdAccountGroup		
 		,@IdAgent = CASE 
 			WHEN c.RecordType > 2
 				THEN NULL
