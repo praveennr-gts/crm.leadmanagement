@@ -37,7 +37,6 @@ namespace LeadManagement.ajax
 		private const string GetEventTemplateAssociations = "GetEventTemplateAssociations";
 		private const string GetEmailTemplateGroups = "GetEmailTemplateGroups";
 		private const string MoveEmailTemplateGroup = "MoveEmailTemplateGroup";
-		private const string GetAgentsAllFields = "GetAgentsAllFields";
 		private const string GetEmailTemplateListingSection = "GetEmailTemplateListingSection";
 		private const string GetThemes = "GetThemes";
 
@@ -246,7 +245,7 @@ namespace LeadManagement.ajax
 
 				case GetCrossMarketingWebsiteTemplates:
 					{
-						var templates = await TemplatesBL.GetCrossMarketingWebsiteTemplatesAync();
+						var templates = await TemplatesBL.GetCrossMarketingWebsiteTemplatesAsync();
 
 						return new ProcessActionResult
 						{
@@ -269,7 +268,7 @@ namespace LeadManagement.ajax
 							};
 						}
 
-						var result = await TemplatesBL.EnableCrossMarketingSettingForTemplatesAync(idTemplates);
+						var result = await TemplatesBL.EnableCrossMarketingSettingForTemplatesAsync(idTemplates);
 						return new ProcessActionResult
 						{
 							Status = result > 0,
@@ -478,15 +477,6 @@ namespace LeadManagement.ajax
 						{
 							Status = status,
 							Message = status ? "Success Moving Contact to Group" : "Error Moving Contact to Group"
-						};
-					}
-
-				case GetAgentsAllFields:
-					{
-						return new ProcessActionResult
-						{
-							Status = true,
-							Data = UserController.GetDBAgentsAllFields()
 						};
 					}
 
