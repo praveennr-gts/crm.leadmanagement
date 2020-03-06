@@ -13,8 +13,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_GetAgentsByIdAppUserContext] @IdAppUserContext I
 	,@Count INT = 20
 AS
 BEGIN
-	DECLARE @IdWebsite INT
-		,@WebsiteUrl VARCHAR(500)
+	DECLARE @IdWebsite INT		
 		,@IdAgent VARCHAR(50) = NULL
 		,@IsPrimaryAccount BIT = 0
 		,@IdAccount INT
