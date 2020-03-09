@@ -46,7 +46,7 @@ BEGIN
 				THEN IdRecord
 			ELSE NULL
 			END
-		,@IdWebsite = cp.IdWebsite
+		,@IdWebsite = cp.ClientIdWebSite
 		,@AccountHierarchy = a.AccountHierarchy
 	FROM AppUser a WITH (NOLOCK)
 	INNER JOIN Cache_ParentAccounts CP WITH (NOLOCK) ON a.IdAccount = CP.IdAccount
@@ -128,6 +128,7 @@ BEGIN
 	SELECT ISNULL(MAX(RowNumber), 0) AS TotalResults
 	FROM @Teams
 END
+
 
 GO
 
