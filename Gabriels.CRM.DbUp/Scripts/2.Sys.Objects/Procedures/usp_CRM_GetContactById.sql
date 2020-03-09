@@ -67,16 +67,16 @@ BEGIN
 	END
 	ELSE 
 	BEGIN
-	SELECT @IdAccount = A.IdAccount
-			,@IdAccountGroup = A.IdAccountGroup
+	SELECT @IdAccount = CA.IdAccount
+			,@IdAccountGroup = CA.IdAccountGroup
 			,@AuthenticationToken = A.AuthenticationToken
 			,@IdAgent = CA.IdAgent
-			,@AccountHierarchy = A.AccountHierarchy
-		FROM dbo.AppUser A WITH (NOLOCK)
-		LEFT JOIN dbo.Cache_Agent CA WITH (NOLOCK) ON A.IdAccountGroup = CA.IdAccountGroup
+			,@AccountHierarchy = CA.AccountHierarchy
+		FROM dbo.Cache_Agent CA WITH (NOLOCK)
+		LEFT JOIN dbo.AppUser A WITH (NOLOCK) ON A.IdAccountGroup = CA.IdAccountGroup
 			AND A.IdAccount = CA.IdAccount
 			AND A.IdRecord = CA.IdAgent
-		WHERE a.IdRecord=@IdAgent
+		WHERE CA.IdAgent=@IdAgent
 	END
 	END
 	ELSE
