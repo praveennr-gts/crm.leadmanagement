@@ -8,60 +8,63 @@ IF OBJECT_ID('usp_Report_GetEmailUnsubscription') IS NOT NULL
 	DROP PROCEDURE usp_Report_GetEmailUnsubscription
 GO
 
-CREATE PROCEDURE [dbo].[usp_Report_GetEmailUnsubscription]
-	@IdAccountGroup INT,
-	@IdAccount INT,
-	@IdUser INT,
-	@IdAgent NVARCHARTVP READONLY,
-	@StartDate DATETIME,
-	@EndDate DATETIME
+CREATE PROCEDURE [dbo].[usp_Report_GetEmailUnsubscription] @IdAccountGroup INT
+	,@IdAccount INT
+	,@IdUser INT
+	,@IdAgent NVARCHARTVP READONLY
+	,@StartDate DATETIME
+	,@EndDate DATETIME
 AS
-
 BEGIN
-
 	--------------------------------------------------------
 	-- Temporary Variables
 	--------------------------------------------------------
+	DECLARE @IdWebsite INT
+		,@AccountHierarchy NVARCHAR(200)
+		,@AgentExists BIT = 0
 
-	DECLARE @IdWebsite INT,
-	@AccountHierarchy NVARCHAR(200),
-	@AgentExists BIT = 0 
-
-	IF EXISTS(SELECT TOP 1 1 FROM @IdAgent)
-	SET @AgentExists = 1
+	IF EXISTS (
+			SELECT TOP 1 1
+			FROM @IdAgent
+			)
+		SET @AgentExists = 1
 
 	--------------------------------------------------------
 	-- Get Website Info
 	--------------------------------------------------------
-
-	SELECT
-		@IdWebsite = ClientIdWebSite
+	SELECT @IdWebsite = ClientIdWebSite
 		,@AccountHierarchy = AccountHierarchy
 	FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
-		AND IdAccount = @IdAccount 
-
+		AND IdAccount = @IdAccount
 
 	--------------------------------------------------------
 	-- Get Unsubscription Email Details
 	--------------------------------------------------------
-
-	SELECT	A.Email as [Email],
-			B.AgentNameFirst+ISNULL(' '+B.AgentNameLast,'') as [Unsubscribed Agent],
-			a.DateCreated as [Date Unsubscribed] 
-			,a.[Source] [Type]
+	SELECT A.Email AS [Email]
+		,B.AgentNameFirst + ISNULL(' ' + B.AgentNameLast, '') AS [Unsubscribed Agent]
+		,a.DateCreated AS [Date Unsubscribed]
+		,a.[Source] [Type]
 	FROM dbo.Configuration_UnsubscribedEmails a WITH (NOLOCK)
-		INNER JOIN Cache_Agent B WITH (NOLOCK)
-		ON a.IdAgent = b.IdAgent
-		LEFT JOIN @IdAgent C ON C.Value = B.IdAgent	
-		LEFT JOIN Configuration_CorpRegionWebsiteMapping CW ON CW.RegionIdWebsite = B.IdWebsite
-	WHERE (a.IdWebsite=@IdWebsite OR a.IdWebsite = CW.RegionIdWebsite) 
-	AND B.AccountHierarchy LIKE @AccountHierarchy+'%'
-	AND (@AgentExists = 0 OR C.[Value] IS NOT NULL)	AND DateCreated >= @StartDate AND DateCreated < @EndDate		
-	ORDER BY [Email]	
-
+	LEFT JOIN Cache_Agent B WITH (NOLOCK) ON a.IdAgent = b.IdAgent
+	LEFT JOIN @IdAgent C ON C.Value = B.IdAgent
+	LEFT JOIN Configuration_CorpRegionWebsiteMapping CW ON a.IdWebsite = CW.RegionIdWebsite
+	WHERE (
+			a.IdWebsite = @IdWebsite
+			OR CW.CorpIdWebsite = @IdWebsite
+			)
+		AND (
+			B.AccountHierarchy LIKE @AccountHierarchy + '%'
+			OR ISNULL(a.IdAgent, '') = ''
+			)
+		AND (
+			@AgentExists = 0
+			OR C.[Value] IS NOT NULL
+			)
+		AND DateCreated >= @StartDate
+		AND DateCreated < @EndDate
+	ORDER BY [Email]
 END
-
 GO
 
 GRANT EXEC
