@@ -9,7 +9,7 @@
     <AppDesignerFolder>Properties</AppDesignerFolder>
     <RootNamespace>Gabriels.CRM.DataAccessLayer.Entities</RootNamespace>
     <AssemblyName>Gabriels.CRM.DataAccessLayer.Entities</AssemblyName>
-    <TargetFrameworkVersion>v4.5.2</TargetFrameworkVersion>
+    <TargetFrameworkVersion>v4.6.1</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <TargetFrameworkProfile />
     <SolutionDir Condition="$(SolutionDir) == '' Or $(SolutionDir) == '*Undefined*'">..\</SolutionDir>
@@ -23,6 +23,7 @@
     <DefineConstants>DEBUG;TRACE</DefineConstants>
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
+    <GenerateSerializationAssemblies>Off</GenerateSerializationAssemblies>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
     <DebugType>pdbonly</DebugType>
@@ -50,25 +51,31 @@
     <ErrorReport>prompt</ErrorReport>
     <CodeAnalysisRuleSet>MinimumRecommendedRules.ruleset</CodeAnalysisRuleSet>
   </PropertyGroup>
+  <PropertyGroup>
+    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
+  </PropertyGroup>
   <ItemGroup>
-    <Reference Include="Elasticsearch.Net, Version=6.0.0.0, Culture=neutral, PublicKeyToken=96c599bbe3e70f5d, processorArchitecture=MSIL">
-      <HintPath>..\packages\Elasticsearch.Net.6.1.0\lib\net45\Elasticsearch.Net.dll</HintPath>
-      <Private>True</Private>
+    <Reference Include="Elasticsearch.Net, Version=7.0.0.0, Culture=neutral, PublicKeyToken=96c599bbe3e70f5d, processorArchitecture=MSIL">
+      <HintPath>..\packages\Elasticsearch.Net.7.3.1\lib\net461\Elasticsearch.Net.dll</HintPath>
     </Reference>
-    <Reference Include="Nest, Version=6.0.0.0, Culture=neutral, PublicKeyToken=96c599bbe3e70f5d, processorArchitecture=MSIL">
-      <HintPath>..\packages\NEST.6.1.0\lib\net45\Nest.dll</HintPath>
-      <Private>True</Private>
+    <Reference Include="Nest, Version=7.0.0.0, Culture=neutral, PublicKeyToken=96c599bbe3e70f5d, processorArchitecture=MSIL">
+      <HintPath>..\packages\NEST.7.3.1\lib\net461\Nest.dll</HintPath>
     </Reference>
-    <Reference Include="Newtonsoft.Json, Version=11.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
-      <HintPath>..\packages\Newtonsoft.Json.11.0.2\lib\net45\Newtonsoft.Json.dll</HintPath>
-      <Private>True</Private>
+    <Reference Include="Newtonsoft.Json, Version=12.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
+      <HintPath>..\packages\Newtonsoft.Json.12.0.2\lib\net45\Newtonsoft.Json.dll</HintPath>
     </Reference>
     <Reference Include="Slapper, Version=1.0.0.7, Culture=neutral, processorArchitecture=MSIL">
       <HintPath>..\packages\Slapper.AutoMapper.1.0.0.9\lib\Slapper.dll</HintPath>
       <Private>True</Private>
     </Reference>
     <Reference Include="System" />
+    <Reference Include="System.Buffers, Version=4.0.3.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Buffers.4.5.0\lib\netstandard2.0\System.Buffers.dll</HintPath>
+    </Reference>
     <Reference Include="System.Core" />
+    <Reference Include="System.Diagnostics.DiagnosticSource, Version=4.0.3.1, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Diagnostics.DiagnosticSource.4.5.1\lib\net46\System.Diagnostics.DiagnosticSource.dll</HintPath>
+    </Reference>
     <Reference Include="System.Xml.Linq" />
     <Reference Include="System.Data.DataSetExtensions" />
     <Reference Include="Microsoft.CSharp" />
@@ -76,6 +83,8 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Account\AdminToolTokenInfo.cs" />
+    <Compile Include="Account\DERegionInfo.cs" />
     <Compile Include="Account\RentalsPipelineInfo.cs" />
     <Compile Include="Account\SalesPipelineInfo.cs" />
     <Compile Include="Account\AgentInfo.cs" />
@@ -95,9 +104,16 @@
     <Compile Include="Common\TypeIdValueInfo.cs" />
     <Compile Include="Common\TypeValueInfo.cs" />
     <Compile Include="Common\IntValueInfo.cs" />
+    <Compile Include="Configuration\DashboardWidgetsConfigurationInfo.cs" />
     <Compile Include="Configuration\FollowUpLeadConfigurationInfo.cs" />
     <Compile Include="Configuration\ContactSecondaryOwnerConfigurationInfo.cs" />
     <Compile Include="Configuration\ElasticSearchConfigurationInfo.cs" />
+    <Compile Include="Configuration\PropertyPurposeInfo.cs" />
+    <Compile Include="Configuration\ValidatorInfo.cs" />
+    <Compile Include="Configuration\DocuSignConfigurationInfo.cs" />
+    <Compile Include="Configuration\WidgetConfigurationInfo.cs" />
+    <Compile Include="ContactsES\ContactAreaESInfo.cs" />
+    <Compile Include="ContactsES\ContactNoteESInfo.cs" />
     <Compile Include="ContactsES\SecondaryOwnerESInfo.cs" />
     <Compile Include="ContactsES\AddressESInfo.cs" />
     <Compile Include="ContactsES\BasePreferenceESInfo.cs" />
@@ -119,16 +135,18 @@
     <Compile Include="Contacts\ActivityQuestionInfo.cs" />
     <Compile Include="Contacts\ActivityTypeQuestionAnswersInfo.cs" />
     <Compile Include="Contacts\AgentMatchingRentersInfo.cs" />
+    <Compile Include="Contacts\Constants\ContactTypes.cs" />
     <Compile Include="Contacts\ContactActivityInfo.cs" />
     <Compile Include="Contacts\AgentMatchingResidentialBuyersInfo.cs" />
     <Compile Include="Contacts\ContactFollowUpInfo.cs" />
     <Compile Include="Contacts\ContactConsultantInfo.cs" />
-    <Compile Include="Contacts\ContactGroupInfo.cs" />
     <Compile Include="Contacts\ContactInquiryDataInfo.cs" />
+    <Compile Include="Contacts\ContactTagResultInfo.cs" />
     <Compile Include="Contacts\ETeamMemberInfo.cs" />
+    <Compile Include="Contacts\ExternalSyncInfo.cs" />
     <Compile Include="Contacts\LandlordPreferenceInfo.cs" />
     <Compile Include="Contacts\LeadTypeInfo.cs" />
-    <Compile Include="Contacts\LeadStatusInfo.cs" />
+    <Compile Include="Contacts\ContactStatusInfo.cs" />
     <Compile Include="Contacts\ContactPurchaseTypeInfo.cs" />
     <Compile Include="Contacts\RenterPreferenceInfo.cs" />
     <Compile Include="Contacts\SecondaryOwnerInfo.cs" />
@@ -137,20 +155,28 @@
     <Compile Include="Contacts\UploadedProtectedFileInfo.cs" />
     <Compile Include="Contacts\ContactTagInfo.cs" />
     <Compile Include="Contacts\ContactAssignmentInfo.cs" />
+    <Compile Include="Contacts\WidgetsStatsInfo.cs" />
     <Compile Include="DataMiddleware\ConnectionDetailsInfo.cs" />
+    <Compile Include="Deals\DealInfo.cs" />
+    <Compile Include="Deals\DealSideInfo.cs" />
     <Compile Include="Deals\DealStatusInfo.cs" />
     <Compile Include="Deals\DealTypeInfo.cs" />
     <Compile Include="Files\UploadedFileInfo.cs" />
     <Compile Include="Listings\CrossMarketingListingInfo.cs" />
     <Compile Include="Listings\CrossMarketingListingShareOptionInfo.cs" />
     <Compile Include="Listings\CrossMarketingListingShareUserInfo.cs" />
+    <Compile Include="Listings\ListingDailyQuickLookConfigInfo.cs" />
     <Compile Include="Listings\ListingExpenseCategoryInfo.cs" />
+    <Compile Include="Listings\ListingImpressionsInfo.cs" />
+    <Compile Include="Listings\ListingLeadInfo.cs" />
+    <Compile Include="Listings\PocketListingInfo.cs" />
     <Compile Include="MarketingAutomationSettings\MarketingAutomationSettingInfo.cs" />
     <Compile Include="MassEmail\MassEmailClickThroughUrlStatsInfo.cs" />
     <Compile Include="MassEmail\MassEmailContactStatsInfo.cs" />
     <Compile Include="MassEmail\MassEmailStatsInfo.cs" />
     <Compile Include="PropertyWebsite\PropertyWebsiteDataInfo.cs" />
     <Compile Include="PropertyWebsite\PropertyWebsiteThemeInfo.cs" />
+    <Compile Include="Teams\TeamInfo.cs" />
     <Compile Include="Templates\TemplateDraftInfo.cs" />
     <Compile Include="Listings\ContactInquiryInfo.cs" />
     <Compile Include="Contacts\ContactNoteInfo.cs" />
@@ -183,11 +209,13 @@
     <Compile Include="QuickSearch\QuickSearchConfigurationInfo.cs" />
     <Compile Include="QuickSearch\QuickSearchResultItemInfo.cs" />
     <Compile Include="Saml\IdentityProviderInfo.cs" />
+    <Compile Include="Templates\EmailTemplateInfo.cs" />
     <Compile Include="Templates\TemplateInfo.cs" />
     <Compile Include="Templates\TemplateShareOptionInfo.cs" />
     <Compile Include="Templates\TemplateShareUserInfo.cs" />
     <Compile Include="Saml\Dotloop\DotloopServiceProviderInfo.cs" />
     <Compile Include="Templates\TemplatesTagsInfo.cs" />
+    <Compile Include="Templates\ThemeInfo.cs" />
     <Compile Include="Views\FeatureFlagInfo.cs" />
     <Compile Include="Views\ViewFeatureFlagsInfo.cs" />
     <Compile Include="Saml\XpressDocs\XpressDocsServiceProviderInfo.cs" />

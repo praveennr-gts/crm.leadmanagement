@@ -9,5 +9,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Saml
 	public interface IIdentityProviderDAL
 	{
 		Task<IdentityProviderInfo> GetIdentityProviderInfoAsync(string issuerId);
+
+		Task<IdentityProviderInfo> GetIdentityProviderInfoByIdWebsiteAsync(int idWebsite);
 	}
 }

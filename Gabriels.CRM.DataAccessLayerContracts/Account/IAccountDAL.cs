@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Autofac.Extras.DynamicProxy;
@@ -30,26 +29,48 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Account
 
 		Task<int> UpdateApplicationUserAsync(string email, string password, string facebookUrl, string twitterUrl,
 			string idNotificationPreference, string linkedInUrl, string realtorProfileUrl, string authenticationToken,
-			string googleSyncEnabled, string googleSyncAccessToken, string googleSyncExpirationDate, string googleSyncRefreshToken,
+			bool? googleSyncEnabled, string googleSyncAccessToken, string googleSyncExpirationDate, string googleSyncRefreshToken,
+			bool? exchangeSyncEnabled, string exchangeSyncAccessToken, string exchangeSyncExpirationDate, string exchangeSyncRefreshToken,
+			bool? exchangeServerSyncEnabled, string exchangeServerEmail, string exchangeServerLogin, string exchangeServerPassword, string exchangeServer,
 			string leadRoutingEnabled, string instagramUrl, string contactEmail, string contactMobile, string contactWebsite,
 			string profileImageUrl, decimal? salesGoal, decimal? rentalsGoal, double? salesCommissionGoal, double? rentalsCommissionGoal,
-			bool followUpSMS, bool followUpEmail, bool followUpCalendar);
+			bool followUpSMS, bool followUpEmail, bool followUpCalendar, bool includeMyListingInDailyQuickLook, bool confluenceHelpEnabled);
 		Task<SalesPipelineInfo> GetSalesPipelineInfoAsync(int idAppUserContext, DateTime startDate, DateTime endDate);
 
 		Task<RentalsPipelineInfo> GetRentalsPipelineInfoAsync(int idAppUserContext, DateTime startDate, DateTime endDate);
 
 		Task<IEnumerable<ApplicationUserInfo>> GetApplicationUsersByIdsAsync(IEnumerable<IntValueInfo> idAppUsers);
 
+		Task<IEnumerable<ApplicationUserInfo>> GetApplicationUsersByIdAgentsAsync(IEnumerable<string> idAgents);
+
 		Task<Tuple<IEnumerable<AgentInfo>, int>> GetAgentsByTeamAsync(int idTeam, int idAppUserContext, string searchTerm, int? maxNoOfAgents);
 
 		Task<Tuple<IEnumerable<AgentInfo>, int>> GetAgentsByAccountDataAsync(int idAccount, int idAccountGroup, int idAppUserContext, string searchTerm, int? maxNoOfAgents);
 
+		Task<Tuple<IEnumerable<AgentInfo>, int>> GetAgentsWithOrWithoutUserAccountsByAccountDataAsync(int idAccount, string idAgent, int idAccountGroup, int idAppUserContext, string searchTerm, int maxNoOfAgents);
+
+		Task<Tuple<IEnumerable<AgentInfo>, int>> GetBrokerAgentsWithOrWithoutUserAccountsByAccountDataAsync(int idAccount, int idAccountGroup, int idAppUserContext, string searchTerm, int maxNoOfAgents);
+
 		Task<IEnumerable<AgentInfo>> GetAgentsBySearchTermAsync(int idAppUserContext, string searchTerm, int count);
-		
+
+		Task<IEnumerable<AgentInfo>> GetAgentsForReportFilterAsync(int idAppUserContext, string searchTerm, int count);
+
+		Task<IEnumerable<AgentInfo>> GetAgentsDetailsByIdsAsync(int idWebsite, IEnumerable<StringValueInfo> idAgents);
+
 		Task<Tuple<IEnumerable<AgentInfo>, int>> GetDEClearingCenterAgentsAsync(int idAppUserContext, string searchTerm, int? maxNoOfAgents);
 		
 		Task<Tuple<IEnumerable<AgentInfo>, int>> GetDECityRealtyAgentsAsync(int idAppUserContext, string searchTerm, int? maxNoOfAgents);
 
+		Task<IEnumerable<AgentInfo>> GetDEConsultants(int idAppUserContext);
+
+		Task<IEnumerable<AgentInfo>> GetDEConsultantsAndManagers(int idAppUserContext);
+
+		Task<IEnumerable<AgentInfo>> GetTeamMembersByIdAppUserAsync(int idAppUser);
+
 		Task<IEnumerable<AgentInfo>> GetTeamMembersByTeamLeadIdAppUserAsync(int idAppUser);
+
+		Task<IEnumerable<AgentInfo>> GetTeamMembersByIdAppUserForListingsAsync(int idAppUser);
+
+		Task<IEnumerable<RegionInfo>> GetRegionsAsync(int idWebsite);
 	}
 }

@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_Utility_ComingSoon_SaveLead') IS NOT NULL
 	DROP PROCEDURE usp_Utility_ComingSoon_SaveLead
 GO
 
-CREATE PROCEDURE usp_Utility_ComingSoon_SaveLead @IdPocketListing INT
+CREATE PROCEDURE [dbo].[usp_Utility_ComingSoon_SaveLead] @IdPocketListing INT
 	,@Name NVARCHAR(100) = NULL
 	,@Email VARCHAR(20) = NULL
 	,@Phone NVARCHAR(100) = NULL
@@ -59,32 +59,33 @@ BEGIN
 				) -- Add master login deduplication check
 			AND ct.IdAccountGroup = @IdAccountGroup
 			AND ISNULL(cee.Email, '') = @Email
-			AND ISNULL(ct.NAME, '') = @Name
+			AND ISNULL(ct.FirstName, '') = @Name
+			AND ISNULL(ct.LastName, '') = ''
 			AND ISNULL(ct.IdAgent, '') = @IdAgent
 			AND ct.Active = 1
-			AND a.IdLeadStatus <> - 10
+			AND ct.IdContactStatus <> - 10
 		ORDER BY a.IdLead DESC
 	END
 
 	IF @IdLead IS NULL
 	BEGIN
 		INSERT INTO dbo.Contact (
-			IdContactGroup
-			,IdAgent
+			IdAgent
 			,IdAccount
 			,IdAccountGroup
-			,NAME
+			,FirstName
 			,DateCreated
 			,Active
+			,IdContactStatus
 			)
 		VALUES (
-			0
-			,@IdAgent
+			@IdAgent
 			,@IdAccount
 			,@IdAccountGroup
 			,ISNULL(@Name, '')
 			,GetDate()
 			,1
+			,10
 			)
 
 		SET @IdContact = SCOPE_IDENTITY()
@@ -157,15 +158,13 @@ BEGIN
 		--------------------------------------------
 		INSERT INTO dbo.Lead (
 			IdWebsite
-			,IdContact
-			,IdLeadStatus
+			,IdContact			
 			,IdLeadType
 			)
 		VALUES (
 			@IdWebsite
 			,@IdContact
-			,10
-			,10
+			,10			
 			)
 
 		SET @IdLead = SCOPE_IDENTITY()
@@ -189,7 +188,11 @@ BEGIN
 	SELECT IdNotificationType = 20
 		,IdLead = @IdLead
 		,Comments = 'Pocket Listing lead aggregation.'
-		,ProcessStatus = 0
+		,ProcessStatus = (
+			SELECT IdEmailProcessStatus
+			FROM Configuration_EmailProcessStatus
+			WHERE [NAME] = 'ReadyToProcess'
+			)
 
 	EXEC usp_CRM_CreateComingSoonAutoResponderEvent @IdPocketListing = @IdPocketListing
 		,@IdLead = @IdLead

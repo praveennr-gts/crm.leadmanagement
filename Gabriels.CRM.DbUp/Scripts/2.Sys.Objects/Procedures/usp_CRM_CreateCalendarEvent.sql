@@ -40,6 +40,11 @@ BEGIN
 		,@IdAccount1 INT
 		,@IdAccountGroup1 INT
 		,@IdCalendarEvent INT
+		,@AccountHierarchy NVARCHAR(200)
+
+	SELECT @AccountHierarchy = AccountHierarchy
+	FROM AppUser
+	WHERE IdAppUser = @IdAppUser
 
 	-------------------------------------------------------------------------------------------		
 	IF @IdContact IS NULL
@@ -47,7 +52,7 @@ BEGIN
 		FROM Lead WITH (NOLOCK)
 		WHERE IdLead = @IdLead
 
-	SELECT @Name = NAME
+	SELECT @Name = FirstName+' '+LastName
 		,@Email = ce.Email
 		,@Phone = cp.Phone
 	FROM Contact a WITH (NOLOCK)
@@ -106,6 +111,7 @@ BEGIN
 		,IdListing
 		,DateModified
 		,IdContact
+		,AccountHierarchy
 		)
 	VALUES (
 		@IdAppuser
@@ -140,6 +146,7 @@ BEGIN
 		,@IdListing
 		,ISNULL(@DateModified, GETDATE())
 		,@IdContact
+		,@AccountHierarchy
 		)
 
 	SET @IdCalendarEvent = SCOPE_IDENTITY()
@@ -160,6 +167,12 @@ BEGIN
 		SELECT @IdCalendarEvent
 			,@ExternalSyncId
 			,2
+		
+UNION
+		
+		SELECT @IdCalendarEvent
+			,@ExternalSyncId
+			,3
 	END
 	ELSE
 		INSERT INTO Calendar_ExternalSync (

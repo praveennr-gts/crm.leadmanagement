@@ -36,7 +36,7 @@ BEGIN
 	IF @IdAccountGroup = 10
 	BEGIN
 		SELECT @Agents = value
-		FROM [10.80.0.161].RE_SIR.dbo.Endeca_ListingsAgents WITH (NOLOCK)
+		FROM [$SIREndecaServer$].$SIREndecaDBName$.dbo.Endeca_ListingsAgents WITH (NOLOCK)
 		WHERE IdListing_Web = @IdListing
 			AND fieldname = 'idagents'
 
@@ -61,7 +61,7 @@ BEGIN
 	ELSE IF @IdAccountGroup = 170
 	BEGIN
 		SELECT @Agents = value
-		FROM [10.80.0.126].RE_CIRE.dbo.Endeca_ListingsAgents WITH (NOLOCK)
+		FROM [$CIREEndecaServer$].$CIREEndecaDBName$.dbo.Endeca_ListingsAgents WITH (NOLOCK)
 		WHERE IdListing_Web = @IdListing
 			AND fieldname = 'idagents'
 
@@ -86,7 +86,7 @@ BEGIN
 	ELSE IF @IdAccountGroup = 526
 	BEGIN
 		SELECT @Agents = value
-		FROM [10.80.0.166].RE_Independent_Brokers_G2.dbo.Endeca_ListingsAgents WITH (NOLOCK)
+		FROM [$DEEndecaServer$].$DEEndecaDBName$.dbo.Endeca_ListingsAgents WITH (NOLOCK)
 		WHERE IdListing_Web = @IdListing
 			AND fieldname = 'idagents'
 
@@ -111,7 +111,7 @@ BEGIN
 	ELSE IF @IdAccountGroup = 279
 	BEGIN
 		SELECT @Agents = value
-		FROM [10.80.0.127].RE_SIR_IndAffiliates_G1.dbo.Endeca_ListingsAgents WITH (NOLOCK)
+		FROM [$TTREndecaServer$].$TTREndecaDBName$.dbo.Endeca_ListingsAgents WITH (NOLOCK)
 		WHERE IdListing_Web = @IdListing
 			AND fieldname = 'idagents'
 
@@ -136,7 +136,37 @@ BEGIN
 	ELSE IF @IdAccountGroup = 279
 	BEGIN
 		SELECT @Agents = value
-		FROM [10.80.0.127].RE_SIR_IndAffiliates_G1.dbo.Endeca_ListingsAgents WITH (NOLOCK)
+		FROM [$TTREndecaServer$].$TTREndecaDBName$.dbo.Endeca_ListingsAgents WITH (NOLOCK)
+		WHERE IdListing_Web = @IdListing
+			AND fieldname = 'idagents'
+
+		INSERT INTO #Agents (IdAgent)
+		SELECT a.Value
+		FROM dbo.Split(@Agents, '^') a
+
+		UPDATE #Agents
+		SET IdAgent = replace(IdAgent, '-a-', '#')
+
+		UPDATE #Agents
+		SET IdAgent = RIGHT(IdAgent, CHARINDEX('#', REVERSE(IdAgent)) - 1)
+
+		SELECT c.IdAppUser
+			,b.IdAgent
+			,b.AgentEmail
+		FROM #Agents a
+		INNER JOIN cache_agent b ON a.IdAgent = b.IdAgent
+			AND b.IdWebsite = @IdWebsite
+		LEFT JOIN AppUser c ON b.IdAgent = c.IdRecord
+	END
+	ELSE IF @IdAccountGroup IN (
+			524
+			,584
+			,605
+			,536
+			)
+	BEGIN
+		SELECT @Agents = value
+		FROM [$IBG3EndecaServer$].$IBG3EndecaDBName$.dbo.Endeca_ListingsAgents WITH (NOLOCK)
 		WHERE IdListing_Web = @IdListing
 			AND fieldname = 'idagents'
 
@@ -161,7 +191,7 @@ BEGIN
 	ELSE
 	BEGIN
 		SELECT @Agents = value
-		FROM [10.80.0.126].RE_Independent_Brokers.dbo.Endeca_ListingsAgents WITH (NOLOCK)
+		FROM [$IBEndecaServer$].$IBEndecaDBName$.dbo.Endeca_ListingsAgents WITH (NOLOCK)
 		WHERE IdListing_Web = @IdListing
 			AND fieldname = 'idagents'
 
@@ -184,7 +214,6 @@ BEGIN
 		LEFT JOIN AppUser c ON b.IdAgent = c.IdRecord
 	END
 END
-
 GO
 
 GRANT EXEC

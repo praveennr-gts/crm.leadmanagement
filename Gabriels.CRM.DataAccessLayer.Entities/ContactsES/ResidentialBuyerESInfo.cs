@@ -55,5 +55,8 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 
 		[JsonProperty("listings")]
 		public IEnumerable<AddressESInfo> Listings { get; set; }
+
+		[JsonProperty("propertyPurpose")]
+		public string PropertyPurpose { get; set; }
 	}
 }

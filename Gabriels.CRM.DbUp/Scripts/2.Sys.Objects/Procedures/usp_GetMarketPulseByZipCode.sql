@@ -24,26 +24,30 @@ BEGIN
 		,@AveragePricePerSquareFoot DECIMAL(24, 2)
 		,@IdAgent VARCHAR(30) = NULL
 		,@BrokerListings INT
+		,@PocketListings INT
+		,@PocketIdAgent VARCHAR(50) = NULL
 
 	SELECT @IdAgent = Convert(VARCHAR, @IdWebsite) + '-a-' + IdRecord
-	FROM AppUser WITH(NOLOCK)
+		,@PocketIdAgent = IdRecord
+	FROM AppUser WITH (NOLOCK)
 	WHERE IdAppUser = @IdAppUser
 		AND RecordType = 2
 
 	SELECT @IdAccountGroup = a.IdAccountGroup
 		,@IdAccount = a.IdAccount
 	FROM Configuration_Feature a WITH (NOLOCK)
-		INNER JOIN Cache_ParentAccounts b WITH (NOLOCK) ON a.IdAccountGroup = b.IdAccountGroup
-			AND a.IdAccount = b.IdAccount
+	INNER JOIN Cache_ParentAccounts b WITH (NOLOCK) ON a.IdAccountGroup = b.IdAccountGroup
+		AND a.IdAccount = b.IdAccount
 	WHERE b.IdWebsite = @IdWebsite
-	
 
 	SELECT @BuyerNeeds = Count(a.Idcontact)
 	FROM contact a WITH (NOLOCK)
 	INNER JOIN Lead b WITH (NOLOCK) ON a.IdContact = b.IdContact
 	INNER JOIN LeadRecordAssociation c WITH (NOLOCK) ON b.IdLead = c.IdLead
 	INNER JOIN ListingDetails_MarketPulse d ON c.IdRecord = d.Idlisting
-	WHERE d.Idwebsite=@Idwebsite AND d.ZipCode= @Zipcode AND a.IdAccountGroup = @IdAccountGroup
+	WHERE d.Idwebsite = @Idwebsite
+		AND d.ZipCode = @Zipcode
+		AND a.IdAccountGroup = @IdAccountGroup
 		AND (
 			a.IdAccount = @IdAccount
 			OR @IdAccount = 0
@@ -51,7 +55,9 @@ BEGIN
 
 	SELECT @ActiveListings = Count(*)
 	FROM ListingDetails_MarketPulse
-	WHERE Idwebsite=@Idwebsite AND ZipCode= @Zipcode AND CodeMarketStatus NOT IN (
+	WHERE Idwebsite = @Idwebsite
+		AND ZipCode = @Zipcode
+		AND CodeMarketStatus NOT IN (
 			4
 			,32
 			)
@@ -59,24 +65,34 @@ BEGIN
 	SELECT @ClosedSales = Count(*)
 	FROM Deal a WITH (NOLOCK)
 	INNER JOIN ListingDetails_MarketPulse b WITH (NOLOCK) ON a.IdListing = b.Idlisting
-	WHERE b.Idwebsite=@Idwebsite AND b.ZipCode= @Zipcode AND  a.IdDealStatus = 20
+	WHERE b.Idwebsite = @Idwebsite
+		AND b.ZipCode = @Zipcode
+		AND a.IdDealStatus = 20
 
 	SELECT @PendingSales = Count(*)
 	FROM ListingDetails_MarketPulse
-	WHERE Idwebsite=@Idwebsite AND ZipCode= @Zipcode AND  CodeMarketStatus = 16
+	WHERE Idwebsite = @Idwebsite
+		AND ZipCode = @Zipcode
+		AND CodeMarketStatus = 16
 
-	SELECT @AverageTimeOnMarket = avg(ISNULL(datediff(d, SoldDate, LoadDate), 0))
+	SELECT @AverageTimeOnMarket = AVG(ISNULL(datediff(d, LoadDate, SoldDate), 0))
 		,@AverageSoldPrice = Avg(ISNULL(Price, 0))
 	FROM ListingDetails_MarketPulse
-	WHERE Idwebsite=@Idwebsite AND ZipCode= @Zipcode AND CodeMarketStatus = 4
+	WHERE Idwebsite = @Idwebsite
+		AND ZipCode = @Zipcode
+		AND CodeMarketStatus = 4 AND SoldDate <> '1900-01-01 00:00:00.000' AND LoadDate <> '1900-01-01 00:00:00.000'
 
 	SELECT @AveragePricePerSquareFoot = avg(SquareFeet)
 	FROM ListingDetails_MarketPulse
-	WHERE Idwebsite=@Idwebsite AND ZipCode= @Zipcode AND SquareFeet > 0
+	WHERE Idwebsite = @Idwebsite
+		AND ZipCode = @Zipcode
+		AND SquareFeet > 0
 
 	SELECT @BrokerListings = Count(*)
 	FROM ListingDetails_MarketPulse
-	WHERE Idwebsite=@Idwebsite AND ZipCode= @Zipcode AND (
+	WHERE Idwebsite = @Idwebsite
+		AND ZipCode = @Zipcode
+		AND (
 			ListingAgents LIKE '%' + @IdAgent + '%'
 			OR @IdAgent IS NULL
 			)
@@ -84,7 +100,18 @@ BEGIN
 			4
 			,32
 			)
-		AND DataSourceType=640
+		AND DataSourceType = 640
+
+	SELECT @PocketListings = COUNT(*)
+	FROM Listing_PocketListing
+	WHERE Active = 1
+		AND ZipCode = @Zipcode
+		AND IdAgent = ISNULL(@PocketIdAgent, IdAgent)
+		AND IdAccountGroup = @IdAccountGroup
+		AND (
+			IdAccount = @IdAccount
+			OR @IdAccount = 0
+			)
 
 	IF ISNULL(@BuyerNeeds, 0) > 0
 		OR ISNULL(@ActiveListings, 0) > 0
@@ -93,7 +120,7 @@ BEGIN
 		OR ISNULL(@AverageTimeOnMarket, 0) > 0
 		OR ISNULL(@AverageSoldPrice, 0) > 0
 		SELECT @BuyerNeeds AS BuyerNeeds
-			,0 AS PocketListings
+			,@PocketListings AS PocketListings
 			,0 AS ComingSoon
 			,@ActiveListings AS ActiveListings
 			,@PendingSales AS PendingSales
@@ -103,6 +130,7 @@ BEGIN
 			,@AveragePricePerSquareFoot AS AveragePricePerSquareFoot
 			,@BrokerListings AS BrokerListings
 END
+
 GO
 
 GRANT EXEC

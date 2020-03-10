@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_CRM_GetWorkflowDetailsQuickSearchResults') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetWorkflowDetailsQuickSearchResults
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_GetWorkflowDetailsQuickSearchResults] ---3,'irina',50
+CREATE PROCEDURE [dbo].[usp_CRM_GetWorkflowDetailsQuickSearchResults]
 	@IdAppUser INT
 	,@SearchTerm VARCHAR(30)
 	,@ResultCount INT = 5
@@ -17,6 +17,7 @@ BEGIN
 	DECLARE @IdAccountGroup INT
 		,@IdAccount INT
 		,@IdAgent VARCHAR(30)
+		,@AccountHierarchy NVARCHAR(200)
 
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
@@ -25,22 +26,28 @@ BEGIN
 				THEN IdRecord
 			ELSE NULL
 			END
-	FROM AppUser
+	FROM AppUser WITH (NOLOCK)
 	WHERE IdAppUser = @IdAppUser
+
+	SELECT @AccountHierarchy = AccountHierarchy
+	FROM Cache_ParentAccounts WITH (NOLOCK)
+	WHERE IdAccountGroup = @IdAccountGroup
+		AND IdAccount = @IdAccount
 
 	SELECT TOP (@ResultCount) a.NAME AS Title
 		,a.Description AS Subtitle
 		,a.IdDripMarketingWorkflow AS Id
-	FROM DripMarketingWorkflow a
+	FROM DripMarketingWorkflow a WITH (NOLOCK)
 	WHERE (
 			(
 				(
 					IdAccount = @IdAccount
 					OR IdAccount = 0
+					OR AccountHierarchy LIKE @AccountHierarchy + '%'
 					)
 				AND IdAccountGroup = @IdAccountGroup
 				AND (
-					IdAgent = @IdAgent
+					IdAgent = ISNULL(@IdAgent,IdAgent)
 					OR IdAgent = ''
 					)
 				)

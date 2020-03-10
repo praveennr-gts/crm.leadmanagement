@@ -1,23 +1,24 @@
-﻿using Gabriels.CRM.Common.Logging;
+﻿using Gabriels.CRM.BusinessLayer.Configuration;
+using Gabriels.CRM.Common.Authorization;
+using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadManagement;
 using LeadManagement.Base;
 using System;
+using System.Net;
 using System.Threading.Tasks;
 using System.Web;
 
 namespace LeadManagement.ajax
 {
-	public abstract class AjaxHandler : BaseHttpTaskAsyncHandler
+    public abstract partial class AjaxHandler : BaseHttpTaskAsyncHandler
 	{
-		protected ActionParams ActionParameters { get; private set; }
+		public IAuthorizationManager AuthorizationManager { get; set; }
 
-		protected bool ShouldMockData
-		{
-			get
-			{
-				return ActionParameters?.GetBoolorNull("shouldMockData") ?? false;
-			}
-		}
+		public IConfigurationBL ConfigurationBL { get; set; }
+
+        protected ActionParams ActionParameters { get; private set; }
+
+		protected bool ShouldMockData => ActionParameters?.GetBoolorNull("shouldMockData") ?? false;
 
 		/// <summary>
 		/// When overridden in a derived class, gets a value that indicates whether the task handler class instance can be reused for another asynchronous task.
@@ -52,12 +53,54 @@ namespace LeadManagement.ajax
 				ExceptionLogger.LogException(new CRMException("Casting ActionParams", ex));
 			}
 
-			var result = LeadManagementHelper.Serialize(await GetActionResult(context.Request["action"]));
+			// get page action
+			var action = context.Request["action"];
+			if (string.IsNullOrWhiteSpace(action))
+			{
+				HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action");
+				return;
+			}
+
+			var permissionsDictionaryKey = new Tuple<Type, string>(GetType().BaseType, action);
+			if (PageActionsPermissionsDictionary.ContainsKey(permissionsDictionaryKey) && !AuthorizationManager.IsUserAuthorized(PageActionsPermissionsDictionary[permissionsDictionaryKey]))
+			{
+				HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action");
+				return;
+			}
+
+			var configurationFeatureDictionaryKey = new Tuple<Type, string>(GetType().BaseType, action);
+			if (PageActionsConfigurationFeatureDictionary.ContainsKey(configurationFeatureDictionaryKey) && 
+				!ConfigurationBL.IsConfigurationFeatureEnabled(PageActionsConfigurationFeatureDictionary[configurationFeatureDictionaryKey]))
+			{
+				HandleError((int)HttpStatusCode.InternalServerError, "Feature is not enabled");
+				return;
+			}
+
+            var result = LeadManagementHelper.Serialize(await GetActionResult(context.Request["action"]));
 
 			context.Response.Write(result);
 			context.Response.End();
 		}
+		
+		protected void HandleError(int statusCode, string message)
+		{
+			HttpContext.Current.Response.Clear();
+			HttpContext.Current.Response.ClearContent();
+			HttpContext.Current.Response.ClearHeaders();
 
-		public abstract Task<ProcessActionResult> GetActionResult(string action);
+			HttpContext.Current.Response.StatusCode = statusCode;
+
+			var actionResult = new ProcessActionResult
+			{
+				Status = false,
+				Message = message,
+			};
+
+			HttpContext.Current.Response.ContentType = "application/json";
+			HttpContext.Current.Response.Write(LeadManagementHelper.Serialize(actionResult));
+			HttpContext.Current.Response.End();
+		}
+
+        public abstract Task<ProcessActionResult> GetActionResult(string action);
 	}
 }

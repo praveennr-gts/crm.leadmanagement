@@ -1,19 +1,20 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text.RegularExpressions;
-using System.Threading.Tasks;
-using System.Web;
-using System.Web.SessionState;
-using Gabriels.CRM.BusinessLayer.Configuration;
+﻿using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.BusinessLayer.Saml;
 using Gabriels.CRM.BusinessLayer.Views.Validators;
 using Gabriels.CRM.LeadManagement;
 using LeadManagement.Base;
 using LeadManagement.Utilities;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.RegularExpressions;
+using System.Threading.Tasks;
+using System.Web;
+using System.Web.SessionState;
 
 namespace LeadManagement
 {
@@ -25,6 +26,8 @@ namespace LeadManagement
 		public IConfigurationBL ConfigurationBL { get; set; }
 
 		public IViewValidatorFactory ViewValidatorFactory { get; set; }
+
+		public IIdentityProviderBL IdentityProviderBL { get; set; }
 
 		/// <summary>
 		/// When overridden in a derived class, provides code that handles an asynchronous task.
@@ -64,7 +67,18 @@ namespace LeadManagement
 
 				if (curLoginUser == null)
 				{
-					if (config["view"].ToString() != "homeview" && config["view"].ToString() != "signupview")
+					if (ConfigurationBL.IsConfigurationFeatureEnabled(FeatureFlags.EnableIdentityProviderRedirect, GetCurrentConfiguration()))
+					{
+						var identityProvider = await IdentityProviderBL.GetIdentityProviderInfoByIdWebsiteAsync(currentSiteSettings.IdWebsite);
+						if (identityProvider != null && !string.IsNullOrEmpty(identityProvider.SSOHttpRedirectBinding))
+						{
+							context.Response.Redirect(identityProvider.SSOHttpRedirectBinding);
+						}
+					}
+
+					if (config["view"].ToString() != "homeview" 
+						&& config["view"].ToString() != "signupview" 
+						&& config["view"].ToString() != "privacypolicyview")
 					{
 						var redirectUrl = view + (!string.IsNullOrEmpty(context.Request["id"]) ? "/" + context.Request["id"] : "");
 
@@ -99,10 +113,10 @@ namespace LeadManagement
 						}
 
 						else if (redirectUrl.Equals("ProjectManager-AQ", StringComparison.CurrentCultureIgnoreCase))
-                        {
-                            redirectUrl = "AQProjectManager";
-                        }
-                        else if (redirectUrl.Equals("ProjectManager-PMP", StringComparison.CurrentCultureIgnoreCase))
+						{
+							redirectUrl = "AQProjectManager";
+						}
+						else if (redirectUrl.Equals("ProjectManager-PMP", StringComparison.CurrentCultureIgnoreCase))
 						{
 							redirectUrl = "PMPTaskManager";
 						}
@@ -131,19 +145,23 @@ namespace LeadManagement
 						{
 							redirectUrl = "CompanyListingManager";
 						}
+						else if (redirectUrl.Equals("ListingManager/MlsListings", StringComparison.CurrentCultureIgnoreCase))
+						{
+							redirectUrl = "MlsListingManager";
+						}
 						else if (redirectUrl.Equals("OfflineListingManager/MyPrivate", StringComparison.CurrentCultureIgnoreCase))
 						{
 							redirectUrl = "MyOfflineListingManager";
 						}
-                        else if (redirectUrl.Equals("ListingManager/NotOnMLSCompanyListings", StringComparison.CurrentCultureIgnoreCase))
-                        {
-                            redirectUrl = "NotOnMLSCompanyListings";
-                        }
-                        else if (redirectUrl.Equals("ListingManager/CrossMarketingListings", StringComparison.CurrentCultureIgnoreCase))
-                        {
-                            redirectUrl = "CrossMarketingListings";
-                        }
-                        
+						else if (redirectUrl.Equals("ListingManager/NotOnMLSCompanyListings", StringComparison.CurrentCultureIgnoreCase))
+						{
+							redirectUrl = "NotOnMLSCompanyListings";
+						}
+						else if (redirectUrl.Equals("ListingManager/CrossMarketingListings", StringComparison.CurrentCultureIgnoreCase))
+						{
+							redirectUrl = "CrossMarketingListings";
+						}
+
 						else if (redirectUrl.Equals("OfflineListingManager/DBPrivate", StringComparison.CurrentCultureIgnoreCase))
 						{
 							redirectUrl = "DBOfflineListingManager";
@@ -152,10 +170,10 @@ namespace LeadManagement
 						{
 							redirectUrl = "TransactionManager";
 						}
-						else if(redirectUrl.Equals("ProjectManager-PMP/PmpApprovals", StringComparison.CurrentCultureIgnoreCase))
-                        {
-                            redirectUrl = "PMPTaskManager";
-                        }
+						else if (redirectUrl.Equals("ProjectManager-PMP/PmpApprovals", StringComparison.CurrentCultureIgnoreCase))
+						{
+							redirectUrl = "PMPTaskManager";
+						}
 						else if (Regex.IsMatch(redirectUrl, @"CustomerDetail/([0-9]+)-vendor", RegexOptions.IgnoreCase))
 						{
 							redirectUrl = redirectUrl.Split('-')[0].Replace("CustomerDetail", "VendorDetail");
@@ -164,7 +182,7 @@ namespace LeadManagement
 						redirectUrl += string.IsNullOrEmpty(qs) ? "" : "?" + qs;
 						context.Response.Redirect(AuthenticationManager.DefaultLoginPage + "?redirectUrl=" + redirectUrl, true);
 						return;
-					} 
+					}
 				}
 				else
 				{
@@ -203,7 +221,8 @@ namespace LeadManagement
 							ContactEmail = curLoginUser.ContactEmail,
 							ContactMobile = curLoginUser.ContactMobile,
 							ContactWebsite = curLoginUser.ContactWebsite,
-							TemplateHeaderLogo = curLoginUser.HeaderLogo,
+							TemplateHeaderLogo = curLoginUser.TemplateHeaderLogo,
+							TemplateHeaderLogoDark = curLoginUser.TemplateHeaderLogoDark,
 							IdNotificationPreference = curLoginUser.IdNotificationPreference,
 							AgentDecodeSpokenLanguages = curLoginUser.AgentDecodeSpokenLanguages,
 							DateFormat = curLoginUser.DateFormat,
@@ -215,13 +234,15 @@ namespace LeadManagement
 							FollowUpSMS = curLoginUser.FollowUpSMS,
 							FollowUpEmail = curLoginUser.FollowUpEmail,
 							FollowUpCalendar = curLoginUser.FollowUpCalendar,
+							ConfluenceHelpEnabled = curLoginUser.ConfluenceHelpEnabled,
+							IncludeMyListingInDailyQuickLook = curLoginUser.IncludeMyListingInDailyQuickLook
 							// ReSharper restore RedundantAnonymousTypePropertyName
 						};
 
 					config["id"] = context.Request["id"];
 					config["action"] = context.Request["action"];
 
-					if (!await ViewValidatorFactory.ViewFeatureValidator.IsValidAsync(view) 
+					if (!await ViewValidatorFactory.ViewFeatureValidator.IsValidAsync(view)
 					|| !await ViewValidatorFactory.ViewPermissionValidator.IsValidAsync(view))
 					{
 						config["error"] = "Not authorized!";
@@ -232,7 +253,7 @@ namespace LeadManagement
 
 				config["siteSettings"] = currentSiteSettings;
 				config["AdminMode"] = curLoginUser != null && curLoginUser.RecordType == RecordType.Broker;
-				
+
 				configuration = LeadManagementHelper.Serialize(config);
 				template = "~/includes/templates/index.txt";
 			}
@@ -243,12 +264,7 @@ namespace LeadManagement
 				context.Response.Cache.SetNoStore();
 				context.Response.Cache.SetExpires(DateTime.UtcNow.AddHours(-1));
 
-				var config = new Configuration
-				{
-					Current = AuthenticationManager.CurrentUser?.Configuration?.Current != null
-						? AuthenticationManager.CurrentUser?.Configuration?.Current.ToDictionary(kvp => kvp.Key, kvp => kvp.Value)
-						: ConfigurationBL.GetConfiguration().Current
-				};
+				var config = GetCurrentConfiguration();
 
 				if (!config.Current.ContainsKey("siteSettings"))
 					config.Current.Add("siteSettings", JObject.FromObject(SiteSettings.Current));
@@ -258,7 +274,7 @@ namespace LeadManagement
 					var siteCustomTemplates = LeadManagementHelper.CustomTemplateCollection.ContainsKey(currentSiteSettings.IdWebsite)
 						? LeadManagementHelper.CustomTemplateCollection[currentSiteSettings.IdWebsite]
 						: null;
-					
+
 					if (siteCustomTemplates != null)
 						config.Current.Add("templates", siteCustomTemplates);
 				}
@@ -274,7 +290,7 @@ namespace LeadManagement
 				}
 
 				config.Current.Add("AdminMode", curLoginUser != null && curLoginUser.RecordType == RecordType.Broker);
-				
+
 				configuration = ConfigurationBL.GetJsonConfiguration(config);
 
 				template = "~/includes/templates/js/userconfig.txt";
@@ -309,6 +325,18 @@ namespace LeadManagement
 
 			// transform it using Nustache
 			return Nustache.Core.Render.StringToString(templateContents, data);
+		}
+
+		private Configuration GetCurrentConfiguration()
+		{
+			var config = AuthenticationManager.CurrentUser != null
+							? AuthenticationManager.CurrentUser.Configuration
+							: ConfigurationBL.GetConfiguration(SiteSettings.GetConfiguration());
+
+			return new Configuration
+			{
+				Current = config.Current.ToDictionary(kvp => kvp.Key, kvp => kvp.Value)
+			};
 		}
 	}
 }

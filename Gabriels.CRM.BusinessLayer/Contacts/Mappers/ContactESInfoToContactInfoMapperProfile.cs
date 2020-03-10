@@ -27,10 +27,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 					map => map.ResolveUsing(src => src.Date.Anniversary))
 				.ForMember(dst => dst.PurchaseDate,
 					map => map.ResolveUsing(src => src.Date.PurchaseDate))
-				//.ForMember(dst => dst.ExternalSyncEsInfo,
-				//	map => map.ResolveUsing(src => new ExternalSyncESInfo { Google = "tbc", Outlook = "tbc" }))
 				.ForMember(dst => dst.Company,
-					map => map.ResolveUsing(src => new ContactCompanyInfo { Name = src.CompanyName }))
+					map => map.ResolveUsing(src => src.IdCompany.HasValue && src.IdCompany > 0 ? new ContactCompanyInfo { IdCompany = src.IdCompany } : null))
 				.ForMember(dst => dst.Flag,
 					map => map.ResolveUsing(src => src.Lead != null ? src.Lead.Flag : null))
 				.ForMember(x => x.Preference, opt => opt.Ignore());
@@ -55,6 +53,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 
 			CreateMap<AddressESInfo, ContactAddressInfo>();
 
+					   
 			CreateMap<AddressESInfo, ContactListingInfo>();
 
 			CreateMap<ResidentialBuyerESInfo, ContactPreferenceInfo>()
@@ -116,8 +115,10 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 					map => map.ResolveUsing(src => src.Id))
 				.ForMember(dst => dst.DateCreated,
 					map => map.ResolveUsing(src => src.Date.DateCreated))
-				.ForMember(dts => dts.Name,
-					map => map.ResolveUsing(src => src.Name))
+				.ForMember(dts => dts.FirstName,
+					map => map.ResolveUsing(src => src.FirstName))
+				.ForMember(dts => dts.LastName,
+					map => map.ResolveUsing(src => src.LastName))
 				.ForMember(dts => dts.AgentName,
 					map => map.ResolveUsing(src => src.AgentName))
 				.ForMember(dts => dts.DateAssigned,
@@ -129,17 +130,24 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 			
 			CreateMap<SecondaryOwnerESInfo, SecondaryOwnerInfo>();
 
+			CreateMap<ExternalSyncESInfo, ExternalSyncInfo>();
+
 			CreateMap<ContactESInfo, ContactFollowUpInfo>()
 				.ForMember(dst => dst.IdContact,
 					map => map.ResolveUsing(src => src.Id))
-				.ForMember(dts => dts.Name,
-					map => map.ResolveUsing(src => src.Name))
+				.ForMember(dts => dts.FirstName,
+					map => map.ResolveUsing(src => src.FirstName))
+				.ForMember(dts => dts.LastName,
+					map => map.ResolveUsing(src => src.LastName))
 				.ForMember(dts => dts.LastActive,
 					map => map.ResolveUsing(src => src.Date.LastActive))
 				.ForMember(dts => dts.Email,
 					map => map.ResolveUsing(src => src.Emails != null && src.Emails.Any() ? src.Emails.First().Email : null))
 				.ForMember(dts => dts.Phone,
 					map => map.ResolveUsing(src => src.Phones != null && src.Phones.Any() ? src.Phones.First().Phone : null));
+
+			CreateMap<ContactNoteESInfo, ContactNoteInfo>();
+
 		}
 	}
 }

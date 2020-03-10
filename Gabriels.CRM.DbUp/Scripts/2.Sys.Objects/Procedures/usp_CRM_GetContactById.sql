@@ -23,6 +23,7 @@ BEGIN
 		,@IdAccountGroup INT
 		,@IdAgent VARCHAR(50)
 		,@IdWebsite INT
+		,@ClientIdWebsite INT
 		,@VerificationCode VARCHAR(4000)
 		,@LatestNotifiedAgent VARCHAR(50)
 		,@RoutingAgents VARCHAR(4000)
@@ -30,38 +31,75 @@ BEGIN
 		,@RoutingMode INT
 		,@AuthenticationToken VARCHAR(500) = NULL
 		,@ChildRole VARCHAR(255) = NULL
+		,@IsShared BIT=0
+		,@IdWebsite_Status INT = 0
+		,@AccountHierarchy NVARCHAR(255)
 
 	SELECT @Idlead = IdLead
-	FROM Lead WITH (NOLOCK)
+	FROM Lead a WITH (NOLOCK)
 	WHERE IdContact = @IdContact
+
+
+	SELECT @IdAgent = IdAgent
+	FROM Contact a WITH (NOLOCK)
+	WHERE IdContact = @IdContact
+
+
 
 	------------------------------------------------------------------
 	-- User Details
 	------------------------------------------------------------------
 	IF (@IsAdminMode = 0)
 	BEGIN
+
+	IF ISNULL(@IdAgent,'')=''
+	BEGIN
 		SELECT @IdAccount = A.IdAccount
-			,@IdAccountGroup = A.IdAccountGroup				
+			,@IdAccountGroup = A.IdAccountGroup
 			,@AuthenticationToken = A.AuthenticationToken
 			,@IdAgent = CA.IdAgent
+			,@AccountHierarchy = A.AccountHierarchy
 		FROM dbo.AppUser A WITH (NOLOCK)
 		LEFT JOIN dbo.Cache_Agent CA WITH (NOLOCK) ON A.IdAccountGroup = CA.IdAccountGroup
 			AND A.IdAccount = CA.IdAccount
 			AND A.IdRecord = CA.IdAgent
 		WHERE A.IdAppUser = @IdAppUser
 	END
+	ELSE 
+	BEGIN
+	SELECT @IdAccount = CA.IdAccount
+			,@IdAccountGroup = CA.IdAccountGroup
+			,@AuthenticationToken = A.AuthenticationToken
+			,@IdAgent = CA.IdAgent
+			,@AccountHierarchy = CA.AccountHierarchy
+		FROM dbo.Cache_Agent CA WITH (NOLOCK)
+		LEFT JOIN dbo.AppUser A WITH (NOLOCK) ON A.IdAccountGroup = CA.IdAccountGroup
+			AND A.IdAccount = CA.IdAccount
+			AND A.IdRecord = CA.IdAgent
+		WHERE CA.IdAgent=@IdAgent
+	END
+	END
 	ELSE
 	BEGIN
 		SELECT @IdAccountGroup = IdAccountGroup
 			,@IdAccount = IdAccount
+			,@AccountHierarchy = AccountHierarchy
 		FROM Contact
 		WHERE IdContact = @IdContact
 	END
 
 	SELECT @IdWebsite = IdWebsite
+		,@ClientIdWebsite = ClientIdWebSite
 	FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
+
+	IF EXISTS (
+			SELECT TOP 1 1
+			FROM dbo.Configuration_ContactStatus WITH (NOLOCK)
+			WHERE IdWebsite = @IdWebsite
+			)
+		SET @IdWebsite_Status = @IdWebsite
 
 	IF (
 			(@IsAdminMode = 0)
@@ -141,20 +179,24 @@ BEGIN
 	END
 
 	SELECT @ChildRole = CASE 
-			WHEN P.[Key] = 'has-clearing-center-manager-behavior'
+			WHEN dbo.udf_IsUserAuthorized(@IdAppUser, 'has-clearing-center-manager-behavior') = 1
 				THEN 'Clearing Center Consultant'
-			WHEN P.[Key] = 'has-city-realty-manager-behavior'
+			WHEN dbo.udf_IsUserAuthorized(@IdAppUser, 'has-city-realty-manager-behavior') = 1
 				THEN 'City Realty Consultant'
 			END
-	FROM AppUser_Contexts AC WITH (NOLOCK)
-	INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
-	INNER JOIN RolePermissions RP WITH (NOLOCK) ON ACR.IdRole = RP.IdRole
-	INNER JOIN [Permissions] P WITH (NOLOCK) ON P.IdPermission = RP.IdPermission
-	WHERE P.[Key] IN (
-			'has-clearing-center-manager-behavior'
-			,'has-city-realty-manager-behavior'
+			
+	IF EXISTS(Select 1 FROM ContactTag a WITH (NOLOCK)
+	INNER JOIN Configuration_Tags b WITH (NOLOCK) ON a.IdTag = b.IdTag
+		AND b.IdAccountGroup = @IdAccountGroup
+		AND (
+			b.IdAccount = @IdAccount
+			OR b.IdAccount = 0
+			OR b.AccountHierarchy LIKE @AccountHierarchy + '%'
 			)
-		AND AC.IdAppUser = @IdAppUser
+	WHERE a.IdContact = @IdContact
+		AND a.Active = 1
+		AND b.IsCompanySendOnly=1)
+	SET @IsShared=1
 
 	------------------------------------------------------------------
 	-- User Details
@@ -162,17 +204,15 @@ BEGIN
 	IF @IdAccount IS NOT NULL
 	BEGIN
 		SELECT IdContact = a.IdContact
-			,IdContactGroup = a.IdContactGroup
-			,ContactGroupName = b.NAME
-			,b.[Key] AS 'ContactGroupKey'
-			,IsContactGroupRestricted = b.IsRestricted
 			,IdParentContact = a.IdParentContact
-			,ParentContactName = ISNULL(c.NAME, '')
+			,ParentContactName = ISNULL(c.FirstName, '')+' '+ISNULL(c.LastName, '')
+			,IdAgent = a.IdAgent
 			,IdAccount = a.IdAccount
 			,IdAccountGroup = a.IdAccountGroup
-			,IdAgent = a.IdAgent
-			,AgentName = cag.AgentNameFirst + ' ' + cag.AgentNameLast
-			,NAME = a.NAME
+			,AccountHierarchy = a.AccountHierarchy
+			,AgentName = ISNULL(cag.AgentNameFirst,'') + ' ' + ISNULL(cag.AgentNameLast,'')
+			,FirstName = ISNULL(a.FirstName, '')
+			,LastName = ISNULL(a.LastName, '')
 			,Email = cee.Email
 			,Phone = cp.Phone
 			,ExtraInfo = a.ExtraInfo
@@ -180,18 +220,8 @@ BEGIN
 			,DateCreated = a.DateCreated
 			,Active = a.Active
 			,IdLead = COALESCE(d.IdLead, e.IdLead, - 1)
-			,IdLeadStatus = d.IdLeadStatus
-			,SubscribedToEmails = CASE 
-				WHEN (
-						cee.Email = CU.Email
-						AND (
-							CU.IdAgent = ISNULL(@IdAgent, '')
-							OR CU.IdAgent = ''
-							)
-						)
-					THEN 0
-				ELSE a.SubscribedToEmails
-				END
+			,IdContactStatus = a.IdContactStatus
+			,SubscribedToEmails =  a.SubscribedToEmails
 			,(
 				SELECT (
 						CASE 
@@ -239,8 +269,7 @@ BEGIN
 				ELSE 0
 				END
 			,IdUser = d.IdUser
-			,IdLeadStatus = d.IdLeadStatus
-			,LeadStatusName = s.NAME
+			,IdContactStatus = a.IdContactStatus			
 			,IdLeadType = d.IdLeadType
 			,LeadRoutingVerificationCode = ISNULL(CASE 
 					WHEN @IdAgent IS NULL
@@ -248,24 +277,17 @@ BEGIN
 					ELSE p.VerificationCode
 					END, '')
 			,Flag = d.LeadFlag
-			,RecommendedLeadToken = ISNULL(r.RecommendedLeadToken, '')
 			,LeadRoutingVertificationCode = @VerificationCode
 			,Referral = d.Referral
 			,LeadTypeName = ltt.NAME
 			,a.IdAppUserConsultant
 			,d.DateAssigned
 		FROM dbo.Contact a WITH (NOLOCK)
-		INNER JOIN dbo.ContactGroup b WITH (NOLOCK) ON a.IdContactGroup = b.IdContactGroup
 		LEFT JOIN dbo.Contact c WITH (NOLOCK) ON a.IdParentContact = c.IdContact
-		LEFT JOIN dbo.Lead d WITH (NOLOCK) ON a.IdContact = d.IdContact
-		--AND d.IdLeadStatus > 0
-		LEFT JOIN dbo.LeadStatus s WITH (NOLOCK) ON d.IdLeadStatus = s.IdLeadStatus
+		LEFT JOIN dbo.Lead d WITH (NOLOCK) ON a.IdContact = d.IdContact		
 		LEFT JOIN dbo.Process_LeadRouting p WITH (NOLOCK) ON @IsAdminMode = 0
 			AND d.IdLead = p.IdLead
-		LEFT JOIN dbo.RecommendedLeadTokens r WITH (NOLOCK) ON @IsAdminMode = 0
-			AND d.IdLead = r.IdLead
-		LEFT JOIN dbo.Lead e WITH (NOLOCK) ON c.IdContact = e.IdContact
-		--AND e.IdLeadStatus > 0
+		LEFT JOIN dbo.Lead e WITH (NOLOCK) ON c.IdContact = e.IdContact	
 		LEFT JOIN ContactPurchaseType cpt WITH (NOLOCK) ON a.IdPurchaseType = cpt.IdPurchaseType
 		LEFT JOIN ContactEmails cee WITH (NOLOCK) ON a.IdContact = cee.Idcontact
 			AND cee.[Primary] = 1
@@ -297,22 +319,28 @@ BEGIN
 		LEFT JOIN dbo.LeadType ltt WITH (NOLOCK) ON @IsAdminMode = 0
 			AND d.IdLeadType = ltt.IdLeadType
 		LEFT JOIN Cache_Agent cag WITH (NOLOCK) ON a.IdAgent = cag.IdAgent
-			AND cag.IdWebsite = @IdWebsite
-		LEFT JOIN ContactSecondaryOwners CSO WITH (NOLOCK) ON a.IdContact = CSO.IdContact
-			AND CSO.IdAppUser = @IdAppUser			
-		WHERE a.IdContact = @IdContact
 			AND (
-				@IsAdminMode = 1 OR @ChildRole IS NOT NULL
+				(cag.IdWebsite = @IdWebsite)
+				OR (cag.IdWebsite = @ClientIdWebsite)
+				)
+		LEFT JOIN ContactSecondaryOwners CSO WITH (NOLOCK) ON a.IdContact = CSO.IdContact
+			AND CSO.IdAppUser = @IdAppUser
+		WHERE a.IdContact = @IdContact
+			AND a.IdAccountGroup = @IdAccountGroup
+			AND (
+				@IsAdminMode = 1
+				OR @ChildRole IS NOT NULL
 				OR (
 					(
 						a.IdAccount = @IdAccount
 						OR @IdAccount = 0
+						OR a.AccountHierarchy LIKE @AccountHierarchy + '%'
 						)
 					AND a.IdAccountGroup = @IdAccountGroup
 					AND (
 						a.IdAgent = ISNULL(@IdAgent, a.IdAgent)
-						OR d.IdLeadStatus >= 1000
-						OR e.IdLeadStatus >= 1000
+						OR a.IdContactStatus >= 1000
+						OR c.IdContactStatus >= 1000
 						OR (
 							LEN(@RoutingAgents) > 0
 							AND ',' + @RoutingAgents + ',' LIKE '%,' + @IdAgent + ',%'
@@ -321,14 +349,13 @@ BEGIN
 							SELECT IdAgent
 							FROM #Cache_AgentTeamIdAgents
 							)
-						OR b.IsShared = 'Y'
+						OR @IsShared = 1
 						OR a.IdAppUserConsultant = @IdAppUser
 						OR CSO.IdContact IS NOT NULL
 						)
 					AND a.Active = 1
 					)
 				)
-		ORDER BY a.NAME
 	END
 
 	EXEC [usp_GetContactTypesByIdContact] @IdContact
@@ -410,8 +437,7 @@ BEGIN
 		,IsDoormanRequired
 		,PetsAllowed
 		,IsPrimaryResidence
-		,IsIncomeProperty
-		,c.IdLeadStatus
+		,IsIncomeProperty		
 		,IsCurrentlyRenting
 		,MinCeilingHeight
 		,MaxCeilingHeight
@@ -428,9 +454,10 @@ BEGIN
 		,s.NAME AS LevelOfInterest
 		,ResidentialBudget
 		,CommercialBudget
+		,IdPropertyPurpose
 		,dbo.[udf_CRM_GetContactBuyersRank](c.IdContact, NULL) AS 'Rank'
 	FROM ContactPreference c WITH (NOLOCK)
-	LEFT JOIN dbo.LeadStatus s WITH (NOLOCK) ON c.IdLevelOfInterest = s.IdLeadStatus
+	LEFT JOIN dbo.Configuration_ContactStatus s WITH (NOLOCK) ON c.IdLevelOfInterest = s.IdContactStatus AND s.IdWebsite = @IdWebsite_Status
 	WHERE Idcontact = @IdContact
 	ORDER BY LevelOfInterest
 
@@ -522,6 +549,7 @@ BEGIN
 		AND (
 			b.IdAccount = @IdAccount
 			OR b.IdAccount = 0
+			OR b.AccountHierarchy LIKE @AccountHierarchy + '%'
 			)
 	WHERE a.IdContact = @IdContact
 		AND a.Active = 1
@@ -547,8 +575,26 @@ BEGIN
 			,2
 			,@Idlead
 	END
-END
-GO
+
+	DECLARE @ExternalSync AS TABLE(ExchangeOffice365 VARCHAR(200), Google VARCHAR(200), ExchangeServer VARCHAR(200))
+	INSERT INTO @ExternalSync
+	SELECT [1] AS ExchangeOffice365, [2] AS Google, [3] AS ExchangeServer
+	FROM
+	(
+	  SELECT ExternalSyncId, SyncProviderType FROM contact_externalsync WHERE IdContact = @IdContact
+	) d
+	PIVOT
+	(
+	  MAX(ExternalSyncId)
+	  FOR SyncProviderType IN ([1], [2], [3])
+	) PIV
+	UNION
+	SELECT '','',''------ To Satisfy Code side. Code side except a row to be returned
+
+	SELECT * FROM @ExternalSync
+	END
+	
+	GO
 
 GRANT EXEC
 	ON [dbo].usp_CRM_GetContactById

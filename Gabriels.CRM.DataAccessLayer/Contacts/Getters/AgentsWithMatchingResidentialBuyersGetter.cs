@@ -1,0 +1,67 @@
+﻿using Gabriels.CRM.Common.Logging;
+using Gabriels.CRM.DataAccessLayer.Contacts.Metas;
+using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
+using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;
+using Gabriels.CRM.DataAccessLayerContracts.Contacts.Getters;
+using Nest;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+
+
+namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
+{
+	class AgentsWithMatchingResidentialBuyersGetter : IAgentsWithMatchingResidentialBuyersGetter
+	{
+		private IElasticSearchClientProvider _elasticSearchClientProvider;
+		private IContactSearchFilterProvider _contactSearchFilterProvider;
+		private readonly IFieldSuffixProvider _fieldSuffixProvider;
+
+		public AgentsWithMatchingResidentialBuyersGetter(IElasticSearchClientProvider elasticSearchClientProvider, IContactSearchFilterProvider contactSearchFilterProvider, IFieldSuffixProvider fieldSuffixProvider)
+		{
+			_elasticSearchClientProvider = elasticSearchClientProvider;
+			_contactSearchFilterProvider = contactSearchFilterProvider;
+			_fieldSuffixProvider = fieldSuffixProvider;
+
+		}
+		public async Task<IDictionary<string, int>> GetAsync(IEnumerable<int> idContacts, DateTime? startDate, SellerESInfo sellerESInfo)
+		{
+			var idContactsFilter = _contactSearchFilterProvider.GetIdContactsFilter(idContacts);
+
+			var matchingResidentialBuyerPreference = _contactSearchFilterProvider.GetMatchedResidentialBuyerPreferenceFilter(sellerESInfo);
+
+			var queryContainer = idContactsFilter && matchingResidentialBuyerPreference;
+
+			if (startDate.HasValue)
+			{
+				queryContainer = queryContainer && _contactSearchFilterProvider.GetDateCreatedFilter(startDate, DateTime.Now);
+			}
+
+			var searchDescriptor = new SearchDescriptor<ContactESInfo>()
+									.Source(s => s
+											.Includes(i => i
+												.Fields(
+													f => f.IdAgent
+												)
+											)
+										)
+									.Query(query => queryContainer);
+
+			var elasticClient = _elasticSearchClientProvider.GetClient();
+
+			var result = await elasticClient.SearchAsync<ContactESInfo>(search => searchDescriptor);
+
+			if (!result.IsValid)
+			{
+				throw new CRMException(result.DebugInformation, result.OriginalException);
+			}
+
+			var dictionary = result.Documents.GroupBy(item => item.IdAgent).ToDictionary(group => group.Key, group => group.Count());
+
+			return dictionary;
+
+		}
+	}
+}
+

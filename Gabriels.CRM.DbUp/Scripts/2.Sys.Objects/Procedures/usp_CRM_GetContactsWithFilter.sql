@@ -8,16 +8,6 @@ IF OBJECT_ID('usp_CRM_GetContactsWithFilter') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetContactsWithFilter
 GO
 
-SET ANSI_NULLS ON
-GO
-
-SET QUOTED_IDENTIFIER ON
-GO
-
-IF OBJECT_ID('usp_CRM_GetContactsWithFilter') IS NOT NULL
-	DROP PROCEDURE usp_CRM_GetContactsWithFilter
-GO
-
 CREATE PROCEDURE [dbo].[usp_CRM_GetContactsWithFilter] @IdAccountGroup INT = NULL
 	,-- IdAgent is uniquely identified under each IdAccountGroup
 	@IdAgent NVARCHAR(50) = NULL
@@ -31,7 +21,6 @@ CREATE PROCEDURE [dbo].[usp_CRM_GetContactsWithFilter] @IdAccountGroup INT = NUL
 	,@SearchTerm VARCHAR(128) = NULL
 	,@OrderBy NVARCHAR(64) = NULL
 	,@OrderAscending BIT = 0
-	,@IdContactGroup INT = NULL
 	,@Tag VARCHAR(100) = NULL
 	,@IdLead INT = NULL
 	,@IncludeCompanyDetails BIT = 0
@@ -122,6 +111,19 @@ BEGIN
 			,'has-city-realty-manager-behavior'
 			)
 		AND ACR.IdAppUserContext = @IdAppUserContext
+		
+	IF ISNULL(@IdAgent,'')<>'' AND ISNULL(@IdContacts,'')=''
+	Begin
+
+	SET @IdContacts = STUFF((
+						SELECT ',' + Convert(Varchar,IdContact)
+						FROM Contact With(NOLOCK)
+						Where IdAccountGroup=@IdAccountGroup AND IdAccount=@IdAccount
+						AND IdAgent=@IdAgent AND Active=1
+						FOR XML PATH('')
+						), 1, 1, '')
+
+	END
 
 	DECLARE @SQL NVARCHAR(MAX);
 	DECLARE @PARAMDEFINITION NVARCHAR(MAX);
@@ -138,13 +140,12 @@ BEGIN
 		;WITH CTEResults AS
 	(SELECT 
 		IdContact				= a.IdContact,	
-		IdContactGroup				= a.IdContactGroup,	
-		ContactGroupName			= b.Name,
 		IdParentContact				= a.IdParentContact,
 		IdAccount				= a.IdAccount,
 		IdAccountGroup				= a.IdAccountGroup,
 		IdAgent					= a.IdAgent,
-		Name					= a.Name,
+		FirstName					= a.FirstName,
+		LastName					= a.LastName,
 		Email					= cee.Email,
 		Emails					= a.Email,
 		Phone					= cp.Phone,
@@ -188,7 +189,7 @@ BEGIN
 		ROW_NUMBER() OVER (ORDER BY '
 
 	IF (@OrderBy = 'Name')
-		SET @SQL = @SQL + 'a.[Name]'
+		SET @SQL = @SQL + 'a.[FirstName]+'' ''+a.[LastName]'
 	ELSE IF (@OrderBy = 'IdContactGroup')
 		SET @SQL = @SQL + 'b.[Name]'
 	ELSE IF (@OrderBy = 'Email')
@@ -211,8 +212,6 @@ BEGIN
 		'	
 	) AS RowNumber
 	FROM dbo.vw_ContactDetails a WITH(NOLOCK)
-		INNER JOIN dbo.ContactGroup b with(nolock)
-			ON a.IdContactGroup = b.IdContactGroup
 		LEFT JOIN dbo.Lead d WITH(NOLOCK)
 			ON a.IdContact = d.IdContact AND d.IdLeadStatus > 0
 		LEFT JOIN ContactCompanies cc WITH(NOLOCK)
@@ -221,10 +220,16 @@ BEGIN
 			ON a.IdContact = cee.IdContact AND cee.[Primary] = 1
 		LEFT JOIN ContactPhones cp WITH(NOLOCK)
 			ON a.IdContact = cp.IdContact AND cp.[Primary] = 1
-		LEFT JOIN (SELECT IdContact, Address1, Address2, City, State, Zip, Country,
-				ROW_NUMBER() OVER(PARTITION BY IdContactAddress ORDER BY IdContactAddress) as RowNo 
-				FROM ContactAddresses WITH(NOLOCK)) ca
-			ON a.IdContact = ca.IdContact AND RowNo = 1
+
+		OUTER APPLY (SELECT TOP 1 ca.IdContact, ca.Address1, ca.Address2, ca.City, ca.State, ca.Zip, ca.Country                  
+                FROM ContactAddresses ca WITH(NOLOCK) WHERE a.IdContact = ca.IdContact ORDER BY ca.IdContactAddress ) ca
+
+		LEFT JOIN (Select Top 1 ct.IdContact,cts.IsCompanySendOnly
+				FROM ContactTag ct 
+					Inner Join Configuration_Tags cts
+						on ct.IdTag=cts.IdTag AND cts.IsCompanySendOnly=1) cont
+			ON a.IdContact = cont.IdContact 
+
 		LEFT JOIN LeadStatus ls WITH(NOLOCK)
 			ON d.IdLeadStatus = ls.IdLeadStatus		
 		LEFT JOIN Cache_Agent cag WITH(NOLOCK)
@@ -252,7 +257,7 @@ BEGIN
 	WHERE '
 
 	IF (@AllowAgentAccessBrokerContacts = 'N')
-		SET @SQL = @SQL + '(b.IsShared = ''Y''
+		SET @SQL = @SQL + '(cont.IsCompanySendOnly=1
 		OR a.IdAppUserConsultant = @IdAppUser
 		OR a.IdAgent = ISNULL(@IdAgent, CASE WHEN @AllowBrokerAccessAgentContact=''Y'' OR d.LeadFlag=''Company Lead'' THEN a.IdAgent ELSE '''' END)
 		OR CSO.IdAppUser IS NOT NULL)'
@@ -277,10 +282,8 @@ BEGIN
 		SET @SQL = @SQL + 'AND (a.IdAgent = @IdAgent OR CSO.IdAppUser IS NOT NULL)'
 
 	IF (@SearchTerm IS NOT NULL)
-		SET @SQL = @SQL + ' AND ((ISNULL(a.name,'''') + ''^''+ ISNULL(cee.email,'''') + ''^'' + ISNULL(b.Name,'''') + ''^'' + ISNULL(ca.Address1,'''') + ''^'' + ISNULL(ca.Address2,'''') + ''^'' + ISNULL(ca.City,'''') + ''^'' + ISNULL(ca.State,'''') + ''^'' + ISNULL(ca.Zip,'''') + ''^'' + ISNULL(ca.Country,'''') + ''^'' + ISNULL(cp.Phone,'''')  ) like ''%'' + @SearchTerm + ''%'')'
+		SET @SQL = @SQL + ' AND ((ISNULL(a.FirstName,'''')+'' ''+(ISNULL(a.FirstName,'''')+ ''^''+ ISNULL(cee.email,'''') + ''^'' + ISNULL(ca.Address1,'''') + ''^'' + ISNULL(ca.Address2,'''') + ''^'' + ISNULL(ca.City,'''') + ''^'' + ISNULL(ca.State,'''') + ''^'' + ISNULL(ca.Zip,'''') + ''^'' + ISNULL(ca.Country,'''') + ''^'' + ISNULL(cp.Phone,'''')  ) like ''%'' + @SearchTerm + ''%'')'
 
-	IF (@IdContactGroup IS NOT NULL)
-		SET @SQL = @SQL + 'AND a.IdContactGroup = @IdContactGroup '
 
 	IF (@Tag IS NOT NULL)
 		AND @Tag <> '-1'
@@ -340,8 +343,8 @@ BEGIN
 
 	
 	SELECT IdContact, IdParentContact
-		, CASE IdParentContact WHEN NULL THEN NULL ELSE (SELECT Name FROM Contact WHERE IdContact = CTEResults.IdParentContact) END AS ParentContactName
-		, IdContactGroup, ContactGroupName, IdLead, IdAgent, IdAccount, IdAccountGroup, Name, Email, Phone, ExtraInfo, DateCreated, Tag
+		, CASE IdParentContact WHEN NULL THEN NULL ELSE (SELECT ISNULL(FirstName,'''')+''''+ISNULL(LastName,'''') FROM Contact WHERE IdContact = CTEResults.IdParentContact) END AS ParentContactName
+		, IdLead, IdAgent, IdAccount, IdAccountGroup, FirstName, LastName, Email, Phone, ExtraInfo, DateCreated, Tag
 		, CompanyName, EmployeeCount, Flag, ContactListingsCount, SavedListingsCount, SavedSearchesCount, ListingSearchesCount
 		, Address1, Address2, City, State, Zip, Country, IdWebsite, IdUser, DateLastActive as LastActive, IdLeadStatus, LeadStatusName, IdLeadType
 		, SubscribedToEmails, Consultant, AgentName, ContactTypeIds, CommercialBudget, ResidentialBudget, RenterBudget, IdAppUSerConsultant 
@@ -366,7 +369,6 @@ BEGIN
 							,@SearchTerm VARCHAR(128) = NULL
 							,@OrderBy NVARCHAR(64)
 							,@OrderAscending BIT = 0
-							,@IdContactGroup INT=NULL
 							,@Tag VARCHAR(100)=NULL
 							,@IdLead INT =NULL
 							,@IncludeCompanyDetails Bit=0
@@ -392,7 +394,6 @@ BEGIN
 		,@IdAccount = @IdAccount
 		,@IdAgent = @IdAgent
 		,@IdContacts = @IdContacts
-		,@IdContactGroup = @IdContactGroup
 		,@Tag = @Tag
 		,@RecordsFrom = @RecordsFrom
 		,@RecordsTo = @RecordsTo
@@ -414,11 +415,8 @@ BEGIN
 		,@IdAppuser = @IdAppuser
 		,@ChildRole = @ChildRole
 END
-GO
 
-GRANT EXEC
-	ON [dbo].usp_CRM_GetContactsWithFilter
-	TO [crm]
+GO
 
 GRANT EXEC
 	ON [dbo].usp_CRM_GetContactsWithFilter

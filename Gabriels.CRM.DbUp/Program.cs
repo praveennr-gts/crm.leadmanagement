@@ -25,8 +25,14 @@ namespace Gabriels.CRM.DbUp
 				{ "TTREndecaDBName" , ConfigurationManager.AppSettings["TTREndecaDBName"] },
 				{ "IBEndecaServer" , ConfigurationManager.AppSettings["IBEndecaServer"] },
 				{ "IBEndecaDBName" , ConfigurationManager.AppSettings["IBEndecaDBName"] },
+				{ "IBG3EndecaServer" , ConfigurationManager.AppSettings["IBG3EndecaServer"] },
+				{ "IBG3EndecaDBName" , ConfigurationManager.AppSettings["IBG3EndecaDBName"] },
+
 				{ "CMSDBServer" , ConfigurationManager.AppSettings["CMSDBServer"] },
 				{ "CMSDBName" , ConfigurationManager.AppSettings["CMSDBName"] },
+
+				{ "RenoPersonalizationDBServer" , ConfigurationManager.AppSettings["RenoPersonalizationDBServer"] },
+				{ "RenoPersonalizationDBName" , ConfigurationManager.AppSettings["RenoPersonalizationDBName"] },
 			};
 
 			var runner = new Runner(connectionString, variables);

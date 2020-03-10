@@ -12,7 +12,6 @@ namespace Gabriels.CRM.LeadManagement
     public static class ListingDocumentController
     {
         #region AddListingDocument
-        [RequiresAuthentication]
         public static int AddListingDocument(string IdListing,
                             string IdDocumentTemplate,
                             int? IdDocumentType,
@@ -58,7 +57,6 @@ namespace Gabriels.CRM.LeadManagement
         }
         #endregion
         #region UpdateListingDocument
-        [RequiresAuthentication]
         public static bool UpdateListingDocument(int IdDocument,
                             string IdDocumentTemplate,
                             int? IdDocumentType,
@@ -99,58 +97,6 @@ namespace Gabriels.CRM.LeadManagement
        
         #endregion
 
-        #region Custom_Warburg SubmitListingDocumentForReview
-
-        public static bool SubmitListingDocumentForReview(int IdDocument)
-        {
-            SqlParameter[] parameters = new SqlParameter[]
-                                            {
-                                                new SqlParameter("@IdDocument", IdDocument)                                                
-                                            };
-            try
-            {
-                int rowsAffected = 0;
-                DbHelperSQL.RunProcedure("usp_CRM_SubmitListingDocumentForReview", parameters, out rowsAffected);
-                return (rowsAffected > 0);
-
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(new CRMException(String.Format("ListingDocumentController SubmitListingDocumentForReview  Error - IdDocument [{0}]", IdDocument), ex));
-
-            }
-            return false;
-        }
-
-        #endregion
-
-        #region UpdateListingDocumentPrintApprovalStatus
-
-        public static bool UpdateListingDocumentPrintApprovalStatus(int IdAppUser, int IdDocument, int PrintApprovalStatus)
-        {
-            SqlParameter[] parameters = new SqlParameter[]
-                                            {
-                                                new SqlParameter("@IdAppUser", IdAppUser),
-                                                new SqlParameter("@IdDocument", IdDocument),
-                                                new SqlParameter("@PrintApprovalStatus", PrintApprovalStatus),
-                                            };
-            try
-            {
-                int rowsAffected = 0;
-                DbHelperSQL.RunProcedure("usp_CRM_UpdateListingDocumentPrintApprovalStatus", parameters, out rowsAffected);
-                return (rowsAffected > 0);
-
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(new CRMException(String.Format("ListingDocumentController UpdateListingDocumentPrintApprovalStatus  Error - IdDocument [{0}]", IdDocument), ex));
-
-            }
-            return false;
-        }
-
-        #endregion
-        
         #region GetListingDocument
         public static List<ListingDocument> GetListingDocuments(string IdListing)
         {
@@ -178,7 +124,6 @@ namespace Gabriels.CRM.LeadManagement
         }
         #endregion
         #region DeleteListingDocument
-        [RequiresAuthentication]
         public static bool DeleteListingDocument(int IdDocument)
         {
             var currentUser = AuthenticationManager.CurrentUser;

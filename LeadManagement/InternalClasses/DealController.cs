@@ -14,8 +14,8 @@ namespace Gabriels.CRM.LeadManagement
 	public static class DealController
 	{
 		#region AddDeal
-		[RequiresAuthentication]
-		public static bool AddDeal(int IdLead,
+		public static bool AddDeal(int IdAppUser,
+							int IdLead,
 							string IdListing,
 							int? IdDealStatus,
 							string DisplayAddress,
@@ -25,10 +25,11 @@ namespace Gabriels.CRM.LeadManagement
 							DateTime? startDate,
 							DateTime? closingDate,
 							int IdDealSide,
-							int IdAgentBuy,
+							string IdAgentBuy,
 							string IdAgentList,
-
-							int? IdDealType
+							int? IdDealType,
+							double? ReferralAmount,
+							decimal? ReferralRate
 							)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
@@ -44,6 +45,7 @@ namespace Gabriels.CRM.LeadManagement
 
 				SqlParameter[] parameters = new SqlParameter[]
 												{
+													new SqlParameter("@IdAppUser", IdAppUser),
 													new SqlParameter("@IdLead", IdLead),
 													new SqlParameter("@IdAccount", IdAccount),
 													new SqlParameter("@IdAccountGroup", IdAccountGroup),
@@ -59,7 +61,9 @@ namespace Gabriels.CRM.LeadManagement
 													new SqlParameter("@IdAgentBuy ", IdAgentBuy),
 													new SqlParameter("@IdAgentList", IdAgentList),
 													new SqlParameter("@CreatedBy", IdUser),
-													new SqlParameter("@IdDealType", IdDealType)
+													new SqlParameter("@IdDealType", IdDealType),
+													new SqlParameter("@ReferralAmount", ReferralAmount),
+													new SqlParameter("@ReferralRate", ReferralRate)
 												};
 
 				rowsAffected = 0;
@@ -85,33 +89,17 @@ namespace Gabriels.CRM.LeadManagement
 							double? ContractPrice,
 							DateTime? startDate,
 							DateTime? closingDate,
-							string DealSide,
+							int? idDealSide,
 							string IdAgentBuy,
 							string IdAgentList,
 							double? CommissionBuy,
 							double? CommissionList,
 							int? IdDealType,
-							string PaidDate
+							string PaidDate,
+							double? ReferralAmount,
+							decimal? ReferralRate
 							)
 		{
-
-			int? idDealSide = null;
-			if (DealSide != null)
-			{
-				switch (DealSide.ToLower())
-				{
-					case "both":
-						idDealSide = 3;
-						break;
-					case "list":
-						idDealSide = 2;
-						break;
-					case "buy":
-						idDealSide = 1;
-						break;
-				}
-			}
-
 			List<KeyValuePair<string, int>> leadcounts = new List<KeyValuePair<string, int>>();
 			var currentUser = AuthenticationManager.CurrentUser;
 			var timezoneBL = Container.Resolve<ITimeZoneBL>();
@@ -134,7 +122,9 @@ namespace Gabriels.CRM.LeadManagement
 												new SqlParameter("@IdAgentList", IdAgentList),
 												new SqlParameter("@CommissionBuy", CommissionBuy),
 												new SqlParameter("@CommissionList", CommissionList),
-												new SqlParameter("@PaidDate", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(PaidDate), currentUser.UTCOffsetMinutes))
+												new SqlParameter("@PaidDate", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(PaidDate), currentUser.UTCOffsetMinutes)),
+												new SqlParameter("@ReferralAmount", ReferralAmount),
+												new SqlParameter("@ReferralRate", ReferralRate)
 											};
 			try
 			{
@@ -183,15 +173,11 @@ namespace Gabriels.CRM.LeadManagement
 		#endregion
 		#region GetDeals
 
-		[RequiresAuthentication]
 		public static Tuple<List<Deal>, int> GetDeals(int? recordsFrom, int? recordsTo, string searchTerm, string orderBy,
 			bool? orderAscending, int? dealStatus, int? channel, DateTime? startDate, DateTime? endDate,
 			List<BusinessLayer.Entities.Contacts.ContactType> contactTypes)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
-			var idAccount = currentUser.IdAccount;
-			var idAccountGroup = currentUser.IdAccountGroup;
-			var idAgent = currentUser.IdAgent;
 			var website = currentUser.Website;
 
 			var timezoneBL = Container.Resolve<ITimeZoneBL>();
@@ -199,9 +185,7 @@ namespace Gabriels.CRM.LeadManagement
 			var deals = new List<Deal>();
 			IDataParameter[] parameters =
 			{
-				new SqlParameter("@IdAgent", idAgent),
-				new SqlParameter("@IdAccountGroup", idAccountGroup),
-				new SqlParameter("@IdAccount", idAccount),
+				new SqlParameter("@IdAppUser", currentUser.IdAppUser),
 				new SqlParameter("@RecordsFrom", recordsFrom),
 				new SqlParameter("@RecordsTo", recordsTo),
 				new SqlParameter("@SearchTerm", searchTerm),
@@ -235,13 +219,12 @@ namespace Gabriels.CRM.LeadManagement
 				ExceptionLogger.LogException(
 					new CRMException(
 						String.Format("CRM Agent Retrieving deals for {0} Error ",
-							(string.IsNullOrEmpty(idAgent) ? idAccount.ToString() : idAgent)), ex));
+							(string.IsNullOrEmpty(currentUser.IdAgent) ? currentUser.IdAccount.ToString() : currentUser.IdAgent)), ex));
 
 			}
 			return null;
 		}
 
-		[RequiresAuthentication]
 		public static Deal GetDeal(int IdDeal)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;

@@ -62,16 +62,13 @@
 
 		GetAccounts,
 		ViewAll,
-		ViewAllGroups,
 		Detail,
-		ViewAllPortfolioUsers,
 		GetContextData,
 		SetContextData,
 
 
 		DeleteLead,
 		DeleteContact,
-		DeleteContactGroup,
 		DeleteEvent,
 
 		UpdateProfile,
@@ -88,18 +85,15 @@
 		ReassignLead,
 		GetAgentsRanked,
 		AddLeadCampaign,
-		AddContactGroup,
 		AddContact,
 		AddTemplate,
 		AddServiceProvider,
-		MoveContactGroup,
-
-
+		
 		RegisterPushNotification,
 		UnRegisterPushNotification,
 
 		//stats
-		GetLeadStatusCount,
+		GetContactStatusCount,
 		GetLeadType,
 		GetLeadCount,
 		GetLeadMessage,
@@ -200,13 +194,11 @@
 		GetTagCount,
 		ViewMyListings,
 
-		XcelerateConnect,
-		UpdateLeadStatus,
+		UpdateContactStatus,
 		GenerateIdWebsite,
 		ConfigureAdminSetup,
 		CompleteBetaSiteSetup,
-		XcelerateConnectSendLink,
-
+		
 		AllowSiteSetup,
 		CompleteBetaSiteCMSSetup,
 		SendTestEmail,
@@ -223,7 +215,6 @@
 		CheckDomainNames,
 		GetlistingImpressionsReportData,
 		GetListingRawDataById,
-		GetFollowUps,
 		AddRecurringEvent,
 		UpdateRecurringEvent,
 		ViewAllRecurringEvents,
@@ -238,7 +229,6 @@
 		AddListingExpense,
 		DeleteListingExpense,
 		LeadLookup,
-		GetRecommendedListings,
 		ViewAllUsers,
 		GetAEProjectUsers,
 		GetAllAssistants,
@@ -247,7 +237,6 @@
 		ViewCompanyListings,
 		PreviewListingAlertResults,
 		GetAllShowings,
-		GetAgentsAllFields,
 		RegisterUser,
 		PushMessage,
 		ViewAllMessages,
@@ -268,7 +257,6 @@
 		ProcessPrintBrochurePayment,
 		CalculatePrintOrderAmount,
 		EnhanceListing,
-		GetUserAdminSSOLoginToken,
 		UpdatePrintOrderStatus,
 		UpdateDripEmailStatus,
 		DeleteTeam,
@@ -291,7 +279,7 @@
 		GetAgentBlog,
 		SendSSOLoginData,
 		ForwardLead,
-		GetLeadStatusTypeAndFlag,
+		GetContactStatusTypeAndFlag,
 		GetStaticConfigurations,
 		ViewAllRsvpEvents,
 		UpdateRsvpEvent,
@@ -311,7 +299,7 @@
 		ResendTestimonial,
 		TagContacts,
 		FlagContacts,
-		RemoveContactsTag,
+		RemoveTags,
 		GetStaticPage,
 		GetCMSWebsiteRedirect,
 		DeleteListingNote,
@@ -333,8 +321,6 @@
 		CompleteProjectTask,
 		PushCustomFormSubmission,
 		GetJWToken,
-		SubmitListingDocumentForReview,
-		UpdateListingDocumentPrintApprovalStatus,
 		GetOffices,
 		GetListingMarketingRequest,
 		GetSmsTemplates,
@@ -401,11 +387,11 @@
 		GetListingDocumentTypes,
 		GetAQTaskDocument,
 		UpdateApprovalTaskEmail,
-		UpdateApprovalTaskPrint,
 		UpdateListingSearchCampaign,
 		DeleteListingSearchCampaign,
 		DeleteProjectAttachment,
-		SSO,
+		GoogleOAuth,
+		Office365OAuth,
 		GetContactTypesByIdContact,
 		GetContactTypesByIdWebsite,
 		GetContactCompaniesByIdWebsite,
@@ -453,12 +439,19 @@
 		GetAgentsDetailsByIds,
 		Deactivate,
 		MatchActiveListing,
-		GetMatchedActiveListings
+		GetMatchedActiveListings,
+		GetDealTypesStatuses,
+		GetEmailTemplates,
+		GetDeals,
+		GetListingExpenseCategories,
+		GetTemplateDrafts,
+		ViewContractSignedListings,
+		ViewTemporaryOffMarketListings
 	}
 
 	public enum ListingFilterType
 	{
-		CompanyListings, AgentListings, AgentSoldListings, All
+		CompanyListings, AgentListings, AgentSoldListings, All, MlsListings
 	}
 
 	public enum RegionLevel
@@ -473,4 +466,9 @@
 		Zip = 90
 	}
 
+	public enum Record_Type
+	{
+		Listing,
+		Recent_Sales
+	}
 }

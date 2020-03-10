@@ -184,7 +184,7 @@ BEGIN
 		SET AccountAddressCity = ' ' + AccountAddressCity
 		FROM Cache_Accounts_LocationInfo
 		WHERE IdAccountGroup = 279
-		AND ISNULL(AccountAddress2, '') <> ''
+			AND ISNULL(AccountAddress2, '') <> ''
 
 		INSERT INTO CRM_Listings.dbo.Refresh_Log (Message)
 		VALUES ('usp_Cache_RefreshAccount - Accounts LocationInfo Refresh Completed')
@@ -380,6 +380,12 @@ BEGIN
 				,82743
 				)
 
+		----CORE Account Update
+		DELETE
+		FROM Cache_ParentAccounts_Process
+		WHERE IdWebsite = 562
+			AND IdAccount = 563
+
 		--UPDATE dbo.Cache_ParentAccounts set IdAccountGroup=10 WHERE IdWebsite=279
 		--Primary account is the account itself or the config account
 		UPDATE a
@@ -414,6 +420,13 @@ BEGIN
 
 		SET WebsiteURL = 'www.warburgrealty.com?'
 		WHERE IdWebsite = 533
+
+		--Override Website URL for DE
+		UPDATE Cache_ParentAccounts_Process
+		WITH (ROWLOCK)
+
+		SET WebsiteURL = 'www.elliman.com'
+		WHERE IdAccountGroup = 526
 
 		-----Dreyfus IdAccount, Idwebsite update
 		--update dbo.Cache_ParentAccounts WITH(ROWLOCK)
@@ -459,6 +472,7 @@ BEGIN
 			,PrimaryContactEmail = NULLIF(c.PrimaryContactEmail, '')
 			,PrimaryContactPhone1 = ISNULL(c.PrimaryContactPhone1, ISNULL(bm.BrokerPhonePrimary, ''))
 			,PrimaryContactPhone2 = NULLIF(c.PrimaryContactPhone2, '')
+			,LocalSiteURL = ISNULL(bm.LocalSiteURL,'')
 		FROM dbo.Cache_ParentAccounts_Process a WITH (NOLOCK)
 		LEFT JOIN dbo.vw_Admin_Accounts b WITH (NOLOCK) ON a.IdAccountGroup = b.IdAccountGroup
 			AND a.IdAccount = b.IdAccount
@@ -503,8 +517,9 @@ BEGIN
 			,PrimaryContactPhone1
 			,PrimaryContactPhone2
 			,WebsiteName
+			,LocalSiteURL
 			)
-		SELECT TOP 7 IdAccountGroup
+		SELECT TOP 9 IdAccountGroup
 			,0
 			,--override for virtual account
 			IdParentAccount
@@ -522,6 +537,7 @@ BEGIN
 			,PrimaryContactPhone1
 			,PrimaryContactPhone2
 			,WebsiteName
+			,LocalSiteURL
 		FROM Cache_ParentAccounts_Process WITH (NOLOCK)
 		WHERE IdAccountGroup IN (
 				SELECT IdAccountGroup
@@ -552,12 +568,6 @@ BEGIN
 		WHERE a.IdAccountGroup = b.IdAccountGroup
 			AND a.IdAccount = b.IdAccount
 
-
-	  -- DE IdWebsite Update
-
-	  UPDATE Cache_ParentAccounts_Process SET IdWebsite = 526 WHERE IdAccountGroup = 526
-
-		--update Cache_ParentAccounts set idwebsite=398,idaccountprimary=3001 where IdAccount=4381 
 		INSERT INTO CRM_Listings.dbo.Refresh_Log (Message)
 		VALUES ('usp_Cache_RefreshAccount - Virtual Account Setup Completed')
 
@@ -671,13 +681,6 @@ BEGIN
 				,106
 				)
 
-		---DAMIANOS SIR - Update the default From email address
-		UPDATE Cache_ParentAccounts_Process
-		WITH (ROWLOCK)
-
-		SET PrimaryContactEmail = 'info@sirbahamas.com'
-		WHERE IdWebsite = 198
-
 		UPDATE Cache_ParentAccounts_Process
 		SET PrimaryContactEmail = 'broker@guamhome.com'
 			,PrimaryContactPhone1 = '671 649 4361'
@@ -687,6 +690,8 @@ BEGIN
 		SET PrimaryContactEmail = 'info@ttrsir.com'
 		WHERE IdAccountGroup = 279
 
+		UPDATE Cache_ParentAccounts_Process
+		SET ClientIdWebsite = IdWebsite
 		INSERT INTO CRM_Listings.dbo.Refresh_Log (Message)
 		VALUES ('usp_Cache_RefreshAccount - Delta Process Started')
 
@@ -737,6 +742,7 @@ BEGIN
 				,PrimaryContactPhone2
 				,WebsiteName
 				,OfficeName
+				,LocalSiteURL
 			FROM Cache_ParentAccounts
 			
 			EXCEPT
@@ -755,6 +761,7 @@ BEGIN
 				,PrimaryContactPhone2
 				,WebsiteName
 				,OfficeName
+				,LocalSiteURL
 			FROM Cache_ParentAccounts_Process
 			) T
 
@@ -773,6 +780,8 @@ BEGIN
 			,C.PrimaryContactPhone2 = CP.PrimaryContactPhone2
 			,C.WebsiteName = CP.WebsiteName
 			,C.OfficeName = CP.OfficeName
+			,C.ClientIdWebSite = CP.IdWebsite
+			,C.LocalSiteURL = CP.LocalSiteURL
 		FROM Cache_ParentAccounts C
 		INNER JOIN @Delta_Table D ON C.IdWebsite = D.IdWebsite
 			AND C.IdAccountGroup = D.IdAccountGroup
@@ -781,21 +790,66 @@ BEGIN
 			AND CP.IdAccountGroup = D.IdAccountGroup
 			AND CP.IdAccount = D.IdAccount
 
-		UPDATE Cache_ParentAccounts
-		SET IdWebsite = 526
-			,IdAccountPrimary = 537
-			,IdParentAccount = 1
-			,IdParentAccountTop = 1
-		WHERE IdAccountGroup = 526
-			AND IdAccount IN (
-				564
-				,643
-				,704
-				)
-
+		--UPDATE Cache_ParentAccounts
+		--SET IdWebsite = 526
+		--	,IdAccountPrimary = 537
+		--	,IdParentAccount = 1
+		--	,IdParentAccountTop = 1
+		--WHERE IdAccountGroup = 526
+		--	AND IdAccount IN (
+		--		564
+		--		,643
+		--		,704
+		--		)
 		UPDATE Cache_ParentAccounts
 		SET PrimaryContactEmail = 'info@saunders.com'
 		WHERE IdWebsite = 524
+
+		TRUNCATE TABLE Admin_Internal_AccountWebsiteLink
+
+		INSERT INTO Admin_Internal_AccountWebsiteLink
+		SELECT *
+		FROM [$DEEndecaServer$].[$DEEndecaDBName$].dbo.Admin_Internal_AccountWebsiteLink
+
+		UPDATE a
+		SET a.AccountHierarchy = CAST(a.IdAccountGroup AS VARCHAR)+'/'+STUFF((
+					SELECT '/' + CAST(IdAccount AS VARCHAR)
+					FROM dbo.[udfEndeca_GetParentAccounts](a.IdAccountGroup, a.IdAccount)
+					ORDER BY [LEVEL] DESC
+					FOR XML PATH('')
+					), 1, 1, '')
+		FROM Cache_ParentAccounts a
+
+		UPDATE Cache_ParentAccounts
+		SET IdWebsite = 170
+		WHERE IdWebSite IN (
+				170
+				,600
+				,607
+				,617
+				)
+
+		UPDATE Cache_ParentAccounts
+		SET IdWebsite = 526
+		WHERE IdAccountGroup = 526
+
+		TRUNCATE TABLE Cache_Websites_AccountHierarchy
+
+		INSERT INTO Cache_Websites_AccountHierarchy (
+			IdWebsite
+			,AccountHierarchy
+			)
+		SELECT b.ClientIdWebSite
+			,b.AccountHierarchy
+		FROM vw_Admin_AccountWebsiteLink a
+		INNER JOIN Cache_ParentAccounts b ON a.IdWebSite = b.ClientIdWebSite
+			AND a.IdAccount = b.IdAccount
+
+		UPDATE CP
+		SET CP.AccountHierarchy = CW.AccountHierarchy
+		FROM Cache_ParentAccounts CP
+		INNER JOIN Cache_Websites_AccountHierarchy CW ON CP.ClientIdWebSite = CW.IdWebsite
+		WHERE CP.AccountHierarchy IS NULL
 
 		INSERT INTO CRM_Listings.dbo.Refresh_Log (Message)
 		VALUES ('usp_Cache_RefreshAccount - Delta Process Completed')
@@ -951,7 +1005,7 @@ BEGIN
 			UPDATE Cache_PipelineInfo
 			WITH (ROWLOCK)
 
-			SET Port = 10950
+			SET Port = 10940
 			WHERE IdWebsite = 170
 
 			UPDATE Cache_PipelineInfo
@@ -986,10 +1040,9 @@ BEGIN
 	FROM CRM_Listings.dbo.Refresh_Log
 	WHERE DATEDIFF(dd, LogDateTime, GETDATE()) > 30
 END
+
 GO
 
 GRANT EXEC
 	ON [dbo].usp_Cache_RefreshAccount
 	TO [crm]
-
-GO

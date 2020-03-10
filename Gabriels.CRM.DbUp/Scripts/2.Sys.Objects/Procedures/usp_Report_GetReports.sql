@@ -1,42 +1,72 @@
 SET ANSI_NULLS ON
 GO
+
 SET QUOTED_IDENTIFIER ON
 GO
 
 IF OBJECT_ID('usp_Report_GetReports') IS NOT NULL
-    DROP PROCEDURE usp_Report_GetReports
+	DROP PROCEDURE usp_Report_GetReports
 GO
 
-CREATE PROCEDURE [dbo].[usp_Report_GetReports] --10,1486,'1486-4016858'
-	@IdAccountGroup INT = NULL,
-	@IdAccount INT = NULL,
-	@IdAgent VARCHAR(50) = NULL,
-	@AuthenticationToken VARCHAR(200) = NULL	
+CREATE PROCEDURE [dbo].[usp_Report_GetReports] @IdAccountGroup INT = NULL
+	,@IdAccount INT = NULL
+	,@IdAgent VARCHAR(50) = NULL
+	,@AuthenticationToken VARCHAR(200) = NULL
 AS
 BEGIN
-	-- Transition to AuthenticationToken
-	DECLARE @IdAppUser INT
-	
+	DECLARE @IdAccountPrimary INT
+		,@IdWebsite INT
+
 	IF @AuthenticationToken IS NOT NULL
-		SELECT @IdAccountGroup = IdAccountGroup,
-			@IdAccount = IdAccount,
-			@IdAgent = CASE WHEN RecordType = 2 THEN IdRecord ELSE NULL END,
-			@IdAppUser = IdAppUser
+		SELECT @IdAccountGroup = IdAccountGroup
+			,@IdAccount = IdAccount
+			,@IdAgent = CASE 
+				WHEN RecordType = 2
+					THEN IdRecord
+				ELSE NULL
+				END
 		FROM dbo.AppUser WITH (NOLOCK)
 		WHERE AuthenticationToken = @AuthenticationToken
-		
-	SELECT
-		IdReport, ReportName, ReportGroupName, IdAccountGroup, IdAccount, StoredProcedureName, StoredProcedureParams
-	FROM dbo.Report_Configuration WITH (NOLOCK)
-	WHERE (IdAccountGroup = @IdAccountGroup OR IdAccountGroup = 0)
-		AND (idaccount = dbo.udf_CRM_GetPrimaryAccount(@Idaccountgroup,@IdAccount) OR IdAccount = 0)
-		AND AllowAgentAccess = CASE WHEN ISNULL(@IdAgent, '') <> '' THEN 'Y' ELSE AllowAgentAccess END
-		AND Active = 'Y'
-		AND 1 = CASE WHEN(@IdAccountGroup = 546 AND IdReport = 1) THEN 0 ELSE 1 END
-		AND 1 = CASE WHEN IdReport=103 AND dbo.udf_IsUserAuthorized(@IdAppUser, 'view-reports') = 1 THEN 0 ELSE 1 END
-	ORDER BY ReportGroupName, ReportName
-END 
 
+	SELECT @IdAccountPrimary = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
+
+	SELECT @IdWebsite = IdWebsite
+	FROM Cache_ParentAccounts WITH (NOLOCK)
+	WHERE IdAccountGroup = @IdAccountGroup
+		AND IdAccount = @IdAccount
+
+	SELECT R.IdReport
+		,R.ReportName
+		,R.ReportGroupName
+		,R.IdAccountGroup
+		,R.IdAccount
+		,R.StoredProcedureName
+		,R.StoredProcedureParams
+		,R.AutoPopulate
+	FROM dbo.Report_Configuration R WITH (NOLOCK)
+	LEFT JOIN Configuration_DefaultReports C WITH (NOLOCK) ON C.IdWebsite = @IdWebsite
+		AND C.IdReport = R.IdReport
+		AND C.HideReport = 1
+	WHERE (
+			IdAccountGroup = @IdAccountGroup
+			OR IdAccountGroup = 0
+			)
+		AND (
+			Idaccount = @IdAccountPrimary
+			OR IdAccount = 0
+			)
+		AND AllowAgentAccess = CASE 
+			WHEN ISNULL(@IdAgent, '') <> ''
+				THEN 'Y'
+			ELSE AllowAgentAccess
+			END
+		AND Active = 'Y'
+		AND C.IdReport IS NULL
+	ORDER BY ReportGroupName
+		,ReportName
+END
 GO
 
-GRANT EXEC ON [dbo].[usp_Report_GetReports] TO [crm]
+GRANT EXEC
+	ON [dbo].usp_Report_GetReports
+	TO [crm]

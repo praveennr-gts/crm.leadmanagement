@@ -29,6 +29,7 @@ BEGIN
 	WHERE b.IdAppUserContext = @IdAppUserContext
 
 	SELECT IdAppUser
+		, IdRecord AS IdAgent
 		,FirstName + ' ' + LastName AS 'Name'
 	FROM AppUser a WITH (NOLOCK)
 	INNER JOIN TeamAgentAssociation b WITH (NOLOCK) ON a.IdRecord = b.IdAgent

@@ -108,7 +108,6 @@ namespace Gabriels.CRM.LeadManagement
     public static partial class ProjectTaskController
     {
         #region PMP_GetProjectStatus
-        [RequiresAuthentication]
         public static List<KeyValuePair<int, string>> PMP_GetProjectStatus()
         {
             var currentUser = AuthenticationManager.CurrentUser;
@@ -138,7 +137,6 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region PMP_GetAvailabilityStatuses
-        [RequiresAuthentication]
         public static List<PMPAvaialability> PMPGetAvailabilityStatuses()
         {
             var currentUser = AuthenticationManager.CurrentUser;
@@ -170,7 +168,6 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region PMP_GetServices
-        [RequiresAuthentication]
         public static List<PMPService> PMPGetServices()
         {
             var currentUser = AuthenticationManager.CurrentUser;
@@ -201,7 +198,6 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region GetTaskPropertyWebsiteDomain 
-        [RequiresAuthentication]
         public static string GetTaskPropertyWebsiteDomain(int IdTask)
         {
 			AuthorizationManager.UserHasPermissions(new[] { PermissionKey.PmpTaskAdmin, PermissionKey.ViewPmpTask });
@@ -232,7 +228,6 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region PMP_GetDesigners
-        [RequiresAuthentication]
         public static List<PMPDesigner> PMPGetDesigners()
         {
             var currentUser = AuthenticationManager.CurrentUser;
@@ -259,7 +254,6 @@ namespace Gabriels.CRM.LeadManagement
 
 
         #region PMP_GetDesignerAvailabilityStatus
-        [RequiresAuthentication]
         public static int PMPGetDesignerAvailabilityStatus()
 		{
             var currentUser = AuthenticationManager.CurrentUser;
@@ -288,7 +282,6 @@ namespace Gabriels.CRM.LeadManagement
 		
 		#region PMP_SetDesignerAvailabilityStatus
      
-    [RequiresAuthentication]
     public static int PMPSetDesignerAvailabilityStatus(int IdAvailabilityStatus)
 		{
             var currentUser = AuthenticationManager.CurrentUser;
@@ -318,7 +311,6 @@ namespace Gabriels.CRM.LeadManagement
 
 
         #region PMP_GetProjectTasks
-        [RequiresAuthentication]
         public static List<ProjectTask> GetPMPTasks(string IdListing = null, int? Status = null, bool? ExcludeClosedTasks = false)
         {
 
@@ -359,7 +351,6 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region PMP_AddPackageRequest
-        [RequiresAuthentication]
         public static int PMP_AddPackageRequest(string IdListing,
                                             string Address,
                                             string Notes,
@@ -408,7 +399,6 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region PMP_AddServicesRequest
-        [RequiresAuthentication]
         public static int PMP_CreateALaCarteRequest(string IdListing,
                                             string Address,
                                             int Assignee,
@@ -447,7 +437,6 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region  PMP_ExtraOptions
-        [RequiresAuthentication]
         public static List<PMPExtraOption> PMP_ExtraOptions() {
             var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
@@ -476,7 +465,6 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region  PMP_GetPackages
-        [RequiresAuthentication]
         public static List<PMPackage> PMP_GetPackages()
         {
             var currentUser = AuthenticationManager.CurrentUser;
@@ -507,7 +495,6 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region PMP_GetListingHasPackageRequest
-        [RequiresAuthentication]
         public static bool PMP_GetListingHasPackageRequest(string IdListing )
         {
             var currentUser = AuthenticationManager.CurrentUser;
@@ -539,7 +526,6 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region AcceptRequestPM
-        [RequiresAuthentication]
         public static bool AcceptRequestPM(int IdTask,  int IdTransition)
         {
             var currentUser = AuthenticationManager.CurrentUser;
@@ -575,7 +561,6 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region RejectRequestPM
-        [RequiresAuthentication]
         public static bool RejectRequestPM(int IdTask)
 		{
             var currentUser = AuthenticationManager.CurrentUser;
@@ -610,7 +595,6 @@ namespace Gabriels.CRM.LeadManagement
 
         #region CloseRequestPM
 
-        [RequiresAuthentication]
         public static bool CloseRequestPM(int IdTask, int IdTransition)
         {
             var currentUser = AuthenticationManager.CurrentUser;
@@ -645,7 +629,6 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region CancelRequestPM
-        [RequiresAuthentication]
         public static bool CancelRequestPM(int IdTask,int IdTransition)
         {
             var currentUser = AuthenticationManager.CurrentUser;
@@ -686,7 +669,6 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region ReAssignTaskPM 
-        [RequiresAuthentication]
         public static bool ReAssignTaskPM(int IdTask,  int NewAssigneeId)
         {
             var currentUser = AuthenticationManager.CurrentUser;
@@ -717,7 +699,6 @@ namespace Gabriels.CRM.LeadManagement
 
         #region CompleteWithTimePM
 
-        [RequiresAuthentication]
         public static bool CompleteWithTimePM(int IdTask,
             int IdTransition,
             string Comments,
@@ -764,7 +745,6 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region AddProjectSubmissionPM
-        [RequiresAuthentication]
         public static int AddProjectSubmissionPM(int IdTask,  int IdTransition, string Comments, string AttachmentUrl, string AttachmentName, int TimeSpent, int? IsFinal)
         {
             var currentUser = AuthenticationManager.CurrentUser;
@@ -852,7 +832,6 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region ImportToListingDocumentsPM
-        [RequiresAuthentication]
         public static int ImportToListingDocumentsPM(int IdTask, int IdTransition)
         {
             //we will get final submission

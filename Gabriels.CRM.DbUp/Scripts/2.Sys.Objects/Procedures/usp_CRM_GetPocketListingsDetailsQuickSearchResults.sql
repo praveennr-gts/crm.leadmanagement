@@ -17,6 +17,7 @@ BEGIN
 		,@IdAccount INT
 		,@IdAgent VARCHAR(30)
 		,@IdWebsite INT
+		,@AccountHierarchy NVARCHAR(200)
 
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
@@ -25,18 +26,19 @@ BEGIN
 				THEN IdRecord
 			ELSE NULL
 			END
-	FROM AppUser
+		,@AccountHierarchy = AccountHierarchy
+	FROM AppUser WITH (NOLOCK)
 	WHERE IdAppUser = @IdAppUser
 
 	SELECT @IdWebsite = IdWebsite
-	FROM Cache_ParentAccounts
+	FROM Cache_ParentAccounts WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
 
 	SELECT TOP (@ResultCount) ISNULL(dbo.[udf_CRM_GetExtraInfoKeyValue_AddressPocket](listinginfo, 'addrdisplay'), '') AS Title
 		,'' AS Subtitle
 		,IdPocketListing AS Id
-	FROM Listing_PocketListing
+	FROM Listing_PocketListing WITH (NOLOCK)
 	WHERE (
 			IdAgent = @IdAgent
 			OR @IdAgent IS NULL
@@ -45,6 +47,7 @@ BEGIN
 		AND (
 			IdAccount = @IdAccount
 			OR @IdAccount = 0
+			OR AccountHierarchy LIKE @AccountHierarchy + '%'
 			)
 		AND dbo.[udf_CRM_GetExtraInfoKeyValue_AddressPocket](listinginfo, 'addrdisplay') LIKE '%' + @SearchTerm + '%'
 END

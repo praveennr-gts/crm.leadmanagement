@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_CRM_GetMLSListingsAdditionalDocsQuickSearchResults') IS NOT NU
 	DROP PROCEDURE usp_CRM_GetMLSListingsAdditionalDocsQuickSearchResults
 GO
 
-CREATE PROCEDURE usp_CRM_GetMLSListingsAdditionalDocsQuickSearchResults @IdAppUser INT
+CREATE PROCEDURE [dbo].[usp_CRM_GetMLSListingsAdditionalDocsQuickSearchResults] @IdAppUser INT
 	,@SearchTerm VARCHAR(30)
 	,@ResultCount INT = 5
 AS
@@ -25,144 +25,125 @@ BEGIN
 				THEN IdRecord
 			ELSE NULL
 			END
-	FROM AppUser
+	FROM AppUser WITH (NOLOCK)
 	WHERE IdAppUser = @IdAppUser
 
 	SELECT @IdWebsite = IdWebsite
-	FROM Cache_ParentAccounts
+	FROM Cache_ParentAccounts WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
+
+	SELECT FileName
+		,IdSource
+	INTO #SearchResults
+	FROM File_Protected WITH (NOLOCK)
+	WHERE Active = 'Y'
+		AND (
+			IdAgent = @IdAgent
+			OR @IdAgent IS NULL
+			)
+		AND FileName LIKE '%' + @SearchTerm + '%'
+		AND IdAccountGroup = @IdAccountGroup
+		AND (
+			IdAccount = @IdAccount
+			OR @IdAccount = 0
+			)
 
 	IF @IdAccountGroup = 10
 		SELECT TOP (@ResultCount) (
 				CASE 
-					WHEN ISNULL(Address, '') = ''
+					WHEN ISNULL(b.Address, '') = ''
 						THEN ''
-					ELSE Address + ', '
+					ELSE b.Address + ', '
 					END
-				) + SUBSTRING(AddrCity, 0, CHARINDEX(':', AddrCity)) + ', ' + AddrStateAbbr + ', ' + AddrZip AS Title
-			,'Additional Doc:' + fp.FileName AS Subtitle
-			,fp.IdSource AS Id
-		FROM File_Protected fp WITH (NOLOCK)
-		LEFT JOIN [10.80.0.161].RE_SIR.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK) ON fp.idsource = a.IdListing_Web
+				) + SUBSTRING(b.AddrCity, 0, CHARINDEX(':', b.AddrCity)) + ', ' + b.AddrStateAbbr + ', ' + b.AddrZip AS Title
+			,'Additional Doc:' + sr.FileName AS Subtitle
+			,sr.IdSource AS Id
+		FROM #SearchResults sr WITH (NOLOCK)
+		LEFT JOIN [$SIREndecaServer$].$SIREndecaDBName$.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK) ON sr.idsource = a.IdListing_Web
 			AND a.IdWebsite = @IdWebsite
-		LEFT JOIN [10.80.0.161].RE_SIR.dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
-		WHERE fp.Active = 'Y'
-			AND (
-				fp.IdAgent = @IdAgent
-				OR @IdAgent IS NULL
-				)
-			AND fp.FileName LIKE '%' + @SearchTerm + '%'
-			AND fp.IdAccountGroup = @IdAccountGroup
-			AND (
-				fp.IdAccount = @IdAccount
-				OR @IdAccount = 0
-				)
-			AND b.DataSourceType <> 640
+		LEFT JOIN [$SIREndecaServer$].$SIREndecaDBName$.dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
+		WHERE b.DataSourceType <> 640
 	ELSE IF @IdAccountGroup = 170
 		SELECT TOP (@ResultCount) (
 				CASE 
-					WHEN ISNULL(Address, '') = ''
+					WHEN ISNULL(b.Address, '') = ''
 						THEN ''
-					ELSE Address + ', '
+					ELSE b.Address + ', '
 					END
-				) + SUBSTRING(AddrCity, 0, CHARINDEX(':', AddrCity)) + ', ' + AddrStateAbbr + ', ' + AddrZip AS Title
-			,'Additional Doc:' + fp.FileName AS Subtitle
-			,fp.IdSource AS Id
-		FROM File_Protected fp WITH (NOLOCK)
-		LEFT JOIN [10.80.0.126].RE_CIRE.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK) ON fp.idsource = a.IdListing_Web
+				) + SUBSTRING(b.AddrCity, 0, CHARINDEX(':', b.AddrCity)) + ', ' + b.AddrStateAbbr + ', ' + b.AddrZip AS Title
+			,'Additional Doc:' + sr.FileName AS Subtitle
+			,sr.IdSource AS Id
+		FROM #SearchResults sr WITH (NOLOCK)
+		LEFT JOIN [$CIREEndecaServer$].$CIREEndecaDBName$.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK) ON sr.idsource = a.IdListing_Web
 			AND a.IdWebsite = @IdWebsite
-		LEFT JOIN [10.80.0.126].RE_CIRE.dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
-		WHERE fp.Active = 'Y'
-			AND (
-				fp.IdAgent = @IdAgent
-				OR @IdAgent IS NULL
-				)
-			AND fp.FileName LIKE '%' + @SearchTerm + '%'
-			AND fp.IdAccountGroup = @IdAccountGroup
-			AND (
-				fp.IdAccount = @IdAccount
-				OR @IdAccount = 0
-				)
-			AND b.DataSourceType <> 640
+		LEFT JOIN [$CIREEndecaServer$].$CIREEndecaDBName$.dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
+		WHERE b.DataSourceType <> 640
 	ELSE IF @IdAccountGroup = 526
 		SELECT TOP (@ResultCount) (
 				CASE 
-					WHEN ISNULL(Address, '') = ''
+					WHEN ISNULL(b.Address, '') = ''
 						THEN ''
-					ELSE Address + ', '
+					ELSE b.Address + ', '
 					END
-				) + SUBSTRING(AddrCity, 0, CHARINDEX(':', AddrCity)) + ', ' + AddrStateAbbr + ', ' + AddrZip AS Title
-			,'Additional Doc:' + fp.FileName AS Subtitle
-			,fp.IdSource AS Id
-		FROM File_Protected fp WITH (NOLOCK)
-		LEFT JOIN [10.80.0.166].RE_Independent_Brokers_G2.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK) ON fp.idsource = a.IdListing_Web
+				) + SUBSTRING(b.AddrCity, 0, CHARINDEX(':', b.AddrCity)) + ', ' + b.AddrStateAbbr + ', ' + b.AddrZip AS Title
+			,'Additional Doc:' + sr.FileName AS Subtitle
+			,sr.IdSource AS Id
+		FROM #SearchResults sr WITH (NOLOCK)
+		LEFT JOIN [$DEEndecaServer$].[$DEEndecaDBName$].dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK) ON sr.idsource = a.IdListing_Web
 			AND a.IdWebsite = @IdWebsite
-		LEFT JOIN [10.80.0.166].RE_Independent_Brokers_G2.dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
-		WHERE fp.Active = 'Y'
-			AND (
-				fp.IdAgent = @IdAgent
-				OR @IdAgent IS NULL
-				)
-			AND fp.FileName LIKE '%' + @SearchTerm + '%'
-			AND fp.IdAccountGroup = @IdAccountGroup
-			AND (
-				fp.IdAccount = @IdAccount
-				OR @IdAccount = 0
-				)
-			AND b.DataSourceType <> 640
+		LEFT JOIN [$DEEndecaServer$].[$DEEndecaDBName$].dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
+		WHERE b.DataSourceType <> 640
 	ELSE IF @IdAccountGroup = 279
 		SELECT TOP (@ResultCount) (
 				CASE 
-					WHEN ISNULL(Address, '') = ''
+					WHEN ISNULL(b.Address, '') = ''
 						THEN ''
-					ELSE Address + ', '
+					ELSE b.Address + ', '
 					END
-				) + SUBSTRING(AddrCity, 0, CHARINDEX(':', AddrCity)) + ', ' + AddrStateAbbr + ', ' + AddrZip AS Title
-			,'Additional Doc:' + fp.FileName AS Subtitle
-			,fp.IdSource AS Id
-		FROM File_Protected fp WITH (NOLOCK)
-		LEFT JOIN [10.80.0.127].RE_SIR_IndAffiliates_G1.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK) ON fp.idsource = a.IdListing_Web
+				) + SUBSTRING(b.AddrCity, 0, CHARINDEX(':', b.AddrCity)) + ', ' + b.AddrStateAbbr + ', ' + b.AddrZip AS Title
+			,'Additional Doc:' + sr.FileName AS Subtitle
+			,sr.IdSource AS Id
+		FROM #SearchResults sr WITH (NOLOCK)
+		LEFT JOIN [$TTREndecaServer$].$TTREndecaDBName$.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK) ON sr.idsource = a.IdListing_Web
 			AND a.IdWebsite = @IdWebsite
-		LEFT JOIN [10.80.0.127].RE_SIR_IndAffiliates_G1.dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
-		WHERE fp.Active = 'Y'
-			AND (
-				fp.IdAgent = @IdAgent
-				OR @IdAgent IS NULL
-				)
-			AND fp.FileName LIKE '%' + @SearchTerm + '%'
-			AND fp.IdAccountGroup = @IdAccountGroup
-			AND (
-				fp.IdAccount = @IdAccount
-				OR @IdAccount = 0
-				)
-			AND b.DataSourceType <> 640
+		LEFT JOIN [$TTREndecaServer$].$TTREndecaDBName$.dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
+		WHERE b.DataSourceType <> 640
+	ELSE IF @IdAccountGroup IN (
+			524
+			,584
+			,605
+			,536
+			)
+		SELECT TOP (@ResultCount) (
+				CASE 
+					WHEN ISNULL(b.Address, '') = ''
+						THEN ''
+					ELSE b.Address + ', '
+					END
+				) + SUBSTRING(b.AddrCity, 0, CHARINDEX(':', b.AddrCity)) + ', ' + b.AddrStateAbbr + ', ' + b.AddrZip AS Title
+			,'Additional Doc:' + sr.FileName AS Subtitle
+			,sr.IdSource AS Id
+		FROM #SearchResults sr WITH (NOLOCK)
+		LEFT JOIN [$IBG3EndecaServer$].$IBG3EndecaDBName$.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK) ON sr.idsource = a.IdListing_Web
+			AND a.IdWebsite = @IdWebsite
+		LEFT JOIN [$IBG3EndecaServer$].$IBG3EndecaDBName$.dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
+		WHERE b.DataSourceType <> 640
 	ELSE
 		SELECT TOP (@ResultCount) (
 				CASE 
-					WHEN ISNULL(Address, '') = ''
+					WHEN ISNULL(b.Address, '') = ''
 						THEN ''
-					ELSE Address + ', '
+					ELSE b.Address + ', '
 					END
-				) + SUBSTRING(AddrCity, 0, CHARINDEX(':', AddrCity)) + ', ' + AddrStateAbbr + ', ' + AddrZip AS Title
-			,'Additional Doc:' + fp.FileName AS Subtitle
-			,fp.IdSource AS Id
-		FROM File_Protected fp WITH (NOLOCK)
-		LEFT JOIN [10.80.0.126].RE_Independent_Brokers.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK) ON fp.idsource = a.IdListing_Web
+				) + SUBSTRING(b.AddrCity, 0, CHARINDEX(':', b.AddrCity)) + ', ' + b.AddrStateAbbr + ', ' + b.AddrZip AS Title
+			,'Additional Doc:' + sr.FileName AS Subtitle
+			,sr.IdSource AS Id
+		FROM #SearchResults sr WITH (NOLOCK)
+		LEFT JOIN [$IBEndecaServer$].$IBEndecaDBName$.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK) ON sr.idsource = a.IdListing_Web
 			AND a.IdWebsite = @IdWebsite
-		LEFT JOIN [10.80.0.126].RE_Independent_Brokers.dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
-		WHERE fp.Active = 'Y'
-			AND (
-				fp.IdAgent = @IdAgent
-				OR @IdAgent IS NULL
-				)
-			AND fp.FileName LIKE '%' + @SearchTerm + '%'
-			AND fp.IdAccountGroup = @IdAccountGroup
-			AND (
-				fp.IdAccount = @IdAccount
-				OR @IdAccount = 0
-				)
-			AND b.DataSourceType <> 640
+		LEFT JOIN [$IBEndecaServer$].$IBEndecaDBName$.dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
+		WHERE b.DataSourceType <> 640
 END
 GO
 

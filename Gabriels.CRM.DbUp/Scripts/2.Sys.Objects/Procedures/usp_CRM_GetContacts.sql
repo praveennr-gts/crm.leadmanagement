@@ -1,5 +1,3 @@
-
-/****** Object:  StoredProcedure [dbo].[usp_CRM_GetContacts]    Script Date: 5/22/2018 1:52:26 AM ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -7,9 +5,6 @@ GO
 IF OBJECT_ID('usp_CRM_GetContacts') IS NOT NULL
     DROP PROCEDURE usp_CRM_GetContacts
 GO
-
-
-
 
 Create PROCEDURE [dbo].[usp_CRM_GetContacts] 
 	@IdAccountGroup INT = NULL, -- IdAgent is uniquely identified under each IdAccountGroup
@@ -107,11 +102,11 @@ BEGIN
 				IdContactGroup			= a.IdContactGroup,	
 				ContactGroupName		= b.Name,
 				IdParentContact			= a.IdParentContact,
-				ParentContactName		= ISNULL(c.Name, ''),
+				ParentContactName		= ISNULL(c.FirstName,'')+' '+ISNULL(c.LastName,''),
 				IdAccount				= a.IdAccount,
 				IdAccountGroup			= a.IdAccountGroup,
 				IdAgent					= a.IdAgent,
-				Name					= a.Name,
+				Name					= ISNULL(a.FirstName,'')+' '+ISNULL(a.LastName,''),
 				Email					= ce.Email,
 				Phone					= cp.Phone,
 				ExtraInfo				= CASE WHEN @IncludeExtraInfo = 'Y' THEN a.ExtraInfo ELSE '[]' END,
@@ -196,7 +191,7 @@ BEGIN
 							WHEN ISNULL(@Idlead,'')='' THEN 1 END
 				AND 1=CASE WHEN @EnableAgentContactGroup='N' AND a.IdAgent<>ISNULL(@IdAgent,a.IdAgent) THEN 0 ELSE 1 END                   
 
-			ORDER BY a.Name ASC
+			ORDER BY ISNULL(a.FirstName,'')+' '+ISNULL(a.LastName,'') ASC
 		END
 
 
@@ -254,8 +249,8 @@ BEGIN
 															FOR XML PATH('')),1,1,''),
 							ExtraInfo					= a.ExtraInfo,
 							-- For token purpose
-							ContactName					= a.Name,
-							ContactFirstName			= CASE WHEN a.Name LIKE '% %' THEN LEFT(a.Name, CHARINDEX(' ', a.Name) - 1) ELSE a.Name END,
+							ContactName					= ISNULL(a.FirstName,'')+' '+ISNULL(a.LastName,''),
+							ContactFirstName			= ISNULL(a.FirstName,''),
 							AgentEmail					= CASE WHEN b.IdAgent IS NULL THEN @AccountPrimaryContactEmail ELSE b.AgentEmail END,
 							AgentName					= CASE WHEN b.IdAgent IS NULL THEN @AccountName ELSE (b.AgentNameFirst + ' ' + b.AgentNameLast) END,
 							AgentFirstName				= CASE WHEN b.IdAgent IS NULL THEN @AccountName ELSE b.AgentNameFirst END,
@@ -277,7 +272,7 @@ BEGIN
 															   ELSE
 																	b.AgentDesignation
 															   END,
-							CustomerName				= ISNULL(d.Name, ''),		
+							CustomerName				= ISNULL(d.FirstName,'')+' '+ISNULL(d.LastName,''),		
 							BetaSiteUrl					= ISNULL(f.BetaSiteUrl, ''),
 							ProductionLaunchUrl			= ISNULL(f.ProductionLaunchUrl, ''),
 							--BetaSiteDeliveryDate		= ISNULL(dbo.udf_CRM_GetUTCAdjustedDateTime(d.IdAccountGroup, d.IdAccount, s_bsd.DateCreated, NULL), ''),
@@ -357,9 +352,9 @@ BEGIN
 														FOR XML PATH('')),1,1,''),
 							ExtraInfo				= a.ExtraInfo,			
 							-- For token purpose
-							ContactName				= a.Name,
+							ContactName				= ISNULL(a.FirstName,'')+' '+ISNULL(a.LastName,''),
 							IdContactGroup			= a.IdContactGroup,
-							ContactFirstName		= CASE WHEN a.Name LIKE '% %' THEN LEFT(a.Name, CHARINDEX(' ', a.Name) - 1) ELSE a.Name END,
+							ContactFirstName		= ISNULL(a.FirstName,''),
 							AgentEmail				= CASE WHEN ISNULL(ap.ContactEmail,'') LIKE '%_@_%._%'THEN ap.ContactEmail 
 															WHEN b.IdAgent IS NULL THEN @AccountPrimaryContactEmail ELSE b.AgentEmail END,
 							AgentName				= CASE WHEN b.IdAgent IS NULL THEN @AccountName ELSE (b.AgentNameFirst + ' ' + b.AgentNameLast) END,
@@ -483,8 +478,8 @@ BEGIN
 													FOR XML PATH('')),1,1,''),
 							ExtraInfo			= a.ExtraInfo,		
 							-- For token purpose
-							ContactName			= a.Name,
-							ContactFirstName	= CASE WHEN a.Name LIKE '% %' THEN LEFT(a.Name, CHARINDEX(' ', a.Name) - 1) ELSE a.Name END,
+							ContactName			= ISNULL(a.FirstName,'')+' '+ISNULL(a.LastName,''),
+							ContactFirstName	= ISNULL(a.FirstName,''),
 							AgentEmail			= CASE WHEN b.IdAgent IS NULL THEN @AccountPrimaryContactEmail ELSE b.AgentEmail END,
 							AgentName			= CASE WHEN b.IdAgent IS NULL THEN @AccountName ELSE (b.AgentNameFirst + ' ' + b.AgentNameLast) END,
 							AgentFirstName		= CASE WHEN b.IdAgent IS NULL THEN @AccountName ELSE b.AgentNameFirst END,

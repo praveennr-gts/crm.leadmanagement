@@ -8,21 +8,25 @@ IF OBJECT_ID('usp_Utility_ProcessExchangeContact') IS NOT NULL
 	DROP PROCEDURE usp_Utility_ProcessExchangeContact
 GO
 
-CREATE PROCEDURE [dbo].[usp_Utility_ProcessExchangeContact] @AuthenticationToken VARCHAR(200) = NULL
+CREATE PROCEDURE [dbo].[usp_Utility_ProcessExchangeContact]  @AuthenticationToken VARCHAR(500)
+	,@SyncProviderType INT = 1
 AS
 BEGIN
+	DECLARE @IdAccount INT
+
+	SELECT @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](IdAccountGroup, IdAccount)
+	FROM AppUser
+	WHERE AuthenticationToken = @AuthenticationToken
+
 	SELECT a.IdAgent
 		,a.IdAccount
 		,a.IdAccountGroup
 		,a.IdContact
-		,a.NAME
+		,ISNULL(a.Firstname, '') + ' ' + ISNULL(a.LastName, '') AS Name
 		,ce.Email AS ContactEmail
 		,cp.Phone
 		,a.Active
 		,CONVERT(VARCHAR, a.DateCreated, 20) AS DateCreated
-		,au.AuthenticationToken
-		,ag.ExchangeSyncAccessToken AS Email
-		,ag.ExchangeSyncIdCalendar
 		,ISNULL(ces.ExternalSyncId, '') AS ExternalSyncId
 		,ISNULL(a.DateModified, '') AS DateModified
 	FROM dbo.Contact a WITH (NOLOCK)
@@ -31,26 +35,39 @@ BEGIN
 	LEFT JOIN ContactPhones cp WITH (NOLOCK) ON a.IdContact = cp.IdContact
 		AND cp.[Primary] = 1
 	LEFT JOIN Contact_ExternalSync ces WITH (NOLOCK) ON a.IdContact = ces.IdContact
-		AND ces.SyncProviderType = 1
+		AND ces.SyncProviderType = @SyncProviderType
 	INNER JOIN dbo.AppUser au WITH (NOLOCK) ON a.IdAccountGroup = au.IdAccountGroup
 		AND (
+			au.IdRecord = a.IdAgent
+			AND au.RecordType = 2
+			)
+		AND a.IdAccount = @IdAccount
+	INNER JOIN dbo.AppUser_ExchangeSync ag WITH (NOLOCK) ON au.IdAppUser = ag.IdAppUser
+	WHERE (
 			(
-				au.IdRecord = a.IdAgent
-				AND au.RecordType = 2
+				@SyncProviderType = 1
+				AND ag.ExchangeSyncEnabled = 1
 				)
 			OR (
-				au.RecordType = 3
-				AND ISNULL(a.IdAgent, '') = ''
+				ag.ExchangeServerSyncEnabled = 1
+				AND @SyncProviderType = 3
 				)
 			)
-		AND a.IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](au.IdAccountGroup, au.IdAccount)
-	INNER JOIN dbo.AppUser_ExchangeSync ag WITH (NOLOCK) ON au.IdAppUser = ag.IdAppUser
-	WHERE ag.ExchangeSyncEnabled = 'Y'
-		AND ag.ExchangeSyncIdContactFolder <> ''
-		AND au.AuthenticationToken = ISNULL(@AuthenticationToken, au.AuthenticationToken)
+		AND (
+			(
+				@SyncProviderType = 1
+				AND ag.ExchangeSyncIdContactFolder <> ''
+				)
+			OR (
+				@SyncProviderType = 3
+				AND ag.ExchangeServerSyncIdContactFolder <> ''
+				)
+			)
+		AND au.AuthenticationToken = @AuthenticationToken
 END
+
 GO
 
 GRANT EXEC
-	ON [dbo].usp_Configuration_GetWebsiteSettingsById
+	ON [dbo].usp_Utility_ProcessExchangeContact
 	TO [crm]

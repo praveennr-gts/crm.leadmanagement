@@ -16,14 +16,15 @@ BEGIN
 
 	DECLARE @IdAccount INT
 		,@IdAccountGroup INT
-		,@IsCompany INT
+		,@IsCompany INT = 0
 	DECLARE @TagIds TABLE (IdTag INT)
 
-	SELECT @IdAccount = dbo.udf_CRM_GetPrimaryAccount(A.IdAccountGroup, A.IdAccount)
-		,@IdAccountGroup = A.IdAccountGroup
-		,@IsCompany = CASE WHEN CA.IdAgent IS NULL THEN 1 ELSE 0 END
-	FROM AppUser A WITH(NOLOCK) LEFT JOIN Cache_Agent CA WITH(NOLOCK) ON A.IdRecord = CA.IdAgent AND A.IdAccount = CA.IdAccount AND A.IdAccountGroup = CA.IdAccountGroup
-	WHERE A.IdAppUser = @IdAppUser	 
+	SET @IsCompany = [dbo].[udf_IsUserAuthorized](@IdAppUser, 'manage-company-tag')
+
+	SELECT @IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
+		,@IdAccountGroup = IdAccountGroup
+	FROM AppUser WITH (NOLOCK)
+	WHERE IdAppUser = @IdAppUser
 
 	INSERT INTO Configuration_Tags (
 		[Name]
@@ -42,7 +43,7 @@ BEGIN
 		,@IdAppUser
 		,@IsCompany
 	FROM @Tags T
-	LEFT JOIN Configuration_Tags CT ON T.[Value] = CT.[Name]
+	LEFT JOIN Configuration_Tags CT WITH (NOLOCK) ON T.[Value] = CT.[Name]
 		AND CT.IdAccountGroup = @IdAccountGroup
 		AND (
 			CT.IdAccount = @IdAccount
@@ -53,6 +54,7 @@ BEGIN
 			ISNULL(CT.IdAppUser, '') = ISNULL(@IdAppUser, '')
 			OR CT.IsCompany = 1
 			OR CT.IsPredefined = 1
+			OR CT.IsCompanySendOnly = 1
 			)
 	WHERE CT.[Name] IS NULL
 
@@ -61,6 +63,7 @@ BEGIN
 	FROM Configuration_Tags CT
 	INNER JOIN @TagIds T ON T.IdTag = CT.IdTag
 END
+
 GO
 
 GRANT EXEC

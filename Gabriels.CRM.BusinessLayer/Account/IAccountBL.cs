@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using Autofac.Extras.DynamicProxy;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.Common.Interceptors.Setup;
 
 namespace Gabriels.CRM.BusinessLayer.Account
@@ -30,24 +31,40 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 		Task<bool> UpdateApplicationUserAsync(string email = null, string password = null, string facebookUrl = null, string twitterUrl = null,
 			string idNotificationPreference = null, string linkedInUrl = null, string realtorProfileUrl = null, string authenticationToken = null,
-			string googleSyncEnabled = null, string googleSyncAccessToken = null, string googleSyncExpirationDate = null, string googleSyncRefreshToken = null,
+			bool? googleSyncEnabled = null, string googleSyncAccessToken = null, string googleSyncExpirationDate = null, string googleSyncRefreshToken = null,
+			bool? exchangeSyncEnabled = null, string exchangeSyncAccessToken = null, string exchangeSyncExpirationDate = null, string exchangeSyncRefreshToken = null,
+			bool? exchangeServerSyncEnabled = null, string exchangeServerEmail = null, string exchangeServerLogin = null, string exchangeServerPassword = null, string exchangeServer = null,
 			string leadRoutingEnabled = null, string instagramUrl = null, string contactEmail = null, string contactMobile = null, string contactWebsite = null,
 			string profileImageUrl = null, decimal? salesGoal = null, decimal? rentalsGoal = null, double? salesCommissionGoal = null, double? rentalsCommissionGoal = null,
-			bool followUpSMS = false, bool followUpEmail = false, bool followUpCalendar = false);
+			bool followUpSMS = false, bool followUpEmail = false, bool followUpCalendar = false, bool includeMyListingInDailyQuickLook = false, bool confluenceHelpEnabled = true);
 		Task<SalesPipeline> GetSalesPipelineInfoAsync(DateTime startDate, DateTime endDate);
 
 		Task<RentalsPipeline> GetRentalsPipelineInfoAsync(DateTime startDate, DateTime endDate);
 
 		Task<IEnumerable<ApplicationUser>> GetApplicationUsersByIdsAsync(IEnumerable<int> idAppUsers);
-
+		
 		Task<Tuple<IEnumerable<Agent>, int>> GetAgentsByTeamAsync(int idTeam, string searchTerm, int? maxNoOfAgents);
 
 		Task<Tuple<IEnumerable<Agent>, int>> GetAgentsByAccountDataAsync(int idAccount, string searchTerm, int? maxNoOfAgents);
 
+		Task<Tuple<IEnumerable<Agent>, int>> GetAgentsWithOrWithoutUserAccountsByAccountDataAsync(int idAccount, string idAgent, string searchTerm, int maxNoOfAgents);
+
+		Task<Tuple<IEnumerable<Agent>, int>> GetBrokerAgentsWithOrWithoutUserAccountsByAccountDataAsync(int idAccount, string searchTerm, int maxNoOfAgents);
+
 		Task<IEnumerable<Agent>> GetAgentsBySearchTermAsync(string searchTerm, int count);
-		
+
+		Task<IEnumerable<Agent>> GetAgentsDetailsByIdsAsync(IEnumerable<StringValue> idAgents);
+
+		Task<IEnumerable<Agent>> GetAgentsForReportFilterAsync(string searchTerm, int count);
+
 		Task<Tuple<IEnumerable<Agent>, int>> GetDEClearingCenterAgentsAsync(string searchTerm, int? maxNoOfAgents);
 
 		Task<Tuple<IEnumerable<Agent>, int>> GetDECityRealtyAgentsAsync(string searchTerm, int? maxNoOfAgents);
+
+		Task<IEnumerable<Agent>> GetTeamMembersByIdAppUserForListingsAsync();
+
+		bool IsValidExchangeServerAccount(string server, string login, string password, string ewsDefaultUrl);
+
+		Task<IEnumerable<Region>> GetRegionsAsync();
 	}
 }

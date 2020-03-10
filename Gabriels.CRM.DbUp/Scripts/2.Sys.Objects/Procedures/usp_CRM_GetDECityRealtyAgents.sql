@@ -21,11 +21,12 @@ BEGIN
 	ON CA.IdAccountGroup = AC.IdAccountGroup AND CA.IdAccount = AC.IdAccount  
 	WHERE AC.IdAppUserContext = @IdAppUserContext
 
-	SELECT TOP (@MaxNoOfAgents) CA.IdAgent
+	SELECT TOP (@MaxNoOfAgents) A.IdRecord AS IdAgent
 		,A.FirstName + ISNULL(' ' + A.LastName, '') AS 'AgentName'
 		,A.IdAppUser
-		,A.IdAccount
+		,[dbo].[udf_CRM_GetPrimaryAccount](A.IdAccountGroup, A.IdAccount) AS IdAccount
 		,A.IdAccountGroup
+		,A.AccountHierarchy 
 	FROM dbo.Appuser A WITH (NOLOCK)
 	INNER JOIN dbo.AppUser_Contexts AC WITH (NOLOCK) ON A.IdAppUser = AC.IdAppUser
 	INNER JOIN dbo.AppUser_Context_Roles AR WITH (NOLOCK) ON AC.IdAppUserContext = AR.IdAppUserContext

@@ -1,4 +1,4 @@
-﻿SET ANSI_NULLS ON
+SET ANSI_NULLS ON
 GO
 
 SET QUOTED_IDENTIFIER ON
@@ -28,7 +28,7 @@ BEGIN
 
 		SELECT @CreatorAppUserContext = IdAppUserContext
 		FROM dbo.AppUser_Contexts WITH (NOLOCK)
-		WHERE IdAppUser = @CreatorIdAppUser
+		WHERE IdAppUser = @CreatorIdAppUser	
 
 		IF dbo.[udf_IsUserAuthorizedByContext](@CreatorAppUserContext, 'send-eblast-behalf-multiple-agents') = 1
 			OR dbo.[udf_IsUserAuthorizedByContext](@CreatorAppUserContext, 'send-eblast-behalf-single-agent') = 1
@@ -44,13 +44,15 @@ BEGIN
 		END
 	END
 
-	------------------------------------------------------------------------------------------------
-	-- Temporary Variables
-	------------------------------------------------------------------------------------------------
+	------------------------------------------------------------------------------------------------  
+	-- Temporary Variables  
+	------------------------------------------------------------------------------------------------  
 	DECLARE @CRMEnvironment VARCHAR(200)
 		,@IdRecord VARCHAR(50)
 		,@IdAccount INT
 		,@IdAccountGroup INT
+		,@AccountHierarchy NVARCHAR(200)
+		,@WebsiteAccountHierarchy NVARCHAR(200)
 		,@RecordType INT
 		,@IdWebsite INT
 		,@WebsiteURL VARCHAR(500)
@@ -74,18 +76,23 @@ BEGIN
 		,@IdDripProcessPreference INT = 10
 		,@OfficeName VARCHAR(500)
 		,@DeduplicationPolicy INT = 10
-		,-- Deduplication based on Email only
+		,-- Deduplication based on Email only  
 		@RealtorProfileUrl VARCHAR(500)
 		,@ProfileImageUrl VARCHAR(MAX)
 		,@IdAppuser INT
 		,@FeatureConfiguration VARCHAR(MAX)
+		,@FirstName VARCHAR(200)
+		,@LastName VARCHAR(200)
+		,@ListingsQueryAccountFilterType INT
+		,@AgentOfficeAccountWebsiteUrl NVARCHAR(300)
 
-	------------------------------------------------------------------------------------------------
-	-- Get User
-	------------------------------------------------------------------------------------------------
+	------------------------------------------------------------------------------------------------  
+	-- Get User  
+	------------------------------------------------------------------------------------------------  
 	SELECT @IdRecord = IdRecord
 		,@IdAccount = IdAccount
 		,@IdAccountGroup = IdAccountGroup
+		,@AccountHierarchy = AccountHierarchy
 		,@RecordType = RecordType
 		,@FacebookUrl = FacebookUrl
 		,@TwitterUrl = TwitterUrl
@@ -95,21 +102,23 @@ BEGIN
 		,@RealtorProfileUrl = ISNULL(RealtorProfileUrl, '')
 		,@ProfileImageUrl = ISNULL(ProfileImageUrl, '')
 		,@IdAppuser = a.IdAppUser
+		,@FirstName = a.FirstName
+		,@LastName = a.LastName
 	FROM dbo.AppUser a WITH (NOLOCK)
 	LEFT JOIN dbo.AppUser_ProfileInfo b WITH (NOLOCK) ON a.IdAppUser = b.IdAppUser
 	WHERE AuthenticationToken = @AuthenticationToken
 
-	---To get the Agent or Admin office name. 
-	---The below code should be place before assigning Primary account to @IdAccount variable
+	---To get the Agent or Admin office name.   
+	---The below code should be place before assigning Primary account to @IdAccount variable  
 	SELECT @OfficeName = AccountName
 	FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
 	WHERE IdAccount = @IdAccount
 		AND IdAccountGroup = @IdAccountGroup
 		AND @RecordType <> 4
 
-	------------------------------------------------------------------------------------------------
-	-- Agent Address
-	------------------------------------------------------------------------------------------------
+	------------------------------------------------------------------------------------------------  
+	-- Agent Address  
+	------------------------------------------------------------------------------------------------  
 	SELECT @AgentAddressHTML = CASE 
 			WHEN dbo.[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount) = 82278
 				THEN REPLACE(REPLACE(REPLACE(ISNULL(AccountAddress1 + ',<br/>', '') + ISNULL(' ' + AccountAddress2 + '<br/>', '') + dbo.udf_InitCap(ISNULL(AccountAddressCity + ', ', '')) + dbo.udf_InitCap(ISNULL(c.AccountAddressState, '')) + ISNULL(AccountAddressZip + ',', ',') + '<br/>' + dbo.udf_InitCap(ISNULL(AccountAddressCountry, '')), ', ,', ','), ',.', '.'), ' <br/>', '')
@@ -139,9 +148,9 @@ BEGIN
 			AND IdAccount = @IdAccount
 	END
 
-	------------------------------------------------------------------------------------------------
-	-- Get Additional Details
-	------------------------------------------------------------------------------------------------
+	------------------------------------------------------------------------------------------------  
+	-- Get Additional Details  
+	------------------------------------------------------------------------------------------------  
 	SET @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
 
 	SELECT @TemplateHeaderLogo = TemplateHeaderLogo
@@ -153,45 +162,60 @@ BEGIN
 			OR IdAccount = 0
 			)
 
-	SELECT @IdWebsite = a.IdWebsite
+	IF EXISTS (
+			SELECT TOP 1 1
+			FROM Configuration_Region_Feature
+			WHERE @AccountHierarchy LIKE AccountHierarchy + '%'
+				AND ISNULL(TemplateHeaderLogo, '') <> ''
+			)
+	BEGIN
+		SELECT @TemplateHeaderLogo = TemplateHeaderLogo
+		FROM Configuration_Region_Feature
+		WHERE @AccountHierarchy LIKE AccountHierarchy + '%'
+	END
+
+	SELECT @IdWebsite = a.ClientIdWebsite
 		,@WebsiteURL = ISNULL(a.WebsiteUrl, '')
 		,@AccountName = a.AccountName
 		,@AccountPrimaryContactEmail = ISNULL(a.PrimaryContactEmail, 'crm@gabriels.net')
 		,@AccountPrimaryContactPhone = ISNULL(ISNULL(a.PrimaryContactPhone1, a.PrimaryContactPhone2), '')
 		,@AccountLogo = COALESCE(b.BrokerPhoto, a.AccountLogo, '')
+		,@ListingsQueryAccountFilterType = ISNULL(cws.ListingsQueryAccountFilterType, 3)
+		,@AgentOfficeAccountWebsiteUrl = a.LocalSiteURL
 	FROM dbo.Cache_ParentAccounts a WITH (NOLOCK)
 	LEFT JOIN dbo.Configuration_Feature b WITH (NOLOCK) ON a.IdAccountGroup = b.IdAccountGroup
 		AND a.IdAccount = b.IdAccount
+	LEFT JOIN dbo.Configuration_Website_Settings cws WITH (NOLOCK) ON cws.IdWebsite = a.ClientIdWebSite
 	WHERE a.IdAccountGroup = @IdAccountGroup
 		AND a.IdAccount = @IdAccount
 
-	--------------------------------------------------------------------------------------------------
-	---- Agent Address
-	--------------------------------------------------------------------------------------------------
-	--SELECT @AgentAddressHTML = REPLACE(REPLACE(REPLACE(ISNULL(AccountAddress1 + ',<br/>','')
-	--											+ ISNULL(' '+AccountAddress2 + '<br/>','')
-	--											+ dbo.udf_InitCap(ISNULL(AccountAddressCity + ', ',''))
-	--											+ ISNULL(Us.Abbreviation + ' ',ISNULL(c.AccountAddressState + ' ',''))
-	--											+ ISNULL(AccountAddressZip,''),												
-	--									', ,', ','),
-	--									',.', '.'),' <br/>',''),
-	--		@AgentAddressStreet = REPLACE(ISNULL(AccountAddress1,'') + ISNULL(', ' + AccountAddress2 + ' ',''),',  ',''),
-	--		@AgentAddressCity = ISNULL(AccountAddressCity,''),
-	--		@AgentAddressState = ISNULL(AccountAddressState,''),
-	--		@AgentAddressZip = ISNULL(AccountAddressZip,''),
-	--		@AgentAddressCountry = ISNULL(AccountAddressCountry,'')
-	--FROM vw_Admin_Accounts_LocationInfo c
-	--LEFT JOIN US_Abbreviations Us
-	--	ON c.AccountAddressState = Us.[state]
-	--WHERE IdAccountGroup = @IdAccountGroup
-	--	AND IdAccount = @IdAccount
+	--------------------------------------------------------------------------------------------------  
+	---- Agent Address  
+	--------------------------------------------------------------------------------------------------  
+	--SELECT @AgentAddressHTML = REPLACE(REPLACE(REPLACE(ISNULL(AccountAddress1 + ',<br/>','')  
+	--           + ISNULL(' '+AccountAddress2 + '<br/>','')  
+	--           + dbo.udf_InitCap(ISNULL(AccountAddressCity + ', ',''))  
+	--           + ISNULL(Us.Abbreviation + ' ',ISNULL(c.AccountAddressState + ' ',''))  
+	--           + ISNULL(AccountAddressZip,''),              
+	--         ', ,', ','),  
+	--         ',.', '.'),' <br/>',''),  
+	--  @AgentAddressStreet = REPLACE(ISNULL(AccountAddress1,'') + ISNULL(', ' + AccountAddress2 + ' ',''),',  ',''),  
+	--  @AgentAddressCity = ISNULL(AccountAddressCity,''),  
+	--  @AgentAddressState = ISNULL(AccountAddressState,''),  
+	--  @AgentAddressZip = ISNULL(AccountAddressZip,''),  
+	--  @AgentAddressCountry = ISNULL(AccountAddressCountry,'')  
+	--FROM vw_Admin_Accounts_LocationInfo c  
+	--LEFT JOIN US_Abbreviations Us  
+	-- ON c.AccountAddressState = Us.[state]  
+	--WHERE IdAccountGroup = @IdAccountGroup  
+	-- AND IdAccount = @IdAccount  
 	SET @CRMEnvironment = dbo.udf_CRM_GetEnvironmentVariable('CRMEnvironment')
 
-	IF @CRMEnvironment = 'Production' -- Production Specific Logic
+	IF @CRMEnvironment = 'Production' -- Production Specific Logic  
 	BEGIN
-		------------------------------------------------------------------------------------------------
-		-- Virtual Account Details
-		------------------------------------------------------------------------------------------------
+		------------------------------------------------------------------------------------------------  
+		-- Virtual Account Details  
+		------------------------------------------------------------------------------------------------  
 		IF @RecordType = 4
 			AND @IdWebsite = 180
 		BEGIN
@@ -199,8 +223,12 @@ BEGIN
 			SET @AccountPrimaryContactEmail = 'marketing@sothebysrealty.com'
 			SET @AccountPrimaryContactPhone = '+1 866.899.4747'
 			SET @AgentProfile = 
-				'Founded in 1976 to provide independent brokerages with a powerful marketing and referral program for luxury listings, the Sotheby’s International Realty network was designed to connect the finest independent real estate companies to the most prestigious clientele in the world. Sotheby’s International Realty Affiliates LLC is a subsidiary of Realogy Holdings Corp. (NYSE: RLGY), a global leader in real estate franchising and provider of real estate brokerage, relocation and settlement services. In February 2004, Realogy entered into a long-term strategic alliance with Sotheby’s, the operator of the auction house. The agreement provided for the licensing of the Sotheby’s International Realty name and the development of a full franchise system. Affiliations in the system are granted only to brokerages and individuals meeting strict qualifications. Sotheby’s International Realty Affiliates LLC supports its affiliates with a host of operational, marketing, recruiting, educational and business development resources. Franchise affiliates also benefit from an association with the venerable Sotheby’s auction house, established in 1744.'
-			SET @IdDripProcessPreference = 20 -- New Drip Mode, Use App User Context
+				'Founded in 1976 to provide independent brokerages with a powerful marketing and referral program for luxury listings, the Sotheby�s International Realty network was designed to connect the finest independent real estate companies to the most prestigi
+ous clientele in the world. Sotheby�s International Realty Affiliates LLC is a subsidiary of Realogy Holdings Corp. (NYSE: RLGY), a global leader in real estate franchising and provider of real estate brokerage, relocation and settlement services. In Febr
+uary 2004, Realogy entered into a long-term strategic alliance with Sotheby�s, the operator of the auction house. The agreement provided for the licensing of the Sotheby�s International Realty name and the development of a full franchise system. Affiliati
+ons in the system are granted only to brokerages and individuals meeting strict qualifications. Sotheby�s International Realty Affiliates LLC supports its affiliates with a host of operational, marketing, recruiting, educational and business development r
+esources. Franchise affiliates also benefit from an association with the venerable Sotheby�s auction house, established in 1744.'
+			SET @IdDripProcessPreference = 20 -- New Drip Mode, Use App User Context  
 			SET @AgentAddressHTML = '38 E 61st St,<br/>New York, NY 10065 USA'
 			SET @AgentAddressStreet = '38 E 61st St'
 			SET @AgentAddressCity = 'New York'
@@ -216,8 +244,9 @@ BEGIN
 			SET @AccountName = 'Xcelerate CRM'
 			SET @AccountPrimaryContactEmail = 'gts.xcelerate@gmail.com'
 			SET @AccountPrimaryContactPhone = '+1 212.741.0700'
-			SET @AgentProfile = 'Xcelerate is a complete real estate CRM, lead control and marketing platform that enables real estate brokers to convert real estate leads into sales and build long-term customer relationships with on-the-go, easy to use tools – lead aggregation, lead routing, listing emails campaigns, marketing tools, contact management.'
-			SET @IdDripProcessPreference = 20 -- New Drip Mode, Use App User Context
+			SET @AgentProfile = 'Xcelerate is a complete real estate CRM, lead control and marketing platform that enables real estate brokers to convert real estate leads into sales and build long-term customer relationships with on-the-go, easy to use tools � le
+ad aggregation, lead routing, listing emails campaigns, marketing tools, contact management.'
+			SET @IdDripProcessPreference = 20 -- New Drip Mode, Use App User Context  
 			SET @AgentAddressHTML = '9 East 40th St,<br/>New York, NY 10037 USA'
 			SET @AgentAddressStreet = '9 East 40th St'
 			SET @AgentAddressCity = 'New York'
@@ -227,16 +256,17 @@ BEGIN
 			SET @WebsiteURL = 'www.gabriels.net'
 		END
 
-		------------------------------------------------------------------------------------------------
-		-- Demo Account Detail
-		------------------------------------------------------------------------------------------------
+		------------------------------------------------------------------------------------------------  
+		-- Demo Account Detail  
+		------------------------------------------------------------------------------------------------  
 		IF @IdWebsite = 493
 		BEGIN
 			SET @AccountName = 'Xcelerate Realty'
 			SET @AccountPrimaryContactEmail = 'info@xceleraterealty.com'
 			SET @AccountPrimaryContactPhone = '+1 212.741.0700'
-			SET @AgentProfile = 'Founded in 1976 to provide independent brokerages with a powerful marketing and referral program for luxury listings, Xcelerate Realty was designed to connect the finest independent real estate companies to the most prestigious clientele in the world.'
-			SET @IdDripProcessPreference = 20 -- New Drip Mode, Use App User Context
+			SET @AgentProfile = 'Founded in 1976 to provide independent brokerages with a powerful marketing and referral program for luxury listings, Xcelerate Realty was designed to connect the finest independent real estate companies to the most prestigious cli
+entele in the world.'
+			SET @IdDripProcessPreference = 20 -- New Drip Mode, Use App User Context  
 			SET @AgentAddressHTML = '9 East 40th St,<br/>New York, NY 10037 USA'
 			SET @AgentAddressStreet = '9 East 40th St'
 			SET @AgentAddressCity = 'New York'
@@ -246,61 +276,63 @@ BEGIN
 			SET @WebsiteURL = 'www.gabriels.net'
 		END
 
-		------------------------------------------------------------------------------------------------
-		-- Mauritius Account Detail
-		------------------------------------------------------------------------------------------------
+		------------------------------------------------------------------------------------------------  
+		-- Mauritius Account Detail  
+		------------------------------------------------------------------------------------------------  
 		IF @IdWebsite = 487
 		BEGIN
 			SET @AccountPrimaryContactEmail = 'info@sir.mu'
-			SET @IdDripProcessPreference = 20 -- New Drip Mode, Use App User Context
-			SET @AgentProfile = 'Mauritius Sotheby''s International Realty focus on the sale and rental of quality and luxury properties in Mauritius for both local and international buyers. Our 15 years of experience on Luxury Golf, Marina and Lifestyle properties have earned us a reputation as skilled property consultants with an effective hands-on and attentive attention to our clients'' requirements.'
+			SET @IdDripProcessPreference = 20 -- New Drip Mode, Use App User Context  
+			SET @AgentProfile = 'Mauritius Sotheby''s International Realty focus on the sale and rental of quality and luxury properties in Mauritius for both local and international buyers. Our 15 years of experience on Luxury Golf, Marina and Lifestyle propertie
+s have earned us a reputation as skilled property consultants with an effective hands-on and attentive attention to our clients'' requirements.'
 		END
 
-		------------------------------------------------------------------------------------------------
-		-- Terrace SIR Account Detail
-		------------------------------------------------------------------------------------------------
+		------------------------------------------------------------------------------------------------  
+		-- Terrace SIR Account Detail  
+		------------------------------------------------------------------------------------------------  
 		IF @IdWebsite = 243
 		BEGIN
 			SET @AccountName = ' Terrace Sothebys International Realty'
 			SET @AccountPrimaryContactEmail = 'marketing@terracesothebysrealty.com'
-			SET @IdDripProcessPreference = 20 -- New Drip Mode, Use App User Context
+			SET @IdDripProcessPreference = 20 -- New Drip Mode, Use App User Context  
 		END
 
 		IF @IdWebsite = 288
 		BEGIN
-			SET @DeduplicationPolicy = 20 -- Deduplication based on Email / IdAgent
+			SET @DeduplicationPolicy = 20 -- Deduplication based on Email / IdAgent  
 		END
-				------Kuper SIR Morgan Leach Photo Update
-				--IF @IdAppuser=2024
-				--SET @AccountLogo=@ProfileImageUrl
+				------Kuper SIR Morgan Leach Photo Update  
+				--IF @IdAppuser=2024  
+				--SET @AccountLogo=@ProfileImageUrl  
 	END
 
-	------------------------------------------------------------------------------------------------
-	-- Return User
-	------------------------------------------------------------------------------------------------
+	------------------------------------------------------------------------------------------------  
+	-- Return User  
+	------------------------------------------------------------------------------------------------  
 	IF @IdRecord IS NOT NULL
 	BEGIN
-		--Agent Level User
+		--Agent Level User  
 		IF @RecordType = 2
 		BEGIN
 			SELECT IdAccount = @IdAccount
 				,a.IdAccountGroup
+				,AccountHierarchy = @AccountHierarchy
+				,WebsiteAccountHierarchy = CWAH.AccountHierarchy
 				,a.IdAgent
 				,AgentName = LTRIM(RTRIM(ISNULL(a.AgentNameFirst, '') + ' ' + ISNULL(a.AgentNameLast, '')))
 				,AgentNameFirst = a.AgentNameFirst
 				,AgentNameLast = a.AgentNameLast
+				,FirstName = @FirstName
+				,LastName = @LastName
 				,AgentEmail = CASE 
-					WHEN dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount) = 1145
-						THEN a.AgentEmail
 					WHEN ISNULL(b.ContactEmail, '') = ''
 						THEN a.AgentEmail
 					ELSE b.ContactEmail
 					END
 				,AgentPhoto = CASE 
-					WHEN @IdWebsite = 470
-						AND ISNULL(@ProfileImageUrl, '') <> ''
-						THEN @ProfileImageUrl
-					ELSE ISNULL(a.AgentPhoto, '')
+					WHEN ISNULL(@ProfileImageUrl, '') = ''
+						THEN a.AgentPhoto
+					ELSE @ProfileImageUrl
 					END
 				,a.AgentPhonePrimary
 				,a.AgentPhoneOffice
@@ -332,11 +364,7 @@ BEGIN
 						THEN B.ContactWebsite
 					WHEN a.Agenturl NOT LIKE 'http%'
 						AND ISNULL(a.Agenturl, '') <> ''
-						AND dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount) NOT IN (1145)
 						THEN 'http://' + a.Agenturl + '.' + SUBSTRING(ISNULL(CW.WebsiteURL, ''), 5, LEN(ISNULL(CW.WebsiteURL, '')))
-					WHEN a.Agenturl NOT LIKE 'http%'
-						AND dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount) IN (1145)
-						THEN 'http://' + ISNULL(CW.WebsiteURL, '') + '/associate/' + '198' + '-a-' + a.IdAgent
 					WHEN a.Agenturl IS NULL
 						THEN 'http://' + ISNULL(CW.WebsiteURL, '') + '/' + 'eng' + '/' + 'associate' + '/' + Convert(VARCHAR(10), (
 									CASE 
@@ -356,7 +384,7 @@ BEGIN
 				,a.AgentTitle
 				,AgentDesignation = CASE 
 					WHEN a.IdAccount = 724
-						AND a.IdAccountGroup = 10 -- Special Logic for Soleil SIR (https://workflow.gabriels.net/browse/SIRSOLEIL-122)
+						AND a.IdAccountGroup = 10 -- Special Logic for Soleil SIR (https://workflow.gabriels.net/browse/SIRSOLEIL-122)  
 						THEN (
 								CASE 
 									WHEN a.IdAgent = '724-4007652'
@@ -408,10 +436,10 @@ BEGIN
 				,AgentDecodeSpokenLanguages = ca.AgentDecodeSpokenLanguages
 				,MobileAppCode = ISNULL(AD.MobileAppCode, '')
 				,FeatureConfiguration = @FeatureConfiguration
-				/*						AgentFromEmail			= CASE WHEN a.IdWebsite=288 THEN
-													CASE WHEN b.ContactEmail LIKE '%@deckerbullocksir.com' THEN b.ContactEmail 
-													ELSE 'marketing@deckerbullocksir.com' END
-												ELSE '' END*/
+				/*      AgentFromEmail   = CASE WHEN a.IdWebsite=288 THEN  
+             CASE WHEN b.ContactEmail LIKE '%@deckerbullocksir.com' THEN b.ContactEmail   
+             ELSE 'marketing@deckerbullocksir.com' END  
+            ELSE '' END*/
 				,BrokerPhone = CASE 
 					WHEN ISNULL(ca.PrimaryContactPhone1, '') <> ''
 						THEN ca.PrimaryContactPhone1
@@ -433,6 +461,34 @@ BEGIN
 					ELSE ''
 					END
 				,CacheAgentMail = a.AgentEmail
+				,HasConsultantBehaviour = (
+					CASE 
+						WHEN (
+								dbo.udf_IsUserAuthorized(b.IdAppUser, 'has-consultant-behavior') = 1
+								OR dbo.udf_IsUserAuthorized(b.IdAppUser, 'has-city-realty-consultant-behavior') = 1
+								OR dbo.udf_IsUserAuthorized(b.IdAppUser, 'has-clearing-center-consultant-behavior') = 1
+								)
+							THEN 1
+						ELSE 0
+						END
+					)
+				,HasManagerBehaviour = (
+					CASE 
+						WHEN (
+								dbo.udf_IsUserAuthorized(b.IdAppUser, 'has-city-realty-manager-behavior') = 1
+								OR dbo.udf_IsUserAuthorized(b.IdAppUser, 'has-clearing-center-manager-behavior') = 1
+								)
+							THEN 1
+						ELSE 0
+						END
+					)
+				,IdAppUserContext = (
+					SELECT TOP 1 IdAppUserContext
+					FROM Appuser_Contexts
+					WHERE IdAppUser = b.IdAppUser
+					)
+				,ListingsQueryAccountFilterType = @ListingsQueryAccountFilterType
+				,AgentOfficeAccountWebsiteUrl = d.LocalSiteURL
 			FROM dbo.Cache_Agent a WITH (NOLOCK)
 			LEFT JOIN AppUser b WITH (NOLOCK) ON a.IdAccount = b.IdAccount
 				AND a.IdAccountGroup = b.IdAccountGroup
@@ -440,24 +496,33 @@ BEGIN
 			LEFT JOIN dbo.Cache_ZillowReview c WITH (NOLOCK) ON b.IdAppUser = c.IdAppUser
 			LEFT JOIN dbo.vw_CMS_WebsiteURLsPerId CW WITH (NOLOCK) ON a.IdWebsite = CW.IdWebsite
 				AND CW.IsDefault = 1
-			LEFT JOIN dbo.AgentDesignation LS WITH (NOLOCK) ---------For List SIR https://workflow.gabriels.net/browse/SIRLIST-406
+			LEFT JOIN dbo.AgentDesignation LS WITH (NOLOCK) ---------For List SIR https://workflow.gabriels.net/browse/SIRLIST-406  
 				ON a.IdAgent = LS.IdAgent
 			INNER JOIN dbo.Cache_Agent_ContactInfo ca WITH (NOLOCK) ON a.IdAgent = ca.IdAgent
 				AND a.IdWebsite = ca.IdWebsite
 			LEFT JOIN [dbo].AgentDesignation AD ON a.IdAgent = AD.IdAgent
 			INNER JOIN dbo.Cache_ParentAccounts d WITH (NOLOCK) ON a.IdAccount = d.IdAccount
 				AND a.IdAccountGroup = d.IdAccountGroup
+			LEFT JOIN Cache_Websites_AccountHierarchy CWAH WITH (NOLOCK) ON a.IdWebsite = CWAH.IdWebsite
 			WHERE a.IdAgent = @IdRecord
 				AND a.IdWebsite = @IdWebsite
 				AND a.IdWebsite <> 180
 		END
-				--Broker-Level & Virtual Users
+				--Broker-Level & Virtual Users  
 		ELSE
 		BEGIN
 			SELECT IdAccount = @IdAccount
 				,IdAccountGroup = @IdAccountGroup
+				,AccountHierarchy = @AccountHierarchy
+				,WebsiteAccountHierarchy = (
+					SELECT AccountHierarchy
+					FROM Cache_Websites_AccountHierarchy WITH (NOLOCK)
+					WHERE IdWebsite = @IdWebsite
+					)
 				,IdAgent = NULL
 				,AgentName = @AccountName
+				,FirstName = @FirstName
+				,LastName = @LastName
 				,AgentEmail = @AccountPrimaryContactEmail
 				,AgentPhoto = @AccountLogo
 				,AgentPhonePrimary = @AccountPrimaryContactPhone
@@ -500,14 +565,39 @@ BEGIN
 				,BrokerPhone = @AccountPrimaryContactPhone
 				,BrokerEmail = @AccountPrimaryContactEmail
 				,BrokerOfficeName = @WebsiteURL
+				,HasConsultantBehaviour = (
+					CASE 
+						WHEN (
+								dbo.udf_IsUserAuthorized(@IdAppuser, 'has-consultant-behavior') = 1
+								OR dbo.udf_IsUserAuthorized(@IdAppuser, 'has-city-realty-consultant-behavior') = 1
+								OR dbo.udf_IsUserAuthorized(@IdAppuser, 'has-clearing-center-consultant-behavior') = 1
+								)
+							THEN 1
+						ELSE 0
+						END
+					)
+				,HasManagerBehaviour = (
+					CASE 
+						WHEN (
+								dbo.udf_IsUserAuthorized(@IdAppuser, 'has-city-realty-manager-behavior') = 1
+								OR dbo.udf_IsUserAuthorized(@IdAppuser, 'has-clearing-center-manager-behavior') = 1
+								)
+							THEN 1
+						ELSE 0
+						END
+					)
+				,IdAppUserContext = (
+					SELECT TOP 1 IdAppUserContext
+					FROM Appuser_Contexts
+					WHERE IdAppUser = @IdAppuser
+					)
+				,ListingsQueryAccountFilterType = @ListingsQueryAccountFilterType
+				,AgentOfficeAccountWebsiteUrl = @AgentOfficeAccountWebsiteUrl
 		END
 	END
 END
-
 GO
 
 GRANT EXEC
 	ON [dbo].usp_Utility_GetAgentByIdAgentOrAuthenticationToken
 	TO [crm]
-
-

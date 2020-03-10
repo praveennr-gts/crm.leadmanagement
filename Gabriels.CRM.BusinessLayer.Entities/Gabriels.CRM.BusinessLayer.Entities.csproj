@@ -9,7 +9,7 @@
     <AppDesignerFolder>Properties</AppDesignerFolder>
     <RootNamespace>Gabriels.CRM.BusinessLayer.Entities</RootNamespace>
     <AssemblyName>Gabriels.CRM.BusinessLayer.Entities</AssemblyName>
-    <TargetFrameworkVersion>v4.5.2</TargetFrameworkVersion>
+    <TargetFrameworkVersion>v4.6.1</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <TargetFrameworkProfile />
     <SolutionDir Condition="$(SolutionDir) == '' Or $(SolutionDir) == '*Undefined*'">..\</SolutionDir>
@@ -23,6 +23,7 @@
     <DefineConstants>DEBUG;TRACE</DefineConstants>
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
+    <GenerateSerializationAssemblies>Off</GenerateSerializationAssemblies>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
     <DebugType>pdbonly</DebugType>
@@ -50,10 +51,12 @@
     <ErrorReport>prompt</ErrorReport>
     <CodeAnalysisRuleSet>MinimumRecommendedRules.ruleset</CodeAnalysisRuleSet>
   </PropertyGroup>
+  <PropertyGroup>
+    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
+  </PropertyGroup>
   <ItemGroup>
-    <Reference Include="Newtonsoft.Json, Version=11.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
-      <HintPath>..\packages\Newtonsoft.Json.11.0.1\lib\net45\Newtonsoft.Json.dll</HintPath>
-      <Private>True</Private>
+    <Reference Include="Newtonsoft.Json, Version=12.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
+      <HintPath>..\packages\Newtonsoft.Json.12.0.2\lib\net45\Newtonsoft.Json.dll</HintPath>
     </Reference>
     <Reference Include="System" />
     <Reference Include="System.Core" />
@@ -66,8 +69,10 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Account\AdminToolToken.cs" />
     <Compile Include="Account\Agent.cs" />
     <Compile Include="Account\ApplicationUser.cs" />
+    <Compile Include="Account\DERegion.cs" />
     <Compile Include="Account\RentalsPipeline.cs" />
     <Compile Include="Account\SalesPipeline.cs" />
     <Compile Include="Base\IKey.cs" />
@@ -81,8 +86,15 @@
     <Compile Include="Common\StringValue.cs" />
     <Compile Include="Common\TypeIdValue.cs" />
     <Compile Include="Common\TypeValue.cs" />
+    <Compile Include="Configuration\ConfigurationFeature.cs" />
     <Compile Include="Configuration\ContactSecondaryOwnerConfiguration.cs" />
+    <Compile Include="Configuration\DashboardWidgetConfig.cs" />
+    <Compile Include="Configuration\DashboardWidgetsConfiguration.cs" />
     <Compile Include="Configuration\FollowUpLeadConfiguration.cs" />
+    <Compile Include="Configuration\PropertyPurpose.cs" />
+    <Compile Include="Configuration\ValidatorConfiguration.cs" />
+    <Compile Include="Configuration\DocusignConfiguration.cs" />
+    <Compile Include="Configuration\WidgetConfiguration.cs" />
     <Compile Include="Contacts\ActivityQuestion.cs" />
     <Compile Include="Contacts\ActivityTypeQuestionAnswer.cs" />
     <Compile Include="Contacts\AgentMatchingRenters.cs" />
@@ -91,34 +103,52 @@
     <Compile Include="Contacts\ContactChangeLog.cs" />
     <Compile Include="Contacts\ContactConsultant.cs" />
     <Compile Include="Contacts\ContactFollowUp.cs" />
-    <Compile Include="Contacts\ContactGroup.cs" />
     <Compile Include="Contacts\ContactPurchaseType.cs" />
+    <Compile Include="Contacts\ContactValidator.cs" />
+    <Compile Include="Contacts\ContactTagResult.cs" />
     <Compile Include="Contacts\ETeamMember.cs" />
+    <Compile Include="Contacts\ExternalSync.cs" />
+    <Compile Include="Contacts\FieldValidator.cs" />
     <Compile Include="Contacts\LaunchStatus.cs" />
     <Compile Include="Contacts\LandlordPreference.cs" />
-    <Compile Include="Contacts\LeadStatus.cs" />
+    <Compile Include="Contacts\ContactStatus.cs" />
+    <Compile Include="Contacts\LeadSuggestResult.cs" />
     <Compile Include="Contacts\LeadType.cs" />
     <Compile Include="Contacts\RenterPreference.cs" />
     <Compile Include="Contacts\SecondaryOwner.cs" />
+    <Compile Include="Contacts\SecondaryOwnerAssignmentType.cs" />
     <Compile Include="Contacts\SellerPreference.cs" />
     <Compile Include="Contacts\UploadedProtectedFile.cs" />
     <Compile Include="Contacts\ContactTag.cs" />
+    <Compile Include="Contacts\Validator.cs" />
+    <Compile Include="Contacts\WidgetsStats.cs" />
     <Compile Include="DataMiddleware\ConnectionDetails.cs" />
+    <Compile Include="Deals\Deal.cs" />
+    <Compile Include="Deals\DealSide.cs" />
     <Compile Include="Deals\DealStatus.cs" />
     <Compile Include="Deals\DealType.cs" />
     <Compile Include="DX\LocationSuggestResult.cs" />
+    <Compile Include="Enums\ContactTypes.cs" />
     <Compile Include="Enums\FileType.cs" />
+    <Compile Include="Enums\ListingsQueryType.cs" />
     <Compile Include="Enums\PipelineType.cs" />
     <Compile Include="Enums\ShareType.cs" />
     <Compile Include="Files\UploadedFile.cs" />
     <Compile Include="Listings\CrossMarketingListing.cs" />
     <Compile Include="Listings\CrossMarketingListingShareOption.cs" />
     <Compile Include="Listings\CrossMarketingListingShareUser.cs" />
+    <Compile Include="Listings\Impressions.cs" />
+    <Compile Include="Listings\ListingDailyQuickLookConfig.cs" />
     <Compile Include="Listings\ListingExpenseCategory.cs" />
+    <Compile Include="Listings\ListingImpressionsReportData.cs" />
+    <Compile Include="Listings\ListingLead.cs" />
+    <Compile Include="Listings\PocketListing.cs" />
     <Compile Include="MarketingAutomationSettings\MarketingAutomationSetting.cs" />
     <Compile Include="MassEmail\MassEmailClickThroughURLStats.cs" />
     <Compile Include="MassEmail\MassEmailContactStats.cs" />
     <Compile Include="MassEmail\MassEmailStats.cs" />
+    <Compile Include="Teams\Team.cs" />
+    <Compile Include="Templates\EmailTemplate.cs" />
     <Compile Include="Templates\Template.cs" />
     <Compile Include="PropertyWebsite\PropertyWebsiteData.cs" />
     <Compile Include="PropertyWebsite\PropertyWebsiteTheme.cs" />
@@ -189,6 +219,7 @@
     <Compile Include="Templates\TemplateShareUser.cs" />
     <Compile Include="Templates\TemplatesTags.cs" />
     <Compile Include="Templates\TemplateType.cs" />
+    <Compile Include="Templates\Theme.cs" />
     <Compile Include="Views\FeatureFlag.cs" />
     <Compile Include="Views\ViewFeatureFlags.cs" />
     <Compile Include="Saml\XpressDocs\XpressDocsServiceProviderUser.cs" />
@@ -196,7 +227,6 @@
   <ItemGroup>
     <None Include="packages.config" />
   </ItemGroup>
-  <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <Import Project="$(SolutionDir)\.nuget\NuGet.targets" Condition="Exists('$(SolutionDir)\.nuget\NuGet.targets')" />
   <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">

@@ -5,8 +5,11 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 {
 	public class FamilyMemberESInfo
 	{	
-		[JsonProperty("name")]
-		public string Name { get; set; }
+		[JsonProperty("firstName")]
+		public string FirstName { get; set; }
+
+		[JsonProperty("lastName")]
+		public string LastName { get; set; }
 
 		[JsonIgnore]
 		public int IdContactRelationshipType { get; set; }
@@ -22,5 +25,8 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 
 		[JsonProperty("idConvertedContact")]
 		public int? IdConvertedContact { get; set; }
+
+		[JsonProperty("email")]
+		public string Email { get; set; }
 	}
 }

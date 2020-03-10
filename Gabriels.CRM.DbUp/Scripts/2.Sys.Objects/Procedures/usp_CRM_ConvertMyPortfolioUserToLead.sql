@@ -1,5 +1,6 @@
 SET ANSI_NULLS ON
 GO
+
 SET QUOTED_IDENTIFIER ON
 GO
 
@@ -8,256 +9,363 @@ IF OBJECT_ID('usp_CRM_ConvertMyPortfolioUserToLead') IS NOT NULL
 GO
 
 CREATE PROCEDURE [dbo].[usp_CRM_ConvertMyPortfolioUserToLead] ---397557,493,495,493,1
-	@IdUser INT,
-	@IdWebsite INT,
-	@IdAccount INT,
-	@IdAccountGroup INT,
-	@AutoConvert INT=NULL
+	@IdUser INT
+	,@IdWebsite INT
+	,@IdAccount INT
+	,@IdAccountGroup INT
+	,@AutoConvert INT = NULL
 AS
 BEGIN
-
 	--06/22/15: CLM-1221 - Dedup against IdAccountGroup, IdAccount & Email. If any Leads exists, update all Leads that matches
+	BEGIN TRANSACTION
 
-	BEGIN TRAN
+	--------------------------------------------------------------------------------------------------
+	-- Temp Variables
+	--------------------------------------------------------------------------------------------------
+	DECLARE @Name NVARCHAR(100)
+		,@Email NVARCHAR(150)
+		,@Phone NVARCHAR(100)
+		,@IdAgent NVARCHAR(50)
+		,@IdLead INT
+		,@IdContact INT
+		,@PrimaryAccount INT
+		,@IdNotificationPreference INT
+		,@RoutingActive CHAR(1)
+		,@Interval INT
+		,@FlagCreateLead INT = 1
+		,@IdEmailTemplate INT
+		,@EventName VARCHAR(200)
+		,@Subject VARCHAR(200)
+		,@Body VARCHAR(MAX)
+		,@DefaultCC VARCHAR(1000)
+		,@DefaultBCC VARCHAR(1000)
+		,@ActivityComments VARCHAR(200)
+		,@IdCampaign INT
+		,@AuthenticationToken VARCHAR(500)
+		,@IdTag INT
+		,@ListIdAgentUpdate NVARCHAR(50)
+		,@FirstName NVARCHAR(100)
+		,@LastName NVARCHAR(100)
+		,@AccountHierarchy NVARCHAR(200)
+
+	--------------------------------------------------------------------------------------------------
+	-- Get Portfolio Details
+	--------------------------------------------------------------------------------------------------
+	SELECT @Name = NAME
+		,@Email = ISNULL(Email, '')
+		,@Phone = ISNULL(Phone, '')
+		,@IdAgent = ISNULL(IdAgent, '')
+	FROM dbo.Cache_MyPortfolio
+	WHERE IdUser = @IdUser
 	
-		--------------------------------------------------------------------------------------------------
-		-- Temp Variables
-		--------------------------------------------------------------------------------------------------
+	SET @FirstName = left(@Name, len(@Name)-CHARINDEX(' ', REVERSE(@Name))) 
+	SET @LastName = substring(@Name, len(@Name)-CHARINDEX(' ', REVERSE(@Name))+1, len(@Name))
 	
-		DECLARE @Name NVARCHAR(100),
-				@Email NVARCHAR(150),
-				@Phone NVARCHAR(100),
-				@IdAgent NVARCHAR(50),
-				@IdLead INT,
-				@IdContact INT,
-				@PrimaryAccount INT,
-				@IdNotificationPreference INT,
-				@RoutingActive CHAR(1),
-				@Interval INT,
-				@FlagCreateLead INT = 1,
-				@IdEmailTemplate INT,
-				@EventName VARCHAR(200),
-				@Subject VARCHAR(200),
-				@Body VARCHAR(MAX),
-				@DefaultCC VARCHAR(1000),
-				@DefaultBCC VARCHAR(1000),
-				@ActivityComments VARCHAR(200),
-				@IdCampaign INT,
-				@AuthenticationToken VARCHAR(500)
+	--------------------------------------------------------------------------------------------------
+	-- Get IdAccount for Without Primary Account
+	---------------------------------------------------------------------------------------------------
+	IF (
+			@IdAccount = 0
+			AND ISNULL(@IdAgent, '') <> ''
+			)
+	BEGIN
+		SET @IdAccount = (
+				SELECT IdAccount
+				FROM Cache_Agent
+				WHERE IdWebsite = @IdWebsite
+					AND IdAgent = @IdAgent
+				)
+	END
 
+	Select @AccountHierarchy=AccountHierarchy
+	From Cache_ParentAccounts
+	Where IdAccountGroup=@IdAccountGroup
+	AND IdAccount=@IdAccount
 
-		--------------------------------------------------------------------------------------------------
-		-- Get Portfolio Details
-		--------------------------------------------------------------------------------------------------
+	--------------------------------------------------------------------------------------------------
+	-- Check For Existing Lead
+	--------------------------------------------------------------------------------------------------
+	SELECT TOP 1 @IdLead = IdLead
+		,@IdContact = ct.IdContact
+	FROM dbo.Lead a
+	INNER JOIN dbo.Contact ct ON a.IdContact = ct.IdContact
+	INNER JOIN ContactEmails ce ON ct.IdContact = ce.IdContact
+		AND ce.[Primary] = 1
+	WHERE ct.IdAccount = @IdAccount
+		AND ct.IdAccountGroup = @IdAccountGroup
+		AND ISNULL(ce.Email, '') = @Email
 
-		SELECT
-			@Name = Name,
-			@Email = ISNULL(Email,''),
-			@Phone = ISNULL(Phone,''),
-			@IdAgent = ISNULL(IdAgent,'')
-		FROM dbo.Cache_MyPortfolio
-		WHERE IdUser = @IdUser
+	IF @IdWebsite = 479
+	BEGIN
+		SELECT @ListIdAgentUpdate = IdAgent
+		FROM Cache_Agent
+		WHERE IdWebsite = @IdWebsite
+			AND AgentEmail = 'mangelesmontero@listsir.com'
+	END
 
+	--------------------------------------------------------------------------------------------------
+	-- Lead Doesn't Exist - Create Lead
+	--------------------------------------------------------------------------------------------------		
+	IF @IdLead IS NULL
+		AND 1 = CASE 
+			WHEN @IdAccountGroup = 567
+				AND @IdAgent <> ''
+				THEN 1
+			WHEN @IdAccountGroup <> 567
+				THEN 1
+			ELSE 0
+			END
+	BEGIN
+		----------------------------------
+		-- New Contact
+		----------------------------------
+		INSERT INTO dbo.Contact (
+			IdAgent
+			,IdAccount
+			,IdAccountGroup
+			,FirstName
+			,LastName
+			,DateCreated
+			,Active
+			,IdContactStatus
+			,AccountHierarchy
+			)
+		SELECT CASE 
+				WHEN @IdWebsite = 479
+					THEN ISNULL(@ListIdAgentUpdate, @IdAgent)
+				ELSE ISNULL(@IdAgent, '')
+				END
+			,@IdAccount
+			,-- IdAccount - int
+			@IdAccountGroup
+			,-- IdAccountGroup - int
+			ISNULL(@FirstName, ''),
+			ISNULL(@LastName, '')
 
-		--------------------------------------------------------------------------------------------------
-		-- Check For Existing Lead
-		--------------------------------------------------------------------------------------------------
+			,-- Name - nvarchar(100)
+			GETDATE()
+			,1
+			,10
+			,@AccountHierarchy
 
-		SELECT TOP 1
-			@IdLead = IdLead,
-			@IdContact = ct.IdContact
-		FROM dbo.Lead a
-			INNER JOIN dbo.Contact ct
-				ON a.IdContact = ct.IdContact
-			INNER JOIN ContactEmails ce
-					ON ct.IdContact=ce.IdContact and ce.[Primary] =1
-		WHERE ct.IdAccount = @IdAccount
-			AND ct.IdAccountGroup = @IdAccountGroup
-			AND ISNULL(ce.Email,'') = @Email
+		SET @IdContact = SCOPE_IDENTITY()
 
-
-		--------------------------------------------------------------------------------------------------
-		-- Lead Doesn't Exist - Create Lead
-		--------------------------------------------------------------------------------------------------		
+		SELECT @IdTag=a.IdTag
+		FROM Configuration_LeadConversion a
+		Inner Join Configuration_Tags b
+		ON a.IdTag=b.IdTag
+		Where a.IdAccountGroup=@IdAccountGroup
+		AND (a.IdAccount=dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup,@IdAccount) OR a.IdAccount=0)
+		AND ((a.IsAgentTag=1 AND Isnull(@IdAgent, '')<>'') OR a.IsAgentTag=0)
 		
-		IF @IdLead IS NULL AND 1=CASE WHEN @IdAccountGroup=567 AND @IdAgent<>'' THEN 1
-									WHEN @IdAccountGroup<>567 THEN 1
-									ELSE 0 END
-			BEGIN
+		IF @IdTag<1
+			SELECT @IdTag = IdTag
+			FROM configuration_tags
+			WHERE IdAccountGroup = @IdAccountGroup
+				AND (
+					IdAccount = @IdAccount
+					OR IdAccount = 0
+					)
+				AND NAME = 'Default'
 
-				----------------------------------
-				-- New Contact
-				----------------------------------
+		INSERT INTO dbo.ContactTag (
+			IdContact
+			,IdTag
+			,Active
+			)
+		VALUES (
+			@IdContact
+			,@IdTag
+			,1
+			)
 
-				INSERT INTO dbo.Contact
-				(
-					IdContactGroup, IdAgent, IdAccount, IdAccountGroup, Name, DateCreated, Active
+		CREATE TABLE #Email (
+			IdEmail INT Identity(1, 1)
+			,Email VARCHAR(100)
+			)
+
+		INSERT INTO #Email (Email)
+		SELECT Email = a.Value
+		FROM dbo.Split(@Email, '^') a
+		WHERE ISNULL(a.Value, '') <> ''
+
+		CREATE TABLE #Phone (
+			IdPhone INT Identity(1, 1)
+			,Phone VARCHAR(100)
+			)
+
+		INSERT INTO #Phone (Phone)
+		SELECT Phone = a.Value
+		FROM dbo.Split(@Phone, '^') a
+		WHERE ISNULL(a.Value, '') <> ''
+
+		INSERT INTO ContactPhones (
+			IdContact
+			,IdPhoneType
+			,Phone
+			,Verified
+			,[Primary]
+			)
+		SELECT @IdContact
+			,0
+			,Phone
+			,0
+			,CASE 
+				WHEN IdPhone = 1
+					THEN 1
+				ELSE 0
+				END
+		FROM #Phone
+
+		INSERT INTO ContactEmails (
+			IdContact
+			,Email
+			,Verified
+			,[Primary]
+			)
+		SELECT @IdContact
+			,Email
+			,0
+			,CASE 
+				WHEN IdEmail = 1
+					THEN 1
+				ELSE 0
+				END
+		FROM #Email
+
+		----------------------------------
+		-- New Lead
+		----------------------------------
+		INSERT INTO dbo.Lead (
+			IdWebsite
+			,IdContact
+			,IdUser			
+			,IdLeadType
+			)
+		VALUES (
+			@IdWebsite
+			,-- IdWebsite - int
+			@IdContact
+			,@IdUser
+			-- IdUser - int
+			,1110 -- Portfolio Lead
+			)
+
+		SET @IdLead = SCOPE_IDENTITY()
+		SET @PrimaryAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
+
+		----------------------------------
+		-- Email Notification
+		----------------------------------			
+		SELECT @IdNotificationPreference = ISNULL(IdNotificationPreference, 0)
+		FROM dbo.Configuration_Feature a
+		WHERE a.IdAccount = @PrimaryAccount
+			AND a.IdAccountGroup = @IdAccountGroup
+
+		INSERT INTO Contact_Note (
+			IdContact
+			,Note
+			,DateCreated
+			)
+		SELECT @IdContact
+			,'Automated My Portfolio User Converted to Lead'
+			,getdate()
+
+		IF @IdWebsite <> 479
+			INSERT INTO ContactTypes (
+				IdContact
+				,IdContactType
 				)
-				VALUES 
-				(
-					0 , -- IdContactGroup - int
-					ISNULL(@IdAgent, ''),
-					@IdAccount, -- IdAccount - int
-					@IdAccountGroup, -- IdAccountGroup - int
-					ISNULL(@Name, ''), -- Name - nvarchar(100)
-					GETDATE(),			          
-					1
+			SELECT @IdContact
+				,5
+
+		IF @IdNotificationPreference & 2 > 0
+			AND @IdAccountGroup NOT IN (
+				558
+				,536
+				)
+		BEGIN
+			INSERT INTO dbo.Queue_EmailNotification (
+				IdNotificationType
+				,IdLead
+				,IdShowingEvent
+				,IdListingAgent
+				,Comments
+				,ProcessStatus
+				)
+			VALUES (
+				20
+				,@IdLead
+				,NULL
+				,NULL
+				,'Automated My Portfolio User Conversion.'
+				,(
+					SELECT IdEmailProcessStatus
+					FROM Configuration_EmailProcessStatus
+					WHERE [NAME] = 'ReadyToProcess'
+					)
 				)
 
+			DECLARE @IdNotificationEmail INT = SCOPE_IDENTITY();
 
-				SET @IdContact = SCOPE_IDENTITY()
+			EXEC usp_CRM_Redis_AddNotification @IdNotificationEmail
+		END
 
-				Create Table #Email(IdEmail Int Identity(1,1),Email Varchar(100))
+		-- Special Logic for Barker Realty --
+		----IF ((@IdAccount = 2 AND @IdAccountGroup = 333) OR @IdAccountGroup IN(483,558)) AND ISNULL(@IdAgent,'')=''
+		---BEGIN
+		SELECT @RoutingActive = Active
+			,@Interval = Interval
+		FROM dbo.Configuration_LeadRouting
+		WHERE IdAccount = @PrimaryAccount
+			AND IdAccountGroup = @IdAccountGroup
 
-	INSERT INTO #Email (Email)
-	SELECT
-		Email		= a.Value
-	FROM dbo.Split(@Email,'^') a
-	WHERE ISNULL(a.Value,'') <> ''
-
-
-	Create Table #Phone(IdPhone Int Identity(1,1),Phone Varchar(100))
-
-	INSERT INTO #Phone (Phone)
-	SELECT
-		Phone		= a.Value
-	FROM dbo.Split(@Phone,'^') a
-	WHERE ISNULL(a.Value,'') <> ''
-
-
-					Insert into ContactPhones(IdContact,IdPhoneType,Phone,Verified,[Primary])
-					Select @IdContact,0,Phone,0,Case When IdPhone=1 THEN 1 ELSE 0 END
-					FROM #Phone
-
-
-					
-
-					Insert Into ContactEmails(IdContact,Email,Verified,[Primary])
-					Select @IdContact,Email,0,Case When IdEmail=1 THEN 1 ELSE 0 END
-					From #Email
-
-				
-
-				----------------------------------
-				-- New Lead
-				----------------------------------
-				        
-				INSERT INTO dbo.Lead
-				(
-					IdWebsite, IdContact, IdUser, IdLeadStatus, IdLeadType
+		--Based on Laura Mail, added the below script to stop routing for Luann Flick
+		IF @IdAccountGroup = 483
+			AND EXISTS (
+				SELECT *
+				FROM dbo.Configuration_LeadRouting
+				WHERE IdAccountgroup = @IdAccountGroup
+					AND RoutingAgentList = '484-500046'
 				)
-				VALUES
-				(
-					@IdWebsite , -- IdWebsite - int
-					@IdContact ,
-					@IdUser , -- IdUser - int					  
-					10, -- New Lead
-					1110 -- Portfolio Lead
+			OR (@IdAccountGroup=10 AND @IdAccount=749)
+			SET @RoutingActive = 'N'
+
+		IF @RoutingActive = 'Y'
+		BEGIN
+			INSERT INTO dbo.Process_LeadRouting (
+				IdLead
+				,Interval
+				,LastActivated
+				,VerificationCode
 				)
-						
+			VALUES (
+				@IdLead
+				,-- IdLead - int
+				@Interval
+				,'1/1/1900'
+				,-- LastActivated - datetime
+				NEWID() -- VerificationCode - varchar(4000)
+				)
 
-				SET @IdLead = SCOPE_IDENTITY()
+			EXEC usp_CRM_AppendLeadActivity @IdLead = @IdLead
+				,@IdLeadContact = @IdContact
+				,@ActivityType = 1100
+				,@IdAgent = ''
+				,@IdRecord = ''
+				,@Comments = 'Automated Lead Routing Started.'
+				,@IdContact = @IdContact
 
-
-				SET	@PrimaryAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup,@IdAccount)
-
-
-						----------------------------------
-						-- Email Notification
-						----------------------------------			
-						
-						SELECT @IdNotificationPreference = ISNULL(IdNotificationPreference, 0)
-						FROM dbo.Configuration_Feature a
-						WHERE a.IdAccount = @PrimaryAccount AND a.IdAccountGroup = @IdAccountGroup
-
-						Insert INTO Contact_Note(IdContact,Note,DateCreated)
-						Select @IdContact,'Automated My Portfolio User Converted to Lead',getdate()
-
-						Insert INTO ContactTypes(IdContact,IdContactType)
-						Select @IdContact,5
-
-
-					
-						
-						IF @IdNotificationPreference & 2 > 0 AND @IdAccountGroup not in(558,536)
-							BEGIN
-								INSERT INTO dbo.Queue_EmailNotification
-								(
-									IdNotificationType, IdLead, IdShowingEvent, IdListingAgent, Comments, ProcessStatus
-								)
-								VALUES
-								(
-									20,
-									@IdLead,
-									NULL,
-									NULL,
-									'Automated My Portfolio User Conversion.',
-									0
-								)
-								
-								DECLARE @IdNotificationEmail INT = SCOPE_IDENTITY();
-								EXEC usp_CRM_Redis_AddNotification @IdNotificationEmail
-							END
-
-
-							-- Special Logic for Barker Realty --
-							----IF ((@IdAccount = 2 AND @IdAccountGroup = 333) OR @IdAccountGroup IN(483,558)) AND ISNULL(@IdAgent,'')=''
-								---BEGIN
-
-									SELECT
-										@RoutingActive = Active, 
-										@Interval = Interval
-									FROM dbo.Configuration_LeadRouting 
-									WHERE IdAccount = @PrimaryAccount AND IdAccountGroup = @IdAccountGroup
-
-                            --Based on Laura Mail, added the below script to stop routing for Luann Flick
-							IF @IdAccountGroup=483 AND EXISTS(
-							SELECT * FROM dbo.Configuration_LeadRouting WHERE IdAccountgroup=@IdAccountGroup AND RoutingAgentList = '484-500046'
-							)																                
-							SET @RoutingActive = 'N'
-									
-									
-									IF @RoutingActive = 'Y'
-										BEGIN
-
-											INSERT INTO dbo.Process_LeadRouting
-											(
-												IdLead, Interval, LastActivated, VerificationCode
-											)
-											VALUES
-											(
-												@IdLead ,		-- IdLead - int
-												@Interval,
-												'1/1/1900',		-- LastActivated - datetime
-												NEWID()			-- VerificationCode - varchar(4000)
-											)
-
-
-											EXEC usp_CRM_AppendLeadActivity
-												@IdLead = @IdLead,
-												@IdLeadContact = @IdContact,
-												@ActivityType = 1100,
-												@IdAgent = '',
-												@IdRecord = '',
-												@Comments = 'Automated Lead Routing Started.',
-												@IdContact = @IdContact
-
-
-											EXEC usp_Utility_ProcessLeadRouting @IdLead
-										END
-								----END
-		
-
-
+			EXEC usp_Utility_ProcessLeadRouting @IdLead
+		END
+				----END
 				----------------------------------
 				-- Update Signature
 				----------------------------------
-
 				--Update four related signatures (Lead + Agent, Lead + No Agent, Contact + Agent, Contact + No Agent)
 				--IF (@IdAccountGroup IS NOT NULL
 				--		AND @IdAccount IS NOT NULL)
 				--	BEGIN
-
 				--		DECLARE @IdAccountGroupList VARCHAR(MAX) = CONVERT(VARCHAR,@IdAccountGroup)
 				--													+ REPLICATE('^' + CONVERT(VARCHAR,@IdAccountGroup),3),
 				--				@IdAccountList VARCHAR(MAX) = CONVERT(VARCHAR,@IdAccount)
@@ -268,162 +376,190 @@ BEGIN
 				--												+ '^' + CONVERT(VARCHAR(100),NEWID())
 				--												+ '^' + CONVERT(VARCHAR(100),NEWID())
 				--												+ '^' + CONVERT(VARCHAR(100),NEWID())
-
 				--		EXEC usp_Utility_UpdateCacheSignatureList
 				--				@IdAccountGroupList = @IdAccountGroupList,
 				--				@IdAccountList = @IdAccountList,
 				--				@IdAgentList = @IdAgentList,
 				--				@IdCacheTypeList = @IdCacheTypeList,
 				--				@SignatureList = @SignatureList
-
 				--	END
-				
-			END
+	END
+			--------------------------------------------------------------------------------------------------
+			-- Lead Exist - Update IdUser
+			--------------------------------------------------------------------------------------------------		
+	ELSE
+	BEGIN
+		UPDATE a
+		SET IdUser = @IdUser
+		FROM dbo.Lead a
+		INNER JOIN dbo.Contact ct ON a.IdContact = ct.IdContact
+		INNER JOIN ContactEmails ce ON ct.IdContact = ce.IdContact
+			AND ce.[Primary] = 1
+		WHERE ct.IdAccount = @IdAccount
+			AND ct.IdAccountGroup = @IdAccountGroup
+			AND ISNULL(ce.Email, '') = @Email
+	END
 
-
-		--------------------------------------------------------------------------------------------------
-		-- Lead Exist - Update IdUser
-		--------------------------------------------------------------------------------------------------		
-
-		ELSE
-			BEGIN
-
-				UPDATE a
-				SET IdUser = @IdUser
-				FROM dbo.Lead a
-					INNER JOIN dbo.Contact ct
-						ON a.IdContact = ct.IdContact
-					INNER JOIN ContactEmails ce
-					ON ct.IdContact=ce.IdContact and ce.[Primary] =1
-				WHERE ct.IdAccount = @IdAccount
-					AND ct.IdAccountGroup = @IdAccountGroup
-					AND ISNULL(ce.Email,'') = @Email
-
-			END
-
-			
-
-		IF @IdWebsite > 0 AND NOT EXISTS(SELECT 1 FROM dbo.Log_ConvertPortfolioUser WITH(NOLOCK) WHERE IdUser=@IdUser AND IdWebsite=@IdWebsite)
-							BEGIN
-						
-								--------------------------------------------
-								-- Get Email Template
-								--------------------------------------------
-
-								SELECT 
-									@IdEmailTemplate = a.IdEmailTemplate,
-									@EventName = b.Name
-								FROM dbo.EventTemplateAssociation a WITH(NOLOCK)
-									INNER JOIN dbo.EventType b WITH(NOLOCK)
-										ON a.IdEventType = b.IdEventType
-									INNER JOIN dbo.EmailTemplate c WITH(NOLOCK)
-										ON a.IdEmailTemplate = c.IdEmailTemplate
-								WHERE a.IdEventType = 20 -- New Web Lead
-									AND(a.IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup,@IdAccount) OR a.IdAccount=0)
-									AND a.IdAccountGroup = @IdAccountGroup
-
-							
-								IF @IdEmailTemplate IS NOT NULL AND  @IdAccountGroup=493
-									BEGIN
-
-										--------------------------------------------
-										-- Email Template Details
-										--------------------------------------------
-
-										SELECT
-											@Subject = [Subject],
-											@Body = Body,
-											@DefaultCC = DefaultCC,
-											@DefaultBCC = 'praveen@gabriels.net'					
-										FROM dbo.EmailTemplate WITH(NOLOCK)
-										WHERE IdEmailTemplate = @IdEmailTemplate									
-
-
-										SET @ActivityComments = '[Event Template] - ' + @EventName
-
-
-										--------------------------------------------
-										-- Create Campaign
-										--------------------------------------------
-
-										INSERT INTO Campaign
-										(
-											Name, IdLead, Active, DateCreated, CreatedBy, IdCampaignType
-										)
-										VALUES
-										(
-											ISNULL('[' + @Name + '] ','') + @EventName,		--Name
-											@IdLead,										--IdLead
-											'Y',											--Active
-											GETDATE(),										--DateCreated
-											'CRM Auto Create',								--CreatedBy
-											100												--IdCampaignType: New Lead Email Validation Type
-										)
-
-										SET @IdCampaign = SCOPE_IDENTITY()
-
-
-										SELECT @AuthenticationToken = AuthenticationToken
-										FROM dbo.AppUser WITH(NOLOCK)
-										WHERE (IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup,@IdAccount) AND IdAccountGroup = @IdAccountGroup AND RecordType = 3)
-										OR (IdAccount = 0 AND IdAccountGroup =  @IdAccountGroup AND RecordType = 4)
-
-
-										EXEC dbo.usp_Utility_PushDripCampaignQueue 
-											@IdContacts = @IdContact, -- varchar(max)
-											@IdStatusGroups = '', -- varchar(max)
-											@IdContactGroups = '', -- varchar(max)
-											@IdTagGroups = '', -- varchar(max)
-											@IdLeadTypeGroups = '', -- varchar(max)
-											@IncludeChildrenContactsOnly = 'N', -- char(1)
-											@AuthenticationToken = @AuthenticationToken, -- varchar(500)
-											@IdCampaign = @IdCampaign, --Identity of Campaign , -- int
-											@ActivityComments = @ActivityComments, -- varchar(max)
-											@Subject = @Subject, -- varchar(200)
-											@Body = @Body, -- varchar(max)
-											@CCAddress = @DefaultCC, -- varchar(4000)
-											@BCCAddress = @DefaultBCC -- varchar(4000)
-									END																
-							END
-
-
-		
-
-
-
-
-		--------------------------------------------------------------------------------------------------
-		-- Return Lead
-		--------------------------------------------------------------------------------------------------		
-
-		SELECT @IdLead AS IdLead, @IdContact AS IdContact
-
-		--------------------------------------------------------------------------------------------------
-		-- Log Auto Conversion
-		--------------------------------------------------------------------------------------------------
-		
-		IF @AutoConvert = 1
-			AND NOT EXISTS (SELECT 1
-							FROM dbo.Log_ConvertPortfolioUser WITH(NOLOCK) 
-							WHERE IdAccountGroup = @IdAccountGroup AND IdAccount = @IdAccount AND IdWebsite = @IdWebsite 
-								AND IdUser = @IdUser AND IdLead = @IdLead)
-			BEGIN
-				INSERT INTO dbo.Log_ConvertPortfolioUser
-				(
-					DateConverted, IdUser, IdWebsite, IdAccount, IdAccountGroup, IdLead, ResultMsg
+	IF @IdWebsite > 0
+		AND NOT EXISTS (
+			SELECT 1
+			FROM dbo.Log_ConvertPortfolioUser WITH (NOLOCK)
+			WHERE IdUser = @IdUser
+				AND IdWebsite = @IdWebsite
+			)
+	BEGIN
+		--------------------------------------------
+		-- Get Email Template
+		--------------------------------------------
+		SELECT @IdEmailTemplate = a.IdEmailTemplate
+			,@EventName = b.NAME
+		FROM dbo.EventTemplateAssociation a WITH (NOLOCK)
+		INNER JOIN dbo.EventType b WITH (NOLOCK) ON a.IdEventType = b.IdEventType
+		INNER JOIN dbo.EmailTemplate c WITH (NOLOCK) ON a.IdEmailTemplate = c.IdEmailTemplate
+		WHERE a.IdEventType = 20 -- New Web Lead
+			AND (
+				a.IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
+				OR a.IdAccount = 0
 				)
-				VALUES
-				(
-					GETDATE(), @IdUser, @IdWebsite, @IdAccount, @IdAccountGroup, @IdLead, 'Success'
+			AND a.IdAccountGroup = @IdAccountGroup
+
+		IF @IdEmailTemplate IS NOT NULL
+			AND @IdAccountGroup = 493
+		BEGIN
+			--------------------------------------------
+			-- Email Template Details
+			--------------------------------------------
+			SELECT @Subject = [Subject]
+				,@Body = Body
+				,@DefaultCC = DefaultCC
+				,@DefaultBCC = 'praveen@gabriels.net'
+			FROM dbo.EmailTemplate WITH (NOLOCK)
+			WHERE IdEmailTemplate = @IdEmailTemplate
+
+			SET @ActivityComments = '[Event Template] - ' + @EventName
+
+			--------------------------------------------
+			-- Create Campaign
+			--------------------------------------------
+			INSERT INTO Campaign (
+				NAME
+				,IdLead
+				,Active
+				,DateCreated
+				,CreatedBy
+				,IdCampaignType
 				)
-			END
+			VALUES (
+				ISNULL('[' + @Name + '] ', '') + @EventName
+				,--Name
+				@IdLead
+				,--IdLead
+				'Y'
+				,--Active
+				GETDATE()
+				,--DateCreated
+				'CRM Auto Create'
+				,--CreatedBy
+				100 --IdCampaignType: New Lead Email Validation Type
+				)
 
+			SET @IdCampaign = SCOPE_IDENTITY()
 
-	COMMIT TRAN  			
+			SELECT @AuthenticationToken = AuthenticationToken
+			FROM dbo.AppUser WITH (NOLOCK)
+			WHERE (
+					IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
+					AND IdAccountGroup = @IdAccountGroup
+					AND RecordType = 3
+					)
+				OR (
+					IdAccount = 0
+					AND IdAccountGroup = @IdAccountGroup
+					AND RecordType = 4
+					)
 
+			EXEC dbo.usp_Utility_PushDripCampaignQueue @IdContacts = @IdContact
+				,-- varchar(max)
+				@IdStatusGroups = ''
+				,-- varchar(max)
+				@IdTagGroups = ''
+				,-- varchar(max)
+				@IdLeadTypeGroups = ''
+				,-- varchar(max)
+				@IncludeChildrenContactsOnly = 'N'
+				,-- char(1)
+				@AuthenticationToken = @AuthenticationToken
+				,-- varchar(500)
+				@IdCampaign = @IdCampaign
+				,--Identity of Campaign , -- int
+				@ActivityComments = @ActivityComments
+				,-- varchar(max)
+				@Subject = @Subject
+				,-- varchar(200)
+				@Body = @Body
+				,-- varchar(max)
+				@CCAddress = @DefaultCC
+				,-- varchar(4000)
+				@BCCAddress = @DefaultBCC -- varchar(4000)
+		END
+	END
+
+	--------------------------------------------------------------------------------------------------
+	-- Return Lead
+	--------------------------------------------------------------------------------------------------		
+	SELECT @IdLead AS IdLead
+		,@IdContact AS IdContact
+
+	--------------------------------------------------------------------------------------------------
+	-- Log Auto Conversion
+	--------------------------------------------------------------------------------------------------
+	IF @AutoConvert = 1
+		AND NOT EXISTS (
+			SELECT 1
+			FROM dbo.Log_ConvertPortfolioUser WITH (NOLOCK)
+			WHERE IdAccountGroup = @IdAccountGroup
+				AND IdAccount = @IdAccount
+				AND IdWebsite = @IdWebsite
+				AND IdUser = @IdUser
+				AND IdLead = @IdLead
+			)
+	BEGIN
+		INSERT INTO dbo.Log_ConvertPortfolioUser (
+			DateConverted
+			,IdUser
+			,IdWebsite
+			,IdAccount
+			,IdAccountGroup
+			,IdLead
+			,ResultMsg
+			)
+		VALUES (
+			GETDATE()
+			,@IdUser
+			,@IdWebsite
+			,@IdAccount
+			,@IdAccountGroup
+			,@IdLead
+			,'Success'
+			)
+	END
+
+	INSERT INTO ContactChangeLogs (
+		IdContact
+		,[Action]
+		,[IsProcessed]
+		,[Source]
+		)
+	SELECT @IdContact
+		,'insert'
+		,0
+		,'usp_CRM_ConvertMyPortfolioUserToLead'
+
+	COMMIT TRANSACTION
 END
+
 GO
 
-GRANT EXEC 
-		ON [dbo].usp_CRM_ConvertMyPortfolioUserToLead 
-		TO [crm]
+GRANT EXEC
+	ON [dbo].usp_CRM_ConvertMyPortfolioUserToLead
+	TO [crm]

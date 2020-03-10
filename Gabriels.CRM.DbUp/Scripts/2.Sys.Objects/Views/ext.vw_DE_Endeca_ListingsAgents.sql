@@ -10,12 +10,8 @@ GO
 
 CREATE VIEW [ext].[vw_DE_Endeca_ListingsAgents]
 AS
-
-	SELECT
-		IdListing_Web,
-		FieldName,
-		Value
-	FROM [$DEEndecaServer$].[$DEEndecaDBName$].dbo.Endeca_ListingsAgents
-
-
+SELECT IdListing_Web
+	,FieldName
+	,Value
+FROM [$DEEndecaServer$].[$DEEndecaDBName$].dbo.Endeca_ListingsAgents
 GO

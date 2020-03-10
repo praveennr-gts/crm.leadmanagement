@@ -20,44 +20,7 @@ namespace LeadManagement.InternalClasses
 
 	    #endregion
 
-
-        #region GetQuickSearchResult
-        [RequiresAuthentication]
-        public static List<QuickSearchResult> GetQuickSearchResult(string Term)
-		{
-            var currentUser = AuthenticationManager.CurrentUser;           
-            string AuthenticationToken = currentUser.Token;
-
-            var quickSearchResults = new List<QuickSearchResult>();
-
-			IDataParameter[] parameters =
-			{
-				new SqlParameter("@AuthenticationToken", AuthenticationToken),
-				new SqlParameter("@Term", Term)
-			};
-
-			try
-			{
-				var quicksearch = DbHelperSQL.RunProcedure("usp_CRM_GetQuickSearchResult", parameters, "QuickSearchResult");
-
-				if (quicksearch != null && quicksearch.Tables.Count > 0)
-				{
-					quickSearchResults.AddRange(from DataRow record in quicksearch.Tables[0].Rows select new QuickSearchResult(record));
-				}
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(new CRMException("CRM QuickSearch Result error", ex));
-			}
-
-			return quickSearchResults;
-		}
-
-        #endregion
-
-
         #region GetContactContext
-        [RequiresAuthentication]
         public static Dictionary<string, object> GetContactContext(string IdContact, bool? IncludeCompanyDetails = null)
 		{
             var currentUser = AuthenticationManager.CurrentUser;
@@ -101,7 +64,6 @@ namespace LeadManagement.InternalClasses
 
         #region GetContacts
 
-        [RequiresAuthentication]
         public static FilteredTableSearchResult GetCustomerLeads(string IdAgent = null)
         {
             // init return values
@@ -153,7 +115,6 @@ namespace LeadManagement.InternalClasses
         #endregion
 		
 		#region GetContactTagsCount
-        [RequiresAuthentication]
         public static List<KeyValuePair<string, int>> GetContactTagsCount()
 		{
             var currentUser = AuthenticationManager.CurrentUser;            
@@ -194,7 +155,6 @@ namespace LeadManagement.InternalClasses
         #endregion
         
         #region AddShowingAgent
-        [RequiresAuthentication]
         public static int AddShowingAgent(string Name, string Email, string Phone, string ExtraInfo)
 		{
             var currentUser = AuthenticationManager.CurrentUser;

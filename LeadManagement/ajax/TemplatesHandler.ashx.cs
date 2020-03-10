@@ -1,10 +1,13 @@
-﻿using System;
-using System.Threading.Tasks;
-using Gabriels.CRM.BusinessLayer.Entities.Enums;
+﻿using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Entities.Templates;
 using Gabriels.CRM.BusinessLayer.Templates;
-using Gabriels.CRM.LeadManagement;
 using Gabriels.CRM.Common.Utilities;
+using Gabriels.CRM.LeadManagement;
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using System.Web;
+using Template = Gabriels.CRM.LeadManagement.Template;
 
 namespace LeadManagement.ajax
 {
@@ -16,51 +19,78 @@ namespace LeadManagement.ajax
 		private const string GetTemplateShareOption = "GetTemplateShareOption";
 		private const string SetTemplateShareOption = "SetTemplateShareOption";
 		private const string GetTemplates = "GetTemplates";
-		private const string AddTemplate = "AddTemplate";
-		private const string UpdateTemplate = "UpdateTemplate";
-		private const string DeleteTemplate = "DeleteTemplate";
-		private const string EnableCrossMarketingSettingForTemplates = "EnableCrossMarketingSettingForTemplates";
 		private const string GetTemplatesTags = "GetTemplatesTags";
 		private const string GetCrossMarketingWebsiteTemplates = "GetCrossMarketingWebsiteTemplates";
+		private const string EnableCrossMarketingSettingForTemplates = "EnableCrossMarketingSettingForTemplates";
+		private const string GetEmailTemplates = "GetEmailTemplates";
+
+		internal const string AddTemplate = "AddTemplate";
+		internal const string UpdateTemplate = "UpdateTemplate";
+		internal const string DeleteTemplate = "DeleteTemplate";
+
+		private const string AddEmailTemplate = "AddTemplate2";
+		private const string UpdateEmailTemplate = "UpdateTemplate2";
+		private const string DeleteEmailTemplate = "DeleteTemplate2";
+
+		internal const string Detail = "Detail";
+		private const string AddEventTemplateAssociation = "AddEventTemplateAssociation";
+		private const string GetEventTemplateAssociations = "GetEventTemplateAssociations";
+		private const string GetEmailTemplateGroups = "GetEmailTemplateGroups";
+		private const string MoveEmailTemplateGroup = "MoveEmailTemplateGroup";
+		private const string GetEmailTemplateListingSection = "GetEmailTemplateListingSection";
+		private const string GetThemes = "GetThemes";
+
+		private const string GetFavoriteTemplates = "GetFavoriteTemplates";
+		private const string SetFavoriteEmailTemplate = "SetFavoriteEmailTemplate";
 
 		public ITemplatesBL TemplatesBL { get; set; }
 
 		public override async Task<ProcessActionResult> GetActionResult(string action)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
+			bool status;
+
 			switch (action)
 			{
 				case GetTemplateDrafts:
 					{
-						var templateDrafts = await TemplatesBL.GetTemplateDraftsAsync(ActionParameters.GetIntOrNull("idTemplate"), (TemplateType)ActionParameters.GetInt("templateType"), ActionParameters.GetBoolorNull("includeTemplateContent") ?? false);
+						var templateDrafts = await TemplatesBL.GetTemplateDraftsAsync(
+							ActionParameters.GetIntOrNull("idTemplate"),
+							(TemplateType)ActionParameters.GetInt("templateType"),
+							ActionParameters.GetBoolorNull("includeTemplateContent") ?? false);
 
 						return new ProcessActionResult
 						{
 							Status = true,
-							Data = new
-							{
-								templateDrafts
-							}
+							Data = new { templateDrafts }
 						};
 					}
+
 				case SaveTemplateDraft:
 					{
-						var itemCount = await TemplatesBL.SaveTemplateDraftAsync(ActionParameters.GetIntOrNull("idTemplate"), (TemplateType)ActionParameters.GetInt("templateType"), ActionParameters.GetString("templateContent"), ActionParameters.GetString("additionalData"));
+						var itemCount = await TemplatesBL.SaveTemplateDraftAsync(
+							ActionParameters.GetIntOrNull("idTemplate"),
+							(TemplateType)ActionParameters.GetInt("templateType"),
+							ActionParameters.GetString("templateContent"), ActionParameters.GetString("additionalData"));
 
 						return new ProcessActionResult
 						{
 							Status = itemCount > 0,
 						};
 					}
+
 				case DeleteTemplateDrafts:
 					{
-						var itemCount = await TemplatesBL.DeleteTemplateDraftsAsync(ActionParameters.GetIntOrNull("idTemplate"), (TemplateType)ActionParameters.GetInt("templateType"));
+						var itemCount = await TemplatesBL.DeleteTemplateDraftsAsync(
+							ActionParameters.GetIntOrNull("idTemplate"),
+							(TemplateType)ActionParameters.GetInt("templateType"));
 
 						return new ProcessActionResult
 						{
 							Status = itemCount > 0,
 						};
 					}
+
 				case GetTemplateShareOption:
 					{
 						var idTemplate = ActionParameters.GetIntOrNull("idTemplate");
@@ -73,18 +103,17 @@ namespace LeadManagement.ajax
 							};
 						}
 
-						var templateShareOption = await TemplatesBL.GetTemplateShareOptionAsync(currentUser.IdAppUser, idTemplate.Value);
+						var templateShareOption = await TemplatesBL.GetTemplateShareOptionAsync(
+							currentUser.IdAppUser, idTemplate.Value);
 
 						return new ProcessActionResult
 						{
 							Status = true,
 							Message = "Success",
-							Data = new
-							{
-								templateShareOption
-							}
+							Data = new { templateShareOption }
 						};
 					}
+
 				case SetTemplateShareOption:
 					{
 						var idTemplate = ActionParameters.GetIntOrNull("idTemplate");
@@ -108,7 +137,8 @@ namespace LeadManagement.ajax
 							};
 						}
 
-						var idAppUsers = HelperMethods.ConvertFromObjectToIntValueList(ActionParameters.GetObject("sharedIdAppUsers"));
+						var idAppUsers = HelperMethods.ConvertFromObjectToIntValueList(
+							ActionParameters.GetObject("sharedIdAppUsers"));
 						if (idAppUsers == null)
 							return new ProcessActionResult
 							{
@@ -116,7 +146,8 @@ namespace LeadManagement.ajax
 								Message = "Invalid 'sharedIdAppUsers' parameter."
 							};
 
-						var result = await TemplatesBL.SaveTemplateShareOptionAsync(currentUser.IdAppUser, idTemplate.Value, isShared.Equals(0), idAppUsers);
+						var result = await TemplatesBL.SaveTemplateShareOptionAsync(currentUser.IdAppUser, idTemplate.Value,
+							isShared.Equals(0), idAppUsers);
 
 						return new ProcessActionResult
 						{
@@ -124,65 +155,83 @@ namespace LeadManagement.ajax
 							Message = "Success"
 						};
 					}
+
 				case GetTemplates:
 					{
 						var forEmail = ActionParameters.GetBoolorNull("forEmail");
-						var idTemplateTags = HelperMethods.ConvertFromObjectToIntValueList(ActionParameters.GetObject("idTemplateTags"));
+						var idTemplateTags = HelperMethods.ConvertFromObjectToIntValueList(
+							ActionParameters.GetObject("idTemplateTags"));
 						if (idTemplateTags == null)
+						{
 							return new ProcessActionResult
 							{
 								Status = false,
 								Message = "Invalid 'idTemplateTags' parameter."
 							};
+						}
 
 						var templates = await TemplatesBL.GetTemplatesAsync(forEmail, idTemplateTags);
-
 						return new ProcessActionResult
 						{
 							Status = true,
 							Message = "Success",
-							Data = new
-							{
-								templates
-							}
+							Data = new { templates }
 						};
 					}
+
 				case AddTemplate:
 					{
-						var idTemplateTags = HelperMethods.ConvertFromObjectToIntValueList(ActionParameters.GetObject("idTemplateTags"));
+						var idTemplateTags = HelperMethods.ConvertFromObjectToIntValueList(
+							ActionParameters.GetObject("idTemplateTags"));
 						if (idTemplateTags == null)
+						{
 							return new ProcessActionResult
 							{
 								Status = false,
 								Message = "Invalid 'idTemplateTags' parameter."
 							};
+						}
 
-						var result = await TemplatesBL.AddTemplateAsync(ActionParameters.GetString("name"), ActionParameters.GetString("content"), ActionParameters.GetBool("forPrint"), ActionParameters.GetBool("forEmail"), idTemplateTags);
-
+						var result = await TemplatesBL.AddTemplateAsync(
+							ActionParameters.GetString("name"),
+							ActionParameters.GetString("content"),
+							ActionParameters.GetBool("forPrint"),
+							ActionParameters.GetBool("forEmail"),
+							idTemplateTags);
 						return new ProcessActionResult
 						{
 							Status = result > 0,
 							Message = result > 0 ? "Success" : "Error"
 						};
 					}
+
 				case UpdateTemplate:
 					{
-						var idTemplateTags = HelperMethods.ConvertFromObjectToIntValueList(ActionParameters.GetObject("idTemplateTags"));
+						var idTemplateTags = HelperMethods.ConvertFromObjectToIntValueList(
+							ActionParameters.GetObject("idTemplateTags"));
 						if (idTemplateTags == null)
+						{
 							return new ProcessActionResult
 							{
 								Status = false,
 								Message = "Invalid 'idTemplateTags' parameter."
 							};
+						}
 
-						var result = await TemplatesBL.UpdateTemplateAsync(ActionParameters.GetInt("idTemplate"), ActionParameters.GetString("name"), ActionParameters.GetString("content"), ActionParameters.GetBool("forPrint"), ActionParameters.GetBool("forEmail"), idTemplateTags);
-
+						var result = await TemplatesBL.UpdateTemplateAsync(
+							ActionParameters.GetInt("idTemplate"),
+							ActionParameters.GetString("name"),
+							ActionParameters.GetString("content"),
+							ActionParameters.GetBool("forPrint"),
+							ActionParameters.GetBool("forEmail"),
+							idTemplateTags);
 						return new ProcessActionResult
 						{
 							Status = result > 0,
 							Message = result > 0 ? "Success" : "Error"
 						};
 					}
+
 				case DeleteTemplate:
 					{
 						var result = await TemplatesBL.DeleteTemplateAsync(ActionParameters.GetInt("idTemplate"));
@@ -193,41 +242,64 @@ namespace LeadManagement.ajax
 							Message = result > 0 ? "Success" : "Error"
 						};
 					}
+
 				case GetCrossMarketingWebsiteTemplates:
 					{
-						var templates = await TemplatesBL.GetCrossMarketingWebsiteTemplatesAync();
+						var templates = await TemplatesBL.GetCrossMarketingWebsiteTemplatesAsync();
 
 						return new ProcessActionResult
 						{
 							Status = true,
 							Message = "Success",
-							Data = new
-							{
-								templates
-							}
+							Data = new { templates }
 						};
 					}
+
 				case EnableCrossMarketingSettingForTemplates:
 					{
-						var idTemplates = HelperMethods.ConvertFromObjectToIntValueList(ActionParameters.GetObject("idTemplates"));
+						var idTemplates = HelperMethods.ConvertFromObjectToIntValueList(
+							ActionParameters.GetObject("idTemplates"));
 						if (idTemplates == null)
+						{
 							return new ProcessActionResult
 							{
 								Status = false,
 								Message = "Invalid 'idTemplates' parameter."
 							};
+						}
 
-						var result = await TemplatesBL.EnableCrossMarketingSettingForTemplatesAync(idTemplates);
-
+						var result = await TemplatesBL.EnableCrossMarketingSettingForTemplatesAsync(idTemplates);
 						return new ProcessActionResult
 						{
 							Status = result > 0,
 							Message = result > 0 ? "Success" : "Error"
 						};
 					}
+
 				case GetTemplatesTags:
 					{
 						var templatesTags = await TemplatesBL.GetTemplatesTagsAsync();
+						return new ProcessActionResult
+						{
+							Status = true,
+							Message = "Success",
+							Data = new { templatesTags }
+						};
+					}
+
+				case GetEmailTemplates:
+					{
+						var idEmailTemplateType = ActionParameters.GetIntOrNull("type");
+						var recordsFrom = ActionParameters.GetIntOrNull("from");
+						var recordsTo = ActionParameters.GetIntOrNull("to");
+
+						var emailTemplates = await TemplatesBL.GetEmailTemplatesAsync(
+							idEmailTemplateType ?? 20,
+							ActionParameters.GetString("searchTerm"),
+							ActionParameters.GetBoolorNull("isShared"),
+							ActionParameters.GetIntOrNull("idEmailTemplateGroup"),
+							recordsFrom ?? 0,
+							recordsTo ?? 50);
 
 						return new ProcessActionResult
 						{
@@ -235,13 +307,256 @@ namespace LeadManagement.ajax
 							Message = "Success",
 							Data = new
 							{
-								templatesTags
+								templates = emailTemplates.Item1,
+								totalResults = emailTemplates.Item2
 							}
 						};
 					}
+
+				case Detail:
+					{
+						var emailTemplate = await TemplatesBL.GetEmailTemplateByIdAsync(ActionParameters.GetInt("IdEmailTemplate"));
+
+						//TODO: should we add here if (template == null) 
+						//HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized Template");
+
+						if (emailTemplate == null)
+							return new ProcessActionResult { Status = false, Data = null, Message = "Unauthorized" };
+
+						var template = new Template(emailTemplate);
+						return new ProcessActionResult { Status = true, Data = new { template } };
+					}
+
+				case AddEmailTemplate:
+					{
+						if (action == AddEmailTemplate || ActionParameters.GetInt("IdEmailTemplate") > 0)
+						{
+							var idEmailTemplate = TemplateController.AddTemplate(
+								ActionParameters.GetString("Name"),
+								ActionParameters.Exists("IdEmailTemplateGroup")
+									? ActionParameters.GetInt("IdEmailTemplateGroup")
+									: 0, //default by default :)
+								ActionParameters.Exists("DefaultCC") ? ActionParameters.GetString("DefaultCC") : null,
+								ActionParameters.Exists("DefaultBCC") ? ActionParameters.GetString("DefaultBCC") : null,
+								ActionParameters.Exists("UseTemplateStudio")
+									? ActionParameters.GetString("UseTemplateStudio")
+									: "N",
+								ActionParameters.GetString("Subject"),
+								ActionParameters.GetString("Body"),
+								ActionParameters.Exists("IdEmailTemplateType") &&
+								ActionParameters.GetInt("IdEmailTemplateType") > 0
+									? ActionParameters.GetInt("IdEmailTemplateType")
+									: 20,
+								ActionParameters.GetIntOrNull("NoOfPages"),
+								ActionParameters.GetString("IdListing"),
+								ActionParameters.GetString("AdditionalData"));
+
+							return new ProcessActionResult
+							{
+								Status = idEmailTemplate > 0,
+								Message = idEmailTemplate > 0 ? "New template has been created" : "Error creating template",
+								Data = new { IdEmailTemplate = idEmailTemplate }
+							};
+						}
+
+						break;
+					}
+
+				case UpdateEmailTemplate:
+					{
+						string defaultFrom = null;
+						if (ActionParameters.Exists("DefaultFromName"))
+						{
+							if (ActionParameters.GetString("DefaultFromName") != null)
+							{
+								defaultFrom = ActionParameters.GetString("DefaultFromName");
+							}
+						}
+
+						status = TemplateController.UpdateTemplate(ActionParameters.GetInt("IdEmailTemplate"),
+							ActionParameters.Exists("Name")
+								? ActionParameters.GetString("Name")
+								: null,
+							ActionParameters.GetIntOrNull("IdEmailTemplateGroup"),
+							ActionParameters.Exists("DefaultCC")
+								? ActionParameters.GetString("DefaultCC")
+								: null,
+							ActionParameters.Exists("DefaultBCC")
+								? ActionParameters.GetString("DefaultBCC")
+								: null,
+							defaultFrom,
+							ActionParameters.Exists("Subject")
+								? ActionParameters.GetString("Subject")
+								: null,
+							ActionParameters.Exists("Body")
+								? ActionParameters.GetString("Body")
+								: null,
+							ActionParameters.Exists("UseTemplateStudio")
+								? ActionParameters.GetString("UseTemplateStudio")
+								: null,
+							ActionParameters.Exists("AdditionalData")
+								? ActionParameters.GetString("AdditionalData")
+								: null);
+
+
+						var emailTemplate = status 
+							? await TemplatesBL.GetEmailTemplateByIdAsync(ActionParameters.GetInt("IdEmailTemplate"))
+							: null;
+
+						var template = emailTemplate != null
+							? new Template(emailTemplate)
+							: null;
+
+						return new ProcessActionResult
+						{
+							Status = status,
+							Message = status ? "Success updating template" : "Error updating template",
+							Data = new { template }
+						};
+					}
+
+				case DeleteEmailTemplate:
+					{
+						status = TemplateController.DeleteTemplate(ActionParameters.GetInt("IdEmailTemplate"));
+						return new ProcessActionResult
+						{
+							Status = status,
+							Message = status ? "Template has been deleted" : "Error deleting Template"
+						};
+					}
+
+				case AddEventTemplateAssociation:
+					{
+						var eventTypeAssociations = (List<EventTemplateAssociation>)ActionParameters.GetJSONParsed(
+							"associations", typeof(List<EventTemplateAssociation>));
+						var allStatus = true;
+
+						foreach (var eAss in eventTypeAssociations)
+						{
+							if (!TemplateController.AddEventTemplateAssociation(eAss.IdEventType, eAss.IdEmailTemplate))
+							{
+								allStatus = false;
+							}
+						}
+
+						status = allStatus;
+						return new ProcessActionResult
+						{
+							Status = status,
+							Message = status ? string.Empty : "Error adding event template association",
+							Data = null
+						};
+					}
+
+				case GetEventTemplateAssociations:
+					{
+						List<EventTemplateAssociation> associations = TemplateController.GetEventTemplateAssociations();
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new { associations }
+						};
+					}
+
+				case GetEmailTemplateGroups:
+					{
+						var templateGroups = TemplateController.GetEmailTemplateGroups();
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new { templateGroups = templateGroups.ToArray() }
+						};
+					}
+
+				case MoveEmailTemplateGroup:
+					{
+						status = TemplateController.MoveEmailTemplateGroup(
+							ActionParameters.GetString("IdEmailTemplates"),
+							ActionParameters.GetInt("IdEmailTemplateGroup"));
+						return new ProcessActionResult
+						{
+							Status = status,
+							Message = status ? "Success Moving Contact to Group" : "Error Moving Contact to Group"
+						};
+					}
+
+				case GetEmailTemplateListingSection:
+					{
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = TemplateController.GetEmailTemplateListingSection()
+						};
+					}
+
+				case GetThemes:
+					{
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new { themes = await TemplatesBL.GetThemesAsync(ActionParameters.GetString("Section")) }
+						};
+					}
+
+				case GetFavoriteTemplates:
+					{
+						var recordsFrom = ActionParameters.GetIntOrNull("from");
+						var recordsTo = ActionParameters.GetIntOrNull("to");
+
+						var favoriteTemplates = await TemplatesBL.GetFavoriteTemplatesAsync(
+							ActionParameters.GetString("searchTerm"),
+							recordsFrom ?? 0,
+							recordsTo ?? 50);
+
+						return new ProcessActionResult
+						{
+							Status = true,
+							Message = "Success",
+							Data = new
+							{
+								templates = favoriteTemplates.Item1,
+								totalResults = favoriteTemplates.Item2
+							}
+						};
+					}
+
+				case SetFavoriteEmailTemplate:
+					{
+						var idEmailTemplate = ActionParameters.GetIntOrNull("idEmailTemplate");
+						if (idEmailTemplate == null)
+						{
+							return new ProcessActionResult
+							{
+								Status = false,
+								Message = "Invalid 'idEmailTemplate' parameter."
+							};
+						}
+						var result = await TemplatesBL.SetFavoriteEmailTemplateAsync(ActionParameters.GetInt("IdEmailTemplate"), ActionParameters.GetBool("isFavorite"));
+						return new ProcessActionResult
+						{
+							Status = result > 0,
+							Message = result > 0 ? "Success setting favorite template" : "Error setting favorite template"
+						};
+					}
+
 				default:
 					throw new Exception($"Action implementation is missing for {action}.");
 			}
+
+			if (!HttpContext.Current.Response.IsClientConnected)
+			{
+				return new ProcessActionResult
+				{
+					Status = false,
+					Message = "Error Processing Templates - Client is not connected."
+				};
+			}
+
+			return new ProcessActionResult
+			{
+				Status = false,
+				Message = "Error Processing Templates."
+			};
 		}
 	}
 }

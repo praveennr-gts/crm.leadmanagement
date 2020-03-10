@@ -7,16 +7,15 @@ GO
 IF OBJECT_ID('vw_ContactDetails') IS NOT NULL
 	DROP VIEW vw_ContactDetails
 GO
-
 CREATE VIEW [dbo].[vw_ContactDetails]
 AS
 SELECT Idcontact
 	,IdAccountGroup
 	,IdAccount
-	,IdContactGroup
 	,IdParentContact
 	,IdAgent
-	,NAME
+	,FirstName
+	,LastName
 	,ExtraInfo
 	,DateCreated
 	,Active
@@ -51,4 +50,5 @@ SELECT Idcontact
 FROM contact a WITH (NOLOCK)
 WHERE a.active = 1
 GO
+
 

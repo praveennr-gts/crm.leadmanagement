@@ -1,6 +1,7 @@
-﻿using System.Collections.Generic;
+﻿using Gabriels.CRM.Common.Logging;
+using System;
+using System.Collections.Generic;
 using System.Linq;
-using Gabriels.CRM.Common.Logging;
 
 namespace Gabriels.CRM.Common.Authorization
 {
@@ -33,7 +34,7 @@ namespace Gabriels.CRM.Common.Authorization
 			var isUserAuthorized = context != null && permissions.All(permission =>
 			{
 				var hasPermission = context.Permissions.Contains(permission);
-				
+
 				if (!hasPermission)
 				{
 					ExceptionLogger.LogInfo(new AuthorizationException(applicationUser.IdAppUser, permission));
@@ -64,6 +65,22 @@ namespace Gabriels.CRM.Common.Authorization
 
 				return hasPermission;
 			});
+		}
+
+		public bool UserHasConsultantBehaviour
+		{
+			get
+			{
+				return IsUserAuthorized(PermissionKey.HasConsultantBehavior) || IsUserAuthorized(PermissionKey.HasCityRealtyConsultantBehavior) || IsUserAuthorized(PermissionKey.HasClearingCenterConsultantBehavior);
+			}
+		}
+
+		public bool UserHasManagerBehaviour
+		{
+			get
+			{
+				return IsUserAuthorized(PermissionKey.HasCityRealtyManagerBehavior) || IsUserAuthorized(PermissionKey.HasClearingCenterManagerBehavior);
+			}
 		}
 	}
 }

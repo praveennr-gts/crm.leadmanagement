@@ -10,19 +10,16 @@ GO
 
 CREATE VIEW [ext].[vw_DE_Endeca_Listings]
 AS
-
-	SELECT
-		AddrZip,
-		CodeMarketStatus,
-		DecodeMarketStatus,
-		Price,
-		SoldOrRentedDate,
-		DateNewGTS,
-		SqFeetInterior,
-		DataSourceType,
-		IdListing,
-		CodeListingType
-	FROM [$DEEndecaServer$].[$DEEndecaDBName$].dbo.Endeca_Listings
-
-
+SELECT AddrZip
+	,CodeMarketStatus
+	,DecodeMarketStatus
+	,Price
+	,SoldOrRentedDate
+	,DateNewGTS
+	,SqFeetInterior
+	,DataSourceType
+	,IdListing
+	,CodeListingType
+	,IdMLS
+FROM [$DEEndecaServer$].[$DEEndecaDBName$].dbo.Endeca_Listings
 GO

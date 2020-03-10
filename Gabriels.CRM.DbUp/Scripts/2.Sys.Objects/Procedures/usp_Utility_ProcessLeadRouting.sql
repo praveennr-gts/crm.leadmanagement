@@ -1,13 +1,11 @@
-IF OBJECT_ID('usp_Utility_ProcessLeadRouting') IS NOT NULL
-	DROP PROCEDURE usp_Utility_ProcessLeadRouting
-GO
-
-
-/****** Object:  StoredProcedure [dbo].[usp_Utility_ProcessLeadRouting]    Script Date: 10/18/2018 05:45:33 ******/
 SET ANSI_NULLS ON
 GO
 
 SET QUOTED_IDENTIFIER ON
+GO
+
+IF OBJECT_ID('usp_Utility_ProcessLeadRouting') IS NOT NULL
+	DROP PROCEDURE usp_Utility_ProcessLeadRouting
 GO
 
 CREATE PROCEDURE [dbo].[usp_Utility_ProcessLeadRouting] @IdLead INT
@@ -63,7 +61,7 @@ BEGIN
 		,@ListingNote = REPLACE(c.[Message], '\n', '<br/>')
 		,@ListingAddress = ISNULL(d.Title, '')
 		,@LeadType = lt.NAME
-		,@ContactName = b.NAME
+		,@ContactName = ISNULL(b.Firstname,'')+' '+ISNULL(b.LastName,'')
 	FROM dbo.Lead a WITH (NOLOCK)
 	INNER JOIN dbo.Contact b WITH (NOLOCK) ON a.IdContact = b.IdContact
 	LEFT JOIN LeadRecordAssociation c WITH (NOLOCK) ON a.IdLead = c.IdLead
@@ -94,7 +92,6 @@ BEGIN
 			)
 		OR @IdAccountGroup IN (
 			279
-			,562
 			,585
 			)
 		SELECT @ProcessingAgentList = IdAgentTeamList
@@ -169,6 +166,15 @@ BEGIN
 			OR convert(VARCHAR(10), GETDATE(), 108) <= '09:00:00'
 			)
 		SET @FreezeRouting = 1
+
+
+	--TTR SIR Freezing Period 7PM to 7AM
+	IF @IdAccountGroup = 279
+		AND (
+			convert(VARCHAR(10), GETDATE(), 108) >= '19:00:00'
+			OR convert(VARCHAR(10), GETDATE(), 108) <= '07:00:00'
+			)
+	SET @FreezeRouting = 1	
 
 	----------------------------------------------------------------------------------------
 	-- Lead Routing
@@ -765,8 +771,10 @@ BEGIN
 				--			END
 				--END
 END
+
 GO
 
 GRANT EXEC
 	ON [dbo].usp_Utility_ProcessLeadRouting
 	TO [crm]
+	

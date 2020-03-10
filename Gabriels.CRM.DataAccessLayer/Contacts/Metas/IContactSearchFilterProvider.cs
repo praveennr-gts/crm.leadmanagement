@@ -1,0 +1,63 @@
+using System;
+using System.Collections.Generic;
+using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
+using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
+using Nest;
+
+namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
+{
+	internal interface IContactSearchFilterProvider
+	{
+		QueryContainer GetAccountHierarchyFilter(string accountHierarchy);
+
+		QueryContainer GetIdAccountGroupFilter(int idAccountGroup);
+
+		QueryContainer GetIdAccountFilter(int idAccount);
+
+		QueryContainer GetRequiredAgentFilter(string idAgent);
+
+		QueryContainer GetUnassignedAgentFilter();
+
+		QueryContainer GetRequiredOtherAgentFilter(string idAgent);
+
+		QueryContainer GetAgentFilter(string idAgent);
+
+		QueryContainer GetAgentFilter(IEnumerable<string> idAgents);
+
+		QueryContainer GetAgentFilter(string idAgent, bool allowAccessAgentContacts, bool allowAccessBrokerContacts, IEnumerable<ContactTagInfo> sharedContactTagInfoCollection);
+
+		QueryContainer GetSecondaryOwnerFilter(string accountHierarchy);
+
+		QueryContainer GetIdContactsFilter(IEnumerable<int> idContacts);
+
+		QueryContainer GetFullNameFilter(string fullName);
+
+		QueryContainer GetSearchTermFilter(string searchTerm);
+
+		QueryContainer GetTagsFilter(IEnumerable<string> tags);
+
+		QueryContainer GetContactsTypesFilter(IEnumerable<string> contactTypes, bool exclude = false);
+
+		QueryContainer GetContactStatusesFilter(IEnumerable<string> contactStatuses);
+
+		QueryContainer GetLeadTypesFilter(IEnumerable<string> leadTypes);
+
+		QueryContainer GetLeadFlagFilter(string leadFlag);
+
+		QueryContainer GetConsultantsFilter(IEnumerable<int> idAppUserConsultants, bool secondaryOwnerAssignment);
+
+		QueryContainer GetDateAssignedFilter(DateTime startAssignedDate, DateTime endAssignedDate);
+
+		QueryContainer GetLastActiveDateFilter(DateTime? startLastActiveDate, DateTime endLastActiveDate);
+
+		QueryContainer GetDateCreatedFilter(DateTime? startDate, DateTime endDate);
+
+		QueryContainer GetFieldFilter(string name, object value, bool checkIsPrimary = false, bool exactMatch = true);
+
+		QueryContainer GetIsLeadFilter();
+
+		QueryContainer GetMatchedRenterPreferenceFilter(BasePreferenceESInfo preferenceInfo);
+
+		QueryContainer GetMatchedResidentialBuyerPreferenceFilter(BasePreferenceESInfo preferenceInfo);
+	}
+}

@@ -68,12 +68,13 @@ namespace Gabriels.CRM.LeadManagement
 		public string AgentPhonePrimary { get; set; }
 		public string AgentPhoneOffice { get; set; }
 		public string AgentPhoneMobile { get; set; }
-
 		public string AgentUrl { get; set; }
+		public string AgentOfficeAccountWebsiteUrl { get; set; }
 		public string AgentProfile { get; set; }
 		public string AgentTitle { get; set; }
 		public string AgentDestination { get; set; }
 		public string AgentAddressHTML { get; set; }
+		public string AgentAddress { get; set; }
 
 		public string AddressStreet { get; set; }
 		public string AddressCity { get; set; }
@@ -97,10 +98,12 @@ namespace Gabriels.CRM.LeadManagement
 			AgentPhoneMobile = record.Table.Columns.Contains("AgentPhoneMobile") ? Convert.ToString(record["AgentPhoneMobile"]) : "";
 			AgentFax = record.Table.Columns.Contains("AgentFax") ? Convert.ToString(record["AgentFax"]) : "";
 			AgentUrl = record.Table.Columns.Contains("AgentUrl") ? Convert.ToString(record["AgentUrl"]) : "";
+			AgentOfficeAccountWebsiteUrl = record.Table.Columns.Contains("AgentOfficeAccountWebsiteUrl") ? Convert.ToString(record["AgentOfficeAccountWebsiteUrl"]) : "";
 			AgentProfile = record.Table.Columns.Contains("AgentProfile") ? Convert.ToString(record["AgentProfile"]) : "";
 			AgentTitle = record.Table.Columns.Contains("AgentTitle") ? Convert.ToString(record["AgentTitle"]) : "";
 			AgentDestination = record.Table.Columns.Contains("AgentDestination") ? Convert.ToString(record["AgentDestination"]) : "";
 			AgentAddressHTML = record.Table.Columns.Contains("AgentAddressHTML") ? Convert.ToString(record["AgentAddressHTML"]) : "";
+			AgentAddress = record.Table.Columns.Contains("AgentAddress") ? Convert.ToString(record["AgentAddress"]) : "";
 			AddressStreet = record.Table.Columns.Contains("BrokerAddress1") ? Convert.ToString(record["BrokerAddress1"]) : "";
 			AddressCity = record.Table.Columns.Contains("BrokerAddressCity") ? Convert.ToString(record["BrokerAddressCity"]) : "";
 			AddressState = record.Table.Columns.Contains("BrokerAddressState") ? Convert.ToString(record["BrokerAddressState"]) : "";

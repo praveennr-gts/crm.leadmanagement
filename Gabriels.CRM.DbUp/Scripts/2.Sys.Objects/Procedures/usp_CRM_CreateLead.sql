@@ -40,7 +40,7 @@ BEGIN
 	
 	
 
-	Select @Name=Name,
+	Select @Name= ISNULL(a.FirstName,'')+' '+ISNULL(a.LastName,''),
 	@Email=cee.Email,
 	@IdAgent=Idagent,
 	@IdAccountGroup=IdAccountGroup,
@@ -81,7 +81,7 @@ BEGIN
 	WHERE ct.IdAccount = @IdAccount
 		AND ct.IdAccountGroup = @IdAccountGroup 
 		AND ISNULL(cee.Email,'') = ISNULL(@Email,'')
-		AND ISNULL(ct.Name,'') = ISNULL((CASE WHEN @FlagNameCheck = 1 THEN @Name ELSE ct.Name END),'')
+		AND ISNULL(ct.FirstName,'')+' '+ISNULL(ct.LastName,'') = ISNULL((CASE WHEN @FlagNameCheck = 1 THEN @Name ELSE ISNULL(ct.FirstName,'')+' '+ISNULL(ct.LastName,'') END),'')
 		AND ISNULL(ct.IdAgent,'') = ISNULL((CASE WHEN @FlagAgentCheck = 1 THEN @IdAgent ELSE ct.IdAgent END),'')
 		AND ISNULL(cee.Email,'') <> 'none@none.com'
 		AND ct.Active = 1

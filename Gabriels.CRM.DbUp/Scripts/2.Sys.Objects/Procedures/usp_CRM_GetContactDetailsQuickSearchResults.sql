@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_CRM_GetContactDetailsQuickSearchResults') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetContactDetailsQuickSearchResults
 GO
 
-CREATE PROCEDURE usp_CRM_GetContactDetailsQuickSearchResults ---3,'irina',50
+CREATE PROCEDURE [dbo].[usp_CRM_GetContactDetailsQuickSearchResults] ---3,'irina',50
 	@IdAppUser INT
 	,@SearchTerm VARCHAR(30)
 	,@ResultCount INT = 5
@@ -17,6 +17,7 @@ BEGIN
 	DECLARE @IdAccountGroup INT
 		,@IdAccount INT
 		,@IdAgent VARCHAR(30)
+		,@AccountHierarchy NVARCHAR(200)
 
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
@@ -25,28 +26,30 @@ BEGIN
 				THEN IdRecord
 			ELSE NULL
 			END
-	FROM AppUser
+		,@AccountHierarchy = AccountHierarchy
+	FROM AppUser WITH (NOLOCK)
 	WHERE IdAppUser = @IdAppUser
 
-	SELECT TOP (@ResultCount) a.NAME AS Title
+	SELECT TOP (@ResultCount) ISNULL(a.Firstname, '') + ' ' + ISNULL(a.LastName, '') AS Title
 		,b.Email AS Subtitle
 		,a.IdContact AS Id
-	FROM Contact a
-	LEFT JOIN ContactEmails b ON a.Idcontact = b.IdContact
+	FROM Contact a WITH (NOLOCK)
+	LEFT JOIN ContactEmails b WITH (NOLOCK) ON a.Idcontact = b.IdContact
 		AND b.[Primary] = 1
 	WHERE a.IdAccountGroup = @IdAccountGroup
 		AND (
 			a.IdAccount = @IdAccount
 			OR @IdAccount = 0
+			OR a.AccountHierarchy LIKE @AccountHierarchy + '%'
 			)
 		AND a.IdAgent = ISNULL(@IdAgent, a.IdAgent)
 		AND (
-			a.NAME LIKE '%' + @SearchTerm + '%'
+			ISNULL(a.Firstname, '') + ' ' + ISNULL(a.LastName, '') LIKE '%' + @SearchTerm + '%'
 			OR b.Email LIKE '%' + @SearchTerm + '%'
 			)
 		AND a.IdContact NOT IN (
 			SELECT IdContact
-			FROM Lead
+			FROM Lead WITH (NOLOCK)
 			WHERE IdContact IS NOT NULL
 			)
 		AND Active = 1

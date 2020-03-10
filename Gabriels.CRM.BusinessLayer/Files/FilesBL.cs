@@ -13,13 +13,13 @@ namespace Gabriels.CRM.BusinessLayer.Files
 {
 	public class FilesBL : BaseBL, IFilesBL
 	{
-		private readonly IFilesDAL __filesDAL;
+		private readonly IFilesDAL _filesDAL;
 		private readonly ITimeZoneBL _timeZoneBL;
 		private readonly IApplicationUserProvider _applicationUserProvider;
 
 		public FilesBL(IFilesDAL filesDAL, ITimeZoneBL timeZoneBL, IApplicationUserProvider applicationUserProvider)
 		{
-			__filesDAL = filesDAL;
+			_filesDAL = filesDAL;
 			_timeZoneBL = timeZoneBL;
 			_applicationUserProvider = applicationUserProvider;
 		}
@@ -27,21 +27,19 @@ namespace Gabriels.CRM.BusinessLayer.Files
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var uploadedFilesInfo = await __filesDAL.GetFilesAsync(user.CurrentContext.IdAppUserContext, idFileType, tag);
+			var uploadedFilesInfo = await _filesDAL.GetFilesAsync(user.CurrentContext.IdAppUserContext, idFileType, tag);
 
 			var uploadedFiles = Mapper.Map<IEnumerable<UploadedFile>>(uploadedFilesInfo).ToList();
 
 			foreach (var file in uploadedFiles)
 			{
-				file.AllowDelete = user.RecordType != RecordType.Agent || file.IdAgent == user.IdUser;
-
 				if (string.IsNullOrEmpty(file.Url))
 				{
 					file.Type = FileType.Folder;
 				}
 				else
 				{
-					string ext = file.FileName.Substring(file.FileName.LastIndexOf('.') + 1);
+					string ext = file.FileName.Substring(file.FileName.LastIndexOf('.') + 1).ToLowerInvariant();
 					switch (ext)
 					{
 						case "gif":
@@ -64,15 +62,16 @@ namespace Gabriels.CRM.BusinessLayer.Files
 				file.DateCreated = (DateTime)_timeZoneBL.ConvertToLocalDateTime(file.DateCreated, user.UTCOffsetMinutes);
 			}
 
-			if (!string.IsNullOrEmpty(tag) && tag.ToLower() == "template_studio")
+			if (!string.IsNullOrEmpty(tag) && tag.ToLower() == "template_studio" && idFileType == ((int)FileType.Image))
 			{
 				var logo = new UploadedFile
 				{
 					IdFile = 0,
 					IdAgent = "",
 					FileName = "Company Logo - Bright",
-					Url = user.HeaderLogo,
+					Url = user.TemplateHeaderLogo,
 					Type = FileType.Image,
+					IdFileType = (int)FileType.Image,
 					AllowDelete = false,
 					Tag = "template_studio"
 				};
@@ -90,7 +89,7 @@ namespace Gabriels.CRM.BusinessLayer.Files
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			return await __filesDAL.GetFileTagsAsync(user.CurrentContext.IdAppUserContext, idFileType);
+			return await _filesDAL.GetFileTagsAsync(user.CurrentContext.IdAppUserContext, idFileType);
 		}
 	}
 }

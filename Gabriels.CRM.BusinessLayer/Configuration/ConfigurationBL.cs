@@ -2,11 +2,14 @@
 using Gabriels.CRM.BusinessLayer.Entities.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using Gabriels.CRM.Common.Authorization;
+using Gabriels.CRM.Common.Interceptors.Attributes;
+using Gabriels.CRM.Common.Serialization;
 using Gabriels.CRM.DataAccessLayerContracts.Configuration;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace Gabriels.CRM.BusinessLayer.Configuration
@@ -15,10 +18,20 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 	{
 		private readonly IApplicationUserProvider _applicationUserProvider;
 		private readonly IConfigurationDAL _configurationDAL;
+		private readonly IJSSerializer _jsSerializer;
+		private readonly IAuthorizationManager _authorizationManager;
 
 		public ConfigurationBL(IConfigurationDAL configurationDAL)
 		{
 			_configurationDAL = configurationDAL;
+		}
+
+		public ConfigurationBL(IApplicationUserProvider applicationUserProvider, IConfigurationDAL configurationDAL, IJSSerializer jsSerializer, IAuthorizationManager authorizationManager)
+			: this(configurationDAL)
+		{
+			_applicationUserProvider = applicationUserProvider;
+			_jsSerializer = jsSerializer;
+			_authorizationManager = authorizationManager;
 		}
 
 		public ConfigurationBL(IApplicationUserProvider applicationUserProvider, IConfigurationDAL configurationDAL)
@@ -27,28 +40,30 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 			_applicationUserProvider = applicationUserProvider;
 		}
 
+		[BypassCacheAttribute]
 		public string GetJsonConfiguration(Entities.Configuration.Configuration configuration)
 		{
 			return configuration != null ? JsonConvert.SerializeObject(configuration.Current) : "null";
 		}
 
+		[BypassCacheAttribute]
 		public Entities.Configuration.Configuration GetConfiguration(string configuration = "{}",
 			JToken leadType = null,
 			JToken leadFlag = null,
-			JToken leadStatus = null,
+			JToken contactStatus = null,
 			JToken templates = null,
 			JToken views = null,
 			int idAccountGroup = -1, int idAccount = -1)
 		{
 			// parse the seed configuration
-			var configurationJson = JObject.Parse(configuration);
+			var configurationJson = JObject.Parse(string.IsNullOrEmpty(configuration) ? "{}" : configuration);
 
 			// if account and account group are specified
 			if (idAccount > -1 && idAccountGroup > -1)
 			{
 				configurationJson.Add("leadType", leadType);
 				configurationJson.Add("leadFlag", leadFlag);
-				configurationJson.Add("leadStatus", leadStatus);
+				configurationJson.Add("contactStatus", contactStatus);
 			}
 
 			// add website custom templates if they exist
@@ -73,6 +88,7 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 			return new Entities.Configuration.Configuration { Current = defaultConfigurationJson.ToObject<Dictionary<string, object>>() };
 		}
 
+		[BypassCacheAttribute]
 		public bool IsConfigurationFeatureEnabled(string key, Entities.Configuration.Configuration configuration = null)
 		{
 			if (configuration == null)
@@ -83,6 +99,7 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 			return ExistsKeyInConfiguration(key, configuration) && Convert.ToBoolean(configuration.Current[key]);
 		}
 
+		[BypassCacheAttribute]
 		public bool ExistsKeyInConfiguration(string key, Entities.Configuration.Configuration configuration = null)
 		{
 			if (configuration == null)
@@ -93,6 +110,7 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 			return configuration != null && configuration.Current.ContainsKey(key);
 		}
 
+		[BypassCacheAttribute]
 		public bool AllowAgentAccessBrokerContacts(Entities.Configuration.Configuration configuration = null)
 		{
 			if (!ExistsKeyInConfiguration(FeatureFlags.AllowAgentAccessBrokerContacts, configuration))
@@ -103,6 +121,7 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 			return IsConfigurationFeatureEnabled(FeatureFlags.AllowAgentAccessBrokerContacts, configuration);
 		}
 
+		[BypassCacheAttribute]
 		public bool AllowBrokerAccessAgentContacts(Entities.Configuration.Configuration configuration = null)
 		{
 			if (!ExistsKeyInConfiguration(FeatureFlags.AllowBrokerAccessAgentContacts, configuration))
@@ -155,11 +174,11 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 			return Mapper.Map<IEnumerable<ContactPurchaseType>>(result);
 		}
 
-		public async Task<IEnumerable<LeadStatus>> GetLeadStatusesAsync(int? idAccountGroup = null, int? idAccount = null)
+		public async Task<IEnumerable<ContactStatus>> GetContactStatusesAsync(int? idAppUser = null)
 		{
-			var result = await _configurationDAL.GetLeadStatusesAsync(idAccountGroup, idAccount);
+			var result = await _configurationDAL.GetContactStatusesAsync(idAppUser);
 
-			return Mapper.Map<IEnumerable<LeadStatus>>(result);
+			return Mapper.Map<IEnumerable<ContactStatus>>(result);
 		}
 
 		public async Task<IEnumerable<LeadType>> GetLeadTypesAsync(int? idAccountGroup = null, int? idAccount = null)
@@ -186,5 +205,130 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 
 			return Mapper.Map<FollowUpLeadConfiguration>(result);
 		}
+
+		public async Task<IEnumerable<PropertyPurpose>> GetPropertyPurposesAsync()
+		{
+			var idWebsite = _applicationUserProvider.GetApplicationUser().Website.IdWebsite;
+
+			var result = await _configurationDAL.GetPropertyPurposesAsync(idWebsite);
+
+			return Mapper.Map<IEnumerable<PropertyPurpose>>(result);
+		}
+
+		public async Task<DashboardWidgetsConfiguration> GetDashboardWidgetsConfigurationAsync(int? idAppUserContext = null)
+		{
+			var idWebsite = _applicationUserProvider.GetApplicationUser().Website.IdWebsite;
+
+			var dashboardWidgetsConfigurationInfo = await _configurationDAL.GetDashboardWidgetsConfigurationAsyncByIdWebsiteAsync(idWebsite);
+
+			if (dashboardWidgetsConfigurationInfo == null || string.IsNullOrEmpty(dashboardWidgetsConfigurationInfo.Configuration)) return null;
+
+			var dashboardWidgetsConfiguration = _jsSerializer.Deserialize<DashboardWidgetsConfiguration>(dashboardWidgetsConfigurationInfo.Configuration);
+
+			if (dashboardWidgetsConfiguration.Widgets != null)
+			{
+				var widgets = dashboardWidgetsConfiguration.Widgets.ToList();
+				widgets.RemoveAll(widget => (widget.Permissions != null && widget.Permissions.Any() && !_authorizationManager.IsUserAuthorized(widget.Permissions, idAppUserContext)) || (!String.IsNullOrEmpty(widget.FeatureFlag) && !IsConfigurationFeatureEnabled(widget.FeatureFlag)));
+				dashboardWidgetsConfiguration.Widgets = widgets;
+
+			}
+			return dashboardWidgetsConfiguration;
+
+		}
+
+		public async Task<WidgetConfiguration> GetLeadSummaryWidgetConfigurationAsync(int idWebsite)
+		{
+
+			var result = await _configurationDAL.GetLeadSummaryWidgetConfigurationAsync(idWebsite);
+
+			return Mapper.Map<WidgetConfiguration>(result);
+
+		}
+
+		public async Task<WidgetConfiguration> GetWidgetsStatsConfigurationAsync(int idWebsite)
+		{
+			var result = await _configurationDAL.GetWidgetsStatsConfigurationByIdWebsiteAsync(idWebsite);
+
+			return Mapper.Map<WidgetConfiguration>(result);
+		}
+
+		public async Task<WidgetConfiguration> GetDuplicatedContactsWidgetConfigurationAsync(int idWebsite)
+		{
+			var result = await _configurationDAL.GetDuplicatedContactsWidgetConfigurationAsync(idWebsite);
+
+			return Mapper.Map<WidgetConfiguration>(result);
+
+		}
+
+		public async Task<WidgetConfiguration> GetDuplicatedContactsNotificationWidgetConfigurationAsync(int idWebsite)
+		{
+			var result = await _configurationDAL.GetDuplicatedContactsNotificationWidgetConfigurationAsync(idWebsite);
+
+			return Mapper.Map<WidgetConfiguration>(result);
+
+		}
+
+		public async Task<WidgetConfiguration> GetRecentInquiriesWidgetConfigurationAsync(int idWebsite)
+		{
+			var result = await _configurationDAL.GetRecentInquiriesWidgetConfigurationAsync(idWebsite);
+
+			return Mapper.Map<WidgetConfiguration>(result);
+
+		}
+
+		public async Task<WidgetConfiguration> GetSalesPipelineWidgetConfigurationAsync(int idWebsite)
+		{
+			var result = await _configurationDAL.GetSalesPipelineWidgetConfigurationAsync(idWebsite);
+
+			return Mapper.Map<WidgetConfiguration>(result);
+
+		}
+
+		public async Task<WidgetConfiguration> GetCalendarEventsWidgetConfigurationAsync(int idWebsite)
+		{
+
+			var result = await _configurationDAL.GetCalendarEventsWidgetConfigurationAsync(idWebsite);
+
+			return Mapper.Map<WidgetConfiguration>(result);
+
+		}
+
+		public async Task<WidgetConfiguration> GetNewListingsWidgetConfigurationAsync(int idWebsite)
+		{
+			var result = await _configurationDAL.GetNewListingsWidgetConfigurationAsync(idWebsite);
+
+			return Mapper.Map<WidgetConfiguration>(result);
+
+		}
+
+		public async Task<WidgetConfiguration> GetMarketPulseWidgetConfigurationAsync(int idWebsite)
+		{
+			var result = await _configurationDAL.GetMarketPulseWidgetConfigurationAsync(idWebsite);
+
+			return Mapper.Map<WidgetConfiguration>(result);
+
+		}
+
+		public async Task<WidgetConfiguration> GetNewsWidgetConfigurationAsync(int idWebsite)
+		{
+			var result = await _configurationDAL.GetNewsWidgetConfigurationAsync(idWebsite);
+
+			return Mapper.Map<WidgetConfiguration>(result);
+		}
+
+		public async Task<ValidatorConfiguration> GetValidatorConfigurationAsync(int idWebsite)
+		{
+			var result = await _configurationDAL.GetValidatorConfigurationAsync(idWebsite);
+
+			return Mapper.Map<ValidatorConfiguration>(result);
+		}
+
+		public async Task<DocusignConfiguration> GetDocuSignConfigurationAsync(int idWebsite)
+		{
+			var result = await _configurationDAL.GetDocuSignConfigurationAsync(idWebsite);
+
+			return Mapper.Map<DocusignConfiguration>(result);
+		}
 	}
+
 }

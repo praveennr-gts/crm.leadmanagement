@@ -11,11 +11,13 @@ GO
 CREATE PROCEDURE [dbo].[usp_CRM_EWS_DeleteContact] @IdContact INT
 	,@AuthenticationToken VARCHAR(500)
 	,@DateModified DATETIME
+	,@SyncProviderType INT =1
 AS
 BEGIN
 	DECLARE @IdAccount INT
 		,@IdAccountGroup INT
 		,@IdAgent VARCHAR(50)
+		,@AccountHierarchy NVARCHAR(200)
 
 	SELECT @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](IdAccountGroup, IdAccount)
 		,@IdAccountGroup = IdAccountGroup
@@ -24,6 +26,7 @@ BEGIN
 				THEN IdRecord
 			ELSE NULL
 			END
+		,@AccountHierarchy = AccountHierarchy	
 	FROM dbo.AppUser WITH (NOLOCK)
 	WHERE AuthenticationToken = @AuthenticationToken
 
@@ -31,15 +34,11 @@ BEGIN
 			SELECT 1
 			FROM Contact WITH (NOLOCK)
 			WHERE IdAccountGroup = @IdAccountGroup
-				AND IdAccount = @IdAccount
+				AND (IdAccount = @IdAccount OR AccountHierarchy LIKE @AccountHierarchy+'%')
 				AND IdContact = @IdContact
 				AND IdAgent = ISNULL(@IdAgent, IdAgent)
 			)
 	BEGIN
-		UPDATE Contact
-		SET Active = 0
-		WHERE IdContact = @IdContact
-
 		INSERT INTO ContactChangeLogs (
 			IdContact
 			,Action
@@ -48,12 +47,13 @@ BEGIN
 			,DateCreated
 			)
 		SELECT @IdContact
-			,'Update'
+			,'delete'
 			,0
-			,'EWS Update'
+			,'EWS delete'
 			,Getdate()
 	END
 END
+
 GO
 
 GRANT EXEC

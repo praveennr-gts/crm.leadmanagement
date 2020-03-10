@@ -2,7 +2,7 @@
 {
 	public interface ISqlConfigurationProvider
 	{
-		string CRMConnectionString { get; }
+		string ConnectionString { get; }
 
 		int SqlTimeout { get; }
 	}

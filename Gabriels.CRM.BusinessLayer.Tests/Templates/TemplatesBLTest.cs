@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
@@ -225,14 +226,14 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Templates
 		}
 
 		[Test]
-		public async Task Test_GetCrossMarketingWebsiteTemplatesAync()
+		public async Task Test_GetCrossMarketingWebsiteTemplatesAsync()
 		{
 			//Arrange
 			var templatesDAL = new Mock<ITemplatesDAL>();
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 			var timeZoneBL = new Mock<ITimeZoneBL>();
 
-			templatesDAL.Setup(dal => dal.GetCrossMarketingWebsiteTemplatesAync(It.IsAny<int>())).Returns(Task.FromResult(Enumerable.Empty<TemplateInfo>()));
+			templatesDAL.Setup(dal => dal.GetCrossMarketingWebsiteTemplatesAsync(It.IsAny<int>())).Returns(Task.FromResult(Enumerable.Empty<TemplateInfo>()));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
 			  .Returns(new ApplicationUser
 			  {
@@ -242,21 +243,21 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Templates
 			var templatesBL = new TemplatesBL(templatesDAL.Object, applicationUserProvider.Object, timeZoneBL.Object);
 
 			//Act
-			var result = await templatesBL.GetCrossMarketingWebsiteTemplatesAync();
+			var result = await templatesBL.GetCrossMarketingWebsiteTemplatesAsync();
 
 			//Assert
 			Assert.IsNotNull(result);
 		}
 
 		[Test]
-		public async Task Test_EnableCrossMarketingSettingForTemplatesAync()
+		public async Task Test_EnableCrossMarketingSettingForTemplatesAsync()
 		{
 			//Arrange
 			var templatesDAL = new Mock<ITemplatesDAL>();
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 			var timeZoneBL = new Mock<ITimeZoneBL>();
 
-			templatesDAL.Setup(dal => dal.EnableCrossMarketingSettingForTemplatesAync(It.IsAny<int>(), It.IsAny<IEnumerable<IntValueInfo>>())).Returns(Task.FromResult(1));
+			templatesDAL.Setup(dal => dal.EnableCrossMarketingSettingForTemplatesAsync(It.IsAny<int>(), It.IsAny<IEnumerable<IntValueInfo>>())).Returns(Task.FromResult(1));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
 			  .Returns(new ApplicationUser
 			  {
@@ -266,7 +267,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Templates
 			var templatesBL = new TemplatesBL(templatesDAL.Object, applicationUserProvider.Object, timeZoneBL.Object);
 
 			//Act
-			var result = await templatesBL.EnableCrossMarketingSettingForTemplatesAync(It.IsAny<IEnumerable<IntValue>>());
+			var result = await templatesBL.EnableCrossMarketingSettingForTemplatesAsync(It.IsAny<IEnumerable<IntValue>>());
 
 			//Assert
 			Assert.IsTrue(result > 0);
@@ -291,6 +292,123 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Templates
 
 			//Act
 			var result = await templatesBL.GetTemplatesTagsAsync();
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
+		[Test]
+		public async Task Test_GetEmailTemplatesAsync()
+		{
+			//Arrange
+			var templatesDAL = new Mock<ITemplatesDAL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			var timeZoneBL = new Mock<ITimeZoneBL>();
+
+			templatesDAL.Setup(dal => dal.GetEmailTemplatesAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool?>(), It.IsAny<int?>(), It.IsAny<int>(), It.IsAny<int>()))
+				.Returns(Task.FromResult(new Tuple<IEnumerable<EmailTemplateInfo>, int>(Enumerable.Empty<EmailTemplateInfo>(), 0)));
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
+			  .Returns(new ApplicationUser
+			  {
+				  CurrentContext = new Context { IdAppUserContext = 1 }
+			  });
+			timeZoneBL.Setup(bl => bl.ConvertToServerTimeZone(It.IsAny<DateTime?>(), It.IsAny<int>())).Returns(DateTime.Now);
+
+			var templatesBL = new TemplatesBL(templatesDAL.Object, applicationUserProvider.Object, timeZoneBL.Object);
+
+			//Act
+			var result = await templatesBL.GetEmailTemplatesAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool?>(), It.IsAny<int?>(), It.IsAny<int>(), It.IsAny<int>());
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
+		[Test]
+		public async Task Test_GetThemesAsync()
+		{
+			//Arrange
+			var templatesDAL = new Mock<ITemplatesDAL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			var timeZoneBL = new Mock<ITimeZoneBL>();
+
+			templatesDAL.Setup(dal => dal.GetThemesAsync(It.IsAny<int>(), It.IsAny<string>())).Returns(Task.FromResult(Enumerable.Empty<ThemeInfo>()));
+
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
+				.Returns(new ApplicationUser
+				{
+					CurrentContext = new Context { IdAppUserContext = 1 }
+				});
+
+			var templatesBL = new TemplatesBL(templatesDAL.Object, applicationUserProvider.Object, timeZoneBL.Object);
+
+			//Act
+			var result = await templatesBL.GetThemesAsync(It.IsAny<string>());
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
+		[Test]
+		public async Task Test_GetFavoriteTemplatesAsync()
+		{
+			//Arrange
+			var templatesDAL = new Mock<ITemplatesDAL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			var timeZoneBL = new Mock<ITimeZoneBL>();
+
+			templatesDAL.Setup(dal => dal.GetFavoriteTemplatesAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<int>()))
+				.Returns(Task.FromResult(new Tuple<IEnumerable<EmailTemplateInfo>, int>(Enumerable.Empty<EmailTemplateInfo>(), 0)));
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
+				.Returns(new ApplicationUser
+				{
+					CurrentContext = new Context { IdAppUserContext = 1 }
+				});
+			timeZoneBL.Setup(bl => bl.ConvertToServerTimeZone(It.IsAny<DateTime?>(), It.IsAny<int>())).Returns(DateTime.Now);
+
+			var templatesBL = new TemplatesBL(templatesDAL.Object, applicationUserProvider.Object, timeZoneBL.Object);
+
+			//Act
+			var result = await templatesBL.GetFavoriteTemplatesAsync( It.IsAny<string>(), It.IsAny<int>(), It.IsAny<int>());
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
+		[Test]
+		public async Task Test_SetFavoriteEmailTemplateAsync()
+		{
+			//Arrange
+			var templatesDAL = new Mock<ITemplatesDAL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			var timeZoneBL = new Mock<ITimeZoneBL>();
+
+			templatesDAL.Setup(dal => dal.SetFavoriteEmailTemplateAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<bool>())).Returns(Task.FromResult(1));
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
+
+			var templatesBL = new TemplatesBL(templatesDAL.Object, applicationUserProvider.Object, timeZoneBL.Object);
+
+			//Act
+			var result = await templatesBL.SetFavoriteEmailTemplateAsync(It.IsAny<int>(), It.IsAny<bool>());
+
+			//Assert
+			Assert.IsTrue(result > 0);
+		}
+
+		[Test]
+		public async Task Test_GetEmailTemplateByIdAsync()
+		{
+			//Arrange
+			var templatesDAL = new Mock<ITemplatesDAL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			var timeZoneBL = new Mock<ITimeZoneBL>();
+
+			templatesDAL.Setup(dal => dal.GetEmailTemplateByIdAsync(It.IsAny<int>(), It.IsAny<string>())).Returns(Task.FromResult(new EmailTemplateInfo()));
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
+
+			var templatesBL = new TemplatesBL(templatesDAL.Object, applicationUserProvider.Object, timeZoneBL.Object);
+
+			//Act
+			var result = await templatesBL.GetEmailTemplateByIdAsync(It.IsAny<int>());
 
 			//Assert
 			Assert.IsNotNull(result);

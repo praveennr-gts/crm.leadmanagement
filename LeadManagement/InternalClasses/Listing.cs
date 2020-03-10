@@ -691,6 +691,13 @@ namespace Gabriels.CRM.LeadManagement
 			set { }
 		}
 
+		public string AccountHierarchy
+		{
+			get { return !_EneListing.ContainsKey("AccountHierarchy") ? "" : Convert.ToString(_EneListing["AccountHierarchy"]); }
+			set { }
+		}
+
+
 		public string IdListing
 		{
 			get { return !_EneListing.ContainsKey("IdListing") ? "" : Convert.ToString(_EneListing["IdListing"]); }
@@ -1072,31 +1079,5 @@ namespace Gabriels.CRM.LeadManagement
 		}
 		#endregion
 	}
-
-	public class RecommendedListing
-	{
-		public string ListingAddress { get; set; }
-		public string PropertyThumbnail { get; set; }
-		public string IdListing { get; set; }
-		public int IdLead { get; set; }
-		public int IdRecommendedListing { get; set; }
-		public int IdRecommendedStatus { get; set; }
-		public string RecommendedStatusName { get; set; }
-		public string DateCreated { get; set; }
-		public bool Expired { get; set; }
-
-		public RecommendedListing(DataRow Record)
-		{
-			var timezoneBL = Container.Resolve<ITimeZoneBL>();
-			DateCreated = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy");
-			IdListing = Record["IdListing"].ToString();
-			IdLead = Convert.ToInt32(Record["IdLead"]);
-			IdRecommendedListing = Convert.ToInt32(Record["IdRecommendedListing"]);
-			IdRecommendedStatus = Convert.ToInt32(Record["IdRecommendedStatus"]);
-			RecommendedStatusName = Convert.ToString(Record["RecommendedStatusName"]);
-			ListingAddress = "";
-			PropertyThumbnail = "";
-			Expired = false;
-		}
-	}
+	
 }

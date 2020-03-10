@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Autofac.Extras.DynamicProxy;
 using Gabriels.CRM.Common.Interceptors.Setup;
@@ -28,10 +29,20 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Templates
 
 		Task<int> DeleteTemplateAsync(int idAppUserContext, int idTemplate);
 
-		Task<IEnumerable<TemplateInfo>> GetCrossMarketingWebsiteTemplatesAync(int idAppUserContext);
+		Task<IEnumerable<TemplateInfo>> GetCrossMarketingWebsiteTemplatesAsync(int idAppUserContext);
 
-		Task<int> EnableCrossMarketingSettingForTemplatesAync(int idAppUserContext, IEnumerable<IntValueInfo> idTemplates);
+		Task<int> EnableCrossMarketingSettingForTemplatesAsync(int idAppUserContext, IEnumerable<IntValueInfo> idTemplates);
 
 		Task<IEnumerable<TemplatesTagsInfo>> GetTemplatesTagsAsync();
+
+		Task<Tuple<IEnumerable<EmailTemplateInfo>, int>> GetEmailTemplatesAsync(int idAppUserContext, int idEmailTemplateType, string searchTerm, bool? isShared, int? idEmailTemplateGroup, int recordsFrom, int recordsTo);
+
+		Task<IEnumerable<ThemeInfo>> GetThemesAsync(int idAppUserContext, string section);
+
+		Task<EmailTemplateInfo> GetEmailTemplateByIdAsync(int idEmailTemplate, string authenticationToken);
+
+		Task<Tuple<IEnumerable<EmailTemplateInfo>, int>> GetFavoriteTemplatesAsync(int idAppUserContext, string searchTerm, int recordsFrom, int recordsTo);
+
+		Task<int> SetFavoriteEmailTemplateAsync(int idAppUser, int idEmailTemplate, bool isFavorite);
 	}
 }

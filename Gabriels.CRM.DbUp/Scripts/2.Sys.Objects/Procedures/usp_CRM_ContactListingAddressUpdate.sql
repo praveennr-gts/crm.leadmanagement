@@ -25,13 +25,12 @@ BEGIN
 		SET c.Address1 = b.Address
 			,c.Country = b.NameCountryISO3
 			,c.STATE = b.AddrStateAbbr
-			,c.City = Left(b.AddrCity, CHARINDEX(':', b.AddrCity) - 1)
-			,c.Zip = b.AddrZip
-		FROM [10.80.0.161].RE_SIR.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK)
-		INNER JOIN [10.80.0.161].RE_SIR.dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
-		INNER JOIN LeadRecordAssociation c WITH (NOLOCK) ON a.Idlisting_Web = c.IdRecord
-		WHERE a.IdWebsite = @IdWebsite
-			AND C.Idlead = @Idlead
+			,c.city = b.city
+			,c.Zip = AddrZip
+		FROM [ext].[vw_DP_Endeca_ListingsByIdWebsite_SIR] b WITH (NOLOCK)
+		INNER JOIN LeadRecordAssociation c WITH (NOLOCK) ON b.IdListing_web = c.IdRecord
+		WHERE c.IdLead = convert(VARCHAR, @Idlead)
+			AND b.Idwebsite = CAST(@IdWebsite AS VARCHAR)
 			AND ISNULL(c.Address1, '') = ''
 	END
 	ELSE IF @IdAccountGroup = 170
@@ -40,13 +39,12 @@ BEGIN
 		SET c.Address1 = b.Address
 			,c.Country = b.NameCountryISO3
 			,c.STATE = b.AddrStateAbbr
-			,c.City = Left(b.AddrCity, CHARINDEX(':', b.AddrCity) - 1)
-			,c.Zip = b.AddrZip
-		FROM [10.80.0.126].RE_CIRE.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK)
-		INNER JOIN [10.80.0.126].RE_CIRE.dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
-		INNER JOIN LeadRecordAssociation c WITH (NOLOCK) ON a.Idlisting_Web = c.IdRecord
-		WHERE a.IdWebsite = @IdWebsite
-			AND C.Idlead = @Idlead
+			,c.city = b.city
+			,c.Zip = AddrZip
+		FROM [ext].[vw_DP_Endeca_ListingsByIdWebsite_CIRE] b WITH (NOLOCK)
+		INNER JOIN LeadRecordAssociation c WITH (NOLOCK) ON b.IdListing_web = c.IdRecord
+		WHERE c.IdLead = convert(VARCHAR, @Idlead)
+			AND b.Idwebsite = CAST(@IdWebsite AS VARCHAR)
 			AND ISNULL(c.Address1, '') = ''
 	END
 	ELSE IF @IdAccountGroup = 526
@@ -55,13 +53,12 @@ BEGIN
 		SET c.Address1 = b.Address
 			,c.Country = b.NameCountryISO3
 			,c.STATE = b.AddrStateAbbr
-			,c.City = Left(b.AddrCity, CHARINDEX(':', b.AddrCity) - 1)
-			,c.Zip = b.AddrZip
-		FROM [10.80.0.166].RE_Independent_Brokers_G2.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK)
-		INNER JOIN [10.80.0.166].RE_Independent_Brokers_G2.dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
-		INNER JOIN LeadRecordAssociation c WITH (NOLOCK) ON a.Idlisting_Web = c.IdRecord
-		WHERE a.IdWebsite = @IdWebsite
-			AND C.Idlead = @Idlead
+			,c.city = b.city
+			,c.Zip = AddrZip
+		FROM [ext].[vw_DP_Endeca_ListingsByIdWebsite_DE] b WITH (NOLOCK)
+		INNER JOIN LeadRecordAssociation c WITH (NOLOCK) ON b.IdListing_web = c.IdRecord
+		WHERE c.IdLead = convert(VARCHAR, @Idlead)
+			AND b.Idwebsite = CAST(@IdWebsite AS VARCHAR)
 			AND ISNULL(c.Address1, '') = ''
 	END
 	ELSE IF @IdAccountGroup = 279
@@ -70,13 +67,31 @@ BEGIN
 		SET c.Address1 = b.Address
 			,c.Country = b.NameCountryISO3
 			,c.STATE = b.AddrStateAbbr
-			,c.City = Left(b.AddrCity, CHARINDEX(':', b.AddrCity) - 1)
-			,c.Zip = b.AddrZip
-		FROM [10.80.0.127].RE_SIR_IndAffiliates_G1.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK)
-		INNER JOIN [10.80.0.127].RE_SIR_IndAffiliates_G1.dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
-		INNER JOIN LeadRecordAssociation c WITH (NOLOCK) ON a.Idlisting_Web = c.IdRecord
-		WHERE a.IdWebsite = @IdWebsite
-			AND C.Idlead = @Idlead
+			,c.city = b.city
+			,c.Zip = AddrZip
+		FROM [ext].[vw_DP_Endeca_ListingsByIdWebsite_TTRSIR] b WITH (NOLOCK)
+		INNER JOIN LeadRecordAssociation c WITH (NOLOCK) ON b.IdListing_web = c.IdRecord
+		WHERE c.IdLead = convert(VARCHAR, @Idlead)
+			AND b.Idwebsite = CAST(@IdWebsite AS VARCHAR)
+			AND ISNULL(c.Address1, '') = ''
+	END
+	ELSE IF @IdAccountGroup IN (
+			524
+			,584
+			,605
+			,536
+			)
+	BEGIN
+		UPDATE c
+		SET c.Address1 = b.Address
+			,c.Country = b.NameCountryISO3
+			,c.STATE = b.AddrStateAbbr
+			,c.city = b.city
+			,c.Zip = AddrZip
+		FROM [ext].[vw_DP_Endeca_ListingsByIdWebsite_IBG3] b WITH (NOLOCK)
+		INNER JOIN LeadRecordAssociation c WITH (NOLOCK) ON b.IdListing_web = c.IdRecord
+		WHERE c.IdLead = convert(VARCHAR, @Idlead)
+			AND b.Idwebsite = CAST(@IdWebsite AS VARCHAR)
 			AND ISNULL(c.Address1, '') = ''
 	END
 	ELSE
@@ -85,13 +100,12 @@ BEGIN
 		SET c.Address1 = b.Address
 			,c.Country = b.NameCountryISO3
 			,c.STATE = b.AddrStateAbbr
-			,c.City = Left(b.AddrCity, CHARINDEX(':', b.AddrCity) - 1)
-			,c.Zip = b.AddrZip
-		FROM [10.80.0.126].RE_Independent_Brokers.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK)
-		INNER JOIN [10.80.0.126].RE_Independent_Brokers.dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
-		INNER JOIN LeadRecordAssociation c WITH (NOLOCK) ON a.Idlisting_Web = c.IdRecord
-		WHERE a.IdWebsite = @IdWebsite
-			AND C.Idlead = @Idlead
+			,c.city = b.city
+			,c.Zip = AddrZip
+		FROM [ext].[vw_DP_Endeca_ListingsByIdWebsite_IB] b WITH (NOLOCK)
+		INNER JOIN LeadRecordAssociation c WITH (NOLOCK) ON b.IdListing_web = c.IdRecord
+		WHERE c.IdLead = convert(VARCHAR, @Idlead)
+			AND b.Idwebsite = CAST(@IdWebsite AS VARCHAR)
 			AND ISNULL(c.Address1, '') = ''
 	END
 END

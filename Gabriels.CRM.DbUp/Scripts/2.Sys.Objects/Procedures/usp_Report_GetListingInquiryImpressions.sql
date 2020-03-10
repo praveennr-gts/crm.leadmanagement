@@ -1,32 +1,29 @@
-
-/****** Object:  StoredProcedure [dbo].[usp_Report_GetListingInquiryImpressions]    Script Date: 11/14/2018 06:34:04 ******/
 SET ANSI_NULLS ON
 GO
 
 SET QUOTED_IDENTIFIER ON
 GO
 
-
 IF OBJECT_ID('usp_Report_GetListingInquiryImpressions') IS NOT NULL
-    DROP PROCEDURE usp_Report_GetListingInquiryImpressions
+	DROP PROCEDURE usp_Report_GetListingInquiryImpressions
 GO
 
-
-
-CREATE PROCEDURE [dbo].[usp_Report_GetListingInquiryImpressions] -- 10,913,'913-tcb3qd',4
+CREATE PROCEDURE [dbo].[usp_Report_GetListingInquiryImpressions]
 	@IdAccountGroup INT
 	,@IdAccount INT
 	,@IdListing VARCHAR(110)
 	,@ReportMode INT = 1
 	,@IncludeArchive INT = 0
+	,@StartDate DATETIME = NULL
+	,@EndDate DATETIME = NULL
 AS
 BEGIN
 	/*
-		@ReportMode:
-			1 (Yearly)
+		@ReportMode:			
 			2 (Monthly)
 			3 (Weekly)
-		Yearly reports return impressions from the beginning. Monthly and Weekly only returns the last few months/weeks,
+			4 (Daily)
+		Monthly and Weekly only returns the last few months/weeks,
 		due to the way that impressions are stored on the admin reporting databases.
 	*/
 	DECLARE @IdWebsite INT
@@ -51,38 +48,6 @@ BEGIN
 		,ClickThroughs INT
 		)
 
-	--IF EXISTS(SELECT 1 FROM Log_PropertyWebsiteImpression where
-	--substring(idlisting,(charindex('-l-',idlisting)+3),(LEN(idlisting)- CHARINDEX('-l-',idlisting)))=@IdListing)
-	--BEGIN
-	--IF @ReportMode=2
-	--BEGIN
-	--CREATE TABLE #ListingImpressions1
-	--(
-	--	IdWebsite INT,
-	--	WebsiteName VARCHAR(300),
-	--	WebsiteURL VARCHAR(300),
-	--	ReportDate DATE,
-	--	ResultPageViews INT,
-	--	DetailsPageViews INT,
-	--	ClickThroughs INT
-	--)
-	--INSERT INTO #ListingImpressions
-	--		(
-	--			IdWebsite, WebsiteName, WebsiteURL, ReportDate, ResultPageViews, DetailsPageViews, ClickThroughs
-	--		)
-	--		SELECT
-	--			IdWebsite			= left(idlisting,charindex('-l-',idlisting)-1),
-	--			WebsiteName			= 'Property Website',
-	--			WebsiteUrl,
-	--			ReportDate			= cast(DATEADD(month, DATEDIFF(month, 0, datecreated), 0) as date),
-	--			ResultPageViews		= 0,
-	--			DetailsPageViews	= count(*),
-	--			ClickThroughs		= 0
-	--		FROM Log_PropertyWebsiteImpression
-	--		WHERE substring(idlisting,(charindex('-l-',idlisting)+3),(LEN(idlisting)- CHARINDEX('-l-',idlisting)))=@IdListing
-	--			group by IdListing,DATEADD(month, DATEDIFF(month, 0, datecreated), 0),WebsiteUrl
-	--END
-	--END
 	--------------------------------------------------------------------
 	-- Get All Possible IdListing Variations
 	--------------------------------------------------------------------
@@ -107,23 +72,9 @@ BEGIN
 				AND a.IdWebsite = 180
 				)
 			)
-		AND (
-			a.IdAccount = @IdAccount
-			OR (
-				@IdAccountGroup = 10
-				AND @IdAccount = 11
-				)
-			)
+		AND a.IdAccount = @IdAccount
 
-	-- allow listing impressino data for SIR Corp
-	/*
-	Manual insertion of idwebsites for client BHHSNJ (Relator.com, Trulia, Zillow, StreetEasy)
-	900001 Realtor.com
-	900002 Trulia
-	900003 Zillow
-	900004 StreetEasy
-	*/
-	INSERT INTO #ListingsByIdWebsite (
+		INSERT INTO #ListingsByIdWebsite (
 		IdWebsite
 		,WebsiteName
 		,WebsiteURL
@@ -169,40 +120,8 @@ BEGIN
 		,'' WebsiteURL
 		,'900006-l-' + @IdListing
 
-	--------------------------------------------------------------------
-	-- Get Listing Impressions (Yearly)
-	--------------------------------------------------------------------
-	IF @ReportMode = 1
-	BEGIN
-		INSERT INTO #ListingImpressions (
-			IdWebsite
-			,WebsiteName
-			,WebsiteURL
-			,ReportDate
-			,ResultPageViews
-			,DetailsPageViews
-			,ClickThroughs
-			)
-		SELECT IdWebsite = a.IdWebsite
-			,WebsiteName = b.WebsiteName
-			,WebsiteURL = b.WebsiteURL
-			,ReportDate = a.ReportDate
-			,ResultPageViews = a.ResultPageView_Count
-			,DetailsPageViews = a.DetailPageView_Count
-			,ClickThroughs = a.ClickThroughListingDetail_Count
-		FROM vw_Report_ListingImpressions_Yearly a WITH (NOLOCK)
-		INNER JOIN #ListingsByIdWebsite b ON a.IdWebsite = b.IdWebsite
-		WHERE a.IdAccountGroup = @IdAccountGroup
-			AND (
-				a.IdAccount = @IdAccount
-				OR (
-					@IdAccountGroup = 10
-					AND @IdAccount = 11
-					)
-				)
-			AND a.IdListing = @IdListing
-	END
 
+	-- allow listing impressino data for SIR Corp
 	--------------------------------------------------------------------
 	-- Get Listing Impressions (Monthly)
 	--------------------------------------------------------------------
@@ -238,18 +157,12 @@ BEGIN
 					AND a.IdAccountGroup <> 10
 					)
 				)
-			AND (
-				a.IdAccount = @IdAccount
-				OR (
-					@IdAccountGroup = 10
-					AND @IdAccount = 11
-					)
-				)
+			AND a.IdAccount = @IdAccount
 			AND a.IdListing = @IdListing
 		
 		UNION
 		
-		SELECT IdWebsite = left(idlisting, charindex('-l-', idlisting) - 1)
+		SELECT IdWebsite = LEFT(idlisting, CHARINDEX('-l-', Idlisting) - 1)
 			,WebsiteName = 'Property Website'
 			,WebsiteUrl
 			,ReportDate = cast(DATEADD(month, DATEDIFF(month, 0, datecreated), 0) AS DATE)
@@ -262,11 +175,10 @@ BEGIN
 			,DATEADD(month, DATEDIFF(month, 0, datecreated), 0)
 			,WebsiteUrl
 	END
-
-	--------------------------------------------------------------------
-	-- Get Listing Impressions (Weekly)
-	--------------------------------------------------------------------
-	IF @ReportMode = 3
+			--------------------------------------------------------------------
+			-- Get Listing Impressions (Weekly)
+			--------------------------------------------------------------------
+	ELSE IF @ReportMode = 3
 	BEGIN
 		DECLARE @LastAvailableDate DATETIME
 			,@CurrWeekStartDate DATETIME
@@ -310,13 +222,7 @@ BEGIN
 					AND a.IdAccountGroup <> 10
 					)
 				)
-			AND (
-				a.IdAccount = @IdAccount
-				OR (
-					@IdAccountGroup = 10
-					AND @IdAccount = 11
-					)
-				)
+			AND a.IdAccount = @IdAccount
 			AND a.IdListing = @IdListing
 			AND a.ReportDate >= CASE 
 				WHEN (@IncludeArchive = 0)
@@ -342,11 +248,14 @@ BEGIN
 			,DATEADD(DAY, 1 - DATEPART(WEEKDAY, datecreated), CAST(datecreated AS DATE))
 			,WebsiteUrl
 	END
-
-	--------------------------------------------------------------------
-	-- Get Listing Impressions (Daily)
-	--------------------------------------------------------------------
-	IF @ReportMode = 4
+			--------------------------------------------------------------------
+			-- Get Listing Impressions (Daily)
+			--------------------------------------------------------------------
+	ELSE IF @ReportMode = 4
+		AND (
+			@StartDate IS NULL
+			OR @EndDate IS NULL
+			)
 	BEGIN
 		INSERT INTO #ListingImpressions (
 			IdWebsite
@@ -378,13 +287,7 @@ BEGIN
 					AND a.IdAccountGroup <> 10
 					)
 				)
-			AND (
-				a.IdAccount = @IdAccount
-				OR (
-					@IdAccountGroup = 10
-					AND @IdAccount = 11
-					)
-				)
+			AND a.IdAccount = @IdAccount
 			AND a.IdListing = @IdListing
 			AND convert(DATE, a.reportdate) > convert(DATE, getdate() - 3)
 		
@@ -402,6 +305,66 @@ BEGIN
 			AND convert(DATE, DateCreated) > convert(DATE, getdate() - 3)
 		GROUP BY IdListing
 			,convert(DATE, datecreated)
+			,WebsiteUrl
+	END
+
+	--------------------------------------------------------------------
+	-- Get Listing Impressions (Daily)
+	--------------------------------------------------------------------
+	IF @ReportMode = 4
+		AND @StartDate IS NOT NULL
+		AND @EndDate IS NOT NULL
+	BEGIN
+		INSERT INTO #ListingImpressions (
+			IdWebsite
+			,WebsiteName
+			,WebsiteURL
+			,ReportDate
+			,ResultPageViews
+			,DetailsPageViews
+			,ClickThroughs
+			)
+		SELECT IdWebsite = a.IdWebsite
+			,WebsiteName = b.WebsiteName
+			,WebsiteURL = b.WebsiteURL
+			,ReportDate = a.ReportDate
+			,ResultPageViews = a.ResultPageView_Count
+			,DetailsPageViews = a.DetailPageView_Count
+			,ClickThroughs = a.ClickThroughListingDetail_Count
+		FROM vw_Report_ListingImpressions_daily a
+		INNER JOIN #ListingsByIdWebsite b ON a.IdWebsite = b.IdWebsite
+		WHERE (
+				a.IdAccountGroup = @IdAccountGroup
+				OR (
+					a.IdWebsite = 180
+					AND @IdAccountGroup = 279
+					)
+				OR (
+					a.IdWebsite LIKE '900%'
+					AND @IdAccountGroup = 279
+					AND a.IdAccountGroup <> 10
+					)
+				)
+			AND a.IdAccount = @IdAccount
+			AND a.IdListing = @IdListing
+			AND CONVERT(DATE, a.reportdate) >= CONVERT(DATE, @StartDate)
+			AND CONVERT(DATE, a.reportdate) <= CONVERT(DATE, @EndDate)
+		
+		UNION
+		
+		SELECT IdWebsite = left(idlisting, charindex('-l-', idlisting) - 1)
+			,WebsiteName = 'Property Website'
+			,WebsiteUrl
+			,ReportDate = convert(DATE, datecreated)
+			,ResultPageViews = 0
+			,DetailsPageViews = count(*)
+			,ClickThroughs = 0
+		FROM Log_PropertyWebsiteImpression
+		WHERE substring(idlisting, (charindex('-l-', idlisting) + 3), (LEN(idlisting) - CHARINDEX('-l-', idlisting))) = @IdListing
+			AND CONVERT(DATE, DateCreated) >= CONVERT(DATE, @StartDate)
+			AND CONVERT(DATE, DateCreated) <= CONVERT(DATE, @EndDate)
+		GROUP BY IdListing
+			,convert(DATE, DateCreated)
 			,WebsiteUrl
 	END
 
@@ -445,14 +408,14 @@ BEGIN
 		--WebsiteName			= b.WebsiteName,
 		WebsiteURL = b.WebsiteURL
 		,IdContact = d.IdContact
-		,NAME = d.NAME + CASE 
+		,NAME = d.FirstName+' '+d.LastName + CASE 
 			WHEN ISNULL(dbo.udf_CRM_GetExtraInfoKeyValue(d.ExtraInfo, 'otherreferralagents'), '') <> ''
 				THEN '<br/>' + dbo.udf_CRM_GetExtraInfoKeyValue(d.ExtraInfo, 'otherreferralagents')
 			ELSE ''
 			END
 		,Email = ce.Email
 		,Phone = cp.Phone
-		,LeadStatus = c.IdLeadStatus
+		,ContactStatus = d.IdContactStatus
 		,InquiryDate = a.DateCreated
 		,InquiryMessage = a.[Message]
 		,RequestDateTime = a.RequestDateTime
@@ -469,6 +432,10 @@ BEGIN
 	ORDER BY b.IdWebsite
 		,a.DateCreated
 END
+
+
 GO
 
-GRANT EXEC ON [dbo].usp_Report_GetListingInquiryImpressions TO [crm]
+GRANT EXEC
+	ON [dbo].usp_Report_GetListingInquiryImpressions
+	TO [crm]

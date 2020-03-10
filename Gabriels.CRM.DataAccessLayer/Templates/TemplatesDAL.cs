@@ -101,12 +101,12 @@ namespace Gabriels.CRM.DataAccessLayer.Templates
 			return await ExecuteAsync("usp_CRM_DeleteTemplate", new { IdAppUserContext = idAppUserContext, IdTemplate = idTemplate });
 		}
 
-		public async Task<IEnumerable<TemplateInfo>> GetCrossMarketingWebsiteTemplatesAync(int idAppUserContext)
+		public async Task<IEnumerable<TemplateInfo>> GetCrossMarketingWebsiteTemplatesAsync(int idAppUserContext)
 		{
 			return await QueryAsync<TemplateInfo>("usp_CRM_GetCrossMarketingWebsiteTemplates", new { IdAppUserContext = idAppUserContext });
 		}
 
-		public async Task<int> EnableCrossMarketingSettingForTemplatesAync(int idAppUserContext, IEnumerable<IntValueInfo> idTemplates)
+		public async Task<int> EnableCrossMarketingSettingForTemplatesAsync(int idAppUserContext, IEnumerable<IntValueInfo> idTemplates)
 		{
 			return await ExecuteAsync("usp_CRM_EnableCrossMarketingSettingForTemplates", new { IdAppUserContext = idAppUserContext, IdTemplates = idTemplates.AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType) });
 		}
@@ -114,6 +114,54 @@ namespace Gabriels.CRM.DataAccessLayer.Templates
 		public async Task<IEnumerable<TemplatesTagsInfo>> GetTemplatesTagsAsync()
 		{
 			return await QueryAsync<TemplatesTagsInfo>("usp_CRM_GetTemplatesTags");
+		}
+
+		public async Task<Tuple<IEnumerable<EmailTemplateInfo>, int>> GetEmailTemplatesAsync(int idAppUserContext, int idEmailTemplateType, string searchTerm, bool? isShared, int? idEmailTemplateGroup, int recordsFrom, int recordsTo)
+		{
+			var result = await QueryMultipleAsync<dynamic, int>("usp_CRM_GetEmailTemplates", new
+			{
+				IdAppUserContext = idAppUserContext,
+				SearchTerm = searchTerm,
+				IsShared = isShared,
+				IdEmailTemplateGroup = idEmailTemplateGroup,
+				IdEmailTemplateType = idEmailTemplateType,
+				RecordsFrom = recordsFrom + 1,
+				RecordsTo = recordsTo
+			});
+
+			var templates = Slapper.AutoMapper.MapDynamic<EmailTemplateInfo>(result.Item1);
+			return new Tuple<IEnumerable<EmailTemplateInfo>, int>(templates, result.Item2.FirstOrDefault());
+		}
+
+		public async Task<IEnumerable<ThemeInfo>> GetThemesAsync(int idAppUserContext, string section)
+		{
+			return await QueryAsync<ThemeInfo>("usp_CRM_GetTemplateStudioTheme", new { IdAppUserContext = idAppUserContext, Section =section });
+		}
+
+		public async Task<Tuple<IEnumerable<EmailTemplateInfo>, int>> GetFavoriteTemplatesAsync(int idAppUserContext, string searchTerm, int recordsFrom, int recordsTo)
+		{
+			var result = await QueryMultipleAsync<dynamic, int>("usp_CRM_GetFavoriteTemplates", new
+			{
+				IdAppUserContext = idAppUserContext,
+				SearchTerm = searchTerm,
+				RecordsFrom = recordsFrom + 1,
+				RecordsTo = recordsTo
+			});
+
+			var templates = Slapper.AutoMapper.MapDynamic<EmailTemplateInfo>(result.Item1);
+			return new Tuple<IEnumerable<EmailTemplateInfo>, int>(templates, result.Item2.FirstOrDefault());
+		}
+
+		public async Task<int> SetFavoriteEmailTemplateAsync(int idAppUser, int idEmailTemplate, bool isFavorite)
+		{
+			return await ExecuteAsync("usp_CRM_SetFavoriteEmailTemplate", new { IdAppUser = idAppUser, IdEmailTemplate = idEmailTemplate, IsFavorite = isFavorite });
+
+		}
+
+		public async Task<EmailTemplateInfo> GetEmailTemplateByIdAsync(int idEmailTemplate, string authenticationToken)
+		{
+			return await QueryFirstOrDefaultAsync<EmailTemplateInfo>("usp_CRM_GetEmailTemplateById", new { IdEmailTemplate = idEmailTemplate, AuthenticationToken = authenticationToken });
+
 		}
 	}
 }

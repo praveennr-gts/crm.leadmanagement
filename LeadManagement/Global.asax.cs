@@ -1,17 +1,17 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.IdentityModel.Services;
-using System.Security.Cryptography;
-using System.Web;
-using Autofac;
+﻿using Autofac;
 using Autofac.Integration.Web;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.ModuleContainer;
+using LeadManagement;
 using log4net;
 using log4net.Config;
-using LeadManagement;
+using System;
+using System.Collections.Generic;
+using System.IdentityModel.Services;
+using System.Net;
+using System.Security.Cryptography;
+using System.Web;
 
 // ReSharper disable once CheckNamespace
 namespace Gabriels.CRM.LeadManagement
@@ -22,10 +22,13 @@ namespace Gabriels.CRM.LeadManagement
 		{
 			// set log4net variables
 			GlobalContext.Properties["CRM_LogPath"] = Server.MapPath("~");
-			XmlConfigurator.Configure();
+			XmlConfigurator.ConfigureAndWatch(new System.IO.FileInfo(Server.MapPath("~") + "log4net.config"));
 
 			// define connection string
 			DbHelperSQL.ConnectionString = BaseConfiguration.CRMConnectionString;
+
+			//
+			EndecaUtility.AccountHierarchyRoot = BaseConfiguration.AccountHierarchyRoot;
 
 			// set resource version
 			var version = LeadManagementHelper.GetEnvironmentVariable("ApplicationResourceVersion");
@@ -38,25 +41,32 @@ namespace Gabriels.CRM.LeadManagement
 			LeadManagementHelper.FileServiceUrl = HttpContext.Current.IsDebuggingEnabled ? "http://localhost:9411" : LeadManagementHelper.GetEnvironmentVariable("FileServiceUrl");
 			LeadManagementHelper.ChartingServiceUrl = LeadManagementHelper.GetEnvironmentVariable("ChartingServiceUrl");
 			LeadManagementHelper.EmailServiceUrl = LeadManagementHelper.GetEnvironmentVariable("EmailServiceUrl");
-			LeadManagementHelper.XcelerateConnectUrl = LeadManagementHelper.GetEnvironmentVariable("XcelerateConnectUrl");
 			LeadManagementHelper.AdminV4SSOUrl = LeadManagementHelper.GetEnvironmentVariable("AdminV4SSOUrl");
 			LeadManagementHelper.IsDebugEnabled = HttpContext.Current.IsDebuggingEnabled;
 
 			try
 			{
-				// get the google sync configuration
-				LeadManagementHelper.GoogleSyncConfiguration =
-					(GoogleSyncConfiguration)
-						LeadManagementHelper.Deserialize(LeadManagementHelper.GetEnvironmentVariable("GoogleSyncConfiguration"),
-							typeof(GoogleSyncConfiguration));
+				LeadManagementHelper.GoogleSyncConfiguration = (OAuthSyncConfiguration)LeadManagementHelper.Deserialize(LeadManagementHelper.GetEnvironmentVariable("GoogleSyncConfiguration"),	typeof(OAuthSyncConfiguration));
 			}
 			catch (Exception ex)
 			{
-				LeadManagementHelper.GoogleSyncConfiguration = null;
 				ExceptionLogger.LogException(new CRMException("GoogleSyncConfiguration Deserialization error", ex));
 			}
 
+			try
+			{
+				LeadManagementHelper.Office365SyncConfiguration = (OAuthSyncConfiguration)LeadManagementHelper.Deserialize(LeadManagementHelper.GetEnvironmentVariable("Office365SyncConfiguration"), typeof(OAuthSyncConfiguration));
+			}
+			catch (Exception ex)
+			{
+				ExceptionLogger.LogException(new CRMException("Office365SyncConfiguration Deserialization error", ex));
+			}
+
+
 			Container.Initialize(new List<Module> { new PresentationModule() });
+
+			//enable TLS support
+			ServicePointManager.SecurityProtocol = SecurityProtocolType.Ssl3 | SecurityProtocolType.Tls | SecurityProtocolType.Tls11 | SecurityProtocolType.Tls12;
 		}
 
 		void Application_End(object sender, EventArgs e)
@@ -69,7 +79,10 @@ namespace Gabriels.CRM.LeadManagement
 			// Code that runs when an unhandled error occurs
 			var error = Server.GetLastError();
 
-			if (error == null) return;
+			if (error == null)
+			{
+				return;
+			}
 
 			ExceptionLogger.LogException(new CRMException(error));
 
@@ -90,14 +103,11 @@ namespace Gabriels.CRM.LeadManagement
 		void Session_End(object sender, EventArgs e)
 		{
 			// Code that runs when a session ends. 
-			// Note: The Session_End event is raised only when the sessionstate mode
+			// Note: The Session_End event is raised only when the session state mode
 			// is set to InProc in the Web.config file. If session mode is set to StateServer 
 			// or SQLServer, the event is not raised.
 		}
 
-		public IContainerProvider ContainerProvider
-		{
-			get { return Container.ContainerProvider; }
-		}
+		public IContainerProvider ContainerProvider => Container.ContainerProvider;
 	}
 }

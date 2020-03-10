@@ -20,8 +20,12 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 			CreateMap<Channel, ChannelInfo>();
 			CreateMap<ClientCustomerType, ClientCustomerTypeInfo>();
 			CreateMap<PropertyDescriptionType, PropertyDescriptionTypeInfo>();
+			CreateMap<PropertyPurpose, PropertyPurposeInfo>();
 			CreateMap<ContactSecondaryOwnerConfiguration, ContactSecondaryOwnerConfigurationInfo>();
 			CreateMap<FollowUpLeadConfiguration, FollowUpLeadConfigurationInfo>();
+			CreateMap<WidgetConfiguration, WidgetConfigurationInfo>();
+			CreateMap<ValidatorConfiguration, ValidatorConfigurationInfo>();
+			CreateMap<DocusignConfiguration, DocuSignConfigurationInfo>();
 		}
 	}
 }

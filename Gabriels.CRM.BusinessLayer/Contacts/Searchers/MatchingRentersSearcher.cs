@@ -1,0 +1,66 @@
+﻿using System;
+using Gabriels.CRM.BusinessLayer.Base;
+using Gabriels.CRM.BusinessLayer.Entities.Contacts;
+using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
+using Gabriels.CRM.DataAccessLayerContracts.Account;
+using Gabriels.CRM.DataAccessLayerContracts.Contacts.Getters;
+using System.Collections.Generic;
+using System.Linq;
+using System.Linq.Expressions;
+using System.Threading.Tasks;
+
+namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
+{
+	public class MatchingRentersSearcher : BaseBL, IMatchingRentersSearcher
+	{
+
+		private readonly IMatchingRentersByAgentSearcher _matchingRentersByAgentSearcher;
+		private readonly IAccountDAL _accountDAL;
+		private readonly IContactsByContactIdsResultGetter _contactsByContactIdsResultGetter;
+
+		public MatchingRentersSearcher(IMatchingRentersByAgentSearcher matchingRentersByAgentSearcher,
+			IAccountDAL accountDAL,
+			IContactsByContactIdsResultGetter contactsByContactIdsResultGetter)
+		{
+
+			_matchingRentersByAgentSearcher = matchingRentersByAgentSearcher;
+			_accountDAL = accountDAL;
+			_contactsByContactIdsResultGetter = contactsByContactIdsResultGetter;			
+		}
+		public async Task<IEnumerable<Contact>> GetAsync(int idAppUser, int idContact)
+		{
+
+			var appUserAgent = await _accountDAL.GetApplicationUserInfoByIdAppUserAsync(idAppUser);
+
+			var results = await _contactsByContactIdsResultGetter.GetAsync(new List<int> { idContact }, new List<Expression<Func<ContactESInfo, object>>> { contact => contact.Id, contact => contact.Preference.Landlord });
+			
+			if(!results.ToList().Any())
+			{
+				return new List<Contact>();
+			}
+
+			var contactES = results.FirstOrDefault();
+
+			LandlordESInfo landlordESInfo = contactES?.Preference?.Landlord ?? new LandlordESInfo();
+
+			return await _matchingRentersByAgentSearcher.GetAsync(appUserAgent.AccountHierarchy, appUserAgent.IdRecord, landlordESInfo);		
+
+		}
+		public async Task<IEnumerable<Contact>> GetAsync(int idContact)
+		{
+			var results = await _contactsByContactIdsResultGetter.GetAsync(new List<int> { idContact }, new List<Expression<Func<ContactESInfo, object>>> { contact => contact.Id, contact => contact.Preference.Landlord, contact => contact.IdAccount, contact => contact.IdAccountGroup, contact => contact.IdAgent });
+
+			if (!results.ToList().Any())
+			{
+				return new List<Contact>();
+			}
+
+			var contactES = results.FirstOrDefault();
+
+			LandlordESInfo landlordESInfo = contactES?.Preference?.Landlord ?? new LandlordESInfo();
+
+			return await _matchingRentersByAgentSearcher.GetAsync(contactES.Account, contactES.IdAgent, landlordESInfo);
+		}
+		
+	}
+}

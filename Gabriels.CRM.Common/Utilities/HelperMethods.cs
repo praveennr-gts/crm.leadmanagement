@@ -23,5 +23,21 @@ namespace Gabriels.CRM.Common.Utilities
 
 			return intValueList;
 		}
+
+		public static List<StringValue> ConvertFromObjectToStringValueList(object obj)
+		{
+			var arrList = (ArrayList)obj;
+			List<StringValue> stringValueList;
+			try
+			{
+				stringValueList = arrList.Cast<string>().Select(value => new StringValue { Value = value }).ToList();
+			}
+			catch (Exception)
+			{
+				return null;
+			}
+
+			return stringValueList;
+		}
 	}
 }

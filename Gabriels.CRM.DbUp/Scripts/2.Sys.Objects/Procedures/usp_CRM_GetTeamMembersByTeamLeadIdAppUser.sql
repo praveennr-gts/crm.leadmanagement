@@ -22,9 +22,9 @@ BEGIN
 		SELECT DISTINCT IdAgent FROM TeamAgentAssociation ta
 		WHERE ta.IdTeam IN (SELECT t.IdTeam FROM Team t INNER JOIN TeamAgentAssociation ta ON t.IdTeam = ta.IdTeam
 							WHERE IdAgent = (SELECT IdRecord FROM AppUser WHERE IdAppUser = @idappuser) 
-							AND IsTeamLeader = 'Y')
+							AND IsTeamLeader = 'Y'
+							AND Active = 'Y')
 	)
-	--AND IdAppUser <> @IdAppUser
 END
 GO
 

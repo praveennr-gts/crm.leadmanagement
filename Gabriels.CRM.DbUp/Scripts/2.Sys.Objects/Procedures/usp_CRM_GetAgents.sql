@@ -20,6 +20,7 @@ BEGIN
 		,@WebsiteUrl VARCHAR(500)
 		,@IsPrimaryAccount BIT = 0
 		,@AccessBrokerAgents BIT = 0
+		,@AccountHierarchy NVARCHAR(200)
 
 	IF EXISTS (
 			SELECT TOP 1 1
@@ -58,8 +59,9 @@ BEGIN
 				)
 	END
 
-	SELECT @IdWebsite = IdWebsite
+	SELECT @IdWebsite = ClientIdWebSite
 		,@WebsiteUrl = ISNULL(WebsiteUrl, '')
+		,@AccountHierarchy = AccountHierarchy
 	FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = CASE 
@@ -226,6 +228,7 @@ BEGIN
 				AND b.Active = 'Y'
 			LEFT JOIN dbo.AppUser_ProfileInfo API WITH (NOLOCK) ON b.IdAppUser = API.IdAppUser
 			LEFT JOIN [dbo].AgentDesignation AD WITH (NOLOCK) ON a.IdAgent = AD.IdAgent
+			LEFT JOIN dbo.AppUser_Contexts AC WITH (NOLOCK) ON b.IdAppUser=Ac.IdAppUser
 			WHERE a.IdWebsite = @IdWebsite
 				AND
 				--AND (a.IdAgent = ISNULL(@IdAgent, a.IdAgent)
@@ -244,12 +247,8 @@ BEGIN
 					OR @AccessBrokerAgents = 1
 					)
 				AND (
-					b.RecordType NOT IN (
-						5
-						,6
-						,7
-						)
-					OR b.RecordType IS NULL
+					AC.Name NOT IN ('City Realty Consultant','Clearing Center Consultant')
+					OR AC.IdAppUserContext IS NULL
 					)
 				AND (
 					(@IncludeAgentsWithoutUserAccounts = 1)
@@ -400,10 +399,11 @@ BEGIN
 				AND a.IdAccount = b.IdAccount
 				AND a.IdAccountGroup = b.IdAccountGroup
 				AND b.Active = 'Y'
+			LEFT JOIN dbo.AppUser_Contexts AC WITH (NOLOCK) ON b.IdAppUser=Ac.IdAppUser
 			WHERE (
 					a.IdAccount = @IdAccount
 					OR @IdAccount = 0
-					OR @IsPrimaryAccount = 0
+					OR d.AccountHierarchy LIKE @AccountHierarchy+'%'
 					)
 				AND a.IdAccountGroup = @IdAccountGroup
 				AND (
@@ -422,12 +422,8 @@ BEGIN
 					)
 				AND a.IdWebsite = @IdWebsite
 				AND (
-					b.RecordType NOT IN (
-						5
-						,6
-						,7
-						)
-					OR b.RecordType IS NULL
+					AC.Name NOT IN ('City Realty Consultant','Clearing Center Consultant')
+					OR AC.IdAppUserContext IS NULL
 					)
 				AND (
 					(@IncludeAgentsWithoutUserAccounts = 1)
@@ -470,6 +466,7 @@ BEGIN
 			ORDER BY FirstName
 	END
 END
+
 GO
 
 GRANT EXEC

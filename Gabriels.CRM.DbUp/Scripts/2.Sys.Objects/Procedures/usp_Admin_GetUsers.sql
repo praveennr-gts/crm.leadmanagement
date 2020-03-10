@@ -8,80 +8,137 @@ IF OBJECT_ID('usp_Admin_GetUsers') IS NOT NULL
 	DROP PROCEDURE usp_Admin_GetUsers
 GO
 
-CREATE PROCEDURE [dbo].[usp_Admin_GetUsers] @IdAccountGroup INT
-	,@IdAccount INT
+CREATE PROCEDURE [dbo].[usp_Admin_GetUsers] @IdAppUserContext INT
 AS
 BEGIN
 	DECLARE @IdWebsite INT
+		,@IdAccount INT
+		,@IdAccountGroup INT
+		,@IsPrimaryAccount BIT = 0
+		,@IsManager BIT = 0
+		,@ViewNonTeamUsers BIT = 1
+		,@AccountHierarchy NVARCHAR(200)
+	DECLARE @LoginRoles TABLE (IdPermission INT)
 
-	--------------------------------------------------------------------------------------
-	-- Get Primary Account & Website
-	--------------------------------------------------------------------------------------
-	SET @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
+	IF (dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'has-clearing-center-manager-behavior') = 1)
+	BEGIN
+		SET @IsManager = 1
 
-	SELECT @IdWebsite = IdWebsite
-	FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
-	WHERE IdAccountGroup = @IdAccountGroup
-		AND IdAccount = @IdAccount
+		INSERT INTO @LoginRoles (IdPermission)
+		SELECT IdPermission
+		FROM [Permissions]
+		WHERE [Key] IN (
+				'has-clearing-center-manager-behavior'
+				,'has-clearing-center-consultant-behavior'
+				,'has-city-realty-manager-behavior'
+				,'has-city-realty-consultant-behavior'
+				)
+	END
+	ELSE IF (dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'has-city-realty-manager-behavior') = 1)
+	BEGIN
+		SET @IsManager = 1
 
-	SELECT IdAppUser
-		,Email
-		,FirstName
-		,LastName
-		,IdRecord
-		,RecordType
-		,ReplyToEmail
-		,Active
-		,LeadRoutingEnabled
-		,(
-			SELECT TOP 1 Name
-			FROM AppUser_Contexts auc
-			WHERE auc.IdAppUser = au.IdAppUser
-				AND ISNULL(IsDefault, 0) = 1
-			) AS ContextName
-	FROM dbo.AppUser au WITH (NOLOCK)
-	WHERE IdAccountGroup = @IdAccountGroup
+		INSERT INTO @LoginRoles (IdPermission)
+		SELECT IdPermission
+		FROM [Permissions]
+		WHERE [Key] IN (
+				'has-city-realty-manager-behavior'
+				,'has-city-realty-consultant-behavior'
+				)
+	END
+
+	SELECT @ViewNonTeamUsers = dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'view-non-team-users')
+
+	SELECT @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](AUC.IdAccountGroup, AUC.IdAccount)
+		,@IdAccountGroup = AUC.IdAccountGroup
+		,@IdWebsite = CP.ClientIdWebsite
+		,@AccountHierarchy = CP.AccountHierarchy
+	FROM AppUser_Contexts AUC WITH (NOLOCK)
+	INNER JOIN Cache_ParentAccounts CP WITH (NOLOCK) ON AUC.IdAccount = CP.IdAccount
+		AND AUC.IdAccountGroup = CP.IdAccountGroup
+	WHERE AUC.IdAppUserContext = @IdAppUserContext
+
+	IF EXISTS (
+			SELECT TOP 1 1
+			FROM Configuration_WebsitePrimaryAccount
+			WHERE IdWebsite = @IdWebsite
+			)
+	BEGIN
+		SET @IsPrimaryAccount = 1
+	END
+
+	SELECT DISTINCT AU.IdAppUser
+		,AU.Email
+		,AU.FirstName
+		,AU.LastName
+		,AU.IdRecord
+		,AU.RecordType
+		,AU.ReplyToEmail
+		,AU.Active
+		,AU.LeadRoutingEnabled
+		,AUC.[Name] AS ContextName
+		,CP.IdWebsite
+	FROM dbo.AppUser AU WITH (NOLOCK)
+	INNER JOIN AppUser_Contexts AUC WITH (NOLOCK) ON AUC.IdAppUser = AU.IdAppUser
+	INNER JOIN Cache_ParentAccounts CP WITH (NOLOCK) ON AUC.IdAccount = CP.IdAccount
+		AND AUC.IdAccountGroup = CP.IdAccountGroup
+	LEFT JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON ACR.IdAppUserContext = AUC.IdAppUserContext
+		AND @IsManager = 1
+	LEFT JOIN RolePermissions RP WITH (NOLOCK) ON ACR.IdRole = RP.IdRole
+		AND @IsManager = 1
+	LEFT JOIN @LoginRoles L ON L.IdPermission = RP.IdPermission
+		AND @IsManager = 1
+	WHERE AU.Active = 'Y'
 		AND (
-			(
-				[dbo].[udf_CRM_GetPrimaryAccount](IdAccountGroup, IdAccount) = @IdAccount
-				OR @IdAccount = 0
-				)
-			AND Active = 'Y'
-			OR (
-				@IdAccount = 83246
-				AND [dbo].[udf_CRM_GetPrimaryAccount](IdAccountGroup, IdAccount) IN (
-					517
-					,3001
-					,689
+			(CP.IdWebsite = @IdWebsite OR CP.ClientIdWebsite = @IdWebsite)
+			AND (
+				(
+					@IsPrimaryAccount = 1
+					AND @ViewNonTeamUsers = 1
 					)
+				OR @IdAccount = 0
+				OR [dbo].[udf_CRM_GetPrimaryAccount](AUC.IdAccountGroup, AUC.IdAccount) = @IdAccount
+				OR AU.AccountHierarchy LIKE @AccountHierarchy + '%'
 				)
+			)
+		AND (
+			@IsManager = 0
+			OR L.IdPermission IS NOT NULL
 			)
 	---To return Not Registered users
 	
-	UNION
+	UNION ALL
 	
 	SELECT 0
-		,LOWER(b.AgentEmail)
-		,b.AgentNameFirst
-		,b.AgentNameLast
-		,b.IdAgent
+		,LOWER(CA.AgentEmail)
+		,CA.AgentNameFirst
+		,CA.AgentNameLast
+		,CA.IdAgent
 		,2
 		,''
 		,'N'
 		,'N'
 		,''
-	FROM dbo.appuser a WITH (NOLOCK)
-	RIGHT JOIN dbo.Cache_Agent b WITH (NOLOCK) ON a.IdRecord = b.Idagent
-		AND a.IdAccountGroup = @IdAccountGroup
-	WHERE b.IdAccountGroup = @IdAccountGroup
+		,CA.IdWebsite
+	FROM dbo.AppUser AU WITH (NOLOCK)
+	RIGHT JOIN dbo.Cache_Agent CA WITH (NOLOCK) ON AU.IdRecord = CA.Idagent
+		AND AU.IdAccountGroup = CA.IdAccountGroup
+	WHERE AU.IdRecord IS NULL
 		AND (
-			[dbo].[udf_CRM_GetPrimaryAccount](b.IdAccountGroup, b.IdAccount) = @IdAccount
-			OR @IdAccount = 0
-			OR @IdAccount = 83246
+			CA.IdWebsite = @IdWebsite
+			AND (
+				(
+					@IsPrimaryAccount = 1
+					AND @ViewNonTeamUsers = 1
+					)
+				OR @IdAccount = 0
+				OR CA.IdAccount = @IdAccount
+				OR CA.AccountHierarchy LIKE @AccountHierarchy + '%'
+				)
 			)
-		AND b.IdWebsite = @IdWebsite
-		AND a.IdRecord IS NULL
+		AND @IsManager = 0
 END
+
 GO
 
 GRANT EXEC

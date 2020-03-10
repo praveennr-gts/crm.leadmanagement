@@ -11,7 +11,6 @@ namespace Gabriels.CRM.LeadManagement
     public static class MessageCenterController
     {
         #region Push Messages 
-        [RequiresAuthentication]
         public static bool PushLeadSMSMessageQueue(
                                         int IdLead,
                                         string Body,
@@ -51,7 +50,6 @@ namespace Gabriels.CRM.LeadManagement
             return false;
 
         }
-        [RequiresAuthentication]
         public static bool PushMessageQueue(
                                         string IdAgents,
                                         string Body,
@@ -82,7 +80,6 @@ namespace Gabriels.CRM.LeadManagement
 
         }
         #endregion
-        [RequiresAuthentication]
         public static List<MessageQueueItem> GetAllMessageQueueItem( int FilterMonthLimit = 2)
         {
             var currentUser = AuthenticationManager.CurrentUser;

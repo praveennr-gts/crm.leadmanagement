@@ -1,5 +1,6 @@
 SET ANSI_NULLS ON
 GO
+
 SET QUOTED_IDENTIFIER ON
 GO
 
@@ -73,8 +74,8 @@ BEGIN
 		IF @IdAccountGroup = 10
 			SELECT @NumberofSalesInquiries = Count(*)
 			FROM LeadRecordAssociation a WITH (NOLOCK)
-			INNER JOIN [10.80.0.161].RE_SIR.dbo.Endeca_ListingsByIdWebsite b WITH (NOLOCK) ON a.IdRecord = b.Idlisting_Web
-			INNER JOIN [10.80.0.161].RE_SIR.dbo.Endeca_Listings c WITH (NOLOCK) ON b.IdListing = c.IdListing
+			INNER JOIN [$SIREndecaServer$].$SIREndecaDBName$.dbo.Endeca_ListingsByIdWebsite b WITH (NOLOCK) ON a.IdRecord = b.Idlisting_Web
+			INNER JOIN [$SIREndecaServer$].$SIREndecaDBName$.dbo.Endeca_Listings c WITH (NOLOCK) ON b.IdListing = c.IdListing
 			WHERE b.IdWebsite = @IdWebsite
 				AND IdLead = @IdLead
 				AND ISNULL(ReferrerUrl, '') <> ''
@@ -82,8 +83,8 @@ BEGIN
 		ELSE IF @IdAccountGroup = 170
 			SELECT @NumberofSalesInquiries = Count(*)
 			FROM LeadRecordAssociation a WITH (NOLOCK)
-			INNER JOIN [10.80.0.126].RE_CIRE.dbo.Endeca_ListingsByIdWebsite b WITH (NOLOCK) ON a.IdRecord = b.Idlisting_Web
-			INNER JOIN [10.80.0.126].RE_CIRE.dbo.Endeca_Listings c WITH (NOLOCK) ON b.IdListing = c.IdListing
+			INNER JOIN [$CIREEndecaServer$].$CIREEndecaDBName$.dbo.Endeca_ListingsByIdWebsite b WITH (NOLOCK) ON a.IdRecord = b.Idlisting_Web
+			INNER JOIN [$CIREEndecaServer$].$CIREEndecaDBName$.dbo.Endeca_Listings c WITH (NOLOCK) ON b.IdListing = c.IdListing
 			WHERE b.IdWebsite = @IdWebsite
 				AND IdLead = @IdLead
 				AND ISNULL(ReferrerUrl, '') <> ''
@@ -91,8 +92,8 @@ BEGIN
 		ELSE IF @IdAccountGroup = 526
 			SELECT @NumberofSalesInquiries = Count(*)
 			FROM LeadRecordAssociation a WITH (NOLOCK)
-			INNER JOIN [10.80.0.166].RE_Independent_Brokers_G2.dbo.Endeca_ListingsByIdWebsite b WITH (NOLOCK) ON a.IdRecord = b.Idlisting_Web
-			INNER JOIN [10.80.0.166].RE_Independent_Brokers_G2.dbo.Endeca_Listings c WITH (NOLOCK) ON b.IdListing = c.IdListing
+			INNER JOIN [$DEEndecaServer$].[$DEEndecaDBName$].dbo.Endeca_ListingsByIdWebsite b WITH (NOLOCK) ON a.IdRecord = b.Idlisting_Web
+			INNER JOIN [$DEEndecaServer$].[$DEEndecaDBName$].dbo.Endeca_Listings c WITH (NOLOCK) ON b.IdListing = c.IdListing
 			WHERE b.IdWebsite = @IdWebsite
 				AND IdLead = @IdLead
 				AND ISNULL(ReferrerUrl, '') <> ''
@@ -100,8 +101,8 @@ BEGIN
 		ELSE IF @IdAccountGroup = 279
 			SELECT @NumberofSalesInquiries = Count(*)
 			FROM LeadRecordAssociation a WITH (NOLOCK)
-			INNER JOIN [10.80.0.127].RE_SIR_IndAffiliates_G1.dbo.Endeca_ListingsByIdWebsite b WITH (NOLOCK) ON a.IdRecord = b.Idlisting_Web
-			INNER JOIN [10.80.0.127].RE_SIR_IndAffiliates_G1.dbo.Endeca_Listings c WITH (NOLOCK) ON b.IdListing = c.IdListing
+			INNER JOIN [$TTREndecaServer$].$TTREndecaDBName$.dbo.Endeca_ListingsByIdWebsite b WITH (NOLOCK) ON a.IdRecord = b.Idlisting_Web
+			INNER JOIN [$TTREndecaServer$].$TTREndecaDBName$.dbo.Endeca_Listings c WITH (NOLOCK) ON b.IdListing = c.IdListing
 			WHERE b.IdWebsite = @IdWebsite
 				AND IdLead = @IdLead
 				AND ISNULL(ReferrerUrl, '') <> ''
@@ -109,8 +110,8 @@ BEGIN
 		ELSE
 			SELECT @NumberofSalesInquiries = Count(*)
 			FROM LeadRecordAssociation a WITH (NOLOCK)
-			INNER JOIN [10.80.0.126].RE_Independent_Brokers.dbo.Endeca_ListingsByIdWebsite b WITH (NOLOCK) ON a.IdRecord = b.Idlisting_Web
-			INNER JOIN [10.80.0.126].RE_Independent_Brokers.dbo.Endeca_Listings c WITH (NOLOCK) ON b.IdListing = c.IdListing
+			INNER JOIN [$IBEndecaServer$].$IBEndecaDBName$.dbo.Endeca_ListingsByIdWebsite b WITH (NOLOCK) ON a.IdRecord = b.Idlisting_Web
+			INNER JOIN [$IBEndecaServer$].$IBEndecaDBName$.dbo.Endeca_Listings c WITH (NOLOCK) ON b.IdListing = c.IdListing
 			WHERE b.IdWebsite = @IdWebsite
 				AND IdLead = @IdLead
 				AND ISNULL(ReferrerUrl, '') <> ''
@@ -121,8 +122,8 @@ BEGIN
 			FROM (
 				SELECT ISNULL(Channel, '') AS Channel
 				FROM dbo.vw_Personalization_Saved_Searches_Listings a WITH (NOLOCK)
-				INNER JOIN [10.80.0.161].RE_SIR.dbo.Endeca_ListingsByIdWebsite b WITH (NOLOCK) ON a.CallString = b.Idlisting_Web
-				INNER JOIN [10.80.0.161].RE_SIR.dbo.Endeca_Listings c WITH (NOLOCK) ON b.IdListing = c.IdListing
+				INNER JOIN [$SIREndecaServer$].$SIREndecaDBName$.dbo.Endeca_ListingsByIdWebsite b WITH (NOLOCK) ON a.CallString = b.Idlisting_Web
+				INNER JOIN [$SIREndecaServer$].$SIREndecaDBName$.dbo.Endeca_Listings c WITH (NOLOCK) ON b.IdListing = c.IdListing
 				WHERE b.IdWebsite = @IdWebsite
 					AND IdUser = @IdUser
 					AND @IdUser <> 0
@@ -135,8 +136,8 @@ BEGIN
 				
 				SELECT 'sales' AS Channel
 				FROM dbo.Cache_MyPortfolio_ListingImpression a WITH (NOLOCK)
-				INNER JOIN [10.80.0.161].RE_SIR.dbo.Endeca_ListingsByIdWebsite b WITH (NOLOCK) ON CAST(@IdWebsite AS VARCHAR) + '-l-' + a.IdListing = b.Idlisting_Web
-				INNER JOIN [10.80.0.161].RE_SIR.dbo.Endeca_Listings c WITH (NOLOCK) ON b.IdListing = c.IdListing
+				INNER JOIN [$SIREndecaServer$].$SIREndecaDBName$.dbo.Endeca_ListingsByIdWebsite b WITH (NOLOCK) ON CAST(@IdWebsite AS VARCHAR) + '-l-' + a.IdListing = b.Idlisting_Web
+				INNER JOIN [$SIREndecaServer$].$SIREndecaDBName$.dbo.Endeca_Listings c WITH (NOLOCK) ON b.IdListing = c.IdListing
 				WHERE b.IdWebsite = @IdWebsite
 					AND IdUser = @IdUser
 					AND @IdUser <> 0
@@ -147,8 +148,8 @@ BEGIN
 			FROM (
 				SELECT ISNULL(Channel, '') AS Channel
 				FROM dbo.vw_Personalization_Saved_Searches_Listings a WITH (NOLOCK)
-				INNER JOIN [10.80.0.126].RE_CIRE.dbo.Endeca_ListingsByIdWebsite b WITH (NOLOCK) ON a.CallString = b.Idlisting_Web
-				INNER JOIN [10.80.0.126].RE_CIRE.dbo.Endeca_Listings c WITH (NOLOCK) ON b.IdListing = c.IdListing
+				INNER JOIN [$CIREEndecaServer$].$CIREEndecaDBName$.dbo.Endeca_ListingsByIdWebsite b WITH (NOLOCK) ON a.CallString = b.Idlisting_Web
+				INNER JOIN [$CIREEndecaServer$].$CIREEndecaDBName$.dbo.Endeca_Listings c WITH (NOLOCK) ON b.IdListing = c.IdListing
 				WHERE b.IdWebsite = @IdWebsite
 					AND IdUser = @IdUser
 					AND @IdUser <> 0
@@ -161,8 +162,8 @@ BEGIN
 				
 				SELECT 'sales' AS Channel
 				FROM dbo.Cache_MyPortfolio_ListingImpression a WITH (NOLOCK)
-				INNER JOIN [10.80.0.126].RE_CIRE.dbo.Endeca_ListingsByIdWebsite b WITH (NOLOCK) ON CAST(@IdWebsite AS VARCHAR) + '-l-' + a.IdListing = b.Idlisting_Web
-				INNER JOIN [10.80.0.126].RE_CIRE.dbo.Endeca_Listings c WITH (NOLOCK) ON b.IdListing = c.IdListing
+				INNER JOIN [$CIREEndecaServer$].$CIREEndecaDBName$.dbo.Endeca_ListingsByIdWebsite b WITH (NOLOCK) ON CAST(@IdWebsite AS VARCHAR) + '-l-' + a.IdListing = b.Idlisting_Web
+				INNER JOIN [$CIREEndecaServer$].$CIREEndecaDBName$.dbo.Endeca_Listings c WITH (NOLOCK) ON b.IdListing = c.IdListing
 				WHERE b.IdWebsite = @IdWebsite
 					AND IdUser = @IdUser
 					AND @IdUser <> 0
@@ -173,8 +174,8 @@ BEGIN
 			FROM (
 				SELECT ISNULL(Channel, '') AS Channel
 				FROM dbo.vw_Personalization_Saved_Searches_Listings a WITH (NOLOCK)
-				INNER JOIN [10.80.0.166].RE_Independent_Brokers_G2.dbo.Endeca_ListingsByIdWebsite b WITH (NOLOCK) ON a.CallString = b.Idlisting_Web
-				INNER JOIN [10.80.0.166].RE_Independent_Brokers_G2.dbo.Endeca_Listings c WITH (NOLOCK) ON b.IdListing = c.IdListing
+				INNER JOIN [$DEEndecaServer$].[$DEEndecaDBName$].dbo.Endeca_ListingsByIdWebsite b WITH (NOLOCK) ON a.CallString = b.Idlisting_Web
+				INNER JOIN [$DEEndecaServer$].[$DEEndecaDBName$].dbo.Endeca_Listings c WITH (NOLOCK) ON b.IdListing = c.IdListing
 				WHERE b.IdWebsite = @IdWebsite
 					AND IdUser = @IdUser
 					AND @IdUser <> 0
@@ -187,8 +188,8 @@ BEGIN
 				
 				SELECT 'sales' AS Channel
 				FROM dbo.Cache_MyPortfolio_ListingImpression a WITH (NOLOCK)
-				INNER JOIN [10.80.0.166].RE_Independent_Brokers_G2.dbo.Endeca_ListingsByIdWebsite b WITH (NOLOCK) ON CAST(@IdWebsite AS VARCHAR) + '-l-' + a.IdListing = b.Idlisting_Web
-				INNER JOIN [10.80.0.166].RE_Independent_Brokers_G2.dbo.Endeca_Listings c WITH (NOLOCK) ON b.IdListing = c.IdListing
+				INNER JOIN [$DEEndecaServer$].[$DEEndecaDBName$].dbo.Endeca_ListingsByIdWebsite b WITH (NOLOCK) ON CAST(@IdWebsite AS VARCHAR) + '-l-' + a.IdListing = b.Idlisting_Web
+				INNER JOIN [$DEEndecaServer$].[$DEEndecaDBName$].dbo.Endeca_Listings c WITH (NOLOCK) ON b.IdListing = c.IdListing
 				WHERE b.IdWebsite = @IdWebsite
 					AND IdUser = @IdUser
 					AND @IdUser <> 0
@@ -199,8 +200,8 @@ BEGIN
 			FROM (
 				SELECT ISNULL(Channel, '') AS Channel
 				FROM dbo.vw_Personalization_Saved_Searches_Listings a WITH (NOLOCK)
-				INNER JOIN [10.80.0.127].RE_SIR_IndAffiliates_G1.dbo.Endeca_ListingsByIdWebsite b WITH (NOLOCK) ON a.CallString = b.Idlisting_Web
-				INNER JOIN [10.80.0.127].RE_SIR_IndAffiliates_G1.dbo.Endeca_Listings c WITH (NOLOCK) ON b.IdListing = c.IdListing
+				INNER JOIN [$TTREndecaServer$].$TTREndecaDBName$.dbo.Endeca_ListingsByIdWebsite b WITH (NOLOCK) ON a.CallString = b.Idlisting_Web
+				INNER JOIN [$TTREndecaServer$].$TTREndecaDBName$.dbo.Endeca_Listings c WITH (NOLOCK) ON b.IdListing = c.IdListing
 				WHERE b.IdWebsite = @IdWebsite
 					AND IdUser = @IdUser
 					AND @IdUser <> 0
@@ -213,8 +214,39 @@ BEGIN
 				
 				SELECT 'sales' AS Channel
 				FROM dbo.Cache_MyPortfolio_ListingImpression a WITH (NOLOCK)
-				INNER JOIN [10.80.0.127].RE_SIR_IndAffiliates_G1.dbo.Endeca_ListingsByIdWebsite b WITH (NOLOCK) ON CAST(@IdWebsite AS VARCHAR) + '-l-' + a.IdListing = b.Idlisting_Web
-				INNER JOIN [10.80.0.127].RE_SIR_IndAffiliates_G1.dbo.Endeca_Listings c WITH (NOLOCK) ON b.IdListing = c.IdListing
+				INNER JOIN [$TTREndecaServer$].$TTREndecaDBName$.dbo.Endeca_ListingsByIdWebsite b WITH (NOLOCK) ON CAST(@IdWebsite AS VARCHAR) + '-l-' + a.IdListing = b.Idlisting_Web
+				INNER JOIN [$TTREndecaServer$].$TTREndecaDBName$.dbo.Endeca_Listings c WITH (NOLOCK) ON b.IdListing = c.IdListing
+				WHERE b.IdWebsite = @IdWebsite
+					AND IdUser = @IdUser
+					AND @IdUser <> 0
+					AND c.AddrStateAbbr = @Region
+				) a
+		ELSE IF @IdAccountGroup IN (
+			524
+			,584
+			,605
+			,536
+			)
+			SELECT @NumberofSavedListings = COUNT(*)
+			FROM (
+				SELECT ISNULL(Channel, '') AS Channel
+				FROM dbo.vw_Personalization_Saved_Searches_Listings a WITH (NOLOCK)
+				INNER JOIN [$IBG3EndecaServer$].$IBG3EndecaDBName$.dbo.Endeca_ListingsByIdWebsite b WITH (NOLOCK) ON a.CallString = b.Idlisting_Web
+				INNER JOIN [$IBG3EndecaServer$].$IBG3EndecaDBName$.dbo.Endeca_Listings c WITH (NOLOCK) ON b.IdListing = c.IdListing
+				WHERE b.IdWebsite = @IdWebsite
+					AND IdUser = @IdUser
+					AND @IdUser <> 0
+					AND a.IdWebsite = ISNULL(@IdWebsite, a.IdWebsite)
+					AND MarkToDelete = 0
+					AND EntryType = 'Listing'
+					AND c.AddrStateAbbr = @Region
+				
+				UNION
+				
+				SELECT 'sales' AS Channel
+				FROM dbo.Cache_MyPortfolio_ListingImpression a WITH (NOLOCK)
+				INNER JOIN [$IBG3EndecaServer$].$IBG3EndecaDBName$.dbo.Endeca_ListingsByIdWebsite b WITH (NOLOCK) ON CAST(@IdWebsite AS VARCHAR) + '-l-' + a.IdListing = b.Idlisting_Web
+				INNER JOIN [$IBG3EndecaServer$].$IBG3EndecaDBName$.dbo.Endeca_Listings c WITH (NOLOCK) ON b.IdListing = c.IdListing
 				WHERE b.IdWebsite = @IdWebsite
 					AND IdUser = @IdUser
 					AND @IdUser <> 0
@@ -225,8 +257,8 @@ BEGIN
 			FROM (
 				SELECT ISNULL(Channel, '') AS Channel
 				FROM dbo.vw_Personalization_Saved_Searches_Listings a WITH (NOLOCK)
-				INNER JOIN [10.80.0.126].RE_Independent_Brokers.dbo.Endeca_ListingsByIdWebsite b WITH (NOLOCK) ON a.CallString = b.Idlisting_Web
-				INNER JOIN [10.80.0.126].RE_Independent_Brokers.dbo.Endeca_Listings c WITH (NOLOCK) ON b.IdListing = c.IdListing
+				INNER JOIN [$IBEndecaServer$].$IBEndecaDBName$.dbo.Endeca_ListingsByIdWebsite b WITH (NOLOCK) ON a.CallString = b.Idlisting_Web
+				INNER JOIN [$IBEndecaServer$].$IBEndecaDBName$.dbo.Endeca_Listings c WITH (NOLOCK) ON b.IdListing = c.IdListing
 				WHERE b.IdWebsite = @IdWebsite
 					AND IdUser = @IdUser
 					AND @IdUser <> 0
@@ -239,8 +271,8 @@ BEGIN
 				
 				SELECT 'sales' AS Channel
 				FROM dbo.Cache_MyPortfolio_ListingImpression a WITH (NOLOCK)
-				INNER JOIN [10.80.0.126].RE_Independent_Brokers.dbo.Endeca_ListingsByIdWebsite b WITH (NOLOCK) ON CAST(@IdWebsite AS VARCHAR) + '-l-' + a.IdListing = b.Idlisting_Web
-				INNER JOIN [10.80.0.126].RE_Independent_Brokers.dbo.Endeca_Listings c WITH (NOLOCK) ON b.IdListing = c.IdListing
+				INNER JOIN [$IBEndecaServer$].$IBEndecaDBName$.dbo.Endeca_ListingsByIdWebsite b WITH (NOLOCK) ON CAST(@IdWebsite AS VARCHAR) + '-l-' + a.IdListing = b.Idlisting_Web
+				INNER JOIN [$IBEndecaServer$].$IBEndecaDBName$.dbo.Endeca_Listings c WITH (NOLOCK) ON b.IdListing = c.IdListing
 				WHERE b.IdWebsite = @IdWebsite
 					AND IdUser = @IdUser
 					AND @IdUser <> 0
@@ -310,4 +342,3 @@ BEGIN
 	RETURN @Rank
 END
 GO
-

@@ -14,7 +14,8 @@ BEGIN
 	SELECT a.IdContact
 		,b.IdLead
 		,IdContactFamilyMember
-		,Name
+		,FirstName
+		,LastName
 		,IdContactRelationshipType
 		,Birthday
 		,Notes
@@ -25,10 +26,11 @@ BEGIN
 				WHERE CT.IdContact = a.IdContactConverted
 				FOR XML PATH('')
 				), 1, 1, '') AS ContactTypes
+		,Email
 	FROM ContactFamilyMembers a
 	LEFT JOIN Lead b ON a.IdContact = b.IdContact
 	WHERE a.Idcontact = @IdContact
-	ORDER BY Name
+	ORDER BY ISNULL(FirstName, '') + ' ' + ISNULL(LastName, '')
 END
 GO
 

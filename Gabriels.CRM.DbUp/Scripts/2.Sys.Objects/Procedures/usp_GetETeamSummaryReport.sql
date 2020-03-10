@@ -12,16 +12,18 @@ CREATE PROCEDURE [dbo].[usp_GetETeamSummaryReport] @IdAccountGroup INT
 	,@IdAccount INT
 	,@IdUser INT = 0
 	,@IdOffice VARCHAR(20) = NULL
-	,@IdAgent VARCHAR(50) = NULL
-	,@IdLeadType INT = NULL
+	,@IdAgent NVARCharTVP ReadOnly
+	,@IdLeadType IntTVP ReadOnly
 	,@IdAppUserETeamMember INT = NULL
-	,@IdContactType INT = NULL
+	,@IdContactType IntTVP ReadOnly
 	,@IdPropertyType INT = NULL
 	,@Country VARCHAR(100) = NULL
-	,@HasDeals BIT = 0
-	,@IdLeadStatus INT = NULL
+	,@HasDeals INT = - 1
+	,@IdContactStatus IntTVP ReadOnly
 	,@StartDate DATETIME = NULL
 	,@EndDate DATETIME = NULL
+	,@IdAppUserCityRealtyMember INT = NULL
+	,@IdDealStatus INT = NULL
 AS
 BEGIN
 	IF (
@@ -36,6 +38,28 @@ BEGIN
 
 	DECLARE @IdAccountGroup1 INT = NULL
 		,@IdAccount1 INT = NULL
+		,@IdWebsite_Status INT = 0
+		,@IdAgentUserCityRealtyMember VARCHAR(30) = NULL
+
+	SELECT @IdWebsite_Status = IdWebsite
+	FROM Cache_ParentAccounts WITH (NOLOCK)
+	WHERE IdAccountGroup = @IdAccountGroup
+		AND IdAccount = @IdAccount
+
+	SELECT @IdAgentUserCityRealtyMember = CASE 
+			WHEN RecordType = 2
+				THEN IdRecord
+			ELSE NULL
+			END
+	FROM AppUser
+	WHERE IdAppUser = @IdAppUserCityRealtyMember
+
+	IF NOT EXISTS (
+			SELECT TOP 1 1
+			FROM dbo.Configuration_ContactStatus WITH (NOLOCK)
+			WHERE IdWebsite = @IdWebsite_Status
+			)
+		SET @IdWebsite_Status = 0
 
 	CREATE TABLE #AccountValues (
 		IdNo INT IDENTITY(1, 1)
@@ -56,15 +80,16 @@ BEGIN
 
 	SELECT DISTINCT a.Idcontact
 		,b.IdLead
-		,a.NAME
-		,b.Referral AS 'Referral Value'
+		,ISNULL(a.FirstName,'')+' '+ISNULL(a.LastName,'') AS Name
+		,ISNULL(b.Referral, de.ReferralRate) AS 'Referral Value'
 		,f.NAME AS 'ContactType'
 	INTO #TotalReferrals
 	FROM Contact a WITH (NOLOCK)
 	INNER JOIN Lead b WITH (NOLOCK) ON a.IdContact = b.IdContact
 	INNER JOIN ContactTypes e WITH (NOLOCK) ON a.IdContact = e.IdContact
 	INNER JOIN Contact_ContactTypes f WITH (NOLOCK) ON e.IdContactType = f.IdContactType
-	INNER JOIN dbo.LeadStatus ls WITH (NOLOCK) ON b.IdLeadStatus = ls.IdLeadStatus
+	INNER JOIN dbo.Configuration_ContactStatus ls WITH (NOLOCK) ON a.IdContactStatus = ls.IdContactStatus
+		AND ls.IdWebsite = @IdWebsite_Status
 	INNER JOIN dbo.LeadType lt WITH (NOLOCK) ON b.IdLeadType = lt.IdLeadType
 	LEFT JOIN dbo.Cache_Agent caa WITH (NOLOCK) ON a.IdAgent = caa.IdAgent
 	LEFT JOIN dbo.Cache_ParentAccounts cpa WITH (NOLOCK) ON caa.IdAccountGroup = cpa.IdAccountGroup
@@ -82,20 +107,61 @@ BEGIN
 		FROM dbo.ContactAddresses WITH (NOLOCK)
 		) ca ON a.IdContact = ca.IdContact
 		AND RowNo = 1
+	LEFT JOIN ContactSecondaryOwners cso WITH (NOLOCK) ON a.IdContact = cso.IdContact
 	WHERE a.IdAccountGroup = ISNULL(@IdAccountGroup1, @IdAccountGroup)
 		AND a.IdAccount = ISNULL(@IdAccount1, @IdAccount)
 		AND a.Active = 1
-		AND a.IdAgent = ISNULL(@IdAgent, a.IdAgent)
-		AND lt.IdLeadType = ISNULL(@IdLeadType, lt.IdLeadType)
-		AND ISNULL(a.IdAppUserConsultant, '') = ISNULL(@IdAppUserETeamMember, ISNULL(a.IdAppUserConsultant, ''))
-		AND cte.IdContactType = ISNULL(@IdContactType, cte.IdContactType)
-		AND ls.IdLeadStatus = ISNULL(@IdLeadStatus, ls.IdLeadStatus)
 		AND (
-			@HasDeals = 0
+			a.IdAgent IN (
+				SELECT Value
+				FROM @IdAgent
+				)
+			OR NOT EXISTS (
+				SELECT 1
+				FROM @IdAgent
+				)
+			)
+		AND (
+			lt.IdLeadType IN (
+				SELECT Value
+				FROM @IdLeadType
+				)
+			OR NOT EXISTS (
+				SELECT 1
+				FROM @IdLeadType
+				)
+			)
+		AND ISNULL(a.IdAppUserConsultant, '') = ISNULL(@IdAppUserETeamMember, ISNULL(a.IdAppUserConsultant, ''))
+		AND (
+			cte.IdContactType IN (
+				SELECT Value
+				FROM @IdContactType
+				)
+			OR NOT EXISTS (
+				SELECT 1
+				FROM @IdContactType
+				)
+			)
+		AND (
+			ls.IdContactStatus IN (
+				SELECT Value
+				FROM @IdContactStatus
+				)
+			OR NOT EXISTS (
+				SELECT 1
+				FROM @IdContactStatus
+				)
+			)
+		AND (
+			(
+				@HasDeals = 0
+				AND de.IdDeal IS NULL
+				)
 			OR (
 				@HasDeals = 1
 				AND de.IdDeal IS NOT NULL
 				)
+			OR @HasDeals = - 1
 			)
 		AND (
 			ISNULL(@IdPropertyType, '') = ''
@@ -109,6 +175,20 @@ BEGIN
 			OR (
 				ISNULL(@Country, '') <> ''
 				AND ca.Country = @Country
+				)
+			)
+		AND (
+			ISNULL(@IdAgentUserCityRealtyMember, '') = ''
+			OR (
+				ISNULL(@IdAgentUserCityRealtyMember, '') <> ''
+				AND cso.IdAgent = @IdAgentUserCityRealtyMember
+				)
+			)
+		AND (
+			ISNULL(@IdDealStatus, '') = ''
+			OR (
+				ISNULL(@IdDealStatus, '') <> ''
+				AND de.IdDealStatus = @IdDealStatus
 				)
 			)
 		AND a.DateCreated >= @StartDate

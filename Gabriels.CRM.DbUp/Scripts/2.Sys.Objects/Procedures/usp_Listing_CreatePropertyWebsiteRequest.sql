@@ -18,6 +18,29 @@ BEGIN
 	DECLARE @IdPropertyWebsite INT
 		,@ExistingDomain VARCHAR(500) = NULL
 		,@Recreate BIT = 0
+		,@IdWebsite INT
+		,@MonthExpiration INT
+
+	SET @IdWebsite = (
+			SELECT LEFT(@IdListing, CHARINDEX('-', @IdListing) - 1)
+			)
+
+	IF EXISTS (
+			SELECT 1
+			FROM Configuration_PropertyWebsite
+			WHERE IdWebsite = @IdWebsite
+			)
+		SET @MonthExpiration = (
+				SELECT MonthsToExpiration
+				FROM Configuration_PropertyWebsite
+				WHERE IdWebsite = @IdWebsite
+				)
+	ELSE
+		SET @MonthExpiration = (
+				SELECT MonthsToExpiration
+				FROM Configuration_PropertyWebsite
+				WHERE IdWebsite = 0
+				)
 
 	IF EXISTS (
 			SELECT 1
@@ -64,14 +87,7 @@ BEGIN
 					@IdListing
 					,-- IdListing - varchar(50)
 					0
-					,CASE 
-						WHEN LEFT(@IdListing, CHARINDEX('-', @IdListing) - 1) IN (
-								274
-								,279
-								)
-							THEN DATEADD(MONTH, 12, getdate())
-						ELSE DATEADD(MONTH, 6, getdate())
-						END
+					,DATEADD(MONTH, @MonthExpiration, getdate())
 					,1
 					,@IdTemplate
 					)

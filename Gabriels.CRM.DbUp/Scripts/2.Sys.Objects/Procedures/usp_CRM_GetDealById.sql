@@ -19,21 +19,25 @@ BEGIN
 	DECLARE @IdAccount INT
 		,@IdAccountGroup INT
 		,@IdAgent VARCHAR(50)
+		,@AccountHierarchy NVARCHAR(200)
+		,@IdWebsite INT
 
 	------------------------------------------------------
 	-- Account Details
 	------------------------------------------------------
-	SELECT @IdAccount = IdAccount
-		,@IdAccountGroup = IdAccountGroup
+	SELECT @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](a.IdAccountGroup, a.IdAccount)
+		,@IdAccountGroup = a.IdAccountGroup
 		,@IdAgent = CASE 
 			WHEN RecordType = 2
 				THEN IdRecord
 			ELSE NULL
 			END
-	FROM dbo.AppUser
+		,@AccountHierarchy = a.AccountHierarchy
+		,@IdWebsite = b.ClientIdWebSite
+	FROM AppUser a WITH (NOLOCK)
+	INNER JOIN Cache_ParentAccounts b WITH (NOLOCK)
+	ON a.IdAccountGroup=b.IdAccountGroup AND a.IdAccount=b.IdAccount
 	WHERE AuthenticationToken = @AuthenticationToken
-
-	SET @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
 
 	------------------------------------------------------
 	-- Account Details
@@ -53,30 +57,43 @@ BEGIN
 			,ContractPrice = a.ContractPrice
 			,ClosingDate = a.ClosingDate
 			,IdDealSide = a.IdDealSide
+			,DealSide = ds.[Name]
 			,IdAgentBuy = a.IdAgentBuy
+			,NameAgentBuy = d.AgentNameFirst+' '+d.AgentNameLast
 			,IdAgentList = a.IdAgentList
+			,NameAgentList = e.AgentNameFirst+' '+e.AgentNameLast
 			,CommissionBuy = a.CommissionBuy
 			,CommissionList = a.CommissionList
 			,DateCreated = a.DateCreated
 			,CreatedBy = a.CreatedBy
 			,IdDealStatus = a.IdDealStatus
 			,IdDealType = a.IdDealType
-			,ISNULL(d.NAME, '') AS 'LeadName'
 			,PaidDate = a.PaidDate
-			,IdContact = ISNULL(d.IdContact, 0)
+			,IdContact = ISNULL(c.IdContact, 0)
 			,StartDate = a.StartDate
-		FROM dbo.Deal a
-		LEFT JOIN dbo.RecordLookup b ON a.IdListing = b.IdRecord
-		LEFT JOIN dbo.Lead c ON a.IdLead = c.IdLead
-		LEFT JOIN dbo.Contact d ON c.IdContact = d.IdContact
+			,ReferralAmount = a.ReferralAmount
+			,ReferralRate = ISNULL(a.ReferralRate,c.Referral)
+		FROM dbo.Deal a WITH (NOLOCK)
+		LEFT JOIN dbo.Configuration_DealSides ds WITH (NOLOCK) ON ds.IdDealSide = a.IdDealSide
+		LEFT JOIN dbo.RecordLookup b WITH (NOLOCK) ON a.IdListing = b.IdRecord
+		LEFT JOIN dbo.Lead c WITH (NOLOCK) ON a.IdLead = c.IdLead
+		LEFT JOIN Cache_Agent d WITH (NOLOCK)
+		ON a.IdAgentBuy=d.IdAgent AND d.IdWebsite=@IdWebsite
+		LEFT JOIN Cache_Agent e WITH (NOLOCK)
+		ON a.IdAgentList=e.IdAgent AND e.IdWebsite=@IdWebsite
 		WHERE a.IdDeal = @IdDeal
 			AND a.Active = 'Y'
-			AND a.IdAccount = @IdAccount
+			AND (
+				a.IdAccount = @IdAccount
+				OR
+				a.AccountHierarchy LIKE @AccountHierarchy + '%'
+				)
 			AND a.IdAccountGroup = @IdAccountGroup
 	END
 END
+
 GO
 
 GRANT EXEC
-	ON [dbo].[usp_CRM_GetDealById]
+	ON [dbo].usp_CRM_GetDealById
 	TO [crm]

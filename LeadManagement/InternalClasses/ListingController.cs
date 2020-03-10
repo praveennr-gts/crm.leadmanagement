@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
-using System.Text.RegularExpressions;
 using System.Xml;
 using System.Xml.Linq;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
@@ -14,8 +13,7 @@ using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.ModuleContainer;
 using LeadManagement.Utilities;
 using Newtonsoft.Json;
-using System.Threading.Tasks;
-using Gabriels.CRM.BusinessLayer.DXService;
+
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -124,29 +122,6 @@ namespace Gabriels.CRM.LeadManagement
 
 	public static class ListingController
 	{
-		#region Obsolete ListingExtraInfo call
-		//public static Dictionary<string, string> GetListingExtraInfo(int idAccountGroup, int idAccount, string idListing)
-		//{
-		//    var result = new Dictionary<string, string>();
-		//    string id = idListing.Split(new string[] { "-l-" }, StringSplitOptions.None)[1];
-		//    var sqlparams = new SqlParameter[]
-		//                        {
-		//                            new SqlParameter("@IdAccountGroup", idAccountGroup),
-		//                            new SqlParameter("@IdAccount", idAccount),
-		//                            new SqlParameter("@IdListing", id)
-		//                        };
-		//    DataSet ds = DbHelperSQL.RunProcedure("usp_Listing_GetExtraInfo", sqlparams, "ExtraInfo");
-
-		//    if (ds.Tables.Count > 0 && ds.Tables[0].Rows.Count > 0)
-		//    {
-		//        foreach (DataColumn dc in ds.Tables[0].Columns)
-		//        {
-		//            result.Add(dc.ColumnName, Convert.ToString(ds.Tables[0].Rows[0][dc.ColumnName]));
-		//        }
-		//    }
-		//    return result;
-		//}
-		#endregion
 		#region EnhanceListing
 		public static List<TypeMultimedia> GetListingMultimedia (string IdListing, int IdWebsite)
 		{
@@ -211,7 +186,6 @@ namespace Gabriels.CRM.LeadManagement
 
 			return new TypeListingInfo(); 
 		}
-		[RequiresAuthentication]
 		public static bool EnhanceListing(string IdListing,string IpAddress,ActionParams Parameters)
 		{
 
@@ -268,7 +242,6 @@ namespace Gabriels.CRM.LeadManagement
 			}
 			return false;
 		}
-		[RequiresAuthentication]
 		public static bool DeleteListingNote(int IdNote)
 		{
 			try
@@ -299,57 +272,6 @@ namespace Gabriels.CRM.LeadManagement
 
 		#endregion
 
-
-		#region GetListingImperssions
-		[RequiresAuthentication]
-		public static ListingImpressionsReportData GetListingImpressions(string IdListing, int Mode)
-		{
-			var currentUser = AuthenticationManager.CurrentUser;
-
-			int IdAccount = currentUser.IdAccount;
-			int IdAccountGroup = currentUser.IdAccountGroup;
-
-			ListingImpressionsReportData reportData = new ListingImpressionsReportData();
-			try
-			{
-				IdListing = IdListing.Split(new string[] { "-l-" }, StringSplitOptions.None)[1];
-				string idAccountListing = IdListing.Split(new string[] { "-" }, StringSplitOptions.None)[0];
-
-				SqlParameter[] parameters = new SqlParameter[]
-											{
-												new SqlParameter("@IdListing", IdListing ),
-												new SqlParameter("@IdAccount", idAccountListing ),
-												new SqlParameter("@IdAccountGroup", IdAccountGroup ),
-												new SqlParameter("@ReportMode", Mode )
-											};
-
-				DataSet listingImpressionsRecordsets = DbHelperSQL.RunProcedure("usp_Report_GetListingInquiryImpressions", parameters, "listingImpressions");
-				 if (listingImpressionsRecordsets != null && listingImpressionsRecordsets.Tables.Count > 1 && listingImpressionsRecordsets.Tables[0].Rows.Count > 0 )
-				{
-					DataTable ImpressionsData = listingImpressionsRecordsets.Tables[0].AsEnumerable()
-					  .Where(r => (Convert.ToDateTime(r.Field<string>("ReportDate"))) > DateTime.Now.AddYears(-1))
-					  .CopyToDataTable();
-
-					reportData.Impressions = ListingImpressionsHelper.GetListingImpressions(ImpressionsData, Mode);
-					reportData.Sites = ListingImpressionsHelper.GetSites(ImpressionsData);
-					reportData.reportDates = ListingImpressionsHelper.GetReportDates(ImpressionsData);
-				   
-				}
-				if (listingImpressionsRecordsets != null && listingImpressionsRecordsets.Tables.Count > 1 && listingImpressionsRecordsets.Tables[1].Rows.Count > 0)
-				{
-				  reportData.LeadData = ListingImpressionsHelper.GetLeadData(listingImpressionsRecordsets.Tables[1]);
-				}
-
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(
-					new CRMException(String.Format("ListingController GetListingImpressions {0}-{1} [{2}]", IdAccountGroup.ToString(), IdAccount.ToString(), IdListing), ex));
-			}
-			return reportData;
-
-		}
-		#endregion
 		#region Endeca Related Methods
 		public static Listing GetOfflineListing(string IdListing, Website Website, bool UsePriceLocal = false)
 		{
@@ -424,13 +346,12 @@ namespace Gabriels.CRM.LeadManagement
 																 }, pipelineType);
 			return new Listing(eneListing, Website, Int32.MaxValue, UsePriceLocal: UsePriceLocal, pipelineType: pipelineType);
 		}
-		[RequiresAuthentication]
 		public static Listing GetListingByIdMLS(string IdMLS, PipelineType PipelineInfo = PipelineType.ActiveListings)
 		{
-			var currentUser = AuthenticationManager.CurrentUser;
+			var currentUser = AuthenticationManager.CurrentUser;			
 			Website Website = currentUser.Website;
 
-			List<Dictionary<string, string>> eneListings = EndecaUtility.GetRecordsBySearchTerm(Website.IdWebsite, IdMLS, "IdMLS", RecordType.Listing, new List<string>
+			List<Dictionary<string, string>> eneListings = EndecaUtility.GetRecordsBySearchTerm(Website.IdWebsite, currentUser.WebsiteAccountHierarchy, (int)currentUser.ListingsQueryAccountFilterType, IdMLS, "IdMLS", RecordType.Listing, new List<string>
 																																						   {
 																	 "PropertyThumbnail",
 																	 "Photos",
@@ -682,41 +603,55 @@ namespace Gabriels.CRM.LeadManagement
 
 
 
-		[RequiresAuthentication]
 		public static KeyValuePair<long, List<Listing>> GetFilteredListings(            
 			ActionParams Parameters,
 			ListingFilterType FilterType = ListingFilterType.All,
-			PipelineType pipelineType = PipelineType.ActiveListings)
+			PipelineType pipelineType = PipelineType.ActiveListings,
+			List<string> idAgentsFromTeam = null)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
 			int IdAppUser = currentUser.IdAppUser;
 			int IdAccount = currentUser.IdAccount;
 			int IdAccountGroup = currentUser.IdAccountGroup;
 			Website Website = currentUser.Website;
+			string accountHierarchy = currentUser.WebsiteAccountHierarchy;
+			var listingsQueryAccountFilterType = currentUser.ListingsQueryAccountFilterType;
+			List<string> idAgents = null;
 
-			string IdAgent = currentUser.IdAgent;
+			bool CompanyListingsOnly = false;
+			bool MlsListingsOnly = false;
 
-			bool BrokerListingsOnly = false;
 			bool IncludeRecentSales = false;
 			var UsePriceLocal = FeatureConfiguration.IsFeatureEnabled("enableLocalCurrency");
+			
 			if(FilterType == ListingFilterType.AgentListings)
 			{
-				BrokerListingsOnly = (currentUser.RecordType != RecordType.Agent);
+				accountHierarchy = currentUser.IsAgent ? currentUser.WebsiteAccountHierarchy : currentUser.AccountHierarchy;
+				CompanyListingsOnly = !currentUser.IsAgent;
+				listingsQueryAccountFilterType = currentUser.IsAgent ? ListingsQueryType.UseAccountHierarchy : listingsQueryAccountFilterType;
+				idAgents = idAgentsFromTeam ?? new List<string> { currentUser.IdAgent };
+
 			}
 			else if (FilterType == ListingFilterType.CompanyListings)
 			{
-				IdAgent = null;
-				BrokerListingsOnly = true;
+				CompanyListingsOnly = true;
 			}
 			else if(FilterType == ListingFilterType.AgentSoldListings)
 			{
-				BrokerListingsOnly = (currentUser.RecordType != RecordType.Agent);
+				accountHierarchy = currentUser.IsAgent ? currentUser.WebsiteAccountHierarchy : currentUser.AccountHierarchy;
+				CompanyListingsOnly = !currentUser.IsAgent;
+				listingsQueryAccountFilterType = currentUser.IsAgent ? ListingsQueryType.UseAccountHierarchy : listingsQueryAccountFilterType;
 				IncludeRecentSales = true;
+				idAgents = idAgentsFromTeam ?? new List<string> { currentUser.IdAgent };
+			}
+			else if(FilterType == ListingFilterType.MlsListings)
+			{
+				MlsListingsOnly = true;
+				CompanyListingsOnly = false;
 			}
 			else
 			{
-				IdAgent = null;
-				BrokerListingsOnly = false;
+				CompanyListingsOnly = false;
 			}
 
 
@@ -845,14 +780,14 @@ namespace Gabriels.CRM.LeadManagement
 				}
 				if(!String.IsNullOrEmpty(Parameters.GetString("agent")))
 				{
-					IdAgent = Parameters.GetString("agent");
+					idAgents = new List<string> { Parameters.GetString("agent") };
 				}
 				string IdOffice = null;
 				if (!String.IsNullOrEmpty(Parameters.GetString("office")))
 				{
 					IdOffice = Parameters.GetString("office");
 				}
-				IEnumerable<Dictionary<string, string>> eneResult = EndecaUtility.GetFilteredListings(Website.IdWebsite , refinements, IdOffice, Parameters.GetString("keyword"), customNeighborhoods, out totalRecords, priceMin, priceMax, sqFeetMin, sqFeetMax, beds, baths,  new List<string>
+				IEnumerable<Dictionary<string, string>> eneResult = EndecaUtility.GetFilteredListings(Website.ClientIdWebsite, accountHierarchy, (int)listingsQueryAccountFilterType, refinements, IdOffice, Parameters.GetString("keyword"), customNeighborhoods, out totalRecords, priceMin, priceMax, sqFeetMin, sqFeetMax, beds, baths,  new List<string>
 																																																													   {
 																	 "PropertyThumbnail",
 																	 "Photos",
@@ -919,8 +854,9 @@ namespace Gabriels.CRM.LeadManagement
 																	IncludeRecentSales,
 																	pipelineType,
 																	Parameters.GetString("si"), 
-																	IdAgent, 
-																	BrokerListingsOnly,
+																	idAgents, 
+																	CompanyListingsOnly,
+																	MlsListingsOnly,
 																	ids.Count > 0 ? String.Join(" ", ids.ToArray()) : null, 
 																	UsePriceLocal,
 																	0,
@@ -948,7 +884,6 @@ namespace Gabriels.CRM.LeadManagement
 			return new Listing(eneListing, Website, Int32.MaxValue, UsePriceLocal: UsePriceLocal, pipelineType: PipelineType.ExpiredListings);
 		}
 		
-		[RequiresAuthentication]
 		public static KeyValuePair<long, List<Listing>> GetExpiredListings( 
 			string AddressDisplay, 
 			bool ShowExclusive, 
@@ -973,28 +908,20 @@ namespace Gabriels.CRM.LeadManagement
 
 			string IdOffice = null;
 			string IdAgent = currentUser.IdAgent;
+			string accountHierarchy = currentUser.IsAgent ? currentUser.WebsiteAccountHierarchy : currentUser.AccountHierarchy;
+			var listingsQueryAccountFilterType = currentUser.IsAgent ? ListingsQueryType.UseAccountHierarchy : currentUser.ListingsQueryAccountFilterType;
 
 			if (ShowExclusive)
 			{
-				if (currentUser.RecordType == RecordType.Agent || 
-				currentUser.RecordType == RecordType.Consultant ||
-				currentUser.RecordType == RecordType.Manager ||
-				currentUser.RecordType == RecordType.TeamMember)
-				{
-					IdOffice = IdAccount.ToString();
-				}
-				else
-				{
-					// broker or virtual
-					IdOffice = IdAccount == 0 ? string.Join(",", Offices.Select(officeInfo => officeInfo.IdAccount).ToArray()) : IdAccount.ToString();
-				}
+			    // agent's office id is taken care by AccountHierarchy now
+				IdOffice = IdAccount == 0 ? string.Join(",", Offices.Select(officeInfo => officeInfo.IdAccount).ToArray()) : IdAccount.ToString();
 			}
 		   
 			try
 			{
 				
 				IEnumerable<Dictionary<string, string>> eneResult =
-				EndecaUtility.GetExpiredListingsBySearchTerm(Website.IdWebsite, AddressDisplay, "Address", IdOffice, IdAgent, out totalRecords, loadedDaysAgo);
+				EndecaUtility.GetExpiredListingsBySearchTerm(Website.IdWebsite, accountHierarchy, (int)listingsQueryAccountFilterType, AddressDisplay, "Address", IdOffice, IdAgent, out totalRecords, loadedDaysAgo);
 				listings.AddRange(eneResult.Select(ENERecord => new Listing(ENERecord, Website, UsePriceLocal:UsePriceLocal, pipelineType:PipelineType.ExpiredListings)));
 
 			}
@@ -1007,6 +934,29 @@ namespace Gabriels.CRM.LeadManagement
 			return new KeyValuePair<long, List<Listing>>(totalRecords, listings);
 
 		}
+
+		public static KeyValuePair<long, List<Listing>> GetListingsByMarketStatusAndAddress(string[] marketStatuses, string addressDisplay, int count, PipelineType pipelineType)
+		{
+			var currentUser = AuthenticationManager.CurrentUser;
+			var website = currentUser.Website;
+			var listingsQueryType = currentUser.IsAgent ? ListingsQueryType.UseAccountHierarchy : currentUser.ListingsQueryAccountFilterType;
+			var accountHierarchy = currentUser.IsAgent ? currentUser.WebsiteAccountHierarchy : currentUser.AccountHierarchy;
+			List<Listing> listings = new List<Listing>();
+			long totalRecords = 0;
+			try
+			{
+				IEnumerable<Dictionary<string, string>> eneResult = EndecaUtility.GetListingsByMarketStatusAndAddress(website.ClientIdWebsite, accountHierarchy, (int)listingsQueryType, currentUser.IdAgent, marketStatuses, addressDisplay, count, pipelineType, out totalRecords);
+				listings.AddRange(eneResult.Select(ENERecord => new Listing(ENERecord, website, pipelineType: pipelineType)));
+			}
+			catch (Exception ex)
+			{
+				ExceptionLogger.LogException(
+					new CRMException(string.Format("ListingController GetListingsByMarketStatusAndAddress {0}", website.ClientIdWebsite.ToString()), ex));
+			}
+
+			return new KeyValuePair<long, List<Listing>>(totalRecords, listings);
+		}
+
 		public static List<Listing> GetListingsByIds(string IDs, Website Website, PipelineType pipelineType = PipelineType.ActiveListings)
 		{
 			List<Listing> listingsByIds = new List<Listing>();
@@ -1019,79 +969,7 @@ namespace Gabriels.CRM.LeadManagement
 		}
 		
 		#endregion
-		#region PocketListings
-
-		[RequiresAuthentication]
-		public static Listing GetPocketListing(int IdListing)
-		{
-			SqlParameter[] parameters = {
-											new SqlParameter("@IdAppUserContext", AuthenticationManager.CurrentUser.CurrentContext.IdAppUserContext),
-											new SqlParameter("@IdListing", IdListing)
-										};
-			try
-			{
-				DataSet pListings = DbHelperSQL.RunProcedure("usp_Listing_GetPocketListingById", parameters, "pocketListing");
-				if (pListings != null && pListings.Tables.Count > 0 )
-				{
-					DataRow record = pListings.Tables[0].Rows[0];
-					string allowUpdate = record.Table.Columns.Contains("AllowUpdate")
-											 ? Convert.ToString(record["AllowUpdate"])
-											 : null;
-					var listing = new Listing(Convert.ToString(record["ListingInfo"]), Convert.ToString(record["IdAgent"]),
-						Convert.ToString(record["IdPocketListing"]), Convert.ToString(record["IdActiveListing"]), "PocketListing", Int32.MaxValue, allowUpdate)
-					{
-						ZipCode = Convert.ToString(record["ZipCode"])
-					};
-					return listing;
-				}
-
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(new CRMException($"CRM Getting Pocket listing {IdListing} Error", ex));
-			}
-
-			return new Listing("", "", "", "", "");
-		}
-
-		[RequiresAuthentication]
-		public static List<Listing> GetPocketListings()
-		{
-			var currentUser = AuthenticationManager.CurrentUser;            
-			int IdAccount = currentUser.IdAccount;
-			int IdAccountGroup = currentUser.IdAccountGroup;
-			string IdAgent = currentUser.IdAgent;
-
-			List <Listing> pocketListings = new List<Listing>();
-			SqlParameter[] parameters = new SqlParameter[]
-										{
-											new SqlParameter("@IdAccount", IdAccount),
-											new SqlParameter("@IdAccountGroup", IdAccountGroup),
-											new SqlParameter("@IdAgent", IdAgent)
-										};
-			try
-			{
-				DataSet pListings = DbHelperSQL.RunProcedure("usp_Listing_GetPocketListings", parameters, "pocketListings");
-				if (pListings != null)
-				{
-					pocketListings.AddRange(from DataRow record 
-											in pListings.Tables[0].Rows 
-											select new Listing(Convert.ToString(record["ListingInfo"]), Convert.ToString(record["IdAgent"]), Convert.ToString(record["IdPocketListing"]), Convert.ToString(record["IdActiveListing"]), "PocketListing", AllowUpdate: Convert.ToString(record["AllowUpdate"]))
-											{
-												ZipCode = Convert.ToString(record["ZipCode"])
-											});
-				}
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(
-					new CRMException(String.Format("CRM Getting Pocket listings for {0} Error ", IdAccount), ex));
-
-			}
-			return pocketListings;
-		}
-
-		#endregion
+		
 		#region Showings And Instructions
 		public static bool UpdateShowing(int IdShowing,
 											string StartDate,
@@ -1211,7 +1089,6 @@ namespace Gabriels.CRM.LeadManagement
 			
 			return false;
 		}
-		[RequiresAuthentication]
 		public static List<Showing> GetAllShowings()
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
@@ -1332,66 +1209,7 @@ namespace Gabriels.CRM.LeadManagement
 			return false;
 		}
 		#endregion
-		#region Property Website Methods
-
-		public static int CreatePropertyWebsite(string IdListing, int? IdTemplate)
-		{
-			SqlParameter[] parameters = new SqlParameter[]
-											{
-												new SqlParameter("@IdListing", IdListing ),
-												new SqlParameter("@IdTemplate", IdTemplate )
-											};
-
-			try
-			{
-				DataSet propertyWebsiteData = DbHelperSQL.RunProcedure("usp_Listing_CreatePropertyWebsite", parameters, "propertyWebsiteData");
-				if (propertyWebsiteData != null)
-				{
-					DataRow row = propertyWebsiteData.Tables[0].Rows[0];
-					return Convert.ToInt32(row["IdPropertyWebsite"]);
-				}
-
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(new CRMException(String.Format("CRM GetPropertyWebsite IdListing[ {0} ] Error ", IdListing), ex));
-
-			}
-		   
-			return -1;
-			
-		}
-		public static bool UpdatePropertyWebsite(int IdPropertyWebsite, int ProcessStatus, string ResponseLog = null, string WebsiteUrl = null, string DomainName=null, string UserName = null, string Password = null, string SiteSettings = null)
-		{
-			SqlParameter[] parameters = new SqlParameter[]
-											{
-												new SqlParameter("@IdPropertyWebsite", IdPropertyWebsite),
-												new SqlParameter("@ProcessStatus", ProcessStatus),
-												new SqlParameter("@ResponseLog", ResponseLog),
-												new SqlParameter("@WebsiteUrl", WebsiteUrl),
-												new SqlParameter("@DedicatedDomain", DomainName),
-												new SqlParameter("@UserName", UserName),
-												new SqlParameter("@Password", Password),
-												new SqlParameter("@SiteSettings", SiteSettings)
-											};
-
-
-			try
-			{
-				int rowsAffected = 0;
-				DbHelperSQL.RunProcedure("usp_Listing_UpdatePropertyWebsite", parameters, out rowsAffected);
-				return (rowsAffected > 0);
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(new CRMException(String.Format("CRM Update Property Website id[ {0} ] [{1}] Error ", IdPropertyWebsite, ResponseLog), ex));
-
-			}
-			return false;
-			
-		}
 		
-		#endregion
 		public static bool DeleteListingExpense(int IdListingExpense)
 		{
 			try
@@ -1474,106 +1292,67 @@ namespace Gabriels.CRM.LeadManagement
 			}
 			return result;
 		}
-		
-		public static string GetListingRawDataById(string IdListing)
+
+		public static string GetListingRawDataById(string idListing)
 		{
-			if(String.IsNullOrEmpty( IdListing))
+			if (string.IsNullOrEmpty(idListing))
 			{
 				return "{\"Status\":false,\"Data\":null,\"Message\":\"Error\"}";
 			}
+
 			try
 			{
-				IdListing = IdListing.Split(new string[] { "-l-" }, StringSplitOptions.None)[1].ToUpper();
-				SqlParameter[] parameters = new SqlParameter[]
-											{
-												new SqlParameter("@IdListing", IdListing )
-											};
-				DataSet listingRawData = DbHelperSQL.RunProcedure("usp_Listings_GetRawXMLDataById", parameters, "listingrawxml");
-				if(listingRawData!=null  && listingRawData.Tables.Count > 0 && listingRawData.Tables[0].Rows.Count > 0 )
+				idListing = idListing.Split(new string[] {"-l-"}, StringSplitOptions.None)[1].ToUpper();
+				var parameters = new SqlParameter[]
+				{
+					new SqlParameter("@IdListing", idListing)
+				};
+				var listingRawData = DbHelperSQL.RunProcedure("usp_Listings_GetRawXMLDataById", parameters, "listingrawxml");
+				if (listingRawData != null && listingRawData.Tables.Count > 0 &&
+					listingRawData.Tables[0].Rows.Count > 0)
 				{
 					var timezoneBL = Container.Resolve<ITimeZoneBL>();
-					string date = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(listingRawData.Tables[0].Rows[0]["DateAvailable"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "dddd, MMMM dd, yyyy") ?? String.Empty;
-					string xml = "<Data>" + Convert.ToString(listingRawData.Tables[0].Rows[0]["RawData"]) +
-								 Convert.ToString(listingRawData.Tables[0].Rows[0]["Sellers"]) +
-								 "<DateAvailable>" + date + "</DateAvailable>" + "</Data>";
-					string rawData = SerilizeXmlNode(xml);
+					var date = timezoneBL.ConvertDateTimeToString(
+									timezoneBL.ConvertToLocalDateTime(
+										listingRawData.Tables[0].Rows[0]["DateAvailable"],
+										AuthenticationManager.CurrentUser.UTCOffsetMinutes),
+									"dddd, MMMM dd, yyyy")
+								?? string.Empty;
+					var xml = "<Data>" +
+							Convert.ToString(listingRawData.Tables[0].Rows[0]["RawData"]) +
+							Convert.ToString(listingRawData.Tables[0].Rows[0]["Sellers"]) +
+							"<DateAvailable>" + date + "</DateAvailable>" +
+							"</Data>";
+					var rawData = SerializeXmlNode(xml);
 					return rawData;
 					//return JsonConvert.SerializeXmlNode(doc);
 				}
 
-			}catch(Exception ex)
-			{
-				ExceptionLogger.LogException(new CRMException(String.Format("CRM GetListingRawDataById IdListing[ {0} ] Error ", IdListing), ex));
-
-			}
-			return "{\"Status\":false,\"Data\":null,\"Message\":\"Error\"}";
-		}
-
-		
-
-		private static string SerilizeXmlNode(string Xml)
-		{
-			
-				XDocument d = XDocument.Parse(Xml);
-				foreach (var des in d.Descendants())
-					des.RemoveAttributes();
-				XmlDocument doc = new XmlDocument();
-				using (var xmlReader = d.CreateReader())
-				{
-					doc.Load(xmlReader);
-				}
-				return JsonConvert.SerializeXmlNode(doc); 
-			
-		}
-		[RequiresAuthentication]
-		public static List<RecommendedListing> GetRecommendedListings(string RecommendedLeadToken)
-		{
-			var currentUser = AuthenticationManager.CurrentUser;
-			Website Website = currentUser.Website;
-			List<Listing> result = new List<Listing>();
-			List<string> Ids = new List<string>();
-			List<RecommendedListing> recommendedListings = new List<RecommendedListing>();
-			try
-			{
-				SqlParameter[] parameters = new SqlParameter[]
-											{
-												new SqlParameter("@RecommendedLeadToken", RecommendedLeadToken )
-											};
-
-				DataSet listings = DbHelperSQL.RunProcedure("usp_CRM_GetRecommendedListings", parameters, "recommendedlistings");
-
-				if (listings != null && listings.Tables.Count > 0 && listings.Tables[0].Rows.Count > 0)
-				{
-					recommendedListings.AddRange(from DataRow record in listings.Tables[0].Rows
-												 select new RecommendedListing(record));
-					Ids.AddRange(from DataRow record in listings.Tables[0].Rows select Convert.ToString(record["IdListing"]));
-					result = GetListingsByIds(String.Join(",", Ids), Website, PipelineType.ExpiredListings);
-					foreach(RecommendedListing L in recommendedListings)
-					{
-						Listing listingdata = result.FirstOrDefault(R => R.IdListing == L.IdListing);
-						
-						if(listingdata!=null)
-						{
-							L.ListingAddress = listingdata.AddressDisplay;
-							L.PropertyThumbnail = listingdata.PropertyThumbnail;
-							L.Expired = listingdata.Expired;
-						}
-						else
-						{
-							L.IdListing = null;
-						}
-					}
-					recommendedListings.RemoveAll(X => X.IdListing == null);
-				}
-				return recommendedListings;
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogException(
-					new CRMException(String.Format("ListingController GetRecommendedListings {0}", RecommendedLeadToken), ex));
-			   
+				ExceptionLogger.LogException(new CRMException(
+					$"CRM GetListingRawDataById IdListing[ {idListing} ] Error ", ex));
 			}
-			return null;
+
+			return "{\"Status\":false,\"Data\":null,\"Message\":\"Error\"}";
+		}
+
+		private static string SerializeXmlNode(string xml)
+		{
+			var d = XDocument.Parse(xml);
+			foreach (var des in d.Descendants())
+			{
+				des.RemoveAttributes();
+			}
+
+			var doc = new XmlDocument();
+			using (var xmlReader = d.CreateReader())
+			{
+				doc.Load(xmlReader);
+			}
+
+			return JsonConvert.SerializeXmlNode(doc);
 		}
 
 		public static bool UpdateListingNote(int IdNote, string Note, string IdAgent)
@@ -1677,7 +1456,6 @@ namespace Gabriels.CRM.LeadManagement
 			}
 			return null;
 		}
-		[RequiresAuthentication]
 		public static bool CreateListingMarketingRequest(string IdListing, string MarketingRequestData, int PreferredDesigner, string Comments)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;

@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Listings;
 using Gabriels.CRM.DataAccessLayer.Entities.Listings;
 
@@ -39,6 +40,14 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			CreateMap<CrossMarketingListingShareOptionInfo, CrossMarketingListingShareOption>();
 
 			CreateMap<CrossMarketingListingShareUserInfo, CrossMarketingListingShareUser>();
+
+			CreateMap<ListingLeadInfo, ListingLead>()
+				.ForMember(dst => dst.Website, map => map.ResolveUsing(src =>
+				{
+					return new Website(src.IdWebsite, src.WebsiteUrl, src.WebsiteName);
+				}));
+
+			CreateMap<ListingDailyQuickLookConfigInfo, ListingDailyQuickLookConfig>();
 		}
 	}
 }

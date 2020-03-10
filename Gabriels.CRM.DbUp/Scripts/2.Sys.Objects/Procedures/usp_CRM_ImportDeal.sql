@@ -90,7 +90,11 @@ BEGIN
 					AND IdDealSide = 2
 					AND CommissionBuy = 0.00
 					AND CommissionList = 0.00
-					AND CreatedBy = '874-admin'
+					AND CreatedBy IN (
+						SELECT IdAppUser
+						FROM Appuser
+						WHERE IdRecord = '874-admin'
+						)
 					AND Active = 'Y'
 					AND IdDealStatus = 20
 					AND IdDealType = 10
@@ -110,7 +114,11 @@ BEGIN
 				AND IdDealSide = 2
 				AND CommissionBuy = 0.00
 				AND CommissionList = 0.00
-				AND CreatedBy = '874-admin'
+				AND CreatedBy IN (
+					SELECT IdAppUser
+					FROM Appuser
+					WHERE IdRecord = '874-admin'
+					)
 				AND Active = 'Y'
 				AND IdDealStatus = 20
 				AND IdDealType = 10
@@ -132,7 +140,11 @@ BEGIN
 				,0.00
 				,0.00
 				,getdate()
-				,'874-admin'
+				,(
+					SELECT IdAppUser
+					FROM Appuser
+					WHERE Email = 'kuper-admin'
+					)
 				,'Y'
 				,20
 				,10

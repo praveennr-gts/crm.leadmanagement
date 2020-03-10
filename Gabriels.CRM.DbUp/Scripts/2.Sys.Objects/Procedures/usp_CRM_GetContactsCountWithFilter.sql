@@ -15,7 +15,6 @@ CREATE PROCEDURE [dbo].[usp_CRM_GetContactsCountWithFilter] @IdAccountGroup INT 
 	,@ExcludeUnsubscribedContacts CHAR(1) = 'N'
 	,@EnableAgentContactGroup CHAR(1) = 'N'
 	,@IdStatusGroups VARCHAR(500) = NULL
-	,@IdGroups VARCHAR(500) = NULL
 	,@IdLeadTypeGroups VARCHAR(500) = NULL
 	,@IdLead INT = NULL
 	,@IdTagGroups VARCHAR(MAX) = NULL
@@ -40,6 +39,7 @@ BEGIN
 		,@AllowAgentAccessBrokerContacts CHAR(1) = 'N'
 		,@IdAppUserContext_IdAgent NVARCHAR(50) = NULL
 		,@SendEmailOnBehalf BIT = 0
+		,@AccountHierarchy VARCHAR(200)
 		,@IdAppUser INT
 		,@ChildRole VARCHAR(255)
 
@@ -50,6 +50,7 @@ BEGIN
 	SELECT @IdAccount = dbo.udf_CRM_GetPrimaryAccount(A.IdAccountGroup, A.IdAccount)
 		,@IdAccountGroup = A.IdAccountGroup
 		,@IdAppUserContext_IdAgent = CA.IdAgent
+		,@AccountHierarchy = A.AccountHierarchy
 	FROM dbo.AppUser A WITH (NOLOCK)
 	LEFT JOIN dbo.Cache_Agent CA WITH (NOLOCK) ON A.IdAccountGroup = CA.IdAccountGroup
 		AND A.IdAccount = CA.IdAccount
@@ -126,13 +127,13 @@ BEGIN
 
 	SELECT COUNT(DISTINCT ce.email) AS 'Count'
 	FROM dbo.Contact a WITH (NOLOCK)
-	INNER JOIN dbo.ContactGroup b WITH (NOLOCK) ON a.IdContactGroup = b.IdContactGroup
 	LEFT JOIN dbo.Lead d WITH (NOLOCK) ON a.IdContact = d.IdContact
 		AND d.IdLeadStatus > 0
 	LEFT JOIN dbo.LeadStatus LS WITH (NOLOCK) ON d.IdLeadStatus = LS.IdLeadStatus
 	LEFT JOIN dbo.LeadType LT WITH (NOLOCK) ON d.IdLeadType = LT.IdLeadType
 	LEFT JOIN dbo.ContactTag CT WITH (NOLOCK) ON a.IdContact = CT.IdContact
 		AND CT.Active = 1
+	LEFT JOIN dbo.Configuration_Tags CTS WITH(NOLOCK) ON CT.IdTag=CTS.IdTag AND CTS.IsCompanySendOnly=1
 	INNER JOIN ContactEmails ce ON a.IdContact = ce.IdContact
 		AND ce.[Primary] = 1
 	LEFT JOIN Configuration_UnSubscribedEmails c WITH (NOLOCK) ON ce.Email = c.Email
@@ -171,7 +172,7 @@ BEGIN
 			)
 	WHERE (
 			@AllowAgentAccessBrokerContacts = 'Y'
-			OR b.IsShared = 'Y'
+			OR CTS.IsCompanySendOnly = 1
 			OR (
 				a.IdAgent IN (
 					SELECT a.Value
@@ -200,6 +201,7 @@ BEGIN
 			a.IdAccount = @IdAccount
 			OR @IdAccount = 0
 			OR a.IdAccount = 0
+			OR a.AccountHierarchy LIKE @AccountHierarchy + '%'
 			)
 		AND a.IdAccountGroup = @IdAccountGroup
 		AND a.Active = 1
@@ -219,7 +221,6 @@ BEGIN
 				FROM dbo.Split(@IdTagGroups, ',') a
 				WHERE ISNULL(a.Value, '') <> ''
 				)
-			OR (',' + @IdGroups + ',') LIKE ('%,' + CONVERT(VARCHAR, b.IdContactGroup) + ',%')
 			)
 		AND 1 = CASE 
 			WHEN ISNULL(@Idlead, '') <> ''

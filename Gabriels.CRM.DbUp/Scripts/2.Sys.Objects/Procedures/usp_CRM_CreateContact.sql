@@ -8,14 +8,14 @@ IF OBJECT_ID('usp_CRM_CreateContact') IS NOT NULL
 	DROP PROCEDURE usp_CRM_CreateContact
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_CreateContact] @IdContactGroup INT
-	,@IdAgent VARCHAR(50)
+CREATE PROCEDURE [dbo].[usp_CRM_CreateContact] @IdAgent VARCHAR(50)
 	,@IdAccount INT
 	,@IdAccountGroup INT
-	,@Name NVARCHAR(100)
-	,@ContactEmails CONTACTEMAILTVP readonly
+	,@FirstName NVARCHAR(100)
+	,@LastName NVARCHAR(100)
+	,@ContactEmails ContactEmailTVP readonly
 	,@ExtraInfo VARCHAR(max) = '[]'
-	,@ContactTags CONTACTTAGTVP readonly
+	,@ContactTags ContactTagTVP readonly
 	,@IdParentContact INT = NULL
 	,@ShowResult CHAR(1) = 'Y'
 	,@AllowOverwrite BIT = 0
@@ -30,7 +30,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_CreateContact] @IdContactGroup INT
 	,@PurchaseDate DATE = NULL
 	,@SubscribedToEmails BIT = 1
 	,@DateModified DATETIME = NULL
-	,@ContactPhones CONTACTPHONETVP readonly
+	,@ContactPhones ContactPhoneTVP readonly
 	,@AutoConvertToLead BIT = 0
 	,@AdditionalInfo VARCHAR(max) = NULL
 	,@Website VARCHAR(255) = NULL
@@ -39,22 +39,22 @@ CREATE PROCEDURE [dbo].[usp_CRM_CreateContact] @IdContactGroup INT
 	,@IdCompany INT = NULL
 	,@CompanyName VARCHAR(128) = NULL
 	,@CompanyEmployeeCount INT = NULL
-	,@ContactAddresses CONTACTADDRESSTVP readonly
-	,@ContactListings CONTACTLISTINGTVP readonly
-	,@ContactFamilyMembers CONTACTFAMILYMEMBERTVP readonly
+	,@ContactAddresses ContactAddressTVP readonly
+	,@ContactListings ContactListingTVP readonly
+	,@ContactFamilyMembers ContactFamilyMemberTVP readonly
 	,@ContactTypes CONTACTTYPETVP readonly
 	,@Comments NVARCHAR(max) = NULL
-	,@IdLeadStatus INT = 10
-	,@IdLeadType INT = 10
+	,@IdContactStatus INT = NULL
+	,@IdLeadType INT = NULL
 	,@LeadFlag VARCHAR(max) = NULL
 	,@ConvertToLead BIT = 0
-	,@ContactLocations CONTACTLOCATIONTVP readonly
-	,@ContactAreas CONTACTAREATVP readonly
-	,@ContactPropertyTypes CONTACTPROPERTYTYPETVP readonly
-	,@ContactLifeStyles CONTACTLIFESTYLETVP readonly
-	,@ContactChannels CONTACTCHANNELTVP readonly
-	,@ContactClientCustomerTypes CONTACTCLIENTCUSTOMERTYPETVP readonly
-	,@ContactPropertyDescriptionTypes CONTACTPROPERTYDESCRIPTIONTYPETVP readonly
+	,@ContactLocations ContactLocationTVP readonly
+	,@ContactAreas ContactAreaTVP readonly
+	,@ContactPropertyTypes ContactPropertyTypeTVP readonly
+	,@ContactLifeStyles ContactLifeStyleTVP readonly
+	,@ContactChannels ContactChannelTVP readonly
+	,@ContactClientCustomerTypes ContactClientCustomerTypeTVP readonly
+	,@ContactPropertyDescriptionTypes ContactPropertyDescriptionTypeTVP readonly
 	,@Bedrooms INT = NULL
 	,@Bathrooms INT = NULL
 	,@MinPriceResidential DECIMAL(18, 0) = NULL
@@ -78,7 +78,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_CreateContact] @IdContactGroup INT
 	,@MaxPercentageOfOffice DECIMAL(18, 0) = NULL
 	,@MinCapRate NUMERIC(5, 2) = NULL
 	,@MaxCapRate NUMERIC(5, 2) = NULL
-	,@ContactNotes CONTACTNOTETVP readonly
+	,@ContactNotes ContactNoteTVP readonly
 	,@IdLevelOfInterest INT = NULL
 	,@Referral DECIMAL(4, 2) = NULL
 	,@IdAppUser INT = NULL
@@ -117,6 +117,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_CreateContact] @IdContactGroup INT
 	,@LandlordMaxPrice DECIMAL(18, 0) = NULL
 	,@IdAppUserConsultant INT = NULL
 	,@SecondaryOwners SecondaryOwnerTVP readonly
+	,@IdPropertyPurpose INT = NULL
 AS
 BEGIN
 	SET NOCOUNT ON;
@@ -135,20 +136,29 @@ BEGIN
 			,@EventName VARCHAR(1000)
 			,@IsDuplicate BIT = 0
 			,@NewIdCompany INT
+			,@AccountHierarchy VARCHAR(255)
 
-		IF EXISTS (
-				SELECT TOP 1 1
-				FROM AppUser_Contexts AC WITH (NOLOCK)
-				INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
-				INNER JOIN RolePermissions RP WITH (NOLOCK) ON ACR.IdRole = RP.IdRole
-				INNER JOIN [Permissions] P WITH (NOLOCK) ON RP.IdPermission = P.IdPermission
-				WHERE AC.IdAppUser = @IdAppuser
-					AND (
-						P.[Key] = 'has-city-realty-consultant-behaviour'
-						OR P.[Key] = 'has-clearing-center-consultant-behaviour'
-						)
+		IF @IdContactStatus IS NULL
+		BEGIN
+			SELECT @IdContactStatus = IdContactStatus
+			FROM Configuration_ContactStatus
+			WHERE [Name] = 'New'
+		END
+
+		IF @IdLeadType IS NULL
+		BEGIN
+			SELECT @IdLeadType = IdLeadType
+			FROM LeadType
+			WHERE [Key] = 'web'
+		END
+
+		IF (
+				dbo.udf_IsUserAuthorized(@IdAppUser, 'has-clearing-center-consultant-behavior') = 1
+				OR dbo.udf_IsUserAuthorized(@IdAppUser, 'has-city-realty-consultant-behavior') = 1
 				)
+		BEGIN
 			SET @IdAgent = ''
+		END
 
 		CREATE TABLE #tag (
 			idno INT IDENTITY(1, 1)
@@ -163,6 +173,16 @@ BEGIN
 		SELECT NAME
 			,IdTag
 		FROM @ContactTags
+		UNION
+		SELECT b.Name
+			,b.IdTag
+		FROM Configuration_LeadConversion a
+		Inner Join Configuration_Tags b
+		ON a.IdTag=b.IdTag
+		Where a.IdAccountGroup=@IdAccountGroup
+		AND (a.IdAccount=dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup,@IdAccount) OR a.IdAccount=0)
+		AND ((a.IsAgentTag=1 AND Isnull(@IdAgent, '')<>'') OR a.IsAgentTag=0)
+
 
 		SELECT @MinId = Min(idno)
 			,@MaxId = Max(idno)
@@ -180,9 +200,9 @@ BEGIN
 				WHERE IdWebsite = @IdWebsite
 				)
 			SELECT @IdAccount = IdAccount
-			FROM Cache_Agent WITH (NOLOCK)
-			WHERE IdAgent = @IdAgent
-				AND IdWebsite = @IdWebsite
+			FROM AppUser WITH (NOLOCK)
+			WHERE IdRecord = @IdAgent
+				AND IdAccountGroup = @IdAccountGroup
 
 		--------------------------------------------------- 
 		-- Check Contact Exists 
@@ -193,21 +213,25 @@ BEGIN
 			AND b.[primary] = 1
 		WHERE Isnull(b.email, '') = Isnull(@EmailCheck, '')
 			AND (
-				Isnull(NAME, '') = Isnull(@Name, '')
+				(
+					Isnull(FirstName, '') = Isnull(@FirstName, '')
+					AND Isnull(LastName, '') = Isnull(@LastName, '')
+					)
 				OR (
 					@AllowOverwrite = 1
 					AND Isnull(@EmailCheck, '') <> ''
 					)
 				)
-			AND idaccount = @IdAccount
-			AND idaccountgroup = @IdAccountGroup
+			AND Idaccount = @IdAccount
+			AND Idaccountgroup = @IdAccountGroup
 			AND Isnull(idagent, '') = Isnull(@IdAgent, '')
-			AND active = 1
+			AND Active = 1
 
 		SELECT @ClientIdWebsite = idwebsite
-		FROM cache_parentaccounts
-		WHERE idaccountgroup = @IdAccountGroup
-			AND idaccount = dbo.Udf_crm_getprimaryaccount(@IdAccountGroup, @IdAccount)
+			,@AccountHierarchy = AccountHierarchy
+		FROM Cache_ParentAccounts
+		WHERE Idaccountgroup = @IdAccountGroup
+			AND Idaccount =  dbo.Udf_crm_getprimaryaccount(@IdAccountGroup, @IdAccount)
 
 		IF @ClientIdWebsite = 258
 			AND EXISTS (
@@ -226,7 +250,8 @@ BEGIN
 			AND Isnull(@EmailCheck, '') <> ''
 		BEGIN
 			UPDATE dbo.contact
-			SET NAME = Isnull(@Name, NAME)
+			SET FirstName = Isnull(@FirstName, FirstName)
+				,LastName = Isnull(@LastName, LastName)
 				,extrainfo = Isnull(@ExtraInfo, extrainfo)
 			--Tag=ISNULL(@Tag,Tag) 
 			WHERE idcontact = @IdContact
@@ -297,13 +322,13 @@ BEGIN
 						WHERE idcontact = @IdParentContact
 					END
 
-					INSERT INTO dbo.contact (
-						idcontactgroup
-						,idparentcontact
+					INSERT INTO dbo.Contact (
+						idparentcontact
 						,idagent
 						,idaccount
 						,idaccountgroup
-						,NAME
+						,FirstName
+						,LastName
 						,extrainfo
 						,datecreated
 						,active
@@ -320,14 +345,16 @@ BEGIN
 						,officelocation
 						,idcompany
 						,IdAppUserConsultant
+						,IdContactStatus
+						,AccountHierarchy
 						)
 					VALUES (
-						@IdContactGroup
-						,@IdParentContact
+						@IdParentContact
 						,Isnull(@IdAgent, '')
 						,@IdAccount
 						,@IdAccountGroup
-						,Isnull(@Name, '')
+						,Isnull(@FirstName, '')
+						,Isnull(@LastName, '')
 						,@ExtraInfo
 						,-- ExtraInfo - varchar(max) 
 						CASE 
@@ -354,6 +381,8 @@ BEGIN
 						,@OfficeLocation
 						,@IdCompany
 						,@IdAppUserConsultant
+						,@IdContactStatus
+						,@AccountHierarchy
 						)
 
 					SET @IdContact = Scope_identity()
@@ -365,6 +394,7 @@ BEGIN
 						,IdAccount
 						,IdAgent
 						,AssignmentType
+						,AccountHierarchy
 						)
 					SELECT @IdContact
 						,IdAppUser
@@ -372,6 +402,7 @@ BEGIN
 						,IdAccount
 						,IdAgent
 						,AssignmentType
+						,AccountHierarchy
 					FROM @SecondaryOwners
 
 					WHILE @MinId <= @MaxID
@@ -475,35 +506,41 @@ BEGIN
 						,country
 					FROM @ContactAddresses
 
-					DECLARE @RelationName VARCHAR(32)
+					DECLARE @RelationshipFirstName VARCHAR(32)
+						,@RelationshipLastName VARCHAR(32)
 						,@IdContactRelationshipType INT
 						,@RelationBirthday DATE = NULL
 						,@RelationNotes VARCHAR(max) = NULL
+						,@RelationshipEmail VARCHAR(100)
 						,@RelationMin INT
 						,@RelationMax INT
 
-					SELECT @RelationMin = Min(idcontactfamilymember)
-						,@RelationMax = Max(idcontactfamilymember)
+					SELECT @RelationMin = Min(Idcontactfamilymember)
+						,@RelationMax = Max(IdContactFamilyMember)
 					FROM @ContactFamilyMembers
 
 					WHILE @RelationMin <= @RelationMax
 					BEGIN
-						SELECT @RelationName = NAME
-							,@IdContactRelationshipType = idcontactrelationshiptype
+						SELECT @RelationshipFirstName = FirstName
+							,@RelationshipLastName = LastName
+							,@IdContactRelationshipType = IdContactRelationshipType
 							,@RelationBirthday = birthday
 							,@RelationNotes = notes
+							,@RelationshipEmail = Email
 						FROM @ContactFamilyMembers
-						WHERE idcontactfamilymember = @RelationMin
+						WHERE IdContactFamilyMember = @RelationMin
 
-						EXEC [Usp_addcontactfamilymember] @IdContact = @IdContact
-							,@Name = @RelationName
+						EXEC [usp_AddContactFamilyMember] @IdContact = @IdContact
+							,@FirstName = @RelationshipFirstName
+							,@LastName = @RelationshipLastName
 							,@IdContactRelationshipType = @IdContactRelationshipType
 							,@Birthday = @RelationBirthday
 							,@Notes = @RelationNotes
+							,@Email = @RelationshipEmail
 
-						SELECT @RelationMin = Min(idcontactfamilymember)
+						SELECT @RelationMin = Min(IdContactFamilyMember)
 						FROM @ContactFamilyMembers
-						WHERE idcontactfamilymember > @RelationMin
+						WHERE IdContactFamilyMember > @RelationMin
 					END
 
 					INSERT INTO contacttypes (
@@ -589,7 +626,7 @@ BEGIN
 										)
 								)
 							)
-						INSERT INTO contactpreference (
+						INSERT INTO ContactPreference (
 							idcontact
 							,bedrooms
 							,bathrooms
@@ -601,8 +638,7 @@ BEGIN
 							,isdoormanrequired
 							,petsallowed
 							,isprimaryresidence
-							,isincomeproperty
-							,idleadstatus
+							,isincomeproperty						
 							,iscurrentlyrenting
 							,minceilingheight
 							,maxceilingheight
@@ -618,6 +654,7 @@ BEGIN
 							,idlevelofinterest
 							,ResidentialBudget
 							,CommercialBudget
+							,IdPropertyPurpose
 							)
 						SELECT @IdContact
 							,@Bedrooms
@@ -630,8 +667,7 @@ BEGIN
 							,@IsDoormanRequired
 							,@PetsAllowed
 							,@IsPrimaryResidence
-							,@IsIncomeProperty
-							,ISNULL(@IdLeadStatus, 10)
+							,@IsIncomeProperty							
 							,@IsCurrentlyRenting
 							,@MinCeilingHeight
 							,@MaxCeilingHeight
@@ -647,6 +683,7 @@ BEGIN
 							,@IdLevelOfInterest
 							,@ResidentialBudget
 							,@CommercialBudget
+							,@IdPropertyPurpose
 
 					IF (
 							EXISTS (
@@ -787,6 +824,18 @@ BEGIN
 					SELECT @IdContact
 						,''
 						,1
+					
+					UNION
+					
+					SELECT @IdContact
+						,''
+						,2
+					
+					UNION
+					
+					SELECT @IdContact
+						,''
+						,3
 
 					--------------------------------------------------- 
 					-- Create Lead 
@@ -810,8 +859,7 @@ BEGIN
 						INSERT INTO dbo.lead (
 							idwebsite
 							,idcontact
-							,iduser
-							,idleadstatus
+							,iduser							
 							,idleadtype
 							,leadflag
 							,referral
@@ -822,10 +870,7 @@ BEGIN
 							@IdContact
 							,-- IdContact - int 
 							0
-							,-- IdUser - int 
-							ISNULL(@IdLeadStatus, 10)
-							,
-							-- IdLeadStatus - int 
+							,-- IdUser - int		
 							@IdLeadType
 							,-- IdLeadType - int 
 							@LeadFlag
@@ -835,6 +880,11 @@ BEGIN
 						-- LeadFlag - varchar(max) 
 						SET @IdLead = Scope_identity()
 
+						INSERT INTO RecordLookup (IdRecord)
+						SELECT CL.IdListing
+						FROM @ContactListings CL
+						LEFT JOIN RecordLookup RL WITH (NOLOCK) ON CL.IdListing = RL.IdRecord
+						WHERE RL.IdRecord IS NULL
 						INSERT INTO LeadRecordAssociation (
 							IdLead
 							,IdRecord
@@ -853,6 +903,7 @@ BEGIN
 							,@IdAgent = @IdAgent
 							,@IdRecord = ''
 							,@Comments = 'AUTO CONTACT CONVERT'
+							,@AddedInUI = 1
 
 						IF ISNULL(@IdAgent, '') <> ''
 							EXEC Usp_crm_appendleadactivity @IdLead = @IdLead
@@ -861,6 +912,7 @@ BEGIN
 								,@IdAgent = @IdAgent
 								,@IdRecord = ''
 								,@Comments = 'Lead Assigned'
+								,@AddedInUI = 1
 					END
 				END
 
@@ -927,7 +979,7 @@ BEGIN
 							AND dbo.Udf_isuserauthorized(idappuser, 'view-calendar') = 1
 							AND active = 'Y'
 
-					SET @EventName = @Name + ' Birthday'
+					SET @EventName = ISNULL(@FirstName, '') + ' ' + ISNULL(@LastName, '') + ' Birthday'
 
 					EXEC Usp_crm_createcalendarevent @IdAccountGroup = @IdAccountGroup
 						,@IdAccount = @IdAccount
@@ -999,7 +1051,7 @@ BEGIN
 							AND dbo.Udf_isuserauthorized(idappuser, 'view-calendar') = 1
 							AND active = 'Y'
 
-					SET @EventName = @Name + ' Anniversary'
+					SET @EventName = ISNULL(@FirstName, '') + ' ' + ISNULL(@LastName, '') + ' Anniversary'
 
 					EXEC Usp_crm_createcalendarevent @IdAccountGroup = @IdAccountGroup
 						,@IdAccount = @IdAccount
@@ -1073,10 +1125,10 @@ BEGIN
 
 					SET @EventName = CASE 
 							WHEN @IdPurchaseType = 1
-								THEN @Name + ' Home Purchase Date for "Home" purchase type'
+								THEN ISNULL(@FirstName, '') + ' ' + ISNULL(@LastName, '') + ' Home Purchase Date for "Home" purchase type'
 							WHEN @IdPurchaseType = 2
-								THEN @Name + ' Lease/Rent Date for "Lease/Rent" purchase type'
-							ELSE @Name + 'Purchase Date'
+								THEN ISNULL(@FirstName, '') + ' ' + ISNULL(@LastName, '') + ' Lease/Rent Date for "Lease/Rent" purchase type'
+							ELSE ISNULL(@FirstName, '') + ' ' + ISNULL(@LastName, '') + 'Purchase Date'
 							END
 
 					EXEC Usp_crm_createcalendarevent @IdAccountGroup = @IdAccountGroup
@@ -1101,12 +1153,12 @@ BEGIN
 			ELSE
 			BEGIN
 				IF @AllowOverwrite = 1
-					SET @Message = 'No Matching Contact for update : ' + @Name + ' / ' + @EmailCheck
+					SET @Message = 'No Matching Contact for update : ' + ISNULL(@FirstName, '') + ' ' + ISNULL(@LastName, '') + ' / ' + @EmailCheck
 				ELSE IF @UnSubscribed = 1
 					SET @Message = 'The Contact email is already unsubscribed : ' + @EmailCheck
 				ELSE
 				BEGIN
-					SET @Message = 'Duplicated Contact : ' + @Name + ' / ' + @EmailCheck
+					SET @Message = 'Duplicated Contact : ' + ISNULL(@FirstName, '') + ' ' + ISNULL(@LastName, '') + ' / ' + @EmailCheck
 					SET @IsDuplicate = 1
 				END
 			END
@@ -1117,8 +1169,20 @@ BEGIN
 		--------------------------------------------------- 
 		IF @ShowResult = 'Y'
 		BEGIN
-			SELECT Isnull(@IdContact, - 1) AS IdContact
-				,Isnull(@IdLead, - 1) AS IdLead
+			SELECT (
+					CASE 
+						WHEN @IsDuplicate = 1
+							THEN - 1
+						ELSE ISNULL(@IdContact, - 1)
+						END
+					) AS IdContact
+				,(
+					CASE 
+						WHEN @IsDuplicate = 1
+							THEN - 1
+						ELSE ISNULL(@IdLead, - 1)
+						END
+					) AS IdLead
 				,@Message AS [Message]
 				,@IsDuplicate AS IsDuplicate
 		END
@@ -1142,6 +1206,7 @@ BEGIN
 		SELECT - 1 AS Result;
 	END CATCH
 END
+
 GO
 
 GRANT EXEC

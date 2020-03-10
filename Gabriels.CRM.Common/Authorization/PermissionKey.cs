@@ -19,8 +19,6 @@ namespace Gabriels.CRM.Common.Authorization
 		[JsonProperty]
 		public const string RouteLead = "route-lead";
 		[JsonProperty]
-		public const string ViewMyPortfolioUsers = "view-myportfolio-users";
-		[JsonProperty]
 		public const string ViewAllLeads = "view-all-leads";
 		[JsonProperty]
 		public const string ViewMylisting = "view-mylisting";
@@ -39,7 +37,9 @@ namespace Gabriels.CRM.Common.Authorization
 		[JsonProperty]
 		public const string ViewWorkflows = "view-workflows";
 		[JsonProperty]
-		public const string AddEditWorkflow = "add-edit-workflow";
+		public const string AddWorkflow = "add-workflow";
+		[JsonProperty]
+		public const string EditWorkflow = "edit-workflow";
 		[JsonProperty]
 		public const string DeleteWorkflow = "delete-workflow";
 		[JsonProperty]
@@ -53,7 +53,9 @@ namespace Gabriels.CRM.Common.Authorization
 		[JsonProperty]
 		public const string ViewTemplate = "view-template";
 		[JsonProperty]
-		public const string AddEditTemplates = "add-edit-templates";
+		public const string AddTemplates = "add-templates";
+		[JsonProperty]
+		public const string EditTemplates = "edit-templates";
 		[JsonProperty]
 		public const string DeleteTemplate = "delete-template";
 		[JsonProperty]
@@ -145,7 +147,9 @@ namespace Gabriels.CRM.Common.Authorization
 		[JsonProperty]
 		public const string AqTaskAdmin = "aq-task-admin";
 		[JsonProperty]
-		public const string AqApproval = "aq-approval";
+		public const string AqApprovalPrint = "aq-approval-print";
+		[JsonProperty]
+		public const string AqApprovalEmail = "aq-approval-email";
 		[JsonProperty]
 		public const string AodTaskAdmin = "aod-task-admin";
 		[JsonProperty]
@@ -157,6 +161,10 @@ namespace Gabriels.CRM.Common.Authorization
 		[JsonProperty]
 		public const string ViewOfflineListing = "view-offline-listing";
 		[JsonProperty]
+		public const string ViewContractSignedListing = "view-contract-signed-listing";
+		[JsonProperty]
+		public const string ViewTemporaryOffMarketListing = "view-temporary-off-market-listing";
+		[JsonProperty]
 		public const string ViewAgentBranding = "view-agent-branding";
 		[JsonProperty]
 		public const string ViewCompanyTemplate = "view-company-template";
@@ -166,6 +174,8 @@ namespace Gabriels.CRM.Common.Authorization
 		public const string ViewBranding = "view-branding";
 		[JsonProperty]
 		public const string ViewTeams = "view-teams";
+		[JsonProperty]
+		public const string ViewTeamUsers = "view-team-users";
 		[JsonProperty]
 		public const string ViewIncomingSpreadsheet = "view-incoming-spreadsheet";
 		[JsonProperty]
@@ -194,12 +204,6 @@ namespace Gabriels.CRM.Common.Authorization
 		public const string GoogleSync = "google-sync";
 		[JsonProperty]
 		public const string ScheduleShowingsForExternalListings = "schedule-showings-for-external-listings";
-		[JsonProperty]
-		public const string AddEditContactGroup = "add-edit-contact-group";
-		[JsonProperty]
-		public const string ManageRestrictedContactGroup = "manage-restricted-contact-group";
-		[JsonProperty]
-		public const string DisassociateRestrictedContactGroup = "disassociate-restricted-contact-group";
 		[JsonProperty]
 		public const string FloorDuty = "floor-duty";
 		[JsonProperty]
@@ -243,11 +247,51 @@ namespace Gabriels.CRM.Common.Authorization
 		[JsonProperty]
 		public const string ManageCompanyTag = "manage-company-tag";
 		[JsonProperty]
+		public const string AssociateCompanySendOnlyTag = "associate-company-send-only-tag";
+		[JsonProperty]
+		public const string ManageCompanySendOnlyTag = "manage-company-send-only-tag";
+		[JsonProperty]
 		public const string ViewTagCreatorInfo = "view-tag-creator-info";
 		[JsonProperty]
 		public const string ManageRestrictedTag = "manage-restricted-tag";
 		[JsonProperty]
-		public const string DisassociateRestrictedTag = "disassociate-restricted-tag";
+		public const string DisassociateRestrictedTag = "disassociate-restricted-tag";		
+		[JsonProperty]
+		public const string ViewLeadSummaryWidget = "view-lead-summary-widget";
+		[JsonProperty]
+		public const string ViewWidgetStatsWidget = "view-widgets-stats-widget";
+		[JsonProperty]
+		public const string ViewDuplicatedContactsWidget = "view-duplicated-contacts-widget";
+		[JsonProperty]
+		public const string ViewDuplicatedContactsNotificationWidget = "view-duplicated-contacts-notification-widget";
+		[JsonProperty]
+		public const string ViewRecentInquiriesWidget = "view-recent-inquiries-widget";
+		[JsonProperty]
+		public const string ViewSalesPipelineWidget = "view-sales-pipeline-widget";
+		[JsonProperty]
+		public const string ViewCalendarWidget = "view-calendar-widget";
+		[JsonProperty]
+		public const string ViewNewListingsWidget = "view-new-listings-widget";
+		[JsonProperty]
+		public const string ViewMarketPulseWidget = "view-market-pulse-widget";
+		[JsonProperty]
+		public const string ViewNewsWidget = "view-news-widget";
+		[JsonProperty]
+		public const string HasConsultantBehavior = "has-consultant-behavior";
+		[JsonProperty]
+		public const string HasClearingCenterConsultantBehavior = "has-clearing-center-consultant-behavior";
+		[JsonProperty]
+		public const string HasCityRealtyConsultantBehavior = "has-city-realty-consultant-behavior";
+		[JsonProperty]
+		public const string HasClearingCenterManagerBehavior = "has-clearing-center-manager-behavior";
+		[JsonProperty]
+		public const string HasCityRealtyManagerBehavior = "has-city-realty-manager-behavior";
+		[JsonProperty]
+		public const string BulkReassignContactsAgents = "bulk-reassign-contacts-agent";
+		[JsonProperty]
+		public const string EditContactsTypes = "bulk-edit-contacts-types";
+		[JsonProperty]
+		public const string BulkEditContactsStatus = "bulk-edit-contacts-status";
 		[JsonProperty]
 		public const string ManageMkAutomationTemplates = "manage-marketing-automation-templates";
 		[JsonProperty]

@@ -16,23 +16,18 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Contacts
 		public int IdLead { get; set; }
 		public int? IdParentContact { get; set; }
 		public string ParentContactName { get; set; }
-		public int? IdContactGroup { get; set; }
-		public bool? IsContactGroupRestricted { get; set; }
-		public string ContactGroupName { get; set; }
-		public string ContactGroupKey { get; set; }
+		public string IdAgent { get; set; }
 		public int IdAccount { get; set; }
+		public int IdAccountGroup { get; set; }
+		public string AccountHierarchy { get; set; }
 		public ContactCompanyInfo Company { get; set; }
-		public int? IdCompany { get; set; }
-		public string CompanyName { get; set; }
-		public int? EmployeeCount { get; set; }
 		public ContactPreferenceInfo Preference { get; set; }
 		public SellerPreferenceInfo SellerPreference { get; set; }
 		public RenterPreferenceInfo RenterPreference { get; set; }
 		public LandlordPreferenceInfo LandlordPreference { get; set; }
-		public int IdAccountGroup { get; set; }
-		public string IdAgent { get; set; }
 		public string AgentName { get; set; }
-		public string Name { get; set; }
+		public string FirstName { get; set; }
+		public string LastName { get; set; }
 		public string Consultant { get; set; }
 		public string Title { get; set; }
 		public string Type { get; set; }
@@ -52,7 +47,6 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Contacts
 		public string AdditionalInfo { get; set; }
 		public string OfficeLocation { get; set; }
 		public string Website { get; set; }
-
 		public List<ContactPhoneInfo> Phones { get; set; }
 		public List<ContactEmailInfo> Emails { get; set; }
 		public List<ContactAddressInfo> Addresses { get; set; }
@@ -72,7 +66,6 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Contacts
 		public int IdUser { get; set; }
 		public int IdWebsite { get; set; }
 		public DateTime? LastActive { get; set; }
-		public string LeadStatusName { get; set; }
 		public bool IsRegistered { get; set; }
 		public int ContactListingsCount { get; set; }
 		public int SavedListingsCount { get; set; }
@@ -80,10 +73,9 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Contacts
 		public int ListingSearchesCount { get; set; }
 		public string LeadTypeName { get; set; }
 		public string LeadRoutingVerificationCode { get; set; }
-		public string RecommendedLeadToken { get; set; }
 		public string Flag { get; set; }
 		public string Comments { get; set; }
-		public int? IdLeadStatus { get; set; }
+		public int? IdContactStatus { get; set; }
 		public int? IdLeadType { get; set; }
 		public decimal? Referral { get; set; }
 		public int TotalResults { get; set; }
@@ -99,5 +91,6 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Contacts
 		public string ContactTypeIds { get; set; }
 		public int? IdAppUserConsultant { get; set; }
 		public IEnumerable<SecondaryOwnerInfo> SecondaryOwners { get; set; }
+		public ExternalSyncInfo ExternalSyncInfo { get; set; }
 	}
 }

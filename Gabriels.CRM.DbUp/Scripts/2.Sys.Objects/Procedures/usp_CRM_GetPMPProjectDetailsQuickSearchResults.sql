@@ -25,19 +25,19 @@ BEGIN
 				THEN IdRecord
 			ELSE NULL
 			END
-	FROM AppUser
+	FROM AppUser WITH (NOLOCK)
 	WHERE IdAppUser = @IdAppUser
 
 	SELECT @IdWebsite = IdWebsite
-	FROM Cache_ParentAccounts
+	FROM Cache_ParentAccounts WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
 
 	SELECT TOP (@ResultCount) T.Title AS Title
 		,ISNULL(pt.NAME, '') AS Subtitle
 		,t.IdTask AS Id
-	FROM Project_Tasks t
-	INNER JOIN Project_TaskTypes pt ON t.IdTaskType = pt.IdProjectTaskType
+	FROM Project_Tasks t WITH (NOLOCK)
+	INNER JOIN Project_TaskTypes pt WITH (NOLOCK) ON t.IdTaskType = pt.IdProjectTaskType
 	WHERE (
 			T.CreatedBy = @IdAppUser
 			OR T.Assignee = @IdAppUser
@@ -53,6 +53,7 @@ BEGIN
 		AND (
 			t.Title LIKE '%' + @SearchTerm + '%'
 			OR pt.NAME LIKE '%' + @SearchTerm + '%'
+			OR t.IdTaskRef LIKE '%' + @SearchTerm + '%'
 			)
 		AND t.IdTaskType IN (2,3,4,5,6,7,8,9,10,11,12,13,14)
 				

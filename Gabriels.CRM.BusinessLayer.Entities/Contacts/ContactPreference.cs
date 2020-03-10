@@ -17,7 +17,6 @@
 		public bool? PetsAllowed { get; set; }
 		public bool? IsPrimaryResidence { get; set; }
 		public bool? IsIncomeProperty { get; set; }
-		public int? IdLeadStatus { get; set; }
 		public bool? IsCurrentlyRenting { get; set; }
 		public decimal? MinCeilingHeight { get; set; }
 		public decimal? MaxCeilingHeight { get; set; }
@@ -31,5 +30,6 @@
 		public decimal? ResidentialBudget { get; set; }
 		public decimal? CommercialBudget { get; set; }
 		public int? Rank { get; set; }
+		public int? IdPropertyPurpose { get; set; }
 	}
 }

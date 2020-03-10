@@ -1,0 +1,65 @@
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+IF OBJECT_ID('usp_CRM_GetSavedEntries') IS NOT NULL
+	DROP PROCEDURE usp_CRM_GetSavedEntries
+GO
+
+CREATE PROCEDURE [dbo].[usp_CRM_GetSavedEntries] @IdUser INT
+	,@IdWebsite INT = NULL
+	,@EntryType VARCHAR(50) -- 'Listing' or 'Search'
+AS
+BEGIN
+	--08/31/15: Adjust dates with UTC offset for display
+	DECLARE @IdAccountGroup INT
+		,@IdAccount INT
+
+	SELECT TOP 1 @IdAccountGroup = IdAccountGroup
+		,@IdAccount = IdAccountPrimary
+	FROM dbo.Cache_ParentAccounts
+	WHERE IdWebsite = @IdWebsite
+
+	SELECT ISNULL(Channel, '') AS Channel
+		,ISNULL(CallString, '') AS CallString
+		,DateCreated = CONVERT(VARCHAR, DateCreated, 20)
+		,ISNULL(Title, '') AS Title
+		,LastModified = DateCreated
+		,CASE 
+			WHEN IsAlert = 0
+				THEN 'N'
+			ELSE 'Y'
+			END AS 'IsAlert'
+		,AlertType
+		,SearchLocation
+		,dbo.udf_CRM_GetListingUrl_IdListing(CallString, 'url') AS SeoURL
+	FROM dbo.vw_Personalization_Saved_Searches_Listings
+	WHERE IdUser = @IdUser
+		AND IdWebsite = ISNULL(@IdWebsite, IdWebsite)
+		AND MarkToDelete = 0
+		AND EntryType = @EntryType
+	
+	UNION
+	
+	SELECT 'sales'
+		,CAST(@IdWebsite AS VARCHAR) + '-l-' + IdListing
+		,ReportDate
+		,ISNULL(b.Title, '')
+		,ReportDate
+		,'' AS 'IsAlert'
+		,''
+		,''
+		,dbo.udf_CRM_GetListingUrl_IdListing(CAST(@IdWebsite AS VARCHAR) + '-l-' + IdListing, 'url') AS SeoURL
+	FROM dbo.Cache_MyPortfolio_ListingImpression a
+	LEFT JOIN dbo.RecordLookup b ON CAST(@IdWebsite AS VARCHAR) + '-l-' + a.IdListing = b.IdRecord
+	WHERE IdUser = @IdUser
+		AND @EntryType = 'Listing'
+	ORDER BY DateCreated DESC
+END
+GO
+
+GRANT EXEC
+	ON [dbo].usp_CRM_GetSavedEntries
+	TO [crm]

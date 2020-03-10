@@ -1,112 +1,130 @@
-
 SET ANSI_NULLS ON
 GO
+
 SET QUOTED_IDENTIFIER ON
 GO
 
 IF OBJECT_ID('usp_CRM_ConvertContactToLead') IS NOT NULL
-    DROP PROCEDURE usp_CRM_ConvertContactToLead
+	DROP PROCEDURE usp_CRM_ConvertContactToLead
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_ConvertContactToLead]
-	@AuthenticationToken VARCHAR(500),
-	@IdContact AS INT,
-	@ContactTypes ContactTypeTVP readonly
+CREATE PROCEDURE [dbo].[usp_CRM_ConvertContactToLead] @AuthenticationToken VARCHAR(500)
+	,@IdContact AS INT
+	,@ContactTypes ContactTypeTVP readonly
 AS
 BEGIN
 	DECLARE @IdAccount INT
 	DECLARE @IdAccountGroup INT
 	DECLARE @IdAgent VARCHAR(50)
-	
-	SELECT
-		@IdAccount = IdAccount,
-		@IdAccountGroup = IdAccountGroup,
-		@IdAgent = CASE WHEN RecordType = 2 THEN IdRecord ELSE NULL END
+
+	SELECT @IdAccount = IdAccount
+		,@IdAccountGroup = IdAccountGroup
+		,@IdAgent = CASE 
+			WHEN RecordType = 2
+				THEN IdRecord
+			ELSE NULL
+			END
 	FROM dbo.AppUser
 	WHERE AuthenticationToken = @AuthenticationToken
-	
-	SET	@IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup,@IdAccount) 
-		
-				
+
+	SET @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
+
 	IF @IdAccount IS NOT NULL
+	BEGIN
+		DECLARE @ErrorMessage AS VARCHAR(4000)
+		DECLARE @IdLead AS INT
+
+		IF EXISTS (
+				SELECT *
+				FROM dbo.Contact
+				WHERE IdContact = @IdContact
+					AND ISNULL(IdParentContact, 0) = 0
+					AND Active = 1
+					AND (
+						IdAccount = @IdAccount
+						OR @IdAccount = 0
+						)
+					AND IdAccountGroup = @IdAccountGroup
+				)
 		BEGIN
-			
-			DECLARE @ErrorMessage AS VARCHAR(4000)
-			DECLARE @IdLead AS INT
-			
-			
-			IF EXISTS (SELECT *
-						FROM dbo.Contact
-						WHERE IdContact = @IdContact AND ISNULL(IdParentContact,0) = 0 AND Active = 1 AND (IdAccount = @IdAccount OR @IdAccount = 0) AND IdAccountGroup = @IdAccountGroup)
-				BEGIN
-					SELECT @IdLead = IdLead
-					FROM dbo.Lead
-					WHERE IdContact = @IdContact AND IdLeadStatus > 0
-					
-					
-					IF (@IdLead IS NULL)
-						BEGIN
-							INSERT INTO dbo.Lead
-									( IdWebsite ,
-									  IdContact ,
-									  IdUser ,
-									  IdLeadStatus ,
-									  IdLeadType
-									)
-							VALUES  ( 0 , -- IdWebsite - int
-									  @IdContact , -- IdContact - int
-									  0 , -- IdUser - int
-									  10 , -- IdLeadStatus - int
-									  10  -- IdLeadType - int
-									)
-							        
-							SET @IdLead = SCOPE_IDENTITY()
+			SELECT @IdLead = L.IdLead
+			FROM dbo.Lead L WITH (NOLOCK)
+			INNER JOIN dbo.Contact C WITH (NOLOCK) ON L.IdContact = C.IdContact
+			WHERE C.IdContact = @IdContact
+				AND C.IdContactStatus > 0
 
+			IF (@IdLead IS NULL)
+			BEGIN
+				INSERT INTO dbo.Lead (
+					IdWebsite
+					,IdContact
+					,IdUser
+					,IdLeadType
+					)
+				VALUES (
+					0
+					,-- IdWebsite - int
+					@IdContact
+					,-- IdContact - int
+					0
+					,-- IdUser - int									 
+					10 -- IdLeadType - int
+					)
 
-							EXEC usp_CRM_AppendLeadActivity
-								@IdLead = @IdLead,
-								@IdLeadContact = @IdContact,
-								@ActivityType = 1000,
-								@IdAgent = '',
-								@IdRecord = '',
-								@Comments = 'AUTO CONTACT CONVERT',
-								@IdContact = @IdContact
+				SET @IdLead = SCOPE_IDENTITY()
 
-							Insert into ContactTypes(IdContact,IdContactType)
-							Select @IdContact,IdContactType
-							FROM @ContactTypes
+				UPDATE Contact
+				SET IdContactStatus = 10
+				WHERE IdContact = @IdContact
 
-						END
-					
-					IF (@IdLead IS NOT NULL) AND (@IdAccountGroup = 514)
-						UPDATE Lead
-						SET IdLeadStatus = 10
-						WHERE IdLead = @IdLead AND IdContact = @IdContact AND IdLeadStatus = 10010 --Confirm that this used to be a BHHS Contact
+				EXEC usp_CRM_AppendLeadActivity @IdLead = @IdLead
+					,@IdLeadContact = @IdContact
+					,@ActivityType = 1000
+					,@IdAgent = ''
+					,@IdRecord = ''
+					,@Comments = 'AUTO CONTACT CONVERT'
+					,@IdContact = @IdContact
+			END
 
-					-------------------------------------------------------------------------------------------------------------------------
-					-- Sync in ContactChangeLogs
-					-------------------------------------------------------------------------------------------------------------------------
-					INSERT INTO ContactChangeLogs(IdContact, [Action], [Source])
-					SELECT @IdContact, 'update', 'usp_CRM_ConvertContactToLead'
-				END
-			ELSE
-				BEGIN
-					SET @ErrorMessage = 'No Contact Found'
-				END
-		END 	
-	
+			INSERT INTO ContactTypes (
+				IdContact
+				,IdContactType
+				)
+			SELECT @IdContact
+				,IdContactType
+			FROM @ContactTypes
+
+			-------------------------------------------------------------------------------------------------------------------------
+			-- Sync in ContactChangeLogs
+			-------------------------------------------------------------------------------------------------------------------------
+			INSERT INTO ContactChangeLogs (
+				IdContact
+				,[Action]
+				,[Source]
+				)
+			SELECT @IdContact
+				,'update'
+				,'usp_CRM_ConvertContactToLead'
+		END
+		ELSE
+		BEGIN
+			SET @ErrorMessage = 'No Contact Found'
+		END
+	END
+
 	IF @IdLead IS NULL
-		BEGIN
-			SELECT -1 AS IdLead, @ErrorMessage AS ErrorMessage
-		END
+	BEGIN
+		SELECT - 1 AS IdLead
+			,@ErrorMessage AS ErrorMessage
+	END
 	ELSE
-		BEGIN
-			SELECT @IdLead AS IdLead, '' AS ErrorMessage
-		END
+	BEGIN
+		SELECT @IdLead AS IdLead
+			,'' AS ErrorMessage
+	END
 END
 GO
 
-
-GRANT EXEC ON [dbo].usp_CRM_ConvertContactToLead TO [crm]
-
-
+GRANT EXEC
+	ON [dbo].usp_CRM_ConvertContactToLead
+	TO [crm]
