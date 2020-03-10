@@ -53,14 +53,14 @@ FROM OPENQUERY([$SIREndecaServer$],
 		IdTeam					= a.IdTeam,
 		CodeAgentType	        = a.CodeAgentType 
 		
-	FROM $SIREndecaPervLoadDBName$.dbo.Prevload_Agents a
-		INNER JOIN $SIREndecaPervLoadDBName$.dbo.Prevload_Endeca_AgentsByIdWebsite b 
+	FROM [$SIREndecaPervLoadDBName$].dbo.Prevload_Agents a
+		INNER JOIN [$SIREndecaPervLoadDBName$].dbo.Prevload_Endeca_AgentsByIdWebsite b 
 			ON CAST(a.IdAccountGroup AS VARCHAR) + ''-a-'' + a.IdAgent = b.IdAgent
-		LEFT JOIN $SIREndecaPervLoadDBName$.dbo.Prevload_Endeca_AgentsCategoryValues_ByIdWebsite c
+		LEFT JOIN [$SIREndecaPervLoadDBName$].dbo.Prevload_Endeca_AgentsCategoryValues_ByIdWebsite c
 			ON a.IdAccountGroup = c.IdAccountGroup
 				AND b.IdAgent_Web = c.IdAgent_Web
 				AND c.FieldName = ''DecodeAgentDesignations''
-		LEFT JOIN $SIREndecaPervLoadDBName$.dbo.Prevload_Endeca_AgentsCategoryValues_ByIdWebsite d
+		LEFT JOIN [$SIREndecaPervLoadDBName$].dbo.Prevload_Endeca_AgentsCategoryValues_ByIdWebsite d
 			ON a.IdAccountGroup = d.IdAccountGroup
 				AND b.IdAgent_Web = d.IdAgent_Web
 				AND d.FieldName = ''DecodeSpokenLanguages'''
