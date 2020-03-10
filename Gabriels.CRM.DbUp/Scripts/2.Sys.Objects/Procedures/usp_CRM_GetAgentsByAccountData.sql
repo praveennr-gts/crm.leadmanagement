@@ -8,15 +8,14 @@ IF OBJECT_ID('usp_CRM_GetAgentsByAccountData') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetAgentsByAccountData
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_GetAgentsByAccountData] ---10,948,3,'Jessica  Sheevy',50
-	@IdAccountGroup INT
+CREATE PROCEDURE [dbo].[usp_CRM_GetAgentsByAccountData] @IdAccountGroup INT
 	,@IdAccount INT
 	,@IdAppUserContext INT
 	,@SearchTerm VARCHAR(50) = NULL
 	,@MaxNoOfAgents INT = 50
 AS
 BEGIN
-	SELECT TOP (@MaxNoOfAgents) b.IdAgent
+	SELECT DISTINCT TOP (@MaxNoOfAgents) b.IdAgent
 		,a.FirstName + ' ' + a.LastName AS 'AgentName'
 		,a.IdAppUser
 	FROM dbo.Appuser a WITH (NOLOCK)
@@ -41,7 +40,7 @@ BEGIN
 			,'City Realty Consultant'
 			)
 
-	SELECT Count(*) AS 'TotalNoOfAgent'
+	SELECT COUNT(DISTINCT a.IdRecord) AS 'TotalNoOfAgent'
 	FROM dbo.Appuser a WITH (NOLOCK)
 	INNER JOIN Cache_Agent b WITH (NOLOCK) ON b.IdAgent = a.IdRecord
 		AND a.IdAccountGroup = b.IdAccountGroup
@@ -64,9 +63,7 @@ BEGIN
 			,'City Realty Consultant'
 			)
 END
-GO
 
 GRANT EXEC
 	ON [dbo].usp_CRM_GetAgentsByAccountData
 	TO [crm]
-
