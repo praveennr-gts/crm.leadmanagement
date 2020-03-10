@@ -112,5 +112,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 		Task<WidgetsStats> GetWidgetsStatsAsync(int idAppUser);
 
+		Task<IEnumerable<string>> GetContactTitlesAsync();
 	}
 }

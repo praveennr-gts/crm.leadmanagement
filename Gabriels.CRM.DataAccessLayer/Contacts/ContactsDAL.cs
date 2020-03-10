@@ -1064,5 +1064,13 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 		{
 			await ExecuteAsync("usp_CRM_LogUnsubscribedContact", new {IdContact = idContact, IdAppUser = idAppUser});
 		}
+
+		public async Task<IEnumerable<string>> GetContactTitlesAsync(int idWebsite)
+		{
+			return await QueryAsync<string>("usp_Configuration_GetContactTitles", new
+			{
+				IdWebsite = idWebsite
+			});
+		}
 	}
 }

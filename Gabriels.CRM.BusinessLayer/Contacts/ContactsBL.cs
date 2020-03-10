@@ -1079,5 +1079,14 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			return Mapper.Map<WidgetsStats>(result);
 		}
+
+		public async Task<IEnumerable<string>> GetContactTitlesAsync()
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var result = await _contactsDAL.GetContactTitlesAsync(user.Website.IdWebsite);
+
+			return Mapper.Map<IEnumerable<string>>(result);
+		}
 	}
 }

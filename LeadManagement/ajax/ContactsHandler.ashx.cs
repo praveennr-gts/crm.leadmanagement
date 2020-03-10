@@ -78,6 +78,7 @@ namespace LeadManagement.ajax
 		private const string GetETeamMembers = "GetETeamMembers";
 		private const string GetConsultants = "GetConsultants";
 		private const string GetGtsConsultants = "GetGTSConsultants";
+		private const string GetContactTitles = "GetContactTitles";
 
 		public IContactsBL ContactsBL { get; set; }
 		public IContactStatusBulkHandlerBL ContactStatusBulkHandlerBL { get; set; }
@@ -1053,6 +1054,16 @@ namespace LeadManagement.ajax
 					return new ProcessActionResult
 					{
 						Status = true, Data = new {results}
+					};
+				}
+
+				case GetContactTitles:
+					{
+					var results = await ContactsBL.GetContactTitlesAsync();
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new { titles = results }
 					};
 				}
 
