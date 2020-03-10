@@ -29,15 +29,17 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 
 		Task<int> DeleteTemplateAsync(int idTemplate);
 
-		Task<IEnumerable<Template>> GetCrossMarketingWebsiteTemplatesAync();
+		Task<IEnumerable<Template>> GetCrossMarketingWebsiteTemplatesAsync();
 
-		Task<int> EnableCrossMarketingSettingForTemplatesAync(IEnumerable<IntValue> idTemplates);
+		Task<int> EnableCrossMarketingSettingForTemplatesAsync(IEnumerable<IntValue> idTemplates);
 
 		Task<IEnumerable<TemplatesTags>> GetTemplatesTagsAsync();
 
 		Task<Tuple<IEnumerable<EmailTemplate>, int>> GetEmailTemplatesAsync(int idEmailTemplateType = 20, string searchTerm = null, bool? isShared = null, int? idEmailTemplateGroup = null, int recordsFrom = 0, int recordsTo = 50);
 
 		Task<IEnumerable<Theme>> GetThemesAsync(string section);
+
+		Task<EmailTemplate> GetEmailTemplateByIdAsync(int idEmailTemplate);
 
 		Task<Tuple<IEnumerable<EmailTemplate>, int>> GetFavoriteTemplatesAsync(string searchTerm = null, int recordsFrom = 0, int recordsTo = 50);
 

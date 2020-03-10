@@ -35,7 +35,18 @@ namespace Gabriels.CRM.BusinessLayer.Account
 					dst.IdAgent = dst.RecordType == RecordType.Agent
 									? dst.IdUser : null;
 				});
-			CreateMap<AgentInfo, Agent>();
+
+			CreateMap<AgentInfo, Agent>()
+				.ForMember(dst => dst.AgentName, map => map.ResolveUsing(src =>
+				{
+					var agentName = src.AgentName;
+					if (string.IsNullOrEmpty(agentName))
+					{
+						agentName = (!string.IsNullOrEmpty(src.AgentNameFirst) ? src.AgentNameFirst : "") + " " + (!string.IsNullOrEmpty(src.AgentNameLast) ? src.AgentNameLast : "");
+					}
+					return agentName.Trim();
+				}));
+
 			CreateMap<RegionInfo, Region>();
 			CreateMap<AdminToolTokenInfo, AdminToolToken>();
 		}

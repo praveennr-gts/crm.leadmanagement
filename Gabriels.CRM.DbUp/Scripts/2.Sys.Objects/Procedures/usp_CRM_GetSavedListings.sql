@@ -28,19 +28,7 @@ BEGIN
 		,1 AS IsSaved
 		,IsAlert
 		,ISNULL(CallString, '') AS CallString
-		,SeoURL = CASE 
-			WHEN CallString LIKE '526-l%'
-				OR CallString LIKE '510-l%'
-				OR CallString LIKE '512-l%'
-				OR CallString LIKE '527-l%'
-				OR CallString LIKE '591-l%'
-				OR CallString LIKE '593-l%'
-				OR CallString LIKE '594-l%'
-				OR CallString LIKE '595-l%'
-				OR CallString LIKE '611-l%'
-				OR CallString LIKE '612-l%'
-				THEN 'http://www.elliman.com/' + dbo.udf_CRM_GetListing_IdMLS(CallString)
-			ELSE CASE 
+		,SeoURL =CASE 
 					WHEN CallString LIKE '%-%'
 						THEN CASE 
 								WHEN ISNUMERIC(LEFT(CallString, CHARINDEX('-', CallString) - 1)) = 1
@@ -48,7 +36,6 @@ BEGIN
 								ELSE @WebSiteUrl + 'id/' + CallString
 								END
 					END
-			END
 		,DateCreated = CONVERT(VARCHAR, DateCreated, 20)
 		,SearchLocation
 	FROM dbo.vw_Personalization_Saved_Searches_Listings

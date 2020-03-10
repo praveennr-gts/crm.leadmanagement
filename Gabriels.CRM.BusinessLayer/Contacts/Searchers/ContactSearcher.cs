@@ -116,12 +116,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			}
 			else if (_authorizationManager.UserHasManagerBehaviour && idAppUserConsultant == null)
 			{
-				consultants = (await _accountDAL.GetDEConsultantsAndManagers(user.CurrentContext.IdAppUserContext))
-					.Select(item => item.IdAppUser).ToList();
-				if (!consultants.Any())
-				{
-					consultants = new List<int> {-1};
-				}
+				consultants = (await _accountDAL.GetDEConsultantsAndManagers(user.CurrentContext.IdAppUserContext)).Select(item => item.IdAppUser).ToList();
 			}
 
 			var idContactsCollection = !string.IsNullOrEmpty(idContacts)

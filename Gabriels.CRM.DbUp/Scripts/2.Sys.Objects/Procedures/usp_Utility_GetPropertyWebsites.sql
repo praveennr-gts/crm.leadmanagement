@@ -16,6 +16,7 @@ BEGIN
 		,IdListing
 		,ISNULL(DedicatedDomain, '') AS DedicatedDomain
 		,DateCreated
+		,ISNULL(EnableRedirect,0) AS EnableRedirect
 	FROM Listing_PropertyWebsite
 	WHERE LEFT(IdListing, charindex('-', idlisting) - 1) IN (
 			SELECT DISTINCT ClientIdWebSite

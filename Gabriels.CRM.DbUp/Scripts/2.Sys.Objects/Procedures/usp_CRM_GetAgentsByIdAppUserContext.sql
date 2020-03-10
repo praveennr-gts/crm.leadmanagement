@@ -13,15 +13,16 @@ CREATE PROCEDURE [dbo].[usp_CRM_GetAgentsByIdAppUserContext] @IdAppUserContext I
 	,@Count INT = 20
 AS
 BEGIN
-	DECLARE @IdWebsite INT
-		,@WebsiteUrl VARCHAR(500)
+	DECLARE @IdWebsite INT		
 		,@IdAgent VARCHAR(50) = NULL
 		,@IsPrimaryAccount BIT = 0
 		,@IdAccount INT
 		,@AccountHierarchy NVARCHAR(200)
+		,@IdConsultants NVARCHARTVP
+		,@IdAccountGroup INT
 
 	SELECT @IdWebsite = ClientIdWebSite
-		,@WebsiteUrl = ISNULL(WebsiteUrl, '')
+		,@IdAccountGroup = b.IdAccountGroup		
 		,@IdAgent = CASE 
 			WHEN c.RecordType > 2
 				THEN NULL
@@ -44,6 +45,21 @@ BEGIN
 		SET @IsPrimaryAccount = 1
 	END
 
+	INSERT INTO @IdConsultants
+	SELECT A.IdRecord
+	FROM Appuser A
+	INNER JOIN AppUser_Contexts AC ON A.IdAppUser = AC.IdAppUser
+	INNER JOIN AppUser_Context_Roles ACR ON AC.IdAppUserContext = ACR.IdAppUserContext
+	INNER JOIN RolePermissions RP ON RP.IdRole = ACR.IdRole
+	INNER JOIN [Permissions] P ON P.IdPermission = RP.IdPermission
+	WHERE A.IdAccountGroup = @IdAccountGroup
+		AND A.Active = 'Y'
+		AND P.[Key] IN (
+			'has-city-realty-consultant-behavior'
+			,'has-clearing-center-consultant-behavior'
+			)
+		AND A.AccountHierarchy LIKE @AccountHierarchy + '%'
+
 	SELECT TOP (@Count) IdAgent = LOWER(a.IdAgent)
 		,AgentName = ISNULL(a.AgentNameFirst, '') + ISNULL(' ' + a.AgentNameLast, '')
 	FROM dbo.Cache_Agent a WITH (NOLOCK)
@@ -51,17 +67,22 @@ BEGIN
 		AND a.IdAccount = b.IdAccount
 		AND a.IdAccountGroup = b.IdAccountGroup
 		AND b.Active = 'Y'
-	WHERE a.IdWebsite = @IdWebsite
+	LEFT JOIN @IdConsultants c ON c.[Value] = b.IdRecord
+	LEFT JOIN dbo.Configuration_CorpRegionWebsiteMapping CC WITH (NOLOCK) ON a.IdWebsite = CC.RegionIdWebsite
+	WHERE (
+			a.IdWebsite = @IdWebsite
+			OR @IdWebsite = CC.CorpIdWebsite
+			)
 		AND (
 			b.RecordType = 2
 			OR b.RecordType IS NULL
 			)
 		AND (
-				@IsPrimaryAccount = 1
-				OR @IdAccount = 0
-				OR a.IdAccount = @IdAccount
-				OR a.AccountHierarchy LIKE @AccountHierarchy + '%'
-				)
+			@IsPrimaryAccount = 1
+			OR @IdAccount = 0
+			OR a.IdAccount = @IdAccount
+			OR a.AccountHierarchy LIKE @AccountHierarchy + '%'
+			)
 		AND (
 			ISNULL(@SearchTerm, '') = ''
 			OR ISNULL(a.AgentNameFirst, '') + ISNULL(' ' + a.AgentNameLast, '') LIKE '%' + @SearchTerm + '%'
@@ -81,11 +102,11 @@ BEGIN
 						)
 				)
 			)
+		AND c.[Value] IS NULL
 	ORDER BY a.AgentNameFirst
 END
-
 GO
 
-GRANT EXEC 
+GRANT EXEC
 	ON [dbo].[usp_CRM_GetAgentsByIdAppUserContext]
 	TO [crm]

@@ -52,7 +52,8 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 			nameof(ContactFamilyMemberInfo.IdContactRelationshipType),
 			nameof(ContactFamilyMemberInfo.Birthday),
 			nameof(ContactFamilyMemberInfo.Notes),
-			nameof(ContactFamilyMemberInfo.Action)
+			nameof(ContactFamilyMemberInfo.Action),
+			nameof(ContactFamilyMemberInfo.Email)
 		};
 
 		private static readonly List<string> contactType = new List<string>

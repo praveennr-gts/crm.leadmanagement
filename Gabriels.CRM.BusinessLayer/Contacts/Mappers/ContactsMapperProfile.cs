@@ -110,8 +110,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 			CreateMap<ContactAddress, ContactAddressInfo>();
 			CreateMap<ContactListing, ContactListingInfo>();
 			CreateMap<ContactFamilyMember, ContactFamilyMemberInfo>()
-				.ForMember(dst => dst.Birthday,
-					map => map.ResolveUsing(src => !string.IsNullOrEmpty(src.Birthday) ? Convert.ToDateTime(src.Birthday) : (DateTime?)null));
+				.ForMember(dst => dst.Birthday, 
+					map => map.ResolveUsing(src => !string.IsNullOrEmpty(src.Birthday) ? Convert.ToDateTime(src.Birthday) : (DateTime?) null));
 			CreateMap<ContactType, ContactTypeInfo>();
 			CreateMap<ContactNote, ContactNoteInfo>();
 
