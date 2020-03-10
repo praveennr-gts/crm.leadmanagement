@@ -22,9 +22,8 @@ namespace Gabriels.CRM.BusinessLayer.MarketingAutomationSettings
 			bool sendToCompanyAgentsArea,
 			bool sendToMatchingBuyers,
 			bool sendToPrivateGroup,
-			bool sendToSharedGroups,
-			bool sendToTags,
-			IEnumerable<IntValue> idTags,
+			IEnumerable<IntValue> idCompanySendOnlyTags,
+			IEnumerable<IntValue> idCustomTags,
 			bool createPropertyWebsite,
 			int idPropertyWebsiteTemplate,
 			bool shareOnSocialMedia);

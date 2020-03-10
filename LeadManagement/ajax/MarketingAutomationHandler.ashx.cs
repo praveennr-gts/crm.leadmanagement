@@ -43,7 +43,8 @@ namespace LeadManagement.ajax
 								Message = "Invalid 'printTemplates' parameter."
 							};
 
-						var idTags = HelperMethods.ConvertFromObjectToIntValueList(ActionParameters.GetObject("idTags"));
+						var idCompanySendOnlyTags = HelperMethods.ConvertFromObjectToIntValueList(ActionParameters.GetObject("idCompanySendOnlyTags"));
+						var idCustomTags = HelperMethods.ConvertFromObjectToIntValueList(ActionParameters.GetObject("idCustomTags"));
 						
 						var result = await MarketingAutomationSettingsBL.SaveMkAutomationSettingsAsync(
 							printTemplates,
@@ -55,9 +56,8 @@ namespace LeadManagement.ajax
 							ActionParameters.GetBool("sendToCompanyAgentsArea"),
 							ActionParameters.GetBool("sendToMatchingBuyers"),
 							ActionParameters.GetBool("sendToPrivateGroup"),
-							ActionParameters.GetBool("sendToSharedGroups"),
-							ActionParameters.GetBool("sendToTags"),
-							idTags,
+							idCompanySendOnlyTags,
+							idCustomTags,
 							ActionParameters.GetBool("createPropertyWebsite"),
 							ActionParameters.GetInt("idPropertyWebsiteTemplate"),
 							ActionParameters.GetBool("shareOnSocialMedia")

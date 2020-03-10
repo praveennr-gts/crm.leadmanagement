@@ -36,9 +36,8 @@ namespace Gabriels.CRM.DataAccessLayer.MarketingAutomationSettings
 			bool sendToCompanyAgentsArea,
 			bool sendToMatchingBuyers,
 			bool sendToPrivateGroup,
-			bool sendToSharedGroups,
-			bool sendToTags,
-			IEnumerable<IntValueInfo> idTags,
+			IEnumerable<IntValueInfo> idCompanySendOnlyTags,
+			IEnumerable<IntValueInfo> idCustomTags,
 			bool createPropertyWebsite,
 			int idPropertyWebsiteTemplate,
 			bool shareOnSocialMedia)
@@ -55,9 +54,8 @@ namespace Gabriels.CRM.DataAccessLayer.MarketingAutomationSettings
 				SendToCompanyAgentsArea = sendToCompanyAgentsArea ? 1 : 0,
 				SendToMatchingBuyers = sendToMatchingBuyers ? 1 : 0,
 				SendToPrivateGroup = sendToPrivateGroup ? 1 : 0,
-				SendToSharedGroups = sendToSharedGroups ? 1 : 0,
-				SendToTags = sendToTags ? 1 : 0,
-				IdTags = (idTags ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType),
+				IdCompanySendOnlyTags = (idCompanySendOnlyTags ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType),
+				IdCustomTags = (idCustomTags ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType),
 				CreatePropertyWebsite = createPropertyWebsite ? 1 : 0,
 				IdPropertyWebsiteTemplate = idPropertyWebsiteTemplate,
 				ShareOnSocialMedia = shareOnSocialMedia ? 1 : 0

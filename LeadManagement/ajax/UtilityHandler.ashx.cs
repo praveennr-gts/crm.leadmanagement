@@ -12,6 +12,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Web;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 
 namespace LeadManagement.ajax
@@ -224,6 +225,20 @@ namespace LeadManagement.ajax
 
 				case PreviewGeneratedTemplate:
 				{
+					var idListings = ActionParameters.GetString("idlistings");
+					if (string.IsNullOrEmpty(idListings))
+					{
+						var listing = Gabriels.CRM.LeadCore.Utilities.EndecaUtility.GetRandomRecord(
+							PipelineType.ActiveListings,
+							currentUser.Website.IdWebsite, 
+							RecordType.Listing, 
+							new List<string> {"IdListing"});
+						if (listing != null && listing.Any())
+						{
+							idListings = listing.First().Value;
+						}
+					}
+
 					var sections = TemplateController.GetEmailTemplateListingSection();
 					var sectionData = sections.Select(
 							section => section.Value + "=" + ActionParameters.GetString(section.Value))
@@ -232,7 +247,7 @@ namespace LeadManagement.ajax
 					//postData += "&OpenHouse=" + ActionParameters.GetString("OpenHouse"); - for each template section we create something like that...
 
 					postData = "Template=" + ActionParameters.GetInt("Template");
-					postData += "&idlistings=" + ActionParameters.GetString("idlistings");
+					postData += "&idlistings=" + idListings;
 					postData += "&" + string.Join("&", sectionData);
 
 					return GetUtilityActionResult(currentUser, url, postData);
