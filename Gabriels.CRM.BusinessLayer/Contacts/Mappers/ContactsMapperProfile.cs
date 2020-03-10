@@ -35,7 +35,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 				.ForMember(dst => dst.PurchaseDate,
 					map => map.ResolveUsing(src => src.PurchaseDate.HasValue ? src.PurchaseDate.ToString() : null))
 				.ForMember(dst => dst.IsCompanyLead,
-					map => map.ResolveUsing(src => string.IsNullOrEmpty(src.IdAgent)));
+					map => map.ResolveUsing(src => !string.IsNullOrEmpty(src.Flag) && src.Flag.Equals("Company Lead", StringComparison.InvariantCultureIgnoreCase)));
 
 			CreateMap<ContactCompanyInfo, ContactCompany>();
 			CreateMap<ContactPreferenceInfo, ContactPreference>();
