@@ -16,6 +16,7 @@ using System.IO;
 using System.Linq;
 using System.Net;
 using System.Threading.Tasks;
+using Gabriels.CRM.Common.Utilities;
 using System.Web.SessionState;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 
@@ -36,6 +37,8 @@ namespace LeadManagement.ajax
 		private const string GetAgentsByTeam = "GetAgentsByTeam";
 		private const string GetAgentsByAccountData = "GetAgentsByAccountData";
 		private const string GetAgentsBySearchTerm = "GetAgentsBySearchTerm";
+		private const string GetAgentsWithOrWithoutUserAccountsByAccountData = "GetAgentsWithOrWithoutUserAccountsByAccountData";
+		private const string GetBrokerAgentsWithOrWithoutUserAccountsByAccountData = "GetBrokerAgentsWithOrWithoutUserAccountsByAccountData";
 
 		private const string GetDeClearingCenterAgents = "GetDEClearingCenterAgents";
 		private const string GetDeCityRealtyAgents = "GetDECityRealtyAgents";
@@ -56,9 +59,6 @@ namespace LeadManagement.ajax
 		private const string ViewAllUsers = "ViewAllUsers";
 		private const string GetOffices = "GetOffices";
 		private const string GetAgentContactInfo = "GetAgentContactInfo";
-		private const string ViewAll = "ViewAll";
-		private const string GetBrokerAgents = "GetBrokerAgents";
-		private const string GetAgentsWithUserAccounts = "GetAgentsWithUserAccounts";
 		private const string GetAgentsDetailsByIds = "GetAgentsDetailsByIds";
 		private const string AllowSiteSetup = "AllowSiteSetup";
 		private const string GetCMSWebsiteRedirect = "GetCMSWebsiteRedirect";
@@ -152,7 +152,7 @@ namespace LeadManagement.ajax
 
 				case GetAgentsByAccountData:
 				{
-					var result = await AccountBL.GetAgentsByAccountDataAsync(ActionParameters.GetInt("idAccount"),
+					var result = await AccountBL.GetAgentsByAccountDataAsync(ActionParameters.GetIntOrNull("idAccount") ?? currentUser.IdAccount,
 						ActionParameters.GetString("searchTerm"), ActionParameters.GetIntOrNull("maxNoOfAgents"));
 
 					return new ProcessActionResult
@@ -265,7 +265,42 @@ namespace LeadManagement.ajax
 						Status = true, Data = new {users = result}
 					};
 				}
+				case GetAgentsWithOrWithoutUserAccountsByAccountData:
+				{
+					var result = await AccountBL.GetAgentsWithOrWithoutUserAccountsByAccountDataAsync(
+											ActionParameters.GetIntOrNull("idAccount") ?? currentUser.IdAccount,
+											ActionParameters.GetString("idAgent") ?? currentUser.IdAgent,
+											ActionParameters.GetString("searchTerm"),
+											ActionParameters.GetIntOrNull("maxNoOfAgents") ?? 50);
 
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new
+						{
+							agents = result.Item1.Select(agent => new { Key = agent.IdAgent, Value = agent.AgentName, agent.IdTeam, agent.Active, agent.IdAppUser }).ToArray(),
+							totalNoOfAgents = result.Item2
+						}
+					};
+				}
+				case GetBrokerAgentsWithOrWithoutUserAccountsByAccountData:
+				{
+					var result = await AccountBL.GetBrokerAgentsWithOrWithoutUserAccountsByAccountDataAsync(
+											ActionParameters.GetIntOrNull("idAccount") ?? currentUser.IdAccount,
+											ActionParameters.GetString("searchTerm"),
+											ActionParameters.GetIntOrNull("maxNoOfAgents") ?? 50);
+
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new
+						{
+							agents = result.Item1.Select(agent => new { Key = agent.IdAgent, Value = agent.AgentName, agent.IdAppUser }).ToArray(),
+							totalNoOfAgents = result.Item2
+						}
+					};
+				}
+				
 				case IsValidExchangeServerAccount:
 				{
 					var result = AccountBL.IsValidExchangeServerAccount(
@@ -470,65 +505,22 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case ViewAll:
-				{
-					//gets the agent registered...
-					return new ProcessActionResult
-					{
-						Status = true,
-						Data = new
-						{
-							agents = UserController.GetAgents().Select(agent => new
-							{
-								Key = agent.AgentId,
-								Value = agent.AgentName,
-								agent.IdTeam,
-								agent.Active,
-								agent.IdAppUser
-							}).ToArray()
-						}
-					};
-				}
-
-				case GetBrokerAgents:
-				{
-					var myAgents = UserController.GetBrokerAgents().Select(agentInfo => new
-					{
-						Key = agentInfo.AgentId,
-						Value = agentInfo.AgentName,
-						Active = agentInfo.Active
-					}).ToList();
-					return new ProcessActionResult
-					{
-						Status = true,
-						Data = new {brokerAgents = myAgents.ToArray()}
-					};
-				}
-
-				case GetAgentsWithUserAccounts:
-				{
-					var agentsWithUserAccounts = UserController.GetAgentsWithUserAccounts().Select(agent => new
-					{
-						Key = agent.AgentId,
-						Value = agent.AgentName,
-						agent.IdAppUser
-					}).ToList();
-					return new ProcessActionResult
-					{
-						Status = true, Data = new {agents = agentsWithUserAccounts.ToArray()}
-					};
-				}
-
 				case GetAgentsDetailsByIds:
 				{
-					var user = ApplicationUserProvider.GetApplicationUser();
-					var ids = (List<string>) LeadManagementHelper.Deserialize(
-								ActionParameters.GetString("idAgents", "[]"), typeof(List<string>))
-							?? new List<string>();
-					var agentsInfo = UserController.GetAgentsDetailsByIds(user.Website.IdWebsite, ids);
+					var idAgents = HelperMethods.ConvertFromObjectToStringValueList(ActionParameters.GetObject("idAgents"));
+					if (idAgents == null)
+						return new ProcessActionResult
+						{
+							Status = false,
+							Message = "Invalid 'idAgents' parameter."
+						};
+
+					var result = await AccountBL.GetAgentsDetailsByIdsAsync(idAgents);
+
 					return new ProcessActionResult
 					{
-						Status = true, Data = agentsInfo
+						Status = true,
+						Data = result
 					};
 				}
 
@@ -583,49 +575,6 @@ namespace LeadManagement.ajax
 							}
 						};
 					}
-
-				case CreateTeam:
-				{
-					var idTeam = TeamController.CreateTeam(
-						ActionParameters.GetString("Name"),
-						ActionParameters.GetString("Description"),
-						ActionParameters.GetString("IdAgentList"),
-						ActionParameters.GetString("IdAgentTeamLeaderList"));
-
-					return new ProcessActionResult
-					{
-						Status = idTeam != -1, Data = idTeam != -1 ? new {idTeam} : null
-					};
-				}
-
-				case UpdateTeam:
-				{
-					status = TeamController.UpdateAgentTeam(ActionParameters.GetInt("IdTeam"),
-						ActionParameters.GetString("Name"),
-						ActionParameters.GetString("Description"),
-						ActionParameters.GetString("IdAgentList"),
-						ActionParameters.GetString("IdAgentTeamLeaderList"),
-						ActionParameters.GetString("Active"));
-
-					return new ProcessActionResult
-					{
-						Data = null,
-						Status = status,
-						Message = status ? "Error Updating Team" : "Success Updating Team"
-					};
-				}
-
-				case DeleteTeam:
-				{
-					status = TeamController.DeleteTeam(ActionParameters.GetInt("IdTeam"));
-					return new ProcessActionResult
-					{
-						Data = null,
-						Status = status,
-						Message = status ? "Error Deleting Team" : "Success Deleting Team"
-					};
-				}
-
 				#endregion
 
 				#region User

@@ -237,7 +237,6 @@
 		ViewCompanyListings,
 		PreviewListingAlertResults,
 		GetAllShowings,
-		GetAgentsAllFields,
 		RegisterUser,
 		PushMessage,
 		ViewAllMessages,

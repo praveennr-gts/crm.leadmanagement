@@ -1,4 +1,5 @@
-﻿using Gabriels.CRM.BusinessLayer.ComingSoonPropertyWebsite;
+﻿using Gabriels.CRM.BusinessLayer.Account;
+using Gabriels.CRM.BusinessLayer.ComingSoonPropertyWebsite;
 using Gabriels.CRM.BusinessLayer.Contacts;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
@@ -92,6 +93,7 @@ namespace LeadManagement.ajax
 		public IContactsBL ContactsBL { get; set; }
 		public IPropertyWebsiteBL PropertyWebsiteBL { get; set; }
 		public IComingSoonPropertyWebsiteBL ComingSoonPropertyWebsiteBL { get; set; }
+		public IAccountBL AccountBL { get; set; }
 
 		public override async Task<ProcessActionResult> GetActionResult(string action)
 		{
@@ -487,6 +489,10 @@ namespace LeadManagement.ajax
 								throw new AuthorizationException();
 							}
 
+							List<string> idAgentsFromTeam = null;
+							if (FeatureConfiguration.IsFeatureEnabled("enableViewTeamMembersListings"))
+								idAgentsFromTeam = (await AccountBL.GetTeamMembersByIdAppUserForListingsAsync()).Select(agent => agent.IdAgent).ToList();
+
 							myListings = await ListingsBL.GetFilteredListingsAsync(
 								ActionParameters.GetParameters(), 
 								Gabriels.CRM.BusinessLayer.Entities.Enums.ListingFilterType.AgentListings);
@@ -504,6 +510,10 @@ namespace LeadManagement.ajax
 							{
 								throw new AuthorizationException();
 							}
+
+							List<string> idAgentsFromTeam = null;
+							if (FeatureConfiguration.IsFeatureEnabled("enableViewTeamMembersListings"))
+								idAgentsFromTeam = (await AccountBL.GetTeamMembersByIdAppUserForListingsAsync()).Select(agent => agent.IdAgent).ToList();
 
 							myListings = await ListingsBL.GetFilteredListingsAsync(
 								ActionParameters.GetParameters(), 
@@ -631,6 +641,10 @@ namespace LeadManagement.ajax
 						{
 							throw new AuthorizationException();
 						}
+
+						List<string> idAgentsFromTeam = null;
+						if (FeatureConfiguration.IsFeatureEnabled("enableViewTeamMembersListings"))
+							idAgentsFromTeam = (await AccountBL.GetTeamMembersByIdAppUserForListingsAsync()).Select(agent => agent.IdAgent).ToList();
 
 						var filteredListings = await ListingsBL.GetFilteredListingsAsync(ActionParameters.GetParameters(), Gabriels.CRM.BusinessLayer.Entities.Enums.ListingFilterType.AgentSoldListings);
 

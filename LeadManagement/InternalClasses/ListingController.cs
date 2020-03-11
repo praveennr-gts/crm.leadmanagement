@@ -269,6 +269,7 @@ namespace Gabriels.CRM.LeadManagement
 
 		#endregion
 
+
 		#region Showings And Instructions
 		public static bool UpdateShowing(int IdShowing,
 											string StartDate,

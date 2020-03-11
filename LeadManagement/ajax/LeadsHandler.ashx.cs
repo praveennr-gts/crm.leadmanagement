@@ -19,6 +19,7 @@ using System.Threading.Tasks;
 using System.Web;
 using System.Web.SessionState;
 using Gabriels.CRM.BusinessLayer.Entities.Templates;
+using Gabriels.CRM.BusinessLayer.Account;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 
 namespace LeadManagement.ajax
@@ -70,6 +71,7 @@ namespace LeadManagement.ajax
 		public ITeamsBL TeamsBL { get; set; }
 
 		public IDXServiceProxyBL DxServiceProxyBL { get; set; }
+		public IAccountBL AccountBL { get; set; }
 
 		/// <inheritdoc />
 		public override async Task<ProcessActionResult> GetActionResult(string action)
@@ -117,10 +119,10 @@ namespace LeadManagement.ajax
 					var leads = (List<Lead>) leadResults.Data;
 
 					var leadWrappers = leads.Select(l => l.ToWrapper()).ToList();
-					var brokerAgents = UserController.GetBrokerAgents();
+					var myAgents = await AccountBL.GetAgentsDetailsByIdsAsync(leadWrappers.Select(lead => new StringValue { Value = lead.IdAgent }));
 					foreach (var lead in leadWrappers)
 					{
-						var agentInfo = LeadManagementHelper.AgentLookupById(brokerAgents, lead.IdAgent);
+						var agentInfo = LeadManagementHelper.AgentLookupById(myAgents, lead.IdAgent);
 						lead.AgentName = string.IsNullOrEmpty(agentInfo.AgentName)
 							? "[unassigned]"
 							: agentInfo.AgentName;
@@ -325,8 +327,8 @@ namespace LeadManagement.ajax
 								predefinedTagGroups = tags.Where(c => c.IsPredefined).ToArray(),
 								leadtypegroups = leadTypes,
 								agents = currentUser.RecordType != RecordType.Agent
-									? UserController.GetRegisteredAgents()
-										.Select(agentInfo => new {agentInfo.AgentId, agentInfo.AgentName})
+									? (await AccountBL.GetAgentsWithOrWithoutUserAccountsByAccountDataAsync(currentUser.IdAccount, currentUser.IdAgent, null, 50)).Item1
+									.Select(agentData => new { agentData.IdAgent, agentData.AgentName })
 									: null
 							}
 						};

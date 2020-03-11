@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using Autofac.Extras.DynamicProxy;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.Common.Interceptors.Setup;
 
 namespace Gabriels.CRM.BusinessLayer.Account
@@ -46,13 +47,21 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 		Task<Tuple<IEnumerable<Agent>, int>> GetAgentsByAccountDataAsync(int idAccount, string searchTerm, int? maxNoOfAgents);
 
+		Task<Tuple<IEnumerable<Agent>, int>> GetAgentsWithOrWithoutUserAccountsByAccountDataAsync(int idAccount, string idAgent, string searchTerm, int maxNoOfAgents);
+
+		Task<Tuple<IEnumerable<Agent>, int>> GetBrokerAgentsWithOrWithoutUserAccountsByAccountDataAsync(int idAccount, string searchTerm, int maxNoOfAgents);
+
 		Task<IEnumerable<Agent>> GetAgentsBySearchTermAsync(string searchTerm, int count);
+
+		Task<IEnumerable<Agent>> GetAgentsDetailsByIdsAsync(IEnumerable<StringValue> idAgents);
 
 		Task<IEnumerable<Agent>> GetAgentsForReportFilterAsync(string searchTerm, int count);
 
 		Task<Tuple<IEnumerable<Agent>, int>> GetDEClearingCenterAgentsAsync(string searchTerm, int? maxNoOfAgents);
 
 		Task<Tuple<IEnumerable<Agent>, int>> GetDECityRealtyAgentsAsync(string searchTerm, int? maxNoOfAgents);
+
+		Task<IEnumerable<Agent>> GetTeamMembersByIdAppUserForListingsAsync();
 
 		bool IsValidExchangeServerAccount(string server, string login, string password, string ewsDefaultUrl);
 
