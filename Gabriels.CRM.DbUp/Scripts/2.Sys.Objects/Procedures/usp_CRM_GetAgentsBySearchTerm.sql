@@ -16,21 +16,26 @@ BEGIN
 	DECLARE @IdWebsite INT
 		,@WebsiteUrl VARCHAR(500)
 
-	SELECT @IdWebsite = IdWebSite
+	SELECT @IdWebsite = ClientIdWebSite
 		,@WebsiteUrl = ISNULL(WebsiteUrl, '')
 	FROM Cache_ParentAccounts a WITH (NOLOCK)
 	INNER JOIN AppUser_Contexts b WITH (NOLOCK) ON a.IdAccountGroup = b.IdAccountGroup
 		AND a.IdAccount = b.IdAccount
 	WHERE b.IdAppUserContext = @IdAppUserContext
 
-	SELECT TOP (@Count) IdAgent = LOWER(a.IdAgent)
-		,AgentName = ISNULL(a.AgentNameFirst,'') + ISNULL(' ' + a.AgentNameLast,'')
+	SELECT DISTINCT TOP (@Count) IdAgent = LOWER(a.IdAgent)
+		,AgentName = ISNULL(a.AgentNameFirst, '') + ISNULL(' ' + a.AgentNameLast, '')
 	FROM dbo.Cache_Agent a WITH (NOLOCK)
+	INNER JOIN Cache_ParentAccounts cp WITH (NOLOCK) ON A.IdAccountGroup = cp.IdAccountGroup
+		AND A.IdAccount = cp.IdAccount
 	LEFT JOIN dbo.AppUser b WITH (NOLOCK) ON a.IdAgent = b.IdRecord
 		AND a.IdAccount = b.IdAccount
 		AND a.IdAccountGroup = b.IdAccountGroup
 		AND b.Active = 'Y'
-	WHERE a.IdWebsite = @IdWebsite
+	WHERE (
+			cp.ClientIdWebSite = @IdWebsite
+			OR cp.IdWebsite = @IdWebsite
+			)
 		AND (
 			b.RecordType NOT IN (
 				5
@@ -41,9 +46,9 @@ BEGIN
 			)
 		AND (
 			ISNULL(@SearchTerm, '') = ''
-			OR ISNULL(a.AgentNameFirst,'') + ISNULL(' ' + a.AgentNameLast,'') LIKE '%' + @SearchTerm + '%'
+			OR ISNULL(a.AgentNameFirst, '') + ISNULL(' ' + a.AgentNameLast, '') LIKE '%' + @SearchTerm + '%'
 			)
-	ORDER BY a.AgentNameFirst
+	ORDER BY AgentName
 END
 GO
 
