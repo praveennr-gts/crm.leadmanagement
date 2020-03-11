@@ -35,10 +35,7 @@ BEGIN
 			ISNULL(@SearchTerm, '') = ''
 			OR c.FirstName + ' ' + c.LastName LIKE '%' + @SearchTerm + '%'
 			)
-		AND r.RoleName NOT IN (
-			'Clearing Center Consultant'
-			,'City Realty Consultant'
-			)
+		
 
 	SELECT Count(*) AS 'TotalNoOfAgents'
 	FROM dbo.Team a WITH (NOLOCK)
@@ -59,14 +56,11 @@ BEGIN
 			ISNULL(@SearchTerm, '') = ''
 			OR c.FirstName + ' ' + c.LastName LIKE '%' + @SearchTerm + '%'
 			)
-		AND r.RoleName NOT IN (
-			'Clearing Center Consultant'
-			,'City Realty Consultant'
-			)
+	
 END
+
 GO
 
 GRANT EXEC
 	ON [dbo].usp_CRM_GetAgentsByTeam
 	TO [crm]
-
