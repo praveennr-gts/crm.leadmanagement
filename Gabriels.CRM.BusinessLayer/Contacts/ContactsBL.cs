@@ -1,6 +1,7 @@
 ﻿using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.BusinessLayer.Contacts.Getters;
+using Gabriels.CRM.BusinessLayer.Contacts.SyncApi;
 using Gabriels.CRM.BusinessLayer.DXService;
 using Gabriels.CRM.BusinessLayer.DXServiceProxy;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
@@ -25,6 +26,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Gabriels.CRM.BusinessLayer.Entities.Contacts.SyncApi;
 
 namespace Gabriels.CRM.BusinessLayer.Contacts
 {
@@ -41,6 +43,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		private readonly IContactESInfoByContactInfoGetter _contactESInfoByContactInfoGetter;
 		private readonly IContactValidatorBL _contactValidatorBL;
 		private readonly IAuthorizationManager _authorizationManager;
+		private readonly IContactSyncApi _contactSyncApi;
 
 		public ContactsBL(IContactsDAL contactsDAL, ITimeZoneBL timeZoneBL, IApplicationUserProvider applicationUserProvider,
 			IConfigurationBL configurationBL, IListingSearchFilters listingSearchFilters, IListingsDAL listingsDAL, IDXServiceProxyBL dxServiceProxyBL)
@@ -109,21 +112,29 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			});
 		}
 
-		public async Task<ContactResult> CreateContactAsync(Contact contact)
+		public async Task<ContactResult> CreateContactAsync(Contact contact, bool syncWithReSource = false)
 		{
 			var validationResults = await _contactValidatorBL.ValidateContactAsync(contact);
 			var invalidValues = validationResults.Where(r => !r.IsValid).ToList();
 			if (invalidValues.Count > 0)
 			{
-				return new ContactResult { Message = string.Join(", ", invalidValues.Select(er => string.Join(", ", er.Errors.Select(e => e.ErrorMessage)))) };
+				return new ContactResult
+				{
+					Message = string.Join(", ", invalidValues.Select(
+						er => string.Join(", ", er.Errors.Select(e => e.ErrorMessage))))
+				};
 			}
 
 			var user = _applicationUserProvider.GetApplicationUser();
+			var idAgent = (user.RecordType == RecordType.Agent)
+						&& string.IsNullOrEmpty(contact.IdAgent)
+				? user.IdAgent
+				: contact.IdAgent;
 
-			string idAgent = (user.RecordType == RecordType.Agent)
-							&& string.IsNullOrEmpty(contact.IdAgent) ? user.IdAgent : contact.IdAgent;
-
-			if (idAgent == "0") idAgent = null;
+			if (idAgent == "0")
+			{
+				idAgent = null;
+			}
 
 			contact.SecondaryOwners = contact.SecondaryOwners ?? new List<SecondaryOwner>();
 
@@ -135,28 +146,32 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			if (_authorizationManager.UserHasManagerBehaviour)
 			{
-				((List<SecondaryOwner>)contact.SecondaryOwners).Add(new SecondaryOwner
+				((List<SecondaryOwner>) contact.SecondaryOwners).Add(new SecondaryOwner
 				{
 					IdAppUser = user.IdAppUser,
 					IdAccount = user.IdAccount,
 					IdAccountGroup = user.IdAccountGroup,
 					AccountHierarchy = user.AccountHierarchy,
-					AssignmentType = _authorizationManager.IsUserAuthorized(PermissionKey.HasClearingCenterManagerBehavior) ? SecondaryOwnerAssignmentType.ClearingCenter : SecondaryOwnerAssignmentType.CityRealty
+					AssignmentType =
+						_authorizationManager.IsUserAuthorized(PermissionKey.HasClearingCenterManagerBehavior)
+							? SecondaryOwnerAssignmentType.ClearingCenter
+							: SecondaryOwnerAssignmentType.CityRealty
 				});
 			}
 
 			contact.Birthday = _timeZoneBL.ConvertToServerTimeZone(
-					_timeZoneBL.ConvertStringToDateTime(contact.Birthday), user.UTCOffsetMinutes).ToString();
+				_timeZoneBL.ConvertStringToDateTime(contact.Birthday), user.UTCOffsetMinutes).ToString();
 			contact.Anniversary = _timeZoneBL.ConvertToServerTimeZone(
-					_timeZoneBL.ConvertStringToDateTime(contact.Anniversary), user.UTCOffsetMinutes).ToString();
+				_timeZoneBL.ConvertStringToDateTime(contact.Anniversary), user.UTCOffsetMinutes).ToString();
 			contact.PurchaseDate = _timeZoneBL.ConvertToServerTimeZone(
-					_timeZoneBL.ConvertStringToDateTime(contact.PurchaseDate), user.UTCOffsetMinutes).ToString();
+				_timeZoneBL.ConvertStringToDateTime(contact.PurchaseDate), user.UTCOffsetMinutes).ToString();
 			contact.DateCreated = contact.LastActive = _timeZoneBL.ConvertToServerTimeZone(
-					_timeZoneBL.ConvertStringToDateTime(DateTime.Now.ToString()), user.UTCOffsetMinutes).ToString();
+				_timeZoneBL.ConvertStringToDateTime(DateTime.Now.ToString()), user.UTCOffsetMinutes).ToString();
 
 			await ProcessCityRegionId(contact);
 
-			if (contact.Emails == null || contact.Emails.Count == 0 || (contact.Emails.Count == 1 && string.IsNullOrEmpty(contact.Emails[0].Email)))
+			if (contact.Emails == null || contact.Emails.Count == 0 ||
+				(contact.Emails.Count == 1 && string.IsNullOrEmpty(contact.Emails[0].Email)))
 			{
 				var emailList = new List<ContactEmail>
 				{
@@ -166,11 +181,22 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				contact.Emails = emailList;
 			}
 
-			var contactInfo = Mapper.Map<ContactInfo>(contact);			
+			var contactInfo = Mapper.Map<ContactInfo>(contact);
 
 			//using (var transaction = new TransactionScope(TransactionScopeAsyncFlowOption.Enabled))
 			//{
-			var contactResultInfo = await _contactsDAL.CreateContactAsync(contactInfo, user.Website.IdWebsite, user.IdAppUser, user.IdAccountGroup, user.IdAccount, idAgent);
+			var contactResultInfo = await _contactsDAL.CreateContactAsync(contactInfo, user.Website.IdWebsite,
+				user.IdAppUser, user.IdAccountGroup, user.IdAccount, idAgent);
+
+			if (true) //enableReSourceSync.Enabled
+			{
+				var syncContact = Mapper.Map<SyncContact>(contact);
+				var response = _contactSyncApi.CreateContact(syncContact);
+				if (response.Successful == true && response.SyncedContactId.HasValue)
+				{
+					var syncedId = response.SyncedContactId;
+				}
+			}
 
 			if (_elasticSearchConfigurationProvider.Enabled && !contactResultInfo.IsDuplicate)
 			{
@@ -182,11 +208,19 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				contactInfo.IdAccountGroup = user.IdAccountGroup;
 				contactInfo.AccountHierarchy = user.AccountHierarchy;
 
-				var email = contactInfo.Emails.FirstOrDefault() != null ? contactInfo.Emails.First().Email : string.Empty;
+				var email = contactInfo.Emails.FirstOrDefault() != null
+					? contactInfo.Emails.First().Email
+					: string.Empty;
 				// create filter fields dictionary to check for duplicate contacts by name and email, use JsonProperty name and for nested fields use the full path
-				var fields = new Dictionary<string, object> { { "emails.email", email }, { "firstName", contactInfo.FirstName }, { "lastName", contactInfo.LastName } };
+				var fields = new Dictionary<string, object>
+				{
+					{"emails.email", email},
+					{"firstName", contactInfo.FirstName}, 
+					{"lastName", contactInfo.LastName}
+				};
 				// get duplicated contacts
-				var duplicatedContacts = await _contactsDAL.SearchContactsByFields(user.AccountHierarchy, idAgent, string.IsNullOrEmpty(user.IdAgent), fields, 0, 1, "dateCreated", false);
+				var duplicatedContacts = await _contactsDAL.SearchContactsByFields(user.AccountHierarchy, idAgent,
+					string.IsNullOrEmpty(user.IdAgent), fields, 0, 1, "dateCreated", false);
 
 				if (duplicatedContacts == null)
 				{
@@ -228,27 +262,36 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			var invalidValues = validationResults.Where(r => !r.IsValid).ToList();
 			if (invalidValues.Count > 0)
 			{
-				return new ContactResult { Message = string.Join(", ", invalidValues.Select(er => string.Join(", ", er.Errors.Select(e => e.ErrorMessage)))) };
+				return new ContactResult
+				{
+					Message = string.Join(", ",
+						invalidValues.Select(er => string.Join(", ", er.Errors.Select(e => e.ErrorMessage))))
+				};
 			}
 
 			var user = _applicationUserProvider.GetApplicationUser();
 
 			var sqlMinDateValue = System.Data.SqlTypes.SqlDateTime.MinValue.ToString();
 			contact.Birthday = string.IsNullOrEmpty(contact.Birthday)
-								? sqlMinDateValue
-								: _timeZoneBL.ConvertToServerTimeZone(_timeZoneBL.ConvertStringToDateTime(contact.Birthday), user.UTCOffsetMinutes).ToString();
+				? sqlMinDateValue
+				: _timeZoneBL.ConvertToServerTimeZone(_timeZoneBL.ConvertStringToDateTime(contact.Birthday),
+					user.UTCOffsetMinutes).ToString();
 			contact.Anniversary = string.IsNullOrEmpty(contact.Anniversary)
-									? sqlMinDateValue
-									: _timeZoneBL.ConvertToServerTimeZone(_timeZoneBL.ConvertStringToDateTime(contact.Anniversary), user.UTCOffsetMinutes).ToString();
+				? sqlMinDateValue
+				: _timeZoneBL.ConvertToServerTimeZone(_timeZoneBL.ConvertStringToDateTime(contact.Anniversary),
+					user.UTCOffsetMinutes).ToString();
 			contact.PurchaseDate = string.IsNullOrEmpty(contact.PurchaseDate)
-									? sqlMinDateValue
-									: _timeZoneBL.ConvertToServerTimeZone(_timeZoneBL.ConvertStringToDateTime(contact.PurchaseDate), user.UTCOffsetMinutes).ToString();
+				? sqlMinDateValue
+				: _timeZoneBL.ConvertToServerTimeZone(_timeZoneBL.ConvertStringToDateTime(contact.PurchaseDate),
+					user.UTCOffsetMinutes).ToString();
 
-			contact.LastActive = _timeZoneBL.ConvertToServerTimeZone(_timeZoneBL.ConvertStringToDateTime(DateTime.Now.ToString()), user.UTCOffsetMinutes).ToString();
+			contact.LastActive = _timeZoneBL.ConvertToServerTimeZone(_timeZoneBL.ConvertStringToDateTime(
+				DateTime.Now.ToString()), user.UTCOffsetMinutes).ToString();
 
 			await ProcessCityRegionId(contact);
 
-			if (contact.Emails == null || contact.Emails.Count == 0 || (contact.Emails.Count == 1 && string.IsNullOrEmpty(contact.Emails[0].Email)))
+			if (contact.Emails == null || contact.Emails.Count == 0 ||
+				contact.Emails.Count == 1 && string.IsNullOrEmpty(contact.Emails[0].Email))
 			{
 				var emailList = new List<ContactEmail>
 				{
@@ -259,22 +302,32 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			}
 
 			var contactInfo = Mapper.Map<ContactInfo>(contact);
-			var contactResultInfo = await _contactsDAL.UpdateContactAsync(contactInfo, user.Website.IdWebsite, user.IdAppUser);
+			var contactResultInfo =
+				await _contactsDAL.UpdateContactAsync(contactInfo, user.Website.IdWebsite, user.IdAppUser);
 
 			if (contactResultInfo.IdContact > -1 && (!contact.SubscribedToEmails ?? false))
 			{
 				await _contactsDAL.LogUnsubscribedContact(user.IdAppUser, contactResultInfo.IdContact);
 			}
 
-			if (_elasticSearchConfigurationProvider.Enabled && !contactResultInfo.IsDuplicate && contactResultInfo.IdContact > 0)
+			if (_elasticSearchConfigurationProvider.Enabled && !contactResultInfo.IsDuplicate &&
+				contactResultInfo.IdContact > 0)
 			{
 				var dbContactInfo = await _contactsDAL.GetContactByIdContactAsync(contact.IdContact, user.IdAppUser);
 
-				var email = dbContactInfo.Emails.FirstOrDefault() != null ? dbContactInfo.Emails.First().Email : string.Empty;
+				var email = dbContactInfo.Emails.FirstOrDefault() != null
+					? dbContactInfo.Emails.First().Email
+					: string.Empty;
 				// create filter fields dictionary to check for duplicate contacts by name and email, use JsonProperty name and for nested fields use the full path
-				var fields = new Dictionary<string, object> { { "emails.email", email }, { "firstName", dbContactInfo.FirstName }, { "lastName", dbContactInfo.LastName } };
+				var fields = new Dictionary<string, object>
+				{
+					{"emails.email", email},
+					{"firstName", dbContactInfo.FirstName},
+					{"lastName", dbContactInfo.LastName}
+				};
 				// get duplicated contacts
-				var duplicatedContacts = await _contactsDAL.SearchContactsByFields(user.AccountHierarchy, dbContactInfo.IdAgent, string.IsNullOrEmpty(user.IdAgent), fields, 0, 1, "dateCreated", false);
+				var duplicatedContacts = await _contactsDAL.SearchContactsByFields(user.AccountHierarchy,
+					dbContactInfo.IdAgent, string.IsNullOrEmpty(user.IdAgent), fields, 0, 1, "dateCreated", false);
 
 				if (duplicatedContacts == null)
 				{
@@ -283,7 +336,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				}
 				else
 				{
-					if (duplicatedContacts.Item2 == 0 || (duplicatedContacts.Item2 == 1 && duplicatedContacts.Item1.First().Id == contact.IdContact))
+					if (duplicatedContacts.Item2 == 0 ||
+						(duplicatedContacts.Item2 == 1 && duplicatedContacts.Item1.First().Id == contact.IdContact))
 					{
 						var contactESInfo = await _contactESInfoByContactInfoGetter.GetRecordAsync(dbContactInfo);
 
@@ -300,7 +354,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			}
 
 			//	transaction.Complete();
-
 			return Mapper.Map<ContactResult>(contactResultInfo);
 			//}
 		}

@@ -18,7 +18,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 		Task<Contact> GetContactByIdLeadAsync(int idLead);
 
-		Task<ContactResult> CreateContactAsync(Contact contact);
+		Task<ContactResult> CreateContactAsync(Contact contact, bool syncWithReSource = false);
 
 		Task<ContactResult> UpdateContactAsync(Contact contact);
 

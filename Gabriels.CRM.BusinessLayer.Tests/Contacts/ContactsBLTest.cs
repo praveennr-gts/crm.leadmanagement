@@ -108,22 +108,21 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var contactValidatorBL = new Mock<IContactValidatorBL>();
 			var authorizationManager = new Mock<IAuthorizationManager>();
 
-
-		contactsDAL.Setup(
-					dal =>
-						dal.CreateContactAsync(It.IsAny<ContactInfo>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(),
-							It.IsAny<string>())).Returns(Task.FromResult(new ContactResultInfo()));
+			contactsDAL.Setup(dal => dal.CreateContactAsync(It.IsAny<ContactInfo>(), It.IsAny<int>(), It.IsAny<int>(),
+					It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>()))
+				.Returns(Task.FromResult(new ContactResultInfo()));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
-				.Returns(new ApplicationUser { Website = new Website() });
+				.Returns(new ApplicationUser {Website = new Website()});
 
 			elasticSearchConfigurationProvider.Setup(provider => provider.Enabled).Returns(true);
 
 			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object,
-				configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object, dxServiceProxyBL.Object, elasticSearchConfigurationProvider.Object,
-				contactESInfoByContactInfoGetter.Object, contactValidatorBL.Object, authorizationManager.Object);
+				configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object, dxServiceProxyBL.Object,
+				elasticSearchConfigurationProvider.Object, contactESInfoByContactInfoGetter.Object,
+				contactValidatorBL.Object, authorizationManager.Object);
 
 			//Act
-			var result = await contactsBL.CreateContactAsync(new Contact());
+			var result = await contactsBL.CreateContactAsync(new Contact(), It.IsAny<bool>());
 
 			//Assert
 			Assert.IsNotNull(result);

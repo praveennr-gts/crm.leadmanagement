@@ -1,8 +1,6 @@
-﻿using Gabriels.CRM.BusinessLayer.Entities.Contacts;
+﻿using Gabriels.CRM.BusinessLayer.Entities.Contacts.SyncApi;
 using RestSharp;
-using System;
 using System.Collections.Generic;
-using Gabriels.CRM.BusinessLayer.Entities.Contacts.SyncApi;
 
 namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
 {
@@ -28,7 +26,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
         /// Initializes a new instance of the <see cref="ContactApi"/> class.
         /// </summary>
         /// <returns></returns>
-        public ContactApi(String basePath)
+        public ContactApi(string basePath)
         {
             this.ApiClient = new ApiClient(basePath);
         }
@@ -38,7 +36,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
         /// </summary>
         /// <param name="basePath">The base path</param>
         /// <value>The base path</value>
-        public void SetBasePath(String basePath)
+        public void SetBasePath(string basePath)
         {
             this.ApiClient.BasePath = basePath;
         }
@@ -48,7 +46,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
         /// </summary>
         /// <param name="basePath">The base path</param>
         /// <value>The base path</value>
-        public String GetBasePath(String basePath)
+        public string GetBasePath(string basePath)
         {
             return this.ApiClient.BasePath;
         }
@@ -66,32 +64,36 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
         /// <returns>ApiResponse</returns>            
         public CustomerOperationResponse CreateContact(SyncContact body)
         {
-
             // verify the required parameter 'body' is set
-            if (body == null) throw new ApiException(400, "Missing required parameter 'body' when calling CreateContact");
-
+            if (body == null)
+            {
+                throw new ApiException(400, "Missing required parameter 'body' when calling CreateContact");
+            }
 
             var path = "/contact";
             path = path.Replace("{format}", "json");
 
-            var queryParams = new Dictionary<String, String>();
-            var headerParams = new Dictionary<String, String>();
-            var formParams = new Dictionary<String, String>();
-            var fileParams = new Dictionary<String, FileParameter>();
-            String postBody = null;
-
-            postBody = ApiClient.Serialize(body); // http body (model) parameter
+            var queryParams = new Dictionary<string, string>();
+            var headerParams = new Dictionary<string, string>();
+            var formParams = new Dictionary<string, string>();
+            var fileParams = new Dictionary<string, FileParameter>();
+            
+            var postBody = ApiClient.Serialize(body); // http body (model) parameter
 
             // authentication setting, if any
-            String[] authSettings = new String[] { };
+            var authSettings = new string[] { };
 
             // make the HTTP request
-            IRestResponse response = (IRestResponse)ApiClient.CallApi(path, Method.POST, queryParams, postBody, headerParams, formParams, fileParams, authSettings);
+            var response = (IRestResponse)ApiClient.CallApi(path, Method.POST, queryParams, postBody, headerParams, formParams, fileParams, authSettings);
 
-            if (((int)response.StatusCode) >= 400)
+            if (((int) response.StatusCode) >= 400)
+            {
                 throw new ApiException((int)response.StatusCode, "Error calling CreateContact: " + response.Content, response.Content);
-            else if (((int)response.StatusCode) == 0)
+            }
+            else if (((int) response.StatusCode) == 0)
+            {
                 throw new ApiException((int)response.StatusCode, "Error calling CreateContact: " + response.ErrorMessage, response.ErrorMessage);
+            }
 
             return (CustomerOperationResponse)ApiClient.Deserialize(response.Content, typeof(CustomerOperationResponse), response.Headers);
         }
@@ -100,35 +102,41 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
         /// Creates list of contacts with given list. 
         /// </summary>
         /// <param name="body">List of contacts object</param> 
-        /// <returns>List<CustomerOperationResponse></returns>            
+        /// <returns><list type="CustomerOperationResponse" /></returns>            
         public List<CustomerOperationResponse> CreateContactsWithList(List<SyncContact> body)
         {
 
             // verify the required parameter 'body' is set
-            if (body == null) throw new ApiException(400, "Missing required parameter 'body' when calling CreateContactsWithList");
+            if (body == null)
+            {
+                throw new ApiException(400, "Missing required parameter 'body' when calling CreateContactsWithList");
+            }
 
 
             var path = "/contact/createWithList";
             path = path.Replace("{format}", "json");
 
-            var queryParams = new Dictionary<String, String>();
-            var headerParams = new Dictionary<String, String>();
-            var formParams = new Dictionary<String, String>();
-            var fileParams = new Dictionary<String, FileParameter>();
-            String postBody = null;
+            var queryParams = new Dictionary<string, string>();
+            var headerParams = new Dictionary<string, string>();
+            var formParams = new Dictionary<string, string>();
+            var fileParams = new Dictionary<string, FileParameter>();
 
-            postBody = ApiClient.Serialize(body); // http body (model) parameter
+            var postBody = ApiClient.Serialize(body); // http body (model) parameter
 
             // authentication setting, if any
-            String[] authSettings = new String[] { };
+            var authSettings = new string[] { };
 
             // make the HTTP request
-            IRestResponse response = (IRestResponse)ApiClient.CallApi(path, Method.POST, queryParams, postBody, headerParams, formParams, fileParams, authSettings);
+            var response = (IRestResponse)ApiClient.CallApi(path, Method.POST, queryParams, postBody, headerParams, formParams, fileParams, authSettings);
 
-            if (((int)response.StatusCode) >= 400)
+            if (((int) response.StatusCode) >= 400)
+            {
                 throw new ApiException((int)response.StatusCode, "Error calling CreateContactsWithList: " + response.Content, response.Content);
-            else if (((int)response.StatusCode) == 0)
+            }
+            else if (((int) response.StatusCode) == 0)
+            {
                 throw new ApiException((int)response.StatusCode, "Error calling CreateContactsWithList: " + response.ErrorMessage, response.ErrorMessage);
+            }
 
             return (List<CustomerOperationResponse>)ApiClient.Deserialize(response.Content, typeof(List<CustomerOperationResponse>), response.Headers);
         }
@@ -142,30 +150,35 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
         {
 
             // verify the required parameter 'syncedContactId' is set
-            if (syncedContactId == null) throw new ApiException(400, "Missing required parameter 'syncedContactId' when calling DeleteContact");
-
+            if (syncedContactId == null)
+            {
+                throw new ApiException(400, "Missing required parameter 'syncedContactId' when calling DeleteContact");
+            }
 
             var path = "/contact/{SyncedContactId}";
             path = path.Replace("{format}", "json");
             path = path.Replace("{" + "SyncedContactId" + "}", ApiClient.ParameterToString(syncedContactId));
 
-            var queryParams = new Dictionary<String, String>();
-            var headerParams = new Dictionary<String, String>();
-            var formParams = new Dictionary<String, String>();
-            var fileParams = new Dictionary<String, FileParameter>();
-            String postBody = null;
-
-
+            var queryParams = new Dictionary<string, string>();
+            var headerParams = new Dictionary<string, string>();
+            var formParams = new Dictionary<string, string>();
+            var fileParams = new Dictionary<string, FileParameter>();
+            string postBody = null;
+            
             // authentication setting, if any
-            String[] authSettings = new String[] { };
+            var authSettings = new string[] { };
 
             // make the HTTP request
-            IRestResponse response = (IRestResponse)ApiClient.CallApi(path, Method.DELETE, queryParams, postBody, headerParams, formParams, fileParams, authSettings);
+            var response = (IRestResponse)ApiClient.CallApi(path, Method.DELETE, queryParams, postBody, headerParams, formParams, fileParams, authSettings);
 
-            if (((int)response.StatusCode) >= 400)
+            if (((int) response.StatusCode) >= 400)
+            {
                 throw new ApiException((int)response.StatusCode, "Error calling DeleteContact: " + response.Content, response.Content);
-            else if (((int)response.StatusCode) == 0)
+            }
+            else if (((int) response.StatusCode) == 0)
+            {
                 throw new ApiException((int)response.StatusCode, "Error calling DeleteContact: " + response.ErrorMessage, response.ErrorMessage);
+            }
 
             //return (CustomerOperationResponse)ApiClient.Deserialize(response.Content, typeof(CustomerOperationResponse), response.Headers);
         }
@@ -180,34 +193,43 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
         {
 
             // verify the required parameter 'syncedContactId' is set
-            if (syncedContactId == null) throw new ApiException(400, "Missing required parameter 'syncedContactId' when calling UpdateContact");
+            if (syncedContactId == null)
+            {
+                throw new ApiException(400, "Missing required parameter 'syncedContactId' when calling UpdateContact");
+            }
 
             // verify the required parameter 'body' is set
-            if (body == null) throw new ApiException(400, "Missing required parameter 'body' when calling UpdateContact");
+            if (body == null)
+            {
+                throw new ApiException(400, "Missing required parameter 'body' when calling UpdateContact");
+            }
 
 
             var path = "/contact/{SyncedContactId}";
             path = path.Replace("{format}", "json");
             path = path.Replace("{" + "SyncedContactId" + "}", ApiClient.ParameterToString(syncedContactId));
 
-            var queryParams = new Dictionary<String, String>();
-            var headerParams = new Dictionary<String, String>();
-            var formParams = new Dictionary<String, String>();
-            var fileParams = new Dictionary<String, FileParameter>();
-            String postBody = null;
-
-            postBody = ApiClient.Serialize(body); // http body (model) parameter
+            var queryParams = new Dictionary<string, string>();
+            var headerParams = new Dictionary<string, string>();
+            var formParams = new Dictionary<string, string>();
+            var fileParams = new Dictionary<string, FileParameter>();
+            
+            var postBody = ApiClient.Serialize(body); // http body (model) parameter
 
             // authentication setting, if any
-            String[] authSettings = new String[] { };
+            var authSettings = new string[] { };
 
             // make the HTTP request
-            IRestResponse response = (IRestResponse)ApiClient.CallApi(path, Method.PUT, queryParams, postBody, headerParams, formParams, fileParams, authSettings);
+            var response = (IRestResponse)ApiClient.CallApi(path, Method.PUT, queryParams, postBody, headerParams, formParams, fileParams, authSettings);
 
-            if (((int)response.StatusCode) >= 400)
+            if (((int) response.StatusCode) >= 400)
+            {
                 throw new ApiException((int)response.StatusCode, "Error calling UpdateContact: " + response.Content, response.Content);
-            else if (((int)response.StatusCode) == 0)
+            }
+            else if (((int) response.StatusCode) == 0)
+            {
                 throw new ApiException((int)response.StatusCode, "Error calling UpdateContact: " + response.ErrorMessage, response.ErrorMessage);
+            }
 
             return (CustomerOperationResponse)ApiClient.Deserialize(response.Content, typeof(CustomerOperationResponse), response.Headers);
         }
@@ -222,37 +244,44 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
         {
 
             // verify the required parameter 'syncedContactIds' is set
-            if (syncedContactIds == null) throw new ApiException(400, "Missing required parameter 'syncedContactIds' when calling UpdateContactsWithList");
+            if (syncedContactIds == null)
+            {
+                throw new ApiException(400, "Missing required parameter 'syncedContactIds' when calling UpdateContactsWithList");
+            }
 
             // verify the required parameter 'body' is set
-            if (body == null) throw new ApiException(400, "Missing required parameter 'body' when calling UpdateContactsWithList");
-
+            if (body == null)
+            {
+                throw new ApiException(400, "Missing required parameter 'body' when calling UpdateContactsWithList");
+            }
 
             var path = "/contact/updateWithList";
             path = path.Replace("{format}", "json");
             path = path.Replace("{" + "SyncedContactIds" + "}", ApiClient.ParameterToString(syncedContactIds));
 
-            var queryParams = new Dictionary<String, String>();
-            var headerParams = new Dictionary<String, String>();
-            var formParams = new Dictionary<String, String>();
-            var fileParams = new Dictionary<String, FileParameter>();
-            String postBody = null;
-
-            postBody = ApiClient.Serialize(body); // http body (model) parameter
+            var queryParams = new Dictionary<string, string>();
+            var headerParams = new Dictionary<string, string>();
+            var formParams = new Dictionary<string, string>();
+            var fileParams = new Dictionary<string, FileParameter>();
+            
+            var postBody = ApiClient.Serialize(body); // http body (model) parameter
 
             // authentication setting, if any
-            String[] authSettings = new String[] { };
+            var authSettings = new string[] { };
 
             // make the HTTP request
-            IRestResponse response = (IRestResponse)ApiClient.CallApi(path, Method.POST, queryParams, postBody, headerParams, formParams, fileParams, authSettings);
+            var response = (IRestResponse)ApiClient.CallApi(path, Method.POST, queryParams, postBody, headerParams, formParams, fileParams, authSettings);
 
-            if (((int)response.StatusCode) >= 400)
+            if (((int) response.StatusCode) >= 400)
+            {
                 throw new ApiException((int)response.StatusCode, "Error calling UpdateContactsWithList: " + response.Content, response.Content);
-            else if (((int)response.StatusCode) == 0)
+            }
+            else if (((int) response.StatusCode) == 0)
+            {
                 throw new ApiException((int)response.StatusCode, "Error calling UpdateContactsWithList: " + response.ErrorMessage, response.ErrorMessage);
+            }
 
             return (List<CustomerOperationResponse>)ApiClient.Deserialize(response.Content, typeof(List<CustomerOperationResponse>), response.Headers);
         }
-
     }
 }

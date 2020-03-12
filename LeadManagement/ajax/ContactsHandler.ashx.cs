@@ -558,6 +558,7 @@ namespace LeadManagement.ajax
 				case AddContact:
 				{
 					var contactData = ActionParameters.GetString("contact");
+					var syncWithReSource = ActionParameters.GetBool("SyncWithResource");
 					actionResult = new ProcessActionResult
 					{
 						Status = false, Message = "Error Creating Contact", Data = null
@@ -568,14 +569,15 @@ namespace LeadManagement.ajax
 						ExceptionLogger.LogException(new CRMException($"AddContact JSON [{contactData}]"));
 						var contact = (Contact) LeadManagementHelper.Deserialize(contactData, typeof(Contact));
 
-						//we can switch here to call processAddLead if one of the contact types selected is lead? if so, can we pass lead in the parameters? 
+						// can we switch here to call processAddLead if one of the contact types selected is lead?
+						// if so, can we pass lead in the parameters? 
 						if (contact == null)
 						{
 							actionResult.Message = "Invalid Contact";
 							return actionResult;
 						}
 
-						var contactResult = await ContactsBL.CreateContactAsync(contact);
+						var contactResult = await ContactsBL.CreateContactAsync(contact, syncWithReSource);
 						actionResult.Status = contactResult.IdContact > 0;
 						actionResult.Message = contactResult.IdContact > 0 ||
 												!string.IsNullOrEmpty(contactResult.Message)
