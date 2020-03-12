@@ -18,7 +18,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_CreateAgentTeam]
 AS
 BEGIN
 
-	DECLARE @IdTeam INT,
+	DECLARE @IdTeam VARCHAR(200),
 	@IdAccountGroup INT,
 	@IdAccount INT
 

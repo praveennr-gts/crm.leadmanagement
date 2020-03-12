@@ -14,7 +14,7 @@ CREATE PROCEDURE [dbo].[usp_Report_GetTeamActivity]
  	@IdUser INT,
  	@StartDate DATETIME,
  	@EndDate DATETIME,
- 	@IdTeam INT = NULL
+ 	@IdTeam VARCHAR(200) = NULL
  	AS
  	BEGIN
  	
