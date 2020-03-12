@@ -548,13 +548,13 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			var md5Hasher = new Mock<IMD5Hasher>();
 
 			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(() => new ApplicationUser { CurrentContext = new Context { IdAppUserContext = 1 } });
-			accountDAL.Setup(dal => dal.GetAgentsByTeamAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int?>())).Returns(Task.FromResult(new Tuple<IEnumerable<AgentInfo>, int>(new List<AgentInfo>(), 0)));
+			accountDAL.Setup(dal => dal.GetAgentsByTeamAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int?>())).Returns(Task.FromResult(new Tuple<IEnumerable<AgentInfo>, int>(new List<AgentInfo>(), 0)));
 			timezoneBL.Setup(bl => bl.ConvertToServerTimeZone(It.IsAny<DateTime>(), It.IsAny<int>())).Returns(DateTime.Now);
 
 			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object, timezoneBL.Object, md5Hasher.Object);
 
 			//Act
-			var result = await accountBL.GetAgentsByTeamAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int?>());
+			var result = await accountBL.GetAgentsByTeamAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int?>());
 
 			//Assert
 			Assert.IsNotNull(result);

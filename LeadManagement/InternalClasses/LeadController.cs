@@ -298,7 +298,7 @@ namespace Gabriels.CRM.LeadManagement
 
 			return result;
 		}
-		public static List<ActivityType> GetAllActivityType(int? IdTeam = null)
+		public static List<ActivityType> GetAllActivityType(string IdTeam = null)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
 
