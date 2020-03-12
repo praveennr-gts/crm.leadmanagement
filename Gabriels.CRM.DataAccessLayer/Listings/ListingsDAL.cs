@@ -399,10 +399,10 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 
 			if (filters.ContainsKey("agent"))
 			{
-				var idAgent = filters["agent"] != null ? filters["agent"].ToString() : null;
-				if (!string.IsNullOrEmpty(idAgent))
+				var idAgents = filters["agent"] != null ? filters["agent"].ToString() : null;
+				if (!string.IsNullOrEmpty(idAgents))
 				{
-					queryContainer = queryContainer && _listingSearchFilterProvider.GetIdAgentFilter(idAgent);
+					queryContainer = queryContainer && _listingSearchFilterProvider.GetIdAgentArrayFilter(idAgents.Split(','));
 				}
 			}
 

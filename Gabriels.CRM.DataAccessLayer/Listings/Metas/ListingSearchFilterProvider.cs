@@ -44,6 +44,16 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Metas
 			return new QueryContainerDescriptor<ListingESInfo>().Terms(term => term.Field(field => field.Agents.Select(a => a.Id)).Terms(idAgent));
 		}
 
+		public QueryContainer GetIdAgentArrayFilter(string[] idAgentArray)
+		{
+			if (idAgentArray == null || idAgentArray.Length == 0)
+			{
+				return null;
+			}
+
+			return new QueryContainerDescriptor<ListingESInfo>().Terms(term => term.Field(field => field.Agents.Select(a => a.Id)).Terms(idAgentArray));
+		}
+
 		public QueryContainer GetExistBrokerIdFilter(bool existBrokerId)
 		{
 			if (!existBrokerId)

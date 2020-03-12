@@ -354,21 +354,26 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 				filters.Add("onlymlslistings", true);
 			}
 
-			var idAgent = filterType == ListingFilterType.AgentListings || filterType == ListingFilterType.AgentSoldListings
-					? user.IdAgent
-					: null;
-
-			if (filters.ContainsKey("agent"))
+			string idAgents = null;
+			if (filters.ContainsKey("agent") && filters["agent"] != null)
 			{
-				idAgent = filters["agent"] != null ? filters["agent"].ToString() : null;
-				if (!string.IsNullOrEmpty(idAgent) && !idAgent.Contains("-a-"))
-					idAgent = $"{user.Website.ClientIdWebsite}-a-{idAgent}";
+				idAgents =  filters["agent"].ToString();
+				if (!string.IsNullOrEmpty(idAgents) && !idAgents.Contains("-a-"))
+					idAgents = idAgents.Replace("-a-", user.Website.ClientIdWebsite + "-a-");
+			}
+			else if (filters.ContainsKey("idagentsfromteam") && filters["idagentsfromteam"] != null)
+			{
+				idAgents =  filters["idagentsfromteam"].ToString();
+			}
+			else if (filterType == ListingFilterType.AgentListings || filterType == ListingFilterType.AgentSoldListings)
+			{
+				idAgents = user.IdAgent;
 			}
 
-			if (!string.IsNullOrEmpty(idAgent))
+			if (!string.IsNullOrEmpty(idAgents))
 			{
 				filters.Remove("agent");
-				filters.Add("agent", idAgent);
+				filters.Add("agent", idAgents);
 			}
 
 			var maxRecords = 500;

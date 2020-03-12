@@ -10,6 +10,8 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Search
 
 		QueryContainer GetIdAgentFilter(string idAgent);
 
+		QueryContainer GetIdAgentArrayFilter(string[] idAgentArray);
+
 		QueryContainer GetExistBrokerIdFilter(bool existBrokerId);
 
 		QueryContainer GetExistAgentIdFilter(bool existAgentId);

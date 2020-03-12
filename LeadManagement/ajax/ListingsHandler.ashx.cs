@@ -489,12 +489,16 @@ namespace LeadManagement.ajax
 								throw new AuthorizationException();
 							}
 
-							List<string> idAgentsFromTeam = null;
+							var filters = ActionParameters.GetParameters();
+
 							if (FeatureConfiguration.IsFeatureEnabled("enableViewTeamMembersListings"))
-								idAgentsFromTeam = (await AccountBL.GetTeamMembersByIdAppUserForListingsAsync()).Select(agent => agent.IdAgent).ToList();
+							{
+								var idAgentsFromTeam = (await AccountBL.GetTeamMembersByIdAppUserForListingsAsync()).Select(agent => agent.IdAgent);
+								filters.Add("idagentsfromteam", string.Join(",", idAgentsFromTeam));
+							}
 
 							myListings = await ListingsBL.GetFilteredListingsAsync(
-								ActionParameters.GetParameters(), 
+								filters, 
 								Gabriels.CRM.BusinessLayer.Entities.Enums.ListingFilterType.AgentListings);
 
 							//reset comments long - we dont need them on frontend 
@@ -511,12 +515,16 @@ namespace LeadManagement.ajax
 								throw new AuthorizationException();
 							}
 
-							List<string> idAgentsFromTeam = null;
+							var filters = ActionParameters.GetParameters();
+
 							if (FeatureConfiguration.IsFeatureEnabled("enableViewTeamMembersListings"))
-								idAgentsFromTeam = (await AccountBL.GetTeamMembersByIdAppUserForListingsAsync()).Select(agent => agent.IdAgent).ToList();
+							{
+								var idAgentsFromTeam = (await AccountBL.GetTeamMembersByIdAppUserForListingsAsync()).Select(agent => agent.IdAgent);
+								filters.Add("idagentsfromteam", string.Join(",", idAgentsFromTeam));
+							}
 
 							myListings = await ListingsBL.GetFilteredListingsAsync(
-								ActionParameters.GetParameters(), 
+								filters, 
 								Gabriels.CRM.BusinessLayer.Entities.Enums.ListingFilterType.AgentListings, 
 								ElasticSearchType.OfflineListings);
 						}
@@ -642,11 +650,15 @@ namespace LeadManagement.ajax
 							throw new AuthorizationException();
 						}
 
-						List<string> idAgentsFromTeam = null;
-						if (FeatureConfiguration.IsFeatureEnabled("enableViewTeamMembersListings"))
-							idAgentsFromTeam = (await AccountBL.GetTeamMembersByIdAppUserForListingsAsync()).Select(agent => agent.IdAgent).ToList();
+						var filters = ActionParameters.GetParameters();
 
-						var filteredListings = await ListingsBL.GetFilteredListingsAsync(ActionParameters.GetParameters(), Gabriels.CRM.BusinessLayer.Entities.Enums.ListingFilterType.AgentSoldListings);
+						if (FeatureConfiguration.IsFeatureEnabled("enableViewTeamMembersListings"))
+						{
+							var idAgentsFromTeam = (await AccountBL.GetTeamMembersByIdAppUserForListingsAsync()).Select(agent => agent.IdAgent);
+							filters.Add("idagentsfromteam", string.Join(",", idAgentsFromTeam));
+						}
+
+						var filteredListings = await ListingsBL.GetFilteredListingsAsync(filters, Gabriels.CRM.BusinessLayer.Entities.Enums.ListingFilterType.AgentSoldListings);
 
 						//reset comments long - we dont need them on frontend 
 						foreach (var listing in filteredListings.Item1)
