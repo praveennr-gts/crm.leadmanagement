@@ -302,6 +302,11 @@ BEGIN
 			AND R.IdWebsite = 526
 			AND CA.IdAccountGroup = 526
 
+		--https://workflow.gabriels.net/browse/CLM-11722
+		DELETE
+		FROM InternalProcessing_Cache_Agent
+		WHERE IdWebsite = 539
+
 		----------- Compare Old And New Agent Counts -----------
 		SELECT AdminGroup
 			,COUNT(*) AS Num
