@@ -45,13 +45,10 @@ BEGIN
 	INNER JOIN Lead b WITH (NOLOCK) ON a.IdContact = b.IdContact
 	INNER JOIN LeadRecordAssociation c WITH (NOLOCK) ON b.IdLead = c.IdLead
 	INNER JOIN ListingDetails_MarketPulse d ON c.IdRecord = d.Idlisting
+	LEFT JOIN Configuration_CorpRegionWebsiteMapping CR ON CR.CorpIdWebsite = @Idwebsite
 	WHERE (
 			b.Idwebsite = @Idwebsite
-			OR b.Idwebsite IN (
-				SELECT RegionIdWebsite
-				FROM Configuration_CorpRegionWebsiteMapping
-				WHERE CorpIdWebsite = @Idwebsite
-				)
+			OR b.Idwebsite = CR.RegionIdWebsite
 			)
 		AND d.ZipCode = @Zipcode
 		AND a.IdAccountGroup = @IdAccountGroup
@@ -61,14 +58,11 @@ BEGIN
 			)
 
 	SELECT @ActiveListings = Count(*)
-	FROM ListingDetails_MarketPulse
+	FROM ListingDetails_MarketPulse MP
+	LEFT JOIN Configuration_CorpRegionWebsiteMapping CR ON CR.CorpIdWebsite = @Idwebsite
 	WHERE (
-			Idwebsite = @Idwebsite
-			OR Idwebsite IN (
-				SELECT RegionIdWebsite
-				FROM Configuration_CorpRegionWebsiteMapping
-				WHERE CorpIdWebsite = @Idwebsite
-				)
+			MP.Idwebsite = @Idwebsite
+			OR MP.Idwebsite = CR.RegionIdWebsite
 			)
 		AND ZipCode = @Zipcode
 		AND CodeMarketStatus NOT IN (
@@ -79,40 +73,31 @@ BEGIN
 	SELECT @ClosedSales = Count(*)
 	FROM Deal a WITH (NOLOCK)
 	INNER JOIN ListingDetails_MarketPulse b WITH (NOLOCK) ON a.IdListing = b.Idlisting
+	LEFT JOIN Configuration_CorpRegionWebsiteMapping CR ON CR.CorpIdWebsite = @Idwebsite
 	WHERE (
 			b.Idwebsite = @Idwebsite
-			OR b.Idwebsite IN (
-				SELECT RegionIdWebsite
-				FROM Configuration_CorpRegionWebsiteMapping
-				WHERE CorpIdWebsite = @Idwebsite
-				)
+			OR b.Idwebsite = CR.RegionIdWebsite
 			)
 		AND b.ZipCode = @Zipcode
 		AND a.IdDealStatus = 20
 
 	SELECT @PendingSales = Count(*)
-	FROM ListingDetails_MarketPulse
+	FROM ListingDetails_MarketPulse MP
+	LEFT JOIN Configuration_CorpRegionWebsiteMapping CR ON CR.CorpIdWebsite = @Idwebsite
 	WHERE (
-			Idwebsite = @Idwebsite
-			OR Idwebsite IN (
-				SELECT RegionIdWebsite
-				FROM Configuration_CorpRegionWebsiteMapping
-				WHERE CorpIdWebsite = @Idwebsite
-				)
+			MP.Idwebsite = @Idwebsite
+			OR MP.Idwebsite = CR.RegionIdWebsite
 			)
 		AND ZipCode = @Zipcode
 		AND CodeMarketStatus = 16
 
 	SELECT @AverageTimeOnMarket = AVG(ISNULL(datediff(d, LoadDate, SoldDate), 0))
 		,@AverageSoldPrice = Avg(ISNULL(Price, 0))
-	FROM ListingDetails_MarketPulse
+	FROM ListingDetails_MarketPulse MP
+	LEFT JOIN Configuration_CorpRegionWebsiteMapping CR ON CR.CorpIdWebsite = @Idwebsite
 	WHERE (
-			Idwebsite = @Idwebsite
-			OR Idwebsite IN (
-				SELECT RegionIdWebsite
-				FROM Configuration_CorpRegionWebsiteMapping
-				WHERE CorpIdWebsite = @Idwebsite
-				)
+			MP.Idwebsite = @Idwebsite
+			OR MP.Idwebsite = CR.RegionIdWebsite
 			)
 		AND ZipCode = @Zipcode
 		AND CodeMarketStatus = 4
@@ -120,27 +105,21 @@ BEGIN
 		AND LoadDate <> '1900-01-01 00:00:00.000'
 
 	SELECT @AveragePricePerSquareFoot = avg(SquareFeet)
-	FROM ListingDetails_MarketPulse
+	FROM ListingDetails_MarketPulse MP
+	LEFT JOIN Configuration_CorpRegionWebsiteMapping CR ON CR.CorpIdWebsite = @Idwebsite
 	WHERE (
-			Idwebsite = @Idwebsite
-			OR Idwebsite IN (
-				SELECT RegionIdWebsite
-				FROM Configuration_CorpRegionWebsiteMapping
-				WHERE CorpIdWebsite = @Idwebsite
-				)
+			MP.Idwebsite = @Idwebsite
+			OR MP.Idwebsite = CR.RegionIdWebsite
 			)
 		AND ZipCode = @Zipcode
 		AND SquareFeet > 0
 
 	SELECT @BrokerListings = Count(*)
-	FROM ListingDetails_MarketPulse
+	FROM ListingDetails_MarketPulse MP
+	LEFT JOIN Configuration_CorpRegionWebsiteMapping CR ON CR.CorpIdWebsite = @Idwebsite
 	WHERE (
-			Idwebsite = @Idwebsite
-			OR Idwebsite IN (
-				SELECT RegionIdWebsite
-				FROM Configuration_CorpRegionWebsiteMapping
-				WHERE CorpIdWebsite = @Idwebsite
-				)
+			MP.Idwebsite = @Idwebsite
+			OR MP.Idwebsite = CR.RegionIdWebsite
 			)
 		AND ZipCode = @Zipcode
 		AND (
