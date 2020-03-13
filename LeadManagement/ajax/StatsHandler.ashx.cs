@@ -76,7 +76,7 @@ namespace LeadManagement.ajax
 
                 case GetAllActivityType:
                 {
-                    var actTypes = LeadController.GetAllActivityType(ActionParameters.GetIntOrNull("IdTeam"));
+                    var actTypes = LeadController.GetAllActivityType(ActionParameters.GetString("IdTeam"));
                     var statsActivityTypes = actTypes.Where(a => a.EnableStats)
                         .Select(a => new KeyValuePair<string, int>(a.Description, a.Type)).ToList();
                     return new ProcessActionResult
