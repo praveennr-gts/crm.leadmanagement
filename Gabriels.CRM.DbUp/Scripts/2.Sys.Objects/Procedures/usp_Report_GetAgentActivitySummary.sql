@@ -12,7 +12,7 @@ CREATE PROCEDURE [dbo].[usp_Report_GetAgentActivitySummary] @IdAccountGroup INT
 	,-- IdAgent is uniquely identified under each IdAccountGroup
 	@IdAgent NVARCHAR(50) = NULL
 	,@IdAccount INT = NULL
-	,@IdTeam INT = 1
+	,@IdTeam VARCHAR(200) = '1'
 	,@IdContactStatus INT = 0
 	,@TimeUnit INT = 0 -- 0 for DAY
 	-- 1 for Week

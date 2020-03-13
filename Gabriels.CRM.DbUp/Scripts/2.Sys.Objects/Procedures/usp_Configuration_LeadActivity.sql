@@ -10,7 +10,7 @@ GO
 
 CREATE PROCEDURE [dbo].[usp_Configuration_LeadActivity] @IdAccount INT
 	,@IdAccountGroup INT
-	,@IdTeam INT = NULL
+	,@IdTeam VARCHAR(200) = NULL
 	,@IdAgent VARCHAR(50) = NULL
 	,@IsCustomer BIT = 0
 AS

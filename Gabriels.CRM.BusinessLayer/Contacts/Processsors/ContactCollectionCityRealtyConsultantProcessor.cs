@@ -38,10 +38,11 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Processsors
 
 				foreach (var contact in contactsToBeProcessed)
 				{
-					var idAppUser = contact.SecondaryOwners.First().IdAppUser;
-					if (appUsersDictionary.ContainsKey(idAppUser))
+					var consultant = contact.SecondaryOwners.Where(isCityRealtyConsultant).First();
+
+					if (appUsersDictionary.ContainsKey(consultant.IdAppUser))
 					{
-						var appUser = appUsersDictionary[idAppUser];
+						var appUser = appUsersDictionary[consultant.IdAppUser];
 						contact.Consultant = string.Format("{0} {1}", appUser.FirstName, appUser.LastName);
 					}
 				};

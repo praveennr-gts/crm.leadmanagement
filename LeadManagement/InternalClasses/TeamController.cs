@@ -11,7 +11,7 @@ namespace Gabriels.CRM.LeadManagement
 {
     public static class TeamController
     {
-        public static List<AgentInfo> GetTeamAgentsByTeamId(int IdTeam)
+        public static List<AgentInfo> GetTeamAgentsByTeamId(string IdTeam)
         {
             // either one parameter is null - if you pass idlisting the files would be retrieved for idlisting
             // if you pass idlead the files for lead will be retrieved
