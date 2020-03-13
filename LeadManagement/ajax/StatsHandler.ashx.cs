@@ -9,6 +9,8 @@ using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Web;
 using System.Web.SessionState;
+using Gabriels.CRM.BusinessLayer.Contacts;
+using LeadManagement.Utilities;
 
 namespace LeadManagement.ajax
 {
@@ -37,8 +39,9 @@ namespace LeadManagement.ajax
         public IDXServiceProxyBL DxServiceProxyBL { get; set; }
         public IMassEmailBL MassEmailBL { get; set; }
         public IAppUserTagsSearcher AppUserTagsGetter { get; set; }
+		public IContactsBL ContactsBL { get; set; }
 
-        private static readonly Regex UsZipRegex =
+		private static readonly Regex UsZipRegex =
             new Regex(@"^[0-9]{5}$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
         private static readonly Regex CanRegex =
@@ -76,7 +79,7 @@ namespace LeadManagement.ajax
 
                 case GetAllActivityType:
                 {
-                    var actTypes = LeadController.GetAllActivityType(ActionParameters.GetString("IdTeam"));
+                    var actTypes = await ContactsBL.GetActivityTypesAsync(false, false, ActionParameters.GetString("IdTeam"));
                     var statsActivityTypes = actTypes.Where(a => a.EnableStats)
                         .Select(a => new KeyValuePair<string, int>(a.Description, a.Type)).ToList();
                     return new ProcessActionResult
@@ -167,8 +170,11 @@ namespace LeadManagement.ajax
                 case GetActivityType:
                 {
                     var isCustomer = ActionParameters.GetBoolorNull("isCustomer") ?? false;
-                    //gets the enum values for lead type
-                    var activityTypes = LeadController.GetActivityType(isCustomer);
+
+					var isCompanyLead = FeatureConfiguration.IsFeatureEnabled("enableCompanyLead") &&
+						(ActionParameters.GetBoolorNull("isCompanyLead") ?? false);
+
+					var activityTypes = await ContactsBL.GetActivityTypesAsync(isCustomer, isCompanyLead);
                     return new ProcessActionResult
                     {
                         Status = true, Data = new
