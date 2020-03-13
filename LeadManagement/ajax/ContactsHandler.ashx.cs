@@ -599,7 +599,8 @@ namespace LeadManagement.ajax
 				case UpdateContact:
 				{
 					var contactData = ActionParameters.GetString("contact");
-					actionResult = new ProcessActionResult
+					var syncWithReSource = ActionParameters.GetBool("SyncWithResource");
+						actionResult = new ProcessActionResult
 					{
 						Status = false, Message = "Error Updating Contact", Data = null
 					};
@@ -617,8 +618,8 @@ namespace LeadManagement.ajax
 							return actionResult;
 						}
 
-						var contactResult = await ContactsBL.UpdateContactAsync(contact);
-						actionResult.Status = contactResult.IdContact > 0;
+						var contactResult = await ContactsBL.UpdateContactAsync(contact, syncWithReSource);
+							actionResult.Status = contactResult.IdContact > 0;
 						actionResult.Message = contactResult.IdContact > 0 ||
 												!string.IsNullOrEmpty(contactResult.Message)
 							? contactResult.Message
