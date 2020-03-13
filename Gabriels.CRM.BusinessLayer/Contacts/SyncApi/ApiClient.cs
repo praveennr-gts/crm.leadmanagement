@@ -58,7 +58,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
         /// <param name="fileParams">File parameters.</param>
         /// <param name="authSettings">Authentication settings.</param>
         /// <returns>Object</returns>
-        public Object CallApi(String path, RestSharp.Method method, Dictionary<String, String> queryParams, String postBody,
+        public Object CallApi(String path, RestSharp.Method method, Dictionary<String, String> queryParams,
+            String postBody,
             Dictionary<String, String> headerParams, Dictionary<String, String> formParams,
             Dictionary<String, FileParameter> fileParams, String[] authSettings)
         {
@@ -84,12 +85,13 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
 
             // add file parameter, if any
             foreach (var param in fileParams)
-                request.AddFile(param.Value.Name, param.Value.Writer, param.Value.FileName, param.Value.ContentLength, param.Value.ContentType);
+                request.AddFile(param.Value.Name, param.Value.Writer, param.Value.FileName, param.Value.ContentLength,
+                    param.Value.ContentType);
 
             if (postBody != null) // http body (model) parameter
                 request.AddParameter("application/json", postBody, ParameterType.RequestBody);
 
-            return (Object)RestClient.Execute(request);
+            return (Object) RestClient.Execute(request);
         }
 
         /// <summary>
@@ -122,7 +124,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
         public FileParameter ParameterToFile(string name, Stream stream)
         {
             if (stream is FileStream)
-                return FileParameter.Create(name, stream.ReadAsBytes(), Path.GetFileName(((FileStream)stream).Name));
+                return FileParameter.Create(name, stream.ReadAsBytes(), Path.GetFileName(((FileStream) stream).Name));
             else
                 return FileParameter.Create(name, stream.ReadAsBytes(), "no_file_name_provided");
         }
@@ -141,7 +143,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
                 // Defaults to an ISO 8601, using the known as a Round-trip date/time pattern ("o")
                 // https://msdn.microsoft.com/en-us/library/az4se3k1(v=vs.110).aspx#Anchor_8
                 // For example: 2009-06-15T13:45:30.0000000
-                return ((DateTime)obj).ToString(Configuration.DateTimeFormat);
+                return ((DateTime) obj).ToString(Configuration.DateTimeFormat);
             else if (obj is List<string>)
                 return String.Join(",", (obj as List<string>).ToArray());
             else
@@ -176,6 +178,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
                     if (match.Success)
                         fileName = filePath + match.Value.Replace("\"", "").Replace("'", "");
                 }
+
                 File.WriteAllText(fileName, content);
                 return new FileStream(fileName, FileMode.Open);
 
@@ -241,7 +244,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
         /// <param name="queryParams">Query parameters.</param>
         /// <param name="headerParams">Header parameters.</param>
         /// <param name="authSettings">Authentication settings.</param>
-        public void UpdateParamsForAuth(Dictionary<String, String> queryParams, Dictionary<String, String> headerParams, string[] authSettings)
+        public void UpdateParamsForAuth(Dictionary<String, String> queryParams, Dictionary<String, String> headerParams,
+            string[] authSettings)
         {
             if (authSettings == null || authSettings.Length == 0)
                 return;
@@ -279,6 +283,5 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
         {
             return Convert.ChangeType(fromObject, toObject);
         }
-
     }
 }

@@ -51,7 +51,5 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
 			this.ErrorCode = errorCode;
 			this.ErrorContent = errorContent;
 		}
-
 	}
-
 }

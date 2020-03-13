@@ -94,10 +94,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
         /// <value>The DateTimeFormat string</value>
         public static String DateTimeFormat
         {
-            get
-            {
-                return _dateTimeFormat;
-            }
+            get { return _dateTimeFormat; }
             set
             {
                 if (string.IsNullOrEmpty(value))
@@ -120,10 +117,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
         {
             String report = "C# SDK (IO.Swagger) Debug Report:\n";
             report += "    OS: " + Environment.OSVersion + "\n";
-            report += "    .NET Framework Version: " + Assembly
-                     .GetExecutingAssembly()
-                     .GetReferencedAssemblies()
-                     .Where(x => x.Name == "System.Core").First().Version.ToString() + "\n";
+            report += "    .NET Framework Version: " + Assembly.GetExecutingAssembly()
+                          .GetReferencedAssemblies().First(x => x.Name == "System.Core").Version.ToString() + "\n";
             report += "    Version of the API: 1.0.0\n";
             report += "    SDK Package Version: 1.0.0\n";
 

@@ -160,7 +160,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 				contactESInfoByContactInfoGetter.Object, contactValidatorBL.Object, authorizationManager.Object);
 
 			//Act
-			var result = await contactsBL.UpdateContactAsync(new Contact());
+			var result = await contactsBL.UpdateContactAsync(new Contact(), It.IsAny<bool>());
 
 			//Assert
 			Assert.IsNotNull(result);

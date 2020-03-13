@@ -188,13 +188,17 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			var contactResultInfo = await _contactsDAL.CreateContactAsync(contactInfo, user.Website.IdWebsite,
 				user.IdAppUser, user.IdAccountGroup, user.IdAccount, idAgent);
 
-			if (true) //enableReSourceSync.Enabled
+			if (true) //enableReSourceSync.Enabled && syncWithReSource
 			{
 				var syncContact = Mapper.Map<SyncContact>(contact);
-				var response = _contactSyncApi.CreateContact(syncContact);
-				if (response.Successful == true && response.SyncedContactId.HasValue)
+				if (!contactResultInfo.IsDuplicate && contactResultInfo.IdContact > 0)
 				{
-					var syncedId = response.SyncedContactId;
+					syncContact.Id = contactResultInfo.IdContact;
+					var response = _contactSyncApi.CreateContact(syncContact);
+					if (response.Successful == true && response.SyncedContactId.HasValue)
+					{
+						var syncedId = response.SyncedContactId;
+					}
 				}
 			}
 
@@ -256,7 +260,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			//}
 		}
 
-		public async Task<ContactResult> UpdateContactAsync(Contact contact)
+		public async Task<ContactResult> UpdateContactAsync(Contact contact, bool syncWithReSource = false)
 		{
 			var validationResults = await _contactValidatorBL.ValidateContactAsync(contact);
 			var invalidValues = validationResults.Where(r => !r.IsValid).ToList();
@@ -304,6 +308,20 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			var contactInfo = Mapper.Map<ContactInfo>(contact);
 			var contactResultInfo =
 				await _contactsDAL.UpdateContactAsync(contactInfo, user.Website.IdWebsite, user.IdAppUser);
+
+			if (true) //enableReSourceSync.Enabled && syncWithReSource
+			{
+				var syncContact = Mapper.Map<SyncContact>(contact);
+				if (!contactResultInfo.IsDuplicate && contactResultInfo.IdContact > 0)
+				{
+					syncContact.Id = contactResultInfo.IdContact;
+					var response = _contactSyncApi.UpdateContact(syncContact.SyncedContactId.ToString(), syncContact);
+					if (response.Successful == true && response.SyncedContactId.HasValue)
+					{
+						var syncedId = response.SyncedContactId;
+					}
+				}
+			}
 
 			if (contactResultInfo.IdContact > -1 && (!contact.SubscribedToEmails ?? false))
 			{
