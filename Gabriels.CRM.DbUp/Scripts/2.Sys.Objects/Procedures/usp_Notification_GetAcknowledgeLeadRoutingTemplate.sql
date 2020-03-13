@@ -20,6 +20,14 @@ BEGIN
 	INNER JOIN [Lead] L ON P.IdLead = L.IdLead
 	WHERE VerificationCode = @VerificationCode
 
+	IF @IdContact IS NULL
+	BEGIN
+		SELECT @IdContact = L.IdContact
+		FROM Archive_LeadRouting P WITH (NOLOCK)
+		INNER JOIN [Lead] L ON P.IdLead = L.IdLead
+		WHERE VerificationCode = @VerificationCode
+	END
+
 	SELECT @IdWebsite = CP.IdWebsite
 	FROM Contact C WITH (NOLOCK)
 	INNER JOIN Cache_ParentAccounts CP WITH (NOLOCK) ON C.IdAccountGroup = CP.IdAccountGroup
