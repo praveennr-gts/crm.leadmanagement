@@ -27,7 +27,7 @@ namespace Gabriels.CRM.LeadManagement
 		public string AgentId { get; set; }
 		public string Email { get; set; }
 		public string Token { get; set; }
-		public int IdTeam { get; set; }
+		public string IdTeam { get; set; }
 		public string TeamName { get; set; }
 		public bool IsTeamLeader { get; set; }
 		public string AgentDecodeSpokenLanguages { get; set; }
@@ -45,7 +45,7 @@ namespace Gabriels.CRM.LeadManagement
 			AgentName = AgentName.Trim();
 			AgentId = record.Table.Columns.Contains("IdAgent") ? Convert.ToString(record["IdAgent"]) : "";
 			TeamName = "";
-			IdTeam = record.Table.Columns.Contains("IdTeam") ? Convert.ToInt32(record["IdTeam"]) : 0;
+			IdTeam = record.Table.Columns.Contains("IdTeam") ? Convert.ToString(record["IdTeam"]) : "0";
 			Email = record.Table.Columns.Contains("AgentEmail") ? Convert.ToString(record["AgentEmail"]) : "";
 			Token = "";
 			if (setToken)

@@ -79,7 +79,7 @@ namespace LeadManagement.ajax
 
                 case GetAllActivityType:
                 {
-                    var actTypes = await ContactsBL.GetActivityTypesAsync(false, false, ActionParameters.GetIntOrNull("IdTeam"));
+                    var actTypes = await ContactsBL.GetActivityTypesAsync(false, false, ActionParameters.GetString("IdTeam"));
                     var statsActivityTypes = actTypes.Where(a => a.EnableStats)
                         .Select(a => new KeyValuePair<string, int>(a.Description, a.Type)).ToList();
                     return new ProcessActionResult

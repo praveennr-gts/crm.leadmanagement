@@ -1080,7 +1080,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			return Mapper.Map<WidgetsStats>(result);
 		}
 
-		public async Task<IEnumerable<ActivityType>> GetActivityTypesAsync(bool isCustomer, bool isCompanyLead, int? idTeam = null)
+		public async Task<IEnumerable<ActivityType>> GetActivityTypesAsync(bool isCustomer, bool isCompanyLead, string idTeam = null)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 

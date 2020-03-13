@@ -131,7 +131,7 @@ namespace LeadManagement.ajax
 
 				case GetAgentsByTeam:
 				{
-					var result = await AccountBL.GetAgentsByTeamAsync(ActionParameters.GetInt("idTeam"),
+					var result = await AccountBL.GetAgentsByTeamAsync(ActionParameters.GetString("idTeam"),
 						ActionParameters.GetString("searchTerm"), ActionParameters.GetIntOrNull("maxNoOfAgents"));
 
 					return new ProcessActionResult
@@ -529,7 +529,7 @@ namespace LeadManagement.ajax
 				case AllowSiteSetup:
 				{
 					var lead = await ContactsBL.GetContactByIdLeadAsync(ActionParameters.GetInt("idlead"));
-					var agents = TeamController.GetTeamAgentsByTeamId(2);
+					var agents = TeamController.GetTeamAgentsByTeamId("2");
 					var agentInfo = agents.FirstOrDefault(agent => agent.AgentId == currentUser.IdUser);
 					return new ProcessActionResult
 					{
@@ -544,7 +544,7 @@ namespace LeadManagement.ajax
 
 				case GetTeamAgentsByTeamId:
 				{
-					var idTeam = ActionParameters.GetInt("idTeam");
+					var idTeam = ActionParameters.GetString("idTeam");
 					var teamAgents = TeamController.GetTeamAgentsByTeamId(idTeam);
 					//return new ProcessActionResult { Status = true, Data = new { teamAgents = teamAgents.Select(A => A.AgentId).ToArray() } };
 					return new ProcessActionResult
@@ -573,49 +573,6 @@ namespace LeadManagement.ajax
 							}
 						};
 					}
-
-				case CreateTeam:
-				{
-					var idTeam = TeamController.CreateTeam(
-						ActionParameters.GetString("Name"),
-						ActionParameters.GetString("Description"),
-						ActionParameters.GetString("IdAgentList"),
-						ActionParameters.GetString("IdAgentTeamLeaderList"));
-
-					return new ProcessActionResult
-					{
-						Status = idTeam != -1, Data = idTeam != -1 ? new {idTeam} : null
-					};
-				}
-
-				case UpdateTeam:
-				{
-					status = TeamController.UpdateAgentTeam(ActionParameters.GetInt("IdTeam"),
-						ActionParameters.GetString("Name"),
-						ActionParameters.GetString("Description"),
-						ActionParameters.GetString("IdAgentList"),
-						ActionParameters.GetString("IdAgentTeamLeaderList"),
-						ActionParameters.GetString("Active"));
-
-					return new ProcessActionResult
-					{
-						Data = null,
-						Status = status,
-						Message = status ? "Error Updating Team" : "Success Updating Team"
-					};
-				}
-
-				case DeleteTeam:
-				{
-					status = TeamController.DeleteTeam(ActionParameters.GetInt("IdTeam"));
-					return new ProcessActionResult
-					{
-						Data = null,
-						Status = status,
-						Message = status ? "Error Deleting Team" : "Success Deleting Team"
-					};
-				}
-
 				#endregion
 
 				#region User

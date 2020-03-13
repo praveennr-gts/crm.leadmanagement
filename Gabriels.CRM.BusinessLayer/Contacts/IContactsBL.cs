@@ -112,7 +112,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 		Task<WidgetsStats> GetWidgetsStatsAsync(int idAppUser);
 
-		Task<IEnumerable<ActivityType>> GetActivityTypesAsync(bool isCustomer, bool isCompanyLead, int? idTeam = null);
+		Task<IEnumerable<ActivityType>> GetActivityTypesAsync(bool isCustomer, bool isCompanyLead, string idTeam = null);
 
 	}
 }

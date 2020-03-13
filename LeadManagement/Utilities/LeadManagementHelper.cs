@@ -282,11 +282,6 @@ namespace Gabriels.CRM.LeadManagement
 			var agent = AgentLookup.FirstOrDefault(A => A.IdAgent == IdAgent);
 			return agent ?? new Agent();
 		}
-		public static AgentInfo AgentLookupByName(List<AgentInfo> AgentLookup, string AgentName)
-		{
-			var agentInfo = AgentLookup.FindAll(A => A.AgentName.ToLower() == AgentName.ToLower()).FirstOrDefault();
-			return agentInfo ?? new AgentInfo();
-		}
 
 		public static string Serialize(Object Obj)
 		{
