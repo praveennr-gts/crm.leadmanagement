@@ -1084,7 +1084,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var result = await _contactsDAL.GetActivityTypesAsync(user.IdAccountGroup, user.IdAccountGroup, user.IdAgent, isCustomer, isCompanyLead, idTeam);
+			var result = await _contactsDAL.GetActivityTypesAsync(user.IdAccountGroup, user.IdAccount, user.IdAgent, isCustomer, isCompanyLead, idTeam);
 
 			return Mapper.Map<IEnumerable<ActivityType>>(result);
 		}
