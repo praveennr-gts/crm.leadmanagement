@@ -18,6 +18,7 @@ using System.Threading.Tasks;
 using System.Web;
 using System.Web.SessionState;
 using Gabriels.CRM.BusinessLayer.Templates;
+using Gabriels.CRM.BusinessLayer.Account;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 
 namespace LeadManagement.ajax
@@ -35,6 +36,7 @@ namespace LeadManagement.ajax
 		private const string UpdateDripMarketingWorkflowTask = "UpdateDripMarketingWorkflowTask";
 		private const string UpdateQueueDripEmail = "UpdateQueueDripEmail";
 		public ITemplatesBL TemplatesBL { get; set; }
+		public IAccountBL AccountBL { get; set; }
 
 		/// <inheritdoc />
 		public override async Task<ProcessActionResult> GetActionResult(string action)
@@ -62,11 +64,11 @@ namespace LeadManagement.ajax
 					var authToken = currentUser.Token;
 					if (idAgents.Count == 1 && currentUser.RecordType != RecordType.Agent)
 					{
-						var agentSelected = UserController.GetRegisteredAgents()
-							.FirstOrDefault(agentInfo => agentInfo.AgentId == idAgents[0].Value);
-						if (agentSelected != null)
+						var agentSelected = (await AccountBL.GetAgentsWithOrWithoutUserAccountsByAccountDataAsync(currentUser.IdAccount, idAgents[0].Value, null, 1)).Item1;
+
+						if (agentSelected != null && agentSelected.Any())
 						{
-							authToken = agentSelected.Token;
+							authToken = agentSelected.FirstOrDefault().AuthenticationToken;
 						}
 					}
 

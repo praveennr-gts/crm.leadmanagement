@@ -5,6 +5,9 @@ using System.Net;
 using System.Threading.Tasks;
 using System.Web;
 using System.Web.SessionState;
+using Gabriels.CRM.BusinessLayer.Account;
+using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BusinessLayer.Entities.Common;
 
 namespace LeadManagement.ajax
 {
@@ -23,7 +26,9 @@ namespace LeadManagement.ajax
         private const string ViewAllReviews = "ViewAllReviews";
         private const string ViewAllCategories = "ViewAllCategories";
 
-        public override async Task<ProcessActionResult> GetActionResult(string action)
+		public IAccountBL AccountBL { get; set; }
+
+		public override async Task<ProcessActionResult> GetActionResult(string action)
         {
             switch (action)
             {
@@ -46,14 +51,17 @@ namespace LeadManagement.ajax
                 {
                     var reviews = ServiceProviderController.GetServiceProviderReviews(
                         ActionParameters.GetInt("IdServiceProvider"));
-                    foreach (var review in reviews)
-                    {
-                        var myAgents = UserController.GetBrokerAgents();
-                        var agentInfo = LeadManagementHelper.AgentLookupById(myAgents, review.IdAgent);
-                        review.AgentName = string.IsNullOrEmpty(agentInfo.AgentName) ? "Admin" : agentInfo.AgentName;
-                    }
 
-                    return new ProcessActionResult
+					var myAgents = await AccountBL.GetAgentsDetailsByIdsAsync(reviews.Select(review => new StringValue { Value = review.IdAgent }));
+
+					foreach (ServiceProviderReview review in reviews)
+					{
+						var agent = LeadManagementHelper.AgentLookupById(myAgents, review.IdAgent);
+
+						review.AgentName = string.IsNullOrEmpty(agent.AgentName) ? "Admin" : agent.AgentName;
+					}
+
+					return new ProcessActionResult
                     {
                         Message = string.Empty, Status = true, Data = new {serviceProviderReviews = reviews}
                     };

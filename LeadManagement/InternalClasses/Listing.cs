@@ -313,7 +313,7 @@ namespace Gabriels.CRM.LeadManagement
 
 		public string BathsPartial
 		{
-			get { return !_EneListing.ContainsKey("BathsPartial") ? "" : Convert.ToString(_EneListing["BathsPartial"]); }
+			get { return ((!_EneListing.ContainsKey("BathsPartial")) || (_EneListing["BathsPartial"] == "-1")) ? "" : Convert.ToString(_EneListing["BathsPartial"]); }
 			set { }
 		}
 		public string BathsCombined

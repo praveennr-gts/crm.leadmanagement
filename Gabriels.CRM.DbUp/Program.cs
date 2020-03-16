@@ -17,6 +17,7 @@ namespace Gabriels.CRM.DbUp
 				{ "ListingsAlertLinkedServer" , ConfigurationManager.AppSettings["ListingsAlertLinkedServer"] },
 				{ "SIREndecaServer" , ConfigurationManager.AppSettings["SIREndecaServer"] },
 				{ "SIREndecaDBName" , ConfigurationManager.AppSettings["SIREndecaDBName"] },
+				{ "SIREndecaPervLoadDBName" , ConfigurationManager.AppSettings["SIREndecaPervLoadDBName"] },
 				{ "CIREEndecaServer" , ConfigurationManager.AppSettings["CIREEndecaServer"] },
 				{ "CIREEndecaDBName" , ConfigurationManager.AppSettings["CIREEndecaDBName"] },
 				{ "DEEndecaServer" , ConfigurationManager.AppSettings["DEEndecaServer"] },
