@@ -312,40 +312,39 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 		public async Task<Tuple<IEnumerable<ListingES>, int>> GetFilteredListingsAsync(Dictionary<string, object> filters, ListingFilterType filterType = ListingFilterType.All, ElasticSearchType elasticSearchType = ElasticSearchType.Listings)
 		{
-			var user = _applicationUserProvider.GetApplicationUser();
+			var currentUser = _applicationUserProvider.GetApplicationUser();
 
-			string accountHierarchy;
-			bool showCompanyListingsOnly;
+			var accountHierarchy = currentUser.WebsiteAccountHierarchy;
+			
+			var listingsQueryAccountFilterType = currentUser.ListingsQueryAccountFilterType;
 
-			switch (filterType)
+			var showCompanyListingsOnly = filterType == ListingFilterType.CompanyListings;
+
+			var idAgents = filters.ContainsKey("agent") && filters["agent"] != null
+				? filters["agent"].ToString()
+				: null;
+
+			if (filterType == ListingFilterType.AgentListings || filterType == ListingFilterType.AgentSoldListings)
 			{
-				case ListingFilterType.AgentListings:
-					accountHierarchy = user.AccountHierarchy;
-					showCompanyListingsOnly = (user.RecordType != RecordType.Agent);
-					break;
-				case ListingFilterType.CompanyListings:
-					accountHierarchy = user.WebsiteAccountHierarchy;
+				if (currentUser.IsAgent)
+				{
+					listingsQueryAccountFilterType = ListingsQueryType.UseAccountHierarchy;
+					if (string.IsNullOrEmpty(idAgents))
+						idAgents = filters.ContainsKey("idagentsfromteam") && filters["idagentsfromteam"] != null
+							? filters["idagentsfromteam"].ToString()
+							: currentUser.IdAgent;
+				}
+				else
+				{
+					accountHierarchy = currentUser.AccountHierarchy;
 					showCompanyListingsOnly = true;
-					break;
-				case ListingFilterType.AgentSoldListings:
-					accountHierarchy = user.AccountHierarchy;
-					showCompanyListingsOnly = (user.RecordType != RecordType.Agent);
-					filters.Remove("channel");
-					filters.Add("channel", MetaTypeValue.Sold + "," + MetaTypeValue.Rented);
-					break;
-				case ListingFilterType.MlsListings:
-				case ListingFilterType.All:
-					accountHierarchy = user.WebsiteAccountHierarchy;
-					showCompanyListingsOnly = false;
-					break;
-				default:
-					throw new ArgumentOutOfRangeException(nameof(filterType), filterType, null);
+				}
 			}
 
-			if (showCompanyListingsOnly)
+			if (filterType == ListingFilterType.AgentSoldListings)
 			{
-				filters.Remove("onlycompanylistings");
-				filters.Add("onlycompanylistings", true);
+				filters.Remove("channel");
+				filters.Add("channel", MetaTypeValue.Sold + "," + MetaTypeValue.Rented);
 			}
 
 			if (filterType == ListingFilterType.MlsListings)
@@ -354,20 +353,10 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 				filters.Add("onlymlslistings", true);
 			}
 
-			string idAgents = null;
-			if (filters.ContainsKey("agent") && filters["agent"] != null)
+			if (showCompanyListingsOnly)
 			{
-				idAgents =  filters["agent"].ToString();
-				if (!string.IsNullOrEmpty(idAgents) && !idAgents.Contains("-a-"))
-					idAgents = idAgents.Replace("-a-", user.Website.ClientIdWebsite + "-a-");
-			}
-			else if (filters.ContainsKey("idagentsfromteam") && filters["idagentsfromteam"] != null)
-			{
-				idAgents =  filters["idagentsfromteam"].ToString();
-			}
-			else if (filterType == ListingFilterType.AgentListings || filterType == ListingFilterType.AgentSoldListings)
-			{
-				idAgents = user.IdAgent;
+				filters.Remove("onlycompanylistings");
+				filters.Add("onlycompanylistings", true);
 			}
 
 			if (!string.IsNullOrEmpty(idAgents))
@@ -390,7 +379,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 					maxRecords = count;
 			}
 
-			var listingESInfoList = await _listingsDAL.GetFilteredListingsAsync(accountHierarchy, user.Website.ClientIdWebsite, user.ListingsQueryAccountFilterType,  filters, null, elasticSearchType, 0, maxRecords);
+			var listingESInfoList = await _listingsDAL.GetFilteredListingsAsync(accountHierarchy, currentUser.Website.ClientIdWebsite, listingsQueryAccountFilterType,  filters, null, elasticSearchType, 0, maxRecords);
 
 			var listingESList = new List<ListingES>();
 			if (listingESInfoList != null && listingESInfoList.Item2 > 0)
