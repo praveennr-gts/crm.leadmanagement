@@ -10,7 +10,7 @@ GO
 
 CREATE PROCEDURE [dbo].[usp_Configuration_LeadActivity] @IdAccount INT
 	,@IdAccountGroup INT
-	,@IdTeam INT = NULL
+	,@IdTeam VARCHAR(200) = NULL
 	,@IdAgent VARCHAR(50) = NULL
 	,@IsCustomer BIT = 0
 	,@IsCompanyLead BIT = 0
@@ -25,7 +25,7 @@ BEGIN
 
 
 		SET @SQL = 
-			'SELECT a.ActivityType,a.[Description],CASE WHEN a.EnableStats=''Y'' THEN 1 ELSE 0 END as EnableStats'
+			'SELECT a.ActivityType AS Type,a.[Description],CASE WHEN a.EnableStats=''Y'' THEN 1 ELSE 0 END as EnableStats'
 			SET @SQL = @SQL+CASE WHEN ISNULL( +@IdCategory, + '') <> '' THEN ',b.IdCategory,b.CategoryName' ELSE '' END
 			SET @SQL = @SQL+' FROM dbo.Configuration_LeadActivity a WITH (NOLOCK)'
 			SET @SQL = @SQL+CASE WHEN ISNULL( + @IdCategory, + '') <> '' THEN  'LEFT JOIN dbo.Configuration_ActivityTypeCategories b WITH (NOLOCK) ON a.IdCategory = b.IdCategory  WHERE IdWebsite ='  + @IdWebsite  ELSE '' END
