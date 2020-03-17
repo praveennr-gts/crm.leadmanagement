@@ -1567,7 +1567,5 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			Assert.IsNotNull(result);
 
 		}
-
-
 	}
 }

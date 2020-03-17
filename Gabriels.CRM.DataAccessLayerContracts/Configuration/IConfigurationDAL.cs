@@ -59,6 +59,9 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Configuration
 		Task<WidgetConfigurationInfo> GetNewsWidgetConfigurationAsync(int idWebsite);
 
 		Task<ValidatorConfigurationInfo> GetValidatorConfigurationAsync(int idWebsite);
+
 		Task<DocuSignConfigurationInfo> GetDocuSignConfigurationAsync(int idWebsite);
+
+		Task<IEnumerable<string>> GetContactTitlesAsync(int idWebsite);
 	}
 }

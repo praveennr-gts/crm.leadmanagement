@@ -92,6 +92,7 @@ BEGIN
 		,@LastName VARCHAR(200)
 		,@AccountHierarchy VARCHAR(200)
 		,@EnableLeadNotification BIT
+		,@RoutingType VARCHAR(100)
 
 	SET @DateCreated = ISNULL(@DateCreated, GETDATE())
 	SET @ProcessingTitle = @Title
@@ -167,6 +168,8 @@ BEGIN
 
 	SET @SaveLeadIdLog = SCOPE_IDENTITY()
 
+
+	
 	BEGIN TRY
 		INSERT INTO LeadInquiries (
 			Email
@@ -871,7 +874,7 @@ BEGIN
 					IdAccount = @PrimaryAccount
 					OR IdAccount = 0
 					)
-				AND IdAccountGroup = @IdAccountGroup
+				AND IdAccountGroup = @IdAccountGroup AND @IdAccountGroup<>526
 
 			--Kuper Routing check
 			IF @IdAccountgroup = 10
@@ -916,6 +919,18 @@ BEGIN
 						ELSE ''
 						END
 				SET @RoutingActive = 'N' ---Handle the routing here to stop hard coding of the user
+			END
+
+			IF @IdAccountGroup=526
+			Begin
+
+			IF ISNULL(@ContactIdAgent,'')='' AND (@Channel='Sales' OR (@Channel='Rentals' AND @ListingPrice>5000)) AND @IdLeadType IN(10,4100,4102,4107,4534)
+			SET @RoutingActive = 'Y' 
+			SET @RoutingType = 'Manager'
+
+			IF ISNULL(@ContactIdAgent,'')='' 
+			SET @LeadFlag = 'Company Lead'
+
 			END
 
 			IF ISNULL(@Name, '') <> ''
@@ -1160,6 +1175,10 @@ BEGIN
 
 			IF @EnableRouting = 'Y'
 			BEGIN
+
+				Insert Into Log_LeadRoutingLeads(IdLead,DateRouted,RoutingType)
+				Select @IdLead,Getdate(),@RoutingType
+				
 				EXEC usp_Utility_StartLeadRouting @IdLead = @IdLead
 					,@Title = @ProcessingTitle
 					,@ListingPrice = @ListingPrice ----New Parameter for the SP to get the title of the new lead and identify the routing
@@ -1807,9 +1826,7 @@ BEGIN
 		--	END
 END
 
-
 GO
-
 
 GRANT EXEC
 	ON [dbo].usp_CRM_SaveLead
