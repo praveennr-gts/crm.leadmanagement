@@ -16,7 +16,7 @@ BEGIN
 		,IdListing
 		,ISNULL(DedicatedDomain, '') AS DedicatedDomain
 		,DateCreated
-		,ISNULL(EnableRedirect,0) AS EnableRedirect
+		,NULLIF(RedirectURL, '') AS RedirectURL
 	FROM Listing_PropertyWebsite
 	WHERE LEFT(IdListing, charindex('-', idlisting) - 1) IN (
 			SELECT DISTINCT ClientIdWebSite
@@ -32,9 +32,8 @@ BEGIN
 			)
 		AND IdListing LIKE '%-%';
 END
-
 GO
 
-GRANT EXEC 
+GRANT EXEC
 	ON [dbo].[usp_Utility_GetPropertyWebsites]
 	TO [crm]
