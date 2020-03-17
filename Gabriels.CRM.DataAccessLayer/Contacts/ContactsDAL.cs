@@ -1052,5 +1052,18 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 		{
 			await ExecuteAsync("usp_CRM_LogUnsubscribedContact", new {IdContact = idContact, IdAppUser = idAppUser});
 		}
+
+		public async Task<IEnumerable<ActivityTypeInfo>> GetActivityTypesAsync(int idAccountGroup, int idAccount, string idAgent, bool isCustomer, bool isCompanyLead, string idTeam)
+		{
+			return await QueryAsync<ActivityTypeInfo>("usp_Configuration_LeadActivity", new
+			{
+				IdAccountGroup = idAccountGroup,
+				IdAccount = idAccount,
+				IdAgent = idAgent,
+				IsCustomer = isCustomer,
+				IsCompanyLead = isCompanyLead,
+				IdTeam = idTeam
+			});
+		}
 	}
 }

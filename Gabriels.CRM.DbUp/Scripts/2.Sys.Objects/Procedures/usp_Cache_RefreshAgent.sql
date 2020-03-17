@@ -302,6 +302,11 @@ BEGIN
 			AND R.IdWebsite = 526
 			AND CA.IdAccountGroup = 526
 
+		--https://workflow.gabriels.net/browse/CLM-11722
+		DELETE
+		FROM InternalProcessing_Cache_Agent
+		WHERE IdWebsite = 539
+
 		----------- Compare Old And New Agent Counts -----------
 		SELECT AdminGroup
 			,COUNT(*) AS Num
@@ -906,8 +911,9 @@ BEGIN
 			,AgentFax
 			,AgentDecodeSpokenLanguages
 			,GTSAgentId
+			,AccountHierarchy
 			)
-		SELECT a.AdminGroup
+		SELECT DISTINCT a.AdminGroup
 			,a.IdAccount
 			,a.IdAccountGroup
 			,LOWER(a.IdAgent)
@@ -934,6 +940,7 @@ BEGIN
 			,a.AgentFax
 			,a.AgentDecodeSpokenLanguages
 			,GTSAgentId
+			,AccountHierarchy
 		FROM InternalProcessing_Cache_Agent a WITH (NOLOCK)
 		LEFT JOIN [dbo].[Cache_Accounts_LocationInfo] b WITH (NOLOCK) ON b.IdAccount = a.IdAccount
 			AND b.IdAccountGroup = a.IdAccountGroup
@@ -1150,7 +1157,11 @@ BEGIN
 		LEFT JOIN @Teams TM ON T.IdTeam = TM.IdTeam
 			AND T.IdAccount = TM.IdAccount
 			AND T.IdAccountGroup = TM.IdAccountGroup
+		LEFT JOIN Configuration_Teams C ON T.IdAccountGroup = C.IdAccountGroup
+			AND T.IdTeam = C.IdTeam
+			AND C.DisableSync = 1
 		WHERE TM.IdTeam IS NULL
+			AND C.IdTeam IS NULL
 
 		UPDATE T
 		SET T.Active = 'Y'
@@ -1194,7 +1205,7 @@ BEGIN
 			,IdAgent
 			,IdTeam
 			)
-		SELECT AdminGroup
+		SELECT AdminGroupId
 			,IdAccountGroup
 			,IdAgent
 			,AgentTeamId
@@ -1323,7 +1334,7 @@ BEGIN
 				)
 		END
 
-		INSERT INTO crm.dbo.Queue_Email (
+		INSERT INTO Queue_Email (
 			FromAddress
 			,ReplyToAddress
 			,ToAddress
@@ -1359,6 +1370,9 @@ BEGIN
 		SELECT ERROR_MESSAGE()
 	END CATCH
 END
+GO
+
+
 GO
 
 GRANT EXEC

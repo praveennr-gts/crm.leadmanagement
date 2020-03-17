@@ -32,6 +32,7 @@ namespace LeadManagement.ajax
 		private const string GetNewsWidgetConfiguration = "GetNewsWidgetConfiguration";
 		private const string GetValidatorConfiguration = "GetValidatorConfiguration";
 		private const string GetDocumentsSignConfiguration = "GetDocuSignConfiguration";
+		private const string GetContactTitles = "GetContactTitles";
 
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
 
@@ -313,6 +314,15 @@ namespace LeadManagement.ajax
 							{
 								configuration = result
 							}
+						};
+					}
+				case GetContactTitles:
+					{
+						var results = await ConfigurationBL.GetContactTitlesAsync();
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new { titles = results }
 						};
 					}
 				default:

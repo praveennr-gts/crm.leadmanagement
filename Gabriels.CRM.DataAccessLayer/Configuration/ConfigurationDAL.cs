@@ -143,5 +143,13 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 		{
 			return await QueryFirstOrDefaultAsync<DocuSignConfigurationInfo>("usp_Configuration_GetDocuSignInfo", new { IdWebsite = idWebsite });
 		}
+
+		public async Task<IEnumerable<string>> GetContactTitlesAsync(int idWebsite)
+		{
+			return await QueryAsync<string>("usp_Configuration_GetContactTitles", new
+			{
+				IdWebsite = idWebsite
+			});
+		}
 	}
 }

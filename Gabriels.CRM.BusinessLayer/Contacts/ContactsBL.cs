@@ -1051,5 +1051,14 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			return Mapper.Map<WidgetsStats>(result);
 		}
+
+		public async Task<IEnumerable<ActivityType>> GetActivityTypesAsync(bool isCustomer, bool isCompanyLead, string idTeam = null)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var result = await _contactsDAL.GetActivityTypesAsync(user.IdAccountGroup, user.IdAccount, user.IdAgent, isCustomer, isCompanyLead, idTeam);
+
+			return Mapper.Map<IEnumerable<ActivityType>>(result);
+		}
 	}
 }
