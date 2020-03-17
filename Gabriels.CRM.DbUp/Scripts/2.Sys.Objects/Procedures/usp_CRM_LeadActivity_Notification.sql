@@ -242,7 +242,7 @@ BEGIN
 					WHERE ISNULL(Email, '') <> ''
 					FOR XML PATH('')
 					), 1, 1, '')
-
+		IF ISNULL(@ToAddress,'')<>''
 		INSERT INTO dbo.Queue_Email (
 			FromAddress
 			,ReplyToAddress
