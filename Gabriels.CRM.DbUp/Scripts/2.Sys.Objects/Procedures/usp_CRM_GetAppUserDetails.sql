@@ -72,6 +72,7 @@ BEGIN
 		,ExchangeServer = ae.ExchangeServer
 		,ExchangeServerPassword = ae.ExchangeServerPassword
 		,LowResolutionLimit = b.LowResolutionLimit
+		,ProfileImageUrl = ap.ProfileImageUrl
 		,AccountHierarchy = a.AccountHierarchy
 		,WebsiteAccountHierarchy = CWAH.AccountHierarchy
 		,ListingsQueryAccountFilterType = ISNULL(cws.ListingsQueryAccountFilterType, 3)
@@ -86,6 +87,7 @@ BEGIN
 			OR b.IdAccount = 0
 			)
 	LEFT JOIN dbo.AppUser_Features af WITH (NOLOCK) ON a.IdAppUser = af.IdAppUser
+	LEFT JOIN dbo.AppUser_ProfileInfo ap WITH (NOLOCK) ON a.IdAppUser = ap.IdAppUser
 	INNER JOIN dbo.Cache_ParentAccounts c WITH (NOLOCK) ON a.IdAccountGroup = c.IdAccountGroup
 		AND a.IdAccount = c.IdAccount
 	LEFT JOIN dbo.Configuration_Region_Feature CR WITH (NOLOCK) ON C.AccountHierarchy LIKE CR.AccountHierarchy + '%'
