@@ -256,6 +256,11 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 			return null;
 		}
 
+		public QueryContainer GetCompanyLeadFlagFilter()
+		{
+			return new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.Lead.Flag).Value(_companyLeadFlagProvider.Value));
+		}
+
 		public QueryContainer GetConsultantsFilter(IEnumerable<int> idAppUserConsultants, bool secondaryOwnerAssignment)
 		{
 

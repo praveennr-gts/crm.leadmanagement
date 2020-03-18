@@ -17,6 +17,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Gabriels.CRM.DataAccessLayer.Contacts.Metas;
+using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts.Getters;
 
 namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
@@ -29,6 +30,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 		private readonly IAccountDAL _accountDAL;
 		private readonly IContactsDAL _contactsDAL;
 		private readonly IContactsGetter _contactsGetter;
+		private readonly IContactsForClearingCenterManagerGetter _contactsForClearingCenterManagerGetter;
 		private readonly IContactInfoByContactESInfoGetter _contactInfoByContactESInfoGetter;
 		private readonly IMetadataMapperFactory _metadataMapperFactory;
 		private readonly IContactCollectionConsultantProcessor _contactCollectionConsultantProcessor;
@@ -38,7 +40,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 		private readonly ITimeZoneBL _timeZoneBL;
 		private readonly ICompanyLeadFlagProvider _companyLeadFlagProvider;
 
-		public ContactSearcher(IContactsDAL contactsDAL, IContactsGetter contactsGetter, IAuthorizationManager authorizationManager, IApplicationUserProvider applicationUserProvider, IConfigurationBL configurationBL,
+		public ContactSearcher(IContactsDAL contactsDAL, IContactsGetter contactsGetter, IContactsForClearingCenterManagerGetter contactsForClearingCenterManagerGetter, IAuthorizationManager authorizationManager, IApplicationUserProvider applicationUserProvider, IConfigurationBL configurationBL,
 			IAccountDAL accountDAL, IContactInfoByContactESInfoGetter contactInfoByContactESInfoGetter, IMetadataMapperFactory metadataMapperFactory,
 			IContactCollectionConsultantProcessor contactCollectionConsultantProcessor, IContactCollectionCityRealtyConsultantProcessor contactCollectionCityRealtyConsultantProcessor,
 			IContactCollectionParentContactProcessor contactCollectionParentContactProcessor,
@@ -46,6 +48,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 		{
 			_contactsDAL = contactsDAL;
 			_contactsGetter = contactsGetter;
+			_contactsForClearingCenterManagerGetter = contactsForClearingCenterManagerGetter;
 			_authorizationManager = authorizationManager;
 			_applicationUserProvider = applicationUserProvider;
 			_configurationBL = configurationBL;
@@ -58,13 +61,13 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			_contactCollectionCompanyInfoProcessor = contactCollectionCompanyInfoProcessor;
 		}
 
-		public ContactSearcher(IContactsDAL contactsDAL, IContactsGetter contactsGetter, IAuthorizationManager authorizationManager, IApplicationUserProvider applicationUserProvider, IConfigurationBL configurationBL,
+		public ContactSearcher(IContactsDAL contactsDAL, IContactsGetter contactsGetter, IContactsForClearingCenterManagerGetter contactsForClearingCenterManagerGetter, IAuthorizationManager authorizationManager, IApplicationUserProvider applicationUserProvider, IConfigurationBL configurationBL,
 			IAccountDAL accountDAL, IContactInfoByContactESInfoGetter contactInfoByContactESInfoGetter, IMetadataMapperFactory metadataMapperFactory,
 			IContactCollectionConsultantProcessor contactCollectionConsultantProcessor, IContactCollectionCityRealtyConsultantProcessor contactCollectionCityRealtyConsultantProcessor,
 			IContactCollectionParentContactProcessor contactCollectionParentContactProcessor,
 			IContactCollectionCompanyInfoProcessor contactCollectionCompanyInfoProcessor, ITimeZoneBL timeZoneBL,
 			ICompanyLeadFlagProvider companyLeadFlagProvider)
-			: this(contactsDAL, contactsGetter, authorizationManager, applicationUserProvider, configurationBL, accountDAL, contactInfoByContactESInfoGetter, metadataMapperFactory, 
+			: this(contactsDAL, contactsGetter, contactsForClearingCenterManagerGetter, authorizationManager, applicationUserProvider, configurationBL, accountDAL, contactInfoByContactESInfoGetter, metadataMapperFactory, 
 			contactCollectionConsultantProcessor, 
 			contactCollectionCityRealtyConsultantProcessor,
 			contactCollectionParentContactProcessor,
@@ -167,12 +170,25 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 
 			var flag = _authorizationManager.UserHasClearingCenterManagerBehaviour ? _companyLeadFlagProvider.Value : leadFlag;
 
-			var contacts = await _contactsGetter.GetAsync(user.AccountHierarchy,
-				idAgent?.ToLower(), idContactsCollection, tags, sharedTags, recordsFrom, recordsTo - recordsFrom,
-				searchTerm?.ToLower(), orderBy, orderAscending, contactTypeKeys, excludedContactTypeKeys,
-				contactStatusesKeys, leadTypeKeys, flag, consultants, secondaryOwnerAssignment,
-				_configurationBL.AllowBrokerAccessAgentContacts(), _configurationBL.AllowAgentAccessBrokerContacts(),
-				!_authorizationManager.UserHasConsultantBehaviour ? teamMembers.Select(item => item.IdAgent) : null);
+			Tuple<IEnumerable<ContactESInfo>, int> contacts = null;
+
+			if (_authorizationManager.UserHasClearingCenterManagerBehaviour)
+			{
+				contacts = await _contactsForClearingCenterManagerGetter.GetAsync(user.AccountHierarchy,
+					idAgent?.ToLower(), idContactsCollection, tags, sharedTags, recordsFrom, recordsTo - recordsFrom,
+					searchTerm?.ToLower(), orderBy, orderAscending, contactTypeKeys, excludedContactTypeKeys,
+					contactStatusesKeys, leadTypeKeys, new List<int> { user.IdAppUser }, consultants,
+					_configurationBL.AllowBrokerAccessAgentContacts(), _configurationBL.AllowAgentAccessBrokerContacts());
+			}
+			else
+			{
+				contacts = await _contactsGetter.GetAsync(user.AccountHierarchy,
+					idAgent?.ToLower(), idContactsCollection, tags, sharedTags, recordsFrom, recordsTo - recordsFrom,
+					searchTerm?.ToLower(), orderBy, orderAscending, contactTypeKeys, excludedContactTypeKeys,
+					contactStatusesKeys, leadTypeKeys, flag, consultants, secondaryOwnerAssignment,
+					_configurationBL.AllowBrokerAccessAgentContacts(), _configurationBL.AllowAgentAccessBrokerContacts(),
+					!_authorizationManager.UserHasConsultantBehaviour ? teamMembers.Select(item => item.IdAgent) : null);
+			}
 
 			var contactInfoCollection = await Task.WhenAll(contacts.Item1.ToList()
 				.ConvertAll(async item => await _contactInfoByContactESInfoGetter.GetRecordAsync(item)));

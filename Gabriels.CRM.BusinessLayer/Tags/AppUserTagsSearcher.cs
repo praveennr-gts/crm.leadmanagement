@@ -17,15 +17,17 @@ namespace Gabriels.CRM.BusinessLayer.Tags.Getters
 		private readonly IAuthorizationManager _authorizationManager;
 		private readonly IApplicationUserProvider _applicationUserProvider;
 		private readonly ITagsContactsCountGetter _tagsContactsCountGetter;
+		private readonly ITagsContactsCountForClearingCenterManagerGetter _tagsContactsCountForClearingCenterManagerGetter;
 		private readonly IAccountDAL _accountDAL;
 		private readonly IContactsDAL _contactsDAL;
 		private readonly ICompanyLeadFlagProvider _companyLeadFlagProvider;
 		
-		public AppUserTagsSearcher(IAuthorizationManager authorizationManager, IApplicationUserProvider applicationUserProvider, ITagsContactsCountGetter tagsContactsCountGetter, IAccountDAL accountDAL, IContactsDAL contactsDAL, ICompanyLeadFlagProvider companyLeadFlagProvider)
+		public AppUserTagsSearcher(IAuthorizationManager authorizationManager, IApplicationUserProvider applicationUserProvider, ITagsContactsCountGetter tagsContactsCountGetter, ITagsContactsCountForClearingCenterManagerGetter tagsContactsCountForClearingCenterManagerGetter, IAccountDAL accountDAL, IContactsDAL contactsDAL, ICompanyLeadFlagProvider companyLeadFlagProvider)
 		{
 			_authorizationManager = authorizationManager;
 			_applicationUserProvider = applicationUserProvider;
 			_tagsContactsCountGetter = tagsContactsCountGetter;
+			_tagsContactsCountForClearingCenterManagerGetter = tagsContactsCountForClearingCenterManagerGetter;
 			_accountDAL = accountDAL;
 			_contactsDAL = contactsDAL;
 			_companyLeadFlagProvider = companyLeadFlagProvider;
@@ -43,9 +45,16 @@ namespace Gabriels.CRM.BusinessLayer.Tags.Getters
 
 			var agents = GetAgentsFromTeam(teamMembers);
 
-			var leadFlag = _authorizationManager.UserHasClearingCenterManagerBehaviour ? _companyLeadFlagProvider.Value : null;
+			IDictionary<string, long?> tagsWithContactsCountDictionary = null;
 
-			var tagsWithContactsCountDictionary = await _tagsContactsCountGetter.GetAsync(user.AccountHierarchy, idAgent, leadFlag, consultants, agents);
+			if (_authorizationManager.UserHasClearingCenterManagerBehaviour)
+			{
+				tagsWithContactsCountDictionary = await _tagsContactsCountForClearingCenterManagerGetter.GetAsync(user.AccountHierarchy, new List<int> { user.IdAppUser });
+			}
+			else
+			{
+				tagsWithContactsCountDictionary = await _tagsContactsCountGetter.GetAsync(user.AccountHierarchy, idAgent, consultants, agents);
+			}
 
 			var tags = await _contactsDAL.GetContactTagsAsync(user.IdAppUser, includePredefined, includeCompany, includeCompanySendOnly, includeCreatedByInfo);
 
