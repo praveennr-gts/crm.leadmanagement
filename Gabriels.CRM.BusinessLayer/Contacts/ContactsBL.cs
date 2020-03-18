@@ -7,11 +7,13 @@ using Gabriels.CRM.BusinessLayer.DXServiceProxy;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
+using Gabriels.CRM.BusinessLayer.Entities.Contacts.SyncApi;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Entities.Listings;
 using Gabriels.CRM.BusinessLayer.ListingSearchFilters;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
+using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.Common.Utilities;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
@@ -26,7 +28,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Gabriels.CRM.BusinessLayer.Entities.Contacts.SyncApi;
 
 namespace Gabriels.CRM.BusinessLayer.Contacts
 {
@@ -75,17 +76,20 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			_contactESInfoByContactInfoGetter = contactESInfoByContactInfoGetter;
 		}
 
-		public ContactsBL(IContactsDAL contactsDAL, ITimeZoneBL timeZoneBL, IApplicationUserProvider applicationUserProvider,
-			IConfigurationBL configurationBL, IListingSearchFilters listingSearchFilters, IListingsDAL listingsDAL, IDXServiceProxyBL dxServiceProxyBL,
+		public ContactsBL(IContactsDAL contactsDAL, ITimeZoneBL timeZoneBL,
+			IApplicationUserProvider applicationUserProvider, IConfigurationBL configurationBL,
+			IListingSearchFilters listingSearchFilters, IListingsDAL listingsDAL, IDXServiceProxyBL dxServiceProxyBL,
 			IElasticSearchConfigurationProvider elasticSearchConfigurationProvider,
 			IContactESInfoByContactInfoGetter contactESInfoByContactInfoGetter, IContactValidatorBL contactValidatorBL,
-			IAuthorizationManager authorizationManager)
-			: this(contactsDAL, timeZoneBL, applicationUserProvider, configurationBL, listingSearchFilters, listingsDAL, dxServiceProxyBL)
+			IAuthorizationManager authorizationManager, IContactSyncApi contactSyncApi)
+			: this(contactsDAL, timeZoneBL, applicationUserProvider, configurationBL, listingSearchFilters, listingsDAL,
+				dxServiceProxyBL)
 		{
 			_elasticSearchConfigurationProvider = elasticSearchConfigurationProvider;
 			_contactESInfoByContactInfoGetter = contactESInfoByContactInfoGetter;
 			_contactValidatorBL = contactValidatorBL;
 			_authorizationManager = authorizationManager;
+			_contactSyncApi = contactSyncApi;
 		}
 
 		public async Task<Contact> GetContactByIdContactAsync(int idContact, bool includeCustomerInfo = false)
@@ -110,6 +114,11 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 				return Mapper.Map<Contact>(contactInfo);
 			});
+		}
+
+		public async Task<int> UpdateContactExternalSyncId(int idContact, string externalSyncId, int syncProviderType)
+		{
+			return await _contactsDAL.UpdateContactExternalSyncId(idContact, externalSyncId, syncProviderType);
 		}
 
 		public async Task<ContactResult> CreateContactAsync(Contact contact, bool syncWithReSource = false)
@@ -188,17 +197,30 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			var contactResultInfo = await _contactsDAL.CreateContactAsync(contactInfo, user.Website.IdWebsite,
 				user.IdAppUser, user.IdAccountGroup, user.IdAccount, idAgent);
 
-			if (true) //enableReSourceSync.Enabled && syncWithReSource
+			if (contactResultInfo.IdContact > 0 && !contactResultInfo.IsDuplicate && syncWithReSource) // && enableReSourceSync.Enabled ?
 			{
-				var syncContact = Mapper.Map<SyncContact>(contact);
-				if (!contactResultInfo.IsDuplicate && contactResultInfo.IdContact > 0)
+				try
 				{
+					var syncContact = Mapper.Map<SyncContact>(contact);
 					syncContact.Id = contactResultInfo.IdContact;
 					var response = _contactSyncApi.CreateContact(syncContact);
 					if (response.Successful == true && response.SyncedContactId.HasValue)
 					{
-						var syncedId = response.SyncedContactId;
+						var syncedId = response.SyncedContactId.Value.ToString();
+						var success = await UpdateContactExternalSyncId(
+										contactResultInfo.IdContact, syncedId, 4) > 0;
+						if (success)
+						{
+							contactInfo.ExternalSyncInfo.ReSource = syncedId;
+						}
 					}
+
+				}
+				catch (Exception ex)
+				{
+					ExceptionLogger.LogException(new CRMException(
+						$"reSource Integration - Contacts Sync - Create Contact - IdContact {contactResultInfo.IdContact}",
+						ex));
 				}
 			}
 
@@ -289,8 +311,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				: _timeZoneBL.ConvertToServerTimeZone(_timeZoneBL.ConvertStringToDateTime(contact.PurchaseDate),
 					user.UTCOffsetMinutes).ToString();
 
-			contact.LastActive = _timeZoneBL.ConvertToServerTimeZone(_timeZoneBL.ConvertStringToDateTime(
-				DateTime.Now.ToString()), user.UTCOffsetMinutes).ToString();
+			contact.LastActive = _timeZoneBL.ConvertToServerTimeZone(
+				_timeZoneBL.ConvertStringToDateTime(DateTime.Now.ToString()), user.UTCOffsetMinutes).ToString();
 
 			await ProcessCityRegionId(contact);
 
@@ -306,20 +328,33 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			}
 
 			var contactInfo = Mapper.Map<ContactInfo>(contact);
-			var contactResultInfo =
-				await _contactsDAL.UpdateContactAsync(contactInfo, user.Website.IdWebsite, user.IdAppUser);
+			var contactResultInfo = await _contactsDAL.UpdateContactAsync(contactInfo,
+				user.Website.IdWebsite, user.IdAppUser);
 
-			if (true) //enableReSourceSync.Enabled && syncWithReSource
+			if (contactResultInfo.IdContact > 0 && !contactResultInfo.IsDuplicate
+												&& syncWithReSource) // && enableReSourceSync.Enabled ?
 			{
-				var syncContact = Mapper.Map<SyncContact>(contact);
-				if (!contactResultInfo.IsDuplicate && contactResultInfo.IdContact > 0)
+				try
 				{
+					var syncContact = Mapper.Map<SyncContact>(contact);
 					syncContact.Id = contactResultInfo.IdContact;
 					var response = _contactSyncApi.UpdateContact(syncContact.SyncedContactId.ToString(), syncContact);
 					if (response.Successful == true && response.SyncedContactId.HasValue)
 					{
-						var syncedId = response.SyncedContactId;
+						var syncedId = response.SyncedContactId.Value.ToString();
+						var success = await UpdateContactExternalSyncId(
+										contactResultInfo.IdContact, syncedId, 4) > 0;
+						if (success)
+						{
+							contactInfo.ExternalSyncInfo.ReSource = syncedId;
+						}
 					}
+				}
+				catch (Exception ex)
+				{
+					ExceptionLogger.LogException(new CRMException(
+						$"reSource Integration - Contacts Sync - Update Contact - IdContact {contactResultInfo.IdContact}",
+						ex));
 				}
 			}
 
@@ -376,8 +411,25 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			//}
 		}
 
-		public async Task<bool> DeleteContactAsync(int idContact)
+		public async Task<bool> DeleteContactAsync(int idContact, bool syncWithReSource = false)
 		{
+			if (idContact > 0 && syncWithReSource) // && enableReSourceSync.Enabled ?
+			{
+				try
+				{
+					var contact = await GetContactByIdContactAsync(idContact);
+					if (!string.IsNullOrEmpty(contact.ExternalSyncInfo.ReSource))
+					{
+						_contactSyncApi.DeleteContact(contact.ExternalSyncInfo.ReSource);
+					}
+				}
+				catch (Exception ex)
+				{
+					ExceptionLogger.LogException(
+						new CRMException($"reSource Integration - Contacts Sync - Delete Contact - IdContact {idContact}", ex));
+				}
+			}
+
 			var isSuccessful = await _contactsDAL.DeleteContactAsync(idContact) > 0;
 
 			if (isSuccessful && _elasticSearchConfigurationProvider.Enabled)

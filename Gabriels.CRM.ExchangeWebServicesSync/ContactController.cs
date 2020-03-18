@@ -14,7 +14,6 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
     {
         #region Fields and Properties
         
-
         public int IdContact { get; set; }
         public int IdParentContact { get; set; }
         public int IdAccount { get; set; }
@@ -100,27 +99,34 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
         #endregion
 
         #region Update Contact's ExternalSyncId
-        public static bool UpdateContactExternalSyncId(String AuthenticationToken, int IdContact, string ExternalSyncId)
-        {
-            SqlParameter[] parameters = new SqlParameter[]
-                                            {
-                                                new SqlParameter("@IdContact", IdContact),
-                                                new SqlParameter("@ExternalSyncId", ExternalSyncId),
-                                                new SqlParameter("@AuthenticationToken", AuthenticationToken),
-												new SqlParameter("@SyncProviderType", Base.SyncProviderType)
-											};
-            try
-            {
-                int rowsAffected = 0;
-                DbHelperSQL.RunProcedure("usp_CRM_UpdateContactExternalSyncId", parameters, out rowsAffected);
-                return (rowsAffected > 0);
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(new EWSException(String.Format("usp_CRM_UpdateContactExternalSyncId IdContact {0}", IdContact), ex));
-            }
-            return false;
-        }
+
+		public static bool UpdateContactExternalSyncId(string authenticationToken, int idContact, string externalSyncId)
+		{
+			var parameters = new SqlParameter[]
+			{
+				new SqlParameter("@IdContact", idContact),
+				new SqlParameter("@ExternalSyncId", externalSyncId),
+				new SqlParameter("@AuthenticationToken", authenticationToken),
+				new SqlParameter("@SyncProviderType", Base.SyncProviderType)
+			};
+			try
+			{
+				var rowsAffected = 0;
+				DbHelperSQL.RunProcedure("usp_CRM_UpdateContactExternalSyncId", parameters, out rowsAffected);
+				return rowsAffected > 0;
+
+				//TODO: should be replaced with
+				//return await _contactsBL.UpdateContactExternalSyncId(authenticationToken, idContact, externalSyncId, syncProviderType) > 0;
+			}
+			catch (Exception ex)
+			{
+				ExceptionLogger.LogException(
+					new EWSException($"usp_CRM_UpdateContactExternalSyncId IdContact {idContact}", ex));
+			}
+
+			return false;
+		}
+
 		#endregion
 
 		#region Update Contact

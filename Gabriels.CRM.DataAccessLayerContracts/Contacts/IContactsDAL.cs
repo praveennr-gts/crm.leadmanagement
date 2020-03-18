@@ -17,6 +17,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 
 		Task<ContactInfo> GetContactByIdLeadAsync(int idLead, int idAppUser = 0, bool isAdminMode = false);
 
+		Task<int> UpdateContactExternalSyncId(int idContact, string externalSyncId, int syncProviderType);
+
 		Task<ContactResultInfo> CreateContactAsync(ContactInfo contactInfo, int idWebsite, int idAppUser,
 			int idAccountGroup, int idAccount, string idAgent);
 

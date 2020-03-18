@@ -100,6 +100,7 @@ namespace LeadManagement.ajax
 			var user = ApplicationUserProvider.GetApplicationUser();
 			ProcessActionResult actionResult;
 
+			var idContact = ActionParameters.GetInt("idContact");
 			switch (action)
 			{
 				case GetShowingAgents:
@@ -539,7 +540,6 @@ namespace LeadManagement.ajax
 
 				case Detail:
 				{
-					var idContact = ActionParameters.GetInt("idcontact");
 					var includeCustomerInfo = ActionParameters.GetBoolorNull("includeCustomerInfo");
 					var contactAsync = await ContactsBL.GetContactByIdContactAsync(
 						idContact, includeCustomerInfo ?? false);
@@ -640,10 +640,10 @@ namespace LeadManagement.ajax
 
 				case DeleteContact:
 				{
-					if (ActionParameters.GetInt("idcontact") > 0)
+					var syncWithReSource = ActionParameters.GetBool("SyncWithResource");
+					if (idContact > 0)
 					{
-						var contact = await ContactsBL.GetContactByIdContactAsync(
-							ActionParameters.GetInt("idcontact"));
+						var contact = await ContactsBL.GetContactByIdContactAsync(idContact);
 						if (contact == null)
 						{
 							HandleError((int) HttpStatusCode.InternalServerError, "Unauthorized contact");
@@ -651,7 +651,7 @@ namespace LeadManagement.ajax
 						}
 					}
 
-					var result = await ContactsBL.DeleteContactAsync(ActionParameters.GetInt("idcontact"));
+					var result = await ContactsBL.DeleteContactAsync(idContact, syncWithReSource);
 					return new ProcessActionResult
 					{
 						Status = result,
@@ -732,7 +732,7 @@ namespace LeadManagement.ajax
 
 				case GetContactTypesByIdContact:
 				{
-					if (ActionParameters.GetInt("idcontact") == 0)
+					if (idContact == 0)
 					{
 						HandleError((int) HttpStatusCode.InternalServerError, "Bad Action Parameters");
 						break;
@@ -787,7 +787,7 @@ namespace LeadManagement.ajax
 				{
 					var listingSummaryResult = await ListingsBL.GetAccountSummaryAsync(
 						ActionParameters.GetString("email"),
-						ActionParameters.GetInt("idcontact"));
+						idContact);
 					//question to Robert how do we know listingSummaryResult is not failed                  
 					return new ProcessActionResult
 					{
@@ -797,7 +797,7 @@ namespace LeadManagement.ajax
 
 				case GetContactFamilyMembersByIdContact:
 				{
-					if (ActionParameters.GetInt("idcontact") == 0)
+					if (idContact == 0)
 					{
 						HandleError((int) HttpStatusCode.InternalServerError, "Bad Action Parameters");
 						break;
@@ -810,7 +810,7 @@ namespace LeadManagement.ajax
 						Data = new
 						{
 							familyMembers = await ContactsBL.GetContactFamilyMembersByIdContactAsync(
-								ActionParameters.GetInt("idcontact"))
+								idContact)
 						}
 					};
 				}
@@ -940,7 +940,6 @@ namespace LeadManagement.ajax
 				{
 					var idAppUser = ActionParameters.GetInt("idAppUser");
 					var idListing = ActionParameters.GetString("idListing");
-					var idContact = ActionParameters.GetInt("idContact");
 					var currentUser = ApplicationUserProvider.GetApplicationUser();
 					var appUser = await AccountBL.GetApplicationUserInfoByIdAppUserAsync(idAppUser);
 					var currentAgentInfo =

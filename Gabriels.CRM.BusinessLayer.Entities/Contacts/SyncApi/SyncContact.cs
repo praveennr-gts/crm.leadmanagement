@@ -28,7 +28,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Contacts.SyncApi
         /// <value>Id</value>
         [DataMember(Name = "id", EmitDefaultValue = true)]
         [JsonProperty(PropertyName = "id")]
-        public long? Id { get; set; }
+        public int? Id { get; set; }
 
         /// <summary>
         /// SyncedContactId
@@ -36,7 +36,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Contacts.SyncApi
         /// <value>Id</value>
         [DataMember(Name = "syncedContactId", EmitDefaultValue = false)]
         [JsonProperty(PropertyName = "syncedContactId")]
-        public long? SyncedContactId { get; set; }
+        public int? SyncedContactId { get; set; }
 
         /// <summary>
         /// First Name

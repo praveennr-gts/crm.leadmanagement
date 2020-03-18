@@ -18,11 +18,13 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 		Task<Contact> GetContactByIdLeadAsync(int idLead);
 
+		Task<int> UpdateContactExternalSyncId(int idContact, string externalSyncId, int syncProviderType);
+
 		Task<ContactResult> CreateContactAsync(Contact contact, bool syncWithReSource = false);
 
 		Task<ContactResult> UpdateContactAsync(Contact contact, bool syncWithReSource = false);
 
-		Task<bool> DeleteContactAsync(int idContact);
+		Task<bool> DeleteContactAsync(int idContact, bool syncWithReSource = false);
 
 		Task<IEnumerable<ContactFamilyMember>> GetContactFamilyMembersByIdContactAsync(int idContact);
 

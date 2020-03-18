@@ -48,6 +48,17 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			return await GetContactAsync("usp_CRM_GetContactByIdLead", new { idLead = idLead, IdAppUser = idAppUser, IsAdminMode = isAdminMode }, isAdminMode: isAdminMode);
 		}
 
+		public async Task<int> UpdateContactExternalSyncId(int idContact, string externalSyncId, int syncProviderType)
+		{
+			return await ExecuteAsync("usp_CRM_UpdateContactExternalSyncId",
+				new
+				{
+					IdContact = idContact,
+					ExternalSyncId = externalSyncId,
+					SyncProviderType = syncProviderType
+				});
+		}
+
 		public async Task<ContactResultInfo> CreateContactAsync(ContactInfo contactInfo, int idWebsite, int idAppUser, int idAccountGroup, int idAccount, string idAgent)
 		{
 			return await QueryFirstOrDefaultAsync<ContactResultInfo>("usp_CRM_CreateContact",
