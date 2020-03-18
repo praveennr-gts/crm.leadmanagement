@@ -8,6 +8,7 @@ IF OBJECT_ID('usp_Cache_RefreshAgent') IS NOT NULL
 	DROP PROCEDURE usp_Cache_RefreshAgent
 GO
 
+
 CREATE PROCEDURE [dbo].[usp_Cache_RefreshAgent]
 AS
 BEGIN
@@ -1223,7 +1224,11 @@ BEGIN
 		INNER JOIN Team TM ON TM.IdTeam = T.IdTeam
 		LEFT JOIN @Agents_TeamMembers A ON A.IdTeam = T.IdTeam
 			AND A.IdAgent = T.IdAgent
+		LEFT JOIN Configuration_Teams C ON TM.IdAccountGroup = C.IdAccountGroup
+			AND T.IdTeam = C.IdTeam
+			AND C.DisableSync = 1
 		WHERE TM.Active = 'Y'
+			AND C.IdTeam IS NULL
 			AND A.IdTeam IS NULL
 
 		UPDATE T
@@ -1372,9 +1377,6 @@ BEGIN
 END
 GO
 
-
-GO
-
 GRANT EXEC
-	ON [dbo].usp_Cache_RefreshAgent
+	ON [dbo].[usp_Cache_RefreshAgent]
 	TO [crm]
