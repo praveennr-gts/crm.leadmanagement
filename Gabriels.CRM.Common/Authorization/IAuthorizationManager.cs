@@ -12,6 +12,8 @@ namespace Gabriels.CRM.Common.Authorization
 
 		bool UserHasConsultantBehaviour { get; }
 
-		bool UserHasManagerBehaviour { get; }
+		bool UserHasCityRealtyManagerBehaviour { get; }
+
+		bool UserHasClearingCenterManagerBehaviour { get; }
 	}
 }

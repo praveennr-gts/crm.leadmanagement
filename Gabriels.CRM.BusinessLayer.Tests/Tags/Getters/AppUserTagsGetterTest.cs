@@ -26,6 +26,7 @@ using NUnit.Framework;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Gabriels.CRM.DataAccessLayer.Contacts.Metas;
 
 namespace Gabriels.CRM.BusinessLayer.Tests.Tags
 {
@@ -41,18 +42,19 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Tags
 			var tagContactsNumberGetter = new Mock<ITagsContactsCountGetter>();
 			var accountDAL = new Mock<IAccountDAL>();
 			var contactsDAL = new Mock<IContactsDAL>();
+			var companyLeadFlagProvider = new Mock<ICompanyLeadFlagProvider>();
 
-			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
+		applicationUserProvider.Setup(provider => provider.GetApplicationUser())
 				.Returns(new ApplicationUser());
 
-			tagContactsNumberGetter.Setup(getter => getter.GetAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<List<int>>(), It.IsAny<List<string>>()))
+			tagContactsNumberGetter.Setup(getter => getter.GetAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<List<int>>(), It.IsAny<List<string>>()))
 				.Returns(Task.FromResult((IDictionary<string, long?>)new Dictionary<string, long?>()));
 
 			contactsDAL.Setup(dal => dal.GetContactTagsAsync(It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>()))
 					.Returns(Task.FromResult((IEnumerable<ContactTagInfo>)new List<ContactTagInfo>()));
 
 
-			var appUserTagsGetter = new AppUserTagsSearcher(authorizationManager.Object, applicationUserProvider.Object, tagContactsNumberGetter.Object, accountDAL.Object, contactsDAL.Object);
+			var appUserTagsGetter = new AppUserTagsSearcher(authorizationManager.Object, applicationUserProvider.Object, tagContactsNumberGetter.Object, accountDAL.Object, contactsDAL.Object, companyLeadFlagProvider.Object);
 
 			//Act
 			var result = await appUserTagsGetter.GetAsync(It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>());

@@ -195,6 +195,7 @@
     <Compile Include="Contacts\Getters\ContactsByContactIdsAllFieldsResultGetter.cs" />
     <Compile Include="Contacts\Getters\ContactsByContactIdsResultGetter.cs" />
     <Compile Include="Contacts\Getters\ContactDetailsQuickSearchResultsGetter.cs" />
+    <Compile Include="Contacts\Getters\ContactsGetter.cs" />
     <Compile Include="Contacts\Getters\CustomerDetailsQuickSearchResultsGetter.cs" />
     <Compile Include="Contacts\Getters\LeadsDetailsQuickSearchResultsGetter.cs" />
     <Compile Include="Contacts\Getters\AgentsWithMatchingRentersGetter.cs" />

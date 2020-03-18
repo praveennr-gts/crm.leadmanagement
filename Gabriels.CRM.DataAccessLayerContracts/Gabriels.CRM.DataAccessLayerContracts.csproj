@@ -107,6 +107,7 @@
     <Compile Include="Contacts\Getters\IContactsByContactIdsAllFieldsResultGetter.cs" />
     <Compile Include="Contacts\Getters\IContactsByContactIdsResultGetter.cs" />
     <Compile Include="Contacts\Getters\IContactDetailsQuickSearchResultsGetter.cs" />
+    <Compile Include="Contacts\Getters\IContactsGetter.cs" />
     <Compile Include="Contacts\Getters\ICustomerDetailsQuickSearchResultsGetter.cs" />
     <Compile Include="Contacts\Getters\ILeadsDetailsQuickSearchResultsGetter.cs" />
     <Compile Include="Contacts\Getters\IAgentsWithMatchingRentersGetter.cs" />

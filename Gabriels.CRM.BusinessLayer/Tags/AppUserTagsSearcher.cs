@@ -6,7 +6,7 @@ using Gabriels.CRM.DataAccessLayerContracts.Contacts.Getters;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.DataAccessLayer.Contacts.Metas;
 using Gabriels.CRM.DataAccessLayer.Entities.Account;
 using Gabriels.CRM.DataAccessLayerContracts.Account;
 
@@ -19,14 +19,16 @@ namespace Gabriels.CRM.BusinessLayer.Tags.Getters
 		private readonly ITagsContactsCountGetter _tagsContactsCountGetter;
 		private readonly IAccountDAL _accountDAL;
 		private readonly IContactsDAL _contactsDAL;
-
-		public AppUserTagsSearcher(IAuthorizationManager authorizationManager, IApplicationUserProvider applicationUserProvider, ITagsContactsCountGetter tagsContactsCountGetter, IAccountDAL accountDAL, IContactsDAL contactsDAL)
+		private readonly ICompanyLeadFlagProvider _companyLeadFlagProvider;
+		
+		public AppUserTagsSearcher(IAuthorizationManager authorizationManager, IApplicationUserProvider applicationUserProvider, ITagsContactsCountGetter tagsContactsCountGetter, IAccountDAL accountDAL, IContactsDAL contactsDAL, ICompanyLeadFlagProvider companyLeadFlagProvider)
 		{
 			_authorizationManager = authorizationManager;
 			_applicationUserProvider = applicationUserProvider;
 			_tagsContactsCountGetter = tagsContactsCountGetter;
 			_accountDAL = accountDAL;
 			_contactsDAL = contactsDAL;
+			_companyLeadFlagProvider = companyLeadFlagProvider;
 		}
 
 		public async Task<IEnumerable<ContactTag>> GetAsync(bool includePredefined = true, bool includeCompany = true, bool includeCompanySendOnly = false, bool includeCreatedByInfo = false)
@@ -41,7 +43,9 @@ namespace Gabriels.CRM.BusinessLayer.Tags.Getters
 
 			var agents = GetAgentsFromTeam(teamMembers);
 
-			var tagsWithContactsCountDictionary = await _tagsContactsCountGetter.GetAsync(user.AccountHierarchy, idAgent, consultants, agents);
+			var leadFlag = _authorizationManager.UserHasClearingCenterManagerBehaviour ? _companyLeadFlagProvider.Value : null;
+
+			var tagsWithContactsCountDictionary = await _tagsContactsCountGetter.GetAsync(user.AccountHierarchy, idAgent, leadFlag, consultants, agents);
 
 			var tags = await _contactsDAL.GetContactTagsAsync(user.IdAppUser, includePredefined, includeCompany, includeCompanySendOnly, includeCreatedByInfo);
 
@@ -78,9 +82,9 @@ namespace Gabriels.CRM.BusinessLayer.Tags.Getters
 
 				consultants.AddRange(teamMembers.Select(item => item.IdAppUser));
 			}
-			else if (_authorizationManager.UserHasManagerBehaviour)
+			else if (_authorizationManager.UserHasCityRealtyManagerBehaviour)
 			{
-				consultants = (await _accountDAL.GetDEConsultantsAndManagers(user.CurrentContext.IdAppUserContext)).Select(item => item.IdAppUser).ToList();
+				consultants = (await _accountDAL.GetDECityRealtyConsultantsAndManagers(user.CurrentContext.IdAppUserContext)).Select(item => item.IdAppUser).ToList();
 			}
 
 			return consultants;
