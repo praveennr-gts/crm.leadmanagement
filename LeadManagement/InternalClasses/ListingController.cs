@@ -629,8 +629,9 @@ namespace Gabriels.CRM.LeadManagement
 				accountHierarchy = currentUser.IsAgent ? currentUser.WebsiteAccountHierarchy : currentUser.AccountHierarchy;
 				CompanyListingsOnly = !currentUser.IsAgent;
 				listingsQueryAccountFilterType = currentUser.IsAgent ? ListingsQueryType.UseAccountHierarchy : listingsQueryAccountFilterType;
-				idAgents = currentUser.IsAgent ? idAgentsFromTeam ?? new List<string> { currentUser.IdAgent } : null;
-
+				idAgents = currentUser.IsAgent 
+										? idAgentsFromTeam != null && idAgentsFromTeam.Any() ? idAgentsFromTeam : new List<string> { currentUser.IdAgent } 
+										: null;
 			}
 			else if (FilterType == ListingFilterType.CompanyListings)
 			{
@@ -642,7 +643,9 @@ namespace Gabriels.CRM.LeadManagement
 				CompanyListingsOnly = !currentUser.IsAgent;
 				listingsQueryAccountFilterType = currentUser.IsAgent ? ListingsQueryType.UseAccountHierarchy : listingsQueryAccountFilterType;
 				IncludeRecentSales = true;
-				idAgents = currentUser.IsAgent ? idAgentsFromTeam ?? new List<string> { currentUser.IdAgent } : null;
+				idAgents = currentUser.IsAgent
+					? idAgentsFromTeam != null && idAgentsFromTeam.Any() ? idAgentsFromTeam : new List<string> { currentUser.IdAgent }
+					: null;
 			}
 			else if(FilterType == ListingFilterType.MlsListings)
 			{
