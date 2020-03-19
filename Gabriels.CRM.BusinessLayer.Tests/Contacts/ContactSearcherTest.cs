@@ -111,13 +111,13 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 
 			var accountDAL = new Mock<IAccountDAL>();
 
-			contactsGetter.Setup(
+			contactsForClearingCenterManagerGetter.Setup(
 				getter =>
 					getter.GetAsync(It.IsAny<string>(), It.IsAny<string>(),
 						It.IsAny<IEnumerable<int>>(), It.IsAny<IEnumerable<string>>(), It.IsAny<IEnumerable<string>>(),
 						It.IsAny<int>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<IEnumerable<string>>(),
 						It.IsAny<IEnumerable<string>>(), It.IsAny<IEnumerable<string>>(),
-						It.IsAny<IEnumerable<string>>(), It.IsAny<string>(), It.IsAny<IEnumerable<int>>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<IEnumerable<string>>()))
+						It.IsAny<IEnumerable<string>>(), It.IsAny<IEnumerable<int>>(), It.IsAny<IEnumerable<int>>(), It.IsAny<bool>(), It.IsAny<bool>()))
 				.Returns(Task.FromResult(new Tuple<IEnumerable<ContactESInfo>, int>(new List<ContactESInfo>(), It.IsAny<int>())));
 
 			authorizationManager.Setup(manger => manger.UserHasClearingCenterManagerBehaviour).Returns(true);
@@ -165,7 +165,6 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var contactCollectionParentContactProcessor = new Mock<IContactCollectionParentContactProcessor>();
 			var contactCollectionCompanyInfoProcessor = new Mock<IContactCollectionCompanyInfoProcessor>();
 			var timeZoneBL = new Mock<ITimeZoneBL>();
-			var companyLeadFlagProvider = new Mock<ICompanyLeadFlagProvider>();
 			var contactValidatorBL = new Mock<IContactValidatorBL>();
 			var accountDAL = new Mock<IAccountDAL>();
 
@@ -185,7 +184,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var contactSearcher = new ContactSearcher(contactsDAL.Object, contactsGetter.Object, contactsForClearingCenterManagerGetter.Object, authorizationManager.Object, applicationUserProvider.Object, configurationBL.Object,
 				accountDAL.Object, contactInfoByContactESInfoGetter.Object, metadataMapperFactory.Object,
 				contactCollectionConsultantProcessor.Object, contactCollectionCityRealtyConsultantProcessor.Object,
-				contactCollectionParentContactProcessor.Object, contactCollectionCompanyInfoProcessor.Object, timeZoneBL.Object, companyLeadFlagProvider.Object);
+				contactCollectionParentContactProcessor.Object, contactCollectionCompanyInfoProcessor.Object, timeZoneBL.Object);
 
 			//Act
 			var result =
