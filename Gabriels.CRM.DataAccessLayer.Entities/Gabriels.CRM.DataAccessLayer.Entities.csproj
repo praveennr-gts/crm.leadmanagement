@@ -195,7 +195,6 @@
     <Compile Include="Contacts\ContactListingInfo.cs" />
     <Compile Include="Contacts\ContactPhoneInfo.cs" />
     <Compile Include="Contacts\ContactResultInfo.cs" />
-    <Compile Include="Contacts\ContactAreaInfo.cs" />
     <Compile Include="Contacts\ContactRelationshipTypeInfo.cs" />
     <Compile Include="Contacts\ContactTypeInfo.cs" />
     <Compile Include="Listings\MarketPulseDataInfo.cs" />

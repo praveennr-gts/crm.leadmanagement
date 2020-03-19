@@ -82,7 +82,6 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					ContactFamilyMembers = (contactInfo.FamilyMembers ?? new List<ContactFamilyMemberInfo>()).AsTableValuedParameter(TVPType.ContactFamilyMember, TVPColumnDefinition.ContactFamilyMember),
 					ContactTypes = (contactInfo.ContactTypes ?? new List<ContactTypeInfo>()).AsTableValuedParameter(TVPType.ContactType, TVPColumnDefinition.ContactType),
 					ContactLocations = (contactInfo.Locations ?? new List<ContactLocationInfo>()).AsTableValuedParameter(TVPType.ContactLocation, TVPColumnDefinition.ContactLocation),
-					ContactAreas = (contactInfo.Areas ?? new List<ContactAreaInfo>()).AsTableValuedParameter(TVPType.ContactArea, TVPColumnDefinition.ContactArea),
 					ContactPropertyTypes = (contactInfo.PropertyTypes ?? new List<PropertyTypeInfo>()).AsTableValuedParameter(TVPType.ContactPropertyType, TVPColumnDefinition.ContactPropertyType),
 					ContactLifeStyles = (contactInfo.LifeStyles ?? new List<LifeStyleInfo>()).AsTableValuedParameter(TVPType.ContactLifeStyle, TVPColumnDefinition.ContactLifeStyle),
 					ContactChannels = (contactInfo.Channels ?? new List<ChannelInfo>()).AsTableValuedParameter(TVPType.ContactChannel, TVPColumnDefinition.ContactChannel),
@@ -198,7 +197,6 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					ContactFamilyMembers = (contactInfo.FamilyMembers ?? new List<ContactFamilyMemberInfo>()).AsTableValuedParameter(TVPType.ContactFamilyMember, TVPColumnDefinition.ContactFamilyMember),
 					ContactTypes = (contactInfo.ContactTypes ?? new List<ContactTypeInfo>()).AsTableValuedParameter(TVPType.ContactType, TVPColumnDefinition.ContactType),
 					ContactLocations = (contactInfo.Locations ?? new List<ContactLocationInfo>()).AsTableValuedParameter(TVPType.ContactLocation, TVPColumnDefinition.ContactLocation),
-					ContactAreas = (contactInfo.Areas ?? new List<ContactAreaInfo>()).AsTableValuedParameter(TVPType.ContactArea, TVPColumnDefinition.ContactArea),
 					ContactPropertyTypes = (contactInfo.PropertyTypes ?? new List<PropertyTypeInfo>()).AsTableValuedParameter(TVPType.ContactPropertyType, TVPColumnDefinition.ContactPropertyType),
 					ContactLifeStyles = (contactInfo.LifeStyles ?? new List<LifeStyleInfo>()).AsTableValuedParameter(TVPType.ContactLifeStyle, TVPColumnDefinition.ContactLifeStyle),
 					ContactChannels = (contactInfo.Channels ?? new List<ChannelInfo>()).AsTableValuedParameter(TVPType.ContactChannel, TVPColumnDefinition.ContactChannel),
@@ -571,7 +569,6 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 							result.FamilyMembers = (await resultSets.ReadAsync<ContactFamilyMemberInfo>()).ToList();
 							result.Company = (await resultSets.ReadAsync<ContactCompanyInfo>()).FirstOrDefault();
 							result.Locations = (await resultSets.ReadAsync<ContactLocationInfo>()).ToList();
-							result.Areas = (await resultSets.ReadAsync<ContactAreaInfo>()).ToList();
 							result.PropertyTypes = (await resultSets.ReadAsync<PropertyTypeInfo>()).ToList();
 							result.LifeStyles = (await resultSets.ReadAsync<LifeStyleInfo>()).ToList();
 							result.Channels = (await resultSets.ReadAsync<ChannelInfo>()).ToList();
