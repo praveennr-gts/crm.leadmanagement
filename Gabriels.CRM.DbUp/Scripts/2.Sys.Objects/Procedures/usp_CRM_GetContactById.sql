@@ -35,6 +35,7 @@ BEGIN
 		,@IdWebsite_Status INT = 0
 		,@AccountHierarchy NVARCHAR(255)
 
+
 	SELECT @Idlead = IdLead
 	FROM Lead a WITH (NOLOCK)
 	WHERE IdContact = @IdContact
@@ -52,32 +53,16 @@ BEGIN
 	IF (@IsAdminMode = 0)
 	BEGIN
 
-	IF ISNULL(@IdAgent,'')=''
-	BEGIN
+	
 		SELECT @IdAccount = A.IdAccount
 			,@IdAccountGroup = A.IdAccountGroup
 			,@AuthenticationToken = A.AuthenticationToken
-			,@IdAgent = CA.IdAgent
+			,@IdAgent = CASE WHEN A.RecordType=2 THEN  A.IdRecord ELSE NULL END
 			,@AccountHierarchy = A.AccountHierarchy
 		FROM dbo.AppUser A WITH (NOLOCK)
-		LEFT JOIN dbo.Cache_Agent CA WITH (NOLOCK) ON A.IdAccountGroup = CA.IdAccountGroup
-			AND A.IdAccount = CA.IdAccount
-			AND A.IdRecord = CA.IdAgent
 		WHERE A.IdAppUser = @IdAppUser
-	END
-	ELSE 
-	BEGIN
-	SELECT @IdAccount = CA.IdAccount
-			,@IdAccountGroup = CA.IdAccountGroup
-			,@AuthenticationToken = A.AuthenticationToken
-			,@IdAgent = CA.IdAgent
-			,@AccountHierarchy = CA.AccountHierarchy
-		FROM dbo.Cache_Agent CA WITH (NOLOCK)
-		LEFT JOIN dbo.AppUser A WITH (NOLOCK) ON A.IdAccountGroup = CA.IdAccountGroup
-			AND A.IdAccount = CA.IdAccount
-			AND A.IdRecord = CA.IdAgent
-		WHERE CA.IdAgent=@IdAgent
-	END
+
+	
 	END
 	ELSE
 	BEGIN
@@ -321,7 +306,7 @@ BEGIN
 		LEFT JOIN Cache_Agent cag WITH (NOLOCK) ON a.IdAgent = cag.IdAgent
 			AND (
 				(cag.IdWebsite = @IdWebsite)
-				OR (cag.IdWebsite = @ClientIdWebsite)
+				OR (cag.AccountHierarchy LIKE @AccountHierarchy+'%')
 				)
 		LEFT JOIN ContactSecondaryOwners CSO WITH (NOLOCK) ON a.IdContact = CSO.IdContact
 			AND CSO.IdAppUser = @IdAppUser
@@ -382,13 +367,6 @@ BEGIN
 		,NAME
 		,Region
 	FROM ContactLocation WITH (NOLOCK)
-	WHERE Idcontact = @IdContact
-	ORDER BY NAME
-
-	SELECT IdContactArea
-		,NAME
-		,Region
-	FROM ContactArea WITH (NOLOCK)
 	WHERE Idcontact = @IdContact
 	ORDER BY NAME
 

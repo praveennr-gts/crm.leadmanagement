@@ -75,6 +75,7 @@
     <Compile Include="Account\DERegion.cs" />
     <Compile Include="Account\RentalsPipeline.cs" />
     <Compile Include="Account\SalesPipeline.cs" />
+    <Compile Include="Contacts\ActivityType.cs" />
     <Compile Include="Base\IKey.cs" />
     <Compile Include="Calendar\CalendarEvent.cs" />
     <Compile Include="Campaigns\Campaign.cs" />
@@ -178,7 +179,6 @@
     <Compile Include="Configuration\PropertyDescriptionType.cs" />
     <Compile Include="Configuration\PropertyType.cs" />
     <Compile Include="Contacts\ContactActivity.cs" />
-    <Compile Include="Contacts\ContactArea.cs" />
     <Compile Include="Contacts\ContactAddress.cs" />
     <Compile Include="Contacts\ContactCompany.cs" />
     <Compile Include="Contacts\ContactEmail.cs" />

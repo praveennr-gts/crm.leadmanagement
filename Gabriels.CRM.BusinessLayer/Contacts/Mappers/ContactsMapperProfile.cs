@@ -33,8 +33,10 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 				.ForMember(dst => dst.Anniversary,
 					map => map.ResolveUsing(src => src.Anniversary.HasValue ? src.Anniversary.ToString() : null))
 				.ForMember(dst => dst.PurchaseDate,
-					map => map.ResolveUsing(src => src.PurchaseDate.HasValue ? src.PurchaseDate.ToString() : null));
-				
+					map => map.ResolveUsing(src => src.PurchaseDate.HasValue ? src.PurchaseDate.ToString() : null))
+				.ForMember(dst => dst.IsCompanyLead,
+					map => map.ResolveUsing(src => !string.IsNullOrEmpty(src.Flag) && src.Flag.Equals("Company Lead", StringComparison.InvariantCultureIgnoreCase)));
+
 			CreateMap<ContactCompanyInfo, ContactCompany>();
 			CreateMap<ContactPreferenceInfo, ContactPreference>();
 			CreateMap<SellerPreferenceInfo, SellerPreference>();
@@ -62,7 +64,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 			CreateMap<ContactResultInfo, ContactResult>();
 
 			CreateMap<ContactLocationInfo, ContactLocation>();
-			CreateMap<ContactAreaInfo, ContactArea>();
 			CreateMap<PropertyTypeInfo, PropertyType>();
 			CreateMap<LifeStyleInfo, LifeStyle>();
 			CreateMap<ChannelInfo, Channel>();
@@ -85,7 +86,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 			CreateMap<ContactAssignmentInfo, ContactAssignmentInfo>();
 			CreateMap<LeadTypeInfo, LeadType>();
 			CreateMap<ContactChangeLogInfo, ContactChangeLog>();
-			CreateMap<SecondaryOwnerInfo, SecondaryOwner>();
+			CreateMap<SecondaryOwnerInfo, SecondaryOwner>()
+				.ForMember(dst => dst.IdAgent, map => map.MapFrom(src => src.IdAgent.ToLowerInvariant()));
 			CreateMap<ExternalSyncInfo, ExternalSync>();
 
 			CreateMap<ContactFollowUpInfo, ContactFollowUp>();
@@ -114,7 +116,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 			CreateMap<ContactNote, ContactNoteInfo>();
 
 			CreateMap<ContactLocation, ContactLocationInfo>();
-			CreateMap<ContactArea, ContactAreaInfo>();
 			CreateMap<PropertyType, PropertyTypeInfo>();
 			CreateMap<LifeStyle, LifeStyleInfo>();
 			CreateMap<Channel, ChannelInfo>();
@@ -212,6 +213,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 				.ForMember(dst => dst.IdAgent, map => map.ResolveUsing(src => !String.IsNullOrEmpty(src.IdAgent) ? src.IdAgent : ""))
 				.ForMember(dst => dst.AgentName, map => map.ResolveUsing(src => !String.IsNullOrEmpty(src.AgentName) ? src.AgentName : ""))
 				.ForMember(dst => dst.Email, map => map.ResolveUsing(src => src.Emails != null && src.Emails.FirstOrDefault(item => item.IsPrimary) != null ? src.Emails.FirstOrDefault(item => item.IsPrimary).Email : null));
+
+			CreateMap<ActivityTypeInfo, ActivityType>();
 		}
 	}
 }

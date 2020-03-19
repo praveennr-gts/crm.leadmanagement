@@ -43,7 +43,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Account
 
 		Task<IEnumerable<ApplicationUserInfo>> GetApplicationUsersByIdAgentsAsync(IEnumerable<string> idAgents);
 
-		Task<Tuple<IEnumerable<AgentInfo>, int>> GetAgentsByTeamAsync(int idTeam, int idAppUserContext, string searchTerm, int? maxNoOfAgents);
+		Task<Tuple<IEnumerable<AgentInfo>, int>> GetAgentsByTeamAsync(string idTeam, int idAppUserContext, string searchTerm, int? maxNoOfAgents);
 
 		Task<Tuple<IEnumerable<AgentInfo>, int>> GetAgentsByAccountDataAsync(int idAccount, int idAccountGroup, int idAppUserContext, string searchTerm, int? maxNoOfAgents);
 
@@ -63,7 +63,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Account
 
 		Task<IEnumerable<AgentInfo>> GetDEConsultants(int idAppUserContext);
 
-		Task<IEnumerable<AgentInfo>> GetDEConsultantsAndManagers(int idAppUserContext);
+		Task<IEnumerable<AgentInfo>> GetDECityRealtyConsultantsAndManagers(int idAppUserContext);
 
 		Task<IEnumerable<AgentInfo>> GetTeamMembersByIdAppUserAsync(int idAppUser);
 

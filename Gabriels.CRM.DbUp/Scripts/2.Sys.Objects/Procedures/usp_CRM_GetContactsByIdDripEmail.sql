@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_CRM_GetContactsByIdDripEmail') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetContactsByIdDripEmail
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_GetContactsByIdDripEmail] @IdDripEmail INT
+CREATE PROCEDURE [dbo].[usp_CRM_GetContactsByIdDripEmail]  @IdDripEmail INT
 AS
 BEGIN
 	DECLARE @DeduplicationPolicy INT
@@ -23,6 +23,7 @@ BEGIN
 		,@RecordType INT
 		,@AllowBrokerAccessAgentContact CHAR(1) = 'Y'
 		,@AccountHierarchy NVARCHAR(200)
+		,@SecondaryOwner BIT
 
 	SELECT @IdContacts = LTRIM(RTRIM(IdContacts))
 		,@IdStatusGroups = LTRIM(RTRIM(IdStatusGroups))
@@ -33,6 +34,13 @@ BEGIN
 		,@IdAgent = b.IdRecord
 		,@RecordType = b.RecordType
 		,@AccountHierarchy = b.AccountHierarchy
+		,@SecondaryOwner = CASE 
+						WHEN (
+								dbo.udf_IsUserAuthorized(b.IdAppuser, 'has-clearing-center-consultant-behavior') = 1
+								OR dbo.udf_IsUserAuthorized(b.IdAppuser, 'has-city-realty-consultant-behavior') = 1
+								)
+							THEN 1
+						ELSE 0 END
 	FROM dbo.Queue_DripEmail a WITH (NOLOCK)
 	INNER JOIN dbo.AppUser b WITH (NOLOCK) ON a.AuthenticationToken = B.AuthenticationToken
 	WHERE a.IdDripEmail = @IdDripEmail
@@ -104,7 +112,7 @@ BEGIN
 			AND ce.[Primary] = 1 AND ISNULL(ce.Email,'')<>''
 		LEFT JOIN Cache_ParentAccounts CP
 		ON a.IdAccountGroup = CP.IdAccountGroup AND a.IdAccount = CP.IdAccount
-		WHERE CP.ClientIdWebSite = @IdWebsite
+		WHERE (CP.ClientIdWebSite = @IdWebsite OR Cp.IdWebsite  = @IdWebsite)
 		AND
 		(
 				(
@@ -120,11 +128,13 @@ BEGIN
 					FROM dbo.Split(@IdAgent, ',') a11
 					WHERE ISNULL(a11.Value, '') <> ''
 					)
+				OR @SecondaryOwner = 1	
 				)
 			AND a.IdAccountGroup = @IdAccountGroup
 			AND (
 				a.IdAccount = @IdAccount
 				OR @IdAccount = 0
+				OR @IdAccount = 1
 				OR a.AccountHierarchy LIKE @AccountHierarchy + '%'
 				OR @AccountHierarchy LIKE a.AccountHierarchy+'%'
 				OR a.IdAccount = 0
@@ -189,9 +199,6 @@ BEGIN
 	SELECT IdContact
 	FROM UniqueContacts
 END
-
-GO
-
 GRANT EXEC
 	ON [dbo].usp_CRM_GetContactsByIdDripEmail
 	TO [crm]

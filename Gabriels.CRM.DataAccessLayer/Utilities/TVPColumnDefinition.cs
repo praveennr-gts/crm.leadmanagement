@@ -71,14 +71,6 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 			nameof(ContactLocationInfo.Action)
 		};
 
-		private static readonly List<string> contactArea = new List<string>
-		{
-			nameof(ContactAreaInfo.IdContactArea),
-			nameof(ContactAreaInfo.Name),
-			nameof(ContactAreaInfo.Region),
-			nameof(ContactAreaInfo.Action)
-		};
-
 		private static readonly List<string> contactPropertyType = new List<string>
 		{
 			nameof(PropertyTypeInfo.IdPropertyType),
@@ -184,11 +176,6 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 		public static List<string> ContactLocation
 		{
 			get { return contactLocation; }
-		}
-
-		public static List<string> ContactArea
-		{
-			get { return contactArea; }
 		}
 
 		public static List<string> ContactPropertyType

@@ -329,6 +329,15 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 
 			return Mapper.Map<DocusignConfiguration>(result);
 		}
+
+		public async Task<IEnumerable<string>> GetContactTitlesAsync()
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var result = await _configurationDAL.GetContactTitlesAsync(user.Website.IdWebsite);
+
+			return Mapper.Map<IEnumerable<string>>(result);
+		}
 	}
 
 }

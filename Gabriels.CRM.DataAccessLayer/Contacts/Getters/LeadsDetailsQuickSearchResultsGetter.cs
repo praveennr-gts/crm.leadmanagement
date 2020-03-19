@@ -26,7 +26,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 		{
 			var accountFilter = _contactSearchFilterProvider.GetAccountHierarchyFilter(accountHierarchy) && _contactSearchFilterProvider.GetAgentFilter(idAgent);
 
-			var searchTermFilter = _contactSearchFilterProvider.GetSearchTermFilter(searchTerm);
+			var searchTermFilter = _contactSearchFilterProvider.GetSearchTermFilter(searchTerm?.ToLower());
 
 
 			var isLeadButNotCustomerFilter = _contactSearchFilterProvider.GetIsLeadFilter() && _contactSearchFilterProvider.GetContactsTypesFilter(new List<string> { ContactTypeKeys.Customer }, true); ;
