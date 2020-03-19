@@ -306,7 +306,7 @@ BEGIN
 		LEFT JOIN Cache_Agent cag WITH (NOLOCK) ON a.IdAgent = cag.IdAgent
 			AND (
 				(cag.IdWebsite = @IdWebsite)
-				OR (cag.IdWebsite = @ClientIdWebsite)
+				OR (cag.AccountHierarchy LIKE @AccountHierarchy+'%')
 				)
 		LEFT JOIN ContactSecondaryOwners CSO WITH (NOLOCK) ON a.IdContact = CSO.IdContact
 			AND CSO.IdAppUser = @IdAppUser
@@ -367,13 +367,6 @@ BEGIN
 		,NAME
 		,Region
 	FROM ContactLocation WITH (NOLOCK)
-	WHERE Idcontact = @IdContact
-	ORDER BY NAME
-
-	SELECT IdContactArea
-		,NAME
-		,Region
-	FROM ContactArea WITH (NOLOCK)
 	WHERE Idcontact = @IdContact
 	ORDER BY NAME
 
