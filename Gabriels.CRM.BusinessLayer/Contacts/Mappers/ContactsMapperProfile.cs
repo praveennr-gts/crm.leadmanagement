@@ -87,7 +87,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 			CreateMap<ContactAssignmentInfo, ContactAssignmentInfo>();
 			CreateMap<LeadTypeInfo, LeadType>();
 			CreateMap<ContactChangeLogInfo, ContactChangeLog>();
-			CreateMap<SecondaryOwnerInfo, SecondaryOwner>();
+			CreateMap<SecondaryOwnerInfo, SecondaryOwner>()
+				.ForMember(dst => dst.IdAgent, map => map.MapFrom(src => src.IdAgent.ToLowerInvariant()));
 			CreateMap<ExternalSyncInfo, ExternalSync>();
 
 			CreateMap<ContactFollowUpInfo, ContactFollowUp>();
