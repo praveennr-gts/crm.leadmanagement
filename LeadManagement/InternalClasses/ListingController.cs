@@ -610,9 +610,6 @@ namespace Gabriels.CRM.LeadManagement
 			List<string> idAgentsFromTeam = null)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
-			int IdAppUser = currentUser.IdAppUser;
-			int IdAccount = currentUser.IdAccount;
-			int IdAccountGroup = currentUser.IdAccountGroup;
 			Website Website = currentUser.Website;
 			string accountHierarchy = currentUser.WebsiteAccountHierarchy;
 			var listingsQueryAccountFilterType = currentUser.ListingsQueryAccountFilterType;
