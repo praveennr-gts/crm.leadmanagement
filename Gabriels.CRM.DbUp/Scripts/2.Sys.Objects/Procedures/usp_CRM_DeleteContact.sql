@@ -62,7 +62,13 @@ BEGIN
 	DELETE
 	FROM dbo.ContactSecondaryOwners
 	WHERE IdContact = @IdContact
+
+	DELETE
+	FROM dbo.Contact_ExternalSync
+	WHERE IdContact = @IdContact
+
 END
+
 GO
 
 GRANT EXEC
