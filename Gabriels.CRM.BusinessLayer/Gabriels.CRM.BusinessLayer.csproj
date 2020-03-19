@@ -408,7 +408,7 @@
       <Name>Gabriels.CRM.DataAccessLayerContracts</Name>
     </ProjectReference>
     <ProjectReference Include="..\Gabriels.CRM.DataAccessLayer\Gabriels.CRM.DataAccessLayer.csproj">
-      <Project>{4FF7FCD2-E3DE-4461-B1ED-541E651443DD}</Project>
+      <Project>{4ff7fcd2-e3de-4461-b1ed-541e651443dd}</Project>
       <Name>Gabriels.CRM.DataAccessLayer</Name>
     </ProjectReference>
     <ProjectReference Include="..\LeadCore\LeadCore.csproj">
