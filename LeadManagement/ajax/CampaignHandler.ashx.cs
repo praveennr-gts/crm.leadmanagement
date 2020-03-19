@@ -505,7 +505,7 @@ namespace LeadManagement.ajax
 
 				case GetListingSearchTemplates:
 				{
-						var alertType = ActionParameters.GetInt("IdCampaign");
+						var alertType = ActionParameters.GetIntOrNull("alertType");
 
 						var templates = ShouldMockData
 							? new List<ListingSearchTemplate>(Builder<ListingSearchTemplate>.CreateListOfSize(10).Build())
