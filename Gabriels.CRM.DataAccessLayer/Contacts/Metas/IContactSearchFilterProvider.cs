@@ -24,7 +24,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 
 		QueryContainer GetAgentFilter(IEnumerable<string> idAgents);
 
-		QueryContainer GetAgentFilter(string idAgent, bool allowAccessAgentContacts, bool allowAccessBrokerContacts, IEnumerable<ContactTagInfo> sharedContactTagInfoCollection);
+		QueryContainer GetAgentFilter(string idAgent, bool allowAccessAgentContacts, bool allowAccessBrokerContacts, IEnumerable<string> sharedTags);
 
 		QueryContainer GetSecondaryOwnerFilter(string accountHierarchy);
 
@@ -43,6 +43,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 		QueryContainer GetLeadTypesFilter(IEnumerable<string> leadTypes);
 
 		QueryContainer GetLeadFlagFilter(string leadFlag);
+
+		QueryContainer GetCompanyLeadFlagFilter();
 
 		QueryContainer GetConsultantsFilter(IEnumerable<int> idAppUserConsultants, bool secondaryOwnerAssignment);
 
