@@ -46,7 +46,6 @@ CREATE PROCEDURE [dbo].[usp_CRM_UpdateContact] @IdContact INT
 	,@IdLeadType INT = 10
 	,@LeadFlag VARCHAR(MAX) = NULL
 	,@ContactLocations ContactLocationTVP READONLY
-	,@ContactAreas ContactAreaTVP READONLY
 	,@ContactPropertyTypes ContactPropertyTypeTVP READONLY
 	,@ContactLifeStyles ContactLifeStyleTVP READONLY
 	,@ContactChannels ContactChannelTVP READONLY
@@ -1145,27 +1144,6 @@ BEGIN
 			FROM @ContactLocations
 			WHERE Action = 'add'
 
-			---contact Area
-			DELETE
-			FROM ContactArea
-			WHERE Idcontact = @Idcontact
-				AND IdContactArea IN (
-					SELECT IdContactArea
-					FROM @ContactAreas
-					WHERE Action = 'delete'
-					)
-
-			INSERT INTO ContactArea (
-				IdContact
-				,NAME
-				,Region
-				)
-			SELECT @IdContact
-				,NAME
-				,Region
-			FROM @ContactAreas
-			WHERE Action = 'add'
-
 			---Contact PropertyType
 			DELETE
 			FROM ContactPropertyType
@@ -1837,6 +1815,7 @@ BEGIN
 		END CATCH
 	END
 END
+
 GO
 
 GRANT EXEC
