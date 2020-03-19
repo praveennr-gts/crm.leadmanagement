@@ -108,11 +108,14 @@
     <Compile Include="Contacts\Getters\IContactsByContactIdsAllFieldsResultGetter.cs" />
     <Compile Include="Contacts\Getters\IContactsByContactIdsResultGetter.cs" />
     <Compile Include="Contacts\Getters\IContactDetailsQuickSearchResultsGetter.cs" />
+    <Compile Include="Contacts\Getters\IContactsForClearingCenterManagerGetter.cs" />
+    <Compile Include="Contacts\Getters\IContactsGetter.cs" />
     <Compile Include="Contacts\Getters\ICustomerDetailsQuickSearchResultsGetter.cs" />
     <Compile Include="Contacts\Getters\ILeadsDetailsQuickSearchResultsGetter.cs" />
     <Compile Include="Contacts\Getters\IAgentsWithMatchingRentersGetter.cs" />
     <Compile Include="Contacts\Getters\IMatchingResidentialBuyerIdsGetter.cs" />
     <Compile Include="Contacts\Getters\IMatchingResidentialBuyersResultsGetter.cs" />
+    <Compile Include="Contacts\Getters\ITagsContactsCountForClearingCenterManagerGetter.cs" />
     <Compile Include="Contacts\Getters\ITagsContactsCountGetter.cs" />
     <Compile Include="Contacts\Getters\ILeadSuggestResultGetter.cs" />
     <Compile Include="Contacts\Getters\IMatchingRentersByAgentResultsGetter.cs" />

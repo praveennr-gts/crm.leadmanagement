@@ -215,6 +215,10 @@
       <Project>{D76E50A8-65AE-4E80-8869-357893D47399}</Project>
       <Name>Gabriels.CRM.DataAccessLayerContracts</Name>
     </ProjectReference>
+    <ProjectReference Include="..\Gabriels.CRM.DataAccessLayer\Gabriels.CRM.DataAccessLayer.csproj">
+      <Project>{4FF7FCD2-E3DE-4461-B1ED-541E651443DD}</Project>
+      <Name>Gabriels.CRM.DataAccessLayer</Name>
+    </ProjectReference>
   </ItemGroup>
   <ItemGroup>
     <None Include="app.config" />

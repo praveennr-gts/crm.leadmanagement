@@ -1,7 +1,6 @@
 ﻿using Castle.Core.Internal;
 using Gabriels.CRM.Common.Constants;
 using Gabriels.CRM.DataAccessLayer.Contacts.Search;
-using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 using Nest;
 using System;
@@ -78,7 +77,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 			return new QueryContainerDescriptor<ContactESInfo>().Terms(term => term.Field(field => field.IdAgent).Terms(idAgents));
 		}
 
-		public QueryContainer GetAgentFilter(string idAgent, bool allowAccessAgentContacts, bool allowAccessBrokerContacts, IEnumerable<ContactTagInfo> sharedContactTagInfoCollection)
+		public QueryContainer GetAgentFilter(string idAgent, bool allowAccessAgentContacts, bool allowAccessBrokerContacts, IEnumerable<string> sharedTags)
 		{
 			var agentFilter = !string.IsNullOrEmpty(idAgent)
 									? new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.IdAgent).Value(idAgent))
@@ -92,7 +91,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 			if (!allowAccessBrokerContacts)
 			{
 				var sharedFilter = new QueryContainerDescriptor<ContactESInfo>().Terms(term => term.Field(field => field.Tags)
-																								   .Terms(sharedContactTagInfoCollection.ToList().ConvertAll(item => item.Key)));
+																								   .Terms(sharedTags));
 				if (string.IsNullOrEmpty(idAgent))
 				{
 					if (!allowAccessAgentContacts)
@@ -256,6 +255,11 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 			}
 
 			return null;
+		}
+
+		public QueryContainer GetCompanyLeadFlagFilter()
+		{
+			return new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.Lead.Flag).Value(_companyLeadFlagProvider.Value));
 		}
 
 		public QueryContainer GetConsultantsFilter(IEnumerable<int> idAppUserConsultants, bool secondaryOwnerAssignment)

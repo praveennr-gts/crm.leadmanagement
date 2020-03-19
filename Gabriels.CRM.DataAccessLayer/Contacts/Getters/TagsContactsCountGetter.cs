@@ -23,13 +23,15 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 
 		public async Task<IDictionary<string, long?>> GetAsync(string accountHierarchy, string idAgent, IEnumerable<int> idAppUserConsultants, IEnumerable<string> teamMemberIdAgents)
 		{
-			var accountHierarchyFilter = _contactSearchFilterProvider.GetAccountHierarchyFilter(accountHierarchy);
+			var accountFilter = _contactSearchFilterProvider.GetAccountHierarchyFilter(accountHierarchy);
 
+			var secondaryOwnerFilter = _contactSearchFilterProvider.GetSecondaryOwnerFilter(accountHierarchy);
+			
 			var agentFilter = _contactSearchFilterProvider.GetAgentFilter(idAgent) || _contactSearchFilterProvider.GetAgentFilter(teamMemberIdAgents); 
 
 			var miscFilter = _contactSearchFilterProvider.GetConsultantsFilter(idAppUserConsultants, true);
 
-			var queryContainer = accountHierarchyFilter && agentFilter && miscFilter;
+			var queryContainer = (accountFilter || secondaryOwnerFilter) && agentFilter && miscFilter;
 
 			var searchDescriptor = new SearchDescriptor<ContactESInfo>().From(0).Size(0)
 									.Query(query => queryContainer)

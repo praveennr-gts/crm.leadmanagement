@@ -204,9 +204,9 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 			return await QueryAsync<AgentInfo>("usp_CRM_GetDEConsultants", new { IdAppUserContext = idAppUserContext });
 		}
 
-		public async Task<IEnumerable<AgentInfo>> GetDEConsultantsAndManagers(int idAppUserContext)
+		public async Task<IEnumerable<AgentInfo>> GetDECityRealtyConsultantsAndManagers(int idAppUserContext)
 		{
-			return await QueryAsync<AgentInfo>("usp_CRM_GetDEConsultantsAndManagers", new { IdAppUserContext = idAppUserContext });
+			return await QueryAsync<AgentInfo>("usp_CRM_GetDECityRealtyConsultantsAndManagers", new { IdAppUserContext = idAppUserContext });
 		}
 
 		public async Task<IEnumerable<AgentInfo>> GetTeamMembersByIdAppUserAsync(int idAppUser)
