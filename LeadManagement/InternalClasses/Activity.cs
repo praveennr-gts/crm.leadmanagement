@@ -50,32 +50,7 @@ namespace Gabriels.CRM.LeadManagement
         }
     }
 
-    public class ActivityType
-    {
-        public bool AllowLogActivity { get; set; }
-
-        public bool EnableStats { get; set; }
-
-        public string Description { get; set; }
-
-        public int Type { get; set; }
-
-		public int IdCategory { get; set; }
-
-		public string CategoryName { get; set; }
-		
-		public ActivityType(DataRow record)
-        {
-            AllowLogActivity = Convert.ToString(record["AllowLogActivity"])=="Y" ;
-            Description = Convert.ToString(record["Description"]);
-            Type = Convert.ToInt32(record["ActivityType"]);
-            EnableStats = record.Table.Columns.Contains("enableStats") && (Convert.ToString(record["enableStats"]) == "Y");
-			IdCategory = record.Table.Columns.Contains("IdCategory") && !(record["IdCategory"] is DBNull) ? Convert.ToInt32(record["IdCategory"]) : 0;
-			CategoryName = record.Table.Columns.Contains("CategoryName") && !(record["CategoryName"] is DBNull) ? Convert.ToString(record["CategoryName"]) : null;
-		}
-	}
-
-    public class ActivitySummary
+	public class ActivitySummary
     {
         public string Name { get; set; }
         public string Activity { get; set; }

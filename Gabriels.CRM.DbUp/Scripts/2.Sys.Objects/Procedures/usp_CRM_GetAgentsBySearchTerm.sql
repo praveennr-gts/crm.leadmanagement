@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_CRM_GetAgentsBySearchTerm') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetAgentsBySearchTerm
 GO
 
-CREATE PROCEDURE usp_CRM_GetAgentsBySearchTerm @IdAppUserContext INT
+CREATE PROCEDURE [dbo].[usp_CRM_GetAgentsBySearchTerm] @IdAppUserContext INT
 	,@SearchTerm VARCHAR(50) = NULL
 	,@Count INT = 20
 AS
@@ -24,27 +24,30 @@ BEGIN
 	WHERE b.IdAppUserContext = @IdAppUserContext
 
 	SELECT TOP (@Count) IdAgent = LOWER(a.IdAgent)
-		,AgentName = ISNULL(a.AgentNameFirst,'') + ISNULL(' ' + a.AgentNameLast,'')
+		,AgentName = ISNULL(a.AgentNameFirst, '') + ISNULL(' ' + a.AgentNameLast, '')
 	FROM dbo.Cache_Agent a WITH (NOLOCK)
 	LEFT JOIN dbo.AppUser b WITH (NOLOCK) ON a.IdAgent = b.IdRecord
 		AND a.IdAccount = b.IdAccount
 		AND a.IdAccountGroup = b.IdAccountGroup
 		AND b.Active = 'Y'
-	WHERE a.IdWebsite = @IdWebsite
-		AND (
-			b.RecordType NOT IN (
-				5
-				,6
-				,7
-				)
-			OR b.RecordType IS NULL
+		AND b.RecordType = 2
+	LEFT JOIN dbo.AppUser_Contexts auc WITH (NOLOCK) ON b.IdAppUser=auc.IdAppUser
+	LEFT JOIN Configuration_CorpRegionWebsiteMapping CR ON CR.CorpIdWebsite = @Idwebsite
+	WHERE (
+			a.Idwebsite = @Idwebsite
+			OR a.Idwebsite = CR.RegionIdWebsite
 			)
 		AND (
 			ISNULL(@SearchTerm, '') = ''
-			OR ISNULL(a.AgentNameFirst,'') + ISNULL(' ' + a.AgentNameLast,'') LIKE '%' + @SearchTerm + '%'
+			OR ISNULL(a.AgentNameFirst, '') + ISNULL(' ' + a.AgentNameLast, '') LIKE '%' + @SearchTerm + '%'
+			)
+		AND (auc.Name NOT IN ('City Realty Consultant','Clearing Center Consultant')
+			OR auc.IdAppUserContext IS NULL
 			)
 	ORDER BY a.AgentNameFirst
 END
+
+
 GO
 
 GRANT EXEC

@@ -88,18 +88,18 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 			return await _templatesDAL.DeleteTemplateAsync(user.CurrentContext.IdAppUserContext, idTemplate);
 		}
 
-		public async Task<IEnumerable<Template>> GetCrossMarketingWebsiteTemplatesAync()
+		public async Task<IEnumerable<Template>> GetCrossMarketingWebsiteTemplatesAsync()
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			return Mapper.Map<IEnumerable<Template>>(await _templatesDAL.GetCrossMarketingWebsiteTemplatesAync(user.CurrentContext.IdAppUserContext));
+			return Mapper.Map<IEnumerable<Template>>(await _templatesDAL.GetCrossMarketingWebsiteTemplatesAsync(user.CurrentContext.IdAppUserContext));
 		}
 
-		public async Task<int> EnableCrossMarketingSettingForTemplatesAync(IEnumerable<IntValue> idTemplates)
+		public async Task<int> EnableCrossMarketingSettingForTemplatesAsync(IEnumerable<IntValue> idTemplates)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			return await _templatesDAL.EnableCrossMarketingSettingForTemplatesAync(user.CurrentContext.IdAppUserContext, Mapper.Map<IEnumerable<IntValueInfo>>(idTemplates));
+			return await _templatesDAL.EnableCrossMarketingSettingForTemplatesAsync(user.CurrentContext.IdAppUserContext, Mapper.Map<IEnumerable<IntValueInfo>>(idTemplates));
 		}
 
 		public async Task<IEnumerable<TemplatesTags>> GetTemplatesTagsAsync()
@@ -157,6 +157,20 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 			var user = _applicationUserProvider.GetApplicationUser();
 
 			return await _templatesDAL.SetFavoriteEmailTemplateAsync(user.IdAppUser, idEmailTemplate, isFavorite);
+		}
+
+		public async Task<EmailTemplate> GetEmailTemplateByIdAsync(int idEmailTemplate)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var emailTemplate = Mapper.Map<EmailTemplate>(await _templatesDAL.GetEmailTemplateByIdAsync(idEmailTemplate, user.Token));
+
+			if (emailTemplate != null)
+				emailTemplate.DateModified =
+					_timeZoneBL.ConvertDateTimeToString(
+						_timeZoneBL.ConvertToLocalDateTime(emailTemplate.DateModified, user.UTCOffsetMinutes), DateFormat) ?? string.Empty;
+
+			return emailTemplate;
 		}
 	}
 }

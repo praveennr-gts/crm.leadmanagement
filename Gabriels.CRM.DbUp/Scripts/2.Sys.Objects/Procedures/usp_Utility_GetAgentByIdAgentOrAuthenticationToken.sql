@@ -472,12 +472,16 @@ s have earned us a reputation as skilled property consultants with an effective 
 						ELSE 0
 						END
 					)
-				,HasManagerBehaviour = (
+				,HasCityRealtyManagerBehaviour = (
 					CASE 
-						WHEN (
-								dbo.udf_IsUserAuthorized(b.IdAppUser, 'has-city-realty-manager-behavior') = 1
-								OR dbo.udf_IsUserAuthorized(b.IdAppUser, 'has-clearing-center-manager-behavior') = 1
-								)
+						WHEN (dbo.udf_IsUserAuthorized(b.IdAppUser, 'has-city-realty-manager-behavior') = 1)
+							THEN 1
+						ELSE 0
+						END
+					)
+				,HasClearingCenterManagerBehaviour = (
+					CASE 
+						WHEN (dbo.udf_IsUserAuthorized(b.IdAppUser, 'has-clearing-center-manager-behavior') = 1)
 							THEN 1
 						ELSE 0
 						END
@@ -576,12 +580,16 @@ s have earned us a reputation as skilled property consultants with an effective 
 						ELSE 0
 						END
 					)
-				,HasManagerBehaviour = (
+				,HasCityRealtyManagerBehaviour = (
 					CASE 
-						WHEN (
-								dbo.udf_IsUserAuthorized(@IdAppuser, 'has-city-realty-manager-behavior') = 1
-								OR dbo.udf_IsUserAuthorized(@IdAppuser, 'has-clearing-center-manager-behavior') = 1
-								)
+						WHEN (dbo.udf_IsUserAuthorized(@IdAppuser, 'has-city-realty-manager-behavior') = 1)
+							THEN 1
+						ELSE 0
+						END
+					)
+				,HasClearingCenterManagerBehaviour = (
+					CASE 
+						WHEN (dbo.udf_IsUserAuthorized(@IdAppuser, 'has-clearing-center-manager-behavior') = 1)
 							THEN 1
 						ELSE 0
 						END

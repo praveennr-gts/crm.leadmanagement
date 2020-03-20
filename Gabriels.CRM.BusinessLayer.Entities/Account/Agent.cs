@@ -16,5 +16,38 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Account
 		public string AgentDecodeSpokenLanguages { get; set; }
 		public string ProfileImageUrl { get; set; }
 		public string AgentEmail { get; set; }
+		public string AuthenticationToken { get; set; }
+		public string IdTeam { get; set; }
+		public string TeamName { get; set; }
+		public bool IsTeamLeader { get; set; }
+		public bool Active { get; set; }
+		public string AdminGroup { get; set; }
+		public string AgentAddress { get; set; }
+		public string AgentAddressHTML { get; set; }
+		public string AgentDesignation { get; set; }
+		public string AgentFax { get; set; }
+		public string AgentNameFirst { get; set; }
+		public string AgentNameLast { get; set; }
+		public string AgentPhoneMobile { get; set; }
+		public string AgentProfile { get; set; }
+		public string AgentTitle { get; set; }
+		public string AgentUrl { get; set; }
+		public string BrokerAddress1 { get; set; }
+		public string BrokerAddress2 { get; set; }
+		public string BrokerAddressCity { get; set; }
+		public string BrokerAddressCountry { get; set; }
+		public string BrokerAddressState { get; set; }
+		public string BrokerAddressZip { get; set; }
+		public string BrokerEmail { get; set; }
+		public string BrokerName { get; set; }
+		public string BrokerOfficeName { get; set; }
+		public string BrokerPhone { get; set; }
+		public string FacebookUrl { get; set; }
+		public string InstagramUrl { get; set; }
+		public string LinkedInUrl { get; set; }
+		public string MobileAppCode { get; set; }
+		public string TwitterUrl { get; set; }
+		public int IdNotificationPreference { get; set; }
+		public int IdWebsite { get; set; }
 	}
 }

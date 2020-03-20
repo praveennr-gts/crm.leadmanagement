@@ -83,6 +83,8 @@ namespace Gabriels.CRM.DataAccessLayer
 			builder.RegisterType<XpressDocsPrintProviderDAL>().As<IXpressDocsPrintProviderDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<DotloopServiceProviderDAL>().As<IDotloopServiceProviderDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<ContactsDAL>().As<IContactsDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<ContactsGetter>().As<IContactsGetter>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<ContactsForClearingCenterManagerGetter>().As<IContactsForClearingCenterManagerGetter>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<ConfigurationDAL>().As<IConfigurationDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<QuickSearchConfigurationDAL>().As<IQuickSearchConfigurationDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<QuickSearcherDAL>().As<IQuickSearcherDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
@@ -103,6 +105,7 @@ namespace Gabriels.CRM.DataAccessLayer
 			builder.RegisterType<MatchingRentersByAgentResultsGetter>().As<IMatchingRentersByAgentResultsGetter>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<AgentsWithMatchingRentersGetter>().As<IAgentsWithMatchingRentersGetter>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<TagsContactsCountGetter>().As<ITagsContactsCountGetter>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<TagsContactsCountForClearingCenterManagerGetter>().As<ITagsContactsCountForClearingCenterManagerGetter>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<MatchingResidentialBuyerIdsGetter>().As<IMatchingResidentialBuyerIdsGetter>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<MatchingResidentialBuyersResultsGetter>().As<IMatchingResidentialBuyersResultsGetter>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<AgentsWithMatchingResidentialBuyersGetter>().As<IAgentsWithMatchingResidentialBuyersGetter>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);

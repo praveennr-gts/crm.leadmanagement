@@ -88,6 +88,7 @@
     <Compile Include="Account\RentalsPipelineInfo.cs" />
     <Compile Include="Account\SalesPipelineInfo.cs" />
     <Compile Include="Account\AgentInfo.cs" />
+    <Compile Include="Contacts\ActivityTypeInfo.cs" />
     <Compile Include="Authorization\ContextInfo.cs" />
     <Compile Include="Authorization\PermissionInfo.cs" />
     <Compile Include="Authorization\ViewInfo.cs" />
@@ -195,7 +196,6 @@
     <Compile Include="Contacts\ContactListingInfo.cs" />
     <Compile Include="Contacts\ContactPhoneInfo.cs" />
     <Compile Include="Contacts\ContactResultInfo.cs" />
-    <Compile Include="Contacts\ContactAreaInfo.cs" />
     <Compile Include="Contacts\ContactRelationshipTypeInfo.cs" />
     <Compile Include="Contacts\ContactTypeInfo.cs" />
     <Compile Include="Listings\MarketPulseDataInfo.cs" />

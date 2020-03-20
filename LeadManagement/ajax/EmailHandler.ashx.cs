@@ -1,5 +1,4 @@
-﻿using Gabriels.CRM.BusinessLayer.Contacts;
-using Gabriels.CRM.BusinessLayer.Entities.Account;
+﻿using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.TimeZone;
@@ -18,6 +17,8 @@ using System.Net;
 using System.Threading.Tasks;
 using System.Web;
 using System.Web.SessionState;
+using Gabriels.CRM.BusinessLayer.Templates;
+using Gabriels.CRM.BusinessLayer.Account;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 
 namespace LeadManagement.ajax
@@ -34,7 +35,8 @@ namespace LeadManagement.ajax
 		private const string CreateDripMarketingWorkflowTask = "CreateDripMarketingWorkflowTask";
 		private const string UpdateDripMarketingWorkflowTask = "UpdateDripMarketingWorkflowTask";
 		private const string UpdateQueueDripEmail = "UpdateQueueDripEmail";
-		public IContactsBL ContactsBL { get; set; }
+		public ITemplatesBL TemplatesBL { get; set; }
+		public IAccountBL AccountBL { get; set; }
 
 		/// <inheritdoc />
 		public override async Task<ProcessActionResult> GetActionResult(string action)
@@ -62,11 +64,11 @@ namespace LeadManagement.ajax
 					var authToken = currentUser.Token;
 					if (idAgents.Count == 1 && currentUser.RecordType != RecordType.Agent)
 					{
-						var agentSelected = UserController.GetRegisteredAgents()
-							.FirstOrDefault(agentInfo => agentInfo.AgentId == idAgents[0].Value);
-						if (agentSelected != null)
+						var agentSelected = (await AccountBL.GetAgentsWithOrWithoutUserAccountsByAccountDataAsync(currentUser.IdAccount, idAgents[0].Value, null, 1)).Item1;
+
+						if (agentSelected != null && agentSelected.Any())
 						{
-							authToken = agentSelected.Token;
+							authToken = agentSelected.FirstOrDefault().AuthenticationToken;
 						}
 					}
 
@@ -132,7 +134,8 @@ namespace LeadManagement.ajax
 					if (ActionParameters.Exists("idtemplate"))
 					{
 						idEmailTemplate = ActionParameters.GetInt("idtemplate");
-						var dbTemplate = TemplateController.GetTemplate(ActionParameters.GetInt("idtemplate"));
+						var emailTemplate = await TemplatesBL.GetEmailTemplateByIdAsync(ActionParameters.GetInt("idtemplate"));
+						var dbTemplate = emailTemplate != null ? new Template(emailTemplate) : null;
 						if (dbTemplate != null)
 						{
 							from = dbTemplate.DefaultFrom;
@@ -235,7 +238,7 @@ namespace LeadManagement.ajax
 
 				case SaveCustomerAccountHealthSurvey:
 				{
-					var surveyTemplate = TemplateController.GetTemplate(188); //SPECIAL 
+					var surveyTemplate = new Template(await TemplatesBL.GetEmailTemplateByIdAsync(188)); //SPECIAL 
 					PushDripCampaignQueue(currentUser, ActionParameters.GetString("IdContact"),
 						188,
 						string.Empty,

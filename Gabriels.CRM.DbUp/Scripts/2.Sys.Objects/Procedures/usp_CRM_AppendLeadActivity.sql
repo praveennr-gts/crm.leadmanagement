@@ -1,3 +1,4 @@
+
 SET ANSI_NULLS ON
 GO
 
@@ -454,6 +455,13 @@ BEGIN
 			)
 
 		SET @IdLeadActivity = SCOPE_IDENTITY()
+
+		IF ISNULL(@IdAppUser,0)>0 AND EXISTS(Select Top 1 1 From Lead Where IdLead=@IdLead AND LeadFlag='Company Lead')
+		EXEC usp_CRM_LeadActivity_Notification
+			@IdAccountGroup =@IdAccountGroup,
+			@IdAccount =@IdAccount,
+			@IdActivity =@IdLeadActivity,
+			@IdContact =@IdContact
 
 		SELECT @IdActivityTypeCallPartnerCheckIn = ActivityType
 		FROM ActivityType

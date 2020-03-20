@@ -24,7 +24,7 @@ BEGIN
 		,@AccountHierarchy VARCHAR(400)
 		,@MaxAllowedRecords INT = 100
 	DECLARE @Teams TABLE (
-		IdTeam INT
+		IdTeam NVARCHAR(400)
 		,[Name] VARCHAR(500)
 		,[Description] VARCHAR(2000)
 		,RowNumber INT
@@ -62,8 +62,12 @@ BEGIN
 			,t.[Description]
 		FROM Team t
 		INNER JOIN dbo.TeamAgentAssociation a ON t.IdTeam = a.IdTeam
+		LEFT JOIN Configuration_CorpRegionWebsiteMapping CC WITH (NOLOCK) ON CC.CorpIdWebsite = @IdWebsite
 		LEFT JOIN Cache_Agent CA ON a.IdAgent = CA.IdAgent
-			AND CA.IdWebsite = @IdWebsite
+			AND (
+				CA.IdWebsite = @IdWebsite
+				OR CA.IdWebsite = CC.RegionIdWebsite
+				)
 		LEFT JOIN AppUser ap ON a.IdAgent = ap.IdRecord
 			AND ap.IdAccountGroup = @IdAccountGroup
 		LEFT JOIN AppUser_Contexts auc ON ap.IdAppUser = auc.IdAppUser
@@ -85,37 +89,36 @@ BEGIN
 				)
 			AND t.Active = 'Y'
 		)
-
 	INSERT INTO @Teams
-		SELECT IdTeam
-			,[Name]
-			,[Description]
-			,ROW_NUMBER() OVER (
-				ORDER BY CASE 
-						WHEN @OrderAscending = 1
-							THEN CASE 
-									WHEN @OrderBy = 'Name'
-										THEN [Name]
-									ELSE CAST(IdTeam AS VARCHAR)
-									END
-						END ASC
-					,CASE 
-						WHEN @OrderAscending = 0
-							THEN CASE 
-									WHEN @OrderBy = 'Name'
-										THEN [Name]
-									ELSE CAST(IdTeam AS VARCHAR)
-									END
-						END DESC
-				) AS RowNumber
-		FROM CTEResults
-		WHERE 1 = CASE 
-				WHEN ISNULL(@SearchTerm, '') = ''
-					THEN 1
-				WHEN [Name] LIKE '%' + @SearchTerm + '%'
-					THEN 1
-				ELSE 0
-				END
+	SELECT IdTeam
+		,[Name]
+		,[Description]
+		,ROW_NUMBER() OVER (
+			ORDER BY CASE 
+					WHEN @OrderAscending = 1
+						THEN CASE 
+								WHEN @OrderBy = 'Name'
+									THEN [Name]
+								ELSE CAST(IdTeam AS VARCHAR)
+								END
+					END ASC
+				,CASE 
+					WHEN @OrderAscending = 0
+						THEN CASE 
+								WHEN @OrderBy = 'Name'
+									THEN [Name]
+								ELSE CAST(IdTeam AS VARCHAR)
+								END
+					END DESC
+			) AS RowNumber
+	FROM CTEResults
+	WHERE 1 = CASE 
+			WHEN ISNULL(@SearchTerm, '') = ''
+				THEN 1
+			WHEN [Name] LIKE '%' + @SearchTerm + '%'
+				THEN 1
+			ELSE 0
+			END
 
 	SELECT IdTeam
 		,[Name]
@@ -128,8 +131,6 @@ BEGIN
 	SELECT ISNULL(MAX(RowNumber), 0) AS TotalResults
 	FROM @Teams
 END
-
-
 GO
 
 GRANT EXEC

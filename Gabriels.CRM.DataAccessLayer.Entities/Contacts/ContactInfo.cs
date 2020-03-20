@@ -54,7 +54,6 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Contacts
 		public List<ContactFamilyMemberInfo> FamilyMembers { get; set; }
 		public List<ContactTypeInfo> ContactTypes { get; set; }
 		public List<ContactLocationInfo> Locations { get; set; }
-		public List<ContactAreaInfo> Areas { get; set; }
 		public List<PropertyTypeInfo> PropertyTypes { get; set; }
 		public List<LifeStyleInfo> LifeStyles { get; set; }
 		public List<ChannelInfo> Channels { get; set; }

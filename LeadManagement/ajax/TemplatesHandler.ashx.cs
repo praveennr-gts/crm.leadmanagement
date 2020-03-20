@@ -37,7 +37,6 @@ namespace LeadManagement.ajax
 		private const string GetEventTemplateAssociations = "GetEventTemplateAssociations";
 		private const string GetEmailTemplateGroups = "GetEmailTemplateGroups";
 		private const string MoveEmailTemplateGroup = "MoveEmailTemplateGroup";
-		private const string GetAgentsAllFields = "GetAgentsAllFields";
 		private const string GetEmailTemplateListingSection = "GetEmailTemplateListingSection";
 		private const string GetThemes = "GetThemes";
 
@@ -246,7 +245,7 @@ namespace LeadManagement.ajax
 
 				case GetCrossMarketingWebsiteTemplates:
 					{
-						var templates = await TemplatesBL.GetCrossMarketingWebsiteTemplatesAync();
+						var templates = await TemplatesBL.GetCrossMarketingWebsiteTemplatesAsync();
 
 						return new ProcessActionResult
 						{
@@ -269,7 +268,7 @@ namespace LeadManagement.ajax
 							};
 						}
 
-						var result = await TemplatesBL.EnableCrossMarketingSettingForTemplatesAync(idTemplates);
+						var result = await TemplatesBL.EnableCrossMarketingSettingForTemplatesAsync(idTemplates);
 						return new ProcessActionResult
 						{
 							Status = result > 0,
@@ -316,14 +315,16 @@ namespace LeadManagement.ajax
 
 				case Detail:
 					{
-						var template = TemplateController.GetTemplate(ActionParameters.GetInt("IdEmailTemplate"));
+						var emailTemplate = await TemplatesBL.GetEmailTemplateByIdAsync(ActionParameters.GetInt("IdEmailTemplate"));
 
 						//TODO: should we add here if (template == null) 
 						//HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized Template");
 
-						return template == null
-							? new ProcessActionResult { Status = false, Data = null, Message = "Unauthorized" }
-							: new ProcessActionResult { Status = true, Data = new { template } };
+						if (emailTemplate == null)
+							return new ProcessActionResult { Status = false, Data = null, Message = "Unauthorized" };
+
+						var template = new Template(emailTemplate);
+						return new ProcessActionResult { Status = true, Data = new { template } };
 					}
 
 				case AddEmailTemplate:
@@ -397,11 +398,14 @@ namespace LeadManagement.ajax
 								? ActionParameters.GetString("AdditionalData")
 								: null);
 
-						Template template = null;
-						if (status)
-						{
-							template = TemplateController.GetTemplate(ActionParameters.GetInt("IdEmailTemplate"));
-						}
+
+						var emailTemplate = status 
+							? await TemplatesBL.GetEmailTemplateByIdAsync(ActionParameters.GetInt("IdEmailTemplate"))
+							: null;
+
+						var template = emailTemplate != null
+							? new Template(emailTemplate)
+							: null;
 
 						return new ProcessActionResult
 						{
@@ -473,15 +477,6 @@ namespace LeadManagement.ajax
 						{
 							Status = status,
 							Message = status ? "Success Moving Contact to Group" : "Error Moving Contact to Group"
-						};
-					}
-
-				case GetAgentsAllFields:
-					{
-						return new ProcessActionResult
-						{
-							Status = true,
-							Data = UserController.GetDBAgentsAllFields()
 						};
 					}
 

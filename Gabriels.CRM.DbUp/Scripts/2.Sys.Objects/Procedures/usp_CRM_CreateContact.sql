@@ -49,7 +49,6 @@ CREATE PROCEDURE [dbo].[usp_CRM_CreateContact] @IdAgent VARCHAR(50)
 	,@LeadFlag VARCHAR(max) = NULL
 	,@ConvertToLead BIT = 0
 	,@ContactLocations ContactLocationTVP readonly
-	,@ContactAreas ContactAreaTVP readonly
 	,@ContactPropertyTypes ContactPropertyTypeTVP readonly
 	,@ContactLifeStyles ContactLifeStyleTVP readonly
 	,@ContactChannels ContactChannelTVP readonly
@@ -560,16 +559,6 @@ BEGIN
 						,NAME
 						,Region
 					FROM @ContactLocations
-
-					INSERT INTO contactarea (
-						idcontact
-						,NAME
-						,Region
-						)
-					SELECT @IdContact
-						,NAME
-						,Region
-					FROM @ContactAreas
 
 					INSERT INTO contactpropertytype (
 						idcontact
@@ -1206,7 +1195,6 @@ BEGIN
 		SELECT - 1 AS Result;
 	END CATCH
 END
-
 GO
 
 GRANT EXEC

@@ -37,28 +37,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 		Task<Tuple<IEnumerable<ContactNoteInfo>, int>> GetContactNotesAsync(int idContact, int idAppUser,
 			int recordsFrom = 0, int? recordsTo = null);
 
-		Task<Tuple<IEnumerable<ContactESInfo>, int>> SearchContactsAsync(
-			int idAppUser,
-			string accountHierarchy,
-			string idAgent,
-			IEnumerable<int> idContacts,
-			IEnumerable<string> tags,
-			int recordsFrom,
-			int? size,
-			string searchTerm,
-			string orderBy,
-			bool orderAscending,
-			IEnumerable<string> contactTypeKeys,
-			IEnumerable<string> excludedContactTypeKeys,
-			IEnumerable<string> contactStatuses,
-			IEnumerable<string> leadTypeKeys,
-			string leadFlag,
-			IEnumerable<int> idAppUserConsultants,
-			bool secondaryOwnerAssignment,
-			bool allowAccessAgentContacts,
-			bool allowAccessBrokerContacts,
-			IEnumerable<string> teamMemberIdAgents);
-
 		Task<Tuple<IEnumerable<ContactESInfo>, int>> SearchContactsByIdsAsync(
 			IEnumerable<int> idContacts,
 			int recordsFrom = 0,
@@ -206,6 +184,9 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 
 		Task LogUnsubscribedContact(int userIdAppUser, int idContact);
 
+		Task<IEnumerable<ActivityTypeInfo>> GetActivityTypesAsync(int idAccountGroup, int idAccount, string idAgent,
+			bool isCustomer, bool isCompanyLead, string idTeam);
+			
 		Task<IEnumerable<int>> GetContactsByIdCampaign(int idCampaign, int idAppUserContext);
 	}
 }
