@@ -32,6 +32,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 				var queryContainer = _contactSearchFilterProvider.GetAccountHierarchyFilter(accountHierarchy) &&
 									   _contactSearchFilterProvider.GetUnassignedAgentFilter() &&
 									   _contactSearchFilterProvider.GetSecondaryOwnerFilter(idAppUser) &&
+									   _contactSearchFilterProvider.GetNoConsultantsInSecondaryOwnerFilter() &&
+									   _contactSearchFilterProvider.GetExcludeAssignmentTypeFromSecondaryOwnerFilter("city-realty") &&
 									   _contactSearchFilterProvider.GetLastActiveDateFilter(startLastActiveDate, endLastActiveDate) &&
 									   _contactSearchFilterProvider.GetContactStatusesFilter(new List<string> { contactStatus });
 
