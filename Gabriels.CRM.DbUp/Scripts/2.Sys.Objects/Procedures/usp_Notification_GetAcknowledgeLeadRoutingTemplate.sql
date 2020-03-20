@@ -8,9 +8,13 @@ IF OBJECT_ID('usp_Notification_GetAcknowledgeLeadRoutingTemplate') IS NOT NULL
 	DROP PROCEDURE usp_Notification_GetAcknowledgeLeadRoutingTemplate
 GO
 
-CREATE PROCEDURE [dbo].usp_Notification_GetAcknowledgeLeadRoutingTemplate @VerificationCode VARCHAR(4000)
+CREATE PROCEDURE [dbo].[usp_Notification_GetAcknowledgeLeadRoutingTemplate] @VerificationCode VARCHAR(4000)
 AS
 BEGIN
+
+IF(@VerificationCode LIKE '%~%')
+SET @VerificationCode = LEFT(@VerificationCode,CHARINDEX('~',@VerificationCode)-1)
+
 	DECLARE @IdContact INT
 		,@IdWebsite INT
 		,@DefaultConfig BIT = 1
