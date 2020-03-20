@@ -109,7 +109,7 @@ BEGIN
 	BEGIN
 		SELECT IdCampaign
 		INTO #T1
-		FROM [172.20.5.93].[CRM_ListingAlert].dbo.[ListingAlerts]
+		FROM [$ListingsAlertLinkedServer$].[CRM_ListingAlert].dbo.[ListingAlerts]
 		WHERE (
 				(
 					@IdAccountGroup = 10
