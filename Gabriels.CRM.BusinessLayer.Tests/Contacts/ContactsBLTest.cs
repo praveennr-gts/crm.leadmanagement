@@ -1248,20 +1248,39 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var timeZoneBL = new Mock<ITimeZoneBL>();
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 			var configurationBL = new Mock<IConfigurationBL>();
-			var listingSearchFiltersBL = new Mock<IListingSearchFilters>();
-			var listingsDAL = new Mock<IListingsDAL>();
-			var elasticSearchConfigurationProvider = new Mock<IElasticSearchConfigurationProvider>();
-			var dxServiceProxyBL = new Mock<IDXServiceProxyBL>();
-			var contactESInfoByContactInfoGetter = new Mock<IContactESInfoByContactInfoGetter>();
-			var contactValidatorBL = new Mock<IContactValidatorBL>();
 			var authorizationManager = new Mock<IAuthorizationManager>();
-
-			var accountDAL = new Mock<IAccountDAL>();
-
-			contactsDAL.Setup(
-				dal =>
-					dal.SearchFollowUpContactsAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<DateTime?>(), It.IsAny<DateTime>(), It.IsAny<int>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<string>()))
+			
+			var agentFollowUpContactsGetter = new Mock<IAgentFollowUpContactsGetter>();
+			var clearingCenterManagerFollowUpContactsGetter = new Mock<IClearingCenterManagerFollowUpContactsGetter>();
+			var clearingCenterConsultantFollowUpContactsGetter = new Mock<IClearingCenterConsultantFollowUpContactsGetter>();
+			var cityRealtyManagerFollowUpContactsGetter = new Mock<ICityRealtyManagerFollowUpContactsGetter>();
+			var cityRealtyConsultantFollowUpContactsGetter = new Mock<ICityRealtyConsultantFollowUpContactsGetter>();
+			
+			agentFollowUpContactsGetter.Setup(
+				getter =>
+					getter.GetAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<DateTime?>(), It.IsAny<DateTime>(), It.IsAny<int>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<string>()))
 						.Returns(Task.FromResult(new Tuple<IEnumerable<ContactESInfo>, int>(new List<ContactESInfo>(), It.IsAny<int>())));
+
+			clearingCenterManagerFollowUpContactsGetter.Setup(
+				getter =>
+					getter.GetAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<DateTime?>(), It.IsAny<DateTime>(), It.IsAny<int>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<string>()))
+						.Returns(Task.FromResult(new Tuple<IEnumerable<ContactESInfo>, int>(new List<ContactESInfo>(), It.IsAny<int>())));
+
+			clearingCenterConsultantFollowUpContactsGetter.Setup(
+				getter =>
+					getter.GetAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<DateTime?>(), It.IsAny<DateTime>(), It.IsAny<int>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<string>()))
+						.Returns(Task.FromResult(new Tuple<IEnumerable<ContactESInfo>, int>(new List<ContactESInfo>(), It.IsAny<int>())));
+
+			cityRealtyManagerFollowUpContactsGetter.Setup(
+							getter =>
+								getter.GetAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<DateTime?>(), It.IsAny<DateTime>(), It.IsAny<int>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<string>()))
+									.Returns(Task.FromResult(new Tuple<IEnumerable<ContactESInfo>, int>(new List<ContactESInfo>(), It.IsAny<int>())));
+
+			cityRealtyConsultantFollowUpContactsGetter.Setup(
+							getter =>
+								getter.GetAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<DateTime?>(), It.IsAny<DateTime>(), It.IsAny<int>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<string>()))
+									.Returns(Task.FromResult(new Tuple<IEnumerable<ContactESInfo>, int>(new List<ContactESInfo>(), It.IsAny<int>())));
+
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
 
@@ -1269,11 +1288,17 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 
 			timeZoneBL.Setup(bl => bl.ConvertToServerTimeZone(It.IsAny<DateTime?>(), It.IsAny<int>())).Returns(DateTime.Now);
 
-			elasticSearchConfigurationProvider.Setup(provider => provider.Enabled).Returns(true);
-
-			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object,
-				configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object, dxServiceProxyBL.Object, elasticSearchConfigurationProvider.Object,
-				contactESInfoByContactInfoGetter.Object, contactValidatorBL.Object, authorizationManager.Object);
+			
+			var contactsBL = new ContactsBL(contactsDAL.Object, 
+				timeZoneBL.Object, 
+				applicationUserProvider.Object, 
+				authorizationManager.Object,
+				configurationBL.Object,
+				agentFollowUpContactsGetter.Object,
+				clearingCenterManagerFollowUpContactsGetter.Object, 
+				clearingCenterConsultantFollowUpContactsGetter.Object, 
+				cityRealtyManagerFollowUpContactsGetter.Object,
+				cityRealtyConsultantFollowUpContactsGetter.Object);
 
 			//Act
 			var result =

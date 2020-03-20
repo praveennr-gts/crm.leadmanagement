@@ -121,6 +121,37 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 																				   .Value(accountHierarchy))));
 		}
 
+		public QueryContainer GetSecondaryOwnerFilter(int idAppUser)
+		{
+			return new QueryContainerDescriptor<ContactESInfo>().Nested(
+							nested => nested.Path(path => path.SecondaryOwners)
+											.Query(query => query.Term(term => term.Field(field => field.SecondaryOwners.First().IdAppUser)
+																				   .Value(idAppUser))));
+		}
+
+		public QueryContainer GetNoConsultantsInSecondaryOwnerFilter()
+		{
+			//return !new QueryContainerDescriptor<ContactESInfo>().Exists(exists => exists.Field(field => field.SecondaryOwners.First().IdAgent));
+			
+			return new QueryContainerDescriptor<ContactESInfo>()
+				.Nested(nested => nested
+							.Path(path => path.SecondaryOwners)
+									.Query(query => query
+										.Bool(b => b.MustNot(query2 => query2
+											.Exists(exists => exists.Field(field => field.SecondaryOwners.First().IdAgent))))));
+
+		}
+
+		public QueryContainer GetExcludeAssignmentTypeFromSecondaryOwnerFilter(string assignmentType)
+		{
+
+			return new QueryContainerDescriptor<ContactESInfo>()
+					.Nested(nested => nested
+								.Path(path => path.SecondaryOwners)
+										.Query(query => query
+											.Bool(b => b.MustNot(query2 => query.Term(term => term.Field(field => field.SecondaryOwners.First().AssignmentType)
+																				   .Value(assignmentType))))));
+		}
 
 		public QueryContainer GetIdContactsFilter(IEnumerable<int> idContacts)
 		{
@@ -565,6 +596,6 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 			}
 			return null;
 		}
-
+				
 	}
 }

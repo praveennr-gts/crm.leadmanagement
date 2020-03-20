@@ -17,6 +17,7 @@ using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts;
+using Gabriels.CRM.DataAccessLayerContracts.Contacts.Getters;
 using Gabriels.CRM.DataAccessLayerContracts.Listings;
 using Gabriels.CRM.LeadCore.Utilities;
 using Newtonsoft.Json;
@@ -41,6 +42,35 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		private readonly IContactESInfoByContactInfoGetter _contactESInfoByContactInfoGetter;
 		private readonly IContactValidatorBL _contactValidatorBL;
 		private readonly IAuthorizationManager _authorizationManager;
+		
+		private readonly IAgentFollowUpContactsGetter _agentFollowUpContactsGetter;
+		private readonly IClearingCenterManagerFollowUpContactsGetter _clearingCenterManagerFollowUpContactsGetter;
+		private readonly IClearingCenterConsultantFollowUpContactsGetter _clearingCenterConsultantFollowUpContactsGetter;
+		private readonly ICityRealtyManagerFollowUpContactsGetter _cityRealtyManagerFollowUpContactsGetter;
+		private readonly ICityRealtyConsultantFollowUpContactsGetter _cityRealtyConsultantFollowUpContactsGetter;
+		
+		public ContactsBL(IContactsDAL contactsDAL,
+			ITimeZoneBL timeZoneBL,
+			IApplicationUserProvider applicationUserProvider,
+			IAuthorizationManager authorizationManager,
+			IConfigurationBL configurationBL,
+			IAgentFollowUpContactsGetter agentFollowUpContactsGetter,
+			IClearingCenterManagerFollowUpContactsGetter clearingCenterManagerFollowUpContactsGetter,
+			IClearingCenterConsultantFollowUpContactsGetter clearingCenterConsultantFollowUpContactsGetter,
+			ICityRealtyManagerFollowUpContactsGetter cityRealtyManagerFollowUpContactsGetter,
+			ICityRealtyConsultantFollowUpContactsGetter cityRealtyConsultantFollowUpContactsGetter)
+		{
+			_contactsDAL = contactsDAL;
+			_timeZoneBL = timeZoneBL;
+			_applicationUserProvider = applicationUserProvider;
+			_authorizationManager = authorizationManager;
+			_configurationBL = configurationBL;
+			_agentFollowUpContactsGetter = agentFollowUpContactsGetter;
+			_clearingCenterManagerFollowUpContactsGetter = clearingCenterManagerFollowUpContactsGetter;
+			_clearingCenterConsultantFollowUpContactsGetter = clearingCenterConsultantFollowUpContactsGetter;
+			_cityRealtyManagerFollowUpContactsGetter = cityRealtyManagerFollowUpContactsGetter;
+			_cityRealtyConsultantFollowUpContactsGetter = cityRealtyConsultantFollowUpContactsGetter;
+		}
 
 		public ContactsBL(IContactsDAL contactsDAL, ITimeZoneBL timeZoneBL, IApplicationUserProvider applicationUserProvider,
 			IConfigurationBL configurationBL, IListingSearchFilters listingSearchFilters, IListingsDAL listingsDAL, IDXServiceProxyBL dxServiceProxyBL)
@@ -133,7 +163,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				idAgent = null;
 			}
 
-			if (_authorizationManager.UserHasManagerBehaviour)
+			if (_authorizationManager.UserHasManagerBehavior)
 			{
 				((List<SecondaryOwner>)contact.SecondaryOwners).Add(new SecondaryOwner
 				{
@@ -388,7 +418,30 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				DateTime? start = followUpToday ? (DateTime?)DateTime.Today.AddDays(-(inactiveDays + 1)) : null;
 				var endDate = followUpToday ? DateTime.Today.AddDays(-inactiveDays) : DateTime.Today.AddDays(-(inactiveDays + 1));
 
-				var contactESInfoTuple = await _contactsDAL.SearchFollowUpContactsAsync(user.AccountHierarchy, user.IdAgent?.ToLower(), start, endDate, recordsFrom, recordsTo - recordsFrom, orderBy, orderAscending, status);
+				var contactESInfoTuple = new Tuple<IEnumerable<ContactESInfo>, int>(new List<ContactESInfo>(), 0);
+
+				if (_authorizationManager.UserHasCityRealtyManagerBehavior)
+				{
+					contactESInfoTuple = await _cityRealtyManagerFollowUpContactsGetter.GetAsync(user.AccountHierarchy, user.IdAppUser, start, endDate, recordsFrom, recordsTo - recordsFrom, orderBy, orderAscending, status);
+				}
+				else if (_authorizationManager.UserHasCityRealtyConsultantBehavior)
+				{
+					contactESInfoTuple = await _cityRealtyConsultantFollowUpContactsGetter.GetAsync(user.AccountHierarchy, user.IdAppUser, start, endDate, recordsFrom, recordsTo - recordsFrom, orderBy, orderAscending, status);
+				}
+				else if (_authorizationManager.UserHasClearingCenterManagerBehavior)
+				{
+					contactESInfoTuple = await _clearingCenterManagerFollowUpContactsGetter.GetAsync(user.AccountHierarchy, user.IdAppUser, start, endDate, recordsFrom, recordsTo - recordsFrom, orderBy, orderAscending, status);
+				}
+				else if (_authorizationManager.UserHasClearingCenterConsultantBehavior)
+				{
+					contactESInfoTuple = await _clearingCenterConsultantFollowUpContactsGetter.GetAsync(user.AccountHierarchy, user.IdAppUser, start, endDate, recordsFrom, recordsTo - recordsFrom, orderBy, orderAscending, status);
+				}
+				else // default agent
+				{
+					contactESInfoTuple = await _agentFollowUpContactsGetter.GetAsync(user.AccountHierarchy, user.IdAgent?.ToLower(), start, endDate, recordsFrom, recordsTo - recordsFrom, orderBy, orderAscending, status);
+				}
+
+				
 
 				var contactFollowUpInfoCollection = Mapper.Map<IEnumerable<ContactFollowUpInfo>>(contactESInfoTuple.Item1).ToList();
 

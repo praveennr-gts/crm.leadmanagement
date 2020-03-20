@@ -33,7 +33,7 @@ namespace Gabriels.CRM.BusinessLayer.Tags.Getters
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var idAgent = !_authorizationManager.UserHasConsultantBehaviour ? user.IdAgent : null;
+			var idAgent = !_authorizationManager.UserHasConsultantBehavior ? user.IdAgent : null;
 
 			var teamMembers = await GetTeamMembersAsync();
 
@@ -60,7 +60,7 @@ namespace Gabriels.CRM.BusinessLayer.Tags.Getters
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var agentInfos = _authorizationManager.UserHasConsultantBehaviour
+			var agentInfos = _authorizationManager.UserHasConsultantBehavior
 				? await _accountDAL.GetTeamMembersByIdAppUserAsync(user.IdAppUser)
 				: await _accountDAL.GetTeamMembersByTeamLeadIdAppUserAsync(user.IdAppUser);
 			
@@ -72,13 +72,13 @@ namespace Gabriels.CRM.BusinessLayer.Tags.Getters
 			var user = _applicationUserProvider.GetApplicationUser();
 
 			List<int> consultants = null;
-			if (_authorizationManager.UserHasConsultantBehaviour && user.IsAgent)
+			if (_authorizationManager.UserHasConsultantBehavior && user.IsAgent)
 			{
 				consultants = new List<int> { user.IdAppUser };
 
 				consultants.AddRange(teamMembers.Select(item => item.IdAppUser));
 			}
-			else if (_authorizationManager.UserHasManagerBehaviour)
+			else if (_authorizationManager.UserHasManagerBehavior)
 			{
 				consultants = (await _accountDAL.GetDEConsultantsAndManagers(user.CurrentContext.IdAppUserContext)).Select(item => item.IdAppUser).ToList();
 			}
@@ -88,7 +88,7 @@ namespace Gabriels.CRM.BusinessLayer.Tags.Getters
 
 		private IEnumerable<string> GetAgentsFromTeam(IEnumerable<AgentInfo> teamMembers)
 		{
-			return !_authorizationManager.UserHasConsultantBehaviour ? teamMembers.Select(item => item.IdAgent) : null;
+			return !_authorizationManager.UserHasConsultantBehavior ? teamMembers.Select(item => item.IdAgent) : null;
 		}
 	}
 }

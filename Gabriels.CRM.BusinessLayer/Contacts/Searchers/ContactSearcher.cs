@@ -85,7 +85,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var agentInfos = _authorizationManager.UserHasConsultantBehaviour
+			var agentInfos = _authorizationManager.UserHasConsultantBehavior
 				? await _accountDAL.GetTeamMembersByIdAppUserAsync(user.IdAppUser)
 				: await _accountDAL.GetTeamMembersByTeamLeadIdAppUserAsync(user.IdAppUser);
 			var teamMembers = agentInfos.ToList();
@@ -101,7 +101,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			}
 
 			var consultants = idAppUserConsultant != null ? new List<int> {idAppUserConsultant.Value} : null;
-			if (_authorizationManager.UserHasConsultantBehaviour && user.IsAgent)
+			if (_authorizationManager.UserHasConsultantBehavior && user.IsAgent)
 			{
 				consultants = new List<int> {user.IdAppUser};
 				if (string.Equals(idAgent, user.IdAgent))
@@ -114,7 +114,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 					consultants.AddRange(teamMembers.Select(item => item.IdAppUser));
 				}
 			}
-			else if (_authorizationManager.UserHasManagerBehaviour && idAppUserConsultant == null)
+			else if (_authorizationManager.UserHasManagerBehavior && idAppUserConsultant == null)
 			{
 				consultants = (await _accountDAL.GetDEConsultantsAndManagers(user.CurrentContext.IdAppUserContext)).Select(item => item.IdAppUser).ToList();
 			}
@@ -161,7 +161,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 				searchTerm?.ToLower(), orderBy, orderAscending, contactTypeKeys, excludedContactTypeKeys,
 				contactStatusesKeys, leadTypeKeys, leadFlag, consultants, secondaryOwnerAssignment,
 				_configurationBL.AllowBrokerAccessAgentContacts(), _configurationBL.AllowAgentAccessBrokerContacts(),
-				!_authorizationManager.UserHasConsultantBehaviour ? teamMembers.Select(item => item.IdAgent) : null);
+				!_authorizationManager.UserHasConsultantBehavior ? teamMembers.Select(item => item.IdAgent) : null);
 
 			var contactInfoCollection = await Task.WhenAll(contacts.Item1.ToList()
 				.ConvertAll(async item => await _contactInfoByContactESInfoGetter.GetRecordAsync(item)));

@@ -28,6 +28,10 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 
 		QueryContainer GetSecondaryOwnerFilter(string accountHierarchy);
 
+		QueryContainer GetSecondaryOwnerFilter(int idAppUser);
+
+		QueryContainer GetNoConsultantsInSecondaryOwnerFilter();
+
 		QueryContainer GetIdContactsFilter(IEnumerable<int> idContacts);
 
 		QueryContainer GetFullNameFilter(string fullName);
@@ -59,5 +63,6 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 		QueryContainer GetMatchedRenterPreferenceFilter(BasePreferenceESInfo preferenceInfo);
 
 		QueryContainer GetMatchedResidentialBuyerPreferenceFilter(BasePreferenceESInfo preferenceInfo);
+
 	}
 }
