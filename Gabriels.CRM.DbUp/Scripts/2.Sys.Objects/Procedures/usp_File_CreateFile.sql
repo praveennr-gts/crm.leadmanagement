@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_File_CreateFile') IS NOT NULL
 	DROP PROCEDURE usp_File_CreateFile
 GO
 
-CREATE  PROCEDURE [dbo].[usp_File_CreateFile]
+CREATE PROCEDURE [dbo].[usp_File_CreateFile]
 	@IdFileType INT,
 	@IdParentFile INT = 0,
 	@AuthenticationToken VARCHAR(500)=NULL,
@@ -21,12 +21,18 @@ BEGIN
 	DECLARE @IdAgent AS VARCHAR(50)
 	DECLARE @IdAccount AS INT
 	DECLARE @IdAccountGroup AS INT,
-	@AccountHierarchy NVARCHAR(200)
+	@AccountHierarchy NVARCHAR(200),
+	@IsSharedWithAgents BIT=0
 	
 	SELECT @IdAccount = IdAccount, @IdAccountGroup = IdAccountGroup,
 	@IdAgent = CASE WHEN RecordType = 2 THEN IdRecord ELSE '' END,
-	@AccountHierarchy=AccountHierarchy
+	@AccountHierarchy=AccountHierarchy,
+	@IdAppUser=IdAppUser
 	FROM dbo.AppUser WHERE IdAppUser = @IdAppUser OR AuthenticationToken=@AuthenticationToken
+
+	IF EXISTS(Select TOP 1 1 FROM AppUser_Features
+	WHERE IdAppUser=@IdAppUser AND [dbo].[udf_CRM_GetConfigurationInfoKeyValue](Features, 'enableFileShareToAgents')='true')
+	SET @IsSharedWithAgents=1
 	
 	SET	@IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup,@IdAccount)
 	
@@ -49,7 +55,8 @@ BEGIN
 		          Url ,
 		          DateCreated,
 		          Tag,
-		          AccountHierarchy
+		          AccountHierarchy,
+				  IsSharedWithAgents
 		        )
 		VALUES  ( 
 				  @IdParentFile,
@@ -61,7 +68,8 @@ BEGIN
 				  @Url , -- Url - varchar(500)
 				  GETDATE(),
 				  @Tag,
-				  @AccountHierarchy
+				  @AccountHierarchy,
+				  @IsSharedWithAgents
 		        )
 		        
 		SELECT IdFile ,
@@ -75,7 +83,7 @@ BEGIN
 		AND Active = 'Y'
 
 	END		        	
-END	
+END
 
 GO
 

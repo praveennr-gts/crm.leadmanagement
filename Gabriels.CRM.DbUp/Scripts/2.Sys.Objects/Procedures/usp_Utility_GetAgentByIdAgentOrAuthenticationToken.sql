@@ -85,6 +85,7 @@ BEGIN
 		,@LastName VARCHAR(200)
 		,@ListingsQueryAccountFilterType INT
 		,@AgentOfficeAccountWebsiteUrl NVARCHAR(300)
+		
 
 	------------------------------------------------------------------------------------------------  
 	-- Get User  
@@ -493,6 +494,7 @@ s have earned us a reputation as skilled property consultants with an effective 
 					)
 				,ListingsQueryAccountFilterType = @ListingsQueryAccountFilterType
 				,AgentOfficeAccountWebsiteUrl = d.LocalSiteURL
+				,TeamName = ISNULL(a.TeamName,'')
 			FROM dbo.Cache_Agent a WITH (NOLOCK)
 			LEFT JOIN AppUser b WITH (NOLOCK) ON a.IdAccount = b.IdAccount
 				AND a.IdAccountGroup = b.IdAccountGroup
@@ -601,6 +603,7 @@ s have earned us a reputation as skilled property consultants with an effective 
 					)
 				,ListingsQueryAccountFilterType = @ListingsQueryAccountFilterType
 				,AgentOfficeAccountWebsiteUrl = @AgentOfficeAccountWebsiteUrl
+				,TeamName = ''
 		END
 	END
 END
