@@ -292,6 +292,10 @@ BEGIN
 		,CacheAgentMail = b.AgentEmail
 		,AgentOfficeAccountWebsiteUrlDomain = @AgentOfficeAccountWebsiteUrlDomain
 		,TeamName = ISNULL(b.TeamName,'')
+		,FacebookUrl = COALESCE(ap.FacebookUrl,CAT.FacebookUrl,'')
+		,TwitterUrl = COALESCE(ap.TwitterUrl,CAT.TwitterUrl,'')
+		,LinkedInUrl = COALESCE(ap.LinkedInUrl,CAT.LinkedInUrl,'')
+		,InstagramUrl = COALESCE(ap.InstagramUrl,CAT.InstagramUrl,'')
 	FROM dbo.Contact a WITH (NOLOCK)
 	INNER JOIN #Contacts X ON a.IdContact = X.IdContact
 	LEFT JOIN dbo.Cache_Agent b WITH (NOLOCK) ON ISNULL(@IdAgent, a.IdAgent) = b.IdAgent --Use @IdAgent's info for sender when not NULL  
