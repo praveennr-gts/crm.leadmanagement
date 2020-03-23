@@ -19,6 +19,8 @@ UNION
 Select 2,'Goolge Sync'
 UNION
 Select 3,'Exchange Server Sync'
+UNION
+Select 4,'ReSource Sync'
 
 
 ALTER TABLE Contact_ExternalSync ADD CONSTRAINT FK_Contact_ExternalSync FOREIGN KEY (SyncProviderType) REFERENCES Configuration_SyncProviderType (SyncProviderType)
@@ -27,7 +29,3 @@ ALTER TABLE Contact_ExternalSync ADD CONSTRAINT FK_Contact_ExternalSync FOREIGN 
 END
 
 GO
-
-
-
-

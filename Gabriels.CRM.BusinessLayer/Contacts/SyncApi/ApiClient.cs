@@ -1,26 +1,31 @@
-﻿using Newtonsoft.Json;
-using RestSharp;
-using RestSharp.Extensions;
-using System;
+﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
+using System.Text;
 using System.Text.RegularExpressions;
 using System.Web;
+using Newtonsoft.Json;
+using RestSharp;
+using RestSharp.Extensions;
 
 namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
 {
     /// <summary>
-    /// API client is mainly responible for making the HTTP call to the API backend.
+    /// API client is mainly responsible for making the HTTP call to the API backend.
     /// </summary>
     public class ApiClient
     {
-        private readonly Dictionary<String, String> _defaultHeaderMap = new Dictionary<String, String>();
+        public readonly string Token =
+            "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL3dzLzIwMDgvMDYvaWRlbnRpdHkvY2xhaW1zL3JvbGUiOiJjdXN0b21lci1hZG1pbiIsImNvbXBhbnlJZCI6IjE0ODQiLCJuYmYiOjE1ODI4MjAwNTYsImV4cCI6MTYxNDM1NjA1NiwiaXNzIjoicmVhbHBsdXMuY29yZWFwaSIsImF1ZCI6InJlYWxwbHVzLmNvcmVhcGkvZGVnaS1kZXYifQ.jbrpcdnFuPuH6TVg72VXqCi_8AC6w03aAaEQSZjppxI";
+
+        private readonly Dictionary<string, string> _defaultHeaderMap = new Dictionary<string, string>();
 
         /// <summary>
         /// Initializes a new instance of the <see cref="ApiClient" /> class.
         /// </summary>
         /// <param name="basePath">The base path.</param>
-        public ApiClient(String basePath = "https://virtserver.swaggerhub.com/RealPlus/CoreAPI/1.0.0")
+        public ApiClient(string basePath = "https://elasticapi.realplusonline.com")
         {
             BasePath = basePath;
             RestClient = new RestClient(BasePath);
@@ -41,7 +46,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
         /// <summary>
         /// Gets the default header.
         /// </summary>
-        public Dictionary<String, String> DefaultHeader
+        public Dictionary<string, string> DefaultHeader
         {
             get { return _defaultHeaderMap; }
         }
@@ -58,10 +63,10 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
         /// <param name="fileParams">File parameters.</param>
         /// <param name="authSettings">Authentication settings.</param>
         /// <returns>Object</returns>
-        public Object CallApi(String path, RestSharp.Method method, Dictionary<String, String> queryParams,
-            String postBody,
-            Dictionary<String, String> headerParams, Dictionary<String, String> formParams,
-            Dictionary<String, FileParameter> fileParams, String[] authSettings)
+        public Object CallApi(string path, Method method, Dictionary<string, string> queryParams,
+            string postBody,
+            Dictionary<string, string> headerParams, Dictionary<string, string> formParams,
+            Dictionary<string, FileParameter> fileParams, string[] authSettings)
         {
             var request = new RestRequest(path, method);
 
@@ -91,7 +96,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
             if (postBody != null) // http body (model) parameter
                 request.AddParameter("application/json", postBody, ParameterType.RequestBody);
 
-            return (Object) RestClient.Execute(request);
+            return RestClient.Execute(request);
         }
 
         /// <summary>
@@ -108,7 +113,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
         /// <summary>
         /// Escape string (url-encoded).
         /// </summary>
-        /// <param name="str">String to be escaped.</param>
+        /// <param name="str">string to be escaped.</param>
         /// <returns>Escaped string.</returns>
         public string EscapeString(string str)
         {
@@ -125,8 +130,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
         {
             if (stream is FileStream)
                 return FileParameter.Create(name, stream.ReadAsBytes(), Path.GetFileName(((FileStream) stream).Name));
-            else
-                return FileParameter.Create(name, stream.ReadAsBytes(), "no_file_name_provided");
+            return FileParameter.Create(name, stream.ReadAsBytes(), "no_file_name_provided");
         }
 
         /// <summary>
@@ -144,10 +148,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
                 // https://msdn.microsoft.com/en-us/library/az4se3k1(v=vs.110).aspx#Anchor_8
                 // For example: 2009-06-15T13:45:30.0000000
                 return ((DateTime) obj).ToString(Configuration.DateTimeFormat);
-            else if (obj is List<string>)
-                return String.Join(",", (obj as List<string>).ToArray());
-            else
-                return Convert.ToString(obj);
+            var list = obj as List<string>;
+            return list != null ? string.Join(",", list.ToArray()) : Convert.ToString(obj);
         }
 
         /// <summary>
@@ -166,7 +168,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
 
             if (type == typeof(Stream))
             {
-                var filePath = String.IsNullOrEmpty(Configuration.TempFolderPath)
+                var filePath = string.IsNullOrEmpty(Configuration.TempFolderPath)
                     ? Path.GetTempPath()
                     : Configuration.TempFolderPath;
 
@@ -186,10 +188,10 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
 
             if (type.Name.StartsWith("System.Nullable`1[[System.DateTime")) // return a datetime object
             {
-                return DateTime.Parse(content, null, System.Globalization.DateTimeStyles.RoundtripKind);
+                return DateTime.Parse(content, null, DateTimeStyles.RoundtripKind);
             }
 
-            if (type == typeof(String) || type.Name.StartsWith("System.Nullable")) // return primitive type
+            if (type == typeof(string) || type.Name.StartsWith("System.Nullable")) // return primitive type
             {
                 return ConvertType(content, type);
             }
@@ -229,13 +231,12 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
         /// <returns>API key with prefix.</returns>
         public string GetApiKeyWithPrefix(string apiKeyIdentifier)
         {
-            var apiKeyValue = "";
+            string apiKeyValue;
             Configuration.ApiKey.TryGetValue(apiKeyIdentifier, out apiKeyValue);
-            var apiKeyPrefix = "";
+            string apiKeyPrefix;
             if (Configuration.ApiKeyPrefix.TryGetValue(apiKeyIdentifier, out apiKeyPrefix))
                 return apiKeyPrefix + " " + apiKeyValue;
-            else
-                return apiKeyValue;
+            return apiKeyValue;
         }
 
         /// <summary>
@@ -244,7 +245,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
         /// <param name="queryParams">Query parameters.</param>
         /// <param name="headerParams">Header parameters.</param>
         /// <param name="authSettings">Authentication settings.</param>
-        public void UpdateParamsForAuth(Dictionary<String, String> queryParams, Dictionary<String, String> headerParams,
+        public void UpdateParamsForAuth(Dictionary<string, string> queryParams, Dictionary<string, string> headerParams,
             string[] authSettings)
         {
             if (authSettings == null || authSettings.Length == 0)
@@ -255,8 +256,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
                 // determine which one to use
                 switch (auth)
                 {
-                    default:
-                        //TODO show warning about security definition not found
+                    case "ReSource":
+                        headerParams.Add("Authorization", $"Bearer {Token}");
                         break;
                 }
             }
@@ -265,18 +266,18 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
         /// <summary>
         /// Encode string in base64 format.
         /// </summary>
-        /// <param name="text">String to be encoded.</param>
+        /// <param name="text">string to be encoded.</param>
         /// <returns>Encoded string.</returns>
         public static string Base64Encode(string text)
         {
-            var textByte = System.Text.Encoding.UTF8.GetBytes(text);
-            return System.Convert.ToBase64String(textByte);
+            var textByte = Encoding.UTF8.GetBytes(text);
+            return Convert.ToBase64String(textByte);
         }
 
         /// <summary>
         /// Dynamically cast the object into target type.
         /// </summary>
-        /// <param name="fromObject">Object to be casted</param>
+        /// <param name="fromObject">Object to be cast-ed</param>
         /// <param name="toObject">Target type</param>
         /// <returns>Casted object</returns>
         public static Object ConvertType(Object fromObject, Type toObject)

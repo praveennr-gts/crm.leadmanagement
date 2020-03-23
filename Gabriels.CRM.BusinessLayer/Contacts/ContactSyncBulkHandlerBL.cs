@@ -108,7 +108,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				try
 				{
 					var responsesList = _contactSyncApi.UpdateContactsWithList(
-						updateBulkContactsList.Select(contact => contact.SyncedContactId.ToString()).ToList(),
+						updateBulkContactsList.Select(contact => contact.SyncedContactId ?? -1).ToList(),
 						updateBulkContactsList);
 
 					contactBulkSyncList.AddRange(responsesList.Where(

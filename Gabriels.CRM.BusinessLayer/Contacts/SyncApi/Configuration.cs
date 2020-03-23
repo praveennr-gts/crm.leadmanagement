@@ -3,8 +3,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
 {
@@ -30,25 +28,25 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
         /// Gets or sets the username (HTTP basic authentication).
         /// </summary>
         /// <value>The username.</value>
-        public static String Username { get; set; }
+        public static string Username { get; set; }
 
         /// <summary>
         /// Gets or sets the password (HTTP basic authentication).
         /// </summary>
         /// <value>The password.</value>
-        public static String Password { get; set; }
+        public static string Password { get; set; }
 
         /// <summary>
         /// Gets or sets the API key based on the authentication name.
         /// </summary>
         /// <value>The API key.</value>
-        public static Dictionary<String, String> ApiKey = new Dictionary<String, String>();
+        public static Dictionary<string, string> ApiKey = new Dictionary<string, string>();
 
         /// <summary>
         /// Gets or sets the prefix (e.g. Token) of the API key based on the authentication name.
         /// </summary>
         /// <value>The prefix of the API key.</value>
-        public static Dictionary<String, String> ApiKeyPrefix = new Dictionary<String, String>();
+        public static Dictionary<string, string> ApiKeyPrefix = new Dictionary<string, string>();
 
         private static string _tempFolderPath = Path.GetTempPath();
 
@@ -56,13 +54,13 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
         /// Gets or sets the temporary folder path to store the files downloaded from the server.
         /// </summary>
         /// <value>Folder path.</value>
-        public static String TempFolderPath
+        public static string TempFolderPath
         {
             get { return _tempFolderPath; }
 
             set
             {
-                if (String.IsNullOrEmpty(value))
+                if (string.IsNullOrEmpty(value))
                 {
                     _tempFolderPath = value;
                     return;
@@ -80,9 +78,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
             }
         }
 
-        private const string ISO8601_DATETIME_FORMAT = "o";
+        private const string Iso8601DatetimeFormat = "o";
 
-        private static string _dateTimeFormat = ISO8601_DATETIME_FORMAT;
+        private static string _dateTimeFormat = Iso8601DatetimeFormat;
 
         /// <summary>
         /// Gets or sets the the date time format used when serializing in the ApiClient
@@ -92,7 +90,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
         /// No validation is done to ensure that the string you're providing is valid
         /// </summary>
         /// <value>The DateTimeFormat string</value>
-        public static String DateTimeFormat
+        public static string DateTimeFormat
         {
             get { return _dateTimeFormat; }
             set
@@ -100,7 +98,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
                 if (string.IsNullOrEmpty(value))
                 {
                     // Never allow a blank or null string, go back to the default
-                    _dateTimeFormat = ISO8601_DATETIME_FORMAT;
+                    _dateTimeFormat = Iso8601DatetimeFormat;
                     return;
                 }
 
@@ -113,12 +111,12 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
         /// <summary>
         /// Returns a string with essential information for debugging.
         /// </summary>
-        public static String ToDebugReport()
+        public static string ToDebugReport()
         {
-            String report = "C# SDK (IO.Swagger) Debug Report:\n";
+            var report = "C# SDK (IO.Swagger) Debug Report:\n";
             report += "    OS: " + Environment.OSVersion + "\n";
             report += "    .NET Framework Version: " + Assembly.GetExecutingAssembly()
-                          .GetReferencedAssemblies().First(x => x.Name == "System.Core").Version.ToString() + "\n";
+                          .GetReferencedAssemblies().First(x => x.Name == "System.Core").Version + "\n";
             report += "    Version of the API: 1.0.0\n";
             report += "    SDK Package Version: 1.0.0\n";
 

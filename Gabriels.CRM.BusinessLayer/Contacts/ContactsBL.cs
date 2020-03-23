@@ -347,7 +347,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				{
 					var syncContact = Mapper.Map<SyncContact>(contact);
 					syncContact.Id = contactResultInfo.IdContact;
-					var response = _contactSyncApi.UpdateContact(syncContact.SyncedContactId.ToString(), syncContact);
+					var response = _contactSyncApi.UpdateContact(syncContact.SyncedContactId ?? -1, syncContact);
 					if (response.Successful == true && response.SyncedContactId.HasValue)
 					{
 						var syncedId = response.SyncedContactId.Value.ToString();
@@ -432,9 +432,10 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				try
 				{
 					var contact = await GetContactByIdContactAsync(idContact);
-					if (!string.IsNullOrEmpty(contact.ExternalSyncInfo.ReSource))
+					var tempSyncId = 0;
+					if (!string.IsNullOrEmpty(contact.ExternalSyncInfo.ReSource) && int.TryParse(contact.ExternalSyncInfo.ReSource, out tempSyncId))
 					{
-						_contactSyncApi.DeleteContact(contact.ExternalSyncInfo.ReSource);
+						_contactSyncApi.DeleteContact(tempSyncId, contact.AgentName);
 					}
 				}
 				catch (Exception ex)
