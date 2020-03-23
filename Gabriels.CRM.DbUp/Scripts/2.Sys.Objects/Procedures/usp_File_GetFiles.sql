@@ -105,6 +105,7 @@ BEGIN
 			END
 	FROM dbo.File_Public FP WITH (NOLOCK)
 	LEFT JOIN File_Public_Permissions FPP WITH (NOLOCK) ON FP.IdFile = FPP.IdFile
+	LEFT JOIN File_Public_Permissions FPPP WITH (NOLOCK) ON FP.IdParentFile = FPPP.IdFile
 	LEFT JOIN [Permissions] P WITH (NOLOCK) ON P.IdPermission = FPP.IdPermission
 	WHERE (
 			FP.IdAccount = @IdAccount
@@ -115,6 +116,7 @@ BEGIN
 				AND @ShareAdminFiles = 1
 				AND @AccountHierarchy LIKE FP.AccountHierarchy + '%'
 				)
+			OR (FP.IsSharedWithAgents=1 AND FP.IdAccountGroup=@IdAccountGroup AND ISNULL(@IdAgent,'')<>'')
 			)
 		AND FP.IdAccountGroup = @IdAccountGroup
 		AND (
@@ -132,21 +134,31 @@ BEGIN
 				ISNULL(@tag, '') <> 'agent_headshot'
 				OR @ShareAgentHeadShots = 1
 				)
-			OR FP.IdAgent = ISNULL(@IdAgent, FP.IdAgent)
+			OR (FP.IdAgent = ISNULL(@IdAgent, FP.IdAgent) AND FP.IsSharedWithAgents<>1)
 			OR (
 				ISNULL(@tag, '') = 'Company'
 				AND @ShareCompanyTagFiles = 1
 				)
+			OR (
+				FP.IsSharedWithAgents=1
+				AND ISNULL(@IdAgent,'')<>'' 
+				)
+
 			)
 		AND FP.IdFileType = @IdFileType
 		AND FP.Active = 'Y'
 		AND FP.Tag = ISNULL(@Tag, FP.Tag)
 		AND (
-			@FilePermission = 0
-			OR @FilePermission = FPP.IdPermission
+			@FilePermission = 0 
+			OR (@FilePermission = FPP.IdPermission )
+			OR (@FilePermission = FPPP.IdPermission )
+			OR (@FilePermission > 0 AND FP.IdAgent = @IdAgent)
 			)
 	ORDER BY DateCreated DESC
+
+
 END
+
 GO
 
 GRANT EXEC
