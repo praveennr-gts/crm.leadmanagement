@@ -1,9 +1,9 @@
 
-IF OBJECT_ID('GetDECityRealtyConsultantsAndManagers') IS NOT NULL
-	DROP PROCEDURE GetDECityRealtyConsultantsAndManagers
+IF OBJECT_ID('usp_CRM_GetDECityRealtyConsultantsAndManagers') IS NOT NULL
+	DROP PROCEDURE usp_CRM_GetDECityRealtyConsultantsAndManagers
 GO
 
-CREATE PROCEDURE [dbo].[GetDECityRealtyConsultantsAndManagers] @IdAppUserContext INT
+CREATE PROCEDURE [dbo].[usp_CRM_GetDECityRealtyConsultantsAndManagers] @IdAppUserContext INT
 AS
 BEGIN
 
@@ -54,5 +54,5 @@ END
 GO
 
 GRANT EXEC
-	ON [dbo].GetDECityRealtyConsultantsAndManagers
+	ON [dbo].usp_CRM_GetDECityRealtyConsultantsAndManagers
 	TO [crm]

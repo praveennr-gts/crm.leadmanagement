@@ -39,9 +39,9 @@ namespace Gabriels.CRM.BusinessLayer.Tags.Getters
 
 			var idAgent = !_authorizationManager.UserHasConsultantBehaviour ? user.IdAgent : null;
 
-			var teamMembers = await GetTeamMembersAsync();
+			var teamMembers = user.IsAgent && !_authorizationManager.UserHasConsultantBehaviour ? await _accountDAL.GetTeamMembersByTeamLeadIdAppUserAsync(user.IdAppUser) : Enumerable.Empty<AgentInfo>();
 
-			var consultants = await GetConsultantsFromTeamAsync(teamMembers);
+			var consultants = await GetConsultants();
 
 			var agents = GetAgentsFromTeam(teamMembers);
 
@@ -69,18 +69,7 @@ namespace Gabriels.CRM.BusinessLayer.Tags.Getters
 			return Mapper.Map<IEnumerable<ContactTag>>(tags);
 		}
 
-		private async Task<IEnumerable<AgentInfo>> GetTeamMembersAsync()
-		{
-			var user = _applicationUserProvider.GetApplicationUser();
-
-			var agentInfos = _authorizationManager.UserHasConsultantBehaviour
-				? await _accountDAL.GetTeamMembersByIdAppUserAsync(user.IdAppUser)
-				: await _accountDAL.GetTeamMembersByTeamLeadIdAppUserAsync(user.IdAppUser);
-			
-			return agentInfos.ToList();
-		}
-
-		private async Task<List<int>> GetConsultantsFromTeamAsync(IEnumerable<AgentInfo> teamMembers)
+		private async Task<List<int>> GetConsultants()
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
@@ -88,8 +77,6 @@ namespace Gabriels.CRM.BusinessLayer.Tags.Getters
 			if (_authorizationManager.UserHasConsultantBehaviour && user.IsAgent)
 			{
 				consultants = new List<int> { user.IdAppUser };
-
-				consultants.AddRange(teamMembers.Select(item => item.IdAppUser));
 			}
 			else if (_authorizationManager.UserHasCityRealtyManagerBehaviour)
 			{
