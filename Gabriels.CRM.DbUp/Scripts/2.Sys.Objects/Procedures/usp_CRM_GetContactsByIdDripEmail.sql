@@ -38,6 +38,8 @@ BEGIN
 						WHEN (
 								dbo.udf_IsUserAuthorized(b.IdAppuser, 'has-clearing-center-consultant-behavior') = 1
 								OR dbo.udf_IsUserAuthorized(b.IdAppuser, 'has-city-realty-consultant-behavior') = 1
+								OR dbo.udf_IsUserAuthorized(b.IdAppuser, 'has-clearing-center-manager-behavior') = 1
+								OR dbo.udf_IsUserAuthorized(b.IdAppuser, 'has-city-realty-manager-behavior') = 1
 								)
 							THEN 1
 						ELSE 0 END
@@ -90,9 +92,13 @@ BEGIN
 
 	INSERT INTO @IdTagGroupsTable
 	SELECT DISTINCT LTRIM(RTRIM([Value]))
-	FROM dbo.Split(@IdTagGroups, ',');
-
-	WITH
+	FROM dbo.Split(@IdTagGroups, ',')
+	
+	SELECT IdContact INTO #TEMP FROM ContactSecondaryOwners 
+	WHERE AssignmentType in ('city-realty','clearing-center') 
+	AND (@RecordType = 3 OR (@RecordType = 2 AND ISNULL(Idagent,'') <> ''))
+	
+	;WITH
 		-- get raw contacts matching any of the filters
 	Raw_Contacts
 	AS (
@@ -112,6 +118,8 @@ BEGIN
 			AND ce.[Primary] = 1 AND ISNULL(ce.Email,'')<>''
 		LEFT JOIN Cache_ParentAccounts CP
 		ON a.IdAccountGroup = CP.IdAccountGroup AND a.IdAccount = CP.IdAccount
+		LEFT JOIN #TEMP CSO  WITH(NOLOCK)
+		ON a.IdContact = CSO.Idcontact
 		WHERE (CP.ClientIdWebSite = @IdWebsite OR Cp.IdWebsite  = @IdWebsite)
 		AND
 		(
@@ -128,7 +136,7 @@ BEGIN
 					FROM dbo.Split(@IdAgent, ',') a11
 					WHERE ISNULL(a11.Value, '') <> ''
 					)
-				OR @SecondaryOwner = 1	
+				OR (@SecondaryOwner = 1 AND CSO.IdContact IS NOT NULL)
 				)
 			AND a.IdAccountGroup = @IdAccountGroup
 			AND (

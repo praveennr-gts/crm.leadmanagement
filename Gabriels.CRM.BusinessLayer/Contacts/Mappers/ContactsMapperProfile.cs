@@ -65,7 +65,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 			CreateMap<ContactResultInfo, ContactResult>();
 
 			CreateMap<ContactLocationInfo, ContactLocation>();
-			CreateMap<ContactAreaInfo, ContactArea>();
 			CreateMap<PropertyTypeInfo, PropertyType>();
 			CreateMap<LifeStyleInfo, LifeStyle>();
 			CreateMap<ChannelInfo, Channel>();
@@ -119,7 +118,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 			CreateMap<ContactNote, ContactNoteInfo>();
 
 			CreateMap<ContactLocation, ContactLocationInfo>();
-			CreateMap<ContactArea, ContactAreaInfo>();
 			CreateMap<PropertyType, PropertyTypeInfo>();
 			CreateMap<LifeStyle, LifeStyleInfo>();
 			CreateMap<Channel, ChannelInfo>();

@@ -181,7 +181,6 @@
     <Compile Include="Configuration\PropertyDescriptionType.cs" />
     <Compile Include="Configuration\PropertyType.cs" />
     <Compile Include="Contacts\ContactActivity.cs" />
-    <Compile Include="Contacts\ContactArea.cs" />
     <Compile Include="Contacts\ContactAddress.cs" />
     <Compile Include="Contacts\ContactCompany.cs" />
     <Compile Include="Contacts\ContactEmail.cs" />
