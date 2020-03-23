@@ -291,6 +291,7 @@ BEGIN
 		,AgentAddressHTML = REPLACE(@AgentAddressHTML, '<br/>', '')
 		,CacheAgentMail = b.AgentEmail
 		,AgentOfficeAccountWebsiteUrlDomain = @AgentOfficeAccountWebsiteUrlDomain
+		,TeamName = ISNULL(b.TeamName,'')
 	FROM dbo.Contact a WITH (NOLOCK)
 	INNER JOIN #Contacts X ON a.IdContact = X.IdContact
 	LEFT JOIN dbo.Cache_Agent b WITH (NOLOCK) ON ISNULL(@IdAgent, a.IdAgent) = b.IdAgent --Use @IdAgent's info for sender when not NULL  

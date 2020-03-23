@@ -13,6 +13,14 @@ AS
 BEGIN
 	SET NOCOUNT ON;
 
+	DECLARE @TeamName VARCHAR(500)
+
+	SELECT @TeamName = CA.TeamName
+	FROM Cache_Agent CA WITH (NOLOCK)
+	INNER JOIN AppUser A WITH (NOLOCK) ON CA.IdAgent = A.IdRecord
+		AND CA.IdAccountGroup = A.IdAccountGroup
+	WHERE A.IdAppUser = @IdAppUser;;
+
 	WITH UserIdentification (
 		IdAppUser
 		,IdAccountGroup
@@ -77,6 +85,7 @@ BEGIN
 		,WebsiteAccountHierarchy = CWAH.AccountHierarchy
 		,ListingsQueryAccountFilterType = ISNULL(cws.ListingsQueryAccountFilterType, 3)
 		,AgentOfficeAccountWebsiteUrl = c.LocalSiteURL
+		,TeamName = ISNULL(@TeamName, '')
 	FROM UserIdentification
 	INNER JOIN dbo.AppUser a WITH (NOLOCK) ON UserIdentification.IdAppUser = a.IdAppUser
 	LEFT JOIN dbo.AppUser_GoogleSync ag WITH (NOLOCK) ON a.IdAppUser = ag.IdAppUser
