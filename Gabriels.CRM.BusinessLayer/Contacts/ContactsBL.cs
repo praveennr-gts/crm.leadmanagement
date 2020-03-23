@@ -659,7 +659,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			await _contactsDAL.UpdatePartialAsync(idContact, contactESInfo);
 		}
 
-		public async Task<Tuple<IEnumerable<ListingES>, int>> GetMatchedListingsAsync(decimal? minPrice, decimal? maxPrice, int? bedrooms, int? bathrooms, IEnumerable<ContactLocation> locations, IEnumerable<ContactArea> areas, IEnumerable<PropertyType> propertyTypes, IEnumerable<Channel> channels, int recordsFrom, int recordsTo)
+		public async Task<Tuple<IEnumerable<ListingES>, int>> GetMatchedListingsAsync(decimal? minPrice, decimal? maxPrice, int? bedrooms, int? bathrooms, IEnumerable<ContactLocation> locations, IEnumerable<PropertyType> propertyTypes, IEnumerable<Channel> channels, int recordsFrom, int recordsTo)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
@@ -688,11 +688,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			if (locations != null)
 			{
 				filt.Add("location", string.Join(";", locations.Select(l => l.Name)));
-			}
-
-			if (areas != null)
-			{
-				filt.Add("areas", string.Join(";", areas.Select(a => a.Name)));
 			}
 
 			if (propertyTypes != null)

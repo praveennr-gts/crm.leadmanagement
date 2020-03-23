@@ -16,7 +16,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Gabriels.CRM.DataAccessLayer.Contacts.Metas;
+using Gabriels.CRM.DataAccessLayer.Entities.Account;
 using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts.Getters;
 
@@ -65,8 +65,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			IContactCollectionConsultantProcessor contactCollectionConsultantProcessor, IContactCollectionCityRealtyConsultantProcessor contactCollectionCityRealtyConsultantProcessor,
 			IContactCollectionParentContactProcessor contactCollectionParentContactProcessor,
 			IContactCollectionCompanyInfoProcessor contactCollectionCompanyInfoProcessor, ITimeZoneBL timeZoneBL)
-			: this(contactsDAL, contactsGetter, contactsForClearingCenterManagerGetter, authorizationManager, applicationUserProvider, configurationBL, accountDAL, contactInfoByContactESInfoGetter, metadataMapperFactory, 
-			contactCollectionConsultantProcessor, 
+			: this(contactsDAL, contactsGetter, contactsForClearingCenterManagerGetter, authorizationManager, applicationUserProvider, configurationBL, accountDAL, contactInfoByContactESInfoGetter, metadataMapperFactory,
+			contactCollectionConsultantProcessor,
 			contactCollectionCityRealtyConsultantProcessor,
 			contactCollectionParentContactProcessor,
 			contactCollectionCompanyInfoProcessor)
@@ -92,10 +92,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var agentInfos = _authorizationManager.UserHasConsultantBehaviour
-				? await _accountDAL.GetTeamMembersByIdAppUserAsync(user.IdAppUser)
-				: await _accountDAL.GetTeamMembersByTeamLeadIdAppUserAsync(user.IdAppUser);
-			var teamMembers = agentInfos.ToList();
+			var teamMembers = user.IsAgent && !_authorizationManager.UserHasConsultantBehaviour ? await _accountDAL.GetTeamMembersByTeamLeadIdAppUserAsync(user.IdAppUser) : Enumerable.Empty<AgentInfo>();
 
 			//id agent can be sent for when filtering for agent team members
 			if ((string.Equals(idAgent, "-1") || string.IsNullOrEmpty(idAgent)) && user.IsAgent)
@@ -110,15 +107,10 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			var consultants = idAppUserConsultant != null ? new List<int> { idAppUserConsultant.Value } : null;
 			if (_authorizationManager.UserHasConsultantBehaviour && user.IsAgent)
 			{
-				consultants = new List<int> {user.IdAppUser};
+				consultants = new List<int> { user.IdAppUser };
 				if (string.Equals(idAgent, user.IdAgent))
 				{
 					idAgent = null;
-				}
-
-				if (idAppUserConsultant == null)
-				{
-					consultants.AddRange(teamMembers.Select(item => item.IdAppUser));
 				}
 			}
 			else if (_authorizationManager.UserHasCityRealtyManagerBehaviour && idAppUserConsultant == null)
@@ -127,18 +119,18 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			}
 
 			var idContactsCollection = !string.IsNullOrEmpty(idContacts)
-				? idContacts.Split(new[] {","}, StringSplitOptions.None).ToList().ConvertAll(int.Parse)
+				? idContacts.Split(new[] { "," }, StringSplitOptions.None).ToList().ConvertAll(int.Parse)
 				: Enumerable.Empty<int>();
 
 			var idTagCollection = !string.IsNullOrEmpty(tag)
-				? tag.Split(new[] {","}, StringSplitOptions.None).ToList().ConvertAll(
-					item => new IntValueInfo {Value = int.Parse(item)})
+				? tag.Split(new[] { "," }, StringSplitOptions.None).ToList().ConvertAll(
+					item => new IntValueInfo { Value = int.Parse(item) })
 				: Enumerable.Empty<IntValueInfo>();
 
 			var tags = !string.Equals(tag, "-1")
-				? (IEnumerable<string>) (await _contactsDAL.GetTagsByIdsAsync(idTagCollection)).ToList().ConvertAll(
+				? (IEnumerable<string>)(await _contactsDAL.GetTagsByIdsAsync(idTagCollection)).ToList().ConvertAll(
 					item => item.Key)
-				: new[] {tag};
+				: new[] { tag };
 
 			var contactTypeKeys = contactTypes != null
 				? await _metadataMapperFactory.ContactTypeMetadataMapper.GetMetadataKeysByIdsAsync(contactTypes.ToList()
@@ -182,7 +174,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 					searchTerm?.ToLower(), orderBy, orderAscending, contactTypeKeys, excludedContactTypeKeys,
 					contactStatusesKeys, leadTypeKeys, leadFlag, consultants, secondaryOwnerAssignment,
 					_configurationBL.AllowBrokerAccessAgentContacts(), _configurationBL.AllowAgentAccessBrokerContacts(),
-					!_authorizationManager.UserHasConsultantBehaviour ? teamMembers.Select(item => item.IdAgent) : null);
+					 teamMembers.Select(item => item.IdAgent));
 			}
 
 			var contactInfoCollection = await Task.WhenAll(contacts.Item1.ToList()
@@ -239,7 +231,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			if (contactAssignmentInfoCollection.Any())
 			{
 				var inquiryData = (await _contactsDAL.GetInquiryDataByIdContactsAsync(
-						contactAssignmentInfoCollection.Select(item => new IntValueInfo {Value = item.IdContact})))
+						contactAssignmentInfoCollection.Select(item => new IntValueInfo { Value = item.IdContact })))
 					.ToDictionary(item => item.IdContact, item => item);
 
 				if (inquiryData.Any())
