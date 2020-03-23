@@ -1,6 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
 using Autofac.Extras.DynamicProxy;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Configuration;
@@ -8,6 +5,9 @@ using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using Gabriels.CRM.BusinessLayer.Entities.Listings;
 using Gabriels.CRM.Common.Interceptors.Setup;
 using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace Gabriels.CRM.BusinessLayer.Contacts
 {
@@ -19,6 +19,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		Task<Contact> GetContactByIdLeadAsync(int idLead);
 
 		Task<int> UpdateContactExternalSyncId(int idContact, string externalSyncId, int syncProviderType);
+
+		Task<int> DeleteContactExternalSyncId(int idContact, int syncProviderType, string externalSyncId = null);
 
 		Task<ContactResult> CreateContactAsync(Contact contact, bool syncWithReSource = false);
 

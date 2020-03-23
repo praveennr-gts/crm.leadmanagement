@@ -59,6 +59,17 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				});
 		}
 
+		public async Task<int> DeleteContactExternalSyncId(int idContact, int syncProviderType, string externalSyncId = null)
+		{
+			return await ExecuteAsync("usp_CRM_DeleteContactExternalSyncId",
+				new
+				{
+					IdContact = idContact,
+					ExternalSyncId = externalSyncId,
+					SyncProviderType = syncProviderType
+				});
+		}
+
 		public async Task<ContactResultInfo> CreateContactAsync(ContactInfo contactInfo, int idWebsite, int idAppUser, int idAccountGroup, int idAccount, string idAgent)
 		{
 			return await QueryFirstOrDefaultAsync<ContactResultInfo>("usp_CRM_CreateContact",
@@ -353,7 +364,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 																	bool secondaryOwnerAssignment,
 																	bool allowAccessAgentContacts,
 																	bool allowAccessBrokerContacts,
-																	IEnumerable<string> teamMemberIdAgents)
+																	IEnumerable<string> teamMemberIdAgents,
+																	bool? syncWithResource)
 		{
 			try
 			{
@@ -366,7 +378,9 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 								   _contactSearchFilterProvider.GetContactStatusesFilter(contactStatusesKeys) &&
 								   _contactSearchFilterProvider.GetLeadTypesFilter(leadTypeKeys) &&
 								   _contactSearchFilterProvider.GetLeadFlagFilter(leadFlag) &&
-								   _contactSearchFilterProvider.GetConsultantsFilter(idAppUserConsultants, secondaryOwnerAssignment);
+								   _contactSearchFilterProvider.GetConsultantsFilter(idAppUserConsultants, secondaryOwnerAssignment) &&
+								   _contactSearchFilterProvider.GetSyncWithResourceFilter(syncWithResource);
+					;
 
 				var agentFilter = _contactSearchFilterProvider.GetAgentFilter(idAgent, allowAccessAgentContacts, allowAccessBrokerContacts, sharedContactTags) ||
 									_contactSearchFilterProvider.GetAgentFilter(teamMemberIdAgents);
@@ -1069,6 +1083,16 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 						IdAppUser = idAppUser,
 						IdAgent = idAgent
 					});
+		}
+
+		public async Task BulkUpdateContactExternalSyncIdAsync(IEnumerable<ContactBulkSyncInfo> contactsBulkSync)
+		{
+			await ExecuteAsync("usp_CRM_BulkUpdateContactExternalSyncId",
+				new
+				{
+					ContactBulkSync = (contactsBulkSync ?? new List<ContactBulkSyncInfo>())
+						.AsTableValuedParameter(TVPType.ContactBulkSync, TVPColumnDefinition.ContactBulkSync)
+				});
 		}
 
 		public async Task LogUnsubscribedContact(int idAppUser, int idContact)

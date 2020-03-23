@@ -121,6 +121,11 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			return await _contactsDAL.UpdateContactExternalSyncId(idContact, externalSyncId, syncProviderType);
 		}
 
+		public async Task<int> DeleteContactExternalSyncId(int idContact, int syncProviderType, string externalSyncId = null)
+		{
+			return await _contactsDAL.DeleteContactExternalSyncId(idContact, syncProviderType, externalSyncId);
+		}
+
 		public async Task<ContactResult> CreateContactAsync(Contact contact, bool syncWithReSource = false)
 		{
 			var validationResults = await _contactValidatorBL.ValidateContactAsync(contact);
@@ -214,7 +219,11 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 							contactInfo.ExternalSyncInfo.ReSource = syncedId;
 						}
 					}
-
+					else
+					{
+						ExceptionLogger.LogException(new CRMException(
+							$"reSource Integration - Contacts Sync - Create Contact - IdContact {contactResultInfo.IdContact} - Response.Message {response.Message}"));
+					}
 				}
 				catch (Exception ex)
 				{
@@ -349,6 +358,11 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 							contactInfo.ExternalSyncInfo.ReSource = syncedId;
 						}
 					}
+					else
+					{
+						ExceptionLogger.LogException(new CRMException(
+							$"reSource Integration - Contacts Sync - Update Contact - IdContact {contactResultInfo.IdContact} - Response.Message {response.Message}"));
+					}
 				}
 				catch (Exception ex)
 				{
@@ -431,6 +445,11 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			}
 
 			var isSuccessful = await _contactsDAL.DeleteContactAsync(idContact) > 0;
+
+			if (syncWithReSource)
+			{
+				await _contactsDAL.DeleteContactExternalSyncId(idContact, 4);
+			}
 
 			if (isSuccessful && _elasticSearchConfigurationProvider.Enabled)
 			{

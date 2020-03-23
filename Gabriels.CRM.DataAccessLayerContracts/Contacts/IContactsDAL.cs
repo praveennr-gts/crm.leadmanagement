@@ -19,6 +19,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 
 		Task<int> UpdateContactExternalSyncId(int idContact, string externalSyncId, int syncProviderType);
 
+		Task<int> DeleteContactExternalSyncId(int idContact, int syncProviderType, string externalSyncId = null);
+
 		Task<ContactResultInfo> CreateContactAsync(ContactInfo contactInfo, int idWebsite, int idAppUser,
 			int idAccountGroup, int idAccount, string idAgent);
 
@@ -59,7 +61,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 			bool secondaryOwnerAssignment,
 			bool allowAccessAgentContacts,
 			bool allowAccessBrokerContacts,
-			IEnumerable<string> teamMemberIdAgents);
+			IEnumerable<string> teamMemberIdAgents,
+			bool? syncWithResource);
 
 		Task<Tuple<IEnumerable<ContactESInfo>, int>> SearchContactsByIdsAsync(
 			IEnumerable<int> idContacts,
@@ -205,6 +208,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 			string accountHierarchy, string idAgent, string agentName);
 
 		Task BulkUpdateContactAgentAsync(IEnumerable<IntValueInfo> idContacts, int idAppUser, string idAgent);
+
+		Task BulkUpdateContactExternalSyncIdAsync(IEnumerable<ContactBulkSyncInfo> contactsBulkSync);
 
 		Task LogUnsubscribedContact(int userIdAppUser, int idContact);
 

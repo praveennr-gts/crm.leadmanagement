@@ -7,6 +7,7 @@ using Gabriels.CRM.BusinessLayer.Entities.Calendar;
 using Gabriels.CRM.BusinessLayer.Entities.Campaigns;
 using Gabriels.CRM.BusinessLayer.Entities.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
+using Gabriels.CRM.BusinessLayer.Entities.Contacts.SyncApi;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Entities.Listings;
 using Gabriels.CRM.Common.Utilities;
@@ -90,6 +91,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 			CreateMap<SecondaryOwnerInfo, SecondaryOwner>()
 				.ForMember(dst => dst.IdAgent, map => map.MapFrom(src => src.IdAgent.ToLowerInvariant()));
 			CreateMap<ExternalSyncInfo, ExternalSync>();
+			CreateMap<ContactBulkSyncInfo, ContactBulkSync>();
 
 			CreateMap<ContactFollowUpInfo, ContactFollowUp>();
 
@@ -205,6 +207,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 			CreateMap<ContactAssignment, ContactAssignmentInfo>();
 			CreateMap<SecondaryOwner, SecondaryOwnerInfo>();
 			CreateMap<ExternalSync, ExternalSyncInfo>();
+			CreateMap<ContactBulkSync, ContactBulkSyncInfo>();
 			CreateMap<ContactFollowUp, ContactFollowUpInfo>();
 			CreateMap<WidgetsStats, WidgetsStatsInfo>();
 

@@ -21,6 +21,7 @@
 		public const string String = "dbo.NVarCharTVP";
 		public const string SecondaryOwner = "dbo.SecondaryOwnerTVP";
 		public const string ActivityTypeQuestionAnswer = "dbo.ActivityTypeQuestionAnswerTVP";
+		public const string ContactBulkSync = "dbo.ContactBulkSyncTVP";
 
 	}
 }

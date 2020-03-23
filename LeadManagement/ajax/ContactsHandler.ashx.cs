@@ -36,6 +36,7 @@ namespace LeadManagement.ajax
 		private const string BulkUpdateContactStatus = "BulkUpdateContactStatus";
 		private const string BulkUpdateContactTypes = "BulkUpdateContactTypes";
 		private const string BulkUpdateContactAgent = "BulkUpdateContactAgent";
+		private const string BulkSyncWithResource = "BulkSyncWithResource";
 
 		private const string ViewAll = "ViewAll";
 		private const string UpdateContactTag = "UpdateContactTag";
@@ -83,6 +84,7 @@ namespace LeadManagement.ajax
 		public IContactStatusBulkHandlerBL ContactStatusBulkHandlerBL { get; set; }
 		public IContactTypesBulkHandlerBL ContactTypesBulkHandlerBL { get; set; }
 		public IContactAgentBulkHandlerBL ContactAgentBulkHandlerBL { get; set; }
+		public IContactSyncBulkHandlerBL ContactSyncBulkHandlerBL { get; set; }
 		public IContactSearcher ContactSearcher { get; set; }
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
 
@@ -296,6 +298,28 @@ namespace LeadManagement.ajax
 
 				}
 
+				case BulkSyncWithResource:
+				{
+					var idContacts = (List<IntValue>) LeadManagementHelper.Deserialize(
+						ActionParameters.GetString("idContacts", "[]"), typeof(List<IntValue>));
+					bool status;
+					var message = string.Empty;
+					try
+					{
+						status = await ContactSyncBulkHandlerBL.BulkSyncWithResource(idContacts);
+					}
+					catch (Exception ex)
+					{
+						status = false;
+						message = ex.Message;
+					}
+					return new ProcessActionResult
+					{
+						Status = status,
+						Message = message
+					};
+				}
+
 				case ViewAll:
 				{
 					var idAgent = ActionParameters.GetString("idAgent");
@@ -317,6 +341,7 @@ namespace LeadManagement.ajax
 						ActionParameters.GetString("leadTypes", "[]"), typeof(List<IntValue>));
 					var leadFlag = ActionParameters.GetString("leadFlag");
 					var idAppUserConsultant = ActionParameters.GetIntOrNull("idAppUserConsultant");
+					var syncWithResource = ActionParameters.GetBoolorNull("SyncWithResource");
 
 					var contacts = await ContactSearcher.SearchContactsAsync(
 						idAgent: idAgent,
@@ -331,7 +356,8 @@ namespace LeadManagement.ajax
 						contactStatuses: contactStatuses,
 						leadTypes: leadTypes,
 						leadFlag: leadFlag,
-						idAppUserConsultant: idAppUserConsultant);
+						idAppUserConsultant: idAppUserConsultant,
+						syncWithResource: syncWithResource);
 
 					// remove extra info from results page
 					var contactsArray = contacts as Contact[]

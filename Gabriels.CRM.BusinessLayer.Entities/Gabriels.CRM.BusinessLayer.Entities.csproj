@@ -119,6 +119,7 @@
     <Compile Include="Contacts\SecondaryOwner.cs" />
     <Compile Include="Contacts\SecondaryOwnerAssignmentType.cs" />
     <Compile Include="Contacts\SellerPreference.cs" />
+    <Compile Include="Contacts\SyncApi\ContactBulkSync.cs" />
     <Compile Include="Contacts\SyncApi\CustomerOperationResponse.cs" />
     <Compile Include="Contacts\SyncApi\SyncContact.cs" />
     <Compile Include="Contacts\UploadedProtectedFile.cs" />

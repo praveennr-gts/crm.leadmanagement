@@ -81,7 +81,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			IEnumerable<IntValue> contactStatuses = null,
 			IEnumerable<IntValue> leadTypes = null,
 			string leadFlag = null,
-			int? idAppUserConsultant = null)
+			int? idAppUserConsultant = null,
+			bool? syncWithResource = null)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
@@ -161,7 +162,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 				searchTerm?.ToLower(), orderBy, orderAscending, contactTypeKeys, excludedContactTypeKeys,
 				contactStatusesKeys, leadTypeKeys, leadFlag, consultants, secondaryOwnerAssignment,
 				_configurationBL.AllowBrokerAccessAgentContacts(), _configurationBL.AllowAgentAccessBrokerContacts(),
-				!_authorizationManager.UserHasConsultantBehaviour ? teamMembers.Select(item => item.IdAgent) : null);
+				!_authorizationManager.UserHasConsultantBehaviour ? teamMembers.Select(item => item.IdAgent) : null, syncWithResource);
 
 			var contactInfoCollection = await Task.WhenAll(contacts.Item1.ToList()
 				.ConvertAll(async item => await _contactInfoByContactESInfoGetter.GetRecordAsync(item)));

@@ -566,5 +566,15 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 			return null;
 		}
 
+		public QueryContainer GetSyncWithResourceFilter(bool? syncWithResource)
+		{
+			return syncWithResource.HasValue
+				? syncWithResource.Value
+					? new QueryContainerDescriptor<ContactESInfo>().Bool(b => b.MustNot(query => query.Terms(
+						term => term.Field(field => field.ExternalSyncInfo.ReSource).Terms(string.Empty))))
+					: new QueryContainerDescriptor<ContactESInfo>().Terms(
+						term => term.Field(field => field.ExternalSyncInfo.ReSource).Terms(string.Empty))
+				: null;
+		}
 	}
 }
