@@ -1004,5 +1004,10 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				IdTeam = idTeam
 			});
 		}
+		
+		public async Task<IEnumerable<int>> GetContactsByIdCampaign(int idCampaign, int idAppUserContext)
+		{
+			return await QueryAsync<int>("usp_CRM_GetContactIdsByIdCampaign", new { IdCampaign = idCampaign, IdAppUserContext = idAppUserContext });
+		}
 	}
 }

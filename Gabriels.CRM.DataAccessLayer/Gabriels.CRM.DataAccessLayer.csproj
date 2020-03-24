@@ -221,6 +221,8 @@
     <Compile Include="EWS\EWSDAL.cs" />
     <Compile Include="Files\FilesDAL.cs" />
     <Compile Include="Help\ConfluenceHelpDAL.cs" />
+    <Compile Include="ListingSearch\ListingSearchDAL.cs" />
+    <Compile Include="ListingSearch\ListingSearchTemplatesDAL.cs" />
     <Compile Include="MassEmail\MassEmailDAL.cs" />
     <Compile Include="PropertyWebsite\PropertyWebsiteDAL.cs" />
     <Compile Include="Saml\IdentityProviderLoggerDAL.cs" />
