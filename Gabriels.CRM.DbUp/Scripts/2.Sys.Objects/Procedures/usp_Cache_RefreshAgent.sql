@@ -8,7 +8,6 @@ IF OBJECT_ID('usp_Cache_RefreshAgent') IS NOT NULL
 	DROP PROCEDURE usp_Cache_RefreshAgent
 GO
 
-
 CREATE PROCEDURE [dbo].[usp_Cache_RefreshAgent]
 AS
 BEGIN
@@ -1252,8 +1251,37 @@ BEGIN
 		LEFT JOIN TeamAgentAssociation T ON A.IdTeam = T.IdTeam
 			AND A.IdAgent = T.IdAgent
 		WHERE T.IdTeam IS NULL
+			-- Teams Data Sync from Affinity End
+			;
 
-		-- Teams Data Sync from Affinity End
+		WITH CTE
+		AS (
+			SELECT CA.IdAgent
+				,CA.IdAccountGroup
+				,T.[Name]
+				,ROW_NUMBER() OVER (
+					PARTITION BY CA.IdAgent
+					,CA.IdAccountGroup ORDER BY T.IdTeam
+					) ROWNUMBER
+			FROM Cache_Agent CA WITH (NOLOCK)
+			INNER JOIN TeamAgentAssociation TA WITH (NOLOCK) ON TA.IdAgent = CA.IdAgent
+			INNER JOIN Team T WITH (NOLOCK) ON T.IdAccountGroup = CA.IdAccountGroup
+				AND T.IdTeam = TA.IdTeam
+			WHERE T.Active = 'Y'
+			)
+		UPDATE CA
+		SET CA.TeamName = C.[Name]
+		FROM Cache_Agent CA
+		INNER JOIN CTE C ON CA.IdAccountGroup = C.IdAccountGroup
+			AND CA.IdAgent = C.IdAgent
+		WHERE C.ROWNUMBER = 1
+
+		UPDATE CC
+		SET CC.TeamName = CA.TeamName
+		FROM Cache_Agent CA
+		INNER JOIN Cache_Agent_ContactInfo CC ON CA.IdAgent = CC.IdAgent
+			AND CA.IdWebsite = CC.IdWebsite
+
 		IF convert(VARCHAR(10), GETDATE(), 108) >= '07:00:00'
 		BEGIN
 			TRUNCATE TABLE CRM_Listings.dbo.Listings_Agent
