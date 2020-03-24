@@ -267,13 +267,20 @@
     <Compile Include="Help\IConfluenceHelpBL.cs" />
     <Compile Include="Help\ITooltipHtmlNodesProvider.cs" />
     <Compile Include="Help\TooltipHtmlNodesProvider.cs" />
-    <Compile Include="ListingSearchFilters\IListingSearchFiltersBuilder.cs" />
-    <Compile Include="ListingSearchFilters\ListingSearchFiltersBuilder.cs" />
-    <Compile Include="Listings\Getters\IListingESByListingESInfoGetter.cs" />
+    <Compile Include="ListingSearch\IListingSearchBL.cs" />
+    <Compile Include="ListingSearch\IContactsByIdCampaignSearcher.cs" />
+    <Compile Include="ListingSearch\ListingSearchBL.cs" />
+    <Compile Include="ListingSearch\ContactsByIdCampaignSearcher.cs" />
+    <Compile Include="ListingSearch\ListingSearchMapperProfile.cs" />
+    <Compile Include="ListingSearch\IListingSearchTemplatesBL.cs" />
+    <Compile Include="ListingSearch\ListingSearchTemplatesBL.cs" />
     <Compile Include="Listings\Getters\IPocketListingByPocketListingInfoGetter.cs" />
-    <Compile Include="Listings\Getters\ListingESByListingESInfoGetter.cs" />
     <Compile Include="Listings\Getters\PocketListingByPocketListingInfoGetter.cs" />
     <Compile Include="Listings\Mappers\PocketListingInfoToPocketListingMapperProfile.cs" />
+    <Compile Include="ListingSearch\IListingSearchFiltersBuilder.cs" />
+    <Compile Include="ListingSearch\ListingSearchFiltersBuilder.cs" />
+    <Compile Include="Listings\Getters\IListingESByListingESInfoGetter.cs" />
+    <Compile Include="Listings\Getters\ListingESByListingESInfoGetter.cs" />
     <Compile Include="Listings\Mappers\ListingESInfoToListingESMapperProfile.cs" />
     <Compile Include="PropertyWebsite\IPropertyWebsiteBL.cs" />
     <Compile Include="PropertyWebsite\PropertyWebsiteBL.cs" />
@@ -303,8 +310,8 @@
     <Compile Include="Templates\TemplatesMapperProfile.cs" />
     <Compile Include="Templates\TemplatesBL.cs" />
     <Compile Include="Templates\ITemplatesBL.cs" />
-    <Compile Include="ListingSearchFilters\ListingSearchFilters.cs" />
-    <Compile Include="ListingSearchFilters\IListingSearchFilters.cs" />
+    <Compile Include="ListingSearch\ListingSearchFiltersBL.cs" />
+    <Compile Include="ListingSearch\IListingSearchFiltersBL.cs" />
     <Compile Include="Configuration\ConfigurationMapperProfile.cs" />
     <Compile Include="Configuration\ConfigurationBL.cs" />
     <Compile Include="Configuration\IConfigurationBL.cs" />
@@ -408,7 +415,7 @@
       <Name>Gabriels.CRM.DataAccessLayerContracts</Name>
     </ProjectReference>
     <ProjectReference Include="..\Gabriels.CRM.DataAccessLayer\Gabriels.CRM.DataAccessLayer.csproj">
-      <Project>{4ff7fcd2-e3de-4461-b1ed-541e651443dd}</Project>
+      <Project>{4FF7FCD2-E3DE-4461-B1ED-541E651443DD}</Project>
       <Name>Gabriels.CRM.DataAccessLayer</Name>
     </ProjectReference>
     <ProjectReference Include="..\LeadCore\LeadCore.csproj">

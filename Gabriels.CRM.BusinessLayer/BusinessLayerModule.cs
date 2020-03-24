@@ -21,7 +21,7 @@ using Gabriels.CRM.BusinessLayer.Help;
 using Gabriels.CRM.BusinessLayer.Http;
 using Gabriels.CRM.BusinessLayer.Listings;
 using Gabriels.CRM.BusinessLayer.Listings.Getters;
-using Gabriels.CRM.BusinessLayer.ListingSearchFilters;
+using Gabriels.CRM.BusinessLayer.ListingSearch;
 using Gabriels.CRM.BusinessLayer.MassEmail;
 using Gabriels.CRM.BusinessLayer.PrintProviders.XpressDocs;
 using Gabriels.CRM.BusinessLayer.PropertyMarketingPackage;
@@ -42,6 +42,7 @@ using Gabriels.CRM.BusinessLayer.Views.Validators;
 using Gabriels.CRM.Common.Interceptors.Setup;
 using Module = Autofac.Module;
 using Gabriels.CRM.BusinessLayer.Agents;
+using Gabriels.CRM.BusinessLayer.ListingSearchFilters;
 
 namespace Gabriels.CRM.BusinessLayer
 {
@@ -63,7 +64,6 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<ContactsBL>().As<IContactsBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<ContactSearcher>().As<IContactSearcher>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<ConfigurationBL>().As<IConfigurationBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-			builder.RegisterType<ListingSearchFilters.ListingSearchFilters>().As<IListingSearchFilters>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<ListingSearchFiltersBuilder>().As<IListingSearchFiltersBuilder>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<QuickSearchConfigurationBL>().As<IQuickSearchConfigurationBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<QuickSearchBL>().As<IQuickSearchBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
@@ -104,6 +104,10 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<ContactAgentBulkHandlerBL>().As<IContactAgentBulkHandlerBL>();
 			builder.RegisterType<ContactTypesBulkHandlerBL>().As<IContactTypesBulkHandlerBL>();
 
+			builder.RegisterType<ListingSearchTemplatesBL>().As<IListingSearchTemplatesBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<ContactsByIdCampaignSearcher>().As<IContactsByIdCampaignSearcher>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<ListingSearchBL>().As<IListingSearchBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			
 			//Singletons
 			builder.RegisterType<ViewFeatureFlagsDictionaryProvider>().As<IViewFeatureFlagsDictionaryProvider>().SingleInstance().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<MassEmailBL>().As<IMassEmailBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
