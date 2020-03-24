@@ -335,7 +335,7 @@ namespace Gabriels.CRM.LeadService
                     return "Sales";
                 case "r":
                     return "Rentals";
-				case "v";
+				case "v":
 					return "Vacation Rentals";
             }
             return "";
