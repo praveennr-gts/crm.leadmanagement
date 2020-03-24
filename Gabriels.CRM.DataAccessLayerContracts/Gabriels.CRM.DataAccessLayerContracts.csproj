@@ -94,6 +94,7 @@
     <Compile Include="Account\IAdminToolSSODAL.cs" />
     <Compile Include="Base\Configuration\ElasticSearch\IElasticSearchClientProvider.cs" />
     <Compile Include="Base\Configuration\ElasticSearch\IElasticSearchConfigurationProvider.cs" />
+    <Compile Include="Base\Configuration\Sql\ICRMListingAlertSqlConfigurationProvider.cs" />
     <Compile Include="Base\Configuration\Sql\ICRMListingsSqlConfigurationProvider.cs" />
     <Compile Include="Base\Configuration\Sql\ICRMSqlConfigurationProvider.cs" />
     <Compile Include="Base\Configuration\Sql\ISqlConfigurationProvider.cs" />
