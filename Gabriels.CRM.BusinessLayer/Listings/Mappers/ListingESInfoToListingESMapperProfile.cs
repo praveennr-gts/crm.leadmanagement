@@ -180,8 +180,9 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 					{
 						if (src.Broker != null && src.Broker.Contact != null && src.Broker.Contact.Phones.Length > 0)
 						{
-							return src.Broker.Contact.Phones
-								.FirstOrDefault(b => !string.IsNullOrEmpty(b.Number) && b.Type.Equals("primary")).Number;
+							var phone = src.Broker.Contact.Phones
+								.FirstOrDefault(b => !string.IsNullOrEmpty(b.Number) && b.Type == PhoneType.Primary);
+							return phone != null ? phone.Number : null;
 						}
 						return null;
 					}))
@@ -190,8 +191,9 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 					{
 						if (src.Broker != null && src.Broker.Contact != null && src.Broker.Contact.Phones.Length > 0)
 						{
-							return src.Broker.Contact.Phones
-								.FirstOrDefault(b => !string.IsNullOrEmpty(b.Number) && b.Type.Equals("secondary")).Number;
+							var phone = src.Broker.Contact.Phones
+								.FirstOrDefault(b => !string.IsNullOrEmpty(b.Number) && b.Type == PhoneType.Secondary);
+							return phone != null ? phone.Number : null;
 						}
 						return null;
 					}))
