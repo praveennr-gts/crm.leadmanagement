@@ -36,6 +36,7 @@ BEGIN
 		,@MinId INT
 		,@MaxId INT
 		,@OldIdAgent VARCHAR(50)
+		,@RoutingType VARCHAR(100)
 
 	-------------------------------------------------------------------------------------------------------------------------
 	-- Get Lead Details
@@ -256,6 +257,13 @@ BEGIN
 					FROM #TeamAgentsRoutingEntities
 					FOR XML PATH('')
 					), 1, 1, '')
+
+		IF ISNULL(@IdAgentTeamList, '') = ''
+			AND ISNULL(@Title, '') = ''
+		BEGIN
+			SET @IdAgentTeamList = @ProcessingAgentList
+		END
+
 		SET @RoutingActive = CASE 
 				WHEN ISNULL(@IdAgentTeamList, '') = ''
 					THEN 'N'
@@ -531,6 +539,162 @@ BEGIN
 				END
 	END
 
+	IF @IdAccountGroup = 10
+		AND @PrimaryAccount = 749
+	BEGIN
+		CREATE TABLE #Zipcode_Kurfiss_Routing (
+			IdNo INT IDENTITY(1, 1)
+			,Zipcode VARCHAR(50)
+			)
+
+		INSERT INTO #Zipcode_Kurfiss_Routing
+		SELECT DISTINCT Zipcode
+		FROM dbo.Configuration_LeadRouting_Zipcode a WITH (NOLOCK)
+		INNER JOIN dbo.APPUSER b WITH (NOLOCK) ON a.IdAgent = b.IdRecord
+		WHERE b.IdaccountGroup = 10
+			AND [dbo].[udf_CRM_GetPrimaryAccount](b.IdAccountGroup, b.IdAccount) = 749
+			AND b.Active = 'Y'
+			AND b.LeadRoutingEnabled = 'Y'
+			AND a.IdAgent <> ISNULL(@IdAgentOld, '')
+
+		----Identifying the lead zipcode                                                                                                
+		SELECT @MinId = MIN(Idno)
+			,@MaxId = MAX(Idno)
+		FROM #Zipcode_Kurfiss_Routing
+
+		WHILE @Zipcode IS NULL
+			AND @MinId <= @MaxId
+		BEGIN
+			SELECT @Zipcode = Zipcode
+			FROM #Zipcode_Kurfiss_Routing
+			WHERE IdNo = @MinId
+				AND @Title LIKE '%' + zipcode + '%' -----Will get the matching Zipcode here
+
+			SET @MinId = @MinId + 1
+		END
+
+		CREATE TABLE #KurfissAgentsRoutingEntities (
+			OrderNo INT Identity(1, 1)
+			,IdAgentRouting VARCHAR(50)
+			)
+
+		IF ISNULL(@IdAgentOld, '') <> ''
+		BEGIN
+			INSERT INTO #KurfissAgentsRoutingEntities
+			SELECT @IdAgentOld
+			
+			UNION
+			
+			SELECT IdAgent
+			FROM Configuration_LeadRouting_Zipcode a WITH (NOLOCK)
+			INNER JOIN dbo.APPUSER b WITH (NOLOCK) ON a.IdAgent = b.IdRecord
+			WHERE b.IdaccountGroup = 10
+				AND [dbo].[udf_CRM_GetPrimaryAccount](b.IdAccountGroup, b.IdAccount) = 749
+				AND b.Active = 'Y'
+				AND b.LeadRoutingEnabled = 'Y'
+				AND Zipcode = @Zipcode
+
+			SET @IdAgentTeamList = STUFF((
+						SELECT ',' + IdAgentRouting
+						FROM #KurfissAgentsRoutingEntities
+						ORDER BY OrderNo
+						FOR XML PATH('')
+						), 1, 1, '')
+			----To deactivate routing if there are no agent match                                                                                     
+			SET @RoutingActive = CASE 
+					WHEN ISNULL(@IdAgentTeamList, '') = ''
+						THEN 'N'
+					ELSE 'Y'
+					END
+			SET @RoutingActive = 'N'
+			SET @Interval = 60
+		END
+		ELSE
+		BEGIN
+			IF @ListingPrice >= 1000000
+				SET @RoutingActive = 'N'
+			ELSE
+			BEGIN
+				INSERT INTO #KurfissAgentsRoutingEntities
+				SELECT b.IdAgent
+				FROM Configuration_LeadRouting_Zipcode a WITH (NOLOCK)
+				INNER JOIN Configuration_LeadRouting_FloorDuty_Kufiss b WITH (NOLOCK) ON a.Location = b.Location
+				INNER JOIN dbo.APPUSER c WITH (NOLOCK) ON b.IdAgent = c.IdRecord
+				WHERE c.IdaccountGroup = 10
+					AND [dbo].[udf_CRM_GetPrimaryAccount](c.IdAccountGroup, c.IdAccount) = 749
+					AND c.Active = 'Y'
+					AND c.LeadRoutingEnabled = 'Y'
+					AND a.Zipcode = @Zipcode
+					AND GetDate() BETWEEN b.StartDate
+						AND b.EndDate
+				
+				UNION
+				
+				SELECT IdAgent
+				FROM Configuration_LeadRouting_Zipcode a WITH (NOLOCK)
+				INNER JOIN dbo.APPUSER b WITH (NOLOCK) ON a.IdAgent = b.IdRecord
+				WHERE b.IdaccountGroup = 10
+					AND [dbo].[udf_CRM_GetPrimaryAccount](b.IdAccountGroup, b.IdAccount) = 749
+					AND b.Active = 'Y'
+					AND b.LeadRoutingEnabled = 'Y'
+					AND Zipcode = @Zipcode
+
+				SET @IdAgentTeamList = STUFF((
+							SELECT ',' + IdAgentRouting
+							FROM #KurfissAgentsRoutingEntities
+							ORDER BY OrderNo
+							FOR XML PATH('')
+							), 1, 1, '')
+				----To deactivate routing if there are no agent match                                                                                     
+				SET @RoutingActive = CASE 
+						WHEN ISNULL(@IdAgentTeamList, '') = ''
+							THEN 'N'
+						ELSE 'Y'
+						END
+				SET @RoutingActive = 'N'
+				SET @Interval = 15
+			END
+		END
+	END
+
+	IF @IdAccountGroup = 526
+	BEGIN
+		SET @RoutingActive = 'Y'
+
+		SELECT TOP 1 @RoutingType = RoutingType
+		FROM Log_LeadRoutingLeads
+		WHERE IdLead = @IdLead
+		ORDER BY IdLog DESC
+
+		IF @RoutingType = 'Manager'
+		BEGIN
+			SET @Interval = 15
+
+			SELECT @IdAgentTeamList = STUFF((
+						SELECT ',' + Convert(VARCHAR, a.IdAppUser)
+						FROM AppUser a
+						INNER JOIN AppUser_Contexts b ON a.IdAppUser = b.IdAppUser
+						INNER JOIN AppUser_Context_Roles c ON b.IdAppUserContext = c.IdAppUserContext
+						INNER JOIN Roles d ON c.IdRole = d.IdRole
+						WHERE d.RoleName = 'Clearing Center Manager'
+							AND a.Active = 'Y'
+						FOR XML PATH('')
+						), 1, 1, '')
+		END
+
+		IF @RoutingType <> 'Manager'
+		BEGIN
+			SET @Interval = 120
+
+			IF @RoutingType IN (
+					'city-realty'
+					,'clearing-center'
+					)
+				SET @Interval = 1440
+			SET @IdAgentTeamList = @Title
+		END
+	END
+
 	-------------------------------------------------------------------------------------------------------------------------
 	-- Lead Routing
 	-------------------------------------------------------------------------------------------------------------------------
@@ -545,15 +709,13 @@ BEGIN
 		-----------------------------------------
 		-- Unassign Lead
 		-----------------------------------------
-		IF ISNULL(@IdAgentOld, '') <> ''
-		BEGIN
-			SET @ReassignComments = 'Unassigned current agent and moved Lead into routing queue'
-
-			EXEC usp_CRM_ReassignLead @IdLead = @IdLead
-				,@IdAgent = ''
-				,@Comments = @ReassignComments
-		END
-
+		--IF ISNULL(@IdAgentOld, '') <> '' AND ISNULL(@RoutingType,'Agent')='Agent'
+		--BEGIN
+		--	SET @ReassignComments = 'Unassigned current agent and moved Lead into routing queue'
+		--	EXEC usp_CRM_ReassignLead @IdLead = @IdLead
+		--		,@IdAgent = ''
+		--		,@Comments = @ReassignComments
+		--END
 		-----------------------------------------
 		-- Start Lead Routing
 		-----------------------------------------
@@ -563,6 +725,7 @@ BEGIN
 			,LastActivated
 			,VerificationCode
 			,IdAgentTeamList
+			,RoutingType
 			)
 		VALUES (
 			@IdLead
@@ -570,6 +733,7 @@ BEGIN
 			,'1/1/1900'
 			,NEWID()
 			,ISNULL(@IdAgentTeamList, '')
+			,@RoutingType
 			)
 
 		EXEC usp_CRM_AppendLeadActivity @IdLead = @IdLead
