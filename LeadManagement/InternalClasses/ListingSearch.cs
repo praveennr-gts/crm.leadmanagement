@@ -12,13 +12,10 @@ namespace Gabriels.CRM.LeadManagement
 
 		public int Frequency { get; set; }
 		public string SerializedFilters { get; set; }
-		public int IdLead { get; set; }
-		public string LeadName { get; set; }
-
-
-		public List<int> IdContacts { get; set; }
 		public string DateUnsubscribed { get; set; }
-
+		public int AlertType { get; set; }
+		public int IdTemplate { get; set; }
+		public string TemplateName { get; set; }
 
 		#endregion
 		#region Constructor
@@ -29,8 +26,7 @@ namespace Gabriels.CRM.LeadManagement
 		public ListingSearchCampaign(DataRow Record)
 			: base(Record, CampaignType.ListingSearch)
 		{
-			IdContacts = new List<int> { (!Record.Table.Columns.Contains("IdContact") || Record["IdContact"] is DBNull) ? 0 : Convert.ToInt32(Record["IdContact"]) };
-
+			
 			var timezoneBL = Container.Resolve<ITimeZoneBL>();
 			DateUnsubscribed = Record.Table.Columns.Contains("DateUnsubscribed")
 								? timezoneBL.ConvertDateTimeToString(
@@ -38,12 +34,12 @@ namespace Gabriels.CRM.LeadManagement
 										AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy")
 								: String.Empty;
 
-			IdLead = Convert.ToInt32(Record["IdLead"]);
-			LeadName = Convert.ToString(Record["LeadName"]);
 			Frequency = Convert.ToInt32(Record["Frequency"]);
 			Active = Convert.ToInt32(Record["Active"]) == 1 ? "Y" : "N";
-			//SerializedFilters = Convert.ToString(Record["SerializedFilters"]);
 			SerializedFilters = Convert.ToString(Record["SerializedSearchParameters"]);
+			AlertType = Convert.ToInt32(Record["AlertType"]);
+			IdTemplate = Convert.ToInt32(Record["IdTemplate"]);
+			TemplateName = Convert.ToString(Record["TemplateName"]);
 
 		}
 

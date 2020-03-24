@@ -2,7 +2,7 @@
 using Gabriels.CRM.Common.Interceptors.Setup;
 using System.Collections.Generic;
 
-namespace Gabriels.CRM.BusinessLayer.ListingSearchFilters
+namespace Gabriels.CRM.BusinessLayer.ListingSearch
 {
     [Intercept(InterceptorService.Security)]
     public interface IListingSearchFilters

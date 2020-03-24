@@ -264,6 +264,13 @@
     <Compile Include="Help\IConfluenceHelpBL.cs" />
     <Compile Include="Help\ITooltipHtmlNodesProvider.cs" />
     <Compile Include="Help\TooltipHtmlNodesProvider.cs" />
+    <Compile Include="ListingSearch\IListingSearchBL.cs" />
+    <Compile Include="ListingSearch\IContactsByIdCampaignSearcher.cs" />
+    <Compile Include="ListingSearch\ListingSearchBL.cs" />
+    <Compile Include="ListingSearch\ContactsByIdCampaignSearcher.cs" />
+    <Compile Include="ListingSearch\ListingSearchMapperProfile.cs" />
+    <Compile Include="ListingSearch\IListingSearchTemplatesBL.cs" />
+    <Compile Include="ListingSearch\ListingSearchTemplatesBL.cs" />
     <Compile Include="Listings\Getters\IPocketListingByPocketListingInfoGetter.cs" />
     <Compile Include="Listings\Getters\PocketListingByPocketListingInfoGetter.cs" />
     <Compile Include="Listings\Mappers\PocketListingInfoToPocketListingMapperProfile.cs" />
@@ -295,8 +302,8 @@
     <Compile Include="Templates\TemplatesMapperProfile.cs" />
     <Compile Include="Templates\TemplatesBL.cs" />
     <Compile Include="Templates\ITemplatesBL.cs" />
-    <Compile Include="ListingSearchFilters\ListingSearchFiltersBL.cs" />
-    <Compile Include="ListingSearchFilters\IListingSearchFiltersBL.cs" />
+    <Compile Include="ListingSearch\ListingSearchFiltersBL.cs" />
+    <Compile Include="ListingSearch\IListingSearchFiltersBL.cs" />
     <Compile Include="Configuration\ConfigurationMapperProfile.cs" />
     <Compile Include="Configuration\ConfigurationBL.cs" />
     <Compile Include="Configuration\IConfigurationBL.cs" />

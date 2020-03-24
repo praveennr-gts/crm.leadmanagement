@@ -1,11 +1,11 @@
 ﻿using System.Collections.Generic;
 using System.Text.RegularExpressions;
-using Gabriels.CRM.BusinessLayer.ListingSearchFilters;
+using Gabriels.CRM.BusinessLayer.ListingSearch;
 using Moq;
 using NUnit.Framework;
 
 
-namespace Gabriels.CRM.BusinessLayer.Tests.ListingSearchFilters
+namespace Gabriels.CRM.BusinessLayer.Tests.ListingSearch
 {
 	[TestFixture]
 	public class ListingSearchFiltersBLTest

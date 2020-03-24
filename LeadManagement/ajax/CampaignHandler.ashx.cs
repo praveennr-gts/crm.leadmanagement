@@ -1,6 +1,11 @@
-﻿using Gabriels.CRM.BusinessLayer.Campaign;
+﻿using FizzWare.NBuilder;
+using Gabriels.CRM.BusinessLayer.Campaign;
 using Gabriels.CRM.BusinessLayer.Contacts.Searchers;
-using Gabriels.CRM.BusinessLayer.ListingSearchFilters;
+using Gabriels.CRM.BusinessLayer.Entities.Common;
+using Gabriels.CRM.BusinessLayer.Entities.Contacts;
+using Gabriels.CRM.BusinessLayer.Entities.ListingSearch;
+using Gabriels.CRM.BusinessLayer.ListingSearch;
+using Gabriels.CRM.BusinessLayer.ListingSearch;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Logging;
@@ -38,10 +43,19 @@ namespace LeadManagement.ajax
 		internal const string RemoveWorkflow = "RemoveWorkflow";
 		private const string DeleteListingSearchCampaign = "DeleteListingSearchCampaign";
 		private const string UpdateListingSearchCampaign = "UpdateListingSearchCampaign";
+		private const string GetListingSearchTemplates = "GetListingSearchTemplates";
+		private const string GetContactsByIdCampaign = "GetContactsByIdCampaign";
+		private const string UpdateListingSearchStatus = "UpdateListingSearchStatus";
+		private const string UpdateListingSearchFilters = "UpdateListingSearchFilters";
+		private const string ResetListingSearch = "ResetListingSearch";
+
 
 		public ICampaignBL CampaignBL { get; set; }
 		public IContactSearcher ContactSearcher { get; set; }
 		public IListingSearchFilters ListingSearchFiltersBL { get; set; }
+		public IListingSearchTemplatesBL ListingSearchTemplatesBL { get; set; }
+		public IContactsByIdCampaignSearcher ListingSearchContactsBL { get; set; }
+		public IListingSearchBL ListingSearchBL { get; set; }		
 
 		public override async Task<ProcessActionResult> GetActionResult(string action)
 		{
@@ -263,12 +277,13 @@ namespace LeadManagement.ajax
 				case GetCampaignEmails:
 				{
 					var id = ActionParameters.GetInt("idcampaign");
+					var idContact = ActionParameters.GetInt("idContact");
 					var campaign = CampaignController.GetListingSearchById(ActionParameters.GetInt("idcampaign"));
 					if (campaign != null)
 					{
 						campaign.SerializedFilters = ListingSearchFiltersBL.ToJson(campaign.SerializedFilters);
-						var data = CampaignController.GetCampaignEmails(id);
-						var impressions = CampaignController.GetCampaignEmailImpressions(id);
+						var data = CampaignController.GetCampaignEmails(id, idContact);
+						var impressions = CampaignController.GetCampaignEmailImpressions(id, idContact);
 
 						var impressionsData = impressions.OfType<DataRow>().ToList();
 						var campaignEmails = new List<object>();
@@ -388,6 +403,9 @@ namespace LeadManagement.ajax
 						? "{}"
 						: ActionParameters.GetString("filters");
 
+					var idContacts = (List<IntValue>)LeadManagementHelper.Deserialize(ActionParameters.GetString("IdContact", "[]"),
+													typeof(List<IntValue>)) ?? new List<IntValue>();
+
 					var temp = ListingSearchFiltersBL.ToXml(serializedFilters);
 
 					if (temp.Key == string.Empty) //no errors
@@ -397,8 +415,10 @@ namespace LeadManagement.ajax
 							currentUser.IdAccountGroup,
 							currentUser.IdUser,
 							ActionParameters.GetString("Name"),
-							ActionParameters.GetInt("IdLead"),
+							idContacts,
 							ActionParameters.GetInt("Frequency"),
+							ActionParameters.GetInt("IdTemplate"),
+							ActionParameters.GetInt("AlertType"),
 							temp.Value,
 							ActionParameters.GetBoolorNull("active"));
 					}
@@ -413,6 +433,91 @@ namespace LeadManagement.ajax
 						Data = new {IdCampaign = idCampaign}
 					};
 				}
+
+				case GetContactsByIdCampaign:
+				{
+					var idCampaign = ActionParameters.GetInt("IdCampaign");
+
+						var contacts = ShouldMockData
+							? new List<LeadSuggestResult>(Builder<LeadSuggestResult>.CreateListOfSize(10).Build())
+							: await ListingSearchContactsBL.GetAsync(idCampaign);												
+
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new { contacts }
+					};
+
+				}
+
+				case UpdateListingSearchStatus:
+				{
+						var idCampaign = ActionParameters.GetInt("IdCampaign");
+						var active = ActionParameters.GetBool("Active");
+
+						var updateresult = await ListingSearchBL.UpdateListingSearchStatusAsync(idCampaign, active);
+
+						return new ProcessActionResult
+						{
+							Status = updateresult
+						};
+
+					}
+					
+				case UpdateListingSearchFilters:
+				{
+					var idCampaign = ActionParameters.GetInt("IdCampaign");
+					var filters = ActionParameters.GetString("filters");
+					var updateresult = false; 
+
+					if (!string.IsNullOrEmpty(filters))
+					{
+						var temp = ListingSearchFiltersBL.ToXml(
+							ActionParameters.GetString("filters"));
+						if (temp.Key == string.Empty) //no error
+						{
+							filters = temp.Value;
+							updateresult = await ListingSearchBL.UpdateListingSearchFiltersAsync(idCampaign, filters);
+						}
+						
+					}						
+
+					return new ProcessActionResult
+					{
+						Status = updateresult
+					};
+
+				}
+
+				case ResetListingSearch:
+				{
+						var idCampaign = ActionParameters.GetInt("IdCampaign");
+						var reset = ActionParameters.GetBool("reset");
+
+						var resetresult = await ListingSearchBL.ResetListingSearchAsync(idCampaign, reset);
+
+						return new ProcessActionResult
+						{
+							Status = resetresult
+						};
+
+				}
+
+				case GetListingSearchTemplates:
+				{
+						var alertType = ActionParameters.GetIntOrNull("alertType");
+
+						var templates = ShouldMockData
+							? new List<ListingSearchTemplate>(Builder<ListingSearchTemplate>.CreateListOfSize(10).Build())
+							: await ListingSearchTemplatesBL.GetListingSearchTemplatesAsync(alertType);
+
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new { templates }
+						};
+
+					}
 
 				case AddDripMarketingCampaign:
 				{
@@ -598,32 +703,19 @@ namespace LeadManagement.ajax
 
 				case UpdateListingSearchCampaign:
 				{
-					var filters = ActionParameters.GetString("filters");
-					if (!string.IsNullOrEmpty(filters))
-					{
-						var temp = ListingSearchFiltersBL.ToXml(
-							ActionParameters.GetString("filters"));
-						if (temp.Key == string.Empty) //no error
-						{
-							filters = temp.Value;
-						}
-						else
-						{
-							ExceptionLogger.LogException(new CRMException(
-								$"UpdateListingSearchCampaign - convert filters to XML Error -  IdCampaign {ActionParameters.GetInt("idcampaign")}, [{ActionParameters.GetString("filters")}] "));
-						}
-					}
+					
+					var idContacts = (List<IntValue>)LeadManagementHelper.Deserialize(ActionParameters.GetString("IdContact", "[]"),
+														typeof(List<IntValue>)) ?? new List<IntValue>();
+					
 
 					status = CampaignController.UpdateListingSearchCampaign(
 						currentUser.IdAppUser,
 						currentUser.IdAccountGroup,
 						ActionParameters.GetInt("idcampaign"),
-						filters,
 						currentUser.IdUser, //question what is the meaning of IdAgent and CreatedBy???
 						ActionParameters.GetString("Name"),
-						ActionParameters.GetIntOrNull("Frequency"),
-						ActionParameters.GetBoolorNull("active"),
-						ActionParameters.GetBoolorNull("reset"));
+						idContacts,
+						ActionParameters.GetIntOrNull("Frequency"));
 
 					return new ProcessActionResult
 					{
