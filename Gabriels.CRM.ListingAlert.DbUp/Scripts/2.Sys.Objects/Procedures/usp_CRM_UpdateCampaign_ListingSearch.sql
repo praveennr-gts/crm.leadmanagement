@@ -1,0 +1,63 @@
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+IF OBJECT_ID('usp_CRM_UpdateCampaign_ListingSearch') IS NOT NULL
+	DROP PROCEDURE usp_CRM_UpdateCampaign_ListingSearch
+GO
+
+CREATE PROCEDURE [dbo].[usp_CRM_UpdateCampaign_ListingSearch] @IdContact IntTVP READONLY
+	,@IdAppUser INT
+	,@IdAccountGroup INT
+	,@IdAgent VARCHAR(50) = NULL
+	,@Name VARCHAR(500) = NULL
+	,@Frequency INT = NULL
+	,@IdCampaign INT
+AS
+BEGIN
+	DECLARE @RecordType INT
+
+	SELECT @RecordType = RecordType
+	FROM [172.20.21.21].CRM.dbo.AppUser
+	WHERE IdAppUser = @IdAppUser
+
+	DELETE
+	FROM Campaign_Leads
+	WHERE IdCampaign = @IdCampaign
+		AND IdLead NOT IN (
+			SELECT a.IdLead
+			FROM [172.20.21.21].[CRM].dbo.Lead a
+			INNER JOIN @IdContact b ON a.IdContact = b.Value
+			)
+
+	INSERT INTO Campaign_Leads (
+		IdCampaign
+		,IdLead
+		)
+	SELECT @IdCampaign
+		,a.IdLead
+	FROM [172.20.21.21].[CRM].dbo.Lead a
+	INNER JOIN @IdContact b ON a.IdContact = b.Value
+	LEFT JOIN Campaign_Leads c ON c.IdCampaign = @IdCampaign
+		AND a.IdLead = c.IdLead
+	WHERE c.IdLead IS NULL
+
+	UPDATE dbo.ListingAlerts
+	SET Frequency = ISNULL(@Frequency, Frequency)
+		,Name = ISNULL(@Name, Name)
+	WHERE IdCampaign = @IdCampaign
+		AND (
+			IdAppUser = @IdAppUser
+			OR CreatedBy = @IdAgent
+			OR @RecordType > 2
+			)
+		AND IdAccountGroup = @IdAccountGroup
+END
+
+GO
+
+GRANT EXEC
+	ON [dbo].usp_CRM_UpdateCampaign_ListingSearch
+	TO [crm]
