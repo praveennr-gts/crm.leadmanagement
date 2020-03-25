@@ -14,11 +14,15 @@ using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
 using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES;
 using Gabriels.CRM.BusinessLayer.Entities.Agents;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using log4net;
+using log4net.Core;
 
 namespace Gabriels.CRM.ApplicationService.Controllers.Listings
 {
 	public class ListingController : ApiController
 	{
+		private static readonly ILog Logger = LogManager.GetLogger("ApplicationServiceExceptionLogger");
+
 		private readonly IMapper _mapper;
 		private readonly IListingsBL _listingsBL;
 		private readonly IAgentsBL _agentsBL;
@@ -74,31 +78,43 @@ namespace Gabriels.CRM.ApplicationService.Controllers.Listings
 				};
 			}
 
-			var elasticSearchType = SetElasticSearchType((SearchType)searchType);
+			try
+			{
+				var elasticSearchType = SetElasticSearchType((SearchType)searchType);
 
-			var fields = SetFields(recordAttributes);
+				var fields = SetFields(recordAttributes);
 
-			var listingIds = idListing.Split('|');
-			if (elasticSearchType == ElasticSearchType.OfflineListings)
-				listingIds = listingIds.Select(id => id.Replace("-offline", "")).ToArray();
+				var listingIds = idListing.Split('|');
+				if (elasticSearchType == ElasticSearchType.OfflineListings)
+					listingIds = listingIds.Select(id => id.Replace("-offline", "")).ToArray();
 
-			var listingsES = await _listingsBL.GetRecordsByIdsAsync(accountHierarchy, listingIds, fields, elasticSearchType);
+				var listingsES = await _listingsBL.GetRecordsByIdsAsync(accountHierarchy, listingIds, fields, elasticSearchType);
 
-			if (listingsES == null || listingsES.Item2 <= 0)
+				if (listingsES == null || listingsES.Item2 <= 0)
+					return new ProcessResult
+					{
+						Message = "No listings found.",
+						Success = false
+					};
+
+				var listings = await ProcessESListings(listingsES.Item1, elasticSearchType, accountHierarchy);
+
 				return new ProcessResult
 				{
-					Message = "No listings found.",
+					Listings = listings.OrderBy(l => l.IdListing).ToList(),
+					Message = listingsES.Item2.ToString(),
+					Success = true
+				};
+			}
+			catch (Exception ex)
+			{
+				Logger.Error("Execute error", ex);
+				return new ProcessResult
+				{
+					Message = "Error.",
 					Success = false
 				};
-
-			var listings = await ProcessESListings(listingsES.Item1, elasticSearchType, accountHierarchy);
-
-			return new ProcessResult
-			{
-				Listings = listings.OrderBy(l => l.IdListing).ToList(),
-				Message = listingsES.Item2.ToString(),
-				Success = true
-			};
+			}
 		}
 
 		public async Task<ProcessResult> Get(string idAgent, string accountHierarchy = null, int searchType = 1, string recordAttributes = null)
