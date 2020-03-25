@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_GetListingAlertData') IS NOT NULL
 	DROP PROCEDURE usp_GetListingAlertData
 GO
 
-CREATE ALTER PROCEDURE [dbo].[usp_GetListingAlertData]
+CREATE PROCEDURE [dbo].[usp_GetListingAlertData]
 AS
 BEGIN
 	SET XACT_ABORT ON
