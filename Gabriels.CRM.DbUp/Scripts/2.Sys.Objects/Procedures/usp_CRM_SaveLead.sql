@@ -168,8 +168,6 @@ BEGIN
 
 	SET @SaveLeadIdLog = SCOPE_IDENTITY()
 
-
-	
 	BEGIN TRY
 		INSERT INTO LeadInquiries (
 			Email
@@ -255,21 +253,32 @@ BEGIN
 			,@PrimaryAccount = IdAccountPrimary
 		FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
 		WHERE (
-				(ClientIdWebSite = @IdWebsite OR IdWebsite=@IdWebsite)
+				(
+					ClientIdWebSite = @IdWebsite
+					OR IdWebsite = @IdWebsite
+					)
 				OR (
 					@IdWebsite = 10
 					AND IdAccountGroup = 10
 					)
 				)
 			AND IdAccount = @IdAccount
+
+		IF ISNULL(@IdAccountGroup, '') = ''
+		BEGIN
+			SELECT TOP 1 @IdAccountGroup = CP.IdAccountGroup
+				,@PrimaryAccount = CP.IdAccountPrimary
+			FROM dbo.Cache_ParentAccounts CP WITH (NOLOCK)
+			LEFT JOIN Configuration_CorpRegionWebsiteMapping CR WITH (NOLOCK) ON CR.RegionIdWebsite = @IdWebsite
+			WHERE CP.IdWebSite = CR.CorpIdWebsite
+				AND IdAccount = @IdAccount
+		END
 	END
 
-
 	SELECT @AccountHierarchy = AccountHierarchy
-		FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
-		WHERE IdAccountGroup=@IdAccountGroup
-			AND IdAccount = @PrimaryAccount
-
+	FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
+	WHERE IdAccountGroup = @IdAccountGroup
+		AND IdAccount = @PrimaryAccount
 
 	----------------
 	-- CLM-8871
@@ -445,26 +454,26 @@ BEGIN
 		END
 
 		IF EXISTS (
-					SELECT TOP 1 1
-					FROM Configuration_StopLeadIncoming WITH (NOLOCK)
-					WHERE (
-								(
-									IdAccountGroup = @IdAccountgroup
-									AND IdAccount = @PrimaryAccount
-									)
-								OR IdWebsite = @IdWebsite
-								)
-						AND (
-							FromIdWebsite = @Idwebsite
-							OR AllLeads = 1
-							OR IdLeadType = @IdLeadType
-								)
-					)
-				BEGIN
-					COMMIT TRANSACTION
+				SELECT TOP 1 1
+				FROM Configuration_StopLeadIncoming WITH (NOLOCK)
+				WHERE (
+						(
+							IdAccountGroup = @IdAccountgroup
+							AND IdAccount = @PrimaryAccount
+							)
+						OR IdWebsite = @IdWebsite
+						)
+					AND (
+						FromIdWebsite = @Idwebsite
+						OR AllLeads = 1
+						OR IdLeadType = @IdLeadType
+						)
+				)
+		BEGIN
+			COMMIT TRANSACTION
 
-					RETURN
-				END
+			RETURN
+		END
 
 		-- https://workflow.gabriels.net/browse/CLM-1775
 		IF @Channel = 'Rentals'
@@ -762,7 +771,7 @@ BEGIN
 						AND AgentCheck = 1
 					)
 				OR @AgentWebsiteInquiry = 'Y'
-				OR @RecordType=2
+				OR @RecordType = 2
 				SET @FlagAgentCheck = 1
 
 			SELECT @IdLead = IdLead
@@ -874,7 +883,8 @@ BEGIN
 					IdAccount = @PrimaryAccount
 					OR IdAccount = 0
 					)
-				AND IdAccountGroup = @IdAccountGroup AND @IdAccountGroup<>526
+				AND IdAccountGroup = @IdAccountGroup
+				AND @IdAccountGroup <> 526
 
 			--Kuper Routing check
 			IF @IdAccountgroup = 10
@@ -907,7 +917,8 @@ BEGIN
 					FROM dbo.Configuration_LeadRouting WITH (NOLOCK)
 					WHERE IdAccountgroup = @IdWebsite
 						AND RoutingAgentList = '484-500046'
-					) AND @ContactIdAgent <> '484-500046'
+					)
+				AND @ContactIdAgent <> '484-500046'
 			BEGIN
 				SET @ContactIdAgent = CASE 
 						WHEN @IdLeadType IN (
@@ -921,16 +932,28 @@ BEGIN
 				SET @RoutingActive = 'N' ---Handle the routing here to stop hard coding of the user
 			END
 
-			IF @IdAccountGroup=526
-			Begin
+			IF @IdAccountGroup = 526
+			BEGIN
+				IF ISNULL(@ContactIdAgent, '') = ''
+					AND (
+						@Channel = 'Sales'
+						OR (
+							@Channel = 'Rentals'
+							AND @ListingPrice > 5000
+							)
+						)
+					AND @IdLeadType IN (
+						10
+						,4100
+						,4102
+						,4107
+						,4534
+						)
+					SET @RoutingActive = 'Y'
+				SET @RoutingType = 'Manager'
 
-			IF ISNULL(@ContactIdAgent,'')='' AND (@Channel='Sales' OR (@Channel='Rentals' AND @ListingPrice>5000)) AND @IdLeadType IN(10,4100,4102,4107,4534)
-			SET @RoutingActive = 'Y' 
-			SET @RoutingType = 'Manager'
-
-			IF ISNULL(@ContactIdAgent,'')='' 
-			SET @LeadFlag = 'Company Lead'
-
+				IF ISNULL(@ContactIdAgent, '') = ''
+					SET @LeadFlag = 'Company Lead'
 			END
 
 			IF ISNULL(@Name, '') <> ''
@@ -1020,22 +1043,27 @@ BEGIN
 					)
 
 			INSERT INTO contacttag (
-						Idcontact
-						,IdTag
-						,Active
-						)
-					
+				Idcontact
+				,IdTag
+				,Active
+				)
 			SELECT @IdContact
 				,b.IdTag
 				,1
 			FROM Configuration_LeadConversion a
-				Inner Join Configuration_Tags b
-				ON a.IdTag=b.IdTag
-			Where a.IdAccountGroup=@IdAccountGroup
-			AND (a.IdAccount=dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup,@IdAccount) OR a.IdAccount=0)
-			AND ((a.IsAgentTag=1 AND Isnull(@ContactIdAgent,'')<>'') OR a.IsAgentTag=0)
-
-
+			INNER JOIN Configuration_Tags b ON a.IdTag = b.IdTag
+			WHERE a.IdAccountGroup = @IdAccountGroup
+				AND (
+					a.IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
+					OR a.IdAccount = 0
+					)
+				AND (
+					(
+						a.IsAgentTag = 1
+						AND Isnull(@ContactIdAgent, '') <> ''
+						)
+					OR a.IsAgentTag = 0
+					)
 
 			IF EXISTS (
 					SELECT TOP 1 1
@@ -1175,10 +1203,15 @@ BEGIN
 
 			IF @EnableRouting = 'Y'
 			BEGIN
+				INSERT INTO Log_LeadRoutingLeads (
+					IdLead
+					,DateRouted
+					,RoutingType
+					)
+				SELECT @IdLead
+					,Getdate()
+					,@RoutingType
 
-				Insert Into Log_LeadRoutingLeads(IdLead,DateRouted,RoutingType)
-				Select @IdLead,Getdate(),@RoutingType
-				
 				EXEC usp_Utility_StartLeadRouting @IdLead = @IdLead
 					,@Title = @ProcessingTitle
 					,@ListingPrice = @ListingPrice ----New Parameter for the SP to get the title of the new lead and identify the routing
@@ -1409,7 +1442,9 @@ BEGIN
 			,@IdLogMPSEmail
 			)
 
-		Update Lead Set DateLastActive=Getdate() WHERE IdLead=@IdLead
+		UPDATE Lead
+		SET DateLastActive = Getdate()
+		WHERE IdLead = @IdLead
 
 		--------------------------------------------
 		-- Send Notification
@@ -1509,9 +1544,20 @@ BEGIN
 					AND ISNULL(@ContactIdAgent, '') <> ''
 					SET @IdNotificationType = 26
 
-				IF EXISTS (Select 1 From Configuration_Website_Settings WHERE IdWebsite=@IdWebsite AND LeadNotificationForNonRegisteredAgents=1)
-				OR EXISTS (Select 1 From AppUser Where IdAccountGroup=@IdAccountGroup AND IdRecord=@ContactIdAgent AND Active='Y')
-				SET @EnableLeadNotification=1
+				IF EXISTS (
+						SELECT 1
+						FROM Configuration_Website_Settings
+						WHERE IdWebsite = @IdWebsite
+							AND LeadNotificationForNonRegisteredAgents = 1
+						)
+					OR EXISTS (
+						SELECT 1
+						FROM AppUser
+						WHERE IdAccountGroup = @IdAccountGroup
+							AND IdRecord = @ContactIdAgent
+							AND Active = 'Y'
+						)
+					SET @EnableLeadNotification = 1
 
 				IF NOT EXISTS (
 						SELECT 1
@@ -1521,7 +1567,8 @@ BEGIN
 								0
 								,2
 								)
-						) AND @EnableLeadNotification=1
+						)
+					AND @EnableLeadNotification = 1
 				BEGIN
 					--Send Email Notification
 					INSERT INTO dbo.Queue_EmailNotification (
@@ -1825,7 +1872,6 @@ BEGIN
 		--			@DateCreated = @DateCreated
 		--	END
 END
-
 GO
 
 GRANT EXEC
