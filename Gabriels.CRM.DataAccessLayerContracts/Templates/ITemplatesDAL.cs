@@ -44,5 +44,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Templates
 		Task<Tuple<IEnumerable<EmailTemplateInfo>, int>> GetFavoriteTemplatesAsync(int idAppUserContext, string searchTerm, int recordsFrom, int recordsTo);
 
 		Task<int> SetFavoriteEmailTemplateAsync(int idAppUser, int idEmailTemplate, bool isFavorite);
+
+		Task<IEnumerable<string>> GetEmailSubjectInvalidTermsAsync(int idAppUserContext);
 	}
 }

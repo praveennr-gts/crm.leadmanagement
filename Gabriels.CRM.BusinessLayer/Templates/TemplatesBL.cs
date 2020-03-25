@@ -172,5 +172,13 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 
 			return emailTemplate;
 		}
+
+		public async Task<IEnumerable<string>> GetEmailSubjectInvalidTermsAsync()
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			return Mapper.Map<IEnumerable<string>>(
+				await _templatesDAL.GetEmailSubjectInvalidTermsAsync(user.CurrentContext.IdAppUserContext));
+		}
 	}
 }
