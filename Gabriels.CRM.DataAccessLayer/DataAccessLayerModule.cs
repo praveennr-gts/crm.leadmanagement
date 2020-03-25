@@ -74,8 +74,8 @@ namespace Gabriels.CRM.DataAccessLayer
 		{
 			builder.RegisterType<CRMSqlConfigurationProvider>().As<ISqlConfigurationProvider>().SingleInstance();
 			builder.RegisterType<CRMListingsSqlConfigurationProvider>().As<ICRMListingsSqlConfigurationProvider>().SingleInstance();
-
-
+			builder.RegisterType<CRMListingAlertSqlConfigurationProvider>().As<ICRMListingAlertSqlConfigurationProvider>().SingleInstance();
+			
 			builder.RegisterType<AccountDAL>().As<IAccountDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<AdminToolSSODAL>().As<IAdminToolSSODAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<AuthorizationDAL>().As<IAuthorizationDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
