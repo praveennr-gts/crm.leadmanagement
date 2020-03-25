@@ -12,7 +12,7 @@ namespace Gabriels.CRM.DataAccessLayer.ListingSearch
 {
 	class ListingSearchDAL : BaseDataAccessLayer, IListingSearchDAL
 	{
-		public ListingSearchDAL(ICRMListingsSqlConfigurationProvider sqlConfigurationProvider, IQueryStatsMessageProvider queryStatsMessageProvider)
+		public ListingSearchDAL(ICRMListingAlertSqlConfigurationProvider sqlConfigurationProvider, IQueryStatsMessageProvider queryStatsMessageProvider)
 			: base(sqlConfigurationProvider, queryStatsMessageProvider)
 		{
 		}
