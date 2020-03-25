@@ -15,7 +15,7 @@ BEGIN
 	FROM [172.20.21.21].CRM.dbo.Configuration_ElasticSearch
 	WHERE Enabled = 1
 
-
+END
 GO
 
 GRANT EXEC
