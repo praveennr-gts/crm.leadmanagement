@@ -13,13 +13,14 @@ AS
 BEGIN
 	SET NOCOUNT ON;
 
-	DECLARE @TeamName VARCHAR(500), @RoleFeatures VARCHAR(MAX) = NULL
+	DECLARE @TeamName VARCHAR(500)
+		,@RoleFeatures VARCHAR(MAX) = NULL
 
-
-	SELECT @RoleFeatures = RF.Features FROM  AppUser_Contexts AC WITH(NOLOCK)
-INNER JOIN AppUser_Context_Roles ACR  WITH(NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
-INNER JOIN Role_Features RF  WITH(NOLOCK) ON RF.IdRole = ACR.IdRole
-Where AC.IdAppUser = @IdAppUser 
+	SELECT @RoleFeatures = RF.Features
+	FROM AppUser_Contexts AC WITH (NOLOCK)
+	INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
+	INNER JOIN Role_Features RF WITH (NOLOCK) ON RF.IdRole = ACR.IdRole
+	WHERE AC.IdAppUser = @IdAppUser
 
 	SELECT @TeamName = CA.TeamName
 	FROM Cache_Agent CA WITH (NOLOCK)
@@ -55,7 +56,7 @@ Where AC.IdAppUser = @IdAppUser
 		,GoogleSyncEnabled = ISNULL(ag.GoogleSyncEnabled, 0)
 		,ExchangeSyncEnabled = ISNULL(ae.ExchangeSyncEnabled, 0)
 		,FeatureConfiguration = ISNULL(b.Configuration, '')
-		,UserFeatures = COALESCE(af.Features,@RoleFeatures,'')
+		,UserFeatures = COALESCE(af.Features, @RoleFeatures, '')
 		,TemplateHeaderLogo = COALESCE(CR.TemplateHeaderLogo, b.TemplateHeaderLogo, '')
 		,TemplateHeaderLogoDark = REPLACE(COALESCE(CR.TemplateHeaderLogo, b.TemplateHeaderLogo, ''), '/bright/', '/dark/')
 		,AuthenticationToken = a.AuthenticationToken
@@ -90,6 +91,7 @@ Where AC.IdAppUser = @IdAppUser
 		,AccountHierarchy = a.AccountHierarchy
 		,WebsiteAccountHierarchy = CWAH.AccountHierarchy
 		,ListingsQueryAccountFilterType = ISNULL(cws.ListingsQueryAccountFilterType, 3)
+		,PrivateListingsQueryAccountFilterType = ISNULL(cws.PrivateListingsQueryAccountFilterType, 3)
 		,AgentOfficeAccountWebsiteUrl = c.LocalSiteURL
 		,TeamName = ISNULL(@TeamName, '')
 	FROM UserIdentification
