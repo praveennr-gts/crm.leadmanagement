@@ -77,7 +77,24 @@ BEGIN
 
 	IF @IdAccountGroup = 526 --and 1=0
 	BEGIN
-		EXEC usp_Utility_ProcessLeadRouting_DE @IdLead = @IdLead
+		SELECT @FreezeRouting = CASE 
+				WHEN CAST(GETDATE() AS TIME) < StartTime
+					OR CAST(GETDATE() AS TIME) > EndTime
+					THEN 1
+				ELSE 0
+				END
+		FROM Configuration_FreezeLeadRouting
+		WHERE DATEPART(dw, GETDATE()) = DayWeek
+			AND IdAccountGroup = @IdAccountGroup
+			AND (
+				IdAccount = @IdAccount
+				OR IdAccount = 0
+				)
+
+		IF (@FreezeRouting = 0)
+		BEGIN
+			EXEC usp_Utility_ProcessLeadRouting_DE @IdLead = @IdLead
+		END
 	END
 	ELSE
 	BEGIN
