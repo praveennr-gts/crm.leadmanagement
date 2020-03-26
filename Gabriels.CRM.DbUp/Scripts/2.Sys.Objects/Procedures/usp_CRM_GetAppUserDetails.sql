@@ -91,7 +91,7 @@ BEGIN
 		,AccountHierarchy = a.AccountHierarchy
 		,WebsiteAccountHierarchy = CWAH.AccountHierarchy
 		,ListingsQueryAccountFilterType = ISNULL(cws.ListingsQueryAccountFilterType, 3)
-		,PrivateListingsQueryAccountFilterType = ISNULL(cws.PrivateListingsQueryAccountFilterType, 3)
+		,PrivateListingsQueryAccountFilterType = ISNULL(cws.PrivateListingsQueryAccountFilterType, 1)
 		,AgentOfficeAccountWebsiteUrl = c.LocalSiteURL
 		,TeamName = ISNULL(@TeamName, '')
 	FROM UserIdentification
