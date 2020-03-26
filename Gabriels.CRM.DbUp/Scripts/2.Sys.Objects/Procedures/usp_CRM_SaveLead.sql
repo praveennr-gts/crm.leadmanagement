@@ -1069,13 +1069,27 @@ BEGIN
 					SELECT TOP 1 1
 					FROM Configuration_LeadConversion_ContactTypes
 					WHERE IdWebsite = @IdWebsite
-						AND IdChannel = @IdChannel
+						AND (
+							IdChannel = @IdChannel
+							OR (
+								IdChannel IS NULL
+								AND ISNULL(@ContactIdAgent, '') = ''
+								AND AgentAssociation = 0
+								)
+							)
 					)
 			BEGIN
 				SELECT @IdContactType = IdContactType
 				FROM Configuration_LeadConversion_ContactTypes
 				WHERE IdWebsite = @IdWebsite
-					AND IdChannel = @IdChannel
+					AND (
+						IdChannel = @IdChannel
+						OR (
+							IdChannel IS NULL
+							AND ISNULL(@ContactIdAgent, '') = ''
+							AND AgentAssociation = 0
+							)
+						)
 
 				IF @IdContactType IS NOT NULL
 				BEGIN
