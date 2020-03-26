@@ -90,7 +90,7 @@ BEGIN
 		,ProfileImageUrl = ap.ProfileImageUrl
 		,AccountHierarchy = a.AccountHierarchy
 		,WebsiteAccountHierarchy = CWAH.AccountHierarchy
-		,ListingsQueryAccountFilterType = ISNULL(cws.ListingsQueryAccountFilterType, 3)
+		,ListingsQueryAccountFilterType = ISNULL(cws.ListingsQueryAccountFilterType, 1)
 		,PrivateListingsQueryAccountFilterType = ISNULL(cws.PrivateListingsQueryAccountFilterType, 1)
 		,AgentOfficeAccountWebsiteUrl = c.LocalSiteURL
 		,TeamName = ISNULL(@TeamName, '')
