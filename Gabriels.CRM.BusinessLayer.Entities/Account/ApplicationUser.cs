@@ -123,5 +123,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Account
 		public bool IsAgent { get { return RecordType == RecordType.Agent; } }
 
 		public ListingsQueryType ListingsQueryAccountFilterType { get; set; }
+
+		public ListingsQueryType PrivateListingsQueryAccountFilterType { get; set; }
 	}
 }
