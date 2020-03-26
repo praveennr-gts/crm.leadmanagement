@@ -58,28 +58,28 @@ namespace Gabriels.CRM.ApplicationService.Controllers.Listings
 					Success = false
 				};
 
-			if (idListing.Contains("-pocket") || searchType == (int)SearchType.PocketListings)
+			try
 			{
-				int id;
-				if (idAppUserContext <= 0 || !int.TryParse(idListing.Replace("-pocket", ""), out id))
+				if (idListing.Contains("-pocket") || searchType == (int)SearchType.PocketListings)
+				{
+					int id;
+					if (idAppUserContext <= 0 || !int.TryParse(idListing.Replace("-pocket", ""), out id))
+						return new ProcessResult
+						{
+							Message = "Invalid parameter(s).",
+							Success = false
+						};
+
+					var pocketListing = await _listingsBL.GetPocketListingByIdAsync(id, idAppUserContext);
+
 					return new ProcessResult
 					{
+						Listings = new[] { _mapper.Map<Listing>(pocketListing) },
 						Message = "Invalid parameter(s).",
 						Success = false
 					};
+				}
 
-				var pocketListing = await _listingsBL.GetPocketListingByIdAsync(id, idAppUserContext);
-
-				return new ProcessResult
-				{
-					Listings = new[] { _mapper.Map<Listing>(pocketListing) },
-					Message = "Invalid parameter(s).",
-					Success = false
-				};
-			}
-
-			try
-			{
 				var elasticSearchType = SetElasticSearchType((SearchType)searchType);
 
 				var fields = SetFields(recordAttributes);
