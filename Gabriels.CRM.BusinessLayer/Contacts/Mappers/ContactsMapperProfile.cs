@@ -91,6 +91,45 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 				.ForMember(dst => dst.IdAgent, map => map.MapFrom(src => src.IdAgent.ToLowerInvariant()));
 			CreateMap<ExternalSyncInfo, ExternalSync>();
 			CreateMap<ContactBulkSyncInfo, ContactBulkSync>();
+			var temp = 0;
+			CreateMap<Contact, SyncContact>()
+				.ForMember(dst => dst.AgentEmail, map => map.MapFrom(src => src.AgentName.ToLowerInvariant()))
+				.ForMember(dst => dst.Id, map => map.MapFrom(src => src.IdContact))
+				.ForMember(dst => dst.SyncedContactId, map => map.MapFrom(
+					src => src.ExternalSyncInfo != null &&
+							!string.IsNullOrWhiteSpace(src.ExternalSyncInfo.ReSource) &&
+							int.TryParse(src.ExternalSyncInfo.ReSource, out temp)
+						? int.Parse(src.ExternalSyncInfo.ReSource)
+						: (int?) null))
+				.ForMember(dst => dst.MobilePhone, map => map.MapFrom(src => src.Phone))
+				.ForMember(dst => dst.PrimaryPhone, map => map.MapFrom(
+					src => src.Phones != null && src.Phones.FirstOrDefault(p => p.Primary == true) != null
+						? src.Phones.FirstOrDefault(p => p.Primary == true).Phone
+						: string.Empty))
+				.ForMember(dst => dst.WorkPhone, map => map.MapFrom(
+					src => src.Phones != null && src.Phones.FirstOrDefault() != null
+						? src.Phones.FirstOrDefault().Phone
+						: string.Empty))
+				.ForMember(dst => dst.Address1, map => map.MapFrom(
+					src => src.Addresses != null && src.Addresses.FirstOrDefault() != null
+					? src.Addresses.FirstOrDefault().Address1
+					: string.Empty))
+				.ForMember(dst => dst.Address2, map => map.MapFrom(
+					src => src.Addresses != null && src.Addresses.FirstOrDefault() != null
+						? src.Addresses.FirstOrDefault().Address2
+						: string.Empty))
+				.ForMember(dst => dst.City, map => map.MapFrom(
+					src => src.Addresses != null && src.Addresses.FirstOrDefault() != null
+						? src.Addresses.FirstOrDefault().City
+						: string.Empty))
+				.ForMember(dst => dst.State, map => map.MapFrom(
+					src => src.Addresses != null && src.Addresses.FirstOrDefault() != null
+						? src.Addresses.FirstOrDefault().State
+						: string.Empty))
+				.ForMember(dst => dst.Zip, map => map.MapFrom(
+					src => src.Addresses != null && src.Addresses.FirstOrDefault() != null
+						? src.Addresses.FirstOrDefault().Zip
+						: string.Empty));
 
 			CreateMap<ContactFollowUpInfo, ContactFollowUp>();
 

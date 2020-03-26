@@ -12,6 +12,7 @@ using Gabriels.CRM.BusinessLayer.Contacts.Mappers.Metadata;
 using Gabriels.CRM.BusinessLayer.Contacts.Mappers.Metadata.Abstract;
 using Gabriels.CRM.BusinessLayer.Contacts.Processsors;
 using Gabriels.CRM.BusinessLayer.Contacts.Searchers;
+using Gabriels.CRM.BusinessLayer.Contacts.SyncApi;
 using Gabriels.CRM.BusinessLayer.Deals;
 using Gabriels.CRM.BusinessLayer.Deals.Processsors;
 using Gabriels.CRM.BusinessLayer.DXServiceProxy;
@@ -39,6 +40,7 @@ using Gabriels.CRM.BusinessLayer.Templates;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.BusinessLayer.Views;
 using Gabriels.CRM.BusinessLayer.Views.Validators;
+using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Interceptors.Setup;
 using Module = Autofac.Module;
 
@@ -83,7 +85,6 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<FilesBL>().As<IFilesBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<DealsBL>().As<IDealsBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<DealCollectionProcessor>().As<IDealCollectionProcessor>();
-			builder.RegisterType<ContactValidatorBL>().As<IContactValidatorBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<AppUserTagsSearcher>().As<IAppUserTagsSearcher>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<MatchingRentersSearcher>().As<IMatchingRentersSearcher>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<MatchingRentersByAgentSearcher>().As<IMatchingRentersByAgentSearcher>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
@@ -175,6 +176,11 @@ namespace Gabriels.CRM.BusinessLayer
 
 			builder.RegisterType<ConfluenceHelpBL>().As<IConfluenceHelpBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<TooltipHtmlNodesProvider>().As<ITooltipHtmlNodesProvider>().SingleInstance();
+
+			builder.RegisterType<AuthorizationManager>().As<IAuthorizationManager>().SingleInstance();
+			builder.RegisterType<ContactSyncApi>().As<IContactSyncApi>().SingleInstance();
+			builder.RegisterType<ContactValidatorBL>().As<IContactValidatorBL>();
+
 		}
 	}
 }

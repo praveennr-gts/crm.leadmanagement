@@ -584,7 +584,6 @@ namespace LeadManagement.ajax
 				case AddContact:
 				{
 					var contactData = ActionParameters.GetString("contact");
-					var syncWithReSource = ActionParameters.GetBool("SyncWithResource");
 					actionResult = new ProcessActionResult
 					{
 						Status = false, Message = "Error Creating Contact", Data = null
@@ -597,21 +596,26 @@ namespace LeadManagement.ajax
 
 						// can we switch here to call processAddLead if one of the contact types selected is lead?
 						// if so, can we pass lead in the parameters? 
+
 						if (contact == null)
 						{
 							actionResult.Message = "Invalid Contact";
 							return actionResult;
 						}
 
+						var syncWithReSource = contact.SyncWithResource;
 						var contactResult = await ContactsBL.CreateContactAsync(contact, syncWithReSource);
-						actionResult.Status = contactResult.IdContact > 0;
-						actionResult.Message = contactResult.IdContact > 0 ||
-												!string.IsNullOrEmpty(contactResult.Message)
-							? contactResult.Message
-							: "Error Creating Contact";
-						actionResult.Data = contactResult.IdContact > 0
-							? new {contact = await ContactsBL.GetContactByIdContactAsync(contactResult.IdContact)}
-							: null;
+
+						actionResult = new ProcessActionResult
+						{
+							Status = contactResult.IdContact > 0,
+							Message = contactResult.IdContact > 0 || !string.IsNullOrEmpty(contactResult.Message)
+								? contactResult.Message
+								: "Error Creating Contact",
+							Data = contactResult.IdContact > 0
+								? new {contact = await ContactsBL.GetContactByIdContactAsync(contactResult.IdContact)}
+								: null
+						};
 					}
 					catch (Exception ex)
 					{
@@ -625,8 +629,7 @@ namespace LeadManagement.ajax
 				case UpdateContact:
 				{
 					var contactData = ActionParameters.GetString("contact");
-					var syncWithReSource = ActionParameters.GetBool("SyncWithResource");
-						actionResult = new ProcessActionResult
+					actionResult = new ProcessActionResult
 					{
 						Status = false, Message = "Error Updating Contact", Data = null
 					};
@@ -634,9 +637,10 @@ namespace LeadManagement.ajax
 					try
 					{
 						ExceptionLogger.LogException(new CRMException($"UpdateContact JSON [{contactData}]"));
-
 						var contact = (Contact) LeadManagementHelper.Deserialize(contactData, typeof(Contact));
-						//we can switch here to call processAddLead if one of the contact types selected is lead? if so, can we pass lead in the parameters? 
+
+						// we can switch here to call processAddLead if one of the contact types selected is lead?
+						// if so, can we pass lead in the parameters? 
 
 						if (contact == null || contact.IdContact <= 0)
 						{
@@ -644,15 +648,19 @@ namespace LeadManagement.ajax
 							return actionResult;
 						}
 
+						var syncWithReSource = contact.SyncWithResource;
 						var contactResult = await ContactsBL.UpdateContactAsync(contact, syncWithReSource);
-							actionResult.Status = contactResult.IdContact > 0;
-						actionResult.Message = contactResult.IdContact > 0 ||
-												!string.IsNullOrEmpty(contactResult.Message)
-							? contactResult.Message
-							: "Error Updating Contact";
-						actionResult.Data = contactResult.IdContact > 0
-							? new {contact = await ContactsBL.GetContactByIdContactAsync(contactResult.IdContact)}
-							: null;
+
+						actionResult = new ProcessActionResult
+						{
+							Status = contactResult.IdContact > 0,
+							Message = contactResult.IdContact > 0 || !string.IsNullOrEmpty(contactResult.Message)
+								? contactResult.Message
+								: "Error Updating Contact",
+							Data = contactResult.IdContact > 0
+								? new {contact = await ContactsBL.GetContactByIdContactAsync(contactResult.IdContact)}
+								: null
+						};
 					}
 					catch (Exception ex)
 					{
@@ -667,6 +675,7 @@ namespace LeadManagement.ajax
 				case DeleteContact:
 				{
 					var syncWithReSource = ActionParameters.GetBool("SyncWithResource");
+
 					if (idContact > 0)
 					{
 						var contact = await ContactsBL.GetContactByIdContactAsync(idContact);
@@ -678,6 +687,7 @@ namespace LeadManagement.ajax
 					}
 
 					var result = await ContactsBL.DeleteContactAsync(idContact, syncWithReSource);
+
 					return new ProcessActionResult
 					{
 						Status = result,

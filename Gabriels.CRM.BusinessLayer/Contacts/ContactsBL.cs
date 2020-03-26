@@ -214,8 +214,12 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 						var syncedId = response.SyncedContactId.Value.ToString();
 						var success = await UpdateContactExternalSyncId(
 										contactResultInfo.IdContact, syncedId, 4) > 0;
-						if (success)
+						if (success && contactInfo != null)
 						{
+							if (contactInfo.ExternalSyncInfo == null)
+							{
+								contactInfo.ExternalSyncInfo = new ExternalSyncInfo();
+							}
 							contactInfo.ExternalSyncInfo.ReSource = syncedId;
 						}
 					}
@@ -347,14 +351,18 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				{
 					var syncContact = Mapper.Map<SyncContact>(contact);
 					syncContact.Id = contactResultInfo.IdContact;
-					var response = _contactSyncApi.UpdateContact(syncContact.SyncedContactId ?? -1, syncContact);
+					var response = _contactSyncApi.UpdateContact(syncContact.SyncedContactId, syncContact);
 					if (response.Successful == true && response.SyncedContactId.HasValue)
 					{
 						var syncedId = response.SyncedContactId.Value.ToString();
 						var success = await UpdateContactExternalSyncId(
 										contactResultInfo.IdContact, syncedId, 4) > 0;
-						if (success)
+						if (success && contactInfo != null)
 						{
+							if (contactInfo.ExternalSyncInfo == null)
+							{
+								contactInfo.ExternalSyncInfo = new ExternalSyncInfo();
+							}
 							contactInfo.ExternalSyncInfo.ReSource = syncedId;
 						}
 					}
@@ -432,8 +440,10 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				try
 				{
 					var contact = await GetContactByIdContactAsync(idContact);
-					var tempSyncId = 0;
-					if (!string.IsNullOrEmpty(contact.ExternalSyncInfo.ReSource) && int.TryParse(contact.ExternalSyncInfo.ReSource, out tempSyncId))
+					int tempSyncId;
+					if (!string.IsNullOrEmpty(contact.ExternalSyncInfo.ReSource) &&
+						int.TryParse(contact.ExternalSyncInfo.ReSource, out tempSyncId) &&
+						tempSyncId > 0)
 					{
 						_contactSyncApi.DeleteContact(tempSyncId, contact.AgentName);
 					}
@@ -441,7 +451,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				catch (Exception ex)
 				{
 					ExceptionLogger.LogException(
-						new CRMException($"reSource Integration - Contacts Sync - Delete Contact - IdContact {idContact}", ex));
+						new CRMException(
+							$"reSource Integration - Contacts Sync - Delete Contact - IdContact {idContact}", ex));
 				}
 			}
 
@@ -636,55 +647,46 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				contact.LastActive = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(
 						contact.LastActive, user.UTCOffsetMinutes), DateFormat) ?? string.Empty;
 
-				if (contact.FamilyMembers != null)
+				contact.FamilyMembers?.ForEach(familyMember =>
 				{
-					contact.FamilyMembers.ForEach(familyMember =>
-						{
-							familyMember.Birthday = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(
-									familyMember.Birthday, user.UTCOffsetMinutes), DateFormat) ?? string.Empty;
-						});
-				}
+					familyMember.Birthday = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(
+												familyMember.Birthday, user.UTCOffsetMinutes), DateFormat) ?? string.Empty;
+				});
 
-				if (contact.ContactInquiries != null)
+				contact.ContactInquiries?.ForEach(contactInquiry =>
 				{
-					contact.ContactInquiries.ForEach(contactInquiry =>
+					contactInquiry.DateCreated = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(
+													contactInquiry.DateCreated, user.UTCOffsetMinutes), DateFormat) ?? string.Empty;
+					if (contactInquiry.RecordType == RecordType.Listing && string.IsNullOrEmpty(contactInquiry.SEOUrl))
 					{
-						contactInquiry.DateCreated = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(
-								contactInquiry.DateCreated, user.UTCOffsetMinutes), DateFormat) ?? string.Empty;
-						if (contactInquiry.RecordType == RecordType.Listing && string.IsNullOrEmpty(contactInquiry.SEOUrl))
-						{
-							var parts = contactInquiry.IdRecord.Split('-');
-							contactInquiry.SEOUrl = parts.Length > 3
-								? string.Format("http://{0}/id/{1}-{2}", user.Website.WebsiteUrl, parts[2], parts[3])
-								: string.Format("http://{0}/id/{1}", user.Website.WebsiteUrl, contactInquiry.IdRecord);
-						}
-					});
-				}
+						var parts = contactInquiry.IdRecord.Split('-');
+						contactInquiry.SEOUrl = parts.Length > 3
+							? string.Format("http://{0}/id/{1}-{2}", user.Website.WebsiteUrl, parts[2], parts[3])
+							: string.Format("http://{0}/id/{1}", user.Website.WebsiteUrl, contactInquiry.IdRecord);
+					}
+				});
 
-				if (contact.SavedSearches != null)
+				contact.SavedSearches?.ForEach(search =>
 				{
-					contact.SavedSearches.ForEach(search =>
+					search.DateCreated = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(
+											search.DateCreated, user.UTCOffsetMinutes), DateFormat) ?? string.Empty;
+					if (!string.IsNullOrEmpty(search.SearchLocation))
 					{
-						search.DateCreated = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(
-								search.DateCreated, user.UTCOffsetMinutes), DateFormat) ?? string.Empty;
-						if (!string.IsNullOrEmpty(search.SearchLocation))
-						{
-							var locations = Convert.ToString(search.SearchLocation).Split(';');
-							var locationParts = locations.Select(loc =>
-									loc.Contains(":") ? loc.Split(':')[0].Replace("^", ", ") : loc.Replace("^", ", "))
-								.ToList();
-							search.SearchLocation = string.Join(";", locationParts.ToArray());
-						}
-						else
-						{
-							search.SearchLocation = string.Empty;
-						}
+						var locations = Convert.ToString(search.SearchLocation).Split(';');
+						var locationParts = locations.Select(loc =>
+								loc.Contains(":") ? loc.Split(':')[0].Replace("^", ", ") : loc.Replace("^", ", "))
+							.ToList();
+						search.SearchLocation = string.Join(";", locationParts.ToArray());
+					}
+					else
+					{
+						search.SearchLocation = string.Empty;
+					}
 
-						search.DisplayTitle = (string.IsNullOrEmpty(search.SearchLocation)
-							? search.DisplayTitle
-							: string.Format("{0} - {1}", search.DisplayTitle, search.SearchLocation));
-					});
-				}
+					search.DisplayTitle = (string.IsNullOrEmpty(search.SearchLocation)
+						? search.DisplayTitle
+						: $"{search.DisplayTitle} - {search.SearchLocation}");
+				});
 
 				if (contact.SavedListings != null)
 				{
@@ -713,39 +715,30 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 					});
 				}
 
-				if (contact.CalendarEvents != null)
+				contact.CalendarEvents?.ForEach(calendarEvent =>
 				{
-					contact.CalendarEvents.ForEach(calendarEvent =>
-					{
-						calendarEvent.DateCreated = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(
-							calendarEvent.DateCreated, user.UTCOffsetMinutes), DateFormat) ?? string.Empty;
-						calendarEvent.StartDate = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(
-							calendarEvent.StartDate, user.UTCOffsetMinutes), DateFormat) ?? string.Empty;
-						calendarEvent.EndDate = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(
-							calendarEvent.EndDate, user.UTCOffsetMinutes), DateFormat) ?? string.Empty;
-					});
-				}
+					calendarEvent.DateCreated = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(
+												calendarEvent.DateCreated, user.UTCOffsetMinutes), DateFormat) ?? string.Empty;
+					calendarEvent.StartDate = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(
+												calendarEvent.StartDate, user.UTCOffsetMinutes), DateFormat) ?? string.Empty;
+					calendarEvent.EndDate = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(
+												calendarEvent.EndDate, user.UTCOffsetMinutes), DateFormat) ?? string.Empty;
+				});
 
-				if (contact.DripMarketingCampaigns != null)
+				contact.DripMarketingCampaigns?.ForEach(dripCampaign =>
 				{
-					contact.DripMarketingCampaigns.ForEach(dripCampaign =>
-					{
-						dripCampaign.DateCreated = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(
-							dripCampaign.DateCreated, user.UTCOffsetMinutes), DateFormat) ?? string.Empty;
-					});
-				}
+					dripCampaign.DateCreated = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(
+												dripCampaign.DateCreated, user.UTCOffsetMinutes), DateFormat) ?? string.Empty;
+				});
 
-				if (contact.ListingSearchCampaigns != null)
+				contact.ListingSearchCampaigns?.ForEach(listingSearchCampaign =>
 				{
-					contact.ListingSearchCampaigns.ForEach(listingSearchCampaign =>
-					{
-						listingSearchCampaign.DateCreated = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(
-							listingSearchCampaign.DateCreated, user.UTCOffsetMinutes), DateFormat) ?? string.Empty;
-						listingSearchCampaign.DateUnsubscribed = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(
-							listingSearchCampaign.DateUnsubscribed, user.UTCOffsetMinutes), DateFormat) ?? string.Empty;
-						listingSearchCampaign.SerializedFilters = _listingSearchFilters.ToJson(listingSearchCampaign.SerializedFilters);
-					});
-				}
+					listingSearchCampaign.DateCreated = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(
+												listingSearchCampaign.DateCreated, user.UTCOffsetMinutes), DateFormat) ?? string.Empty;
+					listingSearchCampaign.DateUnsubscribed = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(
+												listingSearchCampaign.DateUnsubscribed, user.UTCOffsetMinutes), DateFormat) ?? string.Empty;
+					listingSearchCampaign.SerializedFilters = _listingSearchFilters.ToJson(listingSearchCampaign.SerializedFilters);
+				});
 
 				if (contact.LaunchStatuses != null)
 				{
@@ -771,14 +764,11 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 					});
 				}
 
-				if (contact.UploadedProtectedFiles != null)
+				contact.UploadedProtectedFiles?.ForEach(uploadedProtectedFile =>
 				{
-					contact.UploadedProtectedFiles.ForEach(uploadedProtectedFile =>
-					{
-						uploadedProtectedFile.DateCreated = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(
-								uploadedProtectedFile.DateCreated, user.UTCOffsetMinutes), DateTimeFormat) ?? string.Empty;
-					});
-				}
+					uploadedProtectedFile.DateCreated = _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(
+									uploadedProtectedFile.DateCreated, user.UTCOffsetMinutes), DateTimeFormat) ?? string.Empty;
+				});
 			}
 
 			return contact;

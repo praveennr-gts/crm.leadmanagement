@@ -87,5 +87,6 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Contacts
 		public IEnumerable<SecondaryOwner> SecondaryOwners { get; set; }
 		public ExternalSync ExternalSyncInfo { get; set; }
 		public bool IsCompanyLead { get; set; }
+		public bool SyncWithResource { get; set; } = false;
 	}
 }

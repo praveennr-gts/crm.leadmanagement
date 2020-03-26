@@ -28,7 +28,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Contacts.SyncApi
         /// <value>Id</value>
         [DataMember(Name = "id", EmitDefaultValue = true)]
         [JsonProperty(PropertyName = "id")]
-        public int? Id { get; set; }
+        public int Id { get; set; }
 
         /// <summary>
         /// SyncedContactId
@@ -36,7 +36,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Contacts.SyncApi
         /// <value>Id</value>
         [DataMember(Name = "syncedContactId", EmitDefaultValue = false)]
         [JsonProperty(PropertyName = "syncedContactId")]
-        public int? SyncedContactId { get; set; }
+        public int SyncedContactId { get; set; }
 
         /// <summary>
         /// First Name
@@ -61,8 +61,6 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Contacts.SyncApi
         [DataMember(Name = "title", EmitDefaultValue = false)]
         [JsonProperty(PropertyName = "title")]
         public string Title { get; set; }
-
-        //TODO: see if we can sync this from ContactPhone
 
         /// <summary>
         /// Contact's primary phone
@@ -95,8 +93,6 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Contacts.SyncApi
         [DataMember(Name = "email", EmitDefaultValue = false)]
         [JsonProperty(PropertyName = "email")]
         public string Email { get; set; }
-
-        //TODO: see if we can sync with first ContactAddress
 
         /// <summary>
         /// Contact's address
@@ -138,8 +134,6 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Contacts.SyncApi
         [JsonProperty(PropertyName = "zip")]
         public string Zip { get; set; }
 
-        //TODO: see if we can sync with first ContactNote
-
         /// <summary>
         /// Notes about this contact
         /// </summary>
@@ -148,6 +142,11 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Contacts.SyncApi
         [JsonProperty(PropertyName = "notes")]
         public string Notes { get; set; }
 
+        /// <summary>
+        /// Constructor with no parameters used for Mapper
+        /// </summary>
+        public SyncContact()
+        {}
 
         /// <summary>
         /// Initializes a new instance of the <see cref="SyncContact" /> class.
@@ -168,12 +167,12 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Contacts.SyncApi
         /// <param name="state">state.</param>
         /// <param name="zip">zip.</param>
         /// <param name="notes">notes.</param>
-        public SyncContact(int? id, int? syncedContactId, string firstName, string lastName, string title,
+        public SyncContact(int id, int syncedContactId, string firstName, string lastName, string title,
             string primaryPhone, string mobilePhone, string workPhone, string email, string agentEmail, string address1,
             string address2, string city, string state, string zip, string notes)
         {
-            // to ensure "id" is required (not null)
-            if (id != null)
+            // to ensure "id" is required
+            if (id > 0)
             {
                 Id = id;
             }
@@ -273,8 +272,8 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Contacts.SyncApi
         public bool Equals(SyncContact input)
         {
             return input != null &&
-                   (Id == input.Id || Id != null && Id.Equals(input.Id)) &&
-                   (SyncedContactId == input.SyncedContactId || SyncedContactId != null && SyncedContactId.Equals(input.SyncedContactId)) && 
+                   (Id == input.Id || Id > 0 && Id.Equals(input.Id)) &&
+                   (SyncedContactId == input.SyncedContactId || SyncedContactId > 0 && SyncedContactId.Equals(input.SyncedContactId)) && 
                    (FirstName == input.FirstName || FirstName != null && FirstName.Equals(input.FirstName)) &&
                    (LastName == input.LastName || LastName != null && LastName.Equals(input.LastName)) &&
                    (Title == input.Title || Title != null && Title.Equals(input.Title)) &&
@@ -300,10 +299,8 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Contacts.SyncApi
             unchecked // Overflow is fine, just wrap
             {
                 var hashCode = 41;
-                if (Id != null)
-                    hashCode = hashCode * 59 + Id.GetHashCode();
-                if (SyncedContactId != null)
-                    hashCode = hashCode * 59 + SyncedContactId.GetHashCode();
+                hashCode = hashCode * 59 + Id.GetHashCode();
+                hashCode = hashCode * 59 + SyncedContactId.GetHashCode();
                 if (FirstName != null)
                     hashCode = hashCode * 59 + FirstName.GetHashCode();
                 if (LastName != null)

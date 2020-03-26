@@ -8,14 +8,14 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
     /// <summary>
     /// Represents a collection of functions to interact with the API endpoints
     /// </summary>
-    public class ContactApi : IContactSyncApi
+    public class ContactSyncApi : IContactSyncApi
     {
         /// <summary>
-        /// Initializes a new instance of the <see cref="ContactApi"/> class.
+        /// Initializes a new instance of the <see cref="ContactSyncApi"/> class.
         /// </summary>
         /// <param name="apiClient"> an instance of ApiClient (optional)</param>
         /// <returns></returns>
-        public ContactApi(ApiClient apiClient = null)
+        public ContactSyncApi(ApiClient apiClient = null)
         {
             if (apiClient == null) // use the default one in Configuration
                 this.ApiClient = Configuration.DefaultApiClient;
@@ -24,10 +24,10 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
         }
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="ContactApi"/> class.
+        /// Initializes a new instance of the <see cref="ContactSyncApi"/> class.
         /// </summary>
         /// <returns></returns>
-        public ContactApi(string basePath)
+        public ContactSyncApi(string basePath)
         {
             this.ApiClient = new ApiClient(basePath);
         }
@@ -65,6 +65,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
         /// <returns>ApiResponse</returns>            
         public CustomerOperationResponse CreateContact(SyncContact body)
         {
+            //TODO: delete after testing:
+            body.AgentEmail = "abigail.treut@elliman.com";
+
             // verify the required parameter 'body' is set
             if (body == null)
             {
@@ -73,7 +76,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
 
             var agentEmail = body.AgentEmail;
             // verify the required parameter 'agentEmail' is set
-            if (!string.IsNullOrWhiteSpace(agentEmail))
+            if (string.IsNullOrWhiteSpace(agentEmail))
             {
                 throw new ApiException(400,
                     "Missing required parameter 'Agent Email' when calling UpdateContactsWithList");
@@ -119,6 +122,11 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
         /// <returns><list type="CustomerOperationResponse" /></returns>            
         public List<CustomerOperationResponse> CreateContactsWithList(List<SyncContact> body)
         {
+            //TODO: delete after testing:
+            foreach (var syncContact in body)
+            {
+                syncContact.AgentEmail = "abigail.treut@elliman.com";
+            }
 
             // verify the required parameter 'body' is set
             if (body == null)
@@ -128,7 +136,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
 
             var agentEmail = body.FirstOrDefault(i => !string.IsNullOrWhiteSpace(i.AgentEmail))?.AgentEmail;
             // verify the required parameter 'agentEmail' is set
-            if (!string.IsNullOrWhiteSpace(agentEmail))
+            if (string.IsNullOrWhiteSpace(agentEmail))
             {
                 throw new ApiException(400,
                     "Missing required parameter 'Agent Email' when calling UpdateContactsWithList");
@@ -175,6 +183,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
         /// <returns>ApiResponse</returns>            
         public void DeleteContact(int syncedContactId, string agentEmail)
         {
+            //TODO: delete after testing:
+            agentEmail = "abigail.treut@elliman.com";
 
             // verify the required parameter 'syncedContactId' is set
             if (syncedContactId <= 0)
@@ -183,7 +193,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
             }
 
             // verify the required parameter 'agentEmail' is set
-            if (!string.IsNullOrWhiteSpace(agentEmail))
+            if (string.IsNullOrWhiteSpace(agentEmail))
             {
                 throw new ApiException(400,
                     "Missing required parameter 'Agent Email' when calling UpdateContactsWithList");
@@ -229,11 +239,14 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
         /// <returns>ApiResponseSuccess</returns>            
         public CustomerOperationResponse UpdateContact(int syncedContactId, SyncContact body)
         {
+            //TODO: delete after testing:
+            body.AgentEmail = "abigail.treut@elliman.com";
 
             // verify the required parameter 'syncedContactId' is set
             if (syncedContactId <= 0)
             {
-                throw new ApiException(400, "Missing required parameter 'syncedContactId' when calling UpdateContact");
+                //throw new ApiException(400, "Missing required parameter 'syncedContactId' when calling UpdateContact");
+                return CreateContact(body);
             }
 
             // verify the required parameter 'body' is set
@@ -244,7 +257,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
 
             var agentEmail = body.AgentEmail;
             // verify the required parameter 'agentEmail' is set
-            if (!string.IsNullOrWhiteSpace(agentEmail))
+            if (string.IsNullOrWhiteSpace(agentEmail))
             {
                 throw new ApiException(400,
                     "Missing required parameter 'Agent Email' when calling UpdateContactsWithList");
@@ -294,6 +307,12 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
             List<SyncContact> body)
         {
 
+            //TODO: delete after testing:
+            foreach (var syncContact in body)
+            {
+                syncContact.AgentEmail = "abigail.treut@elliman.com";
+            }
+
             // verify the required parameter 'syncedContactIds' is set
             if (syncedContactIds == null)
             {
@@ -309,7 +328,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
 
             var agentEmail = body.FirstOrDefault(i => !string.IsNullOrWhiteSpace(i.AgentEmail))?.AgentEmail;
             // verify the required parameter 'agentEmail' is set
-            if (!string.IsNullOrWhiteSpace(agentEmail))
+            if (string.IsNullOrWhiteSpace(agentEmail))
             {
                 throw new ApiException(400,
                     "Missing required parameter 'Agent Email' when calling UpdateContactsWithList");
