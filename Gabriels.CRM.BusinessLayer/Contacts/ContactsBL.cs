@@ -10,7 +10,7 @@ using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts.SyncApi;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Entities.Listings;
-using Gabriels.CRM.BusinessLayer.ListingSearchFilters;
+using Gabriels.CRM.BusinessLayer.ListingSearch;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Logging;

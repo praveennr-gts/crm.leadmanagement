@@ -102,7 +102,7 @@ BEGIN
 		SELECT IdContact
 			,Country
 			,ROW_NUMBER() OVER (
-				PARTITION BY IdContactAddress ORDER BY IdContactAddress
+				PARTITION BY IdContact ORDER BY IdContactAddress
 				) AS RowNo
 		FROM dbo.ContactAddresses WITH (NOLOCK)
 		) ca ON a.IdContact = ca.IdContact

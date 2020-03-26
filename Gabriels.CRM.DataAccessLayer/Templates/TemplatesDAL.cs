@@ -163,5 +163,13 @@ namespace Gabriels.CRM.DataAccessLayer.Templates
 			return await QueryFirstOrDefaultAsync<EmailTemplateInfo>("usp_CRM_GetEmailTemplateById", new { IdEmailTemplate = idEmailTemplate, AuthenticationToken = authenticationToken });
 
 		}
+
+		public async Task<IEnumerable<string>> GetEmailSubjectInvalidTermsAsync(int idAppUserContext)
+		{
+			return await QueryAsync<string>("usp_GetEmailSubjectInvalidTerms", new
+			{
+				IdAppUserContext = idAppUserContext
+			});
+		}
 	}
 }

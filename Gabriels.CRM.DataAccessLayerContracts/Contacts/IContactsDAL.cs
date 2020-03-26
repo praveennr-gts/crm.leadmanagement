@@ -192,5 +192,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 
 		Task<IEnumerable<ActivityTypeInfo>> GetActivityTypesAsync(int idAccountGroup, int idAccount, string idAgent,
 			bool isCustomer, bool isCompanyLead, string idTeam);
+			
+		Task<IEnumerable<int>> GetContactsByIdCampaign(int idCampaign, int idAppUserContext);
 	}
 }
