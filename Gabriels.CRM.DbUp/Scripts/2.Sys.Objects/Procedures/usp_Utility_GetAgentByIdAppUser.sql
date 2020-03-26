@@ -51,7 +51,6 @@ BEGIN
 		,@ListingsQueryAccountFilterType INT
 		,@AgentOfficeAccountWebsiteUrl NVARCHAR(300)
 		,@AccountHierarchy NVARCHAR(500)
-		,@PrivateListingsQueryAccountFilterType INT
 
 	------------------------------------------------------------------------------------------------
 	-- Get User
@@ -148,7 +147,6 @@ BEGIN
 		,@AccountPrimaryContactPhone = ISNULL(ISNULL(a.PrimaryContactPhone1, a.PrimaryContactPhone2), '')
 		,@AccountLogo = COALESCE(b.BrokerPhoto, a.AccountLogo, '')
 		,@ListingsQueryAccountFilterType = ISNULL(cws.ListingsQueryAccountFilterType, 3)
-		,@PrivateListingsQueryAccountFilterType = ISNULL(cws.PrivateListingsQueryAccountFilterType, 1)
 		,@AgentOfficeAccountWebsiteUrl = a.LocalSiteURL
 	FROM dbo.Cache_ParentAccounts a WITH (NOLOCK)
 	LEFT JOIN dbo.Configuration_Feature b WITH (NOLOCK) ON a.IdAccountGroup = b.IdAccountGroup
@@ -421,9 +419,8 @@ BEGIN
 					ELSE ''
 					END
 				,ListingsQueryAccountFilterType = @ListingsQueryAccountFilterType
-				,PrivateListingsQueryAccountFilterType = @PrivateListingsQueryAccountFilterType
 				,AgentOfficeAccountWebsiteUrl = d.LocalSiteURL
-				,TeamName = ISNULL(a.TeamName, '')
+				,TeamName = ISNULL(a.TeamName,'')
 			FROM dbo.Cache_Agent a WITH (NOLOCK)
 			LEFT JOIN AppUser b WITH (NOLOCK) ON a.IdAccount = b.IdAccount
 				AND a.IdAccountGroup = b.IdAccountGroup
@@ -498,7 +495,6 @@ BEGIN
 				,BrokerEmail = @AccountPrimaryContactEmail
 				,BrokerOfficeName = @WebsiteURL
 				,ListingsQueryAccountFilterType = @ListingsQueryAccountFilterType
-				,PrivateListingsQueryAccountFilterType = @PrivateListingsQueryAccountFilterType
 				,AgentOfficeAccountWebsiteUrl = @AgentOfficeAccountWebsiteUrl
 				,TeamName = ''
 		END
