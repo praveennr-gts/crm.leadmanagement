@@ -23,8 +23,7 @@ BEGIN
 			,@AssignmentType VARCHAR(100) = NULL
 			,@SecondaryOwnerTVP SecondaryOwnerTVP
 			,@IdAgentAccount INT
-			,@IdAgentAppUser INT
-			,@IsDefault BIT = 1
+			,@IdAgentAppUser INT			
 			,@DateAdded DATETIME = GETDATE()
 		DECLARE @Contacts_Changed TABLE (
 			IdContact INT
