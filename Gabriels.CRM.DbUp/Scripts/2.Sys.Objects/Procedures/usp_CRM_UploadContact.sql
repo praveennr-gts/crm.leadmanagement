@@ -23,8 +23,7 @@ BEGIN
 			,@AssignmentType VARCHAR(100) = NULL
 			,@SecondaryOwnerTVP SecondaryOwnerTVP
 			,@IdAgentAccount INT
-			,@IdAgentAppUser INT
-			,@IsDefault BIT = 1
+			,@IdAgentAppUser INT			
 			,@DateAdded DATETIME = GETDATE()
 		DECLARE @Contacts_Changed TABLE (
 			IdContact INT
@@ -860,13 +859,6 @@ BEGIN
 			OR ISNULL(Zip, '') <> ''
 			OR ISNULL(Country, '') <> ''
 
-		IF EXISTS (
-				SELECT TOP 1 1
-				FROM Configuration_Website_ContactTypes
-				WHERE IdWebsite = @IdWebsite
-				)
-			SET @IsDefault = 0
-
 		INSERT INTO ContactTypes (
 			IdContact
 			,IdContactType
@@ -876,11 +868,11 @@ BEGIN
 		FROM #Contacts C
 		CROSS APPLY dbo.Split(IdContactType, '^') F
 		INNER JOIN Configuration_Website_ContactTypes CW WITH (NOLOCK) ON CW.IdContactType = F.[Value]
-			AND CW.IDWebsite = CASE 
-				WHEN @IsDefault = 0
-					THEN @IdWebsite
-				ELSE 0
-				END
+			AND (
+				CW.IDWebsite = @IdWebsite
+				OR CW.IDWebsite = 0
+				)
+			AND CW.[Enabled] = 1
 		WHERE ISNUMERIC(F.[Value]) = 1
 
 		INSERT INTO dbo.[Lead] (
@@ -904,12 +896,16 @@ BEGIN
 			IdContact
 			,IdContactType
 			)
-		SELECT C.IdContact
+		SELECT DISTINCT C.IdContact
 			,CCT.IdContactType
 		FROM Contact_ContactTypes CCT WITH (NOLOCK)
 		INNER JOIN #Contacts C ON CCT.[NAME] = 'Residential Buyer'
 		LEFT JOIN ContactTypes CT WITH (NOLOCK) ON C.IdContact = CT.IdContact
-		INNER JOIN Configuration_Website_ContactTypes CWC WITH (NOLOCK) ON CWC.IdWebsite = @IdWebsite
+		INNER JOIN Configuration_Website_ContactTypes CWC WITH (NOLOCK) ON (
+				CWC.IdWebsite = @IdWebsite
+				OR CWC.IdWebsite = 0
+				)
+			AND CWC.[Enabled] = 1
 			AND CCT.IdContactType = CWC.IdContactType
 		WHERE CT.IdContact IS NULL
 			AND C.AutoConvertToLead = 1
