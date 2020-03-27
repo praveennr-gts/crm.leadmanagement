@@ -14,13 +14,13 @@ BEGIN
 CREATE TABLE Configuration_SyncProviderType(SyncProviderType INT PRIMARY KEY,ProviderName VARCHAR(100))
 
 Insert INTO Configuration_SyncProviderType(SyncProviderType,ProviderName)
-Select 1,'Exchange Sync'
+Select 1,'ExchangeOffice365'
 UNION
-Select 2,'Goolge Sync'
+Select 2,'Google'
 UNION
-Select 3,'Exchange Server Sync'
+Select 3,'ExchangeServer'
 UNION
-Select 4,'ReSource Sync'
+Select 4,'ReSource'
 
 
 ALTER TABLE Contact_ExternalSync ADD CONSTRAINT FK_Contact_ExternalSync FOREIGN KEY (SyncProviderType) REFERENCES Configuration_SyncProviderType (SyncProviderType)
