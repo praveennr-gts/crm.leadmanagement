@@ -570,15 +570,23 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 			return null;
 		}
 
-		public QueryContainer GetSyncWithResourceFilter(bool? syncWithResource)
-		{
-			return syncWithResource.HasValue
+		public QueryContainer GetSyncWithResourceFilter(bool? syncWithResource) =>
+			syncWithResource.HasValue
 				? syncWithResource.Value
-					? new QueryContainerDescriptor<ContactESInfo>().Bool(b => b.MustNot(query => query.Terms(
-						term => term.Field(field => field.ExternalSyncInfo.ReSource).Terms(string.Empty))))
-					: new QueryContainerDescriptor<ContactESInfo>().Terms(
-						term => term.Field(field => field.ExternalSyncInfo.ReSource).Terms(string.Empty))
+					? new QueryContainerDescriptor<ContactESInfo>().Bool(bool1 => bool1.Must(cond1 =>
+						cond1.Exists(exists => exists.Field(field => field.ExternalSyncInfo)))) &&
+					new QueryContainerDescriptor<ContactESInfo>().Bool(bool2 => bool2.Must(cond2 =>
+						cond2.Exists(exists => exists.Field(field => field.ExternalSyncInfo.ReSource)))) &&
+					new QueryContainerDescriptor<ContactESInfo>().Bool(bool3 => bool3.MustNot(cond3 =>
+						cond3.Term(term => term.Verbatim().Field(field => field.ExternalSyncInfo.ReSource)
+							.Value(string.Empty))))
+					: new QueryContainerDescriptor<ContactESInfo>().Bool(bool1 => bool1.MustNot(cond1 =>
+						cond1.Exists(exists => exists.Field(field => field.ExternalSyncInfo)))) ||
+					new QueryContainerDescriptor<ContactESInfo>().Bool(bool2 => bool2.MustNot(cond2 =>
+						cond2.Exists(exists => exists.Field(field => field.ExternalSyncInfo.ReSource)))) ||
+					new QueryContainerDescriptor<ContactESInfo>().Bool(bool3 => bool3.Must(cond3 =>
+						cond3.Term(term => term.Verbatim().Field(field => field.ExternalSyncInfo.ReSource)
+							.Value(string.Empty))))
 				: null;
-		}
 	}
 }

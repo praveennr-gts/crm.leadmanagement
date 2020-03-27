@@ -359,11 +359,11 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 										contactResultInfo.IdContact, syncedId, 4) > 0;
 						if (success && contactInfo != null)
 						{
-							if (contactInfo.ExternalSyncInfo == null)
+							if (contact.ExternalSyncInfo == null)
 							{
-								contactInfo.ExternalSyncInfo = new ExternalSyncInfo();
+								contact.ExternalSyncInfo = new ExternalSync();
 							}
-							contactInfo.ExternalSyncInfo.ReSource = syncedId;
+							contact.ExternalSyncInfo.ReSource = syncedId;
 						}
 					}
 					else
