@@ -326,10 +326,9 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 			if (filterType == ListingFilterType.AgentListings || filterType == ListingFilterType.AgentSoldListings)
 			{
-				if (currentUser.IsAgent)
+				listingsQueryAccountFilterType = currentUser.PrivateListingsQueryAccountFilterType;
+				if (currentUser.IsAgent && string.IsNullOrEmpty(idAgents))
 				{
-					listingsQueryAccountFilterType = ListingsQueryType.UseAccountHierarchy;
-					if (string.IsNullOrEmpty(idAgents))
 						idAgents = filters.ContainsKey("idagentsfromteam") && filters["idagentsfromteam"] != null
 							? filters["idagentsfromteam"].ToString()
 							: currentUser.IdAgent;
