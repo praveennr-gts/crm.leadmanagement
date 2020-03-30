@@ -502,7 +502,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 
             //if at least one item fails to create return false - this will prevent code from saving last time processed 
             bool status = true;
-			Parallel.ForEach(NewCrmEvents, crmEvent =>
+			foreach (var crmEvent in NewCrmEvents)
 			{
 				try
 				{
@@ -535,7 +535,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 					ExceptionLogger.LogException(new EWSException("EwsUtility.CreateCalendarAppointment error ", ex));
 				}
 
-			});
+			}
 
             return status;
         }
@@ -578,7 +578,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
         public static bool UpdateCalendarAppointments(List<CalendarEvent> CrmEvents, ExchangeService Service, AppUser AppUser)
         {
             bool status = true;
-			Parallel.ForEach(CrmEvents, crmEvent =>
+			foreach(var crmEvent in CrmEvents)
 			{
 				try
 				{
@@ -600,13 +600,13 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 					status = false;
 					ExceptionLogger.LogException(new EWSException(String.Format("Integration EWStility.UpdateCalendarAppointment  Error - IdCalendarEvent [ {0} ]", crmEvent.IdCalendarEvent), ex));
 				}
-			});
+			}
 
             return status;
         }
         public static void DeleteCalendarAppointments(List<CalendarEvent> DeletedCrmEvents, ExchangeService Service, AppUser AppUser)
         {
-			Parallel.ForEach(DeletedCrmEvents, crmEvent =>
+			foreach(var crmEvent in DeletedCrmEvents)
 			{
 				try
 				{
@@ -619,7 +619,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 				{
 					ExceptionLogger.LogException(new EWSException("EwsUtility.DeleteCalendarAppointments error ", ex));
 				}
-			});
+			}
         }
         #endregion
         #region Contact Related
@@ -804,7 +804,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
             Folder folder = Folder.Bind(Service, folderId, propSet);
 
             bool status = true;
-			Parallel.ForEach(NewCrmContacts, crmContact =>
+			foreach(var crmContact in NewCrmContacts)
 			{
 				try
 				{
@@ -860,7 +860,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 					status = false;
 					ExceptionLogger.LogException(new EWSException("EwsUtility.CreateContact error ", ex));
 				}
-			});
+			}
 
             return status;
         }
@@ -868,7 +868,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
         public static bool UpdateContacts(List<CrmContact> CRMContacts, ExchangeService Service, AppUser AppUser)
         {
             bool status = true;
-			Parallel.ForEach(CRMContacts, crmContact =>
+			foreach (var crmContact in CRMContacts)
 			{
 				try
 				{
@@ -934,12 +934,13 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 					status = false;
 					ExceptionLogger.LogException(new EWSException(String.Format("Integration EWStility.UpdateContact  Error - idcontact [{0}]", crmContact.IdContact), ex));
 				}
-			});
+			}
+
             return status;
         }
         public static void DeleteContacts(List<CrmContact> ToBeDeleted, ExchangeService Service)
         {
-			Parallel.ForEach(ToBeDeleted, contact =>
+			foreach (var contact in ToBeDeleted)
 			{
 				try
 				{
@@ -951,7 +952,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 				{
 					ExceptionLogger.LogException(new EWSException(String.Format("EwsUtility.DeleteContact [{0}] error ", contact.ExternalSyncId), ex));
 				}
-			});
+			}
         }
         #endregion
 

@@ -21,7 +21,7 @@ BEGIN
 	UPDATE ListingAlerts
 	SET Active = 0
 	WHERE IdCampaign IN (
-			- SELECT IdCampaign
+			SELECT IdCampaign
 			FROM #DeActivateCampaigns
 			)
 

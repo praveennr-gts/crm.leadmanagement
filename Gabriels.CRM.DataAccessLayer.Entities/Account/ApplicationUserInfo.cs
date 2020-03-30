@@ -99,5 +99,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Account
 		public IEnumerable<ContextInfo> Contexts { get; set; }
 
 		public int ListingsQueryAccountFilterType { get; set; }
+
+		public int PrivateListingsQueryAccountFilterType { get; set; }
 	}
 }
