@@ -306,6 +306,10 @@ namespace LeadManagement.ajax
 					var message = string.Empty;
 					try
 					{
+						if (!idContacts.Any())
+						{
+							throw new CRMException("No contacts selected for Bulk Sync with reSource!");
+						}
 						status = await ContactSyncBulkHandlerBL.BulkSyncWithResource(idContacts);
 					}
 					catch (Exception ex)

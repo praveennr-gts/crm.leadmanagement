@@ -574,20 +574,14 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 		{
 			if (syncWithResource.HasValue)
 			{
-				if (syncWithResource.Value)
-				{
-					return new QueryContainerDescriptor<ContactESInfo>().Bool(bool3 => bool3.MustNot(cond3 =>
-								cond3.Term(term => term.Verbatim().Field(field => field.ExternalSyncInfo.ReSource)
-									.Value(string.Empty))));
-				}
-				else
-				{
-					return new QueryContainerDescriptor<ContactESInfo>().Bool(bool2 => bool2.MustNot(cond2 =>
-								cond2.Exists(exists => exists.Field(field => field.ExternalSyncInfo.ReSource)))) ||
-							new QueryContainerDescriptor<ContactESInfo>().Bool(bool3 => bool3.Must(cond3 =>
-								cond3.Term(term => term.Verbatim().Field(field => field.ExternalSyncInfo.ReSource)
-									.Value(string.Empty))));
-				}
+				var qcd = new QueryContainerDescriptor<ContactESInfo>().Nested(n =>
+							n.Path(p => p.ExternalSyncInfo).Query(q =>
+								q.Bool(b => b.Must(m => m.Exists(e => e.Field(f => f.ExternalSyncInfo.ReSource)))))) &&
+						new QueryContainerDescriptor<ContactESInfo>().Nested(n =>
+							n.Path(p => p.ExternalSyncInfo).Query(q =>
+								q.Bool(b => b.MustNot(m => m.Term(term =>
+									term.Field(field => field.ExternalSyncInfo.ReSource).Value(string.Empty))))));
+				return syncWithResource.Value ? qcd : !qcd;
 			}
 			else
 			{
