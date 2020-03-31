@@ -160,16 +160,17 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
             var response = (IRestResponse) ApiClient.CallApi(path, Method.POST, queryParams, postBody, headerParams,
                 formParams, fileParams, authSettings);
 
-            if (((int) response.StatusCode) >= 400)
-            {
-                throw new ApiException((int) response.StatusCode,
-                    "Error calling CreateContactsWithList: " + response.Content, response.Content);
-            }
-            else if (((int) response.StatusCode) == 0)
-            {
-                throw new ApiException((int) response.StatusCode,
-                    "Error calling CreateContactsWithList: " + response.ErrorMessage, response.ErrorMessage);
-            }
+            // Do no throw error here because we can process the good ones anymore.
+            //if (((int) response.StatusCode) >= 400)
+            //{
+            //    throw new ApiException((int) response.StatusCode,
+            //        "Error calling CreateContactsWithList: " + response.Content, response.Content);
+            //}
+            //else if (((int) response.StatusCode) == 0)
+            //{
+            //    throw new ApiException((int) response.StatusCode,
+            //        "Error calling CreateContactsWithList: " + response.ErrorMessage, response.ErrorMessage);
+            //}
 
             return (List<CustomerOperationResponse>) ApiClient.Deserialize(response.Content,
                 typeof(List<CustomerOperationResponse>), response.Headers);
@@ -321,7 +322,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
             }
 
             // verify the required parameter 'body' is set
-            if (body == null || body.Count > 0)
+            if (body == null || body.Count < 1)
             {
                 throw new ApiException(400, "Missing required parameter 'body' when calling UpdateContactsWithList");
             }
@@ -353,16 +354,17 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
             var response = (IRestResponse) ApiClient.CallApi(path, Method.POST, queryParams, postBody, headerParams,
                 formParams, fileParams, authSettings);
 
-            if (((int) response.StatusCode) >= 400)
-            {
-                throw new ApiException((int) response.StatusCode,
-                    "Error calling UpdateContactsWithList: " + response.Content, response.Content);
-            }
-            else if (((int) response.StatusCode) == 0)
-            {
-                throw new ApiException((int) response.StatusCode,
-                    "Error calling UpdateContactsWithList: " + response.ErrorMessage, response.ErrorMessage);
-            }
+            // Do no throw error here because we can't process the good ones anymore.
+            //if (((int) response.StatusCode) >= 400)
+            //{
+            //    throw new ApiException((int) response.StatusCode,
+            //        "Error calling UpdateContactsWithList: " + response.Content, response.Content);
+            //}
+            //else if (((int) response.StatusCode) == 0)
+            //{
+            //    throw new ApiException((int) response.StatusCode,
+            //        "Error calling UpdateContactsWithList: " + response.ErrorMessage, response.ErrorMessage);
+            //}
 
             return (List<CustomerOperationResponse>) ApiClient.Deserialize(response.Content,
                 typeof(List<CustomerOperationResponse>), response.Headers);

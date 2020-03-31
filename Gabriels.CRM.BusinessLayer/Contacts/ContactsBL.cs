@@ -379,6 +379,22 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 						ex));
 				}
 			}
+			else if (!syncWithReSource)
+			{
+				try
+				{
+					var success = await DeleteContactExternalSyncId(contact.IdContact, 4) > 0;
+					if (success && contact.ExternalSyncInfo != null)
+					{
+						contact.ExternalSyncInfo.ReSource = string.Empty;
+					}
+				}
+				catch (Exception ex)
+				{
+					ExceptionLogger.LogException(new CRMException(
+						$"reSource Integration - Contacts Sync - Update Contact - IdContact {contact.IdContact} - Delete Sync Id", ex));
+				}
+			}
 
 			if (contactResultInfo.IdContact > -1 && (!contact.SubscribedToEmails ?? false))
 			{
