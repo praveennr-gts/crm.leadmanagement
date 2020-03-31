@@ -101,6 +101,13 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 							int.TryParse(src.ExternalSyncInfo.ReSource, out temp)
 						? int.Parse(src.ExternalSyncInfo.ReSource)
 						: (int?) null))
+				.ForMember(dst => dst.Email, map => map.MapFrom(
+					src => src.Emails != null && src.Emails.FirstOrDefault() != null &&
+							!string.IsNullOrWhiteSpace(src.Emails.FirstOrDefault().Email)
+						? src.Emails.FirstOrDefault().Email
+						: !string.IsNullOrWhiteSpace(src.Email)
+							? src.Email
+							: string.Empty))
 				.ForMember(dst => dst.MobilePhone, map => map.MapFrom(src => src.Phone))
 				.ForMember(dst => dst.PrimaryPhone, map => map.MapFrom(
 					src => src.Phones != null && src.Phones.FirstOrDefault(p => p.Primary == true) != null
@@ -112,8 +119,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 						: string.Empty))
 				.ForMember(dst => dst.Address1, map => map.MapFrom(
 					src => src.Addresses != null && src.Addresses.FirstOrDefault() != null
-					? src.Addresses.FirstOrDefault().Address1
-					: string.Empty))
+						? src.Addresses.FirstOrDefault().Address1
+						: string.Empty))
 				.ForMember(dst => dst.Address2, map => map.MapFrom(
 					src => src.Addresses != null && src.Addresses.FirstOrDefault() != null
 						? src.Addresses.FirstOrDefault().Address2

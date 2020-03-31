@@ -73,17 +73,21 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
             {
                 throw new ApiException(400, "Missing required parameter 'body' when calling CreateContact");
             }
+            
+            // verify the required parameter 'email' is set
+            if (string.IsNullOrWhiteSpace(body.Email))
+            {
+                throw new ApiException(400, "Missing required parameter 'email' when calling CreateContact");
+            }
 
-            var agentEmail = body.AgentEmail;
             // verify the required parameter 'agentEmail' is set
+            var agentEmail = body.AgentEmail;
             if (string.IsNullOrWhiteSpace(agentEmail))
             {
-                throw new ApiException(400,
-                    "Missing required parameter 'Agent Email' when calling UpdateContactsWithList");
+                throw new ApiException(400, "Missing required parameter 'Agent Email' when calling CreateContact");
             }
 
             var path = "/api/v1/ls/agent/{email}/customer";
-            //path = path.Replace("{format}", "json");
             path = path.Replace("{email}", agentEmail);
 
             var queryParams = new Dictionary<string, string>();
@@ -97,22 +101,18 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
             var authSettings = new[] {"ReSource"};
 
             // make the HTTP request
-            var response = (IRestResponse) ApiClient.CallApi(path, Method.POST, queryParams, postBody, headerParams,
-                formParams, fileParams, authSettings);
+            var response = (IRestResponse) ApiClient.CallApi(path, Method.POST, queryParams, postBody, headerParams, formParams, fileParams, authSettings);
 
             if (((int) response.StatusCode) >= 400)
             {
-                throw new ApiException((int) response.StatusCode, "Error calling CreateContact: " + response.Content,
-                    response.Content);
+                throw new ApiException((int) response.StatusCode, $"Error calling CreateContact: {response.Content}", response.Content);
             }
             else if (((int) response.StatusCode) == 0)
             {
-                throw new ApiException((int) response.StatusCode,
-                    "Error calling CreateContact: " + response.ErrorMessage, response.ErrorMessage);
+                throw new ApiException((int) response.StatusCode, $"Error calling CreateContact: {response.ErrorMessage}", response.ErrorMessage);
             }
 
-            return (CustomerOperationResponse) ApiClient.Deserialize(response.Content,
-                typeof(CustomerOperationResponse), response.Headers);
+            return (CustomerOperationResponse) ApiClient.Deserialize(response.Content, typeof(CustomerOperationResponse), response.Headers);
         }
 
         /// <summary>
@@ -133,17 +133,21 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
             {
                 throw new ApiException(400, "Missing required parameter 'body' when calling CreateContactsWithList");
             }
+            
+            // verify the required parameter 'email' is set
+            if (body.Any(contact => string.IsNullOrWhiteSpace(contact.Email)))
+            {
+                throw new ApiException(400, "Missing required parameter 'email' when calling CreateContactsWithList");
+            }
 
-            var agentEmail = body.FirstOrDefault(i => !string.IsNullOrWhiteSpace(i.AgentEmail))?.AgentEmail;
             // verify the required parameter 'agentEmail' is set
+            var agentEmail = body.FirstOrDefault(i => !string.IsNullOrWhiteSpace(i.AgentEmail))?.AgentEmail;
             if (string.IsNullOrWhiteSpace(agentEmail))
             {
-                throw new ApiException(400,
-                    "Missing required parameter 'Agent Email' when calling UpdateContactsWithList");
+                throw new ApiException(400, "Missing required parameter 'Agent Email' when calling CreateContactsWithList");
             }
 
             var path = "/api/v1/ls/agent/{email}/customers";
-            //path = path.Replace("{format}", "json");
             path = path.Replace("{email}", agentEmail);
 
             var queryParams = new Dictionary<string, string>();
@@ -157,23 +161,20 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
             var authSettings = new[] {"ReSource"};
 
             // make the HTTP request
-            var response = (IRestResponse) ApiClient.CallApi(path, Method.POST, queryParams, postBody, headerParams,
-                formParams, fileParams, authSettings);
+            var response = (IRestResponse) ApiClient.CallApi(path, Method.POST, queryParams, postBody, headerParams, formParams, fileParams, authSettings);
 
-            // Do no throw error here because we can process the good ones anymore.
+            //TODO: see if this is true!
+            // Do no throw error here because we can't process the good ones anymore.
             //if (((int) response.StatusCode) >= 400)
             //{
-            //    throw new ApiException((int) response.StatusCode,
-            //        "Error calling CreateContactsWithList: " + response.Content, response.Content);
+            //    throw new ApiException((int) response.StatusCode, $"Error calling CreateContactsWithList: {response.Content}", response.Content);
             //}
             //else if (((int) response.StatusCode) == 0)
             //{
-            //    throw new ApiException((int) response.StatusCode,
-            //        "Error calling CreateContactsWithList: " + response.ErrorMessage, response.ErrorMessage);
+            //    throw new ApiException((int) response.StatusCode, $"Error calling CreateContactsWithList: {response.ErrorMessage}", response.ErrorMessage);
             //}
 
-            return (List<CustomerOperationResponse>) ApiClient.Deserialize(response.Content,
-                typeof(List<CustomerOperationResponse>), response.Headers);
+            return (List<CustomerOperationResponse>) ApiClient.Deserialize(response.Content, typeof(List<CustomerOperationResponse>), response.Headers);
         }
 
         /// <summary>
@@ -196,12 +197,10 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
             // verify the required parameter 'agentEmail' is set
             if (string.IsNullOrWhiteSpace(agentEmail))
             {
-                throw new ApiException(400,
-                    "Missing required parameter 'Agent Email' when calling UpdateContactsWithList");
+                throw new ApiException(400, "Missing required parameter 'Agent Email' when calling UpdateContactsWithList");
             }
 
             var path = "/api/v1/ls/agent/{email}/customer/{syncedContactId}";
-            //path = path.Replace("{format}", "json");
             path = path.Replace("{email}", "agentEmail");
             path = path.Replace("{syncedContactId}", ApiClient.ParameterToString(syncedContactId));
 
@@ -215,18 +214,15 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
             var authSettings = new[] {"ReSource"};
 
             // make the HTTP request
-            var response = (IRestResponse) ApiClient.CallApi(path, Method.DELETE, queryParams, postBody, headerParams,
-                formParams, fileParams, authSettings);
+            var response = (IRestResponse) ApiClient.CallApi(path, Method.DELETE, queryParams, postBody, headerParams, formParams, fileParams, authSettings);
 
             if (((int) response.StatusCode) >= 400)
             {
-                throw new ApiException((int) response.StatusCode, "Error calling DeleteContact: " + response.Content,
-                    response.Content);
+                throw new ApiException((int) response.StatusCode, "Error calling DeleteContact: " + response.Content, response.Content);
             }
             else if (((int) response.StatusCode) == 0)
             {
-                throw new ApiException((int) response.StatusCode,
-                    "Error calling DeleteContact: " + response.ErrorMessage, response.ErrorMessage);
+                throw new ApiException((int) response.StatusCode, "Error calling DeleteContact: " + response.ErrorMessage, response.ErrorMessage);
             }
 
             //return (CustomerOperationResponse)ApiClient.Deserialize(response.Content, typeof(CustomerOperationResponse), response.Headers);
@@ -256,16 +252,20 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
                 throw new ApiException(400, "Missing required parameter 'body' when calling UpdateContact");
             }
 
-            var agentEmail = body.AgentEmail;
+            // verify the required parameter 'email' is set
+            if (string.IsNullOrWhiteSpace(body.Email))
+            {
+                throw new ApiException(400, "Missing required parameter 'email' when calling UpdateContact");
+            }
+
             // verify the required parameter 'agentEmail' is set
+            var agentEmail = body.AgentEmail;
             if (string.IsNullOrWhiteSpace(agentEmail))
             {
-                throw new ApiException(400,
-                    "Missing required parameter 'Agent Email' when calling UpdateContactsWithList");
+                throw new ApiException(400, "Missing required parameter 'Agent Email' when calling UpdateContact");
             }
 
             var path = "/api/v1/ls/agent/{email}/customer/{syncedContactId}";
-            //path = path.Replace("{format}", "json");
             path = path.Replace("{email}", "agentEmail");
             path = path.Replace("{SyncedContactId}", ApiClient.ParameterToString(syncedContactId));
 
@@ -280,22 +280,18 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
             var authSettings = new[] {"ReSource"};
 
             // make the HTTP request
-            var response = (IRestResponse) ApiClient.CallApi(path, Method.PUT, queryParams, postBody, headerParams,
-                formParams, fileParams, authSettings);
+            var response = (IRestResponse) ApiClient.CallApi(path, Method.PUT, queryParams, postBody, headerParams, formParams, fileParams, authSettings);
 
             if (((int) response.StatusCode) >= 400)
             {
-                throw new ApiException((int) response.StatusCode, "Error calling UpdateContact: " + response.Content,
-                    response.Content);
+                throw new ApiException((int) response.StatusCode, $"Error calling UpdateContact: {response.Content}", response.Content);
             }
             else if (((int) response.StatusCode) == 0)
             {
-                throw new ApiException((int) response.StatusCode,
-                    "Error calling UpdateContact: " + response.ErrorMessage, response.ErrorMessage);
+                throw new ApiException((int) response.StatusCode, $"Error calling UpdateContact: {response.ErrorMessage}", response.ErrorMessage);
             }
 
-            return (CustomerOperationResponse) ApiClient.Deserialize(response.Content,
-                typeof(CustomerOperationResponse), response.Headers);
+            return (CustomerOperationResponse) ApiClient.Deserialize(response.Content, typeof(CustomerOperationResponse), response.Headers);
         }
 
         /// <summary>
@@ -304,10 +300,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
         /// <param name="syncedContactIds">The Id of the contact that needs to be updated.</param> 
         /// <param name="body">Updated list of contacts objects.</param> 
         /// <returns>ApiResponseForList</returns>            
-        public List<CustomerOperationResponse> UpdateContactsWithList(List<int> syncedContactIds,
-            List<SyncContact> body)
+        public List<CustomerOperationResponse> UpdateContactsWithList(List<int> syncedContactIds, List<SyncContact> body)
         {
-
             //TODO: delete after testing:
             foreach (var syncContact in body)
             {
@@ -317,8 +311,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
             // verify the required parameter 'syncedContactIds' is set
             if (syncedContactIds == null)
             {
-                throw new ApiException(400,
-                    "Missing required parameter 'syncedContactIds' when calling UpdateContactsWithList");
+                throw new ApiException(400, "Missing required parameter 'syncedContactIds' when calling UpdateContactsWithList");
             }
 
             // verify the required parameter 'body' is set
@@ -326,19 +319,22 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
             {
                 throw new ApiException(400, "Missing required parameter 'body' when calling UpdateContactsWithList");
             }
+            
+            // verify the required parameter 'email' is set
+            if (body.Any(contact => string.IsNullOrWhiteSpace(contact.Email)))
+            {
+                throw new ApiException(400, "Missing required parameter 'email' when calling CreateContactsWithList");
+            }
 
-            var agentEmail = body.FirstOrDefault(i => !string.IsNullOrWhiteSpace(i.AgentEmail))?.AgentEmail;
             // verify the required parameter 'agentEmail' is set
+            var agentEmail = body.FirstOrDefault(i => !string.IsNullOrWhiteSpace(i.AgentEmail))?.AgentEmail;
             if (string.IsNullOrWhiteSpace(agentEmail))
             {
-                throw new ApiException(400,
-                    "Missing required parameter 'Agent Email' when calling UpdateContactsWithList");
+                throw new ApiException(400, "Missing required parameter 'Agent Email' when calling UpdateContactsWithList");
             }
 
             var path = "/api/v1/ls/agent/{email}/customers";
-            //path = path.Replace("{format}", "json");
             path = path.Replace("{email}", agentEmail);
-            //path = path.Replace("{SyncedContactIds}", ApiClient.ParameterToString(syncedContactIds));
 
             var queryParams = new Dictionary<string, string>();
             var headerParams = new Dictionary<string, string>();
@@ -351,23 +347,20 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
             var authSettings = new[] {"ReSource"};
 
             // make the HTTP request
-            var response = (IRestResponse) ApiClient.CallApi(path, Method.POST, queryParams, postBody, headerParams,
-                formParams, fileParams, authSettings);
+            var response = (IRestResponse) ApiClient.CallApi(path, Method.POST, queryParams, postBody, headerParams, formParams, fileParams, authSettings);
 
+            //TODO: see if this is true!
             // Do no throw error here because we can't process the good ones anymore.
             //if (((int) response.StatusCode) >= 400)
             //{
-            //    throw new ApiException((int) response.StatusCode,
-            //        "Error calling UpdateContactsWithList: " + response.Content, response.Content);
+            //    throw new ApiException((int) response.StatusCode, $"Error calling UpdateContactsWithList: {response.Content}", response.Content);
             //}
             //else if (((int) response.StatusCode) == 0)
             //{
-            //    throw new ApiException((int) response.StatusCode,
-            //        "Error calling UpdateContactsWithList: " + response.ErrorMessage, response.ErrorMessage);
+            //    throw new ApiException((int) response.StatusCode, $"Error calling UpdateContactsWithList: {response.ErrorMessage}", response.ErrorMessage);
             //}
 
-            return (List<CustomerOperationResponse>) ApiClient.Deserialize(response.Content,
-                typeof(List<CustomerOperationResponse>), response.Headers);
+            return (List<CustomerOperationResponse>) ApiClient.Deserialize(response.Content, typeof(List<CustomerOperationResponse>), response.Headers);
         }
     }
 }
