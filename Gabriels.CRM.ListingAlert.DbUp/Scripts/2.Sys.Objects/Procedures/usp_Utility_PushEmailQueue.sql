@@ -104,6 +104,14 @@ BEGIN
 			,@CampaignPublicAccessUrl VARCHAR(500) = 'http://stmservice.crm.gabriels.net/viewInBrowser?accesstoken='
 			,@IdListing VARCHAR(MAX)
 			,@IdLead INT
+			,@RomanYear VARCHAR(100)
+			,@Year VARCHAR(4)
+			,@AccountHierarchy NVARCHAR(400)
+
+		SET @RomanYear = (
+				SELECT dbo.fnConvertIntToRoman(YEAR(GETDATE()))
+				)
+		SET @Year = YEAR(GETDATE())
 
 		SELECT @CCAddress = ContactAgentEmail
 		FROM Process_ListingAlert
@@ -271,52 +279,15 @@ iels.net/viewInBrowser?accesstoken=' + @PublicAccessToken + '">View it in your W
 					AND IdAccountGroup = @IdAccountGroup
 					AND Active = 'Y'
 
-				---------------------------------------------------------------------------------------------------------      
-				--BHHSNJ Footer Code  
-				IF @IdAccountGroup = 514
-				BEGIN
-					SET @FooterCode = 
-						'<div style="margin:0;padding:0;width:100%!important;line-height:100%!important; "><table border="0" cellspacing="0" cellpadding="0" align="center" width="600"><tbody><tr>  
-        <td style="color:#737373; font-size: 8px; line-height: 1.25em !important; font-family: Arial, Helvetica, sans-serif; padding: 20px;">&copy;2016 BHH Affiliates, LLC. Real Estate Brokerage Services are offered through the network member franchisees 
-of BHH Affiliates, LLC. Most franchisees are independently owned and operated. Berkshire Hathaway HomeServices and the Berkshire Hathaway HomeServices symbol are registered service marks of HomeServices of America, Inc.&reg; Information not verified or gu
-aranteed. If your property is currently listed with a Broker, this is not intended as a solicitation. Equal Housing Opportunity.  
-            <img style="height:7px; vertical-align:top; display:inline;padding-right: 5px;" idfile="4191" src="https://s3.amazonaws.com/gtsmedia/[31843626-3004-406e-afae-277afa95752c]equalHousing.gif" title="equalHousing.gif" height="7"/><img style="heigh
-t:7px; vertical-align:top; display:inline;" idfile="4192" src="https://s3.amazonaws.com/gtsmedia/[686de13a-6cd1-47ff-a8ae-4a5048d3f972]Realtor_logo.png" title="Realtor_logo.png" height="7"/></td>  
-            </tr></tbody></table></div>'
-					SET @FooterCodeText = '©2016 BHH Affiliates, LLC. Real Estate Brokerage Services are offered through the network member franchisees of BHH Affiliates, LLC. Most franchisees are independently owned and operated. Berkshire Hathaway HomeServices and th
-e Berkshire Hathaway HomeServices symbol are registered service marks of HomeServices of America, Inc.&reg; Information not verified or guaranteed. If your property is currently listed with a Broker, this is not intended as a solicitation. Equal Housing O
-pportunity.  
-            https://s3.amazonaws.com/gtsmedia/[31843626-3004-406e-afae-277afa95752c]equalHousing.gif https://s3.amazonaws.com/gtsmedia/[686de13a-6cd1-47ff-a8ae-4a5048d3f972]Realtor_logo.png'
-					SET @FooterChange = 'Y'
-				END
-
-				---------------------------------------------------------------------------------------------------------      
-				--Rodeo Footer Code  
-				IF @IdAccountGroup = 546
-				BEGIN
-					SET @FooterCode = '<div style="margin:0;padding:0;width:100%!important;line-height:100%!important; "><table border="0" cellspacing="0" cellpadding="0" align="center" width="600"><tbody><tr>  
-        <td style="color:#737373; font-size: 8px; line-height: 1.25em !important; font-family: Arial, Helvetica, sans-serif; padding: 20px;">Rodeo Realty,Inc does not guarantee the accuracy of the square footage, lot size or other information concerning t
-he conditions or other features of property provided by the seller or obtained from public records or other sources, and the buyer is advised to independently verify the accuracy of the information through personal inspection and with appropriate professi
-onals. This is not intended as a solicitation if your property is currently listed with another broker.<br>  
-        Equal Housing Opportunity. CalBRE Lic#00951359<br>Rodeo Realty, Inc, CalBRE Lic#00951359<br>  
-            </td>  
-            </tr></tbody></table></div>'
-					SET @FooterCodeText = 'Rodeo Realty,Inc does not guarantee the accuracy of the square footage, lot size or other information concerning the conditions or other features of property provided by the seller or obtained from public records or other sour
-ces, and the buyer is advised to independently verify the accuracy of the information through personal inspection and with appropriate professionals. This is not intended as a solicitation if your property is currently listed with another broker.  
-        Equal Housing Opportunity. CalBRE Lic#00951359  
-        Rodeo Realty, Inc, CalBRE Lic#00951359'
-					SET @FooterChange = 'Y'
-				END
-
 				---------------------------------------------------------------------------------------------------------  
 				--AFH Footer Code  
 				IF @IdWebsite = 258
 				BEGIN
 					SET @FooterCode = '<div style="margin:0;padding:0;width:100%!important;line-height:100%!important; "><table border="0" cellspacing="0" cellpadding="0" align="center" width="600"><tbody><tr>  
-            <td style="color:#737373; font-size: 6pt; line-height: 1.25em !important; font-family: Arial, Helvetica, sans-serif; padding: 20px;">&copy;MMXVII Sotheby’s International Realty and the Sotheby’s International Realty logo are registered (or unr
+            <td style="color:#737373; font-size: 6pt; line-height: 1.25em !important; font-family: Arial, Helvetica, sans-serif; padding: 20px;">&copy;' + @RomanYear + ' Sotheby’s International Realty and the Sotheby’s International Realty logo are registered (or unr
 egistered) service marks used with permission. Each Office Is Independently Owned And Operated. Equal Housing Opportunity.  
             </tr></tbody></table></div>'
-					SET @FooterCodeText = '©MMXVII Sotheby’s International Realty and the Sotheby’s International Realty logo are registered (or unregistered) service marks used with permission. Each Office Is Independently Owned And Operated. Equal Housing Opportunity
+					SET @FooterCodeText = '©' + @RomanYear + ' Sotheby’s International Realty and the Sotheby’s International Realty logo are registered (or unregistered) service marks used with permission. Each Office Is Independently Owned And Operated. Equal Housing Opportunity
 .'
 					SET @FooterChange = 'Y'
 				END
