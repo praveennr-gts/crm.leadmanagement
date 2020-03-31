@@ -537,6 +537,7 @@ BEGIN
 		,IdAccountGroup
 		,IdAccount
 		,IdAgent
+		,AccountHierarchy
 		,AssignmentType
 	FROM ContactSecondaryOwners WITH (NOLOCK)
 	WHERE IdContact = @IdContact
