@@ -186,33 +186,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 							{"firstName", dbContactInfo.FirstName},
 							{"lastName", dbContactInfo.LastName}
 						};
-
-						// get duplicated contacts
-						var duplicatedContacts = await _contactsDAL.SearchContactsByFields(user.AccountHierarchy,
-							dbContactInfo.IdAgent, string.IsNullOrEmpty(user.IdAgent), fields, 0, 1, "dateCreated",
-							false);
-
-						if (duplicatedContacts != null)
-						{
-							if (duplicatedContacts.Item2 == 0 || (duplicatedContacts.Item2 == 1 &&
-								duplicatedContacts.Item1.First().Id == contactSyncInfo.IdContact))
-							{
-								var contactESInfo = await _contactESInfoByContactInfoGetter.GetRecordAsync(dbContactInfo);
-								await _contactsDAL.UpdatePartialAsync(contactESInfo.Id, contactESInfo);
-							}
-							else
-							{
-								ExceptionLogger.LogException(new CRMException(
-										$"reSource Integration - Contacts Sync - Bulk Update Contact ExternalSyncId - Duplicated Contact: {dbContactInfo.FirstName} {dbContactInfo.LastName} / {email}"));
-								syncWasSuccessful = false;
-							}
-						}
-						else
-						{
-							ExceptionLogger.LogException(new CRMException(
-								"reSource Integration - Contacts Sync - Bulk Update Contact ExternalSyncId - Error Checking for Duplicated Contacts"));
-							syncWasSuccessful = false;
-						}
+						
+						var contactESInfo = await _contactESInfoByContactInfoGetter.GetRecordAsync(dbContactInfo);
+						await _contactsDAL.UpdatePartialAsync(contactESInfo.Id, contactESInfo);
 					}
 				}
 			}

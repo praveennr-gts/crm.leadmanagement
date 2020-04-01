@@ -202,7 +202,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			var contactResultInfo = await _contactsDAL.CreateContactAsync(contactInfo, user.Website.IdWebsite,
 				user.IdAppUser, user.IdAccountGroup, user.IdAccount, idAgent);
 
-			if (contactResultInfo.IdContact > 0 && !contactResultInfo.IsDuplicate && syncWithReSource) // && enableReSourceSync.Enabled ?
+			if (contactResultInfo.IdContact > 0 && !contactResultInfo.IsDuplicate && syncWithReSource)
 			{
 				try
 				{
@@ -345,7 +345,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				user.Website.IdWebsite, user.IdAppUser);
 
 			if (contactResultInfo.IdContact > 0 && !contactResultInfo.IsDuplicate
-												&& syncWithReSource) // && enableReSourceSync.Enabled ?
+												&& syncWithReSource)
 			{
 				try
 				{
@@ -451,7 +451,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 		public async Task<bool> DeleteContactAsync(int idContact, bool syncWithReSource = false)
 		{
-			if (idContact > 0 && syncWithReSource) // && enableReSourceSync.Enabled ?
+			if (idContact > 0 && syncWithReSource)
 			{
 				try
 				{
