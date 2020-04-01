@@ -30,6 +30,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts.Getters
 			bool secondaryOwnerAssignment,
 			bool allowAccessAgentContacts,
 			bool allowAccessBrokerContacts,
-			IEnumerable<string> teamMemberIdAgents);
+			IEnumerable<string> teamMemberIdAgents,
+			bool? syncWithResource);
 	}
 }

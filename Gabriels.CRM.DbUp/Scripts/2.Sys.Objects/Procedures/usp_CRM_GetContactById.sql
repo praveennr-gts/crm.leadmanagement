@@ -555,9 +555,9 @@ BEGIN
 			,@Idlead
 	END
 
-	DECLARE @ExternalSync AS TABLE(ExchangeOffice365 VARCHAR(200), Google VARCHAR(200), ExchangeServer VARCHAR(200))
+	DECLARE @ExternalSync AS TABLE(ExchangeOffice365 VARCHAR(200), Google VARCHAR(200), ExchangeServer VARCHAR(200), [ReSource] VARCHAR(200))
 	INSERT INTO @ExternalSync
-	SELECT [1] AS ExchangeOffice365, [2] AS Google, [3] AS ExchangeServer
+	SELECT [1] AS ExchangeOffice365, [2] AS Google, [3] AS ExchangeServer, [4] AS [ReSource]
 	FROM
 	(
 	  SELECT ExternalSyncId, SyncProviderType FROM contact_externalsync WHERE IdContact = @IdContact
@@ -565,10 +565,10 @@ BEGIN
 	PIVOT
 	(
 	  MAX(ExternalSyncId)
-	  FOR SyncProviderType IN ([1], [2], [3])
+	  FOR SyncProviderType IN ([1], [2], [3], [4])
 	) PIV
 	UNION
-	SELECT '','',''------ To Satisfy Code side. Code side except a row to be returned
+	SELECT '','','',''------ To Satisfy Code side. Code side except a row to be returned
 
 	SELECT * FROM @ExternalSync
 	END

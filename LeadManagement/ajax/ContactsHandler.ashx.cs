@@ -36,6 +36,7 @@ namespace LeadManagement.ajax
 		private const string BulkUpdateContactStatus = "BulkUpdateContactStatus";
 		private const string BulkUpdateContactTypes = "BulkUpdateContactTypes";
 		private const string BulkUpdateContactAgent = "BulkUpdateContactAgent";
+		private const string BulkSyncWithResource = "BulkSyncWithResource";
 
 		private const string ViewAll = "ViewAll";
 		private const string UpdateContactTag = "UpdateContactTag";
@@ -83,6 +84,7 @@ namespace LeadManagement.ajax
 		public IContactStatusBulkHandlerBL ContactStatusBulkHandlerBL { get; set; }
 		public IContactTypesBulkHandlerBL ContactTypesBulkHandlerBL { get; set; }
 		public IContactAgentBulkHandlerBL ContactAgentBulkHandlerBL { get; set; }
+		public IContactSyncBulkHandlerBL ContactSyncBulkHandlerBL { get; set; }
 		public IContactSearcher ContactSearcher { get; set; }
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
 
@@ -100,6 +102,7 @@ namespace LeadManagement.ajax
 			var user = ApplicationUserProvider.GetApplicationUser();
 			ProcessActionResult actionResult;
 
+			var idContact = ActionParameters.GetInt("idContact");
 			switch (action)
 			{
 				case GetShowingAgents:
@@ -295,6 +298,32 @@ namespace LeadManagement.ajax
 
 				}
 
+				case BulkSyncWithResource:
+				{
+					var idContacts = (List<IntValue>) LeadManagementHelper.Deserialize(
+						ActionParameters.GetString("idContacts", "[]"), typeof(List<IntValue>));
+					bool status;
+					var message = string.Empty;
+					try
+					{
+						if (!idContacts.Any())
+						{
+							throw new CRMException("No contacts selected for Bulk Sync with reSource!");
+						}
+						status = await ContactSyncBulkHandlerBL.BulkSyncWithResource(idContacts);
+					}
+					catch (Exception ex)
+					{
+						status = false;
+						message = ex.Message;
+					}
+					return new ProcessActionResult
+					{
+						Status = status,
+						Message = message
+					};
+				}
+
 				case ViewAll:
 				{
 					var idAgent = ActionParameters.GetString("idAgent");
@@ -316,6 +345,7 @@ namespace LeadManagement.ajax
 						ActionParameters.GetString("leadTypes", "[]"), typeof(List<IntValue>));
 					var leadFlag = ActionParameters.GetString("leadFlag");
 					var idAppUserConsultant = ActionParameters.GetIntOrNull("idAppUserConsultant");
+					var syncWithResource = ActionParameters.GetBoolorNull("SyncWithResource");
 
 					var contacts = await ContactSearcher.SearchContactsAsync(
 						idAgent: idAgent,
@@ -330,7 +360,8 @@ namespace LeadManagement.ajax
 						contactStatuses: contactStatuses,
 						leadTypes: leadTypes,
 						leadFlag: leadFlag,
-						idAppUserConsultant: idAppUserConsultant);
+						idAppUserConsultant: idAppUserConsultant,
+						syncWithResource: syncWithResource);
 
 					// remove extra info from results page
 					var contactsArray = contacts as Contact[]
@@ -539,7 +570,6 @@ namespace LeadManagement.ajax
 
 				case Detail:
 				{
-					var idContact = ActionParameters.GetInt("idcontact");
 					var includeCustomerInfo = ActionParameters.GetBoolorNull("includeCustomerInfo");
 					var contactAsync = await ContactsBL.GetContactByIdContactAsync(
 						idContact, includeCustomerInfo ?? false);
@@ -568,22 +598,28 @@ namespace LeadManagement.ajax
 						ExceptionLogger.LogException(new CRMException($"AddContact JSON [{contactData}]"));
 						var contact = (Contact) LeadManagementHelper.Deserialize(contactData, typeof(Contact));
 
-						//we can switch here to call processAddLead if one of the contact types selected is lead? if so, can we pass lead in the parameters? 
+						// can we switch here to call processAddLead if one of the contact types selected is lead?
+						// if so, can we pass lead in the parameters? 
+
 						if (contact == null)
 						{
 							actionResult.Message = "Invalid Contact";
 							return actionResult;
 						}
 
-						var contactResult = await ContactsBL.CreateContactAsync(contact);
-						actionResult.Status = contactResult.IdContact > 0;
-						actionResult.Message = contactResult.IdContact > 0 ||
-												!string.IsNullOrEmpty(contactResult.Message)
-							? contactResult.Message
-							: "Error Creating Contact";
-						actionResult.Data = contactResult.IdContact > 0
-							? new {contact = await ContactsBL.GetContactByIdContactAsync(contactResult.IdContact)}
-							: null;
+						var syncWithReSource = contact.SyncWithResource;
+						var contactResult = await ContactsBL.CreateContactAsync(contact, syncWithReSource);
+
+						actionResult = new ProcessActionResult
+						{
+							Status = contactResult.IdContact > 0,
+							Message = contactResult.IdContact > 0 || !string.IsNullOrEmpty(contactResult.Message)
+								? contactResult.Message
+								: "Error Creating Contact",
+							Data = contactResult.IdContact > 0
+								? new {contact = await ContactsBL.GetContactByIdContactAsync(contactResult.IdContact)}
+								: null
+						};
 					}
 					catch (Exception ex)
 					{
@@ -605,9 +641,10 @@ namespace LeadManagement.ajax
 					try
 					{
 						ExceptionLogger.LogException(new CRMException($"UpdateContact JSON [{contactData}]"));
-
 						var contact = (Contact) LeadManagementHelper.Deserialize(contactData, typeof(Contact));
-						//we can switch here to call processAddLead if one of the contact types selected is lead? if so, can we pass lead in the parameters? 
+
+						// we can switch here to call processAddLead if one of the contact types selected is lead?
+						// if so, can we pass lead in the parameters? 
 
 						if (contact == null || contact.IdContact <= 0)
 						{
@@ -615,15 +652,19 @@ namespace LeadManagement.ajax
 							return actionResult;
 						}
 
-						var contactResult = await ContactsBL.UpdateContactAsync(contact);
-						actionResult.Status = contactResult.IdContact > 0;
-						actionResult.Message = contactResult.IdContact > 0 ||
-												!string.IsNullOrEmpty(contactResult.Message)
-							? contactResult.Message
-							: "Error Updating Contact";
-						actionResult.Data = contactResult.IdContact > 0
-							? new {contact = await ContactsBL.GetContactByIdContactAsync(contactResult.IdContact)}
-							: null;
+						var syncWithReSource = contact.SyncWithResource;
+						var contactResult = await ContactsBL.UpdateContactAsync(contact, syncWithReSource);
+
+						actionResult = new ProcessActionResult
+						{
+							Status = contactResult.IdContact > 0,
+							Message = contactResult.IdContact > 0 || !string.IsNullOrEmpty(contactResult.Message)
+								? contactResult.Message
+								: "Error Updating Contact",
+							Data = contactResult.IdContact > 0
+								? new {contact = await ContactsBL.GetContactByIdContactAsync(contactResult.IdContact)}
+								: null
+						};
 					}
 					catch (Exception ex)
 					{
@@ -637,10 +678,11 @@ namespace LeadManagement.ajax
 
 				case DeleteContact:
 				{
-					if (ActionParameters.GetInt("idcontact") > 0)
+					var syncWithReSource = ActionParameters.GetBool("SyncWithResource");
+
+					if (idContact > 0)
 					{
-						var contact = await ContactsBL.GetContactByIdContactAsync(
-							ActionParameters.GetInt("idcontact"));
+						var contact = await ContactsBL.GetContactByIdContactAsync(idContact);
 						if (contact == null)
 						{
 							HandleError((int) HttpStatusCode.InternalServerError, "Unauthorized contact");
@@ -648,7 +690,8 @@ namespace LeadManagement.ajax
 						}
 					}
 
-					var result = await ContactsBL.DeleteContactAsync(ActionParameters.GetInt("idcontact"));
+					var result = await ContactsBL.DeleteContactAsync(idContact, syncWithReSource);
+
 					return new ProcessActionResult
 					{
 						Status = result,
@@ -729,7 +772,7 @@ namespace LeadManagement.ajax
 
 				case GetContactTypesByIdContact:
 				{
-					if (ActionParameters.GetInt("idcontact") == 0)
+					if (idContact == 0)
 					{
 						HandleError((int) HttpStatusCode.InternalServerError, "Bad Action Parameters");
 						break;
@@ -784,7 +827,7 @@ namespace LeadManagement.ajax
 				{
 					var listingSummaryResult = await ListingsBL.GetAccountSummaryAsync(
 						ActionParameters.GetString("email"),
-						ActionParameters.GetInt("idcontact"));
+						idContact);
 					//question to Robert how do we know listingSummaryResult is not failed                  
 					return new ProcessActionResult
 					{
@@ -794,7 +837,7 @@ namespace LeadManagement.ajax
 
 				case GetContactFamilyMembersByIdContact:
 				{
-					if (ActionParameters.GetInt("idcontact") == 0)
+					if (idContact == 0)
 					{
 						HandleError((int) HttpStatusCode.InternalServerError, "Bad Action Parameters");
 						break;
@@ -807,7 +850,7 @@ namespace LeadManagement.ajax
 						Data = new
 						{
 							familyMembers = await ContactsBL.GetContactFamilyMembersByIdContactAsync(
-								ActionParameters.GetInt("idcontact"))
+								idContact)
 						}
 					};
 				}
@@ -935,7 +978,6 @@ namespace LeadManagement.ajax
 				{
 					var idAppUser = ActionParameters.GetInt("idAppUser");
 					var idListing = ActionParameters.GetString("idListing");
-					var idContact = ActionParameters.GetInt("idContact");
 					var currentUser = ApplicationUserProvider.GetApplicationUser();
 					var appUser = await AccountBL.GetApplicationUserInfoByIdAppUserAsync(idAppUser);
 					var currentAgentInfo =

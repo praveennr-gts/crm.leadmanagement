@@ -12,5 +12,8 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 
 		[JsonProperty("exchangeServer")]
 		public string ExchangeServer { get; set; }
+
+		[JsonProperty("reSource")]
+		public string ReSource { get; set; }
 	}
 }

@@ -28,6 +28,11 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Getters
 
 		public async Task<ContactInfo> GetRecordAsync(ContactESInfo contactESInfo)
 		{
+			if (contactESInfo == null)
+			{
+				return null;
+			}
+
 			var contactInfo = Mapper.Map<ContactInfo>(contactESInfo);
 
 			if (!contactESInfo.Tags.IsNullOrEmpty())

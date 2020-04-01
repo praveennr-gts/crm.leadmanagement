@@ -45,7 +45,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 																	bool secondaryOwnerAssignment,
 																	bool allowAccessAgentContacts,
 																	bool allowAccessBrokerContacts,
-																	IEnumerable<string> teamMemberIdAgents)
+																	IEnumerable<string> teamMemberIdAgents,
+																	bool? syncWithResource)
 		{
 			try
 			{
@@ -57,7 +58,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 								   _contactSearchFilterProvider.GetContactStatusesFilter(contactStatusesKeys) &&
 								   _contactSearchFilterProvider.GetLeadTypesFilter(leadTypeKeys) &&
 								   _contactSearchFilterProvider.GetLeadFlagFilter(leadFlag) &&
-								   _contactSearchFilterProvider.GetConsultantsFilter(idAppUserConsultants, secondaryOwnerAssignment);
+								   _contactSearchFilterProvider.GetConsultantsFilter(idAppUserConsultants, secondaryOwnerAssignment) &&
+									_contactSearchFilterProvider.GetSyncWithResourceFilter(syncWithResource);
 
 				var agentFilter = _contactSearchFilterProvider.GetAgentFilter(idAgent, allowAccessAgentContacts, allowAccessBrokerContacts, sharedTags) ||
 									_contactSearchFilterProvider.GetAgentFilter(teamMemberIdAgents);
