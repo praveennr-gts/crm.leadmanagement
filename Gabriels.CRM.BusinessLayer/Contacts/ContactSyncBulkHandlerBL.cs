@@ -7,6 +7,7 @@ using Gabriels.CRM.BusinessLayer.Entities.Contacts.SyncApi;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
+using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts;
 using System;
@@ -170,26 +171,21 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			{
 				foreach (var contactSyncInfo in contactBulkSyncInfo)
 				{
-					if (_elasticSearchConfigurationProvider.Enabled && !string.IsNullOrWhiteSpace(contactSyncInfo.ExternalSyncId) &&
-						contactSyncInfo.IdContact > 0)
+					if (!_elasticSearchConfigurationProvider.Enabled || contactSyncInfo.IdContact < 1 ||
+						string.IsNullOrWhiteSpace(contactSyncInfo.ExternalSyncId))
 					{
-						var dbContactInfo = await _contactsDAL.GetContactByIdContactAsync(contactSyncInfo.IdContact, user.IdAppUser);
-
-						var email = dbContactInfo.Emails.FirstOrDefault() != null
-							? dbContactInfo.Emails.First().Email
-							: string.Empty;
-
-						// create filter fields dictionary to check for duplicate contacts by name and email, use JsonProperty name and for nested fields use the full path
-						var fields = new Dictionary<string, object>
-						{
-							{"emails.email", email},
-							{"firstName", dbContactInfo.FirstName},
-							{"lastName", dbContactInfo.LastName}
-						};
-						
-						var contactESInfo = await _contactESInfoByContactInfoGetter.GetRecordAsync(dbContactInfo);
-						await _contactsDAL.UpdatePartialAsync(contactESInfo.Id, contactESInfo);
+						continue;
 					}
+
+					var contactESInfo = new ContactESInfo
+					{ 
+						Id = contactSyncInfo.IdContact,
+						ExternalSyncInfo = new ExternalSyncESInfo
+						{
+							ReSource = contactSyncInfo.ExternalSyncId
+						}
+					};
+					await _contactsDAL.UpdatePartialAsync(contactESInfo.Id, contactESInfo);
 				}
 			}
 			catch (Exception ex)
