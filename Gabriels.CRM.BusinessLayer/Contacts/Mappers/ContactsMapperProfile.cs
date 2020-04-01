@@ -95,7 +95,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 			CreateMap<ContactBulkSyncInfo, ContactBulkSync>();
 			var temp = 0;
 			CreateMap<Contact, SyncContact>()
-				.ForMember(dst => dst.AgentEmail, map => map.MapFrom(string.Empty))
+				.ForMember(dst => dst.AgentEmail, map => map.MapFrom(src => src.IdAgent.ToString()))
 				.ForMember(dst => dst.Id, map => map.MapFrom(src => src.IdContact))
 				.ForMember(dst => dst.SyncedContactId, map => map.MapFrom(
 					src => src.ExternalSyncInfo != null &&

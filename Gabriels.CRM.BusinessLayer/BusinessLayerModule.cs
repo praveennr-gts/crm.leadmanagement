@@ -181,8 +181,6 @@ namespace Gabriels.CRM.BusinessLayer
 
 			builder.RegisterType<AuthorizationManager>().As<IAuthorizationManager>().SingleInstance();
 			builder.RegisterType<ContactSyncApi>().As<IContactSyncApi>().SingleInstance();
-			builder.RegisterType<ContactValidatorBL>().As<IContactValidatorBL>();
-
 		}
 	}
 }

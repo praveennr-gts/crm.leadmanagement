@@ -67,7 +67,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				var contact = Mapper.Map<Contact>(contactInfo);
 				var syncContact = Mapper.Map<SyncContact>(contact);
 				syncContact.Id = contactInfo.IdContact;
-				syncContact.AgentEmail = (await _accountBL.GetAgentByIdAgentAsync(contact.IdAgent))?.AgentEmail;
+				syncContact.AgentEmail = (await _accountBL.GetAgentEmailByIdAgentAsync(contact.IdAgent));
 
 				if (string.IsNullOrEmpty(contact.ExternalSyncInfo.ReSource))
 				{

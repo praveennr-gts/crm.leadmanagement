@@ -295,14 +295,20 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			return agents;
 		}
 
-		public async Task<Agent> GetAgentByIdAgentAsync(string idAgent)
+		public async Task<string> GetAgentEmailByIdAgentAsync(string idAgent)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
 			var result = await _accountDAL.GetAgentsDetailsByIdsAsync(user.Website.IdWebsite,
-				new List<StringValueInfo> {new StringValueInfo {Value = idAgent}});
+				new List<StringValueInfo>
+				{
+					new StringValueInfo
+					{
+						Value = !string.IsNullOrWhiteSpace(idAgent) ? idAgent : user.IdAgent
+					}
+				});
 
-			return Mapper.Map<IEnumerable<Agent>>(result).FirstOrDefault();
+			return Mapper.Map<IEnumerable<Agent>>(result).FirstOrDefault()?.AgentEmail ?? user.Email;
 		}
 
 		public async Task<IEnumerable<Agent>> GetAgentsForReportFilterAsync(string searchTerm, int count)

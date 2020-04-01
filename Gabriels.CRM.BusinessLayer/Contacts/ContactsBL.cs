@@ -211,7 +211,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				{
 					var syncContact = Mapper.Map<SyncContact>(contact);
 					syncContact.Id = contactResultInfo.IdContact;
-					syncContact.AgentEmail = (await _accountBL.GetAgentByIdAgentAsync(contact.IdAgent))?.AgentEmail;
+					syncContact.AgentEmail = (await _accountBL.GetAgentEmailByIdAgentAsync(contact.IdAgent));
 					var response = _contactSyncApi.CreateContact(syncContact);
 					if (response.Successful == true && response.SyncedContactId.HasValue)
 					{
@@ -351,7 +351,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				{
 					var syncContact = Mapper.Map<SyncContact>(contact);
 					syncContact.Id = contactResultInfo.IdContact;
-					syncContact.AgentEmail = (await _accountBL.GetAgentByIdAgentAsync(contact.IdAgent))?.AgentEmail;
+					syncContact.AgentEmail = (await _accountBL.GetAgentEmailByIdAgentAsync(contact.IdAgent));
 					var response = _contactSyncApi.UpdateContact(syncContact.SyncedContactId, syncContact);
 					if (response.Successful == true && response.SyncedContactId.HasValue)
 					{
@@ -460,7 +460,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 						tempSyncId > 0)
 					{
 						_contactSyncApi.DeleteContact(tempSyncId,
-							(await _accountBL.GetAgentByIdAgentAsync(contact.IdAgent))?.AgentEmail);
+							(await _accountBL.GetAgentEmailByIdAgentAsync(contact.IdAgent)));
 					}
 				}
 				catch (Exception ex)
