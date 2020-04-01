@@ -11,6 +11,7 @@ using Moq;
 using NUnit.Framework;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Gabriels.CRM.BusinessLayer.Account;
 
 namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 {
@@ -26,6 +27,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var contactSyncApi = new Mock<IContactSyncApi>();
 			var elasticSearchConfigurationProvider = new Mock<IElasticSearchConfigurationProvider>();
 			var contactESInfoByContactInfoGetter = new Mock<IContactESInfoByContactInfoGetter>();
+			var accountBL = new Mock<IAccountBL>(); 
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
 				.Returns(new ApplicationUser {Website = new Website()});
@@ -36,7 +38,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 
 			var contactSyncBulkHandlerBL = new ContactSyncBulkHandlerBL(applicationUserProvider.Object,
 				contactsDAL.Object, contactSyncApi.Object, elasticSearchConfigurationProvider.Object,
-				contactESInfoByContactInfoGetter.Object);
+				contactESInfoByContactInfoGetter.Object, accountBL.Object);
 
 			//Act
 			AsyncTestDelegate testDelegate = async () =>

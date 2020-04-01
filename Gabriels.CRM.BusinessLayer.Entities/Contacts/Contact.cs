@@ -8,6 +8,11 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Contacts
 {
 	public class Contact
 	{
+		public Contact()
+		{
+			ExternalSyncInfo = new ExternalSync();
+		}
+
 		public string Action { get; set; }
 		public int IdContact { get; set; }
 		public int IdLead { get; set; }
@@ -87,25 +92,6 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Contacts
 		public IEnumerable<SecondaryOwner> SecondaryOwners { get; set; }
 		public ExternalSync ExternalSyncInfo { get; set; }
 		public bool IsCompanyLead { get; set; }
-
-		private bool _syncWithResource;
-		public bool SyncWithResource
-		{
-			get
-			{
-				_syncWithResource = _syncWithResource ||
-									ExternalSyncInfo != null && 
-									!string.IsNullOrWhiteSpace(ExternalSyncInfo.ReSource);
-				return _syncWithResource;
-			}
-			set
-			{
-				if (value && !_syncWithResource && ExternalSyncInfo == null)
-				{
-					ExternalSyncInfo = new ExternalSync();
-				}
-				_syncWithResource = value; 
-			}
-		}
+		public bool SyncWithResource { get; set; }
 	}
 }

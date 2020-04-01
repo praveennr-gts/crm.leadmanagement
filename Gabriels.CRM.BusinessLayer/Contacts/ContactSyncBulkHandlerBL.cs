@@ -14,6 +14,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Gabriels.CRM.BusinessLayer.Account;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
 
 namespace Gabriels.CRM.BusinessLayer.Contacts
 {
@@ -25,16 +27,18 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		private readonly IContactSyncApi _contactSyncApi;
 		private readonly IElasticSearchConfigurationProvider _elasticSearchConfigurationProvider;
 		private readonly IContactESInfoByContactInfoGetter _contactESInfoByContactInfoGetter;
+		private readonly IAccountBL _accountBL;
 
 		public ContactSyncBulkHandlerBL(IApplicationUserProvider applicationUserProvider, IContactsDAL contactsDAL,
 			IContactSyncApi contactSyncApi, IElasticSearchConfigurationProvider elasticSearchConfigurationProvider,
-			IContactESInfoByContactInfoGetter contactESInfoByContactInfoGetter)
+			IContactESInfoByContactInfoGetter contactESInfoByContactInfoGetter, IAccountBL accountBL)
 		{
 			_applicationUserProvider = applicationUserProvider;
 			_contactsDAL = contactsDAL;
 			_contactSyncApi = contactSyncApi;
 			_elasticSearchConfigurationProvider = elasticSearchConfigurationProvider;
 			_contactESInfoByContactInfoGetter = contactESInfoByContactInfoGetter;
+			_accountBL = accountBL;
 		}
 
 		/// <inheritdoc />
@@ -63,6 +67,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				var contact = Mapper.Map<Contact>(contactInfo);
 				var syncContact = Mapper.Map<SyncContact>(contact);
 				syncContact.Id = contactInfo.IdContact;
+				syncContact.AgentEmail = (await _accountBL.GetAgentByIdAgentAsync(contact.IdAgent))?.AgentEmail;
 
 				if (string.IsNullOrEmpty(contact.ExternalSyncInfo.ReSource))
 				{
@@ -90,7 +95,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 						{
 							IdContact = response.Id.Value,
 							ExternalSyncId = response.SyncedContactId.Value.ToString(),
-							SyncProviderType = 4
+							SyncProviderType = (int)SyncProviderType.ReSource
 						}));
 
 					for (var index = 0; index < responsesList.Count; index++)
@@ -129,7 +134,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 						{
 							IdContact = response.Id.Value,
 							ExternalSyncId = response.SyncedContactId.Value.ToString(),
-							SyncProviderType = 4
+							SyncProviderType = (int)SyncProviderType.ReSource
 						}));
 
 					for (var index = 0; index < responsesList.Count; index++)

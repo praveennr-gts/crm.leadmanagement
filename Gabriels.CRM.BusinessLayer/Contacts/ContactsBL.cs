@@ -28,6 +28,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Gabriels.CRM.BusinessLayer.Account;
 
 namespace Gabriels.CRM.BusinessLayer.Contacts
 {
@@ -45,6 +46,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		private readonly IContactValidatorBL _contactValidatorBL;
 		private readonly IAuthorizationManager _authorizationManager;
 		private readonly IContactSyncApi _contactSyncApi;
+		private readonly IAccountBL _accountBL;
 
 		public ContactsBL(IContactsDAL contactsDAL, ITimeZoneBL timeZoneBL, IApplicationUserProvider applicationUserProvider,
 			IConfigurationBL configurationBL, IListingSearchFilters listingSearchFilters, IListingsDAL listingsDAL, IDXServiceProxyBL dxServiceProxyBL)
@@ -81,7 +83,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			IListingSearchFilters listingSearchFilters, IListingsDAL listingsDAL, IDXServiceProxyBL dxServiceProxyBL,
 			IElasticSearchConfigurationProvider elasticSearchConfigurationProvider,
 			IContactESInfoByContactInfoGetter contactESInfoByContactInfoGetter, IContactValidatorBL contactValidatorBL,
-			IAuthorizationManager authorizationManager, IContactSyncApi contactSyncApi)
+			IAuthorizationManager authorizationManager, IContactSyncApi contactSyncApi, IAccountBL accountBL)
 			: this(contactsDAL, timeZoneBL, applicationUserProvider, configurationBL, listingSearchFilters, listingsDAL,
 				dxServiceProxyBL)
 		{
@@ -90,6 +92,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			_contactValidatorBL = contactValidatorBL;
 			_authorizationManager = authorizationManager;
 			_contactSyncApi = contactSyncApi;
+			_accountBL = accountBL;
 		}
 
 		public async Task<Contact> GetContactByIdContactAsync(int idContact, bool includeCustomerInfo = false)
@@ -208,18 +211,15 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				{
 					var syncContact = Mapper.Map<SyncContact>(contact);
 					syncContact.Id = contactResultInfo.IdContact;
+					syncContact.AgentEmail = (await _accountBL.GetAgentByIdAgentAsync(contact.IdAgent))?.AgentEmail;
 					var response = _contactSyncApi.CreateContact(syncContact);
 					if (response.Successful == true && response.SyncedContactId.HasValue)
 					{
 						var syncedId = response.SyncedContactId.Value.ToString();
 						var success = await UpdateContactExternalSyncId(
-										contactResultInfo.IdContact, syncedId, 4) > 0;
+										contactResultInfo.IdContact, syncedId, (int) SyncProviderType.ReSource) > 0;
 						if (success && contactInfo != null)
 						{
-							if (contactInfo.ExternalSyncInfo == null)
-							{
-								contactInfo.ExternalSyncInfo = new ExternalSyncInfo();
-							}
 							contactInfo.ExternalSyncInfo.ReSource = syncedId;
 						}
 					}
@@ -351,18 +351,15 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				{
 					var syncContact = Mapper.Map<SyncContact>(contact);
 					syncContact.Id = contactResultInfo.IdContact;
+					syncContact.AgentEmail = (await _accountBL.GetAgentByIdAgentAsync(contact.IdAgent))?.AgentEmail;
 					var response = _contactSyncApi.UpdateContact(syncContact.SyncedContactId, syncContact);
 					if (response.Successful == true && response.SyncedContactId.HasValue)
 					{
 						var syncedId = response.SyncedContactId.Value.ToString();
 						var success = await UpdateContactExternalSyncId(
-										contactResultInfo.IdContact, syncedId, 4) > 0;
+										contactResultInfo.IdContact, syncedId, (int) SyncProviderType.ReSource) > 0;
 						if (success && contactInfo != null)
 						{
-							if (contact.ExternalSyncInfo == null)
-							{
-								contact.ExternalSyncInfo = new ExternalSync();
-							}
 							contact.ExternalSyncInfo.ReSource = syncedId;
 						}
 					}
@@ -383,8 +380,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			{
 				try
 				{
-					var success = await DeleteContactExternalSyncId(contact.IdContact, 4) > 0;
-					if (success && contact.ExternalSyncInfo != null)
+					var success = await DeleteContactExternalSyncId(contact.IdContact, 
+									(int) SyncProviderType.ReSource) > 0;
+					if (success)
 					{
 						contact.ExternalSyncInfo.ReSource = string.Empty;
 					}
@@ -461,7 +459,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 						int.TryParse(contact.ExternalSyncInfo.ReSource, out tempSyncId) &&
 						tempSyncId > 0)
 					{
-						_contactSyncApi.DeleteContact(tempSyncId, contact.AgentName);
+						_contactSyncApi.DeleteContact(tempSyncId,
+							(await _accountBL.GetAgentByIdAgentAsync(contact.IdAgent))?.AgentEmail);
 					}
 				}
 				catch (Exception ex)
@@ -476,7 +475,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			if (syncWithReSource)
 			{
-				await _contactsDAL.DeleteContactExternalSyncId(idContact, 4);
+				await _contactsDAL.DeleteContactExternalSyncId(idContact, (int) SyncProviderType.ReSource);
 			}
 
 			if (isSuccessful && _elasticSearchConfigurationProvider.Enabled)

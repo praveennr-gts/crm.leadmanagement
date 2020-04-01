@@ -1,16 +1,8 @@
-﻿using System.Configuration;
+﻿using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using System.Configuration;
 
 namespace Gabriels.CRM.ExchangeWebServicesSync
 {
-
-	public enum SyncProviderType
-	{
-		ExchangeOffice365 = 1,
-		Google = 2,
-		ExchangeServer = 3,
-		ReSource = 4
-	}
-
 	public enum SyncType
 	{
 		Undefined = 0,
