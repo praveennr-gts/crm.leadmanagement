@@ -34,6 +34,7 @@ BEGIN
 		,@IsShared BIT=0
 		,@IdWebsite_Status INT = 0
 		,@AccountHierarchy NVARCHAR(255)
+		,@CompanyLeadFlag INT = NULL
 
 
 	SELECT @Idlead = IdLead
@@ -61,6 +62,19 @@ BEGIN
 			,@AccountHierarchy = A.AccountHierarchy
 		FROM dbo.AppUser A WITH (NOLOCK)
 		WHERE A.IdAppUser = @IdAppUser
+		
+		SELECT @CompanyLeadFlag = AC.IdAppUserContext
+		FROM AppUser_Contexts AC WITH (NOLOCK)
+		INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
+		INNER JOIN ROLES R WITH (NOLOCK) ON ACR.IdRole = R.IdRole
+			AND R.IdWebsite = 526
+			AND R.RoleName IN (
+				'City Realty Manager'
+				,'City Realty Consultant'
+				,'Clearing Center Manager'
+				,'Clearing Center Consultant'
+				)
+		WHERE AC.IdAppUser = @IdAppUser
 
 	
 	END
@@ -341,6 +355,14 @@ BEGIN
 					AND a.Active = 1
 					)
 				)
+				AND 1 = (
+							CASE 
+								WHEN @CompanyLeadFlag IS NOT NULL
+									AND ISNULL(d.LeadFlag, '') <> 'Company Lead'
+									THEN 0
+								ELSE 1
+								END
+							)
 	END
 
 	EXEC [usp_GetContactTypesByIdContact] @IdContact
