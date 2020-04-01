@@ -103,7 +103,7 @@ BEGIN
 			,a.DateCreated AS 'Referral Date'
 		FROM Contact a WITH (NOLOCK)
 		LEFT JOIN dbo.ContactPreference cp WITH (NOLOCK) ON a.IdContact = cp.idcontact
-		INNER JOIN dbo.Lead l WITH (NOLOCK) ON a.IdContact = l.IdContact
+		INNER JOIN dbo.Lead l WITH (NOLOCK) ON a.IdContact = l.IdContact AND l.LeadFlag='Company Lead'
 		INNER JOIN dbo.Configuration_ContactStatus ls WITH (NOLOCK) ON a.IdContactStatus = ls.IdContactStatus
 			AND ls.IdWebsite = @IdWebsite_Status
 		INNER JOIN dbo.LeadType lt WITH (NOLOCK) ON l.IdLeadType = lt.IdLeadType
@@ -212,7 +212,7 @@ BEGIN
 		SELECT IdContact
 			,Country
 			,ROW_NUMBER() OVER (
-				PARTITION BY IdContactAddress ORDER BY IdContactAddress
+				PARTITION BY IdContact ORDER BY IdContactAddress
 				) AS RowNo
 		FROM dbo.ContactAddresses WITH (NOLOCK)
 		) ca ON a.IdContact = ca.IdContact

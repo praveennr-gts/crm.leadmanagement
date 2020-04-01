@@ -55,7 +55,7 @@ BEGIN
 		,L.IdLead
 		,L.Referral
 	FROM Contact C WITH (NOLOCK)
-	INNER JOIN LEAD L WITH (NOLOCK) ON L.IdContact = C.IdContact
+	INNER JOIN LEAD L WITH (NOLOCK) ON L.IdContact = C.IdContact AND L.LeadFlag='Company Lead'
 	LEFT JOIN ContactSecondaryOwners cso WITH(NOLOCK)
 	ON c.IdContact=cso.IdContact
 	LEFT JOIN dbo.Cache_Agent caa WITH (NOLOCK) ON c.IdAgent = caa.IdAgent
