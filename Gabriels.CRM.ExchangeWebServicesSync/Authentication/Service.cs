@@ -3,6 +3,7 @@ using Microsoft.Exchange.WebServices.Data;
 using System;
 using System.Linq;
 using System.Net;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
 
 namespace Gabriels.CRM.ExchangeWebServicesSync
 {

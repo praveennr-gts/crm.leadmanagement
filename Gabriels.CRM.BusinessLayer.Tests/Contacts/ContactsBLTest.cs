@@ -17,6 +17,7 @@ using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 using Gabriels.CRM.DataAccessLayer.Entities.RecordES.Listing;
 using Gabriels.CRM.Common.Enums;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.DataAccessLayerContracts.Account;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts;
@@ -28,7 +29,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq.Expressions;
 using System.Threading.Tasks;
-using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.BusinessLayer.Account;
+using Gabriels.CRM.BusinessLayer.Contacts.SyncApi;
 
 namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 {
@@ -119,23 +121,24 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var contactESInfoByContactInfoGetter = new Mock<IContactESInfoByContactInfoGetter>();
 			var contactValidatorBL = new Mock<IContactValidatorBL>();
 			var authorizationManager = new Mock<IAuthorizationManager>();
+			var contactSyncApi = new Mock<IContactSyncApi>();
+			var accountBL = new Mock<IAccountBL>();
 
-
-		contactsDAL.Setup(
-					dal =>
-						dal.CreateContactAsync(It.IsAny<ContactInfo>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(),
-							It.IsAny<string>())).Returns(Task.FromResult(new ContactResultInfo()));
+			contactsDAL.Setup(dal => dal.CreateContactAsync(It.IsAny<ContactInfo>(), It.IsAny<int>(), It.IsAny<int>(),
+					It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>()))
+				.Returns(Task.FromResult(new ContactResultInfo()));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
-				.Returns(new ApplicationUser { Website = new Website() });
+				.Returns(new ApplicationUser {Website = new Website()});
 
 			elasticSearchConfigurationProvider.Setup(provider => provider.Enabled).Returns(true);
 
 			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object,
-				configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object, dxServiceProxyBL.Object, elasticSearchConfigurationProvider.Object,
-				contactESInfoByContactInfoGetter.Object, contactValidatorBL.Object, authorizationManager.Object);
+				configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object, dxServiceProxyBL.Object,
+				elasticSearchConfigurationProvider.Object, contactESInfoByContactInfoGetter.Object,
+				contactValidatorBL.Object, authorizationManager.Object, contactSyncApi.Object, accountBL.Object);
 
 			//Act
-			var result = await contactsBL.CreateContactAsync(new Contact());
+			var result = await contactsBL.CreateContactAsync(new Contact(), It.IsAny<bool>());
 
 			//Assert
 			Assert.IsNotNull(result);
@@ -156,24 +159,28 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var contactESInfoByContactInfoGetter = new Mock<IContactESInfoByContactInfoGetter>();
 			var contactValidatorBL = new Mock<IContactValidatorBL>();
 			var authorizationManager = new Mock<IAuthorizationManager>();
+			var contactSyncApi = new Mock<IContactSyncApi>();
+			var accountBL = new Mock<IAccountBL>();
 
-			contactsDAL.Setup(
-				dal =>
-					dal.UpdateContactAsync(It.IsAny<ContactInfo>(), It.IsAny<int>(), It.IsAny<int>())).Returns(Task.FromResult(new ContactResultInfo()));
+			contactsDAL.Setup(dal => dal.UpdateContactAsync(It.IsAny<ContactInfo>(), It.IsAny<int>(), It.IsAny<int>()))
+				.Returns(Task.FromResult(new ContactResultInfo()));
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
-				.Returns(new ApplicationUser { Website = new Website() });
+				.Returns(new ApplicationUser {Website = new Website()});
 
 			elasticSearchConfigurationProvider.Setup(provider => provider.Enabled).Returns(true);
 
-			contactESInfoByContactInfoGetter.Setup(getter => getter.GetRecordAsync(It.IsAny<ContactInfo>(), It.IsAny<ContactInfo>())).Returns(Task.FromResult(new ContactESInfo()));
+			contactESInfoByContactInfoGetter.Setup(getter => getter.GetRecordAsync(It.IsAny<ContactInfo>(),
+					It.IsAny<ContactInfo>()))
+				.Returns(Task.FromResult(new ContactESInfo()));
 
 			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object,
-				configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object, dxServiceProxyBL.Object, elasticSearchConfigurationProvider.Object,
-				contactESInfoByContactInfoGetter.Object, contactValidatorBL.Object, authorizationManager.Object);
+				configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object, dxServiceProxyBL.Object,
+				elasticSearchConfigurationProvider.Object, contactESInfoByContactInfoGetter.Object,
+				contactValidatorBL.Object, authorizationManager.Object, contactSyncApi.Object, accountBL.Object);
 
 			//Act
-			var result = await contactsBL.UpdateContactAsync(new Contact());
+			var result = await contactsBL.UpdateContactAsync(new Contact(), It.IsAny<bool>());
 
 			//Assert
 			Assert.IsNotNull(result);
@@ -980,8 +987,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 				configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object, dxServiceProxyBL.Object);
 
 			//Act
-			AsyncTestDelegate testDelegate =
-				async () => await contactsBL.RemoveTagsAsync(new IntValue[] {});
+			AsyncTestDelegate testDelegate = async () => await contactsBL.RemoveTagsAsync(It.IsNotNull<IEnumerable<IntValue>>());
 
 			//Assert
 			Assert.DoesNotThrowAsync(testDelegate);
@@ -1255,30 +1261,33 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var contactESInfoByContactInfoGetter = new Mock<IContactESInfoByContactInfoGetter>();
 			var contactValidatorBL = new Mock<IContactValidatorBL>();
 			var authorizationManager = new Mock<IAuthorizationManager>();
-
+			var contactSyncApi = new Mock<IContactSyncApi>();
+			var accountBL = new Mock<IAccountBL>();
 			var accountDAL = new Mock<IAccountDAL>();
 
-			contactsDAL.Setup(
-				dal =>
-					dal.SearchFollowUpContactsAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<DateTime?>(), It.IsAny<DateTime>(), It.IsAny<int>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<string>()))
-						.Returns(Task.FromResult(new Tuple<IEnumerable<ContactESInfo>, int>(new List<ContactESInfo>(), It.IsAny<int>())));
+			contactsDAL.Setup(dal => dal.SearchFollowUpContactsAsync(It.IsAny<string>(), It.IsAny<string>(),
+				It.IsAny<DateTime?>(), It.IsAny<DateTime>(), It.IsAny<int>(), It.IsAny<int?>(), It.IsAny<string>(),
+				It.IsAny<bool>(), It.IsAny<string>())).Returns(Task.FromResult(
+				new Tuple<IEnumerable<ContactESInfo>, int>(new List<ContactESInfo>(), It.IsAny<int>())));
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
 
-			configurationBL.Setup(config => config.GetFollowUpLeadConfigurationInfoAsync()).Returns(Task.FromResult(new FollowUpLeadConfiguration() { Rules = "{test:3}" }));
+			configurationBL.Setup(config => config.GetFollowUpLeadConfigurationInfoAsync())
+				.Returns(Task.FromResult(new FollowUpLeadConfiguration() {Rules = "{test:3}"}));
 
-			timeZoneBL.Setup(bl => bl.ConvertToServerTimeZone(It.IsAny<DateTime?>(), It.IsAny<int>())).Returns(DateTime.Now);
+			timeZoneBL.Setup(bl => bl.ConvertToServerTimeZone(It.IsAny<DateTime?>(), It.IsAny<int>()))
+				.Returns(DateTime.Now);
 
 			elasticSearchConfigurationProvider.Setup(provider => provider.Enabled).Returns(true);
 
 			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object,
-				configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object, dxServiceProxyBL.Object, elasticSearchConfigurationProvider.Object,
-				contactESInfoByContactInfoGetter.Object, contactValidatorBL.Object, authorizationManager.Object);
+				configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object, dxServiceProxyBL.Object,
+				elasticSearchConfigurationProvider.Object, contactESInfoByContactInfoGetter.Object,
+				contactValidatorBL.Object, authorizationManager.Object, contactSyncApi.Object, accountBL.Object);
 
 			//Act
-			var result =
-				await
-					contactsBL.SearchFollowUpContactsAsync("test", It.IsAny<bool>(), It.IsAny<int>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<bool>());
+			var result = await contactsBL.SearchFollowUpContactsAsync("test", It.IsAny<bool>(), It.IsAny<int>(),
+				It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<bool>());
 
 			//Assert
 			Assert.IsNotNull(result);

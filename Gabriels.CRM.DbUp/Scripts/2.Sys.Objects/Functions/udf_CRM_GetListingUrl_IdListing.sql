@@ -31,6 +31,10 @@ BEGIN
 	Select @IdAccount=Val From @ListingValues Where Id=3
 	Select @ListingId=Val From @ListingValues Where Id=4
 
+	SELECT @ListingId = @ListingId + '-' + Val  
+	FROM @ListingValues
+	WHERE Id > 4
+
 	Select @ClientIdWebsite=ClientIdWebsite,
 	@WebSiteUrl=WebsiteURL
 	From Cache_ParentAccounts

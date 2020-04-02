@@ -12,6 +12,7 @@ using Gabriels.CRM.BusinessLayer.Contacts.Mappers.Metadata;
 using Gabriels.CRM.BusinessLayer.Contacts.Mappers.Metadata.Abstract;
 using Gabriels.CRM.BusinessLayer.Contacts.Processsors;
 using Gabriels.CRM.BusinessLayer.Contacts.Searchers;
+using Gabriels.CRM.BusinessLayer.Contacts.SyncApi;
 using Gabriels.CRM.BusinessLayer.Deals;
 using Gabriels.CRM.BusinessLayer.Deals.Processsors;
 using Gabriels.CRM.BusinessLayer.DXServiceProxy;
@@ -39,6 +40,7 @@ using Gabriels.CRM.BusinessLayer.Templates;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.BusinessLayer.Views;
 using Gabriels.CRM.BusinessLayer.Views.Validators;
+using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Interceptors.Setup;
 using Module = Autofac.Module;
 using Gabriels.CRM.BusinessLayer.Agents;
@@ -104,6 +106,7 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<ContactStatusBulkHandlerBL>().As<IContactStatusBulkHandlerBL>();
 			builder.RegisterType<ContactAgentBulkHandlerBL>().As<IContactAgentBulkHandlerBL>();
 			builder.RegisterType<ContactTypesBulkHandlerBL>().As<IContactTypesBulkHandlerBL>();
+			builder.RegisterType<ContactSyncBulkHandlerBL>().As<IContactSyncBulkHandlerBL>();
 
 			builder.RegisterType<ListingSearchTemplatesBL>().As<IListingSearchTemplatesBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<ContactsByIdCampaignSearcher>().As<IContactsByIdCampaignSearcher>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
@@ -180,6 +183,9 @@ namespace Gabriels.CRM.BusinessLayer
 
 			builder.RegisterType<ConfluenceHelpBL>().As<IConfluenceHelpBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<TooltipHtmlNodesProvider>().As<ITooltipHtmlNodesProvider>().SingleInstance();
+
+			builder.RegisterType<AuthorizationManager>().As<IAuthorizationManager>().SingleInstance();
+			builder.RegisterType<ContactSyncApi>().As<IContactSyncApi>().SingleInstance();
 		}
 	}
 }

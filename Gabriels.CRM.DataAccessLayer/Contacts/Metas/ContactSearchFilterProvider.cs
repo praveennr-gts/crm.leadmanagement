@@ -571,5 +571,23 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 			return null;
 		}
 
+		public QueryContainer GetSyncWithResourceFilter(bool? syncWithResource)
+		{
+			if (syncWithResource.HasValue)
+			{
+				var qcd = new QueryContainerDescriptor<ContactESInfo>().Nested(n =>
+							n.Path(p => p.ExternalSyncInfo).Query(q =>
+								q.Bool(b => b.Must(m => m.Exists(e => e.Field(f => f.ExternalSyncInfo.ReSource)))))) &&
+						new QueryContainerDescriptor<ContactESInfo>().Nested(n =>
+							n.Path(p => p.ExternalSyncInfo).Query(q =>
+								q.Bool(b => b.MustNot(m => m.Term(term =>
+									term.Field(field => field.ExternalSyncInfo.ReSource).Value(string.Empty))))));
+				return syncWithResource.Value ? qcd : !qcd;
+			}
+			else
+			{
+				return null;
+			}
+		}
 	}
 }
