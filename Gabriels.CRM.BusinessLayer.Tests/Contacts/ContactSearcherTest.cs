@@ -8,7 +8,7 @@ using Gabriels.CRM.BusinessLayer.DXServiceProxy;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
-using Gabriels.CRM.BusinessLayer.ListingSearchFilters;
+using Gabriels.CRM.BusinessLayer.ListingSearch;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
@@ -55,14 +55,14 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 
 			var accountDAL = new Mock<IAccountDAL>();
 
-			contactsGetter.Setup(
-				getter =>
-					getter.GetAsync(It.IsAny<string>(), It.IsAny<string>(),
-						It.IsAny<IEnumerable<int>>(), It.IsAny<IEnumerable<string>>(), It.IsAny<IEnumerable<string>>(),
-						It.IsAny<int>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<IEnumerable<string>>(),
-						It.IsAny<IEnumerable<string>>(), It.IsAny<IEnumerable<string>>(),
-						It.IsAny<IEnumerable<string>>(), It.IsAny<string>(), It.IsAny<IEnumerable<int>>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<IEnumerable<string>>()))
-				.Returns(Task.FromResult(new Tuple<IEnumerable<ContactESInfo>, int>(new List<ContactESInfo>(), It.IsAny<int>())));
+			contactsGetter.Setup(getter => getter.GetAsync(It.IsAny<string>(), It.IsAny<string>(),
+					It.IsAny<IEnumerable<int>>(), It.IsAny<IEnumerable<string>>(), It.IsAny<IEnumerable<string>>(),
+					It.IsAny<int>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(),
+					It.IsAny<IEnumerable<string>>(), It.IsAny<IEnumerable<string>>(), It.IsAny<IEnumerable<string>>(),
+					It.IsAny<IEnumerable<string>>(), It.IsAny<string>(), It.IsAny<IEnumerable<int>>(), It.IsAny<bool>(),
+					It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<IEnumerable<string>>(), It.IsAny<bool>()))
+				.Returns(Task.FromResult(
+					new Tuple<IEnumerable<ContactESInfo>, int>(new List<ContactESInfo>(), It.IsAny<int>())));
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
 
@@ -74,12 +74,10 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 				contactCollectionParentContactProcessor.Object, contactCollectionCompanyInfoProcessor.Object);
 
 			//Act
-			var result =
-				await
-					contactSearcher.SearchContactsAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(),
-						It.IsAny<int>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(),
-						It.IsAny<IEnumerable<ContactType>>(), It.IsAny<IEnumerable<ContactType>>(), It.IsAny<IEnumerable<IntValue>>(),
-						It.IsAny<IEnumerable<IntValue>>(), It.IsAny<string>());
+			var result = await contactSearcher.SearchContactsAsync(It.IsAny<string>(), It.IsAny<string>(),
+				It.IsAny<string>(), It.IsAny<int>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<string>(),
+				It.IsAny<bool>(), It.IsAny<IEnumerable<ContactType>>(), It.IsAny<IEnumerable<ContactType>>(),
+				It.IsAny<IEnumerable<IntValue>>(), It.IsAny<IEnumerable<IntValue>>(), It.IsAny<string>());
 
 			//Assert
 			Assert.IsNotNull(result);
@@ -111,14 +109,15 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 
 			var accountDAL = new Mock<IAccountDAL>();
 
-			contactsForClearingCenterManagerGetter.Setup(
-				getter =>
-					getter.GetAsync(It.IsAny<string>(), It.IsAny<string>(),
-						It.IsAny<IEnumerable<int>>(), It.IsAny<IEnumerable<string>>(), It.IsAny<IEnumerable<string>>(),
-						It.IsAny<int>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<IEnumerable<string>>(),
-						It.IsAny<IEnumerable<string>>(), It.IsAny<IEnumerable<string>>(),
-						It.IsAny<IEnumerable<string>>(), It.IsAny<IEnumerable<int>>(), It.IsAny<IEnumerable<int>>(), It.IsAny<bool>(), It.IsAny<bool>()))
-				.Returns(Task.FromResult(new Tuple<IEnumerable<ContactESInfo>, int>(new List<ContactESInfo>(), It.IsAny<int>())));
+			contactsForClearingCenterManagerGetter.Setup(getter => getter.GetAsync(It.IsAny<string>(),
+					It.IsAny<string>(), It.IsAny<IEnumerable<int>>(), It.IsAny<IEnumerable<string>>(),
+					It.IsAny<IEnumerable<string>>(), It.IsAny<int>(), It.IsAny<int?>(), It.IsAny<string>(),
+					It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<IEnumerable<string>>(),
+					It.IsAny<IEnumerable<string>>(), It.IsAny<IEnumerable<string>>(), It.IsAny<IEnumerable<string>>(),
+					It.IsAny<IEnumerable<int>>(), It.IsAny<IEnumerable<int>>(), It.IsAny<bool>(), It.IsAny<bool>(),
+					It.IsAny<bool>()))
+				.Returns(Task.FromResult(
+					new Tuple<IEnumerable<ContactESInfo>, int>(new List<ContactESInfo>(), It.IsAny<int>())));
 
 			authorizationManager.Setup(manger => manger.UserHasClearingCenterManagerBehaviour).Returns(true);
 

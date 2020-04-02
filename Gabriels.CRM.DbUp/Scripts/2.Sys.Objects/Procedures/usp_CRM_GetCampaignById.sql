@@ -86,6 +86,9 @@ BEGIN
 				,DateUnsubscribed = f.LastDateValidated
 				,EmailBounced = ISNULL(i.CNT, 0)
 				,a.SerializedSearchParameters
+				,a.AlertType
+				,a.IdTemplate
+				,TemplateName=et.Name
 			FROM [ext].[vw_ListingAlert_ListingAlerts] a WITH (NOLOCK)
 			LEFT JOIN dbo.Lead b ON a.IdLead = b.IdLead
 			LEFT JOIN dbo.Contact c ON b.IdContact = c.IdContact
@@ -110,6 +113,7 @@ BEGIN
 				AND g.ValidationStatus = 10
 			LEFT JOIN #T i ON a.IdCampaign = i.IdCampaign
 				AND i.ValidationStatus = - 100
+			LEFT JOIN EmailTemplate et ON a.IdTemplate=et.IdEmailTemplate
 			WHERE a.IdCampaign = @IdCampaign
 		END
 
@@ -151,6 +155,7 @@ BEGIN
 		END
 	END
 END
+
 GO
 
 GRANT EXEC

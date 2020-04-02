@@ -179,6 +179,7 @@
     <Compile Include="Base\BaseDataAccessLayer.cs" />
     <Compile Include="Base\Configuration\ElasticSearch\ElasticSearchClientProvider.cs" />
     <Compile Include="Base\Configuration\ElasticSearch\ElasticSearchConfigurationProvider.cs" />
+    <Compile Include="Base\Configuration\Sql\CRMListingAlertSqlConfigurationProvider.cs" />
     <Compile Include="Base\Configuration\Sql\CRMListingsSqlConfigurationProvider.cs" />
     <Compile Include="Base\Contracts\IElasticSearchDataAccessLayer.cs" />
     <Compile Include="Campaign\CampaignDAL.cs" />
@@ -221,6 +222,8 @@
     <Compile Include="EWS\EWSDAL.cs" />
     <Compile Include="Files\FilesDAL.cs" />
     <Compile Include="Help\ConfluenceHelpDAL.cs" />
+    <Compile Include="ListingSearch\ListingSearchDAL.cs" />
+    <Compile Include="ListingSearch\ListingSearchTemplatesDAL.cs" />
     <Compile Include="MarketingAutomationSettings\MarketingAutomationSettingsDAL.cs" />
     <Compile Include="MassEmail\MassEmailDAL.cs" />
     <Compile Include="PropertyWebsite\PropertyWebsiteDAL.cs" />

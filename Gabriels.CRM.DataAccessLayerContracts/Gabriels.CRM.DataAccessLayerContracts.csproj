@@ -94,6 +94,7 @@
     <Compile Include="Account\IAdminToolSSODAL.cs" />
     <Compile Include="Base\Configuration\ElasticSearch\IElasticSearchClientProvider.cs" />
     <Compile Include="Base\Configuration\ElasticSearch\IElasticSearchConfigurationProvider.cs" />
+    <Compile Include="Base\Configuration\Sql\ICRMListingAlertSqlConfigurationProvider.cs" />
     <Compile Include="Base\Configuration\Sql\ICRMListingsSqlConfigurationProvider.cs" />
     <Compile Include="Base\Configuration\Sql\ICRMSqlConfigurationProvider.cs" />
     <Compile Include="Base\Configuration\Sql\ISqlConfigurationProvider.cs" />
@@ -126,6 +127,8 @@
     <Compile Include="EWS\IEWSDAL.cs" />
     <Compile Include="Files\IFilesDAL.cs" />
     <Compile Include="Help\IConfluenceHelpDAL.cs" />
+    <Compile Include="ListingSearch\IListingSearchDAL.cs" />
+    <Compile Include="ListingSearch\IListingSearchTemplatesDAL.cs" />
     <Compile Include="MarketingAutomationSettings\IMarketingAutomationSettingsDAL.cs" />
     <Compile Include="MassEmail\IMassEmailDAL.cs" />
     <Compile Include="PropertyWebsite\IPropertyWebsiteDAL.cs" />

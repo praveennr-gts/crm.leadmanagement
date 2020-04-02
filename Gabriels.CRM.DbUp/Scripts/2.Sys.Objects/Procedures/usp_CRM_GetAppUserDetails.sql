@@ -13,6 +13,21 @@ AS
 BEGIN
 	SET NOCOUNT ON;
 
+	DECLARE @TeamName VARCHAR(500)
+		,@RoleFeatures VARCHAR(MAX) = NULL
+
+	SELECT @RoleFeatures = RF.Features
+	FROM AppUser_Contexts AC WITH (NOLOCK)
+	INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
+	INNER JOIN Role_Features RF WITH (NOLOCK) ON RF.IdRole = ACR.IdRole
+	WHERE AC.IdAppUser = @IdAppUser
+
+	SELECT @TeamName = CA.TeamName
+	FROM Cache_Agent CA WITH (NOLOCK)
+	INNER JOIN AppUser A WITH (NOLOCK) ON CA.IdAgent = A.IdRecord
+		AND CA.IdAccountGroup = A.IdAccountGroup
+	WHERE A.IdAppUser = @IdAppUser;;
+
 	WITH UserIdentification (
 		IdAppUser
 		,IdAccountGroup
@@ -41,7 +56,7 @@ BEGIN
 		,GoogleSyncEnabled = ISNULL(ag.GoogleSyncEnabled, 0)
 		,ExchangeSyncEnabled = ISNULL(ae.ExchangeSyncEnabled, 0)
 		,FeatureConfiguration = ISNULL(b.Configuration, '')
-		,UserFeatures = ISNULL(af.Features, '')
+		,UserFeatures = COALESCE(af.Features, @RoleFeatures, '')
 		,TemplateHeaderLogo = COALESCE(CR.TemplateHeaderLogo, b.TemplateHeaderLogo, '')
 		,TemplateHeaderLogoDark = REPLACE(COALESCE(CR.TemplateHeaderLogo, b.TemplateHeaderLogo, ''), '/bright/', '/dark/')
 		,AuthenticationToken = a.AuthenticationToken
@@ -75,8 +90,10 @@ BEGIN
 		,ProfileImageUrl = ap.ProfileImageUrl
 		,AccountHierarchy = a.AccountHierarchy
 		,WebsiteAccountHierarchy = CWAH.AccountHierarchy
-		,ListingsQueryAccountFilterType = ISNULL(cws.ListingsQueryAccountFilterType, 3)
+		,ListingsQueryAccountFilterType = ISNULL(cws.ListingsQueryAccountFilterType, 1)
+		,PrivateListingsQueryAccountFilterType = ISNULL(cws.PrivateListingsQueryAccountFilterType, 1)
 		,AgentOfficeAccountWebsiteUrl = c.LocalSiteURL
+		,TeamName = ISNULL(@TeamName, '')
 	FROM UserIdentification
 	INNER JOIN dbo.AppUser a WITH (NOLOCK) ON UserIdentification.IdAppUser = a.IdAppUser
 	LEFT JOIN dbo.AppUser_GoogleSync ag WITH (NOLOCK) ON a.IdAppUser = ag.IdAppUser

@@ -1,0 +1,12 @@
+
+IF NOT EXISTS (
+		SELECT TOP 1 1
+		FROM INFORMATION_SCHEMA.COLUMNS
+		WHERE TABLE_NAME = 'File_Public'
+			AND COLUMN_NAME = 'IsSharedWithAgents'
+		)
+BEGIN
+	ALTER TABLE File_Public ADD IsSharedWithAgents BIT
+
+END
+GO

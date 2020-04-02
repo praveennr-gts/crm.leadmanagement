@@ -16,21 +16,21 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 				.ForMember(dst => dst.SubscribedToEmails,
 					map => map.ResolveUsing(src => src.IsSubscribedToEmails))
 				.ForMember(dst => dst.DateCreated,
-					map => map.ResolveUsing(src => src.Date.DateCreated))
+					map => map.ResolveUsing(src => src.Date?.DateCreated))
 				.ForMember(dst => dst.DateAssigned,
-					map => map.ResolveUsing(src => src.Date.DateAssigned))
+					map => map.ResolveUsing(src => src.Date?.DateAssigned))
 				.ForMember(dst => dst.LastActive,
-					map => map.ResolveUsing(src => src.Date.LastActive))
+					map => map.ResolveUsing(src => src.Date?.LastActive))
 				.ForMember(dst => dst.Birthday,
-					map => map.ResolveUsing(src => src.Date.Birthday))
+					map => map.ResolveUsing(src => src.Date?.Birthday))
 				.ForMember(dst => dst.Anniversary,
-					map => map.ResolveUsing(src => src.Date.Anniversary))
+					map => map.ResolveUsing(src => src.Date?.Anniversary))
 				.ForMember(dst => dst.PurchaseDate,
-					map => map.ResolveUsing(src => src.Date.PurchaseDate))
+					map => map.ResolveUsing(src => src.Date?.PurchaseDate))
 				.ForMember(dst => dst.Company,
 					map => map.ResolveUsing(src => src.IdCompany.HasValue && src.IdCompany > 0 ? new ContactCompanyInfo { IdCompany = src.IdCompany } : null))
 				.ForMember(dst => dst.Flag,
-					map => map.ResolveUsing(src => src.Lead != null ? src.Lead.Flag : null))
+					map => map.ResolveUsing(src => src.Lead?.Flag))
 				.ForMember(x => x.Preference, opt => opt.Ignore());
 
 			CreateMap<EmailESInfo, ContactEmailInfo>()
@@ -58,57 +58,57 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 
 			CreateMap<ResidentialBuyerESInfo, ContactPreferenceInfo>()
 				.ForMember(dst => dst.MinPriceResidential,
-					map => map.ResolveUsing(src => src.Price != null ? src.Price.Min : null))
+					map => map.ResolveUsing(src => src.Price?.Min))
 				.ForMember(dst => dst.MaxPriceResidential,
-					map => map.ResolveUsing(src => src.Price != null ? src.Price.Max : null))
+					map => map.ResolveUsing(src => src.Price?.Max))
 				.ForMember(dst => dst.MinSqFtResidential,
-					map => map.ResolveUsing(src => src.Sqft != null ? src.Sqft.Min : null))
+					map => map.ResolveUsing(src => src.Sqft?.Min))
 				.ForMember(dst => dst.MaxSqFtResidential,
-					map => map.ResolveUsing(src => src.Sqft != null ? src.Sqft.Max : null))
+					map => map.ResolveUsing(src => src.Sqft?.Max))
 				.ForMember(dst => dst.ResidentialBudget,
 					map => map.ResolveUsing(src => src.Budget));
 
 			CreateMap<CommercialBuyerESInfo, ContactPreferenceInfo>()
 				.ForMember(dst => dst.MinPriceCommercial,
-					map => map.ResolveUsing(src => src.Price != null ? src.Price.Min : null))
+					map => map.ResolveUsing(src => src.Price?.Min))
 				.ForMember(dst => dst.MaxPriceCommercial,
-					map => map.ResolveUsing(src => src.Price != null ? src.Price.Max : null))
+					map => map.ResolveUsing(src => src.Price?.Max))
 				.ForMember(dst => dst.MinSqFtCommercial,
-					map => map.ResolveUsing(src => src.Sqft != null ? src.Sqft.Min : null))
+					map => map.ResolveUsing(src => src.Sqft?.Min))
 				.ForMember(dst => dst.MaxSqFtCommercial,
-					map => map.ResolveUsing(src => src.Sqft != null ? src.Sqft.Max : null))
+					map => map.ResolveUsing(src => src.Sqft?.Max))
 				.ForMember(dst => dst.MinCeilingHeight,
-					map => map.ResolveUsing(src => src.CeilingHeight != null ? src.CeilingHeight.Min : null))
+					map => map.ResolveUsing(src => src.CeilingHeight?.Min))
 				.ForMember(dst => dst.MaxCeilingHeight,
-					map => map.ResolveUsing(src => src.CeilingHeight != null ? src.CeilingHeight.Max : null))
+					map => map.ResolveUsing(src => src.CeilingHeight?.Max))
 				.ForMember(dst => dst.MinCapRate,
-					map => map.ResolveUsing(src => src.CapRate != null ? src.CapRate.Min : null))
+					map => map.ResolveUsing(src => src.CapRate?.Min))
 				.ForMember(dst => dst.MaxCapRate,
-					map => map.ResolveUsing(src => src.CapRate != null ? src.CapRate.Max : null))
+					map => map.ResolveUsing(src => src.CapRate?.Max))
 				.ForMember(dst => dst.MinPercentageOfOffice,
-					map => map.ResolveUsing(src => src.PercentageOfOffice != null ? src.PercentageOfOffice.Min : null))
+					map => map.ResolveUsing(src => src.PercentageOfOffice?.Min))
 				.ForMember(dst => dst.MaxPercentageOfOffice,
-					map => map.ResolveUsing(src => src.PercentageOfOffice != null ? src.PercentageOfOffice.Max : null))
+					map => map.ResolveUsing(src => src.PercentageOfOffice?.Max))
 				.ForMember(dst => dst.CommercialBudget,
 					map => map.ResolveUsing(src => src.Budget));
 
 			CreateMap<SellerESInfo, SellerPreferenceInfo>()
 				.ForMember(dst => dst.MinPrice,
-					map => map.ResolveUsing(src => src.Price != null ? src.Price.Min : null))
+					map => map.ResolveUsing(src => src.Price?.Min))
 				.ForMember(dst => dst.MaxPrice,
-					map => map.ResolveUsing(src => src.Price != null ? src.Price.Max : null));
+					map => map.ResolveUsing(src => src.Price?.Max));
 
 			CreateMap<RenterESInfo, RenterPreferenceInfo>()
 				.ForMember(dst => dst.MinPrice,
-					map => map.ResolveUsing(src => src.Price != null ? src.Price.Min : null))
+					map => map.ResolveUsing(src => src.Price?.Min))
 				.ForMember(dst => dst.MaxPrice,
-					map => map.ResolveUsing(src => src.Price != null ? src.Price.Max : null));
+					map => map.ResolveUsing(src => src.Price?.Max));
 
 			CreateMap<LandlordESInfo, LandlordPreferenceInfo>()
 				.ForMember(dst => dst.MinPrice,
-					map => map.ResolveUsing(src => src.Price != null ? src.Price.Min : null))
+					map => map.ResolveUsing(src => src.Price?.Min))
 				.ForMember(dst => dst.MaxPrice,
-					map => map.ResolveUsing(src => src.Price != null ? src.Price.Max : null));
+					map => map.ResolveUsing(src => src.Price?.Max));
 
 			CreateMap<ContactESInfo, ContactAssignmentInfo>()
 				.ForMember(dst => dst.IdContact,
@@ -124,7 +124,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 				.ForMember(dts => dts.DateAssigned,
 					map => map.ResolveUsing(src => src.Date.DateAssigned))
 				.ForMember(dts => dts.Source,
-					map => map.ResolveUsing(src => src.Lead != null  && src.Lead.Type != null ? src.Lead.Type : string.Empty))
+					map => map.ResolveUsing(src => src.Lead?.Type ?? string.Empty))
 				.ForMember(dts => dts.LastActive,
 					map => map.ResolveUsing(src => src.Date.LastActive));
 			

@@ -126,6 +126,13 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 			nameof(SecondaryOwnerInfo.AssignmentType)
 		};
 
+		private static readonly List<string> contactBulkSync = new List<string>
+		{
+			nameof(ContactBulkSyncInfo.IdContact),
+			nameof(ContactBulkSyncInfo.ExternalSyncId),
+			nameof(ContactBulkSyncInfo.SyncProviderType)
+		};
+
 		private static readonly List<string> valueType = new List<string> 
 		{ 
 			nameof(TypeValueInfo<string>.Value)
@@ -217,6 +224,8 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 		{
 			get { return secondaryOwner; }
 		}
+
+		public static List<string> ContactBulkSync => contactBulkSync;
 
 		public static List<string> IntType
 		{

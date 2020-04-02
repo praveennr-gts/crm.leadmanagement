@@ -47,6 +47,8 @@ BEGIN
 		,@FirstName NVARCHAR(100)
 		,@LastName NVARCHAR(100)
 		,@AccountHierarchy NVARCHAR(200)
+		,@LeadFlag VARCHAR(200)
+		,@IdLeadType INT
 
 	--------------------------------------------------------------------------------------------------
 	-- Get Portfolio Details
@@ -57,10 +59,10 @@ BEGIN
 		,@IdAgent = ISNULL(IdAgent, '')
 	FROM dbo.Cache_MyPortfolio
 	WHERE IdUser = @IdUser
-	
-	SET @FirstName = left(@Name, len(@Name)-CHARINDEX(' ', REVERSE(@Name))) 
-	SET @LastName = substring(@Name, len(@Name)-CHARINDEX(' ', REVERSE(@Name))+1, len(@Name))
-	
+
+	SET @FirstName = left(@Name, len(@Name) - CHARINDEX(' ', REVERSE(@Name)))
+	SET @LastName = substring(@Name, len(@Name) - CHARINDEX(' ', REVERSE(@Name)) + 1, len(@Name))
+
 	--------------------------------------------------------------------------------------------------
 	-- Get IdAccount for Without Primary Account
 	---------------------------------------------------------------------------------------------------
@@ -77,10 +79,26 @@ BEGIN
 				)
 	END
 
-	Select @AccountHierarchy=AccountHierarchy
-	From Cache_ParentAccounts
-	Where IdAccountGroup=@IdAccountGroup
-	AND IdAccount=@IdAccount
+	SELECT @AccountHierarchy = AccountHierarchy
+	FROM Cache_ParentAccounts
+	WHERE IdAccountGroup = @IdAccountGroup
+		AND IdAccount = @IdAccount
+
+	IF @IdAccountGroup = 526
+		SET @LeadFlag = 'Company Lead'
+
+	IF EXISTS (
+			SELECT TOP 1 1
+			FROM Configuration_MyPortfolioUsers
+			WHERE IdWebsite = @IdWebsite
+			)
+		SELECT @IdLeadType = IdLeadType
+		FROM Configuration_MyPortfolioUsers
+		WHERE IdWebsite = @IdWebsite
+	ELSE
+		SELECT @IdLeadType = IdLeadType
+		FROM Configuration_MyPortfolioUsers
+		WHERE IdWebsite = 0
 
 	--------------------------------------------------------------------------------------------------
 	-- Check For Existing Lead
@@ -139,9 +157,8 @@ BEGIN
 			,-- IdAccount - int
 			@IdAccountGroup
 			,-- IdAccountGroup - int
-			ISNULL(@FirstName, ''),
-			ISNULL(@LastName, '')
-
+			ISNULL(@FirstName, '')
+			,ISNULL(@LastName, '')
 			,-- Name - nvarchar(100)
 			GETDATE()
 			,1
@@ -150,15 +167,23 @@ BEGIN
 
 		SET @IdContact = SCOPE_IDENTITY()
 
-		SELECT @IdTag=a.IdTag
+		SELECT @IdTag = a.IdTag
 		FROM Configuration_LeadConversion a
-		Inner Join Configuration_Tags b
-		ON a.IdTag=b.IdTag
-		Where a.IdAccountGroup=@IdAccountGroup
-		AND (a.IdAccount=dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup,@IdAccount) OR a.IdAccount=0)
-		AND ((a.IsAgentTag=1 AND Isnull(@IdAgent, '')<>'') OR a.IsAgentTag=0)
-		
-		IF @IdTag<1
+		INNER JOIN Configuration_Tags b ON a.IdTag = b.IdTag
+		WHERE a.IdAccountGroup = @IdAccountGroup
+			AND (
+				a.IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
+				OR a.IdAccount = 0
+				)
+			AND (
+				(
+					a.IsAgentTag = 1
+					AND Isnull(@IdAgent, '') <> ''
+					)
+				OR a.IsAgentTag = 0
+				)
+
+		IF @IdTag < 1
 			SELECT @IdTag = IdTag
 			FROM configuration_tags
 			WHERE IdAccountGroup = @IdAccountGroup
@@ -239,8 +264,9 @@ BEGIN
 		INSERT INTO dbo.Lead (
 			IdWebsite
 			,IdContact
-			,IdUser			
+			,IdUser
 			,IdLeadType
+			,LeadFlag
 			)
 		VALUES (
 			@IdWebsite
@@ -248,7 +274,8 @@ BEGIN
 			@IdContact
 			,@IdUser
 			-- IdUser - int
-			,1110 -- Portfolio Lead
+			,@IdLeadType -- Portfolio Lead
+			,@LeadFlag
 			)
 
 		SET @IdLead = SCOPE_IDENTITY()
@@ -328,35 +355,33 @@ BEGIN
 				WHERE IdAccountgroup = @IdAccountGroup
 					AND RoutingAgentList = '484-500046'
 				)
-			OR (@IdAccountGroup=10 AND @IdAccount=749)
+			OR (
+				@IdAccountGroup = 10
+				AND @IdAccount = 749
+				)
 			SET @RoutingActive = 'N'
+
+		DECLARE @RoutingType VARCHAR(100)
+
+		IF @IdAccountGroup = 526
+			AND ISNULL(@IdAgent, '') = ''
+		BEGIN
+			SET @RoutingType = 'Manager'
+			SET @RoutingActive = 'Y'
+		END
 
 		IF @RoutingActive = 'Y'
 		BEGIN
-			INSERT INTO dbo.Process_LeadRouting (
+			INSERT INTO Log_LeadRoutingLeads (
 				IdLead
-				,Interval
-				,LastActivated
-				,VerificationCode
+				,DateRouted
+				,RoutingType
 				)
-			VALUES (
-				@IdLead
-				,-- IdLead - int
-				@Interval
-				,'1/1/1900'
-				,-- LastActivated - datetime
-				NEWID() -- VerificationCode - varchar(4000)
-				)
+			SELECT @IdLead
+				,Getdate()
+				,@RoutingType
 
-			EXEC usp_CRM_AppendLeadActivity @IdLead = @IdLead
-				,@IdLeadContact = @IdContact
-				,@ActivityType = 1100
-				,@IdAgent = ''
-				,@IdRecord = ''
-				,@Comments = 'Automated Lead Routing Started.'
-				,@IdContact = @IdContact
-
-			EXEC usp_Utility_ProcessLeadRouting @IdLead
+			EXEC usp_Utility_StartLeadRouting @IdLead = @IdLead
 		END
 				----END
 				----------------------------------
@@ -557,7 +582,6 @@ BEGIN
 
 	COMMIT TRANSACTION
 END
-
 GO
 
 GRANT EXEC

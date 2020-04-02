@@ -61,5 +61,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 		QueryContainer GetMatchedRenterPreferenceFilter(BasePreferenceESInfo preferenceInfo);
 
 		QueryContainer GetMatchedResidentialBuyerPreferenceFilter(BasePreferenceESInfo preferenceInfo);
+
+		QueryContainer GetSyncWithResourceFilter(bool? syncWithResource);
 	}
 }

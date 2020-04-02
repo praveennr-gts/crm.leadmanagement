@@ -7,6 +7,7 @@ using Gabriels.CRM.BusinessLayer.Entities.Calendar;
 using Gabriels.CRM.BusinessLayer.Entities.Campaigns;
 using Gabriels.CRM.BusinessLayer.Entities.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
+using Gabriels.CRM.BusinessLayer.Entities.Contacts.SyncApi;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Entities.Listings;
 using Gabriels.CRM.Common.Utilities;
@@ -35,7 +36,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 				.ForMember(dst => dst.PurchaseDate,
 					map => map.ResolveUsing(src => src.PurchaseDate.HasValue ? src.PurchaseDate.ToString() : null))
 				.ForMember(dst => dst.IsCompanyLead,
-					map => map.ResolveUsing(src => !string.IsNullOrEmpty(src.Flag) && src.Flag.Equals("Company Lead", StringComparison.InvariantCultureIgnoreCase)));
+					map => map.ResolveUsing(src => !string.IsNullOrEmpty(src.Flag) && src.Flag.Equals("Company Lead", StringComparison.InvariantCultureIgnoreCase)))
+				.ForMember(dst => dst.SyncWithResource,
+					map => map.ResolveUsing(src => src.ExternalSyncInfo != null && !string.IsNullOrWhiteSpace(src.ExternalSyncInfo.ReSource)));
 
 			CreateMap<ContactCompanyInfo, ContactCompany>();
 			CreateMap<ContactPreferenceInfo, ContactPreference>();
@@ -53,7 +56,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 					var result = new List<int>();
 					if (!string.IsNullOrEmpty(src.ContactsTypes))
 					{
-						src.ContactsTypes.Split('^').ToList().ConvertAll(int.Parse);
+						result = src.ContactsTypes.Split('^').ToList().ConvertAll(int.Parse);
 					}
 					return result;
 				}));
@@ -89,6 +92,53 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 			CreateMap<SecondaryOwnerInfo, SecondaryOwner>()
 				.ForMember(dst => dst.IdAgent, map => map.MapFrom(src => src.IdAgent.ToLowerInvariant()));
 			CreateMap<ExternalSyncInfo, ExternalSync>();
+			CreateMap<ContactBulkSyncInfo, ContactBulkSync>();
+			var temp = 0;
+			CreateMap<Contact, SyncContact>()
+				.ForMember(dst => dst.AgentEmail, map => map.MapFrom(src => src.IdAgent.ToString()))
+				.ForMember(dst => dst.Id, map => map.MapFrom(src => src.IdContact))
+				.ForMember(dst => dst.SyncedContactId, map => map.MapFrom(
+					src => src.ExternalSyncInfo != null &&
+							!string.IsNullOrWhiteSpace(src.ExternalSyncInfo.ReSource) &&
+							int.TryParse(src.ExternalSyncInfo.ReSource, out temp)
+						? int.Parse(src.ExternalSyncInfo.ReSource)
+						: (int?) null))
+				.ForMember(dst => dst.Email, map => map.MapFrom(
+					src => src.Emails != null && src.Emails.FirstOrDefault() != null &&
+							!string.IsNullOrWhiteSpace(src.Emails.FirstOrDefault().Email)
+						? src.Emails.FirstOrDefault().Email
+						: !string.IsNullOrWhiteSpace(src.Email)
+							? src.Email
+							: string.Empty))
+				.ForMember(dst => dst.MobilePhone, map => map.MapFrom(src => src.Phone))
+				.ForMember(dst => dst.PrimaryPhone, map => map.MapFrom(
+					src => src.Phones != null && src.Phones.FirstOrDefault(p => p.Primary) != null
+						? src.Phones.FirstOrDefault(p => p.Primary).Phone
+						: string.Empty))
+				.ForMember(dst => dst.WorkPhone, map => map.MapFrom(
+					src => src.Phones != null && src.Phones.FirstOrDefault() != null
+						? src.Phones.FirstOrDefault().Phone
+						: string.Empty))
+				.ForMember(dst => dst.Address1, map => map.MapFrom(
+					src => src.Addresses != null && src.Addresses.FirstOrDefault() != null
+						? src.Addresses.FirstOrDefault().Address1
+						: string.Empty))
+				.ForMember(dst => dst.Address2, map => map.MapFrom(
+					src => src.Addresses != null && src.Addresses.FirstOrDefault() != null
+						? src.Addresses.FirstOrDefault().Address2
+						: string.Empty))
+				.ForMember(dst => dst.City, map => map.MapFrom(
+					src => src.Addresses != null && src.Addresses.FirstOrDefault() != null
+						? src.Addresses.FirstOrDefault().City
+						: string.Empty))
+				.ForMember(dst => dst.State, map => map.MapFrom(
+					src => src.Addresses != null && src.Addresses.FirstOrDefault() != null
+						? src.Addresses.FirstOrDefault().State
+						: string.Empty))
+				.ForMember(dst => dst.Zip, map => map.MapFrom(
+					src => src.Addresses != null && src.Addresses.FirstOrDefault() != null
+						? src.Addresses.FirstOrDefault().Zip
+						: string.Empty));
 
 			CreateMap<ContactFollowUpInfo, ContactFollowUp>();
 
@@ -143,7 +193,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 				 {
 					 case RecordType.Agent:
 					 case RecordType.Broker:
-						 return string.IsNullOrEmpty(src.ReferrerUrl) ? "" : src.ReferrerUrl;
+						 return string.IsNullOrEmpty(src.ReferrerUrl) ? string.Empty : src.ReferrerUrl;
 					 case RecordType.Listing:
 						 return src.SeoURL;
 				 }
@@ -152,16 +202,16 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 
 			CreateMap<SavedSearchInfo, SavedSearch>()
 				.ForMember(dst => dst.DisplayTitle, map => map.MapFrom(src => src.Title))
-				.ForMember(dst => dst.SearchLocation, map => map.NullSubstitute(""));
+				.ForMember(dst => dst.SearchLocation, map => map.NullSubstitute(string.Empty));
 
 			CreateMap<ListingInfo, Listing>()
 				.ForMember(dst => dst.DisplayTitle, map => map.MapFrom(src => src.Title))
 				.ForMember(dst => dst.IdListing, map => map.MapFrom(src => src.CallString))
-				.ForMember(dst => dst.SearchLocation, map => map.NullSubstitute(""));
+				.ForMember(dst => dst.SearchLocation, map => map.NullSubstitute(string.Empty));
 
 			CreateMap<ContactActivityInfo, ContactActivity>()
 				.ForMember(dst => dst.HasEmailPreviewData,
-					map => map.ResolveUsing(src => src.HasEmailPreviewData.HasValue ? src.HasEmailPreviewData : false))
+					map => map.ResolveUsing(src => src.HasEmailPreviewData ?? false))
 				.ForMember(dst => dst.Description, map => map.MapFrom(src => src.ActivityDescription))
 				.ForMember(dst => dst.Type, map => map.MapFrom(src => src.ActivityType))
 				.ForMember(dst => dst.DisplayType, map => map.ResolveUsing(src =>
@@ -169,11 +219,11 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 					switch (src.ActivityType)
 					{
 						case 1:
-							return src.ActivityDescription + " to " + src.AgentName;
+							return $"{src.ActivityDescription} to {src.AgentName}";
 						default:
-							return
-								String.Format("[{0}] {1} {2}", src.AgentName ?? src.ActivityDoneBy, src.ActivityDescription,
-									!String.IsNullOrEmpty(src.ContactName) ? " - " + src.ContactName : "");
+							return string.Format("[{0}] {1} {2}",
+								src.AgentName ?? src.ActivityDoneBy, src.ActivityDescription,
+								!string.IsNullOrEmpty(src.ContactName) ? $" - {src.ContactName}" : string.Empty);
 					}
 
 				}));
@@ -203,6 +253,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 			CreateMap<ContactAssignment, ContactAssignmentInfo>();
 			CreateMap<SecondaryOwner, SecondaryOwnerInfo>();
 			CreateMap<ExternalSync, ExternalSyncInfo>();
+			CreateMap<ContactBulkSync, ContactBulkSyncInfo>();
 			CreateMap<ContactFollowUp, ContactFollowUpInfo>();
 			CreateMap<WidgetsStats, WidgetsStatsInfo>();
 
@@ -210,9 +261,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 				.ForMember(dst => dst.IdContact, map => map.MapFrom(src => src.Id))
 				.ForMember(dst => dst.IdLead, map => map.ResolveUsing(src => src.IdLead))
 				.ForMember(dst => dst.Name, map => map.MapFrom(src => !(String.IsNullOrEmpty(src.FirstName) && String.IsNullOrEmpty(src.LastName)) ? StringFormatters.JoinStrings(new[] { src.FirstName, src.LastName }) : String.Empty))
-				.ForMember(dst => dst.IdAgent, map => map.ResolveUsing(src => !String.IsNullOrEmpty(src.IdAgent) ? src.IdAgent : ""))
-				.ForMember(dst => dst.AgentName, map => map.ResolveUsing(src => !String.IsNullOrEmpty(src.AgentName) ? src.AgentName : ""))
-				.ForMember(dst => dst.Email, map => map.ResolveUsing(src => src.Emails != null && src.Emails.FirstOrDefault(item => item.IsPrimary) != null ? src.Emails.FirstOrDefault(item => item.IsPrimary).Email : null));
+				.ForMember(dst => dst.IdAgent, map => map.ResolveUsing(src => !String.IsNullOrEmpty(src.IdAgent) ? src.IdAgent : string.Empty))
+				.ForMember(dst => dst.AgentName, map => map.ResolveUsing(src => !String.IsNullOrEmpty(src.AgentName) ? src.AgentName : string.Empty))
+				.ForMember(dst => dst.Email, map => map.ResolveUsing(src => src.Emails?.FirstOrDefault(item => item.IsPrimary) != null ? src.Emails.FirstOrDefault(item => item.IsPrimary)?.Email : null));
 
 			CreateMap<ActivityTypeInfo, ActivityType>();
 		}

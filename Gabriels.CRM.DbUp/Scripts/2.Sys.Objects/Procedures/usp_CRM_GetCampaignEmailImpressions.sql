@@ -9,7 +9,8 @@ IF OBJECT_ID('usp_CRM_GetCampaignEmailImpressions') IS NOT NULL
 GO
 
 CREATE PROCEDURE [dbo].[usp_CRM_GetCampaignEmailImpressions] 
-	@IdCampaign INT
+	@IdCampaign INT,
+	@IdContact INT
 AS
 BEGIN
 	
@@ -31,12 +32,8 @@ BEGIN
 	SELECT
 		@IdAccountGroup	= c.IdAccountGroup,
 		@IdAccount		= c.IdAccount
-	FROM dbo.Campaign a
-		INNER JOIN dbo.Lead b
-			ON a.IdLead = b.IdLead
-		INNER JOIN dbo.Contact c
-			ON b.IdContact = c.IdContact
-	WHERE a.IdCampaign = @IdCampaign
+	FROM dbo.Contact c
+	WHERE c.IdContact=@IdContact
 	
 
 	-------------------------------------------------------------
@@ -61,7 +58,7 @@ BEGIN
 			ON c.IdContact=ce.IdContact and ce.[Primary] =1
 	LEFT JOIN ContactPhones cp
 			ON c.IdContact=cp.IdContact and cp.[Primary]=1
-	WHERE a.IdCampaign = @IdCampaign
+	WHERE a.IdCampaign = @IdCampaign AND b.IdContact=@IdContact
 	ORDER BY IdCampaignEmailImpression
 
 END
