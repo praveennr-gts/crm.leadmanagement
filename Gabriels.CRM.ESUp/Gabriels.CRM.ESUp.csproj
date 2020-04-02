@@ -138,6 +138,7 @@
     <Compile Include="MigrationCore\IMigrationHandler.cs" />
     <Compile Include="MigrationCore\IMigrationCode.cs" />
     <Compile Include="MigrationCore\MigrationHandler.cs" />
+    <Compile Include="Migration\4.44.0\_20200331_01_migrate_secondaryowners_and_routing.cs" />
     <Compile Include="Migration\4.21.1\_20191024_01_migrate_accounthierarchy.cs" />
     <Compile Include="Migration\4.12.0\_20190618_01_migrate_datetime_and_name_fields.cs" />
     <Compile Include="Migration\4.12.0\_20190520_01_migrate_idcompany.cs" />

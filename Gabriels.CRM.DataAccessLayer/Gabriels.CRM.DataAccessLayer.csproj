@@ -193,6 +193,7 @@
     <Compile Include="Contacts\ContactsAdminDAL.cs" />
     <Compile Include="Contacts\ContactsDAL.cs" />
     <Compile Include="Contacts\Getters\AgentsWithMatchingResidentialBuyersGetter.cs" />
+    <Compile Include="Contacts\Getters\AssignedContactsGetter.cs" />
     <Compile Include="Contacts\Getters\ContactsByContactIdsAllFieldsResultGetter.cs" />
     <Compile Include="Contacts\Getters\ContactsByContactIdsResultGetter.cs" />
     <Compile Include="Contacts\Getters\ContactDetailsQuickSearchResultsGetter.cs" />

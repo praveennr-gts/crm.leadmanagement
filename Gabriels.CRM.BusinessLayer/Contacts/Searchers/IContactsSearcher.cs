@@ -1,12 +1,11 @@
 ﻿using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
-using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 {
-	public interface IContactSearcher
+	public interface IContactsSearcher
 	{
 		Task<IEnumerable<Contact>> SearchContactsAsync(
 			string idAgent = null,
@@ -24,15 +23,5 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			string leadFlag = null,
 			int? idAppUserConsultant = null,
 			bool? syncWithResource = null);
-
-		Task<Tuple<IEnumerable<ContactAssignment>, int>> SearchContactsByAgentAndDateAssignedAsync(
-			string idAgent,
-			DateTime startAssignedDate,
-			DateTime endAssignedDate,
-			int recordsFrom = 0,
-			int? recordsTo = null,
-			string orderBy = "dateassigned",
-			bool orderAscending = false,
-			string searchTerm = null);
 	}
 }

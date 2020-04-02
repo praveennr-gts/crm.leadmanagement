@@ -105,6 +105,7 @@
     <Compile Include="ComingSoonPropertyWebsite\IComingSoonPropertyWebsite.cs" />
     <Compile Include="Configuration\IConfigurationDAL.cs" />
     <Compile Include="Contacts\Getters\IAgentsWithMatchingResidentialBuyersGetter.cs" />
+    <Compile Include="Contacts\Getters\IAssignedContactsGetter.cs" />
     <Compile Include="Contacts\Getters\IContactsByContactIdsAllFieldsResultGetter.cs" />
     <Compile Include="Contacts\Getters\IContactsByContactIdsResultGetter.cs" />
     <Compile Include="Contacts\Getters\IContactDetailsQuickSearchResultsGetter.cs" />
