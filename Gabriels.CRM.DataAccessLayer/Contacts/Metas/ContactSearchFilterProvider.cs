@@ -50,14 +50,6 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 						query2.Exists(exists => exists.Field(field => field.IdAgent)))))));
 		}
 
-		public QueryContainer GetSecondaryOwnerAgentFilter(string idAgent)
-		{
-			return new QueryContainerDescriptor<ContactESInfo>().Nested(
-				nested => nested.Path(path => path.SecondaryOwners)
-					.Query(query => query.Terms(term =>
-						term.Field(field => field.SecondaryOwners.First().IdAgent).Terms(idAgent))));
-		}
-
 		public QueryContainer GetRequiredOtherAgentFilter(string idAgent)
 		{
 

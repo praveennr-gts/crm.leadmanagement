@@ -71,7 +71,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 		Task<Tuple<IEnumerable<ContactESInfo>, int>> SearchContactsByFields(
 			string accountHierarchy,
 			string idAgent,
-			string secondaryOwnerAssignmentType,
+			IEnumerable<int> secondaryOwnerIdAppUsers,
 			Dictionary<string, object> fields,
 			int recordsFrom,
 			int? size,

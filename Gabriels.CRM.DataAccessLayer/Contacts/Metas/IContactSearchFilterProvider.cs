@@ -18,8 +18,6 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 
 		QueryContainer GetUnassignedAgentFilter();
 
-		QueryContainer GetSecondaryOwnerAgentFilter(string idAgent);
-
 		QueryContainer GetRequiredOtherAgentFilter(string idAgent);
 
 		QueryContainer GetAgentFilter(string idAgent);

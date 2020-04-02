@@ -443,32 +443,11 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			var idAgentFilter = contact.IdAgent;
 
-			SecondaryOwnerInfo secondaryOwner = null;
-			string secondaryOwnerAssignmentType = null;
-			if (_authorizationManager.UserHasCityRealtyManagerBehaviour ||
-				_authorizationManager.UserHasCityRealtyConsultantBehavior)
-			{
-				secondaryOwner = contact.SecondaryOwners
-					.Where(so => so.AssignmentType == SecondaryOwnerAssignmentType.CityRealty)
-					.FirstOrDefault(u => !string.IsNullOrEmpty(u.IdAgent));
-			}
-
-			if (_authorizationManager.UserHasClearingCenterManagerBehaviour ||
-				_authorizationManager.UserHasClearingCenterConsultantBehavior)
-			{
-				secondaryOwner = contact.SecondaryOwners
-					.Where(so => so.AssignmentType == SecondaryOwnerAssignmentType.ClearingCenter)
-					.FirstOrDefault(u => !string.IsNullOrEmpty(u.IdAgent));
-			}
-
-			if (secondaryOwner != null)
-			{
-				idAgentFilter = secondaryOwner.IdAgent;
-				secondaryOwnerAssignmentType = secondaryOwner.AssignmentType;
-			}
+			var secondaryOwnerIdAppUsers = contact.SecondaryOwners
+				.Select(u => u.IdAppUser);
 
 			return await _contactsDAL.SearchContactsByFields(accountHierarchy, idAgentFilter,
-				secondaryOwnerAssignmentType, fields, 0, 1, "dateCreated", false);
+				secondaryOwnerIdAppUsers, fields, 0, 1, "dateCreated", false);
 		}
 
 		public async Task<bool> DeleteContactAsync(int idContact, bool syncWithReSource = false)
