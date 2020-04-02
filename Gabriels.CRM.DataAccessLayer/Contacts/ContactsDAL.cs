@@ -489,7 +489,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 						? _contactSearchFilterProvider.GetUnassignedAgentFilter()
 						: _contactSearchFilterProvider.GetRequiredAgentFilter(idAgent));
 
-				if (secondaryOwnerIdAppUsers.ToList().Any())
+				if (secondaryOwnerIdAppUsers.Any())
 					queryContainer = queryContainer && _contactSearchFilterProvider.GetConsultantsFilter(secondaryOwnerIdAppUsers, true);
 
 
