@@ -93,7 +93,8 @@ BEGIN
 		,@AccountHierarchy VARCHAR(200)
 		,@EnableLeadNotification BIT
 		,@RoutingType VARCHAR(100)
-
+		,@EnableNewLeadContacttype BIT = 0
+	
 	SET @DateCreated = ISNULL(@DateCreated, GETDATE())
 	SET @ProcessingTitle = @Title
 	SET @Email = REPLACE(@Email, '*', '')
@@ -1091,6 +1092,8 @@ BEGIN
 							)
 						)
 
+				
+
 				IF @IdContactType IS NOT NULL
 				BEGIN
 					IF NOT EXISTS (
@@ -1130,6 +1133,16 @@ BEGIN
 							,@IdContactType
 				END
 			END
+
+				IF @IdContactType IS NOT NULL
+						AND EXISTS (
+							SELECT 1
+							FROM Configuration_LeadConversion_ContactTypes
+							WHERE IdContactType = @IdContactType
+								AND IdChannel IS NULL
+								AND AgentAssociation = 0
+							)
+					SET @EnableNewLeadContacttype = 1
 
 			--------------------------------------------
 			-- Add Lead
@@ -1696,9 +1709,9 @@ BEGIN
 			END
 		END
 
-		IF (
-				@Channel = 'Sales'
-				OR ISNULL(@Channel, '') = ''
+		IF (@EnableNewLeadContacttype = 0 AND 
+				(@Channel = 'Sales'
+				OR ISNULL(@Channel, '') = '')
 				)
 		BEGIN
 			SELECT @IdContactType = IdContactType
@@ -1719,7 +1732,7 @@ BEGIN
 					,@IdContactType
 		END
 
-		IF @Channel = 'Rentals'
+		IF (@EnableNewLeadContacttype = 0 AND @Channel = 'Rentals')
 		BEGIN
 			SELECT @IdContactType = IdContactType
 			FROM dbo.Contact_ContactTypes
