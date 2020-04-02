@@ -57,9 +57,14 @@ BEGIN
 		,NULL
 		,GETDATE()
 	FROM #ContactTypes a
-	INNER JOIN ContactTypes CT ON a.IdContact = CT.Idcontact
-	LEFT JOIN Lead b ON a.Idcontact = b.IdContact
+	INNER JOIN ContactTypes CT
+	ON a.IdContact = CT.Idcontact
+	INNER JOIN Contact_ContactTypes CCT
+	ON CT.IdContactType = CCT.IdContactType
+	LEFT JOIN Lead b
+	ON a.Idcontact = b.IdContact
 	WHERE b.Idlead IS NULL
+	AND ISNULL(CCT.leadtype,'') <> ''
 
 	INSERT INTO LeadActivity (
 		IdLead
