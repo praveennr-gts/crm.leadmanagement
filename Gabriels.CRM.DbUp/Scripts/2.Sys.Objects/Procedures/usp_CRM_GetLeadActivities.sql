@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_CRM_GetLeadActivities') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetLeadActivities
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_GetLeadActivities] ---1475542
+CREATE PROCEDURE [dbo].[usp_CRM_GetLeadActivities]
 	@IdLead INT
 AS
 BEGIN
