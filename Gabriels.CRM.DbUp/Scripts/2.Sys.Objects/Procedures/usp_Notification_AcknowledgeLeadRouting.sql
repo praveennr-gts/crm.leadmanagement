@@ -31,6 +31,7 @@ BEGIN
 		,@AssignmentType VARCHAR(100)
 		,@UserIdAccount INT
 		,@UserAccountHierarchy NVARCHAR(200)
+		,@ActivityType INT
 
 	----------------------------------------------------------------------------------------
 	-- Split VerificationCode In Components
@@ -44,6 +45,10 @@ BEGIN
 	SELECT @IdAgent = Value
 	FROM dbo.Split(@VerificationCode, '~')
 	WHERE Id = 2
+
+	SELECT @ActivityType = ActivityType
+	FROM ActivityType WITH (NOLOCK)
+	WHERE [Description] = 'Lead Routing Completed - Agent Acknowledged'
 
 	----------------------------------------------------------------------------------------
 	-- Validate Lead Details By Routing Code
@@ -130,16 +135,41 @@ BEGIN
 			END
 
 			IF @RoleName = 'City Realty Manager'
-				OR @RoleName = 'City Realty Consultant'
+			BEGIN
 				SET @AssignmentType = 'city-realty'
 
+				SELECT @ActivityType = ActivityType
+				FROM ActivityType WITH (NOLOCK)
+				WHERE [Description] = 'Lead Routing Completed - CR Manager Acknowledged'
+			END
+
+			IF @RoleName = 'City Realty Consultant'
+			BEGIN
+				SET @AssignmentType = 'city-realty'
+
+				SELECT @ActivityType = ActivityType
+				FROM ActivityType WITH (NOLOCK)
+				WHERE [Description] = 'Lead Routing Completed - CR Consultant Acknowledged'
+			END
+
 			IF @RoleName = 'Clearing Center Manager'
-				OR @RoleName = 'Clearing Center Consultant'
+			BEGIN
 				SET @AssignmentType = 'clearing-center'
 
-			--IF EXISTS(Select Top 1 1 FROM ContactSecondaryOwners WHERE IdContact=@IdContact AND AssignmentType=@AssignmentType)
-			--Update ContactSecondaryOwners SET IdAppUser=@IdAppUser,IdAccount=@UserIdAccount,AccountHierarchy=@UserAccountHierarchy,IdAgent=@IdAgent where idcontact=@IdContact and AssignmentType=@AssignmentType
-			--ELSE
+				SELECT @ActivityType = ActivityType
+				FROM ActivityType WITH (NOLOCK)
+				WHERE [Description] = 'Lead Routing Completed - CC Manager Acknowledged'
+			END
+
+			IF @RoleName = 'Clearing Center Consultant'
+			BEGIN
+				SET @AssignmentType = 'clearing-center'
+
+				SELECT @ActivityType = ActivityType
+				FROM ActivityType WITH (NOLOCK)
+				WHERE [Description] = 'Lead Routing Completed - CC Consultant Acknowledged'
+			END
+
 			INSERT INTO ContactSecondaryOwners (
 				IdContact
 				,IdAppUser
@@ -204,11 +234,12 @@ BEGIN
 			----------------------------------------
 			EXEC usp_CRM_AppendLeadActivity @IdLead = @IdLead
 				,@IdLeadContact = @IdContact
-				,@ActivityType = 1115
-				,@IdAgent = ''
+				,@ActivityType = @ActivityType
+				,@IdAgent = @IdAgent
 				,@IdRecord = ''
 				,@Comments = 'Automated Lead Routing Completed.'
 				,@IdContact = @IdContact
+				,@IdAppUser = @IdAppUser
 		END
 	END
 	ELSE
@@ -321,11 +352,12 @@ BEGIN
 			----------------------------------------
 			EXEC usp_CRM_AppendLeadActivity @IdLead = @IdLead
 				,@IdLeadContact = @IdContact
-				,@ActivityType = 1115
-				,@IdAgent = ''
+				,@ActivityType = @ActivityType
+				,@IdAgent = @IdAgent
 				,@IdRecord = ''
 				,@Comments = 'Automated Lead Routing Completed.'
 				,@IdContact = @IdContact
+				,@IdAppUser = @IdAppUser
 				----------------------------------------
 				---- Update Signature			
 				------------------------------------------
