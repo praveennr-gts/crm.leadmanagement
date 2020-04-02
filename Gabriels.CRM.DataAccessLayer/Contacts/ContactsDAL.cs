@@ -474,7 +474,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 		public async Task<Tuple<IEnumerable<ContactESInfo>, int>> SearchContactsByFields(
 														string accountHierarchy,
 														string idAgent,
-														bool isAdmin,
+														string secondaryOwnerAssignmentType,
 														Dictionary<string, object> fields,
 														int recordsFrom,
 														int? size,
@@ -483,10 +483,14 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 		{
 			try
 			{
-				var queryContainer = _contactSearchFilterProvider.GetAccountHierarchyFilter(accountHierarchy) 
-									&& (isAdmin && string.IsNullOrEmpty(idAgent) 
-										? _contactSearchFilterProvider.GetUnassignedAgentFilter()
-										: _contactSearchFilterProvider.GetRequiredAgentFilter(idAgent));
+				var queryContainer = _contactSearchFilterProvider.GetAccountHierarchyFilter(accountHierarchy);
+
+				if (!string.IsNullOrEmpty(secondaryOwnerAssignmentType))
+					queryContainer = queryContainer && _contactSearchFilterProvider.GetSecondaryOwnerAgentFilter(idAgent);
+				else if (string.IsNullOrEmpty(idAgent))
+					queryContainer = queryContainer && _contactSearchFilterProvider.GetUnassignedAgentFilter();
+				else
+					queryContainer = queryContainer && _contactSearchFilterProvider.GetRequiredAgentFilter(idAgent);
 
 				var fieldsQueryContainer = new QueryContainer();
 				foreach (var field in fields)
