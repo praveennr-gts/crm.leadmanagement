@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_CRM_BulkUpdateContacts_ContactTypes') IS NOT NULL
 	DROP PROCEDURE usp_CRM_BulkUpdateContacts_ContactTypes
 GO
 
-CREATE PROCEDURE usp_CRM_BulkUpdateContacts_ContactTypes @IdContacts IntTVP ReadOnly
+CREATE PROCEDURE [dbo].[usp_CRM_BulkUpdateContacts_ContactTypes] @IdContacts IntTVP ReadOnly
 	,@IdAppUser INT
 	,@ContactTypes ContactTypeTVP ReadOnly
 AS
@@ -35,6 +35,31 @@ BEGIN
 	LEFT JOIN ContactTypes b ON a.IdContact = b.IdContact
 		AND a.IdContactType = b.IdContactType
 	WHERE b.IdContact IS NULL
+
+	INSERT INTO lead (
+		IdWebsite
+		,Idcontact
+		,Iduser
+		,IdleadStatus
+		,Idleadtype
+		,DateLastActive
+		,LeadFlag
+		,Referral
+		,DateAssigned
+		)
+	SELECT DISTINCT 0
+		,a.Idcontact
+		,0
+		,NULL
+		,40
+		,GETDATE()
+		,NULL
+		,NULL
+		,GETDATE()
+	FROM #ContactTypes a
+	INNER JOIN ContactTypes CT ON a.IdContact = CT.Idcontact
+	LEFT JOIN Lead b ON a.Idcontact = b.IdContact
+	WHERE b.Idlead IS NULL
 
 	INSERT INTO LeadActivity (
 		IdLead
@@ -67,8 +92,6 @@ BEGIN
 		,getdate()
 	FROM @IdContacts
 END
-
-
 GO
 
 GRANT EXEC
