@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_CRM_CreateAppUser') IS NOT NULL
 	DROP PROCEDURE usp_CRM_CreateAppUser
 GO
 
-CREATE  PROCEDURE [dbo].[usp_CRM_CreateAppUser] @Email VARCHAR(500)
+CREATE PROCEDURE [dbo].[usp_CRM_CreateAppUser] @Email VARCHAR(500)
 	,@FirstName VARCHAR(100)
 	,@LastName VARCHAR(100)
 	,@Password VARCHAR(500)
@@ -39,7 +39,7 @@ BEGIN
 		,@AccountHierarchy = AccountHierarchy
 	FROM Cache_ParentAccounts
 	WHERE IdAccountGroup = @IdAccountGroup
-		AND IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup,@IdAccount)
+		AND IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
 
 	SELECT @GTSAgentID = GTSAgentId
 	FROM Cache_Agent
@@ -168,6 +168,21 @@ BEGIN
 		,@RoleName
 		,1
 
+	INSERT INTO AppUser_Contexts_Accounts (
+		IdAppUserContext
+		,IdAccountGroup
+		,IdAccount
+		,IdAgent
+		,AccountHierarchy
+		)
+	SELECT IdAppUserContext
+		,IdAccountGroup
+		,IdAccount
+		,IdAgent
+		,@AccountHierarchy
+	FROM AppUser_Contexts
+	WHERE IdAppUser = @IdAppUser
+
 	INSERT INTO AppUser_Context_Roles (
 		IdAppUserContext
 		,IdRole
@@ -220,7 +235,6 @@ BEGIN
 		END
 	END
 END
-
 GO
 
 GRANT EXEC
