@@ -46,7 +46,9 @@ BEGIN
 	FROM dbo.Split(@VerificationCode, '~')
 	WHERE Id = 2
 
-	SELECT @ActivityType = ActivityType FROM ActivityType WITH(NOLOCK) WHERE [Description] = 'Lead Routing Completed - Agent Acknowledged'
+	SELECT @ActivityType = ActivityType
+	FROM ActivityType WITH (NOLOCK)
+	WHERE [Description] = 'Lead Routing Completed - Agent Acknowledged'
 
 	----------------------------------------------------------------------------------------
 	-- Validate Lead Details By Routing Code
@@ -134,31 +136,40 @@ BEGIN
 
 			IF @RoleName = 'City Realty Manager'
 			BEGIN
+				SET @AssignmentType = 'city-realty'
 
-			SET @AssignmentType = 'city-realty'
-			SELECT @ActivityType = ActivityType FROM ActivityType  WITH(NOLOCK) WHERE [Description] = 'Lead Routing Completed - CR Manager Acknowledged' 
-
+				SELECT @ActivityType = ActivityType
+				FROM ActivityType WITH (NOLOCK)
+				WHERE [Description] = 'Lead Routing Completed - CR Manager Acknowledged'
 			END
-		 IF @RoleName = 'City Realty Consultant'
-		 BEGIN
-		 SET @AssignmentType = 'city-realty'
-		 SELECT @ActivityType = ActivityType FROM ActivityType  WITH(NOLOCK) WHERE [Description] = 'Lead Routing Completed - CR Consultant Acknowledged' 
-		 END
-				
 
-		 IF @RoleName = 'Clearing Center Manager'
-		 BEGIN
-		 SET @AssignmentType = 'clearing-center'
-		 SELECT @ActivityType = ActivityType FROM ActivityType  WITH(NOLOCK) WHERE [Description] = 'Lead Routing Completed - CC Manager Acknowledged' 
-		 END
+			IF @RoleName = 'City Realty Consultant'
+			BEGIN
+				SET @AssignmentType = 'city-realty'
 
-		 IF @RoleName = 'Clearing Center Consultant'
-		 BEGIN
-		 SET @AssignmentType = 'clearing-center'
-		 SELECT @ActivityType = ActivityType FROM ActivityType  WITH(NOLOCK) WHERE [Description] = 'Lead Routing Completed - CC Consultant Acknowledged' 
-		 END			
+				SELECT @ActivityType = ActivityType
+				FROM ActivityType WITH (NOLOCK)
+				WHERE [Description] = 'Lead Routing Completed - CR Consultant Acknowledged'
+			END
 
-			
+			IF @RoleName = 'Clearing Center Manager'
+			BEGIN
+				SET @AssignmentType = 'clearing-center'
+
+				SELECT @ActivityType = ActivityType
+				FROM ActivityType WITH (NOLOCK)
+				WHERE [Description] = 'Lead Routing Completed - CC Manager Acknowledged'
+			END
+
+			IF @RoleName = 'Clearing Center Consultant'
+			BEGIN
+				SET @AssignmentType = 'clearing-center'
+
+				SELECT @ActivityType = ActivityType
+				FROM ActivityType WITH (NOLOCK)
+				WHERE [Description] = 'Lead Routing Completed - CC Consultant Acknowledged'
+			END
+
 			INSERT INTO ContactSecondaryOwners (
 				IdContact
 				,IdAppUser
@@ -177,11 +188,6 @@ BEGIN
 				,@AssignmentType
 				,@UserAccountHierarchy
 				,GetDate()
-
-
-			Update Contact
-			SET IsAssignedThroughRouting=1
-			Where IdContact=@IdContact
 
 			INSERT INTO ContactChangeLogs (
 				IdContact
@@ -224,8 +230,6 @@ BEGIN
 				EXEC [usp_ProcessLeadRouting_Notification] @IdLead = @IdLead
 					,@Type = 'Lead Acknowledged & Accepted'
 					,@IdAgent = @IdAgent
-
-			
 
 			----------------------------------------
 			-- Update Activity
@@ -454,8 +458,6 @@ BEGIN
 		,IdContact = ISNULL(@IdContact, 0)
 		,Host = ISNULL(@Host, 'crm.gabriels.net')
 END
-
-
 GO
 
 GRANT EXEC
