@@ -622,7 +622,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
 
 			if (!string.IsNullOrEmpty(idAgent))
 			{
-				erecSearchList.Add(i, new ERecSearch("IdAgent", idAgent));
+				erecSearchList.Add(i, new ERecSearch("IdAgents", idAgent));
 				i++;
 			}
 
