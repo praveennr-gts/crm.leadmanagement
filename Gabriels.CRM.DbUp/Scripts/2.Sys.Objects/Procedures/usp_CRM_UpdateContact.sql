@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_CRM_UpdateContact') IS NOT NULL
 	DROP PROCEDURE usp_CRM_UpdateContact
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_UpdateContact] @IdContact INT
+CREATE PROCEDURE[dbo].[usp_CRM_UpdateContact] @IdContact INT
 	,@SubscribedToEmails BIT = NULL
 	,@FirstName NVARCHAR(100) = NULL
 	,@LastName NVARCHAR(100) = NULL
@@ -698,6 +698,7 @@ BEGIN
 					,IdAgent
 					,AssignmentType
 					,AccountHierarchy
+					,DateAssigned
 					)
 				SELECT @IdContact
 					,IdAppUser
@@ -706,6 +707,7 @@ BEGIN
 					,IdAgent
 					,AssignmentType
 					,AccountHierarchy
+					,ISNULL(DateAssigned,Getdate())
 				FROM @SecondaryOwners
 			END
 
@@ -1815,6 +1817,7 @@ BEGIN
 		END CATCH
 	END
 END
+
 
 GO
 

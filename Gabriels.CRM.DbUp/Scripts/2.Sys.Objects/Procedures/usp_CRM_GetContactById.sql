@@ -281,6 +281,7 @@ BEGIN
 			,LeadTypeName = ltt.NAME
 			,a.IdAppUserConsultant
 			,d.DateAssigned
+			,a.IsAssignedThroughRouting
 		FROM dbo.Contact a WITH (NOLOCK)
 		LEFT JOIN dbo.Contact c WITH (NOLOCK) ON a.IdParentContact = c.IdContact
 		LEFT JOIN dbo.Lead d WITH (NOLOCK) ON a.IdContact = d.IdContact		
@@ -561,6 +562,7 @@ BEGIN
 		,IdAgent
 		,AccountHierarchy
 		,AssignmentType
+		,DateAssigned
 	FROM ContactSecondaryOwners WITH (NOLOCK)
 	WHERE IdContact = @IdContact
 	ORDER BY AssignmentType
@@ -577,9 +579,9 @@ BEGIN
 			,@Idlead
 	END
 
-	DECLARE @ExternalSync AS TABLE(ExchangeOffice365 VARCHAR(200), Google VARCHAR(200), ExchangeServer VARCHAR(200), [ReSource] VARCHAR(200))
+	DECLARE @ExternalSync AS TABLE(ExchangeOffice365 VARCHAR(200), Google VARCHAR(200), ExchangeServer VARCHAR(200))
 	INSERT INTO @ExternalSync
-	SELECT [1] AS ExchangeOffice365, [2] AS Google, [3] AS ExchangeServer, [4] AS [ReSource]
+	SELECT [1] AS ExchangeOffice365, [2] AS Google, [3] AS ExchangeServer
 	FROM
 	(
 	  SELECT ExternalSyncId, SyncProviderType FROM contact_externalsync WHERE IdContact = @IdContact
@@ -587,15 +589,16 @@ BEGIN
 	PIVOT
 	(
 	  MAX(ExternalSyncId)
-	  FOR SyncProviderType IN ([1], [2], [3], [4])
+	  FOR SyncProviderType IN ([1], [2], [3])
 	) PIV
 	UNION
-	SELECT '','','',''------ To Satisfy Code side. Code side except a row to be returned
+	SELECT '','',''------ To Satisfy Code side. Code side except a row to be returned
 
 	SELECT * FROM @ExternalSync
 	END
 	
-	GO
+	
+GO
 
 GRANT EXEC
 	ON [dbo].usp_CRM_GetContactById
