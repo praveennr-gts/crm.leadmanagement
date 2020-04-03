@@ -28,7 +28,7 @@ BEGIN
 
 		SELECT @CreatorAppUserContext = IdAppUserContext
 		FROM dbo.AppUser_Contexts WITH (NOLOCK)
-		WHERE IdAppUser = @CreatorIdAppUser	
+		WHERE IdAppUser = @CreatorIdAppUser
 
 		IF dbo.[udf_IsUserAuthorizedByContext](@CreatorAppUserContext, 'send-eblast-behalf-multiple-agents') = 1
 			OR dbo.[udf_IsUserAuthorizedByContext](@CreatorAppUserContext, 'send-eblast-behalf-single-agent') = 1
@@ -85,6 +85,7 @@ BEGIN
 		,@LastName VARCHAR(200)
 		,@ListingsQueryAccountFilterType INT
 		,@AgentOfficeAccountWebsiteUrl NVARCHAR(300)
+		,@PrivateListingsQueryAccountFilterType INT
 
 	------------------------------------------------------------------------------------------------  
 	-- Get User  
@@ -180,7 +181,8 @@ BEGIN
 		,@AccountPrimaryContactEmail = ISNULL(a.PrimaryContactEmail, 'crm@gabriels.net')
 		,@AccountPrimaryContactPhone = ISNULL(ISNULL(a.PrimaryContactPhone1, a.PrimaryContactPhone2), '')
 		,@AccountLogo = COALESCE(b.BrokerPhoto, a.AccountLogo, '')
-		,@ListingsQueryAccountFilterType = ISNULL(cws.ListingsQueryAccountFilterType, 3)
+		,@ListingsQueryAccountFilterType = ISNULL(cws.ListingsQueryAccountFilterType, 1)
+		,@PrivateListingsQueryAccountFilterType = ISNULL(cws.PrivateListingsQueryAccountFilterType, 1)
 		,@AgentOfficeAccountWebsiteUrl = a.LocalSiteURL
 	FROM dbo.Cache_ParentAccounts a WITH (NOLOCK)
 	LEFT JOIN dbo.Configuration_Feature b WITH (NOLOCK) ON a.IdAccountGroup = b.IdAccountGroup
@@ -472,12 +474,16 @@ s have earned us a reputation as skilled property consultants with an effective 
 						ELSE 0
 						END
 					)
-				,HasManagerBehaviour = (
+				,HasCityRealtyManagerBehaviour = (
 					CASE 
-						WHEN (
-								dbo.udf_IsUserAuthorized(b.IdAppUser, 'has-city-realty-manager-behavior') = 1
-								OR dbo.udf_IsUserAuthorized(b.IdAppUser, 'has-clearing-center-manager-behavior') = 1
-								)
+						WHEN (dbo.udf_IsUserAuthorized(b.IdAppUser, 'has-city-realty-manager-behavior') = 1)
+							THEN 1
+						ELSE 0
+						END
+					)
+				,HasClearingCenterManagerBehaviour = (
+					CASE 
+						WHEN (dbo.udf_IsUserAuthorized(b.IdAppUser, 'has-clearing-center-manager-behavior') = 1)
 							THEN 1
 						ELSE 0
 						END
@@ -488,7 +494,9 @@ s have earned us a reputation as skilled property consultants with an effective 
 					WHERE IdAppUser = b.IdAppUser
 					)
 				,ListingsQueryAccountFilterType = @ListingsQueryAccountFilterType
+				,PrivateListingsQueryAccountFilterType = @PrivateListingsQueryAccountFilterType
 				,AgentOfficeAccountWebsiteUrl = d.LocalSiteURL
+				,TeamName = ISNULL(a.TeamName, '')
 			FROM dbo.Cache_Agent a WITH (NOLOCK)
 			LEFT JOIN AppUser b WITH (NOLOCK) ON a.IdAccount = b.IdAccount
 				AND a.IdAccountGroup = b.IdAccountGroup
@@ -576,12 +584,16 @@ s have earned us a reputation as skilled property consultants with an effective 
 						ELSE 0
 						END
 					)
-				,HasManagerBehaviour = (
+				,HasCityRealtyManagerBehaviour = (
 					CASE 
-						WHEN (
-								dbo.udf_IsUserAuthorized(@IdAppuser, 'has-city-realty-manager-behavior') = 1
-								OR dbo.udf_IsUserAuthorized(@IdAppuser, 'has-clearing-center-manager-behavior') = 1
-								)
+						WHEN (dbo.udf_IsUserAuthorized(@IdAppuser, 'has-city-realty-manager-behavior') = 1)
+							THEN 1
+						ELSE 0
+						END
+					)
+				,HasClearingCenterManagerBehaviour = (
+					CASE 
+						WHEN (dbo.udf_IsUserAuthorized(@IdAppuser, 'has-clearing-center-manager-behavior') = 1)
 							THEN 1
 						ELSE 0
 						END
@@ -592,7 +604,9 @@ s have earned us a reputation as skilled property consultants with an effective 
 					WHERE IdAppUser = @IdAppuser
 					)
 				,ListingsQueryAccountFilterType = @ListingsQueryAccountFilterType
+				,PrivateListingsQueryAccountFilterType = @PrivateListingsQueryAccountFilterType
 				,AgentOfficeAccountWebsiteUrl = @AgentOfficeAccountWebsiteUrl
+				,TeamName = ''
 		END
 	END
 END

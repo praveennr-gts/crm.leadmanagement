@@ -67,7 +67,7 @@ namespace Gabriels.CRM.Common.Authorization
 			});
 		}
 
-		public bool UserHasConsultantBehavior
+		public bool UserHasConsultantBehaviour
 		{
 			get
 			{
@@ -75,15 +75,7 @@ namespace Gabriels.CRM.Common.Authorization
 			}
 		}
 
-		public bool UserHasManagerBehavior
-		{
-			get
-			{
-				return IsUserAuthorized(PermissionKey.HasCityRealtyManagerBehavior) || IsUserAuthorized(PermissionKey.HasClearingCenterManagerBehavior);
-			}
-		}
-
-		public bool UserHasCityRealtyManagerBehavior
+		public bool UserHasCityRealtyManagerBehaviour
 		{
 			get
 			{
@@ -91,7 +83,7 @@ namespace Gabriels.CRM.Common.Authorization
 			}
 		}
 
-		public bool UserHasClearingCenterManagerBehavior
+		public bool UserHasClearingCenterManagerBehaviour
 		{
 			get
 			{
@@ -99,7 +91,7 @@ namespace Gabriels.CRM.Common.Authorization
 			}
 		}
 
-		public bool UserHasCityRealtyConsultantBehavior
+		public bool UserHasCityRealtyConsultantBehaviour
 		{
 			get
 			{
@@ -107,7 +99,7 @@ namespace Gabriels.CRM.Common.Authorization
 			}
 		}
 
-		public bool UserHasClearingCenterConsultantBehavior
+		public bool UserHasClearingCenterConsultantBehaviour
 		{
 			get
 			{

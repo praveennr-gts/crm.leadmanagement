@@ -34,6 +34,7 @@ BEGIN
 		,@IsShared BIT=0
 		,@IdWebsite_Status INT = 0
 		,@AccountHierarchy NVARCHAR(255)
+		,@CompanyLeadFlag INT = NULL
 
 
 	SELECT @Idlead = IdLead
@@ -61,6 +62,19 @@ BEGIN
 			,@AccountHierarchy = A.AccountHierarchy
 		FROM dbo.AppUser A WITH (NOLOCK)
 		WHERE A.IdAppUser = @IdAppUser
+		
+		SELECT @CompanyLeadFlag = AC.IdAppUserContext
+		FROM AppUser_Contexts AC WITH (NOLOCK)
+		INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
+		INNER JOIN ROLES R WITH (NOLOCK) ON ACR.IdRole = R.IdRole
+			AND R.IdWebsite = 526
+			AND R.RoleName IN (
+				'City Realty Manager'
+				,'City Realty Consultant'
+				,'Clearing Center Manager'
+				,'Clearing Center Consultant'
+				)
+		WHERE AC.IdAppUser = @IdAppUser
 
 	
 	END
@@ -306,7 +320,7 @@ BEGIN
 		LEFT JOIN Cache_Agent cag WITH (NOLOCK) ON a.IdAgent = cag.IdAgent
 			AND (
 				(cag.IdWebsite = @IdWebsite)
-				OR (cag.IdWebsite = @ClientIdWebsite)
+				OR (cag.AccountHierarchy LIKE @AccountHierarchy+'%')
 				)
 		LEFT JOIN ContactSecondaryOwners CSO WITH (NOLOCK) ON a.IdContact = CSO.IdContact
 			AND CSO.IdAppUser = @IdAppUser
@@ -341,6 +355,14 @@ BEGIN
 					AND a.Active = 1
 					)
 				)
+				AND 1 = (
+							CASE 
+								WHEN @CompanyLeadFlag IS NOT NULL
+									AND ISNULL(d.LeadFlag, '') <> 'Company Lead'
+									THEN 0
+								ELSE 1
+								END
+							)
 	END
 
 	EXEC [usp_GetContactTypesByIdContact] @IdContact
@@ -367,13 +389,6 @@ BEGIN
 		,NAME
 		,Region
 	FROM ContactLocation WITH (NOLOCK)
-	WHERE Idcontact = @IdContact
-	ORDER BY NAME
-
-	SELECT IdContactArea
-		,NAME
-		,Region
-	FROM ContactArea WITH (NOLOCK)
 	WHERE Idcontact = @IdContact
 	ORDER BY NAME
 
@@ -544,6 +559,7 @@ BEGIN
 		,IdAccountGroup
 		,IdAccount
 		,IdAgent
+		,AccountHierarchy
 		,AssignmentType
 	FROM ContactSecondaryOwners WITH (NOLOCK)
 	WHERE IdContact = @IdContact
@@ -561,9 +577,9 @@ BEGIN
 			,@Idlead
 	END
 
-	DECLARE @ExternalSync AS TABLE(ExchangeOffice365 VARCHAR(200), Google VARCHAR(200), ExchangeServer VARCHAR(200))
+	DECLARE @ExternalSync AS TABLE(ExchangeOffice365 VARCHAR(200), Google VARCHAR(200), ExchangeServer VARCHAR(200), [ReSource] VARCHAR(200))
 	INSERT INTO @ExternalSync
-	SELECT [1] AS ExchangeOffice365, [2] AS Google, [3] AS ExchangeServer
+	SELECT [1] AS ExchangeOffice365, [2] AS Google, [3] AS ExchangeServer, [4] AS [ReSource]
 	FROM
 	(
 	  SELECT ExternalSyncId, SyncProviderType FROM contact_externalsync WHERE IdContact = @IdContact
@@ -571,10 +587,10 @@ BEGIN
 	PIVOT
 	(
 	  MAX(ExternalSyncId)
-	  FOR SyncProviderType IN ([1], [2], [3])
+	  FOR SyncProviderType IN ([1], [2], [3], [4])
 	) PIV
 	UNION
-	SELECT '','',''------ To Satisfy Code side. Code side except a row to be returned
+	SELECT '','','',''------ To Satisfy Code side. Code side except a row to be returned
 
 	SELECT * FROM @ExternalSync
 	END

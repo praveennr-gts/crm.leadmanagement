@@ -108,6 +108,9 @@
     <Reference Include="Newtonsoft.Json, Version=12.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
       <HintPath>..\packages\Newtonsoft.Json.12.0.2\lib\net45\Newtonsoft.Json.dll</HintPath>
     </Reference>
+    <Reference Include="RestSharp, Version=106.0.0.0, Culture=neutral, PublicKeyToken=598062e77f915f75, processorArchitecture=MSIL">
+      <HintPath>..\packages\RestSharp.106.10.1\lib\net452\RestSharp.dll</HintPath>
+    </Reference>
     <Reference Include="System" />
     <Reference Include="System.Buffers, Version=4.0.3.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Buffers.4.5.0\lib\netstandard2.0\System.Buffers.dll</HintPath>
@@ -177,7 +180,9 @@
     <Compile Include="ComingSoonPropertyWebsite\ComingSoonPropertyWebsiteMapperProfile.cs" />
     <Compile Include="ComingSoonPropertyWebsite\IComingSoonPropertyWebsiteBL.cs" />
     <Compile Include="Configuration\FeatureFlags.cs" />
+    <Compile Include="Contacts\ContactSyncBulkHandlerBL.cs" />
     <Compile Include="Contacts\FamilyMemberToContactConverter.cs" />
+    <Compile Include="Contacts\IContactSyncBulkHandlerBL.cs" />
     <Compile Include="Contacts\IFamilyMemberToContactConverter.cs" />
     <Compile Include="Contacts\ContactAgentBulkHandlerBL.cs" />
     <Compile Include="Contacts\ContactStatusBulkHandlerBL.cs" />
@@ -246,6 +251,11 @@
     <Compile Include="Contacts\Searchers\MatchingRentersByAgentSearcher.cs" />
     <Compile Include="Contacts\Searchers\MatchingResidentialBuyersSearcher.cs" />
     <Compile Include="Contacts\Searchers\MatchingResidentialBuyersByIdsSearcher.cs" />
+    <Compile Include="Contacts\SyncApi\ApiClient.cs" />
+    <Compile Include="Contacts\SyncApi\ApiException.cs" />
+    <Compile Include="Contacts\SyncApi\Configuration.cs" />
+    <Compile Include="Contacts\SyncApi\ContactSyncApi.cs" />
+    <Compile Include="Contacts\SyncApi\IContactSyncApi.cs" />
     <Compile Include="Deals\IDealsBL.cs" />
     <Compile Include="Deals\DealsBL.cs" />
     <Compile Include="Deals\DealsMapperProfile.cs" />
@@ -264,6 +274,13 @@
     <Compile Include="Help\IConfluenceHelpBL.cs" />
     <Compile Include="Help\ITooltipHtmlNodesProvider.cs" />
     <Compile Include="Help\TooltipHtmlNodesProvider.cs" />
+    <Compile Include="ListingSearch\IListingSearchBL.cs" />
+    <Compile Include="ListingSearch\IContactsByIdCampaignSearcher.cs" />
+    <Compile Include="ListingSearch\ListingSearchBL.cs" />
+    <Compile Include="ListingSearch\ContactsByIdCampaignSearcher.cs" />
+    <Compile Include="ListingSearch\ListingSearchMapperProfile.cs" />
+    <Compile Include="ListingSearch\IListingSearchTemplatesBL.cs" />
+    <Compile Include="ListingSearch\ListingSearchTemplatesBL.cs" />
     <Compile Include="Listings\Getters\IPocketListingByPocketListingInfoGetter.cs" />
     <Compile Include="Listings\Getters\PocketListingByPocketListingInfoGetter.cs" />
     <Compile Include="Listings\Mappers\PocketListingInfoToPocketListingMapperProfile.cs" />
@@ -295,8 +312,8 @@
     <Compile Include="Templates\TemplatesMapperProfile.cs" />
     <Compile Include="Templates\TemplatesBL.cs" />
     <Compile Include="Templates\ITemplatesBL.cs" />
-    <Compile Include="ListingSearchFilters\ListingSearchFiltersBL.cs" />
-    <Compile Include="ListingSearchFilters\IListingSearchFiltersBL.cs" />
+    <Compile Include="ListingSearch\ListingSearchFiltersBL.cs" />
+    <Compile Include="ListingSearch\IListingSearchFiltersBL.cs" />
     <Compile Include="Configuration\ConfigurationMapperProfile.cs" />
     <Compile Include="Configuration\ConfigurationBL.cs" />
     <Compile Include="Configuration\IConfigurationBL.cs" />
@@ -398,6 +415,10 @@
     <ProjectReference Include="..\Gabriels.CRM.DataAccessLayerContracts\Gabriels.CRM.DataAccessLayerContracts.csproj">
       <Project>{D76E50A8-65AE-4E80-8869-357893D47399}</Project>
       <Name>Gabriels.CRM.DataAccessLayerContracts</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Gabriels.CRM.DataAccessLayer\Gabriels.CRM.DataAccessLayer.csproj">
+      <Project>{4FF7FCD2-E3DE-4461-B1ED-541E651443DD}</Project>
+      <Name>Gabriels.CRM.DataAccessLayer</Name>
     </ProjectReference>
     <ProjectReference Include="..\LeadCore\LeadCore.csproj">
       <Project>{9a1b8d88-8745-4068-bd1d-bc2c486a6ed2}</Project>

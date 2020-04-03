@@ -252,9 +252,6 @@ BEGIN
 	BEGIN
 		SELECT IdCampaign = a.IdCampaign
 			,CampaignName = a.Name
-			,IdLead = b.IdLead
-			,IdContact = ct.IdContact
-			,LeadName = ISNULL(ct.Firstname, '') + ' ' + ISNULL(ct.LastName, '')
 			,Frequency = a.Frequency
 			,SerializedFilters = a.SerializedFilters
 			,Active = a.Active
@@ -267,6 +264,9 @@ BEGIN
 			,EmailBounced = ISNULL(h.CNT, 0)
 			,CreatorName = ISNULL(AUP.FirstName + ' ' + AUP.LastName, '')
 			,SerializedSearchParameters = a.SerializedSearchParameters
+			,AlertType = ISNULL(a.AlertType,5)
+			,IdTemplate = a.IdTemplate
+			,TemplateName = el.Name
 		FROM [$ListingsAlertLinkedServer$].CRM_ListingAlert.dbo.ListingAlerts a WITH (NOLOCK)
 		INNER JOIN Campaign cam ON a.idcampaign = cam.IdCampaign
 			AND cam.IdAccountGroup = @IdAccountGroup
@@ -291,6 +291,7 @@ BEGIN
 		LEFT JOIN ContactSecondaryOwners CS WITH (NOLOCK) ON CS.IdContact = ct.IdContact
 			AND @IsSecondaryOwners = 1
 		LEFT JOIN @ChildRoles CR ON CR.IdAgent = CS.IdAgent
+		LEFT JOIN EmailTemplate el ON a.IdTemplate=el.IdEmailTemplate
 		WHERE (
 				(
 					ct.IdAgent = ISNULL(@IdAgent, ct.IdAgent)
@@ -449,6 +450,7 @@ BEGIN
 		ORDER BY a.Name
 	END
 END
+
 
 GO
 

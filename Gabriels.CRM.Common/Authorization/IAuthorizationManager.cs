@@ -10,17 +10,15 @@ namespace Gabriels.CRM.Common.Authorization
 
 		bool UserHasPermissions(IEnumerable<string> permissions);
 
-		bool UserHasConsultantBehavior { get; }
+		bool UserHasConsultantBehaviour { get; }
 
-		bool UserHasManagerBehavior { get; }
+		bool UserHasCityRealtyManagerBehaviour { get; }
 
-		bool UserHasCityRealtyManagerBehavior { get; }
+		bool UserHasClearingCenterManagerBehaviour { get; }
 
-		bool UserHasClearingCenterManagerBehavior { get; }
+		bool UserHasCityRealtyConsultantBehaviour { get; }
 
-		bool UserHasCityRealtyConsultantBehavior { get; }
-
-		bool UserHasClearingCenterConsultantBehavior { get; }
+		bool UserHasClearingCenterConsultantBehaviour { get; }
 
 	}
 }

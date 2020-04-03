@@ -1,0 +1,36 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Autofac.Extras.DynamicProxy;
+using Gabriels.CRM.Common.Interceptors.Setup;
+using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
+
+namespace Gabriels.CRM.DataAccessLayerContracts.Contacts.Getters
+{
+	[Intercept(InterceptorService.Security)]
+	public interface IContactsGetter
+	{
+		Task<Tuple<IEnumerable<ContactESInfo>, int>> GetAsync(
+			string accountHierarchy,
+			string idAgent,
+			IEnumerable<int> idContacts,
+			IEnumerable<string> tags,
+			IEnumerable<string> sharedTags,
+			int recordsFrom,
+			int? size,
+			string searchTerm,
+			string orderBy,
+			bool orderAscending,
+			IEnumerable<string> contactTypeKeys,
+			IEnumerable<string> excludedContactTypeKeys,
+			IEnumerable<string> contactStatuses,
+			IEnumerable<string> leadTypeKeys,
+			string leadFlag,
+			IEnumerable<int> idAppUserConsultants,
+			bool secondaryOwnerAssignment,
+			bool allowAccessAgentContacts,
+			bool allowAccessBrokerContacts,
+			IEnumerable<string> teamMemberIdAgents,
+			bool? syncWithResource);
+	}
+}

@@ -94,8 +94,12 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Account
 
 		public int LowResolutionLimit { get; set; }
 
+		public string ProfileImageUrl { get; set; }
+
 		public IEnumerable<ContextInfo> Contexts { get; set; }
 
 		public int ListingsQueryAccountFilterType { get; set; }
+
+		public int PrivateListingsQueryAccountFilterType { get; set; }
 	}
 }

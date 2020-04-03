@@ -71,14 +71,6 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 			nameof(ContactLocationInfo.Action)
 		};
 
-		private static readonly List<string> contactArea = new List<string>
-		{
-			nameof(ContactAreaInfo.IdContactArea),
-			nameof(ContactAreaInfo.Name),
-			nameof(ContactAreaInfo.Region),
-			nameof(ContactAreaInfo.Action)
-		};
-
 		private static readonly List<string> contactPropertyType = new List<string>
 		{
 			nameof(PropertyTypeInfo.IdPropertyType),
@@ -134,6 +126,13 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 			nameof(SecondaryOwnerInfo.AssignmentType)
 		};
 
+		private static readonly List<string> contactBulkSync = new List<string>
+		{
+			nameof(ContactBulkSyncInfo.IdContact),
+			nameof(ContactBulkSyncInfo.ExternalSyncId),
+			nameof(ContactBulkSyncInfo.SyncProviderType)
+		};
+
 		private static readonly List<string> valueType = new List<string> 
 		{ 
 			nameof(TypeValueInfo<string>.Value)
@@ -180,11 +179,6 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 			get { return contactLocation; }
 		}
 
-		public static List<string> ContactArea
-		{
-			get { return contactArea; }
-		}
-
 		public static List<string> ContactPropertyType
 		{
 			get { return contactPropertyType; }
@@ -224,6 +218,8 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 		{
 			get { return secondaryOwner; }
 		}
+
+		public static List<string> ContactBulkSync => contactBulkSync;
 
 		public static List<string> IntType
 		{

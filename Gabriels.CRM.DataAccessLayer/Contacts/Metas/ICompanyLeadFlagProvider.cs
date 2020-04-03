@@ -1,6 +1,6 @@
 ﻿namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 {
-	interface ICompanyLeadFlagProvider
+	public interface ICompanyLeadFlagProvider
 	{
 		string Value { get; }
 	}

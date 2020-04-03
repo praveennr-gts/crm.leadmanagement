@@ -509,7 +509,7 @@ namespace Gabriels.CRM.Common.Tests.Authorization
 		}
 
 		[Test]
-		public void Test_HasConsultantBehaviour_ReturnsTrue_When_Consultant()
+		public void Test_HasConsultantBehavior_ReturnsTrue_When_Consultant()
 		{
 			//Arrange
 			var context = new Mock<Context>();
@@ -530,7 +530,7 @@ namespace Gabriels.CRM.Common.Tests.Authorization
 		}
 
 		[Test]
-		public void Test_HasConsultantBehaviour_ReturnsFalse_When_NotConsultant()
+		public void Test_HasConsultantBehavior_ReturnsFalse_When_NotConsultant()
 		{
 			//Arrange
 			var context = new Mock<Context>();

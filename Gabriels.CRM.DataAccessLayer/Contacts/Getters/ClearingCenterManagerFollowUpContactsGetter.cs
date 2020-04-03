@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Gabriels.CRM.Common.Logging;
+using Gabriels.CRM.Common.Constants;
 using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Contacts.Metas;
 using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
@@ -33,7 +34,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 									   _contactSearchFilterProvider.GetUnassignedAgentFilter() &&
 									   _contactSearchFilterProvider.GetSecondaryOwnerFilter(idAppUser) &&
 									   _contactSearchFilterProvider.GetNoConsultantsInSecondaryOwnerFilter() &&
-									   _contactSearchFilterProvider.GetExcludeAssignmentTypeFromSecondaryOwnerFilter("city-realty") &&
+									   _contactSearchFilterProvider.GetExcludeAssignmentTypeFromSecondaryOwnerFilter(SecondaryOwnerAssignmentType.CityRealty) &&
 									   _contactSearchFilterProvider.GetLastActiveDateFilter(startLastActiveDate, endLastActiveDate) &&
 									   _contactSearchFilterProvider.GetContactStatusesFilter(new List<string> { contactStatus });
 

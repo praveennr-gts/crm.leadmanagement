@@ -22,7 +22,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			IEnumerable<IntValue> contactStatuses = null,
 			IEnumerable<IntValue> leadTypes = null,
 			string leadFlag = null,
-			int? idAppUserConsultant = null);
+			int? idAppUserConsultant = null,
+			bool? syncWithResource = null);
 
 		Task<Tuple<IEnumerable<ContactAssignment>, int>> SearchContactsByAgentAndDateAssignedAsync(
 			string idAgent,

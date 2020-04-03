@@ -1,6 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
 using Autofac.Extras.DynamicProxy;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Configuration;
@@ -8,6 +5,9 @@ using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using Gabriels.CRM.BusinessLayer.Entities.Listings;
 using Gabriels.CRM.Common.Interceptors.Setup;
 using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace Gabriels.CRM.BusinessLayer.Contacts
 {
@@ -18,11 +18,15 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 		Task<Contact> GetContactByIdLeadAsync(int idLead);
 
-		Task<ContactResult> CreateContactAsync(Contact contact);
+		Task<int> UpdateContactExternalSyncId(int idContact, string externalSyncId, int syncProviderType);
 
-		Task<ContactResult> UpdateContactAsync(Contact contact);
+		Task<int> DeleteContactExternalSyncId(int idContact, int syncProviderType, string externalSyncId = null);
 
-		Task<bool> DeleteContactAsync(int idContact);
+		Task<ContactResult> CreateContactAsync(Contact contact, bool syncWithReSource = false);
+
+		Task<ContactResult> UpdateContactAsync(Contact contact, bool syncWithReSource = false);
+
+		Task<bool> DeleteContactAsync(int idContact, bool syncWithReSource = false);
 
 		Task<IEnumerable<ContactFamilyMember>> GetContactFamilyMembersByIdContactAsync(int idContact);
 
@@ -60,7 +64,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		Task ConvertContactToLeadAsync(int idContact, IEnumerable<ContactType> contactTypes);
 
 		Task<Tuple<IEnumerable<Listing>, long>> GetMatchedListingsAsync(decimal? minPrice, decimal? maxPrice, int? bedrooms,
-			int? bathrooms, IEnumerable<ContactLocation> locations, IEnumerable<ContactArea> areas, IEnumerable<PropertyType> propertyTypes, IEnumerable<Channel> channels,
+			int? bathrooms, IEnumerable<ContactLocation> locations, IEnumerable<PropertyType> propertyTypes, IEnumerable<Channel> channels,
 			int recordsFrom, int recordsTo);
 
 		Task<IEnumerable<ContactTag>> GetContactTagsForDripAsync(IEnumerable<StringValue> idAgents = null, bool onBehalfOfMultipleAgents = false);

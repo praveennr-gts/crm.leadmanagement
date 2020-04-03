@@ -610,9 +610,6 @@ namespace Gabriels.CRM.LeadManagement
 			List<string> idAgentsFromTeam = null)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
-			int IdAppUser = currentUser.IdAppUser;
-			int IdAccount = currentUser.IdAccount;
-			int IdAccountGroup = currentUser.IdAccountGroup;
 			Website Website = currentUser.Website;
 			string accountHierarchy = currentUser.WebsiteAccountHierarchy;
 			var listingsQueryAccountFilterType = currentUser.ListingsQueryAccountFilterType;
@@ -628,9 +625,10 @@ namespace Gabriels.CRM.LeadManagement
 			{
 				accountHierarchy = currentUser.IsAgent ? currentUser.WebsiteAccountHierarchy : currentUser.AccountHierarchy;
 				CompanyListingsOnly = !currentUser.IsAgent;
-				listingsQueryAccountFilterType = currentUser.IsAgent ? ListingsQueryType.UseAccountHierarchy : listingsQueryAccountFilterType;
-				idAgents = currentUser.IsAgent ? idAgentsFromTeam ?? new List<string> { currentUser.IdAgent } : null;
-
+				listingsQueryAccountFilterType = currentUser.PrivateListingsQueryAccountFilterType; // currentUser.IsAgent ? ListingsQueryType.UseAccountHierarchy : listingsQueryAccountFilterType;
+				idAgents = currentUser.IsAgent 
+										? idAgentsFromTeam != null && idAgentsFromTeam.Any() ? idAgentsFromTeam : new List<string> { currentUser.IdAgent } 
+										: null;
 			}
 			else if (FilterType == ListingFilterType.CompanyListings)
 			{
@@ -640,9 +638,11 @@ namespace Gabriels.CRM.LeadManagement
 			{
 				accountHierarchy = currentUser.IsAgent ? currentUser.WebsiteAccountHierarchy : currentUser.AccountHierarchy;
 				CompanyListingsOnly = !currentUser.IsAgent;
-				listingsQueryAccountFilterType = currentUser.IsAgent ? ListingsQueryType.UseAccountHierarchy : listingsQueryAccountFilterType;
+				listingsQueryAccountFilterType = currentUser.PrivateListingsQueryAccountFilterType; // currentUser.IsAgent ? ListingsQueryType.UseAccountHierarchy : listingsQueryAccountFilterType;
 				IncludeRecentSales = true;
-				idAgents = currentUser.IsAgent ? idAgentsFromTeam ?? new List<string> { currentUser.IdAgent } : null;
+				idAgents = currentUser.IsAgent
+					? idAgentsFromTeam != null && idAgentsFromTeam.Any() ? idAgentsFromTeam : new List<string> { currentUser.IdAgent }
+					: null;
 			}
 			else if(FilterType == ListingFilterType.MlsListings)
 			{
@@ -909,7 +909,7 @@ namespace Gabriels.CRM.LeadManagement
 			string IdOffice = null;
 			string IdAgent = currentUser.IdAgent;
 			string accountHierarchy = currentUser.IsAgent ? currentUser.WebsiteAccountHierarchy : currentUser.AccountHierarchy;
-			var listingsQueryAccountFilterType = currentUser.IsAgent ? ListingsQueryType.UseAccountHierarchy : currentUser.ListingsQueryAccountFilterType;
+			var listingsQueryAccountFilterType = currentUser.PrivateListingsQueryAccountFilterType; // currentUser.IsAgent ? ListingsQueryType.UseAccountHierarchy : currentUser.ListingsQueryAccountFilterType;
 
 			if (ShowExclusive)
 			{
@@ -939,7 +939,7 @@ namespace Gabriels.CRM.LeadManagement
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
 			var website = currentUser.Website;
-			var listingsQueryType = currentUser.IsAgent ? ListingsQueryType.UseAccountHierarchy : currentUser.ListingsQueryAccountFilterType;
+			var listingsQueryType = currentUser.PrivateListingsQueryAccountFilterType; // currentUser.IsAgent ? ListingsQueryType.UseAccountHierarchy : currentUser.ListingsQueryAccountFilterType;
 			var accountHierarchy = currentUser.IsAgent ? currentUser.WebsiteAccountHierarchy : currentUser.AccountHierarchy;
 			List<Listing> listings = new List<Listing>();
 			long totalRecords = 0;

@@ -8,7 +8,7 @@ using Gabriels.CRM.BusinessLayer.DXServiceProxy;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
-using Gabriels.CRM.BusinessLayer.ListingSearchFilters;
+using Gabriels.CRM.BusinessLayer.ListingSearch;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
@@ -21,6 +21,8 @@ using NUnit.Framework;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Gabriels.CRM.DataAccessLayer.Contacts.Metas;
+using Gabriels.CRM.DataAccessLayerContracts.Contacts.Getters;
 
 namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 {
@@ -32,6 +34,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 		{
 			//Arrange
 			var contactsDAL = new Mock<IContactsDAL>();
+			var contactsGetter = new Mock<IContactsGetter>();
+			var contactsForClearingCenterManagerGetter = new Mock<IContactsForClearingCenterManagerGetter>();
 			var timeZoneBL = new Mock<ITimeZoneBL>();
 			var authorizationManager = new Mock<IAuthorizationManager>();
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
@@ -51,20 +55,77 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 
 			var accountDAL = new Mock<IAccountDAL>();
 
-			contactsDAL.Setup(
-				dal =>
-					dal.SearchContactsAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(),
-						It.IsAny<IEnumerable<int>>(), It.IsAny<IEnumerable<string>>(),
-						It.IsAny<int>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<IEnumerable<string>>(),
-						It.IsAny<IEnumerable<string>>(), It.IsAny<IEnumerable<string>>(),
-						It.IsAny<IEnumerable<string>>(), It.IsAny<string>(), It.IsAny<IEnumerable<int>>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<IEnumerable<string>>()))
-				.Returns(Task.FromResult(new Tuple<IEnumerable<ContactESInfo>, int>(new List<ContactESInfo>(), It.IsAny<int>())));
+			contactsGetter.Setup(getter => getter.GetAsync(It.IsAny<string>(), It.IsAny<string>(),
+					It.IsAny<IEnumerable<int>>(), It.IsAny<IEnumerable<string>>(), It.IsAny<IEnumerable<string>>(),
+					It.IsAny<int>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(),
+					It.IsAny<IEnumerable<string>>(), It.IsAny<IEnumerable<string>>(), It.IsAny<IEnumerable<string>>(),
+					It.IsAny<IEnumerable<string>>(), It.IsAny<string>(), It.IsAny<IEnumerable<int>>(), It.IsAny<bool>(),
+					It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<IEnumerable<string>>(), It.IsAny<bool>()))
+				.Returns(Task.FromResult(
+					new Tuple<IEnumerable<ContactESInfo>, int>(new List<ContactESInfo>(), It.IsAny<int>())));
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
 
 			elasticSearchConfigurationProvider.Setup(provider => provider.Enabled).Returns(true);
 
-			var contactSearcher = new ContactSearcher(contactsDAL.Object, authorizationManager.Object, applicationUserProvider.Object, configurationBL.Object,
+			var contactSearcher = new ContactSearcher(contactsDAL.Object, contactsGetter.Object, contactsForClearingCenterManagerGetter.Object, authorizationManager.Object, applicationUserProvider.Object, configurationBL.Object,
+				accountDAL.Object, contactInfoByContactESInfoGetter.Object, metadataMapperFactory.Object,
+				contactCollectionConsultantProcessor.Object, contactCollectionCityRealtyConsultantProcessor.Object,
+				contactCollectionParentContactProcessor.Object, contactCollectionCompanyInfoProcessor.Object);
+
+			//Act
+			var result = await contactSearcher.SearchContactsAsync(It.IsAny<string>(), It.IsAny<string>(),
+				It.IsAny<string>(), It.IsAny<int>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<string>(),
+				It.IsAny<bool>(), It.IsAny<IEnumerable<ContactType>>(), It.IsAny<IEnumerable<ContactType>>(),
+				It.IsAny<IEnumerable<IntValue>>(), It.IsAny<IEnumerable<IntValue>>(), It.IsAny<string>());
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
+		[Test]
+		public async Task Test_SearchContactsForClearingCenterManagerAsync()
+		{
+			//Arrange
+			var contactsDAL = new Mock<IContactsDAL>();
+			var contactsGetter = new Mock<IContactsGetter>();
+			var contactsForClearingCenterManagerGetter = new Mock<IContactsForClearingCenterManagerGetter>();
+			var timeZoneBL = new Mock<ITimeZoneBL>();
+			var authorizationManager = new Mock<IAuthorizationManager>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			var configurationBL = new Mock<IConfigurationBL>();
+			var listingSearchFiltersBL = new Mock<IListingSearchFilters>();
+			var listingsDAL = new Mock<IListingsDAL>();
+			var elasticSearchConfigurationProvider = new Mock<IElasticSearchConfigurationProvider>();
+			var dxServiceProxyBL = new Mock<IDXServiceProxyBL>();
+			var contactESInfoByContactInfoGetter = new Mock<IContactESInfoByContactInfoGetter>();
+			var contactInfoByContactESInfoGetter = new Mock<IContactInfoByContactESInfoGetter>();
+			var metadataMapperFactory = new Mock<IMetadataMapperFactory>();
+			var contactCollectionConsultantProcessor = new Mock<IContactCollectionConsultantProcessor>();
+			var contactCollectionCityRealtyConsultantProcessor = new Mock<IContactCollectionCityRealtyConsultantProcessor>();
+			var contactCollectionParentContactProcessor = new Mock<IContactCollectionParentContactProcessor>();
+			var contactCollectionCompanyInfoProcessor = new Mock<IContactCollectionCompanyInfoProcessor>();
+			var contactValidatorBL = new Mock<IContactValidatorBL>();
+
+			var accountDAL = new Mock<IAccountDAL>();
+
+			contactsForClearingCenterManagerGetter.Setup(getter => getter.GetAsync(It.IsAny<string>(),
+					It.IsAny<string>(), It.IsAny<IEnumerable<int>>(), It.IsAny<IEnumerable<string>>(),
+					It.IsAny<IEnumerable<string>>(), It.IsAny<int>(), It.IsAny<int?>(), It.IsAny<string>(),
+					It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<IEnumerable<string>>(),
+					It.IsAny<IEnumerable<string>>(), It.IsAny<IEnumerable<string>>(), It.IsAny<IEnumerable<string>>(),
+					It.IsAny<IEnumerable<int>>(), It.IsAny<IEnumerable<int>>(), It.IsAny<bool>(), It.IsAny<bool>(),
+					It.IsAny<bool>()))
+				.Returns(Task.FromResult(
+					new Tuple<IEnumerable<ContactESInfo>, int>(new List<ContactESInfo>(), It.IsAny<int>())));
+
+			authorizationManager.Setup(manger => manger.UserHasClearingCenterManagerBehaviour).Returns(true);
+
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
+
+			elasticSearchConfigurationProvider.Setup(provider => provider.Enabled).Returns(true);
+
+			var contactSearcher = new ContactSearcher(contactsDAL.Object, contactsGetter.Object, contactsForClearingCenterManagerGetter.Object, authorizationManager.Object, applicationUserProvider.Object, configurationBL.Object,
 				accountDAL.Object, contactInfoByContactESInfoGetter.Object, metadataMapperFactory.Object,
 				contactCollectionConsultantProcessor.Object, contactCollectionCityRealtyConsultantProcessor.Object,
 				contactCollectionParentContactProcessor.Object, contactCollectionCompanyInfoProcessor.Object);
@@ -86,7 +147,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 		{
 			//Arrange
 			var contactsDAL = new Mock<IContactsDAL>();
-			var timeZoneBL = new Mock<ITimeZoneBL>();
+			var contactsGetter = new Mock<IContactsGetter>();
+			var contactsForClearingCenterManagerGetter = new Mock<IContactsForClearingCenterManagerGetter>();
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 			var configurationBL = new Mock<IConfigurationBL>();
 			var listingSearchFiltersBL = new Mock<IListingSearchFilters>();
@@ -101,6 +163,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var contactCollectionCityRealtyConsultantProcessor = new Mock<IContactCollectionCityRealtyConsultantProcessor>();
 			var contactCollectionParentContactProcessor = new Mock<IContactCollectionParentContactProcessor>();
 			var contactCollectionCompanyInfoProcessor = new Mock<IContactCollectionCompanyInfoProcessor>();
+			var timeZoneBL = new Mock<ITimeZoneBL>();
 			var contactValidatorBL = new Mock<IContactValidatorBL>();
 			var accountDAL = new Mock<IAccountDAL>();
 
@@ -117,7 +180,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 
 			elasticSearchConfigurationProvider.Setup(provider => provider.Enabled).Returns(true);
 
-			var contactSearcher = new ContactSearcher(contactsDAL.Object, authorizationManager.Object, applicationUserProvider.Object, configurationBL.Object,
+			var contactSearcher = new ContactSearcher(contactsDAL.Object, contactsGetter.Object, contactsForClearingCenterManagerGetter.Object, authorizationManager.Object, applicationUserProvider.Object, configurationBL.Object,
 				accountDAL.Object, contactInfoByContactESInfoGetter.Object, metadataMapperFactory.Object,
 				contactCollectionConsultantProcessor.Object, contactCollectionCityRealtyConsultantProcessor.Object,
 				contactCollectionParentContactProcessor.Object, contactCollectionCompanyInfoProcessor.Object, timeZoneBL.Object);

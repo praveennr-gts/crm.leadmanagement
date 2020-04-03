@@ -127,6 +127,7 @@
     <Compile Include="Campaign\CampaignBLTest.cs" />
     <Compile Include="ComingSoonPropertyWebsite\ComingSoonPropertyWebsiteBLTest.cs" />
     <Compile Include="Contacts\ContactAgentBulkHandlerBLTest.cs" />
+    <Compile Include="Contacts\ContactSyncBulkHandlerBLTest.cs" />
     <Compile Include="Contacts\FamilyMemberToContactConverterTest.cs" />
     <Compile Include="Contacts\ContactSearcherTest.cs" />
     <Compile Include="Contacts\ContactStatusBulkHandlerBLTest.cs" />
@@ -140,6 +141,9 @@
     <Compile Include="Help\ConfluenceHelpBLTest.cs" />
     <Compile Include="Deals\DealsBLTest.cs" />
     <Compile Include="Files\FilesBLTest.cs" />
+    <Compile Include="ListingSearch\ListingSearchBLTests.cs" />
+    <Compile Include="ListingSearch\ListingSearchContactsBLTests.cs" />
+    <Compile Include="ListingSearch\ListingSearchTemplatesBLTests.cs" />
     <Compile Include="PropertyWebsite\PropertyWebsiteBLTest.cs" />
     <Compile Include="Contacts\MetadataMappers\PropertyTypeMetadataMapperTest.cs" />
     <Compile Include="Contacts\MetadataMappers\PropertyDescriptionTypeMetadataMapperTest.cs" />
@@ -170,7 +174,7 @@
     <Compile Include="Tags\Getters\AppUserTagsGetterTest.cs" />
     <Compile Include="Teams\TeamsBLTest.cs" />
     <Compile Include="Templates\TemplatesBLTest.cs" />
-    <Compile Include="ListingSearchFilters\ListingSearchFiltersBLTest.cs" />
+    <Compile Include="ListingSearch\ListingSearchFiltersBLTest.cs" />
     <Compile Include="Listings\ListingsBLTest.cs" />
     <Compile Include="Authorization\AuthorizationBLTest.cs" />
     <Compile Include="ContextDataProvider\TestCacheContextProvider.cs" />
@@ -214,6 +218,10 @@
     <ProjectReference Include="..\Gabriels.CRM.DataAccessLayerContracts\Gabriels.CRM.DataAccessLayerContracts.csproj">
       <Project>{D76E50A8-65AE-4E80-8869-357893D47399}</Project>
       <Name>Gabriels.CRM.DataAccessLayerContracts</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Gabriels.CRM.DataAccessLayer\Gabriels.CRM.DataAccessLayer.csproj">
+      <Project>{4FF7FCD2-E3DE-4461-B1ED-541E651443DD}</Project>
+      <Name>Gabriels.CRM.DataAccessLayer</Name>
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>

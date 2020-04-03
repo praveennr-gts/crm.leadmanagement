@@ -1,6 +1,7 @@
 ﻿using Castle.Core.Internal;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
+using Gabriels.CRM.Common.Constants;
 using Gabriels.CRM.DataAccessLayerContracts.Account;
 using System;
 using System.Collections.Generic;

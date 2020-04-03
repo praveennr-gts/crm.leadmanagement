@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_CRM_GetAgentsBySearchTerm') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetAgentsBySearchTerm
 GO
 
-CREATE PROCEDURE usp_CRM_GetAgentsBySearchTerm @IdAppUserContext INT
+CREATE PROCEDURE [dbo].[usp_CRM_GetAgentsBySearchTerm] @IdAppUserContext INT
 	,@SearchTerm VARCHAR(50) = NULL
 	,@Count INT = 20
 AS
@@ -31,6 +31,7 @@ BEGIN
 		AND a.IdAccountGroup = b.IdAccountGroup
 		AND b.Active = 'Y'
 		AND b.RecordType = 2
+	LEFT JOIN dbo.AppUser_Contexts auc WITH (NOLOCK) ON b.IdAppUser=auc.IdAppUser
 	LEFT JOIN Configuration_CorpRegionWebsiteMapping CR ON CR.CorpIdWebsite = @Idwebsite
 	WHERE (
 			a.Idwebsite = @Idwebsite
@@ -40,8 +41,13 @@ BEGIN
 			ISNULL(@SearchTerm, '') = ''
 			OR ISNULL(a.AgentNameFirst, '') + ISNULL(' ' + a.AgentNameLast, '') LIKE '%' + @SearchTerm + '%'
 			)
+		AND (auc.Name NOT IN ('City Realty Consultant','Clearing Center Consultant')
+			OR auc.IdAppUserContext IS NULL
+			)
 	ORDER BY a.AgentNameFirst
 END
+
+
 GO
 
 GRANT EXEC

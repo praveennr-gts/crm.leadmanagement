@@ -85,7 +85,7 @@ BEGIN
 		,f.NAME AS 'ContactType'
 	INTO #TotalReferrals
 	FROM Contact a WITH (NOLOCK)
-	INNER JOIN Lead b WITH (NOLOCK) ON a.IdContact = b.IdContact
+	INNER JOIN Lead b WITH (NOLOCK) ON a.IdContact = b.IdContact AND b.LeadFlag='Company Lead'
 	INNER JOIN ContactTypes e WITH (NOLOCK) ON a.IdContact = e.IdContact
 	INNER JOIN Contact_ContactTypes f WITH (NOLOCK) ON e.IdContactType = f.IdContactType
 	INNER JOIN dbo.Configuration_ContactStatus ls WITH (NOLOCK) ON a.IdContactStatus = ls.IdContactStatus
@@ -102,7 +102,7 @@ BEGIN
 		SELECT IdContact
 			,Country
 			,ROW_NUMBER() OVER (
-				PARTITION BY IdContactAddress ORDER BY IdContactAddress
+				PARTITION BY IdContact ORDER BY IdContactAddress
 				) AS RowNo
 		FROM dbo.ContactAddresses WITH (NOLOCK)
 		) ca ON a.IdContact = ca.IdContact

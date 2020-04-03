@@ -6,7 +6,7 @@ using Gabriels.CRM.DataAccessLayerContracts.Contacts.Getters;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.DataAccessLayer.Contacts.Metas;
 using Gabriels.CRM.DataAccessLayer.Entities.Account;
 using Gabriels.CRM.DataAccessLayerContracts.Account;
 
@@ -17,31 +17,44 @@ namespace Gabriels.CRM.BusinessLayer.Tags.Getters
 		private readonly IAuthorizationManager _authorizationManager;
 		private readonly IApplicationUserProvider _applicationUserProvider;
 		private readonly ITagsContactsCountGetter _tagsContactsCountGetter;
+		private readonly ITagsContactsCountForClearingCenterManagerGetter _tagsContactsCountForClearingCenterManagerGetter;
 		private readonly IAccountDAL _accountDAL;
 		private readonly IContactsDAL _contactsDAL;
-
-		public AppUserTagsSearcher(IAuthorizationManager authorizationManager, IApplicationUserProvider applicationUserProvider, ITagsContactsCountGetter tagsContactsCountGetter, IAccountDAL accountDAL, IContactsDAL contactsDAL)
+		private readonly ICompanyLeadFlagProvider _companyLeadFlagProvider;
+		
+		public AppUserTagsSearcher(IAuthorizationManager authorizationManager, IApplicationUserProvider applicationUserProvider, ITagsContactsCountGetter tagsContactsCountGetter, ITagsContactsCountForClearingCenterManagerGetter tagsContactsCountForClearingCenterManagerGetter, IAccountDAL accountDAL, IContactsDAL contactsDAL, ICompanyLeadFlagProvider companyLeadFlagProvider)
 		{
 			_authorizationManager = authorizationManager;
 			_applicationUserProvider = applicationUserProvider;
 			_tagsContactsCountGetter = tagsContactsCountGetter;
+			_tagsContactsCountForClearingCenterManagerGetter = tagsContactsCountForClearingCenterManagerGetter;
 			_accountDAL = accountDAL;
 			_contactsDAL = contactsDAL;
+			_companyLeadFlagProvider = companyLeadFlagProvider;
 		}
 
 		public async Task<IEnumerable<ContactTag>> GetAsync(bool includePredefined = true, bool includeCompany = true, bool includeCompanySendOnly = false, bool includeCreatedByInfo = false)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var idAgent = !_authorizationManager.UserHasConsultantBehavior ? user.IdAgent : null;
+			var idAgent = !_authorizationManager.UserHasConsultantBehaviour ? user.IdAgent : null;
 
-			var teamMembers = await GetTeamMembersAsync();
+			var teamMembers = user.IsAgent && !_authorizationManager.UserHasConsultantBehaviour ? await _accountDAL.GetTeamMembersByTeamLeadIdAppUserAsync(user.IdAppUser) : Enumerable.Empty<AgentInfo>();
 
-			var consultants = await GetConsultantsFromTeamAsync(teamMembers);
+			var consultants = await GetConsultants();
 
 			var agents = GetAgentsFromTeam(teamMembers);
 
-			var tagsWithContactsCountDictionary = await _tagsContactsCountGetter.GetAsync(user.AccountHierarchy, idAgent, consultants, agents);
+			IDictionary<string, long?> tagsWithContactsCountDictionary = null;
+
+			if (_authorizationManager.UserHasClearingCenterManagerBehaviour)
+			{
+				tagsWithContactsCountDictionary = await _tagsContactsCountForClearingCenterManagerGetter.GetAsync(user.AccountHierarchy, new List<int> { user.IdAppUser });
+			}
+			else
+			{
+				tagsWithContactsCountDictionary = await _tagsContactsCountGetter.GetAsync(user.AccountHierarchy, idAgent, consultants, agents);
+			}
 
 			var tags = await _contactsDAL.GetContactTagsAsync(user.IdAppUser, includePredefined, includeCompany, includeCompanySendOnly, includeCreatedByInfo);
 
@@ -56,31 +69,18 @@ namespace Gabriels.CRM.BusinessLayer.Tags.Getters
 			return Mapper.Map<IEnumerable<ContactTag>>(tags);
 		}
 
-		private async Task<IEnumerable<AgentInfo>> GetTeamMembersAsync()
-		{
-			var user = _applicationUserProvider.GetApplicationUser();
-
-			var agentInfos = _authorizationManager.UserHasConsultantBehavior
-				? await _accountDAL.GetTeamMembersByIdAppUserAsync(user.IdAppUser)
-				: await _accountDAL.GetTeamMembersByTeamLeadIdAppUserAsync(user.IdAppUser);
-			
-			return agentInfos.ToList();
-		}
-
-		private async Task<List<int>> GetConsultantsFromTeamAsync(IEnumerable<AgentInfo> teamMembers)
+		private async Task<List<int>> GetConsultants()
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
 			List<int> consultants = null;
-			if (_authorizationManager.UserHasConsultantBehavior && user.IsAgent)
+			if (_authorizationManager.UserHasConsultantBehaviour && user.IsAgent)
 			{
 				consultants = new List<int> { user.IdAppUser };
-
-				consultants.AddRange(teamMembers.Select(item => item.IdAppUser));
 			}
-			else if (_authorizationManager.UserHasManagerBehavior)
+			else if (_authorizationManager.UserHasCityRealtyManagerBehaviour)
 			{
-				consultants = (await _accountDAL.GetDEConsultantsAndManagers(user.CurrentContext.IdAppUserContext)).Select(item => item.IdAppUser).ToList();
+				consultants = (await _accountDAL.GetDECityRealtyConsultantsAndManagers(user.CurrentContext.IdAppUserContext)).Select(item => item.IdAppUser).ToList();
 			}
 
 			return consultants;
@@ -88,7 +88,7 @@ namespace Gabriels.CRM.BusinessLayer.Tags.Getters
 
 		private IEnumerable<string> GetAgentsFromTeam(IEnumerable<AgentInfo> teamMembers)
 		{
-			return !_authorizationManager.UserHasConsultantBehavior ? teamMembers.Select(item => item.IdAgent) : null;
+			return !_authorizationManager.UserHasConsultantBehaviour ? teamMembers.Select(item => item.IdAgent) : null;
 		}
 	}
 }

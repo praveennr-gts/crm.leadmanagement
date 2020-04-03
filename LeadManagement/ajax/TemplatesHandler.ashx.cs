@@ -43,6 +43,8 @@ namespace LeadManagement.ajax
 		private const string GetFavoriteTemplates = "GetFavoriteTemplates";
 		private const string SetFavoriteEmailTemplate = "SetFavoriteEmailTemplate";
 
+		private const string GetEmailSubjectInvalidTerms = "GetEmailSubjectInvalidTerms";
+
 		public ITemplatesBL TemplatesBL { get; set; }
 
 		public override async Task<ProcessActionResult> GetActionResult(string action)
@@ -536,6 +538,20 @@ namespace LeadManagement.ajax
 						{
 							Status = result > 0,
 							Message = result > 0 ? "Success setting favorite template" : "Error setting favorite template"
+						};
+					}
+
+				case GetEmailSubjectInvalidTerms:
+					{
+						var result = await TemplatesBL.GetEmailSubjectInvalidTermsAsync();
+						return new ProcessActionResult
+						{
+							Status = true,
+							Message = "Success",
+							Data = new
+							{
+								terms = result
+							}
 						};
 					}
 

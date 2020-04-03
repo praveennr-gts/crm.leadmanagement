@@ -59,7 +59,7 @@ BEGIN
   FROM dbo.DripMarketingWorkflowTask  
  WHERE IdDripMarketingWorkflow = x.IdDripMarketingWorkflow AND Active = 'Y'),0)
  FROM dbo.DripMarketingWorkflow x 
- WHERE (((IdAccount = @IdAccount OR IdAccount = 0 OR AccountHierarchy LIKE @AccountHierarchy + '%') AND IdAccountGroup = @IdAccountGroup AND (IdAgent = ISNULL(@IdAgent, '') OR IdAgent = ''))   
+ WHERE (((IdAccount = @IdAccount OR IdAccount = 0 OR AccountHierarchy LIKE @AccountHierarchy + '%'  OR @AccountHierarchy LIKE AccountHierarchy + '%') AND IdAccountGroup = @IdAccountGroup AND (IdAgent = ISNULL(@IdAgent, IdAgent) OR IdAgent = ''))   
     OR (IdAccount = 0 AND IdAccountGroup = 0))  
   AND x.IdDripMarketingWorkflow = @IdDripMarketingWorkflow  
   AND x.Active = 'Y'  
