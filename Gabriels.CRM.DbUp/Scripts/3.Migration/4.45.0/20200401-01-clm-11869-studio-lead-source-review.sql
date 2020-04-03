@@ -12,7 +12,6 @@ BEGIN
 
 	UPDATE Configuration_WebsiteLeadTypes
 	SET [Name] = 'elliman.com'
-		,[Key] = 'ellimancom'
 	WHERE IdWebsite = 526
 		AND [Name] = 'Web'
 END
