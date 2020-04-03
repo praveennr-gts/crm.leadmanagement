@@ -447,8 +447,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			//}
 		}
 
-		public async Task<bool> DeleteContactAsync(int idContact, bool syncWithReSource = false)
+		public async Task<bool> DeleteContactAsync(int idContact)
 		{
+			var syncWithReSource = _configurationBL.IsConfigurationFeatureEnabled(FeatureFlags.EnableReSourceSync);
 			if (idContact > 0 && syncWithReSource)
 			{
 				try
@@ -469,14 +470,11 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 						new CRMException(
 							$"reSource Integration - Contacts Sync - Delete Contact - IdContact {idContact}", ex));
 				}
+
+				await _contactsDAL.DeleteContactExternalSyncId(idContact, (int)SyncProviderType.ReSource);
 			}
 
 			var isSuccessful = await _contactsDAL.DeleteContactAsync(idContact) > 0;
-
-			if (syncWithReSource)
-			{
-				await _contactsDAL.DeleteContactExternalSyncId(idContact, (int) SyncProviderType.ReSource);
-			}
 
 			if (isSuccessful && _elasticSearchConfigurationProvider.Enabled)
 			{

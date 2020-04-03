@@ -678,8 +678,6 @@ namespace LeadManagement.ajax
 
 				case DeleteContact:
 				{
-					var syncWithReSource = ActionParameters.GetBool("SyncWithResource");
-
 					if (idContact > 0)
 					{
 						var contact = await ContactsBL.GetContactByIdContactAsync(idContact);
@@ -690,7 +688,7 @@ namespace LeadManagement.ajax
 						}
 					}
 
-					var result = await ContactsBL.DeleteContactAsync(idContact, syncWithReSource);
+					var result = await ContactsBL.DeleteContactAsync(idContact);
 
 					return new ProcessActionResult
 					{
