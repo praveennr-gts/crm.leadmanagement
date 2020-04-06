@@ -310,7 +310,7 @@ BEGIN
 				,Zip
 				,Country
 				,ROW_NUMBER() OVER (
-					PARTITION BY IdContactAddress ORDER BY IdContactAddress
+					PARTITION BY IdContact ORDER BY IdContactAddress
 					) AS RowNo
 			FROM ContactAddresses WITH (NOLOCK)
 			) ca ON @IsAdminMode = 0
@@ -563,6 +563,7 @@ BEGIN
 			b.IdAccount = @IdAccount
 			OR b.IdAccount = 0
 			OR b.AccountHierarchy LIKE @AccountHierarchy + '%'
+			OR @AccountHierarchy LIKE b.AccountHierarchy + '%'
 			)
 	WHERE a.IdContact = @IdContact
 		AND a.Active = 1
