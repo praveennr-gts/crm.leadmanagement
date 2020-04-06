@@ -310,6 +310,7 @@ namespace LeadManagement.ajax
 						{
 							throw new CRMException("No contacts selected for Bulk Sync with reSource!");
 						}
+
 						status = await ContactSyncBulkHandlerBL.BulkSyncWithResource(idContacts);
 					}
 					catch (Exception ex)
@@ -317,6 +318,7 @@ namespace LeadManagement.ajax
 						status = false;
 						message = ex.Message;
 					}
+
 					return new ProcessActionResult
 					{
 						Status = status,
