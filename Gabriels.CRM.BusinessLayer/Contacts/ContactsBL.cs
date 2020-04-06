@@ -261,11 +261,10 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			var contactInfo = Mapper.Map<ContactInfo>(contact);
 
-			//using (var transaction = new TransactionScope(TransactionScopeAsyncFlowOption.Enabled))
-			//{
 			var contactResultInfo = await _contactsDAL.CreateContactAsync(contactInfo, user.Website.IdWebsite,
 				user.IdAppUser, user.IdAccountGroup, user.IdAccount, idAgent);
 
+			var syncErrorMessage = string.Empty;
 			if (contactResultInfo.IdContact > 0 && !contactResultInfo.IsDuplicate && syncWithReSource)
 			{
 				try
@@ -286,15 +285,14 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 					}
 					else
 					{
-						ExceptionLogger.LogException(new CRMException(
-							$"reSource Integration - Contacts Sync - Create Contact - IdContact {contactResultInfo.IdContact} - Response.Message {response.Message}"));
+						syncErrorMessage = $"reSource Integration - Contacts Sync - Create Contact - IdContact {contactResultInfo.IdContact} - Response.Message {response.Message}";
+						ExceptionLogger.LogException(new CRMException(syncErrorMessage));
 					}
 				}
 				catch (Exception ex)
 				{
-					ExceptionLogger.LogException(new CRMException(
-						$"reSource Integration - Contacts Sync - Create Contact - IdContact {contactResultInfo.IdContact}",
-						ex));
+					syncErrorMessage = $"reSource Integration - Contacts Sync - Create Contact - IdContact {contactResultInfo.IdContact}";
+					ExceptionLogger.LogException(new CRMException(syncErrorMessage, ex));
 				}
 			}
 
@@ -341,10 +339,13 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				await _contactsDAL.LogUnsubscribedContact(user.IdAppUser, contactResultInfo.IdContact);
 			}
 
-			//	transaction.Complete();
+			if (!string.IsNullOrEmpty(syncErrorMessage))
+			{
+				contactResultInfo.Message = syncErrorMessage;
+				contactResultInfo.IdContact = -1;
+			}
 
 			return Mapper.Map<ContactResult>(contactResultInfo);
-			//}
 		}
 
 		public async Task<ContactResult> UpdateContactAsync(Contact contact, bool syncWithReSource = false)
@@ -396,6 +397,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			var contactResultInfo = await _contactsDAL.UpdateContactAsync(contactInfo,
 				user.Website.IdWebsite, user.IdAppUser);
 
+			var syncErrorMessage = string.Empty;
 			if (contactResultInfo.IdContact > 0 && !contactResultInfo.IsDuplicate
 												&& syncWithReSource)
 			{
@@ -417,15 +419,14 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 					}
 					else
 					{
-						ExceptionLogger.LogException(new CRMException(
-							$"reSource Integration - Contacts Sync - Update Contact - IdContact {contactResultInfo.IdContact} - Response.Message {response.Message}"));
+						syncErrorMessage = $"reSource Integration - Contacts Sync - Update Contact - IdContact {contactResultInfo.IdContact} - Response.Message {response.Message}";
+						ExceptionLogger.LogException(new CRMException(syncErrorMessage));
 					}
 				}
 				catch (Exception ex)
 				{
-					ExceptionLogger.LogException(new CRMException(
-						$"reSource Integration - Contacts Sync - Update Contact - IdContact {contactResultInfo.IdContact}",
-						ex));
+					syncErrorMessage = $"reSource Integration - Contacts Sync - Update Contact - IdContact {contactResultInfo.IdContact}";
+					ExceptionLogger.LogException(new CRMException(syncErrorMessage, ex));
 				}
 			}
 			else if (!syncWithReSource)
@@ -441,8 +442,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				}
 				catch (Exception ex)
 				{
-					ExceptionLogger.LogException(new CRMException(
-						$"reSource Integration - Contacts Sync - Update Contact - IdContact {contact.IdContact} - Delete Sync Id", ex));
+					syncErrorMessage = $"reSource Integration - Contacts Sync - Update Contact - IdContact {contact.IdContact} - Delete Sync Id";
+					ExceptionLogger.LogException(new CRMException(syncErrorMessage, ex));
 				}
 			}
 
@@ -486,9 +487,13 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				}
 			}
 
-			//	transaction.Complete();
+			if (!string.IsNullOrEmpty(syncErrorMessage))
+			{
+				contactResultInfo.Message = syncErrorMessage;
+				contactResultInfo.IdContact = -1;
+			}
+
 			return Mapper.Map<ContactResult>(contactResultInfo);
-			//}
 		}
 
 		private async Task<Tuple<IEnumerable<ContactESInfo>, int>> GetDuplicatedContacts(ContactInfo contact, string accountHierarchy)
@@ -511,8 +516,10 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				secondaryOwnerIdAppUsers, fields, 0, 1, "dateCreated", false);
 		}
 
-		public async Task<bool> DeleteContactAsync(int idContact, bool syncWithReSource = false)
+		public async Task<bool> DeleteContactAsync(int idContact)
 		{
+			bool isSuccessful = true;
+			var syncWithReSource = _configurationBL.IsConfigurationFeatureEnabled(FeatureFlags.EnableReSourceSync);
 			if (idContact > 0 && syncWithReSource)
 			{
 				try
@@ -529,18 +536,19 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				}
 				catch (Exception ex)
 				{
-					ExceptionLogger.LogException(
-						new CRMException(
+					ExceptionLogger.LogException(new CRMException(
 							$"reSource Integration - Contacts Sync - Delete Contact - IdContact {idContact}", ex));
+					isSuccessful = false;
+				}
+
+				if (isSuccessful)
+				{
+					await _contactsDAL.DeleteContactExternalSyncId(idContact, (int)SyncProviderType.ReSource);
 				}
 			}
 
-			var isSuccessful = await _contactsDAL.DeleteContactAsync(idContact) > 0;
-
-			if (syncWithReSource)
-			{
-				await _contactsDAL.DeleteContactExternalSyncId(idContact, (int)SyncProviderType.ReSource);
-			}
+			
+			isSuccessful = isSuccessful && await _contactsDAL.DeleteContactAsync(idContact) > 0;
 
 			if (isSuccessful && _elasticSearchConfigurationProvider.Enabled)
 			{
@@ -905,7 +913,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var filters = EndecaUtility.GetWebsiteFilters(user.Website.ClientIdWebsite, user.WebsiteAccountHierarchy, (int)user.ListingsQueryAccountFilterType, user.IdAccount, user.IdAccountGroup);
+			var filters = EndecaUtility.GetWebsiteFilters(user.Website.ClientIdWebsite, user.WebsiteAccountHierarchy,
+				(int) user.ListingsQueryAccountFilterType, user.IdAccount, user.IdAccountGroup,
+				user.CurrentContext.IdAppUserContext);
 
 			var refinements = new List<long>();
 

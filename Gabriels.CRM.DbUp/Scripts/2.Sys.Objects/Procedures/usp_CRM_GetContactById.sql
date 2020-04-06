@@ -369,7 +369,7 @@ BEGIN
 				)
 			AND 1 = (
 				CASE 
-					WHEN @CompanyLeadFlag IS NOT NULL
+					WHEN @CompanyLeadFlag IS NOT NULL AND d.IdLead IS NOT NULL
 						AND ISNULL(d.LeadFlag, '') <> 'Company Lead'
 						THEN 0
 					ELSE 1
@@ -624,6 +624,7 @@ BEGIN
 
 	SELECT *
 	FROM @ExternalSync
+	ORDER BY [ReSource] DESC
 END
 GO
 
