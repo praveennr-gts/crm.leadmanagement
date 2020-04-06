@@ -47,22 +47,24 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		private readonly IContactESInfoByContactInfoGetter _contactESInfoByContactInfoGetter;
 		private readonly IContactValidatorBL _contactValidatorBL;
 		private readonly IAuthorizationManager _authorizationManager;
-				private readonly IAgentFollowUpContactsGetter _agentFollowUpContactsGetter;
+		private readonly IAgentFollowUpContactsGetter _agentFollowUpContactsGetter;
 		private readonly IClearingCenterManagerFollowUpContactsGetter _clearingCenterManagerFollowUpContactsGetter;
 		private readonly IClearingCenterConsultantFollowUpContactsGetter _clearingCenterConsultantFollowUpContactsGetter;
 		private readonly ICityRealtyManagerFollowUpContactsGetter _cityRealtyManagerFollowUpContactsGetter;
 		private readonly ICityRealtyConsultantFollowUpContactsGetter _cityRealtyConsultantFollowUpContactsGetter;
-		
+		private readonly IContactSyncApi _contactSyncApi;
+		private readonly IAccountBL _accountBL;
+
 		public ContactsBL(IContactsDAL contactsDAL,
-			ITimeZoneBL timeZoneBL,
-			IApplicationUserProvider applicationUserProvider,
-			IAuthorizationManager authorizationManager,
-			IConfigurationBL configurationBL,
-			IAgentFollowUpContactsGetter agentFollowUpContactsGetter,
-			IClearingCenterManagerFollowUpContactsGetter clearingCenterManagerFollowUpContactsGetter,
-			IClearingCenterConsultantFollowUpContactsGetter clearingCenterConsultantFollowUpContactsGetter,
-			ICityRealtyManagerFollowUpContactsGetter cityRealtyManagerFollowUpContactsGetter,
-			ICityRealtyConsultantFollowUpContactsGetter cityRealtyConsultantFollowUpContactsGetter)
+		ITimeZoneBL timeZoneBL,
+		IApplicationUserProvider applicationUserProvider,
+		IAuthorizationManager authorizationManager,
+		IConfigurationBL configurationBL,
+		IAgentFollowUpContactsGetter agentFollowUpContactsGetter,
+		IClearingCenterManagerFollowUpContactsGetter clearingCenterManagerFollowUpContactsGetter,
+		IClearingCenterConsultantFollowUpContactsGetter clearingCenterConsultantFollowUpContactsGetter,
+		ICityRealtyManagerFollowUpContactsGetter cityRealtyManagerFollowUpContactsGetter,
+		ICityRealtyConsultantFollowUpContactsGetter cityRealtyConsultantFollowUpContactsGetter)
 		{
 			_contactsDAL = contactsDAL;
 			_timeZoneBL = timeZoneBL;
@@ -75,8 +77,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			_cityRealtyManagerFollowUpContactsGetter = cityRealtyManagerFollowUpContactsGetter;
 			_cityRealtyConsultantFollowUpContactsGetter = cityRealtyConsultantFollowUpContactsGetter;
 		}
-		private readonly IContactSyncApi _contactSyncApi;
-		private readonly IAccountBL _accountBL;
 
 		public ContactsBL(IContactsDAL contactsDAL, ITimeZoneBL timeZoneBL, IApplicationUserProvider applicationUserProvider,
 			IConfigurationBL configurationBL, IListingSearchFilters listingSearchFilters, IListingsDAL listingsDAL, IDXServiceProxyBL dxServiceProxyBL)
@@ -113,7 +113,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			IListingSearchFilters listingSearchFilters, IListingsDAL listingsDAL, IDXServiceProxyBL dxServiceProxyBL,
 			IElasticSearchConfigurationProvider elasticSearchConfigurationProvider,
 			IContactESInfoByContactInfoGetter contactESInfoByContactInfoGetter, IContactValidatorBL contactValidatorBL,
-			IAuthorizationManager authorizationManager, IContactSyncApi contactSyncApi, IAccountBL accountBL)
+			IAuthorizationManager authorizationManager, IContactSyncApi contactSyncApi, IAccountBL accountBL 
+			)
 			: this(contactsDAL, timeZoneBL, applicationUserProvider, configurationBL, listingSearchFilters, listingsDAL,
 				dxServiceProxyBL)
 		{
@@ -123,7 +124,37 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			_authorizationManager = authorizationManager;
 			_contactSyncApi = contactSyncApi;
 			_accountBL = accountBL;
+	
 		}
+
+		public ContactsBL(IContactsDAL contactsDAL, ITimeZoneBL timeZoneBL,
+			IApplicationUserProvider applicationUserProvider, IConfigurationBL configurationBL,
+			IListingSearchFilters listingSearchFilters, IListingsDAL listingsDAL, IDXServiceProxyBL dxServiceProxyBL,
+			IElasticSearchConfigurationProvider elasticSearchConfigurationProvider,
+			IContactESInfoByContactInfoGetter contactESInfoByContactInfoGetter, IContactValidatorBL contactValidatorBL,
+			IAuthorizationManager authorizationManager, IContactSyncApi contactSyncApi, IAccountBL accountBL, 
+			IAgentFollowUpContactsGetter agentFollowUpContactsGetter,
+			IClearingCenterManagerFollowUpContactsGetter clearingCenterManagerFollowUpContactsGetter,
+			IClearingCenterConsultantFollowUpContactsGetter clearingCenterConsultantFollowUpContactsGetter,
+			ICityRealtyManagerFollowUpContactsGetter cityRealtyManagerFollowUpContactsGetter,
+			ICityRealtyConsultantFollowUpContactsGetter cityRealtyConsultantFollowUpContactsGetter
+			)
+			: this(contactsDAL, timeZoneBL, applicationUserProvider, configurationBL, listingSearchFilters, listingsDAL,
+				dxServiceProxyBL)
+		{
+			_elasticSearchConfigurationProvider = elasticSearchConfigurationProvider;
+			_contactESInfoByContactInfoGetter = contactESInfoByContactInfoGetter;
+			_contactValidatorBL = contactValidatorBL;
+			_authorizationManager = authorizationManager;
+			_contactSyncApi = contactSyncApi;
+			_accountBL = accountBL;
+			_agentFollowUpContactsGetter = agentFollowUpContactsGetter;
+			_clearingCenterManagerFollowUpContactsGetter = clearingCenterManagerFollowUpContactsGetter;
+			_clearingCenterConsultantFollowUpContactsGetter = clearingCenterConsultantFollowUpContactsGetter;
+			_cityRealtyManagerFollowUpContactsGetter = cityRealtyManagerFollowUpContactsGetter;
+			_cityRealtyConsultantFollowUpContactsGetter = cityRealtyConsultantFollowUpContactsGetter;
+		}
+
 
 		public async Task<Contact> GetContactByIdContactAsync(int idContact, bool includeCustomerInfo = false)
 		{
@@ -582,14 +613,32 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			var followUpConfiguration = await _configurationBL.GetFollowUpLeadConfigurationInfoAsync();
 
-			var rules = JsonConvert.DeserializeObject<Dictionary<string, int>>(followUpConfiguration.Rules);
+			var rules = JsonConvert.DeserializeObject<Dictionary<string, string>>(followUpConfiguration.Rules);
 
 			if (rules.ContainsKey(status))
 			{
-				var inactiveDays = rules[status];
-				DateTime? start = followUpToday ? (DateTime?)DateTime.Today.AddDays(-(inactiveDays + 1)) : null;
-				var endDate = followUpToday ? DateTime.Today.AddDays(-inactiveDays) : DateTime.Today.AddDays(-(inactiveDays + 1));
+				var inactive = rules[status];
+				// Convention - use decimal to set up hours 0.1, 0.12...
+				// We will assume we will not mix days and hours - 1.2 or 5. or 4.0 are invalid settings
 
+				int inactiveDays = 0;
+				int inactiveHours = 0;
+				DateTime? start = null;
+				DateTime endDate = DateTime.Today;
+
+				if (inactive.Contains("."))
+				{
+					inactiveHours = int.Parse(inactive.Split('.')[1]);
+					start = followUpToday ? (DateTime?)DateTime.Today.AddHours(-(inactiveHours + 1)) : null;
+					endDate = followUpToday ? DateTime.Today.AddHours(-inactiveHours) : DateTime.Today.AddHours(-(inactiveHours + 1));
+				}
+				else
+				{
+					inactiveDays = int.Parse(inactive);
+					start = followUpToday ? (DateTime?)DateTime.Today.AddDays(-(inactiveDays + 1)) : null;
+					endDate = followUpToday ? DateTime.Today.AddDays(-inactiveDays) : DateTime.Today.AddDays(-(inactiveDays + 1));
+				}
+				
 				var contactESInfoTuple = new Tuple<IEnumerable<ContactESInfo>, int>(new List<ContactESInfo>(), 0);
 
 				if (_authorizationManager.UserHasCityRealtyManagerBehaviour)
