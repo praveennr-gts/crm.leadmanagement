@@ -1,14 +1,14 @@
-﻿ using System;
- using System.Collections.Generic;
- using System.Data;
- using System.Data.SqlClient;
- using System.Diagnostics;
- using System.Linq;
- using Endeca.Navigation;
- using Gabriels.CRM.BusinessLayer.Entities.Enums;
- using Gabriels.CRM.Common.Configuration;
- using Gabriels.CRM.Common.Logging;
- using LeadCore.Utilities.EndecaSort;
+﻿using Endeca.Navigation;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.Common.Configuration;
+using Gabriels.CRM.Common.Logging;
+using LeadCore.Utilities.EndecaSort;
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Data.SqlClient;
+using System.Diagnostics;
+using System.Linq;
 
 namespace Gabriels.CRM.LeadCore.Utilities
 {
@@ -137,8 +137,6 @@ namespace Gabriels.CRM.LeadCore.Utilities
 
 	public static class EndecaUtility
 	{
-
-
 		#region Private Members
 		/// <summary>
 		/// the lookup to get Pipeline info by idwebsite
@@ -177,110 +175,127 @@ namespace Gabriels.CRM.LeadCore.Utilities
 		/// <summary>
 		/// Returnes cached refinemntes for search filters
 		/// </summary>
-		/// <param name="IdWebsite"></param>
-		/// <param name="Refinements"></param>
+		/// <param name="idWebsite"></param>
+		/// <param name="accountHierarchy"></param>
+		/// <param name="listingsQueryAccountFilterType"></param>
+		/// <param name="idAccount"></param>
+		/// <param name="idAccountGroup"></param>
+		/// <param name="idAppUserContext"></param>
 		/// <returns></returns>
-		public static Dictionary<string, List<KeyValuePair<string, string>>> GetWebsiteFilters(int IdWebsite, string AccountHierarchy, int ListingsQueryAccountFilterType, int IdAccount, int IdAccountGroup)
+		public static Dictionary<string, List<KeyValuePair<string, string>>> GetWebsiteFilters(int idWebsite,
+			string accountHierarchy, int listingsQueryAccountFilterType, int idAccount, int idAccountGroup, int idAppUserContext)
 		{
 			//we should not pass refinements but define it here. as we are cashing them...
-			
-			IdWebsite = new WebsiteConfigurationProvider().GetOverrideIdWebsite(IdWebsite);
-			IEnumerable<string> refinements = new List<string>
-												  {
-													  "PropertyType",
-													  "Channel",
-													  "LifeStyle",
-													  "Open_House",
-													  "DataSourceType",
-													  "PetPolicy",
-													  "Areas",
-													  "Parking",
-													  "Lot_Acreage"
-												  };
-			if (!RefinementsLookup.ContainsKey(AccountHierarchy) || RefinementsLookup[AccountHierarchy] == null)
+
+			idWebsite = new WebsiteConfigurationProvider().GetOverrideIdWebsite(idWebsite);
+			var refinements = new List<string>
 			{
-				List<KeyValuePair<string, string>> agents = new List<KeyValuePair<string, string>>();
-				List<KeyValuePair<string, string>> offices = new List<KeyValuePair<string, string>>();
-				SqlParameter[] parameters = new SqlParameter[]
-											{
-												new SqlParameter("@IdAgent", null),
-												new SqlParameter("@IdAccountGroup", IdAccountGroup),
-												new SqlParameter("@IdAccount", IdAccount)
-											};
+				"PropertyType",
+				"Channel",
+				"LifeStyle",
+				"Open_House",
+				"DataSourceType",
+				"PetPolicy",
+				"Areas",
+				"Parking",
+				"Lot_Acreage"
+			};
+			if (!RefinementsLookup.ContainsKey(accountHierarchy) || RefinementsLookup[accountHierarchy] == null)
+			{
+				var agents = new List<KeyValuePair<string, string>>();
+				var offices = new List<KeyValuePair<string, string>>();
+				IDataParameter[] parameters =
+				{
+					new SqlParameter("@IdAgent", null),
+					new SqlParameter("@IdAccountGroup", idAccountGroup),
+					new SqlParameter("@IdAccount", idAccount)
+				};
 				try
 				{
-					DataSet agentslist = DbHelperSQL.RunProcedure("usp_CRM_GetAgents", parameters, "agents");
-					if (agentslist != null)
+					var agentsList = DbHelperSQL.RunProcedure("usp_CRM_GetAgents", parameters, "agents");
+					if (agentsList != null)
 					{
-						foreach (DataRow record in agentslist.Tables[0].Rows)
+						foreach (DataRow record in agentsList.Tables[0].Rows)
 						{
-							string agentName = (record.Table.Columns.Contains("AgentNameFirst")) ? Convert.ToString(record["AgentNameFirst"]) : "";
-							agentName += (record.Table.Columns.Contains("AgentNameLast")) ? " " + Convert.ToString(record["AgentNameLast"]) : "";
+							var agentName = (record.Table.Columns.Contains("AgentNameFirst"))
+								? Convert.ToString(record["AgentNameFirst"])
+								: "";
+							agentName += (record.Table.Columns.Contains("AgentNameLast"))
+								? " " + Convert.ToString(record["AgentNameLast"])
+								: "";
 							agentName = agentName.Trim();
 
-							string agentId = (record.Table.Columns.Contains("IdAgent")) ? Convert.ToString(record["IdAgent"]) : "";
+							var agentId = (record.Table.Columns.Contains("IdAgent"))
+								? Convert.ToString(record["IdAgent"])
+								: "";
 							agents.Add(new KeyValuePair<string, string>(agentName, agentId + "|" + agentName));
 						}
 					}
 
-					DataSet officelist = DbHelperSQL.RunProcedure("usp_CRM_GetClientOffice", new SqlParameter[]
-											{
-												new SqlParameter("@IdWebsite", IdWebsite)
-											}, "offices");
-					if (officelist != null)
+					IDataParameter[] parameter = {new SqlParameter("@IdAppUserContext", idAppUserContext)};
+					var officeList = DbHelperSQL.RunProcedure("usp_CRM_GetClientOffice", parameter, "offices");
+
+					if (officeList != null)
 					{
-						foreach (DataRow record in officelist.Tables[0].Rows)
+						foreach (DataRow record in officeList.Tables[0].Rows)
 						{
-							string officeName = String.Format("{0} ({1})", Convert.ToString(record["AccountName"]), Convert.ToString(record["IdAccount"]));
-							string officeId = Convert.ToString(record["IdAccount"]);
+							var officeName = String.Format("{0} ({1})", Convert.ToString(record["AccountName"]),
+								Convert.ToString(record["IdAccount"]));
+							var officeId = Convert.ToString(record["IdAccount"]);
 							offices.Add(new KeyValuePair<string, string>(officeName, officeId + "|" + officeName));
 						}
 					}
 				}
 				catch (Exception ex)
 				{
-					ExceptionLogger.LogException(
-						new CRMException(String.Format("EndecaUtility: CRM GetDBAgents for WebsiteFilters   {0} Error ", IdAccount), ex));
+					ExceptionLogger.LogException(new CRMException(
+						String.Format("EndecaUtility: CRM GetDBAgents for WebsiteFilters   {0} Error ", idAccount),
+						ex));
 
 				}
 
 				//get custom neighborhoods
-				List<KeyValuePair<string, string>> customNeihgborhood = new List<KeyValuePair<string, string>>();
-				parameters = new SqlParameter[]
-											{
-												new SqlParameter("@IdWebsite", IdWebsite)
-											};
+				var customNeighborhood = new List<KeyValuePair<string, string>>();
+				parameters = new[]
+				{
+					new SqlParameter("@IdWebsite", idWebsite)
+				};
 				try
 				{
-					DataSet customneighlist = DbHelperSQL.RunProcedure("usp_CRM_GetCustomNeighborhoods", parameters, "customeneighborhoods");
-					if (customneighlist != null)
+					var customNeighborhoodsList = DbHelperSQL.RunProcedure("usp_CRM_GetCustomNeighborhoods", parameters,
+						"customeneighborhoods");
+					if (customNeighborhoodsList != null)
 					{
-						foreach (DataRow record in customneighlist.Tables[0].Rows)
+						foreach (DataRow record in customNeighborhoodsList.Tables[0].Rows)
 						{
-							string nName = Convert.ToString(record["Name"]);
-							string nValue = String.Format("{0}:{1}|{0}", Convert.ToString(record["Name"]), Convert.ToString(record["RegionId"]));
-							customNeihgborhood.Add(new KeyValuePair<string, string>(nName, nValue));
+							var nName = Convert.ToString(record["Name"]);
+							var nValue = String.Format("{0}:{1}|{0}", Convert.ToString(record["Name"]),
+								Convert.ToString(record["RegionId"]));
+							customNeighborhood.Add(new KeyValuePair<string, string>(nName, nValue));
 						}
 					}
 
 				}
 				catch (Exception ex)
 				{
-					ExceptionLogger.LogException(
-						new CRMException(String.Format("EndecaUtility: CRM usp_CRM_GetCustomNeighborhoods for WebsiteFilters   {0} Error ", IdWebsite), ex));
+					ExceptionLogger.LogException(new CRMException(String.Format(
+						"EndecaUtility: CRM usp_CRM_GetCustomNeighborhoods for WebsiteFilters   {0} Error ",
+						idWebsite), ex));
 
 				}
 
-				Dictionary<string, List<KeyValuePair<string, string>>> filters = GetSearchFilters(IdWebsite, AccountHierarchy, ListingsQueryAccountFilterType, IdAccount, IdAccountGroup, refinements);
+				var filters = GetSearchFilters(idWebsite, accountHierarchy, listingsQueryAccountFilterType, idAccount,
+					idAccountGroup, refinements);
 				if (filters != null)
 				{
 					filters.Add("agents", agents);
 					filters.Add("offices", offices);
-					filters.Add("neighborhood", customNeihgborhood);
-					RefinementsLookup.Add(AccountHierarchy, filters);
+					filters.Add("neighborhood", customNeighborhood);
+					RefinementsLookup.Add(accountHierarchy, filters);
 				}
 			}
-			return RefinementsLookup.ContainsKey(AccountHierarchy) ? RefinementsLookup[AccountHierarchy] : null;
+
+			return RefinementsLookup.ContainsKey(accountHierarchy) ? RefinementsLookup[accountHierarchy] : null;
 		}
 
 
