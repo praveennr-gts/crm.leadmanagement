@@ -201,7 +201,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
             }
 
             var path = "/api/v1/ls/agent/{email}/customer/{syncedContactId}";
-            path = path.Replace("{email}", "agentEmail");
+            path = path.Replace("{email}", agentEmail);
             path = path.Replace("{syncedContactId}", ApiClient.ParameterToString(syncedContactId));
 
             var queryParams = new Dictionary<string, string>();
@@ -266,8 +266,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
             }
 
             var path = "/api/v1/ls/agent/{email}/customer/{syncedContactId}";
-            path = path.Replace("{email}", "agentEmail");
-            path = path.Replace("{SyncedContactId}", ApiClient.ParameterToString(syncedContactId));
+            path = path.Replace("{email}", agentEmail);
+            path = path.Replace("{syncedContactId}", ApiClient.ParameterToString(syncedContactId));
 
             var queryParams = new Dictionary<string, string>();
             var headerParams = new Dictionary<string, string>();
