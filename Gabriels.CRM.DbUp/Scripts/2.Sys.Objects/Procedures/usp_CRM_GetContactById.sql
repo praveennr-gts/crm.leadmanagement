@@ -624,6 +624,7 @@ BEGIN
 
 	SELECT *
 	FROM @ExternalSync
+	ORDER BY [ReSource] DESC
 END
 GO
 

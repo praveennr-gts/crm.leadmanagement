@@ -201,7 +201,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
             }
 
             var path = "/api/v1/ls/agent/{email}/customer/{syncedContactId}";
-            path = path.Replace("{email}", "agentEmail");
+            path = path.Replace("{email}", agentEmail);
             path = path.Replace("{syncedContactId}", ApiClient.ParameterToString(syncedContactId));
 
             var queryParams = new Dictionary<string, string>();
@@ -266,8 +266,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
             }
 
             var path = "/api/v1/ls/agent/{email}/customer/{syncedContactId}";
-            path = path.Replace("{email}", "agentEmail");
-            path = path.Replace("{SyncedContactId}", ApiClient.ParameterToString(syncedContactId));
+            path = path.Replace("{email}", agentEmail);
+            path = path.Replace("{syncedContactId}", ApiClient.ParameterToString(syncedContactId));
 
             var queryParams = new Dictionary<string, string>();
             var headerParams = new Dictionary<string, string>();
@@ -347,7 +347,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
             var authSettings = new[] {"ReSource"};
 
             // make the HTTP request
-            var response = (IRestResponse) ApiClient.CallApi(path, Method.POST, queryParams, postBody, headerParams, formParams, fileParams, authSettings);
+            var response = (IRestResponse) ApiClient.CallApi(path, Method.PUT, queryParams, postBody, headerParams, formParams, fileParams, authSettings);
 
             //TODO: see if this is true!
             // Do no throw error here because we can't process the good ones anymore.
