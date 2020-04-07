@@ -7,5 +7,7 @@
 		public const string AllowBrokerAccessAgentContacts = "allowBrokerAccessAgentContacts";
 
 		public const string EnableIdentityProviderRedirect = "enableIdentityProviderRedirect";
+
+		public const string EnableReSourceSync = "enableReSourceSync";
 	}
 }

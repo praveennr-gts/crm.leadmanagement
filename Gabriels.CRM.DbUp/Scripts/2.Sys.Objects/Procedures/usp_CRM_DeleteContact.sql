@@ -62,7 +62,9 @@ BEGIN
 	DELETE
 	FROM dbo.ContactSecondaryOwners
 	WHERE IdContact = @IdContact
+
 END
+
 GO
 
 GRANT EXEC

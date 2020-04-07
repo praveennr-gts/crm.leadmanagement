@@ -17,6 +17,10 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 
 		Task<ContactInfo> GetContactByIdLeadAsync(int idLead, int idAppUser = 0, bool isAdminMode = false);
 
+		Task<int> UpdateContactExternalSyncId(int idContact, string externalSyncId, int syncProviderType);
+
+		Task<int> DeleteContactExternalSyncId(int idContact, int syncProviderType, string externalSyncId = null);
+
 		Task<ContactResultInfo> CreateContactAsync(ContactInfo contactInfo, int idWebsite, int idAppUser,
 			int idAccountGroup, int idAccount, string idAgent);
 
@@ -67,7 +71,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 		Task<Tuple<IEnumerable<ContactESInfo>, int>> SearchContactsByFields(
 			string accountHierarchy,
 			string idAgent,
-			bool isAdmin,
+			IEnumerable<int> secondaryOwnerIdAppUsers,
 			Dictionary<string, object> fields,
 			int recordsFrom,
 			int? size,
@@ -181,6 +185,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 			string accountHierarchy, string idAgent, string agentName);
 
 		Task BulkUpdateContactAgentAsync(IEnumerable<IntValueInfo> idContacts, int idAppUser, string idAgent);
+
+		Task BulkUpdateContactExternalSyncIdAsync(IEnumerable<ContactBulkSyncInfo> contactsBulkSync);
 
 		Task LogUnsubscribedContact(int userIdAppUser, int idContact);
 

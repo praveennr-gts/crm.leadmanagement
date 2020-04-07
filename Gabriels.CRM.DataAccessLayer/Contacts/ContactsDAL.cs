@@ -48,6 +48,28 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			return await GetContactAsync("usp_CRM_GetContactByIdLead", new { idLead = idLead, IdAppUser = idAppUser, IsAdminMode = isAdminMode }, isAdminMode: isAdminMode);
 		}
 
+		public async Task<int> UpdateContactExternalSyncId(int idContact, string externalSyncId, int syncProviderType)
+		{
+			return await ExecuteAsync("usp_CRM_UpdateContactExternalSyncId",
+				new
+				{
+					IdContact = idContact,
+					ExternalSyncId = externalSyncId,
+					SyncProviderType = syncProviderType
+				});
+		}
+
+		public async Task<int> DeleteContactExternalSyncId(int idContact, int syncProviderType, string externalSyncId = null)
+		{
+			return await ExecuteAsync("usp_CRM_DeleteContactExternalSyncId",
+				new
+				{
+					IdContact = idContact,
+					ExternalSyncId = externalSyncId,
+					SyncProviderType = syncProviderType
+				});
+		}
+
 		public async Task<ContactResultInfo> CreateContactAsync(ContactInfo contactInfo, int idWebsite, int idAppUser, int idAccountGroup, int idAccount, string idAgent)
 		{
 			return await QueryFirstOrDefaultAsync<ContactResultInfo>("usp_CRM_CreateContact",
@@ -452,7 +474,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 		public async Task<Tuple<IEnumerable<ContactESInfo>, int>> SearchContactsByFields(
 														string accountHierarchy,
 														string idAgent,
-														bool isAdmin,
+														IEnumerable<int> secondaryOwnerIdAppUsers,
 														Dictionary<string, object> fields,
 														int recordsFrom,
 														int? size,
@@ -461,10 +483,15 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 		{
 			try
 			{
-				var queryContainer = _contactSearchFilterProvider.GetAccountHierarchyFilter(accountHierarchy) 
-									&& (isAdmin && string.IsNullOrEmpty(idAgent) 
-										? _contactSearchFilterProvider.GetUnassignedAgentFilter()
-										: _contactSearchFilterProvider.GetRequiredAgentFilter(idAgent));
+				var queryContainer =
+					_contactSearchFilterProvider.GetAccountHierarchyFilter(accountHierarchy) &&
+					(string.IsNullOrEmpty(idAgent)
+						? _contactSearchFilterProvider.GetUnassignedAgentFilter()
+						: _contactSearchFilterProvider.GetRequiredAgentFilter(idAgent));
+
+				if (secondaryOwnerIdAppUsers.Any())
+					queryContainer = queryContainer && _contactSearchFilterProvider.GetConsultantsFilter(secondaryOwnerIdAppUsers, true);
+
 
 				var fieldsQueryContainer = new QueryContainer();
 				foreach (var field in fields)
@@ -985,6 +1012,16 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 						IdAppUser = idAppUser,
 						IdAgent = idAgent
 					});
+		}
+
+		public async Task BulkUpdateContactExternalSyncIdAsync(IEnumerable<ContactBulkSyncInfo> contactsBulkSync)
+		{
+			await ExecuteAsync("usp_CRM_BulkUpdateContactExternalSyncId",
+				new
+				{
+					ContactBulkSync = (contactsBulkSync ?? new List<ContactBulkSyncInfo>())
+						.AsTableValuedParameter(TVPType.ContactBulkSync, TVPColumnDefinition.ContactBulkSync)
+				});
 		}
 
 		public async Task LogUnsubscribedContact(int idAppUser, int idContact)
