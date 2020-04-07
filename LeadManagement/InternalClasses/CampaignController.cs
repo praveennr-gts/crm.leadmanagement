@@ -790,10 +790,14 @@ namespace Gabriels.CRM.LeadManagement
 
         public static CampaignReciepientGroups GetMassEmailRecipientGroups(int idCampaign)
         {
-            var parameters = new[]
+			var currentUser = AuthenticationManager.CurrentUser;
+			var idAppUser = currentUser.IdAppUser;
+
+			var parameters = new[]
             {
-                new SqlParameter("@IdCampaign", idCampaign)
-            };
+                new SqlParameter("@IdCampaign", idCampaign),
+				new SqlParameter("@IdAppUser", idAppUser)
+			};
 
             try
             {
@@ -809,7 +813,7 @@ namespace Gabriels.CRM.LeadManagement
                     $"CRM Getting MassEmailCampaign Reciepient Groups Details for {idCampaign} Error ", ex));
             }
 
-            return new CampaignReciepientGroups();
+            return null;
         }
 
         public static int CreateDripMarketingWorkflow(string name, string description,
