@@ -22,7 +22,7 @@ build:
     - docker run -t
         --env SystemBuildConfiguration=$env:SystemBuildConfiguration
         --volume ${PWD}:c:/code
-        bv-dev03.gtsro.gabriels.net:5000/dotnet-framework-4.6.2-build-tools:latest c:\code\.gitlab-ci-script.ps1 'build'
+        bv-dev03.gtsro.gabriels.net:5000/dotnet-framework-4.8-build-tools:latest c:\code\.gitlab-ci-script.ps1 'build'
   artifacts:
     paths:
       # add the bin folder to the artifacts list, to be used for testing
