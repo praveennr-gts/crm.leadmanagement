@@ -65,9 +65,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
         /// <returns>ApiResponse</returns>            
         public CustomerOperationResponse CreateContact(SyncContact body)
         {
-            //TODO: delete after testing:
-            body.AgentEmail = "abigail.treut@elliman.com";
-
             // verify the required parameter 'body' is set
             if (body == null)
             {
@@ -122,12 +119,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
         /// <returns><list type="CustomerOperationResponse" /></returns>            
         public List<CustomerOperationResponse> CreateContactsWithList(List<SyncContact> body)
         {
-            //TODO: delete after testing:
-            foreach (var syncContact in body)
-            {
-                syncContact.AgentEmail = "abigail.treut@elliman.com";
-            }
-
             // verify the required parameter 'body' is set
             if (body == null)
             {
@@ -185,9 +176,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
         /// <returns>ApiResponse</returns>            
         public void DeleteContact(int syncedContactId, string agentEmail)
         {
-            //TODO: delete after testing:
-            agentEmail = "abigail.treut@elliman.com";
-
             // verify the required parameter 'syncedContactId' is set
             if (syncedContactId <= 0)
             {
@@ -236,9 +224,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
         /// <returns>ApiResponseSuccess</returns>            
         public CustomerOperationResponse UpdateContact(int syncedContactId, SyncContact body)
         {
-            //TODO: delete after testing:
-            body.AgentEmail = "abigail.treut@elliman.com";
-
             // verify the required parameter 'syncedContactId' is set
             if (syncedContactId <= 0)
             {
@@ -302,12 +287,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
         /// <returns>ApiResponseForList</returns>            
         public List<CustomerOperationResponse> UpdateContactsWithList(List<int> syncedContactIds, List<SyncContact> body)
         {
-            //TODO: delete after testing:
-            foreach (var syncContact in body)
-            {
-                syncContact.AgentEmail = "abigail.treut@elliman.com";
-            }
-
             // verify the required parameter 'syncedContactIds' is set
             if (syncedContactIds == null)
             {
