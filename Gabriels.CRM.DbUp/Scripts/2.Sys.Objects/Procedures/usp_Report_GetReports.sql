@@ -16,17 +16,23 @@ AS
 BEGIN
 	DECLARE @IdAccountPrimary INT
 		,@IdWebsite INT
+		,@IdRole INT
 
 	IF @AuthenticationToken IS NOT NULL
-		SELECT @IdAccountGroup = IdAccountGroup
-			,@IdAccount = IdAccount
+		SELECT @IdAccountGroup = d.IdAccountGroup
+			,@IdAccount = d.IdAccount
 			,@IdAgent = CASE 
 				WHEN RecordType = 2
 					THEN IdRecord
 				ELSE NULL
 				END
-		FROM dbo.AppUser WITH (NOLOCK)
-		WHERE AuthenticationToken = @AuthenticationToken
+			,@IdRole = a.IdRole
+		FROM Roles a
+				INNER JOIN AppUser_Context_Roles b ON a.IdRole = b.IdRole
+				INNER JOIN AppUser_Contexts c ON b.IdAppUserContext = c.IdAppUserContext
+				INNER JOIN AppUser d ON c.IdAppUser = d.IdAppUser
+				WHERE d.AuthenticationToken = @AuthenticationToken
+					
 
 	SELECT @IdAccountPrimary = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
 
@@ -34,6 +40,30 @@ BEGIN
 	FROM Cache_ParentAccounts WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
+
+		
+
+	IF EXISTS(Select Top 1 1 FROM Configuration_Report_Role WHERE IdRole=@IdRole)
+	Begin
+
+
+	SELECT R.IdReport
+		,R.ReportName
+		,R.ReportGroupName
+		,R.IdAccountGroup
+		,R.IdAccount
+		,R.StoredProcedureName
+		,R.StoredProcedureParams
+		,R.AutoPopulate
+	FROM dbo.Report_Configuration R WITH (NOLOCK)
+	INNER  JOIN Configuration_Report_Role C WITH (NOLOCK) ON C.IdReport = R.IdReport
+	WHERE C.IdRole=@IdRole
+	ORDER BY ReportGroupName
+		,ReportName
+	END
+
+	ELSE
+	Begin
 
 	SELECT R.IdReport
 		,R.ReportName
@@ -47,6 +77,7 @@ BEGIN
 	LEFT JOIN Configuration_DefaultReports C WITH (NOLOCK) ON C.IdWebsite = @IdWebsite
 		AND C.IdReport = R.IdReport
 		AND C.HideReport = 1
+	LEFT JOIN Configuration_Report_Role CR WITH (NOLOCK) ON R.IdReport=CR.IdReport
 	WHERE (
 			IdAccountGroup = @IdAccountGroup
 			OR IdAccountGroup = 0
@@ -62,9 +93,13 @@ BEGIN
 			END
 		AND Active = 'Y'
 		AND C.IdReport IS NULL
+		AND CR.IdReport IS NULL
 	ORDER BY ReportGroupName
 		,ReportName
 END
+
+END
+
 GO
 
 GRANT EXEC
