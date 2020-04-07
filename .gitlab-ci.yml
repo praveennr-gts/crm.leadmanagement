@@ -22,7 +22,7 @@ build:
     - docker run -t
         --env SystemBuildConfiguration=$env:SystemBuildConfiguration
         --volume ${PWD}:c:/code
-        bv-dev03.gtsro.gabriels.net:5000/dotnet-framework-4.6.2-build-tools:latest c:\code\.gitlab-ci-script.ps1 'build'
+        bv-dev03.gtsro.gabriels.net:5000/dotnet-framework-4.8-build-tools:latest c:\code\.gitlab-ci-script.ps1 'build'
   artifacts:
     paths:
       # add the bin folder to the artifacts list, to be used for testing
@@ -41,7 +41,7 @@ nunit:
         --env SystemBuildConfiguration=$env:SystemBuildConfiguration
         --volume ${PWD}:c:/code
         --volume ${PWD}\_artifacts:c:/artifacts
-        bv-dev03.gtsro.gabriels.net:5000/dotnet-framework-4.6.2-build-tools:latest c:\code\.gitlab-ci-script.ps1 'unittest'
+        bv-dev03.gtsro.gabriels.net:5000/dotnet-framework-4.8-build-tools:latest c:\code\.gitlab-ci-script.ps1 'unittest'
   coverage: /^Visited\s+Branches\s+[0-9]+\s+of\s+[0-9]+\s+\((.+)\)/
   artifacts:
     when: always
@@ -59,7 +59,7 @@ sqllint:
         --env SystemBuildConfiguration=$env:SystemBuildConfiguration
         --volume ${PWD}:c:/code
         --volume ${PWD}\_artifacts:c:/artifacts
-        bv-dev03.gtsro.gabriels.net:5000/dotnet-framework-4.6.2-build-tools:latest c:\code\.gitlab-ci-script.ps1 'sqllint'
+        bv-dev03.gtsro.gabriels.net:5000/dotnet-framework-4.8-build-tools:latest c:\code\.gitlab-ci-script.ps1 'sqllint'
   artifacts:
     when: always
     name: "tsqllint_report-$env:CI_COMMIT_REF_NAME-$env:CI_COMMIT_SHA"
@@ -84,7 +84,7 @@ dbuptest:
         --env SystemBuildConfiguration=$env:SystemBuildConfiguration
         --volume ${PWD}:c:/code
         --volume ${PWD}\_artifacts:c:/artifacts
-        bv-dev03.gtsro.gabriels.net:5000/dotnet-framework-4.6.2-build-tools:latest c:\code\.gitlab-ci-script.ps1 'dbuptest'
+        bv-dev03.gtsro.gabriels.net:5000/dotnet-framework-4.8-build-tools:latest c:\code\.gitlab-ci-script.ps1 'dbuptest'
 
 publish:
   stage: publish
@@ -100,7 +100,7 @@ publish:
         --env SystemBuildConfiguration=$env:SystemBuildConfiguration
         --volume ${PWD}:c:/code
         --volume ${PWD}\_artifacts:c:/artifacts
-        bv-dev03.gtsro.gabriels.net:5000/dotnet-framework-4.6.2-build-tools:latest c:\code\.gitlab-ci-script.ps1 'publish'
+        bv-dev03.gtsro.gabriels.net:5000/dotnet-framework-4.8-build-tools:latest c:\code\.gitlab-ci-script.ps1 'publish'
   artifacts:
     name: "code-$env:CI_COMMIT_REF_NAME-$env:CI_COMMIT_SHA"
     paths:

@@ -11,6 +11,7 @@ GO
 CREATE PROCEDURE [dbo].[usp_CRM_GetAgentsBySearchTerm] @IdAppUserContext INT
 	,@SearchTerm VARCHAR(50) = NULL
 	,@Count INT = 20
+	,@IncludeAgentsWithoutUserAccounts BIT = 1
 AS
 BEGIN
 	DECLARE @IdWebsite INT
@@ -43,6 +44,13 @@ BEGIN
 			)
 		AND (auc.Name NOT IN ('City Realty Consultant','Clearing Center Consultant')
 			OR auc.IdAppUserContext IS NULL
+			)
+		AND (
+			@IncludeAgentsWithoutUserAccounts = 1
+			OR (
+				@IncludeAgentsWithoutUserAccounts = 0
+				AND b.IdAppUser IS NOT NULL
+				)
 			)
 	ORDER BY a.AgentNameFirst
 END

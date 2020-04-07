@@ -26,7 +26,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 		Task<ContactResult> UpdateContactAsync(Contact contact, bool syncWithReSource = false);
 
-		Task<bool> DeleteContactAsync(int idContact, bool syncWithReSource = false);
+		Task<bool> DeleteContactAsync(int idContact);
 
 		Task<IEnumerable<ContactFamilyMember>> GetContactFamilyMembersByIdContactAsync(int idContact);
 

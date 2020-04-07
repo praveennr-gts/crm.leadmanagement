@@ -25,7 +25,7 @@ using System.Web.SessionState;
 // ReSharper disable once CheckNamespace
 namespace Gabriels.CRM.LeadManagement
 {
-    public static class AuthenticationManager
+	public static class AuthenticationManager
 	{
 		public const string DefaultLoginPage = "/Home";
 		public const string DefaultLandingPage = "/Dashboard";
@@ -58,13 +58,13 @@ namespace Gabriels.CRM.LeadManagement
 			return authenticatedUser?.ApplicationUser;
 		}
 
-		public static ApplicationUser CurrentUser 
+		public static ApplicationUser CurrentUser
 		{
 			get
 			{
-				if(HttpContext.Current?.User?.Identity != null && HttpContext.Current.User.Identity.IsAuthenticated && HttpContext.Current.User.Identity is ClaimsIdentity)
-					return GetLoginUser(((ClaimsIdentity) HttpContext.Current.User.Identity).FindFirst(ClaimTypes.Sid).Value);
-				
+				if (HttpContext.Current?.User?.Identity != null && HttpContext.Current.User.Identity.IsAuthenticated && HttpContext.Current.User.Identity is ClaimsIdentity)
+					return GetLoginUser(((ClaimsIdentity)HttpContext.Current.User.Identity).FindFirst(ClaimTypes.Sid).Value);
+
 				return null;
 			}
 		}
@@ -131,7 +131,7 @@ namespace Gabriels.CRM.LeadManagement
 					);
 		}
 
-		public static void SignInUser(ApplicationUser user) 
+		public static void SignInUser(ApplicationUser user)
 		{
 			// add user configuration
 			AddUserConfiguration(user);
@@ -141,7 +141,7 @@ namespace Gabriels.CRM.LeadManagement
 			AuthenticatedUsers.AddOrUpdate(user.IdAppUser.ToString(), authenticatedUser, (userToken, oldLoginUserValue) => authenticatedUser);
 
 			// create claims
-			var claims = new List<Claim>(new []
+			var claims = new List<Claim>(new[]
 			{
 				new Claim(ClaimTypes.Name, user.AppUserName),
 				new Claim(ClaimTypes.Sid, user.IdAppUser.ToString()),
@@ -152,11 +152,10 @@ namespace Gabriels.CRM.LeadManagement
 			// generate identity
 			var identity = new ClaimsIdentity(claims, "Forms");
 			var principal = new ClaimsPrincipal(identity);
-
+			
 			// write cookie
 			var ticket = new SessionSecurityToken(principal);
 			FederatedAuthentication.SessionAuthenticationModule.WriteSessionTokenToCookie(ticket);
-
 			GlobalHost.ConnectionManager.GetHubContext<NotificationsHub>().Clients.All.Notify("new user login: " + user.AppUserName);
 		}
 
@@ -225,14 +224,14 @@ namespace Gabriels.CRM.LeadManagement
 					foreach (DataRow row in ds.Tables[0].Rows)
 					{
 						var temp = new Dictionary<string, string>
-	                    {
-		                    {"IdAccount", Convert.ToString(row["IdAccount"])},
-		                    {"IdAccountGroup", Convert.ToString(row["IdAccountGroup"])},
-		                    {"IdAgent", Convert.ToString(row["IdAgent"])},
-		                    {"AgentEmail", Convert.ToString(row["AgentEmail"])},
-		                    { "AgentName", $"{Convert.ToString(row["AgentNameFirst"])} {Convert.ToString(row["AgentNameLast"])}"
+						{
+							{"IdAccount", Convert.ToString(row["IdAccount"])},
+							{"IdAccountGroup", Convert.ToString(row["IdAccountGroup"])},
+							{"IdAgent", Convert.ToString(row["IdAgent"])},
+							{"AgentEmail", Convert.ToString(row["AgentEmail"])},
+							{ "AgentName", $"{Convert.ToString(row["AgentNameFirst"])} {Convert.ToString(row["AgentNameLast"])}"
 							}
-	                    };
+						};
 						agents.Add(temp);
 					}
 
@@ -256,16 +255,16 @@ namespace Gabriels.CRM.LeadManagement
 			string email = actionParameters.GetString("email").Trim().ToLower();
 			string websiteUrl = actionParameters.GetString("hostname");
 			int idWebsite = actionParameters.GetInt("idwebsite");
-			
+
 			return CreateAppUser(firstName, lastName, email, idWebsite, websiteUrl);
 		}
 
 		#region Helper Methods
 		// returns the success and the reason (if sign up fails)
-		private static KeyValuePair<int, string> CreateAppUser(string firstName, string lastName, string email, int idWebsite, string websiteUrl )
+		private static KeyValuePair<int, string> CreateAppUser(string firstName, string lastName, string email, int idWebsite, string websiteUrl)
 		{
 			var username = $"{firstName} {lastName}";
-			
+
 			if (GetUserCountByEmail(email))
 				return new KeyValuePair<int, string>(-1, "User has been already registered.");
 
@@ -326,20 +325,20 @@ namespace Gabriels.CRM.LeadManagement
 			var result = new Dictionary<string, object>();
 
 			IDataParameter[] parameters = {
-                                               new SqlParameter("@Email", email),
-                                               new SqlParameter("@FirstName", firstName),
-                                               new SqlParameter("@LastName", lastName), 
-                                               new SqlParameter("@Password", pwdEnc ),
-                                               new SqlParameter("@IdRecord", idRecord ),
-                                               new SqlParameter("@IdAccount", idAccount),
-                                               new SqlParameter("@IdAccountGroup", idAccountGroup),
+											   new SqlParameter("@Email", email),
+											   new SqlParameter("@FirstName", firstName),
+											   new SqlParameter("@LastName", lastName),
+											   new SqlParameter("@Password", pwdEnc ),
+											   new SqlParameter("@IdRecord", idRecord ),
+											   new SqlParameter("@IdAccount", idAccount),
+											   new SqlParameter("@IdAccountGroup", idAccountGroup),
 											   new SqlParameter("@IdWebsite", idWebsite),
 											   new SqlParameter("@ContactEmail", contactEmail ),
-                                               new SqlParameter("@ContactMobile", contactMobile ),
-                                               new SqlParameter("@ContactWebsite", contactWebsite),
-                                               new SqlParameter("@InstagramUrl", instagramUrl),
-                                               new SqlParameter("@RealtorProfileUrl", realtorProfileUrl)
-                                           };
+											   new SqlParameter("@ContactMobile", contactMobile ),
+											   new SqlParameter("@ContactWebsite", contactWebsite),
+											   new SqlParameter("@InstagramUrl", instagramUrl),
+											   new SqlParameter("@RealtorProfileUrl", realtorProfileUrl)
+										   };
 
 			var ds = DbHelperSQL.RunProcedure("usp_CRM_CreateAppUser", parameters, "user");
 
@@ -369,10 +368,10 @@ namespace Gabriels.CRM.LeadManagement
 			};
 
 			var renderData = new Dictionary<string, object>
-	        {
-		        {"Message", userSignUpData},
-		        {"TemplateHeaderLogo", templateHeaderLogo}
-	        };
+			{
+				{"Message", userSignUpData},
+				{"TemplateHeaderLogo", templateHeaderLogo}
+			};
 			var notificationData = LeadManagementHelper.Serialize(renderData);
 			var idNotificationType = (isSignUp) ? 1 : 2;
 

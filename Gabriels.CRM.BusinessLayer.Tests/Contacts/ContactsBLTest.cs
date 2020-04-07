@@ -774,7 +774,13 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 				.Returns(
 					Task.FromResult(new Tuple<IEnumerable<ListingESInfo>, int>(new List<ListingESInfo>(), It.IsAny<int>())));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
-				.Returns(new ApplicationUser { Website = new Website(), AccountHierarchy = string.Empty, WebsiteAccountHierarchy = string.Empty });
+				.Returns(new ApplicationUser
+				{
+					Website = new Website(),
+					AccountHierarchy = string.Empty,
+					WebsiteAccountHierarchy = string.Empty,
+					CurrentContext = new Context {IdAppUserContext = 1}
+				});
 
 			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object,
 				configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object, dxServiceProxyBL.Object);
