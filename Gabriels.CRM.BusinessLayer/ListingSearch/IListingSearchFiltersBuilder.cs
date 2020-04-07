@@ -11,7 +11,7 @@ namespace Gabriels.CRM.BusinessLayer.ListingSearchFilters
 	public interface IListingSearchFiltersBuilder
 	{
 		Task<Dictionary<string, IEnumerable<KeyValuePair<string, string>>>> GetSearchFiltersAsync(
-			string accountHierarchy, int idAccountGroup, int idAccount, int idWebsite,
+			string accountHierarchy, int idAccountGroup, int idAccount, int idWebsite, int idAppUserContext,
 			ListingsQueryType listingsQueryType, string listingType = null);
 	}
 }

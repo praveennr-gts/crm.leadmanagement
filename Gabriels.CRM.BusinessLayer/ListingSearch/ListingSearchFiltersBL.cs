@@ -446,11 +446,11 @@ namespace Gabriels.CRM.BusinessLayer.ListingSearch
 			return filters;
 		}
 
-		public async Task<Dictionary<string, IEnumerable<KeyValuePair<string, string>>>> GetDbSearchFiltersAsync(int idWebsite)
+		public async Task<Dictionary<string, IEnumerable<KeyValuePair<string, string>>>> GetDbSearchFiltersAsync(int idWebsite, int idAppUserContext)
 		{
 			var filters = new Dictionary<string, IEnumerable<KeyValuePair<string, string>>>();
 
-			var offices = await _listingSearchFiltersDAL.GetClientOfficeAsync(idWebsite);
+			var offices = await _listingSearchFiltersDAL.GetClientOfficeAsync(idAppUserContext);
 			filters.Add("offices", offices.Select(o => new KeyValuePair<string, string>(
 				$"{o.AccountName} ({o.IdAccount})",
 				$"{o.IdAccount}|{o.AccountName} ({o.IdAccount})"

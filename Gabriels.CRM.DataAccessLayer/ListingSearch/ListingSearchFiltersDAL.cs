@@ -30,9 +30,9 @@ namespace Gabriels.CRM.DataAccessLayer.ListingSearch
 			_elasticSearchClientProvider = elasticSearchClientProvider;
 		}
 
-		public async Task<IEnumerable<OfficeInfo>> GetClientOfficeAsync(int idWebsite)
+		public async Task<IEnumerable<OfficeInfo>> GetClientOfficeAsync(int idAppUserContext)
 		{
-			return await QueryAsync<OfficeInfo>("usp_CRM_GetClientOffice", new { IdWebsite = idWebsite });
+			return await QueryAsync<OfficeInfo>("usp_CRM_GetClientOffice", new { IdAppUserContext = idAppUserContext });
 		}
 
 		public async Task<IEnumerable<RegionInfo>> GetCustomNeighborhoodsAsync(int idWebsite)

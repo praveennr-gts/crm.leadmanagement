@@ -835,7 +835,10 @@ namespace LeadManagement.ajax
 
 						var pocketListing = await ListingsBL.GetPocketListingByIdAsync(
 							ActionParameters.GetInt("idlisting"));
-						var filters = await ListingSearchFiltersBuilder.GetSearchFiltersAsync(currentUser.AccountHierarchy, currentUser.IdAccountGroup, currentUser.IdAccount, currentUser.Website.IdWebsite, currentUser.ListingsQueryAccountFilterType);
+						var filters = await ListingSearchFiltersBuilder.GetSearchFiltersAsync(
+							currentUser.AccountHierarchy, currentUser.IdAccountGroup, currentUser.IdAccount,
+							currentUser.Website.IdWebsite, currentUser.CurrentContext.IdAppUserContext, 
+							currentUser.ListingsQueryAccountFilterType);
 
 							var fileServiceUrl = LeadManagementHelper.FileServiceUrl;
 
@@ -1026,7 +1029,7 @@ namespace LeadManagement.ajax
 				{
 					var searchFilters = await ListingSearchFiltersBuilder.GetSearchFiltersAsync(
 						currentUser.AccountHierarchy, currentUser.IdAccountGroup, currentUser.IdAccount,
-						currentUser.Website.IdWebsite, currentUser.ListingsQueryAccountFilterType, ActionParameters.GetString("listingType"));
+						currentUser.Website.IdWebsite, currentUser.CurrentContext.IdAppUserContext, currentUser.ListingsQueryAccountFilterType, ActionParameters.GetString("listingType"));
 
 					return new ProcessActionResult
 					{
