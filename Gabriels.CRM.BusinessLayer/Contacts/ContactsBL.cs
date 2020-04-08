@@ -637,8 +637,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				if (inactive.Contains("."))
 				{
 					inactiveHours = int.Parse(inactive.Split('.')[1]);
-					start = followUpToday ? (DateTime?)DateTime.Today.AddHours(-(inactiveHours + 1)) : null;
-					endDate = followUpToday ? DateTime.Today.AddHours(-inactiveHours) : DateTime.Today.AddHours(-(inactiveHours + 1));
+					start = followUpToday ? (DateTime?)DateTime.Now.AddHours(-(inactiveHours + 1)) : null;
+					endDate = followUpToday ? DateTime.Now.AddHours(-inactiveHours) : DateTime.Now.AddHours(-(inactiveHours + 1));
 				}
 				else
 				{
