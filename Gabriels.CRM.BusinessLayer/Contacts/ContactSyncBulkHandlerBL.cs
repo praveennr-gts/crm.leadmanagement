@@ -68,7 +68,11 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				var syncContact = Mapper.Map<SyncContact>(contact);
 				syncContact.Id = contactInfo.IdContact;
 				syncContact.AgentEmail = (await _accountBL.GetAgentEmailByIdAgentAsync(contact.IdAgent));
-
+				syncContact.Notes = !string.IsNullOrWhiteSpace(syncContact.Notes)
+					? syncContact.Notes
+					: string.Join("<br />\r\n",
+						(await _contactsDAL.GetContactNotesAsync(syncContact.Id, user.IdAppUser)).Item1
+						?.Select(i => i.Note).ToList<string>() ?? new List<string>());
 				if (string.IsNullOrEmpty(contact.ExternalSyncInfo.ReSource))
 				{
 					createBulkContactsList.Add(syncContact);

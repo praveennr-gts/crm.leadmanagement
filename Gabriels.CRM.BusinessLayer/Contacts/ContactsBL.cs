@@ -211,6 +211,11 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 					var syncContact = Mapper.Map<SyncContact>(contact);
 					syncContact.Id = contactResultInfo.IdContact;
 					syncContact.AgentEmail = (await _accountBL.GetAgentEmailByIdAgentAsync(contact.IdAgent));
+					syncContact.Notes = !string.IsNullOrWhiteSpace(syncContact.Notes)
+						? syncContact.Notes
+						: string.Join("<br />\r\n",
+							(await GetContactNotesAsync(syncContact.Id)).Item1?.Select(i => i.Note).ToList<string>() ??
+							new List<string>());
 					var response = _contactSyncApi.CreateContact(syncContact);
 					if (response.Successful == true && response.SyncedContactId.HasValue)
 					{
@@ -345,6 +350,11 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 					var syncContact = Mapper.Map<SyncContact>(contact);
 					syncContact.Id = contactResultInfo.IdContact;
 					syncContact.AgentEmail = (await _accountBL.GetAgentEmailByIdAgentAsync(contact.IdAgent));
+					syncContact.Notes = !string.IsNullOrWhiteSpace(syncContact.Notes)
+						? syncContact.Notes
+						: string.Join("<br />\r\n",
+							(await GetContactNotesAsync(syncContact.Id)).Item1?.Select(i => i.Note).ToList<string>() ??
+							new List<string>());
 					var response = _contactSyncApi.UpdateContact(syncContact.SyncedContactId, syncContact);
 					if (response.Successful == true && response.SyncedContactId.HasValue)
 					{
