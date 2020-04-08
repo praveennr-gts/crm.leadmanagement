@@ -114,7 +114,7 @@ namespace Gabriels.CRM.LeadManagement
 
 					result.Status = true;
 					result.Data = new { leadMessage = leads.ToArray(), eof = eof };
-					result.Message = "";
+					result.Message = string.Empty;
 
 				}
 				else
@@ -122,7 +122,7 @@ namespace Gabriels.CRM.LeadManagement
 
 					result.Status = false;
 					result.Data = null;
-					result.Message = "";
+					result.Message = string.Empty;
 				}
 
 			}
@@ -138,44 +138,54 @@ namespace Gabriels.CRM.LeadManagement
 
 		}
 		#endregion
+
 		#region Stats
-		public static List<KeyValuePair<string, int>> GetLatestLeadCount(int Mode, string IdAgentPassed = null)
+
+		public static List<KeyValuePair<string, int>> GetLatestLeadCount(int mode, int idContactStatus = 0,
+			string idAgentPassed = null)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
-			int IdAppUserContext = currentUser.CurrentContext.IdAppUserContext;
-			string IdAgent = IdAgentPassed ?? null;
-			List<KeyValuePair<string, int>> leadcounts = new List<KeyValuePair<string, int>>();
-			SqlParameter[] parameters = new SqlParameter[]
-											{
-											   new SqlParameter("@IdAppUserContext", IdAppUserContext),
-											   new SqlParameter("@IdAgent", IdAgent),
-											   new SqlParameter("@TimeUnit", Mode)
-											};
+			var idAppUserContext = currentUser.CurrentContext.IdAppUserContext;
 
+			// TODO: check if this is correct!
+			// the following line was making no sense
+			// var idAgent = idAgentPassed ?? null;
+			// and was replaced with the following:
+			var idAgent = !string.IsNullOrWhiteSpace(idAgentPassed) ? idAgentPassed : null;
+			
+			var leadCounts = new List<KeyValuePair<string, int>>();
+			IDataParameter[] parameters =
+			{
+				new SqlParameter("@IdAppUserContext", idAppUserContext),
+				new SqlParameter("@IdAgent", idAgent),
+				new SqlParameter("@TimeUnit", mode),
+				new SqlParameter("@IdContactStatus", idContactStatus)
+			};
 
 			try
 			{
-				DataSet latestLeadCounts = DbHelperSQL.RunProcedure("usp_Report_GetLastestLeadCount", parameters, "LatestLeadCounts");
+				var latestLeadCounts = DbHelperSQL.RunProcedure("usp_Report_GetLastestLeadCount", parameters,
+					"LatestLeadCounts");
 				if (latestLeadCounts != null)
 				{
 					var timezoneBL = Container.Resolve<ITimeZoneBL>();
-					leadcounts.AddRange(
-					 from DataRow record in latestLeadCounts.Tables[0].Rows
-					 select new KeyValuePair<string, int>(
-						timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(record["ReportDate"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "yyyy-MM-dd"),
-						Convert.ToInt32(record["ReportCount"])));
+					leadCounts.AddRange(from DataRow record in latestLeadCounts.Tables[0].Rows
+						select new KeyValuePair<string, int>(timezoneBL.ConvertDateTimeToString(
+								timezoneBL.ConvertToLocalDateTime(record["ReportDate"],
+									AuthenticationManager.CurrentUser.UTCOffsetMinutes), "yyyy-MM-dd"),
+							Convert.ToInt32(record["ReportCount"])));
 				}
-
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogException(new CRMException(String.Format("LeadController GeLatestLeadCount  Error IdAppUserContext[{0}] and IdAgent passed ", IdAgent ?? "", IdAppUserContext), ex));
-
+				ExceptionLogger.LogException(new CRMException(
+					string.Format("LeadController GeLatestLeadCount Error IdAppUserContext[{1}] and IdAgent passed [{0}]",
+						idAgent ?? string.Empty, idAppUserContext), ex));
 			}
 
-			return leadcounts;
-
+			return leadCounts;
 		}
+
 		public static List<ActivitySummary> GetAgentActivitySummary(int TimeUnit, string IdTeam, int IdContactStatus)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
@@ -583,7 +593,7 @@ namespace Gabriels.CRM.LeadManagement
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogException(new CRMException(String.Format("Delete Lead {0} {1}", IdLead, (IdContact == 0) ? " - with contact" : ""), ex));
+				ExceptionLogger.LogException(new CRMException(String.Format("Delete Lead {0} {1}", IdLead, (IdContact == 0) ? " - with contact" : string.Empty), ex));
 			}
 			return false;
 		}
@@ -888,7 +898,7 @@ namespace Gabriels.CRM.LeadManagement
 		{
 			//adding the permission checks - in the original code only agents could add listings/inquiries 
 
-			string strSqlProcedureLog = "";
+			string strSqlProcedureLog = string.Empty;
 			SqlParameter[] parameters = new SqlParameter[]
 										{
 
@@ -920,7 +930,7 @@ namespace Gabriels.CRM.LeadManagement
 
 			var currentUser = AuthenticationManager.CurrentUser;
 			string AuthenticationToken = currentUser.Token;
-			string strSqlProcedureLog = "";
+			string strSqlProcedureLog = string.Empty;
 			bool result = false;
 			SqlParameter[] parameters = new SqlParameter[]
 										{
@@ -960,7 +970,7 @@ namespace Gabriels.CRM.LeadManagement
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
 			string IdUser = currentUser.IdUser;
-			string strSqlProcedureLog = "";
+			string strSqlProcedureLog = string.Empty;
 			bool result = false;
 			SqlParameter[] parameters = new SqlParameter[]
 										{
