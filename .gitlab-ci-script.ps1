@@ -27,7 +27,7 @@ if ($targetsArray.Contains("build")) {
 	###
 	### run clean and rebuild targets for LeadManagement.sln
 	###
-	& "C:\Program Files (x86)\MSBuild\14.0\Bin\MSBuild" $env:SystemWorkingFolder\LeadManagement.sln /p:GenerateSerializationAssemblies=Off /p:Configuration=$env:SystemBuildConfiguration /t:Clean,Rebuild /v:minimal
+	& "C:\Program Files (x86)\Microsoft Visual Studio\2019\BuildTools\MSBuild\Current\Bin\MSBuild" $env:SystemWorkingFolder\LeadManagement.sln /p:GenerateSerializationAssemblies=Off /p:Configuration=$env:SystemBuildConfiguration /t:Clean,Rebuild /v:minimal
 
 	# check result
 	if ($LastExitCode -ne 0) {
@@ -146,7 +146,7 @@ if ($targetsArray.Contains("publish")) {
 	###
 	### publish web application LeadManagement\LeadManagement.csproj
 	###
-	& "C:\Program Files (x86)\MSBuild\14.0\Bin\MSBuild" $env:SystemWorkingFolder\LeadManagement\LeadManagement.csproj /p:DeployOnBuild=true /p:PublishProfile="Local File System" /p:Configuration=$env:SystemBuildConfiguration /p:PublishUrl=$codePublishTempFolder /p:GenerateSerializationAssemblies=Off /v:minimal
+	& "C:\Program Files (x86)\Microsoft Visual Studio\2019\BuildTools\MSBuild\Current\Bin\MSBuild" $env:SystemWorkingFolder\LeadManagement\LeadManagement.csproj /p:DeployOnBuild=true /p:PublishProfile="Local File System" /p:Configuration=$env:SystemBuildConfiguration /p:PublishUrl=$codePublishTempFolder /p:GenerateSerializationAssemblies=Off /v:minimal
 
 	# check result
 	if ($LastExitCode -ne 0) {

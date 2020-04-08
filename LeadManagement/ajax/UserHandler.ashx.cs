@@ -170,7 +170,8 @@ namespace LeadManagement.ajax
 				case GetAgentsBySearchTerm:
 				{
 					var agents = await AccountBL.GetAgentsBySearchTermAsync(ActionParameters.GetString("searchTerm"),
-						ActionParameters.GetIntOrNull("count") ?? 20);
+						ActionParameters.GetIntOrNull("count") ?? 20,
+						ActionParameters.GetBoolorNull("includeAgentsWithoutUserAccounts") ?? true);
 
 					return new ProcessActionResult
 					{
