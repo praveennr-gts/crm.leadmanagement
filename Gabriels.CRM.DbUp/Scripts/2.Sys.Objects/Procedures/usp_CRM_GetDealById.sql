@@ -49,7 +49,7 @@ BEGIN
 			,IdAccount = a.IdAccount
 			,IdLead = a.IdLead
 			,IdListing = a.IdListing
-			,AddressDisplay = a.AddressDisplay
+			,DisplayAddress = a.AddressDisplay
 			,ListingPrice = a.ListingPrice
 			,MLSId = a.MLSId
 			,PropertyThumbnail = ISNULL(b.PropertyThumbnail, '')
