@@ -15,6 +15,7 @@ BEGIN
 		,@IdAccountGroup INT
 		,@IdWebsite INT
 		,@enableViewTeamMembersListings VARCHAR(5)
+		,@enableUserViewTeamMembersListings VARCHAR(5)
 
 	SELECT @IdRecord = A.IdRecord
 		,@IdAccountGroup = A.IdAccountGroup
@@ -34,6 +35,10 @@ BEGIN
 			ELSE CF.IdAccount
 			END
 
+	SELECT @enableUserViewTeamMembersListings = dbo.udf_CRM_GetConfigurationInfoKeyValue(Features, 'enableViewTeamMembersListings')
+	FROM AppUser_Features WITH (NOLOCK)
+	WHERE IdAppUser = @IdAppUser
+
 	SELECT DISTINCT A.IdAppUser
 		,A.IdAccountGroup
 		,A.IdAccount
@@ -46,11 +51,14 @@ BEGIN
 	INNER JOIN Team T WITH (NOLOCK) ON TA2.IdTeam = T.IdTeam
 	WHERE T.Active = 'Y'
 		AND A.IdAccountGroup = @IdAccountGroup
-		AND @enableViewTeamMembersListings = 'true'
+		AND (
+			@enableViewTeamMembersListings = 'true'
+			OR @enableUserViewTeamMembersListings = 'true'
+			)
 		AND ISNULL(@IdRecord, '') <> ''
 END
 GO
 
 GRANT EXEC
 	ON [dbo].usp_CRM_GetTeamMembersByIdAppUserForListings
-	TO [crm]	
+	TO [crm]
