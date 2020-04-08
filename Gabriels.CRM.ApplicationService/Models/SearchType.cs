@@ -10,7 +10,6 @@ namespace Gabriels.CRM.ApplicationService.Models
 		Listings = 1,
 		ExpiredListings = 2,
 		PocketListings = 3,
-		OfflineListings = 4,
-		Agents = 5
+		OfflineListings = 4
 	}
 }

@@ -15,9 +15,8 @@ using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES;
 using Gabriels.CRM.BusinessLayer.Entities.Agents;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using log4net;
-using log4net.Core;
 
-namespace Gabriels.CRM.ApplicationService.Controllers.Listings
+namespace Gabriels.CRM.ApplicationService.Controllers
 {
 	public class ListingController : ApiController
 	{
@@ -74,7 +73,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers.Listings
 
 					return new ProcessResult
 					{
-						Listings = new[] { _mapper.Map<Listing>(pocketListing) },
+						Data = new[] { _mapper.Map<Listing>(pocketListing) },
 						Message = "Invalid parameter(s).",
 						Success = false
 					};
@@ -101,7 +100,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers.Listings
 
 				return new ProcessResult
 				{
-					Listings = listings.OrderBy(l => l.IdListing).ToList(),
+					Data = listings.OrderBy(l => l.IdListing).ToList(),
 					Message = listingsES.Item2.ToString(),
 					Success = true
 				};
@@ -137,27 +136,6 @@ namespace Gabriels.CRM.ApplicationService.Controllers.Listings
 
 			var fields = SetFields(recordAttributes);
 
-			if (elasticSearchType == ElasticSearchType.Agents)
-			{
-				var agentsES = await _agentsBL.GetRecordsByIdsAsync(accountHierarchy, new[] { idAgent }, fields);
-
-				if (agentsES == null || agentsES.Item2 <= 0)
-					return new ProcessResult
-					{
-						Message = "No agents found.",
-						Success = false
-					};
-
-				var agents = await ProcessESAgents(agentsES.Item1, accountHierarchy);
-
-				return new ProcessResult
-				{
-					Agents = agents,
-					Message = agentsES.Item2.ToString(),
-					Success = true
-				};
-			}
-
 			var listingsES = await _listingsBL.GetRecordByIdAgentAsync(accountHierarchy, idAgent, fields, elasticSearchType);
 
 			if (listingsES == null || listingsES.Item2 <= 0)
@@ -171,7 +149,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers.Listings
 
 			return new ProcessResult
 			{
-				Listings = listings.OrderBy(l => l.IdListing).ToList(),
+				Data = listings.OrderBy(l => l.IdListing).ToList(),
 				Message = listingsES.Item2.ToString(),
 				Success = true
 			};
@@ -221,8 +199,45 @@ namespace Gabriels.CRM.ApplicationService.Controllers.Listings
 
 			return new ProcessResult
 			{
-				Listings = listings.OrderBy(l => l.IdListing).ToList(),
+				Data = listings.OrderBy(l => l.IdListing).ToList(),
 				Message = listingsES.Item2.ToString(),
+				Success = true
+			};
+		}
+
+		public async Task<ProcessResultAgents> Get(string idAgent, bool agentRecord, string accountHierarchy = null, string recordAttributes = null)
+		{
+			if (string.IsNullOrEmpty(idAgent))
+				return new ProcessResultAgents
+				{
+					Message = "Invalid 'idAgent' parameter.",
+					Success = false
+				};
+
+			if (!agentRecord)
+				return new ProcessResultAgents
+				{
+					Message = "Invalid 'agentRecord' parameter.",
+					Success = false
+				};
+
+			var fields = SetFields(recordAttributes);
+
+			var agentsES = await _agentsBL.GetRecordsByIdsAsync(accountHierarchy, new[] { idAgent }, fields);
+
+			if (agentsES == null || agentsES.Item2 <= 0)
+				return new ProcessResultAgents
+				{
+					Message = "No agents found.",
+					Success = false
+				};
+
+			var agents = await ProcessESAgents(agentsES.Item1, accountHierarchy);
+
+			return new ProcessResultAgents
+			{
+				Data = agents,
+				Message = agentsES.Item2.ToString(),
 				Success = true
 			};
 		}
@@ -432,8 +447,6 @@ namespace Gabriels.CRM.ApplicationService.Controllers.Listings
 			{
 				case SearchType.OfflineListings:
 					return ElasticSearchType.OfflineListings;
-				case SearchType.Agents:
-					return ElasticSearchType.Agents;
 				default:
 					return ElasticSearchType.Listings;
 			}
