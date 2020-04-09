@@ -1671,6 +1671,25 @@ BEGIN
 					,@LandlordMaxPrice
 			END
 
+			IF EXISTS (
+					SELECT TOP 1 1
+					FROM ContactTypes CT
+					INNER JOIN Contact_ContactTypes CCT ON CT.IdContactType = CCT.IdContactType
+					WHERE CT.IdContact = @IdContact
+						AND ISNULL(CCT.LeadType, '') <> ''
+					)
+			BEGIN
+				DELETE CT
+				FROM ContactTypes CT
+				INNER JOIN Configuration_MyPortfolioUsers CP ON CT.IdContactType = CP.IdContactType
+				LEFT JOIN Configuration_CorpRegionWebsiteMapping CW ON CW.CorpIdWebsite = CP.IdWebsite
+				WHERE CT.IdContact = @IdContact
+					AND (
+						CP.IdWebsite = @IdWebsite
+						OR CW.RegionIdWebsite = @IdWebsite
+						)
+			END
+
 			---Contact Company
 			IF ISNULL(@IdCompany, '') <> ''
 			BEGIN
@@ -1815,7 +1834,6 @@ BEGIN
 		END CATCH
 	END
 END
-
 GO
 
 GRANT EXEC

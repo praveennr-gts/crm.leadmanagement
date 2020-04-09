@@ -94,7 +94,7 @@ BEGIN
 		,@EnableLeadNotification BIT
 		,@RoutingType VARCHAR(100)
 		,@EnableNewLeadContacttype BIT = 0
-	
+
 	SET @DateCreated = ISNULL(@DateCreated, GETDATE())
 	SET @ProcessingTitle = @Title
 	SET @Email = REPLACE(@Email, '*', '')
@@ -1092,8 +1092,6 @@ BEGIN
 							)
 						)
 
-				
-
 				IF @IdContactType IS NOT NULL
 				BEGIN
 					IF NOT EXISTS (
@@ -1134,15 +1132,15 @@ BEGIN
 				END
 			END
 
-				IF @IdContactType IS NOT NULL
-						AND EXISTS (
-							SELECT 1
-							FROM Configuration_LeadConversion_ContactTypes
-							WHERE IdContactType = @IdContactType
-								AND IdChannel IS NULL
-								AND AgentAssociation = 0
-							)
-					SET @EnableNewLeadContacttype = 1
+			IF @IdContactType IS NOT NULL
+				AND EXISTS (
+					SELECT 1
+					FROM Configuration_LeadConversion_ContactTypes
+					WHERE IdContactType = @IdContactType
+						AND IdChannel IS NULL
+						AND AgentAssociation = 0
+					)
+				SET @EnableNewLeadContacttype = 1
 
 			--------------------------------------------
 			-- Add Lead
@@ -1435,6 +1433,16 @@ BEGIN
 		FROM dbo.Lead
 		WHERE IdLead = @IdLead
 
+		DELETE CT
+		FROM ContactTypes CT
+		INNER JOIN Configuration_MyPortfolioUsers CP ON CT.IdContactType = CP.IdContactType
+		LEFT JOIN Configuration_CorpRegionWebsiteMapping CW ON CW.CorpIdWebsite = CP.IdWebsite
+		WHERE CT.IdContact = @IdContact
+			AND (
+				CP.IdWebsite = @IdWebsite
+				OR CW.RegionIdWebsite = @IdWebsite
+				)
+
 		--------------------------------------------
 		-- Record Lookup
 		--------------------------------------------
@@ -1709,9 +1717,12 @@ BEGIN
 			END
 		END
 
-		IF (@EnableNewLeadContacttype = 0 AND 
-				(@Channel = 'Sales'
-				OR ISNULL(@Channel, '') = '')
+		IF (
+				@EnableNewLeadContacttype = 0
+				AND (
+					@Channel = 'Sales'
+					OR ISNULL(@Channel, '') = ''
+					)
 				)
 		BEGIN
 			SELECT @IdContactType = IdContactType
@@ -1732,7 +1743,10 @@ BEGIN
 					,@IdContactType
 		END
 
-		IF (@EnableNewLeadContacttype = 0 AND @Channel = 'Rentals')
+		IF (
+				@EnableNewLeadContacttype = 0
+				AND @Channel = 'Rentals'
+				)
 		BEGIN
 			SELECT @IdContactType = IdContactType
 			FROM dbo.Contact_ContactTypes
