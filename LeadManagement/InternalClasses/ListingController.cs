@@ -623,8 +623,7 @@ namespace Gabriels.CRM.LeadManagement
 
 			if (FilterType == ListingFilterType.AgentListings)
 			{
-				if (!currentUser.IsAgent)
-					accountHierarchyList = currentUser.CurrentContext.ContextAccounts.Select(c => c.AccountHierarchy).ToList();
+				accountHierarchyList = currentUser.CurrentContext.ContextAccounts.Select(c => c.AccountHierarchy).ToList();
 				CompanyListingsOnly = !currentUser.IsAgent;
 				listingsQueryAccountFilterType = currentUser.PrivateListingsQueryAccountFilterType; // currentUser.IsAgent ? ListingsQueryType.UseAccountHierarchy : listingsQueryAccountFilterType;
 				idAgents = currentUser.IsAgent
@@ -637,8 +636,7 @@ namespace Gabriels.CRM.LeadManagement
 			}
 			else if (FilterType == ListingFilterType.AgentSoldListings)
 			{
-				if (!currentUser.IsAgent)
-					accountHierarchyList = currentUser.CurrentContext.ContextAccounts.Select(c => c.AccountHierarchy).ToList();
+				accountHierarchyList = currentUser.CurrentContext.ContextAccounts.Select(c => c.AccountHierarchy).ToList();
 				CompanyListingsOnly = !currentUser.IsAgent;
 				listingsQueryAccountFilterType = currentUser.PrivateListingsQueryAccountFilterType; // currentUser.IsAgent ? ListingsQueryType.UseAccountHierarchy : listingsQueryAccountFilterType;
 				IncludeRecentSales = true;
