@@ -12,11 +12,10 @@ CREATE PROCEDURE [dbo].[usp_Report_GetLastestLeadCount] @IdAppUserContext INT
 	,@IdAgent NVARCHAR(50) = NULL
 	,@TimeUnit INT = 0
 	-- 0 for DAY, 1 for Week, 2 for Month	
-	,@LeadSatusKey NVARCHAR(400) = NULL
+	,@IdContactStatus INT = 0
 AS
 BEGIN
 	DECLARE @NumDataPoint INT
-		,@IdContactStatus INT = 0
 		,@IdAccountGroup INT
 		,@IdAccount INT
 		,@AccountHierarchy NVARCHAR(400)
@@ -38,11 +37,7 @@ BEGIN
 	WHERE A.IdRecord = @IdAgent AND A.IdAccountGroup = @IdAccountGroup
 
 	SET @NumDataPoint = 10;
-
-	SELECT @IdContactStatus = IdContactStatus
-	FROM Configuration_ContactStatus WITH(NOLOCK)
-	WHERE [Key] = @LeadSatusKey
-
+	
 	IF @TimeUnit = 0
 	BEGIN
 		WITH MyCTE
