@@ -39,6 +39,11 @@ BEGIN
 	FROM AppUser_Features WITH (NOLOCK)
 	WHERE IdAppUser = @IdAppUser
 
+	IF ISNULL(@enableUserViewTeamMembersListings, '') <> ''
+	BEGIN
+		SET @enableViewTeamMembersListings = @enableUserViewTeamMembersListings
+	END
+
 	SELECT DISTINCT A.IdAppUser
 		,A.IdAccountGroup
 		,A.IdAccount
@@ -51,10 +56,7 @@ BEGIN
 	INNER JOIN Team T WITH (NOLOCK) ON TA2.IdTeam = T.IdTeam
 	WHERE T.Active = 'Y'
 		AND A.IdAccountGroup = @IdAccountGroup
-		AND (
-			@enableViewTeamMembersListings = 'true'
-			OR @enableUserViewTeamMembersListings = 'true'
-			)
+		AND @enableViewTeamMembersListings = 'true'
 		AND ISNULL(@IdRecord, '') <> ''
 END
 GO
