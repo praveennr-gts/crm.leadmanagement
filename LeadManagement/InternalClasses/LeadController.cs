@@ -302,7 +302,7 @@ namespace Gabriels.CRM.LeadManagement
 		public static List<KeyValuePair<string, int>> GetLeadType(int idAccount, int idAccountGroup,
 			string websiteName = null)
 		{
-			var result = new List<KeyValuePair<string, int>> {new KeyValuePair<string, int>("None", 0)};
+			var result = new List<KeyValuePair<string, int>>();
 			IDataParameter[] parameters =
 			{
 				new SqlParameter("@IdAccountGroup", idAccountGroup),
