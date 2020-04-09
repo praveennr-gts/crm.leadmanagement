@@ -10,6 +10,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
     /// </summary>
     public class ContactSyncApi : IContactSyncApi
     {
+        public const string OverwriteContactSyncAgentEmail = "abigail.treut@elliman.com";
+
         /// <summary>
         /// Initializes a new instance of the <see cref="ContactSyncApi"/> class.
         /// </summary>
@@ -18,9 +20,13 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
         public ContactSyncApi(ApiClient apiClient = null)
         {
             if (apiClient == null) // use the default one in Configuration
+            {
                 this.ApiClient = Configuration.DefaultApiClient;
+            }
             else
+            {
                 this.ApiClient = apiClient;
+            }
         }
 
         /// <summary>
@@ -30,16 +36,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
         public ContactSyncApi(string basePath)
         {
             this.ApiClient = new ApiClient(basePath);
-        }
-
-        /// <summary>
-        /// Sets the base path of the API client.
-        /// </summary>
-        /// <param name="basePath">The base path</param>
-        /// <value>The base path</value>
-        public void SetBasePath(string basePath)
-        {
-            this.ApiClient.BasePath = basePath;
         }
 
         /// <summary>
@@ -53,6 +49,36 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
         }
 
         /// <summary>
+        /// Sets the base path of the API client.
+        /// </summary>
+        /// <param name="basePath">The base path</param>
+        /// <value>The base path</value>
+        public void SetBasePath(string basePath)
+        {
+            this.ApiClient.BasePath = basePath;
+        }
+
+        /// <summary>
+        /// Gets the authorization token of the API client.
+        /// </summary>
+        /// <param name="token">The authorization token</param>
+        /// <value>The authorization token</value>
+        public string GetToken(string token)
+        {
+            return this.ApiClient.Token;
+        }
+
+        /// <summary>
+        /// Sets the authorization token of the API client.
+        /// </summary>
+        /// <param name="token">The authorization token</param>
+        /// <value>The authorization token</value>
+        public void SeToken(string token)
+        {
+            this.ApiClient.Token = token;
+        }
+
+        /// <summary>
         /// Gets or sets the API client.
         /// </summary>
         /// <value>An instance of the ApiClient</value>
@@ -61,12 +87,13 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
         /// <summary>
         /// Create contact Create a new contact.
         /// </summary>
-        /// <param name="body">Contact object that needs to be added.</param> 
+        /// <param name="body">Contact object that needs to be added.</param>
+        /// <param name="overwriteAgentEmail">Overwrite agent's email with this value.</param>
         /// <returns>ApiResponse</returns>            
-        public CustomerOperationResponse CreateContact(SyncContact body)
+        public CustomerOperationResponse CreateContact(SyncContact body, string overwriteAgentEmail = "")
         {
-            //TODO: delete after testing:
-            body.AgentEmail = "abigail.treut@elliman.com";
+            // check if we need an overwrite for the original agent email
+            TryOverwriteAgentEmail(body, overwriteAgentEmail);
 
             // verify the required parameter 'body' is set
             if (body == null)
@@ -118,15 +145,13 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
         /// <summary>
         /// Creates list of contacts with given list. 
         /// </summary>
-        /// <param name="body">List of contacts object</param> 
+        /// <param name="body">List of contacts object</param>
+        /// <param name="overwriteAgentEmail">Overwrite agent's email with this value.</param>
         /// <returns><list type="CustomerOperationResponse" /></returns>            
-        public List<CustomerOperationResponse> CreateContactsWithList(List<SyncContact> body)
+        public List<CustomerOperationResponse> CreateContactsWithList(List<SyncContact> body, string overwriteAgentEmail = "")
         {
-            //TODO: delete after testing:
-            foreach (var syncContact in body)
-            {
-                syncContact.AgentEmail = "abigail.treut@elliman.com";
-            }
+            // check if we need an overwrite for the original agent email
+            TryOverwriteMultipleAgentEmail(body, overwriteAgentEmail);
 
             // verify the required parameter 'body' is set
             if (body == null)
@@ -182,11 +207,12 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
         /// </summary>
         /// <param name="syncedContactId">The Id of the contact that needs to be deleted.</param>
         /// <param name="agentEmail">The agent's email that owns the contact.</param>
+        /// <param name="overwriteAgentEmail">Overwrite agent's email with this value.</param>
         /// <returns>ApiResponse</returns>            
-        public void DeleteContact(int syncedContactId, string agentEmail)
+        public void DeleteContact(int syncedContactId, string agentEmail, string overwriteAgentEmail = "")
         {
-            //TODO: delete after testing:
-            agentEmail = "abigail.treut@elliman.com";
+            // check if we need an overwrite for the original agent email
+            agentEmail = OverwriteAgentEmail(agentEmail, overwriteAgentEmail);
 
             // verify the required parameter 'syncedContactId' is set
             if (syncedContactId <= 0)
@@ -232,12 +258,13 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
         /// Update contact Update an existing contact.
         /// </summary>
         /// <param name="syncedContactId">The Id of the contact that needs to be updated.</param> 
-        /// <param name="body">Updated contact object</param> 
+        /// <param name="body">Updated contact object</param>
+        /// <param name="overwriteAgentEmail">Overwrite agent's email with this value.</param>
         /// <returns>ApiResponseSuccess</returns>            
-        public CustomerOperationResponse UpdateContact(int syncedContactId, SyncContact body)
+        public CustomerOperationResponse UpdateContact(int syncedContactId, SyncContact body, string overwriteAgentEmail = "")
         {
-            //TODO: delete after testing:
-            body.AgentEmail = "abigail.treut@elliman.com";
+            // check if we need an overwrite for the original agent email
+            TryOverwriteAgentEmail(body, overwriteAgentEmail);
 
             // verify the required parameter 'syncedContactId' is set
             if (syncedContactId <= 0)
@@ -297,22 +324,13 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
         /// <summary>
         /// Update contacts Updates a list of contacts with given list.
         /// </summary>
-        /// <param name="syncedContactIds">The Id of the contact that needs to be updated.</param> 
-        /// <param name="body">Updated list of contacts objects.</param> 
+        /// <param name="body">Updated list of contacts objects.</param>
+        /// <param name="overwriteAgentEmail">Overwrite agent's email with this value.</param>
         /// <returns>ApiResponseForList</returns>            
-        public List<CustomerOperationResponse> UpdateContactsWithList(List<int> syncedContactIds, List<SyncContact> body)
+        public List<CustomerOperationResponse> UpdateContactsWithList(List<SyncContact> body, string overwriteAgentEmail = "")
         {
-            //TODO: delete after testing:
-            foreach (var syncContact in body)
-            {
-                syncContact.AgentEmail = "abigail.treut@elliman.com";
-            }
-
-            // verify the required parameter 'syncedContactIds' is set
-            if (syncedContactIds == null)
-            {
-                throw new ApiException(400, "Missing required parameter 'syncedContactIds' when calling UpdateContactsWithList");
-            }
+            // check if we need an overwrite for the original agent email
+            TryOverwriteMultipleAgentEmail(body, overwriteAgentEmail);
 
             // verify the required parameter 'body' is set
             if (body == null || body.Count < 1)
@@ -362,5 +380,25 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
 
             return (List<CustomerOperationResponse>) ApiClient.Deserialize(response.Content, typeof(List<CustomerOperationResponse>), response.Headers);
         }
+
+        private static void TryOverwriteMultipleAgentEmail(List<SyncContact> contacts, string overwriteAgentEmail)
+        {
+            foreach (var contact in contacts)
+            {
+                TryOverwriteAgentEmail(contact, overwriteAgentEmail);
+            }
+        }
+
+        private static void TryOverwriteAgentEmail(SyncContact contact, string overwriteAgentEmail)
+        {
+            contact.AgentEmail = OverwriteAgentEmail(contact.AgentEmail, overwriteAgentEmail);
+        }
+
+        private static string OverwriteAgentEmail(string originalAgentEmail, string overwriteAgentEmail) =>
+            !string.IsNullOrWhiteSpace(OverwriteContactSyncAgentEmail) && OverwriteContactSyncAgentEmail.Contains("@")
+                ? OverwriteContactSyncAgentEmail
+                : !string.IsNullOrWhiteSpace(overwriteAgentEmail) && overwriteAgentEmail.Contains("@")
+                    ? overwriteAgentEmail
+                    : originalAgentEmail;
     }
 }

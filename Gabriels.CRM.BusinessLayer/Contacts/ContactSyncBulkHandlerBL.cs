@@ -128,9 +128,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			{
 				try
 				{
-					var responsesList = _contactSyncApi.UpdateContactsWithList(
-						updateBulkContactsList.Select(contact => contact.SyncedContactId).ToList(),
-						updateBulkContactsList);
+					var responsesList = _contactSyncApi.UpdateContactsWithList(updateBulkContactsList);
 
 					contactBulkSyncList.AddRange(responsesList.Where(
 							response => response.Successful == true && response.Id.HasValue &&

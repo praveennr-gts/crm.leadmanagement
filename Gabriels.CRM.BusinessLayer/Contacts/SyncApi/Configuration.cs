@@ -11,7 +11,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
     /// </summary>
     public class Configuration
     {
-
         /// <summary>
         /// Version of the package.
         /// </summary>
