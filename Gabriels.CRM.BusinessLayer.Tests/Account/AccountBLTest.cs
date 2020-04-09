@@ -274,15 +274,13 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			var appUserProvider = new Mock<IApplicationUserProvider>();
 			var appUser = new Mock<ApplicationUser>();
 			var context = new Mock<Context>();
-			var contextAccount = new Mock<ContextAccount>();
 			var timezoneBL = new Mock<ITimeZoneBL>();
 			var md5Hasher = new Mock<IMD5Hasher>();
 
 			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(() => appUser.Object);
 			appUser.SetupGet(user => user.CurrentContext).Returns(() => context.Object);
 			appUser.SetupGet(user => user.Contexts).Returns(() => new List<Context> { context.Object });
-			context.SetupGet(ctx => ctx.ContextAccounts).Returns(() => new List<ContextAccount> { contextAccount.Object });
-			contextAccount.SetupGet(ctxAcc => ctxAcc.IdAccountGroup).Returns(() => 1);
+			context.SetupGet(ctx => ctx.IdAccountGroup).Returns(() => 1);
 
 			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object, timezoneBL.Object, md5Hasher.Object);
 
@@ -302,15 +300,13 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			var appUserProvider = new Mock<IApplicationUserProvider>();
 			var appUser = new Mock<ApplicationUser>();
 			var context = new Mock<Context>();
-			var contextAccount = new Mock<ContextAccount>();
 			var timezoneBL = new Mock<ITimeZoneBL>();
 			var md5Hasher = new Mock<IMD5Hasher>();
 
 			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(() => appUser.Object);
 			appUser.SetupGet(user => user.CurrentContext).Returns(() => context.Object);
 			appUser.SetupGet(user => user.Contexts).Returns(() => new List<Context> { context.Object });
-			context.SetupGet(ctx => ctx.ContextAccounts).Returns(() => new List<ContextAccount> { contextAccount.Object });
-			contextAccount.SetupGet(ctxAcc => ctxAcc.IdAccount).Returns(() => 1);
+			context.SetupGet(ctx => ctx.IdAccount).Returns(() => 1);
 
 			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object, timezoneBL.Object, md5Hasher.Object);
 
@@ -356,14 +352,12 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			var appUserProvider = new Mock<IApplicationUserProvider>();
 			var appUser = new Mock<ApplicationUser>();
 			var context = new Mock<Context>();
-			var contextAccount = new Mock<ContextAccount>();
 			var timezoneBL = new Mock<ITimeZoneBL>();
 			var md5Hasher = new Mock<IMD5Hasher>();
 
 			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(() => appUser.Object);
 			appUser.SetupGet(user => user.CurrentContext).Returns(() => context.Object);
 			appUser.SetupGet(user => user.Contexts).Returns(() => new List<Context> { context.Object });
-			context.SetupGet(ctx => ctx.ContextAccounts).Returns(() => new List<ContextAccount> { contextAccount.Object });
 
 			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object, timezoneBL.Object, md5Hasher.Object);
 
@@ -383,7 +377,6 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			var appUserProvider = new Mock<IApplicationUserProvider>();
 			var appUser = new Mock<ApplicationUser>();
 			var context = new Mock<Context>();
-			var contextAccount = new Mock<ContextAccount>();
 			var timezoneBL = new Mock<ITimeZoneBL>();
 			var md5Hasher = new Mock<IMD5Hasher>();
 
@@ -391,7 +384,6 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			appUser.SetupGet(user => user.CurrentContext).Returns(() => context.Object);
 			appUser.SetupGet(user => user.Contexts).Returns(() => new List<Context> { context.Object });
 			context.Setup(ctx => ctx.IdAgent).Returns(() => "test");
-			context.SetupGet(ctx => ctx.ContextAccounts).Returns(() => new List<ContextAccount> { contextAccount.Object });
 
 			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object, timezoneBL.Object, md5Hasher.Object);
 

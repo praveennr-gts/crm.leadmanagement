@@ -22,13 +22,8 @@ namespace Gabriels.CRM.Common.Tests.Authorization
 				{
 					IdAppUser = It.IsAny<int>(),
 					IdAppUserContext = It.IsAny<int>(),
-					ContextAccounts = new List<ContextAccount> { new ContextAccount
-					{
-						IdAppUserContext = It.IsAny<int>(),
-						IdAccountGroup = It.IsAny<int>(),
-						IdAccount = It.IsAny<int>(),
-						AccountHierarchy = It.IsAny<string>()
-					} },
+					IdAccountGroup = It.IsAny<int>(),
+					IdAccount = It.IsAny<int>(),
 					IdAgent = null,
 					Permissions = new HashSet<string>{ PermissionKey.ViewCalendar, PermissionKey.AddEditEvent, PermissionKey.HasConsultantBehavior, PermissionKey.HasCityRealtyConsultantBehavior, PermissionKey.HasClearingCenterConsultantBehavior }
 				}

@@ -648,19 +648,15 @@ namespace LeadManagement.ajax
 
 				case GetContextData:
 				{
-					var contextAccounts = currentUser.CurrentContext.ContextAccounts.FirstOrDefault();
-					var idAccountGroup = contextAccounts?.IdAccountGroup ?? 0;
-					var idAccount = contextAccounts?.IdAccount ?? 0;
-
-						var contextData = new
+					var contextData = new
 					{
 						currentUser.CurrentContext,
 						Contexts = currentUser.Contexts.Select(context => new
 						{
 							context.IdAppUserContext,
 							context.IdAppUser,
-							idAccountGroup,
-							idAccount,
+							context.IdAccountGroup,
+							context.IdAccount,
 							context.IdAgent,
 							context.Name,
 							context.Permissions,

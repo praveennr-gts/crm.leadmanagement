@@ -143,7 +143,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 			if (context == null) return false;
 
-			if (context.ContextAccounts.Any(c => c.IdAccountGroup == idAccountGroup && c.IdAccount == idAccount))
+			if (context.IdAccountGroup == idAccountGroup && context.IdAccount == idAccount)
 			{
 				return string.IsNullOrEmpty(idAgents) || (!string.IsNullOrEmpty(context.IdAgent) && idAgents.ToLower().Contains(context.IdAgent.ToLower()));
 			}

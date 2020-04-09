@@ -24,7 +24,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 			const int endecaMaxValue = 999000000;
 
 			long totalRecords;
-			var listings = EndecaUtility.GetFilteredListings(idWebsite, new List<string>{ accountHierarchy }, listingsQueryAccountFilterType, refinements, null, null, null, out totalRecords,
+			var listings = EndecaUtility.GetFilteredListings(idWebsite, accountHierarchy, listingsQueryAccountFilterType, refinements, null, null, null, out totalRecords,
 												minPrice.HasValue ? (double)minPrice.Value : 0, maxPrice.HasValue ? (double)maxPrice.Value : endecaMaxValue,
 												0, endecaMaxValue,
 												bedrooms ?? 0, bathrooms ?? 0, attributes.ToList(),
