@@ -172,13 +172,11 @@ BEGIN
 		IdAppUserContext
 		,IdAccountGroup
 		,IdAccount
-		,IdAgent
 		,AccountHierarchy
 		)
 	SELECT IdAppUserContext
 		,IdAccountGroup
 		,IdAccount
-		,IdAgent
 		,@AccountHierarchy
 	FROM AppUser_Contexts
 	WHERE IdAppUser = @IdAppUser

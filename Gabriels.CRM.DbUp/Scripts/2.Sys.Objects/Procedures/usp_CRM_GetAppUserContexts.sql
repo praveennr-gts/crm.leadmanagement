@@ -32,7 +32,8 @@ BEGIN
 	INNER JOIN Permissions p WITH (NOLOCK) ON rp.IdPermission = p.IdPermission
 	WHERE c.IdAppUser = @IdAppUser
 
-	SELECT AA.IdAccountGroup
+	SELECT AA.IdAppUserContext
+		,AA.IdAccountGroup
 		,AA.IdAccount		
 		,AA.AccountHierarchy
 	FROM AppUser_Contexts AC WITH (NOLOCK)

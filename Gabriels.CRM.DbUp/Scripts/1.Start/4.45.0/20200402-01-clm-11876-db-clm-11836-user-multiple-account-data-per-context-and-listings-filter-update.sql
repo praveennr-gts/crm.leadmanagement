@@ -4,7 +4,6 @@ BEGIN
 		[IdAppUserContext] INT NOT NULL
 		,[IdAccountGroup] INT NOT NULL
 		,[IdAccount] INT NOT NULL
-		,[IdAgent] VARCHAR(50) NULL
 		,[AccountHierarchy] NVARCHAR(400)
 		)
 

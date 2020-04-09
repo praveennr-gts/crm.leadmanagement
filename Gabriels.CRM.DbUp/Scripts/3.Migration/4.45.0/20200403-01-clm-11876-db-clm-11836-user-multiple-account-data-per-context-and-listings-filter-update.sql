@@ -2,13 +2,11 @@
 	IdAppUserContext
 	,IdAccountGroup
 	,IdAccount
-	,IdAgent
 	,AccountHierarchy
 	)
 SELECT AC.IdAppUserContext
 	,AC.IdAccountGroup
 	,AC.IdAccount
-	,AC.IdAgent
 	,A.AccountHierarchy
 FROM AppUser_Contexts AC
 INNER JOIN AppUser A ON A.IdAppUser = AC.IdAppUser
