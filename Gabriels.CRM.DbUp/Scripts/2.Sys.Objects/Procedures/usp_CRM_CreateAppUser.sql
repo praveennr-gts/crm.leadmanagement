@@ -34,12 +34,18 @@ BEGIN
 	DECLARE @AgentWebsiteURL VARCHAR(500)
 	DECLARE @GTSAgentID VARCHAR(100)
 		,@AccountHierarchy NVARCHAR(200)
+		,@WebsiteAccountHierarchy NVARCHAR(200)
+	DECLARE @RecordType INT
 
 	SELECT @IdWebsite = IdWebsite
 		,@AccountHierarchy = AccountHierarchy
 	FROM Cache_ParentAccounts
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
+
+	SELECT @WebsiteAccountHierarchy=AccountHierarchy
+	FROM Cache_Websites_AccountHierarchy
+	Where IdWebsite=@IdWebsite
 
 	SELECT @GTSAgentID = GTSAgentId
 	FROM Cache_Agent
@@ -130,6 +136,7 @@ BEGIN
 
 	SELECT @IdAppUser = IdAppUser
 		,@AuthenticationToken = AuthenticationToken
+		,@RecordType = RecordType
 	FROM dbo.AppUser
 	WHERE Email = @Email
 
@@ -180,6 +187,15 @@ BEGIN
 		,@AccountHierarchy
 	FROM AppUser_Contexts
 	WHERE IdAppUser = @IdAppUser
+	UNION
+	SELECT IdAppUserContext
+		,IdAccountGroup
+		,IdAccount
+		,@WebsiteAccountHierarchy
+	FROM AppUser_Contexts
+	WHERE @RecordType = 2
+
+
 
 	INSERT INTO AppUser_Context_Roles (
 		IdAppUserContext
@@ -233,6 +249,7 @@ BEGIN
 		END
 	END
 END
+
 GO
 
 GRANT EXEC
