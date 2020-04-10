@@ -187,13 +187,13 @@ BEGIN
 		,@AccountHierarchy
 	FROM AppUser_Contexts
 	WHERE IdAppUser = @IdAppUser
-	
-	IF (@RecordType = 2)
-		SELECT IdAppUserContext
-			,IdAccountGroup
-			,IdAccount
-			,@WebsiteAccountHierarchy
-		FROM AppUser_Contexts
+	UNION
+	SELECT IdAppUserContext
+		,IdAccountGroup
+		,IdAccount
+		,@WebsiteAccountHierarchy
+	FROM AppUser_Contexts
+	WHERE @RecordType = 2
 
 
 

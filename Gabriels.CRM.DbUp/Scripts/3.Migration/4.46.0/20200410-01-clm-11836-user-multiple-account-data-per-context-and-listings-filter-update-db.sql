@@ -13,7 +13,7 @@ INNER JOIN AppUser A ON A.IdAppUser = AC.IdAppUser AND A.RecordType = 2
 INNER JOIN Cache_ParentAccounts CP
 ON CP.IdAccountGroup=A.IdAccountGroup AND CP.IdAccount=A.IdAccount
 INNER JOIN Cache_Websites_AccountHierarchy CWA
-ON CWA.IdWebsite=CP.IdWebSite
+ON CWA.IdWebsite=CP.ClientIdWebsite
 LEFT JOIN AppUser_Contexts_Accounts AA ON AC.IdAppUserContext = AA.IdAppUserContext AND AA.AccountHierarchy=CWA.AccountHierarchy
 WHERE AA.IdAppUserContext IS NULL
 
