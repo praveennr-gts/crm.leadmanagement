@@ -138,6 +138,10 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 				.ForMember(dst => dst.Zip, map => map.MapFrom(
 					src => src.Addresses != null && src.Addresses.FirstOrDefault() != null
 						? src.Addresses.FirstOrDefault().Zip
+						: string.Empty))
+				.ForMember(dst => dst.Notes, map => map.MapFrom(
+					src => src.Notes != null && src.Notes.FirstOrDefault() != null
+						? src.Notes.FirstOrDefault().Note
 						: string.Empty));
 
 			CreateMap<ContactFollowUpInfo, ContactFollowUp>();

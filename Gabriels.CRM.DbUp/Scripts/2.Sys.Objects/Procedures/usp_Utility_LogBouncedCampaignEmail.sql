@@ -1,0 +1,109 @@
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+IF OBJECT_ID('usp_Utility_LogBouncedCampaignEmail') IS NOT NULL
+	DROP PROCEDURE usp_Utility_LogBouncedCampaignEmail
+GO
+
+CREATE PROCEDURE [dbo].[usp_Utility_LogBouncedCampaignEmail] @IdMessage VARCHAR(200)
+	,@BounceDetail VARCHAR(MAX)
+	,@BounceType VARCHAR(200) = ''
+	,@BounceDestination VARCHAR(200) = ''
+AS
+BEGIN
+	DECLARE @IdContact INT
+		,@Email VARCHAR(200)
+
+	SET @IdContact = (
+			SELECT IdContact
+			FROM CampaignEmail WITH (NOLOCK)
+			WHERE IdMessage = @IdMessage
+			)
+
+	IF @IdContact IS NOT NULL
+	BEGIN
+		UPDATE CampaignEmail
+		WITH (ROWLOCK)
+
+		SET ValidationStatus = - 100 --Bounced
+		WHERE IdMessage = @IdMessage
+
+		UPDATE Contact
+		WITH (ROWLOCK)
+
+		SET SubscribedToEmails = 0
+		WHERE IdContact = @IdContact
+
+		INSERT INTO [Log_SESBounce] (
+			[IdMessage]
+			,[BounceDetail]
+			,[BounceType]
+			,[BounceDestination]
+			,[DateCreated]
+			)
+		VALUES (
+			@IdMessage
+			,@BounceDetail
+			,@BounceType
+			,@BounceDestination
+			,GETDATE()
+			)
+
+		IF EXISTS (
+				SELECT 1
+				FROM dbo.Contact WITH (NOLOCK)
+				WHERE IdAccountGroup = 10
+					AND IdAccount IN (
+						517
+						,3001
+						,83246
+						)
+					AND IdContact = @IdContact
+				)
+		BEGIN
+			SELECT @Email = ce.Email
+			FROM dbo.Contact a
+			LEFT JOIN ContactEmails ce ON a.IdContact = ce.IdContact
+				AND ce.[Primary] = 1
+			WHERE a.IdContact = @IdContact
+
+			INSERT INTO Configuration_UnsubscribedEmails (
+				IdWebsite
+				,Email
+				,DateCreated
+				,IdAgent
+				,Source
+				)
+			SELECT 288
+				,@Email
+				,getdate()
+				,''
+				,'Bounced'
+			
+			UNION
+			
+			SELECT 398
+				,@Email
+				,getdate()
+				,''
+				,'Bounced'
+			
+			UNION
+			
+			SELECT 561
+				,@Email
+				,getdate()
+				,''
+				,'Bounced'
+		END
+	END
+END
+GO
+
+GRANT EXEC
+	ON [dbo].usp_Utility_LogBouncedCampaignEmail
+	TO [crm]
+

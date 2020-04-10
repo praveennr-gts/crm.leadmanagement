@@ -171,7 +171,8 @@ namespace LeadManagement.ajax
 				case GetAgentsBySearchTerm:
 				{
 					var agents = await AccountBL.GetAgentsBySearchTermAsync(ActionParameters.GetString("searchTerm"),
-						ActionParameters.GetIntOrNull("count") ?? 20);
+						ActionParameters.GetIntOrNull("count") ?? 20,
+						ActionParameters.GetBoolorNull("includeAgentsWithoutUserAccounts") ?? true);
 
 					return new ProcessActionResult
 					{
@@ -674,15 +675,19 @@ namespace LeadManagement.ajax
 
 				case GetContextData:
 				{
-					var contextData = new
+					var contextAccounts = currentUser.CurrentContext.ContextAccounts.FirstOrDefault();
+					var idAccountGroup = contextAccounts?.IdAccountGroup ?? 0;
+					var idAccount = contextAccounts?.IdAccount ?? 0;
+
+						var contextData = new
 					{
 						currentUser.CurrentContext,
 						Contexts = currentUser.Contexts.Select(context => new
 						{
 							context.IdAppUserContext,
 							context.IdAppUser,
-							context.IdAccountGroup,
-							context.IdAccount,
+							idAccountGroup,
+							idAccount,
 							context.IdAgent,
 							context.Name,
 							context.Permissions,

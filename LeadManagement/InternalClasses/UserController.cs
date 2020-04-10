@@ -180,27 +180,23 @@ namespace Gabriels.CRM.LeadManagement
 		public static List<OfficeInfo> GetOffices()
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
-			int IdWebsite = currentUser.Website.IdWebsite;
+			var idAppUserContext = currentUser.CurrentContext.IdAppUserContext;
 
 			var offices = new List<OfficeInfo>();
-
-			IDataParameter[] parameters =
-			{
-				new SqlParameter("@IdWebsite", IdWebsite)
-			};
+			IDataParameter[] parameters = {new SqlParameter("@IdAppUserContext", idAppUserContext)};
 
 			try
 			{
-				var officeslist = DbHelperSQL.RunProcedure("usp_CRM_GetClientOffice", parameters, "offices");
-				if (officeslist != null)
+				var officeList = DbHelperSQL.RunProcedure("usp_CRM_GetClientOffice", parameters, "offices");
+				if (officeList != null)
 				{
-					offices.AddRange(from DataRow record in officeslist.Tables[0].Rows select new OfficeInfo(record));
+					offices.AddRange(from DataRow record in officeList.Tables[0].Rows select new OfficeInfo(record));
 				}
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogException(
-					new CRMException(string.Format("CRM GetOffices {0} Error", IdWebsite), ex));
+				ExceptionLogger.LogException(new CRMException($"CRM GetOffices {currentUser.Website.IdWebsite} Error",
+					ex));
 			}
 
 			return offices;
@@ -392,12 +388,14 @@ namespace Gabriels.CRM.LeadManagement
 		public static Dictionary<string, List<KeyValuePair<string, string>>> GetSearchFilters()
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
-			int IdAppUser = currentUser.IdAppUser;
-			int IdAccount = currentUser.IdAccount;
-			int IdAccountGroup = currentUser.IdAccountGroup;
-			Website Website = currentUser.Website;
+			var idAppUser = currentUser.IdAppUser;
+			var idAccount = currentUser.IdAccount;
+			var idAccountGroup = currentUser.IdAccountGroup;
+			var website = currentUser.Website;
+			var idAppUserContext = currentUser.CurrentContext.IdAppUserContext;
 
-            return EndecaUtility.GetWebsiteFilters(Website.ClientIdWebsite, currentUser.WebsiteAccountHierarchy, (int)currentUser.ListingsQueryAccountFilterType, IdAccount, IdAccountGroup);
+			return EndecaUtility.GetWebsiteFilters(website.ClientIdWebsite, currentUser.WebsiteAccountHierarchy,
+				(int) currentUser.ListingsQueryAccountFilterType, idAccount, idAccountGroup, idAppUserContext);
 		}
 
 

@@ -60,7 +60,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 		Task<Tuple<IEnumerable<ContactESInfo>, int>> SearchContactsByFields(
 			string accountHierarchy,
 			string idAgent,
-			bool isAdmin,
+			IEnumerable<int> secondaryOwnerIdAppUsers,
 			Dictionary<string, object> fields,
 			int recordsFrom,
 			int? size,

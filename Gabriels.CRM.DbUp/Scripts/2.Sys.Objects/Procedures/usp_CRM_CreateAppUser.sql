@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_CRM_CreateAppUser') IS NOT NULL
 	DROP PROCEDURE usp_CRM_CreateAppUser
 GO
 
-CREATE  PROCEDURE [dbo].[usp_CRM_CreateAppUser] @Email VARCHAR(500)
+CREATE PROCEDURE [dbo].[usp_CRM_CreateAppUser] @Email VARCHAR(500)
 	,@FirstName VARCHAR(100)
 	,@LastName VARCHAR(100)
 	,@Password VARCHAR(500)
@@ -34,12 +34,18 @@ BEGIN
 	DECLARE @AgentWebsiteURL VARCHAR(500)
 	DECLARE @GTSAgentID VARCHAR(100)
 		,@AccountHierarchy NVARCHAR(200)
+		,@WebsiteAccountHierarchy NVARCHAR(200)
+	DECLARE @RecordType INT
 
 	SELECT @IdWebsite = IdWebsite
 		,@AccountHierarchy = AccountHierarchy
 	FROM Cache_ParentAccounts
 	WHERE IdAccountGroup = @IdAccountGroup
-		AND IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup,@IdAccount)
+		AND IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
+
+	SELECT @WebsiteAccountHierarchy=AccountHierarchy
+	FROM Cache_Websites_AccountHierarchy
+	Where IdWebsite=@IdWebsite
 
 	SELECT @GTSAgentID = GTSAgentId
 	FROM Cache_Agent
@@ -130,6 +136,7 @@ BEGIN
 
 	SELECT @IdAppUser = IdAppUser
 		,@AuthenticationToken = AuthenticationToken
+		,@RecordType = RecordType
 	FROM dbo.AppUser
 	WHERE Email = @Email
 
@@ -167,6 +174,28 @@ BEGIN
 		,@IdRecord
 		,@RoleName
 		,1
+
+	INSERT INTO AppUser_Contexts_Accounts (
+		IdAppUserContext
+		,IdAccountGroup
+		,IdAccount
+		,AccountHierarchy
+		)
+	SELECT IdAppUserContext
+		,IdAccountGroup
+		,IdAccount
+		,@AccountHierarchy
+	FROM AppUser_Contexts
+	WHERE IdAppUser = @IdAppUser
+	UNION
+	SELECT IdAppUserContext
+		,IdAccountGroup
+		,IdAccount
+		,@WebsiteAccountHierarchy
+	FROM AppUser_Contexts
+	WHERE @RecordType = 2
+
+
 
 	INSERT INTO AppUser_Context_Roles (
 		IdAppUserContext
