@@ -51,7 +51,7 @@ namespace Gabriels.CRM.LeadManagement
 			IdAccountGroup = (Record.Table.Columns.Contains("IdAccountGroup")) ? Convert.ToInt32(Record["IdAccountGroup"]) : 0;
 			ListingPrice = (Record.Table.Columns.Contains("ListingPrice")) ? Convert.ToDouble(Record["ListingPrice"]) : 0;
 			ContractPrice = (Record.Table.Columns.Contains("ContractPrice")) ? Convert.ToDouble(Record["ContractPrice"]) : 0;
-			DisplayAddress = (Record.Table.Columns.Contains("AddressDisplay")) ? Convert.ToString(Record["AddressDisplay"]) : "";
+			DisplayAddress = (Record.Table.Columns.Contains("DisplayAddress")) ? Convert.ToString(Record["DisplayAddress"]) : "";
 			IdListing = (Record.Table.Columns.Contains("IdListing")) ? Convert.ToString(Record["IdListing"]) : "";
 			Channel = (Record.Table.Columns.Contains("Channel")) ? Convert.ToString(Record["Channel"]) : "";
 			SeoURL = (IdListing == "") ? "" : String.Format("http://{0}/id/{1}", WebsiteUrl, IdListing);

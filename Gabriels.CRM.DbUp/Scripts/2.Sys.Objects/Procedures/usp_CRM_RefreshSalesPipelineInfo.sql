@@ -274,7 +274,11 @@ BEGIN
 	-------
 	SELECT @TotalRepresentedSellersListings = SalesListingCount
 	FROM ClientBrokerListingCount WITH (NOLOCK)
-	WHERE IdWebsite = @IdWebsite
+	WHERE IdWebsite = CASE 
+			WHEN @IdAccountGroup = 170
+				THEN @ClientIdWebsite
+			ELSE @IdWebsite
+			END
 		AND IdAgent = ISNULL(@IdAgent, '')
 
 	SELECT @TotalAmountOfSellersHomePrices = SUM(ISNULL(e.price, ISNULL(c.MaxPrice, 0)))

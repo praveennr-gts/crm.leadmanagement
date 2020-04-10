@@ -35,9 +35,9 @@ AS
 		IdAccountGroup,
 		IdAccount,
 		IdAppUser,
-		IdCampaign
+		IdCampaign,
+		IdTemplate,
+		AlertType
 	FROM [$ListingsAlertLinkedServer$].[CRM_ListingAlert].[dbo].[ListingAlerts]
 	
 GO
-
-

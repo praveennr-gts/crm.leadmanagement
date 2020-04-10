@@ -764,7 +764,13 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 					Task.FromResult(new Tuple<IEnumerable<Dictionary<string, string>>, long>(new List<Dictionary<string, string>>(),
 						It.IsAny<long>())));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
-				.Returns(new ApplicationUser { Website = new Website(), AccountHierarchy = string.Empty, WebsiteAccountHierarchy = string.Empty });
+				.Returns(new ApplicationUser
+				{
+					Website = new Website(),
+					AccountHierarchy = string.Empty,
+					WebsiteAccountHierarchy = string.Empty,
+					CurrentContext = new Context {IdAppUserContext = 1}
+				});
 
 			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object,
 				configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object, dxServiceProxyBL.Object);
@@ -1064,6 +1070,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var appUserProvider = new Mock<IApplicationUserProvider>();
 			var appUser = new Mock<ApplicationUser>();
 			var context = new Mock<Context>();
+			var contextAccount = new Mock<ContextAccount>();
 			var configurationBL = new Mock<IConfigurationBL>();
 			var listingSearchFiltersBL = new Mock<IListingSearchFilters>();
 			var listingsDAL = new Mock<IListingsDAL>();
@@ -1075,7 +1082,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(() => appUser.Object);
 			appUser.SetupGet(user => user.CurrentContext).Returns(() => context.Object);
 			appUser.SetupGet(user => user.Contexts).Returns(() => new List<Context> { context.Object });
-			context.SetupGet(ctx => ctx.IdAccountGroup).Returns(() => 1);
+			context.SetupGet(ctx => ctx.ContextAccounts).Returns(() => new List<ContextAccount> { contextAccount.Object });
+			contextAccount.SetupGet(ctxAcc => ctxAcc.IdAccountGroup).Returns(() => 1);
 
 			contactsDAL.Setup(dal => dal.GetMatchingResidentialBuyersResultsByIdListingAsync(It.IsAny<string>(), It.IsAny<int>()))
 				.Returns(Task.FromResult<IEnumerable<ContactInfo>>(new List<ContactInfo>()));

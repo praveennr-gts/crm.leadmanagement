@@ -143,7 +143,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 			if (context == null) return false;
 
-			if (context.IdAccountGroup == idAccountGroup && context.IdAccount == idAccount)
+			if (context.ContextAccounts.Any(c => c.IdAccountGroup == idAccountGroup && c.IdAccount == idAccount))
 			{
 				return string.IsNullOrEmpty(idAgents) || (!string.IsNullOrEmpty(context.IdAgent) && idAgents.ToLower().Contains(context.IdAgent.ToLower()));
 			}
@@ -275,11 +275,11 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			return new Tuple<IEnumerable<Agent>, int>(Mapper.Map<IEnumerable<Agent>>(result.Item1), result.Item2);
 		}
 
-		public async Task<IEnumerable<Agent>> GetAgentsBySearchTermAsync(string searchTerm, int count)
+		public async Task<IEnumerable<Agent>> GetAgentsBySearchTermAsync(string searchTerm, int count, bool includeAgentsWithoutUserAccounts)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var result = await _accountDAL.GetAgentsBySearchTermAsync(user.CurrentContext.IdAppUserContext, searchTerm, count);
+			var result = await _accountDAL.GetAgentsBySearchTermAsync(user.CurrentContext.IdAppUserContext, searchTerm, count, includeAgentsWithoutUserAccounts);
 
 			return Mapper.Map<IEnumerable<Agent>>(result);
 		}

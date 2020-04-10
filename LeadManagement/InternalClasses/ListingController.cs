@@ -611,7 +611,7 @@ namespace Gabriels.CRM.LeadManagement
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
 			Website Website = currentUser.Website;
-			string accountHierarchy = currentUser.WebsiteAccountHierarchy;
+			var accountHierarchyList = new List<string> { currentUser.WebsiteAccountHierarchy };
 			var listingsQueryAccountFilterType = currentUser.ListingsQueryAccountFilterType;
 			List<string> idAgents = null;
 
@@ -620,23 +620,23 @@ namespace Gabriels.CRM.LeadManagement
 
 			bool IncludeRecentSales = false;
 			var UsePriceLocal = FeatureConfiguration.IsFeatureEnabled("enableLocalCurrency");
-			
-			if(FilterType == ListingFilterType.AgentListings)
+
+			if (FilterType == ListingFilterType.AgentListings)
 			{
-				accountHierarchy = currentUser.IsAgent ? currentUser.WebsiteAccountHierarchy : currentUser.AccountHierarchy;
+				accountHierarchyList = currentUser.CurrentContext.ContextAccounts.Select(c => c.AccountHierarchy).ToList();
 				CompanyListingsOnly = !currentUser.IsAgent;
 				listingsQueryAccountFilterType = currentUser.PrivateListingsQueryAccountFilterType; // currentUser.IsAgent ? ListingsQueryType.UseAccountHierarchy : listingsQueryAccountFilterType;
-				idAgents = currentUser.IsAgent 
-										? idAgentsFromTeam != null && idAgentsFromTeam.Any() ? idAgentsFromTeam : new List<string> { currentUser.IdAgent } 
-										: null;
+				idAgents = currentUser.IsAgent
+					? idAgentsFromTeam != null && idAgentsFromTeam.Any() ? idAgentsFromTeam : new List<string> { currentUser.IdAgent }
+					: null;
 			}
 			else if (FilterType == ListingFilterType.CompanyListings)
 			{
 				CompanyListingsOnly = true;
 			}
-			else if(FilterType == ListingFilterType.AgentSoldListings)
+			else if (FilterType == ListingFilterType.AgentSoldListings)
 			{
-				accountHierarchy = currentUser.IsAgent ? currentUser.WebsiteAccountHierarchy : currentUser.AccountHierarchy;
+				accountHierarchyList = currentUser.CurrentContext.ContextAccounts.Select(c => c.AccountHierarchy).ToList();
 				CompanyListingsOnly = !currentUser.IsAgent;
 				listingsQueryAccountFilterType = currentUser.PrivateListingsQueryAccountFilterType; // currentUser.IsAgent ? ListingsQueryType.UseAccountHierarchy : listingsQueryAccountFilterType;
 				IncludeRecentSales = true;
@@ -787,7 +787,7 @@ namespace Gabriels.CRM.LeadManagement
 				{
 					IdOffice = Parameters.GetString("office");
 				}
-				IEnumerable<Dictionary<string, string>> eneResult = EndecaUtility.GetFilteredListings(Website.ClientIdWebsite, accountHierarchy, (int)listingsQueryAccountFilterType, refinements, IdOffice, Parameters.GetString("keyword"), customNeighborhoods, out totalRecords, priceMin, priceMax, sqFeetMin, sqFeetMax, beds, baths,  new List<string>
+				IEnumerable<Dictionary<string, string>> eneResult = EndecaUtility.GetFilteredListings(Website.ClientIdWebsite, accountHierarchyList, (int)listingsQueryAccountFilterType, refinements, IdOffice, Parameters.GetString("keyword"), customNeighborhoods, out totalRecords, priceMin, priceMax, sqFeetMin, sqFeetMax, beds, baths,  new List<string>
 																																																													   {
 																	 "PropertyThumbnail",
 																	 "Photos",
