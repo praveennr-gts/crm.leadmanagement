@@ -35,6 +35,7 @@ BEGIN
 	DECLARE @GTSAgentID VARCHAR(100)
 		,@AccountHierarchy NVARCHAR(200)
 		,@WebsiteAccountHierarchy NVARCHAR(200)
+	DECLARE @RecordType INT
 
 	SELECT @IdWebsite = IdWebsite
 		,@AccountHierarchy = AccountHierarchy
@@ -135,6 +136,7 @@ BEGIN
 
 	SELECT @IdAppUser = IdAppUser
 		,@AuthenticationToken = AuthenticationToken
+		,@RecordType = RecordType
 	FROM dbo.AppUser
 	WHERE Email = @Email
 
@@ -185,12 +187,13 @@ BEGIN
 		,@AccountHierarchy
 	FROM AppUser_Contexts
 	WHERE IdAppUser = @IdAppUser
-	UNION
-	SELECT IdAppUserContext
-		,IdAccountGroup
-		,IdAccount
-		,@WebsiteAccountHierarchy
-	FROM AppUser_Contexts
+	
+	IF (@RecordType = 2)
+		SELECT IdAppUserContext
+			,IdAccountGroup
+			,IdAccount
+			,@WebsiteAccountHierarchy
+		FROM AppUser_Contexts
 
 
 
