@@ -67,7 +67,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 							f => f.AgentName,
 							f => f.Date.DateAssigned,
 							f => f.Lead.Type,
-							f => f.Date.LastActive
+							f => f.Date.LastActive,
+							f => f.SecondaryOwners
 						))).Query(query => queryContainer).Sort(sort => sortDescriptor);
 				var elasticClient = ElasticSearchClientProvider.GetClient();
 				var result = await elasticClient.SearchAsync<ContactESInfo>(search => searchDescriptor);
@@ -125,7 +126,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 							f => f.AgentName,
 							f => f.Date.DateAssigned,
 							f => f.Lead.Type,
-							f => f.Date.LastActive
+							f => f.Date.LastActive,
+							f => f.SecondaryOwners
 						))).Query(query => queryContainer).Sort(sort => sortDescriptor);
 				var elasticClient = ElasticSearchClientProvider.GetClient();
 				var result = await elasticClient.SearchAsync<ContactESInfo>(search => searchDescriptor);
@@ -165,7 +167,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 
 				var managerFilter = _contactSearchFilterProvider.GetConsultantsFilter(idAppUserConsultants, true);
 
-				var consultantsFilter = idAppUserFilterConsultants.Contains(-1)
+				var consultantsFilter = idAppUserFilterConsultants != null && idAppUserFilterConsultants.Contains(-1)
 					? _contactSearchFilterProvider.GetUnassignedConsultantSecondaryOwnerFilter()
 					: _contactSearchFilterProvider.GetConsultantsFilter(idAppUserFilterConsultants, true);
 
@@ -188,7 +190,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 							f => f.AgentName,
 							f => f.Date.DateAssigned,
 							f => f.Lead.Type,
-							f => f.Date.LastActive
+							f => f.Date.LastActive,
+							f => f.SecondaryOwners
 						))).Query(query => queryContainer).Sort(sort => sortDescriptor);
 				var elasticClient = ElasticSearchClientProvider.GetClient();
 				var result = await elasticClient.SearchAsync<ContactESInfo>(search => searchDescriptor);
@@ -252,7 +255,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 							f => f.AgentName,
 							f => f.Date.DateAssigned,
 							f => f.Lead.Type,
-							f => f.Date.LastActive
+							f => f.Date.LastActive,
+							f => f.SecondaryOwners
 						))).Query(query => queryContainer).Sort(sort => sortDescriptor);
 				var elasticClient = ElasticSearchClientProvider.GetClient();
 				var result = await elasticClient.SearchAsync<ContactESInfo>(search => searchDescriptor);

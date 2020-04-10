@@ -13,7 +13,7 @@ namespace Gabriels.CRM.ESUp.Migration._4._44._0
 			var results = await sqlDAL.QueryAsync<dynamic>(@"
 SELECT 
 	C.IdContact, SubscribedToEmails, IsAssignedThroughRouting, 
-	(SELECT '|' + CAST(IdAppUser AS NVARCHAR(100))+',' + CAST(IdAccountGroup AS NVARCHAR(100))+',' + CAST(IdAccount AS NVARCHAR(100))+',' + AccountHierarchy +','+ CAST(IdAgent AS NVARCHAR(100))+',' + CAST(AssignmentType AS NVARCHAR(100)) + ',' + CAST(DateAssigned AS NVARCHAR(100))
+	(SELECT '|' + CAST(IdAppUser AS NVARCHAR(100))+',' + CAST(IdAccountGroup AS NVARCHAR(100))+',' + CAST(IdAccount AS NVARCHAR(100))+',' + ISNULL(AccountHierarchy, '') +','+ CAST(ISNULL(IdAgent, '') AS NVARCHAR(100))+',' + CAST(AssignmentType AS NVARCHAR(100)) + ',' + CAST(DateAssigned AS NVARCHAR(100))
                                                                 FROM dbo.ContactSecondaryOwners
                                                                 WHERE IdContact = C.IdContact
                                                                 FOR XML PATH('')) AS SecondaryOwners
@@ -34,6 +34,7 @@ WHERE C.Active = 1 AND EXISTS(SELECT * FROM dbo.ContactSecondaryOwners WHERE IdC
 				IsAssignedThroughRouting = contact.IsAssignedThroughRouting ?? false
 			};
 
+			
 			if (contact.SecondaryOwners != null)
 			{
 				List<SecondaryOwnerESInfo> secondaryOwnerESInfos = new List<SecondaryOwnerESInfo>();
