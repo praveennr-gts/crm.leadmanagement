@@ -88,6 +88,7 @@
     <Compile Include="Account\RentalsPipelineInfo.cs" />
     <Compile Include="Account\SalesPipelineInfo.cs" />
     <Compile Include="Account\AgentInfo.cs" />
+    <Compile Include="Authorization\ContextAccountInfo.cs" />
     <Compile Include="Contacts\ActivityTypeInfo.cs" />
     <Compile Include="Authorization\ContextInfo.cs" />
     <Compile Include="Authorization\PermissionInfo.cs" />

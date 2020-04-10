@@ -1070,6 +1070,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var appUserProvider = new Mock<IApplicationUserProvider>();
 			var appUser = new Mock<ApplicationUser>();
 			var context = new Mock<Context>();
+			var contextAccount = new Mock<ContextAccount>();
 			var configurationBL = new Mock<IConfigurationBL>();
 			var listingSearchFiltersBL = new Mock<IListingSearchFilters>();
 			var listingsDAL = new Mock<IListingsDAL>();
@@ -1081,7 +1082,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(() => appUser.Object);
 			appUser.SetupGet(user => user.CurrentContext).Returns(() => context.Object);
 			appUser.SetupGet(user => user.Contexts).Returns(() => new List<Context> { context.Object });
-			context.SetupGet(ctx => ctx.IdAccountGroup).Returns(() => 1);
+			context.SetupGet(ctx => ctx.ContextAccounts).Returns(() => new List<ContextAccount> { contextAccount.Object });
+			contextAccount.SetupGet(ctxAcc => ctxAcc.IdAccountGroup).Returns(() => 1);
 
 			contactsDAL.Setup(dal => dal.GetMatchingResidentialBuyersResultsByIdListingAsync(It.IsAny<string>(), It.IsAny<int>()))
 				.Returns(Task.FromResult<IEnumerable<ContactInfo>>(new List<ContactInfo>()));
