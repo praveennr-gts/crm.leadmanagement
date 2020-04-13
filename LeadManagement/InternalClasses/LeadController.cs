@@ -1381,11 +1381,14 @@ namespace Gabriels.CRM.LeadManagement
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
 			var agentsRanked = new List<KeyValuePair<string, string>>();
+			var contextAccounts = currentUser.CurrentContext.ContextAccounts.FirstOrDefault();
+			var idAccountGroup = contextAccounts?.IdAccountGroup ?? 0;
+			var idAccount = contextAccounts?.IdAccount ?? 0;
 
 			IDataParameter[] parameters =
 			{
-				new SqlParameter("@IdAccountGroup", currentUser.CurrentContext.IdAccountGroup),
-				new SqlParameter("@IdAccount", currentUser.CurrentContext.IdAccount),
+				new SqlParameter("@IdAccountGroup", idAccountGroup),
+				new SqlParameter("@IdAccount", idAccount),
 				new SqlParameter("@Zip", zip),
 				new SqlParameter("@Neighborhood", neighborhood),
 				new SqlParameter("@City", city),

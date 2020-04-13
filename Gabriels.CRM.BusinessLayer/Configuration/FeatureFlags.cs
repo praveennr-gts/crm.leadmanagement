@@ -8,6 +8,6 @@
 
 		public const string EnableIdentityProviderRedirect = "enableIdentityProviderRedirect";
 
-		public const string EnableReSourceSync = "enableReSourceSync";
+		public const string EnableReSourceSync = "enableSyncWithResource";
 	}
 }

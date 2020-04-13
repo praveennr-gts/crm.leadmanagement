@@ -699,7 +699,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
 
 		public static IEnumerable<Dictionary<string, string>> GetFilteredListings
 			(int idWebsite,
-			string AccountHierarchy,
+			IEnumerable<string> accountHierarchyList,
 			int ListingsQueryAccountFilterType,
 			IEnumerable<long> refinements,
 			string idOffice,
@@ -806,18 +806,17 @@ namespace Gabriels.CRM.LeadCore.Utilities
 
 			var erecSearchList = new ERecSearchList();
 			
-			var i = 0;
-			ERecSearch accountFilter = SetAccountHierarchySearch(AccountHierarchy, ListingsQueryAccountFilterType);
-
-			if (accountFilter != null)
+			var accountHierarchyEql = string.Empty;
+			if (accountHierarchyList.Any() &&
+				(ListingsQueryAccountFilterType == (int)ListingsQueryType.UseAccountHierarchy
+				|| ListingsQueryAccountFilterType == (int)ListingsQueryType.UseAccountHierarchyAndIdClient))
 			{
-				erecSearchList.Add(i, accountFilter);
-				i++;
+				accountHierarchyEql = string.Format(" and ({0})", string.Join(" or ", accountHierarchyList.Select(accountHierarchy => string.Format("endeca:matches(., \"AccountHierarchy\", \"{0}\", \"all\")", accountHierarchy))));
 			}
 
 			//let's keep an exact search if search interface is passed
 			List<string> si_lookup = new List<string> { "address", "idmls", "keyword" };
-
+			var i = 0;
 			if (!string.IsNullOrEmpty(keyword))
 			{
 				if (si_lookup.Contains(searchInterface))
@@ -898,8 +897,8 @@ namespace Gabriels.CRM.LeadCore.Utilities
 			eneQuery.NavERecSearches = erecSearchList;
 			//last step - custom filters
 
-			eneQuery.NavRecordStructureExpr = String.Format("collection()/record[{0} {1} {2} {3} {4} {5} {6} {7} {8}]",
-				eqlRecordType, eqlMatchSelectedIds, eqlMatchSelectedIdAccounts, eqlMatchKeyword, customNeighborhoodsEql, idAgentsEql, SetIdClient(idWebsite, ListingsQueryAccountFilterType), eqlCompanyListingsOnlyKeyword, eqlMlsListingsOnlyKeyword);
+			eneQuery.NavRecordStructureExpr = String.Format("collection()/record[{0} {1} {2} {3} {4} {5} {6} {7} {8} {9}]",
+				eqlRecordType, eqlMatchSelectedIds, accountHierarchyEql, eqlMatchSelectedIdAccounts, eqlMatchKeyword, customNeighborhoodsEql, idAgentsEql, SetIdClient(idWebsite, ListingsQueryAccountFilterType), eqlCompanyListingsOnlyKeyword, eqlMlsListingsOnlyKeyword);
 			
 			eneQuery = CustomFilterHelper.SetCustomFiltersToENEQuery(customFilters, eneQuery);
 

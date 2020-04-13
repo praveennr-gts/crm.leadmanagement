@@ -8,11 +8,94 @@ IF OBJECT_ID('usp_CRM_GetCampaignMassEmailById') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetCampaignMassEmailById
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_GetCampaignMassEmailById] @IdCampaign INT
+CREATE PROCEDURE [dbo].[usp_CRM_GetCampaignMassEmailById] @IdCampaign INT, @IdAppUser INT
 AS
 BEGIN
 
-	DECLARE @EmailSent BIT = 0, @PartialProcessStatus INT 
+	 
+	
+	DECLARE @EmailSent BIT = 0
+		,@PartialProcessStatus INT 
+		,@IdAccount INT
+		,@IdAccountGroup INT
+		,@IdAgent NVARCHAR(50)
+		,@IdWebsite INT
+		,@AuthenticationToken VARCHAR(500) = ''
+		,@AccountHierarchy NVARCHAR(255)
+		,@ChildRole VARCHAR(100) = NULL
+		,@HasAccess BIT = 0
+		,@IsSecondaryOwners BIT = 0
+	DECLARE @ChildRoles TABLE (IdAgent NVARCHAR(50))
+
+	SELECT @IdAccount = A.IdAccount
+		,@IdAccountGroup = A.IdAccountGroup
+		,@AuthenticationToken = A.AuthenticationToken
+		,@IdAgent = CA.IdAgent
+		,@AccountHierarchy = A.AccountHierarchy
+	FROM AppUser A WITH (NOLOCK)
+	LEFT JOIN Cache_Agent CA WITH (NOLOCK) ON CA.IdAgent = A.IdRecord
+		AND CA.IdAccountGroup = A.IdAccountGroup
+	WHERE A.IdAppUser = @IdAppUser
+
+	SELECT @IdWebsite = IdWebsite
+	FROM Cache_ParentAccounts CP WITH (NOLOCK)
+	WHERE IdAccountGroup = @IdAccountGroup
+		AND IdAccount = @IdAccount
+
+	IF EXISTS (
+			SELECT TOP 1 1
+			FROM Configuration_ContactSecondaryOwners
+			WHERE IdWebsite = @IdWebsite
+			)
+	BEGIN
+		SELECT @ChildRole = CASE 
+				WHEN dbo.udf_IsUserAuthorized(@IdAppUser, 'has-clearing-center-manager-behavior') = 1
+					THEN 'Clearing Center Consultant'
+				ELSE CASE 
+						WHEN dbo.udf_IsUserAuthorized(@IdAppUser, 'has-city-realty-manager-behavior') = 1
+							THEN 'City Realty Consultant'
+						END
+				END
+
+		IF (@ChildRole IS NOT NULL)
+		BEGIN
+			SET @IsSecondaryOwners = 1
+
+			INSERT INTO @ChildRoles
+			SELECT AC.IdAgent
+			FROM AppUser_Contexts AC WITH (NOLOCK)
+			INNER JOIN Appuser A WITH (NOLOCK) ON AC.IdAppUser = A.IdAppUser
+			INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
+			INNER JOIN Roles R WITH (NOLOCK) ON ACR.IdRole = R.IdRole
+			WHERE A.Active = 'Y'
+				AND A.IdAccountGroup = @IdAccountGroup
+				AND R.IdWebsite = @IdWebsite
+				AND R.RoleName = @ChildRole
+		END
+	END
+
+	SET @IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
+
+	IF EXISTS (
+			SELECT TOP 1 1
+			FROM dbo.Campaign a WITH (NOLOCK)
+			LEFT JOIN dbo.AppUser b WITH (NOLOCK) ON a.IdAppUser = b.IdAppUser
+			LEFT JOIN dbo.Queue_DripEmail qd WITH (NOLOCK) ON a.IdCampaign = qd.IdCampaign
+			LEFT JOIN @ChildRoles CR ON CR.IdAgent = a.CreatedBy
+			WHERE a.IdCampaign = @IdCampaign
+				AND (
+					(a.CreatedBy = ISNULL(@IdAgent, a.CreatedBy))
+					OR qd.AuthenticationToken = @AuthenticationToken
+					OR CR.IdAgent IS NOT NULL
+					)
+				AND a.IdAccountGroup = @IdAccountGroup
+				AND (
+					b.IdAccount = @IdAccount
+					OR @IdAccount = 0
+					OR a.AccountHierarchy LIKE @AccountHierarchy + '%'
+					)
+			)
+		SET @HasAccess = 1
 
 	SELECT @PartialProcessStatus = IdEmailProcessStatus FROM Configuration_EmailProcessStatus WITH(NOLOCK) WHERE [Name] = 'PartiallySent'
 
@@ -46,7 +129,7 @@ BEGIN
 	INNER JOIN dbo.Campaign c WITH(NOLOCK) ON x.IdCampaign = c.IdCampaign
 	INNER JOIN dbo.Campaign_MassEmail cm WITH(NOLOCK) ON c.IdCampaign = cm.IdCampaign
 	WHERE c.IdCampaign = @IdCampaign
-		AND c.IdCampaignType = 1000
+		AND c.IdCampaignType = 1000 AND @HasAccess = 1 
 END
 GO
 
