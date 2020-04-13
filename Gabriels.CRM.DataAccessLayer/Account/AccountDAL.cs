@@ -138,8 +138,8 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 				return Enumerable.Empty<ApplicationUserInfo>();
 			}
 			var ids = idAgents.ToList<string>().ConvertAll(item => new StringValueInfo { Value = item }).AsTableValuedParameter(TVPType.String, TVPColumnDefinition.StringType);
-			
-			return await QueryAsync<ApplicationUserInfo>("usp_CRM_GetAppUsersByIdAgents", new { IdAgents = ids });			
+
+			return await QueryAsync<ApplicationUserInfo>("usp_CRM_GetAppUsersByIdAgents", new { IdAgents = ids });
 		}
 
 		public async Task<Tuple<IEnumerable<AgentInfo>, int>> GetAgentsByTeamAsync(string idTeam, int idAppUserContext, string searchTerm, int? maxNoOfAgents)
@@ -179,7 +179,7 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 		{
 			return await QueryAsync<AgentInfo>("usp_CRM_GetAgentsDetailsByIds", new { IdWebsite = idWebsite, IdAgents = (idAgents ?? new List<StringValueInfo>()).AsTableValuedParameter(TVPType.String, TVPColumnDefinition.StringType) });
 		}
-		
+
 		public async Task<IEnumerable<AgentInfo>> GetAgentsForReportFilterAsync(int idAppUserContext, string searchTerm, int count)
 		{
 			return await QueryAsync<AgentInfo>("usp_CRM_GetAgentsByIdAppUserContext", new { IdAppUserContext = idAppUserContext, SearchTerm = searchTerm, Count = count });
@@ -222,6 +222,30 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 		public async Task<IEnumerable<RegionInfo>> GetRegionsAsync(int idWebsite)
 		{
 			return await QueryAsync<RegionInfo>("usp_CRM_GetRegions", new { IdWebsite = idWebsite });
+		}
+
+		public async Task<Tuple<IEnumerable<UserInfo>, int>> GetUsersAsync(int idAppUserContext,
+																			int? recordsFrom,
+																			int? recordsTo,
+																			string searchTerm,
+																			int? idRole,
+																			int? idUserStatus,
+																			string orderBy,
+																			bool? orderAscending)
+		{
+			var result = await QueryMultipleAsync<UserInfo, int>("usp_Admin_GetUsers", new
+			{
+				IdAppUserContext = idAppUserContext,
+				RecordsFrom = recordsFrom + 1,
+				RecordsTo = recordsTo,
+				SearchTerm = searchTerm,
+				IdRole = idRole,
+				IdUserStatus = idUserStatus,
+				OrderBy = orderBy,
+				OrderAscending = orderAscending,
+			});
+
+			return new Tuple<IEnumerable<UserInfo>, int>(result.Item1, result.Item2.FirstOrDefault());
 		}
 	}
 }

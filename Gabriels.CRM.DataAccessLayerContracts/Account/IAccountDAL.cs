@@ -70,5 +70,14 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Account
 		Task<IEnumerable<AgentInfo>> GetTeamMembersByIdAppUserForListingsAsync(int idAppUser);
 
 		Task<IEnumerable<RegionInfo>> GetRegionsAsync(int idWebsite);
+
+		Task<Tuple<IEnumerable<UserInfo>, int>> GetUsersAsync(int idAppUserContext,
+																int? recordsFrom,
+																int? recordsTo,
+																string searchTerm,
+																int? idRole,
+																int? idUserStatus,
+																string orderBy,
+																bool? orderAscending);
 	}
 }

@@ -754,5 +754,21 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Configuration
 			//Assert
 			Assert.IsNotNull(result);
 		}
+
+		[Test]
+		public void Test_GetUserStatusesAsync()
+		{
+			//Arrange
+			var configurationDAL = new Mock<IConfigurationDAL>();
+			var configurationBL = new ConfigurationBL(configurationDAL.Object);
+
+			configurationDAL.Setup(dal => dal.GetUserStatusesAsync()).Returns(Task.FromResult<IEnumerable<UserStatusInfo>>(new List<UserStatusInfo>()));
+
+			//Act
+			var result = configurationBL.GetUserStatusesAsync();
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
 	}
 }
