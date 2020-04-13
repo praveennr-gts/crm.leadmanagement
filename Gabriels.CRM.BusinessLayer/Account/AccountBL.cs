@@ -17,6 +17,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 
 namespace Gabriels.CRM.BusinessLayer.Account
 {
@@ -284,6 +285,24 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			return Mapper.Map<IEnumerable<Agent>>(result);
 		}
 
+		public async Task<IEnumerable<Agent>> GetAgentsByIdRegionAsync(int idRegion, string searchTerm, int count)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var result = await _accountDAL.GetAgentsByIdRegionAsync(user.CurrentContext.IdAppUserContext, idRegion, searchTerm, count);
+
+			return Mapper.Map<IEnumerable<Agent>>(result);
+		}
+
+		public async Task<IEnumerable<Agent>> GetAgentsByIdRoleAsync(int idRole, string searchTerm, int count)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var result = await _accountDAL.GetAgentsByIdRoleAsync(user.CurrentContext.IdAppUserContext, idRole, searchTerm, count);
+
+			return Mapper.Map<IEnumerable<Agent>>(result);
+		}
+
 		public async Task<IEnumerable<Agent>> GetAgentsDetailsByIdsAsync(IEnumerable<StringValue> idAgents)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
@@ -351,6 +370,15 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			var result = await _accountDAL.GetRegionsAsync(user.Website.IdWebsite);
 
 			return Mapper.Map<IEnumerable<Region>>(result);
+		}
+
+		public async Task<IEnumerable<Role>> GetUserRolesAsync()
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var result = await _accountDAL.GetUserRolesAsync(user.CurrentContext.IdAppUserContext);
+
+			return Mapper.Map<IEnumerable<Role>>(result);
 		}
 
 
