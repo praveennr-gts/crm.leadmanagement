@@ -14,8 +14,18 @@ CREATE PROCEDURE [dbo].[usp_CRM_GetTemplates] @IdAppUserContext INT
 AS
 BEGIN
 	DECLARE @IdWebsite INT
+		,@IdAppUser INT
+		,@TemplateTagName VARCHAR(50)
+
+	SELECT @TemplateTagName = [Name]
+	FROM TemplatesTags
+	WHERE IdTemplateTag IN (
+			SELECT [Value]
+			FROM @IdTemplateTags
+			)
 
 	SELECT @IdWebsite = c.IdWebsite
+		,@IdAppUser = b.IdAppUser
 	FROM dbo.AppUser_Contexts a WITH (NOLOCK)
 	INNER JOIN dbo.AppUser b WITH (NOLOCK) ON a.IdAppUser = b.IdAppUser
 	INNER JOIN dbo.Cache_ParentAccounts c WITH (NOLOCK) ON b.IdAccountGroup = c.IdAccountGroup
@@ -25,7 +35,10 @@ BEGIN
 	SELECT a.*
 	FROM Templates a WITH (NOLOCK)
 	INNER JOIN Templates_TemplateTags b WITH (NOLOCK) ON a.IdTemplate = b.IdTemplate
-	WHERE a.IdWebsite IN (0, @IdWebsite)
+	WHERE a.IdWebsite IN (
+			0
+			,@IdWebsite
+			)
 		AND b.IdTemplateTag IN (
 			SELECT [Value]
 			FROM @IdTemplateTags
@@ -41,7 +54,15 @@ BEGIN
 				AND a.ForEmail = 1
 				)
 			)
+		AND (
+			ISNULL(@TemplateTagName, '') <> 'Welcome Cards'
+			OR (
+				ISNULL(@TemplateTagName, '') = 'Welcome Cards'
+				AND a.CreatedBy = @IdAppUser
+				)
+			)
 END
+
 GO
 
 GRANT EXEC
