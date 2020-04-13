@@ -32,6 +32,7 @@ BEGIN
 		,'Daily' AS Type
 		,a.Rules
 		,e.IdAppUser
+		,e.AccountHierarchy
 		,CASE 
 			WHEN e.RecordType = 2
 				THEN e.IdRecord
@@ -59,6 +60,7 @@ BEGIN
 		,'Weekly' AS Type
 		,a.Rules
 		,e.IdAppUser
+		,e.AccountHierarchy
 		,CASE 
 			WHEN e.RecordType = 2
 				THEN e.IdRecord
@@ -86,6 +88,7 @@ BEGIN
 		,'Monthly' AS Type
 		,a.Rules
 		,e.IdAppUser
+		,e.AccountHierarchy
 		,CASE 
 			WHEN e.RecordType = 2
 				THEN e.IdRecord
@@ -113,6 +116,7 @@ BEGIN
 		,'Daily' AS Type
 		,a.Rules
 		,e.IdAppUser
+		,e.AccountHierarchy
 		,CASE 
 			WHEN e.RecordType = 2
 				THEN e.IdRecord
@@ -140,6 +144,7 @@ BEGIN
 		,'Weekly' AS Type
 		,a.Rules
 		,e.IdAppUser
+		,e.AccountHierarchy
 		,CASE 
 			WHEN e.RecordType = 2
 				THEN e.IdRecord
@@ -167,6 +172,7 @@ BEGIN
 		,'Monthly' AS Type
 		,a.Rules
 		,e.IdAppUser
+		,e.AccountHierarchy
 		,CASE 
 			WHEN e.RecordType = 2
 				THEN e.IdRecord
