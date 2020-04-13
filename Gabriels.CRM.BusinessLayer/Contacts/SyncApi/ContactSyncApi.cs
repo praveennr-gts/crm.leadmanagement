@@ -2,6 +2,7 @@
 using RestSharp;
 using System.Collections.Generic;
 using System.Linq;
+using Gabriels.CRM.BusinessLayer.EnviromentVariables;
 
 namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
 {
@@ -10,7 +11,13 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
     /// </summary>
     public class ContactSyncApi : IContactSyncApi
     {
-        public const string OverwriteContactSyncAgentEmail = "abigail.treut@elliman.com";
+        private readonly IEnviromentVariablesBL _environmentVariablesBL;
+        //private const string OverwriteContactSyncAgentEmailEnvironmentVariable = "OverwriteContactSyncAgentEmail";
+        //private readonly string OverwriteContactSyncAgentEmail = _environmentVariablesBL
+        //    .GetEnvironmentVariableAsync(OverwriteContactSyncAgentEmailEnvironmentVariable);
+        private readonly string OverwriteContactSyncAgentEmail = "abigail";
+
+        #region Contructors
 
         /// <summary>
         /// Initializes a new instance of the <see cref="ContactSyncApi"/> class.
@@ -37,6 +44,31 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
         {
             this.ApiClient = new ApiClient(basePath);
         }
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="ContactSyncApi"/> class.
+        /// </summary>
+        /// <param name="environmentVariablesBL">The <see cref="IEnviromentVariablesBL"/> instance.</param>
+        /// <param name="apiClient"> an instance of ApiClient (optional)</param>
+        /// <returns></returns>
+        public ContactSyncApi(IEnviromentVariablesBL environmentVariablesBL, ApiClient apiClient = null)
+            : this(apiClient)
+        {
+            _environmentVariablesBL = environmentVariablesBL;
+        }
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="ContactSyncApi"/> class.
+        /// </summary>
+        /// <param name="environmentVariablesBL">The <see cref="IEnviromentVariablesBL"/> instance.</param>
+        /// <param name="basePath">The ApiClient's base path.</param>
+        /// <returns></returns>
+        public ContactSyncApi(IEnviromentVariablesBL environmentVariablesBL, string basePath) : this(basePath)
+        {
+            _environmentVariablesBL = environmentVariablesBL;
+        }
+
+        #endregion Constructors
 
         /// <summary>
         /// Gets the base path of the API client.
@@ -381,7 +413,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
             return (List<CustomerOperationResponse>) ApiClient.Deserialize(response.Content, typeof(List<CustomerOperationResponse>), response.Headers);
         }
 
-        private static void TryOverwriteMultipleAgentEmail(List<SyncContact> contacts, string overwriteAgentEmail)
+        private void TryOverwriteMultipleAgentEmail(List<SyncContact> contacts, string overwriteAgentEmail)
         {
             foreach (var contact in contacts)
             {
@@ -389,12 +421,12 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
             }
         }
 
-        private static void TryOverwriteAgentEmail(SyncContact contact, string overwriteAgentEmail)
+        private void TryOverwriteAgentEmail(SyncContact contact, string overwriteAgentEmail)
         {
             contact.AgentEmail = OverwriteAgentEmail(contact.AgentEmail, overwriteAgentEmail);
         }
 
-        private static string OverwriteAgentEmail(string originalAgentEmail, string overwriteAgentEmail) =>
+        private string OverwriteAgentEmail(string originalAgentEmail, string overwriteAgentEmail) =>
             !string.IsNullOrWhiteSpace(OverwriteContactSyncAgentEmail) && OverwriteContactSyncAgentEmail.Contains("@")
                 ? OverwriteContactSyncAgentEmail
                 : !string.IsNullOrWhiteSpace(overwriteAgentEmail) && overwriteAgentEmail.Contains("@")
