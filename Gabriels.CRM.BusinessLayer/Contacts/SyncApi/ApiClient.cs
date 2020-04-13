@@ -1,13 +1,14 @@
-﻿using System;
+﻿using Newtonsoft.Json;
+using RestSharp;
+using RestSharp.Extensions;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Threading.Tasks;
 using System.Web;
-using Newtonsoft.Json;
-using RestSharp;
-using RestSharp.Extensions;
 
 namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
 {
@@ -62,6 +63,27 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
         public Dictionary<string, string> DefaultHeader => _defaultHeaderMap;
 
         /// <summary>
+        /// Makes the HTTP request (Async).
+        /// </summary>
+        /// <param name="path">URL path.</param>
+        /// <param name="method">HTTP method.</param>
+        /// <param name="queryParams">Query parameters.</param>
+        /// <param name="postBody">HTTP body (POST request).</param>
+        /// <param name="headerParams">Header parameters.</param>
+        /// <param name="formParams">Form parameters.</param>
+        /// <param name="fileParams">File parameters.</param>
+        /// <param name="authSettings">Authentication settings.</param>
+        /// <returns>Object</returns>
+        public async Task<Object> CallApiAsync(string path, Method method, Dictionary<string, string> queryParams,
+            string postBody, Dictionary<string, string> headerParams, Dictionary<string, string> formParams,
+            Dictionary<string, FileParameter> fileParams, string[] authSettings)
+        {
+            var request = RestRequestBuilder(path, method, queryParams, postBody, 
+                headerParams, formParams, fileParams, authSettings);
+            return await RestClient.ExecuteAsync(request);
+        }
+
+        /// <summary>
         /// Makes the HTTP request (Sync).
         /// </summary>
         /// <param name="path">URL path.</param>
@@ -74,8 +96,28 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
         /// <param name="authSettings">Authentication settings.</param>
         /// <returns>Object</returns>
         public Object CallApi(string path, Method method, Dictionary<string, string> queryParams,
-            string postBody,
-            Dictionary<string, string> headerParams, Dictionary<string, string> formParams,
+            string postBody, Dictionary<string, string> headerParams, Dictionary<string, string> formParams,
+            Dictionary<string, FileParameter> fileParams, string[] authSettings)
+        {
+            var request = RestRequestBuilder(path, method, queryParams, postBody,
+                headerParams, formParams, fileParams, authSettings);
+            return RestClient.Execute(request);
+        }
+
+        /// <summary>
+        /// Build the Rest Request (Sync).
+        /// </summary>
+        /// <param name="path">URL path.</param>
+        /// <param name="method">HTTP method.</param>
+        /// <param name="queryParams">Query parameters.</param>
+        /// <param name="postBody">HTTP body (POST request).</param>
+        /// <param name="headerParams">Header parameters.</param>
+        /// <param name="formParams">Form parameters.</param>
+        /// <param name="fileParams">File parameters.</param>
+        /// <param name="authSettings">Authentication settings.</param>
+        /// <returns>Object</returns>
+        private RestRequest RestRequestBuilder(string path, Method method, Dictionary<string, string> queryParams,
+            string postBody, Dictionary<string, string> headerParams, Dictionary<string, string> formParams,
             Dictionary<string, FileParameter> fileParams, string[] authSettings)
         {
             var request = new RestRequest(path, method);
@@ -105,8 +147,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
 
             if (postBody != null) // http body (model) parameter
                 request.AddParameter("application/json", postBody, ParameterType.RequestBody);
-
-            return RestClient.Execute(request);
+            return request;
         }
 
         /// <summary>

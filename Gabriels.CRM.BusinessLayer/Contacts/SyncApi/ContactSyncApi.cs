@@ -2,7 +2,7 @@
 using RestSharp;
 using System.Collections.Generic;
 using System.Linq;
-using Gabriels.CRM.BusinessLayer.EnviromentVariables;
+using System.Threading.Tasks;
 
 namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
 {
@@ -11,14 +11,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
     /// </summary>
     public class ContactSyncApi : IContactSyncApi
     {
-        private readonly IEnviromentVariablesBL _environmentVariablesBL;
-        //private const string OverwriteContactSyncAgentEmailEnvironmentVariable = "OverwriteContactSyncAgentEmail";
-        //private readonly string OverwriteContactSyncAgentEmail = _environmentVariablesBL
-        //    .GetEnvironmentVariableAsync(OverwriteContactSyncAgentEmailEnvironmentVariable);
-        private readonly string OverwriteContactSyncAgentEmail = "abigail";
-
-        #region Contructors
-
         /// <summary>
         /// Initializes a new instance of the <see cref="ContactSyncApi"/> class.
         /// </summary>
@@ -44,31 +36,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
         {
             this.ApiClient = new ApiClient(basePath);
         }
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ContactSyncApi"/> class.
-        /// </summary>
-        /// <param name="environmentVariablesBL">The <see cref="IEnviromentVariablesBL"/> instance.</param>
-        /// <param name="apiClient"> an instance of ApiClient (optional)</param>
-        /// <returns></returns>
-        public ContactSyncApi(IEnviromentVariablesBL environmentVariablesBL, ApiClient apiClient = null)
-            : this(apiClient)
-        {
-            _environmentVariablesBL = environmentVariablesBL;
-        }
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ContactSyncApi"/> class.
-        /// </summary>
-        /// <param name="environmentVariablesBL">The <see cref="IEnviromentVariablesBL"/> instance.</param>
-        /// <param name="basePath">The ApiClient's base path.</param>
-        /// <returns></returns>
-        public ContactSyncApi(IEnviromentVariablesBL environmentVariablesBL, string basePath) : this(basePath)
-        {
-            _environmentVariablesBL = environmentVariablesBL;
-        }
-
-        #endregion Constructors
 
         /// <summary>
         /// Gets the base path of the API client.
@@ -120,13 +87,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
         /// Create contact Create a new contact.
         /// </summary>
         /// <param name="body">Contact object that needs to be added.</param>
-        /// <param name="overwriteAgentEmail">Overwrite agent's email with this value.</param>
         /// <returns>ApiResponse</returns>            
-        public CustomerOperationResponse CreateContact(SyncContact body, string overwriteAgentEmail = "")
+        public async Task<CustomerOperationResponse> CreateContactAsync(SyncContact body)
         {
-            // check if we need an overwrite for the original agent email
-            TryOverwriteAgentEmail(body, overwriteAgentEmail);
-
             // verify the required parameter 'body' is set
             if (body == null)
             {
@@ -160,7 +123,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
             var authSettings = new[] {"ReSource"};
 
             // make the HTTP request
-            var response = (IRestResponse) ApiClient.CallApi(path, Method.POST, queryParams, postBody, headerParams, formParams, fileParams, authSettings);
+            var response = (IRestResponse) await ApiClient.CallApiAsync(path, Method.POST, queryParams, postBody, headerParams, formParams, fileParams, authSettings);
 
             if (((int) response.StatusCode) >= 400)
             {
@@ -178,13 +141,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
         /// Creates list of contacts with given list. 
         /// </summary>
         /// <param name="body">List of contacts object</param>
-        /// <param name="overwriteAgentEmail">Overwrite agent's email with this value.</param>
         /// <returns><list type="CustomerOperationResponse" /></returns>            
-        public List<CustomerOperationResponse> CreateContactsWithList(List<SyncContact> body, string overwriteAgentEmail = "")
+        public async Task<List<CustomerOperationResponse>> CreateContactsWithListAsync(List<SyncContact> body)
         {
-            // check if we need an overwrite for the original agent email
-            TryOverwriteMultipleAgentEmail(body, overwriteAgentEmail);
-
             // verify the required parameter 'body' is set
             if (body == null)
             {
@@ -218,7 +177,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
             var authSettings = new[] {"ReSource"};
 
             // make the HTTP request
-            var response = (IRestResponse) ApiClient.CallApi(path, Method.POST, queryParams, postBody, headerParams, formParams, fileParams, authSettings);
+            var response = (IRestResponse) await ApiClient.CallApiAsync(path, Method.POST, queryParams, postBody, headerParams, formParams, fileParams, authSettings);
 
             //TODO: see if this is true!
             // Do no throw error here because we can't process the good ones anymore.
@@ -239,13 +198,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
         /// </summary>
         /// <param name="syncedContactId">The Id of the contact that needs to be deleted.</param>
         /// <param name="agentEmail">The agent's email that owns the contact.</param>
-        /// <param name="overwriteAgentEmail">Overwrite agent's email with this value.</param>
         /// <returns>ApiResponse</returns>            
-        public void DeleteContact(int syncedContactId, string agentEmail, string overwriteAgentEmail = "")
+        public async Task DeleteContactAsync(int syncedContactId, string agentEmail)
         {
-            // check if we need an overwrite for the original agent email
-            agentEmail = OverwriteAgentEmail(agentEmail, overwriteAgentEmail);
-
             // verify the required parameter 'syncedContactId' is set
             if (syncedContactId <= 0)
             {
@@ -272,7 +227,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
             var authSettings = new[] {"ReSource"};
 
             // make the HTTP request
-            var response = (IRestResponse) ApiClient.CallApi(path, Method.DELETE, queryParams, postBody, headerParams, formParams, fileParams, authSettings);
+            var response = (IRestResponse) await ApiClient.CallApiAsync(path, Method.DELETE, queryParams, postBody, headerParams, formParams, fileParams, authSettings);
 
             if (((int) response.StatusCode) >= 400)
             {
@@ -291,18 +246,14 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
         /// </summary>
         /// <param name="syncedContactId">The Id of the contact that needs to be updated.</param> 
         /// <param name="body">Updated contact object</param>
-        /// <param name="overwriteAgentEmail">Overwrite agent's email with this value.</param>
         /// <returns>ApiResponseSuccess</returns>            
-        public CustomerOperationResponse UpdateContact(int syncedContactId, SyncContact body, string overwriteAgentEmail = "")
+        public async Task<CustomerOperationResponse> UpdateContactAsync(int syncedContactId, SyncContact body)
         {
-            // check if we need an overwrite for the original agent email
-            TryOverwriteAgentEmail(body, overwriteAgentEmail);
-
             // verify the required parameter 'syncedContactId' is set
             if (syncedContactId <= 0)
             {
                 //throw new ApiException(400, "Missing required parameter 'syncedContactId' when calling UpdateContact");
-                return CreateContact(body);
+                return await CreateContactAsync(body);
             }
 
             // verify the required parameter 'body' is set
@@ -339,7 +290,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
             var authSettings = new[] {"ReSource"};
 
             // make the HTTP request
-            var response = (IRestResponse) ApiClient.CallApi(path, Method.PUT, queryParams, postBody, headerParams, formParams, fileParams, authSettings);
+            var response = (IRestResponse) await ApiClient.CallApiAsync(path, Method.PUT, queryParams, postBody, headerParams, formParams, fileParams, authSettings);
 
             if (((int) response.StatusCode) >= 400)
             {
@@ -357,13 +308,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
         /// Update contacts Updates a list of contacts with given list.
         /// </summary>
         /// <param name="body">Updated list of contacts objects.</param>
-        /// <param name="overwriteAgentEmail">Overwrite agent's email with this value.</param>
         /// <returns>ApiResponseForList</returns>            
-        public List<CustomerOperationResponse> UpdateContactsWithList(List<SyncContact> body, string overwriteAgentEmail = "")
+        public async Task<List<CustomerOperationResponse>> UpdateContactsWithListAsync(List<SyncContact> body)
         {
-            // check if we need an overwrite for the original agent email
-            TryOverwriteMultipleAgentEmail(body, overwriteAgentEmail);
-
             // verify the required parameter 'body' is set
             if (body == null || body.Count < 1)
             {
@@ -397,7 +344,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
             var authSettings = new[] {"ReSource"};
 
             // make the HTTP request
-            var response = (IRestResponse) ApiClient.CallApi(path, Method.PUT, queryParams, postBody, headerParams, formParams, fileParams, authSettings);
+            var response = (IRestResponse) await ApiClient.CallApiAsync(path, Method.PUT, queryParams, postBody, headerParams, formParams, fileParams, authSettings);
 
             //TODO: see if this is true!
             // Do no throw error here because we can't process the good ones anymore.
@@ -412,25 +359,5 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
 
             return (List<CustomerOperationResponse>) ApiClient.Deserialize(response.Content, typeof(List<CustomerOperationResponse>), response.Headers);
         }
-
-        private void TryOverwriteMultipleAgentEmail(List<SyncContact> contacts, string overwriteAgentEmail)
-        {
-            foreach (var contact in contacts)
-            {
-                TryOverwriteAgentEmail(contact, overwriteAgentEmail);
-            }
-        }
-
-        private void TryOverwriteAgentEmail(SyncContact contact, string overwriteAgentEmail)
-        {
-            contact.AgentEmail = OverwriteAgentEmail(contact.AgentEmail, overwriteAgentEmail);
-        }
-
-        private string OverwriteAgentEmail(string originalAgentEmail, string overwriteAgentEmail) =>
-            !string.IsNullOrWhiteSpace(OverwriteContactSyncAgentEmail) && OverwriteContactSyncAgentEmail.Contains("@")
-                ? OverwriteContactSyncAgentEmail
-                : !string.IsNullOrWhiteSpace(overwriteAgentEmail) && overwriteAgentEmail.Contains("@")
-                    ? overwriteAgentEmail
-                    : originalAgentEmail;
     }
 }

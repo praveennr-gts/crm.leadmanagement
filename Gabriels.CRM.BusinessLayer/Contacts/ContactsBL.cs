@@ -214,9 +214,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 					syncContact.Notes = !string.IsNullOrWhiteSpace(syncContact.Notes)
 						? syncContact.Notes
 						: string.Join("<br />\r\n",
-							(await GetContactNotesAsync(syncContact.Id)).Item1?.Select(i => i.Note).ToList<string>() ??
+							(await GetContactNotesAsync(syncContact.Id)).Item1?.Select(i => i.Note).ToList() ??
 							new List<string>());
-					var response = _contactSyncApi.CreateContact(syncContact);
+					var response = await _contactSyncApi.CreateContactAsync(syncContact);
 					if (response.Successful == true && response.SyncedContactId.HasValue)
 					{
 						var syncedId = response.SyncedContactId.Value.ToString();
@@ -353,9 +353,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 					syncContact.Notes = !string.IsNullOrWhiteSpace(syncContact.Notes)
 						? syncContact.Notes
 						: string.Join("<br />\r\n",
-							(await GetContactNotesAsync(syncContact.Id)).Item1?.Select(i => i.Note).ToList<string>() ??
+							(await GetContactNotesAsync(syncContact.Id)).Item1?.Select(i => i.Note).ToList() ??
 							new List<string>());
-					var response = _contactSyncApi.UpdateContact(syncContact.SyncedContactId, syncContact);
+					var response = await _contactSyncApi.UpdateContactAsync(syncContact.SyncedContactId, syncContact);
 					if (response.Successful == true && response.SyncedContactId.HasValue)
 					{
 						var syncedId = response.SyncedContactId.Value.ToString();
@@ -479,7 +479,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 						int.TryParse(contact.ExternalSyncInfo.ReSource, out tempSyncId) &&
 						tempSyncId > 0)
 					{
-						_contactSyncApi.DeleteContact(tempSyncId,
+						await _contactSyncApi.DeleteContactAsync(tempSyncId,
 							(await _accountBL.GetAgentEmailByIdAgentAsync(contact.IdAgent)));
 					}
 				}
