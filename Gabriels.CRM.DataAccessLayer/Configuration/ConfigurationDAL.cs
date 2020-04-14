@@ -69,9 +69,9 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 			return Slapper.AutoMapper.MapDynamic<ContactSecondaryOwnerConfigurationInfo>(result);
 		}
 
-		public async Task<FollowUpLeadConfigurationInfo> GetFollowUpLeadConfigurationInfoByIdWebsiteAsync(int idWebsite)
+		public async Task<FollowUpLeadConfigurationInfo> GetFollowUpLeadConfigurationInfoByIdAppUserContextAsync(int idAppUserContext)
 		{
-			return await QueryFirstOrDefaultAsync<FollowUpLeadConfigurationInfo>("usp_Configuration_GetFollowUpLead", new { IdWebsite = idWebsite });
+			return await QueryFirstOrDefaultAsync<FollowUpLeadConfigurationInfo>("usp_Configuration_GetFollowUpLead", new { IdAppUserContext = idAppUserContext });
 		}
 
 		public async Task<IEnumerable<PropertyPurposeInfo>> GetPropertyPurposesAsync(int idWebsite)

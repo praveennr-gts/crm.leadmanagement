@@ -1,4 +1,4 @@
-﻿namespace Gabriels.CRM.BusinessLayer.Entities.Contacts
+﻿namespace Gabriels.CRM.Common.Constants
 {
 	public class SecondaryOwnerAssignmentType
 	{

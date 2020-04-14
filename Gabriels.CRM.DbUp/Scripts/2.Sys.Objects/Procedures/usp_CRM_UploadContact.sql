@@ -54,6 +54,7 @@ BEGIN
 		FROM AppUser WITH (NOLOCK)
 		WHERE IdRecord = @IdAgent
 			AND IdAccountGroup = @IdAccountGroup
+			AND Active = 'Y'
 
 		IF (@IdAgentAccount IS NULL)
 			SELECT @IdAgentAccount = IdAccount

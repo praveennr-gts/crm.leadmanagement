@@ -121,6 +121,79 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 																				   .Value(accountHierarchy))));
 		}
 
+		public QueryContainer GetSecondaryOwnerFilter(int idAppUser)
+		{
+			return new QueryContainerDescriptor<ContactESInfo>().Nested(
+							nested => nested.Path(path => path.SecondaryOwners)
+											.Query(query => query.Term(term => term.Field(field => field.SecondaryOwners.First().IdAppUser)
+																				   .Value(idAppUser))));
+		}
+
+		public QueryContainer GetNoConsultantsInSecondaryOwnerFilter(string assignmentType = null)
+		{
+			// return !new QueryContainerDescriptor<ContactESInfo>().Exists(exists => exists.Field(field => field.SecondaryOwners.First().IdAgent));
+
+			if (assignmentType == null)
+			{
+				// exclude all consultants
+
+				return new QueryContainerDescriptor<ContactESInfo>()
+					.Nested(nested => nested
+								.Path(path => path.SecondaryOwners)
+										.Query(query => query
+											.Bool(b => b.MustNot(query2 => query2
+												.Exists(exists => exists.Field(field => field.SecondaryOwners.First().IdAgent))))))
+					|| new QueryContainerDescriptor<ContactESInfo>()
+						.Nested(nested => nested
+								.Path(path => path.SecondaryOwners)
+										.Query(query => query
+											.Bool(b => b.MustNot(query2 => query2
+												.Term(term => term.Field(field => field.SecondaryOwners.First().IdAgent)
+													.Value(""))))));
+			}
+
+			return new QueryContainerDescriptor<ContactESInfo>()
+					.Nested(nested => nested
+								.Path(path => path.SecondaryOwners)
+										.Query(query => query
+											.Bool(b => b.MustNot(query2 => query2
+												.Exists(exists => exists.Field(field => field.SecondaryOwners.First().IdAgent))))))
+					|| (
+						new QueryContainerDescriptor<ContactESInfo>()
+							.Nested(nested => nested
+								.Path(path => path.SecondaryOwners)
+										.Query(query => query
+											.Bool(b => b.Must(query2 => query2
+												.Exists(exists => exists.Field(field => field.SecondaryOwners.First().IdAgent))))))
+						&& 
+						new QueryContainerDescriptor<ContactESInfo>()
+							.Nested(nested => nested
+								.Path(path => path.SecondaryOwners)
+										.Query(query => query
+											.Bool(b => b.MustNot(query2 => query2
+												.Term(term => term.Field(field => field.SecondaryOwners.First().AssignmentType)
+													.Value(assignmentType))))))
+						);
+
+		}
+
+		public QueryContainer GetExcludeAssignmentTypeFromSecondaryOwnerFilter(string assignmentType)
+		{
+
+			return new QueryContainerDescriptor<ContactESInfo>()
+				.Nested(nested => nested
+							.Path(path => path.SecondaryOwners)
+									.Query(query => query
+										.Bool(b => b.MustNot(query2 => query2
+											.Exists(exists => exists.Field(field => field.SecondaryOwners.First().AssignmentType))))))
+				|| new QueryContainerDescriptor<ContactESInfo>()
+					.Nested(nested => nested
+							.Path(path => path.SecondaryOwners)
+									.Query(query => query
+										.Bool(b => b.MustNot(query2 => query2
+											.Term(term => term.Field(field => field.SecondaryOwners.First().AssignmentType)
+												.Value(assignmentType))))));
+		}
 
 		public QueryContainer GetIdContactsFilter(IEnumerable<int> idContacts)
 		{

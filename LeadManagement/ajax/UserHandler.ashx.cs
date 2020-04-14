@@ -37,6 +37,8 @@ namespace LeadManagement.ajax
 		private const string GetAgentsByTeam = "GetAgentsByTeam";
 		private const string GetAgentsByAccountData = "GetAgentsByAccountData";
 		private const string GetAgentsBySearchTerm = "GetAgentsBySearchTerm";
+		private const string GetAgentsByIdRegion = "GetAgentsByIdRegion";
+		private const string GetAgentsByIdRole = "GetAgentsByIdRole";
 		private const string GetAgentsWithOrWithoutUserAccountsByAccountData = "GetAgentsWithOrWithoutUserAccountsByAccountData";
 		private const string GetBrokerAgentsWithOrWithoutUserAccountsByAccountData = "GetBrokerAgentsWithOrWithoutUserAccountsByAccountData";
 
@@ -57,6 +59,7 @@ namespace LeadManagement.ajax
 		private const string GetTempAuthenticationToken = "GetTempAuthenticationToken";
 		private const string UpdateAppUser = "UpdateAppUser";
 		private const string ViewAllUsers = "ViewAllUsers";
+		private const string GetUserRoles = "GetUserRoles";
 		private const string GetOffices = "GetOffices";
 		private const string GetAgentContactInfo = "GetAgentContactInfo";
 		private const string GetAgentsDetailsByIds = "GetAgentsDetailsByIds";
@@ -183,6 +186,48 @@ namespace LeadManagement.ajax
 							agents = agents.Select(agent => new
 							{
 								Key = agent.IdAgent, Value = agent.AgentName
+							}).ToArray(),
+						}
+					};
+				}
+
+				case GetAgentsByIdRegion:
+				{
+					var agents = await AccountBL.GetAgentsByIdRegionAsync(ActionParameters.GetInt("idRegion"),
+						ActionParameters.GetString("searchTerm"),
+						ActionParameters.GetIntOrNull("count") ?? 50);
+
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new
+						{
+							agents = agents.Select(agent => new
+							{
+								Key = agent.IdAgent,
+								Value = agent.AgentName,
+								agent.IdAppUser
+							}).ToArray(),
+						}
+					};
+				}
+
+				case GetAgentsByIdRole:
+				{
+					var agents = await AccountBL.GetAgentsByIdRoleAsync(ActionParameters.GetInt("idRole"),
+						ActionParameters.GetString("searchTerm"),
+						ActionParameters.GetIntOrNull("count") ?? 50);
+
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new
+						{
+							agents = agents.Select(agent => new
+							{
+								Key = agent.IdAgent,
+								Value = agent.AgentName,
+								agent.IdAppUser
 							}).ToArray(),
 						}
 					};
@@ -481,6 +526,17 @@ namespace LeadManagement.ajax
 					};
 				}
 
+				case GetUserRoles:
+				{
+					var roles = await AccountBL.GetUserRolesAsync();
+
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = roles
+					};
+				}
+
 				#endregion
 
 				#region Offices
@@ -650,15 +706,19 @@ namespace LeadManagement.ajax
 
 				case GetContextData:
 				{
-					var contextData = new
+					var contextAccounts = currentUser.CurrentContext.ContextAccounts.FirstOrDefault();
+					var idAccountGroup = contextAccounts?.IdAccountGroup ?? 0;
+					var idAccount = contextAccounts?.IdAccount ?? 0;
+
+						var contextData = new
 					{
 						currentUser.CurrentContext,
 						Contexts = currentUser.Contexts.Select(context => new
 						{
 							context.IdAppUserContext,
 							context.IdAppUser,
-							context.IdAccountGroup,
-							context.IdAccount,
+							idAccountGroup,
+							idAccount,
 							context.IdAgent,
 							context.Name,
 							context.Permissions,

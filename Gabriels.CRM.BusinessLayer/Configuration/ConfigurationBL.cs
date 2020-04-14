@@ -199,9 +199,9 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 
 		public async Task<FollowUpLeadConfiguration> GetFollowUpLeadConfigurationInfoAsync()
 		{
-			var idWebsite = _applicationUserProvider.GetApplicationUser().Website.IdWebsite;
+			var idAppUserContext = _applicationUserProvider.GetApplicationUser().CurrentContext.IdAppUserContext;
 
-			var result = await _configurationDAL.GetFollowUpLeadConfigurationInfoByIdWebsiteAsync(idWebsite);
+			var result = await _configurationDAL.GetFollowUpLeadConfigurationInfoByIdAppUserContextAsync(idAppUserContext);
 
 			return Mapper.Map<FollowUpLeadConfiguration>(result);
 		}

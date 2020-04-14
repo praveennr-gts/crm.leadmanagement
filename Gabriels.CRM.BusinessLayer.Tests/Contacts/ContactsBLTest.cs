@@ -1070,6 +1070,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var appUserProvider = new Mock<IApplicationUserProvider>();
 			var appUser = new Mock<ApplicationUser>();
 			var context = new Mock<Context>();
+			var contextAccount = new Mock<ContextAccount>();
 			var configurationBL = new Mock<IConfigurationBL>();
 			var listingSearchFiltersBL = new Mock<IListingSearchFilters>();
 			var listingsDAL = new Mock<IListingsDAL>();
@@ -1081,7 +1082,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(() => appUser.Object);
 			appUser.SetupGet(user => user.CurrentContext).Returns(() => context.Object);
 			appUser.SetupGet(user => user.Contexts).Returns(() => new List<Context> { context.Object });
-			context.SetupGet(ctx => ctx.IdAccountGroup).Returns(() => 1);
+			context.SetupGet(ctx => ctx.ContextAccounts).Returns(() => new List<ContextAccount> { contextAccount.Object });
+			contextAccount.SetupGet(ctxAcc => ctxAcc.IdAccountGroup).Returns(() => 1);
 
 			contactsDAL.Setup(dal => dal.GetMatchingResidentialBuyersResultsByIdListingAsync(It.IsAny<string>(), It.IsAny<int>()))
 				.Returns(Task.FromResult<IEnumerable<ContactInfo>>(new List<ContactInfo>()));
@@ -1260,16 +1262,12 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var timeZoneBL = new Mock<ITimeZoneBL>();
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 			var configurationBL = new Mock<IConfigurationBL>();
-			var listingSearchFiltersBL = new Mock<IListingSearchFilters>();
-			var listingsDAL = new Mock<IListingsDAL>();
-			var elasticSearchConfigurationProvider = new Mock<IElasticSearchConfigurationProvider>();
-			var dxServiceProxyBL = new Mock<IDXServiceProxyBL>();
-			var contactESInfoByContactInfoGetter = new Mock<IContactESInfoByContactInfoGetter>();
-			var contactValidatorBL = new Mock<IContactValidatorBL>();
+			var agentFollowUpContactsGetter = new Mock<IAgentFollowUpContactsGetter>();
+			var clearingCenterManagerFollowUpContactsGetter = new Mock<IClearingCenterManagerFollowUpContactsGetter>();
+			var clearingCenterConsultantFollowUpContactsGetter = new Mock<IClearingCenterConsultantFollowUpContactsGetter>();
+			var cityRealtyManagerFollowUpContactsGetter = new Mock<ICityRealtyManagerFollowUpContactsGetter>();
+			var cityRealtyConsultantFollowUpContactsGetter = new Mock<ICityRealtyConsultantFollowUpContactsGetter>();
 			var authorizationManager = new Mock<IAuthorizationManager>();
-			var contactSyncApi = new Mock<IContactSyncApi>();
-			var accountBL = new Mock<IAccountBL>();
-			var accountDAL = new Mock<IAccountDAL>();
 
 			contactsDAL.Setup(dal => dal.SearchFollowUpContactsAsync(It.IsAny<string>(), It.IsAny<string>(),
 				It.IsAny<DateTime?>(), It.IsAny<DateTime>(), It.IsAny<int>(), It.IsAny<int?>(), It.IsAny<string>(),
@@ -1284,12 +1282,16 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			timeZoneBL.Setup(bl => bl.ConvertToServerTimeZone(It.IsAny<DateTime?>(), It.IsAny<int>()))
 				.Returns(DateTime.Now);
 
-			elasticSearchConfigurationProvider.Setup(provider => provider.Enabled).Returns(true);
+			agentFollowUpContactsGetter.Setup(provider => provider.GetAsync(It.IsAny<string>(), It.IsAny<string>(),
+				It.IsAny<DateTime?>(), It.IsAny<DateTime>(), It.IsAny<int>(), It.IsAny<int?>(), It.IsAny<string>(),
+				It.IsAny<bool>(), It.IsAny<string>())).Returns(
+				Task.FromResult(new Tuple<IEnumerable<ContactESInfo>, int>(new List<ContactESInfo>(), 0)));
 
 			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object,
-				configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object, dxServiceProxyBL.Object,
-				elasticSearchConfigurationProvider.Object, contactESInfoByContactInfoGetter.Object,
-				contactValidatorBL.Object, authorizationManager.Object, contactSyncApi.Object, accountBL.Object);
+				authorizationManager.Object, configurationBL.Object, agentFollowUpContactsGetter.Object,
+				clearingCenterManagerFollowUpContactsGetter.Object,
+				clearingCenterConsultantFollowUpContactsGetter.Object, cityRealtyManagerFollowUpContactsGetter.Object,
+				cityRealtyConsultantFollowUpContactsGetter.Object);
 
 			//Act
 			var result = await contactsBL.SearchFollowUpContactsAsync("test", It.IsAny<bool>(), It.IsAny<int>(),

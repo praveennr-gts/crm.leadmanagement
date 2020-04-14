@@ -132,10 +132,11 @@ namespace Gabriels.CRM.LeadManagement
 		{
 			get
 			{
-				string addr = !string.IsNullOrEmpty(AddrDisplay) 
-					? AddrDisplay 
-					: string.Format("{0} {1}", Address, (_EneListing.ContainsKey("UnitAptId") ? ", apt." + Convert.ToString(_EneListing["UnitAptId"]) : ""));
-				List<string> parts = new List<string> { addr, AddrCity, AddrStateAbbr, AddrZip };
+				var address =
+					$"{(!string.IsNullOrEmpty(Address) ? Address : AddrDisplay)}" +
+					$"{(_EneListing.ContainsKey("UnitAptId") ? ", " + Convert.ToString(_EneListing["UnitAptId"]) : "")}";
+
+				List<string> parts = new List<string> { address, AddrCity, AddrStateAbbr, AddrZip };
 				return String.Join(", ", parts.Where(Part => !string.IsNullOrWhiteSpace(Part)).Distinct().ToArray());
 
 			}
