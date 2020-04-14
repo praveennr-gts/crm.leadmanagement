@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using Autofac.Extras.DynamicProxy;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.Common.Interceptors.Setup;
 
@@ -53,6 +54,10 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 		Task<IEnumerable<Agent>> GetAgentsBySearchTermAsync(string searchTerm, int count, bool includeAgentsWithoutUserAccounts);
 
+		Task<IEnumerable<Agent>> GetAgentsByIdRegionAsync(int idRegion, string searchTerm, int count);
+
+		Task<IEnumerable<Agent>> GetAgentsByIdRoleAsync(int idRole, string searchTerm, int count);
+
 		Task<IEnumerable<Agent>> GetAgentsDetailsByIdsAsync(IEnumerable<StringValue> idAgents);
 
 		Task<string> GetAgentEmailByIdAgentAsync(string idAgent);
@@ -69,12 +74,14 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 		Task<IEnumerable<Region>> GetRegionsAsync();
 
+		Task<IEnumerable<Role>> GetUserRolesAsync();
+		
 		Task<Tuple<IEnumerable<User>, int>> GetUsersAsync(int? recordsFrom,
 															int? recordsTo,
 															string searchTerm,
 															int? idRole,
 															int? idUserStatus,
 															string orderBy,
-															bool? orderAscending);
+															bool? orderAscending);	
 	}
 }

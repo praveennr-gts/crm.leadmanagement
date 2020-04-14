@@ -15,6 +15,7 @@ using Gabriels.CRM.Common.ContextDataProvider;
 using Gabriels.CRM.Common.Serialization;
 using Gabriels.CRM.BusinessLayer.Entities.Configuration;
 using System.Linq;
+using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 
 namespace Gabriels.CRM.BusinessLayer.Tests.Configuration
 {
@@ -397,8 +398,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Configuration
 
 			var configurationBL = new ConfigurationBL(applicationUserProvider.Object, configurationDAL.Object);
 
-			configurationDAL.Setup(dal => dal.GetFollowUpLeadConfigurationInfoByIdWebsiteAsync(It.IsAny<int>())).Returns(Task.FromResult<FollowUpLeadConfigurationInfo>(new FollowUpLeadConfigurationInfo()));
-			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
+			configurationDAL.Setup(dal => dal.GetFollowUpLeadConfigurationInfoByIdAppUserContextAsync(It.IsAny<int>())).Returns(Task.FromResult<FollowUpLeadConfigurationInfo>(new FollowUpLeadConfigurationInfo()));
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { CurrentContext = new Context { IdAppUserContext = 1 } });
 
 			//Act
 			var result = configurationBL.GetFollowUpLeadConfigurationInfoAsync();
