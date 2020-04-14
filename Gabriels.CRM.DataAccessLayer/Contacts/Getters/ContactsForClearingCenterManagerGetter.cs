@@ -58,16 +58,18 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 								   _contactSearchFilterProvider.GetContactsTypesFilter(excludedContactTypeKeys, true) &&
 								   _contactSearchFilterProvider.GetContactStatusesFilter(contactStatusesKeys) &&
 								   _contactSearchFilterProvider.GetLeadTypesFilter(leadTypeKeys) &&
-								   _contactSearchFilterProvider.GetConsultantsFilter(idAppUserConsultants, true) &&
-									_contactSearchFilterProvider.GetSyncWithResourceFilter(syncWithResource);
+								   _contactSearchFilterProvider.GetConsultantsFilter(idAppUserConsultants, true);
 
 				var agentFilter = _contactSearchFilterProvider.GetAgentFilter(idAgent, allowAccessAgentContacts, allowAccessBrokerContacts, sharedTags);
 
 				var accountFilter = _contactSearchFilterProvider.GetAccountHierarchyFilter(accountHierarchy);
 				
 				var secondaryOwnerFilter = _contactSearchFilterProvider.GetSecondaryOwnerFilter(accountHierarchy);
-				
-				var queryContainer = managerFilter && miscFilter && agentFilter && (accountFilter || secondaryOwnerFilter);
+
+				var syncWithResourceFilter = _contactSearchFilterProvider.GetSyncWithResourceFilter(syncWithResource);
+
+				var queryContainer = syncWithResourceFilter && managerFilter && miscFilter && agentFilter &&
+									(accountFilter || secondaryOwnerFilter);
 
 				var sortDescriptor = _contactSortDescriptorProvider.GetSortDescriptor(orderBy, orderAscending);
 
