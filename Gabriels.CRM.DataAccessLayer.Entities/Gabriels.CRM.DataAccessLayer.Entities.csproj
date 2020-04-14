@@ -201,7 +201,7 @@
     <Compile Include="Contacts\ContactRelationshipTypeInfo.cs" />
     <Compile Include="Contacts\ContactTypeInfo.cs" />
     <Compile Include="Listings\MarketPulseDataInfo.cs" />
-    <Compile Include="Listings\SavedListingInfo.cs" />
+    <Compile Include="Listings\ListingInfo.cs" />
     <Compile Include="Listings\AccountSummaryInfo.cs" />
     <Compile Include="Listings\SavedSearchInfo.cs" />
     <Compile Include="PrintProviders\XpressDocs\XpressDocsPrintProviderInfo.cs" />
