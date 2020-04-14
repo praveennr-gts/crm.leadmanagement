@@ -967,7 +967,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			var fields = new string[] { "addresses.street", "addresses.city", "addresses.stateAbbreviation", "addresses.zip", "price", "features.bedrooms", "features.baths", "account", "meta.idWeb", "meta.type", "agents.id" };
 
-			var listingESInfoList = await _listingsDAL.GetFilteredListingsAsync(user.WebsiteAccountHierarchy, user.Website.ClientIdWebsite, user.ListingsQueryAccountFilterType, filt, fields, ElasticSearchType.Listings, recordsFrom, recordsTo - recordsFrom, "IdAgents", false);
+			var listingESInfoList = await _listingsDAL.GetFilteredListingsAsync(new [] { user.WebsiteAccountHierarchy }, user.Website.ClientIdWebsite, user.ListingsQueryAccountFilterType, filt, fields, ElasticSearchType.Listings, recordsFrom, recordsTo - recordsFrom, "IdAgents", false);
 
 			return new Tuple<IEnumerable<ListingES>, int>(Mapper.Map<IEnumerable<ListingES>>(listingESInfoList.Item1), listingESInfoList.Item2);
 		}

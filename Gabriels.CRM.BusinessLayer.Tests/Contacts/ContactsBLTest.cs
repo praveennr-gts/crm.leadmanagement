@@ -53,7 +53,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 				.Returns(Task.FromResult(new ContactInfo()));
 			listingsDAL.Setup(
 				dal =>
-					dal.GetFilteredListingsAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<ListingsQueryType>(), It.IsAny<Dictionary<string, object>>(), It.IsAny<string[]>(), It.IsAny<ElasticSearchType>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool>()))
+					dal.GetFilteredListingsAsync(It.IsAny<IEnumerable<string>>(), It.IsAny<int>(), It.IsAny<ListingsQueryType>(), It.IsAny<Dictionary<string, object>>(), It.IsAny<string[]>(), It.IsAny<ElasticSearchType>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool>()))
 				.Returns(
 					Task.FromResult(new Tuple<IEnumerable<ListingESInfo>, int>(new List<ListingESInfo>(), It.IsAny<int>())));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
@@ -86,7 +86,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 				.Returns(Task.FromResult(new ContactInfo()));
 			listingsDAL.Setup(
 				dal =>
-					dal.GetFilteredListingsAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<ListingsQueryType>(), It.IsAny<Dictionary<string, object>>(), It.IsAny<string[]>(), It.IsAny<ElasticSearchType>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool>()))
+					dal.GetFilteredListingsAsync(It.IsAny<IEnumerable<string>>(), It.IsAny<int>(), It.IsAny<ListingsQueryType>(), It.IsAny<Dictionary<string, object>>(), It.IsAny<string[]>(), It.IsAny<ElasticSearchType>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool>()))
 				.Returns(
 					Task.FromResult(new Tuple<IEnumerable<ListingESInfo>, int>(new List<ListingESInfo>(), It.IsAny<int>())));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
@@ -770,7 +770,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 
 			listingsDAL.Setup(
 				dal =>
-					dal.GetFilteredListingsAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<ListingsQueryType>(), It.IsAny<Dictionary<string, object>>(), It.IsAny<string[]>(), It.IsAny<ElasticSearchType>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool>()))
+					dal.GetFilteredListingsAsync(It.IsAny<IEnumerable<string>>(), It.IsAny<int>(), It.IsAny<ListingsQueryType>(), It.IsAny<Dictionary<string, object>>(), It.IsAny<string[]>(), It.IsAny<ElasticSearchType>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool>()))
 				.Returns(
 					Task.FromResult(new Tuple<IEnumerable<ListingESInfo>, int>(new List<ListingESInfo>(), It.IsAny<int>())));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
@@ -808,7 +808,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var dxServiceProxyBL = new Mock<IDXServiceProxyBL>();
 			listingsDAL.Setup(
 				dal =>
-					dal.GetFilteredListingsAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<ListingsQueryType>(), It.IsAny<Dictionary<string, object>>(), null, ElasticSearchType.Listings, It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool>()))
+					dal.GetFilteredListingsAsync(It.IsAny<IEnumerable<string>>(), It.IsAny<int>(), It.IsAny<ListingsQueryType>(), It.IsAny<Dictionary<string, object>>(), null, ElasticSearchType.Listings, It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool>()))
 				.Returns(
 					Task.FromResult(new Tuple<IEnumerable<ListingESInfo>, int>(new List<ListingESInfo>(), It.IsAny<int>())));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
@@ -837,7 +837,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var dxServiceProxyBL = new Mock<IDXServiceProxyBL>();
 			listingsDAL.Setup(
 				dal =>
-					dal.GetFilteredListingsAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<ListingsQueryType>(), It.IsAny<Dictionary<string, object>>(), null, ElasticSearchType.Listings, It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool>()))
+					dal.GetFilteredListingsAsync(It.IsAny<IEnumerable<string>>(), It.IsAny<int>(), It.IsAny<ListingsQueryType>(), It.IsAny<Dictionary<string, object>>(), null, ElasticSearchType.Listings, It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool>()))
 				.Returns(
 					Task.FromResult(new Tuple<IEnumerable<ListingESInfo>, int>(new List<ListingESInfo>(), It.IsAny<int>())));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
@@ -868,7 +868,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 
 			listingsDAL.Setup(
 				dal =>
-					dal.GetFilteredListingsAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<ListingsQueryType>(), It.IsAny<Dictionary<string, object>>(), null, ElasticSearchType.Listings, It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool>()))
+					dal.GetFilteredListingsAsync(It.IsAny<IEnumerable<string>>(), It.IsAny<int>(), It.IsAny<ListingsQueryType>(), It.IsAny<Dictionary<string, object>>(), null, ElasticSearchType.Listings, It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool>()))
 				.Returns(
 					Task.FromResult(new Tuple<IEnumerable<ListingESInfo>, int>(new List<ListingESInfo>(), It.IsAny<int>())));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
@@ -957,7 +957,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 
 			listingsDAL.Setup(
 				dal =>
-					dal.GetFilteredListingsAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<ListingsQueryType>(), It.IsAny<Dictionary<string, object>>(), null, ElasticSearchType.Listings, It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool>()))
+					dal.GetFilteredListingsAsync(It.IsAny<IEnumerable<string>>(), It.IsAny<int>(), It.IsAny<ListingsQueryType>(), It.IsAny<Dictionary<string, object>>(), null, ElasticSearchType.Listings, It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool>()))
 				.Returns(
 					Task.FromResult(new Tuple<IEnumerable<ListingESInfo>, int>(new List<ListingESInfo>(), It.IsAny<int>())));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
@@ -1013,7 +1013,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 
 			listingsDAL.Setup(
 				dal =>
-					dal.GetFilteredListingsAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<ListingsQueryType>(), It.IsAny<Dictionary<string, object>>(), null, ElasticSearchType.Listings, It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool>()))
+					dal.GetFilteredListingsAsync(It.IsAny<IEnumerable<string>>(), It.IsAny<int>(), It.IsAny<ListingsQueryType>(), It.IsAny<Dictionary<string, object>>(), null, ElasticSearchType.Listings, It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool>()))
 				.Returns(
 					Task.FromResult(new Tuple<IEnumerable<ListingESInfo>, int>(new List<ListingESInfo>(), It.IsAny<int>())));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())

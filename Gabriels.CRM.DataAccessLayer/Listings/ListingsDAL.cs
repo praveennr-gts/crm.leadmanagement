@@ -211,7 +211,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 				return null;
 			}
 
-			var queryContainer = SetAccountHierarchyIdClientFilter(accountHierarchy, idClient, listingsQueryType) &&
+			var queryContainer = SetAccountHierarchyIdClientFilter(new [] { accountHierarchy }, idClient, listingsQueryType) &&
 								_listingSearchFilterProvider.GetIdMLSFilter(idMLS);
 
 			var listings = await GetListingsAsync(queryContainer, null, elasticSearchType);
@@ -220,7 +220,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 		}
 
 		public async Task<Tuple<IEnumerable<ListingESInfo>, int>> GetFilteredListingsAsync(
-			string accountHierarchy,
+			IEnumerable<string> accountHierarchyList,
 			int idClient,
 			ListingsQueryType listingsQueryType,
 			Dictionary<string, object> filters,
@@ -231,12 +231,12 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 			string orderBy = null,
 			bool orderAscending = false)
 		{
-			if (!Enum.IsDefined(typeof(ElasticSearchType), elasticSearchType) || string.IsNullOrEmpty(accountHierarchy))
+			if (!Enum.IsDefined(typeof(ElasticSearchType), elasticSearchType) || !accountHierarchyList.Any())
 			{
 				return null;
 			}
 
-			var queryContainer = SetAccountHierarchyIdClientFilter(accountHierarchy, idClient, listingsQueryType);
+			var queryContainer = SetAccountHierarchyIdClientFilter(accountHierarchyList, idClient, listingsQueryType);
 
 			bool onlyCompanyListings;
 			if (filters.ContainsKey("onlycompanylistings") &&
@@ -681,7 +681,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 			}
 		}
 
-		private QueryContainer SetAccountHierarchyIdClientFilter(string accountHierarchy, int idClient,
+		private QueryContainer SetAccountHierarchyIdClientFilter(IEnumerable<string> accountHierarchyList, int idClient,
 			ListingsQueryType listingsQueryType)
 		{
 			var queryContainer = new QueryContainer();
@@ -689,7 +689,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 			if (listingsQueryType == ListingsQueryType.UseAccountHierarchy ||
 				listingsQueryType == ListingsQueryType.UseAccountHierarchyAndIdClient)
 				queryContainer = queryContainer &&
-								_listingSearchFilterProvider.GetAccountsHierarchyFilter(new[] {accountHierarchy});
+								_listingSearchFilterProvider.GetAccountsHierarchyFilter(accountHierarchyList.ToArray());
 
 			if (listingsQueryType == ListingsQueryType.UseAccountHierarchyAndIdClient ||
 				listingsQueryType == ListingsQueryType.UseIdClient)

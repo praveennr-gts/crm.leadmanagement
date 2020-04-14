@@ -61,16 +61,16 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Listings
 								ElasticSearchType elasticSearchType);
 
 		Task<Tuple<IEnumerable<ListingESInfo>, int>> GetFilteredListingsAsync(
-														string accountHierarchy,
-														int idClient,
-														ListingsQueryType listingsQueryType,
-														Dictionary<string, object> filters,
-														string[] fields,
-														ElasticSearchType elasticSearchType,
-														int recordsFrom = 0,
-														int size = 500,
-														string orderBy = null,
-														bool orderAscending = false);
+			IEnumerable<string> accountHierarchyList,
+			int idClient,
+			ListingsQueryType listingsQueryType,
+			Dictionary<string, object> filters,
+			string[] fields,
+			ElasticSearchType elasticSearchType,
+			int recordsFrom = 0,
+			int size = 500,
+			string orderBy = null,
+			bool orderAscending = false);
 
 		Task<Tuple<IEnumerable<ListingESInfo>, int>> GetRecordsByIdsAsync(string accountHierarchy, string[] ids, string[] fields, ElasticSearchType elasticSearchType);
 

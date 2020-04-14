@@ -136,7 +136,11 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 			var listingIds = Mapper.Map<IEnumerable<CrossMarketingListing>>(await _listingsDAL.GetCrossMarketingListingsAsync(user.CurrentContext.IdAppUserContext)).Select(l => l.IdListing);
 
-			var listingESInfoList = await _listingsDAL.GetFilteredListingsAsync(user.AccountHierarchy, user.Website.ClientIdWebsite, user.ListingsQueryAccountFilterType, new Dictionary<string, object> { { "idlistings", string.Join(",", listingIds) } }, null, ElasticSearchType.Listings, 0, 100);
+			var listingESInfoList = await _listingsDAL.GetFilteredListingsAsync(
+				user.CurrentContext.ContextAccounts.Select(c => c.AccountHierarchy), user.Website.ClientIdWebsite,
+				user.ListingsQueryAccountFilterType,
+				new Dictionary<string, object> {{"idlistings", string.Join(",", listingIds)}}, null,
+				ElasticSearchType.Listings, 0, 100);
 
 			return new Tuple<IEnumerable<ListingES>, int>(Mapper.Map<IEnumerable<ListingES>>(listingESInfoList.Item1), listingESInfoList.Item2);
 		}
@@ -314,8 +318,8 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 		{
 			var currentUser = _applicationUserProvider.GetApplicationUser();
 
-			var accountHierarchy = currentUser.WebsiteAccountHierarchy;
-			
+			var accountHierarchyList = new List<string> { currentUser.WebsiteAccountHierarchy };
+
 			var listingsQueryAccountFilterType = currentUser.ListingsQueryAccountFilterType;
 
 			var showCompanyListingsOnly = filterType == ListingFilterType.CompanyListings;
@@ -326,17 +330,14 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 			if (filterType == ListingFilterType.AgentListings || filterType == ListingFilterType.AgentSoldListings)
 			{
+				accountHierarchyList = currentUser.CurrentContext.ContextAccounts.Select(c => c.AccountHierarchy).ToList();
+				showCompanyListingsOnly = !currentUser.IsAgent;
 				listingsQueryAccountFilterType = currentUser.PrivateListingsQueryAccountFilterType;
 				if (currentUser.IsAgent && string.IsNullOrEmpty(idAgents))
 				{
 						idAgents = filters.ContainsKey("idagentsfromteam") && filters["idagentsfromteam"] != null
 							? filters["idagentsfromteam"].ToString()
 							: currentUser.IdAgent;
-				}
-				else
-				{
-					accountHierarchy = currentUser.AccountHierarchy;
-					showCompanyListingsOnly = true;
 				}
 			}
 
@@ -378,7 +379,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 					maxRecords = count;
 			}
 
-			var listingESInfoList = await _listingsDAL.GetFilteredListingsAsync(accountHierarchy, currentUser.Website.ClientIdWebsite, listingsQueryAccountFilterType,  filters, null, elasticSearchType, 0, maxRecords);
+			var listingESInfoList = await _listingsDAL.GetFilteredListingsAsync(accountHierarchyList, currentUser.Website.ClientIdWebsite, listingsQueryAccountFilterType,  filters, null, elasticSearchType, 0, maxRecords);
 
 			var listingESList = new List<ListingES>();
 			if (listingESInfoList != null && listingESInfoList.Item2 > 0)
