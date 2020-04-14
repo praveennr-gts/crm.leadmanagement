@@ -1,4 +1,3 @@
-
 SET ANSI_NULLS ON
 GO
 
@@ -9,188 +8,203 @@ IF OBJECT_ID('usp_ProcessFollowUpNotification') IS NOT NULL
 	DROP PROCEDURE usp_ProcessFollowUpNotification
 GO
 
-CREATE PROCEDURE usp_ProcessFollowUpNotification @IdWebsite int,
-@IdAgent varchar(30),
-@FollowUpLeadTVP [FollowUpLeadTVP] READONLY,
-@Type varchar(30)
-
+CREATE PROCEDURE [dbo].[usp_ProcessFollowUpNotification] @IdWebsite INT
+	,@IdAppUser INT
+	,@FollowUpLeadTVP [FollowUpLeadTVP] READONLY
+	,@Type VARCHAR(30)
 AS
 BEGIN
+	DECLARE @IdAccountPrimary INT
+		,@IdAccountGroup INT
+		,@IdAgent VARCHAR(30)
+		,@AgentName VARCHAR(200)
+		,@AgentEmail VARCHAR(200)
+		,@LeadCount INT
+		,@DailyEventVerbiage VARCHAR(500) = 'Your Follow Up List Is Ready'
+		,@WeeklyEventVerbiage VARCHAR(500) = 'Don''t Miss The Opportunity To Follow Up'
+		,@MonthlyEventVerbiage VARCHAR(500) = 'Attention: Follow Ups Needing Your Attention'
+		,@EmailSubject VARCHAR(500)
+		,@EmailBody VARCHAR(max)
+		,@IdSMTPConfig INT = 0
+		,@FollowUpSMS BIT
+		,@FollowUpEmail BIT
+		,@FollowUpCalendar BIT
+		,@Date DATE
+		,@LeadDetails VARCHAR(max)
+		,@FromAddress VARCHAR(200) = 'Xcelerate CRM <gts.xcelerate@gmail.com>'
+		,@AgentPhone VARCHAR(20)
+		,@ClientContactDetailsUrl VARCHAR(500)
+		,@TemplateHeaderLogo VARCHAR(500)
 
-  DECLARE @IdAccountPrimary int,
-          @IdAccountGroup int,
-          @IdAppUser int,
-          @AgentName varchar(200),
-          @AgentEmail varchar(200),
-          @LeadCount int,
-          @DailyEventVerbiage varchar(500) = 'Your Follow Up List Is Ready',
-          @WeeklyEventVerbiage varchar(500) = 'Don''t Miss The Opportunity To Follow Up',
-          @MonthlyEventVerbiage varchar(500) = 'Attention: Follow Ups Needing Your Attention',
-          @EmailSubject varchar(500),
-          @EmailBody varchar(max),
-          @IdSMTPConfig int = 0,
-          @FollowUpSMS bit,
-          @FollowUpEmail bit,
-          @FollowUpCalendar bit,
-          @Date date,
-          @LeadDetails varchar(max),
-          @FromAddress varchar(200) = 'Xcelerate CRM <gts.xcelerate@gmail.com>',
-          @AgentPhone varchar(20),
-          @ClientContactDetailsUrl varchar(500)
+	SELECT @IdAccountPrimary = dbo.udf_CRM_GetPrimaryAccount(a.IdAccountGroup, a.IdAccount)
+		,@IdAccountGroup = a.IdAccountGroup
+		,@IdAgent = a.IdRecord
+		,@AgentName = a.FirstName + ' ' + a.LastName
+		,@FollowUpSMS = FollowUpSMS
+		,@FollowUpEmail = FollowUpEmail
+		,@FollowUpCalendar = FollowUpCalendar
+		,@AgentEmail = a.Email
+		,@AgentPhone = ISNULL(a.ContactEmail, b.AgentPhoneMobile)
+	FROM AppUser a
+	INNER JOIN Cache_Agent b ON a.IdAccountGroup = b.IdAccountGroup
+		AND a.IdAccount = b.IdAccount
+	INNER JOIN Cache_ParentAccounts c ON b.IdAccountGroup = c.IdAccountGroup
+		AND b.IdAccount = c.IdAccount
+	WHERE c.IdWebsite = @IdWebsite
+		AND a.IdAppUser = @IdAppUser
 
+	SET @FollowUpEmail = 1
 
-  SELECT
-    @IdAccountPrimary = dbo.udf_CRM_GetPrimaryAccount(a.IdAccountGroup, a.IdAccount),
-    @IdAccountGroup = a.IdAccountGroup,
-    @IdAppUser = a.IdAppUser,
-    @AgentName = a.FirstName + ' ' + a.LastName,
-    @FollowUpSMS = FollowUpSMS,
-    @FollowUpEmail = FollowUpEmail,
-    @FollowUpCalendar = FollowUpCalendar,
-    @AgentEmail = a.Email,
-    @AgentPhone = ISNULL(a.ContactEmail, b.AgentPhoneMobile)
-  FROM AppUser a
-  INNER JOIN Cache_Agent b
-    ON a.IdAccountGroup = b.IdAccountGroup
-    AND a.IdAccount = b.IdAccount
-  WHERE b.IdWebsite = @IdWebsite
-  AND a.IdRecord = @IdAgent
+	SELECT @ClientContactDetailsUrl = 'http://' + WebsiteUrl + '/ContactDetail/'
+	FROM Configuration_AccountGroupCRMUrlAssociation
+	WHERE IdAccountGroup = @IdAccountGroup
+		AND (
+			IdAccount = @IdAccountPrimary
+			OR IdAccount = 0
+			)
 
-  SELECT
-    @ClientContactDetailsUrl = 'http://' + WebsiteUrl + '/ContactDetail/'
-  FROM Configuration_AccountGroupCRMUrlAssociation
-  WHERE IdAccountGroup = @IdAccountGroup
-  AND (IdAccount = @IdAccountPrimary
-  OR IdAccount = 0)
+	SELECT @TemplateHeaderLogo = TemplateHeaderLogo
+	FROM Configuration_Feature
+	WHERE IdAccountGroup = @IdAccountGroup
+		AND (
+			IdAccount = @IdAccountPrimary
+			OR IdAccount = 0
+			)
 
+	IF @FollowUpEmail = 1
+		OR (
+			@FollowUpSMS = 1
+			AND @Type = 'Daily'
+			)
+	BEGIN
+		IF @Type = 'Daily'
+			SELECT @EmailSubject = Subject
+				,@EmailBody = Body
+				,@Date = CONVERT(DATE, GETDATE())
+			FROM EmailTemplate
+			WHERE IdAccountGroup = 0
+				AND IdAccount = 0
+				AND Name = 'Your Follow Up List Daily'
+		ELSE IF @Type = 'Weekly'
+			SELECT @EmailSubject = Subject
+				,@EmailBody = Body
+				,@Date = CONVERT(DATE, DATEADD(wk, DATEDIFF(wk, 6, GETDATE()), 0))
+			FROM EmailTemplate
+			WHERE IdAccountGroup = 0
+				AND IdAccount = 0
+				AND Name = 'Your Follow Up List Weekly'
+		ELSE
+			SELECT @EmailSubject = Subject
+				,@EmailBody = Body
+				,@Date = CONVERT(DATE, DATEADD(MONTH, DATEDIFF(MONTH, 0, GETDATE()) - 1, 0))
+			FROM EmailTemplate
+			WHERE IdAccountGroup = 0
+				AND IdAccount = 0
+				AND Name = 'Your Follow Up List Monthly'
 
-  IF @FollowUpEmail = 1
-    OR (@FollowUpSMS = 1
-    AND @Type = 'Daily')
-  BEGIN
+		SELECT @LeadCount = COUNT(*)
+		FROM @FollowUpLeadTVP
 
-    IF @Type = 'Daily'
-      SELECT
-        @EmailSubject = Subject,
-        @EmailBody = Body,
-        @Date = CONVERT(date, GETDATE())
-      FROM EmailTemplate
-      WHERE IdAccountGroup = 0
-      AND IdAccount = 0
-      AND Name = 'Your Follow Up List Daily'
-    ELSE
-    IF @Type = 'Weekly'
-      SELECT
-        @EmailSubject = Subject,
-        @EmailBody = Body,
-        @Date = CONVERT(date, DATEADD(wk, DATEDIFF(wk, 6, GETDATE()), 0))
-      FROM EmailTemplate
-      WHERE IdAccountGroup = 0
-      AND IdAccount = 0
-      AND Name = 'Your Follow Up List Weekly'
-    ELSE
-      SELECT
-        @EmailSubject = Subject,
-        @EmailBody = Body,
-        @Date = CONVERT(date, DATEADD(MONTH, DATEDIFF(MONTH, 0, GETDATE()) - 1, 0))
-      FROM EmailTemplate
-      WHERE IdAccountGroup = 0
-      AND IdAccount = 0
-      AND Name = 'Your Follow Up List Monthly'
+		SELECT @IdSMTPConfig = IdSMTPConfig
+		FROM Configuration_CustomSMTP
+		WHERE IdAccountGroup = @IdAccountGroup
+			AND (
+				IdAccount = @IdAccountPrimary
+				OR IdAccount = 0
+				)
 
-    SELECT
-      @LeadCount = COUNT(*)
-    FROM @FollowUpLeadTVP
+		SET @LeadDetails = '<font face="arial" size="2"><br><br>' + '<table border="1" cellspacing = "0">' + '<tr><td><b>Name</b></td><td><b>Status</b></td><td><b>Email</b></td><td><b>Phone</b></td></tr>'
 
-    SELECT
-      @IdSMTPConfig = IdSMTPConfig
-    FROM Configuration_CustomSMTP
-    WHERE IdAccountGroup = @IdAccountGroup
-    AND (IdAccount = @IdAccountPrimary
-    OR IdAccount = 0)
+		SELECT @LeadDetails = @LeadDetails + '<tr>' + '<td>' + '<a target="_blank" href="' + @ClientContactDetailsUrl + CONVERT(VARCHAR(20), ISNULL(convert(VARCHAR, IdContact), '')) + '">' + Name + + '</a></td>' + '<td>' + ISNULL(StatusName, '') + '</td>' + '<td>' + ISNULL(Email, 'N/A') + '</td>' + '<td>' + ISNULL(Phone, '') + '</td>' + '</tr>'
+		FROM @FollowUpLeadTVP
 
-    SET @LeadDetails = '<font face="arial" size="2"><br><br>'
-    + '<table border="1" cellspacing = "0">'
-    + '<tr><td><b>Name</b></td><td><b>Status</b></td><td><b>Email</b></td><td><b>Phone</b></td></tr>'
+		SET @EmailSubject = REPLACE(@EmailSubject, '{{Date}}', @Date)
+		SET @EmailBody = REPLACE(REPLACE(REPLACE(REPLACE(@EmailBody, '{{AgentName}}', @AgentName), '{{Number}}', CONVERT(VARCHAR, @LeadCount)), '{{LeadDetails}}', @LeadDetails), '{{TemplateHeaderLogo}}', @TemplateHeaderLogo)
+	END
 
-    SELECT
-      @LeadDetails = @LeadDetails
-      + '<tr>'
-      + '<td>' + '<a target="_blank" href="' + @ClientContactDetailsUrl + CONVERT(varchar(20), ISNULL(IdContact, '')) + '">' + Name + +'</a></td>'
-      + '<td>' + StatusName + '</td>'
-      + '<td>' + ISNULL(Email, 'N/A') + '</td>'
-      + '<td>' + ISNULL(Phone, '') + '</td>'
-      + '</tr>'
-    FROM @FollowUpLeadTVP
+	IF @FollowUpEmail = 1
+		INSERT INTO Queue_Email (
+			FromAddress
+			,ReplyToAddress
+			,ToAddress
+			,CCAddress
+			,BCCAddress
+			,[Subject]
+			,Body
+			,Headers
+			,Attachments
+			,DateCreated
+			,IdSMTPConfig
+			)
+		VALUES (
+			@FromAddress
+			,''
+			,@AgentEmail
+			,''
+			,''
+			,@EmailSubject
+			,@EmailBody
+			,''
+			,''
+			,GETDATE()
+			,@IdSMTPConfig
+			)
 
-    SET @EmailSubject = REPLACE(@EmailSubject, '{{Date}}', @Date)
+	IF @FollowUpSMS = 1
+		AND @Type = 'Daily'
+		INSERT INTO Queue_SMS (
+			IdAccountGroup
+			,IdAccount
+			,ToPhoneNumber
+			,Body
+			,Attachments
+			,ProcessStatus
+			,IdLead
+			,IdAppUser
+			,DateCreated
+			)
+		SELECT @IdAccountGroup
+			,@IdAccountPrimary
+			,@AgentPhone
+			,@EmailBody
+			,''
+			,0
+			,''
+			,@IdAppUser
+			,GETDATE()
 
-    SET @EmailBody = REPLACE(
-    REPLACE(
-    REPLACE(@EmailBody, '{{AgentName}}', @AgentName),
-    '{{Number}}', CONVERT(varchar, @LeadCount)),
-    '{{LeadDetails}}', @LeadDetails)
-  END
+	IF @FollowUpCalendar = 1
+	BEGIN
+		DECLARE @Tile VARCHAR(500)
+			,@StartDate DATETIME
+			,@EndDate DATETIME
 
-  IF @FollowUpEmail = 1
-    INSERT INTO Queue_Email (FromAddress, ReplyToAddress, ToAddress, CCAddress, BCCAddress, [Subject], Body, Headers, Attachments, DateCreated, IdSMTPConfig)
-      VALUES (@FromAddress, '', @AgentEmail, '', '', @EmailSubject, @EmailBody, '', '', GETDATE(), @IdSMTPConfig)
+		IF @Type = 'Daily'
+			SELECT @Tile = @DailyEventVerbiage
+				,@StartDate = GETDATE()
+				,@EndDate = DATEADD(MINUTE, 30, GETDATE())
+		ELSE IF @Type = 'Weekly'
+			SELECT @Tile = @WeeklyEventVerbiage
+				,@StartDate = GETDATE()
+				,@EndDate = DATEADD(MINUTE, 30, GETDATE())
+		ELSE
+			SELECT @Tile = @MonthlyEventVerbiage
+				,@StartDate = GETDATE()
+				,@EndDate = DATEADD(MINUTE, 30, GETDATE())
 
-
-  IF @FollowUpSMS = 1
-    AND @Type = 'Daily'
-    INSERT INTO Queue_SMS (IdAccountGroup, IdAccount, ToPhoneNumber, Body, Attachments, ProcessStatus, IdLead, IdAppUser, DateCreated)
-      SELECT
-        @IdAccountGroup,
-        @IdAccountPrimary,
-        @AgentPhone,
-        @EmailBody,
-        '',
-        0,
-        '',
-        @IdAppUser,
-        GETDATE()
-
-  IF @FollowUpCalendar = 1
-  BEGIN
-
-    DECLARE @Tile varchar(500),
-            @StartDate datetime,
-            @EndDate datetime
-
-    IF @Type = 'Daily'
-      SELECT
-        @Tile = @DailyEventVerbiage,
-        @StartDate = GETDATE(),
-        @EndDate = DATEADD(MINUTE, 30, GETDATE())
-    ELSE
-    IF @Type = 'Weekly'
-      SELECT
-        @Tile = @WeeklyEventVerbiage,
-        @StartDate = GETDATE(),
-        @EndDate = DATEADD(MINUTE, 30, GETDATE())
-    ELSE
-      SELECT
-        @Tile = @MonthlyEventVerbiage,
-        @StartDate = GETDATE(),
-        @EndDate = DATEADD(MINUTE, 30, GETDATE())
-
-
-    EXEC usp_CRM_CreateCalendarEvent @IdAccountGroup = @IdAccountGroup,
-                                     @IdAccount = @IdAccountPrimary,
-                                     @IdAgent = @IdAgent,
-                                     @IdAppUser = @IdAppUser,
-                                     @IdEventType = 10,
-                                     @Title = @Tile,
-                                     @Description = @Tile,
-                                     @IsAllDay = 'N',
-                                     @StartDate = @StartDate,
-                                     @EndDate = @EndDate,
-                                     @IsPrivate = 'Y',
-                                     @Return = 0
-
-  END
-
+		EXEC usp_CRM_CreateCalendarEvent @IdAccountGroup = @IdAccountGroup
+			,@IdAccount = @IdAccountPrimary
+			,@IdAgent = @IdAgent
+			,@IdAppUser = @IdAppUser
+			,@IdEventType = 10
+			,@Title = @Tile
+			,@Description = @Tile
+			,@IsAllDay = 'N'
+			,@StartDate = @StartDate
+			,@EndDate = @EndDate
+			,@IsPrivate = 'Y'
+			,@Return = 0
+	END
 END
 
 

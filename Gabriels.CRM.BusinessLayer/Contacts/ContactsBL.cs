@@ -15,11 +15,13 @@ using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.Common.Utilities;
+using Gabriels.CRM.Common.Constants;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts;
+using Gabriels.CRM.DataAccessLayerContracts.Contacts.Getters;
 using Gabriels.CRM.DataAccessLayerContracts.Listings;
 using Gabriels.CRM.LeadCore.Utilities;
 using Newtonsoft.Json;
@@ -45,8 +47,36 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		private readonly IContactESInfoByContactInfoGetter _contactESInfoByContactInfoGetter;
 		private readonly IContactValidatorBL _contactValidatorBL;
 		private readonly IAuthorizationManager _authorizationManager;
+		private readonly IAgentFollowUpContactsGetter _agentFollowUpContactsGetter;
+		private readonly IClearingCenterManagerFollowUpContactsGetter _clearingCenterManagerFollowUpContactsGetter;
+		private readonly IClearingCenterConsultantFollowUpContactsGetter _clearingCenterConsultantFollowUpContactsGetter;
+		private readonly ICityRealtyManagerFollowUpContactsGetter _cityRealtyManagerFollowUpContactsGetter;
+		private readonly ICityRealtyConsultantFollowUpContactsGetter _cityRealtyConsultantFollowUpContactsGetter;
 		private readonly IContactSyncApi _contactSyncApi;
 		private readonly IAccountBL _accountBL;
+
+		public ContactsBL(IContactsDAL contactsDAL,
+		ITimeZoneBL timeZoneBL,
+		IApplicationUserProvider applicationUserProvider,
+		IAuthorizationManager authorizationManager,
+		IConfigurationBL configurationBL,
+		IAgentFollowUpContactsGetter agentFollowUpContactsGetter,
+		IClearingCenterManagerFollowUpContactsGetter clearingCenterManagerFollowUpContactsGetter,
+		IClearingCenterConsultantFollowUpContactsGetter clearingCenterConsultantFollowUpContactsGetter,
+		ICityRealtyManagerFollowUpContactsGetter cityRealtyManagerFollowUpContactsGetter,
+		ICityRealtyConsultantFollowUpContactsGetter cityRealtyConsultantFollowUpContactsGetter)
+		{
+			_contactsDAL = contactsDAL;
+			_timeZoneBL = timeZoneBL;
+			_applicationUserProvider = applicationUserProvider;
+			_authorizationManager = authorizationManager;
+			_configurationBL = configurationBL;
+			_agentFollowUpContactsGetter = agentFollowUpContactsGetter;
+			_clearingCenterManagerFollowUpContactsGetter = clearingCenterManagerFollowUpContactsGetter;
+			_clearingCenterConsultantFollowUpContactsGetter = clearingCenterConsultantFollowUpContactsGetter;
+			_cityRealtyManagerFollowUpContactsGetter = cityRealtyManagerFollowUpContactsGetter;
+			_cityRealtyConsultantFollowUpContactsGetter = cityRealtyConsultantFollowUpContactsGetter;
+		}
 
 		public ContactsBL(IContactsDAL contactsDAL, ITimeZoneBL timeZoneBL, IApplicationUserProvider applicationUserProvider,
 			IConfigurationBL configurationBL, IListingSearchFilters listingSearchFilters, IListingsDAL listingsDAL, IDXServiceProxyBL dxServiceProxyBL)
@@ -83,7 +113,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			IListingSearchFilters listingSearchFilters, IListingsDAL listingsDAL, IDXServiceProxyBL dxServiceProxyBL,
 			IElasticSearchConfigurationProvider elasticSearchConfigurationProvider,
 			IContactESInfoByContactInfoGetter contactESInfoByContactInfoGetter, IContactValidatorBL contactValidatorBL,
-			IAuthorizationManager authorizationManager, IContactSyncApi contactSyncApi, IAccountBL accountBL)
+			IAuthorizationManager authorizationManager, IContactSyncApi contactSyncApi, IAccountBL accountBL 
+			)
 			: this(contactsDAL, timeZoneBL, applicationUserProvider, configurationBL, listingSearchFilters, listingsDAL,
 				dxServiceProxyBL)
 		{
@@ -93,7 +124,37 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			_authorizationManager = authorizationManager;
 			_contactSyncApi = contactSyncApi;
 			_accountBL = accountBL;
+	
 		}
+
+		public ContactsBL(IContactsDAL contactsDAL, ITimeZoneBL timeZoneBL,
+			IApplicationUserProvider applicationUserProvider, IConfigurationBL configurationBL,
+			IListingSearchFilters listingSearchFilters, IListingsDAL listingsDAL, IDXServiceProxyBL dxServiceProxyBL,
+			IElasticSearchConfigurationProvider elasticSearchConfigurationProvider,
+			IContactESInfoByContactInfoGetter contactESInfoByContactInfoGetter, IContactValidatorBL contactValidatorBL,
+			IAuthorizationManager authorizationManager, IContactSyncApi contactSyncApi, IAccountBL accountBL, 
+			IAgentFollowUpContactsGetter agentFollowUpContactsGetter,
+			IClearingCenterManagerFollowUpContactsGetter clearingCenterManagerFollowUpContactsGetter,
+			IClearingCenterConsultantFollowUpContactsGetter clearingCenterConsultantFollowUpContactsGetter,
+			ICityRealtyManagerFollowUpContactsGetter cityRealtyManagerFollowUpContactsGetter,
+			ICityRealtyConsultantFollowUpContactsGetter cityRealtyConsultantFollowUpContactsGetter
+			)
+			: this(contactsDAL, timeZoneBL, applicationUserProvider, configurationBL, listingSearchFilters, listingsDAL,
+				dxServiceProxyBL)
+		{
+			_elasticSearchConfigurationProvider = elasticSearchConfigurationProvider;
+			_contactESInfoByContactInfoGetter = contactESInfoByContactInfoGetter;
+			_contactValidatorBL = contactValidatorBL;
+			_authorizationManager = authorizationManager;
+			_contactSyncApi = contactSyncApi;
+			_accountBL = accountBL;
+			_agentFollowUpContactsGetter = agentFollowUpContactsGetter;
+			_clearingCenterManagerFollowUpContactsGetter = clearingCenterManagerFollowUpContactsGetter;
+			_clearingCenterConsultantFollowUpContactsGetter = clearingCenterConsultantFollowUpContactsGetter;
+			_cityRealtyManagerFollowUpContactsGetter = cityRealtyManagerFollowUpContactsGetter;
+			_cityRealtyConsultantFollowUpContactsGetter = cityRealtyConsultantFollowUpContactsGetter;
+		}
+
 
 		public async Task<Contact> GetContactByIdContactAsync(int idContact, bool includeCustomerInfo = false)
 		{
@@ -163,7 +224,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			if (_authorizationManager.UserHasCityRealtyManagerBehaviour || _authorizationManager.UserHasClearingCenterManagerBehaviour)
 			{
-				((List<SecondaryOwner>) contact.SecondaryOwners).Add(new SecondaryOwner
+				((List<SecondaryOwner>)contact.SecondaryOwners).Add(new SecondaryOwner
 				{
 					IdAppUser = user.IdAppUser,
 					IdAccount = user.IdAccount,
@@ -200,11 +261,10 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			var contactInfo = Mapper.Map<ContactInfo>(contact);
 
-			//using (var transaction = new TransactionScope(TransactionScopeAsyncFlowOption.Enabled))
-			//{
 			var contactResultInfo = await _contactsDAL.CreateContactAsync(contactInfo, user.Website.IdWebsite,
 				user.IdAppUser, user.IdAccountGroup, user.IdAccount, idAgent);
 
+			var syncErrorMessage = string.Empty;
 			if (contactResultInfo.IdContact > 0 && !contactResultInfo.IsDuplicate && syncWithReSource)
 			{
 				try
@@ -212,12 +272,17 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 					var syncContact = Mapper.Map<SyncContact>(contact);
 					syncContact.Id = contactResultInfo.IdContact;
 					syncContact.AgentEmail = (await _accountBL.GetAgentEmailByIdAgentAsync(contact.IdAgent));
+					syncContact.Notes = !string.IsNullOrWhiteSpace(syncContact.Notes)
+						? syncContact.Notes
+						: string.Join("<br />\r\n",
+							(await GetContactNotesAsync(syncContact.Id)).Item1?.Select(i => i.Note).ToList<string>() ??
+							new List<string>());
 					var response = _contactSyncApi.CreateContact(syncContact);
 					if (response.Successful == true && response.SyncedContactId.HasValue)
 					{
 						var syncedId = response.SyncedContactId.Value.ToString();
 						var success = await UpdateContactExternalSyncId(
-										contactResultInfo.IdContact, syncedId, (int) SyncProviderType.ReSource) > 0;
+										contactResultInfo.IdContact, syncedId, (int)SyncProviderType.ReSource) > 0;
 						if (success && contactInfo != null)
 						{
 							contactInfo.ExternalSyncInfo.ReSource = syncedId;
@@ -225,15 +290,14 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 					}
 					else
 					{
-						ExceptionLogger.LogException(new CRMException(
-							$"reSource Integration - Contacts Sync - Create Contact - IdContact {contactResultInfo.IdContact} - Response.Message {response.Message}"));
+						syncErrorMessage = $"reSource Integration - Contacts Sync - Create Contact - IdContact {contactResultInfo.IdContact} - Response.Message {response.Message}";
+						ExceptionLogger.LogException(new CRMException(syncErrorMessage));
 					}
 				}
 				catch (Exception ex)
 				{
-					ExceptionLogger.LogException(new CRMException(
-						$"reSource Integration - Contacts Sync - Create Contact - IdContact {contactResultInfo.IdContact}",
-						ex));
+					syncErrorMessage = $"reSource Integration - Contacts Sync - Create Contact - IdContact {contactResultInfo.IdContact}";
+					ExceptionLogger.LogException(new CRMException(syncErrorMessage, ex));
 				}
 			}
 
@@ -246,20 +310,11 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				contactInfo.IdAccount = user.IdAccount;
 				contactInfo.IdAccountGroup = user.IdAccountGroup;
 				contactInfo.AccountHierarchy = user.AccountHierarchy;
-
-				var email = contactInfo.Emails.FirstOrDefault() != null
-					? contactInfo.Emails.First().Email
+				contactInfo.Email = contactInfo.Emails.FirstOrDefault(e => e.Primary) != null
+					? contact.Emails.First(e => e.Primary).Email
 					: string.Empty;
-				// create filter fields dictionary to check for duplicate contacts by name and email, use JsonProperty name and for nested fields use the full path
-				var fields = new Dictionary<string, object>
-				{
-					{"emails.email", email},
-					{"firstName", contactInfo.FirstName}, 
-					{"lastName", contactInfo.LastName}
-				};
-				// get duplicated contacts
-				var duplicatedContacts = await _contactsDAL.SearchContactsByFields(user.AccountHierarchy, idAgent,
-					string.IsNullOrEmpty(user.IdAgent), fields, 0, 1, "dateCreated", false);
+
+				var duplicatedContacts = await GetDuplicatedContacts(contactInfo, user.AccountHierarchy);
 
 				if (duplicatedContacts == null)
 				{
@@ -278,7 +333,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 					{
 						contactResultInfo.IsDuplicate = true;
 						contactResultInfo.Message =
-							$"Duplicated Contact : {contactInfo.FirstName} {contactInfo.LastName} / {email}";
+							$"Duplicated Contact : {contactInfo.FirstName} {contactInfo.LastName} / {contactInfo.Email}";
 						contactResultInfo.IdContact = -1;
 					}
 				}
@@ -289,10 +344,13 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				await _contactsDAL.LogUnsubscribedContact(user.IdAppUser, contactResultInfo.IdContact);
 			}
 
-			//	transaction.Complete();
+			if (!string.IsNullOrEmpty(syncErrorMessage))
+			{
+				contactResultInfo.Message = syncErrorMessage;
+				contactResultInfo.IdContact = -1;
+			}
 
 			return Mapper.Map<ContactResult>(contactResultInfo);
-			//}
 		}
 
 		public async Task<ContactResult> UpdateContactAsync(Contact contact, bool syncWithReSource = false)
@@ -344,6 +402,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			var contactResultInfo = await _contactsDAL.UpdateContactAsync(contactInfo,
 				user.Website.IdWebsite, user.IdAppUser);
 
+			var syncErrorMessage = string.Empty;
 			if (contactResultInfo.IdContact > 0 && !contactResultInfo.IsDuplicate
 												&& syncWithReSource)
 			{
@@ -352,12 +411,17 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 					var syncContact = Mapper.Map<SyncContact>(contact);
 					syncContact.Id = contactResultInfo.IdContact;
 					syncContact.AgentEmail = (await _accountBL.GetAgentEmailByIdAgentAsync(contact.IdAgent));
+					syncContact.Notes = !string.IsNullOrWhiteSpace(syncContact.Notes)
+						? syncContact.Notes
+						: string.Join("<br />\r\n",
+							(await GetContactNotesAsync(syncContact.Id)).Item1?.Select(i => i.Note).ToList<string>() ??
+							new List<string>());
 					var response = _contactSyncApi.UpdateContact(syncContact.SyncedContactId, syncContact);
 					if (response.Successful == true && response.SyncedContactId.HasValue)
 					{
 						var syncedId = response.SyncedContactId.Value.ToString();
 						var success = await UpdateContactExternalSyncId(
-										contactResultInfo.IdContact, syncedId, (int) SyncProviderType.ReSource) > 0;
+										contactResultInfo.IdContact, syncedId, (int)SyncProviderType.ReSource) > 0;
 						if (success && contactInfo != null)
 						{
 							contact.ExternalSyncInfo.ReSource = syncedId;
@@ -365,23 +429,22 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 					}
 					else
 					{
-						ExceptionLogger.LogException(new CRMException(
-							$"reSource Integration - Contacts Sync - Update Contact - IdContact {contactResultInfo.IdContact} - Response.Message {response.Message}"));
+						syncErrorMessage = $"reSource Integration - Contacts Sync - Update Contact - IdContact {contactResultInfo.IdContact} - Response.Message {response.Message}";
+						ExceptionLogger.LogException(new CRMException(syncErrorMessage));
 					}
 				}
 				catch (Exception ex)
 				{
-					ExceptionLogger.LogException(new CRMException(
-						$"reSource Integration - Contacts Sync - Update Contact - IdContact {contactResultInfo.IdContact}",
-						ex));
+					syncErrorMessage = $"reSource Integration - Contacts Sync - Update Contact - IdContact {contactResultInfo.IdContact}";
+					ExceptionLogger.LogException(new CRMException(syncErrorMessage, ex));
 				}
 			}
 			else if (!syncWithReSource)
 			{
 				try
 				{
-					var success = await DeleteContactExternalSyncId(contact.IdContact, 
-									(int) SyncProviderType.ReSource) > 0;
+					var success = await DeleteContactExternalSyncId(contact.IdContact,
+									(int)SyncProviderType.ReSource) > 0;
 					if (success)
 					{
 						contact.ExternalSyncInfo.ReSource = string.Empty;
@@ -389,8 +452,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				}
 				catch (Exception ex)
 				{
-					ExceptionLogger.LogException(new CRMException(
-						$"reSource Integration - Contacts Sync - Update Contact - IdContact {contact.IdContact} - Delete Sync Id", ex));
+					syncErrorMessage = $"reSource Integration - Contacts Sync - Update Contact - IdContact {contact.IdContact} - Delete Sync Id";
+					ExceptionLogger.LogException(new CRMException(syncErrorMessage, ex));
 				}
 			}
 
@@ -402,21 +465,13 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			if (_elasticSearchConfigurationProvider.Enabled && !contactResultInfo.IsDuplicate &&
 				contactResultInfo.IdContact > 0)
 			{
-				var dbContactInfo = await _contactsDAL.GetContactByIdContactAsync(contact.IdContact, user.IdAppUser);
+				var contactToUpdate = await _contactsDAL.GetContactByIdContactAsync(contact.IdContact, user.IdAppUser);
 
-				var email = dbContactInfo.Emails.FirstOrDefault() != null
-					? dbContactInfo.Emails.First().Email
+				contactToUpdate.Email = contact.Emails.FirstOrDefault(e => e.Primary) != null
+					? contact.Emails.First(e => e.Primary).Email
 					: string.Empty;
-				// create filter fields dictionary to check for duplicate contacts by name and email, use JsonProperty name and for nested fields use the full path
-				var fields = new Dictionary<string, object>
-				{
-					{"emails.email", email},
-					{"firstName", dbContactInfo.FirstName},
-					{"lastName", dbContactInfo.LastName}
-				};
-				// get duplicated contacts
-				var duplicatedContacts = await _contactsDAL.SearchContactsByFields(user.AccountHierarchy,
-					dbContactInfo.IdAgent, string.IsNullOrEmpty(user.IdAgent), fields, 0, 1, "dateCreated", false);
+
+				var duplicatedContacts = await GetDuplicatedContacts(contactToUpdate, user.AccountHierarchy);
 
 				if (duplicatedContacts == null)
 				{
@@ -428,7 +483,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 					if (duplicatedContacts.Item2 == 0 ||
 						(duplicatedContacts.Item2 == 1 && duplicatedContacts.Item1.First().Id == contact.IdContact))
 					{
-						var contactESInfo = await _contactESInfoByContactInfoGetter.GetRecordAsync(dbContactInfo);
+						var contactESInfo = await _contactESInfoByContactInfoGetter.GetRecordAsync(contactToUpdate);
 
 						await _contactsDAL.UpdatePartialAsync(contactESInfo.Id, contactESInfo);
 					}
@@ -436,19 +491,45 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 					{
 						contactResultInfo.IsDuplicate = true;
 						contactResultInfo.Message =
-							$"Duplicated Contact : {dbContactInfo.FirstName} {dbContactInfo.LastName} / {email}";
+							$"Duplicated Contact : {contactToUpdate.FirstName} {contactToUpdate.LastName} / {contactToUpdate.Email}";
 						contactResultInfo.IdContact = -1;
 					}
 				}
 			}
 
-			//	transaction.Complete();
+			if (!string.IsNullOrEmpty(syncErrorMessage))
+			{
+				contactResultInfo.Message = syncErrorMessage;
+				contactResultInfo.IdContact = -1;
+			}
+
 			return Mapper.Map<ContactResult>(contactResultInfo);
-			//}
 		}
 
-		public async Task<bool> DeleteContactAsync(int idContact, bool syncWithReSource = false)
+		private async Task<Tuple<IEnumerable<ContactESInfo>, int>> GetDuplicatedContacts(ContactInfo contact, string accountHierarchy)
 		{
+			// create filter fields dictionary to check for duplicate contacts by name and email, use JsonProperty name and for nested fields use the full path
+			var fields = new Dictionary<string, object>
+			{
+				{ "emails.email", contact.Email},
+				{ "firstName", contact.FirstName},
+				{ "lastName", contact.LastName}
+
+			};
+
+			var idAgentFilter = contact.IdAgent;
+
+			var secondaryOwnerIdAppUsers = contact.SecondaryOwners
+				.Select(u => u.IdAppUser);
+
+			return await _contactsDAL.SearchContactsByFields(accountHierarchy, idAgentFilter,
+				secondaryOwnerIdAppUsers, fields, 0, 1, "dateCreated", false);
+		}
+
+		public async Task<bool> DeleteContactAsync(int idContact)
+		{
+			bool isSuccessful = true;
+			var syncWithReSource = _configurationBL.IsConfigurationFeatureEnabled(FeatureFlags.EnableReSourceSync);
 			if (idContact > 0 && syncWithReSource)
 			{
 				try
@@ -465,18 +546,19 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				}
 				catch (Exception ex)
 				{
-					ExceptionLogger.LogException(
-						new CRMException(
+					ExceptionLogger.LogException(new CRMException(
 							$"reSource Integration - Contacts Sync - Delete Contact - IdContact {idContact}", ex));
+					isSuccessful = false;
+				}
+
+				if (isSuccessful)
+				{
+					await _contactsDAL.DeleteContactExternalSyncId(idContact, (int)SyncProviderType.ReSource);
 				}
 			}
 
-			var isSuccessful = await _contactsDAL.DeleteContactAsync(idContact) > 0;
-
-			if (syncWithReSource)
-			{
-				await _contactsDAL.DeleteContactExternalSyncId(idContact, (int) SyncProviderType.ReSource);
-			}
+			
+			isSuccessful = isSuccessful && await _contactsDAL.DeleteContactAsync(idContact) > 0;
 
 			if (isSuccessful && _elasticSearchConfigurationProvider.Enabled)
 			{
@@ -549,15 +631,54 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			var followUpConfiguration = await _configurationBL.GetFollowUpLeadConfigurationInfoAsync();
 
-			var rules = JsonConvert.DeserializeObject<Dictionary<string, int>>(followUpConfiguration.Rules);
+			var rules = JsonConvert.DeserializeObject<Dictionary<string, string>>(followUpConfiguration.Rules);
 
 			if (rules.ContainsKey(status))
 			{
-				var inactiveDays = rules[status];
-				DateTime? start = followUpToday ? (DateTime?)DateTime.Today.AddDays(-(inactiveDays + 1)) : null;
-				var endDate = followUpToday ? DateTime.Today.AddDays(-inactiveDays) : DateTime.Today.AddDays(-(inactiveDays + 1));
+				var inactive = rules[status];
+				// Convention - use decimal to set up hours 0.1, 0.12...
+				// We will assume we will not mix days and hours - 1.2 or 5. or 4.0 are invalid settings
 
-				var contactESInfoTuple = await _contactsDAL.SearchFollowUpContactsAsync(user.AccountHierarchy, user.IdAgent?.ToLower(), start, endDate, recordsFrom, recordsTo - recordsFrom, orderBy, orderAscending, status);
+				int inactiveDays = 0;
+				int inactiveHours = 0;
+				DateTime? start = null;
+				DateTime endDate = DateTime.Today;
+
+				if (inactive.Contains("."))
+				{
+					inactiveHours = int.Parse(inactive.Split('.')[1]);
+					start = followUpToday ? (DateTime?)DateTime.Now.AddHours(-(inactiveHours + 1)) : null;
+					endDate = followUpToday ? DateTime.Now.AddHours(-inactiveHours) : DateTime.Now.AddHours(-(inactiveHours + 1));
+				}
+				else
+				{
+					inactiveDays = int.Parse(inactive);
+					start = followUpToday ? (DateTime?)DateTime.Today.AddDays(-(inactiveDays + 1)) : null;
+					endDate = followUpToday ? DateTime.Today.AddDays(-inactiveDays) : DateTime.Today.AddDays(-(inactiveDays + 1));
+				}
+				
+				var contactESInfoTuple = new Tuple<IEnumerable<ContactESInfo>, int>(new List<ContactESInfo>(), 0);
+
+				if (_authorizationManager.UserHasCityRealtyManagerBehaviour)
+				{
+					contactESInfoTuple = await _cityRealtyManagerFollowUpContactsGetter.GetAsync(user.AccountHierarchy, user.IdAppUser, start, endDate, recordsFrom, recordsTo - recordsFrom, orderBy, orderAscending, status);
+				}
+				else if (_authorizationManager.UserHasCityRealtyConsultantBehaviour)
+				{
+					contactESInfoTuple = await _cityRealtyConsultantFollowUpContactsGetter.GetAsync(user.AccountHierarchy, user.IdAppUser, start, endDate, recordsFrom, recordsTo - recordsFrom, orderBy, orderAscending, status);
+				}
+				else if (_authorizationManager.UserHasClearingCenterManagerBehaviour)
+				{
+					contactESInfoTuple = await _clearingCenterManagerFollowUpContactsGetter.GetAsync(user.AccountHierarchy, user.IdAppUser, start, endDate, recordsFrom, recordsTo - recordsFrom, orderBy, orderAscending, status);
+				}
+				else if (_authorizationManager.UserHasClearingCenterConsultantBehaviour)
+				{
+					contactESInfoTuple = await _clearingCenterConsultantFollowUpContactsGetter.GetAsync(user.AccountHierarchy, user.IdAppUser, start, endDate, recordsFrom, recordsTo - recordsFrom, orderBy, orderAscending, status);
+				}
+				else // default agent
+				{
+					contactESInfoTuple = await _agentFollowUpContactsGetter.GetAsync(user.AccountHierarchy, user.IdAgent?.ToLower(), start, endDate, recordsFrom, recordsTo - recordsFrom, orderBy, orderAscending, status);
+				}				
 
 				var contactFollowUpInfoCollection = Mapper.Map<IEnumerable<ContactFollowUpInfo>>(contactESInfoTuple.Item1).ToList();
 
@@ -802,7 +923,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var filters = EndecaUtility.GetWebsiteFilters(user.Website.ClientIdWebsite, user.WebsiteAccountHierarchy, (int)user.ListingsQueryAccountFilterType,  user.IdAccount, user.IdAccountGroup);
+			var filters = EndecaUtility.GetWebsiteFilters(user.Website.ClientIdWebsite, user.WebsiteAccountHierarchy,
+				(int) user.ListingsQueryAccountFilterType, user.IdAccount, user.IdAccountGroup,
+				user.CurrentContext.IdAppUserContext);
 
 			var refinements = new List<long>();
 
@@ -1178,7 +1301,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 				var user = _applicationUserProvider.GetApplicationUser();
 
-				await _contactsDAL.UpdateLastActiveDateAsync(idContact, (DateTime) _timeZoneBL.ConvertToServerTimeZone(
+				await _contactsDAL.UpdateLastActiveDateAsync(idContact, (DateTime)_timeZoneBL.ConvertToServerTimeZone(
 					_timeZoneBL.ConvertStringToDateTime(DateTime.Now.ToString()), user.UTCOffsetMinutes));
 			}
 		}

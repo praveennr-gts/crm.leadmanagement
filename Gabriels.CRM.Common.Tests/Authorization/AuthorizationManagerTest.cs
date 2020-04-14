@@ -22,8 +22,13 @@ namespace Gabriels.CRM.Common.Tests.Authorization
 				{
 					IdAppUser = It.IsAny<int>(),
 					IdAppUserContext = It.IsAny<int>(),
-					IdAccountGroup = It.IsAny<int>(),
-					IdAccount = It.IsAny<int>(),
+					ContextAccounts = new List<ContextAccount> { new ContextAccount
+					{
+						IdAppUserContext = It.IsAny<int>(),
+						IdAccountGroup = It.IsAny<int>(),
+						IdAccount = It.IsAny<int>(),
+						AccountHierarchy = It.IsAny<string>()
+					} },
 					IdAgent = null,
 					Permissions = new HashSet<string>{ PermissionKey.ViewCalendar, PermissionKey.AddEditEvent, PermissionKey.HasConsultantBehavior, PermissionKey.HasCityRealtyConsultantBehavior, PermissionKey.HasClearingCenterConsultantBehavior }
 				}
@@ -509,7 +514,7 @@ namespace Gabriels.CRM.Common.Tests.Authorization
 		}
 
 		[Test]
-		public void Test_HasConsultantBehaviour_ReturnsTrue_When_Consultant()
+		public void Test_HasConsultantBehavior_ReturnsTrue_When_Consultant()
 		{
 			//Arrange
 			var context = new Mock<Context>();
@@ -530,7 +535,7 @@ namespace Gabriels.CRM.Common.Tests.Authorization
 		}
 
 		[Test]
-		public void Test_HasConsultantBehaviour_ReturnsFalse_When_NotConsultant()
+		public void Test_HasConsultantBehavior_ReturnsFalse_When_NotConsultant()
 		{
 			//Arrange
 			var context = new Mock<Context>();

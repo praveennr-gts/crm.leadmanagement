@@ -5,6 +5,7 @@ using Gabriels.CRM.BusinessLayer.Contacts.Processsors;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using Gabriels.CRM.DataAccessLayer.Entities.Account;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
+using Gabriels.CRM.Common.Constants;
 using Gabriels.CRM.DataAccessLayerContracts.Account;
 using Moq;
 using NUnit.Framework;

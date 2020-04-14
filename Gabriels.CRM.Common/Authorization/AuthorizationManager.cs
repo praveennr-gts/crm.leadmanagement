@@ -90,5 +90,22 @@ namespace Gabriels.CRM.Common.Authorization
 				return IsUserAuthorized(PermissionKey.HasClearingCenterManagerBehavior);
 			}
 		}
+
+		public bool UserHasCityRealtyConsultantBehaviour
+		{
+			get
+			{
+				return IsUserAuthorized(PermissionKey.HasCityRealtyConsultantBehavior);
+			}
+		}
+
+		public bool UserHasClearingCenterConsultantBehaviour
+		{
+			get
+			{
+				return IsUserAuthorized(PermissionKey.HasClearingCenterConsultantBehavior);
+			}
+		}
+		
 	}
 }

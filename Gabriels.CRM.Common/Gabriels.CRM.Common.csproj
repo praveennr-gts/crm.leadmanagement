@@ -9,7 +9,7 @@
     <AppDesignerFolder>Properties</AppDesignerFolder>
     <RootNamespace>Gabriels.CRM.Common</RootNamespace>
     <AssemblyName>Gabriels.CRM.Common</AssemblyName>
-    <TargetFrameworkVersion>v4.6.1</TargetFrameworkVersion>
+    <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <TargetFrameworkProfile />
     <SolutionDir Condition="$(SolutionDir) == '' Or $(SolutionDir) == '*Undefined*'">..\</SolutionDir>
@@ -109,6 +109,7 @@
     <Compile Include="Configuration\IWebsiteConfigurationProvider.cs" />
     <Compile Include="Configuration\WebsiteConfigurationProvider.cs" />
     <Compile Include="Constants\DateTimeFormats.cs" />
+    <Compile Include="Constants\SecondaryOwnerAssignmentType.cs" />
     <Compile Include="ContextDataProvider\CacheContext\BaseCacheContext.cs" />
     <Compile Include="ContextDataProvider\CacheContext\CacheContextGetter.cs" />
     <Compile Include="ContextDataProvider\CacheContext\CacheContextRemover.cs" />

@@ -9,7 +9,7 @@
     <AppDesignerFolder>Properties</AppDesignerFolder>
     <RootNamespace>Gabriels.CRM.BusinessLayer.Entities</RootNamespace>
     <AssemblyName>Gabriels.CRM.BusinessLayer.Entities</AssemblyName>
-    <TargetFrameworkVersion>v4.6.1</TargetFrameworkVersion>
+    <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <TargetFrameworkProfile />
     <SolutionDir Condition="$(SolutionDir) == '' Or $(SolutionDir) == '*Undefined*'">..\</SolutionDir>
@@ -76,6 +76,7 @@
     <Compile Include="Account\DERegion.cs" />
     <Compile Include="Account\RentalsPipeline.cs" />
     <Compile Include="Account\SalesPipeline.cs" />
+    <Compile Include="Authorization\ContextAccount.cs" />
     <Compile Include="Contacts\ActivityType.cs" />
     <Compile Include="Base\IKey.cs" />
     <Compile Include="Calendar\CalendarEvent.cs" />
@@ -118,7 +119,6 @@
     <Compile Include="Contacts\LeadType.cs" />
     <Compile Include="Contacts\RenterPreference.cs" />
     <Compile Include="Contacts\SecondaryOwner.cs" />
-    <Compile Include="Contacts\SecondaryOwnerAssignmentType.cs" />
     <Compile Include="Contacts\SellerPreference.cs" />
     <Compile Include="Contacts\SyncApi\ContactBulkSync.cs" />
     <Compile Include="Contacts\SyncApi\CustomerOperationResponse.cs" />

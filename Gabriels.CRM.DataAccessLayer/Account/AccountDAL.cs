@@ -9,6 +9,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Gabriels.CRM.DataAccessLayer.Entities.Authorization;
 
 namespace Gabriels.CRM.DataAccessLayer.Account
 {
@@ -170,9 +171,19 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 			return new Tuple<IEnumerable<AgentInfo>, int>(Slapper.AutoMapper.MapDynamic<AgentInfo>(resultSets.Item1), resultSets.Item2.FirstOrDefault());
 		}
 
-		public async Task<IEnumerable<AgentInfo>> GetAgentsBySearchTermAsync(int idAppUserContext, string searchTerm, int count)
+		public async Task<IEnumerable<AgentInfo>> GetAgentsBySearchTermAsync(int idAppUserContext, string searchTerm, int count, bool includeAgentsWithoutUserAccounts)
 		{
-			return await QueryAsync<AgentInfo>("usp_CRM_GetAgentsBySearchTerm", new { IdAppUserContext = idAppUserContext, SearchTerm = searchTerm, Count = count });
+			return await QueryAsync<AgentInfo>("usp_CRM_GetAgentsBySearchTerm", new { IdAppUserContext = idAppUserContext, SearchTerm = searchTerm, Count = count, IncludeAgentsWithoutUserAccounts = includeAgentsWithoutUserAccounts });
+		}
+
+		public async Task<IEnumerable<AgentInfo>> GetAgentsByIdRegionAsync(int idAppUserContext, int idRegion, string searchTerm, int count)
+		{
+			return await QueryAsync<AgentInfo>("usp_CRM_GetAgentsByIdRegion", new { IdAppUserContext = idAppUserContext, IdRegion = idRegion, SearchTerm = searchTerm, Count = count });
+		}
+
+		public async Task<IEnumerable<AgentInfo>> GetAgentsByIdRoleAsync(int idAppUserContext, int idRole, string searchTerm, int count)
+		{
+			return await QueryAsync<AgentInfo>("usp_CRM_GetAgentsByRole", new { IdAppUserContext = idAppUserContext, IdRole = idRole, SearchTerm = searchTerm, Count = count });
 		}
 
 		public async Task<IEnumerable<AgentInfo>> GetAgentsDetailsByIdsAsync(int idWebsite, IEnumerable<StringValueInfo> idAgents)
@@ -222,6 +233,11 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 		public async Task<IEnumerable<RegionInfo>> GetRegionsAsync(int idWebsite)
 		{
 			return await QueryAsync<RegionInfo>("usp_CRM_GetRegions", new { IdWebsite = idWebsite });
+		}
+
+		public async Task<IEnumerable<RoleInfo>> GetUserRolesAsync(int idAppUserContext)
+		{
+			return await QueryAsync<RoleInfo>("usp_CRM_GetAppUserRoles", new { IdAppUserContext = idAppUserContext });
 		}
 	}
 }

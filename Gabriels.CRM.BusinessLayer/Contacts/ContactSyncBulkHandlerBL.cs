@@ -54,8 +54,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			{
 				return true;
 			}
-			
-			var syncWasSuccessful = true;
+
+			var syncErrorMessage = string.Empty;
 
 			var user = _applicationUserProvider.GetApplicationUser();
 			var createBulkContactsList = new List<SyncContact>();
@@ -68,7 +68,11 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				var syncContact = Mapper.Map<SyncContact>(contact);
 				syncContact.Id = contactInfo.IdContact;
 				syncContact.AgentEmail = (await _accountBL.GetAgentEmailByIdAgentAsync(contact.IdAgent));
-
+				syncContact.Notes = !string.IsNullOrWhiteSpace(syncContact.Notes)
+					? syncContact.Notes
+					: string.Join("<br />\r\n",
+						(await _contactsDAL.GetContactNotesAsync(syncContact.Id, user.IdAppUser)).Item1
+						?.Select(i => i.Note).ToList<string>() ?? new List<string>());
 				if (string.IsNullOrEmpty(contact.ExternalSyncInfo.ReSource))
 				{
 					createBulkContactsList.Add(syncContact);
@@ -105,16 +109,17 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 							!response.SyncedContactId.HasValue)
 						{
 							var syncContact = createBulkContactsList[index];
-							ExceptionLogger.LogException(new CRMException(
-								$"reSource Integration - Contacts Sync - Create Contacts With List -  IdContact {syncContact.Id} - Response.Message {response.Message}"));
+							var newError = $"reSource Integration - Contacts Sync - Create Contacts With List -  IdContact {syncContact.Id} - Response.Message {response.Message}";
+							ExceptionLogger.LogException(new CRMException(newError));
+							syncErrorMessage = $"{syncErrorMessage} :: {Environment.NewLine}{newError}";
 						}
 					}
 				}
 				catch (Exception ex)
 				{
-					ExceptionLogger.LogException(
-						new CRMException("reSource Integration - Contacts Sync - Create Contacts With List", ex));
-					syncWasSuccessful = false;
+					var newError = "reSource Integration - Contacts Sync - Create Contacts With List";
+					ExceptionLogger.LogException(new CRMException(newError, ex));
+					syncErrorMessage = $"{syncErrorMessage} :: {Environment.NewLine}{newError} : Message {ex.Message}";
 				}
 			}
 
@@ -144,21 +149,23 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 							!response.SyncedContactId.HasValue)
 						{
 							var syncContact = createBulkContactsList[index];
-							ExceptionLogger.LogException(new CRMException(
-								$"reSource Integration - Contacts Sync - Update Contacts With List -  IdContact {syncContact.Id} - Response.Message {response.Message}"));
+							var newError = $"reSource Integration - Contacts Sync - Update Contacts With List -  IdContact {syncContact.Id} - Response.Message {response.Message}";
+							ExceptionLogger.LogException(new CRMException(newError));
+							syncErrorMessage = $"{syncErrorMessage} :: {Environment.NewLine}{newError}";
 						}
 					}
 				}
 				catch (Exception ex)
 				{
-					ExceptionLogger.LogException(
-						new CRMException("reSource Integration - Contacts Sync - Update Contacts With List", ex));
-					syncWasSuccessful = false;
+					var newError = "reSource Integration - Contacts Sync - Update Contacts With List";
+					ExceptionLogger.LogException(new CRMException(newError, ex));
+					syncErrorMessage = $"{syncErrorMessage} :: {Environment.NewLine}{newError} : Message {ex.Message}";
 				}
 			}
 
 			IEnumerable<ContactBulkSyncInfo> contactBulkSyncInfo = new List<ContactBulkSyncInfo>();
 			//update bulk db
+			var exceptionUpdatingBulk = "reSource Integration - Contacts Sync - Bulk Update Contact ExternalSyncId";
 			try
 			{
 				contactBulkSyncInfo = Mapper.Map<IEnumerable<ContactBulkSyncInfo>>(contactBulkSyncList);
@@ -166,8 +173,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogException(
-					new CRMException("reSource Integration - Contacts Sync - Bulk Update Contact ExternalSyncId", ex));
+				ExceptionLogger.LogException(new CRMException(exceptionUpdatingBulk, ex));
 				throw;
 			}
 
@@ -195,12 +201,17 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogException(
-					new CRMException("reSource Integration - Contacts Sync - Bulk Update Contact ExternalSyncId", ex));
+				ExceptionLogger.LogException(new CRMException(exceptionUpdatingBulk, ex));
 				throw;
 			}
 
-			return syncWasSuccessful;
+
+			if (!string.IsNullOrEmpty(syncErrorMessage))
+			{
+				throw new Exception(syncErrorMessage);
+			}
+
+			return true;
 		}
 	}
 }
