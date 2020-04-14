@@ -293,6 +293,16 @@ namespace LeadManagement.ajax
 							Name = leadType.Key
 						});
 
+							// get the values for contact types
+							var contactTypeGroups = (await ContactsBL.GetContactTypesAsync(currentUser.Website.IdWebsite))
+								.Select(contactType => new
+								{
+									Name = contactType.Name,
+									IdContactType = contactType.IdContactType
+								});
+
+
+
 						// if type greater than 20
 						if (ActionParameters.GetInt("type") > 20)
 						{
@@ -326,6 +336,7 @@ namespace LeadManagement.ajax
 								tagGroups = tags.Where(c => !c.IsPredefined).ToArray(),
 								predefinedTagGroups = tags.Where(c => c.IsPredefined).ToArray(),
 								leadtypegroups = leadTypes,
+								contactTypeGroups,
 								agents = currentUser.RecordType != RecordType.Agent
 									? (await AccountBL.GetAgentsWithOrWithoutUserAccountsByAccountDataAsync(currentUser.IdAccount, currentUser.IdAgent, null, 50)).Item1
 									.Select(agentData => new { agentData.IdAgent, agentData.AgentName })

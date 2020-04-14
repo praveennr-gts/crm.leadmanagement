@@ -83,7 +83,8 @@ namespace Gabriels.CRM.LeadManagement
        public int IdDripEmail { get; set; }
        public string IdStatusGroups { get; set; }
        public string IdLeadTypeGroups { get; set; }
-       public string IdContacts { get; set; }
+	   public string IdContactTypeGroups { get; set; }		
+	   public string IdContacts { get; set; }
        public string IdTagGroups { get; set; }
        public int ProcessStatus { get; set; }
        public string ScheduledDateTime { get; set; }
@@ -94,22 +95,23 @@ namespace Gabriels.CRM.LeadManagement
        public string CampaignPublicAccessToken { get; set; }
        public CampaignReciepientGroups(DataRow Record)
        {
-           IdCampaign = (Record.Table.Columns.Contains("IdCampaign")) ? Convert.ToInt32(Record["IdCampaign"]) : 0;
-           IdContacts = (Record.Table.Columns.Contains("IdContacts")) ? Convert.ToString(Record["IdContacts"]) : "";
-           IdDripEmail = (Record.Table.Columns.Contains("IdDripEmail")) ? Convert.ToInt32(Record["IdDripEmail"]) : 0;
-           IdStatusGroups = (Record.Table.Columns.Contains("IdStatusGroups")) ? Convert.ToString(Record["IdStatusGroups"]) : "";
-           IdLeadTypeGroups = (Record.Table.Columns.Contains("IdLeadTypeGroups")) ? Convert.ToString(Record["IdLeadTypeGroups"]) : "";
-           IdTagGroups = (Record.Table.Columns.Contains("IdTagGroups")) ? Convert.ToString(Record["IdTagGroups"]) : "";
-           ProcessStatus = (Record.Table.Columns.Contains("ProcessStatus")) ? Convert.ToInt32(Record["ProcessStatus"]) : 0;
+			IdCampaign = (Record.Table.Columns.Contains("IdCampaign")) ? Convert.ToInt32(Record["IdCampaign"]) : 0;
+			IdContacts = (Record.Table.Columns.Contains("IdContacts")) ? Convert.ToString(Record["IdContacts"]) : "";
+			IdDripEmail = (Record.Table.Columns.Contains("IdDripEmail")) ? Convert.ToInt32(Record["IdDripEmail"]) : 0;
+			IdStatusGroups = (Record.Table.Columns.Contains("IdStatusGroups")) ? Convert.ToString(Record["IdStatusGroups"]) : "";
+			IdLeadTypeGroups = (Record.Table.Columns.Contains("IdLeadTypeGroups")) ? Convert.ToString(Record["IdLeadTypeGroups"]) : "";
+			IdContactTypeGroups = (Record.Table.Columns.Contains("IdContactTypeGroups")) ? Convert.ToString(Record["IdContactTypeGroups"]) : "";
+			IdTagGroups = (Record.Table.Columns.Contains("IdTagGroups")) ? Convert.ToString(Record["IdTagGroups"]) : "";
+			ProcessStatus = (Record.Table.Columns.Contains("ProcessStatus")) ? Convert.ToInt32(Record["ProcessStatus"]) : 0;
 
-		   var timezoneBL = Container.Resolve<ITimeZoneBL>();
-		   ScheduledDateTime = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["ScheduledDateTime"], AuthenticationManager.CurrentUser.UTCOffsetMinutes)) ?? String.Empty;
-		   DateCreated = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes)) ?? String.Empty;
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
+			ScheduledDateTime = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["ScheduledDateTime"], AuthenticationManager.CurrentUser.UTCOffsetMinutes)) ?? String.Empty;
+			DateCreated = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes)) ?? String.Empty;
 
-           CampaignName = (Record.Table.Columns.Contains("CampaignName")) ? Convert.ToString(Record["CampaignName"]) : "";
-           CampaignEmailSubject = (Record.Table.Columns.Contains("CampaignEmailSubject")) ? Convert.ToString(Record["CampaignEmailSubject"]) : "";
-           CampaignPublicAccessToken = (Record.Table.Columns.Contains("CampaignPublicAccessToken")) ? Convert.ToString(Record["CampaignPublicAccessToken"]) : "";
-           ContactsInfo = new List<KeyValuePair<int, string>>();
+			CampaignName = (Record.Table.Columns.Contains("CampaignName")) ? Convert.ToString(Record["CampaignName"]) : "";
+			CampaignEmailSubject = (Record.Table.Columns.Contains("CampaignEmailSubject")) ? Convert.ToString(Record["CampaignEmailSubject"]) : "";
+			CampaignPublicAccessToken = (Record.Table.Columns.Contains("CampaignPublicAccessToken")) ? Convert.ToString(Record["CampaignPublicAccessToken"]) : "";
+			ContactsInfo = new List<KeyValuePair<int, string>>();
 
        }
        public CampaignReciepientGroups()
