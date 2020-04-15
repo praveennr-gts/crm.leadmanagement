@@ -15,6 +15,7 @@ BEGIN
 		,@IdContacts VARCHAR(MAX)
 		,@IdStatusGroups VARCHAR(MAX)
 		,@IdLeadTypeGroups VARCHAR(MAX)
+		,@IdContactTypeGroups VARCHAR(MAX)
 		,@IdTagGroups VARCHAR(MAX)
 		,@IdAccountGroup INT
 		,@IdAccount INT
@@ -29,6 +30,7 @@ BEGIN
 		,@IdStatusGroups = LTRIM(RTRIM(IdStatusGroups))
 		,@IdTagGroups = LTRIM(RTRIM(IdTagGroups))
 		,@IdLeadTypeGroups = LTRIM(RTRIM(IdLeadTypeGroups))
+		,@IdContactTypeGroups = LTRIM(RTRIM(IdContactTypeGroups))
 		,@IdAccountGroup = IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
 		,@IdAgent = b.IdRecord
@@ -94,6 +96,12 @@ BEGIN
 	SELECT DISTINCT LTRIM(RTRIM([Value]))
 	FROM dbo.Split(@IdTagGroups, ',')
 	
+	DECLARE @IdContactTypeGroupsTable TABLE (IdContactTypeGroup INT PRIMARY KEY)
+
+	INSERT INTO @IdContactTypeGroupsTable
+	SELECT DISTINCT LTRIM(RTRIM([Value]))
+	FROM dbo.Split(@IdContactTypeGroups, ',')
+	
 	SELECT IdContact INTO #TEMP FROM ContactSecondaryOwners 
 	WHERE AssignmentType in ('city-realty','clearing-center') 
 	AND (@RecordType = 3 OR (@RecordType = 2 AND ISNULL(Idagent,'') <> ''))
@@ -114,6 +122,7 @@ BEGIN
 			AND t.Active = 1
 		LEFT JOIN Configuration_Tags cts WITH (NOLOCK) ON t.IdTag = cts.IdTag
 			AND cts.IsCompanySendOnly = 1
+		LEFT JOIN ContactTypes CT WITH (NOLOCK) ON CT.IdContact = a.IdContact
 		INNER JOIN ContactEmails ce ON ce.IdContact = a.IdContact
 			AND ce.[Primary] = 1 AND ISNULL(ce.Email,'')<>''
 		LEFT JOIN Cache_ParentAccounts CP
@@ -176,6 +185,13 @@ BEGIN
 					AND t.IdTag IN (
 						SELECT IdTagGroup
 						FROM @IdTagGroupsTable
+						)
+					)
+				OR (
+					LEN(@IdContactTypeGroups) > 0
+					AND CT.IdContactType IN (
+						SELECT IdContactTypeGroup
+						FROM @IdContactTypeGroupsTable
 						)
 					)
 				)
