@@ -247,6 +247,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 				.IncludeBase<CampaignInfo, Entities.Campaigns.Campaign>();
 				
 			CreateMap<ContactTagInfo, ContactTag>();
+			CreateMap<ContactTag, ContactTagInfo>()
+				.ForMember(dst => dst.Name, map => map.MapFrom(src => src.Name.Trim()));
 
 			CreateMap<AgentMatchingResidentialBuyersInfo, AgentMatchingResidentialBuyers>();
 			CreateMap<AgentMatchingRentersInfo, AgentMatchingRenters>();
