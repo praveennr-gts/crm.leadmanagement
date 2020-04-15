@@ -865,7 +865,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
 			var idAgentsEql = string.Empty;
 			if (idAgents != null && idAgents.Any())
 			{
-				idAgentsEql = string.Format(" and ({0})", string.Join(" or ", idAgents.Select(idAgent => string.Format("endeca:matches(., \"IdAgents\", \"{0}\", \"all\")", idAgent))));
+				idAgentsEql = string.Format(" and ({0})", string.Join(" or ", idAgents.Select(idAgent => string.Format("endeca:matches(., \"IdAgentsShared\", \"{0}\", \"all\")", idAgent))));
 			}
 
 			// showCompanyListingsOnly and showMlsListingsOnly are exclusive conditions, however not Company may mean MLS/Agent or All listings
