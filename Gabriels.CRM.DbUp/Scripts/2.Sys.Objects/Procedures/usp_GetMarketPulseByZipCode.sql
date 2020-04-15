@@ -39,6 +39,13 @@ BEGIN
 	INNER JOIN Cache_ParentAccounts b WITH (NOLOCK) ON a.IdAccountGroup = b.IdAccountGroup
 		AND a.IdAccount = b.IdAccount
 	WHERE b.IdWebsite = @IdWebsite
+	
+	SELECT @IdWebsite = b.ClientIdWebSite
+	FROM AppUser a WITH (NOLOCK)
+	INNER JOIN Cache_ParentAccounts b WITH (NOLOCK) ON a.IdAccountGroup = b.IdAccountGroup
+		AND a.IdAccount = b.IdAccount
+	WHERE a.IdAppUser = @IdAppUser
+		AND a.Active = 'Y'
 
 	SELECT @BuyerNeeds = Count(a.Idcontact)
 	FROM contact a WITH (NOLOCK)
