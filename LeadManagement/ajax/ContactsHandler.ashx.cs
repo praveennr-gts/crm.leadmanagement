@@ -402,7 +402,6 @@ namespace LeadManagement.ajax
 
 				case AddContactTag:
 				{
-					actionResult = new ProcessActionResult();
 					var contactTagData = ActionParameters.GetString("contactTag");
 					var tag = (ContactTag) LeadManagementHelper.Deserialize(contactTagData, typeof(ContactTag));
 					tag.IsPredefined = AuthorizationManager.IsUserAuthorized(
@@ -413,32 +412,23 @@ namespace LeadManagement.ajax
 												PermissionKey.AssociateCompanySendOnlyTag) && tag.IsCompanySendOnly;
 					tag.IsRestricted = AuthorizationManager.IsUserAuthorized(
 											PermissionKey.ManageRestrictedTag) && tag.IsRestricted;
-					if (string.IsNullOrEmpty(tag.Name))
+					if (string.IsNullOrWhiteSpace(tag.Name))
 					{
-						actionResult.Message = "Invalid Tag Data";
-						actionResult.Status = false;
-						return actionResult;
+						return new ProcessActionResult {Status = false, Message = "Invalid Tag Data"};
 					}
 
 					try
 					{
 						var contactTag = await ContactsBL.CreateContactTagAsync(tag);
-						if (contactTag != null && contactTag.IdTag > 0)
-						{
-							return new ProcessActionResult {Status = true, Data = new {contactTag}};
-						}
-						else
-						{
-							return new ProcessActionResult {Status = false};
-						}
+						return contactTag != null && contactTag.IdTag > 0
+							? new ProcessActionResult {Status = true, Data = new {contactTag}}
+							: new ProcessActionResult {Status = false};
 					}
 					catch (Exception ex)
 					{
 						ExceptionLogger.LogException(new CRMException(
 							$"AddContactTag parsing error. JSON [{ActionParameters.GetString("contactTag")}]", ex));
-						actionResult.Message = "Invalid Tag Data";
-						actionResult.Status = false;
-						return actionResult;
+						return new ProcessActionResult {Status = false, Message = "Invalid Tag Data"};
 					}
 				}
 

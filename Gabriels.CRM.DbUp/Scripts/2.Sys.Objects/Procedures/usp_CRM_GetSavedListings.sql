@@ -14,28 +14,30 @@ AS
 BEGIN
 	DECLARE @IdUser INT
 		,@WebSiteUrl VARCHAR(200)
+		,@IdAccountGroup INT
+		,@IdAccount INT
 
 	SELECT @IdUser = IdUser
-	FROM Lead WITH (NOLOCK)
+		,@IdAccountGroup = b.IdAccountGroup
+		,@IdAccount = b.IdAccount
+	FROM Lead a WITH (NOLOCK)
+	INNER JOIN Contact b WITH (NOLOCK) ON a.IdContact = b.IdContact
 	WHERE IdLead = @IdLead
 
-	SELECT @WebSiteUrl = 'http://' + Websiteurl + '/'
-	FROM vw_CMS_WebsiteURLsPerId
-	WHERE IdWebsite = @IdWebsite
+	SELECT @WebSiteUrl = 'https://' + Websiteurl + '/ListingDetail/'
+	FROM Configuration_AccountGroupCRMUrlAssociation
+	WHERE IdAccountGroup = @IdAccountGroup
+		AND (
+			IdAccount = @IdAccount
+			OR IdAccount = 0
+			)
 
 	SELECT ISNULL(Channel, '') AS Channel
 		,ISNULL(Title, '') AS Title
 		,1 AS IsSaved
 		,IsAlert
 		,ISNULL(CallString, '') AS CallString
-		,SeoURL =CASE 
-					WHEN CallString LIKE '%-%'
-						THEN CASE 
-								WHEN ISNUMERIC(LEFT(CallString, CHARINDEX('-', CallString) - 1)) = 1
-									THEN dbo.udf_CRM_GetListingUrl_IdListing(CallString, 'url')
-								ELSE @WebSiteUrl + 'id/' + CallString
-								END
-					END
+		,SeoURL = @WebSiteUrl + CallString
 		,DateCreated = CONVERT(VARCHAR, DateCreated, 20)
 		,SearchLocation
 	FROM dbo.vw_Personalization_Saved_Searches_Listings
@@ -54,24 +56,9 @@ BEGIN
 		,CAST(@IdWebsite AS VARCHAR) + '-l-' + IdListing AS CallString
 		,SeoURL = CASE 
 			WHEN CAST(@IdWebsite AS VARCHAR) + '-l-' + IdListing LIKE '526-l%'
-				OR CAST(@IdWebsite AS VARCHAR) + '-l-' + IdListing LIKE '510-l%'
-				OR CAST(@IdWebsite AS VARCHAR) + '-l-' + IdListing LIKE '512-l%'
-				OR CAST(@IdWebsite AS VARCHAR) + '-l-' + IdListing LIKE '527-l%'
-				OR CAST(@IdWebsite AS VARCHAR) + '-l-' + IdListing LIKE '591-l%'
-				OR CAST(@IdWebsite AS VARCHAR) + '-l-' + IdListing LIKE '593-l%'
-				OR CAST(@IdWebsite AS VARCHAR) + '-l-' + IdListing LIKE '594-l%'
-				OR CAST(@IdWebsite AS VARCHAR) + '-l-' + IdListing LIKE '595-l%'
-				OR CAST(@IdWebsite AS VARCHAR) + '-l-' + IdListing LIKE '611-l%'
-				OR CAST(@IdWebsite AS VARCHAR) + '-l-' + IdListing LIKE '612-l%'
-				THEN 'http://www.elliman.com/' + dbo.udf_CRM_GetListing_IdMLS(CAST(@IdWebsite AS VARCHAR) + '-l-' + IdListing)
-			ELSE CASE 
-					WHEN CAST(@IdWebsite AS VARCHAR) + '-l-' + IdListing LIKE '%-%'
-						THEN CASE 
-								WHEN ISNUMERIC(LEFT(CAST(@IdWebsite AS VARCHAR) + '-l-' + IdListing, CHARINDEX('-', CAST(@IdWebsite AS VARCHAR) + '-l-' + IdListing) - 1)) = 1
-									THEN dbo.udf_CRM_GetListingUrl_IdListing(CAST(@IdWebsite AS VARCHAR) + '-l-' + IdListing, 'url')
-								ELSE @WebSiteUrl + 'id/' + CAST(@IdWebsite AS VARCHAR) + '-l-' + IdListing
-								END
-					END
+				OR CAST(@IdWebsite AS VARCHAR) + '-l-' + IdListing LIKE '170-l%'
+				THEN @WebSiteUrl + dbo.udf_CRM_GetListingUrl_IdListing(CAST(@IdWebsite AS VARCHAR) + '-l-' + IdListing, 'IdListing')
+			ELSE @WebSiteUrl + CAST(@IdWebsite AS VARCHAR) + '-l-' + IdListing
 			END
 		,ReportDate AS DateCreated
 		,'' AS SearchLocation
