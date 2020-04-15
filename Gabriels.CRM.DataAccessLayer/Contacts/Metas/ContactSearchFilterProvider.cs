@@ -689,7 +689,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 									.Term(term => term.Verbatim()
 										.Field(field => field.ExternalSyncInfo.ReSource)
 										.Value(string.Empty))))))
-				}).MinimumShouldMatch(MinimumShouldMatch.Percentage(50.0)));
+				}));
 		}
 	}
 }
