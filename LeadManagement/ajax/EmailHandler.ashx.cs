@@ -387,7 +387,7 @@ namespace LeadManagement.ajax
 				new SqlParameter("@IdStatusGroups", idStatusGroups),
 				new SqlParameter("@IdTagGroups", idTagGroups),
 				new SqlParameter("@IdLeadTypeGroups", idLeadTypeGroups),
-				new SqlParameter("@idContactTypeGroups", idLeadTypeGroups),
+				new SqlParameter("@idContactTypeGroups", idContactTypeGroups),
 				new SqlParameter("@AuthenticationToken", string.IsNullOrEmpty(agentAuthenticationToken)
 					? currentUser.Token
 					: agentAuthenticationToken),
