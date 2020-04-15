@@ -80,20 +80,30 @@ namespace Gabriels.CRM.LeadManagement
 
 			get
 			{
-				var dateField = _EneListing.ContainsKey("RecordType") &&
-								!string.IsNullOrEmpty(_EneListing["RecordType"]) &&
-								Convert.ToString(_EneListing["RecordType"]) == "R"
-					? "SoldOrRentedDate"
-					: "DateNewSource";
+				DateTime date = new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+				var timezoneBL = Container.Resolve<ITimeZoneBL>();
 
-				if (!_EneListing.ContainsKey(dateField))
+				return !_EneListing.ContainsKey("DateNewSource") ?
+					"" : timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(date.AddMilliseconds(Convert.ToDouble(_EneListing["DateNewSource"])), AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy");
+			}
+			set { }
+
+		}
+
+		public string SoldOrRentedDate
+		{
+
+			get
+			{
+				if (!_EneListing.ContainsKey("SoldOrRentedDate"))
 					return string.Empty;
 
 				var date = new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc);
 				var timezoneBL = Container.Resolve<ITimeZoneBL>();
 
 				return timezoneBL.ConvertDateTimeToString(
-					timezoneBL.ConvertToLocalDateTime(date.AddMilliseconds(Convert.ToDouble(_EneListing[dateField])),
+					timezoneBL.ConvertToLocalDateTime(
+						date.AddMilliseconds(Convert.ToDouble(_EneListing["SoldOrRentedDate"])),
 						AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy");
 			}
 			set { }
