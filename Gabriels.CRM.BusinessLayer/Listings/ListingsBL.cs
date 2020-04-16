@@ -372,14 +372,32 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			}
 
 			
-			if (filters.ContainsKey("count"))
+			if (filters.ContainsKey("to"))
 			{
-				var count = Convert.ToInt32(filters["count"]);
+				var count = Convert.ToInt32(filters["to"]);
 				if (count > 0)
 					maxRecords = count;
 			}
 
-			var listingESInfoList = await _listingsDAL.GetFilteredListingsAsync(accountHierarchyList, currentUser.Website.ClientIdWebsite, listingsQueryAccountFilterType,  filters, null, elasticSearchType, 0, maxRecords);
+			var from = 0;
+			if (filters.ContainsKey("from"))
+			{
+				from = Convert.ToInt32(filters["from"]);
+			}
+
+			var orderBy = "DateNewSource";
+			if (filters.ContainsKey("orderBy"))
+			{
+				orderBy = Convert.ToString(filters["orderBy"]);
+			}
+
+			var orderAscending = false;
+			if (filters.ContainsKey("orderAscending"))
+			{
+				orderAscending = Convert.ToBoolean(filters["orderAscending"]);
+			}
+
+			var listingESInfoList = await _listingsDAL.GetFilteredListingsAsync(accountHierarchyList, currentUser.Website.ClientIdWebsite, listingsQueryAccountFilterType,  filters, null, elasticSearchType, from, maxRecords, orderBy, orderAscending);
 
 			var listingESList = new List<ListingES>();
 			if (listingESInfoList != null && listingESInfoList.Item2 > 0)
