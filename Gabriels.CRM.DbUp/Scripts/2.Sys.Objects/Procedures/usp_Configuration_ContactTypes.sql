@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_Configuration_ContactTypes') IS NOT NULL
 	DROP PROCEDURE usp_Configuration_ContactTypes
 GO
 
-CREATE PROCEDURE [dbo].[usp_Configuration_ContactTypes]  @IdWebsite INT = NULL
+CREATE PROCEDURE [dbo].[usp_Configuration_ContactTypes] @IdWebsite INT = NULL
 AS
 BEGIN
 	IF @IdWebsite IS NULL
@@ -16,7 +16,7 @@ BEGIN
 			,[base].LeadType
 			,[base].[Key] AS 'Key'
 		FROM Contact_ContactTypes [base] WITH (NOLOCK)
-		ORDER BY [IdContactType]
+		ORDER BY [Key]
 	ELSE
 		SELECT [website].IdContactType
 			,[website].IdWebsite
@@ -38,7 +38,7 @@ BEGIN
 		INNER JOIN Configuration_Website_ContactTypes [website] WITH (NOLOCK) ON [website].IdWebsite = [website_overrides].IdWebsite
 			AND [website].IdContactType = [website_overrides].IdContactType
 		WHERE [website].Enabled = 1
-		ORDER BY [IdContactType]
+		ORDER BY [Name]
 END
 
 GO
