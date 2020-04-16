@@ -31,7 +31,7 @@ BEGIN
 			,[Key]
 		FROM Configuration_WebsiteLeadTypes 
 		WHERE IdWebsite = 0
-		ORDER BY Name ASC
+		ORDER BY IdLeadType ASC
 	END
 	ELSE
 	BEGIN
@@ -40,13 +40,12 @@ BEGIN
 			,[Key]
 		FROM Configuration_WebsiteLeadTypes 
 		WHERE IdWebsite = @IdWebsite
-		ORDER BY Name ASC
+		ORDER BY IdLeadType ASC
 	END
 END
+
 GO
 
 GRANT EXEC
 	ON [dbo].usp_Configuration_LeadType
 	TO [crm]
-
-GO
