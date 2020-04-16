@@ -1,5 +1,4 @@
 ﻿using Gabriels.CRM.BusinessLayer.Base;
-using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.BusinessLayer.Contacts.Getters;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using Gabriels.CRM.BusinessLayer.Entities.Deals;
@@ -7,7 +6,6 @@ using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Utilities;
 using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
-using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts.Getters;
 using System;
 using System.Collections.Generic;
@@ -42,12 +40,11 @@ namespace Gabriels.CRM.BusinessLayer.Deals.Processsors
 
 				var ids = deals.Where(d => d.IdContact > 0).Select(d => d.IdContact).ToList();
 
-				IEnumerable<ContactESInfo> contacts = new List<ContactESInfo>();
 				IEnumerable<ContactInfo> contactInfoCollection = new List<ContactInfo>();
 				
 				if (ids.Any())
 				{
-					contacts = await _contactsByContactIdsAllFieldsResultGetter.GetAsync(ids);
+					var contacts = await _contactsByContactIdsAllFieldsResultGetter.GetAsync(ids);
 					contactInfoCollection = await Task.WhenAll(contacts.ToList().ConvertAll(async item => await _contactInfoByContactESInfoGetter.GetRecordAsync(item)));
 				}				
 
@@ -65,18 +62,19 @@ namespace Gabriels.CRM.BusinessLayer.Deals.Processsors
 					deal.DateCreated = _timeZoneBL.ConvertDateTimeToString(
 							_timeZoneBL.ConvertToLocalDateTime(deal.DateCreated, user.UTCOffsetMinutes), DateFormat) ?? String.Empty;
 
-					if(!String.IsNullOrEmpty(deal.IdListing)) 
+					if(!string.IsNullOrEmpty(deal.IdListing))
 					{
-						deal.SeoURL = deal.IdListing.ToLower().Contains("manual") ? "#" : String.Format("http://{0}/id/{1}", user.Website.WebsiteUrl, deal.IdListing);
+						deal.SeoURL = deal.IdListing.ToLower().Contains("manual")
+							? "#"
+							: $"/ListingDetail/{deal.IdListing}";
 					}
 					else
 					{
-						deal.SeoURL = "";
+						deal.SeoURL = string.Empty;
 					}
 
 					if (deal.IdContact > 0 && contactInfoCollection.Any())
 					{
-						
 						var leadContactData = Mapper.Map<Contact>(contactInfoCollection.ToList().Find(c => c.IdContact == deal.IdContact));
 						if (leadContactData != null)
 						{

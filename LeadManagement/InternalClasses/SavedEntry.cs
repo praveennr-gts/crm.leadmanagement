@@ -1,11 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BusinessLayer.TimeZone;
+using Gabriels.CRM.ModuleContainer;
+using System;
 using System.Data;
 using System.Linq;
-using Gabriels.CRM.BusinessLayer.Entities.Account;
-using Gabriels.CRM.BusinessLayer.TimeZone;
-using Gabriels.CRM.Common.Logging;
-using Gabriels.CRM.ModuleContainer;
 
 namespace Gabriels.CRM.LeadManagement
 {
@@ -49,47 +47,47 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region Constructor
-        public SavedEntry(DataRow Record, EntryType Type, Website Website)
+        public SavedEntry(DataRow record, EntryType type, Website website)
         {
             
-            this.Channel = Convert.ToString(Record["Channel"]);
-            this.Title = Convert.ToString(Record["Title"]);
-            this.IsSaved = !String.IsNullOrEmpty(Convert.ToString(Record["IsAlert"])); // Y or N for saved listings, "" for viewed listings
+            this.Channel = Convert.ToString(record["Channel"]);
+            this.Title = Convert.ToString(record["Title"]);
+            this.IsSaved = !String.IsNullOrEmpty(Convert.ToString(record["IsAlert"])); // Y or N for saved listings, "" for viewed listings
 
-            if(Type == EntryType.Listing)
+            if(type == EntryType.Listing)
             {
-                IdListing = Convert.ToString(Record["CallString"]);
-                this.SeoURL = String.Format("{0}/id/{1}" ,  Website.WebsiteUrl, IdListing);
-            }else
-            {
-                this.SeoURL = String.Format("{0}/{1}" ,  Website.WebsiteUrl, Convert.ToString(Record["CallString"]));
-            }
-            
-            this.SeoURL = String.Format("http://{0}", this.SeoURL.Replace("//", "/"));
-
-			var timezoneBL = Container.Resolve<ITimeZoneBL>();
-			DateCreated = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy h:mm tt");
-           
-            this.IsAlert = Convert.ToBoolean(Convert.ToString(Record["IsAlert"])=="Y");
-            if (!String.IsNullOrEmpty(Convert.ToString(Record["SearchLocation"])))
-            {
-                string[] locations = Convert.ToString(Record["SearchLocation"]).Split(';');
-                List<string> locationParts = locations.Select(Loc => Loc.Contains(":") ? Loc.Split(':')[0].Replace("^", ", ") : Loc.Replace("^", ", ")).ToList();
-                this.SearchLocation = String.Join(";", locationParts.ToArray());
+                IdListing = Convert.ToString(record["CallString"]);
+                this.SeoURL = $"/ListingDetail/{IdListing}";
             }
             else
             {
-                //very often the searchlocation is null even for saved searches. 
+                this.SeoURL = $"{website.WebsiteUrl}/{Convert.ToString(record["CallString"])}";
+            }
+            
+            this.SeoURL = $"http://{this.SeoURL.Replace("//", "/")}";
+
+			var timezoneBL = Container.Resolve<ITimeZoneBL>();
+			DateCreated = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy h:mm tt");
+           
+            this.IsAlert = Convert.ToBoolean(Convert.ToString(record["IsAlert"])=="Y");
+            if (!String.IsNullOrEmpty(Convert.ToString(record["SearchLocation"])))
+            {
+                string[] locations = Convert.ToString(record["SearchLocation"]).Split(';');
+                var locationParts = locations.Select(loc => loc.Contains(":")
+                    ? loc.Split(':')[0].Replace("^", ", ")
+                    : loc.Replace("^", ", ")).ToList();
+                this.SearchLocation = string.Join(";", locationParts.ToArray());
+            }
+            else
+            {
+                //very often the search location is null even for saved searches. 
                 this.SearchLocation = "";
             }
-            DisplayTitle = (String.IsNullOrEmpty(SearchLocation)
+            DisplayTitle = (string.IsNullOrEmpty(SearchLocation)
                                 ? Title
-                                : String.Format("{0} - {1}", Title, SearchLocation));
+                                : $"{Title} - {SearchLocation}");
 
         }
-     
-        
-
         
         #endregion
     }
