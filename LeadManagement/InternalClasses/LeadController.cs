@@ -299,37 +299,38 @@ namespace Gabriels.CRM.LeadManagement
 			return result;
 		}
 
-		public static List<KeyValuePair<string, int>> GetLeadType(int IdAccount, int IdAccountGroup, string WebsiteName = null)
+		public static List<KeyValuePair<string, int>> GetLeadType(int idAccount, int idAccountGroup,
+			string websiteName = null)
 		{
-			List<KeyValuePair<string, int>> result = new List<KeyValuePair<string, int>>();
-			SqlParameter[] parameters = new SqlParameter[]
-											{
-												new SqlParameter("@IdAccountGroup", IdAccountGroup),
-												new SqlParameter( "@IdAccount", IdAccount)
-											};
+			var result = new List<KeyValuePair<string, int>>();
+			IDataParameter[] parameters =
+			{
+				new SqlParameter("@IdAccountGroup", idAccountGroup),
+				new SqlParameter("@IdAccount", idAccount)
+			};
 			try
 			{
-
-				DataSet leadtype = DbHelperSQL.RunProcedure("usp_Configuration_LeadType", parameters, "type");
-				if (leadtype != null)
+				var leadType = DbHelperSQL.RunProcedure("usp_Configuration_LeadType", parameters, "type");
+				if (leadType != null)
 				{
-					bool useWebsiteNameForWebLeadType = false;
-					if (!String.IsNullOrEmpty(WebsiteName) && IdAccountGroup != 10 && IdAccountGroup != 170)
+					var useWebsiteNameForWebLeadType = !string.IsNullOrEmpty(websiteName) &&
+														idAccountGroup != 10 &&
+														idAccountGroup != 170;
+					foreach (DataRow record in leadType.Tables[0].Rows)
 					{
-						useWebsiteNameForWebLeadType = true;
+						string leadTypeName = useWebsiteNameForWebLeadType &&
+											Convert.ToInt32(record["IdLeadType"]) == 10
+							? websiteName
+							: Convert.ToString(record["Name"]);
+						result.Add(new KeyValuePair<string, int>(leadTypeName, Convert.ToInt32(record["IdLeadType"])));
 					}
-					foreach (DataRow record in leadtype.Tables[0].Rows)
-					{
-						string leadtypename = useWebsiteNameForWebLeadType && Convert.ToInt32(record["IdLeadType"]) == 10 ? WebsiteName : Convert.ToString(record["Name"]);
-						result.Add(new KeyValuePair<string, int>(leadtypename, Convert.ToInt32(record["IdLeadType"])));
-					}
-
 				}
-
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogException(new CRMException(String.Format("LeadController GetLeadType Error IdAccount:{0} IdAccountGroup:{1} ", IdAccount, IdAccountGroup), ex));
+				ExceptionLogger.LogException(new CRMException(
+					string.Format("LeadController GetLeadType Error IdAccount:{0} IdAccountGroup:{1} ", idAccount,
+						idAccountGroup), ex));
 			}
 
 			return result;

@@ -140,8 +140,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 						? src.Addresses.FirstOrDefault().Zip
 						: string.Empty))
 				.ForMember(dst => dst.Notes, map => map.MapFrom(
-					src => src.Notes != null && src.Notes.FirstOrDefault() != null
-						? src.Notes.FirstOrDefault().Note
+					src => src.Notes != null && src.Notes.Count > 0
+						? string.Join("<br />\r\n", src.Notes.Select(i => i.Note).ToList())
 						: string.Empty));
 
 			CreateMap<ContactFollowUpInfo, ContactFollowUp>();
@@ -247,6 +247,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 				.IncludeBase<CampaignInfo, Entities.Campaigns.Campaign>();
 				
 			CreateMap<ContactTagInfo, ContactTag>();
+			CreateMap<ContactTag, ContactTagInfo>()
+				.ForMember(dst => dst.Name, map => map.MapFrom(src => src.Name.Trim()));
 
 			CreateMap<AgentMatchingResidentialBuyersInfo, AgentMatchingResidentialBuyers>();
 			CreateMap<AgentMatchingRentersInfo, AgentMatchingRenters>();
