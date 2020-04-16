@@ -114,6 +114,8 @@ namespace Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing
 
 		public string DateNewSource { get; set; }
 
+		public string SoldOrRentedDate { get; set; }
+
 		public int DaysOnMarket { get; set; }
 
 		public string DecodeConstructionType { get; set; }
@@ -149,7 +151,7 @@ namespace Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing
 
 		public string IdBroker { get; set; }
 
-		public int IdClient { get; set; }
+		public int[] IdClient { get; set; }
 
 		public string IdListing { get; set; }
 

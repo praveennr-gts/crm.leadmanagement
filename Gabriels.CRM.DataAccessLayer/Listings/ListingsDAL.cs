@@ -485,7 +485,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 				if (!string.IsNullOrEmpty(idAgents))
 				{
 					queryContainer = queryContainer &&
-									_listingSearchFilterProvider.GetIdAgentArrayFilter(idAgents.Split(','));
+									_listingSearchFilterProvider.GetIdAgentsSharedFilter(idAgents.Split(','));
 				}
 			}
 

@@ -14,9 +14,6 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.RecordES.Listing
 		[JsonProperty("_id")]
 		public string _Id { get; set; }
 
-		[JsonProperty("idClient")]
-		public int IdClient { get; set; }
-
 		[Nested]
 		[JsonProperty("advertiser")]
 		public new ListingAdvertiser Advertiser

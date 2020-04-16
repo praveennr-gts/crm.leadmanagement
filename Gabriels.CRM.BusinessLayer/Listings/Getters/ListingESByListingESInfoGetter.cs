@@ -33,12 +33,16 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Getters
 
 				var listingES = Mapper.Map<ListingES>(listingESInfo);
 
-				listingES.DateNewGTS = listingES.DateAdded != null && listingES.DateAdded > DateTime.MinValue
+				listingES.DateNewGTS = listingES.DateAdded > DateTime.MinValue
 												? _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(listingES.DateAdded, user.UTCOffsetMinutes), DateFormat)
 												: string.Empty;
-				listingES.DateNewSource = listingES.DateLastUpdated != null && listingES.DateLastUpdated > DateTime.MinValue
+				listingES.DateNewSource = listingES.DateLastUpdated > DateTime.MinValue
 											? _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(listingES.DateLastUpdated, user.UTCOffsetMinutes), DateFormat)
 											: string.Empty;
+
+				listingES.SoldOrRentedDate = listingESInfo.Meta.Date.SoldOrRented != null && listingESInfo.Meta.Date.SoldOrRented > DateTime.MinValue
+					? _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(listingESInfo.Meta.Date.SoldOrRented, user.UTCOffsetMinutes), DateFormat)
+					: string.Empty;
 
 				if (string.IsNullOrEmpty(listingES.SeoURL) && !string.IsNullOrEmpty(listingESInfo.Meta.Website))
 				{

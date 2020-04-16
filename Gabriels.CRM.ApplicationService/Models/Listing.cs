@@ -31,10 +31,6 @@ namespace Gabriels.CRM.ApplicationService.Models
 
 		public string FacebookUrl { get; set; }
 
-		public int IdAccount { get; set; }
-
-		public int IdAccountGroup { get; set; }
-
 		public string InstagramUrl { get; set; }
 
 		public string LandTenure { get; set; }

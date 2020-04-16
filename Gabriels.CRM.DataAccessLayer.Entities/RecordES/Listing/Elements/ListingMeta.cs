@@ -34,6 +34,9 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.RecordES.Listing.Elements
 		[JsonProperty("idMLS")]
 		public string IdMLS { get; set; }
 
+		[JsonProperty("idAgentsShared")]
+		public string[] IdAgentsShared { get; set; }
+
 		[JsonProperty("idProperty")]
 		public string IdProperty { get; set; }
 

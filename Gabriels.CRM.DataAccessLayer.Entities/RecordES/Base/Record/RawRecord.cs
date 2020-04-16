@@ -18,6 +18,9 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.RecordES.Base.Record
 		[JsonProperty("id")]
 		public string Id { get; set; }
 
+		[JsonProperty("idClient")]
+		public int[] IdClient { get; set; }
+
 		[JsonProperty("account")]
 		public string Account { get; set; }
 
