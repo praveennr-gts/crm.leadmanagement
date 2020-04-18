@@ -11,7 +11,8 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Account
 		public string Email { get; set; }
 		public string ReplyToEmail { get; set; }
 		public string ContextName { get; set; }
+		public string IdRecord { get; set; }
 		public int RecordType { get; set; }
-		public int IdContactStatus { get; set; }
+		public int IdUserStatus { get; set; }
 	}
 }
