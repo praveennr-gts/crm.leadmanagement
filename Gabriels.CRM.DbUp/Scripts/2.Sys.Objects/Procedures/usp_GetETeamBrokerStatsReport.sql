@@ -15,6 +15,7 @@ CREATE PROCEDURE [dbo].[usp_GetETeamBrokerStatsReport] @IdAccountGroup INT
 	,@EndDate DATETIME = NULL
 	,@IdAgent NVARCharTVP ReadOnly
 	,@IdAppUserCityRealtyMember INT = NULL
+	,@IdAppUserETeamMember INT = NULL
 	,@IdRegion INT = NULL
 AS
 BEGIN
@@ -70,6 +71,13 @@ BEGIN
 				AND cso.IdAgent = @IdAgentUserCityRealtyMember
 				)
 			)
+		AND (
+			ISNULL(@IdAppUserETeamMember, '') = ''
+				OR (
+				ISNULL(@IdAppUserETeamMember, '') <> ''
+				AND cso.IdAppUser = @IdAppUserETeamMember
+				)
+			)
 		AND (C.IdAgent IN(Select Value  From  @IdAgent) OR NOT EXISTS(Select 1 From @IdAgent))
 		AND (
 			ISNULL(@IdRegion, '') = ''
@@ -105,7 +113,7 @@ BEGIN
 	WHERE RN = 1
 
 	SELECT ISNULL(BA.AgentNameFirst,'')+' '+ISNULL(BA.AgentNameLast,'')  [Agent Name]
-		,CP.OfficeName [Office/Region]
+		,CP.AccountName [Office/Region]
 		,SUM(D.Commission) [Total Commissions]
 		,NULLIF(CAST(AVG(L.Referral) AS DECIMAL(4, 2)), 0.00) [Avg Referral Fee]
 		,NULLIF(CAST(CAST(COUNT(D.IdDeal) AS FLOAT) / CAST(COUNT(L.IdLead) AS FLOAT) AS DECIMAL(4, 2)) * 100, 0.00) [Conversion Rate]
@@ -115,7 +123,7 @@ BEGIN
 	Inner Join Cache_ParentAccounts CP ON BA.IdAccountGroup=CP.IdAccountGroup AND BA.IdAccount=CP.IdAccount
 	LEFT JOIN @Deals D ON L.IdLead = D.IdLead
 	GROUP BY ISNULL(BA.AgentNameFirst,'')+' ',ISNULL(BA.AgentNameLast,'')
-		,CP.OfficeName
+		,CP.AccountName
 	HAVING COUNT(L.IdLead) > 0
 	ORDER BY COUNT(L.IdLead) DESC
 
