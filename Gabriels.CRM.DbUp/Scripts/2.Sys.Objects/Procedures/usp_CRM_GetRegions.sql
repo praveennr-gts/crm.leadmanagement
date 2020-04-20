@@ -14,6 +14,7 @@ BEGIN
 	SELECT IdRegion
 		,RegionName
 	FROM Regions
+	WHERE Idwebsite = @IdWebsite 
 END
 
 GRANT EXEC
