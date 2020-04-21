@@ -36,6 +36,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 									? dst.IdUser : null;
 				});
 
+			CreateMap<UserInfo, User>();
+
 			CreateMap<AgentInfo, Agent>()
 				.ForMember(dst => dst.AgentName, map => map.ResolveUsing(src =>
 				{

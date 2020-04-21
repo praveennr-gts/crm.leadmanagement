@@ -75,5 +75,13 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		Task<IEnumerable<Region>> GetRegionsAsync();
 
 		Task<IEnumerable<Role>> GetUserRolesAsync();
+		
+		Task<Tuple<IEnumerable<User>, int>> GetUsersAsync(int? recordsFrom,
+															int? recordsTo,
+															string searchTerm,
+															int? idRole,
+															int? idUserStatus,
+															string orderBy,
+															bool? orderAscending);	
 	}
 }

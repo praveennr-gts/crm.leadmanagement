@@ -380,7 +380,21 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 			return Mapper.Map<IEnumerable<Role>>(result);
 		}
+		
+		public async Task<Tuple<IEnumerable<User>, int>> GetUsersAsync(int? recordsFrom,
+																		int? recordsTo,
+																		string searchTerm,
+																		int? idRole,
+																		int? idUserStatus,
+																		string orderBy,
+																		bool? orderAscending)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
 
+			var result = await _accountDAL.GetUsersAsync(user.CurrentContext.IdAppUserContext, recordsFrom, recordsTo, searchTerm, idRole, idUserStatus, orderBy, orderAscending);
+
+			return new Tuple<IEnumerable<User>, int>(Mapper.Map<IEnumerable<User>>(result.Item1), result.Item2);
+		}
 
 		private string GetFeatureConfiguration(int idAppUser, string accountFeatureConfigurationJson, string userFeatureConfigurationJson)
 		{

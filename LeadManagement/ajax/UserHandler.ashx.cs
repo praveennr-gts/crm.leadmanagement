@@ -506,21 +506,20 @@ namespace LeadManagement.ajax
 
 				case ViewAllUsers:
 				{
-					//gets the app users
-					var users = UserController.GetAppUsers();
-
-					foreach (var userInfo in users)
-					{
-						userInfo.RecordTypeDisplay = (userInfo.RecordType == 3) ? "Administrator" : "Agent";
-						//user is an admin with lesser permission group
-						userInfo.AllowLoginUserFullControl =
-							AuthorizationManager.IsUserAuthorized(PermissionKey.ManageUsers);
-					}
-					//users = users.Where(U => (U.RecordType < (Int32)currentUser.RecordType) || (U.RecordType == (Int32)currentUser.RecordType) && U.IdPermissionGroup < currentUser.IdPermissionGroup).ToList();
+					var recordsFrom = ActionParameters.GetIntOrNull("from");
+					var recordsTo = ActionParameters.GetIntOrNull("to");
+					var searchTerm = ActionParameters.GetString("SearchTerm");
+					var idRole = ActionParameters.GetIntOrNull("IdRole");
+					var idUserStatus = ActionParameters.GetIntOrNull("IdUserStatus");
+					var orderBy = ActionParameters.GetString("OrderBy");
+					var orderAscending = ActionParameters.GetBoolorNull("OrderAscending");
+						
+					var result = await AccountBL.GetUsersAsync(recordsFrom, recordsTo, searchTerm, idRole, idUserStatus, orderBy, orderAscending);
 
 					return new ProcessActionResult
 					{
-						Status = true, Data = new {users = users.ToArray()}
+						Status = true,
+						Data = new { users = result.Item1, totalResults = result.Item2 }
 					};
 				}
 
