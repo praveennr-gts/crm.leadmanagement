@@ -26,7 +26,7 @@ namespace Gabriels.CRM.LeadManagement
 
 			// define connection string
 			DbHelperSQL.ConnectionString = BaseConfiguration.CRMConnectionString;
-
+			
 			// set resource version
 			var version = LeadManagementHelper.GetEnvironmentVariable("ApplicationResourceVersion");
 			// insert into cache
@@ -58,12 +58,15 @@ namespace Gabriels.CRM.LeadManagement
 			{
 				ExceptionLogger.LogException(new CRMException("Office365SyncConfiguration Deserialization error", ex));
 			}
-
-
+			
 			Container.Initialize(new List<Module> { new PresentationModule() });
 
 			//enable TLS support
 			ServicePointManager.SecurityProtocol = SecurityProtocolType.Ssl3 | SecurityProtocolType.Tls | SecurityProtocolType.Tls11 | SecurityProtocolType.Tls12;
+
+			//SET UseInsecureHashAlgorithms - rebuild gabriels.cert.pfx
+			AppContext.SetSwitch("Switch.System.Security.Cryptography.Xml.UseInsecureHashAlgorithms", true);
+			AppContext.SetSwitch("Switch.System.Security.Cryptography.Pkcs.UseInsecureHashAlgorithms", true);
 		}
 
 		void Application_End(object sender, EventArgs e)

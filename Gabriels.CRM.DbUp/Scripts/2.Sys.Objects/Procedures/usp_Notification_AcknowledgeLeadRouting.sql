@@ -75,6 +75,7 @@ BEGIN
 			'Manager'
 			,'city-realty'
 			,'clearing-center'
+			,'Rental'
 			)
 	BEGIN
 		IF @RoutingType = 'Manager'
@@ -170,6 +171,8 @@ BEGIN
 				WHERE [Description] = 'Lead Routing Completed - CC Consultant Acknowledged'
 			END
 
+			IF @RoutingType<>'Rental'
+			Begin
 			INSERT INTO ContactSecondaryOwners (
 				IdContact
 				,IdAppUser
@@ -178,6 +181,7 @@ BEGIN
 				,IdAgent
 				,AssignmentType
 				,AccountHierarchy
+				,DateAssigned
 				)
 			SELECT @IdContact
 				,@IdAppUser
@@ -186,6 +190,20 @@ BEGIN
 				,@IdAgent
 				,@AssignmentType
 				,@UserAccountHierarchy
+				,GetDate()
+			END
+			ELSE
+			Begin
+
+			EXEC dbo.usp_CRM_ReassignLead @IdLead = @IdLead
+					,@IdAgent = @IdAgent
+					,@Comments = 'Automated Lead Routing'
+					,@IdNotificationType = 22 --Lead Routing Confirmation
+
+			END
+
+			Update Contact SET IsAssignedThroughRouting=1
+			Where IdContact=@IdContact
 
 			INSERT INTO ContactChangeLogs (
 				IdContact
@@ -224,7 +242,7 @@ BEGIN
 			FROM dbo.Process_LeadRouting
 			WHERE IdLead = @IdLead
 
-			IF @RoutingType <> 'Manager'
+			IF @RoutingType NOT IN('Manager','Rental')
 				EXEC [usp_ProcessLeadRouting_Notification] @IdLead = @IdLead
 					,@Type = 'Lead Acknowledged & Accepted'
 					,@IdAgent = @IdAgent
@@ -346,6 +364,9 @@ BEGIN
 			DELETE
 			FROM dbo.Process_LeadRouting
 			WHERE IdLead = @IdLead
+
+			Update Contact SET IsAssignedThroughRouting=1
+			Where IdContact=@IdContact
 
 			----------------------------------------
 			-- Update Activity

@@ -151,5 +151,10 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 				IdWebsite = idWebsite
 			});
 		}
+
+		public async Task<IEnumerable<UserStatusInfo>> GetUserStatusesAsync()
+		{
+			return await QueryAsync<UserStatusInfo>("usp_Configuration_GetUserStatuses");
+		}
 	}
 }

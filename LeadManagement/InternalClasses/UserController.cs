@@ -106,34 +106,6 @@ namespace Gabriels.CRM.LeadManagement
 			return null;
 		}
 
-		public static List<AppUserInfo> GetAppUsers()
-		{
-			var currentUser = AuthenticationManager.CurrentUser;
-
-			var users = new List<AppUserInfo>();
-
-			IDataParameter[] parameters =
-			{
-				new SqlParameter("@IdAppUserContext", currentUser.CurrentContext.IdAppUserContext),
-			};
-
-			try
-			{
-				var userslist = DbHelperSQL.RunProcedure("usp_Admin_GetUsers", parameters, "agents");
-				if (userslist != null)
-				{
-					users.AddRange(from DataRow record in userslist.Tables[0].Rows select new AppUserInfo(record));
-				}
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(new CRMException(
-					$"CRM usp_Admin_GetUsers {currentUser.CurrentContext.IdAppUserContext} Error", ex));
-
-			}
-			return users;
-		}
-
 		public static SsoCredentials GetSSOLoginCredentials(SSOProvider ssoProvider)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;

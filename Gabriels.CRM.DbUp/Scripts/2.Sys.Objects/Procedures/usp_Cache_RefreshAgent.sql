@@ -307,6 +307,8 @@ BEGIN
 		FROM InternalProcessing_Cache_Agent
 		WHERE IdWebsite = 539
 
+
+
 		----------- Compare Old And New Agent Counts -----------
 		SELECT AdminGroup
 			,COUNT(*) AS Num
@@ -944,7 +946,7 @@ BEGIN
 		FROM InternalProcessing_Cache_Agent a WITH (NOLOCK)
 		LEFT JOIN [dbo].[Cache_Accounts_LocationInfo] b WITH (NOLOCK) ON b.IdAccount = a.IdAccount
 			AND b.IdAccountGroup = a.IdAccountGroup
-		LEFT JOIN [172.20.20.20].REALESTATE_ADMIN.dbo.Brokers_ManuallyEntered bm WITH (NOLOCK) ON a.IdAccount = bm.IdAccount
+		LEFT JOIN Brokers_ManuallyEntered bm WITH (NOLOCK) ON a.IdAccount = bm.IdAccount
 			AND a.IdAccountGroup = bm.IdAccountGroup
 		LEFT JOIN dbo.vw_Admin_Accounts_ContactInfo c WITH (NOLOCK) ON a.IdAccount = c.IdAccount
 			AND a.IdAccountGroup = c.IdAccountGroup
@@ -954,6 +956,11 @@ BEGIN
 				WHERE AdminGroup = a.AdminGroup
 					AND Change > @ChangeThreshold
 				)
+
+		UPDATE Cache_Agent_ContactInfo
+		SET AccountAddressState=[dbo].[udf_InitCap](AccountAddressState)
+		,AccountAddressCountry=[dbo].[udf_InitCap](AccountAddressCountry)
+		WHERE IdWebsite IN(607,170,617,600)
 
 		UPDATE Cache_Agent_ContactInfo
 		SET PrimaryContactEmail = 'info@venturesir.com'
@@ -1441,8 +1448,9 @@ BEGIN
 		SELECT ERROR_MESSAGE()
 	END CATCH
 END
+
 GO
 
 GRANT EXEC
-	ON [dbo].[usp_Cache_RefreshAgent]
+	ON [dbo].usp_Cache_RefreshAgent
 	TO [crm]

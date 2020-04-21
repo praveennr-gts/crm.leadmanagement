@@ -698,6 +698,7 @@ BEGIN
 					,IdAgent
 					,AssignmentType
 					,AccountHierarchy
+					,DateAssigned
 					)
 				SELECT @IdContact
 					,IdAppUser
@@ -706,6 +707,7 @@ BEGIN
 					,IdAgent
 					,AssignmentType
 					,AccountHierarchy
+					,ISNULL(DateAssigned,Getdate())
 				FROM @SecondaryOwners
 			END
 
@@ -1815,6 +1817,7 @@ BEGIN
 		END CATCH
 	END
 END
+
 
 GO
 

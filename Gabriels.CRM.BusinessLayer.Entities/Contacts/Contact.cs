@@ -93,5 +93,6 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Contacts
 		public ExternalSync ExternalSyncInfo { get; set; }
 		public bool IsCompanyLead { get; set; }
 		public bool SyncWithResource { get; set; }
+		public bool IsAssignedThroughRouting { get; set; }
 	}
 }

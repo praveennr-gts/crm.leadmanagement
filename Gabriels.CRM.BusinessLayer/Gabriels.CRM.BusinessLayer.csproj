@@ -193,15 +193,17 @@
     <Compile Include="Contacts\IContactAgentBulkHandlerBL.cs" />
     <Compile Include="Contacts\IContactStatusBulkHandlerBL.cs" />
     <Compile Include="Contacts\IContactTypesBulkHandlerBL.cs" />
-    <Compile Include="Contacts\Processsors\ContactCollectionCityRealtyConsultantProcessor.cs" />
-    <Compile Include="Contacts\Processsors\IContactCollectionCityRealtyConsultantProcessor.cs" />
-    <Compile Include="Contacts\Searchers\ContactSearcher.cs" />
+    <Compile Include="Contacts\Processsors\ContactCollectionCityRealtyClearingCenterConsultantProcessor.cs" />
+    <Compile Include="Contacts\Processsors\IContactCollectionCityRealtyClearingCenterConsultantProcessor.cs" />
+    <Compile Include="Contacts\Searchers\AssignedContactsSearcher.cs" />
+    <Compile Include="Contacts\Searchers\ContactsSearcher.cs" />
     <Compile Include="Contacts\ContactValidatorBL.cs" />
     <Compile Include="Contacts\Getters\ContactESInfoByContactInfoGetter.cs" />
     <Compile Include="Contacts\Getters\ContactInfoByContactESInfoGetter.cs" />
     <Compile Include="Contacts\Getters\IContactInfoByContactESInfoGetter.cs" />
     <Compile Include="Contacts\Getters\IContactESInfoByContactInfoGetter.cs" />
-    <Compile Include="Contacts\Searchers\IContactSearcher.cs" />
+    <Compile Include="Contacts\Searchers\IAssignedContactsSearcher.cs" />
+    <Compile Include="Contacts\Searchers\IContactsSearcher.cs" />
     <Compile Include="Contacts\IContactValidatorBL.cs" />
     <Compile Include="Contacts\Searchers\AgentsWithMatchingResidentialBuyersSearcher.cs" />
     <Compile Include="Contacts\Searchers\IAgentsWithMatchingResidentialBuyersSearcher.cs" />
@@ -409,7 +411,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Gabriels.CRM.BusinessLayer.Entities\Gabriels.CRM.BusinessLayer.Entities.csproj">
-      <Project>{d7ae2942-8db2-4966-8ec0-fccdd971924c}</Project>
+      <Project>{D7AE2942-8DB2-4966-8EC0-FCCDD971924C}</Project>
       <Name>Gabriels.CRM.BusinessLayer.Entities</Name>
     </ProjectReference>
     <ProjectReference Include="..\Gabriels.CRM.Common\Gabriels.CRM.Common.csproj">
