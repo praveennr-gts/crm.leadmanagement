@@ -409,7 +409,8 @@ namespace Gabriels.CRM.LeadManagement
 																	 "RealEstateTaxAnnual",
 																	 "MonthlyCCMaintenance",
 																	 "GeoLatLng",
-																	 "DateNewGTS","DateNewSource","UnitAptId"
+																	 "DateNewGTS","DateNewSource", "SoldOrRentedDate",
+																	"UnitAptId"
 
 																												 }, PipelineInfo);
 			if (eneListings.Count>0)
@@ -848,7 +849,8 @@ namespace Gabriels.CRM.LeadManagement
 																	 "RealEstateTaxAnnual",
 																	 "MonthlyCCMaintenance",
 																	 "GeoLatLng",
-																	"DateNewGTS","DateNewSource","UnitAptId"
+																	"DateNewGTS","DateNewSource", "SoldOrRentedDate",
+																	"UnitAptId"
 																	},
 																	customFilters,
 																	IncludeRecentSales,
