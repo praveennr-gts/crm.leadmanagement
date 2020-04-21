@@ -110,7 +110,8 @@ BEGIN
 		AND CodeMarketStatus = 4
 		AND SoldDate <> '1900-01-01 00:00:00.000'
 		AND LoadDate <> '1900-01-01 00:00:00.000'
-
+		AND LoadDate < SoldDate
+ 
 	SELECT @AveragePricePerSquareFoot = avg(SquareFeet)
 	FROM ListingDetails_MarketPulse MP
 	LEFT JOIN Configuration_CorpRegionWebsiteMapping CR ON CR.CorpIdWebsite = @Idwebsite

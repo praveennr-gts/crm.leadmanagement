@@ -24,6 +24,7 @@ CREATE PROCEDURE [dbo].[usp_GetETeamSummaryReport] @IdAccountGroup INT
 	,@EndDate DATETIME = NULL
 	,@IdAppUserCityRealtyMember INT = NULL
 	,@IdDealStatus INT = NULL
+	,@IdRegion INT = NULL
 AS
 BEGIN
 	IF (
@@ -131,7 +132,6 @@ BEGIN
 				FROM @IdLeadType
 				)
 			)
-		AND ISNULL(a.IdAppUserConsultant, '') = ISNULL(@IdAppUserETeamMember, ISNULL(a.IdAppUserConsultant, ''))
 		AND (
 			cte.IdContactType IN (
 				SELECT Value
@@ -185,10 +185,24 @@ BEGIN
 				)
 			)
 		AND (
+			ISNULL(@IdAppUserETeamMember, '') = ''
+			OR (
+				ISNULL(@IdAppUserETeamMember, '') <> ''
+				AND cso.IdAppUser = @IdAppUserETeamMember
+				)
+			)
+		AND (
 			ISNULL(@IdDealStatus, '') = ''
 			OR (
 				ISNULL(@IdDealStatus, '') <> ''
 				AND de.IdDealStatus = @IdDealStatus
+				)
+			)
+		AND (
+			ISNULL(@IdRegion, '') = ''
+				OR (
+				ISNULL(@IdRegion, '') <> ''
+				AND a.AccountHierarchy  LIKE '%/%'+Convert(varchar,@IdRegion)+'%/%'
 				)
 			)
 		AND a.DateCreated >= @StartDate
@@ -253,7 +267,7 @@ BEGIN
 	INNER JOIN ContactTypes c ON a.idcontact = c.IdContact
 	INNER JOIN Contact_ContactTypes d ON c.IdContactType = d.IdContactType
 	WHERE b.IdAccountGroup = ISNULL(@IdAccountGroup1, @IdAccountGroup)
-		AND b.IdAccount = 537
+		AND b.IdAccount = ISNULL(@IdAccount1, @IdAccount)
 		AND d.NAME IN (
 			'Residential Buyer'
 			,'Commercial Buyer'

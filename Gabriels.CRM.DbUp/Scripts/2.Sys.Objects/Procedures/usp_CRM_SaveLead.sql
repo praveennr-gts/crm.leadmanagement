@@ -93,8 +93,9 @@ BEGIN
 		,@AccountHierarchy VARCHAR(200)
 		,@EnableLeadNotification BIT
 		,@RoutingType VARCHAR(100)
+		,@LeadRecordAssociation BIT=0
 		,@EnableNewLeadContacttype BIT = 0
-	
+
 	SET @DateCreated = ISNULL(@DateCreated, GETDATE())
 	SET @ProcessingTitle = @Title
 	SET @Email = REPLACE(@Email, '*', '')
@@ -936,13 +937,6 @@ BEGIN
 			IF @IdAccountGroup = 526
 			BEGIN
 				IF ISNULL(@ContactIdAgent, '') = ''
-					AND (
-						@Channel = 'Sales'
-						OR (
-							@Channel = 'Rentals'
-							AND @ListingPrice > 5000
-							)
-						)
 					AND @IdLeadType IN (
 						10
 						,4100
@@ -951,6 +945,10 @@ BEGIN
 						,4534
 						)
 					SET @RoutingActive = 'Y'
+
+				IF (@Channel = 'Rentals' OR ISNULL(@Channel,'')='') AND @ListingPrice <= 5000
+				SET @RoutingType='Rental'
+				ELSE
 				SET @RoutingType = 'Manager'
 
 				IF ISNULL(@ContactIdAgent, '') = ''
@@ -1074,7 +1072,7 @@ BEGIN
 							IdChannel = @IdChannel
 							OR (
 								IdChannel IS NULL
-								AND ISNULL(@ContactIdAgent, '') = ''
+								AND (ISNULL(@ContactIdAgent, '') = '' OR @IdLeadType = 4104)
 								AND AgentAssociation = 0
 								)
 							)
@@ -1087,12 +1085,10 @@ BEGIN
 						IdChannel = @IdChannel
 						OR (
 							IdChannel IS NULL
-							AND ISNULL(@ContactIdAgent, '') = ''
+							AND (ISNULL(@ContactIdAgent, '') = '' OR @IdLeadType = 4104)
 							AND AgentAssociation = 0
 							)
 						)
-
-				
 
 				IF @IdContactType IS NOT NULL
 				BEGIN
@@ -1134,7 +1130,7 @@ BEGIN
 				END
 			END
 
-				IF @IdContactType IS NOT NULL
+			IF @IdContactType IS NOT NULL
 						AND EXISTS (
 							SELECT 1
 							FROM Configuration_LeadConversion_ContactTypes
@@ -1188,6 +1184,41 @@ BEGIN
 				,''
 				,3
 
+	EXEC dbo.usp_Utility_AppendRecordLookup @IdRecord = @IdRecord
+			,-- varchar(50)
+			@PropertyThumbnail = @PropertyThumbnail
+			,-- varchar(4000)
+			@Title = @Title
+			,-- varchar(4000)
+			@Channel = @Channel
+			,@PropertyLink = @PropertyLink
+			,@Address = @Address
+
+
+			INSERT INTO LeadRecordAssociation (
+			IdLead
+			,IdRecord
+			,RecordType
+			,[Message]
+			,ReferrerUrl
+			,RequestDateTime
+			,DateCreated
+			,IdLogMPSEmail
+			)
+		VALUES (
+			@IdLead
+			,@IdRecord
+			,@RecordType
+			,@Message
+			,@SEOUrl
+			,@RequestDateTime
+			,@DateCreated
+			,@IdLogMPSEmail
+			)
+
+			SET @LeadRecordAssociation=1
+
+
 			--------------------------------------------
 			-- Lead Routing
 			--------------------------------------------
@@ -1230,6 +1261,8 @@ BEGIN
 
 			IF @EnableRouting = 'Y'
 			BEGIN
+			IF @Email NOT LIKE '%gtstest%'
+			BEGIN
 				INSERT INTO Log_LeadRoutingLeads (
 					IdLead
 					,DateRouted
@@ -1242,6 +1275,7 @@ BEGIN
 				EXEC usp_Utility_StartLeadRouting @IdLead = @IdLead
 					,@Title = @ProcessingTitle
 					,@ListingPrice = @ListingPrice ----New Parameter for the SP to get the title of the new lead and identify the routing
+			END
 			END
 			ELSE
 			BEGIN
@@ -1435,6 +1469,9 @@ BEGIN
 		FROM dbo.Lead
 		WHERE IdLead = @IdLead
 
+
+		IF @LeadRecordAssociation=0
+		Begin
 		--------------------------------------------
 		-- Record Lookup
 		--------------------------------------------
@@ -1448,6 +1485,7 @@ BEGIN
 			,@PropertyLink = @PropertyLink
 			,@Address = @Address
 
+			
 		INSERT INTO LeadRecordAssociation (
 			IdLead
 			,IdRecord
@@ -1468,6 +1506,8 @@ BEGIN
 			,@DateCreated
 			,@IdLogMPSEmail
 			)
+
+			END
 
 		UPDATE Lead
 		SET DateLastActive = Getdate()
@@ -1842,10 +1882,10 @@ BEGIN
 	-------------------------------------------------------------------------------------------------------------------------
 	SELECT @IdLead AS Result
 
-	DELETE
+	/*DELETE
 	FROM SaveLead_Log
 	WHERE Id = @SaveLeadIdLog
-		AND ISNULL(@Idlead, '') <> ''
+		AND ISNULL(@Idlead, '') <> ''*/
 		--UPDATE SaveLead_Log Set IdLead = @Idlead WHERE Id = @SaveLeadIdLog
 		-------------------------------------------------------------------------------------------------------------------------
 		-- Production Logic Only
@@ -1899,8 +1939,6 @@ BEGIN
 		--			@DateCreated = @DateCreated
 		--	END
 END
-GO
-
 GRANT EXEC
 	ON [dbo].usp_CRM_SaveLead
 	TO [crm]
