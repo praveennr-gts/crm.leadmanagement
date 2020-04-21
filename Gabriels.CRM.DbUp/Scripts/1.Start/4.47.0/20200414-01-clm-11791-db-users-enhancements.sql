@@ -1,4 +1,4 @@
-IF OBJECT_ID('GMailMessageLog') IS NULL
+IF OBJECT_ID('Configuration_UserStatus') IS NULL
 BEGIN
 
 CREATE TABLE Configuration_UserStatus(IdUserStatus INT,Name VARCHAR(20))
