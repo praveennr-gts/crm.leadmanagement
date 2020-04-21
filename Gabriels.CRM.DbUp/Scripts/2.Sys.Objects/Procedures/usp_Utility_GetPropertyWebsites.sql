@@ -17,6 +17,7 @@ BEGIN
 		,ISNULL(DedicatedDomain, '') AS DedicatedDomain
 		,DateCreated
 		,NULLIF(RedirectURL, '') AS RedirectURL
+		,ISNULL(IdTemplate, '') AS IdTemplate
 	FROM Listing_PropertyWebsite
 	WHERE LEFT(IdListing, charindex('-', idlisting) - 1) IN (
 			SELECT DISTINCT ClientIdWebSite
