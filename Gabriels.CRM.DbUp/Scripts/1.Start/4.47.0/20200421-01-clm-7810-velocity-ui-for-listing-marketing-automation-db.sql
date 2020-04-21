@@ -1,4 +1,4 @@
-IF OBJECT_ID('Brokers_ManuallyEntered') IS NULL
+IF OBJECT_ID('MkAutomation_Settings') IS NULL
 BEGIN
 
 CREATE TABLE [dbo].[MkAutomation_Settings](
