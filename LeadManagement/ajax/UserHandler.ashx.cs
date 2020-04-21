@@ -43,6 +43,7 @@ namespace LeadManagement.ajax
 
 		private const string GetDeClearingCenterAgents = "GetDEClearingCenterAgents";
 		private const string GetDeCityRealtyAgents = "GetDECityRealtyAgents";
+		private const string GetDECityRealtyAndClearingCenterUsers = "GetDECityRealtyAndClearingCenterUsers";
 		private const string GetApplicationUsersByIds = "GetApplicationUsersByIds";
 		private const string IsValidExchangeServerAccount = "IsValidExchangeServerAccount";
 		private const string GetAgentsForReportFilter = "GetAgentsForReportFilter";
@@ -291,6 +292,32 @@ namespace LeadManagement.ajax
 								Value = agent.AgentName,
 								agent.IdAppUser, agent.IdAccountGroup,
 								agent.IdAccount, agent.AccountHierarchy
+							}).ToArray(),
+							totalNoOfAgents = result.Item2
+						}
+					};
+				}
+
+				case GetDECityRealtyAndClearingCenterUsers:
+				{
+					var result = ShouldMockData
+						? new Tuple<IEnumerable<Agent>, int>(Builder<Agent>.CreateListOfSize(10).Build(), 10)
+						: await AccountBL.GetDECityRealtyAndClearingCenterUsersAsync(ActionParameters.GetString("searchTerm"),
+							ActionParameters.GetIntOrNull("maxNoOfAgents") ?? 20);
+
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new
+						{
+							agents = result.Item1.Select(agent => new
+							{
+								Key = agent.IdAgent,
+								Value = agent.AgentName,
+								agent.IdAppUser,
+								agent.IdAccountGroup,
+								agent.IdAccount,
+								agent.AccountHierarchy
 							}).ToArray(),
 							totalNoOfAgents = result.Item2
 						}
