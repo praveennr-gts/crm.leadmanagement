@@ -1,197 +1,193 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Data;
-using System.Data.SqlClient;
-using System.Linq;
-using Gabriels.CRM.BusinessLayer.Entities.Account;
+﻿using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.ModuleContainer;
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Data.SqlClient;
+using System.Linq;
 
 namespace Gabriels.CRM.LeadManagement
 {
 	public static class DealController
 	{
-		#region AddDeal
-		public static bool AddDeal(int IdAppUser,
-							int IdLead,
-							string IdListing,
-							int? IdDealStatus,
-							string DisplayAddress,
-							double ListingPrice,
-							string MLSId,
-							double ContractPrice,
-							DateTime? startDate,
-							DateTime? closingDate,
-							int IdDealSide,
-							string IdAgentBuy,
-							string IdAgentList,
-							int? IdDealType,
-							double? ReferralAmount,
-							decimal? ReferralRate
-							)
+		public static bool AddDeal(int idAppUser,
+			int idLead,
+			string idListing,
+			int? idDealStatus,
+			string displayAddress,
+			double listingPrice,
+			string mlsId,
+			double contractPrice,
+			DateTime? startDate,
+			DateTime? closingDate,
+			int idDealSide,
+			string idAgentBuy,
+			string idAgentList,
+			int? idDealType,
+			double? referralAmount,
+			decimal? referralRate)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
 
-			int IdAccount = currentUser.IdAccount;
-			int IdAccountGroup = currentUser.IdAccountGroup;
-			string IdUser = currentUser.IdUser;
-			List<KeyValuePair<string, int>> leadcounts = new List<KeyValuePair<string, int>>();
+			var idAccount = currentUser.IdAccount;
+			var idAccountGroup = currentUser.IdAccountGroup;
+			var idUser = currentUser.IdUser;
 			var timezoneBL = Container.Resolve<ITimeZoneBL>();
 			try
 			{
-				int rowsAffected = 0;
+				IDataParameter[] parameters = 
+				{
+					new SqlParameter("@IdAppUser", idAppUser),
+					new SqlParameter("@IdLead", idLead),
+					new SqlParameter("@IdAccount", idAccount),
+					new SqlParameter("@IdAccountGroup", idAccountGroup),
+					new SqlParameter("@AddressDisplay", displayAddress),
+					new SqlParameter("@IdListing", idListing),
+					new SqlParameter("@IdDealStatus", idDealStatus),
+					new SqlParameter("@ListingPrice", listingPrice),
+					new SqlParameter("@MLSId", mlsId),
+					new SqlParameter("@ContractPrice", contractPrice),
+					new SqlParameter("@StartDate",
+						timezoneBL.ConvertToServerTimeZone(startDate, currentUser.UTCOffsetMinutes)),
+					new SqlParameter("@ClosingDate",
+						timezoneBL.ConvertToServerTimeZone(closingDate, currentUser.UTCOffsetMinutes)),
+					new SqlParameter("@IdDealSide", idDealSide),
+					new SqlParameter("@IdAgentBuy ", idAgentBuy),
+					new SqlParameter("@IdAgentList", idAgentList),
+					new SqlParameter("@CreatedBy", idUser),
+					new SqlParameter("@IdDealType", idDealType),
+					new SqlParameter("@ReferralAmount", referralAmount),
+					new SqlParameter("@ReferralRate", referralRate)
+				};
 
-				SqlParameter[] parameters = new SqlParameter[]
-												{
-													new SqlParameter("@IdAppUser", IdAppUser),
-													new SqlParameter("@IdLead", IdLead),
-													new SqlParameter("@IdAccount", IdAccount),
-													new SqlParameter("@IdAccountGroup", IdAccountGroup),
-													new SqlParameter("@AddressDisplay", DisplayAddress),
-													new SqlParameter("@IdListing", IdListing),
-													new SqlParameter("@IdDealStatus", IdDealStatus),
-													new SqlParameter("@ListingPrice", ListingPrice),
-													new SqlParameter("@MLSId", MLSId),
-													new SqlParameter("@ContractPrice", ContractPrice),
-													new SqlParameter("@StartDate", timezoneBL.ConvertToServerTimeZone(startDate, currentUser.UTCOffsetMinutes)),
-													new SqlParameter("@ClosingDate", timezoneBL.ConvertToServerTimeZone(closingDate, currentUser.UTCOffsetMinutes)),
-													new SqlParameter("@IdDealSide", IdDealSide),
-													new SqlParameter("@IdAgentBuy ", IdAgentBuy),
-													new SqlParameter("@IdAgentList", IdAgentList),
-													new SqlParameter("@CreatedBy", IdUser),
-													new SqlParameter("@IdDealType", IdDealType),
-													new SqlParameter("@ReferralAmount", ReferralAmount),
-													new SqlParameter("@ReferralRate", ReferralRate)
-												};
-
-				rowsAffected = 0;
+				int rowsAffected;
 				DbHelperSQL.RunProcedure("usp_CRM_CreateDeal", parameters, out rowsAffected);
 				return (rowsAffected > 0);
 
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogException(new CRMException(String.Format("DealController AddDeal  Error for IdLead[{0}] IdListing[{1}] created by [{2}]", IdLead, IdListing, IdUser), ex));
-
+				ExceptionLogger.LogException(new CRMException(
+					$"DealController AddDeal  Error for IdLead[{idLead}] IdListing[{idListing}] created by [{idUser}]",
+					ex));
 			}
+
 			return false;
-
 		}
-		#endregion
-		#region UpdateDeal
 
-		public static bool UpdateDeal(int IdDeal,
-							int? IdLead,
-							int? IdDealStatus,
-							double? ListingPrice,
-							double? ContractPrice,
-							DateTime? startDate,
-							DateTime? closingDate,
-							int? idDealSide,
-							string IdAgentBuy,
-							string IdAgentList,
-							double? CommissionBuy,
-							double? CommissionList,
-							int? IdDealType,
-							string PaidDate,
-							double? ReferralAmount,
-							decimal? ReferralRate
-							)
+		public static bool UpdateDeal(int idDeal,
+			int? idLead,
+			int? idDealStatus,
+			double? listingPrice,
+			double? contractPrice,
+			DateTime? startDate,
+			DateTime? closingDate,
+			int? idDealSide,
+			List<StringValue> idsAgentBuy,
+			List<StringValue> idsAgentList,
+			double? commissionBuy,
+			double? commissionList,
+			int? idDealType,
+			string paidDate,
+			double? referralAmount,
+			decimal? referralRate)
 		{
-			List<KeyValuePair<string, int>> leadcounts = new List<KeyValuePair<string, int>>();
 			var currentUser = AuthenticationManager.CurrentUser;
 			var timezoneBL = Container.Resolve<ITimeZoneBL>();
-			SqlParameter[] parameters = new SqlParameter[]
-											{
-												new SqlParameter("@IdDeal", IdDeal),
-												//the following fields will not modify - for wrong address recreate the deal
-												//new SqlParameter("@AddressDisplay", DisplayAddress),
-												//new SqlParameter("@IdListing", IdListing),
-												new SqlParameter("@IdDealStatus", IdDealStatus),
-												new SqlParameter("@IdDealType", IdDealType),
-												new SqlParameter("@IdLead", IdLead),
-												new SqlParameter("@ListingPrice", ListingPrice),
-												//new SqlParameter("@MLSId", MLSId),
-												new SqlParameter("@ContractPrice", ContractPrice),
-												new SqlParameter("@StartDate", timezoneBL.ConvertToServerTimeZone(startDate, currentUser.UTCOffsetMinutes)),
-												new SqlParameter("@ClosingDate", timezoneBL.ConvertToServerTimeZone(closingDate, currentUser.UTCOffsetMinutes)),
-												new SqlParameter("@IdDealSide", idDealSide),
-												new SqlParameter("@IdAgentBuy ", IdAgentBuy),
-												new SqlParameter("@IdAgentList", IdAgentList),
-												new SqlParameter("@CommissionBuy", CommissionBuy),
-												new SqlParameter("@CommissionList", CommissionList),
-												new SqlParameter("@PaidDate", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(PaidDate), currentUser.UTCOffsetMinutes)),
-												new SqlParameter("@ReferralAmount", ReferralAmount),
-												new SqlParameter("@ReferralRate", ReferralRate)
-											};
+			IDataParameter[] parameters =
+			{
+				new SqlParameter("@IdDeal", idDeal),
+				//the following fields will not modify - for wrong address recreate the deal
+				//new SqlParameter("@AddressDisplay", DisplayAddress),
+				//new SqlParameter("@IdListing", IdListing),
+				new SqlParameter("@IdDealStatus", idDealStatus),
+				new SqlParameter("@IdDealType", idDealType),
+				new SqlParameter("@IdLead", idLead),
+				new SqlParameter("@ListingPrice", listingPrice),
+				//new SqlParameter("@MLSId", MLSId),
+				new SqlParameter("@ContractPrice", contractPrice),
+				new SqlParameter("@StartDate",
+					timezoneBL.ConvertToServerTimeZone(startDate, currentUser.UTCOffsetMinutes)),
+				new SqlParameter("@ClosingDate",
+					timezoneBL.ConvertToServerTimeZone(closingDate, currentUser.UTCOffsetMinutes)),
+				new SqlParameter("@IdDealSide", idDealSide),
+				new SqlParameter("@IdAgentBuy ", idsAgentBuy),
+				new SqlParameter("@IdAgentList", idsAgentList),
+				new SqlParameter("@CommissionBuy", commissionBuy),
+				new SqlParameter("@CommissionList", commissionList),
+				new SqlParameter("@PaidDate",
+					timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(paidDate),
+						currentUser.UTCOffsetMinutes)),
+				new SqlParameter("@ReferralAmount", referralAmount),
+				new SqlParameter("@ReferralRate", referralRate)
+			};
 			try
 			{
-				string strSqlProcedureLog = "usp_CRM_UpdateDeal" + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-				ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
+				var joinedParameters = string.Join(" ,",
+					parameters.Select(param => $" {param.ParameterName}='{Convert.ToString(param.Value)}' ")
+						.ToArray());
+				ExceptionLogger.LogException(new CRMException($"usp_CRM_UpdateDeal {joinedParameters}"));
 
-				int rowsAffected = 0;
+				int rowsAffected;
 				DbHelperSQL.RunProcedure("usp_CRM_UpdateDeal", parameters, out rowsAffected);
-				return (rowsAffected > 0);
+				return rowsAffected > 0;
 
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogException(new CRMException(String.Format("DealController UpdateDeal  Error - IdDeal [{0}]", IdDeal), ex));
-
+				ExceptionLogger.LogException(new CRMException($"DealController UpdateDeal  Error - IdDeal [{idDeal}]",
+					ex));
 			}
-			return false;
 
+			return false;
 		}
-		#endregion
-		#region GetLeadDeals
-		public static List<Deal> GetLeadDeals(int IdLead, string WebsiteUrl)
+
+		/// <summary>
+		/// Get all deals for the specified id lead.
+		/// </summary>
+		/// <param name="idLead">The lead for which the deals are returned.</param>
+		/// <returns></returns>
+		[Obsolete ("Should be replaced with DealsBL.GetDealsByIdLead instead.")]
+		public static List<Deal> GetLeadDeals(int idLead)
 		{
-			List<Deal> deals = new List<Deal>();
-			SqlParameter[] parameters = new SqlParameter[]
-											{
-												new SqlParameter("@IdLead", IdLead)
-											};
+			var deals = new List<Deal>();
+			IDataParameter[] parameters = {new SqlParameter("@IdLead", idLead)};
 			try
 			{
-				DataSet dealsSet = DbHelperSQL.RunProcedure("usp_CRM_GetDealsByIdLead", parameters, "deals");
+				var dealsSet = DbHelperSQL.RunProcedure("usp_CRM_GetDealsByIdLead", parameters, "deals");
 				if (dealsSet != null)
 				{
-					deals.AddRange(from DataRow record in dealsSet.Tables[0].Rows select new Deal(record, WebsiteUrl));
+					deals.AddRange(from DataRow record in dealsSet.Tables[0].Rows select new Deal(record));
 				}
-
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogException(
-					new CRMException(String.Format("GetLeadDeals {0} Error ", IdLead), ex));
+				ExceptionLogger.LogException(new CRMException($"GetLeadDeals {idLead} Error ", ex));
 				return null;
 			}
+
 			return deals;
 		}
-		#endregion
-		#region DeleteDeal
-		public static bool DeleteDeal(int IdDeal)
+
+		public static bool DeleteDeal(int idDeal)
 		{
-			SqlParameter[] parameters = new SqlParameter[]
-											{
-												new SqlParameter("@IdDeal", IdDeal)
-											};
+			IDataParameter[] parameters = {new SqlParameter("@IdDeal", idDeal)};
 			try
 			{
-				int rowsAffected = 0;
+				int rowsAffected;
 				DbHelperSQL.RunProcedure("usp_CRM_DeleteDeal", parameters, out rowsAffected);
-				return (rowsAffected > 0);
-
+				return rowsAffected > 0;
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogException(new CRMException(String.Format("DealController DeleteDeal  Error - IdDeal [{0}]", IdDeal), ex));
-
+				ExceptionLogger.LogException(new CRMException($"DealController DeleteDeal  Error - IdDeal [{idDeal}]",
+					ex));
 			}
+
 			return false;
 		}
-		#endregion
 	}
 }

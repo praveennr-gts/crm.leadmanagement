@@ -39,30 +39,35 @@ namespace Gabriels.CRM.LeadManagement
 		public string SeoURL { get; set; }
 		public int IdDealStatus { get; set; }
 		public int IdDealType { get; set; }
+
 		#endregion
+
 		#region constructor
-		public Deal(DataRow Record, string WebsiteUrl)
+
+		public Deal(DataRow record)
 		{
-			IdDeal = (Record.Table.Columns.Contains("IdDeal")) ? Convert.ToInt32(Record["IdDeal"]) : 0;
-			IdLead = (Record.Table.Columns.Contains("IdLead")) ? Convert.ToInt32(Record["IdLead"]) : 0;
-			IdContact = (Record.Table.Columns.Contains("IdContact")) ? Convert.ToInt32(Record["IdContact"]) : 0;
-			LeadName = (Record.Table.Columns.Contains("LeadName")) ? Convert.ToString(Record["LeadName"]) : string.Empty;
-			IdAccount = (Record.Table.Columns.Contains("IdAccount")) ? Convert.ToInt32(Record["IdAccount"]) : 0;
-			IdAccountGroup = (Record.Table.Columns.Contains("IdAccountGroup")) ? Convert.ToInt32(Record["IdAccountGroup"]) : 0;
-			ListingPrice = (Record.Table.Columns.Contains("ListingPrice")) ? Convert.ToDouble(Record["ListingPrice"]) : 0;
-			ContractPrice = (Record.Table.Columns.Contains("ContractPrice")) ? Convert.ToDouble(Record["ContractPrice"]) : 0;
-			DisplayAddress = (Record.Table.Columns.Contains("DisplayAddress")) ? Convert.ToString(Record["DisplayAddress"]) : string.Empty;
-			IdListing = (Record.Table.Columns.Contains("IdListing")) ? Convert.ToString(Record["IdListing"]) : string.Empty;
-			Channel = (Record.Table.Columns.Contains("Channel")) ? Convert.ToString(Record["Channel"]) : string.Empty;
+			IdDeal = (record.Table.Columns.Contains("IdDeal")) ? Convert.ToInt32(record["IdDeal"]) : 0;
+			IdLead = (record.Table.Columns.Contains("IdLead")) ? Convert.ToInt32(record["IdLead"]) : 0;
+			IdContact = (record.Table.Columns.Contains("IdContact")) ? Convert.ToInt32(record["IdContact"]) : 0;
+			LeadName = (record.Table.Columns.Contains("LeadName")) ? Convert.ToString(record["LeadName"]) : string.Empty;
+			IdAccount = (record.Table.Columns.Contains("IdAccount")) ? Convert.ToInt32(record["IdAccount"]) : 0;
+			IdAccountGroup = (record.Table.Columns.Contains("IdAccountGroup")) ? Convert.ToInt32(record["IdAccountGroup"]) : 0;
+			ListingPrice = (record.Table.Columns.Contains("ListingPrice")) ? Convert.ToDouble(record["ListingPrice"]) : 0;
+			ContractPrice = (record.Table.Columns.Contains("ContractPrice")) ? Convert.ToDouble(record["ContractPrice"]) : 0;
+			DisplayAddress = (record.Table.Columns.Contains("DisplayAddress")) ? Convert.ToString(record["DisplayAddress"]) : string.Empty;
+			IdListing = (record.Table.Columns.Contains("IdListing")) ? Convert.ToString(record["IdListing"]) : string.Empty;
+			Channel = (record.Table.Columns.Contains("Channel")) ? Convert.ToString(record["Channel"]) : string.Empty;
+			
 			SeoURL = string.IsNullOrWhiteSpace(IdListing) ? string.Empty : $"/ListingDetail/{IdListing}";
 			if (IdListing.Contains("manual"))
 			{
 				SeoURL = "#";
 			}
-			MLSId = (Record.Table.Columns.Contains("MLSId")) ? Convert.ToString(Record["MLSId"]) : string.Empty;
-			PropertyThumbnail = (Record.Table.Columns.Contains("PropertyThumbnail")) ? Convert.ToString(Record["PropertyThumbnail"]) : string.Empty;
-			IdDealSide = (Record.Table.Columns.Contains("IdDealSide")) ? Convert.ToInt32(Record["IdDealSide"]) : 0;
 
+			MLSId = (record.Table.Columns.Contains("MLSId")) ? Convert.ToString(record["MLSId"]) : string.Empty;
+			PropertyThumbnail = (record.Table.Columns.Contains("PropertyThumbnail")) ? Convert.ToString(record["PropertyThumbnail"]) : string.Empty;
+			
+			IdDealSide = (record.Table.Columns.Contains("IdDealSide")) ? Convert.ToInt32(record["IdDealSide"]) : 0;
 			switch (IdDealSide)
 			{
 				case 1:
@@ -74,25 +79,36 @@ namespace Gabriels.CRM.LeadManagement
 				case 3:
 					DealSide = "Both";
 					break;
-
 			}
-			IdDealType = (Record.Table.Columns.Contains("IdDealType")) ? Convert.ToInt32(Record["IdDealType"]) : 0;
-			IdDealStatus = (Record.Table.Columns.Contains("IdDealStatus")) ? Convert.ToInt32(Record["IdDealStatus"]) : 0;
+
+			IdDealType = (record.Table.Columns.Contains("IdDealType")) ? Convert.ToInt32(record["IdDealType"]) : 0;
+			IdDealStatus = (record.Table.Columns.Contains("IdDealStatus")) ? Convert.ToInt32(record["IdDealStatus"]) : 0;
+
 			var timezoneBL = Container.Resolve<ITimeZoneBL>();
-			StartDate = Record.Table.Columns.Contains("StartDate") ? timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["StartDate"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy h:mm:ss tt") ?? string.Empty : string.Empty;
-			ClosingDate = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["ClosingDate"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy h:mm:ss tt") ?? string.Empty;
+			StartDate = record.Table.Columns.Contains("StartDate")
+				? timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(record["StartDate"],
+					AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy h:mm:ss tt") ?? string.Empty
+				: string.Empty;
+			ClosingDate = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(record["ClosingDate"],
+							AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy h:mm:ss tt") ?? string.Empty;
 
-			IdAgentBuy = (Record.Table.Columns.Contains("IdAgentBuy")) ? Convert.ToString(Record["IdAgentBuy"]) : string.Empty;
-			IdAgentList = (Record.Table.Columns.Contains("IdAgentList")) ? Convert.ToString(Record["IdAgentList"]) : string.Empty;
-			DateCreated = Record.Table.Columns.Contains("DateCreated") ? (timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy h:mm:ss tt") ?? string.Empty) : string.Empty;
-			CreatedBy = (Record.Table.Columns.Contains("CreatedBy")) ? Convert.ToString(Record["CreatedBy"]) : string.Empty;
+			IdAgentBuy = (record.Table.Columns.Contains("IdAgentBuy")) ? Convert.ToString(record["IdAgentBuy"]) : string.Empty;
+			IdAgentList = (record.Table.Columns.Contains("IdAgentList")) ? Convert.ToString(record["IdAgentList"]) : string.Empty;
+			
+			DateCreated = record.Table.Columns.Contains("DateCreated")
+				? (timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(record["DateCreated"],
+						AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy h:mm:ss tt") ?? string.Empty)
+				: string.Empty;
 
-			CommissionBuy = (Record.Table.Columns.Contains("CommissionBuy")) ? Convert.ToDouble(Record["CommissionBuy"]) : 0;
-			CommissionList = (Record.Table.Columns.Contains("CommissionList")) ? Convert.ToDouble(Record["CommissionList"]) : 0;
+			CreatedBy = (record.Table.Columns.Contains("CreatedBy")) ? Convert.ToString(record["CreatedBy"]) : string.Empty;
+			CommissionBuy = (record.Table.Columns.Contains("CommissionBuy")) ? Convert.ToDouble(record["CommissionBuy"]) : 0;
+			CommissionList = (record.Table.Columns.Contains("CommissionList")) ? Convert.ToDouble(record["CommissionList"]) : 0;
 
 			//gts commission new parameter
-			PaidDate = Record.Table.Columns.Contains("PaidDate") ? (timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["PaidDate"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy") ?? string.Empty) : string.Empty;
-
+			PaidDate = record.Table.Columns.Contains("PaidDate")
+				? (timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(record["PaidDate"],
+							AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy") ?? string.Empty)
+				: string.Empty;
 		}
 
 		#endregion
