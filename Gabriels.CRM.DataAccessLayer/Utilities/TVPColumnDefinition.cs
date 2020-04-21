@@ -123,7 +123,8 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 			nameof(SecondaryOwnerInfo.IdAccount),
 			nameof(SecondaryOwnerInfo.IdAccountGroup),
 			nameof(SecondaryOwnerInfo.AccountHierarchy),
-			nameof(SecondaryOwnerInfo.AssignmentType)
+			nameof(SecondaryOwnerInfo.AssignmentType),
+			nameof(SecondaryOwnerInfo.DateAssigned)
 		};
 
 		private static readonly List<string> contactBulkSync = new List<string>

@@ -139,8 +139,8 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 				return Enumerable.Empty<ApplicationUserInfo>();
 			}
 			var ids = idAgents.ToList<string>().ConvertAll(item => new StringValueInfo { Value = item }).AsTableValuedParameter(TVPType.String, TVPColumnDefinition.StringType);
-			
-			return await QueryAsync<ApplicationUserInfo>("usp_CRM_GetAppUsersByIdAgents", new { IdAgents = ids });			
+
+			return await QueryAsync<ApplicationUserInfo>("usp_CRM_GetAppUsersByIdAgents", new { IdAgents = ids });
 		}
 
 		public async Task<Tuple<IEnumerable<AgentInfo>, int>> GetAgentsByTeamAsync(string idTeam, int idAppUserContext, string searchTerm, int? maxNoOfAgents)
@@ -190,7 +190,7 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 		{
 			return await QueryAsync<AgentInfo>("usp_CRM_GetAgentsDetailsByIds", new { IdWebsite = idWebsite, IdAgents = (idAgents ?? new List<StringValueInfo>()).AsTableValuedParameter(TVPType.String, TVPColumnDefinition.StringType) });
 		}
-		
+
 		public async Task<IEnumerable<AgentInfo>> GetAgentsForReportFilterAsync(int idAppUserContext, string searchTerm, int count)
 		{
 			return await QueryAsync<AgentInfo>("usp_CRM_GetAgentsByIdAppUserContext", new { IdAppUserContext = idAppUserContext, SearchTerm = searchTerm, Count = count });
@@ -206,6 +206,13 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 		public async Task<Tuple<IEnumerable<AgentInfo>, int>> GetDECityRealtyAgentsAsync(int idAppUserContext, string searchTerm, int? maxNoOfAgents)
 		{
 			var resultSets = await QueryMultipleAsync<dynamic, int>("usp_CRM_GetDECityRealtyAgents", new { IdAppUserContext = idAppUserContext, SearchTerm = searchTerm, MaxNoOfAgents = maxNoOfAgents });
+
+			return new Tuple<IEnumerable<AgentInfo>, int>(Slapper.AutoMapper.MapDynamic<AgentInfo>(resultSets.Item1), resultSets.Item2.FirstOrDefault());
+		}
+
+		public async Task<Tuple<IEnumerable<AgentInfo>, int>> GetDECityRealtyAndClearingCenterUsersAsync(int idAppUserContext, string searchTerm, int? maxNoOfAgents)
+		{
+			var resultSets = await QueryMultipleAsync<dynamic, int>("usp_CRM_GetDECityRealtyAndClearingCenterUsers", new { IdAppUserContext = idAppUserContext, SearchTerm = searchTerm, MaxNoOfAgents = maxNoOfAgents });
 
 			return new Tuple<IEnumerable<AgentInfo>, int>(Slapper.AutoMapper.MapDynamic<AgentInfo>(resultSets.Item1), resultSets.Item2.FirstOrDefault());
 		}
@@ -238,6 +245,30 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 		public async Task<IEnumerable<RoleInfo>> GetUserRolesAsync(int idAppUserContext)
 		{
 			return await QueryAsync<RoleInfo>("usp_CRM_GetAppUserRoles", new { IdAppUserContext = idAppUserContext });
+		}
+		
+		public async Task<Tuple<IEnumerable<UserInfo>, int>> GetUsersAsync(int idAppUserContext,
+																			int? recordsFrom,
+																			int? recordsTo,
+																			string searchTerm,
+																			int? idRole,
+																			int? idUserStatus,
+																			string orderBy,
+																			bool? orderAscending)
+		{
+			var result = await QueryMultipleAsync<UserInfo, int>("usp_Admin_GetUsers", new
+			{
+				IdAppUserContext = idAppUserContext,
+				RecordsFrom = recordsFrom + 1,
+				RecordsTo = recordsTo,
+				SearchTerm = searchTerm,
+				IdRole = idRole,
+				IdUserStatus = idUserStatus,
+				OrderBy = orderBy,
+				OrderAscending = orderAscending,
+			});
+
+			return new Tuple<IEnumerable<UserInfo>, int>(result.Item1, result.Item2.FirstOrDefault());
 		}
 	}
 }

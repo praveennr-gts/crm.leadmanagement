@@ -110,6 +110,7 @@
     <Compile Include="Contacts\Getters\ICityRealtyManagerFollowUpContactsGetter.cs" />
     <Compile Include="Contacts\Getters\IClearingCenterConsultantFollowUpContactsGetter.cs" />
     <Compile Include="Contacts\Getters\IClearingCenterManagerFollowUpContactsGetter.cs" />
+    <Compile Include="Contacts\Getters\IAssignedContactsGetter.cs" />
     <Compile Include="Contacts\Getters\IContactsByContactIdsAllFieldsResultGetter.cs" />
     <Compile Include="Contacts\Getters\IContactsByContactIdsResultGetter.cs" />
     <Compile Include="Contacts\Getters\IContactDetailsQuickSearchResultsGetter.cs" />
