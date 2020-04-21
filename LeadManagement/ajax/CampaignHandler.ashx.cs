@@ -51,7 +51,7 @@ namespace LeadManagement.ajax
 
 
 		public ICampaignBL CampaignBL { get; set; }
-		public IContactSearcher ContactSearcher { get; set; }
+		public IContactsSearcher ContactSearcher { get; set; }
 		public IListingSearchFilters ListingSearchFiltersBL { get; set; }
 		public IListingSearchTemplatesBL ListingSearchTemplatesBL { get; set; }
 		public IContactsByIdCampaignSearcher ListingSearchContactsBL { get; set; }
