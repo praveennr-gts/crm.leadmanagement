@@ -46,21 +46,21 @@ namespace Gabriels.CRM.LeadManagement
 			IdDeal = (Record.Table.Columns.Contains("IdDeal")) ? Convert.ToInt32(Record["IdDeal"]) : 0;
 			IdLead = (Record.Table.Columns.Contains("IdLead")) ? Convert.ToInt32(Record["IdLead"]) : 0;
 			IdContact = (Record.Table.Columns.Contains("IdContact")) ? Convert.ToInt32(Record["IdContact"]) : 0;
-			LeadName = (Record.Table.Columns.Contains("LeadName")) ? Convert.ToString(Record["LeadName"]) : "";
+			LeadName = (Record.Table.Columns.Contains("LeadName")) ? Convert.ToString(Record["LeadName"]) : string.Empty;
 			IdAccount = (Record.Table.Columns.Contains("IdAccount")) ? Convert.ToInt32(Record["IdAccount"]) : 0;
 			IdAccountGroup = (Record.Table.Columns.Contains("IdAccountGroup")) ? Convert.ToInt32(Record["IdAccountGroup"]) : 0;
 			ListingPrice = (Record.Table.Columns.Contains("ListingPrice")) ? Convert.ToDouble(Record["ListingPrice"]) : 0;
 			ContractPrice = (Record.Table.Columns.Contains("ContractPrice")) ? Convert.ToDouble(Record["ContractPrice"]) : 0;
-			DisplayAddress = (Record.Table.Columns.Contains("DisplayAddress")) ? Convert.ToString(Record["DisplayAddress"]) : "";
-			IdListing = (Record.Table.Columns.Contains("IdListing")) ? Convert.ToString(Record["IdListing"]) : "";
-			Channel = (Record.Table.Columns.Contains("Channel")) ? Convert.ToString(Record["Channel"]) : "";
-			SeoURL = (IdListing == "") ? "" : String.Format("http://{0}/id/{1}", WebsiteUrl, IdListing);
+			DisplayAddress = (Record.Table.Columns.Contains("DisplayAddress")) ? Convert.ToString(Record["DisplayAddress"]) : string.Empty;
+			IdListing = (Record.Table.Columns.Contains("IdListing")) ? Convert.ToString(Record["IdListing"]) : string.Empty;
+			Channel = (Record.Table.Columns.Contains("Channel")) ? Convert.ToString(Record["Channel"]) : string.Empty;
+			SeoURL = string.IsNullOrWhiteSpace(IdListing) ? string.Empty : $"/ListingDetail/{IdListing}";
 			if (IdListing.Contains("manual"))
 			{
 				SeoURL = "#";
 			}
-			MLSId = (Record.Table.Columns.Contains("MLSId")) ? Convert.ToString(Record["MLSId"]) : "";
-			PropertyThumbnail = (Record.Table.Columns.Contains("PropertyThumbnail")) ? Convert.ToString(Record["PropertyThumbnail"]) : "";
+			MLSId = (Record.Table.Columns.Contains("MLSId")) ? Convert.ToString(Record["MLSId"]) : string.Empty;
+			PropertyThumbnail = (Record.Table.Columns.Contains("PropertyThumbnail")) ? Convert.ToString(Record["PropertyThumbnail"]) : string.Empty;
 			IdDealSide = (Record.Table.Columns.Contains("IdDealSide")) ? Convert.ToInt32(Record["IdDealSide"]) : 0;
 
 			switch (IdDealSide)
@@ -82,10 +82,10 @@ namespace Gabriels.CRM.LeadManagement
 			StartDate = Record.Table.Columns.Contains("StartDate") ? timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["StartDate"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy h:mm:ss tt") ?? string.Empty : string.Empty;
 			ClosingDate = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["ClosingDate"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy h:mm:ss tt") ?? string.Empty;
 
-			IdAgentBuy = (Record.Table.Columns.Contains("IdAgentBuy")) ? Convert.ToString(Record["IdAgentBuy"]) : "";
-			IdAgentList = (Record.Table.Columns.Contains("IdAgentList")) ? Convert.ToString(Record["IdAgentList"]) : "";
+			IdAgentBuy = (Record.Table.Columns.Contains("IdAgentBuy")) ? Convert.ToString(Record["IdAgentBuy"]) : string.Empty;
+			IdAgentList = (Record.Table.Columns.Contains("IdAgentList")) ? Convert.ToString(Record["IdAgentList"]) : string.Empty;
 			DateCreated = Record.Table.Columns.Contains("DateCreated") ? (timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy h:mm:ss tt") ?? string.Empty) : string.Empty;
-			CreatedBy = (Record.Table.Columns.Contains("CreatedBy")) ? Convert.ToString(Record["CreatedBy"]) : "";
+			CreatedBy = (Record.Table.Columns.Contains("CreatedBy")) ? Convert.ToString(Record["CreatedBy"]) : string.Empty;
 
 			CommissionBuy = (Record.Table.Columns.Contains("CommissionBuy")) ? Convert.ToDouble(Record["CommissionBuy"]) : 0;
 			CommissionList = (Record.Table.Columns.Contains("CommissionList")) ? Convert.ToDouble(Record["CommissionList"]) : 0;

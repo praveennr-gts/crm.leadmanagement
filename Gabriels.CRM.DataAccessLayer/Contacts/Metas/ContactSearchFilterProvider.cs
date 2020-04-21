@@ -126,6 +126,79 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 																				   .Value(accountHierarchy))));
 		}
 
+		public QueryContainer GetSecondaryOwnerFilter(int idAppUser)
+		{
+			return new QueryContainerDescriptor<ContactESInfo>().Nested(
+							nested => nested.Path(path => path.SecondaryOwners)
+											.Query(query => query.Term(term => term.Field(field => field.SecondaryOwners.First().IdAppUser)
+																				   .Value(idAppUser))));
+		}
+
+		public QueryContainer GetNoConsultantsInSecondaryOwnerFilter(string assignmentType = null)
+		{
+			// return !new QueryContainerDescriptor<ContactESInfo>().Exists(exists => exists.Field(field => field.SecondaryOwners.First().IdAgent));
+
+			if (assignmentType == null)
+			{
+				// exclude all consultants
+
+				return new QueryContainerDescriptor<ContactESInfo>()
+					.Nested(nested => nested
+								.Path(path => path.SecondaryOwners)
+										.Query(query => query
+											.Bool(b => b.MustNot(query2 => query2
+												.Exists(exists => exists.Field(field => field.SecondaryOwners.First().IdAgent))))))
+					|| new QueryContainerDescriptor<ContactESInfo>()
+						.Nested(nested => nested
+								.Path(path => path.SecondaryOwners)
+										.Query(query => query
+											.Bool(b => b.MustNot(query2 => query2
+												.Term(term => term.Field(field => field.SecondaryOwners.First().IdAgent)
+													.Value(""))))));
+			}
+
+			return new QueryContainerDescriptor<ContactESInfo>()
+					.Nested(nested => nested
+								.Path(path => path.SecondaryOwners)
+										.Query(query => query
+											.Bool(b => b.MustNot(query2 => query2
+												.Exists(exists => exists.Field(field => field.SecondaryOwners.First().IdAgent))))))
+					|| (
+						new QueryContainerDescriptor<ContactESInfo>()
+							.Nested(nested => nested
+								.Path(path => path.SecondaryOwners)
+										.Query(query => query
+											.Bool(b => b.Must(query2 => query2
+												.Exists(exists => exists.Field(field => field.SecondaryOwners.First().IdAgent))))))
+						&& 
+						new QueryContainerDescriptor<ContactESInfo>()
+							.Nested(nested => nested
+								.Path(path => path.SecondaryOwners)
+										.Query(query => query
+											.Bool(b => b.MustNot(query2 => query2
+												.Term(term => term.Field(field => field.SecondaryOwners.First().AssignmentType)
+													.Value(assignmentType))))))
+						);
+
+		}
+
+		public QueryContainer GetExcludeAssignmentTypeFromSecondaryOwnerFilter(string assignmentType)
+		{
+
+			return new QueryContainerDescriptor<ContactESInfo>()
+				.Nested(nested => nested
+							.Path(path => path.SecondaryOwners)
+									.Query(query => query
+										.Bool(b => b.MustNot(query2 => query2
+											.Exists(exists => exists.Field(field => field.SecondaryOwners.First().AssignmentType))))))
+				|| new QueryContainerDescriptor<ContactESInfo>()
+					.Nested(nested => nested
+							.Path(path => path.SecondaryOwners)
+									.Query(query => query
+										.Bool(b => b.MustNot(query2 => query2
+											.Term(term => term.Field(field => field.SecondaryOwners.First().AssignmentType)
+												.Value(assignmentType))))));
+		}
 
 		public QueryContainer GetIdContactsFilter(IEnumerable<int> idContacts)
 		{
@@ -190,6 +263,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 										nested.Path(path => path.Addresses)
 											  .Query(query => query.Term(term => term.Field(field => field.Addresses.First().Address1).Value(searchTerm)))));
 
+				//TODO: check if we shouldn't use this id instead of searchTerm...
 				int id;
 				if (int.TryParse(searchTerm, out id))
 					searchTermQuery = new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.Id).Value(searchTerm)) || searchTermQuery;
@@ -425,7 +499,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 				}
 
 				return new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Verbatim().Field(searchFieldName).Value(value));
-			};
+			}
 
 			return null;
 		}
@@ -446,7 +520,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 							.Query(q => q
 								.Range(dr => dr
 									.Field(field => field.Preference.Renter.Bathrooms)
-									.LessThanOrEquals(preferenceInfo.Bedrooms.HasValue ? preferenceInfo.Bathrooms.Value : 0)
+									.LessThanOrEquals(preferenceInfo.Bedrooms ?? 0)
 								)
 							)
 						);
@@ -458,7 +532,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 								.Query(q => q
 									.Range(dr => dr
 										.Field(field => field.Preference.Renter.Bedrooms)
-										.LessThanOrEquals(preferenceInfo.Bedrooms.HasValue ? preferenceInfo.Bedrooms.Value : 0)
+										.LessThanOrEquals(preferenceInfo.Bedrooms ?? 0)
 									)
 								)
 							);
@@ -565,7 +639,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 							.Query(q => q
 								.Range(dr => dr
 									.Field(field => field.Preference.ResidentialBuyer.Bathrooms)
-									.LessThanOrEquals(preferenceInfo.Bedrooms.HasValue ? preferenceInfo.Bathrooms.Value : 0)
+									.LessThanOrEquals(preferenceInfo.Bedrooms ?? 0)
 								)
 							)
 						);
@@ -577,7 +651,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 								.Query(q => q
 									.Range(dr => dr
 										.Field(field => field.Preference.ResidentialBuyer.Bedrooms)
-										.LessThanOrEquals(preferenceInfo.Bedrooms.HasValue ? preferenceInfo.Bedrooms.Value : 0)
+										.LessThanOrEquals(preferenceInfo.Bedrooms ?? 0)
 									)
 								)
 							);
@@ -626,21 +700,50 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 
 		public QueryContainer GetSyncWithResourceFilter(bool? syncWithResource)
 		{
-			if (syncWithResource.HasValue)
-			{
-				var qcd = new QueryContainerDescriptor<ContactESInfo>().Nested(n =>
-							n.Path(p => p.ExternalSyncInfo).Query(q =>
-								q.Bool(b => b.Must(m => m.Exists(e => e.Field(f => f.ExternalSyncInfo.ReSource)))))) &&
-						new QueryContainerDescriptor<ContactESInfo>().Nested(n =>
-							n.Path(p => p.ExternalSyncInfo).Query(q =>
-								q.Bool(b => b.MustNot(m => m.Term(term =>
-									term.Field(field => field.ExternalSyncInfo.ReSource).Value(string.Empty))))));
-				return syncWithResource.Value ? qcd : !qcd;
-			}
-			else
+			// no sync filtering
+			if (!syncWithResource.HasValue)
 			{
 				return null;
 			}
+
+			// select only synced contacts
+			if (syncWithResource.Value)
+			{
+				return new QueryContainerDescriptor<ContactESInfo>().Bool(boolDescriptor => boolDescriptor
+					.Must(m => m
+						.Nested(nested => nested
+							.Path(nestedPath => nestedPath.ExternalSyncInfo)
+							.Query(query => query.Bool(bool1 => bool1
+												.Must(must => must
+													.Exists(exists => exists
+														.Field(field => field.ExternalSyncInfo.ReSource)))) &&
+											query.Bool(bool2 => bool2
+												.MustNot(mustNot => mustNot
+													.Term(term => term.Verbatim()
+														.Field(field => field.ExternalSyncInfo.ReSource)
+														.Value(string.Empty))))))));
+			}
+
+			//select only un-synced contacts
+			return new QueryContainerDescriptor<ContactESInfo>().Bool(boolDescriptor => boolDescriptor
+				.Should(new[]
+				{
+					new QueryContainerDescriptor<ContactESInfo>()
+						.Nested(nested => nested
+							.Path(nestedPath => nestedPath.ExternalSyncInfo)
+							.Query(query => query.Bool(bool1 => bool1
+								.MustNot(mustNot => mustNot
+									.Exists(exists => exists
+										.Field(field => field.ExternalSyncInfo.ReSource)))))),
+					new QueryContainerDescriptor<ContactESInfo>()
+						.Nested(nested => nested
+							.Path(nestedPath => nestedPath.ExternalSyncInfo)
+							.Query(query => query.Bool(bool2 => bool2
+								.Must(must => must
+									.Term(term => term.Verbatim()
+										.Field(field => field.ExternalSyncInfo.ReSource)
+										.Value(string.Empty))))))
+				}));
 		}
 	}
 }

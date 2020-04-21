@@ -30,6 +30,12 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 
 		QueryContainer GetSecondaryOwnerFilter(string accountHierarchy);
 
+		QueryContainer GetSecondaryOwnerFilter(int idAppUser);
+
+		QueryContainer GetNoConsultantsInSecondaryOwnerFilter(string assignmentType = null);
+
+		QueryContainer GetExcludeAssignmentTypeFromSecondaryOwnerFilter(string excludeAssignmentType);
+
 		QueryContainer GetIdContactsFilter(IEnumerable<int> idContacts);
 
 		QueryContainer GetFullNameFilter(string fullName);
