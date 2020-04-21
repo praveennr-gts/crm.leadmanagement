@@ -63,5 +63,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Configuration
 		Task<DocuSignConfigurationInfo> GetDocuSignConfigurationAsync(int idWebsite);
 
 		Task<IEnumerable<string>> GetContactTitlesAsync(int idWebsite);
+
+		Task<IEnumerable<int>> GetBuyerTypesAsync(int idWebsite);
 	}
 }
