@@ -12,38 +12,46 @@ CREATE PROCEDURE [dbo].[usp_Configuration_LeadType] @IdAccount INT = NULL
 	,@IdAccountGroup INT = NULL
 AS
 BEGIN
-	
 	DECLARE @IdWebsite INT
 
 	SELECT @IdWebsite = IdWebsite
 	FROM dbo.Cache_ParentAccounts
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
-	
+
 	IF NOT EXISTS (
 			SELECT 1
-			FROM Configuration_WebsiteLeadTypes 
+			FROM Configuration_WebsiteLeadTypes
 			WHERE IdWebsite = @IdWebsite
 			)
 	BEGIN
 		SELECT IdLeadType
 			,NAME
 			,[Key]
-		FROM Configuration_WebsiteLeadTypes 
+		FROM Configuration_WebsiteLeadTypes
 		WHERE IdWebsite = 0
-		ORDER BY IdLeadType ASC
+		ORDER BY CASE 
+				WHEN IdLeadType = 0
+					THEN 1
+				ELSE 2
+				END
+			,NAME ASC
 	END
 	ELSE
 	BEGIN
 		SELECT IdLeadType
 			,NAME
 			,[Key]
-		FROM Configuration_WebsiteLeadTypes 
+		FROM Configuration_WebsiteLeadTypes
 		WHERE IdWebsite = @IdWebsite
-		ORDER BY IdLeadType ASC
+		ORDER BY CASE 
+				WHEN IdLeadType = 0
+					THEN 1
+				ELSE 2
+				END
+			,NAME ASC
 	END
 END
-
 GO
 
 GRANT EXEC
