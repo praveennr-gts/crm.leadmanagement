@@ -288,6 +288,7 @@ BEGIN
 			,LeadTypeName = ltt.NAME
 			,a.IdAppUserConsultant
 			,d.DateAssigned
+			,a.IsAssignedThroughRouting
 		FROM dbo.Contact a WITH (NOLOCK)
 		LEFT JOIN dbo.Contact c WITH (NOLOCK) ON a.IdParentContact = c.IdContact
 		LEFT JOIN dbo.Lead d WITH (NOLOCK) ON a.IdContact = d.IdContact
@@ -575,6 +576,7 @@ BEGIN
 		,IdAgent
 		,AccountHierarchy
 		,AssignmentType
+		,DateAssigned
 	FROM ContactSecondaryOwners WITH (NOLOCK)
 	WHERE IdContact = @IdContact
 	ORDER BY AssignmentType
@@ -617,16 +619,12 @@ BEGIN
 				)) PIV
 	
 	UNION
-	
-	SELECT ''
-		,''
-		,''
-		,'' ------ To Satisfy Code side. Code side except a row to be returned
+	SELECT '','','',''------ To Satisfy Code side. Code side except a row to be returned
 
-	SELECT *
-	FROM @ExternalSync
-	ORDER BY [ReSource] DESC
-END
+	SELECT * FROM @ExternalSync ORDER BY [ReSource]
+	END
+	
+	
 GO
 
 GRANT EXEC

@@ -1,3 +1,4 @@
+using System;
 using Newtonsoft.Json;
 
 namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
@@ -21,5 +22,8 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 
 		[JsonProperty("assignmentType")]
 		public string AssignmentType { get; set; }
+
+		[JsonProperty("dateAssigned")]
+		public DateTime DateAssigned { get; set; }
 	}
 }

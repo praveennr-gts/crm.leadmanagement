@@ -85,7 +85,8 @@ namespace LeadManagement.ajax
 		public IContactTypesBulkHandlerBL ContactTypesBulkHandlerBL { get; set; }
 		public IContactAgentBulkHandlerBL ContactAgentBulkHandlerBL { get; set; }
 		public IContactSyncBulkHandlerBL ContactSyncBulkHandlerBL { get; set; }
-		public IContactSearcher ContactSearcher { get; set; }
+		public IContactsSearcher ContactSearcher { get; set; }
+		public IAssignedContactsSearcher AssignedContactSearcher { get; set; }
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
 
 		public IListingsBL ListingsBL { get; set; }
@@ -201,6 +202,7 @@ namespace LeadManagement.ajax
 				case GetContactsAssignmentInfoAction:
 				{
 					var idAgent = ActionParameters.GetString("idAgent");
+					int? idAppUserConsultant = ActionParameters.GetIntOrNull("idAppUserConsultant");
 					var startAssignedDate = ActionParameters.GetDateTimeOrNull("startDate")
 											?? DateTime.Now.AddDays(-30);
 					var endAssignedDate = ActionParameters.GetDateTimeOrNull("endDate") ?? DateTime.Now;
@@ -209,8 +211,9 @@ namespace LeadManagement.ajax
 					var orderBy = ActionParameters.GetString("orderBy");
 					var orderAscending = ActionParameters.GetBoolorNull("orderAscending") ?? false;
 					var searchTerm = ActionParameters.GetString("searchTerm");
-					var result = await ContactSearcher.SearchContactsByAgentAndDateAssignedAsync(
+					var result = await AssignedContactSearcher.GetAsync(
 						idAgent,
+						idAppUserConsultant,
 						startAssignedDate,
 						endAssignedDate,
 						recordsFrom,
