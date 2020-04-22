@@ -87,8 +87,8 @@ namespace Gabriels.CRM.BusinessLayer.Deals
 		{
 			try
 			{
-				var dealsInfo = await _dealsDAL.GetDealsByIdLeadAsync(idLead);
-				var deals = Mapper.Map<IEnumerable<Deal>>(dealsInfo);
+				var result = await _dealsDAL.GetDealsByIdLeadAsync(idLead);
+				var deals = Mapper.Map<IEnumerable<Deal>>(result);
 				await _dealCollectionProcessor.ProcessAsync(deals);
 				return deals;
 			}

@@ -84,7 +84,7 @@ namespace LeadManagement.ajax
 				case GetLeadDeals:
 				{
 					var idLead = ActionParameters.GetInt("IdLead");
-					var deals = DealController.GetLeadDeals(idLead);
+					var deals = await DealsBL.GetDealsByIdLeadAsync(idLead);
 					return new ProcessActionResult
 					{
 						Status = deals != null,

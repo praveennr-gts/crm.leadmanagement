@@ -75,12 +75,7 @@ namespace Gabriels.CRM.DataAccessLayer.Deals
 
 		public async Task<IEnumerable<DealInfo>> GetDealsByIdLeadAsync(int idLead)
 		{
-			var result = await QueryAsync<DealInfo>("usp_CRM_GetDealsByIdLead", new {IdLead = idLead});
-			if (result != null)
-			{
-				//deals.AddRange(from DataRow record in result.Tables[0].Rows select new Deal(record));
-			}
-			return result;
+			return await QueryAsync<DealInfo>("usp_CRM_GetDealsByIdLead", new {IdLead = idLead});
 		}
 
 		public async Task<int> AddDeal(int idAccount, int idAccountGroup, string idUser, int idAppUser, int idLead,
