@@ -156,5 +156,13 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 		{
 			return await QueryAsync<UserStatusInfo>("usp_Configuration_GetUserStatuses");
 		}
+	
+		public async Task<IEnumerable<int>> GetBuyerTypesAsync(int idWebsite)
+		{
+			return await QueryAsync<int>("usp_Configuration_GetBuyerTypes", new
+			{
+				IdWebsite = idWebsite
+			});
+		}
 	}
 }
