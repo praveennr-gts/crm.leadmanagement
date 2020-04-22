@@ -17,8 +17,8 @@ CREATE PROCEDURE [dbo].[usp_CRM_CreateCampaign_ListingSearch] @Name VARCHAR(500)
 	,@IdAppUser INT = NULL
 	,@Active BIT = 1
 	,@IdTemplate INT
-	,@AlertType INT
-AS
+	,@AlertType INT AS
+
 BEGIN
 	DECLARE @IdCampaign INT
 		,@IdAccount INT
@@ -68,6 +68,20 @@ BEGIN
 
 	IF EXISTS (
 			SELECT TOP 1 1
+			FROM Configuration_ListingSearchTemplates WITH (NOLOCK)
+			WHERE IdWebsite = @IdWebsite
+				AND IsDefault = 1
+			)
+		AND ISNULL(@IdTemplate, '') = ''
+	BEGIN
+		SELECT @IdTemplate = IdTemplate
+		FROM Configuration_ListingSearchTemplates WITH (NOLOCK)
+		WHERE IdWebsite = @IdWebsite
+			AND IsDefault = 1
+	END
+
+	IF EXISTS (
+			SELECT TOP 1 1
 			FROM [172.20.21.21].[CRM].dbo.Configuration_LeadActivity
 			WHERE IdWebsite = @IdWebsite
 			)
@@ -102,10 +116,12 @@ BEGIN
 
 			EXEC [172.20.21.21].[CRM]..sp_executesql @SQL1
 
-			SELECT @IdLead = Min(IdLead)
+			SELECT @MinIdLead = Min(IdLead)
 			FROM Campaign_Leads
 			WHERE IdLead > @MinIdLead
 				AND IdCampaign = @IdCampaign
+
+			SET @SQL1 = ''
 		END
 	END
 
@@ -142,7 +158,6 @@ BEGIN
 
 	SELECT @IdCampaign AS IdCampaign
 END
-
 GO
 
 GRANT EXEC

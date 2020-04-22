@@ -24,6 +24,7 @@ CREATE PROCEDURE [dbo].[usp_GetETeamSummaryReport] @IdAccountGroup INT
 	,@EndDate DATETIME = NULL
 	,@IdAppUserCityRealtyMember INT = NULL
 	,@IdDealStatus INT = NULL
+	,@IdRegion INT = NULL
 AS
 BEGIN
 	IF (
@@ -109,7 +110,7 @@ BEGIN
 		AND RowNo = 1
 	LEFT JOIN ContactSecondaryOwners cso WITH (NOLOCK) ON a.IdContact = cso.IdContact
 	WHERE a.IdAccountGroup = ISNULL(@IdAccountGroup1, @IdAccountGroup)
-		AND a.IdAccount = ISNULL(@IdAccount1, @IdAccount)
+		AND a.IdAccount = ISNULL(@IdAccount1, a.IdAccount)
 		AND a.Active = 1
 		AND (
 			a.IdAgent IN (
@@ -131,7 +132,6 @@ BEGIN
 				FROM @IdLeadType
 				)
 			)
-		AND ISNULL(a.IdAppUserConsultant, '') = ISNULL(@IdAppUserETeamMember, ISNULL(a.IdAppUserConsultant, ''))
 		AND (
 			cte.IdContactType IN (
 				SELECT Value
@@ -185,10 +185,24 @@ BEGIN
 				)
 			)
 		AND (
+			ISNULL(@IdAppUserETeamMember, '') = ''
+			OR (
+				ISNULL(@IdAppUserETeamMember, '') <> ''
+				AND cso.IdAppUser = @IdAppUserETeamMember
+				)
+			)
+		AND (
 			ISNULL(@IdDealStatus, '') = ''
 			OR (
 				ISNULL(@IdDealStatus, '') <> ''
 				AND de.IdDealStatus = @IdDealStatus
+				)
+			)
+		AND (
+			ISNULL(@IdRegion, '') = ''
+				OR (
+				ISNULL(@IdRegion, '') <> ''
+				AND a.AccountHierarchy  LIKE '%/%'+Convert(varchar,@IdRegion)+'%/%'
 				)
 			)
 		AND a.DateCreated >= @StartDate
@@ -243,7 +257,7 @@ BEGIN
 	SELECT @TotalDeals = Count(IdDeal)
 	FROM Deal
 	WHERE IdAccountGroup = ISNULL(@IdAccountGroup1, @IdAccountGroup)
-		AND IdAccount = ISNULL(@IdAccount1, @IdAccount)
+		AND IdAccount = ISNULL(@IdAccount1, IdAccount)
 		AND DateCreated >= @StartDate
 		AND DateCreated <= @EndDate
 
@@ -253,7 +267,7 @@ BEGIN
 	INNER JOIN ContactTypes c ON a.idcontact = c.IdContact
 	INNER JOIN Contact_ContactTypes d ON c.IdContactType = d.IdContactType
 	WHERE b.IdAccountGroup = ISNULL(@IdAccountGroup1, @IdAccountGroup)
-		AND b.IdAccount = 537
+		AND b.IdAccount = ISNULL(@IdAccount1, b.IdAccount)
 		AND d.NAME IN (
 			'Residential Buyer'
 			,'Commercial Buyer'
@@ -267,7 +281,7 @@ BEGIN
 		,@DEAgentCommissionbase = sum(CommissionBuy + CommissionList)
 	FROM Deal
 	WHERE IdAccountGroup = ISNULL(@IdAccountGroup1, @IdAccountGroup)
-		AND IdAccount = ISNULL(@IdAccount1, @IdAccount)
+		AND IdAccount = ISNULL(@IdAccount1, IdAccount)
 		AND IdDealStatus = 20
 		AND DateCreated >= @StartDate
 		AND DateCreated <= @EndDate

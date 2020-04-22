@@ -215,7 +215,7 @@ BEGIN
 	SELECT DISTINCT a.IdUser
 		,a.IdWebsite
 		,a.DateCreated
-		,ISNULL(d.idaccount, c.IdAccount) AS Idaccount
+		,COALESCE(d.idaccount,CWNA.IdAccount,c.IdAccount) AS Idaccount
 		,b.IdAccountGroup
 	INTO #RegisteredUsers
 	FROM dbo.Cache_MyPortfolio a WITH (NOLOCK)
@@ -228,6 +228,7 @@ BEGIN
 	LEFT JOIN dbo.Cache_Agent d WITH (NOLOCK) ON a.IdWebsite = d.IdWebsite
 		AND a.IdAgent = d.IdAgent
 	LEFT JOIN Lead e WITH (NOLOCK) ON a.IdUser = e.IdUser
+	LEFT JOIN Configuration_WebsiteNonAgentIdAccount CWNA ON b.IdWebsite = CWNA.IdWebsite
 	WHERE ---a.IdWebsite in(333,223,452,483,493,537,558,279,470,567) AND 
 		DATEDIFF(dd, a.DateCreated, GETDATE()) <= 1
 		AND e.IdLead IS NULL
@@ -269,9 +270,7 @@ BEGIN
 		WHERE IdUser > @IdUser
 	END
 END
-
-GO
-
 GRANT EXEC
 	ON [dbo].usp_Cache_RefreshPortfolio
 	TO [crm]
+

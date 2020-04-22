@@ -31,6 +31,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Account;
+using Gabriels.CRM.Common.Constants;
 
 namespace Gabriels.CRM.BusinessLayer.Contacts
 {
