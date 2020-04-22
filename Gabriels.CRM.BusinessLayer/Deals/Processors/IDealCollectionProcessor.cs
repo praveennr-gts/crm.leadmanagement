@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Entities.Deals;
 
 
-namespace Gabriels.CRM.BusinessLayer.Deals.Processsors
+namespace Gabriels.CRM.BusinessLayer.Deals.Processors
 {
 	public interface IDealCollectionProcessor
 	{

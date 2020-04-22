@@ -104,9 +104,9 @@ namespace Gabriels.CRM.DataAccessLayer.Deals
 				StartDate = startDate,
 				ClosingDate = closingDate,
 				IdDealSide = idDealSide,
-				IdAgentBuy = (idsAgentBuy ?? new List<StringValueInfo>())
+				IdsAgentBuy = (idsAgentBuy ?? new List<StringValueInfo>())
 					.AsTableValuedParameter(TVPType.String, TVPColumnDefinition.StringType),
-				IdAgentList = (idsAgentList ?? new List<StringValueInfo>())
+				IdsAgentList = (idsAgentList ?? new List<StringValueInfo>())
 					.AsTableValuedParameter(TVPType.String, TVPColumnDefinition.StringType),
 				CreatedBy = idUser,
 				IdDealType = idDealType,
@@ -131,9 +131,9 @@ namespace Gabriels.CRM.DataAccessLayer.Deals
 				StartDate = startDate,
 				ClosingDate = closingDate,
 				IdDealSide = idDealSide,
-				IdAgentBuy = (idsAgentBuy ?? new List<StringValueInfo>())
+				IdsAgentBuy = (idsAgentBuy ?? new List<StringValueInfo>())
 					.AsTableValuedParameter(TVPType.String, TVPColumnDefinition.StringType),
-				IdAgentList = (idsAgentList ?? new List<StringValueInfo>())
+				IdsAgentList = (idsAgentList ?? new List<StringValueInfo>())
 					.AsTableValuedParameter(TVPType.String, TVPColumnDefinition.StringType),
 				CommissionBuy = commissionBuy,
 				CommissionList = commissionList,

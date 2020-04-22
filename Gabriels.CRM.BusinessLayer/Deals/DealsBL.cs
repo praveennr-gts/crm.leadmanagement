@@ -1,5 +1,5 @@
 ﻿using Gabriels.CRM.BusinessLayer.Base;
-using Gabriels.CRM.BusinessLayer.Deals.Processsors;
+using Gabriels.CRM.BusinessLayer.Deals.Processors;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using Gabriels.CRM.BusinessLayer.Entities.Deals;
@@ -82,18 +82,19 @@ namespace Gabriels.CRM.BusinessLayer.Deals
 		/// Should replace DealController.GetLeadDeals soon.
 		/// </summary>
 		/// <param name="idLead"></param>
-		/// <param name="websiteUrl"></param>
 		/// <returns></returns>
 		public async Task<IEnumerable<Deal>> GetDealsByIdLeadAsync(int idLead)
 		{
 			try
 			{
-				var deals = await _dealsDAL.GetDealsByIdLeadAsync(idLead);
-				return Mapper.Map<IEnumerable<Deal>>(deals);
+				var dealsInfo = await _dealsDAL.GetDealsByIdLeadAsync(idLead);
+				var deals = Mapper.Map<IEnumerable<Deal>>(dealsInfo);
+				await _dealCollectionProcessor.ProcessAsync(deals);
+				return deals;
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogException(new CRMException($"GetLeadDeals {idLead} Error ", ex));
+				ExceptionLogger.LogException(new CRMException($"GetDealsByIdLeadAsync {idLead} Error ", ex));
 				return null;
 			}
 		}

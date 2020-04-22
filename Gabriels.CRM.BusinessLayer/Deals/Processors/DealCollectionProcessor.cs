@@ -12,7 +12,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
-namespace Gabriels.CRM.BusinessLayer.Deals.Processsors
+namespace Gabriels.CRM.BusinessLayer.Deals.Processors
 {
 	public class DealCollectionProcessor : BaseBL, IDealCollectionProcessor
 	{
