@@ -266,8 +266,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				user.IdAppUser, user.IdAccountGroup, user.IdAccount, idAgent);
 
 			var syncErrorMessage = string.Empty;
-			if (contactResultInfo.IdContact > 0 && !contactResultInfo.IsDuplicate
-												&& !contactResultInfo.IsDuplicatedPhone && syncWithReSource)
+			if (contactResultInfo.IdContact > 0 && !contactResultInfo.IsDuplicate && syncWithReSource)
 			{
 				try
 				{
@@ -303,8 +302,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				}
 			}
 
-			if (_elasticSearchConfigurationProvider.Enabled && !contactResultInfo.IsDuplicate &&
-				!contactResultInfo.IsDuplicatedPhone)
+			if (_elasticSearchConfigurationProvider.Enabled && !contactResultInfo.IsDuplicate)
 			{
 				contactInfo.IdContact = contactResultInfo.IdContact;
 				contactInfo.IdLead = contactResultInfo.IdLead;
@@ -406,8 +404,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				user.Website.IdWebsite, user.IdAppUser);
 
 			var syncErrorMessage = string.Empty;
-			if (contactResultInfo.IdContact > 0 && !contactResultInfo.IsDuplicate &&
-				!contactResultInfo.IsDuplicatedPhone && syncWithReSource)
+			if (contactResultInfo.IdContact > 0 && !contactResultInfo.IsDuplicate && syncWithReSource)
 			{
 				try
 				{
@@ -466,7 +463,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			}
 
 			if (_elasticSearchConfigurationProvider.Enabled && !contactResultInfo.IsDuplicate
-															&& !contactResultInfo.IsDuplicatedPhone
 															&& contactResultInfo.IdContact > 0)
 			{
 				var contactToUpdate = await _contactsDAL.GetContactByIdContactAsync(contact.IdContact, user.IdAppUser);
@@ -516,10 +512,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			// use JsonProperty name and for nested fields use the full path
 			var fields = new Dictionary<string, object>
 			{
-				{"emails.email", contact.Email},
-				{"firstName", contact.FirstName},
-				{"lastName", contact.LastName},
-				{"phones.phone", contact.Phone}
+				{ "emails.email", contact.Email},
+				{ "firstName", contact.FirstName},
+				{ "lastName", contact.LastName},
 			};
 
 			var idAgentFilter = contact.IdAgent;

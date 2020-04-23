@@ -8,8 +8,6 @@
 
 		public bool IsDuplicate { get; set; }
 
-		public bool IsDuplicatedPhone { get; set; }
-
 		public string Message { get; set; }
 	}
 }
