@@ -34,6 +34,7 @@ namespace LeadManagement.ajax
 		private const string GetDocumentsSignConfiguration = "GetDocuSignConfiguration";
 		private const string GetContactTitles = "GetContactTitles";
 		private const string GetUserStatusesAction = "GetUserStatuses";
+		private const string GetBuyerTypes = "GetBuyerTypes";
 
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
 
@@ -335,6 +336,15 @@ namespace LeadManagement.ajax
 						{
 							lifeStyles = await ConfigurationBL.GetUserStatusesAsync()
 						}
+					};
+				}
+				case GetBuyerTypes:
+				{
+					var results = await ConfigurationBL.GetBuyerTypesAsync();
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new { buyers = results }
 					};
 				}
 				default:

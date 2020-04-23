@@ -197,8 +197,8 @@ namespace LeadManagement.ajax
 						var result = await TemplatesBL.AddTemplateAsync(
 							ActionParameters.GetString("name"),
 							ActionParameters.GetString("content"),
-							ActionParameters.GetBool("forPrint"),
-							ActionParameters.GetBool("forEmail"),
+							ActionParameters.GetBoolorNull("forPrint") ?? false,
+							ActionParameters.GetBoolorNull("forEmail") ?? false,
 							idTemplateTags);
 						return new ProcessActionResult
 						{
