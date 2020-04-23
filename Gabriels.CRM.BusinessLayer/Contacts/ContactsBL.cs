@@ -266,7 +266,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				user.IdAppUser, user.IdAccountGroup, user.IdAccount, idAgent);
 
 			var syncErrorMessage = string.Empty;
-			if (contactResultInfo.IdContact > 0 && !contactResultInfo.IsDuplicate && syncWithReSource)
+			if (contactResultInfo.IdContact > 0 && !contactResultInfo.IsDuplicate
+												&& !contactResultInfo.IsDuplicatedPhone && syncWithReSource)
 			{
 				try
 				{
@@ -302,7 +303,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				}
 			}
 
-			if (_elasticSearchConfigurationProvider.Enabled && !contactResultInfo.IsDuplicate)
+			if (_elasticSearchConfigurationProvider.Enabled && !contactResultInfo.IsDuplicate &&
+				!contactResultInfo.IsDuplicatedPhone)
 			{
 				contactInfo.IdContact = contactResultInfo.IdContact;
 				contactInfo.IdLead = contactResultInfo.IdLead;
@@ -404,8 +406,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				user.Website.IdWebsite, user.IdAppUser);
 
 			var syncErrorMessage = string.Empty;
-			if (contactResultInfo.IdContact > 0 && !contactResultInfo.IsDuplicate
-												&& syncWithReSource)
+			if (contactResultInfo.IdContact > 0 && !contactResultInfo.IsDuplicate &&
+				!contactResultInfo.IsDuplicatedPhone && syncWithReSource)
 			{
 				try
 				{
@@ -463,8 +465,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				await _contactsDAL.LogUnsubscribedContact(user.IdAppUser, contactResultInfo.IdContact);
 			}
 
-			if (_elasticSearchConfigurationProvider.Enabled && !contactResultInfo.IsDuplicate &&
-				contactResultInfo.IdContact > 0)
+			if (_elasticSearchConfigurationProvider.Enabled && !contactResultInfo.IsDuplicate
+															&& !contactResultInfo.IsDuplicatedPhone
+															&& contactResultInfo.IdContact > 0)
 			{
 				var contactToUpdate = await _contactsDAL.GetContactByIdContactAsync(contact.IdContact, user.IdAppUser);
 
@@ -509,13 +512,14 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 		private async Task<Tuple<IEnumerable<ContactESInfo>, int>> GetDuplicatedContacts(ContactInfo contact, string accountHierarchy)
 		{
-			// create filter fields dictionary to check for duplicate contacts by name and email, use JsonProperty name and for nested fields use the full path
+			// create filter fields dictionary to check for duplicate contacts by name and email, and phone
+			// use JsonProperty name and for nested fields use the full path
 			var fields = new Dictionary<string, object>
 			{
-				{ "emails.email", contact.Email},
-				{ "firstName", contact.FirstName},
-				{ "lastName", contact.LastName}
-
+				{"emails.email", contact.Email},
+				{"firstName", contact.FirstName},
+				{"lastName", contact.LastName},
+				{"phones.phone", contact.Phone}
 			};
 
 			var idAgentFilter = contact.IdAgent;
