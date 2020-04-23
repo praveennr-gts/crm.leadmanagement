@@ -1,4 +1,4 @@
-SET ANSI_NULLS ON
+﻿SET ANSI_NULLS ON
 GO
 
 SET QUOTED_IDENTIFIER ON
@@ -121,9 +121,9 @@ BEGIN
 
 		SET @CurrDate = (select DATENAME(month, GETDATE())+' '+CAST(DAY(GETDATE()) as VARCHAR)+','+' '+CAST(YEAR(GETDATE()) as VARCHAR))
 
-		IF @IdWebsite = 170
+		IF @IdWebsite in (170,600,607)
 		BEGIN
-			SET @Subject = REPLACE(@Subject,'{{Date}}',@CurrDate)
+			SET @Subject = REPLACE(@Subject,'[CurrentDate]',@CurrDate)
 		END
 
 		-----------------------------------------------------------------------------------------------------------------  
