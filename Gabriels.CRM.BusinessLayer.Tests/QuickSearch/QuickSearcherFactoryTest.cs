@@ -1,8 +1,8 @@
-﻿using Gabriels.CRM.BusinessLayer.Entities.Account;
+﻿using Gabriels.CRM.BusinessLayer.Contacts;
+using Gabriels.CRM.BusinessLayer.Contacts.Searchers;
 using Gabriels.CRM.BusinessLayer.QuickSearch;
 using Gabriels.CRM.BusinessLayer.QuickSearch.Searcher;
 using Gabriels.CRM.Common.Authorization;
-using Gabriels.CRM.DataAccessLayerContracts.Contacts.Getters;
 using Gabriels.CRM.DataAccessLayerContracts.QuickSearch;
 using Moq;
 using NUnit.Framework;
@@ -19,7 +19,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.QuickSearch
 		public void Setup()
 		{
 			_factory = new QuickSearcherFactory(
-								() => new LeadsDetailsSearcher(It.IsAny<IApplicationUserProvider>(), It.IsAny<ILeadsDetailsQuickSearchResultsGetter>()),
+								() => new LeadsDetailsSearcher(It.IsAny<IApplicationUserProvider>(), It.IsAny<IContactsBL>(), It.IsAny<IContactsSearcher>()),
 								() => new LeadsAdditionalDocsSearcher(It.IsAny<IQuickSearcherDAL>()),
 								() => new MyListingsDocumentsSearcher(It.IsAny<IQuickSearcherDAL>()),
 								() => new MyListingsDetailsSearcher(It.IsAny<IQuickSearcherDAL>()),
@@ -32,7 +32,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.QuickSearch
 								() => new ListingAlertsSearcher(It.IsAny<IQuickSearcherDAL>()),
 								() => new MassEmailsSearcher(It.IsAny<IQuickSearcherDAL>()),
 								() => new TemplatesSearcher(It.IsAny<IQuickSearcherDAL>()),
-								() => new ContactDetailsSearcher(It.IsAny<IApplicationUserProvider>(), It.IsAny<IContactDetailsQuickSearchResultsGetter>()),
+								() => new ContactDetailsSearcher(It.IsAny<IApplicationUserProvider>(), It.IsAny<IContactsBL>(), It.IsAny<IContactsSearcher>()),
 								() => new BusinessDealsSearcher(It.IsAny<IQuickSearcherDAL>()),
 								() => new BusinessDocumentsSearcher(It.IsAny<IQuickSearcherDAL>()),
 								() => new BusinessReportsSearcher(It.IsAny<IQuickSearcherDAL>()),
@@ -42,7 +42,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.QuickSearch
 								() => new RSVPSearcher(It.IsAny<IQuickSearcherDAL>()),
 								() => new AQProjectDetailsSearcher(It.IsAny<IQuickSearcherDAL>()),
 								() => new AEProjectDetailsSearcher(It.IsAny<IQuickSearcherDAL>()),
-								() => new CustomerDetailsSearcher(It.IsAny<IApplicationUserProvider>(), It.IsAny<ICustomerDetailsQuickSearchResultsGetter>()),
+								() => new CustomerDetailsSearcher(It.IsAny<IApplicationUserProvider>(), It.IsAny<IContactsBL>(), It.IsAny<IContactsSearcher>()),
 								() => new PMPProjectDetailsSearcher(It.IsAny<IQuickSearcherDAL>()),
 								() => new WorkflowDetailsSearcher(It.IsAny<IQuickSearcherDAL>())
 
