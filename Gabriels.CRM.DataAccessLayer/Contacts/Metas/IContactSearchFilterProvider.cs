@@ -16,6 +16,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 
 		QueryContainer GetRequiredAgentFilter(string idAgent);
 
+		QueryContainer GetOptionalAgentFilter(string idAgent);
+
 		QueryContainer GetUnassignedAgentFilter();
 
 		QueryContainer GetRequiredOtherAgentFilter(string idAgent);
@@ -27,6 +29,12 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 		QueryContainer GetAgentFilter(string idAgent, bool allowAccessAgentContacts, bool allowAccessBrokerContacts, IEnumerable<string> sharedTags);
 
 		QueryContainer GetSecondaryOwnerFilter(string accountHierarchy);
+
+		QueryContainer GetSecondaryOwnerFilter(int idAppUser);
+
+		QueryContainer GetNoConsultantsInSecondaryOwnerFilter(string assignmentType = null);
+
+		QueryContainer GetExcludeAssignmentTypeFromSecondaryOwnerFilter(string excludeAssignmentType);
 
 		QueryContainer GetIdContactsFilter(IEnumerable<int> idContacts);
 
@@ -50,6 +58,12 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 
 		QueryContainer GetDateAssignedFilter(DateTime startAssignedDate, DateTime endAssignedDate);
 
+		QueryContainer GetSecondaryOwnerDateAssignedFilter(DateTime startAssignedServerDate, DateTime endAssignedServerDate);
+
+		QueryContainer GetIsAssignedThroughRoutingFilter();
+
+		QueryContainer GetUnassignedConsultantSecondaryOwnerFilter();
+		
 		QueryContainer GetLastActiveDateFilter(DateTime? startLastActiveDate, DateTime endLastActiveDate);
 
 		QueryContainer GetDateCreatedFilter(DateTime? startDate, DateTime endDate);

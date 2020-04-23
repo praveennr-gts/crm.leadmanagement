@@ -31,7 +31,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Configuration
 
 		Task<IEnumerable<ContactSecondaryOwnerConfigurationInfo>> GetContactSecondaryOwnerConfigurationInfoByIdWebsiteAsync(int idWebsite);
 
-		Task<FollowUpLeadConfigurationInfo> GetFollowUpLeadConfigurationInfoByIdWebsiteAsync(int idWebsite);
+		Task<FollowUpLeadConfigurationInfo> GetFollowUpLeadConfigurationInfoByIdAppUserContextAsync(int idAppUserContext);
 
 		Task<IEnumerable<PropertyPurposeInfo>> GetPropertyPurposesAsync(int idWebsite);
 
@@ -63,5 +63,9 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Configuration
 		Task<DocuSignConfigurationInfo> GetDocuSignConfigurationAsync(int idWebsite);
 
 		Task<IEnumerable<string>> GetContactTitlesAsync(int idWebsite);
+
+		Task<IEnumerable<UserStatusInfo>> GetUserStatusesAsync();
+	
+		Task<IEnumerable<int>> GetBuyerTypesAsync(int idWebsite);
 	}
 }

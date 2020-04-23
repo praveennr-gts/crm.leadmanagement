@@ -43,7 +43,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Tags
 			var tagsContactsCountForClearingCenterManagerGetter = new Mock<ITagsContactsCountForClearingCenterManagerGetter>();
 			var accountDAL = new Mock<IAccountDAL>();
 			var contactsDAL = new Mock<IContactsDAL>();
-			var companyLeadFlagProvider = new Mock<ICompanyLeadFlagProvider>();
+			var configurationBL = new Mock<IConfigurationBL>();
 
 		applicationUserProvider.Setup(provider => provider.GetApplicationUser())
 				.Returns(new ApplicationUser());
@@ -55,7 +55,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Tags
 					.Returns(Task.FromResult((IEnumerable<ContactTagInfo>)new List<ContactTagInfo>()));
 
 
-			var appUserTagsGetter = new AppUserTagsSearcher(authorizationManager.Object, applicationUserProvider.Object, tagContactsNumberGetter.Object, tagsContactsCountForClearingCenterManagerGetter.Object, accountDAL.Object, contactsDAL.Object, companyLeadFlagProvider.Object);
+			var appUserTagsGetter = new AppUserTagsSearcher(authorizationManager.Object, applicationUserProvider.Object, tagContactsNumberGetter.Object, tagsContactsCountForClearingCenterManagerGetter.Object, accountDAL.Object, contactsDAL.Object, configurationBL.Object);
 
 			//Act
 			var result = await appUserTagsGetter.GetAsync(It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>());
@@ -74,7 +74,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Tags
 			var tagsContactsCountForClearingCenterManagerGetter = new Mock<ITagsContactsCountForClearingCenterManagerGetter>();
 			var accountDAL = new Mock<IAccountDAL>();
 			var contactsDAL = new Mock<IContactsDAL>();
-			var companyLeadFlagProvider = new Mock<ICompanyLeadFlagProvider>();
+			var configurationBL = new Mock<IConfigurationBL>();
 
 			authorizationManager.Setup(manger => manger.UserHasClearingCenterManagerBehaviour).Returns(true);
 
@@ -88,7 +88,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Tags
 				.Returns(Task.FromResult((IEnumerable<ContactTagInfo>)new List<ContactTagInfo>()));
 
 
-			var appUserTagsGetter = new AppUserTagsSearcher(authorizationManager.Object, applicationUserProvider.Object, tagContactsNumberGetter.Object, tagsContactsCountForClearingCenterManagerGetter.Object, accountDAL.Object, contactsDAL.Object, companyLeadFlagProvider.Object);
+			var appUserTagsGetter = new AppUserTagsSearcher(authorizationManager.Object, applicationUserProvider.Object, tagContactsNumberGetter.Object, tagsContactsCountForClearingCenterManagerGetter.Object, accountDAL.Object, contactsDAL.Object, configurationBL.Object);
 
 			//Act
 			var result = await appUserTagsGetter.GetAsync(It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>());

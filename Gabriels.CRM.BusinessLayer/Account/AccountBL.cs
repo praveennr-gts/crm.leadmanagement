@@ -17,6 +17,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 
 namespace Gabriels.CRM.BusinessLayer.Account
 {
@@ -143,7 +144,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 			if (context == null) return false;
 
-			if (context.IdAccountGroup == idAccountGroup && context.IdAccount == idAccount)
+			if (context.ContextAccounts.Any(c => c.IdAccountGroup == idAccountGroup && c.IdAccount == idAccount))
 			{
 				return string.IsNullOrEmpty(idAgents) || (!string.IsNullOrEmpty(context.IdAgent) && idAgents.ToLower().Contains(context.IdAgent.ToLower()));
 			}
@@ -275,11 +276,38 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			return new Tuple<IEnumerable<Agent>, int>(Mapper.Map<IEnumerable<Agent>>(result.Item1), result.Item2);
 		}
 
+		public async Task<Tuple<IEnumerable<Agent>, int>> GetDECityRealtyAndClearingCenterUsersAsync(string searchTerm, int? maxNoOfAgents)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var result = await _accountDAL.GetDECityRealtyAndClearingCenterUsersAsync(user.CurrentContext.IdAppUserContext, searchTerm, maxNoOfAgents);
+
+			return new Tuple<IEnumerable<Agent>, int>(Mapper.Map<IEnumerable<Agent>>(result.Item1), result.Item2);
+		}
+		
 		public async Task<IEnumerable<Agent>> GetAgentsBySearchTermAsync(string searchTerm, int count, bool includeAgentsWithoutUserAccounts)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
 			var result = await _accountDAL.GetAgentsBySearchTermAsync(user.CurrentContext.IdAppUserContext, searchTerm, count, includeAgentsWithoutUserAccounts);
+
+			return Mapper.Map<IEnumerable<Agent>>(result);
+		}
+
+		public async Task<IEnumerable<Agent>> GetAgentsByIdRegionAsync(int idRegion, string searchTerm, int count)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var result = await _accountDAL.GetAgentsByIdRegionAsync(user.CurrentContext.IdAppUserContext, idRegion, searchTerm, count);
+
+			return Mapper.Map<IEnumerable<Agent>>(result);
+		}
+
+		public async Task<IEnumerable<Agent>> GetAgentsByIdRoleAsync(int idRole, string searchTerm, int count)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var result = await _accountDAL.GetAgentsByIdRoleAsync(user.CurrentContext.IdAppUserContext, idRole, searchTerm, count);
 
 			return Mapper.Map<IEnumerable<Agent>>(result);
 		}
@@ -353,6 +381,29 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			return Mapper.Map<IEnumerable<Region>>(result);
 		}
 
+		public async Task<IEnumerable<Role>> GetUserRolesAsync()
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var result = await _accountDAL.GetUserRolesAsync(user.CurrentContext.IdAppUserContext);
+
+			return Mapper.Map<IEnumerable<Role>>(result);
+		}
+		
+		public async Task<Tuple<IEnumerable<User>, int>> GetUsersAsync(int? recordsFrom,
+																		int? recordsTo,
+																		string searchTerm,
+																		int? idRole,
+																		int? idUserStatus,
+																		string orderBy,
+																		bool? orderAscending)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var result = await _accountDAL.GetUsersAsync(user.CurrentContext.IdAppUserContext, recordsFrom, recordsTo, searchTerm, idRole, idUserStatus, orderBy, orderAscending);
+
+			return new Tuple<IEnumerable<User>, int>(Mapper.Map<IEnumerable<User>>(result.Item1), result.Item2);
+		}
 
 		private string GetFeatureConfiguration(int idAppUser, string accountFeatureConfigurationJson, string userFeatureConfigurationJson)
 		{

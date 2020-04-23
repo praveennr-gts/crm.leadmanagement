@@ -1285,6 +1285,7 @@ BEGIN
 						,@ListingPrice = @ListingPrice ----New Parameter for the SP to get the title of the new lead and identify the routing
 				END
 			END
+			END
 			ELSE
 			BEGIN
 				EXEC usp_CRM_AppendLeadActivity @IdLead = @IdLead
@@ -1523,6 +1524,8 @@ BEGIN
 				,@IdLogMPSEmail
 				)
 		END
+
+			END
 
 		UPDATE Lead
 		SET DateLastActive = Getdate()
@@ -1959,8 +1962,6 @@ BEGIN
 		--			@DateCreated = @DateCreated
 		--	END
 END
-GO
-
 GRANT EXEC
 	ON [dbo].usp_CRM_SaveLead
 	TO [crm]

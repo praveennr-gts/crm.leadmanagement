@@ -4,8 +4,10 @@ using System.Threading.Tasks;
 
 namespace Gabriels.CRM.BusinessLayer.Contacts.Processsors
 {
-	public interface IContactCollectionCityRealtyConsultantProcessor
+	public interface IContactCollectionCityRealtyClearingCenterConsultantProcessor
 	{
 		Task ProcessAsync(IEnumerable<Contact> contacts);
+
+		Task ProcessAsync(IEnumerable<Contact> contacts, IEnumerable<ContactAssignment> contactAssignments);
 	}
 }

@@ -6,6 +6,7 @@ using Gabriels.CRM.DataAccessLayerContracts.Contacts.Getters;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.DataAccessLayer.Contacts.Metas;
 using Gabriels.CRM.DataAccessLayer.Entities.Account;
 using Gabriels.CRM.DataAccessLayerContracts.Account;
@@ -20,9 +21,10 @@ namespace Gabriels.CRM.BusinessLayer.Tags.Getters
 		private readonly ITagsContactsCountForClearingCenterManagerGetter _tagsContactsCountForClearingCenterManagerGetter;
 		private readonly IAccountDAL _accountDAL;
 		private readonly IContactsDAL _contactsDAL;
-		private readonly ICompanyLeadFlagProvider _companyLeadFlagProvider;
-		
-		public AppUserTagsSearcher(IAuthorizationManager authorizationManager, IApplicationUserProvider applicationUserProvider, ITagsContactsCountGetter tagsContactsCountGetter, ITagsContactsCountForClearingCenterManagerGetter tagsContactsCountForClearingCenterManagerGetter, IAccountDAL accountDAL, IContactsDAL contactsDAL, ICompanyLeadFlagProvider companyLeadFlagProvider)
+		private readonly IConfigurationBL _configurationBL;
+
+
+		public AppUserTagsSearcher(IAuthorizationManager authorizationManager, IApplicationUserProvider applicationUserProvider, ITagsContactsCountGetter tagsContactsCountGetter, ITagsContactsCountForClearingCenterManagerGetter tagsContactsCountForClearingCenterManagerGetter, IAccountDAL accountDAL, IContactsDAL contactsDAL, IConfigurationBL configurationBL)
 		{
 			_authorizationManager = authorizationManager;
 			_applicationUserProvider = applicationUserProvider;
@@ -30,7 +32,7 @@ namespace Gabriels.CRM.BusinessLayer.Tags.Getters
 			_tagsContactsCountForClearingCenterManagerGetter = tagsContactsCountForClearingCenterManagerGetter;
 			_accountDAL = accountDAL;
 			_contactsDAL = contactsDAL;
-			_companyLeadFlagProvider = companyLeadFlagProvider;
+			_configurationBL = configurationBL;
 		}
 
 		public async Task<IEnumerable<ContactTag>> GetAsync(bool includePredefined = true, bool includeCompany = true, bool includeCompanySendOnly = false, bool includeCreatedByInfo = false)
@@ -39,7 +41,7 @@ namespace Gabriels.CRM.BusinessLayer.Tags.Getters
 
 			var idAgent = !_authorizationManager.UserHasConsultantBehaviour ? user.IdAgent : null;
 
-			var teamMembers = user.IsAgent && !_authorizationManager.UserHasConsultantBehaviour ? await _accountDAL.GetTeamMembersByTeamLeadIdAppUserAsync(user.IdAppUser) : Enumerable.Empty<AgentInfo>();
+			var teamMembers = user.IsAgent && !_authorizationManager.UserHasConsultantBehaviour && _configurationBL.IsConfigurationFeatureEnabled(FeatureFlags.EnableTeamLeadToViewTeamContacts) ? await _accountDAL.GetTeamMembersByTeamLeadIdAppUserAsync(user.IdAppUser) : Enumerable.Empty<AgentInfo>();
 
 			var consultants = await GetConsultants();
 

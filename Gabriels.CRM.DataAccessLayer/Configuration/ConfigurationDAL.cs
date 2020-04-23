@@ -69,9 +69,9 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 			return Slapper.AutoMapper.MapDynamic<ContactSecondaryOwnerConfigurationInfo>(result);
 		}
 
-		public async Task<FollowUpLeadConfigurationInfo> GetFollowUpLeadConfigurationInfoByIdWebsiteAsync(int idWebsite)
+		public async Task<FollowUpLeadConfigurationInfo> GetFollowUpLeadConfigurationInfoByIdAppUserContextAsync(int idAppUserContext)
 		{
-			return await QueryFirstOrDefaultAsync<FollowUpLeadConfigurationInfo>("usp_Configuration_GetFollowUpLead", new { IdWebsite = idWebsite });
+			return await QueryFirstOrDefaultAsync<FollowUpLeadConfigurationInfo>("usp_Configuration_GetFollowUpLead", new { IdAppUserContext = idAppUserContext });
 		}
 
 		public async Task<IEnumerable<PropertyPurposeInfo>> GetPropertyPurposesAsync(int idWebsite)
@@ -147,6 +147,19 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 		public async Task<IEnumerable<string>> GetContactTitlesAsync(int idWebsite)
 		{
 			return await QueryAsync<string>("usp_Configuration_GetContactTitles", new
+			{
+				IdWebsite = idWebsite
+			});
+		}
+
+		public async Task<IEnumerable<UserStatusInfo>> GetUserStatusesAsync()
+		{
+			return await QueryAsync<UserStatusInfo>("usp_Configuration_GetUserStatuses");
+		}
+	
+		public async Task<IEnumerable<int>> GetBuyerTypesAsync(int idWebsite)
+		{
+			return await QueryAsync<int>("usp_Configuration_GetBuyerTypes", new
 			{
 				IdWebsite = idWebsite
 			});

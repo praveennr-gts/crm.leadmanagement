@@ -12,7 +12,7 @@ namespace Gabriels.CRM.ESUp.Migration._4._12._0
 		{
 			var results = await sqlDAL.QueryAsync<dynamic>(@"
 SELECT 
-	C.IdContact, 
+	C.IdContact,
 	dbo.udf_CRM_GetAccountHierarchy(IdAccountGroup, IdAccount) AS AccountHierarchy,
 	(SELECT '|' + CAST(IdAppUser AS NVARCHAR(100))+',' + CAST(IdAccountGroup AS NVARCHAR(100))+',' + CAST(IdAccount AS NVARCHAR(100))+',' + dbo.udf_CRM_GetAccountHierarchy(IdAccountGroup, IdAccount)+','+ CAST(IdAgent AS NVARCHAR(100))+',' + CAST(AssignmentType AS NVARCHAR(100))
                                                                 FROM dbo.ContactSecondaryOwners
@@ -31,7 +31,7 @@ WHERE C.Active = 1
 			var contactESInfo = new ContactESInfo
 			{
 				Id = contact.IdContact,
-				Account = contact.AccountHierarchy,
+				Account = contact.AccountHierarchy
 			};
 
 			if (contact.SecondaryOwners != null)

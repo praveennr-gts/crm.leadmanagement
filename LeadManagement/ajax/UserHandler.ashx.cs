@@ -36,11 +36,14 @@ namespace LeadManagement.ajax
 		private const string GetAgentsByTeam = "GetAgentsByTeam";
 		private const string GetAgentsByAccountData = "GetAgentsByAccountData";
 		private const string GetAgentsBySearchTerm = "GetAgentsBySearchTerm";
+		private const string GetAgentsByIdRegion = "GetAgentsByIdRegion";
+		private const string GetAgentsByIdRole = "GetAgentsByIdRole";
 		private const string GetAgentsWithOrWithoutUserAccountsByAccountData = "GetAgentsWithOrWithoutUserAccountsByAccountData";
 		private const string GetBrokerAgentsWithOrWithoutUserAccountsByAccountData = "GetBrokerAgentsWithOrWithoutUserAccountsByAccountData";
 
 		private const string GetDeClearingCenterAgents = "GetDEClearingCenterAgents";
 		private const string GetDeCityRealtyAgents = "GetDECityRealtyAgents";
+		private const string GetDECityRealtyAndClearingCenterUsers = "GetDECityRealtyAndClearingCenterUsers";
 		private const string GetApplicationUsersByIds = "GetApplicationUsersByIds";
 		private const string IsValidExchangeServerAccount = "IsValidExchangeServerAccount";
 		private const string GetAgentsForReportFilter = "GetAgentsForReportFilter";
@@ -56,6 +59,7 @@ namespace LeadManagement.ajax
 		private const string GetTempAuthenticationToken = "GetTempAuthenticationToken";
 		private const string UpdateAppUser = "UpdateAppUser";
 		private const string ViewAllUsers = "ViewAllUsers";
+		private const string GetUserRoles = "GetUserRoles";
 		private const string GetOffices = "GetOffices";
 		private const string GetAgentContactInfo = "GetAgentContactInfo";
 		private const string GetAgentsDetailsByIds = "GetAgentsDetailsByIds";
@@ -186,6 +190,48 @@ namespace LeadManagement.ajax
 					};
 				}
 
+				case GetAgentsByIdRegion:
+				{
+					var agents = await AccountBL.GetAgentsByIdRegionAsync(ActionParameters.GetInt("idRegion"),
+						ActionParameters.GetString("searchTerm"),
+						ActionParameters.GetIntOrNull("count") ?? 50);
+
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new
+						{
+							agents = agents.Select(agent => new
+							{
+								Key = agent.IdAgent,
+								Value = agent.AgentName,
+								agent.IdAppUser
+							}).ToArray(),
+						}
+					};
+				}
+
+				case GetAgentsByIdRole:
+				{
+					var agents = await AccountBL.GetAgentsByIdRoleAsync(ActionParameters.GetInt("idRole"),
+						ActionParameters.GetString("searchTerm"),
+						ActionParameters.GetIntOrNull("count") ?? 50);
+
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new
+						{
+							agents = agents.Select(agent => new
+							{
+								Key = agent.IdAgent,
+								Value = agent.AgentName,
+								agent.IdAppUser
+							}).ToArray(),
+						}
+					};
+				}
+
 				case GetAgentsForReportFilter:
 				{
 					var agents = await AccountBL.GetAgentsForReportFilterAsync(ActionParameters.GetString("searchTerm"),
@@ -246,6 +292,32 @@ namespace LeadManagement.ajax
 								Value = agent.AgentName,
 								agent.IdAppUser, agent.IdAccountGroup,
 								agent.IdAccount, agent.AccountHierarchy
+							}).ToArray(),
+							totalNoOfAgents = result.Item2
+						}
+					};
+				}
+
+				case GetDECityRealtyAndClearingCenterUsers:
+				{
+					var result = ShouldMockData
+						? new Tuple<IEnumerable<Agent>, int>(Builder<Agent>.CreateListOfSize(10).Build(), 10)
+						: await AccountBL.GetDECityRealtyAndClearingCenterUsersAsync(ActionParameters.GetString("searchTerm"),
+							ActionParameters.GetIntOrNull("maxNoOfAgents") ?? 20);
+
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new
+						{
+							agents = result.Item1.Select(agent => new
+							{
+								Key = agent.IdAgent,
+								Value = agent.AgentName,
+								agent.IdAppUser,
+								agent.IdAccountGroup,
+								agent.IdAccount,
+								agent.AccountHierarchy
 							}).ToArray(),
 							totalNoOfAgents = result.Item2
 						}
@@ -461,21 +533,31 @@ namespace LeadManagement.ajax
 
 				case ViewAllUsers:
 				{
-					//gets the app users
-					var users = UserController.GetAppUsers();
-
-					foreach (var userInfo in users)
-					{
-						userInfo.RecordTypeDisplay = (userInfo.RecordType == 3) ? "Administrator" : "Agent";
-						//user is an admin with lesser permission group
-						userInfo.AllowLoginUserFullControl =
-							AuthorizationManager.IsUserAuthorized(PermissionKey.ManageUsers);
-					}
-					//users = users.Where(U => (U.RecordType < (Int32)currentUser.RecordType) || (U.RecordType == (Int32)currentUser.RecordType) && U.IdPermissionGroup < currentUser.IdPermissionGroup).ToList();
+					var recordsFrom = ActionParameters.GetIntOrNull("from");
+					var recordsTo = ActionParameters.GetIntOrNull("to");
+					var searchTerm = ActionParameters.GetString("SearchTerm");
+					var idRole = ActionParameters.GetIntOrNull("IdRole");
+					var idUserStatus = ActionParameters.GetIntOrNull("IdUserStatus");
+					var orderBy = ActionParameters.GetString("OrderBy");
+					var orderAscending = ActionParameters.GetBoolorNull("OrderAscending");
+						
+					var result = await AccountBL.GetUsersAsync(recordsFrom, recordsTo, searchTerm, idRole, idUserStatus, orderBy, orderAscending);
 
 					return new ProcessActionResult
 					{
-						Status = true, Data = new {users = users.ToArray()}
+						Status = true,
+						Data = new { users = result.Item1, totalResults = result.Item2 }
+					};
+				}
+
+				case GetUserRoles:
+				{
+					var roles = await AccountBL.GetUserRolesAsync();
+
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = roles
 					};
 				}
 
@@ -648,15 +730,19 @@ namespace LeadManagement.ajax
 
 				case GetContextData:
 				{
-					var contextData = new
+					var contextAccounts = currentUser.CurrentContext.ContextAccounts.FirstOrDefault();
+					var idAccountGroup = contextAccounts?.IdAccountGroup ?? 0;
+					var idAccount = contextAccounts?.IdAccount ?? 0;
+
+						var contextData = new
 					{
 						currentUser.CurrentContext,
 						Contexts = currentUser.Contexts.Select(context => new
 						{
 							context.IdAppUserContext,
 							context.IdAppUser,
-							context.IdAccountGroup,
-							context.IdAccount,
+							idAccountGroup,
+							idAccount,
 							context.IdAgent,
 							context.Name,
 							context.Permissions,

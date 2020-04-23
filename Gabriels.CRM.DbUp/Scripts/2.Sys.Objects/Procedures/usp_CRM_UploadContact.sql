@@ -120,13 +120,14 @@ BEGIN
 					,IdAccount
 					,IdAgent
 					,AssignmentType
+					,DateAssigned
 					)
 				SELECT @IdAppUser
 					,@IdAccountGroup
 					,@IdAccount
 					,@IdAgent
 					,@AssignmentType
-
+					,GetDate()
 				SET @IdAgent = NULL
 			END
 		END
@@ -694,6 +695,7 @@ BEGIN
 				,S.IdAccount
 				,S.IdAgent
 				,S.AssignmentType
+				,S.DateAssigned 
 			FROM @SecondaryOwnerTVP S
 			INNER JOIN #Contacts C ON ISNULL(S.AssignmentType, '') <> ''
 			) C
@@ -708,6 +710,7 @@ BEGIN
 					,IdAccount
 					,IdAgent
 					,AssignmentType
+					,DateAssigned
 					)
 				VALUES (
 					C.IdContact
@@ -716,6 +719,7 @@ BEGIN
 					,C.IdAccount
 					,C.IdAgent
 					,C.AssignmentType
+					,C.DateAssigned
 					)
 		WHEN MATCHED
 			THEN
@@ -1256,6 +1260,8 @@ BEGIN
 			,@Message Error
 	END CATCH
 END
+
+
 GO
 
 GRANT EXEC

@@ -85,7 +85,8 @@ namespace LeadManagement.ajax
 		public IContactTypesBulkHandlerBL ContactTypesBulkHandlerBL { get; set; }
 		public IContactAgentBulkHandlerBL ContactAgentBulkHandlerBL { get; set; }
 		public IContactSyncBulkHandlerBL ContactSyncBulkHandlerBL { get; set; }
-		public IContactSearcher ContactSearcher { get; set; }
+		public IContactsSearcher ContactSearcher { get; set; }
+		public IAssignedContactsSearcher AssignedContactSearcher { get; set; }
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
 
 		public IListingsBL ListingsBL { get; set; }
@@ -201,6 +202,7 @@ namespace LeadManagement.ajax
 				case GetContactsAssignmentInfoAction:
 				{
 					var idAgent = ActionParameters.GetString("idAgent");
+					int? idAppUserConsultant = ActionParameters.GetIntOrNull("idAppUserConsultant");
 					var startAssignedDate = ActionParameters.GetDateTimeOrNull("startDate")
 											?? DateTime.Now.AddDays(-30);
 					var endAssignedDate = ActionParameters.GetDateTimeOrNull("endDate") ?? DateTime.Now;
@@ -209,8 +211,9 @@ namespace LeadManagement.ajax
 					var orderBy = ActionParameters.GetString("orderBy");
 					var orderAscending = ActionParameters.GetBoolorNull("orderAscending") ?? false;
 					var searchTerm = ActionParameters.GetString("searchTerm");
-					var result = await ContactSearcher.SearchContactsByAgentAndDateAssignedAsync(
+					var result = await AssignedContactSearcher.GetAsync(
 						idAgent,
+						idAppUserConsultant,
 						startAssignedDate,
 						endAssignedDate,
 						recordsFrom,
@@ -402,7 +405,6 @@ namespace LeadManagement.ajax
 
 				case AddContactTag:
 				{
-					actionResult = new ProcessActionResult();
 					var contactTagData = ActionParameters.GetString("contactTag");
 					var tag = (ContactTag) LeadManagementHelper.Deserialize(contactTagData, typeof(ContactTag));
 					tag.IsPredefined = AuthorizationManager.IsUserAuthorized(
@@ -413,32 +415,23 @@ namespace LeadManagement.ajax
 												PermissionKey.AssociateCompanySendOnlyTag) && tag.IsCompanySendOnly;
 					tag.IsRestricted = AuthorizationManager.IsUserAuthorized(
 											PermissionKey.ManageRestrictedTag) && tag.IsRestricted;
-					if (string.IsNullOrEmpty(tag.Name))
+					if (string.IsNullOrWhiteSpace(tag.Name))
 					{
-						actionResult.Message = "Invalid Tag Data";
-						actionResult.Status = false;
-						return actionResult;
+						return new ProcessActionResult {Status = false, Message = "Invalid Tag Data"};
 					}
 
 					try
 					{
 						var contactTag = await ContactsBL.CreateContactTagAsync(tag);
-						if (contactTag != null && contactTag.IdTag > 0)
-						{
-							return new ProcessActionResult {Status = true, Data = new {contactTag}};
-						}
-						else
-						{
-							return new ProcessActionResult {Status = false};
-						}
+						return contactTag != null && contactTag.IdTag > 0
+							? new ProcessActionResult {Status = true, Data = new {contactTag}}
+							: new ProcessActionResult {Status = false};
 					}
 					catch (Exception ex)
 					{
 						ExceptionLogger.LogException(new CRMException(
 							$"AddContactTag parsing error. JSON [{ActionParameters.GetString("contactTag")}]", ex));
-						actionResult.Message = "Invalid Tag Data";
-						actionResult.Status = false;
-						return actionResult;
+						return new ProcessActionResult {Status = false, Message = "Invalid Tag Data"};
 					}
 				}
 

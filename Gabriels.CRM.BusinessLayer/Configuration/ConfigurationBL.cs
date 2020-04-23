@@ -199,9 +199,9 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 
 		public async Task<FollowUpLeadConfiguration> GetFollowUpLeadConfigurationInfoAsync()
 		{
-			var idWebsite = _applicationUserProvider.GetApplicationUser().Website.IdWebsite;
+			var idAppUserContext = _applicationUserProvider.GetApplicationUser().CurrentContext.IdAppUserContext;
 
-			var result = await _configurationDAL.GetFollowUpLeadConfigurationInfoByIdWebsiteAsync(idWebsite);
+			var result = await _configurationDAL.GetFollowUpLeadConfigurationInfoByIdAppUserContextAsync(idAppUserContext);
 
 			return Mapper.Map<FollowUpLeadConfiguration>(result);
 		}
@@ -337,6 +337,22 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 			var result = await _configurationDAL.GetContactTitlesAsync(user.Website.IdWebsite);
 
 			return Mapper.Map<IEnumerable<string>>(result);
+		}
+
+		public async Task<IEnumerable<UserStatus>> GetUserStatusesAsync()
+		{
+			var result = await _configurationDAL.GetUserStatusesAsync();
+
+			return Mapper.Map<IEnumerable<UserStatus>>(result);
+		}
+	
+		public async Task<IEnumerable<int>> GetBuyerTypesAsync()
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var result = await _configurationDAL.GetBuyerTypesAsync(user.Website.IdWebsite);
+
+			return Mapper.Map<IEnumerable<int>>(result);
 		}
 	}
 

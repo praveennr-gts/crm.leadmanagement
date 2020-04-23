@@ -394,6 +394,8 @@ BEGIN
 						,IdAgent
 						,AssignmentType
 						,AccountHierarchy
+						,DateAssigned
+
 						)
 					SELECT @IdContact
 						,IdAppUser
@@ -402,6 +404,7 @@ BEGIN
 						,IdAgent
 						,AssignmentType
 						,AccountHierarchy
+						,ISNULL(DateAssigned,Getdate())
 					FROM @SecondaryOwners
 
 					WHILE @MinId <= @MaxID
@@ -1195,6 +1198,8 @@ BEGIN
 		SELECT - 1 AS Result;
 	END CATCH
 END
+
+
 GO
 
 GRANT EXEC
