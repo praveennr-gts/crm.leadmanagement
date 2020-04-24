@@ -1,4 +1,4 @@
-IF DB_ID('CRM') IS NOT NULL
+IF (select db_name()) = 'CRM'
 BEGIN
 	UPDATE AF
 	SET AF.Features = dbo.fn_UpdateConfiguration(AF.Features, 'enableWelcomeCards', 'true')
