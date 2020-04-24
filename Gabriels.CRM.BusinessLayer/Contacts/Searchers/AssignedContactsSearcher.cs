@@ -69,6 +69,10 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			var filterConsultants = idAppUserConsultant != null ? new List<int> { idAppUserConsultant.Value } : null;
 			if (_authorizationManager.UserHasConsultantBehaviour && user.IsAgent)
 			{
+				if (string.Equals(idAgent, user.IdAgent, StringComparison.CurrentCultureIgnoreCase))
+				{
+					idAgent = null;
+				}
 				consultants = new List<int> { user.IdAppUser };
 			}
 			else if (_authorizationManager.UserHasCityRealtyManagerBehaviour)
