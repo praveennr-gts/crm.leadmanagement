@@ -134,6 +134,7 @@
     <Compile Include="ListingSearch\IListingSearchTemplatesDAL.cs" />
     <Compile Include="MassEmail\IMassEmailDAL.cs" />
     <Compile Include="PropertyWebsite\IPropertyWebsiteDAL.cs" />
+    <Compile Include="Reports\ITemplateEventDAL.cs" />
     <Compile Include="Saml\IIdentityProviderLoggerDAL.cs" />
     <Compile Include="Teams\ITeamsDAL.cs" />
     <Compile Include="Templates\ITemplatesDAL.cs" />

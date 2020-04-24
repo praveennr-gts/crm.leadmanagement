@@ -1,4 +1,5 @@
 ﻿using CsvHelper;
+using Gabriels.CRM.BusinessLayer.Reports;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadManagement;
@@ -25,12 +26,28 @@ namespace LeadManagement.ajax
 		private const string GetWidgetsConfigurations = "GetWidgetsConfigurations";
 		private const string GetWidgetData = "GetWidgetData";
 		private const string ToCsv = "ToCSV";
+		private const string LogTemplateEvent = "LogTemplateEvent";
+
+		public ITemplateEventBL TemplateEventBL { get; set; }
 
 		public override async Task<ProcessActionResult> GetActionResult(string action)
 		{
 			string returnValue;
 			switch (action)
 			{
+				case LogTemplateEvent:
+				{
+					var idEventType = ActionParameters.GetInt("IdEventType");
+					var idTemplate = ActionParameters.GetInt("IdTemplate");
+
+					await TemplateEventBL.LogTemplateEventAsync(idEventType, idTemplate);
+
+					return new ProcessActionResult
+					{
+						Status = true
+					};
+
+				}
 				case ViewAll:
 				{
 					return new ProcessActionResult

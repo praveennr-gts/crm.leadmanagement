@@ -289,6 +289,8 @@
     <Compile Include="PropertyWebsite\IPropertyWebsiteBL.cs" />
     <Compile Include="PropertyWebsite\PropertyWebsiteBL.cs" />
     <Compile Include="PropertyWebsite\PropertyWebsiteMapperProfile.cs" />
+    <Compile Include="Reports\ITemplateEventBL.cs" />
+    <Compile Include="Reports\TemplateEventBL.cs" />
     <Compile Include="Saml\IdentityProviderBL.cs" />
     <Compile Include="Saml\IdentityProviderLoggerBL.cs" />
     <Compile Include="Saml\IIdentityProviderBL.cs" />
