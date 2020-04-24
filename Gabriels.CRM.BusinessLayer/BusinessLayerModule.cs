@@ -10,6 +10,7 @@ using Gabriels.CRM.BusinessLayer.Contacts;
 using Gabriels.CRM.BusinessLayer.Contacts.Getters;
 using Gabriels.CRM.BusinessLayer.Contacts.Mappers.Metadata;
 using Gabriels.CRM.BusinessLayer.Contacts.Mappers.Metadata.Abstract;
+using Gabriels.CRM.BusinessLayer.Contacts.Processors;
 using Gabriels.CRM.BusinessLayer.Contacts.Processsors;
 using Gabriels.CRM.BusinessLayer.Contacts.Searchers;
 using Gabriels.CRM.BusinessLayer.Contacts.SyncApi;
@@ -103,6 +104,7 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<ContactAgentBulkHandlerBL>().As<IContactAgentBulkHandlerBL>();
 			builder.RegisterType<ContactTypesBulkHandlerBL>().As<IContactTypesBulkHandlerBL>();
 			builder.RegisterType<ContactSyncBulkHandlerBL>().As<IContactSyncBulkHandlerBL>();
+			builder.RegisterType<ContactPhoneProcessor>().As<IContactPhoneProcessor>();
 
 			builder.RegisterType<ListingSearchTemplatesBL>().As<IListingSearchTemplatesBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<ContactsByIdCampaignSearcher>().As<IContactsByIdCampaignSearcher>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);

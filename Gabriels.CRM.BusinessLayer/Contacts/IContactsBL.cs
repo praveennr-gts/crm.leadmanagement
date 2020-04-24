@@ -55,8 +55,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 		Task<IEnumerable<ContactPhoneType>> GetContactPhoneTypesAsync();
 
-		Task<IEnumerable<ContactPhone>> GetContactPhonesByIdContactAsync(int idContact);
-
 		Task<IEnumerable<ContactRelationshipType>> GetContactRelationshipTypesAsync();
 
 		Task<IEnumerable<ContactCompany>> GetContactCompaniesAsync();
