@@ -83,7 +83,7 @@ namespace Gabriels.CRM.DataAccessLayer.Templates
 
 		public async Task<TemplateInfo> GetTemplateByIdAsync(int idTemplate, int idAppUserContext)
 		{
-			return await QueryFirstOrDefaultAsync<TemplateInfo>("usp_CRM_GetTemplateById", new { IdAppUserContext = idAppUserContext });
+			return await QueryFirstOrDefaultAsync<TemplateInfo>("usp_CRM_GetTemplateById", new { IdTemplate = idTemplate, IdAppUserContext = idAppUserContext });
 		}
 
 		public async Task<IEnumerable<TemplateInfo>> GetTemplatesAsync(int idAppUserContext, bool? forEmail, IEnumerable<IntValueInfo> idTemplateTags)
