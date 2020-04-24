@@ -93,7 +93,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var teamMembers = user.IsAgent && !_authorizationManager.UserHasConsultantBehaviour ? await _accountDAL.GetTeamMembersByTeamLeadIdAppUserAsync(user.IdAppUser) : Enumerable.Empty<AgentInfo>();
+			var teamMembers = user.IsAgent && !_authorizationManager.UserHasConsultantBehaviour && _configurationBL.IsConfigurationFeatureEnabled(FeatureFlags.EnableTeamLeadToViewTeamContacts) ? await _accountDAL.GetTeamMembersByTeamLeadIdAppUserAsync(user.IdAppUser) : Enumerable.Empty<AgentInfo>();
 
 			//id agent can be sent for when filtering for agent team members
 			if ((string.Equals(idAgent, "-1") || string.IsNullOrEmpty(idAgent)) && user.IsAgent)

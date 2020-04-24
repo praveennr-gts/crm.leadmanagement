@@ -35,6 +35,14 @@ BEGIN
 			ELSE a.IdAccount
 			END AS 'IdAccount'
 		,c.AccountName
+		,a.IdContact
+		,a.IdLead
+		,a.ContactName
+		,a.ContactEmail
+		,a.ContactIdAgent
+		,a.ContactAgentName
+		,a.ContactAgentEmail
+		,a.contactAgentWebsite
 		,a.CampaignCreatedby
 		,a.Frequency
 		,b.IdListing
@@ -58,9 +66,15 @@ BEGIN
 		,b.CBSAName
 		,b.AgentPhoto
 		,CASE 
+			WHEN a.IdWebsite = 605
+				THEN 'Marketing'
 			WHEN ISNULL(a.ContactAgentName, '') <> ''
 				THEN a.ContactAgentName
-			ELSE b.AgentName
+			WHEN ISNULL(b.AgentName, '') <> ''
+				THEN b.AgentName
+			WHEN ISNULL(a.ContactAgentName, '') = ''
+				AND ISNULL(b.AgentName, '') = ''
+				THEN 'Velocity CRM'
 			END AS 'AgentName'
 		,b.AgentTitle
 		,b.AgentDesignation
@@ -68,15 +82,22 @@ BEGIN
 		,b.AgentPhonePrimary
 		,b.AgentPhoneOffice
 		,CASE 
+			WHEN a.IdWebsite = 605
+				THEN 'Marketing@HamptonsRE.com'
 			WHEN ISNULL(a.ContactAgentEmail, '') <> ''
 				THEN a.ContactAgentEmail
-			ELSE b.AgentEmail
+			WHEN ISNULL(b.AgentEmail, '') <> ''
+				THEN b.AgentEmail
+			WHEN ISNULL(a.ContactAgentEmail, '') = ''
+				AND ISNULL(b.AgentEmail, '') = ''
+				THEN 'crm@gabriels.net'
 			END AS 'AgentEmail'
 		,b.AgentUrl
 		,CASE 
 			WHEN a.IdWebsite = 453
 				AND ISNULL(a.contactAgentWebsite, '') <> ''
 				THEN a.contactAgentWebsite + b.ListingUrl
+					----WHEN a.IdAccountGroup=526 THEN 'www.elliman.com/'+b.IdMLS
 			ELSE a.WebsiteUrl + b.ListingUrl
 			END AS 'PropertyWebsiteURL'
 		,la.IdTemplate
@@ -104,7 +125,6 @@ BEGIN
 			)
 	ORDER BY a.IdCampaign
 END
-
 GO
 
 GRANT EXEC
