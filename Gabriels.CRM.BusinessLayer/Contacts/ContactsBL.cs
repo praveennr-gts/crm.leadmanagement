@@ -2,6 +2,7 @@
 using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.BusinessLayer.Contacts.Getters;
+using Gabriels.CRM.BusinessLayer.Contacts.Processors;
 using Gabriels.CRM.BusinessLayer.Contacts.SyncApi;
 using Gabriels.CRM.BusinessLayer.DXService;
 using Gabriels.CRM.BusinessLayer.DXServiceProxy;
@@ -30,7 +31,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 
 namespace Gabriels.CRM.BusinessLayer.Contacts
@@ -55,6 +55,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		private readonly ICityRealtyConsultantFollowUpContactsGetter _cityRealtyConsultantFollowUpContactsGetter;
 		private readonly IContactSyncApi _contactSyncApi;
 		private readonly IAccountBL _accountBL;
+		private readonly IContactPhoneProcessor _contactPhoneProcessor;
 
 		public ContactsBL(IContactsDAL contactsDAL,
 		ITimeZoneBL timeZoneBL,
@@ -125,7 +126,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			_authorizationManager = authorizationManager;
 			_contactSyncApi = contactSyncApi;
 			_accountBL = accountBL;
-	
 		}
 
 		public ContactsBL(IContactsDAL contactsDAL, ITimeZoneBL timeZoneBL,
@@ -138,8 +138,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			IClearingCenterManagerFollowUpContactsGetter clearingCenterManagerFollowUpContactsGetter,
 			IClearingCenterConsultantFollowUpContactsGetter clearingCenterConsultantFollowUpContactsGetter,
 			ICityRealtyManagerFollowUpContactsGetter cityRealtyManagerFollowUpContactsGetter,
-			ICityRealtyConsultantFollowUpContactsGetter cityRealtyConsultantFollowUpContactsGetter
-			)
+			ICityRealtyConsultantFollowUpContactsGetter cityRealtyConsultantFollowUpContactsGetter,
+			IContactPhoneProcessor contactPhoneProcessor)
 			: this(contactsDAL, timeZoneBL, applicationUserProvider, configurationBL, listingSearchFilters, listingsDAL,
 				dxServiceProxyBL)
 		{
@@ -154,6 +154,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			_clearingCenterConsultantFollowUpContactsGetter = clearingCenterConsultantFollowUpContactsGetter;
 			_cityRealtyManagerFollowUpContactsGetter = cityRealtyManagerFollowUpContactsGetter;
 			_cityRealtyConsultantFollowUpContactsGetter = cityRealtyConsultantFollowUpContactsGetter;
+			_contactPhoneProcessor = contactPhoneProcessor;
 		}
 		
 		public async Task<Contact> GetContactByIdContactAsync(int idContact, bool includeCustomerInfo = false)
@@ -203,7 +204,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				};
 			}
 
-			if (await HasContactDuplicatedPhoneNumbers(contact))
+			if (_contactPhoneProcessor.HasContactDuplicatedPhoneNumbers(contact))
 			{
 				return new ContactResult
 				{
@@ -362,37 +363,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			return Mapper.Map<ContactResult>(contactResultInfo);
 		}
-
-		private async Task<bool> HasContactDuplicatedPhoneNumbers(Contact contact,
-			bool forceDbContactPhonesGetter = false)
-		{
-			// TODO: this clause can be removed eventually, because evend update contact sends all ContactPhones list
-			if (forceDbContactPhonesGetter)
-			{
-				var storedPhoneNumbers = await GetContactPhonesByIdContactAsync(contact.IdContact);
-				contact.Phones.AddRange(storedPhoneNumbers);
-			}
-
-			if (!contact.Phones.Any())
-			{
-				return false;
-			}
-
-			var numericPhoneNumbers = new List<string>();
-			foreach (var newNumber in contact.Phones.Select(contactPhone =>
-				Regex.Replace(contactPhone.Phone, "[^\\d]", string.Empty)))
-			{
-				if (numericPhoneNumbers.Contains(newNumber))
-				{
-					return true;
-				}
-
-				numericPhoneNumbers.Add(newNumber);
-			}
-
-			return false;
-		}
-
+		
 		public async Task<ContactResult> UpdateContactAsync(Contact contact, bool syncWithReSource = false)
 		{
 			var validationResults = await _contactValidatorBL.ValidateContactAsync(contact);
@@ -406,7 +377,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				};
 			}
 			
-			if (await HasContactDuplicatedPhoneNumbers(contact))
+			if (_contactPhoneProcessor.HasContactDuplicatedPhoneNumbers(contact))
 			{
 				return new ContactResult
 				{
@@ -779,12 +750,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			var result = await _contactsDAL.GetContactPhoneTypesAsync();
 
 			return Mapper.Map<IEnumerable<ContactPhoneType>>(result);
-		}
-
-		public async Task<IEnumerable<ContactPhone>> GetContactPhonesByIdContactAsync(int idContact)
-		{
-			var result = await _contactsDAL.GetContactPhonesByIdContactAsync(idContact);
-			return Mapper.Map<IEnumerable<ContactPhone>>(result);
 		}
 
 		public async Task<IEnumerable<ContactRelationshipType>> GetContactRelationshipTypesAsync()
