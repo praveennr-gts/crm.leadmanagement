@@ -27,7 +27,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Templates
 
 		Task<int> AddTemplateAsync(int idAppUserContext, string name, string content, string documentMetaData, bool forPrint, bool forEmail, IEnumerable<IntValueInfo> idTemplateTags);
 
-		Task<int> UpdateTemplateAsync(int idAppUserContext, int idTemplate, string name, string content, bool forPrint, bool forEmail, IEnumerable<IntValueInfo> idTemplateTags);
+		Task<int> UpdateTemplateAsync(int idAppUserContext, int idTemplate, string name, string content, string documentMetaData, bool forPrint, bool forEmail, IEnumerable<IntValueInfo> idTemplateTags);
 
 		Task<int> DeleteTemplateAsync(int idAppUserContext, int idTemplate);
 

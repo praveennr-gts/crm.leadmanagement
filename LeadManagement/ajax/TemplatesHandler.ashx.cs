@@ -237,6 +237,7 @@ namespace LeadManagement.ajax
 							ActionParameters.GetInt("idTemplate"),
 							ActionParameters.GetString("name"),
 							ActionParameters.GetString("content"),
+							ActionParameters.GetString("documentMetaData"),
 							ActionParameters.GetBoolorNull("forPrint") ?? false,
 							ActionParameters.GetBoolorNull("forEmail") ?? false,
 							idTemplateTags);

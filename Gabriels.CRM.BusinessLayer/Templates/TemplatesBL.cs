@@ -94,11 +94,11 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 			return await _templatesDAL.AddTemplateAsync(user.CurrentContext.IdAppUserContext, name, content, documentMetaData, forPrint, forEmail, Mapper.Map<IEnumerable<IntValueInfo>>(idTemplateTags));
 		}
 
-		public async Task<int> UpdateTemplateAsync(int idTemplate, string name, string content, bool forPrint, bool forEmail, IEnumerable<IntValue> idTemplateTags)
+		public async Task<int> UpdateTemplateAsync(int idTemplate, string name, string content, string documentMetaData, bool forPrint, bool forEmail, IEnumerable<IntValue> idTemplateTags)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			return await _templatesDAL.UpdateTemplateAsync(user.CurrentContext.IdAppUserContext, idTemplate, name, content, forPrint, forEmail, Mapper.Map<IEnumerable<IntValueInfo>>(idTemplateTags));
+			return await _templatesDAL.UpdateTemplateAsync(user.CurrentContext.IdAppUserContext, idTemplate, name, content, documentMetaData, forPrint, forEmail, Mapper.Map<IEnumerable<IntValueInfo>>(idTemplateTags));
 		}
 
 		public async Task<int> DeleteTemplateAsync(int idTemplate)

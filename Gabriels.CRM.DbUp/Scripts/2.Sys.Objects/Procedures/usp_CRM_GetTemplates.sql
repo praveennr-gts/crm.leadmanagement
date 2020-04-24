@@ -61,6 +61,7 @@ BEGIN
 				AND a.CreatedBy = @IdAppUser
 				)
 			)
+		ORDER BY DateUpdated DESC, DateCreated DESC
 END
 
 GO

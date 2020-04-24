@@ -96,9 +96,9 @@ namespace Gabriels.CRM.DataAccessLayer.Templates
 			return await ExecuteAsync("usp_CRM_AddTemplate", new { IdAppUserContext = idAppUserContext, Name = name, Content = content, DocumentMetaData = documentMetaData, ForPrint = forPrint, ForEmail = forEmail, IdTemplateTags = idTemplateTags.AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType) });
 		}
 
-		public async Task<int> UpdateTemplateAsync(int idAppUserContext, int idTemplate, string name, string content, bool forPrint, bool forEmail, IEnumerable<IntValueInfo> idTemplateTags)
+		public async Task<int> UpdateTemplateAsync(int idAppUserContext, int idTemplate, string name, string content, string documentMetaData, bool forPrint, bool forEmail, IEnumerable<IntValueInfo> idTemplateTags)
 		{
-			return await ExecuteAsync("usp_CRM_UpdateTemplate", new { IdAppUserContext = idAppUserContext, IdTemplate = idTemplate, Name = name, Content = content, ForPrint = forPrint, ForEmail = forEmail, IdTemplateTags = idTemplateTags.AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType) });
+			return await ExecuteAsync("usp_CRM_UpdateTemplate", new { IdAppUserContext = idAppUserContext, IdTemplate = idTemplate, Name = name, Content = content, DocumentMetaData = documentMetaData, ForPrint = forPrint, ForEmail = forEmail, IdTemplateTags = idTemplateTags.AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType) });
 		}
 
 		public async Task<int> DeleteTemplateAsync(int idAppUserContext, int idTemplate)
