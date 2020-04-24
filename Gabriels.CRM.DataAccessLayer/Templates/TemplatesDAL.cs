@@ -81,14 +81,19 @@ namespace Gabriels.CRM.DataAccessLayer.Templates
 			return result;
 		}
 
+		public async Task<TemplateInfo> GetTemplateByIdAsync(int idTemplate, int idAppUserContext)
+		{
+			return await QueryFirstOrDefaultAsync<TemplateInfo>("usp_CRM_GetTemplateById", new { IdAppUserContext = idAppUserContext });
+		}
+
 		public async Task<IEnumerable<TemplateInfo>> GetTemplatesAsync(int idAppUserContext, bool? forEmail, IEnumerable<IntValueInfo> idTemplateTags)
 		{
 			return await QueryAsync<TemplateInfo>("usp_CRM_GetTemplates", new { IdAppUserContext = idAppUserContext, ForEmail = forEmail, IdTemplateTags = idTemplateTags.AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType) });
 		}
 
-		public async Task<int> AddTemplateAsync(int idAppUserContext, string name, string content, bool forPrint, bool forEmail, IEnumerable<IntValueInfo> idTemplateTags)
+		public async Task<int> AddTemplateAsync(int idAppUserContext, string name, string content, string documentMetaData, bool forPrint, bool forEmail, IEnumerable<IntValueInfo> idTemplateTags)
 		{
-			return await ExecuteAsync("usp_CRM_AddTemplate", new { IdAppUserContext = idAppUserContext, Name = name, Content = content, ForPrint = forPrint, ForEmail = forEmail, IdTemplateTags = idTemplateTags.AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType) });
+			return await ExecuteAsync("usp_CRM_AddTemplate", new { IdAppUserContext = idAppUserContext, Name = name, Content = content, DocumentMetaData = documentMetaData, ForPrint = forPrint, ForEmail = forEmail, IdTemplateTags = idTemplateTags.AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType) });
 		}
 
 		public async Task<int> UpdateTemplateAsync(int idAppUserContext, int idTemplate, string name, string content, bool forPrint, bool forEmail, IEnumerable<IntValueInfo> idTemplateTags)
@@ -135,7 +140,7 @@ namespace Gabriels.CRM.DataAccessLayer.Templates
 
 		public async Task<IEnumerable<ThemeInfo>> GetThemesAsync(int idAppUserContext, string section)
 		{
-			return await QueryAsync<ThemeInfo>("usp_CRM_GetTemplateStudioTheme", new { IdAppUserContext = idAppUserContext, Section =section });
+			return await QueryAsync<ThemeInfo>("usp_CRM_GetTemplateStudioTheme", new { IdAppUserContext = idAppUserContext, Section = section });
 		}
 
 		public async Task<Tuple<IEnumerable<EmailTemplateInfo>, int>> GetFavoriteTemplatesAsync(int idAppUserContext, string searchTerm, int recordsFrom, int recordsTo)

@@ -130,6 +130,54 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Templates
 		}
 
 		[Test]
+		public async Task Test_GetTemplateByIdAsync()
+		{
+			//Arrange
+			var templatesDAL = new Mock<ITemplatesDAL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			var timeZoneBL = new Mock<ITimeZoneBL>();
+
+			templatesDAL.Setup(dal => dal.GetTemplateByIdAsync(It.IsAny<int>(), It.IsAny<int>())).Returns(Task.FromResult(new TemplateInfo()));
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
+				.Returns(new ApplicationUser
+				{
+					CurrentContext = new Context()
+				});
+
+			var templatesBL = new TemplatesBL(templatesDAL.Object, applicationUserProvider.Object, timeZoneBL.Object);
+
+			//Act
+			var result = await templatesBL.GetTemplateByIdAsync(It.IsAny<int>());
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
+		[Test]
+		public async Task Test_GetTemplateByIdAsync_WhenTemplateIsNullShouldReturnNull()
+		{
+			//Arrange
+			var templatesDAL = new Mock<ITemplatesDAL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			var timeZoneBL = new Mock<ITimeZoneBL>();
+
+			templatesDAL.Setup(dal => dal.GetTemplateByIdAsync(It.IsAny<int>(), It.IsAny<int>())).Returns(Task.FromResult((TemplateInfo)null));
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
+				.Returns(new ApplicationUser
+				{
+					CurrentContext = new Context()
+				});
+
+			var templatesBL = new TemplatesBL(templatesDAL.Object, applicationUserProvider.Object, timeZoneBL.Object);
+
+			//Act
+			var result = await templatesBL.GetTemplateByIdAsync(It.IsAny<int>());
+
+			//Assert
+			Assert.IsNull(result);
+		}
+
+		[Test]
 		public async Task Test_GetTemplatesAsync()
 		{
 			//Arrange
@@ -161,7 +209,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Templates
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 			var timeZoneBL = new Mock<ITimeZoneBL>();
 
-			templatesDAL.Setup(dal => dal.AddTemplateAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<IEnumerable<IntValueInfo>>())).Returns(Task.FromResult(1));
+			templatesDAL.Setup(dal => dal.AddTemplateAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<IEnumerable<IntValueInfo>>())).Returns(Task.FromResult(1));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
 			  .Returns(new ApplicationUser
 			  {
@@ -171,7 +219,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Templates
 			var templatesBL = new TemplatesBL(templatesDAL.Object, applicationUserProvider.Object, timeZoneBL.Object);
 
 			//Act
-			var result = await templatesBL.AddTemplateAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<IEnumerable<IntValue>>());
+			var result = await templatesBL.AddTemplateAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<IEnumerable<IntValue>>());
 
 			//Assert
 			Assert.IsTrue(result > 0);

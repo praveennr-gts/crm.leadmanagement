@@ -18,6 +18,7 @@ namespace LeadManagement.ajax
 		private const string DeleteTemplateDrafts = "DeleteTemplateDrafts";
 		private const string GetTemplateShareOption = "GetTemplateShareOption";
 		private const string SetTemplateShareOption = "SetTemplateShareOption";
+		private const string GetTemplateById = "GetTemplateById";
 		private const string GetTemplates = "GetTemplates";
 		private const string GetTemplatesTags = "GetTemplatesTags";
 		private const string GetCrossMarketingWebsiteTemplates = "GetCrossMarketingWebsiteTemplates";
@@ -158,6 +159,17 @@ namespace LeadManagement.ajax
 						};
 					}
 
+				case GetTemplateById:
+				{
+					var template = await TemplatesBL.GetTemplateByIdAsync(ActionParameters.GetInt("idTemplate"));
+					return new ProcessActionResult
+					{
+						Status = true,
+						Message = "Success",
+						Data = new { template }
+					};
+				}
+
 				case GetTemplates:
 					{
 						var forEmail = ActionParameters.GetBoolorNull("forEmail");
@@ -197,6 +209,7 @@ namespace LeadManagement.ajax
 						var result = await TemplatesBL.AddTemplateAsync(
 							ActionParameters.GetString("name"),
 							ActionParameters.GetString("content"),
+							ActionParameters.GetString("documentMetaData"),
 							ActionParameters.GetBoolorNull("forPrint") ?? false,
 							ActionParameters.GetBoolorNull("forEmail") ?? false,
 							idTemplateTags);
@@ -224,8 +237,8 @@ namespace LeadManagement.ajax
 							ActionParameters.GetInt("idTemplate"),
 							ActionParameters.GetString("name"),
 							ActionParameters.GetString("content"),
-							ActionParameters.GetBool("forPrint"),
-							ActionParameters.GetBool("forEmail"),
+							ActionParameters.GetBoolorNull("forPrint") ?? false,
+							ActionParameters.GetBoolorNull("forEmail") ?? false,
 							idTemplateTags);
 						return new ProcessActionResult
 						{
