@@ -257,7 +257,9 @@
     <Compile Include="Contacts\SyncApi\ApiException.cs" />
     <Compile Include="Contacts\SyncApi\Configuration.cs" />
     <Compile Include="Contacts\SyncApi\ContactSyncApi.cs" />
+    <Compile Include="Contacts\SyncApi\DevConfiguration.cs" />
     <Compile Include="Contacts\SyncApi\IContactSyncApi.cs" />
+    <Compile Include="Contacts\SyncApi\ProdConfiguration.cs" />
     <Compile Include="Deals\IDealsBL.cs" />
     <Compile Include="Deals\DealsBL.cs" />
     <Compile Include="Deals\DealsMapperProfile.cs" />
