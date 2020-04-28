@@ -7,14 +7,5 @@ LeadManagement/ErrorLog/
 LeadService/ErrorLog/
 .vs
 TestResults/
-ListingsService/ListingsService/bin/
-ListingsService/ListingsService/obj/
-LeadManagement.sln.DotSettings.user
-Gabriels.CRM.ApplicationService/Properties/PublishProfiles/FolderProfile.pubxml
-Gabriels.CRM.ApplicationService/Properties/PublishProfiles/FolderProfile.pubxml.user
-Gabriels.CRM.ApplicationService/Gabriels.CRM.ApplicationService.csproj.user
-Gabriels.CRM.DbUp/Gabriels.CRM.DbUp.exe
-Gabriels.CRM.ListingAlert.DbUp/Gabriels.CRM.ListingAlert.DbUp.exe
-Gabriels.CRM.Listings.DbUp/Gabriels.CRM.Listings.DbUp.exe
-Gabriels.CRM.ApplicationService/ErrorLogs/
-LeadManagement.sln.DotSettings
+Gabriels.CRM.CLR/Gabriels.CRM.CLR.dbmdl
+Gabriels.CRM.CLR/Gabriels.CRM.CLR.jfm
