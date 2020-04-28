@@ -211,8 +211,9 @@ BEGIN
 		AND @IsManager = 0
 		AND ISNULL(@IdRole, '') = ''
 		AND (
-			ISNULL(@IdUserStatus, '') = ''
-			OR @IdUserStatus = 2
+			@IdUserStatus IS NULL
+			OR
+			@IdUserStatus = 2
 			)
 		AND 1 = CASE 
 			WHEN ISNULL(@SearchTerm, '') = ''
@@ -283,3 +284,5 @@ GO
 GRANT EXEC
 	ON [dbo].usp_Admin_GetUsers
 	TO [crm]
+
+
