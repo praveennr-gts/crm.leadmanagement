@@ -69,6 +69,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 		Task<IEnumerable<ContactTag>> GetContactTagsForDripAsync(IEnumerable<StringValue> idAgents = null, bool onBehalfOfMultipleAgents = false);
 
+		Task<IEnumerable<ContactTag>> GetCompanySendOnlyContactTagsAsync();
+
 		Task<ContactTag> CreateContactTagAsync(ContactTag contactTag);
 
 		Task<ContactTagResult> UpdateContactTagAsync(ContactTag contactTag);

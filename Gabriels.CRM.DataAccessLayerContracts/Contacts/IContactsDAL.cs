@@ -97,6 +97,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 		Task<IEnumerable<ContactTagInfo>> GetContactTagsForDripAsync(int idAppUser,
 			IEnumerable<StringValueInfo> idAgents, bool onBehalfOfMultipleAgents = false);
 
+		Task<IEnumerable<ContactTagInfo>> GetCompanySendOnlyContactTagsAsync(int idAppUser);
+
 		Task<ContactTagInfo> CreateContactTagAsync(ContactTagInfo contactTagInfo, int idAppUser);
 
 		Task<ContactTagResultInfo> UpdateContactTagAsync(ContactTagInfo contactTagInfo, int idAppUser);

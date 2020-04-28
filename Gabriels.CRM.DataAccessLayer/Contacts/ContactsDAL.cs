@@ -635,6 +635,13 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			});
 		}
 
+		public async Task<IEnumerable<ContactTagInfo>> GetCompanySendOnlyContactTagsAsync(int idAppUser)
+		{
+			return await QueryAsync<ContactTagInfo>("usp_CRM_GetCompanySendOnlyContactTags", new
+			{
+				IdAppUser = idAppUser
+			});
+		}
 
 		public async Task<ContactTagInfo> CreateContactTagAsync(ContactTagInfo contactTagInfo, int idAppUser)
 		{
