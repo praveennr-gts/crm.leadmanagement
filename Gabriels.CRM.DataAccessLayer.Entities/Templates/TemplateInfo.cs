@@ -1,4 +1,5 @@
-﻿using Gabriels.CRM.DataAccessLayer.Entities.Base;
+﻿using System;
+using Gabriels.CRM.DataAccessLayer.Entities.Base;
 
 namespace Gabriels.CRM.DataAccessLayer.Entities.Templates
 {
@@ -13,5 +14,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Templates
 		public bool ForPrint { get; set; }
 		public bool ForEmail { get; set; }
 		public bool IsPredefined { get; set; }
+		public DateTime DateUpdated { get; set; }
+		public string DocumentMetaData { get; set; }
 	}
 }

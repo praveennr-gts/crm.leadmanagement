@@ -25,6 +25,7 @@ BEGIN
 		,@ShowDefaultTemplates BIT = 1
 		,@ShowDefaultTemplatesForAgents BIT = 1
 		,@AccountHierarchy NVARCHAR(200)
+		,@IdRegion INT
 	DECLARE @Templates TABLE (
 		IdEmailTemplate INT
 		,IdEmailTemplateType INT
@@ -63,6 +64,10 @@ BEGIN
 	FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
+
+	SELECT @IdRegion = IdRegion
+	FROM Regions
+	WHERE RegionIdWebsite = @IdWebsite
 
 	IF EXISTS (
 			SELECT TOP 1 1
@@ -256,7 +261,14 @@ BEGIN
 						(
 							a.IdAccount = @IdAccount
 							OR a.AccountHierarchy LIKE @AccountHierarchy + '%'
-							OR @AccountHierarchy LIKE a.AccountHierarchy + '%'
+							OR (
+								@AccountHierarchy LIKE a.AccountHierarchy + '%'
+								AND @ShowDefaultTemplates = 1
+								)
+							OR (
+								a.AccountHierarchy LIKE '%/%' + Convert(VARCHAR, @IdRegion) + '%/%'
+								AND @ShowDefaultTemplates = 0
+								)
 							)
 						OR (
 							a.IdAccount = 0
