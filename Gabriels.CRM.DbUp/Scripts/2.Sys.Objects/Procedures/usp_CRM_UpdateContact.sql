@@ -1,4 +1,4 @@
-SET ANSI_NULLS ON
+﻿SET ANSI_NULLS ON
 GO
 
 SET QUOTED_IDENTIFIER ON
@@ -18,7 +18,6 @@ CREATE PROCEDURE [dbo].[usp_CRM_UpdateContact] @IdContact INT
 	,@ExternalSyncId VARCHAR(500) = NULL
 	,@IdAgent VARCHAR(500) = NULL
 	,@IdAppUser INT = NULL
-	,@Consultant VARCHAR(200) = NULL
 	,@ResidentialBudget DECIMAL(14, 2) = NULL
 	,@CommercialBudget DECIMAL(14, 2) = NULL
 	,@RenterBudget DECIMAL(14, 2) = NULL
@@ -630,7 +629,6 @@ BEGIN
 				,Active = ISNULL(@Active, Active)
 				,DateModified = GetDate()
 				,IdAgent = ISNULL(@IdAgent, IdAgent)
-				,Consultant = ISNULL(@Consultant, Consultant)
 				,Title = ISNULL(@Title, Title)
 				,Birthday = ISNULL(@Birthday, Birthday)
 				,Anniversary = ISNULL(@Anniversary, Anniversary)

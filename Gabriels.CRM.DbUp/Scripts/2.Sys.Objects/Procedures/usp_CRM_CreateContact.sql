@@ -19,7 +19,6 @@ CREATE PROCEDURE [dbo].[usp_CRM_CreateContact] @IdAgent VARCHAR(50)
 	,@IdParentContact INT = NULL
 	,@ShowResult CHAR(1) = 'Y'
 	,@AllowOverwrite BIT = 0
-	,@Consultant VARCHAR(200) = NULL
 	,@ResidentialBudget DECIMAL(14, 2) = 0
 	,@CommercialBudget DECIMAL(14, 2) = 0
 	,@RenterBudget DECIMAL(14, 2) = 0
@@ -383,7 +382,6 @@ BEGIN
 						,datecreated
 						,active
 						,datemodified
-						,consultant
 						,subscribedtoemails
 						,title
 						,birthday
@@ -419,7 +417,6 @@ BEGIN
 						1
 						,-- Active - char(1) 
 						Getdate()
-						,Isnull(@Consultant, '')
 						,@SubscribedToEmails
 						,@Title
 						,@Birthday
