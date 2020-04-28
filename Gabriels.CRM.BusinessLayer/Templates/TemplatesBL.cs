@@ -60,25 +60,45 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 			return Mapper.Map<TemplateShareOption>(result);
 		}
 
+		public async Task<Template> GetTemplateByIdAsync(int idTemplate)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var template = Mapper.Map<Template>(await _templatesDAL.GetTemplateByIdAsync(idTemplate, user.CurrentContext.IdAppUserContext));
+			if (template != null)
+			{
+				template.DateUpdated = _timeZoneBL.ConvertToLocalDateTime(template.DateUpdated, user.UTCOffsetMinutes) ?? template.DateUpdated;
+			}
+
+			return template;
+		}
+
 		public async Task<IEnumerable<Template>> GetTemplatesAsync(bool? forEmail, IEnumerable<IntValue> idTemplateTags)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			return Mapper.Map<IEnumerable<Template>>(await _templatesDAL.GetTemplatesAsync(user.CurrentContext.IdAppUserContext, forEmail, Mapper.Map<IEnumerable<IntValueInfo>>(idTemplateTags)));
+			var templates = Mapper.Map<IEnumerable<Template>>(await _templatesDAL.GetTemplatesAsync(user.CurrentContext.IdAppUserContext, forEmail, Mapper.Map<IEnumerable<IntValueInfo>>(idTemplateTags)));
+
+			templates.ToList().ForEach(item =>
+			{
+				item.DateUpdated = _timeZoneBL.ConvertToLocalDateTime(item.DateUpdated, user.UTCOffsetMinutes) ?? item.DateUpdated;
+			});
+
+			return templates;
 		}
 
-		public async Task<int> AddTemplateAsync(string name, string content, bool forPrint, bool forEmail, IEnumerable<IntValue> idTemplateTags)
+		public async Task<int> AddTemplateAsync(string name, string content, string documentMetaData, bool forPrint, bool forEmail, IEnumerable<IntValue> idTemplateTags)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			return await _templatesDAL.AddTemplateAsync(user.CurrentContext.IdAppUserContext, name, content, forPrint, forEmail, Mapper.Map<IEnumerable<IntValueInfo>>(idTemplateTags));
+			return await _templatesDAL.AddTemplateAsync(user.CurrentContext.IdAppUserContext, name, content, documentMetaData, forPrint, forEmail, Mapper.Map<IEnumerable<IntValueInfo>>(idTemplateTags));
 		}
 
-		public async Task<int> UpdateTemplateAsync(int idTemplate, string name, string content, bool forPrint, bool forEmail, IEnumerable<IntValue> idTemplateTags)
+		public async Task<int> UpdateTemplateAsync(int idTemplate, string name, string content, string documentMetaData, bool forPrint, bool forEmail, IEnumerable<IntValue> idTemplateTags)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			return await _templatesDAL.UpdateTemplateAsync(user.CurrentContext.IdAppUserContext, idTemplate, name, content, forPrint, forEmail, Mapper.Map<IEnumerable<IntValueInfo>>(idTemplateTags));
+			return await _templatesDAL.UpdateTemplateAsync(user.CurrentContext.IdAppUserContext, idTemplate, name, content, documentMetaData, forPrint, forEmail, Mapper.Map<IEnumerable<IntValueInfo>>(idTemplateTags));
 		}
 
 		public async Task<int> DeleteTemplateAsync(int idTemplate)
@@ -130,7 +150,7 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			return Mapper.Map <IEnumerable<Theme>>(await _templatesDAL.GetThemesAsync(user.CurrentContext.IdAppUserContext, section));
+			return Mapper.Map<IEnumerable<Theme>>(await _templatesDAL.GetThemesAsync(user.CurrentContext.IdAppUserContext, section));
 		}
 
 		public async Task<Tuple<IEnumerable<EmailTemplate>, int>> GetFavoriteTemplatesAsync(string searchTerm = null, int recordsFrom = 0, int recordsTo = 50)

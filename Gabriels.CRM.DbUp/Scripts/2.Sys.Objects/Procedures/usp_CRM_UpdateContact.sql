@@ -140,6 +140,7 @@ BEGIN
 		,@CompanyLeadFlag VARCHAR(100)
 		,@AccountHierarchy VARCHAR(200)
 		,@AgentAccountHierarchy VARCHAR(200)
+		,@SecondaryOwnerExists BIT = 0
 
 	SELECT @IdContactStatusDefault = IdContactStatus
 	FROM Configuration_ContactStatus
@@ -206,26 +207,68 @@ BEGIN
 		WHERE IdRecord = @IdAgent
 			AND IdAccountGroup = @IdAccountGroup
 
-	SELECT @IdContact_Duplicate = a.IdContact
-	FROM dbo.Contact a WITH (NOLOCK)
-	INNER JOIN ContactEmails b WITH (NOLOCK) ON a.Idcontact = b.IdContact
-		AND b.[Primary] = 1
-	INNER JOIN @ContactEmails c ON ISNULL(b.Email, '') = c.Email
-		AND c.[Primary] = 1
-		AND (
-			c.[Action] IN (
-				'add'
-				,'update'
-				)
-			OR c.[Action] IS NULL
+	IF EXISTS (
+			SELECT TOP 1 1
+			FROM @SecondaryOwners
 			)
-	WHERE ISNULL([FirstName], '') = ISNULL(@FirstName, '')
-		AND ISNULL([LastName], '') = ISNULL(@LastName, '')
-		AND a.IdAccount = ISNULL(@IdAgentAccount, @IdAccount)
-		AND a.IdAccountGroup = @IdAccountGroup
-		AND ISNULL(a.IdAgent, '') = ISNULL(@IdAgent, '')
-		AND a.Active = 1
-		AND a.IdContact != @IdContact
+		SET @SecondaryOwnerExists = 1
+
+	IF EXISTS (
+			SELECT TOP 1 1
+			FROM dbo.Configuration_ContactSecondaryOwners CS WITH (NOLOCK)
+			WHERE IdWebsite = @IdWebsite
+			)
+	BEGIN
+		SELECT @IdContact_Duplicate = a.IdContact
+		FROM dbo.Contact a WITH (NOLOCK)
+		INNER JOIN dbo.ContactEmails b WITH (NOLOCK) ON a.Idcontact = b.IdContact
+			AND b.[Primary] = 1
+		INNER JOIN @ContactEmails c ON ISNULL(b.Email, '') = c.Email
+			AND c.[Primary] = 1
+			AND (
+				c.[Action] IN (
+					'add'
+					,'update'
+					)
+				OR c.[Action] IS NULL
+				)
+		LEFT JOIN dbo.ContactSecondaryOwners CS WITH (NOLOCK) ON CS.IdContact = a.IdContact
+		LEFT JOIN @SecondaryOwners S ON S.IdAppUser = CS.IdAppUser
+		WHERE ISNULL([FirstName], '') = ISNULL(@FirstName, '')
+			AND ISNULL([LastName], '') = ISNULL(@LastName, '')
+			AND a.IdAccount = ISNULL(@IdAgentAccount, @IdAccount)
+			AND a.IdAccountGroup = @IdAccountGroup
+			AND ISNULL(a.IdAgent, '') = ISNULL(@IdAgent, '')
+			AND a.Active = 1
+			AND (
+				@SecondaryOwnerExists = 0
+				OR S.IdAppUser IS NOT NULL
+				)
+			AND a.IdContact != @IdContact
+	END
+	ELSE
+	BEGIN
+		SELECT @IdContact_Duplicate = a.IdContact
+		FROM dbo.Contact a WITH (NOLOCK)
+		INNER JOIN dbo.ContactEmails b WITH (NOLOCK) ON a.Idcontact = b.IdContact
+			AND b.[Primary] = 1
+		INNER JOIN @ContactEmails c ON ISNULL(b.Email, '') = c.Email
+			AND c.[Primary] = 1
+			AND (
+				c.[Action] IN (
+					'add'
+					,'update'
+					)
+				OR c.[Action] IS NULL
+				)
+		WHERE ISNULL([FirstName], '') = ISNULL(@FirstName, '')
+			AND ISNULL([LastName], '') = ISNULL(@LastName, '')
+			AND a.IdAccount = ISNULL(@IdAgentAccount, @IdAccount)
+			AND a.IdAccountGroup = @IdAccountGroup
+			AND ISNULL(a.IdAgent, '') = ISNULL(@IdAgent, '')
+			AND a.Active = 1
+			AND a.IdContact != @IdContact
+	END
 
 	IF (@IdContact_Duplicate IS NOT NULL)
 	BEGIN
@@ -707,7 +750,7 @@ BEGIN
 					,IdAgent
 					,AssignmentType
 					,AccountHierarchy
-					,ISNULL(DateAssigned,Getdate())
+					,ISNULL(DateAssigned, GETDATE())
 				FROM @SecondaryOwners
 			END
 
@@ -1673,6 +1716,25 @@ BEGIN
 					,@LandlordMaxPrice
 			END
 
+			IF EXISTS (
+					SELECT TOP 1 1
+					FROM ContactTypes CT
+					INNER JOIN Contact_ContactTypes CCT ON CT.IdContactType = CCT.IdContactType
+					WHERE CT.IdContact = @IdContact
+						AND ISNULL(CCT.LeadType, '') <> ''
+					)
+			BEGIN
+				DELETE CT
+				FROM ContactTypes CT
+				INNER JOIN Configuration_MyPortfolioUsers CP ON CT.IdContactType = CP.IdContactType
+				LEFT JOIN Configuration_CorpRegionWebsiteMapping CW ON CW.CorpIdWebsite = CP.IdWebsite
+				WHERE CT.IdContact = @IdContact
+					AND (
+						CP.IdWebsite = @IdWebsite
+						OR CW.RegionIdWebsite = @IdWebsite
+						)
+			END
+
 			---Contact Company
 			IF ISNULL(@IdCompany, '') <> ''
 			BEGIN
@@ -1817,8 +1879,6 @@ BEGIN
 		END CATCH
 	END
 END
-
-
 GO
 
 GRANT EXEC

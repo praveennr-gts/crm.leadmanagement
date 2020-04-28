@@ -28,6 +28,7 @@ using Gabriels.CRM.DataAccessLayer.PrintProviders.XpressDocs;
 using Gabriels.CRM.DataAccessLayer.PropertyMarketingPackage;
 using Gabriels.CRM.DataAccessLayer.PropertyWebsite;
 using Gabriels.CRM.DataAccessLayer.QuickSearch;
+using Gabriels.CRM.DataAccessLayer.Reports;
 using Gabriels.CRM.DataAccessLayer.Saml;
 using Gabriels.CRM.DataAccessLayer.Saml.Dotloop;
 using Gabriels.CRM.DataAccessLayer.Saml.XpressDocs;
@@ -58,6 +59,7 @@ using Gabriels.CRM.DataAccessLayerContracts.PrintProviders.XpressDocs;
 using Gabriels.CRM.DataAccessLayerContracts.PropertyMarketingPackage;
 using Gabriels.CRM.DataAccessLayerContracts.PropertyWebsite;
 using Gabriels.CRM.DataAccessLayerContracts.QuickSearch;
+using Gabriels.CRM.DataAccessLayerContracts.Reports;
 using Gabriels.CRM.DataAccessLayerContracts.Saml;
 using Gabriels.CRM.DataAccessLayerContracts.Saml.Dotloop;
 using Gabriels.CRM.DataAccessLayerContracts.Saml.XpressDocs;
@@ -127,6 +129,8 @@ namespace Gabriels.CRM.DataAccessLayer
 			builder.RegisterType<ClearingCenterManagerFollowUpContactsGetter>().As<IClearingCenterManagerFollowUpContactsGetter>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<ClearingCenterConsultantFollowUpContactsGetter>().As<IClearingCenterConsultantFollowUpContactsGetter>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 
+			builder.RegisterType<TemplateEventDAL>().As<ITemplateEventDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+
 			builder.RegisterType<DapperStatsMessageProvider>().As<IQueryStatsMessageProvider>();
 			builder.RegisterType<ContactSortDescriptorProvider>().As<IContactSortDescriptorProvider>();
 			builder.RegisterType<ListingSortDescriptorProvider>().As<IListingSortDescriptorProvider>();
@@ -137,9 +141,6 @@ namespace Gabriels.CRM.DataAccessLayer
 			builder.RegisterType<CompanyLeadFlagProvider>().As<ICompanyLeadFlagProvider>();
 
 			builder.RegisterType<ElasticSearchClientProvider>().As<IElasticSearchClientProvider>();
-			builder.RegisterType<ContactDetailsQuickSearchResultsGetter>().As<IContactDetailsQuickSearchResultsGetter>();
-			builder.RegisterType<CustomerDetailsQuickSearchResultsGetter>().As<ICustomerDetailsQuickSearchResultsGetter>();
-			builder.RegisterType<LeadsDetailsQuickSearchResultsGetter>().As<ILeadsDetailsQuickSearchResultsGetter>();
 
 			builder.RegisterType<MatchingRentersByAgentResultsGetter>().As<IMatchingRentersByAgentResultsGetter>();
 

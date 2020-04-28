@@ -9,5 +9,7 @@
 		public const string EnableIdentityProviderRedirect = "enableIdentityProviderRedirect";
 
 		public const string EnableReSourceSync = "enableSyncWithResource";
+		
+		public const string EnableTeamLeadToViewTeamContacts = "enableTeamLeadToViewTeamContacts";
 	}
 }

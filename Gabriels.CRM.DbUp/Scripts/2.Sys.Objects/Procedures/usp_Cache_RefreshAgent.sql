@@ -307,8 +307,6 @@ BEGIN
 		FROM InternalProcessing_Cache_Agent
 		WHERE IdWebsite = 539
 
-
-
 		----------- Compare Old And New Agent Counts -----------
 		SELECT AdminGroup
 			,COUNT(*) AS Num
@@ -946,7 +944,7 @@ BEGIN
 		FROM InternalProcessing_Cache_Agent a WITH (NOLOCK)
 		LEFT JOIN [dbo].[Cache_Accounts_LocationInfo] b WITH (NOLOCK) ON b.IdAccount = a.IdAccount
 			AND b.IdAccountGroup = a.IdAccountGroup
-		LEFT JOIN Brokers_ManuallyEntered bm WITH (NOLOCK) ON a.IdAccount = bm.IdAccount
+		LEFT JOIN [172.20.20.20].REALESTATE_ADMIN.dbo.Brokers_ManuallyEntered bm WITH (NOLOCK) ON a.IdAccount = bm.IdAccount
 			AND a.IdAccountGroup = bm.IdAccountGroup
 		LEFT JOIN dbo.vw_Admin_Accounts_ContactInfo c WITH (NOLOCK) ON a.IdAccount = c.IdAccount
 			AND a.IdAccountGroup = c.IdAccountGroup
@@ -956,11 +954,6 @@ BEGIN
 				WHERE AdminGroup = a.AdminGroup
 					AND Change > @ChangeThreshold
 				)
-
-		UPDATE Cache_Agent_ContactInfo
-		SET AccountAddressState=[dbo].[udf_InitCap](AccountAddressState)
-		,AccountAddressCountry=[dbo].[udf_InitCap](AccountAddressCountry)
-		WHERE IdWebsite IN(607,170,617,600)
 
 		UPDATE Cache_Agent_ContactInfo
 		SET PrimaryContactEmail = 'info@venturesir.com'
@@ -1136,6 +1129,37 @@ BEGIN
 		INNER JOIN #Temp_Agents_SocialMediaLinks C ON C.IdAccountGroup = AC.IdAccountGroup
 			AND C.GTSAgentId = AC.GTSAgentId
 			AND C.Id = A.Id + 1
+
+		
+				UPDATE AF
+		SET AF.Features = dbo.fn_UpdateConfiguration(AF.Features, 'enablePaperlessPipeline', 'true')
+		FROM Appuser A
+		INNER JOIN AppUser_Features AF ON A.IdAppUser = AF.IdAppUser
+		WHERE A.IdAccountGroup = 170
+			AND A.IdAccount IN (
+				SELECT IdAccount
+				FROM Cache_ParentAccounts
+				WHERE IdWebsite = 170
+				)
+			AND A.Active = 'Y'
+			AND AF.Features NOT LIKE '%enablePaperlessPipeline%'
+
+		INSERT INTO AppUser_Features (
+			IdAppUser
+			,Features
+			)
+		SELECT A.IdAppUser
+			,'{"enablePaperlessPipeline":true}'
+		FROM Appuser A
+		LEFT JOIN AppUser_Features AF ON A.IdAppUser = AF.IdAppUser
+		WHERE A.IdAccountGroup = 170
+			AND A.IdAccount IN (
+				SELECT IdAccount
+				FROM Cache_ParentAccounts
+				WHERE IdWebsite = 170
+				)
+			AND A.Active = 'Y'
+			AND AF.IdAppUser IS NULL
 
 		-- Teams Data Sync from Affinity Start
 		DECLARE @Teams TABLE (
@@ -1448,9 +1472,6 @@ BEGIN
 		SELECT ERROR_MESSAGE()
 	END CATCH
 END
-
-GO
-
 GRANT EXEC
 	ON [dbo].usp_Cache_RefreshAgent
 	TO [crm]

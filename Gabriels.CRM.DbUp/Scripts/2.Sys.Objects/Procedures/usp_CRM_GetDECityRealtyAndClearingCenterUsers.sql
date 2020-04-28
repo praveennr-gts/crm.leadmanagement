@@ -42,8 +42,7 @@ BEGIN
 			ISNULL(@SearchTerm, '') = ''
 			OR A.FirstName + ISNULL(' ' + A.LastName, '') LIKE '%' + @SearchTerm + '%'
 			)
-		AND CA.IdAgent IS NOT NULL
-
+		
 	SELECT Count(*) AS 'TotalNoOfAgent'
 	FROM dbo.Appuser A WITH (NOLOCK)
 	INNER JOIN dbo.AppUser_Contexts AC WITH (NOLOCK) ON A.IdAppUser = AC.IdAppUser
@@ -56,7 +55,10 @@ BEGIN
 	WHERE R.IdWebsite = @IdWebsite
 		AND A.Active = 'Y'
 		AND R.RoleName IN('City Realty Consultant','City Realty Manager','Clearing Center Manager','Clearing Center Consultant')
-		AND CA.IdAgent IS NOT NULL
+		AND (
+			ISNULL(@SearchTerm, '') = ''
+			OR A.FirstName + ISNULL(' ' + A.LastName, '') LIKE '%' + @SearchTerm + '%'
+			)
 END
 
 
