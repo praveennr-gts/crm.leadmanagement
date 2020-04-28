@@ -5,7 +5,7 @@ SET QUOTED_IDENTIFIER ON
 GO
 
 IF OBJECT_ID('usp_Utility_GetAppUsers') IS NOT NULL
-	DROP PROCEDURE usp_Utility_GetAgentByIdAppUser
+	DROP PROCEDURE usp_Utility_GetAppUsers
 GO
 
 CREATE PROCEDURE [dbo].[usp_Utility_GetAppUsers]
