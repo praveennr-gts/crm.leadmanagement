@@ -1,5 +1,4 @@
 ﻿using Newtonsoft.Json;
-using Newtonsoft.Json;
 
 namespace Gabriels.CRM.DataAccessLayer.Entities.RecordES.Base.Sales.Elements
 {
