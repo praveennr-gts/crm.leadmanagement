@@ -18,8 +18,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
     public class ApiClient
     {
         private const string DefaultBasePath = "https://elasticapi.realplusonline.com";
-        public const string DefaultToken =
-            "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL3dzLzIwMDgvMDYvaWRlbnRpdHkvY2xhaW1zL3JvbGUiOiJjdXN0b21lci1hZG1pbiIsImNvbXBhbnlJZCI6IjE0ODQiLCJuYmYiOjE1ODI4MjAwNTYsImV4cCI6MTYxNDM1NjA1NiwiaXNzIjoicmVhbHBsdXMuY29yZWFwaSIsImF1ZCI6InJlYWxwbHVzLmNvcmVhcGkvZGVnaS1kZXYifQ.jbrpcdnFuPuH6TVg72VXqCi_8AC6w03aAaEQSZjppxI";
+        public const string DefaultToken = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL3dzLzIwMDgvMDYvaWRlbnRpdHkvY2xhaW1zL3JvbGUiOiJjdXN0b21lci1hZG1pbiIsImNvbXBhbnlJZCI6IjE0ODQiLCJuYmYiOjE1ODI4MjAwNTYsImV4cCI6MTYxNDM1NjA1NiwiaXNzIjoicmVhbHBsdXMuY29yZWFwaSIsImF1ZCI6InJlYWxwbHVzLmNvcmVhcGkvZGVnaS1kZXYifQ.jbrpcdnFuPuH6TVg72VXqCi_8AC6w03aAaEQSZjppxI";
         
         private const string AuthorizationKey = "Authorization";
         private const string AuthorizationFormat = "Bearer {0}";

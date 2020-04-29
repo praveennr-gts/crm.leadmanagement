@@ -195,8 +195,11 @@ BEGIN
 	WHERE a.IdAccountGroup = @IdAccountGroup
 		AND a.IdAccount = @IdAccount
 
-	IF ([dbo].[udf_CRM_GetConfigurationInfoKeyValue](@FeatureConfiguration, 'enableTeamLeadToViewTeamContacts') = 'true' AND  [dbo].[udf_CRM_GetConfigurationInfoKeyValue](@UserFeatureConfiguration, 'enableTeamLeadToViewTeamContacts') <> 'false'  )
-	OR  [dbo].[udf_CRM_GetConfigurationInfoKeyValue](@UserFeatureConfiguration, 'enableTeamLeadToViewTeamContacts') = 'true'
+	DECLARE @AppFeature NVARCHAR(4) = [dbo].[udf_CRM_GetConfigurationInfoKeyValue](@FeatureConfiguration, 'enableTeamLeadToViewTeamContacts')
+	DECLARE @UserFeature NVARCHAR(4) = [dbo].[udf_CRM_GetConfigurationInfoKeyValue](@UserFeatureConfiguration, 'enableTeamLeadToViewTeamContacts')
+
+	IF (@AppFeature = 'true' AND ISNULL(@UserFeature, 'true') <> 'false')
+	OR @UserFeature = 'true'
 	SET @CanViewTeamContacts=1
 
 	--------------------------------------------------------------------------------------------------  

@@ -202,7 +202,7 @@ BEGIN
 			ISNULL(@IdRegion, '') = ''
 				OR (
 				ISNULL(@IdRegion, '') <> ''
-				AND a.AccountHierarchy  LIKE '%/%'+Convert(varchar,@IdRegion)+'%/%'
+				AND a.AccountHierarchy  LIKE '%/'+Convert(varchar,@IdRegion)+'/%'
 				)
 			)
 		AND a.DateCreated >= @StartDate

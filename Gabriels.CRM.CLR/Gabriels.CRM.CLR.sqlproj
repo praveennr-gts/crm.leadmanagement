@@ -59,11 +59,15 @@
   <Import Condition="'$(SQLDBExtensionsRefPath)' == ''" Project="$(MSBuildExtensionsPath)\Microsoft\VisualStudio\v$(VisualStudioVersion)\SSDT\Microsoft.Data.Tools.Schema.SqlTasks.targets" />
   <ItemGroup>
     <Folder Include="Properties" />
+    <Folder Include="Dlls" />
   </ItemGroup>
   <ItemGroup>
     <Reference Include="System" />
     <Reference Include="System.Data" />
     <Reference Include="System.Xml" />
+    <Reference Include="Newtonsoft.Json">
+      <HintPath>Dlls\Newtonsoft.Json.dll</HintPath>
+    </Reference>
   </ItemGroup>
   <ItemGroup>
     <Compile Include="usp_CRM_CLR_RedisNotificationBacklogLPUSH.cs" />
@@ -71,5 +75,12 @@
     <Compile Include="usp_CRM_CLR_RedisDripEmailScheduledZADD.cs" />
     <Compile Include="Common.cs" />
     <Compile Include="usp_CRM_CLR_RedisMailQueueBacklogZADD.cs" />
+    <Compile Include="udf_CRM_CLR_AddUpdatePropertyToJSON.cs" />
+    <Compile Include="udf_CRM_CLR_RemovePropertyFromJSON.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Dlls\Newtonsoft.Json.dll" />
+    <None Include="Dlls\Newtonsoft.Json.pdb" />
+    <None Include="Dlls\Newtonsoft.Json.xml" />
   </ItemGroup>
 </Project>

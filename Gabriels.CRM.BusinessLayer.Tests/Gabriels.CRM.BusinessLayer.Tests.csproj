@@ -159,6 +159,7 @@
     <Compile Include="Contacts\MetadataMappers\ClientCustomerTypeMetadataMapperTest.cs" />
     <Compile Include="Contacts\MetadataMappers\ChannelMetadataMapperTest.cs" />
     <Compile Include="Contacts\Processors\ContactCollectionConsultantProcessorTest.cs" />
+    <Compile Include="Reports\TemplateEventBLTest.cs" />
     <Compile Include="Saml\IdentityProviderLoggerBLTests.cs" />
     <Compile Include="Security\DecryptorTest.cs" />
     <Compile Include="Security\EncryptorTest.cs" />

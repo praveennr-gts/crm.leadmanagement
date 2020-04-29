@@ -1,7 +1,7 @@
 ﻿using Autofac;
 using Gabriels.CRM.Common.Authorization;
-using Gabriels.CRM.ApplicationService;
 using Module = Autofac.Module;
+
 
 namespace Gabriels.CRM.ApplicationService
 {

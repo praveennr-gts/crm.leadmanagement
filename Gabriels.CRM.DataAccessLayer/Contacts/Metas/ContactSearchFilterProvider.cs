@@ -1,5 +1,6 @@
 ﻿using Castle.Core.Internal;
 using Gabriels.CRM.Common.Constants;
+using Gabriels.CRM.DataAccessLayer.Contacts.Search;
 using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 using Nest;
 using System;
@@ -12,9 +13,9 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 	class ContactSearchFilterProvider : IContactSearchFilterProvider
 	{
 		private readonly ICompanyLeadFlagProvider _companyLeadFlagProvider;
-		private readonly IFieldSuffixProvider _fieldSuffixProvider;
+		private readonly IContactsFieldSuffixProvider _fieldSuffixProvider;
 
-		public ContactSearchFilterProvider(ICompanyLeadFlagProvider companyLeadFlagProvider, IFieldSuffixProvider fieldSuffixProvider)
+		public ContactSearchFilterProvider(ICompanyLeadFlagProvider companyLeadFlagProvider, IContactsFieldSuffixProvider fieldSuffixProvider)
 		{
 			_companyLeadFlagProvider = companyLeadFlagProvider;
 			_fieldSuffixProvider = fieldSuffixProvider;

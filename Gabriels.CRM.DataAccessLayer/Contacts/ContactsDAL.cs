@@ -591,18 +591,6 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			return result;
 		}
 
-		public async Task<IEnumerable<Dictionary<string, string>>> GetContactsViewedEneListingsByIdsAsync(int idWebsite, IEnumerable<string> ids)
-		{
-			return await GetEndecaRecordsAsync(idWebsite, ids, new List<string>
-			{
-				"Address",
-				"Price",
-				"Bedroom",
-				"BathsFull",
-				"IdListing"
-			}, PipelineType.ExpiredListings);
-		}
-
 		public async Task ConvertContactToLeadAsync(int idContact, IEnumerable<ContactTypeInfo> contactTypes, string authenticationToken)
 		{
 			await ExecuteAsync("usp_CRM_ConvertContactToLead", new
