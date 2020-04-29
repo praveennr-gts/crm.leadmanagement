@@ -8,7 +8,7 @@ using Newtonsoft.Json;
 namespace Gabriels.CRM.DataAccessLayer.Entities.RecordES.Listing
 {
 	[JsonObject(Title = "listings")]
-	[Nest.ElasticsearchType(IdProperty = "Id", Name = "listings")]
+	[Nest.ElasticsearchType(IdProperty = "Id", RelationName = "listings")]
 	public class ListingESInfo : RawSalesRecord, IListingESInfo
 	{
 		[JsonProperty("_id")]

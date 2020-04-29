@@ -9,7 +9,6 @@ using Gabriels.CRM.BusinessLayer.Entities.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts.SyncApi;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
-using Gabriels.CRM.BusinessLayer.Entities.Listings;
 using Gabriels.CRM.BusinessLayer.ListingSearch;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
@@ -25,7 +24,6 @@ using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts.Getters;
 using Gabriels.CRM.DataAccessLayerContracts.Listings;
-using Gabriels.CRM.LeadCore.Utilities;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
@@ -33,7 +31,6 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Account;
-using Gabriels.CRM.Common.Constants;
 
 namespace Gabriels.CRM.BusinessLayer.Contacts
 {
