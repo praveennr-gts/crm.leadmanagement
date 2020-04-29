@@ -36,9 +36,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Getters
 				listingES.DateNewGTS = listingES.DateAdded > DateTime.MinValue
 												? _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(listingES.DateAdded, user.UTCOffsetMinutes), DateFormat)
 												: string.Empty;
-				listingES.DateNewSource = listingES.DateLastUpdated > DateTime.MinValue
-											? _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(listingES.DateLastUpdated, user.UTCOffsetMinutes), DateFormat)
-											: string.Empty;
+				listingES.DateNewSource = listingES.DateNewGTS;
 
 				listingES.SoldOrRentedDate = listingESInfo.Meta.Date.SoldOrRented != null && listingESInfo.Meta.Date.SoldOrRented > DateTime.MinValue
 					? _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(listingESInfo.Meta.Date.SoldOrRented, user.UTCOffsetMinutes), DateFormat)
