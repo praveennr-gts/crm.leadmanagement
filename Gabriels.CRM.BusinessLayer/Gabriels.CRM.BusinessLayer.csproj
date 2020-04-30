@@ -194,7 +194,9 @@
     <Compile Include="Contacts\IContactStatusBulkHandlerBL.cs" />
     <Compile Include="Contacts\IContactTypesBulkHandlerBL.cs" />
     <Compile Include="Contacts\Processsors\ContactCollectionCityRealtyClearingCenterConsultantProcessor.cs" />
+    <Compile Include="Contacts\Processsors\ContactPhoneProcessor.cs" />
     <Compile Include="Contacts\Processsors\IContactCollectionCityRealtyClearingCenterConsultantProcessor.cs" />
+    <Compile Include="Contacts\Processsors\IContactPhoneProcessor.cs" />
     <Compile Include="Contacts\Searchers\AssignedContactsSearcher.cs" />
     <Compile Include="Contacts\Searchers\ContactsSearcher.cs" />
     <Compile Include="Contacts\ContactValidatorBL.cs" />

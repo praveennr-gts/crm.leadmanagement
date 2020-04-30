@@ -1,6 +1,8 @@
-﻿using Gabriels.CRM.BusinessLayer.Base;
+﻿using Gabriels.CRM.BusinessLayer.Account;
+using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.BusinessLayer.Contacts.Getters;
+using Gabriels.CRM.BusinessLayer.Contacts.Processors;
 using Gabriels.CRM.BusinessLayer.Contacts.SyncApi;
 using Gabriels.CRM.BusinessLayer.DXService;
 using Gabriels.CRM.BusinessLayer.DXServiceProxy;
@@ -14,9 +16,9 @@ using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
 using Gabriels.CRM.Common.Enums;
 using Gabriels.CRM.Common.Authorization;
+using Gabriels.CRM.Common.Constants;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.Common.Utilities;
-using Gabriels.CRM.Common.Constants;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
@@ -54,6 +56,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		private readonly ICityRealtyConsultantFollowUpContactsGetter _cityRealtyConsultantFollowUpContactsGetter;
 		private readonly IContactSyncApi _contactSyncApi;
 		private readonly IAccountBL _accountBL;
+		private readonly IContactPhoneProcessor _contactPhoneProcessor;
 
 		public ContactsBL(IContactsDAL contactsDAL,
 		ITimeZoneBL timeZoneBL,
@@ -124,7 +127,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			_authorizationManager = authorizationManager;
 			_contactSyncApi = contactSyncApi;
 			_accountBL = accountBL;
-	
 		}
 
 		public ContactsBL(IContactsDAL contactsDAL, ITimeZoneBL timeZoneBL,
@@ -137,8 +139,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			IClearingCenterManagerFollowUpContactsGetter clearingCenterManagerFollowUpContactsGetter,
 			IClearingCenterConsultantFollowUpContactsGetter clearingCenterConsultantFollowUpContactsGetter,
 			ICityRealtyManagerFollowUpContactsGetter cityRealtyManagerFollowUpContactsGetter,
-			ICityRealtyConsultantFollowUpContactsGetter cityRealtyConsultantFollowUpContactsGetter
-			)
+			ICityRealtyConsultantFollowUpContactsGetter cityRealtyConsultantFollowUpContactsGetter,
+			IContactPhoneProcessor contactPhoneProcessor)
 			: this(contactsDAL, timeZoneBL, applicationUserProvider, configurationBL, listingSearchFilters, listingsDAL,
 				dxServiceProxyBL)
 		{
@@ -153,9 +155,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			_clearingCenterConsultantFollowUpContactsGetter = clearingCenterConsultantFollowUpContactsGetter;
 			_cityRealtyManagerFollowUpContactsGetter = cityRealtyManagerFollowUpContactsGetter;
 			_cityRealtyConsultantFollowUpContactsGetter = cityRealtyConsultantFollowUpContactsGetter;
+			_contactPhoneProcessor = contactPhoneProcessor;
 		}
-
-
+		
 		public async Task<Contact> GetContactByIdContactAsync(int idContact, bool includeCustomerInfo = false)
 		{
 			return await GetContact(async () =>
@@ -200,6 +202,16 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				{
 					Message = string.Join(", ", invalidValues.Select(
 						er => string.Join(", ", er.Errors.Select(e => e.ErrorMessage))))
+				};
+			}
+
+			if (_contactPhoneProcessor.HasContactDuplicatedPhoneNumbers(contact))
+			{
+				return new ContactResult
+				{
+					IdContact = -1,
+					IsDuplicate = true,
+					Message = "Duplicated Phone Number"
 				};
 			}
 
@@ -352,7 +364,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			return Mapper.Map<ContactResult>(contactResultInfo);
 		}
-
+		
 		public async Task<ContactResult> UpdateContactAsync(Contact contact, bool syncWithReSource = false)
 		{
 			var validationResults = await _contactValidatorBL.ValidateContactAsync(contact);
@@ -363,6 +375,16 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				{
 					Message = string.Join(", ",
 						invalidValues.Select(er => string.Join(", ", er.Errors.Select(e => e.ErrorMessage))))
+				};
+			}
+			
+			if (_contactPhoneProcessor.HasContactDuplicatedPhoneNumbers(contact))
+			{
+				return new ContactResult
+				{
+					IdContact = -1,
+					IsDuplicate = true,
+					Message = "Duplicated Phone Number"
 				};
 			}
 
@@ -403,8 +425,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				user.Website.IdWebsite, user.IdAppUser);
 
 			var syncErrorMessage = string.Empty;
-			if (contactResultInfo.IdContact > 0 && !contactResultInfo.IsDuplicate
-												&& syncWithReSource)
+			if (contactResultInfo.IdContact > 0 && !contactResultInfo.IsDuplicate && syncWithReSource)
 			{
 				try
 				{
@@ -508,13 +529,13 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 		private async Task<Tuple<IEnumerable<ContactESInfo>, int>> GetDuplicatedContacts(ContactInfo contact, string accountHierarchy)
 		{
-			// create filter fields dictionary to check for duplicate contacts by name and email, use JsonProperty name and for nested fields use the full path
+			// create filter fields dictionary to check for duplicate contacts by name and email
+			// use JsonProperty name and for nested fields use the full path
 			var fields = new Dictionary<string, object>
 			{
 				{ "emails.email", contact.Email},
 				{ "firstName", contact.FirstName},
-				{ "lastName", contact.LastName}
-
+				{ "lastName", contact.LastName},
 			};
 
 			var idAgentFilter = contact.IdAgent;
