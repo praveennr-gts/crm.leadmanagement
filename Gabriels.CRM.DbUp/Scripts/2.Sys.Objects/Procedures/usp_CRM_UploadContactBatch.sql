@@ -27,8 +27,7 @@ BEGIN
 			,@IdAgentAppUser INT
 			,@IsDefault BIT = 1
 			,@FeatureConfiguration VARCHAR(MAX)
-			,@ConvertToLead BIT=0
-
+			,@ConvertToLead BIT = 0
 		DECLARE @Contacts_Changed TABLE (
 			IdContact INT
 			,IdAccountGroup INT
@@ -61,16 +60,15 @@ BEGIN
 			AND IdAccountGroup = @IdAccountGroup
 
 		SELECT @FeatureConfiguration = ISNULL(Configuration, '')
-	FROM dbo.Configuration_Feature WITH (NOLOCK)
-	WHERE IdAccountGroup = @IdAccountGroup
-		AND (
-			IdAccount = @IdAccount
-			OR IdAccount = 0
-			)
+		FROM dbo.Configuration_Feature WITH (NOLOCK)
+		WHERE IdAccountGroup = @IdAccountGroup
+			AND (
+				IdAccount = @IdAccount
+				OR IdAccount = 0
+				)
 
-	IF [dbo].[udf_CRM_GetConfigurationInfoKeyValue](@FeatureConfiguration, 'enableLeadFunctionality')='False'
-	SET @ConvertToLead=1
-
+		IF [dbo].[udf_CRM_GetConfigurationInfoKeyValue](@FeatureConfiguration, 'enableLeadFunctionality') = 'False'
+			SET @ConvertToLead = 1
 
 		CREATE TABLE #Contacts (
 			FirstName NVARCHAR(100)
@@ -863,7 +861,10 @@ BEGIN
 			,40
 		FROM #Contacts C
 		LEFT JOIN [Lead] L WITH (NOLOCK) ON C.IdContact = L.IdContact
-		WHERE (C.AutoConvertToLead = 1 OR @ConvertToLead=1)
+		WHERE (
+				C.AutoConvertToLead = 1
+				OR @ConvertToLead = 1
+				)
 			AND L.IdContact IS NULL
 
 		INSERT INTO ContactTypes (
@@ -878,7 +879,10 @@ BEGIN
 		INNER JOIN Configuration_Website_ContactTypes CWC WITH (NOLOCK) ON CWC.IdWebsite = @IdWebsite
 			AND CCT.IdContactType = CWC.IdContactType
 		WHERE CT.IdContact IS NULL
-			AND (C.AutoConvertToLead = 1 OR @ConvertToLead=1)
+			AND (
+				C.AutoConvertToLead = 1
+				OR @ConvertToLead = 1
+				)
 
 		UPDATE CP
 		SET CP.ResidentialBudget = ISNULL(C.ResidentialBudget, CP.ResidentialBudget)
@@ -983,7 +987,9 @@ BEGIN
 		INNER JOIN #Contacts T ON C.IdContact = T.IdContact
 		WHERE ISNULL(T.Notes, '') = ISNULL(C.Note, '')
 
-		DELETE AC FROM Archive_Contact_Note_Upload AC INNER JOIN #Contacts T ON T.IdContact = T.IdContact
+		DELETE AC
+		FROM Archive_Contact_Note_Upload AC
+		INNER JOIN #Contacts T ON T.IdContact = T.IdContact
 
 		DELETE C
 		FROM ContactTag C
@@ -1002,7 +1008,9 @@ BEGIN
 		WHERE T.ActionType = 'UPDATE'
 			AND ISNULL(T.Tag, '') <> ''
 
-		DELETE AC FROM Archive_ContactTag_Upload AC INNER JOIN #Contacts T ON T.IdContact = T.IdContact
+		DELETE AC
+		FROM Archive_ContactTag_Upload AC
+		INNER JOIN #Contacts T ON T.IdContact = T.IdContact
 
 		DELETE C
 		FROM ContactEmails C
@@ -1025,8 +1033,10 @@ BEGIN
 		WHERE T.ActionType = 'UPDATE'
 			AND ISNULL(T.ContactEmails, '') <> ''
 
-		DELETE AC FROM Archive_ContactEmails_Upload AC INNER JOIN #Contacts T ON T.IdContact = T.IdContact
-		
+		DELETE AC
+		FROM Archive_ContactEmails_Upload AC
+		INNER JOIN #Contacts T ON T.IdContact = T.IdContact
+
 		DELETE C
 		FROM ContactPhones C
 		INNER JOIN #Contacts T ON C.IdContact = T.IdContact
@@ -1058,7 +1068,9 @@ BEGIN
 				OR ISNULL(T.PrimaryPhone, '') <> ''
 				)
 
-		DELETE AC FROM Archive_ContactPhones_Upload AC INNER JOIN #Contacts T ON T.IdContact = T.IdContact
+		DELETE AC
+		FROM Archive_ContactPhones_Upload AC
+		INNER JOIN #Contacts T ON T.IdContact = T.IdContact
 
 		DELETE C
 		FROM ContactTypes C
@@ -1077,7 +1089,9 @@ BEGIN
 		WHERE T.ActionType = 'UPDATE'
 			AND ISNULL(T.IdContactType, '') <> ''
 
-		DELETE AC FROM Archive_ContactTypes_Upload AC INNER JOIN #Contacts T ON T.IdContact = T.IdContact
+		DELETE AC
+		FROM Archive_ContactTypes_Upload AC
+		INNER JOIN #Contacts T ON T.IdContact = T.IdContact
 
 		DELETE C
 		FROM ContactAddresses C
@@ -1120,7 +1134,9 @@ BEGIN
 				OR ISNULL(T.Country, '') <> ''
 				)
 
-		DELETE AC FROM Archive_ContactAddresses_Upload AC INNER JOIN #Contacts T ON T.IdContact = T.IdContact
+		DELETE AC
+		FROM Archive_ContactAddresses_Upload AC
+		INNER JOIN #Contacts T ON T.IdContact = T.IdContact
 
 		DELETE C
 		FROM ContactSecondaryOwners C
@@ -1159,7 +1175,9 @@ BEGIN
 				OR ISNULL(T.CommercialBudget, 0) <> 0
 				)
 
-		DELETE AC FROM Archive_ContactPreference_Upload AC INNER JOIN #Contacts T ON T.IdContact = T.IdContact
+		DELETE AC
+		FROM Archive_ContactPreference_Upload AC
+		INNER JOIN #Contacts T ON T.IdContact = T.IdContact
 
 		DELETE C
 		FROM RenterPreference C
@@ -1175,7 +1193,9 @@ BEGIN
 		WHERE T.ActionType = 'UPDATE'
 			AND ISNULL(T.RenterBudget, 0) <> 0
 
-		DELETE AC FROM Archive_RenterPreference_Upload AC INNER JOIN #Contacts T ON T.IdContact = T.IdContact
+		DELETE AC
+		FROM Archive_RenterPreference_Upload AC
+		INNER JOIN #Contacts T ON T.IdContact = T.IdContact
 
 		DELETE C
 		FROM Contact C
@@ -1218,8 +1238,6 @@ BEGIN
 		FROM @UploadContactTVP
 	END CATCH
 END
-
-
 GO
 
 GRANT EXEC

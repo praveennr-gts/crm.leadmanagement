@@ -23,11 +23,10 @@ BEGIN
 			,@AssignmentType VARCHAR(100) = NULL
 			,@SecondaryOwnerTVP SecondaryOwnerTVP
 			,@IdAgentAccount INT
-			,@IdAgentAppUser INT			
+			,@IdAgentAppUser INT
 			,@DateAdded DATETIME = GETDATE()
 			,@FeatureConfiguration VARCHAR(MAX)
-			,@ConvertToLead BIT=0
-
+			,@ConvertToLead BIT = 0
 		DECLARE @Contacts_Changed TABLE (
 			IdContact INT
 			,IdAccountGroup INT
@@ -46,8 +45,6 @@ BEGIN
 			,AssignmentType NVARCHAR(200)
 			)
 		DECLARE @Lead TABLE (IdLead INT)
-
-
 
 		SELECT @IdWebsite = IdWebsite
 		FROM Cache_ParentAccounts WITH (NOLOCK)
@@ -68,16 +65,15 @@ BEGIN
 				AND IdWebsite = @IdWebsite
 
 		SELECT @FeatureConfiguration = ISNULL(Configuration, '')
-	FROM dbo.Configuration_Feature WITH (NOLOCK)
-	WHERE IdAccountGroup = @IdAccountGroup
-		AND (
-			IdAccount = @IdAccount
-			OR IdAccount = 0
-			)
+		FROM dbo.Configuration_Feature WITH (NOLOCK)
+		WHERE IdAccountGroup = @IdAccountGroup
+			AND (
+				IdAccount = @IdAccount
+				OR IdAccount = 0
+				)
 
-	IF [dbo].[udf_CRM_GetConfigurationInfoKeyValue](@FeatureConfiguration, 'enableLeadFunctionality')='False'
-	SET @ConvertToLead=1
-
+		IF [dbo].[udf_CRM_GetConfigurationInfoKeyValue](@FeatureConfiguration, 'enableLeadFunctionality') = 'False'
+			SET @ConvertToLead = 1
 
 		CREATE TABLE #Contacts (
 			FirstName NVARCHAR(100)
@@ -145,6 +141,7 @@ BEGIN
 					,@IdAgent
 					,@AssignmentType
 					,GetDate()
+
 				SET @IdAgent = NULL
 			END
 		END
@@ -712,7 +709,7 @@ BEGIN
 				,S.IdAccount
 				,S.IdAgent
 				,S.AssignmentType
-				,S.DateAssigned 
+				,S.DateAssigned
 			FROM @SecondaryOwnerTVP S
 			INNER JOIN #Contacts C ON ISNULL(S.AssignmentType, '') <> ''
 			) C
@@ -911,7 +908,10 @@ BEGIN
 			,40
 		FROM #Contacts C
 		LEFT JOIN [Lead] L WITH (NOLOCK) ON C.IdContact = L.IdContact
-		WHERE (C.AutoConvertToLead = 1 OR @ConvertToLead=1)
+		WHERE (
+				C.AutoConvertToLead = 1
+				OR @ConvertToLead = 1
+				)
 			AND L.IdContact IS NULL
 
 		INSERT INTO ContactTypes (
@@ -930,7 +930,10 @@ BEGIN
 			AND CWC.[Enabled] = 1
 			AND CCT.IdContactType = CWC.IdContactType
 		WHERE CT.IdContact IS NULL
-			AND (C.AutoConvertToLead = 1 OR @ConvertToLead=1)
+			AND (
+				C.AutoConvertToLead = 1
+				OR @ConvertToLead = 1
+				)
 
 		UPDATE CP
 		SET CP.ResidentialBudget = ISNULL(C.ResidentialBudget, CP.ResidentialBudget)
@@ -1277,8 +1280,6 @@ BEGIN
 			,@Message Error
 	END CATCH
 END
-
-
 GO
 
 GRANT EXEC
