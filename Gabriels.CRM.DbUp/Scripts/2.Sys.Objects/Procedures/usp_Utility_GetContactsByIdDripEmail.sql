@@ -215,7 +215,7 @@ BEGIN
 				THEN ISNULL(@AgentPhoto, @AccountLogo)
 			WHEN b.IdAgent IS NULL
 				THEN @AccountLogo
-			ELSE b.AgentPhoto
+			ELSE ISNULL(@AgentPhoto,b.AgentPhoto)
 			END
 		,AgentUrl = CASE 
 			WHEN a.IdAccountGroup = 10
