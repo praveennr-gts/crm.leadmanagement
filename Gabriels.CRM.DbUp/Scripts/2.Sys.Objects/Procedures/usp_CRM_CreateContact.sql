@@ -136,6 +136,19 @@ BEGIN
 			,@IsDuplicate BIT = 0
 			,@NewIdCompany INT
 			,@AccountHierarchy VARCHAR(255)
+			,@SecondaryOwnerExists BIT = 0
+			,@FeatureConfiguration VARCHAR(MAX)
+
+	SELECT @FeatureConfiguration = ISNULL(Configuration, '')
+	FROM dbo.Configuration_Feature WITH (NOLOCK)
+	WHERE IdAccountGroup = @IdAccountGroup
+		AND (
+			IdAccount = @IdAccount
+			OR IdAccount = 0
+			)
+
+	IF [dbo].[udf_CRM_GetConfigurationInfoKeyValue](@FeatureConfiguration, 'enableLeadFunctionality')='False'
+	SET @ConvertToLead=1
 
 		IF @IdContactStatus IS NULL
 		BEGIN
@@ -172,16 +185,25 @@ BEGIN
 		SELECT NAME
 			,IdTag
 		FROM @ContactTags
+		
 		UNION
+		
 		SELECT b.Name
 			,b.IdTag
 		FROM Configuration_LeadConversion a
-		Inner Join Configuration_Tags b
-		ON a.IdTag=b.IdTag
-		Where a.IdAccountGroup=@IdAccountGroup
-		AND (a.IdAccount=dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup,@IdAccount) OR a.IdAccount=0)
-		AND ((a.IsAgentTag=1 AND Isnull(@IdAgent, '')<>'') OR a.IsAgentTag=0)
-
+		INNER JOIN Configuration_Tags b ON a.IdTag = b.IdTag
+		WHERE a.IdAccountGroup = @IdAccountGroup
+			AND (
+				a.IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
+				OR a.IdAccount = 0
+				)
+			AND (
+				(
+					a.IsAgentTag = 1
+					AND Isnull(@IdAgent, '') <> ''
+					)
+				OR a.IsAgentTag = 0
+				)
 
 		SELECT @MinId = Min(idno)
 			,@MaxId = Max(idno)
@@ -203,34 +225,75 @@ BEGIN
 			WHERE IdRecord = @IdAgent
 				AND IdAccountGroup = @IdAccountGroup
 
+		IF EXISTS (
+				SELECT TOP 1 1
+				FROM @SecondaryOwners
+				)
+			SET @SecondaryOwnerExists = 1
+
 		--------------------------------------------------- 
 		-- Check Contact Exists 
 		--------------------------------------------------- 
-		SELECT @IdContact = a.idcontact
-		FROM dbo.contact a
-		INNER JOIN contactemails b ON a.idcontact = b.idcontact
-			AND b.[primary] = 1
-		WHERE Isnull(b.email, '') = Isnull(@EmailCheck, '')
-			AND (
-				(
-					Isnull(FirstName, '') = Isnull(@FirstName, '')
-					AND Isnull(LastName, '') = Isnull(@LastName, '')
-					)
-				OR (
-					@AllowOverwrite = 1
-					AND Isnull(@EmailCheck, '') <> ''
-					)
+		IF EXISTS (
+				SELECT TOP 1 1
+				FROM dbo.Configuration_ContactSecondaryOwners CS WITH (NOLOCK)
+				WHERE IdWebsite = @IdWebsite
 				)
-			AND Idaccount = @IdAccount
-			AND Idaccountgroup = @IdAccountGroup
-			AND Isnull(idagent, '') = Isnull(@IdAgent, '')
-			AND Active = 1
+		BEGIN
+			SELECT @IdContact = a.IdContact
+			FROM dbo.Contact a WITH (NOLOCK)
+			INNER JOIN ContactEmails b WITH (NOLOCK) ON a.IdContact = b.IdContact
+				AND b.[primary] = 1
+			LEFT JOIN ContactSecondaryOwners CS WITH (NOLOCK) ON a.IdContact = CS.IdContact
+			LEFT JOIN @SecondaryOwners S ON CS.IdAppUser = S.IdAppUser
+			WHERE ISNULL(b.Email, '') = ISNULL(@EmailCheck, '')
+				AND (
+					(
+						ISNULL(FirstName, '') = ISNULL(@FirstName, '')
+						AND ISNULL(LastName, '') = ISNULL(@LastName, '')
+						)
+					OR (
+						@AllowOverwrite = 1
+						AND ISNULL(@EmailCheck, '') <> ''
+						)
+					)
+				AND a.IdAccount = @IdAccount
+				AND a.IdAccountGroup = @IdAccountGroup
+				AND ISNULL(a.IdAgent, '') = ISNULL(@IdAgent, '')
+				AND (
+					@SecondaryOwnerExists = 0
+					OR S.IdAppUser IS NOT NULL
+					)
+				AND Active = 1
+		END
+		ELSE
+		BEGIN
+			SELECT @IdContact = a.IdContact
+			FROM dbo.Contact a WITH (NOLOCK)
+			INNER JOIN ContactEmails b WITH (NOLOCK) ON a.IdContact = b.IdContact
+				AND b.[primary] = 1
+			WHERE ISNULL(b.Email, '') = ISNULL(@EmailCheck, '')
+				AND (
+					(
+						ISNULL(FirstName, '') = ISNULL(@FirstName, '')
+						AND ISNULL(LastName, '') = ISNULL(@LastName, '')
+						)
+					OR (
+						@AllowOverwrite = 1
+						AND ISNULL(@EmailCheck, '') <> ''
+						)
+					)
+				AND Idaccount = @IdAccount
+				AND Idaccountgroup = @IdAccountGroup
+				AND ISNULL(IdAgent, '') = ISNULL(@IdAgent, '')
+				AND Active = 1
+		END
 
 		SELECT @ClientIdWebsite = idwebsite
 			,@AccountHierarchy = AccountHierarchy
 		FROM Cache_ParentAccounts
 		WHERE Idaccountgroup = @IdAccountGroup
-			AND Idaccount =  dbo.Udf_crm_getprimaryaccount(@IdAccountGroup, @IdAccount)
+			AND Idaccount = dbo.Udf_crm_getprimaryaccount(@IdAccountGroup, @IdAccount)
 
 		IF @ClientIdWebsite = 258
 			AND EXISTS (
@@ -395,7 +458,6 @@ BEGIN
 						,AssignmentType
 						,AccountHierarchy
 						,DateAssigned
-
 						)
 					SELECT @IdContact
 						,IdAppUser
@@ -404,7 +466,7 @@ BEGIN
 						,IdAgent
 						,AssignmentType
 						,AccountHierarchy
-						,ISNULL(DateAssigned,Getdate())
+						,ISNULL(DateAssigned, Getdate())
 					FROM @SecondaryOwners
 
 					WHILE @MinId <= @MaxID
@@ -630,7 +692,7 @@ BEGIN
 							,isdoormanrequired
 							,petsallowed
 							,isprimaryresidence
-							,isincomeproperty						
+							,isincomeproperty
 							,iscurrentlyrenting
 							,minceilingheight
 							,maxceilingheight
@@ -659,7 +721,7 @@ BEGIN
 							,@IsDoormanRequired
 							,@PetsAllowed
 							,@IsPrimaryResidence
-							,@IsIncomeProperty							
+							,@IsIncomeProperty
 							,@IsCurrentlyRenting
 							,@MinCeilingHeight
 							,@MaxCeilingHeight
@@ -840,7 +902,7 @@ BEGIN
 									FROM @ContactTypes
 									)
 								AND ISNULL(LeadType, '') <> ''
-							)
+							) OR @ConvertToLead=1
 					BEGIN
 						SET @LeadFlag = CASE 
 								WHEN Isnull(@IdAgent, '') = ''
@@ -851,7 +913,7 @@ BEGIN
 						INSERT INTO dbo.lead (
 							idwebsite
 							,idcontact
-							,iduser							
+							,iduser
 							,idleadtype
 							,leadflag
 							,referral
@@ -877,6 +939,7 @@ BEGIN
 						FROM @ContactListings CL
 						LEFT JOIN RecordLookup RL WITH (NOLOCK) ON CL.IdListing = RL.IdRecord
 						WHERE RL.IdRecord IS NULL
+
 						INSERT INTO LeadRecordAssociation (
 							IdLead
 							,IdRecord
@@ -1198,8 +1261,6 @@ BEGIN
 		SELECT - 1 AS Result;
 	END CATCH
 END
-
-
 GO
 
 GRANT EXEC

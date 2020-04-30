@@ -26,6 +26,9 @@ BEGIN
 			,@IdAgentAccount INT
 			,@IdAgentAppUser INT
 			,@IsDefault BIT = 1
+			,@FeatureConfiguration VARCHAR(MAX)
+			,@ConvertToLead BIT=0
+
 		DECLARE @Contacts_Changed TABLE (
 			IdContact INT
 			,IdAccountGroup INT
@@ -56,6 +59,18 @@ BEGIN
 		FROM AppUser WITH (NOLOCK)
 		WHERE IdRecord = @IdAgent
 			AND IdAccountGroup = @IdAccountGroup
+
+		SELECT @FeatureConfiguration = ISNULL(Configuration, '')
+	FROM dbo.Configuration_Feature WITH (NOLOCK)
+	WHERE IdAccountGroup = @IdAccountGroup
+		AND (
+			IdAccount = @IdAccount
+			OR IdAccount = 0
+			)
+
+	IF [dbo].[udf_CRM_GetConfigurationInfoKeyValue](@FeatureConfiguration, 'enableLeadFunctionality')='False'
+	SET @ConvertToLead=1
+
 
 		CREATE TABLE #Contacts (
 			FirstName NVARCHAR(100)
@@ -848,7 +863,7 @@ BEGIN
 			,40
 		FROM #Contacts C
 		LEFT JOIN [Lead] L WITH (NOLOCK) ON C.IdContact = L.IdContact
-		WHERE C.AutoConvertToLead = 1
+		WHERE (C.AutoConvertToLead = 1 OR @ConvertToLead=1)
 			AND L.IdContact IS NULL
 
 		INSERT INTO ContactTypes (
@@ -863,7 +878,7 @@ BEGIN
 		INNER JOIN Configuration_Website_ContactTypes CWC WITH (NOLOCK) ON CWC.IdWebsite = @IdWebsite
 			AND CCT.IdContactType = CWC.IdContactType
 		WHERE CT.IdContact IS NULL
-			AND C.AutoConvertToLead = 1
+			AND (C.AutoConvertToLead = 1 OR @ConvertToLead=1)
 
 		UPDATE CP
 		SET CP.ResidentialBudget = ISNULL(C.ResidentialBudget, CP.ResidentialBudget)
