@@ -141,6 +141,8 @@ BEGIN
 		,@AccountHierarchy VARCHAR(200)
 		,@AgentAccountHierarchy VARCHAR(200)
 		,@SecondaryOwnerExists BIT = 0
+		,@FeatureConfiguration VARCHAR(MAX)
+		,@ConvertToLead BIT =0
 
 	SELECT @IdContactStatusDefault = IdContactStatus
 	FROM Configuration_ContactStatus
@@ -206,6 +208,18 @@ BEGIN
 		FROM Appuser WITH (NOLOCK)
 		WHERE IdRecord = @IdAgent
 			AND IdAccountGroup = @IdAccountGroup
+
+	SELECT @FeatureConfiguration = ISNULL(Configuration, '')
+	FROM dbo.Configuration_Feature WITH (NOLOCK)
+	WHERE IdAccountGroup = @IdAccountGroup
+		AND (
+			IdAccount = @IdAccount
+			OR IdAccount = 0
+			)
+
+	IF [dbo].[udf_CRM_GetConfigurationInfoKeyValue](@FeatureConfiguration, 'enableLeadFunctionality')='False'
+	SET @ConvertToLead=1
+
 
 	IF EXISTS (
 			SELECT TOP 1 1
@@ -1080,7 +1094,7 @@ BEGIN
 			WHERE Action = 'add'
 
 			IF ISNULL(@Idlead, '') = ''
-				AND EXISTS (
+				AND (EXISTS (
 					SELECT TOP 1 1
 					FROM Contact_ContactTypes WITH (NOLOCK)
 					WHERE IdContactType IN (
@@ -1089,7 +1103,7 @@ BEGIN
 							WHERE IdContact = @IdContact
 							)
 						AND ISNULL(LeadType, '') <> ''
-					)
+					) OR @ConvertToLead=1)
 			BEGIN
 				INSERT INTO dbo.lead (
 					idwebsite

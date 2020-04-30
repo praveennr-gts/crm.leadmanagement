@@ -137,6 +137,18 @@ BEGIN
 			,@NewIdCompany INT
 			,@AccountHierarchy VARCHAR(255)
 			,@SecondaryOwnerExists BIT = 0
+			,@FeatureConfiguration VARCHAR(MAX)
+
+	SELECT @FeatureConfiguration = ISNULL(Configuration, '')
+	FROM dbo.Configuration_Feature WITH (NOLOCK)
+	WHERE IdAccountGroup = @IdAccountGroup
+		AND (
+			IdAccount = @IdAccount
+			OR IdAccount = 0
+			)
+
+	IF [dbo].[udf_CRM_GetConfigurationInfoKeyValue](@FeatureConfiguration, 'enableLeadFunctionality')='False'
+	SET @ConvertToLead=1
 
 		IF @IdContactStatus IS NULL
 		BEGIN
@@ -890,7 +902,7 @@ BEGIN
 									FROM @ContactTypes
 									)
 								AND ISNULL(LeadType, '') <> ''
-							)
+							) OR @ConvertToLead=1
 					BEGIN
 						SET @LeadFlag = CASE 
 								WHEN Isnull(@IdAgent, '') = ''

@@ -25,6 +25,9 @@ BEGIN
 			,@IdAgentAccount INT
 			,@IdAgentAppUser INT			
 			,@DateAdded DATETIME = GETDATE()
+			,@FeatureConfiguration VARCHAR(MAX)
+			,@ConvertToLead BIT=0
+
 		DECLARE @Contacts_Changed TABLE (
 			IdContact INT
 			,IdAccountGroup INT
@@ -44,6 +47,8 @@ BEGIN
 			)
 		DECLARE @Lead TABLE (IdLead INT)
 
+
+
 		SELECT @IdWebsite = IdWebsite
 		FROM Cache_ParentAccounts WITH (NOLOCK)
 		WHERE IdAccountGroup = @IdAccountGroup
@@ -61,6 +66,18 @@ BEGIN
 			FROM Cache_Agent WITH (NOLOCK)
 			WHERE IdAgent = @IdAgent
 				AND IdWebsite = @IdWebsite
+
+		SELECT @FeatureConfiguration = ISNULL(Configuration, '')
+	FROM dbo.Configuration_Feature WITH (NOLOCK)
+	WHERE IdAccountGroup = @IdAccountGroup
+		AND (
+			IdAccount = @IdAccount
+			OR IdAccount = 0
+			)
+
+	IF [dbo].[udf_CRM_GetConfigurationInfoKeyValue](@FeatureConfiguration, 'enableLeadFunctionality')='False'
+	SET @ConvertToLead=1
+
 
 		CREATE TABLE #Contacts (
 			FirstName NVARCHAR(100)
@@ -894,7 +911,7 @@ BEGIN
 			,40
 		FROM #Contacts C
 		LEFT JOIN [Lead] L WITH (NOLOCK) ON C.IdContact = L.IdContact
-		WHERE C.AutoConvertToLead = 1
+		WHERE (C.AutoConvertToLead = 1 OR @ConvertToLead=1)
 			AND L.IdContact IS NULL
 
 		INSERT INTO ContactTypes (
@@ -913,7 +930,7 @@ BEGIN
 			AND CWC.[Enabled] = 1
 			AND CCT.IdContactType = CWC.IdContactType
 		WHERE CT.IdContact IS NULL
-			AND C.AutoConvertToLead = 1
+			AND (C.AutoConvertToLead = 1 OR @ConvertToLead=1)
 
 		UPDATE CP
 		SET CP.ResidentialBudget = ISNULL(C.ResidentialBudget, CP.ResidentialBudget)

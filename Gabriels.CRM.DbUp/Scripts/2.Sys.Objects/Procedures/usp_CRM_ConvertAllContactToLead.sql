@@ -1,4 +1,14 @@
-CREATE PROCEDURE usp_CRM_ConvertAllContactToLead @IdWebsite INT
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+IF OBJECT_ID('usp_CRM_ConvertAllContactToLead') IS NOT NULL
+	DROP PROCEDURE usp_CRM_ConvertAllContactToLead
+GO
+
+CREATE  PROCEDURE usp_CRM_ConvertAllContactToLead @IdWebsite INT
 AS
 BEGIN
 	DECLARE @Configuration VARCHAR(MAX)
@@ -9,7 +19,7 @@ BEGIN
 		AND a.IdAccount = b.IdAccount
 	WHERE b.IdWebsite = @IdWebsite
 
-	IF [dbo].[udf_CRM_GetConfigurationInfoKeyValue](@Configuration, 'enableConvertAllContactToLead') = 'true'
+	IF [dbo].[udf_CRM_GetConfigurationInfoKeyValue](@Configuration, 'enableLeadFunctionality') = 'false'
 	BEGIN
 		DECLARE @IdContacts TABLE (IdContact INT)
 
@@ -54,3 +64,9 @@ BEGIN
 		FROM @IdContacts
 	END
 END
+
+GO
+
+GRANT EXEC
+	ON [dbo].usp_CRM_ConvertAllContactToLead
+	TO [crm]
