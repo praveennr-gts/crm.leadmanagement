@@ -46,17 +46,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 			int recordsFrom = 0,
 			int size = 10);
 
-		Task<Tuple<IEnumerable<ContactESInfo>, int>> SearchContactsByAgentAndDateAssignedAsync(
-			string accountHierarchy,
-			string idAgent,
-			DateTime startAssignedDate,
-			DateTime endAssignedDate,
-			int recordsFrom,
-			int? size,
-			string orderBy,
-			bool orderAscending,
-			string searchTerm);
-
 		Task<Tuple<IEnumerable<ContactESInfo>, int>> SearchFollowUpContactsAsync(
 			string accountHierarchy,
 			string idAgent,
@@ -95,9 +84,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 		Task<ContactFamilyMemberInfo> ConvertContactFamilyMemberToContactAsync(int idContactFamilyMember,
 			string firstName, string lastName,
 			string email, IEnumerable<ContactTypeInfo> contactTypes);
-
-		Task<IEnumerable<Dictionary<string, string>>> GetContactsViewedEneListingsByIdsAsync(int idWebsite,
-			IEnumerable<string> ids);
 
 		Task ConvertContactToLeadAsync(int idContact, IEnumerable<ContactTypeInfo> contactTypes,
 			string authenticationToken);
@@ -194,5 +180,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 			bool isCustomer, bool isCompanyLead, string idTeam);
 			
 		Task<IEnumerable<int>> GetContactsByIdCampaign(int idCampaign, int idAppUserContext);
+
+		Task<IEnumerable<ContactPhoneInfo>> GetContactPhonesByIdContactAsync(int idContact);
 	}
 }

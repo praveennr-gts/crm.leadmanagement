@@ -65,5 +65,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Configuration
 		Task<IEnumerable<string>> GetContactTitlesAsync(int idWebsite);
 
 		Task<IEnumerable<UserStatusInfo>> GetUserStatusesAsync();
+	
+		Task<IEnumerable<int>> GetBuyerTypesAsync(int idWebsite);
 	}
 }

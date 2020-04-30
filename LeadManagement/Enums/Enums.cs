@@ -446,7 +446,8 @@
 		GetListingExpenseCategories,
 		GetTemplateDrafts,
 		ViewContractSignedListings,
-		ViewTemporaryOffMarketListings
+		ViewTemporaryOffMarketListings,
+		GetFilteredListings
 	}
 
 	public enum ListingFilterType

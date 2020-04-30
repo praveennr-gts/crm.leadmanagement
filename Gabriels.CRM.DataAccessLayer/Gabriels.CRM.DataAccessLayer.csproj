@@ -174,8 +174,8 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Account\AdminToolSSODAL.cs" />
+    <Compile Include="Agents\AgentsDAL.cs" />
     <Compile Include="Base\BaseElasticSearchAccessLayer.cs" />
-    <Compile Include="Base\BaseEndecaDataAccessLayer.cs" />
     <Compile Include="Base\BaseDataAccessLayer.cs" />
     <Compile Include="Base\Configuration\ElasticSearch\ElasticSearchClientProvider.cs" />
     <Compile Include="Base\Configuration\ElasticSearch\ElasticSearchConfigurationProvider.cs" />
@@ -185,7 +185,6 @@
     <Compile Include="Campaign\CampaignDAL.cs" />
     <Compile Include="Authorization\AuthorizationDAL.cs" />
     <Compile Include="Base\BaseSqlDataAccessLayer.cs" />
-    <Compile Include="Base\Contracts\IEndecaDataAccessLayer.cs" />
     <Compile Include="Base\Contracts\ISqlDataAccessLayer.cs" />
     <Compile Include="ComingSoonPropertyWebsite\ComingSoonPropertyWebsiteDAL.cs" />
     <Compile Include="Configuration\ConfigurationDAL.cs" />
@@ -198,13 +197,11 @@
     <Compile Include="Contacts\Getters\CityRealtyManagerFollowUpContactsGetter.cs" />
     <Compile Include="Contacts\Getters\ClearingCenterConsultantFollowUpContactsGetter.cs" />
     <Compile Include="Contacts\Getters\ClearingCenterManagerFollowUpContactsGetter.cs" />
+    <Compile Include="Contacts\Getters\AssignedContactsGetter.cs" />
     <Compile Include="Contacts\Getters\ContactsByContactIdsAllFieldsResultGetter.cs" />
     <Compile Include="Contacts\Getters\ContactsByContactIdsResultGetter.cs" />
-    <Compile Include="Contacts\Getters\ContactDetailsQuickSearchResultsGetter.cs" />
     <Compile Include="Contacts\Getters\ContactsForClearingCenterManagerGetter.cs" />
     <Compile Include="Contacts\Getters\ContactsGetter.cs" />
-    <Compile Include="Contacts\Getters\CustomerDetailsQuickSearchResultsGetter.cs" />
-    <Compile Include="Contacts\Getters\LeadsDetailsQuickSearchResultsGetter.cs" />
     <Compile Include="Contacts\Getters\AgentsWithMatchingRentersGetter.cs" />
     <Compile Include="Contacts\Getters\MatchingResidentialBuyerIdsGetter.cs" />
     <Compile Include="Contacts\Getters\MatchingResidentialBuyersResultsGetter.cs" />
@@ -215,11 +212,11 @@
     <Compile Include="Contacts\Metas\CompanyLeadFlagProvider.cs" />
     <Compile Include="Contacts\Metas\ContactSearchFilterProvider.cs" />
     <Compile Include="Contacts\Metas\ContactSortDescriptorProvider.cs" />
-    <Compile Include="Contacts\Metas\FieldSuffixProvider.cs" />
     <Compile Include="Contacts\Metas\ICompanyLeadFlagProvider.cs" />
     <Compile Include="Contacts\Metas\IContactSearchFilterProvider.cs" />
     <Compile Include="Contacts\Metas\IContactSortDescriptorProvider.cs" />
-    <Compile Include="Contacts\Metas\IFieldSuffixProvider.cs" />
+    <Compile Include="Contacts\Metas\ContactsFieldSuffixProvider.cs" />
+    <Compile Include="Contacts\Metas\IContactsFieldSuffixProvider.cs" />
     <Compile Include="DataAccessLayerModule.cs" />
     <Compile Include="DataMiddleware\ConnectionProviderDAL.cs" />
     <Compile Include="Deals\DealsDAL.cs" />
@@ -228,9 +225,17 @@
     <Compile Include="Files\FilesDAL.cs" />
     <Compile Include="Help\ConfluenceHelpDAL.cs" />
     <Compile Include="ListingSearch\ListingSearchDAL.cs" />
+    <Compile Include="ListingSearch\ListingSearchFiltersDAL.cs" />
     <Compile Include="ListingSearch\ListingSearchTemplatesDAL.cs" />
+    <Compile Include="Listings\Metas\IListingsFieldSuffixProvider.cs" />
+    <Compile Include="Listings\Metas\IListingSortDescriptorProvider.cs" />
+    <Compile Include="Listings\Metas\ListingsFieldSuffixProvider.cs" />
+    <Compile Include="Listings\Metas\IListingSearchFilterProvider.cs" />
+    <Compile Include="Listings\Metas\ListingSearchFilterProvider.cs" />
+    <Compile Include="Listings\Metas\ListingSortDescriptorProvider.cs" />
     <Compile Include="MassEmail\MassEmailDAL.cs" />
     <Compile Include="PropertyWebsite\PropertyWebsiteDAL.cs" />
+    <Compile Include="Reports\TemplateEventDAL.cs" />
     <Compile Include="Saml\IdentityProviderLoggerDAL.cs" />
     <Compile Include="Teams\TeamsDAL.cs" />
     <Compile Include="Templates\TemplatesDAL.cs" />

@@ -43,12 +43,16 @@ BEGIN
 		,Commission MONEY
 		)
 	DECLARE @IdPrimaryAccount INT
-	,@IdAgentUserCityRealtyMember VARCHAR(30)=NULL
+		,@IdAgentUserCityRealtyMember VARCHAR(30) = NULL
 
-	Select @IdAgentUserCityRealtyMember=Case When RecordType=2 THEN IdRecord Else NULL End
-	From AppUser 
-	Where IdAppUser=@IdAppUserCityRealtyMember
-	
+	SELECT @IdAgentUserCityRealtyMember = CASE 
+			WHEN RecordType = 2
+				THEN IdRecord
+			ELSE NULL
+			END
+	FROM AppUser
+	WHERE IdAppUser = @IdAppUserCityRealtyMember
+
 	SELECT @IdPrimaryAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
 
 	INSERT INTO @Leads
@@ -56,9 +60,9 @@ BEGIN
 		,L.IdLead
 		,L.Referral
 	FROM Contact C WITH (NOLOCK)
-	INNER JOIN LEAD L WITH (NOLOCK) ON L.IdContact = C.IdContact AND L.LeadFlag='Company Lead'
-	LEFT JOIN ContactSecondaryOwners cso WITH(NOLOCK)
-	ON c.IdContact=cso.IdContact
+	INNER JOIN LEAD L WITH (NOLOCK) ON L.IdContact = C.IdContact
+		AND L.LeadFlag = 'Company Lead'
+	LEFT JOIN ContactSecondaryOwners cso WITH (NOLOCK) ON c.IdContact = cso.IdContact
 	LEFT JOIN dbo.Cache_Agent caa WITH (NOLOCK) ON c.IdAgent = caa.IdAgent
 	WHERE C.Active = 1
 		AND C.DateCreated >= @StartDate
@@ -66,24 +70,33 @@ BEGIN
 		AND C.IdAccountGroup = @IdAccountGroup
 		AND (
 			ISNULL(@IdAgentUserCityRealtyMember, '') = ''
-				OR (
+			OR (
 				ISNULL(@IdAgentUserCityRealtyMember, '') <> ''
 				AND cso.IdAgent = @IdAgentUserCityRealtyMember
 				)
 			)
 		AND (
 			ISNULL(@IdAppUserETeamMember, '') = ''
-				OR (
+			OR (
 				ISNULL(@IdAppUserETeamMember, '') <> ''
 				AND cso.IdAppUser = @IdAppUserETeamMember
 				)
 			)
-		AND (C.IdAgent IN(Select Value  From  @IdAgent) OR NOT EXISTS(Select 1 From @IdAgent))
+		AND (
+			C.IdAgent IN (
+				SELECT Value
+				FROM @IdAgent
+				)
+			OR NOT EXISTS (
+				SELECT 1
+				FROM @IdAgent
+				)
+			)
 		AND (
 			ISNULL(@IdRegion, '') = ''
-				OR (
+			OR (
 				ISNULL(@IdRegion, '') <> ''
-				AND c.AccountHierarchy  LIKE '%/%'+Convert(varchar,@IdRegion)+'%/%'
+				AND c.AccountHierarchy LIKE '%/' + Convert(VARCHAR, @IdRegion) + '/%'
 				)
 			);
 
@@ -112,24 +125,28 @@ BEGIN
 	FROM CTE
 	WHERE RN = 1
 
-	SELECT ISNULL(BA.AgentNameFirst,'')+' '+ISNULL(BA.AgentNameLast,'')  [Agent Name]
-		,CP.AccountName [Office/Region]
+	SELECT ISNULL(BA.AgentNameFirst, '') + ' ' + ISNULL(BA.AgentNameLast, '') [Agent Name]
+		,ISNULL(CAL.AccountAddress1 + ', ' + CAL.AccountAddressCity, '') [Office/Region]
 		,SUM(D.Commission) [Total Commissions]
 		,NULLIF(CAST(AVG(L.Referral) AS DECIMAL(4, 2)), 0.00) [Avg Referral Fee]
 		,NULLIF(CAST(CAST(COUNT(D.IdDeal) AS FLOAT) / CAST(COUNT(L.IdLead) AS FLOAT) AS DECIMAL(4, 2)) * 100, 0.00) [Conversion Rate]
 		,NULLIF(COUNT(L.IdLead), 0) [Number of Referrals Received]
 	FROM @Leads L
-	Inner Join Cache_Agent BA ON BA.IdAgent = L.IdAgent AND BA.IdAccountGroup=@IdAccountGroup
-	Inner Join Cache_ParentAccounts CP ON BA.IdAccountGroup=CP.IdAccountGroup AND BA.IdAccount=CP.IdAccount
+	INNER JOIN Cache_Agent BA ON BA.IdAgent = L.IdAgent
+		AND BA.IdAccountGroup = @IdAccountGroup
+	INNER JOIN Cache_ParentAccounts CP ON BA.IdAccountGroup = CP.IdAccountGroup
+		AND BA.IdAccount = CP.IdAccount
+	LEFT JOIN dbo.Cache_Accounts_LocationInfo CAL ON CP.IdAccountGroup = CAL.IdAccountGroup
+		AND CP.IdAccount = CAL.IdAccount
 	LEFT JOIN @Deals D ON L.IdLead = D.IdLead
-	GROUP BY ISNULL(BA.AgentNameFirst,'')+' ',ISNULL(BA.AgentNameLast,'')
-		,CP.AccountName
+	GROUP BY ISNULL(BA.AgentNameFirst, '') + ' '
+		,ISNULL(BA.AgentNameLast, '')
+		,ISNULL(CAL.AccountAddress1 + ', ' + CAL.AccountAddressCity, '')
 	HAVING COUNT(L.IdLead) > 0
 	ORDER BY COUNT(L.IdLead) DESC
 
 	SET NOCOUNT OFF
 END
-
 GO
 
 GRANT EXEC

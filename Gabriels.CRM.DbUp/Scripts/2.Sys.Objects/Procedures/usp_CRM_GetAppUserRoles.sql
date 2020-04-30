@@ -8,26 +8,29 @@ IF OBJECT_ID('usp_CRM_GetAppUserRoles') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetAppUserRoles
 GO
 
-CREATE PROCEDURE usp_CRM_GetAppUserRoles
-@IdAppUserContext INT
-
+CREATE PROCEDURE [dbo].[usp_CRM_GetAppUserRoles] @IdAppUserContext INT
 AS
-Begin
+BEGIN
+	DECLARE @IdAppUser INT
+		,@IdWebsite INT
+		,@RoleLevel INT = 0
 
-Declare @IdAppUser INT
+	SELECT @IdWebsite = IdWebsite
+	FROM Cache_ParentAccounts a
+	INNER JOIN AppUser_Contexts b ON a.IdAccountGroup = b.IdAccountGroup
+		AND a.IdAccount = b.IdAccount
+	WHERE b.IdAppUserContext = @IdAppUserContext
 
-Select @IdAppUser=IdAppUser
-From AppUser_Contexts
-Where IdAppUserContext=@IdAppUserContext
-
-Select a.IdRole,a.RoleName
-From Roles a
-Inner Join AppUser_Context_Roles b
-ON a.IdRole=b.IdRole
-Inner Join AppUser_Contexts c
-ON b.IdAppUserContext=c.IdAppUserContext
-Where c.IdAppUser=@IdAppUser
-
+	SELECT DISTINCT R.IdRole
+		,R.RoleName
+	FROM AppUser AU
+	INNER JOIN AppUser_Contexts AUC WITH (NOLOCK) ON AU.IdAppUser = AUC.IdAppUser
+	INNER JOIN Cache_ParentAccounts CP WITH (NOLOCK) ON AUC.IdAccount = CP.IdAccount
+		AND AUC.IdAccountGroup = CP.IdAccountGroup
+	INNER JOIN AppUser_Context_Roles AUCR WITH (NOLOCK) ON AUC.IdAppUserContext = AUCR.IdAppUserContext
+	INNER JOIN Roles R WITH (NOLOCK) ON R.IdRole = AUCR.IdRole
+	WHERE CP.IdWebsite = @IdWebsite
+		AND AU.Active = 'Y'
 END
 
 GO

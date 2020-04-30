@@ -1,19 +1,21 @@
 ﻿using Castle.Core.Internal;
 using Gabriels.CRM.Common.Constants;
+using Gabriels.CRM.DataAccessLayer.Contacts.Search;
 using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 using Nest;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 
 namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 {
 	class ContactSearchFilterProvider : IContactSearchFilterProvider
 	{
 		private readonly ICompanyLeadFlagProvider _companyLeadFlagProvider;
-		private readonly IFieldSuffixProvider _fieldSuffixProvider;
+		private readonly IContactsFieldSuffixProvider _fieldSuffixProvider;
 
-		public ContactSearchFilterProvider(ICompanyLeadFlagProvider companyLeadFlagProvider, IFieldSuffixProvider fieldSuffixProvider)
+		public ContactSearchFilterProvider(ICompanyLeadFlagProvider companyLeadFlagProvider, IContactsFieldSuffixProvider fieldSuffixProvider)
 		{
 			_companyLeadFlagProvider = companyLeadFlagProvider;
 			_fieldSuffixProvider = fieldSuffixProvider;
@@ -41,9 +43,15 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 									: new QueryContainerDescriptor<ContactESInfo>().Exists(exists => exists.Field(field => field.IdAgent));
 		}
 
+		public QueryContainer GetOptionalAgentFilter(string idAgent)
+		{
+			return !string.IsNullOrEmpty(idAgent)
+				? new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.IdAgent).Value(idAgent))
+				: null;
+		}
+
 		public QueryContainer GetUnassignedAgentFilter()
 		{
-
 			return (new QueryContainerDescriptor<ContactESInfo>().Bool(b1 => b1.Must(query1 =>
 					query1.Term(term => term.Verbatim().Field(field => field.IdAgent).Value(string.Empty)) 
 				|| new QueryContainerDescriptor<ContactESInfo>().Bool(b2 => b2.MustNot(query2 =>
@@ -52,7 +60,6 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 
 		public QueryContainer GetRequiredOtherAgentFilter(string idAgent)
 		{
-
 			QueryContainer requiredAgentFilter = new QueryContainerDescriptor<ContactESInfo>().Exists(exists => exists.Field(field => field.IdAgent));
 
 			var otherAgentFilter = string.IsNullOrEmpty(idAgent)
@@ -337,7 +344,6 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 
 		public QueryContainer GetConsultantsFilter(IEnumerable<int> idAppUserConsultants, bool secondaryOwnerAssignment)
 		{
-
 			if (idAppUserConsultants == null || !idAppUserConsultants.Any()) return null;
 
 			if (secondaryOwnerAssignment)
@@ -362,6 +368,55 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 							)
 						)
 					);
+		}
+
+		public QueryContainer GetSecondaryOwnerDateAssignedFilter(DateTime startAssignedServerDate, DateTime endAssignedServerDate)
+		{
+			return new QueryContainerDescriptor<ContactESInfo>()
+				.Nested(n => n
+					.Path(p => p.SecondaryOwners)
+					.Query(q => q
+						.DateRange(dr => dr
+							.Field(field => field.SecondaryOwners.First().DateAssigned)
+							.GreaterThanOrEquals(startAssignedServerDate.ToString(DateTimeFormats.ESDateFormatString))
+							.LessThanOrEquals(endAssignedServerDate.ToString(DateTimeFormats.ESDateFormatString))
+						)
+					)
+				);
+		}
+
+		public QueryContainer GetUnassignedConsultantSecondaryOwnerFilter()
+		{
+			return
+				!(new QueryContainerDescriptor<ContactESInfo>()
+					.Nested(n => n.Path(p => p.SecondaryOwners)
+						.Query(q => q.Bool(b => b.Must(qs =>
+							qs.Term(term =>
+								term.Field(field => field.SecondaryOwners.First().AssignmentType)
+									.Value(SecondaryOwnerAssignmentType.CityRealty))))))
+				|| new QueryContainerDescriptor<ContactESInfo>()
+					.Nested(n => n.Path(p => p.SecondaryOwners)
+						.Query(q => q.Bool(b => b.Must(qs =>
+							qs.Term(term =>
+								term.Field(field => field.SecondaryOwners.First().AssignmentType)
+									.Value(SecondaryOwnerAssignmentType.ClearingCenter)))))))
+					&&
+				(new QueryContainerDescriptor<ContactESInfo>()
+					.Nested(n => n.Path(p => p.SecondaryOwners)
+						.Query(q => q.Bool(b => b.MustNot(qs =>
+							qs.Term(term =>
+								term.Verbatim().Field(field => field.SecondaryOwners.First().IdAgent)
+									.Value(string.Empty))))))
+
+				&& new QueryContainerDescriptor<ContactESInfo>()
+					.Nested(n => n.Path(p => p.SecondaryOwners)
+						.Query(q => q.Bool(b => b.Must(qs =>
+							qs.Exists(e => e.Field(field => field.SecondaryOwners.First().IdAgent)))))));
+		}
+
+		public QueryContainer GetIsAssignedThroughRoutingFilter()
+		{
+			return new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.IsAssignedThroughRouting).Value(true));
 		}
 
 		public QueryContainer GetLastActiveDateFilter(DateTime? startLastActiveDate, DateTime endLastActiveDate)

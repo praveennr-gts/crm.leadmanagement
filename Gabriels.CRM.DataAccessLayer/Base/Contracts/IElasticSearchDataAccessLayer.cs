@@ -1,3 +1,4 @@
+using Gabriels.CRM.Common.Enums;
 using Nest;
 using System;
 using System.Collections.Generic;

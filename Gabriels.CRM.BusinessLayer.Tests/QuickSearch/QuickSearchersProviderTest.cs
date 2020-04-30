@@ -1,11 +1,12 @@
 ﻿using System.Threading;
 using System.Threading.Tasks;
+using Gabriels.CRM.BusinessLayer.Contacts;
+using Gabriels.CRM.BusinessLayer.Contacts.Searchers;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.QuickSearch;
 using Gabriels.CRM.BusinessLayer.QuickSearch;
 using Gabriels.CRM.BusinessLayer.QuickSearch.Searcher;
 using Gabriels.CRM.Common.Authorization;
-using Gabriels.CRM.DataAccessLayerContracts.QuickSearch;
 using Moq;
 using NUnit.Framework;
 
@@ -60,7 +61,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.QuickSearch
 				}));
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
-			quickSearcherFactory.Setup(factory => factory.GetSearcher(It.IsAny<string>())).Returns(new LeadsDetailsSearcher(It.IsAny<IApplicationUserProvider>(), It.IsAny<DataAccessLayerContracts.Contacts.Getters.ILeadsDetailsQuickSearchResultsGetter>()));
+			quickSearcherFactory.Setup(factory => factory.GetSearcher(It.IsAny<string>())).Returns(new LeadsDetailsSearcher(It.IsAny<IApplicationUserProvider>(), It.IsAny<IContactsBL>(), It.IsAny<IContactsSearcher>()));
 
 			var quickSearchersProvider = new QuickSearchersProvider(quickSearchConfigurationBL.Object, applicationUserProvider.Object, quickSearcherFactory.Object);
 

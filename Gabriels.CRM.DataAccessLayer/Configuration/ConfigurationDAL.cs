@@ -65,7 +65,7 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 		{
 
 			var result = await QueryAsync<dynamic>("usp_Configuration_GetContactSecondaryOwners", new { IdWebsite = idWebsite });
-			
+
 			return Slapper.AutoMapper.MapDynamic<ContactSecondaryOwnerConfigurationInfo>(result);
 		}
 
@@ -155,6 +155,14 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 		public async Task<IEnumerable<UserStatusInfo>> GetUserStatusesAsync()
 		{
 			return await QueryAsync<UserStatusInfo>("usp_Configuration_GetUserStatuses");
+		}
+	
+		public async Task<IEnumerable<int>> GetBuyerTypesAsync(int idWebsite)
+		{
+			return await QueryAsync<int>("usp_Configuration_GetBuyerTypes", new
+			{
+				IdWebsite = idWebsite
+			});
 		}
 	}
 }

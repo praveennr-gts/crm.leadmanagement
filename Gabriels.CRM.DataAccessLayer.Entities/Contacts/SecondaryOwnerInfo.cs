@@ -1,3 +1,5 @@
+using System;
+
 namespace Gabriels.CRM.DataAccessLayer.Entities.Contacts
 {
 	public class SecondaryOwnerInfo
@@ -13,5 +15,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Contacts
 		public string AccountHierarchy { get; set; }
 
 		public string AssignmentType { get; set; }
+
+		public DateTime DateAssigned { get; set; }
 	}
 }
