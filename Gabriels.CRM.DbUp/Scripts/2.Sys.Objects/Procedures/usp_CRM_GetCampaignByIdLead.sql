@@ -71,7 +71,7 @@ BEGIN
 				,LastDateValidated = MAX(a.DateValidated)
 			INTO #T1
 			FROM dbo.CampaignEmail a
-			INNER JOIN [172.20.5.93].CRM_ListingAlert.dbo.ListingAlerts b ON a.IdCampaign = b.IdCampaign
+			INNER JOIN [ext].[vw_ListingAlerts] b ON a.IdCampaign = b.IdCampaign
 			WHERE a.DateCreated > ISNULL(b.DateReset, '1/1/1900')
 				AND b.IdLead = @IdLead
 			GROUP BY a.IdCampaign
@@ -98,7 +98,7 @@ BEGIN
 				,DateUnsubscribed = f.LastDateValidated
 				,EmailBounced = ISNULL(i.CNT, 0)
 				,SerializedSearchParameters = a.SerializedSearchParameters
-			FROM [172.20.5.93].CRM_ListingAlert.dbo.ListingAlerts a
+			FROM [ext].[vw_ListingAlerts] a
 			INNER JOIN dbo.Lead b ON a.IdLead = b.IdLead
 			INNER JOIN dbo.Contact c ON b.IdContact = c.IdContact
 			LEFT JOIN #T1 d ON a.IdCampaign = d.IdCampaign
