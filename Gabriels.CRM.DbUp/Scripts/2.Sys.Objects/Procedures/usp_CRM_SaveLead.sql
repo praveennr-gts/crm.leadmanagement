@@ -581,26 +581,16 @@ BEGIN
 		--------------------------------------------
 		IF @IdAccountGroup = 581
 		BEGIN
-			SET @SQL = 'Select @id = id from Openquery([10.80.0.126],''select top 1 1 as id from [RE_Independent_Brokers].dbo.Endeca_ListingsByIdWebsite_Custom WITH (NOLOCK)
-				WHERE IdWebsite =' + CAST(@IdWebsite AS VARCHAR) + '  and IdListing_web=''''' + @IdRecord + ''''''')'
-			SET @PARAMDEFINITION = N'@id int OUTPUT';
-
-			EXECUTE SP_EXECUTESQL @SQL
-				,@PARAMDEFINITION
-				,@id = @id OUTPUT
+			SET @Id = (select top 1 1 from [ext].[vw_IndBrokers_Endeca_ListingsByIdWebsite_Custom] WITH (NOLOCK)
+				WHERE IdWebsite = @IdWebsite  and IdListing_web= @IdRecord) 
 
 			IF @id = 1
 				AND ISNULL(@ContactIdAgent, '') = ''
 			BEGIN
 				DECLARE @Neighborhood VARCHAR(500)
 
-				SET @SQL_Assign = 'Select @Neighborhood = Neighborhood from Openquery([10.80.0.126],''select AddrNeighborhood_Custom as Neighborhood from [RE_Independent_Brokers].dbo.Endeca_ListingsByIdWebsite_Custom WITH (NOLOCK)
-					WHERE IdWebsite =' + CAST(@IdWebsite AS VARCHAR) + '  and IdListing_web=''''' + @IdRecord + ''''''')'
-				SET @PARAMDEFINITION_Assign = N'@Neighborhood VARCHAR(500) OUTPUT';
-
-				EXECUTE SP_EXECUTESQL @SQL_Assign
-					,@PARAMDEFINITION_Assign
-					,@Neighborhood = @Neighborhood OUTPUT
+				SET @Neighborhood = (Select AddrNeighborhood_Custom from [ext].[vw_IndBrokers_Endeca_ListingsByIdWebsite_Custom] WITH (NOLOCK)
+					WHERE IdWebsite =@IdWebsite and IdListing_web=  @IdRecord)
 
 				SELECT @ContactIdAgent = ISNULL(ProcessingIdAgent, @ContactIdAgent)
 					,@PrimaryAccount = ISNULL(IdAccountPrimary, @PrimaryAccount)
@@ -1285,7 +1275,6 @@ BEGIN
 						,@ListingPrice = @ListingPrice ----New Parameter for the SP to get the title of the new lead and identify the routing
 				END
 			END
-			END
 			ELSE
 			BEGIN
 				EXEC usp_CRM_AppendLeadActivity @IdLead = @IdLead
@@ -1524,8 +1513,6 @@ BEGIN
 				,@IdLogMPSEmail
 				)
 		END
-
-			END
 
 		UPDATE Lead
 		SET DateLastActive = Getdate()

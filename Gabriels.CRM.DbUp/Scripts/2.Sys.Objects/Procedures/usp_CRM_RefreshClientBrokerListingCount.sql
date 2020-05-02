@@ -73,7 +73,7 @@ BEGIN
 				,AgentSalesListingsCount_Web
 				,AgentRentalsListingsCount_Web
 			FROM dbo.Cache_Agent a WITH (NOLOCK)
-			INNER JOIN [$SIREndecaServer$].[$SIREndecaDBName$].dbo.Endeca_AgentsByIdwebsite b WITH (NOLOCK) ON Convert(VARCHAR, @IdWebsite) + '-a-' + a.IdAgent = b.IdAgent_Web
+			INNER JOIN [ext].[vw_SIR_Endeca_AgentsByIdWebsite] b WITH (NOLOCK) ON Convert(VARCHAR, @IdWebsite) + '-a-' + a.IdAgent = b.IdAgent_Web
 			WHERE a.IdWebsite = @IdWebsite
 				AND b.IdWebsite = @IdWebsite
 
@@ -133,7 +133,7 @@ BEGIN
 				,AgentSalesListingsCount_Web
 				,AgentRentalsListingsCount_Web
 			FROM dbo.Cache_Agent a WITH (NOLOCK)
-			INNER JOIN [$CIREEndecaServer$].[$CIREEndecaDBName$].dbo.Endeca_AgentsByIdwebsite b WITH (NOLOCK) ON Convert(VARCHAR, @IdWebsite) + '-a-' + a.IdAgent = b.IdAgent_Web
+			INNER JOIN [ext].[vw_CIRE_Endeca_AgentsByIdWebsite] b WITH (NOLOCK) ON Convert(VARCHAR, @IdWebsite) + '-a-' + a.IdAgent = b.IdAgent_Web
 			WHERE a.IdWebsite = @IdWebsite
 				AND b.IdWebsite = @IdWebsite
 
@@ -193,7 +193,7 @@ BEGIN
 				,AgentSalesListingsCount_Web
 				,AgentRentalsListingsCount_Web
 			FROM dbo.Cache_Agent a WITH (NOLOCK)
-			INNER JOIN [$DEEndecaServer$].[$DEEndecaDBName$].dbo.Endeca_AgentsByIdwebsite b WITH (NOLOCK) ON Convert(VARCHAR, @IdWebsite) + '-a-' + a.IdAgent = b.IdAgent_Web
+			INNER JOIN [ext].[vw_IndBrokersG2_Endeca_AgentsByIdWebsite] b WITH (NOLOCK) ON Convert(VARCHAR, @IdWebsite) + '-a-' + a.IdAgent = b.IdAgent_Web
 			WHERE a.IdWebsite = @IdWebsite
 				AND b.IdWebsite = @IdWebsite
 
@@ -253,7 +253,7 @@ BEGIN
 				,AgentSalesListingsCount_Web
 				,AgentRentalsListingsCount_Web
 			FROM dbo.Cache_Agent a WITH (NOLOCK)
-			INNER JOIN [$TTREndecaServer$].[$TTREndecaDBName$].dbo.Endeca_AgentsByIdwebsite b WITH (NOLOCK) ON Convert(VARCHAR, @IdWebsite) + '-a-' + a.IdAgent = b.IdAgent_Web
+			INNER JOIN [ext].[vw_SIRAffG1_Endeca_AgentsByIdWebsite] b WITH (NOLOCK) ON Convert(VARCHAR, @IdWebsite) + '-a-' + a.IdAgent = b.IdAgent_Web
 			WHERE a.IdWebsite = @IdWebsite
 				AND b.IdWebsite = @IdWebsite
 
@@ -318,7 +318,7 @@ BEGIN
 				,AgentSalesListingsCount_Web
 				,AgentRentalsListingsCount_Web
 			FROM dbo.Cache_Agent a WITH (NOLOCK)
-			INNER JOIN [$IBG3EndecaServer$].[$IBG3EndecaDBName$].dbo.Endeca_AgentsByIdwebsite b WITH (NOLOCK) ON Convert(VARCHAR, @IdWebsite) + '-a-' + a.IdAgent = b.IdAgent_Web
+			INNER JOIN [ext].[vw_IndBrokersG3_Endeca_AgentsByIdWebsite] b WITH (NOLOCK) ON Convert(VARCHAR, @IdWebsite) + '-a-' + a.IdAgent = b.IdAgent_Web
 			WHERE a.IdWebsite = @IdWebsite
 				AND b.IdWebsite = @IdWebsite
 
@@ -378,7 +378,7 @@ BEGIN
 				,AgentSalesListingsCount_Web
 				,AgentRentalsListingsCount_Web
 			FROM dbo.Cache_Agent a WITH (NOLOCK)
-			INNER JOIN [$IBEndecaServer$].[$IBEndecaDBName$].dbo.Endeca_AgentsByIdwebsite b WITH (NOLOCK) ON Convert(VARCHAR, @IdWebsite) + '-a-' + a.IdAgent = b.IdAgent_Web
+			INNER JOIN [ext].[vw_IndBrokers_Endeca_AgentsByIdWebsite] b WITH (NOLOCK) ON Convert(VARCHAR, @IdWebsite) + '-a-' + a.IdAgent = b.IdAgent_Web
 			WHERE a.IdWebsite = @IdWebsite
 				AND b.IdWebsite = @IdWebsite
 
@@ -433,8 +433,6 @@ BEGIN
 
 	ALTER TABLE Process_ClientBrokerListingCount SWITCH TO ClientBrokerListingCount
 END
-GO
-
 GRANT EXEC
 	ON [dbo].usp_CRM_RefreshClientBrokerListingCount
 	TO [crm]

@@ -15,5 +15,7 @@ AS
 		IdListing_Web,
 		FieldName,
 		Value
-	FROM [$IBG3EndecaServer$].[$IBG3EndecaDBName$].dbo.Endeca_ListingsAgents
+	FROM [ext].[vw_IndBrokersG3_Endeca_ListingsAgents]
 GO
+
+

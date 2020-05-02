@@ -56,9 +56,9 @@ BEGIN
 			,@Zip = b.AddrZip
 			,@Country = c.ISO3
 			,@MaxPrice = b.Price
-		FROM [$SIREndecaServer$].[$SIREndecaDBName$].dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK)
-		LEFT JOIN [$SIREndecaServer$].[$SIREndecaDBName$].dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
-		LEFT JOIN [$SIREndecaServer$].[$SIREndecaDBName$].dbo.SearchRegionsCountrycodes c WITH (NOLOCK) ON Left(b.AddrCountry, CHARINDEX(':', b.AddrCountry) - 1) = c.Country
+		FROM [ext].[vw_SIR_Endeca_ListingsByIdWebsite] a WITH (NOLOCK)
+		LEFT JOIN [ext].[vw_SIR_Endeca_Listings] b WITH (NOLOCK) ON a.IdListing = b.IdListing
+		LEFT JOIN [ext].[vw_SearchRegionsCountrycodes] c WITH (NOLOCK) ON Left(b.AddrCountry, CHARINDEX(':', b.AddrCountry) - 1) = c.Country
 		WHERE a.IdWebsite = @IdWebsite
 			AND a.Idlisting_Web = @IdListing
 	ELSE IF @IdAccountGroup = 170
@@ -69,9 +69,9 @@ BEGIN
 			,@Zip = b.AddrZip
 			,@Country = c.ISO3
 			,@MaxPrice = b.Price
-		FROM [$CIREEndecaServer$].[$CIREEndecaDBName$].dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK)
-		LEFT JOIN [$CIREEndecaServer$].[$CIREEndecaDBName$].dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
-		LEFT JOIN [$CIREEndecaServer$].[$CIREEndecaDBName$].dbo.SearchRegionsCountrycodes c WITH (NOLOCK) ON Left(b.AddrCountry, CHARINDEX(':', b.AddrCountry) - 1) = c.Country
+		FROM [ext].[vw_CIRE_Endeca_ListingsByIdWebsite] a WITH (NOLOCK)
+		LEFT JOIN [ext].[vw_CIRE_Endeca_Listings] b WITH (NOLOCK) ON a.IdListing = b.IdListing
+		LEFT JOIN [ext].[vw_SearchRegionsCountrycodes] c WITH (NOLOCK) ON Left(b.AddrCountry, CHARINDEX(':', b.AddrCountry) - 1) = c.Country
 		WHERE a.IdWebsite = @IdWebsite
 			AND a.Idlisting_Web = @IdListing
 	ELSE IF @IdAccountGroup = 526
@@ -82,9 +82,9 @@ BEGIN
 			,@Zip = b.AddrZip
 			,@Country = c.ISO3
 			,@MaxPrice = b.Price
-		FROM [$DEEndecaServer$].[$DEEndecaDBName$].dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK)
-		LEFT JOIN [$DEEndecaServer$].[$DEEndecaDBName$].dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
-		LEFT JOIN [$DEEndecaServer$].[$DEEndecaDBName$].dbo.SearchRegionsCountrycodes c WITH (NOLOCK) ON Left(b.AddrCountry, CHARINDEX(':', b.AddrCountry) - 1) = c.Country
+		FROM [ext].[vw_IndBrokersG2_Endeca_ListingsByIdWebsite] a WITH (NOLOCK)
+		LEFT JOIN [ext].[vw_IndBrokersG2_Endeca_Listings] b WITH (NOLOCK) ON a.IdListing = b.IdListing
+		LEFT JOIN [ext].[vw_SearchRegionsCountrycodes] c WITH (NOLOCK) ON Left(b.AddrCountry, CHARINDEX(':', b.AddrCountry) - 1) = c.Country
 		WHERE a.IdWebsite = @IdWebsite
 			AND a.Idlisting_Web = @IdListing
 	ELSE IF @IdAccountGroup = 279
@@ -95,9 +95,9 @@ BEGIN
 			,@Zip = b.AddrZip
 			,@Country = c.ISO3
 			,@MaxPrice = b.Price
-		FROM [$TTREndecaServer$].[$TTREndecaDBName$].dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK)
-		LEFT JOIN [$TTREndecaServer$].[$TTREndecaDBName$].dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
-		LEFT JOIN [$TTREndecaServer$].[$TTREndecaDBName$].dbo.SearchRegionsCountrycodes c WITH (NOLOCK) ON Left(b.AddrCountry, CHARINDEX(':', b.AddrCountry) - 1) = c.Country
+		FROM [ext].[vw_SIRAffG1_Endeca_ListingsByIdWebsite] a WITH (NOLOCK)
+		LEFT JOIN [ext].[vw_SIRAffG1_Endeca_Listings] b WITH (NOLOCK) ON a.IdListing = b.IdListing
+		LEFT JOIN [ext].[vw_SearchRegionsCountrycodes] c WITH (NOLOCK) ON Left(b.AddrCountry, CHARINDEX(':', b.AddrCountry) - 1) = c.Country
 		WHERE a.IdWebsite = @IdWebsite
 			AND a.Idlisting_Web = @IdListing
 	ELSE IF @IdAccountGroup IN (
@@ -113,9 +113,9 @@ BEGIN
 			,@Zip = b.AddrZip
 			,@Country = c.ISO3
 			,@MaxPrice = b.Price
-		FROM [$IBG3EndecaServer$].[$IBG3EndecaDBName$].dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK)
-		LEFT JOIN [$IBG3EndecaServer$].[$IBG3EndecaDBName$].dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
-		LEFT JOIN [$IBG3EndecaServer$].[$IBG3EndecaDBName$].dbo.SearchRegionsCountrycodes c WITH (NOLOCK) ON Left(b.AddrCountry, CHARINDEX(':', b.AddrCountry) - 1) = c.Country
+		FROM [ext].[vw_IndBrokersG3_Endeca_ListingsByIdWebsite] a WITH (NOLOCK)
+		LEFT JOIN [ext].[vw_IndBrokersG3_Endeca_Listings] b WITH (NOLOCK) ON a.IdListing = b.IdListing
+		LEFT JOIN [ext].[vw_SearchRegionsCountrycodes] c WITH (NOLOCK) ON Left(b.AddrCountry, CHARINDEX(':', b.AddrCountry) - 1) = c.Country
 		WHERE a.IdWebsite = @IdWebsite
 			AND a.Idlisting_Web = @IdListing
 	ELSE
@@ -126,9 +126,9 @@ BEGIN
 			,@Zip = b.AddrZip
 			,@Country = c.ISO3
 			,@MaxPrice = b.Price
-		FROM [$IBEndecaServer$].[$IBEndecaDBName$].dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK)
-		LEFT JOIN [$IBEndecaServer$].[$IBEndecaDBName$].dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
-		LEFT JOIN [$IBEndecaServer$].[$IBEndecaDBName$].dbo.SearchRegionsCountrycodes c WITH (NOLOCK) ON Left(b.AddrCountry, CHARINDEX(':', b.AddrCountry) - 1) = c.Country
+		FROM [ext].[vw_IndBrokers_Endeca_ListingsByIdWebsite] a WITH (NOLOCK)
+		LEFT JOIN [ext].[vw_IndBrokers_Endeca_Listings] b WITH (NOLOCK) ON a.IdListing = b.IdListing
+		LEFT JOIN [ext].[vw_SearchRegionsCountrycodes] c WITH (NOLOCK) ON Left(b.AddrCountry, CHARINDEX(':', b.AddrCountry) - 1) = c.Country
 		WHERE a.IdWebsite = @IdWebsite
 			AND a.Idlisting_Web = @IdListing
 
@@ -201,8 +201,6 @@ BEGIN
 	ORDER BY [Preference_Rank]
 		,MatchType DESC
 END
-GO
-
 GRANT EXEC
 	ON [dbo].usp_CRM_GetMatchingResidentialBuyersResultsByIdListing
 	TO [crm]

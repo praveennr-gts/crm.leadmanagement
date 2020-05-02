@@ -8,7 +8,6 @@ IF OBJECT_ID('ext.vw_DP_Endeca_ListingsByIdWebsite_SIR') IS NOT NULL
 	DROP VIEW [ext].[vw_DP_Endeca_ListingsByIdWebsite_SIR]
 GO
 
-
 CREATE VIEW [ext].[vw_DP_Endeca_ListingsByIdWebsite_SIR]
 AS
 	SELECT  b.Address as Address,
@@ -18,7 +17,9 @@ AS
 			b.AddrZip as AddrZip,
 			a.IdListing_web as   IdListing_web,
 			a.IdWebsite as IdWebsite
-		FROM [$SIREndecaServer$].[$SIREndecaDBName$].dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK) 
-		INNER JOIN [$SIREndecaServer$].[$SIREndecaDBName$].dbo.Endeca_Listings b WITH (NOLOCK)  
+		FROM [ext].[vw_SIR_Endeca_ListingsByIdWebsite] a WITH (NOLOCK) 
+		INNER JOIN [ext].[vw_SIR_Endeca_Listings] b WITH (NOLOCK)  
 		ON a.IdListing = b.IdListing
 GO
+
+

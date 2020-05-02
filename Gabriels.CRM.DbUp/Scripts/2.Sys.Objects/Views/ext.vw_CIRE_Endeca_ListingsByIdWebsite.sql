@@ -10,11 +10,13 @@ GO
 
 CREATE VIEW [ext].[vw_CIRE_Endeca_ListingsByIdWebsite]
 AS
-
-	SELECT
+	SELECT		
 		IdListing_Web,
 		IdListing,
-		IdWebSite
-	FROM [$CIREEndecaServer$].[$CIREEndecaDBName$].dbo.Endeca_ListingsByIdWebsite
+		IdWebsite
+	FROM [CRM_AffinityData].[facade].[vw_CIRE_Endeca_ListingsByIdWebsite];
+
 
 GO
+
+
