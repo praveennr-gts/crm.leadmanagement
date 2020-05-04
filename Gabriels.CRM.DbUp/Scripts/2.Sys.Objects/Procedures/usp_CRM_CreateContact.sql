@@ -419,14 +419,10 @@ BEGIN
 						,Isnull(@LastName, '')
 						,@ExtraInfo
 						,-- ExtraInfo - varchar(max) 
-						CASE 
-							WHEN (
+						CASE WHEN (
 									@IdAccountGroup = 10
 									AND @IdAccount = 601
-									)
-								THEN dbo.udf_CRM_GetUTCAdjustedDateTime(@IdAccountGroup, @IdAccount, Getdate(), NULL)
-							ELSE Getdate()
-							END
+									) THEN dbo.udf_CRM_GetUTCAdjustedDateTime(@IdAccountGroup, @IdAccount, Getdate(), NULL) ELSE Getdate() END
 						,-- DateCreated - datetime 
 						1
 						,-- Active - char(1) 
@@ -905,11 +901,7 @@ BEGIN
 							)
 						OR @ConvertToLead = 1
 					BEGIN
-						SET @LeadFlag = CASE 
-								WHEN Isnull(@IdAgent, '') = ''
-									THEN @LeadFlag
-								ELSE NULL
-								END
+						SET @LeadFlag = CASE WHEN Isnull(@IdAgent, '') = '' THEN @LeadFlag ELSE NULL END
 
 						INSERT INTO dbo.lead (
 							idwebsite
@@ -1179,13 +1171,7 @@ BEGIN
 							AND dbo.Udf_isuserauthorized(idappuser, 'view-calendar') = 1
 							AND active = 'Y'
 
-					SET @EventName = CASE 
-							WHEN @IdPurchaseType = 1
-								THEN ISNULL(@FirstName, '') + ' ' + ISNULL(@LastName, '') + ' Home Purchase Date for "Home" purchase type'
-							WHEN @IdPurchaseType = 2
-								THEN ISNULL(@FirstName, '') + ' ' + ISNULL(@LastName, '') + ' Lease/Rent Date for "Lease/Rent" purchase type'
-							ELSE ISNULL(@FirstName, '') + ' ' + ISNULL(@LastName, '') + 'Purchase Date'
-							END
+					SET @EventName = CASE WHEN @IdPurchaseType = 1 THEN ISNULL(@FirstName, '') + ' ' + ISNULL(@LastName, '') + ' Home Purchase Date for "Home" purchase type' WHEN @IdPurchaseType = 2 THEN ISNULL(@FirstName, '') + ' ' + ISNULL(@LastName, '') + ' Lease/Rent Date for "Lease/Rent" purchase type' ELSE ISNULL(@FirstName, '') + ' ' + ISNULL(@LastName, '') + 'Purchase Date' END
 
 					EXEC Usp_crm_createcalendarevent @IdAccountGroup = @IdAccountGroup
 						,@IdAccount = @IdAccount
@@ -1225,20 +1211,8 @@ BEGIN
 		--------------------------------------------------- 
 		IF @ShowResult = 'Y'
 		BEGIN
-			SELECT (
-					CASE 
-						WHEN @IsDuplicate = 1
-							THEN - 1
-						ELSE ISNULL(@IdContact, - 1)
-						END
-					) AS IdContact
-				,(
-					CASE 
-						WHEN @IsDuplicate = 1
-							THEN - 1
-						ELSE ISNULL(@IdLead, - 1)
-						END
-					) AS IdLead
+			SELECT (CASE WHEN @IsDuplicate = 1 THEN - 1 ELSE ISNULL(@IdContact, - 1) END) AS IdContact
+				,(CASE WHEN @IsDuplicate = 1 THEN - 1 ELSE ISNULL(@IdLead, - 1) END) AS IdLead
 				,@Message AS [Message]
 				,@IsDuplicate AS IsDuplicate
 		END
