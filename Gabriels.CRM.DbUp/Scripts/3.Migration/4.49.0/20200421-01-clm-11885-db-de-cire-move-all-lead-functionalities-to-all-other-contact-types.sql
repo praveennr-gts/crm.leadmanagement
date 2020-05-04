@@ -35,33 +35,38 @@ BEGIN
 END
 GO
 
-DECLARE @IdWebsite TABLE (IdWebsite INT)
-
 DECLARE @IdContactType INT
 
 Select @IdContactType = IdContactType
 FROM Contact_ContactTypes
 		WHERE Name='Undefined'
 
-INSERT INTO @IdWebsite
-SELECT DISTINCT IdWebsite
-FROM Configuration_Website_ContactTypes
-
+IF NOT EXISTS(Select 1 FROM Configuration_Website_ContactTypes Where IdWebsite=526 AND IdContactType=@IdContactType)
 INSERT INTO Configuration_Website_ContactTypes (
 	IdWebsite
 	,IdContactType
 	,Name
 	,Enabled
 	)
-SELECT a.IdWebsite
+
+SELECT 526
 	,@IdContactType
 	,'Undefined'
 	,1
-FROM @IdWebsite a
-LEFT JOIN Configuration_Website_ContactTypes b ON a.IdWebsite = b.IdWebsite
-	AND b.IdContactType = @IdContactType
-WHERE b.IdWebsite IS NULL
+	
+	IF NOT EXISTS(Select 1 FROM Configuration_Website_ContactTypes Where IdWebsite=170 AND IdContactType=@IdContactType)
+INSERT INTO Configuration_Website_ContactTypes (
+	IdWebsite
+	,IdContactType
+	,Name
+	,Enabled
+	)
 
+SELECT 170
+	,@IdContactType
+	,'Undefined'
+	,1
+	
 GO
 
 UPDATE Configuration_Feature
