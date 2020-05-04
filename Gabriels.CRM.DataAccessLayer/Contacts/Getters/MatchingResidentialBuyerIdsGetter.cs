@@ -57,5 +57,18 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 			});
 		}
 
+		public async Task<IEnumerable<int>> GetListingMatchingResidentialBuyersIdsFromOtherAgents(string accountHierarchy, string idAgent, string country, string state, string city, string zip)
+		{
+			return await QueryAsync<int>("usp_CRM_GetListingMatchingResidentialBuyersIdsFromOtherAgents", new
+			{
+				AccountHierarchy = accountHierarchy,
+				IdAgent = idAgent,
+				Country = country,
+				State = state,
+				City = city,
+				Zip = zip
+			});
+		}
+
 	}
 }
