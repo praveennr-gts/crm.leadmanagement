@@ -8,7 +8,6 @@ IF OBJECT_ID('ext.vw_TTR_Endeca_ListingsByIdWebsite') IS NOT NULL
 	DROP VIEW [ext].[vw_TTR_Endeca_ListingsByIdWebsite]
 GO
 
-
 CREATE VIEW [ext].[vw_TTR_Endeca_ListingsByIdWebsite]
 AS
 
@@ -16,6 +15,8 @@ AS
 		IdListing_Web,
 		IdListing,
 		IdWebSite
-	FROM [$TTREndecaServer$].[$TTREndecaDBName$].dbo.Endeca_ListingsByIdWebsite
+	FROM [ext].[vw_SIRAffG1_Endeca_ListingsByIdWebsite]
 
 GO
+
+
