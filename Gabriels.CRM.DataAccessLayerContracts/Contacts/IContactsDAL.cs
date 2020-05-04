@@ -176,5 +176,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 			bool isCustomer, bool isCompanyLead, string idTeam);
 			
 		Task<IEnumerable<int>> GetContactsByIdCampaign(int idCampaign, int idAppUserContext);
+
+		Task<IEnumerable<ContactPhoneInfo>> GetContactPhonesByIdContactAsync(int idContact);
 	}
 }

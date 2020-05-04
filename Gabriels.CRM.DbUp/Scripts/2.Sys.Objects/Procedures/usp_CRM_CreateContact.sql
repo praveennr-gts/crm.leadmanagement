@@ -137,6 +137,18 @@ BEGIN
 			,@NewIdCompany INT
 			,@AccountHierarchy VARCHAR(255)
 			,@SecondaryOwnerExists BIT = 0
+			,@FeatureConfiguration VARCHAR(MAX)
+
+		SELECT @FeatureConfiguration = ISNULL(Configuration, '')
+		FROM dbo.Configuration_Feature WITH (NOLOCK)
+		WHERE IdAccountGroup = @IdAccountGroup
+			AND (
+				IdAccount = @IdAccount
+				OR IdAccount = 0
+				)
+
+		IF [dbo].[udf_CRM_GetConfigurationInfoKeyValue](@FeatureConfiguration, 'enableLeadFunctionality') = 'False'
+			SET @ConvertToLead = 1
 
 		IF @IdContactStatus IS NULL
 		BEGIN
@@ -407,14 +419,10 @@ BEGIN
 						,Isnull(@LastName, '')
 						,@ExtraInfo
 						,-- ExtraInfo - varchar(max) 
-						CASE 
-							WHEN (
+						CASE WHEN (
 									@IdAccountGroup = 10
 									AND @IdAccount = 601
-									)
-								THEN dbo.udf_CRM_GetUTCAdjustedDateTime(@IdAccountGroup, @IdAccount, Getdate(), NULL)
-							ELSE Getdate()
-							END
+									) THEN dbo.udf_CRM_GetUTCAdjustedDateTime(@IdAccountGroup, @IdAccount, Getdate(), NULL) ELSE Getdate() END
 						,-- DateCreated - datetime 
 						1
 						,-- Active - char(1) 
@@ -891,12 +899,9 @@ BEGIN
 									)
 								AND ISNULL(LeadType, '') <> ''
 							)
+						OR @ConvertToLead = 1
 					BEGIN
-						SET @LeadFlag = CASE 
-								WHEN Isnull(@IdAgent, '') = ''
-									THEN @LeadFlag
-								ELSE NULL
-								END
+						SET @LeadFlag = CASE WHEN Isnull(@IdAgent, '') = '' THEN @LeadFlag ELSE NULL END
 
 						INSERT INTO dbo.lead (
 							idwebsite
@@ -1166,13 +1171,7 @@ BEGIN
 							AND dbo.Udf_isuserauthorized(idappuser, 'view-calendar') = 1
 							AND active = 'Y'
 
-					SET @EventName = CASE 
-							WHEN @IdPurchaseType = 1
-								THEN ISNULL(@FirstName, '') + ' ' + ISNULL(@LastName, '') + ' Home Purchase Date for "Home" purchase type'
-							WHEN @IdPurchaseType = 2
-								THEN ISNULL(@FirstName, '') + ' ' + ISNULL(@LastName, '') + ' Lease/Rent Date for "Lease/Rent" purchase type'
-							ELSE ISNULL(@FirstName, '') + ' ' + ISNULL(@LastName, '') + 'Purchase Date'
-							END
+					SET @EventName = CASE WHEN @IdPurchaseType = 1 THEN ISNULL(@FirstName, '') + ' ' + ISNULL(@LastName, '') + ' Home Purchase Date for "Home" purchase type' WHEN @IdPurchaseType = 2 THEN ISNULL(@FirstName, '') + ' ' + ISNULL(@LastName, '') + ' Lease/Rent Date for "Lease/Rent" purchase type' ELSE ISNULL(@FirstName, '') + ' ' + ISNULL(@LastName, '') + 'Purchase Date' END
 
 					EXEC Usp_crm_createcalendarevent @IdAccountGroup = @IdAccountGroup
 						,@IdAccount = @IdAccount
@@ -1212,20 +1211,8 @@ BEGIN
 		--------------------------------------------------- 
 		IF @ShowResult = 'Y'
 		BEGIN
-			SELECT (
-					CASE 
-						WHEN @IsDuplicate = 1
-							THEN - 1
-						ELSE ISNULL(@IdContact, - 1)
-						END
-					) AS IdContact
-				,(
-					CASE 
-						WHEN @IsDuplicate = 1
-							THEN - 1
-						ELSE ISNULL(@IdLead, - 1)
-						END
-					) AS IdLead
+			SELECT (CASE WHEN @IsDuplicate = 1 THEN - 1 ELSE ISNULL(@IdContact, - 1) END) AS IdContact
+				,(CASE WHEN @IsDuplicate = 1 THEN - 1 ELSE ISNULL(@IdLead, - 1) END) AS IdLead
 				,@Message AS [Message]
 				,@IsDuplicate AS IsDuplicate
 		END

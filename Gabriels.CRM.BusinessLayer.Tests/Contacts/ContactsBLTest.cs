@@ -1,23 +1,26 @@
-﻿using Gabriels.CRM.BusinessLayer.Configuration;
+﻿using Gabriels.CRM.BusinessLayer.Account;
+using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.BusinessLayer.Contacts;
 using Gabriels.CRM.BusinessLayer.Contacts.Getters;
+using Gabriels.CRM.BusinessLayer.Contacts.Processors;
 using Gabriels.CRM.BusinessLayer.Contacts.Searchers;
+using Gabriels.CRM.BusinessLayer.Contacts.SyncApi;
 using Gabriels.CRM.BusinessLayer.DXServiceProxy;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.ListingSearch;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
+using Gabriels.CRM.Common.Enums;
 using Gabriels.CRM.DataAccessLayer.Entities.Account;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 using Gabriels.CRM.DataAccessLayer.Entities.RecordES.Listing;
-using Gabriels.CRM.Common.Enums;
-using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.DataAccessLayerContracts.Account;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts;
@@ -125,6 +128,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var authorizationManager = new Mock<IAuthorizationManager>();
 			var contactSyncApi = new Mock<IContactSyncApi>();
 			var accountBL = new Mock<IAccountBL>();
+			var contactPhoneProcessor = new Mock<IContactPhoneProcessor>();
 
 			contactsDAL.Setup(dal => dal.CreateContactAsync(It.IsAny<ContactInfo>(), It.IsAny<int>(), It.IsAny<int>(),
 					It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>()))
@@ -137,7 +141,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object,
 				configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object, dxServiceProxyBL.Object,
 				elasticSearchConfigurationProvider.Object, contactESInfoByContactInfoGetter.Object,
-				contactValidatorBL.Object, authorizationManager.Object, contactSyncApi.Object, accountBL.Object);
+				contactValidatorBL.Object, authorizationManager.Object, contactSyncApi.Object, accountBL.Object,
+				contactPhoneProcessor.Object);
 
 			//Act
 			var result = await contactsBL.CreateContactAsync(new Contact(), It.IsAny<bool>());
@@ -163,6 +168,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var authorizationManager = new Mock<IAuthorizationManager>();
 			var contactSyncApi = new Mock<IContactSyncApi>();
 			var accountBL = new Mock<IAccountBL>();
+			var contactPhoneProcessor = new Mock<IContactPhoneProcessor>();
 
 			contactsDAL.Setup(dal => dal.UpdateContactAsync(It.IsAny<ContactInfo>(), It.IsAny<int>(), It.IsAny<int>()))
 				.Returns(Task.FromResult(new ContactResultInfo()));
@@ -179,7 +185,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object,
 				configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object, dxServiceProxyBL.Object,
 				elasticSearchConfigurationProvider.Object, contactESInfoByContactInfoGetter.Object,
-				contactValidatorBL.Object, authorizationManager.Object, contactSyncApi.Object, accountBL.Object);
+				contactValidatorBL.Object, authorizationManager.Object, contactSyncApi.Object, accountBL.Object, contactPhoneProcessor.Object);
 
 			//Act
 			var result = await contactsBL.UpdateContactAsync(new Contact(), It.IsAny<bool>());

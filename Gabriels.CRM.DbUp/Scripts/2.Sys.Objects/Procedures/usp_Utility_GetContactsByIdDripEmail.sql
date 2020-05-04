@@ -112,7 +112,7 @@ BEGIN
 	IF @AgentAddressHTML = ''
 	BEGIN
 		SELECT @AgentAddressHTML = REPLACE(REPLACE(REPLACE(ISNULL(BrokerAddress1 + ',<br/>', '') + ISNULL(' ' + BrokerAddress2 + '<br/>', '') + dbo.udf_InitCap(ISNULL(BrokerAddressCity + ', ', '')) + COALESCE(Us.Abbreviation + ' ', ISNULL(c.BrokerAddressState + ' ', '')) + ISNULL(BrokerAddressZip, ''), ', ,', ','), ',.', '.'), ' <br/>', '')
-		FROM [172.20.20.20].REALESTATE_ADMIN.dbo.Brokers_ManuallyEntered c WITH (NOLOCK)
+		FROM [ext].[vw_Brokers_ManuallyEntered] c WITH (NOLOCK)
 		LEFT JOIN US_Abbreviations Us WITH (NOLOCK) ON c.BrokerAddressState = Us.[state]
 		WHERE IdAccountGroup = @IdAccountGroup
 			AND IdAccount = CASE 

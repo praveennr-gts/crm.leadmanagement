@@ -974,5 +974,10 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 		{
 			return await QueryAsync<int>("usp_CRM_GetContactIdsByIdCampaign", new { IdCampaign = idCampaign, IdAppUserContext = idAppUserContext });
 		}
+
+		public async Task<IEnumerable<ContactPhoneInfo>> GetContactPhonesByIdContactAsync(int idContact)
+		{
+			return await QueryAsync<ContactPhoneInfo>("usp_GetContactPhonesByIdContact", new {IdContact = idContact});
+		}
 	}
 }

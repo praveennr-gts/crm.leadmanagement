@@ -97,7 +97,11 @@ BEGIN
 			,cp.Bedrooms
 			,cp.ResidentialBudget AS 'Budget'
 			,ls.NAME AS 'Status'
-			,lt.NAME AS 'Source'
+			,CASE 
+				WHEN lt.NAME = 'web'
+					THEN 'elliman.com'
+				ELSE lt.NAME
+				END AS 'Source'
 			,caa.AgentNameFirst + ' ' + caa.AgentNameLast AS 'Assigned Broker'
 			,ISNULL(CAL.AccountAddress1 + ', ' + CAL.AccountAddressCity, '') AS 'DE Office'
 			,'' AS 'DE Region'
@@ -207,7 +211,7 @@ BEGIN
 				ISNULL(@IdRegion, '') = ''
 				OR (
 					ISNULL(@IdRegion, '') <> ''
-					AND a.AccountHierarchy LIKE '%/%' + Convert(VARCHAR, @IdRegion) + '%/%'
+					AND a.AccountHierarchy LIKE '%/' + Convert(VARCHAR, @IdRegion) + '/%'
 					)
 				)
 			AND a.DateCreated >= @StartDate

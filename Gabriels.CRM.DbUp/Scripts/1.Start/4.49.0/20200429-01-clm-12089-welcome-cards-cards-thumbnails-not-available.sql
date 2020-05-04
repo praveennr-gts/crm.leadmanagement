@@ -1,0 +1,10 @@
+IF NOT EXISTS (
+		SELECT TOP 1 1
+		FROM INFORMATION_SCHEMA.COLUMNS
+		WHERE TABLE_NAME = 'Templates'
+			AND COLUMN_NAME = 'ShouldGeneratePreviewImage'
+		)
+BEGIN
+	ALTER TABLE Templates ADD ShouldGeneratePreviewImage BIT
+END
+GO
