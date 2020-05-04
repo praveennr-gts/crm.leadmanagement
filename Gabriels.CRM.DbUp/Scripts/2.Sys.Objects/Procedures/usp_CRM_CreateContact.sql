@@ -137,7 +137,6 @@ BEGIN
 			,@NewIdCompany INT
 			,@AccountHierarchy VARCHAR(255)
 			,@SecondaryOwnerExists BIT = 0
-<<<<<<< Gabriels.CRM.DbUp/Scripts/2.Sys.Objects/Procedures/usp_CRM_CreateContact.sql
 			,@FeatureConfiguration VARCHAR(MAX)
 
 		SELECT @FeatureConfiguration = ISNULL(Configuration, '')
@@ -150,8 +149,6 @@ BEGIN
 
 		IF [dbo].[udf_CRM_GetConfigurationInfoKeyValue](@FeatureConfiguration, 'enableLeadFunctionality') = 'False'
 			SET @ConvertToLead = 1
-=======
->>>>>>> Gabriels.CRM.DbUp/Scripts/2.Sys.Objects/Procedures/usp_CRM_CreateContact.sql
 
 		IF @IdContactStatus IS NULL
 		BEGIN
