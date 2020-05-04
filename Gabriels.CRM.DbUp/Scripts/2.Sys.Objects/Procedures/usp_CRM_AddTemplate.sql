@@ -15,7 +15,6 @@ CREATE PROCEDURE [dbo].[usp_CRM_AddTemplate] @IdAppUserContext INT
 	,@ForPrint BIT = 0
 	,@ForEmail BIT = 0
 	,@IdTemplateTags IntTVP READONLY
-	,@ShouldGeneratePreviewImage BIT = 0 
 AS
 BEGIN
 	DECLARE @IdAppUser INT
@@ -53,7 +52,7 @@ BEGIN
 		,@IdAppUser
 		,@ForPrint
 		,@ForEmail
-		,@ShouldGeneratePreviewImage
+		,1
 
 	SET @IdTemplate = SCOPE_IDENTITY()
 
