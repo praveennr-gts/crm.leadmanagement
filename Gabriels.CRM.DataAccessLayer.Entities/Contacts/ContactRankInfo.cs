@@ -11,6 +11,5 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Contacts
 		public int IdContact { get; set; }
 		public int Rank { get; set; }
 		public int MatchType { get; set; }
-
 	}
 }

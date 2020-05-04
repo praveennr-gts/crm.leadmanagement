@@ -131,23 +131,15 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 
 			var listing = listingESList.Item1.ToList().First();	
 
-			// first lets get the list of matching buyers ids and match type from db, leaving out rank 
 			var matchingBuyersIdsWithMatchType = await _matchingResidentialBuyerIdsGetter.GetListingOwnMatchingResidentialBuyersIdsAndMatchTypeAsync(user.CurrentContext.IdAppUserContext, listing.AddrCountry, listing.AddrStateAbbr, listing.AddrCity, listing.AddrZip, listing.Address);
-			
 			
 			if (!matchingBuyersIdsWithMatchType.ToList().Any())
 			{
 				return new List<Contact>();
 			}
-
-			#region "set seller info from listing data"
+			
 			var sellerESInfo = new SellerESInfo();
-
-			// start seller info address settings
-			// at this point are  irrelevant to the further ES contacts filtering 
-			// as we already narrow down the buyers match by listing address fields in GetListingMatchingResidentialBuyersIdsAsync
-			// added for future use...
-
+	
 			sellerESInfo.IdListing = idListing;
 
 			sellerESInfo.Address1 = listing.Address;
@@ -159,8 +151,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			sellerESInfo.Country = listing.AddrCountry;
 
 			sellerESInfo.Zip = listing.AddrZip;
-
-			// seller info address settings
 
 			DecimalIntervalESInfo priceInterval = new DecimalIntervalESInfo();
 
@@ -190,7 +180,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			{
 				sellerESInfo.Bathrooms = baths;
 			}
-			#endregion
 
 			var matchingBuyersIds = matchingBuyersIdsWithMatchType.Select(contactWithMatchType => contactWithMatchType.IdContact).ToList();
 			
@@ -201,13 +190,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 				return new List<Contact>();
 			}
 
-			// after filtering out further (beds, baths, price) in ES
-			// we will get rank for them
-
 			var ids = result.Select(contact => contact.IdContact).ToList();
 			var filteredMatchingBuyersIdsWithRankInfo = await _rankByContactIdsGetter.GetAsync(ids.ConvertAll(item => new DataAccessLayer.Entities.Common.IntValueInfo { Value = item }));
 
-			
 			filteredMatchingBuyersIdsWithRankInfo.ToList().ForEach(
 				contactRankInfo =>
 				contactRankInfo.MatchType = matchingBuyersIdsWithMatchType
@@ -223,7 +208,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 				.Select(buyer => buyer.IdContact)
 				.ToList();
 
-			// we need to make sure we have the same exact order as returned in matchingBuyersIdsOrdered
 			return result
 				.ToList()
 				.OrderBy(contact => matchingBuyersIdsOrdered.IndexOf(contact.IdContact));
