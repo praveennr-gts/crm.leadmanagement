@@ -95,6 +95,7 @@ BEGIN
 		,@RoutingType VARCHAR(100)
 		,@LeadRecordAssociation BIT = 0
 		,@EnableNewLeadContacttype BIT = 0
+		,@ClientIdWebsite INT
 
 	SET @DateCreated = ISNULL(@DateCreated, GETDATE())
 	SET @ProcessingTitle = @Title
@@ -277,7 +278,8 @@ BEGIN
 		END
 	END
 
-	SELECT @AccountHierarchy = AccountHierarchy
+	SELECT @AccountHierarchy = AccountHierarchy,
+	@ClientIdWebsite = ClientIdWebSite
 	FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @PrimaryAccount
@@ -780,11 +782,14 @@ BEGIN
 			FROM dbo.Lead a --WITH(NOLOCK)
 			INNER JOIN dbo.Contact ct --WITH(NOLOCK)
 				ON a.IdContact = ct.IdContact
+			INNER JOIN dbo.Cache_ParentAccounts cp
+				ON ct.IdAccountGroup=cp.IdAccountGroup AND ct.IdAccount=CP.IdAccount
 			LEFT JOIN ContactEmails cee ON ct.IdContact = cee.Idcontact
 				AND cee.[Primary] = 1
 			WHERE (
 					ct.IdAccount = @PrimaryAccount
 					OR @IdAccount = 0
+					OR cp.ClientIdWebSite=@ClientIdWebsite
 					) -- Add master login deduplication check
 				AND ct.IdAccountGroup = @IdAccountGroup
 				AND ISNULL(cee.Email, '') = ISNULL(@Email, '')
@@ -795,13 +800,13 @@ BEGIN
 							ELSE ISNULL(ct.Firstname, '') + ' ' + ISNULL(ct.LastName, '')
 							END
 						), '')
-				AND ISNULL(ct.IdAgent, '') = ISNULL((
+				AND ((ISNULL(ct.IdAgent, '') = ISNULL((
 						CASE 
 							WHEN @FlagAgentCheck = 1
 								THEN @ContactIdAgent
 							ELSE ct.IdAgent
 							END
-						), '')
+						), '')) OR (ISNULL(ct.IdAgent,'')<>'' AND ISNULL(a.LeadFlag,'')='Company Lead' AND ISNULL(@ContactIdAgent,'')=''))
 				AND ct.Active = 1
 				AND ct.IdContactStatus <> - 10
 			ORDER BY a.IdLead DESC
@@ -834,6 +839,8 @@ BEGIN
 					)
 			BEGIN
 				SELECT @IdLead AS Result
+
+				COMMIT TRANSACTION
 
 				RETURN
 			END
@@ -1285,7 +1292,6 @@ BEGIN
 						,@ListingPrice = @ListingPrice ----New Parameter for the SP to get the title of the new lead and identify the routing
 				END
 			END
-			END
 			ELSE
 			BEGIN
 				EXEC usp_CRM_AppendLeadActivity @IdLead = @IdLead
@@ -1524,8 +1530,6 @@ BEGIN
 				,@IdLogMPSEmail
 				)
 		END
-
-			END
 
 		UPDATE Lead
 		SET DateLastActive = Getdate()
@@ -1881,7 +1885,9 @@ BEGIN
 		--				@IdCacheTypeList = @IdCacheTypeList,
 		--				@SignatureList = @SignatureList
 		--	END 
+
 		COMMIT TRANSACTION
+
 	END
 
 	-------------------------------------------------------------------------------------------------------------------------
@@ -1962,6 +1968,9 @@ BEGIN
 		--			@DateCreated = @DateCreated
 		--	END
 END
+
+GO
+
 GRANT EXEC
 	ON [dbo].usp_CRM_SaveLead
 	TO [crm]
