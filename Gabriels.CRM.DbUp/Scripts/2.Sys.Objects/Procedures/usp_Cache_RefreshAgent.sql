@@ -944,7 +944,7 @@ BEGIN
 		FROM InternalProcessing_Cache_Agent a WITH (NOLOCK)
 		LEFT JOIN [dbo].[Cache_Accounts_LocationInfo] b WITH (NOLOCK) ON b.IdAccount = a.IdAccount
 			AND b.IdAccountGroup = a.IdAccountGroup
-		LEFT JOIN [172.20.20.20].REALESTATE_ADMIN.dbo.Brokers_ManuallyEntered bm WITH (NOLOCK) ON a.IdAccount = bm.IdAccount
+		LEFT JOIN [ext].[vw_Brokers_ManuallyEntered] bm WITH (NOLOCK) ON a.IdAccount = bm.IdAccount
 			AND a.IdAccountGroup = bm.IdAccountGroup
 		LEFT JOIN dbo.vw_Admin_Accounts_ContactInfo c WITH (NOLOCK) ON a.IdAccount = c.IdAccount
 			AND a.IdAccountGroup = c.IdAccountGroup
@@ -1139,7 +1139,7 @@ BEGIN
 			AND A.IdAccount IN (
 				SELECT IdAccount
 				FROM Cache_ParentAccounts
-				WHERE IdWebsite = 170
+				WHERE ClientIdWebSite = 170
 				)
 			AND A.Active = 'Y'
 			AND AF.Features NOT LIKE '%enablePaperlessPipeline%'
@@ -1156,7 +1156,7 @@ BEGIN
 			AND A.IdAccount IN (
 				SELECT IdAccount
 				FROM Cache_ParentAccounts
-				WHERE IdWebsite = 170
+				WHERE ClientIdWebSite = 170
 				)
 			AND A.Active = 'Y'
 			AND AF.IdAppUser IS NULL

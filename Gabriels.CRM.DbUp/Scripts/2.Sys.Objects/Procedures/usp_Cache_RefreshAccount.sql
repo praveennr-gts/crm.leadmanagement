@@ -311,7 +311,7 @@ BEGIN TRY
 		,IncludeInBrokerDirectory
 		,BrokerTitle
 		,BrokerVideo
-	FROM [172.20.20.20].REALESTATE_ADMIN.dbo.Brokers_ManuallyEntered WITH (NOLOCK)
+	FROM [ext].[vw_Brokers_ManuallyEntered] WITH (NOLOCK)
 
 	TRUNCATE TABLE [dbo].[Brokers_ManuallyEntered]
 
@@ -957,7 +957,7 @@ END CATCH
 
 		INSERT INTO Admin_Internal_AccountWebsiteLink
 		SELECT *
-		FROM [$DEEndecaServer$].[$DEEndecaDBName$].dbo.Admin_Internal_AccountWebsiteLink
+		FROM [ext].[vw_Admin_Internal_AccountWebsiteLink]
 
 		
 		UPDATE a
