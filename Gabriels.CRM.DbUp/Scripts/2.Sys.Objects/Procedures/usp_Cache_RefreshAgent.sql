@@ -1181,6 +1181,14 @@ BEGIN
 			,RTRIM(ISNULL(AgentNameFirst, '') + ' ' + ISNULL(AgentNameLast, ''))
 		FROM Cache_Agent WITH (NOLOCK)
 		WHERE CodeAgentType = 7
+		
+		UPDATE T
+		SET T.IdAccount = TM.IdAccount
+		FROM Team T
+		INNER JOIN @Teams TM ON T.IdTeam = TM.IdTeam
+			AND T.IdAccountGroup = TM.IdAccountGroup
+		WHERE T.Active = 'Y'
+			AND T.IdAccount <> TM.IdAccount
 
 		UPDATE T
 		SET T.Active = 'N'
