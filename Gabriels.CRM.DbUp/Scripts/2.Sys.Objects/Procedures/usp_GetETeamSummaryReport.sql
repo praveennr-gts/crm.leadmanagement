@@ -24,6 +24,7 @@ CREATE PROCEDURE [dbo].[usp_GetETeamSummaryReport] @IdAccountGroup INT
 	,@EndDate DATETIME = NULL
 	,@IdAppUserCityRealtyMember INT = NULL
 	,@IdDealStatus INT = NULL
+	,@IdRegion INT = NULL
 AS
 BEGIN
 	IF (
@@ -109,7 +110,7 @@ BEGIN
 		AND RowNo = 1
 	LEFT JOIN ContactSecondaryOwners cso WITH (NOLOCK) ON a.IdContact = cso.IdContact
 	WHERE a.IdAccountGroup = ISNULL(@IdAccountGroup1, @IdAccountGroup)
-		AND a.IdAccount = ISNULL(@IdAccount1, @IdAccount)
+		AND a.IdAccount = ISNULL(@IdAccount1, a.IdAccount)
 		AND a.Active = 1
 		AND (
 			a.IdAgent IN (
@@ -131,7 +132,6 @@ BEGIN
 				FROM @IdLeadType
 				)
 			)
-		AND ISNULL(a.IdAppUserConsultant, '') = ISNULL(@IdAppUserETeamMember, ISNULL(a.IdAppUserConsultant, ''))
 		AND (
 			cte.IdContactType IN (
 				SELECT Value
@@ -185,10 +185,24 @@ BEGIN
 				)
 			)
 		AND (
+			ISNULL(@IdAppUserETeamMember, '') = ''
+			OR (
+				ISNULL(@IdAppUserETeamMember, '') <> ''
+				AND cso.IdAppUser = @IdAppUserETeamMember
+				)
+			)
+		AND (
 			ISNULL(@IdDealStatus, '') = ''
 			OR (
 				ISNULL(@IdDealStatus, '') <> ''
 				AND de.IdDealStatus = @IdDealStatus
+				)
+			)
+		AND (
+			ISNULL(@IdRegion, '') = ''
+				OR (
+				ISNULL(@IdRegion, '') <> ''
+				AND a.AccountHierarchy  LIKE '%/'+Convert(varchar,@IdRegion)+'/%'
 				)
 			)
 		AND a.DateCreated >= @StartDate
@@ -241,19 +255,22 @@ BEGIN
 	WHERE ContactType IN ('Seller')
 
 	SELECT @TotalDeals = Count(IdDeal)
-	FROM Deal
+	FROM Deal a
+	INNER JOIN Lead b ON a.idlead = b.idlead
+		AND b.LeadFlag = 'Company Lead'
 	WHERE IdAccountGroup = ISNULL(@IdAccountGroup1, @IdAccountGroup)
-		AND IdAccount = ISNULL(@IdAccount1, @IdAccount)
+		AND IdAccount = ISNULL(@IdAccount1, IdAccount)
 		AND DateCreated >= @StartDate
 		AND DateCreated <= @EndDate
 
 	SELECT @TotalBuyerDeals = Count(DISTINCT a.IdContact)
 	FROM lead a
 	INNER JOIN Deal b ON a.idlead = b.idlead
+		AND a.LeadFlag = 'Company Lead'
 	INNER JOIN ContactTypes c ON a.idcontact = c.IdContact
 	INNER JOIN Contact_ContactTypes d ON c.IdContactType = d.IdContactType
 	WHERE b.IdAccountGroup = ISNULL(@IdAccountGroup1, @IdAccountGroup)
-		AND b.IdAccount = 537
+		AND b.IdAccount = ISNULL(@IdAccount1, b.IdAccount)
 		AND d.NAME IN (
 			'Residential Buyer'
 			,'Commercial Buyer'
@@ -265,9 +282,11 @@ BEGIN
 	SELECT @TotalSales = Sum(ContractPrice)
 		,@AverageSales = Sum(ContractPrice) / count(IdDeal)
 		,@DEAgentCommissionbase = sum(CommissionBuy + CommissionList)
-	FROM Deal
+	FROM Deal a
+	INNER JOIN Lead b ON a.idlead = b.idlead
+		AND b.LeadFlag = 'Company Lead'
 	WHERE IdAccountGroup = ISNULL(@IdAccountGroup1, @IdAccountGroup)
-		AND IdAccount = ISNULL(@IdAccount1, @IdAccount)
+		AND IdAccount = ISNULL(@IdAccount1, IdAccount)
 		AND IdDealStatus = 20
 		AND DateCreated >= @StartDate
 		AND DateCreated <= @EndDate
@@ -278,17 +297,17 @@ BEGIN
 		SET @ConversionRate = 0
 
 	SELECT @TotalReferrals AS 'Total # of Referrals'
-		,@ReferralValue AS 'Referral Value'
+		,ISNULL(@ReferralValue, 0) AS 'Referral Value'
 		,@AverageReferralPrice AS 'Average Referral Price'
 		,@NumberofBuyer AS 'Number of Buyer'
 		,@NumberofRenter AS 'Number of Renter'
 		,@NumberofSeller AS 'Number of Seller'
 		,@TotalDeals AS 'Total Deals'
 		,@TotalBuyerDeals AS 'Total Buyer Deals'
-		,@TotalSales AS 'Total Sales'
-		,@AverageSales AS 'Average $'
+		,ISNULL(@TotalSales, 0) AS 'Total Sales'
+		,ISNULL(@AverageSales, 0) AS 'Average $'
 		,@ConversionRate AS 'Conversion Rate'
-		,@DEAgentCommissionbase AS 'DE Agent Commission'
+		,ISNULL(@DEAgentCommissionbase, 0) AS 'DE Agent Commission'
 END
 GO
 

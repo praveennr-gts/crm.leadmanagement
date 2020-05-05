@@ -115,6 +115,10 @@ namespace LeadManagement
 						{
 							redirectUrl = "contactmanager/vendors";
 						}
+						else if (redirectUrl.Equals("contactmanager-myelliman", StringComparison.CurrentCultureIgnoreCase))
+						{
+							redirectUrl = "contactmanager/myelliman";
+						}
 
 						else if (redirectUrl.Equals("ProjectManager-AQ", StringComparison.CurrentCultureIgnoreCase))
 						{

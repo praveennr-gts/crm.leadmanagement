@@ -8,8 +8,7 @@ IF OBJECT_ID('usp_Report_GetListingInquiryImpressions') IS NOT NULL
 	DROP PROCEDURE usp_Report_GetListingInquiryImpressions
 GO
 
-CREATE PROCEDURE [dbo].[usp_Report_GetListingInquiryImpressions]
-	@IdAccountGroup INT
+CREATE PROCEDURE [dbo].[usp_Report_GetListingInquiryImpressions] @IdAccountGroup INT
 	,@IdAccount INT
 	,@IdListing VARCHAR(110)
 	,@ReportMode INT = 1
@@ -27,6 +26,13 @@ BEGIN
 		due to the way that impressions are stored on the admin reporting databases.
 	*/
 	DECLARE @IdWebsite INT
+
+	IF @ReportMode = 4
+		AND Convert(DATE, @StartDate) = Convert(DATE, GETDATE())
+		AND Convert(DATE, @EndDate) = Convert(DATE, GETDATE())
+	BEGIN
+		SET @StartDate = Convert(DATE, @StartDate - 1)
+	END
 
 	--------------------------------------------------------------------
 	-- Temp Tables
@@ -74,7 +80,7 @@ BEGIN
 			)
 		AND a.IdAccount = @IdAccount
 
-		INSERT INTO #ListingsByIdWebsite (
+	INSERT INTO #ListingsByIdWebsite (
 		IdWebsite
 		,WebsiteName
 		,WebsiteURL
@@ -119,7 +125,6 @@ BEGIN
 		,'Samaki' Websitename
 		,'' WebsiteURL
 		,'900006-l-' + @IdListing
-
 
 	-- allow listing impressino data for SIR Corp
 	--------------------------------------------------------------------
@@ -408,7 +413,7 @@ BEGIN
 		--WebsiteName			= b.WebsiteName,
 		WebsiteURL = b.WebsiteURL
 		,IdContact = d.IdContact
-		,NAME = d.FirstName+' '+d.LastName + CASE 
+		,NAME = d.FirstName + ' ' + d.LastName + CASE 
 			WHEN ISNULL(dbo.udf_CRM_GetExtraInfoKeyValue(d.ExtraInfo, 'otherreferralagents'), '') <> ''
 				THEN '<br/>' + dbo.udf_CRM_GetExtraInfoKeyValue(d.ExtraInfo, 'otherreferralagents')
 			ELSE ''
@@ -432,7 +437,6 @@ BEGIN
 	ORDER BY b.IdWebsite
 		,a.DateCreated
 END
-
 
 GO
 

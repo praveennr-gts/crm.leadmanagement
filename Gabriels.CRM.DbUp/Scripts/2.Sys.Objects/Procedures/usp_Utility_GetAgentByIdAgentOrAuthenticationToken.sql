@@ -86,6 +86,8 @@ BEGIN
 		,@ListingsQueryAccountFilterType INT
 		,@AgentOfficeAccountWebsiteUrl NVARCHAR(300)
 		,@PrivateListingsQueryAccountFilterType INT
+		,@CanViewTeamContacts BIT = 0
+		,@UserFeatureConfiguration VARCHAR(MAX)
 
 	------------------------------------------------------------------------------------------------  
 	-- Get User  
@@ -105,8 +107,10 @@ BEGIN
 		,@IdAppuser = a.IdAppUser
 		,@FirstName = a.FirstName
 		,@LastName = a.LastName
+		,@UserFeatureConfiguration = c.Features
 	FROM dbo.AppUser a WITH (NOLOCK)
 	LEFT JOIN dbo.AppUser_ProfileInfo b WITH (NOLOCK) ON a.IdAppUser = b.IdAppUser
+	LEFT JOIN dbo.AppUser_Features c WITH (NOLOCK) ON a.IdAppUser = c.IdAppUser
 	WHERE AuthenticationToken = @AuthenticationToken
 
 	---To get the Agent or Admin office name.   
@@ -143,7 +147,7 @@ BEGIN
 			,@AgentAddressState = ISNULL(BrokerAddressState, '')
 			,@AgentAddressZip = ISNULL(BrokerAddressZip, '')
 			,@AgentAddressCountry = ISNULL(BrokerAddressCountry, '')
-		FROM [172.20.20.20].REALESTATE_ADMIN.dbo.Brokers_ManuallyEntered c WITH (NOLOCK)
+		FROM Brokers_ManuallyEntered c WITH (NOLOCK)
 		LEFT JOIN US_Abbreviations Us WITH (NOLOCK) ON c.BrokerAddressState = Us.[state]
 		WHERE IdAccountGroup = @IdAccountGroup
 			AND IdAccount = @IdAccount
@@ -190,6 +194,13 @@ BEGIN
 	LEFT JOIN dbo.Configuration_Website_Settings cws WITH (NOLOCK) ON cws.IdWebsite = a.ClientIdWebSite
 	WHERE a.IdAccountGroup = @IdAccountGroup
 		AND a.IdAccount = @IdAccount
+
+	DECLARE @AppFeature NVARCHAR(4) = [dbo].[udf_CRM_GetConfigurationInfoKeyValue](@FeatureConfiguration, 'enableTeamLeadToViewTeamContacts')
+	DECLARE @UserFeature NVARCHAR(4) = [dbo].[udf_CRM_GetConfigurationInfoKeyValue](@UserFeatureConfiguration, 'enableTeamLeadToViewTeamContacts')
+
+	IF (@AppFeature = 'true' AND ISNULL(@UserFeature, 'true') <> 'false')
+	OR @UserFeature = 'true'
+	SET @CanViewTeamContacts=1
 
 	--------------------------------------------------------------------------------------------------  
 	---- Agent Address  
@@ -497,6 +508,7 @@ s have earned us a reputation as skilled property consultants with an effective 
 				,PrivateListingsQueryAccountFilterType = @PrivateListingsQueryAccountFilterType
 				,AgentOfficeAccountWebsiteUrl = d.LocalSiteURL
 				,TeamName = ISNULL(a.TeamName, '')
+				,CanViewTeamContacts = @CanViewTeamContacts
 			FROM dbo.Cache_Agent a WITH (NOLOCK)
 			LEFT JOIN AppUser b WITH (NOLOCK) ON a.IdAccount = b.IdAccount
 				AND a.IdAccountGroup = b.IdAccountGroup
@@ -607,9 +619,11 @@ s have earned us a reputation as skilled property consultants with an effective 
 				,PrivateListingsQueryAccountFilterType = @PrivateListingsQueryAccountFilterType
 				,AgentOfficeAccountWebsiteUrl = @AgentOfficeAccountWebsiteUrl
 				,TeamName = ''
+				,CanViewTeamContacts = @CanViewTeamContacts
 		END
 	END
 END
+
 GO
 
 GRANT EXEC

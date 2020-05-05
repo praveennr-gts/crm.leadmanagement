@@ -24,6 +24,7 @@ CREATE PROCEDURE [dbo].[usp_GetETeamReferralReport] @IdAccountGroup INT
 	,@EndDate DATETIME = NULL
 	,@IdAppUserCityRealtyMember INT = NULL
 	,@IdDealStatus INT = NULL
+	,@IdRegion INT = NULL
 AS
 BEGIN
 	SET NOCOUNT ON
@@ -82,7 +83,7 @@ BEGIN
 
 	WITH CTE
 	AS (
-		SELECT DISTINCT ISNULL(a.Firstname,'')+' '+ISNULL(a.LastName,'') AS 'Client Name'
+		SELECT DISTINCT ISNULL(a.Firstname, '') + ' ' + ISNULL(a.LastName, '') AS 'Contact Name'
 			,a.IdContact
 			,STUFF((
 					SELECT ',' + CTT.NAME
@@ -92,31 +93,40 @@ BEGIN
 					FOR XML PATH('')
 					), 1, 1, '') AS 'Client Type'
 			,'' AS 'Property purpose'
+			,PT.Name AS 'Property Type'
 			,cp.Bedrooms
 			,cp.ResidentialBudget AS 'Budget'
 			,ls.NAME AS 'Status'
-			,lt.NAME AS 'Source'
+			,CASE 
+				WHEN lt.NAME = 'web'
+					THEN 'elliman.com'
+				ELSE lt.NAME
+				END AS 'Source'
 			,caa.AgentNameFirst + ' ' + caa.AgentNameLast AS 'Assigned Broker'
-			,cpa.AccountName AS 'DE Office'
+			,ISNULL(CAL.AccountAddress1 + ', ' + CAL.AccountAddressCity, '') AS 'DE Office'
 			,'' AS 'DE Region'
-			,apu.FirstName + ' ' + apu.LastName AS 'E-team Representative'
+			,apu.FirstName + ' ' + apu.LastName AS 'Consultant'
 			,a.DateCreated AS 'Referral Date'
 		FROM Contact a WITH (NOLOCK)
 		LEFT JOIN dbo.ContactPreference cp WITH (NOLOCK) ON a.IdContact = cp.idcontact
-		INNER JOIN dbo.Lead l WITH (NOLOCK) ON a.IdContact = l.IdContact AND l.LeadFlag='Company Lead'
+		INNER JOIN dbo.Lead l WITH (NOLOCK) ON a.IdContact = l.IdContact
+			AND l.LeadFlag = 'Company Lead'
 		INNER JOIN dbo.Configuration_ContactStatus ls WITH (NOLOCK) ON a.IdContactStatus = ls.IdContactStatus
 			AND ls.IdWebsite = @IdWebsite_Status
 		INNER JOIN dbo.LeadType lt WITH (NOLOCK) ON l.IdLeadType = lt.IdLeadType
 		LEFT JOIN dbo.Cache_Agent caa WITH (NOLOCK) ON a.IdAgent = caa.IdAgent
 		LEFT JOIN dbo.Cache_ParentAccounts cpa WITH (NOLOCK) ON caa.IdAccountGroup = cpa.IdAccountGroup
 			AND caa.IdAccount = cpa.IdAccount
-		LEFT JOIN dbo.Appuser apu WITH (NOLOCK) ON a.IdAppUserConsultant = apu.IdAppUser
+		LEFT JOIN dbo.Cache_Accounts_LocationInfo CAL ON CPA.IdAccountGroup = CAL.IdAccountGroup
+			AND CPA.IdAccount = CAL.IdAccount
 		LEFT JOIN dbo.ContactTypes cte WITH (NOLOCK) ON a.IdContact = cte.IdContact
 		LEFT JOIN dbo.Deal de WITH (NOLOCK) ON l.IdLead = de.IdLead
 		LEFT JOIN dbo.ContactPropertyType cpt WITH (NOLOCK) ON a.IdContact = cpt.IdContact
+		LEFT JOIN dbo.Configuration_PropertyType PT WITH (NOLOCK) ON cpt.IdPropertyType = PT.IdPropertyType
 		LEFT JOIN ContactSecondaryOwners cso WITH (NOLOCK) ON a.IdContact = cso.IdContact
+		LEFT JOIN dbo.Appuser apu WITH (NOLOCK) ON cso.IdAppUser = apu.IdAppUser
 		WHERE a.IdAccountGroup = ISNULL(@IdAccountGroup1, @IdAccountGroup)
-			AND a.IdAccount = ISNULL(@IdAccount1, @IdAccount)
+			AND a.IdAccount = ISNULL(@IdAccount1, a.IdAccount)
 			AND a.Active = 1
 			AND (
 				a.IdAgent IN (
@@ -138,7 +148,13 @@ BEGIN
 					FROM @IdLeadType
 					)
 				)
-			AND ISNULL(a.IdAppUserConsultant, '') = ISNULL(@IdAppUserETeamMember, ISNULL(a.IdAppUserConsultant, ''))
+			AND (
+				ISNULL(@IdAppUserETeamMember, '') = ''
+				OR (
+					ISNULL(@IdAppUserETeamMember, '') <> ''
+					AND cso.IdAppUser = @IdAppUserETeamMember
+					)
+				)
 			AND (
 				cte.IdContactType IN (
 					SELECT Value
@@ -191,12 +207,20 @@ BEGIN
 					AND de.IdDealStatus = @IdDealStatus
 					)
 				)
+			AND (
+				ISNULL(@IdRegion, '') = ''
+				OR (
+					ISNULL(@IdRegion, '') <> ''
+					AND a.AccountHierarchy LIKE '%/' + Convert(VARCHAR, @IdRegion) + '/%'
+					)
+				)
 			AND a.DateCreated >= @StartDate
 			AND a.DateCreated <= @EndDate
 		)
-	SELECT [Client Name]
+	SELECT [Contact Name]
 		,[Client Type]
 		,[Property purpose]
+		,[Property Type]
 		,ca.Country
 		,Bedrooms
 		,Budget
@@ -205,7 +229,7 @@ BEGIN
 		,[Assigned Broker]
 		,[DE Office]
 		,[DE Region]
-		,[E-team Representative]
+		,[Consultant]
 		,[Referral Date]
 	FROM cte a
 	LEFT JOIN (
@@ -223,7 +247,6 @@ BEGIN
 			AND ca.Country = @Country
 			)
 END
-GO
 
 GRANT EXEC
 	ON [dbo].usp_GetETeamReferralReport

@@ -66,7 +66,7 @@ namespace LeadManagement.ajax
 		private const string GetAgentsRanked = "GetAgentsRanked";
 
 		public IContactsBL ContactsBL { get; set; }
-		public IContactSearcher ContactSearcher { get; set; }
+		public IContactsSearcher ContactSearcher { get; set; }
 		public ITemplatesBL TemplatesBL { get; set; }
 		public ITeamsBL TeamsBL { get; set; }
 

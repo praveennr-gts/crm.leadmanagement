@@ -72,7 +72,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 					? syncContact.Notes
 					: string.Join("<br />\r\n",
 						(await _contactsDAL.GetContactNotesAsync(syncContact.Id, user.IdAppUser)).Item1
-						?.Select(i => i.Note).ToList<string>() ?? new List<string>());
+						?.Select(i => i.Note).ToList() ?? new List<string>());
 				if (string.IsNullOrEmpty(contact.ExternalSyncInfo.ReSource))
 				{
 					createBulkContactsList.Add(syncContact);
@@ -90,7 +90,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			{
 				try
 				{
-					var responsesList = _contactSyncApi.CreateContactsWithList(createBulkContactsList);
+					var responsesList = await _contactSyncApi.CreateContactsWithListAsync(createBulkContactsList);
 
 					contactBulkSyncList.AddRange(responsesList.Where(
 							response => response.Successful == true && response.Id.HasValue &&
@@ -128,9 +128,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			{
 				try
 				{
-					var responsesList = _contactSyncApi.UpdateContactsWithList(
-						updateBulkContactsList.Select(contact => contact.SyncedContactId).ToList(),
-						updateBulkContactsList);
+					var responsesList =  await _contactSyncApi.UpdateContactsWithListAsync(updateBulkContactsList);
 
 					contactBulkSyncList.AddRange(responsesList.Where(
 							response => response.Successful == true && response.Id.HasValue &&

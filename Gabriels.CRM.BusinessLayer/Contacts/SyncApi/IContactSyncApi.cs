@@ -1,6 +1,6 @@
-﻿using Gabriels.CRM.BusinessLayer.Entities.Contacts;
+﻿using Gabriels.CRM.BusinessLayer.Entities.Contacts.SyncApi;
 using System.Collections.Generic;
-using Gabriels.CRM.BusinessLayer.Entities.Contacts.SyncApi;
+using System.Threading.Tasks;
 
 namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
 {
@@ -14,14 +14,14 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
 		/// </summary>
 		/// <param name="body">Contact object that needs to be added.</param>
 		/// <returns>ApiResponseSuccess</returns>
-		CustomerOperationResponse CreateContact(SyncContact body);
+		Task<CustomerOperationResponse> CreateContactAsync(SyncContact body);
 
 		/// <summary>
 		/// Creates list of contacts with given list. 
 		/// </summary>
 		/// <param name="body">List of contacts object</param>
 		/// <returns>ApiResponseForList</returns>
-		List<CustomerOperationResponse> CreateContactsWithList(List<SyncContact> body);
+		Task<List<CustomerOperationResponse>> CreateContactsWithListAsync(List<SyncContact> body);
 
 		/// <summary>
 		/// Delete contact Deletes an existing contact.
@@ -29,7 +29,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
 		/// <param name="syncedContactId">The Id of the contact that needs to be deleted.</param>
 		/// <param name="agentEmail">The agent's email that owns the contact.</param>
 		/// <returns>ApiResponseSuccess</returns>
-		void DeleteContact(int syncedContactId, string agentEmail);
+		Task DeleteContactAsync(int syncedContactId, string agentEmail);
 
 		/// <summary>
 		/// Update contact Update an existing contact.
@@ -37,14 +37,13 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
 		/// <param name="syncedContactId">The Id of the contact that needs to be updated.</param>
 		/// <param name="body">Updated contact object</param>
 		/// <returns>ApiResponseSuccess</returns>
-		CustomerOperationResponse UpdateContact(int syncedContactId, SyncContact body);
+		Task<CustomerOperationResponse> UpdateContactAsync(int syncedContactId, SyncContact body);
 
 		/// <summary>
 		/// Update contacts Updates a list of contacts with given list.
 		/// </summary>
-		/// <param name="syncedContactIds">The Id of the contact that needs to be updated.</param>
 		/// <param name="body">Updated list of contacts objects.</param>
 		/// <returns>ApiResponseForList</returns>
-		List<CustomerOperationResponse> UpdateContactsWithList(List<int> syncedContactIds, List<SyncContact> body);
+		Task<List<CustomerOperationResponse>> UpdateContactsWithListAsync(List<SyncContact> body);
 	}
 }

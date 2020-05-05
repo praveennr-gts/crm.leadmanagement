@@ -682,7 +682,7 @@ BEGIN
 						), 1, 1, '')
 		END
 
-		IF @RoutingType <> 'Manager'
+		IF @RoutingType NOT IN('Manager','Rental')
 		BEGIN
 			SET @Interval = 120
 
@@ -693,6 +693,25 @@ BEGIN
 				SET @Interval = 1440
 			SET @IdAgentTeamList = @Title
 		END
+
+		IF @RoutingType='Rental'
+		BEGIN		
+			SET @Interval = 15
+
+			SELECT @IdAgentTeamList = STUFF((
+						SELECT ',' + Convert(VARCHAR, a.IdAppUser)
+						FROM AppUser a
+						INNER JOIN AppUser_Contexts b ON a.IdAppUser = b.IdAppUser
+						INNER JOIN AppUser_Context_Roles c ON b.IdAppUserContext = c.IdAppUserContext
+						INNER JOIN Roles d ON c.IdRole = d.IdRole
+						WHERE d.RoleName = 'Clearing Center Manager'
+							AND a.Active = 'Y'
+						FOR XML PATH('')
+						), 1, 1, '')			
+		END
+		
+
+
 	END
 
 	-------------------------------------------------------------------------------------------------------------------------

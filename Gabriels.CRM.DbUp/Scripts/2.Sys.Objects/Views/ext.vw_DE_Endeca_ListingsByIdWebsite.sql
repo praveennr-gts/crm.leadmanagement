@@ -13,5 +13,8 @@ AS
 SELECT IdListing_Web
 	,IdListing
 	,IdWebSite
-FROM [$DEEndecaServer$].[$DEEndecaDBName$].dbo.Endeca_ListingsByIdWebsite
+FROM [ext].[vw_IndBrokersG2_Endeca_ListingsByIdWebsite]
+
 GO
+
+

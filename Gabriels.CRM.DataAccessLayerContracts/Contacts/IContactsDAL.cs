@@ -16,7 +16,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 			bool isAdminMode = false);
 
 		Task<ContactInfo> GetContactByIdLeadAsync(int idLead, int idAppUser = 0, bool isAdminMode = false);
-
+		
 		Task<int> UpdateContactExternalSyncId(int idContact, string externalSyncId, int syncProviderType);
 
 		Task<int> DeleteContactExternalSyncId(int idContact, int syncProviderType, string externalSyncId = null);
@@ -45,17 +45,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 			IEnumerable<int> idContacts,
 			int recordsFrom = 0,
 			int size = 10);
-
-		Task<Tuple<IEnumerable<ContactESInfo>, int>> SearchContactsByAgentAndDateAssignedAsync(
-			string accountHierarchy,
-			string idAgent,
-			DateTime startAssignedDate,
-			DateTime endAssignedDate,
-			int recordsFrom,
-			int? size,
-			string orderBy,
-			bool orderAscending,
-			string searchTerm);
 
 		Task<Tuple<IEnumerable<ContactESInfo>, int>> SearchFollowUpContactsAsync(
 			string accountHierarchy,
@@ -96,9 +85,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 			string firstName, string lastName,
 			string email, IEnumerable<ContactTypeInfo> contactTypes);
 
-		Task<IEnumerable<Dictionary<string, string>>> GetContactsViewedEneListingsByIdsAsync(int idWebsite,
-			IEnumerable<string> ids);
-
 		Task ConvertContactToLeadAsync(int idContact, IEnumerable<ContactTypeInfo> contactTypes,
 			string authenticationToken);
 
@@ -121,10 +107,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 			int idAppUserContext);
 
 		Task RemoveTagFromAllContactsAsync(int idTag, int idAppUser);
-
-
-		Task<IEnumerable<ContactInfo>> GetMatchingResidentialBuyersResultsByIdListingAsync(string idListing,
-			int idAppUserContext);
 
 		Task<IEnumerable<ContactTagInfo>> GetTagsByKeysAsync(IEnumerable<StringValueInfo> keys);
 
@@ -194,5 +176,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 			bool isCustomer, bool isCompanyLead, string idTeam);
 			
 		Task<IEnumerable<int>> GetContactsByIdCampaign(int idCampaign, int idAppUserContext);
+
+		Task<IEnumerable<ContactPhoneInfo>> GetContactPhonesByIdContactAsync(int idContact);
 	}
 }

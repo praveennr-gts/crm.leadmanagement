@@ -15,9 +15,8 @@ AS
 		IdListing_Web,
 		IdListing,
 		IdWebSite
-	FROM [$IBG3EndecaServer$].[$IBG3EndecaDBName$].dbo.Endeca_ListingsByIdWebsite
-	
-GO
+	FROM [ext].[vw_IndBrokersG3_Endeca_ListingsByIdWebsite]
 
+GO
 
 

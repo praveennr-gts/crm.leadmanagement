@@ -11,8 +11,9 @@ GO
 CREATE PROCEDURE [dbo].[usp_CRM_GetCustomNeighborhoods] @IdWebsite INT
 AS
 BEGIN
-	SELECT Name
-		,RegionId
+	SELECT 
+		Name AS RegionName
+		,RegionId AS IdRegion
 	FROM dbo.Cache_CustomNeighborhoods
 	WHERE IdWebsite = @IdWebsite
 	ORDER BY Name

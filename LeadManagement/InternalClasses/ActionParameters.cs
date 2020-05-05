@@ -116,7 +116,12 @@ namespace Gabriels.CRM.LeadManagement
             return parameters.Keys.ToArray();
         }
 
-        public bool Exists(string Key)
+		public Dictionary<string, object> GetParameters()
+		{
+			return parameters;
+		}
+
+		public bool Exists(string Key)
         {
             return parameters.ContainsKey(Key.ToLower());
         }

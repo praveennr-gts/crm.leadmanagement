@@ -1,7 +1,11 @@
 ﻿using AutoMapper;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Listings;
+using Gabriels.CRM.BusinessLayer.Entities.Listings.ListingsES;
+using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES;
+using Gabriels.CRM.Common.Utilities;
 using Gabriels.CRM.DataAccessLayer.Entities.Listings;
+using Gabriels.CRM.DataAccessLayer.Entities.RecordES.Listing;
 
 namespace Gabriels.CRM.BusinessLayer.Listings
 {
@@ -48,6 +52,16 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 				}));
 
 			CreateMap<ListingDailyQuickLookConfigInfo, ListingDailyQuickLookConfig>();
+
+			CreateMap<ListingAgentInfo, ListingAgent>()
+				.ForMember(dst => dst.AgentUrlDomain, map => map.ResolveUsing(src => HelperMethods.SetUrlDomain(src.AgentUrl)))
+				.ForMember(dst => dst.AgentOfficeAccountWebsiteUrlDomain, map => map.ResolveUsing(src => HelperMethods.SetUrlDomain(src.AgentOfficeAccountWebsiteUrl)));
+
+			CreateMap<ListingDataInfo, ListingData>();
+
+			CreateMap<ListingExtraDataInfo, ListingExtraData>();
+
+			CreateMap<ListingDataMultimediaInfo, ListingDataMultimedia>();
 		}
 	}
 }

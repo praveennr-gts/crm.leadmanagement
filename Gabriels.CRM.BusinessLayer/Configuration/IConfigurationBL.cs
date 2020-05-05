@@ -79,5 +79,9 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 		Task<DocusignConfiguration> GetDocuSignConfigurationAsync(int idWebsite);
 
 		Task<IEnumerable<string>> GetContactTitlesAsync();
+
+		Task<IEnumerable<UserStatus>> GetUserStatusesAsync();
+	
+		Task<IEnumerable<int>> GetBuyerTypesAsync();
 	}
 }

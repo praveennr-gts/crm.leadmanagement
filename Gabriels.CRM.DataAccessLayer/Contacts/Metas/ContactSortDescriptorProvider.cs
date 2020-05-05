@@ -3,16 +3,17 @@ using Nest;
 using System;
 using System.Linq;
 using System.Linq.Expressions;
+using Gabriels.CRM.DataAccessLayer.Contacts.Search;
 
 namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 {
 	class ContactSortDescriptorProvider : IContactSortDescriptorProvider
 	{
-		private readonly IFieldSuffixProvider _fieldSuffixProvider;
+		private readonly IContactsFieldSuffixProvider _contactsFieldSuffixProvider;
 
-		public ContactSortDescriptorProvider(IFieldSuffixProvider fieldSuffixProvider)
+		public ContactSortDescriptorProvider(IContactsFieldSuffixProvider contactsFieldSuffixProvider)
 		{
-			_fieldSuffixProvider = fieldSuffixProvider;
+			_contactsFieldSuffixProvider = contactsFieldSuffixProvider;
 		}
 		public SortDescriptor<ContactESInfo> GetSortDescriptor(string orderBy, bool orderAscending)
 		{
@@ -24,14 +25,14 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 				sortDescriptor = sortDescriptor.Field(sortSelector =>
 				{
 					var fieldSortDescriptor = new FieldSortDescriptor<ContactESInfo>();
-					fieldSortDescriptor = fieldSortDescriptor.Field(field => field.FirstName.Suffix(_fieldSuffixProvider.Keyword));
+					fieldSortDescriptor = fieldSortDescriptor.Field(field => field.FirstName.Suffix(_contactsFieldSuffixProvider.Keyword));
 					fieldSortDescriptor.Order(sortOrder);
 					return fieldSortDescriptor;
 				}); 
 				sortDescriptor = sortDescriptor.Field(sortSelector =>
 				{
 					var fieldSortDescriptor = new FieldSortDescriptor<ContactESInfo>();
-					fieldSortDescriptor = fieldSortDescriptor.Field(field => field.LastName.Suffix(_fieldSuffixProvider.Keyword));
+					fieldSortDescriptor = fieldSortDescriptor.Field(field => field.LastName.Suffix(_contactsFieldSuffixProvider.Keyword));
 					fieldSortDescriptor.Order(sortOrder);
 					return fieldSortDescriptor;
 				});

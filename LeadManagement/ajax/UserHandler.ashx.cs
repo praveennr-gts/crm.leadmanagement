@@ -4,6 +4,7 @@ using Gabriels.CRM.BusinessLayer.Contacts;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Teams;
+using Gabriels.CRM.BusinessLayer.Listings;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.ContextDataProvider;
 using Gabriels.CRM.Common.Logging;
@@ -43,6 +44,7 @@ namespace LeadManagement.ajax
 
 		private const string GetDeClearingCenterAgents = "GetDEClearingCenterAgents";
 		private const string GetDeCityRealtyAgents = "GetDECityRealtyAgents";
+		private const string GetDECityRealtyAndClearingCenterUsers = "GetDECityRealtyAndClearingCenterUsers";
 		private const string GetApplicationUsersByIds = "GetApplicationUsersByIds";
 		private const string IsValidExchangeServerAccount = "IsValidExchangeServerAccount";
 		private const string GetAgentsForReportFilter = "GetAgentsForReportFilter";
@@ -88,6 +90,7 @@ namespace LeadManagement.ajax
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
 		public IDynamicDataProviderFactory DynamicDataProviderFactory { get; set; }
 		public ITeamsBL TeamsBL { get; set; }
+		public IListingsBL ListingsBL { get; set; }
 
 		public override async Task<ProcessActionResult> GetActionResult(string action)
 		{
@@ -291,6 +294,32 @@ namespace LeadManagement.ajax
 								Value = agent.AgentName,
 								agent.IdAppUser, agent.IdAccountGroup,
 								agent.IdAccount, agent.AccountHierarchy
+							}).ToArray(),
+							totalNoOfAgents = result.Item2
+						}
+					};
+				}
+
+				case GetDECityRealtyAndClearingCenterUsers:
+				{
+					var result = ShouldMockData
+						? new Tuple<IEnumerable<Agent>, int>(Builder<Agent>.CreateListOfSize(10).Build(), 10)
+						: await AccountBL.GetDECityRealtyAndClearingCenterUsersAsync(ActionParameters.GetString("searchTerm"),
+							ActionParameters.GetIntOrNull("maxNoOfAgents") ?? 20);
+
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new
+						{
+							agents = result.Item1.Select(agent => new
+							{
+								Key = agent.IdAgent,
+								Value = agent.AgentName,
+								agent.IdAppUser,
+								agent.IdAccountGroup,
+								agent.IdAccount,
+								agent.AccountHierarchy
 							}).ToArray(),
 							totalNoOfAgents = result.Item2
 						}
@@ -506,21 +535,20 @@ namespace LeadManagement.ajax
 
 				case ViewAllUsers:
 				{
-					//gets the app users
-					var users = UserController.GetAppUsers();
-
-					foreach (var userInfo in users)
-					{
-						userInfo.RecordTypeDisplay = (userInfo.RecordType == 3) ? "Administrator" : "Agent";
-						//user is an admin with lesser permission group
-						userInfo.AllowLoginUserFullControl =
-							AuthorizationManager.IsUserAuthorized(PermissionKey.ManageUsers);
-					}
-					//users = users.Where(U => (U.RecordType < (Int32)currentUser.RecordType) || (U.RecordType == (Int32)currentUser.RecordType) && U.IdPermissionGroup < currentUser.IdPermissionGroup).ToList();
+					var recordsFrom = ActionParameters.GetIntOrNull("from");
+					var recordsTo = ActionParameters.GetIntOrNull("to");
+					var searchTerm = ActionParameters.GetString("SearchTerm");
+					var idRole = ActionParameters.GetIntOrNull("IdRole");
+					var idUserStatus = ActionParameters.GetIntOrNull("IdUserStatus");
+					var orderBy = ActionParameters.GetString("OrderBy");
+					var orderAscending = ActionParameters.GetBoolorNull("OrderAscending");
+						
+					var result = await AccountBL.GetUsersAsync(recordsFrom, recordsTo, searchTerm, idRole, idUserStatus, orderBy, orderAscending);
 
 					return new ProcessActionResult
 					{
-						Status = true, Data = new {users = users.ToArray()}
+						Status = true,
+						Data = new { users = result.Item1, totalResults = result.Item2 }
 					};
 				}
 
@@ -1165,7 +1193,7 @@ namespace LeadManagement.ajax
 							renderData.Add("allselected", ActionParameters.GetString("allselected"));
 						}
 
-						var listing = ListingController.GetListingByIdMLS(ActionParameters.GetString("IdMLS"));
+						var listing = await ListingsBL.GetListingByIdMLSAsync(ActionParameters.GetString("IdMLS"));
 						renderData.Add("listing", listing);
 						const string template = @"
    <table border='0' cellpadding='0' cellspacing='0' style='color:#707070;font-family:Helvetica,Arial,sans-serif;font-size:12px;line-height:160%' width='680'>

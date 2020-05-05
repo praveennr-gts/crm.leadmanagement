@@ -139,7 +139,6 @@ namespace Gabriels.CRM.LeadManagement
 			int IdAccount = currentUser.IdAccount;
 			int IdAccountGroup = currentUser.IdAccountGroup;
 			int IdAppUser = currentUser.IdAppUser;
-			int IdWebsite = currentUser.Website.IdWebsite;
 
 			// add permission support to view reports for all agents
 			if (ActionParameters.Exists("IdAgent"))
@@ -189,7 +188,7 @@ namespace Gabriels.CRM.LeadManagement
 			DataSet reportData = DbHelperSQL.RunProcedure(Procedure, SQLParams.ToArray(), "ReportData");
 			if (reportData != null)
 			{
-				return reportData.Tables.Count > 0 ? new ReportData(reportData.Tables[0], IdWebsite) : new ReportData();
+				return reportData.Tables.Count > 0 ? new ReportData(reportData.Tables[0]) : new ReportData();
 			}
 
 			return report;

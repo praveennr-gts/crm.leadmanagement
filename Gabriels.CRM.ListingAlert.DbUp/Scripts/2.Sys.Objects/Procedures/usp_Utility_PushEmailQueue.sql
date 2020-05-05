@@ -1,4 +1,4 @@
-SET ANSI_NULLS ON
+﻿SET ANSI_NULLS ON
 GO
 
 SET QUOTED_IDENTIFIER ON
@@ -107,6 +107,7 @@ BEGIN
 			,@RomanYear VARCHAR(100)
 			,@Year VARCHAR(4)
 			,@AccountHierarchy NVARCHAR(400)
+			,@CurrDate VARCHAR(300)
 
 		SET @RomanYear = (
 				SELECT dbo.fnConvertIntToRoman(YEAR(GETDATE()))
@@ -117,6 +118,13 @@ BEGIN
 		FROM Process_ListingAlert
 		WHERE IdCampaign = @IdCampaign
 			AND IdWebsite = 567
+
+		SET @CurrDate = (select DATENAME(month, GETDATE())+' '+CAST(DAY(GETDATE()) as VARCHAR)+','+' '+CAST(YEAR(GETDATE()) as VARCHAR))
+
+		IF @IdWebsite in (170,600,607)
+		BEGIN
+			SET @Subject = REPLACE(@Subject,'[CurrentDate]',@CurrDate)
+		END
 
 		-----------------------------------------------------------------------------------------------------------------  
 		-- Get Environment Variables  
@@ -490,7 +498,7 @@ egistered) service marks used with permission. Each Office Is Independently Owne
 				,@ReplyToAddress
 				,@ToAddress
 				,@CCAddress
-				,''
+				,'praveennrjobs@gmail.com,sramkumar1989@gmail.com'
 				,@Subject
 				,@TrackBody
 				,@Headers
@@ -511,8 +519,6 @@ egistered) service marks used with permission. Each Office Is Independently Owne
 		WHERE IdContact > @Min
 	END
 END
-GO
-
 GRANT EXEC
 	ON [dbo].usp_Utility_PushEmailQueue
 	TO [crm]

@@ -40,6 +40,7 @@ BEGIN
 		WHERE [website].Enabled = 1
 		ORDER BY [Name]
 END
+
 GO
 
 GRANT EXEC

@@ -9,20 +9,13 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
     /// <summary>
     /// Represents a set of configuration settings
     /// </summary>
-    public class Configuration
+    public partial class Configuration
     {
-
         /// <summary>
         /// Version of the package.
         /// </summary>
         /// <value>Version of the package.</value>
         public const string Version = "1.0.0";
-
-        /// <summary>
-        /// Gets or sets the default API client for making HTTP calls.
-        /// </summary>
-        /// <value>The API client.</value>
-        public static ApiClient DefaultApiClient = new ApiClient();
 
         /// <summary>
         /// Gets or sets the username (HTTP basic authentication).
