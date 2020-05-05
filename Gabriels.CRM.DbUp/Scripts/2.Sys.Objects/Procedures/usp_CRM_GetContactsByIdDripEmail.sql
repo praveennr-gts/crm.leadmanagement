@@ -131,7 +131,7 @@ BEGIN
 			AND ce.[Primary] = 1 AND ISNULL(ce.Email,'')<>''
 		LEFT JOIN Cache_ParentAccounts CP
 		ON a.IdAccountGroup = CP.IdAccountGroup AND a.IdAccount = CP.IdAccount
-		LEFT JOIN @SecondaryOwnersContacts CSO  WITH(NOLOCK)
+		LEFT JOIN @SecondaryOwnersContacts CSO
 		ON a.IdContact = CSO.Idcontact AND @SecondaryOwner=1
 		WHERE (CP.ClientIdWebSite = @IdWebsite OR Cp.IdWebsite  = @IdWebsite)
 		AND
