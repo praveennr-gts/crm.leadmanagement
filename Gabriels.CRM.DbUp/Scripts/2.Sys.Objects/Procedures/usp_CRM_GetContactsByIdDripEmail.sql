@@ -25,6 +25,8 @@ BEGIN
 		,@AllowBrokerAccessAgentContact CHAR(1) = 'Y'
 		,@AccountHierarchy NVARCHAR(200)
 		,@SecondaryOwner BIT
+		
+	DECLARE @SecondaryOwnersContacts TABLE(IdContact INT)
 
 	SELECT @IdContacts = LTRIM(RTRIM(IdContacts))
 		,@IdStatusGroups = LTRIM(RTRIM(IdStatusGroups))
@@ -67,7 +69,7 @@ BEGIN
 		SET @AllowBrokerAccessAgentContact = 'N'
 	END
 
-	SELECT @IdWebsite = ClientIdWebSite
+	SELECT @IdWebsite = IdWebSite
 	FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
 	WHERE IdAccount = @IdAccount
 		AND IdAccountGroup = @IdAccountGroup
@@ -102,7 +104,9 @@ BEGIN
 	SELECT DISTINCT LTRIM(RTRIM([Value]))
 	FROM dbo.Split(@IdContactTypeGroups, ',')
 	
-	SELECT IdContact INTO #TEMP FROM ContactSecondaryOwners 
+	IF @SecondaryOwner = 1
+	Insert Into @SecondaryOwnersContacts
+	SELECT IdContact FROM ContactSecondaryOwners 
 	WHERE AssignmentType in ('city-realty','clearing-center') 
 	AND (@RecordType = 3 OR (@RecordType = 2 AND ISNULL(Idagent,'') <> ''))
 	
@@ -127,8 +131,8 @@ BEGIN
 			AND ce.[Primary] = 1 AND ISNULL(ce.Email,'')<>''
 		LEFT JOIN Cache_ParentAccounts CP
 		ON a.IdAccountGroup = CP.IdAccountGroup AND a.IdAccount = CP.IdAccount
-		LEFT JOIN #TEMP CSO  WITH(NOLOCK)
-		ON a.IdContact = CSO.Idcontact
+		LEFT JOIN @SecondaryOwnersContacts CSO  WITH(NOLOCK)
+		ON a.IdContact = CSO.Idcontact AND @SecondaryOwner=1
 		WHERE (CP.ClientIdWebSite = @IdWebsite OR Cp.IdWebsite  = @IdWebsite)
 		AND
 		(
@@ -145,7 +149,7 @@ BEGIN
 					FROM dbo.Split(@IdAgent, ',') a11
 					WHERE ISNULL(a11.Value, '') <> ''
 					)
-				OR (@SecondaryOwner = 1 AND CSO.IdContact IS NOT NULL)
+				OR CSO.IdContact IS NOT NULL
 				)
 			AND a.IdAccountGroup = @IdAccountGroup
 			AND (
