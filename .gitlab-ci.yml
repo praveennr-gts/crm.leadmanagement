@@ -11,10 +11,10 @@ cache:
   - packages/
   - Gabriels.CRM.DbUp/node_modules/
 
-stages:
-  - setup
-  - test
-  - publish
+#stages:
+#  - setup
+#  - test
+#  - publish
 
 build:
   stage: setup
