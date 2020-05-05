@@ -12,6 +12,7 @@ cache:
   - Gabriels.CRM.DbUp/node_modules/
 
 stages:
+   - .pre
 #  - setup
 #  - test
 #  - publish
