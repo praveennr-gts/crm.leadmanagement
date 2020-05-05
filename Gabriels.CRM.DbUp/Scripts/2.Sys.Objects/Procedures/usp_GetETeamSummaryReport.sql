@@ -255,7 +255,9 @@ BEGIN
 	WHERE ContactType IN ('Seller')
 
 	SELECT @TotalDeals = Count(IdDeal)
-	FROM Deal
+	FROM Deal a
+	INNER JOIN Lead b ON a.idlead = b.idlead
+		AND b.LeadFlag = 'Company Lead'
 	WHERE IdAccountGroup = ISNULL(@IdAccountGroup1, @IdAccountGroup)
 		AND IdAccount = ISNULL(@IdAccount1, IdAccount)
 		AND DateCreated >= @StartDate
@@ -264,6 +266,7 @@ BEGIN
 	SELECT @TotalBuyerDeals = Count(DISTINCT a.IdContact)
 	FROM lead a
 	INNER JOIN Deal b ON a.idlead = b.idlead
+		AND a.LeadFlag = 'Company Lead'
 	INNER JOIN ContactTypes c ON a.idcontact = c.IdContact
 	INNER JOIN Contact_ContactTypes d ON c.IdContactType = d.IdContactType
 	WHERE b.IdAccountGroup = ISNULL(@IdAccountGroup1, @IdAccountGroup)
@@ -279,7 +282,9 @@ BEGIN
 	SELECT @TotalSales = Sum(ContractPrice)
 		,@AverageSales = Sum(ContractPrice) / count(IdDeal)
 		,@DEAgentCommissionbase = sum(CommissionBuy + CommissionList)
-	FROM Deal
+	FROM Deal a
+	INNER JOIN Lead b ON a.idlead = b.idlead
+		AND b.LeadFlag = 'Company Lead'
 	WHERE IdAccountGroup = ISNULL(@IdAccountGroup1, @IdAccountGroup)
 		AND IdAccount = ISNULL(@IdAccount1, IdAccount)
 		AND IdDealStatus = 20
@@ -292,17 +297,17 @@ BEGIN
 		SET @ConversionRate = 0
 
 	SELECT @TotalReferrals AS 'Total # of Referrals'
-		,@ReferralValue AS 'Referral Value'
+		,ISNULL(@ReferralValue, 0) AS 'Referral Value'
 		,@AverageReferralPrice AS 'Average Referral Price'
 		,@NumberofBuyer AS 'Number of Buyer'
 		,@NumberofRenter AS 'Number of Renter'
 		,@NumberofSeller AS 'Number of Seller'
 		,@TotalDeals AS 'Total Deals'
 		,@TotalBuyerDeals AS 'Total Buyer Deals'
-		,@TotalSales AS 'Total Sales'
-		,@AverageSales AS 'Average $'
+		,ISNULL(@TotalSales, 0) AS 'Total Sales'
+		,ISNULL(@AverageSales, 0) AS 'Average $'
 		,@ConversionRate AS 'Conversion Rate'
-		,@DEAgentCommissionbase AS 'DE Agent Commission'
+		,ISNULL(@DEAgentCommissionbase, 0) AS 'DE Agent Commission'
 END
 GO
 
