@@ -95,7 +95,8 @@ namespace LeadManagement.ajax
 					if ((string.IsNullOrEmpty(ActionParameters.GetString("idcontacts")) &&
 						string.IsNullOrEmpty(ActionParameters.GetString("idstatusgroups")) &&
 						string.IsNullOrEmpty(ActionParameters.GetString("idtaggroups")) &&
-						string.IsNullOrEmpty(ActionParameters.GetString("idleadtypegroups"))))
+						string.IsNullOrEmpty(ActionParameters.GetString("idleadtypegroups")) &&
+						string.IsNullOrEmpty(ActionParameters.GetString("idcontacttypegroups"))))
 					{
 						HandleError((int) HttpStatusCode.InternalServerError, "Invalid call");
 						break;
