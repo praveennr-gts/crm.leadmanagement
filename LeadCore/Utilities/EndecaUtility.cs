@@ -817,6 +817,7 @@ namespace Gabriels.CRM.LeadCore.Utilities
 			//let's keep an exact search if search interface is passed
 			List<string> si_lookup = new List<string> { "address", "idmls", "keyword" };
 			var i = 0;
+			
 			if (!string.IsNullOrEmpty(keyword))
 			{
 				if (si_lookup.Contains(searchInterface))
@@ -833,8 +834,25 @@ namespace Gabriels.CRM.LeadCore.Utilities
 							searchInterface = "SI_Keyword";
 							break;
 					}
-					erecSearchList.Add(i, new ERecSearch(searchInterface, keyword));
-					i++;
+
+					if (keyword.Contains("||")) // temp solution to CLM-12122
+					{
+						var arrKeywords = keyword.Split(new string[] { "||" }, StringSplitOptions.RemoveEmptyEntries);
+						
+						var temp = arrKeywords
+							.ToList()
+							.Select(k => String.Format("endeca:matches(., \"{0}\", \"{1}\" , \"all\")", searchInterface, k))
+							.ToArray();
+
+						eqlMatchKeyword = String.Format(" and ({0})", string.Join(" or ", temp));
+						
+					}
+					else
+					{
+							erecSearchList.Add(i, new ERecSearch(searchInterface, keyword));
+							i++;
+					}
+					
 				}
 				else
 				{
