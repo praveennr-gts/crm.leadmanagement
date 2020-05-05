@@ -193,7 +193,7 @@ BEGIN
 		,IdAccount
 		,@WebsiteAccountHierarchy
 	FROM AppUser_Contexts
-	WHERE @RecordType = 2
+	WHERE @RecordType = 2 AND IdAppUser = @IdAppUser
 
 
 
