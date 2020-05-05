@@ -32,6 +32,10 @@ using System;
 using System.Collections.Generic;
 using System.Linq.Expressions;
 using System.Threading.Tasks;
+using Gabriels.CRM.BusinessLayer.Account;
+using Gabriels.CRM.BusinessLayer.Contacts.SyncApi;
+using Gabriels.CRM.BusinessLayer.Listings;
+using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
 
 namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 {
@@ -1063,45 +1067,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			//Assert
 			Assert.IsNotNull(result);
 		}
-
 		
-		[Test]
-		public async Task Test_GetMatchingResidentialBuyersResultsByIdListingAsync()
-		{
-			//Arrange
-			var contactsDAL = new Mock<IContactsDAL>();
-			var timeZoneBL = new Mock<ITimeZoneBL>();
-			var appUserProvider = new Mock<IApplicationUserProvider>();
-			var appUser = new Mock<ApplicationUser>();
-			var context = new Mock<Context>();
-			var contextAccount = new Mock<ContextAccount>();
-			var configurationBL = new Mock<IConfigurationBL>();
-			var listingSearchFiltersBL = new Mock<IListingSearchFilters>();
-			var listingsDAL = new Mock<IListingsDAL>();
-			var dxServiceProxyBL = new Mock<IDXServiceProxyBL>();
-
-			contactsDAL.Setup(dal => dal.GetETeamMembersAsync(It.IsAny<int>()))
-				.Returns(Task.FromResult<IEnumerable<ETeamMemberInfo>>(new List<ETeamMemberInfo>()));
-
-			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(() => appUser.Object);
-			appUser.SetupGet(user => user.CurrentContext).Returns(() => context.Object);
-			appUser.SetupGet(user => user.Contexts).Returns(() => new List<Context> { context.Object });
-			context.SetupGet(ctx => ctx.ContextAccounts).Returns(() => new List<ContextAccount> { contextAccount.Object });
-			contextAccount.SetupGet(ctxAcc => ctxAcc.IdAccountGroup).Returns(() => 1);
-
-			contactsDAL.Setup(dal => dal.GetMatchingResidentialBuyersResultsByIdListingAsync(It.IsAny<string>(), It.IsAny<int>()))
-				.Returns(Task.FromResult<IEnumerable<ContactInfo>>(new List<ContactInfo>()));
-
-			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, appUserProvider.Object,
-				configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object, dxServiceProxyBL.Object);
-
-			//Act
-			var result = await contactsBL.GetMatchingResidentialBuyersResultsByIdListingAsync(It.IsAny<string>());
-
-			//Assert
-			Assert.IsNotNull(result);
-		}
-
 		[Test]
 		public async Task Test_GetConsultantsAsync()
 		{
@@ -1590,5 +1556,50 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			Assert.IsNotNull(result);
 
 		}
+
+		[Test]
+		public async Task Test_MatchingResidentialBuyersSearcher_ListingOwnMatchingBuyers_GetAsync()
+		{
+			//Arrange
+			var listingsBL = new Mock<IListingsBL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			var matchingResidentialBuyersByIdsSearcher = new Mock<IMatchingResidentialBuyersByIdsSearcher>();
+			var matchingResidentialBuyerIdsGetter = new Mock<IMatchingResidentialBuyerIdsGetter>();
+			var rankByContactIdsGetter = new Mock<IRankByContactIdsGetter>();
+			
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
+				.Returns(new ApplicationUser
+				{
+					CurrentContext = new Context { IdAppUser = 1 }
+				});
+
+			matchingResidentialBuyerIdsGetter
+				.Setup(
+						getter =>
+							getter.GetListingOwnMatchingResidentialBuyersIdsAndMatchTypeAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()))
+				.Returns(Task.FromResult<IEnumerable<ContactRankInfo>>(new List<ContactRankInfo>()));
+
+			matchingResidentialBuyersByIdsSearcher
+				.Setup(
+					searcher => searcher.GetAsync(It.IsAny<IEnumerable<int>>(), It.IsAny<SellerESInfo>()))
+				.Returns(Task.FromResult<IEnumerable<Contact>>(new List<Contact>()));
+
+			listingsBL
+				.Setup(listings => listings.GetRecordsByIdsAsync(null, new string[] { "123-l-567-234598" }, new string[] { "address" }, ElasticSearchType.Listings))
+				.Returns(Task.FromResult(new Tuple<IEnumerable<ListingES>, int>(new List<ListingES>(), 0)));
+
+			rankByContactIdsGetter
+				.Setup(getter => getter.GetAsync(It.IsAny<IEnumerable<IntValueInfo>>()))
+				.Returns(Task.FromResult<IEnumerable<ContactRankInfo>>(new List<ContactRankInfo>()));
+
+			var matchingResidentialBuyersSearcher = new MatchingResidentialBuyersSearcher(matchingResidentialBuyerIdsGetter.Object, matchingResidentialBuyersByIdsSearcher.Object, applicationUserProvider.Object, listingsBL.Object, rankByContactIdsGetter.Object);
+
+			//Act
+			var result = await matchingResidentialBuyersSearcher.GetAsync(It.IsAny<string>());
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
 	}
 }

@@ -205,6 +205,7 @@
     <Compile Include="Contacts\Getters\AgentsWithMatchingRentersGetter.cs" />
     <Compile Include="Contacts\Getters\MatchingResidentialBuyerIdsGetter.cs" />
     <Compile Include="Contacts\Getters\MatchingResidentialBuyersResultsGetter.cs" />
+    <Compile Include="Contacts\Getters\RankByContactIdsGetter.cs" />
     <Compile Include="Contacts\Getters\TagsContactsCountForClearingCenterManagerGetter.cs" />
     <Compile Include="Contacts\Getters\TagsContactsCountGetter.cs" />
     <Compile Include="Contacts\Getters\LeadSuggestResultGetter.cs" />

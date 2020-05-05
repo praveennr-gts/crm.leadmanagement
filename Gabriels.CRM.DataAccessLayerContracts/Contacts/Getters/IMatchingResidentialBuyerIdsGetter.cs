@@ -14,5 +14,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts.Getters
 		Task<IEnumerable<ContactPreferenceInfo>> GetOwnMatchingResidentialBuyerIdsWithRankAsync(int idContact, string country, string state, string city, string zip);
 
 		Task<IEnumerable<int>> GetMatchingResidentialBuyersIdsFromOtherAgentsAsync(int idContact, string country, string state, string city, string zip);
+
+		Task<IEnumerable<ContactRankInfo>> GetListingOwnMatchingResidentialBuyersIdsAndMatchTypeAsync(int idAppUserContext, string country, string state, string city, string zip, string address = null);
 	}
 }
