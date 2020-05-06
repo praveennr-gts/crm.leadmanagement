@@ -5,7 +5,7 @@ using System.Collections.Generic;
 namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 {
 	[JsonObject(Title = "contact")]
-	[Nest.ElasticsearchType(IdProperty = "Id", Name = "contact")]
+	[Nest.ElasticsearchType(IdProperty = "Id", RelationName = "contact")]
 	public class ContactESInfo
 	{
 		public ContactESInfo()
@@ -126,5 +126,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 		[JsonProperty("notes")]
 		public IEnumerable<ContactNoteESInfo> Notes { get; set; }
 
+		[JsonProperty("isAssignedThroughRouting")]
+		public bool IsAssignedThroughRouting { get; set; }
 	}
 }

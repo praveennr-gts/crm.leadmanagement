@@ -338,6 +338,22 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 
 			return Mapper.Map<IEnumerable<string>>(result);
 		}
+
+		public async Task<IEnumerable<UserStatus>> GetUserStatusesAsync()
+		{
+			var result = await _configurationDAL.GetUserStatusesAsync();
+
+			return Mapper.Map<IEnumerable<UserStatus>>(result);
+		}
+	
+		public async Task<IEnumerable<int>> GetBuyerTypesAsync()
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var result = await _configurationDAL.GetBuyerTypesAsync(user.Website.IdWebsite);
+
+			return Mapper.Map<IEnumerable<int>>(result);
+		}
 	}
 
 }

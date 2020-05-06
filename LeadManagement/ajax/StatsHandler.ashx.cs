@@ -69,6 +69,7 @@ namespace LeadManagement.ajax
                     //TODO: should we modify here as well to load the data by team - that requires changes from Brians side
                     var latestLeadCount = LeadController.GetLatestLeadCount(
                         ActionParameters.GetInt("mode"),
+                        ActionParameters.GetInt("IdContactStatus"),
                         ActionParameters.GetString("IdAgent"));
                     return new ProcessActionResult
                     {

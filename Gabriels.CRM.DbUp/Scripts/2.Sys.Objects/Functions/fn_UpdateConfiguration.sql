@@ -35,6 +35,7 @@ BEGIN
 
 -- normalize
 SET @Configuration =  REPLACE(@Configuration, ',,', ',')
+SET @Configuration =  REPLACE(@Configuration, '{,', '{')
 
 RETURN @Configuration
 

@@ -39,5 +39,25 @@ namespace Gabriels.CRM.Common.Utilities
 
 			return stringValueList;
 		}
+		
+		public static string SetUrlDomain(string url)
+		{
+			if (string.IsNullOrEmpty(url) ||
+				!url.StartsWith("http", StringComparison.InvariantCultureIgnoreCase)) return null;
+			try
+			{
+				var uriStr = url;
+				if (!uriStr.Contains(Uri.SchemeDelimiter))
+				{
+					uriStr = string.Concat(Uri.UriSchemeHttp, Uri.SchemeDelimiter, uriStr);
+				}
+				var uri = new Uri(uriStr);
+				return uri.Host.StartsWith("www.") ? uri.Host.Substring(4) : uri.Host;
+			}
+			catch (Exception)
+			{
+				return null;
+			}
+		}
 	}
 }

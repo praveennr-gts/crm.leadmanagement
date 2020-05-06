@@ -571,6 +571,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 				});
 			dxServiceClientProvider.Setup(proxy => proxy.GetDXServiceInstanceAsync())
 				.ReturnsAsync(renoDXService.Object);
+			connectionProvider.Setup(proxy => proxy.GetConnectionInfoAsync(It.IsAny<int>(), It.IsAny<PipelineType>()))
+				.ReturnsAsync(new ConnectionDetails());
 
 			var dxServiceProxyBL = new DXServiceProxyBL(applicationUserProvider.Object, dxServiceClientProvider.Object, connectionProvider.Object);
 

@@ -1,5 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Reflection;
+using System.Text;
 using Autofac;
 using Autofac.Core;
 using Autofac.Integration.Web;
@@ -19,26 +22,48 @@ namespace Gabriels.CRM.ModuleContainer
 			get { return _containerProvider; }
 		}
 
-		public static IContainer Initialize(IEnumerable<Module> modules = null, Action<ContainerBuilder> initializeAction = null)
+		public static IContainer Initialize(IEnumerable<Autofac.Module> modules = null, Action<ContainerBuilder> initializeAction = null)
 		{
-			var builder = new ContainerBuilder();
+			try { 
+				var builder = new ContainerBuilder();
 
-			builder.RegisterModule<DataAccessLayerModule>();
-			builder.RegisterModule<BusinessLayerModule>();
-			builder.RegisterModule<CommonModule>();
+				builder.RegisterModule<DataAccessLayerModule>();
+				builder.RegisterModule<BusinessLayerModule>();
+				builder.RegisterModule<CommonModule>();
 
-			if (modules != null)
-			{
-				foreach (var module in modules)
+				if (modules != null)
 				{
-					builder.RegisterModule(module);
+					foreach (var module in modules)
+					{
+						builder.RegisterModule(module);
+					}
 				}
+
+				initializeAction?.Invoke(builder);
+
+				_container = builder.Build();
+				_containerProvider = new ContainerProvider(_container);		
 			}
-
-			initializeAction?.Invoke(builder);
-
-			_container = builder.Build();
-			_containerProvider = new ContainerProvider(_container);
+			catch (ReflectionTypeLoadException ex)
+			{
+				StringBuilder sb = new StringBuilder();
+				foreach (Exception exSub in ex.LoaderExceptions)
+				{
+					sb.AppendLine(exSub.Message);
+					FileNotFoundException exFileNotFound = exSub as FileNotFoundException;
+					if (exFileNotFound != null)
+					{
+						if (!string.IsNullOrEmpty(exFileNotFound.FusionLog))
+						{
+							sb.AppendLine("Fusion Log:");
+							sb.AppendLine(exFileNotFound.FusionLog);
+						}
+					}
+					sb.AppendLine();
+				}
+				string errorMessage = sb.ToString();
+				//Display or log the error based on your application.
+			}
 
 			return _container;
 		}

@@ -28,6 +28,8 @@ BEGIN
 		
 	DECLARE @SecondaryOwnersContacts TABLE(IdContact INT)
 
+	DECLARE @SecondaryOwnersContacts TABLE(IdContact INT)
+
 	SELECT @IdContacts = LTRIM(RTRIM(IdContacts))
 		,@IdStatusGroups = LTRIM(RTRIM(IdStatusGroups))
 		,@IdTagGroups = LTRIM(RTRIM(IdTagGroups))
@@ -227,6 +229,9 @@ BEGIN
 	SELECT IdContact
 	FROM UniqueContacts
 END
+
+GO
+
 GRANT EXEC
 	ON [dbo].usp_CRM_GetContactsByIdDripEmail
 	TO [crm]
