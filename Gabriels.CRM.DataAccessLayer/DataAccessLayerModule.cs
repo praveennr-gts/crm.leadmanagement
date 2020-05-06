@@ -121,8 +121,9 @@ namespace Gabriels.CRM.DataAccessLayer
 			builder.RegisterType<ListingSearchTemplatesDAL>().As<IListingSearchTemplatesDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<ListingSearchDAL>().As<IListingSearchDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<ListingSearchFiltersDAL>().As<IListingSearchFiltersDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-			builder.RegisterType<AgentsDAL>().As<IAgentsDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);			
-						
+			builder.RegisterType<AgentsDAL>().As<IAgentsDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<RankByContactIdsGetter>().As<IRankByContactIdsGetter>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			
 			builder.RegisterType<AgentFollowUpContactsGetter>().As<IAgentFollowUpContactsGetter>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<CityRealtyManagerFollowUpContactsGetter>().As<ICityRealtyManagerFollowUpContactsGetter>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<CityRealtyConsultantFollowUpContactsGetter>().As<ICityRealtyConsultantFollowUpContactsGetter>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);

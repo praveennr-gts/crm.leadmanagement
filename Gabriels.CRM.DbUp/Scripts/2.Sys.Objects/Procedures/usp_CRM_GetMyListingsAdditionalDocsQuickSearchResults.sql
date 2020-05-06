@@ -60,9 +60,9 @@ BEGIN
 			,'Additional Doc:' + sr.FileName AS Subtitle
 			,sr.IdSource AS Id
 		FROM #SearchResults sr WITH (NOLOCK)
-		LEFT JOIN [$SIREndecaServer$].$SIREndecaDBName$.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK) ON sr.idsource = a.IdListing_Web
+		LEFT JOIN [ext].[vw_SIR_Endeca_ListingsByIdWebsite] a WITH (NOLOCK) ON sr.idsource = a.IdListing_Web
 			AND a.IdWebsite = @IdWebsite
-		LEFT JOIN [$SIREndecaServer$].$SIREndecaDBName$.dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
+		LEFT JOIN [ext].[vw_SIR_Endeca_Listings] b WITH (NOLOCK) ON a.IdListing = b.IdListing
 		WHERE b.DataSourceType = 640
 	ELSE IF @IdAccountGroup = 170
 		SELECT TOP (@ResultCount) (
@@ -75,9 +75,9 @@ BEGIN
 			,'Additional Doc:' + sr.FileName AS Subtitle
 			,sr.IdSource AS Id
 		FROM #SearchResults sr WITH (NOLOCK)
-		LEFT JOIN [$CIREEndecaServer$].$CIREEndecaDBName$.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK) ON sr.idsource = a.IdListing_Web
+		LEFT JOIN [ext].[vw_CIRE_Endeca_ListingsByIdWebsite] a WITH (NOLOCK) ON sr.idsource = a.IdListing_Web
 			AND a.IdWebsite = @IdWebsite
-		LEFT JOIN [$CIREEndecaServer$].$CIREEndecaDBName$.dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
+		LEFT JOIN [ext].[vw_CIRE_Endeca_Listings] b WITH (NOLOCK) ON a.IdListing = b.IdListing
 		WHERE b.DataSourceType = 640
 	ELSE IF @IdAccountGroup = 526
 		SELECT TOP (@ResultCount) (
@@ -90,9 +90,9 @@ BEGIN
 			,'Additional Doc:' + sr.FileName AS Subtitle
 			,sr.IdSource AS Id
 		FROM #SearchResults sr WITH (NOLOCK)
-		LEFT JOIN [$DEEndecaServer$].[$DEEndecaDBName$].dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK) ON sr.idsource = a.IdListing_Web
+		LEFT JOIN [ext].[vw_IndBrokersG2_Endeca_ListingsByIdWebsite] a WITH (NOLOCK) ON sr.idsource = a.IdListing_Web
 			AND a.IdWebsite = @IdWebsite
-		LEFT JOIN [$DEEndecaServer$].[$DEEndecaDBName$].dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
+		LEFT JOIN [ext].[vw_IndBrokersG2_Endeca_Listings] b WITH (NOLOCK) ON a.IdListing = b.IdListing
 		WHERE b.DataSourceType = 640
 	ELSE IF @IdAccountGroup = 279
 		SELECT TOP (@ResultCount) (
@@ -105,9 +105,9 @@ BEGIN
 			,'Additional Doc:' + sr.FileName AS Subtitle
 			,sr.IdSource AS Id
 		FROM #SearchResults sr WITH (NOLOCK)
-		LEFT JOIN [$TTREndecaServer$].$TTREndecaDBName$.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK) ON sr.idsource = a.IdListing_Web
+		LEFT JOIN [ext].[vw_SIRAffG1_Endeca_ListingsByIdWebsite] a WITH (NOLOCK) ON sr.idsource = a.IdListing_Web
 			AND a.IdWebsite = @IdWebsite
-		LEFT JOIN [$TTREndecaServer$].$TTREndecaDBName$.dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
+		LEFT JOIN [ext].[vw_SIRAffG1_Endeca_Listings] b WITH (NOLOCK) ON a.IdListing = b.IdListing
 		WHERE b.DataSourceType = 640
 	ELSE IF @IdAccountGroup IN (
 			524
@@ -125,9 +125,9 @@ BEGIN
 			,'Additional Doc:' + sr.FileName AS Subtitle
 			,sr.IdSource AS Id
 		FROM #SearchResults sr WITH (NOLOCK)
-		LEFT JOIN [$IBG3EndecaServer$].$IBG3EndecaDBName$.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK) ON sr.idsource = a.IdListing_Web
+		LEFT JOIN [ext].[vw_IndBrokersG3_Endeca_ListingsByIdWebsite] a WITH (NOLOCK) ON sr.idsource = a.IdListing_Web
 			AND a.IdWebsite = @IdWebsite
-		LEFT JOIN [$IBG3EndecaServer$].$IBG3EndecaDBName$.dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
+		LEFT JOIN [ext].[vw_IndBrokersG3_Endeca_Listings] b WITH (NOLOCK) ON a.IdListing = b.IdListing
 		WHERE b.DataSourceType = 640
 	ELSE
 		SELECT TOP (@ResultCount) (
@@ -140,13 +140,11 @@ BEGIN
 			,'Additional Doc:' + sr.FileName AS Subtitle
 			,sr.IdSource AS Id
 		FROM #SearchResults sr WITH (NOLOCK)
-		LEFT JOIN [$IBEndecaServer$].$IBEndecaDBName$.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK) ON sr.idsource = a.IdListing_Web
+		LEFT JOIN [ext].[vw_IndBrokers_Endeca_ListingsByIdWebsite] a WITH (NOLOCK) ON sr.idsource = a.IdListing_Web
 			AND a.IdWebsite = @IdWebsite
-		LEFT JOIN [$IBEndecaServer$].$IBEndecaDBName$.dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
+		LEFT JOIN [ext].[vw_IndBrokers_Endeca_Listings] b WITH (NOLOCK) ON a.IdListing = b.IdListing
 		WHERE b.DataSourceType = 640
 END
-GO
-
 GRANT EXEC
 	ON [dbo].usp_CRM_GetMyListingsAdditionalDocsQuickSearchResults
 	TO [crm]

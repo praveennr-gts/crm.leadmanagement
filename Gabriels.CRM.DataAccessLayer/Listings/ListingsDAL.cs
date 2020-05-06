@@ -677,7 +677,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 			}
 			catch (Exception ex)
 			{
-				throw new CRMException(ex);
+				throw new CRMException(ex);				
 			}
 		}
 

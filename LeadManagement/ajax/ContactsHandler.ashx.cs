@@ -960,9 +960,9 @@ namespace LeadManagement.ajax
 
 				case GetMatchingResidentialBuyersResultsByIdListing:
 				{
-					var results = await ContactsBL.GetMatchingResidentialBuyersResultsByIdListingAsync(
+					var results = await MatchingResidentialBuyersSearcher.GetAsync(
 						ActionParameters.GetString("idListing"));
-					return new ProcessActionResult
+						return new ProcessActionResult
 					{
 						Status = true, Data = new {results}
 					};

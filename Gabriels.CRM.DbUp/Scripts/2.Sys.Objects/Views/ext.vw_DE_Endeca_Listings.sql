@@ -21,5 +21,8 @@ SELECT AddrZip
 	,IdListing
 	,CodeListingType
 	,IdMLS
-FROM [$DEEndecaServer$].[$DEEndecaDBName$].dbo.Endeca_Listings
+FROM [ext].[vw_IndBrokersG2_Endeca_Listings]
+
 GO
+
+

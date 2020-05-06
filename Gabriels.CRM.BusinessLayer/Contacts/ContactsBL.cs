@@ -32,7 +32,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Gabriels.CRM.BusinessLayer.Account;
 
 namespace Gabriels.CRM.BusinessLayer.Contacts
 {
@@ -1067,15 +1066,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			var result = await _contactsDAL.GetETeamMembersAsync(user.IdAppUser);
 
 			return Mapper.Map<IEnumerable<ETeamMember>>(result);
-		}
-
-		public async Task<IEnumerable<Contact>> GetMatchingResidentialBuyersResultsByIdListingAsync(string idListing)
-		{
-			var user = _applicationUserProvider.GetApplicationUser();
-
-			var result = await _contactsDAL.GetMatchingResidentialBuyersResultsByIdListingAsync(idListing, user.CurrentContext.IdAppUserContext);
-
-			return Mapper.Map<IEnumerable<Contact>>(result);
 		}
 
 		public async Task<IEnumerable<ContactConsultant>> GetConsultantsAsync()
