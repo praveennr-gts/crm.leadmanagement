@@ -67,11 +67,11 @@ BEGIN
 		,a.AgentTitle
 		,AgentDesignation = a.AgentDesignation
 		,AgentAddressHTML = REPLACE(REPLACE(ISNULL(c.AccountAddress1 + ' <br/>', '') + ISNULL(' ' + c.AccountAddress2 + ' <br/>', '') + dbo.udf_InitCap(ISNULL(c.AccountAddressCity + ', ', '')) + COALESCE(Us.Abbreviation + ' ', ISNULL(c.AccountAddressState + ' ', ' ')) + ISNULL(c.AccountAddressZip, ''), ', ,', ','), ',.', '.')
-		,BrokerAddress1 = c.AccountAddress1
-		,BrokerAddressCity = c.AccountAddressCity
-		,BrokerAddressState = c.AccountAddressState
-		,BrokerAddressCountry = c.AccountAddressCountry
-		,BrokerAddressZip = c.AccountAddressZip
+		,AgentAddress1 = c.AccountAddress1
+		,AgentAddressCity = c.AccountAddressCity
+		,AgentAddressState = c.AccountAddressState
+		,AgentAddressCountry = c.AccountAddressCountry
+		,AgentAddressZip = c.AccountAddressZip
 		,FacebookUrl = ISNULL(c.FacebookUrl, b.FacebookUrl)
 		,TwitterUrl = ISNULL(c.TwitterUrl, b.TwitterUrl)
 		,InstagramUrl = ISNULL(c.InstagramUrl, b.InstagramUrl)
@@ -81,7 +81,7 @@ BEGIN
 		,AgentAddress = REPLACE(REPLACE(REPLACE(ISNULL(c.AccountAddress1 + ' ', '') + ISNULL(c.AccountAddress2 + ' ', '') + dbo.udf_InitCap(ISNULL(c.AccountAddressCity + ', ', '')) + COALESCE(Us.Abbreviation + ' ', ISNULL(c.AccountAddressState + ' ', ' ')) + ISNULL(c.AccountAddressZip, ''), ', ,', ','), ',.', '.'), '  ', ' ')
 		,AgentNameFirst = a.AgentNameFirst
 		,AgentNameLast = a.AgentNameLast
-		,BrokerAddress2 = c.AccountAddress2
+		,AgentAddress2 = c.AccountAddress2
 		,BrokerName = d.AccountName
 		,BrokerOfficeName = d.WebsiteURL
 		,BrokerPhone = c.PrimaryContactPhone1
