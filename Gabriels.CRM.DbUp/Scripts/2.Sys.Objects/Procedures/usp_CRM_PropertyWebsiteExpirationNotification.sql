@@ -8,10 +8,6 @@ IF OBJECT_ID('usp_CRM_PropertyWebsiteExpirationNotification') IS NOT NULL
 	DROP PROCEDURE usp_CRM_PropertyWebsiteExpirationNotification
 GO
 
-IF OBJECT_ID('usp_CRM_PropertyWebsiteExpirationNotification') IS NOT NULL
-	DROP PROCEDURE usp_CRM_PropertyWebsiteExpirationNotification
-GO
-
 CREATE PROCEDURE [dbo].[usp_CRM_PropertyWebsiteExpirationNotification]
 AS
 BEGIN
@@ -80,10 +76,10 @@ BEGIN
 		,b.OfficeAddress
 	FROM Listing_PropertyWebsite a WITH (NOLOCK)
 	INNER JOIN Configuration_PropertyWebsiteExpirationNotification b WITH (NOLOCK) ON left(a.IdListing, CHARINDEX('-', a.IdListing) - 1) = b.IdWebsite
-	INNER JOIN [10.80.0.161].[RE_SIR].dbo.Endeca_ListingsByIdWebsite c WITH (NOLOCK) ON REPLACE(a.IdListing, '-offline', '') = c.IdListing_Web
+	INNER JOIN [ext].[vw_SIR_Endeca_ListingsByIdWebsite] c WITH (NOLOCK) ON REPLACE(a.IdListing, '-offline', '') = c.IdListing_Web
 		AND c.idwebsite = b.idwebsite
-	INNER JOIN [10.80.0.161].[RE_SIR].dbo.Endeca_Listings f WITH (NOLOCK) ON c.IdListing = f.IdListing
-	INNER JOIN [10.80.0.161].[RE_SIR].dbo.[Endeca_ListingsAgents] d WITH (NOLOCK) ON c.IdListing_Web = d.IdListing_Web
+	INNER JOIN [ext].[vw_SIR_Endeca_Listings] f WITH (NOLOCK) ON c.IdListing = f.IdListing
+	INNER JOIN [ext].[vw_SIR_Endeca_ListingsAgents] d WITH (NOLOCK) ON c.IdListing_Web = d.IdListing_Web
 		AND d.FieldName = 'IdAgents'
 	INNER JOIN Cache_Agent e ON convert(VARCHAR, e.IdWebsite) + '-a-' + e.IdAgent = SUBSTRING(d.Value + '^', 0, CHARINDEX('^', d.Value + '^'))
 		AND e.IdWebsite = b.Idwebsite
@@ -115,7 +111,7 @@ BEGIN
 		,b.OfficeAddress
 	FROM Listing_PropertyWebsite a WITH (NOLOCK)
 	INNER JOIN Configuration_PropertyWebsiteExpirationNotification b WITH (NOLOCK) ON a.IdListing LIKE CAST(b.IdWebsite AS VARCHAR) + '-%offline%'
-	INNER JOIN [10.80.0.126].[RE_RENO_PersistentRecords].dbo.Endeca_Listings_History EL WITH (NOLOCK) ON EL.IdRecord_Web = REPLACE(a.IdListing, '-offline', '')
+	INNER JOIN [ext].[vw_PersistentRecords_Endeca_Listings_History] EL WITH (NOLOCK) ON EL.IdRecord_Web = REPLACE(a.IdListing, '-offline', '')
 		AND EL.Idwebsite = b.IdWebsite
 	WHERE a.ProcessStatus = 1
 		AND DATEDIFF(DAY, GETDATE(), DateExpired) = b.DayToBeNotified
@@ -251,8 +247,6 @@ located at ' + @OfficeAddress + ' <br>
 		END
 	END
 END
-GO
-
 GRANT EXEC
 	ON [dbo].usp_CRM_PropertyWebsiteExpirationNotification
 	TO [crm]

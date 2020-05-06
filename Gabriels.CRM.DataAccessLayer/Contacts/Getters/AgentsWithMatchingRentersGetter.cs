@@ -8,6 +8,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Gabriels.CRM.DataAccessLayer.Contacts.Search;
 
 
 namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
@@ -16,13 +17,13 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 	{
 		private IElasticSearchClientProvider _elasticSearchClientProvider;
 		private IContactSearchFilterProvider _contactSearchFilterProvider;
-		private readonly IFieldSuffixProvider _fieldSuffixProvider;
+		private readonly IContactsFieldSuffixProvider _contactsFieldSuffixProvider;
 
-		public AgentsWithMatchingRentersGetter(IElasticSearchClientProvider elasticSearchClientProvider, IContactSearchFilterProvider contactSearchFilterProvider, IFieldSuffixProvider fieldSuffixProvider)
+		public AgentsWithMatchingRentersGetter(IElasticSearchClientProvider elasticSearchClientProvider, IContactSearchFilterProvider contactSearchFilterProvider, IContactsFieldSuffixProvider contactsFieldSuffixProvider)
 		{
 			_elasticSearchClientProvider = elasticSearchClientProvider;
 			_contactSearchFilterProvider = contactSearchFilterProvider;
-			_fieldSuffixProvider = fieldSuffixProvider;
+			_contactsFieldSuffixProvider = contactsFieldSuffixProvider;
 
 		}
 		public async Task<IDictionary<string, long?>> GetAsync(string accountHierarchy, string idAgent, DateTime? startDate, LandlordESInfo landlordESInfo)
@@ -50,7 +51,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 										)
 									.Query(query => queryContainer)
 									.Aggregations(aggregation => aggregation.Terms(nameof(queryContainer),
-																	selector => selector.Field(field => field.Account.Suffix(_fieldSuffixProvider.Keyword)).Size(int.MaxValue)));
+																	selector => selector.Field(field => field.Account.Suffix(_contactsFieldSuffixProvider.Keyword)).Size(int.MaxValue)));
 
 			var elasticClient = _elasticSearchClientProvider.GetClient();
 			

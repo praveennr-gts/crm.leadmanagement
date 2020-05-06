@@ -8,12 +8,12 @@ IF OBJECT_ID('usp_Cache_Refresh_OfflineListings_Documents') IS NOT NULL
 	DROP PROCEDURE usp_Cache_Refresh_OfflineListings_Documents
 GO
 
-CREATE PROCEDURE [dbo].usp_Cache_Refresh_OfflineListings_Documents
+CREATE PROCEDURE [dbo].[usp_Cache_Refresh_OfflineListings_Documents]
 AS
 BEGIN
 	SELECT IdListing_Web
 	INTO #Offline_Listings
-	FROM OPENQUERY([10.80.0.179], 'SELECT IdListing_Web FROM RE_SIR_OfflineListings.dbo.Endeca_ListingsByIdWebsite')
+	FROM [ext].[vw_SIROffline_Endeca_ListingsByIdWebsite]
 
 	SELECT IdEmailTemplate
 		,IdListing
@@ -31,8 +31,6 @@ BEGIN
 	FROM EmailTemplate ET
 	INNER JOIN #Offline_Listings_Documents OLD ON ET.IdEmailTemplate = OLD.IdEmailTemplate
 END
-GO
-
 GRANT EXEC
 	ON [dbo].usp_Cache_Refresh_OfflineListings_Documents
 	TO [crm]

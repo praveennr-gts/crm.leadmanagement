@@ -322,57 +322,5 @@ namespace Gabriels.CRM.LeadManagement
 
 			return renderContext;
 		}
-		public static string GetPropertyWebsiteURL()
-		{
-
-			var currentUser = AuthenticationManager.CurrentUser;
-			int IdAppUser = currentUser.IdAppUser;
-			int IdAccount = currentUser.IdAccount;
-			int IdAccountGroup = currentUser.IdAccountGroup;
-			string IdAgent = currentUser.IdAgent;
-
-			var url = "";
-
-			IDataParameter[] parameters =
-			{
-				new SqlParameter("@IdAccountGroup", IdAccountGroup),
-				new SqlParameter("@IdAccount", IdAccount)
-			};
-
-			try
-			{
-				var result = DbHelperSQL.RunProcedure("usp_Configuration_PropertyWebsite", parameters, "record");
-
-				if (result != null && result.Tables[0] != null)
-				{
-					url = Convert.ToString(result.Tables[0].Rows[0]["GeneratePropertyWebsiteAPI"]);
-				}
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(
-					new CRMException(string.Format("UserController.GetPropertyWebsiteURL User {0} Error ", IdAppUser), ex));
-			}
-
-			return url;
-		}
-
-		public static Dictionary<string, List<KeyValuePair<string, string>>> GetSearchFilters()
-		{
-			var currentUser = AuthenticationManager.CurrentUser;
-			var idAppUser = currentUser.IdAppUser;
-			var idAccount = currentUser.IdAccount;
-			var idAccountGroup = currentUser.IdAccountGroup;
-			var website = currentUser.Website;
-			var idAppUserContext = currentUser.CurrentContext.IdAppUserContext;
-
-			return EndecaUtility.GetWebsiteFilters(website.ClientIdWebsite, currentUser.WebsiteAccountHierarchy,
-				(int) currentUser.ListingsQueryAccountFilterType, idAccount, idAccountGroup, idAppUserContext);
-		}
-
-
-
-
-
 	}
 }

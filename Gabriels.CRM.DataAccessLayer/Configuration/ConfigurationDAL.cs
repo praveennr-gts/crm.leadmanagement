@@ -65,7 +65,7 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 		{
 
 			var result = await QueryAsync<dynamic>("usp_Configuration_GetContactSecondaryOwners", new { IdWebsite = idWebsite });
-			
+
 			return Slapper.AutoMapper.MapDynamic<ContactSecondaryOwnerConfigurationInfo>(result);
 		}
 

@@ -10,8 +10,9 @@ namespace Gabriels.CRM.ApplicationService
 	{
 		protected void Application_Start()
 		{
-			GlobalConfiguration.Configure(WebApiConfig.Register);
+			log4net.Config.XmlConfigurator.Configure();
 
+			GlobalConfiguration.Configure(WebApiConfig.Register);
 
 			// Get your HttpConfiguration.
 			var config = GlobalConfiguration.Configuration;

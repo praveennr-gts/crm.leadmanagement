@@ -2,7 +2,7 @@ using Autofac.Extras.DynamicProxy;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
-using Gabriels.CRM.BusinessLayer.Entities.Listings;
+using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
 using Gabriels.CRM.Common.Interceptors.Setup;
 using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 using System;
@@ -63,7 +63,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 		Task ConvertContactToLeadAsync(int idContact, IEnumerable<ContactType> contactTypes);
 
-		Task<Tuple<IEnumerable<Listing>, long>> GetMatchedListingsAsync(decimal? minPrice, decimal? maxPrice, int? bedrooms,
+		Task<Tuple<IEnumerable<ListingES>, int>> GetMatchedListingsAsync(decimal? minPrice, decimal? maxPrice, int? bedrooms,
 			int? bathrooms, IEnumerable<ContactLocation> locations, IEnumerable<PropertyType> propertyTypes, IEnumerable<Channel> channels,
 			int recordsFrom, int recordsTo);
 
@@ -85,7 +85,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 		Task<IEnumerable<ETeamMember>> GetETeamMembersAsync();
 		
-		Task<IEnumerable<Contact>> GetMatchingResidentialBuyersResultsByIdListingAsync(string idListing);
 
 		Task<IEnumerable<ContactConsultant>> GetConsultantsAsync();
 

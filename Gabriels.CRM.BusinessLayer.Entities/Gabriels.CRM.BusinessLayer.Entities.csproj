@@ -63,6 +63,7 @@
     <Reference Include="System.Core" />
     <Reference Include="System.IdentityModel" />
     <Reference Include="System.Runtime.Serialization" />
+    <Reference Include="System.Web.Extensions" />
     <Reference Include="System.Xml.Linq" />
     <Reference Include="System.Data.DataSetExtensions" />
     <Reference Include="Microsoft.CSharp" />
@@ -79,6 +80,7 @@
     <Compile Include="Account\User.cs" />
     <Compile Include="Authorization\ContextAccount.cs" />
     <Compile Include="Configuration\UserStatus.cs" />
+    <Compile Include="Agents\AgentES.cs" />
     <Compile Include="Contacts\ActivityType.cs" />
     <Compile Include="Base\IKey.cs" />
     <Compile Include="Calendar\CalendarEvent.cs" />
@@ -136,8 +138,11 @@
     <Compile Include="Deals\DealType.cs" />
     <Compile Include="DX\LocationSuggestResult.cs" />
     <Compile Include="Enums\ContactTypes.cs" />
+    <Compile Include="Enums\CustomFilter.cs" />
     <Compile Include="Enums\FileType.cs" />
+    <Compile Include="Enums\ListingFilterType.cs" />
     <Compile Include="Enums\ListingsQueryType.cs" />
+    <Compile Include="Configuration\MetaTypeValue.cs" />
     <Compile Include="Enums\PipelineType.cs" />
     <Compile Include="Enums\ShareType.cs" />
     <Compile Include="Enums\SyncProviderType.cs" />
@@ -152,6 +157,11 @@
     <Compile Include="Listings\ListingImpressionsReportData.cs" />
     <Compile Include="Listings\ListingLead.cs" />
     <Compile Include="Listings\PocketListing.cs" />
+    <Compile Include="Listings\ListingsES\ListingAgent.cs" />
+    <Compile Include="Listings\ListingsES\ListingData.cs" />
+    <Compile Include="Listings\ListingsES\ListingDataMultimedia.cs" />
+    <Compile Include="Listings\ListingsES\ListingExtraData.cs" />
+    <Compile Include="Listings\ListingsES\Listing\ListingES.cs" />
     <Compile Include="MarketingAutomationSettings\MarketingAutomationSetting.cs" />
     <Compile Include="MassEmail\MassEmailClickThroughURLStats.cs" />
     <Compile Include="MassEmail\MassEmailContactStats.cs" />

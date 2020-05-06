@@ -163,6 +163,9 @@
     <Compile Include="Account\WelcomeCardsBL.cs" />
     <Compile Include="Account\AdminToolSSOBL.cs" />
     <Compile Include="Account\IAdminToolSSOBL.cs" />
+    <Compile Include="Agents\AgentsBL.cs" />
+    <Compile Include="Agents\IAgentsBL.cs" />
+    <Compile Include="Agents\Mappers\AgentESInfoToAgentESMapperProfile.cs" />
     <Compile Include="Campaign\CampaignBL.cs" />
     <Compile Include="Campaign\CampaignMapperProfile.cs" />
     <Compile Include="Account\AccountMapperProfile.cs" />
@@ -191,7 +194,9 @@
     <Compile Include="Contacts\IContactStatusBulkHandlerBL.cs" />
     <Compile Include="Contacts\IContactTypesBulkHandlerBL.cs" />
     <Compile Include="Contacts\Processsors\ContactCollectionCityRealtyClearingCenterConsultantProcessor.cs" />
+    <Compile Include="Contacts\Processsors\ContactPhoneProcessor.cs" />
     <Compile Include="Contacts\Processsors\IContactCollectionCityRealtyClearingCenterConsultantProcessor.cs" />
+    <Compile Include="Contacts\Processsors\IContactPhoneProcessor.cs" />
     <Compile Include="Contacts\Searchers\AssignedContactsSearcher.cs" />
     <Compile Include="Contacts\Searchers\ContactsSearcher.cs" />
     <Compile Include="Contacts\ContactValidatorBL.cs" />
@@ -288,6 +293,11 @@
     <Compile Include="Listings\Getters\IPocketListingByPocketListingInfoGetter.cs" />
     <Compile Include="Listings\Getters\PocketListingByPocketListingInfoGetter.cs" />
     <Compile Include="Listings\Mappers\PocketListingInfoToPocketListingMapperProfile.cs" />
+    <Compile Include="ListingSearch\IListingSearchFiltersBuilder.cs" />
+    <Compile Include="ListingSearch\ListingSearchFiltersBuilder.cs" />
+    <Compile Include="Listings\Getters\IListingESByListingESInfoGetter.cs" />
+    <Compile Include="Listings\Getters\ListingESByListingESInfoGetter.cs" />
+    <Compile Include="Listings\Mappers\ListingESInfoToListingESMapperProfile.cs" />
     <Compile Include="MarketingAutomationSettings\IMarketingAutomationSettingsBL.cs" />
     <Compile Include="MarketingAutomationSettings\MarketingAutomationSettingsBL.cs" />
     <Compile Include="MarketingAutomationSettings\MarketingAutomationSettingsMapperProfile.cs" />

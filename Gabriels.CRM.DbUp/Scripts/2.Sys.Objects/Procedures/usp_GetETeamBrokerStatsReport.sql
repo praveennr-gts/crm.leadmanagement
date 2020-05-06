@@ -96,7 +96,7 @@ BEGIN
 			ISNULL(@IdRegion, '') = ''
 			OR (
 				ISNULL(@IdRegion, '') <> ''
-				AND c.AccountHierarchy LIKE '%/%' + Convert(VARCHAR, @IdRegion) + '%/%'
+				AND c.AccountHierarchy LIKE '%/' + Convert(VARCHAR, @IdRegion) + '/%'
 				)
 			);
 
