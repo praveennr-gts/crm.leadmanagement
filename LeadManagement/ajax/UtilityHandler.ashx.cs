@@ -226,18 +226,18 @@ namespace LeadManagement.ajax
 				case PreviewGeneratedTemplate:
 				{
 					var idListings = ActionParameters.GetString("idlistings");
-					if (string.IsNullOrEmpty(idListings))
-					{
-						var listing = Gabriels.CRM.LeadCore.Utilities.EndecaUtility.GetRandomRecord(
-							PipelineType.ActiveListings,
-							currentUser.Website.IdWebsite, 
-							RecordType.Listing, 
-							new List<string> {"IdListing"});
-						if (listing != null && listing.Any())
-						{
-							idListings = listing.First().Value;
-						}
-					}
+					//if (string.IsNullOrEmpty(idListings))
+					//{
+					//	var listing = Gabriels.CRM.LeadCore.Utilities.EndecaUtility.GetRandomRecord(
+					//		PipelineType.ActiveListings,
+					//		currentUser.Website.IdWebsite, 
+					//		RecordType.Listing, 
+					//		new List<string> {"IdListing"});
+					//	if (listing != null && listing.Any())
+					//	{
+					//		idListings = listing.First().Value;
+					//	}
+					//}
 
 					var sections = TemplateController.GetEmailTemplateListingSection();
 					var sectionData = sections.Select(
