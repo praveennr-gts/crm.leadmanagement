@@ -3,7 +3,9 @@
 	"version": "1.0.0",
 	"description": "Package used to lint SQL scripts used by DbUp.",
 	"main": "",
-	"dependencies": {},
+	"dependencies": {
+		"grunt": "^1.1.0"
+	},
 	"devDependencies": {
 		"tsqllint": "^1.11.0"
 	},
