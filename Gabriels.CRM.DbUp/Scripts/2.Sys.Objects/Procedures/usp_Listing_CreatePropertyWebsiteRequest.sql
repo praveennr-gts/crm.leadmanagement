@@ -82,6 +82,8 @@ BEGIN
 					,DateExpired
 					,IncludeBilling
 					,IdTemplate
+					,InitialDedicatedDomain
+					,DateAddedInitialDedicatedDomain
 					)
 				VALUES (
 					@IdListing
@@ -90,11 +92,18 @@ BEGIN
 					,DATEADD(MONTH, @MonthExpiration, getdate())
 					,1
 					,@IdTemplate
+					,@DomainName
+					,CASE 
+						WHEN ISNULL(@DomainName, '') <> ''
+							THEN GETDATE()
+						ELSE NULL
+						END
 					)
 
 				SET @IdPropertyWebsite = SCOPE_IDENTITY()
 			END
 			ELSE
+			BEGIN
 				SELECT @IdPropertyWebsite = IdPropertyWebsite
 					,@ExistingDomain = DedicatedDomain
 					,@Recreate = 1
@@ -104,6 +113,36 @@ BEGIN
 						OR IdListing = @IdListing
 						)
 					AND ProcessStatus = 1
+
+				IF (
+						ISNULL(@ExistingDomain, '') = ''
+						AND ISNULL(@DomainName, '') <> ''
+						)
+				BEGIN
+					UPDATE dbo.Listing_PropertyWebsite
+					SET InitialDedicatedDomain = @DomainName
+						,DateAddedInitialDedicatedDomain = GETDATE()
+					WHERE IdPropertyWebsite = @IdPropertyWebsite
+				END
+				ELSE IF (
+						ISNULL(@ExistingDomain, '') <> ''
+						AND ISNULL(@DomainName, '') <> ISNULL(@ExistingDomain, '')
+						)
+				BEGIN
+					INSERT INTO Listing_PropertyWebsite_AdditionalDomain (
+						IdWebsite
+						,IdListing
+						,DomainName
+						,DateCreated
+						,IncludeBilling
+						)
+					SELECT @IdWebsite
+						,@IdListing
+						,@DomainName
+						,GETDATE()
+						,1
+				END
+			END
 
 			INSERT INTO PropertyWebsiteRequest (
 				IdPropertyWebsite
