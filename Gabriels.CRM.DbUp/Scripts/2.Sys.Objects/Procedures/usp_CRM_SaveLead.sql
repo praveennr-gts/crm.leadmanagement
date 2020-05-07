@@ -93,8 +93,9 @@ BEGIN
 		,@AccountHierarchy VARCHAR(200)
 		,@EnableLeadNotification BIT
 		,@RoutingType VARCHAR(100)
-		,@LeadRecordAssociation BIT=0
+		,@LeadRecordAssociation BIT = 0
 		,@EnableNewLeadContacttype BIT = 0
+		,@ClientIdWebsite INT
 
 	SET @DateCreated = ISNULL(@DateCreated, GETDATE())
 	SET @ProcessingTitle = @Title
@@ -277,7 +278,8 @@ BEGIN
 		END
 	END
 
-	SELECT @AccountHierarchy = AccountHierarchy
+	SELECT @AccountHierarchy = AccountHierarchy,
+	@ClientIdWebsite = ClientIdWebSite
 	FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @PrimaryAccount
@@ -581,26 +583,16 @@ BEGIN
 		--------------------------------------------
 		IF @IdAccountGroup = 581
 		BEGIN
-			SET @SQL = 'Select @id = id from Openquery([10.80.0.126],''select top 1 1 as id from [RE_Independent_Brokers].dbo.Endeca_ListingsByIdWebsite_Custom WITH (NOLOCK)
-				WHERE IdWebsite =' + CAST(@IdWebsite AS VARCHAR) + '  and IdListing_web=''''' + @IdRecord + ''''''')'
-			SET @PARAMDEFINITION = N'@id int OUTPUT';
-
-			EXECUTE SP_EXECUTESQL @SQL
-				,@PARAMDEFINITION
-				,@id = @id OUTPUT
+			SET @Id = (select top 1 1 from [ext].[vw_IndBrokers_Endeca_ListingsByIdWebsite_Custom] WITH (NOLOCK)
+				WHERE IdWebsite = @IdWebsite  and IdListing_web= @IdRecord) 
 
 			IF @id = 1
 				AND ISNULL(@ContactIdAgent, '') = ''
 			BEGIN
 				DECLARE @Neighborhood VARCHAR(500)
 
-				SET @SQL_Assign = 'Select @Neighborhood = Neighborhood from Openquery([10.80.0.126],''select AddrNeighborhood_Custom as Neighborhood from [RE_Independent_Brokers].dbo.Endeca_ListingsByIdWebsite_Custom WITH (NOLOCK)
-					WHERE IdWebsite =' + CAST(@IdWebsite AS VARCHAR) + '  and IdListing_web=''''' + @IdRecord + ''''''')'
-				SET @PARAMDEFINITION_Assign = N'@Neighborhood VARCHAR(500) OUTPUT';
-
-				EXECUTE SP_EXECUTESQL @SQL_Assign
-					,@PARAMDEFINITION_Assign
-					,@Neighborhood = @Neighborhood OUTPUT
+				SET @Neighborhood = (Select AddrNeighborhood_Custom from [ext].[vw_IndBrokers_Endeca_ListingsByIdWebsite_Custom] WITH (NOLOCK)
+					WHERE IdWebsite =@IdWebsite and IdListing_web=  @IdRecord)
 
 				SELECT @ContactIdAgent = ISNULL(ProcessingIdAgent, @ContactIdAgent)
 					,@PrimaryAccount = ISNULL(IdAccountPrimary, @PrimaryAccount)
@@ -780,11 +772,14 @@ BEGIN
 			FROM dbo.Lead a --WITH(NOLOCK)
 			INNER JOIN dbo.Contact ct --WITH(NOLOCK)
 				ON a.IdContact = ct.IdContact
+			INNER JOIN dbo.Cache_ParentAccounts cp
+				ON ct.IdAccountGroup=cp.IdAccountGroup AND ct.IdAccount=CP.IdAccount
 			LEFT JOIN ContactEmails cee ON ct.IdContact = cee.Idcontact
 				AND cee.[Primary] = 1
 			WHERE (
 					ct.IdAccount = @PrimaryAccount
 					OR @IdAccount = 0
+					OR cp.ClientIdWebSite=@ClientIdWebsite
 					) -- Add master login deduplication check
 				AND ct.IdAccountGroup = @IdAccountGroup
 				AND ISNULL(cee.Email, '') = ISNULL(@Email, '')
@@ -795,13 +790,13 @@ BEGIN
 							ELSE ISNULL(ct.Firstname, '') + ' ' + ISNULL(ct.LastName, '')
 							END
 						), '')
-				AND ISNULL(ct.IdAgent, '') = ISNULL((
+				AND ((ISNULL(ct.IdAgent, '') = ISNULL((
 						CASE 
 							WHEN @FlagAgentCheck = 1
 								THEN @ContactIdAgent
 							ELSE ct.IdAgent
 							END
-						), '')
+						), '')) OR (ISNULL(ct.IdAgent,'')<>'' AND ISNULL(a.LeadFlag,'')='Company Lead' AND ISNULL(@ContactIdAgent,'')=''))
 				AND ct.Active = 1
 				AND ct.IdContactStatus <> - 10
 			ORDER BY a.IdLead DESC
@@ -834,6 +829,8 @@ BEGIN
 					)
 			BEGIN
 				SELECT @IdLead AS Result
+
+				COMMIT TRANSACTION
 
 				RETURN
 			END
@@ -946,10 +943,14 @@ BEGIN
 						)
 					SET @RoutingActive = 'Y'
 
-				IF (@Channel = 'Rentals' OR ISNULL(@Channel,'')='') AND @ListingPrice <= 5000
-				SET @RoutingType='Rental'
+				IF (
+						@Channel = 'Rentals'
+						OR ISNULL(@Channel, '') = ''
+						)
+					AND @ListingPrice <= 5000
+					SET @RoutingType = 'Rental'
 				ELSE
-				SET @RoutingType = 'Manager'
+					SET @RoutingType = 'Manager'
 
 				IF ISNULL(@ContactIdAgent, '') = ''
 					SET @LeadFlag = 'Company Lead'
@@ -1072,7 +1073,10 @@ BEGIN
 							IdChannel = @IdChannel
 							OR (
 								IdChannel IS NULL
-								AND (ISNULL(@ContactIdAgent, '') = '' OR @IdLeadType = 4104)
+								AND (
+									ISNULL(@ContactIdAgent, '') = ''
+									OR @IdLeadType = 4104
+									)
 								AND AgentAssociation = 0
 								)
 							)
@@ -1085,7 +1089,10 @@ BEGIN
 						IdChannel = @IdChannel
 						OR (
 							IdChannel IS NULL
-							AND (ISNULL(@ContactIdAgent, '') = '' OR @IdLeadType = 4104)
+							AND (
+								ISNULL(@ContactIdAgent, '') = ''
+								OR @IdLeadType = 4104
+								)
 							AND AgentAssociation = 0
 							)
 						)
@@ -1131,14 +1138,14 @@ BEGIN
 			END
 
 			IF @IdContactType IS NOT NULL
-						AND EXISTS (
-							SELECT 1
-							FROM Configuration_LeadConversion_ContactTypes
-							WHERE IdContactType = @IdContactType
-								AND IdChannel IS NULL
-								AND AgentAssociation = 0
-							)
-					SET @EnableNewLeadContacttype = 1
+				AND EXISTS (
+					SELECT 1
+					FROM Configuration_LeadConversion_ContactTypes
+					WHERE IdContactType = @IdContactType
+						AND IdChannel IS NULL
+						AND AgentAssociation = 0
+					)
+				SET @EnableNewLeadContacttype = 1
 
 			--------------------------------------------
 			-- Add Lead
@@ -1184,40 +1191,38 @@ BEGIN
 				,''
 				,3
 
-	EXEC dbo.usp_Utility_AppendRecordLookup @IdRecord = @IdRecord
-			,-- varchar(50)
-			@PropertyThumbnail = @PropertyThumbnail
-			,-- varchar(4000)
-			@Title = @Title
-			,-- varchar(4000)
-			@Channel = @Channel
-			,@PropertyLink = @PropertyLink
-			,@Address = @Address
-
+			EXEC dbo.usp_Utility_AppendRecordLookup @IdRecord = @IdRecord
+				,-- varchar(50)
+				@PropertyThumbnail = @PropertyThumbnail
+				,-- varchar(4000)
+				@Title = @Title
+				,-- varchar(4000)
+				@Channel = @Channel
+				,@PropertyLink = @PropertyLink
+				,@Address = @Address
 
 			INSERT INTO LeadRecordAssociation (
-			IdLead
-			,IdRecord
-			,RecordType
-			,[Message]
-			,ReferrerUrl
-			,RequestDateTime
-			,DateCreated
-			,IdLogMPSEmail
-			)
-		VALUES (
-			@IdLead
-			,@IdRecord
-			,@RecordType
-			,@Message
-			,@SEOUrl
-			,@RequestDateTime
-			,@DateCreated
-			,@IdLogMPSEmail
-			)
+				IdLead
+				,IdRecord
+				,RecordType
+				,[Message]
+				,ReferrerUrl
+				,RequestDateTime
+				,DateCreated
+				,IdLogMPSEmail
+				)
+			VALUES (
+				@IdLead
+				,@IdRecord
+				,@RecordType
+				,@Message
+				,@SEOUrl
+				,@RequestDateTime
+				,@DateCreated
+				,@IdLogMPSEmail
+				)
 
-			SET @LeadRecordAssociation=1
-
+			SET @LeadRecordAssociation = 1
 
 			--------------------------------------------
 			-- Lead Routing
@@ -1261,21 +1266,21 @@ BEGIN
 
 			IF @EnableRouting = 'Y'
 			BEGIN
-			IF @Email NOT LIKE '%gtstest%'
-			BEGIN
-				INSERT INTO Log_LeadRoutingLeads (
-					IdLead
-					,DateRouted
-					,RoutingType
-					)
-				SELECT @IdLead
-					,Getdate()
-					,@RoutingType
+				IF @Email NOT LIKE '%gtstest%'
+				BEGIN
+					INSERT INTO Log_LeadRoutingLeads (
+						IdLead
+						,DateRouted
+						,RoutingType
+						)
+					SELECT @IdLead
+						,Getdate()
+						,@RoutingType
 
-				EXEC usp_Utility_StartLeadRouting @IdLead = @IdLead
-					,@Title = @ProcessingTitle
-					,@ListingPrice = @ListingPrice ----New Parameter for the SP to get the title of the new lead and identify the routing
-			END
+					EXEC usp_Utility_StartLeadRouting @IdLead = @IdLead
+						,@Title = @ProcessingTitle
+						,@ListingPrice = @ListingPrice ----New Parameter for the SP to get the title of the new lead and identify the routing
+				END
 			END
 			ELSE
 			BEGIN
@@ -1469,45 +1474,52 @@ BEGIN
 		FROM dbo.Lead
 		WHERE IdLead = @IdLead
 
+		DELETE CT
+		FROM ContactTypes CT
+		INNER JOIN Configuration_MyPortfolioUsers CP ON CT.IdContactType = CP.IdContactType
+		LEFT JOIN Configuration_CorpRegionWebsiteMapping CW ON CW.CorpIdWebsite = CP.IdWebsite
+		WHERE CT.IdContact = @IdContact
+			AND (
+				CP.IdWebsite = @IdWebsite
+				OR CW.RegionIdWebsite = @IdWebsite
+				)
 
-		IF @LeadRecordAssociation=0
-		Begin
-		--------------------------------------------
-		-- Record Lookup
-		--------------------------------------------
-		EXEC dbo.usp_Utility_AppendRecordLookup @IdRecord = @IdRecord
-			,-- varchar(50)
-			@PropertyThumbnail = @PropertyThumbnail
-			,-- varchar(4000)
-			@Title = @Title
-			,-- varchar(4000)
-			@Channel = @Channel
-			,@PropertyLink = @PropertyLink
-			,@Address = @Address
+		IF @LeadRecordAssociation = 0
+		BEGIN
+			--------------------------------------------
+			-- Record Lookup
+			--------------------------------------------
+			EXEC dbo.usp_Utility_AppendRecordLookup @IdRecord = @IdRecord
+				,-- varchar(50)
+				@PropertyThumbnail = @PropertyThumbnail
+				,-- varchar(4000)
+				@Title = @Title
+				,-- varchar(4000)
+				@Channel = @Channel
+				,@PropertyLink = @PropertyLink
+				,@Address = @Address
 
-			
-		INSERT INTO LeadRecordAssociation (
-			IdLead
-			,IdRecord
-			,RecordType
-			,[Message]
-			,ReferrerUrl
-			,RequestDateTime
-			,DateCreated
-			,IdLogMPSEmail
-			)
-		VALUES (
-			@IdLead
-			,@IdRecord
-			,@RecordType
-			,@Message
-			,@SEOUrl
-			,@RequestDateTime
-			,@DateCreated
-			,@IdLogMPSEmail
-			)
-
-			END
+			INSERT INTO LeadRecordAssociation (
+				IdLead
+				,IdRecord
+				,RecordType
+				,[Message]
+				,ReferrerUrl
+				,RequestDateTime
+				,DateCreated
+				,IdLogMPSEmail
+				)
+			VALUES (
+				@IdLead
+				,@IdRecord
+				,@RecordType
+				,@Message
+				,@SEOUrl
+				,@RequestDateTime
+				,@DateCreated
+				,@IdLogMPSEmail
+				)
+		END
 
 		UPDATE Lead
 		SET DateLastActive = Getdate()
@@ -1749,9 +1761,12 @@ BEGIN
 			END
 		END
 
-		IF (@EnableNewLeadContacttype = 0 AND 
-				(@Channel = 'Sales'
-				OR ISNULL(@Channel, '') = '')
+		IF (
+				@EnableNewLeadContacttype = 0
+				AND (
+					@Channel = 'Sales'
+					OR ISNULL(@Channel, '') = ''
+					)
 				)
 		BEGIN
 			SELECT @IdContactType = IdContactType
@@ -1772,7 +1787,10 @@ BEGIN
 					,@IdContactType
 		END
 
-		IF (@EnableNewLeadContacttype = 0 AND @Channel = 'Rentals')
+		IF (
+				@EnableNewLeadContacttype = 0
+				AND @Channel = 'Rentals'
+				)
 		BEGIN
 			SELECT @IdContactType = IdContactType
 			FROM dbo.Contact_ContactTypes
@@ -1857,7 +1875,9 @@ BEGIN
 		--				@IdCacheTypeList = @IdCacheTypeList,
 		--				@SignatureList = @SignatureList
 		--	END 
+
 		COMMIT TRANSACTION
+
 	END
 
 	-------------------------------------------------------------------------------------------------------------------------
@@ -1881,8 +1901,7 @@ BEGIN
 	-- Get IdLead
 	-------------------------------------------------------------------------------------------------------------------------
 	SELECT @IdLead AS Result
-
-	/*DELETE
+		/*DELETE
 	FROM SaveLead_Log
 	WHERE Id = @SaveLeadIdLog
 		AND ISNULL(@Idlead, '') <> ''*/
@@ -1939,6 +1958,9 @@ BEGIN
 		--			@DateCreated = @DateCreated
 		--	END
 END
+
+GO
+
 GRANT EXEC
 	ON [dbo].usp_CRM_SaveLead
 	TO [crm]

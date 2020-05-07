@@ -18,14 +18,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
         /// <returns></returns>
         public ContactSyncApi(ApiClient apiClient = null)
         {
-            if (apiClient == null) // use the default one in Configuration
-            {
-                this.ApiClient = Configuration.DefaultApiClient;
-            }
-            else
-            {
-                this.ApiClient = apiClient;
-            }
+            // if apiClient sent as parameter is null, use the default one in Configuration
+            this.ApiClient = apiClient ?? Configuration.ProdApiClient;
         }
 
         /// <summary>
@@ -38,11 +32,19 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
         }
 
         /// <summary>
+        /// Initializes a new instance of the <see cref="ContactSyncApi"/> class.
+        /// </summary>
+        /// <returns></returns>
+        public ContactSyncApi(string basePath, string token)
+        {
+            this.ApiClient = new ApiClient(basePath, token);
+        }
+
+        /// <summary>
         /// Gets the base path of the API client.
         /// </summary>
-        /// <param name="basePath">The base path</param>
         /// <value>The base path</value>
-        public string GetBasePath(string basePath)
+        public string BasePath()
         {
             return this.ApiClient.BasePath;
         }
@@ -60,9 +62,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
         /// <summary>
         /// Gets the authorization token of the API client.
         /// </summary>
-        /// <param name="token">The authorization token</param>
         /// <value>The authorization token</value>
-        public string GetToken(string token)
+        public string Token()
         {
             return this.ApiClient.Token;
         }
@@ -72,7 +73,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
         /// </summary>
         /// <param name="token">The authorization token</param>
         /// <value>The authorization token</value>
-        public void SeToken(string token)
+        public void SetToken(string token)
         {
             this.ApiClient.Token = token;
         }
@@ -178,18 +179,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
 
             // make the HTTP request
             var response = (IRestResponse) await ApiClient.CallApiAsync(path, Method.POST, queryParams, postBody, headerParams, formParams, fileParams, authSettings);
-
-            //TODO: see if this is true!
-            // Do no throw error here because we can't process the good ones anymore.
-            //if (((int) response.StatusCode) >= 400)
-            //{
-            //    throw new ApiException((int) response.StatusCode, $"Error calling CreateContactsWithList: {response.Content}", response.Content);
-            //}
-            //else if (((int) response.StatusCode) == 0)
-            //{
-            //    throw new ApiException((int) response.StatusCode, $"Error calling CreateContactsWithList: {response.ErrorMessage}", response.ErrorMessage);
-            //}
-
+            
             return (List<CustomerOperationResponse>) ApiClient.Deserialize(response.Content, typeof(List<CustomerOperationResponse>), response.Headers);
         }
 
@@ -221,13 +211,12 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
             var headerParams = new Dictionary<string, string>();
             var formParams = new Dictionary<string, string>();
             var fileParams = new Dictionary<string, FileParameter>();
-            string postBody = null;
 
             // authentication setting, if any
             var authSettings = new[] {"ReSource"};
 
             // make the HTTP request
-            var response = (IRestResponse) await ApiClient.CallApiAsync(path, Method.DELETE, queryParams, postBody, headerParams, formParams, fileParams, authSettings);
+            var response = (IRestResponse) await ApiClient.CallApiAsync(path, Method.DELETE, queryParams, null, headerParams, formParams, fileParams, authSettings);
 
             if (((int) response.StatusCode) >= 400)
             {
@@ -237,8 +226,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
             {
                 throw new ApiException((int) response.StatusCode, "Error calling DeleteContact: " + response.ErrorMessage, response.ErrorMessage);
             }
-
-            //return (CustomerOperationResponse)ApiClient.Deserialize(response.Content, typeof(CustomerOperationResponse), response.Headers);
         }
 
         /// <summary>
@@ -345,18 +332,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
 
             // make the HTTP request
             var response = (IRestResponse) await ApiClient.CallApiAsync(path, Method.PUT, queryParams, postBody, headerParams, formParams, fileParams, authSettings);
-
-            //TODO: see if this is true!
-            // Do no throw error here because we can't process the good ones anymore.
-            //if (((int) response.StatusCode) >= 400)
-            //{
-            //    throw new ApiException((int) response.StatusCode, $"Error calling UpdateContactsWithList: {response.Content}", response.Content);
-            //}
-            //else if (((int) response.StatusCode) == 0)
-            //{
-            //    throw new ApiException((int) response.StatusCode, $"Error calling UpdateContactsWithList: {response.ErrorMessage}", response.ErrorMessage);
-            //}
-
+            
             return (List<CustomerOperationResponse>) ApiClient.Deserialize(response.Content, typeof(List<CustomerOperationResponse>), response.Headers);
         }
     }

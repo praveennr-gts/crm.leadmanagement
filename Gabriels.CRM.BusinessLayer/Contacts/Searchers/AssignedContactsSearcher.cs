@@ -66,9 +66,13 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			var endAssignedServerDate = timeConvertedToServerTimeZone ?? new DateTime();
 			
 			IEnumerable<int> consultants = null;
-			var filterConsultants = idAppUserConsultant != null ? new List<int> { idAppUserConsultant.Value } : null;
+			var filterConsultants = idAppUserConsultant != null ? new List<int> { idAppUserConsultant.Value } : new List<int>();
 			if (_authorizationManager.UserHasConsultantBehaviour && user.IsAgent)
 			{
+				if (string.Equals(idAgent, user.IdAgent, StringComparison.CurrentCultureIgnoreCase))
+				{
+					idAgent = null;
+				}
 				consultants = new List<int> { user.IdAppUser };
 			}
 			else if (_authorizationManager.UserHasCityRealtyManagerBehaviour)

@@ -8,15 +8,15 @@ IF OBJECT_ID('ext.vw_SIR_Endeca_ListingsByIdWebsite') IS NOT NULL
 	DROP VIEW [ext].[vw_SIR_Endeca_ListingsByIdWebsite]
 GO
 
-
 CREATE VIEW [ext].[vw_SIR_Endeca_ListingsByIdWebsite]
 AS
-
 	SELECT
-		IdListing_Web,
+		IdWebsite,
 		IdListing,
-		IdWebSite
-	FROM [$SIREndecaServer$].[$SIREndecaDBName$].dbo.Endeca_ListingsByIdWebsite
-	
+		IdListing_Web
+	FROM [CRM_AffinityData].[facade].[vw_SIR_Endeca_ListingsByIdWebsite];
+
+
 GO
+
 

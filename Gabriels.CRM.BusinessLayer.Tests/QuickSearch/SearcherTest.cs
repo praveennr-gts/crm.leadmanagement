@@ -1,12 +1,15 @@
-﻿using System.Linq;
+﻿using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using Gabriels.CRM.BusinessLayer.Contacts;
+using Gabriels.CRM.BusinessLayer.Contacts.Searchers;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BusinessLayer.Entities.Common;
+using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using Gabriels.CRM.BusinessLayer.QuickSearch.Searcher;
 using Gabriels.CRM.Common.Authorization;
-using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 using Gabriels.CRM.DataAccessLayer.Entities.QuickSearch;
-using Gabriels.CRM.DataAccessLayerContracts.Contacts.Getters;
 using Gabriels.CRM.DataAccessLayerContracts.QuickSearch;
 using Moq;
 using NUnit.Framework;
@@ -101,12 +104,23 @@ namespace Gabriels.CRM.BusinessLayer.Tests.QuickSearch
 		{
 			//Arrange
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
-			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
+				.Returns(new ApplicationUser {Website = new Website()});
 
-			var contactDetailsQuickSearchResultsGetter = new Mock<IContactDetailsQuickSearchResultsGetter>();
-			contactDetailsQuickSearchResultsGetter.Setup(getter => getter.GetAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<CancellationToken>())).Returns(() => Task.FromResult(Enumerable.Empty<ContactESInfo>()));
+			var contactsBL = new Mock<IContactsBL>();
+			contactsBL.Setup(bl => bl.GetContactTypesAsync(It.IsAny<int?>()))
+				.Returns(Task.FromResult(Enumerable.Empty<ContactType>()));
 
-			var searcher = new ContactDetailsSearcher(applicationUserProvider.Object, contactDetailsQuickSearchResultsGetter.Object);	
+			var contactsSearcher = new Mock<IContactsSearcher>();
+			contactsSearcher.Setup(getter => getter.SearchContactsAsync(It.IsAny<string>(),
+					It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<int?>(),
+					It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(),
+					It.IsAny<IEnumerable<ContactType>>(), It.IsAny<IEnumerable<ContactType>>(),
+					It.IsAny<IEnumerable<IntValue>>(), It.IsAny<IEnumerable<IntValue>>(),
+					It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<bool?>()))
+				.Returns(Task.FromResult(Enumerable.Empty<Contact>()));
+
+			var searcher = new ContactDetailsSearcher(applicationUserProvider.Object, contactsBL.Object, contactsSearcher.Object);	
 
 			//Act
 			var result = await searcher.GetQuickSearchResultsAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<CancellationToken>());
@@ -152,12 +166,23 @@ namespace Gabriels.CRM.BusinessLayer.Tests.QuickSearch
 		{
 			//Arrange
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
-			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
+				.Returns(new ApplicationUser {Website = new Website()});
 
-			var leadsDetailsQuickSearchResultsGetter = new Mock<ILeadsDetailsQuickSearchResultsGetter>();
-			leadsDetailsQuickSearchResultsGetter.Setup(getter => getter.GetAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<CancellationToken>())).Returns(() => Task.FromResult(Enumerable.Empty<ContactESInfo>()));
+			var contactsBL = new Mock<IContactsBL>();
+			contactsBL.Setup(bl => bl.GetContactTypesAsync(It.IsAny<int?>()))
+				.Returns(Task.FromResult(Enumerable.Empty<ContactType>()));
 
-			var searcher = new LeadsDetailsSearcher(applicationUserProvider.Object, leadsDetailsQuickSearchResultsGetter.Object);
+			var contactsSearcher = new Mock<IContactsSearcher>();
+			contactsSearcher.Setup(getter => getter.SearchContactsAsync(It.IsAny<string>(),
+					It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<int?>(),
+					It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(),
+					It.IsAny<IEnumerable<ContactType>>(), It.IsAny<IEnumerable<ContactType>>(),
+					It.IsAny<IEnumerable<IntValue>>(), It.IsAny<IEnumerable<IntValue>>(),
+					It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<bool?>()))
+				.Returns(Task.FromResult(Enumerable.Empty<Contact>()));
+
+			var searcher = new LeadsDetailsSearcher(applicationUserProvider.Object, contactsBL.Object, contactsSearcher.Object);
 
 			//Act
 			var result = await searcher.GetQuickSearchResultsAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<CancellationToken>());
@@ -395,12 +420,23 @@ namespace Gabriels.CRM.BusinessLayer.Tests.QuickSearch
 		{
 			//Arrange
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
-			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
+				.Returns(new ApplicationUser {Website = new Website()});
 
-			var customerDetailsQuickSearchResultsGetter = new Mock<ICustomerDetailsQuickSearchResultsGetter>();
-			customerDetailsQuickSearchResultsGetter.Setup(getter => getter.GetAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<CancellationToken>())).Returns(() => Task.FromResult(Enumerable.Empty<ContactESInfo>()));
+			var contactsBL = new Mock<IContactsBL>();
+			contactsBL.Setup(bl => bl.GetContactTypesAsync(It.IsAny<int?>()))
+				.Returns(Task.FromResult(Enumerable.Empty<ContactType>()));
 
-			var searcher = new CustomerDetailsSearcher(applicationUserProvider.Object, customerDetailsQuickSearchResultsGetter.Object);
+			var contactsSearcher = new Mock<IContactsSearcher>();
+			contactsSearcher.Setup(getter => getter.SearchContactsAsync(It.IsAny<string>(),
+					It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<int?>(),
+					It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(),
+					It.IsAny<IEnumerable<ContactType>>(), It.IsAny<IEnumerable<ContactType>>(),
+					It.IsAny<IEnumerable<IntValue>>(), It.IsAny<IEnumerable<IntValue>>(),
+					It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<bool?>()))
+				.Returns(Task.FromResult(Enumerable.Empty<Contact>()));
+
+			var searcher = new CustomerDetailsSearcher(applicationUserProvider.Object, contactsBL.Object, contactsSearcher.Object);
 
 			//Act
 			var result = await searcher.GetQuickSearchResultsAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<CancellationToken>());

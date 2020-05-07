@@ -138,6 +138,7 @@
     <Compile Include="Contacts\Processors\ContactCollectionCompanyInfoProcessorTest.cs" />
     <Compile Include="Contacts\Processors\ContactCollectionCityRealtyClearingCenterConsultantProcessorTest.cs" />
     <Compile Include="Contacts\Processors\ContactCollectionParentContactProcessorTest.cs" />
+    <Compile Include="Contacts\Processors\ContactPhoneProcessorTest.cs" />
     <Compile Include="Deals\Processors\DealCollectionProcessorTest.cs" />
     <Compile Include="Help\ConfluenceHelpBLTest.cs" />
     <Compile Include="Deals\DealsBLTest.cs" />
@@ -158,6 +159,7 @@
     <Compile Include="Contacts\MetadataMappers\ClientCustomerTypeMetadataMapperTest.cs" />
     <Compile Include="Contacts\MetadataMappers\ChannelMetadataMapperTest.cs" />
     <Compile Include="Contacts\Processors\ContactCollectionConsultantProcessorTest.cs" />
+    <Compile Include="Reports\TemplateEventBLTest.cs" />
     <Compile Include="Saml\IdentityProviderLoggerBLTests.cs" />
     <Compile Include="Security\DecryptorTest.cs" />
     <Compile Include="Security\EncryptorTest.cs" />

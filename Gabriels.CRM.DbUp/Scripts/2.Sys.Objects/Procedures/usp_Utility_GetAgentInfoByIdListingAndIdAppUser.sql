@@ -36,7 +36,7 @@ BEGIN
 	IF @IdAccountGroup = 10
 	BEGIN
 		SELECT @Agents = value
-		FROM [$SIREndecaServer$].$SIREndecaDBName$.dbo.Endeca_ListingsAgents WITH (NOLOCK)
+		FROM [ext].[vw_SIR_Endeca_ListingsAgents] WITH (NOLOCK)
 		WHERE IdListing_Web = @IdListing
 			AND fieldname = 'idagents'
 
@@ -61,7 +61,7 @@ BEGIN
 	ELSE IF @IdAccountGroup = 170
 	BEGIN
 		SELECT @Agents = value
-		FROM [$CIREEndecaServer$].$CIREEndecaDBName$.dbo.Endeca_ListingsAgents WITH (NOLOCK)
+		FROM [ext].[vw_CIRE_Endeca_ListingsAgents] WITH (NOLOCK)
 		WHERE IdListing_Web = @IdListing
 			AND fieldname = 'idagents'
 
@@ -86,7 +86,7 @@ BEGIN
 	ELSE IF @IdAccountGroup = 526
 	BEGIN
 		SELECT @Agents = value
-		FROM [$DEEndecaServer$].$DEEndecaDBName$.dbo.Endeca_ListingsAgents WITH (NOLOCK)
+		FROM [ext].[vw_IndBrokersG2_Endeca_ListingsAgents] WITH (NOLOCK)
 		WHERE IdListing_Web = @IdListing
 			AND fieldname = 'idagents'
 
@@ -111,7 +111,7 @@ BEGIN
 	ELSE IF @IdAccountGroup = 279
 	BEGIN
 		SELECT @Agents = value
-		FROM [$TTREndecaServer$].$TTREndecaDBName$.dbo.Endeca_ListingsAgents WITH (NOLOCK)
+		FROM [ext].[vw_SIRAffG1_Endeca_ListingsAgents] WITH (NOLOCK)
 		WHERE IdListing_Web = @IdListing
 			AND fieldname = 'idagents'
 
@@ -136,7 +136,7 @@ BEGIN
 	ELSE IF @IdAccountGroup = 279
 	BEGIN
 		SELECT @Agents = value
-		FROM [$TTREndecaServer$].$TTREndecaDBName$.dbo.Endeca_ListingsAgents WITH (NOLOCK)
+		FROM [ext].[vw_SIRAffG1_Endeca_ListingsAgents] WITH (NOLOCK)
 		WHERE IdListing_Web = @IdListing
 			AND fieldname = 'idagents'
 
@@ -166,7 +166,7 @@ BEGIN
 			)
 	BEGIN
 		SELECT @Agents = value
-		FROM [$IBG3EndecaServer$].$IBG3EndecaDBName$.dbo.Endeca_ListingsAgents WITH (NOLOCK)
+		FROM [ext].[vw_IndBrokersG3_Endeca_ListingsAgents] WITH (NOLOCK)
 		WHERE IdListing_Web = @IdListing
 			AND fieldname = 'idagents'
 
@@ -191,7 +191,7 @@ BEGIN
 	ELSE
 	BEGIN
 		SELECT @Agents = value
-		FROM [$IBEndecaServer$].$IBEndecaDBName$.dbo.Endeca_ListingsAgents WITH (NOLOCK)
+		FROM [ext].[vw_IndBrokers_Endeca_ListingsAgents] WITH (NOLOCK)
 		WHERE IdListing_Web = @IdListing
 			AND fieldname = 'idagents'
 
@@ -214,8 +214,6 @@ BEGIN
 		LEFT JOIN AppUser c ON b.IdAgent = c.IdRecord
 	END
 END
-GO
-
 GRANT EXEC
 	ON [dbo].usp_Utility_GetAgentInfoByIdListingAndIdAppUser
 	TO [crm]

@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using Gabriels.CRM.Common.Enums;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;
 using Nest;
@@ -78,7 +79,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 
 				IUpdateResponse<T> response = await elasticClient.UpdateAsync(new UpdateRequest<T, object>(new Id(id))
 				{
-					Doc = partialDocument, 
+					Doc = partialDocument,
 					DocAsUpsert = true
 				});
 

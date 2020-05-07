@@ -4,6 +4,7 @@ using Gabriels.CRM.BusinessLayer.Contacts;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Teams;
+using Gabriels.CRM.BusinessLayer.Listings;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.ContextDataProvider;
 using Gabriels.CRM.Common.Logging;
@@ -89,6 +90,7 @@ namespace LeadManagement.ajax
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
 		public IDynamicDataProviderFactory DynamicDataProviderFactory { get; set; }
 		public ITeamsBL TeamsBL { get; set; }
+		public IListingsBL ListingsBL { get; set; }
 
 		public override async Task<ProcessActionResult> GetActionResult(string action)
 		{
@@ -1191,7 +1193,7 @@ namespace LeadManagement.ajax
 							renderData.Add("allselected", ActionParameters.GetString("allselected"));
 						}
 
-						var listing = ListingController.GetListingByIdMLS(ActionParameters.GetString("IdMLS"));
+						var listing = await ListingsBL.GetListingByIdMLSAsync(ActionParameters.GetString("IdMLS"));
 						renderData.Add("listing", listing);
 						const string template = @"
    <table border='0' cellpadding='0' cellspacing='0' style='color:#707070;font-family:Helvetica,Arial,sans-serif;font-size:12px;line-height:160%' width='680'>

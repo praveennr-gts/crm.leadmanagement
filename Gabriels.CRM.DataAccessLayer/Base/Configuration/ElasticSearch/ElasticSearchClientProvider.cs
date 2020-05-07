@@ -1,5 +1,6 @@
 ﻿using Elasticsearch.Net;
 using Gabriels.CRM.Common.Constants;
+using Gabriels.CRM.Common.Enums;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;
 using Nest;
 using Nest.JsonNetSerializer;
@@ -9,7 +10,7 @@ using System;
 
 namespace Gabriels.CRM.DataAccessLayer.Base.Configuration.ElasticSearch
 {
-	class ElasticSearchClientProvider: IElasticSearchClientProvider
+	internal class ElasticSearchClientProvider: IElasticSearchClientProvider
 	{
 		private readonly IElasticSearchConfigurationProvider _elasticSearchConfigurationProvider;
 
@@ -18,10 +19,10 @@ namespace Gabriels.CRM.DataAccessLayer.Base.Configuration.ElasticSearch
 			_elasticSearchConfigurationProvider = elasticSearchConfigurationProvider;
 		}
 
-		public ElasticClient GetClient()
+		public ElasticClient GetClient(ElasticSearchType type = ElasticSearchType.Contacts)
 		{
-			var connectionSettings = new ConnectionSettings(new SingleNodeConnectionPool(
-						new Uri(_elasticSearchConfigurationProvider.Uri)),
+			var connectionSettings = new ConnectionSettings(
+					new SingleNodeConnectionPool(new Uri(_elasticSearchConfigurationProvider.GetUri(type))),
 					(builtin, settings) =>
 						new JsonNetSerializer(builtin, settings, () => new JsonSerializerSettings
 							{
@@ -31,7 +32,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base.Configuration.ElasticSearch
 							},
 							resolver => resolver.NamingStrategy = new SnakeCaseNamingStrategy()
 						))
-				.DefaultIndex(_elasticSearchConfigurationProvider.Alias)
+				.DefaultIndex(_elasticSearchConfigurationProvider.GetAlias(type))
 				.DisableDirectStreaming();
 				//.EnableDebugMode().PrettyJson();
 

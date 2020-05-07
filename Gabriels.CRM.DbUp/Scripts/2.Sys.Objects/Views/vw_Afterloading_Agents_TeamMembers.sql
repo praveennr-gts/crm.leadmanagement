@@ -4,67 +4,63 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('vw_Afterloading_Agents_TeamMembers') IS NOT NULL
-	DROP VIEW [vw_Afterloading_Agents_TeamMembers]
+IF OBJECT_ID('dbo.vw_Afterloading_Agents_TeamMembers') IS NOT NULL
+	DROP VIEW [dbo].[vw_Afterloading_Agents_TeamMembers]
 GO
 
 CREATE VIEW [dbo].[vw_Afterloading_Agents_TeamMembers]
 AS
-SELECT *
-FROM OPENQUERY([$SIREndecaServer$], 'SELECT 
+SELECT 
 		AdminGroupId			= AdminGroupId,		
 		IdAccountGroup			= IdAccountGroup,
 		IdAgent					= IdAgent,
 		AgentTeamId				=  AgentTeamId		
-	FROM $SIREndecaDBName$.dbo.Agents_TeamMembers')
+	FROM [ext].[vw_SIR_Agents_TeamMembers]
 
 UNION
 
-SELECT *
-FROM OPENQUERY([$IBEndecaServer$], 'SELECT 
+SELECT 
 		AdminGroupId			= AdminGroupId,			
 		IdAccountGroup			= IdAccountGroup,
 		IdAgent					= IdAgent,
 		AgentTeamId				=  AgentTeamId
-	FROM $IBEndecaDBName$.dbo.Agents_TeamMembers')
+	FROM [ext].[vw_IndBrokers_Agents_TeamMembers]
 
 UNION
 
-SELECT *
-FROM OPENQUERY([$CIREEndecaServer$], 'SELECT 
+SELECT 
 		AdminGroupId			= AdminGroupId,		
 		IdAccountGroup			= IdAccountGroup,
 		IdAgent					= IdAgent,
 		AgentTeamId				=  AgentTeamId
-	FROM $CIREEndecaDBName$.dbo.Agents_TeamMembers')
+	FROM [ext].[vw_CIRE_Agents_TeamMembers]
 
 UNION
 
-SELECT *
-FROM OPENQUERY([$TTREndecaServer$], 'SELECT 
+SELECT 
 		AdminGroupId			= AdminGroupId,		
 		IdAccountGroup			= IdAccountGroup,
 		IdAgent					= IdAgent,
 		AgentTeamId				=  AgentTeamId 
-	FROM $TTREndecaDBName$.dbo.Agents_TeamMembers')
+	FROM [ext].[vw_SIRAffG1_Agents_TeamMembers]
 
 UNION
 
-SELECT *
-FROM OPENQUERY([$DEEndecaServer$], 'SELECT 
+SELECT 
 		AdminGroupId			= AdminGroupId,			
 		IdAccountGroup			= IdAccountGroup,
 		IdAgent					= IdAgent,
 		AgentTeamId				=  AgentTeamId 
-	FROM [$DEEndecaDBName$].dbo.Agents_TeamMembers')
+	FROM [ext].[vw_IndBrokersG2_Agents_TeamMembers]
 
 UNION
 
-SELECT *
-FROM OPENQUERY([$IBG3EndecaServer$], 'SELECT 
+SELECT 
 		AdminGroupId			= AdminGroupId,			
 		IdAccountGroup			= IdAccountGroup,
 		IdAgent					= IdAgent,
 		AgentTeamId				=  AgentTeamId 
-	FROM [$IBG3EndecaDBName$].dbo.Agents_TeamMembers')
+	FROM [ext].[vw_IndBrokersG3_Agents_TeamMembers]
 GO
+
+
