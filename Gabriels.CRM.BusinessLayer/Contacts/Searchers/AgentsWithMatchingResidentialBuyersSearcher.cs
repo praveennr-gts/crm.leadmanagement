@@ -3,6 +3,7 @@ using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Contacts.Getters;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using Gabriels.CRM.BusinessLayer.Listings;
+using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 using Gabriels.CRM.DataAccessLayerContracts.Account;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts.Getters;
@@ -23,6 +24,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 		private readonly IAgentsWithMatchingResidentialBuyersGetter _agentsWithMatchingResidentialBuyersGetter;
 		private readonly IMatchingResidentialBuyerIdsGetter _matchingResidentialBuyerIdsGetter;
 		private readonly IListingsBL _listingsBL;
+		private readonly IApplicationUserProvider _applicationUserProvider;
 
 
 		public AgentsWithMatchingResidentialBuyersSearcher(IAgentsWithMatchingResidentialBuyersGetter agentsWithMatchingResidentialBuyersGetter,
@@ -40,7 +42,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 		public AgentsWithMatchingResidentialBuyersSearcher(IAgentsWithMatchingResidentialBuyersGetter agentsWithMatchingResidentialBuyersGetter,
 	IContactsByContactIdsResultGetter contactsByContactIdsResultGetter,
 	IMatchingResidentialBuyerIdsGetter matchingResidentialBuyerIdsGetter,
-	IAccountDAL accountDAL, IListingsBL listingsBL)
+	IAccountDAL accountDAL, IListingsBL listingsBL, IApplicationUserProvider applicationUserProvider)
 		{
 
 			_agentsWithMatchingResidentialBuyersGetter = agentsWithMatchingResidentialBuyersGetter;
@@ -48,6 +50,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			_matchingResidentialBuyerIdsGetter = matchingResidentialBuyerIdsGetter;
 			_accountDAL = accountDAL;
 			_listingsBL = listingsBL;
+			_applicationUserProvider = applicationUserProvider;
 
 		}
 		public async Task<IEnumerable<AgentMatchingResidentialBuyers>> GetAsync(int idContact)
@@ -106,7 +109,10 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 
 		public async Task<IEnumerable<AgentMatchingResidentialBuyers>> GetAsync(string idListing)
 		{
-		
+			var user = _applicationUserProvider.GetApplicationUser();
+			
+			var account = user.AccountHierarchy;		
+
 			var fields = new[] { "account", "agents.id", "addresses.country", "addresses.city", "addresses.stateAbbreviation", "addresses.zip", "price", "features.bedrooms", "features.baths" };
 
 			var listingESList = await _listingsBL.GetRecordsByIdsAsync(null, new string[] { idListing }, fields, Common.Enums.ElasticSearchType.Listings);
@@ -115,11 +121,13 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			{
 				return new List<AgentMatchingResidentialBuyers>();
 			}
-
-			var listing = listingESList.Item1.ToList().First();
 			
-			var matchingBuyersIds = await _matchingResidentialBuyerIdsGetter.GetListingMatchingResidentialBuyersIdsFromOtherAgents(listing.Account,
-				!String.IsNullOrEmpty(listing.IdAgents) ? listing.IdAgents.Split('^')[0] : "",
+			var listing = listingESList.Item1.ToList().First();
+
+			var listingIdAgents = (!string.IsNullOrEmpty(listing.IdAgents) ? listing.IdAgents.Split('^') : new string[] { }).ToList();
+
+			var matchingBuyersIds = await _matchingResidentialBuyerIdsGetter.GetListingMatchingResidentialBuyersIdsFromOtherAgents(user.CurrentContext.IdAppUserContext,
+				listingIdAgents.ConvertAll(item => new DataAccessLayer.Entities.Common.StringValueInfo { Value = item }),
 				listing.AddrCountry, listing.AddrStateAbbr,
 				listing.AddrCity,
 				listing.AddrZip);

@@ -4,7 +4,9 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Gabriels.CRM.DataAccessLayer.Base;
+using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
+using Gabriels.CRM.DataAccessLayer.Utilities;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts.Getters;
@@ -70,17 +72,18 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 			});
 		}
 		
-		public async Task<IEnumerable<int>> GetListingMatchingResidentialBuyersIdsFromOtherAgents(string accountHierarchy, string idAgent, string country, string state, string city, string zip)
+		public async Task<IEnumerable<int>> GetListingMatchingResidentialBuyersIdsFromOtherAgents(int idAppUserContext, IEnumerable<StringValueInfo> listingIdAgents, string country, string state, string city, string zip)
 		{
 			return await QueryAsync<int>("usp_CRM_GetListingMatchingResidentialBuyersIdsFromOtherAgents", new
 			{
-				AccountHierarchy = accountHierarchy,
-				IdAgent = idAgent,
+				IdAppUserContext = idAppUserContext,
+				ListingIdAgents = (listingIdAgents ?? new List<StringValueInfo>()).AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType),
 				Country = country,
 				State = state,
 				City = city,
 				Zip = zip
 			});
+
 		}
 
 	}

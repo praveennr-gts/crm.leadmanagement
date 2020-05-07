@@ -1612,8 +1612,10 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var contactsByContactIdsResultGetter = new Mock<IContactsByContactIdsResultGetter>();
 			var matchingResidentialBuyerIdsGetter = new Mock<IMatchingResidentialBuyerIdsGetter>();
 			var listingsBL = new Mock<IListingsBL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+	
 
-			accountDAL
+		accountDAL
 				.Setup(
 					dal =>
 						dal.GetApplicationUsersByIdAgentsAsync(It.IsAny<IEnumerable<string>>()))
@@ -1634,15 +1636,20 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			matchingResidentialBuyerIdsGetter
 				.Setup(
 					getter =>
-						getter.GetListingMatchingResidentialBuyersIdsFromOtherAgents(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()))
+						getter.GetListingMatchingResidentialBuyersIdsFromOtherAgents(It.IsAny<int>(), It.IsAny<IEnumerable<StringValueInfo>>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()))
 				.Returns(Task.FromResult<IEnumerable<int>>(new List<int>()));
 
 			listingsBL
 				.Setup(listings => listings.GetRecordsByIdsAsync(null, new string[] { "123-l-567-234598" }, new string[] { "address" }, ElasticSearchType.Listings))
 				.Returns(Task.FromResult(new Tuple<IEnumerable<ListingES>, int>(new List<ListingES>(), 0)));
 
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
+				.Returns(new ApplicationUser
+				{
+					CurrentContext = new Context { IdAppUserContext = 1 }
+				});
 
-			var agentsWithMatchingResidentialBuyersSearcher = new AgentsWithMatchingResidentialBuyersSearcher(agentsWithMatchingResidentialBuyersGetter.Object, contactsByContactIdsResultGetter.Object, matchingResidentialBuyerIdsGetter.Object, accountDAL.Object, listingsBL.Object);
+			var agentsWithMatchingResidentialBuyersSearcher = new AgentsWithMatchingResidentialBuyersSearcher(agentsWithMatchingResidentialBuyersGetter.Object, contactsByContactIdsResultGetter.Object, matchingResidentialBuyerIdsGetter.Object, accountDAL.Object, listingsBL.Object, applicationUserProvider.Object);
 
 			//Act
 			var result = await agentsWithMatchingResidentialBuyersSearcher.GetAsync(It.IsAny<int>());
