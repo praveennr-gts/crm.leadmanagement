@@ -110,6 +110,11 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 		public async Task<IEnumerable<AgentMatchingResidentialBuyers>> GetAsync(string idListing)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
+
+			if (!user.IsAgent)
+			{
+				return new List<AgentMatchingResidentialBuyers>();
+			}
 			
 			var account = user.AccountHierarchy;		
 
