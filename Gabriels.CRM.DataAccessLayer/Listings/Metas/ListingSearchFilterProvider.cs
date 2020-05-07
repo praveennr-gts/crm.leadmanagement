@@ -482,5 +482,20 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Metas
 
 			return new QueryContainerDescriptor<ListingESInfo>().Terms(term => term.Field(field => field.Meta.MarketStatus).Terms(marketStatuses));
 		}
+
+		public QueryContainer GetRandomRecordFilter(string accountsHierarchy)
+		{
+			if (string.IsNullOrEmpty(accountsHierarchy))
+			{
+				return null;
+			}
+
+			return new QueryContainerDescriptor<ListingESInfo>()
+				.FunctionScore(fs => fs
+					.Query(q => q.Term(field => field.Account, accountsHierarchy))
+					.Boost(5)
+					.Functions(f => f.RandomScore())
+					.BoostMode(FunctionBoostMode.Multiply));
+		}
 	}
 }

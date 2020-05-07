@@ -474,5 +474,12 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 			return Mapper.Map<IEnumerable<ListingDataMultimedia>>(result);
 		}
+
+		public async Task<ListingES> GetRandomListingAsync(string accountHierarchy)
+		{
+			var result = await _listingsDAL.GetRandomListingAsync(accountHierarchy);
+
+			return Mapper.Map<ListingES>(result);
+		}
 	}
 }

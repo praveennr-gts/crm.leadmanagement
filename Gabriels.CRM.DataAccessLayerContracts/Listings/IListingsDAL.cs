@@ -85,5 +85,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Listings
 		Task<ListingDataInfo> GetListingInfoAsync(string accountHierarchy, string idListing);
 		
 		Task<IEnumerable<ListingDataMultimediaInfo>> GetListingMultimediaAsync(string accountHierarchy, string idListing);
+
+		Task<ListingESInfo> GetRandomListingAsync(string accountHierarchy);
 	}
 }
