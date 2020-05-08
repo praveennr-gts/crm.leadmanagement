@@ -19,6 +19,7 @@ BEGIN
 		,@IdStatusGroups VARCHAR(MAX)
 		,@IdTagGroups VARCHAR(MAX)
 		,@IdLeadTypeGroups VARCHAR(MAX)
+		,@IdContactTypeGroups VARCHAR(MAX)
 		,@IncludeChildrenContactsOnly CHAR(1)
 		,@AuthenticationToken VARCHAR(500)
 		,@IdCampaign INT
@@ -69,6 +70,7 @@ BEGIN
 		,@IdStatusGroups = a.IdStatusGroups
 		,@IdTagGroups = a.IdTagGroups
 		,@IdLeadTypeGroups = a.IdLeadTypeGroups
+		,@IdContactTypeGroups = a.IdContactTypeGroups
 		,@IncludeChildrenContactsOnly = a.IncludeChildrenContactsOnly
 		,@AuthenticationToken = a.AuthenticationToken
 		,@IdCampaign = a.IdCampaign
@@ -140,9 +142,9 @@ BEGIN
 		IF @IdWebsite = 258
 		BEGIN
 			SET @FooterCode = '<div style="margin:0;padding:0;width:100%!important;line-height:100%!important; "><table border="0" cellspacing="0" cellpadding="0" align="center" width="600"><tbody><tr>
-												<td style="color:#737373; font-size: 6pt; line-height: 1.25em !important; font-family: Arial, Helvetica, sans-serif; padding: 20px;">&copy;' + @RomanYear + ' Sothebyï¿½s International Realty Affiliates LLC. All rights reserved. Sothebyï¿½s International Realtyï¿½ and the Sothebyï¿½s International Realty Logo are service marks licensed to Sothebyï¿½s International Realty Affiliates LLC and used with permission. Atlanta Fine Homes, LCC fully supports the principles of the Fair Housing Act and the Equal Opportunity Act. Each franchise is independently owned and operated.
+												<td style="color:#737373; font-size: 6pt; line-height: 1.25em !important; font-family: Arial, Helvetica, sans-serif; padding: 20px;">&copy;' + @RomanYear + ' Sotheby�s International Realty Affiliates LLC. All rights reserved. Sotheby�s International Realty� and the Sotheby�s International Realty Logo are service marks licensed to Sotheby�s International Realty Affiliates LLC and used with permission. Atlanta Fine Homes, LCC fully supports the principles of the Fair Housing Act and the Equal Opportunity Act. Each franchise is independently owned and operated.
 												</tr></tbody></table></div>'
-			SET @FooterCodeText = 'ï¿½' + @RomanYear + ' Sothebyï¿½s International Realty Affiliates LLC. All rights reserved. Sothebyï¿½s International Realtyï¿½ and the Sothebyï¿½s International Realty Logo are service marks licensed to Sothebyï¿½s International Realty Affiliates LLC and used with permission. Atlanta Fine Homes, LCC fully supports the principles of the Fair Housing Act and the Equal Opportunity Act. Each franchise is independently owned and operated.'
+			SET @FooterCodeText = '�' + @RomanYear + ' Sotheby�s International Realty Affiliates LLC. All rights reserved. Sotheby�s International Realty� and the Sotheby�s International Realty Logo are service marks licensed to Sotheby�s International Realty Affiliates LLC and used with permission. Atlanta Fine Homes, LCC fully supports the principles of the Fair Housing Act and the Equal Opportunity Act. Each franchise is independently owned and operated.'
 			SET @FooterChange = 1
 		END
 
@@ -312,6 +314,7 @@ BEGIN
 				,@IdStatusGroups AS 'IdStatusGroups'
 				,@IdTagGroups AS 'IdTagGroups'
 				,@IdLeadTypeGroups AS 'IdLeadTypeGroups'
+				,@IdContactTypeGroups AS 'IdContactTypeGroups'
 				,@IncludeChildrenContactsOnly AS 'IncludeChildrenContactsOnly'
 				,@AuthenticationToken AS 'AuthenticationToken'
 				,@IdCampaign AS 'IdCampaign'

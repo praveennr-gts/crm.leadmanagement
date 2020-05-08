@@ -30,6 +30,7 @@ BEGIN
 		,IdStatusGroups = a.IdStatusGroups
 		,IdTagGroups = a.IdTagGroups
 		,IdLeadTypeGroups = a.IdLeadTypeGroups
+		,IdContactTypeGroups = a.IdContactTypeGroups
 		,IncludeChildrenContactsOnly = a.IncludeChildrenContactsOnly
 		,AuthenticationToken = a.AuthenticationToken
 		,IdCampaign = a.IdCampaign
@@ -58,6 +59,7 @@ BEGIN
 		,IdStatusGroups = a.IdStatusGroups
 		,IdTagGroups = a.IdTagGroups
 		,IdLeadTypeGroups = a.IdLeadTypeGroups
+		,IdContactTypeGroups = a.IdContactTypeGroups
 		,IncludeChildrenContactsOnly = a.IncludeChildrenContactsOnly
 		,AuthenticationToken = a.AuthenticationToken
 		,IdCampaign = a.IdCampaign

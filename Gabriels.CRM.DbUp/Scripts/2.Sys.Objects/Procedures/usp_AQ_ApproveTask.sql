@@ -10,6 +10,7 @@ GO
 
 CREATE PROCEDURE [dbo].[usp_AQ_ApproveTask] @IdAppUser INT
 	,@IdTask INT
+	,@IdContactTypeGroups VARCHAR(max) = ''
 AS
 BEGIN
 	SET NOCOUNT ON;
@@ -84,6 +85,7 @@ BEGIN
 			,IdStatusGroups
 			,IdTagGroups
 			,IdLeadTypeGroups
+			,IdContactTypeGroups
 			,IncludeChildrenContactsOnly
 			,AuthenticationToken
 			,IdCampaign
@@ -104,6 +106,7 @@ BEGIN
 			,ISNULL(e.IdStatusGroups, '')
 			,ISNULL(e.IdTagGroups, '')
 			,ISNULL(e.IdLeadTypeGroups, '')
+			,ISNULL(e.IdContactTypeGroups, '')
 			,'N'
 			,g.AuthenticationToken
 			,@IdCampaign
