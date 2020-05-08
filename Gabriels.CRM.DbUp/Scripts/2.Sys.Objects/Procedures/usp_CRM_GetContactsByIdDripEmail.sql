@@ -28,8 +28,6 @@ BEGIN
 		
 	DECLARE @SecondaryOwnersContacts TABLE(IdContact INT)
 
-	DECLARE @SecondaryOwnersContacts TABLE(IdContact INT)
-
 	SELECT @IdContacts = LTRIM(RTRIM(IdContacts))
 		,@IdStatusGroups = LTRIM(RTRIM(IdStatusGroups))
 		,@IdTagGroups = LTRIM(RTRIM(IdTagGroups))
