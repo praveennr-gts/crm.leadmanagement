@@ -1736,8 +1736,13 @@ BEGIN
 					SELECT TOP 1 1
 					FROM ContactTypes CT
 					INNER JOIN Contact_ContactTypes CCT ON CT.IdContactType = CCT.IdContactType
+					LEFT JOIN Configuration_MyPortfolioUsers CP ON CT.IdContactType = CP.IdContactType
+				LEFT JOIN Configuration_CorpRegionWebsiteMapping CW ON CW.CorpIdWebsite = CP.IdWebsite AND (
+						CP.IdWebsite = @IdWebsite
+						OR CW.RegionIdWebsite = @IdWebsite
+						)				
 					WHERE CT.IdContact = @IdContact
-						AND ISNULL(CCT.LeadType, '') <> ''
+						AND ISNULL(CCT.LeadType, '') <> '' AND CP.IdContactType IS NULL
 					)
 			BEGIN
 				DELETE CT
