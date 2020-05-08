@@ -88,6 +88,7 @@ BEGIN
 			,FromAddress
 			,IdDripMarketingWorkflowTask
 			,DateCreated
+			,IdContactTypeGroups
 			)
 		VALUES (
 			''
@@ -113,6 +114,7 @@ BEGIN
 			,'Tom Morgan <tmorgan@GABRIELS.NET>'
 			,''
 			,getdate()
+			,''
 			)
 
 		DECLARE @IdDripEmail INT = SCOPE_IDENTITY();

@@ -89,6 +89,7 @@ BEGIN
 		,IdDripMarketingWorkflowTask
 		,DateCreated
 		,IdEmailTemplate
+		,IdContactTypeGroups
 		)
 	SELECT DISTINCT @IdContacts
 		,''
@@ -115,6 +116,7 @@ BEGIN
 		,IdDripMarketingWorkflowTask
 		,GETDATE()
 		,IdEmailTemplate
+		,''
 	FROM Queue_DripEmail
 	WHERE IdCampaign = @IdCampaign
 END

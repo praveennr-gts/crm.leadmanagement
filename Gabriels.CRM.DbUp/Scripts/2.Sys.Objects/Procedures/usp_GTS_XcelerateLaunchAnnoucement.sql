@@ -82,6 +82,7 @@ BEGIN
 			,FromAddress
 			,IdDripMarketingWorkflowTask
 			,DateCreated
+			,IdContactTypeGroups
 			)
 		VALUES (
 			''
@@ -108,6 +109,7 @@ BEGIN
 			,'Tom Morgan <tmorgan@GABRIELS.NET>'
 			,''
 			,getdate()
+			,''
 			)
 	END
 END

@@ -14,6 +14,7 @@ CREATE PROCEDURE [dbo].[usp_AQ_AddApprovalTask_Email] @IdAppUser INT
 	,@IdStatusGroups VARCHAR(max)
 	,@IdTagGroups VARCHAR(max)
 	,@IdLeadTypeGroups VARCHAR(max)
+	,@IdContactTypeGroups VARCHAR(max) = ''
 	,@IncludeChildrenContactsOnly CHAR(1) = 'N'
 	,@AuthenticationToken VARCHAR(500)
 	,@IdCampaign INT = 0
@@ -134,6 +135,7 @@ BEGIN
 			,IdStatusGroups
 			,IdTagGroups
 			,IdLeadTypeGroups
+			,IdContactTypeGroups
 			,Subject
 			,Body
 			,FromAddress
@@ -153,6 +155,7 @@ BEGIN
 			,@IdStatusGroups
 			,@IdTagGroups
 			,@IdLeadTypeGroups
+			,@IdContactTypeGroups
 			,@Subject
 			,@body
 			,@FromAddress
