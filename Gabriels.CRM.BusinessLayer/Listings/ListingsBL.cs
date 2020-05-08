@@ -337,7 +337,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 				{
 						idAgents = filters.ContainsKey("idagentsfromteam") && filters["idagentsfromteam"] != null
 							? filters["idagentsfromteam"].ToString()
-							: currentUser.IdAgent;
+							: $"{currentUser.Website.ClientIdWebsite}-a-{currentUser.IdAgent}";
 				}
 			}
 
@@ -345,6 +345,19 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			{
 				filters.Remove("channel");
 				filters.Add("channel", MetaTypeValue.Sold + "," + MetaTypeValue.Rented);
+			}
+
+			if (!filters.ContainsKey("channel") || filters["channel"] != null && string.IsNullOrEmpty(filters["channel"].ToString()))
+			{
+				if (filters.ContainsKey("channel"))
+				{
+					filters.Remove("channel");
+				}
+					
+				filters.Add("channel",
+					MetaTypeValue.Sales + "," + (currentUser.Website.IdWebsite == 526
+						? MetaTypeValue.VacationRentals
+						: MetaTypeValue.Rented));
 			}
 
 			if (filterType == ListingFilterType.MlsListings)

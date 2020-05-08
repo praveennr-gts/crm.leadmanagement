@@ -1,5 +1,5 @@
 ﻿using Gabriels.CRM.BusinessLayer.Deals;
-using Gabriels.CRM.BusinessLayer.Deals.Processsors;
+using Gabriels.CRM.BusinessLayer.Deals.Processors;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using Gabriels.CRM.BusinessLayer.TimeZone;

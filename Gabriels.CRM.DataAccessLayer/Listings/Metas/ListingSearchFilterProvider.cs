@@ -340,6 +340,16 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Metas
 			return new QueryContainerDescriptor<ListingESInfo>().Term(field => field.Meta.IdMLS, idMLS);
 		}
 
+		public QueryContainer GetIdMLSArrayFilter(string [] idMLSArray)
+		{
+			if (idMLSArray == null || idMLSArray.Length == 0)
+			{
+				return null;
+			}
+
+			return new QueryContainerDescriptor<ListingESInfo>().Terms(term => term.Field(field => field.Meta.IdMLS).Terms(idMLSArray));
+		}
+
 		public QueryContainer GetStreetFilter(string street)
 		{
 			if (string.IsNullOrEmpty(street))
@@ -362,7 +372,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Metas
 			var queryAddress = new QueryContainerDescriptor<ListingESInfo>().Wildcard(field => field.Addresses.First().Neighborhood.Suffix(_fieldSuffixProvider.Language), TextInfo.ToTitleCase(wildCardKeyword))
 								|| new QueryContainerDescriptor<ListingESInfo>().MatchPhrase(term => term.Field(field => field.Addresses.First().Full.Suffix(_fieldSuffixProvider.Language).Suffix(_fieldSuffixProvider.Suggest))
 																			.Query(keyword.ToLowerInvariant()));
-			var queryIdMLS = GetIdMLSFilter(keyword);
+			var queryIdMLS = GetIdMLSArrayFilter(keyword.Split(',').Select(k => k.Trim()).ToArray());
 			var queryKeyword = GetIdWebArrayFilter(new[] { keyword })
 						|| new QueryContainerDescriptor<ListingESInfo>().Term(field => field.Meta.IdProperty, keyword)
 						|| new QueryContainerDescriptor<ListingESInfo>().Wildcard(field => field.Addresses.First().StreetDisplay.Suffix(_fieldSuffixProvider.Language), wildCardKeyword)
@@ -378,9 +388,9 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Metas
 					return queryIdMLS;
 				case "keyword":
 					return queryKeyword;
+				default:
+					return queryAddress || queryIdMLS || queryKeyword;
 			}
-
-			return queryAddress || queryIdMLS || queryKeyword;
 		}
 
 		public QueryContainer GetCustomFiltersFilter(IEnumerable<CustomFilter> customFilters)
