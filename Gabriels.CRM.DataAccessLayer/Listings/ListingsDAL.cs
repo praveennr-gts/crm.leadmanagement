@@ -22,6 +22,8 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 {
 	class ListingsDAL : BaseDataAccessLayer, IListingsDAL
 	{
+		private const double RangeFilterMaxValue = 999000000;
+
 		private readonly IListingSearchFilterProvider _listingSearchFilterProvider;
 		private readonly IListingSortDescriptorProvider _listingSortDescriptorProvider;
 		private readonly IElasticSearchClientProvider _elasticSearchClientProvider;
@@ -420,7 +422,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 				double.TryParse(filters["pricemax"] != null ? filters["pricemax"].ToString() : "", out priceMax);
 			}
 
-			if ((priceMin > 0 || priceMax > 0))
+			if (priceMin > 0 || priceMax > 0 && !priceMax.Equals(RangeFilterMaxValue))
 			{
 				queryContainer = queryContainer && _listingSearchFilterProvider.GetPriceFilter(priceMin, priceMax);
 			}
@@ -437,7 +439,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 				double.TryParse(filters["sizemax"] != null ? filters["sizemax"].ToString() : "", out sqFeetMax);
 			}
 
-			if ((sqFeetMin > 0 || sqFeetMax > 0))
+			if (sqFeetMin > 0 || sqFeetMax > 0 && !sqFeetMax.Equals(RangeFilterMaxValue))
 			{
 				queryContainer = queryContainer && _listingSearchFilterProvider.GetSqFeetFilter(sqFeetMin, sqFeetMax);
 			}

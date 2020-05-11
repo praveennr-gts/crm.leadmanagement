@@ -72,8 +72,9 @@ BEGIN
 			INTO #T1
 			FROM dbo.CampaignEmail a
 			INNER JOIN [ext].[vw_ListingAlerts] b ON a.IdCampaign = b.IdCampaign
+			INNER JOIN [ext].[vw_Campaign_Leads] c ON b.IdCampaign = c.IdCampaign
 			WHERE a.DateCreated > ISNULL(b.DateReset, '1/1/1900')
-				AND b.IdLead = @IdLead
+				AND c.IdLead = @IdLead
 			GROUP BY a.IdCampaign
 				,ValidationStatus
 
@@ -99,7 +100,8 @@ BEGIN
 				,EmailBounced = ISNULL(i.CNT, 0)
 				,SerializedSearchParameters = a.SerializedSearchParameters
 			FROM [ext].[vw_ListingAlerts] a
-			INNER JOIN dbo.Lead b ON a.IdLead = b.IdLead
+			INNER JOIN [ext].[vw_Campaign_Leads] CL ON a.IdCampaign = CL.IdCampaign
+			INNER JOIN dbo.Lead b ON CL.IdLead = b.IdLead
 			INNER JOIN dbo.Contact c ON b.IdContact = c.IdContact
 			LEFT JOIN #T1 d ON a.IdCampaign = d.IdCampaign
 				AND d.ValidationStatus = 0
@@ -111,7 +113,7 @@ BEGIN
 				AND g.ValidationStatus = 10
 			LEFT JOIN #T1 i ON a.IdCampaign = i.IdCampaign
 				AND i.ValidationStatus = - 100
-			WHERE a.IdLead = @IdLead
+			WHERE CL.IdLead = @IdLead
 				AND a.IdCampaignType = @IdCampaignType
 				AND (
 					c.IdAccount = @IdAccount

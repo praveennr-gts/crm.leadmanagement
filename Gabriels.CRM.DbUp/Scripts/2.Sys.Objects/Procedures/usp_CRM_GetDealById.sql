@@ -35,8 +35,8 @@ BEGIN
 		,@AccountHierarchy = a.AccountHierarchy
 		,@IdWebsite = b.ClientIdWebSite
 	FROM AppUser a WITH (NOLOCK)
-	INNER JOIN Cache_ParentAccounts b WITH (NOLOCK)
-	ON a.IdAccountGroup=b.IdAccountGroup AND a.IdAccount=b.IdAccount
+	INNER JOIN Cache_ParentAccounts b WITH (NOLOCK) ON a.IdAccountGroup = b.IdAccountGroup
+		AND a.IdAccount = b.IdAccount
 	WHERE AuthenticationToken = @AuthenticationToken
 
 	------------------------------------------------------
@@ -44,54 +44,105 @@ BEGIN
 	------------------------------------------------------
 	IF @IdAccount IS NOT NULL
 	BEGIN
-		SELECT IdDeal = a.IdDeal
-			,IdAccountGroup = a.IdAccountGroup
-			,IdAccount = a.IdAccount
-			,IdLead = a.IdLead
-			,IdListing = a.IdListing
-			,DisplayAddress = a.AddressDisplay
-			,ListingPrice = a.ListingPrice
-			,MLSId = a.MLSId
-			,PropertyThumbnail = ISNULL(b.PropertyThumbnail, '')
-			,Channel = ISNULL(b.Channel, '')
-			,ContractPrice = a.ContractPrice
-			,ClosingDate = a.ClosingDate
-			,IdDealSide = a.IdDealSide
-			,DealSide = ds.[Name]
-			,IdAgentBuy = a.IdAgentBuy
-			,NameAgentBuy = d.AgentNameFirst+' '+d.AgentNameLast
-			,IdAgentList = a.IdAgentList
-			,NameAgentList = e.AgentNameFirst+' '+e.AgentNameLast
-			,CommissionBuy = a.CommissionBuy
-			,CommissionList = a.CommissionList
-			,DateCreated = a.DateCreated
-			,CreatedBy = a.CreatedBy
-			,IdDealStatus = a.IdDealStatus
-			,IdDealType = a.IdDealType
-			,PaidDate = a.PaidDate
-			,IdContact = ISNULL(c.IdContact, 0)
-			,StartDate = a.StartDate
-			,ReferralAmount = a.ReferralAmount
-			,ReferralRate = ISNULL(a.ReferralRate,c.Referral)
-		FROM dbo.Deal a WITH (NOLOCK)
-		LEFT JOIN dbo.Configuration_DealSides ds WITH (NOLOCK) ON ds.IdDealSide = a.IdDealSide
-		LEFT JOIN dbo.RecordLookup b WITH (NOLOCK) ON a.IdListing = b.IdRecord
-		LEFT JOIN dbo.Lead c WITH (NOLOCK) ON a.IdLead = c.IdLead
-		LEFT JOIN Cache_Agent d WITH (NOLOCK)
-		ON a.IdAgentBuy=d.IdAgent AND d.IdWebsite=@IdWebsite
-		LEFT JOIN Cache_Agent e WITH (NOLOCK)
-		ON a.IdAgentList=e.IdAgent AND e.IdWebsite=@IdWebsite
-		WHERE a.IdDeal = @IdDeal
-			AND a.Active = 'Y'
-			AND (
-				a.IdAccount = @IdAccount
-				OR
-				a.AccountHierarchy LIKE @AccountHierarchy + '%'
-				)
-			AND a.IdAccountGroup = @IdAccountGroup
+		SELECT *
+		INTO #Deals
+		FROM (
+			SELECT IdDeal = a.IdDeal
+				,IdAccountGroup = a.IdAccountGroup
+				,IdAccount = a.IdAccount
+				,IdLead = a.IdLead
+				,IdListing = a.IdListing
+				,DisplayAddress = a.AddressDisplay
+				,ListingPrice = a.ListingPrice
+				,MLSId = a.MLSId
+				,PropertyThumbnail = ISNULL(b.PropertyThumbnail, '')
+				,Channel = ISNULL(b.Channel, '')
+				,ContractPrice = a.ContractPrice
+				,ClosingDate = a.ClosingDate
+				,IdDealSide = a.IdDealSide
+				,DealSide = ds.[Name]
+				,IdAgentBuy = a.IdAgentBuy
+				,NameAgentBuy = d.AgentNameFirst + ' ' + d.AgentNameLast
+				,IdAgentList = a.IdAgentList
+				,NameAgentList = e.AgentNameFirst + ' ' + e.AgentNameLast
+				,CommissionBuy = a.CommissionBuy
+				,CommissionList = a.CommissionList
+				,DateCreated = a.DateCreated
+				,CreatedBy = a.CreatedBy
+				,IdDealStatus = a.IdDealStatus
+				,IdDealType = a.IdDealType
+				,PaidDate = a.PaidDate
+				,IdContact = ISNULL(c.IdContact, 0)
+				,StartDate = a.StartDate
+				,ReferralAmount = a.ReferralAmount
+				,ReferralRate = ISNULL(a.ReferralRate, c.Referral)
+			FROM dbo.Deal a WITH (NOLOCK)
+			OUTER APPLY dbo.fn_split(a.IdAgentBuy, ',') DB
+			OUTER APPLY dbo.fn_split(a.IdAgentList, ',') DL
+			LEFT JOIN dbo.Configuration_DealSides ds WITH (NOLOCK) ON ds.IdDealSide = a.IdDealSide
+			LEFT JOIN dbo.RecordLookup b WITH (NOLOCK) ON a.IdListing = b.IdRecord
+			LEFT JOIN dbo.Lead c WITH (NOLOCK) ON a.IdLead = c.IdLead
+			LEFT JOIN Cache_Agent d WITH (NOLOCK) ON DB.[Value] = d.IdAgent
+				AND d.IdWebsite = @IdWebsite
+			LEFT JOIN Cache_Agent e WITH (NOLOCK) ON DL.[Value] = e.IdAgent
+				AND e.IdWebsite = @IdWebsite
+			WHERE a.IdDeal = @IdDeal
+				AND a.Active = 'Y'
+				AND (
+					a.IdAccount = @IdAccount
+					OR a.AccountHierarchy LIKE @AccountHierarchy + '%'
+					)
+				AND a.IdAccountGroup = @IdAccountGroup
+			) A
+
+		SELECT DISTINCT IdDeal
+			,IdAccountGroup
+			,IdAccount
+			,IdLead
+			,IdListing
+			,DisplayAddress
+			,ListingPrice
+			,MLSId
+			,PropertyThumbnail
+			,Channel
+			,ContractPrice
+			,ClosingDate
+			,IdDealSide
+			,DealSide
+			,IdAgentBuy AS IdsAgentBuy
+			,(
+				STUFF((
+						SELECT ',' + T.NameAgentBuy
+						FROM #Deals T
+						WHERE T.IdDeal = M.IdDeal
+						FOR XML PATH('')
+							,TYPE
+						).value('.', 'NVARCHAR(MAX)'), 1, 1, '')
+				) AS NamesAgentBuy
+			,IdAgentList AS IdsAgentList
+			,(
+				STUFF((
+						SELECT ',' + T.NameAgentList
+						FROM #Deals T
+						WHERE T.IdDeal = M.IdDeal
+						FOR XML PATH('')
+							,TYPE
+						).value('.', 'NVARCHAR(MAX)'), 1, 1, '')
+				) AS NamesAgentList
+			,CommissionBuy
+			,CommissionList
+			,DateCreated
+			,CreatedBy
+			,IdDealStatus
+			,IdDealType
+			,PaidDate
+			,IdContact
+			,StartDate
+			,ReferralAmount
+			,ReferralRate
+		FROM #Deals M
 	END
 END
-
 GO
 
 GRANT EXEC
