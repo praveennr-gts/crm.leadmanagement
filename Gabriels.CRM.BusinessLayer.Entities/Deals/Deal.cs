@@ -22,9 +22,9 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Deals
 		public int IdDealSide { get; set; }
 		public string DealSide { get; set; }
 		public string IdsAgentBuy { get; set; }
-		public string NameAgentBuy { get; set; }
+		public string NamesAgentBuy { get; set; }
 		public string IdsAgentList { get; set; }
-		public string NameAgentList { get; set; }
+		public string NamesAgentList { get; set; }
 		public double CommissionBuy { get; set; }
 		public double CommissionList { get; set; }
 		public string DateCreated { get; set; }
