@@ -24,7 +24,6 @@ namespace Gabriels.CRM.BusinessLayer.ListingSearch
 			_listingSearchFiltersDAL = listingSearchFiltersDAL;
 		}
 
-		[BypassCache]
 		public string ToXml(string jsonFilters)
 		{
 			string xmlResult;
