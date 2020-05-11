@@ -25,6 +25,7 @@ BEGIN
 		,@ShareCompanyTagFiles BIT = 0
 		,@DefaultConfig BIT = 1
 		,@AccountHierarchy NVARCHAR(200)
+		,@SortByColumnChange BIT = 0
 
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
@@ -37,6 +38,16 @@ BEGIN
 	FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
+
+	IF @IdWebsite IN (
+			170
+			,600
+			,607
+			,617
+			)
+	BEGIN
+		SET @SortByColumnChange = 1
+	END
 
 	IF EXISTS (
 			SELECT TOP 1 1
@@ -116,7 +127,11 @@ BEGIN
 				AND @ShareAdminFiles = 1
 				AND @AccountHierarchy LIKE FP.AccountHierarchy + '%'
 				)
-			OR (FP.IsSharedWithAgents=1 AND FP.IdAccountGroup=@IdAccountGroup AND ISNULL(@IdAgent,'')<>'')
+			OR (
+				FP.IsSharedWithAgents = 1
+				AND FP.IdAccountGroup = @IdAccountGroup
+				AND ISNULL(@IdAgent, '') <> ''
+				)
 			)
 		AND FP.IdAccountGroup = @IdAccountGroup
 		AND (
@@ -134,31 +149,40 @@ BEGIN
 				ISNULL(@tag, '') <> 'agent_headshot'
 				OR @ShareAgentHeadShots = 1
 				)
-			OR (FP.IdAgent = ISNULL(@IdAgent, FP.IdAgent) AND FP.IsSharedWithAgents<>1)
+			OR (
+				FP.IdAgent = ISNULL(@IdAgent, FP.IdAgent)
+				AND FP.IsSharedWithAgents <> 1
+				)
 			OR (
 				ISNULL(@tag, '') = 'Company'
 				AND @ShareCompanyTagFiles = 1
 				)
 			OR (
-				FP.IsSharedWithAgents=1
-				AND ISNULL(@IdAgent,'')<>'' 
+				FP.IsSharedWithAgents = 1
+				AND ISNULL(@IdAgent, '') <> ''
 				)
-
 			)
 		AND FP.IdFileType = @IdFileType
 		AND FP.Active = 'Y'
 		AND FP.Tag = ISNULL(@Tag, FP.Tag)
 		AND (
-			@FilePermission = 0 
-			OR (@FilePermission = FPP.IdPermission )
-			OR (@FilePermission = FPPP.IdPermission )
-			OR (@FilePermission > 0 AND FP.IdAgent = @IdAgent)
+			@FilePermission = 0
+			OR (@FilePermission = FPP.IdPermission)
+			OR (@FilePermission = FPPP.IdPermission)
+			OR (
+				@FilePermission > 0
+				AND FP.IdAgent = @IdAgent
+				)
 			)
-	ORDER BY DateCreated DESC
-
-
+	ORDER BY CASE 
+			WHEN @SortByColumnChange = 0
+				THEN DateCreated
+			END DESC
+		,CASE 
+			WHEN @SortByColumnChange = 1
+				THEN FileName
+			END ASC
 END
-
 GO
 
 GRANT EXEC
