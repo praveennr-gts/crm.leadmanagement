@@ -8,6 +8,7 @@ using System.Xml;
 using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Entities.ListingSearch;
+using Gabriels.CRM.Common.Interceptors.Attributes;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.DataAccessLayerContracts.ListingSearch;
 using Newtonsoft.Json;
@@ -23,10 +24,10 @@ namespace Gabriels.CRM.BusinessLayer.ListingSearch
 			_listingSearchFiltersDAL = listingSearchFiltersDAL;
 		}
 
-		public KeyValuePair<string, string> ToXml(string jsonFilters)
+		[BypassCache]
+		public string ToXml(string jsonFilters)
 		{
-			string exception = "Error converting JSON Filters";
-			string xmlResult = "";
+			string xmlResult;
 			try
 			{
 				Entities.ListingSearch.ListingSearchFilters result = new Entities.ListingSearch.ListingSearchFilters();
@@ -248,12 +249,9 @@ namespace Gabriels.CRM.BusinessLayer.ListingSearch
 
 					using (var writer = new XmlTextWriter(output) { Formatting = System.Xml.Formatting.Indented })
 					{
-						List<Type> types = new List<Type> { typeof(searchLocation), typeof(nameIdField), typeof(nameValueField) };
 						var dataContractSerializer = new DataContractSerializer(typeof(Entities.ListingSearch.ListingSearchFilters), "searchParameters", "", new List<Type> { typeof(searchLocation), typeof(nameIdField), typeof(nameValueField) }, int.MaxValue, true, false, null);
 						dataContractSerializer.WriteObject(writer, result);
-						exception = "";
 						xmlResult = output.GetStringBuilder().ToString();
-
 					}
 
 				}
@@ -263,11 +261,13 @@ namespace Gabriels.CRM.BusinessLayer.ListingSearch
 			catch (Exception ex)
 			{
 				ExceptionLogger.LogException(new CRMException(string.Format("ListingAlertSearchParameters:ToXml[{0}]", jsonFilters), ex));
-				exception = ex.Message;
 				xmlResult = "";
 			}
-			return new KeyValuePair<string, string>(exception, xmlResult);
+
+			return xmlResult;
 		}
+
+		[BypassCache]
 		public string ToJson(string xmlFilters)
 		{
 			Dictionary<string, object> tempJson = new Dictionary<string, object>();

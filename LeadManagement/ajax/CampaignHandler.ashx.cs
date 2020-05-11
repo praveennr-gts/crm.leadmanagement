@@ -406,9 +406,9 @@ namespace LeadManagement.ajax
 					var idContacts = (List<IntValue>)LeadManagementHelper.Deserialize(ActionParameters.GetString("IdContact", "[]"),
 													typeof(List<IntValue>)) ?? new List<IntValue>();
 
-					var temp = ListingSearchFiltersBL.ToXml(serializedFilters);
+					var xmlFilters = ListingSearchFiltersBL.ToXml(serializedFilters);
 
-					if (temp.Key == string.Empty) //no errors
+					if (!string.IsNullOrEmpty(xmlFilters)) //no errors
 					{
 						idCampaign = CampaignController.AddLeadCampaign(
 							currentUser.IdAppUser,
@@ -419,7 +419,7 @@ namespace LeadManagement.ajax
 							ActionParameters.GetInt("Frequency"),
 							ActionParameters.GetInt("IdTemplate"),
 							ActionParameters.GetInt("AlertType"),
-							temp.Value,
+							xmlFilters,
 							ActionParameters.GetBoolorNull("active"));
 					}
 
@@ -468,23 +468,22 @@ namespace LeadManagement.ajax
 				{
 					var idCampaign = ActionParameters.GetInt("IdCampaign");
 					var filters = ActionParameters.GetString("filters");
-					var updateresult = false; 
+					var updateStatus = false;
 
 					if (!string.IsNullOrEmpty(filters))
 					{
-						var temp = ListingSearchFiltersBL.ToXml(
+						var xmlFilters = ListingSearchFiltersBL.ToXml(
 							ActionParameters.GetString("filters"));
-						if (temp.Key == string.Empty) //no error
+						if (!string.IsNullOrEmpty(xmlFilters)) //no error
 						{
-							filters = temp.Value;
-							updateresult = await ListingSearchBL.UpdateListingSearchFiltersAsync(idCampaign, filters);
+							updateStatus = await ListingSearchBL.UpdateListingSearchFiltersAsync(idCampaign, xmlFilters);
 						}
 						
 					}						
 
 					return new ProcessActionResult
 					{
-						Status = updateresult
+						Status = updateStatus
 					};
 
 				}
