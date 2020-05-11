@@ -292,6 +292,9 @@ namespace Gabriels.CRM.Common.Authorization
 		public const string EditContactsTypes = "bulk-edit-contacts-types";
 		[JsonProperty]
 		public const string BulkEditContactsStatus = "bulk-edit-contacts-status";
-
+		[JsonProperty]
+		public const string ManageMkAutomationTemplates = "manage-marketing-automation-templates";
+		[JsonProperty]
+		public const string ManageMkAutomationSettings = "manage-marketing-automation-settings";
 	}
 }

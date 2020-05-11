@@ -1001,6 +1001,15 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			return Mapper.Map<IEnumerable<ContactTag>>(result);
 		}
 
+		public async Task<IEnumerable<ContactTag>> GetCompanySendOnlyContactTagsAsync()
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var result = await _contactsDAL.GetCompanySendOnlyContactTagsAsync(user.IdAppUser);
+
+			return Mapper.Map<IEnumerable<ContactTag>>(result);
+		}
+
 		public async Task<ContactTag> CreateContactTagAsync(ContactTag contactTag)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();

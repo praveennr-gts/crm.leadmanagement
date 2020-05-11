@@ -91,6 +91,7 @@
     <Compile Include="ComingSoonPropertyWebsite\Listing.cs" />
     <Compile Include="Common\IntValue.cs" />
     <Compile Include="Common\StringValue.cs" />
+    <Compile Include="Common\TypeIdValue.cs" />
     <Compile Include="Common\TypeValue.cs" />
     <Compile Include="Configuration\ConfigurationFeature.cs" />
     <Compile Include="Configuration\ContactSecondaryOwnerConfiguration.cs" />
@@ -161,6 +162,7 @@
     <Compile Include="Listings\ListingsES\ListingDataMultimedia.cs" />
     <Compile Include="Listings\ListingsES\ListingExtraData.cs" />
     <Compile Include="Listings\ListingsES\Listing\ListingES.cs" />
+    <Compile Include="MarketingAutomationSettings\MarketingAutomationSetting.cs" />
     <Compile Include="MassEmail\MassEmailClickThroughURLStats.cs" />
     <Compile Include="MassEmail\MassEmailContactStats.cs" />
     <Compile Include="MassEmail\MassEmailStats.cs" />

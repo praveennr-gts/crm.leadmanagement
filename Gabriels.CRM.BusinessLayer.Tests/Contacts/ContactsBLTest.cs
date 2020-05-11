@@ -861,6 +861,35 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			Assert.IsNotNull(result);
 		}
 
+		[Test]
+		public async Task Test_GetCompanySendOnlyContactTagsAsync()
+		{
+			//Arrange
+			var contactsDAL = new Mock<IContactsDAL>();
+			var timeZoneBL = new Mock<ITimeZoneBL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			var configurationBL = new Mock<IConfigurationBL>();
+			var listingSearchFiltersBL = new Mock<IListingSearchFilters>();
+			var listingsDAL = new Mock<IListingsDAL>();
+			var dxServiceProxyBL = new Mock<IDXServiceProxyBL>();
+			listingsDAL.Setup(
+					dal =>
+						dal.GetFilteredListingsAsync(It.IsAny<IEnumerable<string>>(), It.IsAny<int>(), It.IsAny<ListingsQueryType>(), It.IsAny<Dictionary<string, object>>(), It.IsAny<string[]>(), It.IsAny<ElasticSearchType>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool>()))
+				.Returns(
+					Task.FromResult(new Tuple<IEnumerable<ListingESInfo>, int>(new List<ListingESInfo>(), It.IsAny<int>())));
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
+				.Returns(new ApplicationUser { IdAppUser =0 });
+
+			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object,
+				configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object, dxServiceProxyBL.Object);
+
+			//Act
+			var result = await contactsBL.GetCompanySendOnlyContactTagsAsync();
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
 
 		[Test]
 		public async Task Test_CreateContactTagAsync()

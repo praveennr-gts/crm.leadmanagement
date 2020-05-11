@@ -634,6 +634,20 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 				new {AccountHierarchy = accountHierarchy, IdListing = idListing});
 		}
 
+		public async Task<ListingESInfo> GetRandomListingAsync(string accountHierarchy)
+		{
+			if (string.IsNullOrEmpty(accountHierarchy))
+			{
+				return null;
+			}
+
+			var queryContainer = _listingSearchFilterProvider.GetRandomRecordFilter(accountHierarchy);
+
+			var results = await GetListingsAsync(queryContainer, new[] {"account"}, ElasticSearchType.Listings, 0, 1);
+
+			return results.Item2 > 0 ? results.Item1.FirstOrDefault() : new ListingESInfo();
+		}
+
 		private async Task<Tuple<IEnumerable<ListingESInfo>, int>> GetListingsAsync(
 			QueryContainer queryContainer,
 			string[] fields,

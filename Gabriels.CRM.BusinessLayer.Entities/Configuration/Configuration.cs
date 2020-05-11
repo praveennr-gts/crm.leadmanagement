@@ -81,7 +81,8 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Configuration
 			{"enableRecentInquiriesWidget", true },
 			{"enableCalendarWidget", true },
 			{"enableNewsWidget", true },
-			{"enableListingTemplateGeneration", true }
+			{"enableListingTemplateGeneration", true },
+			{"enableMarketingAutomation", false }
 		};
 	}
 }
