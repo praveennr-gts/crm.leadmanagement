@@ -727,7 +727,7 @@ BEGIN
 			ON b.IdContact = c.IdContact 
 			WHERE a.IdTag = 55655
 			)
-			INSERT INTO [ext].[vw_Campaign_Leads] (Idcampaign,Idlead)
+			INSERT INTO [CRM_Listings].dbo.[Campaign_leads] (Idcampaign,Idlead)
 			SELECT 131132,Idlead FROM CTE WHERE Idlead NOT IN(SELECT Idlead FROM [ext].[vw_Campaign_Leads] WHERE Idcampaign = 131132)
 			UNION ALL
 			SELECT 131134,Idlead FROM CTE WHERE Idlead NOT IN(SELECT Idlead FROM [ext].[vw_Campaign_Leads] WHERE Idcampaign = 131134)
