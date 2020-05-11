@@ -651,6 +651,198 @@ BEGIN
 		END
 
 		-----------------------------------------------------------------------------------------------------------------------------------------------------
+		----------- For the request of CLM-12159 --- Listing Alerts - Price Reduced & Newly Listed
+		----------------------------------------------------------------------------------------------------------
+		CREATE TABLE #New_HamptonreAgent (
+			Id INT Identity
+			,AgentNameFirst VARCHAR(50)
+			,AgentNameLast VARCHAR(50)
+			,AgentEmail VARCHAR(300)
+			,AgentPhone VARCHAR(300)
+			,IdAgent VARCHAR(200)
+			)
+
+		CREATE TABLE #New_CampaignLeads(
+			Id INT Identity(1,1)
+			,IdLead INT
+			,IdCampaign INT
+			)
+
+		SELECT * INTO #HamptonAgentsContacts
+		FROM ContactTag a WITH(NOLOCK)
+		WHERE IdTag = 55655
+
+		;WITH CTE
+		AS (
+			SELECT DISTINCT AgentNameFirst 
+			,AgentNameLast 
+			,AgentEmail 
+			,COALESCE(AgentphonePrimary,AgentPhoneOffice,AgentPhoneMobile) AS AgentPhone
+			,IdAgent 
+			FROM Cache_Agent WITH(NOLOCK)
+			WHERE IdWebsite = 605
+				AND CHARINDEX('@', AgentEmail) > 0
+			)
+		SELECT Name, Email, b.* INTO #TotalAgentContacts FROM(
+		SELECT A.FirstName+' '+A.Lastname as Name, B.Email  FROM Contact A with(NOLOCK)
+		INNER JOIN #HamptonAgentsContacts HAC 
+		ON A.IdContact  = HAC.IdContact
+		INNER JOIN ContactEmails B WITH(NOLOCK)
+		ON A.IdContact = B.IdContact
+		WHERE A.IdAgent = '82708-aux0000001'
+		AND A.IdAccountGroup = 605)a
+		LEFT JOIN CTE b 
+		ON LTRIM(RTRIM(a.Email)) = LTRIM(RTRIM(b.AgentEmail))
+		WHERE b.AgentEmail IS NULL
+
+
+		INSERT INTO #New_HamptonreAgent (
+			AgentNameFirst
+			,AgentNameLast
+			,AgentEmail
+			,AgentPhone
+			,IdAgent
+			)
+		SELECT 
+			 AgentNameFirst
+			,AgentNameLast
+			,AgentEmail
+			,AgentPhone
+			,IdAgent
+		FROM #TotalAgentContacts
+		
+		DECLARE @HamptonreIdMin INT
+			,@HamptonreIdMax INT
+			,@HamptonreIdContact INT
+			,@HamptonreIdLead INT
+
+		SELECT @HamptonreIdMin = MIN(Id)
+			,@HamptonreIdMax = MAX(id)
+		FROM #New_HamptonreAgent
+
+		IF EXISTS (
+				SELECT 1
+				FROM #New_HamptonreAgent
+				)
+		BEGIN
+			WHILE @HamptonreIdMin <= @HamptonreIdMax
+			BEGIN
+				-- INSERT NEW AGENT INTO Contact
+				INSERT INTO dbo.Contact (
+					Idparentcontact
+					,IdContactGroup
+					,IdAgent
+					,IdAccount
+					,IdAccountGroup
+					,FirstName
+					,LastName
+					,Email
+					,Phone
+					,Extrainfo
+					,Datecreated
+					,Active
+					,SubscribedToEmails
+					,Datemodified
+					,IdcontactStatus
+					,AccountHierarchy
+					)
+				SELECT 0
+					,0
+					,'82708-aux0000001'
+					,82708
+					,605
+					,ISNULL(AgentNameFirst, '')
+					,ISNULL(AgentNameLast, '')
+					,ISNULL(AgentEmail, '')
+					,ISNULL(AgentPhone, '')
+					,GETDATE()
+					,1
+					,1
+					,''
+					,GETDATE()
+					,10
+					,'605/605/1/82708'
+				--SELECT A.*,B.Email,C.IdContact --INTO #TEMP
+				FROM #New_HamptonreAgent
+				WHERE Id = @HamptonreIdMin
+
+				SET @HamptonreIdContact = SCOPE_IDENTITY()
+
+				INSERT INTO Lead(
+					IdWebsite,
+					Idcontact,
+					Iduser,
+					IdleadStatus,
+					Idleadtype,
+					DatelastActive,
+					LeadFlag,
+					Referral,
+					DateAssigned
+					)
+				SELECT 0,
+						@HamptonreIdContact,
+						0,
+						10,
+						10,
+						GETDATE(),
+						NULL,
+						NULL,
+						GETDATE()
+
+				SET @HamptonreIdLead = SCOPE_IDENTITY()
+
+				INSERT INTO #New_CampaignLeads(Idlead, Idcampaign)
+				SELECT @HamptonreIdLead, 131132
+				UNION ALL
+				SELECT @HamptonreIdLead,131134
+
+				INSERT INTO ContactTag(
+					Idcontact,
+					Tag,
+					Active,
+					IdTag
+					)
+				SELECT @HamptonreIdContact,
+						NULL,
+						1,
+						55655
+
+				INSERT INTO ContactEmails (
+					IdContact
+					,Email
+					,[Primary]
+					,Verified
+					)
+				SELECT @HamptonreIdContact
+					,AgentEmail
+					,1
+					,0
+				FROM #New_HamptonreAgent
+				WHERE Id = @HamptonreIdMin
+
+				INSERT INTO ContactPhones (
+					IdContact
+					,IdPhoneType
+					,Phone
+					,[Primary]
+					,Verified
+					)
+				SELECT @HamptonreIdContact
+					,0
+					,AgentPhone
+					,1
+					,0
+				FROM #New_HamptonreAgent
+				WHERE Id = @HamptonreIdMin
+
+				SET @HamptonreIdMin = @HamptonreIdMin + 1
+			END
+			INSERT INTO [172.20.5.93].[CRM_ListingAlert].dbo.[Campaign_Leads](IdCampaign,IdLead)
+			SELECT IdCampaign,Idlead FROM #New_CampaignLeads
+		END
+
+		
+		-----------------------------------------------------------------------------------------------------------------------------------------------------
 		----------- For the request of CLM-7491 --- Refresh company contacts of TTR
 		----------------------------------------------------------------------------------------------------------
 		CREATE TABLE #New_TTRAgent (
