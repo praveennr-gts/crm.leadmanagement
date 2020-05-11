@@ -19,11 +19,11 @@ CREATE PROCEDURE [dbo].[usp_CRM_ReassignLead] @IdLead INT
 	,@IdContact INT = NULL
 AS
 BEGIN
-
-IF @IdLead IS NULL
+	IF @IdLead IS NULL
 		SELECT @IdLead = IdLead
 		FROM dbo.Lead WITH (NOLOCK)
 		WHERE IdContact = @IdContact
+
 	--11/11/15: CLM-1584 - When a Contact is updated, also updated the associated Customer's IdAgent_CSM
 	-----------------------------------------------------------------
 	-- Temp Variables
@@ -37,7 +37,13 @@ IF @IdLead IS NULL
 		,@IdAccountAgent INT = NULL
 		,@IdWebsite INT
 		,@AccountHierarchy NVARCHAR(200)
-		,@AgentAccountHierarchy  NVARCHAR(200)
+		,@AgentAccountHierarchy NVARCHAR(200)
+		,@RoleName VARCHAR(100)
+		,@AssignmentType VARCHAR(100)
+		,@AssigneeRoleName VARCHAR(100)
+		,@ClientIdWebsite INT
+		,@IdTag INT
+		,@IdContactStatus INT
 
 	---Town residential Sylvia Ang Reassignment notification
 	IF @Idappuser = 4276
@@ -58,7 +64,8 @@ IF @IdLead IS NULL
 	-- Get Admin IdRecord
 	-----------------------------------------------------------------
 	SELECT @PrimaryAccount = IdAccountPrimary
-		,@IdWebsite = IdWebsite
+		,@IdWebsite = IdWebSite
+		,@ClientIdWebsite = ClientIdWebSite
 		,@AccountHierarchy = AccountHierarchy
 	FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
@@ -82,14 +89,37 @@ IF @IdLead IS NULL
 			AND IdRecord = @IdAdminUser
 			AND IdNotificationPreference & 2 = 2
 	ELSE
-		SELECT @ContactMobile = CASE 
-				WHEN IdNotificationPreference & 2 = 2
-					THEN ISNULL(ContactMobile, '')
-				ELSE ''
-				END
+		SELECT @ContactMobile = CASE WHEN IdNotificationPreference & 2 = 2 THEN ISNULL(ContactMobile, '') ELSE '' END
 		FROM dbo.AppUser WITH (NOLOCK)
 		WHERE IdAccountGroup = @IdAccountGroup
 			AND IdRecord = @IdAgent
+
+	IF @IdAccountGroup = 526
+	BEGIN
+		SELECT @RoleName = RoleName
+		FROM Roles a
+		INNER JOIN AppUser_Context_Roles b ON a.IdRole = b.IdRole
+		INNER JOIN AppUser_Contexts c ON b.IdAppUserContext = c.IdAppUserContext
+		INNER JOIN AppUser d ON c.IdAppUser = d.IdAppUser
+		WHERE d.IdRecord = @IdAgent
+			AND d.IdAccountGroup = @IdAccountGroup
+
+		SELECT @AssigneeRoleName = RoleName
+		FROM Roles a
+		INNER JOIN AppUser_Context_Roles b ON a.IdRole = b.IdRole
+		INNER JOIN AppUser_Contexts c ON b.IdAppUserContext = c.IdAppUserContext
+		INNER JOIN AppUser d ON c.IdAppUser = d.IdAppUser
+		WHERE d.IdAppUser = @IdAppUser
+			AND d.IdAccountGroup = @IdAccountGroup
+
+		IF @RoleName = 'City Realty Consultant'
+			AND @AssigneeRoleName = 'City Realty Manager'
+			SET @AssignmentType = 'city-realty'
+
+		IF @RoleName = 'Clearing Center Consultant'
+			AND @AssigneeRoleName = 'Clearing Center Manager'
+			SET @AssignmentType = 'clearing-center'
+	END
 
 	-----------------------------------------------------------------
 	-- Reassign Leads
@@ -100,48 +130,134 @@ IF @IdLead IS NULL
 		,@AgentAccountHierarchy = AccountHierarchy
 	FROM dbo.Cache_Agent WITH (NOLOCK)
 	WHERE IdAgent = @IdAgent
-		AND IdWebsite = @IdWebsite
-
-	IF @IdWebsite IN (
-			567
-			,581
-			,279
+		AND (
+			(
+				IdWebsite = @IdWebsite
+				OR IdWebsite = @ClientIdWebsite
+				)
+			OR IdAccountGroup = @IdAccountGroup
 			)
-		UPDATE a
-		SET IdAgent = @IdAgent
-			,IdAccount = ISNULL(@IdAccountAgent, @IdAccount)
-			,AccountHierarchy = ISNULL(@AgentAccountHierarchy, @AccountHierarchy)
-		FROM dbo.Contact a WITH (ROWLOCK)
-			,dbo.Lead b WITH (NOLOCK)
-		WHERE (
-				a.IdContact = b.IdContact
-				OR a.IdParentContact = b.IdContact
+
+	IF (
+			@IdAccountGroup = 526
+			AND ISNULL(@AssignmentType, '') <> ''
+			)
+		OR (
+			@AssigneeRoleName IN (
+				'City Realty Manager'
+				,'Clearing Center Manager'
+				,'Clearing Center Consultant'
+				,'City Realty Consultant'
 				)
-			AND b.IdLead = @IdLead
+			AND @RoleName LIKE '%Agent%'
+			)
+	BEGIN
+		IF ISNULL(@AssignmentType, '') = ''
+			SET @AssignmentType = 'Agent'
+
+		INSERT INTO Log_LeadRoutingLeads (
+			IdLead
+			,DateRouted
+			,RoutingType
+			,IdAppUser
+			)
+		SELECT @IdLead
+			,Getdate()
+			,@AssignmentType
+			,@IdAppUser
+
+		EXEC [usp_Utility_StartLeadRouting] @IdLead = @IdLead
+			,@Title = @IdAgent
+
+		IF @AssignmentType = 'Agent'
+		BEGIN
+			SELECT @ActivityType = ActivityType
+			FROM ActivityType
+			WHERE Description = 'Assigned to Broker'
+
+			INSERT INTO LeadActivity (
+				IdLead
+				,ActivityType
+				,IdAgent
+				,DateCreated
+				,IdContact
+				,IdAppUser
+				)
+			SELECT @IdLead
+				,@ActivityType
+				,@IdAgent
+				,GetDate()
+				,@IdContact
+				,@IdAppUser
+
+			SELECT @IdTag = IdTag
+			FROM Configuration_Tags
+			WHERE name = 'Assigned'
+				AND IsCompany = 1
+				AND IdAccountGroup = @IdAccountGroup
+
+			INSERT INTO ContactTag(
+				IdContact
+				,Active
+				,IdTag
+				)
+			SELECT @IdContact
+				,1
+				,@IdTag
+
+			SELECT @IdContactStatus = IdContactStatus
+			FROM Configuration_ContactStatus
+			WHERE Name = 'Hot'
+
+			UPDATE Contact
+			SET IdContactStatus = @IdContactStatus
+			WHERE IdContact = @IdContact
+		END
+	END
 	ELSE
-		UPDATE a
-		SET IdAgent = @IdAgent
-			,AccountHierarchy = ISNULL(@AgentAccountHierarchy, @AccountHierarchy)
-		FROM dbo.Contact a WITH (ROWLOCK)
-			,dbo.Lead b WITH (NOLOCK)
-		WHERE (
-				a.IdContact = b.IdContact
-				OR a.IdParentContact = b.IdContact
+	BEGIN
+		IF NOT EXISTS (
+				SELECT 1
+				FROM Configuration_WebsitePrimaryAccount
+				WHERE IdWebsite = @IdWebsite
+					OR IdWebsite = @ClientIdWebsite
 				)
-			AND b.IdLead = @IdLead
+			UPDATE a
+			SET IdAgent = @IdAgent
+				,IdAccount = ISNULL(@IdAccountAgent, @IdAccount)
+				,AccountHierarchy = ISNULL(@AgentAccountHierarchy, @AccountHierarchy)
+			FROM dbo.Contact a WITH (ROWLOCK)
+				,dbo.Lead b WITH (NOLOCK)
+			WHERE (
+					a.IdContact = b.IdContact
+					OR a.IdParentContact = b.IdContact
+					)
+				AND b.IdLead = @IdLead
+		ELSE
+			UPDATE a
+			SET IdAgent = @IdAgent
+			FROM dbo.Contact a WITH (ROWLOCK)
+				,dbo.Lead b WITH (NOLOCK)
+			WHERE (
+					a.IdContact = b.IdContact
+					OR a.IdParentContact = b.IdContact
+					)
+				AND b.IdLead = @IdLead
+	END
 
 	UPDATE dbo.GTS_CustomerInfo
 	SET IdAgent_CSM = @IdAgent
 	WHERE IdLead = @IdLead
 
-	EXEC usp_CRM_AppendLeadActivity @IdLead = @IdLead
-		,@IdLeadContact = @IdContact
-		,@ActivityType = @ActivityType
-		,@IdAgent = @IdAgent
-		,@IdRecord = ''
-		,@Comments = @Comments
-		,@IdContact = @IdContact
-		,@IdAppUser = @IdAppUser
+	IF ISNULL(@AssignmentType, '') = ''
+		EXEC usp_CRM_AppendLeadActivity @IdLead = @IdLead
+			,@IdLeadContact = @IdContact
+			,@ActivityType = @ActivityType
+			,@IdAgent = @IdAgent
+			,@IdRecord = ''
+			,@Comments = @Comments
+			,@IdContact = @IdContact
+			,@IdAppUser = @IdAppUser
 
 	IF ISNULL(@IdAgentOld, '') <> ISNULL(@IdAgent, '')
 		OR @ShouldNotifyAgentByEmail = 'Y'
@@ -191,11 +307,7 @@ IF @IdLead IS NULL
 			BEGIN
 				DECLARE @ActionUrl AS VARCHAR(2000)
 
-				SELECT @ActionUrl = CASE 
-						WHEN WebsiteUrl IS NULL
-							THEN ''
-						ELSE 'http://' + WebsiteUrl + '/LeadDetail/' + CONVERT(VARCHAR, @IdLead)
-						END
+				SELECT @ActionUrl = CASE WHEN WebsiteUrl IS NULL THEN '' ELSE 'http://' + WebsiteUrl + '/LeadDetail/' + CONVERT(VARCHAR, @IdLead) END
 				FROM dbo.Configuration_AccountGroupCRMUrlAssociation WITH (NOLOCK)
 				WHERE IdAccountGroup = @IdAccountGroup
 					AND IdAccount = @PrimaryAccount
@@ -217,7 +329,7 @@ IF @IdLead IS NULL
 					,-- IdAccount - int
 					@ContactMobile
 					,-- ToPhoneNumbers - varchar(max)
-					'[New Lead] ' + ISNULL(b.Firstname,'')+' '+ISNULL(b.LastName,'') + ' / ' + b.Email + ' / ' + b.Phone
+					'[New Lead] ' + ISNULL(b.Firstname, '') + ' ' + ISNULL(b.LastName, '') + ' / ' + b.Email + ' / ' + b.Phone
 					,-- Body - varchar(max)
 					@ActionUrl
 					,-- Attachments - varchar(max)
@@ -237,11 +349,8 @@ IF @IdLead IS NULL
 				)
 			SELECT IdLead = @IdLead
 				,IdUser = ISNULL(NULLIF(@IdAgent, ''), @IdAdminUser)
-				,IdMobileNotificationType = CASE 
-					WHEN ISNULL(@IdAgent, '') <> ''
-						THEN 1 --Lead Assigned to Agent
-					ELSE 3
-					END
+				,IdMobileNotificationType = CASE WHEN ISNULL(@IdAgent, '') <> '' THEN 1 --Lead Assigned to Agent
+					ELSE 3 END
 				,--Lead Need Manual Assignment
 				ProcessStatus = 0
 				,DateCreated = GETDATE()
@@ -249,13 +358,7 @@ IF @IdLead IS NULL
 					SELECT *
 					FROM dbo.Mobile_PushNotificationRegistration WITH (NOLOCK)
 					WHERE IdAccountGroup = @IdAccountGroup
-						AND IdAccount = (
-							CASE 
-								WHEN ISNULL(@IdAgent, '') <> ''
-									THEN @IdAccount
-								ELSE @PrimaryAccount
-								END
-							)
+						AND IdAccount = (CASE WHEN ISNULL(@IdAgent, '') <> '' THEN @IdAccount ELSE @PrimaryAccount END)
 						AND IdUser = ISNULL(NULLIF(@IdAgent, ''), @IdAdminUser)
 					)
 		END
@@ -268,43 +371,13 @@ IF @IdLead IS NULL
 	IF @IdNotificationType <> 22
 		AND @ActivityType = 1
 		AND ISNULL(@IdAgent, '') <> ''
+		AND ISNULL(@AssignmentType, '') = ''
 	BEGIN
 		EXEC usp_Utility_CancelLeadRouting @IdLead = @IdLead
 			,@Comments = 'Automated Lead Routing Canceled. Agent was assigned manually.'
 	END
-			-----------------------------------------------------------------
-			---- Update Signatures
-			-------------------------------------------------------------------
-			--IF (@IdAccountGroup IS NOT NULL
-			--		AND @IdAccount IS NOT NULL)
-			--	BEGIN
-			--		--Update six related signatures (Lead + Old Agent, Lead + New Agent, Lead + No Agent
-			--		--								 Contact + Old Agent, Contact + New Agent, Contact + No Agent)
-			--		DECLARE @IdAccountGroupList VARCHAR(MAX) = CONVERT(VARCHAR,@IdAccountGroup)
-			--													+ REPLICATE('^' + CONVERT(VARCHAR,@IdAccountGroup),5),
-			--				@IdAccountList VARCHAR(MAX) = CONVERT(VARCHAR,@IdAccount)
-			--												+ REPLICATE('^' + CONVERT(VARCHAR,@IdAccount),5),
-			--				@IdAgentList VARCHAR(MAX) = ISNULL(@IdAgentOld,'')
-			--												+ '^' + ISNULL(@IdAgent,'')
-			--												+ '^'
-			--												+ '^' + ISNULL(@IdAgentOld,'')
-			--												+ '^' + ISNULL(@IdAgent,'')
-			--												+ '^',
-			--				@IdCacheTypeList VARCHAR(MAX) = '100^100^100^200^200^200',
-			--				@SignatureList VARCHAR(MAX) = CONVERT(VARCHAR(100),NEWID())
-			--												+ '^' + CONVERT(VARCHAR(100),NEWID())
-			--												+ '^' + CONVERT(VARCHAR(100),NEWID())
-			--												+ '^' + CONVERT(VARCHAR(100),NEWID())
-			--												+ '^' + CONVERT(VARCHAR(100),NEWID())
-			--												+ '^' + CONVERT(VARCHAR(100),NEWID())
-			--		EXEC usp_Utility_UpdateCacheSignatureList
-			--				@IdAccountGroupList = @IdAccountGroupList,
-			--				@IdAccountList = @IdAccountList,
-			--				@IdAgentList = @IdAgentList,
-			--				@IdCacheTypeList = @IdCacheTypeList,
-			--				@SignatureList = @SignatureList							
-			--	END 
 END
+
 GO
 
 GRANT EXEC
