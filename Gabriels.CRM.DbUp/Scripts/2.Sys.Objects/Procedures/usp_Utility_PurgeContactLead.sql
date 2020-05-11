@@ -448,6 +448,7 @@ BEGIN
 				,ProcessStatus
 				,IdDripMarketingWorkflowTask
 				,DateCreated
+				,IdContactTypeGroups
 				)
 			SELECT @IdPurgeContact
 				,GETDATE()
@@ -472,6 +473,7 @@ BEGIN
 				,ProcessStatus
 				,IdDripMarketingWorkflowTask
 				,DateCreated
+				,IdContactTypeGroups
 			FROM Queue_DripEmail a
 			WHERE EXISTS (
 					SELECT *

@@ -14,7 +14,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_GetListingOwnMatchingResidentialBuyersIdsAndMatc
 	,@State NVARCHAR(50)
 	,@City NVARCHAR(50)
 	,@Zip NVARCHAR(20)
-	,@Address1 NVARCHAR(150)
+	,@Address NVARCHAR(150)
 AS
 BEGIN
 	DECLARE	@IdAccount INT
@@ -47,7 +47,7 @@ BEGIN
 	SELECT a.IdContact
 		,(
 			CASE 
-				WHEN CHARINDEX(ISNULL(@Address1, ''), ISNULL(f.Address1, '')) > 0
+				WHEN CHARINDEX(ISNULL(@Address, ''), ISNULL(f.Address1, '')) > 0
 					THEN 1
 				ELSE 0
 				END
