@@ -31,8 +31,8 @@ AS
 BEGIN
 	DECLARE @IdAccountGroup INT
 		,@IdAccount INT
-		,@IdAgentList VARCHAR(800)
-		,@IdAgentBuy VARCHAR(800)
+		,@IdAgentList VARCHAR(800) = ''
+		,@IdAgentBuy VARCHAR(800) = ''
 
 	IF EXISTS (
 			SELECT TOP 1 1

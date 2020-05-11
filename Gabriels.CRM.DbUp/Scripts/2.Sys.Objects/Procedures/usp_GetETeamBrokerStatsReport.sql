@@ -106,7 +106,7 @@ BEGIN
 			,D.IdLead
 			,D.IdDeal
 			,CASE 
-				WHEN D.IdAgentBuy = L.IdAgent
+				WHEN ',' + D.IdAgentBuy + ',' LIKE '%,' + L.IdAgent + ',%'
 					THEN ISNULL(CommissionBuy, 0)
 				ELSE ISNULL(CommissionList, 0)
 				END Commission
