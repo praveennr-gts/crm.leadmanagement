@@ -11,6 +11,11 @@ cache:
   - packages/
   - Gabriels.CRM.DbUp/node_modules/
 
+defaults:
+  image: docker-registry.gabrielstechnology.com/dotnet-framework-4.8-build-tools:ltsc2019
+  tags:
+    - windows
+
 stages:
   - setup
   - test
@@ -18,13 +23,8 @@ stages:
 
 build:
   stage: setup
-  tags:
-    - windows
   script:
-    - docker run -t
-        --env SystemBuildConfiguration=$env:SystemBuildConfiguration
-        --volume ${PWD}:c:/code
-        docker-registry.gabrielstechnology.com/dotnet-framework-4.8-build-tools:ltsc2019 c:\code\.gitlab-ci-script.ps1 'build'
+    - .gitlab-ci-script.ps1 'build'
   artifacts:
     paths:
       # add the bin folder to the artifacts list, to be used for testing
@@ -35,17 +35,10 @@ build:
         
 nunit:
   stage: test
-  tags:
-    - windows
   dependencies:
     - build
   script:
-    - mkdir ${PWD}\_artifacts -Force | Out-Null
-    - docker run -t
-        --env SystemBuildConfiguration=$env:SystemBuildConfiguration
-        --volume ${PWD}:c:/code
-        --volume ${PWD}\_artifacts:c:/artifacts
-        docker-registry.gabrielstechnology.com/dotnet-framework-4.8-build-tools:ltsc2019 c:\code\.gitlab-ci-script.ps1 'unittest'
+    - .gitlab-ci-script.ps1 'unittest'
   coverage: /^Visited\s+Branches\s+[0-9]+\s+of\s+[0-9]+\s+\((.+)\)/
   artifacts:
     when: always
@@ -57,15 +50,8 @@ nunit:
 
 sqllint:
   stage: test
-  tags:
-    - windows
   script:
-    - mkdir ${PWD}\_artifacts -Force | Out-Null
-    - docker run -t
-        --env SystemBuildConfiguration=$env:SystemBuildConfiguration
-        --volume ${PWD}:c:/code
-        --volume ${PWD}\_artifacts:c:/artifacts
-        docker-registry.gabrielstechnology.com/dotnet-framework-4.8-build-tools:ltsc2019 c:\code\.gitlab-ci-script.ps1 'sqllint'
+    - .gitlab-ci-script.ps1 'sqllint'
   artifacts:
     when: always
     name: "tsqllint_report-$env:CI_COMMIT_REF_NAME-$env:CI_COMMIT_SHA"
@@ -76,8 +62,6 @@ sqllint:
 
 dbuptest:
   stage: test
-  tags:
-    - windows
   only:
     # run this only when changes to scripts folder, or when ran from the GitLab web UI
     changes:
@@ -87,17 +71,10 @@ dbuptest:
   dependencies:
     - build
   script:
-    - mkdir ${PWD}\_artifacts -Force | Out-Null
-    - docker run -t
-        --env SystemBuildConfiguration=$env:SystemBuildConfiguration
-        --volume ${PWD}:c:/code
-        --volume ${PWD}\_artifacts:c:/artifacts
-        docker-registry.gabrielstechnology.com/dotnet-framework-4.8-build-tools:ltsc2019 c:\code\.gitlab-ci-script.ps1 'dbuptest'
+    - .gitlab-ci-script.ps1 'dbuptest'
 
 publish:
   stage: publish
-  tags:
-    - windows  
   dependencies: []
   only:
     refs:
@@ -105,12 +82,7 @@ publish:
       - master
       - develop
   script:
-    - mkdir ${PWD}\_artifacts -Force | Out-Null
-    - docker run -t
-        --env SystemBuildConfiguration=$env:SystemBuildConfiguration
-        --volume ${PWD}:c:/code
-        --volume ${PWD}\_artifacts:c:/artifacts
-        docker-registry.gabrielstechnology.com/dotnet-framework-4.8-build-tools:ltsc2019 c:\code\.gitlab-ci-script.ps1 'publish'
+    - .gitlab-ci-script.ps1 'publish'
   artifacts:
     name: "code-$env:CI_COMMIT_REF_NAME-$env:CI_COMMIT_SHA"
     paths:
