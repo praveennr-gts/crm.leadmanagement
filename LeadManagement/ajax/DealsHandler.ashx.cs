@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Gabriels.CRM.BusinessLayer.Entities.Common;
 
 namespace LeadManagement.ajax
 {
@@ -83,7 +84,7 @@ namespace LeadManagement.ajax
 				case GetLeadDeals:
 				{
 					var idLead = ActionParameters.GetInt("IdLead");
-					var deals = DealController.GetLeadDeals(idLead, currentUser.Website.WebsiteUrl);
+					var deals = await DealsBL.GetDealsByIdLeadAsync(idLead);
 					return new ProcessActionResult
 					{
 						Status = deals != null,
@@ -179,7 +180,7 @@ namespace LeadManagement.ajax
 					var startDate = ActionParameters.GetDateTimeOrNull("StartDate");
 					var closingDate = ActionParameters.GetDateTimeOrNull("EndDate");
 					var displayAddress = ActionParameters.GetString("DisplayAddress");
-					status = DealController.AddDeal(
+					status = await DealsBL.AddDeal(
 						currentUser.IdAppUser,
 						ActionParameters.GetInt("IdLead"),
 						ActionParameters.GetString("IdListing"),
@@ -191,8 +192,10 @@ namespace LeadManagement.ajax
 						startDate,
 						closingDate,
 						ActionParameters.GetInt("IdDealSide"),
-						ActionParameters.GetString("IdAgentBuy"),
-						ActionParameters.GetString("IdAgentList"),
+						(List<StringValue>)LeadManagementHelper.Deserialize(
+							ActionParameters.GetString("IdsAgentBuy", "[]"), typeof(List<StringValue>)),
+						(List<StringValue>)LeadManagementHelper.Deserialize(
+							ActionParameters.GetString("IdsAgentList", "[]"), typeof(List<StringValue>)),
 						ActionParameters.GetIntOrNull("IdDealType"),
 						ActionParameters.GetDoubleOrNull("ReferralAmount"),
 						ActionParameters.GetDecimalOrNull("ReferralRate"));
@@ -208,7 +211,7 @@ namespace LeadManagement.ajax
 				{
 					var startDate = ActionParameters.GetDateTimeOrNull("StartDate");
 					var closingDate = ActionParameters.GetDateTimeOrNull("EndDate");
-					status = DealController.UpdateDeal(
+					status = await DealsBL.UpdateDeal(
 						ActionParameters.GetInt("IdDeal"),
 						ActionParameters.GetIntOrNull("IdLead"),
 						ActionParameters.GetIntOrNull("IdDealStatus"),
@@ -217,8 +220,10 @@ namespace LeadManagement.ajax
 						startDate,
 						closingDate,
 						ActionParameters.GetIntOrNull("IdDealSide"),
-						ActionParameters.GetString("IdAgentBuy"),
-						ActionParameters.GetString("IdAgentList"),
+						(List<StringValue>) LeadManagementHelper.Deserialize(
+							ActionParameters.GetString("IdsAgentBuy", "[]"), typeof(List<StringValue>)),
+						(List<StringValue>) LeadManagementHelper.Deserialize(
+							ActionParameters.GetString("IdsAgentList", "[]"), typeof(List<StringValue>)),
 						ActionParameters.GetDoubleOrNull("CommissionBuy"),
 						ActionParameters.GetDoubleOrNull("CommissionList"),
 						ActionParameters.GetIntOrNull("IdDealType"),
@@ -235,7 +240,7 @@ namespace LeadManagement.ajax
 
 				case DeleteDeal:
 				{
-					status = DealController.DeleteDeal(ActionParameters.GetInt("IdDeal"));
+					status = await DealsBL.DeleteDeal(ActionParameters.GetInt("IdDeal"));
 					return new ProcessActionResult
 					{
 						Status = status,

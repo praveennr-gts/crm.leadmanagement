@@ -93,6 +93,7 @@ BEGIN
 			,IdAppUser
 			,ReplyToAddress
 			,IdRecords
+			,IdContactTypeGroups
 			)
 		SELECT Convert(VARCHAR, @IdContact)
 			,-- IdContacts - varchar(max)
@@ -119,6 +120,7 @@ BEGIN
 			,@IdAppUser
 			,''
 			,@IdAgent
+			,''
 
 		DECLARE @IdDripEmail INT = SCOPE_IDENTITY();
 

@@ -33,8 +33,8 @@ BEGIN
 		,@AccountHierarchy = a.AccountHierarchy
 		,@IdWebsite = b.ClientIdWebSite
 	FROM AppUser a WITH (NOLOCK)
-	INNER JOIN Cache_ParentAccounts b WITH (NOLOCK)
-	ON a.IdAccountGroup=b.IdAccountGroup AND a.IdAccount=b.IdAccount
+	INNER JOIN Cache_ParentAccounts b WITH (NOLOCK) ON a.IdAccountGroup = b.IdAccountGroup
+		AND a.IdAccount = b.IdAccount
 	WHERE IdAppuser = @IdAppuser
 
 	SELECT @IdAgent = AU.IdRecord
@@ -80,8 +80,10 @@ BEGIN
 	-- max number of records allowed to be returned
 	DECLARE @MaxAllowedRecords INT = 100
 		,@TotalCount INT
+		,@NameAgentList VARCHAR(800) = ''
+		,@NameAgentBuy VARCHAR(800) = ''
 
-	SET @RecordsTo = ISNULL(@RecordsTo, @RecordsFrom + @MaxAllowedRecords - 1);
+	SET @RecordsTo = ISNULL(@RecordsTo, @RecordsFrom + @MaxAllowedRecords - 1);;
 
 	WITH CTEResults
 	AS (
@@ -96,10 +98,12 @@ BEGIN
 			,a.ContractPrice
 			,a.ClosingDate
 			,a.IdDealSide
-			,a.IdAgentBuy
-			,NameAgentBuy = c.AgentNameFirst+' '+c.AgentNameLast
-			,a.IdAgentList
-			,NameAgentList = d.AgentNameFirst+' '+d.AgentNameLast
+			,a.IdAgentBuy AS IdsAgentBuy
+			,c.IdAgent IdAgentBuy
+			,NameAgentBuy = c.AgentNameFirst + ' ' + c.AgentNameLast
+			,a.IdAgentList AS IdsAgentList
+			,d.IdAgent AS IdAgentList
+			,NameAgentList = d.AgentNameFirst + ' ' + d.AgentNameLast
 			,DateCreated = a.DateCreated
 			,a.CreatedBy
 			,a.IdDealStatus
@@ -111,47 +115,49 @@ BEGIN
 						WHEN @OrderAscending = 1
 							THEN CASE 
 									WHEN @OrderBy = 'ClosingDate'
-										THEN CONVERT(CHAR(20),a.ClosingDate, 120)
+										THEN CONVERT(CHAR(20), a.ClosingDate, 120)
 									WHEN @OrderBy = 'Contact'
-										THEN CAST(b.IdContact as VARCHAR)
+										THEN CAST(b.IdContact AS VARCHAR)
 									WHEN @OrderBy = 'ListingAddress'
 										THEN a.AddressDisplay
-									ELSE  CAST(a.IdDeal as VARCHAR)
+									ELSE CAST(a.IdDeal AS VARCHAR)
 									END
 						END ASC
 					,CASE 
 						WHEN @OrderAscending = 0
 							THEN CASE 
 									WHEN @OrderBy = 'ClosingDate'
-										THEN CONVERT(CHAR(20),a.ClosingDate, 120)
+										THEN CONVERT(CHAR(20), a.ClosingDate, 120)
 									WHEN @OrderBy = 'Contact'
-										THEN CAST(b.IdContact as VARCHAR)
+										THEN CAST(b.IdContact AS VARCHAR)
 									WHEN @OrderBy = 'ListingAddress'
 										THEN a.AddressDisplay
-									ELSE CAST(a.IdDeal as VARCHAR)
+									ELSE CAST(a.IdDeal AS VARCHAR)
 									END
 						END DESC
-				) AS RowNumber
+				) ROWNUMBER
 		FROM dbo.Deal a WITH (NOLOCK)
+		OUTER APPLY dbo.fn_split(a.IdAgentBuy, ',') DB
+		OUTER APPLY dbo.fn_split(a.IdAgentList, ',') DL
 		LEFT JOIN dbo.Lead b WITH (NOLOCK) ON a.IdLead = b.IdLead
 		LEFT JOIN dbo.Contact co WITH (NOLOCK) ON co.IdContact = b.IdContact
 		LEFT JOIN @TeamAgents T ON (
-				a.IdAgentBuy = T.IdAgent
-				OR a.IdAgentList = T.IdAgent
+				DB.[Value] = T.IdAgent
+				OR DL.[Value] = T.IdAgent
 				OR a.CreatedBy = T.IdAppUser
 				)
-		LEFT JOIN Cache_Agent c WITH (NOLOCK)
-		ON a.IdAgentBuy=c.IdAgent AND c.IdWebsite=@IdWebsite
-		LEFT JOIN Cache_Agent d WITH (NOLOCK)
-		ON a.IdAgentList=d.IdAgent AND d.IdWebsite=@IdWebsite
+		LEFT JOIN Cache_Agent c WITH (NOLOCK) ON DB.[Value] = c.IdAgent
+			AND c.IdAccountGroup = @IdAccountGroup
+		LEFT JOIN Cache_Agent d WITH (NOLOCK) ON DL.[Value] = d.IdAgent
+			AND d.IdAccountGroup = @IdAccountGroup
 		WHERE a.IdAccountGroup = @IdAccountGroup
 			AND (
 				a.IdAccount = @IdAccount
 				OR a.AccountHierarchy LIKE @AccountHierarchy + '%'
 				)
 			AND (
-				a.IdAgentBuy = @IdAgent
-				OR a.IdAgentList = @IdAgent
+				DB.[Value] = @IdAgent
+				OR DL.[Value] = @IdAgent
 				OR (
 					(
 						@IdAgent IS NULL
@@ -167,9 +173,9 @@ BEGIN
 			AND 1 = CASE 
 				WHEN ISNULL(@SearchTerm, '') = ''
 					THEN 1
-				WHEN Convert(VARCHAR, a.AddressDisplay) LIKE '%' + @SearchTerm + '%'
+				WHEN CONVERT(VARCHAR, a.AddressDisplay) LIKE '%' + @SearchTerm + '%'
 					THEN 1
-				WHEN co.FirstName+' '+co.LastName LIKE '%' + @SearchTerm + '%'
+				WHEN co.FirstName + ' ' + co.LastName LIKE '%' + @SearchTerm + '%'
 					THEN 1
 				ELSE 0
 				END
@@ -202,10 +208,71 @@ BEGIN
 		,ContractPrice
 		,ClosingDate
 		,IdDealSide
-		,IdAgentBuy
-		,NameAgentBuy
-		,IdAgentList
-		,NameAgentList
+		,IdsAgentBuy
+		,(
+			STUFF((
+					SELECT DISTINCT ',' + T.NameAgentBuy
+					FROM CTEResults T
+					WHERE T.IdDeal = M.IdDeal
+					FOR XML PATH('')
+						,TYPE
+					).value('.', 'NVARCHAR(MAX)'), 1, 1, '')
+			) AS NamesAgentBuy
+		,IdsAgentList
+		,(
+			STUFF((
+					SELECT DISTINCT ',' + T.NameAgentList
+					FROM CTEResults T
+					WHERE T.IdDeal = M.IdDeal
+					FOR XML PATH('')
+						,TYPE
+					).value('.', 'NVARCHAR(MAX)'), 1, 1, '')
+			) AS NamesAgentList
+		,DateCreated
+		,CreatedBy
+		,IdDealStatus
+		,IdDealType
+		,IdContact
+		,PaidDate
+		,ROWNUMBER
+	INTO #Deals
+	FROM CTEResults M;
+
+	WITH CTE
+	AS (
+		SELECT IdDeal
+			,ROW_NUMBER() OVER (
+				PARTITION BY IdDeal ORDER BY ROWNUMBER
+				) RN
+		FROM #Deals
+		)
+	DELETE
+	FROM CTE
+	WHERE RN > 1;
+
+	WITH CTE
+	AS (
+		SELECT IdDeal
+			,ROW_NUMBER() OVER (
+				ORDER BY ROWNUMBER
+				) RN
+		FROM #Deals
+		)
+	SELECT M.IdDeal
+		,IdAccountGroup
+		,IdAccount
+		,IdLead
+		,IdListing
+		,DisplayAddress
+		,ListingPrice
+		,MLSId
+		,ContractPrice
+		,ClosingDate
+		,IdDealSide
+		,IdsAgentBuy
+		,NamesAgentBuy
+		,IdsAgentList
+		,NamesAgentList
 		,DateCreated
 		,CreatedBy
 		,IdDealStatus
@@ -214,15 +281,15 @@ BEGIN
 		,PaidDate
 		,(
 			SELECT COUNT(*)
-			FROM CTEResults
+			FROM #Deals
 			) AS [TotalResults]
-	FROM CTEResults WITH (NOLOCK)
+	FROM #Deals M
+	INNER JOIN CTE C ON M.IdDeal = C.IdDeal
 	-- set pagination bounds
-	WHERE RowNumber BETWEEN @RecordsFrom
+	WHERE RN BETWEEN @RecordsFrom
 			AND @RecordsTo
-	ORDER BY RowNumber;
+	ORDER BY RN;
 END
-
 GO
 
 GRANT EXEC

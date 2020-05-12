@@ -65,5 +65,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Search
 		QueryContainer GetIdClientFilter(int idClient);
 
 		QueryContainer GetMarketStatusesFilter(string[] marketStatuses);
+
+		QueryContainer GetRandomRecordFilter(string accountsHierarchy);
 	}
 }

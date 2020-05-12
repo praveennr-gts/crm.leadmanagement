@@ -3,7 +3,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Contacts.Getters;
 using Gabriels.CRM.BusinessLayer.Contacts.Processsors;
-using Gabriels.CRM.BusinessLayer.Deals.Processsors;
+using Gabriels.CRM.BusinessLayer.Deals.Processors;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using Gabriels.CRM.BusinessLayer.Entities.Deals;

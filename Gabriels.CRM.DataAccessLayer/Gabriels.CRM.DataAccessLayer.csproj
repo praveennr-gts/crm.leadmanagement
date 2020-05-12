@@ -234,6 +234,7 @@
     <Compile Include="Listings\Metas\IListingSearchFilterProvider.cs" />
     <Compile Include="Listings\Metas\ListingSearchFilterProvider.cs" />
     <Compile Include="Listings\Metas\ListingSortDescriptorProvider.cs" />
+    <Compile Include="MarketingAutomationSettings\MarketingAutomationSettingsDAL.cs" />
     <Compile Include="MassEmail\MassEmailDAL.cs" />
     <Compile Include="PropertyWebsite\PropertyWebsiteDAL.cs" />
     <Compile Include="Reports\TemplateEventDAL.cs" />

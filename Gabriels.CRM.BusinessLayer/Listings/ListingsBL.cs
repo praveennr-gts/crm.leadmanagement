@@ -337,7 +337,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 				{
 						idAgents = filters.ContainsKey("idagentsfromteam") && filters["idagentsfromteam"] != null
 							? filters["idagentsfromteam"].ToString()
-							: currentUser.IdAgent;
+							: $"{currentUser.Website.ClientIdWebsite}-a-{currentUser.IdAgent}";
 				}
 			}
 
@@ -345,6 +345,19 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			{
 				filters.Remove("channel");
 				filters.Add("channel", MetaTypeValue.Sold + "," + MetaTypeValue.Rented);
+			}
+
+			if (!filters.ContainsKey("channel") || filters["channel"] != null && string.IsNullOrEmpty(filters["channel"].ToString()))
+			{
+				if (filters.ContainsKey("channel"))
+				{
+					filters.Remove("channel");
+				}
+					
+				filters.Add("channel",
+					MetaTypeValue.Sales + "," + (currentUser.Website.IdWebsite == 526
+						? MetaTypeValue.VacationRentals
+						: MetaTypeValue.Rented));
 			}
 
 			if (filterType == ListingFilterType.MlsListings)
@@ -473,6 +486,13 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			var result = await _listingsDAL.GetListingMultimediaAsync(accountHierarchy, idListing);
 
 			return Mapper.Map<IEnumerable<ListingDataMultimedia>>(result);
+		}
+
+		public async Task<ListingES> GetRandomListingAsync(string accountHierarchy)
+		{
+			var result = await _listingsDAL.GetRandomListingAsync(accountHierarchy);
+
+			return Mapper.Map<ListingES>(result);
 		}
 	}
 }

@@ -1,4 +1,5 @@
 using Autofac.Extras.DynamicProxy;
+using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using Gabriels.CRM.BusinessLayer.Entities.Deals;
 using Gabriels.CRM.Common.Interceptors.Setup;
@@ -20,5 +21,19 @@ namespace Gabriels.CRM.BusinessLayer.Deals
 		Task<Tuple<IEnumerable<Deal>, int>> GetDealsAsync(int? recordsFrom, int? recordsTo, string searchTerm, string orderBy,
 			bool? orderAscending, int? dealStatus, int? channel, DateTime? startDate, DateTime? endDate,
 			IEnumerable<ContactType> contactTypes);
+
+		Task<IEnumerable<Deal>> GetDealsByIdLeadAsync(int idLead);
+
+		Task<bool> AddDeal(int idAppUser, int idLead, string idListing, int? idDealStatus, string displayAddress,
+			double listingPrice, string mlsId, double contractPrice, DateTime? startDate, DateTime? closingDate,
+			int idDealSide, List<StringValue> idsAgentBuy, List<StringValue> idsAgentList, int? idDealType,
+			double? referralAmount, decimal? referralRate);
+
+		Task<bool> UpdateDeal(int idDeal, int? idLead, int? idDealStatus, double? listingPrice,
+			double? contractPrice, DateTime? startDate, DateTime? closingDate, int? idDealSide,
+			IEnumerable<StringValue> idsAgentBuy, IEnumerable<StringValue> idsAgentList, double? commissionBuy,
+			double? commissionList, int? idDealType, string paidDate, double? referralAmount, decimal? referralRate);
+
+		Task<bool> DeleteDeal(int idDeal);
 	}
 }

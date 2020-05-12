@@ -19,8 +19,8 @@ CREATE PROCEDURE [dbo].[usp_CRM_CreateDeal] @IdAppUser INT = NULL
 	,@ContractPrice MONEY
 	,@ClosingDate DATETIME = NULL
 	,@IdDealSide INT -- 1 For Buy, 2 For List, 3 For Both
-	,@IdAgentBuy VARCHAR(50) = NULL
-	,@IdAgentList VARCHAR(50) = NULL
+	,@IdsAgentBuy NVARCHARTVP READONLY
+	,@IdsAgentList NVARCHARTVP READONLY
 	,@CreatedBy VARCHAR(50)
 	,@IdDealStatus INT = 10
 	,@IdDealType INT = 10
@@ -32,6 +32,8 @@ AS
 BEGIN
 	DECLARE @IdDeal INT
 		,@AccountHierarchy NVARCHAR(200)
+		,@IdAgentList VARCHAR(800) = ''
+		,@IdAgentBuy VARCHAR(800) = ''
 
 	SELECT @AccountHierarchy = AccountHierarchy
 	FROM Cache_ParentAccounts WITH (NOLOCK)
@@ -45,6 +47,28 @@ BEGIN
 		SELECT @ReferralRate = Referral
 		FROM Lead WITH (NOLOCK)
 		WHERE IdLead = @IdLead
+
+	IF EXISTS (
+			SELECT TOP 1 1
+			FROM @IdsAgentBuy
+			)
+	BEGIN
+		SELECT @IdAgentBuy = @IdAgentBuy + ',' + [Value]
+		FROM @IdsAgentBuy
+
+		SELECT @IdAgentBuy = STUFF(@IdAgentBuy, 1, 1, '')
+	END
+
+	IF EXISTS (
+			SELECT TOP 1 1
+			FROM @IdsAgentList
+			)
+	BEGIN
+		SELECT @IdAgentList = @IdAgentList + ',' + [Value]
+		FROM @IdsAgentList
+
+		SELECT @IdAgentList = STUFF(@IdAgentList, 1, 1, '')
+	END
 
 	INSERT INTO dbo.Deal (
 		IdAccountGroup
@@ -83,8 +107,8 @@ BEGIN
 		,@ContractPrice
 		,@ClosingDate
 		,@IdDealSide
-		,@IdAgentBuy
-		,@IdAgentList
+		,ISNULL(@IdAgentBuy, '')
+		,ISNULL(@IdAgentList, '')
 		,0
 		,0
 		,GETDATE()

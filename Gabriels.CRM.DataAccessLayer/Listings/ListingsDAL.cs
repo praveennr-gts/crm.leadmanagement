@@ -22,6 +22,8 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 {
 	class ListingsDAL : BaseDataAccessLayer, IListingsDAL
 	{
+		private const double RangeFilterMaxValue = 999000000;
+
 		private readonly IListingSearchFilterProvider _listingSearchFilterProvider;
 		private readonly IListingSortDescriptorProvider _listingSortDescriptorProvider;
 		private readonly IElasticSearchClientProvider _elasticSearchClientProvider;
@@ -420,7 +422,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 				double.TryParse(filters["pricemax"] != null ? filters["pricemax"].ToString() : "", out priceMax);
 			}
 
-			if ((priceMin > 0 || priceMax > 0))
+			if (priceMin > 0 || priceMax > 0 && !priceMax.Equals(RangeFilterMaxValue))
 			{
 				queryContainer = queryContainer && _listingSearchFilterProvider.GetPriceFilter(priceMin, priceMax);
 			}
@@ -437,7 +439,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 				double.TryParse(filters["sizemax"] != null ? filters["sizemax"].ToString() : "", out sqFeetMax);
 			}
 
-			if ((sqFeetMin > 0 || sqFeetMax > 0))
+			if (sqFeetMin > 0 || sqFeetMax > 0 && !sqFeetMax.Equals(RangeFilterMaxValue))
 			{
 				queryContainer = queryContainer && _listingSearchFilterProvider.GetSqFeetFilter(sqFeetMin, sqFeetMax);
 			}
@@ -630,6 +632,20 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 		{
 			return await QueryAsync<ListingDataMultimediaInfo>("usp_EnhanceListing_GetMultimedia",
 				new {AccountHierarchy = accountHierarchy, IdListing = idListing});
+		}
+
+		public async Task<ListingESInfo> GetRandomListingAsync(string accountHierarchy)
+		{
+			if (string.IsNullOrEmpty(accountHierarchy))
+			{
+				return null;
+			}
+
+			var queryContainer = _listingSearchFilterProvider.GetRandomRecordFilter(accountHierarchy);
+
+			var results = await GetListingsAsync(queryContainer, new[] {"account"}, ElasticSearchType.Listings, 0, 1);
+
+			return results.Item2 > 0 ? results.Item1.FirstOrDefault() : new ListingESInfo();
 		}
 
 		private async Task<Tuple<IEnumerable<ListingESInfo>, int>> GetListingsAsync(

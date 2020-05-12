@@ -146,6 +146,7 @@
     <Compile Include="ListingSearch\ListingSearchBLTests.cs" />
     <Compile Include="ListingSearch\ListingSearchContactsBLTests.cs" />
     <Compile Include="ListingSearch\ListingSearchTemplatesBLTests.cs" />
+    <Compile Include="MarketingAutomation\MarketingAutomationSettingsBLTest.cs" />
     <Compile Include="PropertyWebsite\PropertyWebsiteBLTest.cs" />
     <Compile Include="Contacts\MetadataMappers\PropertyTypeMetadataMapperTest.cs" />
     <Compile Include="Contacts\MetadataMappers\PropertyDescriptionTypeMetadataMapperTest.cs" />
