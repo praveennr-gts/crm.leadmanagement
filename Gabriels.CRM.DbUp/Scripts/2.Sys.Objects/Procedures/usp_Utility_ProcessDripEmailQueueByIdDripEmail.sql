@@ -19,6 +19,7 @@ BEGIN
 		,@IdStatusGroups VARCHAR(MAX)
 		,@IdTagGroups VARCHAR(MAX)
 		,@IdLeadTypeGroups VARCHAR(MAX)
+		,@IdContactTypeGroups VARCHAR(MAX)
 		,@IncludeChildrenContactsOnly CHAR(1)
 		,@AuthenticationToken VARCHAR(500)
 		,@IdCampaign INT
@@ -69,6 +70,7 @@ BEGIN
 		,@IdStatusGroups = a.IdStatusGroups
 		,@IdTagGroups = a.IdTagGroups
 		,@IdLeadTypeGroups = a.IdLeadTypeGroups
+		,@IdContactTypeGroups = a.IdContactTypeGroups
 		,@IncludeChildrenContactsOnly = a.IncludeChildrenContactsOnly
 		,@AuthenticationToken = a.AuthenticationToken
 		,@IdCampaign = a.IdCampaign
@@ -375,6 +377,7 @@ BEGIN
 				,@IdStatusGroups AS 'IdStatusGroups'
 				,@IdTagGroups AS 'IdTagGroups'
 				,@IdLeadTypeGroups AS 'IdLeadTypeGroups'
+				,@IdContactTypeGroups AS 'IdContactTypeGroups'
 				,@IncludeChildrenContactsOnly AS 'IncludeChildrenContactsOnly'
 				,@AuthenticationToken AS 'AuthenticationToken'
 				,@IdCampaign AS 'IdCampaign'
