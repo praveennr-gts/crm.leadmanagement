@@ -110,6 +110,8 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Account
 
 		public bool IncludeMyListingInDailyQuickLook { get; set; }
 
+		public bool AuthorizeLogInAs { get; set; }
+
 		public bool ConfluenceHelpEnabled { get; set; }
 
 		public int LowResolutionLimit { get; set; }
