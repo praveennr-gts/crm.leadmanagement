@@ -734,7 +734,7 @@ BEGIN
 			WHERE a.IdTag = 55655
 			AND b.Active = 1
 			)
-			INSERT INTO [CRM_Listings].dbo.[Campaign_leads] (Idcampaign,Idlead)
+			INSERT INTO [172.20.5.93].[CRM_ListingAlert].dbo.[Campaign_Leads] (Idcampaign,Idlead)
 			SELECT 131132,Idlead FROM CTE WHERE Idlead NOT IN(SELECT Idlead FROM [ext].[vw_Campaign_Leads] WHERE Idcampaign = 131132)
 			UNION ALL
 			SELECT 131134,Idlead FROM CTE WHERE Idlead NOT IN(SELECT Idlead FROM [ext].[vw_Campaign_Leads] WHERE Idcampaign = 131134)
@@ -768,10 +768,10 @@ BEGIN
 
 				UPDATE Contacttag Set IdTag = NULL WHERE Idcontact in(select Idcontact FROM #RemovedAgentfromtag)
 				
-				DELETE FROM [CRM_Listings].dbo.[Campaign_leads] WHERE IdCampaign = 131132 and 
+				DELETE FROM [172.20.5.93].[CRM_ListingAlert].dbo.[Campaign_Leads] WHERE IdCampaign = 131132 and 
 				Idlead in(select Idlead from lead where Idcontact in(select Idcontact FROM #RemovedAgentfromtag))
 
-				DELETE FROM [CRM_Listings].dbo.[Campaign_leads] WHERE IdCampaign = 131134 and 
+				DELETE FROM [172.20.5.93].[CRM_ListingAlert].dbo.[Campaign_Leads] WHERE IdCampaign = 131134 and 
 				Idlead in(select Idlead from lead where Idcontact in(select Idcontact FROM #RemovedAgentfromtag))
 
 				INSERT INTO ContactChangeLogs
