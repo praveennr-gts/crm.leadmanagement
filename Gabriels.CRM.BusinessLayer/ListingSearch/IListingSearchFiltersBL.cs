@@ -10,7 +10,7 @@ namespace Gabriels.CRM.BusinessLayer.ListingSearch
 	[Intercept(InterceptorService.Caching)]
 	public interface IListingSearchFilters
     {
-        KeyValuePair<string, string> ToXml(string jsonFilters);
+		string ToXml(string jsonFilters);
 
         string ToJson(string xmlFilters);
 
