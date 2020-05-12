@@ -77,7 +77,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 			return await QueryAsync<int>("usp_CRM_GetListingMatchingResidentialBuyersIdsFromOtherAgents", new
 			{
 				IdAppUserContext = idAppUserContext,
-				ListingIdAgents = (listingIdAgents ?? new List<StringValueInfo>()).AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType),
+				ListingIdAgents = (listingIdAgents ?? new List<StringValueInfo>()).AsTableValuedParameter(TVPType.String, TVPColumnDefinition.StringType),
 				Country = country,
 				State = state,
 				City = city,

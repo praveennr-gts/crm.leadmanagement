@@ -118,7 +118,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			
 			var account = user.AccountHierarchy;		
 
-			var fields = new[] { "account", "agents.id", "addresses.country", "addresses.city", "addresses.stateAbbreviation", "addresses.zip", "price", "features.bedrooms", "features.baths" };
+			var fields = new[] { "account", "agents.id", "addresses.countryISO3", "addresses.city", "addresses.stateAbbreviation", "addresses.zip", "price", "features.bedrooms", "features.baths" };
 
 			var listingESList = await _listingsBL.GetRecordsByIdsAsync(null, new string[] { idListing }, fields, Common.Enums.ElasticSearchType.Listings);
 
@@ -133,7 +133,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 
 			var matchingBuyersIds = await _matchingResidentialBuyerIdsGetter.GetListingMatchingResidentialBuyersIdsFromOtherAgents(user.CurrentContext.IdAppUserContext,
 				listingIdAgents.ConvertAll(item => new DataAccessLayer.Entities.Common.StringValueInfo { Value = item }),
-				listing.AddrCountry, listing.AddrStateAbbr,
+				listing.NameCountryISO3, listing.AddrStateAbbr,
 				listing.AddrCity,
 				listing.AddrZip);
 
