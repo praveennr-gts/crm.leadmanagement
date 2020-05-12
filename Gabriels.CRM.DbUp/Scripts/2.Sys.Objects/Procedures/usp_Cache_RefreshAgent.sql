@@ -671,7 +671,6 @@ BEGIN
 			,AgentNameLast 
 			,AgentEmail 
 			,COALESCE(AgentphonePrimary,AgentPhoneOffice,AgentPhoneMobile) AS AgentPhone
-			,IdAgent 
 			FROM Cache_Agent WITH(NOLOCK)
 			WHERE IdWebsite = 605
 				AND CHARINDEX('@', AgentEmail) > 0
@@ -688,9 +687,16 @@ BEGIN
 		INNER JOIN ContactEmails B WITH(NOLOCK)
 		ON A.IdContact = B.IdContact
 		WHERE A.IdAgent = '82708-aux0000001'
-		AND A.IdAccountGroup = 605)b
+		AND A.IdAccountGroup = 605 AND A.Active = 1)b
 		ON LTRIM(RTRIM(A.AgentEmail)) = LTRIM(RTRIM(B.Email))
 		WHERE b.Email IS NULL
+
+		;WITH CTE
+		AS
+		(
+		SELECT AgentNameFirst,AgentNameLast,AgentEmail,AgentPhone,ROW_NUMBER() OVER(Partition by Agentemail order by Agentemail)dd from #TotalAgentContacts
+		)
+		SELECT * INTO #TotalAgentContacts1 FROM CTE where dd = 1
 
 		INSERT INTO #New_HamptonreAgent (
 			AgentNameFirst
@@ -703,18 +709,18 @@ BEGIN
 			,AgentNameLast
 			,AgentEmail
 			,AgentPhone
-		FROM #TotalAgentContacts
+		FROM #TotalAgentContacts1
 		
 		IF EXISTS (
 				SELECT 1
-				FROM #TotalAgentContacts
+				FROM #New_HamptonreAgent
 				)
 		BEGIN
 
 			DECLARE @UploadContactTVP UploadContactTVP
 			INSERT INTO @UploadContactTVP(FirstName,LastName,Title,Company,PrimaryPhone,MobilePhone,WorkPhone,ContactEmails,IdContactType,AgentEmail,Address1,Address2,City,[State],Country,
 			Zip,Tag,Notes,IdContactStatus,AutoConvertToLead)
-			SELECT AgentNameFirst,AgentNameLast,'','',AgentPhone,'','',AgentEmail,'','','','','','','','',55655,'',10,1 FROM #TotalAgentContacts
+			SELECT AgentNameFirst,AgentNameLast,'','',AgentPhone,'','',AgentEmail,'','','','','','','','','HREA Agents','',10,1 FROM #New_HamptonreAgent
 			Exec usp_CRM_UploadContact @IdAgent = '82708-aux0000001',@IdAccountGroup = 605,@IdAccount = 82708,@IdAppUser = 16884, @UploadContactTVP =  @UploadContactTVP
 
 			;WITH CTE
@@ -726,11 +732,50 @@ BEGIN
 			INNER JOIN lead c
 			ON b.IdContact = c.IdContact 
 			WHERE a.IdTag = 55655
+			AND b.Active = 1
 			)
 			INSERT INTO [CRM_Listings].dbo.[Campaign_leads] (Idcampaign,Idlead)
 			SELECT 131132,Idlead FROM CTE WHERE Idlead NOT IN(SELECT Idlead FROM [ext].[vw_Campaign_Leads] WHERE Idcampaign = 131132)
 			UNION ALL
 			SELECT 131134,Idlead FROM CTE WHERE Idlead NOT IN(SELECT Idlead FROM [ext].[vw_Campaign_Leads] WHERE Idcampaign = 131134)
+			
+			----Removed contacts from tag without agent match
+
+			;WITH CTE
+			AS (
+				SELECT DISTINCT AgentNameFirst 
+				,AgentNameLast 
+				,AgentEmail 
+				,COALESCE(AgentphonePrimary,AgentPhoneOffice,AgentPhoneMobile) AS AgentPhone
+				FROM Cache_Agent WITH(NOLOCK)
+				WHERE IdWebsite = 605
+					AND CHARINDEX('@', AgentEmail) > 0
+				)
+				SELECT b.*
+				INTO #RemovedAgentfromtag
+				FROM CTE A
+				RIGHT JOIN 
+				(
+				SELECT A.FirstName+' '+A.Lastname as Name, B.Email, A.Idcontact  FROM Contact A with(NOLOCK)
+				INNER JOIN #HamptonAgentsContacts HAC 
+				ON A.IdContact  = HAC.IdContact
+				INNER JOIN ContactEmails B WITH(NOLOCK)
+				ON A.IdContact = B.IdContact
+				WHERE A.IdAgent = '82708-aux0000001'
+				AND A.IdAccountGroup = 605 AND A.Active = 1)b
+				ON LTRIM(RTRIM(A.AgentEmail)) = LTRIM(RTRIM(B.Email))
+				WHERE a.AgentEmail IS NULL
+
+				UPDATE Contacttag Set IdTag = NULL WHERE Idcontact in(select Idcontact FROM #RemovedAgentfromtag)
+				
+				DELETE FROM [CRM_Listings].dbo.[Campaign_leads] WHERE IdCampaign = 131132 and 
+				Idlead in(select Idlead from lead where Idcontact in(select Idcontact FROM #RemovedAgentfromtag))
+
+				DELETE FROM [CRM_Listings].dbo.[Campaign_leads] WHERE IdCampaign = 131134 and 
+				Idlead in(select Idlead from lead where Idcontact in(select Idcontact FROM #RemovedAgentfromtag))
+
+				INSERT INTO ContactChangeLogs
+				SELECT Idcontact,'update',0,'contact update',GETDATE() FROM #RemovedAgentfromtag
 
 
 		END	
