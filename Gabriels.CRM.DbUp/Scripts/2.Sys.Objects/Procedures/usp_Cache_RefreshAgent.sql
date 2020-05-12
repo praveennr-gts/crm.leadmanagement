@@ -1269,6 +1269,7 @@ BEGIN
 		WHERE a.IdAccountGroup = 526
 			AND a.active = 'Y'
 			AND b.IsTeamLeader = 'Y'
+			AND a.Idteam <> 'df181109112152670430'
 
 		INSERT INTO AppUser_Features
 		SELECT a.IdAppuser
