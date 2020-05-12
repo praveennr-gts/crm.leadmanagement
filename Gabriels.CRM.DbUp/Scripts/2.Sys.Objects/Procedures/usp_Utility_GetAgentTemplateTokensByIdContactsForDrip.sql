@@ -34,6 +34,7 @@ DECLARE @AccountName VARCHAR(500)
 		,@AgentAddressHTML VARCHAR(MAX) = ''
 		,@AgentIdAccount INT
 		,@AgentPhoto VARCHAR(500)
+		,@AgentOfficeAccountWebsiteUrlDomain NVARCHAR(500)
 
 
 
@@ -64,8 +65,9 @@ DECLARE @AccountName VARCHAR(500)
 		,@AccountLogo = ISNULL(b.BrokerPhoto, ISNULL(a.AccountLogo, ''))
 		,@AccountPrimaryContactEmail = ISNULL(a.PrimaryContactEmail, 'crm@gabriels.net')
 		,@AccountPrimaryContactPhone = COALESCE(a.PrimaryContactPhone1, a.PrimaryContactPhone2, '')
-		,@IdWebsite = a.IdWebsite
+		,@IdWebsite = a.ClientIdWebsite
 		,@WebsiteUrl = ISNULL(a.WebsiteUrl, '')
+		,@AgentOfficeAccountWebsiteUrlDomain = REPLACE(REPLACE(REPLACE(a.localsiteurl,'http://',''),'https://',''),'www.','')
 	FROM dbo.Cache_ParentAccounts a WITH (NOLOCK)
 	LEFT JOIN dbo.Configuration_Feature b WITH (NOLOCK) ON (
 			a.IdAccount = b.IdAccount
@@ -99,7 +101,7 @@ DECLARE @AccountName VARCHAR(500)
 	IF @AgentAddressHTML = ''
 	BEGIN
 		SELECT @AgentAddressHTML = REPLACE(REPLACE(REPLACE(ISNULL(BrokerAddress1 + ',<br/>', '') + ISNULL(' ' + BrokerAddress2 + '<br/>', '') + dbo.udf_InitCap(ISNULL(BrokerAddressCity + ', ', '')) + COALESCE(Us.Abbreviation + ' ', ISNULL(c.BrokerAddressState + ' ', '')) + ISNULL(BrokerAddressZip, ''), ', ,', ','), ',.', '.'), ' <br/>', '')
-		FROM [ext].[vw_Brokers_ManuallyEntered] c WITH (NOLOCK)
+		FROM [172.20.20.20].REALESTATE_ADMIN.dbo.Brokers_ManuallyEntered c WITH (NOLOCK)
 		LEFT JOIN US_Abbreviations Us WITH (NOLOCK) ON c.BrokerAddressState = Us.[state]
 		WHERE IdAccountGroup = @IdAccountGroup
 			AND IdAccount = CASE 
@@ -126,6 +128,12 @@ DECLARE @AccountName VARCHAR(500)
 
 	SELECT IdContact = a.IdContact
 		,IdAgent = a.IdAgent
+		,ContactEmail = ce.Email
+		,ExtraInfo = a.ExtraInfo
+		,
+		-- For token purpose  
+		ContactName = ISNULL(a.Firstname,'')+' '+ISNULL(a.LastName,'')
+		,ContactFirstName = ISNULL(a.Firstname,'')
 		,AgentEmail = CASE 
 			WHEN a.IdAccountGroup = 10
 				AND a.IdAccount IN (
@@ -184,6 +192,11 @@ DECLARE @AccountName VARCHAR(500)
 				THEN @AccountPrimaryContactPhone
 			ELSE b.AgentPhoneOffice
 			END
+		,AgentPhoneMobile = CASE 
+					WHEN ISNULL(ap.ContactMobile, '') = ''
+						THEN CAT.AgentPhoneMobile
+					ELSE ap.ContactMobile
+					END
 		,AgentPhoto = CASE 
 			WHEN a.IdAccountGroup = 10
 				AND a.IdAccount = 948
@@ -268,6 +281,12 @@ DECLARE @AccountName VARCHAR(500)
 		,AgentAddress = REPLACE(@AgentAddressHTML, '<br/>', '')
 		,AgentAddressHTML = REPLACE(@AgentAddressHTML, '<br/>', '')
 		,CacheAgentMail = b.AgentEmail
+		,AgentOfficeAccountWebsiteUrlDomain = @AgentOfficeAccountWebsiteUrlDomain
+		,TeamName = ISNULL(b.TeamName,'')
+		,FacebookUrl = COALESCE(ap.FacebookUrl,CAT.FacebookUrl,'')
+		,TwitterUrl = COALESCE(ap.TwitterUrl,CAT.TwitterUrl,'')
+		,LinkedInUrl = COALESCE(ap.LinkedInUrl,CAT.LinkedInUrl,'')
+		,InstagramUrl = COALESCE(ap.InstagramUrl,CAT.InstagramUrl,'')
 	FROM dbo.Contact a WITH (NOLOCK)
 	INNER JOIN @IdContacts X ON a.IdContact = X.Value
 	LEFT JOIN dbo.Cache_Agent b WITH (NOLOCK) ON ISNULL(@IdAgent, a.IdAgent) = b.IdAgent --Use @IdAgent's info for sender when not NULL  
