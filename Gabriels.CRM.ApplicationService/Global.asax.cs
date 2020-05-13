@@ -18,17 +18,17 @@ namespace Gabriels.CRM.ApplicationService
 			var config = GlobalConfiguration.Configuration;
 
 			var container = Container.Initialize(new List<Autofac.Module> { new ListingServiceModule() },
-			builder =>
-			{
-				// Register your Web API controllers.
-				builder.RegisterApiControllers(Assembly.GetExecutingAssembly());
+				builder =>
+				{
+					// Register your Web API controllers.
+					builder.RegisterApiControllers(Assembly.GetExecutingAssembly());
 
-				// OPTIONAL: Register the Autofac filter provider.
-				builder.RegisterWebApiFilterProvider(config);
+					// OPTIONAL: Register the Autofac filter provider.
+					builder.RegisterWebApiFilterProvider(config);
 
-				// OPTIONAL: Register the Autofac model binder provider.
-				builder.RegisterWebApiModelBinderProvider();
-			});
+					// OPTIONAL: Register the Autofac model binder provider.
+					builder.RegisterWebApiModelBinderProvider();
+				});
 
 			GlobalConfiguration.Configuration.DependencyResolver = new AutofacWebApiDependencyResolver(container);
 		}
