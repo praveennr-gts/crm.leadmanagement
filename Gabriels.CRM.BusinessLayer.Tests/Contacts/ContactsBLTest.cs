@@ -12,8 +12,10 @@ using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.BusinessLayer.Listings;
 using Gabriels.CRM.BusinessLayer.ListingSearch;
 using Gabriels.CRM.BusinessLayer.TimeZone;
+using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Enums;
 using Gabriels.CRM.DataAccessLayer.Entities.Account;
@@ -1629,6 +1631,63 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			//Assert
 			Assert.IsNotNull(result);
 		}
+				
+		[Test]
+		public async Task Test_AgentsWithMatchingResidentialBuyersSearcherForListing_GetAsync()
+		{
+			//Arrange
+			var accountDAL = new Mock<IAccountDAL>();
+			var agentsWithMatchingResidentialBuyersGetter = new Mock<IAgentsWithMatchingResidentialBuyersGetter>();
+			var contactsByContactIdsResultGetter = new Mock<IContactsByContactIdsResultGetter>();
+			var matchingResidentialBuyerIdsGetter = new Mock<IMatchingResidentialBuyerIdsGetter>();
+			var listingsBL = new Mock<IListingsBL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+	
+
+		accountDAL
+				.Setup(
+					dal =>
+						dal.GetApplicationUsersByIdAgentsAsync(It.IsAny<IEnumerable<string>>()))
+				.Returns(Task.FromResult<IEnumerable<ApplicationUserInfo>>(new List<ApplicationUserInfo>()));
+
+			agentsWithMatchingResidentialBuyersGetter
+				.Setup(
+					getter =>
+						getter.GetAsync(It.IsAny<IEnumerable<int>>(), It.IsAny<DateTime?>(), It.IsAny<SellerESInfo>()))
+				.Returns(Task.FromResult<IDictionary<string, int>>(new Dictionary<string, int>()));
+
+			contactsByContactIdsResultGetter
+				.Setup(
+					getter =>
+						getter.GetAsync(It.IsAny<IEnumerable<int>>(), It.IsAny<IEnumerable<Expression<Func<ContactESInfo, object>>>>()))
+				.Returns(Task.FromResult<IEnumerable<ContactESInfo>>(new List<ContactESInfo>()));
+
+			matchingResidentialBuyerIdsGetter
+				.Setup(
+					getter =>
+						getter.GetListingMatchingResidentialBuyersIdsFromOtherAgents(It.IsAny<int>(), It.IsAny<IEnumerable<StringValueInfo>>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()))
+				.Returns(Task.FromResult<IEnumerable<int>>(new List<int>()));
+
+			listingsBL
+				.Setup(listings => listings.GetRecordsByIdsAsync(null, new string[] { "123-l-567-234598" }, new string[] { "address" }, ElasticSearchType.Listings))
+				.Returns(Task.FromResult(new Tuple<IEnumerable<ListingES>, int>(new List<ListingES>(), 0)));
+
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
+				.Returns(new ApplicationUser
+				{
+					CurrentContext = new Context { IdAppUserContext = 1 }
+				});
+
+			var agentsWithMatchingResidentialBuyersSearcher = new AgentsWithMatchingResidentialBuyersSearcher(agentsWithMatchingResidentialBuyersGetter.Object, contactsByContactIdsResultGetter.Object, matchingResidentialBuyerIdsGetter.Object, accountDAL.Object, listingsBL.Object, applicationUserProvider.Object);
+
+			//Act
+			var result = await agentsWithMatchingResidentialBuyersSearcher.GetAsync(It.IsAny<int>());
+
+			//Assert
+			Assert.IsNotNull(result);
+
+		}
+
 
 	}
 }
