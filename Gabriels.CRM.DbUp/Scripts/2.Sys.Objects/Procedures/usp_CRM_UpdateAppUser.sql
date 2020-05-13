@@ -66,6 +66,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_UpdateAppUser] @Email VARCHAR(500) = NULL
 	,@GoogleSyncContactsLastModifiedToken VARCHAR(MAX) = NULL
 	,@GoogleSyncContactsLastSyncTimeStamp DATETIME = NULL
 	,@GoogleSyncIdContactFolder VARCHAR(500) = NULL
+	,@AuthorizeLoginAs BIT = NULL
 AS
 BEGIN
 	DECLARE @IdAppUser INT
@@ -98,6 +99,7 @@ BEGIN
 		,FollowUpCalendar = ISNULL(@FollowUpCalendar, FollowUpCalendar)
 		,ConfluenceHelpEnabled = ISNULL(@ConfluenceHelpEnabled, ConfluenceHelpEnabled)
 		,IncludeMyListingInDailyQuickLook = ISNULL(@IncludeMyListingInDailyQuickLook, IncludeMyListingInDailyQuickLook)
+		,@AuthorizeLoginAs = ISNULL(@AuthorizeLoginAs, AuthorizeLoginAs)
 	WHERE AuthenticationToken = @AuthenticationToken
 
 	IF ISNULL(@ProfileImageUrl, '') <> ''
