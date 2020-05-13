@@ -8,7 +8,7 @@ if (-not (Test-Path env:SystemBuildConfiguration)) {
 }
 
 $env:SystemWorkingFolder = ${PWD}
-$env:SystemWorkingFolder += "\code"
+#$env:SystemWorkingFolder += "\code"
 
 $env:SystemArtifactsFolder = ${PWD}
 $env:SystemArtifactsFolder += "\artifacts"
