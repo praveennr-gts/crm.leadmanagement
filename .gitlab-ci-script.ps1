@@ -8,7 +8,10 @@ if (-not (Test-Path env:SystemBuildConfiguration)) {
 }
 
 $env:SystemWorkingFolder = ${PWD}
-$env:SystemArtifactsFolder = ${PWD}\artifacts
+$env:SystemWorkingFolder += "\code"
+
+$env:SystemArtifactsFolder = ${PWD}
+$env:SystemArtifactsFolder += "\artifacts"
 
 # create artifacts folder if it doesn't exist
 New-Item -ItemType Directory -Force -Path $env:SystemArtifactsFolder | Out-Null
