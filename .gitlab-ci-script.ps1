@@ -8,7 +8,10 @@ if (-not (Test-Path env:SystemBuildConfiguration)) {
 }
 
 $env:SystemWorkingFolder = ${PWD}
-$env:SystemArtifactsFolder = ${PWD}\artifacts
+#$env:SystemWorkingFolder += "\code"
+
+$env:SystemArtifactsFolder = ${PWD}
+$env:SystemArtifactsFolder += "\artifacts"
 
 # create artifacts folder if it doesn't exist
 New-Item -ItemType Directory -Force -Path $env:SystemArtifactsFolder | Out-Null
@@ -24,6 +27,8 @@ if ($targetsArray.Contains("build")) {
 	###
 	### run clean and rebuild targets for LeadManagement.sln
 	###
+	& $env:SystemWorkingFolder\.nuget\nuget.exe restore $env:SystemWorkingFolder\LeadManagement.sln
+	
 	& "C:\Program Files (x86)\Microsoft Visual Studio\2019\BuildTools\MSBuild\Current\Bin\MSBuild" $env:SystemWorkingFolder\LeadManagement.sln /p:GenerateSerializationAssemblies=Off /p:Configuration=$env:SystemBuildConfiguration /t:Clean,Rebuild /v:minimal
 
 	# check result
