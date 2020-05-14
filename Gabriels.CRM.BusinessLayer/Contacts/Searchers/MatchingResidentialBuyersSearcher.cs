@@ -208,9 +208,13 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 				.Select(buyer => buyer.IdContact)
 				.ToList();
 
-			return result
+			result
 				.ToList()
-				.OrderBy(contact => matchingBuyersIdsOrdered.IndexOf(contact.IdContact));
+				.ForEach(contact => contact.Preference.Rank = filteredMatchingBuyersIdsWithRankInfo.Where(c => c.IdContact == contact.IdContact).FirstOrDefault().Rank);
+			
+				return result
+					.ToList()
+					.OrderBy(contact => matchingBuyersIdsOrdered.IndexOf(contact.IdContact));
 
 		}
 	}
