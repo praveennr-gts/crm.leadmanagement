@@ -30,12 +30,13 @@ CREATE PROCEDURE [dbo].[usp_CRM_CreateAppUser] @Email VARCHAR(500)
 AS
 BEGIN
 	DECLARE @AuthenticationToken VARCHAR(500)
-	DECLARE @IdAppUser INT
-	DECLARE @AgentWebsiteURL VARCHAR(500)
-	DECLARE @GTSAgentID VARCHAR(100)
+		,@IdAppUser INT
+		,@AgentWebsiteURL VARCHAR(500)
+		,@GTSAgentID VARCHAR(100)
 		,@AccountHierarchy NVARCHAR(200)
 		,@WebsiteAccountHierarchy NVARCHAR(200)
-	DECLARE @RecordType INT
+		,@RecordType INT
+		,@AuthorizeLoginAs BIT = 1
 
 	SELECT @IdWebsite = IdWebsite
 		,@AccountHierarchy = AccountHierarchy
@@ -43,14 +44,26 @@ BEGIN
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
 
-	SELECT @WebsiteAccountHierarchy=AccountHierarchy
+	SELECT @WebsiteAccountHierarchy = AccountHierarchy
 	FROM Cache_Websites_AccountHierarchy
-	Where IdWebsite=@IdWebsite
+	WHERE IdWebsite = @IdWebsite
 
 	SELECT @GTSAgentID = GTSAgentId
 	FROM Cache_Agent
 	WHERE IdWebsite = @IdWebsite
 		AND IdAgent = @IdRecord
+
+	SELECT @AuthorizeLoginAs = CASE 
+			WHEN dbo.udf_CRM_GetConfigurationInfoKeyValue(CF.[Configuration], 'enableAgentAuthorizedLogInAs') = 'true'
+				THEN 0			
+			END
+	FROM Configuration_Feature CF WITH (NOLOCK)
+	LEFT JOIN Configuration_WebsitePrimaryAccount CW WITH (NOLOCK) ON CW.IdWebsite = @IdWebsite
+	WHERE CF.IdAccountGroup = @IdAccountGroup
+		AND (
+			CF.IdAccount = CW.IdAccountPrimary
+			OR CF.IdAccount = 0
+			)
 
 	SELECT @ContactMobile = CASE 
 			WHEN @IdWebsite = 561
@@ -108,6 +121,7 @@ BEGIN
 			,[RealtorProfileUrl]
 			,[GTSAgentId]
 			,[AccountHierarchy]
+			,[AuthorizeLoginAs]
 			)
 		SELECT [Email] = @Email
 			,[FirstName] = @FirstName
@@ -132,6 +146,7 @@ BEGIN
 			,[RealtorProfileUrl] = @RealtorProfileUrl
 			,[GTSAgentID] = @GTSAgentID
 			,[AccountHierarchy] = @AccountHierarchy
+			,[AuthorizeLoginAs] = @AuthorizeLoginAs
 	END
 
 	SELECT @IdAppUser = IdAppUser
@@ -187,15 +202,16 @@ BEGIN
 		,@AccountHierarchy
 	FROM AppUser_Contexts
 	WHERE IdAppUser = @IdAppUser
+	
 	UNION
+	
 	SELECT IdAppUserContext
 		,IdAccountGroup
 		,IdAccount
 		,@WebsiteAccountHierarchy
 	FROM AppUser_Contexts
-	WHERE @RecordType = 2 AND IdAppUser = @IdAppUser
-
-
+	WHERE @RecordType = 2
+		AND IdAppUser = @IdAppUser
 
 	INSERT INTO AppUser_Context_Roles (
 		IdAppUserContext
@@ -249,7 +265,6 @@ BEGIN
 		END
 	END
 END
-
 GO
 
 GRANT EXEC

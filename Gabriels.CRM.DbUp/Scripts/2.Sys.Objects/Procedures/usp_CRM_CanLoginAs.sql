@@ -12,6 +12,15 @@ CREATE PROCEDURE [dbo].[usp_CRM_CanLoginAs] @CurrentIdAppUser INT
 	,@IdAppUser INT
 AS
 BEGIN
+
+	IF EXISTS(SELECT TOP 1 1 FROM AppUser WITH(NOLOCK) WHERE IdAppUser = @IdAppUser AND AuthorizeLoginAs = 0)
+	BEGIN
+
+	SELECT 0 AS Result 
+	RETURN
+
+	END
+	
 	DECLARE @CurrentUserIdRecord INT
 		,@NewUserIdRecord INT
 
