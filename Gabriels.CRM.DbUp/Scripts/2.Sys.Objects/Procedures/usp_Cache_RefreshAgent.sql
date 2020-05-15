@@ -1260,32 +1260,8 @@ BEGIN
 		INNER JOIN #Temp_Agents_SocialMediaLinks C ON C.IdAccountGroup = AC.IdAccountGroup
 			AND C.GTSAgentId = AC.GTSAgentId
 			AND C.Id = A.Id + 1
-			
-		SELECT DISTINCT c.IdAppUser
-		INTO #DETeamLeaders
-		FROM Team a
-		INNER JOIN TeamAgentAssociation b ON a.IdTeam = b.IdTeam
-		INNER JOIN Appuser c ON b.IdAgent = c.IdRecord
-		WHERE a.IdAccountGroup = 526
-			AND a.active = 'Y'
-			AND b.IsTeamLeader = 'Y'
-			AND a.Idteam <> 'df181109112152670430'
-
-		INSERT INTO AppUser_Features
-		SELECT a.IdAppuser
-			,'{"enableTeamLeadToViewTeamContacts":true}'
-		FROM #DETeamLeaders a
-		LEFT JOIN AppUser_Features b ON a.IdAppUser = b.IdAppUser
-		WHERE b.IdAppUser IS NULL
 
 		UPDATE AF
-		SET AF.Features = dbo.fn_UpdateConfiguration(AF.Features, 'enableTeamLeadToViewTeamContacts', 'true')
-		FROM #DETeamLeaders A
-		INNER JOIN AppUser_Features AF ON A.IdAppUser = AF.IdAppUser
-		WHERE AF.Features NOT LIKE '%enableTeamLeadToViewTeamContacts%'
-
-		
-				UPDATE AF
 		SET AF.Features = dbo.fn_UpdateConfiguration(AF.Features, 'enablePaperlessPipeline', 'true')
 		FROM Appuser A
 		INNER JOIN AppUser_Features AF ON A.IdAppUser = AF.IdAppUser
@@ -1444,6 +1420,55 @@ BEGIN
 		LEFT JOIN TeamAgentAssociation T ON A.IdTeam = T.IdTeam
 			AND A.IdAgent = T.IdAgent
 		WHERE T.IdTeam IS NULL
+
+		SELECT DISTINCT c.IdAppUser
+		INTO #DETeamLeaders
+		FROM Team a
+		INNER JOIN TeamAgentAssociation b ON a.IdTeam = b.IdTeam
+		INNER JOIN Appuser c ON b.IdAgent = c.IdRecord
+		WHERE a.IdAccountGroup = 526
+			AND a.active = 'Y'
+			AND b.IsTeamLeader = 'Y'
+
+		INSERT INTO AppUser_Features
+		SELECT a.IdAppuser
+			,'{"enableTeamLeadToViewTeamContacts":true}'
+		FROM #DETeamLeaders a
+		LEFT JOIN AppUser_Features b ON a.IdAppUser = b.IdAppUser
+		WHERE b.IdAppUser IS NULL
+
+		UPDATE AF
+		SET AF.Features = dbo.fn_UpdateConfiguration(AF.Features, 'enableTeamLeadToViewTeamContacts', 'true')
+		FROM #DETeamLeaders A
+		INNER JOIN AppUser_Features AF ON A.IdAppUser = AF.IdAppUser
+		WHERE AF.Features NOT LIKE '%enableTeamLeadToViewTeamContacts%'
+
+		UPDATE AF
+		SET AF.Features = dbo.fn_UpdateConfiguration(AF.Features, 'enableTeamLeadToViewTeamContacts', 'false')
+		FROM AppUser_Features AF
+		INNER JOIN AppUser A ON A.IdAppUser = AF.IdAppUser
+		INNER JOIN TeamAgentAssociation TA ON A.IdRecord = TA.IdAgent
+		INNER JOIN Team T ON T.IdAccountGroup = A.IdAccountGroup
+			AND TA.IdTeam = T.IdTeam
+		WHERE A.Active = 'Y'
+			AND T.Active = 'Y'
+			AND TA.IsTeamLeader = 'N'
+			AND T.IdAccountGroup = 526
+
+		UPDATE AF
+		SET AF.Features = dbo.fn_UpdateConfiguration(AF.Features, 'enableTeamLeadToViewTeamContacts', 'false')
+		FROM AppUser_Features AF
+		INNER JOIN AppUser A ON A.IdAppUser = AF.IdAppUser
+		INNER JOIN TeamAgentAssociation TA ON A.IdRecord = TA.IdAgent
+		INNER JOIN Team T ON T.IdAccountGroup = A.IdAccountGroup
+			AND TA.IdTeam = T.IdTeam
+		INNER JOIN Configuration_Teams CT ON T.IdTeam = CT.IdTeam
+			AND T.IdAccountGroup = CT.IdAccountGroup
+			AND CT.DisableTeamMembercontact = 1
+		WHERE A.Active = 'Y'
+			AND T.Active = 'Y'
+			AND TA.IsTeamLeader = 'Y'
+			AND T.IdAccountGroup = 526
 
 		UPDATE AF
 		SET AF.Features = dbo.fn_UpdateConfiguration(AF.Features, 'enableViewTeamMembersListings', 'false')
