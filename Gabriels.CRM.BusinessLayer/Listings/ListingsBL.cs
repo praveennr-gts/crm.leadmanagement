@@ -357,7 +357,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 				filters.Add("channel",
 					MetaTypeValue.Sales + "," + (currentUser.Website.IdWebsite == 526
 						? MetaTypeValue.VacationRentals
-						: MetaTypeValue.Rented));
+						: MetaTypeValue.Rentals));
 			}
 
 			if (filterType == ListingFilterType.MlsListings)
