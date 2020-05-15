@@ -1246,7 +1246,7 @@ namespace LeadManagement.ajax
 				case DeletePocketListing:
 				{
 					status = await ListingsBL.UpdatePocketListingAsync(
-						ActionParameters.GetInt("idlisting"), null, "N", null, null, null, null, null, null, null);
+						ActionParameters.GetInt("idlisting"), null, false, null, null, null, null, null, null, null);
 					return new ProcessActionResult
 					{
 						Status = status,
@@ -1263,7 +1263,7 @@ namespace LeadManagement.ajax
 					status = await ListingsBL.UpdatePocketListingAsync(
 						ActionParameters.GetInt("idlisting"),
 						ActionParameters.GetString("listinginfo"),
-						ActionParameters.GetString("active"),
+						ActionParameters.GetBool("active"),
 						listingInfoDictionary.ContainsKey("AddrZip")
 							? listingInfoDictionary["AddrZip"]
 							: string.Empty,
