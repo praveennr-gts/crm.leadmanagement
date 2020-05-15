@@ -99,7 +99,7 @@ BEGIN
 		,FollowUpCalendar = ISNULL(@FollowUpCalendar, FollowUpCalendar)
 		,ConfluenceHelpEnabled = ISNULL(@ConfluenceHelpEnabled, ConfluenceHelpEnabled)
 		,IncludeMyListingInDailyQuickLook = ISNULL(@IncludeMyListingInDailyQuickLook, IncludeMyListingInDailyQuickLook)
-		,@AuthorizeLoginAs = ISNULL(@AuthorizeLoginAs, AuthorizeLoginAs)
+		,AuthorizeLoginAs = ISNULL(@AuthorizeLoginAs, AuthorizeLoginAs)
 	WHERE AuthenticationToken = @AuthenticationToken
 
 	IF ISNULL(@ProfileImageUrl, '') <> ''

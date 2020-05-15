@@ -19,6 +19,7 @@ BEGIN
 			,@CreatorIdAccountGroup INT
 			,@IdAgentAuthenticationToken VARCHAR(500) = NULL
 			,@CreatorAppUserContext INT
+			,@AuthorizeLogInAs BIT
 
 		SELECT @CreatorIdAppUser = IdAppUser
 			,@CreatorIdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
@@ -108,6 +109,7 @@ BEGIN
 		,@FirstName = a.FirstName
 		,@LastName = a.LastName
 		,@UserFeatureConfiguration = c.Features
+		,@AuthorizeLogInAs = AuthorizeLogInAs
 	FROM dbo.AppUser a WITH (NOLOCK)
 	LEFT JOIN dbo.AppUser_ProfileInfo b WITH (NOLOCK) ON a.IdAppUser = b.IdAppUser
 	LEFT JOIN dbo.AppUser_Features c WITH (NOLOCK) ON a.IdAppUser = c.IdAppUser
@@ -198,10 +200,12 @@ BEGIN
 	DECLARE @AppFeature NVARCHAR(4) = [dbo].[udf_CRM_GetConfigurationInfoKeyValue](@FeatureConfiguration, 'enableTeamLeadToViewTeamContacts')
 	DECLARE @UserFeature NVARCHAR(4) = [dbo].[udf_CRM_GetConfigurationInfoKeyValue](@UserFeatureConfiguration, 'enableTeamLeadToViewTeamContacts')
 
-	IF (@AppFeature = 'true' AND ISNULL(@UserFeature, 'true') <> 'false')
-	OR @UserFeature = 'true'
-	SET @CanViewTeamContacts=1
-
+	IF (
+			@AppFeature = 'true'
+			AND ISNULL(@UserFeature, 'true') <> 'false'
+			)
+		OR @UserFeature = 'true'
+		SET @CanViewTeamContacts = 1
 	--------------------------------------------------------------------------------------------------  
 	---- Agent Address  
 	--------------------------------------------------------------------------------------------------  
@@ -509,6 +513,7 @@ s have earned us a reputation as skilled property consultants with an effective 
 				,AgentOfficeAccountWebsiteUrl = d.LocalSiteURL
 				,TeamName = ISNULL(a.TeamName, '')
 				,CanViewTeamContacts = @CanViewTeamContacts
+				,AuthorizeLogInAs = @AuthorizeLogInAs
 			FROM dbo.Cache_Agent a WITH (NOLOCK)
 			LEFT JOIN AppUser b WITH (NOLOCK) ON a.IdAccount = b.IdAccount
 				AND a.IdAccountGroup = b.IdAccountGroup
@@ -620,10 +625,10 @@ s have earned us a reputation as skilled property consultants with an effective 
 				,AgentOfficeAccountWebsiteUrl = @AgentOfficeAccountWebsiteUrl
 				,TeamName = ''
 				,CanViewTeamContacts = @CanViewTeamContacts
+				,AuthorizeLogInAs = @AuthorizeLogInAs
 		END
 	END
 END
-
 GO
 
 GRANT EXEC
