@@ -721,7 +721,8 @@ namespace LeadManagement.ajax
 						FollowUpCalendar = currentUser.FollowUpCalendar,
 						IncludeMyListingInDailyQuickLook = currentUser.IncludeMyListingInDailyQuickLook,
 						ConfluenceHelpEnabled = currentUser.ConfluenceHelpEnabled,
-						LowResolutionLimit = currentUser.LowResolutionLimit
+						LowResolutionLimit = currentUser.LowResolutionLimit,
+						AuthorizeLogInAs = currentUser.AuthorizeLogInAs
 					};
 					return new ProcessActionResult
 					{
@@ -804,7 +805,8 @@ namespace LeadManagement.ajax
 						followUpCalendar: ActionParameters.GetBoolorNull("FollowUpCalendar") ?? false,
 						includeMyListingInDailyQuickLook: ActionParameters.GetBoolorNull(
 															"includeMyListingInDailyQuickLook") ?? false,
-						confluenceHelpEnabled: ActionParameters.GetBoolorNull("confluenceHelpEnabled") ?? true
+						confluenceHelpEnabled: ActionParameters.GetBoolorNull("confluenceHelpEnabled") ?? true,
+						authorizeLogInAs: ActionParameters.GetBoolorNull("AuthorizeLogInAs") ?? false
 					);
 					var message = status ? string.Empty : "Error Updating Profile";
 					var actionResult = new ProcessActionResult()
@@ -861,7 +863,8 @@ namespace LeadManagement.ajax
 						FollowUpCalendar = currentUser.FollowUpCalendar,
 						IncludeMyListingInDailyQuickLook = currentUser.IncludeMyListingInDailyQuickLook,
 						ConfluenceHelpEnabled = currentUser.ConfluenceHelpEnabled,
-						LowResolutionLimit = currentUser.LowResolutionLimit
+						LowResolutionLimit = currentUser.LowResolutionLimit,
+						AuthorizeLogInAs = currentUser.AuthorizeLogInAs
 					};
 					actionResult.Data = new
 					{
