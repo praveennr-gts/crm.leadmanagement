@@ -399,15 +399,15 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			}
 
 			var orderBy = "DateNewSource";
-			if (filters.ContainsKey("orderBy"))
+			if (filters.ContainsKey("orderby"))
 			{
-				orderBy = Convert.ToString(filters["orderBy"]);
+				orderBy = Convert.ToString(filters["orderby"]);
 			}
 
 			var orderAscending = false;
-			if (filters.ContainsKey("orderAscending"))
+			if (filters.ContainsKey("orderascending"))
 			{
-				orderAscending = Convert.ToBoolean(filters["orderAscending"]);
+				orderAscending = Convert.ToBoolean(filters["orderascending"]);
 			}
 
 			var listingESInfoList = await _listingsDAL.GetFilteredListingsAsync(accountHierarchyList, currentUser.Website.ClientIdWebsite, listingsQueryAccountFilterType,  filters, null, elasticSearchType, from, maxRecords -  from, orderBy, orderAscending);

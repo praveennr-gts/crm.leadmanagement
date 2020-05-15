@@ -553,7 +553,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 				}
 			}
 
-			return await GetListingsAsync(queryContainer, fields, elasticSearchType, recordsFrom, size, orderBy);
+			return await GetListingsAsync(queryContainer, fields, elasticSearchType, recordsFrom, size, orderBy, orderAscending);
 		}
 
 		public async Task<Tuple<IEnumerable<ListingESInfo>, int>> GetRecordsByIdsAsync(string accountHierarchy,
