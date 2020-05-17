@@ -29,7 +29,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Search
 				sortDescriptor = sortDescriptor.Field(sortSelector =>
 				{
 					var fieldSortDescriptor = new FieldSortDescriptor<ListingESInfo>();
-					fieldSortDescriptor = fieldSortDescriptor.Field(field => field.Meta.Date.LastUpdated);
+					fieldSortDescriptor = fieldSortDescriptor.Field(field => field.Timestamp);
 					fieldSortDescriptor.Order(sortOrder);
 					return fieldSortDescriptor;
 				});
@@ -40,6 +40,16 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Search
 				{
 					var fieldSortDescriptor = new FieldSortDescriptor<ListingESInfo>();
 					fieldSortDescriptor = fieldSortDescriptor.Field(field => field.Meta.Date.Added);
+					fieldSortDescriptor.Order(sortOrder);
+					return fieldSortDescriptor;
+				});
+			}
+			else if (string.Equals(orderBy, "SoldOrRentedDate", StringComparison.CurrentCultureIgnoreCase))
+			{
+				sortDescriptor = sortDescriptor.Field(sortSelector =>
+				{
+					var fieldSortDescriptor = new FieldSortDescriptor<ListingESInfo>();
+					fieldSortDescriptor = fieldSortDescriptor.Field(field => field.Meta.Date.SoldOrRented);
 					fieldSortDescriptor.Order(sortOrder);
 					return fieldSortDescriptor;
 				});
