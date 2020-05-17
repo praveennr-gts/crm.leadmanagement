@@ -295,6 +295,15 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 				}
 			}
 
+			if (filters.ContainsKey("idmlstypes"))
+			{
+				var idMLSTypes = filters["idmlstypes"] != null ? filters["idmlstypes"].ToString() : null;
+				if (!string.IsNullOrEmpty(idMLSTypes))
+				{
+					queryContainer = queryContainer && _listingSearchFilterProvider.GetIdMLSArrayFilter(idMLSTypes.Split(','));
+				}
+			}
+
 			if (filters.ContainsKey("zip"))
 			{
 				var zip = filters["zip"] != null ? filters["zip"].ToString() : null;
@@ -518,6 +527,16 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 
 					queryContainer = queryContainer &&
 									_listingSearchFilterProvider.GetKeywordFilter(keyword, searchInterface);
+				}
+			}
+
+			if (filters.ContainsKey("searchbyaddressterm"))
+			{
+				var searchByAddressTerm = filters["searchbyaddressterm"] != null ? filters["searchbyaddressterm"].ToString() : null;
+				if (!string.IsNullOrEmpty(searchByAddressTerm))
+				{
+					queryContainer = queryContainer &&
+									_listingSearchFilterProvider.GetKeywordFilter(searchByAddressTerm, "address");
 				}
 			}
 
