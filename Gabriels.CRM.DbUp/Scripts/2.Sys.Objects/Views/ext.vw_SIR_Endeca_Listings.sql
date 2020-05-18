@@ -21,6 +21,7 @@ AS
 		AddrNeighborhood,
 		AddrCity,
 		AddrCountyPrimary,
+		AddrState,
 		AddrStateAbbr,
 		AddrCountry,
 		AddrZip,
@@ -42,7 +43,8 @@ AS
 		OpenHouse1Date,
 		OpenHouse1Time,
 		NameCountryISO3,
-		SoldOrRentedDate
+		SoldOrRentedDate,
+		AreaDescription
 	FROM [CRM_AffinityData].[facade].[vw_SIR_Endeca_Listings];
 
 
