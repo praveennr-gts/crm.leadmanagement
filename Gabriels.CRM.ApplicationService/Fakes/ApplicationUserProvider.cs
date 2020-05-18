@@ -1,4 +1,5 @@
-﻿using Gabriels.CRM.BusinessLayer.Entities.Account;
+﻿using System.Web;
+using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.Common.Authorization;
 
 namespace Gabriels.CRM.ApplicationService
@@ -7,11 +8,18 @@ namespace Gabriels.CRM.ApplicationService
 	{
 		public ApplicationUser GetApplicationUser()
 		{
-			return new ApplicationUser()
+			var idWebsite = 0;
+			var requestQueryString = HttpContext.Current.Request.QueryString;
+			if (requestQueryString.HasKeys() && !string.IsNullOrEmpty(requestQueryString["idWebsite"]))
 			{
-				Website = new Website()
+				int.TryParse(requestQueryString["idWebsite"], out idWebsite);
+			}
+
+			return new ApplicationUser
+			{
+				Website = new Website
 				{
-					IdWebsite = 0
+					IdWebsite = idWebsite
 				}
 			};
 		}
