@@ -468,9 +468,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Metas
 								term =>
 									term.Field(field => field.Timestamp)
 										.LessThanOrEquals(today.ToString(DateTimeFormats.ESDateFormatString))
-										.GreaterThanOrEquals(today.AddDays(loadedDaysAgo * -1).ToString(DateTimeFormats.ESDateFormatString))
-										.Format(DateTimeFormats.ESDateFormatString)
-										.TimeZone("EST"));
+										.GreaterThanOrEquals(today.AddDays(loadedDaysAgo * -1).ToString(DateTimeFormats.ESDateFormatString)));
 		}
 
 		public QueryContainer GetIdClientFilter(int idClient)

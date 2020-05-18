@@ -295,6 +295,15 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 				}
 			}
 
+			if (filters.ContainsKey("idmlstypes"))
+			{
+				var idMLSTypes = filters["idmlstypes"] != null ? filters["idmlstypes"].ToString() : null;
+				if (!string.IsNullOrEmpty(idMLSTypes))
+				{
+					queryContainer = queryContainer && _listingSearchFilterProvider.GetIdMLSArrayFilter(idMLSTypes.Split(','));
+				}
+			}
+
 			if (filters.ContainsKey("zip"))
 			{
 				var zip = filters["zip"] != null ? filters["zip"].ToString() : null;
@@ -521,6 +530,16 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 				}
 			}
 
+			if (filters.ContainsKey("searchbyaddressterm"))
+			{
+				var searchByAddressTerm = filters["searchbyaddressterm"] != null ? filters["searchbyaddressterm"].ToString() : null;
+				if (!string.IsNullOrEmpty(searchByAddressTerm))
+				{
+					queryContainer = queryContainer &&
+									_listingSearchFilterProvider.GetKeywordFilter(searchByAddressTerm, "address");
+				}
+			}
+
 			if (filters.ContainsKey("address"))
 			{
 				var address = filters["address"] != null ? filters["address"].ToString() : null;
@@ -553,7 +572,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 				}
 			}
 
-			return await GetListingsAsync(queryContainer, fields, elasticSearchType, recordsFrom, size, orderBy);
+			return await GetListingsAsync(queryContainer, fields, elasticSearchType, recordsFrom, size, orderBy, orderAscending);
 		}
 
 		public async Task<Tuple<IEnumerable<ListingESInfo>, int>> GetRecordsByIdsAsync(string accountHierarchy,
