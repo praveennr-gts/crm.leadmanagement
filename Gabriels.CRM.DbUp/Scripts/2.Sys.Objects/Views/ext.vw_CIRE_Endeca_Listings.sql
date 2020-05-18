@@ -21,7 +21,6 @@ AS
 		AddrNeighborhood,
 		AddrCity,
 		AddrCountyPrimary,
-		AddrState,
 		AddrStateAbbr,
 		AddrCountry,
 		AddrZip,
