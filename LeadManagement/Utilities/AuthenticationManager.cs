@@ -52,6 +52,8 @@ namespace Gabriels.CRM.LeadManagement
 					authenticatedUser = new AuthenticatedUser(user, currentSessionId);
 					// update the authenticated user collection to use the newly created authenticated user
 					AuthenticatedUsers.AddOrUpdate(securityIdentifier, authenticatedUser, (userToken, oldLoginUserValue) => authenticatedUser);
+					
+					ExceptionLogger.LogInfo(new CRMException($"User was loaded from db: {user.ProfileImageUrl}, server {Environment.MachineName}"));
 				}
 			}
 
