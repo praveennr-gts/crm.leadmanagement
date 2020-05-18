@@ -1263,7 +1263,7 @@ namespace LeadManagement.ajax
 					status = await ListingsBL.UpdatePocketListingAsync(
 						ActionParameters.GetInt("idlisting"),
 						ActionParameters.GetString("listinginfo"),
-						ActionParameters.GetBool("active"),
+						ActionParameters.GetBoolorNull("active"),
 						listingInfoDictionary.ContainsKey("AddrZip")
 							? listingInfoDictionary["AddrZip"]
 							: string.Empty,
