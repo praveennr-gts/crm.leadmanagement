@@ -26,6 +26,7 @@ BEGIN
 		,@ShowDefaultTemplatesForAgents BIT = 1
 		,@AccountHierarchy NVARCHAR(200)
 		,@IdRegion INT
+		,@RegionAccountHierarchy NVARCHAR(300)
 	DECLARE @Templates TABLE (
 		IdEmailTemplate INT
 		,IdEmailTemplateType INT
@@ -68,6 +69,12 @@ BEGIN
 	SELECT @IdRegion = IdRegion
 	FROM Regions
 	WHERE RegionIdWebsite = @IdWebsite
+
+	SELECT TOP 1 @RegionAccountHierarchy = AccountHierarchy
+	FROM Cache_ParentAccounts WITH (NOLOCK)
+	WHERE IdAccountGroup = @IdAccountGroup
+		AND IdAccount = @IdRegion
+
 
 	IF EXISTS (
 			SELECT TOP 1 1
@@ -266,7 +273,7 @@ BEGIN
 								AND @ShowDefaultTemplates = 1
 								)
 							OR (
-								a.AccountHierarchy LIKE '%/%' + Convert(VARCHAR, @IdRegion) + '%/%'
+								a.AccountHierarchy LIKE @RegionAccountHierarchy + '%'
 								AND @ShowDefaultTemplates = 0
 								)
 							)
