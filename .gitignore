@@ -9,3 +9,4 @@ LeadService/ErrorLog/
 TestResults/
 Gabriels.CRM.CLR/Gabriels.CRM.CLR.dbmdl
 Gabriels.CRM.CLR/Gabriels.CRM.CLR.jfm
+*.log
