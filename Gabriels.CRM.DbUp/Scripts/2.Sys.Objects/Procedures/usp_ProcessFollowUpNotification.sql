@@ -44,7 +44,7 @@ BEGIN
 		,@FollowUpEmail = FollowUpEmail
 		,@FollowUpCalendar = FollowUpCalendar
 		,@AgentEmail = a.Email
-		,@AgentPhone = ISNULL(a.ContactMobile, b.AgentPhoneMobile)
+		,@AgentPhone = ISNULL(NULLIF(a.ContactMobile,''), b.AgentPhoneMobile)
 	FROM AppUser a
 	INNER JOIN Cache_Agent b ON a.IdAccountGroup = b.IdAccountGroup
 		AND a.IdAccount = b.IdAccount
