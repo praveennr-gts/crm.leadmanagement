@@ -9,10 +9,13 @@ namespace Gabriels.CRM.ApplicationService
 		public ApplicationUser GetApplicationUser()
 		{
 			var idWebsite = 0;
-			var requestQueryString = HttpContext.Current.Request.QueryString;
-			if (requestQueryString.HasKeys() && !string.IsNullOrEmpty(requestQueryString["idWebsite"]))
+			if (HttpContext.Current != null)
 			{
-				int.TryParse(requestQueryString["idWebsite"], out idWebsite);
+				var requestQueryString = HttpContext.Current.Request.QueryString;
+				if (requestQueryString.HasKeys() && !string.IsNullOrEmpty(requestQueryString["idWebsite"]))
+				{
+					int.TryParse(requestQueryString["idWebsite"], out idWebsite);
+				}
 			}
 
 			return new ApplicationUser
