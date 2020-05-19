@@ -33,6 +33,8 @@ BEGIN
 
 	DECLARE @Leads TABLE (
 		IdAgent VARCHAR(50)
+		,UserConsultant INT
+		,RoleOrder INT
 		,IdLead INT
 		,Referral DECIMAL(4, 2)
 		)
@@ -57,6 +59,19 @@ BEGIN
 
 	INSERT INTO @Leads
 	SELECT C.IdAgent
+		,CSO.IdAppUser
+		,CASE 
+			WHEN CSO.AssignmentType = 'city-realty'
+				AND ISNULL(CSO.IdAgent, '') <> ''
+				THEN 1
+			WHEN CSO.AssignmentType = 'city-realty'	AND ISNULL(CSO.IdAgent, '') = ''		
+				THEN 3
+			WHEN CSO.AssignmentType = 'clearing-center'
+				AND ISNULL(CSO.IdAgent, '') <> ''
+				THEN 2
+			WHEN CSO.AssignmentType = 'clearing-center'	AND ISNULL(CSO.IdAgent, '') = ''				
+				THEN 4
+			END
 		,L.IdLead
 		,L.Referral
 	FROM Contact C WITH (NOLOCK)
@@ -96,9 +111,22 @@ BEGIN
 			ISNULL(@IdRegion, '') = ''
 			OR (
 				ISNULL(@IdRegion, '') <> ''
-				AND c.AccountHierarchy LIKE '%/%' + Convert(VARCHAR, @IdRegion) + '%/%'
+				AND c.AccountHierarchy LIKE '%/' + Convert(VARCHAR, @IdRegion) + '/%'
 				)
-			);
+			);;
+
+	WITH CTE
+	AS (
+		SELECT IdLead
+			,UserConsultant
+			,ROW_NUMBER() OVER (
+				PARTITION BY IdLead ORDER BY RoleOrder 
+				) RN
+		FROM @Leads
+		)
+	DELETE
+	FROM CTE
+	WHERE RN > 1;
 
 	WITH CTE
 	AS (
@@ -106,7 +134,7 @@ BEGIN
 			,D.IdLead
 			,D.IdDeal
 			,CASE 
-				WHEN D.IdAgentBuy = L.IdAgent
+				WHEN ',' + D.IdAgentBuy + ',' LIKE '%,' + L.IdAgent + ',%'
 					THEN ISNULL(CommissionBuy, 0)
 				ELSE ISNULL(CommissionList, 0)
 				END Commission
@@ -125,25 +153,56 @@ BEGIN
 	FROM CTE
 	WHERE RN = 1
 
-	SELECT ISNULL(BA.AgentNameFirst, '') + ' ' + ISNULL(BA.AgentNameLast, '') [Agent Name]
-		,ISNULL(CAL.AccountAddress1 + ', ' + CAL.AccountAddressCity, '') [Office/Region]
-		,SUM(D.Commission) [Total Commissions]
-		,NULLIF(CAST(AVG(L.Referral) AS DECIMAL(4, 2)), 0.00) [Avg Referral Fee]
-		,NULLIF(CAST(CAST(COUNT(D.IdDeal) AS FLOAT) / CAST(COUNT(L.IdLead) AS FLOAT) AS DECIMAL(4, 2)) * 100, 0.00) [Conversion Rate]
-		,NULLIF(COUNT(L.IdLead), 0) [Number of Referrals Received]
-	FROM @Leads L
-	INNER JOIN Cache_Agent BA ON BA.IdAgent = L.IdAgent
-		AND BA.IdAccountGroup = @IdAccountGroup
-	INNER JOIN Cache_ParentAccounts CP ON BA.IdAccountGroup = CP.IdAccountGroup
-		AND BA.IdAccount = CP.IdAccount
-	LEFT JOIN dbo.Cache_Accounts_LocationInfo CAL ON CP.IdAccountGroup = CAL.IdAccountGroup
-		AND CP.IdAccount = CAL.IdAccount
-	LEFT JOIN @Deals D ON L.IdLead = D.IdLead
-	GROUP BY ISNULL(BA.AgentNameFirst, '') + ' '
-		,ISNULL(BA.AgentNameLast, '')
-		,ISNULL(CAL.AccountAddress1 + ', ' + CAL.AccountAddressCity, '')
-	HAVING COUNT(L.IdLead) > 0
-	ORDER BY COUNT(L.IdLead) DESC
+	IF (
+			ISNULL(@IdAgentUserCityRealtyMember, '') <> ''
+			OR ISNULL(@IdAppUserETeamMember, '') <> ''
+			)
+	BEGIN
+		SELECT ISNULL(BA.AgentNameFirst, '') + ' ' + ISNULL(BA.AgentNameLast, '') [Agent Name]
+			,ISNULL(CAL.AccountAddress1 + ', ' + CAL.AccountAddressCity, '') [Office/Region]
+			,SUM(D.Commission) [Total Commissions]
+			,NULLIF(CAST(AVG(L.Referral) AS DECIMAL(4, 2)), 0.00) [Avg Referral Fee]
+			,NULLIF(CAST(CAST(COUNT(D.IdDeal) AS FLOAT) / CAST(COUNT(L.IdLead) AS FLOAT) AS DECIMAL(4, 2)) * 100, 0.00) [Conversion Rate]
+			,NULLIF(COUNT(L.IdLead), 0) [Number of Referrals Received]
+		FROM @Leads L
+		INNER JOIN Cache_Agent BA WITH (NOLOCK) ON BA.IdAgent = L.IdAgent
+			AND BA.IdAccountGroup = @IdAccountGroup
+		INNER JOIN Cache_ParentAccounts CP WITH (NOLOCK) ON BA.IdAccountGroup = CP.IdAccountGroup
+			AND BA.IdAccount = CP.IdAccount
+		LEFT JOIN dbo.Cache_Accounts_LocationInfo CAL WITH (NOLOCK) ON CP.IdAccountGroup = CAL.IdAccountGroup
+			AND CP.IdAccount = CAL.IdAccount
+		LEFT JOIN @Deals D ON L.IdLead = D.IdLead
+		GROUP BY ISNULL(BA.AgentNameFirst, '') + ' '
+			,ISNULL(BA.AgentNameLast, '')
+			,ISNULL(CAL.AccountAddress1 + ', ' + CAL.AccountAddressCity, '')
+		HAVING COUNT(L.IdLead) > 0
+		ORDER BY COUNT(L.IdLead) DESC
+	END
+	ELSE
+	BEGIN
+		SELECT ISNULL(BA.AgentNameFirst, '') + ' ' + ISNULL(BA.AgentNameLast, '') [Agent Name]
+			,ISNULL(CAL.AccountAddress1 + ', ' + CAL.AccountAddressCity, '') [Office/Region]
+			,ISNULL(A.FirstName + ISNULL(' ' + A.LastName, ''), '') [Consultant]
+			,SUM(D.Commission) [Total Commissions]
+			,NULLIF(CAST(AVG(L.Referral) AS DECIMAL(4, 2)), 0.00) [Avg Referral Fee]
+			,NULLIF(CAST(CAST(COUNT(D.IdDeal) AS FLOAT) / CAST(COUNT(L.IdLead) AS FLOAT) AS DECIMAL(4, 2)) * 100, 0.00) [Conversion Rate]
+			,NULLIF(COUNT(L.IdLead), 0) [Number of Referrals Received]
+		FROM @Leads L
+		INNER JOIN Cache_Agent BA WITH (NOLOCK) ON BA.IdAgent = L.IdAgent
+			AND BA.IdAccountGroup = @IdAccountGroup
+		INNER JOIN Cache_ParentAccounts CP WITH (NOLOCK) ON BA.IdAccountGroup = CP.IdAccountGroup
+			AND BA.IdAccount = CP.IdAccount
+		LEFT JOIN dbo.Cache_Accounts_LocationInfo CAL WITH (NOLOCK) ON CP.IdAccountGroup = CAL.IdAccountGroup
+			AND CP.IdAccount = CAL.IdAccount
+		LEFT JOIN @Deals D ON L.IdLead = D.IdLead
+		LEFT JOIN AppUser A WITH (NOLOCK) ON A.IdAppUser = L.UserConsultant
+		GROUP BY ISNULL(BA.AgentNameFirst, '') + ' '
+			,ISNULL(BA.AgentNameLast, '')
+			,ISNULL(CAL.AccountAddress1 + ', ' + CAL.AccountAddressCity, '')
+			,ISNULL(A.FirstName + ISNULL(' ' + A.LastName, ''), '')
+		HAVING COUNT(L.IdLead) > 0
+		ORDER BY COUNT(L.IdLead) DESC
+	END
 
 	SET NOCOUNT OFF
 END

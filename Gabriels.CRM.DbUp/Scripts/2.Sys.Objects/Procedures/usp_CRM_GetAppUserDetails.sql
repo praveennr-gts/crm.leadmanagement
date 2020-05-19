@@ -94,6 +94,7 @@ BEGIN
 		,PrivateListingsQueryAccountFilterType = ISNULL(cws.PrivateListingsQueryAccountFilterType, 1)
 		,AgentOfficeAccountWebsiteUrl = c.LocalSiteURL
 		,TeamName = ISNULL(@TeamName, '')
+		,AuthorizeLoginAs = a.AuthorizeLoginAs
 	FROM UserIdentification
 	INNER JOIN dbo.AppUser a WITH (NOLOCK) ON UserIdentification.IdAppUser = a.IdAppUser
 	LEFT JOIN dbo.AppUser_GoogleSync ag WITH (NOLOCK) ON a.IdAppUser = ag.IdAppUser

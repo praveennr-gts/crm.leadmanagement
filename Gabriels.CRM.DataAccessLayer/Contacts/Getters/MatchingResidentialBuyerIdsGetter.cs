@@ -4,7 +4,9 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Gabriels.CRM.DataAccessLayer.Base;
+using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
+using Gabriels.CRM.DataAccessLayer.Utilities;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts.Getters;
@@ -55,6 +57,33 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 				City = city,
 				Zip = zip
 			});
+		}
+
+		public async Task<IEnumerable<ContactRankInfo>> GetListingOwnMatchingResidentialBuyersIdsAndMatchTypeAsync(int idAppUserContext, string country, string state, string city, string zip, string address = null)
+		{
+			return await QueryAsync<ContactRankInfo>("usp_CRM_GetListingOwnMatchingResidentialBuyersIdsAndMatchType", new
+			{
+				IdAppUserContext = idAppUserContext,
+				Country = country,
+				State = state,
+				City = city,
+				Zip = zip,
+				Address = address
+			});
+		}
+		
+		public async Task<IEnumerable<int>> GetListingMatchingResidentialBuyersIdsFromOtherAgents(int idAppUserContext, IEnumerable<StringValueInfo> listingIdAgents, string country, string state, string city, string zip)
+		{
+			return await QueryAsync<int>("usp_CRM_GetListingMatchingResidentialBuyersIdsFromOtherAgents", new
+			{
+				IdAppUserContext = idAppUserContext,
+				ListingIdAgents = (listingIdAgents ?? new List<StringValueInfo>()).AsTableValuedParameter(TVPType.String, TVPColumnDefinition.StringType),
+				Country = country,
+				State = state,
+				City = city,
+				Zip = zip
+			});
+
 		}
 
 	}

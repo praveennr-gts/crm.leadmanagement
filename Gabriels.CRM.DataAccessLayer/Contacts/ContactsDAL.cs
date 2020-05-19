@@ -591,18 +591,6 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			return result;
 		}
 
-		public async Task<IEnumerable<Dictionary<string, string>>> GetContactsViewedEneListingsByIdsAsync(int idWebsite, IEnumerable<string> ids)
-		{
-			return await GetEndecaRecordsAsync(idWebsite, ids, new List<string>
-			{
-				"Address",
-				"Price",
-				"Bedroom",
-				"BathsFull",
-				"IdListing"
-			}, PipelineType.ExpiredListings);
-		}
-
 		public async Task ConvertContactToLeadAsync(int idContact, IEnumerable<ContactTypeInfo> contactTypes, string authenticationToken)
 		{
 			await ExecuteAsync("usp_CRM_ConvertContactToLead", new
@@ -635,6 +623,13 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			});
 		}
 
+		public async Task<IEnumerable<ContactTagInfo>> GetCompanySendOnlyContactTagsAsync(int idAppUser)
+		{
+			return await QueryAsync<ContactTagInfo>("usp_CRM_GetCompanySendOnlyContactTags", new
+			{
+				IdAppUser = idAppUser
+			});
+		}
 
 		public async Task<ContactTagInfo> CreateContactTagAsync(ContactTagInfo contactTagInfo, int idAppUser)
 		{
@@ -715,17 +710,6 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					IdContacts = (idContacts ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType),
 				});
 
-		}
-
-		public async Task<IEnumerable<ContactInfo>> GetMatchingResidentialBuyersResultsByIdListingAsync(string idListing, int idAppUserContext)
-		{
-			var contacts = await QueryAsync<dynamic>("usp_CRM_GetMatchingResidentialBuyersResultsByIdListing", new
-			{
-				IdListing = idListing,
-				IdAppUserContext = idAppUserContext
-			});
-
-			return Slapper.AutoMapper.MapDynamic<ContactInfo>(contacts);
 		}
 
 		public async Task<IEnumerable<ContactTagInfo>> GetTagsByKeysAsync(IEnumerable<StringValueInfo> keys)

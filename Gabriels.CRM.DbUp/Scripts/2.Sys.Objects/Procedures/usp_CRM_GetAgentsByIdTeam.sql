@@ -20,7 +20,7 @@ BEGIN
 	FROM dbo.Team
 	WHERE IdTeam = @IdTeam
 
-	SELECT @IdWebsite = ClientIdWebSite
+	SELECT @IdWebsite = IdWebSite
 	FROM Cache_ParentAccounts
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
@@ -53,7 +53,7 @@ BEGIN
 			END AS Active
 	FROM dbo.TeamAgentAssociation a WITH (NOLOCK)
 	INNER JOIN dbo.Cache_Agent b WITH (NOLOCK) ON a.IdAgent = b.IdAgent
-	LEFT JOIN dbo.Configuration_CorpRegionWebsiteMapping CC WITH (NOLOCK) ON CC.RegionIdWebsite = @IdWebsite
+	LEFT JOIN dbo.Configuration_CorpRegionWebsiteMapping CC WITH (NOLOCK) ON CC.CorpIdWebsite = @IdWebsite
 	LEFT JOIN dbo.AppUser ap ON b.IdAgent = ap.IdRecord
 		AND b.IdAccountGroup = ap.IdAccountGroup
 		AND b.IdAccount = ap.IdAccount

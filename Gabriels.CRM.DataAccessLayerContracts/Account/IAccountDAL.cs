@@ -30,12 +30,16 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Account
 
 		Task<int> UpdateApplicationUserAsync(string email, string password, string facebookUrl, string twitterUrl,
 			string idNotificationPreference, string linkedInUrl, string realtorProfileUrl, string authenticationToken,
-			bool? googleSyncEnabled, string googleSyncAccessToken, string googleSyncExpirationDate, string googleSyncRefreshToken,
-			bool? exchangeSyncEnabled, string exchangeSyncAccessToken, string exchangeSyncExpirationDate, string exchangeSyncRefreshToken,
-			bool? exchangeServerSyncEnabled, string exchangeServerEmail, string exchangeServerLogin, string exchangeServerPassword, string exchangeServer,
-			string leadRoutingEnabled, string instagramUrl, string contactEmail, string contactMobile, string contactWebsite,
-			string profileImageUrl, decimal? salesGoal, decimal? rentalsGoal, double? salesCommissionGoal, double? rentalsCommissionGoal,
-			bool followUpSMS, bool followUpEmail, bool followUpCalendar, bool includeMyListingInDailyQuickLook, bool confluenceHelpEnabled);
+			bool? googleSyncEnabled, string googleSyncAccessToken, string googleSyncExpirationDate,
+			string googleSyncRefreshToken, bool? exchangeSyncEnabled, string exchangeSyncAccessToken,
+			string exchangeSyncExpirationDate, string exchangeSyncRefreshToken, bool? exchangeServerSyncEnabled,
+			string exchangeServerEmail, string exchangeServerLogin, string exchangeServerPassword,
+			string exchangeServer, string leadRoutingEnabled, string instagramUrl, string contactEmail,
+			string contactMobile, string contactWebsite, string profileImageUrl, decimal? salesGoal,
+			decimal? rentalsGoal, double? salesCommissionGoal, double? rentalsCommissionGoal, bool followUpSMS,
+			bool followUpEmail, bool followUpCalendar, bool includeMyListingInDailyQuickLook,
+			bool confluenceHelpEnabled, bool authorizeLogInAs = false);
+		
 		Task<SalesPipelineInfo> GetSalesPipelineInfoAsync(int idAppUserContext, DateTime startDate, DateTime endDate);
 
 		Task<RentalsPipelineInfo> GetRentalsPipelineInfoAsync(int idAppUserContext, DateTime startDate, DateTime endDate);

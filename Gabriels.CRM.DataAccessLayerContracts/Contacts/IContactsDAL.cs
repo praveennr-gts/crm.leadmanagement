@@ -16,7 +16,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 			bool isAdminMode = false);
 
 		Task<ContactInfo> GetContactByIdLeadAsync(int idLead, int idAppUser = 0, bool isAdminMode = false);
-
+		
 		Task<int> UpdateContactExternalSyncId(int idContact, string externalSyncId, int syncProviderType);
 
 		Task<int> DeleteContactExternalSyncId(int idContact, int syncProviderType, string externalSyncId = null);
@@ -85,9 +85,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 			string firstName, string lastName,
 			string email, IEnumerable<ContactTypeInfo> contactTypes);
 
-		Task<IEnumerable<Dictionary<string, string>>> GetContactsViewedEneListingsByIdsAsync(int idWebsite,
-			IEnumerable<string> ids);
-
 		Task ConvertContactToLeadAsync(int idContact, IEnumerable<ContactTypeInfo> contactTypes,
 			string authenticationToken);
 
@@ -96,6 +93,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 
 		Task<IEnumerable<ContactTagInfo>> GetContactTagsForDripAsync(int idAppUser,
 			IEnumerable<StringValueInfo> idAgents, bool onBehalfOfMultipleAgents = false);
+
+		Task<IEnumerable<ContactTagInfo>> GetCompanySendOnlyContactTagsAsync(int idAppUser);
 
 		Task<ContactTagInfo> CreateContactTagAsync(ContactTagInfo contactTagInfo, int idAppUser);
 
@@ -110,10 +109,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 			int idAppUserContext);
 
 		Task RemoveTagFromAllContactsAsync(int idTag, int idAppUser);
-
-
-		Task<IEnumerable<ContactInfo>> GetMatchingResidentialBuyersResultsByIdListingAsync(string idListing,
-			int idAppUserContext);
 
 		Task<IEnumerable<ContactTagInfo>> GetTagsByKeysAsync(IEnumerable<StringValueInfo> keys);
 

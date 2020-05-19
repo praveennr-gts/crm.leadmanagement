@@ -23,7 +23,8 @@ CREATE PROCEDURE [dbo].[usp_CRM_AppendLeadActivity] @IdLead INT = NULL
 	,@IdWebsite INT = NULL
 	,@IdAppUser INT = NULL
 	,@ActivityTypeQuestionAnswerTVP ActivityTypeQuestionAnswerTVP READONLY
-	,@AddedInUI BIT = 0 
+	,@AddedInUI BIT = 0
+    ,@IdContactTypeGroups VARCHAR(MAX) = ''	
 AS
 BEGIN
 	------------------------------------------------------------------------------------------------------
@@ -315,6 +316,7 @@ BEGIN
 							IdContacts
 							,IdStatusGroups
 							,IdTagGroups
+							,IdContactTypeGroups
 							,AuthenticationToken
 							,IdCampaign
 							,ActivityComments
@@ -334,6 +336,7 @@ BEGIN
 							)
 						VALUES (
 							@ContactEmails
+							,''
 							,''
 							,''
 							,@AuthenticationToken
@@ -734,6 +737,8 @@ BEGIN
 					@IdTagGroups = ''
 					,-- varchar(max)
 					@IdLeadTypeGroups = ''
+					,-- varchar(max)
+					@IdContactTypeGroups = ''
 					,-- varchar(max)
 					@IncludeChildrenContactsOnly = 'N'
 					,-- char(1)

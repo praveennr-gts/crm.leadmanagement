@@ -5,8 +5,11 @@ using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Entities.Listings;
 using Gabriels.CRM.BusinessLayer.Listings;
+using Gabriels.CRM.BusinessLayer.ListingSearchFilters;
 using Gabriels.CRM.BusinessLayer.PropertyWebsite;
+using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
 using Gabriels.CRM.Common.Authorization;
+using Gabriels.CRM.Common.Enums;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadManagement;
 using LeadManagement.Utilities;
@@ -21,7 +24,6 @@ using System.Web;
 using System.Web.SessionState;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 using ContactType = Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType;
-using Listing = Gabriels.CRM.LeadManagement.Listing;
 
 namespace LeadManagement.ajax
 {
@@ -87,7 +89,7 @@ namespace LeadManagement.ajax
 
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
 		public IListingsBL ListingsBL { get; set; }
-
+		public IListingSearchFiltersBuilder ListingSearchFiltersBuilder { get; set; }
 		public IContactsBL ContactsBL { get; set; }
 		public IPropertyWebsiteBL PropertyWebsiteBL { get; set; }
 		public IComingSoonPropertyWebsiteBL ComingSoonPropertyWebsiteBL { get; set; }
@@ -225,13 +227,17 @@ namespace LeadManagement.ajax
 
 				case GetCrossMarketingListings:
 				{
-					var eneRecords = await ListingsBL.GetCrossMarketingListingsAsync();
-					var listings = eneRecords.Select(rec => new Listing(rec)).ToList();
+					var listings = await ListingsBL.GetCrossMarketingListingsAsync();
+
 					return new ProcessActionResult
 					{
 						Status = true,
 						Message = "Success",
-						Data = new {listings, totalListingCount = listings.Count}
+						Data = new
+						{
+							listings = listings.Item1,
+							totalListingCount = listings.Item2
+						}
 					};
 				}
 
@@ -305,12 +311,9 @@ namespace LeadManagement.ajax
 				case ViewAll:
 				{
 					var type = ActionParameters.GetInt("type");
-					var listings = new List<Listing>();
 					result = new ProcessActionResult();
 					try
 					{
-						long totalListingCount;
-						KeyValuePair<long, List<Listing>> listingWithCount;
 						switch (type)
 						{
 							//active listing
@@ -321,25 +324,19 @@ namespace LeadManagement.ajax
 									throw new AuthorizationException();
 								}
 
-								listingWithCount = ListingController.GetFilteredListings(ActionParameters);
-								listings = listingWithCount.Value;
-								totalListingCount = listingWithCount.Key;
+								var filteredListings = await ListingsBL.GetFilteredListingsAsync(ActionParameters.GetParameters());
+
 								//reset comments long - we don't need them on frontend 
-								foreach (var listing in listings)
+								foreach (var listing in filteredListings.Item1)
 								{
 									listing.CommentsLong = string.Empty;
-								}
-
-								if (ActionParameters.GetInt("count") > 0)
-								{
-									listings = listings.Take(ActionParameters.GetInt("count")).ToList();
 								}
 
 								result.Status = true;
 								result.Data = new
 								{
-									totalListingCount,
-									listings = listings.ToArray()
+									totalListingCount = filteredListings.Item2,
+									listings = filteredListings.Item1
 
 								};
 								break;
@@ -354,43 +351,38 @@ namespace LeadManagement.ajax
 									throw new AuthorizationException();
 								}
 
-								var addressDisplay = ActionParameters.GetString("addressDisplay");
-								var loadedDaysAgo = 0;
-								var showExclusive = ActionParameters.Exists("showExclusive") &&
-													ActionParameters.GetBool("showExclusive");
-								if (ActionParameters.Exists("loadedDaysAgo") &&
-									ActionParameters.GetInt("loadedDaysAgo") >= 0)
-								{
-									loadedDaysAgo = ActionParameters.GetInt("loadedDaysAgo");
-								}
-
-								if (string.IsNullOrEmpty(addressDisplay) &&
+								var searchByAddressTerm = ActionParameters.GetString("searchByAddressTerm");
+								if (string.IsNullOrEmpty(searchByAddressTerm) &&
 									!FeatureConfiguration.IsFeatureEnabled("enableExpiredListingsOnLoad"))
 								{
 									result.Status = true;
 									result.Data = new
 									{
 										totalListingCount = 0,
-										listings = new List<Listing>().ToArray()
+										listings = new string[] { }
 
 									};
 								}
 								else
 								{
-									listingWithCount = ListingController.GetExpiredListings(
-										addressDisplay, showExclusive, loadedDaysAgo);
-									listings = listingWithCount.Value;
-									totalListingCount = listingWithCount.Key;
-									if (ActionParameters.GetInt("count") > 0)
+									var filters = ActionParameters.GetParameters();
+									filters.Add("channel", MetaTypeValue.Expired);
+									filters.Add("agent", currentUser.IdAgent);
+
+									if (ActionParameters.Exists("showExclusive") && ActionParameters.GetBool("showExclusive"))
 									{
-										listings = listings.Take(ActionParameters.GetInt("count")).ToList();
+										filters.Add("office", currentUser.RecordType == RecordType.Agent || currentUser.IdAccount > 0
+																? currentUser.IdAccount.ToString()
+																: string.Join(",", UserController.GetOffices().Select(officeInfo => officeInfo.IdAccount)));
 									}
+
+									var expiredListings = await ListingsBL.GetFilteredListingsAsync(filters);
 
 									result.Status = true;
 									result.Data = new
 									{
-										totalListingCount,
-										listings = listings.ToArray()
+										totalListingCount = expiredListings.Item2,
+										listings = expiredListings.Item1
 
 									};
 								}
@@ -402,27 +394,21 @@ namespace LeadManagement.ajax
 							case 3:
 							{
 								if (!AuthorizationManager.UserHasPermissions(
-									new[] {PermissionKey.ViewPocketListing}))
+									new[] { PermissionKey.ViewPocketListing }))
 								{
 									throw new AuthorizationException();
 								}
 
-								var pocketListings =
-									(List<PocketListing>) await ListingsBL.GetPocketListingsAsync();
+								var pocketListings = await ListingsBL.GetPocketListingsAsync();
 								if (pocketListings != null)
 								{
-									totalListingCount = pocketListings.Count;
-									if (ActionParameters.GetInt("count") > 0)
-									{
-										pocketListings = pocketListings.Take(ActionParameters.GetInt("count"))
-											.ToList();
-									}
+									var count = ActionParameters.GetInt("count");
 
 									result.Status = true;
 									result.Data = new
 									{
-										totalListingCount,
-										listings = pocketListings.ToArray()
+										totalListingCount = pocketListings.Count(),
+										listings = count> 0 ? pocketListings.Take(count) : pocketListings
 									};
 								}
 								else
@@ -431,11 +417,12 @@ namespace LeadManagement.ajax
 									result.Data = new
 									{
 										totalListingCount = 0,
-										listings = new List<PocketListing>().ToArray()
+										listings = new List<string>()
 									};
 								}
 
 								break;
+
 							}
 
 							case 4:
@@ -446,20 +433,13 @@ namespace LeadManagement.ajax
 									throw new AuthorizationException();
 								}
 
-								var offlineListingsResult = ListingController.GetFilteredListings(
-									ActionParameters, pipelineType: PipelineType.OfflineListings);
-								totalListingCount = offlineListingsResult.Key;
-								listings = offlineListingsResult.Value;
-								if (ActionParameters.GetInt("count") > 0)
-								{
-									listings = listings.Take(ActionParameters.GetInt("count")).ToList();
-								}
+								var offlineFilteredListings = await ListingsBL.GetFilteredListingsAsync(ActionParameters.GetParameters(), elasticSearchType: ElasticSearchType.OfflineListings);
 
 								result.Status = true;
 								result.Data = new
 								{
-									totalListingCount,
-									listings = listings.ToArray()
+									totalListingCount = offlineFilteredListings.Item2,
+									listings = offlineFilteredListings.Item1
 								};
 								break;
 							}
@@ -470,7 +450,7 @@ namespace LeadManagement.ajax
 								result.Data = new
 								{
 									totalListingCount = 0,
-									listings = listings.ToArray()
+									listings = new string[] { }
 								};
 								break;
 							}
@@ -482,7 +462,7 @@ namespace LeadManagement.ajax
 						result.Data = new
 						{
 							totalListingCount = 0,
-							listings = new List<Listing>()
+							listings = new List<string>()
 						};
 						ExceptionLogger.LogException(new CRMException(
 							$"Listing:ViewAll {LeadManagementHelper.Serialize(ActionParameters)}", ex));
@@ -494,8 +474,7 @@ namespace LeadManagement.ajax
 				case ViewMyListings:
 				{
 					var type = ActionParameters.GetInt("type");
-					var myListings = new List<Listing>();
-					long totalListingCount = 0;
+					var myListings = new Tuple<IEnumerable<ListingES>, int>(new List<ListingES>(), 0);
 
 					try
 					{
@@ -506,22 +485,22 @@ namespace LeadManagement.ajax
 								throw new AuthorizationException();
 							}
 
-							List<string> idAgentsFromTeam = null;
+							var filters = ActionParameters.GetParameters();
+
 							if (FeatureConfiguration.IsFeatureEnabled("enableViewTeamMembersListings"))
-								idAgentsFromTeam = (await AccountBL.GetTeamMembersByIdAppUserForListingsAsync()).Select(agent => agent.IdAgent).ToList();
-
-							var listingWithCount = ListingController.GetFilteredListings(
-								ActionParameters, 
-								ListingFilterType.AgentListings,
-								PipelineType.ActiveListings,
-								idAgentsFromTeam);
-							myListings = listingWithCount.Value;
-							totalListingCount = listingWithCount.Key;
-							//reset comments long - we don't need them on frontend 
-
-							foreach (var listing in myListings)
 							{
-								listing.CommentsLong = string.Empty;
+								var idAgentsFromTeam = (await AccountBL.GetTeamMembersByIdAppUserForListingsAsync()).Select(agent => agent.IdAgent);
+								filters.Add("idagentsfromteam", string.Join(",", idAgentsFromTeam));
+							}
+
+							myListings = await ListingsBL.GetFilteredListingsAsync(
+								filters, 
+								Gabriels.CRM.BusinessLayer.Entities.Enums.ListingFilterType.AgentListings);
+
+							//reset comments long - we dont need them on frontend 
+							foreach (var listing in myListings.Item1)
+							{
+								listing.CommentsLong = "";
 							}
 						}
 						else if (type == 4)
@@ -532,23 +511,18 @@ namespace LeadManagement.ajax
 								throw new AuthorizationException();
 							}
 
-							List<string> idAgentsFromTeam = null;
+							var filters = ActionParameters.GetParameters();
+
 							if (FeatureConfiguration.IsFeatureEnabled("enableViewTeamMembersListings"))
-								idAgentsFromTeam = (await AccountBL.GetTeamMembersByIdAppUserForListingsAsync()).Select(agent => agent.IdAgent).ToList();
+							{
+								var idAgentsFromTeam = (await AccountBL.GetTeamMembersByIdAppUserForListingsAsync()).Select(agent => agent.IdAgent);
+								filters.Add("idagentsfromteam", string.Join(",", idAgentsFromTeam));
+							}
 
-							var offlineListingsResult = ListingController.GetFilteredListings(
-								ActionParameters,
-								ListingFilterType.AgentListings,
-								PipelineType.OfflineListings,
-								idAgentsFromTeam);
-
-							totalListingCount = offlineListingsResult.Key;
-							myListings = offlineListingsResult.Value;
-						}
-
-						if (ActionParameters.GetInt("count") > 0)
-						{
-							myListings = myListings.Take(ActionParameters.GetInt("count")).ToList();
+							myListings = await ListingsBL.GetFilteredListingsAsync(
+								filters, 
+								Gabriels.CRM.BusinessLayer.Entities.Enums.ListingFilterType.AgentListings, 
+								ElasticSearchType.OfflineListings);
 						}
 
 						return new ProcessActionResult
@@ -556,7 +530,8 @@ namespace LeadManagement.ajax
 							Status = true,
 							Data = new
 							{
-								totalListingCount, listings = myListings.ToArray()
+								totalListingCount = myListings.Item2,
+								listings = myListings.Item1
 							}
 						};
 					}
@@ -567,7 +542,7 @@ namespace LeadManagement.ajax
 						return new ProcessActionResult
 						{
 							Status = false,
-							Data = new {totalListingCount = 0, listings = new List<Listing>()}
+							Data = new {totalListingCount = 0, listings = new List<string>()}
 						};
 					}
 				}
@@ -585,28 +560,19 @@ namespace LeadManagement.ajax
 								throw new AuthorizationException();
 							}
 
-							var listingWithCount = ListingController.GetFilteredListings(
-								ActionParameters, ListingFilterType.CompanyListings);
-							var myListings = listingWithCount.Value;
-							var totalListingCount = listingWithCount.Key;
-							//reset comments long - we don't need them on frontend 
+							var filteredListings = await ListingsBL.GetFilteredListingsAsync(ActionParameters.GetParameters(), Gabriels.CRM.BusinessLayer.Entities.Enums.ListingFilterType.CompanyListings);
 
-							foreach (var listing in myListings)
+							//reset comments long - we dont need them on frontend 
+							foreach (var listing in filteredListings.Item1)
 							{
-								listing.CommentsLong = string.Empty;
-
-							}
-
-							if (ActionParameters.GetInt("count") > 0)
-							{
-								myListings = myListings.Take(ActionParameters.GetInt("count")).ToList();
+								listing.CommentsLong = "";
 							}
 
 							result.Status = true;
 							result.Data = new
 							{
-								totalListingCount,
-								listings = myListings.ToArray()
+								totalListingCount = filteredListings.Item2,
+								listings = filteredListings.Item1
 							};
 						}
 					}
@@ -616,7 +582,7 @@ namespace LeadManagement.ajax
 						result.Data = new
 						{
 							totalListingCount = 0,
-							listings = new List<Listing>()
+							listings = new List<string>()
 
 						};
 						ExceptionLogger.LogException(new CRMException(
@@ -639,28 +605,19 @@ namespace LeadManagement.ajax
 									throw new AuthorizationException();
 								}
 
-								var listingWithCount = ListingController.GetFilteredListings(
-									ActionParameters, ListingFilterType.MlsListings);
-								var mlsListings = listingWithCount.Value;
-								var totalListingCount = listingWithCount.Key;
-								//reset comments long - we don't need them on frontend 
+								var filteredListings = await ListingsBL.GetFilteredListingsAsync(ActionParameters.GetParameters(), Gabriels.CRM.BusinessLayer.Entities.Enums.ListingFilterType.MlsListings);
 
-								foreach (var listing in mlsListings)
+								//reset comments long - we dont need them on frontend 
+								foreach (var listing in filteredListings.Item1)
 								{
-									listing.CommentsLong = string.Empty;
-
-								}
-
-								if (ActionParameters.GetInt("count") > 0)
-								{
-									mlsListings = mlsListings.Take(ActionParameters.GetInt("count")).ToList();
+									listing.CommentsLong = "";
 								}
 
 								result.Status = true;
 								result.Data = new
 								{
-									totalListingCount,
-									listings = mlsListings.ToArray()
+									totalListingCount = filteredListings.Item2,
+									listings = filteredListings.Item1
 								};
 							}
 						}
@@ -689,21 +646,20 @@ namespace LeadManagement.ajax
 							throw new AuthorizationException();
 						}
 
-						List<string> idAgentsFromTeam = null;
+						var filters = ActionParameters.GetParameters();
+
 						if (FeatureConfiguration.IsFeatureEnabled("enableViewTeamMembersListings"))
-							idAgentsFromTeam = (await AccountBL.GetTeamMembersByIdAppUserForListingsAsync()).Select(agent => agent.IdAgent).ToList();
-
-						var listingWithCount = ListingController.GetFilteredListings(
-							ActionParameters,
-							ListingFilterType.AgentSoldListings,
-							PipelineType.ActiveListings,
-							idAgentsFromTeam);
-
-						var soldListings = listingWithCount.Value;
-						var totalListingCount = listingWithCount.Key;
-						foreach (var listing in soldListings)
 						{
-							listing.CommentsLong = string.Empty;
+							var idAgentsFromTeam = (await AccountBL.GetTeamMembersByIdAppUserForListingsAsync()).Select(agent => agent.IdAgent);
+							filters.Add("idagentsfromteam", string.Join(",", idAgentsFromTeam));
+						}
+
+						var filteredListings = await ListingsBL.GetFilteredListingsAsync(filters, Gabriels.CRM.BusinessLayer.Entities.Enums.ListingFilterType.AgentSoldListings);
+
+						//reset comments long - we dont need them on frontend 
+						foreach (var listing in filteredListings.Item1)
+						{
+							listing.CommentsLong = "";
 						}
 
 						return new ProcessActionResult
@@ -711,9 +667,10 @@ namespace LeadManagement.ajax
 							Status = true,
 							Data = new
 							{
-								totalListingCount, listings = soldListings.ToArray()
+								totalListingCount = filteredListings.Item2,
+								listings = filteredListings.Item1
 							}
-						};
+						};	
 					}
 					catch (Exception ex)
 					{
@@ -722,7 +679,7 @@ namespace LeadManagement.ajax
 						return new ProcessActionResult
 						{
 							Status = false,
-							Data = new {totalListingCount = 0, listings = new List<Listing>()}
+							Data = new {totalListingCount = 0, listings = new List<string>()}
 						};
 					}
 				}
@@ -740,8 +697,9 @@ namespace LeadManagement.ajax
 								Message = "ErrorAuthorizingAction"
 							};
 						}
-						var addressDisplay = ActionParameters.GetString("addressDisplay");
-						if (string.IsNullOrEmpty(addressDisplay) &&
+
+						var searchByAddressTerm = ActionParameters.GetString("searchByAddressTerm");
+						if (string.IsNullOrEmpty(searchByAddressTerm) &&
 							!FeatureConfiguration.IsFeatureEnabled("enableContractSignedListingsOnLoad"))
 						{
 							return new ProcessActionResult
@@ -750,23 +708,24 @@ namespace LeadManagement.ajax
 								Data = new
 								{
 									totalListingCount = 0,
-									listings = new List<Listing>().ToArray()
+									listings = new List<string>()
 								}
 							};
 						}
 
-						var count = ActionParameters.GetInt("count");
-						var listings = ListingController.GetListingsByMarketStatusAndAddress(
-							new[] {"Under Contract", "Contract Pending"},
-							addressDisplay,
-							count > 0 ? count : 500, PipelineType.ActiveListings);
+						var filters = ActionParameters.GetParameters();
+						filters.Add("marketstatus", "Under Contract;Contract Pending");
+						filters.Add("agent", currentUser.IdAgent);
+
+						var listings = await ListingsBL.GetFilteredListingsAsync(filters, Gabriels.CRM.BusinessLayer.Entities.Enums.ListingFilterType.AgentListings);
+
 						return new ProcessActionResult
 						{
 							Status = true,
 							Data = new
 							{
-								totalListingCount = listings.Key,
-								listings = listings.Value
+								totalListingCount = listings.Item2,
+								listings = listings.Item1
 							}
 						};
 					}
@@ -781,7 +740,7 @@ namespace LeadManagement.ajax
 							Data = new
 							{
 								totalListingCount = 0,
-								listings = new List<Listing>()
+								listings = new List<string>()
 							}
 						};
 
@@ -803,8 +762,8 @@ namespace LeadManagement.ajax
 
 						}
 
-						var addressDisplay = ActionParameters.GetString("addressDisplay");
-						if (string.IsNullOrEmpty(addressDisplay) &&
+						var searchByAddressTerm = ActionParameters.GetString("searchByAddressTerm");
+						if (string.IsNullOrEmpty(searchByAddressTerm) &&
 							!FeatureConfiguration.IsFeatureEnabled("enableTemporaryOffMarketListingsOnLoad"))
 						{
 							return new ProcessActionResult
@@ -813,23 +772,24 @@ namespace LeadManagement.ajax
 								Data = new
 								{
 									totalListingCount = 0,
-									listings = new List<Listing>().ToArray()
+									listings = new List<string>()
 								}
 							};
 						}
 
-						var count = ActionParameters.GetInt("count");
-						var listings = ListingController.GetListingsByMarketStatusAndAddress(
-							new[] {"Temporarily Off Market"}, 
-							addressDisplay,
-							count > 0 ? count : 500, PipelineType.OfflineListings);
+						var filters = ActionParameters.GetParameters();
+						filters.Add("marketstatus", "Temporarily Off Market");
+						filters.Add("agent", currentUser.IdAgent);
+
+						var listings = await ListingsBL.GetFilteredListingsAsync(filters, Gabriels.CRM.BusinessLayer.Entities.Enums.ListingFilterType.AgentListings, ElasticSearchType.OfflineListings);
+
 						return new ProcessActionResult
 						{
 							Status = true,
 							Data = new
 							{
-								totalListingCount = listings.Key,
-								listings = listings.Value
+								totalListingCount = listings.Item2,
+								listings = listings.Item1
 							}
 						};
 					}
@@ -844,7 +804,7 @@ namespace LeadManagement.ajax
 							Data = new
 							{
 								totalListingCount = 0,
-								listings = new List<Listing>()
+								listings = new List<string>()
 							}
 						};
 					}
@@ -861,8 +821,12 @@ namespace LeadManagement.ajax
 
 						var pocketListing = await ListingsBL.GetPocketListingByIdAsync(
 							ActionParameters.GetInt("idlisting"));
-						var filters = UserController.GetSearchFilters();
-						var fileServiceUrl = LeadManagementHelper.FileServiceUrl;
+						var filters = await ListingSearchFiltersBuilder.GetSearchFiltersAsync(
+							currentUser.AccountHierarchy, currentUser.IdAccountGroup, currentUser.IdAccount,
+							currentUser.Website.IdWebsite, currentUser.CurrentContext.IdAppUserContext, 
+							currentUser.ListingsQueryAccountFilterType);
+
+							var fileServiceUrl = LeadManagementHelper.FileServiceUrl;
 
 						if (filters.Count > 0)
 						{
@@ -1032,11 +996,11 @@ namespace LeadManagement.ajax
 
 				case GetListingByMlsId:
 				{
-					if (!string.IsNullOrEmpty(ActionParameters.GetString("idmls")))
+					var idMLS = ActionParameters.GetString("idmls").ToLowerInvariant();
+					var pipeline = ActionParameters.GetIntOrNull("pipeline") ?? 1;
+					if (!string.IsNullOrEmpty(idMLS))
 					{
-						var listingByIdMls = ListingController.GetListingByIdMLS(
-							ActionParameters.GetString("idmls"),
-							(PipelineType) ActionParameters.GetInt("pipeline"));
+						var listingByIdMls = await ListingsBL.GetListingByIdMLSAsync(idMLS, (ElasticSearchType)pipeline);
 						return new ProcessActionResult
 						{
 							Status = listingByIdMls != null,
@@ -1049,7 +1013,10 @@ namespace LeadManagement.ajax
 
 				case GetSearchFilters:
 				{
-					var searchFilters = UserController.GetSearchFilters();
+					var searchFilters = await ListingSearchFiltersBuilder.GetSearchFiltersAsync(
+						currentUser.AccountHierarchy, currentUser.IdAccountGroup, currentUser.IdAccount,
+						currentUser.Website.IdWebsite, currentUser.CurrentContext.IdAppUserContext, currentUser.ListingsQueryAccountFilterType, ActionParameters.GetString("listingType"));
+
 					return new ProcessActionResult
 					{
 						Data = new {filters = searchFilters},

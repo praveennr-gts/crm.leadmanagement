@@ -1,4 +1,4 @@
-﻿SET ANSI_NULLS ON
+SET ANSI_NULLS ON
 GO
 
 SET QUOTED_IDENTIFIER ON
@@ -34,19 +34,16 @@ BEGIN
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
 
-	SET @SQL = 'Select *
-from Openquery([10.80.0.126],''
-SELECT TOP ' + CAST(@ResultCount AS VARCHAR) + 'ISNULL(a.addrdisplay, '''''''') AS Title,'''''''' AS Subtitle,a.IdRecord_Web AS Id
-FROM RE_RENO_PersistentRecords.dbo.Endeca_Listings_History a WITH (NOLOCK)
-WHERE a.IdWebsite =' + CAST(@IdWebsite AS VARCHAR) + '
-AND (a.addrdisplay LIKE ''''%' + @SearchTerm + '%''''
-OR a.IdMLS LIKE ''''%' + @SearchTerm + '%''''
-)'')'
-
-	EXECUTE SP_EXECUTESQL @SQL
+	SELECT TOP (@ResultCount) ISNULL(a.addrdisplay, '') AS Title
+		,'' AS Subtitle
+		,a.IdRecord_Web AS Id
+	FROM [ext].[vw_PersistentRecords_Endeca_Listings_History] a WITH (NOLOCK)
+	WHERE a.IdWebsite = @IdWebsite
+		AND (
+			a.addrdisplay LIKE '%' + @SearchTerm + '%'
+			OR a.IdMLS LIKE '%' + @SearchTerm + '%'
+			)
 END
-GO
-
 GRANT EXEC
 	ON [dbo].usp_CRM_GetExpiredListingsDetailsQuickSearchResults
 	TO [crm]

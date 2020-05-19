@@ -10,5 +10,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 	public interface IAgentsWithMatchingResidentialBuyersSearcher
 	{
 		Task<IEnumerable<AgentMatchingResidentialBuyers>> GetAsync(int idContact);
+
+		Task<IEnumerable<AgentMatchingResidentialBuyers>> GetAsync(string idListing);
 	}
 }

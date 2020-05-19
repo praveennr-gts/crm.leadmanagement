@@ -2,6 +2,7 @@
 using Autofac.Extras.DynamicProxy;
 using Gabriels.CRM.Common.Interceptors.Setup;
 using Gabriels.CRM.DataAccessLayer.Account;
+using Gabriels.CRM.DataAccessLayer.Agents;
 using Gabriels.CRM.DataAccessLayer.Authorization;
 using Gabriels.CRM.DataAccessLayer.Base.Configuration.ElasticSearch;
 using Gabriels.CRM.DataAccessLayer.Base.Configuration.Sql;
@@ -11,6 +12,7 @@ using Gabriels.CRM.DataAccessLayer.Configuration;
 using Gabriels.CRM.DataAccessLayer.Contacts;
 using Gabriels.CRM.DataAccessLayer.Contacts.Getters;
 using Gabriels.CRM.DataAccessLayer.Contacts.Metas;
+using Gabriels.CRM.DataAccessLayer.Contacts.Search;
 using Gabriels.CRM.DataAccessLayer.DataMiddleware;
 using Gabriels.CRM.DataAccessLayer.Deals;
 using Gabriels.CRM.DataAccessLayer.EnviromentVariables;
@@ -18,6 +20,8 @@ using Gabriels.CRM.DataAccessLayer.Files;
 using Gabriels.CRM.DataAccessLayer.Help;
 using Gabriels.CRM.DataAccessLayer.Instrumentation;
 using Gabriels.CRM.DataAccessLayer.Listings;
+using Gabriels.CRM.DataAccessLayer.Listings.Metas;
+using Gabriels.CRM.DataAccessLayer.Listings.Search;
 using Gabriels.CRM.DataAccessLayer.ListingSearch;
 using Gabriels.CRM.DataAccessLayer.MassEmail;
 using Gabriels.CRM.DataAccessLayer.PrintProviders.XpressDocs;
@@ -32,6 +36,7 @@ using Gabriels.CRM.DataAccessLayer.Teams;
 using Gabriels.CRM.DataAccessLayer.Templates;
 using Gabriels.CRM.DataAccessLayer.Views;
 using Gabriels.CRM.DataAccessLayerContracts.Account;
+using Gabriels.CRM.DataAccessLayerContracts.Agents;
 using Gabriels.CRM.DataAccessLayerContracts.Authorization;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
@@ -62,6 +67,8 @@ using Gabriels.CRM.DataAccessLayerContracts.Teams;
 using Gabriels.CRM.DataAccessLayerContracts.Templates;
 using Gabriels.CRM.DataAccessLayerContracts.Views;
 using Module = Autofac.Module;
+using Gabriels.CRM.DataAccessLayer.MarketingAutomationSettings;
+using Gabriels.CRM.DataAccessLayerContracts.MarketingAutomationSettings;
 
 namespace Gabriels.CRM.DataAccessLayer
 {
@@ -114,8 +121,12 @@ namespace Gabriels.CRM.DataAccessLayer
 			builder.RegisterType<AgentsWithMatchingResidentialBuyersGetter>().As<IAgentsWithMatchingResidentialBuyersGetter>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<TeamsDAL>().As<ITeamsDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<ListingSearchTemplatesDAL>().As<IListingSearchTemplatesDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
-			builder.RegisterType<ListingSearchDAL>().As<IListingSearchDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);			
-						
+			builder.RegisterType<ListingSearchDAL>().As<IListingSearchDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<ListingSearchFiltersDAL>().As<IListingSearchFiltersDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<AgentsDAL>().As<IAgentsDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<RankByContactIdsGetter>().As<IRankByContactIdsGetter>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<MarketingAutomationSettingsDAL>().As<IMarketingAutomationSettingsDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			
 			builder.RegisterType<AgentFollowUpContactsGetter>().As<IAgentFollowUpContactsGetter>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<CityRealtyManagerFollowUpContactsGetter>().As<ICityRealtyManagerFollowUpContactsGetter>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<CityRealtyConsultantFollowUpContactsGetter>().As<ICityRealtyConsultantFollowUpContactsGetter>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
@@ -126,8 +137,11 @@ namespace Gabriels.CRM.DataAccessLayer
 
 			builder.RegisterType<DapperStatsMessageProvider>().As<IQueryStatsMessageProvider>();
 			builder.RegisterType<ContactSortDescriptorProvider>().As<IContactSortDescriptorProvider>();
+			builder.RegisterType<ListingSortDescriptorProvider>().As<IListingSortDescriptorProvider>();
 			builder.RegisterType<ContactSearchFilterProvider>().As<IContactSearchFilterProvider>();
-			builder.RegisterType<FieldSuffixProvider>().As<IFieldSuffixProvider>();
+			builder.RegisterType<ListingSearchFilterProvider>().As<IListingSearchFilterProvider>();
+			builder.RegisterType<ContactsFieldSuffixProvider>().As<IContactsFieldSuffixProvider>();
+			builder.RegisterType<ListingsFieldSuffixProvider>().As<IListingsFieldSuffixProvider>();
 			builder.RegisterType<CompanyLeadFlagProvider>().As<ICompanyLeadFlagProvider>();
 
 			builder.RegisterType<ElasticSearchClientProvider>().As<IElasticSearchClientProvider>();

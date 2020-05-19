@@ -162,15 +162,7 @@ BEGIN
 			SELECT @IdLeadType = IdLeadType
 			FROM LeadType
 			WHERE [Key] = 'web'
-		END
-
-		IF (
-				dbo.udf_IsUserAuthorized(@IdAppUser, 'has-clearing-center-consultant-behavior') = 1
-				OR dbo.udf_IsUserAuthorized(@IdAppUser, 'has-city-realty-consultant-behavior') = 1
-				)
-		BEGIN
-			SET @IdAgent = ''
-		END
+		END		
 
 		CREATE TABLE #tag (
 			idno INT IDENTITY(1, 1)

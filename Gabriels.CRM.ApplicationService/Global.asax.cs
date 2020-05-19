@@ -10,24 +10,25 @@ namespace Gabriels.CRM.ApplicationService
 	{
 		protected void Application_Start()
 		{
-			GlobalConfiguration.Configure(WebApiConfig.Register);
+			log4net.Config.XmlConfigurator.Configure();
 
+			GlobalConfiguration.Configure(WebApiConfig.Register);
 
 			// Get your HttpConfiguration.
 			var config = GlobalConfiguration.Configuration;
 
 			var container = Container.Initialize(new List<Autofac.Module> { new ListingServiceModule() },
-			builder =>
-			{
-				// Register your Web API controllers.
-				builder.RegisterApiControllers(Assembly.GetExecutingAssembly());
+				builder =>
+				{
+					// Register your Web API controllers.
+					builder.RegisterApiControllers(Assembly.GetExecutingAssembly());
 
-				// OPTIONAL: Register the Autofac filter provider.
-				builder.RegisterWebApiFilterProvider(config);
+					// OPTIONAL: Register the Autofac filter provider.
+					builder.RegisterWebApiFilterProvider(config);
 
-				// OPTIONAL: Register the Autofac model binder provider.
-				builder.RegisterWebApiModelBinderProvider();
-			});
+					// OPTIONAL: Register the Autofac model binder provider.
+					builder.RegisterWebApiModelBinderProvider();
+				});
 
 			GlobalConfiguration.Configuration.DependencyResolver = new AutofacWebApiDependencyResolver(container);
 		}

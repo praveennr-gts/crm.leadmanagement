@@ -3,8 +3,7 @@ IF OBJECT_ID('usp_Listing_GetExtraInfo') IS NOT NULL
 GO
 
 CREATE PROCEDURE [dbo].[usp_Listing_GetExtraInfo] 
-	@IdAccountGroup int,
-	@IdAccount int,
+	@AccountHierarchy VARCHAR(200),
 	@IdListing varchar(110)
 AS
 BEGIN
@@ -16,16 +15,19 @@ BEGIN
 			@TemplateHeaderLogo varchar(500),
 			@Refreshments varchar(max)
 
-	DECLARE @primaryAccount int
-	SET @primaryAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
-
-	DECLARE @IdWebsite int
+	DECLARE @IdWebsite int,
+			@IdAccountGroup int,
+			@IdAccount int
 
 	SELECT
-		@IdWebsite = IdWebsite
+		@IdWebsite = IdWebsite,
+		@IdAccountGroup = IdAccountGroup,
+		@IdAccount = IdAccount
 	FROM Cache_ParentAccounts WITH (NOLOCK)
-	WHERE IdAccountGroup = @IdAccountGroup
-		AND IdAccount = @IdAccount
+	WHERE AccountHierarchy = @AccountHierarchy
+
+	DECLARE @primaryAccount int
+	SET @primaryAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
 
 	SELECT
 		@SiteSettings = SiteSettings
@@ -55,7 +57,7 @@ BEGIN
 
 	SELECT
 		@Refreshments = Refreshments
-	FROM [$ListingsDatabase$].dbo.ListingData_AFHSIR WITH (NOLOCK)
+	FROM [$ListingsDatabase$].[dbo].[ListingData_AFHSIR] WITH (NOLOCK)
 	WHERE IdListing = CONVERT(varchar, @IdWebsite) + '-l-' + @IdListing
 	AND IdWebsite = 258
 

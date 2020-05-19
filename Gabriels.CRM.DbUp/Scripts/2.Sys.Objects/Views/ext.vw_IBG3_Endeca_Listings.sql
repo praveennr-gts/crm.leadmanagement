@@ -23,6 +23,8 @@ AS
 		IdListing,
 		CodeListingType,
 		IdMLS
-	FROM [$IBG3EndecaServer$].[$IBG3EndecaDBName$].dbo.Endeca_Listings
-	
+	FROM [ext].[vw_IndBrokersG3_Endeca_Listings]
+
 GO
+
+

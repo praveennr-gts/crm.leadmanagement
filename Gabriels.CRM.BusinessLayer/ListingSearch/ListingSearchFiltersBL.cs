@@ -3,20 +3,30 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Runtime.Serialization;
+using System.Threading.Tasks;
 using System.Xml;
 using Gabriels.CRM.BusinessLayer.Base;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Entities.ListingSearch;
+using Gabriels.CRM.Common.Interceptors.Attributes;
 using Gabriels.CRM.Common.Logging;
+using Gabriels.CRM.DataAccessLayerContracts.ListingSearch;
 using Newtonsoft.Json;
 
 namespace Gabriels.CRM.BusinessLayer.ListingSearch
 {
 	public class ListingSearchFiltersBL : BaseBL, IListingSearchFilters
 	{
-		public KeyValuePair<string, string> ToXml(string jsonFilters)
+		private readonly IListingSearchFiltersDAL _listingSearchFiltersDAL;
+
+		public ListingSearchFiltersBL(IListingSearchFiltersDAL listingSearchFiltersDAL)
 		{
-			string exception = "Error converting JSON Filters";
-			string xmlResult = "";
+			_listingSearchFiltersDAL = listingSearchFiltersDAL;
+		}
+
+		public string ToXml(string jsonFilters)
+		{
+			string xmlResult;
 			try
 			{
 				Entities.ListingSearch.ListingSearchFilters result = new Entities.ListingSearch.ListingSearchFilters();
@@ -238,12 +248,9 @@ namespace Gabriels.CRM.BusinessLayer.ListingSearch
 
 					using (var writer = new XmlTextWriter(output) { Formatting = System.Xml.Formatting.Indented })
 					{
-						List<Type> types = new List<Type> { typeof(searchLocation), typeof(nameIdField), typeof(nameValueField) };
 						var dataContractSerializer = new DataContractSerializer(typeof(Entities.ListingSearch.ListingSearchFilters), "searchParameters", "", new List<Type> { typeof(searchLocation), typeof(nameIdField), typeof(nameValueField) }, int.MaxValue, true, false, null);
 						dataContractSerializer.WriteObject(writer, result);
-						exception = "";
 						xmlResult = output.GetStringBuilder().ToString();
-
 					}
 
 				}
@@ -253,11 +260,13 @@ namespace Gabriels.CRM.BusinessLayer.ListingSearch
 			catch (Exception ex)
 			{
 				ExceptionLogger.LogException(new CRMException(string.Format("ListingAlertSearchParameters:ToXml[{0}]", jsonFilters), ex));
-				exception = ex.Message;
 				xmlResult = "";
 			}
-			return new KeyValuePair<string, string>(exception, xmlResult);
+
+			return xmlResult;
 		}
+
+		[BypassCache]
 		public string ToJson(string xmlFilters)
 		{
 			Dictionary<string, object> tempJson = new Dictionary<string, object>();
@@ -380,6 +389,79 @@ namespace Gabriels.CRM.BusinessLayer.ListingSearch
 				return "";
 
 			}
+		}
+
+		public async Task<Dictionary<string, IEnumerable<KeyValuePair<string, string>>>> GetESSearchFiltersAsync(string accountHierarchy, int idWebsite, ListingsQueryType listingsQueryType)
+		{
+			return await _listingSearchFiltersDAL.GetSearchFiltersAsync(accountHierarchy, idWebsite, listingsQueryType);
+		}
+
+		public async Task<Dictionary<string, IEnumerable<KeyValuePair<string, string>>>> GetCountiesFiltersAsync(string accountHierarchy, int idAccountGroup, int idWebsite, ListingsQueryType listingsQueryType)
+		{
+			return await _listingSearchFiltersDAL.GetAreasFilterValuesAsync(accountHierarchy, idWebsite, listingsQueryType);
+		}
+
+		public Dictionary<string, IEnumerable<KeyValuePair<string, string>>> GetFixedSearchFilters()
+		{
+			var filters = new Dictionary<string, IEnumerable<KeyValuePair<string, string>>>
+			{
+				{"Open_House", new[] {new KeyValuePair<string, string>("YES", "YES|YES")}}
+			};
+
+
+			var lotAcreage = _listingSearchFiltersDAL.GetLotAcreageDisplayValues();
+			filters.Add("Lot_Acreage", lotAcreage.Select(d => new KeyValuePair<string, string>(
+				$"{d}",
+				$"{d}|{d}"
+			)));
+
+			return filters;
+		}
+
+		public Dictionary<string, IEnumerable<KeyValuePair<string, string>>> GetChannelSearchFilters(int idWebsite, string listingType = null)
+		{
+			var filters = new Dictionary<string, IEnumerable<KeyValuePair<string, string>>>();
+
+			var channels = _listingSearchFiltersDAL.GetChannelDisplayValues(listingType);
+
+			filters.Add("Channel", channels.Select(c => new KeyValuePair<string, string>(
+				$"{c}",
+				$"{_listingSearchFiltersDAL.GetESFilterValue(idWebsite, c)}|{c}"
+			)));
+
+			return filters;
+		}
+
+		public async Task<Dictionary<string, IEnumerable<KeyValuePair<string, string>>>> GetCustomFiltersAsync(int idAccountGroup, int idAccount)
+		{
+			var filters = new Dictionary<string, IEnumerable<KeyValuePair<string, string>>>();
+
+			var customFilters = await _listingSearchFiltersDAL.GetCustomFiltersAsync(idAccountGroup, idAccount);
+			filters.Add("Custom Filters", customFilters.Select(f => new KeyValuePair<string, string>(
+				$"{f.Name}",
+				$"{f.IdFilter}|{f.Name}"
+			)));
+
+			return filters;
+		}
+
+		public async Task<Dictionary<string, IEnumerable<KeyValuePair<string, string>>>> GetDbSearchFiltersAsync(int idWebsite, int idAppUserContext)
+		{
+			var filters = new Dictionary<string, IEnumerable<KeyValuePair<string, string>>>();
+
+			var offices = await _listingSearchFiltersDAL.GetClientOfficeAsync(idAppUserContext);
+			filters.Add("offices", offices.Select(o => new KeyValuePair<string, string>(
+				$"{o.AccountName} ({o.IdAccount})",
+				$"{o.IdAccount}|{o.AccountName} ({o.IdAccount})"
+			)));
+
+			var customNeighborhoods = await _listingSearchFiltersDAL.GetCustomNeighborhoodsAsync(idWebsite);
+			filters.Add("neighborhood", customNeighborhoods.Select(n => new KeyValuePair<string, string>(
+				n.RegionName,
+				string.Format("{0}:{1}|{0}", n.RegionName, n.IdRegion)
+			)));
+
+			return filters;
 		}
 	}
 }
