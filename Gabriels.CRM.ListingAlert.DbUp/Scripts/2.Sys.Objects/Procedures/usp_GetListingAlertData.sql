@@ -110,6 +110,7 @@ BEGIN
 				THEN 'https://www.hamptonsre.com/sales/the-hamptons-ny-area/all-open-house'
 			ELSE ''
 			END AS 'SeeMoreLink'
+		,b.AddressDisplay
 	FROM Process_ListingAlert a WITH (NOLOCK)
 	INNER JOIN ListingAlert_Data b WITH (NOLOCK) ON a.IdCampaign = b.IdCampaign
 	INNER JOIN ListingAlerts la WITH (NOLOCK) ON a.IdCampaign = la.IdCampaign
