@@ -44,7 +44,7 @@ BEGIN
 		,@FollowUpEmail = FollowUpEmail
 		,@FollowUpCalendar = FollowUpCalendar
 		,@AgentEmail = a.Email
-		,@AgentPhone = ISNULL(a.ContactEmail, b.AgentPhoneMobile)
+		,@AgentPhone = ISNULL(a.ContactMobile, b.AgentPhoneMobile)
 	FROM AppUser a
 	INNER JOIN Cache_Agent b ON a.IdAccountGroup = b.IdAccountGroup
 		AND a.IdAccount = b.IdAccount
@@ -122,7 +122,7 @@ BEGIN
 		SET @EmailBody = REPLACE(REPLACE(REPLACE(REPLACE(@EmailBody, '{{AgentName}}', @AgentName), '{{Number}}', CONVERT(VARCHAR, @LeadCount)), '{{LeadDetails}}', @LeadDetails), '{{TemplateHeaderLogo}}', @TemplateHeaderLogo)
 	END
 
-	IF @FollowUpEmail = 1
+	IF @FollowUpEmail = 1 AND ISNULL(@AgentEmail,'') <>''
 		INSERT INTO Queue_Email (
 			FromAddress
 			,ReplyToAddress
@@ -151,7 +151,7 @@ BEGIN
 			)
 
 	IF @FollowUpSMS = 1
-		AND @Type = 'Daily'
+		AND @Type = 'Daily' AND ISNULL(@AgentPhone,'') <> ''
 		INSERT INTO Queue_SMS (
 			IdAccountGroup
 			,IdAccount
