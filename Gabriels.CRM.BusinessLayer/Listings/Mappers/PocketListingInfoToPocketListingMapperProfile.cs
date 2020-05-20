@@ -197,7 +197,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 										 src.SourceListingInfo["Channel"] != null
 							? src.SourceListingInfo["Channel"]
 							: string.Empty;
-						string codeListingType = channel.Split('|')[1];
+						string codeListingType = channel.Split('|').Length > 0 ? channel.Split('|')[1] : "";
 						if (codeListingType.Length > 0)
 						{
 							codeListingType = codeListingType.Substring(0, 1).ToLower();
