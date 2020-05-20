@@ -30,6 +30,16 @@ GO
 ALTER TABLE [dbo].[Configuration_ElasticSearch] ADD  CONSTRAINT [DF_Configuration_ElasticSearch_Enabled]  DEFAULT ((1)) FOR [Enabled]
 GO
 
+DECLARE @ContactsConnString NVARCHAR(200)
+IF (DB_NAME()='CRM')
+BEGIN
+	SET @ContactsConnString = 'production-crm-contacts'
+END
+ELSE
+BEGIN
+	SET @ContactsConnString = 'development-crm-contacts'
+END
+
 INSERT INTO [dbo].[Configuration_ElasticSearch]
            ([IdWebsite]
 		   ,[Enabled]
@@ -41,17 +51,17 @@ INSERT INTO [dbo].[Configuration_ElasticSearch]
 		   ,[Alias_Listings]
 		   ,[Alias_Agents]
 		   ,[Alias_OfflineListings])
-     VALUES
-           (0
+     SELECT
+           0
 		   ,1
            ,'http://172.20.1.63:9200'
            ,'http://172.20.0.53:9200'
 		   ,'http://172.20.0.53:9200'
 		   ,'http://172.20.0.53:9200'
-		   ,'development-crm-contacts'
+		   ,@ContactsConnString
 		   ,'listings'
 		   ,'agents'
-		   ,'offline-listings')
+		   ,'offline-listings'
 GO
 
 

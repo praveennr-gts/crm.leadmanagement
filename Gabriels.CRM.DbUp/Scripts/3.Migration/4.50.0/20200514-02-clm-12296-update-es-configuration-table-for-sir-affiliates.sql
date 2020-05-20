@@ -112,6 +112,16 @@ DELETE FROM Configuration_ElasticSearch
 WHERE IdWebsite IN 
 	(SELECT IdWebsite FROM @IdWebsiteList)
 
+DECLARE @ContactsConnString NVARCHAR(200)
+IF (DB_NAME()='CRM')
+BEGIN
+	SET @ContactsConnString = 'production-crm-contacts'
+END
+ELSE
+BEGIN
+	SET @ContactsConnString = 'development-crm-contacts'
+END
+
 DECLARE @IdWebsite INT
 SELECT @IdWebsite = MIN(IdWebsite) FROM @IdWebsiteList
 WHILE @IdWebsite IS NOT NULL
@@ -134,10 +144,10 @@ BEGIN
            ,'http://172.20.0.53:9200'
            ,'http://172.20.0.53:9200'
            ,'http://172.20.0.53:9200'
-           ,'development-crm-contacts'
+           ,@ContactsConnString
            ,'listings-sir-affiliates'
            ,'agents-sir-affiliates'
-           ,'offline-listings-sir-affiliates'
+           ,'offline-listings'
 
 	SELECT @IdWebsite = MIN(IdWebsite) FROM @IdWebsiteList WHERE IdWebsite > @IdWebsite
 END

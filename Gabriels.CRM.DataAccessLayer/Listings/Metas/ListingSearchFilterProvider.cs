@@ -337,7 +337,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Metas
 				return null;
 			}
 
-			return new QueryContainerDescriptor<ListingESInfo>().Term(field => field.Meta.IdMLS, idMLS);
+			return new QueryContainerDescriptor<ListingESInfo>().Term(field => field.Meta.IdMLS, idMLS.ToLowerInvariant());
 		}
 
 		public QueryContainer GetIdMLSArrayFilter(string [] idMLSArray)
@@ -347,7 +347,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Metas
 				return null;
 			}
 
-			return new QueryContainerDescriptor<ListingESInfo>().Terms(term => term.Field(field => field.Meta.IdMLS).Terms(idMLSArray));
+			return new QueryContainerDescriptor<ListingESInfo>().Terms(term => term.Field(field => field.Meta.IdMLS).Terms(idMLSArray.Select(t => t.ToLowerInvariant())));
 		}
 
 		public QueryContainer GetStreetFilter(string street)

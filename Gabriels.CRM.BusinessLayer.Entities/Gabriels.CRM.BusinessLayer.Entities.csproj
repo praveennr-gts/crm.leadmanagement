@@ -74,7 +74,7 @@
     <Compile Include="Account\AdminToolToken.cs" />
     <Compile Include="Account\Agent.cs" />
     <Compile Include="Account\ApplicationUser.cs" />
-    <Compile Include="Account\DERegion.cs" />
+    <Compile Include="Account\Region.cs" />
     <Compile Include="Account\RentalsPipeline.cs" />
     <Compile Include="Account\SalesPipeline.cs" />
     <Compile Include="Account\User.cs" />
