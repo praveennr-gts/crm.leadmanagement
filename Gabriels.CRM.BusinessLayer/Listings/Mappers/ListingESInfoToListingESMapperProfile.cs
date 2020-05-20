@@ -15,7 +15,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 		{
 			CreateMap<ListingESInfo, ListingES>()
 				.ForMember(dst => dst.Account, map => map.ResolveUsing(src => !string.IsNullOrEmpty(src.Account) ? src.Account : string.Empty))
-				.ForMember(dst => dst.AccountEmailBCC, map => map.ResolveUsing(src => src.Meta != null && src.Meta.Leads != null && src.Meta.Leads.Bcc.Length > 0 
+				.ForMember(dst => dst.AccountEmailBCC, map => map.ResolveUsing(src => src.Meta != null && src.Meta.Leads != null && src.Meta.Leads.Bcc != null && src.Meta.Leads.Bcc.Length > 0 
 					? string.Join("^", src.Meta.Leads.Bcc)
 					: string.Empty))
 				.ForMember(dst => dst.AccountEmailLeadType, map => map.ResolveUsing(src => src.Meta != null && src.Meta.Leads != null && !string.IsNullOrEmpty(src.Meta.Leads.Type)
@@ -178,7 +178,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 				.ForMember(dst => dst.BrokerPhonePrimary, map =>
 					map.ResolveUsing(src =>
 					{
-						if (src.Broker != null && src.Broker.Contact != null && src.Broker.Contact.Phones.Length > 0)
+						if (src.Broker != null && src.Broker.Contact != null && src.Broker.Contact.Phones != null && src.Broker.Contact.Phones.Length > 0)
 						{
 							var phone = src.Broker.Contact.Phones
 								.FirstOrDefault(b => !string.IsNullOrEmpty(b.Number) && b.Type == PhoneType.Primary);
@@ -189,7 +189,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 				.ForMember(dst => dst.BrokerPhoneSecondary, map =>
 					map.ResolveUsing(src =>
 					{
-						if (src.Broker != null && src.Broker.Contact != null && src.Broker.Contact.Phones.Length > 0)
+						if (src.Broker != null && src.Broker.Contact != null && src.Broker.Contact.Phones != null && src.Broker.Contact.Phones.Length > 0)
 						{
 							var phone = src.Broker.Contact.Phones
 								.FirstOrDefault(b => !string.IsNullOrEmpty(b.Number) && b.Type == PhoneType.Secondary);
