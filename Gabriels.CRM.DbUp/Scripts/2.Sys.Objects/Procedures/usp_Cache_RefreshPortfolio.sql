@@ -110,8 +110,8 @@ BEGIN
 		,DateLastActive
 		)
 	SELECT B.*
-		,DateLastLogin = ISNULL(C.LastLogin, DateCreated)
-		,DateLastActive = ISNULL(C.LastActiveOn, DateCreated)
+		,DateLastLogin = ISNULL(C.LastLogin, B.DateCreated)
+		,DateLastActive = ISNULL(C.LastLogin, B.DateCreated)
 	FROM (
 		SELECT IdUser
 			,IdWebsite
