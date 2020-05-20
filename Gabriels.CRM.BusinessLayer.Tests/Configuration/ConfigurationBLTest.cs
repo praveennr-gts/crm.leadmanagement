@@ -179,38 +179,6 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Configuration
 		}
 
 		[Test]
-		public void Test_AllowAgentAccessBrokerContacts_ShouldReturnFalse_OnMissingConfigurationKey()
-		{
-			//Arrange
-			var configurationBL = new ConfigurationBL(It.IsAny<IConfigurationDAL>());
-
-			//Act
-			var result = configurationBL.AllowAgentAccessBrokerContacts(new Entities.Configuration.Configuration { Current = new Dictionary<string, object>() });
-
-			//Assert
-			Assert.False(result);
-		}
-
-		[Test]
-		public void Test_AllowAgentAccessBrokerContacts_ShouldReturnTrue_OnEnabledConfigurationKey()
-		{
-			//Arrange
-			var configurationBL = new ConfigurationBL(It.IsAny<IConfigurationDAL>());
-
-			//Act
-			var result = configurationBL.AllowAgentAccessBrokerContacts(new Entities.Configuration.Configuration
-			{
-				Current = new Dictionary<string, object>
-				{
-					{FeatureFlags.AllowAgentAccessBrokerContacts, true}
-				}
-			});
-
-			//Assert
-			Assert.True(result);
-		}
-
-		[Test]
 		public void Test_AllowBrokerAccessAgentContacts_ShouldReturnTrue_OnMissingConfigurationKey()
 		{
 			//Arrange
