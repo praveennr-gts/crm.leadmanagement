@@ -27,6 +27,7 @@ namespace Gabriels.CRM.LeadManagement
 		public static bool IsDebugEnabled { get; set; }
 		public static OAuthSyncConfiguration GoogleSyncConfiguration { get; set; }
 		public static OAuthSyncConfiguration Office365SyncConfiguration { get; set; }
+		public static OAuthSyncConfiguration BuySideSSOConfiguration { get; set; }
 		public static Dictionary<int, Dictionary<string, string>> CustomTemplateCollection { get; set; }
 		public static Dictionary<int, Dictionary<string, string>> CustomViewsCollection { get; set; }
 		public static Hashtable SharedCustomTemplates = new Hashtable();
