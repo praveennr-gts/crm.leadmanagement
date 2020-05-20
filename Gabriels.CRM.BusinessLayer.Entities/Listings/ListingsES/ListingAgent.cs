@@ -48,6 +48,7 @@ namespace Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES
 		public string TwitterUrl { get; set; }
 		public string LinkedInUrl { get; set; }
 		public string InstagramUrl { get; set; }
+		public string YoutubeUrl { get; set; }
 
 		public string AgentAddress { get; set; }
 		public string AgentNameFirst { get; set; }

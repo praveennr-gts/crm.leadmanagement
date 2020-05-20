@@ -46,5 +46,16 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.RecordES.Listing
 		public string TwitterUrl { get; set; }
 		public string LinkedInUrl { get; set; }
 		public string InstagramUrl { get; set; }
+		public string YoutubeUrl { get; set; }
+
+		public string AgentAddress { get; set; }
+		public string AgentNameFirst { get; set; }
+		public string AgentNameLast { get; set; }
+		public string BrokerAddress2 { get; set; }
+		public string BrokerName { get; set; }
+		public string BrokerOfficeName { get; set; }
+		public string BrokerPhone { get; set; }
+		public string BrokerEmail { get; set; }
+		public string MobileAppCode { get; set; }
 	}
 }
