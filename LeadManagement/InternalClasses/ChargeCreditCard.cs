@@ -116,7 +116,7 @@ namespace Gabriels.CRM.LeadManagement
         }
         private static bool CreateOrderAndSaveTransactionSuccessResponse(int IdDocument, createTransactionResponse Response, string OrderMetaData, decimal Amount)
         {
-            //string serializedResponse = LeadManagementHelper.ToXML<transactionResponse>(Response.transactionResponse);
+            //string serializedResponse = LeadManagementHelper.ToXml<transactionResponse>(Response.transactionResponse);
             string serializedResponse = "";
             try
             {
