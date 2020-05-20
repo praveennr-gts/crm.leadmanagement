@@ -85,7 +85,7 @@ namespace LeadManagement
 										{
 											var loginUrl = string.Format(
 												@"{0}?client_id={1}&oauth_token={2}&reference_user_id={3}&email={4}",
-												oauthSyncConfiguration.auth_uri,
+												oauthSyncConfiguration.sso_uri,
 												oauthSyncConfiguration.client_id,
 												obj.access_token,
 												currentUser.IdAgent,
