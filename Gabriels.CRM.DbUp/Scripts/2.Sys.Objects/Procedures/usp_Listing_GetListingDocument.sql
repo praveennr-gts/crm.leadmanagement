@@ -53,6 +53,8 @@ BEGIN
 		,DocumentMetaData = ISNULL(DocumentMetaData, '')
 		,IdAppuser = ISNULL(IdAppuser, 0)
 		,IdApprovalStatus
+		,'' as IdMkAutomationPackage
+		,'' as MkAutomationPackageName
 	FROM CTE a WITH (NOLOCK)
 	
 	UNION ALL
@@ -68,8 +70,12 @@ BEGIN
 		,''
 		,''
 		,0
+		,'' as IdMkAutomationPackage
+		,'' as MkAutomationPackageName
 	FROM [dbo].[EmailTemplate] a WITH (NOLOCK)
 	INNER JOIN EmailTemplate_Listings b WITH (NOLOCK) ON a.IdEmailTemplate = b.IdEmailTemplate
+	LEFT JOIN MkListingAutomation_Templates c
+	ON a.IdEmailTemplate=c.IdEmailTemplate
 	WHERE (',' + a.IdListing + ',') LIKE '%,' + @IdListing + ',%'
 		AND a.IdAppUser = @IdAppuser
 		AND IdEmailTemplateType = 25
@@ -78,6 +84,7 @@ BEGIN
 			1
 			,2
 			)
+		AND c.IdEmailTemplate IS NULL
 	
 	UNION ALL
 	
@@ -92,11 +99,45 @@ BEGIN
 		,''
 		,a1.IdAppUser AS IdAppUser
 		,0
+		,'' as IdMkAutomationPackage
+		,'' as MkAutomationPackageName
 	FROM PropertyMarketing_Packages_ListingDocuments a1 WITH (NOLOCK)
 	INNER JOIN Project_Tasks b1 WITH (NOLOCK) ON a1.IdTask = b1.IdTask
 	WHERE (',' + IdListing + ',') LIKE '%,' + @IdListing + ',%'
 		AND b1.CreatedBy = @IdAppuser
+
+	UNION ALL
+
+	SELECT DISTINCT a.IdEmailTemplate AS IdDocument
+		,a.IdListing
+		,''
+		,20 AS IdDocumentType
+		,a.Name AS DocumentName
+		,''
+		,ISNULL(a.DateModified, '') AS DateCreated
+		,ISNULL(a.DateModified, '') AS DateModified
+		,''
+		,''
+		,0
+		,d.IdMkListingAutomation as IdMkAutomationPackage
+		,'Listing Marketing Automation' as MkAutomationPackageName
+	FROM [dbo].[EmailTemplate] a WITH (NOLOCK)
+	INNER JOIN EmailTemplate_Listings b WITH (NOLOCK) ON a.IdEmailTemplate = b.IdEmailTemplate
+	INNER JOIN MkListingAutomation_Templates c
+	ON a.IdEmailTemplate=c.IdEmailTemplate
+	INNER JOIN MkListingAutomation d
+	ON c.IdMkListingAutomation=d.IdMkListingAutomation
+	WHERE (',' + a.IdListing + ',') LIKE '%,' + @IdListing + ',%'
+		AND a.IdAppuser = @IdAppUser
+		AND IdEmailTemplateType = 25
+		AND Active = 'Y'
+		AND b.IdApprovalStatus IN (
+			1
+			,2
+			)
 END
+
+GO
 
 GRANT EXEC
 	ON [dbo].usp_Listing_GetListingDocument
