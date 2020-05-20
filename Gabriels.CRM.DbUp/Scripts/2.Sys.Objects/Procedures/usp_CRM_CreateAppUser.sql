@@ -38,7 +38,7 @@ BEGIN
 		,@RecordType INT
 		,@AuthorizeLoginAs BIT = 1
 
-	SELECT @IdWebsite = IdWebsite
+	SELECT @IdWebsite = ClientIdWebSite
 		,@AccountHierarchy = AccountHierarchy
 	FROM Cache_ParentAccounts
 	WHERE IdAccountGroup = @IdAccountGroup
@@ -265,8 +265,6 @@ BEGIN
 		END
 	END
 END
-GO
-
 GRANT EXEC
 	ON [dbo].usp_CRM_CreateAppUser
 	TO [crm]
