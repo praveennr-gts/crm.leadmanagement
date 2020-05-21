@@ -9,6 +9,7 @@ BEGIN
 	SET VariableValue = '{
     "auth_uri": "https://stage.buyermls.com/oAuth2/authorize.php",
     "token_uri": "https://stage.buyermls.com/oAuth2/token.php",
+	"sso_uri": " https://stage.buyermls.com/oAuth2/SSO.php",
     "client_secret": "pR7QNLwg1rNb",
     "client_id": "CpihH2qYuO",
     "scope": "",
@@ -22,6 +23,7 @@ BEGIN
 	SET VariableValue = '{
     "auth_uri": "https://api.buyermls.com/oAuth2/authorize.php",
     "token_uri": "https://api.buyermls.com/oAuth2/token.php",
+	"sso_uri": "https://api.buyermls.com/oAuth2/SSO.php",
     "client_secret": "pR7QNLwg1rNb",
     "client_id": "CpihH2qYuO",
     "scope": "",
