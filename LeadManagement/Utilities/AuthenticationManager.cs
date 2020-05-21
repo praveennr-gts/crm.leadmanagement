@@ -39,9 +39,21 @@ namespace Gabriels.CRM.LeadManagement
 			var dynamicDataProviderFactory = Container.Resolve<IDynamicDataProviderFactory>();
 
 			AuthenticatedUser authenticatedUser;
-			if (!AuthenticatedUsers.TryGetValue(securityIdentifier, out authenticatedUser) || !authenticatedUser.IsValidForSession(currentSessionId)
-				|| authenticatedUser.AuthenticationDateTime < dynamicDataProviderFactory.SessionDataProvider.UpdateProfileDateTime)
+			var existsUser = AuthenticatedUsers.TryGetValue(securityIdentifier, out authenticatedUser);
+
+			ExceptionLogger.LogInfo(new CRMException($"GetLoginUser-" +
+													$"email: {authenticatedUser?.ApplicationUser.Email} " +
+													$"image: {authenticatedUser?.ApplicationUser.ProfileImageUrl} " +
+													$"existsUser: {existsUser} " +
+													$"isValidForSession: {authenticatedUser?.IsValidForSession(currentSessionId)} " +
+													$"authDateTime: {authenticatedUser?.AuthenticationDateTime} " +
+													$"updateDateTime: {dynamicDataProviderFactory.SessionDataProvider.UpdateProfileDateTime} " +
+													$"server: {Environment.MachineName}"));
+
+
+			if (!existsUser || !authenticatedUser.IsValidForSession(currentSessionId) || authenticatedUser.AuthenticationDateTime < dynamicDataProviderFactory.SessionDataProvider.UpdateProfileDateTime)
 			{
+				ExceptionLogger.LogInfo(new CRMException($"GetLoginUser-inside"));
 				// get user details
 				var user = AsyncPump.Run(() => Container.Resolve<IAccountBL>().GetApplicationUserInfoByIdAppUserAsync(int.Parse(securityIdentifier)));
 				if (user != null)
@@ -52,8 +64,6 @@ namespace Gabriels.CRM.LeadManagement
 					authenticatedUser = new AuthenticatedUser(user, currentSessionId);
 					// update the authenticated user collection to use the newly created authenticated user
 					AuthenticatedUsers.AddOrUpdate(securityIdentifier, authenticatedUser, (userToken, oldLoginUserValue) => authenticatedUser);
-					
-					ExceptionLogger.LogInfo(new CRMException($"User was loaded from db: {user.ProfileImageUrl}, server {Environment.MachineName}"));
 				}
 			}
 
