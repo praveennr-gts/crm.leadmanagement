@@ -128,7 +128,6 @@ BEGIN
 	INNER JOIN MkListingAutomation d
 	ON c.IdMkListingAutomation=d.IdMkListingAutomation
 	WHERE (',' + a.IdListing + ',') LIKE '%,' + @IdListing + ',%'
-		AND a.IdAppuser = @IdAppUser
 		AND IdEmailTemplateType = 25
 		AND Active = 'Y'
 		AND b.IdApprovalStatus IN (
