@@ -28,8 +28,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts.Getters
 			string leadFlag,
 			IEnumerable<int> idAppUserConsultants,
 			bool secondaryOwnerAssignment,
-			bool allowAccessAgentContacts,
-			bool allowAccessBrokerContacts,
+			bool allowBrokerAccessAgentContacts,
 			IEnumerable<string> teamMemberIdAgents,
 			bool? syncWithResource);
 	}

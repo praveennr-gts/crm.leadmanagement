@@ -6,7 +6,6 @@ using Nest;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 
 namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 {
@@ -83,40 +82,20 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 			return new QueryContainerDescriptor<ContactESInfo>().Terms(term => term.Field(field => field.IdAgent).Terms(idAgents));
 		}
 
-		public QueryContainer GetAgentFilter(string idAgent, bool allowAccessAgentContacts, bool allowAccessBrokerContacts, IEnumerable<string> sharedTags)
+		public QueryContainer GetAgentFilter(string idAgent, bool allowBrokerAccessAgentContacts, IEnumerable<string> sharedTags)
 		{
-			var agentFilter = !string.IsNullOrEmpty(idAgent)
-									? new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.IdAgent).Value(idAgent))
-									: !new QueryContainerDescriptor<ContactESInfo>().Exists(exists => exists.Field(field => field.IdAgent));
+			var agentFilter = idAgent == string.Empty
+									? !new QueryContainerDescriptor<ContactESInfo>().Exists(exists => exists.Field(field => field.IdAgent))
+									: new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.IdAgent).Value(idAgent));
 
-			if (!allowAccessBrokerContacts && string.IsNullOrEmpty(idAgent) && allowAccessAgentContacts)
+			if (!allowBrokerAccessAgentContacts)
 			{
-				return null;
+				var sharedFilter = new QueryContainerDescriptor<ContactESInfo>().Terms(term => term.Field(field => field.Tags).Terms(sharedTags));
+				
+				return agentFilter && (sharedFilter || new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.Lead.Flag).Value(_companyLeadFlagProvider.Value)));
 			}
-
-			if (!allowAccessBrokerContacts)
-			{
-				var sharedFilter = new QueryContainerDescriptor<ContactESInfo>().Terms(term => term.Field(field => field.Tags)
-																								   .Terms(sharedTags));
-				if (string.IsNullOrEmpty(idAgent))
-				{
-					if (!allowAccessAgentContacts)
-					{
-						return sharedFilter || new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.Lead.Flag)
-																												.Value(_companyLeadFlagProvider.Value));
-					}
-					else
-					{
-						return null;
-					}
-				}
-				else
-				{
-					return agentFilter;
-				}
-			}
-
-			return null;
+			
+			return agentFilter;
 		}
 
 		public QueryContainer GetSecondaryOwnerFilter(string accountHierarchy)
