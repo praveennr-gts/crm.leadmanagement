@@ -893,8 +893,7 @@ BEGIN
 							)
 						OR @ConvertToLead = 1
 					BEGIN
-						SET @LeadFlag = CASE WHEN Isnull(@IdAgent, '') = '' THEN @LeadFlag ELSE NULL END
-
+						
 						INSERT INTO dbo.lead (
 							idwebsite
 							,idcontact
