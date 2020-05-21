@@ -30,10 +30,12 @@ BEGIN
 		PermissionName
 		,[Key]
 		,Category
+		,IsRoleSpecific
 		)
 	SELECT 'Buyside SSO'
 		,'buyside-sso'
 		,'SSO'
+		,1
 END
 
 GO
