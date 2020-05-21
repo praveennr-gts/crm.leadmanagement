@@ -12,15 +12,84 @@ CREATE PROCEDURE [dbo].[usp_CRM_CanLoginAs] @CurrentIdAppUser INT
 	,@IdAppUser INT
 AS
 BEGIN
+	DECLARE @IdAccountGroup INT
+		,@IdAccount INT
+		,@UserIdRole INT
+		,@LoginAsIdRole INT
+		,@AuthorizeLoginAs BIT = 0
 
-	IF EXISTS(SELECT TOP 1 1 FROM AppUser WITH(NOLOCK) WHERE IdAppUser = @IdAppUser AND AuthorizeLoginAs = 0)
+	SELECT @IdAccountGroup = IdAccountGroup
+		,@IdAccount = IdAccount
+	FROM dbo.AppUser WITH (NOLOCK)
+	WHERE IdAppUser = @CurrentIdAppUser
+
+	SELECT @AuthorizeLoginAs = CASE 
+			WHEN dbo.udf_CRM_GetConfigurationInfoKeyValue(CF.[Configuration], 'enableAgentAuthorizedLogInAs') = 'true'
+				THEN 1
+			END
+	FROM dbo.Configuration_Feature CF WITH (NOLOCK)
+	LEFT JOIN dbo.Cache_ParentAccounts CP ON CP.IdAccountGroup = @IdAccountGroup
+		AND CP.IdAccount = @IdAccount
+	LEFT JOIN dbo.Configuration_WebsitePrimaryAccount CW WITH (NOLOCK) ON CW.IdWebsite = CP.IdWebsite
+	WHERE CF.IdAccountGroup = @IdAccountGroup
+		AND (
+			CF.IdAccount = CW.IdAccountPrimary
+			OR CF.IdAccount = 0
+			)
+
+	IF (@AuthorizeLoginAs = 1)
 	BEGIN
+		SELECT @LoginAsIdRole = ACR.IdRole
+		FROM AppUser_Contexts AC WITH (NOLOCK)
+		INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
+		WHERE AC.IdAppUser = @IdAppUser
 
-	SELECT 0 AS Result 
-	RETURN
+		SELECT @UserIdRole = ACR.IdRole
+		FROM AppUser_Contexts AC WITH (NOLOCK)
+		INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
+		WHERE AC.IdAppUser = @CurrentIdAppUser
 
+		IF EXISTS (
+				SELECT TOP 1 1
+				FROM dbo.Configuration_LoginAs
+				WHERE UserIdRole = @UserIdRole
+					AND LoginAsIdRole = @LoginAsIdRole
+					AND DisableAuthorizeLoginAs = 1
+				)
+		BEGIN
+			SELECT 0
+
+			RETURN
+		END
+
+		IF EXISTS (
+				SELECT TOP 1 1
+				FROM dbo.Configuration_LoginAs
+				WHERE UserIdRole = @UserIdRole
+					AND LoginAsIdRole = @LoginAsIdRole
+					AND CheckAuthorizeLoginAs = 1
+				)
+		BEGIN
+			IF EXISTS (
+					SELECT TOP 1 1
+					FROM AppUser WITH (NOLOCK)
+					WHERE IdAppUser = @IdAppUser
+						AND AuthorizeLoginAs = 0
+					)
+			BEGIN
+				SELECT 0 AS Result
+
+				RETURN
+			END
+			ELSE
+			BEGIN
+				SELECT 1 AS Result
+
+				RETURN
+			END
+		END
 	END
-	
+
 	DECLARE @CurrentUserIdRecord INT
 		,@NewUserIdRecord INT
 
@@ -32,7 +101,8 @@ BEGIN
 	INNER JOIN Roles r WITH (NOLOCK) ON cr.IdRole = r.IdRole
 	INNER JOIN RolePermissions rp WITH (NOLOCK) ON r.IdRole = rp.IdRole
 	INNER JOIN Permissions p WITH (NOLOCK) ON rp.IdPermission = p.IdPermission
-	WHERE c.IdAppUser = @IdAppUser AND p.IsRoleSpecific = 0
+	WHERE c.IdAppUser = @IdAppUser
+		AND p.IsRoleSpecific = 0
 
 	SELECT p.idpermission
 		,p.PermissionName
@@ -42,7 +112,8 @@ BEGIN
 	INNER JOIN Roles r WITH (NOLOCK) ON cr.IdRole = r.IdRole
 	INNER JOIN RolePermissions rp WITH (NOLOCK) ON r.IdRole = rp.IdRole
 	INNER JOIN Permissions p WITH (NOLOCK) ON rp.IdPermission = p.IdPermission
-	WHERE c.IdAppUser = @CurrentIdAppUser AND p.IsRoleSpecific = 0
+	WHERE c.IdAppUser = @CurrentIdAppUser
+		AND p.IsRoleSpecific = 0
 
 	SELECT @CurrentUserIdRecord = RecordType
 	FROM Appuser WITH (NOLOCK)
@@ -70,7 +141,6 @@ BEGIN
 	ELSE
 		SELECT 0 AS Result
 END
-
 GO
 
 GRANT EXEC
