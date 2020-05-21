@@ -621,7 +621,8 @@ BEGIN
 	UNION
 	SELECT '','','',''------ To Satisfy Code side. Code side except a row to be returned
 
-	SELECT * FROM @ExternalSync ORDER BY [ReSource]
+	-- DO NOT MODIFY THE FOLLOWING LINE!! -- Mihai
+	SELECT * FROM @ExternalSync ORDER BY [ReSource] DESC
 	END
 	
 	
