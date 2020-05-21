@@ -28,7 +28,8 @@ BEGIN
 
 	SET @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
 
-	SELECT @AccountHierarchy = AccountHierarchy
+	SELECT @AccountHierarchy = AccountHierarchy,
+	@IdWebsite = ClientIdWebSite
 	FROM Cache_ParentAccounts
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
@@ -60,6 +61,10 @@ BEGIN
 		LEFT JOIN dbo.ServiceProviderReview b ON a.IdServiceProvider = b.IdServiceProvider
 		GROUP BY a.IdServiceProvider
 		) c ON a.IdServiceProvider = c.IdServiceProvider
+	LEFT JOIN Cache_ParentAccounts CP ON a.IdAccountGroup = CP.IdAccountGroup
+			AND a.IdAccount = CP.IdAccount
+	LEFT JOIN Configuration_CorpRegionWebsiteMapping CCRM ON CCRM.RegionIdWebsite = CP.ClientIdWebsite
+		AND CCRM.CorpIdWebsite = @IdWebsite
 	WHERE (
 			a.IdAccount = CASE 
 				WHEN @IdAccount IN (
@@ -71,13 +76,19 @@ BEGIN
 				ELSE @IdAccount
 				END
 			OR a.IdAccount = 0
-			OR AccountHierarchy LIKE @AccountHierarchy+'%'
+			OR a.AccountHierarchy LIKE @AccountHierarchy+'%'
+			OR @AccountHierarchy LIKE a.AccountHierarchy + '%'
 			)
 		AND a.IdAccountGroup = @IdAccountGroup
 		AND a.IdServiceProviderCategory = ISNULL(@IdServiceProviderCategory, a.IdServiceProviderCategory)
 		AND a.Active = 'Y'
+		AND (
+				CP.ClientIdWebsite = @IdWebsite
+				OR CCRM.RegionIdWebsite IS NOT NULL
+				)
 	ORDER BY a.NAME ASC
 END
+
 GO
 
 GRANT EXEC
