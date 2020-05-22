@@ -33,12 +33,20 @@ BEGIN
 			ELSE ISNULL(c.Title, '')
 			END
 		,Channel = ISNULL(c.Channel, '')
-		,PropertyLink = -- CASE WHEN d.IdAccountGroup = 10 AND d.IdAccount = 948 THEN ISNULL(b.ReferrerUrl,'')
-		--   ELSE ISNULL(c.PropertyLink, '') END,
-		COALESCE(b.ReferrerUrl, c.PropertyLink, '')
+		,PropertyLink = CASE 
+				WHEN ISNULL(b.ReferrerUrl, '') <> ''
+				THEN b.ReferrerUrl
+				WHEN ISNULL(b.ReferrerUrl, '') = ''
+				THEN c.PropertyLink
+				ELSE COALESCE(b.ReferrerUrl, c.PropertyLink, '') END
 		,-- Change all notification to display origination url
 		RecordType = b.RecordType
-		,ReferrerUrl = b.ReferrerUrl
+		,ReferrerUrl = CASE 
+				WHEN ISNULL(b.ReferrerUrl, '') <> ''
+				THEN b.ReferrerUrl
+				WHEN ISNULL(b.ReferrerUrl, '') = ''
+				THEN c.PropertyLink
+				ELSE COALESCE(b.ReferrerUrl, c.PropertyLink, '') END
 		,[Message] = REPLACE(b.[Message], '\n', '<br/>') + ISNULL('<br/>Request Appointment: ' + REPLACE(REPLACE(NULLIF(b.RequestDateTime, ''), '^', ', '), '|', ' - '), '')
 		,DateCreated = CONVERT(VARCHAR, b.DateCreated, 20)
 		,IdLogMPSEmail = ISNULL(b.IdLogMPSEmail, 0)
@@ -48,7 +56,9 @@ BEGIN
 			WHEN c.IdRecord LIKE '%-%'
 				AND ISNUMERIC(LEFT(c.IdRecord, CHARINDEX('-', c.IdRecord) - 1)) = 1
 				THEN dbo.udf_CRM_GetListingUrl_IdListing(c.IdRecord, 'url')
-			ELSE b.ReferrerUrl
+			WHEN ISNULL(b.ReferrerUrl, '') = ''
+				THEN c.PropertyLink
+			ELSE COALESCE(b.ReferrerUrl, c.PropertyLink, '')
 			END
 	FROM dbo.[Lead] a
 	INNER JOIN dbo.LeadRecordAssociation b ON a.IdLead = b.IdLead
@@ -65,9 +75,6 @@ BEGIN
 		AND g.IdleadrecordAssociation IS NULL
 	ORDER BY b.DateCreated DESC
 END
-
-GO
-
 GRANT EXEC
 	ON [dbo].usp_CRM_GetContactListings
 	TO [crm]
