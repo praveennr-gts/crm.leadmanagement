@@ -137,6 +137,18 @@ BEGIN
 			,@NewIdCompany INT
 			,@AccountHierarchy VARCHAR(255)
 			,@SecondaryOwnerExists BIT = 0
+			,@FeatureConfiguration VARCHAR(MAX)
+
+		SELECT @FeatureConfiguration = ISNULL(Configuration, '')
+		FROM dbo.Configuration_Feature WITH (NOLOCK)
+		WHERE IdAccountGroup = @IdAccountGroup
+			AND (
+				IdAccount = @IdAccount
+				OR IdAccount = 0
+				)
+
+		IF [dbo].[udf_CRM_GetConfigurationInfoKeyValue](@FeatureConfiguration, 'enableLeadFunctionality') = 'False'
+			SET @ConvertToLead = 1
 
 		IF @IdContactStatus IS NULL
 		BEGIN
@@ -150,14 +162,6 @@ BEGIN
 			SELECT @IdLeadType = IdLeadType
 			FROM LeadType
 			WHERE [Key] = 'web'
-		END
-
-		IF (
-				dbo.udf_IsUserAuthorized(@IdAppUser, 'has-clearing-center-consultant-behavior') = 1
-				OR dbo.udf_IsUserAuthorized(@IdAppUser, 'has-city-realty-consultant-behavior') = 1
-				)
-		BEGIN
-			SET @IdAgent = ''
 		END
 
 		CREATE TABLE #tag (
@@ -291,6 +295,13 @@ BEGIN
 					AND email = @EmailCheck
 				)
 			SET @UnSubscribed = 1
+
+		IF ISNULL(@IdContact, '') <> ''
+			AND @AllowOverwrite != 1
+			AND @UnSubscribed != 1
+		BEGIN
+			SET @IsDuplicate = 1
+		END
 
 		--------------------------------------------------- 
 		-- Contact Exists 
@@ -891,13 +902,8 @@ BEGIN
 									)
 								AND ISNULL(LeadType, '') <> ''
 							)
+						OR @ConvertToLead = 1
 					BEGIN
-						SET @LeadFlag = CASE 
-								WHEN Isnull(@IdAgent, '') = ''
-									THEN @LeadFlag
-								ELSE NULL
-								END
-
 						INSERT INTO dbo.lead (
 							idwebsite
 							,idcontact
@@ -1199,11 +1205,8 @@ BEGIN
 					SET @Message = 'No Matching Contact for update : ' + ISNULL(@FirstName, '') + ' ' + ISNULL(@LastName, '') + ' / ' + @EmailCheck
 				ELSE IF @UnSubscribed = 1
 					SET @Message = 'The Contact email is already unsubscribed : ' + @EmailCheck
-				ELSE
-				BEGIN
+				ELSE IF @IsDuplicate = 1
 					SET @Message = 'Duplicated Contact : ' + ISNULL(@FirstName, '') + ' ' + ISNULL(@LastName, '') + ' / ' + @EmailCheck
-					SET @IsDuplicate = 1
-				END
 			END
 		END
 

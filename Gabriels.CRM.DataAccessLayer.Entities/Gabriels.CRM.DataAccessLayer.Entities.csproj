@@ -106,6 +106,7 @@
     <Compile Include="ComingSoonPropertyWebsite\ComingSoonPropertyWebsiteInfo.cs" />
     <Compile Include="ComingSoonPropertyWebsite\ListingInfo.cs" />
     <Compile Include="Common\StringValueInfo.cs" />
+    <Compile Include="Common\TypeIdValueInfo.cs" />
     <Compile Include="Common\TypeValueInfo.cs" />
     <Compile Include="Common\IntValueInfo.cs" />
     <Compile Include="Configuration\DashboardWidgetsConfigurationInfo.cs" />
@@ -146,6 +147,7 @@
     <Compile Include="Contacts\ContactFollowUpInfo.cs" />
     <Compile Include="Contacts\ContactConsultantInfo.cs" />
     <Compile Include="Contacts\ContactInquiryDataInfo.cs" />
+    <Compile Include="Contacts\ContactRankInfo.cs" />
     <Compile Include="Contacts\ContactTagResultInfo.cs" />
     <Compile Include="Contacts\ETeamMemberInfo.cs" />
     <Compile Include="Contacts\ExternalSyncInfo.cs" />
@@ -177,6 +179,7 @@
     <Compile Include="Listings\ListingImpressionsInfo.cs" />
     <Compile Include="Listings\ListingLeadInfo.cs" />
     <Compile Include="Listings\PocketListingInfo.cs" />
+    <Compile Include="MarketingAutomationSettings\MarketingAutomationSettingInfo.cs" />
     <Compile Include="MassEmail\MassEmailClickThroughUrlStatsInfo.cs" />
     <Compile Include="MassEmail\MassEmailContactStatsInfo.cs" />
     <Compile Include="MassEmail\MassEmailStatsInfo.cs" />

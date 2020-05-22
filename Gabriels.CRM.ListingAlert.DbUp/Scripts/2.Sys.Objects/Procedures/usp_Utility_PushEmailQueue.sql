@@ -1,4 +1,4 @@
-﻿SET ANSI_NULLS ON
+SET ANSI_NULLS ON
 GO
 
 SET QUOTED_IDENTIFIER ON
@@ -41,6 +41,8 @@ BEGIN
 		,@ValidationGuid VARCHAR(500) = NULL
 		,@Min INT
 		,@Max INT
+
+	DECLARE @CampaignEmail TABLE (IdCampaignEmail INT)
 
 	SELECT @Min = Min(IdContact)
 		,@Max = Max(IdContact)
@@ -118,10 +120,10 @@ BEGIN
 		FROM Process_ListingAlert
 		WHERE IdCampaign = @IdCampaign
 			AND IdWebsite = 567
-
+	
 		SET @CurrDate = (select DATENAME(month, GETDATE())+' '+CAST(DAY(GETDATE()) as VARCHAR)+','+' '+CAST(YEAR(GETDATE()) as VARCHAR))
 
-		IF @IdWebsite in (170,600,607)
+		IF @IdWebsite in (170,600,607,605)
 		BEGIN
 			SET @Subject = REPLACE(@Subject,'[CurrentDate]',@CurrDate)
 		END
@@ -245,7 +247,8 @@ iels.net/viewInBrowser?accesstoken=' + @PublicAccessToken + '">View it in your W
 			BEGIN
 				DECLARE @sql NVARCHAR(max)
 
-				CREATE TABLE #CampaignEmail (IdCampaignEmail INT)
+				DELETE FROM @CampaignEmail
+				
 
 				SET @sql = N'INSERT INTO CRM.dbo.CampaignEmail  
      (  
@@ -263,11 +266,11 @@ iels.net/viewInBrowser?accesstoken=' + @PublicAccessToken + '">View it in your W
      );  
        SELECT SCOPE_IDENTITY()';
 
-				INSERT INTO #CampaignEmail
+				INSERT INTO @CampaignEmail
 				EXEC [172.20.21.21].master..sp_executesql @sql
 
 				SELECT @IdCampaignEmail = IdCampaignEmail
-				FROM #CampaignEmail
+				FROM @CampaignEmail
 
 				--Update Log Activity with IdCampaignEmail  
 				UPDATE [172.20.21.21].CRM.dbo.LeadActivity
@@ -498,7 +501,7 @@ egistered) service marks used with permission. Each Office Is Independently Owne
 				,@ReplyToAddress
 				,@ToAddress
 				,@CCAddress
-				,'praveennrjobs@gmail.com,sramkumar1989@gmail.com'
+				,''
 				,@Subject
 				,@TrackBody
 				,@Headers
@@ -519,6 +522,7 @@ egistered) service marks used with permission. Each Office Is Independently Owne
 		WHERE IdContact > @Min
 	END
 END
+
 GRANT EXEC
 	ON [dbo].usp_Utility_PushEmailQueue
 	TO [crm]

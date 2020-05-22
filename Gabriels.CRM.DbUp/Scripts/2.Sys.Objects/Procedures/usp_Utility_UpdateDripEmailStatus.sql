@@ -46,6 +46,7 @@ BEGIN
 		AND (
 			@OnlyForStatus IS NULL
 			OR ProcessStatus = @OnlyForStatus
+			OR (ProcessStatus = 10 AND @OnlyForStatus=0)
 			)
 
 	-- get number of rows updated (if any)

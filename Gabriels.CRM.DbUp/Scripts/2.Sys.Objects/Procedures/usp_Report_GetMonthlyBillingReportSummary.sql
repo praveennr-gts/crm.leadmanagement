@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_Report_GetMonthlyBillingReportSummary') IS NOT NULL
 	DROP PROCEDURE usp_Report_GetMonthlyBillingReportSummary
 GO
 
-CREATE PROCEDURE [dbo].[usp_Report_GetMonthlyBillingReportSummary] ---434,435,0,'12/1/2017','12/31/2017'
+CREATE PROCEDURE [dbo].[usp_Report_GetMonthlyBillingReportSummary] --434,435,0,'01/1/2020','12/31/2020'
 	@IdAccountGroup INT
 	,@IdAccount INT
 	,@IdUser INT
@@ -108,7 +108,7 @@ BEGIN
 	UPDATE #TEMP
 	SET [Client Name] = b.Websitename
 	FROM #TEMP a
-	INNER JOIN [CRM].[dbo].Cache_ParentAccounts b ON a.IdWebsite = b.IdWebsite
+	INNER JOIN [CRM].[dbo].vw_Admin_Website b ON a.IdWebsite = b.IdWebsite
 
 	--WHERE a.IdWebsite not  like 'NUL%'
 	------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -126,10 +126,29 @@ BEGIN
 		)
 	SELECT IdWebsite
 		,COUNT(*)
-	FROM [CRM].[dbo].Listing_PropertyWebsite_AdditionalDomain
-	WHERE DateCreated BETWEEN @StartDate
-			AND @EndDate
-	GROUP BY IdWebsite
+	FROM (
+		SELECT IdWebsite
+			,1 CNT
+		FROM [CRM].[dbo].Listing_PropertyWebsite_AdditionalDomain
+		WHERE DateCreated BETWEEN @StartDate
+				AND @EndDate
+		
+		UNION ALL
+		
+		SELECT LEFT(IdListing, 3)
+			,1
+		FROM [CRM].[dbo].Listing_PropertyWebsite
+		WHERE (
+				DateCreated < @StartDate
+				OR DateCreated > @EndDate
+				)
+			AND DateAddedInitialDedicatedDomain BETWEEN @StartDate
+				AND @EndDate
+			AND ISNULL(InitialDedicatedDomain, '') <> ''
+			AND Processstatus = 1
+			AND IncludeBilling = 1
+		) A
+	GROUP BY IdWebSite
 
 	------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 	---GET THE RENEWED DETAILS

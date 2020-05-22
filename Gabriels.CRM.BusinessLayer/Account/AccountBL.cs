@@ -163,28 +163,32 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			return await _accountDAL.CanLoginAsAsync(user.IdAppUser, idAppUser);
 		}
 
-		public async Task<bool> UpdateApplicationUserAsync(string email, string password = null, string facebookUrl = null,
-			string twitterUrl = null, string idNotificationPreference = null, string linkedInUrl = null,
-			string realtorProfileUrl = null, string authenticationToken = null,
-			bool? googleSyncEnabled = null, string googleSyncAccessToken = null, string googleSyncExpirationDate = null, string googleSyncRefreshToken = null,
-			bool? exchangeSyncEnabled = null, string exchangeSyncAccessToken = null, string exchangeSyncExpirationDate = null, string exchangeSyncRefreshToken = null,
-			bool? exchangeServerSyncEnabled = null, string exchangeServerEmail = null, string exchangeServerLogin = null, string exchangeServerPassword = null, string exchangeServer = null,
-			string leadRoutingEnabled = null, string instagramUrl = null, string contactEmail = null, string contactMobile = null,
-			string contactWebsite = null, string profileImageUrl = null,
-			decimal? salesGoal = null, decimal? rentalsGoal = null, double? salesCommissionGoal = null, double? rentalsCommissionGoal = null,
-			bool followUpSMS = false, bool followUpEmail = false, bool followUpCalendar = false, bool includeMyListingInDailyQuickLook = false, bool confluenceHelpEnabled = true)
+		public async Task<bool> UpdateApplicationUserAsync(string email, string password = null,
+			string facebookUrl = null, string twitterUrl = null, string idNotificationPreference = null,
+			string linkedInUrl = null, string realtorProfileUrl = null, string authenticationToken = null,
+			bool? googleSyncEnabled = null, string googleSyncAccessToken = null, string googleSyncExpirationDate = null,
+			string googleSyncRefreshToken = null, bool? exchangeSyncEnabled = null,
+			string exchangeSyncAccessToken = null, string exchangeSyncExpirationDate = null,
+			string exchangeSyncRefreshToken = null, bool? exchangeServerSyncEnabled = null,
+			string exchangeServerEmail = null, string exchangeServerLogin = null, string exchangeServerPassword = null,
+			string exchangeServer = null, string leadRoutingEnabled = null, string instagramUrl = null,
+			string contactEmail = null, string contactMobile = null, string contactWebsite = null,
+			string profileImageUrl = null, decimal? salesGoal = null, decimal? rentalsGoal = null,
+			double? salesCommissionGoal = null, double? rentalsCommissionGoal = null, bool followUpSMS = false,
+			bool followUpEmail = false, bool followUpCalendar = false, bool includeMyListingInDailyQuickLook = false,
+			bool confluenceHelpEnabled = true, bool authorizeLogInAs = false)
 		{
-			return await
-				_accountDAL.UpdateApplicationUserAsync(email, string.IsNullOrEmpty(password) ? null : _md5Hasher.GetHash(password),
-					facebookUrl,
-					twitterUrl, idNotificationPreference, linkedInUrl, realtorProfileUrl, authenticationToken,
-					googleSyncEnabled, googleSyncAccessToken, googleSyncExpirationDate, googleSyncRefreshToken,
-					exchangeSyncEnabled, exchangeSyncAccessToken, exchangeSyncExpirationDate, exchangeSyncRefreshToken,
-					exchangeServerSyncEnabled, exchangeServerEmail, exchangeServerLogin, string.IsNullOrEmpty(exchangeServerPassword) ? null : _encryptor.EncryptString(exchangeServerPassword), exchangeServer,
-					leadRoutingEnabled, instagramUrl, contactEmail, contactMobile,
-					contactWebsite, profileImageUrl,
-					salesGoal, rentalsGoal, salesCommissionGoal, rentalsCommissionGoal,
-					followUpSMS, followUpEmail, followUpCalendar, includeMyListingInDailyQuickLook, confluenceHelpEnabled) > 0;
+			return await _accountDAL.UpdateApplicationUserAsync(email,
+						string.IsNullOrEmpty(password) ? null : _md5Hasher.GetHash(password), facebookUrl, twitterUrl,
+						idNotificationPreference, linkedInUrl, realtorProfileUrl, authenticationToken,
+						googleSyncEnabled, googleSyncAccessToken, googleSyncExpirationDate, googleSyncRefreshToken,
+						exchangeSyncEnabled, exchangeSyncAccessToken, exchangeSyncExpirationDate,
+						exchangeSyncRefreshToken, exchangeServerSyncEnabled, exchangeServerEmail, exchangeServerLogin,
+						string.IsNullOrEmpty(exchangeServerPassword) ? null : _encryptor.EncryptString(exchangeServerPassword),
+						exchangeServer, leadRoutingEnabled, instagramUrl, contactEmail, contactMobile, contactWebsite,
+						profileImageUrl, salesGoal, rentalsGoal, salesCommissionGoal, rentalsCommissionGoal,
+						followUpSMS, followUpEmail, followUpCalendar, includeMyListingInDailyQuickLook,
+						confluenceHelpEnabled, authorizeLogInAs) > 0;
 		}
 
 		public async Task<SalesPipeline> GetSalesPipelineInfoAsync(DateTime startDate, DateTime endDate)

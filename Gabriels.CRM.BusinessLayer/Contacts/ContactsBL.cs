@@ -32,7 +32,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Gabriels.CRM.BusinessLayer.Account;
+using Gabriels.CRM.BusinessLayer.Entities.Listings;
 
 namespace Gabriels.CRM.BusinessLayer.Contacts
 {
@@ -116,8 +116,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			IListingSearchFilters listingSearchFilters, IListingsDAL listingsDAL, IDXServiceProxyBL dxServiceProxyBL,
 			IElasticSearchConfigurationProvider elasticSearchConfigurationProvider,
 			IContactESInfoByContactInfoGetter contactESInfoByContactInfoGetter, IContactValidatorBL contactValidatorBL,
-			IAuthorizationManager authorizationManager, IContactSyncApi contactSyncApi, IAccountBL accountBL 
-			)
+			IAuthorizationManager authorizationManager, IContactSyncApi contactSyncApi, IAccountBL accountBL,
+			IContactPhoneProcessor contactPhoneProcessor)
 			: this(contactsDAL, timeZoneBL, applicationUserProvider, configurationBL, listingSearchFilters, listingsDAL,
 				dxServiceProxyBL)
 		{
@@ -127,6 +127,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			_authorizationManager = authorizationManager;
 			_contactSyncApi = contactSyncApi;
 			_accountBL = accountBL;
+			_contactPhoneProcessor = contactPhoneProcessor;
 		}
 
 		public ContactsBL(IContactsDAL contactsDAL, ITimeZoneBL timeZoneBL,
@@ -943,7 +944,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			await _contactsDAL.UpdatePartialAsync(idContact, contactESInfo);
 		}
 
-		public async Task<Tuple<IEnumerable<ListingES>, int>> GetMatchedListingsAsync(decimal? minPrice, decimal? maxPrice, int? bedrooms, int? bathrooms, IEnumerable<ContactLocation> locations, IEnumerable<PropertyType> propertyTypes, IEnumerable<Channel> channels, int recordsFrom, int recordsTo)
+		public async Task<Tuple<IEnumerable<Listing>, int>> GetMatchedListingsAsync(decimal? minPrice, decimal? maxPrice, int? bedrooms, int? bathrooms, IEnumerable<ContactLocation> locations, IEnumerable<PropertyType> propertyTypes, IEnumerable<Channel> channels, int recordsFrom, int recordsTo)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
@@ -988,7 +989,17 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			var listingESInfoList = await _listingsDAL.GetFilteredListingsAsync(new [] { user.WebsiteAccountHierarchy }, user.Website.ClientIdWebsite, user.ListingsQueryAccountFilterType, filt, fields, ElasticSearchType.Listings, recordsFrom, recordsTo - recordsFrom, "IdAgents", false);
 
-			return new Tuple<IEnumerable<ListingES>, int>(Mapper.Map<IEnumerable<ListingES>>(listingESInfoList.Item1), listingESInfoList.Item2);
+			var listingESList = Mapper.Map<IEnumerable<ListingES>>(listingESInfoList.Item1);
+
+			var listings = listingESList.Select(listingES => new Listing
+			{
+				IdListing = listingES.IdListing,
+				Channel = listingES.Channel,
+				IdAgents = listingES.IdAgents.Split('^').ToList(),
+				DisplayTitle = SetTitleFromListing(listingES)
+			});
+
+			return new Tuple<IEnumerable<Listing>, int>(listings, listingESInfoList.Item2);
 		}
 
 		public async Task<IEnumerable<ContactTag>> GetContactTagsForDripAsync(IEnumerable<StringValue> idAgents = null, bool onBehalfOfMultipleAgents = false)
@@ -997,6 +1008,15 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			var result =
 				await _contactsDAL.GetContactTagsForDripAsync(user.IdAppUser, Mapper.Map<IEnumerable<StringValueInfo>>(idAgents), onBehalfOfMultipleAgents);
+
+			return Mapper.Map<IEnumerable<ContactTag>>(result);
+		}
+
+		public async Task<IEnumerable<ContactTag>> GetCompanySendOnlyContactTagsAsync()
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var result = await _contactsDAL.GetCompanySendOnlyContactTagsAsync(user.IdAppUser);
 
 			return Mapper.Map<IEnumerable<ContactTag>>(result);
 		}
@@ -1066,15 +1086,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			var result = await _contactsDAL.GetETeamMembersAsync(user.IdAppUser);
 
 			return Mapper.Map<IEnumerable<ETeamMember>>(result);
-		}
-
-		public async Task<IEnumerable<Contact>> GetMatchingResidentialBuyersResultsByIdListingAsync(string idListing)
-		{
-			var user = _applicationUserProvider.GetApplicationUser();
-
-			var result = await _contactsDAL.GetMatchingResidentialBuyersResultsByIdListingAsync(idListing, user.CurrentContext.IdAppUserContext);
-
-			return Mapper.Map<IEnumerable<Contact>>(result);
 		}
 
 		public async Task<IEnumerable<ContactConsultant>> GetConsultantsAsync()

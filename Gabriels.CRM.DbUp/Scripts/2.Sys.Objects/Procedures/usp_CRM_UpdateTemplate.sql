@@ -16,7 +16,6 @@ CREATE PROCEDURE [dbo].[usp_CRM_UpdateTemplate] @IdAppUserContext INT
 	,@ForPrint BIT = 0
 	,@ForEmail BIT = 0
 	,@IdTemplateTags IntTVP READONLY
-	,@ShouldGeneratePreviewImage BIT
 AS
 BEGIN
 	DECLARE @IdAppUser INT
@@ -38,7 +37,7 @@ BEGIN
 		,UpdatedBy = @IdAppUser
 		,ForPrint = ISNULL(@ForPrint, ForPrint)
 		,ForEmail = ISNULL(@ForEmail, ForEmail)
-		,ShouldGeneratePreviewImage = ISNULL(@ShouldGeneratePreviewImage, ShouldGeneratePreviewImage)
+		,ShouldGeneratePreviewImage = 1
 	WHERE IdTemplate = @IdTemplate
 
 	DELETE

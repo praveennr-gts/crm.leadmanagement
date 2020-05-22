@@ -351,8 +351,8 @@ namespace LeadManagement.ajax
 									throw new AuthorizationException();
 								}
 
-								var addressDisplay = ActionParameters.GetString("addressDisplay");
-								if (string.IsNullOrEmpty(addressDisplay) &&
+								var searchByAddressTerm = ActionParameters.GetString("searchByAddressTerm");
+								if (string.IsNullOrEmpty(searchByAddressTerm) &&
 									!FeatureConfiguration.IsFeatureEnabled("enableExpiredListingsOnLoad"))
 								{
 									result.Status = true;
@@ -365,13 +365,9 @@ namespace LeadManagement.ajax
 								}
 								else
 								{
-									var filters = new Dictionary<string, object>
-									{
-										{ "channel", MetaTypeValue.Expired },
-										{ "address", addressDisplay },
-										{ "loadeddaysago", ActionParameters.GetInt("loadedDaysAgo") },
-										{ "agent", currentUser.IdAgent }
-									};
+									var filters = ActionParameters.GetParameters();
+									filters.Add("channel", MetaTypeValue.Expired);
+									filters.Add("agent", currentUser.IdAgent);
 
 									if (ActionParameters.Exists("showExclusive") && ActionParameters.GetBool("showExclusive"))
 									{
@@ -427,9 +423,9 @@ namespace LeadManagement.ajax
 
 								break;
 
-									}
+							}
 
-								case 4:
+							case 4:
 							{
 								if (!AuthorizationManager.UserHasPermissions(new[]
 									{PermissionKey.ViewOfflineListing}))
@@ -702,8 +698,8 @@ namespace LeadManagement.ajax
 							};
 						}
 
-						var addressDisplay = ActionParameters.GetString("addressDisplay");
-						if (string.IsNullOrEmpty(addressDisplay) &&
+						var searchByAddressTerm = ActionParameters.GetString("searchByAddressTerm");
+						if (string.IsNullOrEmpty(searchByAddressTerm) &&
 							!FeatureConfiguration.IsFeatureEnabled("enableContractSignedListingsOnLoad"))
 						{
 							return new ProcessActionResult
@@ -717,14 +713,9 @@ namespace LeadManagement.ajax
 							};
 						}
 
-						var count = ActionParameters.GetInt("count");
-						var filters = new Dictionary<string, object>
-						{
-							{ "address", addressDisplay },
-							{ "marketstatus", "Under Contract;Contract Pending" },
-							{ "agent", currentUser.IdAgent },
-							{ "maxrecords", count > 0 ? count : 500 }
-						};
+						var filters = ActionParameters.GetParameters();
+						filters.Add("marketstatus", "Under Contract;Contract Pending");
+						filters.Add("agent", currentUser.IdAgent);
 
 						var listings = await ListingsBL.GetFilteredListingsAsync(filters, Gabriels.CRM.BusinessLayer.Entities.Enums.ListingFilterType.AgentListings);
 
@@ -771,8 +762,8 @@ namespace LeadManagement.ajax
 
 						}
 
-						var addressDisplay = ActionParameters.GetString("addressDisplay");
-						if (string.IsNullOrEmpty(addressDisplay) &&
+						var searchByAddressTerm = ActionParameters.GetString("searchByAddressTerm");
+						if (string.IsNullOrEmpty(searchByAddressTerm) &&
 							!FeatureConfiguration.IsFeatureEnabled("enableTemporaryOffMarketListingsOnLoad"))
 						{
 							return new ProcessActionResult
@@ -786,14 +777,9 @@ namespace LeadManagement.ajax
 							};
 						}
 
-						var count = ActionParameters.GetInt("count");
-						var filters = new Dictionary<string, object>
-						{
-							{ "address", addressDisplay },
-							{ "marketstatus", "Temporarily Off Market" },
-							{ "agent", currentUser.IdAgent },
-							{ "maxrecords", count > 0 ? count : 500 }
-						};
+						var filters = ActionParameters.GetParameters();
+						filters.Add("marketstatus", "Temporarily Off Market");
+						filters.Add("agent", currentUser.IdAgent);
 
 						var listings = await ListingsBL.GetFilteredListingsAsync(filters, Gabriels.CRM.BusinessLayer.Entities.Enums.ListingFilterType.AgentListings, ElasticSearchType.OfflineListings);
 
@@ -1246,7 +1232,7 @@ namespace LeadManagement.ajax
 				case DeletePocketListing:
 				{
 					status = await ListingsBL.UpdatePocketListingAsync(
-						ActionParameters.GetInt("idlisting"), null, "N", null, null, null, null, null, null, null);
+						ActionParameters.GetInt("idlisting"), null, false, null, null, null, null, null, null, null);
 					return new ProcessActionResult
 					{
 						Status = status,
@@ -1263,7 +1249,7 @@ namespace LeadManagement.ajax
 					status = await ListingsBL.UpdatePocketListingAsync(
 						ActionParameters.GetInt("idlisting"),
 						ActionParameters.GetString("listinginfo"),
-						ActionParameters.GetString("active"),
+						ActionParameters.GetBoolorNull("active"),
 						listingInfoDictionary.ContainsKey("AddrZip")
 							? listingInfoDictionary["AddrZip"]
 							: string.Empty,

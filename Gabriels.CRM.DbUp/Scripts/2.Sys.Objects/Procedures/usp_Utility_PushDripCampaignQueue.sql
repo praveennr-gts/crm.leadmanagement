@@ -12,6 +12,7 @@ CREATE PROCEDURE [dbo].[usp_Utility_PushDripCampaignQueue] @IdContacts VARCHAR(m
 	,@IdStatusGroups VARCHAR(max) = ''
 	,@IdTagGroups VARCHAR(max) = ''
 	,@IdLeadTypeGroups VARCHAR(max) = ''
+	,@IdContactTypeGroups VARCHAR(max) = ''
 	,@IncludeChildrenContactsOnly CHAR(1) = 'N'
 	,@AuthenticationToken VARCHAR(500)
 	,@IdCampaign INT = 0
@@ -132,6 +133,7 @@ BEGIN
 					,idstatusgroups
 					,idtaggroups
 					,idleadtypegroups
+					,IdContactTypeGroups
 					,includechildrencontactsonly
 					,authenticationtoken
 					,idcampaign
@@ -157,7 +159,9 @@ BEGIN
 					@IdTagGroups
 					,-- varchar(max)
 					@IdLeadTypeGroups
-					,-- varchar(max) 
+					,-- varchar(max)
+					@IdContactTypeGroups
+					,-- varchar(max)					
 					@IncludeChildrenContactsOnly
 					,b.authenticationtoken
 					,-- varchar(500)
@@ -220,6 +224,7 @@ BEGIN
 			,IdStatusGroups
 			,IdTagGroups
 			,IdLeadTypeGroups
+			,IdContactTypeGroups
 			,IncludeChildrenContactsOnly
 			,AuthenticationToken
 			,IdCampaign
@@ -246,7 +251,9 @@ BEGIN
 			@IdTagGroups
 			,-- varchar(max)
 			@IdLeadTypeGroups
-			,-- varchar(max) 
+			,-- varchar(max)
+			@IdContactTypeGroups
+			,-- varchar(max)			
 			@IncludeChildrenContactsOnly
 			,@AuthenticationToken
 			,-- varchar(500)

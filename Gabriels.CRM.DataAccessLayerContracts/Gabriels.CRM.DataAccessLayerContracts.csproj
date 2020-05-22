@@ -119,6 +119,7 @@
     <Compile Include="Contacts\Getters\IAgentsWithMatchingRentersGetter.cs" />
     <Compile Include="Contacts\Getters\IMatchingResidentialBuyerIdsGetter.cs" />
     <Compile Include="Contacts\Getters\IMatchingResidentialBuyersResultsGetter.cs" />
+    <Compile Include="Contacts\Getters\IRankByContactIdsGetter.cs" />
     <Compile Include="Contacts\Getters\ITagsContactsCountForClearingCenterManagerGetter.cs" />
     <Compile Include="Contacts\Getters\ITagsContactsCountGetter.cs" />
     <Compile Include="Contacts\Getters\ILeadSuggestResultGetter.cs" />
@@ -134,6 +135,7 @@
     <Compile Include="ListingSearch\IListingSearchDAL.cs" />
     <Compile Include="ListingSearch\IListingSearchTemplatesDAL.cs" />
     <Compile Include="ListingSearch\IListingSearchFiltersDAL.cs" />
+    <Compile Include="MarketingAutomationSettings\IMarketingAutomationSettingsDAL.cs" />
     <Compile Include="MassEmail\IMassEmailDAL.cs" />
     <Compile Include="PropertyWebsite\IPropertyWebsiteDAL.cs" />
     <Compile Include="Reports\ITemplateEventDAL.cs" />

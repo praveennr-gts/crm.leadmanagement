@@ -17,8 +17,8 @@ CREATE PROCEDURE [dbo].[usp_CRM_UpdateDeal] @IdDeal INT
 	,@ContractPrice MONEY = NULL
 	,@ClosingDate DATETIME = NULL
 	,@IdDealSide INT = NULL -- 1 For Buy, 2 For List, 3 For Both
-	,@IdAgentBuy VARCHAR(50) = NULL
-	,@IdAgentList VARCHAR(50) = NULL
+	,@IdsAgentBuy NVARCHARTVP READONLY
+	,@IdsAgentList NVARCHARTVP READONLY
 	,@CommissionBuy FLOAT = NULL
 	,@CommissionList FLOAT = NULL
 	,@IdDealStatus INT = NULL
@@ -31,6 +31,30 @@ AS
 BEGIN
 	DECLARE @IdAccountGroup INT
 		,@IdAccount INT
+		,@IdAgentList VARCHAR(800) = ''
+		,@IdAgentBuy VARCHAR(800) = ''
+
+	IF EXISTS (
+			SELECT TOP 1 1
+			FROM @IdsAgentBuy
+			)
+	BEGIN
+		SELECT @IdAgentBuy = @IdAgentBuy + ',' + [Value]
+		FROM @IdsAgentBuy
+
+		SELECT @IdAgentBuy = STUFF(@IdAgentBuy, 1, 1, '')
+	END
+
+	IF EXISTS (
+			SELECT TOP 1 1
+			FROM @IdsAgentList
+			)
+	BEGIN
+		SELECT @IdAgentList = @IdAgentList + ',' + [Value]
+		FROM @IdsAgentList
+
+		SELECT @IdAgentList = STUFF(@IdAgentList, 1, 1, '')
+	END
 
 	UPDATE dbo.Deal
 	SET IdLead = ISNULL(@IdLead, IdLead)
@@ -41,8 +65,8 @@ BEGIN
 		,ContractPrice = ISNULL(@ContractPrice, ContractPrice)
 		,ClosingDate = ISNULL(@ClosingDate, ClosingDate)
 		,IdDealSide = ISNULL(@IdDealSide, IdDealSide)
-		,IdAgentBuy = ISNULL(@IdAgentBuy, IdAgentBuy)
-		,IdAgentList = ISNULL(@IdAgentList, IdAgentList)
+		,IdAgentBuy = ISNULL(NULLIF(@IdAgentBuy, ''), IdAgentBuy)
+		,IdAgentList = ISNULL(NULLIF(@IdAgentList, ''), IdAgentList)
 		,CommissionBuy = ISNULL(@CommissionBuy, CommissionBuy)
 		,CommissionList = ISNULL(@CommissionList, CommissionList)
 		,IdDealStatus = ISNULL(@IdDealStatus, IdDealStatus)

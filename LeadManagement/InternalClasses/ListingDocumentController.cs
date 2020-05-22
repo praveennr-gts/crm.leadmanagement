@@ -103,8 +103,9 @@ namespace Gabriels.CRM.LeadManagement
             List<ListingDocument> listingDocuments = new List<ListingDocument>();
             SqlParameter[] parameters = new SqlParameter[]
                                             {
-                                                new SqlParameter("@IdListing", IdListing)
-                                            };
+                                                new SqlParameter("@IdListing", IdListing),
+												new SqlParameter("@IdAppUser", AuthenticationManager.CurrentUser.IdAppUser)
+											};
             try
             {
                 DataSet listingDocumentsSet = DbHelperSQL.RunProcedure("usp_Listing_GetListingDocument", parameters, "listingdocuments");

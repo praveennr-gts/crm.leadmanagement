@@ -9,11 +9,19 @@ IF OBJECT_ID('usp_Listing_GetListingDocument') IS NOT NULL
 GO
 
 CREATE PROCEDURE [dbo].[usp_Listing_GetListingDocument] @IdListing VARCHAR(50)
+	,@IdAppUser INT
 AS
 BEGIN
-		;
+	
+	DECLARE @Recordtype INT, @Adminuser BIT = 0
+	SET @Recordtype = (SELECT RecordType FROM Appuser WHERE IdAppUser = @IdAppUser)
 
-	WITH CTE
+	IF (@Recordtype > 2)
+	BEGIN
+		SET @Adminuser = 1
+	END
+
+	;WITH CTE
 	AS (
 		SELECT P.IdDocument
 			,ISNULL(P.IdDocumentTemplate, '') IdDocumentTemplate
@@ -28,6 +36,7 @@ BEGIN
 		FROM [dbo].PrintDocuments P WITH (NOLOCK)
 		INNER JOIN Listing_PrintDocuments LP WITH (NOLOCK) ON LP.IdPrintDocument = P.IdDocument
 		WHERE LP.IdListing = @IdListing
+			AND (P.IdAppuser = @IdAppUser OR @Adminuser = 1)
 			AND ISNULL(P.Active, 'Y') = 'Y'
 			AND P.IdApprovalStatus IN (
 				0
@@ -51,6 +60,8 @@ BEGIN
 		,DocumentMetaData = ISNULL(DocumentMetaData, '')
 		,IdAppuser = ISNULL(IdAppuser, 0)
 		,IdApprovalStatus
+		,'' as IdMkAutomationPackage
+		,'' as MkAutomationPackageName
 	FROM CTE a WITH (NOLOCK)
 	
 	UNION ALL
@@ -66,15 +77,21 @@ BEGIN
 		,''
 		,''
 		,0
+		,'' as IdMkAutomationPackage
+		,'' as MkAutomationPackageName
 	FROM [dbo].[EmailTemplate] a WITH (NOLOCK)
 	INNER JOIN EmailTemplate_Listings b WITH (NOLOCK) ON a.IdEmailTemplate = b.IdEmailTemplate
+	LEFT JOIN MkListingAutomation_Templates c
+	ON a.IdEmailTemplate=c.IdEmailTemplate
 	WHERE (',' + a.IdListing + ',') LIKE '%,' + @IdListing + ',%'
+		AND (a.IdAppUser = @IdAppuser OR @Adminuser = 1)
 		AND IdEmailTemplateType = 25
 		AND Active = 'Y'
 		AND b.IdApprovalStatus IN (
 			1
 			,2
 			)
+		AND c.IdEmailTemplate IS NULL
 	
 	UNION ALL
 	
@@ -89,12 +106,42 @@ BEGIN
 		,''
 		,a1.IdAppUser AS IdAppUser
 		,0
+		,'' as IdMkAutomationPackage
+		,'' as MkAutomationPackageName
 	FROM PropertyMarketing_Packages_ListingDocuments a1 WITH (NOLOCK)
 	INNER JOIN Project_Tasks b1 WITH (NOLOCK) ON a1.IdTask = b1.IdTask
 	WHERE (',' + IdListing + ',') LIKE '%,' + @IdListing + ',%'
-END
-GO
+		AND (b1.CreatedBy = @IdAppuser OR @Adminuser = 1)
 
+	UNION ALL
+
+	SELECT DISTINCT a.IdEmailTemplate AS IdDocument
+		,a.IdListing
+		,''
+		,20 AS IdDocumentType
+		,a.Name AS DocumentName
+		,''
+		,ISNULL(a.DateModified, '') AS DateCreated
+		,ISNULL(a.DateModified, '') AS DateModified
+		,''
+		,''
+		,0
+		,d.IdMkListingAutomation as IdMkAutomationPackage
+		,'Listing Marketing Automation' as MkAutomationPackageName
+	FROM [dbo].[EmailTemplate] a WITH (NOLOCK)
+	INNER JOIN EmailTemplate_Listings b WITH (NOLOCK) ON a.IdEmailTemplate = b.IdEmailTemplate
+	INNER JOIN MkListingAutomation_Templates c
+	ON a.IdEmailTemplate=c.IdEmailTemplate
+	INNER JOIN MkListingAutomation d
+	ON c.IdMkListingAutomation=d.IdMkListingAutomation
+	WHERE (',' + a.IdListing + ',') LIKE '%,' + @IdListing + ',%'
+		AND IdEmailTemplateType = 25
+		AND Active = 'Y'
+		AND b.IdApprovalStatus IN (
+			1
+			,2
+			)
+END
 
 GO
 

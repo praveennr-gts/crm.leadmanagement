@@ -268,8 +268,8 @@
     <Compile Include="Deals\IDealsBL.cs" />
     <Compile Include="Deals\DealsBL.cs" />
     <Compile Include="Deals\DealsMapperProfile.cs" />
-    <Compile Include="Deals\Processsors\DealCollectionProcessor.cs" />
-    <Compile Include="Deals\Processsors\IDealCollectionProcessor.cs" />
+    <Compile Include="Deals\Processors\DealCollectionProcessor.cs" />
+    <Compile Include="Deals\Processors\IDealCollectionProcessor.cs" />
     <Compile Include="DXServiceProxy\DXServiceProviderBL.cs" />
     <Compile Include="DXServiceProxy\DXServiceProxyBL.cs" />
     <Compile Include="DXServiceProxy\IDXServiceProviderBL.cs" />
@@ -298,6 +298,9 @@
     <Compile Include="Listings\Getters\IListingESByListingESInfoGetter.cs" />
     <Compile Include="Listings\Getters\ListingESByListingESInfoGetter.cs" />
     <Compile Include="Listings\Mappers\ListingESInfoToListingESMapperProfile.cs" />
+    <Compile Include="MarketingAutomationSettings\IMarketingAutomationSettingsBL.cs" />
+    <Compile Include="MarketingAutomationSettings\MarketingAutomationSettingsBL.cs" />
+    <Compile Include="MarketingAutomationSettings\MarketingAutomationSettingsMapperProfile.cs" />
     <Compile Include="PropertyWebsite\IPropertyWebsiteBL.cs" />
     <Compile Include="PropertyWebsite\PropertyWebsiteBL.cs" />
     <Compile Include="PropertyWebsite\PropertyWebsiteMapperProfile.cs" />

@@ -112,7 +112,7 @@ BEGIN
 	IF @AgentAddressHTML = ''
 	BEGIN
 		SELECT @AgentAddressHTML = REPLACE(REPLACE(REPLACE(ISNULL(BrokerAddress1 + ',<br/>', '') + ISNULL(' ' + BrokerAddress2 + '<br/>', '') + dbo.udf_InitCap(ISNULL(BrokerAddressCity + ', ', '')) + COALESCE(Us.Abbreviation + ' ', ISNULL(c.BrokerAddressState + ' ', '')) + ISNULL(BrokerAddressZip, ''), ', ,', ','), ',.', '.'), ' <br/>', '')
-		FROM [172.20.20.20].REALESTATE_ADMIN.dbo.Brokers_ManuallyEntered c WITH (NOLOCK)
+		FROM [ext].[vw_Brokers_ManuallyEntered] c WITH (NOLOCK)
 		LEFT JOIN US_Abbreviations Us WITH (NOLOCK) ON c.BrokerAddressState = Us.[state]
 		WHERE IdAccountGroup = @IdAccountGroup
 			AND IdAccount = CASE 
@@ -137,7 +137,7 @@ BEGIN
 		SET @AccountLogo = 'https://s3.amazonaws.com/gtsmedia/[55ac910e-84d2-493e-b965-06b23bed9a50]Morgan_Leach.jpg'
 	END
 
-	SELECT IdContact = a.IdContact
+	SELECT DISTINCT IdContact = a.IdContact
 		,IdAgent = a.IdAgent
 		,ContactEmail = ce.Email
 		,ExtraInfo = a.ExtraInfo
@@ -215,7 +215,7 @@ BEGIN
 				THEN ISNULL(@AgentPhoto, @AccountLogo)
 			WHEN b.IdAgent IS NULL
 				THEN @AccountLogo
-			ELSE ISNULL(@AgentPhoto,b.AgentPhoto)
+			ELSE b.AgentPhoto
 			END
 		,AgentUrl = CASE 
 			WHEN a.IdAccountGroup = 10
@@ -292,10 +292,11 @@ BEGIN
 		,CacheAgentMail = b.AgentEmail
 		,AgentOfficeAccountWebsiteUrlDomain = @AgentOfficeAccountWebsiteUrlDomain
 		,TeamName = ISNULL(b.TeamName,'')
-		,FacebookUrl = COALESCE(ap.FacebookUrl,CAT.FacebookUrl,'')
-		,TwitterUrl = COALESCE(ap.TwitterUrl,CAT.TwitterUrl,'')
-		,LinkedInUrl = COALESCE(ap.LinkedInUrl,CAT.LinkedInUrl,'')
-		,InstagramUrl = COALESCE(ap.InstagramUrl,CAT.InstagramUrl,'')
+		,FacebookUrl = ISNULL(COALESCE(ap.FacebookUrl,CAT.FacebookUrl,CWSS.FacebookUrl),'')
+		,TwitterUrl = ISNULL(COALESCE(ap.TwitterUrl,CAT.TwitterUrl,CWSS.TwitterUrl),'')
+		,LinkedInUrl = ISNULL(COALESCE(ap.LinkedInUrl,CAT.LinkedInUrl,CWSS.LinkedInUrl),'')
+		,InstagramUrl = ISNULL(COALESCE(ap.InstagramUrl,CAT.InstagramUrl,CWSS.InstagramUrl),'')
+		,YoutubeUrl = ISNULL(CAT.youtubeurl,'')
 	FROM dbo.Contact a WITH (NOLOCK)
 	INNER JOIN #Contacts X ON a.IdContact = X.IdContact
 	LEFT JOIN dbo.Cache_Agent b WITH (NOLOCK) ON ISNULL(@IdAgent, a.IdAgent) = b.IdAgent --Use @IdAgent's info for sender when not NULL  
@@ -315,10 +316,11 @@ BEGIN
 		AND CW.IsDefault = 1
 	LEFT JOIN dbo.ContactEmails ce WITH (NOLOCK) ON a.IdContact = ce.IdContact
 		AND ce.[Primary] = 1
+	LEFT JOIN dbo.Cache_Agent CAG WITH (NOLOCK) ON ISNULL(ISNULL(@IdAgent, a.IdAgent),'') = '' 
+		AND CAG.IdWebsite = @IdWebsite
+	LEFT JOIN dbo.Configuration_Website_Settings CWSS WITH(NOLOCK) ON CWSS.IdWebsite = CAG.IdWebsite
 	ORDER BY ContactName ASC
 END
-
-GO
 
 GRANT EXEC
 	ON [dbo].usp_Utility_GetContactsByIdDripEmail

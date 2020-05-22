@@ -14,10 +14,13 @@ BEGIN
 	DECLARE @IdAccount INT
 		,@IdAccountGroup INT
 		,@Consultant_Permission NVARCHAR(100) = NULL
+		,@AccountHierarchy NVARCHAR(400)
 
-	SELECT @IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
-		,@IdAccountGroup = IdAccountGroup
-	FROM AppUser_Contexts WITH (NOLOCK)
+	SELECT @IdAccount = dbo.udf_CRM_GetPrimaryAccount(AC.IdAccountGroup, AC.IdAccount)
+		,@IdAccountGroup = AC.IdAccountGroup
+		,@AccountHierarchy = A.AccountHierarchy
+	FROM AppUser_Contexts AC WITH (NOLOCK)
+	INNER JOIN AppUser A WITH (NOLOCK) ON AC.IdAppUser = A.IdAppUser
 	WHERE IdAppUserContext = @IdAppUserContext
 
 	SELECT @Consultant_Permission = CASE 
@@ -46,24 +49,32 @@ BEGIN
 	END
 
 	SELECT A.IdAppUser
-		, IdRecord AS IdAgent
+		,IdRecord AS IdAgent
 		,A.FirstName + ' ' + A.LastName AS 'Name'
 	FROM AppUser A WITH (NOLOCK)
 	INNER JOIN AppUser_Contexts AC WITH (NOLOCK) ON A.IdAppUser = AC.IdAppUser
+	INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
+	INNER JOIN RolePermissions RP WITH (NOLOCK) ON ACR.IdRole = RP.IdRole
+	INNER JOIN [Permissions] P WITH (NOLOCK) ON RP.IdPermission = P.IdPermission
 	WHERE ISNULL(@IdAppUserContext, AC.IdAppUserContext) = AC.IdAppUserContext
 		AND (
-			1 = CASE 
-				WHEN @Consultant_Permission IS NOT NULL
-					THEN dbo.udf_IsUserAuthorizedByContext(AC.IdAppUserContext, @Consultant_Permission)
-				ELSE CASE 
-						WHEN dbo.udf_IsUserAuthorizedByContext(AC.IdAppUserContext, 'has-consultant-behavior') = 1
-							OR dbo.udf_IsUserAuthorizedByContext(AC.IdAppUserContext, 'has-city-realty-consultant-behavior') = 1
-							OR dbo.udf_IsUserAuthorizedByContext(AC.IdAppUserContext, 'has-clearing-center-consultant-behavior') = 1
-							THEN 1
-						END
-				END
+			(
+				P.[Key] = @Consultant_Permission
+				AND @Consultant_Permission IS NOT NULL
+				)
+			OR (
+				P.[Key] IN (
+					'has-consultant-behavior'
+					,'has-city-realty-consultant-behavior'
+					,'has-clearing-center-consultant-behavior'
+					)
+				AND @Consultant_Permission IS NULL
+				)
 			)
-		AND dbo.udf_CRM_GetPrimaryAccount(AC.IdAccountGroup, AC.IdAccount) = @IdAccount
+		AND (
+			dbo.udf_CRM_GetPrimaryAccount(AC.IdAccountGroup, AC.IdAccount) = @IdAccount
+			OR @AccountHierarchy LIKE A.AccountHierarchy + '%'
+			)
 		AND AC.IdAccountGroup = @IdAccountGroup
 		AND A.Active = 'Y'
 END

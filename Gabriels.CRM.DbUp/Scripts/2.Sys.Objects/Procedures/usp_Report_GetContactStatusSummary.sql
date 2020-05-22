@@ -27,9 +27,10 @@ BEGIN
 			)
 		SET @AgentFlag = 1
 
-	DECLARE @IdWebsite_Status INT = 0
+	DECLARE @IdWebsite_Status INT = 0, @AccountHierarchy NVARCHAR(200)
 
-	SELECT @IdWebsite_Status = IdWebsite
+	SELECT @IdWebsite_Status = ClientIdWebsite
+			,@AccountHierarchy = AccountHierarchy
 	FROM Cache_ParentAccounts WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
@@ -68,6 +69,9 @@ BEGIN
 		,[TOTAL_Nuture] INT
 		,[TOTAL_Lost] INT
 		,[TOTAL_WOA] INT
+		,[TOTAL_Network] INT
+		,[TOTAL_Business] INT
+		,[TOTAL_Hold] INT
 		,[TOTAL_Total] INT
 		)
 
@@ -190,6 +194,21 @@ BEGIN
 					THEN 1
 				ELSE 0
 				END)
+		,[TOTAL_Network] = SUM(CASE b.IdContactStatus
+				WHEN 91
+					THEN 1
+				ELSE 0
+				END)
+		,[TOTAL_Business] = SUM(CASE b.IdContactStatus
+				WHEN 92
+					THEN 1
+				ELSE 0
+				END)
+		,[TOTAL_Hold] = SUM(CASE b.IdContactStatus
+				WHEN 93
+					THEN 1
+				ELSE 0
+				END)
 		,[TOTAL_Total] = SUM(1)
 	FROM dbo.Lead a WITH (NOLOCK)
 	INNER JOIN dbo.Contact b WITH (NOLOCK) ON a.IdContact = b.IdContact
@@ -202,6 +221,7 @@ BEGIN
 		AND (
 			b.IdAccount = @IdAccount
 			OR @IdAccount = 0
+			OR b.AccountHierarchy LIKE @AccountHierarchy + '%'
 			)
 		AND (
 			b.DateCreated BETWEEN @StartDate
@@ -306,6 +326,9 @@ BEGIN
 			,80
 			,200
 			,90
+			,91
+			,92
+			,93
 			,21
 			,300
 			,310
@@ -365,8 +388,6 @@ BEGIN
 	FROM #TempContactStatus
 	ORDER BY [TOTAL_Total] DESC
 END
-GO
-
 GRANT EXEC
-	ON [dbo].[usp_Report_GetContactStatusSummary]
+	ON [dbo].usp_Report_GetContactStatusSummary
 	TO [crm]

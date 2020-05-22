@@ -21,7 +21,7 @@ BEGIN
 		,@Configuration VARCHAR(MAX)
 
 	-----------------------------------------------------------------------------------------
-	BEGIN TRAN
+	BEGIN TRANSACTION
 
 	TRUNCATE TABLE dbo.Cache_MyPortfolio_SavedEntryCount
 
@@ -46,63 +46,51 @@ BEGIN
 		,IdWebsite
 		,EntryType
 
-	COMMIT TRAN
+	COMMIT TRANSACTION
 
 	-----------------------------------------------------------------------------------------
 	--- GET WEBSITE USER's LAST LOGIN
 	------------------------------------------------------------------------------------------
-	SELECT *
+	SELECT IdWebsite
 	INTO #SIR_Website
-	FROM OPENQUERY([172.20.20.20], 'SELECT IdWebsite FROM [REALESTATE_ADMIN].[dbo].[AccountWebsiteLink] a
-	INNER JOIN [REALESTATE_ADMIN].[dbo].[AccountGroup] b
-	ON a.IdAccountgroup = b.IdAccountgroup
-	WHERE b.AdminGroupID=1')
+	FROM [ext].[vw_AccountWebsiteLink] a
+	INNER JOIN [ext].[vw_AccountGroup] b ON a.IdAccountgroup = b.IdAccountgroup
+	WHERE b.AdminGroupID = 1
 
-	SELECT *
+	SELECT IdWebsite
 	INTO #CIRE_Website
-	FROM OPENQUERY([172.20.20.20], 'SELECT IdWebsite FROM [REALESTATE_ADMIN].[dbo].[AccountWebsiteLink] a
-	INNER JOIN [REALESTATE_ADMIN].[dbo].[AccountGroup] b
-	ON a.IdAccountgroup = b.IdAccountgroup
-	WHERE b.AdminGroupID=3')
+	FROM [ext].[vw_AccountWebsiteLink] a
+	INNER JOIN [ext].[vw_AccountGroup] b ON a.IdAccountgroup = b.IdAccountgroup
+	WHERE b.AdminGroupID = 3
 
-	SELECT *
+	SELECT IdWebsite
 	INTO #Brokers_Website
-	FROM OPENQUERY([172.20.20.20], 'SELECT IdWebsite FROM [REALESTATE_ADMIN].[dbo].[AccountWebsiteLink] a
-	INNER JOIN [REALESTATE_ADMIN].[dbo].[AccountGroup] b
-	ON a.IdAccountgroup = b.IdAccountgroup
-	WHERE b.AdminGroupID=5')
+	FROM [ext].[vw_AccountWebsiteLink] a
+	INNER JOIN [ext].[vw_AccountGroup] b ON a.IdAccountgroup = b.IdAccountgroup
+	WHERE b.AdminGroupID = 5
 
 	SELECT *
 	INTO #WEB_USERS
 	FROM (
 		SELECT b.*
 		FROM #SIR_Website a
-		INNER JOIN (
-			SELECT *
-			FROM OPENQUERY([172.20.29.29], 'select * from RE_SIR_Reports.dbo.Website_Users')
-			) b ON a.IdWebsite = b.IdWebsite
+		INNER JOIN [ext].[vw_User_Registration] b ON a.IdWebsite = b.IdWebsite
 		
 		UNION
 		
 		SELECT b.*
 		FROM #CIRE_Website a
-		INNER JOIN (
-			SELECT *
-			FROM OPENQUERY([172.20.29.29], 'select * from RE_CIRE_Reports.dbo.Website_Users')
-			) b ON a.IdWebsite = b.IdWebsite
+		INNER JOIN [ext].[vw_User_Registration] b ON a.IdWebsite = b.IdWebsite
 		
 		UNION
 		
 		SELECT b.*
 		FROM #Brokers_Website a
-		INNER JOIN (
-			SELECT *
-			FROM OPENQUERY([172.20.29.29], 'select * from RE_Independent_Brokers_Reports.dbo.Website_Users')
-			) b ON a.IdWebsite = b.IdWebsite
+		INNER JOIN [ext].[vw_User_Registration] b ON a.IdWebsite = b.IdWebsite
 		) d
 
 	----------------------------------------------------------------------------------------------------------------------
-	BEGIN TRAN
+	BEGIN TRANSACTION
 
 	TRUNCATE TABLE dbo.Cache_MyPortfolio
 
@@ -122,8 +110,8 @@ BEGIN
 		,DateLastActive
 		)
 	SELECT B.*
-		,DateLastLogin = ISNULL(C.LastLogin, DateCreated)
-		,DateLastActive = ISNULL(C.LastActiveOn, DateCreated)
+		,DateLastLogin = ISNULL(C.LastLogin, B.DateCreated)
+		,DateLastActive = ISNULL(C.LastLogin, B.DateCreated)
 	FROM (
 		SELECT IdUser
 			,IdWebsite
@@ -159,10 +147,10 @@ BEGIN
 
 	CLOSE SYMMETRIC KEY GDPREncryptKey
 
-	COMMIT TRAN
+	COMMIT TRANSACTION
 
 	----------------------------------------------------------------------------------------
-	BEGIN TRAN
+	BEGIN TRANSACTION
 
 	TRUNCATE TABLE dbo.Cache_MyPortfolio_ListingImpression
 
@@ -208,14 +196,14 @@ BEGIN
 		FROM Cache_MyPortfolio_ListingImpression_DE
 		) A
 
-	COMMIT TRAN
+	COMMIT TRANSACTION
 
 	-----------------------------------------------------------------------------------------
 	-- Get Barker Realty Site and Lenihan SIR  Registered Portfolio Users for the Last Two Days
 	SELECT DISTINCT a.IdUser
 		,a.IdWebsite
 		,a.DateCreated
-		,COALESCE(d.idaccount,CWNA.IdAccount,c.IdAccount) AS Idaccount
+		,COALESCE(d.idaccount, CWNA.IdAccount, c.IdAccount) AS Idaccount
 		,b.IdAccountGroup
 	INTO #RegisteredUsers
 	FROM dbo.Cache_MyPortfolio a WITH (NOLOCK)
@@ -270,7 +258,7 @@ BEGIN
 		WHERE IdUser > @IdUser
 	END
 END
+
 GRANT EXEC
 	ON [dbo].usp_Cache_RefreshPortfolio
 	TO [crm]
-

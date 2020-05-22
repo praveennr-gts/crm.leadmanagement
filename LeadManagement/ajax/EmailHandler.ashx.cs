@@ -95,7 +95,8 @@ namespace LeadManagement.ajax
 					if ((string.IsNullOrEmpty(ActionParameters.GetString("idcontacts")) &&
 						string.IsNullOrEmpty(ActionParameters.GetString("idstatusgroups")) &&
 						string.IsNullOrEmpty(ActionParameters.GetString("idtaggroups")) &&
-						string.IsNullOrEmpty(ActionParameters.GetString("idleadtypegroups"))))
+						string.IsNullOrEmpty(ActionParameters.GetString("idleadtypegroups")) &&
+						string.IsNullOrEmpty(ActionParameters.GetString("idcontacttypegroups"))))
 					{
 						HandleError((int) HttpStatusCode.InternalServerError, "Invalid call");
 						break;
@@ -177,6 +178,7 @@ namespace LeadManagement.ajax
 							ActionParameters.GetString("idstatusgroups", string.Empty),
 							ActionParameters.GetString("idtaggroups", string.Empty),
 							ActionParameters.GetString("idleadtypegroups", string.Empty),
+							ActionParameters.GetString("idcontacttypegroups", string.Empty),
 							authToken,
 							campaignId,
 							activityComments,
@@ -203,6 +205,7 @@ namespace LeadManagement.ajax
 							ActionParameters.GetString("idstatusgroups", string.Empty),
 							ActionParameters.GetString("idtaggroups", string.Empty),
 							ActionParameters.GetString("idleadtypegroups", string.Empty),
+							ActionParameters.GetString("idcontacttypegroups", string.Empty),
 							bodyNoContactRender,
 							subject,
 							from,
@@ -217,6 +220,7 @@ namespace LeadManagement.ajax
 							ActionParameters.GetString("idstatusgroups", string.Empty),
 							ActionParameters.GetString("idtaggroups", string.Empty),
 							ActionParameters.GetString("idleadtypegroups", string.Empty),
+							ActionParameters.GetString("idcontacttypegroups", string.Empty),
 							campaignId,
 							activityComments,
 							bodyNoContactRender,
@@ -241,6 +245,7 @@ namespace LeadManagement.ajax
 					var surveyTemplate = new Template(await TemplatesBL.GetEmailTemplateByIdAsync(188)); //SPECIAL 
 					PushDripCampaignQueue(currentUser, ActionParameters.GetString("IdContact"),
 						188,
+						string.Empty,
 						string.Empty,
 						string.Empty,
 						string.Empty,
@@ -367,6 +372,7 @@ namespace LeadManagement.ajax
 			string idStatusGroups,
 			string idTagGroups,
 			string idLeadTypeGroups,
+			string idContactTypeGroups,
 			int idCampaign,
 			string activityComments,
 			string body, string subject, string from, string cc, string bcc,
@@ -382,6 +388,7 @@ namespace LeadManagement.ajax
 				new SqlParameter("@IdStatusGroups", idStatusGroups),
 				new SqlParameter("@IdTagGroups", idTagGroups),
 				new SqlParameter("@IdLeadTypeGroups", idLeadTypeGroups),
+				new SqlParameter("@idContactTypeGroups", idContactTypeGroups),
 				new SqlParameter("@AuthenticationToken", string.IsNullOrEmpty(agentAuthenticationToken)
 					? currentUser.Token
 					: agentAuthenticationToken),

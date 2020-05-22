@@ -14,12 +14,14 @@ BEGIN
 	DECLARE @IdRecord VARCHAR(50) = NULL
 		,@IdAccountGroup INT
 		,@IdWebsite INT
+		,@ClientIdWebsite INT
 		,@enableViewTeamMembersListings VARCHAR(5)
 		,@enableUserViewTeamMembersListings VARCHAR(5)
 
 	SELECT @IdRecord = A.IdRecord
 		,@IdAccountGroup = A.IdAccountGroup
 		,@IdWebsite = CP.Idwebsite
+		,@ClientIdWebsite = CP.ClientIdWebSite
 	FROM AppUser A WITH (NOLOCK)
 	INNER JOIN Cache_ParentAccounts CP WITH (NOLOCK) ON A.IdAccount = CP.IdAccount
 		AND A.IdAccountGroup = CP.IdAccountGroup
@@ -47,7 +49,7 @@ BEGIN
 	SELECT DISTINCT A.IdAppUser
 		,A.IdAccountGroup
 		,A.IdAccount
-		,A.IdRecord AS IdAgent
+		,CAST(@ClientIdWebsite AS NVARCHAR(5))  + '-a-' + A.IdRecord AS IdAgent
 		,A.FirstName + ' ' + A.LastName AS AgentName
 	FROM AppUser A WITH (NOLOCK)
 	INNER JOIN TeamAgentAssociation TA1 WITH (NOLOCK) ON TA1.IdAgent = @IdRecord
