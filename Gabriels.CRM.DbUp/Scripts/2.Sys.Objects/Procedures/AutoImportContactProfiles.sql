@@ -876,6 +876,7 @@ BEGIN
 		END
 	END
 
+	--If a region exists under a specific platform
 	IF @RegionId IS NOT NULL AND @PortNo IS NOT NULL
 	BEGIN
 		SELECT
@@ -883,7 +884,16 @@ BEGIN
 		FROM [ext].[vw_DX_G_Region]
 		WHERE PortNo = @PortNo 
 			AND RegionId = @RegionId;
-
+	END
+	
+	--If a region exists under all platforms
+	IF @DimRegion IS NULL
+	BEGIN
+		SELECT
+			@DimRegion = CAST(DimValId AS VARCHAR) + ':' + CAST(@RegionId AS VARCHAR)
+		FROM [ext].[vw_DX_G_Region]
+		WHERE PortNo = 0 
+			AND RegionId = @RegionId;
 	END
 
 	IF @ListingType = 'Sales'
@@ -1214,6 +1224,7 @@ BEGIN
 		WHERE Idcontact = @IdContact
 	END
 END
+
 GRANT EXEC
 	ON [dbo].AutoImportContactProfiles
 	TO [crm]
