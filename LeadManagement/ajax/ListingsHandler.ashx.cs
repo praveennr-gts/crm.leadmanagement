@@ -369,11 +369,14 @@ namespace LeadManagement.ajax
 									filters.Add("channel", MetaTypeValue.Expired);
 									filters.Add("agent", currentUser.IdAgent);
 
-									if (ActionParameters.Exists("showExclusive") && ActionParameters.GetBool("showExclusive"))
+									if (ActionParameters.Exists("showExclusive") &&
+										ActionParameters.GetBool("showExclusive"))
 									{
-										filters.Add("office", currentUser.RecordType == RecordType.Agent || currentUser.IdAccount > 0
-																? currentUser.IdAccount.ToString()
-																: string.Join(",", UserController.GetOffices().Select(officeInfo => officeInfo.IdAccount)));
+										filters.Add("office",
+											currentUser.RecordType == RecordType.Agent || currentUser.IdAccount > 0
+												? currentUser.IdAccount.ToString()
+												: string.Join(",", UserController.GetOffices()
+													.Select(officeInfo => officeInfo.IdAccount)));
 									}
 
 									var expiredListings = await ListingsBL.GetFilteredListingsAsync(filters);
