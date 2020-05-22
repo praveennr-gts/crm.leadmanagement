@@ -16,6 +16,7 @@ BEGIN
 		,@IdAccount INT
 		,@AccountHierarchy NVARCHAR(300)
 		,@Alloffice BIT = 0
+		,@Clientidwebsite INT
 
 	IF (dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'view-all-offices') = 1)
 	BEGIN
@@ -29,7 +30,8 @@ BEGIN
 	INNER JOIN AppUser_Context_Roles c WITH (NOLOCK) ON b.IdAppUserContext = c.IdAppUserContext
 	WHERE C.IdAppUserContext = @IdAppUserContext
 
-	SELECT @IdWebsite = IdWebsite
+	SELECT @IdWebsite = Idwebsite
+		,@Clientidwebsite = ClientIdWebSite
 		,@AccountHierarchy = AccountHierarchy
 	FROM dbo.Cache_ParentAccounts
 	WHERE IdAccountGroup = @IdAccountGroup
@@ -43,6 +45,8 @@ BEGIN
 		FROM dbo.Cache_ParentAccounts a
 		LEFT JOIN [dbo].[Cache_Accounts_LocationInfo] c ON a.IdAccountGroup = c.IdAccountGroup
 			AND a.IdAccount = c.IdAccount
+		LEFT JOIN Configuration_CorpRegionWebsiteMapping CCRM ON CCRM.CorpIdWebsite=a.IdWebSite 
+			AND CCRM.RegionIdWebsite=@Clientidwebsite
 		WHERE a.IdWebsite = @IdWebsite
 			AND EXISTS (
 				SELECT *
@@ -50,6 +54,7 @@ BEGIN
 				WHERE IdAccountGroup = a.IdAccountGroup
 					AND IdAccount = a.IdAccount
 				)
+			AND CCRM.RegionIdWebsite IS NULL
 		ORDER BY AccountName
 	END
 	ELSE
@@ -61,7 +66,7 @@ BEGIN
 		LEFT JOIN [dbo].[Cache_Accounts_LocationInfo] c ON a.IdAccountGroup = c.IdAccountGroup
 			AND a.IdAccount = c.IdAccount
 		WHERE a.IdAccountGroup = @IdAccountGroup
-			AND a.AccountHierarchy = @AccountHierarchy
+			AND a.AccountHierarchy LIKE @AccountHierarchy + '%'
 			AND EXISTS (
 				SELECT *
 				FROM Cache_Agent
