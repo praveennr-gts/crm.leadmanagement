@@ -944,7 +944,7 @@ BEGIN
 					SET @RoutingActive = 'Y'
 
 				IF (
-						@Channel = 'Rentals'
+						@Channel IN('VacationRentals','Rentals')
 						OR ISNULL(@Channel, '') = ''
 						)
 					AND @ListingPrice <= 5000
