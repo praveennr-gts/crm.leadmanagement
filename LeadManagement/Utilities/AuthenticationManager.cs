@@ -41,19 +41,11 @@ namespace Gabriels.CRM.LeadManagement
 			AuthenticatedUser authenticatedUser;
 			var existsUser = AuthenticatedUsers.TryGetValue(securityIdentifier, out authenticatedUser);
 
-			ExceptionLogger.LogInfo(new CRMException($"GetLoginUser-" +
-													$"email: {authenticatedUser?.ApplicationUser.Email} " +
-													$"image: {authenticatedUser?.ApplicationUser.ProfileImageUrl} " +
-													$"existsUser: {existsUser} " +
-													$"isValidForSession: {authenticatedUser?.IsValidForSession(currentSessionId)} " +
-													$"authDateTime: {authenticatedUser?.AuthenticationDateTime} " +
-													$"updateDateTime: {dynamicDataProviderFactory.SessionDataProvider.UpdateProfileDateTime} " +
-													$"server: {Environment.MachineName}"));
+			DateTime updateDateTime = DateTime.MinValue;
+			DateTime.TryParse(dynamicDataProviderFactory.CookieDataProvider.UpdateProfileDateTime, out updateDateTime);
 
-
-			if (!existsUser || !authenticatedUser.IsValidForSession(currentSessionId) || authenticatedUser.AuthenticationDateTime < dynamicDataProviderFactory.SessionDataProvider.UpdateProfileDateTime)
+			if (!existsUser || !authenticatedUser.IsValidForSession(currentSessionId) || authenticatedUser.AuthenticationDateTime < updateDateTime)
 			{
-				ExceptionLogger.LogInfo(new CRMException($"GetLoginUser-inside"));
 				// get user details
 				var user = AsyncPump.Run(() => Container.Resolve<IAccountBL>().GetApplicationUserInfoByIdAppUserAsync(int.Parse(securityIdentifier)));
 				if (user != null)
