@@ -8,69 +8,34 @@ IF OBJECT_ID('usp_CRM_GetClientOffice') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetClientOffice
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_GetClientOffice] @IdAppUserContext INT
+CREATE PROCEDURE [dbo].[usp_CRM_GetClientOffice] @IdAccountGroup INT = NULL
+	,@IdAccount INT = NULL
+	,@IdAgent VARCHAR(100) = NULL
+	,@IdWebsite INT = NULL
 AS
 BEGIN
-	DECLARE @IdWebsite INT
-		,@IdAccountGroup INT
-		,@IdAccount INT
-		,@AccountHierarchy NVARCHAR(300)
-		,@Alloffice BIT = 0
+	IF @IdWebsite IS NULL
+		SELECT @IdWebsite = IdWebsite
+		FROM dbo.Cache_ParentAccounts
+		WHERE IdAccountGroup = @IdAccountGroup
+			AND IdAccount = @IdAccount
 
-	IF (dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'view-all-offices') = 1)
-	BEGIN
-		SET @Alloffice = 1
-	END
-
-	SELECT @IdAccountGroup = a.IdAccountgroup
-		,@IdAccount = a.IdAccount
-	FROM Appuser a WITH (NOLOCK)
-	INNER JOIN AppUser_Contexts b WITH (NOLOCK) ON a.IdAppUser = b.IdAppuser
-	INNER JOIN AppUser_Context_Roles c WITH (NOLOCK) ON b.IdAppUserContext = c.IdAppUserContext
-	WHERE C.IdAppUserContext = @IdAppUserContext
-
-	SELECT @IdWebsite = IdWebsite
-		,@AccountHierarchy = AccountHierarchy
-	FROM dbo.Cache_ParentAccounts
-	WHERE IdAccountGroup = @IdAccountGroup
-		AND IdAccount = @IdAccount
-
-	IF (@Alloffice = 1)
-	BEGIN
-		SELECT DISTINCT 'Office' + ISNULL(' - ' + c.AccountAddress1 + ', ' + c.AccountAddressCity, '') AS AccountName
-			,a.IdAccountGroup
-			,a.IdAccount
-		FROM dbo.Cache_ParentAccounts a
-		LEFT JOIN [dbo].[Cache_Accounts_LocationInfo] c ON a.IdAccountGroup = c.IdAccountGroup
-			AND a.IdAccount = c.IdAccount
-		WHERE a.IdWebsite = @IdWebsite
-			AND EXISTS (
-				SELECT *
-				FROM Cache_Agent
-				WHERE IdAccountGroup = a.IdAccountGroup
-					AND IdAccount = a.IdAccount
-				)
-		ORDER BY AccountName
-	END
-	ELSE
-	BEGIN
-		SELECT DISTINCT 'Office' + ISNULL(' - ' + c.AccountAddress1 + ', ' + c.AccountAddressCity, '') AS AccountName
-			,a.IdAccountGroup
-			,a.IdAccount
-		FROM dbo.Cache_ParentAccounts a
-		LEFT JOIN [dbo].[Cache_Accounts_LocationInfo] c ON a.IdAccountGroup = c.IdAccountGroup
-			AND a.IdAccount = c.IdAccount
-		WHERE a.IdAccountGroup = @IdAccountGroup
-			AND a.AccountHierarchy = @AccountHierarchy
-			AND EXISTS (
-				SELECT *
-				FROM Cache_Agent
-				WHERE IdAccountGroup = a.IdAccountGroup
-					AND IdAccount = a.IdAccount
-				)
-		ORDER BY AccountName
-	END
+	SELECT DISTINCT 'Office' + ISNULL(' - ' + c.AccountAddress1 + ', ' + c.AccountAddressCity, '') AS AccountName
+		,a.IdAccountGroup
+		,a.IdAccount
+	FROM dbo.Cache_ParentAccounts a
+	LEFT JOIN [dbo].[Cache_Accounts_LocationInfo] c ON a.IdAccountGroup = c.IdAccountGroup
+		AND a.IdAccount = c.IdAccount
+	WHERE a.IdWebsite = @IdWebsite
+		AND EXISTS (
+			SELECT *
+			FROM Cache_Agent
+			WHERE IdAccountGroup = a.IdAccountGroup
+				AND IdAccount = a.IdAccount
+			)
+	ORDER BY AccountName
 END
+GO
 
 GRANT EXEC
 	ON [dbo].usp_CRM_GetClientOffice
