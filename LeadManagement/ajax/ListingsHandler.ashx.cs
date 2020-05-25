@@ -375,7 +375,7 @@ namespace LeadManagement.ajax
 										filters.Add("office",
 											currentUser.RecordType == RecordType.Agent || currentUser.IdAccount > 0
 												? currentUser.IdAccount.ToString()
-												: string.Join(",", UserController.GetOffices()
+												: string.Join(",", UserController.ClientOfficesForReassign()
 													.Select(officeInfo => officeInfo.IdAccount)));
 									}
 
@@ -826,8 +826,7 @@ namespace LeadManagement.ajax
 							ActionParameters.GetInt("idlisting"));
 						var filters = await ListingSearchFiltersBuilder.GetSearchFiltersAsync(
 							currentUser.AccountHierarchy, currentUser.IdAccountGroup, currentUser.IdAccount,
-							currentUser.Website.IdWebsite, currentUser.CurrentContext.IdAppUserContext, 
-							currentUser.ListingsQueryAccountFilterType);
+							currentUser.Website.IdWebsite, currentUser.ListingsQueryAccountFilterType);
 
 							var fileServiceUrl = LeadManagementHelper.FileServiceUrl;
 
@@ -1018,7 +1017,8 @@ namespace LeadManagement.ajax
 				{
 					var searchFilters = await ListingSearchFiltersBuilder.GetSearchFiltersAsync(
 						currentUser.AccountHierarchy, currentUser.IdAccountGroup, currentUser.IdAccount,
-						currentUser.Website.IdWebsite, currentUser.CurrentContext.IdAppUserContext, currentUser.ListingsQueryAccountFilterType, ActionParameters.GetString("listingType"));
+						currentUser.Website.IdWebsite, currentUser.ListingsQueryAccountFilterType,
+						ActionParameters.GetString("listingType"));
 
 					return new ProcessActionResult
 					{

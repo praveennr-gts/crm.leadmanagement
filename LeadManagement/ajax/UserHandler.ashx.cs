@@ -569,7 +569,7 @@ namespace LeadManagement.ajax
 
 				case GetOffices:
 				{
-					var offices = UserController.GetOffices();
+					var offices = UserController.ClientOfficesForReassign();
 					return new ProcessActionResult
 					{
 						Status = true, Data = new {offices}
