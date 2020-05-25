@@ -43,7 +43,7 @@ if ($targetsArray.Contains("sqllint")) {
 	Write-Host "`n>> Running Lint `n`n" -ForegroundColor DarkGreen
 	
 	# go to DbUp folder using the code alias path (so npm can install packages)
-	& cd "$env:CODE_ALIAS_PATH\Gabriels.CRM.DbUp\"
+	& cd "$env:SystemWorkingFolder\Gabriels.CRM.DbUp\"
 	# install packages
 	& npm install
 	
