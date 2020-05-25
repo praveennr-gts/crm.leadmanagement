@@ -109,17 +109,23 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 							!response.SyncedContactId.HasValue)
 						{
 							var syncContact = createBulkContactsList[index];
-							var newError = $"reSource Integration - Contacts Sync - Create Contacts With List -  IdContact {syncContact.Id} - Response.Message {response.Message}";
-							ExceptionLogger.LogException(new CRMException(newError));
-							syncErrorMessage = $"{syncErrorMessage} :: {Environment.NewLine}{newError}";
+							var newError = $"Error adding contacts for {syncContact.Id} - {syncContact.Email} with message: \"{response.Message}\"";
+							var exceptionErrorMessage = $"reSource Integration - Create Contacts With List - {newError}";
+							ExceptionLogger.LogException(new CRMException(exceptionErrorMessage));
+							syncErrorMessage = string.IsNullOrWhiteSpace(syncErrorMessage)
+								? $"{newError}"
+								: $"{syncErrorMessage}::{Environment.NewLine}{newError}";
 						}
 					}
 				}
 				catch (Exception ex)
 				{
-					var newError = "reSource Integration - Contacts Sync - Create Contacts With List";
-					ExceptionLogger.LogException(new CRMException(newError, ex));
-					syncErrorMessage = $"{syncErrorMessage} :: {Environment.NewLine}{newError} : Message {ex.Message}";
+					var newError = $"Error adding contacts with message: \"{ex.Message}\"";
+					var exceptionErrorMessage = $"reSource Integration - Create Contacts With List - {newError}"; 
+					ExceptionLogger.LogException(new CRMException(exceptionErrorMessage, ex));
+					syncErrorMessage = string.IsNullOrWhiteSpace(syncErrorMessage)
+						? $"{newError}"
+						: $"{syncErrorMessage}::{Environment.NewLine}{newError}";
 				}
 			}
 
@@ -147,17 +153,23 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 							!response.SyncedContactId.HasValue)
 						{
 							var syncContact = createBulkContactsList[index];
-							var newError = $"reSource Integration - Contacts Sync - Update Contacts With List -  IdContact {syncContact.Id} - Response.Message {response.Message}";
-							ExceptionLogger.LogException(new CRMException(newError));
-							syncErrorMessage = $"{syncErrorMessage} :: {Environment.NewLine}{newError}";
+							var newError = $"Error updating contacts for {syncContact.Id} - {syncContact.Email} with message: \"{response.Message}\"";
+							var exceptionErrorMessage = $"reSource Integration - Update Contacts With List - {newError}";
+							ExceptionLogger.LogException(new CRMException(exceptionErrorMessage));
+							syncErrorMessage = string.IsNullOrWhiteSpace(syncErrorMessage)
+								? $"{newError}"
+								: $"{syncErrorMessage}::{Environment.NewLine}{newError}";
 						}
 					}
 				}
 				catch (Exception ex)
 				{
-					var newError = "reSource Integration - Contacts Sync - Update Contacts With List";
-					ExceptionLogger.LogException(new CRMException(newError, ex));
-					syncErrorMessage = $"{syncErrorMessage} :: {Environment.NewLine}{newError} : Message {ex.Message}";
+					var newError = $"Error updating contacts with message: \"{ex.Message}\"";
+					var exceptionErrorMessage = $"reSource Integration - Update Contacts With List - {newError}";
+					ExceptionLogger.LogException(new CRMException(exceptionErrorMessage, ex));
+					syncErrorMessage = string.IsNullOrWhiteSpace(syncErrorMessage)
+						? $"{newError}"
+						: $"{syncErrorMessage}::{Environment.NewLine}{newError}";
 				}
 			}
 
