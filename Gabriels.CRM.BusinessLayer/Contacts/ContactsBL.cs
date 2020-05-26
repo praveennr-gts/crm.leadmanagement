@@ -1021,7 +1021,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			{
 				IdListing = listingES.IdListing,
 				Channel = listingES.Channel,
-				IdAgents = listingES.IdAgents.Split('^').ToList(),
+				IdAgents = !string.IsNullOrEmpty(listingES.IdAgents) ? listingES.IdAgents.Split('^').ToList() : null,
 				DisplayTitle = SetTitleFromListing(listingES)
 			});
 
