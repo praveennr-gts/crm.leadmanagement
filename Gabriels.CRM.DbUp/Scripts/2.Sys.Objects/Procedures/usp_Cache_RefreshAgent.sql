@@ -653,132 +653,132 @@ BEGIN
 		-----------------------------------------------------------------------------------------------------------------------------------------------------
 		----------- For the request of CLM-12159 --- Listing Alerts - Price Reduced & Newly Listed
 		----------------------------------------------------------------------------------------------------------
-		CREATE TABLE #New_HamptonreAgent (
-			Id INT Identity
-			,AgentNameFirst VARCHAR(50)
-			,AgentNameLast VARCHAR(50)
-			,AgentEmail VARCHAR(300)
-			,AgentPhone VARCHAR(300)
-			)
+		--CREATE TABLE #New_HamptonreAgent (
+		--	Id INT Identity
+		--	,AgentNameFirst VARCHAR(50)
+		--	,AgentNameLast VARCHAR(50)
+		--	,AgentEmail VARCHAR(300)
+		--	,AgentPhone VARCHAR(300)
+		--	)
 
-		SELECT * INTO #HamptonAgentsContacts
-		FROM ContactTag a WITH(NOLOCK)
-		WHERE IdTag = 55655
+		--SELECT * INTO #HamptonAgentsContacts
+		--FROM ContactTag a WITH(NOLOCK)
+		--WHERE IdTag = 55655
 
-		;WITH CTE
-		AS (
-			SELECT DISTINCT AgentNameFirst 
-			,AgentNameLast 
-			,AgentEmail 
-			,COALESCE(AgentphonePrimary,AgentPhoneOffice,AgentPhoneMobile) AS AgentPhone
-			FROM Cache_Agent WITH(NOLOCK)
-			WHERE IdWebsite = 605
-				AND CHARINDEX('@', AgentEmail) > 0
-			)
+		--;WITH CTE
+		--AS (
+		--	SELECT DISTINCT AgentNameFirst 
+		--	,AgentNameLast 
+		--	,AgentEmail 
+		--	,COALESCE(AgentphonePrimary,AgentPhoneOffice,AgentPhoneMobile) AS AgentPhone
+		--	FROM Cache_Agent WITH(NOLOCK)
+		--	WHERE IdWebsite = 605
+		--		AND CHARINDEX('@', AgentEmail) > 0
+		--	)
 
-		SELECT a.AgentNameFirst,a.AgentNameLast,a.AgentEmail,A.AgentPhone
-		INTO #TotalAgentContacts
-		FROM CTE A
-		LEFT JOIN 
-		(
-		SELECT A.FirstName+' '+A.Lastname as Name, B.Email  FROM Contact A with(NOLOCK)
-		INNER JOIN #HamptonAgentsContacts HAC 
-		ON A.IdContact  = HAC.IdContact
-		INNER JOIN ContactEmails B WITH(NOLOCK)
-		ON A.IdContact = B.IdContact
-		WHERE A.IdAgent = '82708-aux0000001'
-		AND A.IdAccountGroup = 605 AND A.Active = 1)b
-		ON LTRIM(RTRIM(A.AgentEmail)) = LTRIM(RTRIM(B.Email))
-		WHERE b.Email IS NULL
+		--SELECT a.AgentNameFirst,a.AgentNameLast,a.AgentEmail,A.AgentPhone
+		--INTO #TotalAgentContacts
+		--FROM CTE A
+		--LEFT JOIN 
+		--(
+		--SELECT A.FirstName+' '+A.Lastname as Name, B.Email  FROM Contact A with(NOLOCK)
+		--INNER JOIN #HamptonAgentsContacts HAC 
+		--ON A.IdContact  = HAC.IdContact
+		--INNER JOIN ContactEmails B WITH(NOLOCK)
+		--ON A.IdContact = B.IdContact
+		--WHERE A.IdAgent = '82708-aux0000001'
+		--AND A.IdAccountGroup = 605 AND A.Active = 1)b
+		--ON LTRIM(RTRIM(A.AgentEmail)) = LTRIM(RTRIM(B.Email))
+		--WHERE b.Email IS NULL
 
-		;WITH CTE
-		AS
-		(
-		SELECT AgentNameFirst,AgentNameLast,AgentEmail,AgentPhone,ROW_NUMBER() OVER(Partition by Agentemail order by Agentemail)dd from #TotalAgentContacts
-		)
-		SELECT * INTO #TotalAgentContacts1 FROM CTE where dd = 1
+		--;WITH CTE
+		--AS
+		--(
+		--SELECT AgentNameFirst,AgentNameLast,AgentEmail,AgentPhone,ROW_NUMBER() OVER(Partition by Agentemail order by Agentemail)dd from #TotalAgentContacts
+		--)
+		--SELECT * INTO #TotalAgentContacts1 FROM CTE where dd = 1
 
-		INSERT INTO #New_HamptonreAgent (
-			AgentNameFirst
-			,AgentNameLast
-			,AgentEmail
-			,AgentPhone
-			)
-		SELECT 
-			 AgentNameFirst
-			,AgentNameLast
-			,AgentEmail
-			,AgentPhone
-		FROM #TotalAgentContacts1
+		--INSERT INTO #New_HamptonreAgent (
+		--	AgentNameFirst
+		--	,AgentNameLast
+		--	,AgentEmail
+		--	,AgentPhone
+		--	)
+		--SELECT 
+		--	 AgentNameFirst
+		--	,AgentNameLast
+		--	,AgentEmail
+		--	,AgentPhone
+		--FROM #TotalAgentContacts1
 		
-		IF EXISTS (
-				SELECT 1
-				FROM #New_HamptonreAgent
-				)
-		BEGIN
+		--IF EXISTS (
+		--		SELECT 1
+		--		FROM #New_HamptonreAgent
+		--		)
+		--BEGIN
 
-			DECLARE @UploadContactTVP UploadContactTVP
-			INSERT INTO @UploadContactTVP(FirstName,LastName,Title,Company,PrimaryPhone,MobilePhone,WorkPhone,ContactEmails,IdContactType,AgentEmail,Address1,Address2,City,[State],Country,
-			Zip,Tag,Notes,IdContactStatus,AutoConvertToLead)
-			SELECT AgentNameFirst,AgentNameLast,'','',AgentPhone,'','',AgentEmail,'','','','','','','','','HREA Agents','',10,1 FROM #New_HamptonreAgent
-			Exec usp_CRM_UploadContact @IdAgent = '82708-aux0000001',@IdAccountGroup = 605,@IdAccount = 82708,@IdAppUser = 16884, @UploadContactTVP =  @UploadContactTVP
+		--	DECLARE @UploadContactTVP UploadContactTVP
+		--	INSERT INTO @UploadContactTVP(FirstName,LastName,Title,Company,PrimaryPhone,MobilePhone,WorkPhone,ContactEmails,IdContactType,AgentEmail,Address1,Address2,City,[State],Country,
+		--	Zip,Tag,Notes,IdContactStatus,AutoConvertToLead)
+		--	SELECT AgentNameFirst,AgentNameLast,'','',AgentPhone,'','',AgentEmail,'','','','','','','','','HREA Agents','',10,1 FROM #New_HamptonreAgent
+		--	Exec usp_CRM_UploadContact @IdAgent = '82708-aux0000001',@IdAccountGroup = 605,@IdAccount = 82708,@IdAppUser = 16884, @UploadContactTVP =  @UploadContactTVP
 
-			;WITH CTE
-			as(
-			SELECT distinct c.IdLead 
-			FROM ContactTag a
-			INNER JOIN Contact b
-			ON a.IdContact = b.IdContact
-			INNER JOIN lead c
-			ON b.IdContact = c.IdContact 
-			WHERE a.IdTag = 55655
-			AND b.Active = 1
-			)
-			INSERT INTO [172.20.5.93].[CRM_ListingAlert].dbo.[Campaign_Leads] (Idcampaign,Idlead)
-			SELECT 131132,Idlead FROM CTE WHERE Idlead NOT IN(SELECT Idlead FROM [ext].[vw_Campaign_Leads] WHERE Idcampaign = 131132)
-			UNION ALL
-			SELECT 131134,Idlead FROM CTE WHERE Idlead NOT IN(SELECT Idlead FROM [ext].[vw_Campaign_Leads] WHERE Idcampaign = 131134)
+		--	;WITH CTE
+		--	as(
+		--	SELECT distinct c.IdLead 
+		--	FROM ContactTag a
+		--	INNER JOIN Contact b
+		--	ON a.IdContact = b.IdContact
+		--	INNER JOIN lead c
+		--	ON b.IdContact = c.IdContact 
+		--	WHERE a.IdTag = 55655
+		--	AND b.Active = 1
+		--	)
+		--	INSERT INTO [172.20.5.93].[CRM_ListingAlert].dbo.[Campaign_Leads] (Idcampaign,Idlead)
+		--	SELECT 131132,Idlead FROM CTE WHERE Idlead NOT IN(SELECT Idlead FROM [ext].[vw_Campaign_Leads] WHERE Idcampaign = 131132)
+		--	UNION ALL
+		--	SELECT 131134,Idlead FROM CTE WHERE Idlead NOT IN(SELECT Idlead FROM [ext].[vw_Campaign_Leads] WHERE Idcampaign = 131134)
 			
-			----Removed contacts from tag without agent match
+		--	----Removed contacts from tag without agent match
 
-			;WITH CTE
-			AS (
-				SELECT DISTINCT AgentNameFirst 
-				,AgentNameLast 
-				,AgentEmail 
-				,COALESCE(AgentphonePrimary,AgentPhoneOffice,AgentPhoneMobile) AS AgentPhone
-				FROM Cache_Agent WITH(NOLOCK)
-				WHERE IdWebsite = 605
-					AND CHARINDEX('@', AgentEmail) > 0
-				)
-				SELECT b.*
-				INTO #RemovedAgentfromtag
-				FROM CTE A
-				RIGHT JOIN 
-				(
-				SELECT A.FirstName+' '+A.Lastname as Name, B.Email, A.Idcontact  FROM Contact A with(NOLOCK)
-				INNER JOIN #HamptonAgentsContacts HAC 
-				ON A.IdContact  = HAC.IdContact
-				INNER JOIN ContactEmails B WITH(NOLOCK)
-				ON A.IdContact = B.IdContact
-				WHERE A.IdAgent = '82708-aux0000001'
-				AND A.IdAccountGroup = 605 AND A.Active = 1)b
-				ON LTRIM(RTRIM(A.AgentEmail)) = LTRIM(RTRIM(B.Email))
-				WHERE a.AgentEmail IS NULL
+		--	;WITH CTE
+		--	AS (
+		--		SELECT DISTINCT AgentNameFirst 
+		--		,AgentNameLast 
+		--		,AgentEmail 
+		--		,COALESCE(AgentphonePrimary,AgentPhoneOffice,AgentPhoneMobile) AS AgentPhone
+		--		FROM Cache_Agent WITH(NOLOCK)
+		--		WHERE IdWebsite = 605
+		--			AND CHARINDEX('@', AgentEmail) > 0
+		--		)
+		--		SELECT b.*
+		--		INTO #RemovedAgentfromtag
+		--		FROM CTE A
+		--		RIGHT JOIN 
+		--		(
+		--		SELECT A.FirstName+' '+A.Lastname as Name, B.Email, A.Idcontact  FROM Contact A with(NOLOCK)
+		--		INNER JOIN #HamptonAgentsContacts HAC 
+		--		ON A.IdContact  = HAC.IdContact
+		--		INNER JOIN ContactEmails B WITH(NOLOCK)
+		--		ON A.IdContact = B.IdContact
+		--		WHERE A.IdAgent = '82708-aux0000001'
+		--		AND A.IdAccountGroup = 605 AND A.Active = 1)b
+		--		ON LTRIM(RTRIM(A.AgentEmail)) = LTRIM(RTRIM(B.Email))
+		--		WHERE a.AgentEmail IS NULL
 
-				UPDATE Contacttag Set IdTag = NULL WHERE Idcontact in(select Idcontact FROM #RemovedAgentfromtag)
+		--		UPDATE Contacttag Set IdTag = NULL WHERE Idcontact in(select Idcontact FROM #RemovedAgentfromtag)
 				
-				DELETE FROM [172.20.5.93].[CRM_ListingAlert].dbo.[Campaign_Leads] WHERE IdCampaign = 131132 and 
-				Idlead in(select Idlead from lead where Idcontact in(select Idcontact FROM #RemovedAgentfromtag))
+		--		DELETE FROM [172.20.5.93].[CRM_ListingAlert].dbo.[Campaign_Leads] WHERE IdCampaign = 131132 and 
+		--		Idlead in(select Idlead from lead where Idcontact in(select Idcontact FROM #RemovedAgentfromtag))
 
-				DELETE FROM [172.20.5.93].[CRM_ListingAlert].dbo.[Campaign_Leads] WHERE IdCampaign = 131134 and 
-				Idlead in(select Idlead from lead where Idcontact in(select Idcontact FROM #RemovedAgentfromtag))
+		--		DELETE FROM [172.20.5.93].[CRM_ListingAlert].dbo.[Campaign_Leads] WHERE IdCampaign = 131134 and 
+		--		Idlead in(select Idlead from lead where Idcontact in(select Idcontact FROM #RemovedAgentfromtag))
 
-				INSERT INTO ContactChangeLogs
-				SELECT Idcontact,'update',0,'contact update',GETDATE() FROM #RemovedAgentfromtag
+		--		INSERT INTO ContactChangeLogs
+		--		SELECT Idcontact,'update',0,'contact update',GETDATE() FROM #RemovedAgentfromtag
 
 
-		END	
+		--END	
 
 		
 		-----------------------------------------------------------------------------------------------------------------------------------------------------
@@ -1261,6 +1261,105 @@ BEGIN
 			AND C.GTSAgentId = AC.GTSAgentId
 			AND C.Id = A.Id + 1
 
+		---------------------------------------------------------------------------------------------------
+		----CLM-12173 ---- New tab under link section
+		---------------------------------------------------------------------------------------------------
+		UPDATE AF
+		SET AF.Features = dbo.fn_UpdateConfiguration(AF.Features, 'enableMyRamseyPortal', 'true')
+		FROM Appuser A
+		INNER JOIN AppUser_Features AF ON A.IdAppUser = AF.IdAppUser
+		WHERE A.IdAccountGroup = 170
+			AND A.IdAccount = 82513
+			AND A.Active = 'Y'
+			AND AF.Features NOT LIKE '%enableMyRamseyPortal%'
+		
+
+		INSERT INTO AppUser_Features (
+			IdAppUser
+			,Features
+			)
+		SELECT A.IdAppUser
+			,'{"enableMyRamseyPortal":true}'
+		FROM Appuser A
+		LEFT JOIN AppUser_Features AF ON A.IdAppUser = AF.IdAppUser
+		WHERE A.IdAccountGroup = 170
+			AND A.IdAccount = 82513 
+			AND A.Active = 'Y'
+			AND AF.IdAppUser IS NULL
+		
+
+		UPDATE AF
+		SET AF.Features = dbo.fn_UpdateConfiguration(AF.Features, 'enableMyHobokenPortal', 'true')
+		FROM Appuser A
+		INNER JOIN AppUser_Features AF ON A.IdAppUser = AF.IdAppUser
+		WHERE A.IdAccountGroup = 170
+			AND A.IdAccount = 83663
+			AND A.Active = 'Y'
+			AND AF.Features NOT LIKE '%enableMyHobokenPortal%'
+		
+
+		INSERT INTO AppUser_Features (
+			IdAppUser
+			,Features
+			)
+		SELECT A.IdAppUser
+			,'{"enableMyHobokenPortal":true}'
+		FROM Appuser A
+		LEFT JOIN AppUser_Features AF ON A.IdAppUser = AF.IdAppUser
+		WHERE A.IdAccountGroup = 170
+			AND A.IdAccount = 83663 
+			AND A.Active = 'Y'
+			AND AF.IdAppUser IS NULL
+		
+
+		UPDATE AF
+		SET AF.Features = dbo.fn_UpdateConfiguration(AF.Features, 'enableNNJDashboard', 'true')
+		FROM Appuser A
+		INNER JOIN AppUser_Features AF ON A.IdAppUser = AF.IdAppUser
+		WHERE A.IdAccountGroup = 170
+			AND A.IdAccount IN (SELECT IdAccount FROM Cache_ParentAccounts where ClientIdWebSite = 607)
+			AND A.Active = 'Y'
+			AND AF.Features NOT LIKE '%enableNNJDashboard%'
+		
+
+		INSERT INTO AppUser_Features (
+			IdAppUser
+			,Features
+			)
+		SELECT A.IdAppUser
+			,'{"enableNNJDashboard":true}'
+		FROM Appuser A
+		LEFT JOIN AppUser_Features AF ON A.IdAppUser = AF.IdAppUser
+		WHERE A.IdAccountGroup = 170
+			AND A.IdAccount IN (SELECT IdAccount FROM Cache_ParentAccounts where ClientIdWebSite = 607)
+			AND A.Active = 'Y'
+			AND AF.IdAppUser IS NULL
+		
+
+		UPDATE AF
+		SET AF.Features = dbo.fn_UpdateConfiguration(AF.Features, 'enableWHVDashboard', 'true')
+		FROM Appuser A
+		INNER JOIN AppUser_Features AF ON A.IdAppUser = AF.IdAppUser
+		WHERE A.IdAccountGroup = 170
+			AND A.IdAccount IN (SELECT IdAccount FROM Cache_ParentAccounts where ClientIdWebSite = 600)
+			AND A.Active = 'Y'
+			AND AF.Features NOT LIKE '%enableWHVDashboard%'
+		
+
+		INSERT INTO AppUser_Features (
+			IdAppUser
+			,Features
+			)
+		SELECT A.IdAppUser
+			,'{"enableWHVDashboard":true}'
+		FROM Appuser A
+		LEFT JOIN AppUser_Features AF ON A.IdAppUser = AF.IdAppUser
+		WHERE A.IdAccountGroup = 170
+			AND A.IdAccount IN (SELECT IdAccount FROM Cache_ParentAccounts where ClientIdWebSite = 600)
+			AND A.Active = 'Y'
+			AND AF.IdAppUser IS NULL
+		
+		-------------------------------------------------------------------------------------------------------
 		UPDATE AF
 		SET AF.Features = dbo.fn_UpdateConfiguration(AF.Features, 'enablePaperlessPipeline', 'true')
 		FROM Appuser A
@@ -1290,6 +1389,8 @@ BEGIN
 				)
 			AND A.Active = 'Y'
 			AND AF.IdAppUser IS NULL
+
+	-----------------------------------------------------------------------------------------------------------------------
 
 		-- Teams Data Sync from Affinity Start
 		DECLARE @Teams TABLE (
