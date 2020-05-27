@@ -166,7 +166,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 					idAgent?.ToLower(), idContactsCollection, tags, sharedTags, recordsFrom, recordsTo - recordsFrom,
 					searchTerm?.ToLower(), orderBy, orderAscending, contactTypeKeys, excludedContactTypeKeys,
 					contactStatusesKeys, leadTypeKeys, new List<int> { user.IdAppUser }, consultants,
-					_configurationBL.AllowBrokerAccessAgentContacts(), _configurationBL.AllowAgentAccessBrokerContacts(), syncWithResource);
+					_configurationBL.AllowBrokerAccessAgentContacts(), syncWithResource);
 			}
 			else
 			{
@@ -174,8 +174,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 					idAgent?.ToLower(), idContactsCollection, tags, sharedTags, recordsFrom, recordsTo - recordsFrom,
 					searchTerm?.ToLower(), orderBy, orderAscending, contactTypeKeys, excludedContactTypeKeys,
 					contactStatusesKeys, leadTypeKeys, leadFlag, consultants, secondaryOwnerAssignment,
-					_configurationBL.AllowBrokerAccessAgentContacts(), _configurationBL.AllowAgentAccessBrokerContacts(),
-					 teamMembers.Select(item => item.IdAgent), syncWithResource);
+					_configurationBL.AllowBrokerAccessAgentContacts(), teamMembers.Select(item => item.IdAgent), syncWithResource);
 			}
 
 			var contactInfoCollection = contacts?.Item1?.ToList() != null

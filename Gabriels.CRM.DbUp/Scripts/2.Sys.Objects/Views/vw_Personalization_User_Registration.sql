@@ -17,8 +17,7 @@ SELECT IdUser
 	,Email_Encrypted
 	,Phone_Encrypted
 	,EmailAlert
-	,AgentAssociationId
-	,AgentAssociationEmail
+	,AgentAssociationId	
 	,DateCreated
 	,Provider
 FROM [ext].[vw_User_Registration]

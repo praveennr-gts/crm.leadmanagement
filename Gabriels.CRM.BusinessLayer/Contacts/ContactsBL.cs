@@ -303,14 +303,22 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 					}
 					else
 					{
-						syncErrorMessage = $"reSource Integration - Contacts Sync - Create Contact - IdContact {contactResultInfo.IdContact} - Response.Message {response.Message}";
-						ExceptionLogger.LogException(new CRMException(syncErrorMessage));
+						var newError = $"Error creating contact for {syncContact.Id} - {syncContact.Email} with message: \"{response.Message}\"";
+						var exceptionErrorMessage = $"reSource Integration - Create Contact - {newError}";
+						ExceptionLogger.LogException(new CRMException(exceptionErrorMessage));
+						syncErrorMessage = string.IsNullOrWhiteSpace(syncErrorMessage)
+							? $"{newError}"
+							: $"{syncErrorMessage}::{Environment.NewLine}{newError}";
 					}
 				}
 				catch (Exception ex)
 				{
-					syncErrorMessage = $"reSource Integration - Contacts Sync - Create Contact - IdContact {contactResultInfo.IdContact}";
-					ExceptionLogger.LogException(new CRMException(syncErrorMessage, ex));
+					var newError = $"Error creating contact for {contactResultInfo.IdContact} - {contactResultInfo.Message} with message: \"{ex.Message}\"";
+					var exceptionErrorMessage = $"reSource Integration - Create Contact - {newError}";
+					ExceptionLogger.LogException(new CRMException(exceptionErrorMessage, ex));
+					syncErrorMessage = string.IsNullOrWhiteSpace(syncErrorMessage)
+						? $"{newError}"
+						: $"{syncErrorMessage}::{Environment.NewLine}{newError}";
 				}
 			}
 
@@ -345,7 +353,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 					else
 					{
 						contactResultInfo.IsDuplicate = true;
-						contactResultInfo.Message =
+						contactResultInfo.Message = 
 							$"Duplicated Contact : {contactInfo.FirstName} {contactInfo.LastName} / {contactInfo.Email}";
 						contactResultInfo.IdContact = -1;
 					}
@@ -451,14 +459,22 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 					}
 					else
 					{
-						syncErrorMessage = $"reSource Integration - Contacts Sync - Update Contact - IdContact {contactResultInfo.IdContact} - Response.Message {response.Message}";
-						ExceptionLogger.LogException(new CRMException(syncErrorMessage));
+						var newError = $"Error updating contact for {syncContact.Id} - {syncContact.Email} with message: \"{response.Message}\"";
+						var exceptionErrorMessage = $"reSource Integration - Update Contact - {newError}";
+						ExceptionLogger.LogException(new CRMException(exceptionErrorMessage));
+						syncErrorMessage = string.IsNullOrWhiteSpace(syncErrorMessage)
+							? $"{newError}"
+							: $"{syncErrorMessage}::{Environment.NewLine}{newError}";
 					}
 				}
 				catch (Exception ex)
 				{
-					syncErrorMessage = $"reSource Integration - Contacts Sync - Update Contact - IdContact {contactResultInfo.IdContact}";
-					ExceptionLogger.LogException(new CRMException(syncErrorMessage, ex));
+					var newError = $"Error updating contact for {contactResultInfo.IdContact} - {contactResultInfo.Message} with message: \"{ex.Message}\"";
+					var exceptionErrorMessage = $"reSource Integration - Update Contact - {newError}";
+					ExceptionLogger.LogException(new CRMException(exceptionErrorMessage, ex));
+					syncErrorMessage = string.IsNullOrWhiteSpace(syncErrorMessage)
+						? $"{newError}"
+						: $"{syncErrorMessage}::{Environment.NewLine}{newError}";
 				}
 			}
 			else if (!syncWithReSource)
@@ -550,7 +566,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 		public async Task<bool> DeleteContactAsync(int idContact)
 		{
-			bool isSuccessful = true;
+			var isSuccessful = true;
 			var syncWithReSource = _configurationBL.IsConfigurationFeatureEnabled(FeatureFlags.EnableReSourceSync);
 			if (idContact > 0 && syncWithReSource)
 			{
@@ -568,17 +584,27 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				}
 				catch (Exception ex)
 				{
-					ExceptionLogger.LogException(new CRMException(
-							$"reSource Integration - Contacts Sync - Delete Contact - IdContact {idContact}", ex));
+					var newError = $"Error deleting contact with id {idContact} and message: \"{ex.Message}\"";
+					var exceptionErrorMessage = $"reSource Integration - Delete Contact - {newError}";
+					ExceptionLogger.LogException(new CRMException(exceptionErrorMessage, ex));
 					isSuccessful = false;
 				}
 
 				if (isSuccessful)
 				{
-					await _contactsDAL.DeleteContactExternalSyncId(idContact, (int)SyncProviderType.ReSource);
+					try
+					{
+						await _contactsDAL.DeleteContactExternalSyncId(idContact, (int)SyncProviderType.ReSource);
+					}
+					catch (Exception ex)
+					{
+						var newError = $"Error deleting external sync for contact with id {idContact} and message: \"{ex.Message}\"";
+						var exceptionErrorMessage = $"reSource Integration - Delete External Sync Contact - {newError}";
+						ExceptionLogger.LogException(new CRMException(exceptionErrorMessage, ex));
+						isSuccessful = false;
+					}
 				}
 			}
-
 			
 			isSuccessful = isSuccessful && await _contactsDAL.DeleteContactAsync(idContact) > 0;
 
@@ -995,7 +1021,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			{
 				IdListing = listingES.IdListing,
 				Channel = listingES.Channel,
-				IdAgents = listingES.IdAgents.Split('^').ToList(),
+				IdAgents = !string.IsNullOrEmpty(listingES.IdAgents) ? listingES.IdAgents.Split('^').ToList() : null,
 				DisplayTitle = SetTitleFromListing(listingES)
 			});
 

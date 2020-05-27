@@ -295,7 +295,7 @@ namespace LeadManagement.ajax
 					}
 				case GetValidatorConfiguration:
 					{
-						var result = await ConfigurationBL.GetValidatorConfigurationAsync(user.Website.IdWebsite);
+						var result = await ConfigurationBL.GetValidatorConfigurationAsync(user.Website.ClientIdWebsite);
 						return new ProcessActionResult
 						{
 							Status = true,

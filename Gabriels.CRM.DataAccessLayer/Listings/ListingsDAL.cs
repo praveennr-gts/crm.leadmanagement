@@ -235,7 +235,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 		{
 			if (!Enum.IsDefined(typeof(ElasticSearchType), elasticSearchType) || !accountHierarchyList.Any())
 			{
-				return null;
+				return new Tuple<IEnumerable<ListingESInfo>, int>(Enumerable.Empty<ListingESInfo>(), 0);
 			}
 
 			var queryContainer = SetAccountHierarchyIdClientFilter(accountHierarchyList, idClient, listingsQueryType);

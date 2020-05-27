@@ -26,7 +26,7 @@ namespace Gabriels.CRM.BusinessLayer.ListingSearch
 
 		Task<Dictionary<string, IEnumerable<KeyValuePair<string, string>>>> GetCustomFiltersAsync(int idAccountGroup, int idAccount);
 
-		Task<Dictionary<string, IEnumerable<KeyValuePair<string, string>>>> GetDbSearchFiltersAsync(int idWebsite, int idAppUserContext);
+		Task<Dictionary<string, IEnumerable<KeyValuePair<string, string>>>> GetDbSearchFiltersAsync(int idWebsite);
 
 	}
 }

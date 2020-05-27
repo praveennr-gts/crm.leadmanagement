@@ -149,7 +149,7 @@ namespace Gabriels.CRM.LeadManagement
 
 		}
 
-		public static List<OfficeInfo> GetOffices()
+		public static List<OfficeInfo> ClientOfficesForReassign()
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
 			var idAppUserContext = currentUser.CurrentContext.IdAppUserContext;
@@ -159,7 +159,7 @@ namespace Gabriels.CRM.LeadManagement
 
 			try
 			{
-				var officeList = DbHelperSQL.RunProcedure("usp_CRM_GetClientOffice", parameters, "offices");
+				var officeList = DbHelperSQL.RunProcedure("usp_CRM_GetClientOfficeForReassign", parameters, "offices");
 				if (officeList != null)
 				{
 					offices.AddRange(from DataRow record in officeList.Tables[0].Rows select new OfficeInfo(record));
@@ -167,7 +167,7 @@ namespace Gabriels.CRM.LeadManagement
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogException(new CRMException($"CRM GetOffices {currentUser.Website.IdWebsite} Error",
+				ExceptionLogger.LogException(new CRMException($"usp_CRM_GetClientOfficeForReassign {currentUser.Website.IdWebsite} Error",
 					ex));
 			}
 

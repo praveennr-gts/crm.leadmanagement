@@ -3,8 +3,10 @@ IF OBJECT_ID('usp_Listing_GetExtraInfo') IS NOT NULL
 GO
 
 CREATE PROCEDURE [dbo].[usp_Listing_GetExtraInfo] 
-	@AccountHierarchy VARCHAR(200),
-	@IdListing varchar(110)
+	@AccountHierarchy VARCHAR(200) = '',
+	@IdListing varchar(110),
+	@IdAccountGroup int = 0,
+	@IdAccount int = 0
 AS
 BEGIN
 
@@ -15,16 +17,25 @@ BEGIN
 			@TemplateHeaderLogo varchar(500),
 			@Refreshments varchar(max)
 
-	DECLARE @IdWebsite int,
-			@IdAccountGroup int,
-			@IdAccount int
+	DECLARE @IdWebsite int
 
-	SELECT
-		@IdWebsite = IdWebsite,
-		@IdAccountGroup = IdAccountGroup,
-		@IdAccount = IdAccount
-	FROM Cache_ParentAccounts WITH (NOLOCK)
-	WHERE AccountHierarchy = @AccountHierarchy
+	IF (@AccountHierarchy <> '')
+	BEGIN
+		SELECT
+			@IdWebsite = IdWebsite,
+			@IdAccountGroup = IdAccountGroup,
+			@IdAccount = IdAccount
+		FROM Cache_ParentAccounts WITH (NOLOCK)
+		WHERE AccountHierarchy = @AccountHierarchy
+	END
+	ELSE
+	BEGIN
+		SELECT
+			@IdWebsite = IdWebsite
+		FROM Cache_ParentAccounts WITH (NOLOCK)
+		WHERE IdAccountGroup = @IdAccountGroup
+			AND IdAccount = @IdAccount
+	END
 
 	DECLARE @primaryAccount int
 	SET @primaryAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
