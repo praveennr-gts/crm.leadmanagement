@@ -77,7 +77,7 @@ BEGIN
 	INNER JOIN ContactEmails CE WITH (NOLOCK) ON CT.IdContact = CE.IdContact
 		AND CE.Email = R.Email
 		AND CE.[Primary] = 1
-	ORDER BY [Date Unsubscribed] DESC		
+	ORDER BY [Email]		
 END
 GO
 
