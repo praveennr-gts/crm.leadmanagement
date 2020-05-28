@@ -25,6 +25,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.RecordES.Listing
 		public string AgentPhonePrimary { get; set; }
 		public string AgentPhoneOffice { get; set; }
 		public string AgentPhoneMobile { get; set; }
+		public string AgentPhoneBroker { get; set; }
 
 		public string AgentUrl { get; set; }
 		public string AgentOfficeAccountWebsiteUrl { get; set; }
