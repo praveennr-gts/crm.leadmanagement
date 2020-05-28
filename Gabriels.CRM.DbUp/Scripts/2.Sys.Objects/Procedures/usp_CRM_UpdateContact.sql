@@ -143,6 +143,8 @@ BEGIN
 		,@SecondaryOwnerExists BIT = 0
 		,@FeatureConfiguration VARCHAR(MAX)
 		,@ConvertToLead BIT = 0
+		,@ExistingSubscribedToEmails BIT
+		,@ClientIdWebsite INT
 
 	SELECT @IdContactStatusDefault = IdContactStatus
 	FROM Configuration_ContactStatus
@@ -219,6 +221,11 @@ BEGIN
 
 	IF [dbo].[udf_CRM_GetConfigurationInfoKeyValue](@FeatureConfiguration, 'enableLeadFunctionality') = 'False'
 		SET @ConvertToLead = 1
+
+	SELECT @ClientIdWebsite = ClientIdWebsite
+	FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
+	WHERE IdAccountGroup = @IdAccountGroup
+		AND @IdAccount = @IdAccount
 
 	IF EXISTS (
 			SELECT TOP 1 1
@@ -631,6 +638,30 @@ BEGIN
 				,@MaxId = MAX(IdNo)
 			FROM #Tag
 			WHERE TagAction = 'add'
+
+			SELECT @ExistingSubscribedToEmails = SubscribedToEmails
+			FROM dbo.Contact WITH (NOLOCK)
+			WHERE IdContact = @IdContact
+
+			IF (
+					@ExistingSubscribedToEmails = 0
+					AND @SubscribedToEmails = 1
+					)
+			BEGIN
+				DELETE CU
+				FROM Configuration_UnsubscribedEmails CU
+				INNER JOIN @ContactEmails CE ON CU.Email = CE.Email
+				WHERE CE.[Primary] = 1
+					AND (
+						CE.Action IS NULL
+						OR CE.Action IN (
+							'Add'
+							,'Update'
+							)
+						)
+					AND CU.IdWebsite = @ClientIdWebsite
+					AND CU.IdAgent = ISNULL(@IdAgent, '')
+			END
 
 			--------------------------------------
 			-- Update Contact			--------------------------------------
@@ -1737,12 +1768,14 @@ BEGIN
 					FROM ContactTypes CT
 					INNER JOIN Contact_ContactTypes CCT ON CT.IdContactType = CCT.IdContactType
 					LEFT JOIN Configuration_MyPortfolioUsers CP ON CT.IdContactType = CP.IdContactType
-				LEFT JOIN Configuration_CorpRegionWebsiteMapping CW ON CW.CorpIdWebsite = CP.IdWebsite AND (
-						CP.IdWebsite = @IdWebsite
-						OR CW.RegionIdWebsite = @IdWebsite
-						)				
+					LEFT JOIN Configuration_CorpRegionWebsiteMapping CW ON CW.CorpIdWebsite = CP.IdWebsite
+						AND (
+							CP.IdWebsite = @IdWebsite
+							OR CW.RegionIdWebsite = @IdWebsite
+							)
 					WHERE CT.IdContact = @IdContact
-						AND ISNULL(CCT.LeadType, '') <> '' AND CP.IdContactType IS NULL
+						AND ISNULL(CCT.LeadType, '') <> ''
+						AND CP.IdContactType IS NULL
 					)
 			BEGIN
 				DELETE CT
