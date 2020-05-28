@@ -644,8 +644,8 @@ BEGIN
 			WHERE IdContact = @IdContact
 
 			IF (
-					@ExistingSubscribedToEmails = 1
-					AND @SubscribedToEmails = 0
+					@ExistingSubscribedToEmails = 0
+					AND @SubscribedToEmails = 1
 					)
 			BEGIN
 				DELETE CU
