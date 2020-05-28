@@ -111,6 +111,7 @@ BEGIN
 			ELSE ''
 			END AS 'SeeMoreLink'
 		,b.AddressDisplay
+		,b.ListingAlertType
 	FROM Process_ListingAlert a WITH (NOLOCK)
 	INNER JOIN ListingAlert_Data b WITH (NOLOCK) ON a.IdCampaign = b.IdCampaign
 	INNER JOIN ListingAlerts la WITH (NOLOCK) ON a.IdCampaign = la.IdCampaign
@@ -126,7 +127,6 @@ BEGIN
 			)
 	ORDER BY a.IdCampaign
 END
-GO
 
 GRANT EXEC
 	ON [dbo].usp_GetListingAlertData
