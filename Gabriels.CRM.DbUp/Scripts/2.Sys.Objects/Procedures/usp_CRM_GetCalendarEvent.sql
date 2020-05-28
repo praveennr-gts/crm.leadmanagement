@@ -176,6 +176,11 @@ BEGIN
 					)
 				)
 			OR (
+				a.AccountHierarchy = @AccountHierarchy
+				AND ISNULL(@IdAgent, '') = ''
+				AND @IdAccountGroup = 598
+				)
+			OR (
 				c.IdAgent = @IdAgent
 				AND C.IdAccountGroup = @IdAccountGroup
 				)
