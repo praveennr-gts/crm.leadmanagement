@@ -22,8 +22,6 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Account
 		public bool IsTeamLeader { get; set; }
 		public bool Active { get; set; }
 		public string AdminGroup { get; set; }
-		public string AgentAddress { get; set; }
-		public string AgentAddressHTML { get; set; }
 		public string AgentDesignation { get; set; }
 		public string AgentFax { get; set; }
 		public string AgentNameFirst { get; set; }
@@ -32,12 +30,14 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Account
 		public string AgentProfile { get; set; }
 		public string AgentTitle { get; set; }
 		public string AgentUrl { get; set; }
-		public string BrokerAddress1 { get; set; }
-		public string BrokerAddress2 { get; set; }
-		public string BrokerAddressCity { get; set; }
-		public string BrokerAddressCountry { get; set; }
-		public string BrokerAddressState { get; set; }
-		public string BrokerAddressZip { get; set; }
+		public string AgentAddress { get; set; }
+		public string AgentAddressHTML { get; set; }
+		public string AgentAddress1 { get; set; }
+		public string AgentAddress2 { get; set; }
+		public string AgentAddressCity { get; set; }
+		public string AgentAddressCountry { get; set; }
+		public string AgentAddressState { get; set; }
+		public string AgentAddressZip { get; set; }
 		public string BrokerEmail { get; set; }
 		public string BrokerName { get; set; }
 		public string BrokerOfficeName { get; set; }

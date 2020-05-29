@@ -39,8 +39,12 @@ namespace Gabriels.CRM.LeadManagement
 			var dynamicDataProviderFactory = Container.Resolve<IDynamicDataProviderFactory>();
 
 			AuthenticatedUser authenticatedUser;
-			if (!AuthenticatedUsers.TryGetValue(securityIdentifier, out authenticatedUser) || !authenticatedUser.IsValidForSession(currentSessionId)
-				|| authenticatedUser.AuthenticationDateTime < dynamicDataProviderFactory.SessionDataProvider.UpdateProfileDateTime)
+			var existsUser = AuthenticatedUsers.TryGetValue(securityIdentifier, out authenticatedUser);
+
+			DateTime updateDateTime = DateTime.MinValue;
+			DateTime.TryParse(dynamicDataProviderFactory.CookieDataProvider.UpdateProfileDateTime, out updateDateTime);
+
+			if (!existsUser || !authenticatedUser.IsValidForSession(currentSessionId) || authenticatedUser.AuthenticationDateTime < updateDateTime)
 			{
 				// get user details
 				var user = AsyncPump.Run(() => Container.Resolve<IAccountBL>().GetApplicationUserInfoByIdAppUserAsync(int.Parse(securityIdentifier)));
@@ -52,8 +56,6 @@ namespace Gabriels.CRM.LeadManagement
 					authenticatedUser = new AuthenticatedUser(user, currentSessionId);
 					// update the authenticated user collection to use the newly created authenticated user
 					AuthenticatedUsers.AddOrUpdate(securityIdentifier, authenticatedUser, (userToken, oldLoginUserValue) => authenticatedUser);
-					
-					ExceptionLogger.LogInfo(new CRMException($"User was loaded from db: {user.ProfileImageUrl}, server {Environment.MachineName}"));
 				}
 			}
 

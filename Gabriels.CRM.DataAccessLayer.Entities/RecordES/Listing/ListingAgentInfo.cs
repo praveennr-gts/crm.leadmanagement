@@ -12,6 +12,12 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.RecordES.Listing
 		public bool IsTeamLeader { get; set; }
 		public string AgentDecodeSpokenLanguages { get; set; }
 
+		public string AddressStreet { get; set; }
+		public string AddressCity { get; set; }
+		public string AddressState { get; set; }
+		public string AddressCountry { get; set; }
+		public string AddressZip { get; set; }
+
 		public int IdWebsite { get; set; }
 		public string AgentPhoto { get; set; }
 		public string AgentEmail { get; set; }
@@ -25,22 +31,16 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.RecordES.Listing
 		public string AgentProfile { get; set; }
 		public string AgentTitle { get; set; }
 		public string AgentDestination { get; set; }
-		public string AgentAddressHTML { get; set; }
 
-		public string AddressStreet { get; set; }
-		public string AddressCity { get; set; }
-		public string AddressState { get; set; }
-		public string AddressCountry { get; set; }
-		public string AddressZip { get; set; }
+		public string AgentAddressHTML { get; set; }
+		public string AgentAddress { get; set; }
+		public string AgentAddressStreet { get; set; }
+		public string AgentAddressCity { get; set; }
+		public string AgentAddressState { get; set; }
+		public string AgentAddressCountry { get; set; }
+		public string AgentAddressZip { get; set; }
 		public string AgentFax { get; set; }
 		public string AgentDesignation { get; set; }
-
-
-		public string BrokerAddress1 { get; set; }
-		public string BrokerAddressCity { get; set; }
-		public string BrokerAddressState { get; set; }
-		public string BrokerAddressCountry { get; set; }
-		public string BrokerAddressZip { get; set; }
 
 		public string FacebookUrl { get; set; }
 		public string TwitterUrl { get; set; }
@@ -48,10 +48,8 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.RecordES.Listing
 		public string InstagramUrl { get; set; }
 		public string YoutubeUrl { get; set; }
 
-		public string AgentAddress { get; set; }
 		public string AgentNameFirst { get; set; }
 		public string AgentNameLast { get; set; }
-		public string BrokerAddress2 { get; set; }
 		public string BrokerName { get; set; }
 		public string BrokerOfficeName { get; set; }
 		public string BrokerPhone { get; set; }

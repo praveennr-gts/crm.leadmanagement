@@ -111,17 +111,6 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 		}
 
 		[BypassCacheAttribute]
-		public bool AllowAgentAccessBrokerContacts(Entities.Configuration.Configuration configuration = null)
-		{
-			if (!ExistsKeyInConfiguration(FeatureFlags.AllowAgentAccessBrokerContacts, configuration))
-			{
-				return false;
-			}
-
-			return IsConfigurationFeatureEnabled(FeatureFlags.AllowAgentAccessBrokerContacts, configuration);
-		}
-
-		[BypassCacheAttribute]
 		public bool AllowBrokerAccessAgentContacts(Entities.Configuration.Configuration configuration = null)
 		{
 			if (!ExistsKeyInConfiguration(FeatureFlags.AllowBrokerAccessAgentContacts, configuration))

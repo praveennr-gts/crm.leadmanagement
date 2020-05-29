@@ -74,7 +74,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 				});
 		}
 
-		public async Task<int> UpdatePocketListingAsync(int idListing, string listingInfo, string active,
+		public async Task<int> UpdatePocketListingAsync(int idListing, string listingInfo, bool? active,
 			string zipCode, string address, string addrDisplay, string city, string state, string country,
 			string channel, string authenticationToken)
 		{
@@ -235,7 +235,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 		{
 			if (!Enum.IsDefined(typeof(ElasticSearchType), elasticSearchType) || !accountHierarchyList.Any())
 			{
-				return null;
+				return new Tuple<IEnumerable<ListingESInfo>, int>(Enumerable.Empty<ListingESInfo>(), 0);
 			}
 
 			var queryContainer = SetAccountHierarchyIdClientFilter(accountHierarchyList, idClient, listingsQueryType);

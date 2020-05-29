@@ -122,6 +122,9 @@ BEGIN
 		SET @EmailBody = REPLACE(REPLACE(REPLACE(REPLACE(@EmailBody, '{{AgentName}}', @AgentName), '{{Number}}', CONVERT(VARCHAR, @LeadCount)), '{{LeadDetails}}', @LeadDetails), '{{TemplateHeaderLogo}}', @TemplateHeaderLogo)
 	END
 
+	--Disabling Followup  Email for all clients
+	SET @FollowUpEmail=0
+
 	IF @FollowUpEmail = 1 AND ISNULL(@AgentEmail,'') <>''
 		INSERT INTO Queue_Email (
 			FromAddress

@@ -569,7 +569,7 @@ namespace LeadManagement.ajax
 
 				case GetOffices:
 				{
-					var offices = UserController.GetOffices();
+					var offices = UserController.ClientOfficesForReassign();
 					return new ProcessActionResult
 					{
 						Status = true, Data = new {offices}
@@ -816,7 +816,7 @@ namespace LeadManagement.ajax
 
 					if (status)
 					{
-						DynamicDataProviderFactory.SessionDataProvider.UpdateProfileDateTime = DateTime.Now;
+						DynamicDataProviderFactory.CookieDataProvider.UpdateProfileDateTime = DateTime.Now;
 					}
 
 					currentUser = AuthenticationManager.CurrentUser;

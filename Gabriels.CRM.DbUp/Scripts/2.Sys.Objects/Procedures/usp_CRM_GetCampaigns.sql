@@ -252,7 +252,7 @@ BEGIN
 	----------------------------------------------------------------------------------------------------------------------------  
 	IF @IdCampaignType = 10
 	BEGIN
-		SELECT IdCampaign = a.IdCampaign
+		SELECT DISTINCT IdCampaign = a.IdCampaign
 			,CampaignName = a.Name
 			,Frequency = a.Frequency
 			,SerializedFilters = a.SerializedFilters
