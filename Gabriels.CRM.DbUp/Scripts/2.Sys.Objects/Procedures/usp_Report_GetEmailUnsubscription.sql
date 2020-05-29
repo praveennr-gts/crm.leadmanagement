@@ -42,9 +42,11 @@ BEGIN
 	-- Get Unsubscription Email Details
 	--------------------------------------------------------
 	SELECT A.Email AS [Email]
+		,B.IdAgent
 		,B.AgentNameFirst + ISNULL(' ' + B.AgentNameLast, '') AS [Unsubscribed Agent]
 		,a.DateCreated AS [Date Unsubscribed]
 		,a.[Source] [Type]
+	INTO #Reports
 	FROM dbo.Configuration_UnsubscribedEmails a WITH (NOLOCK)
 	LEFT JOIN Cache_Agent B WITH (NOLOCK) ON a.IdAgent = b.IdAgent
 	LEFT JOIN @IdAgent C ON C.Value = B.IdAgent
@@ -61,9 +63,21 @@ BEGIN
 			@AgentExists = 0
 			OR C.[Value] IS NOT NULL
 			)
-		AND DateCreated >= @StartDate
-		AND DateCreated < @EndDate
-	ORDER BY [Email]
+		AND a.DateCreated >= @StartDate
+		AND a.DateCreated < @EndDate
+
+	SELECT DISTINCT R.[Email]
+		,R.[Unsubscribed Agent]
+		,R.[Date Unsubscribed]
+		,R.[Type]
+	FROM #Reports R
+	INNER JOIN Contact CT WITH (NOLOCK) ON CT.AccountHierarchy LIKE @AccountHierarchy + '%'
+		AND CT.Active = 1
+		AND CT.IdAgent = ISNULL(R.IdAgent, CT.IdAgent)
+	INNER JOIN ContactEmails CE WITH (NOLOCK) ON CT.IdContact = CE.IdContact
+		AND CE.Email = R.Email
+		AND CE.[Primary] = 1
+	ORDER BY [Email]		
 END
 GO
 
