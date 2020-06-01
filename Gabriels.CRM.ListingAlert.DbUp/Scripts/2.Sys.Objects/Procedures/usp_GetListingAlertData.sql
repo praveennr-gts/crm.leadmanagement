@@ -111,6 +111,10 @@ BEGIN
 			ELSE ''
 			END AS 'SeeMoreLink'
 		,b.AddressDisplay
+		,b.ListingAlertType
+		,SeeMoreOpenHousesUrl = 'https://www.hamptonsre.com/sales/the-hamptons-and-north-fork-ny-area/not-in-contract-alt/all-open-house'
+		,SeeMoreNewListingsUrl = 'https://www.hamptonsre.com/sales/the-hamptons-and-north-fork-ny-area/not-in-contract-alt/week-posted'
+		,SeeMorePriceReducedListingsUrl = 'https://www.hamptonsre.com/sales/the-hamptons-and-north-fork-ny-area/not-in-contract-alt/reduction-alt'
 	FROM Process_ListingAlert a WITH (NOLOCK)
 	INNER JOIN ListingAlert_Data b WITH (NOLOCK) ON a.IdCampaign = b.IdCampaign
 	INNER JOIN ListingAlerts la WITH (NOLOCK) ON a.IdCampaign = la.IdCampaign
@@ -126,7 +130,6 @@ BEGIN
 			)
 	ORDER BY a.IdCampaign
 END
-GO
 
 GRANT EXEC
 	ON [dbo].usp_GetListingAlertData
