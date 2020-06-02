@@ -19,6 +19,8 @@ using System.Threading.Tasks;
 using Gabriels.CRM.Common.Utilities;
 using System.Web.SessionState;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
+using Gabriels.CRM.BusinessLayer.MessageCenter;
+using Gabriels.CRM.Common.Enums;
 
 namespace LeadManagement.ajax
 {
@@ -91,6 +93,8 @@ namespace LeadManagement.ajax
 		public IDynamicDataProviderFactory DynamicDataProviderFactory { get; set; }
 		public ITeamsBL TeamsBL { get; set; }
 		public IListingsBL ListingsBL { get; set; }
+
+		public IMessageCenterBL MessageCenterBL { get; set; }
 
 		public override async Task<ProcessActionResult> GetActionResult(string action)
 		{
@@ -451,18 +455,18 @@ namespace LeadManagement.ajax
 						filterMonthLimit = 0;
 					}
 
-					var messages = MessageCenterController.GetAllMessageQueueItem(filterMonthLimit);
+					var messages = await MessageCenterBL.GetAllMessageQueueItem(filterMonthLimit);
 					return new ProcessActionResult
 					{
 						Status = (messages != null),
-						Data = new {messages}
+						Data = new { messages }
 					};
 				}
 
 				case PushLeadSMSMessage:
 				{
-					status = MessageCenterController.PushLeadSMSMessageQueue(
-						ActionParameters.GetInt("IdLead"),
+					status = await MessageCenterBL.PushLeadSMSMessageQueue(
+						ActionParameters.GetInt("IdContact"),
 						ActionParameters.GetString("SmsMessageBody"),
 						ActionParameters.GetString("ToPhoneNumber"));
 					return new ProcessActionResult
@@ -474,13 +478,19 @@ namespace LeadManagement.ajax
 
 				case PushMessage:
 				{
-					var messageVia = ActionParameters.GetInt("MessageVia");
+					
+					MessageType messageVia ;
+					if(!Enum.TryParse<MessageType>(ActionParameters.GetString("MessageVia"), out messageVia))
+					{
+							messageVia = MessageType.Email;
+					}
+
 					var idAgents = ActionParameters.GetString("IdAgents");
 					var body = ActionParameters.GetString("Body");
-					status = messageVia == 30
-						? MessageCenterController.PushMessageQueue(idAgents, body) &&
-						MessageCenterController.PushMessageQueue(idAgents, body, 20)
-						: MessageCenterController.PushMessageQueue(idAgents, body, messageVia);
+					status = (messageVia == MessageType.EmailAndSMS)
+						? await MessageCenterBL.PushMessageQueue(idAgents, body, MessageType.Email) &&
+						  await MessageCenterBL.PushMessageQueue(idAgents, body, MessageType.SMS)
+						: await MessageCenterBL.PushMessageQueue(idAgents, body, messageVia);
 					return new ProcessActionResult
 					{
 						Status = status

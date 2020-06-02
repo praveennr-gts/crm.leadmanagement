@@ -48,6 +48,7 @@ using Module = Autofac.Module;
 using Gabriels.CRM.BusinessLayer.Agents;
 using Gabriels.CRM.BusinessLayer.ListingSearchFilters;
 using Gabriels.CRM.BusinessLayer.MarketingAutomationSettings;
+using Gabriels.CRM.BusinessLayer.MessageCenter;
 
 namespace Gabriels.CRM.BusinessLayer
 {
@@ -119,6 +120,8 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<ListingSearchBL>().As<IListingSearchBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 
 			builder.RegisterType<TemplateEventBL>().As<ITemplateEventBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+
+			builder.RegisterType<MessageCenterBL>().As<IMessageCenterBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 
 			//Singletons
 			builder.RegisterType<ViewFeatureFlagsDictionaryProvider>().As<IViewFeatureFlagsDictionaryProvider>().SingleInstance().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);

@@ -309,6 +309,9 @@
     <Compile Include="MarketingAutomationSettings\IMarketingAutomationSettingsBL.cs" />
     <Compile Include="MarketingAutomationSettings\MarketingAutomationSettingsBL.cs" />
     <Compile Include="MarketingAutomationSettings\MarketingAutomationSettingsMapperProfile.cs" />
+    <Compile Include="MessageCenter\IMessageCenterBL.cs" />
+    <Compile Include="MessageCenter\MessageCenterBL.cs" />
+    <Compile Include="MessageCenter\MessageCenterMapperProfile.cs" />
     <Compile Include="PropertyWebsite\IPropertyWebsiteBL.cs" />
     <Compile Include="PropertyWebsite\PropertyWebsiteBL.cs" />
     <Compile Include="PropertyWebsite\PropertyWebsiteMapperProfile.cs" />
