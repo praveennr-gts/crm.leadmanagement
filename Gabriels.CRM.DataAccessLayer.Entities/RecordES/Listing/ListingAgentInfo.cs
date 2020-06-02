@@ -26,25 +26,27 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.RecordES.Listing
 		public string AgentTitle { get; set; }
 		public string AgentDestination { get; set; }
 
+		public string AgentFax { get; set; }
+		public string AgentDesignation { get; set; }
+
 		public string AgentAddressHTML { get; set; }
+		public string AgentAddress1 { get; set; }
+		public string AgentAddress2 { get; set; }
 		public string AgentAddress { get; set; }
-		public string AgentAddressStreet { get; set; }
 		public string AgentAddressCity { get; set; }
 		public string AgentAddressState { get; set; }
 		public string AgentAddressCountry { get; set; }
 		public string AgentAddressZip { get; set; }
 
-		public string AgentFax { get; set; }	
+
 		public string FacebookUrl { get; set; }
 		public string TwitterUrl { get; set; }
 		public string LinkedInUrl { get; set; }
 		public string InstagramUrl { get; set; }
 		public string YoutubeUrl { get; set; }
 
-		public string AgentAddress { get; set; }
 		public string AgentNameFirst { get; set; }
 		public string AgentNameLast { get; set; }
-		public string BrokerAddress2 { get; set; }
 		public string BrokerName { get; set; }
 		public string BrokerOfficeName { get; set; }
 		public string BrokerPhone { get; set; }

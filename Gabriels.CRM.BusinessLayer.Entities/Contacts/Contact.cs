@@ -42,6 +42,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Contacts
 		public int? IdPurchaseType { get; set; }
 		public bool? Active { get; set; }
 		public bool? SubscribedToEmails { get; set; }
+		public string UnsubscribedFrom { get; set; }
 		public string ExtraInfo { get; set; }
 		public string Phone { get; set; }
 		public string Email { get; set; }
