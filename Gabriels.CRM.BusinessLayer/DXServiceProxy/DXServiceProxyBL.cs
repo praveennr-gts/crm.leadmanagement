@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Base;
@@ -270,29 +271,42 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 		private static IEnumerable<LocationSuggestResult> GetLocationsSuggestResultFromRenoRegion(IEnumerable<RenoRegion> regions)
 		{
 			return (from region in regions
-					let locationName = GetLocationNameFromRegion(region)
+					let location = GetLocationFromRegion(region)
 					select new LocationSuggestResult
 					{
-						SuggestFull = locationName,
-						DimValId = region.EndecaId,
+						SuggestFull = location.Item2,
+						IdRegionsFull = location.Item1,
 						IdRegion = region.Id
 					}).ToList();
 		}
 
-		private static string GetLocationNameFromRegion(RenoRegion region)
+		private static Tuple<string, string> GetLocationFromRegion(RenoRegion region)
 		{
+			var locationIdRegionsFull = region.SRLevel.Equals(Convert.ToDouble(EndecaRegionLevels.Zip))
+				? region.Name
+				: region.Id.ToString(CultureInfo.InvariantCulture);
 			var locationName = region.Name;
 
-			if (region.SRLevel.Equals(Convert.ToDouble(EndecaRegionLevels.Neighborhood)) || region.SRLevel.Equals(Convert.ToDouble(EndecaRegionLevels.Zip)))
+			if (region.SRLevel.Equals(Convert.ToDouble(EndecaRegionLevels.Neighborhood)) ||
+				region.SRLevel.Equals(Convert.ToDouble(EndecaRegionLevels.Zip)))
+			{
+				locationIdRegionsFull = region.CityRegionId + "/" + locationIdRegionsFull;
 				locationName = locationName + ", " + region.City;
+			}
 
 			if (region.SRLevel > Convert.ToDouble(EndecaRegionLevels.State))
+			{
+				locationIdRegionsFull = region.StateRegionId + "/" + locationIdRegionsFull;
 				locationName = locationName + ", " + region.StateAbbreviation;
+			}
 
 			if (region.SRLevel > Convert.ToDouble(EndecaRegionLevels.Country))
+			{
+				locationIdRegionsFull = region.CountryRegionId + "/" + locationIdRegionsFull;
 				locationName = locationName + ", " + region.CountryAbbreviation;
+			}
 
-			return locationName;
+			return new Tuple<string, string>(locationIdRegionsFull, locationName);
 		}
 
 		private static OverrideContext GetOverrideContext(int idAccountGroup, int idWebsite, ushort port)

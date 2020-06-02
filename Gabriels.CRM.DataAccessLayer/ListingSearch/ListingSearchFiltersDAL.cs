@@ -139,7 +139,7 @@ namespace Gabriels.CRM.DataAccessLayer.ListingSearch
 						var address = rawRecord.Addresses.FirstOrDefault(a => a.Regions.County == county.Key);
 						if (address != null)
 						{
-							counties.Add(county.Key.Split('/').Last(), address.County.Value);
+							counties.Add(county.Key, address.County.Value);
 						}
 					}
 
@@ -148,7 +148,13 @@ namespace Gabriels.CRM.DataAccessLayer.ListingSearch
 
 			return new Dictionary<string, IEnumerable<KeyValuePair<string, string>>>
 			{
-				{ "Areas", counties.OrderBy(c => c.Value).Select(county => new KeyValuePair<string, string>(county.Value, $"{0}:{county.Key}|{county.Value}:{county.Key}")) }
+				{ "Areas", counties.OrderBy(c => c.Value).Select(county =>
+					{
+						var idRegion = county.Key.Split('/').Last();
+						return new KeyValuePair<string, string>(county.Value,
+							$"{county.Key}:{idRegion}|{county.Value}:{idRegion}");
+					})
+				}
 			};
 
 		}
