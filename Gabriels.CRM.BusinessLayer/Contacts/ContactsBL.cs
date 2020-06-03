@@ -998,7 +998,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			if (locations != null)
 			{
-				filt.Add("location", string.Join(";", locations.Select(l => l.Name)));
+				filt.Add("location", string.Join(";", locations.Select(l => l.Region.Split(':')[0])));
 			}
 
 			if (propertyTypes != null)
