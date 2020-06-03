@@ -13,5 +13,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Account
 		public int IdAccount { get; set; }
 
 		public string AccountName { get; set; }
+
+		public string AccountHierarchy { get; set; }
 	}
 }
