@@ -462,9 +462,10 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 		public async Task<IEnumerable<ListingAgent>> GetAgentContactInfoAsync(IEnumerable<string> idAgents)
 		{
-			var result = await _listingsDAL.GetAgentContactInfoAsync(string.Join(",", idAgents));
+			var idAgentsList = idAgents.ToList();
+			var result = await _listingsDAL.GetAgentContactInfoAsync(string.Join(",", idAgentsList));
 
-			return Mapper.Map<IEnumerable<ListingAgent>>(result);
+			return Mapper.Map<IEnumerable<ListingAgent>>(result).ToList().OrderBy(a => idAgentsList.IndexOf(a.AgentId));
 		}
 
 		public async Task<ListingExtraData> GetListingExtraInfoAsync(string accountHierarchy, string idListing)
