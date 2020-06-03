@@ -41,9 +41,13 @@ BEGIN
 		,DateCreated = CONVERT(VARCHAR, DateCreated, 20)
 		,SearchLocation
 	FROM dbo.vw_Personalization_Saved_Searches_Listings
+	LEFT JOIN dbo.Configuration_CorpRegionWebsiteMapping CW WITH (NOLOCK) ON CW.CorpIdWebsite = @IdWebsite
 	WHERE IdUser = @IdUser
 		AND @IdUser <> 0
-		AND IdWebsite = ISNULL(@IdWebsite, IdWebsite)
+		AND (
+			IdWebsite = ISNULL(@IdWebsite, IdWebsite)
+			OR IdWebsite = CW.RegionIdWebsite
+			)
 		AND MarkToDelete = 0
 		AND EntryType = 'Listing'
 	
@@ -68,7 +72,6 @@ BEGIN
 		AND @IdUser <> 0
 	ORDER BY DateCreated DESC
 END
-
 GO
 
 GRANT EXEC
