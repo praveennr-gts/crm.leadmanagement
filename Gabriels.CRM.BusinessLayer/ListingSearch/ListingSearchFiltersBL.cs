@@ -469,7 +469,7 @@ namespace Gabriels.CRM.BusinessLayer.ListingSearch
 			var offices = await _listingSearchFiltersDAL.GetClientOfficeAsync(idWebsite);
 			filters.Add("offices", offices.Select(
 				o => new KeyValuePair<string, string>(
-					$"{o.AccountName} ({o.IdAccount})", $"{o.IdAccount}|{o.AccountName} ({o.IdAccount})"
+					$"{o.AccountName} ({o.IdAccount})", $"{o.AccountHierarchy}|{o.AccountName} ({o.IdAccount})"
 				)));
 
 			var customNeighborhoods = await _listingSearchFiltersDAL.GetCustomNeighborhoodsAsync(idWebsite);
