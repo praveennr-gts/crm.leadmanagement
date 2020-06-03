@@ -155,6 +155,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 						}
 						return string.Empty;
 					}))
+				.ForMember(dst => dst.AreaDescription, map => map.ResolveUsing(src => src.Description?.Area?.Description.Value != null ? src.Description.Area.Description.Value : string.Empty))
 				.ForMember(dst => dst.BathsFull, map => map.ResolveUsing(src => src.Features?.Baths != null && src.Features.Baths.Full > -1 ? src.Features.Baths.Full.ToString() : string.Empty))
 				.ForMember(dst => dst.BathsPartial, map => map.ResolveUsing(src => src.Features?.Baths != null && src.Features.Baths.Partial > -1 ? src.Features.Baths.Partial.ToString() : string.Empty))
 				.ForMember(dst => dst.BathsCombined,
@@ -696,6 +697,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 							? src.Size.Interior.Imperial.Display
 							: string.Empty))
 				.ForMember(dst => dst.Subdivision, map => map.ResolveUsing(src => src.Addresses != null && src.Addresses.Length > 0 && src.Addresses[0].Subdivision.Value != null ? src.Addresses[0].Subdivision.Value : string.Empty))
+				.ForMember(dst => dst.VideoEmbedCode, map => map.ResolveUsing(src => src.Media != null && !string.IsNullOrEmpty(src.Media.VideoEmbedCode) ? src.Media.VideoEmbedCode : string.Empty))
 				.ForMember(dst => dst.VideoTour, map => map.ResolveUsing(src => src.Media != null && !string.IsNullOrEmpty(src.Media.VideoTour) ? src.Media.VideoTour : string.Empty))
 				.ForMember(dst => dst.VirtualTour, map => map.ResolveUsing(src => src.Media != null && !string.IsNullOrEmpty(src.Media.VirtualTour) ? src.Media.VirtualTour : string.Empty));
 		}
