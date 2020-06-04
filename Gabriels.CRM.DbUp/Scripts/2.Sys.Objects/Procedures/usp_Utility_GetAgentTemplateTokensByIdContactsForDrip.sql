@@ -35,6 +35,12 @@ DECLARE @AccountName VARCHAR(500)
 		,@AgentIdAccount INT
 		,@AgentPhoto VARCHAR(500)
 		,@AgentOfficeAccountWebsiteUrlDomain NVARCHAR(500)
+		,@AgentAddress1 VARCHAR(500)
+		,@AgentAddress2 VARCHAR(500)
+		,@AgentAddressCity VARCHAR(100)
+		,@AgentAddressCountry VARCHAR(100)
+		,@AgentAddressState VARCHAR(100)
+		,@AgentAddressZip VARCHAR(100)
 
 
 
@@ -87,7 +93,13 @@ DECLARE @AccountName VARCHAR(500)
 			WHEN @PrimaryIdAccount = 82278
 				THEN REPLACE(REPLACE(REPLACE(ISNULL(AccountAddress1 + ',<br/>', '') + ISNULL(' ' + AccountAddress2 + '<br/>', '') + dbo.udf_InitCap(ISNULL(AccountAddressCity + ', ', '')) + dbo.udf_InitCap(ISNULL(c.AccountAddressState, '')) + ISNULL(AccountAddressZip + ',', ',') + '<br/>' + dbo.udf_InitCap(ISNULL(AccountAddressCountry, '')), ', ,', ','), ',.', '.'), ' <br/>', '')
 			ELSE REPLACE(REPLACE(REPLACE(ISNULL(AccountAddress1 + ',<br/>', '') + ISNULL(' ' + AccountAddress2 + '<br/>', '') + dbo.udf_InitCap(ISNULL(AccountAddressCity + ', ', '')) + COALESCE(Us.Abbreviation + ' ', ISNULL(c.AccountAddressState + ' ', '')) + ISNULL(AccountAddressZip, ''), ', ,', ','), ',.', '.'), ' <br/>', '')
-			END
+			END,
+			@AgentAddress1 = ISNULL(AccountAddress1,''),
+			@AgentAddress2 = ISNULL(AccountAddress2,''),
+			@AgentAddressCity = dbo.udf_InitCap(ISNULL(AccountAddressCity + ', ', '')),
+			@AgentAddressState = dbo.udf_InitCap(COALESCE(Us.Abbreviation,c.AccountAddressState,'')),
+			@AgentAddressZip = ISNULL(AccountAddressZip,''),
+			@AgentAddressCountry = dbo.udf_InitCap(ISNULL(AccountAddressCountry, ''))
 	FROM [dbo].[Cache_Accounts_LocationInfo] c WITH (NOLOCK)
 	LEFT JOIN US_Abbreviations Us WITH (NOLOCK) ON c.AccountAddressState = Us.[state]
 	WHERE IdAccountGroup = @IdAccountGroup
@@ -100,7 +112,13 @@ DECLARE @AccountName VARCHAR(500)
 
 	IF @AgentAddressHTML = ''
 	BEGIN
-		SELECT @AgentAddressHTML = REPLACE(REPLACE(REPLACE(ISNULL(BrokerAddress1 + ',<br/>', '') + ISNULL(' ' + BrokerAddress2 + '<br/>', '') + dbo.udf_InitCap(ISNULL(BrokerAddressCity + ', ', '')) + COALESCE(Us.Abbreviation + ' ', ISNULL(c.BrokerAddressState + ' ', '')) + ISNULL(BrokerAddressZip, ''), ', ,', ','), ',.', '.'), ' <br/>', '')
+		SELECT @AgentAddressHTML = REPLACE(REPLACE(REPLACE(ISNULL(BrokerAddress1 + ',<br/>', '') + ISNULL(' ' + BrokerAddress2 + '<br/>', '') + dbo.udf_InitCap(ISNULL(BrokerAddressCity + ', ', '')) + COALESCE(Us.Abbreviation + ' ', ISNULL(c.BrokerAddressState + ' ', '')) + ISNULL(BrokerAddressZip, ''), ', ,', ','), ',.', '.'), ' <br/>', ''),
+		@AgentAddress1 = ISNULL(c.BrokerAddress1,''),
+			@AgentAddress2 = ISNULL(c.BrokerAddress2,''),
+			@AgentAddressCity = dbo.udf_InitCap(ISNULL(c.BrokerAddressCity,'')),
+			@AgentAddressState = COALESCE(Us.Abbreviation,c.BrokerAddressState,''),
+			@AgentAddressZip = ISNULL(BrokerAddressZip,''),
+			@AgentAddressCountry = ISNULL(BrokerAddressCounty,'')
 		FROM [ext].[vw_Brokers_ManuallyEntered] c WITH (NOLOCK)
 		LEFT JOIN US_Abbreviations Us WITH (NOLOCK) ON c.BrokerAddressState = Us.[state]
 		WHERE IdAccountGroup = @IdAccountGroup
@@ -287,6 +305,13 @@ DECLARE @AccountName VARCHAR(500)
 		,TwitterUrl = COALESCE(ap.TwitterUrl,CAT.TwitterUrl,'')
 		,LinkedInUrl = COALESCE(ap.LinkedInUrl,CAT.LinkedInUrl,'')
 		,InstagramUrl = COALESCE(ap.InstagramUrl,CAT.InstagramUrl,'')
+		,AgentPhoneBroker = b.AgentPhoneBroker
+		,AgentAddress1 = @AgentAddress1
+		,AgentAddress2 = @AgentAddress2
+		,AgentAddressCity = @AgentAddressCity
+		,AgentAddressCountry = @AgentAddressCountry
+		,AgentAddressState = @AgentAddressState
+		,AgentAddressZip = @AgentAddressZip
 	FROM dbo.Contact a WITH (NOLOCK)
 	INNER JOIN @IdContacts X ON a.IdContact = X.Value
 	LEFT JOIN dbo.Cache_Agent b WITH (NOLOCK) ON ISNULL(@IdAgent, a.IdAgent) = b.IdAgent --Use @IdAgent's info for sender when not NULL  
