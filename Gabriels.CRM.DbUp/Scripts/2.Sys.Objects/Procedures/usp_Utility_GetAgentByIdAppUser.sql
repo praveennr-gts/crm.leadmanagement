@@ -424,6 +424,7 @@ BEGIN
 				,PrivateListingsQueryAccountFilterType = @PrivateListingsQueryAccountFilterType
 				,AgentOfficeAccountWebsiteUrl = d.LocalSiteURL
 				,TeamName = ISNULL(a.TeamName, '')
+				,AgentPhoneBroker = a.AgentPhoneBroker
 			FROM dbo.Cache_Agent a WITH (NOLOCK)
 			LEFT JOIN AppUser b WITH (NOLOCK) ON a.IdAccount = b.IdAccount
 				AND a.IdAccountGroup = b.IdAccountGroup

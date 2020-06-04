@@ -30,7 +30,8 @@ AS
 		GTSAgentId,
 		IdTeam,
 		VideoSlides,
-		IdAgentForeignKey
+		IdAgentForeignKey,
+		AgentPhoneBroker
 	FROM [CRM_AffinityData].[facade].[vw_IndBrokersG3_Agents];
 
 

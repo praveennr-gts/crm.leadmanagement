@@ -155,24 +155,20 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 						}
 						return string.Empty;
 					}))
-				.ForMember(dst => dst.BathsFull, map => map.ResolveUsing(src => src.Features != null && src.Features.Baths != null ? src.Features.Baths.Full.ToString() : string.Empty))
-				.ForMember(dst => dst.BathsPartial, map => map.ResolveUsing(src => src.Features != null && src.Features.Baths != null ? src.Features.Baths.Partial.ToString() : string.Empty))
+				.ForMember(dst => dst.AreaDescription, map => map.ResolveUsing(src => src.Description?.Area?.Description.Value != null ? src.Description.Area.Description.Value : string.Empty))
+				.ForMember(dst => dst.BathsFull, map => map.ResolveUsing(src => src.Features?.Baths != null && src.Features.Baths.Full > -1 ? src.Features.Baths.Full.ToString() : string.Empty))
+				.ForMember(dst => dst.BathsPartial, map => map.ResolveUsing(src => src.Features?.Baths != null && src.Features.Baths.Partial > -1 ? src.Features.Baths.Partial.ToString() : string.Empty))
 				.ForMember(dst => dst.BathsCombined,
 					map => map.ResolveUsing(src =>
 					{
-						string bf = "0";
-						string bp = ".0";
-						if (src.Features != null && src.Features.Baths != null)
+						if (src.Features?.Baths == null || src.Features.Baths.Full < 0 && src.Features.Baths.Partial < 0)
 						{
-							bf = src.Features.Baths.Full.ToString();
-							if (src.Features.Baths.Partial > 0)
-							{
-								bp = ".5";
-							}
+							return string.Empty;
 						}
-						return bf + bp;
+						return (src.Features.Baths.Full > -1 ? src.Features.Baths.Full.ToString() : "0") +
+								(src.Features.Baths.Partial > 0 ? ".5" : ".0");
 					}))
-				.ForMember(dst => dst.Bedroom, map => map.ResolveUsing(src => src.Features != null ? src.Features.Bedrooms.ToString() : string.Empty))
+				.ForMember(dst => dst.Bedroom, map => map.ResolveUsing(src => src.Features?.Bedrooms != null && src.Features.Bedrooms > -1 ? src.Features.Bedrooms.ToString() : string.Empty))
 				.ForMember(dst => dst.BrokerEmails, map => map.ResolveUsing(src => src.Broker != null && src.Broker.Contact != null && !string.IsNullOrEmpty(src.Broker.Contact.Email)? src.Broker.Contact.Email : string.Empty))
 				.ForMember(dst => dst.BrokerName, map => map.ResolveUsing(src => src.Broker != null && !string.IsNullOrEmpty(src.Broker.Name) ? src.Broker.Name : string.Empty))
 				.ForMember(dst => dst.BrokerPhonePrimary, map =>
@@ -701,6 +697,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 							? src.Size.Interior.Imperial.Display
 							: string.Empty))
 				.ForMember(dst => dst.Subdivision, map => map.ResolveUsing(src => src.Addresses != null && src.Addresses.Length > 0 && src.Addresses[0].Subdivision.Value != null ? src.Addresses[0].Subdivision.Value : string.Empty))
+				.ForMember(dst => dst.VideoEmbedCode, map => map.ResolveUsing(src => src.Media != null && !string.IsNullOrEmpty(src.Media.VideoEmbedCode) ? src.Media.VideoEmbedCode : string.Empty))
 				.ForMember(dst => dst.VideoTour, map => map.ResolveUsing(src => src.Media != null && !string.IsNullOrEmpty(src.Media.VideoTour) ? src.Media.VideoTour : string.Empty))
 				.ForMember(dst => dst.VirtualTour, map => map.ResolveUsing(src => src.Media != null && !string.IsNullOrEmpty(src.Media.VirtualTour) ? src.Media.VirtualTour : string.Empty));
 		}

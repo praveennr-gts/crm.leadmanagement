@@ -49,7 +49,9 @@ SELECT
 		ExternalLinkHandler     = a.ExternalLinkHandler,
 		VideoSlides				= '',
 		IdTeam					= a.IdTeam,
-		CodeAgentType	        = a.CodeAgentType 
+		CodeAgentType	        = a.CodeAgentType,
+		IdAgentForeignKey		= a.IdAgentForeignKey,
+		AgentPhoneBroker		= a.AgentPhoneBroker
 		
 	FROM [ext].[vw_SIR_Agents] a
 		INNER JOIN [ext].[vw_SIR_Endeca_AgentsByIdWebsite] b 
@@ -89,7 +91,10 @@ SELECT
 		ExternalLinkHandler     = a.ExternalLinkHandler,
 		VideoSlides				= '',
 		IdTeam					= a.IdTeam,
-		CodeAgentType	        = a.CodeAgentType 
+		CodeAgentType	        = a.CodeAgentType,
+		IdAgentForeignKey		= a.IdAgentForeignKey,
+		AgentPhoneBroker		= a.AgentPhoneBroker
+		
 	FROM [ext].[vw_IndBrokers_Agents] a 
 		INNER JOIN [ext].[vw_IndBrokers_Endeca_AgentsByIdWebsite] b 
 			ON CAST(a.IdAccountGroup AS VARCHAR) + '-a-' + a.IdAgent = b.IdAgent
@@ -129,7 +134,10 @@ UNION
 		ExternalLinkHandler     = a.ExternalLinkHandler,
 		VideoSlides				= '',
 		IdTeam					= a.IdTeam,
-		CodeAgentType	        = a.CodeAgentType 
+		CodeAgentType	        = a.CodeAgentType,
+		IdAgentForeignKey		= a.IdAgentForeignKey,
+		AgentPhoneBroker		= a.AgentPhoneBroker
+
 	FROM [ext].[vw_CIRE_Agents] a 
 		INNER JOIN [ext].[vw_CIRE_Endeca_AgentsByIdWebsite] b 
 			ON CAST(a.IdAccountGroup AS VARCHAR) + '-a-' + a.IdAgent = b.IdAgent
@@ -170,7 +178,10 @@ UNION
 		ExternalLinkHandler     = a.ExternalLinkHandler,
 		VideoSlides				= '',
 		IdTeam					= a.IdTeam,
-		CodeAgentType	        = a.CodeAgentType 
+		CodeAgentType	        = a.CodeAgentType,
+		IdAgentForeignKey		= a.IdAgentForeignKey,
+		AgentPhoneBroker		= a.AgentPhoneBroker
+
 	FROM [ext].[vw_SIRAffG1_Agents] a 
 		INNER JOIN [ext].[vw_SIRAffG1_Endeca_AgentsByIdWebsite] b 
 			ON CAST(a.IdAccountGroup AS VARCHAR) + '-a-' + a.IdAgent = b.IdAgent
@@ -209,7 +220,10 @@ UNION
 		ExternalLinkHandler     = a.ExternalLinkHandler,
 		VideoSlides				= CAST(VideoSlides AS VARCHAR(MAX)),
 		IdTeam					= a.IdTeam,
-		CodeAgentType	        = a.CodeAgentType 
+		CodeAgentType	        = a.CodeAgentType,
+		IdAgentForeignKey		= a.IdAgentForeignKey,
+		AgentPhoneBroker		= a.AgentPhoneBroker
+
 	FROM [ext].[vw_IndBrokersG2_Agents] a
 		INNER JOIN [ext].[vw_IndBrokersG2_Endeca_AgentsByIdWebsite] b 
 			ON CAST(a.IdAccountGroup AS VARCHAR) + '-a-' + a.IdAgent = b.IdAgent 
@@ -248,7 +262,10 @@ UNION
 		ExternalLinkHandler     = a.ExternalLinkHandler,
 		VideoSlides				= CAST(VideoSlides AS VARCHAR(MAX)),
 		IdTeam					= a.IdTeam,
-		CodeAgentType	        = a.CodeAgentType 
+		CodeAgentType	        = a.CodeAgentType,
+		IdAgentForeignKey		= a.IdAgentForeignKey,
+		AgentPhoneBroker		= a.AgentPhoneBroker
+
 	FROM [ext].[vw_IndBrokersG3_Agents] a
 		INNER JOIN [ext].[vw_IndBrokersG3_Endeca_AgentsByIdWebsite] b 
 			ON CAST(a.IdAccountGroup AS VARCHAR) + '-a-' + a.IdAgent = b.IdAgent 
@@ -261,5 +278,7 @@ UNION
 				AND b.IdAgent_Web = d.IdAgent_Web
 				AND d.FieldName = 'DecodeSpokenLanguages'
 GO
+
+
 
 

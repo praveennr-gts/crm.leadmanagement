@@ -392,6 +392,7 @@
 		DeleteProjectAttachment,
 		GoogleOAuth,
 		Office365OAuth,
+		BuysideOAuth,
 		GetContactTypesByIdContact,
 		GetContactTypesByIdWebsite,
 		GetContactCompaniesByIdWebsite,

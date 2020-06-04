@@ -49,6 +49,8 @@ BEGIN
 			,ExternalLinkHandler
 			,IdTeam
 			,CodeAgentType
+			,IdAgentForeignKey
+			,AgentPhoneBroker
 			) (
 			SELECT AdminGroup
 			,IdAccount
@@ -71,7 +73,9 @@ BEGIN
 			,GTSAgentId
 			,ExternalLinkHandler
 			,IdTeam
-			,CodeAgentType FROM vw_Afterloading_Agents a WITH (NOLOCK) WHERE EXISTS (
+			,CodeAgentType
+			,IdAgentForeignKey
+			,AgentPhoneBroker FROM vw_Afterloading_Agents a WITH (NOLOCK) WHERE EXISTS (
 				SELECT 1
 				FROM Cache_AccountGroup WITH (NOLOCK)
 				WHERE IdAccountGroup = a.IdAccountGroup
@@ -99,6 +103,8 @@ BEGIN
 			,''
 			,''
 			,''
+			,NULL
+			,NULL
 			,NULL
 			,NULL FROM Auxiliary_Agent WITH (NOLOCK) WHERE Active = 'Y'
 			)
@@ -307,6 +313,11 @@ BEGIN
 		FROM InternalProcessing_Cache_Agent
 		WHERE IdWebsite = 539
 
+		---https://workflow.gabriels.net/browse/CLM-12314
+		Update InternalProcessing_Cache_Agent
+		Set AgentEmail=LEFT(AgentEmail, CHARINDEX('^',AgentEmail) - 1)
+		Where AgentEmail LIKE '%^%'
+
 		----------- Compare Old And New Agent Counts -----------
 		SELECT AdminGroup
 			,COUNT(*) AS Num
@@ -370,6 +381,8 @@ BEGIN
 			,ExternalLinkHandler
 			,IdTeam
 			,CodeAgentType
+			,IdAgentForeignKey
+			,AgentPhoneBroker
 			)
 		SELECT AdminGroup
 			,IdAccount
@@ -391,6 +404,8 @@ BEGIN
 			,ExternalLinkHandler
 			,IdTeam
 			,CodeAgentType
+			,IdAgentForeignKey
+			,AgentPhoneBroker
 		FROM InternalProcessing_Cache_Agent a WITH (NOLOCK)
 		WHERE EXISTS (
 				SELECT *
@@ -650,9 +665,9 @@ BEGIN
 			END
 		END
 
-		-----------------------------------------------------------------------------------------------------------------------------------------------------
-		----------- For the request of CLM-12159 --- Listing Alerts - Price Reduced & Newly Listed
-		----------------------------------------------------------------------------------------------------------
+		-------------------------------------------------------------------------------------------------------------------------------------------------------
+		------------- For the request of CLM-12159 --- Listing Alerts - Price Reduced & Newly Listed
+		------------------------------------------------------------------------------------------------------------
 		--CREATE TABLE #New_HamptonreAgent (
 		--	Id INT Identity
 		--	,AgentNameFirst VARCHAR(50)
@@ -779,7 +794,6 @@ BEGIN
 
 
 		--END	
-
 		
 		-----------------------------------------------------------------------------------------------------------------------------------------------------
 		----------- For the request of CLM-7491 --- Refresh company contacts of TTR
@@ -1760,6 +1774,8 @@ BEGIN
 		SELECT ERROR_MESSAGE()
 	END CATCH
 END
+GO
+
 GRANT EXEC
 	ON [dbo].usp_Cache_RefreshAgent
 	TO [crm]
