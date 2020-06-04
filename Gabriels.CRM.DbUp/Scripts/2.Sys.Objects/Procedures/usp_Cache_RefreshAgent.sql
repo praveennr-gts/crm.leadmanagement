@@ -50,6 +50,7 @@ BEGIN
 			,IdTeam
 			,CodeAgentType
 			,IdAgentForeignKey
+			,AgentPhoneBroker
 			) (
 			SELECT AdminGroup
 			,IdAccount
@@ -73,7 +74,8 @@ BEGIN
 			,ExternalLinkHandler
 			,IdTeam
 			,CodeAgentType
-			,IdAgentForeignKey FROM vw_Afterloading_Agents a WITH (NOLOCK) WHERE EXISTS (
+			,IdAgentForeignKey
+			,AgentPhoneBroker FROM vw_Afterloading_Agents a WITH (NOLOCK) WHERE EXISTS (
 				SELECT 1
 				FROM Cache_AccountGroup WITH (NOLOCK)
 				WHERE IdAccountGroup = a.IdAccountGroup
@@ -101,6 +103,7 @@ BEGIN
 			,''
 			,''
 			,''
+			,NULL
 			,NULL
 			,NULL
 			,NULL FROM Auxiliary_Agent WITH (NOLOCK) WHERE Active = 'Y'
@@ -379,6 +382,7 @@ BEGIN
 			,IdTeam
 			,CodeAgentType
 			,IdAgentForeignKey
+			,AgentPhoneBroker
 			)
 		SELECT AdminGroup
 			,IdAccount
@@ -401,6 +405,7 @@ BEGIN
 			,IdTeam
 			,CodeAgentType
 			,IdAgentForeignKey
+			,AgentPhoneBroker
 		FROM InternalProcessing_Cache_Agent a WITH (NOLOCK)
 		WHERE EXISTS (
 				SELECT *

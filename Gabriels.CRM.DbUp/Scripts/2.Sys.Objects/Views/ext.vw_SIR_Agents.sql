@@ -30,10 +30,10 @@ AS
 		GTSAgentId,
 		IdTeam,
 		VideoSlides,
-		IdAgentForeignKey
+		IdAgentForeignKey,
+		AgentPhoneBroker
 	FROM [CRM_AffinityData].[facade].[vw_SIR_Agents];
 
 
 GO
-
 

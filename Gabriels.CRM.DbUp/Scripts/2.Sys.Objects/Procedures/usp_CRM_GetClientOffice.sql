@@ -23,6 +23,7 @@ BEGIN
 	SELECT DISTINCT 'Office' + ISNULL(' - ' + c.AccountAddress1 + ', ' + c.AccountAddressCity, '') AS AccountName
 		,a.IdAccountGroup
 		,a.IdAccount
+		,a.AccountHierarchy
 	FROM dbo.Cache_ParentAccounts a
 	LEFT JOIN [dbo].[Cache_Accounts_LocationInfo] c ON a.IdAccountGroup = c.IdAccountGroup
 		AND a.IdAccount = c.IdAccount
