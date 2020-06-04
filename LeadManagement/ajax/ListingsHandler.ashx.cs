@@ -255,7 +255,7 @@ namespace LeadManagement.ajax
 
 				case GetListingImpressionsReportData:
 				{
-					var listingImpressions = await ListingsBL.GetlistingImpressionsReportDataAsync(
+					var listingImpressions = await ListingsBL.GetListingImpressionsReportDataAsync(
 						ActionParameters.GetString("idListing"),
 						ActionParameters.GetInt("mode"),
 						ActionParameters.GetDateTimeOrNull("startDate"),
