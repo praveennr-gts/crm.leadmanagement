@@ -96,7 +96,9 @@ BEGIN
 		,IdAppUser = ISNULL(b.IdAppUser, 0)
 		,AgentOfficeAccountWebsiteUrl = ISNULL(d.LocalSiteURL,'')
 		,TeamName = ISNULL(a.TeamName,'')
+		,AgentPhoneBroker = ca.AgentPhoneBroker
 	FROM dbo.Cache_Agent_ContactInfo a WITH (NOLOCK)
+	INNER JOIN Cache_Agent ca WITH (NOLOCK) ON a.IdAgent = ca.IdAgent		
 	INNER JOIN dbo.Cache_ParentAccounts d WITH (NOLOCK) ON a.IdAccount = d.IdAccount
 		AND a.IdAccountGroup = d.IdAccountGroup
 	LEFT JOIN US_Abbreviations Us WITH (NOLOCK) ON a.AccountAddressState = Us.[state]
