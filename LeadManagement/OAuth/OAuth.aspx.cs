@@ -88,7 +88,7 @@ namespace LeadManagement
 												oauthSyncConfiguration.sso_uri,
 												oauthSyncConfiguration.client_id,
 												obj.access_token,
-												currentUser.IdAgent,
+												currentUser.ReferenceAgentId,
 												currentUser.Email);
 											Session.Remove(userState);
 											Response.Redirect(loginUrl);

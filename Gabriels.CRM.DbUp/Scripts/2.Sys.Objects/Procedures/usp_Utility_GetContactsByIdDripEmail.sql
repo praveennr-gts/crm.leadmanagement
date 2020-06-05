@@ -297,6 +297,7 @@ BEGIN
 		,LinkedInUrl = ISNULL(COALESCE(ap.LinkedInUrl,CAT.LinkedInUrl,CWSS.LinkedInUrl),'')
 		,InstagramUrl = ISNULL(COALESCE(ap.InstagramUrl,CAT.InstagramUrl,CWSS.InstagramUrl),'')
 		,YoutubeUrl = ISNULL(CAT.youtubeurl,'')
+		,AgentPhoneBroker = b.AgentPhoneBroker
 	FROM dbo.Contact a WITH (NOLOCK)
 	INNER JOIN #Contacts X ON a.IdContact = X.IdContact
 	LEFT JOIN dbo.Cache_Agent b WITH (NOLOCK) ON ISNULL(@IdAgent, a.IdAgent) = b.IdAgent --Use @IdAgent's info for sender when not NULL  
