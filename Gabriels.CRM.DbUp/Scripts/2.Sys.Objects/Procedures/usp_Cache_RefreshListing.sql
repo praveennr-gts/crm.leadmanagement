@@ -31,21 +31,19 @@ BEGIN
 			,AreaDescription
 			,OrderNo
 			)
-		SELECT AdminGroup = a.AdminGroup
-			,IdWebsite = b.IdWebsite
-			,IdAccountGroup = a.IdAccountGroup
-			,IdAccount = LEFT(a.IdListing, CHARINDEX('-', a.IdListing) - 1)
-			,IdListing = LOWER(a.IdListing)
-			,IdListing_Web = LOWER(CONVERT(VARCHAR, b.IdWebsite) + '-l-' + a.IdListing)
-			,AreaDescription = a.AreaDescription
-			,OrderNo = ROW_NUMBER() OVER (
-				PARTITION BY a.IdAccountGroup
-				,CONVERT(VARCHAR, b.IdWebsite) + '-l-' + a.IdListing ORDER BY LEN(a.AreaDescription) DESC
-				)
-		FROM dbo.vw_DP_Listings_AreaDesc a WITH (NOLOCK)
-		INNER JOIN dbo.Cache_Internal_AccountWebsiteLink b WITH (NOLOCK) ON a.IdAccountGroup = b.IdAccountGroup
-			AND LEFT(a.IdListing, CHARINDEX('-', a.IdListing) - 1) = b.IdAccount
-		WHERE ISNULL(a.AreaDescription, '') <> ''
+		SELECT 
+			AdminGroup = 'SIR',
+			IdWebsite = b.IdWebsite,
+			IdAccountGroup = a.IdAccountGroup,
+			IdAccount = a.IdAccount,
+			IdListing = SUBSTRING(a.IdListing, CHARINDEX('-l-', a.IdListing) + 3, LEN(a.IdListing)),
+			IdListing_Web = b.IdListing_Web,
+			AreaDescription = a.AreaDescription,
+			OrderNo = 1
+		FROM [ext].vw_SIR_Endeca_Listings a
+			INNER JOIN [ext].vw_SIR_Endeca_ListingsByIdWebsite b
+				ON a.IdListing = b.IdListing
+		WHERE a.AreaDescription <> ''
 
 		/*INSERT INTO crm.dbo.Queue_Email  
    (  
