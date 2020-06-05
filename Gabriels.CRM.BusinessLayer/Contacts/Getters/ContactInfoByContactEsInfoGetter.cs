@@ -151,8 +151,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Getters
 
 						contactInfo.Locations = regions.ToList().ConvertAll(item => new ContactLocationInfo
 						{
-							Name = string.Format("{0}, {1}, {2}", item.City, item.StateAbbreviation, item.CountryAbbreviation),
-							Region = string.Format("{0}:{1}", item.EndecaId, item.CityRegionId)
+							Name = item.SuggestFull,
+							Region = $"{item.IdRegionsFull}:{item.IdRegion}"
 						});
 					}
 				}

@@ -219,16 +219,16 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			return response.Diagnostics.Success ? response.Result.ToList() : new List<RenoRegion>();
 		}
 
-		public async Task<IEnumerable<RenoRegion>> GetRegionsBySeoPathsAsync(IEnumerable<string> regionSeoPaths)
+		public async Task<IEnumerable<LocationSuggestResult>> GetRegionsBySeoPathsAsync(IEnumerable<string> regionSeoPaths)
 		{
-			if (regionSeoPaths == null || !regionSeoPaths.Any()) return new List<RenoRegion>();
+			if (regionSeoPaths == null || !regionSeoPaths.Any()) return new List<LocationSuggestResult>();
 
 			var currentUser = _applicationUserProvider.GetApplicationUser();
 			var idWebsite = currentUser.Website.ClientIdWebsite;
 			var connectionInfo = await _endecaConfigurationProvider.GetConnectionInfoAsync(idWebsite, PipelineType.ActiveListings);
 
 			if (connectionInfo == null)
-				return new List<RenoRegion>();
+				return new List<LocationSuggestResult>();
 
 			var request = new RegionsBySeoPathsRequest
 			{
@@ -240,7 +240,9 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 
 			var response = await dxServiceClient.GetRegionsBySeoPathsAsync(request);
 
-			return response.Diagnostics.Success ? response.Result.ToList() : new List<RenoRegion>();
+			return response.Diagnostics.Success
+				? GetLocationsSuggestResultFromRenoRegion(response.Result)
+				: new List<LocationSuggestResult>();
 		}
 
 		public async Task<IEnumerable<LocationSuggestResult>> GetRegionsByZipAsync(string zip)

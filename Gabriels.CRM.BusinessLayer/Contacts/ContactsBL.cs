@@ -998,7 +998,12 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			if (locations != null)
 			{
-				filt.Add("location", string.Join(";", locations.Select(l => l.Region.Split(':')[0])));
+				var locationRegions = locations.Select(l =>
+					!string.IsNullOrEmpty(l.Region) ? l.Region.Split(':')[0] : string.Empty).ToList();
+				if (locationRegions.Any())
+				{
+					filt.Add("location", string.Join(";", locationRegions));
+				}
 			}
 
 			if (propertyTypes != null)
@@ -1008,7 +1013,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			if (channels != null)
 			{
-				filt.Add("type", string.Join(";", channels.Select(c => c.Name)));
+				filt.Add("channel", string.Join(";", channels.Select(c => c.Name)));
 			}
 
 			var fields = new string[] { "addresses.street", "addresses.city", "addresses.stateAbbreviation", "addresses.zip", "price", "features.bedrooms", "features.baths", "account", "meta.idWeb", "meta.type", "agents.id" };
