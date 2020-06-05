@@ -225,7 +225,7 @@ BEGIN
 	SELECT @ClientIdWebsite = ClientIdWebsite
 	FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
-		AND @IdAccount = @IdAccount
+		AND IdAccount = @IdAccount
 
 	IF EXISTS (
 			SELECT TOP 1 1
