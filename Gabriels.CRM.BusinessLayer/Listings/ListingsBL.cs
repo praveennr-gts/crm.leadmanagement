@@ -198,32 +198,23 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 				rec => Convert.ToDateTime(rec.ReportDate));
 
 			var listingImpressionsByDate = listingImpressions
-				.GroupBy(li => new {li.ReportDate, li.IdWebsite})
+				.GroupBy(li => li.ReportDate)
 				.Select(lg => new
 				{
 					ResultPageTotal = lg.Sum(r => r.ResultPageViews),
 					DetailPageTotal = lg.Sum(r => r.DetailsPageViews),
 					ClickThroughsTotal = lg.Sum(r => r.ClickThroughs),
-					SitesResultPageImpressions = new[]
-					{
-						new KeyValuePair<Website, int>(
-							new Website(lg.First().IdWebsite, lg.First().WebsiteUrl, lg.First().WebsiteName),
-							lg.First().ResultPageViews)
-					},
-					SitesDetailPageImpressions = new[]
-					{
-						new KeyValuePair<Website, int>(
-							new Website(lg.First().IdWebsite, lg.First().WebsiteUrl, lg.First().WebsiteName),
-							lg.First().DetailsPageViews)
-					},
-					SitesClickTroughs = new[]
-					{
-						new KeyValuePair<Website, double>(
-							new Website(lg.First().IdWebsite, lg.First().WebsiteUrl, lg.First().WebsiteName),
-							Math.Round(lg.First().ResultPageViews != 0
-								? (lg.First().ClickThroughs * 100.0) / lg.First().ResultPageViews
-								: 0, 2))
-					},
+					SitesResultPageImpressions = lg.Select(info => new KeyValuePair<Website, int>(
+						new Website(info.IdWebsite, info.WebsiteUrl, info.WebsiteName),
+						info.ResultPageViews)).ToArray(),
+					SitesDetailPageImpressions = lg.Select(info => new KeyValuePair<Website, int>(
+						new Website(info.IdWebsite, info.WebsiteUrl, info.WebsiteName),
+						info.DetailsPageViews)).ToArray(),
+					SitesClickTroughs = lg.Select(info => new KeyValuePair<Website, double>(
+						new Website(info.IdWebsite, info.WebsiteUrl, info.WebsiteName),
+						Math.Round(info.ResultPageViews != 0
+							? (info.ClickThroughs * 100.0) / info.ResultPageViews
+							: 0, 2))).ToArray(),
 					Date = lg.Select(r => r.ReportDate).FirstOrDefault()
 				}).ToArray();
 
