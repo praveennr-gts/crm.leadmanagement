@@ -722,7 +722,8 @@ namespace LeadManagement.ajax
 						IncludeMyListingInDailyQuickLook = currentUser.IncludeMyListingInDailyQuickLook,
 						ConfluenceHelpEnabled = currentUser.ConfluenceHelpEnabled,
 						LowResolutionLimit = currentUser.LowResolutionLimit,
-						AuthorizeLogInAs = currentUser.AuthorizeLogInAs
+						AuthorizeLogInAs = currentUser.AuthorizeLogInAs,
+						ReferenceAgentId = currentUser.ReferenceAgentId
 					};
 					return new ProcessActionResult
 					{
@@ -864,7 +865,8 @@ namespace LeadManagement.ajax
 						IncludeMyListingInDailyQuickLook = currentUser.IncludeMyListingInDailyQuickLook,
 						ConfluenceHelpEnabled = currentUser.ConfluenceHelpEnabled,
 						LowResolutionLimit = currentUser.LowResolutionLimit,
-						AuthorizeLogInAs = currentUser.AuthorizeLogInAs
+						AuthorizeLogInAs = currentUser.AuthorizeLogInAs,
+						ReferenceAgentId = currentUser.ReferenceAgentId
 					};
 					actionResult.Data = new
 					{

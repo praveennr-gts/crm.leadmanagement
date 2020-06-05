@@ -89,7 +89,9 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Account
 		public bool IncludeMyListingInDailyQuickLook { get; set; }
 
 		public bool AuthorizeLogInAs { get; set; }
-		
+
+		public string ReferenceAgentId { get; set; }
+
 		public bool ConfluenceHelpEnabled { get; set; }
 
 		public int RecordType { get; set; }
