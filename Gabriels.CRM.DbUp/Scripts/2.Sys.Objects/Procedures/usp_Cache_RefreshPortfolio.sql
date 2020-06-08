@@ -295,6 +295,9 @@ BEGIN
 		FROM #RegisteredUsers
 		WHERE IdUser > @IdUser
 	END
+	
+	EXEC usp_CRM_Saved_Searches_Listings_Notification
+	
 END
 
 GRANT EXEC
