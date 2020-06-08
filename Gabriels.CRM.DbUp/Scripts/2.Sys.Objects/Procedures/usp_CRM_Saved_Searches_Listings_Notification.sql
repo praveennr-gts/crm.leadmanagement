@@ -13,17 +13,14 @@ AS
 BEGIN
 	SET NOCOUNT ON;
 
-	DECLARE @Body VARCHAR(MAX)
-		,@FromAddress VARCHAR(4000) = 'Elliman studio <crm@elliman.com>'
-		,@ToAddress VARCHAR(4000)
-		,@CCAddress VARCHAR(4000) = 'praveen@gabriels.net,ragul@gabriels.net,vinoth@gabriels.net,ramkumar@gabriels.net'
-		,@Subject VARCHAR(200)
+	DECLARE @BCCAddress VARCHAR(4000) = 'praveen@gabriels.net,ragul@gabriels.net,vinoth@gabriels.net,ramkumar@gabriels.net'
 		,@IdSMTP INT = 100
 
 	CREATE TABLE #Queue_Email (
 		ToAddress VARCHAR(4000)
 		,Subject VARCHAR(200)
 		,Body VARCHAR(MAX)
+		,FromAddress VARCHAR(4000)
 		)
 
 	INSERT INTO Archive_Saved_Searches_Listings (
@@ -74,56 +71,12 @@ BEGIN
 		ToAddress
 		,Subject
 		,Body
+		,FromAddress
 		)
 	SELECT ISNULL(AU.ContactEmail, AU.Email)
-		,ISNULL(C.FirstName, '') + ' ' + ISNULL(C.LastName, '') + ' Has Saved a New Listing'
-		,
-		'<table align="center" border="0" cellpadding="0" cellspacing="0" style="background-color: #ebebeb;" width="100%">
-   <tbody>
-      <tr>
-         <td style="padding: 32px;" valign="top" width="600">
-            <table align="center" border="0" cellpadding="0" cellspacing="0" height="100%" style="background-color: #FFFFFF;border-radius: 8px 8px 8px 8px;" width="600">
-               <tbody>
-                  <tr>
-                     <td valign="top">
-                        <table align="center" border="0" cellpadding="0" cellspacing="0" width="500">
-                           <tbody>
-                              <tr>
-                                 <td align="center" style="padding: 16px;" valign="top"><a href="#" target="_blank"><img align="center" src="https://s3.amazonaws.com/xcelerate.xcelerate-us/logos/dark/elliman.png" width="350" /> </a></td>
-                              </tr>
-                              <tr>
-                                 <td align="center" valign="top">
-                                    <table border="0" cellpadding="0" cellspacing="0" width="500">
-                                       <tbody>
-                                          <tr>
-                                             <td style="border-bottom: 1px solid #4A7EBB;" valign="top"></td>
-                                          </tr>
-                                       </tbody>
-                                    </table>
-                                 </td>
-                              </tr>
-                           </tbody>
-                        </table>
-                     </td>
-                  </tr>
-                  <tr>
-                     <td style="padding: 16px 100px;" valign="top">
-                        <table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
-                           <tbody>
-                              <tr>
-                                 <td style="font-family: Arial, Helvetica, sans-serif;font-size: 16px;line-height: 22px;text-align: left;padding-bottom: 35px;color:#000000;" valign="top"><a href="http://' 
-		+ CU.WebsiteUrl + '/ContactDetail/' + CONVERT(VARCHAR, C.IdContact) + '">' + ISNULL(C.FirstName, '') + ' ' + ISNULL(C.LastName, '') + '</a> has saved the following new listing(s) <a href="http://' + WU.WebsiteUrl + '/id/' + S.CallString + '"> http://' + WU.WebsiteUrl + '/id/' + S.CallString + '</a>.</td>
-                              </tr>
-                           </tbody>
-                        </table>
-                     </td>
-                  </tr>
-               </tbody>
-            </table>
-         </td>
-      </tr>
-   </tbody>
-</table>'
+		,REPLACE(ET.Subject, '{{ContactName}}', ISNULL(C.FirstName, '') + ' ' + ISNULL(C.LastName, ''))
+		,REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(ET.Body, '{{ContactName}}', ISNULL(C.FirstName, '') + ' ' + ISNULL(C.LastName, '')), '{{ContactURL}}', 'http://' + CU.WebsiteUrl + '/ContactDetail/' + CONVERT(VARCHAR, C.IdContact)), '{{ListingURL}}', 'http://' + CU.WebsiteUrl + '/ListingDetail/' + S.CallString), '{{Title}}', S.Title), '{{TemplateHeaderLogo}}', CF.TemplateHeaderLogo)
+		,ET.DefaultFrom
 	FROM Saved_Searches_Listings S
 	INNER JOIN Configuration_SavedSearchesListings_Notifications CN ON S.IdWebsite = CN.IdWebsite
 		AND CN.IsEnabled = 1
@@ -136,8 +89,12 @@ BEGIN
 			CU.IdAccount = C.IdAccount
 			OR CU.IdAccount = 0
 			)
-	LEFT JOIN [ext].[vw_CMS_WebsiteURLsPerId] WU ON S.IdWebsite = WU.IdWebsite
-		AND WU.IsDefault = 1
+	LEFT JOIN EmailTemplate ET WITH (NOLOCK) ON ET.Name = 'Saved New Listing Notification'
+	LEFT JOIN Configuration_Feature CF ON CF.IdAccountGroup = C.IdAccountGroup
+		AND (
+			CF.IdAccount = C.IdAccount
+			OR CF.IdAccount = 0
+			)
 	WHERE ISNULL(C.IdAgent, '') <> ''
 		AND C.Active = 1
 		AND AU.Active = 'Y'
@@ -147,56 +104,12 @@ BEGIN
 		ToAddress
 		,Subject
 		,Body
+		,FromAddress
 		)
 	SELECT ISNULL(AU.ContactEmail, AU.Email)
-		,ISNULL(C.FirstName, '') + ' ' + ISNULL(C.LastName, '') + ' Has Saved a New Search'
-		,
-		'<table align="center" border="0" cellpadding="0" cellspacing="0" style="background-color: #ebebeb;" width="100%">
-   <tbody>
-      <tr>
-         <td style="padding: 32px;" valign="top" width="600">
-            <table align="center" border="0" cellpadding="0" cellspacing="0" height="100%" style="background-color: #FFFFFF;border-radius: 8px 8px 8px 8px;" width="600">
-               <tbody>
-                  <tr>
-                     <td valign="top">
-                        <table align="center" border="0" cellpadding="0" cellspacing="0" width="500">
-                           <tbody>
-                              <tr>
-                                 <td align="center" style="padding: 16px;" valign="top"><a href="#" target="_blank"><img align="center" src="https://s3.amazonaws.com/xcelerate.xcelerate-us/logos/dark/elliman.png" width="350" /> </a></td>
-                              </tr>
-                              <tr>
-                                 <td align="center" valign="top">
-                                    <table border="0" cellpadding="0" cellspacing="0" width="500">
-                                       <tbody>
-                                          <tr>
-                                             <td style="border-bottom: 1px solid #4A7EBB;" valign="top"></td>
-                                          </tr>
-                                       </tbody>
-                                    </table>
-                                 </td>
-                              </tr>
-                           </tbody>
-                        </table>
-                     </td>
-                  </tr>
-                  <tr>
-                     <td style="padding: 16px 100px;" valign="top">
-                        <table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
-                           <tbody>
-                              <tr>
-                                 <td style="font-family: Arial, Helvetica, sans-serif;font-size: 16px;line-height: 22px;text-align: left;padding-bottom: 35px;color:#000000;" valign="top"><a href="http://' 
-		+ CU.WebsiteUrl + '/ContactDetail/' + CONVERT(VARCHAR, C.IdContact) + '">' + ISNULL(C.FirstName, '') + ' ' + ISNULL(C.LastName, '') + '</a> has saved a new search.</td>
-                              </tr>
-                           </tbody>
-                        </table>
-                     </td>
-                  </tr>
-               </tbody>
-            </table>
-         </td>
-      </tr>
-   </tbody>
-</table>'
+		,REPLACE(ET.Subject, '{{ContactName}}', ISNULL(C.FirstName, '') + ' ' + ISNULL(C.LastName, ''))
+		,REPLACE(REPLACE(REPLACE(ET.Body, '{{ContactName}}', ISNULL(C.FirstName, '') + ' ' + ISNULL(C.LastName, '')), '{{ContactURL}}', 'http://' + CU.WebsiteUrl + '/ContactDetail/' + CONVERT(VARCHAR, C.IdContact)), '{{TemplateHeaderLogo}}', CF.TemplateHeaderLogo)
+		,ET.DefaultFrom
 	FROM Saved_Searches_Listings S
 	INNER JOIN Configuration_SavedSearchesListings_Notifications CN ON S.IdWebsite = CN.IdWebsite
 		AND CN.IsEnabled = 1
@@ -209,8 +122,12 @@ BEGIN
 			CU.IdAccount = C.IdAccount
 			OR CU.IdAccount = 0
 			)
-	LEFT JOIN [ext].[vw_CMS_WebsiteURLsPerId] WU ON S.IdWebsite = WU.IdWebsite
-		AND WU.IsDefault = 1
+	LEFT JOIN EmailTemplate ET WITH (NOLOCK) ON ET.Name = 'Saved New Listing Search Notification'
+	LEFT JOIN Configuration_Feature CF ON CF.IdAccountGroup = C.IdAccountGroup
+		AND (
+			CF.IdAccount = C.IdAccount
+			OR CF.IdAccount = 0
+			)
 	WHERE ISNULL(C.IdAgent, '') <> ''
 		AND C.Active = 1
 		AND AU.Active = 'Y'
@@ -234,11 +151,11 @@ BEGIN
 			,DateCreated
 			,IdSMTPConfig
 			)
-		SELECT @FromAddress
+		SELECT FromAddress
 			,''
 			,ToAddress
 			,''
-			,@CCAddress
+			,@BCCAddress
 			,Subject
 			,Body
 			,''
