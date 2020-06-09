@@ -8,10 +8,10 @@ IF OBJECT_ID('usp_Utility_ProcessSMSQueue') IS NOT NULL
 	DROP PROCEDURE usp_Utility_ProcessSMSQueue
 GO
 
-CREATE PROCEDURE [dbo].[usp_Utility_ProcessSMSQueue]
+CREATE PROCEDURE [dbo].[usp_Utility_ProcessSMSQueue] @NoOfRecords INT = 20
 AS
 BEGIN
-	SELECT [IdQueueSMS]
+	SELECT TOP (@NoOfRecords) [IdQueueSMS]
 		,[IdAccountGroup]
 		,[IdAccount]
 		,[ToPhoneNumber]
