@@ -4,7 +4,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Account
 {
 	public class RegionInfo : IEntity
 	{
-		public int IdRegion { get; set; }
+		public decimal IdRegion { get; set; }
 		public string RegionName { get; set; }
 	}
 }

@@ -6,12 +6,12 @@ param (
 if (-not (Test-Path env:SystemBuildConfiguration)) { 
 	$env:SystemBuildConfiguration = 'debug'
 }
-if (-not (Test-Path env:SystemWorkingFolder)) { 
-	$env:SystemWorkingFolder = 'c:\code'
-}
-if (-not (Test-Path env:SystemArtifactsFolder)) { 
-	$env:SystemArtifactsFolder = 'c:\artifacts'
-}
+
+$env:SystemWorkingFolder = ${PWD}
+#$env:SystemWorkingFolder += "\code"
+
+$env:SystemArtifactsFolder = ${PWD}
+$env:SystemArtifactsFolder += "\artifacts"
 
 # create artifacts folder if it doesn't exist
 New-Item -ItemType Directory -Force -Path $env:SystemArtifactsFolder | Out-Null
@@ -27,6 +27,8 @@ if ($targetsArray.Contains("build")) {
 	###
 	### run clean and rebuild targets for LeadManagement.sln
 	###
+	& $env:SystemWorkingFolder\.nuget\nuget.exe restore $env:SystemWorkingFolder\LeadManagement.sln
+	
 	& "C:\Program Files (x86)\Microsoft Visual Studio\2019\BuildTools\MSBuild\Current\Bin\MSBuild" $env:SystemWorkingFolder\LeadManagement.sln /p:GenerateSerializationAssemblies=Off /p:Configuration=$env:SystemBuildConfiguration /t:Clean,Rebuild /v:minimal
 
 	# check result
@@ -46,7 +48,7 @@ if ($targetsArray.Contains("sqllint")) {
 	& npm install
 	
 	# build path to zip file for the sql lint report
-	$destinationTempFolder = "c:\tsqllint_report_tmp\";
+	$destinationTempFolder = "${PWD}\tsqllint_report_tmp\";
 	New-Item -ItemType Directory -Force -Path $destinationTempFolder | Out-Null
 	$sqlLintReportFilePath = $destinationTempFolder + "\tsqllint_report.txt";
 	# make sure a report file doesn't already exist
@@ -107,7 +109,7 @@ if ($targetsArray.Contains("unittest")) {
 	}
 
 	# generate coverage report
-	$coverageReportTempFolder = "c:\coverage_report_tmp";
+	$coverageReportTempFolder = "${PWD}\coverage_report_tmp";
 	Remove-Item -Force $coverageReportTempFolder -ErrorAction SilentlyContinue
 	& "$env:ReportGeneratorPath\ReportGenerator.exe" -verbosity:warning -reports:"$env:SystemArtifactsFolder\coverage_report_raw.xml" -targetdir:$coverageReportTempFolder
 
@@ -141,7 +143,7 @@ if ($targetsArray.Contains("dbuptest")) {
 if ($targetsArray.Contains("publish")) {
 	Write-Host "`n>> Publishing code `n`n" -ForegroundColor DarkGreen
 
-	$codePublishTempFolder = "c:\code_publish_tmp";
+	$codePublishTempFolder = "${PWD}\code_publish_tmp";
 	
 	###
 	### publish web application LeadManagement\LeadManagement.csproj

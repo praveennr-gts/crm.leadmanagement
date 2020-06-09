@@ -15,6 +15,7 @@ using System.Linq;
 using Gabriels.CRM.Common.Enums;
 using Gabriels.CRM.DataAccessLayer.Entities.Account;
 using Gabriels.CRM.DataAccessLayerContracts.ListingSearch;
+using Newtonsoft.Json.Linq;
 
 namespace Gabriels.CRM.DataAccessLayer.ListingSearch
 {
@@ -30,9 +31,9 @@ namespace Gabriels.CRM.DataAccessLayer.ListingSearch
 			_elasticSearchClientProvider = elasticSearchClientProvider;
 		}
 
-		public async Task<IEnumerable<OfficeInfo>> GetClientOfficeAsync(int idAppUserContext)
+		public async Task<IEnumerable<OfficeInfo>> GetClientOfficeAsync(int idWebsite)
 		{
-			return await QueryAsync<OfficeInfo>("usp_CRM_GetClientOffice", new { IdAppUserContext = idAppUserContext });
+			return await QueryAsync<OfficeInfo>("usp_CRM_GetClientOffice", new { IdWebsite = idWebsite });
 		}
 
 		public async Task<IEnumerable<RegionInfo>> GetCustomNeighborhoodsAsync(int idWebsite)
@@ -97,8 +98,6 @@ namespace Gabriels.CRM.DataAccessLayer.ListingSearch
 			if (listingsQueryType == ListingsQueryType.UseAccountHierarchyAndIdClient || listingsQueryType == ListingsQueryType.UseIdClient)
 				queryContainer = queryContainer && _listingSearchFilterProvider.GetIdClientFilter(idWebsite);
 
-			queryContainer = queryContainer && new QueryContainerDescriptor<ListingESInfo>().Term(field => field.Addresses.Where(a => a.Primary), true);
-
 			var elasticClient = _elasticSearchClientProvider.GetClient(ElasticSearchType.Listings);
 			var searchDescriptor = new SearchDescriptor<ListingESInfo>().Query(query => queryContainer);
 
@@ -106,10 +105,10 @@ namespace Gabriels.CRM.DataAccessLayer.ListingSearch
 				.Terms(nameof(queryContainer), parentAgg => parentAgg
 					.Field("addresses.regions.county.raw")
 					.Aggregations(a => new AggregationContainerDescriptor<ListingESInfo>()
-						.Terms("county", childAgg => childAgg
-							.Field("addresses.county.eng")
+						.TopHits("county_hits", childAgg => childAgg
+							.Source(s => s.Includes(i => i.Fields(f => f.Addresses[0].County, f => f.Addresses[0].Regions.County)))
 							.Size(1)))
-					.Size(int.MaxValue));
+						.Size(int.MaxValue));
 
 			searchDescriptor = searchDescriptor
 				.Source(s => s.Includes(i => i.Field("_id")))
@@ -122,13 +121,34 @@ namespace Gabriels.CRM.DataAccessLayer.ListingSearch
 				throw new CRMException(result.DebugInformation, result.OriginalException);
 			}
 
-			var counties = result.Aggregations.Terms(nameof(queryContainer)).Buckets.Select(bucket =>
-				new KeyValuePair<string, string>(bucket.Terms("county").Buckets.First().Key,
-					bucket.Key.Split('/').Last())).ToList();
+			var counties = new Dictionary<string, string>();
+			var countiesAggregate = result.Aggregations.Terms(nameof(queryContainer));
+			if (countiesAggregate?.Buckets == null || countiesAggregate.Buckets.Count <= 0)
+				return new Dictionary<string, IEnumerable<KeyValuePair<string, string>>>();
+
+			foreach (var county in countiesAggregate.Buckets.Where(c => !string.IsNullOrEmpty(c.Key)))
+			{
+				var countyTopHits = county.TopHits("county_hits");
+				if (countyTopHits != null)
+				{
+					var countyHits = county.TopHits("county_hits").Hits<JObject>();
+					var addressesJson = countyHits?.FirstOrDefault()?.Source.Root;
+					if (addressesJson != null)
+					{
+						var rawRecord = addressesJson.ToObject<Entities.RecordES.Base.Record.RawRecord>();
+						var address = rawRecord.Addresses.FirstOrDefault(a => a.Regions.County == county.Key);
+						if (address != null)
+						{
+							counties.Add(county.Key.Split('/').Last(), address.County.Value);
+						}
+					}
+
+				}
+			}
 
 			return new Dictionary<string, IEnumerable<KeyValuePair<string, string>>>
 			{
-				{ "Areas", counties.Select(county => new KeyValuePair<string, string>(county.Key, $"{0}:{county.Value}|{county.Key}:{county.Value}")).OrderBy(c => c.Key) }
+				{ "Areas", counties.OrderBy(c => c.Value).Select(county => new KeyValuePair<string, string>(county.Value, $"{0}:{county.Key}|{county.Value}:{county.Key}")) }
 			};
 
 		}

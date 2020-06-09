@@ -61,9 +61,11 @@ BEGIN
 				,ClosingDate = a.ClosingDate
 				,IdDealSide = a.IdDealSide
 				,DealSide = ds.[Name]
-				,IdAgentBuy = a.IdAgentBuy
+				,IdAgentBuy = d.IdAgent
+				,IdsAgentBuy = a.IdAgentBuy
 				,NameAgentBuy = d.AgentNameFirst + ' ' + d.AgentNameLast
-				,IdAgentList = a.IdAgentList
+				,IdAgentList = e.IdAgent
+				,IdsAgentList = a.IdAgentList
 				,NameAgentList = e.AgentNameFirst + ' ' + e.AgentNameLast
 				,CommissionBuy = a.CommissionBuy
 				,CommissionList = a.CommissionList
@@ -83,9 +85,9 @@ BEGIN
 			LEFT JOIN dbo.RecordLookup b WITH (NOLOCK) ON a.IdListing = b.IdRecord
 			LEFT JOIN dbo.Lead c WITH (NOLOCK) ON a.IdLead = c.IdLead
 			LEFT JOIN Cache_Agent d WITH (NOLOCK) ON DB.[Value] = d.IdAgent
-				AND d.IdWebsite = @IdWebsite
+				AND d.IdAccountGroup = @IdAccountGroup
 			LEFT JOIN Cache_Agent e WITH (NOLOCK) ON DL.[Value] = e.IdAgent
-				AND e.IdWebsite = @IdWebsite
+				AND e.IdAccountGroup = @IdAccountGroup
 			WHERE a.IdDeal = @IdDeal
 				AND a.Active = 'Y'
 				AND (
@@ -109,20 +111,20 @@ BEGIN
 			,ClosingDate
 			,IdDealSide
 			,DealSide
-			,IdAgentBuy AS IdsAgentBuy
+			,IdsAgentBuy
 			,(
 				STUFF((
-						SELECT ',' + T.NameAgentBuy
+						SELECT DISTINCT ',' + T.NameAgentBuy
 						FROM #Deals T
 						WHERE T.IdDeal = M.IdDeal
 						FOR XML PATH('')
 							,TYPE
 						).value('.', 'NVARCHAR(MAX)'), 1, 1, '')
 				) AS NamesAgentBuy
-			,IdAgentList AS IdsAgentList
+			,IdsAgentList
 			,(
 				STUFF((
-						SELECT ',' + T.NameAgentList
+						SELECT DISTINCT ',' + T.NameAgentList
 						FROM #Deals T
 						WHERE T.IdDeal = M.IdDeal
 						FOR XML PATH('')

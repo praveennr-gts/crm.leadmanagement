@@ -31,6 +31,7 @@ namespace LeadManagement.ajax
 		private const string AddLeadActivityAction = "AddLeadActivity";
 		private const string GetFollowUpContactsInfoAction = "GetFollowUpContactsInfo";
 		private const string GetContactTagsForDrip = "GetContactTagsForDrip";
+		private const string GetCompanySendOnlyContactTags = "GetCompanySendOnlyContactTags";
 		private const string GetShowingAgents = "GetShowingAgents";
 		private const string GetWidgetsStatsInfo = "GetWidgetsStats";
 		private const string BulkUpdateContactStatus = "BulkUpdateContactStatus";
@@ -69,6 +70,7 @@ namespace LeadManagement.ajax
 		private const string ConvertContactFamilyMemberToContact = "ConvertContactFamilyMemberToContact";
 		private const string GetContactMatchedListings = "GetContactMatchedListings";
 		private const string GetMatchingResidentialBuyersResultsFromOtherAgents = "GetMatchingResidentialBuyersResultsFromOtherAgents";
+		private const string GetListingMatchingResidentialBuyersResultsFromOtherAgents = "GetListingMatchingResidentialBuyersResultsFromOtherAgents";
 		private const string GetMatchingResidentialBuyersResultsByIdListing = "GetMatchingResidentialBuyersResultsByIdListing";
 		private const string GetOwnMatchingResidentialBuyersResults = "GetOwnMatchingResidentialBuyersResults";
 		private const string ContactLeadAgent = "ContactLeadAgent";
@@ -139,6 +141,17 @@ namespace LeadManagement.ajax
 						Status = true,
 						Message = string.Empty,
 						Data = new {contactTags}
+					};
+				}
+
+				case GetCompanySendOnlyContactTags:
+				{
+					var contactTags = await ContactsBL.GetCompanySendOnlyContactTagsAsync();
+					return new ProcessActionResult
+					{
+						Status = true,
+						Message = string.Empty,
+						Data = new { contactTags }
 					};
 				}
 
@@ -945,6 +958,17 @@ namespace LeadManagement.ajax
 						Status = true, Data = new {results}
 					};
 				}
+
+				case GetListingMatchingResidentialBuyersResultsFromOtherAgents:
+					{
+						var results = await AgentsWithMatchingResidentialBuyersSearcher.GetAsync(
+							ActionParameters.GetString("idListing"));
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new { results }
+						};
+					}				
 
 				case GetMatchingResidentialBuyersResultsByIdListing:
 				{

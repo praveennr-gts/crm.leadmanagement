@@ -24,7 +24,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 		Task<int> CreatePocketListingAsync(string listingInfo, string zipCode, string address, string addrDisplay, string city, string state, string country, string channel);
 
-		Task<bool> UpdatePocketListingAsync(int idListing, string listingInfo, string active, string zipCode, string address, string addrDisplay, string city, string state, string country, string channel);
+		Task<bool> UpdatePocketListingAsync(int idListing, string listingInfo, bool? active, string zipCode, string address, string addrDisplay, string city, string state, string country, string channel);
 
 		Task<IEnumerable<ListingExpenseCategory>> GetListingExpenseCategoriesByIdWebsiteAsync(int idWebsite);
 
@@ -71,5 +71,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 		Task<ListingData> GetListingInfoAsync(string accountHierarchy, string idListing);
 
 		Task<IEnumerable<ListingDataMultimedia>> GetListingMultimediaAsync(string accountHierarchy, string idListing);
+
+		Task<ListingES> GetRandomListingAsync(string accountHierarchy);
 	}
 }

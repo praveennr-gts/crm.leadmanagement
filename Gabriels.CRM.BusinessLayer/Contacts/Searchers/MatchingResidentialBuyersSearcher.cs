@@ -120,7 +120,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var fields = new[] { "addresses.country", "addresses.city", "addresses.stateAbbreviation", "addresses.zip", "price", "features.bedrooms", "features.baths" };
+			var fields = new[] { "addresses.countryISO3", "addresses.city", "addresses.stateAbbreviation", "addresses.zip", "addresses.street", "price", "features.bedrooms", "features.baths" };
 
 			var listingESList = await _listingsBL.GetRecordsByIdsAsync(null, new string[] { idListing }, fields, Common.Enums.ElasticSearchType.Listings);
 
@@ -131,7 +131,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 
 			var listing = listingESList.Item1.ToList().First();	
 
-			var matchingBuyersIdsWithMatchType = await _matchingResidentialBuyerIdsGetter.GetListingOwnMatchingResidentialBuyersIdsAndMatchTypeAsync(user.CurrentContext.IdAppUserContext, listing.AddrCountry, listing.AddrStateAbbr, listing.AddrCity, listing.AddrZip, listing.Address);
+			var matchingBuyersIdsWithMatchType = await _matchingResidentialBuyerIdsGetter.GetListingOwnMatchingResidentialBuyersIdsAndMatchTypeAsync(user.CurrentContext.IdAppUserContext, listing.NameCountryISO3, listing.AddrStateAbbr, listing.AddrCity, listing.AddrZip, listing.Address);
 			
 			if (!matchingBuyersIdsWithMatchType.ToList().Any())
 			{
@@ -208,9 +208,13 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 				.Select(buyer => buyer.IdContact)
 				.ToList();
 
-			return result
+			result
 				.ToList()
-				.OrderBy(contact => matchingBuyersIdsOrdered.IndexOf(contact.IdContact));
+				.ForEach(contact => contact.Preference.Rank = filteredMatchingBuyersIdsWithRankInfo.Where(c => c.IdContact == contact.IdContact).FirstOrDefault().Rank);
+			
+				return result
+					.ToList()
+					.OrderBy(contact => matchingBuyersIdsOrdered.IndexOf(contact.IdContact));
 
 		}
 	}

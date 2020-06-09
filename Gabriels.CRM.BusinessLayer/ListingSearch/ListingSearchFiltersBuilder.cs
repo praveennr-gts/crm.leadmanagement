@@ -16,14 +16,17 @@ namespace Gabriels.CRM.BusinessLayer.ListingSearchFilters
 			_listingSearchFilters = listingSearchFilters;
 		}
 
-		public async Task<Dictionary<string, IEnumerable<KeyValuePair<string, string>>>> GetSearchFiltersAsync(string accountHierarchy, int idAccountGroup, int idAccount, int idWebsite, int idAppUserContext, ListingsQueryType listingsQueryType, string listingType = null)
+		public async Task<Dictionary<string, IEnumerable<KeyValuePair<string, string>>>> GetSearchFiltersAsync(
+			string accountHierarchy, int idAccountGroup, int idAccount, int idWebsite,
+			ListingsQueryType listingsQueryType, string listingType = null)
 		{
 			return (await _listingSearchFilters.GetESSearchFiltersAsync(accountHierarchy, idWebsite, listingsQueryType))
-				.Union(await _listingSearchFilters.GetCountiesFiltersAsync(accountHierarchy, idAccountGroup, idWebsite, listingsQueryType))
+				.Union(await _listingSearchFilters.GetCountiesFiltersAsync(accountHierarchy, idAccountGroup, idWebsite,
+					listingsQueryType))
 				.Union(_listingSearchFilters.GetFixedSearchFilters())
 				.Union(_listingSearchFilters.GetChannelSearchFilters(idWebsite, listingType))
 				.Union(await _listingSearchFilters.GetCustomFiltersAsync(idAccountGroup, idAccount))
-				.Union(await _listingSearchFilters.GetDbSearchFiltersAsync(idWebsite, idAppUserContext))
+				.Union(await _listingSearchFilters.GetDbSearchFiltersAsync(idWebsite))
 				.ToDictionary(k => k.Key, v => v.Value);
 		}
 	}

@@ -224,46 +224,69 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Metas
 			var queryLocations = new QueryContainer();
 			foreach (var location in locations.Where(loc => !string.IsNullOrEmpty(loc)))
 			{
-				QueryContainer queryLocation;
-				var locationTerms = location.Split(new[] { ", " }, StringSplitOptions.RemoveEmptyEntries);
-
-				// if location is a country then it will be have the full name, otherwise it will be the ISO3 value
-				if (locationTerms.Length == 1)
+				var locationTerms = location.Split(new[] { "," }, StringSplitOptions.RemoveEmptyEntries).Select(loc => loc.Trim()).ToArray();
+				var locationTermLength = locationTerms.Length;
+				var locationDictionary = new Dictionary<string, string>
 				{
-					queryLocation = new QueryContainerDescriptor<ListingESInfo>().Term(field => field.Addresses.First().Country.Suffix(_fieldSuffixProvider.Language), locationTerms[0]);
-				}
-				else
+					{"country", locationTerms[locationTermLength - 1]}
+				};
+				if (locationTermLength > 1)
 				{
-					// query by country ISO3 value
-					queryLocation = new QueryContainerDescriptor<ListingESInfo>().Term(field => field.Addresses.First().CountryISO3, locationTerms[locationTerms.Length - 1]);
-
-					// if location is a state then it will be have the full name, otherwise it will be the state abbreviation
-					if (locationTerms.Length == 2)
+					locationDictionary.Add("state", locationTerms[locationTermLength - 2]);
+					if (locationTermLength > 2)
 					{
-						queryLocation = queryLocation && new QueryContainerDescriptor<ListingESInfo>().Term(field => field.Addresses.First().State.Suffix(_fieldSuffixProvider.Language), locationTerms[0]);
-					}
-					else
-					{
-						// query by country state abbreviation and city or county 
-						queryLocation = queryLocation && new QueryContainerDescriptor<ListingESInfo>().Term(field => field.Addresses.First().StateAbbreviation, locationTerms[locationTerms.Length - 2])
-											&& (new QueryContainerDescriptor<ListingESInfo>().Term(field => field.Addresses.First().City.Suffix(_fieldSuffixProvider.Language), locationTerms[locationTerms.Length - 3])
-												|| new QueryContainerDescriptor<ListingESInfo>().Term(field => field.Addresses.First().County.Suffix(_fieldSuffixProvider.Language), locationTerms[locationTerms.Length - 3]));
-
-						if (locationTerms.Length == 4)
+						locationDictionary.Add("cityOrCounty", locationTerms[locationTermLength - 3]);
+						if (locationTermLength > 3)
 						{
-							if (USZipRegex.IsMatch(locationTerms[0]) || CanRegex.IsMatch(locationTerms[0]))
-							{
-								// query by zip
-								queryLocation = queryLocation && new QueryContainerDescriptor<ListingESInfo>().Term(field => field.Addresses.First().Zip, locationTerms[0]);
-							}
-							else
-							{
-								// query by neighborhood
-								queryLocation = queryLocation && new QueryContainerDescriptor<ListingESInfo>().Term(field => field.Addresses.First().Neighborhood.Suffix(_fieldSuffixProvider.Language), locationTerms[0]);
-							}
+							locationDictionary.Add("neighborhoodOrZip", locationTerms[locationTermLength - 4]);
 						}
 					}
 				}
+
+				var queryLocation = locationDictionary["country"].Length > 3
+					? new QueryContainerDescriptor<ListingESInfo>().Term(
+						field => field.Addresses.First().Country.Suffix(_fieldSuffixProvider.Language),
+						locationDictionary["country"])
+					: new QueryContainerDescriptor<ListingESInfo>().Term(field => field.Addresses.First().CountryISO3,
+						locationDictionary["country"]);
+
+				if (locationDictionary.ContainsKey("state"))
+				{
+					queryLocation = queryLocation && (locationDictionary["state"].Length > 2
+										? new QueryContainerDescriptor<ListingESInfo>().Term(
+											field => field.Addresses.First().State
+												.Suffix(_fieldSuffixProvider.Language), locationDictionary["state"])
+										: new QueryContainerDescriptor<ListingESInfo>().Term(
+											field => field.Addresses.First().StateAbbreviation,
+											locationDictionary["state"]));
+
+					if (locationDictionary.ContainsKey("cityOrCounty"))
+					{
+						queryLocation = queryLocation &&
+										(new QueryContainerDescriptor<ListingESInfo>().Term(
+											field => field.Addresses.First().City.Suffix(_fieldSuffixProvider.Language),
+											locationDictionary["cityOrCounty"])
+										|| new QueryContainerDescriptor<ListingESInfo>().Term(
+											field => field.Addresses.First().County
+												.Suffix(_fieldSuffixProvider.Language),
+											locationDictionary["cityOrCounty"]));
+
+						if (locationDictionary.ContainsKey("neighborhoodOrZip"))
+						{
+							queryLocation = queryLocation &&
+											(USZipRegex.IsMatch(locationDictionary["neighborhoodOrZip"]) ||
+											CanRegex.IsMatch(locationDictionary["neighborhoodOrZip"])
+												? new QueryContainerDescriptor<ListingESInfo>().Term(
+													field => field.Addresses.First().Zip,
+													locationDictionary["neighborhoodOrZip"])
+												: new QueryContainerDescriptor<ListingESInfo>().Term(
+													field => field.Addresses.First().Neighborhood
+														.Suffix(_fieldSuffixProvider.Language),
+													locationDictionary["neighborhoodOrZip"]));
+						}
+					}
+				}
+
 				queryLocations = queryLocations || queryLocation;
 			}
 
@@ -337,7 +360,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Metas
 				return null;
 			}
 
-			return new QueryContainerDescriptor<ListingESInfo>().Term(field => field.Meta.IdMLS, idMLS);
+			return new QueryContainerDescriptor<ListingESInfo>().Term(field => field.Meta.IdMLS, idMLS.ToLowerInvariant());
 		}
 
 		public QueryContainer GetIdMLSArrayFilter(string [] idMLSArray)
@@ -347,7 +370,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Metas
 				return null;
 			}
 
-			return new QueryContainerDescriptor<ListingESInfo>().Terms(term => term.Field(field => field.Meta.IdMLS).Terms(idMLSArray));
+			return new QueryContainerDescriptor<ListingESInfo>().Terms(term => term.Field(field => field.Meta.IdMLS).Terms(idMLSArray.Select(t => t.ToLowerInvariant())));
 		}
 
 		public QueryContainer GetStreetFilter(string street)
@@ -468,9 +491,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Metas
 								term =>
 									term.Field(field => field.Timestamp)
 										.LessThanOrEquals(today.ToString(DateTimeFormats.ESDateFormatString))
-										.GreaterThanOrEquals(today.AddDays(loadedDaysAgo * -1).ToString(DateTimeFormats.ESDateFormatString))
-										.Format(DateTimeFormats.ESDateFormatString)
-										.TimeZone("EST"));
+										.GreaterThanOrEquals(today.AddDays(loadedDaysAgo * -1).ToString(DateTimeFormats.ESDateFormatString)));
 		}
 
 		public QueryContainer GetIdClientFilter(int idClient)
@@ -491,6 +512,21 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Metas
 			}
 
 			return new QueryContainerDescriptor<ListingESInfo>().Terms(term => term.Field(field => field.Meta.MarketStatus).Terms(marketStatuses));
+		}
+
+		public QueryContainer GetRandomRecordFilter(string accountsHierarchy)
+		{
+			if (string.IsNullOrEmpty(accountsHierarchy))
+			{
+				return null;
+			}
+
+			return new QueryContainerDescriptor<ListingESInfo>()
+				.FunctionScore(fs => fs
+					.Query(q => q.Term(field => field.Account, accountsHierarchy))
+					.Boost(5)
+					.Functions(f => f.RandomScore())
+					.BoostMode(FunctionBoostMode.Multiply));
 		}
 	}
 }

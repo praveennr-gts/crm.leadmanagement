@@ -76,7 +76,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			return await _listingsDAL.CreatePocketListingAsync(user.IdAccountGroup, user.IdAccount, user.IdAgent, listingInfo, zipCode, address, addrDisplay, city, state, country, channel);
 		}
 
-		public async Task<bool> UpdatePocketListingAsync(int idListing, string listingInfo, string active, string zipCode, string address, string addrDisplay, string city, string state, string country, string channel)
+		public async Task<bool> UpdatePocketListingAsync(int idListing, string listingInfo, bool? active, string zipCode, string address, string addrDisplay, string city, string state, string country, string channel)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
@@ -357,7 +357,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 				filters.Add("channel",
 					MetaTypeValue.Sales + "," + (currentUser.Website.IdWebsite == 526
 						? MetaTypeValue.VacationRentals
-						: MetaTypeValue.Rented));
+						: MetaTypeValue.Rentals));
 			}
 
 			if (filterType == ListingFilterType.MlsListings)
@@ -399,18 +399,18 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			}
 
 			var orderBy = "DateNewSource";
-			if (filters.ContainsKey("orderBy"))
+			if (filters.ContainsKey("orderby"))
 			{
-				orderBy = Convert.ToString(filters["orderBy"]);
+				orderBy = Convert.ToString(filters["orderby"]);
 			}
 
 			var orderAscending = false;
-			if (filters.ContainsKey("orderAscending"))
+			if (filters.ContainsKey("orderascending"))
 			{
-				orderAscending = Convert.ToBoolean(filters["orderAscending"]);
+				orderAscending = Convert.ToBoolean(filters["orderascending"]);
 			}
 
-			var listingESInfoList = await _listingsDAL.GetFilteredListingsAsync(accountHierarchyList, currentUser.Website.ClientIdWebsite, listingsQueryAccountFilterType,  filters, null, elasticSearchType, from, maxRecords, orderBy, orderAscending);
+			var listingESInfoList = await _listingsDAL.GetFilteredListingsAsync(accountHierarchyList, currentUser.Website.ClientIdWebsite, listingsQueryAccountFilterType,  filters, null, elasticSearchType, from, maxRecords -  from, orderBy, orderAscending);
 
 			var listingESList = new List<ListingES>();
 			if (listingESInfoList != null && listingESInfoList.Item2 > 0)
@@ -462,9 +462,10 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 		public async Task<IEnumerable<ListingAgent>> GetAgentContactInfoAsync(IEnumerable<string> idAgents)
 		{
-			var result = await _listingsDAL.GetAgentContactInfoAsync(string.Join(",", idAgents));
+			var idAgentsList = idAgents.ToList();
+			var result = await _listingsDAL.GetAgentContactInfoAsync(string.Join(",", idAgentsList));
 
-			return Mapper.Map<IEnumerable<ListingAgent>>(result);
+			return Mapper.Map<IEnumerable<ListingAgent>>(result).ToList().OrderBy(a => idAgentsList.IndexOf(a.AgentId));
 		}
 
 		public async Task<ListingExtraData> GetListingExtraInfoAsync(string accountHierarchy, string idListing)
@@ -486,6 +487,13 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			var result = await _listingsDAL.GetListingMultimediaAsync(accountHierarchy, idListing);
 
 			return Mapper.Map<IEnumerable<ListingDataMultimedia>>(result);
+		}
+
+		public async Task<ListingES> GetRandomListingAsync(string accountHierarchy)
+		{
+			var result = await _listingsDAL.GetRandomListingAsync(accountHierarchy);
+
+			return Mapper.Map<ListingES>(result);
 		}
 	}
 }

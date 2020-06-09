@@ -1,0 +1,39 @@
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+IF OBJECT_ID('ext.[vw_CIRE_Agents]') IS NOT NULL
+	DROP VIEW [ext].[vw_CIRE_Agents]
+GO
+
+CREATE VIEW [ext].[vw_CIRE_Agents]
+AS
+	SELECT
+		IdAccountGroup,
+		IdAccount,
+		IdAgent,
+		AgentEmail1,
+		AgentEmail2,
+		AgentFax,
+		AgentNameFirst,
+		AgentNameLast,
+		AgentPhoneMobile,
+		AgentPhoneOffice,
+		AgentPhonePrimary,
+		AgentPhoto,
+		AgentProfile,
+		AgentTitle,
+		CodeAgentType,
+		ExternalLinkHandler,
+		GTSAgentId,
+		IdTeam,
+		VideoSlides,
+		IdAgentForeignKey,
+		AgentPhoneBroker
+	FROM [CRM_AffinityData].[facade].[vw_CIRE_Agents];
+
+
+GO
+

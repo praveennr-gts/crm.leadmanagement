@@ -66,12 +66,12 @@ BEGIN
 		,AgentDesignation = a.AgentDesignation
 		,AgentAddressHTML = REPLACE(REPLACE(ISNULL(a.AccountAddress1 + ' <br/>', '') + ISNULL(' ' + a.AccountAddress2 + ' <br/>', '') + dbo.udf_InitCap(ISNULL(a.AccountAddressCity + ', ', '')) + COALESCE(Us.Abbreviation + ' ', ISNULL(a.AccountAddressState + ' ', ' ')) + ISNULL(a.AccountAddressZip, ''), ', ,', ','), ',.', '.')
 		,AgentAddress = REPLACE(REPLACE(REPLACE(ISNULL(a.AccountAddress1 + ' ', '') + ISNULL(a.AccountAddress2 + ' ', '') + dbo.udf_InitCap(ISNULL(a.AccountAddressCity + ', ', '')) + COALESCE(Us.Abbreviation + ' ', ISNULL(a.AccountAddressState + ' ', ' ')) + ISNULL(a.AccountAddressZip, ''), ', ,', ','), ',.', '.'), '  ', ' ')
-		,BrokerAddress1 = a.AccountAddress1
-		,BrokerAddress2 = a.AccountAddress2
-		,BrokerAddressCity = a.AccountAddressCity
-		,BrokerAddressState = a.AccountAddressState
-		,BrokerAddressZip = a.AccountAddressZip
-		,BrokerAddressCountry = a.AccountAddressCountry
+		,AgentAddress1 = a.AccountAddress1
+		,AgentAddress2 = a.AccountAddress2
+		,AgentAddressCity = a.AccountAddressCity
+		,AgentAddressState = a.AccountAddressState
+		,AgentAddressZip = a.AccountAddressZip
+		,AgentAddressCountry = a.AccountAddressCountry
 		,BrokerName = d.AccountName
 		,BrokerOfficeName = d.WebsiteURL
 		,BrokerPhone = CASE 
@@ -96,7 +96,9 @@ BEGIN
 		,IdAppUser = ISNULL(b.IdAppUser, 0)
 		,AgentOfficeAccountWebsiteUrl = ISNULL(d.LocalSiteURL,'')
 		,TeamName = ISNULL(a.TeamName,'')
+		,AgentPhoneBroker = ca.AgentPhoneBroker
 	FROM dbo.Cache_Agent_ContactInfo a WITH (NOLOCK)
+	INNER JOIN Cache_Agent ca WITH (NOLOCK) ON a.IdAgent = ca.IdAgent		
 	INNER JOIN dbo.Cache_ParentAccounts d WITH (NOLOCK) ON a.IdAccount = d.IdAccount
 		AND a.IdAccountGroup = d.IdAccountGroup
 	LEFT JOIN US_Abbreviations Us WITH (NOLOCK) ON a.AccountAddressState = Us.[state]

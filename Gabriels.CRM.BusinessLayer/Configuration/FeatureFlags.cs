@@ -2,8 +2,6 @@
 {
 	public class FeatureFlags
 	{
-		public const string AllowAgentAccessBrokerContacts = "allowAgentAccessBrokerContacts";
-
 		public const string AllowBrokerAccessAgentContacts = "allowBrokerAccessAgentContacts";
 
 		public const string EnableIdentityProviderRedirect = "enableIdentityProviderRedirect";

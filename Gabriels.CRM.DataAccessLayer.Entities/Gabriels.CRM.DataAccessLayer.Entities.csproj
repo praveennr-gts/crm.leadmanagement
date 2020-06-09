@@ -9,7 +9,7 @@
     <AppDesignerFolder>Properties</AppDesignerFolder>
     <RootNamespace>Gabriels.CRM.DataAccessLayer.Entities</RootNamespace>
     <AssemblyName>Gabriels.CRM.DataAccessLayer.Entities</AssemblyName>
-    <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <TargetFrameworkProfile />
     <SolutionDir Condition="$(SolutionDir) == '' Or $(SolutionDir) == '*Undefined*'">..\</SolutionDir>
@@ -66,7 +66,6 @@
     </Reference>
     <Reference Include="Slapper, Version=1.0.0.7, Culture=neutral, processorArchitecture=MSIL">
       <HintPath>..\packages\Slapper.AutoMapper.1.0.0.9\lib\Slapper.dll</HintPath>
-      <Private>True</Private>
     </Reference>
     <Reference Include="System" />
     <Reference Include="System.Buffers, Version=4.0.3.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
@@ -106,6 +105,7 @@
     <Compile Include="ComingSoonPropertyWebsite\ComingSoonPropertyWebsiteInfo.cs" />
     <Compile Include="ComingSoonPropertyWebsite\ListingInfo.cs" />
     <Compile Include="Common\StringValueInfo.cs" />
+    <Compile Include="Common\TypeIdValueInfo.cs" />
     <Compile Include="Common\TypeValueInfo.cs" />
     <Compile Include="Common\IntValueInfo.cs" />
     <Compile Include="Configuration\DashboardWidgetsConfigurationInfo.cs" />
@@ -178,6 +178,7 @@
     <Compile Include="Listings\ListingImpressionsInfo.cs" />
     <Compile Include="Listings\ListingLeadInfo.cs" />
     <Compile Include="Listings\PocketListingInfo.cs" />
+    <Compile Include="MarketingAutomationSettings\MarketingAutomationSettingInfo.cs" />
     <Compile Include="MassEmail\MassEmailClickThroughUrlStatsInfo.cs" />
     <Compile Include="MassEmail\MassEmailContactStatsInfo.cs" />
     <Compile Include="MassEmail\MassEmailStatsInfo.cs" />
@@ -326,13 +327,13 @@
     <Compile Include="Saml\XpressDocs\XpressDocsServiceProviderUserInfo.cs" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="packages.config" />
-  </ItemGroup>
-  <ItemGroup>
     <ProjectReference Include="..\Gabriels.CRM.BusinessLayer.Entities\Gabriels.CRM.BusinessLayer.Entities.csproj">
       <Project>{D7AE2942-8DB2-4966-8EC0-FCCDD971924C}</Project>
       <Name>Gabriels.CRM.BusinessLayer.Entities</Name>
     </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="packages.config" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <Import Project="$(SolutionDir)\.nuget\NuGet.targets" Condition="Exists('$(SolutionDir)\.nuget\NuGet.targets')" />

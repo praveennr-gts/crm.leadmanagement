@@ -15,6 +15,7 @@ BEGIN
 
 	DECLARE @TeamName VARCHAR(500)
 		,@RoleFeatures VARCHAR(MAX) = NULL
+		,@ReferenceAgentId  NVARCHAR(50) = NULL
 
 	SELECT @RoleFeatures = RF.Features
 	FROM AppUser_Contexts AC WITH (NOLOCK)
@@ -22,7 +23,8 @@ BEGIN
 	INNER JOIN Role_Features RF WITH (NOLOCK) ON RF.IdRole = ACR.IdRole
 	WHERE AC.IdAppUser = @IdAppUser
 
-	SELECT @TeamName = CA.TeamName
+	SELECT @TeamName = CA.TeamName,
+	@ReferenceAgentId = CA.IdAgentForeignKey
 	FROM Cache_Agent CA WITH (NOLOCK)
 	INNER JOIN AppUser A WITH (NOLOCK) ON CA.IdAgent = A.IdRecord
 		AND CA.IdAccountGroup = A.IdAccountGroup
@@ -94,6 +96,8 @@ BEGIN
 		,PrivateListingsQueryAccountFilterType = ISNULL(cws.PrivateListingsQueryAccountFilterType, 1)
 		,AgentOfficeAccountWebsiteUrl = c.LocalSiteURL
 		,TeamName = ISNULL(@TeamName, '')
+		,AuthorizeLoginAs = a.AuthorizeLoginAs
+		,ReferenceAgentId = @ReferenceAgentId
 	FROM UserIdentification
 	INNER JOIN dbo.AppUser a WITH (NOLOCK) ON UserIdentification.IdAppUser = a.IdAppUser
 	LEFT JOIN dbo.AppUser_GoogleSync ag WITH (NOLOCK) ON a.IdAppUser = ag.IdAppUser

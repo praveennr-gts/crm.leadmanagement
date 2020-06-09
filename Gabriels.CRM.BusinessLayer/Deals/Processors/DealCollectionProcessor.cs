@@ -101,8 +101,10 @@ namespace Gabriels.CRM.BusinessLayer.Deals.Processors
 				deal.Channel = deal.Channel ?? string.Empty;
 				deal.MLSId = deal.MLSId ?? string.Empty;
 				deal.PropertyThumbnail = deal.PropertyThumbnail ?? string.Empty;
-				deal.IdAgentBuy = deal.IdAgentBuy ?? string.Empty;
-				deal.IdAgentList = deal.IdAgentList ?? string.Empty;
+				deal.IdsAgentBuy = deal.IdsAgentBuy ?? string.Empty;
+				deal.NamesAgentBuy = deal.NamesAgentBuy ?? string.Empty;
+				deal.IdsAgentList = deal.IdsAgentList ?? string.Empty;
+				deal.NamesAgentList = deal.NamesAgentList ?? string.Empty;
 				deal.CreatedBy = deal.CreatedBy ?? string.Empty;
 			}
 		}		

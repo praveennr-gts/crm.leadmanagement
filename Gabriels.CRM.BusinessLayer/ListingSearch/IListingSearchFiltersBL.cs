@@ -10,7 +10,7 @@ namespace Gabriels.CRM.BusinessLayer.ListingSearch
 	[Intercept(InterceptorService.Caching)]
 	public interface IListingSearchFilters
     {
-        KeyValuePair<string, string> ToXml(string jsonFilters);
+		string ToXml(string jsonFilters);
 
         string ToJson(string xmlFilters);
 
@@ -26,7 +26,7 @@ namespace Gabriels.CRM.BusinessLayer.ListingSearch
 
 		Task<Dictionary<string, IEnumerable<KeyValuePair<string, string>>>> GetCustomFiltersAsync(int idAccountGroup, int idAccount);
 
-		Task<Dictionary<string, IEnumerable<KeyValuePair<string, string>>>> GetDbSearchFiltersAsync(int idWebsite, int idAppUserContext);
+		Task<Dictionary<string, IEnumerable<KeyValuePair<string, string>>>> GetDbSearchFiltersAsync(int idWebsite);
 
 	}
 }

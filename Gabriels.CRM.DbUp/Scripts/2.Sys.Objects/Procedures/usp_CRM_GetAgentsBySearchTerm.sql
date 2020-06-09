@@ -24,7 +24,7 @@ BEGIN
 		AND a.IdAccount = b.IdAccount
 	WHERE b.IdAppUserContext = @IdAppUserContext
 
-	SELECT TOP (@Count) IdAgent = LOWER(a.IdAgent)
+	SELECT DISTINCT TOP (@Count) IdAgent = LOWER(a.IdAgent)
 		,AgentName = ISNULL(a.AgentNameFirst, '') + ISNULL(' ' + a.AgentNameLast, '')
 	FROM dbo.Cache_Agent a WITH (NOLOCK)
 	LEFT JOIN dbo.AppUser b WITH (NOLOCK) ON a.IdAgent = b.IdRecord
@@ -52,7 +52,7 @@ BEGIN
 				AND b.IdAppUser IS NOT NULL
 				)
 			)
-	ORDER BY a.AgentNameFirst
+	ORDER BY AgentName
 END
 
 
