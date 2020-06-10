@@ -365,7 +365,8 @@ namespace LeadManagement.ajax
 									: 20,
 								ActionParameters.GetIntOrNull("NoOfPages"),
 								ActionParameters.GetString("IdListing"),
-								ActionParameters.GetString("AdditionalData"));
+								ActionParameters.GetString("AdditionalData"),
+								ActionParameters.GetString("SocialMediaShareImageUrl"));
 
 							return new ProcessActionResult
 							{
@@ -412,6 +413,9 @@ namespace LeadManagement.ajax
 								: null,
 							ActionParameters.Exists("AdditionalData")
 								? ActionParameters.GetString("AdditionalData")
+								: null,
+							ActionParameters.Exists("SocialMediaShareImageUrl")
+								? ActionParameters.GetString("SocialMediaShareImageUrl")
 								: null);
 
 

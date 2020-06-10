@@ -106,7 +106,8 @@ namespace Gabriels.CRM.LeadManagement
 			int IdEmailTemplateType,
 			int? NoOfPages,
 			string IdListing = null,
-			string AdditionalData = null)
+			string AdditionalData = null,
+			string SocialMediaShareImageUrl = null)
 		{
 
 			var currentUser = AuthenticationManager.CurrentUser;
@@ -131,8 +132,8 @@ namespace Gabriels.CRM.LeadManagement
 												new SqlParameter("@IdListing", IdListing),
 												new SqlParameter("@NoOfPages", NoOfPages),
 												new SqlParameter("@IdAppuser", IdAppUser),
-												new SqlParameter("@AdditionalData", AdditionalData)
-
+												new SqlParameter("@AdditionalData", AdditionalData),
+												new SqlParameter("@SocialMediaShareImageUrl", SocialMediaShareImageUrl)
 											};
 
 			try
@@ -166,7 +167,8 @@ namespace Gabriels.CRM.LeadManagement
 											string Subject,
 											string Body,
 											string UseTemplateStudio,
-											string AdditionalData = null)
+											string AdditionalData = null,
+											string SocialMediaShareImageUrl = null)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
 			string AuthenticationToken = currentUser.Token;
@@ -182,7 +184,8 @@ namespace Gabriels.CRM.LeadManagement
 												new SqlParameter("@Subject", Subject),
 												new SqlParameter("@Body", Body),
 												new SqlParameter("@useTemplateStudio", UseTemplateStudio),
-												new SqlParameter("@AdditionalData", AdditionalData)
+												new SqlParameter("@AdditionalData", AdditionalData),
+												new SqlParameter("@SocialMediaShareImageUrl", SocialMediaShareImageUrl)
 											  };
 
 			string strSqlProcedureLog = "usp_CRM_UpdateEmailTemplates " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());

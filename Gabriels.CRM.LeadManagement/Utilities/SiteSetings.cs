@@ -91,6 +91,7 @@ namespace LeadManagement.Utilities
 		public string GoogleMapKey { get; private set; }
 		private string Configuration { get; set; }
 		public string AgentHelpIconInfo { get; set; }
+		public string EmailServiceUrl { get; set; }
 
 		private SiteSettings(int idWebsite)
 		{
@@ -152,7 +153,8 @@ namespace LeadManagement.Utilities
 						FavIconUrl = Convert.ToString(websiteDataReader["FavIconUrl"]),
 						GoogleMapKey = Convert.ToString(websiteDataReader["GoogleMapKey"]),
 						Configuration = Convert.ToString(websiteDataReader["Configuration"]),
-						AgentHelpIconInfo = Convert.ToString(websiteDataReader["AgentHelpIconInfo"])
+						AgentHelpIconInfo = Convert.ToString(websiteDataReader["AgentHelpIconInfo"]),
+						EmailServiceUrl = Convert.ToString(websiteDataReader["EmailServiceUrl"])
 					};
 				}
 			}
