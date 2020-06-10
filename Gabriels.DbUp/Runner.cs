@@ -58,10 +58,13 @@ namespace Gabriels.DbUp
 		private bool ExecuteAll()
 		{
 			if (Execute("1.start", false))
-				if (Execute("2.sys.objects", true))
-					if (Execute("3.migration", false))
-						if (Execute("4.end", true))
-							return true;
+				if (Execute("2.sys.objects\\views", true))
+					if (Execute("2.sys.objects\\functions", true))
+						if (Execute("2.sys.objects\\procedures", true))
+							if (Execute("2.sys.objects\\triggers", true))
+								if (Execute("3.migration", false))
+									if (Execute("4.end", true))
+										return true;
 
 			return false;
 		}
