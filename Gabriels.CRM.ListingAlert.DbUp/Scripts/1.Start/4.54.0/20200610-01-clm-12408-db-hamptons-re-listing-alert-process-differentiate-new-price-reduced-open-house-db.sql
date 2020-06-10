@@ -2,10 +2,10 @@ IF NOT EXISTS (
 		SELECT TOP 1 1
 		FROM INFORMATION_SCHEMA.COLUMNS
 		WHERE TABLE_NAME = 'ListingAlert_Data'
-			AND COLUMN_NAME = 'Addrneighborhood'
+			AND COLUMN_NAME = 'AddrNeighborhood'
 		)
 BEGIN
-	ALTER TABLE ListingAlert_Data ADD Addrneighborhood NVARCHAR(500)
+	ALTER TABLE ListingAlert_Data ADD AddrNeighborhood NVARCHAR(500)
 END
 GO
 
@@ -14,9 +14,9 @@ IF NOT EXISTS (
 		SELECT TOP 1 1
 		FROM INFORMATION_SCHEMA.COLUMNS
 		WHERE TABLE_NAME = 'Archive_ListingAlert_Data'
-			AND COLUMN_NAME = 'Addrneighborhood'
+			AND COLUMN_NAME = 'AddrNeighborhood'
 		)
 BEGIN
-	ALTER TABLE Archive_ListingAlert_Data ADD Addrneighborhood NVARCHAR(500)
+	ALTER TABLE Archive_ListingAlert_Data ADD AddrNeighborhood NVARCHAR(500)
 END
 GO

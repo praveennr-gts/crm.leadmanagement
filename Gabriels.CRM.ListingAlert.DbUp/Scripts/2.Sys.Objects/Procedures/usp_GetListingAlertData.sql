@@ -127,6 +127,7 @@ BEGIN
 				THEN 'https://www.hamptonsre.com/sales/the-hamptons-and-north-fork-ny-area/not-in-contract-alt/reduction-alt'
 			ELSE ''
 			END AS 'SeeMorePriceReducedListingsUrl'
+		,b.AgentPhoneBroker	
 	FROM Process_ListingAlert a WITH (NOLOCK)
 	INNER JOIN ListingAlert_Data b WITH (NOLOCK) ON a.IdCampaign = b.IdCampaign
 	INNER JOIN ListingAlerts la WITH (NOLOCK) ON a.IdCampaign = la.IdCampaign
