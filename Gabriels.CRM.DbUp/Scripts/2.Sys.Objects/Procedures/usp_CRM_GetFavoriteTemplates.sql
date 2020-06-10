@@ -41,6 +41,7 @@ BEGIN
 		,useTemplateStudio CHAR(1)
 		,ShareType TINYINT
 		,IsFavorite BIT
+		,SocialMediaShareImageUrl VARCHAR(500)
 		,RowNumber INT
 		)
 
@@ -77,22 +78,13 @@ BEGIN
 		,PreviewImageUrl
 		,ShouldGeneratePreviewImage
 		,ListingSectionList
-		,AllowUpdate = CASE 
-			WHEN CreatedBy = ISNULL(@IdAgent, '')
-				AND a.IdAccount = @IdAccount
-				THEN 'Y'
-			ELSE 'N'
-			END
+		,AllowUpdate = CASE WHEN CreatedBy = ISNULL(@IdAgent, '')
+				AND a.IdAccount = @IdAccount THEN 'Y' ELSE 'N' END
 		,ISNULL(useTemplateStudio, 'N') AS 'useTemplateStudio'
-		,CASE 
-			WHEN IsShared = 1
-				THEN 0
-			WHEN IsShared = 0
-				AND b.IdAppUser IS NULL
-				THEN 1
-			ELSE 2
-			END AS 'ShareType'
+		,CASE WHEN IsShared = 1 THEN 0 WHEN IsShared = 0
+				AND b.IdAppUser IS NULL THEN 1 ELSE 2 END AS 'ShareType'
 		,1 AS 'IsFavorite'
+		,SocialMediaShareImageUrl
 		,ROW_NUMBER() OVER (
 			ORDER BY DateModified DESC
 			) RowNumber
@@ -102,11 +94,7 @@ BEGIN
 		SELECT IdEmailTemplate
 			,IdAppUser
 			,ROW_NUMBER() OVER (
-				PARTITION BY IdEmailTemplate ORDER BY CASE 
-						WHEN IdAppUser = @IdAppUser
-							THEN 1
-						ELSE 2
-						END
+				PARTITION BY IdEmailTemplate ORDER BY CASE WHEN IdAppUser = @IdAppUser THEN 1 ELSE 2 END
 				) AS RowNo
 		FROM EmailTemplate_Users
 		) b ON a.IdEmailTemplate = b.IdEmailTemplate
@@ -164,6 +152,7 @@ BEGIN
 		,useTemplateStudio
 		,ShareType
 		,IsFavorite
+		,SocialMediaShareImageUrl
 		,RowNumber
 	FROM @Templates
 	WHERE RowNumber BETWEEN @RecordsFrom
