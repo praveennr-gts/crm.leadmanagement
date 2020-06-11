@@ -53,7 +53,7 @@ BEGIN
 		,CASE WHEN la.IdAccountGroup = 605 AND (b.Address <> b.DisplayAddress)  THEN b.Address
 			WHEN la.IdAccountGroup = 605 AND (b.Address = b.DisplayAddress)   THEN ''	
 			ELSE b.Address END AS 'Address'
-		,CASE WHEN la.IdAccountGroup = 605 THEN ISNULL(b.AddrNeighbourhood,b.AddrCity) ELSE b.AddrCity END AS 'AddrCity'
+		,CASE WHEN la.IdAccountGroup = 605 THEN ISNULL(b.AddrNeighborhood,b.AddrCity) ELSE b.AddrCity END AS 'AddrCity'
 		,b.AddrStateAbbr
 		,b.AddressFormatted
 		,b.AddrZip
