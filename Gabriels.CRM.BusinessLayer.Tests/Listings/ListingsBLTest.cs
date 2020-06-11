@@ -494,7 +494,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 			var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, pocketListingByPocketListingInfoGetter.Object, configurationBL.Object, listingESByListingESInfoGetter.Object);
 
 			//Act
-			var result = await listingsBL.GetlistingImpressionsReportDataAsync("123-l-123123", It.IsAny<int>(), It.IsAny<DateTime>(), It.IsAny<DateTime>());
+			var result = await listingsBL.GetListingImpressionsReportDataAsync("123-l-123123", It.IsAny<int>(), It.IsAny<DateTime>(), It.IsAny<DateTime>());
 
 			//Assert
 			Assert.IsNotNull(result);
