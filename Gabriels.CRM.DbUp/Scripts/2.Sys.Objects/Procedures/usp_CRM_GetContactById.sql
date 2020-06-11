@@ -209,7 +209,7 @@ BEGIN
 				)
 			SET @IsDefault = 0
 
-		SELECT IdContact = a.IdContact
+		SELECT TOP 1 IdContact = a.IdContact
 			,IdParentContact = a.IdParentContact
 			,ParentContactName = ISNULL(c.FirstName, '') + ' ' + ISNULL(c.LastName, '')
 			,IdAgent = a.IdAgent
@@ -229,13 +229,13 @@ BEGIN
 			,IdContactStatus = a.IdContactStatus
 			,SubscribedToEmails = a.SubscribedToEmails
 			,(
-				SELECT (
-						CASE 
-							WHEN ISNULL(IdAgent, '') <> ''
-								THEN CAST(IdAgent AS VARCHAR)
-							ELSE 'from-company'
-							END
-						) + ','
+				SELECT STUFF(',' + (
+							CASE 
+								WHEN ISNULL(IdAgent, '') <> ''
+									THEN CAST(IdAgent AS VARCHAR)
+								ELSE 'from-company'
+								END
+							), 1, 1, '')
 				FROM Configuration_UnsubscribedEmails
 				WHERE IdWebsite = @IdWebsite
 					AND Email = cee.Email
@@ -370,7 +370,8 @@ BEGIN
 				)
 			AND 1 = (
 				CASE 
-					WHEN @CompanyLeadFlag IS NOT NULL AND d.IdLead IS NOT NULL
+					WHEN @CompanyLeadFlag IS NOT NULL
+						AND d.IdLead IS NOT NULL
 						AND ISNULL(d.LeadFlag, '') <> 'Company Lead'
 						THEN 0
 					ELSE 1
@@ -619,14 +620,17 @@ BEGIN
 				)) PIV
 	
 	UNION
-	SELECT '','','',''------ To Satisfy Code side. Code side except a row to be returned
+	
+	SELECT ''
+		,''
+		,''
+		,'' ------ To Satisfy Code side. Code side except a row to be returned
 
 	-- DO NOT MODIFY THE FOLLOWING LINE!! -- Mihai
-	SELECT * FROM @ExternalSync ORDER BY [ReSource] DESC
-
-	END
-	
-	
+	SELECT *
+	FROM @ExternalSync
+	ORDER BY [ReSource] DESC
+END
 GO
 
 GRANT EXEC

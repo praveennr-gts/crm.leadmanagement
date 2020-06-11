@@ -111,7 +111,8 @@
   <PropertyGroup>
     <PostBuildEvent>xcopy /i /e /y $(ProjectDir)Scripts $(ProjectDir)$(OutDir)Scripts
 xcopy /y $(ProjectDir)$(OutDir)Gabriels.CRM.ListingAlert.DbUp.exe $(ProjectDir)
-xcopy /y $(ProjectDir)$(OutDir)Gabriels.CRM.ListingAlert.DbUp.exe.config $(ProjectDir)</PostBuildEvent>
+xcopy /y $(ProjectDir)$(OutDir)Gabriels.CRM.ListingAlert.DbUp.exe.config $(ProjectDir)
+xcopy /y $(ProjectDir)$(OutDir)Gabriels.DbUp.dll $(ProjectDir)</PostBuildEvent>
   </PropertyGroup>
   <Import Project="..\packages\OctoPack.3.6.3\build\OctoPack.targets" Condition="Exists('..\packages\OctoPack.3.6.3\build\OctoPack.targets')" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 

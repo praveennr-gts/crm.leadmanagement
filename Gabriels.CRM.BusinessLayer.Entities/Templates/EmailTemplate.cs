@@ -23,5 +23,6 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Templates
 		public string UseTemplateStudio { get; set; }
 		public string AdditionalData { get; set; }
 		public bool IsFavorite { get; set; }
+		public string SocialMediaShareImageUrl { get; set; }
 	}
 }

@@ -18,7 +18,14 @@ BEGIN
 	-- Get Broker Pocket Listing Access Setting
 	----------------------------------------------------------------
 	DECLARE @AccountHierarchy NVARCHAR(200),
-	@AllowBrokerListingAccess INT = 0;
+	@AllowBrokerListingAccess INT = 0,
+	@AllowAllListingAccess INT = 0
+
+	SELECT @AllowAllListingAccess = 1
+	FROM dbo.Cache_ParentAccounts  WITH (NOLOCK)
+	WHERE IdAccountGroup = @IdAccountGroup
+		AND IdAccount = @IdAccount
+		AND IdWebsite  = 561
 
 	SELECT @AllowBrokerListingAccess = 1
 	FROM dbo.Cache_ParentAccounts  WITH (NOLOCK)
@@ -62,11 +69,11 @@ LEFT JOIN Listing_PocketListingMatch b  WITH (NOLOCK) ON a.IdPocketListing = b.I
 				@AllowBrokerListingAccess = 1
 				AND ISNULL(a.IdAgent, '') = ''
 				)
+			OR @AllowAllListingAccess = 1
 			) --Agents can access Broker listings if setting is enabled
 		AND a.Active = 1
 	ORDER BY a.IdPocketListing DESC
 END
-GO
 
 GRANT EXEC
 	ON [dbo].usp_Listing_GetPocketListings
