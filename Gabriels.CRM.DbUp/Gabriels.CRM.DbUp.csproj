@@ -174,7 +174,8 @@
   <PropertyGroup>
     <PostBuildEvent>xcopy /i /e /y $(ProjectDir)Scripts $(ProjectDir)$(OutDir)Scripts
 xcopy /y $(ProjectDir)$(OutDir)Gabriels.CRM.DbUp.exe $(ProjectDir)
-xcopy /y $(ProjectDir)$(OutDir)Gabriels.CRM.DbUp.exe.config $(ProjectDir)</PostBuildEvent>
+xcopy /y $(ProjectDir)$(OutDir)Gabriels.CRM.DbUp.exe.config $(ProjectDir)
+xcopy /y $(ProjectDir)$(OutDir)Gabriels.DbUp.dll $(ProjectDir)</PostBuildEvent>
   </PropertyGroup>
   <PropertyGroup>
     <PreBuildEvent>rd /s /q $(ProjectDir)$(OutDir)Scripts</PreBuildEvent>

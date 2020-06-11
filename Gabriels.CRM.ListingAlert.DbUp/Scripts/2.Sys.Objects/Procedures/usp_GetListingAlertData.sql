@@ -25,12 +25,9 @@ BEGIN
 		ORDER BY c.IdCampaign
 		) RS ON a.IdCampaign = rs.IdCampaign
 
-	UPDATE Process_ListingAlert
-	SET IsProcessed = 2
-	WHERE IdCampaign IN (
-			SELECT idcampaign
-			FROM #Top50Campaign
-			)
+	Update Process_ListingAlert Set IsProcessed=2
+	Where IdCampaign IN(
+	Select idcampaign FROM #Top50Campaign)
 
 	SELECT a.IdCampaign
 		,a.IdWebsite
@@ -53,8 +50,10 @@ BEGIN
 		,a.CampaignCreatedby
 		,a.Frequency
 		,b.IdListing
-		,b.Address
-		,b.AddrCity
+		,CASE WHEN la.IdAccountGroup = 605 AND (b.Address <> b.DisplayAddress)  THEN b.Address
+			WHEN la.IdAccountGroup = 605 AND (b.Address = b.DisplayAddress)   THEN ''	
+			ELSE b.Address END AS 'Address'
+		,CASE WHEN la.IdAccountGroup = 605 THEN ISNULL(b.AddrNeighborhood,b.AddrCity) ELSE b.AddrCity END AS 'AddrCity'
 		,b.AddrStateAbbr
 		,b.AddressFormatted
 		,b.AddrZip
@@ -72,39 +71,33 @@ BEGIN
 		,b.PostedDaysAgo
 		,b.CBSAName
 		,b.AgentPhoto
-		,CASE 
-			WHEN a.IdWebsite = 605
-				THEN 'Marketing'
+		,CASE WHEN a.IdWebsite=605 THEN 'Marketing'
 			WHEN ISNULL(a.ContactAgentName, '') <> ''
 				THEN a.ContactAgentName
 			WHEN ISNULL(b.AgentName, '') <> ''
-				THEN b.AgentName
-			WHEN ISNULL(a.ContactAgentName, '') = ''
-				AND ISNULL(b.AgentName, '') = ''
-				THEN 'Velocity CRM'
+			THEN b.AgentName
+			WHEN ISNULL(a.ContactAgentName, '') = '' AND ISNULL(b.AgentName,'') = ''
+			THEN 'Velocity CRM'
 			END AS 'AgentName'
 		,b.AgentTitle
 		,b.AgentDesignation
 		,b.AgentPhoneMobile
 		,b.AgentPhonePrimary
 		,b.AgentPhoneOffice
-		,CASE 
-			WHEN a.IdWebsite = 605
-				THEN 'Marketing@HamptonsRE.com'
+		,CASE WHEN a.IdWebsite=605 THEN 'Marketing@HamptonsRE.com'
 			WHEN ISNULL(a.ContactAgentEmail, '') <> ''
 				THEN a.ContactAgentEmail
-			WHEN ISNULL(b.AgentEmail, '') <> ''
-				THEN b.AgentEmail
-			WHEN ISNULL(a.ContactAgentEmail, '') = ''
-				AND ISNULL(b.AgentEmail, '') = ''
-				THEN 'crm@gabriels.net'
+			WHEN ISNULL(b.AgentEmail,'')<>''
+			THEN b.AgentEmail
+			WHEN ISNULL(a.ContactAgentEmail, '') = '' AND ISNULL(b.AgentEmail,'') = ''
+			THEN 'crm@gabriels.net'
 			END AS 'AgentEmail'
 		,b.AgentUrl
 		,CASE 
 			WHEN a.IdWebsite = 453
 				AND ISNULL(a.contactAgentWebsite, '') <> ''
 				THEN a.contactAgentWebsite + b.ListingUrl
-					----WHEN a.IdAccountGroup=526 THEN 'www.elliman.com/'+b.IdMLS	
+					----WHEN a.IdAccountGroup=526 THEN 'www.elliman.com/'+b.IdMLS
 			ELSE a.WebsiteUrl + b.ListingUrl
 			END AS 'PropertyWebsiteURL'
 		,la.IdTemplate
@@ -117,7 +110,7 @@ BEGIN
 				THEN 'https://www.hamptonsre.com/sales/the-hamptons-ny-area/all-open-house'
 			ELSE ''
 			END AS 'SeeMoreLink'
-		,b.AddressDisplay
+		,CASE WHEN la.IdAccountGroup = 605 THEN b.DisplayAddress ELSE b.AddressDisplay END AS 'AddressDisplay'
 		,b.ListingAlertType
 		,CASE 
 			WHEN la.IdAccountGroup = 605
@@ -134,6 +127,7 @@ BEGIN
 				THEN 'https://www.hamptonsre.com/sales/the-hamptons-and-north-fork-ny-area/not-in-contract-alt/reduction-alt'
 			ELSE ''
 			END AS 'SeeMorePriceReducedListingsUrl'
+		,b.AgentPhoneBroker	
 	FROM Process_ListingAlert a WITH (NOLOCK)
 	INNER JOIN ListingAlert_Data b WITH (NOLOCK) ON a.IdCampaign = b.IdCampaign
 	INNER JOIN ListingAlerts la WITH (NOLOCK) ON a.IdCampaign = la.IdCampaign
@@ -142,14 +136,15 @@ BEGIN
 	WHERE a.IdCampaign IN (
 			SELECT IdCampaign
 			FROM #Top50Campaign
-			) --- Or a.IdCampaign=30391    	
+			) --- Or a.IdCampaign=30391    
 		AND (
 			a.Idwebsite != 561
 			OR ISNULL(b.PropertyThumbnail, '') <> ''
 			)
-	ORDER BY a.IdCampaign
+	ORDER BY CASE WHEN la.IdAccountGroup = 605 THEN a.IdCampaign  END ASC,
+				CASE WHEN la.IdAccountGroup = 605 THEN b.Price  END DESC,
+				CASE WHEN la.IdAccountGroup <> 605 THEN a.IdCampaign  END ASC
 END
-
 GRANT EXEC
 	ON [dbo].usp_GetListingAlertData
 	TO [crm]

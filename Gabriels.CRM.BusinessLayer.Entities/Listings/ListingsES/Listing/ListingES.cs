@@ -62,6 +62,8 @@ namespace Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing
 
 		public string AgentDirectoryTitles { get; set; }
 
+		public string AreaDescription { get; set; }
+
 		public string BathsCombined { get; set; }
 
 		public string BathsFull { get; set; }
@@ -250,6 +252,8 @@ namespace Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing
 		public string SqFeetInteriorDisplay { get; set; }
 
 		public string Subdivision { get; set; }
+
+		public string VideoEmbedCode { get; set; }
 
 		public string VideoTour { get; set; }
 

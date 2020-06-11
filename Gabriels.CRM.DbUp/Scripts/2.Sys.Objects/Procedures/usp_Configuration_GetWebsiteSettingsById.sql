@@ -13,13 +13,16 @@ AS
 BEGIN
 	SELECT a.*
 		,b.Value GoogleMapKey
-		, cf.Configuration
+		,cf.Configuration
+		,ISNULL(ce.EmailServiceUrl,dbo.udf_CRM_GetEnvironmentVariable('EmailServiceUrl')) AS EmailServiceUrl
 	FROM Configuration_Website_Settings a WITH (NOLOCK)
 	LEFT JOIN [ext].[vw_Affinity_GoogleMapKey] b WITH (NOLOCK) ON a.IdWebsite = b.IdWebsite
 	LEFT JOIN Configuration_Feature cf WITH (NOLOCK) ON a.IdAccountGroup = cf.IdAccountGroup AND (a.IdAccount = cf.IdAccount OR cf.IdAccount=0)
+	LEFT JOIN Configuration_EmailServiceUrl ce WITH(NOLOCK) ON a.IdWebsite = ce.IdWebsite
 	WHERE a.IdWebsite = @IdWebsite
-END
 
+END
+	
 GO
 
 GRANT EXEC

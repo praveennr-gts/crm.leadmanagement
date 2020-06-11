@@ -19,6 +19,7 @@ namespace Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES
 		public string AgentPhonePrimary { get; set; }
 		public string AgentPhoneOffice { get; set; }
 		public string AgentPhoneMobile { get; set; }
+		public string AgentPhoneBroker { get; set; }
 
 		public string AgentUrl { get; set; }
 		public string AgentUrlDomain { get; set; }

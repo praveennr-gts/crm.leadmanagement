@@ -182,84 +182,87 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			return result;
 		}
 
-		public async Task<ListingImpressionsReportData> GetlistingImpressionsReportDataAsync(string idListing, int mode, DateTime? startDate, DateTime? endDate)
+		public async Task<ListingImpressionsReportData> GetListingImpressionsReportDataAsync(string idListing, int mode,
+			DateTime? startDate, DateTime? endDate)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var shortIdListing = idListing.Split(new string[] { "-l-" }, StringSplitOptions.None)[1];
-			var idAccountListing = Convert.ToInt32(shortIdListing.Split(new string[] { "-" }, StringSplitOptions.None)[0]);
+			var shortIdListing = idListing.Split(new string[] {"-l-"}, StringSplitOptions.None)[1];
+			var idAccountListing = Convert.ToInt32(
+				shortIdListing.Split(new string[] {"-"}, StringSplitOptions.None)[0]);
 
-			var listingImpressionsReportDataItems = await _listingsDAL.GetlistingImpressionsReportDataAsync(user.IdAccountGroup, idAccountListing, shortIdListing, mode, startDate, endDate);
+			var listingImpressionsReportDataItems = await _listingsDAL.GetlistingImpressionsReportDataAsync(
+				user.IdAccountGroup, idAccountListing, shortIdListing, mode, startDate, endDate);
 
-			var listingImpressions = listingImpressionsReportDataItems.Item1.OrderBy(rec => Convert.ToDateTime(rec.ReportDate));
+			var listingImpressions = listingImpressionsReportDataItems.Item1.OrderBy(
+				rec => Convert.ToDateTime(rec.ReportDate));
 
 			var listingImpressionsByDate = listingImpressions
-							.GroupBy(li => li.ReportDate)
-							.Select(lg => new
-							{
-								ResultPageTotal = lg.Sum(r => r.ResultPageViews),
-								DetailPageTotal = lg.Sum(r => r.DetailsPageViews),
-								ClickThroughsTotal = lg.Sum(r => r.ClickThroughs),
-								SitesResultPageImpressions = new[] { new KeyValuePair<Website, int>(new Website(lg.First().IdWebsite, lg.First().WebsiteUrl, lg.First().WebsiteName), lg.First().ResultPageViews) },
-								SitesDetailPageImpressions = new[] { new KeyValuePair<Website, int>(new Website(lg.First().IdWebsite, lg.First().WebsiteUrl, lg.First().WebsiteName), lg.First().DetailsPageViews) },
-								SitesClickTroughs = new[] { new KeyValuePair<Website, double>(new Website(lg.First().IdWebsite, lg.First().WebsiteUrl, lg.First().WebsiteName), Math.Round(lg.First().ResultPageViews != 0 ? (lg.First().ClickThroughs * 100.0) / lg.First().ResultPageViews : 0, 2)) },
-								Date = lg.Select(r => r.ReportDate).FirstOrDefault()
-							}).ToArray();
+				.GroupBy(li => li.ReportDate)
+				.Select(lg => new
+				{
+					ResultPageTotal = lg.Sum(r => r.ResultPageViews),
+					DetailPageTotal = lg.Sum(r => r.DetailsPageViews),
+					ClickThroughsTotal = lg.Sum(r => r.ClickThroughs),
+					SitesResultPageImpressions = lg.Select(info => new KeyValuePair<Website, int>(
+						new Website(info.IdWebsite, info.WebsiteUrl, info.WebsiteName),
+						info.ResultPageViews)).ToArray(),
+					SitesDetailPageImpressions = lg.Select(info => new KeyValuePair<Website, int>(
+						new Website(info.IdWebsite, info.WebsiteUrl, info.WebsiteName),
+						info.DetailsPageViews)).ToArray(),
+					SitesClickTroughs = lg.Select(info => new KeyValuePair<Website, double>(
+						new Website(info.IdWebsite, info.WebsiteUrl, info.WebsiteName),
+						Math.Round(info.ResultPageViews != 0
+							? (info.ClickThroughs * 100.0) / info.ResultPageViews
+							: 0, 2))).ToArray(),
+					Date = lg.Select(r => r.ReportDate).FirstOrDefault()
+				}).ToArray();
 
 			var impressionsList = new List<Impressions>();
-			for (int i = 0; i < listingImpressionsByDate.Count(); i++)
+			for (var i = 0; i < listingImpressionsByDate.Length; i++)
 			{
 				var impressionsData = listingImpressionsByDate[i];
 				var prevImpressionsData = listingImpressionsByDate[(i == 0) ? i : (i - 1)];
 
-				var clickThroughsTotal = Math.Round(impressionsData.ResultPageTotal != 0 ? (impressionsData.ClickThroughsTotal * 100.0) / impressionsData.ResultPageTotal : 0, 2);
+				var clickThroughsTotal = Math.Round(impressionsData.ResultPageTotal != 0
+					? (impressionsData.ClickThroughsTotal * 100.0) / impressionsData.ResultPageTotal
+					: 0, 2);
 
 				var impressions = new Impressions
 				{
-					ResultPageImpressionsTotal = string.Format("{0:n0}", impressionsData.ResultPageTotal),
-
-					DetailPageImpressionsTotal = string.Format("{0:n0}", impressionsData.DetailPageTotal),
-
-					ClickThroughsImpressionsTotal = string.Format("{0:0.00}", clickThroughsTotal),
-
+					ResultPageImpressionsTotal = $"{impressionsData.ResultPageTotal:n0}",
+					DetailPageImpressionsTotal = $"{impressionsData.DetailPageTotal:n0}",
+					ClickThroughsImpressionsTotal = $"{clickThroughsTotal:0.00}",
 					ClickThroughsTotal = clickThroughsTotal,
-
 					ResultPageImpTotalRate = prevImpressionsData.ResultPageTotal != 0
-												? Math.Round((impressionsData.ResultPageTotal - prevImpressionsData.ResultPageTotal) * 100.0 / prevImpressionsData.ResultPageTotal, 2)
-												: 100.0,
+						? Math.Round((impressionsData.ResultPageTotal - prevImpressionsData.ResultPageTotal) * 100.0 /
+									prevImpressionsData.ResultPageTotal, 2)
+						: 100.0,
 					DetailPageImpTotalRate = prevImpressionsData.DetailPageTotal != 0
-												? Math.Round((impressionsData.DetailPageTotal - prevImpressionsData.DetailPageTotal) * 100.0 / prevImpressionsData.DetailPageTotal, 2)
-												: 100.0,
-					ClickThroughsTotalRate = Math.Round((double)(impressionsData.ClickThroughsTotal - prevImpressionsData.ClickThroughsTotal), 2),
-
+						? Math.Round((impressionsData.DetailPageTotal - prevImpressionsData.DetailPageTotal) * 100.0 /
+									prevImpressionsData.DetailPageTotal, 2)
+						: 100.0,
+					ClickThroughsTotalRate = Math.Round(
+						(double) (impressionsData.ClickThroughsTotal - prevImpressionsData.ClickThroughsTotal), 2),
 					SitesResultPageImpressions = impressionsData.SitesResultPageImpressions,
-
 					SitesDetailPageImpressions = impressionsData.SitesDetailPageImpressions,
-
 					SitesClickTroughs = impressionsData.SitesClickTroughs,
-
 					Date = impressionsData.Date
 				};
-
 				impressionsList.Add(impressions);
 			}
-
-
 
 			var listingImpressionsReportData = new ListingImpressionsReportData
 			{
 				ReportDates = listingImpressions.Select(r => r.ReportDate).Distinct(),
-
 				Sites = listingImpressions.Select(li => Convert.ToString(li.WebsiteName)).Distinct(),
-
 				LeadData = Mapper.Map<IEnumerable<ListingLead>>(listingImpressionsReportDataItems.Item2),
-
 				Impressions = impressionsList
 			};
 
 			return listingImpressionsReportData;
 		}
-		
+
 		public async Task<IEnumerable<PocketListing>> GetPocketListingsAsync()
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
@@ -462,9 +465,10 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 		public async Task<IEnumerable<ListingAgent>> GetAgentContactInfoAsync(IEnumerable<string> idAgents)
 		{
-			var result = await _listingsDAL.GetAgentContactInfoAsync(string.Join(",", idAgents));
+			var idAgentsList = idAgents.ToList();
+			var result = await _listingsDAL.GetAgentContactInfoAsync(string.Join(",", idAgentsList));
 
-			return Mapper.Map<IEnumerable<ListingAgent>>(result);
+			return Mapper.Map<IEnumerable<ListingAgent>>(result).ToList().OrderBy(a => idAgentsList.IndexOf(a.AgentId));
 		}
 
 		public async Task<ListingExtraData> GetListingExtraInfoAsync(string accountHierarchy, string idListing)
