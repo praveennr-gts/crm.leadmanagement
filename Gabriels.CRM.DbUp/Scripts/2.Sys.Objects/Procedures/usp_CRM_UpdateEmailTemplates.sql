@@ -16,9 +16,10 @@ CREATE PROCEDURE [dbo].[usp_CRM_UpdateEmailTemplates] @AuthenticationToken VARCH
 	,@DefaultBCC VARCHAR(200) = NULL
 	,@DefaultFrom VARCHAR(200) = NULL
 	,@Subject VARCHAR(200) = NULL
-	,@Body VARCHAR(MAX) = NULL
-	,@useTemplateStudio CHAR(1) = NULL,
-	 @AdditionalData VARCHAR(MAX) = NULL
+	,@Body NVARCHAR(MAX) = NULL
+	,@useTemplateStudio CHAR(1) = NULL
+	,@AdditionalData VARCHAR(MAX) = NULL
+	,@SocialMediaShareImageUrl VARCHAR(500) = NULL
 AS
 BEGIN
 	DECLARE @IdAccount INT
@@ -30,11 +31,7 @@ BEGIN
 
 	SELECT @IdAccount = IdAccount
 		,@IdAccountGroup = IdAccountGroup
-		,@IdAgent = CASE 
-			WHEN RecordType = 2
-				THEN IdRecord
-			ELSE NULL
-			END
+		,@IdAgent = CASE WHEN RecordType = 2 THEN IdRecord ELSE NULL END
 		,@IdAppUser = IdAppUser
 		,@AccountHierarchy = AccountHierarchy
 	FROM dbo.AppUser
@@ -71,10 +68,14 @@ BEGIN
 			,IdEmailTemplateGroup = ISNULL(@IdEmailTemplateGroup, IdEmailTemplateGroup)
 			,useTemplateStudio = ISNULL(@useTemplateStudio, useTemplateStudio)
 			,AdditionalData = @AdditionalData
+			,SocialMediaShareImageUrl = ISNULL(@SocialMediaShareImageUrl, SocialMediaShareImageUrl)
 		WHERE IdEmailTemplate = @IdEmailTemplate
 			AND (
 				(
-					(IdAccount = @IdAccount OR AccountHierarchy LIKE @AccountHierarchy+'%')
+					(
+						IdAccount = @IdAccount
+						OR AccountHierarchy LIKE @AccountHierarchy + '%'
+						)
 					AND IdAccountGroup = @IdAccountGroup
 					AND CreatedBy = ISNULL(@IdAgent, '')
 					)

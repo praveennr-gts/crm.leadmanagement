@@ -45,6 +45,7 @@ BEGIN
 		,AllowUpdate CHAR(1)
 		,useTemplateStudio CHAR(1)
 		,ShareType TINYINT
+		,SocialMediaShareImageUrl VARCHAR(500)
 		,RowNumber INT
 		)
 
@@ -120,21 +121,12 @@ BEGIN
 			,PreviewImageUrl
 			,ShouldGeneratePreviewImage
 			,ListingSectionList
-			,AllowUpdate = CASE 
-				WHEN CreatedBy = ISNULL(@IdAgent, '')
-					AND a.IdAccount = @IdAccount
-					THEN 'Y'
-				ELSE 'N'
-				END
+			,AllowUpdate = CASE WHEN CreatedBy = ISNULL(@IdAgent, '')
+					AND a.IdAccount = @IdAccount THEN 'Y' ELSE 'N' END
 			,ISNULL(useTemplateStudio, 'N') AS 'useTemplateStudio'
-			,CASE 
-				WHEN IsShared = 1
-					THEN 0
-				WHEN IsShared = 0
-					AND b.IdAppUser IS NULL
-					THEN 1
-				ELSE 2
-				END AS 'ShareType'
+			,CASE WHEN IsShared = 1 THEN 0 WHEN IsShared = 0
+					AND b.IdAppUser IS NULL THEN 1 ELSE 2 END AS 'ShareType'
+			,SocialMediaShareImageUrl
 			,ROW_NUMBER() OVER (
 				ORDER BY NAME ASC
 				) AS RowNumber
@@ -143,19 +135,15 @@ BEGIN
 			SELECT IdEmailTemplate
 				,IdAppUser
 				,ROW_NUMBER() OVER (
-					PARTITION BY IdEmailTemplate ORDER BY CASE 
-							WHEN IdAppUser = @IdAppUser
-								THEN 1
-							ELSE 2
-							END
+					PARTITION BY IdEmailTemplate ORDER BY CASE WHEN IdAppUser = @IdAppUser THEN 1 ELSE 2 END
 					) AS RowNo
 			FROM EmailTemplate_Users
 			) b ON a.IdEmailTemplate = b.IdEmailTemplate
 			AND b.RowNo = 1
 		LEFT JOIN Cache_ParentAccounts CP ON a.IdAccountGroup = CP.IdAccountGroup
 			AND a.IdAccount = CP.IdAccount
-		LEFT JOIN Configuration_CorpRegionWebsiteMapping CCRM ON CCRM.CorpIdWebsite=CP.IdWebSite 
-		AND CCRM.RegionIdWebsite=@IdWebsite
+		LEFT JOIN Configuration_CorpRegionWebsiteMapping CCRM ON CCRM.CorpIdWebsite = CP.IdWebSite
+			AND CCRM.RegionIdWebsite = @IdWebsite
 		WHERE (
 				(
 					(
@@ -195,8 +183,7 @@ BEGIN
 				)
 			AND (
 				CP.ClientIdWebSite = @IdWebsite
-				OR
-				CCRM.RegionIdWebsite IS NOT NULL
+				OR CCRM.RegionIdWebsite IS NOT NULL
 				OR (
 					CP.ClientIdWebSite IS NULL
 					AND a.IdAccountGroup = 0
@@ -220,21 +207,12 @@ BEGIN
 			,PreviewImageUrl
 			,ShouldGeneratePreviewImage
 			,ListingSectionList
-			,AllowUpdate = CASE 
-				WHEN CreatedBy = ISNULL(@IdAgent, '')
-					AND a.IdAccount = @IdAccount
-					THEN 'Y'
-				ELSE 'N'
-				END
+			,AllowUpdate = CASE WHEN CreatedBy = ISNULL(@IdAgent, '')
+					AND a.IdAccount = @IdAccount THEN 'Y' ELSE 'N' END
 			,ISNULL(useTemplateStudio, 'N') AS 'useTemplateStudio'
-			,CASE 
-				WHEN IsShared = 1
-					THEN 0
-				WHEN IsShared = 0
-					AND b.IdAppUser IS NULL
-					THEN 1
-				ELSE 2
-				END AS 'ShareType'
+			,CASE WHEN IsShared = 1 THEN 0 WHEN IsShared = 0
+					AND b.IdAppUser IS NULL THEN 1 ELSE 2 END AS 'ShareType'
+			,SocialMediaShareImageUrl
 			,ROW_NUMBER() OVER (
 				ORDER BY DateModified DESC
 				) RowNumber
@@ -243,19 +221,15 @@ BEGIN
 			SELECT IdEmailTemplate
 				,IdAppUser
 				,ROW_NUMBER() OVER (
-					PARTITION BY IdEmailTemplate ORDER BY CASE 
-							WHEN IdAppUser = @IdAppUser
-								THEN 1
-							ELSE 2
-							END
+					PARTITION BY IdEmailTemplate ORDER BY CASE WHEN IdAppUser = @IdAppUser THEN 1 ELSE 2 END
 					) AS RowNo
 			FROM EmailTemplate_Users
 			) b ON a.IdEmailTemplate = b.IdEmailTemplate
 			AND b.RowNo = 1
 		LEFT JOIN dbo.Cache_ParentAccounts CP WITH (NOLOCK) ON a.IdAccount = CP.IdAccount
 			AND a.IdAccountGroup = CP.IdAccountGroup
-		LEFT JOIN Configuration_CorpRegionWebsiteMapping CCRM ON CCRM.CorpIdWebsite=CP.IdWebSite 
-		AND CCRM.RegionIdWebsite=@IdWebsite
+		LEFT JOIN Configuration_CorpRegionWebsiteMapping CCRM ON CCRM.CorpIdWebsite = CP.IdWebSite
+			AND CCRM.RegionIdWebsite = @IdWebsite
 		WHERE (
 				(
 					(
@@ -341,21 +315,12 @@ BEGIN
 			,PreviewImageUrl
 			,ShouldGeneratePreviewImage
 			,ListingSectionList
-			,AllowUpdate = CASE 
-				WHEN CreatedBy = ISNULL(@IdAgent, '')
-					AND a.IdAccount = @IdAccount
-					THEN 'Y'
-				ELSE 'N'
-				END
+			,AllowUpdate = CASE WHEN CreatedBy = ISNULL(@IdAgent, '')
+					AND a.IdAccount = @IdAccount THEN 'Y' ELSE 'N' END
 			,ISNULL(useTemplateStudio, 'N') AS 'useTemplateStudio'
-			,CASE 
-				WHEN IsShared = 1
-					THEN 0
-				WHEN IsShared = 0
-					AND b.IdAppUser IS NULL
-					THEN 1
-				ELSE 2
-				END AS 'ShareType'
+			,CASE WHEN IsShared = 1 THEN 0 WHEN IsShared = 0
+					AND b.IdAppUser IS NULL THEN 1 ELSE 2 END AS 'ShareType'
+			,SocialMediaShareImageUrl
 			,ROW_NUMBER() OVER (
 				ORDER BY DateModified DESC
 				) RowNumber
@@ -364,20 +329,15 @@ BEGIN
 			SELECT IdEmailTemplate
 				,IdAppUser
 				,ROW_NUMBER() OVER (
-					PARTITION BY IdEmailTemplate ORDER BY CASE 
-							WHEN IdAppUser = @IdAppUser
-								THEN 1
-							ELSE 2
-							END
+					PARTITION BY IdEmailTemplate ORDER BY CASE WHEN IdAppUser = @IdAppUser THEN 1 ELSE 2 END
 					) AS RowNo
 			FROM EmailTemplate_Users
 			) b ON a.IdEmailTemplate = b.IdEmailTemplate
 			AND b.RowNo = 1
 		LEFT JOIN Cache_ParentAccounts CP ON a.IdAccountGroup = CP.IdAccountGroup
 			AND a.IdAccount = CP.IdAccount
-		LEFT JOIN Configuration_CorpRegionWebsiteMapping CCRM ON CCRM.CorpIdWebsite=CP.IdWebSite 
-		AND CCRM.RegionIdWebsite=@IdWebsite
-
+		LEFT JOIN Configuration_CorpRegionWebsiteMapping CCRM ON CCRM.CorpIdWebsite = CP.IdWebSite
+			AND CCRM.RegionIdWebsite = @IdWebsite
 		WHERE (
 				(
 					(
@@ -421,8 +381,14 @@ BEGIN
 				OR CCRM.RegionIdWebsite IS NOT NULL
 				OR (
 					CP.ClientIdWebSite IS NULL
-					AND (a.IdAccountGroup = 0 OR
-					(a.IdAccountGroup = 10 AND @IdAccountGroup=10 AND a.IdAccount=0))
+					AND (
+						a.IdAccountGroup = 0
+						OR (
+							a.IdAccountGroup = 10
+							AND @IdAccountGroup = 10
+							AND a.IdAccount = 0
+							)
+						)
 					)
 				)
 	END
@@ -444,11 +410,8 @@ BEGIN
 		,AllowUpdate
 		,useTemplateStudio
 		,ShareType
-		,CASE 
-			WHEN F.IdEmailTemplate IS NULL
-				THEN 0
-			ELSE 1
-			END IsFavorite
+		,CASE WHEN F.IdEmailTemplate IS NULL THEN 0 ELSE 1 END IsFavorite
+		,SocialMediaShareImageUrl
 		,RowNumber
 	FROM @Templates T
 	LEFT JOIN FavoriteEmailTemplates F WITH (NOLOCK) ON T.IdEmailTemplate = F.IdEmailTemplate
@@ -459,7 +422,6 @@ BEGIN
 	SELECT ISNULL(MAX(RowNumber), 0) AS TotalResults
 	FROM @Templates
 END
-
 GO
 
 GRANT EXEC
