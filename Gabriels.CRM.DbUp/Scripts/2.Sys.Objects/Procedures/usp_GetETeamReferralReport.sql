@@ -43,6 +43,22 @@ BEGIN
 		,@IdAccount1 INT = NULL
 		,@IdWebsite_Status INT = 0
 		,@IdAgentUserCityRealtyMember VARCHAR(30) = NULL
+	DECLARE @AccountHierarchy TABLE (
+		AccountHierarchy NVARCHAR(300)
+		,IdAccountGroup INT
+		)
+
+	INSERT INTO @AccountHierarchy (
+		AccountHierarchy
+		,IdAccountGroup
+		)
+	SELECT A.AccountHierarchy
+		,A.IdAccountGroup
+	FROM Cache_ParentAccounts A WITH (NOLOCK)
+	INNER JOIN RegionAccountsLink B ON A.IdAccountGroup = B.IdAccountGroup
+		AND A.IdAccount = B.IdAccount
+	WHERE A.IdAccountGroup = @IdAccountGroup
+		AND B.IdRegion = @IdRegion
 
 	SELECT @IdWebsite_Status = IdWebsite
 	FROM Cache_ParentAccounts WITH (NOLOCK)
@@ -125,6 +141,7 @@ BEGIN
 	LEFT JOIN dbo.ContactPropertyType cpt WITH (NOLOCK) ON a.IdContact = cpt.IdContact
 	LEFT JOIN dbo.Configuration_PropertyType PT WITH (NOLOCK) ON cpt.IdPropertyType = PT.IdPropertyType
 	LEFT JOIN ContactSecondaryOwners cso WITH (NOLOCK) ON a.IdContact = cso.IdContact
+	LEFT JOIN @AccountHierarchy AH ON AH.IdAccountGroup = a.IdAccountGroup
 	WHERE a.IdAccountGroup = ISNULL(@IdAccountGroup1, @IdAccountGroup)
 		AND a.IdAccount = ISNULL(@IdAccount1, a.IdAccount)
 		AND a.Active = 1
@@ -211,7 +228,7 @@ BEGIN
 			ISNULL(@IdRegion, '') = ''
 			OR (
 				ISNULL(@IdRegion, '') <> ''
-				AND a.AccountHierarchy LIKE '%/' + Convert(VARCHAR, @IdRegion) + '/%'
+				AND a.AccountHierarchy LIKE AH.AccountHierarchy + '%'
 				)
 			)
 		AND a.DateCreated >= @StartDate
@@ -247,74 +264,72 @@ BEGIN
 	FROM CTE
 	WHERE RN > 1
 
-	IF(ISNULL(@IdAppUserCityRealtyMember,'')='' AND ISNULL(@IdAppUserETeamMember,'')='' )
-	BEGIN
-	SELECT [Contact Name]
-		,[Client Type]
-		,[Property purpose]
-		,[Property Type]
-		,ca.Country
-		,Bedrooms
-		,Budget
-		,STATUS
-		,Source
-		,[Assigned Broker]
-		,[DE Office]
-		,[DE Region]
-		,[ConsultantName] [Consultant]
-		,[Referral Date]
-	FROM #Report a
-	LEFT JOIN (
-		SELECT IdContact
-			,Country
-			,ROW_NUMBER() OVER (
-				PARTITION BY IdContact ORDER BY IdContactAddress
-				) AS RowNo
-		FROM dbo.ContactAddresses WITH (NOLOCK)
-		) ca ON a.IdContact = ca.IdContact
-		AND RowNo = 1
-	WHERE ISNULL(@Country, '') = ''
-		OR (
-			ISNULL(@Country, '') <> ''
-			AND ca.Country = @Country
+	IF (
+			ISNULL(@IdAppUserCityRealtyMember, '') = ''
+			AND ISNULL(@IdAppUserETeamMember, '') = ''
 			)
+	BEGIN
+		SELECT [Contact Name]
+			,[Client Type]
+			,[Property purpose]
+			,[Property Type]
+			,ca.Country
+			,Bedrooms
+			,Budget
+			,STATUS
+			,Source
+			,[Assigned Broker]
+			,[DE Office]
+			,[DE Region]
+			,[ConsultantName] [Consultant]
+			,[Referral Date]
+		FROM #Report a
+		LEFT JOIN (
+			SELECT IdContact
+				,Country
+				,ROW_NUMBER() OVER (
+					PARTITION BY IdContact ORDER BY IdContactAddress
+					) AS RowNo
+			FROM dbo.ContactAddresses WITH (NOLOCK)
+			) ca ON a.IdContact = ca.IdContact
+			AND RowNo = 1
+		WHERE ISNULL(@Country, '') = ''
+			OR (
+				ISNULL(@Country, '') <> ''
+				AND ca.Country = @Country
+				)
 	END
-
 	ELSE
 	BEGIN
-	SELECT [Contact Name]
-		,[Client Type]
-		,[Property purpose]
-		,[Property Type]
-		,ca.Country
-		,Bedrooms
-		,Budget
-		,STATUS
-		,Source
-		,[Assigned Broker]
-		,[DE Office]
-		,[DE Region]		
-		,[Referral Date]
-	FROM #Report a
-	LEFT JOIN (
-		SELECT IdContact
-			,Country
-			,ROW_NUMBER() OVER (
-				PARTITION BY IdContact ORDER BY IdContactAddress
-				) AS RowNo
-		FROM dbo.ContactAddresses WITH (NOLOCK)
-		) ca ON a.IdContact = ca.IdContact
-		AND RowNo = 1
-	WHERE ISNULL(@Country, '') = ''
-		OR (
-			ISNULL(@Country, '') <> ''
-			AND ca.Country = @Country
-			)
-
+		SELECT [Contact Name]
+			,[Client Type]
+			,[Property purpose]
+			,[Property Type]
+			,ca.Country
+			,Bedrooms
+			,Budget
+			,STATUS
+			,Source
+			,[Assigned Broker]
+			,[DE Office]
+			,[DE Region]
+			,[Referral Date]
+		FROM #Report a
+		LEFT JOIN (
+			SELECT IdContact
+				,Country
+				,ROW_NUMBER() OVER (
+					PARTITION BY IdContact ORDER BY IdContactAddress
+					) AS RowNo
+			FROM dbo.ContactAddresses WITH (NOLOCK)
+			) ca ON a.IdContact = ca.IdContact
+			AND RowNo = 1
+		WHERE ISNULL(@Country, '') = ''
+			OR (
+				ISNULL(@Country, '') <> ''
+				AND ca.Country = @Country
+				)
 	END
-
-
-
 END
 GO
 

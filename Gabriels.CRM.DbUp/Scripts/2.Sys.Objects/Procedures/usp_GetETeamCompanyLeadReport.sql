@@ -23,6 +23,22 @@ BEGIN
 	DECLARE @AccountHierarchy NVARCHAR(200)
 		,@IdAccountGroup1 INT = NULL
 		,@IdAccount1 INT = NULL
+	DECLARE @RegionAccountHierarchy TABLE (
+		AccountHierarchy NVARCHAR(300)
+		,IdAccountGroup INT
+		)
+
+	INSERT INTO @RegionAccountHierarchy (
+		AccountHierarchy
+		,IdAccountGroup
+		)
+	SELECT A.AccountHierarchy
+		,A.IdAccountGroup
+	FROM Cache_ParentAccounts A WITH (NOLOCK)
+	INNER JOIN RegionAccountsLink B ON A.IdAccountGroup = B.IdAccountGroup
+		AND A.IdAccount = B.IdAccount
+	WHERE A.IdAccountGroup = @IdAccountGroup
+		AND B.IdRegion = @IdRegion
 
 	SELECT @AccountHierarchy = AccountHierarchy
 	FROM AppUser
@@ -75,12 +91,13 @@ BEGIN
 		AND b.LeadFlag = 'Company Lead'
 	INNER JOIN LeadActivity c WITH (NOLOCK) ON b.IdLead = c.IdLead
 	INNER JOIN #ActivityTypes d ON c.ActivityType = d.IdActivityType
+	LEFT JOIN @RegionAccountHierarchy AH ON AH.IdAccountGroup = a.IdAccountGroup
 	WHERE a.IdAccountGroup = @IdAccountGroup
 		AND (
 			ISNULL(@IdRegion, '') = ''
 			OR (
 				ISNULL(@IdRegion, '') <> ''
-				AND a.AccountHierarchy LIKE '%/' + Convert(VARCHAR, @IdRegion) + '/%'
+				AND a.AccountHierarchy LIKE AH.AccountHierarchy + '%'
 				)
 			)
 		AND a.IdAccount = ISNULL(@IdAccount1, a.IdAccount)

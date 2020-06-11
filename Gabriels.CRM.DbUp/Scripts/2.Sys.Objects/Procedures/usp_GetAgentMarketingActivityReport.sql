@@ -21,6 +21,22 @@ BEGIN
 	DECLARE @AccountHierarchy NVARCHAR(200)
 		,@IdAccountGroup1 INT = NULL
 		,@IdAccount1 INT = NULL
+	DECLARE @RegionAccountHierarchy TABLE (
+		AccountHierarchy NVARCHAR(300)
+		,IdAccountGroup INT
+		)
+
+	INSERT INTO @RegionAccountHierarchy (
+		AccountHierarchy
+		,IdAccountGroup
+		)
+	SELECT A.AccountHierarchy
+		,A.IdAccountGroup
+	FROM Cache_ParentAccounts A WITH (NOLOCK)
+	INNER JOIN RegionAccountsLink B ON A.IdAccountGroup = B.IdAccountGroup
+		AND A.IdAccount = B.IdAccount
+	WHERE A.IdAccountGroup = @IdAccountGroup
+		AND B.IdRegion = @IdRegion
 
 	SELECT @AccountHierarchy = AccountHierarchy
 	FROM AppUser
@@ -48,6 +64,7 @@ BEGIN
 	FROM AppUser a
 	INNER JOIN Cache_ParentAccounts b ON a.IdAccountGroup = b.IdAccountGroup
 		AND a.IdAccount = b.IdAccount
+	LEFT JOIN @RegionAccountHierarchy AH ON AH.IdAccountGroup = b.IdAccountGroup
 	WHERE a.RecordType = 2
 		AND a.AccountHierarchy LIKE @AccountHierarchy + '%'
 		AND a.Active = 'Y'
@@ -55,7 +72,7 @@ BEGIN
 			ISNULL(@IdRegion, '') = ''
 			OR (
 				ISNULL(@IdRegion, '') <> ''
-				AND b.AccountHierarchy LIKE '%/%' + Convert(VARCHAR, @IdRegion) + '%/%'
+				AND b.AccountHierarchy LIKE AH.AccountHierarchy + '%'
 				)
 			)
 		AND a.IdAccount = ISNULL(@IdAccount1, a.IdAccount)
@@ -335,7 +352,6 @@ BEGIN
 	FROM #FinalTable
 	ORDER BY IdNo
 END
-
 GO
 
 GRANT EXEC

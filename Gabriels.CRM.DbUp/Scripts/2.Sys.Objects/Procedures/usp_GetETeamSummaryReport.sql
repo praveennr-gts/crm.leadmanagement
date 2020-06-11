@@ -41,6 +41,22 @@ BEGIN
 		,@IdAccount1 INT = NULL
 		,@IdWebsite_Status INT = 0
 		,@IdAgentUserCityRealtyMember VARCHAR(30) = NULL
+	DECLARE @AccountHierarchy TABLE (
+		AccountHierarchy NVARCHAR(300)
+		,IdAccountGroup INT
+		)
+
+	INSERT INTO @AccountHierarchy (
+		AccountHierarchy
+		,IdAccountGroup
+		)
+	SELECT A.AccountHierarchy
+		,A.IdAccountGroup
+	FROM Cache_ParentAccounts A WITH (NOLOCK)
+	INNER JOIN RegionAccountsLink B ON A.IdAccountGroup = B.IdAccountGroup
+		AND A.IdAccount = B.IdAccount
+	WHERE A.IdAccountGroup = @IdAccountGroup
+		AND B.IdRegion = @IdRegion
 
 	SELECT @IdWebsite_Status = IdWebsite
 	FROM Cache_ParentAccounts WITH (NOLOCK)
@@ -81,12 +97,13 @@ BEGIN
 
 	SELECT DISTINCT a.Idcontact
 		,b.IdLead
-		,ISNULL(a.FirstName,'')+' '+ISNULL(a.LastName,'') AS Name
+		,ISNULL(a.FirstName, '') + ' ' + ISNULL(a.LastName, '') AS Name
 		,ISNULL(b.Referral, de.ReferralRate) AS 'Referral Value'
 		,f.NAME AS 'ContactType'
 	INTO #TotalReferrals
 	FROM Contact a WITH (NOLOCK)
-	INNER JOIN Lead b WITH (NOLOCK) ON a.IdContact = b.IdContact AND b.LeadFlag='Company Lead'
+	INNER JOIN Lead b WITH (NOLOCK) ON a.IdContact = b.IdContact
+		AND b.LeadFlag = 'Company Lead'
 	INNER JOIN ContactTypes e WITH (NOLOCK) ON a.IdContact = e.IdContact
 	INNER JOIN Contact_ContactTypes f WITH (NOLOCK) ON e.IdContactType = f.IdContactType
 	INNER JOIN dbo.Configuration_ContactStatus ls WITH (NOLOCK) ON a.IdContactStatus = ls.IdContactStatus
@@ -109,6 +126,7 @@ BEGIN
 		) ca ON a.IdContact = ca.IdContact
 		AND RowNo = 1
 	LEFT JOIN ContactSecondaryOwners cso WITH (NOLOCK) ON a.IdContact = cso.IdContact
+	LEFT JOIN @AccountHierarchy AH ON AH.IdAccountGroup = a.IdAccountGroup
 	WHERE a.IdAccountGroup = ISNULL(@IdAccountGroup1, @IdAccountGroup)
 		AND a.IdAccount = ISNULL(@IdAccount1, a.IdAccount)
 		AND a.Active = 1
@@ -200,9 +218,9 @@ BEGIN
 			)
 		AND (
 			ISNULL(@IdRegion, '') = ''
-				OR (
+			OR (
 				ISNULL(@IdRegion, '') <> ''
-				AND a.AccountHierarchy  LIKE '%/'+Convert(varchar,@IdRegion)+'/%'
+				AND a.AccountHierarchy LIKE AH.AccountHierarchy + '%'
 				)
 			)
 		AND a.DateCreated >= @StartDate

@@ -46,6 +46,22 @@ BEGIN
 		)
 	DECLARE @IdPrimaryAccount INT
 		,@IdAgentUserCityRealtyMember VARCHAR(30) = NULL
+	DECLARE @AccountHierarchy TABLE (
+		AccountHierarchy NVARCHAR(300)
+		,IdAccountGroup INT
+		)
+
+	INSERT INTO @AccountHierarchy (
+		AccountHierarchy
+		,IdAccountGroup
+		)
+	SELECT A.AccountHierarchy
+		,A.IdAccountGroup
+	FROM Cache_ParentAccounts A WITH (NOLOCK)
+	INNER JOIN RegionAccountsLink B ON A.IdAccountGroup = B.IdAccountGroup
+		AND A.IdAccount = B.IdAccount
+	WHERE A.IdAccountGroup = @IdAccountGroup
+		AND B.IdRegion = @IdRegion
 
 	SELECT @IdAgentUserCityRealtyMember = CASE 
 			WHEN RecordType = 2
@@ -64,12 +80,14 @@ BEGIN
 			WHEN CSO.AssignmentType = 'city-realty'
 				AND ISNULL(CSO.IdAgent, '') <> ''
 				THEN 1
-			WHEN CSO.AssignmentType = 'city-realty'	AND ISNULL(CSO.IdAgent, '') = ''		
+			WHEN CSO.AssignmentType = 'city-realty'
+				AND ISNULL(CSO.IdAgent, '') = ''
 				THEN 3
 			WHEN CSO.AssignmentType = 'clearing-center'
 				AND ISNULL(CSO.IdAgent, '') <> ''
 				THEN 2
-			WHEN CSO.AssignmentType = 'clearing-center'	AND ISNULL(CSO.IdAgent, '') = ''				
+			WHEN CSO.AssignmentType = 'clearing-center'
+				AND ISNULL(CSO.IdAgent, '') = ''
 				THEN 4
 			END
 		,L.IdLead
@@ -79,6 +97,7 @@ BEGIN
 		AND L.LeadFlag = 'Company Lead'
 	LEFT JOIN ContactSecondaryOwners cso WITH (NOLOCK) ON c.IdContact = cso.IdContact
 	LEFT JOIN dbo.Cache_Agent caa WITH (NOLOCK) ON c.IdAgent = caa.IdAgent
+	LEFT JOIN @AccountHierarchy AH ON AH.IdAccountGroup = C.IdAccountGroup
 	WHERE C.Active = 1
 		AND C.DateCreated >= @StartDate
 		AND C.DateCreated <= @EndDate
@@ -111,7 +130,7 @@ BEGIN
 			ISNULL(@IdRegion, '') = ''
 			OR (
 				ISNULL(@IdRegion, '') <> ''
-				AND c.AccountHierarchy LIKE '%/' + Convert(VARCHAR, @IdRegion) + '/%'
+				AND c.AccountHierarchy LIKE AH.AccountHierarchy + '%'
 				)
 			);;
 
@@ -120,7 +139,7 @@ BEGIN
 		SELECT IdLead
 			,UserConsultant
 			,ROW_NUMBER() OVER (
-				PARTITION BY IdLead ORDER BY RoleOrder 
+				PARTITION BY IdLead ORDER BY RoleOrder
 				) RN
 		FROM @Leads
 		)
