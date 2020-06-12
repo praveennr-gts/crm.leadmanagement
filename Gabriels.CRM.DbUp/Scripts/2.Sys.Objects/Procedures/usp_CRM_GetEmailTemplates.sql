@@ -26,7 +26,10 @@ BEGIN
 		,@ShowDefaultTemplatesForAgents BIT = 1
 		,@AccountHierarchy NVARCHAR(200)
 		,@IdRegion INT
-		,@RegionAccountHierarchy NVARCHAR(300)
+	DECLARE @RegionAccountHierarchy TABLE (
+		AccountHierarchy NVARCHAR(300)
+		,IdAccountGroup INT
+		)
 	DECLARE @Templates TABLE (
 		IdEmailTemplate INT
 		,IdEmailTemplateType INT
@@ -71,11 +74,17 @@ BEGIN
 	FROM Regions
 	WHERE RegionIdWebsite = @IdWebsite
 
-	SELECT TOP 1 @RegionAccountHierarchy = AccountHierarchy
-	FROM Cache_ParentAccounts WITH (NOLOCK)
-	WHERE IdAccountGroup = @IdAccountGroup
-		AND IdAccount = @IdRegion
-
+	INSERT INTO @RegionAccountHierarchy (
+		AccountHierarchy
+		,IdAccountGroup
+		)
+	SELECT A.AccountHierarchy
+		,A.IdAccountGroup
+	FROM Cache_ParentAccounts A WITH (NOLOCK)
+	INNER JOIN RegionAccountsLink B ON A.IdAccountGroup = B.IdAccountGroup
+		AND A.IdAccount = B.IdAccount
+	WHERE A.IdAccountGroup = @IdAccountGroup
+		AND B.IdRegion = @IdRegion
 
 	IF EXISTS (
 			SELECT TOP 1 1
@@ -121,11 +130,21 @@ BEGIN
 			,PreviewImageUrl
 			,ShouldGeneratePreviewImage
 			,ListingSectionList
-			,AllowUpdate = CASE WHEN CreatedBy = ISNULL(@IdAgent, '')
-					AND a.IdAccount = @IdAccount THEN 'Y' ELSE 'N' END
+			,AllowUpdate = CASE 
+				WHEN CreatedBy = ISNULL(@IdAgent, '')
+					AND a.IdAccount = @IdAccount
+					THEN 'Y'
+				ELSE 'N'
+				END
 			,ISNULL(useTemplateStudio, 'N') AS 'useTemplateStudio'
-			,CASE WHEN IsShared = 1 THEN 0 WHEN IsShared = 0
-					AND b.IdAppUser IS NULL THEN 1 ELSE 2 END AS 'ShareType'
+			,CASE 
+				WHEN IsShared = 1
+					THEN 0
+				WHEN IsShared = 0
+					AND b.IdAppUser IS NULL
+					THEN 1
+				ELSE 2
+				END AS 'ShareType'
 			,SocialMediaShareImageUrl
 			,ROW_NUMBER() OVER (
 				ORDER BY NAME ASC
@@ -135,7 +154,11 @@ BEGIN
 			SELECT IdEmailTemplate
 				,IdAppUser
 				,ROW_NUMBER() OVER (
-					PARTITION BY IdEmailTemplate ORDER BY CASE WHEN IdAppUser = @IdAppUser THEN 1 ELSE 2 END
+					PARTITION BY IdEmailTemplate ORDER BY CASE 
+							WHEN IdAppUser = @IdAppUser
+								THEN 1
+							ELSE 2
+							END
 					) AS RowNo
 			FROM EmailTemplate_Users
 			) b ON a.IdEmailTemplate = b.IdEmailTemplate
@@ -207,11 +230,21 @@ BEGIN
 			,PreviewImageUrl
 			,ShouldGeneratePreviewImage
 			,ListingSectionList
-			,AllowUpdate = CASE WHEN CreatedBy = ISNULL(@IdAgent, '')
-					AND a.IdAccount = @IdAccount THEN 'Y' ELSE 'N' END
+			,AllowUpdate = CASE 
+				WHEN CreatedBy = ISNULL(@IdAgent, '')
+					AND a.IdAccount = @IdAccount
+					THEN 'Y'
+				ELSE 'N'
+				END
 			,ISNULL(useTemplateStudio, 'N') AS 'useTemplateStudio'
-			,CASE WHEN IsShared = 1 THEN 0 WHEN IsShared = 0
-					AND b.IdAppUser IS NULL THEN 1 ELSE 2 END AS 'ShareType'
+			,CASE 
+				WHEN IsShared = 1
+					THEN 0
+				WHEN IsShared = 0
+					AND b.IdAppUser IS NULL
+					THEN 1
+				ELSE 2
+				END AS 'ShareType'
 			,SocialMediaShareImageUrl
 			,ROW_NUMBER() OVER (
 				ORDER BY DateModified DESC
@@ -221,7 +254,11 @@ BEGIN
 			SELECT IdEmailTemplate
 				,IdAppUser
 				,ROW_NUMBER() OVER (
-					PARTITION BY IdEmailTemplate ORDER BY CASE WHEN IdAppUser = @IdAppUser THEN 1 ELSE 2 END
+					PARTITION BY IdEmailTemplate ORDER BY CASE 
+							WHEN IdAppUser = @IdAppUser
+								THEN 1
+							ELSE 2
+							END
 					) AS RowNo
 			FROM EmailTemplate_Users
 			) b ON a.IdEmailTemplate = b.IdEmailTemplate
@@ -230,6 +267,7 @@ BEGIN
 			AND a.IdAccountGroup = CP.IdAccountGroup
 		LEFT JOIN Configuration_CorpRegionWebsiteMapping CCRM ON CCRM.CorpIdWebsite = CP.IdWebSite
 			AND CCRM.RegionIdWebsite = @IdWebsite
+		LEFT JOIN @RegionAccountHierarchy AH ON AH.IdAccountGroup = CP.IdAccountGroup
 		WHERE (
 				(
 					(
@@ -247,7 +285,7 @@ BEGIN
 								AND @ShowDefaultTemplates = 1
 								)
 							OR (
-								a.AccountHierarchy LIKE @RegionAccountHierarchy + '%'
+								a.AccountHierarchy LIKE AH.AccountHierarchy + '%'
 								AND @ShowDefaultTemplates = 0
 								)
 							)
@@ -315,11 +353,21 @@ BEGIN
 			,PreviewImageUrl
 			,ShouldGeneratePreviewImage
 			,ListingSectionList
-			,AllowUpdate = CASE WHEN CreatedBy = ISNULL(@IdAgent, '')
-					AND a.IdAccount = @IdAccount THEN 'Y' ELSE 'N' END
+			,AllowUpdate = CASE 
+				WHEN CreatedBy = ISNULL(@IdAgent, '')
+					AND a.IdAccount = @IdAccount
+					THEN 'Y'
+				ELSE 'N'
+				END
 			,ISNULL(useTemplateStudio, 'N') AS 'useTemplateStudio'
-			,CASE WHEN IsShared = 1 THEN 0 WHEN IsShared = 0
-					AND b.IdAppUser IS NULL THEN 1 ELSE 2 END AS 'ShareType'
+			,CASE 
+				WHEN IsShared = 1
+					THEN 0
+				WHEN IsShared = 0
+					AND b.IdAppUser IS NULL
+					THEN 1
+				ELSE 2
+				END AS 'ShareType'
 			,SocialMediaShareImageUrl
 			,ROW_NUMBER() OVER (
 				ORDER BY DateModified DESC
@@ -329,7 +377,11 @@ BEGIN
 			SELECT IdEmailTemplate
 				,IdAppUser
 				,ROW_NUMBER() OVER (
-					PARTITION BY IdEmailTemplate ORDER BY CASE WHEN IdAppUser = @IdAppUser THEN 1 ELSE 2 END
+					PARTITION BY IdEmailTemplate ORDER BY CASE 
+							WHEN IdAppUser = @IdAppUser
+								THEN 1
+							ELSE 2
+							END
 					) AS RowNo
 			FROM EmailTemplate_Users
 			) b ON a.IdEmailTemplate = b.IdEmailTemplate
@@ -410,7 +462,11 @@ BEGIN
 		,AllowUpdate
 		,useTemplateStudio
 		,ShareType
-		,CASE WHEN F.IdEmailTemplate IS NULL THEN 0 ELSE 1 END IsFavorite
+		,CASE 
+			WHEN F.IdEmailTemplate IS NULL
+				THEN 0
+			ELSE 1
+			END IsFavorite
 		,SocialMediaShareImageUrl
 		,RowNumber
 	FROM @Templates T
