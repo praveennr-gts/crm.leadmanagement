@@ -52,7 +52,6 @@ namespace Gabriels.CRM.ESUp.MigrationCore
 				//new _20191024_01_migrate_accounthierarchy()
 				//new _20191121_01_migrate_familymemberfirstlastnames()
 				new _20200331_01_migrate_secondaryowners_and_routing()
-
 			};
 
 		}
