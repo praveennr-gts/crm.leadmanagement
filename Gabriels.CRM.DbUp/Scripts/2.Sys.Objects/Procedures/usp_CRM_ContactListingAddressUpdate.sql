@@ -43,8 +43,12 @@ BEGIN
 			,c.Zip = AddrZip
 		FROM [ext].[vw_DP_Endeca_ListingsByIdWebsite_CIRE] b WITH (NOLOCK)
 		INNER JOIN LeadRecordAssociation c WITH (NOLOCK) ON b.IdListing_web = c.IdRecord
+		LEFT JOIN dbo.Configuration_CorpRegionWebsiteMapping CW WITH (NOLOCK) ON CW.CorpIdWebsite = @IdWebsite
 		WHERE c.IdLead = convert(VARCHAR, @Idlead)
-			AND b.Idwebsite = CAST(@IdWebsite AS VARCHAR)
+			AND (
+				b.IdWebsite = CAST(@IdWebsite AS VARCHAR)
+				OR b.IdWebsite = CW.RegionIdWebsite
+				)
 			AND ISNULL(c.Address1, '') = ''
 	END
 	ELSE IF @IdAccountGroup = 526
@@ -57,8 +61,12 @@ BEGIN
 			,c.Zip = AddrZip
 		FROM [ext].[vw_DP_Endeca_ListingsByIdWebsite_DE] b WITH (NOLOCK)
 		INNER JOIN LeadRecordAssociation c WITH (NOLOCK) ON b.IdListing_web = c.IdRecord
+		LEFT JOIN dbo.Configuration_CorpRegionWebsiteMapping CW WITH (NOLOCK) ON CW.CorpIdWebsite = @IdWebsite
 		WHERE c.IdLead = convert(VARCHAR, @Idlead)
-			AND b.Idwebsite = CAST(@IdWebsite AS VARCHAR)
+			AND (
+				b.IdWebsite = CAST(@IdWebsite AS VARCHAR)
+				OR b.IdWebsite = CW.RegionIdWebsite
+				)
 			AND ISNULL(c.Address1, '') = ''
 	END
 	ELSE IF @IdAccountGroup = 279
