@@ -49,6 +49,7 @@ using Gabriels.CRM.BusinessLayer.Agents;
 using Gabriels.CRM.BusinessLayer.ListingSearchFilters;
 using Gabriels.CRM.BusinessLayer.MarketingAutomationSettings;
 using Gabriels.CRM.BusinessLayer.MessageCenter;
+using Gabriels.CRM.BusinessLayer.ListingDocuments;
 
 namespace Gabriels.CRM.BusinessLayer
 {
@@ -101,6 +102,8 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<MatchingResidentialBuyersByIdsSearcher>().As<IMatchingResidentialBuyersByIdsSearcher>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<TeamsBL>().As<ITeamsBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<AgentsBL>().As<IAgentsBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<ListingDocumentsBL>().As<IListingDocumentsBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			
 
 			builder.RegisterType<AgentsWithMatchingRentersSearcher>().As<IAgentsWithMatchingRentersSearcher>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<AgentsWithMatchingResidentialBuyersSearcher>().As<IAgentsWithMatchingResidentialBuyersSearcher>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
