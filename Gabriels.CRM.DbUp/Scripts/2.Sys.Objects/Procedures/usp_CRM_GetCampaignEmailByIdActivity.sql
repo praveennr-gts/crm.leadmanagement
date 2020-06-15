@@ -1,4 +1,4 @@
-SET ANSI_NULLS ON
+﻿SET ANSI_NULLS ON
 GO
 
 SET QUOTED_IDENTIFIER ON
@@ -20,7 +20,7 @@ BEGIN
 	FROM LeadActivity WITH (NOLOCK)
 	WHERE IdLeadActivity = @IdLeadActivity
 
-	IF @IdCampaignEmail > 0
+	IF @IdCampaignEmail > 0 
 		EXEC [usp_CRM_GetCampaignEmailById] @IdCampaignEmail
 END
 GO
