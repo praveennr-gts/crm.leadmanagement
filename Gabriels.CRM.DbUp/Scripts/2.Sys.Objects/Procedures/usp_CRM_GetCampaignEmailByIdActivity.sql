@@ -8,25 +8,21 @@ IF OBJECT_ID('usp_CRM_GetCampaignEmailByIdActivity') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetCampaignEmailByIdActivity
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_GetCampaignEmailByIdActivity]
-@IdAppUser INT,
-@IdLeadActivity INT
+CREATE PROCEDURE [dbo].[usp_CRM_GetCampaignEmailByIdActivity] @IdAppUser INT
+	,@IdLeadActivity INT
+AS
+BEGIN
+	DECLARE @IdCampaignEmail INT
+		,@ActivityType INT
 
-As
-Begin
+	SELECT @ActivityType = ActivityType
+		,@IdCampaignEmail = IdCampaignEmail
+	FROM LeadActivity WITH (NOLOCK)
+	WHERE IdLeadActivity = @IdLeadActivity
 
-Declare @IdCampaignEmail INT,@ActivityType INT
-
-Select @ActivityType=ActivityType,
-@IdCampaignEmail=IdCampaignEmail
-FROM LeadActivity WITH(NOLOCK)
-WHERE IdLeadActivity=@IdLeadActivity
-
-IF @IdCampaignEmail>0
-EXEC [usp_CRM_GetCampaignEmailById] @IdCampaignEmail
-
+	IF @IdCampaignEmail > 0
+		EXEC [usp_CRM_GetCampaignEmailById] @IdCampaignEmail
 END
-
 GO
 
 GRANT EXEC
