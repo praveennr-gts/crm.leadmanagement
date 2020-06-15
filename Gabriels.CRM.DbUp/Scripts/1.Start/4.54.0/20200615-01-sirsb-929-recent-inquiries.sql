@@ -6,8 +6,6 @@ IF NOT EXISTS (
 		)
 BEGIN
 	ALTER TABLE Configuration_StopLeadIncoming ADD PortfolioLeads BIT
-	
-	UPDATE Configuration_StopLeadIncoming SET PortfolioLeads = 1 WHERE IdWebsite = 412
 END
 	
 
