@@ -41,7 +41,7 @@ namespace Gabriels.CRM.BusinessLayer.Tags.Getters
 
 			var idAgent = !_authorizationManager.UserHasConsultantBehaviour ? user.IdAgent : null;
 
-			var teamMembers = user.IsAgent && !_authorizationManager.UserHasConsultantBehaviour && _configurationBL.IsConfigurationFeatureEnabled(FeatureFlags.EnableTeamLeadToViewTeamContacts) ? await _accountDAL.GetTeamMembersByTeamLeadIdAppUserAsync(user.IdAppUser) : Enumerable.Empty<AgentInfo>();
+			var teamMembers = user.IsAgent && !_authorizationManager.UserHasConsultantBehaviour && _configurationBL.IsConfigurationFeatureEnabled(FeatureFlags.EnableTeamLeadToViewTeamContacts) ? await _accountDAL.GetTeamMembersThatAllowContactsByTeamLeadAsync(user.IdAppUser) : Enumerable.Empty<AgentInfo>();
 
 			var consultants = await GetConsultants();
 
