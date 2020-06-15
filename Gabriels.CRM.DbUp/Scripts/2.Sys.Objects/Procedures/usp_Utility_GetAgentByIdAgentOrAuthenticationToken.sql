@@ -514,6 +514,7 @@ s have earned us a reputation as skilled property consultants with an effective 
 				,TeamName = ISNULL(a.TeamName, '')
 				,CanViewTeamContacts = @CanViewTeamContacts
 				,AuthorizeLogInAs = @AuthorizeLogInAs
+				,AgentPhoneBroker = a.AgentPhoneBroker
 			FROM dbo.Cache_Agent a WITH (NOLOCK)
 			LEFT JOIN AppUser b WITH (NOLOCK) ON a.IdAccount = b.IdAccount
 				AND a.IdAccountGroup = b.IdAccountGroup

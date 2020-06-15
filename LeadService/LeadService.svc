@@ -1,1 +1,0 @@
-﻿<%@ ServiceHost Language="C#" Debug="true" Service="Gabriels.CRM.LeadService.LeadService" CodeBehind="LeadService.svc.cs" Factory="System.ServiceModel.Activation.WebScriptServiceHostFactory" %>

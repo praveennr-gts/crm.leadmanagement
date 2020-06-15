@@ -40,7 +40,7 @@ BEGIN
 		AND EXISTS (
 			SELECT 1
 			FROM Cache_ParentAccounts WITH (NOLOCK)
-			WHERE IdWebsite = a.IdWebsite
+			WHERE ClientIdWebSite = a.IdWebsite
 			)
 	GROUP BY IdUser
 		,IdWebsite
@@ -58,6 +58,12 @@ BEGIN
 	WHERE b.AdminGroupID = 1
 
 	SELECT IdWebsite
+	INTO #SIR_G1_Website
+	FROM [ext].[vw_AccountWebsiteLink] a
+	INNER JOIN [ext].[vw_AccountGroup] b ON a.IdAccountgroup = b.IdAccountgroup
+	WHERE b.AdminGroupID = 8
+
+	SELECT IdWebsite
 	INTO #CIRE_Website
 	FROM [ext].[vw_AccountWebsiteLink] a
 	INNER JOIN [ext].[vw_AccountGroup] b ON a.IdAccountgroup = b.IdAccountgroup
@@ -69,11 +75,29 @@ BEGIN
 	INNER JOIN [ext].[vw_AccountGroup] b ON a.IdAccountgroup = b.IdAccountgroup
 	WHERE b.AdminGroupID = 5
 
+	SELECT IdWebsite
+	INTO #Brokers_G2_Website
+	FROM [ext].[vw_AccountWebsiteLink] a
+	INNER JOIN [ext].[vw_AccountGroup] b ON a.IdAccountgroup = b.IdAccountgroup
+	WHERE b.AdminGroupID = 9
+
+	SELECT IdWebsite
+	INTO #Brokers_G3_Website
+	FROM [ext].[vw_AccountWebsiteLink] a
+	INNER JOIN [ext].[vw_AccountGroup] b ON a.IdAccountgroup = b.IdAccountgroup
+	WHERE b.AdminGroupID = 10
+
 	SELECT *
 	INTO #WEB_USERS
 	FROM (
 		SELECT b.*
 		FROM #SIR_Website a
+		INNER JOIN [ext].[vw_User_Registration] b ON a.IdWebsite = b.IdWebsite
+		
+		UNION
+		
+		SELECT b.*
+		FROM #SIR_G1_Website a
 		INNER JOIN [ext].[vw_User_Registration] b ON a.IdWebsite = b.IdWebsite
 		
 		UNION
@@ -86,6 +110,18 @@ BEGIN
 		
 		SELECT b.*
 		FROM #Brokers_Website a
+		INNER JOIN [ext].[vw_User_Registration] b ON a.IdWebsite = b.IdWebsite
+		
+		UNION
+		
+		SELECT b.*
+		FROM #Brokers_G2_Website a
+		INNER JOIN [ext].[vw_User_Registration] b ON a.IdWebsite = b.IdWebsite
+		
+		UNION
+		
+		SELECT b.*
+		FROM #Brokers_G3_Website a
 		INNER JOIN [ext].[vw_User_Registration] b ON a.IdWebsite = b.IdWebsite
 		) d
 
@@ -127,7 +163,7 @@ BEGIN
 			AND EXISTS (
 				SELECT 1
 				FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
-				WHERE IdWebsite = a.IdWebsite
+				WHERE ClientIdWebSite = a.IdWebsite
 				)
 			AND NOT EXISTS (
 				SELECT 1
@@ -207,19 +243,28 @@ BEGIN
 		,b.IdAccountGroup
 	INTO #RegisteredUsers
 	FROM dbo.Cache_MyPortfolio a WITH (NOLOCK)
-	INNER JOIN dbo.Cache_ParentAccounts b WITH (NOLOCK) ON a.IdWebsite = b.IdWebsite
+	INNER JOIN dbo.Cache_ParentAccounts b WITH (NOLOCK) ON a.IdWebsite = b.ClientIdWebsite
 	INNER JOIN dbo.Configuration_Feature c WITH (NOLOCK) ON b.IdAccountGroup = c.IdAccountGroup
+	LEFT JOIN Configuration_WebsitePrimaryAccount w WITH (NOLOCK) ON w.IdWebsite = b.ClientIdWebSite
 		AND (
-			b.IdAccount = c.IdAccount
+			w.IdAccountPrimary = c.IdAccount
+			OR b.IdAccount = c.IdAccount
 			OR c.IdAccount = 0
 			)
-	LEFT JOIN dbo.Cache_Agent d WITH (NOLOCK) ON a.IdWebsite = d.IdWebsite
+	LEFT JOIN dbo.Cache_Agent d WITH (NOLOCK) ON b.IdAccountGroup = d.IdAccountGroup
 		AND a.IdAgent = d.IdAgent
 	LEFT JOIN Lead e WITH (NOLOCK) ON a.IdUser = e.IdUser
 	LEFT JOIN Configuration_WebsiteNonAgentIdAccount CWNA ON b.IdWebsite = CWNA.IdWebsite
 	WHERE ---a.IdWebsite in(333,223,452,483,493,537,558,279,470,567) AND 
 		DATEDIFF(dd, a.DateCreated, GETDATE()) <= 1
 		AND e.IdLead IS NULL
+		AND (
+			(
+				a.IdWebsite = 180
+				AND ISNULL(a.IdAgent, '') <> ''
+				)
+			OR a.IdWebsite <> 180
+			)
 
 	--- Convert To Leads
 	SELECT @IdUser = MIN(IdUser)
@@ -237,7 +282,7 @@ BEGIN
 		FROM dbo.Configuration_Feature WITH (NOLOCK)
 		WHERE IdAccountGroup = @IdAccountGroup
 			AND (
-				idaccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
+				Idaccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
 				OR idaccount = 0
 				)
 
@@ -257,6 +302,9 @@ BEGIN
 		FROM #RegisteredUsers
 		WHERE IdUser > @IdUser
 	END
+	
+	EXEC usp_CRM_Saved_Searches_Listings_Notification
+	
 END
 
 GRANT EXEC

@@ -69,6 +69,8 @@ using Gabriels.CRM.DataAccessLayerContracts.Views;
 using Module = Autofac.Module;
 using Gabriels.CRM.DataAccessLayer.MarketingAutomationSettings;
 using Gabriels.CRM.DataAccessLayerContracts.MarketingAutomationSettings;
+using Gabriels.CRM.DataAccessLayer.MessageCenter;
+using Gabriels.CRM.DataAccessLayerContracts.MessageCenter;
 
 namespace Gabriels.CRM.DataAccessLayer
 {
@@ -134,6 +136,8 @@ namespace Gabriels.CRM.DataAccessLayer
 			builder.RegisterType<ClearingCenterConsultantFollowUpContactsGetter>().As<IClearingCenterConsultantFollowUpContactsGetter>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 
 			builder.RegisterType<TemplateEventDAL>().As<ITemplateEventDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+
+			builder.RegisterType<MessageCenterDAL>().As<IMessageCenterDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 
 			builder.RegisterType<DapperStatsMessageProvider>().As<IQueryStatsMessageProvider>();
 			builder.RegisterType<ContactSortDescriptorProvider>().As<IContactSortDescriptorProvider>();

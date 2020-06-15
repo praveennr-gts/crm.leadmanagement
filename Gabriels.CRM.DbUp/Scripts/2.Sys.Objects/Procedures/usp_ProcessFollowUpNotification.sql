@@ -162,7 +162,7 @@ BEGIN
 			,Body
 			,Attachments
 			,ProcessStatus
-			,IdLead
+			,IdContact
 			,IdAppUser
 			,DateCreated
 			)

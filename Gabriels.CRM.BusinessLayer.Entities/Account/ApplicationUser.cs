@@ -112,6 +112,8 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Account
 
 		public bool AuthorizeLogInAs { get; set; }
 
+		public string ReferenceAgentId { get; set; }
+
 		public bool ConfluenceHelpEnabled { get; set; }
 
 		public int LowResolutionLimit { get; set; }

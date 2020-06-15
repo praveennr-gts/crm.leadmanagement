@@ -12,6 +12,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Account
 		public string AgentName { get; set; }
 		public string AgentPhonePrimary { get; set; }
 		public string AgentPhoneOffice { get; set; }
+		public string AgentPhoneBroker { get; set; }
 		public string AgentPhoto { get; set; }
 		public string AgentDecodeSpokenLanguages { get; set; }
 		public string ProfileImageUrl { get; set; }
