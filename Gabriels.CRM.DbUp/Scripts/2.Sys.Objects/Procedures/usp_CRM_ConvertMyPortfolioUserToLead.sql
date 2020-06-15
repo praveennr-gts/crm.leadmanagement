@@ -84,6 +84,25 @@ BEGIN
 	FROM Cache_ParentAccounts
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
+		
+	IF EXISTS (
+		SELECT TOP 1 1
+		FROM Configuration_StopLeadIncoming WITH (NOLOCK)
+		WHERE (
+				(
+					IdAccountGroup = @IdAccountgroup
+					AND IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
+					)
+				OR IdWebsite = @IdWebsite
+				)
+			AND PortfolioLeads = 1
+			AND FromIdWebsite = @IdWebsite
+		)
+	BEGIN
+		COMMIT TRANSACTION
+
+		RETURN
+	END	
 
 	IF @IdAccountGroup = 526
 		SET @LeadFlag = 'Company Lead'
