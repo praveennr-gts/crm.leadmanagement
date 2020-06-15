@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Configuration;
 using System.Linq;
 using System.Threading.Tasks;
+using Gabriels.CRM.BusinessLayer.DXServiceProxy;
 using Gabriels.CRM.DataAccessLayer.Base.Contracts;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts;
 using Gabriels.CRM.ESUp.MigrationCore;
@@ -19,6 +20,8 @@ namespace Gabriels.CRM.ESUp.Migration.Base
 		protected readonly IContactsDAL contactsDAL = Container.Resolve<IContactsDAL>();
 		protected readonly ISqlDataAccessLayer sqlDAL = (ISqlDataAccessLayer)Container.Resolve<IContactsDAL>();
 		protected readonly IElasticSearchDataAccessLayer esDAL = (IElasticSearchDataAccessLayer)Container.Resolve<IContactsDAL>();
+
+		protected readonly IDXServiceProxyBL dxService = Container.Resolve<IDXServiceProxyBL>();
 
 		private Lazy<int> MigrationRecordCount = new Lazy<int>(() => int.Parse(ConfigurationManager.AppSettings["MigrationRecordCount"]));
 		private Lazy<int> MigrationPartitionNumber = new Lazy<int>(() => int.Parse(ConfigurationManager.AppSettings["MigrationPartitionNumber"]));

@@ -1,0 +1,2 @@
+ALTER TABLE ContactLocation
+ALTER COLUMN Region VARCHAR(100) NULL

@@ -93,7 +93,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 
 				return regionsByNameWithCountResponse.Diagnostics.Success == false
 						? new List<LocationSuggestResult>()
-						: GetLocationsSuggestResultFromRenoRegion(regionsByNameWithCountResponse.Result);
+						: await GetLocationsSuggestResultFromRenoRegionAsync(regionsByNameWithCountResponse.Result.Select(r => r.Region));
 			}
 			catch (Exception ex)
 			{
@@ -161,7 +161,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 
 				return regionsByLevelWithCountResponse.Diagnostics.Success == false
 						? new List<LocationSuggestResult>()
-						: GetLocationsSuggestResultFromRenoRegion(regionsByLevelWithCountResponse.Result);
+						: await GetLocationsSuggestResultFromRenoRegionAsync(regionsByLevelWithCountResponse.Result.Select(r => r.Region));
 			}
 			catch (Exception ex)
 			{
@@ -192,7 +192,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 
 			return regionsByNameResponse.Diagnostics.Success == false
 					? new List<LocationSuggestResult>()
-					: GetLocationsSuggestResultFromRenoRegion(regionsByNameResponse.Result);
+					: await GetLocationsSuggestResultFromRenoRegionAsync(regionsByNameResponse.Result);
 		}
 
 		public async Task<IEnumerable<RenoRegion>> GetRegionsByRegionIdsAsync(IEnumerable<decimal> regionIds)
@@ -241,7 +241,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			var response = await dxServiceClient.GetRegionsBySeoPathsAsync(request);
 
 			return response.Diagnostics.Success
-				? GetLocationsSuggestResultFromRenoRegion(response.Result)
+				? await GetLocationsSuggestResultFromRenoRegionAsync(response.Result)
 				: new List<LocationSuggestResult>();
 		}
 
@@ -262,15 +262,10 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 
 			return zipsByNameResponse.Diagnostics.Success == false
 					? new List<LocationSuggestResult>()
-					: GetLocationsSuggestResultFromRenoRegion(zipsByNameResponse.Result);
+					: await GetLocationsSuggestResultFromRenoRegionAsync(zipsByNameResponse.Result);
 		}
 
-		private static IEnumerable<LocationSuggestResult> GetLocationsSuggestResultFromRenoRegion(IEnumerable<RenoRegionWithCount> regionsWithCount)
-		{
-			return GetLocationsSuggestResultFromRenoRegion(regionsWithCount.Select(r => r.Region)).ToList();
-		}
-
-		private static IEnumerable<LocationSuggestResult> GetLocationsSuggestResultFromRenoRegion(IEnumerable<RenoRegion> regions)
+		public async Task<IEnumerable<LocationSuggestResult>> GetLocationsSuggestResultFromRenoRegionAsync(IEnumerable<RenoRegion> regions)
 		{
 			return (from region in regions
 					let location = GetLocationFromRegion(region)
