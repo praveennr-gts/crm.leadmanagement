@@ -5,7 +5,6 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Gabriels.CRM.ESUp.Migration._4._44._0;
-using Gabriels.CRM.ESUp.Migration._4._54._0;
 
 namespace Gabriels.CRM.ESUp.MigrationCore
 {
@@ -52,8 +51,7 @@ namespace Gabriels.CRM.ESUp.MigrationCore
 				//new _20190703_01_migrate_contact_notes()
 				//new _20191024_01_migrate_accounthierarchy()
 				//new _20191121_01_migrate_familymemberfirstlastnames()
-				//new _20200331_01_migrate_secondaryowners_and_routing()
-				new _20200615_01_migrate_region_from_contactlocation()
+				new _20200331_01_migrate_secondaryowners_and_routing()
 
 			};
 
