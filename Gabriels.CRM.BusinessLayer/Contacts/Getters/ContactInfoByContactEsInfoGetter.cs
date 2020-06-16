@@ -152,7 +152,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Getters
 						contactInfo.Locations = regions.ToList().ConvertAll(item => new ContactLocationInfo
 						{
 							Name = item.SuggestFull,
-							Region = $"{item.IdRegionsFull}:{item.IdRegion}"
+							IdRegion = item.IdRegion
 						});
 					}
 				}

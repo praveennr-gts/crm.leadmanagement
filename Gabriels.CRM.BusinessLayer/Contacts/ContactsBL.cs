@@ -998,8 +998,20 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			if (locations != null)
 			{
-				var locationRegions = locations.Select(l =>
-					!string.IsNullOrEmpty(l.Region) ? l.Region.Split(':')[0] : string.Empty).ToList();
+				var locationRegions = new List<string>();
+				foreach (var location in locations.Where(l => l.IdRegion > 0))
+				{
+					var regions = (await _dxServiceProxyBL.GetRegionsByRegionIdsAsync(new[] { location.IdRegion })).ToArray();
+					if (regions.Any())
+					{
+						var locRegion = (await _dxServiceProxyBL.GetLocationsSuggestResultFromRenoRegionAsync(regions)).ToArray();
+						if (regions.Any())
+						{
+							locationRegions.Add(locRegion.First().IdRegionsFull);
+						}
+					}
+				}
+				
 				if (locationRegions.Any())
 				{
 					filt.Add("location", string.Join(";", locationRegions));

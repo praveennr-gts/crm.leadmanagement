@@ -108,21 +108,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Getters
 
 			if (!dbContactInfo.Locations.IsNullOrEmpty())
 			{
-				var regions = await _dxServiceProxyBL.GetRegionsByRegionIdsAsync(
-					dbContactInfo.Locations.ConvertAll(item =>
-					{
-						if (!string.IsNullOrEmpty(item.Region))
-						{
-							var regionValues = item.Region.Split(':');
-							if (regionValues.Length > 1)
-							{
-								return decimal.Parse(regionValues[1]);
-							}
-						}
-
-						return 0;
-					}));
-
+				var regions = await _dxServiceProxyBL.GetRegionsByRegionIdsAsync(dbContactInfo.Locations.Select(l => l.IdRegion));
+				
 				if (!regions.IsNullOrEmpty())
 				{
 					regions = regions.Where(item => item != null);
