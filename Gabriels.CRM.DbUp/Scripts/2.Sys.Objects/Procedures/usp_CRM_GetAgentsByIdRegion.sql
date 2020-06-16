@@ -15,17 +15,27 @@ CREATE PROCEDURE [dbo].[usp_CRM_GetAgentsByIdRegion] @IdAppUserContext INT
 AS
 BEGIN
 	DECLARE @IdAccountGroup INT
-		,@AccountHierarchy NVARCHAR(300)
+	DECLARE @AccountHierarchy TABLE (
+		AccountHierarchy NVARCHAR(300)
+		,IdAccountGroup INT
+		)
 
 	SELECT @IdAccountGroup = a.IdAccountGroup
 	FROM Appuser a WITH (NOLOCK)
 	INNER JOIN AppUser_Contexts b WITH (NOLOCK) ON a.IdAppUser = b.IdAppUser
 	WHERE b.IdAppUserContext = @IdAppUserContext
 
-	SELECT TOP 1 @AccountHierarchy = AccountHierarchy
-	FROM Cache_ParentAccounts WITH (NOLOCK)
-	WHERE IdAccountGroup = @IdAccountGroup
-		AND IdAccount = @IdRegion
+	INSERT INTO @AccountHierarchy (
+		AccountHierarchy
+		,IdAccountGroup
+		)
+	SELECT A.AccountHierarchy
+		,A.IdAccountGroup
+	FROM Cache_ParentAccounts A WITH (NOLOCK)
+	INNER JOIN RegionAccountsLink B ON A.IdAccountGroup = B.IdAccountGroup
+		AND A.IdAccount = B.IdAccount
+	WHERE A.IdAccountGroup = @IdAccountGroup
+		AND B.IdRegion = @IdRegion
 
 	SELECT DISTINCT TOP (@Count) b.IdRecord AS IdAgent
 		,b.FirstName + ' ' + b.LastName AS AgentName
@@ -34,7 +44,8 @@ BEGIN
 	INNER JOIN Appuser b WITH (NOLOCK) ON a.IdAgent = b.IdRecord
 	INNER JOIN Cache_ParentAccounts c WITH (NOLOCK) ON a.IdAccountGroup = c.IdAccountGroup
 		AND a.IdAccount = c.IdAccount
-	WHERE c.AccountHierarchy LIKE @AccountHierarchy + '%'
+	LEFT JOIN @AccountHierarchy AH ON AH.IdAccountGroup = C.IdAccountGroup
+	WHERE c.AccountHierarchy LIKE AH.AccountHierarchy + '%'
 		AND (
 			ISNULL(@SearchTerm, '') = ''
 			OR b.FirstName + ' ' + b.LastName LIKE '%' + @SearchTerm + '%'

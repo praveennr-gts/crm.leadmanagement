@@ -64,6 +64,8 @@ BEGIN
 		,Longitude
 		,AddressDisplay
 		,ListingAlertType
+		,DisplayAddress
+		,AddrNeighborhood
 		)
 	SELECT DISTINCT getdate()
 		,subscriptionid
@@ -107,6 +109,8 @@ BEGIN
 		,Longitude
 		,stuff(coalesce(', ' + nullif(Address, ''), '') + coalesce(', ' + nullif(AddrCity, ''), '') + coalesce(', ' + nullif(AddrState, ''), '') + coalesce(', ' + nullif(AddrZip, ''), ''), 1, 1, '')
 		,ListingType
+		,DisplayAddress
+		,AddrNeighborhood
 	FROM [10.80.0.127].CRM_AlertNS.dbo.NSCurrentNotifications_SaveSearches_Daily_V2 a WITH (NOLOCK)
 	INNER JOIN Process_ListingAlert b WITH (NOLOCK) ON a.subscriptionid = b.idcampaign
 		AND b.frequency = 0
@@ -155,6 +159,8 @@ BEGIN
 		,Longitude
 		,stuff(coalesce(', ' + nullif(Address, ''), '') + coalesce(', ' + nullif(AddrCity, ''), '') + coalesce(', ' + nullif(AddrState, ''), '') + coalesce(', ' + nullif(AddrZip, ''), ''), 1, 1, '')
 		,ListingType
+		,DisplayAddress
+		,AddrNeighborhood
 	FROM [10.80.0.127].CRM_AlertNS.dbo.NSCurrentNotifications_SaveSearches_Weekly_V2 a WITH (NOLOCK)
 	INNER JOIN Process_ListingAlert b WITH (NOLOCK) ON a.subscriptionid = b.idcampaign
 		AND b.frequency = 1
@@ -203,6 +209,8 @@ BEGIN
 		,Longitude
 		,stuff(coalesce(', ' + nullif(Address, ''), '') + coalesce(', ' + nullif(AddrCity, ''), '') + coalesce(', ' + nullif(AddrState, ''), '') + coalesce(', ' + nullif(AddrZip, ''), ''), 1, 1, '')
 		,ListingType
+		,DisplayAddress
+		,AddrNeighborhood
 	FROM [10.80.0.127].CRM_AlertNS.dbo.NSCurrentNotifications_SaveSearches_Monthly_V2 a WITH (NOLOCK)
 	INNER JOIN Process_ListingAlert b WITH (NOLOCK) ON a.subscriptionid = b.idcampaign
 		AND b.frequency = 2
@@ -246,6 +254,8 @@ BEGIN
 		,AgentAddressHTML
 		,AddressDisplay
 		,ListingAlertType
+		,DisplayAddress
+		,AddrNeighborhood
 		)
 	SELECT DISTINCT getdate()
 		,a.IdCampaign
@@ -306,6 +316,8 @@ BEGIN
 		,AgentAddressHTML = REPLACE(REPLACE(REPLACE(ISNULL(CI.AccountAddress1 + ' ', '') + ISNULL(CI.AccountAddress2 + ' ', '') + dbo.InitCap(ISNULL(CI.AccountAddressCity + ', ', '')) + ISNULL(CI.AccountAddressState + ' ', ' ') + ISNULL(CI.AccountAddressZip, ''), ', ,', ','), ',.', '.'), '  ', ' ')
 		,AddressDisplay
 		,ListingAlertType
+		,DisplayAddress
+		,AddrNeighborhood
 	FROM #ListingAlert_Data a WITH (NOLOCK)
 	INNER JOIN Process_ListingAlert b WITH (NOLOCK) ON a.idcampaign = b.idcampaign --and b.frequency=1
 	INNER JOIN ListingAlerts la WITH (NOLOCK) ON b.IdCampaign = la.IdCampaign
@@ -368,6 +380,8 @@ BEGIN
 		,AgentAddressHTML
 		,AddressDisplay
 		,ListingAlertType
+		,DisplayAddress
+		,AddrNeighborhood
 		)
 	SELECT DISTINCT getdate()
 		,a.IdCampaign
@@ -428,6 +442,8 @@ BEGIN
 		,AgentAddressHTML = REPLACE(REPLACE(REPLACE(ISNULL(CI.AccountAddress1 + ' ', '') + ISNULL(CI.AccountAddress2 + ' ', '') + dbo.InitCap(ISNULL(CI.AccountAddressCity + ', ', '')) + ISNULL(CI.AccountAddressState + ' ', ' ') + ISNULL(CI.AccountAddressZip, ''), ', ,', ','), ',.', '.'), '  ', ' ')
 		,AddressDisplay
 		,ListingAlertType
+		,DisplayAddress
+		,AddrNeighborhood
 	FROM #ListingAlert_Data a WITH (NOLOCK)
 	INNER JOIN Process_ListingAlert b WITH (NOLOCK) ON a.idcampaign = b.idcampaign --and b.frequency=1
 	INNER JOIN ListingAlerts la WITH (NOLOCK) ON b.IdCampaign = la.IdCampaign
@@ -461,7 +477,6 @@ BEGIN
 		,'CRM Alerts'
 		,'Alerts Data Refresh Completed'
 END
-
 GRANT EXEC
 	ON [dbo].usp_RefreshListingAlertData
 	TO [crm]

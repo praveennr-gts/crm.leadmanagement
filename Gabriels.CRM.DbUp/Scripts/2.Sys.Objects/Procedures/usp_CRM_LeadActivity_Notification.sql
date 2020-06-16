@@ -114,7 +114,7 @@ BEGIN
 			AND IdAccount = @IdAccount
 
 		SELECT @Region = RegionName
-		FROM DE_Regions
+		FROM Regions
 		WHERE IdWebsite = @ClientIdWebsite
 
 		SELECT @ContactStatus = b.Name

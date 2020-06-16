@@ -258,6 +258,13 @@ BEGIN
 	WHERE ---a.IdWebsite in(333,223,452,483,493,537,558,279,470,567) AND 
 		DATEDIFF(dd, a.DateCreated, GETDATE()) <= 1
 		AND e.IdLead IS NULL
+		AND (
+			(
+				a.IdWebsite = 180
+				AND ISNULL(a.IdAgent, '') <> ''
+				)
+			OR a.IdWebsite <> 180
+			)
 
 	--- Convert To Leads
 	SELECT @IdUser = MIN(IdUser)
@@ -295,6 +302,9 @@ BEGIN
 		FROM #RegisteredUsers
 		WHERE IdUser > @IdUser
 	END
+	
+	EXEC usp_CRM_Saved_Searches_Listings_Notification
+	
 END
 
 GRANT EXEC

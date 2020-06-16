@@ -8,33 +8,35 @@ IF OBJECT_ID('usp_CRM_CreateEmailTemplates') IS NOT NULL
 	DROP PROCEDURE usp_CRM_CreateEmailTemplates
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_CreateEmailTemplates]
-	 @IdAccount INT,
-	 @IdAccountGroup INT,
-	 @IdAgent VARCHAR(50),
-     @Name varchar(200),
-     @DefaultCC varchar(200),
-     @DefaultBCC varchar(200),
-     @Subject varchar(200),
-     @Body varchar(MAX),
-     @IdEmailTemplateType INT = 20,
-     @IdEmailTemplateGroup INT = 0,
-     @IdListing VARCHAR(200) = NULL,
-	 @useTemplateStudio CHAR(1) = 'N',
-	 @IdAppuser INT = NULL,
-	 @NoOfPages INT=NULL,
-	 @AdditionalData VARCHAR(MAX) = NULL
+CREATE PROCEDURE [dbo].[usp_CRM_CreateEmailTemplates] @IdAccount INT
+	,@IdAccountGroup INT
+	,@IdAgent VARCHAR(50)
+	,@Name VARCHAR(200)
+	,@DefaultCC VARCHAR(200)
+	,@DefaultBCC VARCHAR(200)
+	,@Subject VARCHAR(200)
+	,@Body NVARCHAR(MAX)
+	,@IdEmailTemplateType INT = 20
+	,@IdEmailTemplateGroup INT = 0
+	,@IdListing VARCHAR(200) = NULL
+	,@useTemplateStudio CHAR(1) = 'N'
+	,@IdAppuser INT = NULL
+	,@NoOfPages INT = NULL
+	,@AdditionalData VARCHAR(MAX) = NULL
+	,@PreviewImageUrl VARCHAR(500) = ''
+	,@ReturnResult BIT = 1
+	,@SocialMediaShareImageUrl VARCHAR(500) = ''
 AS
 BEGIN
 	SET NOCOUNT ON;
 
-	DECLARE @IdEmailTemplate INT,
-			@AccountHierarchy NVARCHAR(200)
-			
+	DECLARE @IdEmailTemplate INT
+		,@AccountHierarchy NVARCHAR(200)
+
 	SELECT @AccountHierarchy = AccountHierarchy
 	FROM Cache_ParentAccounts
 	WHERE IdAccountGroup = @IdAccountGroup
-		AND IdAccount = @IdAccount		
+		AND IdAccount = @IdAccount
 
 	IF @IdEmailTemplateGroup = 200
 		SET @IdEmailTemplateGroup = 0 --ONLY Xcelerate Admin COULD CREATE TEMPLATES IN THE SHARED LIBRARY
@@ -69,6 +71,8 @@ BEGIN
 		,NoOfPages
 		,AdditionalData
 		,AccountHierarchy
+		,PreviewImageUrl
+		,SocialMediaShareImageUrl
 		)
 	VALUES (
 		@IdAccount
@@ -97,6 +101,8 @@ BEGIN
 		,@NoOfPages
 		,@AdditionalData
 		,@AccountHierarchy
+		,@PreviewImageUrl
+		,@SocialMediaShareImageUrl
 		)
 
 	SET @IdEmailTemplate = SCOPE_IDENTITY()
@@ -122,8 +128,12 @@ BEGIN
 			,@IdTemplate = NULL
 			,@TemplateType = 2
 
-	SELECT @IdEmailTemplate AS IdEmailTemplate
+	IF @ReturnResult = 1
+		SELECT @IdEmailTemplate AS IdEmailTemplate
+
+	RETURN @IdEmailTemplate
 END
+
 GO
 
 GRANT EXEC

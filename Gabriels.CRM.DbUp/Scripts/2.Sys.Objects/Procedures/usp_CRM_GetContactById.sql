@@ -266,12 +266,12 @@ BEGIN
 				END
 			,SavedListingsCount = CASE 
 				WHEN (@IsAdminMode = 0)
-					THEN dbo.udf_CRM_SavedEntryCount(d.IdUser, d.IdWebsite, 'Listing', NULL)
+					THEN dbo.udf_CRM_SavedEntryCount(d.IdUser, @IdWebsite, 'Listing', NULL)
 				ELSE 0
 				END
 			,SavedSearchesCount = CASE 
 				WHEN (@IsAdminMode = 0)
-					THEN dbo.udf_CRM_SavedEntryCount(d.IdUser, d.IdWebsite, 'Search', NULL)
+					THEN dbo.udf_CRM_SavedEntryCount(d.IdUser, @IdWebsite, 'Search', NULL)
 				ELSE 0
 				END
 			,IdUser = d.IdUser

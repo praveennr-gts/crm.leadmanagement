@@ -233,6 +233,7 @@
     <Compile Include="Listings\Metas\ListingSortDescriptorProvider.cs" />
     <Compile Include="MarketingAutomationSettings\MarketingAutomationSettingsDAL.cs" />
     <Compile Include="MassEmail\MassEmailDAL.cs" />
+    <Compile Include="MessageCenter\MessageCenterDAL.cs" />
     <Compile Include="PropertyWebsite\PropertyWebsiteDAL.cs" />
     <Compile Include="Reports\TemplateEventDAL.cs" />
     <Compile Include="Saml\IdentityProviderLoggerDAL.cs" />
@@ -272,9 +273,9 @@
       <Project>{D76E50A8-65AE-4E80-8869-357893D47399}</Project>
       <Name>Gabriels.CRM.DataAccessLayerContracts</Name>
     </ProjectReference>
-    <ProjectReference Include="..\LeadCore\LeadCore.csproj">
+    <ProjectReference Include="..\Gabriels.CRM.LeadCore\Gabriels.CRM.LeadCore.csproj">
       <Project>{9a1b8d88-8745-4068-bd1d-bc2c486a6ed2}</Project>
-      <Name>LeadCore</Name>
+      <Name>Gabriels.CRM.LeadCore</Name>
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>
@@ -290,7 +291,7 @@
     </PropertyGroup>
     <Error Condition="!Exists('$(SolutionDir)\.nuget\NuGet.targets')" Text="$([System.String]::Format('$(ErrorText)', '$(SolutionDir)\.nuget\NuGet.targets'))" />
   </Target>
-  <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
+  <!-- To modify your build process, add your task inside one of the targets below and uncomment it.
        Other similar extension points exist, see Microsoft.Common.targets.
   <Target Name="BeforeBuild">
   </Target>

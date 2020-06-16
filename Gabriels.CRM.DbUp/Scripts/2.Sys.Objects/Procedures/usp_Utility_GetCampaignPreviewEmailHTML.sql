@@ -20,23 +20,27 @@ BEGIN
 	IF @IdCampaign IS NOT NULL
 	BEGIN
 		DECLARE @IdAccount INT
-		DECLARE @IdAccountGroup INT
-		DECLARE @AuthenticationToken VARCHAR(MAX)
+		,@IdAccountGroup INT
+		,@AuthenticationToken VARCHAR(MAX)
+		,@SocialMediaShareImageUrl VARCHAR(500)
 
 		SELECT @IdAccount = b.IdAccount
 			,@IdAccountGroup = b.IdAccountGroup
 			,@AuthenticationToken = c.AuthenticationToken
+			,@SocialMediaShareImageUrl = d.SocialMediaShareImageUrl
 		FROM dbo.Campaign a
-			,dbo.AppUser b
-			,dbo.Queue_DripEmail c
-		WHERE a.IdCampaign = @IdCampaign
-			AND a.CreatedBy = b.IdRecord
-			AND b.IdAccountGroup = ISNULL(a.IdAccountGroup, b.IdAccountGroup)
-			AND c.IdCampaign = @IdCampaign
+		INNER JOIN dbo.Queue_DripEmail c
+		ON a.IdCampaign=c.IdCampaign
+		INNER JOIN dbo.AppUser b
+		ON a.CreatedBy = b.IdRecord
+		LEFT JOIN dbo.EmailTemplate d
+		ON c.IdEmailTemplate=d.IdEmailTemplate
+		WHERE b.IdAccountGroup = ISNULL(a.IdAccountGroup, b.IdAccountGroup)
+		AND a.IdCampaign= @IdCampaign
 
 		DECLARE @Disclaimer VARCHAR(1000)
 
-		SELECT @Disclaimer = 'This e-mail was sent by <a href="http://www.gabriels.net/" target="_blank" style="text-decoration:none;">Gabriels Technology Solutions</a> on behalf of ' + a.AccountName + ' located at ' + b.AccountAddress1 + ', ' + b.AccountAddressCity + ', ' + b.AccountAddressState + ' ' + b.AccountAddressZip + '.'
+		SELECT @Disclaimer = '<span style="color:#333333;">This e-mail was sent by <a href="http://www.gabriels.net/" target="_blank" style="text-decoration:none;color:#333333;">Velocity</a> on behalf of ' + a.AccountName + ' located at ' + b.AccountAddress1 + ', ' + b.AccountAddressCity + ', ' + b.AccountAddressState + ' ' + b.AccountAddressZip + '.</span>'
 
 		FROM vw_Admin_Accounts a
 		INNER JOIN [dbo].[Cache_Accounts_LocationInfo] b ON a.IdAccount = b.IdAccount
@@ -48,7 +52,7 @@ BEGIN
 			,PreviewEmailHTML
 			,@Disclaimer AS Disclaimer
 			,@AuthenticationToken AS AuthenticationToken
-			,PreviewImageUrl
+			,ISNULL(@SocialMediaShareImageUrl,PreviewImageUrl) AS PreviewImageUrl
 		FROM dbo.Campaign_MassEmail
 		WHERE PublicAccessToken = @PublicAccessToken
 	END

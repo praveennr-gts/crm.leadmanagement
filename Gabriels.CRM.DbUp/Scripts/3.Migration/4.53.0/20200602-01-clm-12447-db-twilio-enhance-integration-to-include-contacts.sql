@@ -1,0 +1,13 @@
+IF EXISTS (
+		SELECT TOP 1 1
+		FROM INFORMATION_SCHEMA.COLUMNS
+		WHERE TABLE_NAME = 'Queue_SMS'
+			AND COLUMN_NAME = 'IdContact'
+		)
+BEGIN
+	UPDATE A
+	SET A.IdContact = B.IdContact
+	FROM Queue_SMS A
+	INNER JOIN Lead B ON A.IdContact = B.IdLead
+END
+GO
