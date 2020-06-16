@@ -36,7 +36,7 @@ BEGIN
 	WHERE IdAppuser NOT IN (
 			SELECT IdAppuser
 			FROM AppUser_Features
-			WHERE dbo.udf_CRM_GetConfigurationInfoKeyValue(Features, 'enableTeamLeadToViewYourContacts') = 'false'
+			WHERE dbo.udf_CRM_GetConfigurationInfoKeyValue(Features, 'disableTeamLeadToViewYourContacts') = 'true'
 			)
 END
 GRANT EXEC

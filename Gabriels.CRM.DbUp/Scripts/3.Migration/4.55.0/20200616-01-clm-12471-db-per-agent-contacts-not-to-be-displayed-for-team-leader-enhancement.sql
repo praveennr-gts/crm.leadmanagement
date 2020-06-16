@@ -2,11 +2,11 @@ IF NOT EXISTS (
 		SELECT 1
 		FROM Configuration_Feature
 		WHERE IdAccountGroup = 526
-			AND Configuration LIKE '%enableTeamLeadToViewYourContacts%'
+			AND Configuration LIKE '%disableTeamLeadToViewYourContacts%'
 		)
 BEGIN
 	UPDATE Configuration_Feature
-	SET [Configuration] = dbo.fn_UpdateConfiguration([Configuration], 'enableTeamLeadToViewYourContacts', 'false')
+	SET [Configuration] = dbo.fn_UpdateConfiguration([Configuration], 'disableTeamLeadToViewYourContacts', 'false')
 	WHERE IdAccountGroup = 526
 END
 GO
@@ -24,8 +24,7 @@ SET @IdAppuser = (
 IF NOT EXISTS (
 		SELECT 1
 		FROM AppUser_Features
-		WHERE IdAppUser = @IdAppuser
-			AND Features LIKE '%enableTeamLeadToViewYourContacts%'
+		WHERE IdAppUser = @IdAppuser			
 		)
 BEGIN
 	INSERT INTO AppUser_Features (
@@ -33,7 +32,15 @@ BEGIN
 		,Features
 		)
 	SELECT @IdAppuser
-		,'{"enableTeamLeadToViewYourContacts":false}'
+		,'{"disableTeamLeadToViewYourContacts":true}'
+END
+ELSE
+BEGIN
+	UPDATE AppUser_Features
+	SET Features = dbo.fn_UpdateConfiguration(Features, 'disableTeamLeadToViewYourContacts', 'true')
+	FROM  AppUser_Features
+	WHERE IdAppuser = @IdAppuser
+	AND Features NOT LIKE '%disableTeamLeadToViewYourContacts%'
 END
 GO
 EXEC sp_rename 'usp_CRM_GetTeamMembersByTeamLeadIdAppUser', 'usp_CRM_GetTeamMembersThatAllowContactsByTeamLead'
