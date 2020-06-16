@@ -3,11 +3,14 @@ using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.Contacts;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
-using Gabriels.CRM.BusinessLayer.Teams;
 using Gabriels.CRM.BusinessLayer.Listings;
+using Gabriels.CRM.BusinessLayer.MessageCenter;
+using Gabriels.CRM.BusinessLayer.Teams;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.ContextDataProvider;
+using Gabriels.CRM.Common.Enums;
 using Gabriels.CRM.Common.Logging;
+using Gabriels.CRM.Common.Utilities;
 using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.LeadManagement;
 using System;
@@ -16,11 +19,8 @@ using System.IO;
 using System.Linq;
 using System.Net;
 using System.Threading.Tasks;
-using Gabriels.CRM.Common.Utilities;
 using System.Web.SessionState;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
-using Gabriels.CRM.BusinessLayer.MessageCenter;
-using Gabriels.CRM.Common.Enums;
 
 namespace LeadManagement.ajax
 {

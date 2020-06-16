@@ -937,16 +937,30 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			});
 		}
 
-		public async Task BulkUpdateContactAgentAsync(IEnumerable<IntValueInfo> idContacts, int idAppUser, string idAgent)
+		public async Task BulkUpdateContactAgentAsync(IEnumerable<IntValueInfo> idContacts, int idAppUser,
+			string idAgent)
 		{
+			await ExecuteAsync("usp_CRM_BulkUpdateContacts_Agent", new
+			{
+				IdContacts =
+					(idContacts ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int,
+						TVPColumnDefinition.IntType),
+				IdAppUser = idAppUser,
+				IdAgent = idAgent
+			});
+		}
 
-			await ExecuteAsync("usp_CRM_BulkUpdateContacts_Agent",
-					new
-					{
-						IdContacts = (idContacts ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType),
-						IdAppUser = idAppUser,
-						IdAgent = idAgent
-					});
+		public async Task BulkUpdateContactSharedAgentAsync(int idAppUser, IEnumerable<IntValueInfo> idContacts,
+			IEnumerable<IntValueInfo> idAgents)
+		{
+			await ExecuteAsync("usp_CRM_BulkUpdateContacts_SharedAgents", new
+			{
+				IdAppUser = idAppUser,
+				IdContacts = (idContacts ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int,
+					TVPColumnDefinition.IntType),
+				IdAgents = (idAgents ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int,
+					TVPColumnDefinition.IntType)
+			});
 		}
 
 		public async Task BulkUpdateContactExternalSyncIdAsync(IEnumerable<ContactBulkSyncInfo> contactsBulkSync)

@@ -191,8 +191,10 @@
     <Compile Include="ComingSoonPropertyWebsite\ComingSoonPropertyWebsiteMapperProfile.cs" />
     <Compile Include="ComingSoonPropertyWebsite\IComingSoonPropertyWebsiteBL.cs" />
     <Compile Include="Configuration\FeatureFlags.cs" />
+    <Compile Include="Contacts\ContactSharedAgentBulkHandlerBL.cs" />
     <Compile Include="Contacts\ContactSyncBulkHandlerBL.cs" />
     <Compile Include="Contacts\FamilyMemberToContactConverter.cs" />
+    <Compile Include="Contacts\IContactSharedAgentBulkHandlerBL.cs" />
     <Compile Include="Contacts\IContactSyncBulkHandlerBL.cs" />
     <Compile Include="Contacts\IFamilyMemberToContactConverter.cs" />
     <Compile Include="Contacts\ContactAgentBulkHandlerBL.cs" />
