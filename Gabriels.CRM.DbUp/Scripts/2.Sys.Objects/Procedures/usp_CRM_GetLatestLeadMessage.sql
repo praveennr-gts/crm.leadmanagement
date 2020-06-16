@@ -1,3 +1,4 @@
+
 SET ANSI_NULLS ON
 GO
 
@@ -50,7 +51,7 @@ BEGIN
 		,PropertyLink = CASE 
 			WHEN a.IdRecord LIKE '180-l-%'
 				THEN 'https://www.sothebysrealty.com/eng/sales/detail/' + a.IdRecord
-			ELSE ISNULL(c.PropertyLink, '')
+			ELSE coalesce(a.ReferrerUrl,c.PropertyLink, '')
 			END
 		,IdContact = ct.IdContact
 	FROM dbo.LeadRecordAssociation a WITH (NOLOCK)
@@ -82,6 +83,7 @@ BEGIN
 			END
 	ORDER BY a.DateCreated DESC
 END
+
 GO
 
 GRANT EXEC

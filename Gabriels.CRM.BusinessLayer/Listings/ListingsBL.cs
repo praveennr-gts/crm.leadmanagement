@@ -308,13 +308,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 			var listingESInfo = await _listingsDAL.GetListingByIdMLSAsync(user.WebsiteAccountHierarchy, user.Website.IdWebsite, user.ListingsQueryAccountFilterType, IdMLS, elasticSearchType);
 
-			var listingES = new ListingES();
-			if (listingESInfo != null)
-			{
-				listingES = _listingESByListingESInfoGetter.GetListingES(listingESInfo);
-			}
-
-			return listingES;
+			return listingESInfo == null ? null : _listingESByListingESInfoGetter.GetListingES(listingESInfo);
 		}
 
 		public async Task<Tuple<IEnumerable<ListingES>, int>> GetFilteredListingsAsync(Dictionary<string, object> filters, ListingFilterType filterType = ListingFilterType.All, ElasticSearchType elasticSearchType = ElasticSearchType.Listings)
