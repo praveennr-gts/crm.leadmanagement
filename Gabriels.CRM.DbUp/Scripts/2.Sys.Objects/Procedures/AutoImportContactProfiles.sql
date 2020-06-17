@@ -54,8 +54,6 @@ BEGIN
 		,@SQL_Update NVARCHAR(MAX)
 		,@PARAMDEFINITION_Update NVARCHAR(MAX)
 		,@RegionId DECIMAL(21, 0)		
-		,@PortNo INT
-		,@DimRegion VARCHAR(50)
 
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = IdAccount
@@ -74,12 +72,6 @@ BEGIN
 	SELECT @IdRecord = IdRecord
 	FROM LeadRecordAssociation WITH (NOLOCK)
 	WHERE IdLead = @IdLead
-
-	SELECT 
-		@PortNo = [Port]
-	FROM [ext].[vw_RENO_Pipelines]
-	WHERE IdWebsite = @IdWebsite
-		AND IdPipelineType = 1;
 
 	EXEC [usp_CRM_ContactListingAddressUpdate] @IdContact = @IdContact
 		,@IdAccountGroup = @IdAccountGroup
@@ -876,26 +868,6 @@ BEGIN
 		END
 	END
 
-	--If a region exists under a specific platform
-	IF @RegionId IS NOT NULL AND @PortNo IS NOT NULL
-	BEGIN
-		SELECT
-			@DimRegion = CAST(DimValId AS VARCHAR) + ':' + CAST(@RegionId AS VARCHAR)
-		FROM [ext].[vw_DX_G_Region]
-		WHERE PortNo = @PortNo 
-			AND RegionId = @RegionId;
-	END
-	
-	--If a region exists under all platforms
-	IF @DimRegion IS NULL
-	BEGIN
-		SELECT
-			@DimRegion = CAST(DimValId AS VARCHAR) + ':' + CAST(@RegionId AS VARCHAR)
-		FROM [ext].[vw_DX_G_Region]
-		WHERE PortNo = 0 
-			AND RegionId = @RegionId;
-	END
-
 	IF @ListingType = 'Sales'
 		SET @IdProfileType = 1
 
@@ -928,18 +900,18 @@ BEGIN
 				SELECT 1
 				FROM ContactLocation WITH (NOLOCK)
 				WHERE IdContact = @IdContact
-					AND Region = @DimRegion
+					AND IdRegion = @RegionId
 				)
-			AND ISNULL(@DimRegion, '') <> ''
+			AND ISNULL(@RegionId, '') <> ''
 			INSERT INTO ContactLocation (
 				Idcontact
 				,NAME
-				,Region
+				,IdRegion
 				)
 			SELECT 
 				@IdContact
 				,REPLACE(@Location, ',,', ',')
-				,@DimRegion
+				,@RegionId
 
 		IF NOT EXISTS (
 				SELECT 1
@@ -1130,17 +1102,17 @@ BEGIN
 		SELECT @IdContact
 			,@PropertyType
 
-		IF @DimRegion <> ''
+		IF @RegionId <> ''
 		BEGIN
 			INSERT INTO ContactLocation (
 				idcontact
 				,NAME
-				,Region
+				,IdRegion
 				)
 			SELECT
 				@idcontact
 				,@Location
-				,@DimRegion
+				,@RegionId
 		END
 
 		IF NOT EXISTS (
@@ -1224,7 +1196,6 @@ BEGIN
 		WHERE Idcontact = @IdContact
 	END
 END
-
 GRANT EXEC
 	ON [dbo].AutoImportContactProfiles
 	TO [crm]
