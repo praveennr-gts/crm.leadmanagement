@@ -528,5 +528,15 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Metas
 					.Functions(f => f.RandomScore())
 					.BoostMode(FunctionBoostMode.Multiply));
 		}
+
+		public QueryContainer GetBackfillWLevel30(string[] values, bool isEqual = true)
+		{
+			if (!isEqual)
+				return new QueryContainerDescriptor<ListingESInfo>().Bool(b =>
+					b.MustNot(query => query.Terms(term => term.Field(field => field.Backfill.WLevel30).Terms(values))));
+
+			return new QueryContainerDescriptor<ListingESInfo>().Terms(term =>
+				term.Field(field => field.Backfill.WLevel30).Terms(values));
+		}
 	}
 }
