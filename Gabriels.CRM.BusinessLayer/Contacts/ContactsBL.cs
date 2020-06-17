@@ -996,10 +996,11 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				filt.Add("baths", bathrooms);
 			}
 
-			if (locations != null)
+			var locationsList = locations.ToList();
+			if (locationsList.Any())
 			{
 				var locationRegions = new List<string>();
-				foreach (var location in locations.Where(l => l.IdRegion > 0))
+				foreach (var location in locationsList.Where(l => l.IdRegion > 0))
 				{
 					var regions = (await _dxServiceProxyBL.GetRegionsByRegionIdsAsync(new[] { location.IdRegion })).ToArray();
 					if (regions.Any())
@@ -1018,17 +1019,33 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				}
 			}
 
-			if (propertyTypes != null)
+			var propertyTypesList = propertyTypes.ToList();
+			if (propertyTypesList.Any())
 			{
-				filt.Add("propertytype", string.Join(";", propertyTypes.Select(p => p.Name)));
+				var propTypes = propertyTypesList.Where(pt => !string.IsNullOrEmpty(pt.Name)).Select(p => p.Name)
+					.ToList();
+				 if (propTypes.Any())
+				 {
+					 filt.Add("propertytype", string.Join(";", propTypes));
+				 }
 			}
 
-			if (channels != null)
-			{
-				filt.Add("channel", string.Join(";", channels.Select(c => c.Name)));
-			}
+			var listingTypes = channels
+				.Where(ch =>
+					!string.IsNullOrEmpty(ch.Name) &&
+					!ch.Name.Equals("all", StringComparison.InvariantCultureIgnoreCase)).Select(c => c.Name)
+				.ToArray();
 
-			var fields = new string[] { "addresses.street", "addresses.city", "addresses.stateAbbreviation", "addresses.zip", "price", "features.bedrooms", "features.baths", "account", "meta.idWeb", "meta.type", "agents.id" };
+			filt.Add("channel", string.Join(",", listingTypes.Any()
+				? listingTypes
+				: new[]
+				{
+					MetaTypeValue.Sales, user.Website.IdWebsite == 526
+						? MetaTypeValue.VacationRentals
+						: MetaTypeValue.Rentals
+				}));
+
+			var fields = new[] { "addresses.street", "addresses.city", "addresses.stateAbbreviation", "addresses.zip", "price", "features.bedrooms", "features.baths", "account", "meta.idWeb", "meta.type", "agents.id" };
 
 			var listingESInfoList = await _listingsDAL.GetFilteredListingsAsync(new [] { user.WebsiteAccountHierarchy }, user.Website.ClientIdWebsite, user.ListingsQueryAccountFilterType, filt, fields, ElasticSearchType.Listings, recordsFrom, recordsTo - recordsFrom, "IdAgents", false);
 
