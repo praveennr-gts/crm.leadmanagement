@@ -818,7 +818,8 @@ namespace LeadManagement.ajax
 				{
 					try
 					{
-						if (!FeatureConfiguration.IsFeatureEnabled("enableSIRNetworkListings"))
+						if (!FeatureConfiguration.IsFeatureEnabled("enableSIRNetworkListings") ||
+						    !AuthorizationManager.IsUserAuthorized(PermissionKey.ViewSIRNetworkListings))
 						{
 							return new ProcessActionResult
 							{
