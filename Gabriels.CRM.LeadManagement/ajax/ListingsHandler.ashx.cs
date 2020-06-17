@@ -847,7 +847,7 @@ namespace LeadManagement.ajax
 					catch (Exception ex)
 					{
 						ExceptionLogger.LogException(new CRMException(
-							$"Listing:ViewContractSignedListings {LeadManagementHelper.Serialize(ActionParameters)}",
+							$"Listing:ViewSIRNetworkListings {LeadManagementHelper.Serialize(ActionParameters)}",
 							ex));
 						return new ProcessActionResult
 						{
