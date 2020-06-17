@@ -30,7 +30,7 @@ IF EXISTS (
 BEGIN
 	ALTER TABLE ContactLocation
 
-	ALTER COLUMN IdRegion BIGINT;
+	ALTER COLUMN IdRegion DECIMAL(21, 0);
 END
 GO
 
@@ -48,6 +48,6 @@ IF type_id('[dbo].[ContactLocationTVP]') IS NOT NULL
 CREATE TYPE [dbo].[ContactLocationTVP] AS TABLE (
 	[IdContactLocation] [int] NULL
 	,[Name] [varchar](50) NULL
-	,[IdRegion] [bigint] NULL
+	,[IdRegion] [decimal] (21, 0) NULL
 	,[Action] [varchar](20) NULL
 	)
