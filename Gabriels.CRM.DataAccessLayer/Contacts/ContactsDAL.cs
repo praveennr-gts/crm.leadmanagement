@@ -958,7 +958,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				IdAppUser = idAppUser,
 				IdContacts = (idContacts ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int,
 					TVPColumnDefinition.IntType),
-				IdAgents = (idAgents ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int,
+				SharedIdAppUsers = (idAgents ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int,
 					TVPColumnDefinition.IntType)
 			});
 		}
