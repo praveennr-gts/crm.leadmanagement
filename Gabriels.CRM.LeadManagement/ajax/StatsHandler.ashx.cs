@@ -229,7 +229,7 @@ namespace LeadManagement.ajax
                             : await DxServiceProxyBL.GetRegionsByNameAsync(keyword, regionLevels);
 
                     var suggest = results.Select(result => new KeyValuePair<string, string>(
-                        result.SuggestFull, $"{result.DimValId}:{result.IdRegion}"));
+                        result.SuggestFull, $"{result.IdRegionsFull}:{result.IdRegion}"));
 
                     return new ProcessActionResult
                     {

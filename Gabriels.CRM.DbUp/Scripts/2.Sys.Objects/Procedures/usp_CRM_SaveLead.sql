@@ -34,6 +34,9 @@ CREATE PROCEDURE [dbo].[usp_CRM_SaveLead] @IdWebsite INT
 	,--Added for MPS logic
 	@IdLogMPSEmail INT = NULL
 	,@Address VARCHAR(4000) = NULL
+	,@BedRooms INT = NULL
+	,@BathRooms INT = NULL
+	,@SqFeetInterior INT = NULL
 AS
 BEGIN
 	-------------------------------------------------------------------------------------------------------------------------
@@ -142,6 +145,9 @@ BEGIN
 		,[IdLogMPSEmail]
 		,[Address]
 		,[LeadCreateddate]
+		,[BedRooms]
+		,[BathRooms]
+		,[SqFeetInterior]
 		)
 	SELECT @IdWebsite
 		,@IdAccount
@@ -168,6 +174,9 @@ BEGIN
 		,@IdLogMPSEmail
 		,@Address
 		,GETDATE()
+		,@BedRooms
+		,@BathRooms
+		,@SqFeetInterior
 
 	SET @SaveLeadIdLog = SCOPE_IDENTITY()
 
@@ -1894,18 +1903,29 @@ BEGIN
 	FROM Lead
 	WHERE IdLead = @IdLead
 
+	DECLARE @ListingType VARCHAR(30)
+
+	SET @ListingType = CASE WHEN @Channel = 'Sales' THEN 'Sales' ELSE 'Rental' END
+
 	EXEC [AutoImportContactProfiles] @IdContact = @IdContact
 		,@IdListing = @IdRecord
+		,@PriceMaxRange = @ListingPrice
+		,@ListingType = @ListingType
+		,@BedRooms = @BedRooms
+		,@BathRooms = @BathRooms
+		,@InteriorSizeMax = @SqFeetInterior
 
 	-------------------------------------------------------------------------------------------------------------------------
 	-- Get IdLead
 	-------------------------------------------------------------------------------------------------------------------------
 	SELECT @IdLead AS Result
-		/*DELETE
+
+	UPDATE SaveLead_Log SET IdLead = @Idlead WHERE Id = @SaveLeadIdLog
+
+	DELETE
 	FROM SaveLead_Log
-	WHERE Id = @SaveLeadIdLog
-		AND ISNULL(@Idlead, '') <> ''*/
-		--UPDATE SaveLead_Log Set IdLead = @Idlead WHERE Id = @SaveLeadIdLog
+	WHERE DateCreated < GETDATE()-30
+		
 		-------------------------------------------------------------------------------------------------------------------------
 		-- Production Logic Only
 		-------------------------------------------------------------------------------------------------------------------------
