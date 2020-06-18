@@ -311,7 +311,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			return listingESInfo == null ? null : _listingESByListingESInfoGetter.GetListingES(listingESInfo);
 		}
 
-		public async Task<Tuple<IEnumerable<ListingES>, int>> GetFilteredListingsAsync(Dictionary<string, object> filters, ListingFilterType filterType = ListingFilterType.All, ElasticSearchType elasticSearchType = ElasticSearchType.Listings)
+		public async Task<Tuple<IEnumerable<ListingES>, int>> GetFilteredListingsAsync(Dictionary<string, object> filters, ListingFilterType filterType = ListingFilterType.All, ElasticSearchType elasticSearchType = ElasticSearchType.Listings, string[] fields= null, bool excludeFields = false)
 		{
 			var currentUser = _applicationUserProvider.GetApplicationUser();
 
@@ -407,7 +407,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 				orderAscending = Convert.ToBoolean(filters["orderascending"]);
 			}
 
-			var listingESInfoList = await _listingsDAL.GetFilteredListingsAsync(accountHierarchyList, currentUser.Website.ClientIdWebsite, listingsQueryAccountFilterType,  filters, null, elasticSearchType, from, maxRecords -  from, orderBy, orderAscending);
+			var listingESInfoList = await _listingsDAL.GetFilteredListingsAsync(accountHierarchyList, currentUser.Website.ClientIdWebsite, listingsQueryAccountFilterType,  filters, fields, elasticSearchType, from, maxRecords -  from, orderBy, orderAscending, excludeFields);
 
 			var listingESList = new List<ListingES>();
 			if (listingESInfoList != null && listingESInfoList.Item2 > 0)

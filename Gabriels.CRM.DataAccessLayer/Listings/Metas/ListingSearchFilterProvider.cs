@@ -34,14 +34,14 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Metas
 			return new QueryContainerDescriptor<ListingESInfo>().Terms(term => term.Field(field => field.Account).Terms(accountsHierarchy));
 		}
 
-		public QueryContainer GetIdAgentFilter(string idAgent)
+		public QueryContainer GetIdAgentsFilter(string[] idAgents)
 		{
-			if (string.IsNullOrEmpty(idAgent))
+			if (idAgents == null || idAgents.Length == 0)
 			{
 				return null;
 			}
 
-			return new QueryContainerDescriptor<ListingESInfo>().Terms(term => term.Field(field => field.Agents.Select(a => a.Id)).Terms(idAgent));
+			return new QueryContainerDescriptor<ListingESInfo>().Terms(term => term.Field(field => field.Agents.Select(a => a.Id)).Terms(idAgents));
 		}
 
 		public QueryContainer GetIdAgentsSharedFilter(string[] idAgentArray)

@@ -23,6 +23,8 @@ namespace Gabriels.CRM.Common.Authorization
 		[JsonProperty]
 		public const string ViewMylisting = "view-mylisting";
 		[JsonProperty]
+		public const string ViewSharedListings = "view-shared-listings";
+		[JsonProperty]
 		public const string ViewMlsListing = "view-mls-listing";
 		[JsonProperty]
 		public const string ViewExpiredListing = "view-expired-listing";
