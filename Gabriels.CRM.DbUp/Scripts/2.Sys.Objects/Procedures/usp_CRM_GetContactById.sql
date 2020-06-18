@@ -401,7 +401,7 @@ BEGIN
 
 	SELECT IdContactLocation
 		,NAME
-		,Region
+		,IdRegion
 	FROM ContactLocation WITH (NOLOCK)
 	WHERE Idcontact = @IdContact
 	ORDER BY NAME
