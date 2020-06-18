@@ -25,6 +25,7 @@ BEGIN
 		,@AllowBrokerAccessAgentContact CHAR(1) = 'Y'
 		,@AccountHierarchy NVARCHAR(200)
 		,@SecondaryOwner BIT
+		,@IdAppUser INT
 		
 	DECLARE @SecondaryOwnersContacts TABLE(IdContact INT)
 
@@ -47,6 +48,7 @@ BEGIN
 								)
 							THEN 1
 						ELSE 0 END
+		,@IdAppUser = IdAppUser
 	FROM dbo.Queue_DripEmail a WITH (NOLOCK)
 	INNER JOIN dbo.AppUser b WITH (NOLOCK) ON a.AuthenticationToken = B.AuthenticationToken
 	WHERE a.IdDripEmail = @IdDripEmail
@@ -133,6 +135,8 @@ BEGIN
 		ON a.IdAccountGroup = CP.IdAccountGroup AND a.IdAccount = CP.IdAccount
 		LEFT JOIN @SecondaryOwnersContacts CSO
 		ON a.IdContact = CSO.Idcontact AND @SecondaryOwner=1
+		LEFT JOIN Contact_Users CU
+		ON a.IdContact = CU.IdContact AND CU.SharedIdAppUser = @IdAppUser
 		WHERE (CP.ClientIdWebSite = @IdWebsite OR Cp.IdWebsite  = @IdWebsite)
 		AND
 		(
@@ -150,6 +154,7 @@ BEGIN
 					WHERE ISNULL(a11.Value, '') <> ''
 					)
 				OR CSO.IdContact IS NOT NULL
+				OR CU.IdContact IS NOT NULL
 				)
 			AND a.IdAccountGroup = @IdAccountGroup
 			AND (

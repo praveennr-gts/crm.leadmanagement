@@ -19,6 +19,7 @@ BEGIN
 		,@IdAccountGroup INT
 		,@IdAccount INT
 		,@AccountHierarchy NVARCHAR(400)
+		,@IdAppUser INT
 
 	SELECT @IdAccountGroup = IdAccountGroup FROM AppUser_Contexts WHERE IdAppUserContext = @IdAppUserContext
 
@@ -26,6 +27,7 @@ BEGIN
 	SELECT @AccountHierarchy = A.AccountHierarchy
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(A.IdAccountGroup, A.IdAccount)
 		,@IdAgent = CASE WHEN a.recordtype>2 THEN NULL ELSE a.IdRecord END
+		,@IdAppUser = A.IdAppUser
 	FROM AppUser A WITH (NOLOCK)
 	INNER JOIN AppUser_Contexts AC WITH (NOLOCK) ON A.IdAppUser = AC.IdAppUser
 	WHERE AC.IdAppUserContext = @IdAppUserContext 
@@ -33,6 +35,7 @@ BEGIN
 	ELSE
 	SELECT @AccountHierarchy = A.AccountHierarchy
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(A.IdAccountGroup, A.IdAccount)
+		,@IdAppUser = A.IdAppUser
 	FROM AppUser A WITH (NOLOCK)
 	WHERE A.IdRecord = @IdAgent AND A.IdAccountGroup = @IdAccountGroup
 
@@ -65,7 +68,8 @@ BEGIN
 				SELECT CONVERT(VARCHAR, DateCreated, 101) AS DateUnit
 				FROM dbo.Lead a WITH (NOLOCK)
 				INNER JOIN dbo.Contact ct WITH (NOLOCK) ON a.idContact = ct.IdContact
-				WHERE IdAgent = ISNULL(@IdAgent, IdAgent)
+				LEFT JOIN dbo.Contact_Users cu WITH (NOLOCK) ON ct.IdContact = cu.IdContact AND cu.SharedIdAppUser = @IdAppUser
+				WHERE (IdAgent = ISNULL(@IdAgent, IdAgent) OR Cu.IdContact IS NOT NULL)
 					AND (
 						ct.IdAccount = @IdAccount
 						OR @IdAccount = 0
@@ -114,7 +118,8 @@ BEGIN
 				SELECT CONVERT(VARCHAR, DATEADD(WEEK, DATEDIFF(DAY, '20000107', DateCreated) / 7, '20000107'), 101) AS DateUnit
 				FROM dbo.Lead a WITH (NOLOCK)
 				INNER JOIN dbo.Contact ct WITH (NOLOCK) ON a.idContact = ct.IdContact
-				WHERE IdAgent = ISNULL(@IdAgent, IdAgent)
+				LEFT JOIN dbo.Contact_Users cu WITH (NOLOCK) ON ct.IdContact = cu.IdContact AND cu.SharedIdAppUser = @IdAppUser
+				WHERE (IdAgent = ISNULL(@IdAgent, IdAgent) OR Cu.IdContact IS NOT NULL)
 					AND (
 						IdAccount = @IdAccount
 						OR @IdAccount = 0
@@ -163,7 +168,8 @@ BEGIN
 				SELECT CONVERT(VARCHAR, DATEADD(dd, - (DAY(DateCreated) - 1), DateCreated), 101) AS DateUnit
 				FROM dbo.Lead a WITH (NOLOCK)
 				INNER JOIN dbo.Contact ct WITH (NOLOCK) ON a.idContact = ct.IdContact
-				WHERE IdAgent = ISNULL(@IdAgent, IdAgent)
+				LEFT JOIN dbo.Contact_Users cu WITH (NOLOCK) ON ct.IdContact = cu.IdContact AND cu.SharedIdAppUser = @IdAppUser
+				WHERE (IdAgent = ISNULL(@IdAgent, IdAgent) OR Cu.IdContact IS NOT NULL)
 					AND (
 						IdAccount = @IdAccount
 						OR @IdAccount = 0

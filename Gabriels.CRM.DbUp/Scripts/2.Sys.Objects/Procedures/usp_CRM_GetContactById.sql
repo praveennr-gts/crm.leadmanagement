@@ -401,7 +401,7 @@ BEGIN
 
 	SELECT IdContactLocation
 		,NAME
-		,IdRegion
+		,Region
 	FROM ContactLocation WITH (NOLOCK)
 	WHERE Idcontact = @IdContact
 	ORDER BY NAME
@@ -630,7 +630,15 @@ BEGIN
 	SELECT *
 	FROM @ExternalSync
 	ORDER BY [ReSource] DESC
-END 
+
+	SELECT SharedIdAppUser
+	FROM Contact_Users
+	WHERE IdContact=@IdContact
+
+
+END
+GO
+
 GRANT EXEC
 	ON [dbo].usp_CRM_GetContactById
 	TO [crm]
