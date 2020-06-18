@@ -85,7 +85,8 @@ namespace LeadManagement.ajax
 		private const string GetMarketPulseData = "GetMarketPulseData";
 		private const string ViewContractSignedListings = "ViewContractSignedListings";
 		private const string ViewTemporaryOffMarketListings = "ViewTemporaryOffMarketListings";
-		private const string ViewMlsListings = "ViewMlsListings";		
+		private const string ViewMlsListings = "ViewMlsListings";
+		private const string ViewSIRNetworkListings = "ViewSIRNetworkListings";
 
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
 		public IListingsBL ListingsBL { get; set; }
@@ -800,6 +801,53 @@ namespace LeadManagement.ajax
 					{
 						ExceptionLogger.LogException(new CRMException(
 							$"Listing:ViewContractSignedListings {LeadManagementHelper.Serialize(ActionParameters)}",
+							ex));
+						return new ProcessActionResult
+						{
+							Status = false,
+							Data = new
+							{
+								totalListingCount = 0,
+								listings = new List<string>()
+							}
+						};
+					}
+				}
+
+				case ViewSIRNetworkListings:
+				{
+					try
+					{
+						if (!FeatureConfiguration.IsFeatureEnabled("enableSIRNetworkListings") ||
+						    !AuthorizationManager.IsUserAuthorized(PermissionKey.ViewSIRNetworkListings))
+						{
+							return new ProcessActionResult
+							{
+								Status = false,
+								Message = "ErrorAuthorizingAction"
+							};
+
+						}
+
+						var filters = ActionParameters.GetParameters();
+						filters.Add("backfillwlevel30", "561");
+
+						var listings = await ListingsBL.GetFilteredListingsAsync(filters);
+
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new
+							{
+								totalListingCount = listings.Item2,
+								listings = listings.Item1
+							}
+						};
+					}
+					catch (Exception ex)
+					{
+						ExceptionLogger.LogException(new CRMException(
+							$"Listing:ViewSIRNetworkListings {LeadManagementHelper.Serialize(ActionParameters)}",
 							ex));
 						return new ProcessActionResult
 						{

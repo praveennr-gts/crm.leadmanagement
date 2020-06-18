@@ -572,6 +572,17 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 				}
 			}
 
+			if (filters.ContainsKey("backfillwlevel30"))
+			{
+				var backfillWLevel30 = filters["backfillwlevel30"]?.ToString();
+				if (!string.IsNullOrEmpty(backfillWLevel30))
+				{
+					queryContainer = queryContainer &&
+					                 _listingSearchFilterProvider.GetBackfillWLevel30(backfillWLevel30.Split(';')
+						                 .Select(l => l.Trim()).ToArray(), false);
+				}
+			}
+
 			return await GetListingsAsync(queryContainer, fields, elasticSearchType, recordsFrom, size, orderBy, orderAscending);
 		}
 
