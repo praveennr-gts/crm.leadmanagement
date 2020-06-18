@@ -1173,7 +1173,6 @@ BEGIN
 			,@PriceMaxRange
 	END
 END
-
 GRANT EXEC
 	ON [dbo].AutoImportContactProfiles
 	TO [crm]
