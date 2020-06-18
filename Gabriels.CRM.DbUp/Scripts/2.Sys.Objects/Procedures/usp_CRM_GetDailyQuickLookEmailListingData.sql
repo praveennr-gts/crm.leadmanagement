@@ -8,11 +8,12 @@ IF OBJECT_ID('usp_CRM_GetDailyQuickLookEmailListingData') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetDailyQuickLookEmailListingData
 GO
 
-CREATE PROCEDURE usp_CRM_GetDailyQuickLookEmailListingData @IdAccountGroup INT = NULL
+CREATE PROCEDURE [dbo].[usp_CRM_GetDailyQuickLookEmailListingData] @IdAccountGroup INT = NULL
 	,@IdAccount INT = NULL
 AS
 BEGIN
-	SELECT DateImported
+	SELECT 
+		DateImported
 		,IdWebsite
 		,RegionName AS AreaName
 		,AgentName
@@ -22,9 +23,8 @@ BEGIN
 		,ListingType
 		,'$'+CONVERT(varchar, CAST(Price AS money), 1) as Price
 		,ListingUrl
-	FROM [$ListingsDatabase$].dbo.DE_DailyQuickLookEmail_FinalData
+	FROM [ext].[vw_DailyQuickLookEmail_FinalData]
 END
-GO
 
 GRANT EXEC
 	ON [dbo].usp_CRM_GetDailyQuickLookEmailListingData
