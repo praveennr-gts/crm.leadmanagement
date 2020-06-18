@@ -2,8 +2,8 @@ IF OBJECT_ID('Contact_Users') IS NULL
 Begin
 
 CREATE TABLE [dbo].[Contact_Users](
-	[IdContact] [int] NULL,
-	[SharedIdAppUser] [int] NULL
+	[IdContact] [int] NOT NULL,
+	[SharedIdAppUser] [int] NOT NULL
 ) ON [PRIMARY]
 
 
