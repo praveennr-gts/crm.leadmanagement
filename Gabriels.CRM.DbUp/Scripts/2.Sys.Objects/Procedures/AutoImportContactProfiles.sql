@@ -45,15 +45,8 @@ BEGIN
 		,@IdProfileType INT
 		,@IdLead INT
 		,@IdRecord VARCHAR(30)
-		,@SQL_Exists NVARCHAR(MAX)
-		,@PARAMDEFINITION_Exists NVARCHAR(MAX)
 		,@Id INT
-		,@SQL_Assign NVARCHAR(MAX)
-		,@PARAMDEFINITION_Assign NVARCHAR(MAX)
-		,@SQL_Insert NVARCHAR(MAX)
-		,@SQL_Update NVARCHAR(MAX)
-		,@PARAMDEFINITION_Update NVARCHAR(MAX)
-		,@RegionId DECIMAL(21, 0)		
+		,@RegionId DECIMAL(21, 0)
 
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = IdAccount
@@ -95,77 +88,65 @@ BEGIN
 		BEGIN
 			SET @ToProceed = 1
 
-			SELECT 
-				@Bedrooms			=	b.BedRoom
-				,@Bathrooms			=	b.BathsFull
-				,@InteriorSizeMax	=	b.SqFeetInterior
-				,@LotAcreage		=	b.LotAcreage
-				,@ListingType		=	CASE
-											WHEN b.CodeListingType = 'S'
-												THEN 'Sales'
-											ELSE 'Rental'
-										END
-				,@RegionId			=	CASE 
-											WHEN CHARINDEX('^', b.AddrNeighborhood) > 0 
-												THEN SUBSTRING(
-															LEFT(b.AddrNeighborhood, CHARINDEX('^', b.AddrNeighborhood) - 1), 
-															CHARINDEX(':', LEFT(b.AddrNeighborhood, CHARINDEX('^', b.AddrNeighborhood) - 1)) + 1, 
-															LEN(LEFT(b.AddrNeighborhood, CHARINDEX('^', b.AddrNeighborhood) - 1))
-														)
-											WHEN CHARINDEX(':', b.AddrNeighborhood) > 0 
-												THEN SUBSTRING(b.AddrNeighborhood, CHARINDEX(':', b.AddrNeighborhood) + 1, LEN(b.AddrNeighborhood))
-											WHEN CHARINDEX(':', b.AddrCity) > 0
-												THEN SUBSTRING(b.AddrCity, CHARINDEX(':', b.AddrCity) + 1, LEN(b.AddrCity))
-											WHEN CHARINDEX(':', b.AddrCountyPrimary) > 0
-												THEN SUBSTRING(b.AddrCountyPrimary, CHARINDEX(':', b.AddrCountyPrimary) + 1, LEN(b.AddrCountyPrimary))
-											WHEN CHARINDEX(':', b.AddrState) > 0
-												THEN SUBSTRING(b.AddrState, CHARINDEX(':', b.AddrState) + 1, LEN(b.AddrState))
-											WHEN CHARINDEX(':', b.AddrCountry) > 0
-												THEN SUBSTRING(b.AddrCountry, CHARINDEX(':', b.AddrCountry) + 1, LEN(b.AddrCountry))
-										END
-				,@Address		=	b.Address
-				,@City			=	CASE 
-										WHEN CHARINDEX(':', b.AddrCity) > 0 
-											THEN LEFT(b.AddrCity, CHARINDEX(':', b.AddrCity) - 1)
-										ELSE b.AddrCity
-									END
-				,@State			=	b.AddrStateAbbr
-				,@Zip			=	b.AddrZip
-				,@Country		=	c.ISO3
-				,@PropertyType	=	b.CodePropertyType
-				,@PriceMaxRange	=	b.Price
-				,@Location		=	CASE 
-										WHEN ISNULL(b.AddrNeighborhood, '') <> ''
-											THEN LEFT(b.AddrNeighborhood, CHARINDEX(':', b.AddrNeighborhood) - 1) + ', '
-										ELSE ''
-									END + 
-									CASE 
-										WHEN ISNULL(b.AddrCity, '') <> ''
-											THEN LEFT(b.AddrCity, CHARINDEX(':', b.AddrCity) - 1) + ', '
-										ELSE ''
-									END + 
-									ISNULL(AddrStateAbbr, '') + ', ' + 
-									CASE 
-										WHEN ISNULL(b.AddrCountry, '') <> ''
-											THEN c.ISO3
-										ELSE ''
-									END			
+			SELECT @Bedrooms = b.BedRoom
+				,@Bathrooms = b.BathsFull
+				,@InteriorSizeMax = b.SqFeetInterior
+				,@LotAcreage = b.LotAcreage
+				,@ListingType = CASE 
+					WHEN b.CodeListingType = 'S'
+						THEN 'Sales'
+					ELSE 'Rental'
+					END
+				,@RegionId = CASE 
+					WHEN CHARINDEX('^', b.AddrNeighborhood) > 0
+						THEN SUBSTRING(LEFT(b.AddrNeighborhood, CHARINDEX('^', b.AddrNeighborhood) - 1), CHARINDEX(':', LEFT(b.AddrNeighborhood, CHARINDEX('^', b.AddrNeighborhood) - 1)) + 1, LEN(LEFT(b.AddrNeighborhood, CHARINDEX('^', b.AddrNeighborhood) - 1)))
+					WHEN CHARINDEX(':', b.AddrNeighborhood) > 0
+						THEN SUBSTRING(b.AddrNeighborhood, CHARINDEX(':', b.AddrNeighborhood) + 1, LEN(b.AddrNeighborhood))
+					WHEN CHARINDEX(':', b.AddrCity) > 0
+						THEN SUBSTRING(b.AddrCity, CHARINDEX(':', b.AddrCity) + 1, LEN(b.AddrCity))
+					WHEN CHARINDEX(':', b.AddrCountyPrimary) > 0
+						THEN SUBSTRING(b.AddrCountyPrimary, CHARINDEX(':', b.AddrCountyPrimary) + 1, LEN(b.AddrCountyPrimary))
+					WHEN CHARINDEX(':', b.AddrState) > 0
+						THEN SUBSTRING(b.AddrState, CHARINDEX(':', b.AddrState) + 1, LEN(b.AddrState))
+					WHEN CHARINDEX(':', b.AddrCountry) > 0
+						THEN SUBSTRING(b.AddrCountry, CHARINDEX(':', b.AddrCountry) + 1, LEN(b.AddrCountry))
+					END
+				,@Address = b.Address
+				,@City = CASE 
+					WHEN CHARINDEX(':', b.AddrCity) > 0
+						THEN LEFT(b.AddrCity, CHARINDEX(':', b.AddrCity) - 1)
+					ELSE b.AddrCity
+					END
+				,@State = b.AddrStateAbbr
+				,@Zip = b.AddrZip
+				,@Country = c.ISO3
+				,@PropertyType = b.CodePropertyType
+				,@PriceMaxRange = b.Price
+				,@Location = CASE 
+					WHEN ISNULL(b.AddrNeighborhood, '') <> ''
+						THEN LEFT(b.AddrNeighborhood, CHARINDEX(':', b.AddrNeighborhood) - 1) + ', '
+					ELSE ''
+					END + CASE 
+					WHEN ISNULL(b.AddrCity, '') <> ''
+						THEN LEFT(b.AddrCity, CHARINDEX(':', b.AddrCity) - 1) + ', '
+					ELSE ''
+					END + ISNULL(AddrStateAbbr, '') + ', ' + CASE 
+					WHEN ISNULL(b.AddrCountry, '') <> ''
+						THEN c.ISO3
+					ELSE ''
+					END
 			FROM [ext].[vw_SIR_Endeca_ListingsByIdWebsite] a
-				INNER JOIN [ext].[vw_SIR_Endeca_Listings] b 
-					ON a.IdListing = b.IdListing
-				LEFT JOIN [ext].[vw_SearchRegionsCountrycodes] c 
-					ON 
-						CASE 
-							WHEN ISNULL(b.AddrCountry, '') <> ''
-								THEN LEFT(b.AddrCountry, CHARINDEX(':', b.AddrCountry) - 1)
-							ELSE ''
-						END = c.Country
+			INNER JOIN [ext].[vw_SIR_Endeca_Listings] b ON a.IdListing = b.IdListing
+			LEFT JOIN [ext].[vw_SearchRegionsCountrycodes] c ON CASE 
+					WHEN ISNULL(b.AddrCountry, '') <> ''
+						THEN LEFT(b.AddrCountry, CHARINDEX(':', b.AddrCountry) - 1)
+					ELSE ''
+					END = c.Country
 			WHERE a.Idwebsite = @IdWebsite
 				AND a.IdListing_Web = @IdListing
 
 			INSERT INTO #TempListingsAmenities
-			SELECT 
-				Idlisting_Web
+			SELECT Idlisting_Web
 				,Value
 			FROM [ext].[vw_SIR_Endeca_ListingsAmenities_ByIdWebsite] WITH (NOLOCK)
 			WHERE (
@@ -225,77 +206,65 @@ BEGIN
 		BEGIN
 			SET @ToProceed = 1
 
-			SELECT 
-				@Bedrooms			=	b.BedRoom
-				,@Bathrooms			=	b.BathsFull
-				,@InteriorSizeMax	=	b.SqFeetInterior
-				,@LotAcreage		=	b.LotAcreage
-				,@ListingType		=	CASE
-											WHEN b.CodeListingType = 'S'
-												THEN 'Sales'
-											ELSE 'Rental'
-										END
-				,@RegionId			=	CASE 
-											WHEN CHARINDEX('^', b.AddrNeighborhood) > 0 
-												THEN SUBSTRING(
-															LEFT(b.AddrNeighborhood, CHARINDEX('^', b.AddrNeighborhood) - 1), 
-															CHARINDEX(':', LEFT(b.AddrNeighborhood, CHARINDEX('^', b.AddrNeighborhood) - 1)) + 1, 
-															LEN(LEFT(b.AddrNeighborhood, CHARINDEX('^', b.AddrNeighborhood) - 1))
-														)
-											WHEN CHARINDEX(':', b.AddrNeighborhood) > 0 
-												THEN SUBSTRING(b.AddrNeighborhood, CHARINDEX(':', b.AddrNeighborhood) + 1, LEN(b.AddrNeighborhood))
-											WHEN CHARINDEX(':', b.AddrCity) > 0
-												THEN SUBSTRING(b.AddrCity, CHARINDEX(':', b.AddrCity) + 1, LEN(b.AddrCity))
-											WHEN CHARINDEX(':', b.AddrCountyPrimary) > 0
-												THEN SUBSTRING(b.AddrCountyPrimary, CHARINDEX(':', b.AddrCountyPrimary) + 1, LEN(b.AddrCountyPrimary))
-											WHEN CHARINDEX(':', b.AddrState) > 0
-												THEN SUBSTRING(b.AddrState, CHARINDEX(':', b.AddrState) + 1, LEN(b.AddrState))
-											WHEN CHARINDEX(':', b.AddrCountry) > 0
-												THEN SUBSTRING(b.AddrCountry, CHARINDEX(':', b.AddrCountry) + 1, LEN(b.AddrCountry))
-										END
-				,@Address		=	b.Address
-				,@City			=	CASE 
-										WHEN CHARINDEX(':', b.AddrCity) > 0 
-											THEN LEFT(b.AddrCity, CHARINDEX(':', b.AddrCity) - 1)
-										ELSE b.AddrCity
-									END
-				,@State			=	b.AddrStateAbbr
-				,@Zip			=	b.AddrZip
-				,@Country		=	c.ISO3
-				,@PropertyType	=	b.CodePropertyType
-				,@PriceMaxRange	=	b.Price
-				,@Location		=	CASE 
-										WHEN ISNULL(b.AddrNeighborhood, '') <> ''
-											THEN LEFT(b.AddrNeighborhood, CHARINDEX(':', b.AddrNeighborhood) - 1) + ', '
-										ELSE ''
-									END + 
-									CASE 
-										WHEN ISNULL(b.AddrCity, '') <> ''
-											THEN LEFT(b.AddrCity, CHARINDEX(':', b.AddrCity) - 1) + ', '
-										ELSE ''
-									END + 
-									ISNULL(AddrStateAbbr, '') + ', ' + 
-									CASE 
-										WHEN ISNULL(b.AddrCountry, '') <> ''
-											THEN c.ISO3
-										ELSE ''
-									END
+			SELECT @Bedrooms = b.BedRoom
+				,@Bathrooms = b.BathsFull
+				,@InteriorSizeMax = b.SqFeetInterior
+				,@LotAcreage = b.LotAcreage
+				,@ListingType = CASE 
+					WHEN b.CodeListingType = 'S'
+						THEN 'Sales'
+					ELSE 'Rental'
+					END
+				,@RegionId = CASE 
+					WHEN CHARINDEX('^', b.AddrNeighborhood) > 0
+						THEN SUBSTRING(LEFT(b.AddrNeighborhood, CHARINDEX('^', b.AddrNeighborhood) - 1), CHARINDEX(':', LEFT(b.AddrNeighborhood, CHARINDEX('^', b.AddrNeighborhood) - 1)) + 1, LEN(LEFT(b.AddrNeighborhood, CHARINDEX('^', b.AddrNeighborhood) - 1)))
+					WHEN CHARINDEX(':', b.AddrNeighborhood) > 0
+						THEN SUBSTRING(b.AddrNeighborhood, CHARINDEX(':', b.AddrNeighborhood) + 1, LEN(b.AddrNeighborhood))
+					WHEN CHARINDEX(':', b.AddrCity) > 0
+						THEN SUBSTRING(b.AddrCity, CHARINDEX(':', b.AddrCity) + 1, LEN(b.AddrCity))
+					WHEN CHARINDEX(':', b.AddrCountyPrimary) > 0
+						THEN SUBSTRING(b.AddrCountyPrimary, CHARINDEX(':', b.AddrCountyPrimary) + 1, LEN(b.AddrCountyPrimary))
+					WHEN CHARINDEX(':', b.AddrState) > 0
+						THEN SUBSTRING(b.AddrState, CHARINDEX(':', b.AddrState) + 1, LEN(b.AddrState))
+					WHEN CHARINDEX(':', b.AddrCountry) > 0
+						THEN SUBSTRING(b.AddrCountry, CHARINDEX(':', b.AddrCountry) + 1, LEN(b.AddrCountry))
+					END
+				,@Address = b.Address
+				,@City = CASE 
+					WHEN CHARINDEX(':', b.AddrCity) > 0
+						THEN LEFT(b.AddrCity, CHARINDEX(':', b.AddrCity) - 1)
+					ELSE b.AddrCity
+					END
+				,@State = b.AddrStateAbbr
+				,@Zip = b.AddrZip
+				,@Country = c.ISO3
+				,@PropertyType = b.CodePropertyType
+				,@PriceMaxRange = b.Price
+				,@Location = CASE 
+					WHEN ISNULL(b.AddrNeighborhood, '') <> ''
+						THEN LEFT(b.AddrNeighborhood, CHARINDEX(':', b.AddrNeighborhood) - 1) + ', '
+					ELSE ''
+					END + CASE 
+					WHEN ISNULL(b.AddrCity, '') <> ''
+						THEN LEFT(b.AddrCity, CHARINDEX(':', b.AddrCity) - 1) + ', '
+					ELSE ''
+					END + ISNULL(AddrStateAbbr, '') + ', ' + CASE 
+					WHEN ISNULL(b.AddrCountry, '') <> ''
+						THEN c.ISO3
+					ELSE ''
+					END
 			FROM [ext].[vw_CIRE_Endeca_ListingsByIdWebsite] a
-				INNER JOIN [ext].[vw_CIRE_Endeca_Listings] b
-					ON a.IdListing = b.IdListing
-				LEFT JOIN [ext].[vw_SearchRegionsCountrycodes] c
-					ON 
-						CASE 
-							WHEN ISNULL(b.AddrCountry, '') <> ''
-								THEN Left(b.AddrCountry, CHARINDEX(':', b.AddrCountry) - 1)
-							ELSE ''
-						END = c.Country
+			INNER JOIN [ext].[vw_CIRE_Endeca_Listings] b ON a.IdListing = b.IdListing
+			LEFT JOIN [ext].[vw_SearchRegionsCountrycodes] c ON CASE 
+					WHEN ISNULL(b.AddrCountry, '') <> ''
+						THEN Left(b.AddrCountry, CHARINDEX(':', b.AddrCountry) - 1)
+					ELSE ''
+					END = c.Country
 			WHERE a.Idwebsite = @IdWebsite
 				AND a.IdListing_Web = @IdListing
 
 			INSERT INTO #TempListingsAmenities
-			SELECT
-				Idlisting_Web
+			SELECT Idlisting_Web
 				,Value
 			FROM [ext].[vw_CIRE_Endeca_ListingsAmenities_ByIdWebsite] WITH (NOLOCK)
 			WHERE (
@@ -355,77 +324,65 @@ BEGIN
 		BEGIN
 			SET @ToProceed = 1
 
-			SELECT 
-				@Bedrooms			=	b.BedRoom
-				,@Bathrooms			=	b.BathsFull
-				,@InteriorSizeMax	=	b.SqFeetInterior
-				,@LotAcreage		=	b.LotAcreage
-				,@ListingType		=	CASE
-											WHEN b.CodeListingType = 'S'
-												THEN 'Sales'
-											ELSE 'Rental'
-										END
-				,@RegionId			=	CASE 
-											WHEN CHARINDEX('^', b.AddrNeighborhood) > 0 
-												THEN SUBSTRING(
-															LEFT(b.AddrNeighborhood, CHARINDEX('^', b.AddrNeighborhood) - 1), 
-															CHARINDEX(':', LEFT(b.AddrNeighborhood, CHARINDEX('^', b.AddrNeighborhood) - 1)) + 1, 
-															LEN(LEFT(b.AddrNeighborhood, CHARINDEX('^', b.AddrNeighborhood) - 1))
-														)
-											WHEN CHARINDEX(':', b.AddrNeighborhood) > 0 
-												THEN SUBSTRING(b.AddrNeighborhood, CHARINDEX(':', b.AddrNeighborhood) + 1, LEN(b.AddrNeighborhood))
-											WHEN CHARINDEX(':', b.AddrCity) > 0
-												THEN SUBSTRING(b.AddrCity, CHARINDEX(':', b.AddrCity) + 1, LEN(b.AddrCity))
-											WHEN CHARINDEX(':', b.AddrCountyPrimary) > 0
-												THEN SUBSTRING(b.AddrCountyPrimary, CHARINDEX(':', b.AddrCountyPrimary) + 1, LEN(b.AddrCountyPrimary))
-											WHEN CHARINDEX(':', b.AddrState) > 0
-												THEN SUBSTRING(b.AddrState, CHARINDEX(':', b.AddrState) + 1, LEN(b.AddrState))
-											WHEN CHARINDEX(':', b.AddrCountry) > 0
-												THEN SUBSTRING(b.AddrCountry, CHARINDEX(':', b.AddrCountry) + 1, LEN(b.AddrCountry))
-										END
-				,@Address		=	b.Address
-				,@City			=	CASE 
-										WHEN CHARINDEX(':', b.AddrCity) > 0 
-											THEN LEFT(b.AddrCity, CHARINDEX(':', b.AddrCity) - 1)
-										ELSE b.AddrCity
-									END
-				,@State			=	b.AddrStateAbbr
-				,@Zip			=	b.AddrZip
-				,@Country		=	c.ISO3
-				,@PropertyType	=	b.CodePropertyType
-				,@PriceMaxRange	=	b.Price
-				,@Location		=	CASE 
-										WHEN ISNULL(b.AddrNeighborhood, '') <> ''
-											THEN LEFT(b.AddrNeighborhood, CHARINDEX(':', b.AddrNeighborhood) - 1) + ', '
-										ELSE ''
-									END + 
-									CASE 
-										WHEN ISNULL(b.AddrCity, '') <> ''
-											THEN LEFT(b.AddrCity, CHARINDEX(':', b.AddrCity) - 1) + ', '
-										ELSE ''
-									END + 
-									ISNULL(AddrStateAbbr, '') + ', ' + 
-									CASE 
-										WHEN ISNULL(b.AddrCountry, '') <> ''
-											THEN c.ISO3
-										ELSE ''
-									END
+			SELECT @Bedrooms = b.BedRoom
+				,@Bathrooms = b.BathsFull
+				,@InteriorSizeMax = b.SqFeetInterior
+				,@LotAcreage = b.LotAcreage
+				,@ListingType = CASE 
+					WHEN b.CodeListingType = 'S'
+						THEN 'Sales'
+					ELSE 'Rental'
+					END
+				,@RegionId = CASE 
+					WHEN CHARINDEX('^', b.AddrNeighborhood) > 0
+						THEN SUBSTRING(LEFT(b.AddrNeighborhood, CHARINDEX('^', b.AddrNeighborhood) - 1), CHARINDEX(':', LEFT(b.AddrNeighborhood, CHARINDEX('^', b.AddrNeighborhood) - 1)) + 1, LEN(LEFT(b.AddrNeighborhood, CHARINDEX('^', b.AddrNeighborhood) - 1)))
+					WHEN CHARINDEX(':', b.AddrNeighborhood) > 0
+						THEN SUBSTRING(b.AddrNeighborhood, CHARINDEX(':', b.AddrNeighborhood) + 1, LEN(b.AddrNeighborhood))
+					WHEN CHARINDEX(':', b.AddrCity) > 0
+						THEN SUBSTRING(b.AddrCity, CHARINDEX(':', b.AddrCity) + 1, LEN(b.AddrCity))
+					WHEN CHARINDEX(':', b.AddrCountyPrimary) > 0
+						THEN SUBSTRING(b.AddrCountyPrimary, CHARINDEX(':', b.AddrCountyPrimary) + 1, LEN(b.AddrCountyPrimary))
+					WHEN CHARINDEX(':', b.AddrState) > 0
+						THEN SUBSTRING(b.AddrState, CHARINDEX(':', b.AddrState) + 1, LEN(b.AddrState))
+					WHEN CHARINDEX(':', b.AddrCountry) > 0
+						THEN SUBSTRING(b.AddrCountry, CHARINDEX(':', b.AddrCountry) + 1, LEN(b.AddrCountry))
+					END
+				,@Address = b.Address
+				,@City = CASE 
+					WHEN CHARINDEX(':', b.AddrCity) > 0
+						THEN LEFT(b.AddrCity, CHARINDEX(':', b.AddrCity) - 1)
+					ELSE b.AddrCity
+					END
+				,@State = b.AddrStateAbbr
+				,@Zip = b.AddrZip
+				,@Country = c.ISO3
+				,@PropertyType = b.CodePropertyType
+				,@PriceMaxRange = b.Price
+				,@Location = CASE 
+					WHEN ISNULL(b.AddrNeighborhood, '') <> ''
+						THEN LEFT(b.AddrNeighborhood, CHARINDEX(':', b.AddrNeighborhood) - 1) + ', '
+					ELSE ''
+					END + CASE 
+					WHEN ISNULL(b.AddrCity, '') <> ''
+						THEN LEFT(b.AddrCity, CHARINDEX(':', b.AddrCity) - 1) + ', '
+					ELSE ''
+					END + ISNULL(AddrStateAbbr, '') + ', ' + CASE 
+					WHEN ISNULL(b.AddrCountry, '') <> ''
+						THEN c.ISO3
+					ELSE ''
+					END
 			FROM [ext].[vw_IndBrokersG2_Endeca_ListingsByIdWebsite] a
-				INNER JOIN [ext].[vw_IndBrokersG2_Endeca_Listings] b 
-					ON a.IdListing = b.IdListing
-				LEFT JOIN [ext].[vw_SearchRegionsCountrycodes] c 
-					ON 
-						CASE 
-							WHEN ISNULL(b.AddrCountry, '') <> ''
-								THEN LEFT(b.AddrCountry, CHARINDEX(':', b.AddrCountry) - 1)
-							ELSE ''
-						END = c.Country
+			INNER JOIN [ext].[vw_IndBrokersG2_Endeca_Listings] b ON a.IdListing = b.IdListing
+			LEFT JOIN [ext].[vw_SearchRegionsCountrycodes] c ON CASE 
+					WHEN ISNULL(b.AddrCountry, '') <> ''
+						THEN LEFT(b.AddrCountry, CHARINDEX(':', b.AddrCountry) - 1)
+					ELSE ''
+					END = c.Country
 			WHERE a.Idwebsite = @IdWebsite
 				AND a.IdListing_Web = @IdListing
 
 			INSERT INTO #TempListingsAmenities
-			SELECT 
-				Idlisting_Web
+			SELECT Idlisting_Web
 				,Value
 			FROM [ext].[vw_IndBrokersG2_Endeca_ListingsAmenities_ByIdWebsite] WITH (NOLOCK)
 			WHERE (
@@ -485,77 +442,65 @@ BEGIN
 		BEGIN
 			SET @ToProceed = 1
 
-			SELECT 
-				@Bedrooms			=	b.BedRoom
-				,@Bathrooms			=	b.BathsFull
-				,@InteriorSizeMax	=	b.SqFeetInterior
-				,@LotAcreage		=	b.LotAcreage
-				,@ListingType		=	CASE
-											WHEN b.CodeListingType = 'S'
-												THEN 'Sales'
-											ELSE 'Rental'
-										END
-				,@RegionId			=	CASE 
-											WHEN CHARINDEX('^', b.AddrNeighborhood) > 0 
-												THEN SUBSTRING(
-															LEFT(b.AddrNeighborhood, CHARINDEX('^', b.AddrNeighborhood) - 1), 
-															CHARINDEX(':', LEFT(b.AddrNeighborhood, CHARINDEX('^', b.AddrNeighborhood) - 1)) + 1, 
-															LEN(LEFT(b.AddrNeighborhood, CHARINDEX('^', b.AddrNeighborhood) - 1))
-														)
-											WHEN CHARINDEX(':', b.AddrNeighborhood) > 0 
-												THEN SUBSTRING(b.AddrNeighborhood, CHARINDEX(':', b.AddrNeighborhood) + 1, LEN(b.AddrNeighborhood))
-											WHEN CHARINDEX(':', b.AddrCity) > 0
-												THEN SUBSTRING(b.AddrCity, CHARINDEX(':', b.AddrCity) + 1, LEN(b.AddrCity))
-											WHEN CHARINDEX(':', b.AddrCountyPrimary) > 0
-												THEN SUBSTRING(b.AddrCountyPrimary, CHARINDEX(':', b.AddrCountyPrimary) + 1, LEN(b.AddrCountyPrimary))
-											WHEN CHARINDEX(':', b.AddrState) > 0
-												THEN SUBSTRING(b.AddrState, CHARINDEX(':', b.AddrState) + 1, LEN(b.AddrState))
-											WHEN CHARINDEX(':', b.AddrCountry) > 0
-												THEN SUBSTRING(b.AddrCountry, CHARINDEX(':', b.AddrCountry) + 1, LEN(b.AddrCountry))
-										END
-				,@Address		=	b.Address
-				,@City			=	CASE 
-										WHEN CHARINDEX(':', b.AddrCity) > 0 
-											THEN LEFT(b.AddrCity, CHARINDEX(':', b.AddrCity) - 1)
-										ELSE b.AddrCity
-									END
-				,@State			=	b.AddrStateAbbr
-				,@Zip			=	b.AddrZip
-				,@Country		=	c.ISO3
-				,@PropertyType	=	b.CodePropertyType
-				,@PriceMaxRange	=	b.Price
-				,@Location		=	CASE 
-										WHEN ISNULL(b.AddrNeighborhood, '') <> ''
-											THEN LEFT(b.AddrNeighborhood, CHARINDEX(':', b.AddrNeighborhood) - 1) + ', '
-										ELSE ''
-									END + 
-									CASE 
-										WHEN ISNULL(b.AddrCity, '') <> ''
-											THEN LEFT(b.AddrCity, CHARINDEX(':', b.AddrCity) - 1) + ', '
-										ELSE ''
-									END + 
-									ISNULL(AddrStateAbbr, '') + ', ' + 
-									CASE 
-										WHEN ISNULL(b.AddrCountry, '') <> ''
-											THEN c.ISO3
-										ELSE ''
-									END
+			SELECT @Bedrooms = b.BedRoom
+				,@Bathrooms = b.BathsFull
+				,@InteriorSizeMax = b.SqFeetInterior
+				,@LotAcreage = b.LotAcreage
+				,@ListingType = CASE 
+					WHEN b.CodeListingType = 'S'
+						THEN 'Sales'
+					ELSE 'Rental'
+					END
+				,@RegionId = CASE 
+					WHEN CHARINDEX('^', b.AddrNeighborhood) > 0
+						THEN SUBSTRING(LEFT(b.AddrNeighborhood, CHARINDEX('^', b.AddrNeighborhood) - 1), CHARINDEX(':', LEFT(b.AddrNeighborhood, CHARINDEX('^', b.AddrNeighborhood) - 1)) + 1, LEN(LEFT(b.AddrNeighborhood, CHARINDEX('^', b.AddrNeighborhood) - 1)))
+					WHEN CHARINDEX(':', b.AddrNeighborhood) > 0
+						THEN SUBSTRING(b.AddrNeighborhood, CHARINDEX(':', b.AddrNeighborhood) + 1, LEN(b.AddrNeighborhood))
+					WHEN CHARINDEX(':', b.AddrCity) > 0
+						THEN SUBSTRING(b.AddrCity, CHARINDEX(':', b.AddrCity) + 1, LEN(b.AddrCity))
+					WHEN CHARINDEX(':', b.AddrCountyPrimary) > 0
+						THEN SUBSTRING(b.AddrCountyPrimary, CHARINDEX(':', b.AddrCountyPrimary) + 1, LEN(b.AddrCountyPrimary))
+					WHEN CHARINDEX(':', b.AddrState) > 0
+						THEN SUBSTRING(b.AddrState, CHARINDEX(':', b.AddrState) + 1, LEN(b.AddrState))
+					WHEN CHARINDEX(':', b.AddrCountry) > 0
+						THEN SUBSTRING(b.AddrCountry, CHARINDEX(':', b.AddrCountry) + 1, LEN(b.AddrCountry))
+					END
+				,@Address = b.Address
+				,@City = CASE 
+					WHEN CHARINDEX(':', b.AddrCity) > 0
+						THEN LEFT(b.AddrCity, CHARINDEX(':', b.AddrCity) - 1)
+					ELSE b.AddrCity
+					END
+				,@State = b.AddrStateAbbr
+				,@Zip = b.AddrZip
+				,@Country = c.ISO3
+				,@PropertyType = b.CodePropertyType
+				,@PriceMaxRange = b.Price
+				,@Location = CASE 
+					WHEN ISNULL(b.AddrNeighborhood, '') <> ''
+						THEN LEFT(b.AddrNeighborhood, CHARINDEX(':', b.AddrNeighborhood) - 1) + ', '
+					ELSE ''
+					END + CASE 
+					WHEN ISNULL(b.AddrCity, '') <> ''
+						THEN LEFT(b.AddrCity, CHARINDEX(':', b.AddrCity) - 1) + ', '
+					ELSE ''
+					END + ISNULL(AddrStateAbbr, '') + ', ' + CASE 
+					WHEN ISNULL(b.AddrCountry, '') <> ''
+						THEN c.ISO3
+					ELSE ''
+					END
 			FROM [ext].[vw_SIRAffG1_Endeca_ListingsByIdWebsite] a
-				INNER JOIN [ext].[vw_SIRAffG1_Endeca_Listings] b 
-					ON a.IdListing = b.IdListing
-				LEFT JOIN [ext].[vw_SearchRegionsCountrycodes] c 
-					ON 
-						CASE 
-							WHEN ISNULL(b.AddrCountry, '') <> ''
-								THEN LEFT(b.AddrCountry, CHARINDEX(':', b.AddrCountry) - 1)
-							ELSE ''
-						END = c.Country
+			INNER JOIN [ext].[vw_SIRAffG1_Endeca_Listings] b ON a.IdListing = b.IdListing
+			LEFT JOIN [ext].[vw_SearchRegionsCountrycodes] c ON CASE 
+					WHEN ISNULL(b.AddrCountry, '') <> ''
+						THEN LEFT(b.AddrCountry, CHARINDEX(':', b.AddrCountry) - 1)
+					ELSE ''
+					END = c.Country
 			WHERE a.Idwebsite = @IdWebsite
 				AND a.IdListing_Web = @IdListing
 
 			INSERT INTO #TempListingsAmenities
-			SELECT 
-				Idlisting_Web
+			SELECT Idlisting_Web
 				,Value
 			FROM [ext].[vw_SIRAffG1_Endeca_ListingsAmenities_ByIdWebsite] WITH (NOLOCK)
 			WHERE (
@@ -620,77 +565,65 @@ BEGIN
 		BEGIN
 			SET @ToProceed = 1
 
-			SELECT 
-				@Bedrooms			=	b.BedRoom
-				,@Bathrooms			=	b.BathsFull
-				,@InteriorSizeMax	=	b.SqFeetInterior
-				,@LotAcreage		=	b.LotAcreage
-				,@ListingType		=	CASE
-											WHEN b.CodeListingType = 'S'
-												THEN 'Sales'
-											ELSE 'Rental'
-										END
-				,@RegionId			=	CASE 
-											WHEN CHARINDEX('^', b.AddrNeighborhood) > 0 
-												THEN SUBSTRING(
-															LEFT(b.AddrNeighborhood, CHARINDEX('^', b.AddrNeighborhood) - 1), 
-															CHARINDEX(':', LEFT(b.AddrNeighborhood, CHARINDEX('^', b.AddrNeighborhood) - 1)) + 1, 
-															LEN(LEFT(b.AddrNeighborhood, CHARINDEX('^', b.AddrNeighborhood) - 1))
-														)
-											WHEN CHARINDEX(':', b.AddrNeighborhood) > 0 
-												THEN SUBSTRING(b.AddrNeighborhood, CHARINDEX(':', b.AddrNeighborhood) + 1, LEN(b.AddrNeighborhood))
-											WHEN CHARINDEX(':', b.AddrCity) > 0
-												THEN SUBSTRING(b.AddrCity, CHARINDEX(':', b.AddrCity) + 1, LEN(b.AddrCity))
-											WHEN CHARINDEX(':', b.AddrCountyPrimary) > 0
-												THEN SUBSTRING(b.AddrCountyPrimary, CHARINDEX(':', b.AddrCountyPrimary) + 1, LEN(b.AddrCountyPrimary))
-											WHEN CHARINDEX(':', b.AddrState) > 0
-												THEN SUBSTRING(b.AddrState, CHARINDEX(':', b.AddrState) + 1, LEN(b.AddrState))
-											WHEN CHARINDEX(':', b.AddrCountry) > 0
-												THEN SUBSTRING(b.AddrCountry, CHARINDEX(':', b.AddrCountry) + 1, LEN(b.AddrCountry))
-										END
-				,@Address		=	b.Address
-				,@City			=	CASE 
-										WHEN CHARINDEX(':', b.AddrCity) > 0 
-											THEN LEFT(b.AddrCity, CHARINDEX(':', b.AddrCity) - 1)
-										ELSE b.AddrCity
-									END
-				,@State			=	b.AddrStateAbbr
-				,@Zip			=	b.AddrZip
-				,@Country		=	c.ISO3
-				,@PropertyType	=	b.CodePropertyType
-				,@PriceMaxRange	=	b.Price
-				,@Location		=	CASE 
-										WHEN ISNULL(b.AddrNeighborhood, '') <> ''
-											THEN LEFT(b.AddrNeighborhood, CHARINDEX(':', b.AddrNeighborhood) - 1) + ', '
-										ELSE ''
-									END + 
-									CASE 
-										WHEN ISNULL(b.AddrCity, '') <> ''
-											THEN LEFT(b.AddrCity, CHARINDEX(':', b.AddrCity) - 1) + ', '
-										ELSE ''
-									END + 
-									ISNULL(AddrStateAbbr, '') + ', ' + 
-									CASE 
-										WHEN ISNULL(b.AddrCountry, '') <> ''
-											THEN c.ISO3
-										ELSE ''
-									END
+			SELECT @Bedrooms = b.BedRoom
+				,@Bathrooms = b.BathsFull
+				,@InteriorSizeMax = b.SqFeetInterior
+				,@LotAcreage = b.LotAcreage
+				,@ListingType = CASE 
+					WHEN b.CodeListingType = 'S'
+						THEN 'Sales'
+					ELSE 'Rental'
+					END
+				,@RegionId = CASE 
+					WHEN CHARINDEX('^', b.AddrNeighborhood) > 0
+						THEN SUBSTRING(LEFT(b.AddrNeighborhood, CHARINDEX('^', b.AddrNeighborhood) - 1), CHARINDEX(':', LEFT(b.AddrNeighborhood, CHARINDEX('^', b.AddrNeighborhood) - 1)) + 1, LEN(LEFT(b.AddrNeighborhood, CHARINDEX('^', b.AddrNeighborhood) - 1)))
+					WHEN CHARINDEX(':', b.AddrNeighborhood) > 0
+						THEN SUBSTRING(b.AddrNeighborhood, CHARINDEX(':', b.AddrNeighborhood) + 1, LEN(b.AddrNeighborhood))
+					WHEN CHARINDEX(':', b.AddrCity) > 0
+						THEN SUBSTRING(b.AddrCity, CHARINDEX(':', b.AddrCity) + 1, LEN(b.AddrCity))
+					WHEN CHARINDEX(':', b.AddrCountyPrimary) > 0
+						THEN SUBSTRING(b.AddrCountyPrimary, CHARINDEX(':', b.AddrCountyPrimary) + 1, LEN(b.AddrCountyPrimary))
+					WHEN CHARINDEX(':', b.AddrState) > 0
+						THEN SUBSTRING(b.AddrState, CHARINDEX(':', b.AddrState) + 1, LEN(b.AddrState))
+					WHEN CHARINDEX(':', b.AddrCountry) > 0
+						THEN SUBSTRING(b.AddrCountry, CHARINDEX(':', b.AddrCountry) + 1, LEN(b.AddrCountry))
+					END
+				,@Address = b.Address
+				,@City = CASE 
+					WHEN CHARINDEX(':', b.AddrCity) > 0
+						THEN LEFT(b.AddrCity, CHARINDEX(':', b.AddrCity) - 1)
+					ELSE b.AddrCity
+					END
+				,@State = b.AddrStateAbbr
+				,@Zip = b.AddrZip
+				,@Country = c.ISO3
+				,@PropertyType = b.CodePropertyType
+				,@PriceMaxRange = b.Price
+				,@Location = CASE 
+					WHEN ISNULL(b.AddrNeighborhood, '') <> ''
+						THEN LEFT(b.AddrNeighborhood, CHARINDEX(':', b.AddrNeighborhood) - 1) + ', '
+					ELSE ''
+					END + CASE 
+					WHEN ISNULL(b.AddrCity, '') <> ''
+						THEN LEFT(b.AddrCity, CHARINDEX(':', b.AddrCity) - 1) + ', '
+					ELSE ''
+					END + ISNULL(AddrStateAbbr, '') + ', ' + CASE 
+					WHEN ISNULL(b.AddrCountry, '') <> ''
+						THEN c.ISO3
+					ELSE ''
+					END
 			FROM [ext].[vw_IndBrokersG3_Endeca_ListingsByIdWebsite] a
-				INNER JOIN [ext].[vw_IndBrokersG3_Endeca_Listings] b 
-					ON a.IdListing = b.IdListing
-				LEFT JOIN [ext].[vw_SearchRegionsCountrycodes] c 
-					ON 
-						CASE 
-							WHEN ISNULL(b.AddrCountry, '') <> ''
-								THEN LEFT(b.AddrCountry, CHARINDEX(':', b.AddrCountry) - 1)
-							ELSE ''
-						END = c.Country
+			INNER JOIN [ext].[vw_IndBrokersG3_Endeca_Listings] b ON a.IdListing = b.IdListing
+			LEFT JOIN [ext].[vw_SearchRegionsCountrycodes] c ON CASE 
+					WHEN ISNULL(b.AddrCountry, '') <> ''
+						THEN LEFT(b.AddrCountry, CHARINDEX(':', b.AddrCountry) - 1)
+					ELSE ''
+					END = c.Country
 			WHERE a.IdWebsite = @IdWebsite
 				AND a.IdListing_Web = @IdListing
 
 			INSERT INTO #TempListingsAmenities
-			SELECT
-				Idlisting_Web
+			SELECT Idlisting_Web
 				,Value
 			FROM [ext].[vw_IndBrokersG3_Endeca_ListingsAmenities_ByIdWebsite] WITH (NOLOCK)
 			WHERE (
@@ -750,77 +683,65 @@ BEGIN
 		BEGIN
 			SET @ToProceed = 1
 
-			SELECT 
-				@Bedrooms			=	b.BedRoom
-				,@Bathrooms			=	b.BathsFull
-				,@InteriorSizeMax	=	b.SqFeetInterior
-				,@LotAcreage		=	b.LotAcreage
-				,@ListingType		=	CASE
-											WHEN b.CodeListingType = 'S'
-												THEN 'Sales'
-											ELSE 'Rental'
-										END
-				,@RegionId			=	CASE 
-											WHEN CHARINDEX('^', b.AddrNeighborhood) > 0 
-												THEN SUBSTRING(
-															LEFT(b.AddrNeighborhood, CHARINDEX('^', b.AddrNeighborhood) - 1), 
-															CHARINDEX(':', LEFT(b.AddrNeighborhood, CHARINDEX('^', b.AddrNeighborhood) - 1)) + 1, 
-															LEN(LEFT(b.AddrNeighborhood, CHARINDEX('^', b.AddrNeighborhood) - 1))
-														)
-											WHEN CHARINDEX(':', b.AddrNeighborhood) > 0 
-												THEN SUBSTRING(b.AddrNeighborhood, CHARINDEX(':', b.AddrNeighborhood) + 1, LEN(b.AddrNeighborhood))
-											WHEN CHARINDEX(':', b.AddrCity) > 0
-												THEN SUBSTRING(b.AddrCity, CHARINDEX(':', b.AddrCity) + 1, LEN(b.AddrCity))
-											WHEN CHARINDEX(':', b.AddrCountyPrimary) > 0
-												THEN SUBSTRING(b.AddrCountyPrimary, CHARINDEX(':', b.AddrCountyPrimary) + 1, LEN(b.AddrCountyPrimary))
-											WHEN CHARINDEX(':', b.AddrState) > 0
-												THEN SUBSTRING(b.AddrState, CHARINDEX(':', b.AddrState) + 1, LEN(b.AddrState))
-											WHEN CHARINDEX(':', b.AddrCountry) > 0
-												THEN SUBSTRING(b.AddrCountry, CHARINDEX(':', b.AddrCountry) + 1, LEN(b.AddrCountry))
-										END
-				,@Address		=	b.Address
-				,@City			=	CASE 
-										WHEN CHARINDEX(':', b.AddrCity) > 0 
-											THEN LEFT(b.AddrCity, CHARINDEX(':', b.AddrCity) - 1)
-										ELSE b.AddrCity
-									END
-				,@State			=	b.AddrStateAbbr
-				,@Zip			=	b.AddrZip
-				,@Country		=	c.ISO3
-				,@PropertyType	=	b.CodePropertyType
-				,@PriceMaxRange	=	b.Price
-				,@Location		=	CASE 
-										WHEN ISNULL(b.AddrNeighborhood, '') <> ''
-											THEN LEFT(b.AddrNeighborhood, CHARINDEX(':', b.AddrNeighborhood) - 1) + ', '
-										ELSE ''
-									END + 
-									CASE 
-										WHEN ISNULL(b.AddrCity, '') <> ''
-											THEN LEFT(b.AddrCity, CHARINDEX(':', b.AddrCity) - 1) + ', '
-										ELSE ''
-									END + 
-									ISNULL(AddrStateAbbr, '') + ', ' + 
-									CASE 
-										WHEN ISNULL(b.AddrCountry, '') <> ''
-											THEN c.ISO3
-										ELSE ''
-									END
+			SELECT @Bedrooms = b.BedRoom
+				,@Bathrooms = b.BathsFull
+				,@InteriorSizeMax = b.SqFeetInterior
+				,@LotAcreage = b.LotAcreage
+				,@ListingType = CASE 
+					WHEN b.CodeListingType = 'S'
+						THEN 'Sales'
+					ELSE 'Rental'
+					END
+				,@RegionId = CASE 
+					WHEN CHARINDEX('^', b.AddrNeighborhood) > 0
+						THEN SUBSTRING(LEFT(b.AddrNeighborhood, CHARINDEX('^', b.AddrNeighborhood) - 1), CHARINDEX(':', LEFT(b.AddrNeighborhood, CHARINDEX('^', b.AddrNeighborhood) - 1)) + 1, LEN(LEFT(b.AddrNeighborhood, CHARINDEX('^', b.AddrNeighborhood) - 1)))
+					WHEN CHARINDEX(':', b.AddrNeighborhood) > 0
+						THEN SUBSTRING(b.AddrNeighborhood, CHARINDEX(':', b.AddrNeighborhood) + 1, LEN(b.AddrNeighborhood))
+					WHEN CHARINDEX(':', b.AddrCity) > 0
+						THEN SUBSTRING(b.AddrCity, CHARINDEX(':', b.AddrCity) + 1, LEN(b.AddrCity))
+					WHEN CHARINDEX(':', b.AddrCountyPrimary) > 0
+						THEN SUBSTRING(b.AddrCountyPrimary, CHARINDEX(':', b.AddrCountyPrimary) + 1, LEN(b.AddrCountyPrimary))
+					WHEN CHARINDEX(':', b.AddrState) > 0
+						THEN SUBSTRING(b.AddrState, CHARINDEX(':', b.AddrState) + 1, LEN(b.AddrState))
+					WHEN CHARINDEX(':', b.AddrCountry) > 0
+						THEN SUBSTRING(b.AddrCountry, CHARINDEX(':', b.AddrCountry) + 1, LEN(b.AddrCountry))
+					END
+				,@Address = b.Address
+				,@City = CASE 
+					WHEN CHARINDEX(':', b.AddrCity) > 0
+						THEN LEFT(b.AddrCity, CHARINDEX(':', b.AddrCity) - 1)
+					ELSE b.AddrCity
+					END
+				,@State = b.AddrStateAbbr
+				,@Zip = b.AddrZip
+				,@Country = c.ISO3
+				,@PropertyType = b.CodePropertyType
+				,@PriceMaxRange = b.Price
+				,@Location = CASE 
+					WHEN ISNULL(b.AddrNeighborhood, '') <> ''
+						THEN LEFT(b.AddrNeighborhood, CHARINDEX(':', b.AddrNeighborhood) - 1) + ', '
+					ELSE ''
+					END + CASE 
+					WHEN ISNULL(b.AddrCity, '') <> ''
+						THEN LEFT(b.AddrCity, CHARINDEX(':', b.AddrCity) - 1) + ', '
+					ELSE ''
+					END + ISNULL(AddrStateAbbr, '') + ', ' + CASE 
+					WHEN ISNULL(b.AddrCountry, '') <> ''
+						THEN c.ISO3
+					ELSE ''
+					END
 			FROM [ext].[vw_IndBrokers_Endeca_ListingsByIdWebsite] a
-				INNER JOIN [ext].[vw_IndBrokers_Endeca_Listings] b 
-					ON a.IdListing = b.IdListing
-				LEFT JOIN [ext].[vw_SearchRegionsCountrycodes] c 
-					ON 
-						CASE 
-							WHEN ISNULL(b.AddrCountry, '') <> ''
-								THEN LEFT(b.AddrCountry, CHARINDEX(':', b.AddrCountry) - 1)
-							ELSE ''
-						END = c.Country
+			INNER JOIN [ext].[vw_IndBrokers_Endeca_Listings] b ON a.IdListing = b.IdListing
+			LEFT JOIN [ext].[vw_SearchRegionsCountrycodes] c ON CASE 
+					WHEN ISNULL(b.AddrCountry, '') <> ''
+						THEN LEFT(b.AddrCountry, CHARINDEX(':', b.AddrCountry) - 1)
+					ELSE ''
+					END = c.Country
 			WHERE a.IdWebsite = @IdWebsite
 				AND a.IdListing_Web = @IdListing
 
 			INSERT INTO #TempListingsAmenities
-			SELECT
-				Idlisting_Web
+			SELECT Idlisting_Web
 				,Value
 			FROM [ext].[vw_IndBrokers_Endeca_ListingsAmenities_ByIdWebsite] WITH (NOLOCK)
 			WHERE (
@@ -908,8 +829,7 @@ BEGIN
 				,NAME
 				,IdRegion
 				)
-			SELECT 
-				@IdContact
+			SELECT @IdContact
 				,REPLACE(@Location, ',,', ',')
 				,@RegionId
 
@@ -1095,7 +1015,7 @@ BEGIN
 			,@PetsAllowed
 			,@PriceMaxRange
 
-		INSERT INTO ContactPropertyType(
+		INSERT INTO ContactPropertyType (
 			IdContact
 			,IdPropertyType
 			)
@@ -1109,8 +1029,7 @@ BEGIN
 				,NAME
 				,IdRegion
 				)
-			SELECT
-				@idcontact
+			SELECT @idcontact
 				,@Location
 				,@RegionId
 		END
@@ -1194,6 +1113,64 @@ BEGIN
 			,MaxPrice = @PriceMaxRange
 			,Budget = @PriceMaxRange
 		WHERE Idcontact = @IdContact
+	END
+
+	IF NOT EXISTS (
+			SELECT TOP 1 1
+			FROM ContactPreference WITH (NOLOCK)
+			WHERE IdContact = @IdContact
+			)
+		AND @ToProceed = 0
+		AND @ListingType = 'sales'
+	BEGIN
+		INSERT INTO ContactPreference (
+			Idcontact
+			,Bedrooms
+			,Bathrooms
+			,MaxPriceResidential
+			,MaxSqFtResidential
+			,ResidentialBudget
+			)
+		SELECT @IdContact
+			,CASE 
+				WHEN @Bedrooms > 6
+					THEN 6
+				ELSE @Bedrooms
+				END
+			,CASE 
+				WHEN @Bathrooms > 6
+					THEN 6
+				ELSE @Bathrooms
+				END
+			,@PriceMaxRange
+			,@InteriorSizeMax
+			,@PriceMaxRange
+	END
+
+	IF NOT EXISTS (
+			SELECT TOP 1 1
+			FROM RenterPreference WITH (NOLOCK)
+			WHERE IdContact = @IdContact
+			)
+		AND @ToProceed = 0
+		AND @ListingType = 'Rental'
+	BEGIN
+		INSERT INTO RenterPreference (
+			Idcontact
+			,Idlisting
+			,Bedrooms
+			,Bathrooms
+			,MinPrice
+			,MaxPrice
+			,Budget
+			)
+		SELECT @IdContact
+			,@IdListing
+			,@Bedrooms
+			,@Bathrooms
+			,0
+			,@PriceMaxRange
+			,@PriceMaxRange
 	END
 END
 GRANT EXEC
