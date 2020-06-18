@@ -1,5 +1,5 @@
 UPDATE Configuration_Feature
-SET [Configuration] = dbo.fn_UpdateConfiguration([Configuration], 'enableUnSavedWorks', 'true')
+SET [Configuration] = dbo.fn_UpdateConfiguration([Configuration], 'enableUnSavedWork', 'true')
 WHERE IdAccountGroup = 170
 	AND IdAccount = 0
 GO
