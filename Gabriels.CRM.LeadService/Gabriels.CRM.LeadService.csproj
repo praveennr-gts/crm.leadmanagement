@@ -220,6 +220,7 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />
+    <None Include="Properties\PublishProfiles\FolderProfile.pubxml" />
     <None Include="Properties\PublishProfiles\Local File System.pubxml" />
   </ItemGroup>
   <PropertyGroup>
