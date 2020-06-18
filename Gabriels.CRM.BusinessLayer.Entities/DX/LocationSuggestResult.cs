@@ -4,8 +4,8 @@ namespace Gabriels.CRM.BusinessLayer.Entities.DX
 {
 	public class LocationSuggestResult
 	{
-		public String SuggestFull { get; set; }
-		public Decimal DimValId { get; set; }
-		public Decimal IdRegion { get; set; }		
+		public string SuggestFull { get; set; }
+		public string IdRegionsFull { get; set; }
+		public decimal IdRegion { get; set; }		
 	}
 }

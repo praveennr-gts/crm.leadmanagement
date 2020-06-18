@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Base;
@@ -92,7 +93,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 
 				return regionsByNameWithCountResponse.Diagnostics.Success == false
 						? new List<LocationSuggestResult>()
-						: GetLocationsSuggestResultFromRenoRegion(regionsByNameWithCountResponse.Result);
+						: await GetLocationsSuggestResultFromRenoRegionAsync(regionsByNameWithCountResponse.Result.Select(r => r.Region));
 			}
 			catch (Exception ex)
 			{
@@ -160,7 +161,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 
 				return regionsByLevelWithCountResponse.Diagnostics.Success == false
 						? new List<LocationSuggestResult>()
-						: GetLocationsSuggestResultFromRenoRegion(regionsByLevelWithCountResponse.Result);
+						: await GetLocationsSuggestResultFromRenoRegionAsync(regionsByLevelWithCountResponse.Result.Select(r => r.Region));
 			}
 			catch (Exception ex)
 			{
@@ -191,7 +192,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 
 			return regionsByNameResponse.Diagnostics.Success == false
 					? new List<LocationSuggestResult>()
-					: GetLocationsSuggestResultFromRenoRegion(regionsByNameResponse.Result);
+					: await GetLocationsSuggestResultFromRenoRegionAsync(regionsByNameResponse.Result);
 		}
 
 		public async Task<IEnumerable<RenoRegion>> GetRegionsByRegionIdsAsync(IEnumerable<decimal> regionIds)
@@ -218,16 +219,16 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			return response.Diagnostics.Success ? response.Result.ToList() : new List<RenoRegion>();
 		}
 
-		public async Task<IEnumerable<RenoRegion>> GetRegionsBySeoPathsAsync(IEnumerable<string> regionSeoPaths)
+		public async Task<IEnumerable<LocationSuggestResult>> GetRegionsBySeoPathsAsync(IEnumerable<string> regionSeoPaths)
 		{
-			if (regionSeoPaths == null || !regionSeoPaths.Any()) return new List<RenoRegion>();
+			if (regionSeoPaths == null || !regionSeoPaths.Any()) return new List<LocationSuggestResult>();
 
 			var currentUser = _applicationUserProvider.GetApplicationUser();
 			var idWebsite = currentUser.Website.ClientIdWebsite;
 			var connectionInfo = await _endecaConfigurationProvider.GetConnectionInfoAsync(idWebsite, PipelineType.ActiveListings);
 
 			if (connectionInfo == null)
-				return new List<RenoRegion>();
+				return new List<LocationSuggestResult>();
 
 			var request = new RegionsBySeoPathsRequest
 			{
@@ -239,7 +240,9 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 
 			var response = await dxServiceClient.GetRegionsBySeoPathsAsync(request);
 
-			return response.Diagnostics.Success ? response.Result.ToList() : new List<RenoRegion>();
+			return response.Diagnostics.Success
+				? await GetLocationsSuggestResultFromRenoRegionAsync(response.Result)
+				: new List<LocationSuggestResult>();
 		}
 
 		public async Task<IEnumerable<LocationSuggestResult>> GetRegionsByZipAsync(string zip)
@@ -259,40 +262,48 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 
 			return zipsByNameResponse.Diagnostics.Success == false
 					? new List<LocationSuggestResult>()
-					: GetLocationsSuggestResultFromRenoRegion(zipsByNameResponse.Result);
+					: await GetLocationsSuggestResultFromRenoRegionAsync(zipsByNameResponse.Result);
 		}
 
-		private static IEnumerable<LocationSuggestResult> GetLocationsSuggestResultFromRenoRegion(IEnumerable<RenoRegionWithCount> regionsWithCount)
-		{
-			return GetLocationsSuggestResultFromRenoRegion(regionsWithCount.Select(r => r.Region)).ToList();
-		}
-
-		private static IEnumerable<LocationSuggestResult> GetLocationsSuggestResultFromRenoRegion(IEnumerable<RenoRegion> regions)
+		public async Task<IEnumerable<LocationSuggestResult>> GetLocationsSuggestResultFromRenoRegionAsync(IEnumerable<RenoRegion> regions)
 		{
 			return (from region in regions
-					let locationName = GetLocationNameFromRegion(region)
+					let location = GetLocationFromRegion(region)
 					select new LocationSuggestResult
 					{
-						SuggestFull = locationName,
-						DimValId = region.EndecaId,
+						SuggestFull = location.Item2,
+						IdRegionsFull = location.Item1,
 						IdRegion = region.Id
 					}).ToList();
 		}
 
-		private static string GetLocationNameFromRegion(RenoRegion region)
+		private static Tuple<string, string> GetLocationFromRegion(RenoRegion region)
 		{
+			var locationIdRegionsFull = region.SRLevel.Equals(Convert.ToDouble(EndecaRegionLevels.Zip))
+				? region.Name
+				: region.Id.ToString(CultureInfo.InvariantCulture);
 			var locationName = region.Name;
 
-			if (region.SRLevel.Equals(Convert.ToDouble(EndecaRegionLevels.Neighborhood)) || region.SRLevel.Equals(Convert.ToDouble(EndecaRegionLevels.Zip)))
+			if (region.SRLevel.Equals(Convert.ToDouble(EndecaRegionLevels.Neighborhood)) ||
+				region.SRLevel.Equals(Convert.ToDouble(EndecaRegionLevels.Zip)))
+			{
+				locationIdRegionsFull = region.CityRegionId + "/" + locationIdRegionsFull;
 				locationName = locationName + ", " + region.City;
+			}
 
 			if (region.SRLevel > Convert.ToDouble(EndecaRegionLevels.State))
+			{
+				locationIdRegionsFull = region.StateRegionId + "/" + locationIdRegionsFull;
 				locationName = locationName + ", " + region.StateAbbreviation;
+			}
 
 			if (region.SRLevel > Convert.ToDouble(EndecaRegionLevels.Country))
+			{
+				locationIdRegionsFull = region.CountryRegionId + "/" + locationIdRegionsFull;
 				locationName = locationName + ", " + region.CountryAbbreviation;
+			}
 
-			return locationName;
+			return new Tuple<string, string>(locationIdRegionsFull, locationName);
 		}
 
 		private static OverrideContext GetOverrideContext(int idAccountGroup, int idWebsite, ushort port)

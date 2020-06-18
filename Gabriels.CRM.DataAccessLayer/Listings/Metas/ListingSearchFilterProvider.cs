@@ -201,7 +201,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Metas
 				return null;
 			}
 
-			return new QueryContainerDescriptor<ListingESInfo>().Terms(term => term.Field(field => field.Addresses.Select(region => region.County.Suffix(_fieldSuffixProvider.Language))).Terms(counties));
+			return new QueryContainerDescriptor<ListingESInfo>().Terms(term => term.Field(field => field.Addresses.Select(a => a.Regions.County)).Terms(counties));
 		}
 
 		public QueryContainer GetNeighborhoodsFilter(string[] neighborhoods)
@@ -224,67 +224,34 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Metas
 			var queryLocations = new QueryContainer();
 			foreach (var location in locations.Where(loc => !string.IsNullOrEmpty(loc)))
 			{
-				var locationTerms = location.Split(new[] { "," }, StringSplitOptions.RemoveEmptyEntries).Select(loc => loc.Trim()).ToArray();
-				var locationTermLength = locationTerms.Length;
-				var locationDictionary = new Dictionary<string, string>
+				var queryLocation = new QueryContainer();
+				var locationTerms = location.Split(new[] { "/" }, StringSplitOptions.RemoveEmptyEntries);
+				switch (locationTerms.Length)
 				{
-					{"country", locationTerms[locationTermLength - 1]}
-				};
-				if (locationTermLength > 1)
-				{
-					locationDictionary.Add("state", locationTerms[locationTermLength - 2]);
-					if (locationTermLength > 2)
-					{
-						locationDictionary.Add("cityOrCounty", locationTerms[locationTermLength - 3]);
-						if (locationTermLength > 3)
-						{
-							locationDictionary.Add("neighborhoodOrZip", locationTerms[locationTermLength - 4]);
-						}
-					}
-				}
-
-				var queryLocation = locationDictionary["country"].Length > 3
-					? new QueryContainerDescriptor<ListingESInfo>().Term(
-						field => field.Addresses.First().Country.Suffix(_fieldSuffixProvider.Language),
-						locationDictionary["country"])
-					: new QueryContainerDescriptor<ListingESInfo>().Term(field => field.Addresses.First().CountryISO3,
-						locationDictionary["country"]);
-
-				if (locationDictionary.ContainsKey("state"))
-				{
-					queryLocation = queryLocation && (locationDictionary["state"].Length > 2
-										? new QueryContainerDescriptor<ListingESInfo>().Term(
-											field => field.Addresses.First().State
-												.Suffix(_fieldSuffixProvider.Language), locationDictionary["state"])
-										: new QueryContainerDescriptor<ListingESInfo>().Term(
-											field => field.Addresses.First().StateAbbreviation,
-											locationDictionary["state"]));
-
-					if (locationDictionary.ContainsKey("cityOrCounty"))
-					{
-						queryLocation = queryLocation &&
-										(new QueryContainerDescriptor<ListingESInfo>().Term(
-											field => field.Addresses.First().City.Suffix(_fieldSuffixProvider.Language),
-											locationDictionary["cityOrCounty"])
-										|| new QueryContainerDescriptor<ListingESInfo>().Term(
-											field => field.Addresses.First().County
-												.Suffix(_fieldSuffixProvider.Language),
-											locationDictionary["cityOrCounty"]));
-
-						if (locationDictionary.ContainsKey("neighborhoodOrZip"))
-						{
-							queryLocation = queryLocation &&
-											(USZipRegex.IsMatch(locationDictionary["neighborhoodOrZip"]) ||
-											CanRegex.IsMatch(locationDictionary["neighborhoodOrZip"])
-												? new QueryContainerDescriptor<ListingESInfo>().Term(
-													field => field.Addresses.First().Zip,
-													locationDictionary["neighborhoodOrZip"])
-												: new QueryContainerDescriptor<ListingESInfo>().Term(
-													field => field.Addresses.First().Neighborhood
-														.Suffix(_fieldSuffixProvider.Language),
-													locationDictionary["neighborhoodOrZip"]));
-						}
-					}
+					case 1:
+						queryLocation =
+							new QueryContainerDescriptor<ListingESInfo>().Term(
+								field => field.Addresses.First().Regions.Country, location);
+						break;
+					case 2:
+						queryLocation =
+							new QueryContainerDescriptor<ListingESInfo>().Term(
+								field => field.Addresses.First().Regions.State, location);
+						break;
+					case 3:
+						queryLocation =
+							new QueryContainerDescriptor<ListingESInfo>().Term(
+								field => field.Addresses.First().Regions.City, location) ||
+							new QueryContainerDescriptor<ListingESInfo>().Term(
+								field => field.Addresses.First().Regions.County, location);
+						break;
+					case 4:
+						queryLocation = USZipRegex.IsMatch(locationTerms[3]) || CanRegex.IsMatch(locationTerms[3])
+							? new QueryContainerDescriptor<ListingESInfo>().Term(
+								field => field.Addresses.First().Zip, locationTerms[3])
+							: new QueryContainerDescriptor<ListingESInfo>().Term(
+								field => field.Addresses.First().Regions.Neighborhood, location);
+						break;
 				}
 
 				queryLocations = queryLocations || queryLocation;

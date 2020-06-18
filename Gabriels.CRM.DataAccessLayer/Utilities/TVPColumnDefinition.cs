@@ -67,7 +67,7 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 		{
 			nameof(ContactLocationInfo.IdContactLocation),
 			nameof(ContactLocationInfo.Name),
-			nameof(ContactLocationInfo.Region),
+			nameof(ContactLocationInfo.IdRegion),
 			nameof(ContactLocationInfo.Action)
 		};
 
