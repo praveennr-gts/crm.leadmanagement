@@ -1228,11 +1228,11 @@ BEGIN
 			INSERT INTO ContactLocation (
 				IdContact
 				,NAME
-				,Region
+				,IdRegion
 				)
 			SELECT @Idcontact
 				,NAME
-				,Region
+				,IdRegion
 			FROM @ContactLocations
 			WHERE Action = 'add'
 
@@ -1933,8 +1933,6 @@ BEGIN
 		END CATCH
 	END
 END
-GO
-
 GRANT EXEC
 	ON [dbo].usp_CRM_UpdateContact
 	TO [crm]
