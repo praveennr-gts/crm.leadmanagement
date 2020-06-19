@@ -14,7 +14,6 @@ CREATE PROCEDURE [dbo].[usp_CRM_ContactListingAddressUpdate] @IdContact INT
 AS
 BEGIN
 	DECLARE @Idlead INT
-		,@PortNo INT
 
 	SELECT @Idlead = Idlead
 	FROM LEAD WITH (NOLOCK)
@@ -24,15 +23,6 @@ BEGIN
 		RegionId DECIMAL(21, 0)
 		,Location VARCHAR(500)
 		)
-	DECLARE @DimRegion TABLE (
-		DimRegion VARCHAR(50)
-		,Location VARCHAR(500)
-		)
-
-	SELECT @PortNo = [Port]
-	FROM [ext].[vw_RENO_Pipelines]
-	WHERE IdWebsite = @IdWebsite
-		AND IdPipelineType = 1
 
 	IF @IdAccountGroup = 10
 	BEGIN
@@ -392,28 +382,18 @@ BEGIN
 			AND d.IdLead = @Idlead
 	END
 
-	INSERT INTO @DimRegion (
-		DimRegion
-		,Location
-		)
-	SELECT CAST(Re.DimValId AS VARCHAR) + ':' + CAST(R.RegionId AS VARCHAR)
-		,R.Location
-	FROM [ext].[vw_DX_G_Region] re
-	INNER JOIN @RegionId R ON Re.RegionId = R.RegionId
-	WHERE re.PortNo = ISNULL(@PortNo, 0)
-
 	INSERT INTO ContactLocation (
 		Idcontact
 		,NAME
-		,Region
+		,IdRegion
 		)
 	SELECT @IdContact
 		,REPLACE(Location, ',,', ',')
-		,DimRegion
-	FROM @DimRegion d
-	LEFT JOIN ContactLocation l ON d.DimRegion = l.Region
+		,RegionId
+	FROM @RegionId d
+	LEFT JOIN ContactLocation l ON d.RegionId = l.IdRegion
 		AND l.IdContact = @IdContact
-	WHERE l.Region IS NULL
+	WHERE l.IdRegion IS NULL
 END
 GO
 
