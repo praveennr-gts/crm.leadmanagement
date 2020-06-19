@@ -521,8 +521,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Metas
 				return null;
 			}
 
-			return new QueryContainerDescriptor<ListingESInfo>().MatchPhrasePrefix(term => term.Field(field => field.Account)
-				.Query(accountStartsWith + "/"));
+			return new QueryContainerDescriptor<ListingESInfo>().Term(field => field.Account, accountStartsWith);
 		}
 	}
 }
