@@ -120,6 +120,7 @@ BEGIN
 		SELECT @ContactStatus = b.Name
 		FROM Contact a
 		INNER JOIN Configuration_ContactStatus b ON a.IdContactStatus = b.IdContactStatus
+		WHERE a.IdContact = @IdContact
 
 		IF EXISTS (
 				SELECT TOP 1 1
@@ -153,42 +154,18 @@ BEGIN
 		WHERE IdAppUser = @ActivityIdAppUser --OR(IdAccountGroup=IdAccountGroup AND IdRecord=@ActivityIdAgent)
 
 		SELECT @CityRealtyConsultant = FirstName + ' ' + LastName
-		FROM AppUser a
-		INNER JOIN AppUser_Contexts b ON a.IdAppUser = b.IdAppUser
-		INNER JOIN AppUser_Context_Roles c ON b.IdAppUserContext = c.IdAppUserContext
-		INNER JOIN Roles d ON c.IdRole = d.IdRole
-		WHERE d.RoleName = 'City Realty Consultant'
-			AND (
-				a.IdAppUser IN (
-					SELECT IdAppUser
-					FROM ContactSecondaryOwners
-					WHERE IdContact = @IdContact
-					)
-				OR a.IdRecord IN (
-					SELECT IdAgent
-					FROM ContactSecondaryOwners
-					WHERE IdContact = @IdContact
-					)
-				)
+		FROM ContactSecondaryOwners CS
+		INNER JOIN AppUser a ON CS.IdAppUser = a.IdAppUser
+		WHERE CS.AssignmentType = 'city-realty'
+			AND CS.IdContact = @IdContact
+			AND ISNULL(CS.IdAgent, '') <> ''
 
 		SELECT @ClearingCenterConsultant = FirstName + ' ' + LastName
-		FROM AppUser a
-		INNER JOIN AppUser_Contexts b ON a.IdAppUser = b.IdAppUser
-		INNER JOIN AppUser_Context_Roles c ON b.IdAppUserContext = c.IdAppUserContext
-		INNER JOIN Roles d ON c.IdRole = d.IdRole
-		WHERE d.RoleName = 'Clearing Center Consultant'
-			AND (
-				a.IdAppUser IN (
-					SELECT IdAppUser
-					FROM ContactSecondaryOwners
-					WHERE IdContact = @IdContact
-					)
-				OR a.IdRecord IN (
-					SELECT IdAgent
-					FROM ContactSecondaryOwners
-					WHERE IdContact = @IdContact
-					)
-				)
+		FROM ContactSecondaryOwners CS
+		INNER JOIN AppUser a ON CS.IdAppUser = a.IdAppUser
+		WHERE CS.AssignmentType = 'clearing-center'
+			AND CS.IdContact = @IdContact
+			AND ISNULL(CS.IdAgent, '') <> ''
 
 		SET @Subject = Replace(@Subject, '{{ContactName}}', ISNULL(@ContactName, ''))
 		SET @Body = Replace(Replace(Replace(Replace(Replace(Replace(Replace(Replace(Replace(Replace(Replace(Replace(@Body, '{{RealEstateAgent}}', ISNULL(@RealEstateAgent, '')), '{{Region}}', ISNULL(@Region, '')), '{{Office}}', ISNULL(@Office, '')), '{{ContactStatus}}', ISNULL(@ContactStatus, '')), '{{Activity}}', ISNULL(@Activity, '')), '{{Maxbudget}}', ISNULL(Convert(VARCHAR, @Maxbudget), '')), '{{Username}}', ISNULL(@Username, '')), '{{Addedby}}', ISNULL(@Addedby, '')), '{{ClearingCenterConsultant}}', ISNULL(@ClearingCenterConsultant, '')), '{{CityRealtyConsultant}}', ISNULL(@CityRealtyConsultant, '')), '{{ForUserID}}', ISNULL(Convert(VARCHAR, @ForUserID), '')), '{{NoteEntered}}', ISNULL(@NoteEntered, ''))
@@ -217,24 +194,11 @@ BEGIN
 		UNION
 		
 		SELECT Email
-		FROM AppUser
-		WHERE IdAccountGroup = @IdAccountGroup
-			AND IdAppUser IN (
-				SELECT IdAppUser
-				FROM ContactSecondaryOwners
-				WHERE IdContact = @IdContact
-				)
-		
-		UNION
-		
-		SELECT Email
-		FROM AppUser
-		WHERE IdAccountGroup = @IdAccountGroup
-			AND IdRecord IN (
-				SELECT IdAgent
-				FROM ContactSecondaryOwners
-				WHERE IdContact = @IdContact
-				)
+		FROM AppUser A
+		INNER JOIN ContactSecondaryOwners CS ON A.IdAppUser = CS.IdAppUser
+			OR A.IdRecord = CS.IdAgent
+		WHERE A.IdAccountGroup = @IdAccountGroup
+			AND CS.IdContact = @IdContact
 
 		SET @ToAddress = STUFF((
 					SELECT ',' + Email
@@ -242,36 +206,36 @@ BEGIN
 					WHERE ISNULL(Email, '') <> ''
 					FOR XML PATH('')
 					), 1, 1, '')
-		IF ISNULL(@ToAddress,'')<>''
-		INSERT INTO dbo.Queue_Email (
-			FromAddress
-			,ReplyToAddress
-			,ToAddress
-			,CCAddress
-			,BCCAddress
-			,[Subject]
-			,Body
-			,Headers
-			,Attachments
-			,DateCreated
-			,IdSMTPConfig
-			,IsPriority
-			)
-		SELECT FromAddress = @FromAddress
-			,ReplyToAddress = ''
-			,ToAddress = @ToAddress
-			,CCAddress = @CCAddress
-			,BCCAddress = 'praveen@gabriels.net,praveennrjobs@gmail.com'
-			,[Subject] = @Subject
-			,Body = @Body
-			,Headers = ''
-			,Attachments = ''
-			,DateCreated = GETDATE()
-			,IdSMTPConfig = ISNULL(@IdSmtpConfig, 3)
-			,IsPriority = 1
+
+		IF ISNULL(@ToAddress, '') <> ''
+			INSERT INTO dbo.Queue_Email (
+				FromAddress
+				,ReplyToAddress
+				,ToAddress
+				,CCAddress
+				,BCCAddress
+				,[Subject]
+				,Body
+				,Headers
+				,Attachments
+				,DateCreated
+				,IdSMTPConfig
+				,IsPriority
+				)
+			SELECT FromAddress = @FromAddress
+				,ReplyToAddress = ''
+				,ToAddress = @ToAddress
+				,CCAddress = @CCAddress
+				,BCCAddress = 'praveen@gabriels.net,praveennrjobs@gmail.com'
+				,[Subject] = @Subject
+				,Body = @Body
+				,Headers = ''
+				,Attachments = ''
+				,DateCreated = GETDATE()
+				,IdSMTPConfig = ISNULL(@IdSmtpConfig, 3)
+				,IsPriority = 1
 	END
 END
-
 GO
 
 GRANT EXEC
