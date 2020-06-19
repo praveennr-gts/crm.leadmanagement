@@ -864,7 +864,7 @@ namespace LeadManagement.ajax
 						}
 
 						var filters = ActionParameters.GetParameters();
-						filters.Add("backfillwlevel30", "561");
+						filters.Add("sirnetworklistings", true);
 
 						var listings = await ListingsBL.GetFilteredListingsAsync(filters);
 
