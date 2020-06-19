@@ -57,7 +57,7 @@ BEGIN
 	SELECT @Name = NAME
 		,@Email = ISNULL(Email, '')
 		,@Phone = ISNULL(Phone, '')
-		,@IdAgent = ISNULL(IdAgent, '')
+		,@IdAgent = ISNULL(CASE WHEN(IdAgent like '%-a-%') THEN LTRIM(RTRIM(REPLACE(SUBSTRING(IdAgent, CHARINDEX('-a-', IdAgent), LEN(IdAgent)), '-a-', ''))) ELSE IdAgent END,'')
 	FROM dbo.Cache_MyPortfolio
 	WHERE IdUser = @IdUser
 
