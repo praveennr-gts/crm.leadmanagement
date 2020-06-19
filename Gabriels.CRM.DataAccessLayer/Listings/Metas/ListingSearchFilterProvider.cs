@@ -496,14 +496,32 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Metas
 					.BoostMode(FunctionBoostMode.Multiply));
 		}
 
-		public QueryContainer GetBackfillWLevel30(string[] values, bool isEqual = true)
+		public QueryContainer GetBackfillWLevel30Filter(string[] values, bool isEqual = true)
 		{
+			if (values == null || values.Length == 0)
+			{
+				return null;
+			}
+
 			if (!isEqual)
-				return new QueryContainerDescriptor<ListingESInfo>().Bool(b =>
-					b.MustNot(query => query.Terms(term => term.Field(field => field.Backfill.WLevel30).Terms(values))));
+				return new QueryContainerDescriptor<ListingESInfo>().Exists(q =>
+					       q.Field(field => field.Backfill.WLevel30)) &&
+				       new QueryContainerDescriptor<ListingESInfo>().Bool(b =>
+					       b.MustNot(query =>
+						       query.Terms(term => term.Field(field => field.Backfill.WLevel30).Terms(values))));
 
 			return new QueryContainerDescriptor<ListingESInfo>().Terms(term =>
 				term.Field(field => field.Backfill.WLevel30).Terms(values));
+		}
+
+		public QueryContainer GetAccountStartsWithFilter(string accountStartsWith)
+		{
+			if (string.IsNullOrEmpty(accountStartsWith))
+			{
+				return null;
+			}
+
+			return new QueryContainerDescriptor<ListingESInfo>().Term(field => field.Account, accountStartsWith);
 		}
 	}
 }

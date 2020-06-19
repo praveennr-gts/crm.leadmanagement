@@ -70,6 +70,8 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Search
 
 		QueryContainer GetRandomRecordFilter(string accountsHierarchy);
 
-		QueryContainer GetBackfillWLevel30(string[] values, bool isEqual = true);
+		QueryContainer GetBackfillWLevel30Filter(string[] values, bool isEqual = true);
+
+		QueryContainer GetAccountStartsWithFilter(string accountStartsWith);
 	}
 }
