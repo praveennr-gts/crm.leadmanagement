@@ -238,7 +238,17 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 				return new Tuple<IEnumerable<ListingESInfo>, int>(Enumerable.Empty<ListingESInfo>(), 0);
 			}
 
-			var queryContainer = SetAccountHierarchyIdClientFilter(accountHierarchyList, idClient, listingsQueryType);
+			QueryContainer queryContainer;
+			if (filters.ContainsKey("sirnetworklistings") && filters["sirnetworklistings"] is bool &&
+			    (bool) filters["sirnetworklistings"])
+			{
+				queryContainer = _listingSearchFilterProvider.GetIdClientFilter(10) && _listingSearchFilterProvider.GetBackfillWLevel30(new[] { idClient.ToString() }, false);
+
+			}
+			else
+			{
+				queryContainer = SetAccountHierarchyIdClientFilter(accountHierarchyList, idClient, listingsQueryType);
+			}
 
 			bool onlyCompanyListings;
 			if (filters.ContainsKey("onlycompanylistings") &&
@@ -569,17 +579,6 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 					queryContainer = queryContainer &&
 									_listingSearchFilterProvider.GetMarketStatusesFilter(marketStatuses.Split(';')
 										.Select(l => l.Trim()).ToArray());
-				}
-			}
-
-			if (filters.ContainsKey("backfillwlevel30"))
-			{
-				var backfillWLevel30 = filters["backfillwlevel30"]?.ToString();
-				if (!string.IsNullOrEmpty(backfillWLevel30))
-				{
-					queryContainer = queryContainer &&
-					                 _listingSearchFilterProvider.GetBackfillWLevel30(backfillWLevel30.Split(';')
-						                 .Select(l => l.Trim()).ToArray(), false);
 				}
 			}
 
