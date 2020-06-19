@@ -998,20 +998,69 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			if (locations != null)
 			{
-				filt.Add("location", string.Join(";", locations.Select(l => l.Name)));
+				var locationsList = locations.ToList();
+				if (locationsList.Any())
+				{
+					var locationRegions = new List<string>();
+					foreach (var location in locationsList.Where(l => l.IdRegion > 0))
+					{
+						var regions = (await _dxServiceProxyBL.GetRegionsByRegionIdsAsync(new[] {location.IdRegion}))
+							.ToArray();
+						if (regions.Any())
+						{
+							var locRegion =
+								(await _dxServiceProxyBL.GetLocationsSuggestResultFromRenoRegionAsync(regions))
+								.ToArray();
+							if (regions.Any())
+							{
+								locationRegions.Add(locRegion.First().IdRegionsFull);
+							}
+						}
+					}
+
+					if (locationRegions.Any())
+					{
+						filt.Add("location", string.Join(";", locationRegions));
+					}
+				}
 			}
 
 			if (propertyTypes != null)
 			{
-				filt.Add("propertytype", string.Join(";", propertyTypes.Select(p => p.Name)));
+				var propertyTypesList = propertyTypes.ToList();
+				if (propertyTypesList.Any())
+				{
+					var propTypes = propertyTypesList.Where(pt => !string.IsNullOrEmpty(pt.Name)).Select(p => p.Name)
+						.ToList();
+					if (propTypes.Any())
+					{
+						filt.Add("propertytype", string.Join(";", propTypes));
+					}
+				}
 			}
 
+			var listingTypes = new string[] { };
 			if (channels != null)
 			{
-				filt.Add("type", string.Join(";", channels.Select(c => c.Name)));
+				listingTypes = channels
+					.Where(ch =>
+						!string.IsNullOrEmpty(ch.Name) &&
+						!ch.Name.Equals("all", StringComparison.InvariantCultureIgnoreCase)).Select(c => c.Name)
+					.ToArray();
 			}
 
-			var fields = new string[] { "addresses.street", "addresses.city", "addresses.stateAbbreviation", "addresses.zip", "price", "features.bedrooms", "features.baths", "account", "meta.idWeb", "meta.type", "agents.id" };
+			if (!listingTypes.Any())
+			{
+				listingTypes = new[]
+				{
+					MetaTypeValue.Sales, user.Website.IdWebsite == 526
+						? MetaTypeValue.VacationRentals
+						: MetaTypeValue.Rentals
+				};
+			}
+			filt.Add("channel", string.Join(",", listingTypes));
+
+			var fields = new[] { "addresses.street", "addresses.city", "addresses.stateAbbreviation", "addresses.zip", "price", "features.bedrooms", "features.baths", "account", "meta.idWeb", "meta.type", "agents.id" };
 
 			var listingESInfoList = await _listingsDAL.GetFilteredListingsAsync(new [] { user.WebsiteAccountHierarchy }, user.Website.ClientIdWebsite, user.ListingsQueryAccountFilterType, filt, fields, ElasticSearchType.Listings, recordsFrom, recordsTo - recordsFrom, "IdAgents", false);
 

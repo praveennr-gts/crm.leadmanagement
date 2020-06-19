@@ -56,7 +56,16 @@ BEGIN
 			INNER JOIN dbo.Configuration_ContactStatus_AppUser CLA WITH (NOLOCK) ON CL.IdContactStatus = CLA.IdContactStatus
 			WHERE IdWebsite = @IdWebsite
 				AND CLA.IdAppuser = @IdAppUser
+			UNION 
+			SELECT CL.IdContactStatus
+				,CL.[Name]
+				,CL.[Key] AS 'Key'
+			FROM dbo.Configuration_ContactStatus CL WITH (NOLOCK)
+			INNER JOIN dbo.Configuration_ContactStatus_Role CCR WITH (NOLOCK) ON CL.IdContactStatus = CCR.IdContactStatus
+			WHERE IdWebsite = @IdWebsite
+				AND CCR.IdRole = @IdRole
 			ORDER BY [Name]
+
 		END
 		ELSE IF EXISTS (
 				SELECT TOP 1 1
