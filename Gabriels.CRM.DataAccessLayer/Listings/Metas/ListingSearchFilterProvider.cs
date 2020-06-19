@@ -513,15 +513,5 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Metas
 			return new QueryContainerDescriptor<ListingESInfo>().Terms(term =>
 				term.Field(field => field.Backfill.WLevel30).Terms(values));
 		}
-
-		public QueryContainer GetAccountStartsWithFilter(string accountStartsWith)
-		{
-			if (string.IsNullOrEmpty(accountStartsWith))
-			{
-				return null;
-			}
-
-			return new QueryContainerDescriptor<ListingESInfo>().Term(field => field.Account, accountStartsWith);
-		}
 	}
 }

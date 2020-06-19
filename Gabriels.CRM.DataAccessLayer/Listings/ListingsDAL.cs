@@ -242,7 +242,10 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 			if (filters.ContainsKey("sirnetworklistings") && filters["sirnetworklistings"] is bool &&
 			    (bool) filters["sirnetworklistings"])
 			{
-				queryContainer = _listingSearchFilterProvider.GetAccountStartsWithFilter(accountHierarchyList.First().Split('/')[0]) && _listingSearchFilterProvider.GetBackfillWLevel30Filter(new[] { idClient.ToString() }, false);
+				queryContainer =
+					_listingSearchFilterProvider.GetAccountsHierarchyFilter(new[]
+						{accountHierarchyList.First().Split('/')[0]}) &&
+					_listingSearchFilterProvider.GetBackfillWLevel30Filter(new[] {idClient.ToString()}, false);
 
 			}
 			else
