@@ -4,7 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Utility_SaveMkAutomationRenderedTemplate') IS NOT NULL
+IF  OBJECT_ID('usp_Utility_SaveMkAutomationRenderedTemplate') IS NOT NULL
 	DROP PROCEDURE usp_Utility_SaveMkAutomationRenderedTemplate
 GO
 
