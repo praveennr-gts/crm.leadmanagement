@@ -95,6 +95,8 @@ BEGIN
 		SELECT @IdMkListingAutomation
 			,@IdPrintTemplate
 			,10
+			
+		SELECT @IdPrintTemplate AS IdGeneratedTemplate
 	END
 END
 GO
