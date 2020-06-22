@@ -20,6 +20,7 @@ BEGIN
 		,@IdAccountGroup INT
 		,@IdAgent VARCHAR(50)
 		,@AccountHierarchy NVARCHAR(200)
+		,@AllowAllListingAccess INT = 0
 
 	----------------------------------------------------------------
 	-- Get Account Details
@@ -32,6 +33,7 @@ BEGIN
 	WHERE IdAppUserContext = @IdAppUserContext
 
 	SELECT @AccountHierarchy = AccountHierarchy
+		,@AllowAllListingAccess = CASE WHEN IdWebsite = 561 THEN 1 ELSE 0 END
 	FROM Cache_ParentAccounts
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
@@ -46,12 +48,8 @@ BEGIN
 			,a.IdAccount
 			,a.IdAgent
 			,a.ListingInfo
-			,AllowUpdate = CASE 
-				WHEN a.IdAgent = ISNULL(@IdAgent, a.IdAgent)
-					OR dbo.udf_IsUserAuthorized(@IdAppUser, 'manage-account-level-pocket-listing') = 1
-					THEN 1
-				ELSE 0
-				END
+			,AllowUpdate = CASE WHEN a.IdAgent = ISNULL(@IdAgent, a.IdAgent)
+					OR dbo.udf_IsUserAuthorized(@IdAppUser, 'manage-account-level-pocket-listing') = 1 THEN 1 ELSE 0 END
 			,a.ZipCode
 			,a.Address
 			,a.City
@@ -61,13 +59,16 @@ BEGIN
 			,a.Title
 			,b.IdListing AS 'IdActiveListing'
 		FROM dbo.Listing_PocketListing a WITH (NOLOCK)
-		LEFT JOIN Listing_PocketListingMatch b  WITH (NOLOCK) ON a.IdPocketListing = b.IdPocketListing
+		LEFT JOIN Listing_PocketListingMatch b WITH (NOLOCK) ON a.IdPocketListing = b.IdPocketListing
 		WHERE a.IdAccountGroup = @IdAccountGroup
 			AND (
 				a.IdAccount = @IdAccount
-				OR a.AccountHierarchy LIKE @AccountHierarchy+'%'
+				OR a.AccountHierarchy LIKE @AccountHierarchy + '%'
 				)
-			AND a.IdAgent = ISNULL(@IdAgent, a.IdAgent)
+			AND (
+				a.IdAgent = ISNULL(@IdAgent, a.IdAgent)
+				OR @AllowAllListingAccess = 1
+				)
 			AND a.Active = 1
 			AND a.IdPocketListing = @IdListing
 		ORDER BY a.IdPocketListing DESC
