@@ -12,7 +12,6 @@ CREATE PROCEDURE [dbo].[usp_Utility_SaveMkAutomationRenderedTemplate] @IdMkListi
 	,@IdTemplate INT
 	,@TemplateRenderedContent NVARCHAR(MAX)
 	,@PreviewImageUrl VARCHAR(500)
-	,@TemplateType INT
 AS
 BEGIN
 	DECLARE @IdAccount INT
@@ -27,7 +26,6 @@ BEGIN
 		,@IdAppuser INT = NULL
 		,@IdWebsite INT
 		,@IdEmailTemplate INT
-		,@IdPrintTemplate INT
 
 	SELECT @IdAgent = IdAgent
 		,@IdWebsite = a.IdWebsite
@@ -50,54 +48,30 @@ BEGIN
 	FROM MkAutomation_Settings
 	WHERE IdWebsite = @IdWebsite
 
-	IF @TemplateType = 20
-	BEGIN
-		EXEC @IdEmailTemplate = [usp_CRM_CreateEmailTemplates] @IdAccount = @IdAccount
-			,@IdAccountGroup = @IdAccountGroup
-			,@IdAgent = @IdAgent
-			,@Name = @Name
-			,@DefaultCC = @DefaultCC
-			,@DefaultBCC = @DefaultBCC
-			,@Subject = @Subject
-			,@Body = @TemplateRenderedContent
-			,@IdEmailTemplateType = 25
-			,@IdEmailTemplateGroup = 0
-			,@IdListing = @IdListing
-			,@useTemplateStudio = 'N'
-			,@IdAppuser = @IdAppUser
-			,@PreviewImageUrl = @PreviewImageUrl
-			,@ReturnResult = 0
+	EXEC @IdEmailTemplate = [usp_CRM_CreateEmailTemplates] @IdAccount = @IdAccount
+		,@IdAccountGroup = @IdAccountGroup
+		,@IdAgent = @IdAgent
+		,@Name = @Name
+		,@DefaultCC = @DefaultCC
+		,@DefaultBCC = @DefaultBCC
+		,@Subject = @Subject
+		,@Body = @TemplateRenderedContent
+		,@IdEmailTemplateType = 25
+		,@IdEmailTemplateGroup = 0
+		,@IdListing = @IdListing
+		,@useTemplateStudio = 'N'
+		,@IdAppuser = @IdAppUser
+		,@PreviewImageUrl = @PreviewImageUrl
+		,@ReturnResult = 0
 
-		INSERT INTO MkListingAutomation_Templates (
-			IdMkListingAutomation
-			,IdEmailTemplate
-			,TemplateType
-			)
-		SELECT @IdMkListingAutomation
-			,@IdEmailTemplate
-			,20
+	INSERT INTO MkListingAutomation_Templates (
+		IdMkListingAutomation
+		,IdEmailTemplate
+		)
+	SELECT @IdMkListingAutomation
+		,@IdEmailTemplate
 
-		SELECT @IdEmailTemplate AS IdGeneratedTemplate
-	END
-
-	IF @TemplateType = 10
-	BEGIN
-		EXEC @IdPrintTemplate = [usp_Listing_CreateListingDocument] @IdListing = @IdListing
-			,@IdDocumentType = 10
-			,@DocumentName = @Name
-			,@IdAppuser = @IdAppUser
-
-		INSERT INTO MkListingAutomation_Templates (
-			IdMkListingAutomation
-			,IdEmailTemplate
-			,TemplateType
-			)
-		SELECT @IdMkListingAutomation
-			,@IdPrintTemplate
-			,10
-
-		SELECT @IdPrintTemplate AS IdGeneratedTemplate
-	END
+	SELECT @IdEmailTemplate AS IdGeneratedTemplate
 END
 GO
 
