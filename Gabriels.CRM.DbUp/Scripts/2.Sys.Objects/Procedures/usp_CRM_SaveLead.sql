@@ -37,6 +37,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_SaveLead] @IdWebsite INT
 	,@BedRooms INT = NULL
 	,@BathRooms INT = NULL
 	,@SqFeetInterior INT = NULL
+	,@AppointmentType NVARCHAR(64) = NULL
 AS
 BEGIN
 	-------------------------------------------------------------------------------------------------------------------------
@@ -148,6 +149,7 @@ BEGIN
 		,[BedRooms]
 		,[BathRooms]
 		,[SqFeetInterior]
+		,[AppointmentType]
 		)
 	SELECT @IdWebsite
 		,@IdAccount
@@ -177,6 +179,7 @@ BEGIN
 		,@BedRooms
 		,@BathRooms
 		,@SqFeetInterior
+		,@AppointmentType
 
 	SET @SaveLeadIdLog = SCOPE_IDENTITY()
 
@@ -1219,6 +1222,7 @@ BEGIN
 				,RequestDateTime
 				,DateCreated
 				,IdLogMPSEmail
+				,AppointmentType
 				)
 			VALUES (
 				@IdLead
@@ -1229,6 +1233,7 @@ BEGIN
 				,@RequestDateTime
 				,@DateCreated
 				,@IdLogMPSEmail
+				,@AppointmentType
 				)
 
 			SET @LeadRecordAssociation = 1
@@ -1517,6 +1522,7 @@ BEGIN
 				,RequestDateTime
 				,DateCreated
 				,IdLogMPSEmail
+				,AppointmentType
 				)
 			VALUES (
 				@IdLead
@@ -1527,6 +1533,7 @@ BEGIN
 				,@RequestDateTime
 				,@DateCreated
 				,@IdLogMPSEmail
+				,@AppointmentType
 				)
 		END
 
