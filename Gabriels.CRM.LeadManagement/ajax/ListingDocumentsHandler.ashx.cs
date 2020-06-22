@@ -31,7 +31,7 @@ namespace LeadManagement.ajax
 		private const string DeleteMkAutomationListingDocuments = "DeleteMkAutomationListingDocuments";
 
 		public IListingsBL ListingsBL { get; set; }
-		public ListingDocumentsBL ListingDocumentsBL { get; set; }
+		public IListingDocumentsBL ListingDocumentsBL { get; set; }
 
 		public IXpressDocsServiceProviderBL XpressDocsServiceProviderBL { get; set; }
 
