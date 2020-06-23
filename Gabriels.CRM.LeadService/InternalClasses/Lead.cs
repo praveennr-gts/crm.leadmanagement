@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Collections.Specialized;
 using System.Linq;
+
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Listings;
 using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
@@ -11,9 +13,9 @@ namespace Gabriels.CRM.LeadService
 	public class Lead
 	{
 		#region Fields
-			/// <summary>
-			/// IdLead generated for the lead in db
-			/// </summary>
+		/// <summary>
+		/// IdLead generated for the lead in db
+		/// </summary>
 		public int IdLead { get; set; }
 
 		/// <summary>
@@ -92,6 +94,7 @@ namespace Gabriels.CRM.LeadService
 		/// ^ concat dates
 		/// </summary>
 		public string RequestDateTime { get; set; }
+		public string AppointmentType { get; private set; }
 
 		/// <summary>
 		/// the refferer field in postinfo 
@@ -122,13 +125,12 @@ namespace Gabriels.CRM.LeadService
 		public string LeadDataRaw { get; set; }
 		#endregion
 
-
 		/// <summary>
 		/// Checks the validity of the lead 
 		/// </summary>
 		/// <param name="LeadInfo"></param>
 		/// <returns></returns>
-		public bool Valid(System.Collections.Specialized.NameValueCollection LeadInfo)
+		public bool Valid(NameValueCollection LeadInfo)
 		{
 
 			if (!LeadInfo.HasKeys())
@@ -162,17 +164,18 @@ namespace Gabriels.CRM.LeadService
 		/// Sets the lead data from web request
 		/// </summary>
 		/// <param name="data"></param>
-		public void SetLead(System.Collections.Specialized.NameValueCollection data)
+		public void SetLead(NameValueCollection data)
 		{
 			RecordType = GetRecordType(data[RequestKeys.IdRecord]);
-			//we should get idwebsite from the listing record and use passed IdWebsite from service
-			//only if this is SharedListing(idclient 10)
+
+			// we should get idwebsite from the listing record and use passed IdWebsite from service
+			// only if this is SharedListing(idclient 10)
 			IdWebsite = Convert.ToInt32(data[RequestKeys.IdWebsite]);
 			IdRecord = data[RequestKeys.IdRecord];
 
 			var listingsBL = ModuleContainer.Container.Resolve<IListingsBL>();
 
-			var listings = listingsBL.GetRecordsByIdsAsync(null, new [] { IdRecord }).GetAwaiter().GetResult();
+			var listings = listingsBL.GetRecordsByIdsAsync(null, new[] { IdRecord }).GetAwaiter().GetResult();
 
 			ListingES listing = null;
 			if (listings.Item2 > 0)
@@ -180,15 +183,16 @@ namespace Gabriels.CRM.LeadService
 				listing = listings.Item1.First();
 			}
 
-			decimal price;
 			if (RecordType == RecordType.Listing)
 			{
 				Title = listing != null ? SetTitle(listing) : "";
 				Address = listing != null && !string.IsNullOrEmpty(listing.AddressDisplay) ? listing.AddressDisplay.Replace(", apt.", "") : "";
 				PropertyThumbnail = listing != null && !string.IsNullOrEmpty(listing.PropertyThumbnail) ? listing.PropertyThumbnail : "";
 				Channel = listing != null && !string.IsNullOrEmpty(listing.Channel) ? listing.Channel : "";
-				ListingPrice = listing != null && listing.PriceUnformatted > 0  ? (decimal?)listing.PriceUnformatted : null;
-				EneContactId = ContactIdAgent = (data[RequestKeys.ContactAgentId].Contains("^")) ? data[RequestKeys.ContactAgentId].Split('^')[0] : data[RequestKeys.ContactAgentId];
+				ListingPrice = listing != null && listing.PriceUnformatted > 0 ? (decimal?)listing.PriceUnformatted : null;
+				EneContactId = ContactIdAgent = (data[RequestKeys.ContactAgentId].Contains("^")) ?
+					data[RequestKeys.ContactAgentId].Split('^')[0] :
+					data[RequestKeys.ContactAgentId];
 				ContactIdAgent = RemoveSiteAndRecordTypePrefix(ContactIdAgent);
 			}
 			else if (RecordType == RecordType.Agent)
@@ -199,7 +203,7 @@ namespace Gabriels.CRM.LeadService
 				ContactIdAgent = RemoveSiteAndRecordTypePrefix(data[RequestKeys.IdRecord]);
 				Channel = "Associates";
 			}
-			else //RecordType == RecordType.Broker
+			else // RecordType == RecordType.Broker
 			{
 				Title = listing != null && !string.IsNullOrEmpty(listing.AdvertiserName) ? listing.AdvertiserName : "";
 				Address = "";
@@ -218,9 +222,10 @@ namespace Gabriels.CRM.LeadService
 			PropertyLink = data[RequestKeys.PropertyLink] ?? String.Empty;
 			IdLeadType = !string.IsNullOrEmpty(data[RequestKeys.IdLeadType]) ? Convert.ToInt32(data[RequestKeys.IdLeadType]) : (int?)null;
 
-			//lets put all dates into dictionary
+			// put all dates into dictionary
+			RequestDateTime = SetContactDateTime(data, "|", "^");
 
-			this.RequestDateTime = SetContactDateTime(data, "|", "^");
+			AppointmentType = data[RequestKeys.AppointmentType];
 		}
 
 		#region Helper Methods
@@ -228,16 +233,11 @@ namespace Gabriels.CRM.LeadService
 		{
 			RecordType recordType = RecordType.Listing;
 			string[] idListingParts = ID.Split('-');
-			string rType = "";
+
 			if (idListingParts.Length > 1)
 			{
 				switch (idListingParts[1].ToLower())
 				{
-					case "l":
-						{
-							recordType = RecordType.Listing;
-							break;
-						}
 					case "a":
 						{
 							recordType = RecordType.Agent;
@@ -253,10 +253,9 @@ namespace Gabriels.CRM.LeadService
 							recordType = RecordType.Listing;
 							break;
 						}
-
 				}
-
 			}
+
 			return recordType;
 		}
 
@@ -273,11 +272,11 @@ namespace Gabriels.CRM.LeadService
 			return title.Trim();
 		}
 
-		private string SetContactDateTime(System.Collections.Specialized.NameValueCollection Data, string TimeDilimeter, string DateTimeDilimeter)
+		private string SetContactDateTime(NameValueCollection Data, string TimeDelimiter, string DateTimeDelimiter)
 		{
 			List<string> keys = new List<string> { RequestKeys.DateTime1, RequestKeys.DateTime2, RequestKeys.DateTime3 };
-			List<string> listDateAndTime = (from k in keys where !String.IsNullOrEmpty(Data[k]) select Data[k].Replace(" ", TimeDilimeter)).ToList();
-			return String.Join(DateTimeDilimeter, listDateAndTime);
+			List<string> listDateAndTime = (from k in keys where !string.IsNullOrEmpty(Data[k]) select Data[k].Replace(" ", TimeDelimiter)).ToList();
+			return string.Join(DateTimeDelimiter, listDateAndTime);
 		}
 
 		private int GetIdAccount(string ID)
