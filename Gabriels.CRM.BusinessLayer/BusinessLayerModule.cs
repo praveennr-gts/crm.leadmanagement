@@ -5,7 +5,6 @@ using Gabriels.CRM.BusinessLayer.Authorization;
 using Gabriels.CRM.BusinessLayer.Campaign;
 using Gabriels.CRM.BusinessLayer.ComingSoonPropertyWebsite;
 using Gabriels.CRM.BusinessLayer.Configuration;
-using Gabriels.CRM.BusinessLayer.ConfigurationProviders.Endeca;
 using Gabriels.CRM.BusinessLayer.Contacts;
 using Gabriels.CRM.BusinessLayer.Contacts.Getters;
 using Gabriels.CRM.BusinessLayer.Contacts.Mappers.Metadata;
@@ -189,8 +188,6 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<EnviromentVariablesBL>().As<IEnviromentVariablesBL>();
 			builder.RegisterType<DXServiceProxyBL>().As<IDXServiceProxyBL>();
 			builder.RegisterType<DXServiceProviderBL>().As<IDXServiceProviderBL>();
-
-			builder.RegisterType<EndecaConfigurationProvider>().As<IEndecaConfigurationProvider>().SingleInstance();
 
 			builder.RegisterType<ConfluenceHelpBL>().As<IConfluenceHelpBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<TooltipHtmlNodesProvider>().As<ITooltipHtmlNodesProvider>().SingleInstance();

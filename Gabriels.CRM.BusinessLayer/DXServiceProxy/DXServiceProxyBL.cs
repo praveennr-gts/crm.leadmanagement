@@ -4,12 +4,14 @@ using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Base;
-using Gabriels.CRM.BusinessLayer.ConfigurationProviders.Endeca;
 using Gabriels.CRM.BusinessLayer.DXService;
 using Gabriels.CRM.BusinessLayer.Entities.DX;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.Common.Authorization;
+using Gabriels.CRM.Common.Enums;
 using Gabriels.CRM.Common.Utilities;
+using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;
+using Gabriels.CRM.DataAccessLayerContracts.Configuration;
 
 namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 {
@@ -17,14 +19,16 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 	{
 		private readonly IApplicationUserProvider _applicationUserProvider;
 		private readonly IDXServiceProviderBL _dxServiceProvider;
-		private readonly IEndecaConfigurationProvider _endecaConfigurationProvider;
+		private readonly IElasticSearchConfigurationProvider _elasticSearchConfigurationProvider;
+		private readonly IConfigurationDAL _configurationDAL;
 
 
-		public DXServiceProxyBL(IApplicationUserProvider applicationUserProvider, IDXServiceProviderBL dxServiceProvider, IEndecaConfigurationProvider endecaConfigurationProvider)
+		public DXServiceProxyBL(IApplicationUserProvider applicationUserProvider, IDXServiceProviderBL dxServiceProvider, IElasticSearchConfigurationProvider elasticSearchConfigurationProvider, IConfigurationDAL configurationDAL)
 		{
 			_applicationUserProvider = applicationUserProvider;
 			_dxServiceProvider = dxServiceProvider;
-			_endecaConfigurationProvider = endecaConfigurationProvider;
+			_elasticSearchConfigurationProvider = elasticSearchConfigurationProvider;
+			_configurationDAL = configurationDAL;
 		}
 
 		public async Task<IEnumerable<LocationSuggestResult>> GetRegionsByNameWithCountAsync(string term, string channel, List<int> regionLevels, IEnumerable<string> recordType = null, int maxResults = 50)
@@ -33,12 +37,20 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			var idWebsite = currentUser.Website.ClientIdWebsite;
 			var levels = regionLevels.Select(Convert.ToByte).ToArray();
 
-			var connectionInfo = await _endecaConfigurationProvider.GetConnectionInfoAsync(idWebsite, PipelineType.ActiveListings);
-			if (connectionInfo == null)
+			var connectionInfo = _elasticSearchConfigurationProvider.GetConnectionDetails(ElasticSearchType.Listings);
+			if (string.IsNullOrEmpty(connectionInfo.Index) || string.IsNullOrEmpty(connectionInfo.Host) ||
+			    connectionInfo.Port == 0)
+			{
 				return new List<LocationSuggestResult>();
+			}
 
 			if (recordType == null || !recordType.Any())
-				recordType = new[] { "Listing", "Recent Sales" };
+				recordType = new[] { MetaTypeValue.Sales, MetaTypeValue.Rentals };
+
+			var customSiteVariables = await _configurationDAL.GetCustomSiteVariablesAsync(idWebsite);
+			int serviceClientId;
+			int glsIdClient;
+			int glsWLevel;
 
 			var regionsByNameWithCountRequest = new RegionsByNameWithCountRequest
 			{
@@ -49,38 +61,40 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 				WithCountRequestData = new WithCountRequestData
 				{
 					IdWebsite = Convert.ToUInt16(idWebsite),
-					Channel = channel,
+					Channel = MetaTypeValue.Sales,
 					ConnectionInfo = new WithCountRequestConnectionInfo
 					{
 						Host = connectionInfo.Host,
 						Port = connectionInfo.Port,
-						Index = string.Empty
+						Index = connectionInfo.Index
 					},
 					Client = new WithCountRequestClient
 					{
-						ServiceClientId = idWebsite,
+
 						AccountGroupId = currentUser.IdAccountGroup,
-						GlsIdClient = -1,
-						GlsWLevel = -1,
+						ServiceClientId = int.TryParse(customSiteVariables.ServiceClientId, out serviceClientId) ? serviceClientId : idWebsite,
+						BackfillClientIds = customSiteVariables.ListingsBackfillProviderClientIds,
+						GlsIdClient = !string.IsNullOrEmpty(customSiteVariables.GLS_IdClient) && int.TryParse(customSiteVariables.GLS_IdClient, out glsIdClient) && glsIdClient > 0 ? glsIdClient : -1,
+						GlsWLevel = !string.IsNullOrEmpty(customSiteVariables.GLS_WLevel) && int.TryParse(customSiteVariables.GLS_WLevel, out glsWLevel) && glsWLevel > 0 ? glsWLevel : -1,
 						RegionsDataSource = RegionsDataSource.AllMappedLocations
 					},
-					DataSource = WithCountRequestDataSource.Endeca,
+					DataSource = WithCountRequestDataSource.ElasticSearch,
 					Filters = new FiltersWithKeyContainer
 					{
-						FilterGroupsContainers = new[]
-						{
-							new FilterGroupsListContainer
-							{
-								Groups = new[]
-								{
-									new FilterGroup
-									{
-										Operator = Operator.Or,
-										Filters = recordType.Select(type => new Filter { Predicate = Predicate.Dimension, Key = "Record_Type",  Value = type }).ToArray()
-									}
-								}
-							}
-						},
+						//FilterGroupsContainers = new[]
+						//{
+						//	new FilterGroupsListContainer
+						//	{
+						//		Groups = new[]
+						//		{
+						//			new FilterGroup
+						//			{
+						//				Operator = Operator.Or,
+						//				Filters = recordType.Select(type => new Filter { Predicate = Predicate.Dimension, Key = "meta.type",  Value = type }).ToArray()
+						//			}
+						//		}
+						//	}
+						//},
 						UniqueKey = "Record_Type_Dimension_UniqueKey"
 					}
 				},
@@ -105,9 +119,12 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 		{
 			var level = Convert.ToByte(regionLevel);
 
-			var connectionInfo = await _endecaConfigurationProvider.GetConnectionInfoAsync(idWebsite, PipelineType.ActiveListings);
-			if (connectionInfo == null)
+			var connectionInfo = _elasticSearchConfigurationProvider.GetConnectionDetails(ElasticSearchType.Listings);
+			if (string.IsNullOrEmpty(connectionInfo.Index) || string.IsNullOrEmpty(connectionInfo.Host) ||
+			    connectionInfo.Port == 0)
+			{
 				return new List<LocationSuggestResult>();
+			}
 
 			var regionsByLevelWithCountRequest = new RegionsByLevelWithCountRequest
 			{
@@ -122,7 +139,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 					{
 						Host = connectionInfo.Host,
 						Port = connectionInfo.Port,
-						Index = string.Empty
+						Index = connectionInfo.Index
 					},
 					Client = new WithCountRequestClient
 					{
@@ -132,7 +149,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 						GlsWLevel = -1,
 						RegionsDataSource = RegionsDataSource.AllMappedLocations
 					},
-					DataSource = WithCountRequestDataSource.Endeca,
+					DataSource = WithCountRequestDataSource.ElasticSearch,
 					Filters = new FiltersWithKeyContainer
 					{
 						FilterGroupsContainers = new[]
@@ -175,9 +192,12 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			var idWebsite = currentUser.Website.ClientIdWebsite;
 			var levels = regionLevels.Select(Convert.ToByte).ToArray();
 
-			var connectionInfo = await _endecaConfigurationProvider.GetConnectionInfoAsync(idWebsite, PipelineType.ActiveListings);
-			if (connectionInfo == null)
+			var connectionInfo = _elasticSearchConfigurationProvider.GetConnectionDetails(ElasticSearchType.Listings);
+			if (string.IsNullOrEmpty(connectionInfo.Index) || string.IsNullOrEmpty(connectionInfo.Host) ||
+			    connectionInfo.Port == 0)
+			{
 				return new List<LocationSuggestResult>();
+			}
 
 			var regionsByNameRequest = new RegionsByNameRequest
 			{
@@ -201,10 +221,13 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 
 			var currentUser = _applicationUserProvider.GetApplicationUser();
 			var idWebsite = currentUser.Website.ClientIdWebsite;
-			var connectionInfo = await _endecaConfigurationProvider.GetConnectionInfoAsync(idWebsite, PipelineType.ActiveListings);
 
-			if (connectionInfo == null)
+			var connectionInfo = _elasticSearchConfigurationProvider.GetConnectionDetails(ElasticSearchType.Listings);
+			if (string.IsNullOrEmpty(connectionInfo.Index) || string.IsNullOrEmpty(connectionInfo.Host) ||
+			    connectionInfo.Port == 0)
+			{
 				return new List<RenoRegion>();
+			}
 
 			var request = new RegionsByRegionIdsRequest
 			{
@@ -225,10 +248,13 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 
 			var currentUser = _applicationUserProvider.GetApplicationUser();
 			var idWebsite = currentUser.Website.ClientIdWebsite;
-			var connectionInfo = await _endecaConfigurationProvider.GetConnectionInfoAsync(idWebsite, PipelineType.ActiveListings);
 
-			if (connectionInfo == null)
+			var connectionInfo = _elasticSearchConfigurationProvider.GetConnectionDetails(ElasticSearchType.Listings);
+			if (string.IsNullOrEmpty(connectionInfo.Index) || string.IsNullOrEmpty(connectionInfo.Host) ||
+			    connectionInfo.Port == 0)
+			{
 				return new List<LocationSuggestResult>();
+			}
 
 			var request = new RegionsBySeoPathsRequest
 			{
@@ -249,7 +275,13 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 		{
 			var currentUser = _applicationUserProvider.GetApplicationUser();
 			var idWebsite = currentUser.Website.ClientIdWebsite;
-			var connectionInfo = await _endecaConfigurationProvider.GetConnectionInfoAsync(idWebsite, PipelineType.ActiveListings);
+
+			var connectionInfo = _elasticSearchConfigurationProvider.GetConnectionDetails(ElasticSearchType.Listings);
+			if (string.IsNullOrEmpty(connectionInfo.Index) || string.IsNullOrEmpty(connectionInfo.Host) ||
+			    connectionInfo.Port == 0)
+			{
+				return new List<LocationSuggestResult>();
+			}
 
 			var zipsByNameRequest = new ZipsByNamesRequest
 			{
@@ -279,25 +311,25 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 
 		private static Tuple<string, string> GetLocationFromRegion(RenoRegion region)
 		{
-			var locationIdRegionsFull = region.SRLevel.Equals(Convert.ToDouble(EndecaRegionLevels.Zip))
+			var locationIdRegionsFull = region.SRLevel.Equals(Convert.ToDouble(RegionLevels.Zip))
 				? region.Name
 				: region.Id.ToString(CultureInfo.InvariantCulture);
 			var locationName = region.Name;
 
-			if (region.SRLevel.Equals(Convert.ToDouble(EndecaRegionLevels.Neighborhood)) ||
-				region.SRLevel.Equals(Convert.ToDouble(EndecaRegionLevels.Zip)))
+			if (region.SRLevel.Equals(Convert.ToDouble(RegionLevels.Neighborhood)) ||
+				region.SRLevel.Equals(Convert.ToDouble(RegionLevels.Zip)))
 			{
 				locationIdRegionsFull = region.CityRegionId + "/" + locationIdRegionsFull;
 				locationName = locationName + ", " + region.City;
 			}
 
-			if (region.SRLevel > Convert.ToDouble(EndecaRegionLevels.State))
+			if (region.SRLevel > Convert.ToDouble(RegionLevels.State))
 			{
 				locationIdRegionsFull = region.StateRegionId + "/" + locationIdRegionsFull;
 				locationName = locationName + ", " + region.StateAbbreviation;
 			}
 
-			if (region.SRLevel > Convert.ToDouble(EndecaRegionLevels.Country))
+			if (region.SRLevel > Convert.ToDouble(RegionLevels.Country))
 			{
 				locationIdRegionsFull = region.CountryRegionId + "/" + locationIdRegionsFull;
 				locationName = locationName + ", " + region.CountryAbbreviation;

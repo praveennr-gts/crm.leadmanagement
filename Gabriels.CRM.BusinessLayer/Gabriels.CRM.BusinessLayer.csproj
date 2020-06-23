@@ -250,8 +250,6 @@
     <Compile Include="Contacts\Mappers\Metadata\Abstract\ILifestyleMetadataMapper.cs" />
     <Compile Include="Contacts\Mappers\Metadata\Abstract\IContactPhoneTypeMetadataMapper.cs" />
     <Compile Include="Contacts\Mappers\Metadata\Abstract\IContactPurchaseTypeMetadataMapper.cs" />
-    <Compile Include="ConfigurationProviders\Endeca\EndecaConfigurationProvider.cs" />
-    <Compile Include="ConfigurationProviders\Endeca\IEndecaConfigurationProvider.cs" />
     <Compile Include="Contacts\Searchers\IMatchingRentersByAgentSearcher.cs" />
     <Compile Include="Contacts\Searchers\IMatchingResidentialBuyersSearcher.cs" />
     <Compile Include="Contacts\Searchers\IMatchingResidentialBuyersByIdsSearcher.cs" />

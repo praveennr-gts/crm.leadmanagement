@@ -223,7 +223,7 @@ namespace LeadManagement.ajax
                     var results = regionLevels.Contains((int) RegionLevel.Zip) &&
                                   (UsZipRegex.IsMatch(keyword) || CanRegex.IsMatch(keyword))
                         ? await DxServiceProxyBL.GetRegionsByZipAsync(keyword)
-                        : suggestWithCount
+                        : true
                             ? await DxServiceProxyBL.GetRegionsByNameWithCountAsync(keyword, "sales", regionLevels,
                                 recordTypeList)
                             : await DxServiceProxyBL.GetRegionsByNameAsync(keyword, regionLevels);
