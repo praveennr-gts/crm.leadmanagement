@@ -18,6 +18,9 @@ BEGIN
 		,a.FirstName + ' ' + a.LastName AS AgentName
 		,a.IdAppUser
 	FROM Appuser a
+	INNER JOIN Cache_Agent ca ON a.IdRecord = ca.IdAgent
+		AND a.IdAccountGroup = ca.IdAccountGroup
+		AND a.IdAccount = ca.IdAccount
 	INNER JOIN AppUser_Contexts b ON a.IdAppUser = b.IdAppUser
 	INNER JOIN AppUser_Context_Roles c ON b.IdAppUserContext = c.IdAppUserContext
 	INNER JOIN Roles d ON c.IdRole = d.IdRole
