@@ -234,15 +234,51 @@ BEGIN
 
 	COMMIT TRANSACTION
 
+	----------------------------------------------------------------------------------
+		SELECT *
+		INTO #Cache_MyPortfolio_temp
+		FROM Cache_MyPortfolio a
+		WHERE DATEDIFF(dd, a.DateCreated, GETDATE()) <= 1
+			AND (
+				(
+					a.IdWebsite = 180
+					AND ISNULL(a.IdAgent, '') <> ''
+					)
+				OR a.IdWebsite <> 180
+				);
+
+		WITH CTE
+		AS (
+			SELECT *
+			FROM Configuration_WebsitePrimaryAccount
+			WHERE IdWebsite IN (
+					SELECT IdWebsite
+					FROM Cache_ParentAccounts
+					WHERE IdAccountGroup = 10
+					)
+			)
+		SELECT a.*
+			,CASE 
+				WHEN (ISNULL(a.Idagent, '') = '')
+					THEN b.IdAccountPrimary
+				END AS IdAccount
+		INTO #Cache_MyPortfolio_temp_IdAccount
+		FROM #Cache_MyPortfolio_temp a
+		LEFT JOIN CTE b ON a.IdWebsite = b.IdWebsite
+
+		UPDATE #Cache_MyPortfolio_temp_IdAccount
+		SET IdAgent = LTRIM(RTRIM(REPLACE(SUBSTRING(IdAgent, CHARINDEX('-a-', IdAgent), LEN(IdAgent)), '-a-', '')))
+		WHERE IdAgent LIKE '%-a-%'
+
 	-----------------------------------------------------------------------------------------
 	-- Get Barker Realty Site and Lenihan SIR  Registered Portfolio Users for the Last Two Days
 	SELECT DISTINCT a.IdUser
 		,a.IdWebsite
 		,a.DateCreated
-		,COALESCE(d.idaccount, CWNA.IdAccount, c.IdAccount) AS Idaccount
+		,COALESCE(a.Idaccount, d.idaccount, CWNA.IdAccount, c.IdAccount) AS Idaccount
 		,b.IdAccountGroup
 	INTO #RegisteredUsers
-	FROM dbo.Cache_MyPortfolio a WITH (NOLOCK)
+	FROM #Cache_MyPortfolio_temp_IdAccount a WITH (NOLOCK)
 	INNER JOIN dbo.Cache_ParentAccounts b WITH (NOLOCK) ON a.IdWebsite = b.ClientIdWebsite
 	INNER JOIN dbo.Configuration_Feature c WITH (NOLOCK) ON b.IdAccountGroup = c.IdAccountGroup
 	LEFT JOIN Configuration_WebsitePrimaryAccount w WITH (NOLOCK) ON w.IdWebsite = b.ClientIdWebSite
@@ -255,16 +291,7 @@ BEGIN
 		AND a.IdAgent = d.IdAgent
 	LEFT JOIN Lead e WITH (NOLOCK) ON a.IdUser = e.IdUser
 	LEFT JOIN Configuration_WebsiteNonAgentIdAccount CWNA ON b.IdWebsite = CWNA.IdWebsite
-	WHERE ---a.IdWebsite in(333,223,452,483,493,537,558,279,470,567) AND 
-		DATEDIFF(dd, a.DateCreated, GETDATE()) <= 1
-		AND e.IdLead IS NULL
-		AND (
-			(
-				a.IdWebsite = 180
-				AND ISNULL(a.IdAgent, '') <> ''
-				)
-			OR a.IdWebsite <> 180
-			)
+	WHERE e.IdLead IS NULL
 
 	--- Convert To Leads
 	SELECT @IdUser = MIN(IdUser)

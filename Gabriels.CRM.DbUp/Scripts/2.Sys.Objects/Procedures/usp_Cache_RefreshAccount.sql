@@ -693,6 +693,7 @@ END CATCH
 				WHERE IdAccount = 0
 				)
 			AND IdAccount = IdParentAccountTop -- Use top level account for virutal account information
+			AND IdWebsite = CASE WHEN IdAccountGroup = 526 THEN 526 ELSE IdWebsite END
 
 		-- Update OfficeLogo, OfficePhone for TTR -- 
 		UPDATE a
@@ -960,6 +961,15 @@ END CATCH
 		FROM [ext].[vw_Admin_Internal_AccountWebsiteLink]
 
 		
+		--UPDATE a
+		--SET a.AccountHierarchy = CAST(a.IdAccountGroup AS VARCHAR)+'/'+STUFF((
+		--			SELECT '/' + CAST(IdAccount AS VARCHAR)
+		--			FROM dbo.[udfEndeca_GetParentAccounts](a.IdAccountGroup, a.IdAccount)
+		--			ORDER BY [LEVEL] DESC
+		--			FOR XML PATH('')
+		--			), 1, 1, '')
+		--FROM Cache_ParentAccounts a
+
 		UPDATE a
 		SET a.AccountHierarchy = CAST(a.IdAccountGroup AS VARCHAR)+'/'+STUFF((
 					SELECT '/' + CAST(IdAccount AS VARCHAR)
@@ -968,6 +978,27 @@ END CATCH
 					FOR XML PATH('')
 					), 1, 1, '')
 		FROM Cache_ParentAccounts a
+		WHERE IdAccountGroup = 10
+
+		UPDATE a
+		SET a.AccountHierarchy = CAST(a.IdAccountGroup AS VARCHAR)+'/'+STUFF((
+					SELECT '/' + CAST(IdAccount AS VARCHAR)
+					FROM dbo.[udfEndeca_GetParentAccounts](a.IdAccountGroup, a.IdAccount)
+					ORDER BY [LEVEL] DESC
+					FOR XML PATH('')
+					), 1, 1, '')
+		FROM Cache_ParentAccounts a
+		WHERE IdAccountGroup = 170
+
+		UPDATE a
+		SET a.AccountHierarchy = CAST(a.IdAccountGroup AS VARCHAR)+'/'+STUFF((
+					SELECT '/' + CAST(IdAccount AS VARCHAR)
+					FROM dbo.[udfEndeca_GetParentAccounts](a.IdAccountGroup, a.IdAccount)
+					ORDER BY [LEVEL] DESC
+					FOR XML PATH('')
+					), 1, 1, '')
+		FROM Cache_ParentAccounts a
+		WHERE IdAccountGroup NOT IN(10,170)
 
 		UPDATE Cache_ParentAccounts
 		SET IdWebsite = 170
@@ -1077,7 +1108,7 @@ END CATCH
 
 	BEGIN CATCH
 		ROLLBACK TRAN
-
+		SELECT ERROR_MESSAGE();
 		RETURN
 	END CATCH
 
@@ -1189,9 +1220,6 @@ END CATCH
 	FROM CRM_Listings.dbo.Refresh_Log
 	WHERE DATEDIFF(dd, LogDateTime, GETDATE()) > 30
 END
-
-GO
-
 GRANT EXEC
 	ON [dbo].usp_Cache_RefreshAccount
 	TO [crm]

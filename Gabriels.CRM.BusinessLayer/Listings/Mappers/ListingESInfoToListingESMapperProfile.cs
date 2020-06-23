@@ -696,6 +696,11 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 						src.Size != null && src.Size.Interior != null && src.Size.Interior.Imperial != null && src.Size.Interior.Imperial.Display != null
 							? src.Size.Interior.Imperial.Display
 							: string.Empty))
+				.ForMember(dst => dst.SqMeterInteriorDisplay,
+					map => map.ResolveUsing(src =>
+						src.Size != null && src.Size.Interior != null && src.Size.Interior.Metric != null && src.Size.Interior.Metric.Display != null
+							? src.Size.Interior.Metric.Display
+							: string.Empty))
 				.ForMember(dst => dst.Subdivision, map => map.ResolveUsing(src => src.Addresses != null && src.Addresses.Length > 0 && src.Addresses[0].Subdivision.Value != null ? src.Addresses[0].Subdivision.Value : string.Empty))
 				.ForMember(dst => dst.VideoEmbedCode, map => map.ResolveUsing(src => src.Media != null && !string.IsNullOrEmpty(src.Media.VideoEmbedCode) ? src.Media.VideoEmbedCode : string.Empty))
 				.ForMember(dst => dst.VideoTour, map => map.ResolveUsing(src => src.Media != null && !string.IsNullOrEmpty(src.Media.VideoTour) ? src.Media.VideoTour : string.Empty))
