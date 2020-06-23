@@ -146,12 +146,8 @@ DECLARE @AccountName VARCHAR(500)
 
 	SELECT IdContact = a.IdContact
 		,IdAgent = a.IdAgent
-		,ContactEmail = ce.Email
 		,ExtraInfo = a.ExtraInfo
-		,
 		-- For token purpose  
-		ContactName = ISNULL(a.Firstname,'')+' '+ISNULL(a.LastName,'')
-		,ContactFirstName = ISNULL(a.Firstname,'')
 		,AgentEmail = CASE 
 			WHEN a.IdAccountGroup = 10
 				AND a.IdAccount IN (
@@ -329,8 +325,6 @@ DECLARE @AccountName VARCHAR(500)
 		AND AD.IdWebsite = @IdWebsite
 	LEFT JOIN dbo.vw_CMS_WebsiteURLsPerId CW WITH (NOLOCK) ON b.IdWebsite = CW.IdWebsite
 		AND CW.IsDefault = 1
-	LEFT JOIN dbo.ContactEmails ce WITH (NOLOCK) ON a.IdContact = ce.IdContact
-		AND ce.[Primary] = 1
 	ORDER BY a.IdContact ASC
 END
 

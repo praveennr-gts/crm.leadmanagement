@@ -118,7 +118,7 @@ BEGIN
 			END AS 'Source'
 		,caa.AgentNameFirst + ' ' + caa.AgentNameLast AS 'Assigned Broker'
 		,ISNULL(CAL.AccountAddress1 + ', ' + CAL.AccountAddressCity, '') AS 'DE Office'
-		,'' AS 'DE Region'
+		,R.RegionName AS 'DE Region'
 		,cso.IdAppUser AS 'Consultant'
 		,0 AS RoleOrder
 		,CAST('' AS VARCHAR(400)) ConsultantName
@@ -132,10 +132,13 @@ BEGIN
 		AND ls.IdWebsite = @IdWebsite_Status
 	INNER JOIN dbo.LeadType lt WITH (NOLOCK) ON l.IdLeadType = lt.IdLeadType
 	LEFT JOIN dbo.Cache_Agent caa WITH (NOLOCK) ON a.IdAgent = caa.IdAgent
-	LEFT JOIN dbo.Cache_ParentAccounts cpa WITH (NOLOCK) ON caa.IdAccountGroup = cpa.IdAccountGroup
-		AND caa.IdAccount = cpa.IdAccount
-	LEFT JOIN dbo.Cache_Accounts_LocationInfo CAL ON CPA.IdAccountGroup = CAL.IdAccountGroup
+	LEFT JOIN dbo.Cache_ParentAccounts cpa WITH (NOLOCK) ON a.IdAccountGroup = cpa.IdAccountGroup
+		AND a.IdAccount = cpa.IdAccount
+	LEFT JOIN dbo.Cache_Accounts_LocationInfo CAL WITH (NOLOCK) ON CPA.IdAccountGroup = CAL.IdAccountGroup
 		AND CPA.IdAccount = CAL.IdAccount
+	LEFT JOIN RegionAccountsLink RA ON cpa.IdParentAccount = RA.IdAccount
+		AND CPA.IdAccountGroup = RA.IdAccountGroup
+	LEFT JOIN Regions R ON R.IdRegion = RA.IdRegion
 	LEFT JOIN dbo.ContactTypes cte WITH (NOLOCK) ON a.IdContact = cte.IdContact
 	LEFT JOIN dbo.Deal de WITH (NOLOCK) ON l.IdLead = de.IdLead
 	LEFT JOIN dbo.ContactPropertyType cpt WITH (NOLOCK) ON a.IdContact = cpt.IdContact
@@ -331,7 +334,6 @@ BEGIN
 				)
 	END
 END
-GO
 
 GRANT EXEC
 	ON [dbo].usp_GetETeamReferralReport

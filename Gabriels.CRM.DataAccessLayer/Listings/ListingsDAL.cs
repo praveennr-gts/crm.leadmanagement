@@ -238,7 +238,20 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 				return new Tuple<IEnumerable<ListingESInfo>, int>(Enumerable.Empty<ListingESInfo>(), 0);
 			}
 
-			var queryContainer = SetAccountHierarchyIdClientFilter(accountHierarchyList, idClient, listingsQueryType);
+			QueryContainer queryContainer;
+			if (filters.ContainsKey("sirnetworklistings") && filters["sirnetworklistings"] is bool &&
+			    (bool) filters["sirnetworklistings"])
+			{
+				queryContainer =
+					_listingSearchFilterProvider.GetAccountsHierarchyFilter(new[]
+						{accountHierarchyList.First().Split('/')[0]}) &&
+					_listingSearchFilterProvider.GetBackfillWLevel30Filter(new[] {idClient.ToString()}, false);
+
+			}
+			else
+			{
+				queryContainer = SetAccountHierarchyIdClientFilter(accountHierarchyList, idClient, listingsQueryType);
+			}
 
 			bool onlyCompanyListings;
 			if (filters.ContainsKey("onlycompanylistings") &&

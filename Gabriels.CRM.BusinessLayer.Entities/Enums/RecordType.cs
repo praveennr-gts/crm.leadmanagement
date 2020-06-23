@@ -3,15 +3,12 @@
 namespace Gabriels.CRM.BusinessLayer.Entities.Enums
 {
 	/// <summary>
-	/// Types of record types to search
-	/// </summary>
-	/// <summary>
-	/// Types of record types available in the pipeline
+	/// Record types available in the pipeline
 	/// </summary>
 	public enum RecordType
 	{
 		/// <summary>
-		/// Listing record type
+		/// Undefined record type
 		/// </summary>
 		[Description("undefined")]
 		Undefined = 0,

@@ -251,6 +251,8 @@ namespace Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing
 
 		public string SqFeetInteriorDisplay { get; set; }
 
+		public string SqMeterInteriorDisplay { get; set; }		
+
 		public string Subdivision { get; set; }
 
 		public string VideoEmbedCode { get; set; }
