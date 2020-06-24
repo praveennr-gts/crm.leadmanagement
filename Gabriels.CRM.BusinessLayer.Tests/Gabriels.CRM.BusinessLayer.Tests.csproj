@@ -135,6 +135,7 @@
     <Compile Include="Help\ConfluenceHelpBLTest.cs" />
     <Compile Include="Deals\DealsBLTest.cs" />
     <Compile Include="Files\FilesBLTest.cs" />
+    <Compile Include="ListingDocuments\ListingDocumentsBLTest.cs" />
     <Compile Include="ListingSearch\ListingSearchBLTests.cs" />
     <Compile Include="ListingSearch\ListingSearchContactsBLTests.cs" />
     <Compile Include="ListingSearch\ListingSearchTemplatesBLTests.cs" />
