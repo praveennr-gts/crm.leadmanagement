@@ -176,7 +176,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			string profileImageUrl = null, decimal? salesGoal = null, decimal? rentalsGoal = null,
 			double? salesCommissionGoal = null, double? rentalsCommissionGoal = null, bool followUpSMS = false,
 			bool followUpEmail = false, bool followUpCalendar = false, bool includeMyListingInDailyQuickLook = false,
-			bool confluenceHelpEnabled = true, bool authorizeLogInAs = false)
+			bool confluenceHelpEnabled = true, bool authorizeLogInAs = false, string googleSyncEnabledStartDate = null)
 		{
 			return await _accountDAL.UpdateApplicationUserAsync(email,
 						string.IsNullOrEmpty(password) ? null : _md5Hasher.GetHash(password), facebookUrl, twitterUrl,
@@ -188,7 +188,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 						exchangeServer, leadRoutingEnabled, instagramUrl, contactEmail, contactMobile, contactWebsite,
 						profileImageUrl, salesGoal, rentalsGoal, salesCommissionGoal, rentalsCommissionGoal,
 						followUpSMS, followUpEmail, followUpCalendar, includeMyListingInDailyQuickLook,
-						confluenceHelpEnabled, authorizeLogInAs) > 0;
+						confluenceHelpEnabled, authorizeLogInAs, googleSyncEnabledStartDate) > 0;
 		}
 
 		public async Task<SalesPipeline> GetSalesPipelineInfoAsync(DateTime startDate, DateTime endDate)
