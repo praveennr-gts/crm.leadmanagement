@@ -33,7 +33,7 @@ BEGIN
 
 	SELECT *
 	INTO #TempDealImport
-	FROM [$ListingsDatabase$].dbo.DealImport
+	FROM [CRM_Listings].dbo.DealImport
 	WHERE IdAccountGroup = 10
 		AND IdAccount IN (
 			SELECT idaccount
@@ -124,7 +124,28 @@ BEGIN
 				AND IdDealType = 10
 				AND IdAgentBuy = ''
 
-			INSERT INTO Deal
+			INSERT INTO Deal (
+				IdAccountGroup
+				,IdAccount
+				,IdLead
+				,IdListing
+				,AddressDisplay
+				,ListingPrice
+				,MLSId
+				,ContractPrice
+				,ClosingDate
+				,IdDealSide
+				,IdAgentBuy
+				,IdAgentList
+				,CommissionBuy
+				,CommissionList
+				,DateCreated
+				,CreatedBy
+				,Active
+				,IdDealStatus
+				,IdDealType
+				,AccountHierarchy
+				)
 			SELECT 10
 				,874
 				,0
@@ -148,8 +169,7 @@ BEGIN
 				,'Y'
 				,20
 				,10
-				,NULL
-				,NULL
+				,'10/10/11/2144/2190/34/874'
 			FROM #TempDealImport
 			WHERE IdDeal = @Min
 
@@ -218,12 +238,12 @@ BEGIN
 					WHERE IdDeal = @Min
 					)
 			SET @ListingAddress = LTRIM(RTRIM(ISNULL(@Concat + ',', '') + CONVERT(VARCHAR, CAST(@ContractPrice AS MONEY))))
-			SET @DealStatus = (
-					SELECT B.NAME
-					FROM Deal a
-					INNER JOIN Configuration_DealStatuses b ON a.IdDealStatus = b.IdDealStatus
-					WHERE a.IdDeal = @IdDeal
-					)
+
+			SELECT @DealStatus = B.NAME
+			FROM Deal a
+			INNER JOIN Configuration_DealStatuses b ON a.IdDealStatus = b.IdDealStatus
+			WHERE a.IdDeal = @IdDeal
+
 			SET @DealLink = 'http://connect.kuperrealty.com/DealDetail/' + CONVERT(VARCHAR(20), ISNULL(@IdDeal, ''))
 			SET @Body = 
 				'<body style="min-height: 1000px;background-color: #ebebeb;">
