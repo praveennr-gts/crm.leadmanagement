@@ -22,6 +22,7 @@ using System.Net;
 using System.Threading.Tasks;
 using System.Web;
 using System.Web.SessionState;
+using Gabriels.CRM.BusinessLayer.Configuration;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 using ContactType = Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType;
 
@@ -852,7 +853,7 @@ namespace LeadManagement.ajax
 				{
 					try
 					{
-						if (!FeatureConfiguration.IsFeatureEnabled("enableSIRNetworkListings") ||
+						if (!FeatureConfiguration.IsFeatureEnabled(FeatureFlags.EnableSIRNetworkListings) ||
 						    !AuthorizationManager.IsUserAuthorized(PermissionKey.ViewSIRNetworkListings))
 						{
 							return new ProcessActionResult
@@ -865,6 +866,11 @@ namespace LeadManagement.ajax
 
 						var filters = ActionParameters.GetParameters();
 						filters.Add("sirnetworklistings", true);
+						filters.Add(FeatureFlags.IdAccountGroupForGLSListings.ToLowerInvariant(),
+							currentUser.Configuration.Current.ContainsKey(FeatureFlags.IdAccountGroupForGLSListings)
+								? currentUser.Configuration.Current[FeatureFlags.IdAccountGroupForGLSListings]
+								: null);
+
 
 						var listings = await ListingsBL.GetFilteredListingsAsync(filters);
 
