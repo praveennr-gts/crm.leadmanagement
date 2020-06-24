@@ -33,7 +33,7 @@ BEGIN
 
 	SELECT *
 	INTO #TempDealImport
-	FROM [CRM_Listings].dbo.DealImport
+	FROM [$ListingsDatabase$].dbo.DealImport
 	WHERE IdAccountGroup = 10
 		AND IdAccount IN (
 			SELECT idaccount
