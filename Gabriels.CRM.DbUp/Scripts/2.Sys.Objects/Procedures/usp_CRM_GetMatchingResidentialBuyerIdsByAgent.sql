@@ -8,65 +8,88 @@ IF OBJECT_ID('usp_CRM_GetMatchingResidentialBuyerIdsByAgent') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetMatchingResidentialBuyerIdsByAgent
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_GetMatchingResidentialBuyerIdsByAgent] @IdContact INT
-	,@IdAppUser INT
-	,@Country NVARCHAR(30)
-	,@State NVARCHAR(50)
-	,@City NVARCHAR(50)
-	,@Zip NVARCHAR(20)
+CREATE PROCEDURE [dbo].[usp_CRM_GetMatchingResidentialBuyerIdsByAgent]
+	@IdContact INT,
+	@IdAppUser INT,
+	@Country NVARCHAR(30),
+	@State NVARCHAR(50),
+	@City NVARCHAR(50)
 AS
 BEGIN
 	DECLARE 
-		@IdAccount INT
-		,@IdAccountGroup INT
-		,@IdAgent VARCHAR(30)
-		,@AccountHierarchy VARCHAR(200)
+		@IdAccount INT,
+		@IdAccountGroup INT,
+		@IdAgent VARCHAR(30),
+		@AccountHierarchy VARCHAR(200),
+		@RegionId VARCHAR(30),
+		@PortNo INT,
+		@IdWebsite INT;
 
-	SELECT @IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
-		,@IdAccountGroup = IdAccountGroup
-		,@IdAgent = IdRecord
-		,@AccountHierarchy = AccountHierarchy
+	SELECT 
+		@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount),
+		@IdAccountGroup = IdAccountGroup,
+		@IdAgent = IdRecord,
+		@AccountHierarchy = AccountHierarchy
 	FROM AppUser
 	WHERE IdAppUser = @IdAppUser
 
-	SELECT a.IdContact		
-	FROM contact a
-	INNER JOIN lead g ON a.idcontact = g.IdContact
-	LEFT JOIN LeadRecordAssociation f ON g.IdLead = f.IdLead
+	--Gets the IdWebsite
+	SELECT 
+		@IdWebsite = ClientIdWebSite
+	FROM Cache_ParentAccounts
+	WHERE IdAccountGroup = @IdAccountGroup
+		AND IdAccount = @IdAccount
+
+	--Gets the PortNo for DX data
+	SELECT 
+		@PortNo = [Port]
+	FROM [ext].[vw_RENO_Pipelines]
+	WHERE IdWebsite = @IdWebsite
+		AND IdPipelineType = 1;
+
+	--Gets the RegionId by if the region exists under a specific platform
+	SELECT
+		@RegionId = CAST(@RegionId AS VARCHAR(30))
+	FROM [ext].[vw_DX_G_Region]
+	WHERE PortNo = @PortNo 
+		AND CityName = @City
+		AND StateAbbr = @State
+		AND CountryAbbr = @Country;
+			
+	--Gets the RegionId by if the region exists under all platforms
+	IF @RegionId IS NULL
+	BEGIN
+		SELECT
+			@RegionId = CAST(@RegionId AS VARCHAR(30))
+		FROM [ext].[vw_DX_G_Region]
+		WHERE PortNo = 0
+			AND CityName = @City
+			AND StateAbbr = @State
+			AND CountryAbbr = @Country;
+	END
+
+	SELECT 
+		a.IdContact		
+	FROM Contact a
+		INNER JOIN ContactLocation cl
+			ON a.IdContact = cl.IdContact	
+		INNER JOIN ContactTypes ct
+			ON a.IdContact = ct.IdContact
+			AND ct.IdContactType = 5 -- Residential Buyer		
 	WHERE a.IdAccountGroup = @IdAccountGroup
-		AND (a.IdAccount = @IdAccount OR a.AccountHierarchy LIKE @AccountHierarchy + '%')
+		AND a.AccountHierarchy LIKE @AccountHierarchy + '%'
 		AND a.Active = 1
 		AND a.IdAgent = @IdAgent		
-		AND 1 = CASE 
-			WHEN ISNULL(@Country, '') = ''
-				THEN 1
-			WHEN ISNULL(f.Country, '') = @Country
-				THEN 1
-			ELSE 0
-			END
-		AND 1 = CASE 
-			WHEN ISNULL(@State, '') = ''
-				THEN 1
-			WHEN ISNULL(f.STATE, '') = @State
-				THEN 1
-			ELSE 0
-			END
-		AND 1 = CASE 
-			WHEN ISNULL(@City, '') = ''
-				THEN 1
-			WHEN ISNULL(f.City, '') = @City
-				THEN 1
-			ELSE 0
-			END
-		AND 1 = CASE 
-			WHEN ISNULL(@Zip, '') = ''
-				THEN 1
-			WHEN ISNULL(f.Zip, '') = @Zip
-				THEN 1
-			ELSE 0
-			END
 		AND a.IdContact <> @IdContact
+		AND 
+			(
+				@RegionId LIKE CAST(cl.IdRegion AS NVARCHAR(30)) + '%'
+				OR
+				CAST(cl.IdRegion AS NVARCHAR(30)) LIKE @RegionId + '%'
+			);
+
 END
+
 
 GO
 
