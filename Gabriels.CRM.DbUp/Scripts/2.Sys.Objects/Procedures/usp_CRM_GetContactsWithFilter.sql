@@ -68,7 +68,7 @@ BEGIN
 	SET @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
 
 	SELECT @IdWebsite = ClientIdWebsite
-		,@AccountHierarchy = AccountHierarchy
+		  ,@AccountHierarchy = AccountHierarchy
 	FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
@@ -97,7 +97,7 @@ BEGIN
 			OR IdAccount = 0
 			OR @IdAccount = 0
 			)
-		AND @IdAccountGroup = IdAccountGroup
+		AND @IdAccountGroup = IdAccountGroup	
 
 	SELECT @ChildRole = CASE 
 			WHEN P.[Key] = 'has-clearing-center-manager-behavior'
@@ -113,22 +113,18 @@ BEGIN
 			,'has-city-realty-manager-behavior'
 			)
 		AND ACR.IdAppUserContext = @IdAppUserContext
+		
+	IF ISNULL(@IdAgent,'')<>'' AND ISNULL(@IdContacts,'')=''
+	Begin
 
-	IF ISNULL(@IdAgent, '') <> ''
-		AND ISNULL(@IdContacts, '') = ''
-	BEGIN
-		SET @IdContacts = STUFF((
-					SELECT ',' + Convert(VARCHAR, IdContact)
-					FROM Contact WITH (NOLOCK)
-					WHERE IdAccountGroup = @IdAccountGroup
-						AND (
-							IdAccount = @IdAccount
-							OR AccountHierarchy LIKE @AccountHierarchy + '%'
-							)
-						AND IdAgent = @IdAgent
-						AND Active = 1
-					FOR XML PATH('')
-					), 1, 1, '')
+	SET @IdContacts = STUFF((
+						SELECT ',' + Convert(Varchar,IdContact)
+						FROM Contact With(NOLOCK)
+						Where IdAccountGroup=@IdAccountGroup AND (IdAccount=@IdAccount OR AccountHierarchy LIKE @AccountHierarchy+'%')
+						AND IdAgent=@IdAgent AND Active=1
+						FOR XML PATH('')
+						), 1, 1, '')
+
 	END
 
 	DECLARE @SQL NVARCHAR(MAX);
@@ -237,11 +233,9 @@ BEGIN
 			ON a.IdContact = cont.IdContact 
 
 		LEFT JOIN LeadStatus ls WITH(NOLOCK)
-			ON d.IdLeadStatus = ls.IdLeadStatus	
-		LEFT JOIN Configuration_CorpRegionWebsiteMapping CCR
-		ON CCR.CorpIdWebsite = @IdWebsite
+			ON d.IdLeadStatus = ls.IdLeadStatus			
 		LEFT JOIN Cache_Agent cag WITH(NOLOCK)
-			ON a.IdAgent = cag.IdAgent AND (cag.IdWebsite = @IdWebsite	OR cag.IdWebsite = CCR.RegionIdWebsite)
+			ON a.IdAgent = cag.IdAgent AND (cag.IdWebsite = @IdWebsite	OR cag.IdWebsite IN(SELECT RegionIdWebsite FROM Configuration_CorpRegionWebsiteMapping WHERE CorpIdWebsite = @IdWebsite) )
 		LEFT JOIN ContactPreference cop WITH(NOLOCK)
 			ON a.IdContact=cop.IdContact AND @IncludeBudgets=1
 		LEFT JOIN RenterPreference rep WITH(NOLOCK)
@@ -291,6 +285,7 @@ BEGIN
 
 	IF (@SearchTerm IS NOT NULL)
 		SET @SQL = @SQL + ' AND ((ISNULL(a.FirstName,'''')+'' ''+(ISNULL(a.FirstName,'''')+ ''^''+ ISNULL(cee.email,'''') + ''^'' + ISNULL(ca.Address1,'''') + ''^'' + ISNULL(ca.Address2,'''') + ''^'' + ISNULL(ca.City,'''') + ''^'' + ISNULL(ca.State,'''') + ''^'' + ISNULL(ca.Zip,'''') + ''^'' + ISNULL(ca.Country,'''') + ''^'' + ISNULL(cp.Phone,'''')  ) like ''%'' + @SearchTerm + ''%'')'
+
 
 	IF (@Tag IS NOT NULL)
 		AND @Tag <> '-1'
@@ -345,8 +340,7 @@ BEGIN
 			'
 		AND a.IdAccountGroup = @IdAccountGroup
 		AND a.Active = 1
-		AND ISNULL(a.IdAppUserConsultant,'''')=ISNULL(@IdAppUserConsultant,'''')
-		AND (CCR.CorpIdWebsite IS NULL OR cag.IdAgent IS NOT NULL)
+		AND ISNULL(a.IdAppUserConsultant,'''')=ISNULL(@IdAppUserConsultant,'''')		
 		)
 
 	
@@ -425,6 +419,7 @@ BEGIN
 		,@ChildRole = @ChildRole
 		,@AccountHierarchy = @AccountHierarchy
 END
+
 GO
 
 GRANT EXEC
