@@ -374,7 +374,7 @@ namespace LeadManagement.ajax
 										filters.Add("office",
 											currentUser.RecordType == RecordType.Agent || currentUser.IdAccount > 0
 												? currentUser.IdAccount.ToString()
-												: string.Join(",", UserController.ClientOfficesForReassign()
+												: string.Join(",", (await AccountBL.GetOfficesForReassignAsync())
 													.Select(officeInfo => officeInfo.IdAccount)));
 									}
 
