@@ -346,7 +346,9 @@ namespace LeadManagement.ajax
 
 				case AddEmailTemplate:
 					{
-						if (!AuthorizationManager.IsUserAuthorized(PermissionKey.AddTemplates))
+						var isClone = ActionParameters.Exists("IsClone") && ActionParameters.GetBool("IsClone");
+						var idListing = ActionParameters.GetString("IdListing");
+						if (!isClone && string.IsNullOrEmpty(idListing) && !AuthorizationManager.IsUserAuthorized(PermissionKey.AddTemplates))
 						{
 							return new ProcessActionResult
 							{
@@ -372,7 +374,7 @@ namespace LeadManagement.ajax
 								? ActionParameters.GetInt("IdEmailTemplateType")
 								: 20,
 							ActionParameters.GetIntOrNull("NoOfPages"),
-							ActionParameters.GetString("IdListing"),
+							idListing,
 							ActionParameters.GetString("AdditionalData"),
 							ActionParameters.GetString("SocialMediaShareImageUrl"));
 
