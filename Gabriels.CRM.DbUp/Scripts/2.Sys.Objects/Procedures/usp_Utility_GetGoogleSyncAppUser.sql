@@ -115,7 +115,7 @@ BEGIN
 			,gb.GoogleSyncAccessToken			
 			,CASE 
 				WHEN ISNULL(gb.GmailLastSyncTimeStamp, '') = ''
-					THEN NULL
+					THEN gb.DateCreated
 				ELSE gb.GmailLastSyncTimeStamp 
 				END AS 'GmailLastSyncTimeStamp'
 			,gb.GmailLastModifiedToken AS 'GoogleSyncLastModifiedToken'
