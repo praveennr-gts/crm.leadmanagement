@@ -8,11 +8,12 @@ IF OBJECT_ID('usp_Utility_SaveMkAutomationRenderedTemplate') IS NOT NULL
 	DROP PROCEDURE usp_Utility_SaveMkAutomationRenderedTemplate
 GO
 
-CREATE PROCEDURE [dbo].[usp_Utility_SaveMkAutomationRenderedTemplate] @IdMkListingAutomation INT
-	,@IdTemplate INT
-	,@TemplateRenderedContent NVARCHAR(MAX)
-	,@PreviewImageUrl VARCHAR(500)
-	,@TemplateType INT
+CREATE PROCEDURE [dbo].[usp_Utility_SaveMkAutomationRenderedTemplate] 
+	@IdMkListingAutomation INT
+	,@IdTemplate INT = NULL
+	,@TemplateRenderedContent NVARCHAR(MAX) = NULL
+	,@PreviewImageUrl VARCHAR(500) = NULL
+	,@TemplateType VARCHAR(10)
 AS
 BEGIN
 	DECLARE @IdAccount INT
@@ -50,8 +51,12 @@ BEGIN
 	FROM MkAutomation_Settings
 	WHERE IdWebsite = @IdWebsite
 
-	IF @TemplateType = 20
+	IF @TemplateType = 'Email'
 	BEGIN
+		SELECT @IdTemplate = IdTemplateEmail
+		FROM MkAutomation_Settings
+		WHERE IdWebsite = @IdWebsite
+
 		EXEC @IdEmailTemplate = [usp_CRM_CreateEmailTemplates] @IdAccount = @IdAccount
 			,@IdAccountGroup = @IdAccountGroup
 			,@IdAgent = @IdAgent
@@ -70,36 +75,45 @@ BEGIN
 
 		INSERT INTO MkListingAutomation_Templates (
 			IdMkListingAutomation
-			,IdEmailTemplate
+			,IdTemplate
 			,TemplateType
+			,IdBaseTemplate
 			)
 		SELECT @IdMkListingAutomation
 			,@IdEmailTemplate
 			,20
+			,@IdTemplate
 
 		SELECT @IdEmailTemplate AS IdGeneratedTemplate
 	END
 
-	IF @TemplateType = 10
+	IF @TemplateType = 'Print'
 	BEGIN
+		SELECT @IdTemplate = IdTemplate
+		FROM MkAutomation_PrintTemplates
+		WHERE IdWebsite = @IdWebsite
+
 		EXEC @IdPrintTemplate = [usp_Listing_CreateListingDocument] @IdListing = @IdListing
 			,@IdDocumentType = 10
 			,@DocumentName = @Name
 			,@IdAppuser = @IdAppUser
+			,@ReturnResult = 0
+			,@IdDocumentTemplate = @IdTemplate
 
 		INSERT INTO MkListingAutomation_Templates (
 			IdMkListingAutomation
-			,IdEmailTemplate
+			,IdTemplate
 			,TemplateType
+			,IdBaseTemplate
 			)
 		SELECT @IdMkListingAutomation
 			,@IdPrintTemplate
 			,10
+			,@IdTemplate
 
 		SELECT @IdPrintTemplate AS IdGeneratedTemplate
 	END
 END
-GO
 
 GRANT EXEC
 	ON [dbo].usp_Utility_SaveMkAutomationRenderedTemplate
