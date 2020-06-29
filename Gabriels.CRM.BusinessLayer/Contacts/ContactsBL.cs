@@ -605,8 +605,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 					}
 				}
 			}
-			
-			isSuccessful = isSuccessful && await _contactsDAL.DeleteContactAsync(idContact) > 0;
+
+			var user = _applicationUserProvider.GetApplicationUser();
+			isSuccessful = isSuccessful && await _contactsDAL.DeleteContactAsync(user.IdAppUser, idContact) > 0;
 
 			if (isSuccessful && _elasticSearchConfigurationProvider.Enabled)
 			{

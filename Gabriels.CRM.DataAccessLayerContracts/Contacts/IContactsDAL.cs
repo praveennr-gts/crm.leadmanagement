@@ -26,7 +26,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 
 		Task<ContactResultInfo> UpdateContactAsync(ContactInfo contactInfo, int idWebsite, int idAppUser);
 
-		Task<int> DeleteContactAsync(int idContact);
+		Task<int> DeleteContactAsync(int idAppUser, int idContact);
 
 		Task<IEnumerable<ContactFamilyMemberInfo>> GetContactFamilyMembersByIdContactAsync(int idContact);
 
@@ -170,9 +170,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 
 		Task BulkUpdateContactAgentAsync(IEnumerable<IntValueInfo> idContacts, int idAppUser, string idAgent);
 
-		Task BulkUpdateContactSharedAgentAsync(int idAppUser, IEnumerable<IntValueInfo> idContacts,
-			IEnumerable<IntValueInfo> idAgents);
-
 		Task BulkUpdateContactExternalSyncIdAsync(IEnumerable<ContactBulkSyncInfo> contactsBulkSync);
 
 		Task LogUnsubscribedContact(int userIdAppUser, int idContact);
@@ -183,5 +180,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 		Task<IEnumerable<int>> GetContactsByIdCampaign(int idCampaign, int idAppUserContext);
 
 		Task<IEnumerable<ContactPhoneInfo>> GetContactPhonesByIdContactAsync(int idContact);
+
+		Task BulkUpdateContactSharedAgentAsync(int idAppUserContext, IEnumerable<IntValueInfo> idContacts,
+			IEnumerable<IntValueInfo> idAgents);
 	}
 }

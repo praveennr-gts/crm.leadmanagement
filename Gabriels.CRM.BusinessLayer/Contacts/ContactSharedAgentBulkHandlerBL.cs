@@ -39,7 +39,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			var idContactsInfo = Mapper.Map<IEnumerable<IntValueInfo>>(idContacts);
 			var idAgentsInfo = Mapper.Map<IEnumerable<IntValueInfo>>(idContacts);
 
-			await _contactsDAL.BulkUpdateContactSharedAgentAsync(user.IdAppUser, idContactsInfo, idAgentsInfo);
+			await _contactsDAL.BulkUpdateContactSharedAgentAsync(user.CurrentContext.IdAppUserContext, idContactsInfo, idAgentsInfo);
 
 			//await _contactsDAL.BulkUpdateContactESAgentAsync(idContacts.ToList().ConvertAll(p => p.Value),
 			//	appUserAgentInfo.IdAccountGroup, appUserAgentInfo.IdAccount, appUserAgentInfo.AccountHierarchy,
