@@ -42,6 +42,8 @@ BEGIN
 		,b.IdAppUser
 	FROM Cache_agent a WITH (NOLOCK)
 	INNER JOIN Appuser b WITH (NOLOCK) ON a.IdAgent = b.IdRecord
+		AND a.IdAccountGroup = b.IdAccountGroup
+		AND a.IdAccount = b.IdAccount
 	INNER JOIN Cache_ParentAccounts c WITH (NOLOCK) ON a.IdAccountGroup = c.IdAccountGroup
 		AND a.IdAccount = c.IdAccount
 	LEFT JOIN @AccountHierarchy AH ON AH.IdAccountGroup = C.IdAccountGroup

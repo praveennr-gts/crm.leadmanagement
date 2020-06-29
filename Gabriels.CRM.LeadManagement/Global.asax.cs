@@ -41,7 +41,6 @@ namespace Gabriels.CRM.LeadManagement
 				? "http://localhost:9411"
 				: LeadManagementHelper.GetEnvironmentVariable("FileServiceUrl");
 			LeadManagementHelper.ChartingServiceUrl = LeadManagementHelper.GetEnvironmentVariable("ChartingServiceUrl");
-			LeadManagementHelper.EmailServiceUrl = LeadManagementHelper.GetEnvironmentVariable("EmailServiceUrl");
 			LeadManagementHelper.AdminV4SSOUrl = LeadManagementHelper.GetEnvironmentVariable("AdminV4SSOUrl");
 			LeadManagementHelper.IsDebugEnabled = HttpContext.Current.IsDebuggingEnabled;
 

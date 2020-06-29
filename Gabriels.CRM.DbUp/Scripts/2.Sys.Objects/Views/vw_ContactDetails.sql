@@ -12,6 +12,7 @@ AS
 SELECT Idcontact
 	,IdAccountGroup
 	,IdAccount
+	,AccountHierarchy
 	,IdParentContact
 	,IdAgent
 	,FirstName
@@ -50,5 +51,3 @@ SELECT Idcontact
 FROM contact a WITH (NOLOCK)
 WHERE a.active = 1
 GO
-
-

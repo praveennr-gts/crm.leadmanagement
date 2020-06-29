@@ -293,6 +293,8 @@
     <Compile Include="Help\IConfluenceHelpBL.cs" />
     <Compile Include="Help\ITooltipHtmlNodesProvider.cs" />
     <Compile Include="Help\TooltipHtmlNodesProvider.cs" />
+    <Compile Include="ListingDocuments\IListingDocumentsBL.cs" />
+    <Compile Include="ListingDocuments\ListingDocumentsBL.cs" />
     <Compile Include="ListingSearch\IListingSearchBL.cs" />
     <Compile Include="ListingSearch\IContactsByIdCampaignSearcher.cs" />
     <Compile Include="ListingSearch\ListingSearchBL.cs" />

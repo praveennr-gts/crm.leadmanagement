@@ -1,6 +1,7 @@
 ﻿using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Entities.Templates;
 using Gabriels.CRM.BusinessLayer.Templates;
+using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Utilities;
 using Gabriels.CRM.LeadManagement;
 using System;
@@ -345,42 +346,57 @@ namespace LeadManagement.ajax
 
 				case AddEmailTemplate:
 					{
-						if (action == AddEmailTemplate || ActionParameters.GetInt("IdEmailTemplate") > 0)
+						var isClone = ActionParameters.Exists("IsClone") && ActionParameters.GetBool("IsClone");
+						var idListing = ActionParameters.GetString("IdListing");
+						if (!isClone && string.IsNullOrEmpty(idListing) && !AuthorizationManager.IsUserAuthorized(PermissionKey.AddTemplates))
 						{
-							var idEmailTemplate = TemplateController.AddTemplate(
-								ActionParameters.GetString("Name"),
-								ActionParameters.Exists("IdEmailTemplateGroup")
-									? ActionParameters.GetInt("IdEmailTemplateGroup")
-									: 0, //default by default :)
-								ActionParameters.Exists("DefaultCC") ? ActionParameters.GetString("DefaultCC") : null,
-								ActionParameters.Exists("DefaultBCC") ? ActionParameters.GetString("DefaultBCC") : null,
-								ActionParameters.Exists("UseTemplateStudio")
-									? ActionParameters.GetString("UseTemplateStudio")
-									: "N",
-								ActionParameters.GetString("Subject"),
-								ActionParameters.GetString("Body"),
-								ActionParameters.Exists("IdEmailTemplateType") &&
-								ActionParameters.GetInt("IdEmailTemplateType") > 0
-									? ActionParameters.GetInt("IdEmailTemplateType")
-									: 20,
-								ActionParameters.GetIntOrNull("NoOfPages"),
-								ActionParameters.GetString("IdListing"),
-								ActionParameters.GetString("AdditionalData"),
-								ActionParameters.GetString("SocialMediaShareImageUrl"));
-
 							return new ProcessActionResult
 							{
-								Status = idEmailTemplate > 0,
-								Message = idEmailTemplate > 0 ? "New template has been created" : "Error creating template",
-								Data = new { IdEmailTemplate = idEmailTemplate }
+								Status = false,
+								Message = "ErrorAuthorizingAction"
 							};
 						}
 
-						break;
+						var idEmailTemplate = TemplateController.AddTemplate(
+							ActionParameters.GetString("Name"),
+							ActionParameters.Exists("IdEmailTemplateGroup")
+								? ActionParameters.GetInt("IdEmailTemplateGroup")
+								: 0, //default by default :)
+							ActionParameters.Exists("DefaultCC") ? ActionParameters.GetString("DefaultCC") : null,
+							ActionParameters.Exists("DefaultBCC") ? ActionParameters.GetString("DefaultBCC") : null,
+							ActionParameters.Exists("UseTemplateStudio")
+								? ActionParameters.GetString("UseTemplateStudio")
+								: "N",
+							ActionParameters.GetString("Subject"),
+							ActionParameters.GetString("Body"),
+							ActionParameters.Exists("IdEmailTemplateType") &&
+							ActionParameters.GetInt("IdEmailTemplateType") > 0
+								? ActionParameters.GetInt("IdEmailTemplateType")
+								: 20,
+							ActionParameters.GetIntOrNull("NoOfPages"),
+							idListing,
+							ActionParameters.GetString("AdditionalData"),
+							ActionParameters.GetString("SocialMediaShareImageUrl"));
+
+						return new ProcessActionResult
+						{
+							Status = idEmailTemplate > 0,
+							Message = idEmailTemplate > 0 ? "New template has been created" : "Error creating template",
+							Data = new { IdEmailTemplate = idEmailTemplate }
+						};
 					}
 
 				case UpdateEmailTemplate:
 					{
+						if (!AuthorizationManager.IsUserAuthorized(PermissionKey.EditTemplates))
+						{
+							return new ProcessActionResult
+							{
+								Status = false,
+								Message = "ErrorAuthorizingAction"
+							};
+						}
+
 						string defaultFrom = null;
 						if (ActionParameters.Exists("DefaultFromName"))
 						{
