@@ -1,4 +1,4 @@
-IF NOT EXISTS (
+/*IF NOT EXISTS (
 		SELECT 1
 		FROM Configuration_Feature
 		WHERE IdAccountGroup = 526
@@ -44,4 +44,4 @@ BEGIN
 END
 GO
 EXEC sp_rename 'usp_CRM_GetTeamMembersByTeamLeadIdAppUser', 'usp_CRM_GetTeamMembersThatAllowContactsByTeamLead'
-GO
+GO*/
