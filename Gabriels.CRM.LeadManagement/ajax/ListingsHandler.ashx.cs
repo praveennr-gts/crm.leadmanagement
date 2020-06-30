@@ -22,6 +22,7 @@ using System.Net;
 using System.Threading.Tasks;
 using System.Web;
 using System.Web.SessionState;
+using Gabriels.CRM.BusinessLayer.Configuration;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 using ContactType = Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType;
 
@@ -87,6 +88,7 @@ namespace LeadManagement.ajax
 		private const string ViewTemporaryOffMarketListings = "ViewTemporaryOffMarketListings";
 		private const string ViewMlsListings = "ViewMlsListings";
 		private const string ViewSIRNetworkListings = "ViewSIRNetworkListings";
+		private const string ViewSharedListings = "ViewSharedListings";
 
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
 		public IListingsBL ListingsBL { get; set; }
@@ -325,13 +327,9 @@ namespace LeadManagement.ajax
 									throw new AuthorizationException();
 								}
 
-								var filteredListings = await ListingsBL.GetFilteredListingsAsync(ActionParameters.GetParameters());
-
-								//reset comments long - we don't need them on frontend 
-								foreach (var listing in filteredListings.Item1)
-								{
-									listing.CommentsLong = string.Empty;
-								}
+								var filteredListings = await ListingsBL.GetFilteredListingsAsync(
+									ActionParameters.GetParameters(),
+									fields: new[] {"description.details.full"}, excludeFields: true);
 
 								result.Status = true;
 								result.Data = new
@@ -499,13 +497,8 @@ namespace LeadManagement.ajax
 
 							myListings = await ListingsBL.GetFilteredListingsAsync(
 								filters, 
-								Gabriels.CRM.BusinessLayer.Entities.Enums.ListingFilterType.AgentListings);
-
-							//reset comments long - we dont need them on frontend 
-							foreach (var listing in myListings.Item1)
-							{
-								listing.CommentsLong = "";
-							}
+								Gabriels.CRM.BusinessLayer.Entities.Enums.ListingFilterType.AgentListings,
+								fields: new[] { "description.details.full" }, excludeFields: true);
 						}
 						else if (type == 4)
 						{
@@ -551,6 +544,58 @@ namespace LeadManagement.ajax
 					}
 				}
 
+				case ViewSharedListings:
+					{
+						try
+						{
+							if (!FeatureConfiguration.IsFeatureEnabled("enableSharedListings") ||
+						    !AuthorizationManager.IsUserAuthorized(PermissionKey.ViewSharedListings))
+							{
+								return new ProcessActionResult
+								{
+									Status = false,
+									Message = "ErrorAuthorizingAction"
+								};
+
+							}
+
+							var filters = ActionParameters.GetParameters();
+							filters.Add("sharedListings", true);
+
+							if (FeatureConfiguration.IsFeatureEnabled("enableViewTeamMembersListings"))
+							{
+								var idAgentsFromTeam = (await AccountBL.GetTeamMembersByIdAppUserForListingsAsync()).Select(agent => agent.IdAgent);
+								filters.Add("idagentsfromteam", string.Join(",", idAgentsFromTeam));
+							}
+
+							var sharedListings = await ListingsBL.GetFilteredListingsAsync(
+								filters,
+								Gabriels.CRM.BusinessLayer.Entities.Enums.ListingFilterType.AgentListings,
+								ActionParameters.GetInt("type") == 4 ? ElasticSearchType.OfflineListings : ElasticSearchType.Listings,
+								new [] { "description.details.full" }, true);
+
+							return new ProcessActionResult
+							{
+								Status = true,
+								Data = new
+								{
+									totalListingCount = sharedListings.Item2,
+									listings = sharedListings.Item1
+								}
+							};
+						}
+						catch (Exception ex)
+						{
+							ExceptionLogger.LogException(new CRMException(
+								$"Listing:ViewSharedListings {LeadManagementHelper.Serialize(ActionParameters)}", ex));
+							return new ProcessActionResult
+							{
+								Status = false,
+								Data = new { totalListingCount = 0, listings = new List<string>() }
+							};
+						}
+					}
+
 				case ViewCompanyListings:
 				{
 					var type = ActionParameters.GetInt("type");
@@ -564,13 +609,10 @@ namespace LeadManagement.ajax
 								throw new AuthorizationException();
 							}
 
-							var filteredListings = await ListingsBL.GetFilteredListingsAsync(ActionParameters.GetParameters(), Gabriels.CRM.BusinessLayer.Entities.Enums.ListingFilterType.CompanyListings);
-
-							//reset comments long - we dont need them on frontend 
-							foreach (var listing in filteredListings.Item1)
-							{
-								listing.CommentsLong = "";
-							}
+							var filteredListings = await ListingsBL.GetFilteredListingsAsync(
+								ActionParameters.GetParameters(),
+								Gabriels.CRM.BusinessLayer.Entities.Enums.ListingFilterType.CompanyListings,
+								fields: new[] {"description.details.full"}, excludeFields: true);
 
 							result.Status = true;
 							result.Data = new
@@ -609,13 +651,10 @@ namespace LeadManagement.ajax
 									throw new AuthorizationException();
 								}
 
-								var filteredListings = await ListingsBL.GetFilteredListingsAsync(ActionParameters.GetParameters(), Gabriels.CRM.BusinessLayer.Entities.Enums.ListingFilterType.MlsListings);
-
-								//reset comments long - we dont need them on frontend 
-								foreach (var listing in filteredListings.Item1)
-								{
-									listing.CommentsLong = "";
-								}
+								var filteredListings = await ListingsBL.GetFilteredListingsAsync(
+									ActionParameters.GetParameters(),
+									Gabriels.CRM.BusinessLayer.Entities.Enums.ListingFilterType.MlsListings,
+									fields: new[] {"description.details.full"}, excludeFields: true);
 
 								result.Status = true;
 								result.Data = new
@@ -658,13 +697,9 @@ namespace LeadManagement.ajax
 							filters.Add("idagentsfromteam", string.Join(",", idAgentsFromTeam));
 						}
 
-						var filteredListings = await ListingsBL.GetFilteredListingsAsync(filters, Gabriels.CRM.BusinessLayer.Entities.Enums.ListingFilterType.AgentSoldListings);
-
-						//reset comments long - we dont need them on frontend 
-						foreach (var listing in filteredListings.Item1)
-						{
-							listing.CommentsLong = "";
-						}
+						var filteredListings = await ListingsBL.GetFilteredListingsAsync(filters,
+							Gabriels.CRM.BusinessLayer.Entities.Enums.ListingFilterType.AgentSoldListings,
+							fields: new[] {"description.details.full"}, excludeFields: true);
 
 						return new ProcessActionResult
 						{
@@ -818,7 +853,7 @@ namespace LeadManagement.ajax
 				{
 					try
 					{
-						if (!FeatureConfiguration.IsFeatureEnabled("enableSIRNetworkListings") ||
+						if (!FeatureConfiguration.IsFeatureEnabled(FeatureFlags.EnableSIRNetworkListings) ||
 						    !AuthorizationManager.IsUserAuthorized(PermissionKey.ViewSIRNetworkListings))
 						{
 							return new ProcessActionResult
@@ -831,6 +866,11 @@ namespace LeadManagement.ajax
 
 						var filters = ActionParameters.GetParameters();
 						filters.Add("sirnetworklistings", true);
+						filters.Add(FeatureFlags.IdAccountGroupForGLSListings.ToLowerInvariant(),
+							currentUser.Configuration.Current.ContainsKey(FeatureFlags.IdAccountGroupForGLSListings)
+								? currentUser.Configuration.Current[FeatureFlags.IdAccountGroupForGLSListings]
+								: null);
+
 
 						var listings = await ListingsBL.GetFilteredListingsAsync(filters);
 

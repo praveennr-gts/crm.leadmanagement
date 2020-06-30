@@ -9,5 +9,9 @@
 		public const string EnableReSourceSync = "enableSyncWithResource";
 		
 		public const string EnableTeamLeadToViewTeamContacts = "enableTeamLeadToViewTeamContacts";
+
+		public const string EnableSIRNetworkListings = "enableSIRNetworkListings";
+
+		public const string IdAccountGroupForGLSListings = "idAccountGroupForGLSListings";
 	}
 }

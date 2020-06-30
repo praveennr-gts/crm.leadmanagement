@@ -70,7 +70,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Listings
 			int recordsFrom = 0,
 			int size = 500,
 			string orderBy = null,
-			bool orderAscending = false);
+			bool orderAscending = false, 
+			bool excludeFields = false);
 
 		Task<Tuple<IEnumerable<ListingESInfo>, int>> GetRecordsByIdsAsync(string accountHierarchy, string[] ids, string[] fields, ElasticSearchType elasticSearchType);
 

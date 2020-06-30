@@ -4,16 +4,11 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_GetTeamMembersByTeamLeadIdAppUser') IS NOT NULL
-	DROP PROCEDURE usp_CRM_GetTeamMembersByTeamLeadIdAppUser
+IF OBJECT_ID('usp_CRM_GetTeamMembersThatAllowContactsByTeamLead') IS NOT NULL
+	DROP PROCEDURE usp_CRM_GetTeamMembersThatAllowContactsByTeamLead
 GO
--- =============================================
--- Author:		Robert Gheorghitoiu
--- Create date: 03.15.2019
--- Description:	The procedure is used to get team members by idappuser
--- =============================================
---SELECT dbo.usp_CRM_GetTeamMembersByTeamLeadIdAppUser 208
-CREATE PROCEDURE [dbo].[usp_CRM_GetTeamMembersByTeamLeadIdAppUser] 
+
+CREATE PROCEDURE [dbo].[usp_CRM_GetTeamMembersThatAllowContactsByTeamLead]
 	@IdAppUser INT
 AS
 BEGIN
@@ -40,5 +35,5 @@ BEGIN
 			)
 END
 GRANT EXEC
-	ON [dbo].usp_CRM_GetTeamMembersByTeamLeadIdAppUser
+	ON [dbo].usp_CRM_GetTeamMembersThatAllowContactsByTeamLead
 	TO [crm]

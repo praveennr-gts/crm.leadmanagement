@@ -21,6 +21,7 @@ using System.Web.SessionState;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 using Gabriels.CRM.BusinessLayer.MessageCenter;
 using Gabriels.CRM.Common.Enums;
+using LeadManagement.Utilities;
 
 namespace LeadManagement.ajax
 {
@@ -894,7 +895,7 @@ namespace LeadManagement.ajax
 					//TODO: once we need more broad usage we can change the name as well as what we return
 					//TODO: right now we are using it only in upload-protected-manager and upload-manager module only 
 					var fileServiceUrl = LeadManagementHelper.FileServiceUrl;
-					var emailServiceUrl = LeadManagementHelper.EmailServiceUrl;
+					var emailServiceUrl = SiteSettings.Current.EmailServiceUrl;
 					var chartingServiceUrl = LeadManagementHelper.ChartingServiceUrl;
 					var uploadSettings = new
 					{

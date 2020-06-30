@@ -9,6 +9,7 @@ using System.Threading.Tasks;
 using System.Web;
 using System.Web.SessionState;
 using Gabriels.CRM.Common.Logging;
+using Gabriels.CRM.BusinessLayer.ListingDocuments;
 
 namespace LeadManagement.ajax
 {
@@ -27,8 +28,10 @@ namespace LeadManagement.ajax
 		private const string AddListingDocument = "AddListingDocument";
 		private const string AddApprovalTaskPrint = "AddApprovalTaskPrint";
 		private const string InitiateXpressDocsPrintOrder = "InitiateXpressDocsPrintOrder";
+		private const string DeleteMkAutomationListingDocuments = "DeleteMkAutomationListingDocuments";
 
 		public IListingsBL ListingsBL { get; set; }
+		public IListingDocumentsBL ListingDocumentsBL { get; set; }
 
 		public IXpressDocsServiceProviderBL XpressDocsServiceProviderBL { get; set; }
 
@@ -227,6 +230,22 @@ namespace LeadManagement.ajax
 						break;
 					}
 
+				case DeleteMkAutomationListingDocuments:
+					{
+						if (ActionParameters.Exists("IdMkAutomationPackage") && ActionParameters.GetInt("IdMkAutomationPackage") > 0)
+						{
+							status = await ListingDocumentsBL.DeleteMkAutomationListingDocumentsAsync(ActionParameters.GetInt("IdMkAutomationPackage"));
+							
+							return new ProcessActionResult
+							{
+								Status = status
+							};
+						}
+
+						HandleError((int)HttpStatusCode.InternalServerError, "Invalid parameters for action");
+						break;
+
+					}
 				default:
 					{
 						throw new Exception($"Action implementation is missing for {action}.");

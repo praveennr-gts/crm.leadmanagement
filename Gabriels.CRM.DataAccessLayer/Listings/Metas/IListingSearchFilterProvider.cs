@@ -8,7 +8,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Search
 	{
 		QueryContainer GetAccountsHierarchyFilter(string[] accountsHierarchy);
 
-		QueryContainer GetIdAgentFilter(string idAgent);
+		QueryContainer GetIdAgentsFilter(string[] idAgents);
 
 		QueryContainer GetIdAgentsSharedFilter(string[] idAgentArray);
 

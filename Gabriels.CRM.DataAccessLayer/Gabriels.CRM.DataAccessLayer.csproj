@@ -222,6 +222,7 @@
     <Compile Include="EWS\EWSDAL.cs" />
     <Compile Include="Files\FilesDAL.cs" />
     <Compile Include="Help\ConfluenceHelpDAL.cs" />
+    <Compile Include="ListingDocuments\ListingDocumentsDAL.cs" />
     <Compile Include="ListingSearch\ListingSearchDAL.cs" />
     <Compile Include="ListingSearch\ListingSearchFiltersDAL.cs" />
     <Compile Include="ListingSearch\ListingSearchTemplatesDAL.cs" />

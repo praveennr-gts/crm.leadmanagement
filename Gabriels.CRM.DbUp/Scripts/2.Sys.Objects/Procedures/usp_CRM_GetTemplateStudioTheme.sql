@@ -1,4 +1,3 @@
-
 SET ANSI_NULLS ON
 GO
 
@@ -132,25 +131,37 @@ BEGIN
 				)
 			OR @Configuration_EnvironmentVariable <> 'Production'
 			)
-		AND 1 = CASE WHEN ISNULL(@Section, '') = '' THEN 1 WHEN @Section = 'lead'
+		AND 1 = CASE 
+			WHEN ISNULL(@Section, '') = ''
+				THEN 1
+			WHEN @Section = 'lead'
 				AND ISNULL(a.ThemeFlag, '') IN (
 					'lead'
 					,'Thank You'
-					) THEN 1 WHEN @Section = 'xcelerate'
-				AND ISNULL(a.ThemeGroup, '') = 'Xcelerate Library' THEN 1 WHEN @Section IN (
+					)
+				THEN 1
+			WHEN @Section = 'xcelerate'
+				AND ISNULL(a.ThemeGroup, '') = 'Xcelerate Library'
+				THEN 1
+			WHEN @Section IN (
 					'company'
 					,'company_themes'
 					)
 				AND (
 					(
 						@IdAccountGroup = a.IdAccountGroup
-						AND @IdAccount = a.IdAccount
+						AND (
+							@IdAccount = a.IdAccount
+							OR @AccountHierarchy LIKE a.AccountHierarchy + '%'
+							)
 						)
 					OR (
 						@IdAccountGroup = a.IdAccountGroup
 						AND a.IdAccount = 0
 						)
-					) THEN 1 WHEN @Section = 'general'
+					)
+				THEN 1
+			WHEN @Section = 'general'
 				AND (
 					(
 						(
@@ -166,7 +177,10 @@ BEGIN
 						a.IdAccountGroup = 0
 						AND a.IdAccount = 0
 						)
-					) THEN 1 ELSE 0 END
+					)
+				THEN 1
+			ELSE 0
+			END
 		AND (
 			CP.ClientIdWebSite = @IdWebsite
 			OR CCRM.RegionIdWebsite IS NOT NULL
@@ -174,8 +188,24 @@ BEGIN
 			)
 	ORDER BY IdAccountGroup DESC
 		,IdAccount DESC
-		,CASE WHEN ISNULL(CONVERT(VARCHAR, Sortorder), '') = '' THEN 2 ELSE 1 END
-		,CASE WHEN ThemeGroup = 'Media Watch' THEN 1 WHEN ThemeGroup LIKE '20% Real Trends' THEN 2 WHEN ThemeGroup = 'At This Moment' THEN 3 WHEN ThemeGroup = 'Art & Home' THEN 4 WHEN ThemeGroup = 'Announcements' THEN 5 ELSE 5 END
+		,CASE 
+			WHEN ISNULL(CONVERT(VARCHAR, Sortorder), '') = ''
+				THEN 2
+			ELSE 1
+			END
+		,CASE 
+			WHEN ThemeGroup = 'Media Watch'
+				THEN 1
+			WHEN ThemeGroup LIKE '20% Real Trends'
+				THEN 2
+			WHEN ThemeGroup = 'At This Moment'
+				THEN 3
+			WHEN ThemeGroup = 'Art & Home'
+				THEN 4
+			WHEN ThemeGroup = 'Announcements'
+				THEN 5
+			ELSE 5
+			END
 		,IdTheme DESC
 		,Sortorder DESC
 END
