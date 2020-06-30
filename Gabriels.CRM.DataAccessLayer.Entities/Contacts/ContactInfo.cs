@@ -92,5 +92,6 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Contacts
 		public IEnumerable<SecondaryOwnerInfo> SecondaryOwners { get; set; }
 		public ExternalSyncInfo ExternalSyncInfo { get; set; }
 		public bool IsAssignedThroughRouting { get; set; }
+		public List<int> SharedIdAppUsers { get; set; }
 	}
 }

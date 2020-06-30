@@ -43,6 +43,7 @@ namespace LeadManagement.ajax
 		private const string ViewAll = "ViewAll";
 		private const string UpdateContactTag = "UpdateContactTag";
 		private const string UpdateContactSharedAgent = "UpdateContactSharedAgent";
+		private const string GetAgentsDetailsByIds = "GetAgentsDetailsByIds";
 		private const string AddContactTag = "AddContactTag";
 		private const string GetTags = "GetTags";
 		private const string TagContacts = "TagContacts";
@@ -338,6 +339,20 @@ namespace LeadManagement.ajax
 					return new ProcessActionResult
 					{
 						Status = true
+					};
+				}
+
+				case GetAgentsDetailsByIds:
+				{
+					var idAgents = (List<IntValue>) LeadManagementHelper.Deserialize(
+						ActionParameters.GetString("idAgents", "[]"), typeof(List<IntValue>));
+					var agents = await ContactsBL.GetAgentsDetailsByIdsAsync(idAgents);
+
+					return new ProcessActionResult
+					{
+						Message = string.Empty,
+						Status = true,
+						Data = new { agents = agents.ToArray()}
 					};
 				}
 

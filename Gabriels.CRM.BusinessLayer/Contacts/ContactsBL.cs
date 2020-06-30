@@ -32,6 +32,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Listings;
 
 namespace Gabriels.CRM.BusinessLayer.Contacts
@@ -1425,6 +1426,33 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			var result = await _contactsDAL.GetActivityTypesAsync(user.IdAccountGroup, user.IdAccount, user.IdAgent, isCustomer, isCompanyLead, idTeam);
 
 			return Mapper.Map<IEnumerable<ActivityType>>(result);
+		}
+
+		public async Task AddContactSharedAgent(int idContact, IEnumerable<IntValue> idAgents)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			var idAgentsInfo = Mapper.Map<IEnumerable<IntValueInfo>>(idAgents);
+			await _contactsDAL.AddContactSharedAgent(user.IdAppUser, idContact, idAgentsInfo);
+		}
+
+		/// <summary>
+		/// 
+		/// </summary>
+		/// <param name="idContact"></param>
+		/// <returns></returns>
+		public async Task<IEnumerable<Agent>> GetContactSharedAgentsByIdContact(int idContact)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			var result = await _contactsDAL.GetContactSharedAgentsByIdContact(user.IdAppUser, idContact);
+			return Mapper.Map<IEnumerable<Agent>>(result);
+		}
+
+		public async Task<IEnumerable<Agent>> GetAgentsDetailsByIdsAsync(IEnumerable<IntValue> idAgents)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			var idAgentsInfo = Mapper.Map<IEnumerable<IntValueInfo>>(idAgents);
+			var result = await _contactsDAL.GetAgentsDetailsByIdsAsync(user.IdAppUser, idAgentsInfo);
+			return Mapper.Map<IEnumerable<Agent>>(result);
 		}
 	}
 }

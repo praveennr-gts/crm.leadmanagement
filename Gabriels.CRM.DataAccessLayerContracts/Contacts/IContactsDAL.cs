@@ -6,6 +6,7 @@ using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Gabriels.CRM.DataAccessLayer.Entities.Account;
 
 namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 {
@@ -183,5 +184,13 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 
 		Task BulkUpdateContactSharedAgentAsync(int idAppUserContext, IEnumerable<IntValueInfo> idContacts,
 			IEnumerable<IntValueInfo> idAgents);
+
+		Task UpdateContactSharedAgent(int idAppUser, int idContact, IEnumerable<IntValueInfo> idAgents);
+
+		Task AddContactSharedAgent(int idAppUser, int idContact, IEnumerable<IntValueInfo> idAgents);
+
+		Task<IEnumerable<AgentInfo>> GetContactSharedAgentsByIdContact(int idAppUser, int idContact);
+
+		Task<IEnumerable<AgentInfo>> GetAgentsDetailsByIdsAsync(int idAppUser, IEnumerable<IntValueInfo> idAgents);
 	}
 }

@@ -8,6 +8,7 @@ using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Gabriels.CRM.BusinessLayer.Entities.Account;
 
 namespace Gabriels.CRM.BusinessLayer.Contacts
 {
@@ -118,6 +119,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		Task<WidgetsStats> GetWidgetsStatsAsync(int idAppUser);
 
 		Task<IEnumerable<ActivityType>> GetActivityTypesAsync(bool isCustomer, bool isCompanyLead, string idTeam = null);
+
+		Task<IEnumerable<Agent>> GetAgentsDetailsByIdsAsync(IEnumerable<IntValue> idAgents);
 
 	}
 }

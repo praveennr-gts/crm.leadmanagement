@@ -77,33 +77,39 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 
 		public QueryContainer GetAgentFilter(IEnumerable<string> idAgents)
 		{
-			if (idAgents == null || !idAgents.Any()) return null;
-
-			return new QueryContainerDescriptor<ContactESInfo>().Terms(term => term.Field(field => field.IdAgent).Terms(idAgents));
+			return idAgents == null || !idAgents.Any()
+				? null
+				: new QueryContainerDescriptor<ContactESInfo>().Terms(term =>
+					term.Field(field => field.IdAgent).Terms(idAgents));
 		}
 
-		public QueryContainer GetAgentFilter(string idAgent, bool allowBrokerAccessAgentContacts, IEnumerable<string> sharedTags)
+		public QueryContainer GetAgentFilter(string idAgent, bool allowBrokerAccessAgentContacts,
+			IEnumerable<string> sharedTags)
 		{
 			var agentFilter = idAgent == string.Empty
-									? !new QueryContainerDescriptor<ContactESInfo>().Exists(exists => exists.Field(field => field.IdAgent))
-									: new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.IdAgent).Value(idAgent));
+				? !new QueryContainerDescriptor<ContactESInfo>().Exists(exists => exists.Field(field => field.IdAgent))
+				: new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field =>
+					field.IdAgent).Value(idAgent));
 
-			if (!allowBrokerAccessAgentContacts)
+			if (allowBrokerAccessAgentContacts)
 			{
-				var sharedFilter = new QueryContainerDescriptor<ContactESInfo>().Terms(term => term.Field(field => field.Tags).Terms(sharedTags));
-				
-				return agentFilter && (sharedFilter || new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.Lead.Flag).Value(_companyLeadFlagProvider.Value)));
+				return agentFilter;
 			}
-			
-			return agentFilter;
+
+			var sharedFilter = new QueryContainerDescriptor<ContactESInfo>().Terms(term =>
+				term.Field(field => field.Tags).Terms(sharedTags));
+
+			return agentFilter && (sharedFilter || new QueryContainerDescriptor<ContactESInfo>().Term(term =>
+				                       term.Field(field => field.Lead.Flag).Value(_companyLeadFlagProvider.Value)));
 		}
 
 		public QueryContainer GetSecondaryOwnerFilter(string accountHierarchy)
 		{
 			return new QueryContainerDescriptor<ContactESInfo>().Nested(
-							nested => nested.Path(path => path.SecondaryOwners)
-											.Query(query => query.Term(term => term.Field(field => field.SecondaryOwners.First().AccountHierarchy)
-																				   .Value(accountHierarchy))));
+				nested => nested.Path(path => path.SecondaryOwners)
+					.Query(query => query.Term(term => term
+						.Field(field => field.SecondaryOwners.First().AccountHierarchy)
+						.Value(accountHierarchy))));
 		}
 
 		public QueryContainer GetSecondaryOwnerFilter(int idAppUser)
@@ -323,15 +329,22 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 
 		public QueryContainer GetConsultantsFilter(IEnumerable<int> idAppUserConsultants, bool secondaryOwnerAssignment)
 		{
-			if (idAppUserConsultants == null || !idAppUserConsultants.Any()) return null;
+			if (idAppUserConsultants == null || !idAppUserConsultants.Any())
+			{
+				return null;
+			}
 
 			if (secondaryOwnerAssignment)
-				return new QueryContainerDescriptor<ContactESInfo>().Nested(
-						nested => nested.Path(path => path.SecondaryOwners)
-										.Query(query => query.Terms(term => term.Field(field => field.SecondaryOwners.First().IdAppUser).Terms(idAppUserConsultants))));
+			{
+				return new QueryContainerDescriptor<ContactESInfo>().Nested(nested => nested.Path(path =>
+					path.SecondaryOwners).Query(query => query.Terms(term =>
+					term.Field(field => field.SecondaryOwners.First().IdAppUser).Terms(idAppUserConsultants))));
+			}
 			else
-				return
-					new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.IdAppUserConsultant).Value(idAppUserConsultants.First()));
+			{
+				return new QueryContainerDescriptor<ContactESInfo>().Term(term =>
+					term.Field(field => field.IdAppUserConsultant).Value(idAppUserConsultants.First()));
+			}
 		}
 
 		public QueryContainer GetDateAssignedFilter(DateTime startAssignedServerDate, DateTime endAssignedServerDate)

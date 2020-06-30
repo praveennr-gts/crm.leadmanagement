@@ -37,11 +37,29 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			}
 
 			var idContactsInfo = Mapper.Map<IEnumerable<IntValueInfo>>(idContacts);
-			var idAgentsInfo = Mapper.Map<IEnumerable<IntValueInfo>>(idContacts);
+			var idAgentsInfo = Mapper.Map<IEnumerable<IntValueInfo>>(idAgents);
 
 			await _contactsDAL.BulkUpdateContactSharedAgentAsync(user.CurrentContext.IdAppUserContext, idContactsInfo, idAgentsInfo);
 
 			//await _contactsDAL.BulkUpdateContactESAgentAsync(idContacts.ToList().ConvertAll(p => p.Value),
+			//	appUserAgentInfo.IdAccountGroup, appUserAgentInfo.IdAccount, appUserAgentInfo.AccountHierarchy,
+			//	appUserAgentInfo.IdRecord, agentName.Trim());
+		}
+
+		public async Task UpdateContactSharedAgent(int idAppUser, int idContact, IEnumerable<IntValueInfo> idAgents)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			if (!idAgents.Any())
+			{
+				return;
+			}
+
+			var idAgentsInfo = Mapper.Map<IEnumerable<IntValueInfo>>(idAgents);
+
+			await _contactsDAL.UpdateContactSharedAgent(user.IdAppUser, idContact, idAgentsInfo);
+
+			//await _contactsDAL.UpdateContactESAgentAsync(idContacts.ToList().ConvertAll(p => p.Value),
 			//	appUserAgentInfo.IdAccountGroup, appUserAgentInfo.IdAccount, appUserAgentInfo.AccountHierarchy,
 			//	appUserAgentInfo.IdRecord, agentName.Trim());
 		}
