@@ -9,6 +9,8 @@ using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayerContracts.Templates;
 using System.Linq;
 using System;
+using Gabriels.CRM.BusinessLayer.Listings;
+using Gabriels.CRM.BusinessLayer.Configuration;
 
 namespace Gabriels.CRM.BusinessLayer.Templates
 {
@@ -17,12 +19,23 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 		private readonly ITemplatesDAL _templatesDAL;
 		private readonly IApplicationUserProvider _applicationUserProvider;
 		private readonly ITimeZoneBL _timeZoneBL;
+		private readonly IListingsBL _listingsBL;
+		private readonly IConfigurationBL _configurationBL;
 
 		public TemplatesBL(ITemplatesDAL templatesDAL, IApplicationUserProvider applicationUserProvider, ITimeZoneBL timeZoneBL)
 		{
 			_templatesDAL = templatesDAL;
 			_applicationUserProvider = applicationUserProvider;
 			_timeZoneBL = timeZoneBL;
+		}
+
+		public TemplatesBL(ITemplatesDAL templatesDAL, IApplicationUserProvider applicationUserProvider, ITimeZoneBL timeZoneBL, IListingsBL listingsBL, IConfigurationBL configurationBL)
+		{
+			_templatesDAL = templatesDAL;
+			_applicationUserProvider = applicationUserProvider;
+			_timeZoneBL = timeZoneBL;
+			_listingsBL = listingsBL;
+			_configurationBL = configurationBL;
 		}
 
 		public async Task<IEnumerable<TemplateDraft>> GetTemplateDraftsAsync(int? idTemplate, TemplateType templateType, bool includeTemplateContent)
@@ -182,8 +195,20 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 		public async Task<EmailTemplate> GetEmailTemplateByIdAsync(int idEmailTemplate)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
+			var idAgents = new List<StringValueInfo>();
 
-			var emailTemplate = Mapper.Map<EmailTemplate>(await _templatesDAL.GetEmailTemplateByIdAsync(idEmailTemplate, user.Token));
+			if (_configurationBL.IsConfigurationFeatureEnabled(FeatureFlags.EnableListingDocumentsSharing))
+			{
+				var idlisting = await _templatesDAL.GetIdListingByIdEmailTemplateAsync(idEmailTemplate);
+				if (!String.IsNullOrEmpty(idlisting))
+				{
+					var idAgentsShared = await _listingsBL.GetListingIdAgentsSharedAsync(idlisting);
+					idAgents = (idAgentsShared != null && idAgentsShared.Any() ? idAgentsShared : new List<String>()).Select(id => new StringValueInfo { Value = id }).ToList();
+				}
+
+			}
+			
+			var emailTemplate = Mapper.Map<EmailTemplate>(await _templatesDAL.GetEmailTemplateByIdAsync(idEmailTemplate, user.Token, idAgents));
 
 			if (emailTemplate != null)
 				emailTemplate.DateModified =

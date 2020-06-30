@@ -4,6 +4,8 @@ using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
 using Gabriels.CRM.DataAccessLayerContracts.ListingDocuments;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
+using Gabriels.CRM.DataAccessLayer.Entities.ListingDocuments;
+using Gabriels.CRM.DataAccessLayer.Entities.Common;
 
 namespace Gabriels.CRM.DataAccessLayer.ListingDocuments
 {
@@ -14,9 +16,19 @@ namespace Gabriels.CRM.DataAccessLayer.ListingDocuments
 		{
 		}
 
-		public Task<int> DeleteMkAutomationListingDocumentsAsync(int idMkAutomationPackage)
+		public async Task<int> DeleteMkAutomationListingDocumentsAsync(int idMkAutomationPackage)
 		{
-			return ExecuteAsync("usp_DeleteMkAutomationListingDocuments", new { IdMkAutomationPackage = idMkAutomationPackage });
+			return await ExecuteAsync("usp_DeleteMkAutomationListingDocuments", new { IdMkAutomationPackage = idMkAutomationPackage });
+		}
+
+		public async Task<IEnumerable<ListingDocumentInfo>> GetListingDocumentsAsync(string idListing, int idAppUser, IEnumerable<StringValueInfo> idAgentsShared)
+		{
+			return await QueryAsync<ListingDocumentInfo>("usp_Listing_GetListingDocument", new
+			{
+				IdListing = idListing,	
+				IdAppUser = idAppUser,
+				IdAgents = idAgentsShared
+			});
 		}
 
 	}
