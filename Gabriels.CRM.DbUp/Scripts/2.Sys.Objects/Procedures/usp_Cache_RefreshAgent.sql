@@ -1404,6 +1404,28 @@ BEGIN
 			AND A.Active = 'Y'
 			AND AF.IdAppUser IS NULL
 
+	--------------------------------------------------------------------------------------------
+
+		UPDATE AF
+		SET AF.Features = dbo.fn_UpdateConfiguration(AF.Features, 'enableListingDocumentsSharing', 'true')
+		FROM Appuser A
+		INNER JOIN AppUser_Features AF ON A.IdAppUser = AF.IdAppUser
+		WHERE A.IdAccountGroup = 526
+			AND A.Active = 'Y'
+			AND AF.Features NOT LIKE '%enableListingDocumentsSharing%'
+
+		INSERT INTO AppUser_Features (
+			IdAppUser
+			,Features
+			)
+		SELECT A.IdAppUser
+			,'{"enableListingDocumentsSharing":true}'
+		FROM Appuser A
+		LEFT JOIN AppUser_Features AF ON A.IdAppUser = AF.IdAppUser
+		WHERE A.IdAccountGroup = 526
+			AND A.Active = 'Y'
+			AND AF.IdAppUser IS NULL
+
 	-----------------------------------------------------------------------------------------------------------------------
 
 		-- Teams Data Sync from Affinity Start
