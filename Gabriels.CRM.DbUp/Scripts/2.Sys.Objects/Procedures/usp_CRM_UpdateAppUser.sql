@@ -43,7 +43,6 @@ CREATE PROCEDURE [dbo].[usp_CRM_UpdateAppUser] @Email VARCHAR(500) = NULL
 	,@FollowUpSMS BIT = NULL
 	,@FollowUpEmail BIT = NULL
 	,@FollowUpCalendar BIT = NULL
-	,@ConfluenceHelpEnabled BIT = NULL
 	,@IncludeMyListingInDailyQuickLook BIT = NULL
 	,@GoogleSyncEnabled BIT = NULL
 	,@ExchangeSyncEnabled BIT = NULL
@@ -97,7 +96,6 @@ BEGIN
 		,FollowUpSMS = ISNULL(@FollowUpSMS, FollowUpSMS)
 		,FollowUpEmail = ISNULL(@FollowUpEmail, FollowUpEmail)
 		,FollowUpCalendar = ISNULL(@FollowUpCalendar, FollowUpCalendar)
-		,ConfluenceHelpEnabled = ISNULL(@ConfluenceHelpEnabled, ConfluenceHelpEnabled)
 		,IncludeMyListingInDailyQuickLook = ISNULL(@IncludeMyListingInDailyQuickLook, IncludeMyListingInDailyQuickLook)
 		,AuthorizeLoginAs = ISNULL(@AuthorizeLoginAs, AuthorizeLoginAs)
 	WHERE AuthenticationToken = @AuthenticationToken
