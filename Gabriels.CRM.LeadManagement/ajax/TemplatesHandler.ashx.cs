@@ -388,15 +388,6 @@ namespace LeadManagement.ajax
 
 				case UpdateEmailTemplate:
 					{
-						if (!AuthorizationManager.IsUserAuthorized(PermissionKey.EditTemplates))
-						{
-							return new ProcessActionResult
-							{
-								Status = false,
-								Message = "ErrorAuthorizingAction"
-							};
-						}
-
 						string defaultFrom = null;
 						if (ActionParameters.Exists("DefaultFromName"))
 						{
