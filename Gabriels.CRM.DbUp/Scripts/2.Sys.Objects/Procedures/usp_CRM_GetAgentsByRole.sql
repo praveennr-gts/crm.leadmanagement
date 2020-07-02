@@ -14,11 +14,21 @@ CREATE PROCEDURE [dbo].[usp_CRM_GetAgentsByRole] @IdAppUserContext INT
 	,@Count INT = 20
 AS
 BEGIN
-	SELECT DISTINCT TOP (@Count) a.IdRecord AS IdAgent
+	DECLARE @IdWebsite INT
+
+	SELECT @IdWebsite = IdWebsite
+	FROM AppUser_Contexts AC
+	INNER JOIN Cache_ParentAccounts CP ON AC.IdAccount = CP.IdAccount
+		AND AC.IdAccountGroup = CP.IdAccountGroup
+		AND IdAppUserContext = @IdAppUserContext
+
+	SELECT TOP (@Count) ca.IdAgent
 		,a.FirstName + ' ' + a.LastName AS AgentName
 		,a.IdAppUser
 	FROM Appuser a
-	INNER JOIN Cache_Agent ca ON a.IdRecord = ca.IdAgent
+	INNER JOIN Cache_ParentAccounts CP ON a.IdAccount = CP.IdAccount
+		AND CP.IdWebsite = @IdWebsite
+	LEFT JOIN Cache_Agent ca ON a.IdRecord = ca.IdAgent
 		AND a.IdAccountGroup = ca.IdAccountGroup
 		AND a.IdAccount = ca.IdAccount
 	INNER JOIN AppUser_Contexts b ON a.IdAppUser = b.IdAppUser
