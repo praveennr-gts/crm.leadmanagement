@@ -1,4 +1,6 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
@@ -7,8 +9,6 @@ using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayerContracts.Templates;
-using System.Linq;
-using System;
 
 namespace Gabriels.CRM.BusinessLayer.Templates
 {
@@ -73,18 +73,18 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 			return template;
 		}
 
-		public async Task<IEnumerable<Template>> GetTemplatesAsync(bool? forEmail, IEnumerable<IntValue> idTemplateTags)
+		public async Task<Tuple<IEnumerable<Template>, int>> GetTemplatesAsync(bool? forEmail, IEnumerable<IntValue> idTemplateTags, string searchTerm = null, int recordsFrom = 0, int recordsTo = 50)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
+			var res = await _templatesDAL.GetTemplatesAsync(user.CurrentContext.IdAppUserContext, forEmail, Mapper.Map<IEnumerable<IntValueInfo>>(idTemplateTags), searchTerm, recordsFrom, recordsTo);
 
-			var templates = Mapper.Map<IEnumerable<Template>>(await _templatesDAL.GetTemplatesAsync(user.CurrentContext.IdAppUserContext, forEmail, Mapper.Map<IEnumerable<IntValueInfo>>(idTemplateTags)));
-
+			var templates = Mapper.Map<IEnumerable<Template>>(res.Item1);
 			templates.ToList().ForEach(item =>
 			{
 				item.DateUpdated = _timeZoneBL.ConvertToLocalDateTime(item.DateUpdated, user.UTCOffsetMinutes) ?? item.DateUpdated;
 			});
 
-			return templates;
+			return new Tuple<IEnumerable<Template>, int>(templates, res.Item2);
 		}
 
 		public async Task<int> AddTemplateAsync(string name, string content, string documentMetaData, bool forPrint, bool forEmail, IEnumerable<IntValue> idTemplateTags)
