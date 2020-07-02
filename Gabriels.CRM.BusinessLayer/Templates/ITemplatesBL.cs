@@ -23,7 +23,7 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 
 		Task<Template> GetTemplateByIdAsync(int idTemplate);
 
-		Task<IEnumerable<Template>> GetTemplatesAsync(bool? forEmail, IEnumerable<IntValue> idTemplateTags);
+		Task<Tuple<IEnumerable<Template>, int>> GetTemplatesAsync(bool? forEmail, IEnumerable<IntValue> idTemplateTags, string searchTerm, int recordsFrom, int recordsTo);
 
 		Task<int> AddTemplateAsync(string name, string content, string documentMetaData, bool forPrint, bool forEmail, IEnumerable<IntValue> idTemplateTags);
 
