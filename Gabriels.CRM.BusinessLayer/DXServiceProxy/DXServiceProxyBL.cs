@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Text;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.DXService;
@@ -44,13 +45,16 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 				return new List<LocationSuggestResult>();
 			}
 
-			if (recordType == null || !recordType.Any())
-				recordType = new[] { MetaTypeValue.Sales, MetaTypeValue.Rentals };
+			//if (recordType == null || !recordType.Any())
+				recordType = new[] { MetaTypeValue.Sales, MetaTypeValue.VacationRentals };
 
 			var customSiteVariables = await _configurationDAL.GetCustomSiteVariablesAsync(idWebsite);
 			int serviceClientId;
-			int glsIdClient;
 			int glsWLevel;
+			var filters = recordType.Select(type => new Filter
+					{Predicate = Predicate.Equals, Key = "meta.type", Value = type, SurroundValueWithQuotes = true})
+				.ToArray();
+			var filtersUniqueKey = filters.Select(f => GenerateUniqueKey(f.Key, f.Predicate, f.Value, f.SurroundValueWithQuotes));
 
 			var regionsByNameWithCountRequest = new RegionsByNameWithCountRequest
 			{
@@ -73,29 +77,30 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 
 						AccountGroupId = currentUser.IdAccountGroup,
 						ServiceClientId = int.TryParse(customSiteVariables.ServiceClientId, out serviceClientId) ? serviceClientId : idWebsite,
+						ServiceAccountHierarchy = currentUser.WebsiteAccountHierarchy,
 						BackfillClientIds = customSiteVariables.ListingsBackfillProviderClientIds,
-						GlsIdClient = !string.IsNullOrEmpty(customSiteVariables.GLS_IdClient) && int.TryParse(customSiteVariables.GLS_IdClient, out glsIdClient) && glsIdClient > 0 ? glsIdClient : -1,
+						GlsIdClient = !string.IsNullOrEmpty(customSiteVariables.GLS_IdClient) ? customSiteVariables.GLS_IdClient : null,
 						GlsWLevel = !string.IsNullOrEmpty(customSiteVariables.GLS_WLevel) && int.TryParse(customSiteVariables.GLS_WLevel, out glsWLevel) && glsWLevel > 0 ? glsWLevel : -1,
 						RegionsDataSource = RegionsDataSource.AllMappedLocations
 					},
 					DataSource = WithCountRequestDataSource.ElasticSearch,
 					Filters = new FiltersWithKeyContainer
 					{
-						//FilterGroupsContainers = new[]
-						//{
-						//	new FilterGroupsListContainer
-						//	{
-						//		Groups = new[]
-						//		{
-						//			new FilterGroup
-						//			{
-						//				Operator = Operator.Or,
-						//				Filters = recordType.Select(type => new Filter { Predicate = Predicate.Dimension, Key = "meta.type",  Value = type }).ToArray()
-						//			}
-						//		}
-						//	}
-						//},
-						UniqueKey = "Record_Type_Dimension_UniqueKey"
+						FilterGroupsContainers = new[]
+						{
+							new FilterGroupsListContainer
+							{
+								Groups = new[]
+								{
+									new FilterGroup
+									{
+										Operator = Operator.Or,
+										Filters = filters,
+									}
+								}
+							}
+						},
+						UniqueKey = string.Join("|", filtersUniqueKey)
 					}
 				},
 				OverrideContext = GetOverrideContext(currentUser.IdAccountGroup, idWebsite, connectionInfo.Port)
@@ -145,7 +150,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 					{
 						ServiceClientId = idWebsite,
 						AccountGroupId = idAccountGroup,
-						GlsIdClient = -1,
+						//GlsIdClient = -1,
 						GlsWLevel = -1,
 						RegionsDataSource = RegionsDataSource.AllMappedLocations
 					},
@@ -347,6 +352,16 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 				IdWebsite = Convert.ToUInt16(idWebsite),
 				PortNumber = port
 			};
+		}
+
+		private static string GenerateUniqueKey(string key, Predicate predicate, string value, bool surroundValueWithQuotes)
+		{
+			var sb = new StringBuilder();
+			sb.Append(key);
+			sb.Append(predicate);
+			sb.Append(value);
+			sb.Append(surroundValueWithQuotes);
+			return sb.ToString();
 		}
 	}
 }
