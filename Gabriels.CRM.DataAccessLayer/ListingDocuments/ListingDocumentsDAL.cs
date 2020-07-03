@@ -6,6 +6,7 @@ using Gabriels.CRM.DataAccessLayerContracts.ListingDocuments;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
 using Gabriels.CRM.DataAccessLayer.Entities.ListingDocuments;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
+using Gabriels.CRM.DataAccessLayer.Utilities;
 
 namespace Gabriels.CRM.DataAccessLayer.ListingDocuments
 {
@@ -27,7 +28,8 @@ namespace Gabriels.CRM.DataAccessLayer.ListingDocuments
 			{
 				IdListing = idListing,	
 				IdAppUser = idAppUser,
-				IdAgents = idAgentsShared
+				IdAgents = (idAgentsShared ?? new List<StringValueInfo>())
+					.AsTableValuedParameter(TVPType.String, TVPColumnDefinition.StringType)
 			});
 		}
 
