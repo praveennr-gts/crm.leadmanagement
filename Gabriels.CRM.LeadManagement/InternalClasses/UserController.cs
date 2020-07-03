@@ -149,31 +149,6 @@ namespace Gabriels.CRM.LeadManagement
 
 		}
 
-		public static List<OfficeInfo> ClientOfficesForReassign()
-		{
-			var currentUser = AuthenticationManager.CurrentUser;
-			var idAppUserContext = currentUser.CurrentContext.IdAppUserContext;
-
-			var offices = new List<OfficeInfo>();
-			IDataParameter[] parameters = {new SqlParameter("@IdAppUserContext", idAppUserContext)};
-
-			try
-			{
-				var officeList = DbHelperSQL.RunProcedure("usp_CRM_GetClientOfficeForReassign", parameters, "offices");
-				if (officeList != null)
-				{
-					offices.AddRange(from DataRow record in officeList.Tables[0].Rows select new OfficeInfo(record));
-				}
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(new CRMException($"usp_CRM_GetClientOfficeForReassign {currentUser.Website.IdWebsite} Error",
-					ex));
-			}
-
-			return offices;
-		}
-
 		public static string GetAgentCMSWebsiteUrl()
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
