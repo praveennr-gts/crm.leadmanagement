@@ -56,16 +56,13 @@ BEGIN
 			FROM dbo.Cache_ParentAccounts a
 			LEFT JOIN [dbo].[Cache_Accounts_LocationInfo] c ON a.IdAccountGroup = c.IdAccountGroup
 				AND a.IdAccount = c.IdAccount
-			LEFT JOIN Configuration_CorpRegionWebsiteMapping CCRM ON CCRM.CorpIdWebsite = a.IdWebSite
-				AND CCRM.RegionIdWebsite = @Clientidwebsite
-			WHERE a.IdWebsite = @IdWebsite
+			WHERE (a.ClientIdWebSite = @Clientidwebsite OR a.IdWebsite = @Clientidwebsite)
 				AND EXISTS (
 					SELECT *
 					FROM Cache_Agent
 					WHERE IdAccountGroup = a.IdAccountGroup
 						AND IdAccount = a.IdAccount
 					)
-				AND CCRM.RegionIdWebsite IS NULL
 			ORDER BY AccountName
 		END
 		ELSE
