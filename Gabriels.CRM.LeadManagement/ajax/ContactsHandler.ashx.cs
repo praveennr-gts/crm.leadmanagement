@@ -55,6 +55,7 @@ namespace LeadManagement.ajax
 		internal const string DeleteContacts = "DeleteContacts";
 		internal const string ConvertContactToLead = "ConvertContactToLead";
 		private const string GetContactRelationshipTypes = "GetContactRelationshipTypes";
+		private const string GetContactCompaniesByIdWebsite = "GetContactCompaniesByIdWebsite"; // TODO
 		private const string GetContactCompaniesBySearchTerm = "GetContactCompaniesBySearchTerm";
 		private const string GetContactTypesByIdWebsite = "GetContactTypesByIdWebsite";
 		private const string GetContactTypesByIdContact = "GetContactTypesByIdContact";
@@ -771,6 +772,18 @@ namespace LeadManagement.ajax
 							Status = true,
 							Message = string.Empty,
 							Data = new { contactRelationshipTypes }
+						};
+					}
+
+				// TODO delete when CLM-12208 is finalized
+				case GetContactCompaniesByIdWebsite:
+					{
+						var contactCompanies = await ContactsBL.GetContactCompaniesAsync();
+						return new ProcessActionResult
+						{
+							Status = true,
+							Message = string.Empty,
+							Data = new { contactCompanies }
 						};
 					}
 

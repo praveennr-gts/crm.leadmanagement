@@ -498,6 +498,12 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			return await QueryAsync<ContactRelationshipTypeInfo>("usp_CRM_GetContactRelationshipTypes");
 		}
 
+		// TODO delete when CLM-12208 is finalized
+		public async Task<IEnumerable<ContactCompanyInfo>> GetContactCompaniesByIdWebsiteAsync(int idWebsite)
+		{
+			return await QueryAsync<ContactCompanyInfo>("usp_GetContactCompaniesByIdWebsite", new { IdWebsite = idWebsite });
+		}
+
 		public async Task<IEnumerable<ContactCompanyInfo>> GetContactCompaniesBySearchTermAsync(int idWebsite, string name, int count)
 		{
 			return await QueryAsync<ContactCompanyInfo>("usp_CRM_GetContactCompaniesBySearchTerm",
