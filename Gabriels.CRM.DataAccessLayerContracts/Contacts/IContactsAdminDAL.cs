@@ -9,5 +9,5 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 	public partial interface IContactsDAL
 	{
 		Task<IEnumerable<int>> GetContactsIdsAsync(int pageNumber, int recordsPerPage);
-	}	
+	}
 }

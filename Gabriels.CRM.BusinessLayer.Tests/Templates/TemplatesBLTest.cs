@@ -187,7 +187,9 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Templates
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 			var timeZoneBL = new Mock<ITimeZoneBL>();
 
-			templatesDAL.Setup(dal => dal.GetTemplatesAsync(It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<IEnumerable<IntValueInfo>>())).Returns(Task.FromResult(Enumerable.Empty<TemplateInfo>()));
+			templatesDAL.Setup(dal => dal.GetTemplatesAsync(It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<IEnumerable<IntValueInfo>>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<int>()))
+				.Returns(Task.FromResult(new Tuple<IEnumerable<TemplateInfo>, int>(Enumerable.Empty<TemplateInfo>(), 0)));
+
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
 			  .Returns(new ApplicationUser
 			  {
@@ -418,7 +420,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Templates
 			var templatesBL = new TemplatesBL(templatesDAL.Object, applicationUserProvider.Object, timeZoneBL.Object);
 
 			//Act
-			var result = await templatesBL.GetFavoriteTemplatesAsync( It.IsAny<string>(), It.IsAny<int>(), It.IsAny<int>());
+			var result = await templatesBL.GetFavoriteTemplatesAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<int>());
 
 			//Assert
 			Assert.IsNotNull(result);
