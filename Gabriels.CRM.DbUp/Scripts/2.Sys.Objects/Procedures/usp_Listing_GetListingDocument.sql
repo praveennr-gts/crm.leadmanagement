@@ -10,10 +10,13 @@ GO
 
 CREATE PROCEDURE [dbo].[usp_Listing_GetListingDocument] @IdListing VARCHAR(50)
 	,@IdAppUser INT
+	,@IdAgents NVarCharTVP READONLY	
 AS
 BEGIN
 	DECLARE @Recordtype INT
 		,@Adminuser BIT = 0
+		,@ListingDocumentSharing BIT = 0
+		,@IdAppuser_Agents NVARCHAR(MAX)
 
 	SET @Recordtype = (
 			SELECT RecordType
@@ -24,6 +27,22 @@ BEGIN
 	IF (@Recordtype > 2)
 	BEGIN
 		SET @Adminuser = 1
+	END
+
+	IF EXISTS (
+			SELECT 1
+			FROM AppUser_Features
+			WHERE dbo.udf_CRM_GetConfigurationInfoKeyValue(Features, 'enableListingDocumentsSharing') = 'true'
+				AND IdAppuser = @IdAppUser
+			)
+	BEGIN
+		IF EXISTS (
+				SELECT 1
+				FROM @IdAgents
+				)
+		BEGIN
+			SET @ListingDocumentSharing = 1
+		END
 	END;
 
 	WITH CTE
@@ -40,14 +59,31 @@ BEGIN
 			,P.IdApprovalStatus
 			,'' AS IdMkAutomationPackage
 			,'' AS MkAutomationPackageName
+			,AP.FirstName + ' ' + AP.LastName AS CreatedBy		
 		FROM [dbo].PrintDocuments P WITH (NOLOCK)
 		INNER JOIN Listing_PrintDocuments LP WITH (NOLOCK) ON LP.IdPrintDocument = P.IdDocument
-		LEFT JOIN MkListingAutomation_Templates c ON P.IdDocument = c.IdEmailTemplate
+		LEFT JOIN MkListingAutomation_Templates c ON P.IdDocument = c.IdTemplate
 			AND c.TemplateType = 10
+		LEFT JOIN Appuser AP WITH (NOLOCK) ON P.IdAppuser = AP.IdAppUser
 		WHERE LP.IdListing = @IdListing
 			AND (
 				P.IdAppuser = @IdAppUser
 				OR @Adminuser = 1
+				OR (
+					@ListingDocumentSharing = 1
+					AND P.IdAppuser IN (
+						SELECT IdAppuser
+						FROM Appuser
+						WHERE Idrecord IN (
+								SELECT ISNULL(CASE 
+											WHEN (VALUE LIKE '%-a-%')
+												THEN LTRIM(RTRIM(REPLACE(SUBSTRING(VALUE, CHARINDEX('-a-', VALUE), LEN(VALUE)), '-a-', '')))
+											ELSE VALUE
+											END, '')
+								FROM @IdAgents
+								)
+						)
+					)
 				)
 			AND ISNULL(P.Active, 'Y') = 'Y'
 			AND P.IdApprovalStatus IN (
@@ -71,16 +107,33 @@ BEGIN
 			,P.IdApprovalStatus
 			,d.IdMkListingAutomation AS IdMkAutomationPackage
 			,DATENAME(Month, d.DateCreated) + ' ' + DATENAME(day, d.DateCreated) + ', ' + DATENAME(year, d.DateCreated) + ' - ' + cma.AutomationType AS MkAutomationPackageName
+			,AP.FirstName + ' ' + AP.LastName AS CreatedBy	
 		FROM [dbo].PrintDocuments P WITH (NOLOCK)
 		INNER JOIN Listing_PrintDocuments LP WITH (NOLOCK) ON LP.IdPrintDocument = P.IdDocument
-		INNER JOIN MkListingAutomation_Templates c ON P.IdDocument = c.IdEmailTemplate
+		INNER JOIN MkListingAutomation_Templates c ON P.IdDocument = c.IdTemplate
 			AND c.TemplateType = 10
 		INNER JOIN MkListingAutomation d ON c.IdMkListingAutomation = d.IdMkListingAutomation
 		INNER JOIN Configuration_MkListingAutomation_AutomationType cma ON d.IdAutomationType = cma.IdAutomationType
+		LEFT JOIN Appuser AP WITH (NOLOCK) ON P.IdAppuser = AP.IdAppUser
 		WHERE LP.IdListing = @IdListing
 			AND (
 				P.IdAppuser = @IdAppUser
 				OR @Adminuser = 1
+				OR (
+					@ListingDocumentSharing = 1
+					AND P.IdAppuser IN (
+						SELECT IdAppuser
+						FROM Appuser
+						WHERE Idrecord IN (
+								SELECT ISNULL(CASE 
+											WHEN (VALUE LIKE '%-a-%')
+												THEN LTRIM(RTRIM(REPLACE(SUBSTRING(VALUE, CHARINDEX('-a-', VALUE), LEN(VALUE)), '-a-', '')))
+											ELSE VALUE
+											END, '')
+								FROM @IdAgents
+								)
+						)
+					)
 				)
 			AND ISNULL(P.Active, 'Y') = 'Y'
 			AND P.IdApprovalStatus IN (
@@ -107,6 +160,7 @@ BEGIN
 		,IdApprovalStatus
 		,IdMkAutomationPackage
 		,MkAutomationPackageName
+		,CreatedBy = ISNULL(CreatedBy, '')
 	FROM CTE a WITH (NOLOCK)
 	
 	UNION ALL
@@ -124,17 +178,35 @@ BEGIN
 		,0
 		,'' AS IdMkAutomationPackage
 		,'' AS MkAutomationPackageName
+		,AP.FirstName + ' ' + AP.LastName AS CreatedBy
 	FROM [dbo].[EmailTemplate] a WITH (NOLOCK)
 	INNER JOIN EmailTemplate_Listings b WITH (NOLOCK) ON a.IdEmailTemplate = b.IdEmailTemplate
-	LEFT JOIN MkListingAutomation_Templates c ON a.IdEmailTemplate = c.IdEmailTemplate
+	LEFT JOIN MkListingAutomation_Templates c ON a.IdEmailTemplate = c.IdTemplate
 		AND c.TemplateType = 20
+	LEFT JOIN Appuser AP ON a.IdAppUser = AP.IdAppUser
+
 	WHERE (',' + a.IdListing + ',') LIKE '%,' + @IdListing + ',%'
 		AND (
 			a.IdAppUser = @IdAppuser
 			OR @Adminuser = 1
+			OR (
+				@ListingDocumentSharing = 1
+				AND a.IdAppuser IN (
+					SELECT IdAppuser
+					FROM Appuser
+					WHERE Idrecord IN (
+							SELECT ISNULL(CASE 
+										WHEN (VALUE LIKE '%-a-%')
+											THEN LTRIM(RTRIM(REPLACE(SUBSTRING(VALUE, CHARINDEX('-a-', VALUE), LEN(VALUE)), '-a-', '')))
+										ELSE VALUE
+										END, '')
+							FROM @IdAgents
+							)
+					)
+				)
 			)
 		AND IdEmailTemplateType = 25
-		AND Active = 'Y'
+		AND a.Active = 'Y'
 		AND b.IdApprovalStatus IN (
 			1
 			,2
@@ -156,12 +228,25 @@ BEGIN
 		,0
 		,'' AS IdMkAutomationPackage
 		,'' AS MkAutomationPackageName
+		,AP.FirstName + ' ' + AP.LastName AS CreatedBy
 	FROM PropertyMarketing_Packages_ListingDocuments a1 WITH (NOLOCK)
 	INNER JOIN Project_Tasks b1 WITH (NOLOCK) ON a1.IdTask = b1.IdTask
+	LEFT JOIN Appuser AP ON b1.CreatedBy = AP.IdAppUser
 	WHERE (',' + IdListing + ',') LIKE '%,' + @IdListing + ',%'
 		AND (
 			b1.CreatedBy = @IdAppuser
 			OR @Adminuser = 1
+			OR (
+				@ListingDocumentSharing = 1
+				AND b1.CreatedBy IN (
+					SELECT ISNULL(CASE 
+								WHEN (VALUE LIKE '%-a-%')
+									THEN LTRIM(RTRIM(REPLACE(SUBSTRING(VALUE, CHARINDEX('-a-', VALUE), LEN(VALUE)), '-a-', '')))
+								ELSE VALUE
+								END, '')
+					FROM @IdAgents
+					)
+				)
 			)
 	
 	UNION ALL
@@ -179,9 +264,10 @@ BEGIN
 		,0
 		,d.IdMkListingAutomation AS IdMkAutomationPackage
 		,DATENAME(Month, d.DateCreated) + ' ' + DATENAME(day, d.DateCreated) + ', ' + DATENAME(year, d.DateCreated) + ' - ' + cma.AutomationType AS MkAutomationPackageName
+		,''
 	FROM [dbo].[EmailTemplate] a WITH (NOLOCK)
 	INNER JOIN EmailTemplate_Listings b WITH (NOLOCK) ON a.IdEmailTemplate = b.IdEmailTemplate
-	INNER JOIN MkListingAutomation_Templates c ON a.IdEmailTemplate = c.IdEmailTemplate
+	INNER JOIN MkListingAutomation_Templates c ON a.IdEmailTemplate = c.IdTemplate
 		AND c.TemplateType = 20
 	INNER JOIN MkListingAutomation d ON c.IdMkListingAutomation = d.IdMkListingAutomation
 	INNER JOIN Configuration_MkListingAutomation_AutomationType cma ON d.IdAutomationType = cma.IdAutomationType
