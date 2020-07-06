@@ -48,5 +48,6 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 		Task<int> SetFavoriteEmailTemplateAsync(int idEmailTemplate, bool isFavorite);
 
 		Task<IEnumerable<string>> GetEmailSubjectInvalidTermsAsync();
+
 	}
 }

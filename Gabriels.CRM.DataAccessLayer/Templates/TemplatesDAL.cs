@@ -173,9 +173,14 @@ namespace Gabriels.CRM.DataAccessLayer.Templates
 
 		}
 
-		public async Task<EmailTemplateInfo> GetEmailTemplateByIdAsync(int idEmailTemplate, string authenticationToken)
+		public async Task<EmailTemplateInfo> GetEmailTemplateByIdAsync(int idEmailTemplate, string authenticationToken, IEnumerable<StringValueInfo> idAgentsShared)
 		{
-			return await QueryFirstOrDefaultAsync<EmailTemplateInfo>("usp_CRM_GetEmailTemplateById", new { IdEmailTemplate = idEmailTemplate, AuthenticationToken = authenticationToken });
+			return await QueryFirstOrDefaultAsync<EmailTemplateInfo>("usp_CRM_GetEmailTemplateById", new 
+			{ 
+				IdEmailTemplate = idEmailTemplate, 
+				AuthenticationToken = authenticationToken,
+				IdAgents = idAgentsShared
+			});
 
 		}
 
@@ -184,6 +189,13 @@ namespace Gabriels.CRM.DataAccessLayer.Templates
 			return await QueryAsync<string>("usp_GetEmailSubjectInvalidTerms", new
 			{
 				IdAppUserContext = idAppUserContext
+			});
+		}
+		public async Task<String> GetIdListingByIdEmailTemplateAsync(int idEmailTemplate)
+		{
+			return await QueryFirstOrDefaultAsync<String>("usp_CRM_GetIdListingByIdEmailTemplate", new
+			{
+				IdEmailTemplate = idEmailTemplate
 			});
 		}
 	}

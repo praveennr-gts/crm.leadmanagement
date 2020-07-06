@@ -42,12 +42,15 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Templates
 
 		Task<IEnumerable<ThemeInfo>> GetThemesAsync(int idAppUserContext, string section);
 
-		Task<EmailTemplateInfo> GetEmailTemplateByIdAsync(int idEmailTemplate, string authenticationToken);
+		Task<EmailTemplateInfo> GetEmailTemplateByIdAsync(int idEmailTemplate, string authenticationToken, IEnumerable<StringValueInfo> idAgentsShared);
 
 		Task<Tuple<IEnumerable<EmailTemplateInfo>, int>> GetFavoriteTemplatesAsync(int idAppUserContext, string searchTerm, int recordsFrom, int recordsTo);
 
 		Task<int> SetFavoriteEmailTemplateAsync(int idAppUser, int idEmailTemplate, bool isFavorite);
 
 		Task<IEnumerable<string>> GetEmailSubjectInvalidTermsAsync(int idAppUserContext);
+
+		Task<String> GetIdListingByIdEmailTemplateAsync(int idEmailTemplate);
+		
 	}
 }

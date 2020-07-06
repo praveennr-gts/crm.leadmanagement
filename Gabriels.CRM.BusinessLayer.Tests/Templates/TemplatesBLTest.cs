@@ -2,11 +2,13 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Entities.Templates;
+using Gabriels.CRM.BusinessLayer.Listings;
 using Gabriels.CRM.BusinessLayer.Templates;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
@@ -451,18 +453,23 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Templates
 			var templatesDAL = new Mock<ITemplatesDAL>();
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 			var timeZoneBL = new Mock<ITimeZoneBL>();
+			var listingsBL = new Mock<IListingsBL>();
+			var configurationBL = new Mock<IConfigurationBL>();
 
-			templatesDAL.Setup(dal => dal.GetEmailTemplateByIdAsync(It.IsAny<int>(), It.IsAny<string>())).Returns(Task.FromResult(new EmailTemplateInfo()));
+			templatesDAL.Setup(dal => dal.GetEmailTemplateByIdAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<IEnumerable<StringValueInfo>>())).Returns(Task.FromResult(new EmailTemplateInfo()));
+
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
 
-			var templatesBL = new TemplatesBL(templatesDAL.Object, applicationUserProvider.Object, timeZoneBL.Object);
-
+			var templatesBL = new TemplatesBL(templatesDAL.Object, applicationUserProvider.Object, timeZoneBL.Object, listingsBL.Object, configurationBL.Object);
+			
 			//Act
 			var result = await templatesBL.GetEmailTemplateByIdAsync(It.IsAny<int>());
 
 			//Assert
 			Assert.IsNotNull(result);
 		}
+
+
 
 		[Test]
 		public async Task Test_GetEmailSubjectInvalidTermsAsync()

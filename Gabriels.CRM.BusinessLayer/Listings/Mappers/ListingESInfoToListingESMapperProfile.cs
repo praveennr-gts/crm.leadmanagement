@@ -378,6 +378,15 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 						}
 						return string.Empty;
 					}))
+				.ForMember(dst => dst.IdAgentsShared, 
+					map => 	map.ResolveUsing(src => 
+					{
+						if (src.Meta != null && src.Meta.IdAgentsShared != null && src.Meta.IdAgentsShared.Length > 0)
+						{
+							return string.Join("^", src.Meta.IdAgentsShared);
+						}
+						return string.Empty;
+					}))
 				.ForMember(dst => dst.IdBroker, map => map.ResolveUsing(src => src.Broker != null && src.Broker.Id != null ? src.Broker.Id : string.Empty))
 				.ForMember(dst => dst.IdClient, map => map.ResolveUsing(src => src.IdClient))
 				.ForMember(dst => dst.IdListing, map => map.ResolveUsing(src => !string.IsNullOrEmpty(src.Id) ? src.Id : string.Empty))
