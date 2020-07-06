@@ -69,7 +69,7 @@ BEGIN
 				AND a.CreatedBy = @IdAppUser
 				)
 			)
-		AND 1 = CASE WHEN ISNULL(@SearchTerm, '') = '' THEN 1 WHEN Convert(VARCHAR, a.Name) LIKE '%' + @SearchTerm + '%' THEN 1 ELSE 0 END
+		AND 1 = CASE WHEN ISNULL(@SearchTerm, '') = '' THEN 1 WHEN a.Name LIKE '%' + @SearchTerm + '%' THEN 1 ELSE 0 END
 
 	SELECT *
 	FROM #Templates
