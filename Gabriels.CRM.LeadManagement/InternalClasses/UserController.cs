@@ -24,26 +24,21 @@ namespace Gabriels.CRM.LeadManagement
 
 		#endregion
 
-		public static AppUserInfo UpdateAppUser(int IdAppUserPassed, bool Active, string Password, bool SendNotification)
+		public static AppUserInfo UpdateAppUser(int idAppUserPassed, bool active, string password,
+			bool sendNotification)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
-			int IdAppUser = currentUser.IdAppUser; //used to log
+			var idAppUser = currentUser.IdAppUser; //used to log
 
+			var trimmedPassword = password?.Trim();
+			var hashedPwd = trimmedPassword == null ? null : Container.Resolve<IMD5Hasher>().GetHash(trimmedPassword);
 
-			var password = Password == null ?
-						null :
-						Password.Trim();
-			var hashedPwd = password == null ?
-					null :
-					Container.Resolve<IMD5Hasher>().GetHash(password);
-
-
-			IDataParameter[] parameters =                {
-							new SqlParameter("@IdAppUser", IdAppUserPassed),
-							new SqlParameter("@Password", hashedPwd),
-							new SqlParameter("@Active", Active ? "Y" : "N")
-						};
-
+			IDataParameter[] parameters =
+			{
+				new SqlParameter("@IdAppUser", idAppUserPassed),
+				new SqlParameter("@Password", hashedPwd),
+				new SqlParameter("@Active", active ? "Y" : "N")
+			};
 
 			try
 			{
@@ -55,24 +50,28 @@ namespace Gabriels.CRM.LeadManagement
 					if (rows.Count > 0)
 					{
 						var record = rows[0];
-						if (SendNotification)
+						if (sendNotification)
 						{
-							var nameparts = new List<string> { record["FirstName"].ToString(), record["LastName"].ToString() };
-							nameparts.RemoveAll(string.IsNullOrEmpty);
+							var nameParts = new List<string>
+							{
+								record["FirstName"].ToString(), record["LastName"].ToString()
+							};
+							nameParts.RemoveAll(string.IsNullOrEmpty);
 
-							var agentName = string.Join(" ", nameparts.ToArray());
-							AuthenticationManager.SendUserConfirmationEmail(Convert.ToInt32(record["IdAppUser"]), agentName,
-								record["Email"].ToString(), password, false, record["TemplateHeaderLogo"].ToString());
+							var agentName = string.Join(" ", nameParts.ToArray());
+							AuthenticationManager.SendUserConfirmationEmail(Convert.ToInt32(record["IdAppUser"]),
+								agentName, record["Email"].ToString(), trimmedPassword, false,
+								record["TemplateHeaderLogo"].ToString());
 						}
 
 						return new AppUserInfo(record);
-
 					}
 				}
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogException(new CRMException(string.Format("usp_Admin_UpdateUser {0}", IdAppUser), ex));
+				ExceptionLogger.LogException(new CRMException(string.Format("usp_Admin_UpdateUser {0}", idAppUser),
+					ex));
 			}
 
 			return null;
