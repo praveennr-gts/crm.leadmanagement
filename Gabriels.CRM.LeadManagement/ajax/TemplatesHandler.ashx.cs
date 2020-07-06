@@ -185,8 +185,8 @@ namespace LeadManagement.ajax
 						}
 						var forEmail = ActionParameters.GetBoolorNull("forEmail");
 						var searchTerm = ActionParameters.GetString("searchTerm");
-						var recordsFrom = ActionParameters.GetIntOrNull("recordsFrom") ?? 0;
-						var recordsTo = ActionParameters.GetIntOrNull("recordsTo") ?? 50;
+						var recordsFrom = ActionParameters.GetIntOrNull("from") ?? 0;
+						var recordsTo = ActionParameters.GetIntOrNull("to") ?? 50;
 
 						var templatesRet = await TemplatesBL.GetTemplatesAsync(forEmail, idTemplateTags, searchTerm, recordsFrom, recordsTo);
 						return new ProcessActionResult
