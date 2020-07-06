@@ -787,6 +787,16 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			return Mapper.Map<IEnumerable<ContactRelationshipType>>(result);
 		}
 
+		// TODO delete when CLM-12208 is finalized
+		public async Task<IEnumerable<ContactCompany>> GetContactCompaniesAsync()
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var result = await _contactsDAL.GetContactCompaniesByIdWebsiteAsync(user.Website.IdWebsite);
+
+			return Mapper.Map<IEnumerable<ContactCompany>>(result);
+		}
+
 		public async Task<IEnumerable<ContactCompany>> GetContactCompaniesBySearchTermAsync(string name, int count)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
