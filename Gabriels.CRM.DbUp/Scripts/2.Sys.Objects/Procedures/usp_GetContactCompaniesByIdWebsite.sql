@@ -1,3 +1,5 @@
+--TODO remove this script when CLM-12208 is finalized
+
 SET ANSI_NULLS ON
 GO
 

@@ -1,4 +1,9 @@
-﻿using Gabriels.CRM.BusinessLayer.Account;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.BusinessLayer.Contacts.Getters;
@@ -11,12 +16,13 @@ using Gabriels.CRM.BusinessLayer.Entities.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts.SyncApi;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.BusinessLayer.Entities.Listings;
 using Gabriels.CRM.BusinessLayer.ListingSearch;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
-using Gabriels.CRM.Common.Enums;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Constants;
+using Gabriels.CRM.Common.Enums;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.Common.Utilities;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
@@ -136,7 +142,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			IListingSearchFilters listingSearchFilters, IListingsDAL listingsDAL, IDXServiceProxyBL dxServiceProxyBL,
 			IElasticSearchConfigurationProvider elasticSearchConfigurationProvider,
 			IContactESInfoByContactInfoGetter contactESInfoByContactInfoGetter, IContactValidatorBL contactValidatorBL,
-			IAuthorizationManager authorizationManager, IContactSyncApi contactSyncApi, IAccountBL accountBL, 
+			IAuthorizationManager authorizationManager, IContactSyncApi contactSyncApi, IAccountBL accountBL,
 			IAgentFollowUpContactsGetter agentFollowUpContactsGetter,
 			IClearingCenterManagerFollowUpContactsGetter clearingCenterManagerFollowUpContactsGetter,
 			IClearingCenterConsultantFollowUpContactsGetter clearingCenterConsultantFollowUpContactsGetter,
@@ -159,7 +165,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			_cityRealtyConsultantFollowUpContactsGetter = cityRealtyConsultantFollowUpContactsGetter;
 			_contactPhoneProcessor = contactPhoneProcessor;
 		}
-		
+
 		public async Task<Contact> GetContactByIdContactAsync(int idContact, bool includeCustomerInfo = false)
 		{
 			return await GetContact(async () =>
@@ -354,7 +360,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 					else
 					{
 						contactResultInfo.IsDuplicate = true;
-						contactResultInfo.Message = 
+						contactResultInfo.Message =
 							$"Duplicated Contact : {contactInfo.FirstName} {contactInfo.LastName} / {contactInfo.Email}";
 						contactResultInfo.IdContact = -1;
 					}
@@ -374,7 +380,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			return Mapper.Map<ContactResult>(contactResultInfo);
 		}
-		
+
 		public async Task<ContactResult> UpdateContactAsync(Contact contact, bool syncWithReSource = false)
 		{
 			var validationResults = await _contactValidatorBL.ValidateContactAsync(contact);
@@ -387,7 +393,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 						invalidValues.Select(er => string.Join(", ", er.Errors.Select(e => e.ErrorMessage))))
 				};
 			}
-			
+
 			if (_contactPhoneProcessor.HasContactDuplicatedPhoneNumbers(contact))
 			{
 				return new ContactResult
@@ -706,7 +712,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 					start = followUpToday ? (DateTime?)DateTime.Today.AddDays(-(inactiveDays + 1)) : null;
 					endDate = followUpToday ? DateTime.Today.AddDays(-inactiveDays) : DateTime.Today.AddDays(-(inactiveDays + 1));
 				}
-				
+
 				var contactESInfoTuple = new Tuple<IEnumerable<ContactESInfo>, int>(new List<ContactESInfo>(), 0);
 
 				if (_authorizationManager.UserHasCityRealtyManagerBehaviour)
@@ -728,7 +734,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				else // default agent
 				{
 					contactESInfoTuple = await _agentFollowUpContactsGetter.GetAsync(user.AccountHierarchy, user.IdAgent?.ToLower(), start, endDate, recordsFrom, recordsTo - recordsFrom, orderBy, orderAscending, status);
-				}				
+				}
 
 				var contactFollowUpInfoCollection = Mapper.Map<IEnumerable<ContactFollowUpInfo>>(contactESInfoTuple.Item1).ToList();
 
@@ -789,11 +795,21 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			return Mapper.Map<IEnumerable<ContactRelationshipType>>(result);
 		}
 
+		// TODO delete when CLM-12208 is finalized
 		public async Task<IEnumerable<ContactCompany>> GetContactCompaniesAsync()
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
 			var result = await _contactsDAL.GetContactCompaniesByIdWebsiteAsync(user.Website.IdWebsite);
+
+			return Mapper.Map<IEnumerable<ContactCompany>>(result);
+		}
+
+		public async Task<IEnumerable<ContactCompany>> GetContactCompaniesBySearchTermAsync(string name, int count)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var result = await _contactsDAL.GetContactCompaniesBySearchTermAsync(user.Website.IdWebsite, name, count);
 
 			return Mapper.Map<IEnumerable<ContactCompany>>(result);
 		}
@@ -1006,7 +1022,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 					var locationRegions = new List<string>();
 					foreach (var location in locationsList.Where(l => l.IdRegion > 0))
 					{
-						var regions = (await _dxServiceProxyBL.GetRegionsByRegionIdsAsync(new[] {location.IdRegion}))
+						var regions = (await _dxServiceProxyBL.GetRegionsByRegionIdsAsync(new[] { location.IdRegion }))
 							.ToArray();
 						if (regions.Any())
 						{
@@ -1064,7 +1080,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			var fields = new[] { "addresses.street", "addresses.city", "addresses.stateAbbreviation", "addresses.zip", "price", "features.bedrooms", "features.baths", "account", "meta.idWeb", "meta.type", "agents.id" };
 
-			var listingESInfoList = await _listingsDAL.GetFilteredListingsAsync(new [] { user.WebsiteAccountHierarchy }, user.Website.ClientIdWebsite, user.ListingsQueryAccountFilterType, filt, fields, ElasticSearchType.Listings, recordsFrom, recordsTo - recordsFrom, "IdAgents", false);
+			var listingESInfoList = await _listingsDAL.GetFilteredListingsAsync(new[] { user.WebsiteAccountHierarchy }, user.Website.ClientIdWebsite, user.ListingsQueryAccountFilterType, filt, fields, ElasticSearchType.Listings, recordsFrom, recordsTo - recordsFrom, "IdAgents", false);
 
 			var listingESList = Mapper.Map<IEnumerable<ListingES>>(listingESInfoList.Item1);
 

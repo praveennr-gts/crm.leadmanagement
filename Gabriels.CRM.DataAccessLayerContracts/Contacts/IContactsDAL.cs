@@ -17,7 +17,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 			bool isAdminMode = false);
 
 		Task<ContactInfo> GetContactByIdLeadAsync(int idLead, int idAppUser = 0, bool isAdminMode = false);
-		
+
 		Task<int> UpdateContactExternalSyncId(int idContact, string externalSyncId, int syncProviderType);
 
 		Task<int> DeleteContactExternalSyncId(int idContact, int syncProviderType, string externalSyncId = null);
@@ -78,7 +78,10 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 
 		Task<IEnumerable<ContactRelationshipTypeInfo>> GetContactRelationshipTypesAsync();
 
+		// TODO delete when CLM-12208 is finalized
 		Task<IEnumerable<ContactCompanyInfo>> GetContactCompaniesByIdWebsiteAsync(int idWebsite);
+
+		Task<IEnumerable<ContactCompanyInfo>> GetContactCompaniesBySearchTermAsync(int idWebsite, string name, int count);
 
 		Task<IEnumerable<ContactInfo>> GetShowingAgentsAsync(int idAccountGroup, int idAccount);
 
@@ -177,7 +180,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 
 		Task<IEnumerable<ActivityTypeInfo>> GetActivityTypesAsync(int idAccountGroup, int idAccount, string idAgent,
 			bool isCustomer, bool isCompanyLead, string idTeam);
-			
+
 		Task<IEnumerable<int>> GetContactsByIdCampaign(int idCampaign, int idAppUserContext);
 
 		Task<IEnumerable<ContactPhoneInfo>> GetContactPhonesByIdContactAsync(int idContact);

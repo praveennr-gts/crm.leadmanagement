@@ -151,6 +151,8 @@ namespace Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing
 
 		public string IdAgents { get; set; }
 
+		public string IdAgentsShared { get; set; }
+
 		public string IdBroker { get; set; }
 
 		public int[] IdClient { get; set; }

@@ -492,5 +492,27 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 			return Mapper.Map<ListingES>(result);
 		}
+
+		public async Task<IEnumerable<string>> GetListingIdAgentsSharedAsync(string idListing)
+		{
+			var fields = new[] { "meta.idAgentsShared" };
+
+			var idAgentsShared = new List<String>();
+
+			var listingESList = await GetRecordsByIdsAsync(null, new string[] { idListing }, fields, Common.Enums.ElasticSearchType.Listings);
+
+			if (listingESList != null && listingESList.Item1.ToList().Any())
+			{
+				var listing = listingESList.Item1.ToList().First();
+
+				if (listing.IdAgentsShared.Length > 0)
+				{
+					idAgentsShared = listing.IdAgentsShared
+						.Split('^')
+						.ToList();
+				}
+			}
+			return idAgentsShared;
+		}
 	}
 }
