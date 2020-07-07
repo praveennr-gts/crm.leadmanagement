@@ -132,6 +132,7 @@
     <Compile Include="Files\IFilesDAL.cs" />
     <Compile Include="Help\IConfluenceHelpDAL.cs" />
     <Compile Include="ListingDocuments\IListingDocumentsDAL.cs" />
+    <Compile Include="ListingNotes\IListingNotesDAL.cs" />
     <Compile Include="ListingSearch\IListingSearchDAL.cs" />
     <Compile Include="ListingSearch\IListingSearchTemplatesDAL.cs" />
     <Compile Include="ListingSearch\IListingSearchFiltersDAL.cs" />

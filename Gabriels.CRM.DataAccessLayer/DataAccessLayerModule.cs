@@ -73,6 +73,8 @@ using Gabriels.CRM.DataAccessLayer.MessageCenter;
 using Gabriels.CRM.DataAccessLayerContracts.MessageCenter;
 using Gabriels.CRM.DataAccessLayer.ListingDocuments;
 using Gabriels.CRM.DataAccessLayerContracts.ListingDocuments;
+using Gabriels.CRM.DataAccessLayer.ListingNotes;
+using Gabriels.CRM.DataAccessLayerContracts.ListingNotes;
 
 namespace Gabriels.CRM.DataAccessLayer
 {
@@ -131,6 +133,7 @@ namespace Gabriels.CRM.DataAccessLayer
 			builder.RegisterType<RankByContactIdsGetter>().As<IRankByContactIdsGetter>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<MarketingAutomationSettingsDAL>().As<IMarketingAutomationSettingsDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<ListingDocumentsDAL>().As<IListingDocumentsDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<ListingNotesDAL>().As<IListingNotesDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 
 			builder.RegisterType<AgentFollowUpContactsGetter>().As<IAgentFollowUpContactsGetter>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<CityRealtyManagerFollowUpContactsGetter>().As<ICityRealtyManagerFollowUpContactsGetter>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);

@@ -15,5 +15,9 @@
 		public const string IdAccountGroupForGLSListings = "idAccountGroupForGLSListings";
 
 		public const string EnableListingDocumentsSharing = "enableListingDocumentsSharing";
+
+		public const string EnableListingNotesSharing = "enableListingNotesSharing";
+
+		public const string EnableListingClendarEventsSharing = "enableListingClendarEventsSharing";
 	}
 }

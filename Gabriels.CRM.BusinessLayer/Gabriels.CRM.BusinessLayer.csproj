@@ -294,6 +294,9 @@
     <Compile Include="ListingDocuments\IListingDocumentsBL.cs" />
     <Compile Include="ListingDocuments\ListingDocumentsBL.cs" />
     <Compile Include="ListingDocuments\ListingDocumentsMapperProfile.cs" />
+    <Compile Include="ListingNotes\IListingNotesBL.cs" />
+    <Compile Include="ListingNotes\ListingNotesBL.cs" />
+    <Compile Include="ListingNotes\ListingNotesMapperProfile.cs" />
     <Compile Include="ListingSearch\IListingSearchBL.cs" />
     <Compile Include="ListingSearch\IContactsByIdCampaignSearcher.cs" />
     <Compile Include="ListingSearch\ListingSearchBL.cs" />
