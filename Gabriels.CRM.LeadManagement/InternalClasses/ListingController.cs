@@ -636,7 +636,6 @@ namespace Gabriels.CRM.LeadManagement
 			
 		public static MarketingRequest GetListingMarketingRequest(string IdListing)
 		{
-			List<ListingNote> result = new List<ListingNote>();
 			try
 			{
 				SqlParameter[] parameters = new SqlParameter[]
