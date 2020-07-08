@@ -838,8 +838,8 @@ BEGIN
 			IdWebsite
 			,[Name]
 			)
-		SELECT @IdWebsite
-			,Company
+		SELECT DISTINCT @IdWebsite
+			,LTRIM(RTRIM(Company))
 		FROM #Contacts C
 		LEFT JOIN ContactCompanies CC ON C.Company = CC.[Name]
 			AND CC.IdWebsite = @IdWebsite

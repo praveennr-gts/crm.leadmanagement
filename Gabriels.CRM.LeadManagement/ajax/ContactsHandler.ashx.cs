@@ -1,4 +1,13 @@
-﻿using FizzWare.NBuilder;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net;
+using System.Text.RegularExpressions;
+using System.Threading.Tasks;
+using System.Web;
+using System.Web.SessionState;
+using FizzWare.NBuilder;
+
 using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.Contacts;
 using Gabriels.CRM.BusinessLayer.Contacts.Searchers;
@@ -12,14 +21,6 @@ using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.Common.Utilities;
 using Gabriels.CRM.LeadManagement;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Net;
-using System.Text.RegularExpressions;
-using System.Threading.Tasks;
-using System.Web;
-using System.Web.SessionState;
 using Contact = Gabriels.CRM.BusinessLayer.Entities.Contacts.Contact;
 
 namespace LeadManagement.ajax
@@ -54,7 +55,8 @@ namespace LeadManagement.ajax
 		internal const string DeleteContacts = "DeleteContacts";
 		internal const string ConvertContactToLead = "ConvertContactToLead";
 		private const string GetContactRelationshipTypes = "GetContactRelationshipTypes";
-		private const string GetContactCompaniesByIdWebsite = "GetContactCompaniesByIdWebsite";
+		private const string GetContactCompaniesByIdWebsite = "GetContactCompaniesByIdWebsite"; // TODO
+		private const string GetContactCompaniesBySearchTerm = "GetContactCompaniesBySearchTerm";
 		private const string GetContactTypesByIdWebsite = "GetContactTypesByIdWebsite";
 		private const string GetContactTypesByIdContact = "GetContactTypesByIdContact";
 		private const string SetContactPhonePrimary = "SetContactPhonePrimary";
@@ -109,448 +111,437 @@ namespace LeadManagement.ajax
 			switch (action)
 			{
 				case GetShowingAgents:
-				{
-					var recordsTo = ActionParameters.GetIntOrNull("to") ?? 10000;
-					var showingAgentContactType = new Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType
 					{
-						IdContactType = (int) ContactTypeIds.ShowingAgent
-					};
+						var recordsTo = ActionParameters.GetIntOrNull("to") ?? 10000;
+						var showingAgentContactType = new Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType
+						{
+							IdContactType = (int)ContactTypeIds.ShowingAgent
+						};
 
-					var contactTypes = new List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType>
+						var contactTypes = new List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType>
 						{showingAgentContactType};
 
-					var contacts = await ContactSearcher.SearchContactsAsync(
-						recordsTo: recordsTo, contactTypes: contactTypes);
+						var contacts = await ContactSearcher.SearchContactsAsync(
+							recordsTo: recordsTo, contactTypes: contactTypes);
 
-					return new ProcessActionResult
-					{
-						Status = true,
-						Message = string.Empty,
-						Data = new {contacts}
-					};
-				}
-
-				case GetContactTagsForDrip:
-				{
-					var idAgents = (List<StringValue>) LeadManagementHelper.Deserialize(
-						ActionParameters.GetString("idAgent", "[]"),
-						typeof(List<StringValue>));
-					var contactTags = await ContactsBL.GetContactTagsForDripAsync(idAgents);
-					return new ProcessActionResult
-					{
-						Status = true,
-						Message = string.Empty,
-						Data = new {contactTags}
-					};
-				}
-
-				case GetCompanySendOnlyContactTags:
-				{
-					var contactTags = await ContactsBL.GetCompanySendOnlyContactTagsAsync();
-					return new ProcessActionResult
-					{
-						Status = true,
-						Message = string.Empty,
-						Data = new { contactTags }
-					};
-				}
-
-				case AddLeadActivityAction:
-				{
-					var lead = await ContactsBL.GetContactByIdLeadAsync(ActionParameters.GetInt("idlead"));
-					if (lead == null || ActionParameters.GetInt("activitytype") == 0)
-					{
 						return new ProcessActionResult
 						{
-							Status = false,
-							Message = "InvalidParameters"
+							Status = true,
+							Message = string.Empty,
+							Data = new { contacts }
 						};
 					}
 
-					var activityTypeQuestionAnswers =
-						(List<ActivityTypeQuestionAnswer>)
-						LeadManagementHelper.Deserialize(
-							ActionParameters.GetString("ActivityTypeQuestionAnswers", "[]"),
-							typeof(List<ActivityTypeQuestionAnswer>));
-					const string lineBreak = "(\\r\\n)+";
-					var reg = new Regex(lineBreak);
-					var comments = string.IsNullOrEmpty(ActionParameters.GetString("comments"))
-						? string.Empty
-						: ActionParameters.GetString("comments");
-					comments = reg.Replace(comments, "--");
-
-					var addLeadActStatus = await ContactsBL.AddLeadActivityAsync(
-						ActionParameters.Exists("idcontact")
-							? ActionParameters.GetInt("IdContact")
-							: -1,
-						ActionParameters.GetInt("idlead"),
-						ActionParameters.GetInt("activitytype"),
-						comments,
-						ActionParameters.GetString("idrecord"),
-						ActionParameters.GetString("idagent"),
-						activityTypeQuestionAnswers);
-
-					return new ProcessActionResult
+				case GetContactTagsForDrip:
 					{
-						Status = addLeadActStatus,
-						Message = !addLeadActStatus ? "Error Adding Lead Activity" : string.Empty,
-						Data = new {lead = await ContactsBL.GetContactByIdLeadAsync(ActionParameters.GetInt("idlead"))}
-					};
-				}
+						var idAgents = (List<StringValue>)LeadManagementHelper.Deserialize(
+							ActionParameters.GetString("idAgent", "[]"),
+							typeof(List<StringValue>));
+						var contactTags = await ContactsBL.GetContactTagsForDripAsync(idAgents);
+						return new ProcessActionResult
+						{
+							Status = true,
+							Message = string.Empty,
+							Data = new { contactTags }
+						};
+					}
+
+				case GetCompanySendOnlyContactTags:
+					{
+						var contactTags = await ContactsBL.GetCompanySendOnlyContactTagsAsync();
+						return new ProcessActionResult
+						{
+							Status = true,
+							Message = string.Empty,
+							Data = new { contactTags }
+						};
+					}
+
+				case AddLeadActivityAction:
+					{
+						var lead = await ContactsBL.GetContactByIdLeadAsync(ActionParameters.GetInt("idlead"));
+						if (lead == null || ActionParameters.GetInt("activitytype") == 0)
+						{
+							return new ProcessActionResult
+							{
+								Status = false,
+								Message = "InvalidParameters"
+							};
+						}
+
+						var activityTypeQuestionAnswers =
+							(List<ActivityTypeQuestionAnswer>)
+							LeadManagementHelper.Deserialize(
+								ActionParameters.GetString("ActivityTypeQuestionAnswers", "[]"),
+								typeof(List<ActivityTypeQuestionAnswer>));
+						const string lineBreak = "(\\r\\n)+";
+						var reg = new Regex(lineBreak);
+						var comments = string.IsNullOrEmpty(ActionParameters.GetString("comments"))
+							? string.Empty
+							: ActionParameters.GetString("comments");
+						comments = reg.Replace(comments, "--");
+
+						var addLeadActStatus = await ContactsBL.AddLeadActivityAsync(
+							ActionParameters.Exists("idcontact")
+								? ActionParameters.GetInt("IdContact")
+								: -1,
+							ActionParameters.GetInt("idlead"),
+							ActionParameters.GetInt("activitytype"),
+							comments,
+							ActionParameters.GetString("idrecord"),
+							ActionParameters.GetString("idagent"),
+							activityTypeQuestionAnswers);
+
+						return new ProcessActionResult
+						{
+							Status = addLeadActStatus,
+							Message = !addLeadActStatus ? "Error Adding Lead Activity" : string.Empty,
+							Data = new { lead = await ContactsBL.GetContactByIdLeadAsync(ActionParameters.GetInt("idlead")) }
+						};
+					}
 
 				case GetActivityQuestionsByTypeAction:
-				{
-					var activityQuestions = ShouldMockData
-						? new List<ActivityQuestion>(Builder<ActivityQuestion>.CreateListOfSize(10).Build())
-						: await ContactsBL.GetActivityQuestionsByTypeAsync(ActionParameters.GetInt("ActivityType"));
-
-					return new ProcessActionResult
 					{
-						Status = true,
-						Message = string.Empty,
-						Data = new {activityQuestions}
-					};
-				}
+						var activityQuestions = ShouldMockData
+							? new List<ActivityQuestion>(Builder<ActivityQuestion>.CreateListOfSize(10).Build())
+							: await ContactsBL.GetActivityQuestionsByTypeAsync(ActionParameters.GetInt("ActivityType"));
+
+						return new ProcessActionResult
+						{
+							Status = true,
+							Message = string.Empty,
+							Data = new { activityQuestions }
+						};
+					}
 
 				case GetContactsAssignmentInfoAction:
-				{
-					var idAgent = ActionParameters.GetString("idAgent");
-					int? idAppUserConsultant = ActionParameters.GetIntOrNull("idAppUserConsultant");
-					var startAssignedDate = ActionParameters.GetDateTimeOrNull("startDate")
-											?? DateTime.Now.AddDays(-30);
-					var endAssignedDate = ActionParameters.GetDateTimeOrNull("endDate") ?? DateTime.Now;
-					var recordsFrom = ActionParameters.GetInt("from");
-					var recordsTo = ActionParameters.GetIntOrNull("to");
-					var orderBy = ActionParameters.GetString("orderBy");
-					var orderAscending = ActionParameters.GetBoolorNull("orderAscending") ?? false;
-					var searchTerm = ActionParameters.GetString("searchTerm");
-					var result = await AssignedContactSearcher.GetAsync(
-						idAgent,
-						idAppUserConsultant,
-						startAssignedDate,
-						endAssignedDate,
-						recordsFrom,
-						recordsTo,
-						orderBy,
-						orderAscending,
-						searchTerm);
-					return new ProcessActionResult
 					{
-						Status = true, Data = new {contacts = result.Item1, totalResults = result.Item2}
-					};
-				}
-
-				case GetFollowUpContactsInfoAction:
-				{
-					var status = ActionParameters.GetString("status");
-					var followUpToday = ActionParameters.GetBoolorNull("followUpToday") ?? true;
-					var recordsFrom = ActionParameters.GetInt("from");
-					var recordsTo = ActionParameters.GetIntOrNull("to");
-					var orderBy = ActionParameters.GetString("orderBy");
-					var orderAscending = ActionParameters.GetBoolorNull("orderAscending") ?? false;
-					var result = ShouldMockData
-						? new Tuple<IEnumerable<ContactFollowUp>, int>(
-							Builder<ContactFollowUp>.CreateListOfSize(10).Build(), 10)
-						: await ContactsBL.SearchFollowUpContactsAsync(
-							status,
-							followUpToday,
+						var idAgent = ActionParameters.GetString("idAgent");
+						int? idAppUserConsultant = ActionParameters.GetIntOrNull("idAppUserConsultant");
+						var startAssignedDate = ActionParameters.GetDateTimeOrNull("startDate")
+												?? DateTime.Now.AddDays(-30);
+						var endAssignedDate = ActionParameters.GetDateTimeOrNull("endDate") ?? DateTime.Now;
+						var recordsFrom = ActionParameters.GetInt("from");
+						var recordsTo = ActionParameters.GetIntOrNull("to");
+						var orderBy = ActionParameters.GetString("orderBy");
+						var orderAscending = ActionParameters.GetBoolorNull("orderAscending") ?? false;
+						var searchTerm = ActionParameters.GetString("searchTerm");
+						var result = await AssignedContactSearcher.GetAsync(
+							idAgent,
+							idAppUserConsultant,
+							startAssignedDate,
+							endAssignedDate,
 							recordsFrom,
 							recordsTo,
 							orderBy,
-							orderAscending);
-					return new ProcessActionResult
+							orderAscending,
+							searchTerm);
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new { contacts = result.Item1, totalResults = result.Item2 }
+						};
+					}
+
+				case GetFollowUpContactsInfoAction:
 					{
-						Status = true, Data = new {contacts = result.Item1, totalResults = result.Item2}
-					};
-				}
+						var status = ActionParameters.GetString("status");
+						var followUpToday = ActionParameters.GetBoolorNull("followUpToday") ?? true;
+						var recordsFrom = ActionParameters.GetInt("from");
+						var recordsTo = ActionParameters.GetIntOrNull("to");
+						var orderBy = ActionParameters.GetString("orderBy");
+						var orderAscending = ActionParameters.GetBoolorNull("orderAscending") ?? false;
+						var result = ShouldMockData
+							? new Tuple<IEnumerable<ContactFollowUp>, int>(
+								Builder<ContactFollowUp>.CreateListOfSize(10).Build(), 10)
+							: await ContactsBL.SearchFollowUpContactsAsync(
+								status,
+								followUpToday,
+								recordsFrom,
+								recordsTo,
+								orderBy,
+								orderAscending);
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new { contacts = result.Item1, totalResults = result.Item2 }
+						};
+					}
 
 				case GetWidgetsStatsInfo:
-				{
-					var result = ShouldMockData
-						? Builder<WidgetsStats>.CreateNew().Build()
-						: await ContactsBL.GetWidgetsStatsAsync(user.IdAppUser);
-					return new ProcessActionResult
 					{
-						Status = true, Data = new {widgetsStats = result}
-					};
-				}
+						var result = ShouldMockData
+							? Builder<WidgetsStats>.CreateNew().Build()
+							: await ContactsBL.GetWidgetsStatsAsync(user.IdAppUser);
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new { widgetsStats = result }
+						};
+					}
 
 				case BulkUpdateContactStatus:
-				{
-					var idContacts = (List<IntValue>) LeadManagementHelper.Deserialize(
-						ActionParameters.GetString("idContacts", "[]"), typeof(List<IntValue>));
-					var idContactStatus = ActionParameters.GetInt("idContactStatus");
-					await ContactStatusBulkHandlerBL.BulkUpdateContactStatusAsync(idContacts, idContactStatus);
-					return new ProcessActionResult
 					{
-						Status = true
-					};
-				}
+						var idContacts = (List<IntValue>)LeadManagementHelper.Deserialize(
+							ActionParameters.GetString("idContacts", "[]"), typeof(List<IntValue>));
+						var idContactStatus = ActionParameters.GetInt("idContactStatus");
+						await ContactStatusBulkHandlerBL.BulkUpdateContactStatusAsync(idContacts, idContactStatus);
+						return new ProcessActionResult
+						{
+							Status = true
+						};
+					}
 
 				case BulkUpdateContactTypes:
-				{
-					var idContacts = (List<IntValue>) LeadManagementHelper.Deserialize(
-						ActionParameters.GetString("idContacts", "[]"), typeof(List<IntValue>));
-					var contactTypes = (List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType>)
-						LeadManagementHelper.Deserialize(ActionParameters.GetString("contactTypes", "[]"),
-							typeof(List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType>));
-					await ContactTypesBulkHandlerBL.BulkUpdateContactTypesAsync(idContacts, contactTypes);
-					return new ProcessActionResult
 					{
-						Status = true
-					};
-				}
+						var idContacts = (List<IntValue>)LeadManagementHelper.Deserialize(
+							ActionParameters.GetString("idContacts", "[]"), typeof(List<IntValue>));
+						var contactTypes = (List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType>)
+							LeadManagementHelper.Deserialize(ActionParameters.GetString("contactTypes", "[]"),
+								typeof(List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType>));
+						await ContactTypesBulkHandlerBL.BulkUpdateContactTypesAsync(idContacts, contactTypes);
+						return new ProcessActionResult
+						{
+							Status = true
+						};
+					}
 
 				case BulkUpdateContactAgent:
-				{
-					var idContacts = (List<IntValue>) LeadManagementHelper.Deserialize(
-						ActionParameters.GetString("idContacts", "[]"), typeof(List<IntValue>));
-					var idAgent = ActionParameters.GetString("idAgent");
-					await ContactAgentBulkHandlerBL.BulkUpdateContactAgentAsync(idContacts, idAgent);
-					return new ProcessActionResult
 					{
-						Status = true
-					};
+						var idContacts = (List<IntValue>)LeadManagementHelper.Deserialize(
+							ActionParameters.GetString("idContacts", "[]"), typeof(List<IntValue>));
+						var idAgent = ActionParameters.GetString("idAgent");
+						await ContactAgentBulkHandlerBL.BulkUpdateContactAgentAsync(idContacts, idAgent);
+						return new ProcessActionResult
+						{
+							Status = true
+						};
 
-				}
+					}
 
 				case BulkSyncWithResource:
-				{
-					var idContacts = (List<IntValue>) LeadManagementHelper.Deserialize(
-						ActionParameters.GetString("idContacts", "[]"), typeof(List<IntValue>));
-					bool status;
-					var message = string.Empty;
-					try
 					{
-						if (!idContacts.Any())
+						var idContacts = (List<IntValue>)LeadManagementHelper.Deserialize(
+							ActionParameters.GetString("idContacts", "[]"), typeof(List<IntValue>));
+						bool status;
+						var message = string.Empty;
+						try
 						{
-							throw new CRMException("No contacts selected for Bulk Sync with reSource!");
+							if (!idContacts.Any())
+							{
+								throw new CRMException("No contacts selected for Bulk Sync with reSource!");
+							}
+
+							status = await ContactSyncBulkHandlerBL.BulkSyncWithResource(idContacts);
+						}
+						catch (Exception ex)
+						{
+							status = false;
+							message = ex.Message;
 						}
 
-						status = await ContactSyncBulkHandlerBL.BulkSyncWithResource(idContacts);
+						return new ProcessActionResult
+						{
+							Status = status,
+							Message = message
+						};
 					}
-					catch (Exception ex)
-					{
-						status = false;
-						message = ex.Message;
-					}
-
-					return new ProcessActionResult
-					{
-						Status = status,
-						Message = message
-					};
-				}
 
 				case ViewAll:
-				{
-					var idAgent = ActionParameters.GetString("idAgent");
-					var tag = ActionParameters.GetString("tag");
-					var recordsFrom = ActionParameters.GetInt("from");
-					var recordsTo = ActionParameters.GetIntOrNull("to");
-					var orderBy = ActionParameters.GetString("orderBy");
-					var orderAscending = ActionParameters.GetBoolorNull("orderAscending") ?? false;
-					var searchTerm = ActionParameters.GetString("searchTerm");
-					var contactTypes = (List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType>)
-						LeadManagementHelper.Deserialize(ActionParameters.GetString("contactTypes", "[]"),
-							typeof(List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType>));
-					var excludedContactTypes = (List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType>)
-						LeadManagementHelper.Deserialize(ActionParameters.GetString("excludedcontactTypes", "[]"),
-							typeof(List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType>));
-					var contactStatuses = (List<IntValue>) LeadManagementHelper.Deserialize(
-						ActionParameters.GetString("contactStatuses", "[]"), typeof(List<IntValue>));
-					var leadTypes = (List<IntValue>) LeadManagementHelper.Deserialize(
-						ActionParameters.GetString("leadTypes", "[]"), typeof(List<IntValue>));
-					var leadFlag = ActionParameters.GetString("leadFlag");
-					var idAppUserConsultant = ActionParameters.GetIntOrNull("idAppUserConsultant");
-					var syncWithResource = ActionParameters.GetBoolorNull("SyncWithResource");
-
-					var contacts = await ContactSearcher.SearchContactsAsync(
-						idAgent: idAgent,
-						tag: tag,
-						recordsFrom: recordsFrom,
-						recordsTo: recordsTo,
-						orderBy: orderBy,
-						orderAscending: orderAscending,
-						searchTerm: searchTerm,
-						contactTypes: contactTypes,
-						excludedContactTypes: excludedContactTypes,
-						contactStatuses: contactStatuses,
-						leadTypes: leadTypes,
-						leadFlag: leadFlag,
-						idAppUserConsultant: idAppUserConsultant,
-						syncWithResource: syncWithResource);
-
-					// remove extra info from results page
-					var contactsArray = contacts as Contact[]
-										?? contacts.ToArray();
-					return new ProcessActionResult
 					{
-						Message = string.Empty, Status = true,
-						Data = new
+						var idAgent = ActionParameters.GetString("idAgent");
+						var tag = ActionParameters.GetString("tag");
+						var recordsFrom = ActionParameters.GetInt("from");
+						var recordsTo = ActionParameters.GetIntOrNull("to");
+						var orderBy = ActionParameters.GetString("orderBy");
+						var orderAscending = ActionParameters.GetBoolorNull("orderAscending") ?? false;
+						var searchTerm = ActionParameters.GetString("searchTerm");
+						var contactTypes = (List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType>)
+							LeadManagementHelper.Deserialize(ActionParameters.GetString("contactTypes", "[]"),
+								typeof(List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType>));
+						var excludedContactTypes = (List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType>)
+							LeadManagementHelper.Deserialize(ActionParameters.GetString("excludedcontactTypes", "[]"),
+								typeof(List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType>));
+						var contactStatuses = (List<IntValue>)LeadManagementHelper.Deserialize(
+							ActionParameters.GetString("contactStatuses", "[]"), typeof(List<IntValue>));
+						var leadTypes = (List<IntValue>)LeadManagementHelper.Deserialize(
+							ActionParameters.GetString("leadTypes", "[]"), typeof(List<IntValue>));
+						var leadFlag = ActionParameters.GetString("leadFlag");
+						var idAppUserConsultant = ActionParameters.GetIntOrNull("idAppUserConsultant");
+						var syncWithResource = ActionParameters.GetBoolorNull("SyncWithResource");
+
+						var contacts = await ContactSearcher.SearchContactsAsync(
+							idAgent: idAgent,
+							tag: tag,
+							recordsFrom: recordsFrom,
+							recordsTo: recordsTo,
+							orderBy: orderBy,
+							orderAscending: orderAscending,
+							searchTerm: searchTerm,
+							contactTypes: contactTypes,
+							excludedContactTypes: excludedContactTypes,
+							contactStatuses: contactStatuses,
+							leadTypes: leadTypes,
+							leadFlag: leadFlag,
+							idAppUserConsultant: idAppUserConsultant,
+							syncWithResource: syncWithResource);
+
+						// remove extra info from results page
+						var contactsArray = contacts as Contact[]
+											?? contacts.ToArray();
+						return new ProcessActionResult
 						{
-							contacts = contactsArray,
-							totalResults = contactsArray.Any() ? contactsArray.First().TotalResults : 0,
-							draw = ActionParameters.GetInt("draw")
-						}
-					};
-				}
+							Message = string.Empty,
+							Status = true,
+							Data = new
+							{
+								contacts = contactsArray,
+								totalResults = contactsArray.Any() ? contactsArray.First().TotalResults : 0,
+								draw = ActionParameters.GetInt("draw")
+							}
+						};
+					}
 
 				case UpdateContactTag:
-				{
-					var contactTagData = ActionParameters.GetString("contactTag");
-					var contactTag = (ContactTag) LeadManagementHelper.Deserialize(contactTagData, typeof(ContactTag));
-					contactTag.IsPredefined = AuthorizationManager.IsUserAuthorized(
-												PermissionKey.ManagePredefinedTag) && contactTag.IsPredefined;
-					contactTag.IsCompany = AuthorizationManager.IsUserAuthorized(
-												PermissionKey.ManageCompanyTag) && contactTag.IsCompany;
-					contactTag.IsRestricted = AuthorizationManager.IsUserAuthorized(
-												PermissionKey.ManageRestrictedTag) && contactTag.IsRestricted;
-					contactTag.IsCompanySendOnly = AuthorizationManager.IsUserAuthorized(
-														PermissionKey.AssociateCompanySendOnlyTag) &&
-													contactTag.IsCompanySendOnly;
-					var contactTagResult = await ContactsBL.UpdateContactTagAsync(contactTag);
-					return new ProcessActionResult
 					{
-						Status = !contactTagResult.IsDuplicate, Message = contactTagResult.Message
-					};
-				}
+						var contactTagData = ActionParameters.GetString("contactTag");
+						var contactTag = (ContactTag)LeadManagementHelper.Deserialize(contactTagData, typeof(ContactTag));
+						contactTag.IsPredefined = AuthorizationManager.IsUserAuthorized(
+													PermissionKey.ManagePredefinedTag) && contactTag.IsPredefined;
+						contactTag.IsCompany = AuthorizationManager.IsUserAuthorized(
+													PermissionKey.ManageCompanyTag) && contactTag.IsCompany;
+						contactTag.IsRestricted = AuthorizationManager.IsUserAuthorized(
+													PermissionKey.ManageRestrictedTag) && contactTag.IsRestricted;
+						contactTag.IsCompanySendOnly = AuthorizationManager.IsUserAuthorized(
+															PermissionKey.AssociateCompanySendOnlyTag) &&
+														contactTag.IsCompanySendOnly;
+						var contactTagResult = await ContactsBL.UpdateContactTagAsync(contactTag);
+						return new ProcessActionResult
+						{
+							Status = !contactTagResult.IsDuplicate,
+							Message = contactTagResult.Message
+						};
+					}
 
 				case AddContactTag:
-				{
-					var contactTagData = ActionParameters.GetString("contactTag");
-					var tag = (ContactTag) LeadManagementHelper.Deserialize(contactTagData, typeof(ContactTag));
-					tag.IsPredefined = AuthorizationManager.IsUserAuthorized(
-											PermissionKey.ManagePredefinedTag) && tag.IsPredefined;
-					tag.IsCompany = AuthorizationManager.IsUserAuthorized(
-										PermissionKey.ManageCompanyTag) && tag.IsCompany;
-					tag.IsCompanySendOnly = AuthorizationManager.IsUserAuthorized(
-												PermissionKey.AssociateCompanySendOnlyTag) && tag.IsCompanySendOnly;
-					tag.IsRestricted = AuthorizationManager.IsUserAuthorized(
-											PermissionKey.ManageRestrictedTag) && tag.IsRestricted;
-					if (string.IsNullOrWhiteSpace(tag.Name))
 					{
-						return new ProcessActionResult {Status = false, Message = "Invalid Tag Data"};
-					}
+						var contactTagData = ActionParameters.GetString("contactTag");
+						var tag = (ContactTag)LeadManagementHelper.Deserialize(contactTagData, typeof(ContactTag));
+						tag.IsPredefined = AuthorizationManager.IsUserAuthorized(
+												PermissionKey.ManagePredefinedTag) && tag.IsPredefined;
+						tag.IsCompany = AuthorizationManager.IsUserAuthorized(
+											PermissionKey.ManageCompanyTag) && tag.IsCompany;
+						tag.IsCompanySendOnly = AuthorizationManager.IsUserAuthorized(
+													PermissionKey.AssociateCompanySendOnlyTag) && tag.IsCompanySendOnly;
+						tag.IsRestricted = AuthorizationManager.IsUserAuthorized(
+												PermissionKey.ManageRestrictedTag) && tag.IsRestricted;
+						if (string.IsNullOrWhiteSpace(tag.Name))
+						{
+							return new ProcessActionResult { Status = false, Message = "Invalid Tag Data" };
+						}
 
-					try
-					{
-						var contactTag = await ContactsBL.CreateContactTagAsync(tag);
-						return contactTag != null && contactTag.IdTag > 0
-							? new ProcessActionResult {Status = true, Data = new {contactTag}}
-							: new ProcessActionResult {Status = false};
+						try
+						{
+							var contactTag = await ContactsBL.CreateContactTagAsync(tag);
+							return contactTag != null && contactTag.IdTag > 0
+								? new ProcessActionResult { Status = true, Data = new { contactTag } }
+								: new ProcessActionResult { Status = false };
+						}
+						catch (Exception ex)
+						{
+							ExceptionLogger.LogException(new CRMException(
+								$"AddContactTag parsing error. JSON [{ActionParameters.GetString("contactTag")}]", ex));
+							return new ProcessActionResult { Status = false, Message = "Invalid Tag Data" };
+						}
 					}
-					catch (Exception ex)
-					{
-						ExceptionLogger.LogException(new CRMException(
-							$"AddContactTag parsing error. JSON [{ActionParameters.GetString("contactTag")}]", ex));
-						return new ProcessActionResult {Status = false, Message = "Invalid Tag Data"};
-					}
-				}
 
 				case GetTags:
-				{
-					var tags = await AppUserTagsGetter.GetAsync(
-						ActionParameters.GetBoolorNull("includePredefinedTags") ?? true,
-						ActionParameters.GetBoolorNull("includeCompanyTags") ?? true,
-						ActionParameters.GetBoolorNull("includeCompanySendOnlyTags") ?? false,
-						ActionParameters.GetBoolorNull("includeCreatedByInfo") ?? false);
-
-					return new ProcessActionResult
 					{
-						Message = string.Empty, Status = true, Data = new {tags = tags.ToArray()}
-					};
-				}
+						var tags = await AppUserTagsGetter.GetAsync(
+							ActionParameters.GetBoolorNull("includePredefinedTags") ?? true,
+							ActionParameters.GetBoolorNull("includeCompanyTags") ?? true,
+							ActionParameters.GetBoolorNull("includeCompanySendOnlyTags") ?? false,
+							ActionParameters.GetBoolorNull("includeCreatedByInfo") ?? false);
+
+						return new ProcessActionResult
+						{
+							Message = string.Empty,
+							Status = true,
+							Data = new { tags = tags.ToArray() }
+						};
+					}
 
 				case TagContacts:
-				{
-					try
 					{
-						var idTags = (List<IntValue>)
-							LeadManagementHelper.Deserialize(ActionParameters.GetString("idtags", "[]"),
-								typeof(List<IntValue>));
-						var idContacts = (List<IntValue>)
-							LeadManagementHelper.Deserialize(ActionParameters.GetString("idcontacts", "[]"),
-								typeof(List<IntValue>));
-						if (idTags.Count == 0)
+						try
+						{
+							var idTags = (List<IntValue>)
+								LeadManagementHelper.Deserialize(ActionParameters.GetString("idtags", "[]"),
+									typeof(List<IntValue>));
+							var idContacts = (List<IntValue>)
+								LeadManagementHelper.Deserialize(ActionParameters.GetString("idcontacts", "[]"),
+									typeof(List<IntValue>));
+							if (idTags.Count == 0)
+							{
+								return new ProcessActionResult
+								{
+									Status = false,
+									Message = "Bad Parameters"
+								};
+							}
+
+							await ContactsBL.TagContactsAsync(idTags, idContacts);
+							return new ProcessActionResult
+							{
+								Status = true
+							};
+						}
+						catch (Exception)
 						{
 							return new ProcessActionResult
 							{
-								Status = false, Message = "Bad Parameters"
+								Status = false
 							};
 						}
-
-						await ContactsBL.TagContactsAsync(idTags, idContacts);
-						return new ProcessActionResult
-						{
-							Status = true
-						};
 					}
-					catch (Exception)
-					{
-						return new ProcessActionResult
-						{
-							Status = false
-						};
-					}
-				}
 
 				case FlagContacts:
-				{
-					try
 					{
-						var flags = (List<StringValue>) LeadManagementHelper.Deserialize(
-							ActionParameters.GetString("flags", "[]"), typeof(List<StringValue>));
-						var idContacts = (List<IntValue>) LeadManagementHelper.Deserialize(
-							ActionParameters.GetString("idcontacts", "[]"), typeof(List<IntValue>));
-						if (flags.Count == 0)
+						try
+						{
+							var flags = (List<StringValue>)LeadManagementHelper.Deserialize(
+								ActionParameters.GetString("flags", "[]"), typeof(List<StringValue>));
+							var idContacts = (List<IntValue>)LeadManagementHelper.Deserialize(
+								ActionParameters.GetString("idcontacts", "[]"), typeof(List<IntValue>));
+							if (flags.Count == 0)
+							{
+								return new ProcessActionResult
+								{
+									Status = false,
+									Message = "Bad Parameters"
+								};
+							}
+
+							await ContactsBL.FlagContactsAsync(flags, idContacts);
+							return new ProcessActionResult
+							{
+								Status = true
+							};
+						}
+						catch (Exception)
 						{
 							return new ProcessActionResult
 							{
-								Status = false, Message = "Bad Parameters"
+								Status = false
 							};
 						}
-
-						await ContactsBL.FlagContactsAsync(flags, idContacts);
-						return new ProcessActionResult
-						{
-							Status = true
-						};
 					}
-					catch (Exception)
-					{
-						return new ProcessActionResult
-						{
-							Status = false
-						};
-					}
-				}
 
 				case RemoveTags:
-				{
-					var idTags = (List<IntValue>) LeadManagementHelper.Deserialize(
-						ActionParameters.GetString("idTag", "[]"), typeof(List<IntValue>));
-					if (idTags.Count == 0)
 					{
-						return new ProcessActionResult
-						{
-							Status = false, Message = "Invalid Tag Data"
-						};
-					}
-
-					await ContactsBL.RemoveTagsAsync(idTags);
-					return new ProcessActionResult
-					{
-						Status = true
-					};
-				}
-
-				case RemoveTagFromAllContacts:
-				{
-					var idTag = ActionParameters.GetIntOrNull("idTag") ?? 0;
-					try
-					{
-						if (idTag == 0)
+						var idTags = (List<IntValue>)LeadManagementHelper.Deserialize(
+							ActionParameters.GetString("idTag", "[]"), typeof(List<IntValue>));
+						if (idTags.Count == 0)
 						{
 							return new ProcessActionResult
 							{
@@ -559,405 +550,466 @@ namespace LeadManagement.ajax
 							};
 						}
 
-						await ContactsBL.RemoveTagFromAllContactsAsync(idTag);
+						await ContactsBL.RemoveTagsAsync(idTags);
 						return new ProcessActionResult
 						{
 							Status = true
 						};
 					}
-					catch (Exception ex)
+
+				case RemoveTagFromAllContacts:
 					{
-						ExceptionLogger.LogException(new CRMException(
-							$"RemoveTagFromAllContacts idtag:{idTag}", ex));
-						return new ProcessActionResult
+						var idTag = ActionParameters.GetIntOrNull("idTag") ?? 0;
+						try
 						{
-							Status = false
-						};
+							if (idTag == 0)
+							{
+								return new ProcessActionResult
+								{
+									Status = false,
+									Message = "Invalid Tag Data"
+								};
+							}
+
+							await ContactsBL.RemoveTagFromAllContactsAsync(idTag);
+							return new ProcessActionResult
+							{
+								Status = true
+							};
+						}
+						catch (Exception ex)
+						{
+							ExceptionLogger.LogException(new CRMException(
+								$"RemoveTagFromAllContacts idtag:{idTag}", ex));
+							return new ProcessActionResult
+							{
+								Status = false
+							};
+						}
 					}
-				}
 
 				case Detail:
-				{
-					var includeCustomerInfo = ActionParameters.GetBoolorNull("includeCustomerInfo");
-					var contactAsync = await ContactsBL.GetContactByIdContactAsync(
-						idContact, includeCustomerInfo ?? false);
-					if (contactAsync == null)
 					{
-						HandleError((int) HttpStatusCode.InternalServerError, "Unauthorized contact");
-						break;
-					}
-
-					return new ProcessActionResult
-					{
-						Status = true, Data = new {contact = contactAsync}
-					};
-				}
-
-				case AddContact:
-				{
-					var contactData = ActionParameters.GetString("contact");
-					actionResult = new ProcessActionResult
-					{
-						Status = false, Message = "Error Creating Contact", Data = null
-					};
-
-					try
-					{
-						ExceptionLogger.LogException(new CRMException($"AddContact JSON [{contactData}]"));
-						var contact = (Contact) LeadManagementHelper.Deserialize(contactData, typeof(Contact));
-
-						// can we switch here to call processAddLead if one of the contact types selected is lead?
-						// if so, can we pass lead in the parameters? 
-
-						if (contact == null)
+						var includeCustomerInfo = ActionParameters.GetBoolorNull("includeCustomerInfo");
+						var contactAsync = await ContactsBL.GetContactByIdContactAsync(
+							idContact, includeCustomerInfo ?? false);
+						if (contactAsync == null)
 						{
-							actionResult.Message = "Invalid Contact";
-							return actionResult;
-						}
-
-						var syncWithReSource = contact.SyncWithResource;
-						var contactResult = await ContactsBL.CreateContactAsync(contact, syncWithReSource);
-
-						actionResult = new ProcessActionResult
-						{
-							Status = contactResult.IdContact > 0,
-							Message = contactResult.IdContact > 0 || !string.IsNullOrEmpty(contactResult.Message)
-								? contactResult.Message
-								: "Error Creating Contact",
-							Data = contactResult.IdContact > 0
-								? new {contact = await ContactsBL.GetContactByIdContactAsync(contactResult.IdContact)}
-								: null
-						};
-					}
-					catch (Exception ex)
-					{
-						ExceptionLogger.LogException(new CRMException(
-							$"AddContact parsing error. JSON [{ActionParameters.GetString("contact")}]", ex));
-					}
-
-					return actionResult;
-				}
-
-				case UpdateContact:
-				{
-					var contactData = ActionParameters.GetString("contact");
-					actionResult = new ProcessActionResult
-					{
-						Status = false, Message = "Error Updating Contact", Data = null
-					};
-
-					try
-					{
-						ExceptionLogger.LogException(new CRMException($"UpdateContact JSON [{contactData}]"));
-						var contact = (Contact) LeadManagementHelper.Deserialize(contactData, typeof(Contact));
-
-						// we can switch here to call processAddLead if one of the contact types selected is lead?
-						// if so, can we pass lead in the parameters? 
-
-						if (contact == null || contact.IdContact <= 0)
-						{
-							actionResult.Message = "Invalid Contact Data";
-							return actionResult;
-						}
-
-						var syncWithReSource = contact.SyncWithResource;
-						var contactResult = await ContactsBL.UpdateContactAsync(contact, syncWithReSource);
-
-						actionResult = new ProcessActionResult
-						{
-							Status = contactResult.IdContact > 0,
-							Message = contactResult.IdContact > 0 || !string.IsNullOrEmpty(contactResult.Message)
-								? contactResult.Message
-								: "Error Updating Contact",
-							Data = contactResult.IdContact > 0
-								? new {contact = await ContactsBL.GetContactByIdContactAsync(contactResult.IdContact)}
-								: null
-						};
-					}
-					catch (Exception ex)
-					{
-						//error parsing contact
-						ExceptionLogger.LogException(new CRMException(
-							$"UpdateContact parsing error. JSON [{ActionParameters.GetString("contact")}]", ex));
-					}
-
-					return actionResult;
-				}
-
-				case DeleteContact:
-				{
-					if (idContact > 0)
-					{
-						var contact = await ContactsBL.GetContactByIdContactAsync(idContact);
-						if (contact == null)
-						{
-							HandleError((int) HttpStatusCode.InternalServerError, "Unauthorized contact");
+							HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized contact");
 							break;
 						}
+
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new { contact = contactAsync }
+						};
 					}
 
-					var result = await ContactsBL.DeleteContactAsync(idContact);
-
-					return new ProcessActionResult
+				case AddContact:
 					{
-						Status = result,
-						Message = result ? "Contact has been deleted" : "Error deleting contact"
-					};
-				}
+						var contactData = ActionParameters.GetString("contact");
+						actionResult = new ProcessActionResult
+						{
+							Status = false,
+							Message = "Error Creating Contact",
+							Data = null
+						};
+
+						try
+						{
+							ExceptionLogger.LogException(new CRMException($"AddContact JSON [{contactData}]"));
+							var contact = (Contact)LeadManagementHelper.Deserialize(contactData, typeof(Contact));
+
+							// can we switch here to call processAddLead if one of the contact types selected is lead?
+							// if so, can we pass lead in the parameters? 
+
+							if (contact == null)
+							{
+								actionResult.Message = "Invalid Contact";
+								return actionResult;
+							}
+
+							var syncWithReSource = contact.SyncWithResource;
+							var contactResult = await ContactsBL.CreateContactAsync(contact, syncWithReSource);
+
+							actionResult = new ProcessActionResult
+							{
+								Status = contactResult.IdContact > 0,
+								Message = contactResult.IdContact > 0 || !string.IsNullOrEmpty(contactResult.Message)
+									? contactResult.Message
+									: "Error Creating Contact",
+								Data = contactResult.IdContact > 0
+									? new { contact = await ContactsBL.GetContactByIdContactAsync(contactResult.IdContact) }
+									: null
+							};
+						}
+						catch (Exception ex)
+						{
+							ExceptionLogger.LogException(new CRMException(
+								$"AddContact parsing error. JSON [{ActionParameters.GetString("contact")}]", ex));
+						}
+
+						return actionResult;
+					}
+
+				case UpdateContact:
+					{
+						var contactData = ActionParameters.GetString("contact");
+						actionResult = new ProcessActionResult
+						{
+							Status = false,
+							Message = "Error Updating Contact",
+							Data = null
+						};
+
+						try
+						{
+							ExceptionLogger.LogException(new CRMException($"UpdateContact JSON [{contactData}]"));
+							var contact = (Contact)LeadManagementHelper.Deserialize(contactData, typeof(Contact));
+
+							// we can switch here to call processAddLead if one of the contact types selected is lead?
+							// if so, can we pass lead in the parameters? 
+
+							if (contact == null || contact.IdContact <= 0)
+							{
+								actionResult.Message = "Invalid Contact Data";
+								return actionResult;
+							}
+
+							var syncWithReSource = contact.SyncWithResource;
+							var contactResult = await ContactsBL.UpdateContactAsync(contact, syncWithReSource);
+
+							actionResult = new ProcessActionResult
+							{
+								Status = contactResult.IdContact > 0,
+								Message = contactResult.IdContact > 0 || !string.IsNullOrEmpty(contactResult.Message)
+									? contactResult.Message
+									: "Error Updating Contact",
+								Data = contactResult.IdContact > 0
+									? new { contact = await ContactsBL.GetContactByIdContactAsync(contactResult.IdContact) }
+									: null
+							};
+						}
+						catch (Exception ex)
+						{
+							//error parsing contact
+							ExceptionLogger.LogException(new CRMException(
+								$"UpdateContact parsing error. JSON [{ActionParameters.GetString("contact")}]", ex));
+						}
+
+						return actionResult;
+					}
+
+				case DeleteContact:
+					{
+						if (idContact > 0)
+						{
+							var contact = await ContactsBL.GetContactByIdContactAsync(idContact);
+							if (contact == null)
+							{
+								HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized contact");
+								break;
+							}
+						}
+
+						var result = await ContactsBL.DeleteContactAsync(idContact);
+
+						return new ProcessActionResult
+						{
+							Status = result,
+							Message = result ? "Contact has been deleted" : "Error deleting contact"
+						};
+					}
 
 				case DeleteContacts:
-				{
-					var contacts = ActionParameters.GetString("idcontacts").Contains(",")
-						? ActionParameters.GetString("idcontacts")
-							.Split(new[] {","}, StringSplitOptions.RemoveEmptyEntries)
-						: new[] {ActionParameters.GetString("idcontacts")};
-					var statusDeleteContacts = true;
-
-					foreach (var c in contacts)
 					{
-						var isSuccessful = await ContactsBL.DeleteContactAsync(Convert.ToInt32(c));
-						if (!isSuccessful)
+						var contacts = ActionParameters.GetString("idcontacts").Contains(",")
+							? ActionParameters.GetString("idcontacts")
+								.Split(new[] { "," }, StringSplitOptions.RemoveEmptyEntries)
+							: new[] { ActionParameters.GetString("idcontacts") };
+						var statusDeleteContacts = true;
+
+						foreach (var c in contacts)
 						{
-							statusDeleteContacts = false;
+							var isSuccessful = await ContactsBL.DeleteContactAsync(Convert.ToInt32(c));
+							if (!isSuccessful)
+							{
+								statusDeleteContacts = false;
+							}
 						}
-					}
 
-					return new ProcessActionResult
-					{
-						Status = statusDeleteContacts,
-						Message = statusDeleteContacts
-							? "Contacts have been deleted"
-							: "Error deleting some contacts"
-					};
-				}
+						return new ProcessActionResult
+						{
+							Status = statusDeleteContacts,
+							Message = statusDeleteContacts
+								? "Contacts have been deleted"
+								: "Error deleting some contacts"
+						};
+					}
 
 				case ConvertContactToLead:
-				{
-					await ContactsBL.ConvertContactToLeadAsync(
-						ActionParameters.GetInt("IdContact"),
-						(List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType>)
-						LeadManagementHelper.Deserialize(
-							ActionParameters.GetString("contactTypes", "[]"),
-							typeof(List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType>)));
-
-					await ContactsBL.UpdateLastActiveDateAsync(ActionParameters.GetInt("IdContact"));
-					return new ProcessActionResult
 					{
-						Status = true
-					};
-				}
+						await ContactsBL.ConvertContactToLeadAsync(
+							ActionParameters.GetInt("IdContact"),
+							(List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType>)
+							LeadManagementHelper.Deserialize(
+								ActionParameters.GetString("contactTypes", "[]"),
+								typeof(List<Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType>)));
+
+						await ContactsBL.UpdateLastActiveDateAsync(ActionParameters.GetInt("IdContact"));
+						return new ProcessActionResult
+						{
+							Status = true
+						};
+					}
 
 				case GetContactRelationshipTypes:
-				{
-					var contactRelationshipTypes = await ContactsBL.GetContactRelationshipTypesAsync();
-					return new ProcessActionResult
 					{
-						Status = true, Message = string.Empty, Data = new {contactRelationshipTypes}
-					};
-				}
+						var contactRelationshipTypes = await ContactsBL.GetContactRelationshipTypesAsync();
+						return new ProcessActionResult
+						{
+							Status = true,
+							Message = string.Empty,
+							Data = new { contactRelationshipTypes }
+						};
+					}
 
+				// TODO delete when CLM-12208 is finalized
 				case GetContactCompaniesByIdWebsite:
-				{
-					var contactCompanies = await ContactsBL.GetContactCompaniesAsync();
-					return new ProcessActionResult
 					{
-						Status = true, Message = string.Empty,
-						Data = new {contactCompanies}
-					};
-				}
+						var contactCompanies = await ContactsBL.GetContactCompaniesAsync();
+						return new ProcessActionResult
+						{
+							Status = true,
+							Message = string.Empty,
+							Data = new { contactCompanies }
+						};
+					}
+
+				case GetContactCompaniesBySearchTerm:
+					{
+						var contactCompanies = await ContactsBL.GetContactCompaniesBySearchTermAsync(
+							ActionParameters.GetString("Name"),
+							ActionParameters.GetIntOrNull("Count") ?? 20
+						);
+						return new ProcessActionResult
+						{
+							Status = true,
+							Message = string.Empty,
+							Data = new { contactCompanies }
+						};
+					}
 
 				case GetContactTypesByIdWebsite:
-				{
-					var contactTypes = await ContactsBL.GetContactTypesAsync(
-						ApplicationUserProvider.GetApplicationUser().Website.IdWebsite);
-					return new ProcessActionResult
 					{
-						Status = true, Message = string.Empty, Data = new {contactTypes}
-					};
-				}
+						var contactTypes = await ContactsBL.GetContactTypesAsync(
+							ApplicationUserProvider.GetApplicationUser().Website.IdWebsite);
+						return new ProcessActionResult
+						{
+							Status = true,
+							Message = string.Empty,
+							Data = new { contactTypes }
+						};
+					}
 
 				case GetContactTypesByIdContact:
-				{
-					if (idContact == 0)
 					{
-						HandleError((int) HttpStatusCode.InternalServerError, "Bad Action Parameters");
-						break;
-					}
+						if (idContact == 0)
+						{
+							HandleError((int)HttpStatusCode.InternalServerError, "Bad Action Parameters");
+							break;
+						}
 
-					var contactTypes = await ContactsBL.GetContactTypesByIdContactAsync(
-						ActionParameters.GetInt("IdContact"));
-					return new ProcessActionResult
-					{
-						Status = true, Message = string.Empty, Data = new {contactTypes}
-					};
-				}
+						var contactTypes = await ContactsBL.GetContactTypesByIdContactAsync(
+							ActionParameters.GetInt("IdContact"));
+						return new ProcessActionResult
+						{
+							Status = true,
+							Message = string.Empty,
+							Data = new { contactTypes }
+						};
+					}
 
 				case SetContactPhonePrimary:
-				{
-					//not implemented yet
-					return new ProcessActionResult
 					{
-						Status = true, Message = string.Empty, Data = null
-					};
-				}
-
-				case RemoveContactPhoneByIdContactPhone:
-				{
-					//not implemented yet
-					return new ProcessActionResult
-					{
-						Status = true, Message = string.Empty, Data = null
-					};
-				}
-
-				case UpdateContactPhone:
-				{
-					//not implemented yet
-					return new ProcessActionResult
-					{
-						Status = true, Message = string.Empty, Data = null
-					};
-				}
-
-				case GetContactPhoneTypes:
-				{
-					var contactPhoneTypes = await ContactsBL.GetContactPhoneTypesAsync();
-
-					return new ProcessActionResult
-					{
-						Status = true, Message = string.Empty, Data = new {contactPhoneTypes}
-					};
-				}
-
-				case GetContactListingsSummary:
-				{
-					var listingSummaryResult = await ListingsBL.GetAccountSummaryAsync(
-						ActionParameters.GetString("email"),
-						idContact);
-					//question to Robert how do we know listingSummaryResult is not failed                  
-					return new ProcessActionResult
-					{
-						Status = true, Data = new {listingSummaryResult}, Message = string.Empty
-					};
-				}
-
-				case GetContactFamilyMembersByIdContact:
-				{
-					if (idContact == 0)
-					{
-						HandleError((int) HttpStatusCode.InternalServerError, "Bad Action Parameters");
-						break;
+						//not implemented yet
+						return new ProcessActionResult
+						{
+							Status = true,
+							Message = string.Empty,
+							Data = null
+						};
 					}
 
-					return new ProcessActionResult
+				case RemoveContactPhoneByIdContactPhone:
 					{
-						Status = true,
-						Message = string.Empty,
-						Data = new
+						//not implemented yet
+						return new ProcessActionResult
 						{
-							familyMembers = await ContactsBL.GetContactFamilyMembersByIdContactAsync(
-								idContact)
+							Status = true,
+							Message = string.Empty,
+							Data = null
+						};
+					}
+
+				case UpdateContactPhone:
+					{
+						//not implemented yet
+						return new ProcessActionResult
+						{
+							Status = true,
+							Message = string.Empty,
+							Data = null
+						};
+					}
+
+				case GetContactPhoneTypes:
+					{
+						var contactPhoneTypes = await ContactsBL.GetContactPhoneTypesAsync();
+
+						return new ProcessActionResult
+						{
+							Status = true,
+							Message = string.Empty,
+							Data = new { contactPhoneTypes }
+						};
+					}
+
+				case GetContactListingsSummary:
+					{
+						var listingSummaryResult = await ListingsBL.GetAccountSummaryAsync(
+							ActionParameters.GetString("email"),
+							idContact);
+						//question to Robert how do we know listingSummaryResult is not failed                  
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new { listingSummaryResult },
+							Message = string.Empty
+						};
+					}
+
+				case GetContactFamilyMembersByIdContact:
+					{
+						if (idContact == 0)
+						{
+							HandleError((int)HttpStatusCode.InternalServerError, "Bad Action Parameters");
+							break;
 						}
-					};
-				}
+
+						return new ProcessActionResult
+						{
+							Status = true,
+							Message = string.Empty,
+							Data = new
+							{
+								familyMembers = await ContactsBL.GetContactFamilyMembersByIdContactAsync(
+									idContact)
+							}
+						};
+					}
 
 				case AddContactNote:
-				{
-					var contactNoteData = ActionParameters.GetString("contactNote");
-					var contactNote = (ContactNote) LeadManagementHelper.Deserialize(
-						contactNoteData, typeof(ContactNote));
-					await ContactsBL.AddContactNoteAsync(contactNote);
-					return new ProcessActionResult
 					{
-						Status = true
-					};
-				}
+						var contactNoteData = ActionParameters.GetString("contactNote");
+						var contactNote = (ContactNote)LeadManagementHelper.Deserialize(
+							contactNoteData, typeof(ContactNote));
+						await ContactsBL.AddContactNoteAsync(contactNote);
+						return new ProcessActionResult
+						{
+							Status = true
+						};
+					}
 
 				case UpdateContactNote:
-				{
-					var contactNoteData = ActionParameters.GetString("contactNote");
-					var contactNote = (ContactNote) LeadManagementHelper.Deserialize(
-						contactNoteData, typeof(ContactNote));
-					await ContactsBL.UpdateContactNoteAsync(contactNote);
-					return new ProcessActionResult
 					{
-						Status = true
-					};
-				}
+						var contactNoteData = ActionParameters.GetString("contactNote");
+						var contactNote = (ContactNote)LeadManagementHelper.Deserialize(
+							contactNoteData, typeof(ContactNote));
+						await ContactsBL.UpdateContactNoteAsync(contactNote);
+						return new ProcessActionResult
+						{
+							Status = true
+						};
+					}
 
 				case DeleteContactNote:
-				{
-					await ContactsBL.DeleteContactNoteAsync(ActionParameters.GetInt("idContactNote"));
-					return new ProcessActionResult
 					{
-						Status = true
-					};
-				}
+						await ContactsBL.DeleteContactNoteAsync(ActionParameters.GetInt("idContactNote"));
+						return new ProcessActionResult
+						{
+							Status = true
+						};
+					}
 
 				case GetContactsNotes:
-				{
-					var notes = await ContactsBL.GetContactNotesAsync(ActionParameters.GetInt("idContact"),
-						ActionParameters.GetInt("from"), ActionParameters.GetIntOrNull("to"));
-					return new ProcessActionResult
 					{
-						Status = true, Data = new {contactNotes = notes.Item1, totalResults = notes.Item2,}
-					};
-				}
+						var notes = await ContactsBL.GetContactNotesAsync(ActionParameters.GetInt("idContact"),
+							ActionParameters.GetInt("from"), ActionParameters.GetIntOrNull("to"));
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new { contactNotes = notes.Item1, totalResults = notes.Item2, }
+						};
+					}
 
 				case ConvertContactFamilyMemberToContact:
-				{
-					var familyMember = await FamilyMemberToContactConverter.ConvertContactFamilyMemberToContactAsync(
-						ActionParameters.GetInt("idContactFamilyMember"),
-						ActionParameters.GetInt("idContact"),
-						ActionParameters.GetString("firstName"),
-						ActionParameters.GetString("lastName"),
-						ActionParameters.GetString("email"),
-						(Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType[])
-						LeadManagementHelper.Deserialize(ActionParameters.GetString("contactTypes"),
-							typeof(Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType[]))
-					);
-
-					return new ProcessActionResult
 					{
-						Status = true, Data = new {familyMember}
-					};
-				}
+						var familyMember = await FamilyMemberToContactConverter.ConvertContactFamilyMemberToContactAsync(
+							ActionParameters.GetInt("idContactFamilyMember"),
+							ActionParameters.GetInt("idContact"),
+							ActionParameters.GetString("firstName"),
+							ActionParameters.GetString("lastName"),
+							ActionParameters.GetString("email"),
+							(Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType[])
+							LeadManagementHelper.Deserialize(ActionParameters.GetString("contactTypes"),
+								typeof(Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType[]))
+						);
+
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new { familyMember }
+						};
+					}
 
 				case GetContactMatchedListings:
-				{
-					var recordsFrom = ActionParameters.GetIntOrNull("recordsFrom") ?? 0;
-					var recordsTo = ActionParameters.GetIntOrNull("recordsTo") ?? 15;
-					var matchedListings = await ContactsBL.GetMatchedListingsAsync(
-						ActionParameters.GetDecimalOrNull("minPrice"),
-						ActionParameters.GetDecimalOrNull("maxPrice"),
-						ActionParameters.GetIntOrNull("bedrooms"),
-						ActionParameters.GetIntOrNull("bathrooms"),
-						(ContactLocation[]) LeadManagementHelper.Deserialize(
-							ActionParameters.GetString("locations", "[]"), typeof(ContactLocation[])),
-						(PropertyType[]) LeadManagementHelper.Deserialize(
-							ActionParameters.GetString("propertyTypes", "[]"), typeof(PropertyType[])),
-						(Channel[]) LeadManagementHelper.Deserialize(ActionParameters.GetString("channels", "[]"),
-							typeof(Channel[])),
-						recordsFrom,
-						recordsTo
-					);
-
-					return new ProcessActionResult
 					{
-						Status = true,
-						Data = new {listings = matchedListings.Item1, totalResults = matchedListings.Item2}
-					};
-				}
+						var recordsFrom = ActionParameters.GetIntOrNull("recordsFrom") ?? 0;
+						var recordsTo = ActionParameters.GetIntOrNull("recordsTo") ?? 15;
+						var matchedListings = await ContactsBL.GetMatchedListingsAsync(
+							ActionParameters.GetDecimalOrNull("minPrice"),
+							ActionParameters.GetDecimalOrNull("maxPrice"),
+							ActionParameters.GetIntOrNull("bedrooms"),
+							ActionParameters.GetIntOrNull("bathrooms"),
+							(ContactLocation[])LeadManagementHelper.Deserialize(
+								ActionParameters.GetString("locations", "[]"), typeof(ContactLocation[])),
+							(PropertyType[])LeadManagementHelper.Deserialize(
+								ActionParameters.GetString("propertyTypes", "[]"), typeof(PropertyType[])),
+							(Channel[])LeadManagementHelper.Deserialize(ActionParameters.GetString("channels", "[]"),
+								typeof(Channel[])),
+							recordsFrom,
+							recordsTo
+						);
+
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new { listings = matchedListings.Item1, totalResults = matchedListings.Item2 }
+						};
+					}
 
 				case GetMatchingResidentialBuyersResultsFromOtherAgents:
-				{
-					var results = await AgentsWithMatchingResidentialBuyersSearcher.GetAsync(
-						ActionParameters.GetInt("idContact"));
-					return new ProcessActionResult
 					{
-						Status = true, Data = new {results}
-					};
-				}
+						var results = await AgentsWithMatchingResidentialBuyersSearcher.GetAsync(
+							ActionParameters.GetInt("idContact"));
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new { results }
+						};
+					}
 
 				case GetListingMatchingResidentialBuyersResultsFromOtherAgents:
 					{
@@ -968,45 +1020,47 @@ namespace LeadManagement.ajax
 							Status = true,
 							Data = new { results }
 						};
-					}				
+					}
 
 				case GetMatchingResidentialBuyersResultsByIdListing:
-				{
-					var results = await MatchingResidentialBuyersSearcher.GetAsync(
-						ActionParameters.GetString("idListing"));
-						return new ProcessActionResult
 					{
-						Status = true, Data = new {results}
-					};
-				}
+						var results = await MatchingResidentialBuyersSearcher.GetAsync(
+							ActionParameters.GetString("idListing"));
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new { results }
+						};
+					}
 
 				case GetOwnMatchingResidentialBuyersResults:
-				{
-					var results = await MatchingResidentialBuyersSearcher.GetAsync(
-						ActionParameters.GetInt("idContact"));
-					return new ProcessActionResult
 					{
-						Status = true, Data = new {results}
-					};
-				}
+						var results = await MatchingResidentialBuyersSearcher.GetAsync(
+							ActionParameters.GetInt("idContact"));
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new { results }
+						};
+					}
 
 				case ContactLeadAgent:
 				case ContactRenterAgent:
-				{
-					var idAppUser = ActionParameters.GetInt("idAppUser");
-					var idListing = ActionParameters.GetString("idListing");
-					var currentUser = ApplicationUserProvider.GetApplicationUser();
-					var appUser = await AccountBL.GetApplicationUserInfoByIdAppUserAsync(idAppUser);
-					var currentAgentInfo =
-						await AccountBL.GetAgentInfoByAuthenticationTokenAsync(currentUser.Token);
-					var agentInfo = await AccountBL.GetAgentInfoByAuthenticationTokenAsync(appUser.Token);
-					var contacts = action == ContactLeadAgent
-						? await MatchingResidentialBuyersSearcher.GetAsync(idAppUser, idContact)
-						: await MatchingRentersSearcher.GetAsync(idAppUser, idContact);
-					var contactsDetails = string.Join("</br>", contacts.ToList().ConvertAll(
-						item => StringFormatters.JoinStrings(new[] {item.FirstName, item.LastName})));
+					{
+						var idAppUser = ActionParameters.GetInt("idAppUser");
+						var idListing = ActionParameters.GetString("idListing");
+						var currentUser = ApplicationUserProvider.GetApplicationUser();
+						var appUser = await AccountBL.GetApplicationUserInfoByIdAppUserAsync(idAppUser);
+						var currentAgentInfo =
+							await AccountBL.GetAgentInfoByAuthenticationTokenAsync(currentUser.Token);
+						var agentInfo = await AccountBL.GetAgentInfoByAuthenticationTokenAsync(appUser.Token);
+						var contacts = action == ContactLeadAgent
+							? await MatchingResidentialBuyersSearcher.GetAsync(idAppUser, idContact)
+							: await MatchingRentersSearcher.GetAsync(idAppUser, idContact);
+						var contactsDetails = string.Join("</br>", contacts.ToList().ConvertAll(
+							item => StringFormatters.JoinStrings(new[] { item.FirstName, item.LastName })));
 
-					var renderData = new Dictionary<string, object>
+						var renderData = new Dictionary<string, object>
 					{
 						{"matchingContactsFromOtherAgents", true},
 						{"fromEmail", currentAgentInfo.AgentEmail},
@@ -1018,54 +1072,56 @@ namespace LeadManagement.ajax
 						{"hasListingInfo", !string.IsNullOrEmpty(idListing)},
 					};
 
-					if (!string.IsNullOrEmpty(idListing))
-					{
-						renderData.Add("listingUrl",
-							$"http://{HttpContext.Current.Request.Headers[HttpRequestHeader.Host.ToString()]}/listingdetail/{idListing}");
+						if (!string.IsNullOrEmpty(idListing))
+						{
+							renderData.Add("listingUrl",
+								$"http://{HttpContext.Current.Request.Headers[HttpRequestHeader.Host.ToString()]}/listingdetail/{idListing}");
+						}
+
+						var notificationData = LeadManagementHelper.Serialize(renderData);
+						var notificationSent = NotificationController.AddEmailNotification(
+							(int)NotificationType.ContactTypeMatchNotification, null,
+							ApplicationUserProvider.GetApplicationUser().IdAppUser, notificationData);
+
+						return new ProcessActionResult
+						{
+							Status = notificationSent,
+							Message = notificationSent
+								? "Message has been sent!"
+								: "Message cannot be sent at this time. Please contact tech support!"
+						};
 					}
 
-					var notificationData = LeadManagementHelper.Serialize(renderData);
-					var notificationSent = NotificationController.AddEmailNotification(
-						(int) NotificationType.ContactTypeMatchNotification, null,
-						ApplicationUserProvider.GetApplicationUser().IdAppUser, notificationData);
-
-					return new ProcessActionResult
-					{
-						Status = notificationSent,
-						Message = notificationSent
-							? "Message has been sent!"
-							: "Message cannot be sent at this time. Please contact tech support!"
-					};
-				}
-
 				case GetMatchingRentersResultsFromOtherAgents:
-				{
-					// var results = await ContactsBL.GetMatchingRentersResultsFromOtherAgentsAsync(ActionParameters.GetInt("idContact"));
-					var results = await AgentsWithMatchingRentersSearcher.GetAsync(
-						ActionParameters.GetInt("idContact"));
-					return new ProcessActionResult
 					{
-						Status = true, Data = new {results}
-					};
-				}
+						// var results = await ContactsBL.GetMatchingRentersResultsFromOtherAgentsAsync(ActionParameters.GetInt("idContact"));
+						var results = await AgentsWithMatchingRentersSearcher.GetAsync(
+							ActionParameters.GetInt("idContact"));
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new { results }
+						};
+					}
 
 				case GetOwnMatchingRentersResults:
-				{
-					var results = await MatchingRentersSearcher.GetAsync(ActionParameters.GetInt("idContact"));
-					return new ProcessActionResult
 					{
-						Status = true, Data = new {results}
-					};
-				}
+						var results = await MatchingRentersSearcher.GetAsync(ActionParameters.GetInt("idContact"));
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new { results }
+						};
+					}
 
 				case ContactListingAgent:
-				{
-					var currentUser = ApplicationUserProvider.GetApplicationUser();
-					var currentAgentInfo = await AccountBL.GetAgentInfoByAuthenticationTokenAsync(
-						currentUser.Token);
-					var idListing = ActionParameters.GetString("idListing");
-					var agentInfo = await AccountBL.GetAgentInfoByIdListingAndIdAppUserAsync(idListing);
-					var renderData = new Dictionary<string, object>
+					{
+						var currentUser = ApplicationUserProvider.GetApplicationUser();
+						var currentAgentInfo = await AccountBL.GetAgentInfoByAuthenticationTokenAsync(
+							currentUser.Token);
+						var idListing = ActionParameters.GetString("idListing");
+						var agentInfo = await AccountBL.GetAgentInfoByIdListingAndIdAppUserAsync(idListing);
+						var renderData = new Dictionary<string, object>
 					{
 						{"contactListingAgent", true},
 						{"fromEmail", currentAgentInfo.AgentEmail},
@@ -1073,50 +1129,53 @@ namespace LeadManagement.ajax
 						{"subject", ActionParameters.GetString("subject")},
 						{"message", WebUtility.HtmlDecode(ActionParameters.GetString("message"))},
 					};
-					var notificationData = LeadManagementHelper.Serialize(renderData);
-					var notificationSent = NotificationController.AddEmailNotification(
-						(int) NotificationType.ContactTypeMatchNotification, null,
-						ApplicationUserProvider.GetApplicationUser().IdAppUser, notificationData);
-					return new ProcessActionResult
-					{
-						Status = notificationSent,
-						Message = notificationSent
-							? "Message has been sent!"
-							: "Message cannot be sent at this time. Please contact tech support!"
-					};
-				}
+						var notificationData = LeadManagementHelper.Serialize(renderData);
+						var notificationSent = NotificationController.AddEmailNotification(
+							(int)NotificationType.ContactTypeMatchNotification, null,
+							ApplicationUserProvider.GetApplicationUser().IdAppUser, notificationData);
+						return new ProcessActionResult
+						{
+							Status = notificationSent,
+							Message = notificationSent
+								? "Message has been sent!"
+								: "Message cannot be sent at this time. Please contact tech support!"
+						};
+					}
 
 				case GetETeamMembers:
-				{
-					var results = await ContactsBL.GetETeamMembersAsync();
-					return new ProcessActionResult
 					{
-						Status = true, Data = new {results}
-					};
-				}
+						var results = await ContactsBL.GetETeamMembersAsync();
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new { results }
+						};
+					}
 
 				case GetConsultants:
-				{
-					var results = await ContactsBL.GetConsultantsAsync();
-					return new ProcessActionResult
 					{
-						Status = true, Data = new {results}
-					};
-				}
+						var results = await ContactsBL.GetConsultantsAsync();
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new { results }
+						};
+					}
 
 				case GetGtsConsultants:
-				{
-					var results = await ContactsBL.GetGTSConsultantsAsync();
-					return new ProcessActionResult
 					{
-						Status = true, Data = new {results}
-					};
-				}
+						var results = await ContactsBL.GetGTSConsultantsAsync();
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new { results }
+						};
+					}
 
 				default:
-				{
-					throw new Exception($"Action implementation is missing for {action}.");
-				}
+					{
+						throw new Exception($"Action implementation is missing for {action}.");
+					}
 			}
 
 			if (!HttpContext.Current.Response.IsClientConnected)

@@ -1,13 +1,12 @@
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 using Autofac.Extras.DynamicProxy;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
-using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
 using Gabriels.CRM.Common.Interceptors.Setup;
 using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
-using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
 
 namespace Gabriels.CRM.BusinessLayer.Contacts
 {
@@ -57,7 +56,10 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 		Task<IEnumerable<ContactRelationshipType>> GetContactRelationshipTypesAsync();
 
+		// TODO delete when CLM-12208 is finalized
 		Task<IEnumerable<ContactCompany>> GetContactCompaniesAsync();
+
+		Task<IEnumerable<ContactCompany>> GetContactCompaniesBySearchTermAsync(string name, int count);
 
 		Task<IEnumerable<Contact>> GetShowingAgentsAsync();
 
@@ -84,7 +86,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		Task FlagContactsAsync(IEnumerable<StringValue> flags, IEnumerable<IntValue> idContacts);
 
 		Task<IEnumerable<ETeamMember>> GetETeamMembersAsync();
-		
+
 
 		Task<IEnumerable<ContactConsultant>> GetConsultantsAsync();
 

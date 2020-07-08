@@ -92,5 +92,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Account
 																int? idUserStatus,
 																string orderBy,
 																bool? orderAscending);
+
+		Task<IEnumerable<OfficeInfo>> GetOfficesForReassignAsync(int idAppUserContext, int? idRegion);
 	}
 }

@@ -76,5 +76,9 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 		Task<IEnumerable<ListingDataMultimedia>> GetListingMultimediaAsync(string accountHierarchy, string idListing);
 
 		Task<ListingES> GetRandomListingAsync(string accountHierarchy);
+
+		Task<IEnumerable<String>> GetListingIdAgentsSharedAsync(string idListing);
+
+
 	}
 }

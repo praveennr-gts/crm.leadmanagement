@@ -91,6 +91,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 															int? idRole,
 															int? idUserStatus,
 															string orderBy,
-															bool? orderAscending);	
+															bool? orderAscending);
+
+		Task<IEnumerable<Office>> GetOfficesForReassignAsync(int? idRegion = null);
 	}
 }
