@@ -199,5 +199,29 @@ namespace Gabriels.CRM.DataAccessLayer.Templates
 				IdEmailTemplate = idEmailTemplate
 			});
 		}
+
+		public async Task<int> UpdateEmailTemplateAsync(int idEmailTemplate, string name, int? idEmailTemplateGroup, string defaultCC, string defaultBCC, string defaultFrom, string subject, string body, string useTemplateStudio, string additionalData, string socialMediaShareImageUrl, string authenticationToken, IEnumerable<StringValueInfo> idAgentsShared)
+		{
+			
+			return await ExecuteAsync("usp_CRM_UpdateEmailTemplates", new 
+			{
+				IdEmailTemplate = idEmailTemplate,
+				Name = name,
+				IdEmailTemplateGroup = idEmailTemplateGroup,
+				DefaultCC = defaultCC,
+				DefaultBCC = defaultBCC,
+				DefaultFrom = defaultFrom,
+				Subject = subject,
+				Body = body,
+				UseTemplateStudio = useTemplateStudio,
+				AdditionalData = additionalData,
+				SocialMediaShareImageUrl = socialMediaShareImageUrl,
+				AuthenticationToken = authenticationToken,
+				IdAgents = (idAgentsShared ?? new List<StringValueInfo>())
+					.AsTableValuedParameter(TVPType.String, TVPColumnDefinition.StringType)
+
+			});
+		}
+
 	}
 }

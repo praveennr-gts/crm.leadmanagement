@@ -51,6 +51,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Templates
 		Task<IEnumerable<string>> GetEmailSubjectInvalidTermsAsync(int idAppUserContext);
 
 		Task<String> GetIdListingByIdEmailTemplateAsync(int idEmailTemplate);
-		
+
+		Task<int> UpdateEmailTemplateAsync(int idEmailTemplate, string name, int? idEmailTemplateGroup, string defaultCC, string defaultBCC, string defaultFrom, string subject, string body, string useTemplateStudio, string additionalData, string socialMediaShareImageUrl, string authenticationToken, IEnumerable<StringValueInfo> idAgentsShared);
+
 	}
 }
