@@ -23,6 +23,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_UpdateCalendarEvent] @IdCalendarEvent INT
 	,@ExternalSyncId VARCHAR(200) = NULL
 	,@DateModified DATETIME = NULL
 	,@SyncProviderType INT = 1
+	,@IdAgents NVarCharTVP READONLY
 AS
 BEGIN
 	---------------------------------------------------------------------------------------
@@ -33,6 +34,7 @@ BEGIN
 		,@IdAgent VARCHAR(50)
 		,@IdAppUser INT
 		,@RecordType INT
+		,@ListingCalendarEventsSharing BIT = 0
 
 	---------------------------------------------------------------------------------------
 	-- Get Credentials
@@ -49,6 +51,38 @@ BEGIN
 	FROM dbo.AppUser WITH (NOLOCK)
 	WHERE AuthenticationToken = @AuthenticationToken
 
+	IF EXISTS (
+			SELECT TOP 1 1
+			FROM Configuration_Feature
+			WHERE dbo.udf_CRM_GetConfigurationInfoKeyValue(Configuration, 'enableListingCalendarEventsSharing') = 'true'
+				AND IdAccountGroup = @IdAccountGroup
+				AND (
+					IdAccount = @IdAccount
+					OR IdAccount = 0
+					)
+			)
+		AND EXISTS (
+			SELECT TOP 1 1
+			FROM @IdAgents
+			)
+	BEGIN
+		SET @ListingCalendarEventsSharing = 1
+	END
+
+	DECLARE @IdAppUserTable TABLE (IdAppUser INT PRIMARY KEY)
+
+	INSERT INTO @IdAppUserTable
+	SELECT IdAppuser
+	FROM Appuser
+	WHERE Idrecord IN (
+			SELECT ISNULL(CASE 
+						WHEN (VALUE LIKE '%-a-%')
+							THEN LTRIM(RTRIM(REPLACE(SUBSTRING(VALUE, CHARINDEX('-a-', VALUE), LEN(VALUE)), '-a-', '')))
+						ELSE VALUE
+						END, '')
+			FROM @IdAgents
+			)
+
 	---------------------------------------------------------------------------------------
 	-- Update Calendar Event
 	---------------------------------------------------------------------------------------
@@ -57,6 +91,13 @@ BEGIN
 			FROM CalendarEvent WITH (NOLOCK)
 			WHERE IdCalendarEvent = @IdCalendarEvent
 				AND IdAppUser = @IdAppUser
+				OR (
+					@ListingCalendarEventsSharing = 1
+					AND IdAppUser IN (
+						SELECT IdAppUser
+						FROM @IdAppUserTable
+						)
+					)
 			)
 		OR @ForceUpdate = 1
 	BEGIN
