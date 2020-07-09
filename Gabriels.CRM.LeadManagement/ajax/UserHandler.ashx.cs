@@ -523,7 +523,7 @@ namespace LeadManagement.ajax
 					var password = ActionParameters.GetString("password");
 					var sendNotification = ActionParameters.Exists("ShouldNotifyAgentByEmail") &&
 											ActionParameters.GetString("ShouldNotifyAgentByEmail") == "Y";
-					var appUser = UserController.UpdateAppUser(idAppUserPassed, active, password, sendNotification);
+					var appUser = AccountBL.UpdateAppUserSync(idAppUserPassed, active, password, sendNotification);
 					if (appUser != null)
 					{
 						return new ProcessActionResult

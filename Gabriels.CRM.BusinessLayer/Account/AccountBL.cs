@@ -2,11 +2,13 @@
 using Gabriels.CRM.BusinessLayer.Authorization;
 using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Security;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Logging;
+using Gabriels.CRM.Common.Serialization;
 using Gabriels.CRM.DataAccessLayer.Entities.Account;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayerContracts.Account;
@@ -17,7 +19,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 
 namespace Gabriels.CRM.BusinessLayer.Account
 {
@@ -451,6 +452,88 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			accountFeatureConfiguration.Merge(userFeatureConfiguration, mergeSettings);
 
 			return JsonConvert.SerializeObject(accountFeatureConfiguration);
+		}
+
+		public async Task<AppUser> UpdateAppUserSync(int idAppUserPassed, bool active, string password,
+			bool sendNotification)
+		{
+			var currentUser = _applicationUserProvider.GetApplicationUser();
+			var idAppUser = currentUser.IdAppUser; //used to log
+			var trimmedPassword = password?.Trim();
+			var hashedPwd = trimmedPassword == null ? null : _md5Hasher.GetHash(trimmedPassword);
+
+			try
+			{
+				var appUserInfo = await _accountDAL.UpdateAppUserSync(currentUser.CurrentContext.IdAppUserContext,
+					idAppUserPassed, active, password);
+				if (appUserInfo != null)
+				{
+					var result = Mapper.Map<AppUser>(appUserInfo);
+					if (!sendNotification)
+					{
+						return result;
+					}
+					var nameParts = new List<string>
+					{
+						result.FirstName, result.LastName
+					};
+					nameParts.RemoveAll(string.IsNullOrEmpty);
+
+					var agentName = string.Join(" ", nameParts.ToArray());
+					await SendUserConfirmationEmail(Convert.ToInt32(appUserInfo.IdAppUser), agentName, appUserInfo.Email,
+						trimmedPassword, false, appUserInfo.TemplateHeaderLogo);
+
+					return result;
+				}
+			}
+			catch (Exception ex)
+			{
+				ExceptionLogger.LogException(new CRMException($"usp_Admin_UpdateUser {idAppUser}", ex));
+			}
+
+			return null;
+		}
+
+		internal async Task<bool> SendUserConfirmationEmail(int idAppUser, string username, string userEmail,
+			string userPassword, bool isSignUp = true, string templateHeaderLogo = "", string hostName = "")
+		{
+			var userSignUpData = new
+			{
+				Name = username,
+				Email = userEmail,
+				Password = userPassword,
+				HostName = hostName,
+				isSignUpConfirmation = isSignUp
+			};
+			var renderData = new Dictionary<string, object>
+			{
+				{"Message", userSignUpData},
+				{"TemplateHeaderLogo", templateHeaderLogo}
+			};
+			var notificationData = new JSSerializer().Serialize(renderData);
+
+			var idNotificationType = isSignUp ? 1 : 2;
+
+			return await AddEmailNotification(idAppUser, idNotificationType, notificationData, string.Empty);
+		}
+
+		public async Task<bool> AddEmailNotification(int idAppUser, int idNotificationType, string notificationData,
+			string comments)
+		{
+			try
+			{
+				var rowsAffected = await _accountDAL.AddEmailNotification(idAppUser, idNotificationType, notificationData, 
+					comments);
+				return rowsAffected > 0;
+			}
+			catch (Exception ex)
+			{
+				ExceptionLogger.LogException(new CRMException(
+					$"NotificationController AddEmailNotification  Error adding notification record [NotificationData]  {notificationData} [IdAppUser] {idAppUser}",
+					ex));
+			}
+
+			return false;
 		}
 	}
 }

@@ -1,11 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
-using Autofac.Extras.DynamicProxy;
+﻿using Autofac.Extras.DynamicProxy;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.Common.Interceptors.Setup;
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace Gabriels.CRM.BusinessLayer.Account
 {
@@ -91,6 +91,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 															int? idRole,
 															int? idUserStatus,
 															string orderBy,
-															bool? orderAscending);	
+															bool? orderAscending);
+
+		Task<AppUser> UpdateAppUserSync(int idAppUserPassed, bool active, string password, bool sendNotification);
 	}
 }

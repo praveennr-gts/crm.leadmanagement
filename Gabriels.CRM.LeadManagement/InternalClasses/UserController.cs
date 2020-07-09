@@ -23,60 +23,7 @@ namespace Gabriels.CRM.LeadManagement
 		public static IAuthorizationManager AuthorizationManager => Container.Resolve<IAuthorizationManager>();
 
 		#endregion
-
-		public static AppUserInfo UpdateAppUser(int idAppUserPassed, bool active, string password,
-			bool sendNotification)
-		{
-			var currentUser = AuthenticationManager.CurrentUser;
-			var idAppUser = currentUser.IdAppUser; //used to log
-
-			var trimmedPassword = password?.Trim();
-			var hashedPwd = trimmedPassword == null ? null : Container.Resolve<IMD5Hasher>().GetHash(trimmedPassword);
-
-			IDataParameter[] parameters =
-			{
-				new SqlParameter("@IdAppUser", idAppUserPassed),
-				new SqlParameter("@Password", hashedPwd),
-				new SqlParameter("@Active", active ? "Y" : "N")
-			};
-
-			try
-			{
-				var aUser = DbHelperSQL.RunProcedure("usp_Admin_UpdateUser", parameters, "AppUser");
-				if (aUser.Tables.Count > 0)
-				{
-					var rows = aUser.Tables[0].Rows;
-					// the id is unique identifier we should have one contact
-					if (rows.Count > 0)
-					{
-						var record = rows[0];
-						if (sendNotification)
-						{
-							var nameParts = new List<string>
-							{
-								record["FirstName"].ToString(), record["LastName"].ToString()
-							};
-							nameParts.RemoveAll(string.IsNullOrEmpty);
-
-							var agentName = string.Join(" ", nameParts.ToArray());
-							AuthenticationManager.SendUserConfirmationEmail(Convert.ToInt32(record["IdAppUser"]),
-								agentName, record["Email"].ToString(), trimmedPassword, false,
-								record["TemplateHeaderLogo"].ToString());
-						}
-
-						return new AppUserInfo(record);
-					}
-				}
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(new CRMException(string.Format("usp_Admin_UpdateUser {0}", idAppUser),
-					ex));
-			}
-
-			return null;
-		}
-
+		
 		public static string GetTempAuthenticationToken(int idAppUserPassed)
 		{
 			if (!AuthorizationManager.IsUserAuthorized(PermissionKey.ManageUsers)) return null;

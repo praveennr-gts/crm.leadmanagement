@@ -1,5 +1,6 @@
 ﻿using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Entities.Account;
+using Gabriels.CRM.DataAccessLayer.Entities.Authorization;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayer.Utilities;
 using Gabriels.CRM.DataAccessLayerContracts.Account;
@@ -9,7 +10,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Gabriels.CRM.DataAccessLayer.Entities.Authorization;
 
 namespace Gabriels.CRM.DataAccessLayer.Account
 {
@@ -273,6 +273,30 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 			});
 
 			return new Tuple<IEnumerable<UserInfo>, int>(result.Item1, result.Item2.FirstOrDefault());
+		}
+
+		public async Task<AppUserInfo> UpdateAppUserSync(int loggedIdAppUserContext, int idAppUserPassed, bool active,
+			string password)
+		{
+			return await QueryFirstOrDefaultAsync<AppUserInfo>("usp_Admin_UpdateUser", new
+			{
+				LoggedIdAppUserContext = loggedIdAppUserContext,
+				IdAppUser = idAppUserPassed,
+				Password = password,
+				Active = active ? "Y" : "N"
+			});
+		}
+
+		public async Task<int> AddEmailNotification(int idAppUser, int idNotificationType, string notificationData,
+			string comments)
+		{
+			return await ExecuteAsync("usp_CRM_AddEmailNotification", new
+			{
+				IdNotificationType = idNotificationType,
+				Comments = comments,
+				IdAppUser = idAppUser,
+				NotificationData = notificationData
+			});
 		}
 	}
 }
