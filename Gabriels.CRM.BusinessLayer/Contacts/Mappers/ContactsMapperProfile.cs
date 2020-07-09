@@ -232,8 +232,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 
 				}));
 
-			CreateMap<CalendarEventInfo, CalendarEvent>();
-
+			
 			CreateMap<CampaignInfo, Entities.Campaigns.Campaign>()
 				.ForMember(dest => dest.Type, opt => opt.MapFrom(src => (CampaignType)src.Type))
 				.ForMember(dst => dst.Id, map => map.MapFrom(src => src.IdCampaign))

@@ -1073,6 +1073,10 @@ namespace LeadManagement.ajax
 
 				case GetListingCalendarEvents:
 				{
+					if (!AuthorizationManager.UserHasPermissions(new[] { PermissionKey.ViewCalendar }))
+					{
+						throw new AuthorizationException();
+					}
 					if (!string.IsNullOrEmpty(ActionParameters.GetString("idlisting")))
 					{
 						var dripCalendarEvents = CalendarController.GetCalendarEvents(

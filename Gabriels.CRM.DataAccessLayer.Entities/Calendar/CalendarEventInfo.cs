@@ -11,15 +11,16 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Calendar
         public int IdCalendarEvent { get; set; }
         public int IdLead { get; set; }
         public string LeadName { get; set; }
-        //public int IdContact { get; set; } - should add the event
+        public int IdContact { get; set; }
         public int IdEventType { get; set; }
         public string Title { get; set; }
         public string Description { get; set; }
         public string IdAgent { get; set; }
-        public string StartDate { get; set; }
-        public string EndDate { get; set; }
-        public char IsPrivate { get; set; }
-        public string DateCreated { get; set; }
+		public string AgentName { get; set; }
+        public DateTime? StartDate { get; set; }
+        public DateTime? EndDate { get; set; }
+		public DateTime? DateCreated { get; set; }
+		public char IsPrivate { get; set; }        
         public char IsAllDay { get; set; }
         public int IdEventStatus { get; set; }
         public char AllowUpdate { get; set; }
@@ -28,3 +29,4 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Calendar
         public string IdListing { get; set; }
     }
 }
+
