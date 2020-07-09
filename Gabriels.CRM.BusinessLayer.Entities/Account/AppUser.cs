@@ -1,6 +1,4 @@
-﻿using System;
-
-namespace Gabriels.CRM.BusinessLayer.Entities.Account
+﻿namespace Gabriels.CRM.BusinessLayer.Entities.Account
 {
 	public class AppUser
 	{
