@@ -13,5 +13,7 @@
 		public const string EnableSIRNetworkListings = "enableSIRNetworkListings";
 
 		public const string IdAccountGroupForGLSListings = "idAccountGroupForGLSListings";
+
+		public const string EnableListingDocumentsSharing = "enableListingDocumentsSharing";
 	}
 }

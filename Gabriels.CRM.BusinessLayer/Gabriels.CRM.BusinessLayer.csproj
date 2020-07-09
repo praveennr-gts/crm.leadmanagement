@@ -293,6 +293,7 @@
     <Compile Include="Help\TooltipHtmlNodesProvider.cs" />
     <Compile Include="ListingDocuments\IListingDocumentsBL.cs" />
     <Compile Include="ListingDocuments\ListingDocumentsBL.cs" />
+    <Compile Include="ListingDocuments\ListingDocumentsMapperProfile.cs" />
     <Compile Include="ListingSearch\IListingSearchBL.cs" />
     <Compile Include="ListingSearch\IContactsByIdCampaignSearcher.cs" />
     <Compile Include="ListingSearch\ListingSearchBL.cs" />

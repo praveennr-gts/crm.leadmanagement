@@ -580,10 +580,11 @@ namespace LeadManagement.ajax
 
 				case GetOffices:
 				{
-					var offices = UserController.ClientOfficesForReassign();
+					var offices = await AccountBL.GetOfficesForReassignAsync(ActionParameters.GetIntOrNull("idRegion"));
 					return new ProcessActionResult
 					{
-						Status = true, Data = new {offices}
+						Status = true,
+						Data = offices
 					};
 				}
 

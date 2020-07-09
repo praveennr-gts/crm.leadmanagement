@@ -93,6 +93,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Account
 																string orderBy,
 																bool? orderAscending);
 
+		Task<IEnumerable<OfficeInfo>> GetOfficesForReassignAsync(int idAppUserContext, int? idRegion);
+		
 		Task<AppUserInfo> UpdateAppUserSync(int loggedIdAppUserContext, int idAppUserPassed, bool active, string password);
 
 		Task<int> AddEmailNotification(int idAppUser, int idNotificationType, string notificationData,

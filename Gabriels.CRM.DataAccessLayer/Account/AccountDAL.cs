@@ -275,6 +275,11 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 			return new Tuple<IEnumerable<UserInfo>, int>(result.Item1, result.Item2.FirstOrDefault());
 		}
 
+		public async Task<IEnumerable<OfficeInfo>> GetOfficesForReassignAsync(int idAppUserContext, int? idRegion)
+		{
+			return await QueryAsync<OfficeInfo>("usp_CRM_GetClientOfficeForReassign", new { IdAppUserContext = idAppUserContext, IdRegion = idRegion });
+		}
+		
 		public async Task<AppUserInfo> UpdateAppUserSync(int loggedIdAppUserContext, int idAppUserPassed, bool active,
 			string password)
 		{

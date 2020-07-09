@@ -93,6 +93,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 															string orderBy,
 															bool? orderAscending);
 
+		Task<IEnumerable<Office>> GetOfficesForReassignAsync(int? idRegion = null);
+		
 		Task<AppUser> UpdateAppUserSync(int idAppUserPassed, bool active, string password, bool sendNotification);
 	}
 }

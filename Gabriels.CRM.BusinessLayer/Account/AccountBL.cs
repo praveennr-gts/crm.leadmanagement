@@ -410,6 +410,15 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			return new Tuple<IEnumerable<User>, int>(Mapper.Map<IEnumerable<User>>(result.Item1), result.Item2);
 		}
 
+		public async Task<IEnumerable<Office>> GetOfficesForReassignAsync(int? idRegion = null)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var result = await _accountDAL.GetOfficesForReassignAsync(user.CurrentContext.IdAppUserContext, idRegion);
+
+			return Mapper.Map<IEnumerable<Office>>(result);
+		}
+
 		private string GetFeatureConfiguration(int idAppUser, string accountFeatureConfigurationJson, string userFeatureConfigurationJson)
 		{
 			var mergedUserFeatureConfigurationJSON = "{}";
