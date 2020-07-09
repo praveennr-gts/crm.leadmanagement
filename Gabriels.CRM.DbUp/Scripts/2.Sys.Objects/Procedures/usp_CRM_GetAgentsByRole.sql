@@ -29,8 +29,7 @@ BEGIN
 	INNER JOIN dbo.Cache_ParentAccounts CP ON a.IdAccount = CP.IdAccount
 		AND CP.IdWebsite = @IdWebsite
 	LEFT JOIN dbo.Cache_Agent ca ON a.IdRecord = ca.IdAgent
-		AND a.IdAccountGroup = ca.IdAccountGroup
-		AND a.IdAccount = ca.IdAccount
+		AND ca.IdWebsite = CP.ClientIdWebsite
 	INNER JOIN dbo.AppUser_Contexts b ON a.IdAppUser = b.IdAppUser
 	INNER JOIN dbo.AppUser_Context_Roles c ON b.IdAppUserContext = c.IdAppUserContext
 	INNER JOIN dbo.Roles d ON c.IdRole = d.IdRole

@@ -179,7 +179,8 @@ namespace Gabriels.CRM.DataAccessLayer.Templates
 			{ 
 				IdEmailTemplate = idEmailTemplate, 
 				AuthenticationToken = authenticationToken,
-				IdAgents = idAgentsShared
+				IdAgents = (idAgentsShared ?? new List<StringValueInfo>())
+					.AsTableValuedParameter(TVPType.String, TVPColumnDefinition.StringType)
 			});
 
 		}
