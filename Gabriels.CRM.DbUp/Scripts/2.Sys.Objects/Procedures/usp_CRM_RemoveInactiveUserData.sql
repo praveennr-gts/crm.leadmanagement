@@ -1646,23 +1646,6 @@ BEGIN
 					)
 			BEGIN
 
-				UPDATE CONTACT SET ACTIVE = 0 WHERE IdContact in(SELECT Idcontact FROM #Contact)
-
-						--- Insert deleted contact
-						INSERT INTO ContactChangeLogs (
-							IdContact
-							,Action
-							,IsProcessed
-							,Source
-							,DateCreated
-							)
-						SELECT IdContact
-							,'Delete'
-							,0
-							,'usp_CRM_RemoveInactiveUserData'
-							,Getdate()
-						FROM #Contact 
-
 				----Contact_ExternalSync
 				SELECT [Idcontact]
 					,[ExternalSyncId]
@@ -2988,34 +2971,27 @@ BEGIN
 							,[IsAssignedThroughRouting]
 						FROM #Contact
 
-						DELETE
-						FROM ContactChangeLogs
-						WHERE Idcontact IN (SELECT IdContact
-								FROM #Contact
-								)
-
-						DELETE
-						FROM Contact
-						WHERE Idcontact IN (
+						UPDATE Contact SET Active=0 WHERE Idcontact IN (
 								SELECT IdContact
 								FROM #Contact
 								)
+						
 					END
 
-					----- Insert deleted contact
-					--INSERT INTO ContactChangeLogs (
-					--	IdContact
-					--	,Action
-					--	,IsProcessed
-					--	,Source
-					--	,DateCreated
-					--	)
-					--SELECT IdContact
-					--	,'Delete'
-					--	,0
-					--	,'usp_CRM_RemoveInactiveUserData'
-					--	,Getdate()
-					--FROM #Contact 
+					--- Insert deleted contact
+					INSERT INTO ContactChangeLogs (
+						IdContact
+						,Action
+						,IsProcessed
+						,Source
+						,DateCreated
+						)
+					SELECT IdContact
+						,'Delete'
+						,0
+						,'usp_CRM_RemoveInactiveUserData'
+						,Getdate()
+					FROM #Contact 
 			END
 
 			-----Appuser
