@@ -467,14 +467,13 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			bool sendNotification)
 		{
 			var currentUser = _applicationUserProvider.GetApplicationUser();
-			var idAppUser = currentUser.IdAppUser; //used to log
 			var trimmedPassword = password?.Trim();
-			var hashedPwd = trimmedPassword == null ? null : _md5Hasher.GetHash(trimmedPassword);
+			var hashedPassword = trimmedPassword == null ? null : _md5Hasher.GetHash(trimmedPassword);
 
 			try
 			{
 				var appUserInfo = await _accountDAL.UpdateAppUserSync(currentUser.CurrentContext.IdAppUserContext,
-					idAppUserPassed, active, password);
+					idAppUserPassed, active, hashedPassword);
 				if (appUserInfo != null)
 				{
 					var result = Mapper.Map<AppUser>(appUserInfo);
@@ -497,6 +496,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			}
 			catch (Exception ex)
 			{
+				var idAppUser = currentUser.IdAppUser; //used to log
 				ExceptionLogger.LogException(new CRMException($"usp_Admin_UpdateUser {idAppUser}", ex));
 			}
 
