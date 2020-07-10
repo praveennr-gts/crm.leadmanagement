@@ -101,6 +101,7 @@ BEGIN
 	FROM dbo.AppUser WITH (NOLOCK)
 	WHERE IdAppUser = @IdAppUser
 END
+GO
 GRANT EXEC
 	ON [dbo].usp_Admin_UpdateUser
 	TO [crm]
