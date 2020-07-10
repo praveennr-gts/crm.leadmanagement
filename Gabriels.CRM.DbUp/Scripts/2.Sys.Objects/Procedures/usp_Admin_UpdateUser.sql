@@ -11,6 +11,7 @@ GO
 CREATE PROCEDURE [dbo].[usp_Admin_UpdateUser] @IdAppUser INT
 	,@Password VARCHAR(500) = NULL
 	,@Active CHAR(1) = NULL
+	,@LoggedIdAppUserContext INT = NULL
 AS
 BEGIN
 	DECLARE @IdAccountGroup INT
@@ -40,7 +41,7 @@ BEGIN
 			OR IdAccount = 0
 			)
 
-	IF (dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'deactivate-users') = 1)
+	IF (dbo.udf_IsUserAuthorizedByContext(@LoggedIdAppUserContext, 'deactivate-users') = 1)
 	BEGIN
 		SET @DeactivateUserData = 1
 	END
