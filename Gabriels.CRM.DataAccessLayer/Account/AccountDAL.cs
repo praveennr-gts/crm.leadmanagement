@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Gabriels.CRM.DataAccessLayer.Base;
+﻿using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Entities.Account;
 using Gabriels.CRM.DataAccessLayer.Entities.Authorization;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
@@ -10,6 +6,10 @@ using Gabriels.CRM.DataAccessLayer.Utilities;
 using Gabriels.CRM.DataAccessLayerContracts.Account;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace Gabriels.CRM.DataAccessLayer.Account
 {
@@ -286,6 +286,30 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 		public async Task<IEnumerable<OfficeInfo>> GetOfficesForReassignAsync(int idAppUserContext, int? idRegion)
 		{
 			return await QueryAsync<OfficeInfo>("usp_CRM_GetClientOfficeForReassign", new { IdAppUserContext = idAppUserContext, IdRegion = idRegion });
+		}
+		
+		public async Task<AppUserInfo> UpdateAppUserSync(int loggedIdAppUserContext, int idAppUserPassed, bool active,
+			string password)
+		{
+			return await QueryFirstOrDefaultAsync<AppUserInfo>("usp_Admin_UpdateUser", new
+			{
+				LoggedIdAppUserContext = loggedIdAppUserContext,
+				IdAppUser = idAppUserPassed,
+				Password = password,
+				Active = active ? "Y" : "N"
+			});
+		}
+
+		public async Task<int> AddEmailNotification(int idAppUser, int idNotificationType, string notificationData,
+			string comments)
+		{
+			return await ExecuteAsync("usp_CRM_AddEmailNotification", new
+			{
+				IdNotificationType = idNotificationType,
+				Comments = comments,
+				IdAppUser = idAppUser,
+				NotificationData = notificationData
+			});
 		}
 	}
 }

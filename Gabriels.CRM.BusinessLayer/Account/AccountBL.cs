@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Castle.Core.Internal;
+﻿using Castle.Core.Internal;
 using Gabriels.CRM.BusinessLayer.Authorization;
 using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
@@ -12,12 +8,17 @@ using Gabriels.CRM.BusinessLayer.Security;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Logging;
+using Gabriels.CRM.Common.Serialization;
 using Gabriels.CRM.DataAccessLayer.Entities.Account;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayerContracts.Account;
 using Gabriels.CRM.DataAccessLayerContracts.EWS;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace Gabriels.CRM.BusinessLayer.Account
 {
@@ -130,7 +131,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 		public async Task<Agent> GetAgentInfoByIdListingAndIdAppUserAsync(string idListing)
 		{
-			var agentInfo = await _accountDAL.GetAgentInfoByIdListingAndIdAppUserAsync(idListing, _applicationUserProvider.GetApplicationUser().IdAppUser);
+			var agentInfo = await _accountDAL.GetAgentInfoByIdListingAndIdAppUserAsync(
+				idListing, _applicationUserProvider.GetApplicationUser().IdAppUser);
 			return Mapper.Map<Agent>(agentInfo);
 		}
 
@@ -138,18 +140,13 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			if (user == null) return false;
+			var context = user?.Contexts.FirstOrDefault(
+				ctx => ctx.IdAppUserContext == user.CurrentContext.IdAppUserContext);
 
-			var context = user.Contexts.FirstOrDefault(ctx => ctx.IdAppUserContext == user.CurrentContext.IdAppUserContext);
-
-			if (context == null) return false;
-
-			if (context.ContextAccounts.Any(c => c.IdAccountGroup == idAccountGroup && c.IdAccount == idAccount))
-			{
-				return string.IsNullOrEmpty(idAgents) || (!string.IsNullOrEmpty(context.IdAgent) && idAgents.ToLower().Contains(context.IdAgent.ToLower()));
-			}
-
-			return false;
+			return context != null &&
+			       context.ContextAccounts.Any(c => c.IdAccountGroup == idAccountGroup && c.IdAccount == idAccount) &&
+			       (string.IsNullOrEmpty(idAgents) || !string.IsNullOrEmpty(context.IdAgent) &&
+			        idAgents.ToLower().Contains(context.IdAgent.ToLower()));
 		}
 
 		public async Task UpdateApplicationUserInfoContextAsync(int idAppUser, int idAppUserContext)
@@ -226,7 +223,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		{
 			if (idAppUsers.IsNullOrEmpty()) return Enumerable.Empty<ApplicationUser>();
 
-			var result = await _accountDAL.GetApplicationUsersByIdsAsync((idAppUsers ?? new List<int>()).ToList<int>().ConvertAll(item => new DataAccessLayer.Entities.Common.IntValueInfo { Value = item }));
+			var result = await _accountDAL.GetApplicationUsersByIdsAsync((idAppUsers ?? new List<int>()).ToList().ConvertAll(item => new DataAccessLayer.Entities.Common.IntValueInfo { Value = item }));
 
 			return Mapper.Map<IEnumerable<ApplicationUser>>(result);
 		}
@@ -378,7 +375,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogException(new CRMException(string.Format("Error validating exchange credentials: {0}/{1}", server, login), ex));
+				ExceptionLogger.LogException(new CRMException(
+					$"Error validating exchange credentials: {server}/{login}", ex));
 			}
 			return false;
 		}
@@ -442,7 +440,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogException(new CRMException(string.Format("Could not deserialize JSON with account feature configuration for user {0}. JSON is: {1}", idAppUser, accountFeatureConfigurationJson), ex));
+				ExceptionLogger.LogException(new CRMException(
+					$"Could not deserialize JSON with account feature configuration for user {idAppUser}. JSON is: {accountFeatureConfigurationJson}", ex));
 				return mergedUserFeatureConfigurationJSON;
 			}
 
@@ -454,7 +453,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogException(new CRMException(string.Format("Could not deserialize JSON with user feature configuration for user {0}. JSON is: {1}", idAppUser, userFeatureConfigurationJson), ex));
+				ExceptionLogger.LogException(new CRMException(
+					$"Could not deserialize JSON with user feature configuration for user {idAppUser}. JSON is: {userFeatureConfigurationJson}", ex));
 				return mergedUserFeatureConfigurationJSON;
 			}
 
@@ -467,6 +467,88 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			accountFeatureConfiguration.Merge(userFeatureConfiguration, mergeSettings);
 
 			return JsonConvert.SerializeObject(accountFeatureConfiguration);
+		}
+
+		public async Task<AppUser> UpdateAppUserSync(int idAppUserPassed, bool active, string password,
+			bool sendNotification)
+		{
+			var currentUser = _applicationUserProvider.GetApplicationUser();
+			var trimmedPassword = password?.Trim();
+			var hashedPassword = trimmedPassword == null ? null : _md5Hasher.GetHash(trimmedPassword);
+
+			try
+			{
+				var appUserInfo = await _accountDAL.UpdateAppUserSync(currentUser.CurrentContext.IdAppUserContext,
+					idAppUserPassed, active, hashedPassword);
+				if (appUserInfo != null)
+				{
+					var result = Mapper.Map<AppUser>(appUserInfo);
+					if (!sendNotification)
+					{
+						return result;
+					}
+					var nameParts = new List<string>
+					{
+						result.FirstName, result.LastName
+					};
+					nameParts.RemoveAll(string.IsNullOrEmpty);
+
+					var agentName = string.Join(" ", nameParts.ToArray());
+					await SendUserConfirmationEmail(Convert.ToInt32(appUserInfo.IdAppUser), agentName, appUserInfo.Email,
+						trimmedPassword, false, appUserInfo.TemplateHeaderLogo);
+
+					return result;
+				}
+			}
+			catch (Exception ex)
+			{
+				var idAppUser = currentUser.IdAppUser; //used to log
+				ExceptionLogger.LogException(new CRMException($"usp_Admin_UpdateUser {idAppUser}", ex));
+			}
+
+			return null;
+		}
+
+		internal async Task<bool> SendUserConfirmationEmail(int idAppUser, string username, string userEmail,
+			string userPassword, bool isSignUp = true, string templateHeaderLogo = "", string hostName = "")
+		{
+			var userSignUpData = new
+			{
+				Name = username,
+				Email = userEmail,
+				Password = userPassword,
+				HostName = hostName,
+				isSignUpConfirmation = isSignUp
+			};
+			var renderData = new Dictionary<string, object>
+			{
+				{"Message", userSignUpData},
+				{"TemplateHeaderLogo", templateHeaderLogo}
+			};
+			var notificationData = new JSSerializer().Serialize(renderData);
+
+			var idNotificationType = isSignUp ? 1 : 2;
+
+			return await AddEmailNotification(idAppUser, idNotificationType, notificationData, string.Empty);
+		}
+
+		public async Task<bool> AddEmailNotification(int idAppUser, int idNotificationType, string notificationData,
+			string comments)
+		{
+			try
+			{
+				var rowsAffected = await _accountDAL.AddEmailNotification(idAppUser, idNotificationType, notificationData, 
+					comments);
+				return rowsAffected > 0;
+			}
+			catch (Exception ex)
+			{
+				ExceptionLogger.LogException(new CRMException(
+					$"NotificationController AddEmailNotification  Error adding notification record [NotificationData]  {notificationData} [IdAppUser] {idAppUser}",
+					ex));
+			}
+
+			return false;
 		}
 	}
 }
