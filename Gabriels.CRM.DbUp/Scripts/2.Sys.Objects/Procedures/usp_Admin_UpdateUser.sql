@@ -11,7 +11,7 @@ GO
 CREATE PROCEDURE [dbo].[usp_Admin_UpdateUser] @IdAppUser INT
 	,@Password VARCHAR(500) = NULL
 	,@Active CHAR(1) = NULL
-	,@LoggedIdAppUserContext INT = NULL
+	,@LoggedIdAppUserContext INT
 AS
 BEGIN
 	DECLARE @IdAccountGroup INT
