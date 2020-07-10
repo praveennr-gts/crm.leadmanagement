@@ -57,9 +57,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 		Task<IEnumerable<ContactRelationshipType>> GetContactRelationshipTypesAsync();
 
-		// TODO delete when CLM-12208 is finalized
-		Task<IEnumerable<ContactCompany>> GetContactCompaniesAsync();
-
 		Task<IEnumerable<ContactCompany>> GetContactCompaniesBySearchTermAsync(string name, int count);
 
 		Task<IEnumerable<Contact>> GetShowingAgentsAsync();

@@ -7,7 +7,6 @@ using System.Threading.Tasks;
 using System.Web;
 using System.Web.SessionState;
 using FizzWare.NBuilder;
-
 using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.Contacts;
 using Gabriels.CRM.BusinessLayer.Contacts.Searchers;
@@ -814,18 +813,6 @@ namespace LeadManagement.ajax
 							Status = true,
 							Message = string.Empty,
 							Data = new { contactRelationshipTypes }
-						};
-					}
-
-				// TODO delete when CLM-12208 is finalized
-				case GetContactCompaniesByIdWebsite:
-					{
-						var contactCompanies = await ContactsBL.GetContactCompaniesAsync();
-						return new ProcessActionResult
-						{
-							Status = true,
-							Message = string.Empty,
-							Data = new { contactCompanies }
 						};
 					}
 

@@ -1,15 +1,15 @@
-﻿using Gabriels.CRM.DataAccessLayer.Base;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Entities.Account;
+using Gabriels.CRM.DataAccessLayer.Entities.Authorization;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayer.Utilities;
 using Gabriels.CRM.DataAccessLayerContracts.Account;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Gabriels.CRM.DataAccessLayer.Entities.Authorization;
 
 namespace Gabriels.CRM.DataAccessLayer.Account
 {
@@ -70,54 +70,62 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 			string contactEmail, string contactMobile, string contactWebsite, string profileImageUrl,
 			decimal? salesGoal, decimal? rentalsGoal, double? salesCommissionGoal, double? rentalsCommissionGoal,
 			bool followUpSMS, bool followUpEmail, bool followUpCalendar, bool includeMyListingInDailyQuickLook,
-			bool confluenceHelpEnabled, bool authorizeLogInAs)
+			bool authorizeLogInAs)
 		{
-			return await ExecuteAsync("usp_CRM_UpdateAppUser",
-				new
-				{
-					Email = email,
-					Password = password,
-					FacebookUrl = facebookUrl,
-					TwitterUrl = twitterUrl,
-					IdNotificationPreference = idNotificationPreference,
-					LinkedInUrl = linkedInUrl,
-					AuthenticationToken = authenticationToken,
+			return await ExecuteAsync("usp_CRM_UpdateAppUser", new
+			{
+				Email = email,
+				Password = password,
+				FacebookUrl = facebookUrl,
+				TwitterUrl = twitterUrl,
+				IdNotificationPreference = idNotificationPreference,
+				LinkedInUrl = linkedInUrl,
+				AuthenticationToken = authenticationToken,
 
-					GoogleSyncEnabled = googleSyncEnabled,
-					GoogleSyncAccessToken = googleSyncAccessToken,
-					GoogleSyncExpirationDate = googleSyncExpirationDate,
-					GoogleSyncRefreshToken = googleSyncRefreshToken,
+				GoogleSyncEnabled = googleSyncEnabled,
+				GoogleSyncAccessToken = googleSyncAccessToken,
+				GoogleSyncExpirationDate = googleSyncExpirationDate,
+				GoogleSyncRefreshToken = googleSyncRefreshToken,
 
-					ExchangeSyncEnabled = exchangeSyncEnabled,
-					ExchangeSyncAccessToken = exchangeSyncAccessToken,
-					ExchangeSyncExpirationDate = exchangeSyncExpirationDate,
-					ExchangeSyncRefreshToken = exchangeSyncRefreshToken,
+				ExchangeSyncEnabled = exchangeSyncEnabled,
+				ExchangeSyncAccessToken = exchangeSyncAccessToken,
+				ExchangeSyncExpirationDate = exchangeSyncExpirationDate,
+				ExchangeSyncRefreshToken = exchangeSyncRefreshToken,
 
-					ExchangeServerSyncEnabled = exchangeServerSyncEnabled,
-					ExchangeServerEmail = exchangeServerEmail,
-					ExchangeServerLogin = exchangeServerLogin,
-					ExchangeServerPassword = exchangeServerPassword,
-					ExchangeServer = exchangeServer,
+				ExchangeServerSyncEnabled = exchangeServerSyncEnabled,
+				ExchangeServerEmail = exchangeServerEmail,
+				ExchangeServerLogin = exchangeServerLogin,
+				ExchangeServerPassword = exchangeServerPassword,
+				ExchangeServer = exchangeServer,
 
-					LeadRoutingEnabled = leadRoutingEnabled,
-					InstagramUrl = instagramUrl,
-					ContactEmail = contactEmail,
-					ContactMobile = contactMobile,
-					ContactWebsite = contactWebsite,
-					RealtorProfileUrl = realtorProfileUrl,
-					ProfileImageUrl = profileImageUrl,
-					SalesGoal = salesGoal,
-					RentalsGoal = rentalsGoal,
-					SalesCommissionGoal = salesCommissionGoal,
-					RentalsCommissionGoal = rentalsCommissionGoal,
-					FollowUpSMS = followUpSMS,
-					FollowUpEmail = followUpEmail,
-					FollowUpCalendar = followUpCalendar,
-					IncludeMyListingInDailyQuickLook = includeMyListingInDailyQuickLook,
-					ConfluenceHelpEnabled = confluenceHelpEnabled,
-					AuthorizeLogInAs = authorizeLogInAs
-				});
+				LeadRoutingEnabled = leadRoutingEnabled,
+				InstagramUrl = instagramUrl,
+				ContactEmail = contactEmail,
+				ContactMobile = contactMobile,
+				ContactWebsite = contactWebsite,
+				RealtorProfileUrl = realtorProfileUrl,
+				ProfileImageUrl = profileImageUrl,
+				SalesGoal = salesGoal,
+				RentalsGoal = rentalsGoal,
+				SalesCommissionGoal = salesCommissionGoal,
+				RentalsCommissionGoal = rentalsCommissionGoal,
+				FollowUpSMS = followUpSMS,
+				FollowUpEmail = followUpEmail,
+				FollowUpCalendar = followUpCalendar,
+				IncludeMyListingInDailyQuickLook = includeMyListingInDailyQuickLook,
+				AuthorizeLogInAs = authorizeLogInAs
+			});
 		}
+
+		public async Task SetHelpVisibility(int idAppUser, bool confluenceHelpEnabled)
+		{
+			await ExecuteAsync("usp_CRM_UpdateAppUserConfluenceHelp", new
+			{
+				IdAppUser = idAppUser,
+				ConfluenceHelpEnabled = confluenceHelpEnabled
+			});
+		}
+
 
 		public async Task<SalesPipelineInfo> GetSalesPipelineInfoAsync(int idAppUserContext, DateTime startDate, DateTime endDate)
 		{
@@ -250,7 +258,7 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 		{
 			return await QueryAsync<RoleInfo>("usp_CRM_GetAppUserRoles", new { IdAppUserContext = idAppUserContext });
 		}
-		
+
 		public async Task<Tuple<IEnumerable<UserInfo>, int>> GetUsersAsync(int idAppUserContext,
 																			int? recordsFrom,
 																			int? recordsTo,

@@ -38,8 +38,10 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Account
 			string contactMobile, string contactWebsite, string profileImageUrl, decimal? salesGoal,
 			decimal? rentalsGoal, double? salesCommissionGoal, double? rentalsCommissionGoal, bool followUpSMS,
 			bool followUpEmail, bool followUpCalendar, bool includeMyListingInDailyQuickLook,
-			bool confluenceHelpEnabled, bool authorizeLogInAs = false);
-		
+			bool authorizeLogInAs = false);
+
+		Task SetHelpVisibility(int idAppUser, bool confluenceHelpEnabled);
+
 		Task<SalesPipelineInfo> GetSalesPipelineInfoAsync(int idAppUserContext, DateTime startDate, DateTime endDate);
 
 		Task<RentalsPipelineInfo> GetRentalsPipelineInfoAsync(int idAppUserContext, DateTime startDate, DateTime endDate);
@@ -67,7 +69,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Account
 		Task<IEnumerable<AgentInfo>> GetAgentsDetailsByIdsAsync(int idWebsite, IEnumerable<StringValueInfo> idAgents);
 
 		Task<Tuple<IEnumerable<AgentInfo>, int>> GetDEClearingCenterAgentsAsync(int idAppUserContext, string searchTerm, int? maxNoOfAgents);
-		
+
 		Task<Tuple<IEnumerable<AgentInfo>, int>> GetDECityRealtyAgentsAsync(int idAppUserContext, string searchTerm, int? maxNoOfAgents);
 
 		Task<Tuple<IEnumerable<AgentInfo>, int>> GetDECityRealtyAndClearingCenterUsersAsync(int idAppUserContext, string searchTerm, int? maxNoOfAgents);
@@ -83,7 +85,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Account
 		Task<IEnumerable<RegionInfo>> GetRegionsAsync(int idWebsite);
 
 		Task<IEnumerable<RoleInfo>> GetUserRolesAsync(int idAppUserContext);
-		
+
 		Task<Tuple<IEnumerable<UserInfo>, int>> GetUsersAsync(int idAppUserContext,
 																int? recordsFrom,
 																int? recordsTo,

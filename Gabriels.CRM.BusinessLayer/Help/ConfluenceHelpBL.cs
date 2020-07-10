@@ -1,9 +1,9 @@
-﻿using Gabriels.CRM.BusinessLayer.Base;
-using Gabriels.CRM.Common.Interceptors.Attributes;
-using Gabriels.CRM.DataAccessLayerContracts.Help;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Gabriels.CRM.BusinessLayer.Base;
+using Gabriels.CRM.Common.Interceptors.Attributes;
+using Gabriels.CRM.DataAccessLayerContracts.Help;
 
 namespace Gabriels.CRM.BusinessLayer.Help
 {
