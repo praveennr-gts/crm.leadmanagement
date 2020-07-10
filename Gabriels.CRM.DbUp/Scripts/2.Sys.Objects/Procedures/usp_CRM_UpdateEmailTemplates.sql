@@ -20,6 +20,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_UpdateEmailTemplates] @AuthenticationToken VARCH
 	,@useTemplateStudio CHAR(1) = NULL
 	,@AdditionalData VARCHAR(MAX) = NULL
 	,@SocialMediaShareImageUrl VARCHAR(500) = NULL
+	,@IdAgents NVarCharTVP READONLY
 AS
 BEGIN
 	DECLARE @IdAccount INT
@@ -28,10 +29,15 @@ BEGIN
 		,@IdEmailTemplateType INT
 		,@IdAppUser INT
 		,@AccountHierarchy NVARCHAR(200)
+		,@ListingDocumentSharing BIT = 0
 
 	SELECT @IdAccount = IdAccount
 		,@IdAccountGroup = IdAccountGroup
-		,@IdAgent = CASE WHEN RecordType = 2 THEN IdRecord ELSE NULL END
+		,@IdAgent = CASE 
+			WHEN RecordType = 2
+				THEN IdRecord
+			ELSE NULL
+			END
 		,@IdAppUser = IdAppUser
 		,@AccountHierarchy = AccountHierarchy
 	FROM dbo.AppUser
@@ -42,6 +48,22 @@ BEGIN
 	SELECT @IdEmailTemplateType = IdEmailTemplateType
 	FROM EmailTemplate
 	WHERE IdEmailTemplate = @IdEmailTemplate
+
+	IF EXISTS (
+			SELECT 1
+			FROM AppUser_Features
+			WHERE dbo.udf_CRM_GetConfigurationInfoKeyValue(Features, 'enableListingDocumentsSharing') = 'true'
+				AND IdAppuser = @IdAppUser
+			)
+	BEGIN
+		IF EXISTS (
+				SELECT 1
+				FROM @IdAgents
+				)
+		BEGIN
+			SET @ListingDocumentSharing = 1
+		END
+	END
 
 	IF @IdEmailTemplateGroup = 100
 		IF @IdAccountGroup <> 10
@@ -75,9 +97,24 @@ BEGIN
 					(
 						IdAccount = @IdAccount
 						OR AccountHierarchy LIKE @AccountHierarchy + '%'
+						OR @ListingDocumentSharing = 1
 						)
 					AND IdAccountGroup = @IdAccountGroup
-					AND CreatedBy = ISNULL(@IdAgent, '')
+					AND (
+						CreatedBy = ISNULL(@IdAgent, '')
+						OR (
+							@ListingDocumentSharing = 1
+							AND @IdEmailTemplateType = 25
+							AND CreatedBy IN (
+								SELECT ISNULL(CASE 
+											WHEN (VALUE LIKE '%-a-%')
+												THEN LTRIM(RTRIM(REPLACE(SUBSTRING(VALUE, CHARINDEX('-a-', VALUE), LEN(VALUE)), '-a-', '')))
+											ELSE VALUE
+											END, '')
+								FROM @IdAgents
+								)
+							)
+						)
 					)
 				OR (@AuthenticationToken = '0E6350F5-A2BD-4746-8D56-B3D30A74FC78')
 				) --Master Account --GTS Internal User Only

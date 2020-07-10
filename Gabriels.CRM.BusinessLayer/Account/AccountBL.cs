@@ -131,7 +131,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 		public async Task<Agent> GetAgentInfoByIdListingAndIdAppUserAsync(string idListing)
 		{
-			var agentInfo = await _accountDAL.GetAgentInfoByIdListingAndIdAppUserAsync(idListing, _applicationUserProvider.GetApplicationUser().IdAppUser);
+			var agentInfo = await _accountDAL.GetAgentInfoByIdListingAndIdAppUserAsync(
+				idListing, _applicationUserProvider.GetApplicationUser().IdAppUser);
 			return Mapper.Map<Agent>(agentInfo);
 		}
 
@@ -139,18 +140,13 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			if (user == null) return false;
+			var context = user?.Contexts.FirstOrDefault(
+				ctx => ctx.IdAppUserContext == user.CurrentContext.IdAppUserContext);
 
-			var context = user.Contexts.FirstOrDefault(ctx => ctx.IdAppUserContext == user.CurrentContext.IdAppUserContext);
-
-			if (context == null) return false;
-
-			if (context.ContextAccounts.Any(c => c.IdAccountGroup == idAccountGroup && c.IdAccount == idAccount))
-			{
-				return string.IsNullOrEmpty(idAgents) || (!string.IsNullOrEmpty(context.IdAgent) && idAgents.ToLower().Contains(context.IdAgent.ToLower()));
-			}
-
-			return false;
+			return context != null &&
+			       context.ContextAccounts.Any(c => c.IdAccountGroup == idAccountGroup && c.IdAccount == idAccount) &&
+			       (string.IsNullOrEmpty(idAgents) || !string.IsNullOrEmpty(context.IdAgent) &&
+			        idAgents.ToLower().Contains(context.IdAgent.ToLower()));
 		}
 
 		public async Task UpdateApplicationUserInfoContextAsync(int idAppUser, int idAppUserContext)
@@ -177,7 +173,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			string profileImageUrl = null, decimal? salesGoal = null, decimal? rentalsGoal = null,
 			double? salesCommissionGoal = null, double? rentalsCommissionGoal = null, bool followUpSMS = false,
 			bool followUpEmail = false, bool followUpCalendar = false, bool includeMyListingInDailyQuickLook = false,
-			bool confluenceHelpEnabled = true, bool authorizeLogInAs = false)
+			bool authorizeLogInAs = false)
 		{
 			return await _accountDAL.UpdateApplicationUserAsync(email,
 						string.IsNullOrEmpty(password) ? null : _md5Hasher.GetHash(password), facebookUrl, twitterUrl,
@@ -189,7 +185,14 @@ namespace Gabriels.CRM.BusinessLayer.Account
 						exchangeServer, leadRoutingEnabled, instagramUrl, contactEmail, contactMobile, contactWebsite,
 						profileImageUrl, salesGoal, rentalsGoal, salesCommissionGoal, rentalsCommissionGoal,
 						followUpSMS, followUpEmail, followUpCalendar, includeMyListingInDailyQuickLook,
-						confluenceHelpEnabled, authorizeLogInAs) > 0;
+						authorizeLogInAs) > 0;
+		}
+
+		public async Task<bool> SetHelpVisibility(bool confluenceHelpEnabled)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			await _accountDAL.SetHelpVisibility(user.IdAppUser, confluenceHelpEnabled);
+			return true;
 		}
 
 		public async Task<SalesPipeline> GetSalesPipelineInfoAsync(DateTime startDate, DateTime endDate)
@@ -220,7 +223,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		{
 			if (idAppUsers.IsNullOrEmpty()) return Enumerable.Empty<ApplicationUser>();
 
-			var result = await _accountDAL.GetApplicationUsersByIdsAsync((idAppUsers ?? new List<int>()).ToList<int>().ConvertAll(item => new DataAccessLayer.Entities.Common.IntValueInfo { Value = item }));
+			var result = await _accountDAL.GetApplicationUsersByIdsAsync((idAppUsers ?? new List<int>()).ToList().ConvertAll(item => new DataAccessLayer.Entities.Common.IntValueInfo { Value = item }));
 
 			return Mapper.Map<IEnumerable<ApplicationUser>>(result);
 		}
@@ -289,7 +292,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 			return new Tuple<IEnumerable<Agent>, int>(Mapper.Map<IEnumerable<Agent>>(result.Item1), result.Item2);
 		}
-		
+
 		public async Task<IEnumerable<Agent>> GetAgentsBySearchTermAsync(string searchTerm, int count, bool includeAgentsWithoutUserAccounts)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
@@ -321,9 +324,9 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var result = await _accountDAL.GetAgentsDetailsByIdsAsync(user.Website.IdWebsite, Mapper.Map <IEnumerable<StringValueInfo>>(idAgents));
+			var result = await _accountDAL.GetAgentsDetailsByIdsAsync(user.Website.IdWebsite, Mapper.Map<IEnumerable<StringValueInfo>>(idAgents));
 
-			var agents =  Mapper.Map<IEnumerable<Agent>>(result);
+			var agents = Mapper.Map<IEnumerable<Agent>>(result);
 
 			return agents;
 		}
@@ -372,7 +375,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogException(new CRMException(string.Format("Error validating exchange credentials: {0}/{1}", server, login), ex));
+				ExceptionLogger.LogException(new CRMException(
+					$"Error validating exchange credentials: {server}/{login}", ex));
 			}
 			return false;
 		}
@@ -394,7 +398,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 			return Mapper.Map<IEnumerable<Role>>(result);
 		}
-		
+
 		public async Task<Tuple<IEnumerable<User>, int>> GetUsersAsync(int? recordsFrom,
 																		int? recordsTo,
 																		string searchTerm,
@@ -436,7 +440,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogException(new CRMException(string.Format("Could not deserialize JSON with account feature configuration for user {0}. JSON is: {1}", idAppUser, accountFeatureConfigurationJson), ex));
+				ExceptionLogger.LogException(new CRMException(
+					$"Could not deserialize JSON with account feature configuration for user {idAppUser}. JSON is: {accountFeatureConfigurationJson}", ex));
 				return mergedUserFeatureConfigurationJSON;
 			}
 
@@ -448,7 +453,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogException(new CRMException(string.Format("Could not deserialize JSON with user feature configuration for user {0}. JSON is: {1}", idAppUser, userFeatureConfigurationJson), ex));
+				ExceptionLogger.LogException(new CRMException(
+					$"Could not deserialize JSON with user feature configuration for user {idAppUser}. JSON is: {userFeatureConfigurationJson}", ex));
 				return mergedUserFeatureConfigurationJSON;
 			}
 

@@ -1,16 +1,17 @@
-﻿using Gabriels.CRM.BusinessLayer.Listings;
-using Gabriels.CRM.BusinessLayer.Saml.XpressDocs;
-using Gabriels.CRM.Common.Authorization;
-using Gabriels.CRM.Common.ContextDataProvider;
-using Gabriels.CRM.LeadManagement;
-using System;
+﻿using System;
 using System.Net;
 using System.Threading.Tasks;
 using System.Web;
 using System.Web.SessionState;
+using Gabriels.CRM.BusinessLayer.ListingDocuments;
+using Gabriels.CRM.BusinessLayer.Listings;
+using Gabriels.CRM.BusinessLayer.Saml.XpressDocs;
+using Gabriels.CRM.Common.Authorization;
+using Gabriels.CRM.Common.ContextDataProvider;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.BusinessLayer.ListingDocuments;
 using System.Linq;
+using Gabriels.CRM.LeadManagement;
 
 namespace LeadManagement.ajax
 {
@@ -236,7 +237,7 @@ namespace LeadManagement.ajax
 						if (ActionParameters.Exists("IdMkAutomationPackage") && ActionParameters.GetInt("IdMkAutomationPackage") > 0)
 						{
 							status = await ListingDocumentsBL.DeleteMkAutomationListingDocumentsAsync(ActionParameters.GetInt("IdMkAutomationPackage"));
-							
+
 							return new ProcessActionResult
 							{
 								Status = status

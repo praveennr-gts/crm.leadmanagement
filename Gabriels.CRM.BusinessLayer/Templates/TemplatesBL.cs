@@ -225,5 +225,24 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 			return Mapper.Map<IEnumerable<string>>(
 				await _templatesDAL.GetEmailSubjectInvalidTermsAsync(user.CurrentContext.IdAppUserContext));
 		}
+
+
+		public async Task<bool> UpdateEmailTemplateAsync(int idEmailTemplate, string name, int? idEmailTemplateGroup, string defaultCC, string defaultBCC, string defaultFrom, string subject, string body, string useTemplateStudio, string additionalData = null, string socialMediaShareImageUrl = null)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			var idAgents = new List<StringValueInfo>();
+
+			if (_configurationBL.IsConfigurationFeatureEnabled(FeatureFlags.EnableListingDocumentsSharing))
+			{
+				var idlisting = await _templatesDAL.GetIdListingByIdEmailTemplateAsync(idEmailTemplate);
+				if (!String.IsNullOrEmpty(idlisting))
+				{
+					var idAgentsShared = await _listingsBL.GetListingIdAgentsSharedAsync(idlisting);
+					idAgents = (idAgentsShared != null && idAgentsShared.Any() ? idAgentsShared : new List<String>()).Select(id => new StringValueInfo { Value = id }).ToList();
+				}
+
+			}
+			return await _templatesDAL.UpdateEmailTemplateAsync(idEmailTemplate, name, idEmailTemplateGroup, defaultCC, defaultBCC, defaultFrom, subject, body, useTemplateStudio, additionalData, socialMediaShareImageUrl, user.Token, idAgents) > 0;
+		}
 	}
 }

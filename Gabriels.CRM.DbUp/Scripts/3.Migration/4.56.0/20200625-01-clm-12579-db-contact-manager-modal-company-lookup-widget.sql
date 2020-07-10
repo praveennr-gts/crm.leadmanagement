@@ -1,7 +1,6 @@
--- TODO - Decomment this when CLM-12208 is finalized
---IF OBJECT_ID('usp_GetContactCompaniesByIdWebsite') IS NOT NULL
---	DROP PROCEDURE usp_GetContactCompaniesByIdWebsite
---GO
+IF OBJECT_ID('usp_GetContactCompaniesByIdWebsite') IS NOT NULL
+DROP PROCEDURE usp_GetContactCompaniesByIdWebsite
+GO
 
 DELETE CC
 FROM ContactCompanies CC

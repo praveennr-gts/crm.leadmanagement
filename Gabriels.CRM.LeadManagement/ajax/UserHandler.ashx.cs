@@ -3,25 +3,25 @@ using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.Contacts;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
-using Gabriels.CRM.BusinessLayer.Teams;
 using Gabriels.CRM.BusinessLayer.Listings;
+using Gabriels.CRM.BusinessLayer.MessageCenter;
+using Gabriels.CRM.BusinessLayer.Teams;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.ContextDataProvider;
+using Gabriels.CRM.Common.Enums;
 using Gabriels.CRM.Common.Logging;
+using Gabriels.CRM.Common.Utilities;
 using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.LeadManagement;
+using LeadManagement.Utilities;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Net;
 using System.Threading.Tasks;
-using Gabriels.CRM.Common.Utilities;
 using System.Web.SessionState;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
-using Gabriels.CRM.BusinessLayer.MessageCenter;
-using Gabriels.CRM.Common.Enums;
-using LeadManagement.Utilities;
 
 namespace LeadManagement.ajax
 {
@@ -33,7 +33,6 @@ namespace LeadManagement.ajax
 		internal const string UpdateTeam = "UpdateTeam";
 		internal const string DeleteTeam = "DeleteTeam";
 
-
 		private const string CanLoginAs = "CanLoginAs";
 		private const string GetSalesPipelineInfo = "GetSalesPipelineInfo";
 		private const string GetRentalsPipelineInfo = "GetRentalsPipelineInfo";
@@ -42,8 +41,12 @@ namespace LeadManagement.ajax
 		private const string GetAgentsBySearchTerm = "GetAgentsBySearchTerm";
 		private const string GetAgentsByIdRegion = "GetAgentsByIdRegion";
 		private const string GetAgentsByIdRole = "GetAgentsByIdRole";
-		private const string GetAgentsWithOrWithoutUserAccountsByAccountData = "GetAgentsWithOrWithoutUserAccountsByAccountData";
-		private const string GetBrokerAgentsWithOrWithoutUserAccountsByAccountData = "GetBrokerAgentsWithOrWithoutUserAccountsByAccountData";
+
+		private const string GetAgentsWithOrWithoutUserAccountsByAccountData =
+			"GetAgentsWithOrWithoutUserAccountsByAccountData";
+
+		private const string GetBrokerAgentsWithOrWithoutUserAccountsByAccountData =
+			"GetBrokerAgentsWithOrWithoutUserAccountsByAccountData";
 
 		private const string GetDeClearingCenterAgents = "GetDEClearingCenterAgents";
 		private const string GetDeCityRealtyAgents = "GetDECityRealtyAgents";
@@ -86,6 +89,8 @@ namespace LeadManagement.ajax
 		private const string GetAgentBlog = "GetAgentBlog";
 		private const string RequestListingSupport = "RequestListingSupport";
 
+		private const string SetHelpVisibility = "SetHelpVisibility";
+
 		public IAccountBL AccountBL { get; set; }
 		public IAdminToolSSOBL AdminToolSingleSignOnBl { get; set; }
 		public IWelcomeCardsBL WelcomeCardsBL { get; set; }
@@ -110,7 +115,8 @@ namespace LeadManagement.ajax
 
 					return new ProcessActionResult
 					{
-						Status = true, Data = new {result}
+						Status = true,
+						Data = new {result}
 					};
 				}
 
@@ -123,7 +129,8 @@ namespace LeadManagement.ajax
 
 					return new ProcessActionResult
 					{
-						Status = true, Data = new {result}
+						Status = true,
+						Data = new {result}
 					};
 				}
 
@@ -136,7 +143,8 @@ namespace LeadManagement.ajax
 
 					return new ProcessActionResult
 					{
-						Status = true, Data = new {result}
+						Status = true,
+						Data = new {result}
 					};
 				}
 
@@ -152,7 +160,9 @@ namespace LeadManagement.ajax
 						{
 							agents = result.Item1.Select(agent => new
 							{
-								Key = agent.IdAgent, Value = agent.AgentName, agent.IdAppUser
+								Key = agent.IdAgent,
+								Value = agent.AgentName,
+								agent.IdAppUser
 							}).ToArray(),
 							totalNoOfAgents = result.Item2
 						}
@@ -161,7 +171,8 @@ namespace LeadManagement.ajax
 
 				case GetAgentsByAccountData:
 				{
-					var result = await AccountBL.GetAgentsByAccountDataAsync(ActionParameters.GetIntOrNull("idAccount") ?? currentUser.IdAccount,
+					var result = await AccountBL.GetAgentsByAccountDataAsync(
+						ActionParameters.GetIntOrNull("idAccount") ?? currentUser.IdAccount,
 						ActionParameters.GetString("searchTerm"), ActionParameters.GetIntOrNull("maxNoOfAgents"));
 
 					return new ProcessActionResult
@@ -171,7 +182,9 @@ namespace LeadManagement.ajax
 						{
 							agents = result.Item1.Select(agent => new
 							{
-								Key = agent.IdAgent, Value = agent.AgentName, agent.IdAppUser
+								Key = agent.IdAgent,
+								Value = agent.AgentName,
+								agent.IdAppUser
 							}).ToArray(),
 							totalNoOfAgents = result.Item2
 						}
@@ -191,7 +204,8 @@ namespace LeadManagement.ajax
 						{
 							agents = agents.Select(agent => new
 							{
-								Key = agent.IdAgent, Value = agent.AgentName
+								Key = agent.IdAgent,
+								Value = agent.AgentName
 							}).ToArray(),
 						}
 					};
@@ -251,7 +265,8 @@ namespace LeadManagement.ajax
 						{
 							agents = agents.Select(agent => new
 							{
-								Key = agent.IdAgent, Value = agent.AgentName
+								Key = agent.IdAgent,
+								Value = agent.AgentName
 							}).ToArray(),
 						}
 					};
@@ -273,8 +288,10 @@ namespace LeadManagement.ajax
 							{
 								Key = agent.IdAgent,
 								Value = agent.AgentName,
-								agent.IdAppUser, agent.IdAccountGroup,
-								agent.IdAccount, agent.AccountHierarchy
+								agent.IdAppUser,
+								agent.IdAccountGroup,
+								agent.IdAccount,
+								agent.AccountHierarchy
 							}).ToArray(),
 							totalNoOfAgents = result.Item2
 						}
@@ -297,8 +314,10 @@ namespace LeadManagement.ajax
 							{
 								Key = agent.IdAgent,
 								Value = agent.AgentName,
-								agent.IdAppUser, agent.IdAccountGroup,
-								agent.IdAccount, agent.AccountHierarchy
+								agent.IdAppUser,
+								agent.IdAccountGroup,
+								agent.IdAccount,
+								agent.AccountHierarchy
 							}).ToArray(),
 							totalNoOfAgents = result.Item2
 						}
@@ -309,7 +328,8 @@ namespace LeadManagement.ajax
 				{
 					var result = ShouldMockData
 						? new Tuple<IEnumerable<Agent>, int>(Builder<Agent>.CreateListOfSize(10).Build(), 10)
-						: await AccountBL.GetDECityRealtyAndClearingCenterUsersAsync(ActionParameters.GetString("searchTerm"),
+						: await AccountBL.GetDECityRealtyAndClearingCenterUsersAsync(
+							ActionParameters.GetString("searchTerm"),
 							ActionParameters.GetIntOrNull("maxNoOfAgents") ?? 20);
 
 					return new ProcessActionResult
@@ -340,23 +360,28 @@ namespace LeadManagement.ajax
 
 					return new ProcessActionResult
 					{
-						Status = true, Data = new {users = result}
+						Status = true,
+						Data = new {users = result}
 					};
 				}
 				case GetAgentsWithOrWithoutUserAccountsByAccountData:
 				{
 					var result = await AccountBL.GetAgentsWithOrWithoutUserAccountsByAccountDataAsync(
-											ActionParameters.GetIntOrNull("idAccount") ?? currentUser.IdAccount,
-											ActionParameters.GetString("idAgent") ?? currentUser.IdAgent,
-											ActionParameters.GetString("searchTerm"),
-											ActionParameters.GetIntOrNull("maxNoOfAgents") ?? 50);
+						ActionParameters.GetIntOrNull("idAccount") ?? currentUser.IdAccount,
+						ActionParameters.GetString("idAgent") ?? currentUser.IdAgent,
+						ActionParameters.GetString("searchTerm"),
+						ActionParameters.GetIntOrNull("maxNoOfAgents") ?? 50);
 
 					return new ProcessActionResult
 					{
 						Status = true,
 						Data = new
 						{
-							agents = result.Item1.Select(agent => new { Key = agent.IdAgent, Value = agent.AgentName, agent.IdTeam, agent.Active, agent.IdAppUser }).ToArray(),
+							agents = result.Item1.Select(agent => new
+							{
+								Key = agent.IdAgent, Value = agent.AgentName, agent.IdTeam, agent.Active,
+								agent.IdAppUser
+							}).ToArray(),
 							totalNoOfAgents = result.Item2
 						}
 					};
@@ -364,21 +389,22 @@ namespace LeadManagement.ajax
 				case GetBrokerAgentsWithOrWithoutUserAccountsByAccountData:
 				{
 					var result = await AccountBL.GetBrokerAgentsWithOrWithoutUserAccountsByAccountDataAsync(
-											ActionParameters.GetIntOrNull("idAccount") ?? currentUser.IdAccount,
-											ActionParameters.GetString("searchTerm"),
-											ActionParameters.GetIntOrNull("maxNoOfAgents") ?? 50);
+						ActionParameters.GetIntOrNull("idAccount") ?? currentUser.IdAccount,
+						ActionParameters.GetString("searchTerm"),
+						ActionParameters.GetIntOrNull("maxNoOfAgents") ?? 50);
 
 					return new ProcessActionResult
 					{
 						Status = true,
 						Data = new
 						{
-							agents = result.Item1.Select(agent => new { Key = agent.IdAgent, Value = agent.AgentName, agent.IdAppUser }).ToArray(),
+							agents = result.Item1.Select(agent =>
+								new {Key = agent.IdAgent, Value = agent.AgentName, agent.IdAppUser}).ToArray(),
 							totalNoOfAgents = result.Item2
 						}
 					};
 				}
-				
+
 				case IsValidExchangeServerAccount:
 				{
 					var result = AccountBL.IsValidExchangeServerAccount(
@@ -389,7 +415,8 @@ namespace LeadManagement.ajax
 
 					return new ProcessActionResult
 					{
-						Status = result, Message = result ? "Success!" : "Error validating exchange server credentials"
+						Status = result,
+						Message = result ? "Success!" : "Error validating exchange server credentials"
 					};
 				}
 
@@ -398,7 +425,8 @@ namespace LeadManagement.ajax
 					var result = await AccountBL.GetRegionsAsync();
 					return new ProcessActionResult
 					{
-						Data = new {regions = result}, Status = true
+						Data = new {regions = result},
+						Status = true
 					};
 				}
 
@@ -409,7 +437,8 @@ namespace LeadManagement.ajax
 
 					return new ProcessActionResult
 					{
-						Status = true, Data = new {ssoredirecturl = url}
+						Status = true,
+						Data = new {ssoredirecturl = url}
 					};
 				}
 
@@ -420,7 +449,8 @@ namespace LeadManagement.ajax
 
 					return new ProcessActionResult
 					{
-						Status = true, Data = new {ssoredirecturl = url}
+						Status = true,
+						Data = new {ssoredirecturl = url}
 					};
 				}
 
@@ -434,7 +464,7 @@ namespace LeadManagement.ajax
 						Status = true,
 					};
 				}
-					
+
 				#region Users
 
 				case GetStaticPage:
@@ -460,7 +490,7 @@ namespace LeadManagement.ajax
 					return new ProcessActionResult
 					{
 						Status = (messages != null),
-						Data = new { messages }
+						Data = new {messages}
 					};
 				}
 
@@ -479,17 +509,17 @@ namespace LeadManagement.ajax
 
 				case PushMessage:
 				{
-					
-					MessageType messageVia ;
-					if(!Enum.TryParse<MessageType>(ActionParameters.GetString("MessageVia"), out messageVia))
+
+					MessageType messageVia;
+					if (!Enum.TryParse(ActionParameters.GetString("MessageVia"), out messageVia))
 					{
-							messageVia = MessageType.Email;
+						messageVia = MessageType.Email;
 					}
 
 					var idAgents = ActionParameters.GetString("IdAgents");
 					var body = ActionParameters.GetString("Body");
 					status = (messageVia == MessageType.EmailAndSMS)
-						? await MessageCenterBL.PushMessageQueue(idAgents, body, MessageType.Email) &&
+						? await MessageCenterBL.PushMessageQueue(idAgents, body) &&
 						  await MessageCenterBL.PushMessageQueue(idAgents, body, MessageType.SMS)
 						: await MessageCenterBL.PushMessageQueue(idAgents, body, messageVia);
 					return new ProcessActionResult
@@ -522,7 +552,7 @@ namespace LeadManagement.ajax
 					var active = ActionParameters.GetBool("Active");
 					var password = ActionParameters.GetString("password");
 					var sendNotification = ActionParameters.Exists("ShouldNotifyAgentByEmail") &&
-											ActionParameters.GetString("ShouldNotifyAgentByEmail") == "Y";
+					                       ActionParameters.GetString("ShouldNotifyAgentByEmail") == "Y";
 					var appUser = AccountBL.UpdateAppUserSync(idAppUserPassed, active, password, sendNotification);
 					if (appUser != null)
 					{
@@ -553,13 +583,14 @@ namespace LeadManagement.ajax
 					var idUserStatus = ActionParameters.GetIntOrNull("IdUserStatus");
 					var orderBy = ActionParameters.GetString("OrderBy");
 					var orderAscending = ActionParameters.GetBoolorNull("OrderAscending");
-						
-					var result = await AccountBL.GetUsersAsync(recordsFrom, recordsTo, searchTerm, idRole, idUserStatus, orderBy, orderAscending);
+
+					var result = await AccountBL.GetUsersAsync(recordsFrom, recordsTo, searchTerm, idRole, idUserStatus,
+						orderBy, orderAscending);
 
 					return new ProcessActionResult
 					{
 						Status = true,
-						Data = new { users = result.Item1, totalResults = result.Item2 }
+						Data = new {users = result.Item1, totalResults = result.Item2}
 					};
 				}
 
@@ -596,13 +627,15 @@ namespace LeadManagement.ajax
 				{
 					return new ProcessActionResult
 					{
-						Status = true, Data = new {agentContactInfo = UserController.GetRenderContext()}
+						Status = true,
+						Data = new {agentContactInfo = UserController.GetRenderContext()}
 					};
 				}
 
 				case GetAgentsDetailsByIds:
 				{
-					var idAgents = HelperMethods.ConvertFromObjectToStringValueList(ActionParameters.GetObject("idAgents"));
+					var idAgents =
+						HelperMethods.ConvertFromObjectToStringValueList(ActionParameters.GetObject("idAgents"));
 					if (idAgents == null)
 						return new ProcessActionResult
 						{
@@ -634,7 +667,7 @@ namespace LeadManagement.ajax
 						Data = new
 						{
 							allowSiteSetup = lead.IdContactStatus == 1200 &&
-											(agentInfo != null || currentUser.RecordType != RecordType.Agent)
+							                 (agentInfo != null || currentUser.RecordType != RecordType.Agent)
 						}
 					};
 				}
@@ -646,30 +679,32 @@ namespace LeadManagement.ajax
 					//return new ProcessActionResult { Status = true, Data = new { teamAgents = teamAgents.Select(A => A.AgentId).ToArray() } };
 					return new ProcessActionResult
 					{
-						Status = true, Data = new {teamAgents = teamAgents.ToArray()}
+						Status = true,
+						Data = new {teamAgents = teamAgents.ToArray()}
 					};
 				}
 
 				case GetTeams:
-					{
-						var teams = await TeamsBL.GetTeamsAsync(
-							ActionParameters.GetIntOrNull("from") ?? 0,
-							ActionParameters.GetIntOrNull("to") ?? 50,
-							ActionParameters.GetString("searchTerm"),
-							ActionParameters.GetString("orderBy") ?? "Name",
-							ActionParameters.GetBoolorNull("orderAscending") ?? true);
+				{
+					var teams = await TeamsBL.GetTeamsAsync(
+						ActionParameters.GetIntOrNull("from") ?? 0,
+						ActionParameters.GetIntOrNull("to") ?? 50,
+						ActionParameters.GetString("searchTerm"),
+						ActionParameters.GetString("orderBy") ?? "Name",
+						ActionParameters.GetBoolorNull("orderAscending") ?? true);
 
-						return new ProcessActionResult
+					return new ProcessActionResult
+					{
+						Status = true,
+						Message = "Success",
+						Data = new
 						{
-							Status = true,
-							Message = "Success",
-							Data = new
-							{
-								teams = teams.Item1,
-								totalResults = teams.Item2
-							}
-						};
-					}
+							teams = teams.Item1,
+							totalResults = teams.Item2
+						}
+					};
+				}
+
 				#endregion
 
 				#region User
@@ -750,7 +785,7 @@ namespace LeadManagement.ajax
 					var idAccountGroup = contextAccounts?.IdAccountGroup ?? 0;
 					var idAccount = contextAccounts?.IdAccount ?? 0;
 
-						var contextData = new
+					var contextData = new
 					{
 						currentUser.CurrentContext,
 						Contexts = currentUser.Contexts.Select(context => new
@@ -767,7 +802,8 @@ namespace LeadManagement.ajax
 					};
 					return new ProcessActionResult
 					{
-						Status = true, Data = new {contextData}
+						Status = true,
+						Data = new {contextData}
 					};
 				}
 
@@ -786,7 +822,6 @@ namespace LeadManagement.ajax
 
 				case UpdateProfile:
 				{
-
 					status = await AccountBL.UpdateApplicationUserAsync(
 						ApplicationUserProvider.GetApplicationUser().Email,
 						ActionParameters.GetString("password"),
@@ -797,8 +832,7 @@ namespace LeadManagement.ajax
 						ActionParameters.GetString("RealtorProfileUrl"),
 						googleSyncEnabled: ActionParameters.GetBoolorNull("googleSyncEnabled") ?? false,
 						exchangeSyncEnabled: ActionParameters.GetBoolorNull("exchangeSyncEnabled") ?? false,
-						exchangeServerSyncEnabled: ActionParameters.GetBoolorNull("exchangeServerSyncEnabled") ??
-													false,
+						exchangeServerSyncEnabled: ActionParameters.GetBoolorNull("exchangeServerSyncEnabled") ?? false,
 						exchangeServerEmail: ActionParameters.GetString("exchangeServerEmail"),
 						exchangeServerLogin: ActionParameters.GetString("exchangeServerLogin"),
 						exchangeServerPassword: ActionParameters.GetString("exchangeServerPassword"),
@@ -817,18 +851,14 @@ namespace LeadManagement.ajax
 						followUpEmail: ActionParameters.GetBoolorNull("FollowUpEmail") ?? false,
 						followUpCalendar: ActionParameters.GetBoolorNull("FollowUpCalendar") ?? false,
 						includeMyListingInDailyQuickLook: ActionParameters.GetBoolorNull(
-															"includeMyListingInDailyQuickLook") ?? false,
-						confluenceHelpEnabled: ActionParameters.GetBoolorNull("confluenceHelpEnabled") ?? true,
+							                                  "includeMyListingInDailyQuickLook") ?? false,
 						authorizeLogInAs: ActionParameters.GetBoolorNull("AuthorizeLogInAs") ?? false
 					);
-					var message = status ? string.Empty : "Error Updating Profile";
-					var actionResult = new ProcessActionResult()
-					{
-						Status = status, Message = message
-					};
 
+					var message = "Error Updating Profile";
 					if (status)
 					{
+						message = string.Empty;
 						DynamicDataProviderFactory.CookieDataProvider.UpdateProfileDateTime = DateTime.Now;
 					}
 
@@ -875,15 +905,37 @@ namespace LeadManagement.ajax
 						FollowUpEmail = currentUser.FollowUpEmail,
 						FollowUpCalendar = currentUser.FollowUpCalendar,
 						IncludeMyListingInDailyQuickLook = currentUser.IncludeMyListingInDailyQuickLook,
-						ConfluenceHelpEnabled = currentUser.ConfluenceHelpEnabled,
 						LowResolutionLimit = currentUser.LowResolutionLimit,
 						AuthorizeLogInAs = currentUser.AuthorizeLogInAs,
 						ReferenceAgentId = currentUser.ReferenceAgentId
 					};
-					actionResult.Data = new
+
+					var actionResult = new ProcessActionResult()
 					{
-						user = userDetailDataObject
+						Status = status,
+						Message = message,
+						Data = new {user = userDetailDataObject}
 					};
+					return actionResult;
+				}
+
+				case SetHelpVisibility:
+				{
+					var actionResult = new ProcessActionResult();
+
+					var confluenceHelpEnabled = ActionParameters.GetBoolorNull("confluenceHelpEnabled");
+					if (confluenceHelpEnabled == null)
+					{
+						actionResult.Message = "Invalid parameters for action";
+					}
+					else
+					{
+						status = await AccountBL.SetHelpVisibility((bool) confluenceHelpEnabled);
+
+						actionResult.Status = status;
+						actionResult.Message = status ? string.Empty : "Error setting Help visibility";
+					}
+
 					return actionResult;
 				}
 
@@ -923,7 +975,8 @@ namespace LeadManagement.ajax
 						ActionParameters.GetInt("IdFileType"));
 					return new ProcessActionResult
 					{
-						Status = true, Data = new {files = result}
+						Status = true,
+						Data = new {files = result}
 					};
 				}
 
@@ -932,7 +985,8 @@ namespace LeadManagement.ajax
 					status = FileController.DeleteFile(ActionParameters.GetInt("IdFile"));
 					return new ProcessActionResult
 					{
-						Status = status, Message = status ? "Document has been deleted" : "Error deleting document"
+						Status = status,
+						Message = status ? "Document has been deleted" : "Error deleting document"
 					};
 				}
 
@@ -948,7 +1002,8 @@ namespace LeadManagement.ajax
 						ActionParameters.GetString("Tag"));
 					return new ProcessActionResult
 					{
-						Status = status, Message = status ? string.Empty : "Error Updating document"
+						Status = status,
+						Message = status ? string.Empty : "Error Updating document"
 					};
 				}
 
@@ -963,7 +1018,8 @@ namespace LeadManagement.ajax
 						ActionParameters.GetInt("IdDocumentType"));
 					return new ProcessActionResult
 					{
-						Status = status, Message = status ? string.Empty : "Error Updating document"
+						Status = status,
+						Message = status ? string.Empty : "Error Updating document"
 					};
 				}
 
@@ -976,7 +1032,8 @@ namespace LeadManagement.ajax
 					status = FileController.DeleteProtectedFile(ActionParameters.GetInt("idfile"));
 					return new ProcessActionResult
 					{
-						Status = status, Message = status ? string.Empty : "Error Deleting document"
+						Status = status,
+						Message = status ? string.Empty : "Error Deleting document"
 					};
 				}
 
@@ -1008,7 +1065,7 @@ namespace LeadManagement.ajax
 
 				case SendSSOLoginData:
 				{
-					//lets send the email with either fileurl or/and comments
+					//lets send the email with either file url or/and comments
 					var ssoType = ActionParameters.GetString("ssotype");
 					var userProvidedEmail = ActionParameters.GetString("email");
 					try
@@ -1040,7 +1097,8 @@ namespace LeadManagement.ajax
 							ex));
 						return new ProcessActionResult()
 						{
-							Status = false, Message = "Error sending " + ssoType + " login request."
+							Status = false,
+							Message = "Error sending " + ssoType + " login request."
 						};
 					}
 				}
@@ -1081,7 +1139,7 @@ namespace LeadManagement.ajax
 					{
 						//TODO: I need token by idAppUser
 						var serviceUrl = "http://172.20.3.55:13000/GenerateAgentBlog?token=" +
-										agentBlog.AuthenticationToken;
+						                 agentBlog.AuthenticationToken;
 						var httpWReq = (HttpWebRequest) WebRequest.Create(serviceUrl);
 						httpWReq.Timeout = 300000;
 						httpWReq.Method = "GET";
@@ -1313,7 +1371,8 @@ namespace LeadManagement.ajax
 						emailClient.Send(mailMessage);
 						return new ProcessActionResult()
 						{
-							Status = true, Message = "Your listing support request has been sent."
+							Status = true,
+							Message = "Your listing support request has been sent."
 						};
 					}
 					catch (Exception ex)
@@ -1323,7 +1382,8 @@ namespace LeadManagement.ajax
 							ex));
 						return new ProcessActionResult()
 						{
-							Status = false, Message = "Error sending listing support request."
+							Status = false,
+							Message = "Error sending listing support request."
 						};
 					}
 				}
