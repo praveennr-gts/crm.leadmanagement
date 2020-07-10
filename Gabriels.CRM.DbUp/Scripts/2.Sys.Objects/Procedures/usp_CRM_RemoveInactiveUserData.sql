@@ -8118,6 +8118,7 @@ BEGIN
 		SELECT ERROR_MESSAGE()
 	END CATCH
 END
+GO
 GRANT EXEC
 	ON [dbo].usp_CRM_RemoveInactiveUserData
 	TO [crm]
