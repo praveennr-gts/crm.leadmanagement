@@ -1489,7 +1489,6 @@ BEGIN
 				,[IsPredefined]
 				,[IdAccountGroup]
 				,[IdAccount]
-				,[Active]
 				,[IdAppUser]
 				,[IsCompany]
 				,[IsRestricted]
@@ -1532,7 +1531,6 @@ BEGIN
 					,[IsPredefined]
 					,[IdAccountGroup]
 					,[IdAccount]
-					,[Active]
 					,[IdAppUser]
 					,[IsCompany]
 					,[IsRestricted]
@@ -1546,7 +1544,6 @@ BEGIN
 					,[IsPredefined]
 					,[IdAccountGroup]
 					,[IdAccount]
-					,[Active]
 					,[IdAppUser]
 					,[IsCompany]
 					,[IsRestricted]
@@ -1593,7 +1590,7 @@ BEGIN
 				,DateCreated
 				)
 			SELECT IdContact
-				,'Delete'
+				,'update'
 				,0
 				,'usp_CRM_RemoveInactiveUserData'
 				,Getdate()
@@ -6011,7 +6008,7 @@ BEGIN
 					DELETE
 					FROM Listing_PrintDocuments
 					WHERE IdPrintDocument IN (
-							SELECT Iddocument
+							SELECT [IdPrintDocument]
 							FROM #Listing_PrintDocuments1
 							)
 				END
@@ -6067,7 +6064,6 @@ BEGIN
 				,[IsPredefined]
 				,[IdAccountGroup]
 				,[IdAccount]
-				--,[Active]
 				,[IdAppUser]
 				,[IsCompany]
 				,[IsRestricted]
@@ -6106,7 +6102,6 @@ BEGIN
 					,[IsPredefined]
 					,[IdAccountGroup]
 					,[IdAccount]
-					,[Active]
 					,[IdAppUser]
 					,[IsCompany]
 					,[IsRestricted]
@@ -6120,7 +6115,6 @@ BEGIN
 					,[IsPredefined]
 					,[IdAccountGroup]
 					,[IdAccount]
-					,[Active]
 					,[IdAppUser]
 					,[IsCompany]
 					,[IsRestricted]
@@ -6168,7 +6162,7 @@ BEGIN
 				,DateCreated
 				)
 			SELECT IdContact
-				,'Delete'
+				,'update'
 				,0
 				,'usp_CRM_RemoveInactiveUserData'
 				,Getdate()
