@@ -336,10 +336,9 @@ namespace LeadManagement.ajax
 
 				case UpdateContactSharedAgent:
 				{
-					var idContacts = new List<IntValue> {new IntValue {Value = idContact}};
 					var idAgents = (List<IntValue>) LeadManagementHelper.Deserialize(
 						ActionParameters.GetString("idAgents", "[]"), typeof(List<IntValue>));
-					await ContactSharedAgentBulkHandlerBL.BulkUpdateContactSharedAgentAsync(idContacts, idAgents);
+					await ContactsBL.UpdateContactSharedAgentAsync(idContact, idAgents);
 					return new ProcessActionResult
 					{
 						Status = true

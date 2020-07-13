@@ -1434,15 +1434,30 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			return Mapper.Map<IEnumerable<ActivityType>>(result);
 		}
 
-		public async Task AddContactSharedAgent(int idContact, IEnumerable<IntValue> idAgents)
+		/// <summary>
+		/// Update Contact's Shared Agents
+		/// </summary>
+		/// <param name="idContact"></param>
+		/// <param name="idAgents"></param>
+		/// <returns></returns>
+		public async Task UpdateContactSharedAgentAsync(int idContact, IEnumerable<IntValue> idAgents)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
+			if (!idAgents.Any())
+			{
+				return;
+			}
 			var idAgentsInfo = Mapper.Map<IEnumerable<IntValueInfo>>(idAgents);
-			await _contactsDAL.AddContactSharedAgent(user.IdAppUser, idContact, idAgentsInfo);
+			await _contactsDAL.UpdateContactSharedAgentAsync(user.IdAppUser, idContact, idAgentsInfo);
+
+
+			//await _contactsDAL.UpdateContactESAgentAsync(idContacts.ToList().ConvertAll(p => p.Value),
+			//	appUserAgentInfo.IdAccountGroup, appUserAgentInfo.IdAccount, appUserAgentInfo.AccountHierarchy,
+			//	appUserAgentInfo.IdRecord, agentName.Trim());
 		}
 
 		/// <summary>
-		/// 
+		/// Obsolete?
 		/// </summary>
 		/// <param name="idContact"></param>
 		/// <returns></returns>
