@@ -11,33 +11,97 @@ GO
 CREATE PROCEDURE [dbo].[usp_Listing_GetPocketListings] @IdAccountGroup INT
 	,@IdAccount INT
 	,@IdAgent VARCHAR(50) = NULL
+	,@RecordsFrom INT = 0
+	,@RecordsTo INT = NULL
+	,@ShowActive CHAR(1) = NULL
+	,@SearchTerm VARCHAR(128) = NULL
+	,@OrderBy NVARCHAR(64) = NULL
+	,@OrderAscending BIT = 0
 AS
 BEGIN
 	--06/17/15: CLM-1194 - Mauritius SIR would like Agents to be able to access Pocket Listings created by Brokers also
 	----------------------------------------------------------------
 	-- Get Broker Pocket Listing Access Setting
 	----------------------------------------------------------------
-	DECLARE @AccountHierarchy NVARCHAR(200),
-	@AllowBrokerListingAccess INT = 0,
-	@AllowAllListingAccess INT = 0
+	DECLARE @AccountHierarchy NVARCHAR(200)
+		,@AllowBrokerListingAccess INT = 0
+		,@AllowAllListingAccess INT = 0
+		,@MaxAllowedRecords INT = 10
 
 	SELECT @AllowAllListingAccess = 1
-	FROM dbo.Cache_ParentAccounts  WITH (NOLOCK)
+	FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
-		AND IdWebsite  = 561
+		AND IdWebsite = 561
 
 	SELECT @AllowBrokerListingAccess = 1
-	FROM dbo.Cache_ParentAccounts  WITH (NOLOCK)
+	FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
 		AND IdWebsite IN (487) --Mauritius SIR
 
 	SET @AccountHierarchy = [dbo].[udf_CRM_GetAccountHierarchy](@IdAccountGroup, @IdAccount)
+	SET @RecordsTo = ISNULL(@RecordsTo, @RecordsFrom + @MaxAllowedRecords - 1)
 
 	----------------------------------------------------------------
 	-- Return Pocket Listings
 	----------------------------------------------------------------
+	SELECT IdPocketListing
+		,ROW_NUMBER() OVER (
+			ORDER BY CASE 
+					WHEN @OrderAscending = 1
+						THEN CASE 
+								WHEN @OrderBy = 'AddrCity'
+									THEN City
+								ELSE CAST(IdPocketListing AS VARCHAR)
+								END
+					END ASC
+				,CASE 
+					WHEN @OrderAscending = 0
+						THEN CASE 
+								WHEN @OrderBy = 'AddrCity'
+									THEN City
+								ELSE CAST(IdPocketListing AS VARCHAR)
+								END
+					END DESC
+			) AS RowNumber
+	INTO #ListingPocketListing
+	FROM dbo.Listing_PocketListing a WITH (NOLOCK)
+	WHERE IdAccountGroup = @IdAccountGroup
+		AND (
+			IdAccount = @IdAccount
+			OR AccountHierarchy LIKE @AccountHierarchy + '%'
+			)
+		AND (
+			IdAgent = ISNULL(@IdAgent, IdAgent) --Brokers access all listings and Agents access their own only
+			OR (
+				@AllowBrokerListingAccess = 1
+				AND ISNULL(IdAgent, '') = ''
+				)
+			OR @AllowAllListingAccess = 1
+			) --Agents can access Broker listings if setting is enabled
+		AND (
+			(
+				Active = 1
+				AND ISNULL(@ShowActive, 1) = 1
+				)
+			OR @ShowActive = 0
+			)
+		AND 1 = CASE 
+			WHEN ISNULL(@SearchTerm, '') = ''
+				THEN 1
+			WHEN Convert(VARCHAR, City) LIKE '%' + @SearchTerm + '%'
+				THEN 1
+			ELSE 0
+			END
+
+	SELECT IdPocketListing
+		,RowNumber
+	INTO #ListingFilteredPocketListing
+	FROM #ListingPocketListing
+	WHERE RowNumber BETWEEN @RecordsFrom
+			AND @RecordsTo
+
 	SELECT a.IdPocketListing
 		,a.IdAccountGroup
 		,a.IdAccount
@@ -57,23 +121,14 @@ BEGIN
 		,a.Title
 		,b.IdListing AS 'IdActiveListing'
 	FROM dbo.Listing_PocketListing a WITH (NOLOCK)
-LEFT JOIN Listing_PocketListingMatch b  WITH (NOLOCK) ON a.IdPocketListing = b.IdPocketListing
-	WHERE a.IdAccountGroup = @IdAccountGroup
-		AND (
-			a.IdAccount = @IdAccount
-			OR a.AccountHierarchy LIKE @AccountHierarchy+'%'
-			)
-		AND (
-			a.IdAgent = ISNULL(@IdAgent, IdAgent) --Brokers access all listings and Agents access their own only
-			OR (
-				@AllowBrokerListingAccess = 1
-				AND ISNULL(a.IdAgent, '') = ''
-				)
-			OR @AllowAllListingAccess = 1
-			) --Agents can access Broker listings if setting is enabled
-		AND a.Active = 1
-	ORDER BY a.IdPocketListing DESC
+	INNER JOIN #ListingFilteredPocketListing c ON a.IdPocketListing = c.IdPocketListing
+	LEFT JOIN Listing_PocketListingMatch b WITH (NOLOCK) ON a.IdPocketListing = b.IdPocketListing
+	ORDER BY c.RowNumber
+
+	SELECT Count(*) AS TotalResults
+	FROM #ListingPocketListing
 END
+GO
 
 GRANT EXEC
 	ON [dbo].usp_Listing_GetPocketListings
