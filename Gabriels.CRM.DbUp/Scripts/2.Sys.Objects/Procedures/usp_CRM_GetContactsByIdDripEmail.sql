@@ -106,7 +106,7 @@ BEGIN
 	
 	IF @SecondaryOwner = 1
 	Insert Into @SecondaryOwnersContacts
-	SELECT IdContact FROM ContactSecondaryOwners 
+	SELECT DISTINCT IdContact FROM ContactSecondaryOwners 
 	WHERE AssignmentType in ('city-realty','clearing-center') 
 	AND (@RecordType = 3 OR (@RecordType = 2 AND ISNULL(Idagent,'') <> ''))
 	
@@ -121,6 +121,8 @@ BEGIN
 				ELSE Replace(ce.Email, ' ', '')
 				END AS discriminant
 		FROM Contact a WITH (NOLOCK)
+		LEFT JOIN @SecondaryOwnersContacts CSO
+		ON a.IdContact = CSO.Idcontact AND @SecondaryOwner=1
 		LEFT JOIN Lead l WITH (NOLOCK) ON a.IdContact = l.IdContact
 		LEFT JOIN ContactTag t WITH (NOLOCK) ON a.IdContact = t.IdContact
 			AND t.Active = 1
@@ -131,14 +133,12 @@ BEGIN
 			AND ce.[Primary] = 1 AND ISNULL(ce.Email,'')<>''
 		LEFT JOIN Cache_ParentAccounts CP
 		ON a.IdAccountGroup = CP.IdAccountGroup AND a.IdAccount = CP.IdAccount
-		LEFT JOIN @SecondaryOwnersContacts CSO
-		ON a.IdContact = CSO.Idcontact AND @SecondaryOwner=1
 		WHERE (CP.ClientIdWebSite = @IdWebsite OR Cp.IdWebsite  = @IdWebsite)
 		AND
 		(
 				(
 					(
-						@AllowBrokerAccessAgentContact = 'Y'
+						(@AllowBrokerAccessAgentContact = 'Y' AND @SecondaryOwner = 0 )
 						OR l.LeadFlag = 'Company Lead'
 						)
 					AND ISNULL(@IdAgent, '') = ''
