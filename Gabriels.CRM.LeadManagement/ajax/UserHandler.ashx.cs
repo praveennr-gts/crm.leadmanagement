@@ -1,4 +1,11 @@
-﻿using FizzWare.NBuilder;
+﻿using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Net;
+using System.Threading.Tasks;
+using System.Web.SessionState;
+using FizzWare.NBuilder;
 using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.Contacts;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
@@ -14,13 +21,6 @@ using Gabriels.CRM.Common.Utilities;
 using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.LeadManagement;
 using LeadManagement.Utilities;
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Net;
-using System.Threading.Tasks;
-using System.Web.SessionState;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 
 namespace LeadManagement.ajax
@@ -863,7 +863,7 @@ namespace LeadManagement.ajax
 					}
 
 					currentUser = AuthenticationManager.CurrentUser;
-					var userDetailDataObject = new
+					var userDetailDataObject = new 
 					{
 						IdAccount = currentUser.IdAccount,
 						IdAccountGrop = currentUser.IdAccountGroup,
@@ -920,24 +920,31 @@ namespace LeadManagement.ajax
 				}
 
 				case SetHelpVisibility:
-				{
-					var actionResult = new ProcessActionResult();
-
-					var confluenceHelpEnabled = ActionParameters.GetBoolorNull("confluenceHelpEnabled");
-					if (confluenceHelpEnabled == null)
 					{
-						actionResult.Message = "Invalid parameters for action";
-					}
-					else
-					{
-						status = await AccountBL.SetHelpVisibility((bool) confluenceHelpEnabled);
+						var actionResult = new ProcessActionResult() { Status = false };
 
-						actionResult.Status = status;
-						actionResult.Message = status ? string.Empty : "Error setting Help visibility";
-					}
+						var confluenceHelpEnabled = ActionParameters.GetBoolorNull("confluenceHelpEnabled");
+						if (confluenceHelpEnabled == null)
+						{
+							actionResult.Message = "Invalid parameters for action";
+						}
+						else
+						{
+							actionResult.Message = "Error setting Help visibility";
 
-					return actionResult;
-				}
+							actionResult.Status = await AccountBL.SetHelpVisibility((bool)confluenceHelpEnabled);
+
+							if (actionResult.Status)
+							{
+								actionResult.Message = string.Empty;
+
+								// refresh the cache for AuthenticationManager.CurrentUser
+								DynamicDataProviderFactory.CookieDataProvider.UpdateProfileDateTime = DateTime.Now;
+							}
+						}
+
+						return actionResult;
+					}
 
 				#endregion
 
