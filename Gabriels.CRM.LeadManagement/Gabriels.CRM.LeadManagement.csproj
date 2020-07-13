@@ -470,7 +470,6 @@
     <Compile Include="InternalClasses\ActionParameters.cs" />
     <Compile Include="Base\BaseConfiguration.cs" />
     <Compile Include="InternalClasses\Contact.cs" />
-    <Compile Include="InternalClasses\Lead.cs" />
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>

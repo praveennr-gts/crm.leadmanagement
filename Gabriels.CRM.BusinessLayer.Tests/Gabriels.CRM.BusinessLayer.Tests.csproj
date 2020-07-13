@@ -116,6 +116,7 @@
   <ItemGroup>
     <Compile Include="Account\WelcomeCardsBLTest.cs" />
     <Compile Include="Account\AdminToolSSOBLTest.cs" />
+    <Compile Include="Calendar\CalendarBLTest.cs" />
     <Compile Include="Campaign\CampaignBLTest.cs" />
     <Compile Include="ComingSoonPropertyWebsite\ComingSoonPropertyWebsiteBLTest.cs" />
     <Compile Include="Contacts\ContactAgentBulkHandlerBLTest.cs" />

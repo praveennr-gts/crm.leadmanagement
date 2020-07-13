@@ -26,6 +26,7 @@ using Gabriels.CRM.BusinessLayer.Configuration;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 using ContactType = Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType;
 using Gabriels.CRM.BusinessLayer.ListingNotes;
+using Gabriels.CRM.BusinessLayer.Calendar;
 
 namespace LeadManagement.ajax
 {
@@ -99,6 +100,7 @@ namespace LeadManagement.ajax
 		public IComingSoonPropertyWebsiteBL ComingSoonPropertyWebsiteBL { get; set; }
 		public IAccountBL AccountBL { get; set; }
 		public IListingNotesBL ListingNotesBL { get; set; }
+		public ICalendarBL CalendarBL { get; set; }
 
 		public override async Task<ProcessActionResult> GetActionResult(string action)
 		{
@@ -1079,7 +1081,7 @@ namespace LeadManagement.ajax
 					}
 					if (!string.IsNullOrEmpty(ActionParameters.GetString("idlisting")))
 					{
-						var dripCalendarEvents = CalendarController.GetCalendarEvents(
+						var dripCalendarEvents = await CalendarBL.GetCalendarEventsAsync(
 							ActionParameters.GetString("idlisting"));
 						return new ProcessActionResult
 						{

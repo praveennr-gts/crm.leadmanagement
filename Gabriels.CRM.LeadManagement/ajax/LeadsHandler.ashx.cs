@@ -40,7 +40,7 @@ namespace LeadManagement.ajax
 		internal const string RequestLeadUpdate = "RequestLeadUpdate";
 
 		private const string GetLeadEmailContext = "GetLeadEmailContext";		
-		private const string GetCustomerLeads = "GetCustomerLeads";
+
 		private const string GetChildContacts = "GetChildContacts";
 		private const string GetContacts = "GetContacts";
 		private const string GetWizardContext = "GetWizardContext";
@@ -107,43 +107,6 @@ namespace LeadManagement.ajax
 						HandleError((int) HttpStatusCode.InternalServerError, "Invalid parameters for action");
 						break;
 					}
-				}
-
-				case GetCustomerLeads:
-				{
-					var leadResults = ContactController.GetCustomerLeads(
-						IdAgent: ActionParameters.GetString("agentId")
-					);
-
-					// remove extra info from results page
-					var leads = (List<Lead>) leadResults.Data;
-
-					var leadWrappers = leads.Select(l => l.ToWrapper()).ToList();
-					var myAgents = await AccountBL.GetAgentsDetailsByIdsAsync(leadWrappers.Select(lead => new StringValue { Value = lead.IdAgent }));
-					foreach (var lead in leadWrappers)
-					{
-						var agentInfo = LeadManagementHelper.AgentLookupById(myAgents, lead.IdAgent);
-						lead.AgentName = string.IsNullOrEmpty(agentInfo.AgentName)
-							? "[unassigned]"
-							: agentInfo.AgentName;
-						if (lead.AgentName == "[unassigned]")
-						{
-							//set idAgent to empty string
-							lead.IdAgent = string.Empty;
-						}
-					}
-
-					return new ProcessActionResult
-					{
-						Message = string.Empty,
-						Status = true,
-						Data = new
-						{
-							leads = leadWrappers,
-							totalResults = leadResults.TotalResults,
-							draw = ActionParameters.GetInt("draw")
-						}
-					};
 				}
 
 				case GetChildContacts:

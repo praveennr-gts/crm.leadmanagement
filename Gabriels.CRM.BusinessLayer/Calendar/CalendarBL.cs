@@ -32,20 +32,37 @@ namespace Gabriels.CRM.BusinessLayer.Calendar
 
 		}
 
-		public async Task<bool> UpdateCalendarEventAsync(int idCalendarEvent,
-			string title,
-			string description,
-			string isPrivate,
-			string startDate,
-			string endDate,
-			string isAllDay,
-			string idEventType,
-			string idLead,
-			string idListing = null)
+		public async Task<int> AddCalendarEventAsync(string title, string description, char isPrivate, string startDate, string endDate, char isAllDay, int idEventType = 10, int idLead = 0, string idListing = null)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			DateTime? start = _timeZoneBL.ConvertToServerTimeZone(_timeZoneBL.ConvertStringToDateTime(startDate),
+						user.UTCOffsetMinutes);
+			DateTime? end = _timeZoneBL.ConvertToServerTimeZone(_timeZoneBL.ConvertStringToDateTime(endDate),
+						user.UTCOffsetMinutes);
+			return await _calendarDAL.AddCalendarEventAsync(title, description, isPrivate, start, end, isAllDay, idEventType, idLead, idListing, user.IdAccount, user.IdAccountGroup, user.IdAppUser, user.IdAgent);			
+		}
+
+		public async Task<bool> UpdateCalendarEventAsync(int idCalendarEvent, string title, string description, string isPrivate, string startDate, string endDate, string isAllDay, int? idEventType, int? idLead, string idListing = null)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			var idAgents = new List<StringValueInfo>();
+
+			if (_configurationBL.IsConfigurationFeatureEnabled(FeatureFlags.EnableListingClendarEventsSharing))
 			{
-			// complete
-			return true;
+
+				var idAgentsShared = await _listingsBL.GetListingIdAgentsSharedAsync(idListing);
+				idAgents = (idAgentsShared != null && idAgentsShared.Any() ? idAgentsShared : new List<String>()).Select(id => new StringValueInfo { Value = id }).ToList();
 			}
+
+			DateTime? start = _timeZoneBL.ConvertToServerTimeZone(_timeZoneBL.ConvertStringToDateTime(startDate),
+						user.UTCOffsetMinutes);
+			DateTime? end = _timeZoneBL.ConvertToServerTimeZone(_timeZoneBL.ConvertStringToDateTime(endDate),
+						user.UTCOffsetMinutes);
+
+			var result = await _calendarDAL.UpdateCalendarEventAsync(idCalendarEvent, title, description, isPrivate, start, end, isAllDay, idEventType, idLead, user.Token, idAgents);
+			return result > 0;
+
+		}
 		public async Task<bool> DeleteEventAsync(int idCalendarEvent, string idListing = null)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();

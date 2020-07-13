@@ -7,6 +7,15 @@ namespace Gabriels.CRM.BusinessLayer.Calendar
 {
 	public interface ICalendarBL
 	{
+		Task<int> AddCalendarEventAsync(string title,
+				string description,
+				char isPrivate,
+				string startDate,
+				string endDate,
+				char isAllDay,
+				int idEventType = 10,
+				int idLead = 0,
+				string idListing = null);
 		Task<bool> UpdateCalendarEventAsync(int idCalendarEvent,
 			string title,
 			string description,
@@ -14,8 +23,8 @@ namespace Gabriels.CRM.BusinessLayer.Calendar
 			string startDate,
 			string endDate,
 			string isAllDay,
-			string idEventType,
-			string idLead,
+			int? idEventType,
+			int? idLead,
 			string idListing = null);
 		Task<bool> DeleteEventAsync(int idCalendarEvent, string idListing = null);
 		Task<bool> MarkAsCompletedAsync(int idCalendarEvent, string idListing = null);

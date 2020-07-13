@@ -7,7 +7,7 @@ namespace Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing
 	public class ListingES
 	{
 		public string Account { get; set; }
-
+	
 		public string AccountEmailBCC { get; set; }
 
 		public string AccountEmailLeadType { get; set; }
@@ -29,7 +29,7 @@ namespace Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing
 		public string AddrNeighborhoodPrimary { get; set; }
 
 		public string AddrState { get; set; }
-
+		
 		public string AddrStateAbbr { get; set; }
 
 		public string AddrZip { get; set; }

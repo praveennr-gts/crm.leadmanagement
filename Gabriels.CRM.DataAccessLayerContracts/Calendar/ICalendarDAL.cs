@@ -5,21 +5,36 @@ using Gabriels.CRM.Common.Interceptors.Setup;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayer.Entities.Calendar;
 using Gabriels.CRM.Common.Enums;
+using System;
 
 namespace Gabriels.CRM.DataAccessLayerContracts.Calendar
 {
 	[Intercept(InterceptorService.Security)]
 	public interface ICalendarDAL
 	{
+		Task<int> AddCalendarEventAsync(string title,
+				string description,
+				char isPrivate,
+				DateTime? startDate,
+				DateTime? endDate,
+				char isAllDay,
+				int idEventType,
+				int idLead,
+				string idListing,
+				int idAccount, 
+				int idAccountGroup,
+				int idAppUser,
+				string idAgent
+			);
 		Task<int> UpdateCalendarEventAsync(int idCalendarEvent,
 			string title,
 			string description,
 			string isPrivate,
-			string startDate,
-			string endDate,
+			DateTime? startDate,
+			DateTime? endDate,
 			string isAllDay,
-			string idEventType,
-			string idLead,
+			int? idEventType,
+			int? idLead,
 			string authenticationToken,
 			IEnumerable<StringValueInfo> idAgentsShared
 		);

@@ -75,6 +75,8 @@ using Gabriels.CRM.DataAccessLayer.ListingDocuments;
 using Gabriels.CRM.DataAccessLayerContracts.ListingDocuments;
 using Gabriels.CRM.DataAccessLayer.ListingNotes;
 using Gabriels.CRM.DataAccessLayerContracts.ListingNotes;
+using Gabriels.CRM.DataAccessLayerContracts.Calendar;
+using Gabriels.CRM.DataAccessLayer.Calendar;
 
 namespace Gabriels.CRM.DataAccessLayer
 {
@@ -134,6 +136,7 @@ namespace Gabriels.CRM.DataAccessLayer
 			builder.RegisterType<MarketingAutomationSettingsDAL>().As<IMarketingAutomationSettingsDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<ListingDocumentsDAL>().As<IListingDocumentsDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<ListingNotesDAL>().As<IListingNotesDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<CalendarDAL>().As<ICalendarDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 
 			builder.RegisterType<AgentFollowUpContactsGetter>().As<IAgentFollowUpContactsGetter>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<CityRealtyManagerFollowUpContactsGetter>().As<ICityRealtyManagerFollowUpContactsGetter>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
