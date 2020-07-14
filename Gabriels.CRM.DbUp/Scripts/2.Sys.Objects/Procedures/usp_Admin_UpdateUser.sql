@@ -57,19 +57,18 @@ BEGIN
 	BEGIN
 		SET @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
 
-		EXEC [usp_CRM_RemoveInactiveUserData] @IdAppuser = @IdAppUser
-			,@IdAccountGroup = @IdAccountGroup
-			,@IdAccount = @IdAccount
-			,@IdAgent = @IdAgent
-	END
-	ELSE
-	BEGIN
 		UPDATE dbo.AppUser
 		WITH (ROWLOCK)
 		SET Active = 'N'
 			,DeactivatedDate = GETDATE()
 		WHERE IdAppUser = @IdAppUser
+
+		EXEC [usp_CRM_RemoveInactiveUserData] @IdAppuser = @IdAppUser
+			,@IdAccountGroup = @IdAccountGroup
+			,@IdAccount = @IdAccount
+			,@IdAgent = @IdAgent
 	END
+	
 
 	UPDATE dbo.AppUser
 	WITH (ROWLOCK)
