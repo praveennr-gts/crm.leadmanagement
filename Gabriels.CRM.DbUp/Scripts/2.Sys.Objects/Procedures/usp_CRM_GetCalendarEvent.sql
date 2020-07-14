@@ -102,10 +102,12 @@ BEGIN
 			END
 		,DateModified = ISNULL(a.DateModified, '')
 		,IdContact = ISNULL(C.IdContact, 0)
-		,CreatedBy = a.IdAppUser
+		,IdAppUser = a.IdAppUser
+		,CreatedBy = AU.FirstName + ' ' + AU.LastName
 	FROM dbo.CalendarEvent a WITH (NOLOCK)
 	LEFT JOIN dbo.Lead b WITH (NOLOCK) ON a.IdLead = b.IdLead
 	LEFT JOIN dbo.Contact c WITH (NOLOCK) ON b.IdContact = c.IdContact
+	LEFT JOIN dbo.AppUser AU WITH (NOLOCK) ON a.IdAppUser = AU.IdAppUser
 	LEFT JOIN dbo.RecordLookup f WITH (NOLOCK) ON a.IdListing = f.IdRecord
 	LEFT JOIN Calendar_ExternalSync ces WITH (NOLOCK) ON a.IdCalendarEvent = ces.IdCalendar
 		AND ces.SyncProviderType = @SyncProviderType
