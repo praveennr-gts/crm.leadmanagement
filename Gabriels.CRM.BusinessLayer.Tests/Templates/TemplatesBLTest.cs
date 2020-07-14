@@ -495,5 +495,30 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Templates
 			//Assert
 			Assert.IsNotNull(result);
 		}
+
+		[Test]
+		public async Task Test_UpdateEmailTemplateAsync()
+		{
+			//Arrange
+			var templatesDAL = new Mock<ITemplatesDAL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			var timeZoneBL = new Mock<ITimeZoneBL>();
+			var listingsBL = new Mock<IListingsBL>();
+			var configurationBL = new Mock<IConfigurationBL>();
+
+			templatesDAL.Setup(dal => dal.UpdateEmailTemplateAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<IEnumerable<StringValueInfo>>()))
+				.Returns(Task.FromResult(1));
+
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
+
+			var templatesBL = new TemplatesBL(templatesDAL.Object, applicationUserProvider.Object, timeZoneBL.Object, listingsBL.Object, configurationBL.Object);
+
+			//Act
+			var result = await templatesBL.UpdateEmailTemplateAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>());
+
+			//Assert
+			Assert.IsTrue(result);
+		}
+
 	}
 }

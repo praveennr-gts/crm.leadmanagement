@@ -404,7 +404,7 @@ namespace LeadManagement.ajax
 							}
 						}
 
-						status = TemplateController.UpdateTemplate(ActionParameters.GetInt("IdEmailTemplate"),
+						status = await TemplatesBL.UpdateEmailTemplateAsync(ActionParameters.GetInt("IdEmailTemplate"),
 							ActionParameters.Exists("Name")
 								? ActionParameters.GetString("Name")
 								: null,
