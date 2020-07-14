@@ -18,6 +18,6 @@
 
 		public const string EnableListingNotesSharing = "enableListingNotesSharing";
 
-		public const string EnableListingClendarEventsSharing = "enableListingClendarEventsSharing";
+		public const string EnableListingCalendarEventsSharing = "enableListingCalendarEventsSharing";
 	}
 }

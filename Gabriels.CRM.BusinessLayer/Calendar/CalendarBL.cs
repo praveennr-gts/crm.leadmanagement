@@ -47,7 +47,7 @@ namespace Gabriels.CRM.BusinessLayer.Calendar
 			var user = _applicationUserProvider.GetApplicationUser();
 			var idAgents = new List<StringValueInfo>();
 
-			if (_configurationBL.IsConfigurationFeatureEnabled(FeatureFlags.EnableListingClendarEventsSharing))
+			if (_configurationBL.IsConfigurationFeatureEnabled(FeatureFlags.EnableListingCalendarEventsSharing))
 			{
 
 				var idAgentsShared = await _listingsBL.GetListingIdAgentsSharedAsync(idListing);
@@ -68,7 +68,7 @@ namespace Gabriels.CRM.BusinessLayer.Calendar
 			var user = _applicationUserProvider.GetApplicationUser();
 			var idAgents = new List<StringValueInfo>();
 
-			if (_configurationBL.IsConfigurationFeatureEnabled(FeatureFlags.EnableListingClendarEventsSharing))
+			if (_configurationBL.IsConfigurationFeatureEnabled(FeatureFlags.EnableListingCalendarEventsSharing))
 			{
 
 				var idAgentsShared = await _listingsBL.GetListingIdAgentsSharedAsync(idListing);
@@ -83,7 +83,7 @@ namespace Gabriels.CRM.BusinessLayer.Calendar
 			var user = _applicationUserProvider.GetApplicationUser();
 			var idAgents = new List<StringValueInfo>();
 
-			if (_configurationBL.IsConfigurationFeatureEnabled(FeatureFlags.EnableListingClendarEventsSharing))
+			if (_configurationBL.IsConfigurationFeatureEnabled(FeatureFlags.EnableListingCalendarEventsSharing))
 			{
 
 				var idAgentsShared = await _listingsBL.GetListingIdAgentsSharedAsync(idListing);
@@ -99,7 +99,7 @@ namespace Gabriels.CRM.BusinessLayer.Calendar
 			var user = _applicationUserProvider.GetApplicationUser();
 			var idAgents = new List<StringValueInfo>();
 
-			if (_configurationBL.IsConfigurationFeatureEnabled(FeatureFlags.EnableListingClendarEventsSharing))
+			if (_configurationBL.IsConfigurationFeatureEnabled(FeatureFlags.EnableListingCalendarEventsSharing))
 			{
 
 				var idAgentsShared = await _listingsBL.GetListingIdAgentsSharedAsync(idListing);
