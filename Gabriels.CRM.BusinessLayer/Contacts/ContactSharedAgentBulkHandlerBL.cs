@@ -1,9 +1,12 @@
 ﻿using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.Common.Authorization;
+using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
-using Gabriels.CRM.DataAccessLayerContracts.Account;
+using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
+using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -13,16 +16,16 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 	[Authorize(new[] { PermissionKey.AddEditContact })]
 	public class ContactSharedAgentBulkHandlerBL : BaseBL, IContactSharedAgentBulkHandlerBL
 	{
-		private readonly IContactsDAL _contactsDal;
+		private readonly IContactsDAL _contactsDAL;
 		private readonly IApplicationUserProvider _applicationUserProvider;
-		private readonly IAccountDAL _accountDal;
+		private readonly IElasticSearchConfigurationProvider _elasticSearchConfigurationProvider;
 
 		public ContactSharedAgentBulkHandlerBL(IApplicationUserProvider applicationUserProvider,
-			IContactsDAL contactsDal, IAccountDAL accountDal)
+			IContactsDAL contactsDal, IElasticSearchConfigurationProvider elasticSearchConfigurationProvider)
 		{
 			_applicationUserProvider = applicationUserProvider;
-			_contactsDal = contactsDal;
-			_accountDal = accountDal;
+			_contactsDAL = contactsDal;
+			_elasticSearchConfigurationProvider = elasticSearchConfigurationProvider;
 		}
 
 		/// <summary>
@@ -36,19 +39,44 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			if (!idContacts.Any() || !idAgents.Any())
+			var contacts = idContacts?.ToList();
+			if (contacts == null || idAgents == null || !contacts.Any() || !idAgents.Any())
 			{
 				return;
 			}
 
 			var idContactsInfo = Mapper.Map<IEnumerable<IntValueInfo>>(idContacts);
-			var idAgentsInfo = Mapper.Map<IEnumerable<IntValueInfo>>(idAgents);
+			var sharedIdAppUsers = Mapper.Map<IEnumerable<IntValueInfo>>(idAgents);
 
-			await _contactsDal.BulkUpdateContactSharedAgentAsync(user.CurrentContext.IdAppUserContext, idContactsInfo, idAgentsInfo);
+			var sharedIdAppUsersList = sharedIdAppUsers.ToList();
+			await _contactsDAL.BulkUpdateContactSharedAgentAsync(user.CurrentContext.IdAppUserContext, idContactsInfo,
+				sharedIdAppUsersList);
 
-			//await _contactsDAL.BulkUpdateContactESAgentAsync(idContacts.ToList().ConvertAll(p => p.Value),
-			//	appUserAgentInfo.IdAccountGroup, appUserAgentInfo.IdAccount, appUserAgentInfo.AccountHierarchy,
-			//	appUserAgentInfo.IdRecord, agentName.Trim());
+			//update bulk es
+			if (!_elasticSearchConfigurationProvider.Enabled)
+			{
+				return;
+			}
+
+			var sharedIdAppUsersESList = sharedIdAppUsersList.Select(i => i.Value).ToList();
+			try
+			{
+				foreach (var idContact in contacts.Where(idContact => idContact.Value > 0)
+					.Select(idContact => idContact))
+				{
+					var contactESInfo = new ContactESInfo
+					{
+						Id = idContact.Value,
+						SharedIdAppUsers = sharedIdAppUsersESList
+					};
+					await _contactsDAL.UpdatePartialAsync(contactESInfo.Id, contactESInfo);
+				}
+			}
+			catch (Exception ex)
+			{
+				ExceptionLogger.LogException(new CRMException("Bulk update SharedIdAppUsers", ex));
+				throw;
+			}
 		}
 	}
 }

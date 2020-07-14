@@ -120,6 +120,7 @@
     <Compile Include="ComingSoonPropertyWebsite\ComingSoonPropertyWebsiteBLTest.cs" />
     <Compile Include="Contacts\ContactAgentBulkHandlerBLTest.cs" />
     <Compile Include="Contacts\AssignedContactSearcherTest.cs" />
+    <Compile Include="Contacts\ContactSharedAgentBulkHandlerBLTest.cs" />
     <Compile Include="Contacts\ContactSyncBulkHandlerBLTest.cs" />
     <Compile Include="Contacts\FamilyMemberToContactConverterTest.cs" />
     <Compile Include="Contacts\ContactSearcherTest.cs" />

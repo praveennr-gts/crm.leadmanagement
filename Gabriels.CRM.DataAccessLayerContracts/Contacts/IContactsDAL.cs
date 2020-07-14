@@ -195,6 +195,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 		/// <summary>
 		/// Update Contact's Shared Agents
 		/// </summary>
+		/// <param name="idAppUser"></param>
 		/// <param name="idContact"></param>
 		/// <param name="sharedIdAppUsers"></param>
 		/// <returns></returns>
@@ -203,10 +204,17 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 		/// <summary>
 		/// Obsolete?
 		/// </summary>
+		/// <param name="idAppUser"></param>
 		/// <param name="idContact"></param>
 		/// <returns></returns>
 		Task<IEnumerable<AgentInfo>> GetContactSharedAgentsByIdContact(int idAppUser, int idContact);
 
+		/// <summary>
+		/// Get Agents' Details by their SharedIdAppUsers
+		/// </summary>
+		/// <param name="idAppUser"></param>
+		/// <param name="sharedIdAppUsers"></param>
+		/// <returns></returns>
 		Task<IEnumerable<AgentInfo>> GetAgentsDetailsByIdsAsync(int idAppUser, IEnumerable<IntValueInfo> sharedIdAppUsers);
 	}
 }

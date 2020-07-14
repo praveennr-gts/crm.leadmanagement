@@ -1061,6 +1061,12 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			});
 		}
 
+		/// <summary>
+		/// Get Agents' Details by their SharedIdAppUsers
+		/// </summary>
+		/// <param name="idAppUser"></param>
+		/// <param name="sharedIdAppUsers"></param>
+		/// <returns></returns>
 		public async Task<IEnumerable<AgentInfo>> GetAgentsDetailsByIdsAsync(int idAppUser, IEnumerable<IntValueInfo> sharedIdAppUsers)
 		{
 			return await QueryAsync<AgentInfo>("usp_CRM_GetAgentsDetailsBySharedIdAppUsers", new
