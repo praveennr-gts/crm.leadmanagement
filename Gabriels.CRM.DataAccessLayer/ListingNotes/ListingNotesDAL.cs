@@ -40,7 +40,7 @@ namespace Gabriels.CRM.DataAccessLayer.ListingNotes
 			return await ExecuteAsync("usp_CRM_UpdateListingNote", new {
 			IdNote = idNote,
 			Note = note,
-			idAppUser = idAppUser, // use IdAppUser?
+			IdAppUser = idAppUser,
 			IdAgents = (idAgentsShared ?? new List<StringValueInfo>())
 					.AsTableValuedParameter(TVPType.String, TVPColumnDefinition.StringType)
 			});
