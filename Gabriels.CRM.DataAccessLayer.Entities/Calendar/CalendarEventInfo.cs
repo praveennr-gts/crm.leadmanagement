@@ -10,7 +10,9 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Calendar
     {
         public int IdCalendarEvent { get; set; }
         public int IdLead { get; set; }
-        public string LeadName { get; set; }
+		public int IdAppUser { get; set; }
+		public string CreatedBy { get; set; }
+		public string LeadName { get; set; }
         public int IdContact { get; set; }
         public int IdEventType { get; set; }
         public string Title { get; set; }
@@ -27,6 +29,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Calendar
         public int IdRecurringEvent { get; set; }        
         public string ListingTitle { get; set; }
         public string IdListing { get; set; }
+		
     }
 }
 

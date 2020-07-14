@@ -10,6 +10,8 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Calendar
     {
         public int IdCalendarEvent { get; set; }
         public int IdLead { get; set; }
+		public int IdAppUser { get; set; }
+		public string CreatedBy { get; set; }
         public string LeadName { get; set; }
         public int IdContact { get; set; }
         public int IdEventType { get; set; }
