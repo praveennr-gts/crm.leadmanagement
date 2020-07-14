@@ -12,7 +12,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.ListingNotes
 	{
 		Task<int> AddListingNoteAsync(string idListing, string note, string idAgent);
 		Task<int> DeleteListingNoteAsync(int idNote, string token, IEnumerable<StringValueInfo> idAgentsShared);
-		Task<int> UpdateListingNoteAsync(int idNote, string note, string idAgent, IEnumerable<StringValueInfo> idAgentsShared);
+		Task<int> UpdateListingNoteAsync(int idNote, string note, int idAppUser, IEnumerable<StringValueInfo> idAgentsShared);
 		Task<IEnumerable<ListingNoteInfo>> GetListingNotesAsync(string idListing);
 	}
 }
