@@ -93,7 +93,7 @@ BEGIN
 				AND IdAppUser = @IdAppUser
 				OR (
 					@ListingCalendarEventsSharing = 1
-					AND IdAppUser IN (
+					AND @IdAppUser IN (
 						SELECT IdAppUser
 						FROM @IdAppUserTable
 						)

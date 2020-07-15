@@ -52,7 +52,7 @@ BEGIN
 			OR @RecordType > 2
 			OR (
 				@ListingNotesSharing = 1
-				AND IdAgent IN (
+				AND @IdAgent IN (
 					SELECT ISNULL(CASE 
 								WHEN (VALUE LIKE '%-a-%')
 									THEN LTRIM(RTRIM(REPLACE(SUBSTRING(VALUE, CHARINDEX('-a-', VALUE), LEN(VALUE)), '-a-', '')))
