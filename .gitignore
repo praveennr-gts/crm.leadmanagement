@@ -22,6 +22,7 @@ Gabriels.CRM.Listings.DbUp/Gabriels.CRM.Listings.DbUp.exe
 *.user
 *.userosscache
 *.sln.docstates
+*.csproj.user
 
 # User-specific files (MonoDevelop/Xamarin Studio)
 *.userprefs
