@@ -15,12 +15,13 @@ CREATE PROCEDURE [dbo].[usp_CRM_UpdateCampaign_ListingSearch] @IdContact IntTVP 
 	,@Name VARCHAR(500) = NULL
 	,@Frequency INT = NULL
 	,@IdCampaign INT
+	,@ScheduleType TINYINT = NULL
 AS
 BEGIN
 	DECLARE @RecordType INT
 
 	SELECT @RecordType = RecordType
-	FROM [172.20.21.21].CRM.dbo.AppUser
+	FROM [ext].[vw_AppUser]
 	WHERE IdAppUser = @IdAppUser
 
 	DELETE
@@ -28,7 +29,7 @@ BEGIN
 	WHERE IdCampaign = @IdCampaign
 		AND IdLead NOT IN (
 			SELECT a.IdLead
-			FROM [172.20.21.21].[CRM].dbo.Lead a
+			FROM [ext].[vw_Lead] a
 			INNER JOIN @IdContact b ON a.IdContact = b.Value
 			)
 
@@ -38,7 +39,7 @@ BEGIN
 		)
 	SELECT @IdCampaign
 		,a.IdLead
-	FROM [172.20.21.21].[CRM].dbo.Lead a
+	FROM [ext].[vw_Lead] a
 	INNER JOIN @IdContact b ON a.IdContact = b.Value
 	LEFT JOIN Campaign_Leads c ON c.IdCampaign = @IdCampaign
 		AND a.IdLead = c.IdLead
@@ -47,6 +48,7 @@ BEGIN
 	UPDATE dbo.ListingAlerts
 	SET Frequency = ISNULL(@Frequency, Frequency)
 		,Name = ISNULL(@Name, Name)
+		,ScheduleType = ISNULL(@ScheduleType, ScheduleType)
 	WHERE IdCampaign = @IdCampaign
 		AND (
 			IdAppUser = @IdAppUser
@@ -55,7 +57,6 @@ BEGIN
 			)
 		AND IdAccountGroup = @IdAccountGroup
 END
-
 GO
 
 GRANT EXEC

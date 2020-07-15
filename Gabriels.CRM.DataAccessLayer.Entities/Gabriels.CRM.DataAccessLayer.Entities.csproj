@@ -83,6 +83,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Account\AdminToolTokenInfo.cs" />
+    <Compile Include="Account\AppUserInfo.cs" />
     <Compile Include="Account\UserInfo.cs" />
     <Compile Include="Account\OfficeInfo.cs" />
     <Compile Include="Account\RegionInfo.cs" />

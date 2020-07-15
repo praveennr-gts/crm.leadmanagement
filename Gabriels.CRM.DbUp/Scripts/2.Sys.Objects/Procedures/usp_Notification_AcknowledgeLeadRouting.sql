@@ -391,6 +391,15 @@ BEGIN
 			SET IsAssignedThroughRouting = 1
 			WHERE IdContact = @IdContact
 
+			IF ISNULL(@IdAppUser, '') = ''
+			BEGIN
+				SELECT @IdAppUser = IdAppUser
+				FROM dbo.AppUser
+				WHERE IdAccountGroup = @IdAccountGroup
+					AND IdAccount = @IdAccount
+					AND IdRecord = @IdAgent
+			END
+
 			----------------------------------------
 			-- Update Activity
 			----------------------------------------

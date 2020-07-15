@@ -10,7 +10,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 		protected readonly ISqlConfigurationProvider SqlConfigurationProvider;
 
 		protected IElasticSearchClientProvider ElasticSearchClientProvider;
-		
+
 		protected readonly IElasticSearchConfigurationProvider ElasticSearchConfigurationProvider;
 
 		protected readonly IQueryStatsMessageProvider QueryStatsMessageProvider;
