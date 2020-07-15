@@ -29,18 +29,18 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		}
 
 		public async Task BulkUpdateContactSharedAgentAsync(IEnumerable<IntValue> idContacts,
-			IEnumerable<IntValue> idAgents)
+			IEnumerable<IntValue> idAppUsers)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
 			var contacts = idContacts?.ToList();
-			if (contacts == null || idAgents == null || !contacts.Any() || !idAgents.Any())
+			if (contacts == null || idAppUsers == null || !contacts.Any() || !idAppUsers.Any())
 			{
 				return;
 			}
 
 			var idContactsInfo = Mapper.Map<IEnumerable<IntValueInfo>>(idContacts);
-			var sharedIdAppUsers = Mapper.Map<IEnumerable<IntValueInfo>>(idAgents);
+			var sharedIdAppUsers = Mapper.Map<IEnumerable<IntValueInfo>>(idAppUsers);
 
 			var sharedIdAppUsersList = sharedIdAppUsers.ToList();
 			await _contactsDAL.BulkUpdateContactSharedAgentAsync(user.CurrentContext.IdAppUserContext, idContactsInfo,

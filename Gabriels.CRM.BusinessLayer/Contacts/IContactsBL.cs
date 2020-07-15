@@ -119,11 +119,11 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 		Task<IEnumerable<ActivityType>> GetActivityTypesAsync(bool isCustomer, bool isCompanyLead, string idTeam = null);
 
-		Task UpdateContactSharedAgentAsync(int idContact, IEnumerable<IntValue> idAgents);
+		Task UpdateContactSharedAgentAsync(int idContact, IEnumerable<IntValue> idAppUsers);
 
 		Task<IEnumerable<Agent>> GetContactSharedAgentsByIdContact(int idContact);
 
-		Task<IEnumerable<Agent>> GetAgentsDetailsByIdsAsync(IEnumerable<IntValue> idAgents);
+		Task<IEnumerable<Agent>> GetAgentsDetailsByIdsAsync(IEnumerable<IntValue> idAppUsers);
 
 	}
 }

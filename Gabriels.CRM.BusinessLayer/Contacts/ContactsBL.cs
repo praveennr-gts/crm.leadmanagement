@@ -1450,15 +1450,15 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			return Mapper.Map<IEnumerable<ActivityType>>(result);
 		}
 
-		public async Task UpdateContactSharedAgentAsync(int idContact, IEnumerable<IntValue> idAgents)
+		public async Task UpdateContactSharedAgentAsync(int idContact, IEnumerable<IntValue> idAppUsers)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			if (!idAgents.Any())
+			if (!idAppUsers.Any())
 			{
 				return;
 			}
 
-			var sharedIdAppUsers = Mapper.Map<IEnumerable<IntValueInfo>>(idAgents);
+			var sharedIdAppUsers = Mapper.Map<IEnumerable<IntValueInfo>>(idAppUsers);
 			var sharedIdAppUsersList = sharedIdAppUsers.ToList();
 			await _contactsDAL.UpdateContactSharedAgentAsync(user.IdAppUser, idContact, sharedIdAppUsersList);
 
@@ -1494,10 +1494,10 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			return Mapper.Map<IEnumerable<Agent>>(result);
 		}
 
-		public async Task<IEnumerable<Agent>> GetAgentsDetailsByIdsAsync(IEnumerable<IntValue> idAgents)
+		public async Task<IEnumerable<Agent>> GetAgentsDetailsByIdsAsync(IEnumerable<IntValue> idAppUsers)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			var sharedIdAppUsers = Mapper.Map<IEnumerable<IntValueInfo>>(idAgents);
+			var sharedIdAppUsers = Mapper.Map<IEnumerable<IntValueInfo>>(idAppUsers);
 			var result = await _contactsDAL.GetAgentsDetailsByIdsAsync(user.IdAppUser, sharedIdAppUsers);
 			return Mapper.Map<IEnumerable<Agent>>(result);
 		}

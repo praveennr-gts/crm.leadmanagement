@@ -70,8 +70,9 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 
 				var sharedIdAppUserContactFilter = _contactSearchFilterProvider.GetSharedIdAppUserContactFilter(idAppUser);
 
-				var queryContainer = syncWithResourceFilter && managerFilter && miscFilter && agentFilter &&
-				                     sharedIdAppUserContactFilter && (accountFilter || secondaryOwnerFilter);
+				var queryContainer = syncWithResourceFilter && managerFilter && miscFilter &&
+				                     (agentFilter || sharedIdAppUserContactFilter) &&
+				                     (accountFilter || secondaryOwnerFilter);
 
 				var sortDescriptor = _contactSortDescriptorProvider.GetSortDescriptor(orderBy, orderAscending);
 
