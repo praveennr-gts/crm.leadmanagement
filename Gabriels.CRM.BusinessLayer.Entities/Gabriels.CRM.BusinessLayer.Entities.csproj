@@ -150,6 +150,7 @@
     <Compile Include="Enums\SyncProviderType.cs" />
     <Compile Include="Files\UploadedFile.cs" />
     <Compile Include="ListinDocuments\ListingDocument.cs" />
+    <Compile Include="ListingNotes\ListingNote.cs" />
     <Compile Include="ListingSearch\ListingSearchTemplate.cs" />
     <Compile Include="Listings\CrossMarketingListing.cs" />
     <Compile Include="Listings\CrossMarketingListingShareOption.cs" />

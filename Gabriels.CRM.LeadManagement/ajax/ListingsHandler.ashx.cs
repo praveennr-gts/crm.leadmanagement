@@ -25,6 +25,8 @@ using System.Web.SessionState;
 using Gabriels.CRM.BusinessLayer.Configuration;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 using ContactType = Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType;
+using Gabriels.CRM.BusinessLayer.ListingNotes;
+using Gabriels.CRM.BusinessLayer.Calendar;
 
 namespace LeadManagement.ajax
 {
@@ -97,6 +99,8 @@ namespace LeadManagement.ajax
 		public IPropertyWebsiteBL PropertyWebsiteBL { get; set; }
 		public IComingSoonPropertyWebsiteBL ComingSoonPropertyWebsiteBL { get; set; }
 		public IAccountBL AccountBL { get; set; }
+		public IListingNotesBL ListingNotesBL { get; set; }
+		public ICalendarBL CalendarBL { get; set; }
 
 		public override async Task<ProcessActionResult> GetActionResult(string action)
 		{
@@ -960,8 +964,9 @@ namespace LeadManagement.ajax
 				{
 					if (ActionParameters.GetInt("IdNote") != 0)
 					{
-						status = ListingController.UpdateListingNote(ActionParameters.GetInt("IdNote"),
-							ActionParameters.GetString("Note"), currentUser.IdUser);
+						
+						status = await ListingNotesBL.UpdateListingNoteAsync(ActionParameters.GetInt("IdNote"),
+							ActionParameters.GetString("Note"), ActionParameters.GetString("idlisting"));
 						return new ProcessActionResult
 						{
 							Status = status,
@@ -976,7 +981,7 @@ namespace LeadManagement.ajax
 				{
 					if (ActionParameters.GetInt("IdNote") != 0)
 					{
-						status = ListingController.DeleteListingNote(ActionParameters.GetInt("IdNote"));
+						status = await ListingNotesBL.DeleteListingNoteAsync(ActionParameters.GetInt("IdNote"), ActionParameters.GetString("idlisting"));
 						return new ProcessActionResult
 						{
 							Status = status,
@@ -991,8 +996,8 @@ namespace LeadManagement.ajax
 				{
 					if (!string.IsNullOrEmpty(ActionParameters.GetString("idlisting")))
 					{
-						var notes = ListingController.GetListingNotes(ActionParameters.GetString("idlisting"));
-						//for each note lookup agent name
+						var notes = await ListingNotesBL.GetListingNotesAsync(ActionParameters.GetString("idlisting"));
+						
 						return new ProcessActionResult
 						{
 							Status = notes != null,
@@ -1005,10 +1010,10 @@ namespace LeadManagement.ajax
 
 				case AddListingNote:
 				{
-					var noteCreated = ListingController.AddListingNote(
-						ActionParameters.GetString("idlisting"),
-						ActionParameters.GetString("Note"),
-						currentUser.IdUser);
+					var noteCreated = await ListingNotesBL.AddListingNoteAsync(
+					ActionParameters.GetString("Note"),
+						ActionParameters.GetString("idlisting")
+						);
 					return new ProcessActionResult
 					{
 						Status = noteCreated
@@ -1070,9 +1075,13 @@ namespace LeadManagement.ajax
 
 				case GetListingCalendarEvents:
 				{
+					if (!AuthorizationManager.UserHasPermissions(new[] { PermissionKey.ViewCalendar }))
+					{
+						throw new AuthorizationException();
+					}
 					if (!string.IsNullOrEmpty(ActionParameters.GetString("idlisting")))
 					{
-						var dripCalendarEvents = CalendarController.GetCalendarEvents(
+						var dripCalendarEvents = await CalendarBL.GetCalendarEventsAsync(
 							ActionParameters.GetString("idlisting"));
 						return new ProcessActionResult
 						{
