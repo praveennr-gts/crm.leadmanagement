@@ -182,39 +182,13 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 
 		Task<IEnumerable<ContactPhoneInfo>> GetContactPhonesByIdContactAsync(int idContact);
 
-		/// <summary>
-		/// Bulk update Contacts' Shared Agents
-		/// </summary>
-		/// <param name="idAppUserContext"></param>
-		/// <param name="idContacts"></param>
-		/// <param name="sharedIdAppUsers"></param>
-		/// <returns></returns>
 		Task BulkUpdateContactSharedAgentAsync(int idAppUserContext, IEnumerable<IntValueInfo> idContacts,
 			IEnumerable<IntValueInfo> sharedIdAppUsers);
 
-		/// <summary>
-		/// Update Contact's Shared Agents
-		/// </summary>
-		/// <param name="idAppUser"></param>
-		/// <param name="idContact"></param>
-		/// <param name="sharedIdAppUsers"></param>
-		/// <returns></returns>
 		Task UpdateContactSharedAgentAsync(int idAppUser, int idContact, IEnumerable<IntValueInfo> sharedIdAppUsers);
 
-		/// <summary>
-		/// Obsolete?
-		/// </summary>
-		/// <param name="idAppUser"></param>
-		/// <param name="idContact"></param>
-		/// <returns></returns>
 		Task<IEnumerable<AgentInfo>> GetContactSharedAgentsByIdContact(int idAppUser, int idContact);
 
-		/// <summary>
-		/// Get Agents' Details by their SharedIdAppUsers
-		/// </summary>
-		/// <param name="idAppUser"></param>
-		/// <param name="sharedIdAppUsers"></param>
-		/// <returns></returns>
 		Task<IEnumerable<AgentInfo>> GetAgentsDetailsByIdsAsync(int idAppUser, IEnumerable<IntValueInfo> sharedIdAppUsers);
 	}
 }

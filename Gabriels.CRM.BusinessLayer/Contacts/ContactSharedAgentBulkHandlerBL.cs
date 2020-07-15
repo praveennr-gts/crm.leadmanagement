@@ -28,12 +28,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			_elasticSearchConfigurationProvider = elasticSearchConfigurationProvider;
 		}
 
-		/// <summary>
-		/// Bulk update Contacts' Shared Agents
-		/// </summary>
-		/// <param name="idContacts"></param>
-		/// <param name="idAgents"></param>
-		/// <returns></returns>
 		public async Task BulkUpdateContactSharedAgentAsync(IEnumerable<IntValue> idContacts,
 			IEnumerable<IntValue> idAgents)
 		{
@@ -52,7 +46,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			await _contactsDAL.BulkUpdateContactSharedAgentAsync(user.CurrentContext.IdAppUserContext, idContactsInfo,
 				sharedIdAppUsersList);
 
-			//update bulk es
+			// update bulk es
 			if (!_elasticSearchConfigurationProvider.Enabled)
 			{
 				return;

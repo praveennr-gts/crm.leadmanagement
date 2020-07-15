@@ -119,19 +119,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 		Task<IEnumerable<ActivityType>> GetActivityTypesAsync(bool isCustomer, bool isCompanyLead, string idTeam = null);
 
-		/// <summary>
-		/// Update Contact's Shared Agents
-		/// </summary>
-		/// <param name="idContact"></param>
-		/// <param name="idAgents"></param>
-		/// <returns></returns>
 		Task UpdateContactSharedAgentAsync(int idContact, IEnumerable<IntValue> idAgents);
 
-		/// <summary>
-		/// Obsolete?
-		/// </summary>
-		/// <param name="idContact"></param>
-		/// <returns></returns>
 		Task<IEnumerable<Agent>> GetContactSharedAgentsByIdContact(int idContact);
 
 		Task<IEnumerable<Agent>> GetAgentsDetailsByIdsAsync(IEnumerable<IntValue> idAgents);
