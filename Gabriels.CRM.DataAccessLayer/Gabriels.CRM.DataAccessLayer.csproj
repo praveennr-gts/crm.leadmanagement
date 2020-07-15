@@ -179,6 +179,7 @@
     <Compile Include="Base\Configuration\Sql\CRMListingAlertSqlConfigurationProvider.cs" />
     <Compile Include="Base\Configuration\Sql\CRMListingsSqlConfigurationProvider.cs" />
     <Compile Include="Base\Contracts\IElasticSearchDataAccessLayer.cs" />
+    <Compile Include="Calendar\CalendarDAL.cs" />
     <Compile Include="Campaign\CampaignDAL.cs" />
     <Compile Include="Authorization\AuthorizationDAL.cs" />
     <Compile Include="Base\BaseSqlDataAccessLayer.cs" />
@@ -223,6 +224,7 @@
     <Compile Include="Files\FilesDAL.cs" />
     <Compile Include="Help\ConfluenceHelpDAL.cs" />
     <Compile Include="ListingDocuments\ListingDocumentsDAL.cs" />
+    <Compile Include="ListingNotes\ListingNotesDAL.cs" />
     <Compile Include="ListingSearch\ListingSearchDAL.cs" />
     <Compile Include="ListingSearch\ListingSearchFiltersDAL.cs" />
     <Compile Include="ListingSearch\ListingSearchTemplatesDAL.cs" />

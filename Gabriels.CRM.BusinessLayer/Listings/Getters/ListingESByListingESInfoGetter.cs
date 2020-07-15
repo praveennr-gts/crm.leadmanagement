@@ -42,9 +42,9 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Getters
 					? _timeZoneBL.ConvertDateTimeToString(_timeZoneBL.ConvertToLocalDateTime(listingESInfo.Meta.Date.SoldOrRented, user.UTCOffsetMinutes), DateFormat)
 					: string.Empty;
 
-				if (string.IsNullOrEmpty(listingES.SeoURL) && !string.IsNullOrEmpty(listingESInfo.Meta.Website))
+				if (string.IsNullOrEmpty(listingES.SeoURL))
 				{
-					listingES.SeoURL = string.Format("http://{0}/id/{1}", listingESInfo.Meta.Website, listingES.IdListing);
+					listingES.SeoURL = string.Format("http://{0}/id/{1}", user.Website.WebsiteUrl, listingES.IdListing);
 				}
 
 

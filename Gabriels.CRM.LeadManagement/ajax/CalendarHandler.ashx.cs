@@ -1,4 +1,5 @@
-﻿using Gabriels.CRM.Common.Authorization;
+﻿using Gabriels.CRM.BusinessLayer.Calendar;
+using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.LeadManagement;
 using LeadManagement.Utilities;
 using System;
@@ -38,6 +39,7 @@ namespace LeadManagement.ajax
         private const string GetRecurringEventById = "GetRecurringEventById";
 
         public IApplicationUserProvider ApplicationUserProvider { get; set; }
+		public ICalendarBL CalendarBL { get; set; }
 
         public override async Task<ProcessActionResult> GetActionResult(string action)
         {
@@ -134,7 +136,7 @@ namespace LeadManagement.ajax
 
                 case AddEvent:
                 {
-                    var idCalendarEvent = CalendarController.AddEvent(
+                    var idCalendarEvent = await CalendarBL.AddCalendarEventAsync(
                         ActionParameters.GetString("eventtitle"),
                         ActionParameters.GetString("description"),
                         ActionParameters.Exists("isprivate")
@@ -206,8 +208,7 @@ namespace LeadManagement.ajax
 
                 case DeleteEvent:
                 {
-                    status = CalendarController.UpdateEventStatus(ActionParameters.GetInt("idevent"),
-                        EventStatus.Deleted);
+                    status = await CalendarBL.DeleteEventAsync(ActionParameters.GetInt("idevent"), ActionParameters.GetString("idListing"));
                     return new ProcessActionResult
                     {
                         Status = status,
@@ -235,8 +236,8 @@ namespace LeadManagement.ajax
 
                 case MarkAsCompleted:
                 {
-                    status = CalendarController.UpdateEventStatus(ActionParameters.GetInt("idevent"),
-                        EventStatus.Completed);
+                    status = await CalendarBL.MarkAsCompletedAsync(ActionParameters.GetInt("idevent"),
+                       ActionParameters.GetString("idListing"));
                     return new ProcessActionResult
                     {
                         Status = status,
@@ -248,7 +249,7 @@ namespace LeadManagement.ajax
 
                 case UpdateEvent:
                 {
-                    var updateEventResult = CalendarController.UpdateEvent(
+						var updateEventResult = await CalendarBL.UpdateCalendarEventAsync(
                         ActionParameters.GetInt("idevent"),
                         ActionParameters.GetString("title"),
                         ActionParameters.GetString("description"),
@@ -260,8 +261,13 @@ namespace LeadManagement.ajax
                         ActionParameters.Exists("isallday")
                             ? (ActionParameters.GetString("isallday") == "Y" ? "Y" : "N")
                             : null,
-                        ActionParameters.GetString("ideventtype"),
-                        ActionParameters.GetString("idlead"));
+						ActionParameters.Exists("ideventtype")
+							? ActionParameters.GetIntOrNull("ideventtype")
+							: null,
+						ActionParameters.Exists("idlead")
+						? ActionParameters.GetIntOrNull("idlead")
+						: null,
+						ActionParameters.GetString("idListing"));
 
                     return new ProcessActionResult
                     {
@@ -329,7 +335,7 @@ namespace LeadManagement.ajax
                 case ViewAllEvents:
                     var myAODAvailEvents = new List<AODAssistantAvailability>();
                 {
-                    var myEvents = CalendarController.GetCalendarEvents();
+                    var myEvents = await CalendarBL.GetCalendarEventsAsync(); 
                     var listingShowings = new List<Showing>();
 
                     if (ActionParameters.GetBool("IncludeListingShowing"))
@@ -357,10 +363,10 @@ namespace LeadManagement.ajax
 
                 case ViewAll:
                 {
-                    var myEvents = CalendarController.GetCalendarEvents();
-                    //TODO: check if this is possible
+                    var myEvents = await CalendarBL.GetCalendarEventsAsync();
+						//TODO: check if this is possible
 
-                    if (action == ViewScheduled)
+						if (action == ViewScheduled)
                     {
                         myEvents = myEvents.Where(e => e.IdEventStatus == (int) EventStatus.Scheduled).ToList();
                     }

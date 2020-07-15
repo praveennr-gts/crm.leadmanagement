@@ -239,34 +239,6 @@ namespace Gabriels.CRM.LeadManagement
 			}
 			return false;
 		}
-		public static bool DeleteListingNote(int IdNote)
-		{
-			try
-			{
-				var currentUser = AuthenticationManager.CurrentUser;
-				string AuthenticationToken = currentUser.Token;
-
-				SqlParameter[] parameters = new SqlParameter[]
-												{
-													new SqlParameter("@IdNote", IdNote),
-													new SqlParameter("@AuthenticationToken", AuthenticationToken)
-												};
-
-				string parametersValues = String.Join(",", parameters.Select(P => String.Format("{0}='{1}'", P.ParameterName, (P.Value != null) ? P.Value.ToString() : null)).ToArray());
-
-				int RowsAffected = 0;
-				DbHelperSQL.RunProcedure("usp_CRM_DeleteListingNote", parameters, out RowsAffected);
-				return (RowsAffected > 0);
-
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(
-					new CRMException(String.Format("ListingController Delete Listing Note {0}", IdNote), ex));
-			}
-			return false;
-		}
-
 		#endregion
 
 
@@ -661,85 +633,9 @@ namespace Gabriels.CRM.LeadManagement
 		}
 
 		
-			   
-		public static bool UpdateListingNote(int IdNote, string Note, string IdAgent)
-		{
-			try
-			{
-				SqlParameter[] parameters = new SqlParameter[]
-												{
-													new SqlParameter("@IdNote", IdNote),
-													new SqlParameter("@Note", Note),
-													new SqlParameter("@IdAgent", IdAgent)
-												};
-
-				string parametersValues = String.Join(",", parameters.Select(P => String.Format("{0}='{1}'", P.ParameterName, (P.Value != null) ? P.Value.ToString() : null)).ToArray());
-
-				int RowsAffected = 0;
-				DbHelperSQL.RunProcedure("usp_CRM_UpdateListingNote", parameters, out RowsAffected);
-				return (RowsAffected > 0);
-
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(
-					new CRMException(String.Format("ListingController Update Listing Note {0}", IdNote), ex));
-			}
-			return false;
-		}
-
-		public static List<ListingNote> GetListingNotes(string IdListing)
-		{
-			List<ListingNote> result = new List<ListingNote>();
-			try
-			{
-				SqlParameter[] parameters = new SqlParameter[]
-											{
-												new SqlParameter("@IdListing", IdListing )
-											};
-
-				DataSet listingnotes = DbHelperSQL.RunProcedure("usp_CRM_GetListingNoteById", parameters, "listingnotes");
-
-				if (listingnotes != null && listingnotes.Tables.Count > 0)
-				{
-					result.AddRange(from DataRow record in listingnotes.Tables[0].Rows select new ListingNote(record));
-				}
-
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(
-					new CRMException(String.Format("ListingController GetListingNotes {0}", IdListing), ex));
-				return null;
-			}
-			return result;
-		}
-		public static bool AddListingNote(string IdListing, string Note, string IdAgent)
-		{
-			try
-			{
-				SqlParameter[] parameters = new SqlParameter[]
-											{
-												new SqlParameter("@IdListing", IdListing ),
-												new SqlParameter("@Note", Note ),
-												new SqlParameter("@IdAgent", IdAgent)
-											};
-				int RowsAffected = 0;
-				DbHelperSQL.RunProcedure("usp_CRM_CreateListingNote", parameters, out RowsAffected);
-				return (RowsAffected > 0);
-
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(
-					new CRMException(String.Format("ListingController AddListingNote {0}", IdListing), ex));
-			}
-			return false;
-		}
-
+			
 		public static MarketingRequest GetListingMarketingRequest(string IdListing)
 		{
-			List<ListingNote> result = new List<ListingNote>();
 			try
 			{
 				SqlParameter[] parameters = new SqlParameter[]

@@ -134,6 +134,7 @@
     <Compile Include="ContextDataProvider\StaticContext\StaticContextRemover.cs" />
     <Compile Include="ContextDataProvider\StaticContext\StaticContextSetter.cs" />
     <Compile Include="Enums\ElasticSearchType.cs" />
+    <Compile Include="Enums\EventStatus.cs" />
     <Compile Include="Enums\MessageType.cs" />
     <Compile Include="Interceptors\IAsyncTracingInterceptor.cs" />
     <Compile Include="Interceptors\IAsyncSecurityInterceptor.cs" />
