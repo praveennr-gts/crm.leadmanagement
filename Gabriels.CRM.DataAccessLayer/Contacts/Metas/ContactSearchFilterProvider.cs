@@ -738,5 +738,13 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 										.Value(string.Empty))))))
 				}));
 		}
+
+		public QueryContainer GetSharedIdAppUserContactFilter(int idAppUser)
+		{
+			return idAppUser > 0
+				? new QueryContainerDescriptor<ContactESInfo>().Terms(term =>
+					term.Field(field => field.SharedIdAppUsers).Terms(idAppUser))
+				: null;
+		}
 	}
 }
