@@ -48,16 +48,7 @@ BEGIN
 	BEGIN
 		IF (@IdNotificationType = 1)
 		BEGIN
-			SELECT @IdAccountGroup = IdAccountGroup
-				,@IdAccount = IdAccount
-			FROM AppUser
-			WHERE IdAppUser = @IdAppUser
-
-			SELECT @IdWebsite = IdWebsite
-			FROM Cache_ParentAccounts
-			WHERE IdAccountGroup = @IdAccountGroup
-				AND IdAccount = @IdAccount
-
+		
 			SELECT @UserSignupNotification = UserSignupNotification
 			FROM Configuration_Website_Settings
 			WHERE IdWebsite = @IdWebsite
