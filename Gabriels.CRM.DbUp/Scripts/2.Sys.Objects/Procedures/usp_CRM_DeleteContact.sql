@@ -9,62 +9,92 @@ IF OBJECT_ID('usp_CRM_DeleteContact') IS NOT NULL
 GO
 
 CREATE PROCEDURE [dbo].[usp_CRM_DeleteContact] @IdContact INT
+	,@IdAppUser INT
 AS
 BEGIN
-	--------------------------------------
-	-- Deactivate Contact & Lead
-	--------------------------------------
-	DECLARE @IdLead INT
+	DECLARE @IdAgent VARCHAR(50)
 
-	SELECT @IdLead = IdLead
-	FROM dbo.Lead
-	WHERE IdContact = @IdContact	
-
-	UPDATE dbo.Contact
-	SET Active = 0
-		,IdContactStatus = -10
-		,DateModified = GETDATE()
-	WHERE IdContact = @IdContact
-
-	UPDATE CalendarEvent
-	SET IdEventStatus = - 10
-	WHERE IdLead = @IdLead
-
-	DELETE
-	FROM LeadRecordAssociation
-	WHERE IdLead = @IdLead
-
-	DELETE
-	FROM ContactPhones
-	WHERE IdContact = @IdContact
-
-	DELETE
-	FROM ContactEmails
-	WHERE IdContact = @IdContact
-
-	DELETE
-	FROM ContactAddresses
-	WHERE IdContact = @IdContact
-
-	DELETE
-	FROM ContactFamilyMembers
-	WHERE IdContact = @IdContact
+	SELECT @IdAgent = IdRecord
+	FROM AppUser
+	WHERE IdAppUser = @IdAppUser
 
 	IF EXISTS (
 			SELECT 1
-			FROM ContactFamilyMembers
-			WHERE IdContactConverted = @IdContact
+			FROM Contact_Users
+			WHERE IdContact = @IdContact
+				AND SharedIdAppUser = @IdAppUser
 			)
-		UPDATE ContactFamilyMembers
-		SET IdContactConverted = NULL
-		WHERE IdContactConverted = @IdContact
+		AND NOT EXISTS (
+			SELECT 1
+			FROM Contact
+			WHERE IdContact = @IdContact
+				AND IdAgent = @IdAgent
+			)
+	BEGIN
+		DELETE
+		FROM Contact_Users
+		WHERE IdContact = @IdContact
+			AND SharedIdAppUser = @IdAppUser
+	END
+	ELSE
+	BEGIN
+		--------------------------------------
+		-- Deactivate Contact & Lead
+		--------------------------------------
+		DECLARE @IdLead INT
 
-	DELETE
-	FROM dbo.ContactSecondaryOwners
-	WHERE IdContact = @IdContact
+		SELECT @IdLead = IdLead
+		FROM dbo.Lead
+		WHERE IdContact = @IdContact
 
+		UPDATE dbo.Contact
+		SET Active = 0
+			,IdContactStatus = - 10
+			,DateModified = GETDATE()
+		WHERE IdContact = @IdContact
+
+		UPDATE CalendarEvent
+		SET IdEventStatus = - 10
+		WHERE IdLead = @IdLead
+
+		DELETE
+		FROM LeadRecordAssociation
+		WHERE IdLead = @IdLead
+
+		DELETE
+		FROM ContactPhones
+		WHERE IdContact = @IdContact
+
+		DELETE
+		FROM ContactEmails
+		WHERE IdContact = @IdContact
+
+		DELETE
+		FROM ContactAddresses
+		WHERE IdContact = @IdContact
+
+		DELETE
+		FROM ContactFamilyMembers
+		WHERE IdContact = @IdContact
+
+		IF EXISTS (
+				SELECT 1
+				FROM ContactFamilyMembers
+				WHERE IdContactConverted = @IdContact
+				)
+			UPDATE ContactFamilyMembers
+			SET IdContactConverted = NULL
+			WHERE IdContactConverted = @IdContact
+
+		DELETE
+		FROM dbo.ContactSecondaryOwners
+		WHERE IdContact = @IdContact
+
+		DELETE
+		FROM dbo.Contact_Users
+		WHERE IdContact = @IdContact
+	END
 END
-
 GO
 
 GRANT EXEC
