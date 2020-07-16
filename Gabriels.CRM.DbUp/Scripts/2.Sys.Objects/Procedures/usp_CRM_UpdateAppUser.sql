@@ -66,6 +66,7 @@ CREATE  PROCEDURE [dbo].[usp_CRM_UpdateAppUser] @Email VARCHAR(500) = NULL
 	,@GoogleSyncContactsLastModifiedToken VARCHAR(MAX) = NULL
 	,@GoogleSyncContactsLastSyncTimeStamp DATETIME = NULL
 	,@GoogleSyncIdContactFolder VARCHAR(500) = NULL
+	,@AuthorizeLoginAs BIT = NULL
 	,@SyncEnabledStartDate DATETIME  = NULL
 	,@GmailLastModifiedToken VARCHAR(500) = NULL
 	,@GmailLastSyncTimeStamp DATETIME = NULL
@@ -102,6 +103,7 @@ BEGIN
 		,FollowUpCalendar = ISNULL(@FollowUpCalendar, FollowUpCalendar)
 		,ConfluenceHelpEnabled = ISNULL(@ConfluenceHelpEnabled, ConfluenceHelpEnabled)
 		,IncludeMyListingInDailyQuickLook = ISNULL(@IncludeMyListingInDailyQuickLook, IncludeMyListingInDailyQuickLook)
+		,AuthorizeLoginAs = ISNULL(@AuthorizeLoginAs, AuthorizeLoginAs)
 	WHERE AuthenticationToken = @AuthenticationToken
 
 	IF ISNULL(@ProfileImageUrl, '') <> ''
@@ -143,8 +145,8 @@ BEGIN
 			,GoogleSyncContactsLastSyncTimeStamp = CASE WHEN @GoogleSyncEnabled = 0 THEN NULL ELSE ISNULL(@GoogleSyncContactsLastSyncTimeStamp, GoogleSyncContactsLastSyncTimeStamp) END
 			,GoogleSyncIdContactFolder = CASE WHEN @GoogleSyncEnabled = 0 THEN NULL ELSE ISNULL(@GoogleSyncIdContactFolder, GoogleSyncIdContactFolder) END
 			,DateCreated = CASE WHEN @GoogleSyncEnabled = 0 THEN NULL ELSE ISNULL(@SyncEnabledStartDate, DateCreated) END
-			,GmailLastModifiedToken = CASE WHEN @GoogleSyncEnabled = 0 AND @SyncType<>30 THEN NULL ELSE ISNULL(@GmailLastModifiedToken, GmailLastModifiedToken) END
-			,GmailLastSyncTimeStamp = CASE WHEN @GoogleSyncEnabled = 0 AND @SyncType<>30 THEN NULL ELSE ISNULL(@GmailLastSyncTimeStamp, GmailLastSyncTimeStamp) END
+			,GmailLastModifiedToken = CASE WHEN @GoogleSyncEnabled = 0 THEN NULL ELSE ISNULL(@GmailLastModifiedToken, GmailLastModifiedToken) END
+			,GmailLastSyncTimeStamp = CASE WHEN @GoogleSyncEnabled = 0 THEN NULL ELSE ISNULL(@GmailLastSyncTimeStamp, GmailLastSyncTimeStamp) END
 		WHERE IdAppUser = @IdAppUser
 	ELSE
 		INSERT INTO dbo.AppUser_GoogleSync (

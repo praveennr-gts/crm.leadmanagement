@@ -4,11 +4,11 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_utility_ProcessSyncGmailMessages') IS NOT NULL
-	DROP PROCEDURE usp_utility_ProcessSyncGmailMessages
+IF OBJECT_ID('usp_Utility_ProcessSyncGmailMessages') IS NOT NULL
+	DROP PROCEDURE usp_Utility_ProcessSyncGmailMessages
 GO
 
-CREATE PROCEDURE usp_utility_ProcessSyncGmailMessages @GmailLastModifiedToken VARCHAR(500)
+CREATE PROCEDURE usp_Utility_ProcessSyncGmailMessages @GmailLastModifiedToken VARCHAR(500)
 	,@GmailLastSyncTimeStamp DATETIME
 	,@AuthenticationToken VARCHAR(500)
 	,@GmailMessageTVP GmailMessageTVP READONLY
@@ -96,5 +96,5 @@ END
 GO
 
 GRANT EXEC
-	ON [dbo].usp_utility_ProcessSyncGmailMessages
+	ON [dbo].usp_Utility_ProcessSyncGmailMessages
 	TO [crm]

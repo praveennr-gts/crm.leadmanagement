@@ -29,8 +29,8 @@ BEGIN
 		,Snippet VARCHAR(500)
 		,MessageHTML NVARCHAR(MAX)
 		,MessageText NVARCHAR(MAX)
-		,IdMessage INT
-		,IdThread INT
+		,IdMessage VARCHAR(150)
+		,IdThread VARCHAR(150)
 		,LabelIds VARCHAR(500)
 		,HistoryId INT
 		,DateCreated DATETIME
@@ -55,8 +55,8 @@ IF NOT EXISTS (
 		,Snippet VARCHAR(500)
 		,MessageHTML NVARCHAR(MAX)
 		,MessageText NVARCHAR(MAX)
-		,IdMessage INT
-		,IdThread INT
+		,IdMessage VARCHAR(150)
+		,IdThread VARCHAR(150)
 		,LabelIds VARCHAR(500)
 		,HistoryId INT
 		,DateCreated DATETIME
