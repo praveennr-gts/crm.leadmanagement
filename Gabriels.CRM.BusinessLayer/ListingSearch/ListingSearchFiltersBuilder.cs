@@ -24,7 +24,7 @@ namespace Gabriels.CRM.BusinessLayer.ListingSearchFilters
 				.Union(await _listingSearchFilters.GetCountiesFiltersAsync(accountHierarchy, idAccountGroup, idWebsite,
 					listingsQueryType))
 				.Union(_listingSearchFilters.GetFixedSearchFilters())
-				.Union(_listingSearchFilters.GetChannelSearchFilters(idWebsite, listingType))
+				.Union(_listingSearchFilters.GetChannelSearchFilters(idAccountGroup, listingType))
 				.Union(await _listingSearchFilters.GetCustomFiltersAsync(idAccountGroup, idAccount))
 				.Union(await _listingSearchFilters.GetDbSearchFiltersAsync(idWebsite))
 				.ToDictionary(k => k.Key, v => v.Value);

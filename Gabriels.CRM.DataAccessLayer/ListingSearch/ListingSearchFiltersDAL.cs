@@ -166,9 +166,10 @@ namespace Gabriels.CRM.DataAccessLayer.ListingSearch
 				: new[] { MetaTypeValue.Sales, MetaTypeValue.Rentals };
 		}
 
-		public string GetESFilterValue(int idWebsite, string filter)
+		public string GetChannelESFilterValue(int idAccountGroup, string filter)
 		{
-			return idWebsite == 526 && filter.Equals("rentals", StringComparison.InvariantCultureIgnoreCase)
+			return (idAccountGroup == 526 || idAccountGroup == 10) &&
+				   filter.Equals("rentals", StringComparison.InvariantCultureIgnoreCase)
 				? "VacationRentals"
 				: filter;
 		}
