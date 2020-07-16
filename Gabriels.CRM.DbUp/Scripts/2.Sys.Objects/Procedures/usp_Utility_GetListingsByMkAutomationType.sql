@@ -16,10 +16,11 @@ BEGIN
 		,a.ListingAddressDisplay
 		,a.IdWebsite
 		,b.WebsiteUrl AS AffinityWebsiteUrl
-		,e.WebsiteUrl AS VelocityWebsiteUrl
+		,CASE WHEN DB_NAME() = 'CRM_DEV' THEN 'crm-dev.gabriels.net' ELSE e.WebsiteUrl END AS VelocityWebsiteUrl
 		,c.IdAppUser
 	FROM MkListingAutomation a
 	INNER JOIN vw_CMS_WebsiteURLsPerId b ON a.IdWebsite = b.IdWebsite
+		AND b.IsDefault = 1
 	INNER JOIN MkAutomation_Settings c ON a.IdWebsite = c.IdWebsite
 	INNER JOIN AppUser d ON c.IdAppUser = d.IdAppUser
 	INNER JOIN Configuration_AccountGroupCRMUrlAssociation e ON d.IdAccountGroup = e.IdAccountGroup
