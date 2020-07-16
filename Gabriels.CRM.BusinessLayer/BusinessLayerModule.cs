@@ -121,6 +121,7 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<ContactAgentBulkHandlerBL>().As<IContactAgentBulkHandlerBL>();
 			builder.RegisterType<ContactTypesBulkHandlerBL>().As<IContactTypesBulkHandlerBL>();
 			builder.RegisterType<ContactSyncBulkHandlerBL>().As<IContactSyncBulkHandlerBL>();
+			builder.RegisterType<ContactSharedAgentBulkHandlerBL>().As<IContactSharedAgentBulkHandlerBL>();
 			builder.RegisterType<ContactPhoneProcessor>().As<IContactPhoneProcessor>();
 
 			builder.RegisterType<ListingSearchTemplatesBL>().As<IListingSearchTemplatesBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);

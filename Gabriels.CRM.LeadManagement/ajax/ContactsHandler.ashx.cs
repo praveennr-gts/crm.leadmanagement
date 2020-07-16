@@ -37,10 +37,13 @@ namespace LeadManagement.ajax
 		private const string BulkUpdateContactStatus = "BulkUpdateContactStatus";
 		private const string BulkUpdateContactTypes = "BulkUpdateContactTypes";
 		private const string BulkUpdateContactAgent = "BulkUpdateContactAgent";
+		private const string BulkUpdateContactSharedAgent = "BulkUpdateContactSharedAgent";
 		private const string BulkSyncWithResource = "BulkSyncWithResource";
 
 		private const string ViewAll = "ViewAll";
 		private const string UpdateContactTag = "UpdateContactTag";
+		private const string UpdateContactSharedAgent = "UpdateContactSharedAgent";
+		private const string GetAgentsDetailsByIds = "GetAgentsDetailsByIds";
 		private const string AddContactTag = "AddContactTag";
 		private const string GetTags = "GetTags";
 		private const string TagContacts = "TagContacts";
@@ -87,6 +90,7 @@ namespace LeadManagement.ajax
 		public IContactStatusBulkHandlerBL ContactStatusBulkHandlerBL { get; set; }
 		public IContactTypesBulkHandlerBL ContactTypesBulkHandlerBL { get; set; }
 		public IContactAgentBulkHandlerBL ContactAgentBulkHandlerBL { get; set; }
+		public IContactSharedAgentBulkHandlerBL ContactSharedAgentBulkHandlerBL { get; set; }
 		public IContactSyncBulkHandlerBL ContactSyncBulkHandlerBL { get; set; }
 		public IContactsSearcher ContactSearcher { get; set; }
 		public IAssignedContactsSearcher AssignedContactSearcher { get; set; }
@@ -306,17 +310,54 @@ namespace LeadManagement.ajax
 					}
 
 				case BulkUpdateContactAgent:
+				{
+					var idContacts = (List<IntValue>) LeadManagementHelper.Deserialize(
+						ActionParameters.GetString("idContacts", "[]"), typeof(List<IntValue>));
+					var idAgent = ActionParameters.GetString("idAgent");
+					await ContactAgentBulkHandlerBL.BulkUpdateContactAgentAsync(idContacts, idAgent);
+					return new ProcessActionResult
 					{
-						var idContacts = (List<IntValue>)LeadManagementHelper.Deserialize(
-							ActionParameters.GetString("idContacts", "[]"), typeof(List<IntValue>));
-						var idAgent = ActionParameters.GetString("idAgent");
-						await ContactAgentBulkHandlerBL.BulkUpdateContactAgentAsync(idContacts, idAgent);
-						return new ProcessActionResult
-						{
-							Status = true
-						};
+						Status = true
+					};
+				}
 
-					}
+				case BulkUpdateContactSharedAgent:
+				{
+					var idContacts = (List<IntValue>) LeadManagementHelper.Deserialize(
+						ActionParameters.GetString("idContacts", "[]"), typeof(List<IntValue>));
+					var idAgents = (List<IntValue>) LeadManagementHelper.Deserialize(
+						ActionParameters.GetString("idAgents", "[]"), typeof(List<IntValue>));
+					await ContactSharedAgentBulkHandlerBL.BulkUpdateContactSharedAgentAsync(idContacts, idAgents);
+					return new ProcessActionResult
+					{
+						Status = true
+					};
+				}
+
+				case UpdateContactSharedAgent:
+				{
+					var idAgents = (List<IntValue>) LeadManagementHelper.Deserialize(
+						ActionParameters.GetString("idAgents", "[]"), typeof(List<IntValue>));
+					await ContactsBL.UpdateContactSharedAgentAsync(idContact, idAgents);
+					return new ProcessActionResult
+					{
+						Status = true
+					};
+				}
+
+				case GetAgentsDetailsByIds:
+				{
+					var idAgents = (List<IntValue>) LeadManagementHelper.Deserialize(
+						ActionParameters.GetString("idAgents", "[]"), typeof(List<IntValue>));
+					var agents = await ContactsBL.GetAgentsDetailsByIdsAsync(idAgents);
+
+					return new ProcessActionResult
+					{
+						Message = string.Empty,
+						Status = true,
+						Data = new { agents = agents.ToArray()}
+					};
+				}
 
 				case BulkSyncWithResource:
 					{

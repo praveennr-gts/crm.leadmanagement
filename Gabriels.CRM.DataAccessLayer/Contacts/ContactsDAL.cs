@@ -1,13 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Data;
-using System.Data.SqlClient;
-using System.Linq;
-using System.Threading.Tasks;
-using Dapper;
+﻿using Dapper;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Contacts.Metas;
+using Gabriels.CRM.DataAccessLayer.Entities.Account;
 using Gabriels.CRM.DataAccessLayer.Entities.Calendar;
 using Gabriels.CRM.DataAccessLayer.Entities.Campaigns;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
@@ -21,6 +16,12 @@ using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
 using Nest;
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Data.SqlClient;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace Gabriels.CRM.DataAccessLayer.Contacts
 {
@@ -36,10 +37,19 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			_contactSearchFilterProvider = contactSearchFilterProvider;
 		}
 
-		public async Task<ContactInfo> GetContactByIdContactAsync(int idContact, int idAppUser = 0, bool includeCustomerInfo = false, bool isAdminMode = false)
+		public async Task<ContactInfo> GetContactByIdContactAsync(int idContact, int idAppUser = 0,
+			bool includeCustomerInfo = false, bool isAdminMode = false)
 		{
-			return await GetContactAsync("usp_CRM_GetContactById", new { IdContact = idContact, IdAppUser = idAppUser, IncludeCustomerInfo = includeCustomerInfo, IsAdminMode = isAdminMode }, includeCustomerInfo, isAdminMode);
-
+			return await GetContactAsync("usp_CRM_GetContactById",
+				new
+				{
+					IdContact = idContact, 
+					IdAppUser = idAppUser, 
+					IncludeCustomerInfo = includeCustomerInfo,
+					IsAdminMode = isAdminMode
+				}, 
+				includeCustomerInfo, 
+				isAdminMode);
 		}
 
 		public async Task<ContactInfo> GetContactByIdLeadAsync(int idLead, int idAppUser = 0, bool isAdminMode = false)
@@ -232,6 +242,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					Comments = contactInfo.Comments,
 					IdAppUserConsultant = contactInfo.IdAppUserConsultant,
 					SecondaryOwners = (contactInfo.SecondaryOwners ?? new List<SecondaryOwnerInfo>()).AsTableValuedParameter(TVPType.SecondaryOwner, TVPColumnDefinition.SecondaryOwner),
+					SharedIdAppUsers = (contactInfo.SharedIdAppUsers ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType),
 
 					Bedrooms = contactInfo.Preference?.Bedrooms,
 					Bathrooms = contactInfo.Preference?.Bathrooms,
@@ -300,10 +311,15 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				});
 		}
 
-		public async Task<int> DeleteContactAsync(int idContact)
+		public async Task<int> DeleteContactAsync(int idAppUser, int idContact)
 		{
-			return await ExecuteAsync("usp_CRM_DeleteContact", new { IdContact = idContact });
+			return await ExecuteAsync("usp_CRM_DeleteContact", new
+			{
+				IdAppUser = idAppUser,
+				IdContact = idContact,
+			});
 		}
+
 		public async Task<IEnumerable<ContactFamilyMemberInfo>> GetContactFamilyMembersByIdContactAsync(int idContact)
 		{
 			return await QueryAsync<ContactFamilyMemberInfo>("usp_GetContactFamilyMembersByIdContact", new { IdContact = idContact });
@@ -577,6 +593,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 							}
 
 							result.ExternalSyncInfo = (await resultSets.ReadFirstAsync<ExternalSyncInfo>());
+							result.SharedIdAppUsers = (await resultSets.ReadFirstAsync<List<IntValueInfo>>());
 						}
 					}
 				}
@@ -940,16 +957,17 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			});
 		}
 
-		public async Task BulkUpdateContactAgentAsync(IEnumerable<IntValueInfo> idContacts, int idAppUser, string idAgent)
+		public async Task BulkUpdateContactAgentAsync(IEnumerable<IntValueInfo> idContacts, int idAppUser,
+			string idAgent)
 		{
-
-			await ExecuteAsync("usp_CRM_BulkUpdateContacts_Agent",
-					new
-					{
-						IdContacts = (idContacts ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType),
-						IdAppUser = idAppUser,
-						IdAgent = idAgent
-					});
+			await ExecuteAsync("usp_CRM_BulkUpdateContacts_Agent", new
+			{
+				IdContacts =
+					(idContacts ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int,
+						TVPColumnDefinition.IntType),
+				IdAppUser = idAppUser,
+				IdAgent = idAgent
+			});
 		}
 
 		public async Task BulkUpdateContactExternalSyncIdAsync(IEnumerable<ContactBulkSyncInfo> contactsBulkSync)
@@ -987,7 +1005,50 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 
 		public async Task<IEnumerable<ContactPhoneInfo>> GetContactPhonesByIdContactAsync(int idContact)
 		{
-			return await QueryAsync<ContactPhoneInfo>("usp_GetContactPhonesByIdContact", new { IdContact = idContact });
+			return await QueryAsync<ContactPhoneInfo>("usp_GetContactPhonesByIdContact", new {IdContact = idContact});
+		}
+
+		public async Task BulkUpdateContactSharedAgentAsync(int idAppUserContext, IEnumerable<IntValueInfo> idContacts,
+			IEnumerable<IntValueInfo> sharedIdAppUsers)
+		{
+			await ExecuteAsync("usp_CRM_BulkUpdateContacts_SharedAgents", new
+			{
+				IdAppUserContext = idAppUserContext,
+				IdContacts = (idContacts ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int,
+					TVPColumnDefinition.IntType),
+				SharedIdAppUsers = (sharedIdAppUsers ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int,
+					TVPColumnDefinition.IntType)
+			});
+		}
+
+		public async Task UpdateContactSharedAgentAsync(int idAppUser, int idContact, IEnumerable<IntValueInfo> sharedIdAppUsers)
+		{
+			await ExecuteAsync("usp_CRM_UpdateContactSharedIdAppUser", new
+			{
+				IdAppUser = idAppUser,
+				IdContact = idContact,
+				SharedIdAppUsers = (sharedIdAppUsers ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int,
+					TVPColumnDefinition.IntType)
+			});
+		}
+
+		public async Task<IEnumerable<AgentInfo>> GetContactSharedAgentsByIdContact(int idAppUser, int idContact)
+		{
+			return await QueryAsync<AgentInfo>("usp_CRM_GetContactSharedIdAppUserByIdContact", new
+			{
+				IdAppUser = idAppUser,
+				IdContact = idContact
+			});
+		}
+
+		public async Task<IEnumerable<AgentInfo>> GetAgentsDetailsByIdsAsync(int idAppUser, IEnumerable<IntValueInfo> sharedIdAppUsers)
+		{
+			return await QueryAsync<AgentInfo>("usp_CRM_GetAgentsDetailsBySharedIdAppUsers", new
+			{
+				IdAppUser = idAppUser,
+				SharedIdAppUsers = (sharedIdAppUsers ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int,
+					TVPColumnDefinition.IntType)
+			});
 		}
 	}
 }
