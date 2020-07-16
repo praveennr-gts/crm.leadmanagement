@@ -156,55 +156,7 @@ namespace Gabriels.CRM.LeadManagement
 		}
 		#endregion
 
-		#region Update Template
-		public static bool UpdateTemplate(
-											int ID,
-											string Name,
-											int? IdEmailTemplateGroup,
-											string DefaultCC,
-											string DefaultBCC,
-											string DefaultFrom,
-											string Subject,
-											string Body,
-											string UseTemplateStudio,
-											string AdditionalData = null,
-											string SocialMediaShareImageUrl = null)
-		{
-			var currentUser = AuthenticationManager.CurrentUser;
-			string AuthenticationToken = currentUser.Token;
-			SqlParameter[] parameters = new SqlParameter[]
-											{
-												new SqlParameter("@AuthenticationToken", AuthenticationToken),
-												new SqlParameter("@IdEmailTemplate", ID),
-												new SqlParameter("@Name", Name),
-												new SqlParameter("@IdEmailTemplateGroup", IdEmailTemplateGroup),
-												new SqlParameter("@DefaultCC", DefaultCC),
-												new SqlParameter("@DefaultBCC", DefaultBCC),
-												new SqlParameter("@DefaultFrom", DefaultFrom),
-												new SqlParameter("@Subject", Subject),
-												new SqlParameter("@Body", Body),
-												new SqlParameter("@useTemplateStudio", UseTemplateStudio),
-												new SqlParameter("@AdditionalData", AdditionalData),
-												new SqlParameter("@SocialMediaShareImageUrl", SocialMediaShareImageUrl)
-											  };
-
-			string strSqlProcedureLog = "usp_CRM_UpdateEmailTemplates " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-			ExceptionLogger.LogException(new CRMException("start getting contacts " + strSqlProcedureLog));
-
-			try
-			{
-				int rowsAffected = 0;
-				DbHelperSQL.RunProcedure("usp_CRM_UpdateEmailTemplates", parameters, out rowsAffected);
-				return (rowsAffected > 0);
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(new CRMException(String.Format("UpdateTemplate IdTemplate {0}", ID), ex));
-			}
-			return false;
-		}
-		#endregion
-
+		
 		#region Delete Template
 		public static bool DeleteTemplate(int IdEmailTemplate)
 		{

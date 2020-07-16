@@ -1,22 +1,22 @@
-﻿using Gabriels.CRM.BusinessLayer.Configuration;
+﻿using System;
+using System.Net;
+using System.Threading.Tasks;
+using System.Web;
+using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadManagement;
 using LeadManagement.Base;
-using System;
-using System.Net;
-using System.Threading.Tasks;
-using System.Web;
 
 namespace LeadManagement.ajax
 {
-    public abstract partial class AjaxHandler : BaseHttpTaskAsyncHandler
+	public abstract partial class AjaxHandler : BaseHttpTaskAsyncHandler
 	{
 		public IAuthorizationManager AuthorizationManager { get; set; }
 
 		public IConfigurationBL ConfigurationBL { get; set; }
 
-        protected ActionParams ActionParameters { get; private set; }
+		protected ActionParams ActionParameters { get; private set; }
 
 		protected bool ShouldMockData => ActionParameters?.GetBoolorNull("shouldMockData") ?? false;
 
@@ -69,19 +69,19 @@ namespace LeadManagement.ajax
 			}
 
 			var configurationFeatureDictionaryKey = new Tuple<Type, string>(GetType().BaseType, action);
-			if (PageActionsConfigurationFeatureDictionary.ContainsKey(configurationFeatureDictionaryKey) && 
+			if (PageActionsConfigurationFeatureDictionary.ContainsKey(configurationFeatureDictionaryKey) &&
 				!ConfigurationBL.IsConfigurationFeatureEnabled(PageActionsConfigurationFeatureDictionary[configurationFeatureDictionaryKey]))
 			{
 				HandleError((int)HttpStatusCode.InternalServerError, "Feature is not enabled");
 				return;
 			}
 
-            var result = LeadManagementHelper.Serialize(await GetActionResult(context.Request["action"]));
+			var result = LeadManagementHelper.Serialize(await GetActionResult(context.Request["action"]));
 
 			context.Response.Write(result);
 			context.Response.End();
 		}
-		
+
 		protected void HandleError(int statusCode, string message)
 		{
 			HttpContext.Current.Response.Clear();
@@ -101,6 +101,6 @@ namespace LeadManagement.ajax
 			HttpContext.Current.Response.End();
 		}
 
-        public abstract Task<ProcessActionResult> GetActionResult(string action);
+		public abstract Task<ProcessActionResult> GetActionResult(string action);
 	}
 }

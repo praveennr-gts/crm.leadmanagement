@@ -26,6 +26,7 @@ BEGIN
 		,@ShowDefaultTemplatesForAgents BIT = 1
 		,@AccountHierarchy NVARCHAR(200)
 		,@IdRegion INT
+		,@SortByColumnChange BIT = 0
 	DECLARE @RegionAccountHierarchy TABLE (
 		AccountHierarchy NVARCHAR(300)
 		,IdAccountGroup INT
@@ -63,6 +64,11 @@ BEGIN
 
 	--08/31/15: Adjust dates with UTC offset for display  
 	SET @IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
+
+	IF @IdEmailTemplateType = 1030
+	BEGIN
+		SET @SortByColumnChange = 1
+	END
 
 	SELECT @IdWebsite = ClientIdWebSite
 		,@AccountHierarchy = AccountHierarchy
@@ -370,7 +376,14 @@ BEGIN
 				END AS 'ShareType'
 			,SocialMediaShareImageUrl
 			,ROW_NUMBER() OVER (
-				ORDER BY DateModified DESC
+				ORDER BY CASE 
+						WHEN @SortByColumnChange = 0
+							THEN DateModified
+						END DESC
+					,CASE 
+						WHEN @SortByColumnChange = 1
+							THEN a.IsShared
+						END DESC
 				) RowNumber
 		FROM dbo.EmailTemplate a WITH (NOLOCK)
 		LEFT JOIN (

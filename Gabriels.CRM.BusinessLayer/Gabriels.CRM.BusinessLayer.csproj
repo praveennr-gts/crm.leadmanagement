@@ -174,6 +174,9 @@
     <Compile Include="Agents\AgentsBL.cs" />
     <Compile Include="Agents\IAgentsBL.cs" />
     <Compile Include="Agents\Mappers\AgentESInfoToAgentESMapperProfile.cs" />
+    <Compile Include="Calendar\CalendarBL.cs" />
+    <Compile Include="Calendar\CalendarMapperProfile.cs" />
+    <Compile Include="Calendar\ICalendarBL.cs" />
     <Compile Include="Campaign\CampaignBL.cs" />
     <Compile Include="Campaign\CampaignMapperProfile.cs" />
     <Compile Include="Account\AccountMapperProfile.cs" />
@@ -191,8 +194,10 @@
     <Compile Include="ComingSoonPropertyWebsite\ComingSoonPropertyWebsiteMapperProfile.cs" />
     <Compile Include="ComingSoonPropertyWebsite\IComingSoonPropertyWebsiteBL.cs" />
     <Compile Include="Configuration\FeatureFlags.cs" />
+    <Compile Include="Contacts\ContactSharedAgentBulkHandlerBL.cs" />
     <Compile Include="Contacts\ContactSyncBulkHandlerBL.cs" />
     <Compile Include="Contacts\FamilyMemberToContactConverter.cs" />
+    <Compile Include="Contacts\IContactSharedAgentBulkHandlerBL.cs" />
     <Compile Include="Contacts\IContactSyncBulkHandlerBL.cs" />
     <Compile Include="Contacts\IFamilyMemberToContactConverter.cs" />
     <Compile Include="Contacts\ContactAgentBulkHandlerBL.cs" />
@@ -289,6 +294,12 @@
     <Compile Include="Help\IConfluenceHelpBL.cs" />
     <Compile Include="Help\ITooltipHtmlNodesProvider.cs" />
     <Compile Include="Help\TooltipHtmlNodesProvider.cs" />
+    <Compile Include="ListingDocuments\IListingDocumentsBL.cs" />
+    <Compile Include="ListingDocuments\ListingDocumentsBL.cs" />
+    <Compile Include="ListingDocuments\ListingDocumentsMapperProfile.cs" />
+    <Compile Include="ListingNotes\IListingNotesBL.cs" />
+    <Compile Include="ListingNotes\ListingNotesBL.cs" />
+    <Compile Include="ListingNotes\ListingNotesMapperProfile.cs" />
     <Compile Include="ListingSearch\IListingSearchBL.cs" />
     <Compile Include="ListingSearch\IContactsByIdCampaignSearcher.cs" />
     <Compile Include="ListingSearch\ListingSearchBL.cs" />

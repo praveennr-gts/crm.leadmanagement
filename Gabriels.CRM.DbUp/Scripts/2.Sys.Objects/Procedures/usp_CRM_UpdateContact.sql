@@ -665,36 +665,40 @@ BEGIN
 
 			--------------------------------------
 			-- Update Contact			--------------------------------------
-			UPDATE dbo.Contact
-			SET IdAccount = ISNULL(@IdAgentAccount, @IdAccount)
-				,FirstName = COALESCE(@FirstName, FirstName, '')
-				,LastName = COALESCE(@LastName, LastName, '')
-				,SubscribedToEmails = ISNULL(@SubscribedToEmails, SubscribedToEmails)
-				,ExtraInfo = ISNULL(@ExtraInfo, ExtraInfo)
-				,Active = ISNULL(@Active, Active)
-				,DateModified = GetDate()
-				,IdAgent = ISNULL(@IdAgent, IdAgent)
-				,Consultant = ISNULL(@Consultant, Consultant)
-				,Title = ISNULL(@Title, Title)
-				,Birthday = ISNULL(@Birthday, Birthday)
-				,Anniversary = ISNULL(@Anniversary, Anniversary)
-				,IdCompany = ISNULL(@IdCompany, 0)
-				,IdPurchaseType = ISNULL(@IdPurchaseType, IdPurchaseType)
-				,PurchaseDate = ISNULL(@PurchaseDate, PurchaseDate)
-				,AdditionalInfo = ISNULL(@AdditionalInfo, AdditionalInfo)
-				,Website = ISNULL(@Website, Website)
-				,OfficeLocation = ISNULL(@OfficeLocation, OfficeLocation)
-				,IdAppUserConsultant = ISNULL(@IdAppUserConsultant, IdAppUserConsultant)
-				,IdContactStatus = ISNULL(@IdContactStatus, IdContactStatus)
-				,AccountHierarchy = ISNULL(@AgentAccountHierarchy, @AccountHierarchy)
-			WHERE IdContact = @IdContact
+			UPDATE a
+			SET a.IdAccount = ISNULL(@IdAgentAccount, @IdAccount)
+				,a.FirstName = COALESCE(@FirstName, a.FirstName, '')
+				,a.LastName = COALESCE(@LastName, a.LastName, '')
+				,a.SubscribedToEmails = ISNULL(@SubscribedToEmails, a.SubscribedToEmails)
+				,a.ExtraInfo = ISNULL(@ExtraInfo, a.ExtraInfo)
+				,a.Active = ISNULL(@Active, a.Active)
+				,a.DateModified = GetDate()
+				,a.IdAgent = ISNULL(@IdAgent, a.IdAgent)
+				,a.Consultant = ISNULL(@Consultant, a.Consultant)
+				,a.Title = ISNULL(@Title, a.Title)
+				,a.Birthday = ISNULL(@Birthday, a.Birthday)
+				,a.Anniversary = ISNULL(@Anniversary, a.Anniversary)
+				,a.IdCompany = ISNULL(@IdCompany, 0)
+				,a.IdPurchaseType = ISNULL(@IdPurchaseType, a.IdPurchaseType)
+				,a.PurchaseDate = ISNULL(@PurchaseDate, a.PurchaseDate)
+				,a.AdditionalInfo = ISNULL(@AdditionalInfo, a.AdditionalInfo)
+				,a.Website = ISNULL(@Website, a.Website)
+				,a.OfficeLocation = ISNULL(@OfficeLocation, a.OfficeLocation)
+				,a.IdAppUserConsultant = ISNULL(@IdAppUserConsultant, a.IdAppUserConsultant)
+				,a.IdContactStatus = ISNULL(@IdContactStatus, a.IdContactStatus)
+				,a.AccountHierarchy = ISNULL(@AgentAccountHierarchy, @AccountHierarchy)
+			FROM Contact a
+			Left Join Contact_Users b
+			ON a.IdContact = b.IdContact AND b.SharedIdAppUser = @IdAppUser
+			WHERE a.IdContact = @IdContact
 				AND (
-					IdAgent = ISNULL(@IdUser, IdAgent)
-					OR IdAgent IN (
+					a.IdAgent = ISNULL(@IdUser, a.IdAgent)
+					OR a.IdAgent IN (
 						SELECT IdAgent
 						FROM #Cache_AgentTeamIdAgents
 						)
-					OR IdAppUserConsultant = @IdAppUser
+					OR a.IdAppUserConsultant = @IdAppUser
+					OR b.IdContact IS NOT NULL
 					)
 				AND (
 					IdAccount = @IdAccount
@@ -1933,6 +1937,8 @@ BEGIN
 		END CATCH
 	END
 END
+GO
+
 GRANT EXEC
 	ON [dbo].usp_CRM_UpdateContact
 	TO [crm]

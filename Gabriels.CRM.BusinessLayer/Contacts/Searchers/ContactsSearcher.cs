@@ -93,12 +93,18 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var teamMembers = user.IsAgent && !_authorizationManager.UserHasConsultantBehaviour && _configurationBL.IsConfigurationFeatureEnabled(FeatureFlags.EnableTeamLeadToViewTeamContacts) ? await _accountDAL.GetTeamMembersThatAllowContactsByTeamLeadAsync(user.IdAppUser) : Enumerable.Empty<AgentInfo>();
+			var teamMembers = user.IsAgent && !_authorizationManager.UserHasConsultantBehaviour &&
+				_configurationBL.IsConfigurationFeatureEnabled(FeatureFlags.EnableTeamLeadToViewTeamContacts)
+					? await _accountDAL.GetTeamMembersThatAllowContactsByTeamLeadAsync(user.IdAppUser)
+					: Enumerable.Empty<AgentInfo>();
+
+			var sharedIdAppUser = 0;
 
 			//id agent can be sent for when filtering for agent team members
 			if ((string.Equals(idAgent, "-1") || string.IsNullOrEmpty(idAgent)) && user.IsAgent)
 			{
 				idAgent = user.IdAgent;
+				sharedIdAppUser = user.IdAppUser;
 			}
 			else if (string.Equals(idAgent, "-1"))
 			{
@@ -116,7 +122,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			}
 			else if (_authorizationManager.UserHasCityRealtyManagerBehaviour && idAppUserConsultant == null)
 			{
-				consultants = (await _accountDAL.GetDECityRealtyConsultantsAndManagers(user.CurrentContext.IdAppUserContext)).Select(item => item.IdAppUser).ToList();
+				consultants = (await _accountDAL.GetDECityRealtyConsultantsAndManagers(user.CurrentContext.IdAppUserContext))
+					.Select(item => item.IdAppUser).ToList();
 			}
 
 			var idContactsCollection = !string.IsNullOrEmpty(idContacts)
@@ -162,7 +169,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 
 			if (_authorizationManager.UserHasClearingCenterManagerBehaviour)
 			{
-				contacts = await _contactsForClearingCenterManagerGetter.GetAsync(user.AccountHierarchy,
+				contacts = await _contactsForClearingCenterManagerGetter.GetAsync(user.AccountHierarchy, sharedIdAppUser,
 					idAgent?.ToLower(), idContactsCollection, tags, sharedTags, recordsFrom, recordsTo - recordsFrom,
 					searchTerm?.ToLower(), orderBy, orderAscending, contactTypeKeys, excludedContactTypeKeys,
 					contactStatusesKeys, leadTypeKeys, new List<int> { user.IdAppUser }, consultants,
@@ -170,7 +177,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			}
 			else
 			{
-				contacts = await _contactsGetter.GetAsync(user.AccountHierarchy,
+				contacts = await _contactsGetter.GetAsync(user.AccountHierarchy, sharedIdAppUser,
 					idAgent?.ToLower(), idContactsCollection, tags, sharedTags, recordsFrom, recordsTo - recordsFrom,
 					searchTerm?.ToLower(), orderBy, orderAscending, contactTypeKeys, excludedContactTypeKeys,
 					contactStatusesKeys, leadTypeKeys, leadFlag, consultants, secondaryOwnerAssignment,

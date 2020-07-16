@@ -97,33 +97,6 @@ namespace Gabriels.CRM.LeadManagement
        
         #endregion
 
-        #region GetListingDocument
-        public static List<ListingDocument> GetListingDocuments(string IdListing)
-        {
-            List<ListingDocument> listingDocuments = new List<ListingDocument>();
-            SqlParameter[] parameters = new SqlParameter[]
-                                            {
-                                                new SqlParameter("@IdListing", IdListing),
-												new SqlParameter("@IdAppUser", AuthenticationManager.CurrentUser.IdAppUser)
-											};
-            try
-            {
-                DataSet listingDocumentsSet = DbHelperSQL.RunProcedure("usp_Listing_GetListingDocument", parameters, "listingdocuments");
-                if (listingDocumentsSet != null)
-                {
-                    listingDocuments.AddRange(from DataRow record in listingDocumentsSet.Tables[0].Rows select new ListingDocument(record));
-                }
-
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(
-                    new CRMException(String.Format("CRM GetListingDocuments  for {0} Error ", IdListing), ex));
-
-            }
-            return listingDocuments;
-        }
-        #endregion
         #region DeleteListingDocument
         public static bool DeleteListingDocument(int IdDocument)
         {
