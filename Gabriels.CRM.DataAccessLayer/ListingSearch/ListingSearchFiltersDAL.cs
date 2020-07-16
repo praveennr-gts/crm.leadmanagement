@@ -168,7 +168,8 @@ namespace Gabriels.CRM.DataAccessLayer.ListingSearch
 
 		public string GetChannelESFilterValue(int idAccountGroup, string filter)
 		{
-			return (idAccountGroup == 526 || idAccountGroup == 10) && filter.Equals("rentals", StringComparison.InvariantCultureIgnoreCase)
+			return (idAccountGroup == 526 || idAccountGroup == 10) &&
+				   filter.Equals("rentals", StringComparison.InvariantCultureIgnoreCase)
 				? "VacationRentals"
 				: filter;
 		}

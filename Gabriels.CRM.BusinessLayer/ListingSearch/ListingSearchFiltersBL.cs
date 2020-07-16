@@ -249,11 +249,11 @@ namespace Gabriels.CRM.BusinessLayer.ListingSearch
 				using (var output = new StringWriter())
 				{
 
-					using (var writer = new XmlTextWriter(output) {Formatting = System.Xml.Formatting.Indented})
+					using (var writer = new XmlTextWriter(output) { Formatting = System.Xml.Formatting.Indented })
 					{
 						var dataContractSerializer = new DataContractSerializer(
 							typeof(Entities.ListingSearch.ListingSearchFilters), "searchParameters", string.Empty,
-							new List<Type> {typeof(searchLocation), typeof(nameIdField), typeof(nameValueField)},
+							new List<Type> { typeof(searchLocation), typeof(nameIdField), typeof(nameValueField) },
 							int.MaxValue, true, false, null);
 						dataContractSerializer.WriteObject(writer, result);
 						xmlResult = output.GetStringBuilder().ToString();
@@ -290,7 +290,7 @@ namespace Gabriels.CRM.BusinessLayer.ListingSearch
 							typeof(Entities.ListingSearch.ListingSearchFilters), typeof(searchLocation),
 							typeof(nameIdField), typeof(nameValueField)
 						}, int.MaxValue, true, false, null);
-					var searchFilters = (Entities.ListingSearch.ListingSearchFilters) dataContractSerializer.ReadObject(stream);
+					var searchFilters = (Entities.ListingSearch.ListingSearchFilters)dataContractSerializer.ReadObject(stream);
 
 					if (searchFilters.locations != null && searchFilters.locations.Count > 0)
 					{

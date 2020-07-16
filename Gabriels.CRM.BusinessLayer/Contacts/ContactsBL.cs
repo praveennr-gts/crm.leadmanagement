@@ -1060,7 +1060,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			{
 				listingTypes = new[]
 				{
-					MetaTypeValue.Sales, user.IdAccountGroup == 526 ||  user.IdAccountGroup == 10
+					MetaTypeValue.Sales, user.IdAccountGroup == 526 || user.IdAccountGroup == 10
 						? MetaTypeValue.VacationRentals
 						: MetaTypeValue.Rentals
 				};
