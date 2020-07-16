@@ -186,6 +186,20 @@ BEGIN
 		WHERE IdAccountGroup = 279
 			AND ISNULL(AccountAddress2, '') <> ''
 
+		UPDATE a
+SET a.AccountAddressCity = [dbo].[udf_InitCap](a.AccountAddressCity)
+	,a.AccountAddressState = [dbo].[udf_InitCap](a.AccountAddressState)
+	,a.AccountAddressCountry = [dbo].[udf_InitCap](a.AccountAddressCountry)
+FROM Cache_Accounts_LocationInfo a
+INNER JOIN Cache_ParentAccounts b ON a.IdAccountGroup = b.IdAccountGroup
+	AND a.IdAccount = b.IdAccount
+WHERE b.IdWebsite IN (
+		607
+		,170
+		,617
+		,600
+		)
+
 		INSERT INTO CRM_Listings.dbo.Refresh_Log (Message)
 		VALUES ('usp_Cache_RefreshAccount - Accounts LocationInfo Refresh Completed')
 
@@ -197,6 +211,140 @@ BEGIN
 
 		RETURN
 	END CATCH
+	
+------------------------------------------------------------------------------------------------------------------------------
+-- Accounts Brokers_ManuallyEntered
+------------------------------------------------------------------------------------------------------------------------------
+BEGIN TRY
+	BEGIN TRAN
+
+	INSERT INTO CRM_Listings.dbo.Refresh_Log (Message)
+	VALUES ('usp_Cache_RefreshAccount - Accounts Brokers_ManuallyEntered')
+
+	TRUNCATE TABLE [dbo].[Brokers_ManuallyEntered_Processing]
+
+	INSERT INTO [dbo].[Brokers_ManuallyEntered_Processing] (
+		IdAccountGroup
+		,IdAccount
+		,IdBroker
+		,IdBrokerForeignKey
+		,IsBrokerAccount
+		,CodeFeaturedBroker
+		,BrokerName
+		,BrokerLogo
+		,BrokerPhonePrimary
+		,BrokerPhoneOffice
+		,PrimaryPhoneCountryCode
+		,OfficePhoneCountryCode
+		,BrokerFax
+		,BrokerEmail
+		,BrokerPhoto
+		,BrokerProfile
+		,BrokerAddressCountry
+		,BrokerAddress1
+		,BrokerAddress2
+		,BrokerAddressCity
+		,BrokerAddressState
+		,BrokerAddressZip
+		,BrokerLatitude
+		,BrokerLongitude
+		,BrokerZoomLevel
+		,DateMark2Delete
+		,BrokerActive
+		,BrokerAddressDisplay
+		,BrokerAdvertiser
+		,CodeListingType
+		,LocalSiteURL
+		,LocalSiteSearchURL
+		,WebContact
+		,BrokerDirectoryBanner
+		,DateCreated
+		,DateLastUpdated
+		,BrokerAddressCountryGroup
+		,BrokerAddressStateGroup
+		,BrokerAddressCounty
+		,BrokerAddressNeighborhood
+		,IncludeInBrokerDirectory
+		,BrokerTitle
+		,BrokerVideo
+		)
+	SELECT IdAccountGroup
+		,IdAccount
+		,IdBroker
+		,IdBrokerForeignKey
+		,IsBrokerAccount
+		,CodeFeaturedBroker
+		,BrokerName
+		,BrokerLogo
+		,BrokerPhonePrimary
+		,BrokerPhoneOffice
+		,PrimaryPhoneCountryCode
+		,OfficePhoneCountryCode
+		,BrokerFax
+		,BrokerEmail
+		,BrokerPhoto
+		,BrokerProfile
+		,BrokerAddressCountry
+		,BrokerAddress1
+		,BrokerAddress2
+		,BrokerAddressCity
+		,BrokerAddressState
+		,BrokerAddressZip
+		,BrokerLatitude
+		,BrokerLongitude
+		,BrokerZoomLevel
+		,DateMark2Delete
+		,BrokerActive
+		,BrokerAddressDisplay
+		,BrokerAdvertiser
+		,CodeListingType
+		,LocalSiteURL
+		,LocalSiteSearchURL
+		,WebContact
+		,BrokerDirectoryBanner
+		,DateCreated
+		,DateLastUpdated
+		,BrokerAddressCountryGroup
+		,BrokerAddressStateGroup
+		,BrokerAddressCounty
+		,BrokerAddressNeighborhood
+		,IncludeInBrokerDirectory
+		,BrokerTitle
+		,BrokerVideo
+	FROM [ext].[vw_Brokers_ManuallyEntered] WITH (NOLOCK)
+
+	TRUNCATE TABLE [dbo].[Brokers_ManuallyEntered]
+
+	INSERT INTO [dbo].[Brokers_ManuallyEntered]
+	SELECT *
+	FROM [dbo].[Brokers_ManuallyEntered_Processing] WITH (NOLOCK)
+
+	UPDATE a
+	SET a.BrokerAddressCity = [dbo].[udf_InitCap](a.BrokerAddressCity)
+		,a.BrokerAddressState = [dbo].[udf_InitCap](a.BrokerAddressState)
+		,a.BrokerAddressCountry = [dbo].[udf_InitCap](a.BrokerAddressCountry)
+	FROM [Brokers_ManuallyEntered] a
+	INNER JOIN Cache_ParentAccounts b ON a.IdAccountGroup = b.IdAccountGroup
+		AND a.IdAccount = b.IdAccount
+	WHERE b.IdWebsite IN (
+			607
+			,170
+			,617
+			,600
+			)
+
+	INSERT INTO CRM_Listings.dbo.Refresh_Log (Message)
+	VALUES ('usp_Cache_RefreshAccount - Accounts Brokers_ManuallyEntered Completed')
+
+	COMMIT TRAN
+END TRY
+
+BEGIN CATCH
+	ROLLBACK TRAN
+
+	RETURN
+END CATCH
+
 
 	------------------------------------------------------------------------------------------------------------------------------
 	-- Accounts
@@ -478,7 +626,7 @@ BEGIN
 			AND a.IdAccount = b.IdAccount
 		LEFT JOIN dbo.vw_Admin_Accounts_ContactInfo c WITH (NOLOCK) ON a.IdAccountGroup = c.IdAccountGroup
 			AND a.IdAccount = c.IdAccount
-		LEFT JOIN [172.20.20.20].REALESTATE_ADMIN.dbo.Brokers_ManuallyEntered bm WITH (NOLOCK) ON a.IdAccount = bm.IdAccount
+		LEFT JOIN Brokers_ManuallyEntered bm WITH (NOLOCK) ON a.IdAccount = bm.IdAccount
 			AND a.IdAccountGroup = bm.IdAccountGroup
 
 		--Apply Account Name Change for SIR Corp IdAccoungGroup = 10 / IdAccount = 11
@@ -545,6 +693,7 @@ BEGIN
 				WHERE IdAccount = 0
 				)
 			AND IdAccount = IdParentAccountTop -- Use top level account for virutal account information
+			AND IdWebsite = CASE WHEN IdAccountGroup = 526 THEN 526 ELSE IdWebsite END
 
 		-- Update OfficeLogo, OfficePhone for TTR -- 
 		UPDATE a
@@ -809,7 +958,17 @@ BEGIN
 
 		INSERT INTO Admin_Internal_AccountWebsiteLink
 		SELECT *
-		FROM [$DEEndecaServer$].[$DEEndecaDBName$].dbo.Admin_Internal_AccountWebsiteLink
+		FROM [ext].[vw_Admin_Internal_AccountWebsiteLink]
+
+		
+		--UPDATE a
+		--SET a.AccountHierarchy = CAST(a.IdAccountGroup AS VARCHAR)+'/'+STUFF((
+		--			SELECT '/' + CAST(IdAccount AS VARCHAR)
+		--			FROM dbo.[udfEndeca_GetParentAccounts](a.IdAccountGroup, a.IdAccount)
+		--			ORDER BY [LEVEL] DESC
+		--			FOR XML PATH('')
+		--			), 1, 1, '')
+		--FROM Cache_ParentAccounts a
 
 		UPDATE a
 		SET a.AccountHierarchy = CAST(a.IdAccountGroup AS VARCHAR)+'/'+STUFF((
@@ -819,6 +978,27 @@ BEGIN
 					FOR XML PATH('')
 					), 1, 1, '')
 		FROM Cache_ParentAccounts a
+		WHERE IdAccountGroup = 10
+
+		UPDATE a
+		SET a.AccountHierarchy = CAST(a.IdAccountGroup AS VARCHAR)+'/'+STUFF((
+					SELECT '/' + CAST(IdAccount AS VARCHAR)
+					FROM dbo.[udfEndeca_GetParentAccounts](a.IdAccountGroup, a.IdAccount)
+					ORDER BY [LEVEL] DESC
+					FOR XML PATH('')
+					), 1, 1, '')
+		FROM Cache_ParentAccounts a
+		WHERE IdAccountGroup = 170
+
+		UPDATE a
+		SET a.AccountHierarchy = CAST(a.IdAccountGroup AS VARCHAR)+'/'+STUFF((
+					SELECT '/' + CAST(IdAccount AS VARCHAR)
+					FROM dbo.[udfEndeca_GetParentAccounts](a.IdAccountGroup, a.IdAccount)
+					ORDER BY [LEVEL] DESC
+					FOR XML PATH('')
+					), 1, 1, '')
+		FROM Cache_ParentAccounts a
+		WHERE IdAccountGroup NOT IN(10,170)
 
 		UPDATE Cache_ParentAccounts
 		SET IdWebsite = 170
@@ -928,7 +1108,7 @@ BEGIN
 
 	BEGIN CATCH
 		ROLLBACK TRAN
-
+		SELECT ERROR_MESSAGE();
 		RETURN
 	END CATCH
 
@@ -1040,9 +1220,6 @@ BEGIN
 	FROM CRM_Listings.dbo.Refresh_Log
 	WHERE DATEDIFF(dd, LogDateTime, GETDATE()) > 30
 END
-
-GO
-
 GRANT EXEC
 	ON [dbo].usp_Cache_RefreshAccount
 	TO [crm]

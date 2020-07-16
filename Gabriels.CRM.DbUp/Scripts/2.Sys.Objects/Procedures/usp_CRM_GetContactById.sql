@@ -209,7 +209,7 @@ BEGIN
 				)
 			SET @IsDefault = 0
 
-		SELECT IdContact = a.IdContact
+		SELECT TOP 1 IdContact = a.IdContact
 			,IdParentContact = a.IdParentContact
 			,ParentContactName = ISNULL(c.FirstName, '') + ' ' + ISNULL(c.LastName, '')
 			,IdAgent = a.IdAgent
@@ -229,13 +229,13 @@ BEGIN
 			,IdContactStatus = a.IdContactStatus
 			,SubscribedToEmails = a.SubscribedToEmails
 			,(
-				SELECT (
-						CASE 
-							WHEN ISNULL(IdAgent, '') <> ''
-								THEN CAST(IdAgent AS VARCHAR)
-							ELSE 'from-company'
-							END
-						) + ','
+				SELECT STUFF(',' + (
+							CASE 
+								WHEN ISNULL(IdAgent, '') <> ''
+									THEN CAST(IdAgent AS VARCHAR)
+								ELSE 'from-company'
+								END
+							), 1, 1, '')
 				FROM Configuration_UnsubscribedEmails
 				WHERE IdWebsite = @IdWebsite
 					AND Email = cee.Email
@@ -266,12 +266,12 @@ BEGIN
 				END
 			,SavedListingsCount = CASE 
 				WHEN (@IsAdminMode = 0)
-					THEN dbo.udf_CRM_SavedEntryCount(d.IdUser, d.IdWebsite, 'Listing', NULL)
+					THEN dbo.udf_CRM_SavedEntryCount(d.IdUser, @IdWebsite, 'Listing', NULL)
 				ELSE 0
 				END
 			,SavedSearchesCount = CASE 
 				WHEN (@IsAdminMode = 0)
-					THEN dbo.udf_CRM_SavedEntryCount(d.IdUser, d.IdWebsite, 'Search', NULL)
+					THEN dbo.udf_CRM_SavedEntryCount(d.IdUser, @IdWebsite, 'Search', NULL)
 				ELSE 0
 				END
 			,IdUser = d.IdUser
@@ -288,6 +288,7 @@ BEGIN
 			,LeadTypeName = ltt.NAME
 			,a.IdAppUserConsultant
 			,d.DateAssigned
+			,a.IsAssignedThroughRouting
 		FROM dbo.Contact a WITH (NOLOCK)
 		LEFT JOIN dbo.Contact c WITH (NOLOCK) ON a.IdParentContact = c.IdContact
 		LEFT JOIN dbo.Lead d WITH (NOLOCK) ON a.IdContact = d.IdContact
@@ -369,7 +370,8 @@ BEGIN
 				)
 			AND 1 = (
 				CASE 
-					WHEN @CompanyLeadFlag IS NOT NULL AND d.IdLead IS NOT NULL
+					WHEN @CompanyLeadFlag IS NOT NULL
+						AND d.IdLead IS NOT NULL
 						AND ISNULL(d.LeadFlag, '') <> 'Company Lead'
 						THEN 0
 					ELSE 1
@@ -399,7 +401,7 @@ BEGIN
 
 	SELECT IdContactLocation
 		,NAME
-		,Region
+		,IdRegion
 	FROM ContactLocation WITH (NOLOCK)
 	WHERE Idcontact = @IdContact
 	ORDER BY NAME
@@ -575,6 +577,7 @@ BEGIN
 		,IdAgent
 		,AccountHierarchy
 		,AssignmentType
+		,DateAssigned
 	FROM ContactSecondaryOwners WITH (NOLOCK)
 	WHERE IdContact = @IdContact
 	ORDER BY AssignmentType
@@ -623,9 +626,16 @@ BEGIN
 		,''
 		,'' ------ To Satisfy Code side. Code side except a row to be returned
 
+	-- DO NOT MODIFY THE FOLLOWING LINE!! -- Mihai
 	SELECT *
 	FROM @ExternalSync
 	ORDER BY [ReSource] DESC
+
+	SELECT SharedIdAppUser AS Value
+	FROM Contact_Users
+	WHERE IdContact=@IdContact
+
+
 END
 GO
 

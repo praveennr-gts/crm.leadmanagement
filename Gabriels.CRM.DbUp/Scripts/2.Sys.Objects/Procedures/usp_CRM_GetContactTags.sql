@@ -24,6 +24,8 @@ BEGIN
 		,@AccountHierarchy VARCHAR(200)
 		,@DisplayCompanySendOnly BIT = 0
 		,@IdRole INT
+		,@IdWebsite INT
+		,@PrimaryAccountClient BIT = 0
 
 	SELECT @IdAccount = dbo.[udf_CRM_GetPrimaryAccount](IdAccountgroup, IdAccount)
 		,@IdAccountgroup = IdAccountgroup
@@ -35,6 +37,20 @@ BEGIN
 		,@AccountHierarchy = AccountHierarchy
 	FROM appuser WITH (NOLOCK)
 	WHERE IdAppUser = @IdAppUser
+
+	SELECT @IdWebsite = IdWebsite
+	FROM Cache_ParentAccounts WITH (NOLOCK)
+	WHERE IdAccountGroup = @IdAccountgroup
+		AND IdAccount = @IdAccount
+
+	IF EXISTS (
+			SELECT 1
+			FROM Configuration_WebsitePrimaryAccount
+			WHERE IdWebsite = @IdWebsite
+			)
+	BEGIN
+		SET @PrimaryAccountClient = 1
+	END
 
 	SELECT @IdRole = r.IdRole
 	FROM Roles r
@@ -66,7 +82,10 @@ BEGIN
 			OR @IdAccount = 0
 			OR co.IdAccount = 0
 			OR co.AccountHierarchy LIKE @AccountHierarchy + '%'
-			OR @AccountHierarchy LIKE co.AccountHierarchy + '%'
+			OR (
+				@AccountHierarchy LIKE co.AccountHierarchy + '%'
+				AND @PrimaryAccountClient = 0
+				)
 			)
 		AND (
 			co.IdAppUser = @IdAppUser
@@ -89,7 +108,6 @@ BEGIN
 			)
 	ORDER BY NAME
 END
-
 
 GRANT EXEC
 	ON [dbo].usp_CRM_GetContactTags

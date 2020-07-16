@@ -457,14 +457,16 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			var md5Hasher = new Mock<IMD5Hasher>();
 
 			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(() => new ApplicationUser());
-			accountDAL.Setup(dal => dal.UpdateApplicationUserAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(),
-				It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), 
-				It.IsAny<bool?>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(),
-				It.IsAny<bool?>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(),
-				It.IsAny<bool?>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(),
-				It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<decimal?>(),
-				It.IsAny<decimal?>(), It.IsAny<double?>(), It.IsAny<double?>(),
-				It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>())).Returns(Task.FromResult(1));
+			accountDAL.Setup(dal => dal.UpdateApplicationUserAsync(It.IsAny<string>(), It.IsAny<string>(),
+					It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(),
+					It.IsAny<string>(), It.IsAny<bool?>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(),
+					It.IsAny<bool?>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool?>(),
+					It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(),
+					It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(),
+					It.IsAny<decimal?>(), It.IsAny<decimal?>(), It.IsAny<double?>(), It.IsAny<double?>(),
+					It.IsAny<bool>(),
+					It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>()))
+				.Returns(Task.FromResult(1));
 
 			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object, timezoneBL.Object, md5Hasher.Object);
 
@@ -474,7 +476,31 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			//Assert
 			Assert.IsTrue(result);
 		}
-		
+
+		[Test]
+		public async Task Test_SetHelpVisibility()
+		{
+			//Arrange
+			var accountDAL = new Mock<IAccountDAL>();
+			var authBL = new Mock<IAuthorizationBL>();
+			var appUserProvider = new Mock<IApplicationUserProvider>();
+			var timezoneBL = new Mock<ITimeZoneBL>();
+			var md5Hasher = new Mock<IMD5Hasher>();
+
+			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(() => new ApplicationUser());
+
+			accountDAL.Setup(dal => dal.SetHelpVisibility(It.IsAny<int>(), It.IsAny<bool>()))
+				.Returns(Task.CompletedTask);
+
+			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object, timezoneBL.Object, md5Hasher.Object);
+
+			//Act
+			var result = await accountBL.SetHelpVisibility(It.IsAny<bool>());
+
+			//Assert
+			Assert.IsTrue(result);
+		}
+
 		[Test]
 		public async Task Test_GetSalesPipelineInfoAsync()
 		{
@@ -545,7 +571,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 		}
 
 
-		
+
 		[Test]
 		public async Task Test_GetAgentsByTeamAsync()
 		{
@@ -720,7 +746,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(() => new ApplicationUser { Website = new Website { IdWebsite = 1 } });
 
 			accountDAL.Setup(dal => dal.GetAgentsDetailsByIdsAsync(It.IsAny<int>(), It.IsAny<IEnumerable<StringValueInfo>>())).Returns(Task.FromResult((IEnumerable<AgentInfo>)new List<AgentInfo>()));
-			
+
 			timezoneBL.Setup(bl => bl.ConvertToServerTimeZone(It.IsAny<DateTime>(), It.IsAny<int>())).Returns(DateTime.Now);
 
 			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object, timezoneBL.Object, md5Hasher.Object);
@@ -825,6 +851,29 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 		}
 
 		[Test]
+		public async Task Test_GetDECityRealtyAndClearingCenterUsersAsync()
+		{
+			//Arrange
+			var accountDAL = new Mock<IAccountDAL>();
+			var authBL = new Mock<IAuthorizationBL>();
+			var appUserProvider = new Mock<IApplicationUserProvider>();
+			var timezoneBL = new Mock<ITimeZoneBL>();
+			var md5Hasher = new Mock<IMD5Hasher>();
+
+			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(() => new ApplicationUser { CurrentContext = new Context { IdAppUserContext = 1 } });
+			accountDAL.Setup(dal => dal.GetDECityRealtyAndClearingCenterUsersAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int?>())).Returns(Task.FromResult(new Tuple<IEnumerable<AgentInfo>, int>(new List<AgentInfo>(), 0)));
+			timezoneBL.Setup(bl => bl.ConvertToServerTimeZone(It.IsAny<DateTime>(), It.IsAny<int>())).Returns(DateTime.Now);
+
+			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object, timezoneBL.Object, md5Hasher.Object);
+
+			//Act
+			var result = await accountBL.GetDECityRealtyAndClearingCenterUsersAsync(It.IsAny<string>(), It.IsAny<int?>());
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
+		[Test]
 		public async Task Test_IsValidExchangeServerAccount()
 		{
 			//Arrange
@@ -837,7 +886,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 
 			exchangeServerDAL.Setup(dal => dal.ExistsInboxFolder(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>())).Returns(true);
 
-			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object, timezoneBL.Object, md5Hasher.Object,null, null, exchangeServerDAL.Object);
+			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object, timezoneBL.Object, md5Hasher.Object, null, null, exchangeServerDAL.Object);
 
 			//Act
 			var result = accountBL.IsValidExchangeServerAccount(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>());
@@ -856,7 +905,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			var timezoneBL = new Mock<ITimeZoneBL>();
 			var md5Hasher = new Mock<IMD5Hasher>();
 
-			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(() => new ApplicationUser { Website = new Website { IdWebsite = 0}, CurrentContext = new Context { IdAppUserContext = 1 } });
+			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(() => new ApplicationUser { Website = new Website { IdWebsite = 0 }, CurrentContext = new Context { IdAppUserContext = 1 } });
 			accountDAL.Setup(dal => dal.GetRegionsAsync(It.IsAny<int>())).Returns(Task.FromResult((IEnumerable<RegionInfo>)new List<RegionInfo>()));
 			timezoneBL.Setup(bl => bl.ConvertToServerTimeZone(It.IsAny<DateTime>(), It.IsAny<int>())).Returns(DateTime.Now);
 
@@ -887,6 +936,54 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 
 			//Act
 			var result = await accountBL.GetUserRolesAsync();
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
+		[Test]
+		public async Task Test_GetUsersAsync()
+		{
+			//Arrange
+			var accountDAL = new Mock<IAccountDAL>();
+			var authBL = new Mock<IAuthorizationBL>();
+			var appUserProvider = new Mock<IApplicationUserProvider>();
+			var timezoneBL = new Mock<ITimeZoneBL>();
+			var md5Hasher = new Mock<IMD5Hasher>();
+
+			accountDAL.Setup(dal => dal.GetUsersAsync(It.IsAny<int>(), It.IsAny<int?>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<bool?>()))
+				.Returns(Task.FromResult(new Tuple<IEnumerable<UserInfo>, int>(new List<UserInfo>(), It.IsAny<int>())));
+
+			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(() => new ApplicationUser { CurrentContext = new Context() });
+
+			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object, timezoneBL.Object, md5Hasher.Object);
+
+			//Act
+			var result = await accountBL.GetUsersAsync(It.IsAny<int?>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<bool?>());
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
+		[Test]
+		public async Task Test_GetOfficesForReassignAsync()
+		{
+			//Arrange
+			var accountDAL = new Mock<IAccountDAL>();
+			var authBL = new Mock<IAuthorizationBL>();
+			var appUserProvider = new Mock<IApplicationUserProvider>();
+			var timezoneBL = new Mock<ITimeZoneBL>();
+			var md5Hasher = new Mock<IMD5Hasher>();
+
+			accountDAL.Setup(dal => dal.GetUsersAsync(It.IsAny<int>(), It.IsAny<int?>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<bool?>()))
+				.Returns(Task.FromResult(new Tuple<IEnumerable<UserInfo>, int>(new List<UserInfo>(), It.IsAny<int>())));
+
+			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(() => new ApplicationUser { CurrentContext = new Context() });
+
+			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object, timezoneBL.Object, md5Hasher.Object);
+
+			//Act
+			var result = await accountBL.GetOfficesForReassignAsync(It.IsAny<int?>());
 
 			//Assert
 			Assert.IsNotNull(result);

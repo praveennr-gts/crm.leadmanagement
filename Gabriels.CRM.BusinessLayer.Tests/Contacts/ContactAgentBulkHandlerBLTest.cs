@@ -28,20 +28,26 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 				.Returns(Task.FromResult(new ApplicationUserInfo()));
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
-			.Returns(new ApplicationUser { Website = new Website() });
+				.Returns(new ApplicationUser {Website = new Website()});
 
-			contactsDAL.Setup(dal => dal.BulkUpdateContactAgentAsync(It.IsAny<IEnumerable<IntValueInfo>>(), It.IsAny<int>(), It.IsAny<string>())).Returns(Task.FromResult(false));
+			contactsDAL.Setup(dal =>
+				dal.BulkUpdateContactAgentAsync(It.IsAny<IEnumerable<IntValueInfo>>(), It.IsAny<int>(),
+					It.IsAny<string>())).Returns(Task.FromResult(false));
 
-			contactsDAL.Setup(dal => dal.BulkUpdateContactESAgentAsync(It.IsAny<IEnumerable<int>>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>())).Returns(Task.FromResult(false));
+			contactsDAL.Setup(dal => dal.BulkUpdateContactESAgentAsync(It.IsAny<IEnumerable<int>>(), It.IsAny<int>(),
+					It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()))
+				.Returns(Task.FromResult(false));
 
-			var contactAgentBulkHandlerBL = new ContactAgentBulkHandlerBL(applicationUserProvider.Object, contactsDAL.Object, accountDAL.Object);
+			var contactAgentBulkHandlerBL = new ContactAgentBulkHandlerBL(applicationUserProvider.Object,
+				contactsDAL.Object, accountDAL.Object);
 
 			//Act
-			AsyncTestDelegate testDelegate = async () => await contactAgentBulkHandlerBL.BulkUpdateContactAgentAsync(It.IsAny<IEnumerable<IntValue>>(), It.IsAny<string>());
+			AsyncTestDelegate testDelegate = async () =>
+				await contactAgentBulkHandlerBL.BulkUpdateContactAgentAsync(It.IsAny<IEnumerable<IntValue>>(),
+					It.IsAny<string>());
 
 			//Assert
 			Assert.DoesNotThrowAsync(testDelegate);
-
 		}
 	}
 }

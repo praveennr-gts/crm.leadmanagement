@@ -95,9 +95,9 @@ BEGIN
 		END
 	END
 
-	----------------------------------------------------------------------------------------------------------------------------
-	-- Generate Statistics
-	----------------------------------------------------------------------------------------------------------------------------
+	----------------------------------------------------------------------------------------------------------------------------  
+	-- Generate Statistics  
+	----------------------------------------------------------------------------------------------------------------------------  
 	CREATE TABLE #T (
 		IdCampaign INT
 		,ValidationStatus INT
@@ -107,20 +107,21 @@ BEGIN
 
 	IF @IdCampaignType = 10
 	BEGIN
-		SELECT IdCampaign
+		SELECT a.IdCampaign
 		INTO #T1
-		FROM [$ListingsAlertLinkedServer$].[CRM_ListingAlert].dbo.[ListingAlerts]
+		FROM [ext].[vw_ListingAlerts] a
+		INNER JOIN Campaign b ON a.IdCampaign = b.IdCampaign
 		WHERE (
 				(
 					@IdAccountGroup = 10
-					AND Idaccountgroup = @IdAccountGroup
-					AND Active = 1
-					AND IdAccount = @IdAccount
+					AND a.Idaccountgroup = @IdAccountGroup
+					AND a.Active = 1
+					AND b.IdAccount = @IdAccount
 					)
 				OR (
 					@IdAccountGroup <> 10
-					AND Idaccountgroup = @IdAccountGroup
-					AND Active = 1
+					AND a.Idaccountgroup = @IdAccountGroup
+					AND a.Active = 1
 					)
 				)
 
@@ -137,7 +138,8 @@ BEGIN
 		FROM dbo.CampaignEmail a WITH (NOLOCK)
 		INNER JOIN dbo.Campaign b WITH (NOLOCK) ON a.IdCampaign = b.IdCampaign
 		INNER JOIN #T1 bb ON b.IdCampaign = bb.IdCampaign
-		LEFT JOIN dbo.Lead d WITH (NOLOCK) ON b.IdLead = d.IdLead
+		LEFT JOIN [ext].[vw_Campaign_Leads] cl WITH (NOLOCK) ON cl.IdCampaign = bb.IdCampaign
+		LEFT JOIN dbo.Lead d WITH (NOLOCK) ON cl.IdLead = d.IdLead
 		LEFT JOIN dbo.Contact e WITH (NOLOCK) ON d.IdContact = e.IdContact
 		LEFT JOIN ContactSecondaryOwners CS WITH (NOLOCK) ON CS.IdContact = e.IdContact
 			AND @IsSecondaryOwners = 1
@@ -194,9 +196,7 @@ BEGIN
 		INNER JOIN dbo.Queue_DripEmail qd WITH (NOLOCK) ON a.IdCampaign = qd.IdCampaign
 		LEFT JOIN @ChildRoles CR ON CR.IdAgent = a.CreatedBy
 		WHERE (
-				(
-					a.CreatedBy = ISNULL(@IdAgent, a.CreatedBy)
-					)
+				((a.CreatedBy = ISNULL(@IdAgent, a.CreatedBy)) AND @IsSecondaryOwners=0)
 				OR qd.AuthenticationToken = @AuthenticationToken
 				OR CR.IdAgent IS NOT NULL
 				)
@@ -209,7 +209,10 @@ BEGIN
 				)
 			AND a.IdCampaignType = @IdCampaignType
 			AND (
-				(a.Active = 'Y' AND @ShowActive ='Y')
+				(
+					a.Active = 'Y'
+					AND @ShowActive = 'Y'
+					)
 				OR CAST(ISNULL(@ShowActive, 'N') AS CHAR) = 'N'
 				)
 			AND 1 = CASE 
@@ -219,7 +222,6 @@ BEGIN
 					THEN 1
 				ELSE 0
 				END
-
 
 		SELECT IdCampaign
 			,RowNumber
@@ -245,12 +247,12 @@ BEGIN
 			,a.ValidationStatus
 	END
 
-	----------------------------------------------------------------------------------------------------------------------------
-	-- Listing Search Campaigns
-	----------------------------------------------------------------------------------------------------------------------------
+	----------------------------------------------------------------------------------------------------------------------------  
+	-- Listing Search Campaigns  
+	----------------------------------------------------------------------------------------------------------------------------  
 	IF @IdCampaignType = 10
 	BEGIN
-		SELECT IdCampaign = a.IdCampaign
+		SELECT DISTINCT IdCampaign = a.IdCampaign
 			,CampaignName = a.Name
 			,Frequency = a.Frequency
 			,SerializedFilters = a.SerializedFilters
@@ -264,10 +266,10 @@ BEGIN
 			,EmailBounced = ISNULL(h.CNT, 0)
 			,CreatorName = ISNULL(AUP.FirstName + ' ' + AUP.LastName, '')
 			,SerializedSearchParameters = a.SerializedSearchParameters
-			,AlertType = ISNULL(a.AlertType,5)
+			,AlertType = ISNULL(a.AlertType, 5)
 			,IdTemplate = a.IdTemplate
 			,TemplateName = el.Name
-		FROM [$ListingsAlertLinkedServer$].CRM_ListingAlert.dbo.ListingAlerts a WITH (NOLOCK)
+		FROM [ext].[vw_ListingAlerts] a WITH (NOLOCK)
 		INNER JOIN Campaign cam ON a.idcampaign = cam.IdCampaign
 			AND cam.IdAccountGroup = @IdAccountGroup
 			AND (
@@ -275,7 +277,8 @@ BEGIN
 				OR @IdAccount = 0
 				OR cam.AccountHierarchy LIKE @AccountHierarchy + '%'
 				)
-		INNER JOIN dbo.Lead b WITH (NOLOCK) ON a.IdLead = b.IdLead
+		INNER JOIN [ext].[vw_Campaign_Leads] cl WITH (NOLOCK) ON cl.IdCampaign = cam.IdCampaign
+		INNER JOIN dbo.Lead b WITH (NOLOCK) ON cl.IdLead = b.IdLead
 		INNER JOIN dbo.Contact ct WITH (NOLOCK) ON b.IdContact = ct.IdContact
 		LEFT JOIN #T c ON a.IdCampaign = c.IdCampaign
 			AND c.ValidationStatus = 0
@@ -291,7 +294,7 @@ BEGIN
 		LEFT JOIN ContactSecondaryOwners CS WITH (NOLOCK) ON CS.IdContact = ct.IdContact
 			AND @IsSecondaryOwners = 1
 		LEFT JOIN @ChildRoles CR ON CR.IdAgent = CS.IdAgent
-		LEFT JOIN EmailTemplate el ON a.IdTemplate=el.IdEmailTemplate
+		LEFT JOIN EmailTemplate el ON a.IdTemplate = el.IdEmailTemplate
 		WHERE (
 				(
 					ct.IdAgent = ISNULL(@IdAgent, ct.IdAgent)
@@ -310,9 +313,9 @@ BEGIN
 		ORDER BY a.DateCreated DESC
 	END
 
-	----------------------------------------------------------------------------------------------------------------------------
-	-- Mass Email Campaigns (One Off)
-	----------------------------------------------------------------------------------------------------------------------------
+	----------------------------------------------------------------------------------------------------------------------------  
+	-- Mass Email Campaigns (One Off)  
+	----------------------------------------------------------------------------------------------------------------------------  
 	IF @IdCampaignType = 1000
 	BEGIN
 		SELECT a.IdCampaign
@@ -326,7 +329,7 @@ BEGIN
 			,a.ProcessStatus
 			,a.ScheduledDateTime
 			,'' AS ScheduleStatus
-			,--TO BE DEPRECATED -- ADDED FOR BACKWARD COMPATIBILITY
+			,--TO BE DEPRECATED -- ADDED FOR BACKWARD COMPATIBILITY  
 			ISNULL(b.PublicAccessToken, '') AS PublicAccessToken
 			,a.Active
 			,CreatorName = ISNULL(AU.FirstName + ' ' + AU.LastName, '')
@@ -374,9 +377,9 @@ BEGIN
 		FROM #MassEmailCampaigns
 	END
 
-	----------------------------------------------------------------------------------------------------------------------------
-	-- Lead Drip Marketing Workflow
-	----------------------------------------------------------------------------------------------------------------------------
+	----------------------------------------------------------------------------------------------------------------------------  
+	-- Lead Drip Marketing Workflow  
+	----------------------------------------------------------------------------------------------------------------------------  
 	IF @IdCampaignType = 50
 	BEGIN
 		SELECT a.IdCampaign
@@ -410,7 +413,7 @@ BEGIN
 			,IdContact = c.IdContact
 			,LeadName = ISNULL(c.Firstname, '') + ' ' + ISNULL(c.LastName, '')
 			,StartDate = g.StartDate
-			,--Scheduled start date, no UTC adjustment needed
+			,--Scheduled start date, no UTC adjustment needed  
 			Sequence = g.Sequence
 			,MaxSequence = i.MaxSequence
 			,IdDripMarketingWorkflow = h.IdDripMarketingWorkflow
@@ -450,9 +453,6 @@ BEGIN
 		ORDER BY a.Name
 	END
 END
-
-
-GO
 
 GRANT EXEC
 	ON [dbo].usp_CRM_GetCampaigns

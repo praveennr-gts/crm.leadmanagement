@@ -21,11 +21,13 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 
 		Task<TemplateShareOption> GetTemplateShareOptionAsync(int idAppUser, int idTemplate);
 
-		Task<IEnumerable<Template>> GetTemplatesAsync(bool? forEmail, IEnumerable<IntValue> idTemplateTags);
+		Task<Template> GetTemplateByIdAsync(int idTemplate);
 
-		Task<int> AddTemplateAsync(string name, string content, bool forPrint, bool forEmail, IEnumerable<IntValue> idTemplateTags);
+		Task<Tuple<IEnumerable<Template>, int>> GetTemplatesAsync(bool? forEmail, IEnumerable<IntValue> idTemplateTags, string searchTerm, int recordsFrom, int recordsTo);
 
-		Task<int> UpdateTemplateAsync(int idTemplate, string name, string content, bool forPrint, bool forEmail, IEnumerable<IntValue> idTemplateTags);
+		Task<int> AddTemplateAsync(string name, string content, string documentMetaData, bool forPrint, bool forEmail, IEnumerable<IntValue> idTemplateTags);
+
+		Task<int> UpdateTemplateAsync(int idTemplate, string name, string content, string documentMetaData, bool forPrint, bool forEmail, IEnumerable<IntValue> idTemplateTags);
 
 		Task<int> DeleteTemplateAsync(int idTemplate);
 
@@ -46,5 +48,8 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 		Task<int> SetFavoriteEmailTemplateAsync(int idEmailTemplate, bool isFavorite);
 
 		Task<IEnumerable<string>> GetEmailSubjectInvalidTermsAsync();
+
+		Task<bool> UpdateEmailTemplateAsync(int idEmailTemplate, string name, int? idEmailTemplateGroup,	string defaultCC, string defaultBCC, string defaultFrom, string subject, string body, string useTemplateStudio,	string additionalData = null, string socialMediaShareImageUrl = null);
+
 	}
 }

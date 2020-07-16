@@ -5,6 +5,11 @@ using Autofac.Extras.DynamicProxy;
 using Gabriels.CRM.BusinessLayer.Entities.Listings;
 using Gabriels.CRM.Common.Interceptors.Setup;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
+using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
+using Gabriels.CRM.Common.Enums;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.BusinessLayer.Entities.Listings.ListingsES;
+using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES;
 
 namespace Gabriels.CRM.BusinessLayer.Listings
 {
@@ -15,13 +20,11 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 		Task<AccountSummary> GetAccountSummaryAsync(string email, int idContact);
 
-		Task<Tuple<IEnumerable<Dictionary<string, string>>, long>> GetFilteredListingsAsync(int idWebsite, string accountHierarchy, int listingsQueryAccountFilterType, decimal? minPrice, decimal? maxPrice, int? bedrooms, int? bathrooms, IEnumerable<long> refinements, IEnumerable<string> attributes, int recordsFrom, int recordsTo);
-
 		Task<MarketPulseData> GetMarketPulseDataAsync(string addrZip);
 
 		Task<int> CreatePocketListingAsync(string listingInfo, string zipCode, string address, string addrDisplay, string city, string state, string country, string channel);
 
-		Task<bool> UpdatePocketListingAsync(int idListing, string listingInfo, string active, string zipCode, string address, string addrDisplay, string city, string state, string country, string channel);
+		Task<bool> UpdatePocketListingAsync(int idListing, string listingInfo, bool? active, string zipCode, string address, string addrDisplay, string city, string state, string country, string channel);
 
 		Task<IEnumerable<ListingExpenseCategory>> GetListingExpenseCategoriesByIdWebsiteAsync(int idWebsite);
 
@@ -29,7 +32,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 		Task<CrossMarketingListingShareOption> GetListingForCrossMarketingAsync(string idListing);
 
-		Task<IEnumerable<Dictionary<string, string>>> GetCrossMarketingListingsAsync();
+		Task<Tuple<IEnumerable<ListingES>, int>> GetCrossMarketingListingsAsync();
 
 		Task<bool> CheckIfCrossMarketingIsAvailableForListingAsync(string idListing);
 
@@ -43,12 +46,39 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 		Task<IEnumerable<string>> GetDailyQuickLookListingsByRegionAsync(string region);
 
-		Task<ListingImpressionsReportData> GetlistingImpressionsReportDataAsync(string idListing, int mode, DateTime? startDate, DateTime? endDate);
-
+		Task<ListingImpressionsReportData> GetListingImpressionsReportDataAsync(string idListing, int mode, DateTime? startDate, DateTime? endDate);
+		
 		Task<IEnumerable<PocketListing>> GetPocketListingsAsync();
 
-		Task<PocketListing> GetPocketListingByIdAsync(int idListing);
-
+		Task<PocketListing> GetPocketListingByIdAsync(int idListing, int idAppUserContext = -1);
+		
 		Task<string> GetRegionalCorporateAddressAsync();
+
+		Task<ListingES> GetListingByIdMLSAsync(string IdMLS, ElasticSearchType elasticSearchType = ElasticSearchType.Listings);
+
+		Task<Tuple<IEnumerable<ListingES>, int>> GetFilteredListingsAsync(Dictionary<string, object> filters,
+			ListingFilterType filterType = ListingFilterType.All,
+			ElasticSearchType elasticSearchType = ElasticSearchType.Listings, string[] fields = null,
+			bool excludeFields = false);
+
+		Task<Tuple<IEnumerable<ListingES>, int>> GetRecordsByIdsAsync(string accountHierarchy, string[] ids, string[] fields = null, ElasticSearchType elasticSearchType = ElasticSearchType.Listings);
+
+		Task<Tuple<IEnumerable<ListingES>, int>> GetListingsByIdMLSAndZipAsync(string accountHierarchy, string[] channels, string idMLS, string zip, string[] fields = null);
+
+		Task<Tuple<IEnumerable<ListingES>, int>> GetRecordByIdAgentAsync(string accountHierarchy, string idAgent, string[] fields = null, ElasticSearchType elasticSearchType = ElasticSearchType.Listings);
+
+		Task<IEnumerable<ListingAgent>> GetAgentContactInfoAsync(IEnumerable<string> idAgents);
+
+		Task<ListingExtraData> GetListingExtraInfoAsync(string accountHierarchy, string idListing);
+
+		Task<ListingData> GetListingInfoAsync(string accountHierarchy, string idListing);
+
+		Task<IEnumerable<ListingDataMultimedia>> GetListingMultimediaAsync(string accountHierarchy, string idListing);
+
+		Task<ListingES> GetRandomListingAsync(string accountHierarchy);
+
+		Task<IEnumerable<String>> GetListingIdAgentsSharedAsync(string idListing);
+
+
 	}
 }

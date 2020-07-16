@@ -1,11 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
-using Autofac.Extras.DynamicProxy;
+﻿using Autofac.Extras.DynamicProxy;
 using Gabriels.CRM.Common.Interceptors.Setup;
 using Gabriels.CRM.DataAccessLayer.Entities.Account;
 using Gabriels.CRM.DataAccessLayer.Entities.Authorization;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace Gabriels.CRM.DataAccessLayerContracts.Account
 {
@@ -30,12 +30,18 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Account
 
 		Task<int> UpdateApplicationUserAsync(string email, string password, string facebookUrl, string twitterUrl,
 			string idNotificationPreference, string linkedInUrl, string realtorProfileUrl, string authenticationToken,
-			bool? googleSyncEnabled, string googleSyncAccessToken, string googleSyncExpirationDate, string googleSyncRefreshToken,
-			bool? exchangeSyncEnabled, string exchangeSyncAccessToken, string exchangeSyncExpirationDate, string exchangeSyncRefreshToken,
-			bool? exchangeServerSyncEnabled, string exchangeServerEmail, string exchangeServerLogin, string exchangeServerPassword, string exchangeServer,
-			string leadRoutingEnabled, string instagramUrl, string contactEmail, string contactMobile, string contactWebsite,
-			string profileImageUrl, decimal? salesGoal, decimal? rentalsGoal, double? salesCommissionGoal, double? rentalsCommissionGoal,
-			bool followUpSMS, bool followUpEmail, bool followUpCalendar, bool includeMyListingInDailyQuickLook, bool confluenceHelpEnabled);
+			bool? googleSyncEnabled, string googleSyncAccessToken, string googleSyncExpirationDate,
+			string googleSyncRefreshToken, bool? exchangeSyncEnabled, string exchangeSyncAccessToken,
+			string exchangeSyncExpirationDate, string exchangeSyncRefreshToken, bool? exchangeServerSyncEnabled,
+			string exchangeServerEmail, string exchangeServerLogin, string exchangeServerPassword,
+			string exchangeServer, string leadRoutingEnabled, string instagramUrl, string contactEmail,
+			string contactMobile, string contactWebsite, string profileImageUrl, decimal? salesGoal,
+			decimal? rentalsGoal, double? salesCommissionGoal, double? rentalsCommissionGoal, bool followUpSMS,
+			bool followUpEmail, bool followUpCalendar, bool includeMyListingInDailyQuickLook,
+			bool authorizeLogInAs = false);
+
+		Task SetHelpVisibility(int idAppUser, bool confluenceHelpEnabled);
+
 		Task<SalesPipelineInfo> GetSalesPipelineInfoAsync(int idAppUserContext, DateTime startDate, DateTime endDate);
 
 		Task<RentalsPipelineInfo> GetRentalsPipelineInfoAsync(int idAppUserContext, DateTime startDate, DateTime endDate);
@@ -63,19 +69,37 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Account
 		Task<IEnumerable<AgentInfo>> GetAgentsDetailsByIdsAsync(int idWebsite, IEnumerable<StringValueInfo> idAgents);
 
 		Task<Tuple<IEnumerable<AgentInfo>, int>> GetDEClearingCenterAgentsAsync(int idAppUserContext, string searchTerm, int? maxNoOfAgents);
-		
+
 		Task<Tuple<IEnumerable<AgentInfo>, int>> GetDECityRealtyAgentsAsync(int idAppUserContext, string searchTerm, int? maxNoOfAgents);
+
+		Task<Tuple<IEnumerable<AgentInfo>, int>> GetDECityRealtyAndClearingCenterUsersAsync(int idAppUserContext, string searchTerm, int? maxNoOfAgents);
 
 		Task<IEnumerable<AgentInfo>> GetDEConsultants(int idAppUserContext);
 
 		Task<IEnumerable<AgentInfo>> GetDECityRealtyConsultantsAndManagers(int idAppUserContext);
 
-		Task<IEnumerable<AgentInfo>> GetTeamMembersByTeamLeadIdAppUserAsync(int idAppUser);
+		Task<IEnumerable<AgentInfo>> GetTeamMembersThatAllowContactsByTeamLeadAsync(int idAppUser);
 
 		Task<IEnumerable<AgentInfo>> GetTeamMembersByIdAppUserForListingsAsync(int idAppUser);
 
 		Task<IEnumerable<RegionInfo>> GetRegionsAsync(int idWebsite);
 
 		Task<IEnumerable<RoleInfo>> GetUserRolesAsync(int idAppUserContext);
+
+		Task<Tuple<IEnumerable<UserInfo>, int>> GetUsersAsync(int idAppUserContext,
+																int? recordsFrom,
+																int? recordsTo,
+																string searchTerm,
+																int? idRole,
+																int? idUserStatus,
+																string orderBy,
+																bool? orderAscending);
+
+		Task<IEnumerable<OfficeInfo>> GetOfficesForReassignAsync(int idAppUserContext, int? idRegion);
+		
+		Task<AppUserInfo> UpdateAppUserSync(int loggedIdAppUserContext, int idAppUserPassed, bool active, string password);
+
+		Task<int> AddEmailNotification(int idAppUser, int idNotificationType, string notificationData,
+			string comments);
 	}
 }

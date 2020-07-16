@@ -25,6 +25,12 @@ BEGIN
 		,@ShowDefaultTemplates BIT = 1
 		,@ShowDefaultTemplatesForAgents BIT = 1
 		,@AccountHierarchy NVARCHAR(200)
+		,@IdRegion INT
+		,@SortByColumnChange BIT = 0
+	DECLARE @RegionAccountHierarchy TABLE (
+		AccountHierarchy NVARCHAR(300)
+		,IdAccountGroup INT
+		)
 	DECLARE @Templates TABLE (
 		IdEmailTemplate INT
 		,IdEmailTemplateType INT
@@ -43,6 +49,7 @@ BEGIN
 		,AllowUpdate CHAR(1)
 		,useTemplateStudio CHAR(1)
 		,ShareType TINYINT
+		,SocialMediaShareImageUrl VARCHAR(500)
 		,RowNumber INT
 		)
 
@@ -58,11 +65,32 @@ BEGIN
 	--08/31/15: Adjust dates with UTC offset for display  
 	SET @IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
 
+	IF @IdEmailTemplateType = 1030
+	BEGIN
+		SET @SortByColumnChange = 1
+	END
+
 	SELECT @IdWebsite = ClientIdWebSite
 		,@AccountHierarchy = AccountHierarchy
 	FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
+
+	SELECT @IdRegion = IdRegion
+	FROM Regions
+	WHERE RegionIdWebsite = @IdWebsite
+
+	INSERT INTO @RegionAccountHierarchy (
+		AccountHierarchy
+		,IdAccountGroup
+		)
+	SELECT A.AccountHierarchy
+		,A.IdAccountGroup
+	FROM Cache_ParentAccounts A WITH (NOLOCK)
+	INNER JOIN RegionAccountsLink B ON A.IdAccountGroup = B.IdAccountGroup
+		AND A.IdAccount = B.IdAccount
+	WHERE A.IdAccountGroup = @IdAccountGroup
+		AND B.IdRegion = @IdRegion
 
 	IF EXISTS (
 			SELECT TOP 1 1
@@ -123,6 +151,7 @@ BEGIN
 					THEN 1
 				ELSE 2
 				END AS 'ShareType'
+			,SocialMediaShareImageUrl
 			,ROW_NUMBER() OVER (
 				ORDER BY NAME ASC
 				) AS RowNumber
@@ -142,8 +171,8 @@ BEGIN
 			AND b.RowNo = 1
 		LEFT JOIN Cache_ParentAccounts CP ON a.IdAccountGroup = CP.IdAccountGroup
 			AND a.IdAccount = CP.IdAccount
-		LEFT JOIN Configuration_CorpRegionWebsiteMapping CCRM ON CCRM.CorpIdWebsite=CP.IdWebSite 
-		AND CCRM.RegionIdWebsite=@IdWebsite
+		LEFT JOIN Configuration_CorpRegionWebsiteMapping CCRM ON CCRM.CorpIdWebsite = CP.IdWebSite
+			AND CCRM.RegionIdWebsite = @IdWebsite
 		WHERE (
 				(
 					(
@@ -183,8 +212,7 @@ BEGIN
 				)
 			AND (
 				CP.ClientIdWebSite = @IdWebsite
-				OR
-				CCRM.RegionIdWebsite IS NOT NULL
+				OR CCRM.RegionIdWebsite IS NOT NULL
 				OR (
 					CP.ClientIdWebSite IS NULL
 					AND a.IdAccountGroup = 0
@@ -223,6 +251,7 @@ BEGIN
 					THEN 1
 				ELSE 2
 				END AS 'ShareType'
+			,SocialMediaShareImageUrl
 			,ROW_NUMBER() OVER (
 				ORDER BY DateModified DESC
 				) RowNumber
@@ -242,8 +271,9 @@ BEGIN
 			AND b.RowNo = 1
 		LEFT JOIN dbo.Cache_ParentAccounts CP WITH (NOLOCK) ON a.IdAccount = CP.IdAccount
 			AND a.IdAccountGroup = CP.IdAccountGroup
-		LEFT JOIN Configuration_CorpRegionWebsiteMapping CCRM ON CCRM.CorpIdWebsite=CP.IdWebSite 
-		AND CCRM.RegionIdWebsite=@IdWebsite
+		LEFT JOIN Configuration_CorpRegionWebsiteMapping CCRM ON CCRM.CorpIdWebsite = CP.IdWebSite
+			AND CCRM.RegionIdWebsite = @IdWebsite
+		LEFT JOIN @RegionAccountHierarchy AH ON AH.IdAccountGroup = CP.IdAccountGroup
 		WHERE (
 				(
 					(
@@ -256,7 +286,14 @@ BEGIN
 						(
 							a.IdAccount = @IdAccount
 							OR a.AccountHierarchy LIKE @AccountHierarchy + '%'
-							OR @AccountHierarchy LIKE a.AccountHierarchy + '%'
+							OR (
+								@AccountHierarchy LIKE a.AccountHierarchy + '%'
+								AND @ShowDefaultTemplates = 1
+								)
+							OR (
+								a.AccountHierarchy LIKE AH.AccountHierarchy + '%'
+								AND @ShowDefaultTemplates = 0
+								)
 							)
 						OR (
 							a.IdAccount = 0
@@ -337,8 +374,16 @@ BEGIN
 					THEN 1
 				ELSE 2
 				END AS 'ShareType'
+			,SocialMediaShareImageUrl
 			,ROW_NUMBER() OVER (
-				ORDER BY DateModified DESC
+				ORDER BY CASE 
+						WHEN @SortByColumnChange = 0
+							THEN DateModified
+						END DESC
+					,CASE 
+						WHEN @SortByColumnChange = 1
+							THEN a.IsShared
+						END DESC
 				) RowNumber
 		FROM dbo.EmailTemplate a WITH (NOLOCK)
 		LEFT JOIN (
@@ -356,9 +401,8 @@ BEGIN
 			AND b.RowNo = 1
 		LEFT JOIN Cache_ParentAccounts CP ON a.IdAccountGroup = CP.IdAccountGroup
 			AND a.IdAccount = CP.IdAccount
-		LEFT JOIN Configuration_CorpRegionWebsiteMapping CCRM ON CCRM.CorpIdWebsite=CP.IdWebSite 
-		AND CCRM.RegionIdWebsite=@IdWebsite
-
+		LEFT JOIN Configuration_CorpRegionWebsiteMapping CCRM ON CCRM.CorpIdWebsite = CP.IdWebSite
+			AND CCRM.RegionIdWebsite = @IdWebsite
 		WHERE (
 				(
 					(
@@ -402,8 +446,14 @@ BEGIN
 				OR CCRM.RegionIdWebsite IS NOT NULL
 				OR (
 					CP.ClientIdWebSite IS NULL
-					AND (a.IdAccountGroup = 0 OR
-					(a.IdAccountGroup = 10 AND @IdAccountGroup=10 AND a.IdAccount=0))
+					AND (
+						a.IdAccountGroup = 0
+						OR (
+							a.IdAccountGroup = 10
+							AND @IdAccountGroup = 10
+							AND a.IdAccount = 0
+							)
+						)
 					)
 				)
 	END
@@ -430,6 +480,7 @@ BEGIN
 				THEN 0
 			ELSE 1
 			END IsFavorite
+		,SocialMediaShareImageUrl
 		,RowNumber
 	FROM @Templates T
 	LEFT JOIN FavoriteEmailTemplates F WITH (NOLOCK) ON T.IdEmailTemplate = F.IdEmailTemplate
@@ -440,7 +491,6 @@ BEGIN
 	SELECT ISNULL(MAX(RowNumber), 0) AS TotalResults
 	FROM @Templates
 END
-
 GO
 
 GRANT EXEC

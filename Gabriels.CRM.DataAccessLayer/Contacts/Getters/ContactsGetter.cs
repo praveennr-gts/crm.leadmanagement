@@ -27,6 +27,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 
 		public async Task<Tuple<IEnumerable<ContactESInfo>, int>> GetAsync(
 																	string accountHierarchy,
+																	int idAppUser,
 																	string idAgent,
 																	IEnumerable<int> idContacts,
 																	IEnumerable<string> tags,
@@ -43,8 +44,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 																	string leadFlag,
 																	IEnumerable<int> idAppUserConsultants,
 																	bool secondaryOwnerAssignment,
-																	bool allowAccessAgentContacts,
-																	bool allowAccessBrokerContacts,
+																	bool allowBrokerAccessAgentContacts,
 																	IEnumerable<string> teamMemberIdAgents,
 																	bool? syncWithResource)
 		{
@@ -58,19 +58,22 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 								   _contactSearchFilterProvider.GetContactStatusesFilter(contactStatusesKeys) &&
 								   _contactSearchFilterProvider.GetLeadTypesFilter(leadTypeKeys) &&
 								   _contactSearchFilterProvider.GetLeadFlagFilter(leadFlag) &&
-								   _contactSearchFilterProvider.GetConsultantsFilter(idAppUserConsultants, secondaryOwnerAssignment) &&
-									_contactSearchFilterProvider.GetSyncWithResourceFilter(syncWithResource);
+								   _contactSearchFilterProvider.GetConsultantsFilter(idAppUserConsultants, secondaryOwnerAssignment);
 
-				var agentFilter = _contactSearchFilterProvider.GetAgentFilter(idAgent, allowAccessAgentContacts, allowAccessBrokerContacts, sharedTags) ||
+				var agentFilter = _contactSearchFilterProvider.GetAgentFilter(idAgent, allowBrokerAccessAgentContacts, sharedTags) ||
 									_contactSearchFilterProvider.GetAgentFilter(teamMemberIdAgents);
 
 				var accountFilter = _contactSearchFilterProvider.GetAccountHierarchyFilter(accountHierarchy);
 
-
 				var secondaryOwnerFilter = _contactSearchFilterProvider.GetSecondaryOwnerFilter(accountHierarchy);
 
+				var syncWithResourceFilter = _contactSearchFilterProvider.GetSyncWithResourceFilter(syncWithResource);
 
-				var queryContainer = miscFilter && agentFilter && (accountFilter || secondaryOwnerFilter);
+				var sharedIdAppUserContactFilter = _contactSearchFilterProvider.GetSharedIdAppUserContactFilter(idAppUser);
+
+				var queryContainer = syncWithResourceFilter && miscFilter &&
+				                     (agentFilter || sharedIdAppUserContactFilter) &&
+				                     (accountFilter || secondaryOwnerFilter);
 
 				var sortDescriptor = _contactSortDescriptorProvider.GetSortDescriptor(orderBy, orderAscending);
 

@@ -11,6 +11,7 @@ GO
 CREATE PROCEDURE [dbo].[usp_Project_GetTaskDetails]
 	@IdTask INT
 	,@IdAppUser INT
+	,@IdContactTypeGroups VARCHAR(MAX) = ''
 AS
 BEGIN
 	SET NOCOUNT ON;
@@ -84,6 +85,7 @@ BEGIN
 				,@IdStatusGroups = IdStatusGroups
 				,@IdTagGroups = IdTagGroups
 				,@IdLeadTypeGroups = IdLeadTypeGroups
+				,@IdContactTypeGroups = IdContactTypeGroups
 			FROM ApprovalQueue_Tasks_EmailDetails
 			WHERE IdTask = @IdTask
 
@@ -114,6 +116,14 @@ BEGIN
 			BEGIN
 				SET @RecipientType = 'Lead Types '
 				SET @sql = 'SELECT STUFF( (SELECT '','' + ISNULL(Name,'''') FROM dbo.LeadType WHERE IdleadType IN(' + @IdLeadTypeGroups + ') FOR XML PATH ('''')), 1, 1, '''')'
+
+				INSERT INTO #Recipient
+				EXEC sp_executesql @sql
+			END
+			ELSE IF ISNULL(@IdContactTypeGroups, '') <> ''
+			BEGIN
+				SET @RecipientType = 'Contact Types '
+				SET @sql = 'SELECT STUFF( (SELECT '','' + ISNULL(Name,'''') FROM dbo.Contact_ContactTypes WHERE IdContactType IN(' + @IdContactTypeGroups + ') FOR XML PATH ('''')), 1, 1, '''')'
 
 				INSERT INTO #Recipient
 				EXEC sp_executesql @sql

@@ -1,29 +1,41 @@
 ﻿using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Base;
+using Gabriels.CRM.BusinessLayer.Contacts;
+using Gabriels.CRM.BusinessLayer.Contacts.Searchers;
 using Gabriels.CRM.BusinessLayer.Entities.QuickSearch;
 using Gabriels.CRM.Common.Authorization;
-using Gabriels.CRM.DataAccessLayerContracts.Contacts.Getters;
+using Gabriels.CRM.DataAccessLayer.Entities.Contacts.Constants;
 
 namespace Gabriels.CRM.BusinessLayer.QuickSearch.Searcher
 {
 	public class CustomerDetailsSearcher : BaseBL, ISearcher
 	{
 		private readonly IApplicationUserProvider _applicationUserProvider;
-		private readonly ICustomerDetailsQuickSearchResultsGetter _customerDetailsQuickSearchResultsGetter;
+		private readonly IContactsBL _contactsBL;
+		private readonly IContactsSearcher _contactsSearcher;
 
-		public CustomerDetailsSearcher(IApplicationUserProvider applicationUserProvider, ICustomerDetailsQuickSearchResultsGetter customerDetailsQuickSearchResultsGetter)
+		public CustomerDetailsSearcher(IApplicationUserProvider applicationUserProvider, IContactsBL contactsBL, IContactsSearcher contactsSearcher)
 		{
 			_applicationUserProvider = applicationUserProvider;
-			_customerDetailsQuickSearchResultsGetter = customerDetailsQuickSearchResultsGetter;
+			_contactsBL = contactsBL;
+			_contactsSearcher = contactsSearcher;
 		}
 
 		public async Task<IEnumerable<QuickSearchResultItem>> GetQuickSearchResultsAsync(int idAppUser, string searchTerm, int resultCount, CancellationToken cancellationToken)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var results = await _customerDetailsQuickSearchResultsGetter.GetAsync(user.AccountHierarchy, user.IdAgent, searchTerm, resultCount, cancellationToken);
+			var contactTypes = await _contactsBL.GetContactTypesAsync(user.Website.IdWebsite);
+
+			var results = await _contactsSearcher.SearchContactsAsync(
+				user.IdAgent,
+				recordsTo: resultCount,
+				searchTerm: searchTerm,
+				contactTypes: contactTypes.Where(c => c.Key == ContactTypeKeys.Customer)
+			);
 
 			return Mapper.Map<IEnumerable<QuickSearchResultItem>>(results);
 		}

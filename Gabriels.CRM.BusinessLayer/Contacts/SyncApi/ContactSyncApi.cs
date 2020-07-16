@@ -2,6 +2,7 @@
 using RestSharp;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 
 namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
 {
@@ -17,10 +18,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
         /// <returns></returns>
         public ContactSyncApi(ApiClient apiClient = null)
         {
-            if (apiClient == null) // use the default one in Configuration
-                this.ApiClient = Configuration.DefaultApiClient;
-            else
-                this.ApiClient = apiClient;
+            // if apiClient sent as parameter is null, use the default one in Configuration
+            this.ApiClient = apiClient ?? Configuration.ProdApiClient;
         }
 
         /// <summary>
@@ -30,6 +29,24 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
         public ContactSyncApi(string basePath)
         {
             this.ApiClient = new ApiClient(basePath);
+        }
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="ContactSyncApi"/> class.
+        /// </summary>
+        /// <returns></returns>
+        public ContactSyncApi(string basePath, string token)
+        {
+            this.ApiClient = new ApiClient(basePath, token);
+        }
+
+        /// <summary>
+        /// Gets the base path of the API client.
+        /// </summary>
+        /// <value>The base path</value>
+        public string BasePath()
+        {
+            return this.ApiClient.BasePath;
         }
 
         /// <summary>
@@ -43,13 +60,22 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
         }
 
         /// <summary>
-        /// Gets the base path of the API client.
+        /// Gets the authorization token of the API client.
         /// </summary>
-        /// <param name="basePath">The base path</param>
-        /// <value>The base path</value>
-        public string GetBasePath(string basePath)
+        /// <value>The authorization token</value>
+        public string Token()
         {
-            return this.ApiClient.BasePath;
+            return this.ApiClient.Token;
+        }
+
+        /// <summary>
+        /// Sets the authorization token of the API client.
+        /// </summary>
+        /// <param name="token">The authorization token</param>
+        /// <value>The authorization token</value>
+        public void SetToken(string token)
+        {
+            this.ApiClient.Token = token;
         }
 
         /// <summary>
@@ -61,9 +87,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
         /// <summary>
         /// Create contact Create a new contact.
         /// </summary>
-        /// <param name="body">Contact object that needs to be added.</param> 
+        /// <param name="body">Contact object that needs to be added.</param>
         /// <returns>ApiResponse</returns>            
-        public CustomerOperationResponse CreateContact(SyncContact body)
+        public async Task<CustomerOperationResponse> CreateContactAsync(SyncContact body)
         {
             // verify the required parameter 'body' is set
             if (body == null)
@@ -98,7 +124,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
             var authSettings = new[] {"ReSource"};
 
             // make the HTTP request
-            var response = (IRestResponse) ApiClient.CallApi(path, Method.POST, queryParams, postBody, headerParams, formParams, fileParams, authSettings);
+            var response = (IRestResponse) await ApiClient.CallApiAsync(path, Method.POST, queryParams, postBody, headerParams, formParams, fileParams, authSettings);
 
             if (((int) response.StatusCode) >= 400)
             {
@@ -115,20 +141,14 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
         /// <summary>
         /// Creates list of contacts with given list. 
         /// </summary>
-        /// <param name="body">List of contacts object</param> 
+        /// <param name="body">List of contacts object</param>
         /// <returns><list type="CustomerOperationResponse" /></returns>            
-        public List<CustomerOperationResponse> CreateContactsWithList(List<SyncContact> body)
+        public async Task<List<CustomerOperationResponse>> CreateContactsWithListAsync(List<SyncContact> body)
         {
             // verify the required parameter 'body' is set
             if (body == null)
             {
                 throw new ApiException(400, "Missing required parameter 'body' when calling CreateContactsWithList");
-            }
-            
-            // verify the required parameter 'email' is set
-            if (body.Any(contact => string.IsNullOrWhiteSpace(contact.Email)))
-            {
-                throw new ApiException(400, "Missing required parameter 'email' when calling CreateContactsWithList");
             }
 
             // verify the required parameter 'agentEmail' is set
@@ -152,19 +172,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
             var authSettings = new[] {"ReSource"};
 
             // make the HTTP request
-            var response = (IRestResponse) ApiClient.CallApi(path, Method.POST, queryParams, postBody, headerParams, formParams, fileParams, authSettings);
-
-            //TODO: see if this is true!
-            // Do no throw error here because we can't process the good ones anymore.
-            //if (((int) response.StatusCode) >= 400)
-            //{
-            //    throw new ApiException((int) response.StatusCode, $"Error calling CreateContactsWithList: {response.Content}", response.Content);
-            //}
-            //else if (((int) response.StatusCode) == 0)
-            //{
-            //    throw new ApiException((int) response.StatusCode, $"Error calling CreateContactsWithList: {response.ErrorMessage}", response.ErrorMessage);
-            //}
-
+            var response = (IRestResponse) await ApiClient.CallApiAsync(path, Method.POST, queryParams, postBody, headerParams, formParams, fileParams, authSettings);
+            
             return (List<CustomerOperationResponse>) ApiClient.Deserialize(response.Content, typeof(List<CustomerOperationResponse>), response.Headers);
         }
 
@@ -174,7 +183,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
         /// <param name="syncedContactId">The Id of the contact that needs to be deleted.</param>
         /// <param name="agentEmail">The agent's email that owns the contact.</param>
         /// <returns>ApiResponse</returns>            
-        public void DeleteContact(int syncedContactId, string agentEmail)
+        public async Task DeleteContactAsync(int syncedContactId, string agentEmail)
         {
             // verify the required parameter 'syncedContactId' is set
             if (syncedContactId <= 0)
@@ -196,13 +205,12 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
             var headerParams = new Dictionary<string, string>();
             var formParams = new Dictionary<string, string>();
             var fileParams = new Dictionary<string, FileParameter>();
-            string postBody = null;
 
             // authentication setting, if any
             var authSettings = new[] {"ReSource"};
 
             // make the HTTP request
-            var response = (IRestResponse) ApiClient.CallApi(path, Method.DELETE, queryParams, postBody, headerParams, formParams, fileParams, authSettings);
+            var response = (IRestResponse) await ApiClient.CallApiAsync(path, Method.DELETE, queryParams, null, headerParams, formParams, fileParams, authSettings);
 
             if (((int) response.StatusCode) >= 400)
             {
@@ -212,23 +220,21 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
             {
                 throw new ApiException((int) response.StatusCode, "Error calling DeleteContact: " + response.ErrorMessage, response.ErrorMessage);
             }
-
-            //return (CustomerOperationResponse)ApiClient.Deserialize(response.Content, typeof(CustomerOperationResponse), response.Headers);
         }
 
         /// <summary>
         /// Update contact Update an existing contact.
         /// </summary>
         /// <param name="syncedContactId">The Id of the contact that needs to be updated.</param> 
-        /// <param name="body">Updated contact object</param> 
+        /// <param name="body">Updated contact object</param>
         /// <returns>ApiResponseSuccess</returns>            
-        public CustomerOperationResponse UpdateContact(int syncedContactId, SyncContact body)
+        public async Task<CustomerOperationResponse> UpdateContactAsync(int syncedContactId, SyncContact body)
         {
             // verify the required parameter 'syncedContactId' is set
             if (syncedContactId <= 0)
             {
                 //throw new ApiException(400, "Missing required parameter 'syncedContactId' when calling UpdateContact");
-                return CreateContact(body);
+                return await CreateContactAsync(body);
             }
 
             // verify the required parameter 'body' is set
@@ -265,7 +271,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
             var authSettings = new[] {"ReSource"};
 
             // make the HTTP request
-            var response = (IRestResponse) ApiClient.CallApi(path, Method.PUT, queryParams, postBody, headerParams, formParams, fileParams, authSettings);
+            var response = (IRestResponse) await ApiClient.CallApiAsync(path, Method.PUT, queryParams, postBody, headerParams, formParams, fileParams, authSettings);
 
             if (((int) response.StatusCode) >= 400)
             {
@@ -282,27 +288,14 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
         /// <summary>
         /// Update contacts Updates a list of contacts with given list.
         /// </summary>
-        /// <param name="syncedContactIds">The Id of the contact that needs to be updated.</param> 
-        /// <param name="body">Updated list of contacts objects.</param> 
+        /// <param name="body">Updated list of contacts objects.</param>
         /// <returns>ApiResponseForList</returns>            
-        public List<CustomerOperationResponse> UpdateContactsWithList(List<int> syncedContactIds, List<SyncContact> body)
+        public async Task<List<CustomerOperationResponse>> UpdateContactsWithListAsync(List<SyncContact> body)
         {
-            // verify the required parameter 'syncedContactIds' is set
-            if (syncedContactIds == null)
-            {
-                throw new ApiException(400, "Missing required parameter 'syncedContactIds' when calling UpdateContactsWithList");
-            }
-
             // verify the required parameter 'body' is set
             if (body == null || body.Count < 1)
             {
                 throw new ApiException(400, "Missing required parameter 'body' when calling UpdateContactsWithList");
-            }
-            
-            // verify the required parameter 'email' is set
-            if (body.Any(contact => string.IsNullOrWhiteSpace(contact.Email)))
-            {
-                throw new ApiException(400, "Missing required parameter 'email' when calling CreateContactsWithList");
             }
 
             // verify the required parameter 'agentEmail' is set
@@ -326,19 +319,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
             var authSettings = new[] {"ReSource"};
 
             // make the HTTP request
-            var response = (IRestResponse) ApiClient.CallApi(path, Method.PUT, queryParams, postBody, headerParams, formParams, fileParams, authSettings);
-
-            //TODO: see if this is true!
-            // Do no throw error here because we can't process the good ones anymore.
-            //if (((int) response.StatusCode) >= 400)
-            //{
-            //    throw new ApiException((int) response.StatusCode, $"Error calling UpdateContactsWithList: {response.Content}", response.Content);
-            //}
-            //else if (((int) response.StatusCode) == 0)
-            //{
-            //    throw new ApiException((int) response.StatusCode, $"Error calling UpdateContactsWithList: {response.ErrorMessage}", response.ErrorMessage);
-            //}
-
+            var response = (IRestResponse) await ApiClient.CallApiAsync(path, Method.PUT, queryParams, postBody, headerParams, formParams, fileParams, authSettings);
+            
             return (List<CustomerOperationResponse>) ApiClient.Deserialize(response.Content, typeof(List<CustomerOperationResponse>), response.Headers);
         }
     }

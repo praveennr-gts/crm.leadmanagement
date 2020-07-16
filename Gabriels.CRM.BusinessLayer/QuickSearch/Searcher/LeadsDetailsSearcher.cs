@@ -1,29 +1,40 @@
 ﻿using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Base;
+using Gabriels.CRM.BusinessLayer.Contacts;
+using Gabriels.CRM.BusinessLayer.Contacts.Searchers;
 using Gabriels.CRM.BusinessLayer.Entities.QuickSearch;
 using Gabriels.CRM.Common.Authorization;
-using Gabriels.CRM.DataAccessLayerContracts.Contacts.Getters;
 
 namespace Gabriels.CRM.BusinessLayer.QuickSearch.Searcher
 {
 	public class LeadsDetailsSearcher : BaseBL, ISearcher
 	{
 		private readonly IApplicationUserProvider _applicationUserProvider;
-		private readonly ILeadsDetailsQuickSearchResultsGetter _leadsDetailsQuickSearchResultsGetter;
+		private readonly IContactsBL _contactsBL;
+		private readonly IContactsSearcher _contactsSearcher;
 
-		public LeadsDetailsSearcher(IApplicationUserProvider applicationUserProvider, ILeadsDetailsQuickSearchResultsGetter leadsDetailsQuickSearchResultsGetter)
+		public LeadsDetailsSearcher(IApplicationUserProvider applicationUserProvider, IContactsBL contactsBL, IContactsSearcher contactsSearcher)
 		{
 			_applicationUserProvider = applicationUserProvider;
-			_leadsDetailsQuickSearchResultsGetter = leadsDetailsQuickSearchResultsGetter;
+			_contactsBL = contactsBL;
+			_contactsSearcher = contactsSearcher;
 		}
 
 		public async Task<IEnumerable<QuickSearchResultItem>> GetQuickSearchResultsAsync(int idAppUser, string searchTerm, int resultCount, CancellationToken cancellationToken)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var results = await _leadsDetailsQuickSearchResultsGetter.GetAsync(user.AccountHierarchy, user.IdAgent, searchTerm, resultCount, cancellationToken);
+			var contactTypes = await _contactsBL.GetContactTypesAsync(user.Website.IdWebsite);
+
+			var results = await _contactsSearcher.SearchContactsAsync(
+				user.IdAgent,
+				recordsTo: resultCount,
+				searchTerm: searchTerm,
+				contactTypes: contactTypes.Where(c => !string.IsNullOrEmpty(c.LeadType))
+			);
 
 			return Mapper.Map<IEnumerable<QuickSearchResultItem>>(results);
 		}

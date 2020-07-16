@@ -15,10 +15,12 @@ CREATE PROCEDURE [dbo].[usp_CRM_GetCalendarEvent] @IdAccountGroup INT
 	,@IdAppUser INT = NULL
 	,@SyncProviderType INT = NULL
 	,@LastSyncTimeStamp DATETIME = NULL
+	,@IdAgents NVarCharTVP READONLY
 AS
 BEGIN
 	DECLARE @AccountHierarchy NVARCHAR(200)
 		,@PrimaryAccount INT
+		,@ListingCalendarEventsSharing BIT = 0
 
 	IF @IdAppUser IS NOT NULL
 		SELECT @IdAccountGroup = IdAccountGroup
@@ -32,6 +34,38 @@ BEGIN
 			,@PrimaryAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
 		FROM dbo.AppUser WITH (NOLOCK)
 		WHERE IdAppUser = @IdAppUser
+
+	IF EXISTS (
+			SELECT TOP 1 1
+			FROM Configuration_Feature
+			WHERE dbo.udf_CRM_GetConfigurationInfoKeyValue(Configuration, 'enableListingCalendarEventsSharing') = 'true'
+				AND IdAccountGroup = @IdAccountGroup
+				AND (
+					IdAccount = @PrimaryAccount
+					OR IdAccount = 0
+					)
+			)
+		AND EXISTS (
+			SELECT TOP 1 1
+			FROM @IdAgents
+			)
+	BEGIN
+		SET @ListingCalendarEventsSharing = 1
+	END
+
+	DECLARE @IdAppUserTable TABLE (IdAppUser INT PRIMARY KEY)
+
+	INSERT INTO @IdAppUserTable
+	SELECT IdAppuser
+	FROM Appuser
+	WHERE Idrecord IN (
+			SELECT ISNULL(CASE 
+						WHEN (VALUE LIKE '%-a-%')
+							THEN LTRIM(RTRIM(REPLACE(SUBSTRING(VALUE, CHARINDEX('-a-', VALUE), LEN(VALUE)), '-a-', '')))
+						ELSE VALUE
+						END, '')
+			FROM @IdAgents
+			)
 
 	SELECT IdAgent = @IdAgent
 		,IdCalendarEvent = a.IdCalendarEvent
@@ -48,6 +82,13 @@ BEGIN
 		,DateCreated = dbo.udf_CRM_GetUTCAdjustedDateTime(@IdAccountGroup, @IdAccount, a.DateCreated, NULL)
 		,AllowUpdate = CASE 
 			WHEN a.IdAppUser = @IdAppUser
+				OR (
+					@ListingCalendarEventsSharing = 1
+					AND a.IdAppUser IN (
+						SELECT IdAppUser
+						FROM @IdAppUserTable
+						)
+					)
 				THEN 'Y'
 			ELSE 'N'
 			END
@@ -61,9 +102,12 @@ BEGIN
 			END
 		,DateModified = ISNULL(a.DateModified, '')
 		,IdContact = ISNULL(C.IdContact, 0)
+		,IdAppUser = a.IdAppUser
+		,CreatedBy = AU.FirstName + ' ' + AU.LastName
 	FROM dbo.CalendarEvent a WITH (NOLOCK)
 	LEFT JOIN dbo.Lead b WITH (NOLOCK) ON a.IdLead = b.IdLead
 	LEFT JOIN dbo.Contact c WITH (NOLOCK) ON b.IdContact = c.IdContact
+	LEFT JOIN dbo.AppUser AU WITH (NOLOCK) ON a.IdAppUser = AU.IdAppUser
 	LEFT JOIN dbo.RecordLookup f WITH (NOLOCK) ON a.IdListing = f.IdRecord
 	LEFT JOIN Calendar_ExternalSync ces WITH (NOLOCK) ON a.IdCalendarEvent = ces.IdCalendar
 		AND ces.SyncProviderType = @SyncProviderType
@@ -71,6 +115,13 @@ BEGIN
 			(
 				(
 					a.IdAppUser = @IdAppUser -- user's own event
+					OR (
+						@ListingCalendarEventsSharing = 1
+						AND a.IdAppUser IN (
+							SELECT IdAppUser
+							FROM @IdAppUserTable
+							)
+						)
 					OR (
 						a.IdAppUser IN (
 							-- Company public event
@@ -174,6 +225,11 @@ BEGIN
 					OR a.DateCreated > @LastSyncTimeStamp
 					OR a.DateModified > @LastSyncTimeStamp
 					)
+				)
+			OR (
+				a.AccountHierarchy = @AccountHierarchy
+				AND ISNULL(@IdAgent, '') = ''
+				AND @IdAccountGroup = 598
 				)
 			OR (
 				c.IdAgent = @IdAgent

@@ -13,18 +13,18 @@ CREATE PROCEDURE [dbo].[usp_CRM_GetCampaignById] @IdCampaign INT
 	,@Status INT = NULL
 AS
 BEGIN
-	---------------------------------------------------------------
-	-- Temporary Variables
-	---------------------------------------------------------------
+	---------------------------------------------------------------  
+	-- Temporary Variables  
+	---------------------------------------------------------------  
 	DECLARE @IdAccount INT
 		,@IdAccountGroup INT
 		,@IdAgent VARCHAR(50)
 		,@IdCampaignType INT
 		,@AccountHierarchy NVARCHAR(255)
 
-	---------------------------------------------------------------
-	-- User & Account Details
-	---------------------------------------------------------------	
+	---------------------------------------------------------------  
+	-- User & Account Details  
+	---------------------------------------------------------------   
 	SELECT @IdAccount = IdAccount
 		,@IdAccountGroup = IdAccountGroup
 		,@IdAgent = CASE 
@@ -38,9 +38,9 @@ BEGIN
 
 	SET @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
 
-	---------------------------------------------------------------
-	-- Campaign Details
-	---------------------------------------------------------------	
+	---------------------------------------------------------------  
+	-- Campaign Details  
+	---------------------------------------------------------------   
 	IF @IdAccount IS NOT NULL
 	BEGIN
 		IF @IdCampaignType IS NULL
@@ -50,10 +50,10 @@ BEGIN
 			WHERE IdCampaign = @IdCampaign
 		END
 
-		-- 10 - Listing Search Drip
-		-- 50 - Drip Marketing
-		-- 100 - Automated Association
-		-- 1000 - Customer Mass Email
+		-- 10 - Listing Search Drip  
+		-- 50 - Drip Marketing  
+		-- 100 - Automated Association  
+		-- 1000 - Customer Mass Email  
 		IF @IdCampaignType = 10
 		BEGIN
 			SELECT a.IdCampaign
@@ -68,13 +68,8 @@ BEGIN
 			GROUP BY a.IdCampaign
 				,ValidationStatus
 
-			SELECT IdCampaign = a.IdCampaign
+			SELECT DISTINCT IdCampaign = a.IdCampaign
 				,CampaignName = a.Name
-				,IdLead = b.IdLead
-				,IdContact = c.IdContact
-				,LeadName = ISNULL(c.FirstName, '') + ' ' + ISNULL(c.LastName, '')
-				,Email = ce.Email
-				,Phone = cp.Phone
 				,Frequency = a.Frequency
 				,SerializedFilters = a.SerializedFilters
 				,Active = a.active
@@ -88,9 +83,11 @@ BEGIN
 				,a.SerializedSearchParameters
 				,a.AlertType
 				,a.IdTemplate
-				,TemplateName=et.Name
+				,TemplateName = et.Name
+				,a.ScheduleType
 			FROM [ext].[vw_ListingAlert_ListingAlerts] a WITH (NOLOCK)
-			LEFT JOIN dbo.Lead b ON a.IdLead = b.IdLead
+			LEFT JOIN [ext].[vw_Campaign_Leads] cl WITH (NOLOCK) ON a.IdCampaign = cl.IdCampaign
+			LEFT JOIN dbo.Lead b ON cl.IdLead = b.IdLead
 			LEFT JOIN dbo.Contact c ON b.IdContact = c.IdContact
 				AND (
 					c.IdAccount = @IdAccount
@@ -113,7 +110,7 @@ BEGIN
 				AND g.ValidationStatus = 10
 			LEFT JOIN #T i ON a.IdCampaign = i.IdCampaign
 				AND i.ValidationStatus = - 100
-			LEFT JOIN EmailTemplate et ON a.IdTemplate=et.IdEmailTemplate
+			LEFT JOIN EmailTemplate et ON a.IdTemplate = et.IdEmailTemplate
 			WHERE a.IdCampaign = @IdCampaign
 		END
 
@@ -155,7 +152,6 @@ BEGIN
 		END
 	END
 END
-
 GO
 
 GRANT EXEC

@@ -1,6 +1,5 @@
 SET ANSI_NULLS ON
 GO
-
 SET QUOTED_IDENTIFIER ON
 GO
 
@@ -18,8 +17,10 @@ CREATE PROCEDURE [dbo].[usp_CRM_CreateCampaign_ListingSearch] @Name VARCHAR(500)
 	,@Active BIT = 1
 	,@IdTemplate INT
 	,@AlertType INT
+	,@ScheduleType TINYINT = NULL
 AS
 BEGIN
+
 	DECLARE @IdCampaign INT
 		,@IdAccount INT
 		,@SQL NVARCHAR(MAX)
@@ -27,21 +28,26 @@ BEGIN
 		,@MinIdLead INT
 		,@MaxIdLead INT
 		,@IdLead INT
-	DECLARE @Campaign TABLE (IdCampaign INT)
 
 	SELECT @IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
-	FROM [172.20.21.21].CRM.dbo.AppUser
+	FROM [ext].[vw_AppUser]
 	WHERE IdAppUser = @IdAppUser
 
-	SET @SQL = 'INSERT INTO Campaign (Name,IdLead,Active,DateCreated,CreatedBy,IdCampaignType,IdAccountGroup,IdListing,IdAppUser,IdAccount)   
-  VALUES (''' + @Name + ''',' + CAST(0 AS VARCHAR) + ',''Y'',GetDate(),''' + @CreatedBy + ''',10,' + CAST(@IdAccountGroup AS VARCHAR) + ','''',' + CAST(@IdAppUser AS VARCHAR) + ',' + CAST(@IdAccount AS VARCHAR) + ')
-  SELECT SCOPE_IDENTITY()'
+	INSERT INTO CRM.dbo.Campaign
+		(Name, IdLead, Active, DateCreated, CreatedBy, IdCampaignType, IdAccountGroup, IdListing, IdAppUser, IdAccount)
+	SELECT
+		Name			=	@Name,
+		IdLead			=	0,
+		Active			=	'Y',
+		DateCreated		=	GETDATE(),
+		CreatedBy		=	ISNULL(@CreatedBy, ''),
+		IdCampaignType	=	10,
+		IdAccountGroup	=	@IdAccountGroup,
+		IdListing		=	'',
+		IdAppUser		=	@IdAppUser,
+		IdAccount		=	@IdAccount;
 
-	INSERT INTO @Campaign
-	EXEC [172.20.21.21].[CRM]..sp_executesql @SQL
-
-	SELECT @IdCampaign = IdCampaign
-	FROM @Campaign
+	SELECT @IdCampaign = SCOPE_IDENTITY()
 
 	INSERT INTO Campaign_Leads (
 		IdCampaign
@@ -49,7 +55,7 @@ BEGIN
 		)
 	SELECT @IdCampaign
 		,a.IdLead
-	FROM [172.20.21.21].[CRM].dbo.Lead a
+	FROM [ext].[vw_Lead] a
 	INNER JOIN @IdContact b ON a.IdContact = b.Value
 
 	SELECT @MinIdLead = Min(IdLead)
@@ -62,19 +68,31 @@ BEGIN
 		,@ActivityType INT = NULL
 
 	SELECT @IdWebsite = IdWebsite
-	FROM [172.20.21.21].[CRM].dbo.Cache_ParentAccounts WITH (NOLOCK)
+	FROM [ext].[vw_Cache_ParentAccounts]
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
 
+
+    IF EXISTS (
+			SELECT TOP 1 1
+			FROM Configuration_ListingSearchTemplates
+			WHERE IdWebsite = @IdWebsite AND IsDefault = 1 				
+			) AND ISNULL(@IdTemplate ,'')=''
+	BEGIN
+	SELECT @IdTemplate = IdTemplate FROM Configuration_ListingSearchTemplates
+			WHERE IdWebsite = @IdWebsite AND IsDefault = 1 	
+	END
+	
+
 	IF EXISTS (
 			SELECT TOP 1 1
-			FROM [172.20.21.21].[CRM].dbo.Configuration_LeadActivity
+			FROM [ext].[vw_Configuration_LeadActivity]
 			WHERE IdWebsite = @IdWebsite
 			)
 		SET @DefaultConfig = 0
 
 	SELECT @ActivityType = ActivityType
-	FROM [172.20.21.21].[CRM].dbo.Configuration_LeadActivity
+	FROM [ext].[vw_Configuration_LeadActivity]
 	WHERE IdWebsite = CASE 
 			WHEN @DefaultConfig = 0
 				THEN @IdWebsite
@@ -84,28 +102,25 @@ BEGIN
 
 	IF @ActivityType IS NOT NULL
 	BEGIN
+		
 		WHILE @MinIdLead <= @MaxIdLead
 		BEGIN
 			SELECT @IdLead = IdLead
 			FROM Campaign_Leads
 			WHERE IdLead = @MinIdLead
 
-			SET @SQL1 = '
-   
-  EXEC usp_CRM_AppendLeadActivity @IdLead = ' + CAST(@IdLead AS VARCHAR) + '								
-								,@ActivityType = ' + CAST(@ActivityType AS VARCHAR) + '							
-								,@Comments = ''Listing Alert Added''
-								,@IdAgent = ''''
-								,@IdAppUser = ' + CAST(@IdAppUser AS VARCHAR) + '
-
-  '
-
-			EXEC [172.20.21.21].[CRM]..sp_executesql @SQL1
-
-			SELECT @IdLead = Min(IdLead)
+			EXEC CRM.dbo.usp_CRM_AppendLeadActivity 
+				@IdLead = @IdLead,
+				@ActivityType = @ActivityType,
+				@Comments = 'Listing Alert Added',
+				@IdAgent = '',
+				@IdAppUser = @IdAppUser
+			
+			SELECT @MinIdLead = Min(IdLead)
 			FROM Campaign_Leads
 			WHERE IdLead > @MinIdLead
 				AND IdCampaign = @IdCampaign
+
 		END
 	END
 
@@ -123,6 +138,7 @@ BEGIN
 		,IdCampaign
 		,AlertType
 		,IdTemplate
+		,ScheduleType
 		)
 	VALUES (
 		@Frequency
@@ -138,11 +154,11 @@ BEGIN
 		,@IdCampaign
 		,@AlertType
 		,@IdTemplate
+		,@ScheduleType
 		)
 
 	SELECT @IdCampaign AS IdCampaign
 END
-
 GO
 
 GRANT EXEC

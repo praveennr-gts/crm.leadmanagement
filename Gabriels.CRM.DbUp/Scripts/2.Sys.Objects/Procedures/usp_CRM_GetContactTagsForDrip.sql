@@ -24,28 +24,38 @@ BEGIN
 		,@IdAgent VARCHAR(50) = NULL
 		,@AccountHierarchy VARCHAR(200)
 		,@IdWebsite INT
-
-
+		,@IdRole INT
+		,@IdRoleAgent INT
 
 	SELECT @IdAccount = dbo.[udf_CRM_GetPrimaryAccount](IdAccountgroup, IdAccount)
 		,@IdAccountgroup = IdAccountgroup
 		,@AccountHierarchy = AccountHierarchy
-	FROM appuser WITH (NOLOCK)
+	FROM AppUser WITH (NOLOCK)
 	WHERE IdAppUser = @IdAppUser
-	
+
+	SELECT @IdRole = ACR.IdRole
+	FROM AppUser_Context_Roles ACR
+	INNER JOIN AppUser_Contexts AC ON ACR.IdAppUserContext = AC.IdAppUserContext
+	WHERE AC.IdAppUser = @IdAppUser
+
 	SELECT @IdWebsite = IdWebsite
-	FROM Cache_ParentAccounts 
+	FROM Cache_ParentAccounts
 	WHERE IdAccountGroup = @IdAccountgroup
-	AND IdAccount = @IdAccount
+		AND IdAccount = @IdAccount
 
 	SELECT @IdAgent = Value
 	FROM @IdAgents
 
-	SELECT @IdAgentAppUser = IdAppUser,
-	@AccountHierarchy = AccountHierarchy
+	SELECT @IdAgentAppUser = IdAppUser
+		,@AccountHierarchy = AccountHierarchy
 	FROM dbo.AppUser WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdRecord = @IdAgent
+
+	SELECT @IdRoleAgent = ACR.IdRole
+	FROM AppUser_Context_Roles ACR WITH (NOLOCK)
+	INNER JOIN AppUser_Contexts AC WITH (NOLOCK) ON ACR.IdAppUserContext = AC.IdAppUserContext
+	WHERE AC.IdAppUser = @IdAgentAppUser
 
 	SELECT @IncludeCompanySendOnly = dbo.udf_IsUserAuthorized(@IdAppUser, 'send-email-company-send-only-tag')
 
@@ -59,20 +69,24 @@ BEGIN
 		,co.[Key] AS 'Key'
 		,co.IsCompanySendOnly
 	FROM Configuration_Tags Co WITH (NOLOCK)
+	LEFT JOIN Configuration_TagRole CT WITH (NOLOCK) ON CO.IdTag = CT.IdTag
+		AND (
+			CT.IdRole = @IdRole
+			OR CT.IdRole = @IdRoleAgent
+			)
 	LEFT JOIN AppUser au WITH (NOLOCK) ON @IncludeCreatedByInfo = 1
 		AND Co.IdAppUser = au.IdAppUser
-	LEFT JOIN Cache_ParentAccounts CP
-		ON Co.IdAccountGroup = CP.IdAccountGroup AND Co.IdAccount = CP.IdAccount
+	LEFT JOIN Cache_ParentAccounts CP ON Co.IdAccountGroup = CP.IdAccountGroup
+		AND Co.IdAccount = CP.IdAccount
 	WHERE CP.IdWebsite = @IdWebsite
 		AND co.IdAccountGroup = @IdAccountGroup
 		AND (
 			co.IdAccount = @IdAccount
 			OR @IdAccount = 0
 			OR co.IdAccount = 0
-			OR co.AccountHierarchy LIKE @AccountHierarchy+'%'
-			OR @AccountHierarchy LIKE co.AccountHierarchy+'%'
+			OR co.AccountHierarchy LIKE @AccountHierarchy + '%'
+			OR @AccountHierarchy LIKE co.AccountHierarchy + '%'
 			)
-
 		AND (
 			(
 				@OnBehalfOfMultipleAgents = 0
@@ -97,9 +111,12 @@ BEGIN
 				AND co.IsPredefined = 1
 				)
 			)
+		AND (
+			ISNULL(CO.IsRoleTag, 0) = 0
+			OR CT.IdTag IS NOT NULL
+			)
 	ORDER BY NAME
 END
-
 GO
 
 GRANT EXEC

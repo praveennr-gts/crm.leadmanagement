@@ -32,6 +32,7 @@ BEGIN
 		,@UserIdAccount INT
 		,@UserAccountHierarchy NVARCHAR(200)
 		,@ActivityType INT
+		,@NoOfRoutes INT
 
 	----------------------------------------------------------------------------------------
 	-- Split VerificationCode In Components
@@ -60,6 +61,7 @@ BEGIN
 		,@IdAccountGroup = c.IdAccountGroup
 		,@IdAccount = c.IdAccount
 		,@RoutingType = a.RoutingType
+		,@NoOfRoutes = NoOfRoutes
 	FROM dbo.Process_LeadRouting a
 	INNER JOIN dbo.Lead b ON a.IdLead = b.IdLead
 	INNER JOIN dbo.Contact c ON b.IdContact = c.IdContact
@@ -75,15 +77,24 @@ BEGIN
 			'Manager'
 			,'city-realty'
 			,'clearing-center'
+			,'Rental'
 			)
 	BEGIN
 		IF @RoutingType = 'Manager'
+			OR (
+				@RoutingType = 'Rental'
+				AND @NoOfRoutes = 1
+				)
 		BEGIN
 			SELECT @IdAppUser = Value
 			FROM dbo.Split(@VerificationCode, '~')
 			WHERE Id = 2
 
 			IF @RoutingType = 'Manager'
+				OR (
+					@RoutingType = 'Rental'
+					AND @NoOfRoutes = 1
+					)
 				IF NOT EXISTS (
 						SELECT a.Value
 						FROM dbo.Split(@LatestNotifiedAgent, ',') a
@@ -108,6 +119,10 @@ BEGIN
 			AND (@IdAgent IS NOT NULL)
 		BEGIN
 			IF @RoutingType = 'Manager'
+				OR (
+					@RoutingType = 'Rental'
+					AND @NoOfRoutes = 1
+					)
 			BEGIN
 				SELECT @RoleName = RoleName
 					,@UserIdAccount = d.IdAccount
@@ -170,22 +185,38 @@ BEGIN
 				WHERE [Description] = 'Lead Routing Completed - CC Consultant Acknowledged'
 			END
 
-			INSERT INTO ContactSecondaryOwners (
-				IdContact
-				,IdAppUser
-				,IdAccountGroup
-				,IdAccount
-				,IdAgent
-				,AssignmentType
-				,AccountHierarchy
-				)
-			SELECT @IdContact
-				,@IdAppUser
-				,@IdAccountGroup
-				,@UserIdAccount
-				,@IdAgent
-				,@AssignmentType
-				,@UserAccountHierarchy
+			IF ISNULL(@AssignmentType, '') <> ''
+			BEGIN
+				INSERT INTO ContactSecondaryOwners (
+					IdContact
+					,IdAppUser
+					,IdAccountGroup
+					,IdAccount
+					,IdAgent
+					,AssignmentType
+					,AccountHierarchy
+					,DateAssigned
+					)
+				SELECT @IdContact
+					,@IdAppUser
+					,@IdAccountGroup
+					,@UserIdAccount
+					,@IdAgent
+					,@AssignmentType
+					,@UserAccountHierarchy
+					,GETDATE()
+			END
+			ELSE
+			BEGIN
+				EXEC dbo.usp_CRM_ReassignLead @IdLead = @IdLead
+					,@IdAgent = @IdAgent
+					,@Comments = 'Automated Lead Routing'
+					,@IdNotificationType = 22 --Lead Routing Confirmation
+			END
+
+			UPDATE Contact
+			SET IsAssignedThroughRouting = 1
+			WHERE IdContact = @IdContact
 
 			INSERT INTO ContactChangeLogs (
 				IdContact
@@ -210,6 +241,7 @@ BEGIN
 				,NotifiedAgentList
 				,LatestNotifiedAgent
 				,RoutingType
+				,NoOfRoutes
 				)
 			SELECT IdLead
 				,GETDATE()
@@ -217,6 +249,7 @@ BEGIN
 				,NotifiedAgentList
 				,LatestNotifiedAgent
 				,RoutingType
+				,NoOfRoutes
 			FROM Process_LeadRouting
 			WHERE IdLead = @IdLead
 
@@ -224,7 +257,14 @@ BEGIN
 			FROM dbo.Process_LeadRouting
 			WHERE IdLead = @IdLead
 
-			IF @RoutingType <> 'Manager'
+			IF @RoutingType NOT IN (
+					'Manager'
+					,'Rental'
+					)
+				OR (
+					@RoutingType = 'Rental'
+					AND @NoOfRoutes = 2
+					)
 				EXEC [usp_ProcessLeadRouting_Notification] @IdLead = @IdLead
 					,@Type = 'Lead Acknowledged & Accepted'
 					,@IdAgent = @IdAgent
@@ -347,6 +387,19 @@ BEGIN
 			FROM dbo.Process_LeadRouting
 			WHERE IdLead = @IdLead
 
+			UPDATE Contact
+			SET IsAssignedThroughRouting = 1
+			WHERE IdContact = @IdContact
+
+			IF ISNULL(@IdAppUser, '') = ''
+			BEGIN
+				SELECT @IdAppUser = IdAppUser
+				FROM dbo.AppUser
+				WHERE IdAccountGroup = @IdAccountGroup
+					AND IdAccount = @IdAccount
+					AND IdRecord = @IdAgent
+			END
+
 			----------------------------------------
 			-- Update Activity
 			----------------------------------------
@@ -390,7 +443,13 @@ BEGIN
 				SELECT TOP 1 1
 				FROM Archive_LeadRouting
 				WHERE VerificationCode = @RoutingCode
-					AND RoutingType = 'Manager'
+					AND (
+						RoutingType = 'Manager'
+						OR (
+							RoutingType = 'Rental'
+							AND NoOfRoutes = 1
+							)
+						)
 				)
 			SELECT @IdAppUser = Value
 			FROM dbo.Split(@VerificationCode, '~')
@@ -411,7 +470,13 @@ BEGIN
 		INNER JOIN Contact c ON b.IdContact = c.IdContact
 		INNER JOIN ContactSecondaryOwners d ON c.IdContact = d.IdContact
 		WHERE a.VerificationCode = @RoutingCode
-			AND a.RoutingType = 'Manager'
+			AND (
+				a.RoutingType = 'Manager'
+				OR (
+					a.RoutingType = 'Rental'
+					AND a.NoOfRoutes = 1
+					)
+				)
 			AND d.IdAppUser = @IdAppUser
 
 		SELECT @IdLead = a.Idlead
@@ -421,7 +486,13 @@ BEGIN
 		INNER JOIN Contact c ON b.IdContact = c.IdContact
 		INNER JOIN ContactSecondaryOwners d ON c.IdContact = d.IdContact
 		WHERE a.VerificationCode = @RoutingCode
-			AND a.RoutingType <> 'Manager'
+			AND (
+				a.RoutingType <> 'Manager'
+				OR (
+					a.RoutingType = 'Rental'
+					AND a.NoOfRoutes = 2
+					)
+				)
 			AND ISNULL(a.RoutingType, '') <> ''
 			AND d.IdAgent = @IdAgent
 		ORDER BY DateArchived

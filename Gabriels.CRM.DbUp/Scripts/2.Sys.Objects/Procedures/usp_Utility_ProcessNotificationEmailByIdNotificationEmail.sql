@@ -304,7 +304,7 @@ BEGIN
 			AND c.IdAccount = h.IdAccount
 		LEFT JOIN dbo.Cache_Agent d WITH (NOLOCK) ON d.IdAgent = c.IdAgent
 			AND d.IdAccountGroup = c.IdAccountGroup
-			AND d.IdWebsite = h.IdWebsite
+			AND (d.IdWebsite = h.IdWebsite OR d.IdWebsite=h.ClientIdWebSite)
 		LEFT JOIN dbo.Configuration_AccountGroupCRMUrlAssociation u WITH (NOLOCK) ON (
 				u.IdAccount = c.IdAccount
 				OR u.IdAccount = 0
@@ -315,6 +315,7 @@ BEGIN
 			AND j.RecordType = 2 -- Assume notification on agent level
 		LEFT JOIN dbo.BHHS_Office_NotificationEmail bo WITH (NOLOCK) ON c.IdAccountGroup = bo.IdAccountGroup
 			AND c.IdAccount = bo.IdAccount
+		LEFT JOIN dbo.Configuration_WebsitePrimaryAccount cwp WITH (NOLOCK) ON cwp.IdWebsite=h.ClientIdWebSite
 		WHERE a.ProcessStatus IN (
 				SELECT IdEmailProcessStatus
 				FROM Configuration_EmailProcessStatus
@@ -325,6 +326,7 @@ BEGIN
 				)
 			AND a.IdNotificationType = @IdNotificationType
 			AND c.Active = 1
+			AND ((cwp.IdWebsite IS NOT NULL AND g.IdAccount<>0 AND u.IdAccount <> 0) OR cwp.IdWebsite IS NULL)
 			AND a.IdNotificationEmail = @IdNotificationEmail
 	END
 
@@ -396,7 +398,7 @@ BEGIN
 			AND c.IdAccount = h.IdAccount
 		LEFT JOIN dbo.Cache_Agent d ON d.IdAgent = c.IdAgent
 			AND d.IdAccountGroup = c.IdAccountGroup
-			AND d.IdWebsite = h.IdWebsite
+			AND (d.IdWebsite = h.IdWebsite OR d.IdWebsite = h.ClientIdWebSite)
 		LEFT JOIN dbo.Configuration_AccountGroupCRMUrlAssociation u ON (
 				u.IdAccount = c.IdAccount
 				OR u.IdAccount = 0
@@ -405,6 +407,7 @@ BEGIN
 		LEFT JOIN dbo.AppUser j ON d.IdAgent = j.IdRecord
 			AND d.IdAccountGroup = j.IdAccountGroup
 			AND j.RecordType = 2 -- Assume notification on agent level
+		LEFT JOIN dbo.Configuration_WebsitePrimaryAccount cwp WITH (NOLOCK) ON cwp.IdWebsite=h.ClientIdWebSite	
 		WHERE a.ProcessStatus IN (
 				SELECT IdEmailProcessStatus
 				FROM Configuration_EmailProcessStatus
@@ -415,6 +418,7 @@ BEGIN
 				)
 			AND a.IdNotificationType = @IdNotificationType
 			AND c.Active = 1
+			AND ((cwp.IdWebsite IS NOT NULL AND g.IdAccount<>0 AND u.IdAccount <> 0) OR cwp.IdWebsite IS NULL)
 			AND a.IdNotificationEmail = @IdNotificationEmail
 	END
 
@@ -472,9 +476,9 @@ BEGIN
 		END
 	END
 END
+
 GO
 
 GRANT EXEC
 	ON [dbo].usp_Utility_ProcessNotificationEmailByIdNotificationEmail
 	TO [crm]
-	

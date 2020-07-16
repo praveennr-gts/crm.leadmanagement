@@ -23,6 +23,8 @@ namespace Gabriels.CRM.Common.Authorization
 		[JsonProperty]
 		public const string ViewMylisting = "view-mylisting";
 		[JsonProperty]
+		public const string ViewSharedListings = "view-shared-listings";
+		[JsonProperty]
 		public const string ViewMlsListing = "view-mls-listing";
 		[JsonProperty]
 		public const string ViewExpiredListing = "view-expired-listing";
@@ -165,6 +167,8 @@ namespace Gabriels.CRM.Common.Authorization
 		[JsonProperty]
 		public const string ViewTemporaryOffMarketListing = "view-temporary-off-market-listing";
 		[JsonProperty]
+		public const string ViewSIRNetworkListings = "view-sir-network-listings";
+		[JsonProperty]
 		public const string ViewAgentBranding = "view-agent-branding";
 		[JsonProperty]
 		public const string ViewCompanyTemplate = "view-company-template";
@@ -292,6 +296,9 @@ namespace Gabriels.CRM.Common.Authorization
 		public const string EditContactsTypes = "bulk-edit-contacts-types";
 		[JsonProperty]
 		public const string BulkEditContactsStatus = "bulk-edit-contacts-status";
-
+		[JsonProperty]
+		public const string ManageMkAutomationTemplates = "manage-marketing-automation-templates";
+		[JsonProperty]
+		public const string ManageMkAutomationSettings = "manage-marketing-automation-settings";
 	}
 }

@@ -10,7 +10,7 @@ using Gabriels.CRM.DataAccessLayer.Base.Contracts;
 
 namespace Gabriels.CRM.DataAccessLayer.Base
 {
-	abstract partial class BaseDataAccessLayer : ISqlDataAccessLayer, IEndecaDataAccessLayer
+	abstract partial class BaseDataAccessLayer : ISqlDataAccessLayer
 	{
 		public T QueryFirstOrDefault<T>(string sql, object parameters = null, CommandType commandType = CommandType.StoredProcedure)
 		{

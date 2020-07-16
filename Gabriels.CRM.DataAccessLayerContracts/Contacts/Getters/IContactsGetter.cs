@@ -12,6 +12,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts.Getters
 	{
 		Task<Tuple<IEnumerable<ContactESInfo>, int>> GetAsync(
 			string accountHierarchy,
+			int idAppUser,
 			string idAgent,
 			IEnumerable<int> idContacts,
 			IEnumerable<string> tags,
@@ -28,8 +29,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts.Getters
 			string leadFlag,
 			IEnumerable<int> idAppUserConsultants,
 			bool secondaryOwnerAssignment,
-			bool allowAccessAgentContacts,
-			bool allowAccessBrokerContacts,
+			bool allowBrokerAccessAgentContacts,
 			IEnumerable<string> teamMemberIdAgents,
 			bool? syncWithResource);
 	}

@@ -6,6 +6,7 @@ using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Gabriels.CRM.DataAccessLayer.Entities.Account;
 
 namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 {
@@ -26,7 +27,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 
 		Task<ContactResultInfo> UpdateContactAsync(ContactInfo contactInfo, int idWebsite, int idAppUser);
 
-		Task<int> DeleteContactAsync(int idContact);
+		Task<int> DeleteContactAsync(int idAppUser, int idContact);
 
 		Task<IEnumerable<ContactFamilyMemberInfo>> GetContactFamilyMembersByIdContactAsync(int idContact);
 
@@ -45,17 +46,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 			IEnumerable<int> idContacts,
 			int recordsFrom = 0,
 			int size = 10);
-
-		Task<Tuple<IEnumerable<ContactESInfo>, int>> SearchContactsByAgentAndDateAssignedAsync(
-			string accountHierarchy,
-			string idAgent,
-			DateTime startAssignedDate,
-			DateTime endAssignedDate,
-			int recordsFrom,
-			int? size,
-			string orderBy,
-			bool orderAscending,
-			string searchTerm);
 
 		Task<Tuple<IEnumerable<ContactESInfo>, int>> SearchFollowUpContactsAsync(
 			string accountHierarchy,
@@ -88,16 +78,13 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 
 		Task<IEnumerable<ContactRelationshipTypeInfo>> GetContactRelationshipTypesAsync();
 
-		Task<IEnumerable<ContactCompanyInfo>> GetContactCompaniesByIdWebsiteAsync(int idWebsite);
+		Task<IEnumerable<ContactCompanyInfo>> GetContactCompaniesBySearchTermAsync(int idWebsite, string name, int count);
 
 		Task<IEnumerable<ContactInfo>> GetShowingAgentsAsync(int idAccountGroup, int idAccount);
 
 		Task<ContactFamilyMemberInfo> ConvertContactFamilyMemberToContactAsync(int idContactFamilyMember,
 			string firstName, string lastName,
 			string email, IEnumerable<ContactTypeInfo> contactTypes);
-
-		Task<IEnumerable<Dictionary<string, string>>> GetContactsViewedEneListingsByIdsAsync(int idWebsite,
-			IEnumerable<string> ids);
 
 		Task ConvertContactToLeadAsync(int idContact, IEnumerable<ContactTypeInfo> contactTypes,
 			string authenticationToken);
@@ -107,6 +94,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 
 		Task<IEnumerable<ContactTagInfo>> GetContactTagsForDripAsync(int idAppUser,
 			IEnumerable<StringValueInfo> idAgents, bool onBehalfOfMultipleAgents = false);
+
+		Task<IEnumerable<ContactTagInfo>> GetCompanySendOnlyContactTagsAsync(int idAppUser);
 
 		Task<ContactTagInfo> CreateContactTagAsync(ContactTagInfo contactTagInfo, int idAppUser);
 
@@ -121,10 +110,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 			int idAppUserContext);
 
 		Task RemoveTagFromAllContactsAsync(int idTag, int idAppUser);
-
-
-		Task<IEnumerable<ContactInfo>> GetMatchingResidentialBuyersResultsByIdListingAsync(string idListing,
-			int idAppUserContext);
 
 		Task<IEnumerable<ContactTagInfo>> GetTagsByKeysAsync(IEnumerable<StringValueInfo> keys);
 
@@ -192,7 +177,18 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 
 		Task<IEnumerable<ActivityTypeInfo>> GetActivityTypesAsync(int idAccountGroup, int idAccount, string idAgent,
 			bool isCustomer, bool isCompanyLead, string idTeam);
-			
+
 		Task<IEnumerable<int>> GetContactsByIdCampaign(int idCampaign, int idAppUserContext);
+
+		Task<IEnumerable<ContactPhoneInfo>> GetContactPhonesByIdContactAsync(int idContact);
+
+		Task BulkUpdateContactSharedAgentAsync(int idAppUserContext, IEnumerable<IntValueInfo> idContacts,
+			IEnumerable<IntValueInfo> sharedIdAppUsers);
+
+		Task UpdateContactSharedAgentAsync(int idAppUser, int idContact, IEnumerable<IntValueInfo> sharedIdAppUsers);
+
+		Task<IEnumerable<AgentInfo>> GetContactSharedAgentsByIdContact(int idAppUser, int idContact);
+
+		Task<IEnumerable<AgentInfo>> GetAgentsDetailsByIdsAsync(int idAppUser, IEnumerable<IntValueInfo> sharedIdAppUsers);
 	}
 }

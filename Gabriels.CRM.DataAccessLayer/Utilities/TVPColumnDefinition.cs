@@ -67,7 +67,7 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 		{
 			nameof(ContactLocationInfo.IdContactLocation),
 			nameof(ContactLocationInfo.Name),
-			nameof(ContactLocationInfo.Region),
+			nameof(ContactLocationInfo.IdRegion),
 			nameof(ContactLocationInfo.Action)
 		};
 
@@ -123,7 +123,8 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 			nameof(SecondaryOwnerInfo.IdAccount),
 			nameof(SecondaryOwnerInfo.IdAccountGroup),
 			nameof(SecondaryOwnerInfo.AccountHierarchy),
-			nameof(SecondaryOwnerInfo.AssignmentType)
+			nameof(SecondaryOwnerInfo.AssignmentType),
+			nameof(SecondaryOwnerInfo.DateAssigned)
 		};
 
 		private static readonly List<string> contactBulkSync = new List<string>
@@ -142,6 +143,12 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 		{
 			nameof(ActivityTypeQuestionAnswersInfo.IdActivityTypeQuestion),
 			nameof(ActivityTypeQuestionAnswersInfo.Answer)
+		};
+
+		private static readonly List<string> idValueType = new List<string>
+		{
+			nameof(TypeIdValueInfo<string>.Id),
+			nameof(TypeIdValueInfo<string>.Value)
 		};
 
 		public static List<string> ContactPhone
@@ -234,6 +241,11 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 		public static List<string> ActivityTypeQuestionAnswerType
 		{
 			get { return activityTypeQuestionAnswerType; }
+		}
+
+		public static List<string> IdValueType
+		{
+			get { return idValueType; }
 		}
 	}
 }

@@ -49,6 +49,7 @@ BEGIN
 		,@AccountHierarchy NVARCHAR(200)
 		,@LeadFlag VARCHAR(200)
 		,@IdLeadType INT
+		,@IdContactType INT
 
 	--------------------------------------------------------------------------------------------------
 	-- Get Portfolio Details
@@ -56,7 +57,7 @@ BEGIN
 	SELECT @Name = NAME
 		,@Email = ISNULL(Email, '')
 		,@Phone = ISNULL(Phone, '')
-		,@IdAgent = ISNULL(IdAgent, '')
+		,@IdAgent = ISNULL(CASE WHEN(IdAgent like '%-a-%') THEN LTRIM(RTRIM(REPLACE(SUBSTRING(IdAgent, CHARINDEX('-a-', IdAgent), LEN(IdAgent)), '-a-', ''))) ELSE IdAgent END,'')
 	FROM dbo.Cache_MyPortfolio
 	WHERE IdUser = @IdUser
 
@@ -83,6 +84,25 @@ BEGIN
 	FROM Cache_ParentAccounts
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
+		
+	IF EXISTS (
+		SELECT TOP 1 1
+		FROM Configuration_StopLeadIncoming WITH (NOLOCK)
+		WHERE (
+				(
+					IdAccountGroup = @IdAccountgroup
+					AND IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
+					)
+				OR IdWebsite = @IdWebsite
+				)
+			AND PortfolioLeads = 1
+			AND FromIdWebsite = @IdWebsite
+		)
+	BEGIN
+		COMMIT TRANSACTION
+
+		RETURN
+	END	
 
 	IF @IdAccountGroup = 526
 		SET @LeadFlag = 'Company Lead'
@@ -93,10 +113,12 @@ BEGIN
 			WHERE IdWebsite = @IdWebsite
 			)
 		SELECT @IdLeadType = IdLeadType
+			,@IdContactType = IdContactType
 		FROM Configuration_MyPortfolioUsers
 		WHERE IdWebsite = @IdWebsite
 	ELSE
 		SELECT @IdLeadType = IdLeadType
+			,@IdContactType = IdContactType
 		FROM Configuration_MyPortfolioUsers
 		WHERE IdWebsite = 0
 
@@ -257,6 +279,10 @@ BEGIN
 				ELSE 0
 				END
 		FROM #Email
+		
+		IF(@IdContactType IS NOT NULL AND ISNULL(@IdAgent,'')='')
+		INSERT INTO ContactTypes(IdContact,IdContactType)
+		SELECT @IdContact,@IdContactType
 
 		----------------------------------
 		-- New Lead
@@ -298,7 +324,7 @@ BEGIN
 			,'Automated My Portfolio User Converted to Lead'
 			,getdate()
 
-		IF @IdWebsite <> 479
+		IF @IdWebsite <> 479 AND (@IdContactType IS NULL OR ISNULL(@IdAgent,'')<>'')
 			INSERT INTO ContactTypes (
 				IdContact
 				,IdContactType
@@ -583,7 +609,3 @@ BEGIN
 	COMMIT TRANSACTION
 END
 GO
-
-GRANT EXEC
-	ON [dbo].usp_CRM_ConvertMyPortfolioUserToLead
-	TO [crm]

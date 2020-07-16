@@ -37,51 +37,75 @@ BEGIN
 
 	IF @IdAccountGroup = 10
 	BEGIN
-		SET @SQL = 'Select *
-from Openquery([$SIREndecaServer$],''
-SELECT TOP ' + CAST(@ResultCount AS VARCHAR) + ' (CASE WHEN ISNULL(Address, '''''''') = '''''''' THEN '''''''' ELSE Address + '''', '''' END ) + SUBSTRING(AddrCity, 0, CHARINDEX('''':'''', AddrCity)) + '''', '''' + AddrStateAbbr + '''', '''' + AddrZip AS Title,'''''''' AS Subtitle,a.IdListing_Web AS Id
-FROM $SIREndecaDBName$.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK)
-LEFT JOIN $SIREndecaDBName$.dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
-AND a.IdWebsite =' + CAST(@IdWebsite AS VARCHAR) + '
-WHERE b.addrdisplay LIKE ''''%' + @SearchTerm + '%''''
-OR b.IdMLS LIKE ''''%' + @SearchTerm + '%''''
-AND b.DataSourceType = 640'')'
+		SELECT TOP (@ResultCount) (
+				CASE 
+					WHEN ISNULL(Address, '') = ''
+						THEN ''
+					ELSE Address + ', '
+					END
+				) + SUBSTRING(AddrCity, 0, CHARINDEX(':', AddrCity)) + ', ' + AddrStateAbbr + ', ' + AddrZip AS Title
+			,'' AS Subtitle
+			,a.IdListing_Web AS Id
+		FROM [ext].[vw_SIR_Endeca_ListingsByIdWebsite] a WITH (NOLOCK)
+		LEFT JOIN [ext].[vw_SIR_Endeca_Listings] b WITH (NOLOCK) ON a.IdListing = b.IdListing
+			AND a.IdWebsite = @IdWebsite
+		WHERE b.addrdisplay LIKE '%' + @SearchTerm + '%'
+			OR b.IdMLS LIKE '%' + @SearchTerm + '%'
+			AND b.DataSourceType = 640
 	END
 	ELSE IF @IdAccountGroup = 170
 	BEGIN
-		SET @SQL = 'Select *
-from Openquery([$CIREEndecaServer$],''
-SELECT TOP ' + CAST(@ResultCount AS VARCHAR) + ' (CASE WHEN ISNULL(Address, '''''''') = '''''''' THEN '''''''' ELSE Address + '''', '''' END ) + SUBSTRING(AddrCity, 0, CHARINDEX('''':'''', AddrCity)) + '''', '''' + AddrStateAbbr + '''', '''' + AddrZip AS Title,'''''''' AS Subtitle,a.IdListing_Web AS Id
-FROM $CIREEndecaDBName$.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK)
-LEFT JOIN $CIREEndecaDBName$.dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
-AND a.IdWebsite =' + CAST(@IdWebsite AS VARCHAR) + '
-WHERE b.addrdisplay LIKE ''''%' + @SearchTerm + '%''''
-OR b.IdMLS LIKE ''''%' + @SearchTerm + '%''''
-AND b.DataSourceType = 640'')'
+		SELECT TOP (@ResultCount) (
+				CASE 
+					WHEN ISNULL(Address, '') = ''
+						THEN ''
+					ELSE Address + ', '
+					END
+				) + SUBSTRING(AddrCity, 0, CHARINDEX(':', AddrCity)) + ', ' + AddrStateAbbr + ', ' + AddrZip AS Title
+			,'' AS Subtitle
+			,a.IdListing_Web AS Id
+		FROM [ext].[vw_CIRE_Endeca_ListingsByIdWebsite] a WITH (NOLOCK)
+		LEFT JOIN [ext].[vw_CIRE_Endeca_Listings] b WITH (NOLOCK) ON a.IdListing = b.IdListing
+			AND a.IdWebsite = @IdWebsite
+		WHERE b.addrdisplay LIKE '%' + @SearchTerm + '%'
+			OR b.IdMLS LIKE '%' + @SearchTerm + '%'
+			AND b.DataSourceType = 640
 	END
 	ELSE IF @IdAccountGroup = 526
 	BEGIN
-		SET @SQL = 'Select *
-from Openquery([$DEEndecaServer$],''
-SELECT TOP ' + CAST(@ResultCount AS VARCHAR) + ' (CASE WHEN ISNULL(Address, '''''''') = '''''''' THEN '''''''' ELSE Address + '''', '''' END ) + SUBSTRING(AddrCity, 0, CHARINDEX('''':'''', AddrCity)) + '''', '''' + AddrStateAbbr + '''', '''' + AddrZip AS Title,'''''''' AS Subtitle,a.IdListing_Web AS Id
-FROM [$DEEndecaDBName$].dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK)
-LEFT JOIN [$DEEndecaDBName$].dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
-AND a.IdWebsite =' + CAST(@IdWebsite AS VARCHAR) + '
-WHERE b.addrdisplay LIKE ''''%' + @SearchTerm + '%''''
-OR b.IdMLS LIKE ''''%' + @SearchTerm + '%''''
-AND b.DataSourceType = 640'')'
+		SELECT TOP (@ResultCount) (
+				CASE 
+					WHEN ISNULL(Address, '') = ''
+						THEN ''
+					ELSE Address + ', '
+					END
+				) + SUBSTRING(AddrCity, 0, CHARINDEX(':', AddrCity)) + ', ' + AddrStateAbbr + ', ' + AddrZip AS Title
+			,'' AS Subtitle
+			,a.IdListing_Web AS Id
+		FROM [ext].[vw_IndBrokersG2_Endeca_ListingsByIdWebsite] a WITH (NOLOCK)
+		LEFT JOIN [ext].[vw_IndBrokersG2_Endeca_Listings] b WITH (NOLOCK) ON a.IdListing = b.IdListing
+			AND a.IdWebsite = @IdWebsite
+		WHERE b.addrdisplay LIKE '%' + @SearchTerm + '%'
+			OR b.IdMLS LIKE '%' + @SearchTerm + '%'
+			AND b.DataSourceType = 640
 	END
 	ELSE IF @IdAccountGroup = 279
 	BEGIN
-		SET @SQL = 'Select *
-from Openquery([$TTREndecaServer$],''
-SELECT TOP ' + CAST(@ResultCount AS VARCHAR) + ' (CASE WHEN ISNULL(Address, '''''''') = '''''''' THEN '''''''' ELSE Address + '''', '''' END ) + SUBSTRING(AddrCity, 0, CHARINDEX('''':'''', AddrCity)) + '''', '''' + AddrStateAbbr + '''', '''' + AddrZip AS Title,'''''''' AS Subtitle,a.IdListing_Web AS Id
-FROM $TTREndecaDBName$.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK)
-LEFT JOIN $TTREndecaDBName$.dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
-AND a.IdWebsite =' + CAST(@IdWebsite AS VARCHAR) + '
-WHERE b.addrdisplay LIKE ''''%' + @SearchTerm + '%''''
-OR b.IdMLS LIKE ''''%' + @SearchTerm + '%''''
-AND b.DataSourceType = 640'')'
+		SELECT TOP (@ResultCount) (
+				CASE 
+					WHEN ISNULL(Address, '') = ''
+						THEN ''
+					ELSE Address + ', '
+					END
+				) + SUBSTRING(AddrCity, 0, CHARINDEX(':', AddrCity)) + ', ' + AddrStateAbbr + ', ' + AddrZip AS Title
+			,'' AS Subtitle
+			,a.IdListing_Web AS Id
+		FROM [ext].[vw_SIRAffG1_Endeca_ListingsByIdWebsite] a WITH (NOLOCK)
+		LEFT JOIN [ext].[vw_SIRAffG1_Endeca_Listings] b WITH (NOLOCK) ON a.IdListing = b.IdListing
+			AND a.IdWebsite = @IdWebsite
+		WHERE b.addrdisplay LIKE '%' + @SearchTerm + '%'
+			OR b.IdMLS LIKE '%' + @SearchTerm + '%'
+			AND b.DataSourceType = 640
 	END
 	ELSE IF @IdAccountGroup IN (
 			524
@@ -90,33 +114,41 @@ AND b.DataSourceType = 640'')'
 			,536
 			)
 	BEGIN
-		SET @SQL = 'Select *
-from Openquery([$IBG3EndecaServer$],''
-SELECT TOP ' + CAST(@ResultCount AS VARCHAR) + ' (CASE WHEN ISNULL(Address, '''''''') = '''''''' THEN '''''''' ELSE Address + '''', '''' END ) + SUBSTRING(AddrCity, 0, CHARINDEX('''':'''', AddrCity)) + '''', '''' + AddrStateAbbr + '''', '''' + AddrZip AS Title,'''''''' AS Subtitle,a.IdListing_Web AS Id
-FROM $IBG3EndecaDBName$.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK)
-LEFT JOIN $IBG3EndecaDBName$.dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
-AND a.IdWebsite =' + CAST(@IdWebsite AS VARCHAR) + '
-WHERE b.addrdisplay LIKE ''''%' + @SearchTerm + '%''''
-OR b.IdMLS LIKE ''''%' + @SearchTerm + '%''''
-AND b.DataSourceType = 640'')'
+		SELECT TOP (@ResultCount) (
+				CASE 
+					WHEN ISNULL(Address, '') = ''
+						THEN ''
+					ELSE Address + ', '
+					END
+				) + SUBSTRING(AddrCity, 0, CHARINDEX(':', AddrCity)) + ', ' + AddrStateAbbr + ', ' + AddrZip AS Title
+			,'' AS Subtitle
+			,a.IdListing_Web AS Id
+		FROM [ext].[vw_IndBrokersG3_Endeca_ListingsByIdWebsite] a WITH (NOLOCK)
+		LEFT JOIN [ext].[vw_IndBrokersG3_Endeca_Listings] b WITH (NOLOCK) ON a.IdListing = b.IdListing
+			AND a.IdWebsite = @IdWebsite
+		WHERE b.addrdisplay LIKE '%' + @SearchTerm + '%'
+			OR b.IdMLS LIKE '%' + @SearchTerm + '%'
+			AND b.DataSourceType = 640
 	END
 	ELSE
 	BEGIN
-		SET @SQL = 'Select *
-from Openquery([$IBEndecaServer$],''
-SELECT TOP ' + CAST(@ResultCount AS VARCHAR) + ' (CASE WHEN ISNULL(Address, '''''''') = '''''''' THEN '''''''' ELSE Address + '''', '''' END ) + SUBSTRING(AddrCity, 0, CHARINDEX('''':'''', AddrCity)) + '''', '''' + AddrStateAbbr + '''', '''' + AddrZip AS Title,'''''''' AS Subtitle,a.IdListing_Web AS Id
-FROM $IBEndecaDBName$.dbo.Endeca_ListingsByIdWebsite a WITH (NOLOCK)
-LEFT JOIN $IBEndecaDBName$.dbo.Endeca_Listings b WITH (NOLOCK) ON a.IdListing = b.IdListing
-AND a.IdWebsite =' + CAST(@IdWebsite AS VARCHAR) + '
-WHERE b.addrdisplay LIKE ''''%' + @SearchTerm + '%''''
-OR b.IdMLS LIKE ''''%' + @SearchTerm + '%''''
-AND b.DataSourceType = 640'')'
+		SELECT TOP (@ResultCount) (
+				CASE 
+					WHEN ISNULL(Address, '') = ''
+						THEN ''
+					ELSE Address + ', '
+					END
+				) + SUBSTRING(AddrCity, 0, CHARINDEX(':', AddrCity)) + ', ' + AddrStateAbbr + ', ' + AddrZip AS Title
+			,'' AS Subtitle
+			,a.IdListing_Web AS Id
+		FROM [ext].[vw_IndBrokers_Endeca_ListingsByIdWebsite] a WITH (NOLOCK)
+		LEFT JOIN [ext].[vw_IndBrokers_Endeca_Listings] b WITH (NOLOCK) ON a.IdListing = b.IdListing
+			AND a.IdWebsite = @IdWebsite
+		WHERE b.addrdisplay LIKE '%' + @SearchTerm + '%'
+			OR b.IdMLS LIKE '%' + @SearchTerm + '%'
+			AND b.DataSourceType = 640
 	END
-
-	EXECUTE SP_EXECUTESQL @SQL
 END
-GO
-
 GRANT EXEC
 	ON [dbo].usp_CRM_GetMyListingsDetailsQuickSearchResults
 	TO [crm]

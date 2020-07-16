@@ -11,6 +11,9 @@ GO
 CREATE PROCEDURE [dbo].[usp_CRM_GetTemplates] @IdAppUserContext INT
 	,@ForEmail BIT = NULL
 	,@IdTemplateTags IntTVP READONLY
+	,@SearchTerm NVARCHAR(200) = NULL
+	,@RecordsFrom INT = 0
+	,@RecordsTo INT = 50
 AS
 BEGIN
 	DECLARE @IdWebsite INT
@@ -33,6 +36,11 @@ BEGIN
 	WHERE a.IdAppUserContext = @IdAppUserContext
 
 	SELECT a.*
+		,ROW_NUMBER() OVER (
+			ORDER BY DateUpdated DESC
+				,DateCreated DESC
+			) AS RowNumber
+	INTO #Templates
 	FROM Templates a WITH (NOLOCK)
 	INNER JOIN Templates_TemplateTags b WITH (NOLOCK) ON a.IdTemplate = b.IdTemplate
 	WHERE a.IdWebsite IN (
@@ -61,9 +69,17 @@ BEGIN
 				AND a.CreatedBy = @IdAppUser
 				)
 			)
-END
+		AND 1 = CASE WHEN ISNULL(@SearchTerm, '') = '' THEN 1 WHEN a.Name LIKE '%' + @SearchTerm + '%' THEN 1 ELSE 0 END
 
-GO
+	SELECT *
+	FROM #Templates
+	WHERE RowNumber BETWEEN @RecordsFrom
+			AND @RecordsTo
+	ORDER BY RowNumber
+
+	SELECT COUNT(*) AS TotalResults
+	FROM #Templates
+END
 
 GRANT EXEC
 	ON [dbo].usp_CRM_GetTemplates

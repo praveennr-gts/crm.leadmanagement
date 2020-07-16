@@ -42,6 +42,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Contacts
 		public int? IdPurchaseType { get; set; }
 		public bool? Active { get; set; }
 		public bool? SubscribedToEmails { get; set; }
+		public string UnsubscribedFrom { get; set; }
 		public string ExtraInfo { get; set; }
 		public string Phone { get; set; }
 		public string Email { get; set; }
@@ -93,5 +94,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Contacts
 		public ExternalSync ExternalSyncInfo { get; set; }
 		public bool IsCompanyLead { get; set; }
 		public bool SyncWithResource { get; set; }
+		public bool IsAssignedThroughRouting { get; set; }
+		public List<int> SharedIdAppUsers { get; set; }
 	}
 }

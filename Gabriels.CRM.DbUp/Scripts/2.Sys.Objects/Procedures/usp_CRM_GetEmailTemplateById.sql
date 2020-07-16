@@ -10,6 +10,7 @@ GO
 
 CREATE PROCEDURE [dbo].[usp_CRM_GetEmailTemplateById] @IdEmailTemplate INT
 	,@AuthenticationToken VARCHAR(500) = NULL
+	,@IdAgents NVarCharTVP READONLY
 AS
 BEGIN
 	--08/31/15: Adjust dates with UTC offset for display  
@@ -18,6 +19,7 @@ BEGIN
 	DECLARE @IdAgent VARCHAR(50)
 		,@IdAppUser INT
 		,@AccountHierarchy NVARCHAR(200)
+		,@ListingDocumentSharing BIT = 0
 
 	SELECT @IdAccount = IdAccount
 		,@IdAccountGroup = IdAccountGroup
@@ -32,6 +34,22 @@ BEGIN
 	WHERE AuthenticationToken = @AuthenticationToken
 
 	SET @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
+
+	IF EXISTS (
+			SELECT 1
+			FROM AppUser_Features
+			WHERE dbo.udf_CRM_GetConfigurationInfoKeyValue(Features, 'enableListingDocumentsSharing') = 'true'
+				AND IdAppuser = @IdAppUser
+			)
+	BEGIN
+		IF EXISTS (
+				SELECT 1
+				FROM @IdAgents
+				)
+		BEGIN
+			SET @ListingDocumentSharing = 1
+		END
+	END
 
 	IF @IdAccount IS NOT NULL
 	BEGIN
@@ -61,6 +79,17 @@ BEGIN
 								OR IdAccountGroup = 279
 								)
 							)
+						OR (
+							@ListingDocumentSharing = 1
+							AND CreatedBy IN (
+								SELECT ISNULL(CASE 
+											WHEN (VALUE LIKE '%-a-%')
+												THEN LTRIM(RTRIM(REPLACE(SUBSTRING(VALUE, CHARINDEX('-a-', VALUE), LEN(VALUE)), '-a-', '')))
+											ELSE VALUE
+											END, '')
+								FROM @IdAgents
+								)
+							)
 						)
 					AND IdAccountGroup = @IdAccountGroup
 					AND (
@@ -76,6 +105,7 @@ BEGIN
 				END
 			,ISNULL(useTemplateStudio, 'N') AS 'useTemplateStudio'
 			,AdditionalData
+			,SocialMediaShareImageUrl
 		FROM dbo.EmailTemplate a WITH (NOLOCK)
 		LEFT JOIN (
 			SELECT IdEmailTemplate
@@ -114,6 +144,17 @@ BEGIN
 								OR IdAccountGroup = 279
 								)
 							)
+						OR (
+							@ListingDocumentSharing = 1
+							AND CreatedBy IN (
+								SELECT ISNULL(CASE 
+											WHEN (VALUE LIKE '%-a-%')
+												THEN LTRIM(RTRIM(REPLACE(SUBSTRING(VALUE, CHARINDEX('-a-', VALUE), LEN(VALUE)), '-a-', '')))
+											ELSE VALUE
+											END, '')
+								FROM @IdAgents
+								)
+							)
 						)
 					)
 				OR (
@@ -134,9 +175,6 @@ BEGIN
 				) -- Allow Shared GTS Account to Update ANY Template  
 	END
 END
-
-GO
-
-GRANT EXEC 
-	ON [dbo].[usp_CRM_GetEmailTemplateById]
+GRANT EXEC
+	ON [dbo].usp_CRM_GetEmailTemplateById
 	TO [crm]

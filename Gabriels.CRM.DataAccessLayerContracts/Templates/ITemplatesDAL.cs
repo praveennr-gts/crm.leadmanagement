@@ -21,11 +21,14 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Templates
 
 		Task<TemplateShareOptionInfo> GetTemplateShareOptionAsync(int idAppUser, int idTemplate);
 
-		Task<IEnumerable<TemplateInfo>> GetTemplatesAsync(int idAppUserContext, bool? forEmail, IEnumerable<IntValueInfo> idTemplateTags);
+		Task<TemplateInfo> GetTemplateByIdAsync(int idTemplate, int idAppUserContext);
 
-		Task<int> AddTemplateAsync(int idAppUserContext, string name, string content, bool forPrint, bool forEmail, IEnumerable<IntValueInfo> idTemplateTags);
+		Task<Tuple<IEnumerable<TemplateInfo>, int>> GetTemplatesAsync(int idAppUserContext, bool? forEmail, IEnumerable<IntValueInfo> idTemplateTags,
+			string searchTerm, int recordsFrom, int recordsTo);
 
-		Task<int> UpdateTemplateAsync(int idAppUserContext, int idTemplate, string name, string content, bool forPrint, bool forEmail, IEnumerable<IntValueInfo> idTemplateTags);
+		Task<int> AddTemplateAsync(int idAppUserContext, string name, string content, string documentMetaData, bool forPrint, bool forEmail, IEnumerable<IntValueInfo> idTemplateTags);
+
+		Task<int> UpdateTemplateAsync(int idAppUserContext, int idTemplate, string name, string content, string documentMetaData, bool forPrint, bool forEmail, IEnumerable<IntValueInfo> idTemplateTags);
 
 		Task<int> DeleteTemplateAsync(int idAppUserContext, int idTemplate);
 
@@ -39,12 +42,17 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Templates
 
 		Task<IEnumerable<ThemeInfo>> GetThemesAsync(int idAppUserContext, string section);
 
-		Task<EmailTemplateInfo> GetEmailTemplateByIdAsync(int idEmailTemplate, string authenticationToken);
+		Task<EmailTemplateInfo> GetEmailTemplateByIdAsync(int idEmailTemplate, string authenticationToken, IEnumerable<StringValueInfo> idAgentsShared);
 
 		Task<Tuple<IEnumerable<EmailTemplateInfo>, int>> GetFavoriteTemplatesAsync(int idAppUserContext, string searchTerm, int recordsFrom, int recordsTo);
 
 		Task<int> SetFavoriteEmailTemplateAsync(int idAppUser, int idEmailTemplate, bool isFavorite);
 
 		Task<IEnumerable<string>> GetEmailSubjectInvalidTermsAsync(int idAppUserContext);
+
+		Task<String> GetIdListingByIdEmailTemplateAsync(int idEmailTemplate);
+
+		Task<int> UpdateEmailTemplateAsync(int idEmailTemplate, string name, int? idEmailTemplateGroup, string defaultCC, string defaultBCC, string defaultFrom, string subject, string body, string useTemplateStudio, string additionalData, string socialMediaShareImageUrl, string authenticationToken, IEnumerable<StringValueInfo> idAgentsShared);
+
 	}
 }

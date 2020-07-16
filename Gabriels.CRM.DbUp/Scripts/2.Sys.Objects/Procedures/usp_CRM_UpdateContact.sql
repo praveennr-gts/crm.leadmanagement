@@ -112,6 +112,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_UpdateContact] @IdContact INT
 	,@LandlordMaxPrice DECIMAL(18, 0) = NULL
 	,@IdAppUserConsultant INT = NULL
 	,@SecondaryOwners SecondaryOwnerTVP readonly
+	,@SharedIdAppUsers IntTVP readonly
 	,@IdPropertyPurpose INT = NULL
 AS
 BEGIN
@@ -140,6 +141,11 @@ BEGIN
 		,@CompanyLeadFlag VARCHAR(100)
 		,@AccountHierarchy VARCHAR(200)
 		,@AgentAccountHierarchy VARCHAR(200)
+		,@SecondaryOwnerExists BIT = 0
+		,@FeatureConfiguration VARCHAR(MAX)
+		,@ConvertToLead BIT = 0
+		,@ExistingSubscribedToEmails BIT
+		,@ClientIdWebsite INT
 
 	SELECT @IdContactStatusDefault = IdContactStatus
 	FROM Configuration_ContactStatus
@@ -206,26 +212,84 @@ BEGIN
 		WHERE IdRecord = @IdAgent
 			AND IdAccountGroup = @IdAccountGroup
 
-	SELECT @IdContact_Duplicate = a.IdContact
-	FROM dbo.Contact a WITH (NOLOCK)
-	INNER JOIN ContactEmails b WITH (NOLOCK) ON a.Idcontact = b.IdContact
-		AND b.[Primary] = 1
-	INNER JOIN @ContactEmails c ON ISNULL(b.Email, '') = c.Email
-		AND c.[Primary] = 1
+	SELECT @FeatureConfiguration = ISNULL(Configuration, '')
+	FROM dbo.Configuration_Feature WITH (NOLOCK)
+	WHERE IdAccountGroup = @IdAccountGroup
 		AND (
-			c.[Action] IN (
-				'add'
-				,'update'
-				)
-			OR c.[Action] IS NULL
+			IdAccount = @IdAccount
+			OR IdAccount = 0
 			)
-	WHERE ISNULL([FirstName], '') = ISNULL(@FirstName, '')
-		AND ISNULL([LastName], '') = ISNULL(@LastName, '')
-		AND a.IdAccount = ISNULL(@IdAgentAccount, @IdAccount)
-		AND a.IdAccountGroup = @IdAccountGroup
-		AND ISNULL(a.IdAgent, '') = ISNULL(@IdAgent, '')
-		AND a.Active = 1
-		AND a.IdContact != @IdContact
+
+	IF [dbo].[udf_CRM_GetConfigurationInfoKeyValue](@FeatureConfiguration, 'enableLeadFunctionality') = 'False'
+		SET @ConvertToLead = 1
+
+	SELECT @ClientIdWebsite = ClientIdWebsite
+	FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
+	WHERE IdAccountGroup = @IdAccountGroup
+		AND IdAccount = @IdAccount
+
+	IF EXISTS (
+			SELECT TOP 1 1
+			FROM @SecondaryOwners
+			)
+		SET @SecondaryOwnerExists = 1
+
+	IF EXISTS (
+			SELECT TOP 1 1
+			FROM dbo.Configuration_ContactSecondaryOwners CS WITH (NOLOCK)
+			WHERE IdWebsite = @IdWebsite
+			)
+	BEGIN
+		SELECT @IdContact_Duplicate = a.IdContact
+		FROM dbo.Contact a WITH (NOLOCK)
+		INNER JOIN dbo.ContactEmails b WITH (NOLOCK) ON a.Idcontact = b.IdContact
+			AND b.[Primary] = 1
+		INNER JOIN @ContactEmails c ON ISNULL(b.Email, '') = c.Email
+			AND c.[Primary] = 1
+			AND (
+				c.[Action] IN (
+					'add'
+					,'update'
+					)
+				OR c.[Action] IS NULL
+				)
+		LEFT JOIN dbo.ContactSecondaryOwners CS WITH (NOLOCK) ON CS.IdContact = a.IdContact
+		LEFT JOIN @SecondaryOwners S ON S.IdAppUser = CS.IdAppUser
+		WHERE ISNULL([FirstName], '') = ISNULL(@FirstName, '')
+			AND ISNULL([LastName], '') = ISNULL(@LastName, '')
+			AND a.IdAccount = ISNULL(@IdAgentAccount, @IdAccount)
+			AND a.IdAccountGroup = @IdAccountGroup
+			AND ISNULL(a.IdAgent, '') = ISNULL(@IdAgent, '')
+			AND a.Active = 1
+			AND (
+				@SecondaryOwnerExists = 0
+				OR S.IdAppUser IS NOT NULL
+				)
+			AND a.IdContact != @IdContact
+	END
+	ELSE
+	BEGIN
+		SELECT @IdContact_Duplicate = a.IdContact
+		FROM dbo.Contact a WITH (NOLOCK)
+		INNER JOIN dbo.ContactEmails b WITH (NOLOCK) ON a.Idcontact = b.IdContact
+			AND b.[Primary] = 1
+		INNER JOIN @ContactEmails c ON ISNULL(b.Email, '') = c.Email
+			AND c.[Primary] = 1
+			AND (
+				c.[Action] IN (
+					'add'
+					,'update'
+					)
+				OR c.[Action] IS NULL
+				)
+		WHERE ISNULL([FirstName], '') = ISNULL(@FirstName, '')
+			AND ISNULL([LastName], '') = ISNULL(@LastName, '')
+			AND a.IdAccount = ISNULL(@IdAgentAccount, @IdAccount)
+			AND a.IdAccountGroup = @IdAccountGroup
+			AND ISNULL(a.IdAgent, '') = ISNULL(@IdAgent, '')
+			AND a.Active = 1
+			AND a.IdContact != @IdContact
+	END
 
 	IF (@IdContact_Duplicate IS NOT NULL)
 	BEGIN
@@ -576,38 +640,66 @@ BEGIN
 			FROM #Tag
 			WHERE TagAction = 'add'
 
+			SELECT @ExistingSubscribedToEmails = SubscribedToEmails
+			FROM dbo.Contact WITH (NOLOCK)
+			WHERE IdContact = @IdContact
+
+			IF (
+					@ExistingSubscribedToEmails = 0
+					AND @SubscribedToEmails = 1
+					)
+			BEGIN
+				DELETE CU
+				FROM Configuration_UnsubscribedEmails CU
+				INNER JOIN @ContactEmails CE ON CU.Email = CE.Email
+				WHERE CE.[Primary] = 1
+					AND (
+						CE.Action IS NULL
+						OR CE.Action IN (
+							'Add'
+							,'Update'
+							)
+						)
+					AND CU.IdWebsite = @ClientIdWebsite
+					AND CU.IdAgent = ISNULL(@IdAgent, '')
+			END
+
 			--------------------------------------
 			-- Update Contact			--------------------------------------
-			UPDATE dbo.Contact
-			SET IdAccount = ISNULL(@IdAgentAccount, @IdAccount)
-				,FirstName = COALESCE(@FirstName, FirstName, '')
-				,LastName = COALESCE(@LastName, LastName, '')
-				,SubscribedToEmails = ISNULL(@SubscribedToEmails, SubscribedToEmails)
-				,ExtraInfo = ISNULL(@ExtraInfo, ExtraInfo)
-				,Active = ISNULL(@Active, Active)
-				,DateModified = GetDate()
-				,IdAgent = ISNULL(@IdAgent, IdAgent)
-				,Consultant = ISNULL(@Consultant, Consultant)
-				,Title = ISNULL(@Title, Title)
-				,Birthday = ISNULL(@Birthday, Birthday)
-				,Anniversary = ISNULL(@Anniversary, Anniversary)
-				,IdCompany = ISNULL(@IdCompany, 0)
-				,IdPurchaseType = ISNULL(@IdPurchaseType, IdPurchaseType)
-				,PurchaseDate = ISNULL(@PurchaseDate, PurchaseDate)
-				,AdditionalInfo = ISNULL(@AdditionalInfo, AdditionalInfo)
-				,Website = ISNULL(@Website, Website)
-				,OfficeLocation = ISNULL(@OfficeLocation, OfficeLocation)
-				,IdAppUserConsultant = ISNULL(@IdAppUserConsultant, IdAppUserConsultant)
-				,IdContactStatus = ISNULL(@IdContactStatus, IdContactStatus)
-				,AccountHierarchy = ISNULL(@AgentAccountHierarchy, @AccountHierarchy)
-			WHERE IdContact = @IdContact
+			UPDATE a
+			SET a.IdAccount = ISNULL(@IdAgentAccount, @IdAccount)
+				,a.FirstName = COALESCE(@FirstName, a.FirstName, '')
+				,a.LastName = COALESCE(@LastName, a.LastName, '')
+				,a.SubscribedToEmails = ISNULL(@SubscribedToEmails, a.SubscribedToEmails)
+				,a.ExtraInfo = ISNULL(@ExtraInfo, a.ExtraInfo)
+				,a.Active = ISNULL(@Active, a.Active)
+				,a.DateModified = GetDate()
+				,a.IdAgent = ISNULL(@IdAgent, a.IdAgent)
+				,a.Consultant = ISNULL(@Consultant, a.Consultant)
+				,a.Title = ISNULL(@Title, a.Title)
+				,a.Birthday = ISNULL(@Birthday, a.Birthday)
+				,a.Anniversary = ISNULL(@Anniversary, a.Anniversary)
+				,a.IdCompany = ISNULL(@IdCompany, 0)
+				,a.IdPurchaseType = ISNULL(@IdPurchaseType, a.IdPurchaseType)
+				,a.PurchaseDate = ISNULL(@PurchaseDate, a.PurchaseDate)
+				,a.AdditionalInfo = ISNULL(@AdditionalInfo, a.AdditionalInfo)
+				,a.Website = ISNULL(@Website, a.Website)
+				,a.OfficeLocation = ISNULL(@OfficeLocation, a.OfficeLocation)
+				,a.IdAppUserConsultant = ISNULL(@IdAppUserConsultant, a.IdAppUserConsultant)
+				,a.IdContactStatus = ISNULL(@IdContactStatus, a.IdContactStatus)
+				,a.AccountHierarchy = ISNULL(@AgentAccountHierarchy, @AccountHierarchy)
+			FROM Contact a
+			Left Join Contact_Users b
+			ON a.IdContact = b.IdContact AND b.SharedIdAppUser = @IdAppUser
+			WHERE a.IdContact = @IdContact
 				AND (
-					IdAgent = ISNULL(@IdUser, IdAgent)
-					OR IdAgent IN (
+					a.IdAgent = ISNULL(@IdUser, a.IdAgent)
+					OR a.IdAgent IN (
 						SELECT IdAgent
 						FROM #Cache_AgentTeamIdAgents
 						)
-					OR IdAppUserConsultant = @IdAppUser
+					OR a.IdAppUserConsultant = @IdAppUser
+					OR b.IdContact IS NOT NULL
 					)
 				AND (
 					IdAccount = @IdAccount
@@ -698,6 +790,7 @@ BEGIN
 					,IdAgent
 					,AssignmentType
 					,AccountHierarchy
+					,DateAssigned
 					)
 				SELECT @IdContact
 					,IdAppUser
@@ -706,7 +799,25 @@ BEGIN
 					,IdAgent
 					,AssignmentType
 					,AccountHierarchy
+					,ISNULL(DateAssigned, GETDATE())
 				FROM @SecondaryOwners
+			END
+
+			IF EXISTS (
+					SELECT TOP 1 1
+					FROM @SharedIdAppUsers
+					)
+			BEGIN
+				DELETE
+				FROM dbo.Contact_Users
+				WHERE IdContact = @IdContact
+
+				INSERT INTO Contact_Users (
+					IdContact
+					,SharedIdAppUser)
+				SELECT @IdContact
+					,Value
+				FROM @SharedIdAppUsers
 			END
 
 			WHILE @MinId <= @MaxID
@@ -1035,15 +1146,18 @@ BEGIN
 			WHERE Action = 'add'
 
 			IF ISNULL(@Idlead, '') = ''
-				AND EXISTS (
-					SELECT TOP 1 1
-					FROM Contact_ContactTypes WITH (NOLOCK)
-					WHERE IdContactType IN (
-							SELECT IdContactType
-							FROM ContactTypes WITH (NOLOCK)
-							WHERE IdContact = @IdContact
-							)
-						AND ISNULL(LeadType, '') <> ''
+				AND (
+					EXISTS (
+						SELECT TOP 1 1
+						FROM Contact_ContactTypes WITH (NOLOCK)
+						WHERE IdContactType IN (
+								SELECT IdContactType
+								FROM ContactTypes WITH (NOLOCK)
+								WHERE IdContact = @IdContact
+								)
+							AND ISNULL(LeadType, '') <> ''
+						)
+					OR @ConvertToLead = 1
 					)
 			BEGIN
 				INSERT INTO dbo.lead (
@@ -1136,11 +1250,11 @@ BEGIN
 			INSERT INTO ContactLocation (
 				IdContact
 				,NAME
-				,Region
+				,IdRegion
 				)
 			SELECT @Idcontact
 				,NAME
-				,Region
+				,IdRegion
 			FROM @ContactLocations
 			WHERE Action = 'add'
 
@@ -1671,6 +1785,32 @@ BEGIN
 					,@LandlordMaxPrice
 			END
 
+			IF EXISTS (
+					SELECT TOP 1 1
+					FROM ContactTypes CT
+					INNER JOIN Contact_ContactTypes CCT ON CT.IdContactType = CCT.IdContactType
+					LEFT JOIN Configuration_MyPortfolioUsers CP ON CT.IdContactType = CP.IdContactType
+					LEFT JOIN Configuration_CorpRegionWebsiteMapping CW ON CW.CorpIdWebsite = CP.IdWebsite
+						AND (
+							CP.IdWebsite = @IdWebsite
+							OR CW.RegionIdWebsite = @IdWebsite
+							)
+					WHERE CT.IdContact = @IdContact
+						AND ISNULL(CCT.LeadType, '') <> ''
+						AND CP.IdContactType IS NULL
+					)
+			BEGIN
+				DELETE CT
+				FROM ContactTypes CT
+				INNER JOIN Configuration_MyPortfolioUsers CP ON CT.IdContactType = CP.IdContactType
+				LEFT JOIN Configuration_CorpRegionWebsiteMapping CW ON CW.CorpIdWebsite = CP.IdWebsite
+				WHERE CT.IdContact = @IdContact
+					AND (
+						CP.IdWebsite = @IdWebsite
+						OR CW.RegionIdWebsite = @IdWebsite
+						)
+			END
+
 			---Contact Company
 			IF ISNULL(@IdCompany, '') <> ''
 			BEGIN
@@ -1815,7 +1955,6 @@ BEGIN
 		END CATCH
 	END
 END
-
 GO
 
 GRANT EXEC

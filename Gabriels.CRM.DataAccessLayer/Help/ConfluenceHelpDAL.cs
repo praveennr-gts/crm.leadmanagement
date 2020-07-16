@@ -1,11 +1,11 @@
-﻿using Dapplo.Confluence;
-using Dapplo.Confluence.Query;
-using Gabriels.CRM.Common.Interceptors.Attributes;
-using Gabriels.CRM.DataAccessLayerContracts.Help;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Configuration;
 using System.Threading.Tasks;
+using Dapplo.Confluence;
+using Dapplo.Confluence.Query;
+using Gabriels.CRM.Common.Interceptors.Attributes;
+using Gabriels.CRM.DataAccessLayerContracts.Help;
 
 namespace Gabriels.CRM.DataAccessLayer.Help
 {
@@ -35,7 +35,7 @@ namespace Gabriels.CRM.DataAccessLayer.Help
 			confluenceClient.SetBasicAuthentication(_username, _password);
 			var query = Where.And(Where.Type.IsPage, Where.Title.Is(pageTitle));
 			var searchResult = await confluenceClient.Content.SearchAsync(query, limit: 1, expandSearch: _expandSearch);
-			
+
 			foreach (var content in searchResult.Results)
 			{
 				return content.Body.Storage.Value;

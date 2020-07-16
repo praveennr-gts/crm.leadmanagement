@@ -1,36 +1,49 @@
-﻿using System;
+﻿using Gabriels.CRM.BusinessLayer.Base;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.BusinessLayer.Entities.ListingSearch;
+using Gabriels.CRM.Common.Interceptors.Attributes;
+using Gabriels.CRM.Common.Logging;
+using Gabriels.CRM.DataAccessLayerContracts.ListingSearch;
+using Newtonsoft.Json;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Runtime.Serialization;
+using System.Threading.Tasks;
 using System.Xml;
-using Gabriels.CRM.BusinessLayer.Base;
-using Gabriels.CRM.BusinessLayer.Entities.ListingSearch;
-using Gabriels.CRM.Common.Logging;
-using Newtonsoft.Json;
 
 namespace Gabriels.CRM.BusinessLayer.ListingSearch
 {
 	public class ListingSearchFiltersBL : BaseBL, IListingSearchFilters
 	{
-		public KeyValuePair<string, string> ToXml(string jsonFilters)
+		private readonly IListingSearchFiltersDAL _listingSearchFiltersDAL;
+
+		public ListingSearchFiltersBL(IListingSearchFiltersDAL listingSearchFiltersDAL)
 		{
-			string exception = "Error converting JSON Filters";
-			string xmlResult = "";
+			_listingSearchFiltersDAL = listingSearchFiltersDAL;
+		}
+
+		public string ToXml(string jsonFilters)
+		{
+			string xmlResult;
 			try
 			{
-				Entities.ListingSearch.ListingSearchFilters result = new Entities.ListingSearch.ListingSearchFilters();
-				Dictionary<string, object> filters = JsonConvert.DeserializeObject<Dictionary<string, object>>(jsonFilters);
-				List<location> tempLocations = new List<location>();
-				string tempKeyword = "";
-				string tempSi = "";
-				foreach (KeyValuePair<string, object> kvp in filters)
+				var result = new Entities.ListingSearch.ListingSearchFilters();
+				var filters = JsonConvert.DeserializeObject<Dictionary<string, object>>(jsonFilters);
+				var tempLocations = new List<location>();
+				var tempKeyword = string.Empty;
+				var tempSi = string.Empty;
+				foreach (var kvp in filters)
 				{
-					List<string> tempValue = new List<string>();
-					string temp = kvp.Value as string;
+					var tempValue = new List<string>();
+					var temp = kvp.Value as string;
 					if (temp != null)
 					{
-						if (temp.Trim() == "") continue;
+						if (temp.Trim() == string.Empty)
+						{
+							continue;
+						}
 						tempValue.Add(temp);
 					}
 					else
@@ -238,118 +251,135 @@ namespace Gabriels.CRM.BusinessLayer.ListingSearch
 
 					using (var writer = new XmlTextWriter(output) { Formatting = System.Xml.Formatting.Indented })
 					{
-						List<Type> types = new List<Type> { typeof(searchLocation), typeof(nameIdField), typeof(nameValueField) };
-						var dataContractSerializer = new DataContractSerializer(typeof(Entities.ListingSearch.ListingSearchFilters), "searchParameters", "", new List<Type> { typeof(searchLocation), typeof(nameIdField), typeof(nameValueField) }, int.MaxValue, true, false, null);
+						var dataContractSerializer = new DataContractSerializer(
+							typeof(Entities.ListingSearch.ListingSearchFilters), "searchParameters", string.Empty,
+							new List<Type> { typeof(searchLocation), typeof(nameIdField), typeof(nameValueField) },
+							int.MaxValue, true, false, null);
 						dataContractSerializer.WriteObject(writer, result);
-						exception = "";
 						xmlResult = output.GetStringBuilder().ToString();
-
 					}
-
 				}
-
-
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogException(new CRMException(string.Format("ListingAlertSearchParameters:ToXml[{0}]", jsonFilters), ex));
-				exception = ex.Message;
-				xmlResult = "";
+				ExceptionLogger.LogException(new CRMException($"ListingAlertSearchParameters:ToXml[{jsonFilters}]", ex));
+				xmlResult = string.Empty;
 			}
-			return new KeyValuePair<string, string>(exception, xmlResult);
+
+			return xmlResult;
 		}
+
+		[BypassCache]
 		public string ToJson(string xmlFilters)
 		{
-			Dictionary<string, object> tempJson = new Dictionary<string, object>();
+			var tempJson = new Dictionary<string, object>();
 			try
 			{
-				DataContractSerializer serializer = new DataContractSerializer(typeof(Entities.ListingSearch.ListingSearchFilters));
+				var serializer = new DataContractSerializer(typeof(Entities.ListingSearch.ListingSearchFilters));
 				using (Stream stream = new MemoryStream())
 				{
 
-					byte[] data = System.Text.Encoding.UTF8.GetBytes(xmlFilters);
+					var data = System.Text.Encoding.UTF8.GetBytes(xmlFilters);
 					stream.Write(data, 0, data.Length);
 					stream.Position = 0;
 
-					var dataContractSerializer = new DataContractSerializer(typeof(Entities.ListingSearch.ListingSearchFilters), "searchParameters", "", new List<Type> { typeof(Entities.ListingSearch.ListingSearchFilters), typeof(searchLocation), typeof(nameIdField), typeof(nameValueField) }, int.MaxValue, true, false, null);
-					Entities.ListingSearch.ListingSearchFilters searchFilters = (Entities.ListingSearch.ListingSearchFilters)dataContractSerializer.ReadObject(stream);
+					var dataContractSerializer = new DataContractSerializer(
+						typeof(Entities.ListingSearch.ListingSearchFilters), "searchParameters", string.Empty,
+						new List<Type>
+						{
+							typeof(Entities.ListingSearch.ListingSearchFilters), typeof(searchLocation),
+							typeof(nameIdField), typeof(nameValueField)
+						}, int.MaxValue, true, false, null);
+					var searchFilters = (Entities.ListingSearch.ListingSearchFilters)dataContractSerializer.ReadObject(stream);
 
 					if (searchFilters.locations != null && searchFilters.locations.Count > 0)
 					{
-						tempJson.Add("location", searchFilters.locations.Where(S => S.type == "region").Select(s =>
-							String.Format("{0}|{1}", s.id, s.name)).ToArray());
-						tempJson.Add("areas", searchFilters.locations.Where(s => s.type == "area").Select(s =>
-							String.Format("{0}|{1}", s.id, s.name)).ToArray());
-						tempJson.Add("neighborhood", searchFilters.locations.Where(s => s.type == "customneighborhood").Select(s =>
-							String.Format("{0}|{1}", s.id, s.name)).ToArray());
+						tempJson.Add("location", searchFilters.locations.Where(s => s.type == "region")
+							.Select(s => $"{s.id}|{s.name}").ToArray());
+						tempJson.Add("areas", searchFilters.locations.Where(s => s.type == "area")
+							.Select(s => $"{s.id}|{s.name}").ToArray());
+						tempJson.Add("neighborhood", searchFilters.locations.Where(s => s.type == "customneighborhood")
+							.Select(s => $"{s.id}|{s.name}").ToArray());
 					}
+
 					if (searchFilters.parkings != null && searchFilters.parkings.Count > 0)
 					{
-						tempJson.Add("parking", searchFilters.parkings.Select(S => String.Format("{0}|{1}", S.id, S.name)).ToArray());
+						tempJson.Add("parking", searchFilters.parkings.Select(s => $"{s.id}|{s.name}").ToArray());
 					}
+
 					if (searchFilters.lifeStyles != null && searchFilters.lifeStyles.Count > 0)
 					{
-						tempJson.Add("lifestyle", searchFilters.lifeStyles.Select(S => String.Format("{0}|{1}", S.id, S.name)).ToArray());
+						tempJson.Add("lifestyle", searchFilters.lifeStyles.Select(s => $"{s.id}|{s.name}").ToArray());
 					}
 
 					if (searchFilters.propertyTypes != null && searchFilters.propertyTypes.Count > 0)
 					{
-						tempJson.Add("propertytype", searchFilters.propertyTypes.Select(S => String.Format("{0}|{1}", S.id, S.name)).ToArray());
+						tempJson.Add("propertytype", searchFilters.propertyTypes.Select(s => $"{s.id}|{s.name}").ToArray());
 					}
 
 					if (searchFilters.petPolicies != null && searchFilters.petPolicies.Count > 0)
 					{
-						tempJson.Add("petpolicy", searchFilters.petPolicies.Select(S => String.Format("{0}|{1}", S.id, S.name)).ToArray());
+						tempJson.Add("petpolicy", searchFilters.petPolicies.Select(s => $"{s.id}|{s.name}").ToArray());
 					}
 
 					if (searchFilters.bathrooms != null)
 					{
-						tempJson.Add("baths", String.Format("{0}|{1}", searchFilters.bathrooms.value, searchFilters.bathrooms.name));
+						tempJson.Add("baths", $"{searchFilters.bathrooms.value}|{searchFilters.bathrooms.name}");
 					}
+
 					if (searchFilters.bedrooms != null)
 					{
-						tempJson.Add("beds", String.Format("{0}|{1}", searchFilters.bedrooms.value, searchFilters.bedrooms.name));
+						tempJson.Add("beds", $"{searchFilters.bedrooms.value}|{searchFilters.bedrooms.name}");
 					}
+
 					if (searchFilters.openhouse != null)
 					{
-						tempJson.Add("openhouse", String.Format("{0}|{1}", searchFilters.openhouse.value, searchFilters.openhouse.name));
+						tempJson.Add("openhouse", $"{searchFilters.openhouse.value}|{searchFilters.openhouse.name}");
 					}
+
 					if (searchFilters.channel != null)
 					{
-						tempJson.Add("channel", String.Format("{0}|{1}", searchFilters.channel.value, searchFilters.channel.name));
+						tempJson.Add("channel", $"{searchFilters.channel.value}|{searchFilters.channel.name}");
 					}
+
 					if (searchFilters.datasourcetype != null)
 					{
-						tempJson.Add("datasourcetype", String.Format("{0}|{1}", searchFilters.datasourcetype.value, searchFilters.datasourcetype.name));
+						tempJson.Add("datasourcetype", $"{searchFilters.datasourcetype.value}|{searchFilters.datasourcetype.name}");
 					}
+
 					if (searchFilters.office != null)
 					{
-						tempJson.Add("office", String.Format("{0}|{1}", searchFilters.office.value, searchFilters.office.name));
+						tempJson.Add("office", $"{searchFilters.office.value}|{searchFilters.office.name}");
 					}
+
 					if (searchFilters.lotacreage != null)
 					{
-						tempJson.Add("lotacreage", String.Format("{0}|{1}", searchFilters.lotacreage.value, searchFilters.lotacreage.name));
+						tempJson.Add("lotacreage", $"{searchFilters.lotacreage.value}|{searchFilters.lotacreage.name}");
 					}
 
 					if (searchFilters.priceMin != null)
 					{
 						//we need to format money
-						tempJson.Add("pricemin", String.Format("{0}|{1}", searchFilters.priceMin, searchFilters.priceMin));
+						tempJson.Add("pricemin", $"{searchFilters.priceMin}|{searchFilters.priceMin}");
 					}
+
 					if (searchFilters.priceMax != null)
 					{
-						tempJson.Add("pricemax", String.Format("{0}|{1}", searchFilters.priceMax, searchFilters.priceMax));
+						tempJson.Add("pricemax", $"{searchFilters.priceMax}|{searchFilters.priceMax}");
 					}
+
 					if (searchFilters.sizeMin != null)
 					{
 						//we need to format money
-						tempJson.Add("sizemin", String.Format("{0}|{1}", searchFilters.sizeMin, searchFilters.sizeMin));
+						tempJson.Add("sizemin", $"{searchFilters.sizeMin}|{searchFilters.sizeMin}");
 					}
+
 					if (searchFilters.sizeMax != null)
 					{
-						tempJson.Add("sizemax", String.Format("{0}|{1}", searchFilters.sizeMax, searchFilters.sizeMax));
+						tempJson.Add("sizemax", $"{searchFilters.sizeMax}|{searchFilters.sizeMax}");
 					}
-					tempJson.Add("keyword", "");
+
+					tempJson.Add("keyword", string.Empty);
 					if (searchFilters.keyword != null)
 					{
 						tempJson["keyword"] = searchFilters.keyword;
@@ -369,17 +399,86 @@ namespace Gabriels.CRM.BusinessLayer.ListingSearch
 					}
 
 				}
+
 				return JsonConvert.SerializeObject(tempJson, Newtonsoft.Json.Formatting.None);
-
-
-
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogException(new CRMException(String.Format("ListingAlertSearchParameters:ToXML[{0}]", xmlFilters), ex));
-				return "";
-
+				ExceptionLogger.LogException(new CRMException($"ListingAlertSearchParameters:ToXML[{xmlFilters}]", ex));
+				return string.Empty;
 			}
+		}
+
+		public async Task<Dictionary<string, IEnumerable<KeyValuePair<string, string>>>> GetESSearchFiltersAsync(string accountHierarchy, int idWebsite, ListingsQueryType listingsQueryType)
+		{
+			return await _listingSearchFiltersDAL.GetSearchFiltersAsync(accountHierarchy, idWebsite, listingsQueryType);
+		}
+
+		public async Task<Dictionary<string, IEnumerable<KeyValuePair<string, string>>>> GetCountiesFiltersAsync(string accountHierarchy, int idAccountGroup, int idWebsite, ListingsQueryType listingsQueryType)
+		{
+			return await _listingSearchFiltersDAL.GetAreasFilterValuesAsync(accountHierarchy, idWebsite, listingsQueryType);
+		}
+
+		public Dictionary<string, IEnumerable<KeyValuePair<string, string>>> GetFixedSearchFilters()
+		{
+			var filters = new Dictionary<string, IEnumerable<KeyValuePair<string, string>>>
+			{
+				{"Open_House", new[] {new KeyValuePair<string, string>("YES", "YES|YES")}}
+			};
+
+			var lotAcreage = _listingSearchFiltersDAL.GetLotAcreageDisplayValues();
+			filters.Add("Lot_Acreage", lotAcreage.Select(d => new KeyValuePair<string, string>(
+				$"{d}", $"{d}|{d}"
+			)));
+
+			return filters;
+		}
+
+		public Dictionary<string, IEnumerable<KeyValuePair<string, string>>> GetChannelSearchFilters(int idAccountGroup,
+			string listingType = null)
+		{
+			var filters = new Dictionary<string, IEnumerable<KeyValuePair<string, string>>>();
+
+			var channels = _listingSearchFiltersDAL.GetChannelDisplayValues(listingType);
+
+			filters.Add("Channel", channels.Select(c => new KeyValuePair<string, string>(
+				$"{c}", $"{_listingSearchFiltersDAL.GetChannelESFilterValue(idAccountGroup, c)}|{c}"
+			)));
+
+			return filters;
+		}
+
+		public async Task<Dictionary<string, IEnumerable<KeyValuePair<string, string>>>> GetCustomFiltersAsync(
+			int idAccountGroup, int idAccount)
+		{
+			var filters = new Dictionary<string, IEnumerable<KeyValuePair<string, string>>>();
+
+			var customFilters = await _listingSearchFiltersDAL.GetCustomFiltersAsync(idAccountGroup, idAccount);
+			filters.Add("Custom Filters", customFilters.Select(f => new KeyValuePair<string, string>(
+				$"{f.Name}", $"{f.IdFilter}|{f.Name}"
+			)));
+
+			return filters;
+		}
+
+		public async Task<Dictionary<string, IEnumerable<KeyValuePair<string, string>>>> GetDbSearchFiltersAsync(
+			int idWebsite)
+		{
+			var filters = new Dictionary<string, IEnumerable<KeyValuePair<string, string>>>();
+
+			var offices = await _listingSearchFiltersDAL.GetClientOfficeAsync(idWebsite);
+			filters.Add("offices", offices.Select(
+				o => new KeyValuePair<string, string>(
+					$"{o.AccountName} ({o.IdAccount})", $"{o.AccountHierarchy}|{o.AccountName} ({o.IdAccount})"
+				)));
+
+			var customNeighborhoods = await _listingSearchFiltersDAL.GetCustomNeighborhoodsAsync(idWebsite);
+			filters.Add("neighborhood", customNeighborhoods.Select(
+				n => new KeyValuePair<string, string>(
+					n.RegionName, $"{n.RegionName}:{n.IdRegion}|{n.RegionName}"
+				)));
+
+			return filters;
 		}
 	}
 }

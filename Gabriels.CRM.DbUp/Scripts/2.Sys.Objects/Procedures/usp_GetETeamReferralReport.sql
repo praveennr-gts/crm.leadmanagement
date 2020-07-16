@@ -24,6 +24,7 @@ CREATE PROCEDURE [dbo].[usp_GetETeamReferralReport] @IdAccountGroup INT
 	,@EndDate DATETIME = NULL
 	,@IdAppUserCityRealtyMember INT = NULL
 	,@IdDealStatus INT = NULL
+	,@IdRegion INT = NULL
 AS
 BEGIN
 	SET NOCOUNT ON
@@ -42,6 +43,22 @@ BEGIN
 		,@IdAccount1 INT = NULL
 		,@IdWebsite_Status INT = 0
 		,@IdAgentUserCityRealtyMember VARCHAR(30) = NULL
+	DECLARE @AccountHierarchy TABLE (
+		AccountHierarchy NVARCHAR(300)
+		,IdAccountGroup INT
+		)
+
+	INSERT INTO @AccountHierarchy (
+		AccountHierarchy
+		,IdAccountGroup
+		)
+	SELECT A.AccountHierarchy
+		,A.IdAccountGroup
+	FROM Cache_ParentAccounts A WITH (NOLOCK)
+	INNER JOIN RegionAccountsLink B ON A.IdAccountGroup = B.IdAccountGroup
+		AND A.IdAccount = B.IdAccount
+	WHERE A.IdAccountGroup = @IdAccountGroup
+		AND B.IdRegion = @IdRegion
 
 	SELECT @IdWebsite_Status = IdWebsite
 	FROM Cache_ParentAccounts WITH (NOLOCK)
@@ -80,150 +97,243 @@ BEGIN
 	FROM #AccountValues
 	WHERE IdNo = 2;
 
+	SELECT DISTINCT ISNULL(a.Firstname, '') + ' ' + ISNULL(a.LastName, '') AS 'Contact Name'
+		,a.IdContact
+		,STUFF((
+				SELECT ',' + CTT.NAME
+				FROM dbo.ContactTypes CT WITH (NOLOCK)
+				INNER JOIN dbo.Contact_ContactTypes CTT WITH (NOLOCK) ON CT.IdContactType = CTT.IdContactType
+				WHERE CT.IdContact = a.IdContact
+				FOR XML PATH('')
+				), 1, 1, '') AS 'Client Type'
+		,'' AS 'Property purpose'
+		,PT.Name AS 'Property Type'
+		,cp.Bedrooms
+		,cp.ResidentialBudget AS 'Budget'
+		,ls.NAME AS 'Status'
+		,CASE 
+			WHEN lt.NAME = 'web'
+				THEN 'elliman.com'
+			ELSE lt.NAME
+			END AS 'Source'
+		,caa.AgentNameFirst + ' ' + caa.AgentNameLast AS 'Assigned Broker'
+		,ISNULL(CAL.AccountAddress1 + ', ' + CAL.AccountAddressCity, '') AS 'DE Office'
+		,R.RegionName AS 'DE Region'
+		,cso.IdAppUser AS 'Consultant'
+		,0 AS RoleOrder
+		,CAST('' AS VARCHAR(400)) ConsultantName
+		,a.DateCreated AS 'Referral Date'
+	INTO #Report
+	FROM Contact a WITH (NOLOCK)
+	LEFT JOIN dbo.ContactPreference cp WITH (NOLOCK) ON a.IdContact = cp.idcontact
+	INNER JOIN dbo.Lead l WITH (NOLOCK) ON a.IdContact = l.IdContact
+		AND l.LeadFlag = 'Company Lead'
+	INNER JOIN dbo.Configuration_ContactStatus ls WITH (NOLOCK) ON a.IdContactStatus = ls.IdContactStatus
+		AND ls.IdWebsite = @IdWebsite_Status
+	INNER JOIN dbo.LeadType lt WITH (NOLOCK) ON l.IdLeadType = lt.IdLeadType
+	LEFT JOIN dbo.Cache_Agent caa WITH (NOLOCK) ON a.IdAgent = caa.IdAgent
+	LEFT JOIN dbo.Cache_ParentAccounts cpa WITH (NOLOCK) ON a.IdAccountGroup = cpa.IdAccountGroup
+		AND a.IdAccount = cpa.IdAccount
+	LEFT JOIN dbo.Cache_Accounts_LocationInfo CAL WITH (NOLOCK) ON CPA.IdAccountGroup = CAL.IdAccountGroup
+		AND CPA.IdAccount = CAL.IdAccount
+	LEFT JOIN RegionAccountsLink RA ON cpa.IdParentAccount = RA.IdAccount
+		AND CPA.IdAccountGroup = RA.IdAccountGroup
+	LEFT JOIN Regions R ON R.IdRegion = RA.IdRegion
+	LEFT JOIN dbo.ContactTypes cte WITH (NOLOCK) ON a.IdContact = cte.IdContact
+	LEFT JOIN dbo.Deal de WITH (NOLOCK) ON l.IdLead = de.IdLead
+	LEFT JOIN dbo.ContactPropertyType cpt WITH (NOLOCK) ON a.IdContact = cpt.IdContact
+	LEFT JOIN dbo.Configuration_PropertyType PT WITH (NOLOCK) ON cpt.IdPropertyType = PT.IdPropertyType
+	LEFT JOIN ContactSecondaryOwners cso WITH (NOLOCK) ON a.IdContact = cso.IdContact
+	LEFT JOIN @AccountHierarchy AH ON AH.IdAccountGroup = a.IdAccountGroup
+	WHERE a.IdAccountGroup = ISNULL(@IdAccountGroup1, @IdAccountGroup)
+		AND a.IdAccount = ISNULL(@IdAccount1, a.IdAccount)
+		AND a.Active = 1
+		AND (
+			a.IdAgent IN (
+				SELECT Value
+				FROM @IdAgent
+				)
+			OR NOT EXISTS (
+				SELECT 1
+				FROM @IdAgent
+				)
+			)
+		AND (
+			lt.IdLeadType IN (
+				SELECT Value
+				FROM @IdLeadType
+				)
+			OR NOT EXISTS (
+				SELECT 1
+				FROM @IdLeadType
+				)
+			)
+		AND (
+			ISNULL(@IdAppUserETeamMember, '') = ''
+			OR (
+				ISNULL(@IdAppUserETeamMember, '') <> ''
+				AND cso.IdAppUser = @IdAppUserETeamMember
+				)
+			)
+		AND (
+			cte.IdContactType IN (
+				SELECT Value
+				FROM @IdContactType
+				)
+			OR NOT EXISTS (
+				SELECT 1
+				FROM @IdContactType
+				)
+			)
+		AND (
+			ls.IdContactStatus IN (
+				SELECT Value
+				FROM @IdContactStatus
+				)
+			OR NOT EXISTS (
+				SELECT 1
+				FROM @IdContactStatus
+				)
+			)
+		AND (
+			(
+				@HasDeals = 0
+				AND de.IdDeal IS NULL
+				)
+			OR (
+				@HasDeals = 1
+				AND de.IdDeal IS NOT NULL
+				)
+			OR @HasDeals = - 1
+			)
+		AND (
+			ISNULL(@IdPropertyType, '') = ''
+			OR (
+				ISNULL(@IdPropertyType, '') <> ''
+				AND cpt.IdPropertyType = @IdPropertyType
+				)
+			)
+		AND (
+			ISNULL(@IdAgentUserCityRealtyMember, '') = ''
+			OR (
+				ISNULL(@IdAgentUserCityRealtyMember, '') <> ''
+				AND cso.IdAgent = @IdAgentUserCityRealtyMember
+				)
+			)
+		AND (
+			ISNULL(@IdDealStatus, '') = ''
+			OR (
+				ISNULL(@IdDealStatus, '') <> ''
+				AND de.IdDealStatus = @IdDealStatus
+				)
+			)
+		AND (
+			ISNULL(@IdRegion, '') = ''
+			OR (
+				ISNULL(@IdRegion, '') <> ''
+				AND a.AccountHierarchy LIKE AH.AccountHierarchy + '%'
+				)
+			)
+		AND a.DateCreated >= @StartDate
+		AND a.DateCreated <= @EndDate
+
+	UPDATE T
+	SET T.RoleOrder = CASE 
+			WHEN R.RoleName = 'City Realty Consultant'
+				THEN 1
+			WHEN R.RoleName = 'Clearing Center Consultant'
+				THEN 2
+			WHEN R.RoleName = 'City Realty Manager'
+				THEN 3
+			WHEN R.RoleName = 'Clearing Center Manager'
+				THEN 4
+			END
+		,T.ConsultantName = A.FirstName + ISNULL(' ' + A.LastName, '')
+	FROM #Report T
+	INNER JOIN AppUser A WITH (NOLOCK) ON A.IdAppUser = T.Consultant
+	INNER JOIN AppUser_Contexts AC WITH (NOLOCK) ON A.IdAppUser = AC.IdAppUser
+	INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
+	INNER JOIN Roles R WITH (NOLOCK) ON R.IdRole = ACR.IdRole;
+
 	WITH CTE
 	AS (
-		SELECT DISTINCT ISNULL(a.Firstname,'')+' '+ISNULL(a.LastName,'') AS 'Client Name'
-			,a.IdContact
-			,STUFF((
-					SELECT ',' + CTT.NAME
-					FROM dbo.ContactTypes CT WITH (NOLOCK)
-					INNER JOIN dbo.Contact_ContactTypes CTT WITH (NOLOCK) ON CT.IdContactType = CTT.IdContactType
-					WHERE CT.IdContact = a.IdContact
-					FOR XML PATH('')
-					), 1, 1, '') AS 'Client Type'
-			,'' AS 'Property purpose'
-			,cp.Bedrooms
-			,cp.ResidentialBudget AS 'Budget'
-			,ls.NAME AS 'Status'
-			,lt.NAME AS 'Source'
-			,caa.AgentNameFirst + ' ' + caa.AgentNameLast AS 'Assigned Broker'
-			,cpa.AccountName AS 'DE Office'
-			,'' AS 'DE Region'
-			,apu.FirstName + ' ' + apu.LastName AS 'E-team Representative'
-			,a.DateCreated AS 'Referral Date'
-		FROM Contact a WITH (NOLOCK)
-		LEFT JOIN dbo.ContactPreference cp WITH (NOLOCK) ON a.IdContact = cp.idcontact
-		INNER JOIN dbo.Lead l WITH (NOLOCK) ON a.IdContact = l.IdContact AND l.LeadFlag='Company Lead'
-		INNER JOIN dbo.Configuration_ContactStatus ls WITH (NOLOCK) ON a.IdContactStatus = ls.IdContactStatus
-			AND ls.IdWebsite = @IdWebsite_Status
-		INNER JOIN dbo.LeadType lt WITH (NOLOCK) ON l.IdLeadType = lt.IdLeadType
-		LEFT JOIN dbo.Cache_Agent caa WITH (NOLOCK) ON a.IdAgent = caa.IdAgent
-		LEFT JOIN dbo.Cache_ParentAccounts cpa WITH (NOLOCK) ON caa.IdAccountGroup = cpa.IdAccountGroup
-			AND caa.IdAccount = cpa.IdAccount
-		LEFT JOIN dbo.Appuser apu WITH (NOLOCK) ON a.IdAppUserConsultant = apu.IdAppUser
-		LEFT JOIN dbo.ContactTypes cte WITH (NOLOCK) ON a.IdContact = cte.IdContact
-		LEFT JOIN dbo.Deal de WITH (NOLOCK) ON l.IdLead = de.IdLead
-		LEFT JOIN dbo.ContactPropertyType cpt WITH (NOLOCK) ON a.IdContact = cpt.IdContact
-		LEFT JOIN ContactSecondaryOwners cso WITH (NOLOCK) ON a.IdContact = cso.IdContact
-		WHERE a.IdAccountGroup = ISNULL(@IdAccountGroup1, @IdAccountGroup)
-			AND a.IdAccount = ISNULL(@IdAccount1, @IdAccount)
-			AND a.Active = 1
-			AND (
-				a.IdAgent IN (
-					SELECT Value
-					FROM @IdAgent
-					)
-				OR NOT EXISTS (
-					SELECT 1
-					FROM @IdAgent
-					)
-				)
-			AND (
-				lt.IdLeadType IN (
-					SELECT Value
-					FROM @IdLeadType
-					)
-				OR NOT EXISTS (
-					SELECT 1
-					FROM @IdLeadType
-					)
-				)
-			AND ISNULL(a.IdAppUserConsultant, '') = ISNULL(@IdAppUserETeamMember, ISNULL(a.IdAppUserConsultant, ''))
-			AND (
-				cte.IdContactType IN (
-					SELECT Value
-					FROM @IdContactType
-					)
-				OR NOT EXISTS (
-					SELECT 1
-					FROM @IdContactType
-					)
-				)
-			AND (
-				ls.IdContactStatus IN (
-					SELECT Value
-					FROM @IdContactStatus
-					)
-				OR NOT EXISTS (
-					SELECT 1
-					FROM @IdContactStatus
-					)
-				)
-			AND (
-				(
-					@HasDeals = 0
-					AND de.IdDeal IS NULL
-					)
-				OR (
-					@HasDeals = 1
-					AND de.IdDeal IS NOT NULL
-					)
-				OR @HasDeals = - 1
-				)
-			AND (
-				ISNULL(@IdPropertyType, '') = ''
-				OR (
-					ISNULL(@IdPropertyType, '') <> ''
-					AND cpt.IdPropertyType = @IdPropertyType
-					)
-				)
-			AND (
-				ISNULL(@IdAgentUserCityRealtyMember, '') = ''
-				OR (
-					ISNULL(@IdAgentUserCityRealtyMember, '') <> ''
-					AND cso.IdAgent = @IdAgentUserCityRealtyMember
-					)
-				)
-			AND (
-				ISNULL(@IdDealStatus, '') = ''
-				OR (
-					ISNULL(@IdDealStatus, '') <> ''
-					AND de.IdDealStatus = @IdDealStatus
-					)
-				)
-			AND a.DateCreated >= @StartDate
-			AND a.DateCreated <= @EndDate
-		)
-	SELECT [Client Name]
-		,[Client Type]
-		,[Property purpose]
-		,ca.Country
-		,Bedrooms
-		,Budget
-		,STATUS
-		,Source
-		,[Assigned Broker]
-		,[DE Office]
-		,[DE Region]
-		,[E-team Representative]
-		,[Referral Date]
-	FROM cte a
-	LEFT JOIN (
 		SELECT IdContact
-			,Country
 			,ROW_NUMBER() OVER (
-				PARTITION BY IdContact ORDER BY IdContactAddress
-				) AS RowNo
-		FROM dbo.ContactAddresses WITH (NOLOCK)
-		) ca ON a.IdContact = ca.IdContact
-		AND RowNo = 1
-	WHERE ISNULL(@Country, '') = ''
-		OR (
-			ISNULL(@Country, '') <> ''
-			AND ca.Country = @Country
+				PARTITION BY IdContact ORDER BY RoleOrder
+				) RN
+		FROM #Report
+		)
+	DELETE
+	FROM CTE
+	WHERE RN > 1
+
+	IF (
+			ISNULL(@IdAppUserCityRealtyMember, '') = ''
+			AND ISNULL(@IdAppUserETeamMember, '') = ''
 			)
+	BEGIN
+		SELECT [Contact Name]
+			,[Client Type]
+			,[Property purpose]
+			,[Property Type]
+			,ca.Country
+			,Bedrooms
+			,Budget
+			,STATUS
+			,Source
+			,[Assigned Broker]
+			,[DE Office]
+			,[DE Region]
+			,[ConsultantName] [Consultant]
+			,[Referral Date]
+		FROM #Report a
+		LEFT JOIN (
+			SELECT IdContact
+				,Country
+				,ROW_NUMBER() OVER (
+					PARTITION BY IdContact ORDER BY IdContactAddress
+					) AS RowNo
+			FROM dbo.ContactAddresses WITH (NOLOCK)
+			) ca ON a.IdContact = ca.IdContact
+			AND RowNo = 1
+		WHERE ISNULL(@Country, '') = ''
+			OR (
+				ISNULL(@Country, '') <> ''
+				AND ca.Country = @Country
+				)
+	END
+	ELSE
+	BEGIN
+		SELECT [Contact Name]
+			,[Client Type]
+			,[Property purpose]
+			,[Property Type]
+			,ca.Country
+			,Bedrooms
+			,Budget
+			,STATUS
+			,Source
+			,[Assigned Broker]
+			,[DE Office]
+			,[DE Region]
+			,[Referral Date]
+		FROM #Report a
+		LEFT JOIN (
+			SELECT IdContact
+				,Country
+				,ROW_NUMBER() OVER (
+					PARTITION BY IdContact ORDER BY IdContactAddress
+					) AS RowNo
+			FROM dbo.ContactAddresses WITH (NOLOCK)
+			) ca ON a.IdContact = ca.IdContact
+			AND RowNo = 1
+		WHERE ISNULL(@Country, '') = ''
+			OR (
+				ISNULL(@Country, '') <> ''
+				AND ca.Country = @Country
+				)
+	END
 END
-GO
 
 GRANT EXEC
 	ON [dbo].usp_GetETeamReferralReport

@@ -1,11 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.ConfigurationProviders.Endeca;
 using Gabriels.CRM.BusinessLayer.DXService;
-using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.DX;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.Common.Authorization;
@@ -84,23 +84,104 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 						UniqueKey = "Record_Type_Dimension_UniqueKey"
 					}
 				},
-				OverrideContext = GetOverrideContext(currentUser, connectionInfo.Port)
+				OverrideContext = GetOverrideContext(currentUser.IdAccountGroup, idWebsite, connectionInfo.Port)
 			};
+			try
+			{
+				var dxServiceClient = await _dxServiceProvider.GetDXServiceInstanceAsync();
+				var response = await dxServiceClient.GetRegionsByNameWithCountAsync(regionsByNameWithCountRequest);
 
-			var dxServiceClient = await _dxServiceProvider.GetDXServiceInstanceAsync();
-			var regionsByNameWithCountResponse = await dxServiceClient.GetRegionsByNameWithCountAsync(regionsByNameWithCountRequest);
+				if (response?.Result == null || !response.Diagnostics.Success)
+				{
+					return new List<LocationSuggestResult>();
+				}
 
-			return regionsByNameWithCountResponse.Diagnostics.Success == false
-					? new List<LocationSuggestResult>()
-					: GetLocationsSuggestResultFromRenoRegion(regionsByNameWithCountResponse.Result);
+				return await GetLocationsSuggestResultFromRenoRegionAsync(response.Result.Select(r => r.Region));
+			}
+			catch (Exception ex)
+			{
+				return new List<LocationSuggestResult>();
+			}
+		}
+
+		public async Task<IEnumerable<LocationSuggestResult>> GetRegionsByLevelWithCountAsync(int idAccountGroup, int idWebsite, int regionLevel, string channel = "", string recordType = "Listing", int maxResults = 500)
+		{
+			var level = Convert.ToByte(regionLevel);
+
+			var connectionInfo = await _endecaConfigurationProvider.GetConnectionInfoAsync(idWebsite, PipelineType.ActiveListings);
+			if (connectionInfo == null)
+				return new List<LocationSuggestResult>();
+
+			var regionsByLevelWithCountRequest = new RegionsByLevelWithCountRequest
+			{
+				SrLevel = level,
+				MaxResultsNumber = maxResults,
+				Offset = 0,
+				WithCountRequestData = new WithCountRequestData
+				{
+					IdWebsite = Convert.ToUInt16(idWebsite),
+					Channel = channel,
+					ConnectionInfo = new WithCountRequestConnectionInfo
+					{
+						Host = connectionInfo.Host,
+						Port = connectionInfo.Port,
+						Index = string.Empty
+					},
+					Client = new WithCountRequestClient
+					{
+						ServiceClientId = idWebsite,
+						AccountGroupId = idAccountGroup,
+						GlsIdClient = -1,
+						GlsWLevel = -1,
+						RegionsDataSource = RegionsDataSource.AllMappedLocations
+					},
+					DataSource = WithCountRequestDataSource.Endeca,
+					Filters = new FiltersWithKeyContainer
+					{
+						FilterGroupsContainers = new[]
+						{
+							new FilterGroupsListContainer
+							{
+								Groups = new[]
+								{
+									new FilterGroup
+									{
+										Operator = Operator.Or,
+										Filters = new [] {new Filter { Predicate = Predicate.Dimension, Key = "Record_Type",  Value = recordType }}
+									}
+								}
+							}
+						},
+						UniqueKey = "Record_Type_Dimension_UniqueKey" + recordType
+					}
+				},
+				OverrideContext = GetOverrideContext(idAccountGroup, idWebsite, connectionInfo.Port)
+			};
+			try
+			{
+				var dxServiceClient = await _dxServiceProvider.GetDXServiceInstanceAsync();
+				var response = await dxServiceClient.GetRegionsByLevelWithCountAsync(regionsByLevelWithCountRequest);
+
+				if (response?.Result == null || !response.Diagnostics.Success)
+				{
+					return new List<LocationSuggestResult>();
+				}
+
+				return await GetLocationsSuggestResultFromRenoRegionAsync(response.Result.Select(r => r.Region));
+			}
+			catch (Exception ex)
+			{
+				return new List<LocationSuggestResult>();
+			}
 		}
 
 		public async Task<IEnumerable<LocationSuggestResult>> GetRegionsByNameAsync(string term, List<int> regionLevels, int maxResults = 50)
 		{
 			var currentUser = _applicationUserProvider.GetApplicationUser();
+			var idWebsite = currentUser.Website.ClientIdWebsite;
 			var levels = regionLevels.Select(Convert.ToByte).ToArray();
 
-			var connectionInfo = await _endecaConfigurationProvider.GetConnectionInfoAsync(currentUser.Website.ClientIdWebsite, PipelineType.ActiveListings);
+			var connectionInfo = await _endecaConfigurationProvider.GetConnectionInfoAsync(idWebsite, PipelineType.ActiveListings);
 			if (connectionInfo == null)
 				return new List<LocationSuggestResult>();
 
@@ -109,15 +190,18 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 				SearchTerm = term,
 				SrLevels = levels,
 				MaxResultsNumber = maxResults,
-				OverrideContext = GetOverrideContext(currentUser, connectionInfo.Port)
+				OverrideContext = GetOverrideContext(currentUser.IdAccountGroup, idWebsite, connectionInfo.Port)
 			};
 
 			var dxServiceClient = await _dxServiceProvider.GetDXServiceInstanceAsync();
-			var regionsByNameResponse = await dxServiceClient.GetRegionsByNameAsync(regionsByNameRequest);
+			var response = await dxServiceClient.GetRegionsByNameAsync(regionsByNameRequest);
 
-			return regionsByNameResponse.Diagnostics.Success == false
-					? new List<LocationSuggestResult>()
-					: GetLocationsSuggestResultFromRenoRegion(regionsByNameResponse.Result);
+			if (response?.Result == null || !response.Diagnostics.Success)
+			{
+				return new List<LocationSuggestResult>();
+			}
+
+			return await GetLocationsSuggestResultFromRenoRegionAsync(response.Result);
 		}
 
 		public async Task<IEnumerable<RenoRegion>> GetRegionsByRegionIdsAsync(IEnumerable<decimal> regionIds)
@@ -125,7 +209,8 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			if (regionIds == null || !regionIds.Any()) return new List<RenoRegion>();
 
 			var currentUser = _applicationUserProvider.GetApplicationUser();
-			var connectionInfo = await _endecaConfigurationProvider.GetConnectionInfoAsync(currentUser.Website.IdWebsite, PipelineType.ActiveListings);
+			var idWebsite = currentUser.Website.ClientIdWebsite;
+			var connectionInfo = await _endecaConfigurationProvider.GetConnectionInfoAsync(idWebsite, PipelineType.ActiveListings);
 
 			if (connectionInfo == null)
 				return new List<RenoRegion>();
@@ -133,102 +218,121 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			var request = new RegionsByRegionIdsRequest
 			{
 				RegionIds = regionIds.ToArray(),
-				OverrideContext = GetOverrideContext(currentUser, connectionInfo.Port)
+				OverrideContext = GetOverrideContext(currentUser.IdAccountGroup, idWebsite, connectionInfo.Port)
 			};
 
 			var dxServiceClient = await _dxServiceProvider.GetDXServiceInstanceAsync();
 
 			var response = await dxServiceClient.GetRegionsByRegionIdsAsync(request);
 
-			return response.Diagnostics.Success ? response.Result.ToList() : new List<RenoRegion>();
+			if (response?.Result == null || !response.Diagnostics.Success)
+			{
+				return new List<RenoRegion>();
+			}
+
+			return response.Result.Where(r => r != null).ToList();
 		}
 
-		public async Task<IEnumerable<RenoRegion>> GetRegionsBySeoPathsAsync(IEnumerable<string> regionSeoPaths)
+		public async Task<IEnumerable<LocationSuggestResult>> GetRegionsBySeoPathsAsync(IEnumerable<string> regionSeoPaths)
 		{
-			if (regionSeoPaths == null || !regionSeoPaths.Any()) return new List<RenoRegion>();
+			if (regionSeoPaths == null || !regionSeoPaths.Any()) return new List<LocationSuggestResult>();
 
 			var currentUser = _applicationUserProvider.GetApplicationUser();
-			var connectionInfo = await _endecaConfigurationProvider.GetConnectionInfoAsync(currentUser.Website.IdWebsite, PipelineType.ActiveListings);
+			var idWebsite = currentUser.Website.ClientIdWebsite;
+			var connectionInfo = await _endecaConfigurationProvider.GetConnectionInfoAsync(idWebsite, PipelineType.ActiveListings);
 
 			if (connectionInfo == null)
-				return new List<RenoRegion>();
+				return new List<LocationSuggestResult>();
 
 			var request = new RegionsBySeoPathsRequest
 			{
 				SeoPaths = regionSeoPaths.ToArray(),
-				OverrideContext = GetOverrideContext(currentUser, connectionInfo.Port)
+				OverrideContext = GetOverrideContext(currentUser.IdAccountGroup, idWebsite, connectionInfo.Port)
 			};
 
 			var dxServiceClient = await _dxServiceProvider.GetDXServiceInstanceAsync();
 
 			var response = await dxServiceClient.GetRegionsBySeoPathsAsync(request);
 
-			return response.Diagnostics.Success ? response.Result.ToList() : new List<RenoRegion>();
+			if (response?.Result == null || !response.Diagnostics.Success)
+			{
+				return new List<LocationSuggestResult>();
+			}
+
+			return await GetLocationsSuggestResultFromRenoRegionAsync(response.Result);
 		}
 
 		public async Task<IEnumerable<LocationSuggestResult>> GetRegionsByZipAsync(string zip)
 		{
 			var currentUser = _applicationUserProvider.GetApplicationUser();
+			var idWebsite = currentUser.Website.ClientIdWebsite;
+			var connectionInfo = await _endecaConfigurationProvider.GetConnectionInfoAsync(idWebsite, PipelineType.ActiveListings);
 
 			var zipsByNameRequest = new ZipsByNamesRequest
 			{
 				ZipNames = new[] { zip },
-				OverrideContext = new OverrideContext
-				{
-					IdAccountGroup = Convert.ToUInt16(currentUser.IdAccountGroup),
-					IdLanguage = 1,
-					IdWebsite = Convert.ToUInt16(currentUser.Website.ClientIdWebsite),
-				}
+				OverrideContext = GetOverrideContext(currentUser.IdAccountGroup, idWebsite, connectionInfo.Port)
 			};
 
 			var dxServiceClient = await _dxServiceProvider.GetDXServiceInstanceAsync();
-			var zipsByNameResponse = await dxServiceClient.GetZipsByNamesAsync(zipsByNameRequest);
+			var response = await dxServiceClient.GetZipsByNamesAsync(zipsByNameRequest);
 
-			return zipsByNameResponse.Diagnostics.Success == false
-					? new List<LocationSuggestResult>()
-					: GetLocationsSuggestResultFromRenoRegion(zipsByNameResponse.Result);
+			if (response?.Result == null || !response.Diagnostics.Success)
+			{
+				return new List<LocationSuggestResult>();
+			}
+
+			return await GetLocationsSuggestResultFromRenoRegionAsync(response.Result);
 		}
 
-		private static IEnumerable<LocationSuggestResult> GetLocationsSuggestResultFromRenoRegion(IEnumerable<RenoRegionWithCount> regionsWithCount)
+		public async Task<IEnumerable<LocationSuggestResult>> GetLocationsSuggestResultFromRenoRegionAsync(IEnumerable<RenoRegion> regions)
 		{
-			return GetLocationsSuggestResultFromRenoRegion(regionsWithCount.Select(r => r.Region)).ToList();
-		}
-
-		private static IEnumerable<LocationSuggestResult> GetLocationsSuggestResultFromRenoRegion(IEnumerable<RenoRegion> regions)
-		{
-			return (from region in regions
-					let locationName = GetLocationNameFromRegion(region)
+			return (from region in regions.Where(r => r != null)
+					let location = GetLocationFromRegion(region)
 					select new LocationSuggestResult
 					{
-						SuggestFull = locationName,
-						DimValId = region.EndecaId,
+						SuggestFull = location.Item2,
+						IdRegionsFull = location.Item1,
 						IdRegion = region.Id
 					}).ToList();
 		}
 
-		private static string GetLocationNameFromRegion(RenoRegion region)
+		private static Tuple<string, string> GetLocationFromRegion(RenoRegion region)
 		{
+			var locationIdRegionsFull = region.SRLevel.Equals(Convert.ToDouble(EndecaRegionLevels.Zip))
+				? region.Name
+				: region.Id.ToString(CultureInfo.InvariantCulture);
 			var locationName = region.Name;
 
-			if (region.SRLevel.Equals(Convert.ToDouble(EndecaRegionLevels.Neighborhood)) || region.SRLevel.Equals(Convert.ToDouble(EndecaRegionLevels.Zip)))
+			if (region.SRLevel.Equals(Convert.ToDouble(EndecaRegionLevels.Neighborhood)) ||
+				region.SRLevel.Equals(Convert.ToDouble(EndecaRegionLevels.Zip)))
+			{
+				locationIdRegionsFull = region.CityRegionId + "/" + locationIdRegionsFull;
 				locationName = locationName + ", " + region.City;
+			}
 
 			if (region.SRLevel > Convert.ToDouble(EndecaRegionLevels.State))
+			{
+				locationIdRegionsFull = region.StateRegionId + "/" + locationIdRegionsFull;
 				locationName = locationName + ", " + region.StateAbbreviation;
+			}
 
 			if (region.SRLevel > Convert.ToDouble(EndecaRegionLevels.Country))
+			{
+				locationIdRegionsFull = region.CountryRegionId + "/" + locationIdRegionsFull;
 				locationName = locationName + ", " + region.CountryAbbreviation;
+			}
 
-			return locationName;
+			return new Tuple<string, string>(locationIdRegionsFull, locationName);
 		}
 
-		private static OverrideContext GetOverrideContext(ApplicationUser user, ushort port)
+		private static OverrideContext GetOverrideContext(int idAccountGroup, int idWebsite, ushort port)
 		{
 			return new OverrideContext
 			{
-				IdAccountGroup = Convert.ToUInt16(user.IdAccountGroup),
+				IdAccountGroup = Convert.ToUInt16(idAccountGroup),
 				IdLanguage = 1,
-				IdWebsite = Convert.ToUInt16(user.Website.ClientIdWebsite),
+				IdWebsite = Convert.ToUInt16(idWebsite),
 				PortNumber = port
 			};
 		}

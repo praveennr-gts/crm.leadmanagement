@@ -21,7 +21,7 @@ BEGIN
 		,@Configuration VARCHAR(MAX)
 
 	-----------------------------------------------------------------------------------------
-	BEGIN TRAN
+	BEGIN TRANSACTION
 
 	TRUNCATE TABLE dbo.Cache_MyPortfolio_SavedEntryCount
 
@@ -40,69 +40,93 @@ BEGIN
 		AND EXISTS (
 			SELECT 1
 			FROM Cache_ParentAccounts WITH (NOLOCK)
-			WHERE IdWebsite = a.IdWebsite
+			WHERE ClientIdWebSite = a.IdWebsite
 			)
 	GROUP BY IdUser
 		,IdWebsite
 		,EntryType
 
-	COMMIT TRAN
+	COMMIT TRANSACTION
 
 	-----------------------------------------------------------------------------------------
 	--- GET WEBSITE USER's LAST LOGIN
 	------------------------------------------------------------------------------------------
-	SELECT *
+	SELECT IdWebsite
 	INTO #SIR_Website
-	FROM OPENQUERY([172.20.20.20], 'SELECT IdWebsite FROM [REALESTATE_ADMIN].[dbo].[AccountWebsiteLink] a
-	INNER JOIN [REALESTATE_ADMIN].[dbo].[AccountGroup] b
-	ON a.IdAccountgroup = b.IdAccountgroup
-	WHERE b.AdminGroupID=1')
+	FROM [ext].[vw_AccountWebsiteLink] a
+	INNER JOIN [ext].[vw_AccountGroup] b ON a.IdAccountgroup = b.IdAccountgroup
+	WHERE b.AdminGroupID = 1
 
-	SELECT *
+	SELECT IdWebsite
+	INTO #SIR_G1_Website
+	FROM [ext].[vw_AccountWebsiteLink] a
+	INNER JOIN [ext].[vw_AccountGroup] b ON a.IdAccountgroup = b.IdAccountgroup
+	WHERE b.AdminGroupID = 8
+
+	SELECT IdWebsite
 	INTO #CIRE_Website
-	FROM OPENQUERY([172.20.20.20], 'SELECT IdWebsite FROM [REALESTATE_ADMIN].[dbo].[AccountWebsiteLink] a
-	INNER JOIN [REALESTATE_ADMIN].[dbo].[AccountGroup] b
-	ON a.IdAccountgroup = b.IdAccountgroup
-	WHERE b.AdminGroupID=3')
+	FROM [ext].[vw_AccountWebsiteLink] a
+	INNER JOIN [ext].[vw_AccountGroup] b ON a.IdAccountgroup = b.IdAccountgroup
+	WHERE b.AdminGroupID = 3
 
-	SELECT *
+	SELECT IdWebsite
 	INTO #Brokers_Website
-	FROM OPENQUERY([172.20.20.20], 'SELECT IdWebsite FROM [REALESTATE_ADMIN].[dbo].[AccountWebsiteLink] a
-	INNER JOIN [REALESTATE_ADMIN].[dbo].[AccountGroup] b
-	ON a.IdAccountgroup = b.IdAccountgroup
-	WHERE b.AdminGroupID=5')
+	FROM [ext].[vw_AccountWebsiteLink] a
+	INNER JOIN [ext].[vw_AccountGroup] b ON a.IdAccountgroup = b.IdAccountgroup
+	WHERE b.AdminGroupID = 5
+
+	SELECT IdWebsite
+	INTO #Brokers_G2_Website
+	FROM [ext].[vw_AccountWebsiteLink] a
+	INNER JOIN [ext].[vw_AccountGroup] b ON a.IdAccountgroup = b.IdAccountgroup
+	WHERE b.AdminGroupID = 9
+
+	SELECT IdWebsite
+	INTO #Brokers_G3_Website
+	FROM [ext].[vw_AccountWebsiteLink] a
+	INNER JOIN [ext].[vw_AccountGroup] b ON a.IdAccountgroup = b.IdAccountgroup
+	WHERE b.AdminGroupID = 10
 
 	SELECT *
 	INTO #WEB_USERS
 	FROM (
 		SELECT b.*
 		FROM #SIR_Website a
-		INNER JOIN (
-			SELECT *
-			FROM OPENQUERY([172.20.29.29], 'select * from RE_SIR_Reports.dbo.Website_Users')
-			) b ON a.IdWebsite = b.IdWebsite
+		INNER JOIN [ext].[vw_User_Registration] b ON a.IdWebsite = b.IdWebsite
+		
+		UNION
+		
+		SELECT b.*
+		FROM #SIR_G1_Website a
+		INNER JOIN [ext].[vw_User_Registration] b ON a.IdWebsite = b.IdWebsite
 		
 		UNION
 		
 		SELECT b.*
 		FROM #CIRE_Website a
-		INNER JOIN (
-			SELECT *
-			FROM OPENQUERY([172.20.29.29], 'select * from RE_CIRE_Reports.dbo.Website_Users')
-			) b ON a.IdWebsite = b.IdWebsite
+		INNER JOIN [ext].[vw_User_Registration] b ON a.IdWebsite = b.IdWebsite
 		
 		UNION
 		
 		SELECT b.*
 		FROM #Brokers_Website a
-		INNER JOIN (
-			SELECT *
-			FROM OPENQUERY([172.20.29.29], 'select * from RE_Independent_Brokers_Reports.dbo.Website_Users')
-			) b ON a.IdWebsite = b.IdWebsite
+		INNER JOIN [ext].[vw_User_Registration] b ON a.IdWebsite = b.IdWebsite
+		
+		UNION
+		
+		SELECT b.*
+		FROM #Brokers_G2_Website a
+		INNER JOIN [ext].[vw_User_Registration] b ON a.IdWebsite = b.IdWebsite
+		
+		UNION
+		
+		SELECT b.*
+		FROM #Brokers_G3_Website a
+		INNER JOIN [ext].[vw_User_Registration] b ON a.IdWebsite = b.IdWebsite
 		) d
 
 	----------------------------------------------------------------------------------------------------------------------
-	BEGIN TRAN
+	BEGIN TRANSACTION
 
 	TRUNCATE TABLE dbo.Cache_MyPortfolio
 
@@ -122,8 +146,8 @@ BEGIN
 		,DateLastActive
 		)
 	SELECT B.*
-		,DateLastLogin = ISNULL(C.LastLogin, DateCreated)
-		,DateLastActive = ISNULL(C.LastActiveOn, DateCreated)
+		,DateLastLogin = ISNULL(C.LastLogin, B.DateCreated)
+		,DateLastActive = ISNULL(C.LastLogin, B.DateCreated)
 	FROM (
 		SELECT IdUser
 			,IdWebsite
@@ -139,7 +163,7 @@ BEGIN
 			AND EXISTS (
 				SELECT 1
 				FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
-				WHERE IdWebsite = a.IdWebsite
+				WHERE ClientIdWebSite = a.IdWebsite
 				)
 			AND NOT EXISTS (
 				SELECT 1
@@ -159,10 +183,10 @@ BEGIN
 
 	CLOSE SYMMETRIC KEY GDPREncryptKey
 
-	COMMIT TRAN
+	COMMIT TRANSACTION
 
 	----------------------------------------------------------------------------------------
-	BEGIN TRAN
+	BEGIN TRANSACTION
 
 	TRUNCATE TABLE dbo.Cache_MyPortfolio_ListingImpression
 
@@ -208,29 +232,66 @@ BEGIN
 		FROM Cache_MyPortfolio_ListingImpression_DE
 		) A
 
-	COMMIT TRAN
+	COMMIT TRANSACTION
+
+	----------------------------------------------------------------------------------
+		SELECT *
+		INTO #Cache_MyPortfolio_temp
+		FROM Cache_MyPortfolio a
+		WHERE DATEDIFF(dd, a.DateCreated, GETDATE()) <= 1
+			AND (
+				(
+					a.IdWebsite = 180
+					AND ISNULL(a.IdAgent, '') <> ''
+					)
+				OR a.IdWebsite <> 180
+				);
+
+		WITH CTE
+		AS (
+			SELECT *
+			FROM Configuration_WebsitePrimaryAccount
+			WHERE IdWebsite IN (
+					SELECT IdWebsite
+					FROM Cache_ParentAccounts
+					WHERE IdAccountGroup = 10
+					)
+			)
+		SELECT a.*
+			,CASE 
+				WHEN (ISNULL(a.Idagent, '') = '')
+					THEN b.IdAccountPrimary
+				END AS IdAccount
+		INTO #Cache_MyPortfolio_temp_IdAccount
+		FROM #Cache_MyPortfolio_temp a
+		LEFT JOIN CTE b ON a.IdWebsite = b.IdWebsite
+
+		UPDATE #Cache_MyPortfolio_temp_IdAccount
+		SET IdAgent = LTRIM(RTRIM(REPLACE(SUBSTRING(IdAgent, CHARINDEX('-a-', IdAgent), LEN(IdAgent)), '-a-', '')))
+		WHERE IdAgent LIKE '%-a-%'
 
 	-----------------------------------------------------------------------------------------
 	-- Get Barker Realty Site and Lenihan SIR  Registered Portfolio Users for the Last Two Days
 	SELECT DISTINCT a.IdUser
 		,a.IdWebsite
 		,a.DateCreated
-		,ISNULL(d.idaccount, c.IdAccount) AS Idaccount
+		,COALESCE(a.Idaccount, d.idaccount, CWNA.IdAccount, c.IdAccount) AS Idaccount
 		,b.IdAccountGroup
 	INTO #RegisteredUsers
-	FROM dbo.Cache_MyPortfolio a WITH (NOLOCK)
-	INNER JOIN dbo.Cache_ParentAccounts b WITH (NOLOCK) ON a.IdWebsite = b.IdWebsite
+	FROM #Cache_MyPortfolio_temp_IdAccount a WITH (NOLOCK)
+	INNER JOIN dbo.Cache_ParentAccounts b WITH (NOLOCK) ON a.IdWebsite = b.ClientIdWebsite
 	INNER JOIN dbo.Configuration_Feature c WITH (NOLOCK) ON b.IdAccountGroup = c.IdAccountGroup
+	LEFT JOIN Configuration_WebsitePrimaryAccount w WITH (NOLOCK) ON w.IdWebsite = b.ClientIdWebSite
 		AND (
-			b.IdAccount = c.IdAccount
+			w.IdAccountPrimary = c.IdAccount
+			OR b.IdAccount = c.IdAccount
 			OR c.IdAccount = 0
 			)
-	LEFT JOIN dbo.Cache_Agent d WITH (NOLOCK) ON a.IdWebsite = d.IdWebsite
+	LEFT JOIN dbo.Cache_Agent d WITH (NOLOCK) ON b.IdAccountGroup = d.IdAccountGroup
 		AND a.IdAgent = d.IdAgent
 	LEFT JOIN Lead e WITH (NOLOCK) ON a.IdUser = e.IdUser
-	WHERE ---a.IdWebsite in(333,223,452,483,493,537,558,279,470,567) AND 
-		DATEDIFF(dd, a.DateCreated, GETDATE()) <= 1
-		AND e.IdLead IS NULL
+	LEFT JOIN Configuration_WebsiteNonAgentIdAccount CWNA ON b.IdWebsite = CWNA.IdWebsite
+	WHERE e.IdLead IS NULL
 
 	--- Convert To Leads
 	SELECT @IdUser = MIN(IdUser)
@@ -248,7 +309,7 @@ BEGIN
 		FROM dbo.Configuration_Feature WITH (NOLOCK)
 		WHERE IdAccountGroup = @IdAccountGroup
 			AND (
-				idaccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
+				Idaccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
 				OR idaccount = 0
 				)
 
@@ -268,9 +329,10 @@ BEGIN
 		FROM #RegisteredUsers
 		WHERE IdUser > @IdUser
 	END
+	
+	EXEC usp_CRM_Saved_Searches_Listings_Notification
+	
 END
-
-GO
 
 GRANT EXEC
 	ON [dbo].usp_Cache_RefreshPortfolio

@@ -1,3 +1,4 @@
+
 SET ANSI_NULLS ON
 GO
 
@@ -20,6 +21,7 @@ BEGIN
 		,@IdAccount INT
 		,@IdAccountGroup INT
 		,@IdAgent VARCHAR(50)
+		,@IdAppUser INT
 
 	SELECT @AccountHierarchy = A.AccountHierarchy
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(A.IdAccountGroup, A.IdAccount)
@@ -29,6 +31,7 @@ BEGIN
 				THEN A.IdRecord
 			ELSE NULL
 			END
+		,@IdAppUser = A.IdAppUser
 	FROM AppUser A WITH (NOLOCK)
 	INNER JOIN AppUser_Contexts AC WITH (NOLOCK) ON A.IdAppUser = AC.IdAppUser
 	WHERE AC.IdAppUserContext = @IdAppUserContext
@@ -50,14 +53,15 @@ BEGIN
 		,PropertyLink = CASE 
 			WHEN a.IdRecord LIKE '180-l-%'
 				THEN 'https://www.sothebysrealty.com/eng/sales/detail/' + a.IdRecord
-			ELSE ISNULL(c.PropertyLink, '')
+			ELSE coalesce(a.ReferrerUrl,c.PropertyLink, '')
 			END
 		,IdContact = ct.IdContact
 	FROM dbo.LeadRecordAssociation a WITH (NOLOCK)
 	INNER JOIN dbo.Lead b WITH (NOLOCK) ON a.IdLead = b.IdLead
 	INNER JOIN dbo.Contact ct WITH (NOLOCK) ON b.IdContact = ct.IdContact
 	LEFT JOIN dbo.RecordLookup c WITH (NOLOCK) ON a.IdRecord = c.IdRecord
-	WHERE ct.IdAgent = ISNULL(@IdAgent, ct.IdAgent)
+	LEFT JOIN dbo.Contact_Users cu WITH (NOLOCK) ON ct.IdContact = cu.IdContact AND cu.SharedIdAppUser = @IdAppUser
+	WHERE (ct.IdAgent = ISNULL(@IdAgent, ct.IdAgent) OR cu.IdContact IS NOT NULL)
 		AND (
 			ct.IdAccount = @IdAccount
 			OR @IdAccount = 0
@@ -82,6 +86,7 @@ BEGIN
 			END
 	ORDER BY a.DateCreated DESC
 END
+
 GO
 
 GRANT EXEC

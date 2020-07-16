@@ -720,6 +720,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
                         ServiceResponseCollection<GetItemResponse> contactsCreatedResponse =
                         Service.BindToItems(icc.Where(I => I.ChangeType == ChangeType.Create).Select(c => c.ItemId).AsEnumerable(), new PropertySet(BasePropertySet.FirstClassProperties) { RequestedBodyType = BodyType.Text });
                         contactsCreated.AddRange(contactsCreatedResponse.Select(R => R.Item as Contact).ToList());
+						contactsCreated.RemoveAll(R => R == null);
                     }
                     syncState = icc.SyncState;
                     moreChangesAvailable = icc.MoreChangesAvailable;

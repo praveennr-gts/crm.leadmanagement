@@ -26,8 +26,6 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 
 		bool ExistsKeyInConfiguration(string key, Entities.Configuration.Configuration configuration = null);
 
-		bool AllowAgentAccessBrokerContacts(Entities.Configuration.Configuration configuration = null);
-
 		bool AllowBrokerAccessAgentContacts(Entities.Configuration.Configuration configuration = null);
 
 		Task<IEnumerable<PropertyType>> GetPropertyTypesAsync();
@@ -79,5 +77,9 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 		Task<DocusignConfiguration> GetDocuSignConfigurationAsync(int idWebsite);
 
 		Task<IEnumerable<string>> GetContactTitlesAsync();
+
+		Task<IEnumerable<UserStatus>> GetUserStatusesAsync();
+	
+		Task<IEnumerable<int>> GetBuyerTypesAsync();
 	}
 }

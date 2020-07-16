@@ -111,17 +111,6 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 		}
 
 		[BypassCacheAttribute]
-		public bool AllowAgentAccessBrokerContacts(Entities.Configuration.Configuration configuration = null)
-		{
-			if (!ExistsKeyInConfiguration(FeatureFlags.AllowAgentAccessBrokerContacts, configuration))
-			{
-				return false;
-			}
-
-			return IsConfigurationFeatureEnabled(FeatureFlags.AllowAgentAccessBrokerContacts, configuration);
-		}
-
-		[BypassCacheAttribute]
 		public bool AllowBrokerAccessAgentContacts(Entities.Configuration.Configuration configuration = null)
 		{
 			if (!ExistsKeyInConfiguration(FeatureFlags.AllowBrokerAccessAgentContacts, configuration))
@@ -337,6 +326,22 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 			var result = await _configurationDAL.GetContactTitlesAsync(user.Website.IdWebsite);
 
 			return Mapper.Map<IEnumerable<string>>(result);
+		}
+
+		public async Task<IEnumerable<UserStatus>> GetUserStatusesAsync()
+		{
+			var result = await _configurationDAL.GetUserStatusesAsync();
+
+			return Mapper.Map<IEnumerable<UserStatus>>(result);
+		}
+	
+		public async Task<IEnumerable<int>> GetBuyerTypesAsync()
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var result = await _configurationDAL.GetBuyerTypesAsync(user.Website.IdWebsite);
+
+			return Mapper.Map<IEnumerable<int>>(result);
 		}
 	}
 

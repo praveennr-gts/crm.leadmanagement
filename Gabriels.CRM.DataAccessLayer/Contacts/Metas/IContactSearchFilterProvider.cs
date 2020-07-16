@@ -16,6 +16,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 
 		QueryContainer GetRequiredAgentFilter(string idAgent);
 
+		QueryContainer GetOptionalAgentFilter(string idAgent);
+
 		QueryContainer GetUnassignedAgentFilter();
 
 		QueryContainer GetRequiredOtherAgentFilter(string idAgent);
@@ -24,7 +26,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 
 		QueryContainer GetAgentFilter(IEnumerable<string> idAgents);
 
-		QueryContainer GetAgentFilter(string idAgent, bool allowAccessAgentContacts, bool allowAccessBrokerContacts, IEnumerable<string> sharedTags);
+		QueryContainer GetAgentFilter(string idAgent, bool allowBrokerAccessAgentContacts, IEnumerable<string> sharedTags);
 
 		QueryContainer GetSecondaryOwnerFilter(string accountHierarchy);
 
@@ -56,6 +58,12 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 
 		QueryContainer GetDateAssignedFilter(DateTime startAssignedDate, DateTime endAssignedDate);
 
+		QueryContainer GetSecondaryOwnerDateAssignedFilter(DateTime startAssignedServerDate, DateTime endAssignedServerDate);
+
+		QueryContainer GetIsAssignedThroughRoutingFilter();
+
+		QueryContainer GetUnassignedConsultantSecondaryOwnerFilter();
+		
 		QueryContainer GetLastActiveDateFilter(DateTime? startLastActiveDate, DateTime endLastActiveDate);
 
 		QueryContainer GetDateCreatedFilter(DateTime? startDate, DateTime endDate);
@@ -69,5 +77,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 		QueryContainer GetMatchedResidentialBuyerPreferenceFilter(BasePreferenceESInfo preferenceInfo);
 
 		QueryContainer GetSyncWithResourceFilter(bool? syncWithResource);
+
+		QueryContainer GetSharedIdAppUserContactFilter(int idAppUser);
 	}
 }

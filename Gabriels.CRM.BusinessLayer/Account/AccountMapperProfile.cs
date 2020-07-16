@@ -36,6 +36,29 @@ namespace Gabriels.CRM.BusinessLayer.Account
 									? dst.IdUser : null;
 				});
 
+			CreateMap<AppUserInfo, AppUser>()
+				.ForMember(dst => dst.FirstName, map => map.MapFrom(src =>
+					!string.IsNullOrWhiteSpace(src.FirstName) ? src.FirstName.Trim() : string.Empty))
+				.ForMember(dst => dst.LastName, map => map.MapFrom(src =>
+					!string.IsNullOrWhiteSpace(src.LastName) ? src.LastName.Trim() : string.Empty))
+				.ForMember(dst => dst.Email, map => map.MapFrom(src =>
+					!string.IsNullOrWhiteSpace(src.Email) ? src.Email.Trim() : string.Empty))
+
+				.ForMember(dst => dst.IdAppUser, map => map.MapFrom(src => src.IdAppUser ?? -1))
+				.ForMember(dst => dst.IdRecord, map => map.MapFrom(src =>
+					!string.IsNullOrWhiteSpace(src.IdRecord) ? src.IdRecord.Trim() : string.Empty))
+
+				.ForMember(dst => dst.RecordType, map => map.MapFrom(src => src.RecordType ?? 0))
+				.ForMember(dst => dst.ReplyToEmail, map => map.MapFrom(src =>
+					!string.IsNullOrWhiteSpace(src.ReplyToEmail) ? src.ReplyToEmail.Trim() : string.Empty))
+
+				.ForMember(dst => dst.Active, map => map.MapFrom(src =>
+					!string.IsNullOrWhiteSpace(src.Active) && src.Active == "Y"))
+				.ForMember(dst => dst.LeadRoutingEnabled, map => map.MapFrom(src =>
+					!string.IsNullOrWhiteSpace(src.LeadRoutingEnabled) && src.LeadRoutingEnabled == "Y"));
+			
+			CreateMap<UserInfo, User>();
+
 			CreateMap<AgentInfo, Agent>()
 				.ForMember(dst => dst.AgentName, map => map.ResolveUsing(src =>
 				{

@@ -86,7 +86,11 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Account
 
 		public bool FollowUpCalendar { get; set; }
 
-		public bool includeMyListingInDailyQuickLook { get; set; }
+		public bool IncludeMyListingInDailyQuickLook { get; set; }
+
+		public bool AuthorizeLogInAs { get; set; }
+
+		public string ReferenceAgentId { get; set; }
 
 		public bool ConfluenceHelpEnabled { get; set; }
 

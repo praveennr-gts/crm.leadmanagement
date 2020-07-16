@@ -165,9 +165,10 @@ BEGIN
 			)
 		AND d.Active = 'Y'
 		AND (
-			d.IdAgentBuy = ISNULL(@IdAgent, d.IdAgentBuy)
-			OR d.IdAgentList = ISNULL(@IdAgent, d.IdAgentList)
+			',' + d.IdAgentBuy + ',' LIKE '%,' + @IdAgent + ',%'
+			OR ',' + d.IdAgentList + ',' LIKE '%,' + @IdAgent + ',%'
 			OR d.CreatedBy = ISNULL(@IdAppUser, d.CreatedBy)
+			OR @IdAgent IS NULL
 			)
 	
 	UNION
@@ -204,9 +205,10 @@ BEGIN
 			)
 		AND d.Active = 'Y'
 		AND (
-			d.IdAgentBuy = ISNULL(@IdAgent, d.IdAgentBuy)
-			OR d.IdAgentList = ISNULL(@IdAgent, d.IdAgentList)
+			',' + d.IdAgentBuy + ',' LIKE '%,' + @IdAgent + ',%'
+			OR ',' + d.IdAgentList + ',' LIKE '%,' + @IdAgent + ',%'
 			OR d.CreatedBy = ISNULL(@IdAppUser, d.CreatedBy)
+			OR @IdAgent IS NULL
 			)
 
 	SELECT @TotalAmountOfPendingHomeSalesForRenters = SUM(ISNULL(d.ContractPrice, 0))

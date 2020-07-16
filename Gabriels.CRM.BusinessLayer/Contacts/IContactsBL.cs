@@ -2,12 +2,12 @@ using Autofac.Extras.DynamicProxy;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
-using Gabriels.CRM.BusinessLayer.Entities.Listings;
 using Gabriels.CRM.Common.Interceptors.Setup;
 using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Gabriels.CRM.BusinessLayer.Entities.Account;
 
 namespace Gabriels.CRM.BusinessLayer.Contacts
 {
@@ -57,17 +57,19 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 		Task<IEnumerable<ContactRelationshipType>> GetContactRelationshipTypesAsync();
 
-		Task<IEnumerable<ContactCompany>> GetContactCompaniesAsync();
+		Task<IEnumerable<ContactCompany>> GetContactCompaniesBySearchTermAsync(string name, int count);
 
 		Task<IEnumerable<Contact>> GetShowingAgentsAsync();
 
 		Task ConvertContactToLeadAsync(int idContact, IEnumerable<ContactType> contactTypes);
 
-		Task<Tuple<IEnumerable<Listing>, long>> GetMatchedListingsAsync(decimal? minPrice, decimal? maxPrice, int? bedrooms,
+		Task<Tuple<IEnumerable<Entities.Listings.Listing>, int>> GetMatchedListingsAsync(decimal? minPrice, decimal? maxPrice, int? bedrooms,
 			int? bathrooms, IEnumerable<ContactLocation> locations, IEnumerable<PropertyType> propertyTypes, IEnumerable<Channel> channels,
 			int recordsFrom, int recordsTo);
 
 		Task<IEnumerable<ContactTag>> GetContactTagsForDripAsync(IEnumerable<StringValue> idAgents = null, bool onBehalfOfMultipleAgents = false);
+
+		Task<IEnumerable<ContactTag>> GetCompanySendOnlyContactTagsAsync();
 
 		Task<ContactTag> CreateContactTagAsync(ContactTag contactTag);
 
@@ -82,8 +84,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		Task FlagContactsAsync(IEnumerable<StringValue> flags, IEnumerable<IntValue> idContacts);
 
 		Task<IEnumerable<ETeamMember>> GetETeamMembersAsync();
-		
-		Task<IEnumerable<Contact>> GetMatchingResidentialBuyersResultsByIdListingAsync(string idListing);
+
 
 		Task<IEnumerable<ContactConsultant>> GetConsultantsAsync();
 
@@ -117,6 +118,12 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		Task<WidgetsStats> GetWidgetsStatsAsync(int idAppUser);
 
 		Task<IEnumerable<ActivityType>> GetActivityTypesAsync(bool isCustomer, bool isCompanyLead, string idTeam = null);
+
+		Task UpdateContactSharedAgentAsync(int idContact, IEnumerable<IntValue> idAppUsers);
+
+		Task<IEnumerable<Agent>> GetContactSharedAgentsByIdContact(int idContact);
+
+		Task<IEnumerable<Agent>> GetAgentsDetailsByIdsAsync(IEnumerable<IntValue> idAppUsers);
 
 	}
 }

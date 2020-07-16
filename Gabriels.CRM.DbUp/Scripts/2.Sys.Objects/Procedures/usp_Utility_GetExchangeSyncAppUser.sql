@@ -28,31 +28,27 @@ BEGIN
 				WHEN EXISTS (
 						SELECT a.IdCalendarEvent
 						FROM dbo.CalendarEvent a WITH (NOLOCK)
-						INNER JOIN dbo.AppUser au WITH (NOLOCK) ON a.IdAppUser = au.IdAppUser
-						LEFT JOIN dbo.Lead b WITH (NOLOCK) ON a.IdLead = b.IdLead
-						LEFT JOIN dbo.Contact c WITH (NOLOCK) ON b.IdContact = c.IdContact
+						INNER JOIN dbo.AppUser au WITH (NOLOCK) ON a.IdAppUser = au.IdAppUser						
+						LEFT JOIN dbo.Contact c WITH (NOLOCK) ON a.IdContact = c.IdContact
 						WHERE au.IdAccountGroup = k.IdAccountGroup
 							AND au.IdAccount = k.IdAccount
+							AND dbo.udf_IsUserAuthorized(au.IdAppUser, 'exchange-sync') = 1
+							AND a.IdAppUser = k.IdAppUser
 							AND (
-								a.IdAppUser = k.IdAppUser
-								OR (
-									dbo.udf_IsUserAuthorized(au.IdAppUser, 'exchange-sync') = 1
-									AND c.IdAgent = k.IdRecord
-									) -- Admin created lead event
-								OR (
-									dbo.udf_IsUserAuthorized(au.IdAppUser, 'exchange-sync') = 1
-									AND a.IsPrivate = 'N'
-									AND ISNULL(a.IdLead, 0) = 0
-									) -- Admin created public event without lead
+									c.IdAgent = k.IdRecord -- Admin created lead event
+									OR (
+											a.IsPrivate = 'N'
+											AND ISNULL(a.IdLead, 0) = 0
+									   ) -- Admin created public event without lead
 								)
 							AND (
-								(
-									a.DateModified >= ISNULL(ae.ExchangeSyncCalendarLastSyncTimeStamp, 0)
-									AND @SyncProviderType = 1
+									(
+										a.DateModified >= ae.ExchangeSyncCalendarLastSyncTimeStamp
+										AND @SyncProviderType = 1
 									)
 								OR (
-									a.DateModified >= ISNULL(ae.ExchangeServerSyncCalendarLastSyncTimeStamp, 0)
-									AND @SyncProviderType = 3
+										a.DateModified >= ae.ExchangeServerSyncCalendarLastSyncTimeStamp
+										AND @SyncProviderType = 3
 									)
 								)
 						)

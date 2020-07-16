@@ -119,6 +119,7 @@ BEGIN
 						), 1, 1, '')
 			END AS IdTagGroups
 		,IdLeadTypeGroups
+		,IdContactTypeGroups
 		,CASE WHEN ProcessStatus IN(-1,2) AND @EmailSent = 1 THEN @PartialProcessStatus ELSE ProcessStatus END ProcessStatus
 		,ISNULL(CONVERT(VARCHAR, ScheduledDateTime, 20), '') AS ScheduledDateTime
 		,c.DateCreated

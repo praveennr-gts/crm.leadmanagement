@@ -9,7 +9,7 @@
     <AppDesignerFolder>Properties</AppDesignerFolder>
     <RootNamespace>Gabriels.CRM.BusinessLayer</RootNamespace>
     <AssemblyName>Gabriels.CRM.BusinessLayer</AssemblyName>
-    <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <TargetFrameworkProfile />
     <SolutionDir Condition="$(SolutionDir) == '' Or $(SolutionDir) == '*Undefined*'">..\</SolutionDir>
@@ -66,19 +66,15 @@
   <ItemGroup>
     <Reference Include="Autofac, Version=4.6.2.0, Culture=neutral, PublicKeyToken=17863af14b0044da, processorArchitecture=MSIL">
       <HintPath>..\packages\Autofac.4.6.2\lib\net45\Autofac.dll</HintPath>
-      <Private>True</Private>
     </Reference>
     <Reference Include="Autofac.Extras.DynamicProxy, Version=4.4.0.0, Culture=neutral, PublicKeyToken=17863af14b0044da, processorArchitecture=MSIL">
       <HintPath>..\packages\Autofac.Extras.DynamicProxy.4.4.0\lib\net45\Autofac.Extras.DynamicProxy.dll</HintPath>
-      <Private>True</Private>
     </Reference>
     <Reference Include="AutoMapper, Version=6.2.2.0, Culture=neutral, PublicKeyToken=be96cd2c38ef1005, processorArchitecture=MSIL">
       <HintPath>..\packages\AutoMapper.6.2.2\lib\net45\AutoMapper.dll</HintPath>
-      <Private>True</Private>
     </Reference>
     <Reference Include="Castle.Core, Version=4.0.0.0, Culture=neutral, PublicKeyToken=407dd0808d44fbdc, processorArchitecture=MSIL">
       <HintPath>..\packages\Castle.Core.4.2.1\lib\net45\Castle.Core.dll</HintPath>
-      <Private>True</Private>
     </Reference>
     <Reference Include="Elasticsearch.Net, Version=7.0.0.0, Culture=neutral, PublicKeyToken=96c599bbe3e70f5d, processorArchitecture=MSIL">
       <HintPath>..\packages\Elasticsearch.Net.7.3.1\lib\net461\Elasticsearch.Net.dll</HintPath>
@@ -91,19 +87,15 @@
     </Reference>
     <Reference Include="Microsoft.IdentityModel.Logging, Version=5.2.1.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
       <HintPath>..\packages\Microsoft.IdentityModel.Logging.5.2.1\lib\net451\Microsoft.IdentityModel.Logging.dll</HintPath>
-      <Private>True</Private>
     </Reference>
     <Reference Include="Microsoft.IdentityModel.Tokens, Version=5.2.1.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
       <HintPath>..\packages\Microsoft.IdentityModel.Tokens.5.2.1\lib\net451\Microsoft.IdentityModel.Tokens.dll</HintPath>
-      <Private>True</Private>
     </Reference>
     <Reference Include="Microsoft.IdentityModel.Tokens.Saml, Version=5.2.1.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
       <HintPath>..\packages\Microsoft.IdentityModel.Tokens.Saml.5.2.1\lib\net451\Microsoft.IdentityModel.Tokens.Saml.dll</HintPath>
-      <Private>True</Private>
     </Reference>
     <Reference Include="Microsoft.IdentityModel.Xml, Version=5.2.1.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
       <HintPath>..\packages\Microsoft.IdentityModel.Xml.5.2.1\lib\net451\Microsoft.IdentityModel.Xml.dll</HintPath>
-      <Private>True</Private>
     </Reference>
     <Reference Include="Newtonsoft.Json, Version=12.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
       <HintPath>..\packages\Newtonsoft.Json.12.0.2\lib\net45\Newtonsoft.Json.dll</HintPath>
@@ -115,6 +107,10 @@
     <Reference Include="System.Buffers, Version=4.0.3.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Buffers.4.5.0\lib\netstandard2.0\System.Buffers.dll</HintPath>
     </Reference>
+    <Reference Include="System.ComponentModel.Annotations, Version=4.2.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.ComponentModel.Annotations.4.4.1\lib\net461\System.ComponentModel.Annotations.dll</HintPath>
+    </Reference>
+    <Reference Include="System.ComponentModel.Composition" />
     <Reference Include="System.ComponentModel.DataAnnotations" />
     <Reference Include="System.Configuration" />
     <Reference Include="System.Core" />
@@ -122,14 +118,26 @@
       <HintPath>..\packages\System.Diagnostics.DiagnosticSource.4.5.1\lib\net46\System.Diagnostics.DiagnosticSource.dll</HintPath>
     </Reference>
     <Reference Include="System.Drawing" />
+    <Reference Include="System.IO, Version=4.1.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.IO.4.3.0\lib\net462\System.IO.dll</HintPath>
+      <Private>True</Private>
+      <Private>True</Private>
+    </Reference>
     <Reference Include="System.IO.Compression.FileSystem" />
     <Reference Include="System.Net.Http, Version=4.1.1.3, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Net.Http.4.3.4\lib\net46\System.Net.Http.dll</HintPath>
+      <Private>True</Private>
+      <Private>True</Private>
     </Reference>
     <Reference Include="System.Numerics" />
+    <Reference Include="System.Runtime, Version=4.1.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Runtime.4.3.0\lib\net462\System.Runtime.dll</HintPath>
+      <Private>True</Private>
+      <Private>True</Private>
+    </Reference>
     <Reference Include="System.Runtime.Serialization" />
-    <Reference Include="System.Security.Cryptography.Algorithms, Version=4.1.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
-      <HintPath>..\packages\System.Security.Cryptography.Algorithms.4.3.0\lib\net461\System.Security.Cryptography.Algorithms.dll</HintPath>
+    <Reference Include="System.Security.Cryptography.Algorithms, Version=4.2.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Security.Cryptography.Algorithms.4.3.0\lib\net463\System.Security.Cryptography.Algorithms.dll</HintPath>
       <Private>True</Private>
       <Private>True</Private>
     </Reference>
@@ -163,6 +171,12 @@
     <Compile Include="Account\WelcomeCardsBL.cs" />
     <Compile Include="Account\AdminToolSSOBL.cs" />
     <Compile Include="Account\IAdminToolSSOBL.cs" />
+    <Compile Include="Agents\AgentsBL.cs" />
+    <Compile Include="Agents\IAgentsBL.cs" />
+    <Compile Include="Agents\Mappers\AgentESInfoToAgentESMapperProfile.cs" />
+    <Compile Include="Calendar\CalendarBL.cs" />
+    <Compile Include="Calendar\CalendarMapperProfile.cs" />
+    <Compile Include="Calendar\ICalendarBL.cs" />
     <Compile Include="Campaign\CampaignBL.cs" />
     <Compile Include="Campaign\CampaignMapperProfile.cs" />
     <Compile Include="Account\AccountMapperProfile.cs" />
@@ -180,8 +194,10 @@
     <Compile Include="ComingSoonPropertyWebsite\ComingSoonPropertyWebsiteMapperProfile.cs" />
     <Compile Include="ComingSoonPropertyWebsite\IComingSoonPropertyWebsiteBL.cs" />
     <Compile Include="Configuration\FeatureFlags.cs" />
+    <Compile Include="Contacts\ContactSharedAgentBulkHandlerBL.cs" />
     <Compile Include="Contacts\ContactSyncBulkHandlerBL.cs" />
     <Compile Include="Contacts\FamilyMemberToContactConverter.cs" />
+    <Compile Include="Contacts\IContactSharedAgentBulkHandlerBL.cs" />
     <Compile Include="Contacts\IContactSyncBulkHandlerBL.cs" />
     <Compile Include="Contacts\IFamilyMemberToContactConverter.cs" />
     <Compile Include="Contacts\ContactAgentBulkHandlerBL.cs" />
@@ -190,15 +206,19 @@
     <Compile Include="Contacts\IContactAgentBulkHandlerBL.cs" />
     <Compile Include="Contacts\IContactStatusBulkHandlerBL.cs" />
     <Compile Include="Contacts\IContactTypesBulkHandlerBL.cs" />
-    <Compile Include="Contacts\Processsors\ContactCollectionCityRealtyConsultantProcessor.cs" />
-    <Compile Include="Contacts\Processsors\IContactCollectionCityRealtyConsultantProcessor.cs" />
-    <Compile Include="Contacts\Searchers\ContactSearcher.cs" />
+    <Compile Include="Contacts\Processsors\ContactCollectionCityRealtyClearingCenterConsultantProcessor.cs" />
+    <Compile Include="Contacts\Processsors\ContactPhoneProcessor.cs" />
+    <Compile Include="Contacts\Processsors\IContactCollectionCityRealtyClearingCenterConsultantProcessor.cs" />
+    <Compile Include="Contacts\Processsors\IContactPhoneProcessor.cs" />
+    <Compile Include="Contacts\Searchers\AssignedContactsSearcher.cs" />
+    <Compile Include="Contacts\Searchers\ContactsSearcher.cs" />
     <Compile Include="Contacts\ContactValidatorBL.cs" />
     <Compile Include="Contacts\Getters\ContactESInfoByContactInfoGetter.cs" />
     <Compile Include="Contacts\Getters\ContactInfoByContactESInfoGetter.cs" />
     <Compile Include="Contacts\Getters\IContactInfoByContactESInfoGetter.cs" />
     <Compile Include="Contacts\Getters\IContactESInfoByContactInfoGetter.cs" />
-    <Compile Include="Contacts\Searchers\IContactSearcher.cs" />
+    <Compile Include="Contacts\Searchers\IAssignedContactsSearcher.cs" />
+    <Compile Include="Contacts\Searchers\IContactsSearcher.cs" />
     <Compile Include="Contacts\IContactValidatorBL.cs" />
     <Compile Include="Contacts\Searchers\AgentsWithMatchingResidentialBuyersSearcher.cs" />
     <Compile Include="Contacts\Searchers\IAgentsWithMatchingResidentialBuyersSearcher.cs" />
@@ -255,12 +275,14 @@
     <Compile Include="Contacts\SyncApi\ApiException.cs" />
     <Compile Include="Contacts\SyncApi\Configuration.cs" />
     <Compile Include="Contacts\SyncApi\ContactSyncApi.cs" />
+    <Compile Include="Contacts\SyncApi\DevConfiguration.cs" />
     <Compile Include="Contacts\SyncApi\IContactSyncApi.cs" />
+    <Compile Include="Contacts\SyncApi\ProdConfiguration.cs" />
     <Compile Include="Deals\IDealsBL.cs" />
     <Compile Include="Deals\DealsBL.cs" />
     <Compile Include="Deals\DealsMapperProfile.cs" />
-    <Compile Include="Deals\Processsors\DealCollectionProcessor.cs" />
-    <Compile Include="Deals\Processsors\IDealCollectionProcessor.cs" />
+    <Compile Include="Deals\Processors\DealCollectionProcessor.cs" />
+    <Compile Include="Deals\Processors\IDealCollectionProcessor.cs" />
     <Compile Include="DXServiceProxy\DXServiceProviderBL.cs" />
     <Compile Include="DXServiceProxy\DXServiceProxyBL.cs" />
     <Compile Include="DXServiceProxy\IDXServiceProviderBL.cs" />
@@ -274,6 +296,12 @@
     <Compile Include="Help\IConfluenceHelpBL.cs" />
     <Compile Include="Help\ITooltipHtmlNodesProvider.cs" />
     <Compile Include="Help\TooltipHtmlNodesProvider.cs" />
+    <Compile Include="ListingDocuments\IListingDocumentsBL.cs" />
+    <Compile Include="ListingDocuments\ListingDocumentsBL.cs" />
+    <Compile Include="ListingDocuments\ListingDocumentsMapperProfile.cs" />
+    <Compile Include="ListingNotes\IListingNotesBL.cs" />
+    <Compile Include="ListingNotes\ListingNotesBL.cs" />
+    <Compile Include="ListingNotes\ListingNotesMapperProfile.cs" />
     <Compile Include="ListingSearch\IListingSearchBL.cs" />
     <Compile Include="ListingSearch\IContactsByIdCampaignSearcher.cs" />
     <Compile Include="ListingSearch\ListingSearchBL.cs" />
@@ -284,9 +312,22 @@
     <Compile Include="Listings\Getters\IPocketListingByPocketListingInfoGetter.cs" />
     <Compile Include="Listings\Getters\PocketListingByPocketListingInfoGetter.cs" />
     <Compile Include="Listings\Mappers\PocketListingInfoToPocketListingMapperProfile.cs" />
+    <Compile Include="ListingSearch\IListingSearchFiltersBuilder.cs" />
+    <Compile Include="ListingSearch\ListingSearchFiltersBuilder.cs" />
+    <Compile Include="Listings\Getters\IListingESByListingESInfoGetter.cs" />
+    <Compile Include="Listings\Getters\ListingESByListingESInfoGetter.cs" />
+    <Compile Include="Listings\Mappers\ListingESInfoToListingESMapperProfile.cs" />
+    <Compile Include="MarketingAutomationSettings\IMarketingAutomationSettingsBL.cs" />
+    <Compile Include="MarketingAutomationSettings\MarketingAutomationSettingsBL.cs" />
+    <Compile Include="MarketingAutomationSettings\MarketingAutomationSettingsMapperProfile.cs" />
+    <Compile Include="MessageCenter\IMessageCenterBL.cs" />
+    <Compile Include="MessageCenter\MessageCenterBL.cs" />
+    <Compile Include="MessageCenter\MessageCenterMapperProfile.cs" />
     <Compile Include="PropertyWebsite\IPropertyWebsiteBL.cs" />
     <Compile Include="PropertyWebsite\PropertyWebsiteBL.cs" />
     <Compile Include="PropertyWebsite\PropertyWebsiteMapperProfile.cs" />
+    <Compile Include="Reports\ITemplateEventBL.cs" />
+    <Compile Include="Reports\TemplateEventBL.cs" />
     <Compile Include="Saml\IdentityProviderBL.cs" />
     <Compile Include="Saml\IdentityProviderLoggerBL.cs" />
     <Compile Include="Saml\IIdentityProviderBL.cs" />
@@ -401,7 +442,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Gabriels.CRM.BusinessLayer.Entities\Gabriels.CRM.BusinessLayer.Entities.csproj">
-      <Project>{d7ae2942-8db2-4966-8ec0-fccdd971924c}</Project>
+      <Project>{D7AE2942-8DB2-4966-8EC0-FCCDD971924C}</Project>
       <Name>Gabriels.CRM.BusinessLayer.Entities</Name>
     </ProjectReference>
     <ProjectReference Include="..\Gabriels.CRM.Common\Gabriels.CRM.Common.csproj">
@@ -420,16 +461,14 @@
       <Project>{4FF7FCD2-E3DE-4461-B1ED-541E651443DD}</Project>
       <Name>Gabriels.CRM.DataAccessLayer</Name>
     </ProjectReference>
-    <ProjectReference Include="..\LeadCore\LeadCore.csproj">
+    <ProjectReference Include="..\Gabriels.CRM.LeadCore\Gabriels.CRM.LeadCore.csproj">
       <Project>{9a1b8d88-8745-4068-bd1d-bc2c486a6ed2}</Project>
-      <Name>LeadCore</Name>
+      <Name>Gabriels.CRM.LeadCore</Name>
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>
     <None Include="app.config" />
-    <None Include="packages.config">
-      <SubType>Designer</SubType>
-    </None>
+    <None Include="packages.config" />
     <None Include="Service References\DXService\DXService.xsd">
       <SubType>Designer</SubType>
     </None>
@@ -824,7 +863,7 @@
     </PropertyGroup>
     <Error Condition="!Exists('$(SolutionDir)\.nuget\NuGet.targets')" Text="$([System.String]::Format('$(ErrorText)', '$(SolutionDir)\.nuget\NuGet.targets'))" />
   </Target>
-  <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
+  <!-- To modify your build process, add your task inside one of the targets below and uncomment it.
        Other similar extension points exist, see Microsoft.Common.targets.
   <Target Name="BeforeBuild">
   </Target>

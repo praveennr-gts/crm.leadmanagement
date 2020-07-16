@@ -146,6 +146,8 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Listings
 
 		public double PriceUnformatted { get; set; }
 
+		public string PricePer { get; set; }
+
 		public string PropertyThumbnail { get; set; }
 
 		public string PropertyWebsiteURL { get; set; }
