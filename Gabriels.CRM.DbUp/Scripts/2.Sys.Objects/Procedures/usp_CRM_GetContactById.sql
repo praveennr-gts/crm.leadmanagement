@@ -631,7 +631,7 @@ BEGIN
 	FROM @ExternalSync
 	ORDER BY [ReSource] DESC
 
-	SELECT SharedIdAppUser
+	SELECT SharedIdAppUser AS Value
 	FROM Contact_Users
 	WHERE IdContact=@IdContact
 
