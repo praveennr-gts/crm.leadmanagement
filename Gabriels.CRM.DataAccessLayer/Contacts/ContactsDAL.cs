@@ -593,7 +593,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 							}
 
 							result.ExternalSyncInfo = (await resultSets.ReadFirstAsync<ExternalSyncInfo>());
-							result.SharedIdAppUsers = (await resultSets.ReadFirstAsync<List<IntValueInfo>>());
+							result.SharedIdAppUsers = (await resultSets.ReadAsync<IntValueInfo>()).ToList();
 						}
 					}
 				}
