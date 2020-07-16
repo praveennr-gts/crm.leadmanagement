@@ -434,7 +434,7 @@ namespace Gabriels.CRM.BusinessLayer.ListingSearch
 			return filters;
 		}
 
-		public Dictionary<string, IEnumerable<KeyValuePair<string, string>>> GetChannelSearchFilters(int idWebsite,
+		public Dictionary<string, IEnumerable<KeyValuePair<string, string>>> GetChannelSearchFilters(int idAccountGroup,
 			string listingType = null)
 		{
 			var filters = new Dictionary<string, IEnumerable<KeyValuePair<string, string>>>();
@@ -442,7 +442,7 @@ namespace Gabriels.CRM.BusinessLayer.ListingSearch
 			var channels = _listingSearchFiltersDAL.GetChannelDisplayValues(listingType);
 
 			filters.Add("Channel", channels.Select(c => new KeyValuePair<string, string>(
-				$"{c}", $"{_listingSearchFiltersDAL.GetESFilterValue(idWebsite, c)}|{c}"
+				$"{c}", $"{_listingSearchFiltersDAL.GetChannelESFilterValue(idAccountGroup, c)}|{c}"
 			)));
 
 			return filters;
