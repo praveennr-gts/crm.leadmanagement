@@ -3,24 +3,6 @@ using System.Data;
 
 namespace Gabriels.CRM.LeadManagement
 {
-	public class OfficeInfo
-	{
-		public string OfficeName { get; set; }
-		public int IdAccount { get; set; }
-		public int IdAccountGroup { get; set; }
-
-		public OfficeInfo()
-		{
-		}
-
-		public OfficeInfo(DataRow record)
-		{
-			OfficeName = record.Table.Columns.Contains("AccountName") ? Convert.ToString(record["AccountName"]) : "";
-			IdAccountGroup = record.Table.Columns.Contains("IdAccountGroup") ? Convert.ToInt32(record["IdAccountGroup"]) : 0;
-			IdAccount = record.Table.Columns.Contains("IdAccount") ? Convert.ToInt32(record["IdAccount"]) : 0;
-		}
-	}
-
 	public class AgentInfo
 	{
 		public string AgentName { get; set; }

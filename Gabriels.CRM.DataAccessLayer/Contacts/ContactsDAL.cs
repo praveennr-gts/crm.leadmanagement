@@ -1,5 +1,10 @@
-﻿using Dapper;
-using Gabriels.CRM.BusinessLayer.Entities.Enums;
+﻿using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Data.SqlClient;
+using System.Linq;
+using System.Threading.Tasks;
+using Dapper;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Contacts.Metas;
@@ -16,12 +21,6 @@ using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
 using Nest;
-using System;
-using System.Collections.Generic;
-using System.Data;
-using System.Data.SqlClient;
-using System.Linq;
-using System.Threading.Tasks;
 
 namespace Gabriels.CRM.DataAccessLayer.Contacts
 {
@@ -370,7 +369,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				throw new CRMException(ex);
 			}
 		}
-		
+
 		public async Task<Tuple<IEnumerable<ContactESInfo>, int>> SearchFollowUpContactsAsync(
 														string accountHierarchy,
 														string idAgent,
@@ -499,9 +498,10 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			return await QueryAsync<ContactRelationshipTypeInfo>("usp_CRM_GetContactRelationshipTypes");
 		}
 
-		public async Task<IEnumerable<ContactCompanyInfo>> GetContactCompaniesByIdWebsiteAsync(int idWebsite)
+		public async Task<IEnumerable<ContactCompanyInfo>> GetContactCompaniesBySearchTermAsync(int idWebsite, string name, int count)
 		{
-			return await QueryAsync<ContactCompanyInfo>("usp_GetContactCompaniesByIdWebsite", new { IdWebsite = idWebsite });
+			return await QueryAsync<ContactCompanyInfo>("usp_CRM_GetContactCompaniesBySearchTerm",
+				new { IdWebsite = idWebsite, Name = name, Count = count });
 		}
 
 		public async Task<IEnumerable<ContactInfo>> GetShowingAgentsAsync(int idAccountGroup, int idAccount)
@@ -790,7 +790,10 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 
 		public async Task UpdateLastActiveDateAsync(int idContact, DateTime dateTime)
 		{
-			await UpdatePartialAsync<ContactESInfo>(idContact, new { Date = new { LastActive = dateTime } });
+			await UpdatePartialAsync<ContactESInfo>(idContact, new ContactESInfo
+			{
+				Date = new DateContainerESInfo { LastActive = dateTime }
+			});
 		}
 
 		public async Task DisassociateTagsFromContactsAsync(IEnumerable<string> tagKeys)
@@ -984,7 +987,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 
 		public async Task<IEnumerable<ContactPhoneInfo>> GetContactPhonesByIdContactAsync(int idContact)
 		{
-			return await QueryAsync<ContactPhoneInfo>("usp_GetContactPhonesByIdContact", new {IdContact = idContact});
+			return await QueryAsync<ContactPhoneInfo>("usp_GetContactPhonesByIdContact", new { IdContact = idContact });
 		}
 	}
 }

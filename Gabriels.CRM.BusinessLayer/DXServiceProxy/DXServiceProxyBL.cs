@@ -89,11 +89,14 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			try
 			{
 				var dxServiceClient = await _dxServiceProvider.GetDXServiceInstanceAsync();
-				var regionsByNameWithCountResponse = await dxServiceClient.GetRegionsByNameWithCountAsync(regionsByNameWithCountRequest);
+				var response = await dxServiceClient.GetRegionsByNameWithCountAsync(regionsByNameWithCountRequest);
 
-				return regionsByNameWithCountResponse.Diagnostics.Success == false
-						? new List<LocationSuggestResult>()
-						: await GetLocationsSuggestResultFromRenoRegionAsync(regionsByNameWithCountResponse.Result.Select(r => r.Region));
+				if (response?.Result == null || !response.Diagnostics.Success)
+				{
+					return new List<LocationSuggestResult>();
+				}
+
+				return await GetLocationsSuggestResultFromRenoRegionAsync(response.Result.Select(r => r.Region));
 			}
 			catch (Exception ex)
 			{
@@ -157,11 +160,14 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			try
 			{
 				var dxServiceClient = await _dxServiceProvider.GetDXServiceInstanceAsync();
-				var regionsByLevelWithCountResponse = await dxServiceClient.GetRegionsByLevelWithCountAsync(regionsByLevelWithCountRequest);
+				var response = await dxServiceClient.GetRegionsByLevelWithCountAsync(regionsByLevelWithCountRequest);
 
-				return regionsByLevelWithCountResponse.Diagnostics.Success == false
-						? new List<LocationSuggestResult>()
-						: await GetLocationsSuggestResultFromRenoRegionAsync(regionsByLevelWithCountResponse.Result.Select(r => r.Region));
+				if (response?.Result == null || !response.Diagnostics.Success)
+				{
+					return new List<LocationSuggestResult>();
+				}
+
+				return await GetLocationsSuggestResultFromRenoRegionAsync(response.Result.Select(r => r.Region));
 			}
 			catch (Exception ex)
 			{
@@ -188,11 +194,14 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			};
 
 			var dxServiceClient = await _dxServiceProvider.GetDXServiceInstanceAsync();
-			var regionsByNameResponse = await dxServiceClient.GetRegionsByNameAsync(regionsByNameRequest);
+			var response = await dxServiceClient.GetRegionsByNameAsync(regionsByNameRequest);
 
-			return regionsByNameResponse.Diagnostics.Success == false
-					? new List<LocationSuggestResult>()
-					: await GetLocationsSuggestResultFromRenoRegionAsync(regionsByNameResponse.Result);
+			if (response?.Result == null || !response.Diagnostics.Success)
+			{
+				return new List<LocationSuggestResult>();
+			}
+
+			return await GetLocationsSuggestResultFromRenoRegionAsync(response.Result);
 		}
 
 		public async Task<IEnumerable<RenoRegion>> GetRegionsByRegionIdsAsync(IEnumerable<decimal> regionIds)
@@ -216,7 +225,12 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 
 			var response = await dxServiceClient.GetRegionsByRegionIdsAsync(request);
 
-			return response.Diagnostics.Success ? response.Result.ToList() : new List<RenoRegion>();
+			if (response?.Result == null || !response.Diagnostics.Success)
+			{
+				return new List<RenoRegion>();
+			}
+
+			return response.Result.Where(r => r != null).ToList();
 		}
 
 		public async Task<IEnumerable<LocationSuggestResult>> GetRegionsBySeoPathsAsync(IEnumerable<string> regionSeoPaths)
@@ -240,9 +254,12 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 
 			var response = await dxServiceClient.GetRegionsBySeoPathsAsync(request);
 
-			return response.Diagnostics.Success
-				? await GetLocationsSuggestResultFromRenoRegionAsync(response.Result)
-				: new List<LocationSuggestResult>();
+			if (response?.Result == null || !response.Diagnostics.Success)
+			{
+				return new List<LocationSuggestResult>();
+			}
+
+			return await GetLocationsSuggestResultFromRenoRegionAsync(response.Result);
 		}
 
 		public async Task<IEnumerable<LocationSuggestResult>> GetRegionsByZipAsync(string zip)
@@ -258,16 +275,19 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			};
 
 			var dxServiceClient = await _dxServiceProvider.GetDXServiceInstanceAsync();
-			var zipsByNameResponse = await dxServiceClient.GetZipsByNamesAsync(zipsByNameRequest);
+			var response = await dxServiceClient.GetZipsByNamesAsync(zipsByNameRequest);
 
-			return zipsByNameResponse.Diagnostics.Success == false
-					? new List<LocationSuggestResult>()
-					: await GetLocationsSuggestResultFromRenoRegionAsync(zipsByNameResponse.Result);
+			if (response?.Result == null || !response.Diagnostics.Success)
+			{
+				return new List<LocationSuggestResult>();
+			}
+
+			return await GetLocationsSuggestResultFromRenoRegionAsync(response.Result);
 		}
 
 		public async Task<IEnumerable<LocationSuggestResult>> GetLocationsSuggestResultFromRenoRegionAsync(IEnumerable<RenoRegion> regions)
 		{
-			return (from region in regions
+			return (from region in regions.Where(r => r != null)
 					let location = GetLocationFromRegion(region)
 					select new LocationSuggestResult
 					{

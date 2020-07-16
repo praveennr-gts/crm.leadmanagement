@@ -49,6 +49,9 @@ using Gabriels.CRM.BusinessLayer.Agents;
 using Gabriels.CRM.BusinessLayer.ListingSearchFilters;
 using Gabriels.CRM.BusinessLayer.MarketingAutomationSettings;
 using Gabriels.CRM.BusinessLayer.MessageCenter;
+using Gabriels.CRM.BusinessLayer.ListingDocuments;
+using Gabriels.CRM.BusinessLayer.ListingNotes;
+using Gabriels.CRM.BusinessLayer.Calendar;
 
 namespace Gabriels.CRM.BusinessLayer
 {
@@ -101,6 +104,9 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<MatchingResidentialBuyersByIdsSearcher>().As<IMatchingResidentialBuyersByIdsSearcher>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<TeamsBL>().As<ITeamsBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<AgentsBL>().As<IAgentsBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<ListingDocumentsBL>().As<IListingDocumentsBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<ListingNotesBL>().As<IListingNotesBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<CalendarBL>().As<ICalendarBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 
 			builder.RegisterType<AgentsWithMatchingRentersSearcher>().As<IAgentsWithMatchingRentersSearcher>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<AgentsWithMatchingResidentialBuyersSearcher>().As<IAgentsWithMatchingResidentialBuyersSearcher>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
@@ -108,6 +114,8 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<FamilyMemberToContactConverter>().As<IFamilyMemberToContactConverter>();
 			builder.RegisterType<ListingESByListingESInfoGetter>().As<IListingESByListingESInfoGetter>();
 			builder.RegisterType<MarketingAutomationSettingsBL>().As<IMarketingAutomationSettingsBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+
+			
 
 			builder.RegisterType<ContactStatusBulkHandlerBL>().As<IContactStatusBulkHandlerBL>();
 			builder.RegisterType<ContactAgentBulkHandlerBL>().As<IContactAgentBulkHandlerBL>();

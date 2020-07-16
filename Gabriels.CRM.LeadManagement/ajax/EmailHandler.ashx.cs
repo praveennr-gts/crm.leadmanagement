@@ -20,6 +20,7 @@ using System.Web.SessionState;
 using Gabriels.CRM.BusinessLayer.Templates;
 using Gabriels.CRM.BusinessLayer.Account;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
+using Gabriels.CRM.BusinessLayer.Configuration;
 
 namespace LeadManagement.ajax
 {
@@ -37,7 +38,7 @@ namespace LeadManagement.ajax
 		private const string UpdateQueueDripEmail = "UpdateQueueDripEmail";
 		public ITemplatesBL TemplatesBL { get; set; }
 		public IAccountBL AccountBL { get; set; }
-
+		
 		/// <inheritdoc />
 		public override async Task<ProcessActionResult> GetActionResult(string action)
 		{
@@ -135,6 +136,7 @@ namespace LeadManagement.ajax
 					if (ActionParameters.Exists("idtemplate"))
 					{
 						idEmailTemplate = ActionParameters.GetInt("idtemplate");
+
 						var emailTemplate = await TemplatesBL.GetEmailTemplateByIdAsync(ActionParameters.GetInt("idtemplate"));
 						var dbTemplate = emailTemplate != null ? new Template(emailTemplate) : null;
 						if (dbTemplate != null)

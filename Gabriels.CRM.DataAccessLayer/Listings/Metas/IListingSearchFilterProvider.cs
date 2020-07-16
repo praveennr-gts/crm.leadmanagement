@@ -8,7 +8,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Search
 	{
 		QueryContainer GetAccountsHierarchyFilter(string[] accountsHierarchy);
 
-		QueryContainer GetIdAgentFilter(string idAgent);
+		QueryContainer GetIdAgentsFilter(string[] idAgents);
 
 		QueryContainer GetIdAgentsSharedFilter(string[] idAgentArray);
 
@@ -69,5 +69,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Search
 		QueryContainer GetMarketStatusesFilter(string[] marketStatuses);
 
 		QueryContainer GetRandomRecordFilter(string accountsHierarchy);
+
+		QueryContainer GetBackfillWLevel30Filter(string[] values, bool isEqual = true);
 	}
 }

@@ -1,14 +1,14 @@
-﻿using Gabriels.CRM.BusinessLayer.Account;
-using Gabriels.CRM.BusinessLayer.Security;
-using Gabriels.CRM.Common.Logging;
-using Gabriels.CRM.LeadManagement;
-using System;
+﻿using System;
 using System.Globalization;
 using System.IO;
 using System.Net;
 using System.Text;
 using System.Web;
 using System.Web.UI;
+using Gabriels.CRM.BusinessLayer.Account;
+using Gabriels.CRM.BusinessLayer.Security;
+using Gabriels.CRM.Common.Logging;
+using Gabriels.CRM.LeadManagement;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 
 namespace LeadManagement
@@ -43,10 +43,10 @@ namespace LeadManagement
 				if (!string.IsNullOrEmpty(userState))
 				{
 					// if state exists, compare it with local one and if it's the same, ask for the token
-					if (userState == (string) Session["antiforgerystate"])
+					if (userState == (string)Session["antiforgerystate"])
 					{
 						_code = Request["code"];
-						var httpWReq = (HttpWebRequest) WebRequest.Create(oauthSyncConfiguration.token_uri);
+						var httpWReq = (HttpWebRequest)WebRequest.Create(oauthSyncConfiguration.token_uri);
 						httpWReq.Method = "POST";
 						httpWReq.ContentType = "application/x-www-form-urlencoded";
 
@@ -67,14 +67,14 @@ namespace LeadManagement
 								stream.Write(encodedPostData, 0, encodedPostData.Length);
 							}
 
-							var response = (HttpWebResponse) httpWReq.GetResponse();
+							var response = (HttpWebResponse)httpWReq.GetResponse();
 							var streamTxt = response.GetResponseStream();
 							if (streamTxt != null)
 							{
 								var responseString = new StreamReader(streamTxt).ReadToEnd();
 								ExceptionLogger.LogInfo(new CRMException($"OAuth Response: {response}"));
 
-								var obj = (OAuthSyncResponse) LeadManagementHelper.Deserialize(responseString,
+								var obj = (OAuthSyncResponse)LeadManagementHelper.Deserialize(responseString,
 									typeof(OAuthSyncResponse));
 								if (!obj.Equals(default(OAuthSyncResponse)))
 								{
@@ -82,46 +82,46 @@ namespace LeadManagement
 									switch (Action)
 									{
 										case PageAction.BuysideOAuth:
-										{
-											var loginUrl = string.Format(
-												@"{0}?client_id={1}&oauth_token={2}&reference_user_id={3}&email={4}",
-												oauthSyncConfiguration.sso_uri,
-												oauthSyncConfiguration.client_id,
-												obj.access_token,
-												currentUser.ReferenceAgentId,
-												currentUser.Email);
-											Session.Remove(userState);
-											Response.Redirect(loginUrl);
-											return;
-										}
+											{
+												var loginUrl = string.Format(
+													@"{0}?client_id={1}&oauth_token={2}&reference_user_id={3}&email={4}",
+													oauthSyncConfiguration.sso_uri,
+													oauthSyncConfiguration.client_id,
+													obj.access_token,
+													currentUser.ReferenceAgentId,
+													currentUser.Email);
+												Session.Remove(userState);
+												Response.Redirect(loginUrl);
+												return;
+											}
 										case PageAction.GoogleOAuth:
-										{
-											success = await AccountBL.UpdateApplicationUserAsync(
-												authenticationToken: currentUser.Token,
-												googleSyncEnabled: true,
-												googleSyncAccessToken: obj.access_token,
-												googleSyncExpirationDate: DateTime.Now.AddSeconds(obj.expires_in)
-													.ToString(CultureInfo.InvariantCulture),
-												googleSyncRefreshToken: string.IsNullOrEmpty(obj.refresh_token)
-													? null
-													: obj.refresh_token);
-											currentUser.GoogleSyncEnabled = currentUser.GoogleSyncEnabled || success;
-											break;
-										}
+											{
+												success = await AccountBL.UpdateApplicationUserAsync(
+													authenticationToken: currentUser.Token,
+													googleSyncEnabled: true,
+													googleSyncAccessToken: obj.access_token,
+													googleSyncExpirationDate: DateTime.Now.AddSeconds(obj.expires_in)
+														.ToString(CultureInfo.InvariantCulture),
+													googleSyncRefreshToken: string.IsNullOrEmpty(obj.refresh_token)
+														? null
+														: obj.refresh_token);
+												currentUser.GoogleSyncEnabled = currentUser.GoogleSyncEnabled || success;
+												break;
+											}
 										case PageAction.Office365OAuth:
-										{
-											success = await AccountBL.UpdateApplicationUserAsync(
-												authenticationToken: currentUser.Token,
-												exchangeSyncEnabled: true,
-												exchangeSyncAccessToken: obj.access_token,
-												exchangeSyncExpirationDate: DateTime.Now.AddSeconds(obj.expires_in)
-													.ToString(CultureInfo.InvariantCulture),
-												exchangeSyncRefreshToken: string.IsNullOrEmpty(obj.refresh_token)
-													? null
-													: obj.refresh_token);
-											currentUser.ExchangeSyncEnabled = currentUser.ExchangeSyncEnabled || success;
-											break;
-										}
+											{
+												success = await AccountBL.UpdateApplicationUserAsync(
+													authenticationToken: currentUser.Token,
+													exchangeSyncEnabled: true,
+													exchangeSyncAccessToken: obj.access_token,
+													exchangeSyncExpirationDate: DateTime.Now.AddSeconds(obj.expires_in)
+														.ToString(CultureInfo.InvariantCulture),
+													exchangeSyncRefreshToken: string.IsNullOrEmpty(obj.refresh_token)
+														? null
+														: obj.refresh_token);
+												currentUser.ExchangeSyncEnabled = currentUser.ExchangeSyncEnabled || success;
+												break;
+											}
 									}
 
 									Success = Success || success;

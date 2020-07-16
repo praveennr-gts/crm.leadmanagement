@@ -23,61 +23,7 @@ namespace Gabriels.CRM.LeadManagement
 		public static IAuthorizationManager AuthorizationManager => Container.Resolve<IAuthorizationManager>();
 
 		#endregion
-
-		public static AppUserInfo UpdateAppUser(int IdAppUserPassed, bool Active, string Password, bool SendNotification)
-		{
-			var currentUser = AuthenticationManager.CurrentUser;
-			int IdAppUser = currentUser.IdAppUser; //used to log
-
-
-			var password = Password == null ?
-						null :
-						Password.Trim();
-			var hashedPwd = password == null ?
-					null :
-					Container.Resolve<IMD5Hasher>().GetHash(password);
-
-
-			IDataParameter[] parameters =                {
-							new SqlParameter("@IdAppUser", IdAppUserPassed),
-							new SqlParameter("@Password", hashedPwd),
-							new SqlParameter("@Active", Active ? "Y" : "N")
-						};
-
-
-			try
-			{
-				var aUser = DbHelperSQL.RunProcedure("usp_Admin_UpdateUser", parameters, "AppUser");
-				if (aUser.Tables.Count > 0)
-				{
-					var rows = aUser.Tables[0].Rows;
-					// the id is unique identifier we should have one contact
-					if (rows.Count > 0)
-					{
-						var record = rows[0];
-						if (SendNotification)
-						{
-							var nameparts = new List<string> { record["FirstName"].ToString(), record["LastName"].ToString() };
-							nameparts.RemoveAll(string.IsNullOrEmpty);
-
-							var agentName = string.Join(" ", nameparts.ToArray());
-							AuthenticationManager.SendUserConfirmationEmail(Convert.ToInt32(record["IdAppUser"]), agentName,
-								record["Email"].ToString(), password, false, record["TemplateHeaderLogo"].ToString());
-						}
-
-						return new AppUserInfo(record);
-
-					}
-				}
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(new CRMException(string.Format("usp_Admin_UpdateUser {0}", IdAppUser), ex));
-			}
-
-			return null;
-		}
-
+		
 		public static string GetTempAuthenticationToken(int idAppUserPassed)
 		{
 			if (!AuthorizationManager.IsUserAuthorized(PermissionKey.ManageUsers)) return null;
@@ -147,31 +93,6 @@ namespace Gabriels.CRM.LeadManagement
 			string WebsiteName = Website.WebsiteName;
 			return LeadController.GetLeadType(IdAccount, IdAccountGroup, WebsiteName = null);
 
-		}
-
-		public static List<OfficeInfo> ClientOfficesForReassign()
-		{
-			var currentUser = AuthenticationManager.CurrentUser;
-			var idAppUserContext = currentUser.CurrentContext.IdAppUserContext;
-
-			var offices = new List<OfficeInfo>();
-			IDataParameter[] parameters = {new SqlParameter("@IdAppUserContext", idAppUserContext)};
-
-			try
-			{
-				var officeList = DbHelperSQL.RunProcedure("usp_CRM_GetClientOfficeForReassign", parameters, "offices");
-				if (officeList != null)
-				{
-					offices.AddRange(from DataRow record in officeList.Tables[0].Rows select new OfficeInfo(record));
-				}
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(new CRMException($"usp_CRM_GetClientOfficeForReassign {currentUser.Website.IdWebsite} Error",
-					ex));
-			}
-
-			return offices;
 		}
 
 		public static string GetAgentCMSWebsiteUrl()

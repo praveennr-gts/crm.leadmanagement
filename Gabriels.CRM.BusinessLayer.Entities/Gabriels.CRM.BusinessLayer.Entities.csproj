@@ -72,8 +72,10 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Account\AdminToolToken.cs" />
+    <Compile Include="Account\Office.cs" />
     <Compile Include="Account\Agent.cs" />
     <Compile Include="Account\ApplicationUser.cs" />
+    <Compile Include="Account\AppUser.cs" />
     <Compile Include="Account\Region.cs" />
     <Compile Include="Account\RentalsPipeline.cs" />
     <Compile Include="Account\SalesPipeline.cs" />
@@ -147,6 +149,8 @@
     <Compile Include="Enums\ShareType.cs" />
     <Compile Include="Enums\SyncProviderType.cs" />
     <Compile Include="Files\UploadedFile.cs" />
+    <Compile Include="ListinDocuments\ListingDocument.cs" />
+    <Compile Include="ListingNotes\ListingNote.cs" />
     <Compile Include="ListingSearch\ListingSearchTemplate.cs" />
     <Compile Include="Listings\CrossMarketingListing.cs" />
     <Compile Include="Listings\CrossMarketingListingShareOption.cs" />

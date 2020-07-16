@@ -34,14 +34,14 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Metas
 			return new QueryContainerDescriptor<ListingESInfo>().Terms(term => term.Field(field => field.Account).Terms(accountsHierarchy));
 		}
 
-		public QueryContainer GetIdAgentFilter(string idAgent)
+		public QueryContainer GetIdAgentsFilter(string[] idAgents)
 		{
-			if (string.IsNullOrEmpty(idAgent))
+			if (idAgents == null || idAgents.Length == 0)
 			{
 				return null;
 			}
 
-			return new QueryContainerDescriptor<ListingESInfo>().Terms(term => term.Field(field => field.Agents.Select(a => a.Id)).Terms(idAgent));
+			return new QueryContainerDescriptor<ListingESInfo>().Terms(term => term.Field(field => field.Agents.Select(a => a.Id)).Terms(idAgents));
 		}
 
 		public QueryContainer GetIdAgentsSharedFilter(string[] idAgentArray)
@@ -51,7 +51,10 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Metas
 				return null;
 			}
 
-			return new QueryContainerDescriptor<ListingESInfo>().Terms(term => term.Field(field => field.Meta.IdAgentsShared).Terms(idAgentArray));
+			return new QueryContainerDescriptor<ListingESInfo>().Terms(term =>
+				       term.Field(field => field.Meta.IdAgentsShared).Terms(idAgentArray)) &&
+			       new QueryContainerDescriptor<ListingESInfo>().Bool(b => b.MustNot(query =>
+				       query.Terms(term => term.Field(field => field.Agents.Select(a => a.Id)).Terms(idAgentArray))));
 		}
 
 		public QueryContainer GetExistBrokerIdFilter(bool existBrokerId)
@@ -494,6 +497,24 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Metas
 					.Boost(5)
 					.Functions(f => f.RandomScore())
 					.BoostMode(FunctionBoostMode.Multiply));
+		}
+
+		public QueryContainer GetBackfillWLevel30Filter(string[] values, bool isEqual = true)
+		{
+			if (values == null || values.Length == 0)
+			{
+				return null;
+			}
+
+			if (!isEqual)
+				return new QueryContainerDescriptor<ListingESInfo>().Exists(q =>
+					       q.Field(field => field.Backfill.WLevel30)) &&
+				       new QueryContainerDescriptor<ListingESInfo>().Bool(b =>
+					       b.MustNot(query =>
+						       query.Terms(term => term.Field(field => field.Backfill.WLevel30).Terms(values))));
+
+			return new QueryContainerDescriptor<ListingESInfo>().Terms(term =>
+				term.Field(field => field.Backfill.WLevel30).Terms(values));
 		}
 	}
 }
