@@ -2,12 +2,12 @@
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.DXService;
+using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BusinessLayer.Entities.DataMiddleware;
 using Gabriels.CRM.BusinessLayer.Entities.DX;
-using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Enums;
 using Gabriels.CRM.Common.Utilities;
@@ -32,7 +32,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			_configurationDAL = configurationDAL;
 		}
 
-		public async Task<IEnumerable<LocationSuggestResult>> GetRegionsByNameWithCountAsync(string term, string channel, List<int> regionLevels, IEnumerable<string> recordType = null, int maxResults = 50)
+		public async Task<IEnumerable<LocationSuggestResult>> GetRegionsByNameWithCountAsync(string term, List<int> regionLevels, int maxResults = 50)
 		{
 			var currentUser = _applicationUserProvider.GetApplicationUser();
 			var idWebsite = currentUser.Website.ClientIdWebsite;
@@ -40,21 +40,10 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 
 			var connectionInfo = _elasticSearchConfigurationProvider.GetConnectionDetails(ElasticSearchType.Listings);
 			if (string.IsNullOrEmpty(connectionInfo.Index) || string.IsNullOrEmpty(connectionInfo.Host) ||
-			    connectionInfo.Port == 0)
+				connectionInfo.Port == 0)
 			{
 				return new List<LocationSuggestResult>();
 			}
-
-			//if (recordType == null || !recordType.Any())
-				recordType = new[] { MetaTypeValue.Sales, MetaTypeValue.VacationRentals };
-
-			var customSiteVariables = await _configurationDAL.GetCustomSiteVariablesAsync(idWebsite);
-			int serviceClientId;
-			int glsWLevel;
-			var filters = recordType.Select(type => new Filter
-					{Predicate = Predicate.Equals, Key = "meta.type", Value = type, SurroundValueWithQuotes = true})
-				.ToArray();
-			var filtersUniqueKey = filters.Select(f => GenerateUniqueKey(f.Key, f.Predicate, f.Value, f.SurroundValueWithQuotes));
 
 			var regionsByNameWithCountRequest = new RegionsByNameWithCountRequest
 			{
@@ -62,47 +51,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 				SrLevels = levels,
 				MaxResultsNumber = maxResults,
 				Offset = 0,
-				WithCountRequestData = new WithCountRequestData
-				{
-					IdWebsite = Convert.ToUInt16(idWebsite),
-					Channel = MetaTypeValue.Sales,
-					ConnectionInfo = new WithCountRequestConnectionInfo
-					{
-						Host = connectionInfo.Host,
-						Port = connectionInfo.Port,
-						Index = connectionInfo.Index
-					},
-					Client = new WithCountRequestClient
-					{
-
-						AccountGroupId = currentUser.IdAccountGroup,
-						ServiceClientId = int.TryParse(customSiteVariables.ServiceClientId, out serviceClientId) ? serviceClientId : idWebsite,
-						ServiceAccountHierarchy = currentUser.WebsiteAccountHierarchy,
-						BackfillClientIds = customSiteVariables.ListingsBackfillProviderClientIds,
-						GlsIdClient = !string.IsNullOrEmpty(customSiteVariables.GLS_IdClient) ? customSiteVariables.GLS_IdClient : null,
-						GlsWLevel = !string.IsNullOrEmpty(customSiteVariables.GLS_WLevel) && int.TryParse(customSiteVariables.GLS_WLevel, out glsWLevel) && glsWLevel > 0 ? glsWLevel : -1,
-						RegionsDataSource = RegionsDataSource.AllMappedLocations
-					},
-					DataSource = WithCountRequestDataSource.ElasticSearch,
-					Filters = new FiltersWithKeyContainer
-					{
-						FilterGroupsContainers = new[]
-						{
-							new FilterGroupsListContainer
-							{
-								Groups = new[]
-								{
-									new FilterGroup
-									{
-										Operator = Operator.Or,
-										Filters = filters,
-									}
-								}
-							}
-						},
-						UniqueKey = string.Join("|", filtersUniqueKey)
-					}
-				},
+				WithCountRequestData = await GetWithCountRequestData(idWebsite, connectionInfo, currentUser, term),
 				OverrideContext = GetOverrideContext(currentUser.IdAccountGroup, idWebsite, connectionInfo.Port)
 			};
 			try
@@ -123,13 +72,16 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			}
 		}
 
-		public async Task<IEnumerable<LocationSuggestResult>> GetRegionsByLevelWithCountAsync(int idAccountGroup, int idWebsite, int regionLevel, string channel = "", string recordType = "Listing", int maxResults = 500)
+		public async Task<IEnumerable<LocationSuggestResult>> GetRegionsByLevelWithCountAsync(int idAccountGroup, int regionLevel, int maxResults = 50)
 		{
 			var level = Convert.ToByte(regionLevel);
 
+			var currentUser = _applicationUserProvider.GetApplicationUser();
+			var idWebsite = currentUser.Website.ClientIdWebsite;
+
 			var connectionInfo = _elasticSearchConfigurationProvider.GetConnectionDetails(ElasticSearchType.Listings);
 			if (string.IsNullOrEmpty(connectionInfo.Index) || string.IsNullOrEmpty(connectionInfo.Host) ||
-			    connectionInfo.Port == 0)
+				connectionInfo.Port == 0)
 			{
 				return new List<LocationSuggestResult>();
 			}
@@ -139,45 +91,8 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 				SrLevel = level,
 				MaxResultsNumber = maxResults,
 				Offset = 0,
-				WithCountRequestData = new WithCountRequestData
-				{
-					IdWebsite = Convert.ToUInt16(idWebsite),
-					Channel = channel,
-					ConnectionInfo = new WithCountRequestConnectionInfo
-					{
-						Host = connectionInfo.Host,
-						Port = connectionInfo.Port,
-						Index = connectionInfo.Index
-					},
-					Client = new WithCountRequestClient
-					{
-						ServiceClientId = idWebsite,
-						AccountGroupId = idAccountGroup,
-						//GlsIdClient = -1,
-						GlsWLevel = -1,
-						RegionsDataSource = RegionsDataSource.AllMappedLocations
-					},
-					DataSource = WithCountRequestDataSource.ElasticSearch,
-					Filters = new FiltersWithKeyContainer
-					{
-						FilterGroupsContainers = new[]
-						{
-							new FilterGroupsListContainer
-							{
-								Groups = new[]
-								{
-									new FilterGroup
-									{
-										Operator = Operator.Or,
-										Filters = new [] {new Filter { Predicate = Predicate.Dimension, Key = "Record_Type",  Value = recordType }}
-									}
-								}
-							}
-						},
-						UniqueKey = "Record_Type_Dimension_UniqueKey" + recordType
-					}
-				},
-				OverrideContext = GetOverrideContext(idAccountGroup, idWebsite, connectionInfo.Port)
+				WithCountRequestData = await GetWithCountRequestData(idWebsite, connectionInfo, currentUser, level.ToString()),
+				OverrideContext = GetOverrideContext(currentUser.IdAccountGroup, idWebsite, connectionInfo.Port)
 			};
 			try
 			{
@@ -205,7 +120,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 
 			var connectionInfo = _elasticSearchConfigurationProvider.GetConnectionDetails(ElasticSearchType.Listings);
 			if (string.IsNullOrEmpty(connectionInfo.Index) || string.IsNullOrEmpty(connectionInfo.Host) ||
-			    connectionInfo.Port == 0)
+				connectionInfo.Port == 0)
 			{
 				return new List<LocationSuggestResult>();
 			}
@@ -238,7 +153,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 
 			var connectionInfo = _elasticSearchConfigurationProvider.GetConnectionDetails(ElasticSearchType.Listings);
 			if (string.IsNullOrEmpty(connectionInfo.Index) || string.IsNullOrEmpty(connectionInfo.Host) ||
-			    connectionInfo.Port == 0)
+				connectionInfo.Port == 0)
 			{
 				return new List<RenoRegion>();
 			}
@@ -270,7 +185,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 
 			var connectionInfo = _elasticSearchConfigurationProvider.GetConnectionDetails(ElasticSearchType.Listings);
 			if (string.IsNullOrEmpty(connectionInfo.Index) || string.IsNullOrEmpty(connectionInfo.Host) ||
-			    connectionInfo.Port == 0)
+				connectionInfo.Port == 0)
 			{
 				return new List<LocationSuggestResult>();
 			}
@@ -300,7 +215,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 
 			var connectionInfo = _elasticSearchConfigurationProvider.GetConnectionDetails(ElasticSearchType.Listings);
 			if (string.IsNullOrEmpty(connectionInfo.Index) || string.IsNullOrEmpty(connectionInfo.Host) ||
-			    connectionInfo.Port == 0)
+				connectionInfo.Port == 0)
 			{
 				return new List<LocationSuggestResult>();
 			}
@@ -374,14 +289,59 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			};
 		}
 
-		private static string GenerateUniqueKey(string key, Predicate predicate, string value, bool surroundValueWithQuotes)
+		private async Task<WithCountRequestData> GetWithCountRequestData(int idWebsite, ConnectionDetails connectionInfo, ApplicationUser currentUser, string discriminant)
 		{
-			var sb = new StringBuilder();
-			sb.Append(key);
-			sb.Append(predicate);
-			sb.Append(value);
-			sb.Append(surroundValueWithQuotes);
-			return sb.ToString();
+			var customSiteVariables = await _configurationDAL.GetCustomSiteVariablesAsync(idWebsite);
+			int serviceClientId;
+			int glsWLevel;
+			return new WithCountRequestData
+			{
+				IdWebsite = Convert.ToUInt16(idWebsite),
+				Channel = "undefined",
+				ConnectionInfo = new WithCountRequestConnectionInfo
+				{
+					Host = connectionInfo.Host,
+					Port = connectionInfo.Port,
+					Index = connectionInfo.Index
+				},
+				Client = new WithCountRequestClient
+				{
+
+					AccountGroupId = currentUser.IdAccountGroup,
+					ServiceClientId = int.TryParse(customSiteVariables.ServiceClientId, out serviceClientId)
+						? serviceClientId
+						: idWebsite,
+					ServiceAccountHierarchy = currentUser.WebsiteAccountHierarchy,
+					BackfillClientIds = customSiteVariables.ListingsBackfillProviderClientIds,
+					GlsIdClient = !string.IsNullOrEmpty(customSiteVariables.GLS_IdClient)
+						? customSiteVariables.GLS_IdClient
+						: null,
+					GlsWLevel = !string.IsNullOrEmpty(customSiteVariables.GLS_WLevel) &&
+								int.TryParse(customSiteVariables.GLS_WLevel, out glsWLevel) && glsWLevel > 0
+						? glsWLevel
+						: -1,
+					RegionsDataSource = RegionsDataSource.AllMappedLocations
+				},
+				DataSource = WithCountRequestDataSource.ElasticSearch,
+				Filters = new FiltersWithKeyContainer
+				{
+					FilterGroupsContainers = new[]
+					{
+						new FilterGroupsListContainer
+						{
+							Groups = new[]
+							{
+								new FilterGroup
+								{
+									Operator = Operator.Or,
+									Filters = new Filter[] { }
+								}
+							}
+						}
+					},
+					UniqueKey = "filtersUniqueKey_" + discriminant
+				}
+			};
 		}
 	}
 }
