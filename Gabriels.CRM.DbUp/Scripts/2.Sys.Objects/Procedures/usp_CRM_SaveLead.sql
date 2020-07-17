@@ -814,8 +814,8 @@ BEGIN
 						), '')) OR (ISNULL(ct.IdAgent,'')<>'' AND ISNULL(a.LeadFlag,'')='Company Lead' AND ISNULL(@ContactIdAgent,'')=''))
 				AND ct.Active = 1
 				AND (
-					a.IdContactStatus <> - 10
-					OR ISNULL(a.IdContactStatus, '') = ''
+					ct.IdContactStatus <> - 10
+					OR ISNULL(ct.IdContactStatus, '') = ''
 					)
 			ORDER BY a.IdLead DESC
 		END
