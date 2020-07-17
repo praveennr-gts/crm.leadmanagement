@@ -1,4 +1,4 @@
-﻿SET ANSI_NULLS ON
+SET ANSI_NULLS ON
 GO
 
 SET QUOTED_IDENTIFIER ON
@@ -20,8 +20,9 @@ BEGIN
 		,@IdAccount INT
 		,@IdWebsite INT
 		,@UserSignupNotification INT
+		,@AddNotificationToQueue BIT = 1
 
-	IF (@IdNotificationType = 1)
+	IF (@IdNotificationType IN (1,8))
 	BEGIN
 		SELECT @IdAccountGroup = IdAccountGroup
 			,@IdAccount = IdAccount
@@ -32,12 +33,47 @@ BEGIN
 		FROM Cache_ParentAccounts
 		WHERE IdAccountGroup = @IdAccountGroup
 			AND IdAccount = @IdAccount
+	END
 
-		SELECT @UserSignupNotification = UserSignupNotification
-		FROM Configuration_Website_Settings
-		WHERE IdWebsite = @IdWebsite
+	IF EXISTS (
+			SELECT 1
+			FROM Configuration_Website_Notification
+			WHERE IdWebsite = @IdWebsite
+				AND IdNotificationType = @IdNotificationType
+				AND Active = 0
+			)
+		SET @AddNotificationToQueue = 0
 
-		IF (@UserSignupNotification = 1)
+	IF @AddNotificationToQueue = 1
+	BEGIN
+		IF (@IdNotificationType = 1)
+		BEGIN
+		
+			SELECT @UserSignupNotification = UserSignupNotification
+			FROM Configuration_Website_Settings
+			WHERE IdWebsite = @IdWebsite
+
+			IF (@UserSignupNotification = 1)
+			BEGIN
+				INSERT INTO Queue_EmailNotification (
+					IdNotificationType
+					,ProcessStatus
+					,Comments
+					,IdAppUser
+					,NotificationData
+					)
+				SELECT @IdNotificationType
+					,(
+						SELECT IdEmailProcessStatus
+						FROM Configuration_EmailProcessStatus
+						WHERE [NAME] = 'ReadyToProcess'
+						)
+					,@Comments
+					,@IdAppUser
+					,@NotificationData
+			END
+		END
+		ELSE
 		BEGIN
 			INSERT INTO Queue_EmailNotification (
 				IdNotificationType
@@ -56,31 +92,13 @@ BEGIN
 				,@IdAppUser
 				,@NotificationData
 		END
-	END
-	ELSE
-	BEGIN
-		INSERT INTO Queue_EmailNotification (
-			IdNotificationType
-			,ProcessStatus
-			,Comments
-			,IdAppUser
-			,NotificationData
-			)
-		SELECT @IdNotificationType
-			,(
-				SELECT IdEmailProcessStatus
-				FROM Configuration_EmailProcessStatus
-				WHERE [NAME] = 'ReadyToProcess'
-				)
-			,@Comments
-			,@IdAppUser
-			,@NotificationData
-	END
 
-	DECLARE @IdNotificationEmail INT = SCOPE_IDENTITY();
+		DECLARE @IdNotificationEmail INT = SCOPE_IDENTITY();
 
-	EXEC usp_CRM_Redis_AddNotification @IdNotificationEmail
+		EXEC usp_CRM_Redis_AddNotification @IdNotificationEmail
+	END
 END
+
 GO
 
 GRANT EXEC

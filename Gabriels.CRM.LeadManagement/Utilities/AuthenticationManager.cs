@@ -1,15 +1,4 @@
-﻿using Gabriels.CRM.BusinessLayer.Account;
-using Gabriels.CRM.BusinessLayer.Configuration;
-using Gabriels.CRM.BusinessLayer.Entities.Account;
-using Gabriels.CRM.BusinessLayer.Security;
-using Gabriels.CRM.Common.ContextDataProvider;
-using Gabriels.CRM.Common.Logging;
-using Gabriels.CRM.LeadCore.Utilities;
-using Gabriels.CRM.ModuleContainer;
-using LeadManagement.Utilities;
-using Microsoft.AspNet.SignalR;
-using Newtonsoft.Json.Linq;
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Data;
@@ -21,6 +10,17 @@ using System.Security.Claims;
 using System.Threading.Tasks;
 using System.Web;
 using System.Web.SessionState;
+using Gabriels.CRM.BusinessLayer.Account;
+using Gabriels.CRM.BusinessLayer.Configuration;
+using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BusinessLayer.Security;
+using Gabriels.CRM.Common.ContextDataProvider;
+using Gabriels.CRM.Common.Logging;
+using Gabriels.CRM.LeadCore.Utilities;
+using Gabriels.CRM.ModuleContainer;
+using LeadManagement.Utilities;
+using Microsoft.AspNet.SignalR;
+using Newtonsoft.Json.Linq;
 
 // ReSharper disable once CheckNamespace
 namespace Gabriels.CRM.LeadManagement
@@ -156,7 +156,7 @@ namespace Gabriels.CRM.LeadManagement
 			// generate identity
 			var identity = new ClaimsIdentity(claims, "Forms");
 			var principal = new ClaimsPrincipal(identity);
-			
+
 			// write cookie
 			var ticket = new SessionSecurityToken(principal);
 			FederatedAuthentication.SessionAuthenticationModule.WriteSessionTokenToCookie(ticket);

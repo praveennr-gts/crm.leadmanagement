@@ -304,7 +304,7 @@ BEGIN
 	FROM dbo.#LandLordContacts a WITH (NOLOCK)
 	INNER JOIN dbo.LandlordPreference b WITH (NOLOCK) ON a.Idcontact = b.IdContact
 	LEFT JOIN dbo.ListingDetails_MarketPulse e WITH (NOLOCK) ON b.IdListing = e.IdListing
-		AND e.CodeListingType = 'R'
+		AND e.CodeListingType IN('R','V')
 
 	INSERT INTO Cache_RentalsPipelineInfo
 	SELECT @IdWebsite AS IdWebsite

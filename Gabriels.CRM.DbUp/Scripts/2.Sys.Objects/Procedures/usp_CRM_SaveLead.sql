@@ -424,6 +424,9 @@ BEGIN
 		AND @Message LIKE '%for businesses like yours%'
 		SET @IsSpam = 1
 
+	IF [dbo].[udf_CRM_CheckValidMessage](@message)=0
+	SET @IsSpam = 1
+
 	--Spam detected!!
 	IF @IsSpam = 1
 	BEGIN
