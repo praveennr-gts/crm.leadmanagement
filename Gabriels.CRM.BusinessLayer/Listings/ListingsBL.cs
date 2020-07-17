@@ -338,12 +338,6 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 				}
 			}
 
-			if (filterType == ListingFilterType.AgentSoldListings)
-			{
-				filters.Remove("channel");
-				filters.Add("channel", MetaTypeValue.Sold + "," + MetaTypeValue.Rented);
-			}
-
 			if (!filters.ContainsKey("channel") || filters["channel"] != null && string.IsNullOrEmpty(filters["channel"].ToString()))
 			{
 				if (filters.ContainsKey("channel"))
@@ -351,10 +345,17 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 					filters.Remove("channel");
 				}
 
-				filters.Add("channel",
-					MetaTypeValue.Sales + "," + (currentUser.IdAccountGroup == 526 || currentUser.IdAccountGroup == 10
-						? MetaTypeValue.VacationRentals
-						: MetaTypeValue.Rentals));
+				if (filterType == ListingFilterType.AgentSoldListings)
+				{
+					filters.Add("channel", MetaTypeValue.Sold + "," + MetaTypeValue.Rented);
+				}
+				else
+				{
+					filters.Add("channel",
+						MetaTypeValue.Sales + "," + (currentUser.IdAccountGroup == 526 || currentUser.IdAccountGroup == 10
+							? MetaTypeValue.VacationRentals
+							: MetaTypeValue.Rentals));
+				}
 			}
 
 			if (filterType == ListingFilterType.MlsListings)
