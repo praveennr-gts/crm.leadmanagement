@@ -324,9 +324,9 @@ namespace LeadManagement.ajax
 				case BulkUpdateContactSharedAgent:
 				{
 					var idContacts = (List<IntValue>) LeadManagementHelper.Deserialize(
-						ActionParameters.GetString("idContacts", "[]"), typeof(List<IntValue>));
+						ActionParameters.GetString("IdContacts", "[]"), typeof(List<IntValue>));
 					var idAgents = (List<IntValue>) LeadManagementHelper.Deserialize(
-						ActionParameters.GetString("idAgents", "[]"), typeof(List<IntValue>));
+						ActionParameters.GetString("IdAppUsers", "[]"), typeof(List<IntValue>));
 					await ContactSharedAgentBulkHandlerBL.BulkUpdateContactSharedAgentAsync(idContacts, idAgents);
 					return new ProcessActionResult
 					{
@@ -336,8 +336,11 @@ namespace LeadManagement.ajax
 
 				case UpdateContactSharedAgent:
 				{
+					var idContacts = (List<IntValue>) LeadManagementHelper.Deserialize(
+						ActionParameters.GetString("IdContacts", "[]"), typeof(List<IntValue>));
 					var idAgents = (List<IntValue>) LeadManagementHelper.Deserialize(
-						ActionParameters.GetString("idAgents", "[]"), typeof(List<IntValue>));
+						ActionParameters.GetString("IdAppUsers", "[]"), typeof(List<IntValue>));
+					idContact = idContacts?.FirstOrDefault()?.Value ?? -1;
 					await ContactsBL.UpdateContactSharedAgentAsync(idContact, idAgents);
 					return new ProcessActionResult
 					{
