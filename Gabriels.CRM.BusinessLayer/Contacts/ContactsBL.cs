@@ -1453,7 +1453,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		public async Task UpdateContactSharedAgentAsync(int idContact, IEnumerable<IntValue> idAppUsers)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			if (!idAppUsers.Any())
+			if (!idAppUsers.Any() || idContact < 0)
 			{
 				return;
 			}

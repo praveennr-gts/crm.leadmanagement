@@ -183,6 +183,10 @@
       <Project>{d7ae2942-8db2-4966-8ec0-fccdd971924c}</Project>
       <Name>Gabriels.CRM.BusinessLayer.Entities</Name>
     </ProjectReference>
+    <ProjectReference Include="..\Gabriels.CRM.DataAccessLayer.Entities\Gabriels.CRM.DataAccessLayer.Entities.csproj">
+      <Project>{A198BB27-D113-4813-937F-91D04E3CCB37}</Project>
+      <Name>Gabriels.CRM.DataAccessLayer.Entities</Name>
+    </ProjectReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <Import Project="$(SolutionDir)\.nuget\NuGet.targets" Condition="Exists('$(SolutionDir)\.nuget\NuGet.targets')" />

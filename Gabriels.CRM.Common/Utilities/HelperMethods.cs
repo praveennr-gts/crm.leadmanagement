@@ -1,8 +1,9 @@
-﻿using System;
+﻿using Gabriels.CRM.BusinessLayer.Entities.Common;
+using Gabriels.CRM.DataAccessLayer.Entities.Common;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using Gabriels.CRM.BusinessLayer.Entities.Common;
 
 namespace Gabriels.CRM.Common.Utilities
 {
@@ -22,6 +23,21 @@ namespace Gabriels.CRM.Common.Utilities
 			}
 
 			return intValueList;
+		}
+
+		public static List<IntValueInfo> ConvertFromIntListToIntValueInfoList(IEnumerable<int> values)
+		{
+			List<IntValueInfo> intValueInfoList;
+			try
+			{
+				intValueInfoList = values.Select(value => new IntValueInfo { Value = value }).ToList();
+			}
+			catch (Exception)
+			{
+				return null;
+			}
+
+			return intValueInfoList;
 		}
 
 		public static List<StringValue> ConvertFromObjectToStringValueList(object obj)
