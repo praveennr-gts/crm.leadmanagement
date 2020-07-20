@@ -1011,7 +1011,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 		public async Task BulkUpdateContactSharedAgentAsync(int idAppUserContext, IEnumerable<IntValueInfo> idContacts,
 			IEnumerable<IntValueInfo> sharedIdAppUsers)
 		{
-			await ExecuteAsync("usp_CRM_BulkUpdateContacts_SharedAgents", new
+			await ExecuteAsync("usp_CRM_BulkUpdateContactsSharedAgents", new
 			{
 				IdAppUserContext = idAppUserContext,
 				IdContacts = (idContacts ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int,
