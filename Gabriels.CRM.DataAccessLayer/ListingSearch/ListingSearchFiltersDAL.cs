@@ -161,17 +161,17 @@ namespace Gabriels.CRM.DataAccessLayer.ListingSearch
 
 		public string[] GetChannelDisplayValues(string listingType)
 		{
-			return !string.IsNullOrEmpty(listingType) && listingType.Equals("sold", StringComparison.InvariantCultureIgnoreCase)
+			return !string.IsNullOrEmpty(listingType) && listingType.Equals(MetaTypeValue.Sold, StringComparison.InvariantCultureIgnoreCase)
 				? new[] { MetaTypeValue.Sold, MetaTypeValue.Rented }
 				: new[] { MetaTypeValue.Sales, MetaTypeValue.Rentals };
 		}
 
 		public string GetChannelESFilterValue(int idAccountGroup, string filter, string listingType)
 		{
-			return filter.Equals("rentals", StringComparison.InvariantCultureIgnoreCase) &&
-			       !listingType.Equals("offline", StringComparison.InvariantCultureIgnoreCase) &&
+			return filter.Equals(MetaTypeValue.Rentals, StringComparison.InvariantCultureIgnoreCase) &&
+			       listingType.Equals("active", StringComparison.InvariantCultureIgnoreCase) &&
 			       (idAccountGroup == 526 || idAccountGroup == 10)
-				? "VacationRentals"
+				? MetaTypeValue.VacationRentals
 				: filter;
 		}
 
