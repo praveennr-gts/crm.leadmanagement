@@ -442,7 +442,7 @@ namespace Gabriels.CRM.BusinessLayer.ListingSearch
 			var channels = _listingSearchFiltersDAL.GetChannelDisplayValues(listingType);
 
 			filters.Add("Channel", channels.Select(c => new KeyValuePair<string, string>(
-				$"{c}", $"{_listingSearchFiltersDAL.GetChannelESFilterValue(idAccountGroup, c)}|{c}"
+				$"{c}", $"{_listingSearchFiltersDAL.GetChannelESFilterValue(idAccountGroup, c, listingType)}|{c}"
 			)));
 
 			return filters;
