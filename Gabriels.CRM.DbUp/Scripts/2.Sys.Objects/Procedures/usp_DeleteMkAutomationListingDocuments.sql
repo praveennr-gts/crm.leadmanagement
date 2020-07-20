@@ -8,13 +8,13 @@ IF OBJECT_ID('usp_DeleteMkAutomationListingDocuments') IS NOT NULL
 	DROP PROCEDURE usp_DeleteMkAutomationListingDocuments
 GO
 
-CREATE PROCEDURE usp_DeleteMkAutomationListingDocuments @IdMkAutomationPackage INT
+CREATE PROCEDURE [dbo].[usp_DeleteMkAutomationListingDocuments] @IdMkAutomationPackage INT
 AS
 BEGIN
 	UPDATE PrintDocuments
 	SET Active = 'N'
 	WHERE IdDocument IN (
-			SELECT IdEmailTemplate
+			SELECT IdTemplate
 			FROM MkListingAutomation_Templates
 			WHERE TemplateType = 10
 				AND IdMkListingAutomation = @IdMkAutomationPackage
@@ -23,7 +23,7 @@ BEGIN
 	UPDATE EmailTemplate
 	SET Active = 'N'
 	WHERE IdEmailTemplate IN (
-			SELECT IdEmailTemplate
+			SELECT IdTemplate
 			FROM MkListingAutomation_Templates
 			WHERE TemplateType = 20
 				AND IdMkListingAutomation = @IdMkAutomationPackage
