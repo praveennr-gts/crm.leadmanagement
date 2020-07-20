@@ -128,5 +128,8 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 
 		[JsonProperty("isAssignedThroughRouting")]
 		public bool IsAssignedThroughRouting { get; set; }
+
+		[JsonProperty("sharedIdAppUsers")]
+		public IEnumerable<int> SharedIdAppUsers { get; set; }
 	}
 }

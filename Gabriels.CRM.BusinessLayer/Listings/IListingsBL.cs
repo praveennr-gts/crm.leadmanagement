@@ -56,7 +56,10 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 		Task<ListingES> GetListingByIdMLSAsync(string IdMLS, ElasticSearchType elasticSearchType = ElasticSearchType.Listings);
 
-		Task<Tuple<IEnumerable<ListingES>, int>> GetFilteredListingsAsync(Dictionary<string, object> filters, ListingFilterType filterType = ListingFilterType.All, ElasticSearchType elasticSearchType = ElasticSearchType.Listings);
+		Task<Tuple<IEnumerable<ListingES>, int>> GetFilteredListingsAsync(Dictionary<string, object> filters,
+			ListingFilterType filterType = ListingFilterType.All,
+			ElasticSearchType elasticSearchType = ElasticSearchType.Listings, string[] fields = null,
+			bool excludeFields = false);
 
 		Task<Tuple<IEnumerable<ListingES>, int>> GetRecordsByIdsAsync(string accountHierarchy, string[] ids, string[] fields = null, ElasticSearchType elasticSearchType = ElasticSearchType.Listings);
 
@@ -73,5 +76,9 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 		Task<IEnumerable<ListingDataMultimedia>> GetListingMultimediaAsync(string accountHierarchy, string idListing);
 
 		Task<ListingES> GetRandomListingAsync(string accountHierarchy);
+
+		Task<IEnumerable<String>> GetListingIdAgentsSharedAsync(string idListing);
+
+
 	}
 }

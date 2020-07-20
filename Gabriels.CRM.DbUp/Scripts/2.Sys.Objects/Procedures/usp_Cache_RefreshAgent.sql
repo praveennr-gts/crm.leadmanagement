@@ -749,7 +749,7 @@ BEGIN
 		--	WHERE a.IdTag = 55655
 		--	AND b.Active = 1
 		--	)
-		--	INSERT INTO [172.20.5.93].[CRM_ListingAlert].dbo.[Campaign_Leads] (Idcampaign,Idlead)
+		--	INSERT INTO [172.20.21.21].[CRM_ListingAlert].dbo.[Campaign_Leads] (Idcampaign,Idlead)
 		--	SELECT 131132,Idlead FROM CTE WHERE Idlead NOT IN(SELECT Idlead FROM [ext].[vw_Campaign_Leads] WHERE Idcampaign = 131132)
 		--	UNION ALL
 		--	SELECT 131134,Idlead FROM CTE WHERE Idlead NOT IN(SELECT Idlead FROM [ext].[vw_Campaign_Leads] WHERE Idcampaign = 131134)
@@ -783,10 +783,10 @@ BEGIN
 
 		--		UPDATE Contacttag Set IdTag = NULL WHERE Idcontact in(select Idcontact FROM #RemovedAgentfromtag)
 				
-		--		DELETE FROM [172.20.5.93].[CRM_ListingAlert].dbo.[Campaign_Leads] WHERE IdCampaign = 131132 and 
+		--		DELETE FROM [172.20.21.21].[CRM_ListingAlert].dbo.[Campaign_Leads] WHERE IdCampaign = 131132 and 
 		--		Idlead in(select Idlead from lead where Idcontact in(select Idcontact FROM #RemovedAgentfromtag))
 
-		--		DELETE FROM [172.20.5.93].[CRM_ListingAlert].dbo.[Campaign_Leads] WHERE IdCampaign = 131134 and 
+		--		DELETE FROM [172.20.21.21].[CRM_ListingAlert].dbo.[Campaign_Leads] WHERE IdCampaign = 131134 and 
 		--		Idlead in(select Idlead from lead where Idcontact in(select Idcontact FROM #RemovedAgentfromtag))
 
 		--		INSERT INTO ContactChangeLogs
@@ -1401,6 +1401,28 @@ BEGIN
 				FROM Cache_ParentAccounts
 				WHERE ClientIdWebSite = 170
 				)
+			AND A.Active = 'Y'
+			AND AF.IdAppUser IS NULL
+
+	--------------------------------------------------------------------------------------------
+
+		UPDATE AF
+		SET AF.Features = dbo.fn_UpdateConfiguration(AF.Features, 'enableListingDocumentsSharing', 'true')
+		FROM Appuser A
+		INNER JOIN AppUser_Features AF ON A.IdAppUser = AF.IdAppUser
+		WHERE A.IdAccountGroup = 526
+			AND A.Active = 'Y'
+			AND AF.Features NOT LIKE '%enableListingDocumentsSharing%'
+
+		INSERT INTO AppUser_Features (
+			IdAppUser
+			,Features
+			)
+		SELECT A.IdAppUser
+			,'{"enableListingDocumentsSharing":true}'
+		FROM Appuser A
+		LEFT JOIN AppUser_Features AF ON A.IdAppUser = AF.IdAppUser
+		WHERE A.IdAccountGroup = 526
 			AND A.Active = 'Y'
 			AND AF.IdAppUser IS NULL
 

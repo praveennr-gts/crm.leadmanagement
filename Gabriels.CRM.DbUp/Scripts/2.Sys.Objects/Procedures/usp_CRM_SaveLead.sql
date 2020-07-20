@@ -37,6 +37,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_SaveLead] @IdWebsite INT
 	,@BedRooms INT = NULL
 	,@BathRooms INT = NULL
 	,@SqFeetInterior INT = NULL
+	,@AppointmentType NVARCHAR(64) = NULL
 AS
 BEGIN
 	-------------------------------------------------------------------------------------------------------------------------
@@ -148,6 +149,7 @@ BEGIN
 		,[BedRooms]
 		,[BathRooms]
 		,[SqFeetInterior]
+		,[AppointmentType]
 		)
 	SELECT @IdWebsite
 		,@IdAccount
@@ -177,6 +179,7 @@ BEGIN
 		,@BedRooms
 		,@BathRooms
 		,@SqFeetInterior
+		,@AppointmentType
 
 	SET @SaveLeadIdLog = SCOPE_IDENTITY()
 
@@ -420,6 +423,9 @@ BEGIN
 	IF @PrimaryAccount = 874
 		AND @Message LIKE '%for businesses like yours%'
 		SET @IsSpam = 1
+
+	IF [dbo].[udf_CRM_CheckValidMessage](@message)=0
+	SET @IsSpam = 1
 
 	--Spam detected!!
 	IF @IsSpam = 1
@@ -1219,6 +1225,7 @@ BEGIN
 				,RequestDateTime
 				,DateCreated
 				,IdLogMPSEmail
+				,AppointmentType
 				)
 			VALUES (
 				@IdLead
@@ -1229,6 +1236,7 @@ BEGIN
 				,@RequestDateTime
 				,@DateCreated
 				,@IdLogMPSEmail
+				,@AppointmentType
 				)
 
 			SET @LeadRecordAssociation = 1
@@ -1517,6 +1525,7 @@ BEGIN
 				,RequestDateTime
 				,DateCreated
 				,IdLogMPSEmail
+				,AppointmentType
 				)
 			VALUES (
 				@IdLead
@@ -1527,6 +1536,7 @@ BEGIN
 				,@RequestDateTime
 				,@DateCreated
 				,@IdLogMPSEmail
+				,@AppointmentType
 				)
 		END
 

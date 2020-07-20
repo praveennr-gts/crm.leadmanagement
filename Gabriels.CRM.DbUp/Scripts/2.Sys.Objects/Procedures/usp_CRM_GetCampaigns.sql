@@ -196,7 +196,7 @@ BEGIN
 		INNER JOIN dbo.Queue_DripEmail qd WITH (NOLOCK) ON a.IdCampaign = qd.IdCampaign
 		LEFT JOIN @ChildRoles CR ON CR.IdAgent = a.CreatedBy
 		WHERE (
-				(a.CreatedBy = ISNULL(@IdAgent, a.CreatedBy))
+				((a.CreatedBy = ISNULL(@IdAgent, a.CreatedBy)) AND @IsSecondaryOwners=0)
 				OR qd.AuthenticationToken = @AuthenticationToken
 				OR CR.IdAgent IS NOT NULL
 				)

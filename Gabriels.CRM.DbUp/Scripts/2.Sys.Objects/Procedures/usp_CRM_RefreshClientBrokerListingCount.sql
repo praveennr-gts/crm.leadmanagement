@@ -111,7 +111,10 @@ BEGIN
 					INNER JOIN [ext].[vw_SIR_Endeca_Listings] b WITH (NOLOCK) ON a.IdListing = b.IdListing
 					WHERE IdWebSite = @IdWebsite
 						AND DataSourceType = 640
-						AND b.CodeListingType = 'R'
+						AND b.CodeListingType IN (
+							'R'
+							,'V'
+							)
 						AND b.CodeMarketStatus IN (
 							1
 							,2
@@ -171,7 +174,10 @@ BEGIN
 					INNER JOIN [ext].[vw_CIRE_Endeca_Listings] b WITH (NOLOCK) ON a.IdListing = b.IdListing
 					WHERE IdWebSite = @IdWebsite
 						AND DataSourceType = 640
-						AND b.CodeListingType = 'R'
+						AND b.CodeListingType IN (
+							'R'
+							,'V'
+							)
 						AND b.CodeMarketStatus IN (
 							1
 							,2
@@ -231,7 +237,10 @@ BEGIN
 					INNER JOIN [ext].[vw_DE_Endeca_Listings] b WITH (NOLOCK) ON a.IdListing = b.IdListing
 					WHERE IdWebSite = @IdWebsite
 						AND DataSourceType = 640
-						AND b.CodeListingType = 'R'
+						AND b.CodeListingType IN (
+							'R'
+							,'V'
+							)
 						AND b.CodeMarketStatus IN (
 							1
 							,2
@@ -291,7 +300,10 @@ BEGIN
 					INNER JOIN [ext].[vw_TTR_Endeca_Listings] b WITH (NOLOCK) ON a.IdListing = b.IdListing
 					WHERE IdWebSite = @IdWebsite
 						AND DataSourceType = 640
-						AND b.CodeListingType = 'R'
+						AND b.CodeListingType IN (
+							'R'
+							,'V'
+							)
 						AND b.CodeMarketStatus IN (
 							1
 							,2
@@ -356,7 +368,10 @@ BEGIN
 					INNER JOIN [ext].[vw_IBG3_Endeca_Listings] b WITH (NOLOCK) ON a.IdListing = b.IdListing
 					WHERE IdWebSite = @IdWebsite
 						AND DataSourceType = 640
-						AND b.CodeListingType = 'R'
+						AND b.CodeListingType IN (
+							'R'
+							,'V'
+							)
 						AND b.CodeMarketStatus IN (
 							1
 							,2
@@ -416,7 +431,10 @@ BEGIN
 					INNER JOIN [ext].[vw_IB_Endeca_Listings] b WITH (NOLOCK) ON a.IdListing = b.IdListing
 					WHERE IdWebSite = @IdWebsite
 						AND DataSourceType = 640
-						AND b.CodeListingType = 'R'
+						AND b.CodeListingType IN (
+							'R'
+							,'V'
+							)
 						AND b.CodeMarketStatus IN (
 							1
 							,2
@@ -433,6 +451,8 @@ BEGIN
 
 	ALTER TABLE Process_ClientBrokerListingCount SWITCH TO ClientBrokerListingCount
 END
+GO
+
 GRANT EXEC
 	ON [dbo].usp_CRM_RefreshClientBrokerListingCount
 	TO [crm]

@@ -249,11 +249,11 @@ namespace Gabriels.CRM.BusinessLayer.ListingSearch
 				using (var output = new StringWriter())
 				{
 
-					using (var writer = new XmlTextWriter(output) {Formatting = System.Xml.Formatting.Indented})
+					using (var writer = new XmlTextWriter(output) { Formatting = System.Xml.Formatting.Indented })
 					{
 						var dataContractSerializer = new DataContractSerializer(
 							typeof(Entities.ListingSearch.ListingSearchFilters), "searchParameters", string.Empty,
-							new List<Type> {typeof(searchLocation), typeof(nameIdField), typeof(nameValueField)},
+							new List<Type> { typeof(searchLocation), typeof(nameIdField), typeof(nameValueField) },
 							int.MaxValue, true, false, null);
 						dataContractSerializer.WriteObject(writer, result);
 						xmlResult = output.GetStringBuilder().ToString();
@@ -290,7 +290,7 @@ namespace Gabriels.CRM.BusinessLayer.ListingSearch
 							typeof(Entities.ListingSearch.ListingSearchFilters), typeof(searchLocation),
 							typeof(nameIdField), typeof(nameValueField)
 						}, int.MaxValue, true, false, null);
-					var searchFilters = (Entities.ListingSearch.ListingSearchFilters) dataContractSerializer.ReadObject(stream);
+					var searchFilters = (Entities.ListingSearch.ListingSearchFilters)dataContractSerializer.ReadObject(stream);
 
 					if (searchFilters.locations != null && searchFilters.locations.Count > 0)
 					{
@@ -434,7 +434,7 @@ namespace Gabriels.CRM.BusinessLayer.ListingSearch
 			return filters;
 		}
 
-		public Dictionary<string, IEnumerable<KeyValuePair<string, string>>> GetChannelSearchFilters(int idWebsite,
+		public Dictionary<string, IEnumerable<KeyValuePair<string, string>>> GetChannelSearchFilters(int idAccountGroup,
 			string listingType = null)
 		{
 			var filters = new Dictionary<string, IEnumerable<KeyValuePair<string, string>>>();
@@ -442,7 +442,7 @@ namespace Gabriels.CRM.BusinessLayer.ListingSearch
 			var channels = _listingSearchFiltersDAL.GetChannelDisplayValues(listingType);
 
 			filters.Add("Channel", channels.Select(c => new KeyValuePair<string, string>(
-				$"{c}", $"{_listingSearchFiltersDAL.GetESFilterValue(idWebsite, c)}|{c}"
+				$"{c}", $"{_listingSearchFiltersDAL.GetChannelESFilterValue(idAccountGroup, c, listingType)}|{c}"
 			)));
 
 			return filters;

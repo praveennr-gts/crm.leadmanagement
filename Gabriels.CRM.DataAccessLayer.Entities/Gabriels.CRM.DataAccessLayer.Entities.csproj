@@ -83,6 +83,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Account\AdminToolTokenInfo.cs" />
+    <Compile Include="Account\AppUserInfo.cs" />
     <Compile Include="Account\UserInfo.cs" />
     <Compile Include="Account\OfficeInfo.cs" />
     <Compile Include="Account\RegionInfo.cs" />
@@ -168,6 +169,8 @@
     <Compile Include="Deals\DealStatusInfo.cs" />
     <Compile Include="Deals\DealTypeInfo.cs" />
     <Compile Include="Files\UploadedFileInfo.cs" />
+    <Compile Include="ListingDocuments\ListingDocumentInfo.cs" />
+    <Compile Include="ListingNotes\ListingNoteInfo.cs" />
     <Compile Include="ListingSearch\ListingSearchTemplateInfo.cs" />
     <Compile Include="Listings\CrossMarketingListingInfo.cs" />
     <Compile Include="Listings\CrossMarketingListingShareOptionInfo.cs" />

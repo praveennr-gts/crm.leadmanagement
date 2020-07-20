@@ -231,7 +231,8 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 			int recordsFrom = 0,
 			int size = 500,
 			string orderBy = null,
-			bool orderAscending = false)
+			bool orderAscending = false,
+			bool excludeFields = false)
 		{
 			if (!Enum.IsDefined(typeof(ElasticSearchType), elasticSearchType) || !accountHierarchyList.Any())
 			{
@@ -242,9 +243,17 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 			if (filters.ContainsKey("sirnetworklistings") && filters["sirnetworklistings"] is bool &&
 			    (bool) filters["sirnetworklistings"])
 			{
+				var idAccountGroup = filters.ContainsKey("idaccountgroupforglslistings")
+					? Convert.ToString(filters["idaccountgroupforglslistings"])
+					: string.Empty;
+
 				queryContainer =
 					_listingSearchFilterProvider.GetAccountsHierarchyFilter(new[]
-						{accountHierarchyList.First().Split('/')[0]}) &&
+					{
+						!string.IsNullOrEmpty(idAccountGroup)
+							? idAccountGroup
+							: accountHierarchyList.First().Split('/')[0]
+					}) &&
 					_listingSearchFilterProvider.GetBackfillWLevel30Filter(new[] {idClient.ToString()}, false);
 
 			}
@@ -508,8 +517,9 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 				var idAgents = filters["agent"] != null ? filters["agent"].ToString() : null;
 				if (!string.IsNullOrEmpty(idAgents))
 				{
-					queryContainer = queryContainer &&
-									_listingSearchFilterProvider.GetIdAgentsSharedFilter(idAgents.Split(','));
+					queryContainer = queryContainer && (filters.ContainsKey("sharedListings") && filters["sharedListings"] is bool && (bool)filters["sharedListings"]
+						                 ? _listingSearchFilterProvider.GetIdAgentsSharedFilter(idAgents.Split(','))
+						                 : _listingSearchFilterProvider.GetIdAgentsFilter(idAgents.Split(',')));
 				}
 			}
 
@@ -585,7 +595,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 				}
 			}
 
-			return await GetListingsAsync(queryContainer, fields, elasticSearchType, recordsFrom, size, orderBy, orderAscending);
+			return await GetListingsAsync(queryContainer, fields, elasticSearchType, recordsFrom, size, orderBy, orderAscending, excludeFields);
 		}
 
 		public async Task<Tuple<IEnumerable<ListingESInfo>, int>> GetRecordsByIdsAsync(string accountHierarchy,
@@ -633,7 +643,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 				return null;
 			}
 
-			var queryContainer = _listingSearchFilterProvider.GetIdAgentFilter(idAgent);
+			var queryContainer = _listingSearchFilterProvider.GetIdAgentsFilter(new [] {idAgent});
 
 			if (!string.IsNullOrEmpty(accountHierarchy))
 				queryContainer = queryContainer &&
@@ -687,7 +697,8 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 			int recordsFrom = 0,
 			int size = 500,
 			string orderBy = null,
-			bool orderAscending = false)
+			bool orderAscending = false,
+			bool excludeFields = false)
 		{
 			var searchDescriptor = new SearchDescriptor<ListingESInfo>().From(recordsFrom).Size(size).TrackTotalHits();
 
@@ -695,7 +706,9 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 
 			if (fields != null && fields.Length > 0)
 			{
-				searchDescriptor = searchDescriptor.Source(s => s.Includes(i => i.Fields(fields)));
+				searchDescriptor = excludeFields
+					? searchDescriptor.Source(s => s.Excludes(i => i.Fields(fields)))
+					: searchDescriptor.Source(s => s.Includes(i => i.Fields(fields)));
 			}
 
 			if (!string.IsNullOrEmpty(orderBy))

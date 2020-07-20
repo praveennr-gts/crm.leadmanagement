@@ -54,6 +54,7 @@ BEGIN
 		,@TotalCount INT
 		,@IdAppuser INT
 		,@ChildRole VARCHAR(255)
+		,@AccountHierarchy NVARCHAR(400)
 
 	SELECT @IdAppuser = IdAppUser
 	FROM AppUser_Contexts WITH (NOLOCK)
@@ -66,7 +67,8 @@ BEGIN
 	--------------------------------------------------------------------------------------
 	SET @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
 
-	SELECT @IdWebsite = IdWebsite
+	SELECT @IdWebsite = ClientIdWebsite
+		  ,@AccountHierarchy = AccountHierarchy
 	FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
@@ -118,7 +120,7 @@ BEGIN
 	SET @IdContacts = STUFF((
 						SELECT ',' + Convert(Varchar,IdContact)
 						FROM Contact With(NOLOCK)
-						Where IdAccountGroup=@IdAccountGroup AND IdAccount=@IdAccount
+						Where IdAccountGroup=@IdAccountGroup AND (IdAccount=@IdAccount OR AccountHierarchy LIKE @AccountHierarchy+'%')
 						AND IdAgent=@IdAgent AND Active=1
 						FOR XML PATH('')
 						), 1, 1, '')
@@ -231,9 +233,9 @@ BEGIN
 			ON a.IdContact = cont.IdContact 
 
 		LEFT JOIN LeadStatus ls WITH(NOLOCK)
-			ON d.IdLeadStatus = ls.IdLeadStatus		
+			ON d.IdLeadStatus = ls.IdLeadStatus			
 		LEFT JOIN Cache_Agent cag WITH(NOLOCK)
-			ON a.IdAgent = cag.IdAgent AND cag.IdWebsite = @IdWebsite
+			ON a.IdAgent = cag.IdAgent AND (cag.IdWebsite = @IdWebsite	OR cag.IdWebsite IN(SELECT RegionIdWebsite FROM Configuration_CorpRegionWebsiteMapping WHERE CorpIdWebsite = @IdWebsite) )
 		LEFT JOIN ContactPreference cop WITH(NOLOCK)
 			ON a.IdContact=cop.IdContact AND @IncludeBudgets=1
 		LEFT JOIN RenterPreference rep WITH(NOLOCK)
@@ -263,7 +265,7 @@ BEGIN
 		OR CSO.IdAppUser IS NOT NULL)'
 
 	IF (@IdAccount <> 0)
-		SET @SQL = @SQL + 'AND (a.IdAccount = @IdAccount) '
+		SET @SQL = @SQL + 'AND (a.IdAccount = @IdAccount OR a.AccountHierarchy LIKE @AccountHierarchy + ''%'') '
 
 	IF (@ExcludeUnsubscribedContacts <> 0)
 		SET @SQL = @SQL + 'AND (a.SubscribedToEmails  = 1 
@@ -338,13 +340,13 @@ BEGIN
 			'
 		AND a.IdAccountGroup = @IdAccountGroup
 		AND a.Active = 1
-		AND ISNULL(a.IdAppUserConsultant,'''')=ISNULL(@IdAppUserConsultant,'''')
+		AND ISNULL(a.IdAppUserConsultant,'''')=ISNULL(@IdAppUserConsultant,'''')		
 		)
 
 	
 	SELECT IdContact, IdParentContact
 		, CASE IdParentContact WHEN NULL THEN NULL ELSE (SELECT ISNULL(FirstName,'''')+''''+ISNULL(LastName,'''') FROM Contact WHERE IdContact = CTEResults.IdParentContact) END AS ParentContactName
-		, IdLead, IdAgent, IdAccount, IdAccountGroup, FirstName, LastName, Email, Phone, ExtraInfo, DateCreated, Tag
+		, IdLead, IdAgent, IdAccount, IdAccountGroup, FirstName ContactFirstName, LastName ContactLastName, Email, Phone, ExtraInfo, DateCreated, Tag
 		, CompanyName, EmployeeCount, Flag, ContactListingsCount, SavedListingsCount, SavedSearchesCount, ListingSearchesCount
 		, Address1, Address2, City, State, Zip, Country, IdWebsite, IdUser, DateLastActive as LastActive, IdLeadStatus, LeadStatusName, IdLeadType
 		, SubscribedToEmails, Consultant, AgentName, ContactTypeIds, CommercialBudget, ResidentialBudget, RenterBudget, IdAppUSerConsultant 
@@ -384,7 +386,8 @@ BEGIN
 							,@IncludeBudgets BIT = 0
 							,@IdAppUserConsultant INT = NULL
 							,@IdAppuser INT = NULL
-							,@ChildRole VARCHAR(255)						
+							,@ChildRole VARCHAR(255)
+							,@AccountHierarchy NVARCHAR(455)
 						'
 
 	EXECUTE SP_EXECUTESQL @SQL
@@ -414,6 +417,7 @@ BEGIN
 		,@IdAppUserConsultant = @IdAppUserConsultant
 		,@IdAppuser = @IdAppuser
 		,@ChildRole = @ChildRole
+		,@AccountHierarchy = @AccountHierarchy
 END
 
 GO

@@ -378,6 +378,15 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 						}
 						return string.Empty;
 					}))
+				.ForMember(dst => dst.IdAgentsShared, 
+					map => 	map.ResolveUsing(src => 
+					{
+						if (src.Meta != null && src.Meta.IdAgentsShared != null && src.Meta.IdAgentsShared.Length > 0)
+						{
+							return string.Join("^", src.Meta.IdAgentsShared);
+						}
+						return string.Empty;
+					}))
 				.ForMember(dst => dst.IdBroker, map => map.ResolveUsing(src => src.Broker != null && src.Broker.Id != null ? src.Broker.Id : string.Empty))
 				.ForMember(dst => dst.IdClient, map => map.ResolveUsing(src => src.IdClient))
 				.ForMember(dst => dst.IdListing, map => map.ResolveUsing(src => !string.IsNullOrEmpty(src.Id) ? src.Id : string.Empty))
@@ -695,6 +704,11 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 					map => map.ResolveUsing(src =>
 						src.Size != null && src.Size.Interior != null && src.Size.Interior.Imperial != null && src.Size.Interior.Imperial.Display != null
 							? src.Size.Interior.Imperial.Display
+							: string.Empty))
+				.ForMember(dst => dst.SqMeterInteriorDisplay,
+					map => map.ResolveUsing(src =>
+						src.Size != null && src.Size.Interior != null && src.Size.Interior.Metric != null && src.Size.Interior.Metric.Display != null
+							? src.Size.Interior.Metric.Display
 							: string.Empty))
 				.ForMember(dst => dst.Subdivision, map => map.ResolveUsing(src => src.Addresses != null && src.Addresses.Length > 0 && src.Addresses[0].Subdivision.Value != null ? src.Addresses[0].Subdivision.Value : string.Empty))
 				.ForMember(dst => dst.VideoEmbedCode, map => map.ResolveUsing(src => src.Media != null && !string.IsNullOrEmpty(src.Media.VideoEmbedCode) ? src.Media.VideoEmbedCode : string.Empty))

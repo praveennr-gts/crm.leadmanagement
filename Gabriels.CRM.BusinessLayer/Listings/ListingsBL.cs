@@ -1,22 +1,22 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Base;
-using Gabriels.CRM.BusinessLayer.Entities.Listings;
-using Gabriels.CRM.DataAccessLayerContracts.Listings;
-using Gabriels.CRM.BusinessLayer.TimeZone;
-using Gabriels.CRM.Common.Authorization;
-using Gabriels.CRM.BusinessLayer.Entities.Common;
-using Gabriels.CRM.DataAccessLayer.Entities.Common;
-using System.Linq;
-using Gabriels.CRM.BusinessLayer.Entities.Account;
-using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
-using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Configuration;
+using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BusinessLayer.Entities.Common;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.BusinessLayer.Entities.Listings;
 using Gabriels.CRM.BusinessLayer.Entities.Listings.ListingsES;
 using Gabriels.CRM.BusinessLayer.Listings.Getters;
-using Gabriels.CRM.Common.Enums;
+using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES;
+using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
+using Gabriels.CRM.Common.Authorization;
+using Gabriels.CRM.Common.Enums;
+using Gabriels.CRM.DataAccessLayer.Entities.Common;
+using Gabriels.CRM.DataAccessLayerContracts.Listings;
 
 namespace Gabriels.CRM.BusinessLayer.Listings
 {
@@ -139,7 +139,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			var listingESInfoList = await _listingsDAL.GetFilteredListingsAsync(
 				user.CurrentContext.ContextAccounts.Select(c => c.AccountHierarchy), user.Website.ClientIdWebsite,
 				user.ListingsQueryAccountFilterType,
-				new Dictionary<string, object> {{"idlistings", string.Join(",", listingIds)}}, null,
+				new Dictionary<string, object> { { "idlistings", string.Join(",", listingIds) } }, null,
 				ElasticSearchType.Listings, 0, 100);
 
 			return new Tuple<IEnumerable<ListingES>, int>(Mapper.Map<IEnumerable<ListingES>>(listingESInfoList.Item1), listingESInfoList.Item2);
@@ -187,9 +187,9 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var shortIdListing = idListing.Split(new string[] {"-l-"}, StringSplitOptions.None)[1];
+			var shortIdListing = idListing.Split(new string[] { "-l-" }, StringSplitOptions.None)[1];
 			var idAccountListing = Convert.ToInt32(
-				shortIdListing.Split(new string[] {"-"}, StringSplitOptions.None)[0]);
+				shortIdListing.Split(new string[] { "-" }, StringSplitOptions.None)[0]);
 
 			var listingImpressionsReportDataItems = await _listingsDAL.GetlistingImpressionsReportDataAsync(
 				user.IdAccountGroup, idAccountListing, shortIdListing, mode, startDate, endDate);
@@ -243,7 +243,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 									prevImpressionsData.DetailPageTotal, 2)
 						: 100.0,
 					ClickThroughsTotalRate = Math.Round(
-						(double) (impressionsData.ClickThroughsTotal - prevImpressionsData.ClickThroughsTotal), 2),
+						(double)(impressionsData.ClickThroughsTotal - prevImpressionsData.ClickThroughsTotal), 2),
 					SitesResultPageImpressions = impressionsData.SitesResultPageImpressions,
 					SitesDetailPageImpressions = impressionsData.SitesDetailPageImpressions,
 					SitesClickTroughs = impressionsData.SitesClickTroughs,
@@ -294,7 +294,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 			return pocketListing;
 		}
-		
+
 		public async Task<string> GetRegionalCorporateAddressAsync()
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
@@ -311,7 +311,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			return listingESInfo == null ? null : _listingESByListingESInfoGetter.GetListingES(listingESInfo);
 		}
 
-		public async Task<Tuple<IEnumerable<ListingES>, int>> GetFilteredListingsAsync(Dictionary<string, object> filters, ListingFilterType filterType = ListingFilterType.All, ElasticSearchType elasticSearchType = ElasticSearchType.Listings)
+		public async Task<Tuple<IEnumerable<ListingES>, int>> GetFilteredListingsAsync(Dictionary<string, object> filters, ListingFilterType filterType = ListingFilterType.All, ElasticSearchType elasticSearchType = ElasticSearchType.Listings, string[] fields = null, bool excludeFields = false)
 		{
 			var currentUser = _applicationUserProvider.GetApplicationUser();
 
@@ -332,16 +332,10 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 				listingsQueryAccountFilterType = currentUser.PrivateListingsQueryAccountFilterType;
 				if (currentUser.IsAgent && string.IsNullOrEmpty(idAgents))
 				{
-						idAgents = filters.ContainsKey("idagentsfromteam") && filters["idagentsfromteam"] != null
-							? filters["idagentsfromteam"].ToString()
-							: $"{currentUser.Website.ClientIdWebsite}-a-{currentUser.IdAgent}";
+					idAgents = filters.ContainsKey("idagentsfromteam") && filters["idagentsfromteam"] != null
+						? filters["idagentsfromteam"].ToString()
+						: $"{currentUser.Website.ClientIdWebsite}-a-{currentUser.IdAgent}";
 				}
-			}
-
-			if (filterType == ListingFilterType.AgentSoldListings)
-			{
-				filters.Remove("channel");
-				filters.Add("channel", MetaTypeValue.Sold + "," + MetaTypeValue.Rented);
 			}
 
 			if (!filters.ContainsKey("channel") || filters["channel"] != null && string.IsNullOrEmpty(filters["channel"].ToString()))
@@ -350,11 +344,18 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 				{
 					filters.Remove("channel");
 				}
-					
-				filters.Add("channel",
-					MetaTypeValue.Sales + "," + (currentUser.Website.IdWebsite == 526
-						? MetaTypeValue.VacationRentals
-						: MetaTypeValue.Rentals));
+
+				if (filterType == ListingFilterType.AgentSoldListings)
+				{
+					filters.Add("channel", MetaTypeValue.Sold + "," + MetaTypeValue.Rented);
+				}
+				else
+				{
+					filters.Add("channel",
+						MetaTypeValue.Sales + "," + ((currentUser.IdAccountGroup == 526 || currentUser.IdAccountGroup == 10) && elasticSearchType == ElasticSearchType.Listings
+							? MetaTypeValue.VacationRentals
+							: MetaTypeValue.Rentals));
+				}
 			}
 
 			if (filterType == ListingFilterType.MlsListings)
@@ -381,7 +382,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 				maxRecords = Convert.ToInt32(filters["maxrecords"]);
 			}
 
-			
+
 			if (filters.ContainsKey("to"))
 			{
 				var count = Convert.ToInt32(filters["to"]);
@@ -407,7 +408,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 				orderAscending = Convert.ToBoolean(filters["orderascending"]);
 			}
 
-			var listingESInfoList = await _listingsDAL.GetFilteredListingsAsync(accountHierarchyList, currentUser.Website.ClientIdWebsite, listingsQueryAccountFilterType,  filters, null, elasticSearchType, from, maxRecords -  from, orderBy, orderAscending);
+			var listingESInfoList = await _listingsDAL.GetFilteredListingsAsync(accountHierarchyList, currentUser.Website.ClientIdWebsite, listingsQueryAccountFilterType, filters, fields, elasticSearchType, from, maxRecords - from, orderBy, orderAscending, excludeFields);
 
 			var listingESList = new List<ListingES>();
 			if (listingESInfoList != null && listingESInfoList.Item2 > 0)
@@ -442,7 +443,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			}
 
 			return new Tuple<IEnumerable<ListingES>, int>(listingESList, listingESInfoList.Item2);
-		}		
+		}
 
 		public async Task<Tuple<IEnumerable<ListingES>, int>> GetRecordByIdAgentAsync(string accountHierarchy, string idAgent, string[] fields = null, ElasticSearchType elasticSearchType = ElasticSearchType.Listings)
 		{
@@ -491,6 +492,28 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			var result = await _listingsDAL.GetRandomListingAsync(accountHierarchy);
 
 			return Mapper.Map<ListingES>(result);
+		}
+
+		public async Task<IEnumerable<string>> GetListingIdAgentsSharedAsync(string idListing)
+		{
+			var fields = new[] { "meta.idAgentsShared" };
+
+			var idAgentsShared = new List<String>();
+
+			var listingESList = await GetRecordsByIdsAsync(null, new string[] { idListing }, fields, Common.Enums.ElasticSearchType.Listings);
+
+			if (listingESList != null && listingESList.Item1.ToList().Any())
+			{
+				var listing = listingESList.Item1.ToList().First();
+
+				if (listing.IdAgentsShared.Length > 0)
+				{
+					idAgentsShared = listing.IdAgentsShared
+						.Split('^')
+						.ToList();
+				}
+			}
+			return idAgentsShared;
 		}
 	}
 }

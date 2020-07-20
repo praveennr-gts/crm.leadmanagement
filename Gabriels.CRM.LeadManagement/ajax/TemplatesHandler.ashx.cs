@@ -1,12 +1,13 @@
-﻿using Gabriels.CRM.BusinessLayer.Entities.Enums;
-using Gabriels.CRM.BusinessLayer.Entities.Templates;
-using Gabriels.CRM.BusinessLayer.Templates;
-using Gabriels.CRM.Common.Utilities;
-using Gabriels.CRM.LeadManagement;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.Web;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using Gabriels.CRM.BusinessLayer.Entities.Templates;
+using Gabriels.CRM.BusinessLayer.Templates;
+using Gabriels.CRM.Common.Authorization;
+using Gabriels.CRM.Common.Utilities;
+using Gabriels.CRM.LeadManagement;
 using Template = Gabriels.CRM.LeadManagement.Template;
 
 namespace LeadManagement.ajax
@@ -160,19 +161,18 @@ namespace LeadManagement.ajax
 					}
 
 				case GetTemplateById:
-				{
-					var template = await TemplatesBL.GetTemplateByIdAsync(ActionParameters.GetInt("idTemplate"));
-					return new ProcessActionResult
 					{
-						Status = true,
-						Message = "Success",
-						Data = new { template }
-					};
-				}
+						var template = await TemplatesBL.GetTemplateByIdAsync(ActionParameters.GetInt("idTemplate"));
+						return new ProcessActionResult
+						{
+							Status = true,
+							Message = "Success",
+							Data = new { template }
+						};
+					}
 
 				case GetTemplates:
 					{
-						var forEmail = ActionParameters.GetBoolorNull("forEmail");
 						var idTemplateTags = HelperMethods.ConvertFromObjectToIntValueList(
 							ActionParameters.GetObject("idTemplateTags"));
 						if (idTemplateTags == null)
@@ -183,13 +183,21 @@ namespace LeadManagement.ajax
 								Message = "Invalid 'idTemplateTags' parameter."
 							};
 						}
+						var forEmail = ActionParameters.GetBoolorNull("forEmail");
+						var searchTerm = ActionParameters.GetString("searchTerm");
+						var recordsFrom = ActionParameters.GetIntOrNull("from") ?? 0;
+						var recordsTo = ActionParameters.GetIntOrNull("to") ?? 50;
 
-						var templates = await TemplatesBL.GetTemplatesAsync(forEmail, idTemplateTags);
+						var templatesRet = await TemplatesBL.GetTemplatesAsync(forEmail, idTemplateTags, searchTerm, recordsFrom, recordsTo);
 						return new ProcessActionResult
 						{
 							Status = true,
 							Message = "Success",
-							Data = new { templates }
+							Data = new
+							{
+								templates = templatesRet.Item1,
+								totalRecords = templatesRet.Item2
+							}
 						};
 					}
 
@@ -345,38 +353,44 @@ namespace LeadManagement.ajax
 
 				case AddEmailTemplate:
 					{
-						if (action == AddEmailTemplate || ActionParameters.GetInt("IdEmailTemplate") > 0)
+						var isClone = ActionParameters.Exists("IsClone") && ActionParameters.GetBool("IsClone");
+						var idListing = ActionParameters.GetString("IdListing");
+						if (!isClone && string.IsNullOrEmpty(idListing) && !AuthorizationManager.IsUserAuthorized(PermissionKey.AddTemplates))
 						{
-							var idEmailTemplate = TemplateController.AddTemplate(
-								ActionParameters.GetString("Name"),
-								ActionParameters.Exists("IdEmailTemplateGroup")
-									? ActionParameters.GetInt("IdEmailTemplateGroup")
-									: 0, //default by default :)
-								ActionParameters.Exists("DefaultCC") ? ActionParameters.GetString("DefaultCC") : null,
-								ActionParameters.Exists("DefaultBCC") ? ActionParameters.GetString("DefaultBCC") : null,
-								ActionParameters.Exists("UseTemplateStudio")
-									? ActionParameters.GetString("UseTemplateStudio")
-									: "N",
-								ActionParameters.GetString("Subject"),
-								ActionParameters.GetString("Body"),
-								ActionParameters.Exists("IdEmailTemplateType") &&
-								ActionParameters.GetInt("IdEmailTemplateType") > 0
-									? ActionParameters.GetInt("IdEmailTemplateType")
-									: 20,
-								ActionParameters.GetIntOrNull("NoOfPages"),
-								ActionParameters.GetString("IdListing"),
-								ActionParameters.GetString("AdditionalData"),
-								ActionParameters.GetString("SocialMediaShareImageUrl"));
-
 							return new ProcessActionResult
 							{
-								Status = idEmailTemplate > 0,
-								Message = idEmailTemplate > 0 ? "New template has been created" : "Error creating template",
-								Data = new { IdEmailTemplate = idEmailTemplate }
+								Status = false,
+								Message = "ErrorAuthorizingAction"
 							};
 						}
 
-						break;
+						var idEmailTemplate = TemplateController.AddTemplate(
+							ActionParameters.GetString("Name"),
+							ActionParameters.Exists("IdEmailTemplateGroup")
+								? ActionParameters.GetInt("IdEmailTemplateGroup")
+								: 0, //default by default :)
+							ActionParameters.Exists("DefaultCC") ? ActionParameters.GetString("DefaultCC") : null,
+							ActionParameters.Exists("DefaultBCC") ? ActionParameters.GetString("DefaultBCC") : null,
+							ActionParameters.Exists("UseTemplateStudio")
+								? ActionParameters.GetString("UseTemplateStudio")
+								: "N",
+							ActionParameters.GetString("Subject"),
+							ActionParameters.GetString("Body"),
+							ActionParameters.Exists("IdEmailTemplateType") &&
+							ActionParameters.GetInt("IdEmailTemplateType") > 0
+								? ActionParameters.GetInt("IdEmailTemplateType")
+								: 20,
+							ActionParameters.GetIntOrNull("NoOfPages"),
+							idListing,
+							ActionParameters.GetString("AdditionalData"),
+							ActionParameters.GetString("SocialMediaShareImageUrl"));
+
+						return new ProcessActionResult
+						{
+							Status = idEmailTemplate > 0,
+							Message = idEmailTemplate > 0 ? "New template has been created" : "Error creating template",
+							Data = new { IdEmailTemplate = idEmailTemplate }
+						};
 					}
 
 				case UpdateEmailTemplate:
@@ -390,7 +404,7 @@ namespace LeadManagement.ajax
 							}
 						}
 
-						status = TemplateController.UpdateTemplate(ActionParameters.GetInt("IdEmailTemplate"),
+						status = await TemplatesBL.UpdateEmailTemplateAsync(ActionParameters.GetInt("IdEmailTemplate"),
 							ActionParameters.Exists("Name")
 								? ActionParameters.GetString("Name")
 								: null,
@@ -419,7 +433,7 @@ namespace LeadManagement.ajax
 								: null);
 
 
-						var emailTemplate = status 
+						var emailTemplate = status
 							? await TemplatesBL.GetEmailTemplateByIdAsync(ActionParameters.GetInt("IdEmailTemplate"))
 							: null;
 

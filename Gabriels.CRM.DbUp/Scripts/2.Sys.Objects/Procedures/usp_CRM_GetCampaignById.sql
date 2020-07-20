@@ -84,6 +84,7 @@ BEGIN
 				,a.AlertType
 				,a.IdTemplate
 				,TemplateName = et.Name
+				,a.ScheduleType
 			FROM [ext].[vw_ListingAlert_ListingAlerts] a WITH (NOLOCK)
 			LEFT JOIN [ext].[vw_Campaign_Leads] cl WITH (NOLOCK) ON a.IdCampaign = cl.IdCampaign
 			LEFT JOIN dbo.Lead b ON cl.IdLead = b.IdLead
@@ -151,6 +152,7 @@ BEGIN
 		END
 	END
 END
+GO
 
 GRANT EXEC
 	ON [dbo].usp_CRM_GetCampaignById

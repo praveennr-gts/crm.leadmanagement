@@ -1,4 +1,4 @@
-﻿SET ANSI_NULLS ON
+SET ANSI_NULLS ON
 GO
 
 SET QUOTED_IDENTIFIER ON
@@ -27,5 +27,8 @@ SELECT Frequency
 	,IdCampaign
 	,IdTemplate
 	,AlertType
+	,ScheduleType
 FROM [ext].[vw_ListingAlerts]
 GO
+
+
