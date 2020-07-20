@@ -39,7 +39,7 @@ BEGIN
 				a.IdAccount = @IdAccount
 				AND PA.IdWebsite IS NOT NULL
 				)
-			OR 1 = 1
+			OR PA.IdWebsite IS NULL
 			)
 		AND a.Active = 1
 		AND a.IdAgent <> @IdAgent
