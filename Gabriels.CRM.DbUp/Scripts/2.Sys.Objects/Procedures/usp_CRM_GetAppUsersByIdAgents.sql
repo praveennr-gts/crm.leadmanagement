@@ -8,18 +8,15 @@ IF OBJECT_ID('usp_CRM_GetAppUsersByIdAgents') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetAppUsersByIdAgents
 GO
 
-CREATE PROCEDURE usp_CRM_GetAppUsersByIdAgents @IdAgents NVarCharTVP READONLY
+CREATE PROCEDURE [dbo].[usp_CRM_GetAppUsersByIdAgents]
+	@IdAgents NVarCharTVP ReadOnly
 AS
 BEGIN
-	SELECT a.IdAppUser
-		,a.IdRecord AS IdAgent
-		,a.FirstName + ' ' + a.LastName
-	FROM AppUser a
-	INNER JOIN @IdAgents b ON a.IdRecord = b.Value
-	INNER JOIN Cache_Agent c ON a.IdAccountGroup = c.IdAccountGroup
-		AND a.IdAccount = c.IdAccount
-		AND a.IdRecord = c.IdAgent
-	WHERE a.Active = 'Y'
+	SELECT *,IdRecord AS IdAgent,FirstName + ' ' + LastName AS  AgentName FROM dbo.AppUser
+	WHERE IdRecord IN (
+			SELECT [value]
+			FROM @IdAgents
+			)
 END
 
 GO
