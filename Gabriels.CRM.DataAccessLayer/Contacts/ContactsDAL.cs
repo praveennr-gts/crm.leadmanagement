@@ -799,10 +799,12 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			await base.DeleteAsync(contactInfo);
 		}
 
-		public async Task DeleteByIdAsync(int idContact)
+		public async Task DeleteByIdAsync(string idAgent, int idContact)
 		{
 			await DeleteByQueryAsync<ContactESInfo>(selector => selector.Query(
-				query => query.Term(term => term.Field(field => field.Id).Value(idContact))));
+				query => query.Bool(bool1 => bool1.Must(must =>
+					must.Term(term => term.Field(field => field.Id).Value(idContact)) &&
+					must.Term(term => term.Field(field => field.IdAgent).Value(idAgent))))));
 		}
 
 		public async Task UpdateLastActiveDateAsync(int idContact, DateTime dateTime)
