@@ -40,6 +40,21 @@ namespace Gabriels.CRM.Common.Utilities
 			return intValueInfoList;
 		}
 
+		public static List<int> ConvertFromIntValueInfoListToInt(IEnumerable<IntValueInfo> values)
+		{
+			List<int> intList;
+			try
+			{
+				intList = values.Select(value => value.Value).ToList();
+			}
+			catch (Exception)
+			{
+				return null;
+			}
+
+			return intList;
+		}
+
 		public static List<StringValue> ConvertFromObjectToStringValueList(object obj)
 		{
 			var arrList = (ArrayList)obj;
