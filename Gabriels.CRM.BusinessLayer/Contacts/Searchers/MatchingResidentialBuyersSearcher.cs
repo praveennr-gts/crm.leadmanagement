@@ -74,7 +74,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 
 			SellerESInfo sellerESInfo = contactES?.Preference?.Seller ?? new SellerESInfo();
 
-			var matchingBuyersIds = await _matchingResidentialBuyerIdsGetter.GetMatchingResidentialBuyerIdsByAgentAsync(idAppUser, idContact, sellerESInfo.Country, sellerESInfo.State, sellerESInfo.City, sellerESInfo.Zip);
+			var matchingBuyersIds = await _matchingResidentialBuyerIdsGetter.GetMatchingResidentialBuyerIdsByAgentAsync(idAppUser, idContact, sellerESInfo.Country, sellerESInfo.State, sellerESInfo.City);
 
 			if( !matchingBuyersIds.ToList().Any() )
 			{
@@ -99,7 +99,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 
 			SellerESInfo sellerESInfo = contactES?.Preference?.Seller ?? new SellerESInfo();
 
-			var matchingBuyersIdsWithRank = await _matchingResidentialBuyerIdsGetter.GetOwnMatchingResidentialBuyerIdsWithRankAsync(idContact, sellerESInfo.Country, sellerESInfo.State, sellerESInfo.City, sellerESInfo.Zip);
+			var matchingBuyersIdsWithRank = await _matchingResidentialBuyerIdsGetter.GetOwnMatchingResidentialBuyerIdsWithRankAsync(idContact, sellerESInfo.Country, sellerESInfo.State, sellerESInfo.City);
 
 			if (!matchingBuyersIdsWithRank.ToList().Any())
 			{
@@ -131,9 +131,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 
 			var listing = listingESList.Item1.ToList().First();	
 
-			var matchingBuyersIdsWithMatchType = await _matchingResidentialBuyerIdsGetter.GetListingOwnMatchingResidentialBuyersIdsAndMatchTypeAsync(user.CurrentContext.IdAppUserContext, listing.NameCountryISO3, listing.AddrStateAbbr, listing.AddrCity, listing.AddrZip, listing.Address);
+			var matchingBuyers = await _matchingResidentialBuyerIdsGetter.GetListingOwnMatchingResidentialBuyersIdsAsync(user.CurrentContext.IdAppUserContext, listing.NameCountryISO3, listing.AddrStateAbbr, listing.AddrCity);
 			
-			if (!matchingBuyersIdsWithMatchType.ToList().Any())
+			if (!matchingBuyers.ToList().Any())
 			{
 				return new List<Contact>();
 			}
@@ -181,7 +181,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 				sellerESInfo.Bathrooms = baths;
 			}
 
-			var matchingBuyersIds = matchingBuyersIdsWithMatchType.Select(contactWithMatchType => contactWithMatchType.IdContact).ToList();
+			var matchingBuyersIds = matchingBuyers.Select(contact => contact.IdContact).ToList();
 			
 			var result = await _matchingResidentialBuyersByIdsSearcher.GetAsync(matchingBuyersIds, sellerESInfo);
 			
@@ -193,18 +193,10 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			var ids = result.Select(contact => contact.IdContact).ToList();
 			var filteredMatchingBuyersIdsWithRankInfo = await _rankByContactIdsGetter.GetAsync(ids.ConvertAll(item => new DataAccessLayer.Entities.Common.IntValueInfo { Value = item }));
 
-			filteredMatchingBuyersIdsWithRankInfo.ToList().ForEach(
-				contactRankInfo =>
-				contactRankInfo.MatchType = matchingBuyersIdsWithMatchType
-					.ToList()
-					.FirstOrDefault(contactWithMatchType => contactRankInfo.IdContact == contactWithMatchType.IdContact)
-					.MatchType
-			);
-
+			
 			var matchingBuyersIdsOrdered = filteredMatchingBuyersIdsWithRankInfo
 				.ToList()
 				.OrderBy(buyer => buyer.Rank)
-				.ThenByDescending(buyer => buyer.MatchType)
 				.Select(buyer => buyer.IdContact)
 				.ToList();
 
