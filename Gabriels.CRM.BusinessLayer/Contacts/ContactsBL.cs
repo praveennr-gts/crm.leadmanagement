@@ -1494,11 +1494,11 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			return Mapper.Map<IEnumerable<Agent>>(result);
 		}
 
-		public async Task<IEnumerable<Agent>> GetAgentsDetailsByIdsAsync(IEnumerable<IntValue> idAppUsers)
+		public async Task<IEnumerable<Agent>> GetAgentsDetailsBySharedIdAppUsersAsync(IEnumerable<IntValue> idAppUsers)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 			var sharedIdAppUsers = Mapper.Map<IEnumerable<IntValueInfo>>(idAppUsers);
-			var result = await _contactsDAL.GetAgentsDetailsByIdsAsync(user.IdAppUser, sharedIdAppUsers);
+			var result = await _contactsDAL.GetAgentsDetailsBySharedIdAppUsersAsync(user.IdAppUser, sharedIdAppUsers);
 			return Mapper.Map<IEnumerable<Agent>>(result);
 		}
 	}
