@@ -443,7 +443,6 @@
     <Compile Include="InternalClasses\OAuthSyncResponse.cs" />
     <Compile Include="InternalClasses\GTSCustomerLaunchStatus.cs" />
     <Compile Include="InternalClasses\ListingDocumentController.cs" />
-    <Compile Include="InternalClasses\ListingNote.cs" />
     <Compile Include="InternalClasses\MassEmail.cs" />
     <Compile Include="InternalClasses\NotificationController.cs" />
     <Compile Include="InternalClasses\PrintController.cs" />
@@ -471,7 +470,6 @@
     <Compile Include="InternalClasses\ActionParameters.cs" />
     <Compile Include="Base\BaseConfiguration.cs" />
     <Compile Include="InternalClasses\Contact.cs" />
-    <Compile Include="InternalClasses\Lead.cs" />
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>

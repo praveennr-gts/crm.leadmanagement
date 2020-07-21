@@ -1,12 +1,13 @@
-using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
 using Autofac.Extras.DynamicProxy;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using Gabriels.CRM.Common.Interceptors.Setup;
 using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Gabriels.CRM.BusinessLayer.Entities.Account;
 
 namespace Gabriels.CRM.BusinessLayer.Contacts
 {
@@ -117,6 +118,12 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		Task<WidgetsStats> GetWidgetsStatsAsync(int idAppUser);
 
 		Task<IEnumerable<ActivityType>> GetActivityTypesAsync(bool isCustomer, bool isCompanyLead, string idTeam = null);
+
+		Task UpdateContactSharedAgentAsync(int idContact, IEnumerable<IntValue> idAppUsers);
+
+		Task<IEnumerable<Agent>> GetContactSharedAgentsByIdContact(int idContact);
+
+		Task<IEnumerable<Agent>> GetAgentsDetailsByIdsAsync(IEnumerable<IntValue> idAppUsers);
 
 	}
 }

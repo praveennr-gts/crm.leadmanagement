@@ -205,7 +205,8 @@ namespace LeadManagement.ajax
 							agents = agents.Select(agent => new
 							{
 								Key = agent.IdAgent,
-								Value = agent.AgentName
+								Value = agent.AgentName,
+								IdAppUser = agent.IdAppUser
 							}).ToArray(),
 						}
 					};
@@ -226,7 +227,7 @@ namespace LeadManagement.ajax
 							{
 								Key = agent.IdAgent,
 								Value = agent.AgentName,
-								agent.IdAppUser
+								IdAppUser = agent.IdAppUser
 							}).ToArray(),
 						}
 					};
@@ -247,7 +248,7 @@ namespace LeadManagement.ajax
 							{
 								Key = agent.IdAgent,
 								Value = agent.AgentName,
-								agent.IdAppUser
+								IdAppUser = agent.IdAppUser
 							}).ToArray(),
 						}
 					};

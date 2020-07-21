@@ -4,6 +4,7 @@ using Gabriels.CRM.DataAccessLayer.Entities.Configuration;
 using Gabriels.CRM.DataAccessLayer.Entities.Listings;
 using Gabriels.CRM.DataAccessLayer.Entities.Calendar;
 using Gabriels.CRM.DataAccessLayer.Entities.Campaigns;
+using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Slapper;
 
 namespace Gabriels.CRM.DataAccessLayer.Entities.Contacts
@@ -92,5 +93,6 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Contacts
 		public IEnumerable<SecondaryOwnerInfo> SecondaryOwners { get; set; }
 		public ExternalSyncInfo ExternalSyncInfo { get; set; }
 		public bool IsAssignedThroughRouting { get; set; }
+		public List<IntValueInfo> SharedIdAppUsers { get; set; }
 	}
 }
