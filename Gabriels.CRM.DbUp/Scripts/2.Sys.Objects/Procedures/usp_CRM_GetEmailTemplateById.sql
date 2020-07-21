@@ -70,16 +70,6 @@ BEGIN
 				WHEN (
 						CreatedBy = ISNULL(@IdAgent, '')
 						OR (
-							CreatedBy = ISNULL(@IdAgent, CreatedBy)
-							AND (
-								(
-									IdAccountGroup = 10
-									AND IdAccount = 948
-									)
-								OR IdAccountGroup = 279
-								)
-							)
-						OR (
 							@ListingDocumentSharing = 1
 							AND CreatedBy IN (
 								SELECT ISNULL(CASE 
@@ -135,16 +125,6 @@ BEGIN
 						OR b.IdAppUser = @IdAppUser
 						OR IsShared = 1
 						OR (
-							CreatedBy = ISNULL(@IdAgent, CreatedBy)
-							AND (
-								(
-									IdAccountGroup = 10
-									AND IdAccount = 948
-									)
-								OR IdAccountGroup = 279
-								)
-							)
-						OR (
 							@ListingDocumentSharing = 1
 							AND CreatedBy IN (
 								SELECT ISNULL(CASE 
@@ -165,16 +145,13 @@ BEGIN
 					IdAccountGroup = 10
 					AND IdEmailTemplateType = 1010
 					)
-				OR (
-					IdEmailTemplateType = 25
-					AND IdAccountGroup = 533
-					AND @IdAccountGroup = 533
-					)
 				OR IdEmailTemplateType = 1000
 				OR @AuthenticationToken = '0E6350F5-A2BD-4746-8D56-B3D30A74FC78'
 				) -- Allow Shared GTS Account to Update ANY Template  
 	END
 END
+GO
+
 GRANT EXEC
 	ON [dbo].usp_CRM_GetEmailTemplateById
 	TO [crm]
