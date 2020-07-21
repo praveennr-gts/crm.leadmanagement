@@ -1112,10 +1112,11 @@ namespace LeadManagement.ajax
 
 				case GetSearchFilters:
 				{
+					var listingType = ActionParameters.GetString("listingType");
 					var searchFilters = await ListingSearchFiltersBuilder.GetSearchFiltersAsync(
 						currentUser.AccountHierarchy, currentUser.IdAccountGroup, currentUser.IdAccount,
 						currentUser.Website.IdWebsite, currentUser.ListingsQueryAccountFilterType,
-						ActionParameters.GetString("listingType"));
+						!string.IsNullOrEmpty(listingType) ? listingType : "active");
 
 					return new ProcessActionResult
 					{

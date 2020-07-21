@@ -24,7 +24,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.ListingSearch
 
 		string[] GetChannelDisplayValues(string listingType);
 
-		string GetChannelESFilterValue(int idAccountGroup, string filter);
+		string GetChannelESFilterValue(int idAccountGroup, string filter, string listingType);
 
 		IEnumerable<string> GetLotAcreageDisplayValues();
 	}

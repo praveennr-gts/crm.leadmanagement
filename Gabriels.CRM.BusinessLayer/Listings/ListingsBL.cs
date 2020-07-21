@@ -352,7 +352,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 				else
 				{
 					filters.Add("channel",
-						MetaTypeValue.Sales + "," + (currentUser.IdAccountGroup == 526 || currentUser.IdAccountGroup == 10
+						MetaTypeValue.Sales + "," + ((currentUser.IdAccountGroup == 526 || currentUser.IdAccountGroup == 10) && elasticSearchType == ElasticSearchType.Listings
 							? MetaTypeValue.VacationRentals
 							: MetaTypeValue.Rentals));
 				}

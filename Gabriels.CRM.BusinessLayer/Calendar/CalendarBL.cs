@@ -115,6 +115,9 @@ namespace Gabriels.CRM.BusinessLayer.Calendar
 				return new List<CalendarEvent>();
 			}
 
+			calendarEvents = calendarEvents
+				.Where(calEvent => calEvent.IdEventStatus > 0);
+
 			foreach (CalendarEvent calEvent in calendarEvents)
 			{
 

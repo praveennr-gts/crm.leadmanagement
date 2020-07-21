@@ -337,6 +337,8 @@ BEGIN
 				)
 		LEFT JOIN ContactSecondaryOwners CSO WITH (NOLOCK) ON a.IdContact = CSO.IdContact
 			AND CSO.IdAppUser = @IdAppUser
+		LEFT JOIN Contact_Users cou WITH (NOLOCK) ON a.IdContact = cou.IdContact
+			AND cou.SharedIdAppUser = @IdAppUser
 		WHERE a.IdContact = @IdContact
 			AND a.IdAccountGroup = @IdAccountGroup
 			AND (
@@ -347,6 +349,7 @@ BEGIN
 						a.IdAccount = @IdAccount
 						OR @IdAccount = 0
 						OR a.AccountHierarchy LIKE @AccountHierarchy + '%'
+						OR cou.IdContact IS NOT NULL
 						)
 					AND a.IdAccountGroup = @IdAccountGroup
 					AND (
@@ -364,6 +367,7 @@ BEGIN
 						OR @IsShared = 1
 						OR a.IdAppUserConsultant = @IdAppUser
 						OR CSO.IdContact IS NOT NULL
+						OR cou.IdContact IS NOT NULL
 						)
 					AND a.Active = 1
 					)
@@ -637,6 +641,7 @@ BEGIN
 
 
 END
+
 GO
 
 GRANT EXEC

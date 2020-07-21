@@ -35,10 +35,13 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 					map => map.ResolveUsing(src => src.Anniversary.HasValue ? src.Anniversary.ToString() : null))
 				.ForMember(dst => dst.PurchaseDate,
 					map => map.ResolveUsing(src => src.PurchaseDate.HasValue ? src.PurchaseDate.ToString() : null))
-				.ForMember(dst => dst.IsCompanyLead,
-					map => map.ResolveUsing(src => !string.IsNullOrEmpty(src.Flag) && src.Flag.Equals("Company Lead", StringComparison.InvariantCultureIgnoreCase)))
-				.ForMember(dst => dst.SyncWithResource,
-					map => map.ResolveUsing(src => src.ExternalSyncInfo != null && !string.IsNullOrWhiteSpace(src.ExternalSyncInfo.ReSource)));
+				.ForMember(dst => dst.IsCompanyLead, map => map.ResolveUsing(src =>
+					!string.IsNullOrEmpty(src.Flag) && src.Flag.Equals("Company Lead",
+						StringComparison.InvariantCultureIgnoreCase)))
+				.ForMember(dst => dst.SyncWithResource, map => map.ResolveUsing(src =>
+					src.ExternalSyncInfo != null && !string.IsNullOrWhiteSpace(src.ExternalSyncInfo.ReSource)))
+				.ForMember(dst => dst.SharedIdAppUsers, map => map.ResolveUsing(src =>
+					HelperMethods.ConvertFromIntValueInfoListToInt(src.SharedIdAppUsers)));
 
 			CreateMap<ContactCompanyInfo, ContactCompany>();
 			CreateMap<ContactPreferenceInfo, ContactPreference>();
