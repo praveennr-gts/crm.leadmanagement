@@ -813,7 +813,10 @@ BEGIN
 							END
 						), '')) OR (ISNULL(ct.IdAgent,'')<>'' AND ISNULL(a.LeadFlag,'')='Company Lead' AND ISNULL(@ContactIdAgent,'')=''))
 				AND ct.Active = 1
-				AND ct.IdContactStatus <> - 10
+				AND (
+					ct.IdContactStatus <> - 10
+					OR ISNULL(ct.IdContactStatus, '') = ''
+					)
 			ORDER BY a.IdLead DESC
 		END
 
