@@ -82,7 +82,6 @@ namespace LeadManagement.ajax
 		private const string GetMatchingRentersResultsFromOtherAgents = "GetMatchingRentersResultsFromOtherAgents";
 		private const string GetOwnMatchingRentersResults = "GetOwnMatchingRentersResults";
 		private const string ContactListingAgent = "ContactListingAgent";
-		private const string GetETeamMembers = "GetETeamMembers";
 		private const string GetConsultants = "GetConsultants";
 		private const string GetGtsConsultants = "GetGTSConsultants";
 
@@ -1179,16 +1178,6 @@ namespace LeadManagement.ajax
 							Message = notificationSent
 								? "Message has been sent!"
 								: "Message cannot be sent at this time. Please contact tech support!"
-						};
-					}
-
-				case GetETeamMembers:
-					{
-						var results = await ContactsBL.GetETeamMembersAsync();
-						return new ProcessActionResult
-						{
-							Status = true,
-							Data = new { results }
 						};
 					}
 

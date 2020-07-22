@@ -1221,15 +1221,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 					Mapper.Map<IEnumerable<IntValueInfo>>(idContacts), user.CurrentContext.IdAppUserContext);
 		}
 
-		public async Task<IEnumerable<ETeamMember>> GetETeamMembersAsync()
-		{
-			var user = _applicationUserProvider.GetApplicationUser();
-
-			var result = await _contactsDAL.GetETeamMembersAsync(user.IdAppUser);
-
-			return Mapper.Map<IEnumerable<ETeamMember>>(result);
-		}
-
 		public async Task<IEnumerable<ContactConsultant>> GetConsultantsAsync()
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
