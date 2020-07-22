@@ -123,7 +123,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 		Task<IEnumerable<Agent>> GetContactSharedAgentsByIdContact(int idContact);
 
-		Task<IEnumerable<Agent>> GetAgentsDetailsByIdsAsync(IEnumerable<IntValue> idAppUsers);
+		Task<IEnumerable<Agent>> GetAgentsDetailsBySharedIdAppUsersAsync(IEnumerable<IntValue> idAppUsers);
 
 	}
 }
