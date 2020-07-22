@@ -257,6 +257,8 @@ namespace Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing
 
 		public string Subdivision { get; set; }
 
+		public string UnitAptId { get; set; }
+
 		public string VideoEmbedCode { get; set; }
 
 		public string VideoTour { get; set; }
