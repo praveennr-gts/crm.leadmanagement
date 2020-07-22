@@ -591,12 +591,18 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			// check if the logged-in user is the owner, otherwise don't delete the contact
 			if (enableSharingContacts && string.Compare(user.IdAgent, contact.IdAgent,
-				    StringComparison.OrdinalIgnoreCase) == 0)
+				    StringComparison.OrdinalIgnoreCase) != 0)
 			{
+				if (!contact.SharedIdAppUsers.Any())
+				{
+					return false;
+				}
+
 				//update SharedIdAppUsers for both db and es
 				var sharedIdAppUsers = contact.SharedIdAppUsers;
+				var initialShares = sharedIdAppUsers.Count;
 				sharedIdAppUsers.Remove(user.IdAppUser);
-				if (contact.SharedIdAppUsers.Count > sharedIdAppUsers.Count)
+				if (initialShares > sharedIdAppUsers.Count)
 				{
 					await UpdateContactSharedAgentAsync(idContact,
 						HelperMethods.ConvertFromIntListToIntValueList(sharedIdAppUsers));
