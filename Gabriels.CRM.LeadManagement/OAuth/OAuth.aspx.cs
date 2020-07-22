@@ -104,7 +104,8 @@ namespace LeadManagement
 														.ToString(CultureInfo.InvariantCulture),
 													googleSyncRefreshToken: string.IsNullOrEmpty(obj.refresh_token)
 														? null
-														: obj.refresh_token);
+														: obj.refresh_token,
+													googleSyncEnabledStartDate: DateTime.Now.ToString(CultureInfo.InvariantCulture));
 												currentUser.GoogleSyncEnabled = currentUser.GoogleSyncEnabled || success;
 												break;
 											}

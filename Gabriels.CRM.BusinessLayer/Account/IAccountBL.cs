@@ -43,7 +43,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			string profileImageUrl = null, decimal? salesGoal = null, decimal? rentalsGoal = null,
 			double? salesCommissionGoal = null, double? rentalsCommissionGoal = null, bool followUpSMS = false,
 			bool followUpEmail = false, bool followUpCalendar = false, bool includeMyListingInDailyQuickLook = false,
-			bool authorizeLogInAs = false);
+			bool authorizeLogInAs = false, string googleSyncEnabledStartDate = null);
 
 		Task<bool> SetHelpVisibility(bool confluenceHelpEnabled);
 
