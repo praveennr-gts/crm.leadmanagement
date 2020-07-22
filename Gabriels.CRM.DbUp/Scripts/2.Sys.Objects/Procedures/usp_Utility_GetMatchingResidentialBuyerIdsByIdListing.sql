@@ -223,28 +223,16 @@ BEGIN
 		WHERE a.IdWebsite = @IdWebsite
 			AND a.Idlisting_Web = @IdListing
 
-	SELECT a.IdContact
-		,ISNULL(a.Firstname, '') AS FirstName
-		,ISNULL(a.LastName, '') AS LastName
-		,cee.Email
-		,i.NAME AS LeadTypeName		
-		,a.IdContact AS Preference_IdContact
-		,dbo.udf_CRM_GetContactBuyersRank(a.IdContact, NULL) AS Preference_Rank
+	SELECT 
+		a.IdContact		
 	FROM Contact a WITH (NOLOCK)
 		INNER JOIN ContactTypes ct
 			ON a.IdContact = ct.IdContact
 			AND ct.IdContactType = 5 --Residential Buyer
-	LEFT JOIN ContactEmails cee WITH (NOLOCK) 
-		ON a.IdContact = cee.IdContact
-		AND cee.[Primary] = 1
-	INNER JOIN ContactPreference e WITH (NOLOCK) 
-		ON a.idcontact = e.IdContact
-	INNER JOIN [Lead] g WITH (NOLOCK) 
-		ON a.idcontact = g.IdContact
-	INNER JOIN LeadType i WITH (NOLOCK) 
-		ON g.IdLeadType = i.IdLeadType
-	INNER JOIN ContactLocation cl WITH (NOLOCK) 
-		ON a.IdContact = cl.IdContact
+		INNER JOIN ContactPreference e WITH (NOLOCK) 
+			ON a.idcontact = e.IdContact	
+		INNER JOIN ContactLocation cl WITH (NOLOCK) 
+			ON a.IdContact = cl.IdContact
 	WHERE a.IdAccountGroup = @IdAccountGroup
 		AND a.AccountHierarchy LIKE @AccountHierarchy + '%'
 		AND a.Active = 1
@@ -265,7 +253,7 @@ BEGIN
 				OR
 				CAST(cl.IdRegion AS NVARCHAR(30)) LIKE @RegionID + '%'
 			)
-	ORDER BY [Preference_Rank]
+	
 
 END
 GO
