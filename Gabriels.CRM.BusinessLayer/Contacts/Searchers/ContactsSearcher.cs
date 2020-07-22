@@ -108,7 +108,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 				idAgent = string.Empty;
 			}
 
-			var sharedIdAppUser = string.Equals(idAgent, user.IdAgent) ? user.IdAppUser : 0;
+			var sharedIdAppUser = user.IsAgent && string.Equals(idAgent, user.IdAgent) ? user.IdAppUser : 0;
 
 			var consultants = idAppUserConsultant != null ? new List<int> {idAppUserConsultant.Value} : null;
 			if (_authorizationManager.UserHasConsultantBehaviour && user.IsAgent)

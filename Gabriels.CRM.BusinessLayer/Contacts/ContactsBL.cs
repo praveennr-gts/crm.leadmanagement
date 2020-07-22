@@ -585,25 +585,29 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			}
 
 			var user = _applicationUserProvider.GetApplicationUser();
-			
+
+			#region "delete" contact only from Shared Agents when EnableSharing Contacts is true
+
 			// delete contact when shared contact with agents
 			var enableSharingContacts = _configurationBL.IsConfigurationFeatureEnabled(FeatureFlags.EnableSharingContacts);
 
 			// check if the logged-in user is the owner, otherwise don't delete the contact
-			if (enableSharingContacts && string.Compare(user.IdAgent, contact.IdAgent,
+			if (enableSharingContacts && user.IsAgent && string.Compare(user.IdAgent, contact.IdAgent,
 				    StringComparison.OrdinalIgnoreCase) != 0)
 			{
-				if (!contact.SharedIdAppUsers.Any())
+				var sharedIdAppUsers = contact.SharedIdAppUsers;
+				if (!sharedIdAppUsers.Any())
 				{
 					return false;
 				}
 
-				//update SharedIdAppUsers for both db and es
-				var sharedIdAppUsers = contact.SharedIdAppUsers;
+				//delete IdAppUser from SharedIdAppUsers in the db
 				var initialShares = sharedIdAppUsers.Count;
 				sharedIdAppUsers.Remove(user.IdAppUser);
-				if (initialShares > sharedIdAppUsers.Count)
+				if (initialShares > sharedIdAppUsers.Count &&
+				    await _contactsDAL.DeleteContactAsync(user.IdAppUser, idContact) > 0)
 				{
+					//update SharedIdAppUsers for both db and es
 					await UpdateContactSharedAgentAsync(idContact,
 						HelperMethods.ConvertFromIntListToIntValueList(sharedIdAppUsers));
 					return true;
@@ -613,6 +617,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 					return false;
 				}
 			}
+
+			#endregion "delete" contact only from Shared Agents when EnableSharing Contacts is true
 
 			var isSuccessful = true;
 			
@@ -1500,7 +1506,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		public async Task UpdateContactSharedAgentAsync(int idContact, IEnumerable<IntValue> idAppUsers)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			if (!idAppUsers.Any() || idContact < 0)
+			if (idContact < 0)
 			{
 				return;
 			}
