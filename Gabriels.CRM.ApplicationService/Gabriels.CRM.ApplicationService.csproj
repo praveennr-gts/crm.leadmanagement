@@ -166,6 +166,7 @@
       <DependentUpon>Web.config</DependentUpon>
     </Content>
     <None Include="Properties\PublishProfiles\FolderProfile.pubxml" />
+    <None Include="Properties\PublishProfiles\Local File System.pubxml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

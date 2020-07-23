@@ -12,6 +12,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts.Getters
 	{
 		Task<Tuple<IEnumerable<ContactESInfo>, int>> GetAsync(
 			string accountHierarchy,
+			int sharedIdAppUser,
+			int filterSharedIdAppUser,
 			string idAgent,
 			IEnumerable<int> idContacts,
 			IEnumerable<string> tags,

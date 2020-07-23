@@ -1,8 +1,9 @@
-﻿using System;
+﻿using Gabriels.CRM.BusinessLayer.Entities.Common;
+using Gabriels.CRM.DataAccessLayer.Entities.Common;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using Gabriels.CRM.BusinessLayer.Entities.Common;
 
 namespace Gabriels.CRM.Common.Utilities
 {
@@ -10,11 +11,27 @@ namespace Gabriels.CRM.Common.Utilities
 	{
 		public static List<IntValue> ConvertFromObjectToIntValueList(object obj)
 		{
-			var arrList = (ArrayList)obj;
+			var arrayList = (ArrayList)obj;
 			List<IntValue> intValueList;
 			try
 			{
-				intValueList = arrList.Cast<int>().Select(value => new IntValue { Value = value }).ToList();
+				var intList = arrayList.OfType<int>().ToList();
+				intValueList = intList.Select(value => new IntValue { Value = value }).ToList();
+			}
+			catch (Exception ex)
+			{
+				return null;
+			}
+
+			return intValueList;
+		}
+
+		public static List<IntValue> ConvertFromIntListToIntValueList(IEnumerable<int> values)
+		{
+			List<IntValue> intValueList;
+			try
+			{
+				intValueList = values.Select(value => new IntValue { Value = value }).ToList();
 			}
 			catch (Exception)
 			{
@@ -22,6 +39,36 @@ namespace Gabriels.CRM.Common.Utilities
 			}
 
 			return intValueList;
+		}
+
+		public static List<IntValueInfo> ConvertFromIntListToIntValueInfoList(IEnumerable<int> values)
+		{
+			List<IntValueInfo> intValueInfoList;
+			try
+			{
+				intValueInfoList = values.Select(value => new IntValueInfo { Value = value }).ToList();
+			}
+			catch (Exception)
+			{
+				return null;
+			}
+
+			return intValueInfoList;
+		}
+
+		public static List<int> ConvertFromIntValueInfoListToInt(IEnumerable<IntValueInfo> values)
+		{
+			List<int> intList;
+			try
+			{
+				intList = values.Select(value => value.Value).ToList();
+			}
+			catch (Exception)
+			{
+				return null;
+			}
+
+			return intList;
 		}
 
 		public static List<StringValue> ConvertFromObjectToStringValueList(object obj)

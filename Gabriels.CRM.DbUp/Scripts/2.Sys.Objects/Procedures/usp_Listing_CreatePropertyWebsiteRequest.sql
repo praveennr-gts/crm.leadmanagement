@@ -126,6 +126,7 @@ BEGIN
 				END
 				ELSE IF (
 						ISNULL(@ExistingDomain, '') <> ''
+						AND ISNULL(@DomainName, '') <> ''
 						AND ISNULL(@DomainName, '') <> ISNULL(@ExistingDomain, '')
 						)
 				BEGIN

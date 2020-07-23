@@ -77,5 +77,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 		QueryContainer GetMatchedResidentialBuyerPreferenceFilter(BasePreferenceESInfo preferenceInfo);
 
 		QueryContainer GetSyncWithResourceFilter(bool? syncWithResource);
+
+		QueryContainer GetSharedIdAppUserContactFilter(int idAppUser);
 	}
 }

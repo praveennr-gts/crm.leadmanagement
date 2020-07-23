@@ -1,9 +1,8 @@
-SET ANSI_NULLS ON
+﻿SET ANSI_NULLS ON
 GO
 
 SET QUOTED_IDENTIFIER ON
 GO
-
 
 IF OBJECT_ID('usp_CRM_GetMatchingResidentialBuyersIdsFromOtherAgents') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetMatchingResidentialBuyersIdsFromOtherAgents
@@ -107,5 +106,5 @@ END
 GO
 
 GRANT EXEC
-ON [dbo].usp_CRM_GetMatchingResidentialBuyersIdsFromOtherAgents
-TO [crm]
+	ON [dbo].usp_CRM_GetMatchingResidentialBuyersIdsFromOtherAgents
+	TO [crm]

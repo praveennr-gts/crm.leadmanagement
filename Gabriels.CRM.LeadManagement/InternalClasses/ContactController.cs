@@ -62,58 +62,7 @@ namespace LeadManagement.InternalClasses
 
         #endregion
 
-        #region GetContacts
-
-        public static FilteredTableSearchResult GetCustomerLeads(string IdAgent = null)
-        {
-            // init return values
-            var currentUser = AuthenticationManager.CurrentUser;
-            int IdAppUser = currentUser.IdAppUser;
-            int IdAccount = currentUser.IdAccount;
-            int IdAccountGroup = currentUser.IdAccountGroup;
-            IdAgent = currentUser.IdAgent;
-            
-            var leads = new List<Lead>();
-            var totalResults = 0;
-
-            // init query parameters
-            IDataParameter[] parameters =
-            {
-                new SqlParameter("@IdAgent", IdAgent),
-                new SqlParameter("@IdAccountGroup", IdAccountGroup),
-                new SqlParameter("@IdAccount", IdAccount)
-                
-            };
-
-            try
-            {
-                ExceptionLogger.LogException(new CRMException("usp_CRM_GTS_GetCustomers  " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray())));
-                var userContacts = DbHelperSQL.RunProcedure("usp_CRM_GTS_GetCustomers ", parameters, "Customers");
-
-                // if any data
-                if (userContacts != null)
-                {
-                    leads.AddRange(userContacts.Tables[0].AsEnumerable().Select(Record => new Lead(Record)));
-                    // read total results
-                    totalResults = (int)userContacts.Tables[0].Rows[0]["TotalResults"];
-
-                }
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(
-                    new CRMException(
-                        string.Format("CRM Agent Retrieving customers for {0} Error ",
-                            string.IsNullOrEmpty(IdAgent) ? IdAccount.ToString() : IdAgent), ex));
-
-            }
-
-            return new FilteredTableSearchResult { Data = leads, TotalResults = totalResults };
-
-        }
-
-        #endregion
-		
+      		
 		#region GetContactTagsCount
         public static List<KeyValuePair<string, int>> GetContactTagsCount()
 		{

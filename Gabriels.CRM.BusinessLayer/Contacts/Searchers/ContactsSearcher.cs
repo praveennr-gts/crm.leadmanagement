@@ -3,22 +3,22 @@ using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.BusinessLayer.Contacts.Getters;
 using Gabriels.CRM.BusinessLayer.Contacts.Mappers.Metadata.Abstract;
 using Gabriels.CRM.BusinessLayer.Contacts.Processsors;
+using Gabriels.CRM.BusinessLayer.Entities.Common;
+using Gabriels.CRM.BusinessLayer.Entities.Configuration;
+using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
+using Gabriels.CRM.DataAccessLayer.Entities.Account;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
+using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 using Gabriels.CRM.DataAccessLayerContracts.Account;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts;
+using Gabriels.CRM.DataAccessLayerContracts.Contacts.Getters;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Gabriels.CRM.BusinessLayer.Entities.Common;
-using Gabriels.CRM.BusinessLayer.Entities.Configuration;
-using Gabriels.CRM.BusinessLayer.Entities.Contacts;
-using Gabriels.CRM.DataAccessLayer.Entities.Account;
-using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
-using Gabriels.CRM.DataAccessLayerContracts.Contacts.Getters;
 
 namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 {
@@ -93,7 +93,10 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var teamMembers = user.IsAgent && !_authorizationManager.UserHasConsultantBehaviour && _configurationBL.IsConfigurationFeatureEnabled(FeatureFlags.EnableTeamLeadToViewTeamContacts) ? await _accountDAL.GetTeamMembersThatAllowContactsByTeamLeadAsync(user.IdAppUser) : Enumerable.Empty<AgentInfo>();
+			var teamMembers = user.IsAgent && !_authorizationManager.UserHasConsultantBehaviour &&
+				_configurationBL.IsConfigurationFeatureEnabled(FeatureFlags.EnableTeamLeadToViewTeamContacts)
+					? await _accountDAL.GetTeamMembersThatAllowContactsByTeamLeadAsync(user.IdAppUser)
+					: Enumerable.Empty<AgentInfo>();
 
 			//id agent can be sent for when filtering for agent team members
 			if ((string.Equals(idAgent, "-1") || string.IsNullOrEmpty(idAgent)) && user.IsAgent)
@@ -104,6 +107,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			{
 				idAgent = string.Empty;
 			}
+
+			var sharedIdAppUser = user.IsAgent && string.Equals(idAgent, user.IdAgent) ? user.IdAppUser : 0;
+			var sharedFilterIdAppUser = user.IsAgent && !string.Equals(idAgent, user.IdAgent) ? user.IdAppUser : 0;
 
 			var consultants = idAppUserConsultant != null ? new List<int> {idAppUserConsultant.Value} : null;
 			if (_authorizationManager.UserHasConsultantBehaviour && user.IsAgent)
@@ -116,7 +122,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			}
 			else if (_authorizationManager.UserHasCityRealtyManagerBehaviour && idAppUserConsultant == null)
 			{
-				consultants = (await _accountDAL.GetDECityRealtyConsultantsAndManagers(user.CurrentContext.IdAppUserContext)).Select(item => item.IdAppUser).ToList();
+				consultants = (await _accountDAL.GetDECityRealtyConsultantsAndManagers(user.CurrentContext.IdAppUserContext))
+					.Select(item => item.IdAppUser).ToList();
 			}
 
 			var idContactsCollection = !string.IsNullOrEmpty(idContacts)
@@ -170,7 +177,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			}
 			else
 			{
-				contacts = await _contactsGetter.GetAsync(user.AccountHierarchy,
+				contacts = await _contactsGetter.GetAsync(user.AccountHierarchy, sharedIdAppUser, sharedFilterIdAppUser,
 					idAgent?.ToLower(), idContactsCollection, tags, sharedTags, recordsFrom, recordsTo - recordsFrom,
 					searchTerm?.ToLower(), orderBy, orderAscending, contactTypeKeys, excludedContactTypeKeys,
 					contactStatusesKeys, leadTypeKeys, leadFlag, consultants, secondaryOwnerAssignment,

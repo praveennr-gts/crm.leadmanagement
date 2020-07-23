@@ -13,5 +13,13 @@
 		public const string EnableSIRNetworkListings = "enableSIRNetworkListings";
 
 		public const string IdAccountGroupForGLSListings = "idAccountGroupForGLSListings";
+
+		public const string EnableListingDocumentsSharing = "enableListingDocumentsSharing";
+
+		public const string EnableListingNotesSharing = "enableListingNotesSharing";
+
+		public const string EnableListingCalendarEventsSharing = "enableListingCalendarEventsSharing";
+
+		public const string EnableSharingContacts = "enableSharingContacts";
 	}
 }

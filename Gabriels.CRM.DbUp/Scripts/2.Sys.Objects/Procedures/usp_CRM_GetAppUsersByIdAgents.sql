@@ -1,4 +1,4 @@
-﻿SET ANSI_NULLS ON
+SET ANSI_NULLS ON
 GO
 
 SET QUOTED_IDENTIFIER ON
@@ -12,12 +12,13 @@ CREATE PROCEDURE [dbo].[usp_CRM_GetAppUsersByIdAgents]
 	@IdAgents NVarCharTVP ReadOnly
 AS
 BEGIN
-	SELECT * FROM dbo.AppUser
+	SELECT *,IdRecord AS IdAgent,FirstName + ' ' + LastName AS  AgentName FROM dbo.AppUser
 	WHERE IdRecord IN (
 			SELECT [value]
 			FROM @IdAgents
 			)
 END
+
 GO
 
 GRANT EXEC
