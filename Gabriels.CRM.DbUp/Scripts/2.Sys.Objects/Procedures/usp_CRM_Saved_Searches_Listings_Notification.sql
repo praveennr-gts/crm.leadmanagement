@@ -90,6 +90,20 @@ BEGIN
 			OR CU.IdAccount = 0
 			)
 	LEFT JOIN EmailTemplate ET WITH (NOLOCK) ON ET.Name = 'Saved New Listing Notification'
+	AND ET.Active = 'Y'
+	AND (
+		(
+			ET.IdAccountGroup = C.IdAccountGroup
+			AND (
+				ET.IdAccount = C.IdAccount
+				OR ET.IdAccount = 0
+				)
+			)
+		OR (
+			ET.IdAccountGroup = 0
+			AND ET.IdAccount = 0
+			)
+		)
 	LEFT JOIN Configuration_Feature CF ON CF.IdAccountGroup = C.IdAccountGroup
 		AND (
 			CF.IdAccount = C.IdAccount
@@ -123,6 +137,20 @@ BEGIN
 			OR CU.IdAccount = 0
 			)
 	LEFT JOIN EmailTemplate ET WITH (NOLOCK) ON ET.Name = 'Saved New Listing Search Notification'
+		AND ET.Active = 'Y'
+		AND (
+		(
+			ET.IdAccountGroup = C.IdAccountGroup
+			AND (
+				ET.IdAccount = C.IdAccount
+				OR ET.IdAccount = 0
+				)
+			)
+		OR (
+			ET.IdAccountGroup = 0
+			AND ET.IdAccount = 0
+			)
+		)
 	LEFT JOIN Configuration_Feature CF ON CF.IdAccountGroup = C.IdAccountGroup
 		AND (
 			CF.IdAccount = C.IdAccount
@@ -166,7 +194,6 @@ BEGIN
 	END
 END
 GO
-
 GRANT EXEC
 	ON [dbo].usp_CRM_Saved_Searches_Listings_Notification
 	TO [crm]
