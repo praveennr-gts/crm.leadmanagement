@@ -202,27 +202,9 @@ BEGIN
 			,Idlisting
 			,ReportDate
 			,DetailPageView_Count
-		FROM [172.20.29.29].RE_SIR_Reports.dbo.Report_ListingLevel_Impressions_Daily_ByUser WITH (NOLOCK)
+		FROM [ext].[vw_Report_ListingLevel_Impressions_Daily_ByUser]
 		WHERE DetailPageView_Count > 0
-		
-		UNION
-		
-		SELECT Iduser
-			,Idlisting
-			,ReportDate
-			,DetailPageView_Count
-		FROM [172.20.29.29].RE_CIRE_Reports.dbo.Report_ListingLevel_Impressions_Daily_ByUser WITH (NOLOCK)
-		WHERE DetailPageView_Count > 0
-		
-		UNION
-		
-		SELECT Iduser
-			,Idlisting
-			,ReportDate
-			,DetailPageView_Count
-		FROM [172.20.29.29].RE_Independent_Brokers_Reports.dbo.Report_ListingLevel_Impressions_Daily_ByUser WITH (NOLOCK)
-		WHERE DetailPageView_Count > 0
-		
+
 		UNION
 		
 		SELECT Iduser
@@ -333,6 +315,7 @@ BEGIN
 	EXEC usp_CRM_Saved_Searches_Listings_Notification
 	
 END
+GO
 
 GRANT EXEC
 	ON [dbo].usp_Cache_RefreshPortfolio
