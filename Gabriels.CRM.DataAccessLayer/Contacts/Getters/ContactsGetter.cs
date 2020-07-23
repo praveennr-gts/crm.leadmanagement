@@ -27,7 +27,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 
 		public async Task<Tuple<IEnumerable<ContactESInfo>, int>> GetAsync(
 																	string accountHierarchy,
-																	int idAppUser,
+																	int sharedIdAppUser,
+																	int filterSharedIdAppUser,
 																	string idAgent,
 																	IEnumerable<int> idContacts,
 																	IEnumerable<string> tags,
@@ -69,10 +70,11 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 
 				var syncWithResourceFilter = _contactSearchFilterProvider.GetSyncWithResourceFilter(syncWithResource);
 
-				var sharedIdAppUserContactFilter = _contactSearchFilterProvider.GetSharedIdAppUserContactFilter(idAppUser);
-
+				var sharedIdAppUserContactFilter = _contactSearchFilterProvider.GetSharedIdAppUserContactFilter(sharedIdAppUser);
+				var filterSharedIdAppUserContactFilter = _contactSearchFilterProvider.GetSharedIdAppUserContactFilter(filterSharedIdAppUser);
+				
 				var queryContainer = syncWithResourceFilter && miscFilter &&
-				                     (sharedIdAppUserContactFilter || agentFilter &&
+				                     ((agentFilter || sharedIdAppUserContactFilter) && filterSharedIdAppUserContactFilter &&
 				                      (accountFilter || secondaryOwnerFilter));
 
 				var sortDescriptor = _contactSortDescriptorProvider.GetSortDescriptor(orderBy, orderAscending);
