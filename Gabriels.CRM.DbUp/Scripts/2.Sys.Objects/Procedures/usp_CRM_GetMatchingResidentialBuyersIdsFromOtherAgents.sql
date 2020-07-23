@@ -8,70 +8,101 @@ IF OBJECT_ID('usp_CRM_GetMatchingResidentialBuyersIdsFromOtherAgents') IS NOT NU
 	DROP PROCEDURE usp_CRM_GetMatchingResidentialBuyersIdsFromOtherAgents
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_GetMatchingResidentialBuyersIdsFromOtherAgents] @IdContact INT
-	,@Country NVARCHAR(30) = NULL
-	,@State NVARCHAR(50) = NULL
-	,@City NVARCHAR(50) = NULL
-	,@Zip NVARCHAR(20) = NULL
+CREATE PROCEDURE [dbo].[usp_CRM_GetMatchingResidentialBuyersIdsFromOtherAgents] 
+	@IdContact INT,
+	@Country NVARCHAR(30) = NULL,
+	@State NVARCHAR(50) = NULL,
+	@City NVARCHAR(50) = NULL
 AS
 BEGIN
-	DECLARE @IdAccount INT
-		,@IdAccountGroup INT
-		,@IdAgent VARCHAR(30)
+	DECLARE 
+		@IdAccount INT,
+		@IdAccountGroup INT,
+		@IdAgent VARCHAR(30),
+		@AccountHierarchy VARCHAR(200),
+		@RegionId VARCHAR(30),
+		@PortNo INT,
+		@IdWebsite INT;
 
-	SELECT @IdAccount = IdAccount
-		,@IdAccountGroup = IdAccountGroup
-		,@IdAgent = Idagent
+	SELECT 
+		@IdAccount = IdAccount,
+		@IdAccountGroup = IdAccountGroup,
+		@IdAgent = IdAgent,
+		@AccountHierarchy = AccountHierarchy
 	FROM Contact
 	WHERE IdContact = @IdContact
 
-	SELECT DISTINCT a.Idcontact
-	FROM contact a
-	INNER JOIN lead b ON a.IdContact = b.IdContact
-	INNER JOIN AppUser d ON a.IdAgent = d.IdRecord
-		AND d.RecordType = 2
-	LEFT JOIN LeadRecordAssociation f ON b.IdLead = f.IdLead
-	INNER JOIN Cache_ParentAccounts CP ON CP.IdAccountGroup = a.IdAccountGroup
-	LEFT JOIN Configuration_WebsitePrimaryAccount PA ON CP.IdWebsite = PA.IdWebsite
+	--Gets the IdWebsite
+	SELECT 
+		@IdWebsite = ClientIdWebSite
+	FROM Cache_ParentAccounts
+	WHERE IdAccountGroup = @IdAccountGroup
+		AND IdAccount = @IdAccount
+
+	--Gets the PortNo for DX data
+	SELECT 
+		@PortNo = [Port]
+	FROM [ext].[vw_RENO_Pipelines]
+	WHERE IdWebsite = @IdWebsite
+		AND IdPipelineType = 1;
+
+	--Gets the RegionId by if the region exists under a specific platform
+	SELECT
+		@RegionId = CAST(@RegionId AS VARCHAR(30))
+	FROM [ext].[vw_DX_G_Region]
+	WHERE PortNo = @PortNo 
+		AND CityName = @City
+		AND StateAbbr = @State
+		AND CountryAbbr = @Country;
+			
+	--Gets the RegionId by if the region exists under all platforms
+	IF @RegionId IS NULL
+	BEGIN
+		SELECT
+			@RegionId = CAST(@RegionId AS VARCHAR(30))
+		FROM [ext].[vw_DX_G_Region]
+		WHERE PortNo = 0
+			AND CityName = @City
+			AND StateAbbr = @State
+			AND CountryAbbr = @Country;
+	END
+	
+	SELECT DISTINCT 
+		a.IdContact
+	FROM Contact a	
+		INNER JOIN AppUser d 
+			ON a.IdAgent = d.IdRecord
+			AND d.RecordType = 2
+		INNER JOIN ContactLocation cl
+			ON a.IdContact = cl.IdContact	
+		INNER JOIN ContactTypes ct
+			ON a.IdContact = ct.IdContact
+			AND ct.IdContactType = 5 -- Residential Buyer	
+		INNER JOIN Cache_ParentAccounts CP 
+			ON CP.IdAccountGroup = a.IdAccountGroup
+		LEFT JOIN Configuration_WebsitePrimaryAccount PA 
+			ON CP.IdWebsite = PA.IdWebsite	
 	WHERE a.IdAccountGroup = @IdAccountGroup
 		AND (
-			(
-				a.IdAccount = @IdAccount
-				AND PA.IdWebsite IS NOT NULL
+				(
+					a.IdAccount = @IdAccount
+					AND PA.IdWebsite IS NOT NULL
 				)
-			OR PA.IdWebsite IS NULL
+				OR PA.IdWebsite IS NULL
 			)
 		AND a.Active = 1
-		AND a.IdAgent <> @IdAgent
-		AND 1 = CASE 
-			WHEN ISNULL(@Country, '') = ''
-				THEN 1
-			WHEN ISNULL(f.Country, '') = @Country
-				THEN 1
-			ELSE 0
-			END
-		AND 1 = CASE 
-			WHEN ISNULL(@State, '') = ''
-				THEN 1
-			WHEN ISNULL(f.STATE, '') = @State
-				THEN 1
-			ELSE 0
-			END
-		AND 1 = CASE 
-			WHEN ISNULL(@City, '') = ''
-				THEN 1
-			WHEN ISNULL(f.City, '') = @City
-				THEN 1
-			ELSE 0
-			END
-		AND 1 = CASE 
-			WHEN ISNULL(@Zip, '') = ''
-				THEN 1
-			WHEN ISNULL(f.Zip, '') = @Zip
-				THEN 1
-			ELSE 0
-			END
+		AND a.IdAgent <> @IdAgent		
+		AND 
+			(
+				@RegionId LIKE CAST(cl.IdRegion AS NVARCHAR(30)) + '%'
+				OR
+				CAST(cl.IdRegion AS NVARCHAR(30)) LIKE @RegionId + '%'
+			);
+
 END
+
+
+
 GO
 
 GRANT EXEC
