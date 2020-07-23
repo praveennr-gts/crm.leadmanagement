@@ -516,6 +516,16 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 
 						return string.Empty;
 					}))
+				.ForMember(dst => dst.PriceDisplay, map =>
+					map.ResolveUsing(src =>
+					{
+						if (src.Price != null && !string.IsNullOrEmpty(src.Price.Display))
+						{
+							return src.Price.Display;
+						}
+
+						return string.Empty;
+					}))
 				.ForMember(dst => dst.PriceLocal, map =>
 					map.ResolveUsing(src =>
 					{
