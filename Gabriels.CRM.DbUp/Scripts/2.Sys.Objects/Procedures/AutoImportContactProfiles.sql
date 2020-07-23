@@ -41,7 +41,7 @@ BEGIN
 	DECLARE @IdAccountGroup INT
 		,@IdAccount INT
 		,@IdWebsite INT
-		,@ToProceed BIT
+		,@ToProceed BIT = 0
 		,@IdProfileType INT
 		,@IdLead INT
 		,@IdRecord VARCHAR(30)
