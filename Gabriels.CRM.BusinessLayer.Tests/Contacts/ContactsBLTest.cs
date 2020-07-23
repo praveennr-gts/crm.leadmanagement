@@ -1466,7 +1466,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			matchingResidentialBuyerIdsGetter
 				.Setup(
 						getter =>
-							getter.GetMatchingResidentialBuyerIdsByAgentAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()))
+							getter.GetMatchingResidentialBuyerIdsByAgentAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()))
 				.Returns(Task.FromResult<IEnumerable<int>>(new List<int>()));
 
 			matchingResidentialBuyersByIdsSearcher
@@ -1501,7 +1501,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			matchingResidentialBuyerIdsGetter
 				.Setup(
 						getter =>
-							getter.GetOwnMatchingResidentialBuyerIdsWithRankAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()))
+							getter.GetOwnMatchingResidentialBuyerIdsWithRankAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()))
 				.Returns(Task.FromResult<IEnumerable<ContactPreferenceInfo>>(new List<ContactPreferenceInfo>()));
 
 			matchingResidentialBuyersByIdsSearcher
@@ -1571,7 +1571,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			matchingResidentialBuyerIdsGetter
 				.Setup(
 					getter =>
-						getter.GetMatchingResidentialBuyersIdsFromOtherAgentsAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()))
+						getter.GetMatchingResidentialBuyersIdsFromOtherAgentsAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()))
 				.Returns(Task.FromResult<IEnumerable<int>>(new List<int>()));
 
 			var agentsWithMatchingResidentialBuyersSearcher = new AgentsWithMatchingResidentialBuyersSearcher(agentsWithMatchingResidentialBuyersGetter.Object, contactsByContactIdsResultGetter.Object, matchingResidentialBuyerIdsGetter.Object, accountDAL.Object);
@@ -1603,7 +1603,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			matchingResidentialBuyerIdsGetter
 				.Setup(
 						getter =>
-							getter.GetListingOwnMatchingResidentialBuyersIdsAndMatchTypeAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()))
+							getter.GetListingOwnMatchingResidentialBuyersIdsAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()))
 				.Returns(Task.FromResult<IEnumerable<ContactRankInfo>>(new List<ContactRankInfo>()));
 
 			matchingResidentialBuyersByIdsSearcher
@@ -1661,7 +1661,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			matchingResidentialBuyerIdsGetter
 				.Setup(
 					getter =>
-						getter.GetListingMatchingResidentialBuyersIdsFromOtherAgents(It.IsAny<int>(), It.IsAny<IEnumerable<StringValueInfo>>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()))
+						getter.GetListingMatchingResidentialBuyersIdsFromOtherAgents(It.IsAny<int>(), It.IsAny<IEnumerable<StringValueInfo>>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()))
 				.Returns(Task.FromResult<IEnumerable<int>>(new List<int>()));
 
 			listingsBL

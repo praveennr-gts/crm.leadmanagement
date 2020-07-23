@@ -22,7 +22,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 		{
 			
 		}
-		public async Task<IEnumerable<int>> GetMatchingResidentialBuyerIdsByAgentAsync(int idAppUser, int idContact, string country, string state, string city, string zip)
+		public async Task<IEnumerable<int>> GetMatchingResidentialBuyerIdsByAgentAsync(int idAppUser, int idContact, string country, string state, string city)
 		{
 			return await QueryAsync<int>("usp_CRM_GetMatchingResidentialBuyerIdsByAgent", new
 			{
@@ -30,49 +30,44 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 				IdContact = idContact,
 				Country = country, 
 				State = state, 
-				City = city, 
-				Zip = zip
+				City = city
 			});
 		}
 
-		public async Task<IEnumerable<ContactPreferenceInfo>> GetOwnMatchingResidentialBuyerIdsWithRankAsync(int idContact, string country, string state, string city, string zip)
+		public async Task<IEnumerable<ContactPreferenceInfo>> GetOwnMatchingResidentialBuyerIdsWithRankAsync(int idContact, string country, string state, string city)
 		{
 			return await QueryAsync<ContactPreferenceInfo>("usp_CRM_GetOwnMatchingResidentialBuyerIdsWithRank", new
 			{
 				IdContact = idContact,
 				Country = country,
 				State = state,
-				City = city,
-				Zip = zip
+				City = city
 			});
 		}
 
-		public async Task<IEnumerable<int>> GetMatchingResidentialBuyersIdsFromOtherAgentsAsync(int idContact, string country, string state, string city, string zip)
+		public async Task<IEnumerable<int>> GetMatchingResidentialBuyersIdsFromOtherAgentsAsync(int idContact, string country, string state, string city)
 		{
 			return await QueryAsync<int>("usp_CRM_GetMatchingResidentialBuyersIdsFromOtherAgents", new
 			{
 				IdContact = idContact,
 				Country = country,
 				State = state,
-				City = city,
-				Zip = zip
+				City = city
 			});
 		}
 
-		public async Task<IEnumerable<ContactRankInfo>> GetListingOwnMatchingResidentialBuyersIdsAndMatchTypeAsync(int idAppUserContext, string country, string state, string city, string zip, string address = null)
+		public async Task<IEnumerable<ContactRankInfo>> GetListingOwnMatchingResidentialBuyersIdsAsync(int idAppUserContext, string country, string state, string city)
 		{
-			return await QueryAsync<ContactRankInfo>("usp_CRM_GetListingOwnMatchingResidentialBuyersIdsAndMatchType", new
+			return await QueryAsync<ContactRankInfo>("usp_CRM_GetListingOwnMatchingResidentialBuyersIds", new
 			{
 				IdAppUserContext = idAppUserContext,
 				Country = country,
 				State = state,
-				City = city,
-				Zip = zip,
-				Address = address
+				City = city
 			});
 		}
 		
-		public async Task<IEnumerable<int>> GetListingMatchingResidentialBuyersIdsFromOtherAgents(int idAppUserContext, IEnumerable<StringValueInfo> listingIdAgents, string country, string state, string city, string zip)
+		public async Task<IEnumerable<int>> GetListingMatchingResidentialBuyersIdsFromOtherAgents(int idAppUserContext, IEnumerable<StringValueInfo> listingIdAgents, string country, string state, string city)
 		{
 			return await QueryAsync<int>("usp_CRM_GetListingMatchingResidentialBuyersIdsFromOtherAgents", new
 			{
@@ -80,8 +75,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 				ListingIdAgents = (listingIdAgents ?? new List<StringValueInfo>()).AsTableValuedParameter(TVPType.String, TVPColumnDefinition.StringType),
 				Country = country,
 				State = state,
-				City = city,
-				Zip = zip
+				City = city
 			});
 
 		}
