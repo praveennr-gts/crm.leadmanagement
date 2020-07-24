@@ -584,8 +584,12 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 				.Setup(getter => getter.GetPocketListing(It.IsAny<PocketListingInfo>()))
 				.Returns(new PocketListing());
 
-			listingDAL.Setup(dal => dal.GetPocketListingsAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>()))
-				.Returns(Task.FromResult((IEnumerable<PocketListingInfo>) (new List<PocketListingInfo>())));
+			listingDAL.Setup(dal => dal.GetPocketListingsAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(),
+					It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(),
+					It.IsAny<bool>()))
+				.Returns(Task.FromResult((Tuple<IEnumerable<PocketListingInfo>, IEnumerable<int>>) (new
+					Tuple<IEnumerable<PocketListingInfo>, IEnumerable<int>>(new List<PocketListingInfo>(),
+						new List<int>()))));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
 				.Returns(new ApplicationUser {Website = new Website()});
 
@@ -594,7 +598,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 				listingESByListingESInfoGetter.Object);
 
 			//Act
-			var result = await listingsBL.GetPocketListingsAsync();
+			var result = await listingsBL.GetPocketListingsAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(),
+				It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>());
 
 			//Assert
 			Assert.IsNotNull(result);
