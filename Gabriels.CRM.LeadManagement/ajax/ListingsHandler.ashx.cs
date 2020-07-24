@@ -1,9 +1,12 @@
 ﻿using Gabriels.CRM.BusinessLayer.Account;
+using Gabriels.CRM.BusinessLayer.Calendar;
 using Gabriels.CRM.BusinessLayer.ComingSoonPropertyWebsite;
+using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.BusinessLayer.Contacts;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.Entities.Listings;
+using Gabriels.CRM.BusinessLayer.ListingNotes;
 using Gabriels.CRM.BusinessLayer.Listings;
 using Gabriels.CRM.BusinessLayer.ListingSearchFilters;
 using Gabriels.CRM.BusinessLayer.PropertyWebsite;
@@ -22,11 +25,8 @@ using System.Net;
 using System.Threading.Tasks;
 using System.Web;
 using System.Web.SessionState;
-using Gabriels.CRM.BusinessLayer.Configuration;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 using ContactType = Gabriels.CRM.BusinessLayer.Entities.Contacts.ContactType;
-using Gabriels.CRM.BusinessLayer.ListingNotes;
-using Gabriels.CRM.BusinessLayer.Calendar;
 
 namespace LeadManagement.ajax
 {
@@ -405,30 +405,25 @@ namespace LeadManagement.ajax
 									throw new AuthorizationException();
 								}
 
-								var pocketListings = await ListingsBL.GetPocketListingsAsync();
-								if (pocketListings != null)
+								var recordsFrom = ActionParameters.GetIntOrNull("from") ?? 0;
+								var recordsTo = ActionParameters.GetIntOrNull("to") ?? 10;
+								var showActive = ActionParameters.GetString("showActive"); //default value is null
+								var searchTerm = ActionParameters.GetString("searchTerm"); //default value is null
+								var orderBy = ActionParameters.GetString("orderBy") ?? "AddrCity";
+								var orderAscending = ActionParameters.GetBoolorNull("orderAscending") ?? false;
+
+								var pocketListings = await ListingsBL.GetPocketListingsAsync(recordsFrom, recordsTo,
+									showActive, searchTerm, orderBy, orderAscending);
+
+								return new ProcessActionResult
 								{
-									var count = ActionParameters.GetInt("count");
-
-									result.Status = true;
-									result.Data = new
+									Status = true,
+									Data = new
 									{
-										totalListingCount = pocketListings.Count(),
-										listings = count> 0 ? pocketListings.Take(count) : pocketListings
-									};
-								}
-								else
-								{
-									result.Status = false;
-									result.Data = new
-									{
-										totalListingCount = 0,
-										listings = new List<string>()
-									};
-								}
-
-								break;
-
+										campaigns = pocketListings.Item1,
+										TotalResults = pocketListings.Item2
+									}
+								};
 							}
 
 							case 4:
@@ -439,7 +434,9 @@ namespace LeadManagement.ajax
 									throw new AuthorizationException();
 								}
 
-								var offlineFilteredListings = await ListingsBL.GetFilteredListingsAsync(ActionParameters.GetParameters(), elasticSearchType: ElasticSearchType.OfflineListings);
+								var offlineFilteredListings = await ListingsBL.GetFilteredListingsAsync(
+									ActionParameters.GetParameters(),
+									elasticSearchType: ElasticSearchType.OfflineListings);
 
 								result.Status = true;
 								result.Data = new

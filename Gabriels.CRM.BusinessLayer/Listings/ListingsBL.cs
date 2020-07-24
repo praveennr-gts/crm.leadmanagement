@@ -263,20 +263,22 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			return listingImpressionsReportData;
 		}
 
-		public async Task<IEnumerable<PocketListing>> GetPocketListingsAsync()
+		public async Task<Tuple<List<PocketListing>, int>> GetPocketListingsAsync(int recordsFrom, int recordsTo,
+			string showActive, string searchTerm, string orderBy, bool orderAscending)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-
-			var result = await _listingsDAL.GetPocketListingsAsync(user.IdAccount, user.IdAccountGroup, user.IdAgent);
+			var result = await _listingsDAL.GetPocketListingsAsync(user.IdAccount, user.IdAccountGroup, user.IdAgent,
+				recordsFrom, recordsTo, showActive, searchTerm, orderBy, orderAscending);
 
 			var pocketListings = new List<PocketListing>();
 
-			if (result != null)
+			if (result != null && result.Item1.Any())
 			{
-				pocketListings = result.ToList().ConvertAll(pl => _pocketListingByPocketListingInfoGetter.GetPocketListing(pl));
+				pocketListings = result.Item1.ToList().ConvertAll(pocketListingInfo =>
+					_pocketListingByPocketListingInfoGetter.GetPocketListing(pocketListingInfo));
 			}
-			return pocketListings;
 
+			return new Tuple<List<PocketListing>, int>(pocketListings, result?.Item2.FirstOrDefault() ?? 0);
 		}
 
 		public async Task<PocketListing> GetPocketListingByIdAsync(int idListing, int idAppUserContext = -1)

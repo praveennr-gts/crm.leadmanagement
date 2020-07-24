@@ -133,10 +133,11 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 				new {IdAppUserContext = idAppUserContext});
 		}
 
-		public async Task<IEnumerable<PocketListingInfo>> GetPocketListingsAsync(int idAccount, int idAccountGroup,
-			string idAgent)
+		public async Task<Tuple<IEnumerable<PocketListingInfo>, IEnumerable<int>>> GetPocketListingsAsync(
+			int idAccount, int idAccountGroup, string idAgent, int recordsFrom, int recordsTo, string showActive,
+			string searchTerm, string orderBy, bool orderAscending)
 		{
-			return await QueryAsync<PocketListingInfo>("usp_Listing_GetPocketListings",
+			return await QueryMultipleAsync<PocketListingInfo, int>("usp_Listing_GetPocketListings",
 				new {IdAccount = idAccount, IdAccountGroup = idAccountGroup, IdAgent = idAgent});
 		}
 
