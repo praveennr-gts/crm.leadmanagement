@@ -70,7 +70,7 @@ BEGIN
 				)
 		LEFT JOIN AppUser ap ON a.IdAgent = ap.IdRecord
 			AND ap.IdAccountGroup = @IdAccountGroup
-		LEFT JOIN AppUser_Contexts auc ON ap.IdAppUser = auc.IdAppUser
+		LEFT JOIN AppUser_Contexts auc ON ap.IdAppUser = auc.IdAppUser AND auc.IsDefault = 1
 		LEFT JOIN AppUser_Context_Roles aucr ON aucr.IdAppUserContext = auc.IdAppUserContext
 		LEFT JOIN Roles r WITH (NOLOCK) ON aucr.IdRole = r.IdRole
 			AND r.IdWebsite = @IdWebsite

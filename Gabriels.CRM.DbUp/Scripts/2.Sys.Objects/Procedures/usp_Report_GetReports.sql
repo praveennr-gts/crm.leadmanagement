@@ -29,7 +29,7 @@ BEGIN
 			,@IdRole = a.IdRole
 		FROM Roles a
 				INNER JOIN AppUser_Context_Roles b ON a.IdRole = b.IdRole
-				INNER JOIN AppUser_Contexts c ON b.IdAppUserContext = c.IdAppUserContext
+				INNER JOIN AppUser_Contexts c ON b.IdAppUserContext = c.IdAppUserContext AND c.IsDefault  = 1
 				INNER JOIN AppUser d ON c.IdAppUser = d.IdAppUser
 				WHERE d.AuthenticationToken = @AuthenticationToken
 					
