@@ -711,9 +711,25 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 							? src.Size.Interior.Metric.Display
 							: string.Empty))
 				.ForMember(dst => dst.Subdivision, map => map.ResolveUsing(src => src.Addresses != null && src.Addresses.Length > 0 && src.Addresses[0].Subdivision.Value != null ? src.Addresses[0].Subdivision.Value : string.Empty))
+				.ForMember(dst => dst.UnitAptId, map => map.ResolveUsing(src => src.BuildingOrCommunity != null && !string.IsNullOrEmpty(src.BuildingOrCommunity.UnitId) ? src.BuildingOrCommunity.UnitId : string.Empty))
 				.ForMember(dst => dst.VideoEmbedCode, map => map.ResolveUsing(src => src.Media != null && !string.IsNullOrEmpty(src.Media.VideoEmbedCode) ? src.Media.VideoEmbedCode : string.Empty))
 				.ForMember(dst => dst.VideoTour, map => map.ResolveUsing(src => src.Media != null && !string.IsNullOrEmpty(src.Media.VideoTour) ? src.Media.VideoTour : string.Empty))
-				.ForMember(dst => dst.VirtualTour, map => map.ResolveUsing(src => src.Media != null && !string.IsNullOrEmpty(src.Media.VirtualTour) ? src.Media.VirtualTour : string.Empty));
+				.ForMember(dst => dst.VirtualTour, map => map.ResolveUsing(src =>
+				{
+					if (src.Media != null)
+					{
+						if (!string.IsNullOrEmpty(src.Media.VirtualTour3D))
+						{
+							return src.Media.VirtualTour3D;
+						}
+
+						if (!string.IsNullOrEmpty(src.Media.VirtualTour))
+						{
+							return src.Media.VirtualTour;
+						}
+					}
+					return string.Empty;
+				}));
 		}
 	}
 }

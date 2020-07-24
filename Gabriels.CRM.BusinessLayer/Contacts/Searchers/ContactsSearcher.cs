@@ -108,7 +108,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 				idAgent = string.Empty;
 			}
 
-			var sharedIdAppUser = string.Equals(idAgent, user.IdAgent) ? user.IdAppUser : 0;
+			var sharedIdAppUser = user.IsAgent && !_authorizationManager.UserHasConsultantBehaviour && string.Equals(idAgent, user.IdAgent) ? user.IdAppUser : 0;
+			var sharedFilterIdAppUser = user.IsAgent && !_authorizationManager.UserHasConsultantBehaviour && !string.Equals(idAgent, user.IdAgent) ? user.IdAppUser : 0;
 
 			var consultants = idAppUserConsultant != null ? new List<int> {idAppUserConsultant.Value} : null;
 			if (_authorizationManager.UserHasConsultantBehaviour && user.IsAgent)
@@ -168,7 +169,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 
 			if (_authorizationManager.UserHasClearingCenterManagerBehaviour)
 			{
-				contacts = await _contactsForClearingCenterManagerGetter.GetAsync(user.AccountHierarchy, sharedIdAppUser,
+				contacts = await _contactsForClearingCenterManagerGetter.GetAsync(user.AccountHierarchy,
 					idAgent?.ToLower(), idContactsCollection, tags, sharedTags, recordsFrom, recordsTo - recordsFrom,
 					searchTerm?.ToLower(), orderBy, orderAscending, contactTypeKeys, excludedContactTypeKeys,
 					contactStatusesKeys, leadTypeKeys, new List<int> { user.IdAppUser }, consultants,
@@ -176,7 +177,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			}
 			else
 			{
-				contacts = await _contactsGetter.GetAsync(user.AccountHierarchy, sharedIdAppUser,
+				contacts = await _contactsGetter.GetAsync(user.AccountHierarchy, sharedIdAppUser, sharedFilterIdAppUser,
 					idAgent?.ToLower(), idContactsCollection, tags, sharedTags, recordsFrom, recordsTo - recordsFrom,
 					searchTerm?.ToLower(), orderBy, orderAscending, contactTypeKeys, excludedContactTypeKeys,
 					contactStatusesKeys, leadTypeKeys, leadFlag, consultants, secondaryOwnerAssignment,
