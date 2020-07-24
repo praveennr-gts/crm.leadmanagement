@@ -410,7 +410,7 @@ namespace LeadManagement.ajax
 								var showActive = ActionParameters.GetString("showActive"); //default value is null
 								var searchTerm = ActionParameters.GetString("searchTerm"); //default value is null
 								var orderBy = ActionParameters.GetString("orderBy") ?? "AddrCity";
-								var orderAscending = ActionParameters.GetBoolorNull("orderAscending") ?? false;
+								var orderAscending = ActionParameters.GetBoolorNull("orderAscending") ?? true;
 
 								var pocketListings = await ListingsBL.GetPocketListingsAsync(recordsFrom, recordsTo,
 									showActive, searchTerm, orderBy, orderAscending);
@@ -420,7 +420,7 @@ namespace LeadManagement.ajax
 									Status = true,
 									Data = new
 									{
-										campaigns = pocketListings.Item1,
+										PocketListings = pocketListings.Item1,
 										TotalResults = pocketListings.Item2
 									}
 								};
