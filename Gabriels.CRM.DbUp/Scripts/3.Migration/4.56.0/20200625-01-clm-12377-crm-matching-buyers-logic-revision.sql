@@ -1,0 +1,11 @@
+IF OBJECT_ID('usp_CRM_GetListingOwnMatchingResidentialBuyersIdsWithRank') IS NOT NULL
+	DROP PROCEDURE usp_CRM_GetListingOwnMatchingResidentialBuyersIdsWithRank
+GO
+
+IF OBJECT_ID('usp_CRM_GetListingOwnMatchingResidentialBuyersIdsAndMatchType') IS NOT NULL
+	DROP PROCEDURE usp_CRM_GetListingOwnMatchingResidentialBuyersIdsAndMatchType
+GO
+
+IF OBJECT_ID('usp_CRM_GetMatchingResidentialBuyersResultsByIdListing') IS NOT NULL
+	DROP PROCEDURE usp_CRM_GetMatchingResidentialBuyersResultsByIdListing
+GO

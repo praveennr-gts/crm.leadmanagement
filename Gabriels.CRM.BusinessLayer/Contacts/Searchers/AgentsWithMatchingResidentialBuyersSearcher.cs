@@ -67,7 +67,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 
 			SellerESInfo sellerESInfo = contactES?.Preference?.Seller ?? new SellerESInfo();
 
-			var matchingBuyersIds = await _matchingResidentialBuyerIdsGetter.GetMatchingResidentialBuyersIdsFromOtherAgentsAsync(idContact, sellerESInfo.Country, sellerESInfo.State, sellerESInfo.City, sellerESInfo.Zip);
+			var matchingBuyersIds = await _matchingResidentialBuyerIdsGetter.GetMatchingResidentialBuyersIdsFromOtherAgentsAsync(idContact, sellerESInfo.Country, sellerESInfo.State, sellerESInfo.City);
 
 			if (!matchingBuyersIds.ToList().Any())
 			{
@@ -134,8 +134,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			var matchingBuyersIds = await _matchingResidentialBuyerIdsGetter.GetListingMatchingResidentialBuyersIdsFromOtherAgents(user.CurrentContext.IdAppUserContext,
 				listingIdAgents.ConvertAll(item => new DataAccessLayer.Entities.Common.StringValueInfo { Value = item }),
 				listing.NameCountryISO3, listing.AddrStateAbbr,
-				listing.AddrCity,
-				listing.AddrZip);
+				listing.AddrCity);
 
 			if (!matchingBuyersIds.ToList().Any())
 			{

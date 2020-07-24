@@ -211,6 +211,8 @@ namespace Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing
 
 		public string Price { get; set; }
 
+		public string PriceDisplay { get; set; }
+
 		[ScriptIgnore]
 		public double PriceLocal { get; set; }
 
