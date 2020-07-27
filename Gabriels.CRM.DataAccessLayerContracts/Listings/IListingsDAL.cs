@@ -46,8 +46,10 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Listings
 		Task<IEnumerable<string>> GetDailyQuickLookListingsByRegionAsync(int idAppUser, string region);
 
 		Task<Tuple<IEnumerable<ListingImpressionsInfo>, IEnumerable<ListingLeadInfo>>> GetlistingImpressionsReportDataAsync(int idAccountGroup, int idAccount, string idListing, int mode, DateTime? startDate, DateTime? endDate);
-		
-		Task<IEnumerable<PocketListingInfo>> GetPocketListingsAsync(int idAccount, int idAccountGroup, string idAgent);
+
+		Task<Tuple<IEnumerable<PocketListingInfo>, IEnumerable<int>>> GetPocketListingsAsync(int idAccount,
+			int idAccountGroup, string idAgent, int recordsFrom, int recordsTo, string showActive, string searchTerm,
+			string orderBy, bool orderAscending);
 
 		Task<PocketListingInfo> GetPocketListingByIdAsync(int idAppUserContext, int idListing);
 		

@@ -56,23 +56,25 @@ BEGIN
 
 	--Gets the RegionId by if the region exists under a specific platform
 	SELECT
-		@RegionId = CAST(@RegionId AS VARCHAR(30))
+		@RegionId = CAST(RegionId AS VARCHAR(30))
 	FROM [ext].[vw_DX_G_Region]
 	WHERE PortNo = @PortNo 
 		AND CityName = @City
 		AND StateAbbr = @State
-		AND CountryAbbr = @Country;
+		AND CountryAbbr = @Country
+		AND SRLevel = 70;
 			
 	--Gets the RegionId by if the region exists under all platforms
 	IF @RegionId IS NULL
 	BEGIN
 		SELECT
-			@RegionId = CAST(@RegionId AS VARCHAR(30))
+			@RegionId = CAST(RegionId AS VARCHAR(30))
 		FROM [ext].[vw_DX_G_Region]
 		WHERE PortNo = 0
 			AND CityName = @City
 			AND StateAbbr = @State
-			AND CountryAbbr = @Country;
+			AND CountryAbbr = @Country
+			AND SRLevel = 70;
 	END
 
 

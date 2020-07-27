@@ -56,7 +56,7 @@ BEGIN
 	WHERE IdLead = @IdLead
 
 	
-	IF @RemoveContact = 'Y'
+	IF @RemoveContact = 'Y' AND @IdContact > 0
 		BEGIN
 			UPDATE dbo.Contact
 			SET Active = 0

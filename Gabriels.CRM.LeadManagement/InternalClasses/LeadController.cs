@@ -571,8 +571,9 @@ namespace Gabriels.CRM.LeadManagement
 			{
 				new SqlParameter("@IdAppUser", idAppUser),
 				new SqlParameter("@IdLead", idLead),
-				new SqlParameter("@RemoveContact", idContact == 0 ? 'Y' : 'N'),
-				new SqlParameter("@MarkSpam", markAsSpam ? 'Y' : 'N')
+				new SqlParameter("@MarkSpam", markAsSpam ? 'Y' : 'N'),
+				new SqlParameter("@RemoveContact", idContact != 0 ? 'Y' : 'N'),
+				new SqlParameter("@IdContact ", idContact)
 			};
 			try
 			{
