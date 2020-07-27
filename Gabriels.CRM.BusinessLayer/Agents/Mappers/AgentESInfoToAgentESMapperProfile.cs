@@ -41,7 +41,7 @@ namespace Gabriels.CRM.BusinessLayer.Agents.Mappers
 							: string.Empty))
 				.ForMember(dst => dst.Agent1Name,
 					map => map.ResolveUsing(src =>
-						src.Meta != null && string.IsNullOrEmpty(src.Meta.Name) ? src.Meta.Name : string.Empty))
+						src.Meta != null && !string.IsNullOrEmpty(src.Meta.Name) ? src.Meta.Name : string.Empty))
 				.ForMember(dst => dst.AgentDesignation,
 					map => map.ResolveUsing(src =>
 						src.Features != null && src.Features.Designations != null
@@ -49,7 +49,7 @@ namespace Gabriels.CRM.BusinessLayer.Agents.Mappers
 							: string.Empty))
 				.ForMember(dst => dst.Agent1NameLast,
 					map => map.ResolveUsing(src =>
-						src.Meta != null && string.IsNullOrEmpty(src.Meta.LastName) ? src.Meta.LastName : string.Empty))
+						src.Meta != null && !string.IsNullOrEmpty(src.Meta.LastName) ? src.Meta.LastName : string.Empty))
 				.ForMember(dst => dst.AgentPhonePrimary,
 					map => map.ResolveUsing(src =>
 					{
@@ -63,7 +63,7 @@ namespace Gabriels.CRM.BusinessLayer.Agents.Mappers
 					}))
 				.ForMember(dst => dst.AgentTitle,
 					map => map.ResolveUsing(src =>
-						src.Description != null && string.IsNullOrEmpty(src.Description.Title)
+						src.Description != null && !string.IsNullOrEmpty(src.Description.Title)
 							? src.Description.Title
 							: string.Empty))
 				.ForMember(dst => dst.FacebookUrl,
@@ -106,7 +106,7 @@ namespace Gabriels.CRM.BusinessLayer.Agents.Mappers
 				.ForMember(dst => dst.PrimaryAgentProfile,
 					map => map.ResolveUsing(src =>
 						src.Description != null && src.Description.Details != null &&
-						string.IsNullOrEmpty(src.Description.Details.Full.Value)
+						!string.IsNullOrEmpty(src.Description.Details.Full.Value)
 							? src.Description.Details.Full.Value
 							: string.Empty))
 				.ForMember(dst => dst.PrimaryContactEmail,
