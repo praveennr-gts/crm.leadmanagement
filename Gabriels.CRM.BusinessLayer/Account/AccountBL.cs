@@ -72,22 +72,20 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		private async Task<ApplicationUser> GetApplicationUserFromApplicationUserInfoAsync(ApplicationUserInfo applicationUserInfo)
 		{
 			var applicationUser = Mapper.Map<ApplicationUser>(applicationUserInfo);
-
 			if (applicationUser == null)
 			{
 				return null;
 			}
 
 			applicationUser.UnparsedConfiguration = GetFeatureConfiguration(applicationUser.IdAppUser, applicationUserInfo.FeatureConfiguration, applicationUserInfo.UserFeatures);
-
 			applicationUser.Website = await GetAccountWebsiteInfoAsync(applicationUser.IdAccountGroup, applicationUser.IdAccount);
-
-			if (applicationUser.Website == null) return null;
+			if (applicationUser.Website == null)
+			{
+				return null;
+			}
 
 			var contextsTask = _authorizationBL.GetApplicationUserContextsAsync(applicationUser.IdAppUser);
-
 			var agentInfo = await _accountDAL.GetAgentInfoByAuthenticationTokenAsync(applicationUser.Token);
-
 			if (agentInfo != null)
 			{
 				applicationUser.Name = agentInfo.AgentName;
@@ -106,14 +104,28 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			}
 
 			applicationUser.Contexts = await contextsTask;
-
-			applicationUser.Permissions = _authorizationBL.GetPermissionsFromContexts(applicationUser.Contexts);
-
-			applicationUser.CurrentContext = applicationUser.Contexts.FirstOrDefault(ctx => ctx.IsDefault);
-
-			await UpdateApplicationUserInfoContextAsync(applicationUser.IdAppUser, applicationUser.CurrentContext.IdAppUserContext);
-
+			await SetPermissionsFromSingleContext(applicationUser);
+			
 			return applicationUser;
+		}
+
+		public async Task SetPermissionsFromSingleContext(ApplicationUser applicationUser, int idAppUserContext = 0)
+		{
+			// if idAppUserContext == 0,
+			//		if cookie with IdAppUserContext doesn't exists,
+			//			take the default context and set cookie with IdAppUserContext
+			//		if exists, take IdAppUserContext, do nothing
+			// if idAppUserContext != 0, set cookie with IdAppUserContext
+
+			applicationUser.CurrentContext = idAppUserContext == 0
+				? applicationUser.Contexts.FirstOrDefault(ctx => ctx.IsDefault)
+				: applicationUser.Contexts.FirstOrDefault(ctx => ctx.IdAppUserContext == idAppUserContext);
+
+			applicationUser.Permissions = _authorizationBL.GetPermissionsFromSingleContext(
+				applicationUser.CurrentContext);
+
+			await UpdateApplicationUserInfoContextAsync(applicationUser.IdAppUser,
+				applicationUser.CurrentContext?.IdAppUserContext ?? 0);
 		}
 
 		public async Task<Website> GetAccountWebsiteInfoAsync(int idAccountGroup, int idAccount)

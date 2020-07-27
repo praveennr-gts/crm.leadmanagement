@@ -18,6 +18,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 		Task<ApplicationUser> GetApplicationUserInfoByIdAppUserAsync(int idAppUser);
 
+		Task SetPermissionsFromSingleContext(ApplicationUser applicationUser, int idAppUserContext = 0);
+
 		Task<Website> GetAccountWebsiteInfoAsync(int idAccountGroup, int idAccount);
 
 		Task<Agent> GetAgentInfoByAuthenticationTokenAsync(string token);
