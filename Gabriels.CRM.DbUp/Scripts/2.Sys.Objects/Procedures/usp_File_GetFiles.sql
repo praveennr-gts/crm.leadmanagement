@@ -128,7 +128,7 @@ BEGIN
 				AND @AccountHierarchy LIKE FP.AccountHierarchy + '%'
 				)
 			OR (
-				FP.IsSharedWithAgents = 1
+				ISNULL(FP.IsSharedWithAgents,0) = 1
 				AND FP.IdAccountGroup = @IdAccountGroup
 				AND ISNULL(@IdAgent, '') <> ''
 				)
@@ -151,14 +151,14 @@ BEGIN
 				)
 			OR (
 				FP.IdAgent = ISNULL(@IdAgent, FP.IdAgent)
-				AND FP.IsSharedWithAgents <> 1
+				AND ISNULL(FP.IsSharedWithAgents,0) <> 1
 				)
 			OR (
 				ISNULL(@tag, '') = 'Company'
 				AND @ShareCompanyTagFiles = 1
 				)
 			OR (
-				FP.IsSharedWithAgents = 1
+				ISNULL(FP.IsSharedWithAgents,0) = 1
 				AND ISNULL(@IdAgent, '') <> ''
 				)
 			)
@@ -183,6 +183,7 @@ BEGIN
 				THEN FileName
 			END ASC
 END
+
 GO
 
 GRANT EXEC
