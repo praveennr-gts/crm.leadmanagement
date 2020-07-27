@@ -380,7 +380,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 				listingsQueryAccountFilterType = currentUser.PrivateListingsQueryAccountFilterType;
 				if (currentUser.IsAgent && string.IsNullOrEmpty(idAgents))
 				{
-					idAgents = filters.ContainsKey("idagentsfromteam") && filters["idagentsfromteam"] != null
+					idAgents = filters.ContainsKey("idagentsfromteam") && !string.IsNullOrEmpty(filters["idagentsfromteam"].ToString())
 						? filters["idagentsfromteam"].ToString()
 						: $"{currentUser.Website.ClientIdWebsite}-a-{currentUser.IdAgent}";
 				}
