@@ -36,6 +36,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var contactsDAL = new Mock<IContactsDAL>();
 			var contactsGetter = new Mock<IContactsGetter>();
 			var contactsForClearingCenterManagerGetter = new Mock<IContactsForClearingCenterManagerGetter>();
+			var contactsForClearingCenterAndCityRealtyGetter = new Mock<IContactsForClearingCenterAndCityRealtyGetter>();
 			var timeZoneBL = new Mock<ITimeZoneBL>();
 			var authorizationManager = new Mock<IAuthorizationManager>();
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
@@ -68,10 +69,14 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 
 			elasticSearchConfigurationProvider.Setup(provider => provider.Enabled).Returns(true);
 
-			var contactSearcher = new ContactsSearcher(contactsDAL.Object, contactsGetter.Object, contactsForClearingCenterManagerGetter.Object, authorizationManager.Object, applicationUserProvider.Object, configurationBL.Object,
-				accountDAL.Object, contactInfoByContactESInfoGetter.Object, metadataMapperFactory.Object,
-				contactCollectionConsultantProcessor.Object, contactCollectionCityRealtyClearingCenterConsultantProcessor.Object,
-				contactCollectionParentContactProcessor.Object, contactCollectionCompanyInfoProcessor.Object);
+			var contactSearcher = new ContactsSearcher(contactsDAL.Object, contactsGetter.Object,
+				contactsForClearingCenterManagerGetter.Object, authorizationManager.Object,
+				applicationUserProvider.Object, configurationBL.Object, accountDAL.Object,
+				contactInfoByContactESInfoGetter.Object, metadataMapperFactory.Object,
+				contactCollectionConsultantProcessor.Object,
+				contactCollectionCityRealtyClearingCenterConsultantProcessor.Object,
+				contactCollectionParentContactProcessor.Object, contactCollectionCompanyInfoProcessor.Object,
+				contactsForClearingCenterAndCityRealtyGetter.Object);
 
 			//Act
 			var result = await contactSearcher.SearchContactsAsync(It.IsAny<string>(), It.IsAny<string>(),
@@ -90,6 +95,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var contactsDAL = new Mock<IContactsDAL>();
 			var contactsGetter = new Mock<IContactsGetter>();
 			var contactsForClearingCenterManagerGetter = new Mock<IContactsForClearingCenterManagerGetter>();
+			var contactsForClearingCenterAndCityRealtyGetter = new Mock<IContactsForClearingCenterAndCityRealtyGetter>();
 			var timeZoneBL = new Mock<ITimeZoneBL>();
 			var authorizationManager = new Mock<IAuthorizationManager>();
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
@@ -124,18 +130,81 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 
 			elasticSearchConfigurationProvider.Setup(provider => provider.Enabled).Returns(true);
 
-			var contactSearcher = new ContactsSearcher(contactsDAL.Object, contactsGetter.Object, contactsForClearingCenterManagerGetter.Object, authorizationManager.Object, applicationUserProvider.Object, configurationBL.Object,
-				accountDAL.Object, contactInfoByContactESInfoGetter.Object, metadataMapperFactory.Object,
-				contactCollectionConsultantProcessor.Object, contactCollectionCityRealtyClearingCenterConsultantProcessor.Object,
-				contactCollectionParentContactProcessor.Object, contactCollectionCompanyInfoProcessor.Object);
+			var contactSearcher = new ContactsSearcher(contactsDAL.Object, contactsGetter.Object,
+				contactsForClearingCenterManagerGetter.Object, authorizationManager.Object,
+				applicationUserProvider.Object, configurationBL.Object, accountDAL.Object,
+				contactInfoByContactESInfoGetter.Object, metadataMapperFactory.Object,
+				contactCollectionConsultantProcessor.Object,
+				contactCollectionCityRealtyClearingCenterConsultantProcessor.Object,
+				contactCollectionParentContactProcessor.Object, contactCollectionCompanyInfoProcessor.Object,
+				contactsForClearingCenterAndCityRealtyGetter.Object);
 
 			//Act
-			var result =
-				await
-					contactSearcher.SearchContactsAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(),
-						It.IsAny<int>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(),
-						It.IsAny<IEnumerable<ContactType>>(), It.IsAny<IEnumerable<ContactType>>(), It.IsAny<IEnumerable<IntValue>>(),
-						It.IsAny<IEnumerable<IntValue>>(), It.IsAny<string>());
+			var result = await contactSearcher.SearchContactsAsync(It.IsAny<string>(), It.IsAny<string>(),
+				It.IsAny<string>(), It.IsAny<int>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<string>(),
+				It.IsAny<bool>(), It.IsAny<IEnumerable<ContactType>>(), It.IsAny<IEnumerable<ContactType>>(),
+				It.IsAny<IEnumerable<IntValue>>(), It.IsAny<IEnumerable<IntValue>>(), It.IsAny<string>());
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
+		[Test]
+		public async Task Test_SearchContactsForCityRealtyConsultantAsync()
+		{
+			//Arrange
+			var contactsDAL = new Mock<IContactsDAL>();
+			var contactsGetter = new Mock<IContactsGetter>();
+			var contactsForClearingCenterManagerGetter = new Mock<IContactsForClearingCenterManagerGetter>();
+			var contactsForClearingCenterAndCityRealtyGetter = new Mock<IContactsForClearingCenterAndCityRealtyGetter>();
+			var timeZoneBL = new Mock<ITimeZoneBL>();
+			var authorizationManager = new Mock<IAuthorizationManager>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			var configurationBL = new Mock<IConfigurationBL>();
+			var listingSearchFiltersBL = new Mock<IListingSearchFilters>();
+			var listingsDAL = new Mock<IListingsDAL>();
+			var elasticSearchConfigurationProvider = new Mock<IElasticSearchConfigurationProvider>();
+			var dxServiceProxyBL = new Mock<IDXServiceProxyBL>();
+			var contactESInfoByContactInfoGetter = new Mock<IContactESInfoByContactInfoGetter>();
+			var contactInfoByContactESInfoGetter = new Mock<IContactInfoByContactESInfoGetter>();
+			var metadataMapperFactory = new Mock<IMetadataMapperFactory>();
+			var contactCollectionConsultantProcessor = new Mock<IContactCollectionConsultantProcessor>();
+			var contactCollectionCityRealtyClearingCenterConsultantProcessor = new Mock<IContactCollectionCityRealtyClearingCenterConsultantProcessor>();
+			var contactCollectionParentContactProcessor = new Mock<IContactCollectionParentContactProcessor>();
+			var contactCollectionCompanyInfoProcessor = new Mock<IContactCollectionCompanyInfoProcessor>();
+			var contactValidatorBL = new Mock<IContactValidatorBL>();
+
+			var accountDAL = new Mock<IAccountDAL>();
+
+			contactsForClearingCenterAndCityRealtyGetter.Setup(getter => getter.GetAsync(It.IsAny<string>(),
+					It.IsAny<string>(), It.IsAny<IEnumerable<int>>(), It.IsAny<IEnumerable<string>>(),
+					It.IsAny<IEnumerable<string>>(), It.IsAny<int>(), It.IsAny<int?>(), It.IsAny<string>(),
+					It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<IEnumerable<string>>(),
+					It.IsAny<IEnumerable<string>>(), It.IsAny<IEnumerable<string>>(), It.IsAny<IEnumerable<string>>(),
+					It.IsAny<IEnumerable<int>>(), It.IsAny<IEnumerable<int>>(), It.IsAny<bool>(), It.IsAny<bool>()))
+				.Returns(Task.FromResult(
+					new Tuple<IEnumerable<ContactESInfo>, int>(new List<ContactESInfo>(), It.IsAny<int>())));
+
+			authorizationManager.Setup(manger => manger.UserHasCityRealtyConsultantBehaviour).Returns(true);
+
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
+
+			elasticSearchConfigurationProvider.Setup(provider => provider.Enabled).Returns(true);
+
+			var contactSearcher = new ContactsSearcher(contactsDAL.Object, contactsGetter.Object,
+				contactsForClearingCenterManagerGetter.Object, authorizationManager.Object,
+				applicationUserProvider.Object, configurationBL.Object, accountDAL.Object,
+				contactInfoByContactESInfoGetter.Object, metadataMapperFactory.Object,
+				contactCollectionConsultantProcessor.Object,
+				contactCollectionCityRealtyClearingCenterConsultantProcessor.Object,
+				contactCollectionParentContactProcessor.Object, contactCollectionCompanyInfoProcessor.Object,
+				contactsForClearingCenterAndCityRealtyGetter.Object);
+
+			//Act
+			var result = await contactSearcher.SearchContactsAsync(It.IsAny<string>(), It.IsAny<string>(),
+				It.IsAny<string>(), It.IsAny<int>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<string>(),
+				It.IsAny<bool>(), It.IsAny<IEnumerable<ContactType>>(), It.IsAny<IEnumerable<ContactType>>(),
+				It.IsAny<IEnumerable<IntValue>>(), It.IsAny<IEnumerable<IntValue>>(), It.IsAny<string>());
 
 			//Assert
 			Assert.IsNotNull(result);
