@@ -8,7 +8,7 @@ using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 namespace Gabriels.CRM.DataAccessLayerContracts.Contacts.Getters
 {
 	[Intercept(InterceptorService.Security)]
-	public interface IContactsGetter
+	public interface IContactsForAgentGetter
 	{
 		Task<Tuple<IEnumerable<ContactESInfo>, int>> GetAsync(
 			string accountHierarchy,

@@ -13,12 +13,12 @@ using System.Threading.Tasks;
 
 namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 {
-	class ContactsGetter : BaseDataAccessLayer, IContactsGetter
+	class ContactsForAgentGetter : BaseDataAccessLayer, IContactsForAgentGetter
 	{
 		private readonly IContactSortDescriptorProvider _contactSortDescriptorProvider;
 		private readonly IContactSearchFilterProvider _contactSearchFilterProvider;
 
-		public ContactsGetter(ISqlConfigurationProvider sqlConfigurationProvider, IQueryStatsMessageProvider queryStatsMessageProvider, IElasticSearchClientProvider elasticSearchClientProvider, IElasticSearchConfigurationProvider elasticSearchConfigurationProvider, IContactSortDescriptorProvider contactSortDescriptorProvider, IContactSearchFilterProvider contactSearchFilterProvider)
+		public ContactsForAgentGetter(ISqlConfigurationProvider sqlConfigurationProvider, IQueryStatsMessageProvider queryStatsMessageProvider, IElasticSearchClientProvider elasticSearchClientProvider, IElasticSearchConfigurationProvider elasticSearchConfigurationProvider, IContactSortDescriptorProvider contactSortDescriptorProvider, IContactSearchFilterProvider contactSearchFilterProvider)
 			: base(sqlConfigurationProvider, queryStatsMessageProvider, elasticSearchClientProvider, elasticSearchConfigurationProvider)
 		{
 			_contactSortDescriptorProvider = contactSortDescriptorProvider;

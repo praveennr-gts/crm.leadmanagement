@@ -34,7 +34,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 		{
 			//Arrange
 			var contactsDAL = new Mock<IContactsDAL>();
-			var contactsGetter = new Mock<IContactsGetter>();
+			var contactsGetter = new Mock<IContactsForAgentGetter>();
 			var contactsForClearingCenterManagerGetter = new Mock<IContactsForClearingCenterManagerGetter>();
 			var contactsForClearingCenterAndCityRealtyGetter = new Mock<IContactsForClearingCenterAndCityRealtyGetter>();
 			var timeZoneBL = new Mock<ITimeZoneBL>();
@@ -93,7 +93,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 		{
 			//Arrange
 			var contactsDAL = new Mock<IContactsDAL>();
-			var contactsGetter = new Mock<IContactsGetter>();
+			var contactsGetter = new Mock<IContactsForAgentGetter>();
 			var contactsForClearingCenterManagerGetter = new Mock<IContactsForClearingCenterManagerGetter>();
 			var contactsForClearingCenterAndCityRealtyGetter = new Mock<IContactsForClearingCenterAndCityRealtyGetter>();
 			var timeZoneBL = new Mock<ITimeZoneBL>();
@@ -154,7 +154,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 		{
 			//Arrange
 			var contactsDAL = new Mock<IContactsDAL>();
-			var contactsGetter = new Mock<IContactsGetter>();
+			var contactsGetter = new Mock<IContactsForAgentGetter>();
 			var contactsForClearingCenterManagerGetter = new Mock<IContactsForClearingCenterManagerGetter>();
 			var contactsForClearingCenterAndCityRealtyGetter = new Mock<IContactsForClearingCenterAndCityRealtyGetter>();
 			var timeZoneBL = new Mock<ITimeZoneBL>();
