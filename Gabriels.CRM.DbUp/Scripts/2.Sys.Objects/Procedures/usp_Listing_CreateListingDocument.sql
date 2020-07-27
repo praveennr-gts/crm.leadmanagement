@@ -17,6 +17,7 @@ CREATE PROCEDURE [dbo].[usp_Listing_CreateListingDocument] @IdListing VARCHAR(50
 	,@DocumentMetaData VARCHAR(MAX) = NULL
 	,@IdAppuser INT = NULL
 	,@NoOfPages INT = NULL
+	,@ReturnResult BIT = 1
 AS
 BEGIN
 	DECLARE @IdPrintTDocument INT
@@ -88,8 +89,12 @@ BEGIN
 		EXEC [usp_CRM_DeleteTemplateDrafts] @IdAppUser = @IdAppUser
 			,@IdTemplate = NULL
 			,@TemplateType = 3
-
+	
+	IF @ReturnResult = 1
 	SELECT @IdPrintTDocument AS IdDocument
+
+	Return @IdPrintTDocument
+
 END
 
 GO

@@ -112,6 +112,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_UpdateContact] @IdContact INT
 	,@LandlordMaxPrice DECIMAL(18, 0) = NULL
 	,@IdAppUserConsultant INT = NULL
 	,@SecondaryOwners SecondaryOwnerTVP readonly
+	,@SharedIdAppUsers IntTVP readonly
 	,@IdPropertyPurpose INT = NULL
 AS
 BEGIN
@@ -800,6 +801,23 @@ BEGIN
 					,AccountHierarchy
 					,ISNULL(DateAssigned, GETDATE())
 				FROM @SecondaryOwners
+			END
+
+			IF EXISTS (
+					SELECT TOP 1 1
+					FROM @SharedIdAppUsers
+					)
+			BEGIN
+				DELETE
+				FROM dbo.Contact_Users
+				WHERE IdContact = @IdContact
+
+				INSERT INTO Contact_Users (
+					IdContact
+					,SharedIdAppUser)
+				SELECT @IdContact
+					,Value
+				FROM @SharedIdAppUsers
 			END
 
 			WHILE @MinId <= @MaxID

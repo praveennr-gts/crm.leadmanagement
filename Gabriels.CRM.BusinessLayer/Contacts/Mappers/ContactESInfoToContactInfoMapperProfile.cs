@@ -1,7 +1,10 @@
 ﻿using AutoMapper;
+using Gabriels.CRM.Common.Utilities;
+using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 using System.Linq;
+
 namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 {
 	public class ContactESInfoToContactInfoMapperProfile : Profile
@@ -27,11 +30,15 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 					map => map.ResolveUsing(src => src.Date?.Anniversary))
 				.ForMember(dst => dst.PurchaseDate,
 					map => map.ResolveUsing(src => src.Date?.PurchaseDate))
-				.ForMember(dst => dst.Company,
-					map => map.ResolveUsing(src => src.IdCompany.HasValue && src.IdCompany > 0 ? new ContactCompanyInfo { IdCompany = src.IdCompany } : null))
+				.ForMember(dst => dst.Company, map => map.ResolveUsing(src =>
+					src.IdCompany.HasValue && src.IdCompany > 0
+						? new ContactCompanyInfo {IdCompany = src.IdCompany}
+						: null))
 				.ForMember(dst => dst.Flag,
 					map => map.ResolveUsing(src => src.Lead?.Flag))
-				.ForMember(x => x.Preference, opt => opt.Ignore());
+				.ForMember(x => x.Preference, opt => opt.Ignore())
+				.ForMember(dst => dst.SharedIdAppUsers, map => map.ResolveUsing(src =>
+					HelperMethods.ConvertFromIntListToIntValueInfoList(src.SharedIdAppUsers)));
 
 			CreateMap<EmailESInfo, ContactEmailInfo>()
 				.ForMember(dst => dst.Email,

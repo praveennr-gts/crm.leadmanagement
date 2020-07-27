@@ -10,6 +10,8 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Account
 
 		public string WebsiteUrl { get; set; }
 		
+		public string VelocityWebsiteUrl { get; set; }
+		
 		public string WebsiteName { get; set; }
 		
 		public string WebsiteDisplayName { get; set; }

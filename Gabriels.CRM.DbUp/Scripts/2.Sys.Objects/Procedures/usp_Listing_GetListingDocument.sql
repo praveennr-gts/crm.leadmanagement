@@ -10,7 +10,7 @@ GO
 
 CREATE PROCEDURE [dbo].[usp_Listing_GetListingDocument] @IdListing VARCHAR(50)
 	,@IdAppUser INT
-	,@IdAgents NVarCharTVP READONLY
+	,@IdAgents NVarCharTVP READONLY	
 AS
 BEGIN
 	DECLARE @Recordtype INT
@@ -57,9 +57,63 @@ BEGIN
 			,ISNULL(P.DocumentMetaData, '') DocumentMetaData
 			,ISNULL(P.IdAppuser, 0) IdAppuser
 			,P.IdApprovalStatus
-			,AP.FirstName + ' ' + AP.LastName AS CreatedBy
+			,'' AS IdMkAutomationPackage
+			,'' AS MkAutomationPackageName
+			,AP.FirstName + ' ' + AP.LastName AS CreatedBy		
 		FROM [dbo].PrintDocuments P WITH (NOLOCK)
 		INNER JOIN Listing_PrintDocuments LP WITH (NOLOCK) ON LP.IdPrintDocument = P.IdDocument
+		LEFT JOIN MkListingAutomation_Templates c ON P.IdDocument = c.IdTemplate
+			AND c.TemplateType = 10
+		LEFT JOIN Appuser AP WITH (NOLOCK) ON P.IdAppuser = AP.IdAppUser
+		WHERE LP.IdListing = @IdListing
+			AND (
+				P.IdAppuser = @IdAppUser
+				OR @Adminuser = 1
+				OR (
+					@ListingDocumentSharing = 1
+					AND P.IdAppuser IN (
+						SELECT IdAppuser
+						FROM Appuser
+						WHERE Idrecord IN (
+								SELECT ISNULL(CASE 
+											WHEN (VALUE LIKE '%-a-%')
+												THEN LTRIM(RTRIM(REPLACE(SUBSTRING(VALUE, CHARINDEX('-a-', VALUE), LEN(VALUE)), '-a-', '')))
+											ELSE VALUE
+											END, '')
+								FROM @IdAgents
+								)
+						)
+					)
+				)
+			AND ISNULL(P.Active, 'Y') = 'Y'
+			AND P.IdApprovalStatus IN (
+				0
+				,1
+				,2
+				)
+			AND c.IdMkListingAutomation IS NULL
+		
+		UNION
+		
+		SELECT P.IdDocument
+			,ISNULL(P.IdDocumentTemplate, '') IdDocumentTemplate
+			,ISNULL(P.IdDocumentType, 0) IdDocumentType
+			,ISNULL(P.DocumentName, '') DocumentName
+			,ISNULL(P.DocumentContent, '') DocumentContent
+			,ISNULL(P.DateCreated, '') DateCreated
+			,ISNULL(P.DateModified, '') DateModified
+			,ISNULL(P.DocumentMetaData, '') DocumentMetaData
+			,ISNULL(P.IdAppuser, 0) IdAppuser
+			,P.IdApprovalStatus
+			,d.IdMkListingAutomation AS IdMkAutomationPackage
+			,DATENAME(Month, d.DateCreated) + ' ' + DATENAME(day, d.DateCreated) + ', ' + DATENAME(year, d.DateCreated) + ' - ' + cma.AutomationType AS MkAutomationPackageName
+			,AP.FirstName + ' ' + AP.LastName AS CreatedBy	
+		FROM [dbo].PrintDocuments P WITH (NOLOCK)
+		INNER JOIN Listing_PrintDocuments LP WITH (NOLOCK) ON LP.IdPrintDocument = P.IdDocument
+		INNER JOIN MkListingAutomation_Templates c ON P.IdDocument = c.IdTemplate
+			AND c.TemplateType = 10
+		INNER JOIN MkListingAutomation d ON c.IdMkListingAutomation = d.IdMkListingAutomation
+		INNER JOIN Configuration_MkListingAutomation_AutomationType cma ON d.IdAutomationType = cma.IdAutomationType
 		LEFT JOIN Appuser AP WITH (NOLOCK) ON P.IdAppuser = AP.IdAppUser
 		WHERE LP.IdListing = @IdListing
 			AND (
@@ -104,8 +158,8 @@ BEGIN
 		,DocumentMetaData = ISNULL(DocumentMetaData, '')
 		,IdAppuser = ISNULL(IdAppuser, 0)
 		,IdApprovalStatus
-		,'' AS IdMkAutomationPackage
-		,'' AS MkAutomationPackageName
+		,IdMkAutomationPackage
+		,MkAutomationPackageName
 		,CreatedBy = ISNULL(CreatedBy, '')
 	FROM CTE a WITH (NOLOCK)
 	
@@ -127,8 +181,10 @@ BEGIN
 		,AP.FirstName + ' ' + AP.LastName AS CreatedBy
 	FROM [dbo].[EmailTemplate] a WITH (NOLOCK)
 	INNER JOIN EmailTemplate_Listings b WITH (NOLOCK) ON a.IdEmailTemplate = b.IdEmailTemplate
-	LEFT JOIN MkListingAutomation_Templates c ON a.IdEmailTemplate = c.IdEmailTemplate
+	LEFT JOIN MkListingAutomation_Templates c ON a.IdEmailTemplate = c.IdTemplate
+		AND c.TemplateType = 20
 	LEFT JOIN Appuser AP ON a.IdAppUser = AP.IdAppUser
+
 	WHERE (',' + a.IdListing + ',') LIKE '%,' + @IdListing + ',%'
 		AND (
 			a.IdAppUser = @IdAppuser
@@ -197,7 +253,7 @@ BEGIN
 	
 	SELECT DISTINCT a.IdEmailTemplate AS IdDocument
 		,a.IdListing
-		,''
+		,c.IdBaseTemplate
 		,20 AS IdDocumentType
 		,a.Name AS DocumentName
 		,''
@@ -207,12 +263,14 @@ BEGIN
 		,''
 		,0
 		,d.IdMkListingAutomation AS IdMkAutomationPackage
-		,'Listing Marketing Automation' AS MkAutomationPackageName
+		,DATENAME(Month, d.DateCreated) + ' ' + DATENAME(day, d.DateCreated) + ', ' + DATENAME(year, d.DateCreated) + ' - ' + cma.AutomationType AS MkAutomationPackageName
 		,''
 	FROM [dbo].[EmailTemplate] a WITH (NOLOCK)
 	INNER JOIN EmailTemplate_Listings b WITH (NOLOCK) ON a.IdEmailTemplate = b.IdEmailTemplate
-	INNER JOIN MkListingAutomation_Templates c ON a.IdEmailTemplate = c.IdEmailTemplate
+	INNER JOIN MkListingAutomation_Templates c ON a.IdEmailTemplate = c.IdTemplate
+		AND c.TemplateType = 20
 	INNER JOIN MkListingAutomation d ON c.IdMkListingAutomation = d.IdMkListingAutomation
+	INNER JOIN Configuration_MkListingAutomation_AutomationType cma ON d.IdAutomationType = cma.IdAutomationType
 	WHERE (',' + a.IdListing + ',') LIKE '%,' + @IdListing + ',%'
 		AND IdEmailTemplateType = 25
 		AND Active = 'Y'
@@ -221,6 +279,8 @@ BEGIN
 			,2
 			)
 END
+
+
 GRANT EXEC
 	ON [dbo].usp_Listing_GetListingDocument
 	TO [crm]

@@ -572,13 +572,63 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 		public async Task<bool> DeleteContactAsync(int idContact)
 		{
-			var isSuccessful = true;
-			var syncWithReSource = _configurationBL.IsConfigurationFeatureEnabled(FeatureFlags.EnableReSourceSync);
-			if (idContact > 0 && syncWithReSource)
+			// validate contact
+			if (idContact <= 0)
 			{
+				return false;
+			}
+
+			var contact = await GetContactByIdContactAsync(idContact);
+			if (contact == null)
+			{
+				return false;
+			}
+
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			#region "delete" contact only from Shared Agents when EnableSharing Contacts is true
+
+			// delete contact when shared contact with agents
+			var enableSharingContacts = _configurationBL.IsConfigurationFeatureEnabled(FeatureFlags.EnableSharingContacts);
+
+			// check if the logged-in user is the owner, otherwise don't delete the contact
+			if (enableSharingContacts && user.IsAgent && string.Compare(user.IdAgent, contact.IdAgent,
+				    StringComparison.OrdinalIgnoreCase) != 0)
+			{
+				var sharedIdAppUsers = contact.SharedIdAppUsers;
+				if (!sharedIdAppUsers.Any())
+				{
+					return false;
+				}
+
+				//delete IdAppUser from SharedIdAppUsers in the db
+				var initialShares = sharedIdAppUsers.Count;
+				sharedIdAppUsers.Remove(user.IdAppUser);
+				if (initialShares > sharedIdAppUsers.Count &&
+				    await _contactsDAL.DeleteContactAsync(user.IdAppUser, idContact) > 0)
+				{
+					//update SharedIdAppUsers for both db and es
+					await UpdateContactSharedAgentAsync(idContact,
+						HelperMethods.ConvertFromIntListToIntValueList(sharedIdAppUsers));
+					return true;
+				}
+				else
+				{
+					return false;
+				}
+			}
+
+			#endregion "delete" contact only from Shared Agents when EnableSharing Contacts is true
+
+			var isSuccessful = true;
+			
+			// delete sync with reSource first, if available
+			var syncWithReSource = _configurationBL.IsConfigurationFeatureEnabled(FeatureFlags.EnableReSourceSync);
+			if (syncWithReSource)
+			{
+				// try to delete the sync contact first
 				try
 				{
-					var contact = await GetContactByIdContactAsync(idContact);
 					int tempSyncId;
 					if (!string.IsNullOrEmpty(contact.ExternalSyncInfo.ReSource) &&
 						int.TryParse(contact.ExternalSyncInfo.ReSource, out tempSyncId) &&
@@ -596,6 +646,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 					isSuccessful = false;
 				}
 
+				// if synced contact was deleted, delete our link id to the external synced contact
 				if (isSuccessful)
 				{
 					try
@@ -612,14 +663,16 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				}
 			}
 
-			var user = _applicationUserProvider.GetApplicationUser();
+			// if possible, delete the contact from our db
 			isSuccessful = isSuccessful && await _contactsDAL.DeleteContactAsync(user.IdAppUser, idContact) > 0;
 
+			// if elastic search is enabled, delete the contact from ES too
 			if (isSuccessful && _elasticSearchConfigurationProvider.Enabled)
 			{
-				await _contactsDAL.DeleteByIdAsync(idContact);
+				await _contactsDAL.DeleteByIdAsync(user.IdAgent, idContact);
 			}
 
+			// return the status of all the above
 			return isSuccessful;
 		}
 
@@ -1168,15 +1221,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 					Mapper.Map<IEnumerable<IntValueInfo>>(idContacts), user.CurrentContext.IdAppUserContext);
 		}
 
-		public async Task<IEnumerable<ETeamMember>> GetETeamMembersAsync()
-		{
-			var user = _applicationUserProvider.GetApplicationUser();
-
-			var result = await _contactsDAL.GetETeamMembersAsync(user.IdAppUser);
-
-			return Mapper.Map<IEnumerable<ETeamMember>>(result);
-		}
-
 		public async Task<IEnumerable<ContactConsultant>> GetConsultantsAsync()
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
@@ -1453,7 +1497,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		public async Task UpdateContactSharedAgentAsync(int idContact, IEnumerable<IntValue> idAppUsers)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			if (!idAppUsers.Any())
+			if (idContact < 0)
 			{
 				return;
 			}
@@ -1494,11 +1538,11 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			return Mapper.Map<IEnumerable<Agent>>(result);
 		}
 
-		public async Task<IEnumerable<Agent>> GetAgentsDetailsByIdsAsync(IEnumerable<IntValue> idAppUsers)
+		public async Task<IEnumerable<Agent>> GetAgentsDetailsBySharedIdAppUsersAsync(IEnumerable<IntValue> idAppUsers)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 			var sharedIdAppUsers = Mapper.Map<IEnumerable<IntValueInfo>>(idAppUsers);
-			var result = await _contactsDAL.GetAgentsDetailsByIdsAsync(user.IdAppUser, sharedIdAppUsers);
+			var result = await _contactsDAL.GetAgentsDetailsBySharedIdAppUsersAsync(user.IdAppUser, sharedIdAppUsers);
 			return Mapper.Map<IEnumerable<Agent>>(result);
 		}
 	}

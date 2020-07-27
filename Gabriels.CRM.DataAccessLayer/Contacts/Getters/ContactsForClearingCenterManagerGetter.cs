@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
-using Gabriels.CRM.Common.Logging;
+﻿using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Contacts.Metas;
 using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
@@ -10,6 +7,9 @@ using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts.Getters;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
 using Nest;
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 {
@@ -27,7 +27,6 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 
 		public async Task<Tuple<IEnumerable<ContactESInfo>, int>> GetAsync(
 																	string accountHierarchy,
-																	int idAppUser,
 																	string idAgent,
 																	IEnumerable<int> idContacts,
 																	IEnumerable<string> tags,
@@ -68,11 +67,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 
 				var syncWithResourceFilter = _contactSearchFilterProvider.GetSyncWithResourceFilter(syncWithResource);
 
-				var sharedIdAppUserContactFilter = _contactSearchFilterProvider.GetSharedIdAppUserContactFilter(idAppUser);
-
 				var queryContainer = syncWithResourceFilter && managerFilter && miscFilter &&
-				                     (agentFilter || sharedIdAppUserContactFilter) &&
-				                     (accountFilter || secondaryOwnerFilter);
+				                     (agentFilter && (accountFilter || secondaryOwnerFilter));
 
 				var sortDescriptor = _contactSortDescriptorProvider.GetSortDescriptor(orderBy, orderAscending);
 

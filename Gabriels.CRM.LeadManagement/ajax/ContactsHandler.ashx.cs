@@ -43,7 +43,7 @@ namespace LeadManagement.ajax
 		private const string ViewAll = "ViewAll";
 		private const string UpdateContactTag = "UpdateContactTag";
 		private const string UpdateContactSharedAgent = "UpdateContactSharedAgent";
-		private const string GetAgentsDetailsByIds = "GetAgentsDetailsByIds";
+		private const string GetAgentsDetailsBySharedIdAppUsersAsync = "GetAgentsDetailsBySharedIdAppUsersAsync";
 		private const string AddContactTag = "AddContactTag";
 		private const string GetTags = "GetTags";
 		private const string TagContacts = "TagContacts";
@@ -82,7 +82,6 @@ namespace LeadManagement.ajax
 		private const string GetMatchingRentersResultsFromOtherAgents = "GetMatchingRentersResultsFromOtherAgents";
 		private const string GetOwnMatchingRentersResults = "GetOwnMatchingRentersResults";
 		private const string ContactListingAgent = "ContactListingAgent";
-		private const string GetETeamMembers = "GetETeamMembers";
 		private const string GetConsultants = "GetConsultants";
 		private const string GetGtsConsultants = "GetGTSConsultants";
 
@@ -326,7 +325,7 @@ namespace LeadManagement.ajax
 					var idContacts = (List<IntValue>) LeadManagementHelper.Deserialize(
 						ActionParameters.GetString("idContacts", "[]"), typeof(List<IntValue>));
 					var idAgents = (List<IntValue>) LeadManagementHelper.Deserialize(
-						ActionParameters.GetString("idAgents", "[]"), typeof(List<IntValue>));
+						ActionParameters.GetString("idAppUsers", "[]"), typeof(List<IntValue>));
 					await ContactSharedAgentBulkHandlerBL.BulkUpdateContactSharedAgentAsync(idContacts, idAgents);
 					return new ProcessActionResult
 					{
@@ -336,8 +335,11 @@ namespace LeadManagement.ajax
 
 				case UpdateContactSharedAgent:
 				{
+					var idContacts = (List<IntValue>) LeadManagementHelper.Deserialize(
+						ActionParameters.GetString("idContacts", "[]"), typeof(List<IntValue>));
 					var idAgents = (List<IntValue>) LeadManagementHelper.Deserialize(
-						ActionParameters.GetString("idAgents", "[]"), typeof(List<IntValue>));
+						ActionParameters.GetString("idAppUsers", "[]"), typeof(List<IntValue>));
+					idContact = idContacts?.FirstOrDefault()?.Value ?? -1;
 					await ContactsBL.UpdateContactSharedAgentAsync(idContact, idAgents);
 					return new ProcessActionResult
 					{
@@ -345,17 +347,26 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case GetAgentsDetailsByIds:
+				case GetAgentsDetailsBySharedIdAppUsersAsync:
 				{
-					var idAgents = (List<IntValue>) LeadManagementHelper.Deserialize(
-						ActionParameters.GetString("idAgents", "[]"), typeof(List<IntValue>));
-					var agents = await ContactsBL.GetAgentsDetailsByIdsAsync(idAgents);
+					var idAppUsers = (List<IntValue>)LeadManagementHelper.Deserialize(
+						ActionParameters.GetString("idAppUsers", "[]"), typeof(List<IntValue>));
+					if (idAppUsers == null)
+					{
+						return new ProcessActionResult
+						{
+							Status = false,
+							Message = "Invalid 'idAppUsers' parameter."
+						};
 
+					}
+
+					var agents = await ContactsBL.GetAgentsDetailsBySharedIdAppUsersAsync(idAppUsers);
 					return new ProcessActionResult
 					{
 						Message = string.Empty,
 						Status = true,
-						Data = new { agents = agents.ToArray()}
+						Data = new {agents = agents.ToArray()}
 					};
 				}
 
@@ -1167,16 +1178,6 @@ namespace LeadManagement.ajax
 							Message = notificationSent
 								? "Message has been sent!"
 								: "Message cannot be sent at this time. Please contact tech support!"
-						};
-					}
-
-				case GetETeamMembers:
-					{
-						var results = await ContactsBL.GetETeamMembersAsync();
-						return new ProcessActionResult
-						{
-							Status = true,
-							Data = new { results }
 						};
 					}
 

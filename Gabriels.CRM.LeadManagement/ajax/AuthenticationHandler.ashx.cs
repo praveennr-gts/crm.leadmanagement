@@ -1,88 +1,86 @@
 ﻿using Gabriels.CRM.LeadManagement;
 using System;
+using System.Net;
 using System.Threading.Tasks;
+using System.Web;
+using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 
 namespace LeadManagement.ajax
 {
-    /// <summary>
-    /// Summary description for AuthenticationHandler
-    /// </summary>
-    public class AuthenticationHandler : AjaxHandler
-    {
-        private const string Logout = "Logout";
-        private const string Login = "Login";
-        private const string RegisterUser = "RegisterUser";
-        private const string ForgotPassword = "ForgotPassword";
+	/// <summary>
+	/// Summary description for AuthenticationHandler
+	/// </summary>
+	public class AuthenticationHandler : AjaxHandler
+	{
+		private const string Logout = "Logout";
+		private const string Login = "Login";
+		private const string RegisterUser = "RegisterUser";
+		private const string ForgotPassword = "ForgotPassword";
+		private const string CheckIfUserIsLoggedIn = "CheckIfUserIsLoggedIn";
+		/// <inheritdoc />
+		public override async Task<ProcessActionResult> GetActionResult(string action)
+		{
+			switch (action)
+			{
+				case Logout:
+					{
+						AuthenticationManager.SignOutCurrentUser();
 
-        /// <inheritdoc />
-        public override async Task<ProcessActionResult> GetActionResult(string action)
-        {
-            var result = false;
-            var token = string.Empty;
-            var message = string.Empty;
-            var id = string.Empty;
+						return new ProcessActionResult
+						{
+							Status = true
+						};
+					}
 
-            switch (action)
-            {
-                case Logout:
-                {
-                    AuthenticationManager.SignOutCurrentUser();
-                    token = string.Empty;
-                    result = true;
-                    break;
-                }
+				case Login:
+					{
+						var emailUser = ActionParameters.GetString("email")?.ToLower().Trim();
+						var password = ActionParameters.GetString("password")?.Trim();
+						var user = await AuthenticationManager.SetLoginUserByUsernameAndPasswordAsync(
+							emailUser, password);
 
-                case Login:
-                {
-                    try
-                    {
-                        var emailUser = ActionParameters.GetString("email")?.ToLower().Trim();
-                        var password = ActionParameters.GetString("password")?.Trim();
-                        var user = await AuthenticationManager.SetLoginUserByUsernameAndPasswordAsync(
-                            emailUser, password);
-                        if (user != null)
-                        {
-                            token = user.Token;
-                            result = true;
-                        }
-                    }
-                    catch (Exception)
-                    {
-                        //handle the error?
-                    }
+						return new ProcessActionResult
+						{
+							Status = user != null,
+							Data = user != null ? new { token = user.Token, velocityWebsiteUrl = user.Website.VelocityWebsiteUrl } : null
+						};
+					}
 
-                    break;
-                }
+				case CheckIfUserIsLoggedIn:
+					{
+						HttpContext.Current.Response.StatusCode = AuthenticationManager.CurrentUser != null ? (int)HttpStatusCode.OK : (int)HttpStatusCode.ProxyAuthenticationRequired;
+						HttpContext.Current.Response.End();
+						return null;
+					}
 
-                case RegisterUser:
-                {
-                    var registerStatus = AuthenticationManager.RegisterAppUser(ActionParameters);
-                    result = registerStatus.Key > -1;
-                    id = Convert.ToString(registerStatus.Key);
-                    message = registerStatus.Value;
-                    break;
-                }
+				case RegisterUser:
+					{
+						var registerStatus = AuthenticationManager.RegisterAppUser(ActionParameters);
 
-                case ForgotPassword:
-                {
-                    var found = await AuthenticationManager.ResetPasswordByEmail(ActionParameters);
-                    result = found.Key;
-                    message = found.Value;
-                    break;
-                }
+						return new ProcessActionResult
+						{
+							Status = registerStatus.Key > -1,
+							Data = new { id = registerStatus.Key },
+							Message = registerStatus.Value
+						};
+					}
 
-                default:
-                {
-                    throw new Exception($"Action implementation is missing for {action}.");
-                }
-            }
+				case ForgotPassword:
+					{
+						var found = await AuthenticationManager.ResetPasswordByEmail(ActionParameters);
 
-            return new ProcessActionResult
-            {
-                Status = result,
-                Data = new {id, token},
-                Message = message
-            };
-        }
-    }
+						return new ProcessActionResult
+						{
+							Status = found.Key,
+							Message = found.Value
+						};
+					}
+
+				default:
+					{
+						throw new Exception($"Action implementation is missing for {action}.");
+					}
+			}
+		}
+	}
 }

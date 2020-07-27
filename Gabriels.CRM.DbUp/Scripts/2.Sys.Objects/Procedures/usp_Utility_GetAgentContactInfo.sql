@@ -53,6 +53,9 @@ BEGIN
 					OR B.ContactWebsite LIKE 'https://%'
 					)
 				THEN B.ContactWebsite
+			WHEN ICA.IdWebsite = 598 AND a.Agenturl NOT LIKE 'http%'
+						AND ISNULL(a.Agenturl, '') <> ''
+						THEN 'http://' + a.Agenturl + '.' + SUBSTRING(ISNULL(VCW.WebsiteURL, ''), 5, LEN(ISNULL(VCW.WebsiteURL, '')))
 			WHEN a.AgentUrl LIKE '%http://%'
 				OR a.AgentUrl LIKE '%https://%'
 				THEN a.AgentUrl
@@ -110,7 +113,6 @@ BEGIN
 		AND VCW.IsDefault = 1
 END
 GO
-
 GRANT EXEC
 	ON [dbo].usp_Utility_GetAgentContactInfo
 	TO [crm]

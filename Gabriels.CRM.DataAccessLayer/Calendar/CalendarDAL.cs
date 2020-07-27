@@ -58,7 +58,7 @@ namespace Gabriels.CRM.DataAccessLayer.Calendar
 				IsAllDay = isAllDay,
 				IdEventType = idEventType,
 				IdLead = idLead,
-				AutnenticationToken = authenticationToken,
+				AuthenticationToken = authenticationToken,
 				IdAgents = (idAgentsShared ?? new List<StringValueInfo>())
 					.AsTableValuedParameter(TVPType.String, TVPColumnDefinition.StringType)
 			});
@@ -68,7 +68,7 @@ namespace Gabriels.CRM.DataAccessLayer.Calendar
 			return await ExecuteAsync("usp_CRM_UpdateCalendarEvent", new
 			{
 				IdCalendarEvent = idCalendarEvent,
-				EventStatus = (int) eventStatus,
+				IdEventStatus = (int) eventStatus,
 				AuthenticationToken = authenticationToken,
 				IdAgents = (idAgentsShared ?? new List<StringValueInfo>())
 						.AsTableValuedParameter(TVPType.String, TVPColumnDefinition.StringType)

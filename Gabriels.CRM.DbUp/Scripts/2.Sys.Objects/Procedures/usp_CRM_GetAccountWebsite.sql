@@ -8,41 +8,57 @@ IF OBJECT_ID('usp_CRM_GetAccountWebsite') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetAccountWebsite
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_GetAccountWebsite]
-	@IdAccountGroup INT,
-	@IdAccount INT
+CREATE PROCEDURE [dbo].[usp_CRM_GetAccountWebsite] @IdAccountGroup INT
+	,@IdAccount INT
 AS
 BEGIN
-
 	DECLARE @IdWebsite INT
-	
-	SELECT @IdWebsite = Idwebsite FROM
-	dbo.Cache_ParentAccounts
-	WHERE IdAccountGroup = @IdAccountGroup AND IdAccount = @IdAccount
-	
+	DECLARE @VelocityWebsiteUrl NVARCHAR(50)
+
+	SELECT @IdWebsite = Idwebsite
+	FROM dbo.Cache_ParentAccounts
+	WHERE IdAccountGroup = @IdAccountGroup
+		AND IdAccount = @IdAccount
+
+	SET @VelocityWebsiteUrl = (SELECT TOP 1 WebsiteUrl FROM  Configuration_Website_Domains ORDER BY IdWebsiteDomain)
 
 	IF @IdAccountGroup = 434
-		BEGIN
-			SELECT 'www.gabriels.net' AS WebsiteUrl, 434 AS IdWebsite, 434 AS ClientIdWebsite, 'Gabriels CRM' AS Websitename
-		END
-	
-	ELSE IF @IdWebsite in(288,398)
-		BEGIN 
-			SELECT WebsiteUrl, A.IdWebsite, A.ClientIdWebsite, 'Golden Gate Sothebys International Realty' AS WebsiteName
-				FROM dbo.Cache_ParentAccounts A
-				WHERE IdAccountGroup = @IdAccountGroup AND IdAccount = @IdAccount
-		END	
-		
+	BEGIN
+		SELECT 'www.gabriels.net' AS WebsiteUrl
+			,434 AS IdWebsite
+			,434 AS ClientIdWebsite
+			,'Gabriels CRM' AS Websitename
+			,@VelocityWebsiteUrl AS VelocityWebsiteUrl
+	END
+	ELSE IF @IdWebsite IN (
+			288
+			,398
+			)
+	BEGIN
+		SELECT WebsiteUrl
+			,A.IdWebsite
+			,A.ClientIdWebsite
+			,'Golden Gate Sothebys International Realty' AS WebsiteName
+			,@VelocityWebsiteUrl AS VelocityWebsiteUrl
+		FROM dbo.Cache_ParentAccounts A
+		WHERE IdAccountGroup = @IdAccountGroup
+			AND IdAccount = @IdAccount
+	END
 	ELSE
-		BEGIN
-			SELECT WebsiteUrl, A.IdWebsite, A.ClientIdWebsite, A.WebsiteName
-			FROM dbo.Cache_ParentAccounts A
-			WHERE IdAccountGroup = @IdAccountGroup AND IdAccount = @IdAccount
-		END
-
+	BEGIN
+		SELECT WebsiteUrl
+			,A.IdWebsite
+			,A.ClientIdWebsite
+			,A.WebsiteName
+			,@VelocityWebsiteUrl AS VelocityWebsiteUrl
+		FROM dbo.Cache_ParentAccounts A
+		WHERE IdAccountGroup = @IdAccountGroup
+			AND IdAccount = @IdAccount
+	END
 END
 GO
 
-GRANT EXEC 
+GRANT EXEC
 	ON [dbo].[usp_CRM_GetAccountWebsite]
 	TO [crm]
+

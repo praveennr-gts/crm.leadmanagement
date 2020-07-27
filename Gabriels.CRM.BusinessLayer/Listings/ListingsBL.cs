@@ -197,6 +197,52 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			var listingImpressions = listingImpressionsReportDataItems.Item1.OrderBy(
 				rec => Convert.ToDateTime(rec.ReportDate));
 
+			var resultPageViewsTotalSum = listingImpressions.Sum(record => record.ResultPageViews);
+			var detailsPageViewsTotalSum = listingImpressions.Sum(record => record.DetailsPageViews);
+			var allClickThroughs = listingImpressions.Sum(record => record.ClickThroughs);
+			var allClickThroughsTotal = Math.Round(resultPageViewsTotalSum != 0
+					? (allClickThroughs * 100.0) / resultPageViewsTotalSum
+					: 0, 2);
+
+			var overAllCounts = new Impressions {
+				ResultPageImpressionsTotal = $"{resultPageViewsTotalSum:n0}",
+				DetailPageImpressionsTotal = $"{detailsPageViewsTotalSum:n0}",
+				ClickThroughsTotal = allClickThroughsTotal,
+				ClickThroughsImpressionsTotal = $"{allClickThroughsTotal:0.00}"
+			};
+
+			var listingImpressionsByWebsites = listingImpressions
+				.GroupBy(l => l.WebsiteName)
+				.Select(lg => new
+				{
+					ResultPageTotal = lg.Sum(r => r.ResultPageViews),
+					DetailPageTotal = lg.Sum(r => r.DetailsPageViews),
+					ClickThroughsTotal = lg.Sum(r => r.ClickThroughs),
+					WebsiteName = lg.Select(r => r.WebsiteName).FirstOrDefault()
+				})
+				.ToArray();
+
+			var websiteLevelCounts = new List<KeyValuePair<string, Impressions>>();
+			for (var i = 0; i < listingImpressionsByWebsites.Length; i++)
+			{
+				var impressionsData = listingImpressionsByWebsites[i];
+
+				var clickThroughsTotal = Math.Round(impressionsData.ResultPageTotal != 0
+					? (impressionsData.ClickThroughsTotal * 100.0) / impressionsData.ResultPageTotal
+					: 0, 2);
+
+				var impressions = new Impressions
+				{
+					ResultPageImpressionsTotal = $"{impressionsData.ResultPageTotal:n0}",
+					DetailPageImpressionsTotal = $"{impressionsData.DetailPageTotal:n0}",
+					ClickThroughsImpressionsTotal = $"{clickThroughsTotal:0.00}",
+					ClickThroughsTotal = clickThroughsTotal
+				};
+
+				websiteLevelCounts.Add(new KeyValuePair<string, Impressions>(impressionsData.WebsiteName, impressions));
+
+			}
+
 			var listingImpressionsByDate = listingImpressions
 				.GroupBy(li => li.ReportDate)
 				.Select(lg => new
@@ -257,26 +303,30 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 				ReportDates = listingImpressions.Select(r => r.ReportDate).Distinct(),
 				Sites = listingImpressions.Select(li => Convert.ToString(li.WebsiteName)).Distinct(),
 				LeadData = Mapper.Map<IEnumerable<ListingLead>>(listingImpressionsReportDataItems.Item2),
-				Impressions = impressionsList
+				Impressions = impressionsList,
+				OverAllCounts = overAllCounts,
+				WebsiteLevelCounts = websiteLevelCounts
 			};
 
 			return listingImpressionsReportData;
 		}
 
-		public async Task<IEnumerable<PocketListing>> GetPocketListingsAsync()
+		public async Task<Tuple<List<PocketListing>, int>> GetPocketListingsAsync(int recordsFrom, int recordsTo,
+			string showActive, string searchTerm, string orderBy, bool orderAscending)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-
-			var result = await _listingsDAL.GetPocketListingsAsync(user.IdAccount, user.IdAccountGroup, user.IdAgent);
+			var result = await _listingsDAL.GetPocketListingsAsync(user.IdAccount, user.IdAccountGroup, user.IdAgent,
+				recordsFrom, recordsTo, showActive, searchTerm, orderBy, orderAscending);
 
 			var pocketListings = new List<PocketListing>();
 
-			if (result != null)
+			if (result != null && result.Item1.Any())
 			{
-				pocketListings = result.ToList().ConvertAll(pl => _pocketListingByPocketListingInfoGetter.GetPocketListing(pl));
+				pocketListings = result.Item1.ToList().ConvertAll(pocketListingInfo =>
+					_pocketListingByPocketListingInfoGetter.GetPocketListing(pocketListingInfo));
 			}
-			return pocketListings;
 
+			return new Tuple<List<PocketListing>, int>(pocketListings, result?.Item2.FirstOrDefault() ?? 0);
 		}
 
 		public async Task<PocketListing> GetPocketListingByIdAsync(int idListing, int idAppUserContext = -1)
@@ -332,16 +382,10 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 				listingsQueryAccountFilterType = currentUser.PrivateListingsQueryAccountFilterType;
 				if (currentUser.IsAgent && string.IsNullOrEmpty(idAgents))
 				{
-					idAgents = filters.ContainsKey("idagentsfromteam") && filters["idagentsfromteam"] != null
+					idAgents = filters.ContainsKey("idagentsfromteam") && !string.IsNullOrEmpty(filters["idagentsfromteam"].ToString())
 						? filters["idagentsfromteam"].ToString()
 						: $"{currentUser.Website.ClientIdWebsite}-a-{currentUser.IdAgent}";
 				}
-			}
-
-			if (filterType == ListingFilterType.AgentSoldListings)
-			{
-				filters.Remove("channel");
-				filters.Add("channel", MetaTypeValue.Sold + "," + MetaTypeValue.Rented);
 			}
 
 			if (!filters.ContainsKey("channel") || filters["channel"] != null && string.IsNullOrEmpty(filters["channel"].ToString()))
@@ -351,10 +395,17 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 					filters.Remove("channel");
 				}
 
-				filters.Add("channel",
-					MetaTypeValue.Sales + "," + (currentUser.IdAccountGroup == 526 || currentUser.IdAccountGroup == 10
-						? MetaTypeValue.VacationRentals
-						: MetaTypeValue.Rentals));
+				if (filterType == ListingFilterType.AgentSoldListings)
+				{
+					filters.Add("channel", MetaTypeValue.Sold + "," + MetaTypeValue.Rented);
+				}
+				else
+				{
+					filters.Add("channel",
+						MetaTypeValue.Sales + "," + ((currentUser.IdAccountGroup == 526 || currentUser.IdAccountGroup == 10) && elasticSearchType == ElasticSearchType.Listings
+							? MetaTypeValue.VacationRentals
+							: MetaTypeValue.Rentals));
+				}
 			}
 
 			if (filterType == ListingFilterType.MlsListings)

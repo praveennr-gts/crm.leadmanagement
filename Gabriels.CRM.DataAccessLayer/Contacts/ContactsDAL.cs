@@ -745,16 +745,6 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			});
 		}
 
-
-		public async Task<IEnumerable<ETeamMemberInfo>> GetETeamMembersAsync(int idAppUser)
-		{
-			return await QueryAsync<ETeamMemberInfo>("usp_CRM_GetETeamMembers ", new
-			{
-				IdAppUser = idAppUser
-			});
-
-		}
-
 		public async Task<IEnumerable<ContactConsultantInfo>> GetConsultantsAsync(int idAppUserContext)
 		{
 			return await QueryAsync<ContactConsultantInfo>("usp_CRM_GetConsultants", new
@@ -799,10 +789,12 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			await base.DeleteAsync(contactInfo);
 		}
 
-		public async Task DeleteByIdAsync(int idContact)
+		public async Task DeleteByIdAsync(string idAgent, int idContact)
 		{
 			await DeleteByQueryAsync<ContactESInfo>(selector => selector.Query(
-				query => query.Term(term => term.Field(field => field.Id).Value(idContact))));
+				query => query.Bool(bool1 => bool1.Must(must =>
+					must.Term(term => term.Field(field => field.Id).Value(idContact)) &&
+					must.Term(term => term.Field(field => field.IdAgent).Value(idAgent))))));
 		}
 
 		public async Task UpdateLastActiveDateAsync(int idContact, DateTime dateTime)
@@ -1011,7 +1003,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 		public async Task BulkUpdateContactSharedAgentAsync(int idAppUserContext, IEnumerable<IntValueInfo> idContacts,
 			IEnumerable<IntValueInfo> sharedIdAppUsers)
 		{
-			await ExecuteAsync("usp_CRM_BulkUpdateContacts_SharedAgents", new
+			await ExecuteAsync("usp_CRM_BulkUpdateContactsSharedAgents", new
 			{
 				IdAppUserContext = idAppUserContext,
 				IdContacts = (idContacts ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int,
@@ -1041,7 +1033,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			});
 		}
 
-		public async Task<IEnumerable<AgentInfo>> GetAgentsDetailsByIdsAsync(int idAppUser, IEnumerable<IntValueInfo> sharedIdAppUsers)
+		public async Task<IEnumerable<AgentInfo>> GetAgentsDetailsBySharedIdAppUsersAsync(int idAppUser, IEnumerable<IntValueInfo> sharedIdAppUsers)
 		{
 			return await QueryAsync<AgentInfo>("usp_CRM_GetAgentsDetailsBySharedIdAppUsers", new
 			{

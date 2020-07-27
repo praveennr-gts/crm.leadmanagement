@@ -44,7 +44,7 @@ BEGIN
 					OR dbo.udf_IsUserAuthorized(b.IdAppuser, 'has-clearing-center-manager-behavior') = 1
 					OR dbo.udf_IsUserAuthorized(b.IdAppuser, 'has-city-realty-manager-behavior') = 1
 					) THEN 1 ELSE 0 END
-		,@IdAppUser = IdAppUser
+		,@IdAppUser = b.IdAppUser
 	FROM dbo.Queue_DripEmail a WITH (NOLOCK)
 	INNER JOIN dbo.AppUser b WITH (NOLOCK) ON a.AuthenticationToken = B.AuthenticationToken
 	WHERE a.IdDripEmail = @IdDripEmail
@@ -168,6 +168,7 @@ BEGIN
 				OR a.AccountHierarchy LIKE @AccountHierarchy + '%'
 				OR @AccountHierarchy LIKE a.AccountHierarchy + '%'
 				OR a.IdAccount = 0
+				OR CU.IdContact IS NOT NULL
 				)
 			AND a.Active = 1
 			AND (
