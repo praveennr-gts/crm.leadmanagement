@@ -104,6 +104,7 @@ namespace Gabriels.CRM.DataAccessLayer
 			builder.RegisterType<AssignedContactsGetter>().As<IAssignedContactsGetter>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<ContactsForClearingCenterManagerGetter>().As<IContactsForClearingCenterManagerGetter>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<ContactsForClearingCenterAndCityRealtyGetter>().As<IContactsForClearingCenterAndCityRealtyGetter>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<ContactsForAdminGetter>().As<IContactsForAdminGetter>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<ConfigurationDAL>().As<IConfigurationDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<QuickSearchConfigurationDAL>().As<IQuickSearchConfigurationDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<QuickSearcherDAL>().As<IQuickSearcherDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);

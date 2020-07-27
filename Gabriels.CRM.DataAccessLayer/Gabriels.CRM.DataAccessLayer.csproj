@@ -198,6 +198,7 @@
     <Compile Include="Contacts\Getters\AssignedContactsGetter.cs" />
     <Compile Include="Contacts\Getters\ContactsByContactIdsAllFieldsResultGetter.cs" />
     <Compile Include="Contacts\Getters\ContactsByContactIdsResultGetter.cs" />
+    <Compile Include="Contacts\Getters\ContactsForAdminGetter.cs" />
     <Compile Include="Contacts\Getters\ContactsForClearingCenterAndCityRealtyGetter.cs" />
     <Compile Include="Contacts\Getters\ContactsForClearingCenterManagerGetter.cs" />
     <Compile Include="Contacts\Getters\ContactsForAgentGetter.cs" />

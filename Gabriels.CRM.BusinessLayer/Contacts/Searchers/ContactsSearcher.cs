@@ -30,6 +30,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 		private readonly IAccountDAL _accountDAL;
 		private readonly IContactsDAL _contactsDAL;
 		private readonly IContactsForAgentGetter _contactsForAgentGetter;
+		private readonly IContactsForAdminGetter _contactsForAdminGetter;
 		private readonly IContactsForClearingCenterManagerGetter _contactsForClearingCenterManagerGetter;
 		private readonly IContactsForClearingCenterAndCityRealtyGetter _contactsForClearingCenterAndCityRealtyGetter;
 		private readonly IContactInfoByContactESInfoGetter _contactInfoByContactESInfoGetter;
@@ -51,7 +52,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 				contactCollectionCityRealtyClearingCenterConsultantProcessor,
 			IContactCollectionParentContactProcessor contactCollectionParentContactProcessor,
 			IContactCollectionCompanyInfoProcessor contactCollectionCompanyInfoProcessor,
-			IContactsForClearingCenterAndCityRealtyGetter contactsForClearingCenterAndCityRealtyGetter)
+			IContactsForClearingCenterAndCityRealtyGetter contactsForClearingCenterAndCityRealtyGetter,
+			IContactsForAdminGetter contactsForAdminGetter)
 		{
 			_contactsDAL = contactsDAL;
 			_contactsForAgentGetter = contactsForAgentGetter;
@@ -68,6 +70,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			_contactCollectionParentContactProcessor = contactCollectionParentContactProcessor;
 			_contactCollectionCompanyInfoProcessor = contactCollectionCompanyInfoProcessor;
 			_contactsForClearingCenterAndCityRealtyGetter = contactsForClearingCenterAndCityRealtyGetter;
+			_contactsForAdminGetter = contactsForAdminGetter;
 		}
 
 		public ContactsSearcher(IContactsDAL contactsDAL, IContactsForAgentGetter contactsForAgentGetter,
@@ -82,12 +85,13 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			IContactCollectionParentContactProcessor contactCollectionParentContactProcessor,
 			IContactCollectionCompanyInfoProcessor contactCollectionCompanyInfoProcessor,
 			IContactsForClearingCenterAndCityRealtyGetter contactsForClearingCenterAndCityRealtyGetter,
-			ITimeZoneBL timeZoneBL)
+			IContactsForAdminGetter contactsForAdminGetter, ITimeZoneBL timeZoneBL)
 			: this(contactsDAL, contactsForAgentGetter, contactsForClearingCenterManagerGetter, authorizationManager,
 				applicationUserProvider, configurationBL, accountDAL, contactInfoByContactESInfoGetter,
 				metadataMapperFactory, contactCollectionConsultantProcessor,
 				contactCollectionCityRealtyConsultantProcessor, contactCollectionParentContactProcessor,
-				contactCollectionCompanyInfoProcessor, contactsForClearingCenterAndCityRealtyGetter)
+				contactCollectionCompanyInfoProcessor, contactsForClearingCenterAndCityRealtyGetter,
+				contactsForAdminGetter)
 		{
 			_timeZoneBL = timeZoneBL;
 		}
@@ -115,16 +119,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 				_configurationBL.IsConfigurationFeatureEnabled(FeatureFlags.EnableTeamLeadToViewTeamContacts)
 					? await _accountDAL.GetTeamMembersThatAllowContactsByTeamLeadAsync(user.IdAppUser)
 					: Enumerable.Empty<AgentInfo>();
-
-			//id agent can be sent for when filtering for agent team members
-			if ((string.Equals(idAgent, "-1") || string.IsNullOrEmpty(idAgent)) && user.IsAgent)
-			{
-				idAgent = user.IdAgent;
-			}
-			else if (string.Equals(idAgent, "-1"))
-			{
-				idAgent = string.Empty;
-			}
 
 			var consultants = idAppUserConsultant != null ? new List<int> {idAppUserConsultant.Value} : null;
 			if (_authorizationManager.UserHasConsultantBehaviour && user.IsAgent)
@@ -184,6 +178,11 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 
 			if (_authorizationManager.UserHasClearingCenterManagerBehaviour)
 			{
+				//id agent can be sent for when filtering for agent team members
+				if (!user.IsAgent && (string.IsNullOrEmpty(idAgent) || string.Equals(idAgent, "-1")))
+				{
+					idAgent = string.Empty;
+				}
 				contacts = await _contactsForClearingCenterManagerGetter.GetAsync(user.AccountHierarchy,
 					idAgent?.ToLower(), idContactsCollection, tags, sharedTags, recordsFrom, recordsTo - recordsFrom,
 					searchTerm?.ToLower(), orderBy, orderAscending, contactTypeKeys, excludedContactTypeKeys,
@@ -194,6 +193,11 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 					 _authorizationManager.UserHasCityRealtyManagerBehaviour ||
 					 _authorizationManager.UserHasCityRealtyConsultantBehaviour)
 			{
+				//id agent can be sent for when filtering for agent team members
+				if (!user.IsAgent && (string.IsNullOrEmpty(idAgent) || string.Equals(idAgent, "-1")))
+				{
+					idAgent = string.Empty;
+				}
 				contacts = await _contactsForClearingCenterAndCityRealtyGetter.GetAsync(user.AccountHierarchy,
 					idAgent?.ToLower(), idContactsCollection, tags, sharedTags, recordsFrom, recordsTo - recordsFrom,
 					searchTerm?.ToLower(), orderBy, orderAscending, contactTypeKeys, excludedContactTypeKeys,
@@ -202,7 +206,12 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			} 
 			else if (!user.IsAgent) /*check for admin*/
 			{
-				contacts = await _contactsForClearingCenterAndCityRealtyGetter.GetAsync(user.AccountHierarchy,
+				//id agent can be sent for when filtering for agent team members
+				if (!user.IsAgent && (string.IsNullOrEmpty(idAgent) || string.Equals(idAgent, "-1")))
+				{
+					idAgent = string.Empty;
+				}
+				contacts = await _contactsForAdminGetter.GetAsync(user.AccountHierarchy,
 					idAgent?.ToLower(), idContactsCollection, tags, sharedTags, recordsFrom, recordsTo - recordsFrom,
 					searchTerm?.ToLower(), orderBy, orderAscending, contactTypeKeys, excludedContactTypeKeys,
 					contactStatusesKeys, leadTypeKeys, new List<int> { user.IdAppUser }, consultants,
@@ -214,18 +223,19 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 				                      string.Equals(idAgent, user.IdAgent)
 					? user.IdAppUser
 					: 0;
-				var sharedFilterIdAppUser = user.IsAgent && !_authorizationManager.UserHasConsultantBehaviour &&
-				                            !string.Equals(idAgent, user.IdAgent)
-					? user.IdAppUser
-					: 0;
+				var loggedInIdAgent = user.IsAgent && !_authorizationManager.UserHasConsultantBehaviour &&
+				                      !_authorizationManager.UserHasClearingCenterConsultantBehaviour &&
+				                      !_authorizationManager.UserHasCityRealtyManagerBehaviour &&
+				                      !_authorizationManager.UserHasCityRealtyConsultantBehaviour
+					? user.IdAgent
+					: null;
 
 				contacts = await _contactsForAgentGetter.GetAsync(user.AccountHierarchy, sharedIdAppUser,
-					sharedFilterIdAppUser,
-					idAgent?.ToLower(), idContactsCollection, tags, sharedTags, recordsFrom, recordsTo - recordsFrom,
-					searchTerm?.ToLower(), orderBy, orderAscending, contactTypeKeys, excludedContactTypeKeys,
-					contactStatusesKeys, leadTypeKeys, leadFlag, consultants, secondaryOwnerAssignment,
-					_configurationBL.AllowBrokerAccessAgentContacts(), teamMembers.Select(item => item.IdAgent),
-					syncWithResource);
+					loggedInIdAgent, idAgent?.ToLower(), idContactsCollection, tags, sharedTags, recordsFrom,
+					recordsTo - recordsFrom, searchTerm?.ToLower(), orderBy, orderAscending, contactTypeKeys,
+					excludedContactTypeKeys, contactStatusesKeys, leadTypeKeys, leadFlag, consultants,
+					secondaryOwnerAssignment, _configurationBL.AllowBrokerAccessAgentContacts(),
+					teamMembers.Select(item => item.IdAgent), syncWithResource);
 			}
 
 			var contactInfoCollection = contacts?.Item1?.ToList() != null

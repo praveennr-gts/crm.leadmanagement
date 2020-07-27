@@ -114,6 +114,7 @@
     <Compile Include="Contacts\Getters\IAssignedContactsGetter.cs" />
     <Compile Include="Contacts\Getters\IContactsByContactIdsAllFieldsResultGetter.cs" />
     <Compile Include="Contacts\Getters\IContactsByContactIdsResultGetter.cs" />
+    <Compile Include="Contacts\Getters\IContactsForAdminGetter.cs" />
     <Compile Include="Contacts\Getters\IContactsForClearingCenterAndCityRealtyGetter.cs" />
     <Compile Include="Contacts\Getters\IContactsForClearingCenterManagerGetter.cs" />
     <Compile Include="Contacts\Getters\IContactsForAgentGetter.cs" />
