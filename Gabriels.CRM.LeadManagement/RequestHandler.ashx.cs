@@ -10,11 +10,13 @@ using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Web;
 using System.Web.SessionState;
+using LeadManagement.ajax;
 
 namespace LeadManagement
 {
@@ -29,6 +31,9 @@ namespace LeadManagement
 
 		public IIdentityProviderBL IdentityProviderBL { get; set; }
 
+		private const string HeaderXVelocityLoginPingURL = "X-Velocity-Login-Ping-URL";
+		private const string HeaderXVelocityLoginAuthenticateURL = "X-Velocity-Login-Authenticate-URL";
+		private const string HeaderXVelocityLogoutURL = "X-Velocity-Logout-URL";
 		/// <summary>
 		/// When overridden in a derived class, provides code that handles an asynchronous task.
 		/// </summary>
@@ -76,8 +81,8 @@ namespace LeadManagement
 						}
 					}
 
-					if (config["view"].ToString() != "homeview" 
-						&& config["view"].ToString() != "signupview" 
+					if (config["view"].ToString() != "homeview"
+						&& config["view"].ToString() != "signupview"
 						&& config["view"].ToString() != "privacypolicyview")
 					{
 						var redirectUrl = view + (!string.IsNullOrEmpty(context.Request["id"]) ? "/" + context.Request["id"] : "");
@@ -199,6 +204,8 @@ namespace LeadManagement
 						context.Response.Redirect(AuthenticationManager.DefaultLandingPage, true);
 						return;
 					}
+
+					AddMobileResponseHeaders();
 
 					config["curUser"] = curLoginUser.AppUserName;
 					config["PhotoUrl"] = curLoginUser.PhotoUrl;
@@ -347,6 +354,16 @@ namespace LeadManagement
 			{
 				Current = config.Current.ToDictionary(kvp => kvp.Key, kvp => kvp.Value)
 			};
+		}
+
+		private void AddMobileResponseHeaders()
+		{
+			var user = AuthenticationManager.CurrentUser;
+			if (!HttpContext.Current.Request.Browser.IsMobileDevice || user == null) return;
+
+			HttpContext.Current.Response.Headers.Add(HeaderXVelocityLoginPingURL,$"https://{user.Website.VelocityWebsiteUrl}/session_ping");
+			HttpContext.Current.Response.Headers.Add(HeaderXVelocityLoginAuthenticateURL, $"https://{user.Website.VelocityWebsiteUrl}/session_authenticate_with_token/{user.Token}");
+			HttpContext.Current.Response.Headers.Add(HeaderXVelocityLogoutURL,$"https://{user.Website.VelocityWebsiteUrl}/session_logout");
 		}
 	}
 }

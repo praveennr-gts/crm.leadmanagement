@@ -11,11 +11,27 @@ namespace Gabriels.CRM.Common.Utilities
 	{
 		public static List<IntValue> ConvertFromObjectToIntValueList(object obj)
 		{
-			var arrList = (ArrayList)obj;
+			var arrayList = (ArrayList)obj;
 			List<IntValue> intValueList;
 			try
 			{
-				intValueList = arrList.Cast<int>().Select(value => new IntValue { Value = value }).ToList();
+				var intList = arrayList.OfType<int>().ToList();
+				intValueList = intList.Select(value => new IntValue { Value = value }).ToList();
+			}
+			catch (Exception ex)
+			{
+				return null;
+			}
+
+			return intValueList;
+		}
+
+		public static List<IntValue> ConvertFromIntListToIntValueList(IEnumerable<int> values)
+		{
+			List<IntValue> intValueList;
+			try
+			{
+				intValueList = values.Select(value => new IntValue { Value = value }).ToList();
 			}
 			catch (Exception)
 			{

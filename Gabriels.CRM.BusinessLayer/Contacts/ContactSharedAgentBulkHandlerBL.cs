@@ -33,14 +33,15 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var contacts = idContacts?.ToList();
-			if (contacts == null || idAppUsers == null || !contacts.Any() || !idAppUsers.Any())
+			var contacts = idContacts?.ToList() ?? new List<IntValue>();
+			var idAppUsersList = idAppUsers?.ToList() ?? new List<IntValue>();
+			if (!contacts.Any())
 			{
 				return;
 			}
 
 			var idContactsInfo = Mapper.Map<IEnumerable<IntValueInfo>>(idContacts);
-			var sharedIdAppUsers = Mapper.Map<IEnumerable<IntValueInfo>>(idAppUsers);
+			var sharedIdAppUsers = Mapper.Map<IEnumerable<IntValueInfo>>(idAppUsersList);
 
 			var sharedIdAppUsersList = sharedIdAppUsers.ToList();
 			await _contactsDAL.BulkUpdateContactSharedAgentAsync(user.CurrentContext.IdAppUserContext, idContactsInfo,

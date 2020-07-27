@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_Utility_GetGoogleSyncAppUser') IS NOT NULL
 	DROP PROCEDURE usp_Utility_GetGoogleSyncAppUser
 GO
 
-CREATE PROCEDURE [dbo].[usp_Utility_GetGoogleSyncAppUser] @SyncType INT = 10 -- 10 Calendar, 20 Contact
+CREATE PROCEDURE [dbo].[usp_Utility_GetGoogleSyncAppUser] @SyncType INT = 10 -- 10 Calendar, 20 Contact, 30 Email
 AS
 BEGIN
 	IF @SyncType = 10
@@ -100,6 +100,30 @@ BEGIN
 			AND gb.GoogleSyncExpirationDate > GETDATE()
 			AND gb.GoogleSyncIdContactFolder <> ''
 			AND gb.EnableContactSync = 1
+
+	IF @SyncType = 30
+		SELECT k.IdAppUser
+			,IdAccountGroup
+			,dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) AS IdAccount
+			,CASE RecordType
+				WHEN 2
+					THEN IdRecord
+				WHEN 3
+					THEN ''
+				END AS IdAgent
+			,AuthenticationToken
+			,gb.GoogleSyncAccessToken			
+			,CASE 
+				WHEN ISNULL(gb.GmailLastSyncTimeStamp, '') = ''
+					THEN gb.DateCreated
+				ELSE gb.GmailLastSyncTimeStamp 
+				END AS 'GmailLastSyncTimeStamp'
+			,gb.GmailLastModifiedToken AS 'GoogleSyncLastModifiedToken'
+		FROM dbo.AppUser k WITH (NOLOCK)
+		INNER JOIN dbo.AppUser_GoogleSync gb WITH (NOLOCK) ON k.IdAppUser = gb.IdAppUser
+		WHERE gb.GoogleSyncEnabled = 1
+			AND gb.GoogleSyncExpirationDate > GETDATE()
+			AND gb.EnableEmailSync = 1
 END
 
 GO

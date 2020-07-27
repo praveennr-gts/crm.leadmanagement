@@ -9,6 +9,7 @@ IF OBJECT_ID('usp_CRM_DeleteLead') IS NOT NULL
 GO
 
 Create PROCEDURE [dbo].[usp_CRM_DeleteLead]
+	@IdAppUser INT,
 	@IdLead INT,
 	@RemoveContact CHAR(1) = 'Y',
 	@MarkSpam VARCHAR(1) = 'N',
@@ -55,13 +56,13 @@ BEGIN
 	WHERE IdLead = @IdLead
 
 	
-	IF @RemoveContact = 'Y'
+	IF @RemoveContact = 'Y' AND @IdContact > 0
 		BEGIN
 			UPDATE dbo.Contact
 			SET Active = 0
 			WHERE IdContact = @IdContact
 
-			EXEC [usp_CRM_DeleteContact] @IdContact
+			EXEC [usp_CRM_DeleteContact] @IdAppUser = @IdAppUser, @IdContact = @IdContact
 		END
 
 	IF @MarkSpam = 'Y' AND NOT EXISTS (SELECT 1 FROM dbo.SpamEmails WHERE IdAccountGroup=@IdAccountGroup AND IdAccount=@IdAccount AND Email=@Email)

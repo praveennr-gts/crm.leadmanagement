@@ -1,12 +1,12 @@
 ﻿using Autofac.Extras.DynamicProxy;
 using Gabriels.CRM.Common.Interceptors.Setup;
+using Gabriels.CRM.DataAccessLayer.Entities.Account;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using Gabriels.CRM.DataAccessLayer.Entities.Account;
 
 namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 {
@@ -115,8 +115,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 
 		Task<IEnumerable<ContactTagInfo>> GetTagsByIdsAsync(IEnumerable<IntValueInfo> ids);
 
-		Task<IEnumerable<ETeamMemberInfo>> GetETeamMembersAsync(int idAppUser);
-
 		Task<IEnumerable<ContactConsultantInfo>> GetConsultantsAsync(int idAppUserContext);
 
 		Task<IEnumerable<ContactConsultantInfo>> GetGTSConsultantsAsync(int idAppUserContext);
@@ -133,7 +131,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 		//TODO: remove unused method
 		Task DeleteAsync(ContactESInfo contactInfo);
 
-		Task DeleteByIdAsync(int idContact);
+		Task DeleteByIdAsync(string idAgent, int idContact);
 
 		Task UpdateLastActiveDateAsync(int idContact, DateTime dateTime);
 
@@ -189,6 +187,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 
 		Task<IEnumerable<AgentInfo>> GetContactSharedAgentsByIdContact(int idAppUser, int idContact);
 
-		Task<IEnumerable<AgentInfo>> GetAgentsDetailsByIdsAsync(int idAppUser, IEnumerable<IntValueInfo> sharedIdAppUsers);
+		Task<IEnumerable<AgentInfo>> GetAgentsDetailsBySharedIdAppUsersAsync(int idAppUser, IEnumerable<IntValueInfo> sharedIdAppUsers);
 	}
 }

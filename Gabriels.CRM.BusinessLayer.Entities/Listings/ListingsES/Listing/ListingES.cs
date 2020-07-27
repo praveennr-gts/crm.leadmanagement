@@ -211,6 +211,8 @@ namespace Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing
 
 		public string Price { get; set; }
 
+		public string PriceDisplay { get; set; }
+
 		[ScriptIgnore]
 		public double PriceLocal { get; set; }
 
@@ -256,6 +258,8 @@ namespace Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing
 		public string SqMeterInteriorDisplay { get; set; }		
 
 		public string Subdivision { get; set; }
+
+		public string UnitAptId { get; set; }
 
 		public string VideoEmbedCode { get; set; }
 

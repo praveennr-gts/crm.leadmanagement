@@ -14,7 +14,6 @@ CREATE PROCEDURE [dbo].[usp_GetETeamReferralReport] @IdAccountGroup INT
 	,@IdLeadType IntTVP ReadOnly
 	,@IdAgent NVARCharTVP ReadOnly
 	,@IdOffice VARCHAR(20) = NULL
-	,@IdAppUserETeamMember INT = NULL
 	,@IdContactType IntTVP ReadOnly
 	,@IdPropertyType INT = NULL
 	,@Country VARCHAR(100) = NULL
@@ -169,13 +168,6 @@ BEGIN
 				)
 			)
 		AND (
-			ISNULL(@IdAppUserETeamMember, '') = ''
-			OR (
-				ISNULL(@IdAppUserETeamMember, '') <> ''
-				AND cso.IdAppUser = @IdAppUserETeamMember
-				)
-			)
-		AND (
 			cte.IdContactType IN (
 				SELECT Value
 				FROM @IdContactType
@@ -269,7 +261,6 @@ BEGIN
 
 	IF (
 			ISNULL(@IdAppUserCityRealtyMember, '') = ''
-			AND ISNULL(@IdAppUserETeamMember, '') = ''
 			)
 	BEGIN
 		SELECT [Contact Name]
