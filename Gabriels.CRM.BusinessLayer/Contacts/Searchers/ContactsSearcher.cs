@@ -220,7 +220,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			else
 			{
 				var sharedIdAppUser = user.IsAgent && !_authorizationManager.UserHasConsultantBehaviour &&
-				                      string.Equals(idAgent, user.IdAgent)
+				                      !_authorizationManager.UserHasClearingCenterConsultantBehaviour &&
+				                      !_authorizationManager.UserHasCityRealtyManagerBehaviour &&
+				                      !_authorizationManager.UserHasCityRealtyConsultantBehaviour
 					? user.IdAppUser
 					: 0;
 				var loggedInIdAgent = user.IsAgent && !_authorizationManager.UserHasConsultantBehaviour &&

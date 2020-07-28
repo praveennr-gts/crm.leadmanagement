@@ -169,6 +169,7 @@ namespace Gabriels.CRM.DataAccessLayer.ListingSearch
 		public string GetChannelESFilterValue(int idAccountGroup, string filter, string listingType)
 		{
 			return filter.Equals(MetaTypeValue.Rentals, StringComparison.InvariantCultureIgnoreCase) &&
+			       !string.IsNullOrEmpty(listingType) &&
 			       listingType.Equals("active", StringComparison.InvariantCultureIgnoreCase) &&
 			       (idAccountGroup == 526 || idAccountGroup == 10)
 				? MetaTypeValue.VacationRentals
