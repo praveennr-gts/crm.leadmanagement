@@ -198,8 +198,10 @@
     <Compile Include="Contacts\Getters\AssignedContactsGetter.cs" />
     <Compile Include="Contacts\Getters\ContactsByContactIdsAllFieldsResultGetter.cs" />
     <Compile Include="Contacts\Getters\ContactsByContactIdsResultGetter.cs" />
+    <Compile Include="Contacts\Getters\ContactsForAdminGetter.cs" />
+    <Compile Include="Contacts\Getters\ContactsForClearingCenterAndCityRealtyGetter.cs" />
     <Compile Include="Contacts\Getters\ContactsForClearingCenterManagerGetter.cs" />
-    <Compile Include="Contacts\Getters\ContactsGetter.cs" />
+    <Compile Include="Contacts\Getters\ContactsForAgentGetter.cs" />
     <Compile Include="Contacts\Getters\AgentsWithMatchingRentersGetter.cs" />
     <Compile Include="Contacts\Getters\MatchingResidentialBuyerIdsGetter.cs" />
     <Compile Include="Contacts\Getters\MatchingResidentialBuyersResultsGetter.cs" />
