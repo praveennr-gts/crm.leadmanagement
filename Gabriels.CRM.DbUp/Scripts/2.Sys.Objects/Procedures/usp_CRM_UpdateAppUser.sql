@@ -66,7 +66,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_UpdateAppUser] @Email VARCHAR(500) = NULL
 	,@GoogleSyncContactsLastSyncTimeStamp DATETIME = NULL
 	,@GoogleSyncIdContactFolder VARCHAR(500) = NULL
 	,@AuthorizeLoginAs BIT = NULL
-	,@SyncEnabledStartDate DATETIME = NULL
+	,@GoogleSyncEnabledStartDate DATETIME = NULL
 	,@GmailLastModifiedToken VARCHAR(500) = NULL
 	,@GmailLastSyncTimeStamp DATETIME = NULL
 	,@SyncType INT = NULL
@@ -144,7 +144,7 @@ BEGIN
 			,GoogleSyncContactFolderLastModifiedToken = CASE WHEN @GoogleSyncEnabled = 0 THEN NULL ELSE ISNULL(@GoogleSyncContactsLastModifiedToken, GoogleSyncContactFolderLastModifiedToken) END
 			,GoogleSyncContactsLastSyncTimeStamp = CASE WHEN @GoogleSyncEnabled = 0 THEN NULL ELSE ISNULL(@GoogleSyncContactsLastSyncTimeStamp, GoogleSyncContactsLastSyncTimeStamp) END
 			,GoogleSyncIdContactFolder = CASE WHEN @GoogleSyncEnabled = 0 THEN NULL ELSE ISNULL(@GoogleSyncIdContactFolder, GoogleSyncIdContactFolder) END
-			,DateCreated = CASE WHEN @GoogleSyncEnabled = 0 THEN NULL ELSE ISNULL(@SyncEnabledStartDate, DateCreated) END
+			,DateCreated = CASE WHEN @GoogleSyncEnabled = 0 THEN NULL ELSE ISNULL(@GoogleSyncEnabledStartDate, DateCreated) END
 			,GmailLastModifiedToken = CASE WHEN @GoogleSyncEnabled = 0 THEN NULL ELSE ISNULL(@GmailLastModifiedToken, GmailLastModifiedToken) END
 			,GmailLastSyncTimeStamp = CASE WHEN @GoogleSyncEnabled = 0 THEN NULL ELSE ISNULL(@GmailLastSyncTimeStamp, GmailLastSyncTimeStamp) END
 		WHERE IdAppUser = @IdAppUser
@@ -186,7 +186,7 @@ BEGIN
 			,-- GoogleSyncContactFolderLastModifiedToken - varchar(500)
 			ISNULL(@GoogleSyncCalendarLastSyncTimeStamp, @GoogleSyncCalendarLastSyncTimeStamp)
 			,@GoogleSyncContactsLastSyncTimeStamp
-			,@SyncEnabledStartDate
+			,@GoogleSyncEnabledStartDate
 			,@GmailLastModifiedToken
 			,@GmailLastSyncTimeStamp
 			)
@@ -246,6 +246,7 @@ BEGIN
 
 	EXEC dbo.usp_Utility_GetAgentByIdAgentOrAuthenticationToken @AuthenticationToken = @AuthenticationToken -- varchar(500)
 END
+
 GO
 
 GRANT EXEC
