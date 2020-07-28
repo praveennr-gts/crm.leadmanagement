@@ -7,6 +7,7 @@ using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Security;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
+using Gabriels.CRM.Common.ContextDataProvider;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.Common.Serialization;
 using Gabriels.CRM.DataAccessLayer.Entities.Account;
@@ -32,6 +33,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		private readonly IEncryptor _encryptor;
 		private readonly IDecryptor _decryptor;
 		private readonly IEWSDAL _ewsDAL;
+
+		public IDynamicDataProviderFactory DynamicDataProviderFactory { get; set; }
 
 		public AccountBL(IAccountDAL accountDAL, IAuthorizationBL authorizationBL, IApplicationUserProvider applicationUserProvider, ITimeZoneBL timeZoneBL, IMD5Hasher md5Hasher)
 		{
@@ -111,11 +114,35 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 		public async Task SetPermissionsFromSingleContext(ApplicationUser applicationUser, int idAppUserContext = 0)
 		{
-			// if idAppUserContext == 0,
-			//		if cookie with IdAppUserContext doesn't exists,
-			//			take the default context and set cookie with IdAppUserContext
-			//		if exists, take IdAppUserContext, do nothing
-			// if idAppUserContext != 0, set cookie with IdAppUserContext
+			//idAppUserContext = await SetCookieForCurrentIdAppUserContext(applicationUser, idAppUserContext);
+
+			// set current idAppUserContext to cookie
+			if (idAppUserContext != 0)
+			{
+				DynamicDataProviderFactory.CookieDataProvider.CurrentContextIdAppUserContext = idAppUserContext;
+			}
+			else
+			{
+				// if we don't have one, check the existing cookie and get that one
+				int cookieIdAppUserContext;
+				int.TryParse(DynamicDataProviderFactory.CookieDataProvider.CurrentContextIdAppUserContext,
+					out cookieIdAppUserContext);
+				if (cookieIdAppUserContext > 0)
+				{
+					idAppUserContext = cookieIdAppUserContext;
+				}
+				else
+				{
+					// if we don't have cookie, get the default context
+					var defaultContextIdAppUserContext = applicationUser.Contexts.FirstOrDefault(
+						                                     ctx => ctx.IsDefault)?.IdAppUserContext ?? 0;
+					if (defaultContextIdAppUserContext > 0)
+					{
+						idAppUserContext = cookieIdAppUserContext;
+						DynamicDataProviderFactory.CookieDataProvider.CurrentContextIdAppUserContext = idAppUserContext;
+					}
+				}
+			}
 
 			applicationUser.CurrentContext = idAppUserContext == 0
 				? applicationUser.Contexts.FirstOrDefault(ctx => ctx.IsDefault)
@@ -126,6 +153,36 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 			await UpdateApplicationUserInfoContextAsync(applicationUser.IdAppUser,
 				applicationUser.CurrentContext?.IdAppUserContext ?? 0);
+		}
+
+		private async Task<int> SetCookieForCurrentIdAppUserContext(ApplicationUser applicationUser, int idAppUserContext)
+		{
+			// set current idAppUserContext to cookie
+			if (idAppUserContext != 0)
+			{
+				DynamicDataProviderFactory.CookieDataProvider.CurrentContextIdAppUserContext = idAppUserContext;
+				return idAppUserContext;
+			}
+
+			// if we don't have one, check the existing cookie and get that one
+			int cookieIdAppUserContext;
+			await int.TryParse(DynamicDataProviderFactory.CookieDataProvider.CurrentContextIdAppUserContext,
+				out cookieIdAppUserContext);
+			if (cookieIdAppUserContext > 0)
+			{
+				idAppUserContext = cookieIdAppUserContext;
+				return idAppUserContext;
+			}
+
+			// if we don't have cookie, get the default context
+			var defaultContextIdAppUserContext = applicationUser.Contexts.FirstOrDefault(
+				                                     ctx => ctx.IsDefault)?.IdAppUserContext ?? 0;
+			if (defaultContextIdAppUserContext > 0)
+			{
+				idAppUserContext = cookieIdAppUserContext;
+				DynamicDataProviderFactory.CookieDataProvider.CurrentContextIdAppUserContext = idAppUserContext;
+			}
+			return idAppUserContext;
 		}
 
 		public async Task<Website> GetAccountWebsiteInfoAsync(int idAccountGroup, int idAccount)
@@ -214,7 +271,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			var serverStartDate = _timeZoneBL.ConvertToServerTimeZone(startDate, user.UTCOffsetMinutes);
 			var serverEndDate = _timeZoneBL.ConvertToServerTimeZone(endDate, user.UTCOffsetMinutes);
 
-			var result = await _accountDAL.GetSalesPipelineInfoAsync(user.CurrentContext.IdAppUserContext, (DateTime)serverStartDate, (DateTime)serverEndDate);
+			var result = await _accountDAL.GetSalesPipelineInfoAsync(user.CurrentContext.IdAppUserContext,
+				(DateTime) serverStartDate, (DateTime) serverEndDate);
 
 			return Mapper.Map<SalesPipeline>(result);
 		}
@@ -226,7 +284,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			var serverStartDate = _timeZoneBL.ConvertToServerTimeZone(startDate, user.UTCOffsetMinutes);
 			var serverEndDate = _timeZoneBL.ConvertToServerTimeZone(endDate, user.UTCOffsetMinutes);
 
-			var result = await _accountDAL.GetRentalsPipelineInfoAsync(user.CurrentContext.IdAppUserContext, (DateTime)serverStartDate, (DateTime)serverEndDate);
+			var result = await _accountDAL.GetRentalsPipelineInfoAsync(user.CurrentContext.IdAppUserContext,
+				(DateTime) serverStartDate, (DateTime) serverEndDate);
 
 			return Mapper.Map<RentalsPipeline>(result);
 		}
@@ -235,7 +294,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		{
 			if (idAppUsers.IsNullOrEmpty()) return Enumerable.Empty<ApplicationUser>();
 
-			var result = await _accountDAL.GetApplicationUsersByIdsAsync((idAppUsers ?? new List<int>()).ToList().ConvertAll(item => new DataAccessLayer.Entities.Common.IntValueInfo { Value = item }));
+			var result = await _accountDAL.GetApplicationUsersByIdsAsync((idAppUsers ?? new List<int>()).ToList()
+				.ConvertAll(item => new DataAccessLayer.Entities.Common.IntValueInfo {Value = item}));
 
 			return Mapper.Map<IEnumerable<ApplicationUser>>(result);
 		}
