@@ -1,19 +1,17 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
-using Autofac.Extras.DynamicProxy;
+﻿using Autofac.Extras.DynamicProxy;
 using Gabriels.CRM.Common.Interceptors.Setup;
 using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace Gabriels.CRM.DataAccessLayerContracts.Contacts.Getters
 {
 	[Intercept(InterceptorService.Security)]
-	public interface IContactsGetter
+	public interface IContactsForClearingCenterAndCityRealtyGetter
 	{
 		Task<Tuple<IEnumerable<ContactESInfo>, int>> GetAsync(
 			string accountHierarchy,
-			int sharedIdAppUser,
-			int filterSharedIdAppUser,
 			string idAgent,
 			IEnumerable<int> idContacts,
 			IEnumerable<string> tags,
@@ -25,13 +23,11 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts.Getters
 			bool orderAscending,
 			IEnumerable<string> contactTypeKeys,
 			IEnumerable<string> excludedContactTypeKeys,
-			IEnumerable<string> contactStatuses,
+			IEnumerable<string> contactStatusesKeys,
 			IEnumerable<string> leadTypeKeys,
-			string leadFlag,
+			IEnumerable<int> idAppUserManagers,
 			IEnumerable<int> idAppUserConsultants,
-			bool secondaryOwnerAssignment,
 			bool allowBrokerAccessAgentContacts,
-			IEnumerable<string> teamMemberIdAgents,
 			bool? syncWithResource);
 	}
 }
