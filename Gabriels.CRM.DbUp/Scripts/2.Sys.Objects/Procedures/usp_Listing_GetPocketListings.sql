@@ -47,25 +47,13 @@ BEGIN
 	-- Return Pocket Listings
 	----------------------------------------------------------------
 	SELECT IdPocketListing
-		,ROW_NUMBER() OVER (
-			ORDER BY CASE 
-					WHEN @OrderAscending = 1
-						THEN CASE 
-								WHEN @OrderBy = 'AddrCity'
-									THEN City
-								ELSE CAST(IdPocketListing AS VARCHAR)
-								END
-					END ASC
-				,CASE 
-					WHEN @OrderAscending = 0
-						THEN CASE 
-								WHEN @OrderBy = 'AddrCity'
-									THEN City
-								ELSE CAST(IdPocketListing AS VARCHAR)
-								END
-					END DESC
-			) AS RowNumber
-	INTO #ListingPocketListing
+		,dbo.[udf_CRM_GetPocketListingInfoKeyValue](ListingInfo, 'AddrCity') AS [AddrCity]
+		,dbo.[udf_CRM_GetPocketListingInfoKeyValue](ListingInfo, 'Price') AS [Price]
+		,dbo.[udf_CRM_GetPocketListingInfoKeyValue](ListingInfo, 'PropertyType') AS [DecodePropertyType]
+		,dbo.[udf_CRM_GetPocketListingInfoKeyValue](ListingInfo, 'Bedroom') AS [Bedroom]
+		,dbo.[udf_CRM_GetPocketListingInfoKeyValue](ListingInfo, 'BathsFull') AS [BathsFull]
+		,dbo.[udf_CRM_GetPocketListingInfoKeyValue](ListingInfo, 'ContactName') AS [ContactName]
+	INTO #SortableColumns
 	FROM dbo.Listing_PocketListing a WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND (
@@ -94,6 +82,48 @@ BEGIN
 				THEN 1
 			ELSE 0
 			END
+
+	SELECT IdPocketListing
+		,ROW_NUMBER() OVER (
+			ORDER BY CASE 
+					WHEN @OrderAscending = 1
+						THEN CASE 
+								WHEN @OrderBy = 'AddrCity'
+									THEN AddrCity
+								WHEN @OrderBy = 'Price'
+									THEN Price
+								WHEN @OrderBy = 'Bedroom'
+									THEN Bedroom
+								WHEN @OrderBy = 'BathsFull'
+									THEN BathsFull
+								WHEN @OrderBy = 'ContactName'
+									THEN ContactName
+								WHEN @OrderBy = 'DecodePropertyType'
+									THEN DecodePropertyType
+								ELSE CAST(IdPocketListing AS VARCHAR)
+								END
+					END ASC
+				,CASE 
+					WHEN @OrderAscending = 0
+						THEN CASE 
+								WHEN @OrderBy = 'AddrCity'
+									THEN AddrCity
+								WHEN @OrderBy = 'Price'
+									THEN Price
+								WHEN @OrderBy = 'Bedroom'
+									THEN Bedroom
+								WHEN @OrderBy = 'BathsFull'
+									THEN BathsFull
+								WHEN @OrderBy = 'ContactName'
+									THEN ContactName
+								WHEN @OrderBy = 'DecodePropertyType'
+									THEN DecodePropertyType
+								ELSE CAST(IdPocketListing AS VARCHAR)
+								END
+					END DESC
+			) AS RowNumber
+	INTO #ListingPocketListing
+	FROM #SortableColumns
 
 	SELECT IdPocketListing
 		,RowNumber
