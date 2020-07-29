@@ -171,6 +171,9 @@
     <Compile Include="MassEmail\MassEmailContactStats.cs" />
     <Compile Include="MassEmail\MassEmailStats.cs" />
     <Compile Include="MessageCenter\MessageQueueItem.cs" />
+    <Compile Include="ServiceProviders\ServiceProvider.cs" />
+    <Compile Include="ServiceProviders\ServiceProviderCategory.cs" />
+    <Compile Include="ServiceProviders\ServiceProviderReview.cs" />
     <Compile Include="Teams\Team.cs" />
     <Compile Include="Templates\EmailTemplate.cs" />
     <Compile Include="Templates\Template.cs" />
@@ -250,6 +253,7 @@
   <ItemGroup>
     <None Include="packages.config" />
   </ItemGroup>
+  <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <Import Project="$(SolutionDir)\.nuget\NuGet.targets" Condition="Exists('$(SolutionDir)\.nuget\NuGet.targets')" />
   <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
