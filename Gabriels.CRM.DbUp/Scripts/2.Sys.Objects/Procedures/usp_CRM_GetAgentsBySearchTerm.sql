@@ -34,7 +34,7 @@ BEGIN
 		AND a.IdAccountGroup = b.IdAccountGroup
 		AND b.Active = 'Y'
 		AND b.RecordType = 2
-	LEFT JOIN dbo.AppUser_Contexts auc WITH (NOLOCK) ON b.IdAppUser=auc.IdAppUser
+	LEFT JOIN dbo.AppUser_Contexts auc WITH (NOLOCK) ON b.IdAppUser=auc.IdAppUser AND auc.IsDefault = 1
 	LEFT JOIN Configuration_CorpRegionWebsiteMapping CR ON CR.CorpIdWebsite = @Idwebsite
 	WHERE (
 			a.Idwebsite = @Idwebsite
