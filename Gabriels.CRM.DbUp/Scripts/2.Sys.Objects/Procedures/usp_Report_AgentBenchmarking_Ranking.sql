@@ -22,7 +22,7 @@ BEGIN
 	SELECT IdAgent
 		,COUNT(*) AS count
 	INTO #AgentListingCountTotal
-	FROM  [$ListingsDatabase$].dbo.DP_DouglasElliman_Listings
+	FROM  [ext].[vw_DP_DouglasElliman_Listings]
 	WHERE Idagent = ISNULL(@IdAgent, Idagent)
 		AND addrneighborhood = ISNULL(@Neighborhood, addrneighborhood)
 		AND addrcity = ISNULL(@city, addrcity)
@@ -36,7 +36,7 @@ BEGIN
 		,ListingStatus
 		,COUNT(*) AS count
 	INTO #AgentListingCount
-	FROM  [$ListingsDatabase$].dbo.DP_DouglasElliman_Listings
+	FROM  [ext].[vw_DP_DouglasElliman_Listings]
 	WHERE Idagent = ISNULL(@IdAgent, Idagent)
 		AND addrneighborhood = ISNULL(@Neighborhood, addrneighborhood)
 		AND addrcity = ISNULL(@city, addrcity)
