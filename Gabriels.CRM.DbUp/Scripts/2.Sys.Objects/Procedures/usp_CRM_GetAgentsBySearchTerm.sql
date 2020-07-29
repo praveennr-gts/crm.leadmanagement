@@ -17,7 +17,7 @@ BEGIN
 	DECLARE @IdWebsite INT
 		,@WebsiteUrl VARCHAR(500)
 
-	SELECT @IdWebsite = IdWebSite
+	SELECT @IdWebsite = ClientIdWebSite
 		,@WebsiteUrl = ISNULL(WebsiteUrl, '')
 	FROM Cache_ParentAccounts a WITH (NOLOCK)
 	INNER JOIN AppUser_Contexts b WITH (NOLOCK) ON a.IdAccountGroup = b.IdAccountGroup
