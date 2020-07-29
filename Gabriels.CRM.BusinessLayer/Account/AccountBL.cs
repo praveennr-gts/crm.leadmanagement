@@ -33,10 +33,10 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		private readonly IEncryptor _encryptor;
 		private readonly IDecryptor _decryptor;
 		private readonly IEWSDAL _ewsDAL;
+		private readonly IDynamicDataProviderFactory _dynamicDataProviderFactory;
 
-		public IDynamicDataProviderFactory DynamicDataProviderFactory { get; set; }
-
-		public AccountBL(IAccountDAL accountDAL, IAuthorizationBL authorizationBL, IApplicationUserProvider applicationUserProvider, ITimeZoneBL timeZoneBL, IMD5Hasher md5Hasher)
+		public AccountBL(IAccountDAL accountDAL, IAuthorizationBL authorizationBL,
+			IApplicationUserProvider applicationUserProvider, ITimeZoneBL timeZoneBL, IMD5Hasher md5Hasher)
 		{
 			_accountDAL = accountDAL;
 			_authorizationBL = authorizationBL;
@@ -45,7 +45,9 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			_md5Hasher = md5Hasher;
 		}
 
-		public AccountBL(IAccountDAL accountDAL, IAuthorizationBL authorizationBL, IApplicationUserProvider applicationUserProvider, ITimeZoneBL timeZoneBL, IMD5Hasher md5Hasher, IEncryptor encryptor, IDecryptor decryptor, IEWSDAL ewsDAL)
+		public AccountBL(IAccountDAL accountDAL, IAuthorizationBL authorizationBL,
+			IApplicationUserProvider applicationUserProvider, ITimeZoneBL timeZoneBL, IMD5Hasher md5Hasher,
+			IEncryptor encryptor, IDecryptor decryptor, IEWSDAL ewsDAL)
 		{
 			_accountDAL = accountDAL;
 			_authorizationBL = authorizationBL;
@@ -55,6 +57,22 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			_encryptor = encryptor;
 			_decryptor = decryptor;
 			_ewsDAL = ewsDAL;
+		}
+
+		public AccountBL(IAccountDAL accountDAL, IAuthorizationBL authorizationBL,
+			IApplicationUserProvider applicationUserProvider, ITimeZoneBL timeZoneBL, IMD5Hasher md5Hasher,
+			IEncryptor encryptor, IDecryptor decryptor, IEWSDAL ewsDAL,
+			IDynamicDataProviderFactory dynamicDataProviderFactory)
+		{
+			_accountDAL = accountDAL;
+			_authorizationBL = authorizationBL;
+			_applicationUserProvider = applicationUserProvider;
+			_timeZoneBL = timeZoneBL;
+			_md5Hasher = md5Hasher;
+			_encryptor = encryptor;
+			_decryptor = decryptor;
+			_ewsDAL = ewsDAL;
+			_dynamicDataProviderFactory = dynamicDataProviderFactory;
 		}
 
 		public async Task<ApplicationUser> GetApplicationUserInfoByTokenAsync(string token)
@@ -107,43 +125,15 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			}
 
 			applicationUser.Contexts = await contextsTask;
-			await SetPermissionsFromSingleContext(applicationUser);
+			
+			var idAppUserContext = SetCookieForCurrentIdAppUserContext(applicationUser);
+			SetCurrentContextData(applicationUser, idAppUserContext);
 			
 			return applicationUser;
 		}
 
-		public async Task SetPermissionsFromSingleContext(ApplicationUser applicationUser, int idAppUserContext = 0)
+		public void SetCurrentContextData(ApplicationUser applicationUser, int idAppUserContext = 0)
 		{
-			//idAppUserContext = await SetCookieForCurrentIdAppUserContext(applicationUser, idAppUserContext);
-
-			// set current idAppUserContext to cookie
-			if (idAppUserContext != 0)
-			{
-				DynamicDataProviderFactory.CookieDataProvider.CurrentContextIdAppUserContext = idAppUserContext;
-			}
-			else
-			{
-				// if we don't have one, check the existing cookie and get that one
-				int cookieIdAppUserContext;
-				int.TryParse(DynamicDataProviderFactory.CookieDataProvider.CurrentContextIdAppUserContext,
-					out cookieIdAppUserContext);
-				if (cookieIdAppUserContext > 0)
-				{
-					idAppUserContext = cookieIdAppUserContext;
-				}
-				else
-				{
-					// if we don't have cookie, get the default context
-					var defaultContextIdAppUserContext = applicationUser.Contexts.FirstOrDefault(
-						                                     ctx => ctx.IsDefault)?.IdAppUserContext ?? 0;
-					if (defaultContextIdAppUserContext > 0)
-					{
-						idAppUserContext = cookieIdAppUserContext;
-						DynamicDataProviderFactory.CookieDataProvider.CurrentContextIdAppUserContext = idAppUserContext;
-					}
-				}
-			}
-
 			applicationUser.CurrentContext = idAppUserContext == 0
 				? applicationUser.Contexts.FirstOrDefault(ctx => ctx.IsDefault)
 				: applicationUser.Contexts.FirstOrDefault(ctx => ctx.IdAppUserContext == idAppUserContext);
@@ -151,22 +141,23 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			applicationUser.Permissions = _authorizationBL.GetPermissionsFromSingleContext(
 				applicationUser.CurrentContext);
 
-			await UpdateApplicationUserInfoContextAsync(applicationUser.IdAppUser,
-				applicationUser.CurrentContext?.IdAppUserContext ?? 0);
+			// This should be removed permanently with multi-context ticket.
+			//await UpdateApplicationUserInfoContextAsync(applicationUser.IdAppUser,
+			//	applicationUser.CurrentContext?.IdAppUserContext ?? 0);
 		}
 
-		private async Task<int> SetCookieForCurrentIdAppUserContext(ApplicationUser applicationUser, int idAppUserContext)
+		public int SetCookieForCurrentIdAppUserContext(ApplicationUser applicationUser, int idAppUserContext = 0)
 		{
 			// set current idAppUserContext to cookie
 			if (idAppUserContext != 0)
 			{
-				DynamicDataProviderFactory.CookieDataProvider.CurrentContextIdAppUserContext = idAppUserContext;
+				_dynamicDataProviderFactory.CookieDataProvider.CurrentContextIdAppUserContext = idAppUserContext;
 				return idAppUserContext;
 			}
 
 			// if we don't have one, check the existing cookie and get that one
 			int cookieIdAppUserContext;
-			await int.TryParse(DynamicDataProviderFactory.CookieDataProvider.CurrentContextIdAppUserContext,
+			int.TryParse(_dynamicDataProviderFactory.CookieDataProvider.CurrentContextIdAppUserContext,
 				out cookieIdAppUserContext);
 			if (cookieIdAppUserContext > 0)
 			{
@@ -180,7 +171,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			if (defaultContextIdAppUserContext > 0)
 			{
 				idAppUserContext = cookieIdAppUserContext;
-				DynamicDataProviderFactory.CookieDataProvider.CurrentContextIdAppUserContext = idAppUserContext;
+				_dynamicDataProviderFactory.CookieDataProvider.CurrentContextIdAppUserContext = idAppUserContext;
 			}
 			return idAppUserContext;
 		}
@@ -218,6 +209,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			        idAgents.ToLower().Contains(context.IdAgent.ToLower()));
 		}
 
+		[Obsolete]
 		public async Task UpdateApplicationUserInfoContextAsync(int idAppUser, int idAppUserContext)
 		{
 			await _accountDAL.UpdateApplicationUserInfoContextAsync(idAppUser, idAppUserContext);

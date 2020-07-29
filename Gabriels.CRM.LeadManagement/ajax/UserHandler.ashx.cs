@@ -811,7 +811,8 @@ namespace LeadManagement.ajax
 				case SetContextData:
 				{
 					var idAppUserContext = ActionParameters.GetInt("currentContext");
-					await AccountBL.SetPermissionsFromSingleContext(currentUser, idAppUserContext);
+					idAppUserContext = AccountBL.SetCookieForCurrentIdAppUserContext(currentUser, idAppUserContext);
+					AccountBL.SetCurrentContextData(currentUser, idAppUserContext);
 					DynamicDataProviderFactory.CookieDataProvider.UpdateProfileDateTime = DateTime.Now;
 					return new ProcessActionResult
 					{

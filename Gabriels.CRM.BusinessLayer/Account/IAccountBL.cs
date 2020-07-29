@@ -18,7 +18,9 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 		Task<ApplicationUser> GetApplicationUserInfoByIdAppUserAsync(int idAppUser);
 
-		Task SetPermissionsFromSingleContext(ApplicationUser applicationUser, int idAppUserContext = 0);
+		void SetCurrentContextData(ApplicationUser applicationUser, int idAppUserContext = 0);
+
+		int SetCookieForCurrentIdAppUserContext(ApplicationUser applicationUser, int idAppUserContext = 0);
 
 		Task<Website> GetAccountWebsiteInfoAsync(int idAccountGroup, int idAccount);
 
