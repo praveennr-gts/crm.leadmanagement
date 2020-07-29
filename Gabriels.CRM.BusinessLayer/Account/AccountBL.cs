@@ -134,7 +134,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 			applicationUser.Contexts = await contextsTask;
 			
-			var idAppUserContext = SetCookieForCurrentIdAppUserContext(applicationUser);
+			var idAppUserContext = GetOrAddCurrentContextIdAppUserContext(applicationUser);
 			SetCurrentContextData(applicationUser, idAppUserContext);
 			
 			return applicationUser;
@@ -154,7 +154,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			//	applicationUser.CurrentContext?.IdAppUserContext ?? 0);
 		}
 
-		public int SetCookieForCurrentIdAppUserContext(ApplicationUser applicationUser, int idAppUserContext = 0)
+		public int GetOrAddCurrentContextIdAppUserContext(ApplicationUser applicationUser, int idAppUserContext = 0)
 		{
 			// set current idAppUserContext to cookie
 			if (idAppUserContext != 0)
