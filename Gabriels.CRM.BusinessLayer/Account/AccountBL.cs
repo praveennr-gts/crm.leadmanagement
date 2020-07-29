@@ -47,6 +47,14 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 		public AccountBL(IAccountDAL accountDAL, IAuthorizationBL authorizationBL,
 			IApplicationUserProvider applicationUserProvider, ITimeZoneBL timeZoneBL, IMD5Hasher md5Hasher,
+			IDynamicDataProviderFactory dynamicDataProviderFactory) : this(accountDAL, authorizationBL,
+			applicationUserProvider, timeZoneBL, md5Hasher)
+		{
+			_dynamicDataProviderFactory = dynamicDataProviderFactory;
+		}
+
+		public AccountBL(IAccountDAL accountDAL, IAuthorizationBL authorizationBL,
+			IApplicationUserProvider applicationUserProvider, ITimeZoneBL timeZoneBL, IMD5Hasher md5Hasher,
 			IEncryptor encryptor, IDecryptor decryptor, IEWSDAL ewsDAL)
 		{
 			_accountDAL = accountDAL;
