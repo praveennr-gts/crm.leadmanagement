@@ -46,10 +46,9 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 			IEnumerable<string> excludedContactTypeKeys,
 			IEnumerable<string> contactStatusesKeys,
 			IEnumerable<string> leadTypeKeys,
-			IEnumerable<int> idAppUserManagers,
+			string leadFlag,
 			IEnumerable<int> idAppUserConsultants,
 			bool allowBrokerAccessAgentContacts,
-			IEnumerable<string> teamMemberIdAgents,
 			bool? syncWithResource)
 		{
 			try
@@ -61,10 +60,11 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 				                 _contactSearchFilterProvider.GetContactsTypesFilter(excludedContactTypeKeys, true) &&
 				                 _contactSearchFilterProvider.GetContactStatusesFilter(contactStatusesKeys) &&
 				                 _contactSearchFilterProvider.GetLeadTypesFilter(leadTypeKeys) &&
+				                 _contactSearchFilterProvider.GetLeadFlagFilter(leadFlag) &&
 				                 _contactSearchFilterProvider.GetConsultantsFilter(idAppUserConsultants, true);
 
-				var agentFilter = _contactSearchFilterProvider.GetAgentFilter(idAgent, allowBrokerAccessAgentContacts, sharedTags) ||
-				                  _contactSearchFilterProvider.GetAgentFilter(teamMemberIdAgents);
+				var agentFilter = _contactSearchFilterProvider.GetAgentFilter(idAgent, allowBrokerAccessAgentContacts,
+					sharedTags);
 
 				var accountFilter = _contactSearchFilterProvider.GetAccountHierarchyFilter(accountHierarchy);
 
@@ -80,7 +80,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 				var searchDescriptor = new SearchDescriptor<ContactESInfo>().From(recordsFrom).Size(size ?? 10)
 					.Query(query => queryContainer)
 					.Sort(sort => sortDescriptor)
-					.TrackTotalHits(true);
+					.TrackTotalHits();
 
 				var elasticClient = ElasticSearchClientProvider.GetClient();
 

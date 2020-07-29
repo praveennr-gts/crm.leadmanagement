@@ -25,10 +25,9 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts.Getters
 			IEnumerable<string> excludedContactTypeKeys,
 			IEnumerable<string> contactStatusesKeys,
 			IEnumerable<string> leadTypeKeys,
-			IEnumerable<int> idAppUserManagers,
+			string leadFlag,
 			IEnumerable<int> idAppUserConsultants,
 			bool allowBrokerAccessAgentContacts,
-			IEnumerable<string> teamMemberIdAgents,
 			bool? syncWithResource);
 	}
 }
