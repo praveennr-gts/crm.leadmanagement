@@ -215,7 +215,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 					idAgent?.ToLower(), idContactsCollection, tags, sharedTags, recordsFrom, recordsTo - recordsFrom,
 					searchTerm?.ToLower(), orderBy, orderAscending, contactTypeKeys, excludedContactTypeKeys,
 					contactStatusesKeys, leadTypeKeys, new List<int> { user.IdAppUser }, consultants,
-					_configurationBL.AllowBrokerAccessAgentContacts(), syncWithResource);
+					_configurationBL.AllowBrokerAccessAgentContacts(), teamMembers.Select(item => item.IdAgent),
+					syncWithResource);
 			}
 			else
 			{

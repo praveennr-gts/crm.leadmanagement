@@ -49,13 +49,11 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 			IEnumerable<int> idAppUserManagers,
 			IEnumerable<int> idAppUserConsultants,
 			bool allowBrokerAccessAgentContacts,
+			IEnumerable<string> teamMemberIdAgents,
 			bool? syncWithResource)
 		{
 			try
 			{
-				var managerFilter = _contactSearchFilterProvider.GetCompanyLeadFlagFilter() ||
-				                    _contactSearchFilterProvider.GetConsultantsFilter(idAppUserManagers, true);
-
 				var miscFilter = _contactSearchFilterProvider.GetIdContactsFilter(idContacts) &&
 				                 _contactSearchFilterProvider.GetSearchTermFilter(searchTerm) &&
 				                 _contactSearchFilterProvider.GetTagsFilter(tags) &&
@@ -65,8 +63,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 				                 _contactSearchFilterProvider.GetLeadTypesFilter(leadTypeKeys) &&
 				                 _contactSearchFilterProvider.GetConsultantsFilter(idAppUserConsultants, true);
 
-				var agentFilter =
-					_contactSearchFilterProvider.GetAgentFilter(idAgent, allowBrokerAccessAgentContacts, sharedTags);
+				var agentFilter = _contactSearchFilterProvider.GetAgentFilter(idAgent, allowBrokerAccessAgentContacts, sharedTags) ||
+				                  _contactSearchFilterProvider.GetAgentFilter(teamMemberIdAgents);
 
 				var accountFilter = _contactSearchFilterProvider.GetAccountHierarchyFilter(accountHierarchy);
 
@@ -74,7 +72,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 
 				var syncWithResourceFilter = _contactSearchFilterProvider.GetSyncWithResourceFilter(syncWithResource);
 
-				var queryContainer = syncWithResourceFilter && managerFilter && miscFilter &&
+				var queryContainer = syncWithResourceFilter && miscFilter &&
 				                     (agentFilter && (accountFilter || secondaryOwnerFilter));
 
 				var sortDescriptor = _contactSortDescriptorProvider.GetSortDescriptor(orderBy, orderAscending);
