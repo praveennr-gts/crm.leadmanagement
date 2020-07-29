@@ -17,7 +17,7 @@ BEGIN
 	DECLARE @IdWebsite INT
 		,@WebsiteUrl VARCHAR(500)
 
-	SELECT @IdWebsite = IdWebSite
+	SELECT @IdWebsite = ClientIdWebSite
 		,@WebsiteUrl = ISNULL(WebsiteUrl, '')
 	FROM Cache_ParentAccounts a WITH (NOLOCK)
 	INNER JOIN AppUser_Contexts b WITH (NOLOCK) ON a.IdAccountGroup = b.IdAccountGroup
@@ -34,7 +34,7 @@ BEGIN
 		AND a.IdAccountGroup = b.IdAccountGroup
 		AND b.Active = 'Y'
 		AND b.RecordType = 2
-	LEFT JOIN dbo.AppUser_Contexts auc WITH (NOLOCK) ON b.IdAppUser=auc.IdAppUser
+	LEFT JOIN dbo.AppUser_Contexts auc WITH (NOLOCK) ON b.IdAppUser=auc.IdAppUser AND auc.IsDefault = 1
 	LEFT JOIN Configuration_CorpRegionWebsiteMapping CR ON CR.CorpIdWebsite = @Idwebsite
 	WHERE (
 			a.Idwebsite = @Idwebsite
