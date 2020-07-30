@@ -31,7 +31,7 @@ BEGIN
 
 	SELECT @IdAppuserContext = IdAppuserContext
 	FROM AppUser_Contexts
-	WHERE IdAppuser = @IdAppUser
+	WHERE IdAppuser = @IdAppUser AND IsDefault = 1
 
 	SELECT @TemplateHeaderLogo = TemplateHeaderLogo
 	FROM dbo.Configuration_Feature WITH (NOLOCK)
@@ -74,18 +74,7 @@ BEGIN
 	WITH (ROWLOCK)
 	SET Password = ISNULL(@Password, Password)
 		,Active = ISNULL(@Active, Active)
-	WHERE IdAppUser = @IdAppUser
-
-	IF @IdAccountGroup = 530
-		AND @Active = 'N'
-	BEGIN
-		EXEC [172.20.20.20].[REALESTATE_ADMIN].[dbo].[uspAdmin_Agents_DeleteManuallyEnteredByIdAgent] @pIdUser = 10252739 --xcelerate user
-			,@pIdAccountGroup = @IdAccountGroup
-			,@pIdPermission = 93
-			,@pIdAccount = @IdAccount
-			,@pIdAgent = @IdAgent
-			,@pIPAddress = 'Xcelerate CRM'
-	END
+	WHERE IdAppUser = @IdAppUser	
 
 	SELECT IdAppUser
 		,Email

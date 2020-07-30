@@ -25,7 +25,7 @@ BEGIN
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
 	FROM dbo.AppUser_Contexts WITH (NOLOCK)
-	WHERE IdAppUser = @IdAppUser
+	WHERE IdAppUser = @IdAppUser AND IsDefault = 1
 
 	SELECT @Duplicated_IdTag = IdTag
 	FROM dbo.Configuration_Tags WITH (NOLOCK)

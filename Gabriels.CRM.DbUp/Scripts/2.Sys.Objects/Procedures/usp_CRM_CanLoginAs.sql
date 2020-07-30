@@ -42,12 +42,12 @@ BEGIN
 		SELECT @LoginAsIdRole = ACR.IdRole
 		FROM AppUser_Contexts AC WITH (NOLOCK)
 		INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
-		WHERE AC.IdAppUser = @IdAppUser
+		WHERE AC.IdAppUser = @IdAppUser AND AC.IsDefault = 1
 
 		SELECT @UserIdRole = ACR.IdRole
 		FROM AppUser_Contexts AC WITH (NOLOCK)
 		INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
-		WHERE AC.IdAppUser = @CurrentIdAppUser
+		WHERE AC.IdAppUser = @CurrentIdAppUser AND AC.IsDefault = 1
 
 		IF EXISTS (
 				SELECT TOP 1 1
@@ -102,7 +102,7 @@ BEGIN
 	INNER JOIN RolePermissions rp WITH (NOLOCK) ON r.IdRole = rp.IdRole
 	INNER JOIN Permissions p WITH (NOLOCK) ON rp.IdPermission = p.IdPermission
 	WHERE c.IdAppUser = @IdAppUser
-		AND p.IsRoleSpecific = 0
+		AND p.IsRoleSpecific = 0 AND c.IsDefault = 1
 
 	SELECT p.idpermission
 		,p.PermissionName
@@ -113,7 +113,7 @@ BEGIN
 	INNER JOIN RolePermissions rp WITH (NOLOCK) ON r.IdRole = rp.IdRole
 	INNER JOIN Permissions p WITH (NOLOCK) ON rp.IdPermission = p.IdPermission
 	WHERE c.IdAppUser = @CurrentIdAppUser
-		AND p.IsRoleSpecific = 0
+		AND p.IsRoleSpecific = 0 AND c.IsDefault = 1
 
 	SELECT @CurrentUserIdRecord = RecordType
 	FROM Appuser WITH (NOLOCK)

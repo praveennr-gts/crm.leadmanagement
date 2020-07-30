@@ -191,9 +191,9 @@ BEGIN
 				THEN IdRecord
 			ELSE NULL
 			END
-		,@AccountHierarchy = AccountHierarchy
+		,@AccountHierarchy = A.AccountHierarchy
 	FROM dbo.AppUser A WITH (NOLOCK)
-	LEFT JOIN AppUser_Contexts AC WITH (NOLOCK) ON A.IdAppUser = AC.IdAppUser
+	LEFT JOIN AppUser_Contexts AC WITH (NOLOCK) ON A.IdAppUser = AC.IdAppUser AND AC.IsDefault = 1
 	LEFT JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
 	LEFT JOIN Roles R WITH (NOLOCK) ON ACR.IdRole = R.IdRole
 		AND R.RoleName LIKE '%Agent%'

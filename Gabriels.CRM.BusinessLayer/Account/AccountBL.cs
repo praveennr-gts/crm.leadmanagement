@@ -7,6 +7,7 @@ using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Security;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
+using Gabriels.CRM.Common.ContextDataProvider;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.Common.Serialization;
 using Gabriels.CRM.DataAccessLayer.Entities.Account;
@@ -32,8 +33,10 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		private readonly IEncryptor _encryptor;
 		private readonly IDecryptor _decryptor;
 		private readonly IEWSDAL _ewsDAL;
+		private readonly IDynamicDataProviderFactory _dynamicDataProviderFactory;
 
-		public AccountBL(IAccountDAL accountDAL, IAuthorizationBL authorizationBL, IApplicationUserProvider applicationUserProvider, ITimeZoneBL timeZoneBL, IMD5Hasher md5Hasher)
+		public AccountBL(IAccountDAL accountDAL, IAuthorizationBL authorizationBL,
+			IApplicationUserProvider applicationUserProvider, ITimeZoneBL timeZoneBL, IMD5Hasher md5Hasher)
 		{
 			_accountDAL = accountDAL;
 			_authorizationBL = authorizationBL;
@@ -42,7 +45,17 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			_md5Hasher = md5Hasher;
 		}
 
-		public AccountBL(IAccountDAL accountDAL, IAuthorizationBL authorizationBL, IApplicationUserProvider applicationUserProvider, ITimeZoneBL timeZoneBL, IMD5Hasher md5Hasher, IEncryptor encryptor, IDecryptor decryptor, IEWSDAL ewsDAL)
+		public AccountBL(IAccountDAL accountDAL, IAuthorizationBL authorizationBL,
+			IApplicationUserProvider applicationUserProvider, ITimeZoneBL timeZoneBL, IMD5Hasher md5Hasher,
+			IDynamicDataProviderFactory dynamicDataProviderFactory) : this(accountDAL, authorizationBL,
+			applicationUserProvider, timeZoneBL, md5Hasher)
+		{
+			_dynamicDataProviderFactory = dynamicDataProviderFactory;
+		}
+
+		public AccountBL(IAccountDAL accountDAL, IAuthorizationBL authorizationBL,
+			IApplicationUserProvider applicationUserProvider, ITimeZoneBL timeZoneBL, IMD5Hasher md5Hasher,
+			IEncryptor encryptor, IDecryptor decryptor, IEWSDAL ewsDAL)
 		{
 			_accountDAL = accountDAL;
 			_authorizationBL = authorizationBL;
@@ -52,6 +65,22 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			_encryptor = encryptor;
 			_decryptor = decryptor;
 			_ewsDAL = ewsDAL;
+		}
+
+		public AccountBL(IAccountDAL accountDAL, IAuthorizationBL authorizationBL,
+			IApplicationUserProvider applicationUserProvider, ITimeZoneBL timeZoneBL, IMD5Hasher md5Hasher,
+			IEncryptor encryptor, IDecryptor decryptor, IEWSDAL ewsDAL,
+			IDynamicDataProviderFactory dynamicDataProviderFactory)
+		{
+			_accountDAL = accountDAL;
+			_authorizationBL = authorizationBL;
+			_applicationUserProvider = applicationUserProvider;
+			_timeZoneBL = timeZoneBL;
+			_md5Hasher = md5Hasher;
+			_encryptor = encryptor;
+			_decryptor = decryptor;
+			_ewsDAL = ewsDAL;
+			_dynamicDataProviderFactory = dynamicDataProviderFactory;
 		}
 
 		public async Task<ApplicationUser> GetApplicationUserInfoByTokenAsync(string token)
@@ -72,22 +101,20 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		private async Task<ApplicationUser> GetApplicationUserFromApplicationUserInfoAsync(ApplicationUserInfo applicationUserInfo)
 		{
 			var applicationUser = Mapper.Map<ApplicationUser>(applicationUserInfo);
-
 			if (applicationUser == null)
 			{
 				return null;
 			}
 
 			applicationUser.UnparsedConfiguration = GetFeatureConfiguration(applicationUser.IdAppUser, applicationUserInfo.FeatureConfiguration, applicationUserInfo.UserFeatures);
-
 			applicationUser.Website = await GetAccountWebsiteInfoAsync(applicationUser.IdAccountGroup, applicationUser.IdAccount);
-
-			if (applicationUser.Website == null) return null;
+			if (applicationUser.Website == null)
+			{
+				return null;
+			}
 
 			var contextsTask = _authorizationBL.GetApplicationUserContextsAsync(applicationUser.IdAppUser);
-
 			var agentInfo = await _accountDAL.GetAgentInfoByAuthenticationTokenAsync(applicationUser.Token);
-
 			if (agentInfo != null)
 			{
 				applicationUser.Name = agentInfo.AgentName;
@@ -106,14 +133,55 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			}
 
 			applicationUser.Contexts = await contextsTask;
-
-			applicationUser.Permissions = _authorizationBL.GetPermissionsFromContexts(applicationUser.Contexts);
-
-			applicationUser.CurrentContext = applicationUser.Contexts.FirstOrDefault(ctx => ctx.IsDefault);
-
-			await UpdateApplicationUserInfoContextAsync(applicationUser.IdAppUser, applicationUser.CurrentContext.IdAppUserContext);
-
+			
+			var idAppUserContext = GetOrAddCurrentContextIdAppUserContext(applicationUser);
+			SetCurrentContextData(applicationUser, idAppUserContext);
+			
 			return applicationUser;
+		}
+
+		public void SetCurrentContextData(ApplicationUser applicationUser, int idAppUserContext = 0)
+		{
+			applicationUser.CurrentContext = idAppUserContext == 0
+				? applicationUser.Contexts.FirstOrDefault(ctx => ctx.IsDefault)
+				: applicationUser.Contexts.FirstOrDefault(ctx => ctx.IdAppUserContext == idAppUserContext);
+
+			applicationUser.Permissions = _authorizationBL.GetPermissionsFromSingleContext(
+				applicationUser.CurrentContext);
+
+			// This should be removed permanently with multi-context ticket.
+			//await UpdateApplicationUserInfoContextAsync(applicationUser.IdAppUser,
+			//	applicationUser.CurrentContext?.IdAppUserContext ?? 0);
+		}
+
+		public int GetOrAddCurrentContextIdAppUserContext(ApplicationUser applicationUser, int idAppUserContext = 0)
+		{
+			// set current idAppUserContext to cookie
+			if (idAppUserContext != 0)
+			{
+				_dynamicDataProviderFactory.CookieDataProvider.CurrentContextIdAppUserContext = idAppUserContext;
+				return idAppUserContext;
+			}
+
+			// if we don't have one, check the existing cookie and get that one
+			int cookieIdAppUserContext;
+			int.TryParse(_dynamicDataProviderFactory.CookieDataProvider.CurrentContextIdAppUserContext,
+				out cookieIdAppUserContext);
+			if (cookieIdAppUserContext > 0)
+			{
+				idAppUserContext = cookieIdAppUserContext;
+				return idAppUserContext;
+			}
+
+			// if we don't have cookie, get the default context
+			var defaultContextIdAppUserContext = applicationUser.Contexts.FirstOrDefault(
+				                                     ctx => ctx.IsDefault)?.IdAppUserContext ?? 0;
+			if (defaultContextIdAppUserContext > 0)
+			{
+				idAppUserContext = cookieIdAppUserContext;
+				_dynamicDataProviderFactory.CookieDataProvider.CurrentContextIdAppUserContext = idAppUserContext;
+			}
+			return idAppUserContext;
 		}
 
 		public async Task<Website> GetAccountWebsiteInfoAsync(int idAccountGroup, int idAccount)
@@ -149,6 +217,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			        idAgents.ToLower().Contains(context.IdAgent.ToLower()));
 		}
 
+		[Obsolete]
 		public async Task UpdateApplicationUserInfoContextAsync(int idAppUser, int idAppUserContext)
 		{
 			await _accountDAL.UpdateApplicationUserInfoContextAsync(idAppUser, idAppUserContext);
@@ -202,7 +271,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			var serverStartDate = _timeZoneBL.ConvertToServerTimeZone(startDate, user.UTCOffsetMinutes);
 			var serverEndDate = _timeZoneBL.ConvertToServerTimeZone(endDate, user.UTCOffsetMinutes);
 
-			var result = await _accountDAL.GetSalesPipelineInfoAsync(user.CurrentContext.IdAppUserContext, (DateTime)serverStartDate, (DateTime)serverEndDate);
+			var result = await _accountDAL.GetSalesPipelineInfoAsync(user.CurrentContext.IdAppUserContext,
+				(DateTime) serverStartDate, (DateTime) serverEndDate);
 
 			return Mapper.Map<SalesPipeline>(result);
 		}
@@ -214,7 +284,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			var serverStartDate = _timeZoneBL.ConvertToServerTimeZone(startDate, user.UTCOffsetMinutes);
 			var serverEndDate = _timeZoneBL.ConvertToServerTimeZone(endDate, user.UTCOffsetMinutes);
 
-			var result = await _accountDAL.GetRentalsPipelineInfoAsync(user.CurrentContext.IdAppUserContext, (DateTime)serverStartDate, (DateTime)serverEndDate);
+			var result = await _accountDAL.GetRentalsPipelineInfoAsync(user.CurrentContext.IdAppUserContext,
+				(DateTime) serverStartDate, (DateTime) serverEndDate);
 
 			return Mapper.Map<RentalsPipeline>(result);
 		}
@@ -223,7 +294,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		{
 			if (idAppUsers.IsNullOrEmpty()) return Enumerable.Empty<ApplicationUser>();
 
-			var result = await _accountDAL.GetApplicationUsersByIdsAsync((idAppUsers ?? new List<int>()).ToList().ConvertAll(item => new DataAccessLayer.Entities.Common.IntValueInfo { Value = item }));
+			var result = await _accountDAL.GetApplicationUsersByIdsAsync((idAppUsers ?? new List<int>()).ToList()
+				.ConvertAll(item => new DataAccessLayer.Entities.Common.IntValueInfo {Value = item}));
 
 			return Mapper.Map<IEnumerable<ApplicationUser>>(result);
 		}

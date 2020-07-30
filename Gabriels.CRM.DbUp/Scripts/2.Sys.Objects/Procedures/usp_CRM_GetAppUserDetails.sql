@@ -21,7 +21,7 @@ BEGIN
 	FROM AppUser_Contexts AC WITH (NOLOCK)
 	INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
 	INNER JOIN Role_Features RF WITH (NOLOCK) ON RF.IdRole = ACR.IdRole
-	WHERE AC.IdAppUser = @IdAppUser
+	WHERE AC.IdAppUser = @IdAppUser AND Ac.IsDefault = 1
 
 	SELECT @TeamName = CA.TeamName,
 	@ReferenceAgentId = CA.IdAgentForeignKey
