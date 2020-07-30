@@ -745,6 +745,16 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			});
 		}
 
+
+		public async Task<IEnumerable<ETeamMemberInfo>> GetETeamMembersAsync(int idAppUser)
+		{
+			return await QueryAsync<ETeamMemberInfo>("usp_CRM_GetETeamMembers ", new
+			{
+				IdAppUser = idAppUser
+			});
+
+		}
+
 		public async Task<IEnumerable<ContactConsultantInfo>> GetConsultantsAsync(int idAppUserContext)
 		{
 			return await QueryAsync<ContactConsultantInfo>("usp_CRM_GetConsultants", new
