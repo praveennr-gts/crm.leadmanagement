@@ -281,16 +281,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				contact.Emails = emailList;
 			}
 
-			if ((!contact.IsCompanyLead || string.IsNullOrWhiteSpace(contact.Flag) ||
-				 contact.Flag.Equals(_companyLeadFlagProvider.Value)) &&
-				(_authorizationManager.UserHasClearingCenterManagerBehaviour ||
-				 _authorizationManager.UserHasClearingCenterConsultantBehaviour ||
-				 _authorizationManager.UserHasCityRealtyManagerBehaviour ||
-				 _authorizationManager.UserHasCityRealtyConsultantBehaviour))
-			{
-				contact.IsCompanyLead = true;
-				contact.Flag = _companyLeadFlagProvider.Value;
-			}
+			SetCompanyLeadFlag(contact);
 
 			var contactInfo = Mapper.Map<ContactInfo>(contact);
 
@@ -396,6 +387,20 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			return Mapper.Map<ContactResult>(contactResultInfo);
 		}
 
+		private void SetCompanyLeadFlag(Contact contact)
+		{
+			if ((!contact.IsCompanyLead || string.IsNullOrWhiteSpace(contact.Flag) ||
+			     contact.Flag.Equals(_companyLeadFlagProvider.Value)) &&
+			    (_authorizationManager.UserHasClearingCenterManagerBehaviour ||
+			     _authorizationManager.UserHasClearingCenterConsultantBehaviour ||
+			     _authorizationManager.UserHasCityRealtyManagerBehaviour ||
+			     _authorizationManager.UserHasCityRealtyConsultantBehaviour))
+			{
+				contact.IsCompanyLead = true;
+				contact.Flag = _companyLeadFlagProvider.Value;
+			}
+		}
+
 		public async Task<ContactResult> UpdateContactAsync(Contact contact, bool syncWithReSource = false)
 		{
 			var validationResults = await _contactValidatorBL.ValidateContactAsync(contact);
@@ -452,16 +457,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				contact.Emails = emailList;
 			}
 
-			if ((!contact.IsCompanyLead || string.IsNullOrWhiteSpace(contact.Flag) ||
-				 contact.Flag.Equals(_companyLeadFlagProvider.Value)) &&
-				(_authorizationManager.UserHasClearingCenterManagerBehaviour ||
-				 _authorizationManager.UserHasClearingCenterConsultantBehaviour ||
-				 _authorizationManager.UserHasCityRealtyManagerBehaviour ||
-				 _authorizationManager.UserHasCityRealtyConsultantBehaviour))
-			{
-				contact.IsCompanyLead = true;
-				contact.Flag = _companyLeadFlagProvider.Value;
-			}
+			SetCompanyLeadFlag(contact);
 
 			var contactInfo = Mapper.Map<ContactInfo>(contact);
 			var contactResultInfo = await _contactsDAL.UpdateContactAsync(contactInfo,
