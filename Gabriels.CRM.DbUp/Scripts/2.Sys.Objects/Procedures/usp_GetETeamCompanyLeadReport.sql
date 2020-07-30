@@ -13,6 +13,7 @@ CREATE PROCEDURE [dbo].[usp_GetETeamCompanyLeadReport] @IdAccountGroup INT
 	,@IdUser INT = 0
 	,@IdOffice VARCHAR(20) = NULL
 	,@IdAgent NVARCharTVP ReadOnly
+	,@IdAppUserETeamMember INT = NULL
 	,@StartDate DATETIME = NULL
 	,@EndDate DATETIME = NULL
 	,@IdAppUserCityRealtyMember INT = NULL
@@ -112,6 +113,7 @@ BEGIN
 			)
 		AND c.DateCreated >= @StartDate
 		AND c.DateCreated <= @EndDate
+		AND ISNULL(c.IdAppUser, '') = ISNULL(@IdAppUserETeamMember, ISNULL(c.IdAppUser, ''))
 		AND ISNULL(c.IdAppUser, '') = ISNULL(@IdAppUserCityRealtyMember, ISNULL(c.IdAppUser, ''))
 	GROUP BY a.IdContact
 		,FirstName + ' ' + LastName
@@ -231,7 +233,10 @@ BEGIN
 	INNER JOIN #ReportData b ON a.IdContact = b.IdContact
 		AND b.ActivityName = 'Attempted Contact'
 
-	IF (ISNULL(@IdAppUserCityRealtyMember, '') = '')
+	IF (
+			ISNULL(@IdAppUserCityRealtyMember, '') = ''
+			AND ISNULL(@IdAppUserETeamMember, '') = ''
+			)
 	BEGIN
 		UPDATE a
 		SET a.Consultant = AU.FirstName + ISNULL(' ' + AU.LastName, '')
