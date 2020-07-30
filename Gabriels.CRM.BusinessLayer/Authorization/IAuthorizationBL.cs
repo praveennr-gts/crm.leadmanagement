@@ -16,5 +16,7 @@ namespace Gabriels.CRM.BusinessLayer.Authorization
 		Task<IReadOnlyDictionary<string, View>> GetViewsDictionaryAsync();
 
 		HashSet<string> GetPermissionsFromContexts(IEnumerable<Context> contexts);
+
+		HashSet<string> GetPermissionsFromSingleContext(Context context);
 	}
 }
