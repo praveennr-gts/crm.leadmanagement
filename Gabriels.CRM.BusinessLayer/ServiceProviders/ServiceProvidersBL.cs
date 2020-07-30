@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
+﻿using System.Collections.Generic;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Entities.ServiceProviders;
@@ -42,7 +39,15 @@ namespace Gabriels.CRM.BusinessLayer.ServiceProviders
 			var user = _applicationUserProvider.GetApplicationUser();
 			var serviceProvidersInfo =
 				await _serviceProvidersDAL.GetServiceProviders(user.IdAppUser, idServiceProviderCategory);
-			return Mapper.Map<IEnumerable<ServiceProvider>>(serviceProvidersInfo);
+
+			var serviceProviders = Mapper.Map<IEnumerable<ServiceProvider>>(serviceProvidersInfo);
+			foreach (var serviceProvider in serviceProviders)
+			{
+				var dateCreated = _timeZoneBL.ConvertToLocalDateTime(serviceProvider.DateCreated, user.UTCOffsetMinutes);
+				serviceProvider.DateCreated = _timeZoneBL.ConvertDateTimeToString(dateCreated);
+			}
+
+			return serviceProviders;
 		}
 
 		public async Task<IEnumerable<ServiceProviderCategory>> GetServiceProviderCategories()
@@ -53,7 +58,7 @@ namespace Gabriels.CRM.BusinessLayer.ServiceProviders
 			return Mapper.Map<IEnumerable<ServiceProviderCategory>>(serviceProviderCategoriesInfo);
 		}
 
-		public async Task<bool> AddServiceProvider(int idServiceProviderCategory,
+		public async Task<int> AddServiceProvider(int idServiceProviderCategory,
 			string name,
 			string email,
 			string phone,
@@ -65,34 +70,45 @@ namespace Gabriels.CRM.BusinessLayer.ServiceProviders
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var result = await _serviceProvidersDAL.AddServiceProvider(user.IdAppUser, idServiceProviderCategory, name,
+			return await _serviceProvidersDAL.AddServiceProvider(user.IdAppUser, idServiceProviderCategory, name,
 				email, phone, company, extraInfo, website, tag);
-			return result > 0;
 		}
 
 		public async Task<int> UpdateServiceProvider(int idServiceProvider,
-			int idServiceProviderCategory,
-			string name,
-			string email,
-			string phone,
-			string company,
-			string extraInfo,
-			string website,
-			string tag = null)
+			int? idServiceProviderCategory = null,
+			string name = null,
+			string email = null,
+			string phone = null,
+			string company = null,
+			string extraInfo = null,
+			string website = null,
+			string tags = null,
+			string active = null)
 		{
-
+			return await _serviceProvidersDAL.UpdateServiceProvider(idServiceProvider, idServiceProviderCategory, name,
+				email, phone, company, extraInfo, website, tags, active);
 		}
 
 		public async Task<int> ReviewServiceProvider(int idServiceProvider, int rating, string comments)
 		{
-
+			var user = _applicationUserProvider.GetApplicationUser();
+			return await _serviceProvidersDAL.ReviewServiceProvider(idServiceProvider, user.IdUser, rating, comments);
 		}
 
 		public async Task<IEnumerable<ServiceProviderReview>> GetServiceProviderReviews(int idServiceProvider)
 		{
+			var user = _applicationUserProvider.GetApplicationUser();
 			var serviceProviderReviewsInfo =
 				await _serviceProvidersDAL.GetServiceProviderReviews(idServiceProvider);
-			return Mapper.Map<IEnumerable<ServiceProviderReview>>(serviceProviderReviewsInfo);
+
+			var serviceProviderReviews = Mapper.Map<IEnumerable<ServiceProviderReview>>(serviceProviderReviewsInfo);
+			foreach (var serviceProviderReview in serviceProviderReviews)
+			{
+				var dateCreated = _timeZoneBL.ConvertToLocalDateTime(serviceProviderReview.DateCreated, user.UTCOffsetMinutes);
+				serviceProviderReview.DateCreated = _timeZoneBL.ConvertDateTimeToString(dateCreated);
+			}
+
+			return serviceProviderReviews;
 		}
 	}
 }

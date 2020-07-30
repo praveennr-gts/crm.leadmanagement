@@ -26,15 +26,15 @@ namespace Gabriels.CRM.DataAccessLayerContracts.ServiceProviders
 		);
 
 		Task<int> UpdateServiceProvider(int idServiceProvider,
-			int? idServiceProviderCategory = null,
-			string name = null,
-			string email = null,
-			string phone = null,
-			string company = null,
-			string extraInfo = null,
-			string website = null,
-			string tags = null,
-			string active = null);
+			int? idServiceProviderCategory,
+			string name,
+			string email,
+			string phone,
+			string company,
+			string extraInfo,
+			string website,
+			string tags,
+			string active);
 
 		Task<int> ReviewServiceProvider(int idServiceProvider, string idAgent, int rating, string comments);
 

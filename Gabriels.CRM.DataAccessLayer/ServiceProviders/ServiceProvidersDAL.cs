@@ -62,22 +62,22 @@ namespace Gabriels.CRM.DataAccessLayer.ServiceProviders
 				Email = email,
 				Phone = phone,
 				Company = company,
-				ExtraInfo = string.IsNullOrEmpty(extraInfo) ? "{}" : extraInfo,
+				ExtraInfo = extraInfo,
 				Website = website,
 				Tag = tags
 			});
 		}
 
 		public async Task<int> UpdateServiceProvider(int idServiceProvider,
-			int? idServiceProviderCategory = null,
-			string name = null,
-			string email = null,
-			string phone = null,
-			string company = null,
-			string extraInfo = null,
-			string website = null,
-			string tags = null,
-			string active = null)
+			int? idServiceProviderCategory,
+			string name,
+			string email,
+			string phone,
+			string company,
+			string extraInfo,
+			string website,
+			string tags,
+			string active)
 		{
 			return await ExecuteAsync("usp_CRM_UpdateServiceProvider", new
 			{
@@ -89,7 +89,7 @@ namespace Gabriels.CRM.DataAccessLayer.ServiceProviders
 				Company = company,
 				ExtraInfo = string.IsNullOrEmpty(extraInfo) ? "{}" : extraInfo,
 				Website = website,
-				Tag = !string.IsNullOrEmpty(tags) ? string.Join(",", tags.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries).Select(t => t.Trim())) : null,
+				Tag = tags,
 				Active = active
 			});
 		}

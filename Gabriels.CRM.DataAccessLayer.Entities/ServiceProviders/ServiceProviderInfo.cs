@@ -28,7 +28,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ServiceProviders
 
 		public string DateCreated { get; set; }
 
-		public bool Active { get; set; }
+		public string Active { get; set; }
 
 		public float AverageRating { get; set; }
 

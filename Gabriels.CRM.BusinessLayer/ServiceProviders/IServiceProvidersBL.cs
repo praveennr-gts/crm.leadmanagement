@@ -23,14 +23,15 @@ namespace Gabriels.CRM.BusinessLayer.ServiceProviders
 		);
 
 		Task<int> UpdateServiceProvider(int idServiceProvider,
-			int idServiceProviderCategory,
-			string name,
-			string email,
-			string phone,
-			string company,
-			string extraInfo,
-			string website,
-			string tag = null);
+			int? idServiceProviderCategory = null,
+			string name = null,
+			string email = null,
+			string phone = null,
+			string company = null,
+			string extraInfo = null,
+			string website = null,
+			string tags = null,
+			string active = null);
 
 		Task<int> ReviewServiceProvider(int idServiceProvider, int rating, string comments);
 

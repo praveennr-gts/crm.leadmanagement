@@ -94,15 +94,22 @@ namespace LeadManagement.ajax
 
                 case AddServiceProvider:
                 {
-                    var kvpStatus = ServiceProviderController.AddServiceProvider(
-                        ActionParameters.GetInt("IdServiceProviderCategory"),
-                        ActionParameters.GetString("Name"),
-                        ActionParameters.GetString("Email"),
-                        ActionParameters.GetString("Phone"),
-                        ActionParameters.GetString("Company"),
-                        ActionParameters.GetString("ExtraInfo"),
-                        ActionParameters.GetString("Website"),
-                        ActionParameters.GetString("Tag"));
+	                var extraInfo = ActionParameters.GetString("ExtraInfo");
+	                var tags = ActionParameters.GetString("Tag");
+	                if (!string.IsNullOrEmpty(tags))
+	                {
+		                tags = string.Join(",",
+			                tags.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries).Select(t => t.Trim()));
+	                }
+					var kvpStatus = ServiceProviderController.AddServiceProvider(
+                    ActionParameters.GetInt("IdServiceProviderCategory"),
+                    ActionParameters.GetString("Name"),
+                    ActionParameters.GetString("Email"),
+                    ActionParameters.GetString("Phone"),
+                    ActionParameters.GetString("Company"),
+                    string.IsNullOrEmpty(extraInfo) ? "{}" : extraInfo,
+                    ActionParameters.GetString("Website"),
+                    tags);
 
                     var status = false;
                     var strErrors = string.Empty;
@@ -124,16 +131,25 @@ namespace LeadManagement.ajax
 
                 case UpdateServiceProvider:
                 {
-                    var status = ServiceProviderController.UpdateServiceProvider(
-                        ActionParameters.GetInt("IdServiceProvider"),
-                        ActionParameters.GetInt("IdServiceProviderCategory"),
-                        ActionParameters.GetString("Name"),
-                        ActionParameters.GetString("Email"),
-                        ActionParameters.GetString("Phone"),
-                        ActionParameters.GetString("Company"),
-                        ActionParameters.GetString("ExtraInfo"),
-                        ActionParameters.GetString("Website"),
-                        ActionParameters.GetString("Tag"));
+	                var extraInfo = ActionParameters.GetString("ExtraInfo");
+	                var tags = ActionParameters.GetString("Tag");
+	                if (!string.IsNullOrEmpty(tags))
+	                {
+		                tags = string.Join(",",
+			                tags.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries).Select(t => t.Trim()));
+					}
+		                
+					var status = ServiceProviderController.UpdateServiceProvider(
+                    ActionParameters.GetInt("IdServiceProvider"),
+                    ActionParameters.GetInt("IdServiceProviderCategory"),
+                    ActionParameters.GetString("Name"),
+                    ActionParameters.GetString("Email"),
+                    ActionParameters.GetString("Phone"),
+                    ActionParameters.GetString("Company"),
+                    string.IsNullOrEmpty(extraInfo) ? "{}" : extraInfo,
+                    ActionParameters.GetString("Website"),
+					tags
+                   );
 
                     return new ProcessActionResult
                     {
