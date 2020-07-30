@@ -521,7 +521,6 @@
     <Content Include="RequestHandler.ashx" />
   </ItemGroup>
   <ItemGroup>
-    <Content Include="App_Data\gabriels-cert.cer" />
     <Content Include="App_Data\gabriels.cert.pfx" />
     <Content Include="ajax\ConfigurationHandler.ashx" />
     <Content Include="admin\ClearCacheHandler.ashx" />
@@ -577,9 +576,6 @@
     <Content Include="ServiceProxy.ashx" />
     <Content Include="ResourcesHandler.ashx" />
     <Content Include="sso\SamlHandler.ashx" />
-    <None Include="Web.Release.DE.config">
-      <DependentUpon>Web.config</DependentUpon>
-    </None>
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Gabriels.CRM.BusinessLayer.Entities\Gabriels.CRM.BusinessLayer.Entities.csproj">
