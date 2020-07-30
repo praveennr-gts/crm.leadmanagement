@@ -29,7 +29,7 @@ BEGIN
 			INNER JOIN RolePermissions RP WITH (NOLOCK) ON ACR.IdRole = RP.IdRole
 			INNER JOIN [Permissions] P WITH (NOLOCK) ON RP.IdPermission = P.IdPermission
 			WHERE AC.IdAppUser = @IdAppuser
-				AND P.[Key] = 'access-broker-agents'
+				AND P.[Key] = 'access-broker-agents' AND AC.IsDefault = 1
 			)
 		SET @AccessBrokerAgents = 1
 
@@ -228,7 +228,7 @@ BEGIN
 				AND b.Active = 'Y'
 			LEFT JOIN dbo.AppUser_ProfileInfo API WITH (NOLOCK) ON b.IdAppUser = API.IdAppUser
 			LEFT JOIN [dbo].AgentDesignation AD WITH (NOLOCK) ON a.IdAgent = AD.IdAgent
-			LEFT JOIN dbo.AppUser_Contexts AC WITH (NOLOCK) ON b.IdAppUser=Ac.IdAppUser
+			LEFT JOIN dbo.AppUser_Contexts AC WITH (NOLOCK) ON b.IdAppUser=Ac.IdAppUser AND AC.IsDefault = 1
 			WHERE a.IdWebsite = @IdWebsite
 				AND
 				--AND (a.IdAgent = ISNULL(@IdAgent, a.IdAgent)
@@ -399,7 +399,7 @@ BEGIN
 				AND a.IdAccount = b.IdAccount
 				AND a.IdAccountGroup = b.IdAccountGroup
 				AND b.Active = 'Y'
-			LEFT JOIN dbo.AppUser_Contexts AC WITH (NOLOCK) ON b.IdAppUser=Ac.IdAppUser
+			LEFT JOIN dbo.AppUser_Contexts AC WITH (NOLOCK) ON b.IdAppUser=Ac.IdAppUser AND AC.IsDefault = 1
 			WHERE (
 					a.IdAccount = @IdAccount
 					OR @IdAccount = 0

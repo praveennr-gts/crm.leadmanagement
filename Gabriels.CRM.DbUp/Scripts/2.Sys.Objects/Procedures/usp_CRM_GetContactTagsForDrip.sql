@@ -35,7 +35,7 @@ BEGIN
 
 	SELECT @IdRole = ACR.IdRole
 	FROM AppUser_Context_Roles ACR
-	INNER JOIN AppUser_Contexts AC ON ACR.IdAppUserContext = AC.IdAppUserContext
+	INNER JOIN AppUser_Contexts AC ON ACR.IdAppUserContext = AC.IdAppUserContext AND AC.IsDefault = 1
 	WHERE AC.IdAppUser = @IdAppUser
 
 	SELECT @IdWebsite = IdWebsite
@@ -54,7 +54,7 @@ BEGIN
 
 	SELECT @IdRoleAgent = ACR.IdRole
 	FROM AppUser_Context_Roles ACR WITH (NOLOCK)
-	INNER JOIN AppUser_Contexts AC WITH (NOLOCK) ON ACR.IdAppUserContext = AC.IdAppUserContext
+	INNER JOIN AppUser_Contexts AC WITH (NOLOCK) ON ACR.IdAppUserContext = AC.IdAppUserContext AND AC.IsDefault = 1
 	WHERE AC.IdAppUser = @IdAgentAppUser
 
 	SELECT @IncludeCompanySendOnly = dbo.udf_IsUserAuthorized(@IdAppUser, 'send-email-company-send-only-tag')
