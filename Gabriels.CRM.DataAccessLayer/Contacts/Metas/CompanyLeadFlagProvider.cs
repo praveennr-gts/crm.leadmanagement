@@ -1,9 +1,9 @@
 ﻿namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 {
-	class CompanyLeadFlagProvider : ICompanyLeadFlagProvider
+	public class CompanyLeadFlagProvider : ICompanyLeadFlagProvider
 	{
-		private const string companyLeadFlag = "Company Lead";
+		private const string CompanyLeadFlag = "Company Lead";
 
-		public string Value { get { return companyLeadFlag; } }
+		public string Value => CompanyLeadFlag;
 	}
 }
