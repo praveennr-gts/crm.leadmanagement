@@ -840,31 +840,8 @@ END CATCH
 		WHERE IdAccountGroup = 279
 
 		UPDATE Cache_ParentAccounts_Process
-		SET Primarycontactemail = 'info@christiesrealestate.com'
-			,PrimaryContactPhone1 = '212 468 7182'
-			,localsiteURL = 'www.christiesrealestate.com'
-		WHERE ClientIdWebSite =170 AND IdAccount = 170 AND IdAccountGroup = 170
-
-		UPDATE Cache_ParentAccounts_Process
-		SET Primarycontactemail = 'info@christiesrennj.com'
-			,PrimaryContactPhone1 = '201-962-9553'
-			,localsiteURL = 'christiesrennj.com'
-		WHERE ClientIdWebSite =607 AND IdAccount = 83822 AND IdAccountGroup = 170
-
-		UPDATE Cache_ParentAccounts_Process
-		SET Primarycontactemail = 'info@christiesrehudsonvalley.com'
-			,PrimaryContactPhone1 = '845 205 3521'
-			,localsiteURL = 'christiesrehudsonvalley.com'
-		WHERE ClientIdWebSite =600 AND IdAccount = 83772 AND IdAccountGroup = 170
-
-		UPDATE Cache_ParentAccounts_Process
-		SET Primarycontactemail = 'info@christiesrealestateseattle.com'
-			,PrimaryContactPhone1 = '845 205 3521'
-			,localsiteURL = 'christiesrealestateseattle.com'
-		WHERE ClientIdWebSite =617 AND IdAccount = 83872 AND IdAccountGroup = 170
-
-		UPDATE Cache_ParentAccounts_Process
 		SET ClientIdWebsite = IdWebsite
+
 		INSERT INTO CRM_Listings.dbo.Refresh_Log (Message)
 		VALUES ('usp_Cache_RefreshAccount - Delta Process Started')
 
@@ -978,13 +955,50 @@ END CATCH
 		SET PrimaryContactEmail = 'info@saunders.com'
 		WHERE IdWebsite = 524
 
+		UPDATE Cache_ParentAccounts
+		SET Primarycontactemail = 'info@christiesrealestate.com'
+			,PrimaryContactPhone1 = '212 468 7182'
+			,localsiteURL = 'www.christiesrealestate.com'
+		WHERE ClientIdWebSite = 170
+			AND IdAccount = 170
+			AND IdAccountGroup = 170
+
+		UPDATE Cache_ParentAccounts
+		SET Primarycontactemail = 'info@christiesrennj.com'
+			,PrimaryContactPhone1 = '201-962-9553'
+			,localsiteURL = 'christiesrennj.com'
+		WHERE ClientIdWebSite = 607
+			AND IdAccount = 83822
+			AND IdAccountGroup = 170
+
+		UPDATE Cache_ParentAccounts
+		SET Primarycontactemail = 'info@christiesrehudsonvalley.com'
+			,PrimaryContactPhone1 = '845 205 3521'
+			,localsiteURL = 'christiesrehudsonvalley.com'
+		WHERE ClientIdWebSite = 600
+			AND IdAccount = 83772
+			AND IdAccountGroup = 170
+
+		UPDATE Cache_ParentAccounts
+		SET Primarycontactemail = 'info@christiesrealestateseattle.com'
+			,PrimaryContactPhone1 = '845 205 3521'
+			,localsiteURL = 'christiesrealestateseattle.com'
+		WHERE ClientIdWebSite = 617
+			AND IdAccount = 83872
+			AND IdAccountGroup = 170
+
+		UPDATE A
+		SET A.PrimaryContactEmail = B.EmailAddress
+		FROM Cache_ParentAccounts A
+		INNER JOIN Configuration_AccountContactEmail B ON A.IdAccountGroup = B.IdAccountGroup
+			AND A.IdAccount = B.IdAccount
+
 		TRUNCATE TABLE Admin_Internal_AccountWebsiteLink
 
 		INSERT INTO Admin_Internal_AccountWebsiteLink
 		SELECT *
 		FROM [ext].[vw_Admin_Internal_AccountWebsiteLink]
 
-		
 		--UPDATE a
 		--SET a.AccountHierarchy = CAST(a.IdAccountGroup AS VARCHAR)+'/'+STUFF((
 		--			SELECT '/' + CAST(IdAccount AS VARCHAR)

@@ -96,12 +96,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
             {
                 throw new ApiException(400, "Missing required parameter 'body' when calling CreateContact");
             }
-            
-            // verify the required parameter 'email' is set
-            if (string.IsNullOrWhiteSpace(body.Email))
-            {
-                throw new ApiException(400, "Missing required parameter 'email' when calling CreateContact");
-            }
 
             // verify the required parameter 'agentEmail' is set
             var agentEmail = body.AgentEmail;
@@ -241,12 +235,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.SyncApi
             if (body == null)
             {
                 throw new ApiException(400, "Missing required parameter 'body' when calling UpdateContact");
-            }
-
-            // verify the required parameter 'email' is set
-            if (string.IsNullOrWhiteSpace(body.Email))
-            {
-                throw new ApiException(400, "Missing required parameter 'email' when calling UpdateContact");
             }
 
             // verify the required parameter 'agentEmail' is set
