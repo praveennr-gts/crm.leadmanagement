@@ -45,31 +45,13 @@ BEGIN
 				ON a.IdListing = b.IdListing
 		WHERE a.AreaDescription <> ''
 
-		/*INSERT INTO crm.dbo.Queue_Email  
-   (  
-    FromAddress, ReplyToAddress, ToAddress, CCAddress, BCCAddress, [Subject], Body, Headers, Attachments, DateCreated, IdSMTPConfig  
-   )  
-   VALUES  
-   (  
-   'gts.xcelerate@gmail.com', '', 'praveen@gabriels.net', '', '', 'Listing', 'Listing', '', '', GETDATE(), 100  
-   )*/
 		COMMIT TRANSACTION
+
 	END TRY
 
 	BEGIN CATCH
 		ROLLBACK TRANSACTION
 	END CATCH
-
-	---Open House Import to CRM DB  
-	--EXEC [usp_CRM_ImportOpenHouse] -- Moved to usp_CRM_Process_ListingsOpenHouses SP in CRM_Listings DB  
-	---Kuper SIR Open House Import  
-	IF CONVERT(VARCHAR(10), GETDATE(), 108) > '04:00:00'
-		AND CONVERT(VARCHAR(10), GETDATE(), 108) < '08:00:00'
-	BEGIN
-		EXEC [usp_CRM_ImportDeal]
-
-		EXEC [usp_CRM_ImportListingExpenses]
-	END
 
 	----Custom Neighborhoods import  
 	TRUNCATE TABLE InternalProcessing_Cache_CustomNeighborhoods
