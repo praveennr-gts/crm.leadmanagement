@@ -167,7 +167,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			int cookieIdAppUserContext;
 			int.TryParse(_dynamicDataProviderFactory.CookieDataProvider.CurrentContextIdAppUserContext,
 				out cookieIdAppUserContext);
-			if (cookieIdAppUserContext > 0)
+			if (cookieIdAppUserContext != 0)
 			{
 				idAppUserContext = cookieIdAppUserContext;
 				return idAppUserContext;
@@ -176,7 +176,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			// if we don't have cookie, get the default context
 			var defaultContextIdAppUserContext = applicationUser.Contexts.FirstOrDefault(
 				                                     ctx => ctx.IsDefault)?.IdAppUserContext ?? 0;
-			if (defaultContextIdAppUserContext > 0)
+			if (defaultContextIdAppUserContext != 0)
 			{
 				idAppUserContext = cookieIdAppUserContext;
 				_dynamicDataProviderFactory.CookieDataProvider.CurrentContextIdAppUserContext = idAppUserContext;
