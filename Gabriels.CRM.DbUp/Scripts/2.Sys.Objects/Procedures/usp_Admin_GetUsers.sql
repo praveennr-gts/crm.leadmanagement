@@ -118,7 +118,7 @@ BEGIN
 		,AUC.[Name] AS ContextName
 		,CP.IdWebsite
 	FROM dbo.AppUser AU WITH (NOLOCK)
-	INNER JOIN AppUser_Contexts AUC WITH (NOLOCK) ON AUC.IdAppUser = AU.IdAppUser
+	INNER JOIN AppUser_Contexts AUC WITH (NOLOCK) ON AUC.IdAppUser = AU.IdAppUser AND AUC.IsDefault = 1
 	INNER JOIN Cache_ParentAccounts CP WITH (NOLOCK) ON AUC.IdAccount = CP.IdAccount
 		AND AUC.IdAccountGroup = CP.IdAccountGroup
 	INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON ACR.IdAppUserContext = AUC.IdAppUserContext
@@ -284,5 +284,3 @@ GO
 GRANT EXEC
 	ON [dbo].usp_Admin_GetUsers
 	TO [crm]
-
-
