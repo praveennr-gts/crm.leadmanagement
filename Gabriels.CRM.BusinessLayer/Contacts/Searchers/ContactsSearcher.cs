@@ -174,7 +174,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			if (_authorizationManager.UserHasClearingCenterManagerBehaviour)
 			{
 				//id agent can be sent for when filtering for agent team members
-				if (!user.IsAgent && (string.IsNullOrEmpty(idAgent) || string.Equals(idAgent, "-1")))
+				if (!user.IsAgent && string.Equals(idAgent, "-1"))
 				{
 					idAgent = string.Empty;
 				}
@@ -189,7 +189,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 					 _authorizationManager.UserHasCityRealtyConsultantBehaviour)
 			{
 				//id agent can be sent for when filtering for agent team members
-				if (!user.IsAgent && (string.IsNullOrEmpty(idAgent) || string.Equals(idAgent, "-1")))
+				if (!user.IsAgent && string.Equals(idAgent, "-1"))
 				{
 					idAgent = string.Empty;
 				}
@@ -202,7 +202,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			else if (!user.IsAgent) /*check for admin*/
 			{
 				//id agent can be sent for when filtering for agent team members
-				if (!user.IsAgent && (string.IsNullOrEmpty(idAgent) || string.Equals(idAgent, "-1")))
+				if (!user.IsAgent && string.Equals(idAgent, "-1"))
 				{
 					idAgent = string.Empty;
 				}
