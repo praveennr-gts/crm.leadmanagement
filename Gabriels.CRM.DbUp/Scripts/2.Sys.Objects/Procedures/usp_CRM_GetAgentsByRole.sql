@@ -30,7 +30,7 @@ BEGIN
 		AND CP.IdWebsite = @IdWebsite
 	LEFT JOIN dbo.Cache_Agent ca ON a.IdRecord = ca.IdAgent
 		AND ca.IdWebsite = CP.ClientIdWebsite
-	INNER JOIN dbo.AppUser_Contexts b ON a.IdAppUser = b.IdAppUser
+	INNER JOIN dbo.AppUser_Contexts b ON a.IdAppUser = b.IdAppUser AND b.IsDefault = 1
 	INNER JOIN dbo.AppUser_Context_Roles c ON b.IdAppUserContext = c.IdAppUserContext
 	INNER JOIN dbo.Roles d ON c.IdRole = d.IdRole
 	WHERE d.IdRole = @IdRole

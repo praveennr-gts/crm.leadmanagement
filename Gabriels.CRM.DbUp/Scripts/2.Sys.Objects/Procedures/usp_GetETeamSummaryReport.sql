@@ -14,6 +14,7 @@ CREATE PROCEDURE [dbo].[usp_GetETeamSummaryReport] @IdAccountGroup INT
 	,@IdOffice VARCHAR(20) = NULL
 	,@IdAgent NVARCharTVP ReadOnly
 	,@IdLeadType IntTVP ReadOnly
+	,@IdAppUserETeamMember INT = NULL
 	,@IdContactType IntTVP ReadOnly
 	,@IdPropertyType INT = NULL
 	,@Country VARCHAR(100) = NULL
@@ -199,6 +200,13 @@ BEGIN
 			OR (
 				ISNULL(@IdAgentUserCityRealtyMember, '') <> ''
 				AND cso.IdAgent = @IdAgentUserCityRealtyMember
+				)
+			)
+		AND (
+			ISNULL(@IdAppUserETeamMember, '') = ''
+			OR (
+				ISNULL(@IdAppUserETeamMember, '') <> ''
+				AND cso.IdAppUser = @IdAppUserETeamMember
 				)
 			)
 		AND (

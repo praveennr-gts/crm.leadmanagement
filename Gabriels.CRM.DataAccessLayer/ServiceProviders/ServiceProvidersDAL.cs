@@ -17,17 +17,16 @@ namespace Gabriels.CRM.DataAccessLayer.ServiceProviders
 		{
 		}
 
-		public async Task<ServiceProviderInfo> GetServiceProviderById(int idAppUser, int idServiceProvider)
+		public async Task<ServiceProviderInfo> GetServiceProviderByIdAsync(int idServiceProvider)
 		{
 			return await QueryFirstOrDefaultAsync<ServiceProviderInfo>("usp_CRM_GetServiceProviderById", new
 			{
-				IdAppUser = idAppUser,
 				IdServiceProvider = idServiceProvider
 			});
 		}
 
-		public async Task<IEnumerable<ServiceProviderInfo>> GetServiceProviders(int idAppUser,
-			int? idServiceProviderCategory = null)
+		public async Task<IEnumerable<ServiceProviderInfo>> GetServiceProvidersAsync(int idAppUser,
+			int? idServiceProviderCategory)
 		{
 			return await QueryAsync<ServiceProviderInfo>("usp_CRM_GetServiceProvider", new
 			{
@@ -36,7 +35,7 @@ namespace Gabriels.CRM.DataAccessLayer.ServiceProviders
 			});
 		}
 
-		public async Task<IEnumerable<ServiceProviderCategoryInfo>> GetServiceProviderCategories(int idAppUser)
+		public async Task<IEnumerable<ServiceProviderCategoryInfo>> GetServiceProviderCategoriesAsync(int idAppUser)
 		{
 			return await QueryAsync<ServiceProviderCategoryInfo>("usp_CRM_GetServiceProviderCategory", new
 			{
@@ -44,14 +43,14 @@ namespace Gabriels.CRM.DataAccessLayer.ServiceProviders
 			});
 		}
 
-		public async Task<int> AddServiceProvider(int idAppUser, int idServiceProviderCategory,
+		public async Task<int> AddServiceProviderAsync(int idAppUser, int idServiceProviderCategory,
 			string name,
 			string email,
 			string phone,
 			string company,
 			string extraInfo,
 			string website,
-			string tags = null
+			string tags
 		)
 		{
 			return await ExecuteAsync("usp_CRM_UpdateServiceProvider", new
@@ -68,7 +67,7 @@ namespace Gabriels.CRM.DataAccessLayer.ServiceProviders
 			});
 		}
 
-		public async Task<int> UpdateServiceProvider(int idServiceProvider,
+		public async Task<int> UpdateServiceProviderAsync(int idServiceProvider,
 			int? idServiceProviderCategory,
 			string name,
 			string email,
@@ -94,7 +93,7 @@ namespace Gabriels.CRM.DataAccessLayer.ServiceProviders
 			});
 		}
 
-		public async Task<int> ReviewServiceProvider(int idServiceProvider, string idAgent, int rating, string comments)
+		public async Task<int> ReviewServiceProviderAsync(int idServiceProvider, string idAgent, int rating, string comments)
 		{
 			return await ExecuteAsync("usp_CRM_AppendServiceProviderReview", new
 			{
@@ -105,7 +104,7 @@ namespace Gabriels.CRM.DataAccessLayer.ServiceProviders
 			});
 		}
 
-		public async Task<IEnumerable<ServiceProviderReviewInfo>> GetServiceProviderReviews(int idServiceProvider)
+		public async Task<IEnumerable<ServiceProviderReviewInfo>> GetServiceProviderReviewsAsync(int idServiceProvider)
 		{
 			return await QueryAsync<ServiceProviderReviewInfo>("usp_CRM_GetServiceProviderReview", new
 			{

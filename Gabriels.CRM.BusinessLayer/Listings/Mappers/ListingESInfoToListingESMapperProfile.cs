@@ -15,7 +15,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 		{
 			CreateMap<ListingESInfo, ListingES>()
 				.ForMember(dst => dst.Account, map => map.ResolveUsing(src => !string.IsNullOrEmpty(src.Account) ? src.Account : string.Empty))
-				.ForMember(dst => dst.AccountEmailBCC, map => map.ResolveUsing(src => src.Meta != null && src.Meta.Leads != null && src.Meta.Leads.Bcc != null && src.Meta.Leads.Bcc.Length > 0 
+				.ForMember(dst => dst.AccountEmailBCC, map => map.ResolveUsing(src => src.Meta != null && src.Meta.Leads != null && src.Meta.Leads.Bcc != null && src.Meta.Leads.Bcc.Length > 0
 					? string.Join("^", src.Meta.Leads.Bcc)
 					: string.Empty))
 				.ForMember(dst => dst.AccountEmailLeadType, map => map.ResolveUsing(src => src.Meta != null && src.Meta.Leads != null && !string.IsNullOrEmpty(src.Meta.Leads.Type)
@@ -95,7 +95,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 										: string.Empty;
 					}))
 				.ForMember(dst => dst.AdvertiserName, map => map.ResolveUsing(src => src.Advertiser != null && !string.IsNullOrEmpty(src.Advertiser.Name) ? src.Advertiser.Name : string.Empty))
-				.ForMember(dst => dst.AgentDirectoryAddress1s, 
+				.ForMember(dst => dst.AgentDirectoryAddress1s,
 					map => map.ResolveUsing(src =>
 					{
 						if (src.Agents != null && src.Agents.Length > 0)
@@ -169,7 +169,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 								(src.Features.Baths.Partial > 0 ? ".5" : ".0");
 					}))
 				.ForMember(dst => dst.Bedroom, map => map.ResolveUsing(src => src.Features?.Bedrooms != null && src.Features.Bedrooms > -1 ? src.Features.Bedrooms.ToString() : string.Empty))
-				.ForMember(dst => dst.BrokerEmails, map => map.ResolveUsing(src => src.Broker != null && src.Broker.Contact != null && !string.IsNullOrEmpty(src.Broker.Contact.Email)? src.Broker.Contact.Email : string.Empty))
+				.ForMember(dst => dst.BrokerEmails, map => map.ResolveUsing(src => src.Broker != null && src.Broker.Contact != null && !string.IsNullOrEmpty(src.Broker.Contact.Email) ? src.Broker.Contact.Email : string.Empty))
 				.ForMember(dst => dst.BrokerName, map => map.ResolveUsing(src => src.Broker != null && !string.IsNullOrEmpty(src.Broker.Name) ? src.Broker.Name : string.Empty))
 				.ForMember(dst => dst.BrokerPhonePrimary, map =>
 					map.ResolveUsing(src =>
@@ -199,7 +199,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 				.ForMember(dst => dst.Category, map => map.ResolveUsing(src => string.Empty))
 
 				.ForMember(dst => dst.Channel, map => map.ResolveUsing(src => src.Meta != null && !string.IsNullOrEmpty(src.Meta.Type)
-																				? src.Meta.Type 
+																				? src.Meta.Type
 																				: string.Empty))
 				.ForMember(dst => dst.CodeMarketStatus,
 					map => map.ResolveUsing(src =>
@@ -378,15 +378,15 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 						}
 						return string.Empty;
 					}))
-				.ForMember(dst => dst.IdAgentsShared, 
-					map => 	map.ResolveUsing(src => 
-					{
-						if (src.Meta != null && src.Meta.IdAgentsShared != null && src.Meta.IdAgentsShared.Length > 0)
-						{
-							return string.Join("^", src.Meta.IdAgentsShared);
-						}
-						return string.Empty;
-					}))
+				.ForMember(dst => dst.IdAgentsShared,
+					map => map.ResolveUsing(src =>
+				   {
+					   if (src.Meta != null && src.Meta.IdAgentsShared != null && src.Meta.IdAgentsShared.Length > 0)
+					   {
+						   return string.Join("^", src.Meta.IdAgentsShared);
+					   }
+					   return string.Empty;
+				   }))
 				.ForMember(dst => dst.IdBroker, map => map.ResolveUsing(src => src.Broker != null && src.Broker.Id != null ? src.Broker.Id : string.Empty))
 				.ForMember(dst => dst.IdClient, map => map.ResolveUsing(src => src.IdClient))
 				.ForMember(dst => dst.IdListing, map => map.ResolveUsing(src => !string.IsNullOrEmpty(src.Id) ? src.Id : string.Empty))
@@ -398,7 +398,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 							? string.Join(",", src.Features.PopularFeatures)
 							: string.Empty))
 				.ForMember(dst => dst.IsBrokerListing,
-					map => map.ResolveUsing(src => src.Meta != null && src.Meta.DataSourceType != null && src.Meta.DataSourceType == "Broker Listings" ? true: false))
+					map => map.ResolveUsing(src => src.Meta != null && src.Meta.DataSourceType != null && src.Meta.DataSourceType == "Broker Listings" ? true : false))
 				.ForMember(dst => dst.LotAcreage,
 					map => map.ResolveUsing(src =>
 						src.Size != null && src.Size.Lot != null && src.Size.Lot.Imperial != null && src.Size.Lot.Imperial.Value != null
@@ -444,7 +444,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 					{
 						if (src.OpenHouses != null && src.OpenHouses.Length > 0)
 						{
-							return src.OpenHouses.Where(oh => oh.From != null).Select(o => o.From.LocalDateTime);
+							return src.OpenHouses.Where(oh => oh.From != null).Select(o => o.From.LocalDateTime); // TODO filter here is potentially mangling data
 						}
 
 						return null;
@@ -454,7 +454,17 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 					{
 						if (src.OpenHouses != null && src.OpenHouses.Length > 0)
 						{
-							return src.OpenHouses.Where(oh => oh.To != null).Select(o => o.To.LocalDateTime);
+							return src.OpenHouses.Where(oh => oh.To != null).Select(o => o.To.LocalDateTime); // TODO filter here is potentially mangling data
+						}
+
+						return null;
+					}))
+				.ForMember(dst => dst.OpenHouseCustom,
+					map => map.ResolveUsing(src =>
+					{
+						if (src.OpenHouses != null && src.OpenHouses.Length > 0)
+						{
+							return src.OpenHouses.Select(o => string.IsNullOrEmpty(o.Custom) ? string.Empty : o.Custom);
 						}
 
 						return null;
@@ -505,7 +515,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 							default:
 								return string.Format("{0} days ago", daysOnMarket);
 						}
-					}))				
+					}))
 				.ForMember(dst => dst.Price, map =>
 					map.ResolveUsing(src =>
 					{
@@ -708,7 +718,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 
 						return 0;
 					}))
-				.ForMember(dst => dst.RecordType, map => map.ResolveUsing(src => src.Meta != null && !string.IsNullOrEmpty(src.Meta.Type) && src.Meta.Type == "Sold" ? "R" :"L"))
+				.ForMember(dst => dst.RecordType, map => map.ResolveUsing(src => src.Meta != null && !string.IsNullOrEmpty(src.Meta.Type) && src.Meta.Type == "Sold" ? "R" : "L"))
 				.ForMember(dst => dst.SeoURL, map => map.ResolveUsing(src => src.Meta != null && !string.IsNullOrEmpty(src.Meta.Website) ? src.Meta.Website : string.Empty))
 				.ForMember(dst => dst.SqFeetInteriorDisplay,
 					map => map.ResolveUsing(src =>

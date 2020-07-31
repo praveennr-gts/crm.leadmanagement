@@ -83,6 +83,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 		Task FlagContactsAsync(IEnumerable<StringValue> flags, IEnumerable<IntValue> idContacts);
 
+		Task<IEnumerable<ETeamMember>> GetETeamMembersAsync();
+
+
 		Task<IEnumerable<ContactConsultant>> GetConsultantsAsync();
 
 		Task<IEnumerable<ContactConsultant>> GetGTSConsultantsAsync();

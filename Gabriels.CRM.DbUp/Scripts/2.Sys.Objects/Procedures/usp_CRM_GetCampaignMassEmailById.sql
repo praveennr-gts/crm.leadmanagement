@@ -65,7 +65,7 @@ BEGIN
 			SELECT AC.IdAgent
 			FROM AppUser_Contexts AC WITH (NOLOCK)
 			INNER JOIN Appuser A WITH (NOLOCK) ON AC.IdAppUser = A.IdAppUser
-			INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
+			INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext AND IsDefault = 1
 			INNER JOIN Roles R WITH (NOLOCK) ON ACR.IdRole = R.IdRole
 			WHERE A.Active = 'Y'
 				AND A.IdAccountGroup = @IdAccountGroup

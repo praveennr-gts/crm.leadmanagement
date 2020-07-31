@@ -103,5 +103,35 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Authorization
 			//Assert
 			Assert.IsNotEmpty(result);
 		}
+
+		[Test]
+		public void Test_GetPermissionsFromSingleContext_WhenNullContext_Returns_EmptySet()
+		{
+			//Arrange
+			var authDAL = new Mock<IAuthorizationDAL>();
+
+			var authBL = new AuthorizationBL(authDAL.Object);
+
+			//Act
+			var result = authBL.GetPermissionsFromSingleContext(null);
+
+			//Assert
+			Assert.IsEmpty(result);
+		}
+
+		[Test]
+		public void Test_GetPermissionsFromSingleContext_WhenNotNullContext_Returns_PopulatedSet()
+		{
+			//Arrange
+			var authDAL = new Mock<IAuthorizationDAL>();
+
+			var authBL = new AuthorizationBL(authDAL.Object);
+
+			//Act
+			var result = authBL.GetPermissionsFromSingleContext(new Context { Permissions = new HashSet<string> { PermissionKey.ViewCalendar, PermissionKey.ViewCalendar } });
+
+			//Assert
+			Assert.IsNotEmpty(result);
+		}
 	}
 }

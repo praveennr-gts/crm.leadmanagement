@@ -22,6 +22,7 @@ using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Enums;
+using Gabriels.CRM.DataAccessLayer.Contacts.Metas;
 using Gabriels.CRM.DataAccessLayer.Entities.Account;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
@@ -127,6 +128,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var contactSyncApi = new Mock<IContactSyncApi>();
 			var accountBL = new Mock<IAccountBL>();
 			var contactPhoneProcessor = new Mock<IContactPhoneProcessor>();
+			var companyLeadFlagProvider = new Mock<ICompanyLeadFlagProvider>();
 
 			contactsDAL.Setup(dal => dal.CreateContactAsync(It.IsAny<ContactInfo>(), It.IsAny<int>(), It.IsAny<int>(),
 					It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>()))
@@ -140,7 +142,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 				configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object, dxServiceProxyBL.Object,
 				elasticSearchConfigurationProvider.Object, contactESInfoByContactInfoGetter.Object,
 				contactValidatorBL.Object, authorizationManager.Object, contactSyncApi.Object, accountBL.Object,
-				contactPhoneProcessor.Object);
+				contactPhoneProcessor.Object, companyLeadFlagProvider.Object);
 
 			//Act
 			var result = await contactsBL.CreateContactAsync(new Contact(), It.IsAny<bool>());
@@ -167,6 +169,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var contactSyncApi = new Mock<IContactSyncApi>();
 			var accountBL = new Mock<IAccountBL>();
 			var contactPhoneProcessor = new Mock<IContactPhoneProcessor>();
+			var companyLeadFlagProvider = new Mock<ICompanyLeadFlagProvider>();
 
 			contactsDAL.Setup(dal => dal.UpdateContactAsync(It.IsAny<ContactInfo>(), It.IsAny<int>(), It.IsAny<int>()))
 				.Returns(Task.FromResult(new ContactResultInfo()));
@@ -183,7 +186,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object,
 				configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object, dxServiceProxyBL.Object,
 				elasticSearchConfigurationProvider.Object, contactESInfoByContactInfoGetter.Object,
-				contactValidatorBL.Object, authorizationManager.Object, contactSyncApi.Object, accountBL.Object, contactPhoneProcessor.Object);
+				contactValidatorBL.Object, authorizationManager.Object, contactSyncApi.Object, accountBL.Object,
+				contactPhoneProcessor.Object, companyLeadFlagProvider.Object);
 
 			//Act
 			var result = await contactsBL.UpdateContactAsync(new Contact(), It.IsAny<bool>());
@@ -1063,6 +1067,36 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 
 			//Assert
 			Assert.DoesNotThrowAsync(testDelegate);
+		}
+
+		[Test]
+		public async Task Test_GetETeamMembersAsync()
+		{
+			//Arrange
+			var contactsDAL = new Mock<IContactsDAL>();
+			var timeZoneBL = new Mock<ITimeZoneBL>();
+			var appUserProvider = new Mock<IApplicationUserProvider>();
+			var appUser = new Mock<ApplicationUser>();
+			var context = new Mock<Context>();
+			var configurationBL = new Mock<IConfigurationBL>();
+			var listingSearchFiltersBL = new Mock<IListingSearchFilters>();
+			var listingsDAL = new Mock<IListingsDAL>();
+			var dxServiceProxyBL = new Mock<IDXServiceProxyBL>();
+
+			contactsDAL.Setup(dal => dal.GetETeamMembersAsync(It.IsAny<int>()))
+				.Returns(Task.FromResult<IEnumerable<ETeamMemberInfo>>(new List<ETeamMemberInfo>()));
+
+			appUserProvider.Setup(provider => provider.GetApplicationUser())
+				.Returns(new ApplicationUser { Website = new Website() });
+
+			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, appUserProvider.Object,
+				configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object, dxServiceProxyBL.Object);
+
+			//Act
+			var result = await contactsBL.GetETeamMembersAsync();
+
+			//Assert
+			Assert.IsNotNull(result);
 		}
 
 		[Test]

@@ -449,9 +449,6 @@
     <Compile Include="InternalClasses\PropertyWebsite.cs" />
     <Compile Include="InternalClasses\ReportController.cs" />
     <Compile Include="InternalClasses\ReportData.cs" />
-    <Compile Include="InternalClasses\ServiceProvider.cs" />
-    <Compile Include="InternalClasses\ServiceProviderController.cs" />
-    <Compile Include="InternalClasses\ServiceProviderReview.cs" />
     <Compile Include="InternalClasses\SSOCredentials.cs" />
     <Compile Include="InternalClasses\TeamController.cs" />
     <Compile Include="InternalClasses\UploadedProtectedFile.cs" />
@@ -521,7 +518,6 @@
     <Content Include="RequestHandler.ashx" />
   </ItemGroup>
   <ItemGroup>
-    <Content Include="App_Data\gabriels-cert.cer" />
     <Content Include="App_Data\gabriels.cert.pfx" />
     <Content Include="ajax\ConfigurationHandler.ashx" />
     <Content Include="admin\ClearCacheHandler.ashx" />
@@ -577,9 +573,6 @@
     <Content Include="ServiceProxy.ashx" />
     <Content Include="ResourcesHandler.ashx" />
     <Content Include="sso\SamlHandler.ashx" />
-    <None Include="Web.Release.DE.config">
-      <DependentUpon>Web.config</DependentUpon>
-    </None>
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Gabriels.CRM.BusinessLayer.Entities\Gabriels.CRM.BusinessLayer.Entities.csproj">

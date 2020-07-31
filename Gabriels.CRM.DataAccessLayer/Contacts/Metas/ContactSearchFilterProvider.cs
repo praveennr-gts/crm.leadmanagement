@@ -99,6 +99,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 			var sharedFilter = new QueryContainerDescriptor<ContactESInfo>().Terms(term =>
 				term.Field(field => field.Tags).Terms(sharedTags));
 
+			// The third filter is actually GetCompanyLeadFlagFilter(). Should be replaced on the next refactor!
 			return agentFilter && (sharedFilter || new QueryContainerDescriptor<ContactESInfo>().Term(term =>
 				                       term.Field(field => field.Lead.Flag).Value(_companyLeadFlagProvider.Value)));
 		}

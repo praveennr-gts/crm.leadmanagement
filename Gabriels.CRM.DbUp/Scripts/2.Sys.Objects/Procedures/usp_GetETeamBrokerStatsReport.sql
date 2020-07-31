@@ -15,6 +15,7 @@ CREATE PROCEDURE [dbo].[usp_GetETeamBrokerStatsReport] @IdAccountGroup INT
 	,@EndDate DATETIME = NULL
 	,@IdAgent NVARCharTVP ReadOnly
 	,@IdAppUserCityRealtyMember INT = NULL
+	,@IdAppUserETeamMember INT = NULL
 	,@IdRegion INT = NULL
 AS
 BEGIN
@@ -109,6 +110,13 @@ BEGIN
 				)
 			)
 		AND (
+			ISNULL(@IdAppUserETeamMember, '') = ''
+			OR (
+				ISNULL(@IdAppUserETeamMember, '') <> ''
+				AND cso.IdAppUser = @IdAppUserETeamMember
+				)
+			)
+		AND (
 			C.IdAgent IN (
 				SELECT Value
 				FROM @IdAgent
@@ -164,7 +172,10 @@ BEGIN
 	FROM CTE
 	WHERE RN = 1
 
-	IF (ISNULL(@IdAgentUserCityRealtyMember, '') <> '')
+	IF (
+			ISNULL(@IdAgentUserCityRealtyMember, '') <> ''
+			OR ISNULL(@IdAppUserETeamMember, '') <> ''
+			)
 	BEGIN
 		SELECT ISNULL(BA.AgentNameFirst, '') + ' ' + ISNULL(BA.AgentNameLast, '') [Agent Name]
 			,ISNULL(CAL.AccountAddress1 + ', ' + CAL.AccountAddressCity, '') [Office/Region]

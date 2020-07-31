@@ -18,71 +18,75 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 		private readonly IContactSortDescriptorProvider _contactSortDescriptorProvider;
 		private readonly IContactSearchFilterProvider _contactSearchFilterProvider;
 
-		public ContactsForAgentGetter(ISqlConfigurationProvider sqlConfigurationProvider, IQueryStatsMessageProvider queryStatsMessageProvider, IElasticSearchClientProvider elasticSearchClientProvider, IElasticSearchConfigurationProvider elasticSearchConfigurationProvider, IContactSortDescriptorProvider contactSortDescriptorProvider, IContactSearchFilterProvider contactSearchFilterProvider)
-			: base(sqlConfigurationProvider, queryStatsMessageProvider, elasticSearchClientProvider, elasticSearchConfigurationProvider)
+		public ContactsForAgentGetter(ISqlConfigurationProvider sqlConfigurationProvider,
+			IQueryStatsMessageProvider queryStatsMessageProvider,
+			IElasticSearchClientProvider elasticSearchClientProvider,
+			IElasticSearchConfigurationProvider elasticSearchConfigurationProvider,
+			IContactSortDescriptorProvider contactSortDescriptorProvider,
+			IContactSearchFilterProvider contactSearchFilterProvider)
+			: base(sqlConfigurationProvider, queryStatsMessageProvider, elasticSearchClientProvider,
+				elasticSearchConfigurationProvider)
 		{
 			_contactSortDescriptorProvider = contactSortDescriptorProvider;
 			_contactSearchFilterProvider = contactSearchFilterProvider;
 		}
 
 		public async Task<Tuple<IEnumerable<ContactESInfo>, int>> GetAsync(
-																	string accountHierarchy,
-																	int sharedIdAppUser,
-																	string loggedInIdAgent,
-																	string idAgent,
-																	IEnumerable<int> idContacts,
-																	IEnumerable<string> tags,
-																	IEnumerable<string> sharedTags,
-																	int recordsFrom,
-																	int? size,
-																	string searchTerm,
-																	string orderBy,
-																	bool orderAscending,
-																	IEnumerable<string> contactTypeKeys,
-																	IEnumerable<string> excludedContactTypeKeys,
-																	IEnumerable<string> contactStatusesKeys,
-																	IEnumerable<string> leadTypeKeys,
-																	string leadFlag,
-																	IEnumerable<int> idAppUserConsultants,
-																	bool secondaryOwnerAssignment,
-																	bool allowBrokerAccessAgentContacts,
-																	IEnumerable<string> teamMemberIdAgents,
-																	bool? syncWithResource)
+			int sharedIdAppUser,
+			string loggedInIdAgent,
+			string idAgent,
+			IEnumerable<int> idContacts,
+			IEnumerable<string> tags,
+			IEnumerable<string> sharedTags,
+			int recordsFrom,
+			int? size,
+			string searchTerm,
+			string orderBy,
+			bool orderAscending,
+			IEnumerable<string> contactTypeKeys,
+			IEnumerable<string> excludedContactTypeKeys,
+			IEnumerable<string> contactStatusesKeys,
+			IEnumerable<string> leadTypeKeys,
+			string leadFlag,
+			IEnumerable<int> idAppUserConsultants,
+			bool secondaryOwnerAssignment,
+			bool allowBrokerAccessAgentContacts,
+			IEnumerable<string> teamMemberIdAgents,
+			bool? syncWithResource)
 		{
 			try
 			{
 				var miscFilter = _contactSearchFilterProvider.GetIdContactsFilter(idContacts) &&
-								   _contactSearchFilterProvider.GetSearchTermFilter(searchTerm) &&
-								   _contactSearchFilterProvider.GetTagsFilter(tags) &&
-								   _contactSearchFilterProvider.GetContactsTypesFilter(contactTypeKeys) &&
-								   _contactSearchFilterProvider.GetContactsTypesFilter(excludedContactTypeKeys, true) &&
-								   _contactSearchFilterProvider.GetContactStatusesFilter(contactStatusesKeys) &&
-								   _contactSearchFilterProvider.GetLeadTypesFilter(leadTypeKeys) &&
-								   _contactSearchFilterProvider.GetLeadFlagFilter(leadFlag) &&
-								   _contactSearchFilterProvider.GetConsultantsFilter(idAppUserConsultants, secondaryOwnerAssignment);
+				                 _contactSearchFilterProvider.GetSearchTermFilter(searchTerm) &&
+				                 _contactSearchFilterProvider.GetTagsFilter(tags) &&
+				                 _contactSearchFilterProvider.GetContactsTypesFilter(contactTypeKeys) &&
+				                 _contactSearchFilterProvider.GetContactsTypesFilter(excludedContactTypeKeys, true) &&
+				                 _contactSearchFilterProvider.GetContactStatusesFilter(contactStatusesKeys) &&
+				                 _contactSearchFilterProvider.GetLeadTypesFilter(leadTypeKeys) &&
+				                 _contactSearchFilterProvider.GetLeadFlagFilter(leadFlag) &&
+				                 _contactSearchFilterProvider.GetConsultantsFilter(idAppUserConsultants,
+					                 secondaryOwnerAssignment);
 
-				var agentFilter = _contactSearchFilterProvider.GetAgentFilter(idAgent, allowBrokerAccessAgentContacts, sharedTags) ||
-									_contactSearchFilterProvider.GetAgentFilter(teamMemberIdAgents);
-
-				var accountFilter = _contactSearchFilterProvider.GetAccountHierarchyFilter(accountHierarchy);
-
-				var secondaryOwnerFilter = _contactSearchFilterProvider.GetSecondaryOwnerFilter(accountHierarchy);
+				var agentFilter = _contactSearchFilterProvider.GetAgentFilter(idAgent, allowBrokerAccessAgentContacts,
+					                  sharedTags) ||
+				                  _contactSearchFilterProvider.GetAgentFilter(teamMemberIdAgents);
 
 				var syncWithResourceFilter = _contactSearchFilterProvider.GetSyncWithResourceFilter(syncWithResource);
 
-				var sharedIdAppUserContactFilter = _contactSearchFilterProvider.GetSharedIdAppUserContactFilter(sharedIdAppUser);
-				
+				var sharedIdAppUserContactFilter = _contactSearchFilterProvider.GetSharedIdAppUserContactFilter(
+					sharedIdAppUser);
+
 				var loggedInIdAgentContactFilter = _contactSearchFilterProvider.GetAgentFilter(loggedInIdAgent);
 
 				var queryContainer = syncWithResourceFilter && miscFilter && agentFilter &&
-									 (loggedInIdAgentContactFilter || sharedIdAppUserContactFilter);
+				                     (loggedInIdAgentContactFilter || sharedIdAppUserContactFilter);
 
 				var sortDescriptor = _contactSortDescriptorProvider.GetSortDescriptor(orderBy, orderAscending);
 
 				var searchDescriptor = new SearchDescriptor<ContactESInfo>().From(recordsFrom).Size(size ?? 10)
-										   .Query(query => queryContainer)
-										   .Sort(sort => sortDescriptor)
-										   .TrackTotalHits(true);
+					.Query(query => queryContainer)
+					.Sort(sort => sortDescriptor)
+					.TrackTotalHits();
 
 				var elasticClient = ElasticSearchClientProvider.GetClient();
 
@@ -93,7 +97,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 					throw new CRMException(result.DebugInformation, result.OriginalException);
 				}
 
-				return new Tuple<IEnumerable<ContactESInfo>, int>(result.Documents, (int)result.Total);
+				return new Tuple<IEnumerable<ContactESInfo>, int>(result.Documents, (int) result.Total);
 			}
 			catch (Exception ex)
 			{

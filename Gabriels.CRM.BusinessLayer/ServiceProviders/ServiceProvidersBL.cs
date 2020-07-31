@@ -26,19 +26,18 @@ namespace Gabriels.CRM.BusinessLayer.ServiceProviders
 			_timeZoneBL = timeZoneBL;
 		}
 
-		public async Task<ServiceProvider> GetServiceProviderById(int idServiceProvider)
+		public async Task<ServiceProvider> GetServiceProviderByIdAsync(int idServiceProvider)
 		{
-			var user = _applicationUserProvider.GetApplicationUser();
 			var serviceProviderInfo =
-				await _serviceProvidersDAL.GetServiceProviderById(user.IdAppUser, idServiceProvider);
+				await _serviceProvidersDAL.GetServiceProviderByIdAsync(idServiceProvider);
 			return Mapper.Map<ServiceProvider>(serviceProviderInfo);
 		}
 
-		public async Task<IEnumerable<ServiceProvider>> GetServiceProviders(int? idServiceProviderCategory = null)
+		public async Task<IEnumerable<ServiceProvider>> GetServiceProvidersAsync(int? idServiceProviderCategory = null)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 			var serviceProvidersInfo =
-				await _serviceProvidersDAL.GetServiceProviders(user.IdAppUser, idServiceProviderCategory);
+				await _serviceProvidersDAL.GetServiceProvidersAsync(user.IdAppUser, idServiceProviderCategory);
 
 			var serviceProviders = Mapper.Map<IEnumerable<ServiceProvider>>(serviceProvidersInfo);
 			foreach (var serviceProvider in serviceProviders)
@@ -50,31 +49,33 @@ namespace Gabriels.CRM.BusinessLayer.ServiceProviders
 			return serviceProviders;
 		}
 
-		public async Task<IEnumerable<ServiceProviderCategory>> GetServiceProviderCategories()
+		public async Task<IEnumerable<ServiceProviderCategory>> GetServiceProviderCategoriesAsync()
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 			var serviceProviderCategoriesInfo =
-				await _serviceProvidersDAL.GetServiceProviderCategories(user.IdAppUser);
+				await _serviceProvidersDAL.GetServiceProviderCategoriesAsync(user.IdAppUser);
 			return Mapper.Map<IEnumerable<ServiceProviderCategory>>(serviceProviderCategoriesInfo);
 		}
 
-		public async Task<int> AddServiceProvider(int idServiceProviderCategory,
+		public async Task<bool> AddServiceProviderAsync(int idServiceProviderCategory,
 			string name,
 			string email,
 			string phone,
 			string company,
 			string extraInfo,
 			string website,
-			string tag = null
+			string tags
 		)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			return await _serviceProvidersDAL.AddServiceProvider(user.IdAppUser, idServiceProviderCategory, name,
-				email, phone, company, extraInfo, website, tag);
+			var newIdServiceProvider = await _serviceProvidersDAL.AddServiceProviderAsync(user.IdAppUser, idServiceProviderCategory, name,
+				email, phone, company, extraInfo, website, tags);
+
+			return newIdServiceProvider > -1;
 		}
 
-		public async Task<int> UpdateServiceProvider(int idServiceProvider,
+		public async Task<bool> UpdateServiceProviderAsync(int idServiceProvider,
 			int? idServiceProviderCategory = null,
 			string name = null,
 			string email = null,
@@ -85,21 +86,24 @@ namespace Gabriels.CRM.BusinessLayer.ServiceProviders
 			string tags = null,
 			string active = null)
 		{
-			return await _serviceProvidersDAL.UpdateServiceProvider(idServiceProvider, idServiceProviderCategory, name,
+			var rowsUpdated = await _serviceProvidersDAL.UpdateServiceProviderAsync(idServiceProvider, idServiceProviderCategory, name,
 				email, phone, company, extraInfo, website, tags, active);
+
+			return rowsUpdated > 0;
 		}
 
-		public async Task<int> ReviewServiceProvider(int idServiceProvider, int rating, string comments)
+		public async Task<bool> ReviewServiceProviderAsync(int idServiceProvider, int rating, string comments)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			return await _serviceProvidersDAL.ReviewServiceProvider(idServiceProvider, user.IdUser, rating, comments);
+			var rowsUpdated = await _serviceProvidersDAL.ReviewServiceProviderAsync(idServiceProvider, user.IdUser, rating, comments);
+			return rowsUpdated > 0;
 		}
 
-		public async Task<IEnumerable<ServiceProviderReview>> GetServiceProviderReviews(int idServiceProvider)
+		public async Task<IEnumerable<ServiceProviderReview>> GetServiceProviderReviewsAsync(int idServiceProvider)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 			var serviceProviderReviewsInfo =
-				await _serviceProvidersDAL.GetServiceProviderReviews(idServiceProvider);
+				await _serviceProvidersDAL.GetServiceProviderReviewsAsync(idServiceProvider);
 
 			var serviceProviderReviews = Mapper.Map<IEnumerable<ServiceProviderReview>>(serviceProviderReviewsInfo);
 			foreach (var serviceProviderReview in serviceProviderReviews)

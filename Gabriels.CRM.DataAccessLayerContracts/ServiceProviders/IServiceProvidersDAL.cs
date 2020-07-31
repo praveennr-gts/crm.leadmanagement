@@ -9,23 +9,23 @@ namespace Gabriels.CRM.DataAccessLayerContracts.ServiceProviders
 	[Intercept(InterceptorService.Security)]
 	public interface IServiceProvidersDAL
 	{
-		Task<ServiceProviderInfo> GetServiceProviderById(int idAppUser, int idServiceProvider);
+		Task<ServiceProviderInfo> GetServiceProviderByIdAsync(int idServiceProvider);
 
-		Task<IEnumerable<ServiceProviderInfo>> GetServiceProviders(int idAppUser, int? idServiceProviderCategory = null);
+		Task<IEnumerable<ServiceProviderInfo>> GetServiceProvidersAsync(int idAppUser, int? idServiceProviderCategory);
 
-		Task<IEnumerable<ServiceProviderCategoryInfo>> GetServiceProviderCategories(int idAppUser);
+		Task<IEnumerable<ServiceProviderCategoryInfo>> GetServiceProviderCategoriesAsync(int idAppUser);
 
-		Task<int> AddServiceProvider(int idAppUser, int idServiceProviderCategory,
+		Task<int> AddServiceProviderAsync(int idAppUser, int idServiceProviderCategory,
 			string name,
 			string email,
 			string phone,
 			string company,
 			string extraInfo,
 			string website,
-			string tags = null
+			string tags
 		);
 
-		Task<int> UpdateServiceProvider(int idServiceProvider,
+		Task<int> UpdateServiceProviderAsync(int idServiceProvider,
 			int? idServiceProviderCategory,
 			string name,
 			string email,
@@ -36,8 +36,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.ServiceProviders
 			string tags,
 			string active);
 
-		Task<int> ReviewServiceProvider(int idServiceProvider, string idAgent, int rating, string comments);
+		Task<int> ReviewServiceProviderAsync(int idServiceProvider, string idAgent, int rating, string comments);
 
-		Task<IEnumerable<ServiceProviderReviewInfo>> GetServiceProviderReviews(int idServiceProvider);
+		Task<IEnumerable<ServiceProviderReviewInfo>> GetServiceProviderReviewsAsync(int idServiceProvider);
 	}
 }

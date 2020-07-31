@@ -6,23 +6,23 @@ namespace Gabriels.CRM.BusinessLayer.ServiceProviders
 {
 	public interface IServiceProvidersBL
 	{
-		Task<ServiceProvider> GetServiceProviderById(int idServiceProvider);
+		Task<ServiceProvider> GetServiceProviderByIdAsync(int idServiceProvider);
 
-		Task<IEnumerable<ServiceProvider>> GetServiceProviders(int? idServiceProviderCategory = null);
+		Task<IEnumerable<ServiceProvider>> GetServiceProvidersAsync(int? idServiceProviderCategory = null);
 
-		Task<IEnumerable<ServiceProviderCategory>> GetServiceProviderCategories();
+		Task<IEnumerable<ServiceProviderCategory>> GetServiceProviderCategoriesAsync();
 
-		Task<int> AddServiceProvider(int idServiceProviderCategory,
+		Task<bool> AddServiceProviderAsync(int idServiceProviderCategory,
 			string name,
 			string email,
 			string phone,
 			string company,
 			string extraInfo,
 			string website,
-			string tag = null
+			string tags
 		);
 
-		Task<int> UpdateServiceProvider(int idServiceProvider,
+		Task<bool> UpdateServiceProviderAsync(int idServiceProvider,
 			int? idServiceProviderCategory = null,
 			string name = null,
 			string email = null,
@@ -33,8 +33,8 @@ namespace Gabriels.CRM.BusinessLayer.ServiceProviders
 			string tags = null,
 			string active = null);
 
-		Task<int> ReviewServiceProvider(int idServiceProvider, int rating, string comments);
+		Task<bool> ReviewServiceProviderAsync(int idServiceProvider, int rating, string comments);
 
-		Task<IEnumerable<ServiceProviderReview>> GetServiceProviderReviews(int idServiceProvider);
+		Task<IEnumerable<ServiceProviderReview>> GetServiceProviderReviewsAsync(int idServiceProvider);
 	}
 }
