@@ -551,9 +551,9 @@ s have earned us a reputation as skilled property consultants with an effective 
 				,LastName = @LastName
 				,AgentEmail = @AccountPrimaryContactEmail
 				,AgentPhoto = @AccountLogo
-				,AgentPhonePrimary = @AccountPrimaryContactPhone
+				,AgentPhonePrimary = CASE WHEN (@IdWebsite IN(170,600,607,617)) THEN '' ELSE @AccountPrimaryContactPhone END
 				,AgentPhoneOffice = @AccountPrimaryContactPhone
-				,AgentPhoneMobile = @AccountPrimaryContactPhone
+				,AgentPhoneMobile = CASE WHEN (@IdWebsite IN(170,600,607,617)) THEN '' ELSE @AccountPrimaryContactPhone END
 				,AgentAddress = REPLACE(@AgentAddressHTML, '<br/>', '')
 				,AgentAddressStreet = @AgentAddressStreet
 				,AgentAddressCity = @AgentAddressCity
