@@ -21,7 +21,6 @@ BEGIN
 		,@TemplateTagName VARCHAR(50)
 		,@IsTeamTemplate BIT = 0
 		,@IdAgent VARCHAR(50)
-		,@IdTeam VARCHAR(50)
 	DECLARE @TeamUsers TABLE (IdAppUser INT)
 
 	SELECT @TemplateTagName = [Name]
@@ -46,19 +45,13 @@ BEGIN
 	WHERE ACR.IdAppUserContext = @IdAppUserContext
 		AND R.RoleName = 'Team'
 
-	SELECT @IdTeam = TA.IdTeam
-	FROM dbo.TeamAgentAssociation TA
-	INNER JOIN dbo.Team T ON TA.IdTeam = T.IdTeam
-	WHERE TA.IdAgent = @IdAgent
-		AND T.Active = 'Y'
-
 	IF (@IsTeamTemplate = 1)
 	BEGIN
 		INSERT INTO @TeamUsers
 		SELECT AC.IdAppUser
 		FROM dbo.AppUser A
 		INNER JOIN dbo.AppUser_Contexts AC ON A.IdAppUser = AC.IdAppUser
-		INNER JOIN dbo.TeamAgentAssociation TA ON TA.IdTeam = @IdTeam
+		INNER JOIN dbo.TeamAgentAssociation TA ON TA.IdTeam = @IdAgent
 			AND TA.IdAgent = AC.IdAgent
 		WHERE A.Active = 'Y'
 	END
