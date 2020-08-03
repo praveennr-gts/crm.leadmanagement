@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 using Gabriels.CRM.BusinessLayer.ServiceProviders;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
@@ -44,10 +45,11 @@ namespace Gabriels.CRM.BusinessLayer.Tests.ServiceProviders
 			var timeZoneBL = new Mock<ITimeZoneBL>();
 			var serviceProvidersDAL = new Mock<IServiceProvidersDAL>();
 
-			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
+				.Returns(new ApplicationUser { CurrentContext = new Context() });
 
 			serviceProvidersDAL.Setup(dal => dal.GetServiceProvidersAsync(It.IsAny<int>(), It.IsAny<int>()))
-				.Returns(Task.FromResult <IEnumerable<ServiceProviderInfo>>(new List<ServiceProviderInfo>()));
+				.Returns(Task.FromResult<IEnumerable<ServiceProviderInfo>>(new List<ServiceProviderInfo>()));
 
 			var serviceProvidersBL = new ServiceProvidersBL(serviceProvidersDAL.Object, applicationUserProvider.Object, timeZoneBL.Object);
 
@@ -66,7 +68,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.ServiceProviders
 			var timeZoneBL = new Mock<ITimeZoneBL>();
 			var serviceProvidersDAL = new Mock<IServiceProvidersDAL>();
 
-			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
+				.Returns(new ApplicationUser { CurrentContext = new Context() });
 
 			serviceProvidersDAL.Setup(dal => dal.GetServiceProviderCategoriesAsync(It.IsAny<int>()))
 				.Returns(Task.FromResult<IEnumerable<ServiceProviderCategoryInfo>>(new List<ServiceProviderCategoryInfo>()));
@@ -88,7 +91,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.ServiceProviders
 			var timeZoneBL = new Mock<ITimeZoneBL>();
 			var serviceProvidersDAL = new Mock<IServiceProvidersDAL>();
 
-			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
+				.Returns(new ApplicationUser { CurrentContext = new Context() });
 
 			serviceProvidersDAL.Setup(dal => dal.AddServiceProviderAsync(It.IsAny<int>(), It.IsAny<int>(),
 					It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(),

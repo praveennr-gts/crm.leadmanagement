@@ -25,25 +25,25 @@ namespace Gabriels.CRM.DataAccessLayer.ServiceProviders
 			});
 		}
 
-		public async Task<IEnumerable<ServiceProviderInfo>> GetServiceProvidersAsync(int idAppUser,
+		public async Task<IEnumerable<ServiceProviderInfo>> GetServiceProvidersAsync(int idAppUserContext,
 			int? idServiceProviderCategory)
 		{
 			return await QueryAsync<ServiceProviderInfo>("usp_CRM_GetServiceProvider", new
 			{
-				IdAppUser = idAppUser,
+				IdAppUserContext = idAppUserContext,
 				IdServiceProviderCategory = idServiceProviderCategory
 			});
 		}
 
-		public async Task<IEnumerable<ServiceProviderCategoryInfo>> GetServiceProviderCategoriesAsync(int idAppUser)
+		public async Task<IEnumerable<ServiceProviderCategoryInfo>> GetServiceProviderCategoriesAsync(int idAppUserContext)
 		{
 			return await QueryAsync<ServiceProviderCategoryInfo>("usp_CRM_GetServiceProviderCategory", new
 			{
-				IdAppUser = idAppUser
+				IdAppUserContext = idAppUserContext
 			});
 		}
 
-		public async Task<int> AddServiceProviderAsync(int idAppUser, int idServiceProviderCategory,
+		public async Task<int> AddServiceProviderAsync(int idAppUserContext, int idServiceProviderCategory,
 			string name,
 			string email,
 			string phone,
@@ -53,9 +53,9 @@ namespace Gabriels.CRM.DataAccessLayer.ServiceProviders
 			string tags
 		)
 		{
-			return await ExecuteAsync("usp_CRM_UpdateServiceProvider", new
+			return await QueryFirstOrDefaultAsync<int>("usp_CRM_CreateServiceProvider", new
 			{
-				IdAppUser = idAppUser,
+				IdAppUserContext = idAppUserContext,
 				IdServiceProviderCategory = idServiceProviderCategory,
 				Name = name,
 				Email = email,

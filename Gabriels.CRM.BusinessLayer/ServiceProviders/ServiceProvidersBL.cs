@@ -37,7 +37,7 @@ namespace Gabriels.CRM.BusinessLayer.ServiceProviders
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 			var serviceProvidersInfo =
-				await _serviceProvidersDAL.GetServiceProvidersAsync(user.IdAppUser, idServiceProviderCategory);
+				await _serviceProvidersDAL.GetServiceProvidersAsync(user.CurrentContext.IdAppUserContext, idServiceProviderCategory);
 
 			var serviceProviders = Mapper.Map<IEnumerable<ServiceProvider>>(serviceProvidersInfo);
 			foreach (var serviceProvider in serviceProviders)
@@ -53,7 +53,7 @@ namespace Gabriels.CRM.BusinessLayer.ServiceProviders
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 			var serviceProviderCategoriesInfo =
-				await _serviceProvidersDAL.GetServiceProviderCategoriesAsync(user.IdAppUser);
+				await _serviceProvidersDAL.GetServiceProviderCategoriesAsync(user.CurrentContext.IdAppUserContext);
 			return Mapper.Map<IEnumerable<ServiceProviderCategory>>(serviceProviderCategoriesInfo);
 		}
 
@@ -69,7 +69,7 @@ namespace Gabriels.CRM.BusinessLayer.ServiceProviders
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var newIdServiceProvider = await _serviceProvidersDAL.AddServiceProviderAsync(user.IdAppUser, idServiceProviderCategory, name,
+			var newIdServiceProvider = await _serviceProvidersDAL.AddServiceProviderAsync(user.CurrentContext.IdAppUserContext, idServiceProviderCategory, name,
 				email, phone, company, extraInfo, website, tags);
 
 			return newIdServiceProvider > -1;

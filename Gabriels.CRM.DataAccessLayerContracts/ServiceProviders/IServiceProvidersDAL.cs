@@ -11,11 +11,11 @@ namespace Gabriels.CRM.DataAccessLayerContracts.ServiceProviders
 	{
 		Task<ServiceProviderInfo> GetServiceProviderByIdAsync(int idServiceProvider);
 
-		Task<IEnumerable<ServiceProviderInfo>> GetServiceProvidersAsync(int idAppUser, int? idServiceProviderCategory);
+		Task<IEnumerable<ServiceProviderInfo>> GetServiceProvidersAsync(int idAppUserContext, int? idServiceProviderCategory);
 
-		Task<IEnumerable<ServiceProviderCategoryInfo>> GetServiceProviderCategoriesAsync(int idAppUser);
+		Task<IEnumerable<ServiceProviderCategoryInfo>> GetServiceProviderCategoriesAsync(int idAppUserContext);
 
-		Task<int> AddServiceProviderAsync(int idAppUser, int idServiceProviderCategory,
+		Task<int> AddServiceProviderAsync(int idAppUserContext, int idServiceProviderCategory,
 			string name,
 			string email,
 			string phone,
