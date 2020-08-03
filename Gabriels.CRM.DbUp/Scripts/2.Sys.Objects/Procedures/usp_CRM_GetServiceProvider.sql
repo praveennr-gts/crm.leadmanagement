@@ -9,8 +9,7 @@ IF OBJECT_ID('usp_CRM_GetServiceProvider') IS NOT NULL
 GO
 
 CREATE PROCEDURE [dbo].[usp_CRM_GetServiceProvider] 
-	@IdAccountGroup INT = NULL
-	,@IdAccount INT = NULL
+	 @IdAppUserContext INT
 	,@IdServiceProviderCategory INT = NULL
 AS
 BEGIN
@@ -25,8 +24,27 @@ BEGIN
 		,@IdWebsite INT
 		,@WebsiteUrl VARCHAR(500)
 		,@AccountHierarchy NVARCHAR(200)
+		,@IdAccountGroup INT
+		,@IdAccount INT
+		,@RecordType INT
+		,@Adminuser BIT = 0
+		,@IdAppUser INT
+
+	SELECT @IdAccountgroup = b.IdAccountGroup
+		,@IdAccount = b.IdAccount
+		,@RecordType = a.RecordType
+		,@IdAppUser = a.IdAppUser
+	FROM Appuser a WITH (NOLOCK)
+	INNER JOIN AppUser_Contexts b
+	ON a.IdAppuser = b.IdAppUser
+	WHERE IdAppUserContext  = @IdAppUserContext
 
 	SET @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
+
+	IF (@Recordtype > 2)
+	BEGIN
+		SET @Adminuser = 1
+	END
 
 	SELECT @AccountHierarchy = AccountHierarchy,
 	@IdWebsite = ClientIdWebSite
@@ -50,6 +68,7 @@ BEGIN
 		,AverageRating = c.AverageRating
 		,TotalRating = c.TotalRating
 		,Website = a.Website
+		,IdAppUser = a.IdAppUser
 	FROM dbo.ServiceProvider a
 	INNER JOIN dbo.ServiceProviderCategory b ON a.IdServiceProviderCategory = b.IdServiceProviderCategory
 	LEFT JOIN (
@@ -63,8 +82,8 @@ BEGIN
 		) c ON a.IdServiceProvider = c.IdServiceProvider
 	LEFT JOIN Cache_ParentAccounts CP ON a.IdAccountGroup = CP.IdAccountGroup
 			AND a.IdAccount = CP.IdAccount
-	LEFT JOIN Configuration_CorpRegionWebsiteMapping CCRM ON CCRM.RegionIdWebsite = CP.ClientIdWebsite
-		AND CCRM.CorpIdWebsite = @IdWebsite
+	LEFT JOIN Configuration_CorpRegionWebsiteMapping CCRM ON CCRM.RegionIdWebsite = @IdWebsite
+		AND CCRM.CorpIdWebsite = CP.IdWebsite
 	WHERE (
 			a.IdAccount = CASE 
 				WHEN @IdAccount IN (
@@ -86,6 +105,7 @@ BEGIN
 				CP.ClientIdWebsite = @IdWebsite
 				OR CCRM.RegionIdWebsite IS NOT NULL
 				)
+		AND ((a.IdAppUser = @IdAppUser AND @Adminuser = 0) OR @Adminuser = 1)
 	ORDER BY a.NAME ASC
 END
 
