@@ -17,42 +17,49 @@ namespace Gabriels.CRM.BusinessLayer.DXService {
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
     [System.Runtime.Serialization.DataContractAttribute(Name="WithOverrideRequest", Namespace="http://schemas.datacontract.org/2004/07/Domain.Requests")]
     [System.SerializableAttribute()]
-    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.DimensionsByNamesAndParentNamesRequest))]
-    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.ClosestParentByParentRegionIdsRequest))]
     [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsByParentIdAndSrLevelRequest))]
-    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.DimensionsByParentNameRequest))]
-    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.DimensionsBySeoPathsRequest))]
-    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.CountiesByCityIdsRequest))]
-    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.WithCountRequest))]
-    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionIdsWithHasChildrenWithCountFlagByRegionIdsRequest))]
-    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsByNameWithCountRequest))]
-    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsByLevelWithCountRequest))]
-    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsBySeoPathsWithCountRequest))]
-    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.IsParentForRegionIdRequest))]
-    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsByParentIdAndSrLevelWithCountRequest))]
-    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.TranslatedValuesFromDimensionSeoPathsRequest))]
-    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.TranslatedDimensionSeoPathsRequest))]
-    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.TranslatedDimensionsFromSeoPathsRequest))]
-    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.EndecaIdBySeoPathRequest))]
-    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.CountryRegionsByCountryAbbreviationsRequest))]
-    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsAtLocationWithCountRequest))]
     [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsByRegionIdsRequest))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictsBySeoPathsRequest))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.DimensionsByParentNameRequest))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsByNameRequest))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.CountryRegionsByCountryAbbreviationsRequest))]
     [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.StateRegionsByStateAbbreviationsRequest))]
-    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsBySeoPathsRequest))]
-    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.CustomRegionsByIdsRequest))]
     [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.ByLocationRequest))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsAtLocationWithCountRequest))]
     [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RequestBase))]
-    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsLocatedInRectangleRequest))]
     [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsLocatedInRectangleWithCountRequest))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsLocatedInRectangleRequest))]
     [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.WithCenterByLocationRequest))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.ClosestRegionToRectangleCenterRequest))]
     [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.WithCenterAndRadiusByLocationRequest))]
     [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.ClosestRegionToCenterRequest))]
     [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsLocatedInCircleRequest))]
     [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsLocatedInCircleWithCountRequest))]
-    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.ClosestRegionToRectangleCenterRequest))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.CustomRegionsByIdsRequest))]
     [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.ZipsByNamesRequest))]
-    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsByNameRequest))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.EndecaIdBySeoPathRequest))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.TranslatedValuesFromDimensionSeoPathsRequest))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.TranslatedDimensionsFromSeoPathsRequest))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.TranslatedDimensionSeoPathsRequest))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.WithCountRequest))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsByParentIdAndSrLevelWithCountRequest))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsByNameWithCountRequest))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionIdsWithHasChildrenWithCountFlagByRegionIdsRequest))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictWithCountDirectChildRegionsByParentRequest))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.ClosestToCenterSchoolDistrictWithCountRequest))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsByLevelWithCountRequest))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictsWithCountByCountyIdRequest))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.IsParentForRegionIdRequest))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictsWithCountByCityIdRequest))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictsWithCountByNameRequest))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsBySeoPathsWithCountRequest))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictsWithCountBySeoPathsRequest))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsBySeoPathsRequest))]
     [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.DimensionsByDimensionIdsRequest))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.DimensionsBySeoPathsRequest))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.CountiesByCityIdsRequest))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.ClosestParentByParentRegionIdsRequest))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.DimensionsByNamesAndParentNamesRequest))]
     [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsByEndecaIdsRequest))]
     public partial class WithOverrideRequest : object, System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged {
         
@@ -206,70 +213,6 @@ namespace Gabriels.CRM.BusinessLayer.DXService {
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="DimensionsByNamesAndParentNamesRequest", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.D" +
-        "imensions.ByNamesAndParentNames.Request")]
-    [System.SerializableAttribute()]
-    public partial class DimensionsByNamesAndParentNamesRequest : Gabriels.CRM.BusinessLayer.DXService.WithOverrideRequest {
-        
-        [System.Runtime.Serialization.OptionalFieldAttribute()]
-        private Gabriels.CRM.BusinessLayer.DXService.NameWithParentName[] NamesAndParentNamesField;
-        
-        [System.Runtime.Serialization.DataMemberAttribute()]
-        public Gabriels.CRM.BusinessLayer.DXService.NameWithParentName[] NamesAndParentNames {
-            get {
-                return this.NamesAndParentNamesField;
-            }
-            set {
-                if ((object.ReferenceEquals(this.NamesAndParentNamesField, value) != true)) {
-                    this.NamesAndParentNamesField = value;
-                    this.RaisePropertyChanged("NamesAndParentNames");
-                }
-            }
-        }
-    }
-    
-    [System.Diagnostics.DebuggerStepThroughAttribute()]
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="ClosestParentByParentRegionIdsRequest", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.R" +
-        "egions.ByParentRegionIds.Request")]
-    [System.SerializableAttribute()]
-    public partial class ClosestParentByParentRegionIdsRequest : Gabriels.CRM.BusinessLayer.DXService.WithOverrideRequest {
-        
-        [System.Runtime.Serialization.OptionalFieldAttribute()]
-        private decimal ChildRegionIdField;
-        
-        [System.Runtime.Serialization.OptionalFieldAttribute()]
-        private decimal[] ParentRegionIdsField;
-        
-        [System.Runtime.Serialization.DataMemberAttribute()]
-        public decimal ChildRegionId {
-            get {
-                return this.ChildRegionIdField;
-            }
-            set {
-                if ((this.ChildRegionIdField.Equals(value) != true)) {
-                    this.ChildRegionIdField = value;
-                    this.RaisePropertyChanged("ChildRegionId");
-                }
-            }
-        }
-        
-        [System.Runtime.Serialization.DataMemberAttribute()]
-        public decimal[] ParentRegionIds {
-            get {
-                return this.ParentRegionIdsField;
-            }
-            set {
-                if ((object.ReferenceEquals(this.ParentRegionIdsField, value) != true)) {
-                    this.ParentRegionIdsField = value;
-                    this.RaisePropertyChanged("ParentRegionIds");
-                }
-            }
-        }
-    }
-    
-    [System.Diagnostics.DebuggerStepThroughAttribute()]
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
     [System.Runtime.Serialization.DataContractAttribute(Name="RegionsByParentIdAndSrLevelRequest", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.R" +
         "egions.ByParentIdAndSrLevel.WithoutCount.Request")]
     [System.SerializableAttribute()]
@@ -342,6 +285,54 @@ namespace Gabriels.CRM.BusinessLayer.DXService {
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="RegionsByRegionIdsRequest", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.R" +
+        "egions.ByRegionIds.Request")]
+    [System.SerializableAttribute()]
+    public partial class RegionsByRegionIdsRequest : Gabriels.CRM.BusinessLayer.DXService.WithOverrideRequest {
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private decimal[] RegionIdsField;
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public decimal[] RegionIds {
+            get {
+                return this.RegionIdsField;
+            }
+            set {
+                if ((object.ReferenceEquals(this.RegionIdsField, value) != true)) {
+                    this.RegionIdsField = value;
+                    this.RaisePropertyChanged("RegionIds");
+                }
+            }
+        }
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="SchoolDistrictsBySeoPathsRequest", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.S" +
+        "choolDistricts.BySeoPaths.WithoutCount.Request")]
+    [System.SerializableAttribute()]
+    public partial class SchoolDistrictsBySeoPathsRequest : Gabriels.CRM.BusinessLayer.DXService.WithOverrideRequest {
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private string[] SeoPathsField;
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public string[] SeoPaths {
+            get {
+                return this.SeoPathsField;
+            }
+            set {
+                if ((object.ReferenceEquals(this.SeoPathsField, value) != true)) {
+                    this.SeoPathsField = value;
+                    this.RaisePropertyChanged("SeoPaths");
+                }
+            }
+        }
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
     [System.Runtime.Serialization.DataContractAttribute(Name="DimensionsByParentNameRequest", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.D" +
         "imensions.ByParentName.Request")]
     [System.SerializableAttribute()]
@@ -366,127 +357,10 @@ namespace Gabriels.CRM.BusinessLayer.DXService {
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="DimensionsBySeoPathsRequest", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.D" +
-        "imensions.BySeoPaths.Request")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="RegionsByNameRequest", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.R" +
+        "egions.ByName.WithoutCount.Request")]
     [System.SerializableAttribute()]
-    public partial class DimensionsBySeoPathsRequest : Gabriels.CRM.BusinessLayer.DXService.WithOverrideRequest {
-        
-        [System.Runtime.Serialization.OptionalFieldAttribute()]
-        private string[] SeoPathsField;
-        
-        [System.Runtime.Serialization.DataMemberAttribute()]
-        public string[] SeoPaths {
-            get {
-                return this.SeoPathsField;
-            }
-            set {
-                if ((object.ReferenceEquals(this.SeoPathsField, value) != true)) {
-                    this.SeoPathsField = value;
-                    this.RaisePropertyChanged("SeoPaths");
-                }
-            }
-        }
-    }
-    
-    [System.Diagnostics.DebuggerStepThroughAttribute()]
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="CountiesByCityIdsRequest", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.R" +
-        "egions.ByCityId.Request")]
-    [System.SerializableAttribute()]
-    public partial class CountiesByCityIdsRequest : Gabriels.CRM.BusinessLayer.DXService.WithOverrideRequest {
-        
-        [System.Runtime.Serialization.OptionalFieldAttribute()]
-        private decimal[] CityIdsField;
-        
-        [System.Runtime.Serialization.DataMemberAttribute()]
-        public decimal[] CityIds {
-            get {
-                return this.CityIdsField;
-            }
-            set {
-                if ((object.ReferenceEquals(this.CityIdsField, value) != true)) {
-                    this.CityIdsField = value;
-                    this.RaisePropertyChanged("CityIds");
-                }
-            }
-        }
-    }
-    
-    [System.Diagnostics.DebuggerStepThroughAttribute()]
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="WithCountRequest", Namespace="http://schemas.datacontract.org/2004/07/Domain.Requests")]
-    [System.SerializableAttribute()]
-    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionIdsWithHasChildrenWithCountFlagByRegionIdsRequest))]
-    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsByNameWithCountRequest))]
-    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsByLevelWithCountRequest))]
-    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsBySeoPathsWithCountRequest))]
-    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.IsParentForRegionIdRequest))]
-    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsByParentIdAndSrLevelWithCountRequest))]
-    public partial class WithCountRequest : Gabriels.CRM.BusinessLayer.DXService.WithOverrideRequest {
-        
-        [System.Runtime.Serialization.OptionalFieldAttribute()]
-        private Gabriels.CRM.BusinessLayer.DXService.WithCountRequestData WithCountRequestDataField;
-        
-        [System.Runtime.Serialization.DataMemberAttribute()]
-        public Gabriels.CRM.BusinessLayer.DXService.WithCountRequestData WithCountRequestData {
-            get {
-                return this.WithCountRequestDataField;
-            }
-            set {
-                if ((object.ReferenceEquals(this.WithCountRequestDataField, value) != true)) {
-                    this.WithCountRequestDataField = value;
-                    this.RaisePropertyChanged("WithCountRequestData");
-                }
-            }
-        }
-    }
-    
-    [System.Diagnostics.DebuggerStepThroughAttribute()]
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="RegionIdsWithHasChildrenWithCountFlagByRegionIdsRequest", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.R" +
-        "egions.RegionIdsWithHasChildrenFlag.Request")]
-    [System.SerializableAttribute()]
-    public partial class RegionIdsWithHasChildrenWithCountFlagByRegionIdsRequest : Gabriels.CRM.BusinessLayer.DXService.WithCountRequest {
-        
-        [System.Runtime.Serialization.OptionalFieldAttribute()]
-        private byte ChildrenSrLevelField;
-        
-        [System.Runtime.Serialization.OptionalFieldAttribute()]
-        private decimal[] ParentRegionIdsField;
-        
-        [System.Runtime.Serialization.DataMemberAttribute()]
-        public byte ChildrenSrLevel {
-            get {
-                return this.ChildrenSrLevelField;
-            }
-            set {
-                if ((this.ChildrenSrLevelField.Equals(value) != true)) {
-                    this.ChildrenSrLevelField = value;
-                    this.RaisePropertyChanged("ChildrenSrLevel");
-                }
-            }
-        }
-        
-        [System.Runtime.Serialization.DataMemberAttribute()]
-        public decimal[] ParentRegionIds {
-            get {
-                return this.ParentRegionIdsField;
-            }
-            set {
-                if ((object.ReferenceEquals(this.ParentRegionIdsField, value) != true)) {
-                    this.ParentRegionIdsField = value;
-                    this.RaisePropertyChanged("ParentRegionIds");
-                }
-            }
-        }
-    }
-    
-    [System.Diagnostics.DebuggerStepThroughAttribute()]
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="RegionsByNameWithCountRequest", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.R" +
-        "egions.ByName.WithCount.Request")]
-    [System.SerializableAttribute()]
-    public partial class RegionsByNameWithCountRequest : Gabriels.CRM.BusinessLayer.DXService.WithCountRequest {
+    public partial class RegionsByNameRequest : Gabriels.CRM.BusinessLayer.DXService.WithOverrideRequest {
         
         [System.Runtime.Serialization.OptionalFieldAttribute()]
         private int MaxResultsNumberField;
@@ -571,328 +445,6 @@ namespace Gabriels.CRM.BusinessLayer.DXService {
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="RegionsByLevelWithCountRequest", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.R" +
-        "egions.ByLevel.WithCount.Request")]
-    [System.SerializableAttribute()]
-    public partial class RegionsByLevelWithCountRequest : Gabriels.CRM.BusinessLayer.DXService.WithCountRequest {
-        
-        [System.Runtime.Serialization.OptionalFieldAttribute()]
-        private int MaxResultsNumberField;
-        
-        [System.Runtime.Serialization.OptionalFieldAttribute()]
-        private int OffsetField;
-        
-        [System.Runtime.Serialization.OptionalFieldAttribute()]
-        private Gabriels.CRM.BusinessLayer.DXService.SortType SortTypeField;
-        
-        [System.Runtime.Serialization.OptionalFieldAttribute()]
-        private byte SrLevelField;
-        
-        [System.Runtime.Serialization.DataMemberAttribute()]
-        public int MaxResultsNumber {
-            get {
-                return this.MaxResultsNumberField;
-            }
-            set {
-                if ((this.MaxResultsNumberField.Equals(value) != true)) {
-                    this.MaxResultsNumberField = value;
-                    this.RaisePropertyChanged("MaxResultsNumber");
-                }
-            }
-        }
-        
-        [System.Runtime.Serialization.DataMemberAttribute()]
-        public int Offset {
-            get {
-                return this.OffsetField;
-            }
-            set {
-                if ((this.OffsetField.Equals(value) != true)) {
-                    this.OffsetField = value;
-                    this.RaisePropertyChanged("Offset");
-                }
-            }
-        }
-        
-        [System.Runtime.Serialization.DataMemberAttribute()]
-        public Gabriels.CRM.BusinessLayer.DXService.SortType SortType {
-            get {
-                return this.SortTypeField;
-            }
-            set {
-                if ((this.SortTypeField.Equals(value) != true)) {
-                    this.SortTypeField = value;
-                    this.RaisePropertyChanged("SortType");
-                }
-            }
-        }
-        
-        [System.Runtime.Serialization.DataMemberAttribute()]
-        public byte SrLevel {
-            get {
-                return this.SrLevelField;
-            }
-            set {
-                if ((this.SrLevelField.Equals(value) != true)) {
-                    this.SrLevelField = value;
-                    this.RaisePropertyChanged("SrLevel");
-                }
-            }
-        }
-    }
-    
-    [System.Diagnostics.DebuggerStepThroughAttribute()]
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="RegionsBySeoPathsWithCountRequest", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.R" +
-        "egions.BySeoPaths.WithCount.Request")]
-    [System.SerializableAttribute()]
-    public partial class RegionsBySeoPathsWithCountRequest : Gabriels.CRM.BusinessLayer.DXService.WithCountRequest {
-        
-        [System.Runtime.Serialization.OptionalFieldAttribute()]
-        private string[] SeoPathsField;
-        
-        [System.Runtime.Serialization.DataMemberAttribute()]
-        public string[] SeoPaths {
-            get {
-                return this.SeoPathsField;
-            }
-            set {
-                if ((object.ReferenceEquals(this.SeoPathsField, value) != true)) {
-                    this.SeoPathsField = value;
-                    this.RaisePropertyChanged("SeoPaths");
-                }
-            }
-        }
-    }
-    
-    [System.Diagnostics.DebuggerStepThroughAttribute()]
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="IsParentForRegionIdRequest", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.R" +
-        "egions.IsParentForRegionId.Request")]
-    [System.SerializableAttribute()]
-    public partial class IsParentForRegionIdRequest : Gabriels.CRM.BusinessLayer.DXService.WithCountRequest {
-        
-        [System.Runtime.Serialization.OptionalFieldAttribute()]
-        private decimal ForChildRegionIdField;
-        
-        [System.Runtime.Serialization.OptionalFieldAttribute()]
-        private decimal ParentRegionIdField;
-        
-        [System.Runtime.Serialization.DataMemberAttribute()]
-        public decimal ForChildRegionId {
-            get {
-                return this.ForChildRegionIdField;
-            }
-            set {
-                if ((this.ForChildRegionIdField.Equals(value) != true)) {
-                    this.ForChildRegionIdField = value;
-                    this.RaisePropertyChanged("ForChildRegionId");
-                }
-            }
-        }
-        
-        [System.Runtime.Serialization.DataMemberAttribute()]
-        public decimal ParentRegionId {
-            get {
-                return this.ParentRegionIdField;
-            }
-            set {
-                if ((this.ParentRegionIdField.Equals(value) != true)) {
-                    this.ParentRegionIdField = value;
-                    this.RaisePropertyChanged("ParentRegionId");
-                }
-            }
-        }
-    }
-    
-    [System.Diagnostics.DebuggerStepThroughAttribute()]
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="RegionsByParentIdAndSrLevelWithCountRequest", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.R" +
-        "egions.ByParentIdAndSrLevel.WithCount.Request")]
-    [System.SerializableAttribute()]
-    public partial class RegionsByParentIdAndSrLevelWithCountRequest : Gabriels.CRM.BusinessLayer.DXService.WithCountRequest {
-        
-        [System.Runtime.Serialization.OptionalFieldAttribute()]
-        private byte ChildrenSrLevelField;
-        
-        [System.Runtime.Serialization.OptionalFieldAttribute()]
-        private int MaxResultsNumberField;
-        
-        [System.Runtime.Serialization.OptionalFieldAttribute()]
-        private int OffsetField;
-        
-        [System.Runtime.Serialization.OptionalFieldAttribute()]
-        private decimal ParentIdField;
-        
-        [System.Runtime.Serialization.OptionalFieldAttribute()]
-        private Gabriels.CRM.BusinessLayer.DXService.SortType SortTypeField;
-        
-        [System.Runtime.Serialization.DataMemberAttribute()]
-        public byte ChildrenSrLevel {
-            get {
-                return this.ChildrenSrLevelField;
-            }
-            set {
-                if ((this.ChildrenSrLevelField.Equals(value) != true)) {
-                    this.ChildrenSrLevelField = value;
-                    this.RaisePropertyChanged("ChildrenSrLevel");
-                }
-            }
-        }
-        
-        [System.Runtime.Serialization.DataMemberAttribute()]
-        public int MaxResultsNumber {
-            get {
-                return this.MaxResultsNumberField;
-            }
-            set {
-                if ((this.MaxResultsNumberField.Equals(value) != true)) {
-                    this.MaxResultsNumberField = value;
-                    this.RaisePropertyChanged("MaxResultsNumber");
-                }
-            }
-        }
-        
-        [System.Runtime.Serialization.DataMemberAttribute()]
-        public int Offset {
-            get {
-                return this.OffsetField;
-            }
-            set {
-                if ((this.OffsetField.Equals(value) != true)) {
-                    this.OffsetField = value;
-                    this.RaisePropertyChanged("Offset");
-                }
-            }
-        }
-        
-        [System.Runtime.Serialization.DataMemberAttribute()]
-        public decimal ParentId {
-            get {
-                return this.ParentIdField;
-            }
-            set {
-                if ((this.ParentIdField.Equals(value) != true)) {
-                    this.ParentIdField = value;
-                    this.RaisePropertyChanged("ParentId");
-                }
-            }
-        }
-        
-        [System.Runtime.Serialization.DataMemberAttribute()]
-        public Gabriels.CRM.BusinessLayer.DXService.SortType SortType {
-            get {
-                return this.SortTypeField;
-            }
-            set {
-                if ((this.SortTypeField.Equals(value) != true)) {
-                    this.SortTypeField = value;
-                    this.RaisePropertyChanged("SortType");
-                }
-            }
-        }
-    }
-    
-    [System.Diagnostics.DebuggerStepThroughAttribute()]
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="TranslatedValuesFromDimensionSeoPathsRequest", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.D" +
-        "imensions.Translated._Common.Request")]
-    [System.SerializableAttribute()]
-    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.TranslatedDimensionSeoPathsRequest))]
-    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.TranslatedDimensionsFromSeoPathsRequest))]
-    public partial class TranslatedValuesFromDimensionSeoPathsRequest : Gabriels.CRM.BusinessLayer.DXService.WithOverrideRequest {
-        
-        [System.Runtime.Serialization.OptionalFieldAttribute()]
-        private byte FromLanguageIdField;
-        
-        [System.Runtime.Serialization.OptionalFieldAttribute()]
-        private string[] SeoPathsField;
-        
-        [System.Runtime.Serialization.OptionalFieldAttribute()]
-        private byte ToLanguageIdField;
-        
-        [System.Runtime.Serialization.DataMemberAttribute()]
-        public byte FromLanguageId {
-            get {
-                return this.FromLanguageIdField;
-            }
-            set {
-                if ((this.FromLanguageIdField.Equals(value) != true)) {
-                    this.FromLanguageIdField = value;
-                    this.RaisePropertyChanged("FromLanguageId");
-                }
-            }
-        }
-        
-        [System.Runtime.Serialization.DataMemberAttribute()]
-        public string[] SeoPaths {
-            get {
-                return this.SeoPathsField;
-            }
-            set {
-                if ((object.ReferenceEquals(this.SeoPathsField, value) != true)) {
-                    this.SeoPathsField = value;
-                    this.RaisePropertyChanged("SeoPaths");
-                }
-            }
-        }
-        
-        [System.Runtime.Serialization.DataMemberAttribute()]
-        public byte ToLanguageId {
-            get {
-                return this.ToLanguageIdField;
-            }
-            set {
-                if ((this.ToLanguageIdField.Equals(value) != true)) {
-                    this.ToLanguageIdField = value;
-                    this.RaisePropertyChanged("ToLanguageId");
-                }
-            }
-        }
-    }
-    
-    [System.Diagnostics.DebuggerStepThroughAttribute()]
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="TranslatedDimensionSeoPathsRequest", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.D" +
-        "imensions.Translated.SeoPaths.Request")]
-    [System.SerializableAttribute()]
-    public partial class TranslatedDimensionSeoPathsRequest : Gabriels.CRM.BusinessLayer.DXService.TranslatedValuesFromDimensionSeoPathsRequest {
-    }
-    
-    [System.Diagnostics.DebuggerStepThroughAttribute()]
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="TranslatedDimensionsFromSeoPathsRequest", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.D" +
-        "imensions.Translated.Dimensions.Request")]
-    [System.SerializableAttribute()]
-    public partial class TranslatedDimensionsFromSeoPathsRequest : Gabriels.CRM.BusinessLayer.DXService.TranslatedValuesFromDimensionSeoPathsRequest {
-    }
-    
-    [System.Diagnostics.DebuggerStepThroughAttribute()]
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="EndecaIdBySeoPathRequest", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.E" +
-        "ndeca.IdBySeoPath.Request")]
-    [System.SerializableAttribute()]
-    public partial class EndecaIdBySeoPathRequest : Gabriels.CRM.BusinessLayer.DXService.WithOverrideRequest {
-        
-        [System.Runtime.Serialization.OptionalFieldAttribute()]
-        private string SeoPathField;
-        
-        [System.Runtime.Serialization.DataMemberAttribute()]
-        public string SeoPath {
-            get {
-                return this.SeoPathField;
-            }
-            set {
-                if ((object.ReferenceEquals(this.SeoPathField, value) != true)) {
-                    this.SeoPathField = value;
-                    this.RaisePropertyChanged("SeoPath");
-                }
-            }
-        }
-    }
-    
-    [System.Diagnostics.DebuggerStepThroughAttribute()]
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
     [System.Runtime.Serialization.DataContractAttribute(Name="CountryRegionsByCountryAbbreviationsRequest", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.R" +
         "egions.ByAbbreviation.Country.Request")]
     [System.SerializableAttribute()]
@@ -917,10 +469,68 @@ namespace Gabriels.CRM.BusinessLayer.DXService {
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="StateRegionsByStateAbbreviationsRequest", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.R" +
+        "egions.ByAbbreviation.State.Request")]
+    [System.SerializableAttribute()]
+    public partial class StateRegionsByStateAbbreviationsRequest : Gabriels.CRM.BusinessLayer.DXService.WithOverrideRequest {
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private string[] StateAbbreviationsField;
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public string[] StateAbbreviations {
+            get {
+                return this.StateAbbreviationsField;
+            }
+            set {
+                if ((object.ReferenceEquals(this.StateAbbreviationsField, value) != true)) {
+                    this.StateAbbreviationsField = value;
+                    this.RaisePropertyChanged("StateAbbreviations");
+                }
+            }
+        }
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="ByLocationRequest", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.R" +
+        "egions.ByLocation.Abstract.Request")]
+    [System.SerializableAttribute()]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsAtLocationWithCountRequest))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RequestBase))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsLocatedInRectangleWithCountRequest))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsLocatedInRectangleRequest))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.WithCenterByLocationRequest))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.ClosestRegionToRectangleCenterRequest))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.WithCenterAndRadiusByLocationRequest))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.ClosestRegionToCenterRequest))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsLocatedInCircleRequest))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsLocatedInCircleWithCountRequest))]
+    public partial class ByLocationRequest : Gabriels.CRM.BusinessLayer.DXService.WithOverrideRequest {
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private byte SrLevelField;
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public byte SrLevel {
+            get {
+                return this.SrLevelField;
+            }
+            set {
+                if ((this.SrLevelField.Equals(value) != true)) {
+                    this.SrLevelField = value;
+                    this.RaisePropertyChanged("SrLevel");
+                }
+            }
+        }
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
     [System.Runtime.Serialization.DataContractAttribute(Name="RegionsAtLocationWithCountRequest", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.R" +
         "egions.ByLocation.AtLocation.WithCount.Request")]
     [System.SerializableAttribute()]
-    public partial class RegionsAtLocationWithCountRequest : Gabriels.CRM.BusinessLayer.DXService.WithOverrideRequest {
+    public partial class RegionsAtLocationWithCountRequest : Gabriels.CRM.BusinessLayer.DXService.ByLocationRequest {
         
         [System.Runtime.Serialization.OptionalFieldAttribute()]
         private double LatitudeField;
@@ -973,140 +583,11 @@ namespace Gabriels.CRM.BusinessLayer.DXService {
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="RegionsByRegionIdsRequest", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.R" +
-        "egions.ByRegionIds.Request")]
-    [System.SerializableAttribute()]
-    public partial class RegionsByRegionIdsRequest : Gabriels.CRM.BusinessLayer.DXService.WithOverrideRequest {
-        
-        [System.Runtime.Serialization.OptionalFieldAttribute()]
-        private decimal[] RegionIdsField;
-        
-        [System.Runtime.Serialization.DataMemberAttribute()]
-        public decimal[] RegionIds {
-            get {
-                return this.RegionIdsField;
-            }
-            set {
-                if ((object.ReferenceEquals(this.RegionIdsField, value) != true)) {
-                    this.RegionIdsField = value;
-                    this.RaisePropertyChanged("RegionIds");
-                }
-            }
-        }
-    }
-    
-    [System.Diagnostics.DebuggerStepThroughAttribute()]
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="StateRegionsByStateAbbreviationsRequest", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.R" +
-        "egions.ByAbbreviation.State.Request")]
-    [System.SerializableAttribute()]
-    public partial class StateRegionsByStateAbbreviationsRequest : Gabriels.CRM.BusinessLayer.DXService.WithOverrideRequest {
-        
-        [System.Runtime.Serialization.OptionalFieldAttribute()]
-        private string[] StateAbbreviationsField;
-        
-        [System.Runtime.Serialization.DataMemberAttribute()]
-        public string[] StateAbbreviations {
-            get {
-                return this.StateAbbreviationsField;
-            }
-            set {
-                if ((object.ReferenceEquals(this.StateAbbreviationsField, value) != true)) {
-                    this.StateAbbreviationsField = value;
-                    this.RaisePropertyChanged("StateAbbreviations");
-                }
-            }
-        }
-    }
-    
-    [System.Diagnostics.DebuggerStepThroughAttribute()]
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="RegionsBySeoPathsRequest", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.R" +
-        "egions.BySeoPaths.WithoutCount.Request")]
-    [System.SerializableAttribute()]
-    public partial class RegionsBySeoPathsRequest : Gabriels.CRM.BusinessLayer.DXService.WithOverrideRequest {
-        
-        [System.Runtime.Serialization.OptionalFieldAttribute()]
-        private string[] SeoPathsField;
-        
-        [System.Runtime.Serialization.DataMemberAttribute()]
-        public string[] SeoPaths {
-            get {
-                return this.SeoPathsField;
-            }
-            set {
-                if ((object.ReferenceEquals(this.SeoPathsField, value) != true)) {
-                    this.SeoPathsField = value;
-                    this.RaisePropertyChanged("SeoPaths");
-                }
-            }
-        }
-    }
-    
-    [System.Diagnostics.DebuggerStepThroughAttribute()]
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="CustomRegionsByIdsRequest", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.C" +
-        "ustomRegions.ByIds.Request")]
-    [System.SerializableAttribute()]
-    public partial class CustomRegionsByIdsRequest : Gabriels.CRM.BusinessLayer.DXService.WithOverrideRequest {
-        
-        [System.Runtime.Serialization.OptionalFieldAttribute()]
-        private decimal[] CustomRegionIdsField;
-        
-        [System.Runtime.Serialization.DataMemberAttribute()]
-        public decimal[] CustomRegionIds {
-            get {
-                return this.CustomRegionIdsField;
-            }
-            set {
-                if ((object.ReferenceEquals(this.CustomRegionIdsField, value) != true)) {
-                    this.CustomRegionIdsField = value;
-                    this.RaisePropertyChanged("CustomRegionIds");
-                }
-            }
-        }
-    }
-    
-    [System.Diagnostics.DebuggerStepThroughAttribute()]
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="ByLocationRequest", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.R" +
-        "egions.ByLocation.Abstract.Request")]
-    [System.SerializableAttribute()]
-    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RequestBase))]
-    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsLocatedInRectangleRequest))]
-    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsLocatedInRectangleWithCountRequest))]
-    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.WithCenterByLocationRequest))]
-    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.WithCenterAndRadiusByLocationRequest))]
-    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.ClosestRegionToCenterRequest))]
-    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsLocatedInCircleRequest))]
-    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsLocatedInCircleWithCountRequest))]
-    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.ClosestRegionToRectangleCenterRequest))]
-    public partial class ByLocationRequest : Gabriels.CRM.BusinessLayer.DXService.WithOverrideRequest {
-        
-        [System.Runtime.Serialization.OptionalFieldAttribute()]
-        private byte SrLevelField;
-        
-        [System.Runtime.Serialization.DataMemberAttribute()]
-        public byte SrLevel {
-            get {
-                return this.SrLevelField;
-            }
-            set {
-                if ((this.SrLevelField.Equals(value) != true)) {
-                    this.SrLevelField = value;
-                    this.RaisePropertyChanged("SrLevel");
-                }
-            }
-        }
-    }
-    
-    [System.Diagnostics.DebuggerStepThroughAttribute()]
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
     [System.Runtime.Serialization.DataContractAttribute(Name="RequestBase", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.R" +
         "egions.ByLocation.InRectangle.Abstract.Request")]
     [System.SerializableAttribute()]
-    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsLocatedInRectangleRequest))]
     [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsLocatedInRectangleWithCountRequest))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsLocatedInRectangleRequest))]
     public partial class RequestBase : Gabriels.CRM.BusinessLayer.DXService.ByLocationRequest {
         
         [System.Runtime.Serialization.OptionalFieldAttribute()]
@@ -1192,14 +673,6 @@ namespace Gabriels.CRM.BusinessLayer.DXService {
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="RegionsLocatedInRectangleRequest", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.R" +
-        "egions.ByLocation.InRectangle.WithoutCount.Request")]
-    [System.SerializableAttribute()]
-    public partial class RegionsLocatedInRectangleRequest : Gabriels.CRM.BusinessLayer.DXService.RequestBase {
-    }
-    
-    [System.Diagnostics.DebuggerStepThroughAttribute()]
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
     [System.Runtime.Serialization.DataContractAttribute(Name="RegionsLocatedInRectangleWithCountRequest", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.R" +
         "egions.ByLocation.InRectangle.WithCount.Request")]
     [System.SerializableAttribute()]
@@ -1224,14 +697,22 @@ namespace Gabriels.CRM.BusinessLayer.DXService {
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="RegionsLocatedInRectangleRequest", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.R" +
+        "egions.ByLocation.InRectangle.WithoutCount.Request")]
+    [System.SerializableAttribute()]
+    public partial class RegionsLocatedInRectangleRequest : Gabriels.CRM.BusinessLayer.DXService.RequestBase {
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
     [System.Runtime.Serialization.DataContractAttribute(Name="WithCenterByLocationRequest", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.R" +
         "egions.ByLocation.Abstract.Request")]
     [System.SerializableAttribute()]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.ClosestRegionToRectangleCenterRequest))]
     [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.WithCenterAndRadiusByLocationRequest))]
     [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.ClosestRegionToCenterRequest))]
     [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsLocatedInCircleRequest))]
     [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsLocatedInCircleWithCountRequest))]
-    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.ClosestRegionToRectangleCenterRequest))]
     public partial class WithCenterByLocationRequest : Gabriels.CRM.BusinessLayer.DXService.ByLocationRequest {
         
         [System.Runtime.Serialization.OptionalFieldAttribute()]
@@ -1262,6 +743,78 @@ namespace Gabriels.CRM.BusinessLayer.DXService {
                 if ((this.CenterLongitudeField.Equals(value) != true)) {
                     this.CenterLongitudeField = value;
                     this.RaisePropertyChanged("CenterLongitude");
+                }
+            }
+        }
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="ClosestRegionToRectangleCenterRequest", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.R" +
+        "egions.ByLocation.ClosestTo.RectangleCenter.Request")]
+    [System.SerializableAttribute()]
+    public partial class ClosestRegionToRectangleCenterRequest : Gabriels.CRM.BusinessLayer.DXService.WithCenterByLocationRequest {
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private double MaxLatField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private double MaxLonField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private double MinLatField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private double MinLonField;
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public double MaxLat {
+            get {
+                return this.MaxLatField;
+            }
+            set {
+                if ((this.MaxLatField.Equals(value) != true)) {
+                    this.MaxLatField = value;
+                    this.RaisePropertyChanged("MaxLat");
+                }
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public double MaxLon {
+            get {
+                return this.MaxLonField;
+            }
+            set {
+                if ((this.MaxLonField.Equals(value) != true)) {
+                    this.MaxLonField = value;
+                    this.RaisePropertyChanged("MaxLon");
+                }
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public double MinLat {
+            get {
+                return this.MinLatField;
+            }
+            set {
+                if ((this.MinLatField.Equals(value) != true)) {
+                    this.MinLatField = value;
+                    this.RaisePropertyChanged("MinLat");
+                }
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public double MinLon {
+            get {
+                return this.MinLonField;
+            }
+            set {
+                if ((this.MinLonField.Equals(value) != true)) {
+                    this.MinLonField = value;
+                    this.RaisePropertyChanged("MinLon");
                 }
             }
         }
@@ -1385,71 +938,23 @@ namespace Gabriels.CRM.BusinessLayer.DXService {
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="ClosestRegionToRectangleCenterRequest", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.R" +
-        "egions.ByLocation.ClosestTo.RectangleCenter.Request")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="CustomRegionsByIdsRequest", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.C" +
+        "ustomRegions.ByIds.Request")]
     [System.SerializableAttribute()]
-    public partial class ClosestRegionToRectangleCenterRequest : Gabriels.CRM.BusinessLayer.DXService.WithCenterByLocationRequest {
+    public partial class CustomRegionsByIdsRequest : Gabriels.CRM.BusinessLayer.DXService.WithOverrideRequest {
         
         [System.Runtime.Serialization.OptionalFieldAttribute()]
-        private double MaxLatField;
-        
-        [System.Runtime.Serialization.OptionalFieldAttribute()]
-        private double MaxLonField;
-        
-        [System.Runtime.Serialization.OptionalFieldAttribute()]
-        private double MinLatField;
-        
-        [System.Runtime.Serialization.OptionalFieldAttribute()]
-        private double MinLonField;
+        private decimal[] CustomRegionIdsField;
         
         [System.Runtime.Serialization.DataMemberAttribute()]
-        public double MaxLat {
+        public decimal[] CustomRegionIds {
             get {
-                return this.MaxLatField;
+                return this.CustomRegionIdsField;
             }
             set {
-                if ((this.MaxLatField.Equals(value) != true)) {
-                    this.MaxLatField = value;
-                    this.RaisePropertyChanged("MaxLat");
-                }
-            }
-        }
-        
-        [System.Runtime.Serialization.DataMemberAttribute()]
-        public double MaxLon {
-            get {
-                return this.MaxLonField;
-            }
-            set {
-                if ((this.MaxLonField.Equals(value) != true)) {
-                    this.MaxLonField = value;
-                    this.RaisePropertyChanged("MaxLon");
-                }
-            }
-        }
-        
-        [System.Runtime.Serialization.DataMemberAttribute()]
-        public double MinLat {
-            get {
-                return this.MinLatField;
-            }
-            set {
-                if ((this.MinLatField.Equals(value) != true)) {
-                    this.MinLatField = value;
-                    this.RaisePropertyChanged("MinLat");
-                }
-            }
-        }
-        
-        [System.Runtime.Serialization.DataMemberAttribute()]
-        public double MinLon {
-            get {
-                return this.MinLonField;
-            }
-            set {
-                if ((this.MinLonField.Equals(value) != true)) {
-                    this.MinLonField = value;
-                    this.RaisePropertyChanged("MinLon");
+                if ((object.ReferenceEquals(this.CustomRegionIdsField, value) != true)) {
+                    this.CustomRegionIdsField = value;
+                    this.RaisePropertyChanged("CustomRegionIds");
                 }
             }
         }
@@ -1481,10 +986,231 @@ namespace Gabriels.CRM.BusinessLayer.DXService {
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="RegionsByNameRequest", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.R" +
-        "egions.ByName.WithoutCount.Request")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="EndecaIdBySeoPathRequest", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.E" +
+        "ndeca.IdBySeoPath.Request")]
     [System.SerializableAttribute()]
-    public partial class RegionsByNameRequest : Gabriels.CRM.BusinessLayer.DXService.WithOverrideRequest {
+    public partial class EndecaIdBySeoPathRequest : Gabriels.CRM.BusinessLayer.DXService.WithOverrideRequest {
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private string SeoPathField;
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public string SeoPath {
+            get {
+                return this.SeoPathField;
+            }
+            set {
+                if ((object.ReferenceEquals(this.SeoPathField, value) != true)) {
+                    this.SeoPathField = value;
+                    this.RaisePropertyChanged("SeoPath");
+                }
+            }
+        }
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="TranslatedValuesFromDimensionSeoPathsRequest", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.D" +
+        "imensions.Translated._Common.Request")]
+    [System.SerializableAttribute()]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.TranslatedDimensionsFromSeoPathsRequest))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.TranslatedDimensionSeoPathsRequest))]
+    public partial class TranslatedValuesFromDimensionSeoPathsRequest : Gabriels.CRM.BusinessLayer.DXService.WithOverrideRequest {
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private byte FromLanguageIdField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private string[] SeoPathsField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private byte ToLanguageIdField;
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public byte FromLanguageId {
+            get {
+                return this.FromLanguageIdField;
+            }
+            set {
+                if ((this.FromLanguageIdField.Equals(value) != true)) {
+                    this.FromLanguageIdField = value;
+                    this.RaisePropertyChanged("FromLanguageId");
+                }
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public string[] SeoPaths {
+            get {
+                return this.SeoPathsField;
+            }
+            set {
+                if ((object.ReferenceEquals(this.SeoPathsField, value) != true)) {
+                    this.SeoPathsField = value;
+                    this.RaisePropertyChanged("SeoPaths");
+                }
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public byte ToLanguageId {
+            get {
+                return this.ToLanguageIdField;
+            }
+            set {
+                if ((this.ToLanguageIdField.Equals(value) != true)) {
+                    this.ToLanguageIdField = value;
+                    this.RaisePropertyChanged("ToLanguageId");
+                }
+            }
+        }
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="TranslatedDimensionsFromSeoPathsRequest", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.D" +
+        "imensions.Translated.Dimensions.Request")]
+    [System.SerializableAttribute()]
+    public partial class TranslatedDimensionsFromSeoPathsRequest : Gabriels.CRM.BusinessLayer.DXService.TranslatedValuesFromDimensionSeoPathsRequest {
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="TranslatedDimensionSeoPathsRequest", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.D" +
+        "imensions.Translated.SeoPaths.Request")]
+    [System.SerializableAttribute()]
+    public partial class TranslatedDimensionSeoPathsRequest : Gabriels.CRM.BusinessLayer.DXService.TranslatedValuesFromDimensionSeoPathsRequest {
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="WithCountRequest", Namespace="http://schemas.datacontract.org/2004/07/Domain.Requests")]
+    [System.SerializableAttribute()]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsByParentIdAndSrLevelWithCountRequest))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsByNameWithCountRequest))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionIdsWithHasChildrenWithCountFlagByRegionIdsRequest))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictWithCountDirectChildRegionsByParentRequest))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.ClosestToCenterSchoolDistrictWithCountRequest))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsByLevelWithCountRequest))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictsWithCountByCountyIdRequest))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.IsParentForRegionIdRequest))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictsWithCountByCityIdRequest))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictsWithCountByNameRequest))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsBySeoPathsWithCountRequest))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictsWithCountBySeoPathsRequest))]
+    public partial class WithCountRequest : Gabriels.CRM.BusinessLayer.DXService.WithOverrideRequest {
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private Gabriels.CRM.BusinessLayer.DXService.WithCountRequestData WithCountRequestDataField;
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public Gabriels.CRM.BusinessLayer.DXService.WithCountRequestData WithCountRequestData {
+            get {
+                return this.WithCountRequestDataField;
+            }
+            set {
+                if ((object.ReferenceEquals(this.WithCountRequestDataField, value) != true)) {
+                    this.WithCountRequestDataField = value;
+                    this.RaisePropertyChanged("WithCountRequestData");
+                }
+            }
+        }
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="RegionsByParentIdAndSrLevelWithCountRequest", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.R" +
+        "egions.ByParentIdAndSrLevel.WithCount.Request")]
+    [System.SerializableAttribute()]
+    public partial class RegionsByParentIdAndSrLevelWithCountRequest : Gabriels.CRM.BusinessLayer.DXService.WithCountRequest {
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private byte ChildrenSrLevelField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private int MaxResultsNumberField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private int OffsetField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private decimal ParentIdField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private Gabriels.CRM.BusinessLayer.DXService.SortType SortTypeField;
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public byte ChildrenSrLevel {
+            get {
+                return this.ChildrenSrLevelField;
+            }
+            set {
+                if ((this.ChildrenSrLevelField.Equals(value) != true)) {
+                    this.ChildrenSrLevelField = value;
+                    this.RaisePropertyChanged("ChildrenSrLevel");
+                }
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public int MaxResultsNumber {
+            get {
+                return this.MaxResultsNumberField;
+            }
+            set {
+                if ((this.MaxResultsNumberField.Equals(value) != true)) {
+                    this.MaxResultsNumberField = value;
+                    this.RaisePropertyChanged("MaxResultsNumber");
+                }
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public int Offset {
+            get {
+                return this.OffsetField;
+            }
+            set {
+                if ((this.OffsetField.Equals(value) != true)) {
+                    this.OffsetField = value;
+                    this.RaisePropertyChanged("Offset");
+                }
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public decimal ParentId {
+            get {
+                return this.ParentIdField;
+            }
+            set {
+                if ((this.ParentIdField.Equals(value) != true)) {
+                    this.ParentIdField = value;
+                    this.RaisePropertyChanged("ParentId");
+                }
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public Gabriels.CRM.BusinessLayer.DXService.SortType SortType {
+            get {
+                return this.SortTypeField;
+            }
+            set {
+                if ((this.SortTypeField.Equals(value) != true)) {
+                    this.SortTypeField = value;
+                    this.RaisePropertyChanged("SortType");
+                }
+            }
+        }
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="RegionsByNameWithCountRequest", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.R" +
+        "egions.ByName.WithCount.Request")]
+    [System.SerializableAttribute()]
+    public partial class RegionsByNameWithCountRequest : Gabriels.CRM.BusinessLayer.DXService.WithCountRequest {
         
         [System.Runtime.Serialization.OptionalFieldAttribute()]
         private int MaxResultsNumberField;
@@ -1497,6 +1223,9 @@ namespace Gabriels.CRM.BusinessLayer.DXService {
         
         [System.Runtime.Serialization.OptionalFieldAttribute()]
         private string SearchTermField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private Gabriels.CRM.BusinessLayer.DXService.SortType1 SortTypeField;
         
         [System.Runtime.Serialization.OptionalFieldAttribute()]
         private byte[] SrLevelsField;
@@ -1554,6 +1283,19 @@ namespace Gabriels.CRM.BusinessLayer.DXService {
         }
         
         [System.Runtime.Serialization.DataMemberAttribute()]
+        public Gabriels.CRM.BusinessLayer.DXService.SortType1 SortType {
+            get {
+                return this.SortTypeField;
+            }
+            set {
+                if ((this.SortTypeField.Equals(value) != true)) {
+                    this.SortTypeField = value;
+                    this.RaisePropertyChanged("SortType");
+                }
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
         public byte[] SrLevels {
             get {
                 return this.SrLevelsField;
@@ -1562,6 +1304,430 @@ namespace Gabriels.CRM.BusinessLayer.DXService {
                 if ((object.ReferenceEquals(this.SrLevelsField, value) != true)) {
                     this.SrLevelsField = value;
                     this.RaisePropertyChanged("SrLevels");
+                }
+            }
+        }
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="RegionIdsWithHasChildrenWithCountFlagByRegionIdsRequest", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.R" +
+        "egions.RegionIdsWithHasChildrenFlag.Request")]
+    [System.SerializableAttribute()]
+    public partial class RegionIdsWithHasChildrenWithCountFlagByRegionIdsRequest : Gabriels.CRM.BusinessLayer.DXService.WithCountRequest {
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private byte ChildrenSrLevelField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private decimal[] ParentRegionIdsField;
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public byte ChildrenSrLevel {
+            get {
+                return this.ChildrenSrLevelField;
+            }
+            set {
+                if ((this.ChildrenSrLevelField.Equals(value) != true)) {
+                    this.ChildrenSrLevelField = value;
+                    this.RaisePropertyChanged("ChildrenSrLevel");
+                }
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public decimal[] ParentRegionIds {
+            get {
+                return this.ParentRegionIdsField;
+            }
+            set {
+                if ((object.ReferenceEquals(this.ParentRegionIdsField, value) != true)) {
+                    this.ParentRegionIdsField = value;
+                    this.RaisePropertyChanged("ParentRegionIds");
+                }
+            }
+        }
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="SchoolDistrictWithCountDirectChildRegionsByParentRequest", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.S" +
+        "choolDistricts.DirectChildRegionsByParent.Request")]
+    [System.SerializableAttribute()]
+    public partial class SchoolDistrictWithCountDirectChildRegionsByParentRequest : Gabriels.CRM.BusinessLayer.DXService.WithCountRequest {
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private decimal ParentIdField;
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public decimal ParentId {
+            get {
+                return this.ParentIdField;
+            }
+            set {
+                if ((this.ParentIdField.Equals(value) != true)) {
+                    this.ParentIdField = value;
+                    this.RaisePropertyChanged("ParentId");
+                }
+            }
+        }
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="ClosestToCenterSchoolDistrictWithCountRequest", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.S" +
+        "choolDistricts.ClosestToCenter.Request")]
+    [System.SerializableAttribute()]
+    public partial class ClosestToCenterSchoolDistrictWithCountRequest : Gabriels.CRM.BusinessLayer.DXService.WithCountRequest {
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private double CenterLatitudeField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private double CenterLongitudeField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private double RadiusInKmField;
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public double CenterLatitude {
+            get {
+                return this.CenterLatitudeField;
+            }
+            set {
+                if ((this.CenterLatitudeField.Equals(value) != true)) {
+                    this.CenterLatitudeField = value;
+                    this.RaisePropertyChanged("CenterLatitude");
+                }
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public double CenterLongitude {
+            get {
+                return this.CenterLongitudeField;
+            }
+            set {
+                if ((this.CenterLongitudeField.Equals(value) != true)) {
+                    this.CenterLongitudeField = value;
+                    this.RaisePropertyChanged("CenterLongitude");
+                }
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public double RadiusInKm {
+            get {
+                return this.RadiusInKmField;
+            }
+            set {
+                if ((this.RadiusInKmField.Equals(value) != true)) {
+                    this.RadiusInKmField = value;
+                    this.RaisePropertyChanged("RadiusInKm");
+                }
+            }
+        }
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="RegionsByLevelWithCountRequest", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.R" +
+        "egions.ByLevel.WithCount.Request")]
+    [System.SerializableAttribute()]
+    public partial class RegionsByLevelWithCountRequest : Gabriels.CRM.BusinessLayer.DXService.WithCountRequest {
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private int MaxResultsNumberField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private int OffsetField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private Gabriels.CRM.BusinessLayer.DXService.SortType SortTypeField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private byte SrLevelField;
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public int MaxResultsNumber {
+            get {
+                return this.MaxResultsNumberField;
+            }
+            set {
+                if ((this.MaxResultsNumberField.Equals(value) != true)) {
+                    this.MaxResultsNumberField = value;
+                    this.RaisePropertyChanged("MaxResultsNumber");
+                }
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public int Offset {
+            get {
+                return this.OffsetField;
+            }
+            set {
+                if ((this.OffsetField.Equals(value) != true)) {
+                    this.OffsetField = value;
+                    this.RaisePropertyChanged("Offset");
+                }
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public Gabriels.CRM.BusinessLayer.DXService.SortType SortType {
+            get {
+                return this.SortTypeField;
+            }
+            set {
+                if ((this.SortTypeField.Equals(value) != true)) {
+                    this.SortTypeField = value;
+                    this.RaisePropertyChanged("SortType");
+                }
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public byte SrLevel {
+            get {
+                return this.SrLevelField;
+            }
+            set {
+                if ((this.SrLevelField.Equals(value) != true)) {
+                    this.SrLevelField = value;
+                    this.RaisePropertyChanged("SrLevel");
+                }
+            }
+        }
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="SchoolDistrictsWithCountByCountyIdRequest", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.S" +
+        "choolDistricts.ByCountyId.Request")]
+    [System.SerializableAttribute()]
+    public partial class SchoolDistrictsWithCountByCountyIdRequest : Gabriels.CRM.BusinessLayer.DXService.WithCountRequest {
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private decimal CountyIdField;
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public decimal CountyId {
+            get {
+                return this.CountyIdField;
+            }
+            set {
+                if ((this.CountyIdField.Equals(value) != true)) {
+                    this.CountyIdField = value;
+                    this.RaisePropertyChanged("CountyId");
+                }
+            }
+        }
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="IsParentForRegionIdRequest", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.R" +
+        "egions.IsParentForRegionId.Request")]
+    [System.SerializableAttribute()]
+    public partial class IsParentForRegionIdRequest : Gabriels.CRM.BusinessLayer.DXService.WithCountRequest {
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private decimal ForChildRegionIdField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private decimal ParentRegionIdField;
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public decimal ForChildRegionId {
+            get {
+                return this.ForChildRegionIdField;
+            }
+            set {
+                if ((this.ForChildRegionIdField.Equals(value) != true)) {
+                    this.ForChildRegionIdField = value;
+                    this.RaisePropertyChanged("ForChildRegionId");
+                }
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public decimal ParentRegionId {
+            get {
+                return this.ParentRegionIdField;
+            }
+            set {
+                if ((this.ParentRegionIdField.Equals(value) != true)) {
+                    this.ParentRegionIdField = value;
+                    this.RaisePropertyChanged("ParentRegionId");
+                }
+            }
+        }
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="SchoolDistrictsWithCountByCityIdRequest", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.S" +
+        "choolDistricts.ByCityId.Request")]
+    [System.SerializableAttribute()]
+    public partial class SchoolDistrictsWithCountByCityIdRequest : Gabriels.CRM.BusinessLayer.DXService.WithCountRequest {
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private decimal CityIdField;
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public decimal CityId {
+            get {
+                return this.CityIdField;
+            }
+            set {
+                if ((this.CityIdField.Equals(value) != true)) {
+                    this.CityIdField = value;
+                    this.RaisePropertyChanged("CityId");
+                }
+            }
+        }
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="SchoolDistrictsWithCountByNameRequest", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.S" +
+        "choolDistricts.ByName.Request")]
+    [System.SerializableAttribute()]
+    public partial class SchoolDistrictsWithCountByNameRequest : Gabriels.CRM.BusinessLayer.DXService.WithCountRequest {
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private int MaxResultsNumberField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private int OffsetField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private string SearchTermField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private Gabriels.CRM.BusinessLayer.DXService.SortType1 SortTypeField;
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public int MaxResultsNumber {
+            get {
+                return this.MaxResultsNumberField;
+            }
+            set {
+                if ((this.MaxResultsNumberField.Equals(value) != true)) {
+                    this.MaxResultsNumberField = value;
+                    this.RaisePropertyChanged("MaxResultsNumber");
+                }
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public int Offset {
+            get {
+                return this.OffsetField;
+            }
+            set {
+                if ((this.OffsetField.Equals(value) != true)) {
+                    this.OffsetField = value;
+                    this.RaisePropertyChanged("Offset");
+                }
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public string SearchTerm {
+            get {
+                return this.SearchTermField;
+            }
+            set {
+                if ((object.ReferenceEquals(this.SearchTermField, value) != true)) {
+                    this.SearchTermField = value;
+                    this.RaisePropertyChanged("SearchTerm");
+                }
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public Gabriels.CRM.BusinessLayer.DXService.SortType1 SortType {
+            get {
+                return this.SortTypeField;
+            }
+            set {
+                if ((this.SortTypeField.Equals(value) != true)) {
+                    this.SortTypeField = value;
+                    this.RaisePropertyChanged("SortType");
+                }
+            }
+        }
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="RegionsBySeoPathsWithCountRequest", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.R" +
+        "egions.BySeoPaths.WithCount.Request")]
+    [System.SerializableAttribute()]
+    public partial class RegionsBySeoPathsWithCountRequest : Gabriels.CRM.BusinessLayer.DXService.WithCountRequest {
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private string[] SeoPathsField;
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public string[] SeoPaths {
+            get {
+                return this.SeoPathsField;
+            }
+            set {
+                if ((object.ReferenceEquals(this.SeoPathsField, value) != true)) {
+                    this.SeoPathsField = value;
+                    this.RaisePropertyChanged("SeoPaths");
+                }
+            }
+        }
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="SchoolDistrictsWithCountBySeoPathsRequest", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.S" +
+        "choolDistricts.BySeoPaths.WithCount.Request")]
+    [System.SerializableAttribute()]
+    public partial class SchoolDistrictsWithCountBySeoPathsRequest : Gabriels.CRM.BusinessLayer.DXService.WithCountRequest {
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private string[] SeoPathsField;
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public string[] SeoPaths {
+            get {
+                return this.SeoPathsField;
+            }
+            set {
+                if ((object.ReferenceEquals(this.SeoPathsField, value) != true)) {
+                    this.SeoPathsField = value;
+                    this.RaisePropertyChanged("SeoPaths");
+                }
+            }
+        }
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="RegionsBySeoPathsRequest", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.R" +
+        "egions.BySeoPaths.WithoutCount.Request")]
+    [System.SerializableAttribute()]
+    public partial class RegionsBySeoPathsRequest : Gabriels.CRM.BusinessLayer.DXService.WithOverrideRequest {
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private string[] SeoPathsField;
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public string[] SeoPaths {
+            get {
+                return this.SeoPathsField;
+            }
+            set {
+                if ((object.ReferenceEquals(this.SeoPathsField, value) != true)) {
+                    this.SeoPathsField = value;
+                    this.RaisePropertyChanged("SeoPaths");
                 }
             }
         }
@@ -1593,6 +1759,118 @@ namespace Gabriels.CRM.BusinessLayer.DXService {
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="DimensionsBySeoPathsRequest", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.D" +
+        "imensions.BySeoPaths.Request")]
+    [System.SerializableAttribute()]
+    public partial class DimensionsBySeoPathsRequest : Gabriels.CRM.BusinessLayer.DXService.WithOverrideRequest {
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private string[] SeoPathsField;
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public string[] SeoPaths {
+            get {
+                return this.SeoPathsField;
+            }
+            set {
+                if ((object.ReferenceEquals(this.SeoPathsField, value) != true)) {
+                    this.SeoPathsField = value;
+                    this.RaisePropertyChanged("SeoPaths");
+                }
+            }
+        }
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="CountiesByCityIdsRequest", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.R" +
+        "egions.ByCityId.Request")]
+    [System.SerializableAttribute()]
+    public partial class CountiesByCityIdsRequest : Gabriels.CRM.BusinessLayer.DXService.WithOverrideRequest {
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private decimal[] CityIdsField;
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public decimal[] CityIds {
+            get {
+                return this.CityIdsField;
+            }
+            set {
+                if ((object.ReferenceEquals(this.CityIdsField, value) != true)) {
+                    this.CityIdsField = value;
+                    this.RaisePropertyChanged("CityIds");
+                }
+            }
+        }
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="ClosestParentByParentRegionIdsRequest", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.R" +
+        "egions.ByParentRegionIds.Request")]
+    [System.SerializableAttribute()]
+    public partial class ClosestParentByParentRegionIdsRequest : Gabriels.CRM.BusinessLayer.DXService.WithOverrideRequest {
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private decimal ChildRegionIdField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private decimal[] ParentRegionIdsField;
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public decimal ChildRegionId {
+            get {
+                return this.ChildRegionIdField;
+            }
+            set {
+                if ((this.ChildRegionIdField.Equals(value) != true)) {
+                    this.ChildRegionIdField = value;
+                    this.RaisePropertyChanged("ChildRegionId");
+                }
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public decimal[] ParentRegionIds {
+            get {
+                return this.ParentRegionIdsField;
+            }
+            set {
+                if ((object.ReferenceEquals(this.ParentRegionIdsField, value) != true)) {
+                    this.ParentRegionIdsField = value;
+                    this.RaisePropertyChanged("ParentRegionIds");
+                }
+            }
+        }
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="DimensionsByNamesAndParentNamesRequest", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.D" +
+        "imensions.ByNamesAndParentNames.Request")]
+    [System.SerializableAttribute()]
+    public partial class DimensionsByNamesAndParentNamesRequest : Gabriels.CRM.BusinessLayer.DXService.WithOverrideRequest {
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private Gabriels.CRM.BusinessLayer.DXService.NameWithParentName[] NamesAndParentNamesField;
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public Gabriels.CRM.BusinessLayer.DXService.NameWithParentName[] NamesAndParentNames {
+            get {
+                return this.NamesAndParentNamesField;
+            }
+            set {
+                if ((object.ReferenceEquals(this.NamesAndParentNamesField, value) != true)) {
+                    this.NamesAndParentNamesField = value;
+                    this.RaisePropertyChanged("NamesAndParentNames");
+                }
+            }
+        }
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
     [System.Runtime.Serialization.DataContractAttribute(Name="RegionsByEndecaIdsRequest", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.R" +
         "egions.ByEndecaIds.Request")]
     [System.SerializableAttribute()]
@@ -1611,68 +1889,6 @@ namespace Gabriels.CRM.BusinessLayer.DXService {
                     this.EndecaIdsField = value;
                     this.RaisePropertyChanged("EndecaIds");
                 }
-            }
-        }
-    }
-    
-    [System.Diagnostics.DebuggerStepThroughAttribute()]
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="NameWithParentName", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.D" +
-        "imensions.ByNamesAndParentNames.Request")]
-    [System.SerializableAttribute()]
-    public partial class NameWithParentName : object, System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged {
-        
-        [System.NonSerializedAttribute()]
-        private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
-        
-        [System.Runtime.Serialization.OptionalFieldAttribute()]
-        private string NameField;
-        
-        [System.Runtime.Serialization.OptionalFieldAttribute()]
-        private string ParentNameField;
-        
-        [global::System.ComponentModel.BrowsableAttribute(false)]
-        public System.Runtime.Serialization.ExtensionDataObject ExtensionData {
-            get {
-                return this.extensionDataField;
-            }
-            set {
-                this.extensionDataField = value;
-            }
-        }
-        
-        [System.Runtime.Serialization.DataMemberAttribute()]
-        public string Name {
-            get {
-                return this.NameField;
-            }
-            set {
-                if ((object.ReferenceEquals(this.NameField, value) != true)) {
-                    this.NameField = value;
-                    this.RaisePropertyChanged("Name");
-                }
-            }
-        }
-        
-        [System.Runtime.Serialization.DataMemberAttribute()]
-        public string ParentName {
-            get {
-                return this.ParentNameField;
-            }
-            set {
-                if ((object.ReferenceEquals(this.ParentNameField, value) != true)) {
-                    this.ParentNameField = value;
-                    this.RaisePropertyChanged("ParentName");
-                }
-            }
-        }
-        
-        public event System.ComponentModel.PropertyChangedEventHandler PropertyChanged;
-        
-        protected void RaisePropertyChanged(string propertyName) {
-            System.ComponentModel.PropertyChangedEventHandler propertyChanged = this.PropertyChanged;
-            if ((propertyChanged != null)) {
-                propertyChanged(this, new System.ComponentModel.PropertyChangedEventArgs(propertyName));
             }
         }
     }
@@ -1818,13 +2034,16 @@ namespace Gabriels.CRM.BusinessLayer.DXService {
         private string BackfillClientIdsField;
         
         [System.Runtime.Serialization.OptionalFieldAttribute()]
-        private int GlsIdClientField;
+        private string GlsIdClientField;
         
         [System.Runtime.Serialization.OptionalFieldAttribute()]
         private int GlsWLevelField;
         
         [System.Runtime.Serialization.OptionalFieldAttribute()]
         private Gabriels.CRM.BusinessLayer.DXService.RegionsDataSource RegionsDataSourceField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private string ServiceAccountHierarchyField;
         
         [System.Runtime.Serialization.OptionalFieldAttribute()]
         private int ServiceClientIdField;
@@ -1866,12 +2085,12 @@ namespace Gabriels.CRM.BusinessLayer.DXService {
         }
         
         [System.Runtime.Serialization.DataMemberAttribute()]
-        public int GlsIdClient {
+        public string GlsIdClient {
             get {
                 return this.GlsIdClientField;
             }
             set {
-                if ((this.GlsIdClientField.Equals(value) != true)) {
+                if ((object.ReferenceEquals(this.GlsIdClientField, value) != true)) {
                     this.GlsIdClientField = value;
                     this.RaisePropertyChanged("GlsIdClient");
                 }
@@ -1900,6 +2119,19 @@ namespace Gabriels.CRM.BusinessLayer.DXService {
                 if ((this.RegionsDataSourceField.Equals(value) != true)) {
                     this.RegionsDataSourceField = value;
                     this.RaisePropertyChanged("RegionsDataSource");
+                }
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public string ServiceAccountHierarchy {
+            get {
+                return this.ServiceAccountHierarchyField;
+            }
+            set {
+                if ((object.ReferenceEquals(this.ServiceAccountHierarchyField, value) != true)) {
+                    this.ServiceAccountHierarchyField = value;
+                    this.RaisePropertyChanged("ServiceAccountHierarchy");
                 }
             }
         }
@@ -2353,18 +2585,6 @@ namespace Gabriels.CRM.BusinessLayer.DXService {
     }
     
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="SortType", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.R" +
-        "egions.ByLevel.Data")]
-    public enum SortType : byte {
-        
-        [System.Runtime.Serialization.EnumMemberAttribute()]
-        Name = 0,
-        
-        [System.Runtime.Serialization.EnumMemberAttribute()]
-        Count = 1,
-    }
-    
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
     [System.Runtime.Serialization.DataContractAttribute(Name="LocationSortType", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.R" +
         "egions.ByLocation.InCircle.WithCount.Request.Sort")]
     public enum LocationSortType : byte {
@@ -2379,21 +2599,106 @@ namespace Gabriels.CRM.BusinessLayer.DXService {
         Distance = 2,
     }
     
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="SortType", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.R" +
+        "egions.ByLevel.Data")]
+    public enum SortType : byte {
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        Name = 0,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        Count = 1,
+    }
+    
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="SortType", Namespace="http://schemas.datacontract.org/2004/07/Domain.Requests.Sort")]
+    public enum SortType1 : int {
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        NameMatchRankingFirst = 0,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        ListingsTypeFirst = 1,
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="NameWithParentName", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.D" +
+        "imensions.ByNamesAndParentNames.Request")]
+    [System.SerializableAttribute()]
+    public partial class NameWithParentName : object, System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged {
+        
+        [System.NonSerializedAttribute()]
+        private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private string NameField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private string ParentNameField;
+        
+        [global::System.ComponentModel.BrowsableAttribute(false)]
+        public System.Runtime.Serialization.ExtensionDataObject ExtensionData {
+            get {
+                return this.extensionDataField;
+            }
+            set {
+                this.extensionDataField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public string Name {
+            get {
+                return this.NameField;
+            }
+            set {
+                if ((object.ReferenceEquals(this.NameField, value) != true)) {
+                    this.NameField = value;
+                    this.RaisePropertyChanged("Name");
+                }
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public string ParentName {
+            get {
+                return this.ParentNameField;
+            }
+            set {
+                if ((object.ReferenceEquals(this.ParentNameField, value) != true)) {
+                    this.ParentNameField = value;
+                    this.RaisePropertyChanged("ParentName");
+                }
+            }
+        }
+        
+        public event System.ComponentModel.PropertyChangedEventHandler PropertyChanged;
+        
+        protected void RaisePropertyChanged(string propertyName) {
+            System.ComponentModel.PropertyChangedEventHandler propertyChanged = this.PropertyChanged;
+            if ((propertyChanged != null)) {
+                propertyChanged(this, new System.ComponentModel.PropertyChangedEventArgs(propertyName));
+            }
+        }
+    }
+    
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
     [System.Runtime.Serialization.DataContractAttribute(Name="ResponseOfArrayOfRenoRegionDiagnosticsDataUM7Ei9oH", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized._" +
         "Common.Response")]
     [System.SerializableAttribute()]
     [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.ListOfEntitiesResponseOfRenoRegionDiagnosticsDataUM7Ei9oH))]
-    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsByRegionIdsResponse))]
-    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.ZipsByNamesResponse))]
-    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsByNameResponse))]
-    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsBySeoPathsResponse))]
     [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsLocatedInRectangleResponse))]
-    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsByParentIdAndSrLevelResponse))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.ZipsByNamesResponse))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsByRegionIdsResponse))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsBySeoPathsResponse))]
     [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.CountiesByCityIdsResponse))]
-    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.StateRegionsByStateAbbreviationsResponse))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsByParentIdAndSrLevelResponse))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsByNameResponse))]
     [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.CountryRegionsByCountryAbbreviationsResponse))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.StateRegionsByStateAbbreviationsResponse))]
     [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsByEndecaIdsResponse))]
     public partial class ResponseOfArrayOfRenoRegionDiagnosticsDataUM7Ei9oH : object, System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged {
         
@@ -2535,17 +2840,33 @@ namespace Gabriels.CRM.BusinessLayer.DXService {
     [System.Runtime.Serialization.DataContractAttribute(Name="ListOfEntitiesResponseOfRenoRegionDiagnosticsDataUM7Ei9oH", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized._" +
         "Common.Response")]
     [System.SerializableAttribute()]
-    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsByRegionIdsResponse))]
-    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.ZipsByNamesResponse))]
-    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsByNameResponse))]
-    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsBySeoPathsResponse))]
     [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsLocatedInRectangleResponse))]
-    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsByParentIdAndSrLevelResponse))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.ZipsByNamesResponse))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsByRegionIdsResponse))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsBySeoPathsResponse))]
     [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.CountiesByCityIdsResponse))]
-    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.StateRegionsByStateAbbreviationsResponse))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsByParentIdAndSrLevelResponse))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsByNameResponse))]
     [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.CountryRegionsByCountryAbbreviationsResponse))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.StateRegionsByStateAbbreviationsResponse))]
     [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsByEndecaIdsResponse))]
     public partial class ListOfEntitiesResponseOfRenoRegionDiagnosticsDataUM7Ei9oH : Gabriels.CRM.BusinessLayer.DXService.ResponseOfArrayOfRenoRegionDiagnosticsDataUM7Ei9oH {
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="RegionsLocatedInRectangleResponse", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.R" +
+        "egions.ByLocation.InRectangle.WithoutCount.Response")]
+    [System.SerializableAttribute()]
+    public partial class RegionsLocatedInRectangleResponse : Gabriels.CRM.BusinessLayer.DXService.ListOfEntitiesResponseOfRenoRegionDiagnosticsDataUM7Ei9oH {
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="ZipsByNamesResponse", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Z" +
+        "ips.ByNames.Response")]
+    [System.SerializableAttribute()]
+    public partial class ZipsByNamesResponse : Gabriels.CRM.BusinessLayer.DXService.ListOfEntitiesResponseOfRenoRegionDiagnosticsDataUM7Ei9oH {
     }
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
@@ -2558,10 +2879,26 @@ namespace Gabriels.CRM.BusinessLayer.DXService {
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="ZipsByNamesResponse", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Z" +
-        "ips.ByNames.Response")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="RegionsBySeoPathsResponse", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.R" +
+        "egions.BySeoPaths.WithoutCount.Response")]
     [System.SerializableAttribute()]
-    public partial class ZipsByNamesResponse : Gabriels.CRM.BusinessLayer.DXService.ListOfEntitiesResponseOfRenoRegionDiagnosticsDataUM7Ei9oH {
+    public partial class RegionsBySeoPathsResponse : Gabriels.CRM.BusinessLayer.DXService.ListOfEntitiesResponseOfRenoRegionDiagnosticsDataUM7Ei9oH {
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="CountiesByCityIdsResponse", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.R" +
+        "egions.ByCityId.Response")]
+    [System.SerializableAttribute()]
+    public partial class CountiesByCityIdsResponse : Gabriels.CRM.BusinessLayer.DXService.ListOfEntitiesResponseOfRenoRegionDiagnosticsDataUM7Ei9oH {
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="RegionsByParentIdAndSrLevelResponse", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.R" +
+        "egions.ByParentIdAndSrLevel.WithoutCount.Response")]
+    [System.SerializableAttribute()]
+    public partial class RegionsByParentIdAndSrLevelResponse : Gabriels.CRM.BusinessLayer.DXService.ListOfEntitiesResponseOfRenoRegionDiagnosticsDataUM7Ei9oH {
     }
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
@@ -2590,34 +2927,10 @@ namespace Gabriels.CRM.BusinessLayer.DXService {
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="RegionsBySeoPathsResponse", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.R" +
-        "egions.BySeoPaths.WithoutCount.Response")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="CountryRegionsByCountryAbbreviationsResponse", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.R" +
+        "egions.ByAbbreviation.Country.Response")]
     [System.SerializableAttribute()]
-    public partial class RegionsBySeoPathsResponse : Gabriels.CRM.BusinessLayer.DXService.ListOfEntitiesResponseOfRenoRegionDiagnosticsDataUM7Ei9oH {
-    }
-    
-    [System.Diagnostics.DebuggerStepThroughAttribute()]
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="RegionsLocatedInRectangleResponse", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.R" +
-        "egions.ByLocation.InRectangle.WithoutCount.Response")]
-    [System.SerializableAttribute()]
-    public partial class RegionsLocatedInRectangleResponse : Gabriels.CRM.BusinessLayer.DXService.ListOfEntitiesResponseOfRenoRegionDiagnosticsDataUM7Ei9oH {
-    }
-    
-    [System.Diagnostics.DebuggerStepThroughAttribute()]
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="RegionsByParentIdAndSrLevelResponse", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.R" +
-        "egions.ByParentIdAndSrLevel.WithoutCount.Response")]
-    [System.SerializableAttribute()]
-    public partial class RegionsByParentIdAndSrLevelResponse : Gabriels.CRM.BusinessLayer.DXService.ListOfEntitiesResponseOfRenoRegionDiagnosticsDataUM7Ei9oH {
-    }
-    
-    [System.Diagnostics.DebuggerStepThroughAttribute()]
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="CountiesByCityIdsResponse", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.R" +
-        "egions.ByCityId.Response")]
-    [System.SerializableAttribute()]
-    public partial class CountiesByCityIdsResponse : Gabriels.CRM.BusinessLayer.DXService.ListOfEntitiesResponseOfRenoRegionDiagnosticsDataUM7Ei9oH {
+    public partial class CountryRegionsByCountryAbbreviationsResponse : Gabriels.CRM.BusinessLayer.DXService.ListOfEntitiesResponseOfRenoRegionDiagnosticsDataUM7Ei9oH {
     }
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
@@ -2626,14 +2939,6 @@ namespace Gabriels.CRM.BusinessLayer.DXService {
         "egions.ByAbbreviation.State.Response")]
     [System.SerializableAttribute()]
     public partial class StateRegionsByStateAbbreviationsResponse : Gabriels.CRM.BusinessLayer.DXService.ListOfEntitiesResponseOfRenoRegionDiagnosticsDataUM7Ei9oH {
-    }
-    
-    [System.Diagnostics.DebuggerStepThroughAttribute()]
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="CountryRegionsByCountryAbbreviationsResponse", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.R" +
-        "egions.ByAbbreviation.Country.Response")]
-    [System.SerializableAttribute()]
-    public partial class CountryRegionsByCountryAbbreviationsResponse : Gabriels.CRM.BusinessLayer.DXService.ListOfEntitiesResponseOfRenoRegionDiagnosticsDataUM7Ei9oH {
     }
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
@@ -3063,11 +3368,11 @@ namespace Gabriels.CRM.BusinessLayer.DXService {
         "Common.Response")]
     [System.SerializableAttribute()]
     [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.ListOfEntitiesResponseOfRenoRegionWithCountDiagnosticsDataUM7Ei9oH))]
-    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsLocatedInRectangleWithCountResponse))]
-    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.ListOfEntitiesWithTotalCountResponseOfRenoRegionWithCountDiagnosticsDataUM7Ei9oH))]
-    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsByParentIdAndSrLevelWithCountResponse))]
-    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsByLevelWithCountResponse))]
     [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsByNameWithCountResponse))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.ListOfEntitiesWithTotalCountResponseOfRenoRegionWithCountDiagnosticsDataUM7Ei9oH))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsByLevelWithCountResponse))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsByParentIdAndSrLevelWithCountResponse))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsLocatedInRectangleWithCountResponse))]
     [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsAtLocationWithCountResponse))]
     [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsBySeoPathsWithCountResponse))]
     public partial class ResponseOfArrayOfRenoRegionWithCountDiagnosticsDataUM7Ei9oH : object, System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged {
@@ -3132,11 +3437,11 @@ namespace Gabriels.CRM.BusinessLayer.DXService {
     [System.Runtime.Serialization.DataContractAttribute(Name="ListOfEntitiesResponseOfRenoRegionWithCountDiagnosticsDataUM7Ei9oH", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized._" +
         "Common.Response")]
     [System.SerializableAttribute()]
-    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsLocatedInRectangleWithCountResponse))]
-    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.ListOfEntitiesWithTotalCountResponseOfRenoRegionWithCountDiagnosticsDataUM7Ei9oH))]
-    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsByParentIdAndSrLevelWithCountResponse))]
-    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsByLevelWithCountResponse))]
     [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsByNameWithCountResponse))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.ListOfEntitiesWithTotalCountResponseOfRenoRegionWithCountDiagnosticsDataUM7Ei9oH))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsByLevelWithCountResponse))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsByParentIdAndSrLevelWithCountResponse))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsLocatedInRectangleWithCountResponse))]
     [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsAtLocationWithCountResponse))]
     [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsBySeoPathsWithCountResponse))]
     public partial class ListOfEntitiesResponseOfRenoRegionWithCountDiagnosticsDataUM7Ei9oH : Gabriels.CRM.BusinessLayer.DXService.ResponseOfArrayOfRenoRegionWithCountDiagnosticsDataUM7Ei9oH {
@@ -3144,10 +3449,10 @@ namespace Gabriels.CRM.BusinessLayer.DXService {
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="RegionsLocatedInRectangleWithCountResponse", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.R" +
-        "egions.ByLocation.InRectangle.WithCount.Response")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="RegionsByNameWithCountResponse", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.R" +
+        "egions.ByName.WithCount.Response")]
     [System.SerializableAttribute()]
-    public partial class RegionsLocatedInRectangleWithCountResponse : Gabriels.CRM.BusinessLayer.DXService.ListOfEntitiesResponseOfRenoRegionWithCountDiagnosticsDataUM7Ei9oH {
+    public partial class RegionsByNameWithCountResponse : Gabriels.CRM.BusinessLayer.DXService.ListOfEntitiesResponseOfRenoRegionWithCountDiagnosticsDataUM7Ei9oH {
         
         [System.Runtime.Serialization.OptionalFieldAttribute()]
         private int TotalCountField;
@@ -3171,8 +3476,8 @@ namespace Gabriels.CRM.BusinessLayer.DXService {
     [System.Runtime.Serialization.DataContractAttribute(Name="ListOfEntitiesWithTotalCountResponseOfRenoRegionWithCountDiagnosticsDataUM7Ei9oH", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized._" +
         "Common.Response")]
     [System.SerializableAttribute()]
-    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsByParentIdAndSrLevelWithCountResponse))]
     [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsByLevelWithCountResponse))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.RegionsByParentIdAndSrLevelWithCountResponse))]
     public partial class ListOfEntitiesWithTotalCountResponseOfRenoRegionWithCountDiagnosticsDataUM7Ei9oH : Gabriels.CRM.BusinessLayer.DXService.ListOfEntitiesResponseOfRenoRegionWithCountDiagnosticsDataUM7Ei9oH {
         
         [System.Runtime.Serialization.OptionalFieldAttribute()]
@@ -3194,14 +3499,6 @@ namespace Gabriels.CRM.BusinessLayer.DXService {
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="RegionsByParentIdAndSrLevelWithCountResponse", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.R" +
-        "egions.ByParentIdAndSrLevel.WithCount.Response")]
-    [System.SerializableAttribute()]
-    public partial class RegionsByParentIdAndSrLevelWithCountResponse : Gabriels.CRM.BusinessLayer.DXService.ListOfEntitiesWithTotalCountResponseOfRenoRegionWithCountDiagnosticsDataUM7Ei9oH {
-    }
-    
-    [System.Diagnostics.DebuggerStepThroughAttribute()]
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
     [System.Runtime.Serialization.DataContractAttribute(Name="RegionsByLevelWithCountResponse", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.R" +
         "egions.ByLevel.WithCount.Response")]
     [System.SerializableAttribute()]
@@ -3210,10 +3507,18 @@ namespace Gabriels.CRM.BusinessLayer.DXService {
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="RegionsByNameWithCountResponse", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.R" +
-        "egions.ByName.WithCount.Response")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="RegionsByParentIdAndSrLevelWithCountResponse", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.R" +
+        "egions.ByParentIdAndSrLevel.WithCount.Response")]
     [System.SerializableAttribute()]
-    public partial class RegionsByNameWithCountResponse : Gabriels.CRM.BusinessLayer.DXService.ListOfEntitiesResponseOfRenoRegionWithCountDiagnosticsDataUM7Ei9oH {
+    public partial class RegionsByParentIdAndSrLevelWithCountResponse : Gabriels.CRM.BusinessLayer.DXService.ListOfEntitiesWithTotalCountResponseOfRenoRegionWithCountDiagnosticsDataUM7Ei9oH {
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="RegionsLocatedInRectangleWithCountResponse", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.R" +
+        "egions.ByLocation.InRectangle.WithCount.Response")]
+    [System.SerializableAttribute()]
+    public partial class RegionsLocatedInRectangleWithCountResponse : Gabriels.CRM.BusinessLayer.DXService.ListOfEntitiesResponseOfRenoRegionWithCountDiagnosticsDataUM7Ei9oH {
         
         [System.Runtime.Serialization.OptionalFieldAttribute()]
         private int TotalCountField;
@@ -3912,10 +4217,10 @@ namespace Gabriels.CRM.BusinessLayer.DXService {
         "Common.Response")]
     [System.SerializableAttribute()]
     [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.ListOfEntitiesResponseOfRenoDimensionDiagnosticsDataUM7Ei9oH))]
-    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.DimensionsByParentNameResponse))]
-    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.DimensionsByNamesAndParentNamesResponse))]
     [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.TranslatedDimensionsFromSeoPathsResponse))]
     [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.DimensionsBySeoPathsResponse))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.DimensionsByNamesAndParentNamesResponse))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.DimensionsByParentNameResponse))]
     [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.DimensionsByDimensionIdsResponse))]
     public partial class ResponseOfArrayOfRenoDimensionDiagnosticsDataUM7Ei9oH : object, System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged {
         
@@ -3979,28 +4284,12 @@ namespace Gabriels.CRM.BusinessLayer.DXService {
     [System.Runtime.Serialization.DataContractAttribute(Name="ListOfEntitiesResponseOfRenoDimensionDiagnosticsDataUM7Ei9oH", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized._" +
         "Common.Response")]
     [System.SerializableAttribute()]
-    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.DimensionsByParentNameResponse))]
-    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.DimensionsByNamesAndParentNamesResponse))]
     [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.TranslatedDimensionsFromSeoPathsResponse))]
     [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.DimensionsBySeoPathsResponse))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.DimensionsByNamesAndParentNamesResponse))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.DimensionsByParentNameResponse))]
     [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.DimensionsByDimensionIdsResponse))]
     public partial class ListOfEntitiesResponseOfRenoDimensionDiagnosticsDataUM7Ei9oH : Gabriels.CRM.BusinessLayer.DXService.ResponseOfArrayOfRenoDimensionDiagnosticsDataUM7Ei9oH {
-    }
-    
-    [System.Diagnostics.DebuggerStepThroughAttribute()]
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="DimensionsByParentNameResponse", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.D" +
-        "imensions.ByParentName.Response")]
-    [System.SerializableAttribute()]
-    public partial class DimensionsByParentNameResponse : Gabriels.CRM.BusinessLayer.DXService.ListOfEntitiesResponseOfRenoDimensionDiagnosticsDataUM7Ei9oH {
-    }
-    
-    [System.Diagnostics.DebuggerStepThroughAttribute()]
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="DimensionsByNamesAndParentNamesResponse", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.D" +
-        "imensions.ByNamesAndParentNames.Response")]
-    [System.SerializableAttribute()]
-    public partial class DimensionsByNamesAndParentNamesResponse : Gabriels.CRM.BusinessLayer.DXService.ListOfEntitiesResponseOfRenoDimensionDiagnosticsDataUM7Ei9oH {
     }
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
@@ -4017,6 +4306,22 @@ namespace Gabriels.CRM.BusinessLayer.DXService {
         "imensions.BySeoPaths.Response")]
     [System.SerializableAttribute()]
     public partial class DimensionsBySeoPathsResponse : Gabriels.CRM.BusinessLayer.DXService.ListOfEntitiesResponseOfRenoDimensionDiagnosticsDataUM7Ei9oH {
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="DimensionsByNamesAndParentNamesResponse", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.D" +
+        "imensions.ByNamesAndParentNames.Response")]
+    [System.SerializableAttribute()]
+    public partial class DimensionsByNamesAndParentNamesResponse : Gabriels.CRM.BusinessLayer.DXService.ListOfEntitiesResponseOfRenoDimensionDiagnosticsDataUM7Ei9oH {
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="DimensionsByParentNameResponse", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.D" +
+        "imensions.ByParentName.Response")]
+    [System.SerializableAttribute()]
+    public partial class DimensionsByParentNameResponse : Gabriels.CRM.BusinessLayer.DXService.ListOfEntitiesResponseOfRenoDimensionDiagnosticsDataUM7Ei9oH {
     }
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
@@ -4393,6 +4698,854 @@ namespace Gabriels.CRM.BusinessLayer.DXService {
     public partial class ClosestParentByParentRegionIdsResponse : Gabriels.CRM.BusinessLayer.DXService.ResponseOfRenoRegionDiagnosticsDataUM7Ei9oH {
     }
     
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="ResponseOfArrayOfSchoolDistrictRegionDiagnosticsDataZZZeODte", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized._" +
+        "Common.Response")]
+    [System.SerializableAttribute()]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.ListOfEntitiesResponseOfSchoolDistrictRegionDiagnosticsDataZZZeODte))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictWithCountDirectChildRegionsByParentResponse))]
+    public partial class ResponseOfArrayOfSchoolDistrictRegionDiagnosticsDataZZZeODte : object, System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged {
+        
+        [System.NonSerializedAttribute()]
+        private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private Gabriels.CRM.BusinessLayer.DXService.DiagnosticsData DiagnosticsField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictRegion[] ResultField;
+        
+        [global::System.ComponentModel.BrowsableAttribute(false)]
+        public System.Runtime.Serialization.ExtensionDataObject ExtensionData {
+            get {
+                return this.extensionDataField;
+            }
+            set {
+                this.extensionDataField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public Gabriels.CRM.BusinessLayer.DXService.DiagnosticsData Diagnostics {
+            get {
+                return this.DiagnosticsField;
+            }
+            set {
+                if ((object.ReferenceEquals(this.DiagnosticsField, value) != true)) {
+                    this.DiagnosticsField = value;
+                    this.RaisePropertyChanged("Diagnostics");
+                }
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictRegion[] Result {
+            get {
+                return this.ResultField;
+            }
+            set {
+                if ((object.ReferenceEquals(this.ResultField, value) != true)) {
+                    this.ResultField = value;
+                    this.RaisePropertyChanged("Result");
+                }
+            }
+        }
+        
+        public event System.ComponentModel.PropertyChangedEventHandler PropertyChanged;
+        
+        protected void RaisePropertyChanged(string propertyName) {
+            System.ComponentModel.PropertyChangedEventHandler propertyChanged = this.PropertyChanged;
+            if ((propertyChanged != null)) {
+                propertyChanged(this, new System.ComponentModel.PropertyChangedEventArgs(propertyName));
+            }
+        }
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="ListOfEntitiesResponseOfSchoolDistrictRegionDiagnosticsDataZZZeODte", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized._" +
+        "Common.Response")]
+    [System.SerializableAttribute()]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictWithCountDirectChildRegionsByParentResponse))]
+    public partial class ListOfEntitiesResponseOfSchoolDistrictRegionDiagnosticsDataZZZeODte : Gabriels.CRM.BusinessLayer.DXService.ResponseOfArrayOfSchoolDistrictRegionDiagnosticsDataZZZeODte {
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="SchoolDistrictWithCountDirectChildRegionsByParentResponse", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.S" +
+        "choolDistricts.DirectChildRegionsByParent.Response")]
+    [System.SerializableAttribute()]
+    public partial class SchoolDistrictWithCountDirectChildRegionsByParentResponse : Gabriels.CRM.BusinessLayer.DXService.ListOfEntitiesResponseOfSchoolDistrictRegionDiagnosticsDataZZZeODte {
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="SchoolDistrictRegion", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.S" +
+        "choolDistricts.DirectChildRegionsByParent.Response.Result")]
+    [System.SerializableAttribute()]
+    public partial class SchoolDistrictRegion : object, System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged {
+        
+        [System.NonSerializedAttribute()]
+        private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private decimal IdField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private string NameField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private string SeoPathField;
+        
+        [global::System.ComponentModel.BrowsableAttribute(false)]
+        public System.Runtime.Serialization.ExtensionDataObject ExtensionData {
+            get {
+                return this.extensionDataField;
+            }
+            set {
+                this.extensionDataField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public decimal Id {
+            get {
+                return this.IdField;
+            }
+            set {
+                if ((this.IdField.Equals(value) != true)) {
+                    this.IdField = value;
+                    this.RaisePropertyChanged("Id");
+                }
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public string Name {
+            get {
+                return this.NameField;
+            }
+            set {
+                if ((object.ReferenceEquals(this.NameField, value) != true)) {
+                    this.NameField = value;
+                    this.RaisePropertyChanged("Name");
+                }
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public string SeoPath {
+            get {
+                return this.SeoPathField;
+            }
+            set {
+                if ((object.ReferenceEquals(this.SeoPathField, value) != true)) {
+                    this.SeoPathField = value;
+                    this.RaisePropertyChanged("SeoPath");
+                }
+            }
+        }
+        
+        public event System.ComponentModel.PropertyChangedEventHandler PropertyChanged;
+        
+        protected void RaisePropertyChanged(string propertyName) {
+            System.ComponentModel.PropertyChangedEventHandler propertyChanged = this.PropertyChanged;
+            if ((propertyChanged != null)) {
+                propertyChanged(this, new System.ComponentModel.PropertyChangedEventArgs(propertyName));
+            }
+        }
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="ResponseOfArrayOfSlimRenoSchoolDistrictDiagnosticsDataUM7Ei9oH", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized._" +
+        "Common.Response")]
+    [System.SerializableAttribute()]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.ListOfEntitiesResponseOfSlimRenoSchoolDistrictDiagnosticsDataUM7Ei9oH))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictsWithCountByCityIdResponse))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictsWithCountByCountyIdResponse))]
+    public partial class ResponseOfArrayOfSlimRenoSchoolDistrictDiagnosticsDataUM7Ei9oH : object, System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged {
+        
+        [System.NonSerializedAttribute()]
+        private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private Gabriels.CRM.BusinessLayer.DXService.DiagnosticsData DiagnosticsField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private Gabriels.CRM.BusinessLayer.DXService.SlimRenoSchoolDistrict[] ResultField;
+        
+        [global::System.ComponentModel.BrowsableAttribute(false)]
+        public System.Runtime.Serialization.ExtensionDataObject ExtensionData {
+            get {
+                return this.extensionDataField;
+            }
+            set {
+                this.extensionDataField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public Gabriels.CRM.BusinessLayer.DXService.DiagnosticsData Diagnostics {
+            get {
+                return this.DiagnosticsField;
+            }
+            set {
+                if ((object.ReferenceEquals(this.DiagnosticsField, value) != true)) {
+                    this.DiagnosticsField = value;
+                    this.RaisePropertyChanged("Diagnostics");
+                }
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public Gabriels.CRM.BusinessLayer.DXService.SlimRenoSchoolDistrict[] Result {
+            get {
+                return this.ResultField;
+            }
+            set {
+                if ((object.ReferenceEquals(this.ResultField, value) != true)) {
+                    this.ResultField = value;
+                    this.RaisePropertyChanged("Result");
+                }
+            }
+        }
+        
+        public event System.ComponentModel.PropertyChangedEventHandler PropertyChanged;
+        
+        protected void RaisePropertyChanged(string propertyName) {
+            System.ComponentModel.PropertyChangedEventHandler propertyChanged = this.PropertyChanged;
+            if ((propertyChanged != null)) {
+                propertyChanged(this, new System.ComponentModel.PropertyChangedEventArgs(propertyName));
+            }
+        }
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="ListOfEntitiesResponseOfSlimRenoSchoolDistrictDiagnosticsDataUM7Ei9oH", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized._" +
+        "Common.Response")]
+    [System.SerializableAttribute()]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictsWithCountByCityIdResponse))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictsWithCountByCountyIdResponse))]
+    public partial class ListOfEntitiesResponseOfSlimRenoSchoolDistrictDiagnosticsDataUM7Ei9oH : Gabriels.CRM.BusinessLayer.DXService.ResponseOfArrayOfSlimRenoSchoolDistrictDiagnosticsDataUM7Ei9oH {
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="SchoolDistrictsWithCountByCityIdResponse", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.S" +
+        "choolDistricts.ByCityId.Response")]
+    [System.SerializableAttribute()]
+    public partial class SchoolDistrictsWithCountByCityIdResponse : Gabriels.CRM.BusinessLayer.DXService.ListOfEntitiesResponseOfSlimRenoSchoolDistrictDiagnosticsDataUM7Ei9oH {
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="SchoolDistrictsWithCountByCountyIdResponse", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.S" +
+        "choolDistricts.ByCountyId.Response")]
+    [System.SerializableAttribute()]
+    public partial class SchoolDistrictsWithCountByCountyIdResponse : Gabriels.CRM.BusinessLayer.DXService.ListOfEntitiesResponseOfSlimRenoSchoolDistrictDiagnosticsDataUM7Ei9oH {
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="SlimRenoSchoolDistrict", Namespace="http://schemas.datacontract.org/2004/07/Domain.Entities")]
+    [System.SerializableAttribute()]
+    public partial class SlimRenoSchoolDistrict : object, System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged {
+        
+        [System.NonSerializedAttribute()]
+        private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private decimal IdField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private double LatitudeField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private double LongitudeField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private string NameField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private string SeoPathField;
+        
+        [global::System.ComponentModel.BrowsableAttribute(false)]
+        public System.Runtime.Serialization.ExtensionDataObject ExtensionData {
+            get {
+                return this.extensionDataField;
+            }
+            set {
+                this.extensionDataField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public decimal Id {
+            get {
+                return this.IdField;
+            }
+            set {
+                if ((this.IdField.Equals(value) != true)) {
+                    this.IdField = value;
+                    this.RaisePropertyChanged("Id");
+                }
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public double Latitude {
+            get {
+                return this.LatitudeField;
+            }
+            set {
+                if ((this.LatitudeField.Equals(value) != true)) {
+                    this.LatitudeField = value;
+                    this.RaisePropertyChanged("Latitude");
+                }
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public double Longitude {
+            get {
+                return this.LongitudeField;
+            }
+            set {
+                if ((this.LongitudeField.Equals(value) != true)) {
+                    this.LongitudeField = value;
+                    this.RaisePropertyChanged("Longitude");
+                }
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public string Name {
+            get {
+                return this.NameField;
+            }
+            set {
+                if ((object.ReferenceEquals(this.NameField, value) != true)) {
+                    this.NameField = value;
+                    this.RaisePropertyChanged("Name");
+                }
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public string SeoPath {
+            get {
+                return this.SeoPathField;
+            }
+            set {
+                if ((object.ReferenceEquals(this.SeoPathField, value) != true)) {
+                    this.SeoPathField = value;
+                    this.RaisePropertyChanged("SeoPath");
+                }
+            }
+        }
+        
+        public event System.ComponentModel.PropertyChangedEventHandler PropertyChanged;
+        
+        protected void RaisePropertyChanged(string propertyName) {
+            System.ComponentModel.PropertyChangedEventHandler propertyChanged = this.PropertyChanged;
+            if ((propertyChanged != null)) {
+                propertyChanged(this, new System.ComponentModel.PropertyChangedEventArgs(propertyName));
+            }
+        }
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="ResponseOfArrayOfRenoSchoolDistrictDiagnosticsDataUM7Ei9oH", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized._" +
+        "Common.Response")]
+    [System.SerializableAttribute()]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.ListOfEntitiesResponseOfRenoSchoolDistrictDiagnosticsDataUM7Ei9oH))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictsWithCountByNameResponse))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictsBySeoPathsResponse))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictsWithCountBySeoPathsResponse))]
+    public partial class ResponseOfArrayOfRenoSchoolDistrictDiagnosticsDataUM7Ei9oH : object, System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged {
+        
+        [System.NonSerializedAttribute()]
+        private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private Gabriels.CRM.BusinessLayer.DXService.DiagnosticsData DiagnosticsField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private Gabriels.CRM.BusinessLayer.DXService.RenoSchoolDistrict[] ResultField;
+        
+        [global::System.ComponentModel.BrowsableAttribute(false)]
+        public System.Runtime.Serialization.ExtensionDataObject ExtensionData {
+            get {
+                return this.extensionDataField;
+            }
+            set {
+                this.extensionDataField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public Gabriels.CRM.BusinessLayer.DXService.DiagnosticsData Diagnostics {
+            get {
+                return this.DiagnosticsField;
+            }
+            set {
+                if ((object.ReferenceEquals(this.DiagnosticsField, value) != true)) {
+                    this.DiagnosticsField = value;
+                    this.RaisePropertyChanged("Diagnostics");
+                }
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public Gabriels.CRM.BusinessLayer.DXService.RenoSchoolDistrict[] Result {
+            get {
+                return this.ResultField;
+            }
+            set {
+                if ((object.ReferenceEquals(this.ResultField, value) != true)) {
+                    this.ResultField = value;
+                    this.RaisePropertyChanged("Result");
+                }
+            }
+        }
+        
+        public event System.ComponentModel.PropertyChangedEventHandler PropertyChanged;
+        
+        protected void RaisePropertyChanged(string propertyName) {
+            System.ComponentModel.PropertyChangedEventHandler propertyChanged = this.PropertyChanged;
+            if ((propertyChanged != null)) {
+                propertyChanged(this, new System.ComponentModel.PropertyChangedEventArgs(propertyName));
+            }
+        }
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="ListOfEntitiesResponseOfRenoSchoolDistrictDiagnosticsDataUM7Ei9oH", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized._" +
+        "Common.Response")]
+    [System.SerializableAttribute()]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictsWithCountByNameResponse))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictsBySeoPathsResponse))]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictsWithCountBySeoPathsResponse))]
+    public partial class ListOfEntitiesResponseOfRenoSchoolDistrictDiagnosticsDataUM7Ei9oH : Gabriels.CRM.BusinessLayer.DXService.ResponseOfArrayOfRenoSchoolDistrictDiagnosticsDataUM7Ei9oH {
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="SchoolDistrictsWithCountByNameResponse", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.S" +
+        "choolDistricts.ByName.Response")]
+    [System.SerializableAttribute()]
+    public partial class SchoolDistrictsWithCountByNameResponse : Gabriels.CRM.BusinessLayer.DXService.ListOfEntitiesResponseOfRenoSchoolDistrictDiagnosticsDataUM7Ei9oH {
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private int TotalCountField;
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public int TotalCount {
+            get {
+                return this.TotalCountField;
+            }
+            set {
+                if ((this.TotalCountField.Equals(value) != true)) {
+                    this.TotalCountField = value;
+                    this.RaisePropertyChanged("TotalCount");
+                }
+            }
+        }
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="SchoolDistrictsBySeoPathsResponse", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.S" +
+        "choolDistricts.BySeoPaths.WithoutCount.Response")]
+    [System.SerializableAttribute()]
+    public partial class SchoolDistrictsBySeoPathsResponse : Gabriels.CRM.BusinessLayer.DXService.ListOfEntitiesResponseOfRenoSchoolDistrictDiagnosticsDataUM7Ei9oH {
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="SchoolDistrictsWithCountBySeoPathsResponse", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.S" +
+        "choolDistricts.BySeoPaths.WithCount.Response")]
+    [System.SerializableAttribute()]
+    public partial class SchoolDistrictsWithCountBySeoPathsResponse : Gabriels.CRM.BusinessLayer.DXService.ListOfEntitiesResponseOfRenoSchoolDistrictDiagnosticsDataUM7Ei9oH {
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="RenoSchoolDistrict", Namespace="http://schemas.datacontract.org/2004/07/Domain.Entities")]
+    [System.SerializableAttribute()]
+    public partial class RenoSchoolDistrict : object, System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged {
+        
+        [System.NonSerializedAttribute()]
+        private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private string CityNameField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private decimal CityRegionIdField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private string CountryAbbreviationField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private string CountryNameField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private decimal CountryRegionIdField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private string CountyNameField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private decimal CountyRegionIdField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private decimal IdField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private int IdLanguageField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private double LatitudeField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private double LongitudeField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private string NameField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private string SeoPathField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private string StateAbbreviationField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private string StateNameField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private decimal StateRegionIdField;
+        
+        [global::System.ComponentModel.BrowsableAttribute(false)]
+        public System.Runtime.Serialization.ExtensionDataObject ExtensionData {
+            get {
+                return this.extensionDataField;
+            }
+            set {
+                this.extensionDataField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public string CityName {
+            get {
+                return this.CityNameField;
+            }
+            set {
+                if ((object.ReferenceEquals(this.CityNameField, value) != true)) {
+                    this.CityNameField = value;
+                    this.RaisePropertyChanged("CityName");
+                }
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public decimal CityRegionId {
+            get {
+                return this.CityRegionIdField;
+            }
+            set {
+                if ((this.CityRegionIdField.Equals(value) != true)) {
+                    this.CityRegionIdField = value;
+                    this.RaisePropertyChanged("CityRegionId");
+                }
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public string CountryAbbreviation {
+            get {
+                return this.CountryAbbreviationField;
+            }
+            set {
+                if ((object.ReferenceEquals(this.CountryAbbreviationField, value) != true)) {
+                    this.CountryAbbreviationField = value;
+                    this.RaisePropertyChanged("CountryAbbreviation");
+                }
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public string CountryName {
+            get {
+                return this.CountryNameField;
+            }
+            set {
+                if ((object.ReferenceEquals(this.CountryNameField, value) != true)) {
+                    this.CountryNameField = value;
+                    this.RaisePropertyChanged("CountryName");
+                }
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public decimal CountryRegionId {
+            get {
+                return this.CountryRegionIdField;
+            }
+            set {
+                if ((this.CountryRegionIdField.Equals(value) != true)) {
+                    this.CountryRegionIdField = value;
+                    this.RaisePropertyChanged("CountryRegionId");
+                }
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public string CountyName {
+            get {
+                return this.CountyNameField;
+            }
+            set {
+                if ((object.ReferenceEquals(this.CountyNameField, value) != true)) {
+                    this.CountyNameField = value;
+                    this.RaisePropertyChanged("CountyName");
+                }
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public decimal CountyRegionId {
+            get {
+                return this.CountyRegionIdField;
+            }
+            set {
+                if ((this.CountyRegionIdField.Equals(value) != true)) {
+                    this.CountyRegionIdField = value;
+                    this.RaisePropertyChanged("CountyRegionId");
+                }
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public decimal Id {
+            get {
+                return this.IdField;
+            }
+            set {
+                if ((this.IdField.Equals(value) != true)) {
+                    this.IdField = value;
+                    this.RaisePropertyChanged("Id");
+                }
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public int IdLanguage {
+            get {
+                return this.IdLanguageField;
+            }
+            set {
+                if ((this.IdLanguageField.Equals(value) != true)) {
+                    this.IdLanguageField = value;
+                    this.RaisePropertyChanged("IdLanguage");
+                }
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public double Latitude {
+            get {
+                return this.LatitudeField;
+            }
+            set {
+                if ((this.LatitudeField.Equals(value) != true)) {
+                    this.LatitudeField = value;
+                    this.RaisePropertyChanged("Latitude");
+                }
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public double Longitude {
+            get {
+                return this.LongitudeField;
+            }
+            set {
+                if ((this.LongitudeField.Equals(value) != true)) {
+                    this.LongitudeField = value;
+                    this.RaisePropertyChanged("Longitude");
+                }
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public string Name {
+            get {
+                return this.NameField;
+            }
+            set {
+                if ((object.ReferenceEquals(this.NameField, value) != true)) {
+                    this.NameField = value;
+                    this.RaisePropertyChanged("Name");
+                }
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public string SeoPath {
+            get {
+                return this.SeoPathField;
+            }
+            set {
+                if ((object.ReferenceEquals(this.SeoPathField, value) != true)) {
+                    this.SeoPathField = value;
+                    this.RaisePropertyChanged("SeoPath");
+                }
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public string StateAbbreviation {
+            get {
+                return this.StateAbbreviationField;
+            }
+            set {
+                if ((object.ReferenceEquals(this.StateAbbreviationField, value) != true)) {
+                    this.StateAbbreviationField = value;
+                    this.RaisePropertyChanged("StateAbbreviation");
+                }
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public string StateName {
+            get {
+                return this.StateNameField;
+            }
+            set {
+                if ((object.ReferenceEquals(this.StateNameField, value) != true)) {
+                    this.StateNameField = value;
+                    this.RaisePropertyChanged("StateName");
+                }
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public decimal StateRegionId {
+            get {
+                return this.StateRegionIdField;
+            }
+            set {
+                if ((this.StateRegionIdField.Equals(value) != true)) {
+                    this.StateRegionIdField = value;
+                    this.RaisePropertyChanged("StateRegionId");
+                }
+            }
+        }
+        
+        public event System.ComponentModel.PropertyChangedEventHandler PropertyChanged;
+        
+        protected void RaisePropertyChanged(string propertyName) {
+            System.ComponentModel.PropertyChangedEventHandler propertyChanged = this.PropertyChanged;
+            if ((propertyChanged != null)) {
+                propertyChanged(this, new System.ComponentModel.PropertyChangedEventArgs(propertyName));
+            }
+        }
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="ResponseOfRenoSchoolDistrictDiagnosticsDataUM7Ei9oH", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized._" +
+        "Common.Response")]
+    [System.SerializableAttribute()]
+    [System.Runtime.Serialization.KnownTypeAttribute(typeof(Gabriels.CRM.BusinessLayer.DXService.ClosestToCenterSchoolDistrictWithCountResponse))]
+    public partial class ResponseOfRenoSchoolDistrictDiagnosticsDataUM7Ei9oH : object, System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged {
+        
+        [System.NonSerializedAttribute()]
+        private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private Gabriels.CRM.BusinessLayer.DXService.DiagnosticsData DiagnosticsField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private Gabriels.CRM.BusinessLayer.DXService.RenoSchoolDistrict ResultField;
+        
+        [global::System.ComponentModel.BrowsableAttribute(false)]
+        public System.Runtime.Serialization.ExtensionDataObject ExtensionData {
+            get {
+                return this.extensionDataField;
+            }
+            set {
+                this.extensionDataField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public Gabriels.CRM.BusinessLayer.DXService.DiagnosticsData Diagnostics {
+            get {
+                return this.DiagnosticsField;
+            }
+            set {
+                if ((object.ReferenceEquals(this.DiagnosticsField, value) != true)) {
+                    this.DiagnosticsField = value;
+                    this.RaisePropertyChanged("Diagnostics");
+                }
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public Gabriels.CRM.BusinessLayer.DXService.RenoSchoolDistrict Result {
+            get {
+                return this.ResultField;
+            }
+            set {
+                if ((object.ReferenceEquals(this.ResultField, value) != true)) {
+                    this.ResultField = value;
+                    this.RaisePropertyChanged("Result");
+                }
+            }
+        }
+        
+        public event System.ComponentModel.PropertyChangedEventHandler PropertyChanged;
+        
+        protected void RaisePropertyChanged(string propertyName) {
+            System.ComponentModel.PropertyChangedEventHandler propertyChanged = this.PropertyChanged;
+            if ((propertyChanged != null)) {
+                propertyChanged(this, new System.ComponentModel.PropertyChangedEventArgs(propertyName));
+            }
+        }
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="ClosestToCenterSchoolDistrictWithCountResponse", Namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.S" +
+        "choolDistricts.ClosestToCenter.Response")]
+    [System.SerializableAttribute()]
+    public partial class ClosestToCenterSchoolDistrictWithCountResponse : Gabriels.CRM.BusinessLayer.DXService.ResponseOfRenoSchoolDistrictDiagnosticsDataUM7Ei9oH {
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private bool FoundSchoolDistrictField;
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public bool FoundSchoolDistrict {
+            get {
+                return this.FoundSchoolDistrictField;
+            }
+            set {
+                if ((this.FoundSchoolDistrictField.Equals(value) != true)) {
+                    this.FoundSchoolDistrictField = value;
+                    this.RaisePropertyChanged("FoundSchoolDistrict");
+                }
+            }
+        }
+    }
+    
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
     [System.ServiceModel.ServiceContractAttribute(ConfigurationName="DXService.IRenoDxService")]
     public interface IRenoDxService {
@@ -4590,6 +5743,54 @@ namespace Gabriels.CRM.BusinessLayer.DXService {
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IRenoDxService/GetClosestParentByParentRegionIds", ReplyAction="http://tempuri.org/IRenoDxService/GetClosestParentByParentRegionIdsResponse")]
         System.Threading.Tasks.Task<Gabriels.CRM.BusinessLayer.DXService.ClosestParentByParentRegionIdsResponse> GetClosestParentByParentRegionIdsAsync(Gabriels.CRM.BusinessLayer.DXService.ClosestParentByParentRegionIdsRequest request);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IRenoDxService/GetSchoolDistrictWithCountDirectChildRegionsByP" +
+            "arent", ReplyAction="http://tempuri.org/IRenoDxService/GetSchoolDistrictWithCountDirectChildRegionsByP" +
+            "arentResponse")]
+        Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictWithCountDirectChildRegionsByParentResponse GetSchoolDistrictWithCountDirectChildRegionsByParent(Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictWithCountDirectChildRegionsByParentRequest request);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IRenoDxService/GetSchoolDistrictWithCountDirectChildRegionsByP" +
+            "arent", ReplyAction="http://tempuri.org/IRenoDxService/GetSchoolDistrictWithCountDirectChildRegionsByP" +
+            "arentResponse")]
+        System.Threading.Tasks.Task<Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictWithCountDirectChildRegionsByParentResponse> GetSchoolDistrictWithCountDirectChildRegionsByParentAsync(Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictWithCountDirectChildRegionsByParentRequest request);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IRenoDxService/GetSchoolDistrictsWithCountByCountyId", ReplyAction="http://tempuri.org/IRenoDxService/GetSchoolDistrictsWithCountByCountyIdResponse")]
+        Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictsWithCountByCountyIdResponse GetSchoolDistrictsWithCountByCountyId(Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictsWithCountByCountyIdRequest request);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IRenoDxService/GetSchoolDistrictsWithCountByCountyId", ReplyAction="http://tempuri.org/IRenoDxService/GetSchoolDistrictsWithCountByCountyIdResponse")]
+        System.Threading.Tasks.Task<Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictsWithCountByCountyIdResponse> GetSchoolDistrictsWithCountByCountyIdAsync(Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictsWithCountByCountyIdRequest request);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IRenoDxService/GetSchoolDistrictsWithCountByCityId", ReplyAction="http://tempuri.org/IRenoDxService/GetSchoolDistrictsWithCountByCityIdResponse")]
+        Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictsWithCountByCityIdResponse GetSchoolDistrictsWithCountByCityId(Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictsWithCountByCityIdRequest request);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IRenoDxService/GetSchoolDistrictsWithCountByCityId", ReplyAction="http://tempuri.org/IRenoDxService/GetSchoolDistrictsWithCountByCityIdResponse")]
+        System.Threading.Tasks.Task<Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictsWithCountByCityIdResponse> GetSchoolDistrictsWithCountByCityIdAsync(Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictsWithCountByCityIdRequest request);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IRenoDxService/GetSchoolDistrictsWithCountBySeoPaths", ReplyAction="http://tempuri.org/IRenoDxService/GetSchoolDistrictsWithCountBySeoPathsResponse")]
+        Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictsWithCountBySeoPathsResponse GetSchoolDistrictsWithCountBySeoPaths(Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictsWithCountBySeoPathsRequest request);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IRenoDxService/GetSchoolDistrictsWithCountBySeoPaths", ReplyAction="http://tempuri.org/IRenoDxService/GetSchoolDistrictsWithCountBySeoPathsResponse")]
+        System.Threading.Tasks.Task<Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictsWithCountBySeoPathsResponse> GetSchoolDistrictsWithCountBySeoPathsAsync(Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictsWithCountBySeoPathsRequest request);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IRenoDxService/GetSchoolDistrictsBySeoPaths", ReplyAction="http://tempuri.org/IRenoDxService/GetSchoolDistrictsBySeoPathsResponse")]
+        Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictsBySeoPathsResponse GetSchoolDistrictsBySeoPaths(Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictsBySeoPathsRequest request);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IRenoDxService/GetSchoolDistrictsBySeoPaths", ReplyAction="http://tempuri.org/IRenoDxService/GetSchoolDistrictsBySeoPathsResponse")]
+        System.Threading.Tasks.Task<Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictsBySeoPathsResponse> GetSchoolDistrictsBySeoPathsAsync(Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictsBySeoPathsRequest request);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IRenoDxService/GetSchoolDistrictsWithCountByName", ReplyAction="http://tempuri.org/IRenoDxService/GetSchoolDistrictsWithCountByNameResponse")]
+        Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictsWithCountByNameResponse GetSchoolDistrictsWithCountByName(Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictsWithCountByNameRequest request);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IRenoDxService/GetSchoolDistrictsWithCountByName", ReplyAction="http://tempuri.org/IRenoDxService/GetSchoolDistrictsWithCountByNameResponse")]
+        System.Threading.Tasks.Task<Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictsWithCountByNameResponse> GetSchoolDistrictsWithCountByNameAsync(Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictsWithCountByNameRequest request);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IRenoDxService/GetClosestToCenterSchoolDistrictWithCount", ReplyAction="http://tempuri.org/IRenoDxService/GetClosestToCenterSchoolDistrictWithCountRespon" +
+            "se")]
+        Gabriels.CRM.BusinessLayer.DXService.ClosestToCenterSchoolDistrictWithCountResponse GetClosestToCenterSchoolDistrictWithCount(Gabriels.CRM.BusinessLayer.DXService.ClosestToCenterSchoolDistrictWithCountRequest request);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IRenoDxService/GetClosestToCenterSchoolDistrictWithCount", ReplyAction="http://tempuri.org/IRenoDxService/GetClosestToCenterSchoolDistrictWithCountRespon" +
+            "se")]
+        System.Threading.Tasks.Task<Gabriels.CRM.BusinessLayer.DXService.ClosestToCenterSchoolDistrictWithCountResponse> GetClosestToCenterSchoolDistrictWithCountAsync(Gabriels.CRM.BusinessLayer.DXService.ClosestToCenterSchoolDistrictWithCountRequest request);
     }
     
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
@@ -4865,6 +6066,62 @@ namespace Gabriels.CRM.BusinessLayer.DXService {
         
         public System.Threading.Tasks.Task<Gabriels.CRM.BusinessLayer.DXService.ClosestParentByParentRegionIdsResponse> GetClosestParentByParentRegionIdsAsync(Gabriels.CRM.BusinessLayer.DXService.ClosestParentByParentRegionIdsRequest request) {
             return base.Channel.GetClosestParentByParentRegionIdsAsync(request);
+        }
+        
+        public Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictWithCountDirectChildRegionsByParentResponse GetSchoolDistrictWithCountDirectChildRegionsByParent(Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictWithCountDirectChildRegionsByParentRequest request) {
+            return base.Channel.GetSchoolDistrictWithCountDirectChildRegionsByParent(request);
+        }
+        
+        public System.Threading.Tasks.Task<Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictWithCountDirectChildRegionsByParentResponse> GetSchoolDistrictWithCountDirectChildRegionsByParentAsync(Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictWithCountDirectChildRegionsByParentRequest request) {
+            return base.Channel.GetSchoolDistrictWithCountDirectChildRegionsByParentAsync(request);
+        }
+        
+        public Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictsWithCountByCountyIdResponse GetSchoolDistrictsWithCountByCountyId(Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictsWithCountByCountyIdRequest request) {
+            return base.Channel.GetSchoolDistrictsWithCountByCountyId(request);
+        }
+        
+        public System.Threading.Tasks.Task<Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictsWithCountByCountyIdResponse> GetSchoolDistrictsWithCountByCountyIdAsync(Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictsWithCountByCountyIdRequest request) {
+            return base.Channel.GetSchoolDistrictsWithCountByCountyIdAsync(request);
+        }
+        
+        public Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictsWithCountByCityIdResponse GetSchoolDistrictsWithCountByCityId(Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictsWithCountByCityIdRequest request) {
+            return base.Channel.GetSchoolDistrictsWithCountByCityId(request);
+        }
+        
+        public System.Threading.Tasks.Task<Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictsWithCountByCityIdResponse> GetSchoolDistrictsWithCountByCityIdAsync(Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictsWithCountByCityIdRequest request) {
+            return base.Channel.GetSchoolDistrictsWithCountByCityIdAsync(request);
+        }
+        
+        public Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictsWithCountBySeoPathsResponse GetSchoolDistrictsWithCountBySeoPaths(Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictsWithCountBySeoPathsRequest request) {
+            return base.Channel.GetSchoolDistrictsWithCountBySeoPaths(request);
+        }
+        
+        public System.Threading.Tasks.Task<Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictsWithCountBySeoPathsResponse> GetSchoolDistrictsWithCountBySeoPathsAsync(Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictsWithCountBySeoPathsRequest request) {
+            return base.Channel.GetSchoolDistrictsWithCountBySeoPathsAsync(request);
+        }
+        
+        public Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictsBySeoPathsResponse GetSchoolDistrictsBySeoPaths(Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictsBySeoPathsRequest request) {
+            return base.Channel.GetSchoolDistrictsBySeoPaths(request);
+        }
+        
+        public System.Threading.Tasks.Task<Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictsBySeoPathsResponse> GetSchoolDistrictsBySeoPathsAsync(Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictsBySeoPathsRequest request) {
+            return base.Channel.GetSchoolDistrictsBySeoPathsAsync(request);
+        }
+        
+        public Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictsWithCountByNameResponse GetSchoolDistrictsWithCountByName(Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictsWithCountByNameRequest request) {
+            return base.Channel.GetSchoolDistrictsWithCountByName(request);
+        }
+        
+        public System.Threading.Tasks.Task<Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictsWithCountByNameResponse> GetSchoolDistrictsWithCountByNameAsync(Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictsWithCountByNameRequest request) {
+            return base.Channel.GetSchoolDistrictsWithCountByNameAsync(request);
+        }
+        
+        public Gabriels.CRM.BusinessLayer.DXService.ClosestToCenterSchoolDistrictWithCountResponse GetClosestToCenterSchoolDistrictWithCount(Gabriels.CRM.BusinessLayer.DXService.ClosestToCenterSchoolDistrictWithCountRequest request) {
+            return base.Channel.GetClosestToCenterSchoolDistrictWithCount(request);
+        }
+        
+        public System.Threading.Tasks.Task<Gabriels.CRM.BusinessLayer.DXService.ClosestToCenterSchoolDistrictWithCountResponse> GetClosestToCenterSchoolDistrictWithCountAsync(Gabriels.CRM.BusinessLayer.DXService.ClosestToCenterSchoolDistrictWithCountRequest request) {
+            return base.Channel.GetClosestToCenterSchoolDistrictWithCountAsync(request);
         }
     }
 }

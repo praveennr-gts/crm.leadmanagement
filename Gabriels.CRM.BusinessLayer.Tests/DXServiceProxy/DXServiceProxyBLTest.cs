@@ -67,7 +67,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 				.ReturnsAsync(renoDXService.Object);
 			elasticSearchConfigurationProvider
 				.Setup(provider => provider.GetConnectionDetails(ElasticSearchType.Listings))
-				.Returns(new ConnectionDetails {Host = "172.20.1.63", Index = "listings", Port = 9200});
+				.Returns(new ConnectionDetails { Host = "172.20.1.63", Index = "listings", Port = 9200 });
 			configurationDAL.Setup(dal => dal.GetCustomSiteVariablesAsync(0)).Returns(Task.FromResult(new GetCustomSiteVariablesInfo()));
 
 			var dxServiceProxyBL = new DXServiceProxyBL(applicationUserProvider.Object, dxServiceClientProvider.Object, elasticSearchConfigurationProvider.Object, configurationDAL.Object);

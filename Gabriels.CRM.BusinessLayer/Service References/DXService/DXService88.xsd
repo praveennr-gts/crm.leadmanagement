@@ -1,12 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<xs:schema xmlns:tns="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Dimensions.Translated.Dimensions.Request" elementFormDefault="qualified" targetNamespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Dimensions.Translated.Dimensions.Request" xmlns:xs="http://www.w3.org/2001/XMLSchema">
-  <xs:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd79" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Dimensions.Translated._Common.Request" />
-  <xs:complexType name="TranslatedDimensionsFromSeoPathsRequest">
+<xs:schema xmlns:tns="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.IsParentForRegionId.Request" elementFormDefault="qualified" targetNamespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.IsParentForRegionId.Request" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.3.2.1/DXService.svc?xsd=xsd3" namespace="http://schemas.datacontract.org/2004/07/Domain.Requests" />
+  <xs:complexType name="IsParentForRegionIdRequest">
     <xs:complexContent mixed="false">
-      <xs:extension xmlns:q1="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Dimensions.Translated._Common.Request" base="q1:TranslatedValuesFromDimensionSeoPathsRequest">
-        <xs:sequence />
+      <xs:extension xmlns:q1="http://schemas.datacontract.org/2004/07/Domain.Requests" base="q1:WithCountRequest">
+        <xs:sequence>
+          <xs:element minOccurs="0" name="ForChildRegionId" type="xs:decimal" />
+          <xs:element minOccurs="0" name="ParentRegionId" type="xs:decimal" />
+        </xs:sequence>
       </xs:extension>
     </xs:complexContent>
   </xs:complexType>
-  <xs:element name="TranslatedDimensionsFromSeoPathsRequest" nillable="true" type="tns:TranslatedDimensionsFromSeoPathsRequest" />
+  <xs:element name="IsParentForRegionIdRequest" nillable="true" type="tns:IsParentForRegionIdRequest" />
 </xs:schema>

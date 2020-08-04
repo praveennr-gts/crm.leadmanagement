@@ -1,20 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<xs:schema xmlns:tns="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.InCircle.WithCount.ResultEntity" elementFormDefault="qualified" targetNamespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.InCircle.WithCount.ResultEntity" xmlns:xs="http://www.w3.org/2001/XMLSchema">
-  <xs:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd33" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.InCircle.WithoutCount.ResultEntity" />
-  <xs:complexType name="ArrayOfRegionWithDistanceAndCount">
-    <xs:sequence>
-      <xs:element minOccurs="0" maxOccurs="unbounded" name="RegionWithDistanceAndCount" nillable="true" type="tns:RegionWithDistanceAndCount" />
-    </xs:sequence>
-  </xs:complexType>
-  <xs:element name="ArrayOfRegionWithDistanceAndCount" nillable="true" type="tns:ArrayOfRegionWithDistanceAndCount" />
-  <xs:complexType name="RegionWithDistanceAndCount">
+<xs:schema xmlns:tns="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.ClosestTo.RectangleCenter.Response" elementFormDefault="qualified" targetNamespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.ClosestTo.RectangleCenter.Response" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.3.2.1/DXService.svc?xsd=xsd49" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.ClosestTo._Common.Response" />
+  <xs:complexType name="ClosestRegionToRectangleCenterResponse">
     <xs:complexContent mixed="false">
-      <xs:extension xmlns:q1="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.InCircle.WithoutCount.ResultEntity" base="q1:RegionWithDistance">
-        <xs:sequence>
-          <xs:element minOccurs="0" name="Count" type="xs:long" />
-        </xs:sequence>
+      <xs:extension xmlns:q1="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.ClosestTo._Common.Response" base="q1:ClosestToResponse">
+        <xs:sequence />
       </xs:extension>
     </xs:complexContent>
   </xs:complexType>
-  <xs:element name="RegionWithDistanceAndCount" nillable="true" type="tns:RegionWithDistanceAndCount" />
+  <xs:element name="ClosestRegionToRectangleCenterResponse" nillable="true" type="tns:ClosestRegionToRectangleCenterResponse" />
 </xs:schema>
