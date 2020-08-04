@@ -8,10 +8,10 @@ IF OBJECT_ID('usp_CRM_LeadActivity_Notification') IS NOT NULL
 	DROP PROCEDURE usp_CRM_LeadActivity_Notification
 GO
 
-CREATE PROCEDURE usp_CRM_LeadActivity_Notification @IdAccountGroup INT
+CREATE PROCEDURE [dbo].[usp_CRM_LeadActivity_Notification] @IdAccountGroup INT
 	,@IdAccount INT
 	,@IdActivity INT
-	,@IdContact INT
+	,@IdContact INT	
 AS
 BEGIN
 	IF EXISTS (
@@ -52,7 +52,7 @@ BEGIN
 			,@ActivityIdAgent VARCHAR(30)
 			,@ActivityType INT
 			,@ToAddress NVARCHAR(500)
-			,@NoteEntered NVARCHAR(MAX)
+			,@NoteEntered NVARCHAR(MAX)			
 
 		SELECT @ActivityIdAppUser = IdAppUser
 			,@ActivityIdAgent = IdAgent
@@ -189,16 +189,15 @@ BEGIN
 		SELECT Email
 		FROM AppUser
 		WHERE IdAccountGroup = @IdAccountGroup
-			AND IdRecord = @IdAgent
+			AND IdRecord = @IdAgent AND IdAppUser <> @ActivityIdAppUser
 		
 		UNION
 		
 		SELECT Email
 		FROM AppUser A
-		INNER JOIN ContactSecondaryOwners CS ON A.IdAppUser = CS.IdAppUser
-			OR A.IdRecord = CS.IdAgent
+		INNER JOIN ContactSecondaryOwners CS ON A.IdAppUser = CS.IdAppUser			
 		WHERE A.IdAccountGroup = @IdAccountGroup
-			AND CS.IdContact = @IdContact
+			AND CS.IdContact = @IdContact AND A.IdAppUser <> @ActivityIdAppUser
 
 		SET @ToAddress = STUFF((
 					SELECT ',' + Email
@@ -226,7 +225,7 @@ BEGIN
 				,ReplyToAddress = ''
 				,ToAddress = @ToAddress
 				,CCAddress = @CCAddress
-				,BCCAddress = 'praveen@gabriels.net,praveennrjobs@gmail.com'
+				,BCCAddress = 'praveen@gabriels.net,praveennrjobs@gmail.com,senthil@gabriels.net'
 				,[Subject] = @Subject
 				,Body = @Body
 				,Headers = ''

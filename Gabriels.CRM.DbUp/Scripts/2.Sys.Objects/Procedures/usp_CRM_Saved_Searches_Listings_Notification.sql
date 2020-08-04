@@ -14,7 +14,7 @@ BEGIN
 	SET NOCOUNT ON;
 
 	DECLARE @BCCAddress VARCHAR(4000) = 'praveen@gabriels.net,ragul@gabriels.net,vinoth@gabriels.net,ramkumar@gabriels.net'
-		,@IdSMTP INT = 100
+		,@IdSMTP INT = 159
 
 	CREATE TABLE #Queue_Email (
 		ToAddress VARCHAR(4000)
@@ -73,7 +73,7 @@ BEGIN
 		,Body
 		,FromAddress
 		)
-	SELECT ISNULL(AU.ContactEmail, AU.Email)
+	SELECT ISNULL(NULLIF(AU.ContactEmail,''), AU.Email)
 		,REPLACE(ET.Subject, '{{ContactName}}', ISNULL(C.FirstName, '') + ' ' + ISNULL(C.LastName, ''))
 		,REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(ET.Body, '{{ContactName}}', ISNULL(C.FirstName, '') + ' ' + ISNULL(C.LastName, '')), '{{ContactURL}}', 'http://' + CU.WebsiteUrl + '/ContactDetail/' + CONVERT(VARCHAR, C.IdContact)), '{{ListingURL}}', 'http://' + CU.WebsiteUrl + '/ListingDetail/' + S.CallString), '{{Title}}', S.Title), '{{TemplateHeaderLogo}}', CF.TemplateHeaderLogo)
 		,ET.DefaultFrom
@@ -91,7 +91,7 @@ BEGIN
 			)
 	LEFT JOIN EmailTemplate ET WITH (NOLOCK) ON ET.Name = 'Saved New Listing Notification'
 	AND ET.Active = 'Y'
-	AND (
+	AND 
 		(
 			ET.IdAccountGroup = C.IdAccountGroup
 			AND (
@@ -99,11 +99,6 @@ BEGIN
 				OR ET.IdAccount = 0
 				)
 			)
-		OR (
-			ET.IdAccountGroup = 0
-			AND ET.IdAccount = 0
-			)
-		)
 	LEFT JOIN Configuration_Feature CF ON CF.IdAccountGroup = C.IdAccountGroup
 		AND (
 			CF.IdAccount = C.IdAccount
@@ -120,7 +115,7 @@ BEGIN
 		,Body
 		,FromAddress
 		)
-	SELECT ISNULL(AU.ContactEmail, AU.Email)
+	SELECT ISNULL(NULLIF(AU.ContactEmail,''), AU.Email)
 		,REPLACE(ET.Subject, '{{ContactName}}', ISNULL(C.FirstName, '') + ' ' + ISNULL(C.LastName, ''))
 		,REPLACE(REPLACE(REPLACE(ET.Body, '{{ContactName}}', ISNULL(C.FirstName, '') + ' ' + ISNULL(C.LastName, '')), '{{ContactURL}}', 'http://' + CU.WebsiteUrl + '/ContactDetail/' + CONVERT(VARCHAR, C.IdContact)), '{{TemplateHeaderLogo}}', CF.TemplateHeaderLogo)
 		,ET.DefaultFrom
@@ -137,8 +132,8 @@ BEGIN
 			OR CU.IdAccount = 0
 			)
 	LEFT JOIN EmailTemplate ET WITH (NOLOCK) ON ET.Name = 'Saved New Listing Search Notification'
-		AND ET.Active = 'Y'
-		AND (
+	AND ET.Active = 'Y'
+		AND 
 		(
 			ET.IdAccountGroup = C.IdAccountGroup
 			AND (
@@ -146,11 +141,6 @@ BEGIN
 				OR ET.IdAccount = 0
 				)
 			)
-		OR (
-			ET.IdAccountGroup = 0
-			AND ET.IdAccount = 0
-			)
-		)
 	LEFT JOIN Configuration_Feature CF ON CF.IdAccountGroup = C.IdAccountGroup
 		AND (
 			CF.IdAccount = C.IdAccount

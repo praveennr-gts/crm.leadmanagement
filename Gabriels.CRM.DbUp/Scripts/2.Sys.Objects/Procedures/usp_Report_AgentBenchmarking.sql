@@ -62,13 +62,13 @@ BEGIN
 		,@TotalRent INT
 
 	SELECT @TotalSold = COUNT(*)
-	FROM [$ListingsLinkedServer$].CRM_Listings.dbo.DP_DouglasElliman_Listings WITH (NOLOCK)
+	FROM [ext].[vw_DP_DouglasElliman_Listings] WITH (NOLOCK)
 	WHERE ListingStatus = 'Sold'
 		AND addrneighborhood = ISNULL(@Neighorhood, addrneighborhood)
 		AND addrcity = ISNULL(@city, addrcity)
 
 	SELECT @TotalRent = COUNT(*)
-	FROM [$ListingsLinkedServer$].CRM_Listings.dbo.DP_DouglasElliman_Listings WITH (NOLOCK)
+	FROM [ext].[vw_DP_DouglasElliman_Listings] WITH (NOLOCK)
 	WHERE ListingStatus = 'Rent'
 		AND addrneighborhood = ISNULL(@Neighorhood, addrneighborhood)
 		AND addrcity = ISNULL(@city, addrcity)
@@ -76,7 +76,7 @@ BEGIN
 	SELECT a.IdAgent
 		,COUNT(*) AS count
 	INTO #AgentListingCountTotal
-	FROM [$ListingsLinkedServer$].crm_listings.dbo.DP_DouglasElliman_Listings a
+	FROM [ext].[vw_DP_DouglasElliman_Listings] a
 	LEFT JOIN @IdAgent T ON a.IdAgent = T.Value
 	WHERE (
 			@AgentFlag = 0
@@ -91,7 +91,7 @@ BEGIN
 		,a.ListingStatus
 		,COUNT(*) AS count
 	INTO #AgentListingCount
-	FROM [$ListingsLinkedServer$].crm_listings.dbo.DP_DouglasElliman_Listings a
+	FROM [ext].[vw_DP_DouglasElliman_Listings] a
 	LEFT JOIN @IdAgent T ON a.IdAgent = T.Value
 	WHERE (
 			@AgentFlag = 0
@@ -108,7 +108,7 @@ BEGIN
 		,c.count AS 'SoldListings'
 		,d.count AS 'RentListings'
 	INTO #AgentListings
-	FROM [$ListingsLinkedServer$].crm.dbo.Cache_Agent a WITH (NOLOCK)
+	FROM dbo.Cache_Agent a WITH (NOLOCK)
 	LEFT JOIN #AgentListingCount b ON a.Idagent = b.Idagent
 		AND b.ListingStatus = 'Available'
 	LEFT JOIN #AgentListingCount c ON a.Idagent = c.Idagent
@@ -143,7 +143,7 @@ BEGIN
 		,COUNT(*) / @TotalSold AS SoldRatio
 	INTO #SoldRatio
 	FROM #AgentInquiryListingCount a
-	INNER JOIN [$ListingsLinkedServer$].crm_listings.dbo.DP_DouglasElliman_Listings b WITH (NOLOCK) ON a.IdAgent = b.IdAgent
+	INNER JOIN [ext].[vw_DP_DouglasElliman_Listings] b WITH (NOLOCK) ON a.IdAgent = b.IdAgent
 		AND b.ListingStatus = 'Sold'
 		AND a.IdRecord = b.Idlisting
 		AND addrneighborhood = ISNULL(@Neighorhood, addrneighborhood)
@@ -155,7 +155,7 @@ BEGIN
 		,COUNT(*) / @TotalRent AS RentRatio
 	INTO #RentRatio
 	FROM #AgentInquiryListingCount a
-	INNER JOIN [$ListingsLinkedServer$].crm_listings.dbo.DP_DouglasElliman_Listings b WITH (NOLOCK) ON a.IdAgent = b.IdAgent
+	INNER JOIN [ext].[vw_DP_DouglasElliman_Listings] b WITH (NOLOCK) ON a.IdAgent = b.IdAgent
 		AND b.ListingStatus = 'Rent'
 		AND a.IdRecord = b.Idlisting
 		AND addrneighborhood = ISNULL(@Neighorhood, addrneighborhood)

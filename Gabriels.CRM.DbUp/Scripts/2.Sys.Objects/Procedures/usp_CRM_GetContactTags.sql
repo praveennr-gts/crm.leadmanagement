@@ -55,7 +55,7 @@ BEGIN
 	SELECT @IdRole = r.IdRole
 	FROM Roles r
 	INNER JOIN AppUser_Context_Roles c ON r.IdRole = c.IdRole
-	INNER JOIN AppUser_Contexts ac ON c.IdAppUserContext = ac.IdAppUserContext
+	INNER JOIN AppUser_Contexts ac ON c.IdAppUserContext = ac.IdAppUserContext AND ac.IsDefault = 1
 	WHERE ac.IdAppUser = @IdAppUser
 
 	IF (dbo.udf_IsUserAuthorized(@IdAppUser, 'associate-company-send-only-tag') = 1)

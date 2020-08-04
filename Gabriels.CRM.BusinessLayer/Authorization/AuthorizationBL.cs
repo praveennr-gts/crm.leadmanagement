@@ -57,5 +57,22 @@ namespace Gabriels.CRM.BusinessLayer.Authorization
 
 			return result;
 		}
+
+		public HashSet<string> GetPermissionsFromSingleContext(Context context)
+		{
+			var result = new HashSet<string>();
+
+			if (context == null)
+			{
+				return result;
+			}
+
+			foreach (var permission in context.Permissions.Where(permission => !result.Contains(permission)))
+			{
+				result.Add(permission);
+			}
+
+			return result;
+		}
 	}
 }

@@ -28,13 +28,13 @@ BEGIN
 		FROM AppUser_Contexts AC
 		INNER JOIN dbo.Cache_ParentAccounts CP WITH (NOLOCK) ON AC.IdAccountGroup = CP.IdAccountGroup
 			AND AC.IdAccount = CP.IdAccount
-		WHERE AC.IdAppUser = @IdAppUser
+		WHERE AC.IdAppUser = @IdAppUser AND AC.IsDefault = 1
 
 		SELECT @IdRole = r.IdRole
 		FROM Roles r
 		INNER JOIN AppUser_Context_Roles c ON r.IdRole = c.IdRole
 		INNER JOIN AppUser_Contexts ac ON c.IdAppUserContext = ac.IdAppUserContext
-		WHERE ac.IdAppUser = @IdAppUser
+		WHERE ac.IdAppUser = @IdAppUser AND ac.IsDefault = 1
 
 		IF NOT EXISTS (
 				SELECT TOP 1 1

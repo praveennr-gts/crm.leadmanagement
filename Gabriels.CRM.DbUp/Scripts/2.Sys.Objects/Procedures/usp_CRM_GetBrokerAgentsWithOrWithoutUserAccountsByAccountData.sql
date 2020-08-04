@@ -28,7 +28,7 @@ BEGIN
 	INSERT INTO @IdConsultants
 	SELECT A.IdRecord
 	FROM Appuser A
-	INNER JOIN AppUser_Contexts AC ON A.IdAppUser = AC.IdAppUser
+	INNER JOIN AppUser_Contexts AC ON A.IdAppUser = AC.IdAppUser AND AC.IsDefault = 1
 	INNER JOIN AppUser_Context_Roles ACR ON AC.IdAppUserContext = ACR.IdAppUserContext
 	INNER JOIN RolePermissions RP ON RP.IdRole = ACR.IdRole
 	INNER JOIN [Permissions] P ON P.IdPermission = RP.IdPermission

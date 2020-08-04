@@ -29,7 +29,7 @@ BEGIN
 
 		SELECT @CreatorAppUserContext = IdAppUserContext
 		FROM dbo.AppUser_Contexts WITH (NOLOCK)
-		WHERE IdAppUser = @CreatorIdAppUser
+		WHERE IdAppUser = @CreatorIdAppUser AND IsDefault = 1
 
 		IF dbo.[udf_IsUserAuthorizedByContext](@CreatorAppUserContext, 'send-eblast-behalf-multiple-agents') = 1
 			OR dbo.[udf_IsUserAuthorizedByContext](@CreatorAppUserContext, 'send-eblast-behalf-single-agent') = 1
@@ -506,7 +506,7 @@ s have earned us a reputation as skilled property consultants with an effective 
 				,IdAppUserContext = (
 					SELECT TOP 1 IdAppUserContext
 					FROM Appuser_Contexts
-					WHERE IdAppUser = b.IdAppUser
+					WHERE IdAppUser = b.IdAppUser AND IsDefault = 1
 					)
 				,ListingsQueryAccountFilterType = @ListingsQueryAccountFilterType
 				,PrivateListingsQueryAccountFilterType = @PrivateListingsQueryAccountFilterType
@@ -551,9 +551,9 @@ s have earned us a reputation as skilled property consultants with an effective 
 				,LastName = @LastName
 				,AgentEmail = @AccountPrimaryContactEmail
 				,AgentPhoto = @AccountLogo
-				,AgentPhonePrimary = @AccountPrimaryContactPhone
+				,AgentPhonePrimary = CASE WHEN (@IdWebsite IN(170,600,607,617)) THEN '' ELSE @AccountPrimaryContactPhone END
 				,AgentPhoneOffice = @AccountPrimaryContactPhone
-				,AgentPhoneMobile = @AccountPrimaryContactPhone
+				,AgentPhoneMobile = CASE WHEN (@IdWebsite IN(170,600,607,617)) THEN '' ELSE @AccountPrimaryContactPhone END
 				,AgentAddress = REPLACE(@AgentAddressHTML, '<br/>', '')
 				,AgentAddressStreet = @AgentAddressStreet
 				,AgentAddressCity = @AgentAddressCity
@@ -619,7 +619,7 @@ s have earned us a reputation as skilled property consultants with an effective 
 				,IdAppUserContext = (
 					SELECT TOP 1 IdAppUserContext
 					FROM Appuser_Contexts
-					WHERE IdAppUser = @IdAppuser
+					WHERE IdAppUser = @IdAppuser AND IsDefault = 1
 					)
 				,ListingsQueryAccountFilterType = @ListingsQueryAccountFilterType
 				,PrivateListingsQueryAccountFilterType = @PrivateListingsQueryAccountFilterType

@@ -20,6 +20,7 @@ BEGIN
 	DECLARE @IdAppUser INT
 		,@IdWebsite INT
 		,@IdTemplate INT
+		,@IsTeamTemplate BIT
 
 	SELECT @IdAppUser = b.IdAppUser
 		,@IdWebsite = c.IdWebsite
@@ -28,6 +29,15 @@ BEGIN
 	INNER JOIN dbo.Cache_ParentAccounts c WITH (NOLOCK) ON b.IdAccountGroup = c.IdAccountGroup
 		AND b.IdAccount = c.IdAccount
 	WHERE a.IdAppUserContext = @IdAppUserContext
+
+	SELECT @IsTeamTemplate = CASE 
+			WHEN R.RoleName = 'Team'
+				THEN 1
+			ELSE 0
+			END
+	FROM AppUser_Context_Roles ACR
+	INNER JOIN Roles R ON ACR.IdRole = R.IdRole
+	WHERE ACR.IdAppUserContext = @IdAppUserContext
 
 	INSERT INTO Templates (
 		IdWebsite
@@ -41,6 +51,7 @@ BEGIN
 		,ForPrint
 		,ForEmail
 		,ShouldGeneratePreviewImage
+		,IsTeamTemplate
 		)
 	SELECT @IdWebsite
 		,ISNULL(@Name, '')
@@ -53,6 +64,7 @@ BEGIN
 		,@ForPrint
 		,@ForEmail
 		,1
+		,@IsTeamTemplate
 
 	SET @IdTemplate = SCOPE_IDENTITY()
 

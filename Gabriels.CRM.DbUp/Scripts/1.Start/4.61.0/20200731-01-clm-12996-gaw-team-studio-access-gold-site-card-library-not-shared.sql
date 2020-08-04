@@ -1,0 +1,8 @@
+IF NOT EXISTS (
+		SELECT TOP 1 1
+		FROM INFORMATION_SCHEMA.COLUMNS
+		WHERE TABLE_NAME = 'Templates'
+			AND COLUMN_NAME = 'IsTeamTemplate'
+		)
+	ALTER TABLE Templates ADD IsTeamTemplate BIT
+GO

@@ -24,7 +24,7 @@ BEGIN
 		AND a.IdAccount = b.IdAccount
 	INNER JOIN Cache_ParentAccounts cp WITH (NOLOCK) ON b.IdAccountGroup = cp.IdAccountGroup
 		AND b.IdAccount = cp.IdAccount
-	INNER JOIN AppUser_Contexts ac WITH (NOLOCK) ON a.IdAppUser = ac.IdAppUser
+	INNER JOIN AppUser_Contexts ac WITH (NOLOCK) ON a.IdAppUser = ac.IdAppUser AND ac.IsDefault = 1
 	INNER JOIN AppUser_Context_Roles acr WITH (NOLOCK) ON ac.IdAppUserContext = acr.IdAppUserContext
 	INNER JOIN Roles r WITH (NOLOCK) ON acr.IdRole = r.IdRole
 	WHERE a.IdAccountGroup = @IdAccountGroup
@@ -47,7 +47,7 @@ BEGIN
 		AND a.IdAccount = b.IdAccount
 	INNER JOIN Cache_ParentAccounts cp WITH (NOLOCK) ON b.IdAccountGroup = cp.IdAccountGroup
 		AND b.IdAccount = cp.IdAccount
-	INNER JOIN AppUser_Contexts ac WITH (NOLOCK) ON a.IdAppUser = ac.IdAppUser
+	INNER JOIN AppUser_Contexts ac WITH (NOLOCK) ON a.IdAppUser = ac.IdAppUser AND ac.IsDefault = 1
 	INNER JOIN AppUser_Context_Roles acr WITH (NOLOCK) ON ac.IdAppUserContext = acr.IdAppUserContext
 	INNER JOIN Roles r WITH (NOLOCK) ON acr.IdRole = r.IdRole
 	WHERE a.IdAccountGroup = @IdAccountGroup
