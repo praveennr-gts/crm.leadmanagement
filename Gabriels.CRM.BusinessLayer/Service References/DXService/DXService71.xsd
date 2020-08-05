@@ -1,15 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<xs:schema xmlns:tns="http://schemas.datacontract.org/2004/07/Domain.Requests.RequestData.ClientData" elementFormDefault="qualified" targetNamespace="http://schemas.datacontract.org/2004/07/Domain.Requests.RequestData.ClientData" xmlns:xs="http://www.w3.org/2001/XMLSchema">
-  <xs:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd18" namespace="http://schemas.datacontract.org/2004/07/Domain.Requests.RequestData.ClientData.DataSource" />
-  <xs:complexType name="WithCountRequestClient">
-    <xs:sequence>
-      <xs:element minOccurs="0" name="AccountGroupId" type="xs:int" />
-      <xs:element minOccurs="0" name="BackfillClientIds" nillable="true" type="xs:string" />
-      <xs:element minOccurs="0" name="GlsIdClient" type="xs:int" />
-      <xs:element minOccurs="0" name="GlsWLevel" type="xs:int" />
-      <xs:element xmlns:q1="http://schemas.datacontract.org/2004/07/Domain.Requests.RequestData.ClientData.DataSource" minOccurs="0" name="RegionsDataSource" type="q1:RegionsDataSource" />
-      <xs:element minOccurs="0" name="ServiceClientId" type="xs:int" />
-    </xs:sequence>
+<xs:schema xmlns:tns="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.CustomRegions.ByIds.Response" elementFormDefault="qualified" targetNamespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.CustomRegions.ByIds.Response" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.3.2.1/DXService.svc?xsd=xsd7" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized._Common.Response" />
+  <xs:complexType name="CustomRegionsByIdsResponse">
+    <xs:complexContent mixed="false">
+      <xs:extension xmlns:q1="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized._Common.Response" base="q1:ListOfEntitiesResponseOfCustomRenoRegionDiagnosticsDataUM7Ei9oH">
+        <xs:sequence />
+      </xs:extension>
+    </xs:complexContent>
   </xs:complexType>
-  <xs:element name="WithCountRequestClient" nillable="true" type="tns:WithCountRequestClient" />
+  <xs:element name="CustomRegionsByIdsResponse" nillable="true" type="tns:CustomRegionsByIdsResponse" />
 </xs:schema>

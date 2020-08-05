@@ -1,4 +1,5 @@
-﻿using Gabriels.CRM.Common.Enums;
+﻿using Gabriels.CRM.BusinessLayer.Entities.DataMiddleware;
+using Gabriels.CRM.Common.Enums;
 
 namespace Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch
 {
@@ -11,5 +12,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch
 		string GetAlias(ElasticSearchType type);
 
 		string GetUri(ElasticSearchType type);
+
+		ConnectionDetails GetConnectionDetails(ElasticSearchType type);
 	}
 }

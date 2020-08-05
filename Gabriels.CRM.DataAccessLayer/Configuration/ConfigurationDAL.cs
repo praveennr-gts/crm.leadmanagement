@@ -164,5 +164,11 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 				IdWebsite = idWebsite
 			});
 		}
+
+		public async Task<GetCustomSiteVariablesInfo> GetCustomSiteVariablesAsync(int idWebsite)
+		{
+			return await QueryFirstOrDefaultAsync<GetCustomSiteVariablesInfo>("usp_Configuration_GetCustomSiteVariables",
+				new { IdWebsite = idWebsite });
+		}
 	}
 }

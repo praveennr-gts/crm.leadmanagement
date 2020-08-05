@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<SavedWcfConfigurationInformation xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" Version="9.1" CheckSum="3ub8RjGdodrfkS6xA7jDn0p/5CA=">
+<SavedWcfConfigurationInformation xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" Version="9.1" CheckSum="lc/+wCHdQ32O8Pl8p8oil3Tdxg4=">
   <bindingConfigurations>
     <bindingConfiguration bindingType="basicHttpBinding" name="HttpEndpoint">
       <properties>
@@ -230,10 +230,10 @@
     </bindingConfiguration>
   </bindingConfigurations>
   <endpoints>
-    <endpoint name="NetTcpEndpoint" contract="DXService.IRenoDxService" bindingType="netTcpBinding" address="net.tcp://bv-dev01.gtsro.gabriels.net/RENO/v8.1.0/DXService.svc" bindingConfiguration="NetTcpEndpoint">
+    <endpoint name="NetTcpEndpoint" contract="DXService.IRenoDxService" bindingType="netTcpBinding" address="net.tcp://vmweb7-152.gpweb.gabriels.net/RENO/v8.3.2.1/DXService.svc" bindingConfiguration="NetTcpEndpoint">
       <properties>
         <property path="/address" isComplexType="false" isExplicitlyDefined="true" clrType="System.Uri, System, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089">
-          <serializedValue>net.tcp://bv-dev01.gtsro.gabriels.net/RENO/v8.1.0/DXService.svc</serializedValue>
+          <serializedValue>net.tcp://vmweb7-152.gpweb.gabriels.net/RENO/v8.3.2.1/DXService.svc</serializedValue>
         </property>
         <property path="/behaviorConfiguration" isComplexType="false" isExplicitlyDefined="false" clrType="System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089">
           <serializedValue />
@@ -315,10 +315,10 @@
         </property>
       </properties>
     </endpoint>
-    <endpoint name="HttpEndpoint" contract="DXService.IRenoDxService" bindingType="basicHttpBinding" address="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc/get" bindingConfiguration="HttpEndpoint">
+    <endpoint name="HttpEndpoint" contract="DXService.IRenoDxService" bindingType="basicHttpBinding" address="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.3.2.1/DXService.svc/get" bindingConfiguration="HttpEndpoint">
       <properties>
         <property path="/address" isComplexType="false" isExplicitlyDefined="true" clrType="System.Uri, System, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089">
-          <serializedValue>http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc/get</serializedValue>
+          <serializedValue>http://client-xcelerate.dx-production.gabriels.net/RENO/v8.3.2.1/DXService.svc/get</serializedValue>
         </property>
         <property path="/behaviorConfiguration" isComplexType="false" isExplicitlyDefined="false" clrType="System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089">
           <serializedValue />

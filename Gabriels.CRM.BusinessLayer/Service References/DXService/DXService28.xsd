@@ -1,21 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<xs:schema xmlns:tns="http://schemas.datacontract.org/2004/07/Domain.Requests" elementFormDefault="qualified" targetNamespace="http://schemas.datacontract.org/2004/07/Domain.Requests" xmlns:xs="http://www.w3.org/2001/XMLSchema">
-  <xs:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd4" namespace="http://schemas.datacontract.org/2004/07/Domain.Requests.Override" />
-  <xs:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd16" namespace="http://schemas.datacontract.org/2004/07/Domain.Requests.RequestData" />
-  <xs:complexType name="WithOverrideRequest">
+<xs:schema xmlns:tns="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.SchoolDistricts.DirectChildRegionsByParent.Response.Result" elementFormDefault="qualified" targetNamespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.SchoolDistricts.DirectChildRegionsByParent.Response.Result" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:complexType name="ArrayOfSchoolDistrictRegion">
     <xs:sequence>
-      <xs:element xmlns:q1="http://schemas.datacontract.org/2004/07/Domain.Requests.Override" minOccurs="0" name="OverrideContext" nillable="true" type="q1:OverrideContext" />
+      <xs:element minOccurs="0" maxOccurs="unbounded" name="SchoolDistrictRegion" nillable="true" type="tns:SchoolDistrictRegion" />
     </xs:sequence>
   </xs:complexType>
-  <xs:element name="WithOverrideRequest" nillable="true" type="tns:WithOverrideRequest" />
-  <xs:complexType name="WithCountRequest">
-    <xs:complexContent mixed="false">
-      <xs:extension base="tns:WithOverrideRequest">
-        <xs:sequence>
-          <xs:element xmlns:q2="http://schemas.datacontract.org/2004/07/Domain.Requests.RequestData" minOccurs="0" name="WithCountRequestData" nillable="true" type="q2:WithCountRequestData" />
-        </xs:sequence>
-      </xs:extension>
-    </xs:complexContent>
+  <xs:element name="ArrayOfSchoolDistrictRegion" nillable="true" type="tns:ArrayOfSchoolDistrictRegion" />
+  <xs:complexType name="SchoolDistrictRegion">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Id" type="xs:decimal" />
+      <xs:element minOccurs="0" name="Name" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="SeoPath" nillable="true" type="xs:string" />
+    </xs:sequence>
   </xs:complexType>
-  <xs:element name="WithCountRequest" nillable="true" type="tns:WithCountRequest" />
+  <xs:element name="SchoolDistrictRegion" nillable="true" type="tns:SchoolDistrictRegion" />
 </xs:schema>

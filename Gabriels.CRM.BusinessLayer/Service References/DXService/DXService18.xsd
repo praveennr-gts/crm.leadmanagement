@@ -1,15 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<xs:schema xmlns:tns="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Dimensions.BySeoPaths.Request" elementFormDefault="qualified" targetNamespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Dimensions.BySeoPaths.Request" xmlns:xs="http://www.w3.org/2001/XMLSchema">
-  <xs:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd5" namespace="http://schemas.microsoft.com/2003/10/Serialization/Arrays" />
-  <xs:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd3" namespace="http://schemas.datacontract.org/2004/07/Domain.Requests" />
-  <xs:complexType name="DimensionsBySeoPathsRequest">
+<xs:schema xmlns:tns="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByName.WithCount.Request" elementFormDefault="qualified" targetNamespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByName.WithCount.Request" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.3.2.1/DXService.svc?xsd=xsd5" namespace="http://schemas.microsoft.com/2003/10/Serialization/Arrays" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.3.2.1/DXService.svc?xsd=xsd29" namespace="http://schemas.datacontract.org/2004/07/Domain.Requests.Sort" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.3.2.1/DXService.svc?xsd=xsd3" namespace="http://schemas.datacontract.org/2004/07/Domain.Requests" />
+  <xs:complexType name="RegionsByNameWithCountRequest">
     <xs:complexContent mixed="false">
-      <xs:extension xmlns:q1="http://schemas.datacontract.org/2004/07/Domain.Requests" base="q1:WithOverrideRequest">
+      <xs:extension xmlns:q1="http://schemas.datacontract.org/2004/07/Domain.Requests" base="q1:WithCountRequest">
         <xs:sequence>
-          <xs:element xmlns:q2="http://schemas.microsoft.com/2003/10/Serialization/Arrays" minOccurs="0" name="SeoPaths" nillable="true" type="q2:ArrayOfstring" />
+          <xs:element minOccurs="0" name="MaxResultsNumber" type="xs:int" />
+          <xs:element minOccurs="0" name="Offset" type="xs:int" />
+          <xs:element xmlns:q2="http://schemas.microsoft.com/2003/10/Serialization/Arrays" minOccurs="0" name="ParentsSeoPaths" nillable="true" type="q2:ArrayOfstring" />
+          <xs:element minOccurs="0" name="SearchTerm" nillable="true" type="xs:string" />
+          <xs:element xmlns:q3="http://schemas.datacontract.org/2004/07/Domain.Requests.Sort" minOccurs="0" name="SortType" type="q3:SortType" />
+          <xs:element minOccurs="0" name="SrLevels" nillable="true" type="xs:base64Binary" />
         </xs:sequence>
       </xs:extension>
     </xs:complexContent>
   </xs:complexType>
-  <xs:element name="DimensionsBySeoPathsRequest" nillable="true" type="tns:DimensionsBySeoPathsRequest" />
+  <xs:element name="RegionsByNameWithCountRequest" nillable="true" type="tns:RegionsByNameWithCountRequest" />
 </xs:schema>

@@ -2,15 +2,17 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Gabriels.CRM.BusinessLayer.ConfigurationProviders.Endeca;
 using Gabriels.CRM.BusinessLayer.DXService;
 using Gabriels.CRM.BusinessLayer.DXServiceProxy;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.DataMiddleware;
 using Gabriels.CRM.BusinessLayer.Entities.DX;
-using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.Common.Authorization;
+using Gabriels.CRM.Common.Enums;
 using Gabriels.CRM.Common.Utilities;
+using Gabriels.CRM.DataAccessLayer.Entities.Configuration;
+using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;
+using Gabriels.CRM.DataAccessLayerContracts.Configuration;
 using Moq;
 using NUnit.Framework;
 
@@ -25,20 +27,20 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			//Arrange
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 			var dxServiceClientProvider = new Mock<IDXServiceProviderBL>();
-			var connectionProvider = new Mock<IEndecaConfigurationProvider>();
+			var elasticSearchConfigurationProvider = new Mock<IElasticSearchConfigurationProvider>();
+			var configurationDAL = new Mock<IConfigurationDAL>();
 			var renoDXService = new Mock<IRenoDxService>();
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
 				.Returns(new ApplicationUser { Website = new Website { IdWebsite = 0 } });
 			dxServiceClientProvider.Setup(proxy => proxy.GetDXServiceInstanceAsync())
 				.ReturnsAsync(renoDXService.Object);
-			connectionProvider.Setup(proxy => proxy.GetConnectionInfoAsync(It.IsAny<int>(), It.IsAny<PipelineType>()))
-				.ReturnsAsync((ConnectionDetails)null);
+			elasticSearchConfigurationProvider.Setup(provider => provider.GetConnectionDetails(ElasticSearchType.Listings)).Returns(new ConnectionDetails());
 
-			var dxServiceProxyBL = new DXServiceProxyBL(applicationUserProvider.Object, dxServiceClientProvider.Object, connectionProvider.Object);
+			var dxServiceProxyBL = new DXServiceProxyBL(applicationUserProvider.Object, dxServiceClientProvider.Object, elasticSearchConfigurationProvider.Object, configurationDAL.Object);
 
 			//Act
-			var result = await dxServiceProxyBL.GetRegionsByNameWithCountAsync(It.IsAny<String>(), It.IsAny<String>(), new List<int>(0));
+			var result = await dxServiceProxyBL.GetRegionsByNameWithCountAsync(It.IsAny<String>(), new List<int>(0));
 
 			//Assert
 			Assert.AreEqual(result, new List<LocationSuggestResult>());
@@ -50,7 +52,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			//Arrange
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 			var dxServiceClientProvider = new Mock<IDXServiceProviderBL>();
-			var connectionProvider = new Mock<IEndecaConfigurationProvider>();
+			var elasticSearchConfigurationProvider = new Mock<IElasticSearchConfigurationProvider>();
+			var configurationDAL = new Mock<IConfigurationDAL>();
 			var renoDXService = new Mock<IRenoDxService>();
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
@@ -62,13 +65,15 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 				});
 			dxServiceClientProvider.Setup(proxy => proxy.GetDXServiceInstanceAsync())
 				.ReturnsAsync(renoDXService.Object);
-			connectionProvider.Setup(proxy => proxy.GetConnectionInfoAsync(It.IsAny<int>(), It.IsAny<PipelineType>()))
-				.ReturnsAsync(new ConnectionDetails());
+			elasticSearchConfigurationProvider
+				.Setup(provider => provider.GetConnectionDetails(ElasticSearchType.Listings))
+				.Returns(new ConnectionDetails { Host = "172.20.1.63", Index = "listings", Port = 9200 });
+			configurationDAL.Setup(dal => dal.GetCustomSiteVariablesAsync(0)).Returns(Task.FromResult(new GetCustomSiteVariablesInfo()));
 
-			var dxServiceProxyBL = new DXServiceProxyBL(applicationUserProvider.Object, dxServiceClientProvider.Object, connectionProvider.Object);
+			var dxServiceProxyBL = new DXServiceProxyBL(applicationUserProvider.Object, dxServiceClientProvider.Object, elasticSearchConfigurationProvider.Object, configurationDAL.Object);
 
 			//Act
-			var result = await dxServiceProxyBL.GetRegionsByNameWithCountAsync(It.IsAny<String>(), It.IsAny<String>(), new List<int>(0));
+			var result = await dxServiceProxyBL.GetRegionsByNameWithCountAsync(It.IsAny<String>(), new List<int>(0));
 
 			//Assert
 			Assert.AreEqual(result, new List<LocationSuggestResult>());
@@ -80,7 +85,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			//Arrange
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 			var dxServiceClientProvider = new Mock<IDXServiceProviderBL>();
-			var connectionProvider = new Mock<IEndecaConfigurationProvider>();
+			var elasticSearchConfigurationProvider = new Mock<IElasticSearchConfigurationProvider>();
+			var configurationDAL = new Mock<IConfigurationDAL>();
 			var renoDXService = new Mock<IRenoDxService>();
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
@@ -93,13 +99,15 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 				});
 			dxServiceClientProvider.Setup(proxy => proxy.GetDXServiceInstanceAsync())
 				.ReturnsAsync(renoDXService.Object);
-			connectionProvider.Setup(proxy => proxy.GetConnectionInfoAsync(It.IsAny<int>(), It.IsAny<PipelineType>()))
-				.ReturnsAsync(new ConnectionDetails());
+			elasticSearchConfigurationProvider
+				.Setup(provider => provider.GetConnectionDetails(ElasticSearchType.Listings))
+				.Returns(new ConnectionDetails { Host = "172.20.1.63", Index = "listings", Port = 9200 });
+			configurationDAL.Setup(dal => dal.GetCustomSiteVariablesAsync(0)).Returns(Task.FromResult(new GetCustomSiteVariablesInfo()));
 
-			var dxServiceProxyBL = new DXServiceProxyBL(applicationUserProvider.Object, dxServiceClientProvider.Object, connectionProvider.Object);
+			var dxServiceProxyBL = new DXServiceProxyBL(applicationUserProvider.Object, dxServiceClientProvider.Object, elasticSearchConfigurationProvider.Object, configurationDAL.Object);
 
 			//Act
-			var result = await dxServiceProxyBL.GetRegionsByNameWithCountAsync(It.IsAny<String>(), It.IsAny<String>(), new List<int>(0));
+			var result = await dxServiceProxyBL.GetRegionsByNameWithCountAsync(It.IsAny<String>(), new List<int>(0));
 
 			//Assert
 			Assert.AreEqual(result.ToList().Count, 1);
@@ -112,7 +120,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			//Arrange
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 			var dxServiceClientProvider = new Mock<IDXServiceProviderBL>();
-			var connectionProvider = new Mock<IEndecaConfigurationProvider>();
+			var elasticSearchConfigurationProvider = new Mock<IElasticSearchConfigurationProvider>();
+			var configurationDAL = new Mock<IConfigurationDAL>();
 			var renoDXService = new Mock<IRenoDxService>();
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
@@ -127,7 +136,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 						{
 							Region = new RenoRegion
 							{
-								SRLevel = (double) EndecaRegionLevels.Neighborhood,
+								SRLevel = (double) RegionLevels.Neighborhood,
 								Name = "NeighborhoodName",
 								City = "CityName",
 								StateAbbreviation = "StateAbbreviationName",
@@ -138,13 +147,15 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 				});
 			dxServiceClientProvider.Setup(proxy => proxy.GetDXServiceInstanceAsync())
 				.ReturnsAsync(renoDXService.Object);
-			connectionProvider.Setup(proxy => proxy.GetConnectionInfoAsync(It.IsAny<int>(), It.IsAny<PipelineType>()))
-				.ReturnsAsync(new ConnectionDetails());
+			elasticSearchConfigurationProvider
+				.Setup(provider => provider.GetConnectionDetails(ElasticSearchType.Listings))
+				.Returns(new ConnectionDetails { Host = "172.20.1.63", Index = "listings", Port = 9200 });
+			configurationDAL.Setup(dal => dal.GetCustomSiteVariablesAsync(0)).Returns(Task.FromResult(new GetCustomSiteVariablesInfo()));
 
-			var dxServiceProxyBL = new DXServiceProxyBL(applicationUserProvider.Object, dxServiceClientProvider.Object, connectionProvider.Object);
+			var dxServiceProxyBL = new DXServiceProxyBL(applicationUserProvider.Object, dxServiceClientProvider.Object, elasticSearchConfigurationProvider.Object, configurationDAL.Object);
 
 			//Act
-			var result = await dxServiceProxyBL.GetRegionsByNameWithCountAsync(It.IsAny<String>(), It.IsAny<String>(), new List<int>(0));
+			var result = await dxServiceProxyBL.GetRegionsByNameWithCountAsync(It.IsAny<String>(), new List<int>(0));
 
 			//Assert
 			Assert.AreEqual(result.First().SuggestFull,
@@ -157,7 +168,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			//Arrange
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 			var dxServiceClientProvider = new Mock<IDXServiceProviderBL>();
-			var connectionProvider = new Mock<IEndecaConfigurationProvider>();
+			var elasticSearchConfigurationProvider = new Mock<IElasticSearchConfigurationProvider>();
+			var configurationDAL = new Mock<IConfigurationDAL>();
 			var renoDXService = new Mock<IRenoDxService>();
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
@@ -172,7 +184,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 						{
 							Region = new RenoRegion
 							{
-								SRLevel = (double) EndecaRegionLevels.City,
+								SRLevel = (double) RegionLevels.City,
 								Name = "CityName",
 								StateAbbreviation = "StateAbbreviationName",
 								CountryAbbreviation = "CountryAbbreviationName"
@@ -182,13 +194,15 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 				});
 			dxServiceClientProvider.Setup(proxy => proxy.GetDXServiceInstanceAsync())
 				.ReturnsAsync(renoDXService.Object);
-			connectionProvider.Setup(proxy => proxy.GetConnectionInfoAsync(It.IsAny<int>(), It.IsAny<PipelineType>()))
-				.ReturnsAsync(new ConnectionDetails());
+			elasticSearchConfigurationProvider
+				.Setup(provider => provider.GetConnectionDetails(ElasticSearchType.Listings))
+				.Returns(new ConnectionDetails { Host = "172.20.1.63", Index = "listings", Port = 9200 });
+			configurationDAL.Setup(dal => dal.GetCustomSiteVariablesAsync(0)).Returns(Task.FromResult(new GetCustomSiteVariablesInfo()));
 
-			var dxServiceProxyBL = new DXServiceProxyBL(applicationUserProvider.Object, dxServiceClientProvider.Object, connectionProvider.Object);
+			var dxServiceProxyBL = new DXServiceProxyBL(applicationUserProvider.Object, dxServiceClientProvider.Object, elasticSearchConfigurationProvider.Object, configurationDAL.Object);
 
 			//Act
-			var result = await dxServiceProxyBL.GetRegionsByNameWithCountAsync(It.IsAny<String>(), It.IsAny<String>(), new List<int>(0));
+			var result = await dxServiceProxyBL.GetRegionsByNameWithCountAsync(It.IsAny<String>(), new List<int>(0));
 
 			//Assert
 			Assert.AreEqual(result.First().SuggestFull, "CityName, StateAbbreviationName, CountryAbbreviationName");
@@ -200,7 +214,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			//Arrange
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 			var dxServiceClientProvider = new Mock<IDXServiceProviderBL>();
-			var connectionProvider = new Mock<IEndecaConfigurationProvider>();
+			var elasticSearchConfigurationProvider = new Mock<IElasticSearchConfigurationProvider>();
+			var configurationDAL = new Mock<IConfigurationDAL>();
 			var renoDXService = new Mock<IRenoDxService>();
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
@@ -215,7 +230,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 						{
 							Region = new RenoRegion
 							{
-								SRLevel = (double) EndecaRegionLevels.State,
+								SRLevel = (double) RegionLevels.State,
 								Name = "StateName",
 								CountryAbbreviation = "CountryAbbreviationName"
 							}
@@ -224,13 +239,15 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 				});
 			dxServiceClientProvider.Setup(proxy => proxy.GetDXServiceInstanceAsync())
 				.ReturnsAsync(renoDXService.Object);
-			connectionProvider.Setup(proxy => proxy.GetConnectionInfoAsync(It.IsAny<int>(), It.IsAny<PipelineType>()))
-				.ReturnsAsync(new ConnectionDetails());
+			elasticSearchConfigurationProvider
+				.Setup(provider => provider.GetConnectionDetails(ElasticSearchType.Listings))
+				.Returns(new ConnectionDetails { Host = "172.20.1.63", Index = "listings", Port = 9200 });
+			configurationDAL.Setup(dal => dal.GetCustomSiteVariablesAsync(0)).Returns(Task.FromResult(new GetCustomSiteVariablesInfo()));
 
-			var dxServiceProxyBL = new DXServiceProxyBL(applicationUserProvider.Object, dxServiceClientProvider.Object, connectionProvider.Object);
+			var dxServiceProxyBL = new DXServiceProxyBL(applicationUserProvider.Object, dxServiceClientProvider.Object, elasticSearchConfigurationProvider.Object, configurationDAL.Object);
 
 			//Act
-			var result = await dxServiceProxyBL.GetRegionsByNameWithCountAsync(It.IsAny<String>(), It.IsAny<String>(), new List<int>(0));
+			var result = await dxServiceProxyBL.GetRegionsByNameWithCountAsync(It.IsAny<String>(), new List<int>(0));
 
 			//Assert
 			Assert.AreEqual(result.First().SuggestFull, "StateName, CountryAbbreviationName");
@@ -242,7 +259,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			//Arrange
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 			var dxServiceClientProvider = new Mock<IDXServiceProviderBL>();
-			var connectionProvider = new Mock<IEndecaConfigurationProvider>();
+			var elasticSearchConfigurationProvider = new Mock<IElasticSearchConfigurationProvider>();
+			var configurationDAL = new Mock<IConfigurationDAL>();
 			var renoDXService = new Mock<IRenoDxService>();
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
@@ -254,8 +272,11 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 				});
 			dxServiceClientProvider.Setup(proxy => proxy.GetDXServiceInstanceAsync())
 				.ReturnsAsync(renoDXService.Object);
+			elasticSearchConfigurationProvider
+				.Setup(provider => provider.GetConnectionDetails(ElasticSearchType.Listings))
+				.Returns(new ConnectionDetails { Host = "172.20.1.63", Index = "listings", Port = 9200 });
 
-			var dxServiceProxyBL = new DXServiceProxyBL(applicationUserProvider.Object, dxServiceClientProvider.Object, connectionProvider.Object);
+			var dxServiceProxyBL = new DXServiceProxyBL(applicationUserProvider.Object, dxServiceClientProvider.Object, elasticSearchConfigurationProvider.Object, configurationDAL.Object);
 
 			//Act
 			var result = await dxServiceProxyBL.GetRegionsByNameAsync(It.IsAny<String>(), new List<int>(0));
@@ -270,7 +291,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			//Arrange
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 			var dxServiceClientProvider = new Mock<IDXServiceProviderBL>();
-			var connectionProvider = new Mock<IEndecaConfigurationProvider>();
+			var elasticSearchConfigurationProvider = new Mock<IElasticSearchConfigurationProvider>();
+			var configurationDAL = new Mock<IConfigurationDAL>();
 			var renoDXService = new Mock<IRenoDxService>();
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
@@ -283,10 +305,11 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 				});
 			dxServiceClientProvider.Setup(proxy => proxy.GetDXServiceInstanceAsync())
 				.ReturnsAsync(renoDXService.Object);
-			connectionProvider.Setup(proxy => proxy.GetConnectionInfoAsync(It.IsAny<int>(), It.IsAny<PipelineType>()))
-				.ReturnsAsync(new ConnectionDetails());
+			elasticSearchConfigurationProvider
+				.Setup(provider => provider.GetConnectionDetails(ElasticSearchType.Listings))
+				.Returns(new ConnectionDetails { Host = "172.20.1.63", Index = "listings", Port = 9200 });
 
-			var dxServiceProxyBL = new DXServiceProxyBL(applicationUserProvider.Object, dxServiceClientProvider.Object, connectionProvider.Object);
+			var dxServiceProxyBL = new DXServiceProxyBL(applicationUserProvider.Object, dxServiceClientProvider.Object, elasticSearchConfigurationProvider.Object, configurationDAL.Object);
 
 			//Act
 			var result = await dxServiceProxyBL.GetRegionsByNameAsync(It.IsAny<String>(), new List<int>(0));
@@ -302,7 +325,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			//Arrange
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 			var dxServiceClientProvider = new Mock<IDXServiceProviderBL>();
-			var connectionProvider = new Mock<IEndecaConfigurationProvider>();
+			var elasticSearchConfigurationProvider = new Mock<IElasticSearchConfigurationProvider>();
+			var configurationDAL = new Mock<IConfigurationDAL>();
 			var renoDXService = new Mock<IRenoDxService>();
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
@@ -315,7 +339,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 					{
 						new RenoRegion
 						{
-							SRLevel = (double) EndecaRegionLevels.Neighborhood,
+							SRLevel = (double) RegionLevels.Neighborhood,
 							Name = "NeighborhoodName",
 							City = "CityName",
 							StateAbbreviation = "StateAbbreviationName",
@@ -325,10 +349,11 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 				});
 			dxServiceClientProvider.Setup(proxy => proxy.GetDXServiceInstanceAsync())
 				.ReturnsAsync(renoDXService.Object);
-			connectionProvider.Setup(proxy => proxy.GetConnectionInfoAsync(It.IsAny<int>(), It.IsAny<PipelineType>()))
-				.ReturnsAsync(new ConnectionDetails());
+			elasticSearchConfigurationProvider
+				.Setup(provider => provider.GetConnectionDetails(ElasticSearchType.Listings))
+				.Returns(new ConnectionDetails { Host = "172.20.1.63", Index = "listings", Port = 9200 });
 
-			var dxServiceProxyBL = new DXServiceProxyBL(applicationUserProvider.Object, dxServiceClientProvider.Object, connectionProvider.Object);
+			var dxServiceProxyBL = new DXServiceProxyBL(applicationUserProvider.Object, dxServiceClientProvider.Object, elasticSearchConfigurationProvider.Object, configurationDAL.Object);
 
 			//Act
 			var result = await dxServiceProxyBL.GetRegionsByNameAsync(It.IsAny<String>(), new List<int>(0));
@@ -344,7 +369,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			//Arrange
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 			var dxServiceClientProvider = new Mock<IDXServiceProviderBL>();
-			var connectionProvider = new Mock<IEndecaConfigurationProvider>();
+			var elasticSearchConfigurationProvider = new Mock<IElasticSearchConfigurationProvider>();
+			var configurationDAL = new Mock<IConfigurationDAL>();
 			var renoDXService = new Mock<IRenoDxService>();
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
@@ -357,7 +383,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 					{
 						new RenoRegion
 						{
-							SRLevel = (double) EndecaRegionLevels.City,
+							SRLevel = (double) RegionLevels.City,
 							Name = "CityName",
 							StateAbbreviation = "StateAbbreviationName",
 							CountryAbbreviation = "CountryAbbreviationName"
@@ -366,10 +392,11 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 				});
 			dxServiceClientProvider.Setup(proxy => proxy.GetDXServiceInstanceAsync())
 				.ReturnsAsync(renoDXService.Object);
-			connectionProvider.Setup(proxy => proxy.GetConnectionInfoAsync(It.IsAny<int>(), It.IsAny<PipelineType>()))
-				.ReturnsAsync(new ConnectionDetails());
+			elasticSearchConfigurationProvider
+				.Setup(provider => provider.GetConnectionDetails(ElasticSearchType.Listings))
+				.Returns(new ConnectionDetails { Host = "172.20.1.63", Index = "listings", Port = 9200 });
 
-			var dxServiceProxyBL = new DXServiceProxyBL(applicationUserProvider.Object, dxServiceClientProvider.Object, connectionProvider.Object);
+			var dxServiceProxyBL = new DXServiceProxyBL(applicationUserProvider.Object, dxServiceClientProvider.Object, elasticSearchConfigurationProvider.Object, configurationDAL.Object);
 
 			//Act
 			var result = await dxServiceProxyBL.GetRegionsByNameAsync(It.IsAny<String>(), new List<int>(0));
@@ -384,7 +411,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			//Arrange
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 			var dxServiceClientProvider = new Mock<IDXServiceProviderBL>();
-			var connectionProvider = new Mock<IEndecaConfigurationProvider>();
+			var elasticSearchConfigurationProvider = new Mock<IElasticSearchConfigurationProvider>();
+			var configurationDAL = new Mock<IConfigurationDAL>();
 			var renoDXService = new Mock<IRenoDxService>();
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
@@ -397,7 +425,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 					{
 						new RenoRegion
 						{
-							SRLevel = (double) EndecaRegionLevels.State,
+							SRLevel = (double) RegionLevels.State,
 							Name = "StateName",
 							CountryAbbreviation = "CountryAbbreviationName"
 						}
@@ -405,10 +433,11 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 				});
 			dxServiceClientProvider.Setup(proxy => proxy.GetDXServiceInstanceAsync())
 				.ReturnsAsync(renoDXService.Object);
-			connectionProvider.Setup(proxy => proxy.GetConnectionInfoAsync(It.IsAny<int>(), It.IsAny<PipelineType>()))
-				.ReturnsAsync(new ConnectionDetails());
+			elasticSearchConfigurationProvider
+				.Setup(provider => provider.GetConnectionDetails(ElasticSearchType.Listings))
+				.Returns(new ConnectionDetails { Host = "172.20.1.63", Index = "listings", Port = 9200 });
 
-			var dxServiceProxyBL = new DXServiceProxyBL(applicationUserProvider.Object, dxServiceClientProvider.Object, connectionProvider.Object);
+			var dxServiceProxyBL = new DXServiceProxyBL(applicationUserProvider.Object, dxServiceClientProvider.Object, elasticSearchConfigurationProvider.Object, configurationDAL.Object);
 
 			//Act
 			var result = await dxServiceProxyBL.GetRegionsByNameAsync(It.IsAny<String>(), new List<int>(0));
@@ -423,17 +452,19 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			//Arrange
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 			var dxServiceClientProvider = new Mock<IDXServiceProviderBL>();
-			var connectionProvider = new Mock<IEndecaConfigurationProvider>();
+			var elasticSearchConfigurationProvider = new Mock<IElasticSearchConfigurationProvider>();
+			var configurationDAL = new Mock<IConfigurationDAL>();
 			var renoDXService = new Mock<IRenoDxService>();
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
 				.Returns(new ApplicationUser { Website = new Website { IdWebsite = 0 } });
 			dxServiceClientProvider.Setup(proxy => proxy.GetDXServiceInstanceAsync())
 				.ReturnsAsync(renoDXService.Object);
-			connectionProvider.Setup(proxy => proxy.GetConnectionInfoAsync(It.IsAny<int>(), It.IsAny<PipelineType>()))
-				.ReturnsAsync((ConnectionDetails)null);
+			elasticSearchConfigurationProvider
+				.Setup(provider => provider.GetConnectionDetails(ElasticSearchType.Listings))
+				.Returns(new ConnectionDetails { Host = "172.20.1.63", Index = "listings", Port = 9200 });
 
-			var dxServiceProxyBL = new DXServiceProxyBL(applicationUserProvider.Object, dxServiceClientProvider.Object, connectionProvider.Object);
+			var dxServiceProxyBL = new DXServiceProxyBL(applicationUserProvider.Object, dxServiceClientProvider.Object, elasticSearchConfigurationProvider.Object, configurationDAL.Object);
 
 			//Act
 			var result = await dxServiceProxyBL.GetRegionsByRegionIdsAsync(It.IsAny<List<decimal>>());
@@ -448,17 +479,19 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			//Arrange
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 			var dxServiceClientProvider = new Mock<IDXServiceProviderBL>();
-			var connectionProvider = new Mock<IEndecaConfigurationProvider>();
+			var elasticSearchConfigurationProvider = new Mock<IElasticSearchConfigurationProvider>();
+			var configurationDAL = new Mock<IConfigurationDAL>();
 			var renoDXService = new Mock<IRenoDxService>();
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
 				.Returns(new ApplicationUser { Website = new Website { IdWebsite = 0 } });
 			dxServiceClientProvider.Setup(proxy => proxy.GetDXServiceInstanceAsync())
 				.ReturnsAsync(renoDXService.Object);
-			connectionProvider.Setup(proxy => proxy.GetConnectionInfoAsync(It.IsAny<int>(), It.IsAny<PipelineType>()))
-				.ReturnsAsync((ConnectionDetails)null);
+			elasticSearchConfigurationProvider
+				.Setup(provider => provider.GetConnectionDetails(ElasticSearchType.Listings))
+				.Returns(new ConnectionDetails { Host = "172.20.1.63", Index = "listings", Port = 9200 });
 
-			var dxServiceProxyBL = new DXServiceProxyBL(applicationUserProvider.Object, dxServiceClientProvider.Object, connectionProvider.Object);
+			var dxServiceProxyBL = new DXServiceProxyBL(applicationUserProvider.Object, dxServiceClientProvider.Object, elasticSearchConfigurationProvider.Object, configurationDAL.Object);
 
 			//Act
 			var result = await dxServiceProxyBL.GetRegionsByRegionIdsAsync(new List<decimal>());
@@ -473,17 +506,19 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			//Arrange
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 			var dxServiceClientProvider = new Mock<IDXServiceProviderBL>();
-			var connectionProvider = new Mock<IEndecaConfigurationProvider>();
+			var elasticSearchConfigurationProvider = new Mock<IElasticSearchConfigurationProvider>();
+			var configurationDAL = new Mock<IConfigurationDAL>();
 			var renoDXService = new Mock<IRenoDxService>();
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
 				.Returns(new ApplicationUser { Website = new Website { IdWebsite = 0 } });
 			dxServiceClientProvider.Setup(proxy => proxy.GetDXServiceInstanceAsync())
 				.ReturnsAsync(renoDXService.Object);
-			connectionProvider.Setup(proxy => proxy.GetConnectionInfoAsync(It.IsAny<int>(), It.IsAny<PipelineType>()))
-				.ReturnsAsync((ConnectionDetails)null);
+			elasticSearchConfigurationProvider
+				.Setup(provider => provider.GetConnectionDetails(ElasticSearchType.Listings))
+				.Returns(new ConnectionDetails());
 
-			var dxServiceProxyBL = new DXServiceProxyBL(applicationUserProvider.Object, dxServiceClientProvider.Object, connectionProvider.Object);
+			var dxServiceProxyBL = new DXServiceProxyBL(applicationUserProvider.Object, dxServiceClientProvider.Object, elasticSearchConfigurationProvider.Object, configurationDAL.Object);
 
 			//Act
 			var result = await dxServiceProxyBL.GetRegionsByRegionIdsAsync(It.IsAny<List<decimal>>());
@@ -498,7 +533,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			//Arrange
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 			var dxServiceClientProvider = new Mock<IDXServiceProviderBL>();
-			var connectionProvider = new Mock<IEndecaConfigurationProvider>();
+			var elasticSearchConfigurationProvider = new Mock<IElasticSearchConfigurationProvider>();
+			var configurationDAL = new Mock<IConfigurationDAL>();
 			var renoDXService = new Mock<IRenoDxService>();
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
@@ -510,10 +546,11 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 				});
 			dxServiceClientProvider.Setup(proxy => proxy.GetDXServiceInstanceAsync())
 				.ReturnsAsync(renoDXService.Object);
-			connectionProvider.Setup(proxy => proxy.GetConnectionInfoAsync(It.IsAny<int>(), It.IsAny<PipelineType>()))
-				.ReturnsAsync(new ConnectionDetails());
+			elasticSearchConfigurationProvider
+				.Setup(provider => provider.GetConnectionDetails(ElasticSearchType.Listings))
+				.Returns(new ConnectionDetails { Host = "172.20.1.63", Index = "listings", Port = 9200 });
 
-			var dxServiceProxyBL = new DXServiceProxyBL(applicationUserProvider.Object, dxServiceClientProvider.Object, connectionProvider.Object);
+			var dxServiceProxyBL = new DXServiceProxyBL(applicationUserProvider.Object, dxServiceClientProvider.Object, elasticSearchConfigurationProvider.Object, configurationDAL.Object);
 
 			//Act
 			var result = await dxServiceProxyBL.GetRegionsByRegionIdsAsync(new List<decimal>() { 1 });
@@ -528,7 +565,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			//Arrange
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 			var dxServiceClientProvider = new Mock<IDXServiceProviderBL>();
-			var connectionProvider = new Mock<IEndecaConfigurationProvider>();
+			var elasticSearchConfigurationProvider = new Mock<IElasticSearchConfigurationProvider>();
+			var configurationDAL = new Mock<IConfigurationDAL>();
 			var renoDXService = new Mock<IRenoDxService>();
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
@@ -541,10 +579,11 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 				});
 			dxServiceClientProvider.Setup(proxy => proxy.GetDXServiceInstanceAsync())
 				.ReturnsAsync(renoDXService.Object);
-			connectionProvider.Setup(proxy => proxy.GetConnectionInfoAsync(It.IsAny<int>(), It.IsAny<PipelineType>()))
-				.ReturnsAsync(new ConnectionDetails());
+			elasticSearchConfigurationProvider
+				.Setup(provider => provider.GetConnectionDetails(ElasticSearchType.Listings))
+				.Returns(new ConnectionDetails { Host = "172.20.1.63", Index = "listings", Port = 9200 });
 
-			var dxServiceProxyBL = new DXServiceProxyBL(applicationUserProvider.Object, dxServiceClientProvider.Object, connectionProvider.Object);
+			var dxServiceProxyBL = new DXServiceProxyBL(applicationUserProvider.Object, dxServiceClientProvider.Object, elasticSearchConfigurationProvider.Object, configurationDAL.Object);
 
 			//Act
 			var result = await dxServiceProxyBL.GetRegionsByRegionIdsAsync(new List<decimal>() { 1 });
@@ -559,7 +598,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			//Arrange
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 			var dxServiceClientProvider = new Mock<IDXServiceProviderBL>();
-			var connectionProvider = new Mock<IEndecaConfigurationProvider>();
+			var elasticSearchConfigurationProvider = new Mock<IElasticSearchConfigurationProvider>();
+			var configurationDAL = new Mock<IConfigurationDAL>();
 			var renoDXService = new Mock<IRenoDxService>();
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
@@ -571,10 +611,11 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 				});
 			dxServiceClientProvider.Setup(proxy => proxy.GetDXServiceInstanceAsync())
 				.ReturnsAsync(renoDXService.Object);
-			connectionProvider.Setup(proxy => proxy.GetConnectionInfoAsync(It.IsAny<int>(), It.IsAny<PipelineType>()))
-				.ReturnsAsync(new ConnectionDetails());
+			elasticSearchConfigurationProvider
+				.Setup(provider => provider.GetConnectionDetails(ElasticSearchType.Listings))
+				.Returns(new ConnectionDetails { Host = "172.20.1.63", Index = "listings", Port = 9200 });
 
-			var dxServiceProxyBL = new DXServiceProxyBL(applicationUserProvider.Object, dxServiceClientProvider.Object, connectionProvider.Object);
+			var dxServiceProxyBL = new DXServiceProxyBL(applicationUserProvider.Object, dxServiceClientProvider.Object, elasticSearchConfigurationProvider.Object, configurationDAL.Object);
 
 			//Act
 			var result = await dxServiceProxyBL.GetRegionsByZipAsync(It.IsAny<string>());
@@ -589,7 +630,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			//Arrange
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 			var dxServiceClientProvider = new Mock<IDXServiceProviderBL>();
-			var connectionProvider = new Mock<IEndecaConfigurationProvider>();
+			var elasticSearchConfigurationProvider = new Mock<IElasticSearchConfigurationProvider>();
+			var configurationDAL = new Mock<IConfigurationDAL>();
 			var renoDXService = new Mock<IRenoDxService>();
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
@@ -602,10 +644,11 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 				});
 			dxServiceClientProvider.Setup(proxy => proxy.GetDXServiceInstanceAsync())
 				.ReturnsAsync(renoDXService.Object);
-			connectionProvider.Setup(proxy => proxy.GetConnectionInfoAsync(It.IsAny<int>(), It.IsAny<PipelineType>()))
-				.ReturnsAsync(new ConnectionDetails());
+			elasticSearchConfigurationProvider
+				.Setup(provider => provider.GetConnectionDetails(ElasticSearchType.Listings))
+				.Returns(new ConnectionDetails { Host = "172.20.1.63", Index = "listings", Port = 9200 });
 
-			var dxServiceProxyBL = new DXServiceProxyBL(applicationUserProvider.Object, dxServiceClientProvider.Object, connectionProvider.Object);
+			var dxServiceProxyBL = new DXServiceProxyBL(applicationUserProvider.Object, dxServiceClientProvider.Object, elasticSearchConfigurationProvider.Object, configurationDAL.Object);
 
 			//Act
 			var result = await dxServiceProxyBL.GetRegionsByZipAsync(It.IsAny<string>());
@@ -621,7 +664,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 			//Arrange
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 			var dxServiceClientProvider = new Mock<IDXServiceProviderBL>();
-			var connectionProvider = new Mock<IEndecaConfigurationProvider>();
+			var elasticSearchConfigurationProvider = new Mock<IElasticSearchConfigurationProvider>();
+			var configurationDAL = new Mock<IConfigurationDAL>();
 			var renoDXService = new Mock<IRenoDxService>();
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
@@ -634,7 +678,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 					{
 						new RenoRegion
 						{
-							SRLevel = (double) EndecaRegionLevels.Zip,
+							SRLevel = (double) RegionLevels.Zip,
 							Name = "Zip",
 							City = "CityName",
 							StateAbbreviation = "StateAbbreviationName",
@@ -644,10 +688,11 @@ namespace Gabriels.CRM.BusinessLayer.Tests.DXServiceProxy
 				});
 			dxServiceClientProvider.Setup(proxy => proxy.GetDXServiceInstanceAsync())
 				.ReturnsAsync(renoDXService.Object);
-			connectionProvider.Setup(proxy => proxy.GetConnectionInfoAsync(It.IsAny<int>(), It.IsAny<PipelineType>()))
-				.ReturnsAsync(new ConnectionDetails());
+			elasticSearchConfigurationProvider
+				.Setup(provider => provider.GetConnectionDetails(ElasticSearchType.Listings))
+				.Returns(new ConnectionDetails { Host = "172.20.1.63", Index = "listings", Port = 9200 });
 
-			var dxServiceProxyBL = new DXServiceProxyBL(applicationUserProvider.Object, dxServiceClientProvider.Object, connectionProvider.Object);
+			var dxServiceProxyBL = new DXServiceProxyBL(applicationUserProvider.Object, dxServiceClientProvider.Object, elasticSearchConfigurationProvider.Object, configurationDAL.Object);
 
 			//Act
 			var result = await dxServiceProxyBL.GetRegionsByZipAsync(It.IsAny<string>());

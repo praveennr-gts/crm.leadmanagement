@@ -1,12 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<xs:schema xmlns:tns="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByEndecaIds.Response" elementFormDefault="qualified" targetNamespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByEndecaIds.Response" xmlns:xs="http://www.w3.org/2001/XMLSchema">
-  <xs:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd7" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized._Common.Response" />
-  <xs:complexType name="RegionsByEndecaIdsResponse">
-    <xs:complexContent mixed="false">
-      <xs:extension xmlns:q1="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized._Common.Response" base="q1:ListOfEntitiesResponseOfRenoRegionDiagnosticsDataUM7Ei9oH">
-        <xs:sequence />
-      </xs:extension>
-    </xs:complexContent>
+<xs:schema xmlns:tns="http://schemas.datacontract.org/2004/07/Domain.Entities.Abstract" elementFormDefault="qualified" targetNamespace="http://schemas.datacontract.org/2004/07/Domain.Entities.Abstract" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:complexType name="BaseEntity">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Id" type="xs:decimal" />
+      <xs:element minOccurs="0" name="IdAccountGroup" type="xs:int" />
+      <xs:element minOccurs="0" name="IdLanguage" type="xs:int" />
+      <xs:element minOccurs="0" name="IdWebsite" type="xs:int" />
+      <xs:element minOccurs="0" name="Name" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="PortNumber" type="xs:decimal" />
+      <xs:element minOccurs="0" name="SEOPath" nillable="true" type="xs:string" />
+    </xs:sequence>
   </xs:complexType>
-  <xs:element name="RegionsByEndecaIdsResponse" nillable="true" type="tns:RegionsByEndecaIdsResponse" />
+  <xs:element name="BaseEntity" nillable="true" type="tns:BaseEntity" />
 </xs:schema>

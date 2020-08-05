@@ -5,11 +5,13 @@ using Gabriels.CRM.LeadManagement;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Web;
 using System.Web.SessionState;
 using Gabriels.CRM.BusinessLayer.Contacts;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using LeadManagement.Utilities;
 
 namespace LeadManagement.ajax
@@ -211,21 +213,11 @@ namespace LeadManagement.ajax
 
                     var keyword = ActionParameters.GetString("keyword");
 
-                    var recordType = ActionParameters.GetString("recordType");
-                    var recordTypeList = new List<string>();
-                    if (!string.IsNullOrEmpty(recordType))
-                    {
-                        recordTypeList.AddRange(recordType.Split(',')
-                            .Where(type => Enum.IsDefined(typeof(Record_Type), type))
-                            .Select(t => t.Replace("_", " ").Trim()));
-                    }
-
                     var results = regionLevels.Contains((int) RegionLevel.Zip) &&
                                   (UsZipRegex.IsMatch(keyword) || CanRegex.IsMatch(keyword))
                         ? await DxServiceProxyBL.GetRegionsByZipAsync(keyword)
                         : suggestWithCount
-                            ? await DxServiceProxyBL.GetRegionsByNameWithCountAsync(keyword, "sales", regionLevels,
-                                recordTypeList)
+							? await DxServiceProxyBL.GetRegionsByNameWithCountAsync(keyword, regionLevels)
                             : await DxServiceProxyBL.GetRegionsByNameAsync(keyword, regionLevels);
 
                     var suggest = results.Select(result => new KeyValuePair<string, string>(

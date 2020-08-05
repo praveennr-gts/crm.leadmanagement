@@ -1,3 +1,5 @@
+using System;
+using Gabriels.CRM.BusinessLayer.Entities.DataMiddleware;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.ContextDataProvider;
 using Gabriels.CRM.DataAccessLayer.Entities.Configuration;
@@ -80,6 +82,23 @@ namespace Gabriels.CRM.DataAccessLayer.Base.Configuration.ElasticSearch
 				default:
 					return ElasticSearchConfigurationInformation.Uri_Contacts;
 			}
+		}
+
+		public ConnectionDetails GetConnectionDetails(ElasticSearchType type)
+		{
+			var uriParts = GetUri(type).Replace("http://", string.Empty).Split(':');
+			if (uriParts.Length < 2 || !ushort.TryParse(uriParts[1], out var port))
+			{
+				return new ConnectionDetails();
+			}
+
+			return new ConnectionDetails
+			{
+				IdWebsite = IdWebsite,
+				Index = GetAlias(type),
+				Host = uriParts[0],
+				Port = port
+			};
 		}
 	}
 }

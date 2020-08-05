@@ -166,7 +166,6 @@
     <Compile Include="Account\AccountBLTest.cs" />
     <Compile Include="Authorization\ViewsPermissionsDictionaryProviderTest.cs" />
     <Compile Include="Contacts\ContactsBLTest.cs" />
-    <Compile Include="DataMiddleware\Endeca\ConnectionProviderBLTest.cs" />
     <Compile Include="DXServiceProxy\DXServiceProviderBLTest.cs" />
     <Compile Include="DXServiceProxy\DXServiceProxyBLTest.cs" />
     <Compile Include="EnviromentVariables\EnviromentVariablesBLTest.cs" />

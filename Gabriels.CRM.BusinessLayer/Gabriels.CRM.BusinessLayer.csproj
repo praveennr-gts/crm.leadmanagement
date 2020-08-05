@@ -255,8 +255,6 @@
     <Compile Include="Contacts\Mappers\Metadata\Abstract\ILifestyleMetadataMapper.cs" />
     <Compile Include="Contacts\Mappers\Metadata\Abstract\IContactPhoneTypeMetadataMapper.cs" />
     <Compile Include="Contacts\Mappers\Metadata\Abstract\IContactPurchaseTypeMetadataMapper.cs" />
-    <Compile Include="ConfigurationProviders\Endeca\EndecaConfigurationProvider.cs" />
-    <Compile Include="ConfigurationProviders\Endeca\IEndecaConfigurationProvider.cs" />
     <Compile Include="Contacts\Searchers\IMatchingRentersByAgentSearcher.cs" />
     <Compile Include="Contacts\Searchers\IMatchingResidentialBuyersSearcher.cs" />
     <Compile Include="Contacts\Searchers\IMatchingResidentialBuyersByIdsSearcher.cs" />
@@ -476,6 +474,21 @@
       <SubType>Designer</SubType>
     </None>
     <None Include="Service References\DXService\DXService10.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\DXService100.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\DXService101.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\DXService102.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\DXService103.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\DXService104.xsd">
       <SubType>Designer</SubType>
     </None>
     <None Include="Service References\DXService\DXService11.xsd">
@@ -733,7 +746,40 @@
     <None Include="Service References\DXService\DXService88.xsd">
       <SubType>Designer</SubType>
     </None>
+    <None Include="Service References\DXService\DXService89.xsd">
+      <SubType>Designer</SubType>
+    </None>
     <None Include="Service References\DXService\DXService9.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\DXService90.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\DXService91.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\DXService92.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\DXService93.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\DXService94.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\DXService95.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\DXService96.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\DXService97.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\DXService98.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\DXService99.xsd">
       <SubType>Designer</SubType>
     </None>
     <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.ClosestParentByParentRegionIdsResponse.datasource">
@@ -743,6 +789,9 @@
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
     <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.ClosestRegionToRectangleCenterResponse.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
+    <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.ClosestToCenterSchoolDistrictWithCountResponse.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
     <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.CountiesByCityIdsResponse.datasource">
@@ -817,6 +866,24 @@
     <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.RegionsLocatedInRectangleWithCountResponse.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
+    <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictsBySeoPathsResponse.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
+    <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictsWithCountByCityIdResponse.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
+    <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictsWithCountByCountyIdResponse.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
+    <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictsWithCountByNameResponse.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
+    <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictsWithCountBySeoPathsResponse.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
+    <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.SchoolDistrictWithCountDirectChildRegionsByParentResponse.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
     <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.StateRegionsByStateAbbreviationsResponse.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
@@ -841,9 +908,6 @@
     <WCFMetadataStorage Include="Service References\DXService\" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="Service References\DXService\DXService.disco" />
-  </ItemGroup>
-  <ItemGroup>
     <None Include="Service References\DXService\configuration91.svcinfo" />
   </ItemGroup>
   <ItemGroup>
@@ -854,6 +918,9 @@
       <Generator>WCF Proxy Generator</Generator>
       <LastGenOutput>Reference.cs</LastGenOutput>
     </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Service References\DXService\DXService.disco" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <Import Project="$(SolutionDir)\.nuget\NuGet.targets" Condition="Exists('$(SolutionDir)\.nuget\NuGet.targets')" />
