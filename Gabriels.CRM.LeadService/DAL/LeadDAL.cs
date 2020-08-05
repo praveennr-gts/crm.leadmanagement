@@ -5,18 +5,61 @@ using System.Data.SqlClient;
 using System.Linq;
 using System.Net.Mail;
 using System.Transactions; // HACK Commenting out transaction
-
 using Gabriels.CRM.BusinessLayer.Contacts;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.LeadService.Entities;
 using Gabriels.CRM.ModuleContainer;
-using Gabriels.CRM.DataAccessLayer.Base;
+using Gabriels.CRM.LeadService.Base;
 
-namespace Gabriels.CRM.LeadService
+namespace Gabriels.CRM.LeadService.DAL
 {
-	public static class LeadController
+	public static class LeadDAL
 	{
+
+		public static ResponseMessage ProcessLead(Lead lead)
+		{
+			return ProcessLeadData(lead.IdWebsite, lead.IdAccount, lead.Name, lead.Email, lead.Phone, lead.Message,
+				lead.ContactIdAgent, lead.IdRecord, lead.IdUser, lead.SEOUrl, lead.Title, lead.Address, lead.PropertyThumbnail,
+				lead.Channel, lead.ListingPrice, (int)lead.RecordType, lead.RequestDateTime, lead.PropertyLink,
+				appointmentType: lead.AppointmentType, isFromMobileApp: lead.IsFromMobileApp);
+		}
+
+		public static ResponseMessage ProcessLead(ZtcLead lead)
+		{
+
+			ResponseMessage message = ProcessLeadData(lead.IdWebsite, lead.IdAccount, lead.Name, lead.Email, lead.Phone, lead.Message,
+				lead.ContactIdAgent, lead.IdRecord, 0, lead.SEOUrl, lead.Title, lead.Address, lead.PropertyThumbnail,
+				lead.Channel, lead.ListingPrice, 1, null, lead.SEOUrl, 36, lead.ContactDateTime);
+
+			string strSqlProcedureLog = "";
+
+			if (message.Success && message.IdLead > 0)
+			{
+				try
+				{
+					var parameters = new List<SqlParameter>
+					{
+						new SqlParameter("@IdAgent", lead.ContactIdAgent),
+						new SqlParameter("@IdLead", message.IdLead ),
+						new SqlParameter("@ActivityType", 30),
+						new SqlParameter("@Comments", lead.SearchCriteria)
+					};
+
+					strSqlProcedureLog = "usp_CRM_AppendLeadActivity " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+
+				}
+				catch (Exception ex)
+				{
+					ExceptionLogger.LogException(new CRMException(String.Format("CRM LeadController DB Error: [{0}]", strSqlProcedureLog), ex), true);
+					// We will return the original response message from the save lead, regardless of the success of saving the activity
+				}
+
+			}
+
+			return message;
+		}
+
 		private static ResponseMessage ProcessLeadData(int idWebsite,
 			int idAccount,
 			string name,
@@ -37,7 +80,8 @@ namespace Gabriels.CRM.LeadService
 			string propertyLink,
 			int? idLeadType = null,
 			string contactDateTime = null,
-			string appointmentType = null
+			string appointmentType = null,
+			bool isFromMobileApp = false
 		)
 		{
 
@@ -65,7 +109,8 @@ namespace Gabriels.CRM.LeadService
 				new SqlParameter("@RequestDateTime", requestDateTime),
 				new SqlParameter("@PropertyLink", propertyLink),
 				new SqlParameter("@DateCreated", contactDateTime),
-				new SqlParameter("@AppointmentType", appointmentType)
+				new SqlParameter("@AppointmentType", appointmentType),
+				new SqlParameter("@IsFromMobileApp", isFromMobileApp),
 			};
 
 			if (idLeadType.HasValue)
@@ -121,50 +166,6 @@ namespace Gabriels.CRM.LeadService
 			}
 
 			return result;
-		}
-
-		public static ResponseMessage ProcessLead(Lead lead)
-		{
-
-			return ProcessLeadData(lead.IdWebsite, lead.IdAccount, lead.Name, lead.Email, lead.Phone, lead.Message,
-				lead.ContactIdAgent, lead.IdRecord, lead.IdUser, lead.SEOUrl, lead.Title, lead.Address, lead.PropertyThumbnail,
-				lead.Channel, lead.ListingPrice, (int)lead.RecordType, lead.RequestDateTime, lead.PropertyLink,
-				appointmentType: lead.AppointmentType);
-
-		}
-		public static ResponseMessage ProcessLead(ZtcLead lead)
-		{
-
-			ResponseMessage message = ProcessLeadData(lead.IdWebsite, lead.IdAccount, lead.Name, lead.Email, lead.Phone, lead.Message,
-				lead.ContactIdAgent, lead.IdRecord, 0, lead.SEOUrl, lead.Title, lead.Address, lead.PropertyThumbnail,
-				lead.Channel, lead.ListingPrice, 1, null, lead.SEOUrl, 36, lead.ContactDateTime);
-
-			string strSqlProcedureLog = "";
-
-			if (message.Success && message.IdLead > 0)
-			{
-				try
-				{
-					var parameters = new List<SqlParameter>
-					{
-						new SqlParameter("@IdAgent", lead.ContactIdAgent),
-						new SqlParameter("@IdLead", message.IdLead ),
-						new SqlParameter("@ActivityType", 30),
-						new SqlParameter("@Comments", lead.SearchCriteria)
-					};
-
-					strSqlProcedureLog = "usp_CRM_AppendLeadActivity " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-
-				}
-				catch (Exception ex)
-				{
-					ExceptionLogger.LogException(new CRMException(String.Format("CRM LeadController DB Error: [{0}]", strSqlProcedureLog), ex), true);
-					// We will return the original response message from the save lead, regardless of the success of saving the activity
-				}
-
-			}
-
-			return message;
 		}
 
 		private static void SendErrorNotification(string IdError, string Message)
