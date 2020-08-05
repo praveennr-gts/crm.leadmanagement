@@ -1,21 +1,19 @@
 ﻿using System;
 using System.Collections.Specialized;
 using System.Data.SqlClient;
-using System.Diagnostics;
 using System.IO;
-using System.Runtime.Serialization.Json;
 using System.Linq;
-using System.Runtime.Serialization;
+using System.Runtime.Serialization.Json;
 using System.ServiceModel;
 using System.ServiceModel.Activation;
 using System.Text;
 using System.Web;
-
-using Gabriels.CRM.BusinessLayer.Contacts;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadCore.Utilities;
+using Gabriels.CRM.LeadService.Base;
+using Gabriels.CRM.LeadService.BL;
+using Gabriels.CRM.LeadService.DAL;
 using Gabriels.CRM.LeadService.Entities;
-using Gabriels.CRM.ModuleContainer;
 
 namespace Gabriels.CRM.LeadService
 {
@@ -24,30 +22,32 @@ namespace Gabriels.CRM.LeadService
 	/// </summary>
 	[AspNetCompatibilityRequirements(RequirementsMode = AspNetCompatibilityRequirementsMode.Required)]
 	[ServiceBehavior(ConcurrencyMode = ConcurrencyMode.Multiple, InstanceContextMode = InstanceContextMode.PerCall)]
-	public class LeadService : ILeadService
+	public partial class LeadService : ILeadService
 	{
-		//Current production 3.1.0
-		//http://crm.service.gabriels.net/LeadService.svc/rest/crmsubmitlead?
-		//callback=jQuery17203581513259079675_1392927518589&
-		//RecordId=180-l-1182-cq2v5e&
-		//UserName=todd&
-		//UserEmail=tjerro%40gabriels.net&
-		//UserMessage=Please%2C+ignore+this+lead&
-		//UserPhone=2127410700&
-		//PreferredContactMethod=&
-		//DateTime1=&DateTime2=&DateTime3=&
-		//Referrer=http%3A%2F%2Fwww.sothebysrealty.com%2Feng%2Fsales%2Fdetail%2F180-l-1182-cq2v5e%2Fthe-penthouse-at-the-pierre-hotel-upper-east-side-new-york-ny-10065&
-		//RecipientAgentId=Elizabeth+Lee+Sample&
-		//RecordType=Listing&
-		//IdWebsite=180&
-		//IdUser=0&_=1392927654199
+		/*	Current production 3.1.0
+			http://crm.service.gabriels.net/LeadService.svc/rest/crmsubmitlead?
+			callback=jQuery17203581513259079675_1392927518589&
+			RecordId=180-l-1182-cq2v5e&
+			UserName=todd&
+			UserEmail=tjerro%40gabriels.net&
+			UserMessage=Please%2C+ignore+this+lead&
+			UserPhone=2127410700&
+			PreferredContactMethod=&
+			DateTime1=&DateTime2=&DateTime3=&
+			Referrer=http%3A%2F%2Fwww.sothebysrealty.com%2Feng%2Fsales%2Fdetail%2F180-l-1182-cq2v5e%2Fthe-penthouse-at-the-pierre-hotel-upper-east-side-new-york-ny-10065&
+			RecipientAgentId=Elizabeth+Lee+Sample&
+			RecordType=Listing&
+			IdWebsite=180&
+			IdUser=0&_=1392927654199
 
+			TEST URL
+			http://crm-dev.service.gabriels.net/LeadService.svc/rest/crmsubmitlead?callback=jQuery17208462103156614837_1389302768665&RecordId=180-a-733-4014734&UserName=Brian&UserEmail=Brian%40yahoo.com&UserMessage=interested+in+contacting+you+%26amp%3Bamp%3B+setting+up+an+appoinment&UserPhone=&PreferredContactMethod=&DateTime1=&DateTime2=&DateTime3=&Referrer=http%3A%2F%2Fwww.sothebysrealty.com%2Feng%2Fassociates%2Fusa&RecipientAgentId=Wright+%26+Kelley&RecordType=Agent&IdWebsite=180&IdUser=0&_=1389302826287
+		*/
 
-		//TEST URL
-		//http://crm-dev.service.gabriels.net/LeadService.svc/rest/crmsubmitlead?callback=jQuery17208462103156614837_1389302768665&RecordId=180-a-733-4014734&UserName=Brian&UserEmail=Brian%40yahoo.com&UserMessage=interested+in+contacting+you+%26amp%3Bamp%3B+setting+up+an+appoinment&UserPhone=&PreferredContactMethod=&DateTime1=&DateTime2=&DateTime3=&Referrer=http%3A%2F%2Fwww.sothebysrealty.com%2Feng%2Fassociates%2Fusa&RecipientAgentId=Wright+%26+Kelley&RecordType=Agent&IdWebsite=180&IdUser=0&_=1389302826287
+		// --- Interface implementations --------
 
 		/// <summary>
-		/// Method used for posting leads.
+		/// Method used for posting leads from Zillow.
 		/// </summary>
 		/// <returns>The string response message.</returns>
 		public ResponseMessage CRMPostZtcLead(ZtcLead ztcLead)
@@ -59,7 +59,7 @@ namespace Gabriels.CRM.LeadService
 					&& !String.IsNullOrEmpty(ztcLead.Email)
 					&& !String.IsNullOrEmpty(ztcLead.IdRecord))
 				{
-					return LeadController.ProcessLead(ztcLead);
+					return LeadDAL.ProcessLead(ztcLead);
 				}
 
 				DataContractJsonSerializer jsonSerializer = new DataContractJsonSerializer(typeof(ZtcLead));
@@ -87,9 +87,36 @@ namespace Gabriels.CRM.LeadService
 		/// <returns></returns>
 		public ResponseMessage CRMSubmitLead()
 		{
-			NameValueCollection postData = HttpContext.Current.Request.QueryString;
+			var res = new ResponseMessage() { Success = false, IdLead = -1 };
 
-			return SetProcessLead(postData);
+			try
+			{
+				var reqQueryStr = HttpContext.Current.Request.QueryString;
+				var reqUserAgentHeader = HttpContext.Current.Request.UserAgent;
+
+				if (!Validate(reqQueryStr))
+				{
+					throw new HttpRequestValidationException("InvalidLeadData");
+				}
+
+				var lead = new LeadBL();
+				lead.Lead.LeadDataRaw = reqQueryStr.ToString(); // TODO ...perhaps serialize the object
+
+				lead.GetDataFromQueryString(reqQueryStr).GetDataFromUserAgent(reqUserAgentHeader);
+				
+
+				res = lead.ProcessLead();
+			}
+			catch (Exception ex)
+			{
+				var message = "Could not process the request!";
+				
+				ExceptionLogger.LogException(new CRMException(message, ex), true);
+
+				res.Message = $"{message} {Environment.NewLine} {ex.Message}";
+			}
+
+			return res;
 		}
 
 		public ResponseMessage CRMSubmitErrorCode()
@@ -104,7 +131,7 @@ namespace Gabriels.CRM.LeadService
 				{
 					errorCode = HttpContext.Current.Request.QueryString["ResponseCode"];
 					idWebsite = HttpContext.Current.Request.QueryString["IdWebsite"];
-					if (BaseConfiguration.Sites.Contains("|" + idWebsite + "|"))
+					if (BaseConfiguration.Sites.Contains(idWebsite))
 					{
 						if (!String.IsNullOrEmpty(errorCode))
 						{
@@ -137,39 +164,36 @@ namespace Gabriels.CRM.LeadService
 
 		}
 
-		private ResponseMessage SetProcessLead(NameValueCollection postData)
+		// --- Methods --------------------------
+
+		private bool Validate(NameValueCollection postData)
 		{
-			string postInfo = "";
 			try
 			{
-				postInfo = postData.ToString(); // TODO this will not throw an error, so the catch is useless, right?
+				if (!postData.HasKeys() ||
+					!postData.AllKeys.Contains(RequestKeys.IdRecord) ||
+					!postData.AllKeys.Contains(RequestKeys.Name) ||
+					!postData.AllKeys.Contains(RequestKeys.Email) ||
+					!postData.AllKeys.Contains(RequestKeys.ContactAgentId) ||
+					!postData.AllKeys.Contains(RequestKeys.IdWebsite))
+				{
+					return false;
+				}
 
-				//lets leave the service if the site is not found in the list
+				if (!BaseConfiguration.Sites.Contains(postData[RequestKeys.IdWebsite]))
+				{
+					return false;
+				}
+
+				return true;
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogException(new CRMException("LeadService SetProcessLead parsing lead data ", ex));
-				return new ResponseMessage() { Success = false, IdLead = -1, Message = "ParsingError" };
+				ExceptionLogger.LogException(new CRMException($"{postData} - Validate() function error", ex), true);
+				return false;
 			}
 
-			Lead lead = new Lead { LeadDataRaw = postInfo };
-			if (!lead.Valid(postData))
-			{
-				ExceptionLogger.LogException(new CRMException(string.Format("Invalid Lead - Valid() returns false for :{0}", postInfo)), true);
-				return new ResponseMessage() { Success = false, IdLead = -1, Message = "InvalidLeadData" };
-			}
-
-			try
-			{
-				lead.SetLead(postData);
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(new CRMException(string.Format("Set Lead PostInfo:{0}", postInfo), ex), true);
-				return new ResponseMessage() { Success = false, IdLead = -1, Message = "ParsingError" };
-			}
-
-			return LeadController.ProcessLead(lead);
 		}
+
 	}
 }

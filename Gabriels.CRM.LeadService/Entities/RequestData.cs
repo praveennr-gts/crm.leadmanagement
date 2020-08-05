@@ -1,8 +1,9 @@
 ﻿using System.Runtime.Serialization;
-namespace Gabriels.CRM.LeadService
+
+namespace Gabriels.CRM.LeadService.Entities
 {
     [System.Runtime.Serialization.DataContract]
-    public class PostData
+    public class RequestData
     {
         [DataMember]
         public string IdUser { get; set; }

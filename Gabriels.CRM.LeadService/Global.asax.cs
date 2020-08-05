@@ -2,11 +2,12 @@
 using System.Collections.Generic;
 using Autofac;
 using Gabriels.CRM.LeadCore.Utilities;
+using Gabriels.CRM.LeadService.Base;
 using Gabriels.CRM.ModuleContainer;
 
 namespace Gabriels.CRM.LeadService
 {
-    public class Global : System.Web.HttpApplication
+	public class Global : System.Web.HttpApplication
     {
         void Application_Start(object sender, EventArgs e)
         {

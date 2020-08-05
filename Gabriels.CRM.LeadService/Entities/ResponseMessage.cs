@@ -1,6 +1,5 @@
 ﻿using System.Runtime.Serialization;
 
-
 namespace Gabriels.CRM.LeadService.Entities
 {
     /// <summary>
