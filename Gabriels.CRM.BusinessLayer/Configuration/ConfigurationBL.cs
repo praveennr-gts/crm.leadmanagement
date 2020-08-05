@@ -16,6 +16,8 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 {
 	public class ConfigurationBL : BaseBL, IConfigurationBL
 	{
+		private const string IdClientsForListingsKey = "idClientsForListings";
+
 		private readonly IApplicationUserProvider _applicationUserProvider;
 		private readonly IConfigurationDAL _configurationDAL;
 		private readonly IJSSerializer _jsSerializer;
@@ -108,6 +110,19 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 			}
 
 			return configuration != null && configuration.Current.ContainsKey(key);
+		}
+
+		[BypassCache]
+		private string GetValueFromConfigurationFeature(string key, Entities.Configuration.Configuration configuration = null)
+		{
+			if (configuration == null)
+			{
+				configuration = _applicationUserProvider.GetApplicationUser().Configuration;
+			}
+
+			return ExistsKeyInConfiguration(key, configuration)
+				? Convert.ToString(configuration.Current[key])
+				: null;
 		}
 
 		[BypassCacheAttribute]
@@ -334,7 +349,7 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 
 			return Mapper.Map<IEnumerable<UserStatus>>(result);
 		}
-	
+
 		public async Task<IEnumerable<int>> GetBuyerTypesAsync()
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
@@ -343,6 +358,15 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 
 			return Mapper.Map<IEnumerable<int>>(result);
 		}
-	}
 
+		public IEnumerable<int> GetIdClientsForListings()
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var configIdClients = GetValueFromConfigurationFeature(IdClientsForListingsKey, user.Configuration);
+			return !string.IsNullOrEmpty(configIdClients)
+				? configIdClients.Split(',').Select(int.Parse)
+				: new[] { user.Website.ClientIdWebsite };
+		}
+	}
 }

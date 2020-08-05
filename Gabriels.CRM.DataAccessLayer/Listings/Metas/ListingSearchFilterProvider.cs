@@ -464,14 +464,14 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Metas
 										.GreaterThanOrEquals(today.AddDays(loadedDaysAgo * -1).ToString(DateTimeFormats.ESDateFormatString)));
 		}
 
-		public QueryContainer GetIdClientFilter(int idClient)
+		public QueryContainer GetIdClientsFilter(int[] idClients)
 		{
-			if (idClient == 0)
+			if (idClients == null || idClients.Length == 0)
 			{
 				return null;
 			}
 
-			return new QueryContainerDescriptor<ListingESInfo>().Term(field => field.IdClient, idClient);
+			return new QueryContainerDescriptor<ListingESInfo>().Terms(term => term.Field(field => field.IdClient).Terms(idClients));
 		}
 
 		public QueryContainer GetMarketStatusesFilter(string[] marketStatuses)

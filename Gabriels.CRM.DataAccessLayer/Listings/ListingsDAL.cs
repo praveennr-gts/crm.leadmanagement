@@ -213,7 +213,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 
 		public async Task<ListingESInfo> GetListingByIdMLSAsync(
 			string accountHierarchy,
-			int idClient,
+			IEnumerable<int> idClients,
 			ListingsQueryType listingsQueryType,
 			string idMLS,
 			ElasticSearchType elasticSearchType)
@@ -223,7 +223,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 				return null;
 			}
 
-			var queryContainer = SetAccountHierarchyIdClientFilter(new [] { accountHierarchy }, idClient, listingsQueryType) &&
+			var queryContainer = SetAccountHierarchyIdClientFilter(new [] { accountHierarchy }, idClients, listingsQueryType) &&
 								_listingSearchFilterProvider.GetIdMLSFilter(idMLS);
 
 			var listings = await GetListingsAsync(queryContainer, null, elasticSearchType);
@@ -233,7 +233,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 
 		public async Task<Tuple<IEnumerable<ListingESInfo>, int>> GetFilteredListingsAsync(
 			IEnumerable<string> accountHierarchyList,
-			int idClient,
+			IEnumerable<int> idClients,
 			ListingsQueryType listingsQueryType,
 			Dictionary<string, object> filters,
 			string[] fields,
@@ -264,12 +264,12 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 							? idAccountGroup
 							: accountHierarchyList.First().Split('/')[0]
 					}) &&
-					_listingSearchFilterProvider.GetBackfillWLevel30Filter(new[] {idClient.ToString()}, false);
+					_listingSearchFilterProvider.GetBackfillWLevel30Filter(idClients.Select(c => c.ToString()).ToArray(), false);
 
 			}
 			else
 			{
-				queryContainer = SetAccountHierarchyIdClientFilter(accountHierarchyList, idClient, listingsQueryType);
+				queryContainer = SetAccountHierarchyIdClientFilter(accountHierarchyList, idClients, listingsQueryType);
 			}
 
 			bool onlyCompanyListings;
@@ -752,7 +752,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 			}
 		}
 
-		private QueryContainer SetAccountHierarchyIdClientFilter(IEnumerable<string> accountHierarchyList, int idClient,
+		private QueryContainer SetAccountHierarchyIdClientFilter(IEnumerable<string> accountHierarchyList, IEnumerable<int> idClients,
 			ListingsQueryType listingsQueryType)
 		{
 			var queryContainer = new QueryContainer();
@@ -764,7 +764,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 
 			if (listingsQueryType == ListingsQueryType.UseAccountHierarchyAndIdClient ||
 				listingsQueryType == ListingsQueryType.UseIdClient)
-				queryContainer = queryContainer && _listingSearchFilterProvider.GetIdClientFilter(idClient);
+				queryContainer = queryContainer && _listingSearchFilterProvider.GetIdClientsFilter(idClients.ToArray());
 
 			return queryContainer;
 		}
