@@ -1,14 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<xs:schema xmlns:tns="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Endeca.IdBySeoPath.Request" elementFormDefault="qualified" targetNamespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Endeca.IdBySeoPath.Request" xmlns:xs="http://www.w3.org/2001/XMLSchema">
-  <xs:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd3" namespace="http://schemas.datacontract.org/2004/07/Domain.Requests" />
-  <xs:complexType name="EndecaIdBySeoPathRequest">
-    <xs:complexContent mixed="false">
-      <xs:extension xmlns:q1="http://schemas.datacontract.org/2004/07/Domain.Requests" base="q1:WithOverrideRequest">
-        <xs:sequence>
-          <xs:element minOccurs="0" name="SeoPath" nillable="true" type="xs:string" />
-        </xs:sequence>
-      </xs:extension>
-    </xs:complexContent>
+<xs:schema xmlns:tns="http://schemas.datacontract.org/2004/07/Domain.Requests.RequestData.FilterData" elementFormDefault="qualified" targetNamespace="http://schemas.datacontract.org/2004/07/Domain.Requests.RequestData.FilterData" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.3.2.1/DXService.svc?xsd=xsd22" namespace="http://schemas.datacontract.org/2004/07/Domain.Requests.RequestData.FilterData.Groups" />
+  <xs:complexType name="FiltersWithKeyContainer">
+    <xs:sequence>
+      <xs:element xmlns:q1="http://schemas.datacontract.org/2004/07/Domain.Requests.RequestData.FilterData.Groups" minOccurs="0" name="FilterGroupsContainers" nillable="true" type="q1:ArrayOfFilterGroupsListContainer" />
+      <xs:element minOccurs="0" name="UniqueKey" nillable="true" type="xs:string" />
+    </xs:sequence>
   </xs:complexType>
-  <xs:element name="EndecaIdBySeoPathRequest" nillable="true" type="tns:EndecaIdBySeoPathRequest" />
+  <xs:element name="FiltersWithKeyContainer" nillable="true" type="tns:FiltersWithKeyContainer" />
 </xs:schema>

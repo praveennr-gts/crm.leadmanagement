@@ -1,18 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<xs:schema xmlns:tns="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.InCircle.WithCount.Request" elementFormDefault="qualified" targetNamespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.InCircle.WithCount.Request" xmlns:xs="http://www.w3.org/2001/XMLSchema">
-  <xs:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd36" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.InCircle.WithCount.Request.Sort" />
-  <xs:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd16" namespace="http://schemas.datacontract.org/2004/07/Domain.Requests.RequestData" />
-  <xs:import schemaLocation="http://client.dx-production.gabriels.net/RENO/v8.1.0/DXService.svc?xsd=xsd30" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.InCircle.WithoutCount.Request" />
-  <xs:complexType name="RegionsLocatedInCircleWithCountRequest">
+<xs:schema xmlns:tns="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.BySeoPaths.WithCount.Response" elementFormDefault="qualified" targetNamespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.BySeoPaths.WithCount.Response" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.3.2.1/DXService.svc?xsd=xsd7" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized._Common.Response" />
+  <xs:complexType name="RegionsBySeoPathsWithCountResponse">
     <xs:complexContent mixed="false">
-      <xs:extension xmlns:q1="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.InCircle.WithoutCount.Request" base="q1:RegionsLocatedInCircleRequest">
-        <xs:sequence>
-          <xs:element xmlns:q2="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.InCircle.WithCount.Request.Sort" minOccurs="0" name="LocationSortType" type="q2:LocationSortType" />
-          <xs:element minOccurs="0" name="Offset" type="xs:int" />
-          <xs:element xmlns:q3="http://schemas.datacontract.org/2004/07/Domain.Requests.RequestData" minOccurs="0" name="WithCountRequestData" nillable="true" type="q3:WithCountRequestData" />
-        </xs:sequence>
+      <xs:extension xmlns:q1="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized._Common.Response" base="q1:ListOfEntitiesResponseOfRenoRegionWithCountDiagnosticsDataUM7Ei9oH">
+        <xs:sequence />
       </xs:extension>
     </xs:complexContent>
   </xs:complexType>
-  <xs:element name="RegionsLocatedInCircleWithCountRequest" nillable="true" type="tns:RegionsLocatedInCircleWithCountRequest" />
+  <xs:element name="RegionsBySeoPathsWithCountResponse" nillable="true" type="tns:RegionsBySeoPathsWithCountResponse" />
 </xs:schema>

@@ -26,7 +26,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			if (_dxServiceClient == null || !_dxServiceClient.State.Equals(CommunicationState.Opened))
 			{
 				var dxServiceModelConfiguration = await _enviromentVariablesBL.GetEnvironmentVariableAsync(DXServiceModelConfigurationEnvironmentVariableName);
-				var serviceModel = (ServiceModel) new XmlSerializer(typeof(ServiceModel)).Deserialize(new StringReader(dxServiceModelConfiguration));
+				var serviceModel = (ServiceModel)new XmlSerializer(typeof(ServiceModel)).Deserialize(new StringReader(dxServiceModelConfiguration));
 				var binding = serviceModel.GetBindingFromServiceModel();
 				_dxServiceClient = new RenoDxServiceClient(binding, new EndpointAddress(serviceModel.EndpointSettings.Address));
 			}

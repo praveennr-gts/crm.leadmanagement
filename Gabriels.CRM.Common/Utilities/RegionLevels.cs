@@ -1,6 +1,6 @@
 ﻿namespace Gabriels.CRM.Common.Utilities
 {
-	public enum EndecaRegionLevels
+	public enum RegionLevels
 	{
 		CountryGroup = 20,
 		Country = 30,

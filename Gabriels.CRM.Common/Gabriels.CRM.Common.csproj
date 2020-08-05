@@ -166,7 +166,7 @@
     <Compile Include="SAML\SAMLSchema.cs" />
     <Compile Include="Serialization\IJSSerializer.cs" />
     <Compile Include="Serialization\JSSerializer.cs" />
-    <Compile Include="Utilities\EndecaRegionLevels.cs" />
+    <Compile Include="Utilities\RegionLevels.cs" />
     <Compile Include="Utilities\HelperMethods.cs" />
     <Compile Include="Utilities\SignedXmlValidator.cs" />
     <Compile Include="Utilities\StringFormatters.cs" />

@@ -807,10 +807,10 @@ namespace LeadManagement.ajax
 					if (region != null)
 					{
 						agentsRankedList = LeadController.GetAgentsRanked(zip: region.SRLevel.Equals(
-								(double) EndecaRegionLevels.Zip)
+								(double) RegionLevels.Zip)
 								? region.Name
 								: null,
-							neighborhood: region.SRLevel.Equals((double) EndecaRegionLevels.Neighborhood)
+							neighborhood: region.SRLevel.Equals((double) RegionLevels.Neighborhood)
 								? region.Name
 								: null,
 							city: region.City,

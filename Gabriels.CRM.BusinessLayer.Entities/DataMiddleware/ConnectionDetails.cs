@@ -5,9 +5,9 @@ namespace Gabriels.CRM.BusinessLayer.Entities.DataMiddleware
 {
 	public class ConnectionDetails
 	{
-		public Int32 IdWebsite { get; set; }
-		public PipelineType PipelineType { get; set; }
-		public String Host { get; set; }
-		public UInt16 Port { get; set; }
+		public int IdWebsite { get; set; }
+		public string Index { get; set; }
+		public string Host { get; set; }
+		public ushort Port { get; set; }
 	}
 }
