@@ -38,6 +38,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_SaveLead] @IdWebsite INT
 	,@BathRooms INT = NULL
 	,@SqFeetInterior INT = NULL
 	,@AppointmentType NVARCHAR(64) = NULL
+	,@IsFromMobileApp BIT = 1
 AS
 BEGIN
 	-------------------------------------------------------------------------------------------------------------------------
@@ -120,6 +121,13 @@ BEGIN
 				)
 	END
 
+	IF @IsFromMobileApp = 1
+	SET @IdLeadType = (
+				SELECT IdLeadType
+				FROM LeadType
+				WHERE [Key] = 'affinity-mobile-app'
+				)
+
 	INSERT INTO [SaveLead_Log] (
 		[IdWebsite]
 		,[IdAccount]
@@ -150,6 +158,7 @@ BEGIN
 		,[BathRooms]
 		,[SqFeetInterior]
 		,[AppointmentType]
+		,[IsFromMobileApp]
 		)
 	SELECT @IdWebsite
 		,@IdAccount
@@ -180,6 +189,7 @@ BEGIN
 		,@BathRooms
 		,@SqFeetInterior
 		,@AppointmentType
+		,@IsFromMobileApp
 
 	SET @SaveLeadIdLog = SCOPE_IDENTITY()
 
