@@ -29,7 +29,8 @@ BEGIN
 		Tag							= a.Tag,
 		DateCreated					= a.DateCreated,
 		Active						= a.Active,
-		Website						= a.Website
+		Website						= a.Website,
+		IdAppUser                   = a.IdAppUser
 	FROM dbo.ServiceProvider a
 		INNER JOIN dbo.ServiceProviderCategory b
 			ON a.IdServiceProviderCategory = b.IdServiceProviderCategory
