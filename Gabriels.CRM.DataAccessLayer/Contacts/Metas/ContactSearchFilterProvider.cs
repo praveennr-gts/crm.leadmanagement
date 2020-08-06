@@ -59,20 +59,20 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 
 		public QueryContainer GetRequiredOtherAgentFilter(string idAgent)
 		{
-			QueryContainer requiredAgentFilter = new QueryContainerDescriptor<ContactESInfo>().Exists(exists => exists.Field(field => field.IdAgent));
+			QueryContainer requiredAgentFilter =
+				new QueryContainerDescriptor<ContactESInfo>().Exists(exists => exists.Field(field => field.IdAgent));
 
 			var otherAgentFilter = string.IsNullOrEmpty(idAgent)
-									? null
-									: !new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.IdAgent).Value(idAgent));
+				? null
+				: !new QueryContainerDescriptor<ContactESInfo>().Term(term =>
+					term.Field(field => field.IdAgent).Value(idAgent));
 
 			return requiredAgentFilter && otherAgentFilter;
 		}
 
 		public QueryContainer GetAgentFilter(string idAgent)
 		{
-			if (string.IsNullOrEmpty(idAgent)) return null;
-
-			return GetAgentFilter(new[] { idAgent });
+			return string.IsNullOrEmpty(idAgent) ? null : GetAgentFilter(new[] {idAgent});
 		}
 
 		public QueryContainer GetAgentFilter(IEnumerable<string> idAgents)
@@ -330,21 +330,30 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 
 		public QueryContainer GetConsultantsFilter(IEnumerable<int> idAppUserConsultants, bool secondaryOwnerAssignment)
 		{
-			if (idAppUserConsultants == null || !idAppUserConsultants.Any())
+			var consultants = idAppUserConsultants?.ToList();
+			if (consultants == null || !consultants.Any())
 			{
 				return null;
 			}
 
+			var firstConsultant = consultants.First();
 			if (secondaryOwnerAssignment)
 			{
-				return new QueryContainerDescriptor<ContactESInfo>().Nested(nested => nested.Path(path =>
-					path.SecondaryOwners).Query(query => query.Terms(term =>
-					term.Field(field => field.SecondaryOwners.First().IdAppUser).Terms(idAppUserConsultants))));
+				return firstConsultant == -1
+					? !new QueryContainerDescriptor<ContactESInfo>().Nested(nested =>
+						nested.Path(path => path.SecondaryOwners).Query(query => query.Exists(exists =>
+							exists.Field(field => field.SecondaryOwners.First().IdAppUser))))
+					: new QueryContainerDescriptor<ContactESInfo>().Nested(nested =>
+						nested.Path(path => path.SecondaryOwners).Query(query => query.Terms(term =>
+							term.Field(field => field.SecondaryOwners.First().IdAppUser).Terms(consultants))));
 			}
 			else
 			{
-				return new QueryContainerDescriptor<ContactESInfo>().Term(term =>
-					term.Field(field => field.IdAppUserConsultant).Value(idAppUserConsultants.First()));
+				return firstConsultant == -1
+					? !new QueryContainerDescriptor<ContactESInfo>().Exists(exists =>
+						exists.Field(field => field.IdAppUserConsultant))
+					: new QueryContainerDescriptor<ContactESInfo>().Term(term =>
+						term.Field(field => field.IdAppUserConsultant).Value(firstConsultant));
 			}
 		}
 
