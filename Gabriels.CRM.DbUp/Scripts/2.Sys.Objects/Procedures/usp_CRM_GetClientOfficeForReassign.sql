@@ -18,7 +18,6 @@ BEGIN
 		,@AccountHierarchy NVARCHAR(300)
 		,@Alloffice BIT = 0
 		,@Clientidwebsite INT
-		,@RegionIdAccountHierarchy NVARCHAR(300)
 
 	IF (dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'view-all-offices') = 1)
 	BEGIN
@@ -39,12 +38,22 @@ BEGIN
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
 
-	SELECT TOP 1 @RegionIdAccountHierarchy = a.AccountHierarchy
-	FROM Cache_ParentAccounts a
-	INNER JOIN RegionAccountsLink b ON a.IdAccountGroup = b.IdAccountGroup
-		AND a.IdAccount = b.IdAccount
-	INNER JOIN Regions c ON b.IdRegion = c.IdRegion
-	WHERE c.IdRegion = ISNULL(@IdRegion, '')
+	DECLARE @RegionAccountHierarchy TABLE (
+		AccountHierarchy NVARCHAR(300)
+		,IdAccountGroup INT
+		)
+
+	INSERT INTO @RegionAccountHierarchy (
+		AccountHierarchy
+		,IdAccountGroup
+		)
+	SELECT A.AccountHierarchy
+		,A.IdAccountGroup
+	FROM Cache_ParentAccounts A WITH (NOLOCK)
+	INNER JOIN RegionAccountsLink B ON A.IdAccountGroup = B.IdAccountGroup
+		AND A.IdAccount = B.IdAccount
+	WHERE A.IdAccountGroup = @IdAccountGroup
+		AND B.IdRegion = @IdRegion
 
 	IF (ISNULL(@IdRegion, '') = '')
 	BEGIN
@@ -56,7 +65,10 @@ BEGIN
 			FROM dbo.Cache_ParentAccounts a
 			LEFT JOIN [dbo].[Cache_Accounts_LocationInfo] c ON a.IdAccountGroup = c.IdAccountGroup
 				AND a.IdAccount = c.IdAccount
-			WHERE (a.ClientIdWebSite = @Clientidwebsite OR a.IdWebsite = @Clientidwebsite)
+			WHERE (
+					a.ClientIdWebSite = @Clientidwebsite
+					OR a.IdWebsite = @Clientidwebsite
+					)
 				AND EXISTS (
 					SELECT *
 					FROM Cache_Agent
@@ -92,8 +104,15 @@ BEGIN
 		FROM dbo.Cache_ParentAccounts a
 		LEFT JOIN [dbo].[Cache_Accounts_LocationInfo] c ON a.IdAccountGroup = c.IdAccountGroup
 			AND a.IdAccount = c.IdAccount
+		LEFT JOIN @RegionAccountHierarchy AH ON AH.IdAccountGroup = a.IdAccountGroup
 		WHERE a.IdAccountGroup = @IdAccountGroup
-			AND a.AccountHierarchy LIKE @RegionIdAccountHierarchy + '%'
+			AND (
+				ISNULL(@IdRegion, '') = ''
+				OR (
+					ISNULL(@IdRegion, '') <> ''
+					AND a.AccountHierarchy LIKE AH.AccountHierarchy + '%'
+					)
+				)
 			AND EXISTS (
 				SELECT *
 				FROM Cache_Agent
@@ -103,6 +122,7 @@ BEGIN
 		ORDER BY AccountName
 	END
 END
+GO
 
 GRANT EXEC
 	ON [dbo].usp_CRM_GetClientOfficeForReassign

@@ -1,6 +1,4 @@
-﻿using System;
-
-namespace Gabriels.CRM.LeadService
+﻿namespace Gabriels.CRM.LeadService
 {
 	/// <summary>
 	/// RequestKeys 
@@ -10,60 +8,50 @@ namespace Gabriels.CRM.LeadService
 		/// <summary>
 		/// Id of the registered user (if the lead was sent from the registered User)
 		/// </summary>
-		public const String IdUser = "IdUser";
+		public const string IdUser = "IdUser";
 		/// <summary>
 		/// website id
 		/// </summary>
-		public const String IdWebsite = "IdWebsite";
+		public const string IdWebsite = "IdWebsite";
 		/// <summary>
 		/// User Email
 		/// </summary>
-		public const String Email = "UserEmail";
+		public const string Email = "UserEmail";
 		/// <summary>
 		/// User name
 		/// </summary>
-		public const String Name = "UserName";
+		public const string Name = "UserName";
 		/// <summary>
 		/// User phone
 		/// </summary>
-		public const String Phone = "UserPhone";
+		public const string Phone = "UserPhone";
 		/// <summary>
 		/// User message
 		/// </summary>
-		public const String Message = "UserMessage";
+		public const string Message = "UserMessage";
 		/// <summary>
 		/// Record Id - listing or agent id 
 		/// </summary>
-		public const String IdRecord = "RecordId";
-		/// <summary>
-		/// 
-		/// </summary>
-		public const String DateTime1 = "DateTime1";
-		/// <summary>
-		/// 
-		/// </summary>
-		public const String DateTime2 = "DateTime2";
-		/// <summary>
-		/// 
-		/// </summary>
-		public const String DateTime3 = "DateTime3";
-		/// <summary>
-		/// 
-		/// </summary>
-		public const String ContactAgentId = "RecipientAgentId";
-		/// <summary>
-		/// 
-		/// </summary>
-		public const String RecordType = "RecordType";
-		/// <summary>
-		/// 
-		/// </summary>
-		public const String SEOUrl = "Referrer";
+		public const string IdRecord = "RecordId";
+
+		public const string DateTime1 = "DateTime1";
+
+		public const string DateTime2 = "DateTime2";
+
+		public const string DateTime3 = "DateTime3";
+
+		public const string ContactAgentId = "RecipientAgentId";
+
+		public const string RecordType = "RecordType";
+
+		public const string SEOUrl = "Referrer";
 
 		public const string PropertyLink = "PropertyLink";
 
 		public const string IdLeadType = "IdLeadType";
 
 		public const string AppointmentType = "AppointmentType";
+
+		public const string GtsMobileAppUserAgent = "gts-mobile-app";
 	}
 }

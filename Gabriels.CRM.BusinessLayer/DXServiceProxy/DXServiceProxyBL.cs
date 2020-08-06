@@ -10,6 +10,7 @@ using Gabriels.CRM.BusinessLayer.Entities.DataMiddleware;
 using Gabriels.CRM.BusinessLayer.Entities.DX;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Enums;
+using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.Common.Utilities;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;
 using Gabriels.CRM.DataAccessLayerContracts.Configuration;
@@ -42,6 +43,8 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			if (string.IsNullOrEmpty(connectionInfo.Index) || string.IsNullOrEmpty(connectionInfo.Host) ||
 				connectionInfo.Port == 0)
 			{
+				ExceptionLogger.LogInfo(new CRMException(
+					$"Connection info not set: connectionInfo.Index = {connectionInfo.Index}; connectionInfo.Host = {connectionInfo.Host}; connectionInfo.Port = {connectionInfo.Port}"));
 				return new List<LocationSuggestResult>();
 			}
 
@@ -61,6 +64,13 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 
 				if (response?.Result == null || !response.Diagnostics.Success)
 				{
+					var message = "The response from DX service for GetRegionsByNameWithCountAsync is " +
+								  (response == null
+									  ? "null"
+									  : !response.Diagnostics.Success ? $"unsuccessful: UnsuccessfulReason = {response.Diagnostics.UnsuccessfulReason}" : "empty");
+
+					ExceptionLogger.LogInfo(new CRMException(message));
+
 					return new List<LocationSuggestResult>();
 				}
 
@@ -68,6 +78,8 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			}
 			catch (Exception ex)
 			{
+				ExceptionLogger.LogInfo(new CRMException(
+					$"DX service for GetRegionsByNameWithCountAsync exception: message = {ex.Message}", ex));
 				return new List<LocationSuggestResult>();
 			}
 		}

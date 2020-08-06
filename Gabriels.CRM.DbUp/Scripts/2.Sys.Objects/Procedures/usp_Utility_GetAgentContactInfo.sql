@@ -79,7 +79,6 @@ BEGIN
 		,TwitterUrl = ISNULL(c.TwitterUrl, b.TwitterUrl)
 		,InstagramUrl = ISNULL(c.InstagramUrl, b.InstagramUrl)
 		,LinkedInUrl = ISNULL(c.LinkedInUrl, b.LinkedInUrl)
-		,ICA.IdAgentClient AS IdAgent
 		,ICA.IdAgentClient AS AgentId
 		,YoutubeUrl = c.YoutubeUrl
 		,AgentAddress = REPLACE(REPLACE(REPLACE(ISNULL(c.AccountAddress1 + ' ', '') + ISNULL(c.AccountAddress2 + ' ', '') + dbo.udf_InitCap(ISNULL(c.AccountAddressCity + ', ', '')) + COALESCE(Us.Abbreviation + ' ', ISNULL(c.AccountAddressState + ' ', ' ')) + ISNULL(c.AccountAddressZip, ''), ', ,', ','), ',.', '.'), '  ', ' ')

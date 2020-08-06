@@ -114,9 +114,11 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			bool? syncWithResource = null)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			
-			var consultants = idAppUserConsultant != null ? new List<int> {idAppUserConsultant.Value} : null;
-			if (_authorizationManager.UserHasConsultantBehaviour && user.IsAgent)
+
+			var consultants = idAppUserConsultant != null
+				? new List<int> {idAppUserConsultant.Value}
+				: null;
+			if (_authorizationManager.UserHasConsultantBehaviour && user.IsAgent) // shouldn't we also check for idAppUserConsultant == null?
 			{
 				consultants = new List<int> {user.IdAppUser};
 				if (string.Equals(idAgent, user.IdAgent))

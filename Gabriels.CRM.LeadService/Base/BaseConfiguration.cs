@@ -5,70 +5,66 @@ using System.Data.SqlClient;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadCore.Utilities;
 
-namespace Gabriels.CRM.LeadService
+namespace Gabriels.CRM.LeadService.Base
 {
-    public static class BaseConfiguration
-    {
-        public static string CRMConnectionString
-        {
-            get { return ConfigurationManager.ConnectionStrings["CRMConnectionString"].ConnectionString; }
-        }
+	public static class BaseConfiguration
+	{
+		public static string CRMConnectionString
+		{
+			get { return ConfigurationManager.ConnectionStrings["CRMConnectionString"].ConnectionString; }
+		}
 
-        private static string _Sites { get; set; }
-        public static string Sites { 
-            get
-            {
-                if(String.IsNullOrEmpty(_Sites))
-                {
-                    _Sites = GetActiveWebsites();
-                    return _Sites;
-                }
-                else
-                {
-                    return _Sites;
-                }
-            }   
-     
-        }
-        private static string GetActiveWebsites()
-        {
-            string result = "";
-            try
-            {
-                SqlDataReader dataReader = DbHelperSQL.ExecuteReader("usp_CRM_GetActiveIdWebsite");
-                List<string> arr = new List<string>();
-                while (dataReader.Read())
-                {
-                    arr.Add(dataReader["IdWebSite"].ToString());
-                }
-                result = "|" + String.Join("|", arr) + "|";
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(new CRMException("Application Initialization GetActiveWebsites error", ex));
-            }
-            return result;
+		private static IList<string> _Sites { get; set; }
+		public static IList<string> Sites
+		{
+			get
+			{
+				if (_Sites == null)
+				{
+					_Sites = GetActiveWebsites();
+				}
 
-        }
+				return _Sites;
+			}
+		}
+		private static IList<string> GetActiveWebsites() // TODO MOVE to a DAL layer
+		{
+			List<string> arr = new List<string>();
 
-        public static string SmtpHost
-        {
-            get { return ConfigurationManager.AppSettings["SmtpHost"]; }
-        }
+			try
+			{
+				SqlDataReader dataReader = DbHelperSQL.ExecuteReader("usp_CRM_GetActiveIdWebsite");
+				while (dataReader.Read())
+				{
+					arr.Add(dataReader["IdWebSite"].ToString());
+				}
+			}
+			catch (Exception ex)
+			{
+				ExceptionLogger.LogException(new CRMException("Application Initialization GetActiveWebsites error", ex));
+			}
 
-        public static string SmtpSenderEmail
-        {
-            get { return ConfigurationManager.AppSettings["SmtpSenderEmail"]; }
-        }
+			return arr;
+		}
 
-        public static string SmtpPort
-        {
-            get { return ConfigurationManager.AppSettings["SmtpPort"]; }
-        }
+		public static string SmtpHost
+		{
+			get { return ConfigurationManager.AppSettings["SmtpHost"]; }
+		}
 
-        public static string ErrorInfoEmail
-        {
-            get { return ConfigurationManager.AppSettings["ErrorInfoEmail"]; }
-        }
-    }
+		public static string SmtpSenderEmail
+		{
+			get { return ConfigurationManager.AppSettings["SmtpSenderEmail"]; }
+		}
+
+		public static string SmtpPort
+		{
+			get { return ConfigurationManager.AppSettings["SmtpPort"]; }
+		}
+
+		public static string ErrorInfoEmail
+		{
+			get { return ConfigurationManager.AppSettings["ErrorInfoEmail"]; }
+		}
+	}
 }

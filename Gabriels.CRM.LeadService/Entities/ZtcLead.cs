@@ -1,9 +1,10 @@
-﻿using System.Runtime.Serialization; 
+﻿using System.Runtime.Serialization;
+
 namespace Gabriels.CRM.LeadService.Entities
 {
 	public class ZtcLead
 	{
-		
+
 		[DataMember]
 		public string ContactIdAgent { get; set; }
 
@@ -45,7 +46,7 @@ namespace Gabriels.CRM.LeadService.Entities
 
 		[DataMember]
 		public decimal? ListingPrice { get; set; }
-		
+
 		[DataMember]
 		public string SearchCriteria { get; set; }
 

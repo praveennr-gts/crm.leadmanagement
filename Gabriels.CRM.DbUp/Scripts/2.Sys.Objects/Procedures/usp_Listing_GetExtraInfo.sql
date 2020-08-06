@@ -4,9 +4,7 @@ GO
 
 CREATE PROCEDURE [dbo].[usp_Listing_GetExtraInfo] 
 	@AccountHierarchy VARCHAR(200) = '',
-	@IdListing varchar(110),
-	@IdAccountGroup int = 0,
-	@IdAccount int = 0
+	@IdListing varchar(110)
 AS
 BEGIN
 
@@ -17,25 +15,16 @@ BEGIN
 			@TemplateHeaderLogo varchar(500),
 			@Refreshments varchar(max)
 
-	DECLARE @IdWebsite int
+	DECLARE @IdWebsite int;
+	DECLARE @IdAccountGroup int;
+	DECLARE @IdAccount int
 
-	IF (@AccountHierarchy <> '')
-	BEGIN
-		SELECT
-			@IdWebsite = IdWebsite,
-			@IdAccountGroup = IdAccountGroup,
-			@IdAccount = IdAccount
-		FROM Cache_ParentAccounts WITH (NOLOCK)
-		WHERE AccountHierarchy = @AccountHierarchy
-	END
-	ELSE
-	BEGIN
-		SELECT
-			@IdWebsite = IdWebsite
-		FROM Cache_ParentAccounts WITH (NOLOCK)
-		WHERE IdAccountGroup = @IdAccountGroup
-			AND IdAccount = @IdAccount
-	END
+	SELECT
+		@IdWebsite = IdWebsite,
+		@IdAccountGroup = IdAccountGroup,
+		@IdAccount = IdAccount
+	FROM Cache_ParentAccounts WITH (NOLOCK)
+	WHERE AccountHierarchy = @AccountHierarchy
 
 	DECLARE @primaryAccount int
 	SET @primaryAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
