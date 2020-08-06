@@ -145,6 +145,7 @@
     <Compile Include="PropertyWebsite\IPropertyWebsiteDAL.cs" />
     <Compile Include="Reports\ITemplateEventDAL.cs" />
     <Compile Include="Saml\IIdentityProviderLoggerDAL.cs" />
+    <Compile Include="ServiceProviders\IServiceProvidersDAL.cs" />
     <Compile Include="Teams\ITeamsDAL.cs" />
     <Compile Include="Templates\ITemplatesDAL.cs" />
     <Compile Include="Instrumentation\IQueryStatsMessageProvider.cs" />

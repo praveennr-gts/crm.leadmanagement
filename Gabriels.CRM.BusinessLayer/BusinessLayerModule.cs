@@ -42,6 +42,7 @@ using Gabriels.CRM.BusinessLayer.Saml.Dotloop;
 using Gabriels.CRM.BusinessLayer.Saml.XpressDocs;
 using Gabriels.CRM.BusinessLayer.Security;
 using Gabriels.CRM.BusinessLayer.Serialization;
+using Gabriels.CRM.BusinessLayer.ServiceProviders;
 using Gabriels.CRM.BusinessLayer.Tags.Getters;
 using Gabriels.CRM.BusinessLayer.Teams;
 using Gabriels.CRM.BusinessLayer.Templates;
@@ -132,6 +133,8 @@ namespace Gabriels.CRM.BusinessLayer
 			builder.RegisterType<TemplateEventBL>().As<ITemplateEventBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 
 			builder.RegisterType<MessageCenterBL>().As<IMessageCenterBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+
+			builder.RegisterType<ServiceProvidersBL>().As<IServiceProvidersBL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 
 			//Singletons
 			builder.RegisterType<ViewFeatureFlagsDictionaryProvider>().As<IViewFeatureFlagsDictionaryProvider>().SingleInstance().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);

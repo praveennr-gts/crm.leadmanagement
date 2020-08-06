@@ -344,6 +344,9 @@
       <DesignTime>True</DesignTime>
       <DependentUpon>Reference.svcmap</DependentUpon>
     </Compile>
+    <Compile Include="ServiceProviders\IServiceProvidersBL.cs" />
+    <Compile Include="ServiceProviders\ServiceProviderMapperProfile.cs" />
+    <Compile Include="ServiceProviders\ServiceProvidersBL.cs" />
     <Compile Include="Tags\AppUserTagsSearcher.cs" />
     <Compile Include="Tags\IAppUserTagsSearcher.cs" />
     <Compile Include="Teams\ITeamsBL.cs" />

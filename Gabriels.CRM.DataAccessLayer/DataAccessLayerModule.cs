@@ -77,6 +77,8 @@ using Gabriels.CRM.DataAccessLayer.ListingNotes;
 using Gabriels.CRM.DataAccessLayerContracts.ListingNotes;
 using Gabriels.CRM.DataAccessLayerContracts.Calendar;
 using Gabriels.CRM.DataAccessLayer.Calendar;
+using Gabriels.CRM.DataAccessLayer.ServiceProviders;
+using Gabriels.CRM.DataAccessLayerContracts.ServiceProviders;
 
 namespace Gabriels.CRM.DataAccessLayer
 {
@@ -166,6 +168,8 @@ namespace Gabriels.CRM.DataAccessLayer
 			builder.RegisterType<ElasticSearchConfigurationProvider>().As<IElasticSearchConfigurationProvider>().SingleInstance();
 
 			builder.RegisterType<ConfluenceHelpDAL>().As<IConfluenceHelpDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+
+			builder.RegisterType<ServiceProvidersDAL>().As<IServiceProvidersDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 		}
 	}
 }
