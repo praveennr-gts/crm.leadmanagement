@@ -166,12 +166,14 @@ namespace LeadManagement.ajax
 
 					var campaignId = CampaignController.AddMassEmailCampaign(
 						campaignName, idEmailTemplate, bodyNoContactRender, subject, postToYapmo);
+					var totalRecipientsCount = ActionParameters.GetIntOrNull("totalRecipientsCount");
 
-					var result = new ProcessActionResult()
+						var result = new ProcessActionResult()
 					{
 						Status = false
 					};
 
+					
 					if (sendForApproval)
 					{
 						var idTask = ProjectTaskController.AddApprovalTaskEmail(
@@ -217,6 +219,7 @@ namespace LeadManagement.ajax
 					else
 					{
 						PushDripCampaignQueue(currentUser,
+							totalRecipientsCount,
 							ActionParameters.GetString("idcontacts", string.Empty),
 							idEmailTemplate,
 							ActionParameters.GetString("idstatusgroups", string.Empty),
@@ -245,7 +248,9 @@ namespace LeadManagement.ajax
 				case SaveCustomerAccountHealthSurvey:
 				{
 					var surveyTemplate = new Template(await TemplatesBL.GetEmailTemplateByIdAsync(188)); //SPECIAL 
-					PushDripCampaignQueue(currentUser, ActionParameters.GetString("IdContact"),
+					PushDripCampaignQueue(currentUser,
+					0,
+					ActionParameters.GetString("IdContact"),
 						188,
 						string.Empty,
 						string.Empty,
@@ -369,6 +374,7 @@ namespace LeadManagement.ajax
 		}
 
 		private void PushDripCampaignQueue(ApplicationUser currentUser,
+			int? totalRecipientsCount,
 			string idContacts,
 			int idEmailTemplate,
 			string idStatusGroups,
@@ -386,6 +392,7 @@ namespace LeadManagement.ajax
 			var parameters = new List<SqlParameter>
 			{
 				new SqlParameter("@IdAppUser", currentUser.IdAppUser),
+				new SqlParameter("@TotalRecipientsCount", totalRecipientsCount),
 				new SqlParameter("@IdContacts", idContacts),
 				new SqlParameter("@IdStatusGroups", idStatusGroups),
 				new SqlParameter("@IdTagGroups", idTagGroups),
@@ -404,6 +411,7 @@ namespace LeadManagement.ajax
 				new SqlParameter("@IdRecords", idRecords),
 				new SqlParameter("@IncludeChildrenContactsOnly", includeChildrenContactsOnly ? "Y" : "N")
 			};
+
 
 			if (idAgents != null && idAgents.Count > 0)
 			{
