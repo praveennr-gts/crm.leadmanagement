@@ -87,6 +87,7 @@ BEGIN
 						OR IdAccount = 0
 						OR AccountHierarchy LIKE @AccountHierarchy + '%'
 						OR @AccountHierarchy LIKE a.AccountHierarchy + '%'
+						OR @ListingDocumentSharing = 1
 						)
 					THEN 'Y'
 				WHEN @AuthenticationToken = '0E6350F5-A2BD-4746-8D56-B3D30A74FC78'
@@ -118,6 +119,7 @@ BEGIN
 						OR IdAccount = 0
 						OR AccountHierarchy LIKE @AccountHierarchy + '%'
 						OR @AccountHierarchy LIKE a.AccountHierarchy + '%'
+						OR @ListingDocumentSharing = 1
 						)
 					AND IdAccountGroup = @IdAccountGroup
 					AND (
