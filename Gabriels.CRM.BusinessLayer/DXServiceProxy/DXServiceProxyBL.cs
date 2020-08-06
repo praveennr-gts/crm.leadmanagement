@@ -276,7 +276,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 					}).ToList();
 		}
 
-		public async Task<IEnumerable<LocationSuggestResult>> GetLocationSuggestResult(string keyword, bool suggestWithCount, string levels)
+		public async Task<IEnumerable<LocationSuggestResult>> GetLocationSuggestResultAsync(string keyword, bool suggestWithCount, string levels)
 		{
 			var regionLevels = new List<int>();
 			if (!string.IsNullOrEmpty(levels))

@@ -187,7 +187,7 @@ namespace LeadManagement.ajax
 
                 case GetSuggest:
                 {
-	                var results = await DxServiceProxyBL.GetLocationSuggestResult(ActionParameters.GetString("keyword"),
+	                var results = await DxServiceProxyBL.GetLocationSuggestResultAsync(ActionParameters.GetString("keyword"),
 	                    ActionParameters.GetBoolorNull("suggestWithCount") ?? false,
 	                    ActionParameters.GetString("levels"));
 
@@ -203,7 +203,7 @@ namespace LeadManagement.ajax
 
                 case GetFullLocationSuggest:
                 {
-	                var results = await DxServiceProxyBL.GetLocationSuggestResult(ActionParameters.GetString("keyword"),
+	                var results = await DxServiceProxyBL.GetLocationSuggestResultAsync(ActionParameters.GetString("keyword"),
 		                ActionParameters.GetBoolorNull("suggestWithCount") ?? false,
 		                ActionParameters.GetString("levels"));
 
