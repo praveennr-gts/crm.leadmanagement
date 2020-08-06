@@ -16,8 +16,6 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 {
 	public class ConfigurationBL : BaseBL, IConfigurationBL
 	{
-		private const string IdClientsForListingsKey = "idClientsForListings";
-
 		private readonly IApplicationUserProvider _applicationUserProvider;
 		private readonly IConfigurationDAL _configurationDAL;
 		private readonly IJSSerializer _jsSerializer;
