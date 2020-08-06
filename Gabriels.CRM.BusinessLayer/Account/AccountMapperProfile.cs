@@ -1,4 +1,5 @@
-﻿using AutoMapper;
+﻿using System.Linq;
+using AutoMapper;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.DataAccessLayer.Entities.Account;
@@ -29,6 +30,10 @@ namespace Gabriels.CRM.BusinessLayer.Account
 							return string.Format("{0}-{1}", src.IdAccount, "admin");
 					}
 					return string.Empty;
+				}))
+				.ForMember(dst => dst.RegionalIdClientsForListings, map => map.ResolveUsing(src =>
+				{
+					return src.RegionalIdClientsForListings?.Select(c => c.Value);
 				}))
 				.AfterMap((src, dst) =>
 				{

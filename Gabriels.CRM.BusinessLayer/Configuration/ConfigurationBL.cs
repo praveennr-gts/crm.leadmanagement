@@ -112,19 +112,6 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 			return configuration != null && configuration.Current.ContainsKey(key);
 		}
 
-		[BypassCache]
-		private string GetValueFromConfigurationFeature(string key, Entities.Configuration.Configuration configuration = null)
-		{
-			if (configuration == null)
-			{
-				configuration = _applicationUserProvider.GetApplicationUser().Configuration;
-			}
-
-			return ExistsKeyInConfiguration(key, configuration)
-				? Convert.ToString(configuration.Current[key])
-				: null;
-		}
-
 		[BypassCacheAttribute]
 		public bool AllowBrokerAccessAgentContacts(Entities.Configuration.Configuration configuration = null)
 		{
@@ -363,9 +350,8 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var configIdClients = GetValueFromConfigurationFeature(IdClientsForListingsKey, user.Configuration);
-			return !string.IsNullOrEmpty(configIdClients)
-				? configIdClients.Split(',').Select(int.Parse)
+			return user.RegionalIdClientsForListings != null && user.RegionalIdClientsForListings.Any()
+				? user.RegionalIdClientsForListings
 				: new[] { user.Website.ClientIdWebsite };
 		}
 	}
