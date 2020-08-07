@@ -94,7 +94,7 @@ namespace LeadManagement.ajax
 						}
 						else
 						{
-							var leadContext = ContactController.GetContactContext(Convert.ToString(lead.IdContact));
+							var leadContext = ContactController.GetContactContextByIdLead(lead.IdLead);
 							return new ProcessActionResult
 							{
 								Status = true,
