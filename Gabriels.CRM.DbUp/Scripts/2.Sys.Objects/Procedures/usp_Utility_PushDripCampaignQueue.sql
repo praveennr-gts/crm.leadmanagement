@@ -30,6 +30,7 @@ CREATE PROCEDURE [dbo].[usp_Utility_PushDripCampaignQueue] @IdContacts VARCHAR(m
 	,@IdEmailTemplate INT = 0
 	,@IdAppUser INT = NULL
 	,@IdAgent NVARCHARTVP readonly
+	,@TotalRecipientsCount INT = NULL
 AS
 BEGIN
 	DECLARE @IdAccountGroup INT
@@ -151,6 +152,7 @@ BEGIN
 					,datecreated
 					,idemailtemplate
 					,idappuser
+					,TotalRecipientsCount
 					)
 				SELECT @IdContacts
 					,-- IdContacts - varchar(max)
@@ -204,6 +206,7 @@ BEGIN
 					,Getdate()
 					,@IdEmailTemplate
 					,@IdAppUser
+					,@TotalRecipientsCount
 				FROM #MultipleDrips a
 				INNER JOIN appuser b ON a.IdAgent = b.idrecord
 					AND b.idaccountgroup = @IdAccountGroup
@@ -242,6 +245,7 @@ BEGIN
 			,DateCreated
 			,IdEmailTemplate
 			,IdAppUser
+			,TotalRecipientsCount
 			)
 		VALUES (
 			@IdContacts
@@ -295,93 +299,13 @@ BEGIN
 			,GETDATE()
 			,@IdEmailTemplate
 			,@IdAppUser
+			,@TotalRecipientsCount
 			)
 
 	DECLARE @Id INT = SCOPE_IDENTITY();
 
 	EXEC usp_CRM_Redis_AddDripEmail @Id
-
-	IF EXISTS (
-			SELECT 1
-			FROM dbo.appuser
-			WHERE authenticationtoken = @AuthenticationToken
-				AND idaccountgroup = 533
-				AND @ProcessStatus = (
-					SELECT IdEmailProcessStatus
-					FROM Configuration_EmailProcessStatus
-					WHERE [NAME] = 'PendingApproval'
-					)
-			)
-	BEGIN
-		DECLARE @PendingApprovalEmailSubject VARCHAR(200) = 'Pending Review - '
-			,@PendingApprovalEmailBody VARCHAR(max) = ''
-			,@PendingApprovalAgentName VARCHAR(200) = ''
-			,@PendingApprovalLink VARCHAR(200) = '/MassEmailDetail/'
-			,@AgentIdAccount INT = NULL
-			,@AgentIdAccountGroup INT = NULL
-			,@ClientLogo VARCHAR(500) = NULL
-			,@PendingApprovalEmail VARCHAR(100) = 'marketing@warburgrealty.com'
-
-		SELECT @PendingApprovalAgentName = firstname + ' ' + lastname
-			,@AgentIdAccountGroup = idaccountgroup
-			,@AgentIdAccount = idaccount
-		FROM dbo.appuser
-		WHERE authenticationtoken = @AuthenticationToken
-
-		SELECT @PendingApprovalLink = 'http://' + websiteurl + @PendingApprovalLink + CONVERT(VARCHAR, @IdCampaign)
-		FROM dbo.configuration_accountgroupcrmurlassociation
-		WHERE idaccountgroup = @AgentIdAccountGroup
-			AND (
-				idaccount = dbo.Udf_crm_getprimaryaccount(@AgentIdAccountGroup, @AgentIdAccount)
-				OR idaccount = 0
-				)
-
-		SET @PendingApprovalEmailSubject = @PendingApprovalEmailSubject + @Subject
-
-		SELECT @ClientLogo = templateheaderlogo
-		FROM dbo.configuration_feature
-		WHERE idaccountgroup = @AgentIdAccountGroup
-			AND (
-				idaccount = dbo.Udf_crm_getprimaryaccount(@AgentIdAccountGroup, @AgentIdAccount)
-				OR idaccount = 0
-				)
-
-		SELECT @PendingApprovalEmailBody = body
-		FROM dbo.emailtemplate
-		WHERE idemailtemplate = 7682
-
-		SET @PendingApprovalEmailBody = Replace(@PendingApprovalEmailBody, '{{AgentName}}', @PendingApprovalAgentName)
-		SET @PendingApprovalEmailBody = Replace(@PendingApprovalEmailBody, '{{Subject}}', @Subject)
-		SET @PendingApprovalEmailBody = Replace(@PendingApprovalEmailBody, '{{MassEmailURL}}', @PendingApprovalLink)
-		SET @PendingApprovalEmailBody = Replace(@PendingApprovalEmailBody, '{{TemplateHeaderLogo}}', @ClientLogo)
-
-		INSERT INTO dbo.queue_email (
-			fromaddress
-			,replytoaddress
-			,toaddress
-			,ccaddress
-			,bccaddress
-			,[subject]
-			,body
-			,headers
-			,attachments
-			,datecreated
-			,idsmtpconfig
-			)
-		VALUES (
-			'gts.xcelerate@gmail.com'
-			,''
-			,@PendingApprovalEmail
-			,''
-			,'gts.xcelerate@gmail.com'
-			,@PendingApprovalEmailSubject
-			,@PendingApprovalEmailBody
-			,''
-			,''
-			,Getdate()
-			,100
-			)
-	END
+	
 END
 
 GO
