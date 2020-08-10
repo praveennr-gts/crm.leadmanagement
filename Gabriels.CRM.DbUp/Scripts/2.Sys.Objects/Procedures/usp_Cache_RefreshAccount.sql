@@ -1063,6 +1063,8 @@ END CATCH
 		INNER JOIN Cache_ParentAccounts b ON a.IdWebSite = b.ClientIdWebSite
 			AND a.IdAccount = b.IdAccount
 
+		UPDATE Cache_Websites_AccountHierarchy SET AccountHierarchy = '526/526/1/777'  WHERE IdWebsite IN(527,612)
+
 		UPDATE CP
 		SET CP.AccountHierarchy = CW.AccountHierarchy
 		FROM Cache_ParentAccounts CP
@@ -1258,6 +1260,9 @@ END CATCH
 	FROM CRM_Listings.dbo.Refresh_Log
 	WHERE DATEDIFF(dd, LogDateTime, GETDATE()) > 30
 END
+
+GO
+
 GRANT EXEC
 	ON [dbo].usp_Cache_RefreshAccount
 	TO [crm]

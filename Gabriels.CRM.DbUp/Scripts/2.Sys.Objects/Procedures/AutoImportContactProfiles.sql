@@ -795,6 +795,8 @@ BEGIN
 	IF @ListingType = 'Rental'
 		SET @IdProfileType = 2
 
+	
+
 	IF EXISTS (
 			SELECT TOP 1 1
 			FROM ContactPreference WITH (NOLOCK)
@@ -816,6 +818,8 @@ BEGIN
 				)
 			SELECT @IdContact
 				,@PropertyType
+
+	
 
 		IF NOT EXISTS (
 				SELECT 1
@@ -976,6 +980,8 @@ BEGIN
 		WHERE idcontact = @IdContact
 	END
 
+	
+
 	IF NOT EXISTS (
 			SELECT TOP 1 1
 			FROM ContactPreference WITH (NOLOCK)
@@ -1015,6 +1021,8 @@ BEGIN
 			,@PetsAllowed
 			,@PriceMaxRange
 
+			
+
 		INSERT INTO ContactPropertyType (
 			IdContact
 			,IdPropertyType
@@ -1022,17 +1030,26 @@ BEGIN
 		SELECT @IdContact
 			,@PropertyType
 
-		IF @RegionId <> ''
+
+
+		IF @RegionId >0
 		BEGIN
+
+	
+
 			INSERT INTO ContactLocation (
 				idcontact
 				,NAME
 				,IdRegion
 				)
 			SELECT @idcontact
-				,@Location
+				,''
 				,@RegionId
+
+				
 		END
+
+	
 
 		IF NOT EXISTS (
 				SELECT 1
@@ -1046,6 +1063,9 @@ BEGIN
 			SELECT @idlisting
 				,@ListingType
 
+		
+
+
 		INSERT INTO ContactChannel (
 			IdContact
 			,IdChannel
@@ -1053,6 +1073,8 @@ BEGIN
 		SELECT @IdContact
 			,@IdProfileType
 	END
+
+
 
 	IF NOT EXISTS (
 			SELECT TOP 1 1
@@ -1085,8 +1107,8 @@ BEGIN
 			,@State
 			,@City
 			,ISNULL(@Zip, '')
-			,@Bedrooms
-			,@Bathrooms
+			,ISNULL(@Bedrooms,0)
+			,ISNULL(@Bathrooms,0)
 			,0
 			,@PriceMaxRange
 			,@PriceMaxRange
@@ -1166,13 +1188,16 @@ BEGIN
 			)
 		SELECT @IdContact
 			,@IdListing
-			,@Bedrooms
-			,@Bathrooms
+			,ISNULL(@Bedrooms,0)
+			,ISNULL(@Bathrooms,0)
 			,0
 			,@PriceMaxRange
 			,@PriceMaxRange
 	END
 END
+
+GO
+
 GRANT EXEC
 	ON [dbo].AutoImportContactProfiles
 	TO [crm]

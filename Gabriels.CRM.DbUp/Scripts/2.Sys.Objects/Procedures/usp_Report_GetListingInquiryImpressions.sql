@@ -71,13 +71,7 @@ BEGIN
 	INNER JOIN dbo.vw_Admin_Website b WITH (NOLOCK) ON a.IdWebsite = b.IdWebsite
 	LEFT JOIN dbo.vw_CMS_WebsiteURLsPerId c WITH (NOLOCK) ON b.IdWebsite = c.IdWebsite
 		AND c.IsDefault = 1
-	WHERE (
-			a.IdAccountGroup = @IdAccountGroup
-			OR (
-				@IdAccountGroup = 279
-				AND a.IdWebsite = 180
-				)
-			)
+	WHERE a.IdAccountGroup = @IdAccountGroup
 		AND a.IdAccount = @IdAccount
 
 	INSERT INTO #ListingsByIdWebsite (
@@ -150,19 +144,7 @@ BEGIN
 			,ClickThroughs = a.ClickThroughListingDetail_Count
 		FROM vw_Report_ListingImpressions_Monthly a WITH (NOLOCK)
 		INNER JOIN #ListingsByIdWebsite b ON a.IdWebsite = b.IdWebsite
-		WHERE (
-				a.IdAccountGroup = @IdAccountGroup
-				OR (
-					a.IdWebsite = 180
-					AND @IdAccountGroup = 279
-					)
-				OR (
-					a.IdWebsite LIKE '900%'
-					AND @IdAccountGroup = 279
-					AND a.IdAccountGroup <> 10
-					)
-				)
-			AND a.IdAccount = @IdAccount
+		WHERE a.IdAccountGroup = @IdAccountGroup
 			AND a.IdListing = @IdListing
 		
 		UNION
@@ -215,19 +197,6 @@ BEGIN
 			,ClickThroughs = a.ClickThroughListingDetail_Count
 		FROM vw_Report_ListingImpressions_Weekly a
 		INNER JOIN #ListingsByIdWebsite b ON a.IdWebsite = b.IdWebsite
-		WHERE (
-				a.IdAccountGroup = @IdAccountGroup
-				OR (
-					a.IdWebsite = 180
-					AND @IdAccountGroup = 279
-					)
-				OR (
-					a.IdWebsite LIKE '900%'
-					AND @IdAccountGroup = 279
-					AND a.IdAccountGroup <> 10
-					)
-				)
-			AND a.IdAccount = @IdAccount
 			AND a.IdListing = @IdListing
 			AND a.ReportDate >= CASE 
 				WHEN (@IncludeArchive = 0)
@@ -280,19 +249,7 @@ BEGIN
 			,ClickThroughs = a.ClickThroughListingDetail_Count
 		FROM vw_Report_ListingImpressions_daily a
 		INNER JOIN #ListingsByIdWebsite b ON a.IdWebsite = b.IdWebsite
-		WHERE (
-				a.IdAccountGroup = @IdAccountGroup
-				OR (
-					a.IdWebsite = 180
-					AND @IdAccountGroup = 279
-					)
-				OR (
-					a.IdWebsite LIKE '900%'
-					AND @IdAccountGroup = 279
-					AND a.IdAccountGroup <> 10
-					)
-				)
-			AND a.IdAccount = @IdAccount
+		WHERE a.IdAccountGroup = @IdAccountGroup
 			AND a.IdListing = @IdListing
 			AND convert(DATE, a.reportdate) > convert(DATE, getdate() - 3)
 		
@@ -338,19 +295,7 @@ BEGIN
 			,ClickThroughs = a.ClickThroughListingDetail_Count
 		FROM vw_Report_ListingImpressions_daily a
 		INNER JOIN #ListingsByIdWebsite b ON a.IdWebsite = b.IdWebsite
-		WHERE (
-				a.IdAccountGroup = @IdAccountGroup
-				OR (
-					a.IdWebsite = 180
-					AND @IdAccountGroup = 279
-					)
-				OR (
-					a.IdWebsite LIKE '900%'
-					AND @IdAccountGroup = 279
-					AND a.IdAccountGroup <> 10
-					)
-				)
-			AND a.IdAccount = @IdAccount
+		WHERE a.IdAccountGroup = @IdAccountGroup
 			AND a.IdListing = @IdListing
 			AND CONVERT(DATE, a.reportdate) >= CONVERT(DATE, @StartDate)
 			AND CONVERT(DATE, a.reportdate) <= CONVERT(DATE, @EndDate)

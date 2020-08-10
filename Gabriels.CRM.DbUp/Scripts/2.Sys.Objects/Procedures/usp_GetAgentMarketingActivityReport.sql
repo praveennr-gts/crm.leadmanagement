@@ -164,6 +164,8 @@ BEGIN
 	WHERE b.IdEventType = 3
 		AND b.DateCreated >= @StartDate
 		AND b.DateCreated <= @EndDate
+	GROUP BY a.Email
+		,a.IdAppUser
 
 	SELECT a.Email
 		,a.IdAppUser
@@ -174,6 +176,8 @@ BEGIN
 	WHERE b.IdEventType = 1
 		AND b.DateCreated >= @StartDate
 		AND b.DateCreated <= @EndDate
+	GROUP BY a.Email
+		,a.IdAppUser
 
 	SELECT a.Email
 		,a.IdAppUser
@@ -184,6 +188,9 @@ BEGIN
 	WHERE b.IdEventType = 2
 		AND b.DateCreated >= @StartDate
 		AND b.DateCreated <= @EndDate
+		AND b.DateCreated <= @EndDate
+	GROUP BY a.Email
+		,a.IdAppUser
 
 	SELECT DISTINCT a.Email
 		,a.IdAppUser
@@ -352,6 +359,7 @@ BEGIN
 	FROM #FinalTable
 	ORDER BY IdNo
 END
+
 GO
 
 GRANT EXEC

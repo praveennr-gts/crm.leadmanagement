@@ -168,7 +168,6 @@ BEGIN
 				OR a.AccountHierarchy LIKE @AccountHierarchy + '%'
 				OR @AccountHierarchy LIKE a.AccountHierarchy + '%'
 				OR a.IdAccount = 0
-				OR CU.IdContact IS NOT NULL
 				)
 			AND a.Active = 1
 			AND (
@@ -237,6 +236,7 @@ BEGIN
 	SELECT IdContact
 	FROM UniqueContacts
 END
+
 GO
 
 GRANT EXEC

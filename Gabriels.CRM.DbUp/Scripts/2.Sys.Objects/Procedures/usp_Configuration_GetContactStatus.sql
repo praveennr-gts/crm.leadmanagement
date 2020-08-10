@@ -95,6 +95,8 @@ BEGIN
 	END
 END
 
+GO
+
 GRANT EXEC
 	ON [dbo].usp_Configuration_GetContactStatus
 	TO [crm]
