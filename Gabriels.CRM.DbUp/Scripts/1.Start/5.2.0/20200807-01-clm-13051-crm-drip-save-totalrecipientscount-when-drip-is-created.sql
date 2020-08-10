@@ -1,0 +1,10 @@
+IF NOT EXISTS (
+		SELECT TOP 1 1
+		FROM INFORMATION_SCHEMA.COLUMNS
+		WHERE TABLE_NAME = 'Queue_DripEmail'
+			AND COLUMN_NAME = 'TotalRecipientsCount'
+		)
+BEGIN
+	ALTER TABLE Queue_DripEmail ADD TotalRecipientsCount INT
+END
+GO
