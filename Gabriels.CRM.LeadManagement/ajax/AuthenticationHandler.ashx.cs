@@ -1,8 +1,12 @@
 ﻿using Gabriels.CRM.LeadManagement;
 using System;
+using System.Collections.Generic;
 using System.Net;
 using System.Threading.Tasks;
 using System.Web;
+using Gabriels.CRM.BusinessLayer.Account;
+using Gabriels.CRM.BusinessLayer.Entities.Enums;
+using LeadManagement.Utilities;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 
 namespace LeadManagement.ajax
@@ -14,10 +18,14 @@ namespace LeadManagement.ajax
 	{
 		private const string Logout = "Logout";
 		private const string Login = "Login";
+		private const string SendLoginFromEmailNotification = "SendLoginFromEmailNotification";
+		private const string LoginFromEmail = "LoginFromEmail";
 		private const string RegisterUser = "RegisterUser";
 		private const string ForgotPassword = "ForgotPassword";
 		private const string CheckIfUserIsLoggedIn = "CheckIfUserIsLoggedIn";
-		/// <inheritdoc />
+
+		public IAccountBL AccountBL { get; set; }
+
 		public override async Task<ProcessActionResult> GetActionResult(string action)
 		{
 			switch (action)
@@ -44,6 +52,50 @@ namespace LeadManagement.ajax
 							Status = user != null,
 							Data = user != null ? new { token = user.Token, velocityWebsiteUrl = user.Website.VelocityWebsiteUrl } : null
 						};
+					}
+
+				case SendLoginFromEmailNotification:
+					{
+						var email = ActionParameters.GetString("email")?.ToLower().Trim();
+
+						var user = await AccountBL.GetApplicationUserInfoByEmailAsync(email);
+
+						var renderData = new Dictionary<string, object>
+											{
+												{"name", $"{user.FirstName} {user.LastName}"},
+												{"velocity", user.Website.VelocityWebsiteUrl},
+												{"url", AccountBL.GetLoginFromEmailUrl(user)},
+											};
+
+						var notificationData = LeadManagementHelper.Serialize(renderData);
+						var notificationSent = NotificationController.AddEmailNotification((int)NotificationType.LoginFromEmailNotification, null, user.IdAppUser, notificationData);
+
+						return new ProcessActionResult
+						{
+							Status = notificationSent,
+							Message = notificationSent
+								? "Message has been sent!"
+								: "Message cannot be sent at this time. Please contact tech support!"
+						};
+					}
+
+				case LoginFromEmail:
+					{
+						var token = ActionParameters.GetString("token");
+
+						if (AccountBL.IsValidLoginFromEmailToken(token))
+						{
+							var authToken = AccountBL.GetAuthenticationTokenFromLoginFromEmailToken(token);
+
+							await AuthenticationManager.SetLoginUserByTokenAsync(authToken);
+
+							HttpContext.Current.Response.Redirect(AuthenticationManager.DefaultLandingPage, true);
+						}
+						else
+						{
+							await RenderPageAsync(HttpContext.Current, new Dictionary<string, object> { { "error", "Invalid token received" } }, ViewName.Dashboard);
+						}
+						return null;
 					}
 
 				case CheckIfUserIsLoggedIn:

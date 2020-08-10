@@ -88,6 +88,16 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			return await GetApplicationUserFromApplicationUserInfoAsync(await _accountDAL.GetApplicationUserInfoByTokenAsync(token));
 		}
 
+		public async Task<ApplicationUser> GetApplicationUserInfoByEmailAsync(string email)
+		{
+			var appUser = Mapper.Map<ApplicationUser>(await _accountDAL.GetApplicationUserInfoByEmailAsync(email));
+
+			appUser.Website = await GetAccountWebsiteInfoAsync(appUser.IdAccountGroup, appUser.IdAccount);
+
+			return appUser;
+		}
+
+
 		public async Task<ApplicationUser> GetApplicationUserInfoByUsernameAndPasswordAsync(string email, string password)
 		{
 			return await GetApplicationUserFromApplicationUserInfoAsync(await _accountDAL.GetApplicationUserInfoByUsernameAndPasswordAsync(email, password));
@@ -133,10 +143,10 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			}
 
 			applicationUser.Contexts = await contextsTask;
-			
+
 			var idAppUserContext = GetOrAddCurrentContextIdAppUserContext(applicationUser);
 			SetCurrentContextData(applicationUser, idAppUserContext);
-			
+
 			return applicationUser;
 		}
 
@@ -175,7 +185,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 			// if we don't have cookie, get the default context
 			var defaultContextIdAppUserContext = applicationUser.Contexts.FirstOrDefault(
-				                                     ctx => ctx.IsDefault)?.IdAppUserContext ?? 0;
+													 ctx => ctx.IsDefault)?.IdAppUserContext ?? 0;
 			if (defaultContextIdAppUserContext != 0)
 			{
 				idAppUserContext = cookieIdAppUserContext;
@@ -212,9 +222,9 @@ namespace Gabriels.CRM.BusinessLayer.Account
 				ctx => ctx.IdAppUserContext == user.CurrentContext.IdAppUserContext);
 
 			return context != null &&
-			       context.ContextAccounts.Any(c => c.IdAccountGroup == idAccountGroup && c.IdAccount == idAccount) &&
-			       (string.IsNullOrEmpty(idAgents) || !string.IsNullOrEmpty(context.IdAgent) &&
-			        idAgents.ToLower().Contains(context.IdAgent.ToLower()));
+				   context.ContextAccounts.Any(c => c.IdAccountGroup == idAccountGroup && c.IdAccount == idAccount) &&
+				   (string.IsNullOrEmpty(idAgents) || !string.IsNullOrEmpty(context.IdAgent) &&
+					idAgents.ToLower().Contains(context.IdAgent.ToLower()));
 		}
 
 		[Obsolete]
@@ -272,7 +282,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			var serverEndDate = _timeZoneBL.ConvertToServerTimeZone(endDate, user.UTCOffsetMinutes);
 
 			var result = await _accountDAL.GetSalesPipelineInfoAsync(user.CurrentContext.IdAppUserContext,
-				(DateTime) serverStartDate, (DateTime) serverEndDate);
+				(DateTime)serverStartDate, (DateTime)serverEndDate);
 
 			return Mapper.Map<SalesPipeline>(result);
 		}
@@ -285,7 +295,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			var serverEndDate = _timeZoneBL.ConvertToServerTimeZone(endDate, user.UTCOffsetMinutes);
 
 			var result = await _accountDAL.GetRentalsPipelineInfoAsync(user.CurrentContext.IdAppUserContext,
-				(DateTime) serverStartDate, (DateTime) serverEndDate);
+				(DateTime)serverStartDate, (DateTime)serverEndDate);
 
 			return Mapper.Map<RentalsPipeline>(result);
 		}
@@ -295,7 +305,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			if (idAppUsers.IsNullOrEmpty()) return Enumerable.Empty<ApplicationUser>();
 
 			var result = await _accountDAL.GetApplicationUsersByIdsAsync((idAppUsers ?? new List<int>()).ToList()
-				.ConvertAll(item => new DataAccessLayer.Entities.Common.IntValueInfo {Value = item}));
+				.ConvertAll(item => new DataAccessLayer.Entities.Common.IntValueInfo { Value = item }));
 
 			return Mapper.Map<IEnumerable<ApplicationUser>>(result);
 		}
@@ -609,7 +619,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		{
 			try
 			{
-				var rowsAffected = await _accountDAL.AddEmailNotification(idAppUser, idNotificationType, notificationData, 
+				var rowsAffected = await _accountDAL.AddEmailNotification(idAppUser, idNotificationType, notificationData,
 					comments);
 				return rowsAffected > 0;
 			}
@@ -621,6 +631,27 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			}
 
 			return false;
+		}
+
+		public string GetLoginFromEmailUrl(ApplicationUser appUser)
+		{
+			var token = _encryptor.EncryptString($"{appUser.Token}|{DateTime.UtcNow}");
+
+			return $"https://{appUser.Website.VelocityWebsiteUrl}/login_with_email/{token}";
+		}
+
+		public string GetAuthenticationTokenFromLoginFromEmailToken(string token)
+		{
+			var decryptedParts = _decryptor.DecryptString(token).Split('|');
+
+			return decryptedParts[0];
+		}
+		
+		public bool IsValidLoginFromEmailToken(string token)
+		{
+			var decryptedParts = _decryptor.DecryptString(token).Split('|');
+
+			return DateTime.Parse(decryptedParts[1]).AddMinutes(30) >= DateTime.UtcNow;
 		}
 	}
 }

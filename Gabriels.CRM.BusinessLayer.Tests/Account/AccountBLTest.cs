@@ -68,6 +68,28 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			Assert.IsNotNull(result);
 		}
 
+		[Test]
+		public async Task Test_GetApplicationUserInfoByEmailAsync()
+		{
+			//Arrange
+			var accountDAL = new Mock<IAccountDAL>();
+			var authBL = new Mock<IAuthorizationBL>();
+			var appUserProvider = new Mock<IApplicationUserProvider>();
+			var timezoneBL = new Mock<ITimeZoneBL>();
+			var md5Hasher = new Mock<IMD5Hasher>();
+			var dynamicDataProviderFactory = new Mock<IDynamicDataProviderFactory>();
+
+			accountDAL.Setup(dal => dal.GetApplicationUserInfoByEmailAsync(It.IsAny<string>()))
+				.Returns(Task.FromResult(new ApplicationUserInfo()));
+
+			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object, timezoneBL.Object, md5Hasher.Object, dynamicDataProviderFactory.Object);
+
+			//Act
+			var result = await accountBL.GetApplicationUserInfoByEmailAsync(It.IsAny<string>());
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
 
 		[Test]
 		public async Task Test_GetApplicationUserInfoByUsernameAndPasswordAsync()
@@ -1011,6 +1033,85 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 
 			//Assert
 			Assert.IsNotNull(result);
+		}
+
+		[Test]
+		public void Test_GetLoginFromEmailUrl()
+		{
+			//Arrange
+			var accountDAL = new Mock<IAccountDAL>();
+			var authBL = new Mock<IAuthorizationBL>();
+			var appUserProvider = new Mock<IApplicationUserProvider>();
+			var timezoneBL = new Mock<ITimeZoneBL>();
+			var md5Hasher = new Mock<IMD5Hasher>();
+			var encryptor = new Encryptor();
+			var decryptor = new Decryptor();
+			var ewsDAL = new Mock<IEWSDAL>();
+			var dynamicDataProviderFactory = new Mock<IDynamicDataProviderFactory>();
+
+			accountDAL.Setup(dal => dal.GetApplicationUserInfoByEmailAsync(It.IsAny<string>()))
+				.Returns(Task.FromResult(new ApplicationUserInfo()));
+
+			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object, timezoneBL.Object, md5Hasher.Object, encryptor, decryptor, ewsDAL.Object, dynamicDataProviderFactory.Object);
+
+			//Act
+			var result = accountBL.GetLoginFromEmailUrl(new ApplicationUser { Website = new Website()});
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
+		[Test]
+		public void Test_GetAuthenticationTokenFromLoginFromEmailToken()
+		{
+			//Arrange
+			var accountDAL = new Mock<IAccountDAL>();
+			var authBL = new Mock<IAuthorizationBL>();
+			var appUserProvider = new Mock<IApplicationUserProvider>();
+			var timezoneBL = new Mock<ITimeZoneBL>();
+			var md5Hasher = new Mock<IMD5Hasher>();
+			var encryptor = new Encryptor();
+			var decryptor = new Decryptor();
+			var ewsDAL = new Mock<IEWSDAL>();
+			var dynamicDataProviderFactory = new Mock<IDynamicDataProviderFactory>();
+
+			accountDAL.Setup(dal => dal.GetApplicationUserInfoByEmailAsync(It.IsAny<string>()))
+				.Returns(Task.FromResult(new ApplicationUserInfo()));
+
+			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object, timezoneBL.Object, md5Hasher.Object, encryptor, decryptor, ewsDAL.Object, dynamicDataProviderFactory.Object);
+
+			//Act
+			var result = accountBL.GetAuthenticationTokenFromLoginFromEmailToken("aD6n5wNAKYyy15H60fnYTo9mjvkkFPMpre5uS4oSJcY=");
+
+			//Assert
+			Assert.IsEmpty(result);
+		}
+
+		[Test]
+		public void Test_IsValidLoginFromEmailToken()
+		{
+			//Arrange
+			var accountDAL = new Mock<IAccountDAL>();
+			var authBL = new Mock<IAuthorizationBL>();
+			var appUserProvider = new Mock<IApplicationUserProvider>();
+			var timezoneBL = new Mock<ITimeZoneBL>();
+			var md5Hasher = new Mock<IMD5Hasher>();
+			var encryptor = new Encryptor();
+			var decryptor = new Decryptor();
+			var ewsDAL = new Mock<IEWSDAL>();
+			var dynamicDataProviderFactory = new Mock<IDynamicDataProviderFactory>();
+
+			accountDAL.Setup(dal => dal.GetApplicationUserInfoByEmailAsync(It.IsAny<string>()))
+				.Returns(Task.FromResult(new ApplicationUserInfo()));
+
+			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object, timezoneBL.Object, md5Hasher.Object, encryptor, decryptor, ewsDAL.Object, dynamicDataProviderFactory.Object);
+
+			var url = accountBL.GetLoginFromEmailUrl(new ApplicationUser {Website = new Website()});
+			//Act
+			var result = accountBL.IsValidLoginFromEmailToken(url.Split(new[] { "login_with_email/" }, StringSplitOptions.RemoveEmptyEntries)[1]);
+
+			//Assert
+			Assert.IsTrue(result);
 		}
 	}
 }
