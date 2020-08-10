@@ -71,6 +71,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 		Task<IEnumerable<Agent>> GetAgentsByIdRoleAsync(int idRole, string searchTerm, int count);
 
+		Task<IEnumerable<Agent>> GetUsersByIdRoleAsync(int idRole, string searchTerm, int count);
+
 		Task<IEnumerable<Agent>> GetAgentsDetailsByIdsAsync(IEnumerable<StringValue> idAgents);
 
 		Task<string> GetAgentEmailByIdAgentAsync(string idAgent);
