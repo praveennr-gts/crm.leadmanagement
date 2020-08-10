@@ -20,10 +20,12 @@ BEGIN
 			,@IdAgentAuthenticationToken VARCHAR(500) = NULL
 			,@CreatorAppUserContext INT
 			,@AuthorizeLogInAs BIT
+			,@CreatorAccountHierarchy VARCHAR(400)
 
 		SELECT @CreatorIdAppUser = IdAppUser
 			,@CreatorIdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
 			,@CreatorIdAccountGroup = IdAccountGroup
+			,@CreatorAccountHierarchy  = AccountHierarchy
 		FROM dbo.AppUser WITH (NOLOCK)
 		WHERE AuthenticationToken = @AuthenticationToken
 
@@ -37,7 +39,7 @@ BEGIN
 			SELECT @IdAgentAuthenticationToken = AuthenticationToken
 			FROM AppUser WITH (NOLOCK)
 			WHERE IdAccountGroup = @CreatorIdAccountGroup
-				AND dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @CreatorIdAccount
+				AND (dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @CreatorIdAccount OR AccountHierarchy LIKE @CreatorAccountHierarchy + '%')
 				AND IdRecord = @IdAgent
 
 			IF ISNULL(@IdAgentAuthenticationToken, '') <> ''
