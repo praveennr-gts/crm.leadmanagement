@@ -110,7 +110,7 @@ namespace Gabriels.CRM.LeadService.DAL
 				new SqlParameter("@PropertyLink", propertyLink),
 				new SqlParameter("@DateCreated", contactDateTime),
 				new SqlParameter("@AppointmentType", appointmentType),
-				new SqlParameter("@IsFromMobileApp", isFromMobileApp),
+				new SqlParameter("@IsFromMobileApp", isFromMobileApp ? 1 : 0),
 			};
 
 			if (idLeadType.HasValue)
