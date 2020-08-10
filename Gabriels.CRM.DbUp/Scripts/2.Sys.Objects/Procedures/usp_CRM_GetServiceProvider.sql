@@ -104,8 +104,8 @@ BEGIN
 		AND (
 				CP.ClientIdWebsite = @IdWebsite
 				OR CCRM.RegionIdWebsite IS NOT NULL
+				OR @Adminuser = 1
 				)
-		AND ((a.IdAppUser = @IdAppUser AND @Adminuser = 0) OR @Adminuser = 1)
 	ORDER BY a.NAME ASC
 END
 
