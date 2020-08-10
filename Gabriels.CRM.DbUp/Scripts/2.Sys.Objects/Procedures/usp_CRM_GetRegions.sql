@@ -17,6 +17,8 @@ BEGIN
 	WHERE Idwebsite = @IdWebsite 
 END
 
+GO
+
 GRANT EXEC
 	ON [dbo].usp_CRM_GetRegions
 	TO [crm]
