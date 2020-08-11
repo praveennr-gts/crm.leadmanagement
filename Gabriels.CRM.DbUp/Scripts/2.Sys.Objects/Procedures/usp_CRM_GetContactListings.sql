@@ -75,6 +75,7 @@ BEGIN
 		AND g.IdleadrecordAssociation IS NULL
 	ORDER BY b.DateCreated DESC
 END
+GO
 GRANT EXEC
 	ON [dbo].usp_CRM_GetContactListings
 	TO [crm]

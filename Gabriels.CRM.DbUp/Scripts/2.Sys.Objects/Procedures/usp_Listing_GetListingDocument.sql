@@ -279,7 +279,7 @@ BEGIN
 			,2
 			)
 END
-
+GO
 
 GRANT EXEC
 	ON [dbo].usp_Listing_GetListingDocument

@@ -265,7 +265,7 @@ BEGIN
 		,@NumberofSavedRentalSearches AS 'NumberOfSavedRentalSearches'
 		,@MostRecentlogin AS 'MostRecentlogin'
 END
-
+GO
 GRANT EXEC
 	ON [dbo].usp_CRM_GetListingsSummary
 	TO [crm]

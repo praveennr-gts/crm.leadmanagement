@@ -114,7 +114,7 @@ BEGIN
 		SELECT @IdPrintTemplate AS IdGeneratedTemplate
 	END
 END
-
+GO
 GRANT EXEC
 	ON [dbo].usp_Utility_SaveMkAutomationRenderedTemplate
 	TO [crm]

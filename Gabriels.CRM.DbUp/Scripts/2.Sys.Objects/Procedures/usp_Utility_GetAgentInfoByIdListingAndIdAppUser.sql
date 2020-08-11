@@ -214,6 +214,7 @@ BEGIN
 		LEFT JOIN AppUser c ON b.IdAgent = c.IdRecord
 	END
 END
+GO
 GRANT EXEC
 	ON [dbo].usp_Utility_GetAgentInfoByIdListingAndIdAppUser
 	TO [crm]
