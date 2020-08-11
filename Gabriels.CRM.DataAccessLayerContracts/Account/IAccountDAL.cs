@@ -64,8 +64,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Account
 
 		Task<IEnumerable<AgentInfo>> GetAgentsByIdRoleAsync(int idAppUserContext, int idRole, string searchTerm, int count);
 
-		Task<IEnumerable<AgentInfo>> GetUsersByIdRoleAsync(int idAppUserContext, int idRole, string searchTerm, int count);
-
 		Task<IEnumerable<AgentInfo>> GetAgentsForReportFilterAsync(int idAppUserContext, string searchTerm, int count);
 
 		Task<IEnumerable<AgentInfo>> GetAgentsDetailsByIdsAsync(int idWebsite, IEnumerable<StringValueInfo> idAgents);
