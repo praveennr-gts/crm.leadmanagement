@@ -14,7 +14,7 @@ AS
 BEGIN
 	SELECT a.IdAppUser
 		,a.IdRecord AS IdAgent
-		,a.FirstName + ' ' + a.LastName
+		,AgentName = ISNULL(a.FirstName, '') + ' ' + ISNULL(a.LastName, '')
 	FROM AppUser a
 	INNER JOIN @SharedIdAppUsers b ON a.IdAppUser = b.Value
 	INNER JOIN Cache_Agent c ON a.IdAccountGroup = c.IdAccountGroup
