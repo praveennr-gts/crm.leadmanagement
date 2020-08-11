@@ -100,8 +100,7 @@ namespace Gabriels.CRM.LeadManagement
 		{
 			try
 			{
-				var user = await Container.Resolve<IAccountBL>()
-					.GetApplicationUserInfoByTokenAsync(authenticationToken);
+				var user = await Container.Resolve<IAccountBL>().GetApplicationUserInfoByTokenAsync(authenticationToken);
 
 				if (user != null)
 				{
@@ -202,9 +201,9 @@ namespace Gabriels.CRM.LeadManagement
 		{
 			var email = actionParameters.GetString("email").Trim().ToLower();
 
-			//try to find user - reset his password to a new one and email the same password to user
-			//IF WE CANNOT FIND USER - error
-			if (!GetUserCountByEmail(email))
+			var appUser = Container.Resolve<IAccountBL>().GetApplicationUserInfoByEmailAsync(email);
+
+			if (appUser == null)
 			{
 				return new KeyValuePair<bool, string>(false,
 					"The account with the provided email does not exists. Please try again. ");
@@ -290,7 +289,9 @@ namespace Gabriels.CRM.LeadManagement
 		{
 			var username = $"{firstName} {lastName}";
 
-			if (GetUserCountByEmail(email))
+			var appUser = Container.Resolve<IAccountBL>().GetApplicationUserInfoByEmailAsync(email);
+
+			if (appUser != null)
 			{
 				return new KeyValuePair<int, string>(-1, "User has been already registered.");
 			}
@@ -323,22 +324,6 @@ namespace Gabriels.CRM.LeadManagement
 			}
 
 			return new KeyValuePair<int, string>((int) appUserCreateStatus["IdAppUser"], "Sign Up/Register Succeeded.");
-		}
-
-		private static bool GetUserCountByEmail(string email)
-		{
-			IDataParameter[] parameters = {new SqlParameter("@Email", email)};
-			try
-			{
-				var ds = DbHelperSQL.RunProcedure("usp_Utility_GetAppUserCountByEmail", parameters, "Count");
-				return Convert.ToInt32(ds.Tables[0].Rows[0]["Result"]) > 0;
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(new CRMException("DB GetEmailCountByEmail", ex));
-			}
-
-			return false;
 		}
 
 		private static Dictionary<string, object> SaveAppUser(string email,

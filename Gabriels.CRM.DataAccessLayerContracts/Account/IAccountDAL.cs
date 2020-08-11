@@ -6,6 +6,7 @@ using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Gabriels.CRM.BusinessLayer.Entities.Account;
 
 namespace Gabriels.CRM.DataAccessLayerContracts.Account
 {
@@ -13,6 +14,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Account
 	public interface IAccountDAL
 	{
 		Task<ApplicationUserInfo> GetApplicationUserInfoByTokenAsync(string token);
+
+		Task<ApplicationUserInfo> GetApplicationUserInfoByEmailAsync(string email);
 
 		Task<ApplicationUserInfo> GetApplicationUserInfoByUsernameAndPasswordAsync(string email, string password);
 
@@ -99,7 +102,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Account
 		
 		Task<AppUserInfo> UpdateAppUserSync(int loggedIdAppUserContext, int idAppUserPassed, bool active, string password);
 
-		Task<int> AddEmailNotification(int idAppUser, int idNotificationType, string notificationData,
-			string comments);
+		Task<int> AddEmailNotification(int idAppUser, int idNotificationType, string notificationData, string comments);
 	}
 }

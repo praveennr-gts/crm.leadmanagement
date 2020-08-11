@@ -14,6 +14,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 	{
 		Task<ApplicationUser> GetApplicationUserInfoByTokenAsync(string token);
 
+		Task<ApplicationUser> GetApplicationUserInfoByEmailAsync(string email);
+
 		Task<ApplicationUser> GetApplicationUserInfoByUsernameAndPasswordAsync(string email, string password);
 
 		Task<ApplicationUser> GetApplicationUserInfoByIdAppUserAsync(int idAppUser);
@@ -59,13 +61,17 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 		Task<Tuple<IEnumerable<Agent>, int>> GetAgentsByTeamAsync(string idTeam, string searchTerm, int? maxNoOfAgents);
 
-		Task<Tuple<IEnumerable<Agent>, int>> GetAgentsByAccountDataAsync(int idAccount, string searchTerm, int? maxNoOfAgents);
+		Task<Tuple<IEnumerable<Agent>, int>> GetAgentsByAccountDataAsync(int idAccount, string searchTerm,
+			int? maxNoOfAgents);
 
-		Task<Tuple<IEnumerable<Agent>, int>> GetAgentsWithOrWithoutUserAccountsByAccountDataAsync(int idAccount, string idAgent, string searchTerm, int maxNoOfAgents);
+		Task<Tuple<IEnumerable<Agent>, int>> GetAgentsWithOrWithoutUserAccountsByAccountDataAsync(int idAccount,
+			string idAgent, string searchTerm, int maxNoOfAgents);
 
-		Task<Tuple<IEnumerable<Agent>, int>> GetBrokerAgentsWithOrWithoutUserAccountsByAccountDataAsync(int idAccount, string searchTerm, int maxNoOfAgents);
+		Task<Tuple<IEnumerable<Agent>, int>> GetBrokerAgentsWithOrWithoutUserAccountsByAccountDataAsync(int idAccount,
+			string searchTerm, int maxNoOfAgents);
 
-		Task<IEnumerable<Agent>> GetAgentsBySearchTermAsync(string searchTerm, int count, bool includeAgentsWithoutUserAccounts);
+		Task<IEnumerable<Agent>> GetAgentsBySearchTermAsync(string searchTerm, int count,
+			bool includeAgentsWithoutUserAccounts);
 
 		Task<IEnumerable<Agent>> GetAgentsByIdRegionAsync(int idRegion, string searchTerm, int count);
 
@@ -81,7 +87,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 		Task<Tuple<IEnumerable<Agent>, int>> GetDECityRealtyAgentsAsync(string searchTerm, int? maxNoOfAgents);
 
-		Task<Tuple<IEnumerable<Agent>, int>> GetDECityRealtyAndClearingCenterUsersAsync(string searchTerm, int? maxNoOfAgents);
+		Task<Tuple<IEnumerable<Agent>, int>> GetDECityRealtyAndClearingCenterUsersAsync(string searchTerm,
+			int? maxNoOfAgents);
 
 		Task<IEnumerable<Agent>> GetTeamMembersByIdAppUserForListingsAsync();
 
@@ -92,15 +99,21 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		Task<IEnumerable<Role>> GetUserRolesAsync();
 
 		Task<Tuple<IEnumerable<User>, int>> GetUsersAsync(int? recordsFrom,
-															int? recordsTo,
-															string searchTerm,
-															int? idRole,
-															int? idUserStatus,
-															string orderBy,
-															bool? orderAscending);
+			int? recordsTo,
+			string searchTerm,
+			int? idRole,
+			int? idUserStatus,
+			string orderBy,
+			bool? orderAscending);
 
 		Task<IEnumerable<Office>> GetOfficesForReassignAsync(int? idRegion = null);
-		
+
 		Task<AppUser> UpdateAppUserSync(int idAppUserPassed, bool active, string password, bool sendNotification);
+
+		string GetLoginFromEmailUrl(ApplicationUser appUser);
+
+		string GetAuthenticationTokenFromLoginFromEmailToken(string token);
+
+		bool IsValidLoginFromEmailToken(string token);
 	}
 }
