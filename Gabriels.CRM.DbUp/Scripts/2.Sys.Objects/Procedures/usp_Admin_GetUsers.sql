@@ -118,7 +118,8 @@ BEGIN
 		,AUC.[Name] AS ContextName
 		,CP.IdWebsite
 	FROM dbo.AppUser AU WITH (NOLOCK)
-	INNER JOIN AppUser_Contexts AUC WITH (NOLOCK) ON AUC.IdAppUser = AU.IdAppUser AND AUC.IsDefault = 1
+	INNER JOIN AppUser_Contexts AUC WITH (NOLOCK) ON AUC.IdAppUser = AU.IdAppUser
+		AND AUC.IsDefault = 1
 	INNER JOIN Cache_ParentAccounts CP WITH (NOLOCK) ON AUC.IdAccount = CP.IdAccount
 		AND AUC.IdAccountGroup = CP.IdAccountGroup
 	INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON ACR.IdAppUserContext = AUC.IdAppUserContext
@@ -172,7 +173,7 @@ BEGIN
 				THEN 1
 			ELSE 0
 			END
-			
+		AND AUC.IdAppUserContext <> @IdAppUserContext
 	---To return Not Registered users
 	
 	UNION ALL
@@ -212,8 +213,7 @@ BEGIN
 		AND ISNULL(@IdRole, '') = ''
 		AND (
 			@IdUserStatus IS NULL
-			OR
-			@IdUserStatus = 2
+			OR @IdUserStatus = 2
 			)
 		AND 1 = CASE 
 			WHEN ISNULL(@SearchTerm, '') = ''
@@ -278,7 +278,6 @@ BEGIN
 	SELECT Count(*) AS TotalResults
 	FROM @Results
 END
-
 GO
 
 GRANT EXEC
