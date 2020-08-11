@@ -17,7 +17,6 @@ CREATE PROCEDURE [dbo].[usp_GetETeamReferralReport] @IdAccountGroup INT
 	,@IdAppUserETeamMember INT = NULL
 	,@IdContactType IntTVP ReadOnly
 	,@IdPropertyType INT = NULL
-	,@Country VARCHAR(100) = NULL
 	,@HasDeals INT = - 1
 	,@IdContactStatus IntTVP ReadOnly
 	,@StartDate DATETIME = NULL
@@ -25,6 +24,8 @@ CREATE PROCEDURE [dbo].[usp_GetETeamReferralReport] @IdAccountGroup INT
 	,@IdAppUserCityRealtyMember INT = NULL
 	,@IdDealStatus INT = NULL
 	,@IdRegion INT = NULL
+	,@City NVARCHAR(200) = NULL
+	,@State NVARCHAR(200) = NULL
 AS
 BEGIN
 	SET NOCOUNT ON
@@ -99,6 +100,7 @@ BEGIN
 
 	SELECT DISTINCT ISNULL(a.Firstname, '') + ' ' + ISNULL(a.LastName, '') AS 'Contact Name'
 		,a.IdContact
+		,l.IdLead
 		,STUFF((
 				SELECT ',' + CTT.NAME
 				FROM dbo.ContactTypes CT WITH (NOLOCK)
@@ -106,7 +108,6 @@ BEGIN
 				WHERE CT.IdContact = a.IdContact
 				FOR XML PATH('')
 				), 1, 1, '') AS 'Client Type'
-		,'' AS 'Property purpose'
 		,PT.Name AS 'Property Type'
 		,cp.Bedrooms
 		,cp.ResidentialBudget AS 'Budget'
@@ -247,6 +248,7 @@ BEGIN
 				THEN 3
 			WHEN R.RoleName = 'Clearing Center Manager'
 				THEN 4
+			ELSE 0
 			END
 		,T.ConsultantName = A.FirstName + ISNULL(' ' + A.LastName, '')
 	FROM #Report T
@@ -274,9 +276,9 @@ BEGIN
 	BEGIN
 		SELECT [Contact Name]
 			,[Client Type]
-			,[Property purpose]
 			,[Property Type]
-			,ca.Country
+			,LRA.City
+			,LRA.STATE
 			,Bedrooms
 			,Budget
 			,STATUS
@@ -288,27 +290,37 @@ BEGIN
 			,[Referral Date]
 		FROM #Report a
 		LEFT JOIN (
-			SELECT IdContact
-				,Country
+			SELECT IdLead
+				,City
+				,STATE
 				,ROW_NUMBER() OVER (
-					PARTITION BY IdContact ORDER BY IdContactAddress
+					PARTITION BY IdLead ORDER BY IdLeadRecordAssociation
 					) AS RowNo
-			FROM dbo.ContactAddresses WITH (NOLOCK)
-			) ca ON a.IdContact = ca.IdContact
+			FROM dbo.LeadRecordAssociation WITH (NOLOCK)
+			) LRA ON a.IdLead = LRA.IdLead
 			AND RowNo = 1
-		WHERE ISNULL(@Country, '') = ''
-			OR (
-				ISNULL(@Country, '') <> ''
-				AND ca.Country = @Country
+		WHERE (
+				ISNULL(@City, '') = ''
+				OR (
+					ISNULL(@City, '') <> ''
+					AND LRA.City = @City
+					)
+				)
+			AND (
+				ISNULL(@State, '') = ''
+				OR (
+					ISNULL(@State, '') <> ''
+					AND LRA.STATE = @State
+					)
 				)
 	END
 	ELSE
 	BEGIN
 		SELECT [Contact Name]
 			,[Client Type]
-			,[Property purpose]
 			,[Property Type]
-			,ca.Country
+			,LRA.City
+			,LRA.STATE
 			,Bedrooms
 			,Budget
 			,STATUS
@@ -319,18 +331,28 @@ BEGIN
 			,[Referral Date]
 		FROM #Report a
 		LEFT JOIN (
-			SELECT IdContact
-				,Country
+			SELECT IdLead
+				,City
+				,STATE
 				,ROW_NUMBER() OVER (
-					PARTITION BY IdContact ORDER BY IdContactAddress
+					PARTITION BY IdLead ORDER BY IdLeadRecordAssociation
 					) AS RowNo
-			FROM dbo.ContactAddresses WITH (NOLOCK)
-			) ca ON a.IdContact = ca.IdContact
+			FROM dbo.LeadRecordAssociation WITH (NOLOCK)
+			) LRA ON a.IdLead = LRA.IdLead
 			AND RowNo = 1
-		WHERE ISNULL(@Country, '') = ''
-			OR (
-				ISNULL(@Country, '') <> ''
-				AND ca.Country = @Country
+		WHERE (
+				ISNULL(@City, '') = ''
+				OR (
+					ISNULL(@City, '') <> ''
+					AND LRA.City = @City
+					)
+				)
+			AND (
+				ISNULL(@State, '') = ''
+				OR (
+					ISNULL(@State, '') <> ''
+					AND LRA.STATE = @State
+					)
 				)
 	END
 END
