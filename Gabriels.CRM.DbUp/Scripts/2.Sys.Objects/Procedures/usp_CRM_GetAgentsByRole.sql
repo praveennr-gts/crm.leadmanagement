@@ -39,8 +39,10 @@ BEGIN
 			OR a.FirstName + ' ' + a.LastName LIKE '%' + @SearchTerm + '%'
 			)
 		AND a.Active = 'Y'
+		AND a.RecordType = 2
 	ORDER BY a.FirstName + ' ' + a.LastName
 END
+GO
 
 GRANT EXEC
 	ON [dbo].usp_CRM_GetAgentsByRole
