@@ -253,7 +253,7 @@ BEGIN
 	
 	SELECT DISTINCT a.IdEmailTemplate AS IdDocument
 		,a.IdListing
-		,c.IdBaseTemplate
+		,CAST(c.IdBaseTemplate AS VARCHAR(20))
 		,20 AS IdDocumentType
 		,a.Name AS DocumentName
 		,''
@@ -279,7 +279,7 @@ BEGIN
 			,2
 			)
 END
-
+GO
 
 GRANT EXEC
 	ON [dbo].usp_Listing_GetListingDocument
