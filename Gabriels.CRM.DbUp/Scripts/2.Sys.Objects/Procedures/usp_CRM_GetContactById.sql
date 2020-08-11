@@ -217,6 +217,9 @@ BEGIN
 			,IdAccountGroup = a.IdAccountGroup
 			,AccountHierarchy = a.AccountHierarchy
 			,AgentName = ISNULL(cag.AgentNameFirst, '') + ' ' + ISNULL(cag.AgentNameLast, '')
+			,ContactName = ISNULL(a.FirstName, '') + ' ' + ISNULL(a.LastName, '')
+			,ContactFirstName = ISNULL(a.FirstName, '')
+			,ContactLastName = ISNULL(a.LastName, '')
 			,FirstName = ISNULL(a.FirstName, '')
 			,LastName = ISNULL(a.LastName, '')
 			,Email = cee.Email
