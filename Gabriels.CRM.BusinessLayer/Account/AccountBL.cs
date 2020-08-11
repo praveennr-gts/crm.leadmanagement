@@ -92,7 +92,10 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		{
 			var appUser = Mapper.Map<ApplicationUser>(await _accountDAL.GetApplicationUserInfoByEmailAsync(email));
 
-			appUser.Website = await GetAccountWebsiteInfoAsync(appUser.IdAccountGroup, appUser.IdAccount);
+			if (appUser != null)
+			{
+				appUser.Website = await GetAccountWebsiteInfoAsync(appUser.IdAccountGroup, appUser.IdAccount);
+			}
 
 			return appUser;
 		}

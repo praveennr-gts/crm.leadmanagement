@@ -60,22 +60,25 @@ namespace LeadManagement.ajax
 
 						var user = await AccountBL.GetApplicationUserInfoByEmailAsync(email);
 
-						var renderData = new Dictionary<string, object>
+						bool notificationSent = false;
+						if (user != null)
+						{
+							var renderData = new Dictionary<string, object>
 											{
 												{"name", $"{user.FirstName} {user.LastName}"},
 												{"velocity", user.Website.VelocityWebsiteUrl},
 												{"url", AccountBL.GetLoginFromEmailUrl(user)},
 											};
 
-						var notificationData = LeadManagementHelper.Serialize(renderData);
-						var notificationSent = NotificationController.AddEmailNotification((int)NotificationType.LoginFromEmailNotification, null, user.IdAppUser, notificationData);
-
+							var notificationData = LeadManagementHelper.Serialize(renderData);
+							notificationSent = NotificationController.AddEmailNotification((int)NotificationType.LoginFromEmailNotification, null, user.IdAppUser, notificationData);
+						}
 						return new ProcessActionResult
 						{
 							Status = notificationSent,
 							Message = notificationSent
 								? "Message has been sent!"
-								: "Message cannot be sent at this time. Please contact tech support!"
+								: user != null ? "Message cannot be sent at this time. Please contact tech support!": "User email was not found!"
 						};
 					}
 
