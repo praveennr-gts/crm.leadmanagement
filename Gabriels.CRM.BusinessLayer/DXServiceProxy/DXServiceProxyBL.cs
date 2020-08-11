@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.DXService;
@@ -19,6 +20,13 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 {
 	public class DXServiceProxyBL : BaseBL, IDXServiceProxyBL
 	{
+		private static readonly Regex UsZipRegex =
+			new Regex(@"^[0-9]{5}$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
+		private static readonly Regex CanRegex =
+			new Regex(@"^[ABCEGHJKLMNPRSTVXY]\d[ABCEGHJKLMNPRSTVWXYZ] ?\d[ABCEGHJKLMNPRSTVWXYZ]\d$",
+				RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
 		private readonly IApplicationUserProvider _applicationUserProvider;
 		private readonly IDXServiceProviderBL _dxServiceProvider;
 		private readonly IElasticSearchConfigurationProvider _elasticSearchConfigurationProvider;
@@ -257,8 +265,41 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 					{
 						SuggestFull = location.Item2,
 						IdRegionsFull = location.Item1,
-						IdRegion = region.Id
+						IdRegion = region.Id,
+						Neighborhood = region.SRLevel.Equals(Convert.ToDouble(RegionLevels.Neighborhood)) ? region.Name : null,
+						City = region.City, 
+						State = region.State, 
+						StateAbbreviation = region.StateAbbreviation, 
+						Country = region.Country, 
+						CountryAbbreviation = region.CountryAbbreviation,
+						Zip = region.SRLevel.Equals(Convert.ToDouble(RegionLevels.Zip)) ? region.Name : null
 					}).ToList();
+		}
+
+		public async Task<IEnumerable<LocationSuggestResult>> GetLocationSuggestResultAsync(string keyword, bool suggestWithCount, string levels)
+		{
+			var regionLevels = new List<int>();
+			if (!string.IsNullOrEmpty(levels))
+			{
+				int i;
+				regionLevels.AddRange(levels.Split(',').Select(level => int.TryParse(level, out i) ? i : -1)
+					.Where(level => Enum.IsDefined(typeof(RegionLevels), level)));
+			}
+			else
+			{
+				regionLevels.AddRange(new List<int>
+				{
+					(int) RegionLevels.Country, (int) RegionLevels.State, (int) RegionLevels.City,
+					(int) RegionLevels.Neighborhood
+				});
+			}
+
+			return regionLevels.Contains((int)RegionLevels.Zip) &&
+			              (UsZipRegex.IsMatch(keyword) || CanRegex.IsMatch(keyword))
+				? await GetRegionsByZipAsync(keyword)
+				: suggestWithCount
+					? await GetRegionsByNameWithCountAsync(keyword, regionLevels)
+					: await GetRegionsByNameAsync(keyword, regionLevels);
 		}
 
 		private static Tuple<string, string> GetLocationFromRegion(RenoRegion region)

@@ -22,5 +22,8 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 
 		Task<IEnumerable<LocationSuggestResult>> GetLocationsSuggestResultFromRenoRegionAsync(
 			IEnumerable<RenoRegion> regions);
+
+		Task<IEnumerable<LocationSuggestResult>> GetLocationSuggestResultAsync(string keyword, bool suggestWithCount,
+			string levels);
 	}
 }

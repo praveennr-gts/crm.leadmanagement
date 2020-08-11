@@ -38,19 +38,14 @@ namespace LeadManagement.ajax
         private const string GetMassEmailClickThroughUrlStats = "GetMassEmailClickThroughUrlStats";
         private const string GetMassEmailContactStats = "GetMassEmailContactStats";
         private const string GetPredefinedTagValues = "GetPredefinedTagValues";
+        private const string GetFullLocationSuggest = "GetFullLocationSuggest";
+
         public IDXServiceProxyBL DxServiceProxyBL { get; set; }
         public IMassEmailBL MassEmailBL { get; set; }
         public IAppUserTagsSearcher AppUserTagsGetter { get; set; }
 		public IContactsBL ContactsBL { get; set; }
 
-		private static readonly Regex UsZipRegex =
-            new Regex(@"^[0-9]{5}$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
-
-        private static readonly Regex CanRegex =
-            new Regex(@"^[ABCEGHJKLMNPRSTVXY]\d[ABCEGHJKLMNPRSTVWXYZ] ?\d[ABCEGHJKLMNPRSTVWXYZ]\d$",
-                RegexOptions.IgnoreCase | RegexOptions.Compiled);
-
-        /// <inheritdoc />
+		/// <inheritdoc />
         public override async Task<ProcessActionResult> GetActionResult(string action)
         {
             switch (action)
@@ -192,35 +187,12 @@ namespace LeadManagement.ajax
 
                 case GetSuggest:
                 {
-                    var suggestWithCount = ActionParameters.GetBoolorNull("suggestWithCount") ?? false;
-                    var levels = ActionParameters.GetString("levels");
+	                var results = await DxServiceProxyBL.GetLocationSuggestResultAsync(ActionParameters.GetString("keyword"),
+	                    ActionParameters.GetBoolorNull("suggestWithCount") ?? false,
+	                    ActionParameters.GetString("levels"));
 
-                    var regionLevels = new List<int>();
-                    if (!string.IsNullOrEmpty(levels))
-                    {
-                        int i;
-                        regionLevels.AddRange(levels.Split(',').Select(level => int.TryParse(level, out i) ? i : -1)
-                            .Where(level => Enum.IsDefined(typeof(RegionLevel), level)));
-                    }
-                    else
-                    {
-                        regionLevels.AddRange(new List<int>
-                        {
-                            (int) RegionLevel.Country, (int) RegionLevel.State, (int) RegionLevel.City,
-                            (int) RegionLevel.Neighborhood
-                        });
-                    }
 
-                    var keyword = ActionParameters.GetString("keyword");
-
-                    var results = regionLevels.Contains((int) RegionLevel.Zip) &&
-                                  (UsZipRegex.IsMatch(keyword) || CanRegex.IsMatch(keyword))
-                        ? await DxServiceProxyBL.GetRegionsByZipAsync(keyword)
-                        : suggestWithCount
-							? await DxServiceProxyBL.GetRegionsByNameWithCountAsync(keyword, regionLevels)
-                            : await DxServiceProxyBL.GetRegionsByNameAsync(keyword, regionLevels);
-
-                    var suggest = results.Select(result => new KeyValuePair<string, string>(
+					var suggest = results.Select(result => new KeyValuePair<string, string>(
                         result.SuggestFull, $"{result.IdRegionsFull}:{result.IdRegion}"));
 
                     return new ProcessActionResult
@@ -229,7 +201,20 @@ namespace LeadManagement.ajax
                     };
                 }
 
-                case GetLaunchAllStatus:
+                case GetFullLocationSuggest:
+                {
+	                var results = await DxServiceProxyBL.GetLocationSuggestResultAsync(ActionParameters.GetString("keyword"),
+		                ActionParameters.GetBoolorNull("suggestWithCount") ?? false,
+		                ActionParameters.GetString("levels"));
+
+	                return new ProcessActionResult
+	                {
+		                Status = true,
+		                Data = results
+					};
+                }
+
+				case GetLaunchAllStatus:
                 {
                     var customerAllStatus = LeadController.GetCustomerAllStatus();
                     return new ProcessActionResult
