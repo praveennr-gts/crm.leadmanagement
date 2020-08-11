@@ -738,18 +738,25 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 				{
 					if (src.Media != null)
 					{
-						if (!string.IsNullOrEmpty(src.Media.VirtualTour3D))
-						{
-							return src.Media.VirtualTour3D;
-						}
-
 						if (!string.IsNullOrEmpty(src.Media.VirtualTour))
 						{
 							return src.Media.VirtualTour;
 						}
 					}
 					return string.Empty;
+				}))
+				.ForMember(dst => dst.VirtualTour3D, map => map.ResolveUsing(src =>
+				{
+					if (src.Media != null)
+					{
+						if (!string.IsNullOrEmpty(src.Media.VirtualTour3D))
+						{
+							return src.Media.VirtualTour3D;
+						}
+					}
+					return string.Empty;
 				}));
+
 		}
 	}
 }

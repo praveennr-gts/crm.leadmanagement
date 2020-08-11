@@ -433,6 +433,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 				"meta.website",
 				"media.photos",
 				"media.virtualTour",
+				"media.virtualTour3D",
 				"media.videoTour"
 			};
 

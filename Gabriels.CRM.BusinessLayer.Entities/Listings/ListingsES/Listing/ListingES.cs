@@ -270,6 +270,8 @@ namespace Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing
 
 		public string VirtualTour { get; set; }
 
+		public string VirtualTour3D { get; set; }
+
 		public string ZipCode { get; set; }
 	}
 }
