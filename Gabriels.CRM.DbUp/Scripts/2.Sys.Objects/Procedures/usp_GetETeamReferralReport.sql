@@ -248,6 +248,7 @@ BEGIN
 				THEN 3
 			WHEN R.RoleName = 'Clearing Center Manager'
 				THEN 4
+			ELSE 0
 			END
 		,T.ConsultantName = A.FirstName + ISNULL(' ' + A.LastName, '')
 	FROM #Report T
