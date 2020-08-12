@@ -22,6 +22,7 @@ BEGIN
 		,@ClientIdWebsite INT
 		,@IdWebsite INT
 		,@NonPrimaryClientCheck BIT = 0
+		
 
 	SELECT @IdAccountGroup = IdAccountGroup
 			,@IdAccount  = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
@@ -152,29 +153,16 @@ BEGIN
 				)
 			OR cwp.IdWebsite IS NULL
 			)
-
-	IF(@RegionalClientsForListings = 1)
-	BEGIN
 		
-		SELECT CorpIdWebsite, RegionIdWebsite
-		INTO #RegionIdWebsite
+		SELECT CASE WHEN ((@RegionalClientsForListings = 1) AND (NOT EXISTS(SELECT 1 FROM Configuration_CorpRegionWebsiteMapping WHERE RegionIdWebsite = @ClientIdWebsite)) )
+			THEN @IdWebsite ELSE '' END AS RegionalIdClientsForListings
+		UNION ALL
+		SELECT RegionIdWebsite AS RegionalIdClientsForListings
 		FROM Configuration_CorpRegionWebsiteMapping
 		WHERE CorpIdWebsite = @ClientIdWebsite
+		AND @RegionalClientsForListings = 1
 
-		IF EXISTS(SELECT 1 FROM #RegionIdWebsite)
-		BEGIN
-			
-		 SELECT DISTINCT
-         CAST(@IdWebsite AS VARCHAR)+','+STUFF((SELECT ',' + CAST(RegionIdWebsite AS VARCHAR(100)) [text()]
-         FROM #RegionIdWebsite 
-         WHERE CorpIdWebsite = t.CorpIdWebsite
-         FOR XML PATH(''), TYPE)
-        .value('.','NVARCHAR(MAX)'),1,1,'') RegionalIdClientsForListings
-		 FROM #RegionIdWebsite t
-		 
-		END
-
-	END
+		
 
 END
 GO
