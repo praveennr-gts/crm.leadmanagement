@@ -145,6 +145,8 @@ BEGIN
 		AND d.IdDealType IN (
 			10
 			,15
+			,25
+			,30
 			)
 		AND d.IdDealStatus NOT IN (30)
 		AND d.Active = 'Y'
@@ -183,6 +185,8 @@ BEGIN
 		AND d.IdDealType IN (
 			10
 			,15
+			,25
+			,30
 			)
 		AND d.IdDealStatus NOT IN (30)
 		AND d.Active = 'Y'
@@ -199,6 +203,8 @@ BEGIN
 		AND d.IdDealType IN (
 			10
 			,15
+			,25
+			,30
 			)
 		AND d.IdDealStatus <> 20
 
@@ -208,6 +214,8 @@ BEGIN
 		AND d.IdDealType IN (
 			10
 			,15
+			,25
+			,30
 			)
 		AND d.IdDealStatus <> 20
 
@@ -217,6 +225,8 @@ BEGIN
 		AND d.IdDealType IN (
 			10
 			,15
+			,25
+			,30
 			)
 		AND d.IdDealStatus <> 20
 
@@ -226,6 +236,8 @@ BEGIN
 		AND d.IdDealType IN (
 			10
 			,15
+			,25
+			,30
 			)
 		AND d.IdDealStatus <> 20
 
@@ -235,6 +247,8 @@ BEGIN
 		AND d.IdDealType IN (
 			10
 			,15
+			,25
+			,30
 			)
 		AND d.IdDealStatus = 20
 
@@ -244,6 +258,8 @@ BEGIN
 		AND d.IdDealType IN (
 			10
 			,15
+			,25
+			,30
 			)
 		AND d.IdDealStatus = 20
 
@@ -253,6 +269,8 @@ BEGIN
 		AND d.IdDealType IN (
 			10
 			,15
+			,25
+			,30
 			)
 		AND d.IdDealStatus = 20
 
@@ -262,6 +280,8 @@ BEGIN
 		AND d.IdDealType IN (
 			10
 			,15
+			,25
+			,30
 			)
 		AND d.IdDealStatus = 20
 
@@ -270,6 +290,8 @@ BEGIN
 	WHERE d.IdDealType IN (
 			10
 			,15
+			,25
+			,30
 			)
 		AND d.IdDealStatus = 20
 
