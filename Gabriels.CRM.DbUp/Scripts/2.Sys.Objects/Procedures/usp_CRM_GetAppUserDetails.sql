@@ -155,9 +155,9 @@ BEGIN
 			)
 		
 		SELECT CASE WHEN ((@RegionalClientsForListings = 1) AND (NOT EXISTS(SELECT 1 FROM Configuration_CorpRegionWebsiteMapping WHERE RegionIdWebsite = @ClientIdWebsite)) )
-			THEN @IdWebsite ELSE '' END AS RegionalIdClientsForListings
+			THEN @IdWebsite ELSE '' END AS Value
 		UNION ALL
-		SELECT RegionIdWebsite AS RegionalIdClientsForListings
+		SELECT RegionIdWebsite AS Value
 		FROM Configuration_CorpRegionWebsiteMapping
 		WHERE CorpIdWebsite = @ClientIdWebsite
 		AND @RegionalClientsForListings = 1
