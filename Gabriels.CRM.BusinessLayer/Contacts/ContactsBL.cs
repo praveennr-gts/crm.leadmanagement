@@ -1152,7 +1152,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			};
 
 			var listingESInfoList = await _listingsDAL.GetFilteredListingsAsync(new[] {user.WebsiteAccountHierarchy},
-				user.Website.ClientIdWebsite, user.ListingsQueryAccountFilterType, filters, fields,
+				_configurationBL.GetIdClientsForListings(), user.ListingsQueryAccountFilterType, filters, fields,
 				ElasticSearchType.Listings, recordsFrom, recordsTo - recordsFrom, "IdAgents", false);
 
 			var listingESList = Mapper.Map<IEnumerable<ListingES>>(listingESInfoList.Item1);

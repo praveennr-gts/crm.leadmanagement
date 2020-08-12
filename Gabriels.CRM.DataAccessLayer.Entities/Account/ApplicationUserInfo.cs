@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using Gabriels.CRM.DataAccessLayer.Entities.Authorization;
 using Gabriels.CRM.DataAccessLayer.Entities.Base;
+using Gabriels.CRM.DataAccessLayer.Entities.Common;
 
 namespace Gabriels.CRM.DataAccessLayer.Entities.Account
 {
@@ -105,5 +106,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Account
 		public int ListingsQueryAccountFilterType { get; set; }
 
 		public int PrivateListingsQueryAccountFilterType { get; set; }
+
+		public IEnumerable<IntValueInfo> RegionalIdClientsForListings { get; set; }
 	}
 }

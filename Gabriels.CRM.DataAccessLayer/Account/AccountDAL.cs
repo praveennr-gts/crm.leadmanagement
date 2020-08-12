@@ -8,8 +8,12 @@ using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
 using System;
 using System.Collections.Generic;
+using System.Data;
+using System.Data.SqlClient;
 using System.Linq;
 using System.Threading.Tasks;
+using Dapper;
+using Gabriels.CRM.Common.Logging;
 
 namespace Gabriels.CRM.DataAccessLayer.Account
 {
@@ -38,7 +42,37 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 
 		public async Task<ApplicationUserInfo> GetApplicationUserInfoByIdAppUserAsync(int idAppUser)
 		{
-			return await QueryFirstOrDefaultAsync<ApplicationUserInfo>("usp_CRM_GetAppUserDetails", new { idAppUser });
+			ApplicationUserInfo result;
+
+			const string sql = "usp_CRM_GetAppUserDetails";
+			var parameters = new { idAppUser };
+
+			using (var connection = new SqlConnection(SqlConfigurationProvider.ConnectionString))
+			{
+				connection.StatisticsEnabled = true;
+
+				await connection.OpenAsync();
+
+				try
+				{
+					using (var resultSets = await connection.QueryMultipleAsync(sql, parameters, null, SqlConfigurationProvider.SqlTimeout, CommandType.StoredProcedure))
+					{
+						result = (await resultSets.ReadAsync<ApplicationUserInfo>()).FirstOrDefault();
+						if (!resultSets.IsConsumed && result != null)
+						{
+							result.RegionalIdClientsForListings = await resultSets.ReadAsync<IntValueInfo>();
+						}
+					}
+				}
+				catch (Exception ex)
+				{
+					throw new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters), ex);
+				}
+
+				ExceptionLogger.LogInfo(new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters, connection.RetrieveStatistics())));
+			}
+
+			return result;
 		}
 
 		public async Task<WebsiteInfo> GetAccountWebsiteInfoAsync(int idAccountGroup, int idAccount)

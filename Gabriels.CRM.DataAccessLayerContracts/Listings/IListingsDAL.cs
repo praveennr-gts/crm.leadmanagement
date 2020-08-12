@@ -57,14 +57,14 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Listings
 
 		Task<ListingESInfo> GetListingByIdMLSAsync(
 								string accountHierarchy,
-								int idClient,
+								IEnumerable<int> idClients,
 								ListingsQueryType listingsQueryType,
 								string idMLS,
 								ElasticSearchType elasticSearchType);
 
 		Task<Tuple<IEnumerable<ListingESInfo>, int>> GetFilteredListingsAsync(
 			IEnumerable<string> accountHierarchyList,
-			int idClient,
+			IEnumerable<int> idClients,
 			ListingsQueryType listingsQueryType,
 			Dictionary<string, object> filters,
 			string[] fields,

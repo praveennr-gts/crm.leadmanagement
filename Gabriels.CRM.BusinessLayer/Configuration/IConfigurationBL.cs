@@ -81,5 +81,7 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 		Task<IEnumerable<UserStatus>> GetUserStatusesAsync();
 	
 		Task<IEnumerable<int>> GetBuyerTypesAsync();
+
+		IEnumerable<int> GetIdClientsForListings();
 	}
 }
