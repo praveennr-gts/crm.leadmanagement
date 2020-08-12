@@ -63,7 +63,7 @@ BEGIN
 			,'City Realty Consultant'
 			)
 END
-
+GO
 GRANT EXEC
 	ON [dbo].usp_CRM_GetAgentsByAccountData
 	TO [crm]

@@ -62,7 +62,7 @@ BEGIN
 			OR a.Description LIKE '%' + @SearchTerm + '%'
 			)
 END
-
+GO
 GRANT EXEC
 	ON [dbo].usp_CRM_GetWorkflowDetailsQuickSearchResults
 	TO [crm]

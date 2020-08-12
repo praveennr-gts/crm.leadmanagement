@@ -388,6 +388,7 @@ BEGIN
 	FROM #TempContactStatus
 	ORDER BY [TOTAL_Total] DESC
 END
+GO
 GRANT EXEC
 	ON [dbo].usp_Report_GetContactStatusSummary
 	TO [crm]

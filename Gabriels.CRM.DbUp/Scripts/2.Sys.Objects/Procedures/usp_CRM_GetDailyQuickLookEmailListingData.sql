@@ -25,7 +25,7 @@ BEGIN
 		,ListingUrl
 	FROM [ext].[vw_DailyQuickLookEmail_FinalData]
 END
-
+GO
 GRANT EXEC
 	ON [dbo].usp_CRM_GetDailyQuickLookEmailListingData
 	TO [crm]

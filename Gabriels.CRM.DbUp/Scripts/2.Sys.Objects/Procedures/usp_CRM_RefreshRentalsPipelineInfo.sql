@@ -156,12 +156,22 @@ BEGIN
 		AND d.DateCreated >= @StartDate
 		AND d.DateCreated <= @EndDate
 		AND e.ContactType = 'R'
-		AND d.IdDealType = 20
+		AND d.IdDealType IN (
+			20
+			,35
+			,40
+			,45
+			)
 		AND d.IdDealStatus IN (
 			10
 			,20
 			,40
 			,70
+			,50
+			,60
+			,80
+			,90
+			,95
 			)
 		AND d.Active = 'Y'
 		AND (
@@ -196,12 +206,22 @@ BEGIN
 		AND d.DateCreated >= @StartDate
 		AND d.DateCreated <= @EndDate
 		AND e.ContactType = 'L'
-		AND d.IdDealType = 20
+		AND d.IdDealType IN (
+			20
+			,35
+			,40
+			,45
+			)
 		AND d.IdDealStatus IN (
 			10
 			,20
 			,40
 			,70
+			,50
+			,60
+			,80
+			,90
+			,95
 			)
 		AND d.Active = 'Y'
 		AND (
@@ -214,81 +234,147 @@ BEGIN
 	SELECT @TotalAmountOfPendingHomeSalesForRenters = SUM(ISNULL(d.ContractPrice, 0))
 	FROM dbo.#Deals d WITH (NOLOCK)
 	WHERE d.ContactType = 'R'
-		AND d.IdDealType = 20
+		AND d.IdDealType IN (
+			20
+			,35
+			,40
+			,45
+			)
 		AND d.IdDealStatus IN (
 			10
 			,40
+			,50
+			,60
+			,80
+			,95
 			)
 
 	SELECT @TotalPendingSalesForRenters = count(d.IdLead)
 	FROM dbo.#Deals d WITH (NOLOCK)
 	WHERE d.ContactType = 'R'
-		AND d.IdDealType = 20
+		AND d.IdDealType IN (
+			20
+			,35
+			,40
+			,45
+			)
 		AND d.IdDealStatus IN (
 			10
 			,40
+			,50
+			,60
+			,80
+			,95
 			)
 
 	SELECT @TotalAmountOfPendingHomeSalesForLandlords = SUM(ISNULL(d.ContractPrice, 0))
 	FROM dbo.#Deals d WITH (NOLOCK)
 	WHERE ContactType = 'L'
-		AND d.IdDealType = 20
+		AND d.IdDealType IN (
+			20
+			,35
+			,40
+			,45
+			)
 		AND d.IdDealStatus IN (
 			10
 			,40
+			,50
+			,60
+			,80
+			,95
 			)
 
 	SELECT @TotalPendingSalesForLandlords = count(d.IdLead)
 	FROM dbo.#Deals d WITH (NOLOCK)
 	WHERE ContactType = 'L'
-		AND d.IdDealType = 20
+		AND d.IdDealType IN (
+			20
+			,35
+			,40
+			,45
+			)
 		AND d.IdDealStatus IN (
 			10
 			,40
+			,50
+			,60
+			,80
+			,95
 			)
 
 	SELECT @TotalAmountOfClosedHomeSalesForRenters = SUM(ISNULL(d.ContractPrice, 0))
 	FROM dbo.#Deals d WITH (NOLOCK)
 	WHERE ContactType = 'R'
-		AND d.IdDealType = 20
+		AND d.IdDealType IN (
+			20
+			,35
+			,40
+			,45
+			)
 		AND d.IdDealStatus IN (
 			20
 			,70
+			,90
 			)
 
 	SELECT @TotalClosedListingsForRenters = count(d.IdLead)
 	FROM dbo.#Deals d WITH (NOLOCK)
 	WHERE ContactType = 'R'
-		AND d.IdDealType = 20
+		AND d.IdDealType IN (
+			20
+			,35
+			,40
+			,45
+			)
 		AND d.IdDealStatus IN (
 			20
 			,70
+			,90
 			)
 
 	SELECT @TotalAmountOfClosedHomeSalesForLandlords = SUM(ISNULL(d.ContractPrice, 0))
 	FROM dbo.#Deals d WITH (NOLOCK)
 	WHERE ContactType = 'L'
-		AND d.IdDealType = 20
+		AND d.IdDealType IN (
+			20
+			,35
+			,40
+			,45
+			)
 		AND d.IdDealStatus IN (
 			20
 			,70
+			,90
 			)
 
 	SELECT @TotalClosedListingsForLandlords = count(d.IdLead)
 	FROM dbo.#Deals d WITH (NOLOCK)
 	WHERE ContactType = 'L'
-		AND d.IdDealType = 20
+		AND d.IdDealType IN (
+			20
+			,35
+			,40
+			,45
+			)
 		AND d.IdDealStatus IN (
 			20
 			,70
+			,90
 			)
 
 	SELECT @Commission = SUM(d.Commision)
 	FROM dbo.#Deals d WITH (NOLOCK)
-	WHERE d.IdDealType = 20
+	WHERE d.IdDealType IN (
+			20
+			,35
+			,40
+			,45
+			)
 		AND d.IdDealStatus IN (
 			20
 			,70
+			,90
 			)
 
 	SELECT @TotalRepresentedLandlordsListings = RentalListingCount
@@ -304,7 +390,10 @@ BEGIN
 	FROM dbo.#LandLordContacts a WITH (NOLOCK)
 	INNER JOIN dbo.LandlordPreference b WITH (NOLOCK) ON a.Idcontact = b.IdContact
 	LEFT JOIN dbo.ListingDetails_MarketPulse e WITH (NOLOCK) ON b.IdListing = e.IdListing
-		AND e.CodeListingType IN('R','V')
+		AND e.CodeListingType IN (
+			'R'
+			,'V'
+			)
 
 	INSERT INTO Cache_RentalsPipelineInfo
 	SELECT @IdWebsite AS IdWebsite

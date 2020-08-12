@@ -247,6 +247,7 @@ located at ' + @OfficeAddress + ' <br>
 		END
 	END
 END
+GO
 GRANT EXEC
 	ON [dbo].usp_CRM_PropertyWebsiteExpirationNotification
 	TO [crm]

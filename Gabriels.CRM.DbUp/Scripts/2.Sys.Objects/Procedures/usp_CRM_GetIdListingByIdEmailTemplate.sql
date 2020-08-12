@@ -20,6 +20,7 @@ BEGIN
 	AND b.Id = 1
 
 END
+GO
 GRANT EXEC
 	ON [dbo].usp_CRM_GetIdListingByIdEmailTemplate
 	TO [crm]

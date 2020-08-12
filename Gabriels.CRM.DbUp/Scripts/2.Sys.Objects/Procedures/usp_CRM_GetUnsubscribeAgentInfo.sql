@@ -110,6 +110,7 @@ BEGIN
 		AND a.ClientIdWebSite = @IdWebsite
 		AND a.IdAccount = @IdAccount
 END
+GO
 GRANT EXEC
 	ON [dbo].usp_CRM_GetUnsubscribeAgentInfo
 	TO [crm]

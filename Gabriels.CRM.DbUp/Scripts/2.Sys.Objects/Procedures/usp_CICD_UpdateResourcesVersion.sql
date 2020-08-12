@@ -15,7 +15,7 @@ BEGIN
 		SET VariableValue = (SELECT LOWER(NEWID()))
 			WHERE VariableName = 'ApplicationResourceVersion'
 END
-
+GO
 GRANT EXEC
 	ON [dbo].[usp_CICD_UpdateResourcesVersion]
 	TO [crm]

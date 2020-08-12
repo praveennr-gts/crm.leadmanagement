@@ -116,7 +116,7 @@ BEGIN
 	SELECT COUNT(*) AS TotalResults
 	FROM #Templates
 END
-
+GO
 GRANT EXEC
 	ON [dbo].usp_CRM_GetTemplates
 	TO [crm]

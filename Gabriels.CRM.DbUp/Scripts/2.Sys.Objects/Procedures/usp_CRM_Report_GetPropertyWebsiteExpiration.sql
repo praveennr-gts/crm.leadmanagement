@@ -294,6 +294,7 @@ SET @Body = @Body + '
 	
 
 END
+GO
 GRANT EXEC
 	ON [dbo].usp_CRM_Report_GetPropertyWebsiteExpiration
 	TO [crm]

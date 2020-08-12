@@ -34,6 +34,7 @@ BEGIN
 			WHERE dbo.udf_CRM_GetConfigurationInfoKeyValue(Features, 'disableTeamLeadToViewYourContacts') = 'true'
 			)
 END
+GO
 GRANT EXEC
 	ON [dbo].usp_CRM_GetTeamMembersThatAllowContactsByTeamLead
 	TO [crm]
