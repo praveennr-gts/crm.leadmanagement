@@ -250,7 +250,7 @@ BEGIN
 			ELSE b.AgentDesignation
 			END
 		,OfficeName = ISNULL(cp.AccountName, @AccountName)
-		,ContactFlag = ISNULL(a.ContactFlag, '')
+		--,ContactFlag = ISNULL(a.ContactFlag, '')
 		,BrokerPhone = ISNULL(CAT.PrimaryContactPhone1, @AccountPrimaryContactPhone)
 		,BrokerEmail = ISNULL(CAT.PrimaryContactEmail, @AccountPrimaryContactEmail)
 		,BrokerOfficeName = CASE 
