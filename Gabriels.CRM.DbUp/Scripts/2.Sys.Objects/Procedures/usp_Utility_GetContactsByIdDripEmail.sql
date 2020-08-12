@@ -64,9 +64,9 @@ BEGIN
 			OR IdAccount = 0
 			)
 
-	DECLARE @DripContact TABLE (IdContact INT PRIMARY KEY)
+	CREATE TABLE #Contacts (IdContact INT)
 
-	INSERT INTO @DripContact
+	INSERT INTO #Contacts
 	EXEC usp_CRM_GetContactsByIdDripEmail @IdDripEmail
 
 	SELECT @AccountName = a.AccountName
@@ -287,7 +287,7 @@ BEGIN
 		,YoutubeUrl = ISNULL(CAT.youtubeurl, '')
 		,AgentPhoneBroker = b.AgentPhoneBroker
 	FROM dbo.Contact a WITH (NOLOCK)
-	INNER JOIN @DripContact X ON a.IdContact = X.IdContact
+	INNER JOIN #Contacts X ON a.IdContact = X.IdContact
 	LEFT JOIN dbo.Cache_Agent b WITH (NOLOCK) ON ISNULL(@IdAgent, a.IdAgent) = b.IdAgent --Use @IdAgent's info for sender when not NULL  
 		AND b.IdWebsite = @ClientIdWebsite --Agent is distinct by IdWebsite level  
 	LEFT JOIN dbo.Cache_ParentAccounts cp WITH (NOLOCK) ON b.IdAccountGroup = cp.IdAccountGroup
