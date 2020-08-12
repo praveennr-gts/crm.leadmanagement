@@ -44,6 +44,7 @@ BEGIN
 			OR a.IdMLS LIKE '%' + @SearchTerm + '%'
 			)
 END
+GO
 GRANT EXEC
 	ON [dbo].usp_CRM_GetExpiredListingsDetailsQuickSearchResults
 	TO [crm]

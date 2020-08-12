@@ -145,6 +145,7 @@ BEGIN
 		AND verified = 0
 		AND c.IdCampaignType = 100
 END
+GO
 GRANT EXEC
 	ON [dbo].usp_CRM_TrackCampaignEmail
 	TO [crm]

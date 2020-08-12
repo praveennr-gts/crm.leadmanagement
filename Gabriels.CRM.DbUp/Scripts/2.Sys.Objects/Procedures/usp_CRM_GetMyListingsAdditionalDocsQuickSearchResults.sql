@@ -145,6 +145,7 @@ BEGIN
 		LEFT JOIN [ext].[vw_IndBrokers_Endeca_Listings] b WITH (NOLOCK) ON a.IdListing = b.IdListing
 		WHERE b.DataSourceType = 640
 END
+GO
 GRANT EXEC
 	ON [dbo].usp_CRM_GetMyListingsAdditionalDocsQuickSearchResults
 	TO [crm]

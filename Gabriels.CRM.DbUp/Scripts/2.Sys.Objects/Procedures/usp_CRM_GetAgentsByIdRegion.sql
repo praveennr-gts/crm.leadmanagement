@@ -56,7 +56,7 @@ BEGIN
 		AND Active = 'Y'
 	ORDER BY b.FirstName + ' ' + b.LastName
 END
-
+GO
 GRANT EXEC
 	ON [dbo].usp_CRM_GetAgentsByIdRegion
 	TO [crm]

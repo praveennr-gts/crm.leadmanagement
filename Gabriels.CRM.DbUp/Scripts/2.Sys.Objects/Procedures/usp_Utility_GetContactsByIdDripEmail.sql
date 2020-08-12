@@ -322,7 +322,7 @@ BEGIN
 	LEFT JOIN dbo.Configuration_Website_Settings CWSS WITH(NOLOCK) ON CWSS.IdWebsite = CAG.IdWebsite
 	ORDER BY ContactName ASC
 END
-
+GO
 GRANT EXEC
 	ON [dbo].usp_Utility_GetContactsByIdDripEmail
 	TO [crm]

@@ -88,7 +88,7 @@ BEGIN
 	LEFT JOIN dbo.Configuration_RedisClients cr WITH (NOLOCK) ON cr.IdWebsite = c.ClientIdWebSite
 	WHERE cr.Idwebsite IS NULL
 END
-
+GO
 GRANT EXEC
 	ON [dbo].usp_Utility_ProcessDripEmailQueue
 	TO [crm]
