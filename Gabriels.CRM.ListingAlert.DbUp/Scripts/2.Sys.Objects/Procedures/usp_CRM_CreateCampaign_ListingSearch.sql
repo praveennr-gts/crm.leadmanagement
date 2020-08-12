@@ -1,5 +1,6 @@
 SET ANSI_NULLS ON
 GO
+
 SET QUOTED_IDENTIFIER ON
 GO
 
@@ -28,6 +29,8 @@ BEGIN
 		,@MinIdLead INT
 		,@MaxIdLead INT
 		,@IdLead INT
+		,@ClientDefaultIdTemplate INT
+		,@DefaultIdTemplate INT
 
 	SELECT @IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
 	FROM [ext].[vw_AppUser]
@@ -71,7 +74,10 @@ BEGIN
 	FROM [ext].[vw_Cache_ParentAccounts]
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
+	
+	SET @ClientDefaultIdTemplate = (SELECT TOP 1 IdTemplate FROM Configuration_ListingSearchTemplates WHERE IdWebsite = @IdWebsite)
 
+	SET @DefaultIdTemplate = (SELECT TOP 1 IdTemplate FROM Configuration_ListingSearchTemplates WHERE IdWebsite = 0)
 
     IF EXISTS (
 			SELECT TOP 1 1
@@ -141,7 +147,7 @@ BEGIN
 		,ScheduleType
 		)
 	VALUES (
-		@Frequency
+		ISNULL(@Frequency,1)
 		,@SerializedSearchParameters
 		,@Name
 		,@IdLead
@@ -152,15 +158,14 @@ BEGIN
 		,@IdAccountGroup
 		,@IdAppUser
 		,@IdCampaign
-		,@AlertType
-		,@IdTemplate
+		,CASE WHEN (@AlertType = 0) THEN 5 ELSE @AlertType END
+		,CASE WHEN (@IdTemplate = 0) THEN COALESCE(@ClientDefaultIdTemplate,@DefaultIdTemplate,0) ELSE @IdTemplate END
 		,@ScheduleType
 		)
 
 	SELECT @IdCampaign AS IdCampaign
 END
 GO
-
 GRANT EXEC
 	ON [dbo].usp_CRM_CreateCampaign_ListingSearch
 	TO [crm]
