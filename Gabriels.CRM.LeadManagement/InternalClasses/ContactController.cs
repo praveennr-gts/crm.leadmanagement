@@ -20,45 +20,38 @@ namespace LeadManagement.InternalClasses
 
 	    #endregion
 
-        #region GetContactContext
-        public static Dictionary<string, object> GetContactContext(string IdContact, bool? IncludeCompanyDetails = null)
-		{
-            var currentUser = AuthenticationManager.CurrentUser;
-            string IdAgent = currentUser.IdAgent;
-            int IdAccount = currentUser.IdAccount;
-            int IdAccountGroup = currentUser.IdAccountGroup;
-            string AuthenticationToken = currentUser.Token;
+        #region GetContactContextByIdLead
 
-            var contactContext = new Dictionary<string, object>();
+        public static Dictionary<string, object> GetContactContextByIdLead(int idLead)
+        {
+	        var currentUser = AuthenticationManager.CurrentUser;
+	        var idAppUser = currentUser.IdAppUser;
+	        var contactContext = new Dictionary<string, object>();
 
-			IDataParameter[] parameters =
-			{
-				new SqlParameter("@IdAgent", string.IsNullOrEmpty(IdAgent) ? null : IdAgent),
-				new SqlParameter("@IdAccountGroup", IdAccountGroup),
-				new SqlParameter("@IdAccount", IdAccount),
-				new SqlParameter("@IdContacts", IdContact),
-                new SqlParameter("@IncludeCompanyDetails", IncludeCompanyDetails.HasValue? (object)IncludeCompanyDetails.Value : null)
+	        IDataParameter[] parameters =
+	        {
+		        new SqlParameter("@IdLead", idLead),
+		        new SqlParameter("@IdAppUser", idAppUser)
+	        };
 
-            };
+	        try
+	        {
+		        var userContact = DbHelperSQL.RunProcedure("usp_CRM_GetContactByIdLead", parameters, "Contact");
+		        if (userContact != null && userContact.Tables.Count > 0)
+		        {
+			        contactContext = userContact.Tables[0].Rows[0].Table.Columns.Cast<DataColumn>().ToDictionary(
+				        column => column.ColumnName,
+				        column => userContact.Tables[0].Rows[0][column.ColumnName]);
+		        }
+	        }
+	        catch (Exception ex)
+	        {
+		        ExceptionLogger.LogException(new CRMException(
+			        $"CRM Retrieving contact context for Lead {idLead} Error ", ex));
+	        }
 
-			try
-			{
-				var userContact = DbHelperSQL.RunProcedure("usp_CRM_GetContactsWithFilter", parameters, "Contact");
-				if (userContact != null && userContact.Tables.Count > 0)
-				{
-					contactContext =
-						userContact.Tables[0].Rows[0].Table.Columns.Cast<DataColumn>()
-							.ToDictionary(Column => Column.ColumnName, Column => userContact.Tables[0].Rows[0][Column.ColumnName]);
-				}
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(
-					new CRMException(string.Format("CRM Retrieving contact context for {0} Error ", IdContact), ex));
-			}
-
-			return contactContext;
-		}
+	        return contactContext;
+        }
 
         #endregion
 
