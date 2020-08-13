@@ -60,6 +60,22 @@ BEGIN
 		,ListingAlertType
 		,DisplayAddress
 		,AddrNeighborhood
+		,Agent1Name
+		,Agent1Email
+		,Agent1PhoneMobile
+		,Agent1PhoneOffice
+		,Agent2Name
+		,Agent2Email
+		,Agent2PhoneMobile
+		,Agent2PhoneOffice
+		,Agent3Name
+		,Agent3Email
+		,Agent3PhoneMobile
+		,Agent3PhoneOffice
+		,Agent4Name
+		,Agent4Email
+		,Agent4PhoneMobile
+		,Agent4PhoneOffice
 		)
 	SELECT DateAdded
 		,IdCampaign
@@ -100,6 +116,22 @@ BEGIN
 		,ListingAlertType
 		,DisplayAddress
 		,AddrNeighborhood
+		,Agent1Name
+		,Agent1Email
+		,Agent1PhoneMobile
+		,Agent1PhoneOffice
+		,Agent2Name
+		,Agent2Email
+		,Agent2PhoneMobile
+		,Agent2PhoneOffice
+		,Agent3Name
+		,Agent3Email
+		,Agent3PhoneMobile
+		,Agent3PhoneOffice
+		,Agent4Name
+		,Agent4Email
+		,Agent4PhoneMobile
+		,Agent4PhoneOffice
 	FROM ListingAlert_Data;
 
 	TRUNCATE TABLE ListingAlert_Data;
@@ -328,7 +360,6 @@ BEGIN
 			);
 END
 GO
-
 GRANT EXEC
 	ON [dbo].usp_ProcessListingAlerts
 	TO [crm]

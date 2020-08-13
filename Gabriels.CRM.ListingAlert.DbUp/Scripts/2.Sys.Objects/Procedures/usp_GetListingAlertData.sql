@@ -13,21 +13,27 @@ AS
 BEGIN
 	SET XACT_ABORT ON
 
-	SELECT DISTINCT a.idcampaign
+	SELECT 
+		DISTINCT a.idcampaign
 	INTO #Top50Campaign
-	FROM Process_ListingAlert a WITH (NOLOCK)
-	INNER JOIN ListingAlert_Data b WITH (NOLOCK) ON a.IdCampaign = b.IdCampaign
-	INNER JOIN (
-		SELECT DISTINCT TOP 50 c.IdCampaign
-		FROM Process_ListingAlert c WITH (NOLOCK)
-		INNER JOIN ListingAlert_Data d WITH (NOLOCK) ON c.IdCampaign = d.IdCampaign
-		WHERE c.IsProcessed = 0
-		ORDER BY c.IdCampaign
-		) RS ON a.IdCampaign = rs.IdCampaign
+	FROM Process_ListingAlert a
+		INNER JOIN ListingAlert_Data b 
+			ON a.IdCampaign = b.IdCampaign
+		INNER JOIN 
+			(
+				SELECT 
+					DISTINCT TOP 50 c.IdCampaign
+				FROM Process_ListingAlert c
+					INNER JOIN ListingAlert_Data d 
+						ON c.IdCampaign = d.IdCampaign
+				WHERE c.IsProcessed = 0
+				ORDER BY c.IdCampaign
+			) RS 
+			ON a.IdCampaign = rs.IdCampaign;
 
-	Update Process_ListingAlert Set IsProcessed=2
-	Where IdCampaign IN(
-	Select idcampaign FROM #Top50Campaign)
+	UPDATE Process_ListingAlert 
+		SET IsProcessed=2
+	WHERE IdCampaign IN(SELECT idcampaign FROM #Top50Campaign);
 
 	SELECT a.IdCampaign
 		,a.IdWebsite
@@ -60,7 +66,12 @@ BEGIN
 		,b.PropertyThumbnail
 		,b.Photos
 		,b.NameCountryISO3
-		,b.OpenHouseDate
+		,CASE 
+			WHEN la.IdAccountGroup = 605
+				THEN CAST(MONTH(OpenHouseDate) AS VARCHAR) + '/' + CAST(DAY(OpenHouseDate) AS VARCHAR)
+			ELSE
+				b.OpenHouseDate
+		 END AS OpenHouseDate
 		,b.OpenHouseTime
 		,b.Bedroom
 		,b.BathsFull
@@ -71,7 +82,7 @@ BEGIN
 		,b.PostedDaysAgo
 		,b.CBSAName
 		,b.AgentPhoto
-		,CASE WHEN a.IdWebsite=605 THEN 'Marketing'
+		,CASE WHEN a.IdWebsite=605 THEN 'Hamptons Daily'
 			WHEN ISNULL(a.ContactAgentName, '') <> ''
 				THEN a.ContactAgentName
 			WHEN ISNULL(b.AgentName, '') <> ''
@@ -84,7 +95,7 @@ BEGIN
 		,b.AgentPhoneMobile
 		,b.AgentPhonePrimary
 		,b.AgentPhoneOffice
-		,CASE WHEN a.IdWebsite=605 THEN 'Marketing@HamptonsRE.com'
+		,CASE WHEN a.IdWebsite=605 THEN 'hamptonsdaily@hamptonsre.com'
 			WHEN ISNULL(a.ContactAgentEmail, '') <> ''
 				THEN a.ContactAgentEmail
 			WHEN ISNULL(b.AgentEmail,'')<>''
@@ -114,12 +125,12 @@ BEGIN
 		,b.ListingAlertType
 		,CASE 
 			WHEN la.IdAccountGroup = 605
-				THEN 'https://www.hamptonsre.com/sales/the-hamptons-and-north-fork-ny-area/not-in-contract-alt/all-open-house'
+				THEN 'https://www.hamptonsre.com/sales/the-hamptons-and-north-fork-ny-area/today-open-house/not-in-contract-alt'
 			ELSE ''
 			END AS 'SeeMoreOpenHousesUrl'
 		,CASE 
 			WHEN la.IdAccountGroup = 605
-				THEN 'https://www.hamptonsre.com/sales/the-hamptons-and-north-fork-ny-area/not-in-contract-alt/week-posted'
+				THEN 'https://www.hamptonsre.com/sales/the-hamptons-and-north-fork-ny-area/41.159505--72.107835-40.820541--72.677065-map/today-posted/not-in-contract-alt'
 			ELSE ''
 			END AS 'SeeMoreNewListingsUrl'
 		,CASE 
@@ -127,24 +138,45 @@ BEGIN
 				THEN 'https://www.hamptonsre.com/sales/the-hamptons-and-north-fork-ny-area/not-in-contract-alt/reduction-alt'
 			ELSE ''
 			END AS 'SeeMorePriceReducedListingsUrl'
-		,b.AgentPhoneBroker	
-	FROM Process_ListingAlert a WITH (NOLOCK)
-	INNER JOIN ListingAlert_Data b WITH (NOLOCK) ON a.IdCampaign = b.IdCampaign
-	INNER JOIN ListingAlerts la WITH (NOLOCK) ON a.IdCampaign = la.IdCampaign
-	INNER JOIN [172.20.21.21].CRM.dbo.Cache_ParentAccounts c WITH (NOLOCK) ON a.IdAccountGroup = c.IdAccountGroup
-		AND a.IdAccount = c.IdAccount
+		,la.IsAgentAlert
+		,b.Agent1Name
+		,b.Agent1Email
+		,b.Agent1PhoneMobile
+		,b.Agent1PhoneOffice
+		,b.Agent2Name
+		,b.Agent2Email
+		,b.Agent2PhoneMobile
+		,b.Agent2PhoneOffice
+		,b.Agent3Name
+		,b.Agent3Email
+		,b.Agent3PhoneMobile
+		,b.Agent3PhoneOffice
+		,b.Agent4Name
+		,b.Agent4Email
+		,b.Agent4PhoneMobile
+		,b.Agent4PhoneOffice
+	FROM Process_ListingAlert a
+		INNER JOIN ListingAlert_Data b 
+			ON a.IdCampaign = b.IdCampaign
+		INNER JOIN ListingAlerts la 
+			ON a.IdCampaign = la.IdCampaign
+		INNER JOIN [ext].[vw_Cache_ParentAccounts] c 
+			ON a.IdAccountGroup = c.IdAccountGroup
+			AND a.IdAccount = c.IdAccount
 	WHERE a.IdCampaign IN (
 			SELECT IdCampaign
 			FROM #Top50Campaign
-			) --- Or a.IdCampaign=30391    
+			)
 		AND (
 			a.Idwebsite != 561
 			OR ISNULL(b.PropertyThumbnail, '') <> ''
 			)
+		AND la.IdTemplate <> 0
 	ORDER BY CASE WHEN la.IdAccountGroup = 605 THEN a.IdCampaign  END ASC,
 				CASE WHEN la.IdAccountGroup = 605 THEN b.Price  END DESC,
 				CASE WHEN la.IdAccountGroup <> 605 THEN a.IdCampaign  END ASC
 END
+GO
 GRANT EXEC
 	ON [dbo].usp_GetListingAlertData
 	TO [crm]
