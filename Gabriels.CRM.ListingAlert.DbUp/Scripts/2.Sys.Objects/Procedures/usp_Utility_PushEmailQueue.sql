@@ -428,10 +428,10 @@ iels.net/viewInBrowser?accesstoken=' + @PublicAccessToken + '">View it in your W
 					END
 					ELSE IF (@IdWebsite = 605)
 					BEGIN
-						SELECT @Unsubscribe = '<div style="margin:0;padding:0;width:100%!important;line-height:100%!important;font-family:''Helvetica Neue'',Helvetica,Arial,sans-serif;"><table border="0" cellspacing="0" cellpadding="0" align="center" width="600"><tbody><tr><td style="padding:0;"><p align="center" style="text-align:center;text-decoration:none;"><span style="font-size:7.5pt; font-family:&quot;Arial&quot;,&quot;sans-serif&quot;; color:#666666;line-height: 15px;"> This e-mail was sent by <a href="https://www.gabriels.net/" target="_blank" style="color: #2d5676;text-decoration:none;">Gabriels Technology Solutions</a> on behalf of <a href="https://www.hamptonsre.com/" target="_blank" style="color: #2d5676;text-decoration:none;">Hamptons Real Estate Association</a>.<br>Hamptons Real Estate Association respect your privacy. To opt-out of this mailing, <br />please click here: ' + '<a target="_blank" href="' + @ServiceUrl + '/unsubscribe?verificationcode={ValidationGuid}' +
-							 '">Unsubscribe</a>.</span></p></td></tr></tbody></table></div>'
-							 ,@UnsubscribeText = 'This e-mail was sent by Gabriels Technology Solutions on behalf of Hamptons Real Estate Association.Hamptons Real Estate Association respect your privacy. To opt-out of this mailing,
-							 please click here: ' + @ServiceUrl + '/unsubscribe?verificationcode={ValidationGuid}'
+						SELECT @Unsubscribe = '<div style="margin:0;padding:0;width:100%!important;line-height:100%!important;font-family:''Helvetica Neue'',Helvetica,Arial,sans-serif;"><table border="0" cellspacing="0" cellpadding="0" align="center" width="600"><tbody><tr><td style="padding:0;"><p align="center" style="text-align:center;text-decoration:none;"><span style="font-size:7.5pt; font-family:&quot;Arial&quot;,&quot;sans-serif&quot;; color:#666666;line-height: 15px;"> This e-mail was sent by <a href="https://www.gabriels.net/" target="_blank" style="color: #2d5676;text-decoration:none;">Gabriels Technology Solutions</a> on behalf of <a href="https://www.hamptonsre.com/" target="_blank" style="color: #2d5676;text-decoration:none;">Hamptons Real Estate Association</a>.<br>Hamptons Real Estate Association respect your privacy. To opt-out of this mailing, <br />please click here: ' + '<a target="_blank" style="color: #2d5676;text-decoration:none;" href="' + @ServiceUrl + '/unsubscribe?verificationcode={ValidationGuid}' +
+												'">Unsubscribe</a>.</span></p></td></tr></tbody></table></div>'
+												 ,@UnsubscribeText = 'This e-mail was sent by Gabriels Technology Solutions on behalf of Hamptons Real Estate Association.Hamptons Real Estate Association respect your privacy. To opt-out of this mailing,
+												 please click here: ' + @ServiceUrl + '/unsubscribe?verificationcode={ValidationGuid}'
 					END
 					ELSE --Allow unsubscribe if email is GTS hosted -- Remove GTS footer if not Unlimited SIR
 						SELECT @Unsubscribe = '<div style="margin:0;padding:0;width:100%!important;line-height:100%!important;font-family:''Helvetica Neue'',Helvetica,Arial,sans-serif;"><table border="0" cellspacing="0" cellpadding="0" align="center" width="453"><tbody><tr><td style="padding:0;"><p align="center" style="text-align:center;width:391px;text-decoration:none;"><span style="font-size:7.5pt; font-family:&quot;Arial&quot;,&quot;sans-serif&quot;; color:#666666"> This e-mail was sent by <a href="https://www.gabriels.net/" target="_blank" style="text-decoration:none;">Gabriels Technology Solutions</a> on behalf of ' + ISNULL(a.AccountName, '') + ' located at ' + ISNULL(b.AccountAddress1, '') + ' ' + ISNULL(b.AccountAddress2, '') + ', ' + ISNULL(b.AccountAddressCity, '') + ', ' + ISNULL(b.AccountAddressState, '') + ' ' + ISNULL(b.AccountAddressZip, '') + '.<br>' + @AccountName + ' respect your privacy. To opt-out of this mailing, <br />please click here: ' + '<a target="_blank" href="' + @ServiceUrl + 
@@ -516,7 +516,6 @@ iels.net/viewInBrowser?accesstoken=' + @PublicAccessToken + '">View it in your W
 	END
 END
 GO
-
 GRANT EXEC
 	ON [dbo].usp_Utility_PushEmailQueue
 	TO [crm]
