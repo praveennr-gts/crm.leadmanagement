@@ -30,12 +30,12 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			var user = _applicationUserProvider.GetApplicationUser();
 
 			var queryString = $"provider=velocity&" +
-							$"action=getToken&" +
-							$"section=paw.templates&" +
-							$"username={user.Email}&" +
-							$"email={user.Email}&" +
-							$"idAgent={user.CurrentContext.IdAgent}&" +
-							$"idWebsite={user.Website.ClientIdWebsite}";
+			                  $"action=getToken&" +
+			                  $"section=paw.templates&" +
+			                  $"username={user.Email}&" +
+			                  $"email={user.Email}&" +
+			                  $"idAgent={user.CurrentContext?.IdAgent ?? string.Empty}&" +
+			                  $"idWebsite={user.Website.ClientIdWebsite}";
 
 			var url = $"{adminV4SSOUrl}/SSOProvider.ashx?{queryString}";
 

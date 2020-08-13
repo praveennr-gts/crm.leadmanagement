@@ -10,6 +10,6 @@ namespace Gabriels.CRM.BusinessLayer.Account
 	public interface IAdminToolSSOBL
 	{
 		Task<string> GetSSORedirectUrlForHomepageCarouselAsync(string adminV4SSOUrl);
-		Task<string> GetSSORedirectUrlForRealestateListingsAsync(string adminV4SSOUrl);
+		Task<string> GetSSORedirectUrlForRealEstateListingsAsync(string adminV4SSOUrl);
 	}
 }
