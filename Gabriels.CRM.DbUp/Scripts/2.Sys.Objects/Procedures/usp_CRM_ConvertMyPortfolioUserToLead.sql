@@ -57,7 +57,11 @@ BEGIN
 	SELECT @Name = NAME
 		,@Email = ISNULL(Email, '')
 		,@Phone = ISNULL(Phone, '')
-		,@IdAgent = ISNULL(CASE WHEN(IdAgent like '%-a-%') THEN LTRIM(RTRIM(REPLACE(SUBSTRING(IdAgent, CHARINDEX('-a-', IdAgent), LEN(IdAgent)), '-a-', ''))) ELSE IdAgent END,'')
+		,@IdAgent = ISNULL(CASE 
+				WHEN (IdAgent LIKE '%-a-%')
+					THEN LTRIM(RTRIM(REPLACE(SUBSTRING(IdAgent, CHARINDEX('-a-', IdAgent), LEN(IdAgent)), '-a-', '')))
+				ELSE IdAgent
+				END, '')
 	FROM dbo.Cache_MyPortfolio
 	WHERE IdUser = @IdUser
 
@@ -84,25 +88,25 @@ BEGIN
 	FROM Cache_ParentAccounts
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
-		
+
 	IF EXISTS (
-		SELECT TOP 1 1
-		FROM Configuration_StopLeadIncoming WITH (NOLOCK)
-		WHERE (
-				(
-					IdAccountGroup = @IdAccountgroup
-					AND IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
+			SELECT TOP 1 1
+			FROM Configuration_StopLeadIncoming WITH (NOLOCK)
+			WHERE (
+					(
+						IdAccountGroup = @IdAccountgroup
+						AND IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
+						)
+					OR IdWebsite = @IdWebsite
 					)
-				OR IdWebsite = @IdWebsite
-				)
-			AND PortfolioLeads = 1
-			AND FromIdWebsite = @IdWebsite
-		)
+				AND PortfolioLeads = 1
+				AND FromIdWebsite = @IdWebsite
+			)
 	BEGIN
 		COMMIT TRANSACTION
 
 		RETURN
-	END	
+	END
 
 	IF @IdAccountGroup = 526
 		SET @LeadFlag = 'Company Lead'
@@ -279,10 +283,17 @@ BEGIN
 				ELSE 0
 				END
 		FROM #Email
-		
-		IF(@IdContactType IS NOT NULL AND ISNULL(@IdAgent,'')='')
-		INSERT INTO ContactTypes(IdContact,IdContactType)
-		SELECT @IdContact,@IdContactType
+
+		IF (
+				@IdContactType IS NOT NULL
+				AND ISNULL(@IdAgent, '') = ''
+				)
+			INSERT INTO ContactTypes (
+				IdContact
+				,IdContactType
+				)
+			SELECT @IdContact
+				,@IdContactType
 
 		----------------------------------
 		-- New Lead
@@ -324,7 +335,11 @@ BEGIN
 			,'Automated My Portfolio User Converted to Lead'
 			,getdate()
 
-		IF @IdWebsite <> 479 AND (@IdContactType IS NULL OR ISNULL(@IdAgent,'')<>'')
+		IF @IdWebsite <> 479
+			AND (
+				@IdContactType IS NULL
+				OR ISNULL(@IdAgent, '') <> ''
+				)
 			INSERT INTO ContactTypes (
 				IdContact
 				,IdContactType
@@ -375,11 +390,14 @@ BEGIN
 
 		--Based on Laura Mail, added the below script to stop routing for Luann Flick
 		IF @IdAccountGroup = 483
-			AND EXISTS (
-				SELECT *
-				FROM dbo.Configuration_LeadRouting
-				WHERE IdAccountgroup = @IdAccountGroup
-					AND RoutingAgentList = '484-500046'
+			AND (
+				EXISTS (
+					SELECT *
+					FROM dbo.Configuration_LeadRouting
+					WHERE IdAccountgroup = @IdAccountGroup
+						AND RoutingAgentList = '484-500046'
+					)
+				OR ISNULL(@IdAgent, '') <> ''
 				)
 			OR (
 				@IdAccountGroup = 10
@@ -608,4 +626,9 @@ BEGIN
 
 	COMMIT TRANSACTION
 END
+
 GO
+
+GRANT EXEC
+	ON [dbo].usp_CRM_ConvertMyPortfolioUserToLead
+	TO [crm]
