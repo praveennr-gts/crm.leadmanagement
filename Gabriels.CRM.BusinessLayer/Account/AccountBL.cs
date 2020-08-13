@@ -147,13 +147,13 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 			applicationUser.Contexts = await contextsTask;
 
-			var idAppUserContext = GetOrAddCurrentContextIdAppUserContext(applicationUser);
-			SetCurrentContextData(applicationUser, idAppUserContext);
+			var activeContext = applicationUser.Contexts.FirstOrDefault(ctx => ctx.IsActive);
+			SetCurrentContextData(applicationUser, activeContext?.IdAppUserContext ?? 0);
 
 			return applicationUser;
 		}
 
-		public void SetCurrentContextData(ApplicationUser applicationUser, int idAppUserContext = 0)
+		public async void SetCurrentContextData(ApplicationUser applicationUser, int idAppUserContext = 0)
 		{
 			applicationUser.CurrentContext = idAppUserContext == 0
 				? applicationUser.Contexts.FirstOrDefault(ctx => ctx.IsDefault)
@@ -162,39 +162,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			applicationUser.Permissions = _authorizationBL.GetPermissionsFromSingleContext(
 				applicationUser.CurrentContext);
 
-			// This should be removed permanently with multi-context ticket.
-			//await UpdateApplicationUserInfoContextAsync(applicationUser.IdAppUser,
-			//	applicationUser.CurrentContext?.IdAppUserContext ?? 0);
-		}
-
-		public int GetOrAddCurrentContextIdAppUserContext(ApplicationUser applicationUser, int idAppUserContext = 0)
-		{
-			// set current idAppUserContext to cookie
-			if (idAppUserContext != 0)
-			{
-				_dynamicDataProviderFactory.CookieDataProvider.CurrentContextIdAppUserContext = idAppUserContext;
-				return idAppUserContext;
-			}
-
-			// if we don't have one, check the existing cookie and get that one
-			int cookieIdAppUserContext;
-			int.TryParse(_dynamicDataProviderFactory.CookieDataProvider.CurrentContextIdAppUserContext,
-				out cookieIdAppUserContext);
-			if (cookieIdAppUserContext != 0)
-			{
-				idAppUserContext = cookieIdAppUserContext;
-				return idAppUserContext;
-			}
-
-			// if we don't have cookie, get the default context
-			var defaultContextIdAppUserContext = applicationUser.Contexts.FirstOrDefault(
-													 ctx => ctx.IsDefault)?.IdAppUserContext ?? 0;
-			if (defaultContextIdAppUserContext != 0)
-			{
-				idAppUserContext = cookieIdAppUserContext;
-				_dynamicDataProviderFactory.CookieDataProvider.CurrentContextIdAppUserContext = idAppUserContext;
-			}
-			return idAppUserContext;
+			await UpdateApplicationUserInfoContextAsync(applicationUser.IdAppUser,
+				applicationUser.CurrentContext?.IdAppUserContext ?? 0);
 		}
 
 		public async Task<Website> GetAccountWebsiteInfoAsync(int idAccountGroup, int idAccount)
@@ -230,7 +199,6 @@ namespace Gabriels.CRM.BusinessLayer.Account
 					idAgents.ToLower().Contains(context.IdAgent.ToLower()));
 		}
 
-		[Obsolete]
 		public async Task UpdateApplicationUserInfoContextAsync(int idAppUser, int idAppUserContext)
 		{
 			await _accountDAL.UpdateApplicationUserInfoContextAsync(idAppUser, idAppUserContext);

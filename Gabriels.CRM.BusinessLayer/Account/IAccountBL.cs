@@ -22,8 +22,6 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 		void SetCurrentContextData(ApplicationUser applicationUser, int idAppUserContext = 0);
 
-		int GetOrAddCurrentContextIdAppUserContext(ApplicationUser applicationUser, int idAppUserContext = 0);
-
 		Task<Website> GetAccountWebsiteInfoAsync(int idAccountGroup, int idAccount);
 
 		Task<Agent> GetAgentInfoByAuthenticationTokenAsync(string token);
