@@ -27,7 +27,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 							$"username={user.Email}&" +
 							$"idAccount={(user.IdAccount == 0 ? 1 : user.IdAccount)}&" +
 							$"idAccountGroup={user.IdAccountGroup}&" +
-							$"idAgent={user.IdUser}&" +
+							$"idAgent={user.CurrentContext.IdAgent}&" +
 							$"idWebsite={user.Website.ClientIdWebsite}";
 
 			var url = $"{adminV4SSOUrl}/SSOProvider.ashx?{queryString}";
