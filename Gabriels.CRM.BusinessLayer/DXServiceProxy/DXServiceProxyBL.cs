@@ -65,6 +65,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 				WithCountRequestData = await GetWithCountRequestData(idWebsite, connectionInfo, currentUser, term),
 				OverrideContext = GetOverrideContext(currentUser.IdAccountGroup, idWebsite, connectionInfo.Port)
 			};
+
 			try
 			{
 				var dxServiceClient = await _dxServiceProvider.GetDXServiceInstanceAsync();
@@ -114,6 +115,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 				WithCountRequestData = await GetWithCountRequestData(idWebsite, connectionInfo, currentUser, level.ToString()),
 				OverrideContext = GetOverrideContext(currentUser.IdAccountGroup, idWebsite, connectionInfo.Port)
 			};
+
 			try
 			{
 				var dxServiceClient = await _dxServiceProvider.GetDXServiceInstanceAsync();
@@ -128,6 +130,8 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			}
 			catch (Exception ex)
 			{
+				ExceptionLogger.LogInfo(new CRMException(
+					$"DX service for GetRegionsByLevelWithCountAsync exception: message = {ex.Message}", ex));
 				return new List<LocationSuggestResult>();
 			}
 		}
@@ -153,15 +157,24 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 				OverrideContext = GetOverrideContext(currentUser.IdAccountGroup, idWebsite, connectionInfo.Port)
 			};
 
-			var dxServiceClient = await _dxServiceProvider.GetDXServiceInstanceAsync();
-			var response = await dxServiceClient.GetRegionsByNameAsync(regionsByNameRequest);
-
-			if (response?.Result == null || !response.Diagnostics.Success)
+			try
 			{
+				var dxServiceClient = await _dxServiceProvider.GetDXServiceInstanceAsync();
+				var response = await dxServiceClient.GetRegionsByNameAsync(regionsByNameRequest);
+
+				if (response?.Result == null || !response.Diagnostics.Success)
+				{
+					return new List<LocationSuggestResult>();
+				}
+
+				return await GetLocationsSuggestResultFromRenoRegionAsync(response.Result);
+			}
+			catch (Exception ex)
+			{
+				ExceptionLogger.LogInfo(new CRMException(
+					$"DX service for GetRegionsByNameAsync exception: message = {ex.Message}", ex));
 				return new List<LocationSuggestResult>();
 			}
-
-			return await GetLocationsSuggestResultFromRenoRegionAsync(response.Result);
 		}
 
 		public async Task<IEnumerable<RenoRegion>> GetRegionsByRegionIdsAsync(IEnumerable<decimal> regionIds)
@@ -184,16 +197,25 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 				OverrideContext = GetOverrideContext(currentUser.IdAccountGroup, idWebsite, connectionInfo.Port)
 			};
 
-			var dxServiceClient = await _dxServiceProvider.GetDXServiceInstanceAsync();
-
-			var response = await dxServiceClient.GetRegionsByRegionIdsAsync(request);
-
-			if (response?.Result == null || !response.Diagnostics.Success)
+			try
 			{
+				var dxServiceClient = await _dxServiceProvider.GetDXServiceInstanceAsync();
+
+				var response = await dxServiceClient.GetRegionsByRegionIdsAsync(request);
+
+				if (response?.Result == null || !response.Diagnostics.Success)
+				{
+					return new List<RenoRegion>();
+				}
+
+				return response.Result.Where(r => r != null).ToList();
+			}
+			catch (Exception ex)
+			{
+				ExceptionLogger.LogInfo(new CRMException(
+					$"DX service for GetRegionsByRegionIdsAsync exception: message = {ex.Message}", ex));
 				return new List<RenoRegion>();
 			}
-
-			return response.Result.Where(r => r != null).ToList();
 		}
 
 		public async Task<IEnumerable<LocationSuggestResult>> GetRegionsBySeoPathsAsync(IEnumerable<string> regionSeoPaths)
@@ -216,16 +238,25 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 				OverrideContext = GetOverrideContext(currentUser.IdAccountGroup, idWebsite, connectionInfo.Port)
 			};
 
-			var dxServiceClient = await _dxServiceProvider.GetDXServiceInstanceAsync();
-
-			var response = await dxServiceClient.GetRegionsBySeoPathsAsync(request);
-
-			if (response?.Result == null || !response.Diagnostics.Success)
+			try
 			{
+				var dxServiceClient = await _dxServiceProvider.GetDXServiceInstanceAsync();
+
+				var response = await dxServiceClient.GetRegionsBySeoPathsAsync(request);
+
+				if (response?.Result == null || !response.Diagnostics.Success)
+				{
+					return new List<LocationSuggestResult>();
+				}
+
+				return await GetLocationsSuggestResultFromRenoRegionAsync(response.Result);
+			}
+			catch (Exception ex)
+			{
+				ExceptionLogger.LogInfo(new CRMException(
+					$"DX service for GetRegionsBySeoPathsAsync exception: message = {ex.Message}", ex));
 				return new List<LocationSuggestResult>();
 			}
-
-			return await GetLocationsSuggestResultFromRenoRegionAsync(response.Result);
 		}
 
 		public async Task<IEnumerable<LocationSuggestResult>> GetRegionsByZipAsync(string zip)
@@ -246,15 +277,24 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 				OverrideContext = GetOverrideContext(currentUser.IdAccountGroup, idWebsite, connectionInfo.Port)
 			};
 
-			var dxServiceClient = await _dxServiceProvider.GetDXServiceInstanceAsync();
-			var response = await dxServiceClient.GetZipsByNamesAsync(zipsByNameRequest);
-
-			if (response?.Result == null || !response.Diagnostics.Success)
+			try
 			{
+				var dxServiceClient = await _dxServiceProvider.GetDXServiceInstanceAsync();
+				var response = await dxServiceClient.GetZipsByNamesAsync(zipsByNameRequest);
+
+				if (response?.Result == null || !response.Diagnostics.Success)
+				{
+					return new List<LocationSuggestResult>();
+				}
+
+				return await GetLocationsSuggestResultFromRenoRegionAsync(response.Result);
+			}
+			catch (Exception ex)
+			{
+				ExceptionLogger.LogInfo(new CRMException(
+					$"DX service for GetZipsByNameAsync exception: message = {ex.Message}", ex));
 				return new List<LocationSuggestResult>();
 			}
-
-			return await GetLocationsSuggestResultFromRenoRegionAsync(response.Result);
 		}
 
 		public async Task<IEnumerable<LocationSuggestResult>> GetLocationsSuggestResultFromRenoRegionAsync(IEnumerable<RenoRegion> regions)
@@ -267,10 +307,10 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 						IdRegionsFull = location.Item1,
 						IdRegion = region.Id,
 						Neighborhood = region.SRLevel.Equals(Convert.ToDouble(RegionLevels.Neighborhood)) ? region.Name : null,
-						City = region.City, 
-						State = region.State, 
-						StateAbbreviation = region.StateAbbreviation, 
-						Country = region.Country, 
+						City = region.City,
+						State = region.State,
+						StateAbbreviation = region.StateAbbreviation,
+						Country = region.Country,
 						CountryAbbreviation = region.CountryAbbreviation,
 						Zip = region.SRLevel.Equals(Convert.ToDouble(RegionLevels.Zip)) ? region.Name : null
 					}).ToList();
@@ -295,7 +335,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			}
 
 			return regionLevels.Contains((int)RegionLevels.Zip) &&
-			              (UsZipRegex.IsMatch(keyword) || CanRegex.IsMatch(keyword))
+						  (UsZipRegex.IsMatch(keyword) || CanRegex.IsMatch(keyword))
 				? await GetRegionsByZipAsync(keyword)
 				: suggestWithCount
 					? await GetRegionsByNameWithCountAsync(keyword, regionLevels)
