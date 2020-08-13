@@ -1,11 +1,11 @@
-﻿using System.Threading.Tasks;
-using Gabriels.CRM.BusinessLayer.Account;
+﻿using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.DataAccessLayer.Account;
 using Gabriels.CRM.DataAccessLayer.Entities.Account;
 using Moq;
 using NUnit.Framework;
+using System.Threading.Tasks;
 
 namespace Gabriels.CRM.BusinessLayer.Tests.Account
 {
@@ -18,20 +18,20 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 		}
 
 		[Test]
-		public async Task Test_GetSSORedirectUrlForRealestateListingsAsync()
+		public async Task Test_GetSSORedirectUrlForRealEstateListingsAsync()
 		{
 			//Arrange
-			var adminToolSSODAL = new Mock<IAdminToolSSODAL>();
+			var adminToolSsoDal = new Mock<IAdminToolSSODAL>();
 			var appUserProvider = new Mock<IApplicationUserProvider>();
 
-			adminToolSSODAL.Setup(dal => dal.GetTokenInfo(It.IsAny<string>())).Returns(Task.FromResult(new AdminToolTokenInfo()));
+			adminToolSsoDal.Setup(dal => dal.GetTokenInfo(It.IsAny<string>())).Returns(Task.FromResult(new AdminToolTokenInfo()));
 
 			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(() => new ApplicationUser { Website = new Website() });
 
-			var adminToolSSOBL = new AdminToolSSOBL(adminToolSSODAL.Object, appUserProvider.Object);
+			var adminToolSsoBl = new AdminToolSSOBL(adminToolSsoDal.Object, appUserProvider.Object);
 
 			//Act
-			var result = await adminToolSSOBL.GetSSORedirectUrlForRealestateListingsAsync(It.IsAny<string>());
+			var result = await adminToolSsoBl.GetSSORedirectUrlForRealEstateListingsAsync(It.IsAny<string>());
 
 			//Assert
 			Assert.IsNotNull(result);

@@ -433,7 +433,7 @@ namespace LeadManagement.ajax
 
 				case GetSSORedirectUrlForRealEstateListings:
 				{
-					var url = await AdminToolSingleSignOnBl.GetSSORedirectUrlForRealestateListingsAsync(
+					var url = await AdminToolSingleSignOnBl.GetSSORedirectUrlForRealEstateListingsAsync(
 						LeadManagementHelper.AdminV4SSOUrl);
 
 					return new ProcessActionResult
