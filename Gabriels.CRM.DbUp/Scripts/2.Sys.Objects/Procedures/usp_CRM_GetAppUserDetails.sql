@@ -16,6 +16,36 @@ BEGIN
 	DECLARE @TeamName VARCHAR(500)
 		,@RoleFeatures VARCHAR(MAX) = NULL
 		,@ReferenceAgentId  NVARCHAR(50) = NULL
+		,@RegionalClientsForListings BIT = 0
+		,@IdAccountGroup INT
+		,@IdAccount INT
+		,@ClientIdWebsite INT
+		,@IdWebsite INT
+		,@NonPrimaryClientCheck BIT = 0
+		
+
+	SELECT @IdAccountGroup = IdAccountGroup
+			,@IdAccount  = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
+	FROM Appuser
+	WHERE IdAppuser = @IdAppUser
+
+	SELECT @ClientIdWebsite = ClientIdWebsite
+			,@IdWebsite = IdWebsite
+	FROM Cache_ParentAccounts
+	WHERE IdAccountGroup = @IdAccountGroup
+	AND IdAccount = @IdAccount
+
+	IF NOT EXISTS(SELECT 1 FROM Configuration_WebsitePrimaryAccount WHERE IdWebsite = @IdWebsite)
+	BEGIN
+		SET @NonPrimaryClientCheck = 1
+	END
+
+
+	IF(select dbo.udf_CRM_GetConfigurationInfoKeyValue([configuration], 'enableRegionalClientsForListings')
+		from Configuration_Feature WHERE IdAccountGroup = @IdAccountGroup AND (IdAccount = @IdAccount OR (IdAccount = 0 AND @NonPrimaryClientCheck = 1))) = 'true' 
+	BEGIN
+		SET @RegionalClientsForListings = 1
+	END
 
 	SELECT @RoleFeatures = RF.Features
 	FROM AppUser_Contexts AC WITH (NOLOCK)
@@ -123,6 +153,17 @@ BEGIN
 				)
 			OR cwp.IdWebsite IS NULL
 			)
+		
+		SELECT CASE WHEN ((@RegionalClientsForListings = 1) AND (NOT EXISTS(SELECT 1 FROM Configuration_CorpRegionWebsiteMapping WHERE RegionIdWebsite = @ClientIdWebsite)) )
+			THEN @IdWebsite ELSE '' END AS Value
+		UNION ALL
+		SELECT RegionIdWebsite AS Value
+		FROM Configuration_CorpRegionWebsiteMapping
+		WHERE CorpIdWebsite = @ClientIdWebsite
+		AND @RegionalClientsForListings = 1
+
+		
+
 END
 GO
 
