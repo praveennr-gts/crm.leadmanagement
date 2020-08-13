@@ -34,7 +34,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 							$"section=paw.templates&" +
 							$"username={user.Email}&" +
 							$"email={user.Email}&" +
-							$"idAgent={user.IdUser}&" +
+							$"idAgent={user.CurrentContext.IdAgent}&" +
 							$"idWebsite={user.Website.ClientIdWebsite}";
 
 			var url = $"{adminV4SSOUrl}/SSOProvider.ashx?{queryString}";
