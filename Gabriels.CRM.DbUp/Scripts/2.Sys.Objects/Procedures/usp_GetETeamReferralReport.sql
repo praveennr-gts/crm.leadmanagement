@@ -356,7 +356,7 @@ BEGIN
 				)
 	END
 END
-
+GO
 GRANT EXEC
 	ON [dbo].usp_GetETeamReferralReport
 	TO [crm]

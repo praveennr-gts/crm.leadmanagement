@@ -31,6 +31,7 @@ BEGIN
 	FROM EmailTemplate ET
 	INNER JOIN #Offline_Listings_Documents OLD ON ET.IdEmailTemplate = OLD.IdEmailTemplate
 END
+GO
 GRANT EXEC
 	ON [dbo].usp_Cache_Refresh_OfflineListings_Documents
 	TO [crm]

@@ -52,11 +52,14 @@ namespace Gabriels.CRM.DataAccessLayer.ListingSearch
 
 			var queryContainer = new QueryContainer();
 
-			if (listingsQueryType == ListingsQueryType.UseAccountHierarchy || listingsQueryType == ListingsQueryType.UseAccountHierarchyAndIdClient)
-				queryContainer = queryContainer && _listingSearchFilterProvider.GetAccountsHierarchyFilter(new[] { accountHierarchy });
+			if (listingsQueryType == ListingsQueryType.UseAccountHierarchy ||
+				listingsQueryType == ListingsQueryType.UseAccountHierarchyAndIdClient)
+				queryContainer = queryContainer &&
+								 _listingSearchFilterProvider.GetAccountsHierarchyFilter(new[] { accountHierarchy });
 
-			if (listingsQueryType == ListingsQueryType.UseAccountHierarchyAndIdClient || listingsQueryType == ListingsQueryType.UseIdClient)
-				queryContainer = queryContainer && _listingSearchFilterProvider.GetIdClientFilter(idWebsite);
+			if (listingsQueryType == ListingsQueryType.UseAccountHierarchyAndIdClient ||
+				listingsQueryType == ListingsQueryType.UseIdClient)
+				queryContainer = queryContainer && _listingSearchFilterProvider.GetIdClientsFilter(new[] { idWebsite });
 
 			var elasticClient = _elasticSearchClientProvider.GetClient(ElasticSearchType.Listings);
 			var searchDescriptor = new SearchDescriptor<ListingESInfo>().Query(query => queryContainer);
@@ -92,11 +95,14 @@ namespace Gabriels.CRM.DataAccessLayer.ListingSearch
 		{
 			var queryContainer = new QueryContainer();
 
-			if (listingsQueryType == ListingsQueryType.UseAccountHierarchy || listingsQueryType == ListingsQueryType.UseAccountHierarchyAndIdClient)
-				queryContainer = queryContainer && _listingSearchFilterProvider.GetAccountsHierarchyFilter(new[] { accountHierarchy });
+			if (listingsQueryType == ListingsQueryType.UseAccountHierarchy ||
+				listingsQueryType == ListingsQueryType.UseAccountHierarchyAndIdClient)
+				queryContainer = queryContainer &&
+								 _listingSearchFilterProvider.GetAccountsHierarchyFilter(new[] { accountHierarchy });
 
-			if (listingsQueryType == ListingsQueryType.UseAccountHierarchyAndIdClient || listingsQueryType == ListingsQueryType.UseIdClient)
-				queryContainer = queryContainer && _listingSearchFilterProvider.GetIdClientFilter(idWebsite);
+			if (listingsQueryType == ListingsQueryType.UseAccountHierarchyAndIdClient ||
+				listingsQueryType == ListingsQueryType.UseIdClient)
+				queryContainer = queryContainer && _listingSearchFilterProvider.GetIdClientsFilter(new[] { idWebsite });
 
 			var elasticClient = _elasticSearchClientProvider.GetClient(ElasticSearchType.Listings);
 			var searchDescriptor = new SearchDescriptor<ListingESInfo>().Query(query => queryContainer);
@@ -169,9 +175,9 @@ namespace Gabriels.CRM.DataAccessLayer.ListingSearch
 		public string GetChannelESFilterValue(int idAccountGroup, string filter, string listingType)
 		{
 			return filter.Equals(MetaTypeValue.Rentals, StringComparison.InvariantCultureIgnoreCase) &&
-			       !string.IsNullOrEmpty(listingType) &&
-			       listingType.Equals("active", StringComparison.InvariantCultureIgnoreCase) &&
-			       (idAccountGroup == 526 || idAccountGroup == 10)
+				   !string.IsNullOrEmpty(listingType) &&
+				   listingType.Equals("active", StringComparison.InvariantCultureIgnoreCase) &&
+				   (idAccountGroup == 526 || idAccountGroup == 10)
 				? MetaTypeValue.VacationRentals
 				: filter;
 		}

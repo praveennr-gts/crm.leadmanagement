@@ -367,7 +367,7 @@ BEGIN
 	FROM #FinalTable
 	ORDER BY IdNo
 END
-
+GO
 GRANT EXEC
 	ON [dbo].usp_GetAgentLoginContactStatusReport
 	TO [crm]

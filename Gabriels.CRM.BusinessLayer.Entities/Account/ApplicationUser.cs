@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using Gabriels.CRM.BusinessLayer.Entities.Authorization;
+using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Enums;
 
 namespace Gabriels.CRM.BusinessLayer.Entities.Account
@@ -129,5 +130,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Account
 		public ListingsQueryType ListingsQueryAccountFilterType { get; set; }
 
 		public ListingsQueryType PrivateListingsQueryAccountFilterType { get; set; }
+
+		public IEnumerable<int> RegionalIdClientsForListings { get; set; }
 	}
 }

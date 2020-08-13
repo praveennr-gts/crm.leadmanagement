@@ -21,6 +21,7 @@ BEGIN
 		AND ISNULL(Dedicateddomain, '') <> ''
 		AND (DateCreated > cast(@lastRunTime AS DATETIME) OR RenewedDate > cast(@lastRunTime AS DATETIME))
 END
+GO
 GRANT EXEC
 	ON [dbo].usp_Utility_GetPropertyWebsiteDedicatedDomainInformation
 	TO [crm]

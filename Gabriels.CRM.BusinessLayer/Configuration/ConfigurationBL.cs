@@ -334,7 +334,7 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 
 			return Mapper.Map<IEnumerable<UserStatus>>(result);
 		}
-	
+
 		public async Task<IEnumerable<int>> GetBuyerTypesAsync()
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
@@ -343,6 +343,14 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 
 			return Mapper.Map<IEnumerable<int>>(result);
 		}
-	}
 
+		public IEnumerable<int> GetIdClientsForListings()
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			return user.RegionalIdClientsForListings != null && user.RegionalIdClientsForListings.Any()
+				? user.RegionalIdClientsForListings
+				: new[] { user.Website.ClientIdWebsite };
+		}
+	}
 }

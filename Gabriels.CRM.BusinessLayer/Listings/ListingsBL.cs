@@ -137,7 +137,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			var listingIds = Mapper.Map<IEnumerable<CrossMarketingListing>>(await _listingsDAL.GetCrossMarketingListingsAsync(user.CurrentContext.IdAppUserContext)).Select(l => l.IdListing);
 
 			var listingESInfoList = await _listingsDAL.GetFilteredListingsAsync(
-				user.CurrentContext.ContextAccounts.Select(c => c.AccountHierarchy), user.Website.ClientIdWebsite,
+				user.CurrentContext.ContextAccounts.Select(c => c.AccountHierarchy), _configurationBL.GetIdClientsForListings(),
 				user.ListingsQueryAccountFilterType,
 				new Dictionary<string, object> { { "idlistings", string.Join(",", listingIds) } }, null,
 				ElasticSearchType.Listings, 0, 100);
@@ -356,7 +356,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var listingESInfo = await _listingsDAL.GetListingByIdMLSAsync(user.WebsiteAccountHierarchy, user.Website.IdWebsite, user.ListingsQueryAccountFilterType, IdMLS, elasticSearchType);
+			var listingESInfo = await _listingsDAL.GetListingByIdMLSAsync(user.WebsiteAccountHierarchy, _configurationBL.GetIdClientsForListings(), user.ListingsQueryAccountFilterType, IdMLS, elasticSearchType);
 
 			return listingESInfo == null ? null : _listingESByListingESInfoGetter.GetListingES(listingESInfo);
 		}
@@ -458,7 +458,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 				orderAscending = Convert.ToBoolean(filters["orderascending"]);
 			}
 
-			var listingESInfoList = await _listingsDAL.GetFilteredListingsAsync(accountHierarchyList, currentUser.Website.ClientIdWebsite, listingsQueryAccountFilterType, filters, fields, elasticSearchType, from, maxRecords - from, orderBy, orderAscending, excludeFields);
+			var listingESInfoList = await _listingsDAL.GetFilteredListingsAsync(accountHierarchyList, _configurationBL.GetIdClientsForListings(), listingsQueryAccountFilterType, filters, fields, elasticSearchType, from, maxRecords - from, orderBy, orderAscending, excludeFields);
 
 			var listingESList = new List<ListingES>();
 			if (listingESInfoList != null && listingESInfoList.Item2 > 0)
