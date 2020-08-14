@@ -97,7 +97,8 @@ namespace Gabriels.CRM.DataAccessLayer.Base.Configuration.ElasticSearch
 				IdWebsite = IdWebsite,
 				Index = GetAlias(type),
 				Host = uriParts[0],
-				Port = (ushort)ElasticSearchConfigurationInformation.Port
+				ElasticSearchPort = port,
+				DXPort = (ushort)ElasticSearchConfigurationInformation.Port
 			};
 		}
 	}
