@@ -17,7 +17,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			_applicationUserProvider = applicationUserProvider;
 		}
 
-		public async Task<string> GetSSORedirectUrlForRealestateListingsAsync(string adminV4SSOUrl)
+		public async Task<string> GetSSORedirectUrlForRealEstateListingsAsync(string adminV4SSOUrl)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
