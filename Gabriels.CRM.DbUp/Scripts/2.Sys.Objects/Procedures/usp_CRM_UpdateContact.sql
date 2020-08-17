@@ -146,7 +146,7 @@ BEGIN
 		,@ConvertToLead BIT = 0
 		,@ExistingSubscribedToEmails BIT
 		,@ClientIdWebsite INT
-		,@PrimaryEmail VARCHAR(100)
+		,@PrimaryEmail VARCHAR(100) = ''
 
 	SELECT @IdContactStatusDefault = IdContactStatus
 	FROM Configuration_ContactStatus
