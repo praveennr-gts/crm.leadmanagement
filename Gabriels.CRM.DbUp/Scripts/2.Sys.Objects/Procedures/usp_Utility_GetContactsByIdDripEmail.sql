@@ -190,7 +190,18 @@ BEGIN
 			END
 		,AgentPhonePrimary = CASE 
 			WHEN b.IdAgent IS NULL
-				THEN @AccountPrimaryContactPhone
+				THEN CASE 
+						WHEN (
+								@IdWebsite IN (
+									170
+									,600
+									,607
+									,617
+									)
+								)
+							THEN ''
+						ELSE @AccountPrimaryContactPhone
+						END
 			ELSE ISNULL(b.AgentPhonePrimary, b.AgentPhoneMobile)
 			END
 		,AgentPhoneOffice = CASE 
