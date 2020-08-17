@@ -24,7 +24,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 		Task<Website> GetAccountWebsiteInfoAsync(int idAccountGroup, int idAccount);
 
-		Task<Agent> GetAgentInfoByAuthenticationTokenAsync(string token);
+		Task<Agent> GetAgentByIdAgentAsync(string token);
 
 		Task<Agent> GetAgentInfoByIdListingAndIdAppUserAsync(string idListing);
 

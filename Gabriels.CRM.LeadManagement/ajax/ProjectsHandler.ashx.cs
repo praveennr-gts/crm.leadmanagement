@@ -183,7 +183,7 @@ namespace LeadManagement.ajax
 				{
 					var subTasks = ProjectTaskController.GetProjectSubTasks(
 						ActionParameters.GetInt("IdTask"),
-						currentUser.IdAppUser);
+						currentUser.CurrentContext.IdAppUserContext);
 					return new ProcessActionResult
 					{
 						Data = new {subtasks = subTasks},

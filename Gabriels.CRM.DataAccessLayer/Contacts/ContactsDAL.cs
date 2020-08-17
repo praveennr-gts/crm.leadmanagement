@@ -608,13 +608,13 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			return result;
 		}
 
-		public async Task ConvertContactToLeadAsync(int idContact, IEnumerable<ContactTypeInfo> contactTypes, string authenticationToken)
+		public async Task ConvertContactToLeadAsync(int idContact, IEnumerable<ContactTypeInfo> contactTypes, int idAppUserContext)
 		{
 			await ExecuteAsync("usp_CRM_ConvertContactToLead", new
 			{
 				IdContact = idContact,
 				ContactTypes = contactTypes.AsTableValuedParameter(TVPType.ContactType, TVPColumnDefinition.ContactType),
-				AuthenticationToken = authenticationToken,
+				IdAppUserContext = idAppUserContext,
 			});
 		}
 

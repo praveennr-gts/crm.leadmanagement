@@ -80,9 +80,9 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 			return await QueryFirstOrDefaultAsync<WebsiteInfo>("usp_CRM_GetAccountWebsite", new { idAccountGroup, idAccount });
 		}
 
-		public async Task<AgentInfo> GetAgentInfoByAuthenticationTokenAsync(string token)
+		public async Task<AgentInfo> GetAgentByIdAgentAsync(string idAgent)
 		{
-			return await QueryFirstOrDefaultAsync<AgentInfo>("usp_Utility_GetAgentByIdAgentOrAuthenticationToken", new { authenticationtoken = token });
+			return await QueryFirstOrDefaultAsync<AgentInfo>("usp_Utility_GetUserByIdAgent", new { IdAgent = idAgent });
 		}
 
 		public async Task<AgentInfo> GetAgentInfoByIdListingAndIdAppUserAsync(string idListing, int idAppUser)

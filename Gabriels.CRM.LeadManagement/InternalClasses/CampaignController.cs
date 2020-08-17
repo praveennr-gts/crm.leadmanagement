@@ -668,17 +668,14 @@ namespace Gabriels.CRM.LeadManagement
             {
                 var currentUser = AuthenticationManager.CurrentUser;
 
-                var idAccount = currentUser.IdAccount;
-                var idAccountGroup = currentUser.IdAccountGroup;
                 var idAgent = currentUser.IdAgent;
-                var idAppUser = currentUser.IdAppUser;
                 var createdBy = currentUser.IdUser;
                 int rowsAffected;
 
                 var timezoneBL = Container.Resolve<ITimeZoneBL>();
                 SqlParameter[] parameters = new[]
                 {
-                    new SqlParameter("@IdAppUser", idAppUser),
+                    new SqlParameter("@IdAppUserContext", currentUser.CurrentContext.IdAppUserContext),
                     new SqlParameter("@IdContact", idContact),
                     new SqlParameter("@IdDripMarketingWorkflow", idDripMarketingWorkflow),
                     new SqlParameter("@CreatedBy ", createdBy),
@@ -686,8 +683,6 @@ namespace Gabriels.CRM.LeadManagement
                         timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(startDate),
                             currentUser.UTCOffsetMinutes)),
                     new SqlParameter("@IdListing", idListing),
-                    new SqlParameter("@IdAccount", idAccount),
-                    new SqlParameter("@IdAccountGroup", idAccountGroup),
                     new SqlParameter("@IdAgent", string.IsNullOrEmpty(idAgent) ? "" : idAgent),
                     new SqlParameter("@IdCampaignType", idCampaignType)
                 };
@@ -868,10 +863,9 @@ namespace Gabriels.CRM.LeadManagement
             string calendarEventDescription)
         {
             var currentUser = AuthenticationManager.CurrentUser;
-            var authenticationToken = currentUser.Token;
             var parameters = new List<SqlParameter>
             {
-                new SqlParameter("@AuthenticationToken", authenticationToken),
+                new SqlParameter("@IdAppUserContext", currentUser.CurrentContext.IdAppUserContext),
                 new SqlParameter("@IdDripMarketingWorkflow", idDripMarketingWorkflow),
                 new SqlParameter("@TaskType", taskType),
                 new SqlParameter("@Description", description),
@@ -907,7 +901,7 @@ namespace Gabriels.CRM.LeadManagement
             catch (Exception ex)
             {
                 ExceptionLogger.LogException(new CRMException(
-                    $"Create new workflow task user[{authenticationToken}]- workflow[{idDripMarketingWorkflow}]", ex));
+                    $"Create new workflow task IdAppUserContext[{currentUser.CurrentContext.IdAppUserContext}]- workflow[{idDripMarketingWorkflow}]", ex));
             }
 
             return 0;
@@ -1000,10 +994,10 @@ namespace Gabriels.CRM.LeadManagement
         public static bool RemoveWorkflowTask(int idDripMarketingWorkflowTask, int idDripMarketingWorkflow)
         {
             var currentUser = AuthenticationManager.CurrentUser;
-            var authenticationToken = currentUser.Token;
+            var idAppUserContext = currentUser.CurrentContext.IdAppUserContext;
             var parameters = new[]
             {
-                new SqlParameter("@AuthenticationToken", authenticationToken),
+                new SqlParameter("@AuthenticationToken", idAppUserContext),
                 new SqlParameter("@IdDripMarketingWorkflow", idDripMarketingWorkflow),
                 new SqlParameter("@IdDripMarketingWorkflowTask", idDripMarketingWorkflowTask)
             };
@@ -1017,7 +1011,7 @@ namespace Gabriels.CRM.LeadManagement
             catch (Exception ex)
             {
                 ExceptionLogger.LogException(new CRMException(
-                    $"CampaignController DeleteTask  Error - IdDripMarketingWorkflowTask [{idDripMarketingWorkflowTask}-{idDripMarketingWorkflow}-{authenticationToken}]",
+                    $"CampaignController DeleteTask  Error - IdDripMarketingWorkflowTask [{idDripMarketingWorkflowTask}-{idDripMarketingWorkflow}-{idAppUserContext}]",
                     ex));
 
             }

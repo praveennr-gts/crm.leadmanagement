@@ -216,10 +216,7 @@ namespace Gabriels.CRM.LeadManagement
 			{
 				new SqlParameter("@IdRecurringEvent", idRecurringEvent),
 				new SqlParameter("@ForceUpdate", forceUpdate),
-				new SqlParameter("@IdAppUser", AuthenticationManager.CurrentUser.IdAppUser),
-				new SqlParameter("@IdAccountGroup", AuthenticationManager.CurrentUser.IdAccountGroup),
-				new SqlParameter("@IdAccount", AuthenticationManager.CurrentUser.IdAccount),
-				new SqlParameter("@IdAgent", AuthenticationManager.CurrentUser.IdAgent)
+				new SqlParameter("@IdAppUserContext", AuthenticationManager.CurrentUser.CurrentContext.IdAppUserContext),
 			};
 
 			var parametersValues = string.Join(",", parameters.Select(sqlParameter =>
@@ -234,10 +231,10 @@ namespace Gabriels.CRM.LeadManagement
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogException(new CRMException(string.Format("DeleteRecurringEvent {0} {1}",
+				ExceptionLogger.LogException(new CRMException(string.Format("DeleteRecurringEvent IdAppUserContext = {0}; ex = {1}",
 					string.IsNullOrEmpty(AuthenticationManager.CurrentUser.IdAgent)
 						? "Admin"
-						: AuthenticationManager.CurrentUser.IdAgent, ex)));
+						: AuthenticationManager.CurrentUser.CurrentContext.IdAppUserContext.ToString(), ex)));
 			}
 
 			return false;

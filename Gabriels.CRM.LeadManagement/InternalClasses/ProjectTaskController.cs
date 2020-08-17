@@ -91,14 +91,14 @@ namespace Gabriels.CRM.LeadManagement
         }
      
         #region  getsubtasks
-        public static List<ProjectTask> GetProjectSubTasks(int IdParentTask, int IdAppUser)
+        public static List<ProjectTask> GetProjectSubTasks(int IdParentTask, int IdAppUserContext)
         {
 			AuthorizationManager.UserHasPermissions(new[] { PermissionKey.PmpTaskAdmin });
 
             List<ProjectTask> projectTasks = new List<ProjectTask>();
             SqlParameter[] parameters = {
                                                 new SqlParameter("@IdParentTask", IdParentTask),
-                                                new SqlParameter("@IdAppUser", IdAppUser)
+                                                new SqlParameter("@IdAppUserContext", IdAppUserContext)
                                             };
             try
             {
@@ -942,7 +942,7 @@ namespace Gabriels.CRM.LeadManagement
             List<AODAssistant> availableAssistants = new List<AODAssistant>();
             List<SqlParameter> parameters = new List<SqlParameter>
                                             {
-                                                new SqlParameter("@IdAppUser", AuthenticationManager.CurrentUser.IdAppUser)                                                
+                                                new SqlParameter("@IdAppUserContext", AuthenticationManager.CurrentUser.CurrentContext.IdAppUserContext)                                                
                                             };
 
             SqlParameter tableLM = new SqlParameter("@AODRequests", tr){ SqlDbType = SqlDbType.Structured };

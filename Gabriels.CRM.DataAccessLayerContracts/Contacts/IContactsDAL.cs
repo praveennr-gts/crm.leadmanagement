@@ -87,7 +87,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 			string email, IEnumerable<ContactTypeInfo> contactTypes);
 
 		Task ConvertContactToLeadAsync(int idContact, IEnumerable<ContactTypeInfo> contactTypes,
-			string authenticationToken);
+			int idAppUserContext);
 
 		Task<IEnumerable<ContactTagInfo>> GetContactTagsAsync(int idAppUser, bool includePredefined = true,
 			bool includeCompany = true, bool includeCompanySendOnly = true, bool includeCreatedByInfo = false);

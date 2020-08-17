@@ -1092,8 +1092,8 @@ namespace LeadManagement.ajax
 						var currentUser = ApplicationUserProvider.GetApplicationUser();
 						var appUser = await AccountBL.GetApplicationUserInfoByIdAppUserAsync(idAppUser);
 						var currentAgentInfo =
-							await AccountBL.GetAgentInfoByAuthenticationTokenAsync(currentUser.Token);
-						var agentInfo = await AccountBL.GetAgentInfoByAuthenticationTokenAsync(appUser.Token);
+							await AccountBL.GetAgentByIdAgentAsync(currentUser.IdAgent);
+						var agentInfo = await AccountBL.GetAgentByIdAgentAsync(appUser.IdAgent);
 						var contacts = action == ContactLeadAgent
 							? await MatchingResidentialBuyersSearcher.GetAsync(idAppUser, idContact)
 							: await MatchingRentersSearcher.GetAsync(idAppUser, idContact);
@@ -1157,7 +1157,7 @@ namespace LeadManagement.ajax
 				case ContactListingAgent:
 					{
 						var currentUser = ApplicationUserProvider.GetApplicationUser();
-						var currentAgentInfo = await AccountBL.GetAgentInfoByAuthenticationTokenAsync(
+						var currentAgentInfo = await AccountBL.GetAgentByIdAgentAsync(
 							currentUser.Token);
 						var idListing = ActionParameters.GetString("idListing");
 						var agentInfo = await AccountBL.GetAgentInfoByIdListingAndIdAppUserAsync(idListing);

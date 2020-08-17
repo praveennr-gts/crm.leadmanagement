@@ -598,7 +598,6 @@ namespace Gabriels.CRM.LeadManagement
         public static bool CloseRequestPM(int IdTask, int IdTransition)
         {
             var currentUser = AuthenticationManager.CurrentUser;
-            int IdAppUser = currentUser.IdAppUser;
 
             string strSqlProcedureLog = "";
             try
@@ -608,7 +607,7 @@ namespace Gabriels.CRM.LeadManagement
 
                     if (TransitionTask(IdTask, IdTransition))
                     {
-                        if (ProjectTaskController.CheckAndUpdateParentTaskStatus(IdTask, IdAppUser) == 0)
+                        if (ProjectTaskController.CheckAndUpdateParentTaskStatus(IdTask, currentUser.CurrentContext.IdAppUserContext) == 0)
                         {
                             tran.Complete();
                             return true;
@@ -632,7 +631,7 @@ namespace Gabriels.CRM.LeadManagement
         public static bool CancelRequestPM(int IdTask,int IdTransition)
         {
             var currentUser = AuthenticationManager.CurrentUser;
-            int IdAppUser = currentUser.IdAppUser;
+            int IdAppUserContext = currentUser.CurrentContext.IdAppUserContext;
 
             string strSqlProcedureLog = "";
             try
@@ -643,7 +642,7 @@ namespace Gabriels.CRM.LeadManagement
                     List<SqlParameter> parameters = new List<SqlParameter>()
                                             {
                                                 new SqlParameter("@IdTask", IdTask),
-                                                new SqlParameter("@IdAppUser", IdAppUser)
+                                                new SqlParameter("@IdAppUserContext", IdAppUserContext)
                                             };
                     strSqlProcedureLog = "usp_PMP_CancelParentTask " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
                     ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
@@ -652,7 +651,7 @@ namespace Gabriels.CRM.LeadManagement
 
                     if (TransitionTask(IdTask, IdTransition))
                     {
-                        if (CheckAndUpdateParentTaskStatus(IdTask, IdAppUser) == 0)
+                        if (CheckAndUpdateParentTaskStatus(IdTask, IdAppUserContext) == 0)
                         {
                             tran.Complete();
                             return true;
@@ -778,11 +777,11 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region CheckAndUpdateParentTaskStatus 
-        public static int CheckAndUpdateParentTaskStatus(int IdTask, int IdAppUser)
+        public static int CheckAndUpdateParentTaskStatus(int IdTask, int IdAppUserContext)
         {
 			IDataParameter[] parameters = {
                 new SqlParameter("@IdTask", IdTask),
-                new SqlParameter("@IdAppUser", IdAppUser)
+                new SqlParameter("@IdAppUserContext", IdAppUserContext)
             };
 
 			var strSqlProcedureLog = "usp_PMP_CheckAndUpdateParentTaskStatus " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());

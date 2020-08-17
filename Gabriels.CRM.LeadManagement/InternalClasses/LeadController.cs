@@ -987,12 +987,12 @@ namespace Gabriels.CRM.LeadManagement
 		public static bool ForwardLead(int IdLead, string Email)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
-			string AuthenticationToken = currentUser.Token;
+			int idAppUserContext = currentUser.CurrentContext.IdAppUserContext;
 			List<SqlParameter> parameters = new List<SqlParameter>
 										{
 											new SqlParameter("@IdLead", IdLead),
 											new SqlParameter("@Email", Email),
-											new SqlParameter("@AuthenticationToken", AuthenticationToken)
+											new SqlParameter("@IdAppUserContext", idAppUserContext)
 										};
 			try
 			{
@@ -1002,7 +1002,7 @@ namespace Gabriels.CRM.LeadManagement
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogException(new CRMException(String.Format("ForwardLead LeadId {0} to email [{1}] token [{2}]", IdLead, Email, AuthenticationToken), ex));
+				ExceptionLogger.LogException(new CRMException(String.Format("ForwardLead LeadId {0} to email [{1}] token [{2}]", IdLead, Email, idAppUserContext), ex));
 			}
 			return false;
 		}

@@ -127,7 +127,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			}
 
 			var contextsTask = _authorizationBL.GetApplicationUserContextsAsync(applicationUser.IdAppUser);
-			var agentInfo = await _accountDAL.GetAgentInfoByAuthenticationTokenAsync(applicationUser.Token);
+			var agentInfo = await _accountDAL.GetAgentByIdAgentAsync(applicationUser.IdAgent);
 			if (agentInfo != null)
 			{
 				applicationUser.Name = agentInfo.AgentName;
@@ -173,9 +173,9 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			return Mapper.Map<Website>(accountWebsiteInfo);
 		}
 
-		public async Task<Agent> GetAgentInfoByAuthenticationTokenAsync(string token)
+		public async Task<Agent> GetAgentByIdAgentAsync(string idAgent)
 		{
-			var agentInfo = await _accountDAL.GetAgentInfoByAuthenticationTokenAsync(token);
+			var agentInfo = await _accountDAL.GetAgentByIdAgentAsync(idAgent);
 			return Mapper.Map<Agent>(agentInfo);
 		}
 

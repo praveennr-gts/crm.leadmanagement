@@ -35,10 +35,9 @@ namespace Gabriels.CRM.LeadManagement
 			AuthorizationManager.UserHasPermissions(new[] { PermissionKey.ViewReports });
 
 			var currentUser = AuthenticationManager.CurrentUser;
-			string AuthenticationToken = currentUser.Token;
 			List<ReportConfig> reports = new List<ReportConfig>();
 			SqlParameter[] parameters = {
-											   new SqlParameter("@AuthenticationToken", AuthenticationToken)
+											   new SqlParameter("@IdAppUserContext", currentUser.CurrentContext.IdAppUserContext)
 
 										   };
 			try

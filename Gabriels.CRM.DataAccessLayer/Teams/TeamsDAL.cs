@@ -17,11 +17,11 @@ namespace Gabriels.CRM.DataAccessLayer.Teams
 		{
 		}
 
-		public async Task<Tuple<IEnumerable<TeamInfo>, int>> GetTeamsAsync(int idAppUser, int recordsFrom, int recordsTo, string searchTerm, string orderBy, bool orderAscending)
+		public async Task<Tuple<IEnumerable<TeamInfo>, int>> GetTeamsAsync(int idAppUserContext, int recordsFrom, int recordsTo, string searchTerm, string orderBy, bool orderAscending)
 		{
 			var result = await QueryMultipleAsync<dynamic, int>("usp_CRM_GetAgentTeams", new
 			{
-				IdAppUser = idAppUser,
+				IdAppUserContext = idAppUserContext,
 				RecordsFrom = recordsFrom + 1,
 				RecordsTo = recordsTo,
 				SearchTerm = searchTerm,
