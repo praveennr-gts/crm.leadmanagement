@@ -6,6 +6,7 @@ using Gabriels.CRM.DataAccessLayer.Entities.Account;
 using Moq;
 using NUnit.Framework;
 using System.Threading.Tasks;
+using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 
 namespace Gabriels.CRM.BusinessLayer.Tests.Account
 {
@@ -26,7 +27,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 
 			adminToolSsoDal.Setup(dal => dal.GetTokenInfo(It.IsAny<string>())).Returns(Task.FromResult(new AdminToolTokenInfo()));
 
-			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(() => new ApplicationUser { Website = new Website() });
+			appUserProvider.Setup(provider => provider.GetApplicationUser())
+				.Returns(new ApplicationUser { Website = new Website(), CurrentContext = new Context() });
 
 			var adminToolSsoBl = new AdminToolSSOBL(adminToolSsoDal.Object, appUserProvider.Object);
 
@@ -46,7 +48,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 
 			adminToolSSODAL.Setup(dal => dal.GetTokenInfo(It.IsAny<string>())).Returns(Task.FromResult(new AdminToolTokenInfo()));
 
-			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(() => new ApplicationUser { Website = new Website() });
+			appUserProvider.Setup(provider => provider.GetApplicationUser())
+				.Returns(new ApplicationUser { Website = new Website(), CurrentContext = new Context() });
 
 			var adminToolSSOBL = new AdminToolSSOBL(adminToolSSODAL.Object, appUserProvider.Object);
 
