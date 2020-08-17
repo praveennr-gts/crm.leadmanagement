@@ -146,6 +146,7 @@ BEGIN
 		,@ConvertToLead BIT = 0
 		,@ExistingSubscribedToEmails BIT
 		,@ClientIdWebsite INT
+		,@PrimaryEmail VARCHAR(100)
 
 	SELECT @IdContactStatusDefault = IdContactStatus
 	FROM Configuration_ContactStatus
@@ -193,7 +194,8 @@ BEGIN
 			END
 		,@AccountHierarchy = A.AccountHierarchy
 	FROM dbo.AppUser A WITH (NOLOCK)
-	LEFT JOIN AppUser_Contexts AC WITH (NOLOCK) ON A.IdAppUser = AC.IdAppUser AND AC.IsDefault = 1
+	LEFT JOIN AppUser_Contexts AC WITH (NOLOCK) ON A.IdAppUser = AC.IdAppUser
+		AND AC.IsDefault = 1
 	LEFT JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
 	LEFT JOIN Roles R WITH (NOLOCK) ON ACR.IdRole = R.IdRole
 		AND R.RoleName LIKE '%Agent%'
@@ -291,20 +293,22 @@ BEGIN
 			AND a.IdContact != @IdContact
 	END
 
+	SELECT @PrimaryEmail = ISNULL(Email, '')
+	FROM @ContactEmails
+	WHERE [Primary] = 1
+		AND (
+			[Action] IN (
+				'add'
+				,'update'
+				)
+			OR [Action] IS NULL
+			)
+
 	IF (@IdContact_Duplicate IS NOT NULL)
 	BEGIN
 		SELECT - 1 AS IdContact
-			,'Duplicated Contact : ' + @FirstName + ' ' + @LastName + ' / ' + Email AS [Message]
+			,'Duplicated Contact : ' + @FirstName + ' ' + @LastName + ' / ' + @PrimaryEmail AS [Message]
 			,1 AS IsDuplicate
-		FROM @ContactEmails
-		WHERE [Primary] = 1
-			AND (
-				[Action] IN (
-					'add'
-					,'update'
-					)
-				OR [Action] IS NULL
-				)
 	END
 	ELSE
 	BEGIN
@@ -689,8 +693,8 @@ BEGIN
 				,a.IdContactStatus = ISNULL(@IdContactStatus, a.IdContactStatus)
 				,a.AccountHierarchy = ISNULL(@AgentAccountHierarchy, @AccountHierarchy)
 			FROM Contact a
-			Left Join Contact_Users b
-			ON a.IdContact = b.IdContact AND b.SharedIdAppUser = @IdAppUser
+			LEFT JOIN Contact_Users b ON a.IdContact = b.IdContact
+				AND b.SharedIdAppUser = @IdAppUser
 			WHERE a.IdContact = @IdContact
 				AND (
 					a.IdAgent = ISNULL(@IdUser, a.IdAgent)
@@ -814,7 +818,8 @@ BEGIN
 
 				INSERT INTO Contact_Users (
 					IdContact
-					,SharedIdAppUser)
+					,SharedIdAppUser
+					)
 				SELECT @IdContact
 					,Value
 				FROM @SharedIdAppUsers
@@ -1923,17 +1928,8 @@ BEGIN
 					,@IdAppUserConsultant = @IdAppUserConsultant
 
 			SELECT @IdContact AS IdContact
-				,'Updated Contact : ' + @FirstName + ' ' + @LastName + ' / ' + ISNULL(Email, '') AS [Message]
+				,'Updated Contact : ' + @FirstName + ' ' + @LastName + ' / ' + @PrimaryEmail AS [Message]
 				,0 AS IsDuplicate
-			FROM @ContactEmails
-			WHERE [Primary] = 1
-				AND (
-					[Action] IN (
-						'add'
-						,'update'
-						)
-					OR [Action] IS NULL
-					)
 
 			COMMIT TRANSACTION UpdateContact
 		END TRY
