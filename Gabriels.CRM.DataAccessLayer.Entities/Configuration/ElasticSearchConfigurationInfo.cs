@@ -14,5 +14,6 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Configuration
 		public string Alias_Listings { get; set; }
 		public string Alias_OfflineListings { get; set; }
 		public bool Enabled { get; set; }
+		public int Port { get; set; }
 	}
 }
