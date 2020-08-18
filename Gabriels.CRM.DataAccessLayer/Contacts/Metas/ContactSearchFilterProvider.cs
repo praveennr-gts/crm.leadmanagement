@@ -660,7 +660,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 							);
 
 
-				var minPriceExists = new QueryContainerDescriptor<ContactESInfo>().Exists(exists => exists.Field(field => field.Preference.Renter.Price.Min));
+				var minPriceExists = new QueryContainerDescriptor<ContactESInfo>().Exists(exists => exists.Field(field => field.Preference.ResidentialBuyer.Price.Min));
 
 				var matchMinPrice = preferenceInfo.Price != null && preferenceInfo.Price.Max.HasValue ?
 						!minPriceExists ||
@@ -677,7 +677,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 						: null;
 
 
-				var maxPriceExists = new QueryContainerDescriptor<ContactESInfo>().Exists(exists => exists.Field(field => field.Preference.Renter.Price.Max));
+				var maxPriceExists = new QueryContainerDescriptor<ContactESInfo>().Exists(exists => exists.Field(field => field.Preference.ResidentialBuyer.Price.Max));
 
 				var matchMaxPrice = preferenceInfo.Price != null && preferenceInfo.Price.Min.HasValue ?
 						!maxPriceExists ||
