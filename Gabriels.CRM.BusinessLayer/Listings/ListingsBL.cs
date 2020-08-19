@@ -136,10 +136,23 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 
 			var listingIds = Mapper.Map<IEnumerable<CrossMarketingListing>>(await _listingsDAL.GetCrossMarketingListingsAsync(user.CurrentContext.IdAppUserContext)).Select(l => l.IdListing);
 
+			var filters = new Dictionary<string, object>
+			{
+				{"idlistings", string.Join(",", listingIds)},
+				{
+					"channel", MetaTypeValue.Sales + "," +
+					           ((user.IdAccountGroup == 526 || user.IdAccountGroup == 10)
+						           ? MetaTypeValue.VacationRentals
+						           : MetaTypeValue.Rentals)
+				}
+			};
+
+
 			var listingESInfoList = await _listingsDAL.GetFilteredListingsAsync(
-				user.CurrentContext.ContextAccounts.Select(c => c.AccountHierarchy), _configurationBL.GetIdClientsForListings(),
-				user.ListingsQueryAccountFilterType,
-				new Dictionary<string, object> { { "idlistings", string.Join(",", listingIds) } }, null,
+				user.CurrentContext.ContextAccounts.Select(c => c.AccountHierarchy),
+				_configurationBL.GetIdClientsForListings(),
+				user.ListingsQueryAccountFilterType, filters
+				, null,
 				ElasticSearchType.Listings, 0, 100);
 
 			return new Tuple<IEnumerable<ListingES>, int>(Mapper.Map<IEnumerable<ListingES>>(listingESInfoList.Item1), listingESInfoList.Item2);
