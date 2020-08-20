@@ -135,7 +135,7 @@ BEGIN
 			END AS 'SeeMoreNewListingsUrl'
 		,CASE 
 			WHEN la.IdAccountGroup = 605
-				THEN 'https://www.hamptonsre.com/sales/the-hamptons-and-north-fork-ny-area/not-in-contract-alt/reduction-alt'
+				THEN 'https://www.hamptonsre.com/sales/the-hamptons-and-north-fork-ny-area/not-in-contract-alt/reduction-alt/pricereduced-today'
 			ELSE ''
 			END AS 'SeeMorePriceReducedListingsUrl'
 		,la.IsAgentAlert
