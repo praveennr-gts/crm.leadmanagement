@@ -470,319 +470,328 @@
   <ItemGroup>
     <None Include="app.config" />
     <None Include="packages.config" />
-    <None Include="Service References\DXService\DXService.xsd">
+    <None Include="Service References\DXService\DXService105.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService1.xsd">
+    <None Include="Service References\DXService\DXService1051.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService10.xsd">
+    <None Include="Service References\DXService\DXService10510.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService100.xsd">
+    <None Include="Service References\DXService\DXService105100.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService101.xsd">
+    <None Include="Service References\DXService\DXService105101.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService102.xsd">
+    <None Include="Service References\DXService\DXService105102.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService103.xsd">
+    <None Include="Service References\DXService\DXService105103.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService104.xsd">
+    <None Include="Service References\DXService\DXService105104.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService11.xsd">
+    <None Include="Service References\DXService\DXService105105.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService12.xsd">
+    <None Include="Service References\DXService\DXService105106.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService13.xsd">
+    <None Include="Service References\DXService\DXService105107.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService14.xsd">
+    <None Include="Service References\DXService\DXService10511.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService15.xsd">
+    <None Include="Service References\DXService\DXService10512.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService16.xsd">
+    <None Include="Service References\DXService\DXService10513.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService17.xsd">
+    <None Include="Service References\DXService\DXService10514.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService18.xsd">
+    <None Include="Service References\DXService\DXService10515.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService19.xsd">
+    <None Include="Service References\DXService\DXService10516.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService2.xsd">
+    <None Include="Service References\DXService\DXService10517.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService20.xsd">
+    <None Include="Service References\DXService\DXService10518.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService21.xsd">
+    <None Include="Service References\DXService\DXService10519.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService22.xsd">
+    <None Include="Service References\DXService\DXService1052.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService23.xsd">
+    <None Include="Service References\DXService\DXService10520.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService24.xsd">
+    <None Include="Service References\DXService\DXService10521.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService25.xsd">
+    <None Include="Service References\DXService\DXService10522.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService26.xsd">
+    <None Include="Service References\DXService\DXService10523.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService27.xsd">
+    <None Include="Service References\DXService\DXService10524.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService28.xsd">
+    <None Include="Service References\DXService\DXService10525.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService29.xsd">
+    <None Include="Service References\DXService\DXService10526.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService3.xsd">
+    <None Include="Service References\DXService\DXService10527.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService30.xsd">
+    <None Include="Service References\DXService\DXService10528.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService31.xsd">
+    <None Include="Service References\DXService\DXService10529.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService32.xsd">
+    <None Include="Service References\DXService\DXService1053.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService33.xsd">
+    <None Include="Service References\DXService\DXService10530.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService34.xsd">
+    <None Include="Service References\DXService\DXService10531.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService35.xsd">
+    <None Include="Service References\DXService\DXService10532.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService36.xsd">
+    <None Include="Service References\DXService\DXService10533.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService37.xsd">
+    <None Include="Service References\DXService\DXService10534.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService38.xsd">
+    <None Include="Service References\DXService\DXService10535.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService39.xsd">
+    <None Include="Service References\DXService\DXService10536.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService4.xsd">
+    <None Include="Service References\DXService\DXService10537.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService40.xsd">
+    <None Include="Service References\DXService\DXService10538.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService41.xsd">
+    <None Include="Service References\DXService\DXService10539.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService42.xsd">
+    <None Include="Service References\DXService\DXService1054.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService43.xsd">
+    <None Include="Service References\DXService\DXService10540.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService44.xsd">
+    <None Include="Service References\DXService\DXService10541.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService45.xsd">
+    <None Include="Service References\DXService\DXService10542.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService46.xsd">
+    <None Include="Service References\DXService\DXService10543.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService47.xsd">
+    <None Include="Service References\DXService\DXService10544.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService48.xsd">
+    <None Include="Service References\DXService\DXService10545.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService49.xsd">
+    <None Include="Service References\DXService\DXService10546.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService5.xsd">
+    <None Include="Service References\DXService\DXService10547.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService50.xsd">
+    <None Include="Service References\DXService\DXService10548.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService51.xsd">
+    <None Include="Service References\DXService\DXService10549.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService52.xsd">
+    <None Include="Service References\DXService\DXService1055.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService53.xsd">
+    <None Include="Service References\DXService\DXService10550.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService54.xsd">
+    <None Include="Service References\DXService\DXService10551.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService55.xsd">
+    <None Include="Service References\DXService\DXService10552.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService56.xsd">
+    <None Include="Service References\DXService\DXService10553.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService57.xsd">
+    <None Include="Service References\DXService\DXService10554.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService58.xsd">
+    <None Include="Service References\DXService\DXService10555.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService59.xsd">
+    <None Include="Service References\DXService\DXService10556.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService6.xsd">
+    <None Include="Service References\DXService\DXService10557.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService60.xsd">
+    <None Include="Service References\DXService\DXService10558.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService61.xsd">
+    <None Include="Service References\DXService\DXService10559.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService62.xsd">
+    <None Include="Service References\DXService\DXService1056.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService63.xsd">
+    <None Include="Service References\DXService\DXService10560.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService64.xsd">
+    <None Include="Service References\DXService\DXService10561.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService65.xsd">
+    <None Include="Service References\DXService\DXService10562.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService66.xsd">
+    <None Include="Service References\DXService\DXService10563.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService67.xsd">
+    <None Include="Service References\DXService\DXService10564.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService68.xsd">
+    <None Include="Service References\DXService\DXService10565.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService69.xsd">
+    <None Include="Service References\DXService\DXService10566.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService7.xsd">
+    <None Include="Service References\DXService\DXService10567.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService70.xsd">
+    <None Include="Service References\DXService\DXService10568.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService71.xsd">
+    <None Include="Service References\DXService\DXService10569.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService72.xsd">
+    <None Include="Service References\DXService\DXService1057.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService73.xsd">
+    <None Include="Service References\DXService\DXService10570.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService74.xsd">
+    <None Include="Service References\DXService\DXService10571.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService75.xsd">
+    <None Include="Service References\DXService\DXService10572.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService76.xsd">
+    <None Include="Service References\DXService\DXService10573.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService77.xsd">
+    <None Include="Service References\DXService\DXService10574.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService78.xsd">
+    <None Include="Service References\DXService\DXService10575.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService79.xsd">
+    <None Include="Service References\DXService\DXService10576.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService8.xsd">
+    <None Include="Service References\DXService\DXService10577.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService80.xsd">
+    <None Include="Service References\DXService\DXService10578.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService81.xsd">
+    <None Include="Service References\DXService\DXService10579.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService82.xsd">
+    <None Include="Service References\DXService\DXService1058.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService83.xsd">
+    <None Include="Service References\DXService\DXService10580.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService84.xsd">
+    <None Include="Service References\DXService\DXService10581.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService85.xsd">
+    <None Include="Service References\DXService\DXService10582.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService86.xsd">
+    <None Include="Service References\DXService\DXService10583.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService87.xsd">
+    <None Include="Service References\DXService\DXService10584.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService88.xsd">
+    <None Include="Service References\DXService\DXService10585.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService89.xsd">
+    <None Include="Service References\DXService\DXService10586.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService9.xsd">
+    <None Include="Service References\DXService\DXService10587.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService90.xsd">
+    <None Include="Service References\DXService\DXService10588.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService91.xsd">
+    <None Include="Service References\DXService\DXService10589.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService92.xsd">
+    <None Include="Service References\DXService\DXService1059.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService93.xsd">
+    <None Include="Service References\DXService\DXService10590.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService94.xsd">
+    <None Include="Service References\DXService\DXService10591.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService95.xsd">
+    <None Include="Service References\DXService\DXService10592.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService96.xsd">
+    <None Include="Service References\DXService\DXService10593.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService97.xsd">
+    <None Include="Service References\DXService\DXService10594.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService98.xsd">
+    <None Include="Service References\DXService\DXService10595.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Service References\DXService\DXService99.xsd">
+    <None Include="Service References\DXService\DXService10596.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\DXService10597.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\DXService10598.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Service References\DXService\DXService10599.xsd">
       <SubType>Designer</SubType>
     </None>
     <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.ClosestParentByParentRegionIdsResponse.datasource">
@@ -896,10 +905,13 @@
     <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.TranslatedDimensionsFromSeoPathsResponse.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
+    <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.TranslatedRegionSeoPathsByRegionIdsResponse.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
     <None Include="Service References\DXService\Gabriels.CRM.BusinessLayer.DXService.ZipsByNamesResponse.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
-    <None Include="Service References\DXService\RenoDxService.wsdl" />
+    <None Include="Service References\DXService\RenoDxService1.wsdl" />
   </ItemGroup>
   <ItemGroup>
     <WCFMetadata Include="Service References\" />
@@ -923,7 +935,7 @@
     </None>
   </ItemGroup>
   <ItemGroup>
-    <None Include="Service References\DXService\DXService.disco" />
+    <None Include="Service References\DXService\DXService1.disco" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <Import Project="$(SolutionDir)\.nuget\NuGet.targets" Condition="Exists('$(SolutionDir)\.nuget\NuGet.targets')" />

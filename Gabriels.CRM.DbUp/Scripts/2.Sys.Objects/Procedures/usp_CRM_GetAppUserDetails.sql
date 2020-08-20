@@ -154,8 +154,8 @@ BEGIN
 			OR cwp.IdWebsite IS NULL
 			)
 		
-		SELECT CASE WHEN ((@RegionalClientsForListings = 1) AND (NOT EXISTS(SELECT 1 FROM Configuration_CorpRegionWebsiteMapping WHERE RegionIdWebsite = @ClientIdWebsite)) )
-			THEN @IdWebsite ELSE '' END AS Value
+		SELECT @IdWebsite AS Value
+		WHERE ((@RegionalClientsForListings = 1) AND (NOT EXISTS(SELECT 1 FROM Configuration_CorpRegionWebsiteMapping WHERE RegionIdWebsite = @ClientIdWebsite)) )
 		UNION ALL
 		SELECT RegionIdWebsite AS Value
 		FROM Configuration_CorpRegionWebsiteMapping

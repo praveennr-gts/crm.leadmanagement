@@ -49,10 +49,10 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 
 			var connectionInfo = _elasticSearchConfigurationProvider.GetConnectionDetails(ElasticSearchType.Listings);
 			if (string.IsNullOrEmpty(connectionInfo.Index) || string.IsNullOrEmpty(connectionInfo.Host) ||
-				connectionInfo.Port == 0)
+				connectionInfo.ElasticSearchPort == 0)
 			{
 				ExceptionLogger.LogInfo(new CRMException(
-					$"Connection info not set: connectionInfo.Index = {connectionInfo.Index}; connectionInfo.Host = {connectionInfo.Host}; connectionInfo.Port = {connectionInfo.Port}"));
+					$"Connection info not set: connectionInfo.Index = {connectionInfo.Index}; connectionInfo.Host = {connectionInfo.Host}; connectionInfo.ElasticSearchPort = {connectionInfo.ElasticSearchPort}"));
 				return new List<LocationSuggestResult>();
 			}
 
@@ -63,7 +63,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 				MaxResultsNumber = maxResults,
 				Offset = 0,
 				WithCountRequestData = await GetWithCountRequestData(idWebsite, connectionInfo, currentUser, term),
-				OverrideContext = GetOverrideContext(currentUser.IdAccountGroup, idWebsite, connectionInfo.Port)
+				OverrideContext = GetOverrideContext(currentUser.IdAccountGroup, idWebsite, connectionInfo.DXPort)
 			};
 
 			try
@@ -102,8 +102,10 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 
 			var connectionInfo = _elasticSearchConfigurationProvider.GetConnectionDetails(ElasticSearchType.Listings);
 			if (string.IsNullOrEmpty(connectionInfo.Index) || string.IsNullOrEmpty(connectionInfo.Host) ||
-				connectionInfo.Port == 0)
+				connectionInfo.ElasticSearchPort == 0)
 			{
+				ExceptionLogger.LogInfo(new CRMException(
+					$"Connection info not set: connectionInfo.Index = {connectionInfo.Index}; connectionInfo.Host = {connectionInfo.Host}; connectionInfo.ElasticSearchPort = {connectionInfo.ElasticSearchPort}"));
 				return new List<LocationSuggestResult>();
 			}
 
@@ -113,7 +115,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 				MaxResultsNumber = maxResults,
 				Offset = 0,
 				WithCountRequestData = await GetWithCountRequestData(idWebsite, connectionInfo, currentUser, level.ToString()),
-				OverrideContext = GetOverrideContext(currentUser.IdAccountGroup, idWebsite, connectionInfo.Port)
+				OverrideContext = GetOverrideContext(currentUser.IdAccountGroup, idWebsite, connectionInfo.DXPort)
 			};
 
 			try
@@ -143,18 +145,13 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			var levels = regionLevels.Select(Convert.ToByte).ToArray();
 
 			var connectionInfo = _elasticSearchConfigurationProvider.GetConnectionDetails(ElasticSearchType.Listings);
-			if (string.IsNullOrEmpty(connectionInfo.Index) || string.IsNullOrEmpty(connectionInfo.Host) ||
-				connectionInfo.Port == 0)
-			{
-				return new List<LocationSuggestResult>();
-			}
 
 			var regionsByNameRequest = new RegionsByNameRequest
 			{
 				SearchTerm = term,
 				SrLevels = levels,
 				MaxResultsNumber = maxResults,
-				OverrideContext = GetOverrideContext(currentUser.IdAccountGroup, idWebsite, connectionInfo.Port)
+				OverrideContext = GetOverrideContext(currentUser.IdAccountGroup, idWebsite, connectionInfo.DXPort)
 			};
 
 			try
@@ -185,16 +182,11 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			var idWebsite = currentUser.Website.ClientIdWebsite;
 
 			var connectionInfo = _elasticSearchConfigurationProvider.GetConnectionDetails(ElasticSearchType.Listings);
-			if (string.IsNullOrEmpty(connectionInfo.Index) || string.IsNullOrEmpty(connectionInfo.Host) ||
-				connectionInfo.Port == 0)
-			{
-				return new List<RenoRegion>();
-			}
 
 			var request = new RegionsByRegionIdsRequest
 			{
 				RegionIds = regionIds.ToArray(),
-				OverrideContext = GetOverrideContext(currentUser.IdAccountGroup, idWebsite, connectionInfo.Port)
+				OverrideContext = GetOverrideContext(currentUser.IdAccountGroup, idWebsite, connectionInfo.DXPort)
 			};
 
 			try
@@ -226,16 +218,11 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			var idWebsite = currentUser.Website.ClientIdWebsite;
 
 			var connectionInfo = _elasticSearchConfigurationProvider.GetConnectionDetails(ElasticSearchType.Listings);
-			if (string.IsNullOrEmpty(connectionInfo.Index) || string.IsNullOrEmpty(connectionInfo.Host) ||
-				connectionInfo.Port == 0)
-			{
-				return new List<LocationSuggestResult>();
-			}
 
 			var request = new RegionsBySeoPathsRequest
 			{
 				SeoPaths = regionSeoPaths.ToArray(),
-				OverrideContext = GetOverrideContext(currentUser.IdAccountGroup, idWebsite, connectionInfo.Port)
+				OverrideContext = GetOverrideContext(currentUser.IdAccountGroup, idWebsite, connectionInfo.DXPort)
 			};
 
 			try
@@ -265,16 +252,11 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			var idWebsite = currentUser.Website.ClientIdWebsite;
 
 			var connectionInfo = _elasticSearchConfigurationProvider.GetConnectionDetails(ElasticSearchType.Listings);
-			if (string.IsNullOrEmpty(connectionInfo.Index) || string.IsNullOrEmpty(connectionInfo.Host) ||
-				connectionInfo.Port == 0)
-			{
-				return new List<LocationSuggestResult>();
-			}
 
 			var zipsByNameRequest = new ZipsByNamesRequest
 			{
 				ZipNames = new[] { zip },
-				OverrideContext = GetOverrideContext(currentUser.IdAccountGroup, idWebsite, connectionInfo.Port)
+				OverrideContext = GetOverrideContext(currentUser.IdAccountGroup, idWebsite, connectionInfo.DXPort)
 			};
 
 			try
@@ -371,14 +353,14 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			return new Tuple<string, string>(locationIdRegionsFull, locationName);
 		}
 
-		private static OverrideContext GetOverrideContext(int idAccountGroup, int idWebsite, ushort port)
+		private static OverrideContext GetOverrideContext(int idAccountGroup, int idWebsite, ushort DXPort)
 		{
 			return new OverrideContext
 			{
 				IdAccountGroup = Convert.ToUInt16(idAccountGroup),
 				IdLanguage = 1,
 				IdWebsite = Convert.ToUInt16(idWebsite),
-				PortNumber = port
+				PortNumber = DXPort
 			};
 		}
 
@@ -394,7 +376,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 				ConnectionInfo = new WithCountRequestConnectionInfo
 				{
 					Host = connectionInfo.Host,
-					Port = connectionInfo.Port,
+					Port = connectionInfo.ElasticSearchPort,
 					Index = connectionInfo.Index
 				},
 				Client = new WithCountRequestClient

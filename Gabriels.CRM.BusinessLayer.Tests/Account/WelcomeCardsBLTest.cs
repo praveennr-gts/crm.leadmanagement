@@ -1,6 +1,7 @@
 ﻿using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Web;
 using Gabriels.CRM.DataAccessLayer.Account;
@@ -28,7 +29,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 
 			adminToolSSODAL.Setup(dal => dal.GetTokenInfo(It.IsAny<string>())).Returns(Task.FromResult(new AdminToolTokenInfo()));
 
-			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(() => new ApplicationUser { Website = new Website() });
+			appUserProvider.Setup(provider => provider.GetApplicationUser())
+				.Returns(new ApplicationUser { Website = new Website(), CurrentContext = new Context() });
 
 			webRequestor.Setup(requestor => requestor.GetWithNoResultAsync(It.IsAny<string>(), It.IsAny<string>())).Returns(Task.FromResult<object>(null));
 

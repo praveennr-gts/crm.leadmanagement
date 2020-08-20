@@ -1,5 +1,11 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Data.SqlClient;
+using System.Linq;
 using System.Threading.Tasks;
+using Dapper;
+using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Entities.Configuration;
 using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
@@ -58,7 +64,38 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 
 		public ElasticSearchConfigurationInfo GetElasticSearchConfigurationInfoByIdWebsite(int idWebsite)
 		{
-			return QueryFirstOrDefault<ElasticSearchConfigurationInfo>("usp_Configuration_GetElasticSearchSettingsByIdWebsite", new { IdWebsite = idWebsite });
+			ElasticSearchConfigurationInfo result;
+
+			const string sql = "usp_Configuration_GetElasticSearchSettingsByIdWebsite";
+			var parameters = new { IdWebsite = idWebsite };
+
+			using (var connection = new SqlConnection(SqlConfigurationProvider.ConnectionString))
+			{
+				connection.StatisticsEnabled = true;
+
+				connection.Open();
+
+				try
+				{
+					using (var resultSets = connection.QueryMultiple(sql, parameters, null, SqlConfigurationProvider.SqlTimeout, CommandType.StoredProcedure))
+					{
+						result = resultSets.Read<ElasticSearchConfigurationInfo>().FirstOrDefault();
+						if (!resultSets.IsConsumed && result != null)
+						{
+							result.Port = resultSets.Read<int>().FirstOrDefault();
+						}
+					}
+				}
+				catch (Exception ex)
+				{
+					throw new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters), ex);
+				}
+
+				ExceptionLogger.LogInfo(new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters, connection.RetrieveStatistics())));
+			}
+
+			return result;
+
 		}
 
 		public async Task<IEnumerable<ContactSecondaryOwnerConfigurationInfo>> GetContactSecondaryOwnerConfigurationInfoByIdWebsiteAsync(int idWebsite)

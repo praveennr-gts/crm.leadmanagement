@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xs:schema xmlns:tns="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.RegionIdsWithHasChildrenFlag.Response" elementFormDefault="qualified" targetNamespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.RegionIdsWithHasChildrenFlag.Response" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.3.2.2/DXService.svc?xsd=xsd7" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized._Common.Response" />
+  <xs:complexType name="RegionIdsWithHasChildrenWithCountFlagByRegionIdsResponse">
+    <xs:complexContent mixed="false">
+      <xs:extension xmlns:q1="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized._Common.Response" base="q1:ListOfEntitiesResponseOfRegionIdWithHasChildrenFlagDiagnosticsDatan1FWkxqj">
+        <xs:sequence />
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+  <xs:element name="RegionIdsWithHasChildrenWithCountFlagByRegionIdsResponse" nillable="true" type="tns:RegionIdsWithHasChildrenWithCountFlagByRegionIdsResponse" />
+  <xs:complexType name="ArrayOfRegionIdWithHasChildrenFlag">
+    <xs:sequence>
+      <xs:element minOccurs="0" maxOccurs="unbounded" name="RegionIdWithHasChildrenFlag" nillable="true" type="tns:RegionIdWithHasChildrenFlag" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ArrayOfRegionIdWithHasChildrenFlag" nillable="true" type="tns:ArrayOfRegionIdWithHasChildrenFlag" />
+  <xs:complexType name="RegionIdWithHasChildrenFlag">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="HasChildrenWithCount" type="xs:boolean" />
+      <xs:element minOccurs="0" name="RegionId" type="xs:decimal" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="RegionIdWithHasChildrenFlag" nillable="true" type="tns:RegionIdWithHasChildrenFlag" />
+</xs:schema>

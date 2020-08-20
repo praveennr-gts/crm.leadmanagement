@@ -968,12 +968,19 @@ BEGIN
 						,4102
 						,4107
 						,4534
+						,1020
 						)
 					SET @RoutingActive = 'Y'
 
 				IF (
-						@Channel IN('VacationRentals','Rentals')
-						OR ISNULL(@Channel, '') = ''
+						@Channel IN (
+							'VacationRentals'
+							,'Rentals'
+							)
+						OR (
+							ISNULL(@Channel, '') = ''
+							AND @IdLeadType <> 1020
+							)
 						)
 					AND @ListingPrice <= 5000
 					SET @RoutingType = 'Rental'
@@ -1125,6 +1132,11 @@ BEGIN
 							)
 						)
 
+				IF @IdLeadType = 1020
+				BEGIN
+					SET @IdContactType = 9
+				END
+
 				IF @IdContactType IS NOT NULL
 				BEGIN
 					IF NOT EXISTS (
@@ -1169,11 +1181,34 @@ BEGIN
 				AND EXISTS (
 					SELECT 1
 					FROM Configuration_LeadConversion_ContactTypes
-					WHERE IdContactType = @IdContactType
+					WHERE (
+							IdContactType = @IdContactType
+							OR @IdContactType = 9
+							)
 						AND IdChannel IS NULL
 						AND AgentAssociation = 0
 					)
 				SET @EnableNewLeadContacttype = 1
+
+			IF @IdContactType = 9
+			BEGIN
+				INSERT INTO SellerPreference (
+					IdContact
+					,Address1
+					,Country
+					,City
+					,Zip
+					,Bedrooms
+					,Bathrooms
+					)
+				SELECT @IdContact
+					,ISNULL(@Address, '')
+					,''
+					,''
+					,''
+					,0
+					,0
+			END
 
 			--------------------------------------------
 			-- Add Lead
