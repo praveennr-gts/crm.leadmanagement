@@ -98,9 +98,30 @@ BEGIN
 	FROM #AccountValues
 	WHERE IdNo = 2;
 
+	SELECT a.IdContact
+		,b.IdLead
+		,a.FirstName
+		,a.LastName
+		,a.AccountHierarchy
+		,a.DateCreated
+		,a.IdAccountGroup
+		,a.IdAccount
+		,b.IdLeadType
+		,a.IdContactStatus
+		,a.IdAgent
+	INTO #contactreport
+	FROM Contact a WITH (NOLOCK)
+	INNER JOIN Lead b WITH (NOLOCK) ON a.IdContact = b.IdContact
+	WHERE A.Active = 1
+		AND a.IdAccountGroup = ISNULL(@IdAccountGroup1, @IdAccountGroup)
+		AND a.IdAccount = ISNULL(@IdAccount1, a.IdAccount)
+		AND B.LeadFlag = 'Company Lead'
+		AND a.DateCreated >= @StartDate
+		AND a.DateCreated <= @EndDate
+
 	SELECT DISTINCT ISNULL(a.Firstname, '') + ' ' + ISNULL(a.LastName, '') AS 'Contact Name'
 		,a.IdContact
-		,l.IdLead
+		,a.IdLead
 		,STUFF((
 				SELECT ',' + CTT.NAME
 				FROM dbo.ContactTypes CT WITH (NOLOCK)
@@ -125,13 +146,11 @@ BEGIN
 		,CAST('' AS VARCHAR(400)) ConsultantName
 		,a.DateCreated AS 'Referral Date'
 	INTO #Report
-	FROM Contact a WITH (NOLOCK)
+	FROM #contactreport a WITH (NOLOCK)
 	LEFT JOIN dbo.ContactPreference cp WITH (NOLOCK) ON a.IdContact = cp.idcontact
-	INNER JOIN dbo.Lead l WITH (NOLOCK) ON a.IdContact = l.IdContact
-		AND l.LeadFlag = 'Company Lead'
 	INNER JOIN dbo.Configuration_ContactStatus ls WITH (NOLOCK) ON a.IdContactStatus = ls.IdContactStatus
 		AND ls.IdWebsite = @IdWebsite_Status
-	INNER JOIN dbo.LeadType lt WITH (NOLOCK) ON l.IdLeadType = lt.IdLeadType
+	INNER JOIN dbo.LeadType lt WITH (NOLOCK) ON a.IdLeadType = lt.IdLeadType
 	LEFT JOIN dbo.Cache_Agent caa WITH (NOLOCK) ON a.IdAgent = caa.IdAgent
 	LEFT JOIN dbo.Cache_ParentAccounts cpa WITH (NOLOCK) ON a.IdAccountGroup = cpa.IdAccountGroup
 		AND a.IdAccount = cpa.IdAccount
@@ -141,15 +160,12 @@ BEGIN
 		AND CPA.IdAccountGroup = RA.IdAccountGroup
 	LEFT JOIN Regions R ON R.IdRegion = RA.IdRegion
 	LEFT JOIN dbo.ContactTypes cte WITH (NOLOCK) ON a.IdContact = cte.IdContact
-	LEFT JOIN dbo.Deal de WITH (NOLOCK) ON l.IdLead = de.IdLead
+	LEFT JOIN dbo.Deal de WITH (NOLOCK) ON a.IdLead = de.IdLead
 	LEFT JOIN dbo.ContactPropertyType cpt WITH (NOLOCK) ON a.IdContact = cpt.IdContact
 	LEFT JOIN dbo.Configuration_PropertyType PT WITH (NOLOCK) ON cpt.IdPropertyType = PT.IdPropertyType
 	LEFT JOIN ContactSecondaryOwners cso WITH (NOLOCK) ON a.IdContact = cso.IdContact
 	LEFT JOIN @AccountHierarchy AH ON AH.IdAccountGroup = a.IdAccountGroup
-	WHERE a.IdAccountGroup = ISNULL(@IdAccountGroup1, @IdAccountGroup)
-		AND a.IdAccount = ISNULL(@IdAccount1, a.IdAccount)
-		AND a.Active = 1
-		AND (
+	WHERE (
 			a.IdAgent IN (
 				SELECT Value
 				FROM @IdAgent
@@ -235,8 +251,6 @@ BEGIN
 				AND a.AccountHierarchy LIKE AH.AccountHierarchy + '%'
 				)
 			)
-		AND a.DateCreated >= @StartDate
-		AND a.DateCreated <= @EndDate
 
 	UPDATE T
 	SET T.RoleOrder = CASE 
@@ -357,6 +371,7 @@ BEGIN
 	END
 END
 GO
+
 GRANT EXEC
 	ON [dbo].usp_GetETeamReferralReport
 	TO [crm]
