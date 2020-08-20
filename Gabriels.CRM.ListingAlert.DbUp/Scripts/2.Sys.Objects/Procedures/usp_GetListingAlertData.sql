@@ -52,7 +52,7 @@ BEGIN
 		,a.ContactIdAgent
 		,a.ContactAgentName
 		,a.ContactAgentEmail
-		,a.contactAgentWebsite
+		,a.ContactAgentWebsite
 		,a.CampaignCreatedby
 		,a.Frequency
 		,b.IdListing
@@ -155,6 +155,8 @@ BEGIN
 		,b.Agent4Email
 		,b.Agent4PhoneMobile
 		,b.Agent4PhoneOffice
+		,b.IdMLS
+		,b.Region
 	FROM Process_ListingAlert a
 		INNER JOIN ListingAlert_Data b 
 			ON a.IdCampaign = b.IdCampaign

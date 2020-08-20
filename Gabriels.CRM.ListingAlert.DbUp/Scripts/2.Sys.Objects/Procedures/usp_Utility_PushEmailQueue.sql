@@ -113,6 +113,7 @@ BEGIN
 			,@Year VARCHAR(4)
 			,@AccountHierarchy NVARCHAR(400)
 			,@CurrDate VARCHAR(300)
+			,@CurrDay VARCHAR(500)
 
 		SET @RomanYear = (
 				SELECT dbo.fnConvertIntToRoman(YEAR(GETDATE()))
@@ -124,13 +125,21 @@ BEGIN
 		WHERE IdCampaign = @IdCampaign
 			AND IdWebsite = 567
 	
-		SET @CurrDate = (select DATENAME(month, GETDATE())+' '+CAST(DAY(GETDATE()) as VARCHAR)+','+' '+CAST(YEAR(GETDATE()) as VARCHAR))
+		SET @CurrDate = (SELECT DATENAME(month, GETDATE())+' '+CAST(DAY(GETDATE()) as VARCHAR)+','+' '+CAST(YEAR(GETDATE()) as VARCHAR))
 
 		IF @IdWebsite in (170,600,607,605)
 		BEGIN
 			SET @Subject = REPLACE(@Subject, '[CurrentDate]', @CurrDate)
 			SET @Body = REPLACE(@Body, '[CurrentDate]', @CurrDate)
 			SET @BodyText = REPLACE(@BodyText, '[CurrentDate]', @CurrDate)
+		END
+
+		IF @IdAccountGroup = 526
+		BEGIN
+			SET @CurrDay = DATENAME(weekday,GETDATE())+', '+DATENAME(month,GETDATE())+ ' ' +DATENAME(day,GETDATE())+', '+DATENAME(year,GETDATE())
+			SET @Subject = REPLACE(@Subject, '[CurrentDay]', @CurrDay)
+			SET @Body = REPLACE(@Body, '[CurrentDay]', @CurrDay)
+			SET @BodyText = REPLACE(@BodyText, '[CurrentDay]', @CurrDay)
 		END
 
 		-----------------------------------------------------------------------------------------------------------------  
@@ -522,9 +531,17 @@ ELSE
  BEGIN
 
 	DECLARE @CurrDate1 VARCHAR(300)
-		SET @CurrDate1 = (select DATENAME(month, GETDATE())+' '+CAST(DAY(GETDATE()) as VARCHAR)+','+' '+CAST(YEAR(GETDATE()) as VARCHAR))
+		SET @CurrDate1 = (SELECT DATENAME(month, GETDATE())+' '+CAST(DAY(GETDATE()) as VARCHAR)+','+' '+CAST(YEAR(GETDATE()) as VARCHAR))		
 
-		SET @Subject = REPLACE(@Subject, '[CurrentDate]', @CurrDate1)			
+		SET @Subject = REPLACE(@Subject, '[CurrentDate]', @CurrDate1)	
+		
+		IF @IdAccountGroup = 526
+		BEGIN
+			SET @CurrDay = DATENAME(WEEKDAY,GETDATE())+', '+DATENAME(MONTH,GETDATE())+ ' ' +DATENAME(DAY,GETDATE())+', '+DATENAME(YEAR,GETDATE())
+			SET @Subject = REPLACE(@Subject, '[CurrentDay]', @CurrDay)
+			SET @Body = REPLACE(@Body, '[CurrentDay]', @CurrDay)
+			SET @BodyText = REPLACE(@BodyText, '[CurrentDay]', @CurrDay)
+		END
 			
 		SELECT @IdSMTPConfig = ISNULL(IdSMTPConfig, 0)
 		FROM CRM.dbo.Configuration_CustomSMTP WITH (NOLOCK)
@@ -542,7 +559,7 @@ ELSE
 		BEGIN
 		INSERT INTO #AgentDetails(AgentEmail)
 		SELECT DISTINCT AgentEmail 		
-		FROM CRM.dbo.Cache_agent
+		FROM ext.VW_Cache_Agent
 		WHERE IdAccountGroup = 526
 			AND IdWebsite IN (
 				527
@@ -559,7 +576,7 @@ ELSE
 	   BEGIN
 	   INSERT INTO #AgentDetails(AgentEmail)
 		SELECT DISTINCT AgentEmail 	  
-		FROM CRM.dbo.Cache_agent
+		FROM ext.VW_Cache_Agent
 		WHERE IdWebsite = @IdWebsite
 			AND CHARINDEX('@', AgentEmail) > 0
 	   END

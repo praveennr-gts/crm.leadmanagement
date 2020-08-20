@@ -76,6 +76,7 @@ BEGIN
 		,Agent4Email
 		,Agent4PhoneMobile
 		,Agent4PhoneOffice
+		,Region
 		)
 	SELECT DateAdded
 		,IdCampaign
@@ -132,6 +133,7 @@ BEGIN
 		,Agent4Email
 		,Agent4PhoneMobile
 		,Agent4PhoneOffice
+		,Region
 	FROM ListingAlert_Data;
 
 	TRUNCATE TABLE ListingAlert_Data;

@@ -402,7 +402,7 @@ BEGIN
 		,Agent4Name = a.Agent4Name
 		,Agent4Email = a.Agent4Email
 		,Agent4PhoneMobile = a.Agent4PhoneMobile
-		,Agent4PhoneOffice = a.Agent4PhoneOffice
+		,Agent4PhoneOffice = a.Agent4PhoneOffice		
 	FROM #ListingAlert_Data a
 	INNER JOIN Process_ListingAlert b ON a.IdCampaign = b.IdCampaign
 	INNER JOIN ListingAlerts la ON b.IdCampaign = la.IdCampaign
@@ -584,6 +584,12 @@ BEGIN
 	FROM ListingAlert_Data a
 	INNER JOIN Process_ListingAlert b ON a.IdCampaign = b.IdCampaign
 	WHERE b.IdAccountGroup = 526;
+	
+	UPDATE a	
+	SET a.Region = b.RegionName	
+	FROM ListingAlert_Data a 
+	INNER JOIN ext.VW_Regions b ON LEFT(a.IdListing,CHARINDEX('-',a.IdListing)-1) = b.RegionIdWebsite
+	WHERE b.Idwebsite = 526;
 
 	EXEC usp_LogMessage 'Daily Refresh'
 		,'CRM Alerts'
