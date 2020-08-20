@@ -30,12 +30,15 @@ CREATE PROCEDURE [dbo].[usp_Utility_PushEmailQueue] @ContactsTVP ContactsTVP REA
 	,@IdWebsite INT = NULL
 	,@IdContactGroup INT = NULL
 	,@PublicAccessToken VARCHAR(500) = NULL
+	,@IsAgentAlert BIT = 0
 AS
 BEGIN
 	-- SET NOCOUNT ON added to prevent extra result sets from  
 	-- interfering with SELECT statements.  
 	SET NOCOUNT ON;
 
+	IF(@IsAgentAlert = 0)	
+	BEGIN
 	DECLARE @IdContact INT
 		,@ToAddress VARCHAR(4000)
 		,@ValidationGuid VARCHAR(500) = NULL
@@ -110,6 +113,7 @@ BEGIN
 			,@Year VARCHAR(4)
 			,@AccountHierarchy NVARCHAR(400)
 			,@CurrDate VARCHAR(300)
+			,@CurrDay VARCHAR(500)
 
 		SET @RomanYear = (
 				SELECT dbo.fnConvertIntToRoman(YEAR(GETDATE()))
@@ -121,13 +125,21 @@ BEGIN
 		WHERE IdCampaign = @IdCampaign
 			AND IdWebsite = 567
 	
-		SET @CurrDate = (select DATENAME(month, GETDATE())+' '+CAST(DAY(GETDATE()) as VARCHAR)+','+' '+CAST(YEAR(GETDATE()) as VARCHAR))
+		SET @CurrDate = (SELECT DATENAME(month, GETDATE())+' '+CAST(DAY(GETDATE()) as VARCHAR)+','+' '+CAST(YEAR(GETDATE()) as VARCHAR))
 
 		IF @IdWebsite in (170,600,607,605)
 		BEGIN
 			SET @Subject = REPLACE(@Subject, '[CurrentDate]', @CurrDate)
 			SET @Body = REPLACE(@Body, '[CurrentDate]', @CurrDate)
 			SET @BodyText = REPLACE(@BodyText, '[CurrentDate]', @CurrDate)
+		END
+
+		IF @IdAccountGroup = 526
+		BEGIN
+			SET @CurrDay = DATENAME(weekday,GETDATE())+', '+DATENAME(month,GETDATE())+ ' ' +DATENAME(day,GETDATE())+', '+DATENAME(year,GETDATE())
+			SET @Subject = REPLACE(@Subject, '[CurrentDay]', @CurrDay)
+			SET @Body = REPLACE(@Body, '[CurrentDay]', @CurrDay)
+			SET @BodyText = REPLACE(@BodyText, '[CurrentDay]', @CurrDay)
 		END
 
 		-----------------------------------------------------------------------------------------------------------------  
@@ -513,6 +525,102 @@ iels.net/viewInBrowser?accesstoken=' + @PublicAccessToken + '">View it in your W
 		SELECT @Min = Min(IdContact)
 		FROM @ContactsTVP
 		WHERE IdContact > @Min
+	END
+END
+ELSE
+ BEGIN
+
+	DECLARE @CurrDate1 VARCHAR(300)
+		SET @CurrDate1 = (SELECT DATENAME(month, GETDATE())+' '+CAST(DAY(GETDATE()) as VARCHAR)+','+' '+CAST(YEAR(GETDATE()) as VARCHAR))		
+
+		SET @Subject = REPLACE(@Subject, '[CurrentDate]', @CurrDate1)	
+		
+		IF @IdAccountGroup = 526
+		BEGIN
+			SET @CurrDay = DATENAME(WEEKDAY,GETDATE())+', '+DATENAME(MONTH,GETDATE())+ ' ' +DATENAME(DAY,GETDATE())+', '+DATENAME(YEAR,GETDATE())
+			SET @Subject = REPLACE(@Subject, '[CurrentDay]', @CurrDay)
+			SET @Body = REPLACE(@Body, '[CurrentDay]', @CurrDay)
+			SET @BodyText = REPLACE(@BodyText, '[CurrentDay]', @CurrDay)
+		END
+			
+		SELECT @IdSMTPConfig = ISNULL(IdSMTPConfig, 0)
+		FROM CRM.dbo.Configuration_CustomSMTP WITH (NOLOCK)
+		WHERE (
+				IdAccount = @IdAccount
+				OR IdAccount = 0
+				)
+			  AND IdAccountGroup = @IdAccountGroup
+			  AND Active = 'Y'
+
+
+		CREATE TABLE #AgentDetails(AgentEmail VARCHAR(150))
+
+		IF(@IdAccountGroup = 526)
+		BEGIN
+		INSERT INTO #AgentDetails(AgentEmail)
+		SELECT DISTINCT AgentEmail 		
+		FROM ext.VW_Cache_Agent
+		WHERE IdAccountGroup = 526
+			AND IdWebsite IN (
+				527
+				,612
+				,593
+				,591
+				,510
+				,595
+				,611
+				)
+			AND CHARINDEX('@', AgentEmail) > 0
+	   END
+	   ELSE
+	   BEGIN
+	   INSERT INTO #AgentDetails(AgentEmail)
+		SELECT DISTINCT AgentEmail 	  
+		FROM ext.VW_Cache_Agent
+		WHERE IdWebsite = @IdWebsite
+			AND CHARINDEX('@', AgentEmail) > 0
+	   END
+
+			-------------------------------------------  
+			-- Create Main Email  
+			-------------------------------------------  
+			INSERT INTO CRM.dbo.Queue_Email (
+				FromAddress
+				,ReplyToAddress
+				,ToAddress
+				,CCAddress
+				,BCCAddress
+				,[Subject]
+				,Body
+				,Headers
+				,Attachments
+				,DateCreated
+				,IdSMTPConfig
+				,IdCampaignEmail
+				,CampaignPublicAccessUrl
+				,BodyText
+				,ValidationGuid
+				)
+			SELECT 
+				@FromAddress
+				,@ReplyToAddress
+				,AgentEmail
+				,@CCAddress
+				,''
+				,@Subject
+				,@Body
+				,@Headers
+				,@Attachments
+				,GETDATE()
+				,ISNULL(@IdSMTPConfig, 0)
+				,''
+				,''
+				,''
+				,''
+				FROM #AgentDetails
+
+
+	
 	END
 END
 GO
