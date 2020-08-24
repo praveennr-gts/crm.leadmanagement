@@ -434,14 +434,19 @@ BEGIN
 		AND @Message LIKE '%for businesses like yours%'
 		SET @IsSpam = 1
 
-	IF [dbo].[udf_CRM_CheckValidMessage](@message)=0
-	SET @IsSpam = 1
+	----DE spam block by message
+	IF @IdAccountGroup = 526
+		AND (@Message LIKE '%neckflexer.online%')
+		SET @IsSpam = 1
+
+	IF [dbo].[udf_CRM_CheckValidMessage](@message) = 0
+		SET @IsSpam = 1
 
 	--Spam detected!!
 	IF @IsSpam = 1
 	BEGIN
 		--Generate a string of the list of SP parameters
-		SET @ParamString = '@IdWebsite = ' + ISNULL(CONVERT(VARCHAR(50), @IdWebsite), 'NULL') + ', ' + '@IdAccount = ' + ISNULL(CONVERT(VARCHAR(50), @IdAccount), 'NULL') + ', ' + '@Name = ' + ISNULL('''' + @Name + '''', 'NULL') + ', ' + '@Email = ' + ISNULL('''' + @Email + '''', 'NULL') + ', ' + '@Phone = ' + ISNULL('''' + @Phone + '''', 'NULL') + ', ' + '@Message = ' + ISNULL('''' + @Message + '''', 'NULL') + ', ' + '@IdRecord = ' + ISNULL('''' + @IdRecord + '''', 'NULL') + ', ' + '@ContactIdAgent = ' + ISNULL('''' + @ContactIdAgent + '''', 'NULL') + ', ' + '@Title = ' + ISNULL('''' + @Title + '''', 'NULL') + ', ' + '@PropertyThumbnail = ' + ISNULL('''' + @PropertyThumbnail + '''', 'NULL') + ', ' + '@Channel = ' + ISNULL('''' + @Channel + '''', 'NULL') + ', ' + '@PropertyLink = ' + ISNULL('''' + @PropertyLink + '''', 'NULL') + ', ' + '@ListingPrice = ' + ISNULL(CONVERT(VARCHAR(50), @ListingPrice), 'NULL') + ', ' + '@SEOUrl = ' + ISNULL('''' + @SEOUrl + '''', 'NULL') + ', ' + '@RecordType = ' + ISNULL(CONVERT(VARCHAR(50), @RecordType), 'NULL') + ', ' + '@RequestDateTime = ' + ISNULL('''' + @RequestDateTime + '''', 'NULL') + ', ' + '@IdUser = ' +
+		SET @ParamString = '@IdWebsite = ' + ISNULL(CONVERT(VARCHAR(50), @IdWebsite), 'NULL') + ', ' + '@IdAccount = ' + ISNULL(CONVERT(VARCHAR(50), @IdAccount), 'NULL') + ', ' + '@Name = ' + ISNULL('''' + @Name + '''', 'NULL') + ', ' + '@Email = ' + ISNULL('''' + @Email + '''', 'NULL') + ', ' + '@Phone = ' + ISNULL('''' + @Phone + '''', 'NULL') + ', ' + '@Message = ' + ISNULL('''' + @Message + '''', 'NULL') + ', ' + '@IdRecord = ' + ISNULL('''' + @IdRecord + '''', 'NULL') + ', ' + '@ContactIdAgent = ' + ISNULL('''' + @ContactIdAgent + '''', 'NULL') + ', ' + '@Title = ' + ISNULL('''' + @Title + '''', 'NULL') + ', ' + '@PropertyThumbnail = ' + ISNULL('''' + @PropertyThumbnail + '''', 'NULL') + ', ' + '@Channel = ' + ISNULL('''' + @Channel + '''', 'NULL') + ', ' + '@PropertyLink = ' + ISNULL('''' + @PropertyLink + '''', 'NULL') + ', ' + '@ListingPrice = ' + ISNULL(CONVERT(VARCHAR(50), @ListingPrice), 'NULL') + ', ' + '@SEOUrl = ' + ISNULL('''' + @SEOUrl + '''', 'NULL') + ', ' + '@RecordType = ' + ISNULL(CONVERT(VARCHAR(50), @RecordType), 'NULL') + ', ' + '@RequestDateTime = ' + ISNULL('''' + @RequestDateTime + '''', 'NULL') + ', ' + '@IdUser = ' + 
 			ISNULL(CONVERT(VARCHAR(50), @IdUser), 'NULL') + ', ' + '@IdLeadType = ' + ISNULL(CONVERT(VARCHAR(50), @IdLeadType), 'NULL') + ', ' + '@ExtraInfo = ' + ISNULL('''' + @ExtraInfo + '''', 'NULL') + ', ' + '@LeadFlag = ' + ISNULL('''' + @LeadFlag + '''', 'NULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 'NULL') + ''''
 
 		--Log the spam request
