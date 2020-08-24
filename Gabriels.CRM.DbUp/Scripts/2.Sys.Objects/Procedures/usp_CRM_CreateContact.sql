@@ -1252,6 +1252,8 @@ BEGIN
 		SELECT - 1 AS Result;
 	END CATCH
 END
+
+GO
 GRANT EXEC
 	ON [dbo].usp_CRM_CreateContact
 	TO [crm]
