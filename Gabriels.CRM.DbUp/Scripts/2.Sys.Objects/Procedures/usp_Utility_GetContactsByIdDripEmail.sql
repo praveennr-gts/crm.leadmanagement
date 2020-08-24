@@ -34,6 +34,7 @@ BEGIN
 		,@AgentPhoto VARCHAR(500)
 		,@AgentOfficeAccountWebsiteUrlDomain NVARCHAR(500)
 		,@ClientIdWebsite INT
+		,@AccountHierarchy NVARCHAR(200)
 
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
@@ -45,6 +46,7 @@ BEGIN
 		,@AppuserContactEmail = ISNULL(ContactEmail, '')
 		,@AgentIdAccount = b.IdAccount
 		,@AgentPhoto = c.ProfileImageUrl
+		,@AccountHierarchy = b.AccountHierarchy
 	FROM dbo.Queue_DripEmail a WITH (NOLOCK)
 	INNER JOIN dbo.AppUser b WITH (NOLOCK) ON a.AuthenticationToken = B.AuthenticationToken
 	LEFT JOIN AppUser_ProfileInfo c WITH (NOLOCK) ON b.IdAppUser = c.IdAppUser
@@ -63,6 +65,19 @@ BEGIN
 			IdAccount = @IdAccount
 			OR IdAccount = 0
 			)
+
+	IF EXISTS (
+			SELECT TOP 1 1
+			FROM Configuration_Region_Feature
+			WHERE @AccountHierarchy LIKE AccountHierarchy + '%'
+				AND ISNULL(TemplateHeaderLogo, '') <> ''
+			)
+	BEGIN
+		SELECT @TemplateHeaderLogo = TemplateHeaderLogo
+		FROM Configuration_Region_Feature
+		WHERE @AccountHierarchy LIKE AccountHierarchy + '%'
+	END
+
 
 	CREATE TABLE #Contacts (IdContact INT)
 
@@ -318,6 +333,7 @@ BEGIN
 		AND ISNULL(ISNULL(@IdAgent, a.IdAgent), '') = ''
 	ORDER BY ContactName ASC
 END
+
 GO
 
 GRANT EXEC
