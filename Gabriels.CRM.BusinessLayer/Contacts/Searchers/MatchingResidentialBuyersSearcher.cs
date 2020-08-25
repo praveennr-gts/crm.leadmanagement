@@ -158,11 +158,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 
 			priceInterval.Max = null;
 
-			decimal max;
-
-			if (decimal.TryParse(listing.Price, out max))
+			if (listing.PriceUnformatted > 0)
 			{
-				priceInterval.Max = max;
+				priceInterval.Min = priceInterval.Max = Convert.ToDecimal(listing.PriceUnformatted);
 			}
 
 			sellerESInfo.Price = priceInterval;

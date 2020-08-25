@@ -434,14 +434,19 @@ BEGIN
 		AND @Message LIKE '%for businesses like yours%'
 		SET @IsSpam = 1
 
-	IF [dbo].[udf_CRM_CheckValidMessage](@message)=0
-	SET @IsSpam = 1
+	----DE spam block by message
+	IF @IdAccountGroup = 526
+		AND (@Message LIKE '%neckflexer.online%')
+		SET @IsSpam = 1
+
+	IF [dbo].[udf_CRM_CheckValidMessage](@message) = 0
+		SET @IsSpam = 1
 
 	--Spam detected!!
 	IF @IsSpam = 1
 	BEGIN
 		--Generate a string of the list of SP parameters
-		SET @ParamString = '@IdWebsite = ' + ISNULL(CONVERT(VARCHAR(50), @IdWebsite), 'NULL') + ', ' + '@IdAccount = ' + ISNULL(CONVERT(VARCHAR(50), @IdAccount), 'NULL') + ', ' + '@Name = ' + ISNULL('''' + @Name + '''', 'NULL') + ', ' + '@Email = ' + ISNULL('''' + @Email + '''', 'NULL') + ', ' + '@Phone = ' + ISNULL('''' + @Phone + '''', 'NULL') + ', ' + '@Message = ' + ISNULL('''' + @Message + '''', 'NULL') + ', ' + '@IdRecord = ' + ISNULL('''' + @IdRecord + '''', 'NULL') + ', ' + '@ContactIdAgent = ' + ISNULL('''' + @ContactIdAgent + '''', 'NULL') + ', ' + '@Title = ' + ISNULL('''' + @Title + '''', 'NULL') + ', ' + '@PropertyThumbnail = ' + ISNULL('''' + @PropertyThumbnail + '''', 'NULL') + ', ' + '@Channel = ' + ISNULL('''' + @Channel + '''', 'NULL') + ', ' + '@PropertyLink = ' + ISNULL('''' + @PropertyLink + '''', 'NULL') + ', ' + '@ListingPrice = ' + ISNULL(CONVERT(VARCHAR(50), @ListingPrice), 'NULL') + ', ' + '@SEOUrl = ' + ISNULL('''' + @SEOUrl + '''', 'NULL') + ', ' + '@RecordType = ' + ISNULL(CONVERT(VARCHAR(50), @RecordType), 'NULL') + ', ' + '@RequestDateTime = ' + ISNULL('''' + @RequestDateTime + '''', 'NULL') + ', ' + '@IdUser = ' +
+		SET @ParamString = '@IdWebsite = ' + ISNULL(CONVERT(VARCHAR(50), @IdWebsite), 'NULL') + ', ' + '@IdAccount = ' + ISNULL(CONVERT(VARCHAR(50), @IdAccount), 'NULL') + ', ' + '@Name = ' + ISNULL('''' + @Name + '''', 'NULL') + ', ' + '@Email = ' + ISNULL('''' + @Email + '''', 'NULL') + ', ' + '@Phone = ' + ISNULL('''' + @Phone + '''', 'NULL') + ', ' + '@Message = ' + ISNULL('''' + @Message + '''', 'NULL') + ', ' + '@IdRecord = ' + ISNULL('''' + @IdRecord + '''', 'NULL') + ', ' + '@ContactIdAgent = ' + ISNULL('''' + @ContactIdAgent + '''', 'NULL') + ', ' + '@Title = ' + ISNULL('''' + @Title + '''', 'NULL') + ', ' + '@PropertyThumbnail = ' + ISNULL('''' + @PropertyThumbnail + '''', 'NULL') + ', ' + '@Channel = ' + ISNULL('''' + @Channel + '''', 'NULL') + ', ' + '@PropertyLink = ' + ISNULL('''' + @PropertyLink + '''', 'NULL') + ', ' + '@ListingPrice = ' + ISNULL(CONVERT(VARCHAR(50), @ListingPrice), 'NULL') + ', ' + '@SEOUrl = ' + ISNULL('''' + @SEOUrl + '''', 'NULL') + ', ' + '@RecordType = ' + ISNULL(CONVERT(VARCHAR(50), @RecordType), 'NULL') + ', ' + '@RequestDateTime = ' + ISNULL('''' + @RequestDateTime + '''', 'NULL') + ', ' + '@IdUser = ' + 
 			ISNULL(CONVERT(VARCHAR(50), @IdUser), 'NULL') + ', ' + '@IdLeadType = ' + ISNULL(CONVERT(VARCHAR(50), @IdLeadType), 'NULL') + ', ' + '@ExtraInfo = ' + ISNULL('''' + @ExtraInfo + '''', 'NULL') + ', ' + '@LeadFlag = ' + ISNULL('''' + @LeadFlag + '''', 'NULL') + ', ' + '@DateCreated = ''' + ISNULL(CONVERT(VARCHAR(50), @DateCreated), 'NULL') + ''''
 
 		--Log the spam request
@@ -968,12 +973,19 @@ BEGIN
 						,4102
 						,4107
 						,4534
+						,1020
 						)
 					SET @RoutingActive = 'Y'
 
 				IF (
-						@Channel IN('VacationRentals','Rentals')
-						OR ISNULL(@Channel, '') = ''
+						@Channel IN (
+							'VacationRentals'
+							,'Rentals'
+							)
+						OR (
+							ISNULL(@Channel, '') = ''
+							AND @IdLeadType <> 1020
+							)
 						)
 					AND @ListingPrice <= 5000
 					SET @RoutingType = 'Rental'
@@ -1125,6 +1137,11 @@ BEGIN
 							)
 						)
 
+				IF @IdLeadType = 1020
+				BEGIN
+					SET @IdContactType = 9
+				END
+
 				IF @IdContactType IS NOT NULL
 				BEGIN
 					IF NOT EXISTS (
@@ -1169,11 +1186,34 @@ BEGIN
 				AND EXISTS (
 					SELECT 1
 					FROM Configuration_LeadConversion_ContactTypes
-					WHERE IdContactType = @IdContactType
+					WHERE (
+							IdContactType = @IdContactType
+							OR @IdContactType = 9
+							)
 						AND IdChannel IS NULL
 						AND AgentAssociation = 0
 					)
 				SET @EnableNewLeadContacttype = 1
+
+			IF @IdContactType = 9
+			BEGIN
+				INSERT INTO SellerPreference (
+					IdContact
+					,Address1
+					,Country
+					,City
+					,Zip
+					,Bedrooms
+					,Bathrooms
+					)
+				SELECT @IdContact
+					,ISNULL(@Address, '')
+					,''
+					,''
+					,''
+					,0
+					,0
+			END
 
 			--------------------------------------------
 			-- Add Lead
