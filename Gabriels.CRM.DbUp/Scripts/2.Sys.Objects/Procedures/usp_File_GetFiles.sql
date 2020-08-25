@@ -128,7 +128,7 @@ BEGIN
 				AND @AccountHierarchy LIKE FP.AccountHierarchy + '%'
 				)
 			OR (
-				ISNULL(FP.IsSharedWithAgents,0) = 1
+				ISNULL(FP.IsSharedWithAgents, 0) = 1
 				AND FP.IdAccountGroup = @IdAccountGroup
 				AND ISNULL(@IdAgent, '') <> ''
 				)
@@ -151,14 +151,14 @@ BEGIN
 				)
 			OR (
 				FP.IdAgent = ISNULL(@IdAgent, FP.IdAgent)
-				AND ISNULL(FP.IsSharedWithAgents,0) <> 1
+				AND ISNULL(FP.IsSharedWithAgents, 0) <> 1
 				)
 			OR (
 				ISNULL(@tag, '') = 'Company'
 				AND @ShareCompanyTagFiles = 1
 				)
 			OR (
-				ISNULL(FP.IsSharedWithAgents,0) = 1
+				ISNULL(FP.IsSharedWithAgents, 0) = 1
 				AND ISNULL(@IdAgent, '') <> ''
 				)
 			)
@@ -174,7 +174,8 @@ BEGIN
 				AND FP.IdAgent = @IdAgent
 				)
 			)
-	ORDER BY CASE 
+	ORDER BY FP.FileOrderNo DESC
+		,CASE 
 			WHEN @SortByColumnChange = 0
 				THEN DateCreated
 			END DESC
@@ -183,7 +184,6 @@ BEGIN
 				THEN FileName
 			END ASC
 END
-
 GO
 
 GRANT EXEC
