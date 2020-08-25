@@ -196,9 +196,17 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 			return await QueryAsync<ApplicationUserInfo>("usp_CRM_GetAppUsersByIdAgents", new { IdAgents = ids });
 		}
 
-		public async Task<Tuple<IEnumerable<AgentInfo>, int>> GetAgentsByTeamAsync(string idTeam, int idAppUserContext, string searchTerm, int? maxNoOfAgents)
+		public async Task<Tuple<IEnumerable<AgentInfo>, int>> GetAgentsByTeamAsync(string idTeam, string searchTerm, int? maxNoOfAgents)
 		{
-			var resultSets = await QueryMultipleAsync<dynamic, int>("usp_CRM_GetAgentsByTeam", new { IdTeam = idTeam, IdAppUserContext = idAppUserContext, SearchTerm = searchTerm, MaxNoOfAgents = maxNoOfAgents });
+			var resultSets = await QueryMultipleAsync<dynamic, int>("usp_CRM_GetAgentsByTeam", new { IdTeam = idTeam, SearchTerm = searchTerm, MaxNoOfAgents = maxNoOfAgents });
+
+			return new Tuple<IEnumerable<AgentInfo>, int>(Slapper.AutoMapper.MapDynamic<AgentInfo>(resultSets.Item1), resultSets.Item2.FirstOrDefault());
+		}
+
+		public async Task<Tuple<IEnumerable<AgentInfo>, int>> GetAgentsByTeamLeaderAsync(int idAppUserContext, string searchTerm, int  maxNoOfAgents = 50)
+		{
+			var resultSets = await QueryMultipleAsync<dynamic, int>("usp_CRM_GetAgentsByTeamLeader",
+				new { IdAppUserContext = idAppUserContext, SearchTerm = searchTerm, MaxNoOfAgents = maxNoOfAgents });
 
 			return new Tuple<IEnumerable<AgentInfo>, int>(Slapper.AutoMapper.MapDynamic<AgentInfo>(resultSets.Item1), resultSets.Item2.FirstOrDefault());
 		}
