@@ -9,7 +9,6 @@ IF OBJECT_ID('usp_CRM_GetAgentsByTeam') IS NOT NULL
 GO
 
 CREATE PROCEDURE [dbo].[usp_CRM_GetAgentsByTeam] @IdTeam VARCHAR(200)
-	,@IdAppUserContext INT
 	,@SearchTerm VARCHAR(50) = NULL
 	,@MaxNoOfAgents INT = 50
 AS
