@@ -315,9 +315,16 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 		public async Task<Tuple<IEnumerable<Agent>, int>> GetAgentsByTeamAsync(string idTeam, string searchTerm, int? maxNoOfAgents)
 		{
-			var user = _applicationUserProvider.GetApplicationUser();
+			var result = await _accountDAL.GetAgentsByTeamAsync(idTeam, searchTerm, maxNoOfAgents);
 
-			var result = await _accountDAL.GetAgentsByTeamAsync(idTeam, user.CurrentContext.IdAppUserContext, searchTerm, maxNoOfAgents);
+			return new Tuple<IEnumerable<Agent>, int>(Mapper.Map<IEnumerable<Agent>>(result.Item1), result.Item2);
+		}
+
+		public async Task<Tuple<IEnumerable<Agent>, int>> GetAgentsByTeamLeaderAsync(string searchTerm, int maxNoOfAgents = 50)
+		{
+			var idAppUserContext = _applicationUserProvider.GetApplicationUser().CurrentContext.IdAppUserContext;
+
+			var result = await _accountDAL.GetAgentsByTeamLeaderAsync(idAppUserContext, searchTerm, maxNoOfAgents);
 
 			return new Tuple<IEnumerable<Agent>, int>(Mapper.Map<IEnumerable<Agent>>(result.Item1), result.Item2);
 		}

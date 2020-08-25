@@ -37,6 +37,7 @@ namespace LeadManagement.ajax
 		private const string GetSalesPipelineInfo = "GetSalesPipelineInfo";
 		private const string GetRentalsPipelineInfo = "GetRentalsPipelineInfo";
 		private const string GetAgentsByTeam = "GetAgentsByTeam";
+		private const string GetAgentsByTeamLeader = "GetAgentsByTeamLeader"; 
 		private const string GetAgentsByAccountData = "GetAgentsByAccountData";
 		private const string GetAgentsBySearchTerm = "GetAgentsBySearchTerm";
 		private const string GetAgentsByIdRegion = "GetAgentsByIdRegion";
@@ -168,6 +169,28 @@ namespace LeadManagement.ajax
 						}
 					};
 				}
+
+				case GetAgentsByTeamLeader: 
+					{
+						var result = await AccountBL.GetAgentsByTeamLeaderAsync(
+							ActionParameters.GetString("searchTerm"),
+							ActionParameters.GetIntOrNull("maxNoOfAgents") ?? 50);
+
+						return new ProcessActionResult
+						{
+							Status = true,
+							Data = new
+							{
+								agents = result.Item1.Select(agent => new
+								{
+									Key = agent.IdAgent,
+									Value = agent.AgentName,
+									agent.IdAppUser
+								}).ToArray(),
+								totalNoOfAgents = result.Item2 // TODO remove???
+							}
+						};
+					}
 
 				case GetAgentsByAccountData:
 				{

@@ -21,5 +21,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Authorization
 		public HashSet<string> Permissions { get; set; }
 
 		public string Dashboard { get; set; }
+
+		public bool IsTeamLeader { get; set; }
 	}
 }
