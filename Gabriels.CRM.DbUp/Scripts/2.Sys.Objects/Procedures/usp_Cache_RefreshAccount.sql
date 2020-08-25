@@ -959,6 +959,7 @@ END CATCH
 		SET Primarycontactemail = 'info@christiesrealestate.com'
 			,PrimaryContactPhone1 = '212 468 7182'
 			,localsiteURL = 'www.christiesrealestate.com'
+			,AccountLogo = 'https://s3.amazonaws.com/xcelerate.xcelerate-us/logos/custom/Cire/cire_logo_12918.png'
 		WHERE ClientIdWebSite = 170
 			AND IdAccount = 170
 			AND IdAccountGroup = 170
