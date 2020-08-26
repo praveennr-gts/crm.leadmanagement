@@ -31,12 +31,14 @@ CREATE PROCEDURE [dbo].[usp_Utility_PushEmailQueue] @IdContact INT
 	,@AccountName VARCHAR(500) = NULL
 	,@IdWebsite INT = NULL
 	,@PublicAccessToken VARCHAR(500) = NULL
+	,@IdClient INT = 0
 AS
 BEGIN
 	-- SET NOCOUNT ON added to prevent extra result sets from
 	-- interfering with SELECT statements.
 	SET NOCOUNT ON;
 
+	--SET @IdClient = 561
 	-----------------------------------------------------------------------------------------------------------------
 	-- Declare Variables
 	-----------------------------------------------------------------------------------------------------------------
@@ -67,11 +69,18 @@ BEGIN
 		,@RomanYear VARCHAR(100)
 		,@Year VARCHAR(4)
 		,@AccountHierarchy NVARCHAR(400)
+		,@Query NVARCHAR(MAX)
+		,@TableName VARCHAR(100)
 
 	SET @RomanYear = (
 			SELECT dbo.fnConvertIntToRoman(YEAR(GETDATE()))
 			)
 	SET @Year = YEAR(GETDATE())
+
+	SELECT @TableName = TableName
+	FROM Configuration_Client_QueueEmail_Table
+	WHERE IdWebsite = @IdClient
+
 	-----------------------------------------------------------------------------------------------------------------
 	-- Get Environment Variables
 	-----------------------------------------------------------------------------------------------------------------
@@ -501,7 +510,13 @@ BEGIN
 		-------------------------------------------
 		-- Create Main Email
 		-------------------------------------------
-		INSERT INTO dbo.Queue_Email (
+		SET @TrackBody = Replace(@TrackBody, '''', '''''')
+		SET @BodyText = Replace(@BodyText, '''', '''''')
+		SET @FromAddress = Replace(@FromAddress, '''', '''''')
+		SET @Subject = Replace(@Subject, '''', '''''')
+		SET @Headers = Replace(@Headers, '''', '''''')
+		SET @Query = '
+		INSERT INTO dbo.' + @TableName + ' (
 			FromAddress
 			,ReplyToAddress
 			,ToAddress
@@ -518,25 +533,9 @@ BEGIN
 			,BodyText
 			,ValidationGuid
 			)
-		VALUES (
-			@FromAddress
-			,@ReplyToAddress
-			,@ToAddress
-			,@CCAddress
-			,@BCCAddress
-			,@Subject
-			,@TrackBody
-			,@Headers
-			,@Attachments
-			,GETDATE()
-			,ISNULL(@IdSMTPConfig, 0)
-			,@IdCampaignEmail
-			,@CampaignPublicAccessUrl
-			,ISNULL(@BodyText, '')
-			,@ValidationGuid
-			)
+		VALUES (''' + @FromAddress + '''' + ',' + ISNULL('''' + @ReplyToAddress + '''', '''''') + ',' + ISNULL('''' + @ToAddress + '''', '''''') + ',' + ISNULL('''' + @CCAddress + '''', '''''') + ',' + ISNULL('''' + @BCCAddress + '''', '''''') + ',' + ISNULL('''' + @Subject + '''', '''''') + ',' + ISNULL('''' + @TrackBody + '''', '''''') + ',' + ISNULL('''' + @Headers + '''', '''''') + ',' + ISNULL('''' + @Attachments + '''', '''''') + ',' + 'GETDATE()' + ',' + Convert(VARCHAR, @IdSMTPConfig) + ',' + Convert(VARCHAR, @IdCampaignEmail) + ',' + ISNULL('''' + @CampaignPublicAccessUrl + '''', '''''') + ',' + ISNULL('''' + @BodyText + '''', '''''') + ',' + ISNULL('''' + @ValidationGuid + '''', '''''') + ')'
 
-		SET @IdEmail = SCOPE_IDENTITY()
+		EXEC sp_executesql @Query
 	END
 END
 GO
