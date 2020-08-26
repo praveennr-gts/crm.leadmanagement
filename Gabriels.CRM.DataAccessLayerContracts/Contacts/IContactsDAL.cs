@@ -27,7 +27,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 
 		Task<ContactResultInfo> UpdateContactAsync(ContactInfo contactInfo, int idWebsite, int idAppUser);
 
-		Task<int> DeleteContactAsync(int idAppUser, int idContact);
+		Task<int> DeleteContactAsync(int idAppUser, int idContact, bool isAdmin);
 
 		Task<IEnumerable<ContactFamilyMemberInfo>> GetContactFamilyMembersByIdContactAsync(int idContact);
 
@@ -133,7 +133,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 		//TODO: remove unused method
 		Task DeleteAsync(ContactESInfo contactInfo);
 
-		Task DeleteByIdAsync(string idAgent, int idContact);
+		Task DeleteByIdAsync(string idAgent, int idContact, bool isAdmin);
 
 		Task UpdateLastActiveDateAsync(int idContact, DateTime dateTime);
 
