@@ -219,9 +219,9 @@ BEGIN
 				OR CAST(ISNULL(@ShowActive, 'N') AS CHAR) = 'N'
 				)
 			AND 1 = CASE 
-				WHEN ISNULL(@SearchTerm, '') = ''
+				WHEN @SearchTerm IS NULL
 					THEN 1
-				WHEN Convert(VARCHAR, a.Name) LIKE '%' + @SearchTerm + '%'
+				WHEN a.Name LIKE '%' + @SearchTerm + '%'
 					THEN 1
 				ELSE 0
 				END
