@@ -905,7 +905,7 @@ BEGIN
 		SELECT 0
 			,C.IdContact
 			,0
-			,40
+			,4542
 		FROM #Contacts C
 		LEFT JOIN [Lead] L WITH (NOLOCK) ON C.IdContact = L.IdContact
 		WHERE (
@@ -921,7 +921,7 @@ BEGIN
 		SELECT DISTINCT C.IdContact
 			,CCT.IdContactType
 		FROM Contact_ContactTypes CCT WITH (NOLOCK)
-		INNER JOIN #Contacts C ON CCT.[NAME] = 'Residential Buyer'
+		INNER JOIN #Contacts C ON CCT.[NAME] = 'Undefined'
 		LEFT JOIN ContactTypes CT WITH (NOLOCK) ON C.IdContact = CT.IdContact
 		INNER JOIN Configuration_Website_ContactTypes CWC WITH (NOLOCK) ON (
 				CWC.IdWebsite = @IdWebsite
@@ -1280,6 +1280,7 @@ BEGIN
 			,@Message Error
 	END CATCH
 END
+
 GO
 
 GRANT EXEC
