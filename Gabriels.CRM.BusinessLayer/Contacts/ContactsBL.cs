@@ -614,9 +614,14 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			// delete contact when shared contact with agents
 			var enableSharingContacts = _configurationBL.IsConfigurationFeatureEnabled(FeatureFlags.EnableSharingContacts);
+						
+			var hasCCorCRbehavior = _authorizationManager.UserHasClearingCenterManagerBehaviour
+				|| _authorizationManager.UserHasClearingCenterConsultantBehaviour
+				|| _authorizationManager.UserHasCityRealtyManagerBehaviour
+				|| _authorizationManager.UserHasCityRealtyConsultantBehaviour;
 
 			// check if the logged-in user is the owner, otherwise don't delete the contact
-			if (enableSharingContacts && user.IsAgent && string.Compare(user.IdAgent, contact.IdAgent,
+			if (enableSharingContacts && !hasCCorCRbehavior && user.IsAgent && string.Compare(user.IdAgent, contact.IdAgent,
 				    StringComparison.OrdinalIgnoreCase) != 0 && !isAdmin)
 			{
 				var sharedIdAppUsers = contact.SharedIdAppUsers;
@@ -693,7 +698,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			// if elastic search is enabled, delete the contact from ES too
 			if (isSuccessful && _elasticSearchConfigurationProvider.Enabled)
 			{
-				await _contactsDAL.DeleteByIdAsync(user.IdAgent, idContact, isAdmin);
+				await _contactsDAL.DeleteByIdAsync(user.IdAgent, idContact, isAdmin || hasCCorCRbehavior);
 			}
 
 			// return the status of all the above
