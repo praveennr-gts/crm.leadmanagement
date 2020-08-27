@@ -188,6 +188,28 @@ BEGIN
 	----------------------------------------------------------------------------------------
 	BEGIN TRANSACTION
 
+	TRUNCATE TABLE dbo.Archive_Cache_MyPortfolio_ListingImpression
+
+	INSERT INTO dbo.Archive_Cache_MyPortfolio_ListingImpression (
+		Iduser
+		,Idlisting
+		,ReportDate
+		,DetailPageViewCount
+		,Title
+		,IdWebsite
+		,IdAccountGroup
+		,IdListing_Endeca
+		)
+	SELECT Iduser
+		,Idlisting
+		,ReportDate
+		,DetailPageViewCount
+		,Title
+		,IdWebsite
+		,IdAccountGroup
+		,IdListing_Endeca
+	FROM dbo.Cache_MyPortfolio_ListingImpression
+
 	TRUNCATE TABLE dbo.Cache_MyPortfolio_ListingImpression
 
 	INSERT INTO dbo.Cache_MyPortfolio_ListingImpression (
@@ -195,62 +217,123 @@ BEGIN
 		,Idlisting
 		,ReportDate
 		,DetailPageViewCount
+		,IdWebsite
+		,IdAccountGroup
+		,IdListing_Endeca
 		)
-	SELECT A.*
-	FROM (
-		SELECT Iduser
-			,Idlisting
-			,ReportDate
-			,DetailPageView_Count
-		FROM [ext].[vw_Report_ListingLevel_Impressions_Daily_ByUser]
-		WHERE DetailPageView_Count > 0
+	SELECT A.Iduser
+		,A.Idlisting
+		,A.ReportDate
+		,A.DetailPageView_Count
+		,A.IdWebsite
+		,A.IdAccountGroup
+		,CAST(A.IdAccountGroup AS VARCHAR(10))+'-l-'+A.IdListing
+	FROM [ext].[vw_Report_ListingLevel_Impressions_Daily_ByUser] A
+	INNER JOIN dbo.vw_CRM_ActiveWebsites B ON A.IdWebsite = B.IdWebsite
+	WHERE A.DetailPageView_Count > 0
 
-		UNION
-		
-		SELECT Iduser
-			,Idlisting
-			,ReportDate
-			,DetailPageViewCount
-		FROM Cache_MyPortfolio_ListingImpression_DE
-		) A
+	INSERT INTO dbo.Cache_MyPortfolio_ListingImpression (
+		Iduser
+		,Idlisting
+		,ReportDate
+		,DetailPageViewCount
+		,IdWebsite
+		,IdAccountGroup
+		,IdListing_Endeca
+		)
+	SELECT Iduser
+		,Idlisting
+		,ReportDate
+		,DetailPageViewCount
+		,526
+		,526
+		,'526-l-'+IdListing
+	FROM dbo.Cache_MyPortfolio_ListingImpression_DE
+
+	UPDATE A
+	SET A.Title = B.Title
+	FROM dbo.Cache_MyPortfolio_ListingImpression A
+	INNER JOIN dbo.Archive_Cache_MyPortfolio_ListingImpression B ON A.IdListing_Endeca = B.IdListing_Endeca		
+
+	UPDATE A
+	SET A.Title = B.Title
+	FROM dbo.Cache_MyPortfolio_ListingImpression A
+	INNER JOIN dbo.RecordLookup B ON CAST(A.IdWebsite AS VARCHAR(10)) + '-l-' + A.IdListing = B.IdRecord
+	WHERE A.Title IS NULL
+
+	UPDATE A
+	SET A.Title = ISNULL(B.Address, '') + ISNULL(' $' + CAST(B.Price AS VARCHAR(50)), '') + ISNULL(' ' + CAST(B.BedRoom AS VARCHAR(10)) + ' BD', '') + ISNULL(' / ' + CAST(B.BathsFull AS VARCHAR(10)) + ' BA', '')
+	FROM dbo.Cache_MyPortfolio_ListingImpression A
+	INNER JOIN ext.vw_CIRE_Endeca_Listings B ON A.IdListing_Endeca = B.IdListing
+	WHERE A.Title IS NULL
+
+	UPDATE A
+	SET A.Title = ISNULL(B.Address, '') + ISNULL(' $' + CAST(B.Price AS VARCHAR(50)), '') + ISNULL(' ' + CAST(B.BedRoom AS VARCHAR(10)) + ' BD', '') + ISNULL(' / ' + CAST(B.BathsFull AS VARCHAR(10)) + ' BA', '')
+	FROM dbo.Cache_MyPortfolio_ListingImpression A
+	INNER JOIN ext.vw_IndBrokers_Endeca_Listings B ON A.IdListing_Endeca = B.IdListing
+	WHERE A.Title IS NULL
+
+	UPDATE A
+	SET A.Title = ISNULL(B.Address, '') + ISNULL(' $' + CAST(B.Price AS VARCHAR(50)), '') + ISNULL(' ' + CAST(B.BedRoom AS VARCHAR(10)) + ' BD', '') + ISNULL(' / ' + CAST(B.BathsFull AS VARCHAR(10)) + ' BA', '')
+	FROM dbo.Cache_MyPortfolio_ListingImpression A
+	INNER JOIN ext.vw_IndBrokersG2_Endeca_Listings B ON A.IdListing_Endeca = B.IdListing
+	WHERE A.Title IS NULL
+
+	UPDATE A
+	SET A.Title = ISNULL(B.Address, '') + ISNULL(' $' + CAST(B.Price AS VARCHAR(50)), '') + ISNULL(' ' + CAST(B.BedRoom AS VARCHAR(10)) + ' BD', '') + ISNULL(' / ' + CAST(B.BathsFull AS VARCHAR(10)) + ' BA', '')
+	FROM dbo.Cache_MyPortfolio_ListingImpression A
+	INNER JOIN ext.vw_IndBrokersG3_Endeca_Listings B ON A.IdListing_Endeca = B.IdListing
+	WHERE A.Title IS NULL
+
+	UPDATE A
+	SET A.Title = ISNULL(B.Address, '') + ISNULL(' $' + CAST(B.Price AS VARCHAR(50)), '') + ISNULL(' ' + CAST(B.BedRoom AS VARCHAR(10)) + ' BD', '') + ISNULL(' / ' + CAST(B.BathsFull AS VARCHAR(10)) + ' BA', '')
+	FROM dbo.Cache_MyPortfolio_ListingImpression A
+	INNER JOIN ext.vw_SIR_Endeca_Listings B ON A.IdListing_Endeca = B.IdListing
+	WHERE A.Title IS NULL
+
+	UPDATE A
+	SET A.Title = ISNULL(B.Address, '') + ISNULL(' $' + CAST(B.Price AS VARCHAR(50)), '') + ISNULL(' ' + CAST(B.BedRoom AS VARCHAR(10)) + ' BD', '') + ISNULL(' / ' + CAST(B.BathsFull AS VARCHAR(10)) + ' BA', '')
+	FROM dbo.Cache_MyPortfolio_ListingImpression A
+	INNER JOIN ext.vw_SIRAffG1_Endeca_Listings B ON A.IdListing_Endeca = B.IdListing
+	WHERE A.Title IS NULL
 
 	COMMIT TRANSACTION
 
 	----------------------------------------------------------------------------------
+	SELECT *
+	INTO #Cache_MyPortfolio_temp
+	FROM Cache_MyPortfolio a
+	WHERE DATEDIFF(dd, a.DateCreated, GETDATE()) <= 1
+		AND (
+			(
+				a.IdWebsite = 180
+				AND ISNULL(a.IdAgent, '') <> ''
+				)
+			OR a.IdWebsite <> 180
+			);
+
+	WITH CTE
+	AS (
 		SELECT *
-		INTO #Cache_MyPortfolio_temp
-		FROM Cache_MyPortfolio a
-		WHERE DATEDIFF(dd, a.DateCreated, GETDATE()) <= 1
-			AND (
-				(
-					a.IdWebsite = 180
-					AND ISNULL(a.IdAgent, '') <> ''
-					)
-				OR a.IdWebsite <> 180
-				);
+		FROM Configuration_WebsitePrimaryAccount
+		WHERE IdWebsite IN (
+				SELECT IdWebsite
+				FROM Cache_ParentAccounts
+				WHERE IdAccountGroup = 10
+				)
+		)
+	SELECT a.*
+		,CASE 
+			WHEN (ISNULL(a.Idagent, '') = '')
+				THEN b.IdAccountPrimary
+			END AS IdAccount
+	INTO #Cache_MyPortfolio_temp_IdAccount
+	FROM #Cache_MyPortfolio_temp a
+	LEFT JOIN CTE b ON a.IdWebsite = b.IdWebsite
 
-		WITH CTE
-		AS (
-			SELECT *
-			FROM Configuration_WebsitePrimaryAccount
-			WHERE IdWebsite IN (
-					SELECT IdWebsite
-					FROM Cache_ParentAccounts
-					WHERE IdAccountGroup = 10
-					)
-			)
-		SELECT a.*
-			,CASE 
-				WHEN (ISNULL(a.Idagent, '') = '')
-					THEN b.IdAccountPrimary
-				END AS IdAccount
-		INTO #Cache_MyPortfolio_temp_IdAccount
-		FROM #Cache_MyPortfolio_temp a
-		LEFT JOIN CTE b ON a.IdWebsite = b.IdWebsite
-
-		UPDATE #Cache_MyPortfolio_temp_IdAccount
-		SET IdAgent = LTRIM(RTRIM(REPLACE(SUBSTRING(IdAgent, CHARINDEX('-a-', IdAgent), LEN(IdAgent)), '-a-', '')))
-		WHERE IdAgent LIKE '%-a-%'
+	UPDATE #Cache_MyPortfolio_temp_IdAccount
+	SET IdAgent = LTRIM(RTRIM(REPLACE(SUBSTRING(IdAgent, CHARINDEX('-a-', IdAgent), LEN(IdAgent)), '-a-', '')))
+	WHERE IdAgent LIKE '%-a-%'
 
 	-----------------------------------------------------------------------------------------
 	-- Get Barker Realty Site and Lenihan SIR  Registered Portfolio Users for the Last Two Days
@@ -311,9 +394,8 @@ BEGIN
 		FROM #RegisteredUsers
 		WHERE IdUser > @IdUser
 	END
-	
+
 	EXEC usp_CRM_Saved_Searches_Listings_Notification
-	
 END
 GO
 
