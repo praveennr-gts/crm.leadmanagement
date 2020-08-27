@@ -594,7 +594,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				secondaryOwnerIdAppUsers, fields, 0, 1, "dateCreated", false);
 		}
 
-		public async Task<bool> DeleteContactAsync(int idContact)
+		public async Task<bool> DeleteContactAsync(int idContact, bool isAdmin = false)
 		{
 			// validate contact
 			if (idContact <= 0)
@@ -610,14 +610,14 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			#region "delete" contact only from Shared Agents when EnableSharing Contacts is true
+			#region "delete" contact only from Shared Agents when EnableSharing Contacts is true and isAdmin == false
 
 			// delete contact when shared contact with agents
 			var enableSharingContacts = _configurationBL.IsConfigurationFeatureEnabled(FeatureFlags.EnableSharingContacts);
 
 			// check if the logged-in user is the owner, otherwise don't delete the contact
 			if (enableSharingContacts && user.IsAgent && string.Compare(user.IdAgent, contact.IdAgent,
-				    StringComparison.OrdinalIgnoreCase) != 0)
+				    StringComparison.OrdinalIgnoreCase) != 0 && !isAdmin)
 			{
 				var sharedIdAppUsers = contact.SharedIdAppUsers;
 				if (!sharedIdAppUsers.Any())
@@ -629,7 +629,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				var initialShares = sharedIdAppUsers.Count;
 				sharedIdAppUsers.Remove(user.IdAppUser);
 				if (initialShares > sharedIdAppUsers.Count &&
-				    await _contactsDAL.DeleteContactAsync(user.IdAppUser, idContact) > 0)
+				    await _contactsDAL.DeleteContactAsync(user.IdAppUser, idContact, false) > 0)
 				{
 					//update SharedIdAppUsers for both db and es
 					await UpdateContactSharedAgentAsync(idContact,
@@ -688,12 +688,12 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			}
 
 			// if possible, delete the contact from our db
-			isSuccessful = isSuccessful && await _contactsDAL.DeleteContactAsync(user.IdAppUser, idContact) > 0;
+			isSuccessful = isSuccessful && await _contactsDAL.DeleteContactAsync(user.IdAppUser, idContact, isAdmin) > 0;
 
 			// if elastic search is enabled, delete the contact from ES too
 			if (isSuccessful && _elasticSearchConfigurationProvider.Enabled)
 			{
-				await _contactsDAL.DeleteByIdAsync(user.IdAgent, idContact);
+				await _contactsDAL.DeleteByIdAsync(user.IdAgent, idContact, isAdmin);
 			}
 
 			// return the status of all the above
