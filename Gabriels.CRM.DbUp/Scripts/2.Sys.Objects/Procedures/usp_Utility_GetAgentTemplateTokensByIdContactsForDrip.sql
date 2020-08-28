@@ -41,6 +41,7 @@ DECLARE @AccountName VARCHAR(500)
 		,@AgentAddressCountry VARCHAR(100)
 		,@AgentAddressState VARCHAR(100)
 		,@AgentAddressZip VARCHAR(100)
+		,@ProfileRoundelImageUrl VARCHAR(MAX)
 
 
 
@@ -53,6 +54,7 @@ DECLARE @AccountName VARCHAR(500)
 		,@AppuserContactEmail = ISNULL(ContactEmail, '')
 		,@AgentIdAccount = b.IdAccount
 		,@AgentPhoto = c.ProfileImageUrl
+		,@ProfileRoundelImageUrl = c.ProfileRoundelImageUrl
 	FROM dbo.Queue_DripEmail a WITH (NOLOCK)
 	INNER JOIN dbo.AppUser b WITH (NOLOCK) ON a.AuthenticationToken = B.AuthenticationToken
 	LEFT JOIN AppUser_ProfileInfo c WITH (NOLOCK) ON b.IdAppUser = c.IdAppUser
@@ -308,6 +310,15 @@ DECLARE @AccountName VARCHAR(500)
 		,AgentAddressCountry = @AgentAddressCountry
 		,AgentAddressState = @AgentAddressState
 		,AgentAddressZip = @AgentAddressZip
+		,ProfileRoundelImageUrl = CASE 
+			WHEN ISNULL(@ProfileRoundelImageUrl, '') <> ''
+				THEN @ProfileRoundelImageUrl
+			ELSE CASE 
+					WHEN ISNULL(@AgentPhoto, '') = ''
+						THEN b.AgentPhoto
+					ELSE @AgentPhoto
+					END
+			END
 	FROM dbo.Contact a WITH (NOLOCK)
 	INNER JOIN @IdContacts X ON a.IdContact = X.Value
 	LEFT JOIN dbo.Cache_Agent b WITH (NOLOCK) ON ISNULL(@IdAgent, a.IdAgent) = b.IdAgent --Use @IdAgent's info for sender when not NULL  
