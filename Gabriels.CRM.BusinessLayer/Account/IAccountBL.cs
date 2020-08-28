@@ -60,7 +60,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		Task<IEnumerable<ApplicationUser>> GetApplicationUsersByIdsAsync(IEnumerable<int> idAppUsers);
 
 		Task<Tuple<IEnumerable<Agent>, int>> GetAgentsByTeamAsync(string idTeam, string searchTerm, int? maxNoOfAgents);
-		Task<Tuple<IEnumerable<Agent>, int>> GetAgentsByTeamLeaderAsync(string searchTerm, int maxNoOfAgents);
+		Task<IEnumerable<Agent>> GetAgentsByTeamLeaderAsync(string searchTerm, int maxNoOfAgents);
 
 		Task<Tuple<IEnumerable<Agent>, int>> GetAgentsByAccountDataAsync(int idAccount, string searchTerm,
 			int? maxNoOfAgents);
