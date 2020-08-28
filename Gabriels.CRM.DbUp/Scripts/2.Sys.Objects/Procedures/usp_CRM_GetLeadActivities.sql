@@ -19,6 +19,7 @@ BEGIN
 	INNER JOIN Contact b WITH (NOLOCK) ON a.Idcontact = b.Idcontact
 	INNER JOIN Cache_ParentAccounts c WITH (NOLOCK) ON b.IdAccountGroup = c.IdAccountGroup
 		AND b.IdAccount = c.IdAccount
+	WHERE IdLead = @IdLead
 
 	SELECT IdLeadActivity = a.IdLeadActivity
 		,ActivityDescription = at.[Description]
