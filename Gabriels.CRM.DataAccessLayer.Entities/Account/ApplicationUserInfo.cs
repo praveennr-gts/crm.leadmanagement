@@ -100,6 +100,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Account
 		public int LowResolutionLimit { get; set; }
 
 		public string ProfileImageUrl { get; set; }
+		public string ProfileRoundelImageUrl { get; set; }
 
 		public IEnumerable<ContextInfo> Contexts { get; set; }
 

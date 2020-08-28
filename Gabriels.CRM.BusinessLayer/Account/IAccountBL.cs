@@ -46,7 +46,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			string exchangeServerEmail = null, string exchangeServerLogin = null, string exchangeServerPassword = null,
 			string exchangeServer = null, string leadRoutingEnabled = null, string instagramUrl = null,
 			string contactEmail = null, string contactMobile = null, string contactWebsite = null,
-			string profileImageUrl = null, decimal? salesGoal = null, decimal? rentalsGoal = null,
+			string profileImageUrl = null, string profileRoundelImageUrl = null, decimal? salesGoal = null, decimal? rentalsGoal = null,
 			double? salesCommissionGoal = null, double? rentalsCommissionGoal = null, bool followUpSMS = false,
 			bool followUpEmail = false, bool followUpCalendar = false, bool includeMyListingInDailyQuickLook = false,
 			bool authorizeLogInAs = false, string googleSyncEnabledStartDate = null);

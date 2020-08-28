@@ -38,7 +38,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Account
 			string exchangeSyncExpirationDate, string exchangeSyncRefreshToken, bool? exchangeServerSyncEnabled,
 			string exchangeServerEmail, string exchangeServerLogin, string exchangeServerPassword,
 			string exchangeServer, string leadRoutingEnabled, string instagramUrl, string contactEmail,
-			string contactMobile, string contactWebsite, string profileImageUrl, decimal? salesGoal,
+			string contactMobile, string contactWebsite, string profileImageUrl, string profileRoundelImageUrl, decimal? salesGoal,
 			decimal? rentalsGoal, double? salesCommissionGoal, double? rentalsCommissionGoal, bool followUpSMS,
 			bool followUpEmail, bool followUpCalendar, bool includeMyListingInDailyQuickLook,
 			bool authorizeLogInAs = false, string googleSyncEnabledStartDate = null);
