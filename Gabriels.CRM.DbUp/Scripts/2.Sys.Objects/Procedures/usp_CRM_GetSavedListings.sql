@@ -54,7 +54,7 @@ BEGIN
 	UNION
 	
 	SELECT 'sales' AS Channel
-		,ISNULL(b.Title, '') AS Title
+		,ISNULL(Title, '') AS Title
 		,0 AS IsSaved
 		,0 AS IsAlert
 		,CAST(@IdWebsite AS VARCHAR) + '-l-' + IdListing AS CallString
@@ -67,7 +67,6 @@ BEGIN
 		,ReportDate AS DateCreated
 		,'' AS SearchLocation
 	FROM dbo.Cache_MyPortfolio_ListingImpression a
-	LEFT JOIN dbo.RecordLookup b ON CAST(@IdWebsite AS VARCHAR) + '-l-' + a.IdListing = b.IdRecord
 	WHERE IdUser = @IdUser
 		AND @IdUser <> 0
 	ORDER BY DateCreated DESC
