@@ -107,7 +107,7 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 			string exchangeSyncAccessToken, string exchangeSyncExpirationDate, string exchangeSyncRefreshToken,
 			bool? exchangeServerSyncEnabled, string exchangeServerEmail, string exchangeServerLogin,
 			string exchangeServerPassword, string exchangeServer, string leadRoutingEnabled, string instagramUrl,
-			string contactEmail, string contactMobile, string contactWebsite, string profileImageUrl,
+			string contactEmail, string contactMobile, string contactWebsite, string profileImageUrl, string profileRoundelImageUrl,
 			decimal? salesGoal, decimal? rentalsGoal, double? salesCommissionGoal, double? rentalsCommissionGoal,
 			bool followUpSMS, bool followUpEmail, bool followUpCalendar, bool includeMyListingInDailyQuickLook,
 			bool authorizeLogInAs, string googleSyncEnabledStartDate)
@@ -146,6 +146,7 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 				ContactWebsite = contactWebsite,
 				RealtorProfileUrl = realtorProfileUrl,
 				ProfileImageUrl = profileImageUrl,
+				ProfileRoundelImageUrl = profileRoundelImageUrl,
 				SalesGoal = salesGoal,
 				RentalsGoal = rentalsGoal,
 				SalesCommissionGoal = salesCommissionGoal,
@@ -328,7 +329,7 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 		{
 			return await QueryAsync<OfficeInfo>("usp_CRM_GetClientOfficeForReassign", new { IdAppUserContext = idAppUserContext, IdRegion = idRegion });
 		}
-		
+
 		public async Task<AppUserInfo> UpdateAppUserSync(int loggedIdAppUserContext, int idAppUserPassed, bool active,
 			string password)
 		{
