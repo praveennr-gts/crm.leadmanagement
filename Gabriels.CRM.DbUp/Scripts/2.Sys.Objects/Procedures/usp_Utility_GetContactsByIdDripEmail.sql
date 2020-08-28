@@ -35,6 +35,7 @@ BEGIN
 		,@AgentOfficeAccountWebsiteUrlDomain NVARCHAR(500)
 		,@ClientIdWebsite INT
 		,@AccountHierarchy NVARCHAR(200)
+		,@ProfileRoundelImageUrl VARCHAR(MAX)
 
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
@@ -47,6 +48,7 @@ BEGIN
 		,@AgentIdAccount = b.IdAccount
 		,@AgentPhoto = c.ProfileImageUrl
 		,@AccountHierarchy = b.AccountHierarchy
+		,@ProfileRoundelImageUrl = c.ProfileRoundelImageUrl
 	FROM dbo.Queue_DripEmail a WITH (NOLOCK)
 	INNER JOIN dbo.AppUser b WITH (NOLOCK) ON a.AuthenticationToken = B.AuthenticationToken
 	LEFT JOIN AppUser_ProfileInfo c WITH (NOLOCK) ON b.IdAppUser = c.IdAppUser
@@ -312,6 +314,15 @@ BEGIN
 		,InstagramUrl = ISNULL(COALESCE(ap.InstagramUrl, CAT.InstagramUrl, CWSS.InstagramUrl), '')
 		,YoutubeUrl = ISNULL(CAT.youtubeurl, '')
 		,AgentPhoneBroker = b.AgentPhoneBroker
+		,ProfileRoundelImageUrl = CASE 
+			WHEN ISNULL(@ProfileRoundelImageUrl, '') <> ''
+				THEN @ProfileRoundelImageUrl
+			ELSE CASE 
+					WHEN ISNULL(@AgentPhoto, '') = ''
+						THEN b.AgentPhoto
+					ELSE @AgentPhoto
+					END
+			END
 	FROM dbo.Contact a WITH (NOLOCK)
 	INNER JOIN #Contacts X ON a.IdContact = X.IdContact
 	LEFT JOIN dbo.Cache_Agent b WITH (NOLOCK) ON ISNULL(@IdAgent, a.IdAgent) = b.IdAgent --Use @IdAgent's info for sender when not NULL  

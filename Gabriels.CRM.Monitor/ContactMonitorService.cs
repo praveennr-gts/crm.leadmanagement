@@ -137,7 +137,7 @@ namespace Gabriels.CRM.Monitor
 				{
 					var contactsBL = ModuleContainer.Container.Resolve<IContactsBL>();
 
-					await contactsBL.DeleteContactAsync(item.IdContact);
+					await contactsBL.DeleteContactAsync(item.IdContact, true);
 
 					await contactsBL.UpdateContactChangeLogStatusAsync(item.IdContactChangeLog, true);
 				}

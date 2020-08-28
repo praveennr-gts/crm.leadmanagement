@@ -141,6 +141,7 @@ BEGIN
 		,TeamName = ISNULL(@TeamName, '')
 		,AuthorizeLoginAs = a.AuthorizeLoginAs
 		,ReferenceAgentId = @ReferenceAgentId
+		,ProfileRoundelImageUrl = ISNULL(ap.ProfileRoundelImageUrl, ap.ProfileImageUrl)
 	FROM UserIdentification
 	INNER JOIN dbo.AppUser a WITH (NOLOCK) ON UserIdentification.IdAppUser = a.IdAppUser
 	LEFT JOIN dbo.AppUser_GoogleSync ag WITH (NOLOCK) ON a.IdAppUser = ag.IdAppUser

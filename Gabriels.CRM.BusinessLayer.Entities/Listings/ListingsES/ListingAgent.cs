@@ -14,6 +14,7 @@ namespace Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES
 
 		public int IdWebsite { get; set; }
 		public string AgentPhoto { get; set; }
+		public string ProfileRoundelImageUrl { get; set; } // TODO maybe rename to AgentPhotoRoundel
 		public string AgentEmail { get; set; }
 
 		public string AgentPhonePrimary { get; set; }

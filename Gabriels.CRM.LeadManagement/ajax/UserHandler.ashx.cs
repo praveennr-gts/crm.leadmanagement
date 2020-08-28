@@ -181,13 +181,12 @@ namespace LeadManagement.ajax
 							Status = true,
 							Data = new
 							{
-								agents = result.Item1.Select(agent => new
+								agents = result.Select(agent => new
 								{
 									Key = agent.IdAgent,
 									Value = agent.AgentName,
 									agent.IdAppUser
-								}).ToArray(),
-								totalNoOfAgents = result.Item2 // TODO remove???
+								}).ToArray()
 							}
 						};
 					}
@@ -658,8 +657,7 @@ namespace LeadManagement.ajax
 
 				case GetAgentsDetailsByIds:
 				{
-					var idAgents =
-						HelperMethods.ConvertFromObjectToStringValueList(ActionParameters.GetObject("idAgents"));
+					var idAgents = HelperMethods.ConvertFromObjectToStringValueList(ActionParameters.GetObject("idAgents"));
 					if (idAgents == null)
 						return new ProcessActionResult
 						{
@@ -745,61 +743,12 @@ namespace LeadManagement.ajax
 
 				case Detail:
 				{
-					var userDetailDataObject = new
-					{
-						IdAccount = currentUser.IdAccount,
-						IdAccountGroup = currentUser.IdAccountGroup,
-						IdUser = currentUser.IdUser,
-						IdAppUser = currentUser.IdAppUser,
-						AppUserName = currentUser.AppUserName,
-						ProfileImageUrl = currentUser.ProfileImageUrl,
-						//UserType = Enum.GetName(typeof(UserType), currentUser.UserType),
-						RecordType = Enum.GetName(typeof(RecordType), currentUser.RecordType),
-						Name = currentUser.Name,
-						LastName = currentUser.LastName,
-						FirstName = currentUser.FirstName,
-						Email = currentUser.Email,
-						PhotoUrl = currentUser.PhotoUrl,
-						TwitterUrl = currentUser.TwitterUrl,
-						FacebookUrl = currentUser.FacebookUrl,
-						LinkedInUrl = currentUser.LinkedInUrl,
-						RealtorProfileUrl = currentUser.RealtorProfileUrl,
-						GoogleSyncEnabled = currentUser.GoogleSyncEnabled,
-						ExchangeSyncEnabled = currentUser.ExchangeSyncEnabled,
-						ExchangeServerSyncEnabled = currentUser.ExchangeServerSyncEnabled,
-						ExchangeServerEmail = currentUser.ExchangeServerEmail,
-						ExchangeServerLogin = currentUser.ExchangeServerLogin,
-						ExchangeServerPassword = currentUser.ExchangeServerPassword,
-						ExchangeServer = currentUser.ExchangeServer,
-						InstagramUrl = currentUser.InstagramUrl,
-						ContactEmail = currentUser.ContactEmail,
-						ContactMobile = currentUser.ContactMobile,
-						ContactWebsite = currentUser.ContactWebsite,
-						LeadRoutingEnabled = currentUser.LeadRoutingEnabled,
-						IdWebsite = currentUser.Website.IdWebsite,
-						TemplateHeaderLogo = currentUser.TemplateHeaderLogo,
-						TemplateHeaderLogoDark = currentUser.TemplateHeaderLogoDark,
-						IdNotificationPreference = currentUser.IdNotificationPreference,
-						AgentDecodeSpokenLanguages = currentUser.AgentDecodeSpokenLanguages,
-						DateFormat = currentUser.DateFormat,
-						TimeFormat = currentUser.TimeFormat,
-						SalesGoal = currentUser.SalesGoal,
-						RentalsGoal = currentUser.RentalsGoal,
-						SalesCommissionGoal = currentUser.SalesCommissionGoal,
-						RentalsCommissionGoal = currentUser.RentalsCommissionGoal,
-						FollowUpSMS = currentUser.FollowUpSMS,
-						FollowUpEmail = currentUser.FollowUpEmail,
-						FollowUpCalendar = currentUser.FollowUpCalendar,
-						IncludeMyListingInDailyQuickLook = currentUser.IncludeMyListingInDailyQuickLook,
-						ConfluenceHelpEnabled = currentUser.ConfluenceHelpEnabled,
-						LowResolutionLimit = currentUser.LowResolutionLimit,
-						AuthorizeLogInAs = currentUser.AuthorizeLogInAs,
-						ReferenceAgentId = currentUser.ReferenceAgentId
-					};
+					var userDetailDataObject = GetUserProfileDetail(currentUser);
+
 					return new ProcessActionResult
 					{
 						Status = true,
-						Data = new {user = userDetailDataObject}
+						Data = new { user = userDetailDataObject }
 					};
 				}
 
@@ -846,13 +795,13 @@ namespace LeadManagement.ajax
 				case UpdateProfile:
 				{
 					status = await AccountBL.UpdateApplicationUserAsync(
-						ApplicationUserProvider.GetApplicationUser().Email,
-						ActionParameters.GetString("password"),
-						ActionParameters.GetString("facebookurl"),
-						ActionParameters.GetString("twitterurl"),
-						ActionParameters.GetString("IdNotificationPreference"),
-						ActionParameters.GetString("linkedinurl"),
-						ActionParameters.GetString("RealtorProfileUrl"),
+						email: ApplicationUserProvider.GetApplicationUser().Email,
+						password: ActionParameters.GetString("password"),
+						facebookUrl: ActionParameters.GetString("facebookurl"),
+						twitterUrl: ActionParameters.GetString("twitterurl"),
+						idNotificationPreference: ActionParameters.GetString("IdNotificationPreference"),
+						linkedInUrl: ActionParameters.GetString("linkedinurl"),
+						realtorProfileUrl: ActionParameters.GetString("RealtorProfileUrl"),
 						googleSyncEnabled: ActionParameters.GetBoolorNull("googleSyncEnabled") ?? false,
 						exchangeSyncEnabled: ActionParameters.GetBoolorNull("exchangeSyncEnabled") ?? false,
 						exchangeServerSyncEnabled: ActionParameters.GetBoolorNull("exchangeServerSyncEnabled") ?? false,
@@ -866,6 +815,7 @@ namespace LeadManagement.ajax
 						contactWebsite: ActionParameters.GetString("ContactWebsite"),
 						instagramUrl: ActionParameters.GetString("InstagramUrl"),
 						profileImageUrl: ActionParameters.GetString("ProfileImageUrl"),
+						profileRoundelImageUrl: ActionParameters.GetString("ProfileRoundelImageUrl"), // TODO test 12613
 						salesGoal: ActionParameters.GetDecimalOrNull("SalesGoal"),
 						rentalsGoal: ActionParameters.GetDecimalOrNull("RentalsGoal"),
 						salesCommissionGoal: ActionParameters.GetDoubleOrNull("SalesCommissionGoal"),
@@ -873,8 +823,7 @@ namespace LeadManagement.ajax
 						followUpSMS: ActionParameters.GetBoolorNull("FollowUpSMS") ?? false,
 						followUpEmail: ActionParameters.GetBoolorNull("FollowUpEmail") ?? false,
 						followUpCalendar: ActionParameters.GetBoolorNull("FollowUpCalendar") ?? false,
-						includeMyListingInDailyQuickLook: ActionParameters.GetBoolorNull(
-							                                  "includeMyListingInDailyQuickLook") ?? false,
+						includeMyListingInDailyQuickLook: ActionParameters.GetBoolorNull("includeMyListingInDailyQuickLook") ?? false,
 						authorizeLogInAs: ActionParameters.GetBoolorNull("AuthorizeLogInAs") ?? false
 					);
 
@@ -886,52 +835,7 @@ namespace LeadManagement.ajax
 					}
 
 					currentUser = AuthenticationManager.CurrentUser;
-					var userDetailDataObject = new 
-					{
-						IdAccount = currentUser.IdAccount,
-						IdAccountGrop = currentUser.IdAccountGroup,
-						IdUser = currentUser.IdUser,
-						IdAppUser = currentUser.IdAppUser,
-						AppUserName = currentUser.AppUserName,
-						ProfileImageUrl = currentUser.ProfileImageUrl,
-						RecordType = Enum.GetName(typeof(RecordType), currentUser.RecordType),
-						Name = currentUser.Name,
-						LastName = currentUser.LastName,
-						FirstName = currentUser.FirstName,
-						Email = currentUser.Email,
-						PhotoUrl = currentUser.PhotoUrl,
-						TwitterUrl = currentUser.TwitterUrl,
-						FacebookUrl = currentUser.FacebookUrl,
-						LinkedInUrl = currentUser.LinkedInUrl,
-						RealtorProfileUrl = currentUser.RealtorProfileUrl,
-						GoogleSyncEnabled = currentUser.GoogleSyncEnabled,
-						ExchangeSyncEnabled = currentUser.ExchangeSyncEnabled,
-						ExchangeServerSyncEnabled = currentUser.ExchangeServerSyncEnabled,
-						ExchangeServerEmail = currentUser.ExchangeServerEmail,
-						ExchangeServerLogin = currentUser.ExchangeServerLogin,
-						ExchangeServerPassword = currentUser.ExchangeServerPassword,
-						ExchangeServer = currentUser.ExchangeServer,
-						InstagramUrl = currentUser.InstagramUrl,
-						ContactEmail = currentUser.ContactEmail,
-						ContactMobile = currentUser.ContactMobile,
-						ContactWebsite = currentUser.ContactWebsite,
-						LeadRoutingEnabled = currentUser.LeadRoutingEnabled,
-						IdWebsite = currentUser.Website.IdWebsite,
-						TemplateHeaderLogo = currentUser.TemplateHeaderLogo,
-						TemplateHeaderLogoDark = currentUser.TemplateHeaderLogoDark,
-						IdNotificationPreference = currentUser.IdNotificationPreference,
-						SalesGoal = currentUser.SalesGoal,
-						RentalsGoal = currentUser.RentalsGoal,
-						SalesCommissionGoal = currentUser.SalesCommissionGoal,
-						RentalsCommissionGoal = currentUser.RentalsCommissionGoal,
-						FollowUpSMS = currentUser.FollowUpSMS,
-						FollowUpEmail = currentUser.FollowUpEmail,
-						FollowUpCalendar = currentUser.FollowUpCalendar,
-						IncludeMyListingInDailyQuickLook = currentUser.IncludeMyListingInDailyQuickLook,
-						LowResolutionLimit = currentUser.LowResolutionLimit,
-						AuthorizeLogInAs = currentUser.AuthorizeLogInAs,
-						ReferenceAgentId = currentUser.ReferenceAgentId
-					};
+					var userDetailDataObject = GetUserProfileDetail(currentUser);
 
 					var actionResult = new ProcessActionResult()
 					{
@@ -1425,6 +1329,65 @@ namespace LeadManagement.ajax
 					throw new Exception($"Action implementation is missing for {action}.");
 				}
 			}
+		}
+
+		[System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "IDE0037:Use inferred member name", Justification = "<Pending>")]
+		object GetUserProfileDetail(ApplicationUser User = null)
+		{
+			User = User ?? AuthenticationManager.CurrentUser;
+
+			return new
+			{
+				IdAccount = User.IdAccount,
+				IdAccountGroup = User.IdAccountGroup,
+				IdUser = User.IdUser,
+				IdAppUser = User.IdAppUser,
+				AppUserName = User.AppUserName,
+				ProfileImageUrl = User.ProfileImageUrl,
+				ProfileRoundelImageUrl = User.ProfileRoundelImageUrl, // TODO test 12613
+				//UserType = Enum.GetName(typeof(UserType), currentUser.UserType),
+				RecordType = Enum.GetName(typeof(RecordType), User.RecordType),
+				Name = User.Name,
+				LastName = User.LastName,
+				FirstName = User.FirstName,
+				Email = User.Email,
+				PhotoUrl = User.PhotoUrl, // TODO who is this guy???
+				TwitterUrl = User.TwitterUrl,
+				FacebookUrl = User.FacebookUrl,
+				LinkedInUrl = User.LinkedInUrl,
+				RealtorProfileUrl = User.RealtorProfileUrl,
+				GoogleSyncEnabled = User.GoogleSyncEnabled,
+				ExchangeSyncEnabled = User.ExchangeSyncEnabled,
+				ExchangeServerSyncEnabled = User.ExchangeServerSyncEnabled,
+				ExchangeServerEmail = User.ExchangeServerEmail,
+				ExchangeServerLogin = User.ExchangeServerLogin,
+				ExchangeServerPassword = User.ExchangeServerPassword,
+				ExchangeServer = User.ExchangeServer,
+				InstagramUrl = User.InstagramUrl,
+				ContactEmail = User.ContactEmail,
+				ContactMobile = User.ContactMobile,
+				ContactWebsite = User.ContactWebsite,
+				LeadRoutingEnabled = User.LeadRoutingEnabled,
+				IdWebsite = User.Website.IdWebsite,
+				TemplateHeaderLogo = User.TemplateHeaderLogo,
+				TemplateHeaderLogoDark = User.TemplateHeaderLogoDark,
+				IdNotificationPreference = User.IdNotificationPreference,
+				AgentDecodeSpokenLanguages = User.AgentDecodeSpokenLanguages,
+				DateFormat = User.DateFormat,
+				TimeFormat = User.TimeFormat,
+				SalesGoal = User.SalesGoal,
+				RentalsGoal = User.RentalsGoal,
+				SalesCommissionGoal = User.SalesCommissionGoal,
+				RentalsCommissionGoal = User.RentalsCommissionGoal,
+				FollowUpSMS = User.FollowUpSMS,
+				FollowUpEmail = User.FollowUpEmail,
+				FollowUpCalendar = User.FollowUpCalendar,
+				IncludeMyListingInDailyQuickLook = User.IncludeMyListingInDailyQuickLook,
+				ConfluenceHelpEnabled = User.ConfluenceHelpEnabled,
+				LowResolutionLimit = User.LowResolutionLimit,
+				AuthorizeLogInAs = User.AuthorizeLogInAs,
+				ReferenceAgentId = User.ReferenceAgentId
+			};
 		}
 	}
 }

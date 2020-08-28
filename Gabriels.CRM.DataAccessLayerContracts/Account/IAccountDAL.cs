@@ -38,7 +38,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Account
 			string exchangeSyncExpirationDate, string exchangeSyncRefreshToken, bool? exchangeServerSyncEnabled,
 			string exchangeServerEmail, string exchangeServerLogin, string exchangeServerPassword,
 			string exchangeServer, string leadRoutingEnabled, string instagramUrl, string contactEmail,
-			string contactMobile, string contactWebsite, string profileImageUrl, decimal? salesGoal,
+			string contactMobile, string contactWebsite, string profileImageUrl, string profileRoundelImageUrl, decimal? salesGoal,
 			decimal? rentalsGoal, double? salesCommissionGoal, double? rentalsCommissionGoal, bool followUpSMS,
 			bool followUpEmail, bool followUpCalendar, bool includeMyListingInDailyQuickLook,
 			bool authorizeLogInAs = false, string googleSyncEnabledStartDate = null);
@@ -55,7 +55,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Account
 
 		Task<Tuple<IEnumerable<AgentInfo>, int>> GetAgentsByTeamAsync(string idTeam, string searchTerm, int? maxNoOfAgents);
 
-		Task<Tuple<IEnumerable<AgentInfo>, int>> GetAgentsByTeamLeaderAsync(int idAppUserContext, string searchTerm, int maxNoOfAgents);
+		Task<IEnumerable<AgentInfo>> GetAgentsByTeamLeaderAsync(int idAppUserContext, string searchTerm, int maxNoOfAgents);
 
 		Task<Tuple<IEnumerable<AgentInfo>, int>> GetAgentsByAccountDataAsync(int idAccount, int idAccountGroup, int idAppUserContext, string searchTerm, int? maxNoOfAgents);
 
