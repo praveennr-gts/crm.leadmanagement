@@ -20,7 +20,7 @@ BEGIN
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
 
-	SET @VelocityWebsiteUrl = (SELECT TOP 1 WebsiteUrl FROM  Configuration_Website_Domains ORDER BY IdWebsiteDomain)
+	SET @VelocityWebsiteUrl = (SELECT TOP 1 ISNULL(WebsiteUrl, 'velocity.crm.gabriels.net') FROM  Configuration_Website_Domains WHERE IdWebsite = @IdWebsite ORDER BY IdWebsiteDomain)
 
 	IF @IdAccountGroup = 434
 	BEGIN

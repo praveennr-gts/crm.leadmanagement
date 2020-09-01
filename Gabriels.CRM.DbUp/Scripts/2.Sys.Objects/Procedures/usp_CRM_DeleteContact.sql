@@ -10,6 +10,7 @@ GO
 
 CREATE PROCEDURE [dbo].[usp_CRM_DeleteContact] @IdContact INT
 	,@IdAppUser INT
+	,@IsAdminMode BIT = 0
 AS
 BEGIN
 	DECLARE @IdAgent VARCHAR(50)
@@ -30,6 +31,7 @@ BEGIN
 			WHERE IdContact = @IdContact
 				AND IdAgent = @IdAgent
 			)
+		AND @IsAdminMode = 0
 	BEGIN
 		DELETE
 		FROM Contact_Users

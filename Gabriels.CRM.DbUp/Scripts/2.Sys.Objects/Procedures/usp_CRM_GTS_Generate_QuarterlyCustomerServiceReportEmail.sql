@@ -8,8 +8,7 @@ IF OBJECT_ID('usp_CRM_GTS_Generate_QuarterlyCustomerServiceReportEmail') IS NOT 
 	DROP PROCEDURE usp_CRM_GTS_Generate_QuarterlyCustomerServiceReportEmail
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_GTS_Generate_QuarterlyCustomerServiceReportEmail] -- 511,'subject','body'
-	@IdWebsite INT
+CREATE PROCEDURE [dbo].[usp_CRM_GTS_Generate_QuarterlyCustomerServiceReportEmail] @IdWebsite INT
 	,@Subject VARCHAR(200)
 	,@Body VARCHAR(MAX)
 AS
@@ -24,14 +23,18 @@ BEGIN
 		,@IdContact INT
 		,@AuthenticationToken VARCHAR(500)
 		,@AgentEmail VARCHAR(50)
+		,@IdAccountGroup INT
+		,@IdAccount INT
 
 	SELECT @IdLead = IdLead
 	FROM GTS_CustomerInfo
 	WHERE IdWebsite = @IdWebsite
 
-	SELECT @ClientName = ISNULL(a.FirstName,'')+' '+ISNULL(a.LastName,'')
+	SELECT @ClientName = ISNULL(a.FirstName, '') + ' ' + ISNULL(a.LastName, '')
 		,@IdAgent = a.IdAgent
 		,@IdContact = a.IdContact
+		,@IdAccountGroup = a.IdAccountGroup
+		,@IdAccount = a.IdAccount
 	FROM Contact a
 	INNER JOIN Lead b ON a.IdContact = b.IdContact
 	WHERE b.IdLead = @IdLead
@@ -50,6 +53,8 @@ BEGIN
 		,DateCreated
 		,CreatedBy
 		,IdAppUser
+		,IdAccountGroup
+		,IdAccount
 		)
 	SELECT 1000
 		,@ClientName + ' ' + 'Quarterly customer service report'
@@ -58,6 +63,8 @@ BEGIN
 		,getdate()
 		,@IdAgent
 		,@IdAppUser
+		,@IdAccountGroup
+		,@IdAccount
 
 	SET @IdCampaign = SCOPE_IDENTITY()
 

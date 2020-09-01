@@ -29,7 +29,7 @@ BEGIN
 	-- interfering with SELECT statements.
 	SET NOCOUNT ON;
 
-	SELECT b.AdminGroup
+	SELECT DISTINCT b.AdminGroup
 		,b.IdAccount
 		,b.IdAccountGroup
 		,b.IdWebsite

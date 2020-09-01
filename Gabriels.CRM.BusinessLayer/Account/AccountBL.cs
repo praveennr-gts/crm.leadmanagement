@@ -252,7 +252,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			string exchangeServerEmail = null, string exchangeServerLogin = null, string exchangeServerPassword = null,
 			string exchangeServer = null, string leadRoutingEnabled = null, string instagramUrl = null,
 			string contactEmail = null, string contactMobile = null, string contactWebsite = null,
-			string profileImageUrl = null, decimal? salesGoal = null, decimal? rentalsGoal = null,
+			string profileImageUrl = null, string profileRoundelImageUrl = null,
+			decimal? salesGoal = null, decimal? rentalsGoal = null,
 			double? salesCommissionGoal = null, double? rentalsCommissionGoal = null, bool followUpSMS = false,
 			bool followUpEmail = false, bool followUpCalendar = false, bool includeMyListingInDailyQuickLook = false,
 			bool authorizeLogInAs = false, string googleSyncEnabledStartDate = null)
@@ -265,7 +266,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 						exchangeSyncRefreshToken, exchangeServerSyncEnabled, exchangeServerEmail, exchangeServerLogin,
 						string.IsNullOrEmpty(exchangeServerPassword) ? null : _encryptor.EncryptString(exchangeServerPassword),
 						exchangeServer, leadRoutingEnabled, instagramUrl, contactEmail, contactMobile, contactWebsite,
-						profileImageUrl, salesGoal, rentalsGoal, salesCommissionGoal, rentalsCommissionGoal,
+						profileImageUrl, profileRoundelImageUrl,
+						salesGoal, rentalsGoal, salesCommissionGoal, rentalsCommissionGoal,
 						followUpSMS, followUpEmail, followUpCalendar, includeMyListingInDailyQuickLook,
 						authorizeLogInAs, googleSyncEnabledStartDate) > 0;
 		}
@@ -315,11 +317,18 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 		public async Task<Tuple<IEnumerable<Agent>, int>> GetAgentsByTeamAsync(string idTeam, string searchTerm, int? maxNoOfAgents)
 		{
-			var user = _applicationUserProvider.GetApplicationUser();
-
-			var result = await _accountDAL.GetAgentsByTeamAsync(idTeam, user.CurrentContext.IdAppUserContext, searchTerm, maxNoOfAgents);
+			var result = await _accountDAL.GetAgentsByTeamAsync(idTeam, searchTerm, maxNoOfAgents);
 
 			return new Tuple<IEnumerable<Agent>, int>(Mapper.Map<IEnumerable<Agent>>(result.Item1), result.Item2);
+		}
+
+		public async Task<IEnumerable<Agent>> GetAgentsByTeamLeaderAsync(string searchTerm, int maxNoOfAgents = 50)
+		{
+			var idAppUserContext = _applicationUserProvider.GetApplicationUser().CurrentContext.IdAppUserContext;
+
+			var result = await _accountDAL.GetAgentsByTeamLeaderAsync(idAppUserContext, searchTerm, maxNoOfAgents);
+
+			return Mapper.Map<IEnumerable<Agent>>(result);
 		}
 
 		public async Task<Tuple<IEnumerable<Agent>, int>> GetAgentsByAccountDataAsync(int idAccount, string searchTerm, int? maxNoOfAgents)

@@ -57,7 +57,7 @@ namespace LeadManagement.ajax
 		internal const string DeleteContacts = "DeleteContacts";
 		internal const string ConvertContactToLead = "ConvertContactToLead";
 		private const string GetContactRelationshipTypes = "GetContactRelationshipTypes";
-		private const string GetContactCompaniesByIdWebsite = "GetContactCompaniesByIdWebsite"; // TODO
+		private const string GetContactCompaniesByIdWebsite = "GetContactCompaniesByIdWebsite";
 		private const string GetContactCompaniesBySearchTerm = "GetContactCompaniesBySearchTerm";
 		private const string GetContactTypesByIdWebsite = "GetContactTypesByIdWebsite";
 		private const string GetContactTypesByIdContact = "GetContactTypesByIdContact";

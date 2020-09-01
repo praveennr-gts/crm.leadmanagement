@@ -1,0 +1,10 @@
+IF NOT EXISTS (
+		SELECT *
+		FROM INFORMATION_SCHEMA.COLUMNS
+		WHERE TABLE_NAME = 'AppUser_ProfileInfo'
+			AND COLUMN_NAME = 'ProfileRoundelImageUrl'
+		)
+BEGIN
+	ALTER TABLE AppUser_ProfileInfo ADD ProfileRoundelImageUrl VARCHAR(MAX) NULL
+END
+GO

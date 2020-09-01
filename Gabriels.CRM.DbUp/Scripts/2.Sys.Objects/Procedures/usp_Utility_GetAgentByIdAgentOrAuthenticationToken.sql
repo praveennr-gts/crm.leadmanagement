@@ -91,6 +91,7 @@ BEGIN
 		,@PrivateListingsQueryAccountFilterType INT
 		,@CanViewTeamContacts BIT = 0
 		,@UserFeatureConfiguration VARCHAR(MAX)
+		,@ProfileRoundelImageUrl VARCHAR(MAX)
 
 	------------------------------------------------------------------------------------------------  
 	-- Get User  
@@ -112,6 +113,7 @@ BEGIN
 		,@LastName = a.LastName
 		,@UserFeatureConfiguration = c.Features
 		,@AuthorizeLogInAs = AuthorizeLogInAs
+		,@ProfileRoundelImageUrl = b.ProfileRoundelImageUrl
 	FROM dbo.AppUser a WITH (NOLOCK)
 	LEFT JOIN dbo.AppUser_ProfileInfo b WITH (NOLOCK) ON a.IdAppUser = b.IdAppUser
 	LEFT JOIN dbo.AppUser_Features c WITH (NOLOCK) ON a.IdAppUser = c.IdAppUser
@@ -517,6 +519,15 @@ s have earned us a reputation as skilled property consultants with an effective 
 				,CanViewTeamContacts = @CanViewTeamContacts
 				,AuthorizeLogInAs = @AuthorizeLogInAs
 				,AgentPhoneBroker = a.AgentPhoneBroker
+				,ProfileRoundelImageUrl = CASE 
+					WHEN ISNULL(@ProfileRoundelImageUrl, '') <> ''
+						THEN @ProfileRoundelImageUrl
+					ELSE CASE 
+							WHEN ISNULL(@ProfileImageUrl, '') = ''
+								THEN a.AgentPhoto
+							ELSE @ProfileImageUrl
+							END
+					END
 			FROM dbo.Cache_Agent a WITH (NOLOCK)
 			LEFT JOIN AppUser b WITH (NOLOCK) ON a.IdAccount = b.IdAccount
 				AND a.IdAccountGroup = b.IdAccountGroup
@@ -629,10 +640,18 @@ s have earned us a reputation as skilled property consultants with an effective 
 				,TeamName = ''
 				,CanViewTeamContacts = @CanViewTeamContacts
 				,AuthorizeLogInAs = @AuthorizeLogInAs
+				,ProfileRoundelImageUrl = CASE 
+					WHEN ISNULL(@ProfileRoundelImageUrl, '') <> ''
+						THEN @ProfileRoundelImageUrl
+					ELSE CASE 
+							WHEN ISNULL(@ProfileImageUrl, '') = ''
+								THEN @AccountLogo
+							ELSE @ProfileImageUrl
+							END
+					END
 		END
 	END
 END
-
 GO
 
 GRANT EXEC

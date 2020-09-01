@@ -91,9 +91,10 @@ BEGIN
 		,BrokerEmail = c.PrimaryContactEmail
 		,AgentDecodeSpokenLanguages = ISNULL(c.AgentDecodeSpokenLanguages, '')
 		,MobileAppCode = ISNULL(AD.MobileAppCode, '')
-		,AgentOfficeAccountWebsiteUrl = ISNULL(d.LocalSiteURL,'')
-		,TeamName = ISNULL(a.TeamName,'')
+		,AgentOfficeAccountWebsiteUrl = ISNULL(d.LocalSiteURL, '')
+		,TeamName = ISNULL(a.TeamName, '')
 		,AgentPhoneBroker = a.AgentPhoneBroker
+		,ProfileRoundelImageUrl = COALESCE(API.ProfileRoundelImageUrl, API.ProfileImageUrl, a.AgentPhoto)
 	FROM dbo.Cache_Agent a WITH (NOLOCK)
 	LEFT JOIN AppUser b WITH (NOLOCK) ON a.IdAccount = b.IdAccount
 		AND a.IdAccountGroup = b.IdAccountGroup

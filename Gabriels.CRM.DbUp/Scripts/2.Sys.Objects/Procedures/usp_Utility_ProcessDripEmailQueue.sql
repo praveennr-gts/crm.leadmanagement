@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_Utility_ProcessDripEmailQueue') IS NOT NULL
 	DROP PROCEDURE usp_Utility_ProcessDripEmailQueue
 GO
 
-CREATE PROCEDURE [dbo].[usp_Utility_ProcessDripEmailQueue]
+CREATE PROCEDURE [dbo].[usp_Utility_ProcessDripEmailQueue] @IdClient INT = 0
 AS
 BEGIN
 	DECLARE @ReadyToProcess INT
@@ -89,6 +89,7 @@ BEGIN
 	WHERE cr.Idwebsite IS NULL
 END
 GO
+
 GRANT EXEC
 	ON [dbo].usp_Utility_ProcessDripEmailQueue
 	TO [crm]

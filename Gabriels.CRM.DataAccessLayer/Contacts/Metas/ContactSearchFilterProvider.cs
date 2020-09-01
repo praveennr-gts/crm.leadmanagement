@@ -658,41 +658,56 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 									)
 								)
 							);
+	
+				var matchMinPrice = preferenceInfo.Price != null && preferenceInfo.Price.Max.HasValue
+				? new QueryContainerDescriptor<ContactESInfo>()
+					.Bool(boolDescriptor => boolDescriptor
+						.Should(new[]
+							{
+								new QueryContainerDescriptor<ContactESInfo>()
+									.Nested(nested => nested
+										.Path(p => p.Preference.ResidentialBuyer)
+										.Query(query => query.Bool(bool1 => bool1
+											.MustNot(mustNot => mustNot
+												.Exists(exists => exists
+													.Field(field => field.Preference.ResidentialBuyer.Price.Min)))))),
+								new QueryContainerDescriptor<ContactESInfo>()
+									.Nested(nested => nested
+										.Path(nestedPath => nestedPath.Preference.ResidentialBuyer)
+										.Query(query => query.Bool(bool2 => bool2
+											.Must(must => must
+												.Range(dr => dr
+													.Field(field => field.Preference.ResidentialBuyer.Price.Min)
+													.LessThanOrEquals(Convert.ToDouble(preferenceInfo.Price.Max)))))))
+							}
+						)
+					)
+				: null;
 
-
-				var minPriceExists = new QueryContainerDescriptor<ContactESInfo>().Exists(exists => exists.Field(field => field.Preference.ResidentialBuyer.Price.Min));
-
-				var matchMinPrice = preferenceInfo.Price != null && preferenceInfo.Price.Max.HasValue ?
-						!minPriceExists ||
-						new QueryContainerDescriptor<ContactESInfo>()
-							.Nested(n => n
-								.Path(p => p.Preference.ResidentialBuyer)
-								.Query(q => q
-									.Range(dr => dr
-										.Field(field => field.Preference.ResidentialBuyer.Price.Min)
-										.LessThanOrEquals(Convert.ToDouble(preferenceInfo.Price.Max))
-									)
-								)
-							)
-						: null;
-
-
-				var maxPriceExists = new QueryContainerDescriptor<ContactESInfo>().Exists(exists => exists.Field(field => field.Preference.ResidentialBuyer.Price.Max));
-
-				var matchMaxPrice = preferenceInfo.Price != null && preferenceInfo.Price.Min.HasValue ?
-						!maxPriceExists ||
-						new QueryContainerDescriptor<ContactESInfo>()
-							.Nested(n => n
-								.Path(p => p.Preference.ResidentialBuyer)
-								.Query(q => q
-									.Range(dr => dr
-										.Field(field => field.Preference.ResidentialBuyer.Price.Max)
-										.GreaterThanOrEquals(Convert.ToDouble(preferenceInfo.Price.Min))
-									)
-								)
-							)
-						: null;
-
+				var matchMaxPrice = preferenceInfo.Price != null && preferenceInfo.Price.Min.HasValue
+				? new QueryContainerDescriptor<ContactESInfo>()
+					.Bool(boolDescriptor => boolDescriptor
+						.Should(new[]
+							{
+								new QueryContainerDescriptor<ContactESInfo>()
+									.Nested(nested => nested
+										.Path(p => p.Preference.ResidentialBuyer)
+										.Query(query => query.Bool(bool1 => bool1
+											.MustNot(mustNot => mustNot
+												.Exists(exists => exists
+													.Field(field => field.Preference.ResidentialBuyer.Price.Max)))))),
+								new QueryContainerDescriptor<ContactESInfo>()
+									.Nested(nested => nested
+										.Path(nestedPath => nestedPath.Preference.ResidentialBuyer)
+										.Query(query => query.Bool(bool2 => bool2
+											.Must(must => must
+												.Range(dr => dr
+													.Field(field => field.Preference.ResidentialBuyer.Price.Max)
+													.GreaterThanOrEquals(Convert.ToDouble(preferenceInfo.Price.Min)))))))
+							}
+						)
+					)
+				: null;
 
 
 				return matchBathrooms && matchBedrooms && matchMinPrice && matchMaxPrice;

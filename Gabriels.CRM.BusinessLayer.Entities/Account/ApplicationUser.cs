@@ -88,6 +88,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Account
 		public string AgentDecodeSpokenLanguages { get; set; }
 
 		public string ProfileImageUrl { get; set; }
+		public string ProfileRoundelImageUrl { get; set; }
 
 		public int UTCOffsetMinutes { get; set; }
 
