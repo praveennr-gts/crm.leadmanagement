@@ -52,8 +52,26 @@ namespace Gabriels.CRM.LeadService
 		/// <returns>The string response message.</returns>
 		public ResponseMessage CRMPostZtcLead(ZtcLead ztcLead)
 		{
+			string ztcPosted = "";
 			try
 			{
+				DataContractJsonSerializer jsonSerializer = new DataContractJsonSerializer(typeof(ZtcLead));				
+				using (MemoryStream ms = new MemoryStream())
+				{
+					jsonSerializer.WriteObject(ms, ztcLead);
+					ztcPosted = Encoding.Default.GetString(ms.ToArray());
+				}
+				ExceptionLogger.LogException(new CRMException(String.Format("ZTCLeadData {0}", ztcPosted)));
+			}
+			catch (Exception ex)
+			{
+				ExceptionLogger.LogException(new CRMException("Logging ZtcLead exception", ex));
+				// we should try to process lead anyways
+			}
+
+			try
+			{				
+
 				if (ztcLead.IdWebsite > 0
 					&& !String.IsNullOrEmpty(ztcLead.Name)
 					&& !String.IsNullOrEmpty(ztcLead.Email)
@@ -62,16 +80,8 @@ namespace Gabriels.CRM.LeadService
 					return LeadDAL.ProcessLead(ztcLead);
 				}
 
-				DataContractJsonSerializer jsonSerializer = new DataContractJsonSerializer(typeof(ZtcLead));
-				string ztcPosted = "";
-				using (MemoryStream ms = new MemoryStream())
-				{
-					jsonSerializer.WriteObject(ms, ztcLead);
-					ztcPosted = Encoding.Default.GetString(ms.ToArray());
-				}
 				ExceptionLogger.LogException(new CRMException(String.Format("Invalid ZTCLeadData {0}", ztcPosted)));
 				return new ResponseMessage { Success = false, Message = "Invalid ZTCLeadData" };
-
 
 			}
 			catch (Exception ex)
@@ -88,12 +98,21 @@ namespace Gabriels.CRM.LeadService
 		public ResponseMessage CRMSubmitLead()
 		{
 			var res = new ResponseMessage() { Success = false, IdLead = -1 };
+			var reqQueryStr = HttpContext.Current.Request.QueryString;
+			var reqUserAgentHeader = HttpContext.Current.Request.UserAgent;
 
 			try
 			{
-				var reqQueryStr = HttpContext.Current.Request.QueryString;
-				var reqUserAgentHeader = HttpContext.Current.Request.UserAgent;
+				ExceptionLogger.LogException(new CRMException(String.Format("LeadData {0}", reqQueryStr.ToString())));
+			}
+			catch (Exception ex)
+			{
+				ExceptionLogger.LogException(new CRMException("Logging LeadData exception", ex));
+				// we should try to process lead anyways
+			}
 
+			try
+			{
 				if (!Validate(reqQueryStr))
 				{
 					throw new HttpRequestValidationException("InvalidLeadData");
