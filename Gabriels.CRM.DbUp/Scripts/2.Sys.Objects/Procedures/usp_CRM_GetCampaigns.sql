@@ -196,7 +196,10 @@ BEGIN
 		INNER JOIN dbo.Queue_DripEmail qd WITH (NOLOCK) ON a.IdCampaign = qd.IdCampaign
 		LEFT JOIN @ChildRoles CR ON CR.IdAgent = a.CreatedBy
 		WHERE (
-				((a.CreatedBy = ISNULL(@IdAgent, a.CreatedBy)) AND @IsSecondaryOwners=0)
+				(
+					(a.CreatedBy = ISNULL(@IdAgent, a.CreatedBy))
+					AND @IsSecondaryOwners = 0
+					)
 				OR qd.AuthenticationToken = @AuthenticationToken
 				OR CR.IdAgent IS NOT NULL
 				)
@@ -216,9 +219,9 @@ BEGIN
 				OR CAST(ISNULL(@ShowActive, 'N') AS CHAR) = 'N'
 				)
 			AND 1 = CASE 
-				WHEN ISNULL(@SearchTerm, '') = ''
+				WHEN @SearchTerm IS NULL
 					THEN 1
-				WHEN Convert(VARCHAR, a.Name) LIKE '%' + @SearchTerm + '%'
+				WHEN a.Name LIKE '%' + @SearchTerm + '%'
 					THEN 1
 				ELSE 0
 				END
@@ -236,14 +239,35 @@ BEGIN
 			,CNT
 			,LastDateValidated
 			)
-		SELECT IdCampaign = a.IdCampaign
+		SELECT IdCampaign = c.IdCampaign
+			,ValidationStatus = 0
+			,CNT = COUNT(*)
+			,LastDateValidated = MAX(a.DateValidated)
+		FROM #MassEmailFilteredCampaigns c WITH (NOLOCK)
+		INNER JOIN dbo.CampaignEmail a WITH (NOLOCK) ON a.IdCampaign = c.IdCampaign
+		GROUP BY c.IdCampaign
+		
+		UNION
+		
+		SELECT IdCampaign = c.IdCampaign
 			,ValidationStatus = a.ValidationStatus
 			,CNT = COUNT(*)
 			,LastDateValidated = MAX(a.DateValidated)
-		FROM dbo.Campaign b WITH (NOLOCK)
-		INNER JOIN #MassEmailFilteredCampaigns c WITH (NOLOCK) ON b.IdCampaign = c.IdCampaign
+		FROM #MassEmailFilteredCampaigns c WITH (NOLOCK)
 		INNER JOIN dbo.CampaignEmail a WITH (NOLOCK) ON a.IdCampaign = c.IdCampaign
-		GROUP BY a.IdCampaign
+		WHERE a.ValidationStatus = - 1
+		GROUP BY c.IdCampaign
+			,a.ValidationStatus
+		
+		UNION
+		
+		SELECT IdCampaign = c.IdCampaign
+			,ValidationStatus = a.ValidationStatus
+			,CNT = COUNT(DISTINCT a.IdCampaignEmail)
+			,LastDateValidated = MAX(a.DateLogged)
+		FROM #MassEmailFilteredCampaigns c WITH (NOLOCK)
+		INNER JOIN dbo.CampaignEmailImpressions a WITH (NOLOCK) ON a.IdCampaign = c.IdCampaign
+		GROUP BY c.IdCampaign
 			,a.ValidationStatus
 	END
 
@@ -340,7 +364,7 @@ BEGIN
 				,DateCreated = a.DateCreated
 				,CreatedBy = a.CreatedBy
 				,IdAppuser = ISNULL(a.IdAppuser, '')
-				,EmailSent = ISNULL(c.CNT, 0) + ISNULL(d.CNT, 0) + ISNULL(e.CNT, 0) + ISNULL(f.CNT, 0)
+				,EmailSent = ISNULL(c.CNT, 0)
 				,EmailOpened = ISNULL(d.CNT, 0) + ISNULL(e.CNT, 0) + ISNULL(f.CNT, 0)
 				,EmailClicked = ISNULL(e.CNT, 0)
 				,EmailUnsubscribed = ISNULL(f.CNT, 0)
@@ -453,6 +477,7 @@ BEGIN
 		ORDER BY a.Name
 	END
 END
+GO
 
 GRANT EXEC
 	ON [dbo].usp_CRM_GetCampaigns

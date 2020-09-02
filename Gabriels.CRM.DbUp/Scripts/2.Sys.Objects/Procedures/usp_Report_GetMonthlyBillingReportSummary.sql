@@ -13,8 +13,8 @@ CREATE PROCEDURE [dbo].[usp_Report_GetMonthlyBillingReportSummary] --434,435,0,'
 	,@IdAccount INT
 	,@IdUser INT
 	,@StartDate DATETIME
-	,@EndDate DATETIME
-AS
+	,@EndDate DATETIME AS
+
 BEGIN
 	SET @EndDate = DATEADD(dd, 1, @EndDate)
 
@@ -49,19 +49,37 @@ BEGIN
 	LEFT JOIN GTS_CustomerLaunch c ON a.idlead = c.idlead
 		AND c.IdLaunchStatus = 1200
 
-	SELECT idwebsite
+	SELECT CASE 
+			WHEN B.CorpIdWebsite IS NOT NULL
+				THEN B.CorpIdWebsite
+			ELSE A.Idwebsite
+			END IdWebsite
 		,count(*) AS 'AgentCount'
 	INTO #AgentCount
-	FROM CRM_Listings.dbo.History_Agents_Data
+	FROM CRM_Listings.dbo.History_Agents_Data A
+	LEFT JOIN CRM.dbo.Configuration_CorpRegionWebsiteMapping B ON A.Idwebsite = B.RegionIdWebsite
 	WHERE convert(DATE, dateadd(mm, 1, dateadd(dd, - DAY(@StartDate) + 1, @StartDate)), 101) = convert(DATE, DateTimeProcessed)
-	GROUP BY idwebsite
+	GROUP BY CASE 
+			WHEN B.CorpIdWebsite IS NOT NULL
+				THEN B.CorpIdWebsite
+			ELSE A.Idwebsite
+			END
 
-	SELECT idwebsite
+	SELECT CASE 
+			WHEN B.CorpIdWebsite IS NOT NULL
+				THEN B.CorpIdWebsite
+			ELSE A.Idwebsite
+			END IdWebsite
 		,count(*) AS 'PAWCount'
 	INTO #PAWCount
-	FROM dbo.GTS_Billing_PAW
+	FROM dbo.GTS_Billing_PAW A
+	LEFT JOIN CRM.dbo.Configuration_CorpRegionWebsiteMapping B ON A.Idwebsite = B.RegionIdWebsite
 	WHERE convert(DATE, SnapShotDate) = CAST(LEFT(DATEADD(m, 1, @StartDate - DAY(@StartDate) + 1), 11) AS DATE)
-	GROUP BY idwebsite
+	GROUP BY CASE 
+			WHEN B.CorpIdWebsite IS NOT NULL
+				THEN B.CorpIdWebsite
+			ELSE A.Idwebsite
+			END
 
 	SELECT Idwebsite
 		,TotalUser
@@ -80,27 +98,39 @@ BEGIN
 		,[# of Dedicated Domain Purchased] NVARCHAR(500)
 		)
 
+	SELECT LEFT(IdListing, 3) IdWebsite
+		,InitialDedicatedDomain
+		,DateCreated
+		,DateAddedInitialDedicatedDomain
+		,RenewedDate
+		,WebsiteUrl
+		,DedicatedDomain
+	INTO #Listing_PropertyWebsite
+	FROM [CRM].[dbo].Listing_PropertyWebsite
+	WHERE Processstatus = 1
+		AND IncludeBilling = 1
+
+	UPDATE A
+	SET A.IdWebsite = B.CorpIdWebsite
+	FROM #Listing_PropertyWebsite A
+	INNER JOIN CRM.dbo.Configuration_CorpRegionWebsiteMapping B ON A.IdWebsite = B.RegionIdWebsite
+
 	INSERT INTO #TEMP (
 		IdWebsite
 		,[# of Property Website Created]
 		,[# of Dedicated Domain Purchased]
 		)
-	SELECT LEFT(a.IdListing, 3)
-		,COUNT(IdPropertyWebsite)
+	SELECT IdWebsite
+		,COUNT(IdWebsite)
 		,SUM(CASE 
 				WHEN ISNULL(InitialDedicatedDomain, '') = ''
 					THEN 0
 				ELSE 1
 				END)
-	FROM [CRM].[dbo].Listing_PropertyWebsite a
-	--LEFT JOIN [CRM].[dbo].Listing_PropertyWebsite_AdditionalDomain b
-	--ON a.IdListing = b.IdListing AND LEFT(a.IdListing, 3)= b.IdWebsite
-	WHERE a.DateCreated BETWEEN @StartDate
+	FROM #Listing_PropertyWebsite
+	WHERE DateCreated BETWEEN @StartDate
 			AND @EndDate
-		AND Processstatus = 1
-		AND IncludeBilling = 1
-	--AND b.DateCreated BETWEEN @StartDate AND @EndDate
-	GROUP BY LEFT(a.IdListing, 3)
+	GROUP BY IdWebsite
 
 	------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 	----UPDATE THE CLIENT NAME
@@ -114,6 +144,17 @@ BEGIN
 	------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 	----GET THE ADDITIONAL DOMAIN DETAILS
 	------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+	SELECT IdWebsite
+	INTO #Listing_PropertyWebsite_AdditionalDomain
+	FROM [CRM].[dbo].Listing_PropertyWebsite_AdditionalDomain
+	WHERE DateCreated BETWEEN @StartDate
+			AND @EndDate
+
+	UPDATE A
+	SET A.IdWebsite = B.CorpIdWebsite
+	FROM #Listing_PropertyWebsite_AdditionalDomain A
+	INNER JOIN CRM.dbo.Configuration_CorpRegionWebsiteMapping B ON A.IdWebsite = B.RegionIdWebsite
+
 	CREATE TABLE #TEMP1 (
 		Id INT Identity
 		,IdWebsite INT
@@ -129,15 +170,13 @@ BEGIN
 	FROM (
 		SELECT IdWebsite
 			,1 CNT
-		FROM [CRM].[dbo].Listing_PropertyWebsite_AdditionalDomain
-		WHERE DateCreated BETWEEN @StartDate
-				AND @EndDate
+		FROM #Listing_PropertyWebsite_AdditionalDomain
 		
 		UNION ALL
 		
-		SELECT LEFT(IdListing, 3)
+		SELECT IdWebsite
 			,1
-		FROM [CRM].[dbo].Listing_PropertyWebsite
+		FROM #Listing_PropertyWebsite
 		WHERE (
 				DateCreated < @StartDate
 				OR DateCreated > @EndDate
@@ -145,8 +184,6 @@ BEGIN
 			AND DateAddedInitialDedicatedDomain BETWEEN @StartDate
 				AND @EndDate
 			AND ISNULL(InitialDedicatedDomain, '') <> ''
-			AND Processstatus = 1
-			AND IncludeBilling = 1
 		) A
 	GROUP BY IdWebSite
 
@@ -165,7 +202,7 @@ BEGIN
 		,[# of Property website renewed]
 		,[# of Dedicated Domain renewed]
 		)
-	SELECT LEFT(IdListing, 3)
+	SELECT IdWebsite
 		,SUM(CASE 
 				WHEN (
 						ISNULL(RenewedDate, '') <> ''
@@ -182,12 +219,10 @@ BEGIN
 					THEN 1
 				ELSE 0
 				END)
-	FROM [CRM].[dbo].Listing_PropertyWebsite
+	FROM #Listing_PropertyWebsite
 	WHERE RenewedDate BETWEEN @StartDate
 			AND @EndDate
-		AND Processstatus = 1
-		AND IncludeBilling = 1
-	GROUP BY LEFT(IdListing, 3)
+	GROUP BY IdWebsite
 
 	------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 	----COMBINED BOTH THE TABLES

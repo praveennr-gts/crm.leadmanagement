@@ -219,7 +219,6 @@
     <Compile Include="Contacts\Metas\ContactsFieldSuffixProvider.cs" />
     <Compile Include="Contacts\Metas\IContactsFieldSuffixProvider.cs" />
     <Compile Include="DataAccessLayerModule.cs" />
-    <Compile Include="DataMiddleware\ConnectionProviderDAL.cs" />
     <Compile Include="Deals\DealsDAL.cs" />
     <Compile Include="EnviromentVariables\EnviromentVariablesDAL.cs" />
     <Compile Include="EWS\EWSDAL.cs" />

@@ -11,21 +11,10 @@ GO
 CREATE PROCEDURE [dbo].[usp_RefreshListingAlertData]
 AS
 BEGIN
-	--EXEC usp_LogMessage 'Daily Refresh', 'CRM Alerts', 'Alerts Data Refresh Started'	
-	--	INSERT INTO Archive_ListingAlert_Data(DateAdded,IdCampaign,IdListing,Address,AddrCity,AddrStateAbbr,AddressFormatted,
-	--	AddrZip,PropertyThumbnail,Photos,NameCountryISO3,OpenHouseDate,OpenHouseTime,Bedroom,BathsFull,BathsPartial,Price,
-	--	CommentsShort,CommentsLong,PostedDaysAgo,CBSAName,AgentPhoto,AgentName,AgentTitle,AgentDesignation,AgentPhoneMobile,
-	--	AgentPhonePrimary,AgentPhoneOffice,AgentEmail,AgentUrl,ListingType,ListingUrl,ListingTitle,Latitude,Longitude)
-	--	SELECT DateAdded,IdCampaign,IdListing,Address,AddrCity,AddrStateAbbr,AddressFormatted,
-	--	AddrZip,PropertyThumbnail,Photos,NameCountryISO3,OpenHouseDate,OpenHouseTime,Bedroom,BathsFull,BathsPartial,Price,
-	--	CommentsShort,CommentsLong,PostedDaysAgo,CBSAName,AgentPhoto,AgentName,AgentTitle,AgentDesignation,AgentPhoneMobile,
-	--	AgentPhonePrimary,AgentPhoneOffice,AgentEmail,AgentUrl,ListingType,ListingUrl,ListingTitle,Latitude,Longitude
-	--	FROM ListingAlert_Data  WITH(NOLOCK)
-	--	Truncate table ListingAlert_Data
 	SELECT *
 	INTO #ListingAlert_Data
 	FROM ListingAlert_Data
-	WHERE 1 = 0
+	WHERE 1 = 0;
 
 	INSERT INTO #ListingAlert_Data (
 		DateAdded
@@ -66,154 +55,218 @@ BEGIN
 		,ListingAlertType
 		,DisplayAddress
 		,AddrNeighborhood
+		,Agent1Name
+		,Agent1Email
+		,Agent1PhoneMobile
+		,Agent1PhoneOffice
+		,Agent2Name
+		,Agent2Email
+		,Agent2PhoneMobile
+		,Agent2PhoneOffice
+		,Agent3Name
+		,Agent3Email
+		,Agent3PhoneMobile
+		,Agent3PhoneOffice
+		,Agent4Name
+		,Agent4Email
+		,Agent4PhoneMobile
+		,Agent4PhoneOffice
 		)
-	SELECT DISTINCT getdate()
-		,subscriptionid
-		,ListingId
-		,Address
-		,AddrCity
-		,AddrStateAbbr
-		,AddressFormatted
-		,AddrZip
-		,PropertyThumbnail
-		,LPhotoURL
-		,CountryAbbr
-		,OhDate1
-		,OhTime1
-		,BedRooms
-		,BathRooms
-		,BathsPartial
-		,Price
-		,CommentsShort
-		,CommentsLong
-		,DaysOnMarket
-		,CBSAName
-		,AgentPhoto
-		,AgentName
-		,AgentTitle
-		,AgentDesignation
-		,AgentPhoneMobile
-		,AgentPhonePrimary
-		,AgentPhoneOffice
-		,AgentEmail1
-		,CASE 
-			WHEN Ros = 'S'
+	SELECT DISTINCT DateAdded = GETDATE()
+		,IdCampaign = SubscriptionId
+		,IdListing = ListingId
+		,Address = Address
+		,AddrCity = AddrCity
+		,AddrStateAbbr = AddrStateAbbr
+		,AddressFormatted = AddressFormatted
+		,AddrZip = AddrZip
+		,PropertyThumbnail = PropertyThumbnail
+		,Photos = LPhotoURL
+		,NameCountryISO3 = CountryAbbr
+		,OpenHouseDate = OhDate1
+		,OpenHouseTime = OhTime1
+		,Bedroom = BedRooms
+		,BathsFull = BathRooms
+		,BathsPartial = BathsPartial
+		,Price = Price
+		,CommentsShort = CommentsShort
+		,CommentsLong = CommentsLong
+		,PostedDaysAgo = DaysOnMarket
+		,CBSAName = CBSAName
+		,AgentPhoto = AgentPhoto
+		,AgentName = AgentName
+		,AgentTitle = AgentTitle
+		,AgentDesignation = AgentDesignation
+		,AgentPhoneMobile = AgentPhoneMobile
+		,AgentPhonePrimary = AgentPhonePrimary
+		,AgentPhoneOffice = AgentPhoneOffice
+		,AgentEmail1 = AgentEmail1
+		,ListingType = CASE 
+			WHEN RoS = 'S'
 				THEN 'Sales'
-			WHEN ROS = 'R'
+			WHEN RoS = 'R'
 				THEN 'Rental'
 			ELSE ''
 			END
-		,DetailsUrl
-		,ISNULL(Address, '') + ISNULL(', ' + AddrCity, '') + ISNULL(', ' + AddrStateAbbr, '') + ISNULL(', ' + AddrZip, '')
-		,Latitude
-		,Longitude
-		,stuff(coalesce(', ' + nullif(Address, ''), '') + coalesce(', ' + nullif(AddrCity, ''), '') + coalesce(', ' + nullif(AddrState, ''), '') + coalesce(', ' + nullif(AddrZip, ''), ''), 1, 1, '')
-		,ListingType
-		,DisplayAddress
-		,AddrNeighborhood
-	FROM [10.80.0.127].CRM_AlertNS.dbo.NSCurrentNotifications_SaveSearches_Daily_V2 a WITH (NOLOCK)
-	INNER JOIN Process_ListingAlert b WITH (NOLOCK) ON a.subscriptionid = b.idcampaign
-		AND b.frequency = 0
+		,ListingUrl = DetailsUrl
+		,ListingTitle = ISNULL(Address, '') + ISNULL(', ' + AddrCity, '') + ISNULL(', ' + AddrStateAbbr, '') + ISNULL(', ' + AddrZip, '')
+		,Latitude = Latitude
+		,Longitude = Longitude
+		,AddressDisplay = STUFF(COALESCE(', ' + NULLIF(Address, ''), '') + COALESCE(', ' + NULLIF(AddrCity, ''), '') + COALESCE(', ' + NULLIF(AddrState, ''), '') + COALESCE(', ' + NULLIF(AddrZip, ''), ''), 1, 1, '')
+		,ListingAlertType = ListingType
+		,DisplayAddress = DisplayAddress
+		,AddrNeighborhood = AddrNeighborhood
+		,Agent1Name = a.Agent1Name
+		,Agent1Email = a.Agent1Email
+		,Agent1PhoneMobile = a.Agent1PhoneMobile
+		,Agent1PhoneOffice = a.Agent1PhoneOffice
+		,Agent2Name = a.Agent2Name
+		,Agent2Email = a.Agent2Email
+		,Agent2PhoneMobile = a.Agent2PhoneMobile
+		,Agent2PhoneOffice = a.Agent2PhoneOffice
+		,Agent3Name = a.Agent3Name
+		,Agent3Email = a.Agent3Email
+		,Agent3PhoneMobile = a.Agent3PhoneMobile
+		,Agent3PhoneOffice = a.Agent3PhoneOffice
+		,Agent4Name = a.Agent4Name
+		,Agent4Email = a.Agent4Email
+		,Agent4PhoneMobile = a.Agent4PhoneMobile
+		,Agent4PhoneOffice = a.Agent4PhoneOffice
+	FROM [ext].[vw_NSCurrentNotifications_SaveSearches_Daily_V2] a
+	INNER JOIN Process_ListingAlert b ON a.SubscriptionId = b.IdCampaign
+		AND b.Frequency = 0
 	
 	UNION
 	
-	SELECT DISTINCT getdate()
-		,subscriptionid
-		,ListingId
-		,Address
-		,AddrCity
-		,AddrStateAbbr
-		,AddressFormatted
-		,AddrZip
-		,PropertyThumbnail
-		,LPhotoURL
-		,CountryAbbr
-		,OhDate1
-		,OhTime1
-		,BedRooms
-		,BathRooms
-		,BathsPartial
-		,Price
-		,CommentsShort
-		,CommentsLong
-		,DaysOnMarket
-		,CBSAName
-		,AgentPhoto
-		,AgentName
-		,AgentTitle
-		,AgentDesignation
-		,AgentPhoneMobile
-		,AgentPhonePrimary
-		,AgentPhoneOffice
-		,AgentEmail1
-		,CASE 
-			WHEN Ros = 'S'
+	SELECT DISTINCT DateAdded = GETDATE()
+		,IdCampaign = SubscriptionId
+		,IdListing = ListingId
+		,Address = Address
+		,AddrCity = AddrCity
+		,AddrStateAbbr = AddrStateAbbr
+		,AddressFormatted = AddressFormatted
+		,AddrZip = AddrZip
+		,PropertyThumbnail = PropertyThumbnail
+		,Photos = LPhotoURL
+		,NameCountryISO3 = CountryAbbr
+		,OpenHouseDate = OhDate1
+		,OpenHouseTime = OhTime1
+		,Bedroom = BedRooms
+		,BathsFull = BathRooms
+		,BathsPartial = BathsPartial
+		,Price = Price
+		,CommentsShort = CommentsShort
+		,CommentsLong = CommentsLong
+		,PostedDaysAgo = DaysOnMarket
+		,CBSAName = CBSAName
+		,AgentPhoto = AgentPhoto
+		,AgentName = AgentName
+		,AgentTitle = AgentTitle
+		,AgentDesignation = AgentDesignation
+		,AgentPhoneMobile = AgentPhoneMobile
+		,AgentPhonePrimary = AgentPhonePrimary
+		,AgentPhoneOffice = AgentPhoneOffice
+		,AgentEmail1 = AgentEmail1
+		,ListingType = CASE 
+			WHEN RoS = 'S'
 				THEN 'Sales'
-			WHEN ROS = 'R'
+			WHEN RoS = 'R'
 				THEN 'Rental'
 			ELSE ''
 			END
-		,DetailsUrl
-		,ISNULL(Address, '') + ISNULL(', ' + AddrCity, '') + ISNULL(', ' + AddrStateAbbr, '') + ISNULL(', ' + AddrZip, '')
-		,Latitude
-		,Longitude
-		,stuff(coalesce(', ' + nullif(Address, ''), '') + coalesce(', ' + nullif(AddrCity, ''), '') + coalesce(', ' + nullif(AddrState, ''), '') + coalesce(', ' + nullif(AddrZip, ''), ''), 1, 1, '')
-		,ListingType
-		,DisplayAddress
-		,AddrNeighborhood
-	FROM [10.80.0.127].CRM_AlertNS.dbo.NSCurrentNotifications_SaveSearches_Weekly_V2 a WITH (NOLOCK)
-	INNER JOIN Process_ListingAlert b WITH (NOLOCK) ON a.subscriptionid = b.idcampaign
-		AND b.frequency = 1
+		,ListingUrl = DetailsUrl
+		,ListingTitle = ISNULL(Address, '') + ISNULL(', ' + AddrCity, '') + ISNULL(', ' + AddrStateAbbr, '') + ISNULL(', ' + AddrZip, '')
+		,Latitude = Latitude
+		,Longitude = Longitude
+		,AddressDisplay = STUFF(COALESCE(', ' + NULLIF(Address, ''), '') + COALESCE(', ' + NULLIF(AddrCity, ''), '') + COALESCE(', ' + NULLIF(AddrState, ''), '') + COALESCE(', ' + NULLIF(AddrZip, ''), ''), 1, 1, '')
+		,ListingAlertType = ListingType
+		,DisplayAddress = DisplayAddress
+		,AddrNeighborhood = AddrNeighborhood
+		,Agent1Name = a.Agent1Name
+		,Agent1Email = a.Agent1Email
+		,Agent1PhoneMobile = a.Agent1PhoneMobile
+		,Agent1PhoneOffice = a.Agent1PhoneOffice
+		,Agent2Name = a.Agent2Name
+		,Agent2Email = a.Agent2Email
+		,Agent2PhoneMobile = a.Agent2PhoneMobile
+		,Agent2PhoneOffice = a.Agent2PhoneOffice
+		,Agent3Name = a.Agent3Name
+		,Agent3Email = a.Agent3Email
+		,Agent3PhoneMobile = a.Agent3PhoneMobile
+		,Agent3PhoneOffice = a.Agent3PhoneOffice
+		,Agent4Name = a.Agent4Name
+		,Agent4Email = a.Agent4Email
+		,Agent4PhoneMobile = a.Agent4PhoneMobile
+		,Agent4PhoneOffice = a.Agent4PhoneOffice
+	FROM [ext].[vw_NSCurrentNotifications_SaveSearches_Weekly_V2] a
+	INNER JOIN Process_ListingAlert b ON a.SubscriptionId = b.IdCampaign
+		AND b.Frequency = 1
 	
 	UNION
 	
-	SELECT DISTINCT getdate()
-		,subscriptionid
-		,ListingId
-		,Address
-		,AddrCity
-		,AddrStateAbbr
-		,AddressFormatted
-		,AddrZip
-		,PropertyThumbnail
-		,LPhotoURL
-		,CountryAbbr
-		,OhDate1
-		,OhTime1
-		,BedRooms
-		,BathRooms
-		,BathsPartial
-		,Price
-		,CommentsShort
-		,CommentsLong
-		,DaysOnMarket
-		,CBSAName
-		,AgentPhoto
-		,AgentName
-		,AgentTitle
-		,AgentDesignation
-		,AgentPhoneMobile
-		,AgentPhonePrimary
-		,AgentPhoneOffice
-		,AgentEmail1
-		,CASE 
-			WHEN Ros = 'S'
+	SELECT DISTINCT DateAdded = GETDATE()
+		,IdCampaign = SubscriptionId
+		,IdListing = ListingId
+		,Address = Address
+		,AddrCity = AddrCity
+		,AddrStateAbbr = AddrStateAbbr
+		,AddressFormatted = AddressFormatted
+		,AddrZip = AddrZip
+		,PropertyThumbnail = PropertyThumbnail
+		,Photos = LPhotoURL
+		,NameCountryISO3 = CountryAbbr
+		,OpenHouseDate = OhDate1
+		,OpenHouseTime = OhTime1
+		,Bedroom = BedRooms
+		,BathsFull = BathRooms
+		,BathsPartial = BathsPartial
+		,Price = Price
+		,CommentsShort = CommentsShort
+		,CommentsLong = CommentsLong
+		,PostedDaysAgo = DaysOnMarket
+		,CBSAName = CBSAName
+		,AgentPhoto = AgentPhoto
+		,AgentName = AgentName
+		,AgentTitle = AgentTitle
+		,AgentDesignation = AgentDesignation
+		,AgentPhoneMobile = AgentPhoneMobile
+		,AgentPhonePrimary = AgentPhonePrimary
+		,AgentPhoneOffice = AgentPhoneOffice
+		,AgentEmail1 = AgentEmail1
+		,ListingType = CASE 
+			WHEN RoS = 'S'
 				THEN 'Sales'
-			WHEN ROS = 'R'
+			WHEN RoS = 'R'
 				THEN 'Rental'
 			ELSE ''
 			END
-		,DetailsUrl
-		,ISNULL(Address, '') + ISNULL(', ' + AddrCity, '') + ISNULL(', ' + AddrStateAbbr, '') + ISNULL(', ' + AddrZip, '')
-		,Latitude
-		,Longitude
-		,stuff(coalesce(', ' + nullif(Address, ''), '') + coalesce(', ' + nullif(AddrCity, ''), '') + coalesce(', ' + nullif(AddrState, ''), '') + coalesce(', ' + nullif(AddrZip, ''), ''), 1, 1, '')
-		,ListingType
-		,DisplayAddress
-		,AddrNeighborhood
-	FROM [10.80.0.127].CRM_AlertNS.dbo.NSCurrentNotifications_SaveSearches_Monthly_V2 a WITH (NOLOCK)
-	INNER JOIN Process_ListingAlert b WITH (NOLOCK) ON a.subscriptionid = b.idcampaign
-		AND b.frequency = 2
+		,ListingUrl = DetailsUrl
+		,ListingTitle = ISNULL(Address, '') + ISNULL(', ' + AddrCity, '') + ISNULL(', ' + AddrStateAbbr, '') + ISNULL(', ' + AddrZip, '')
+		,Latitude = Latitude
+		,Longitude = Longitude
+		,AddressDisplay = STUFF(COALESCE(', ' + NULLIF(Address, ''), '') + COALESCE(', ' + NULLIF(AddrCity, ''), '') + COALESCE(', ' + NULLIF(AddrState, ''), '') + COALESCE(', ' + NULLIF(AddrZip, ''), ''), 1, 1, '')
+		,ListingAlertType = ListingType
+		,DisplayAddress = DisplayAddress
+		,AddrNeighborhood = AddrNeighborhood
+		,Agent1Name = a.Agent1Name
+		,Agent1Email = a.Agent1Email
+		,Agent1PhoneMobile = a.Agent1PhoneMobile
+		,Agent1PhoneOffice = a.Agent1PhoneOffice
+		,Agent2Name = a.Agent2Name
+		,Agent2Email = a.Agent2Email
+		,Agent2PhoneMobile = a.Agent2PhoneMobile
+		,Agent2PhoneOffice = a.Agent2PhoneOffice
+		,Agent3Name = a.Agent3Name
+		,Agent3Email = a.Agent3Email
+		,Agent3PhoneMobile = a.Agent3PhoneMobile
+		,Agent3PhoneOffice = a.Agent3PhoneOffice
+		,Agent4Name = a.Agent4Name
+		,Agent4Email = a.Agent4Email
+		,Agent4PhoneMobile = a.Agent4PhoneMobile
+		,Agent4PhoneOffice = a.Agent4PhoneOffice
+	FROM [ext].[vw_NSCurrentNotifications_SaveSearches_Monthly_V2] a
+	INNER JOIN Process_ListingAlert b ON a.SubscriptionId = b.IdCampaign
+		AND b.Frequency = 2
 
 	INSERT INTO ListingAlert_Data (
 		DateAdded
@@ -256,31 +309,47 @@ BEGIN
 		,ListingAlertType
 		,DisplayAddress
 		,AddrNeighborhood
+		,Agent1Name
+		,Agent1Email
+		,Agent1PhoneMobile
+		,Agent1PhoneOffice
+		,Agent2Name
+		,Agent2Email
+		,Agent2PhoneMobile
+		,Agent2PhoneOffice
+		,Agent3Name
+		,Agent3Email
+		,Agent3PhoneMobile
+		,Agent3PhoneOffice
+		,Agent4Name
+		,Agent4Email
+		,Agent4PhoneMobile
+		,Agent4PhoneOffice
 		)
-	SELECT DISTINCT getdate()
-		,a.IdCampaign
-		,IdListing
-		,Address
-		,AddrCity
-		,AddrStateAbbr
-		,AddressFormatted
-		,AddrZip
-		,PropertyThumbnail
-		,Photos
-		,NameCountryISO3
-		,OpenHouseDate
-		,OpenHouseTime
-		,Bedroom
-		,BathsFull
-		,BathsPartial
-		,Price
-		,CommentsShort
-		,CommentsLong
-		,PostedDaysAgo
-		,CBSAName
+	SELECT DISTINCT DateAdded = GETDATE()
+		,IdCampaign = a.IdCampaign
+		,IdListing = IdListing
+		,Address = Address
+		,AddrCity = AddrCity
+		,AddrStateAbbr = AddrStateAbbr
+		,AddressFormatted = AddressFormatted
+		,AddrZip = AddrZip
+		,PropertyThumbnail = PropertyThumbnail
+		,Photos = Photos
+		,NameCountryISO3 = NameCountryISO3
+		,OpenHouseDate = OpenHouseDate
+		,OpenHouseTime = OpenHouseTime
+		,Bedroom = Bedroom
+		,BathsFull = BathsFull
+		,BathsPartial = BathsPartial
+		,Price = Price
+		,CommentsShort = CommentsShort
+		,CommentsLong = CommentsLong
+		,PostedDaysAgo = PostedDaysAgo
+		,CBSAName = CBSAName
 		,AgentPhoto = COALESCE(d.AgentPhoto, e.BrokerPhoto, f.AccountLogo, '')
 		,AgentName = ISNULL(d.AgentNameFirst + ' ' + d.AgentNameLast, f.AccountName)
-		,d.AgentTitle
+		,AgentTitle = d.AgentTitle
 		,AgentDesignation = CASE 
 			WHEN b.IdAccountGroup = 10
 				AND b.IdAccount = 724
@@ -291,16 +360,16 @@ BEGIN
 		,AgentPhonePrimary = COALESCE(d.AgentPhonePrimary, d.AgentPhoneMobile, f.PrimaryContactPhone1, f.PrimaryContactPhone2, '')
 		,AgentPhoneOffice = COALESCE(d.AgentPhoneOffice, f.PrimaryContactPhone1, f.PrimaryContactPhone2, '')
 		,AgentEmail = ISNULL(d.AgentEmail, f.PrimaryContactEmail)
-		,ListingType
-		,CASE 
+		,ListingType = ListingType
+		,ListingUrl = CASE 
 			WHEN c.IdAccountGroup = 279
 				AND ISNULL(d.IdAgent, '') <> ''
 				AND IdListing LIKE '279-l-2106%'
 				THEN ListingUrl + '?idagent=279-a-' + d.IdAgent
 			ELSE ListingUrl
-			END AS ListingUrl
-		,ListingTitle
-		,AgentUrl = CASE ---WHEN b.IdAccountGroup=10 AND b.IdAccount IN(887,517,689,3001,83246,4033) AND (ap.ContactWebsite LIKE 'http://%' OR ap.ContactWebsite LIKE 'www.%' OR ap.ContactWebsite LIKE 'https://%')  THEN ap.ContactWebsite
+			END
+		,ListingTitle = ListingTitle
+		,AgentUrl = CASE 
 			WHEN d.IdAgent IS NULL
 				THEN 'http://' + b.websiteurl
 			ELSE (
@@ -311,34 +380,48 @@ BEGIN
 						END
 					)
 			END
-		,Latitude
-		,Longitude
+		,Latitude = Latitude
+		,Longitude = Longitude
 		,AgentAddressHTML = REPLACE(REPLACE(REPLACE(ISNULL(CI.AccountAddress1 + ' ', '') + ISNULL(CI.AccountAddress2 + ' ', '') + dbo.InitCap(ISNULL(CI.AccountAddressCity + ', ', '')) + ISNULL(CI.AccountAddressState + ' ', ' ') + ISNULL(CI.AccountAddressZip, ''), ', ,', ','), ',.', '.'), '  ', ' ')
-		,AddressDisplay
-		,ListingAlertType
-		,DisplayAddress
-		,AddrNeighborhood
-	FROM #ListingAlert_Data a WITH (NOLOCK)
-	INNER JOIN Process_ListingAlert b WITH (NOLOCK) ON a.idcampaign = b.idcampaign --and b.frequency=1
-	INNER JOIN ListingAlerts la WITH (NOLOCK) ON b.IdCampaign = la.IdCampaign
-	INNER JOIN [172.20.21.21].CRM.dbo.Contact c WITH (NOLOCK) ON b.Idcontact = c.Idcontact
-	LEFT JOIN [172.20.21.21].CRM.dbo.Cache_Agent d WITH (NOLOCK) ON c.Idagent = d.idagent
-		AND b.idwebsite = d.idwebsite
-	INNER JOIN [172.20.21.21].CRM.dbo.Configuration_Feature e WITH (NOLOCK) ON (
+		,AddressDisplay = AddressDisplay
+		,ListingAlertType = ListingAlertType
+		,DisplayAddress = DisplayAddress
+		,AddrNeighborhood = AddrNeighborhood
+		,Agent1Name = a.Agent1Name
+		,Agent1Email = a.Agent1Email
+		,Agent1PhoneMobile = a.Agent1PhoneMobile
+		,Agent1PhoneOffice = a.Agent1PhoneOffice
+		,Agent2Name = a.Agent2Name
+		,Agent2Email = a.Agent2Email
+		,Agent2PhoneMobile = a.Agent2PhoneMobile
+		,Agent2PhoneOffice = a.Agent2PhoneOffice
+		,Agent3Name = a.Agent3Name
+		,Agent3Email = a.Agent3Email
+		,Agent3PhoneMobile = a.Agent3PhoneMobile
+		,Agent3PhoneOffice = a.Agent3PhoneOffice
+		,Agent4Name = a.Agent4Name
+		,Agent4Email = a.Agent4Email
+		,Agent4PhoneMobile = a.Agent4PhoneMobile
+		,Agent4PhoneOffice = a.Agent4PhoneOffice		
+	FROM #ListingAlert_Data a
+	INNER JOIN Process_ListingAlert b ON a.IdCampaign = b.IdCampaign
+	INNER JOIN ListingAlerts la ON b.IdCampaign = la.IdCampaign
+	INNER JOIN [ext].[vw_Contact] c ON b.IdContact = c.IdContact
+	LEFT JOIN [ext].[vw_Cache_Agent] d ON c.IdAgent = d.IdAgent
+		AND b.IdWebsite = d.IdWebsite
+	INNER JOIN [ext].[vw_Configuration_Feature] e ON (
 			b.IdAccount = e.IdAccount
 			OR e.IdAccount = 0
 			)
 		AND b.IdAccountGroup = e.IdAccountGroup
-	INNER JOIN [172.20.21.21].CRM.dbo.Cache_ParentAccounts f WITH (NOLOCK) ON b.IdAccount = f.IdAccount
+	INNER JOIN [ext].[vw_Cache_ParentAccounts] f ON b.IdAccount = f.IdAccount
 		AND b.IdAccountGroup = e.IdAccountGroup
 		AND (
-			b.idwebsite = f.idwebsite
-			OR b.IdWebsite = f.clientidwebsite
+			b.IdWebsite = f.IdWebsite
+			OR b.IdWebsite = f.ClientIdWebsite
 			)
-	LEFT JOIN [172.20.21.21].CRM.dbo.Cache_Agent_ContactInfo CI WITH (NOLOCK) ON c.IdAgent = CI.IdAgent
+	LEFT JOIN [ext].[vw_Cache_Agent_ContactInfo] CI ON c.IdAgent = CI.IdAgent
 		AND b.Idwebsite = CI.IdWebsite
-	-- LEFT JOIN [172.20.21.21].CRM.dbo.AppUser ap with(nolock)
-	--ON d.IdAccountGroup = ap.IdAccountGroup AND d.IdAccount = ap.IdAccount AND d.IdAgent = ap.IdRecord
 	WHERE ISNULL(la.Idlead, 0) > 0
 
 	INSERT INTO ListingAlert_Data (
@@ -382,31 +465,47 @@ BEGIN
 		,ListingAlertType
 		,DisplayAddress
 		,AddrNeighborhood
+		,Agent1Name
+		,Agent1Email
+		,Agent1PhoneMobile
+		,Agent1PhoneOffice
+		,Agent2Name
+		,Agent2Email
+		,Agent2PhoneMobile
+		,Agent2PhoneOffice
+		,Agent3Name
+		,Agent3Email
+		,Agent3PhoneMobile
+		,Agent3PhoneOffice
+		,Agent4Name
+		,Agent4Email
+		,Agent4PhoneMobile
+		,Agent4PhoneOffice
 		)
-	SELECT DISTINCT getdate()
-		,a.IdCampaign
-		,IdListing
-		,Address
-		,AddrCity
-		,AddrStateAbbr
-		,AddressFormatted
-		,AddrZip
-		,PropertyThumbnail
-		,Photos
-		,NameCountryISO3
-		,OpenHouseDate
-		,OpenHouseTime
-		,Bedroom
-		,BathsFull
-		,BathsPartial
-		,Price
-		,CommentsShort
-		,CommentsLong
-		,PostedDaysAgo
-		,CBSAName
+	SELECT DISTINCT DateAdded = GETDATE()
+		,IdCampaign = a.IdCampaign
+		,IdListing = IdListing
+		,Address = Address
+		,AddrCity = AddrCity
+		,AddrStateAbbr = AddrStateAbbr
+		,AddressFormatted = AddressFormatted
+		,AddrZip = AddrZip
+		,PropertyThumbnail = PropertyThumbnail
+		,Photos = Photos
+		,NameCountryISO3 = NameCountryISO3
+		,OpenHouseDate = OpenHouseDate
+		,OpenHouseTime = OpenHouseTime
+		,Bedroom = Bedroom
+		,BathsFull = BathsFull
+		,BathsPartial = BathsPartial
+		,Price = Price
+		,CommentsShort = CommentsShort
+		,CommentsLong = CommentsLong
+		,PostedDaysAgo = PostedDaysAgo
+		,CBSAName = CBSAName
 		,AgentPhoto = COALESCE(d.AgentPhoto, e.BrokerPhoto, f.AccountLogo, '')
 		,AgentName = ISNULL(d.AgentNameFirst + ' ' + d.AgentNameLast, f.AccountName)
-		,d.AgentTitle
+		,AgentTitle = d.AgentTitle
 		,AgentDesignation = CASE 
 			WHEN b.IdAccountGroup = 10
 				AND b.IdAccount = 724
@@ -417,16 +516,16 @@ BEGIN
 		,AgentPhonePrimary = COALESCE(d.AgentPhonePrimary, d.AgentPhoneMobile, f.PrimaryContactPhone1, f.PrimaryContactPhone2, '')
 		,AgentPhoneOffice = COALESCE(d.AgentPhoneOffice, f.PrimaryContactPhone1, f.PrimaryContactPhone2, '')
 		,AgentEmail = ISNULL(d.AgentEmail, f.PrimaryContactEmail)
-		,ListingType
-		,CASE 
+		,ListingType = ListingType
+		,ListingUrl = CASE 
 			WHEN la.IdAccountGroup = 279
 				AND ISNULL(d.IdAgent, '') <> ''
 				AND IdListing LIKE '279-l-2106%'
 				THEN ListingUrl + '?idagent=279-a-' + d.IdAgent
 			ELSE ListingUrl
-			END AS ListingUrl
-		,ListingTitle
-		,AgentUrl = CASE ---WHEN b.IdAccountGroup=10 AND b.IdAccount IN(887,517,689,3001,83246,4033) AND (ap.ContactWebsite LIKE 'http://%' OR ap.ContactWebsite LIKE 'www.%' OR ap.ContactWebsite LIKE 'https://%')  THEN ap.ContactWebsite
+			END
+		,ListingTitle = ListingTitle
+		,AgentUrl = CASE 
 			WHEN d.IdAgent IS NULL
 				THEN 'http://' + b.websiteurl
 			ELSE (
@@ -437,46 +536,67 @@ BEGIN
 						END
 					)
 			END
-		,Latitude
-		,Longitude
+		,Latitude = Latitude
+		,Longitude = Longitude
 		,AgentAddressHTML = REPLACE(REPLACE(REPLACE(ISNULL(CI.AccountAddress1 + ' ', '') + ISNULL(CI.AccountAddress2 + ' ', '') + dbo.InitCap(ISNULL(CI.AccountAddressCity + ', ', '')) + ISNULL(CI.AccountAddressState + ' ', ' ') + ISNULL(CI.AccountAddressZip, ''), ', ,', ','), ',.', '.'), '  ', ' ')
-		,AddressDisplay
-		,ListingAlertType
-		,DisplayAddress
-		,AddrNeighborhood
-	FROM #ListingAlert_Data a WITH (NOLOCK)
-	INNER JOIN Process_ListingAlert b WITH (NOLOCK) ON a.idcampaign = b.idcampaign --and b.frequency=1
-	INNER JOIN ListingAlerts la WITH (NOLOCK) ON b.IdCampaign = la.IdCampaign
-	LEFT JOIN [172.20.21.21].CRM.dbo.Cache_Agent d WITH (NOLOCK) ON b.CampaignCreatedBy = d.idagent
-		AND b.idwebsite = d.idwebsite
-	INNER JOIN [172.20.21.21].CRM.dbo.Configuration_Feature e WITH (NOLOCK) ON (
+		,AddressDisplay = AddressDisplay
+		,ListingAlertType = ListingAlertType
+		,DisplayAddress = DisplayAddress
+		,AddrNeighborhood = AddrNeighborhood
+		,Agent1Name = a.Agent1Name
+		,Agent1Email = a.Agent1Email
+		,Agent1PhoneMobile = a.Agent1PhoneMobile
+		,Agent1PhoneOffice = a.Agent1PhoneOffice
+		,Agent2Name = a.Agent2Name
+		,Agent2Email = a.Agent2Email
+		,Agent2PhoneMobile = a.Agent2PhoneMobile
+		,Agent2PhoneOffice = a.Agent2PhoneOffice
+		,Agent3Name = a.Agent3Name
+		,Agent3Email = a.Agent3Email
+		,Agent3PhoneMobile = a.Agent3PhoneMobile
+		,Agent3PhoneOffice = a.Agent3PhoneOffice
+		,Agent4Name = a.Agent4Name
+		,Agent4Email = a.Agent4Email
+		,Agent4PhoneMobile = a.Agent4PhoneMobile
+		,Agent4PhoneOffice = a.Agent4PhoneOffice
+	FROM #ListingAlert_Data a
+	INNER JOIN Process_ListingAlert b ON a.IdCampaign = b.IdCampaign
+	INNER JOIN ListingAlerts la ON b.IdCampaign = la.IdCampaign
+	LEFT JOIN [ext].[vw_Cache_Agent] d ON b.CampaignCreatedBy = d.IdAgent
+		AND b.IdWebsite = d.IdWebsite
+	INNER JOIN [ext].[vw_Configuration_Feature] e ON (
 			b.IdAccount = e.IdAccount
 			OR e.IdAccount = 0
 			)
 		AND b.IdAccountGroup = e.IdAccountGroup
-	INNER JOIN [172.20.21.21].CRM.dbo.Cache_ParentAccounts f WITH (NOLOCK) ON b.IdAccount = f.IdAccount
+	INNER JOIN [ext].[vw_Cache_ParentAccounts] f ON b.IdAccount = f.IdAccount
 		AND b.IdAccountGroup = e.IdAccountGroup
 		AND (
-			b.idwebsite = f.idwebsite
-			OR b.IdWebsite = f.clientidwebsite
+			b.IdWebsite = f.IdWebsite
+			OR b.IdWebsite = f.ClientIdWebsite
 			)
-	LEFT JOIN [172.20.21.21].CRM.dbo.Cache_Agent_ContactInfo CI WITH (NOLOCK) ON d.IdAgent = CI.IdAgent
+	LEFT JOIN [ext].[vw_Cache_Agent_ContactInfo] CI ON d.IdAgent = CI.IdAgent
 		AND b.Idwebsite = CI.IdWebsite
-	-- LEFT JOIN [172.20.21.21].CRM.dbo.AppUser ap with(nolock)
-	--ON d.IdAccountGroup = ap.IdAccountGroup AND d.IdAccount = ap.IdAccount AND d.IdAgent = ap.IdRecord
-	WHERE ISNULL(la.Idlead, 0) <= 0
+	WHERE ISNULL(la.Idlead, 0) <= 0;
 
 	UPDATE a
 	SET a.IdMLS = RIGHT(a.IdListing, CHARINDEX('_', REVERSE(a.IdListing)) - 1)
 	FROM ListingAlert_Data a
-	INNER JOIN Process_ListingAlert b WITH (NOLOCK) ON a.IdCampaign = b.IdCampaign
-	WHERE b.IdAccountGroup = 526
+	INNER JOIN Process_ListingAlert b ON a.IdCampaign = b.IdCampaign
+	WHERE b.IdAccountGroup = 526;
+	
+	UPDATE a	
+	SET a.Region = b.RegionName	
+	FROM ListingAlert_Data a 
+	INNER JOIN ext.VW_Regions b ON LEFT(a.IdListing,CHARINDEX('-',a.IdListing)-1) = b.RegionIdWebsite
+	WHERE b.Idwebsite = 526;
 
-	------Will get the data provided by the Data team for the campaign and add to the table. Will check the Log_ListingAlert table and see if the alert is already sent for the listing and exclude it
 	EXEC usp_LogMessage 'Daily Refresh'
 		,'CRM Alerts'
-		,'Alerts Data Refresh Completed'
+		,'Alerts Data Refresh Completed';
 END
+GO
+
 GRANT EXEC
 	ON [dbo].usp_RefreshListingAlertData
 	TO [crm]

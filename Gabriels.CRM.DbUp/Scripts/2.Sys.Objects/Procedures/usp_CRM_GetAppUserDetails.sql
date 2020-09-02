@@ -15,34 +15,46 @@ BEGIN
 
 	DECLARE @TeamName VARCHAR(500)
 		,@RoleFeatures VARCHAR(MAX) = NULL
-		,@ReferenceAgentId  NVARCHAR(50) = NULL
+		,@ReferenceAgentId NVARCHAR(50) = NULL
 		,@RegionalClientsForListings BIT = 0
 		,@IdAccountGroup INT
 		,@IdAccount INT
 		,@ClientIdWebsite INT
 		,@IdWebsite INT
 		,@NonPrimaryClientCheck BIT = 0
-		
 
 	SELECT @IdAccountGroup = IdAccountGroup
-			,@IdAccount  = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
+		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
 	FROM Appuser
 	WHERE IdAppuser = @IdAppUser
 
 	SELECT @ClientIdWebsite = ClientIdWebsite
-			,@IdWebsite = IdWebsite
+		,@IdWebsite = IdWebsite
 	FROM Cache_ParentAccounts
 	WHERE IdAccountGroup = @IdAccountGroup
-	AND IdAccount = @IdAccount
+		AND IdAccount = @IdAccount
 
-	IF NOT EXISTS(SELECT 1 FROM Configuration_WebsitePrimaryAccount WHERE IdWebsite = @IdWebsite)
+	IF NOT EXISTS (
+			SELECT 1
+			FROM Configuration_WebsitePrimaryAccount
+			WHERE IdWebsite = @IdWebsite
+			)
 	BEGIN
 		SET @NonPrimaryClientCheck = 1
 	END
 
-
-	IF(select dbo.udf_CRM_GetConfigurationInfoKeyValue([configuration], 'enableRegionalClientsForListings')
-		from Configuration_Feature WHERE IdAccountGroup = @IdAccountGroup AND (IdAccount = @IdAccount OR (IdAccount = 0 AND @NonPrimaryClientCheck = 1))) = 'true' 
+	IF (
+			SELECT dbo.udf_CRM_GetConfigurationInfoKeyValue([configuration], 'enableRegionalClientsForListings')
+			FROM Configuration_Feature
+			WHERE IdAccountGroup = @IdAccountGroup
+				AND (
+					IdAccount = @IdAccount
+					OR (
+						IdAccount = 0
+						AND @NonPrimaryClientCheck = 1
+						)
+					)
+			) = 'true'
 	BEGIN
 		SET @RegionalClientsForListings = 1
 	END
@@ -51,10 +63,11 @@ BEGIN
 	FROM AppUser_Contexts AC WITH (NOLOCK)
 	INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
 	INNER JOIN Role_Features RF WITH (NOLOCK) ON RF.IdRole = ACR.IdRole
-	WHERE AC.IdAppUser = @IdAppUser AND Ac.IsDefault = 1
+	WHERE AC.IdAppUser = @IdAppUser
+		AND Ac.IsDefault = 1
 
-	SELECT @TeamName = CA.TeamName,
-	@ReferenceAgentId = CA.IdAgentForeignKey
+	SELECT @TeamName = CA.TeamName
+		,@ReferenceAgentId = CA.IdAgentForeignKey
 	FROM Cache_Agent CA WITH (NOLOCK)
 	INNER JOIN AppUser A WITH (NOLOCK) ON CA.IdAgent = A.IdRecord
 		AND CA.IdAccountGroup = A.IdAccountGroup
@@ -128,6 +141,7 @@ BEGIN
 		,TeamName = ISNULL(@TeamName, '')
 		,AuthorizeLoginAs = a.AuthorizeLoginAs
 		,ReferenceAgentId = @ReferenceAgentId
+		,ProfileRoundelImageUrl = ISNULL(ap.ProfileRoundelImageUrl, ap.ProfileImageUrl)
 	FROM UserIdentification
 	INNER JOIN dbo.AppUser a WITH (NOLOCK) ON UserIdentification.IdAppUser = a.IdAppUser
 	LEFT JOIN dbo.AppUser_GoogleSync ag WITH (NOLOCK) ON a.IdAppUser = ag.IdAppUser
@@ -153,17 +167,25 @@ BEGIN
 				)
 			OR cwp.IdWebsite IS NULL
 			)
-		
-		SELECT CASE WHEN ((@RegionalClientsForListings = 1) AND (NOT EXISTS(SELECT 1 FROM Configuration_CorpRegionWebsiteMapping WHERE RegionIdWebsite = @ClientIdWebsite)) )
-			THEN @IdWebsite ELSE '' END AS Value
-		UNION ALL
-		SELECT RegionIdWebsite AS Value
-		FROM Configuration_CorpRegionWebsiteMapping
-		WHERE CorpIdWebsite = @ClientIdWebsite
+
+	SELECT @IdWebsite AS Value
+	WHERE (
+			(@RegionalClientsForListings = 1)
+			AND (
+				NOT EXISTS (
+					SELECT 1
+					FROM Configuration_CorpRegionWebsiteMapping
+					WHERE RegionIdWebsite = @ClientIdWebsite
+					)
+				)
+			)
+	
+	UNION ALL
+	
+	SELECT RegionIdWebsite AS Value
+	FROM Configuration_CorpRegionWebsiteMapping
+	WHERE CorpIdWebsite = @ClientIdWebsite
 		AND @RegionalClientsForListings = 1
-
-		
-
 END
 GO
 

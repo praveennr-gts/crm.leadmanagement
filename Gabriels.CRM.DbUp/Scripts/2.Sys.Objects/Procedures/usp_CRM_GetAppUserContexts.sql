@@ -13,8 +13,19 @@ AS
 BEGIN
 	SET NOCOUNT ON;
 
+	IF EXISTS (
+			SELECT TOP 1 1
+			FROM AppUser_Contexts c WITH (NOLOCK)
+			INNER JOIN AppUser_Context_Roles cr WITH (NOLOCK) ON c.IdAppUserContext = cr.IdAppUserContext
+			INNER JOIN Roles r WITH (NOLOCK) ON cr.IdRole = r.IdRole
+			WHERE r.RoleName = 'Team Leader'
+			)
+		SELECT 1 AS IsTeamLeader
+	ELSE
+		SELECT 0 AS IsTeamLeader
+
 	SELECT c.IdAppUserContext
-		,c.IdAppUser		
+		,c.IdAppUser
 		,c.IdAgent
 		,c.Name
 		,c.IsDefault
@@ -34,7 +45,7 @@ BEGIN
 
 	SELECT AC.IdAppUserContext
 		,AA.IdAccountGroup
-		,AA.IdAccount		
+		,AA.IdAccount
 		,AA.AccountHierarchy
 	FROM AppUser_Contexts AC WITH (NOLOCK)
 	LEFT JOIN AppUser_Contexts_Accounts AA WITH (NOLOCK) ON AC.IdAppUserContext = AA.IdAppUserContext

@@ -289,8 +289,7 @@ namespace Gabriels.CRM.LeadManagement
 		{
 			var username = $"{firstName} {lastName}";
 
-			var appUser = Container.Resolve<IAccountBL>().GetApplicationUserInfoByEmailAsync(email);
-
+			var appUser = AsyncPump.Run(() => Container.Resolve<IAccountBL>().GetApplicationUserInfoByEmailAsync(email));
 			if (appUser != null)
 			{
 				return new KeyValuePair<int, string>(-1, "User has been already registered.");

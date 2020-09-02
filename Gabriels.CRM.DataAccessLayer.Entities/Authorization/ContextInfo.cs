@@ -23,5 +23,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Authorization
 		public IEnumerable<RoleInfo> Roles { get; set; }
 
 		public string Dashboard { get; set; }
+
+		public bool IsTeamLeader { get; set; }
 	}
 }

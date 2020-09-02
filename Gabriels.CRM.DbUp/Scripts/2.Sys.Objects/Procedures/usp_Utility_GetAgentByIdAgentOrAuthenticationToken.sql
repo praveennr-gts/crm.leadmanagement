@@ -91,6 +91,7 @@ BEGIN
 		,@PrivateListingsQueryAccountFilterType INT
 		,@CanViewTeamContacts BIT = 0
 		,@UserFeatureConfiguration VARCHAR(MAX)
+		,@ProfileRoundelImageUrl VARCHAR(MAX)
 
 	------------------------------------------------------------------------------------------------  
 	-- Get User  
@@ -112,6 +113,7 @@ BEGIN
 		,@LastName = a.LastName
 		,@UserFeatureConfiguration = c.Features
 		,@AuthorizeLogInAs = AuthorizeLogInAs
+		,@ProfileRoundelImageUrl = b.ProfileRoundelImageUrl
 	FROM dbo.AppUser a WITH (NOLOCK)
 	LEFT JOIN dbo.AppUser_ProfileInfo b WITH (NOLOCK) ON a.IdAppUser = b.IdAppUser
 	LEFT JOIN dbo.AppUser_Features c WITH (NOLOCK) ON a.IdAppUser = c.IdAppUser
@@ -242,11 +244,11 @@ BEGIN
 			SET @AccountPrimaryContactEmail = 'marketing@sothebysrealty.com'
 			SET @AccountPrimaryContactPhone = '+1 866.899.4747'
 			SET @AgentProfile = 
-				'Founded in 1976 to provide independent brokerages with a powerful marketing and referral program for luxury listings, the Sotheby�s International Realty network was designed to connect the finest independent real estate companies to the most prestigi
-ous clientele in the world. Sotheby�s International Realty Affiliates LLC is a subsidiary of Realogy Holdings Corp. (NYSE: RLGY), a global leader in real estate franchising and provider of real estate brokerage, relocation and settlement services. In Febr
-uary 2004, Realogy entered into a long-term strategic alliance with Sotheby�s, the operator of the auction house. The agreement provided for the licensing of the Sotheby�s International Realty name and the development of a full franchise system. Affiliati
-ons in the system are granted only to brokerages and individuals meeting strict qualifications. Sotheby�s International Realty Affiliates LLC supports its affiliates with a host of operational, marketing, recruiting, educational and business development r
-esources. Franchise affiliates also benefit from an association with the venerable Sotheby�s auction house, established in 1744.'
+				'Founded in 1976 to provide independent brokerages with a powerful marketing and referral program for luxury listings, the Sotheby''s International Realty network was designed to connect the finest independent real estate companies to the most prestigi
+ous clientele in the world. Sotheby''s International Realty Affiliates LLC is a subsidiary of Realogy Holdings Corp. (NYSE: RLGY), a global leader in real estate franchising and provider of real estate brokerage, relocation and settlement services. In Febr
+uary 2004, Realogy entered into a long-term strategic alliance with Sotheby''s, the operator of the auction house. The agreement provided for the licensing of the Sotheby''s International Realty name and the development of a full franchise system. Affiliati
+ons in the system are granted only to brokerages and individuals meeting strict qualifications. Sotheby''s International Realty Affiliates LLC supports its affiliates with a host of operational, marketing, recruiting, educational and business development r
+esources. Franchise affiliates also benefit from an association with the venerable Sotheby''s auction house, established in 1744.'
 			SET @IdDripProcessPreference = 20 -- New Drip Mode, Use App User Context  
 			SET @AgentAddressHTML = '38 E 61st St,<br/>New York, NY 10065 USA'
 			SET @AgentAddressStreet = '38 E 61st St'
@@ -263,7 +265,7 @@ esources. Franchise affiliates also benefit from an association with the venerab
 			SET @AccountName = 'Xcelerate CRM'
 			SET @AccountPrimaryContactEmail = 'gts.xcelerate@gmail.com'
 			SET @AccountPrimaryContactPhone = '+1 212.741.0700'
-			SET @AgentProfile = 'Xcelerate is a complete real estate CRM, lead control and marketing platform that enables real estate brokers to convert real estate leads into sales and build long-term customer relationships with on-the-go, easy to use tools � le
+			SET @AgentProfile = 'Xcelerate is a complete real estate CRM, lead control and marketing platform that enables real estate brokers to convert real estate leads into sales and build long-term customer relationships with on-the-go, easy to use tools le
 ad aggregation, lead routing, listing emails campaigns, marketing tools, contact management.'
 			SET @IdDripProcessPreference = 20 -- New Drip Mode, Use App User Context  
 			SET @AgentAddressHTML = '9 East 40th St,<br/>New York, NY 10037 USA'
@@ -425,7 +427,7 @@ s have earned us a reputation as skilled property consultants with an effective 
 					WHEN ISNULL(b.ContactWebsite, '') = ''
 						OR @IdWebsite = 279
 						THEN @WebsiteURL
-					ELSE b.ContactWebsite
+					ELSE d.WebsiteURL
 					END
 				,FacebookUrl = @FacebookUrl
 				,TwitterUrl = @TwitterUrl
@@ -517,6 +519,15 @@ s have earned us a reputation as skilled property consultants with an effective 
 				,CanViewTeamContacts = @CanViewTeamContacts
 				,AuthorizeLogInAs = @AuthorizeLogInAs
 				,AgentPhoneBroker = a.AgentPhoneBroker
+				,ProfileRoundelImageUrl = CASE 
+					WHEN ISNULL(@ProfileRoundelImageUrl, '') <> ''
+						THEN @ProfileRoundelImageUrl
+					ELSE CASE 
+							WHEN ISNULL(@ProfileImageUrl, '') = ''
+								THEN a.AgentPhoto
+							ELSE @ProfileImageUrl
+							END
+					END
 			FROM dbo.Cache_Agent a WITH (NOLOCK)
 			LEFT JOIN AppUser b WITH (NOLOCK) ON a.IdAccount = b.IdAccount
 				AND a.IdAccountGroup = b.IdAccountGroup
@@ -629,10 +640,18 @@ s have earned us a reputation as skilled property consultants with an effective 
 				,TeamName = ''
 				,CanViewTeamContacts = @CanViewTeamContacts
 				,AuthorizeLogInAs = @AuthorizeLogInAs
+				,ProfileRoundelImageUrl = CASE 
+					WHEN ISNULL(@ProfileRoundelImageUrl, '') <> ''
+						THEN @ProfileRoundelImageUrl
+					ELSE CASE 
+							WHEN ISNULL(@ProfileImageUrl, '') = ''
+								THEN @AccountLogo
+							ELSE @ProfileImageUrl
+							END
+					END
 		END
 	END
 END
-
 GO
 
 GRANT EXEC

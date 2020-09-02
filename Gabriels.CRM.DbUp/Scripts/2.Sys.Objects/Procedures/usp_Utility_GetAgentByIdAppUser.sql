@@ -52,6 +52,7 @@ BEGIN
 		,@AgentOfficeAccountWebsiteUrl NVARCHAR(300)
 		,@AccountHierarchy NVARCHAR(500)
 		,@PrivateListingsQueryAccountFilterType INT
+		,@ProfileRoundelImageUrl VARCHAR(MAX)
 
 	------------------------------------------------------------------------------------------------
 	-- Get User
@@ -70,6 +71,7 @@ BEGIN
 		,@FirstName = FirstName
 		,@LastName = LastName
 		,@AccountHierarchy = AccountHierarchy
+		,@ProfileRoundelImageUrl = b.ProfileRoundelImageUrl
 	FROM dbo.AppUser a WITH (NOLOCK)
 	LEFT JOIN dbo.AppUser_ProfileInfo b WITH (NOLOCK) ON a.IdAppUser = b.IdAppUser
 	WHERE a.IdAppUser = @IdAppUser
@@ -425,6 +427,15 @@ BEGIN
 				,AgentOfficeAccountWebsiteUrl = d.LocalSiteURL
 				,TeamName = ISNULL(a.TeamName, '')
 				,AgentPhoneBroker = a.AgentPhoneBroker
+				,ProfileRoundelImageUrl = CASE 
+					WHEN ISNULL(@ProfileRoundelImageUrl, '') <> ''
+						THEN @ProfileRoundelImageUrl
+					ELSE CASE 
+							WHEN ISNULL(@ProfileImageUrl, '') = ''
+								THEN a.AgentPhoto
+							ELSE @ProfileImageUrl
+							END
+					END
 			FROM dbo.Cache_Agent a WITH (NOLOCK)
 			LEFT JOIN AppUser b WITH (NOLOCK) ON a.IdAccount = b.IdAccount
 				AND a.IdAccountGroup = b.IdAccountGroup
@@ -458,9 +469,31 @@ BEGIN
 				,LastName = @LastName
 				,AgentEmail = @AccountPrimaryContactEmail
 				,AgentPhoto = @AccountLogo
-				,AgentPhonePrimary = @AccountPrimaryContactPhone
+				,AgentPhonePrimary = CASE 
+					WHEN (
+							@IdWebsite IN (
+								170
+								,600
+								,607
+								,617
+								)
+							)
+						THEN ''
+					ELSE @AccountPrimaryContactPhone
+					END
 				,AgentPhoneOffice = @AccountPrimaryContactPhone
-				,AgentPhoneMobile = @AccountPrimaryContactPhone
+				,AgentPhoneMobile = CASE 
+					WHEN (
+							@IdWebsite IN (
+								170
+								,600
+								,607
+								,617
+								)
+							)
+						THEN ''
+					ELSE @AccountPrimaryContactPhone
+					END
 				,AgentAddress = REPLACE(@AgentAddressHTML, '<br/>', '')
 				,AgentAddressStreet = @AgentAddressStreet
 				,AgentAddressCity = @AgentAddressCity
@@ -502,6 +535,15 @@ BEGIN
 				,PrivateListingsQueryAccountFilterType = @PrivateListingsQueryAccountFilterType
 				,AgentOfficeAccountWebsiteUrl = @AgentOfficeAccountWebsiteUrl
 				,TeamName = ''
+				,ProfileRoundelImageUrl = CASE 
+					WHEN ISNULL(@ProfileRoundelImageUrl, '') <> ''
+						THEN @ProfileRoundelImageUrl
+					ELSE CASE 
+							WHEN ISNULL(@ProfileImageUrl, '') = ''
+								THEN @AccountLogo
+							ELSE @ProfileImageUrl
+							END
+					END
 		END
 	END
 END

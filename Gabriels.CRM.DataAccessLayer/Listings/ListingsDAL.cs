@@ -351,7 +351,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 				if (!string.IsNullOrEmpty(oh))
 				{
 					queryContainer = queryContainer &&
-									_listingSearchFilterProvider.GetStatusFlagsFilter(new[] {StatusFlagKeys.OpenHouse});
+									_listingSearchFilterProvider.GetStatusFlagsFilter(new[] {StatusFlagKeys.OpenHouse, StatusFlagKeys.VirtualOpenHouse});
 				}
 			}
 

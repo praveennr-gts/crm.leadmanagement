@@ -1,6 +1,4 @@
-﻿using Slapper;
-
-namespace Gabriels.CRM.DataAccessLayer.Entities.Authorization
+﻿namespace Gabriels.CRM.DataAccessLayer.Entities.Authorization
 {
 	public class ContextAccountInfo
 	{

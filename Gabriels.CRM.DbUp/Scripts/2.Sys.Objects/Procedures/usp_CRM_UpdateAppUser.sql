@@ -70,6 +70,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_UpdateAppUser] @Email VARCHAR(500) = NULL
 	,@GmailLastModifiedToken VARCHAR(500) = NULL
 	,@GmailLastSyncTimeStamp DATETIME = NULL
 	,@SyncType INT = NULL
+	,@ProfileRoundelImageUrl VARCHAR(MAX) = NULL
 AS
 BEGIN
 	DECLARE @IdAppUser INT
@@ -115,7 +116,10 @@ BEGIN
 			SET ProfileImageUrl = @ProfileImageUrl
 			WHERE IdAppUser = @IdAppUser
 		ELSE
-			INSERT INTO dbo.AppUser_ProfileInfo
+			INSERT INTO dbo.AppUser_ProfileInfo (
+				IdAppUser
+				,ProfileImageUrl
+				)
 			VALUES (
 				@IdAppUser
 				,@ProfileImageUrl
@@ -126,6 +130,27 @@ BEGIN
 		DELETE
 		FROM AppUser_ProfileInfo
 		WHERE IdAppUser = @IdAppUser
+	END
+
+	IF ISNULL(@ProfileRoundelImageUrl, '') <> ''
+	BEGIN
+		IF EXISTS (
+				SELECT TOP 1 1
+				FROM dbo.AppUser_ProfileInfo(NOLOCK)
+				WHERE IdAppUser = @IdAppUser
+				)
+			UPDATE dbo.AppUser_ProfileInfo
+			SET ProfileRoundelImageUrl = @ProfileRoundelImageUrl
+			WHERE IdAppUser = @IdAppUser
+		ELSE
+			INSERT INTO dbo.AppUser_ProfileInfo (
+				IdAppUser
+				,ProfileRoundelImageUrl
+				)
+			VALUES (
+				@IdAppUser
+				,@ProfileRoundelImageUrl
+				)
 	END
 
 	IF EXISTS (

@@ -15,7 +15,8 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Account
 		public string AgentPhoneBroker { get; set; }
 		public string AgentPhoto { get; set; }
 		public string AgentDecodeSpokenLanguages { get; set; }
-		public string ProfileImageUrl { get; set; }
+		public string ProfileImageUrl { get; set; } // TODO where is valued??? the SP does not have it in the resultset
+		public string ProfileRoundelImageUrl { get; set; }
 		public string AgentEmail { get; set; }
 		public string AuthenticationToken { get; set; }
 		public string IdTeam { get; set; }

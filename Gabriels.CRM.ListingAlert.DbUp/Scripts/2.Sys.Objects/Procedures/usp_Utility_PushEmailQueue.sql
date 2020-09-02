@@ -30,12 +30,15 @@ CREATE PROCEDURE [dbo].[usp_Utility_PushEmailQueue] @ContactsTVP ContactsTVP REA
 	,@IdWebsite INT = NULL
 	,@IdContactGroup INT = NULL
 	,@PublicAccessToken VARCHAR(500) = NULL
+	,@IsAgentAlert BIT = 0
 AS
 BEGIN
 	-- SET NOCOUNT ON added to prevent extra result sets from  
 	-- interfering with SELECT statements.  
 	SET NOCOUNT ON;
 
+	IF(@IsAgentAlert = 0)	
+	BEGIN
 	DECLARE @IdContact INT
 		,@ToAddress VARCHAR(4000)
 		,@ValidationGuid VARCHAR(500) = NULL
@@ -110,6 +113,7 @@ BEGIN
 			,@Year VARCHAR(4)
 			,@AccountHierarchy NVARCHAR(400)
 			,@CurrDate VARCHAR(300)
+			,@CurrDay VARCHAR(500)
 
 		SET @RomanYear = (
 				SELECT dbo.fnConvertIntToRoman(YEAR(GETDATE()))
@@ -121,13 +125,21 @@ BEGIN
 		WHERE IdCampaign = @IdCampaign
 			AND IdWebsite = 567
 	
-		SET @CurrDate = (select DATENAME(month, GETDATE())+' '+CAST(DAY(GETDATE()) as VARCHAR)+','+' '+CAST(YEAR(GETDATE()) as VARCHAR))
+		SET @CurrDate = (SELECT DATENAME(month, GETDATE())+' '+CAST(DAY(GETDATE()) as VARCHAR)+','+' '+CAST(YEAR(GETDATE()) as VARCHAR))
 
 		IF @IdWebsite in (170,600,607,605)
 		BEGIN
 			SET @Subject = REPLACE(@Subject, '[CurrentDate]', @CurrDate)
 			SET @Body = REPLACE(@Body, '[CurrentDate]', @CurrDate)
 			SET @BodyText = REPLACE(@BodyText, '[CurrentDate]', @CurrDate)
+		END
+
+		IF @IdAccountGroup = 526
+		BEGIN
+			SET @CurrDay = DATENAME(weekday,GETDATE())+', '+DATENAME(month,GETDATE())+ ' ' +DATENAME(day,GETDATE())+', '+DATENAME(year,GETDATE())
+			SET @Subject = REPLACE(@Subject, '[CurrentDay]', @CurrDay)
+			SET @Body = REPLACE(@Body, '[CurrentDay]', @CurrDay)
+			SET @BodyText = REPLACE(@BodyText, '[CurrentDay]', @CurrDay)
 		END
 
 		-----------------------------------------------------------------------------------------------------------------  
@@ -428,10 +440,10 @@ iels.net/viewInBrowser?accesstoken=' + @PublicAccessToken + '">View it in your W
 					END
 					ELSE IF (@IdWebsite = 605)
 					BEGIN
-						SELECT @Unsubscribe = '<div style="margin:0;padding:0;width:100%!important;line-height:100%!important;font-family:''Helvetica Neue'',Helvetica,Arial,sans-serif;"><table border="0" cellspacing="0" cellpadding="0" align="center" width="600"><tbody><tr><td style="padding:0;"><p align="center" style="text-align:center;text-decoration:none;"><span style="font-size:7.5pt; font-family:&quot;Arial&quot;,&quot;sans-serif&quot;; color:#666666;line-height: 15px;"> This e-mail was sent by <a href="https://www.gabriels.net/" target="_blank" style="color: #2d5676;text-decoration:none;">Gabriels Technology Solutions</a> on behalf of <a href="https://www.hamptonsre.com/" target="_blank" style="color: #2d5676;text-decoration:none;">Hamptons Real Estate Association</a>.<br>Hamptons Real Estate Association respect your privacy. To opt-out of this mailing, <br />please click here: ' + '<a target="_blank" href="' + @ServiceUrl + '/unsubscribe?verificationcode={ValidationGuid}' +
-							 '">Unsubscribe</a>.</span></p></td></tr></tbody></table></div>'
-							 ,@UnsubscribeText = 'This e-mail was sent by Gabriels Technology Solutions on behalf of Hamptons Real Estate Association.Hamptons Real Estate Association respect your privacy. To opt-out of this mailing,
-							 please click here: ' + @ServiceUrl + '/unsubscribe?verificationcode={ValidationGuid}'
+						SELECT @Unsubscribe = '<div style="margin:0;padding:0;width:100%!important;line-height:100%!important;font-family:''Helvetica Neue'',Helvetica,Arial,sans-serif;"><table border="0" cellspacing="0" cellpadding="0" align="center" width="600"><tbody><tr><td style="padding:0;"><p align="center" style="text-align:center;text-decoration:none;"><span style="font-size:7.5pt; font-family:&quot;Arial&quot;,&quot;sans-serif&quot;; color:#666666;line-height: 15px;"> This e-mail was sent by <a href="https://www.gabriels.net/" target="_blank" style="color: #2d5676;text-decoration:none;">Gabriels Technology Solutions</a> on behalf of <a href="https://www.hamptonsre.com/" target="_blank" style="color: #2d5676;text-decoration:none;">Hamptons Real Estate Association</a>.<br>Hamptons Real Estate Association respect your privacy. To opt-out of this mailing, <br />please click here: ' + '<a target="_blank" style="color: #2d5676;text-decoration:none;" href="' + @ServiceUrl + '/unsubscribe?verificationcode={ValidationGuid}' +
+												'">Unsubscribe</a>.</span></p></td></tr></tbody></table></div>'
+												 ,@UnsubscribeText = 'This e-mail was sent by Gabriels Technology Solutions on behalf of Hamptons Real Estate Association.Hamptons Real Estate Association respect your privacy. To opt-out of this mailing,
+												 please click here: ' + @ServiceUrl + '/unsubscribe?verificationcode={ValidationGuid}'
 					END
 					ELSE --Allow unsubscribe if email is GTS hosted -- Remove GTS footer if not Unlimited SIR
 						SELECT @Unsubscribe = '<div style="margin:0;padding:0;width:100%!important;line-height:100%!important;font-family:''Helvetica Neue'',Helvetica,Arial,sans-serif;"><table border="0" cellspacing="0" cellpadding="0" align="center" width="453"><tbody><tr><td style="padding:0;"><p align="center" style="text-align:center;width:391px;text-decoration:none;"><span style="font-size:7.5pt; font-family:&quot;Arial&quot;,&quot;sans-serif&quot;; color:#666666"> This e-mail was sent by <a href="https://www.gabriels.net/" target="_blank" style="text-decoration:none;">Gabriels Technology Solutions</a> on behalf of ' + ISNULL(a.AccountName, '') + ' located at ' + ISNULL(b.AccountAddress1, '') + ' ' + ISNULL(b.AccountAddress2, '') + ', ' + ISNULL(b.AccountAddressCity, '') + ', ' + ISNULL(b.AccountAddressState, '') + ' ' + ISNULL(b.AccountAddressZip, '') + '.<br>' + @AccountName + ' respect your privacy. To opt-out of this mailing, <br />please click here: ' + '<a target="_blank" href="' + @ServiceUrl + 
@@ -515,8 +527,103 @@ iels.net/viewInBrowser?accesstoken=' + @PublicAccessToken + '">View it in your W
 		WHERE IdContact > @Min
 	END
 END
-GO
+ELSE
+ BEGIN
 
+	DECLARE @CurrDate1 VARCHAR(300)
+		SET @CurrDate1 = (SELECT DATENAME(month, GETDATE())+' '+CAST(DAY(GETDATE()) as VARCHAR)+','+' '+CAST(YEAR(GETDATE()) as VARCHAR))		
+
+		SET @Subject = REPLACE(@Subject, '[CurrentDate]', @CurrDate1)	
+		
+		IF @IdAccountGroup = 526
+		BEGIN
+			SET @CurrDay = DATENAME(WEEKDAY,GETDATE())+', '+DATENAME(MONTH,GETDATE())+ ' ' +DATENAME(DAY,GETDATE())+', '+DATENAME(YEAR,GETDATE())
+			SET @Subject = REPLACE(@Subject, '[CurrentDay]', @CurrDay)
+			SET @Body = REPLACE(@Body, '[CurrentDay]', @CurrDay)
+			SET @BodyText = REPLACE(@BodyText, '[CurrentDay]', @CurrDay)
+		END
+			
+		SELECT @IdSMTPConfig = ISNULL(IdSMTPConfig, 0)
+		FROM CRM.dbo.Configuration_CustomSMTP WITH (NOLOCK)
+		WHERE (
+				IdAccount = @IdAccount
+				OR IdAccount = 0
+				)
+			  AND IdAccountGroup = @IdAccountGroup
+			  AND Active = 'Y'
+
+
+		CREATE TABLE #AgentDetails(AgentEmail VARCHAR(150))
+
+		IF(@IdAccountGroup = 526)
+		BEGIN
+		INSERT INTO #AgentDetails(AgentEmail)
+		SELECT DISTINCT AgentEmail 		
+		FROM ext.VW_Cache_Agent
+		WHERE IdAccountGroup = 526
+			AND IdWebsite IN (
+				527
+				,612
+				,593
+				,591
+				,510
+				,595
+				,611
+				)
+			AND CHARINDEX('@', AgentEmail) > 0
+	   END
+	   ELSE
+	   BEGIN
+	   INSERT INTO #AgentDetails(AgentEmail)
+		SELECT DISTINCT AgentEmail 	  
+		FROM ext.VW_Cache_Agent
+		WHERE IdWebsite = @IdWebsite
+			AND CHARINDEX('@', AgentEmail) > 0
+	   END
+
+			-------------------------------------------  
+			-- Create Main Email  
+			-------------------------------------------  
+			INSERT INTO CRM.dbo.Queue_Email (
+				FromAddress
+				,ReplyToAddress
+				,ToAddress
+				,CCAddress
+				,BCCAddress
+				,[Subject]
+				,Body
+				,Headers
+				,Attachments
+				,DateCreated
+				,IdSMTPConfig
+				,IdCampaignEmail
+				,CampaignPublicAccessUrl
+				,BodyText
+				,ValidationGuid
+				)
+			SELECT 
+				@FromAddress
+				,@ReplyToAddress
+				,AgentEmail
+				,@CCAddress
+				,''
+				,@Subject
+				,@Body
+				,@Headers
+				,@Attachments
+				,GETDATE()
+				,ISNULL(@IdSMTPConfig, 0)
+				,''
+				,''
+				,''
+				,''
+				FROM #AgentDetails
+
+
+	
+	END
+END
+GO
 GRANT EXEC
 	ON [dbo].usp_Utility_PushEmailQueue
 	TO [crm]

@@ -311,12 +311,13 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				});
 		}
 
-		public async Task<int> DeleteContactAsync(int idAppUser, int idContact)
+		public async Task<int> DeleteContactAsync(int idAppUser, int idContact, bool isAdmin)
 		{
 			return await ExecuteAsync("usp_CRM_DeleteContact", new
 			{
 				IdAppUser = idAppUser,
 				IdContact = idContact,
+				IsAdminMode = isAdmin
 			});
 		}
 
@@ -799,12 +800,20 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			await base.DeleteAsync(contactInfo);
 		}
 
-		public async Task DeleteByIdAsync(string idAgent, int idContact)
+		public async Task DeleteByIdAsync(string idAgent, int idContact, bool isAdmin)
 		{
-			await DeleteByQueryAsync<ContactESInfo>(selector => selector.Query(
-				query => query.Bool(bool1 => bool1.Must(must =>
-					must.Term(term => term.Field(field => field.Id).Value(idContact)) &&
-					must.Term(term => term.Field(field => field.IdAgent).Value(idAgent))))));
+			if (isAdmin)
+			{
+				await DeleteByQueryAsync<ContactESInfo>(selector => selector.Query(
+					query => query.Term(term => term.Field(field => field.Id).Value(idContact))));
+			}
+			else
+			{
+				await DeleteByQueryAsync<ContactESInfo>(selector => selector.Query(
+					query => query.Bool(bool1 => bool1.Must(must =>
+						must.Term(term => term.Field(field => field.Id).Value(idContact)) &&
+						must.Term(term => term.Field(field => field.IdAgent).Value(idAgent))))));
+			}
 		}
 
 		public async Task UpdateLastActiveDateAsync(int idContact, DateTime dateTime)

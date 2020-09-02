@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System;
 using Gabriels.CRM.DataAccessLayer.Entities.Base;
 
 namespace Gabriels.CRM.DataAccessLayer.Entities.ListingNotes
