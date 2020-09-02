@@ -470,6 +470,7 @@ BEGIN
 		RETURN
 	END
 
+	BEGIN TRY
 	-------------------------------------------------------------------------------------------------------------------------
 	-- Commence If IdAccountGroup Exists
 	-------------------------------------------------------------------------------------------------------------------------
@@ -1951,6 +1952,41 @@ BEGIN
 		COMMIT TRANSACTION
 
 	END
+
+	END TRY
+
+	BEGIN CATCH
+
+	INSERT INTO Queue_Email (
+			FromAddress
+			,ReplyToAddress
+			,ToAddress
+			,CCAddress
+			,BCCAddress
+			,[Subject]
+			,Body
+			,Headers
+			,Attachments
+			,DateCreated
+			,IdSMTPConfig
+			,IsPriority
+			)
+		VALUES (
+			'gts.xcelerate@gmail.com'
+			,''
+			,'CRM_DB_Team@Gabriels.net'
+			,''
+			,''
+			,'Lead Incoming Failed'
+			,Convert(Varchar,@SaveLeadIdLog)
+			,''
+			,''
+			,GETDATE()
+			,100
+			,1
+			)
+
+		END CATCH
 
 	-------------------------------------------------------------------------------------------------------------------------
 	-- Sync in ContactChangeLogs

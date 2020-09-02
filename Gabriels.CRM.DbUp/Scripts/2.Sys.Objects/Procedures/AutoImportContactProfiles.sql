@@ -795,7 +795,6 @@ BEGIN
 	IF @ListingType = 'Rental'
 		SET @IdProfileType = 2
 
-	
 
 	IF EXISTS (
 			SELECT TOP 1 1
@@ -819,7 +818,6 @@ BEGIN
 			SELECT @IdContact
 				,@PropertyType
 
-	
 
 		IF NOT EXISTS (
 				SELECT 1
@@ -827,7 +825,7 @@ BEGIN
 				WHERE IdContact = @IdContact
 					AND IdRegion = @RegionId
 				)
-			AND ISNULL(@RegionId, '') <> ''
+			AND ISNULL(@RegionId, 0) >0
 			INSERT INTO ContactLocation (
 				Idcontact
 				,NAME
@@ -848,6 +846,7 @@ BEGIN
 				)
 			SELECT @idlisting
 				,@ListingType
+
 
 		IF @IdAccountGroup = 10
 		BEGIN
@@ -1043,7 +1042,7 @@ BEGIN
 				,IdRegion
 				)
 			SELECT @idcontact
-				,''
+				,REPLACE(@Location, ',,', ',')
 				,@RegionId
 
 				
