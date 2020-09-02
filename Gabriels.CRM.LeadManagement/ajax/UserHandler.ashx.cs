@@ -1087,7 +1087,7 @@ namespace LeadManagement.ajax
 						};
 						var notificationData = LeadManagementHelper.Serialize(renderData);
 						var notificationSent = NotificationController.AddEmailNotification(4,
-							ActionParameters.GetString("comments"), currentUser.IdAppUser, notificationData);
+							ActionParameters.GetString("comments"), currentUser.CurrentContext.IdAppUserContext, notificationData);
 						return new ProcessActionResult()
 						{
 							Status = notificationSent,

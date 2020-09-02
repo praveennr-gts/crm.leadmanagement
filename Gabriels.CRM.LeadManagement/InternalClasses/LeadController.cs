@@ -522,12 +522,11 @@ namespace Gabriels.CRM.LeadManagement
 		public static bool UpdateContactStatus(int IdContact, int IdContactStatus, string Reason, string Competitor, string Comments)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
-			string AuthenticationToken = currentUser.Token;
 
 			SqlParameter[] parameters = {
 											new SqlParameter("@IdContact", IdContact),
 											new SqlParameter("@IdContactStatus", IdContactStatus),
-											new SqlParameter("@AuthenticationToken", AuthenticationToken),
+											new SqlParameter("@IdAppUserContext", currentUser.CurrentContext.IdAppUserContext),
 											new SqlParameter("@Reason", Reason),
 											new SqlParameter("@Competitor", Competitor),
 											new SqlParameter("@Comments", Comments)

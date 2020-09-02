@@ -29,7 +29,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.ListingNotes
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
 
-			listingNotesDAL.Setup(dal => dal.DeleteListingNoteAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<IEnumerable<StringValueInfo>>()))
+			listingNotesDAL.Setup(dal => dal.DeleteListingNoteAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<IEnumerable<StringValueInfo>>()))
 				.Returns(Task.FromResult<int>(1));
 
 			var listingNotesBL = new ListingNotesBL(listingNotesDAL.Object, applicationUserProvider.Object, timeZoneBL.Object, configurationBL.Object, listingsBL.Object);

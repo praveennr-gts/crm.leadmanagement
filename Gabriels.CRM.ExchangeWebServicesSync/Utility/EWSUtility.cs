@@ -293,7 +293,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 							string subject = msg.Subject;
 							string body = msg.Body.Text;
 							body = String.IsNullOrEmpty(subject) ? body : String.Format("<h6>{0}</h6>{1}", subject, body);
-							AppUserController.LogSentMessage(appUser, contacts, body);
+							AppUserController.LogSentMessage(appUser.IdAppUserContext, contacts, body);
 						}
 						catch (Exception ex)
 						{
@@ -421,8 +421,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 						if (crmEvent != null)
 						{
 							//update the crm event
-							bool status = CalendarEventController.UpdateEvent(appUser.IdAppUser,
-																		appUser.AuthenticationToken,
+							bool status = CalendarEventController.UpdateEvent(appUser.IdAppUserContext,
 																		crmEvent.IdCalendarEvent,
 																		apt.LastModifiedTime,
 																		crmEvent.ExternalSyncId,
@@ -448,7 +447,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 						{
 
 
-							int id = CalendarEventController.AddEvent(appUser.IdAppUser,
+							int id = CalendarEventController.AddEvent(appUser.IdAppUserContext,
 																	  appUser.IdAccountGroup,
 																	  appUser.IdAccount,
 																	  apt.Subject,
@@ -613,7 +612,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 					ItemId aptid = new ItemId(crmEvent.ExternalSyncId);
 					Appointment a = Appointment.Bind(Service, aptid);
 					a.Delete(DeleteMode.HardDelete);
-					CalendarEventController.UpdateEvent(AppUser.IdAppUser, AppUser.AuthenticationToken, crmEvent.IdCalendarEvent, DateTime.Now);
+					CalendarEventController.UpdateEvent(AppUser.IdAppUserContext, crmEvent.IdCalendarEvent, DateTime.Now);
 				}
 				catch (Exception ex)
 				{
@@ -744,7 +743,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 							string email = EwsUtility.TryGetEmail(outlookContact);
 							string name = EwsUtility.TryGetName(outlookContact);
 
-							bool status = ContactController.UpdateContact(appUser.AuthenticationToken,
+							bool status = ContactController.UpdateContact(appUser.IdAppUserContext,
 															crmContact.IdContact,
 															outlookContact.LastModifiedTime,
 															Name: name,
@@ -772,7 +771,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
                     if (toBeDeletedInCrm.Count > 0)
                     {
                         //we dont have datelastupdated on deleted items - so as an exception we will update to now..
-                        ContactController.DeleteContacts(appUser.AuthenticationToken, toBeDeletedInCrm);
+                        ContactController.DeleteContacts(appUser.IdAppUserContext, toBeDeletedInCrm);
                     }
 
                 }

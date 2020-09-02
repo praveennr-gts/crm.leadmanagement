@@ -220,7 +220,7 @@ namespace LeadManagement.ajax
 						contactTags = contactTags.OrderBy(c => c.Name);
 
 						// get lead status
-						var contactStatuses = (await ConfigurationBL.GetContactStatusesAsync(currentUser.IdAppUser))
+						var contactStatuses = (await ConfigurationBL.GetContactStatusesAsync(currentUser.CurrentContext.IdAppUserContext))
 							.Select(item => new
 							{
 								Name = item.Name,

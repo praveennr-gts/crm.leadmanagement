@@ -16,9 +16,9 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Deals
 
 		Task<IEnumerable<DealSideInfo>> GetDealSidesAsync(int idWebsite);
 
-		Task<DealInfo> GetDealByIdDealAsync(int idDeal, string authenticationToken);
+		Task<DealInfo> GetDealByIdDealAsync(int idDeal, int idAppUserContext);
 
-		Task<Tuple<IEnumerable<DealInfo>, int>> GetDealsAsync(int idAppUser, int? recordsFrom, int? recordsTo,
+		Task<Tuple<IEnumerable<DealInfo>, int>> GetDealsAsync(int idAppUserContext, int? recordsFrom, int? recordsTo,
 			string searchTerm, string orderBy,
 			bool? orderAscending, int? idDealStatus, int? idDealType, DateTime? startDate, DateTime? endDate,
 			IEnumerable<ContactTypeInfo> contactTypes);

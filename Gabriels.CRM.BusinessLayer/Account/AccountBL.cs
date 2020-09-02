@@ -182,7 +182,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		public async Task<Agent> GetAgentInfoByIdListingAndIdAppUserAsync(string idListing)
 		{
 			var agentInfo = await _accountDAL.GetAgentInfoByIdListingAndIdAppUserAsync(
-				idListing, _applicationUserProvider.GetApplicationUser().IdAppUser);
+				idListing, _applicationUserProvider.GetApplicationUser().CurrentContext.IdAppUserContext);
 			return Mapper.Map<Agent>(agentInfo);
 		}
 
@@ -413,7 +413,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var result = await _accountDAL.GetTeamMembersByIdAppUserForListingsAsync(user.IdAppUser);
+			var result = await _accountDAL.GetTeamMembersByIdAppUserForListingsAsync(user.CurrentContext.IdAppUserContext);
 
 			return Mapper.Map<IEnumerable<Agent>>(result);
 		}
@@ -547,7 +547,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 					nameParts.RemoveAll(string.IsNullOrEmpty);
 
 					var agentName = string.Join(" ", nameParts.ToArray());
-					await SendUserConfirmationEmail(Convert.ToInt32(appUserInfo.IdAppUser), agentName, appUserInfo.Email,
+					await SendUserConfirmationEmail(currentUser.CurrentContext.IdAppUserContext, agentName, appUserInfo.Email,
 						trimmedPassword, false, appUserInfo.TemplateHeaderLogo);
 
 					return result;
@@ -562,7 +562,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			return null;
 		}
 
-		internal async Task<bool> SendUserConfirmationEmail(int idAppUser, string username, string userEmail,
+		internal async Task<bool> SendUserConfirmationEmail(int idAppUserContext, string username, string userEmail,
 			string userPassword, bool isSignUp = true, string templateHeaderLogo = "", string hostName = "")
 		{
 			var userSignUpData = new
@@ -582,22 +582,22 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 			var idNotificationType = isSignUp ? 1 : 2;
 
-			return await AddEmailNotification(idAppUser, idNotificationType, notificationData, string.Empty);
+			return await AddEmailNotification(idAppUserContext, idNotificationType, notificationData, string.Empty);
 		}
 
-		public async Task<bool> AddEmailNotification(int idAppUser, int idNotificationType, string notificationData,
+		public async Task<bool> AddEmailNotification(int idAppUserContext, int idNotificationType, string notificationData,
 			string comments)
 		{
 			try
 			{
-				var rowsAffected = await _accountDAL.AddEmailNotification(idAppUser, idNotificationType, notificationData,
+				var rowsAffected = await _accountDAL.AddEmailNotification(idAppUserContext, idNotificationType, notificationData,
 					comments);
 				return rowsAffected > 0;
 			}
 			catch (Exception ex)
 			{
 				ExceptionLogger.LogException(new CRMException(
-					$"NotificationController AddEmailNotification  Error adding notification record [NotificationData]  {notificationData} [IdAppUser] {idAppUser}",
+					$"NotificationController AddEmailNotification  Error adding notification record [NotificationData]  {notificationData} [IdAppUser] {idAppUserContext}",
 					ex));
 			}
 

@@ -61,14 +61,14 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 			return await _templatesDAL.DeleteTemplateDraftsAsync(_applicationUserProvider.GetApplicationUser().IdAppUser, idTemplate, (int)templateType);
 		}
 
-		public async Task<int> SaveTemplateShareOptionAsync(int idAppUser, int idTemplate, bool isShared, IEnumerable<IntValue> sharedIdAppUsers)
+		public async Task<int> SaveTemplateShareOptionAsync(int idTemplate, bool isShared, IEnumerable<IntValue> sharedIdAppUsers)
 		{
-			return await _templatesDAL.SaveTemplateShareOptionAsync(_applicationUserProvider.GetApplicationUser().IdAppUser, idTemplate, isShared, Mapper.Map<IEnumerable<IntValueInfo>>(sharedIdAppUsers));
+			return await _templatesDAL.SaveTemplateShareOptionAsync(_applicationUserProvider.GetApplicationUser().CurrentContext.IdAppUserContext, idTemplate, isShared, Mapper.Map<IEnumerable<IntValueInfo>>(sharedIdAppUsers));
 		}
 
 		public async Task<TemplateShareOption> GetTemplateShareOptionAsync(int idAppUser, int idTemplate)
 		{
-			var result = await _templatesDAL.GetTemplateShareOptionAsync(_applicationUserProvider.GetApplicationUser().IdAppUser, idTemplate);
+			var result = await _templatesDAL.GetTemplateShareOptionAsync(_applicationUserProvider.GetApplicationUser().CurrentContext.IdAppUserContext, idTemplate);
 
 			return Mapper.Map<TemplateShareOption>(result);
 		}
@@ -208,7 +208,7 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 
 			}
 			
-			var emailTemplate = Mapper.Map<EmailTemplate>(await _templatesDAL.GetEmailTemplateByIdAsync(idEmailTemplate, user.Token, idAgents));
+			var emailTemplate = Mapper.Map<EmailTemplate>(await _templatesDAL.GetEmailTemplateByIdAsync(idEmailTemplate, user.CurrentContext.IdAppUserContext, idAgents));
 
 			if (emailTemplate != null)
 				emailTemplate.DateModified =
@@ -242,7 +242,7 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 				}
 
 			}
-			return await _templatesDAL.UpdateEmailTemplateAsync(idEmailTemplate, name, idEmailTemplateGroup, defaultCC, defaultBCC, defaultFrom, subject, body, useTemplateStudio, additionalData, socialMediaShareImageUrl, user.Token, idAgents) > 0;
+			return await _templatesDAL.UpdateEmailTemplateAsync(idEmailTemplate, name, idEmailTemplateGroup, defaultCC, defaultBCC, defaultFrom, subject, body, useTemplateStudio, additionalData, socialMediaShareImageUrl, user.CurrentContext.IdAppUserContext, idAgents) > 0;
 		}
 	}
 }

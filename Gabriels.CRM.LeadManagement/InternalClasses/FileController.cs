@@ -98,7 +98,6 @@ namespace Gabriels.CRM.LeadManagement
         public static bool UpdateFile(int IdFile, int IdParentFile, string FileName, string IdAgent,string Tag = null)
         {
             var currentUser = AuthenticationManager.CurrentUser;
-            string AuthenticationToken = currentUser.Token;
 
             SqlParameter[] parameters = new SqlParameter[]
                                             {
@@ -106,7 +105,7 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@IdFile", IdFile),
                                                 new SqlParameter("@FileName", FileName),
                                                 new SqlParameter("@IdParentFile", IdParentFile),
-                                                new SqlParameter("@AuthenticationToken", AuthenticationToken),
+                                                new SqlParameter("@IdAppUserContext", currentUser.CurrentContext.IdAppUserContext),
                                                 new SqlParameter("@Tag", Tag)
                                             };
             try

@@ -11,7 +11,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.ListingNotes
 	public interface IListingNotesDAL
 	{
 		Task<int> AddListingNoteAsync(string idListing, string note, string idAgent);
-		Task<int> DeleteListingNoteAsync(int idNote, string token, IEnumerable<StringValueInfo> idAgentsShared);
+		Task<int> DeleteListingNoteAsync(int idNote, int idAppUserContext, IEnumerable<StringValueInfo> idAgentsShared);
 		Task<int> UpdateListingNoteAsync(int idNote, string note, int idAppUser, IEnumerable<StringValueInfo> idAgentsShared);
 		Task<IEnumerable<ListingNoteInfo>> GetListingNotesAsync(string idListing);
 	}

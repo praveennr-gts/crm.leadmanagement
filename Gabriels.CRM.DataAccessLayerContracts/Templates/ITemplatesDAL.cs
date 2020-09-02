@@ -17,9 +17,9 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Templates
 
 		Task<int> DeleteTemplateDraftsAsync(int idAppUser, int? idTemplate, int templateType);
 
-		Task<int> SaveTemplateShareOptionAsync(int idAppUser, int idTemplate, bool isShared, IEnumerable<IntValueInfo> sharedIdAppUsers);
+		Task<int> SaveTemplateShareOptionAsync(int idAppUserContext, int idTemplate, bool isShared, IEnumerable<IntValueInfo> sharedIdAppUsers);
 
-		Task<TemplateShareOptionInfo> GetTemplateShareOptionAsync(int idAppUser, int idTemplate);
+		Task<TemplateShareOptionInfo> GetTemplateShareOptionAsync(int idAppUserContext, int idTemplate);
 
 		Task<TemplateInfo> GetTemplateByIdAsync(int idTemplate, int idAppUserContext);
 
@@ -42,7 +42,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Templates
 
 		Task<IEnumerable<ThemeInfo>> GetThemesAsync(int idAppUserContext, string section);
 
-		Task<EmailTemplateInfo> GetEmailTemplateByIdAsync(int idEmailTemplate, string authenticationToken, IEnumerable<StringValueInfo> idAgentsShared);
+		Task<EmailTemplateInfo> GetEmailTemplateByIdAsync(int idEmailTemplate, int idAppUserContext, IEnumerable<StringValueInfo> idAgentsShared);
 
 		Task<Tuple<IEnumerable<EmailTemplateInfo>, int>> GetFavoriteTemplatesAsync(int idAppUserContext, string searchTerm, int recordsFrom, int recordsTo);
 
@@ -52,7 +52,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Templates
 
 		Task<String> GetIdListingByIdEmailTemplateAsync(int idEmailTemplate);
 
-		Task<int> UpdateEmailTemplateAsync(int idEmailTemplate, string name, int? idEmailTemplateGroup, string defaultCC, string defaultBCC, string defaultFrom, string subject, string body, string useTemplateStudio, string additionalData, string socialMediaShareImageUrl, string authenticationToken, IEnumerable<StringValueInfo> idAgentsShared);
+		Task<int> UpdateEmailTemplateAsync(int idEmailTemplate, string name, int? idEmailTemplateGroup, string defaultCC, string defaultBCC, string defaultFrom, string subject, string body, string useTemplateStudio, string additionalData, string socialMediaShareImageUrl, int idAppUserContext, IEnumerable<StringValueInfo> idAgentsShared);
 
 	}
 }

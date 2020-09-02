@@ -97,7 +97,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Deals
 			var timeZoneBL = new Mock<ITimeZoneBL>();
 			var dealCollectionProcessor = new Mock<IDealCollectionProcessor>();
 
-			dealsDAL.Setup(dal => dal.GetDealByIdDealAsync(It.IsAny<int>(), It.IsAny<string>()))
+			dealsDAL.Setup(dal => dal.GetDealByIdDealAsync(It.IsAny<int>(), It.IsAny<int>()))
 				.Returns(Task.FromResult(new DealInfo()));
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())

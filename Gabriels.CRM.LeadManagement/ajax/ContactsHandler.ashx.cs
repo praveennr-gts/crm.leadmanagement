@@ -1121,7 +1121,7 @@ namespace LeadManagement.ajax
 						var notificationData = LeadManagementHelper.Serialize(renderData);
 						var notificationSent = NotificationController.AddEmailNotification(
 							(int)NotificationType.ContactTypeMatchNotification, null,
-							ApplicationUserProvider.GetApplicationUser().IdAppUser, notificationData);
+							ApplicationUserProvider.GetApplicationUser().CurrentContext.IdAppUserContext, notificationData);
 
 						return new ProcessActionResult
 						{
@@ -1172,7 +1172,7 @@ namespace LeadManagement.ajax
 						var notificationData = LeadManagementHelper.Serialize(renderData);
 						var notificationSent = NotificationController.AddEmailNotification(
 							(int)NotificationType.ContactTypeMatchNotification, null,
-							ApplicationUserProvider.GetApplicationUser().IdAppUser, notificationData);
+							ApplicationUserProvider.GetApplicationUser().CurrentContext.IdAppUserContext, notificationData);
 						return new ProcessActionResult
 						{
 							Status = notificationSent,

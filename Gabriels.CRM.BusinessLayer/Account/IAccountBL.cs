@@ -18,7 +18,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 		Task<ApplicationUser> GetApplicationUserInfoByUsernameAndPasswordAsync(string email, string password);
 
-		Task<ApplicationUser> GetApplicationUserInfoByIdAppUserAsync(int idAppUser);
+		Task<ApplicationUser> GetApplicationUserInfoByIdAppUserAsync(int idAppUserContext);
 
 		void SetCurrentContextData(ApplicationUser applicationUser, int idAppUserContext = 0);
 

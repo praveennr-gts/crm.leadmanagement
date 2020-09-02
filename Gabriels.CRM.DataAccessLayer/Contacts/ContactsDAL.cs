@@ -195,7 +195,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				});
 		}
 
-		public async Task<ContactResultInfo> UpdateContactAsync(ContactInfo contactInfo, int idWebsite, int idAppUser)
+		public async Task<ContactResultInfo> UpdateContactAsync(ContactInfo contactInfo, int idWebsite, int idAppUserContext)
 		{
 			return await QueryFirstOrDefaultAsync<ContactResultInfo>("usp_CRM_UpdateContact",
 				new
@@ -207,7 +207,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					ExtraInfo = contactInfo.ExtraInfo,
 					Active = contactInfo.Active,
 					IdAgent = contactInfo.IdAgent,
-					IdAppUser = idAppUser,
+					IdAppUserContext = idAppUserContext,
 					Title = contactInfo.Title,
 					Consultant = contactInfo.Consultant,
 					Birthday = contactInfo.Birthday,
@@ -618,11 +618,11 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			});
 		}
 
-		public async Task<IEnumerable<ContactTagInfo>> GetContactTagsAsync(int idAppUser, bool includePredefined = true, bool includeCompany = true, bool includeCompanySendOnly = true, bool includeCreatedByInfo = false)
+		public async Task<IEnumerable<ContactTagInfo>> GetContactTagsAsync(int idAppUserContext, bool includePredefined = true, bool includeCompany = true, bool includeCompanySendOnly = true, bool includeCreatedByInfo = false)
 		{
 			return await QueryAsync<ContactTagInfo>("usp_CRM_GetContactTags", new
 			{
-				IdAppUser = idAppUser,
+				IdAppUserContext = idAppUserContext,
 				IncludePredefined = includePredefined,
 				IncludeCompany = includeCompany,
 				IncludeCompanySendOnly = includeCompanySendOnly,
@@ -640,15 +640,15 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			});
 		}
 
-		public async Task<IEnumerable<ContactTagInfo>> GetCompanySendOnlyContactTagsAsync(int idAppUser)
+		public async Task<IEnumerable<ContactTagInfo>> GetCompanySendOnlyContactTagsAsync(int idAppUserContext)
 		{
 			return await QueryAsync<ContactTagInfo>("usp_CRM_GetCompanySendOnlyContactTags", new
 			{
-				IdAppUser = idAppUser
+				IdAppUserContext = idAppUserContext
 			});
 		}
 
-		public async Task<ContactTagInfo> CreateContactTagAsync(ContactTagInfo contactTagInfo, int idAppUser)
+		public async Task<ContactTagInfo> CreateContactTagAsync(ContactTagInfo contactTagInfo, int idAppUserContext)
 		{
 
 			ContactTagInfo result = await QueryFirstOrDefaultAsync<ContactTagInfo>("usp_CRM_CreateContactTag",
@@ -659,14 +659,14 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					IsCompany = contactTagInfo.IsCompany,
 					IsCompanySendOnly = contactTagInfo.IsCompanySendOnly,
 					IsRestricted = contactTagInfo.IsRestricted,
-					IdAppUser = idAppUser
+					IdAppUserContext = idAppUserContext
 				});
 
 			return result;
 
 		}
 
-		public async Task<ContactTagResultInfo> UpdateContactTagAsync(ContactTagInfo contactTagInfo, int idAppUser)
+		public async Task<ContactTagResultInfo> UpdateContactTagAsync(ContactTagInfo contactTagInfo, int idAppUserContext)
 		{
 			return await QueryFirstOrDefaultAsync<ContactTagResultInfo>("usp_CRM_UpdateContactTag",
 				new
@@ -677,7 +677,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					IsCompany = contactTagInfo.IsCompany,
 					IsCompanySendOnly = contactTagInfo.IsCompanySendOnly,
 					IsRestricted = contactTagInfo.IsRestricted,
-					IdAppUser = idAppUser
+					IdAppUserContext = idAppUserContext
 				});
 		}
 
@@ -716,13 +716,13 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 		}
 
 		public async Task TagContactsAsync(IEnumerable<IntValueInfo> idTags, IEnumerable<IntValueInfo> idContacts,
-			string authenticationToken)
+			int idAppUserContext)
 		{
 
 			await ExecuteAsync("usp_CRM_BatchUpdateContactTag",
 				new
 				{
-					AuthenticationToken = authenticationToken,
+					IdAppUserContext = idAppUserContext,
 					Tags = (idTags ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType),
 					IdContacts = (idContacts ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType),
 				});
@@ -746,11 +746,11 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 		}
 
 
-		public async Task<IEnumerable<ETeamMemberInfo>> GetETeamMembersAsync(int idAppUser)
+		public async Task<IEnumerable<ETeamMemberInfo>> GetETeamMembersAsync(int idAppUserContext)
 		{
 			return await QueryAsync<ETeamMemberInfo>("usp_CRM_GetETeamMembers ", new
 			{
-				IdAppUser = idAppUser
+				IdAppUserContext = idAppUserContext
 			});
 
 		}

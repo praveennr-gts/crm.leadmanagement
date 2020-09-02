@@ -40,7 +40,7 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 
 		Task<IEnumerable<ContactPurchaseType>> GetPurchaseTypesAsync();
 
-		Task<IEnumerable<ContactStatus>> GetContactStatusesAsync(int? idAppUser = null);
+		Task<IEnumerable<ContactStatus>> GetContactStatusesAsync(int? idAppUserContext = null);
 
 		Task<IEnumerable<LeadType>> GetLeadTypesAsync(int? idAccountGroup = null, int? idAccount = null);
 

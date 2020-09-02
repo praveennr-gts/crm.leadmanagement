@@ -26,6 +26,7 @@ namespace Gabriels.CRM.LeadManagement
 		{
 			var parameters = new[]
 			{
+				new SqlParameter("@IdAppUserContext", AuthenticationManager.CurrentUser.CurrentContext.IdAppUserContext),
 				new SqlParameter("@IdAccountGroup", AuthenticationManager.CurrentUser.IdAccountGroup),
 				new SqlParameter("@IdAccount", AuthenticationManager.CurrentUser.IdAccount),
 				new SqlParameter("@IdAgent", AuthenticationManager.CurrentUser.IdAgent),
@@ -77,7 +78,7 @@ namespace Gabriels.CRM.LeadManagement
 				timezoneBL.ConvertStringToDateTime(endDate), AuthenticationManager.CurrentUser.UTCOffsetMinutes);
 			var parameters = new[]
 			{
-				new SqlParameter("@IdAppUser", AuthenticationManager.CurrentUser.IdAppUser),
+				new SqlParameter("@IdAppUserContext", AuthenticationManager.CurrentUser.CurrentContext.IdAppUserContext),
 				new SqlParameter("@IdAccountGroup", AuthenticationManager.CurrentUser.IdAccountGroup),
 				new SqlParameter("@IdAccount", AuthenticationManager.CurrentUser.IdAccount),
 				new SqlParameter("@IdAgent", AuthenticationManager.CurrentUser.IdAgent),
@@ -483,7 +484,7 @@ namespace Gabriels.CRM.LeadManagement
 			var parameters = new[]
 			{
 				new SqlParameter("@IdRSVPEvent", idRsvpEvent),
-				new SqlParameter("@AuthenticationToken", AuthenticationManager.CurrentUser.Token),
+				new SqlParameter("@IdAppUserContext", AuthenticationManager.CurrentUser.CurrentContext.IdAppUserContext),
 			};
 			try
 			{

@@ -121,7 +121,7 @@ namespace Gabriels.CRM.LeadManagement
 		{
 			var configurationBL = Container.Resolve<IConfigurationBL>();
 
-			var statuses = AsyncPump.Run(() => configurationBL.GetContactStatusesAsync(user.IdAppUser));
+			var statuses = AsyncPump.Run(() => configurationBL.GetContactStatusesAsync(user.CurrentContext.IdAppUserContext));
 
 			// add configuration
 			user.Configuration = configurationBL.GetConfiguration(user.UnparsedConfiguration,
@@ -220,7 +220,7 @@ namespace Gabriels.CRM.LeadManagement
 			{
 				var applicationUserInfo =
 					await accountBL.GetApplicationUserInfoByUsernameAndPasswordAsync(email, md5Hasher.GetHash(tempPwd));
-				SendUserConfirmationEmail(applicationUserInfo.IdAppUser,
+				SendUserConfirmationEmail(applicationUserInfo.CurrentContext.IdAppUserContext,
 					$"{applicationUserInfo.FirstName} {applicationUserInfo.LastName}", applicationUserInfo.Email,
 					tempPwd, false, applicationUserInfo.TemplateHeaderLogo);
 				return new KeyValuePair<bool, string>(true, string.Empty);
@@ -319,7 +319,7 @@ namespace Gabriels.CRM.LeadManagement
 				idAccountGroup, idWebsite);
 			if (appUserCreateStatus.Keys.Count > 0)
 			{
-				SendUserConfirmationEmail(Convert.ToInt32(appUserCreateStatus["IdAppUser"]), username, email, tempPwd,
+				SendUserConfirmationEmail(Convert.ToInt32(appUserCreateStatus["IdAppUserContext"]), username, email, tempPwd,
 					true, appUserCreateStatus["TemplateHeaderLogo"].ToString(), websiteUrl);
 			}
 
@@ -363,7 +363,7 @@ namespace Gabriels.CRM.LeadManagement
 
 			try
 			{
-				result["IdAppUser"] = int.Parse(ds.Tables[0].Rows[0]["IdAppUser"].ToString());
+				result["IdAppUserContext"] = int.Parse(ds.Tables[0].Rows[0]["IdAppUserContext"].ToString());
 				result["TemplateHeaderLogo"] = ds.Tables[1].Rows[0]["TemplateHeaderLogo"].ToString();
 			}
 			catch (Exception ex)
@@ -374,7 +374,7 @@ namespace Gabriels.CRM.LeadManagement
 			return result;
 		}
 
-		internal static void SendUserConfirmationEmail(int idAppUser, string username, string userEmail,
+		internal static void SendUserConfirmationEmail(int idAppUserContext, string username, string userEmail,
 			string userPassword, bool isSignUp = true, string templateHeaderLogo = "", string hostName = "")
 		{
 			var userSignUpData = new
@@ -394,7 +394,7 @@ namespace Gabriels.CRM.LeadManagement
 			var notificationData = LeadManagementHelper.Serialize(renderData);
 			var idNotificationType = isSignUp ? 1 : 2;
 
-			NotificationController.AddEmailNotification(idNotificationType, string.Empty, idAppUser, notificationData);
+			NotificationController.AddEmailNotification(idNotificationType, string.Empty, idAppUserContext, notificationData);
 		}
 
 		#endregion

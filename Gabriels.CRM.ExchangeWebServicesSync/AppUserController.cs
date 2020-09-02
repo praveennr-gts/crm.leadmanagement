@@ -12,6 +12,8 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 		#region Fields and Properties
 		public int IdAppUser { get; set; }
 
+		public int IdAppUserContext { get; set; }
+
 		public int IdAccount { get; set; }
 
 		public int IdAccountGroup { get; set; }
@@ -58,6 +60,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 		{
 			Email = (!Record.Table.Columns.Contains("Email") || Record["Email"] is DBNull) ? null : Convert.ToString(Record["Email"]);
 			IdAppUser = !Record.Table.Columns.Contains("IdAppUser") ? -1 : Convert.ToInt32(Record["IdAppUser"]);
+			IdAppUserContext = !Record.Table.Columns.Contains("IdAppUserContext") ? -1 : Convert.ToInt32(Record["IdAppUserContext"]);
 			IdAccount = !Record.Table.Columns.Contains("IdAccount") ? -1 : Convert.ToInt32(Record["IdAccount"]);
 			IdAccountGroup = !Record.Table.Columns.Contains("IdAccountGroup") ? -1 : Convert.ToInt32(Record["IdAccountGroup"]);
 			AuthenticationToken = Convert.ToString(Record["AuthenticationToken"]);
@@ -325,15 +328,13 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 
 		}
 
-		public static void LogSentMessage(AppUser appUser, String ContactEmails, string Body)
+		public static void LogSentMessage(int IdAppUserContext, String ContactEmails, string Body)
 		{
 			SqlParameter[] parameters = new SqlParameter[]
 											 {
-												new SqlParameter("@IdAppUser", appUser.IdAppUser),
+												new SqlParameter("@IdAppUserContext", IdAppUserContext),
 												new SqlParameter("@ContactEmail", ContactEmails),
-												new SqlParameter("@Message", Body),
-												new SqlParameter("@IdAccountGroup", appUser.IdAccountGroup),
-												new SqlParameter("@IdAccount", appUser.IdAccount)
+												new SqlParameter("@Message", Body)
 											 };
 
 			string parametersValues = String.Join(",", parameters.Where(P => P.Value != null).Select(P => String.Format(" {0}='{1}'", P.ParameterName, (P.Value != null) ? P.Value.ToString() : "null")).ToArray());

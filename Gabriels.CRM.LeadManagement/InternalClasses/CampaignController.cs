@@ -402,12 +402,11 @@ namespace Gabriels.CRM.LeadManagement
         {
 
             var currentUser = AuthenticationManager.CurrentUser;
-            var authenticationToken = currentUser.Token;
 
             var parameters = new[]
             {
                 new SqlParameter("@IdCampaign", id),
-                new SqlParameter("@AuthenticationToken", authenticationToken)
+                new SqlParameter("@IdAppUserContext", currentUser.CurrentContext.IdAppUserContext)
             };
 
             try
@@ -703,34 +702,6 @@ namespace Gabriels.CRM.LeadManagement
 
         #region Mass Email Campaign
 
-        //TODO: this is not used anymore. might consider deleting it.
-        public static List<CampaignStats> GetMassEmailUserStatusDetail(int idCampaign)
-        {
-            var currentUser = AuthenticationManager.CurrentUser;
-            var authenticationToken = currentUser.Token;
-            var userGroups = new List<CampaignStats>();
-            var parameters = new[]
-            {
-                new SqlParameter("@IdCampaign", idCampaign),
-                new SqlParameter("@AuthenticationToken", authenticationToken)
-            };
-            try
-            {
-                var users = DbHelperSQL.RunProcedure("usp_CRM_GetCampaignById", parameters, "stats");
-                if (users != null)
-                {
-                    userGroups.AddRange(from DataRow record in users.Tables[0].Rows select new CampaignStats(record));
-                }
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(new CRMException(
-                    $"CRM Getting MassEmailCampaign Status Details for {idCampaign} Error ", ex));
-            }
-
-            return userGroups;
-        }
-
         public static int AddMassEmailCampaign(string campaignName, int idEmailTemplate, string previewEmailHtml,
             string previewEmailSubject, bool postToYapmo = false)
         {
@@ -786,12 +757,11 @@ namespace Gabriels.CRM.LeadManagement
         public static CampaignReciepientGroups GetMassEmailRecipientGroups(int idCampaign)
         {
 			var currentUser = AuthenticationManager.CurrentUser;
-			var idAppUser = currentUser.IdAppUser;
 
 			var parameters = new[]
             {
                 new SqlParameter("@IdCampaign", idCampaign),
-				new SqlParameter("@IdAppUser", idAppUser)
+				new SqlParameter("@IdAppUserContext", currentUser.CurrentContext.IdAppUserContext)
 			};
 
             try
@@ -921,11 +891,10 @@ namespace Gabriels.CRM.LeadManagement
             string calendarEventDescription)
         {
             var currentUser = AuthenticationManager.CurrentUser;
-            var authenticationToken = currentUser.Token;
 
             var parameters = new List<SqlParameter>
             {
-                new SqlParameter("@AuthenticationToken", authenticationToken),
+                new SqlParameter("@IdAppUserContext", currentUser.CurrentContext.IdAppUserContext),
                 new SqlParameter("@IdDripMarketingWorkflow", idDripMarketingWorkflow),
                 new SqlParameter("@IdDripMarketingWorkflowTask", idDripMarketingWorkflowTask),
                 new SqlParameter("@TaskType", taskType),
@@ -960,7 +929,7 @@ namespace Gabriels.CRM.LeadManagement
             catch (Exception ex)
             {
                 ExceptionLogger.LogException(new CRMException(
-                    $"Create new workflow task user[{authenticationToken}]- workflow[{idDripMarketingWorkflow}]", ex));
+                    $"Create new workflow task user[{currentUser.CurrentContext.IdAppUserContext}]- workflow[{idDripMarketingWorkflow}]", ex));
             }
 
             return false;
@@ -993,11 +962,10 @@ namespace Gabriels.CRM.LeadManagement
 
         public static bool RemoveWorkflowTask(int idDripMarketingWorkflowTask, int idDripMarketingWorkflow)
         {
-            var currentUser = AuthenticationManager.CurrentUser;
-            var idAppUserContext = currentUser.CurrentContext.IdAppUserContext;
+	        var idAppUserContext = AuthenticationManager.CurrentUser.CurrentContext.IdAppUserContext;
             var parameters = new[]
             {
-                new SqlParameter("@AuthenticationToken", idAppUserContext),
+                new SqlParameter("@IdAppUserContext", idAppUserContext),
                 new SqlParameter("@IdDripMarketingWorkflow", idDripMarketingWorkflow),
                 new SqlParameter("@IdDripMarketingWorkflowTask", idDripMarketingWorkflowTask)
             };
@@ -1021,12 +989,10 @@ namespace Gabriels.CRM.LeadManagement
 
         public static bool RemoveWorkflow(int idDripMarketingWorkflow)
         {
-
-            var currentUser = AuthenticationManager.CurrentUser;
-            var authenticationToken = currentUser.Token;
+	        var idAppUserContext = AuthenticationManager.CurrentUser.CurrentContext.IdAppUserContext;
             var parameters = new[]
             {
-                new SqlParameter("@AuthenticationToken", authenticationToken),
+                new SqlParameter("@IdAppUserContext", idAppUserContext),
                 new SqlParameter("@IdDripMarketingWorkflow", idDripMarketingWorkflow)
 
             };
@@ -1040,7 +1006,7 @@ namespace Gabriels.CRM.LeadManagement
             catch (Exception ex)
             {
                 ExceptionLogger.LogException(new CRMException(
-                    $"CampaignController RemoveWorkflow  Error - IdDripMarketingWorkflow [{idDripMarketingWorkflow}-{authenticationToken}]",
+                    $"CampaignController RemoveWorkflow  Error - IdDripMarketingWorkflow [{idDripMarketingWorkflow}-{idAppUserContext}]",
                     ex));
 
             }
@@ -1052,14 +1018,13 @@ namespace Gabriels.CRM.LeadManagement
             char fixedDate = 'N')
         {
             var currentUser = AuthenticationManager.CurrentUser;
-            var authenticationToken = currentUser.Token;
 
             var parameters = new[]
             {
                 new SqlParameter("@IdDripMarketingWorkflow", idDripMarketingWorkflow),
                 new SqlParameter("@Name", name),
                 new SqlParameter("@Description", description),
-                new SqlParameter("@AuthenticationToken", authenticationToken),
+                new SqlParameter("@IdAppUserContext", currentUser.CurrentContext.IdAppUserContext),
                 new SqlParameter("@FixedDate", fixedDate)
             };
 
@@ -1072,7 +1037,7 @@ namespace Gabriels.CRM.LeadManagement
             catch (Exception ex)
             {
                 ExceptionLogger.LogException(new CRMException(
-                    $"CampaignController usp_CRM_UpdateDripMarketingWorkflow  Error - IdDripMarketingWorkflow [{idDripMarketingWorkflow}-{authenticationToken}]",
+                    $"CampaignController usp_CRM_UpdateDripMarketingWorkflow  Error - IdDripMarketingWorkflow [{idDripMarketingWorkflow}-{currentUser.CurrentContext.IdAppUserContext}]",
                     ex));
 
             }

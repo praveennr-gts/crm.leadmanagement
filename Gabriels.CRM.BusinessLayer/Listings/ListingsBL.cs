@@ -177,7 +177,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var result = await _listingsDAL.GetDailyQuickLookListingsByRegionAsync(user.IdAppUser, region);
+			var result = await _listingsDAL.GetDailyQuickLookListingsByRegionAsync(user.CurrentContext.IdAppUserContext, region);
 
 			return result;
 		}

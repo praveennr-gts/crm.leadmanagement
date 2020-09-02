@@ -184,10 +184,10 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 			return listings;
 		}
 
-		public async Task<IEnumerable<string>> GetDailyQuickLookListingsByRegionAsync(int idAppUser, string region)
+		public async Task<IEnumerable<string>> GetDailyQuickLookListingsByRegionAsync(int idAppUserContext, string region)
 		{
 			var listings = await QueryAsync<string>("usp_CRM_GetDailyQuickLookListingsByRegion",
-				new {IdAppUser = idAppUser, Region = region});
+				new { IdAppUserContext = idAppUserContext, Region = region});
 
 			return listings;
 		}

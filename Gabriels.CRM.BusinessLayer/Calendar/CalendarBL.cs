@@ -39,7 +39,7 @@ namespace Gabriels.CRM.BusinessLayer.Calendar
 						user.UTCOffsetMinutes);
 			DateTime? end = _timeZoneBL.ConvertToServerTimeZone(_timeZoneBL.ConvertStringToDateTime(endDate),
 						user.UTCOffsetMinutes);
-			return await _calendarDAL.AddCalendarEventAsync(title, description, isPrivate, start, end, isAllDay, idEventType, idLead, idListing, user.IdAccount, user.IdAccountGroup, user.IdAppUser, user.IdAgent);			
+			return await _calendarDAL.AddCalendarEventAsync(title, description, isPrivate, start, end, isAllDay, idEventType, idLead, idListing, user.IdAccount, user.IdAccountGroup, user.CurrentContext.IdAppUserContext, user.IdAgent);			
 		}
 
 		public async Task<bool> UpdateCalendarEventAsync(int idCalendarEvent, string title, string description, string isPrivate, string startDate, string endDate, string isAllDay, int? idEventType, int? idLead, string idListing = null)
@@ -59,7 +59,7 @@ namespace Gabriels.CRM.BusinessLayer.Calendar
 			DateTime? end = _timeZoneBL.ConvertToServerTimeZone(_timeZoneBL.ConvertStringToDateTime(endDate),
 						user.UTCOffsetMinutes);
 
-			var result = await _calendarDAL.UpdateCalendarEventAsync(idCalendarEvent, title, description, isPrivate, start, end, isAllDay, idEventType, idLead, user.Token, idAgents);
+			var result = await _calendarDAL.UpdateCalendarEventAsync(idCalendarEvent, title, description, isPrivate, start, end, isAllDay, idEventType, idLead, user.CurrentContext.IdAppUserContext, idAgents);
 			return result > 0;
 
 		}
@@ -75,7 +75,7 @@ namespace Gabriels.CRM.BusinessLayer.Calendar
 				idAgents = (idAgentsShared != null && idAgentsShared.Any() ? idAgentsShared : new List<String>()).Select(id => new StringValueInfo { Value = id }).ToList();
 			}
 
-			var result = await _calendarDAL.UpdateEventStatusAsync(idCalendarEvent, EventStatus.Deleted, user.Token, idAgents);
+			var result = await _calendarDAL.UpdateEventStatusAsync(idCalendarEvent, EventStatus.Deleted, user.CurrentContext.IdAppUserContext, idAgents);
 			return result > 0;
 		}
 		public async Task<bool> MarkAsCompletedAsync(int idCalendarEvent, string idListing = null)
@@ -90,7 +90,7 @@ namespace Gabriels.CRM.BusinessLayer.Calendar
 				idAgents = (idAgentsShared != null && idAgentsShared.Any() ? idAgentsShared : new List<String>()).Select(id => new StringValueInfo { Value = id }).ToList();
 			}
 
-			var result = await _calendarDAL.UpdateEventStatusAsync(idCalendarEvent, EventStatus.Completed, user.Token, idAgents);
+			var result = await _calendarDAL.UpdateEventStatusAsync(idCalendarEvent, EventStatus.Completed, user.CurrentContext.IdAppUserContext, idAgents);
 			
 			return result > 0;
 		}
@@ -106,7 +106,7 @@ namespace Gabriels.CRM.BusinessLayer.Calendar
 				idAgents = (idAgentsShared != null && idAgentsShared.Any() ? idAgentsShared : new List<String>()).Select(id => new StringValueInfo { Value = id }).ToList();
 			}
 
-			var result = await _calendarDAL.GetCalendarEventsAsync(user.IdAppUser, user.IdAccountGroup, user.IdAccount, user.IdAgent, idListing, idAgents);
+			var result = await _calendarDAL.GetCalendarEventsAsync(user.CurrentContext.IdAppUserContext, user.IdAccountGroup, user.IdAccount, user.IdAgent, idListing, idAgents);
 
 			var calendarEvents = Mapper.Map<IEnumerable<CalendarEvent>>(result);
 

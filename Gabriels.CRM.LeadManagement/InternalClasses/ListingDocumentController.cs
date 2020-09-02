@@ -25,11 +25,10 @@ namespace Gabriels.CRM.LeadManagement
             try
             {
                 var currentUser = AuthenticationManager.CurrentUser;
-                int IdAppUser = currentUser.IdAppUser;
                 SqlParameter[] parameters = new SqlParameter[]
                                            {
                                                new SqlParameter("@IdListing", IdListing),
-                                               new SqlParameter("@IdAppUser", IdAppUser),
+                                               new SqlParameter("@IdAppUserContext", currentUser.CurrentContext.IdAppUserContext),
                                                new SqlParameter("@IdDocumentTemplate", IdDocumentTemplate),
                                                new SqlParameter("@IdDocumentType", IdDocumentType),
                                                new SqlParameter("@DocumentName", DocumentName),

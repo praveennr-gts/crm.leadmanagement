@@ -461,7 +461,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			var contactInfo = Mapper.Map<ContactInfo>(contact);
 			var contactResultInfo = await _contactsDAL.UpdateContactAsync(contactInfo,
-				user.Website.IdWebsite, user.IdAppUser);
+				user.Website.IdWebsite, user.CurrentContext.IdAppUserContext);
 
 			var syncErrorMessage = string.Empty;
 			if (contactResultInfo.IdContact > 0 && !contactResultInfo.IsDuplicate && syncWithReSource)
@@ -1182,7 +1182,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var result = await _contactsDAL.GetCompanySendOnlyContactTagsAsync(user.IdAppUser);
+			var result = await _contactsDAL.GetCompanySendOnlyContactTagsAsync(user.CurrentContext.IdAppUserContext);
 
 			return Mapper.Map<IEnumerable<ContactTag>>(result);
 		}
@@ -1191,7 +1191,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var result = await _contactsDAL.CreateContactTagAsync(Mapper.Map<ContactTagInfo>(contactTag), user.IdAppUser);
+			var result = await _contactsDAL.CreateContactTagAsync(Mapper.Map<ContactTagInfo>(contactTag), user.CurrentContext.IdAppUserContext);
 
 			return Mapper.Map<ContactTag>(result);
 		}
@@ -1199,7 +1199,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		public async Task<ContactTagResult> UpdateContactTagAsync(ContactTag contactTag)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			var result = await _contactsDAL.UpdateContactTagAsync(Mapper.Map<ContactTagInfo>(contactTag), user.IdAppUser);
+			var result = await _contactsDAL.UpdateContactTagAsync(Mapper.Map<ContactTagInfo>(contactTag), user.CurrentContext.IdAppUserContext);
 			return Mapper.Map<ContactTagResult>(result);
 		}
 
@@ -1233,7 +1233,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			await
 				_contactsDAL.TagContactsAsync(Mapper.Map<IEnumerable<IntValueInfo>>(idTags),
-					Mapper.Map<IEnumerable<IntValueInfo>>(idContacts), user.Token);
+					Mapper.Map<IEnumerable<IntValueInfo>>(idContacts), user.CurrentContext.IdAppUserContext);
 		}
 
 		public async Task FlagContactsAsync(IEnumerable<StringValue> flags, IEnumerable<IntValue> idContacts)
@@ -1249,7 +1249,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var result = await _contactsDAL.GetETeamMembersAsync(user.IdAppUser);
+			var result = await _contactsDAL.GetETeamMembersAsync(user.CurrentContext.IdAppUserContext);
 
 			return Mapper.Map<IEnumerable<ETeamMember>>(result);
 		}

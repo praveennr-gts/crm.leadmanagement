@@ -50,7 +50,7 @@ namespace Gabriels.CRM.BusinessLayer.ListingNotes
 
 			}
 
-			var result = await _listingNotesDAL.DeleteListingNoteAsync(idNote, user.Token, idAgents);
+			var result = await _listingNotesDAL.DeleteListingNoteAsync(idNote, user.CurrentContext.IdAppUserContext, idAgents);
 			return result > 0;
 
 

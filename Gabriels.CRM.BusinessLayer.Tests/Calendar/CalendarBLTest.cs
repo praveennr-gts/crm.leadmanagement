@@ -31,7 +31,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Calendar
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
 
-			calendarDAL.Setup(dal => dal.UpdateEventStatusAsync(It.IsAny<int>(), EventStatus.Deleted, It.IsAny<string>(), It.IsAny<IEnumerable<StringValueInfo>>()))
+			calendarDAL.Setup(dal => dal.UpdateEventStatusAsync(It.IsAny<int>(), EventStatus.Deleted, It.IsAny<int>(), It.IsAny<IEnumerable<StringValueInfo>>()))
 				.Returns(Task.FromResult<int>(1));
 
 			var calendarBL = new CalendarBL(calendarDAL.Object, applicationUserProvider.Object, timeZoneBL.Object, configurationBL.Object, listingsBL.Object);
@@ -55,7 +55,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Calendar
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
 
-			calendarDAL.Setup(dal => dal.UpdateEventStatusAsync(It.IsAny<int>(), EventStatus.Completed, It.IsAny<string>(), It.IsAny<IEnumerable<StringValueInfo>>()))
+			calendarDAL.Setup(dal => dal.UpdateEventStatusAsync(It.IsAny<int>(), EventStatus.Completed, It.IsAny<int>(), It.IsAny<IEnumerable<StringValueInfo>>()))
 				.Returns(Task.FromResult<int>(1));
 
 			var calendarBL = new CalendarBL(calendarDAL.Object, applicationUserProvider.Object, timeZoneBL.Object, configurationBL.Object, listingsBL.Object);
@@ -80,7 +80,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Calendar
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
 			
-			calendarDAL.Setup(dal => dal.UpdateCalendarEventAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<DateTime?>(), It.IsAny<DateTime?>(), It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<IEnumerable<StringValueInfo>>()))
+			calendarDAL.Setup(dal => dal.UpdateCalendarEventAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<DateTime?>(), It.IsAny<DateTime?>(), It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<int?>(), It.IsAny<int>(), It.IsAny<IEnumerable<StringValueInfo>>()))
 				.Returns(Task.FromResult<int>(1));
 
 			var calendarBL = new CalendarBL(calendarDAL.Object, applicationUserProvider.Object, timeZoneBL.Object, configurationBL.Object, listingsBL.Object);

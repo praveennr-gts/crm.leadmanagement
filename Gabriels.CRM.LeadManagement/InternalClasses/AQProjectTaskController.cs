@@ -189,18 +189,15 @@ namespace Gabriels.CRM.LeadManagement
 										  string IdRecords,
 										  bool IncludeChildrenContactsOnly = false)
 		{
-			var currentUser = AuthenticationManager.CurrentUser;
-			int IdAppUser = currentUser.IdAppUser;
 
 			List<SqlParameter> parameters = new List<SqlParameter>
 											{
-												new SqlParameter("@IdAppUser", IdAppUser),
+												new SqlParameter("@IdAppUserContext", AuthenticationManager.CurrentUser.CurrentContext.IdAppUserContext),
 												new SqlParameter("@IdContacts", IdContacts),
 												new SqlParameter("@IdStatusGroups", IdStatusGroups),
 												new SqlParameter("@IdTagGroups", IdTagGroups),
 												new SqlParameter("@IdLeadTypeGroups", IdLeadTypeGroups),
 												new SqlParameter("@IdContactTypeGroups", IdContactTypeGroups),
-												new SqlParameter("@AuthenticationToken", AuthenticationToken),
 												new SqlParameter("@IdCampaign", Convert.ToInt32(IdCampaign)),
 												new SqlParameter("@ActivityComments", ActivityComments),
 												new SqlParameter("@Body", Body),

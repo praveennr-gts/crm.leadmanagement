@@ -98,7 +98,7 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region AddEmailNotification
-        public static bool AddEmailNotification(int IdNotificationType, string Comments, int IdAppUser, string NotificationData) {
+        public static bool AddEmailNotification(int IdNotificationType, string Comments, int IdAppUserContext, string NotificationData) {
                      
             try
             {
@@ -108,7 +108,7 @@ namespace Gabriels.CRM.LeadManagement
                                                {
                                                    new SqlParameter("@IdNotificationType", IdNotificationType),
                                                    new SqlParameter("@Comments", Comments),
-                                                   new SqlParameter("@IdAppUser", IdAppUser),
+                                                   new SqlParameter("@IdAppUserContext", IdAppUserContext),
                                                    new SqlParameter("@NotificationData", NotificationData)
                                                };
 
@@ -119,7 +119,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("NotificationController AddEmailNotification  Error adding notification record [NotificationData]  {0} [IdAppUser] {1}", NotificationData, IdAppUser), ex));
+                ExceptionLogger.LogException(new CRMException(String.Format("NotificationController AddEmailNotification  Error adding notification record [NotificationData]  {0} [IdAppUser] {1}", NotificationData, IdAppUserContext), ex));
 
             }
             return false;

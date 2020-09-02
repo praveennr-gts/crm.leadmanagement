@@ -150,7 +150,7 @@ namespace LeadManagement.ajax
 								Message = "Invalid 'sharedIdAppUsers' parameter."
 							};
 
-						var result = await TemplatesBL.SaveTemplateShareOptionAsync(currentUser.IdAppUser, idTemplate.Value,
+						var result = await TemplatesBL.SaveTemplateShareOptionAsync(idTemplate.Value,
 							isShared.Equals(0), idAppUsers);
 
 						return new ProcessActionResult

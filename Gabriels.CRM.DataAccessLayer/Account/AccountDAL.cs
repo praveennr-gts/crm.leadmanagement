@@ -85,9 +85,9 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 			return await QueryFirstOrDefaultAsync<AgentInfo>("usp_Utility_GetUserByIdAgent", new { IdAgent = idAgent });
 		}
 
-		public async Task<AgentInfo> GetAgentInfoByIdListingAndIdAppUserAsync(string idListing, int idAppUser)
+		public async Task<AgentInfo> GetAgentInfoByIdListingAndIdAppUserAsync(string idListing, int idAppUserContext)
 		{
-			return await QueryFirstOrDefaultAsync<AgentInfo>("usp_Utility_GetAgentInfoByIdListingAndIdAppUser", new { IdListing = idListing, IdAppUser = idAppUser });
+			return await QueryFirstOrDefaultAsync<AgentInfo>("usp_Utility_GetAgentInfoByIdListingAndIdAppUser", new { IdListing = idListing, IdAppUserContext = idAppUserContext });
 		}
 
 		public async Task UpdateApplicationUserInfoContextAsync(int idAppUser, int idAppUserContext)
@@ -280,14 +280,14 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 			return await QueryAsync<AgentInfo>("usp_CRM_GetDECityRealtyConsultantsAndManagers", new { IdAppUserContext = idAppUserContext });
 		}
 
-		public async Task<IEnumerable<AgentInfo>> GetTeamMembersThatAllowContactsByTeamLeadAsync(int idAppUser)
+		public async Task<IEnumerable<AgentInfo>> GetTeamMembersThatAllowContactsByTeamLeadAsync(int idAppUserContext)
 		{
-			return await QueryAsync<AgentInfo>("usp_CRM_GetTeamMembersThatAllowContactsByTeamLead", new { IdAppUser = idAppUser });
+			return await QueryAsync<AgentInfo>("usp_CRM_GetTeamMembersThatAllowContactsByTeamLead", new { IdAppUserContext = idAppUserContext });
 		}
 
-		public async Task<IEnumerable<AgentInfo>> GetTeamMembersByIdAppUserForListingsAsync(int idAppUser)
+		public async Task<IEnumerable<AgentInfo>> GetTeamMembersByIdAppUserForListingsAsync(int idAppUserContext)
 		{
-			return await QueryAsync<AgentInfo>("usp_CRM_GetTeamMembersByIdAppUserForListings", new { IdAppUser = idAppUser });
+			return await QueryAsync<AgentInfo>("usp_CRM_GetTeamMembersByIdAppUserForListings", new { IdAppUserContext = idAppUserContext });
 		}
 
 		public async Task<IEnumerable<RegionInfo>> GetRegionsAsync(int idWebsite)
@@ -341,14 +341,14 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 			});
 		}
 
-		public async Task<int> AddEmailNotification(int idAppUser, int idNotificationType, string notificationData,
+		public async Task<int> AddEmailNotification(int idAppUserContext, int idNotificationType, string notificationData,
 			string comments)
 		{
 			return await ExecuteAsync("usp_CRM_AddEmailNotification", new
 			{
 				IdNotificationType = idNotificationType,
 				Comments = comments,
-				IdAppUser = idAppUser,
+				IdAppUserContext = idAppUserContext,
 				NotificationData = notificationData
 			});
 		}

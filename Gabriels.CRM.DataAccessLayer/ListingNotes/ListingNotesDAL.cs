@@ -17,11 +17,11 @@ namespace Gabriels.CRM.DataAccessLayer.ListingNotes
 		{
 		}
 
-		public async Task<int> DeleteListingNoteAsync(int idNote, string token, IEnumerable<StringValueInfo> idAgentsShared)
+		public async Task<int> DeleteListingNoteAsync(int idNote, int idAppUserContext, IEnumerable<StringValueInfo> idAgentsShared)
 		{
 			return await ExecuteAsync("usp_CRM_DeleteListingNote", new { 
 			IdNote = idNote,
-			AuthenticationToken = token,
+			IdAppUserContext = idAppUserContext,
 			IdAgents = (idAgentsShared ?? new List<StringValueInfo>())
 					.AsTableValuedParameter(TVPType.String, TVPColumnDefinition.StringType)
 			});

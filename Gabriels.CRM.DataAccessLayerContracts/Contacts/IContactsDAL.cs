@@ -89,22 +89,22 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 		Task ConvertContactToLeadAsync(int idContact, IEnumerable<ContactTypeInfo> contactTypes,
 			int idAppUserContext);
 
-		Task<IEnumerable<ContactTagInfo>> GetContactTagsAsync(int idAppUser, bool includePredefined = true,
+		Task<IEnumerable<ContactTagInfo>> GetContactTagsAsync(int idAppUserContext, bool includePredefined = true,
 			bool includeCompany = true, bool includeCompanySendOnly = true, bool includeCreatedByInfo = false);
 
 		Task<IEnumerable<ContactTagInfo>> GetContactTagsForDripAsync(int idAppUser,
 			IEnumerable<StringValueInfo> idAgents, bool onBehalfOfMultipleAgents = false);
 
-		Task<IEnumerable<ContactTagInfo>> GetCompanySendOnlyContactTagsAsync(int idAppUser);
+		Task<IEnumerable<ContactTagInfo>> GetCompanySendOnlyContactTagsAsync(int idAppUserContext);
 
-		Task<ContactTagInfo> CreateContactTagAsync(ContactTagInfo contactTagInfo, int idAppUser);
+		Task<ContactTagInfo> CreateContactTagAsync(ContactTagInfo contactTagInfo, int idAppUserContext);
 
-		Task<ContactTagResultInfo> UpdateContactTagAsync(ContactTagInfo contactTagInfo, int idAppUser);
+		Task<ContactTagResultInfo> UpdateContactTagAsync(ContactTagInfo contactTagInfo, int idAppUserContext);
 
 		Task RemoveContactTagsAsync(IEnumerable<IntValueInfo> idTags, int idAppUser);
 
 		Task TagContactsAsync(IEnumerable<IntValueInfo> idTags, IEnumerable<IntValueInfo> idContacts,
-			string authenticationToken);
+			int idAppUserContext);
 
 		Task FlagContactsAsync(IEnumerable<StringValueInfo> flags, IEnumerable<IntValueInfo> idContacts,
 			int idAppUserContext);
@@ -115,7 +115,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 
 		Task<IEnumerable<ContactTagInfo>> GetTagsByIdsAsync(IEnumerable<IntValueInfo> ids);
 
-		Task<IEnumerable<ETeamMemberInfo>> GetETeamMembersAsync(int idAppUser);
+		Task<IEnumerable<ETeamMemberInfo>> GetETeamMembersAsync(int idAppUserContext);
 
 		Task<IEnumerable<ContactConsultantInfo>> GetConsultantsAsync(int idAppUserContext);
 
