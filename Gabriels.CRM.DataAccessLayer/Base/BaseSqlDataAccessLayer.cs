@@ -12,7 +12,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 {
 	abstract partial class BaseDataAccessLayer : ISqlDataAccessLayer
 	{
-		public T QueryFirstOrDefault<T>(string sql, object parameters = null, CommandType commandType = CommandType.StoredProcedure, bool logInfo = true)
+		public T QueryFirstOrDefault<T>(string sql, object parameters = null, CommandType commandType = CommandType.StoredProcedure)
 		{
 			T result;
 
@@ -31,15 +31,12 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 					throw new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters), ex);
 				}
 
-				if (logInfo)
-				{
-					ExceptionLogger.LogInfo(new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters, connection.RetrieveStatistics())));
-				}
+				ExceptionLogger.LogInfo(new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters, connection.RetrieveStatistics())));
 			}
 			return result;
 		}
 
-		public async Task<T> QueryFirstOrDefaultAsync<T>(string sql, object parameters = null, CommandType commandType = CommandType.StoredProcedure, bool logInfo = true)
+		public async Task<T> QueryFirstOrDefaultAsync<T>(string sql, object parameters = null, CommandType commandType = CommandType.StoredProcedure)
 		{
 			T result;
 
@@ -58,15 +55,12 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 					throw new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters), ex);
 				}
 
-				if (logInfo)
-				{
-					ExceptionLogger.LogInfo(new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters, connection.RetrieveStatistics())));
-				}
+				ExceptionLogger.LogInfo(new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters, connection.RetrieveStatistics())));
 			}
 			return result;
 		}
 
-		public async Task<IList<dynamic>> QueryAsync(string sql, object parameters = null, CommandType commandType = CommandType.StoredProcedure, bool logInfo = true)
+		public async Task<IList<dynamic>> QueryAsync(string sql, object parameters = null, CommandType commandType = CommandType.StoredProcedure)
 		{
 			dynamic result;
 
@@ -85,16 +79,13 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 					throw new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters), ex);
 				}
 
-				if (logInfo)
-				{
-					ExceptionLogger.LogInfo(new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters, connection.RetrieveStatistics())));
-				}
+				ExceptionLogger.LogInfo(new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters, connection.RetrieveStatistics())));
 			}
 
 			return result;
 		}
 
-		public async Task<IEnumerable<T>> QueryAsync<T>(string sql, object parameters = null, CommandType commandType = CommandType.StoredProcedure, CancellationToken cancellationToken = default(CancellationToken), bool logInfo = true)
+		public async Task<IEnumerable<T>> QueryAsync<T>(string sql, object parameters = null, CommandType commandType = CommandType.StoredProcedure, CancellationToken cancellationToken = default(CancellationToken))
 		{
 			IEnumerable<T> result;
 
@@ -113,15 +104,12 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 					throw new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters), ex);
 				}
 
-				if (logInfo)
-				{
-					ExceptionLogger.LogInfo(new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters, connection.RetrieveStatistics())));
-				}
+				ExceptionLogger.LogInfo(new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters, connection.RetrieveStatistics())));
 			}
 			return result;
 		}
 
-		public async Task<Tuple<IEnumerable<T1>, IEnumerable<T2>>> QueryMultipleAsync<T1, T2>(string sql, object parameters = null, CommandType commandType = CommandType.StoredProcedure, bool logInfo = true)
+		public async Task<Tuple<IEnumerable<T1>, IEnumerable<T2>>> QueryMultipleAsync<T1, T2>(string sql, object parameters = null, CommandType commandType = CommandType.StoredProcedure)
 		{
 			IEnumerable<T1> result1;
 			IEnumerable<T2> result2;
@@ -146,15 +134,12 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 					throw new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters), ex);
 				}
 
-				if (logInfo)
-				{
-					ExceptionLogger.LogInfo(new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters, connection.RetrieveStatistics())));
-				}
+				ExceptionLogger.LogInfo(new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters, connection.RetrieveStatistics())));
 			}
 			return new Tuple<IEnumerable<T1>, IEnumerable<T2>>(result1, result2);
 		}
 
-		public async Task<Tuple<IEnumerable<T1>, IEnumerable<T2>, IEnumerable<T3>>> QueryMultipleAsync<T1, T2, T3>(string sql, object parameters = null, CommandType commandType = CommandType.StoredProcedure, bool logInfo = true)
+		public async Task<Tuple<IEnumerable<T1>, IEnumerable<T2>, IEnumerable<T3>>> QueryMultipleAsync<T1, T2, T3>(string sql, object parameters = null, CommandType commandType = CommandType.StoredProcedure)
 		{
 			IEnumerable<T1> result1;
 			IEnumerable<T2> result2;
@@ -180,15 +165,12 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 					throw new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters), ex);
 				}
 
-				if (logInfo)
-				{
-					ExceptionLogger.LogInfo(new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters, connection.RetrieveStatistics())));
-				}
+				ExceptionLogger.LogInfo(new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters, connection.RetrieveStatistics())));
 			}
 			return new Tuple<IEnumerable<T1>, IEnumerable<T2>, IEnumerable<T3>>(result1, result2, result3);
 		}
 
-		public async Task<Tuple<IEnumerable<T1>, IEnumerable<T2>, IEnumerable<T3>, IEnumerable<T4>>> QueryMultipleAsync<T1, T2, T3, T4>(string sql, object parameters = null, CommandType commandType = CommandType.StoredProcedure, bool logInfo = true)
+		public async Task<Tuple<IEnumerable<T1>, IEnumerable<T2>, IEnumerable<T3>, IEnumerable<T4>>> QueryMultipleAsync<T1, T2, T3, T4>(string sql, object parameters = null, CommandType commandType = CommandType.StoredProcedure)
 		{
 			IEnumerable<T1> result1;
 			IEnumerable<T2> result2;
@@ -216,15 +198,12 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 					throw new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters), ex);
 				}
 
-				if (logInfo)
-				{
-					ExceptionLogger.LogInfo(new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters, connection.RetrieveStatistics())));
-				}
+				ExceptionLogger.LogInfo(new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters, connection.RetrieveStatistics())));
 			}
 			return new Tuple<IEnumerable<T1>, IEnumerable<T2>, IEnumerable<T3>, IEnumerable<T4>>(result1, result2, result3, result4);
 		}
 
-		public async Task<Tuple<IEnumerable<T1>, IEnumerable<T2>, IEnumerable<T3>, IEnumerable<T4>, IEnumerable<T5>>> QueryMultipleAsync<T1, T2, T3, T4, T5>(string sql, object parameters = null, CommandType commandType = CommandType.StoredProcedure, bool logInfo = true)
+		public async Task<Tuple<IEnumerable<T1>, IEnumerable<T2>, IEnumerable<T3>, IEnumerable<T4>, IEnumerable<T5>>> QueryMultipleAsync<T1, T2, T3, T4, T5>(string sql, object parameters = null, CommandType commandType = CommandType.StoredProcedure)
 		{
 			IEnumerable<T1> result1;
 			IEnumerable<T2> result2;
@@ -254,15 +233,12 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 					throw new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters), ex);
 				}
 
-				if (logInfo)
-				{
-					ExceptionLogger.LogInfo(new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters, connection.RetrieveStatistics())));
-				}				
+				ExceptionLogger.LogInfo(new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters, connection.RetrieveStatistics())));
 			}
 			return new Tuple<IEnumerable<T1>, IEnumerable<T2>, IEnumerable<T3>, IEnumerable<T4>, IEnumerable<T5>>(result1, result2, result3, result4, result5);
 		}
 
-		public async Task<Tuple<IEnumerable<T1>, IEnumerable<T2>, IEnumerable<T3>, IEnumerable<T4>, IEnumerable<T5>, IEnumerable<T6>>> QueryMultipleAsync<T1, T2, T3, T4, T5, T6>(string sql, object parameters = null, CommandType commandType = CommandType.StoredProcedure, bool logInfo = true)
+		public async Task<Tuple<IEnumerable<T1>, IEnumerable<T2>, IEnumerable<T3>, IEnumerable<T4>, IEnumerable<T5>, IEnumerable<T6>>> QueryMultipleAsync<T1, T2, T3, T4, T5, T6>(string sql, object parameters = null, CommandType commandType = CommandType.StoredProcedure)
 		{
 			IEnumerable<T1> result1;
 			IEnumerable<T2> result2;
@@ -299,7 +275,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 			return new Tuple<IEnumerable<T1>, IEnumerable<T2>, IEnumerable<T3>, IEnumerable<T4>, IEnumerable<T5>, IEnumerable<T6>>(result1, result2, result3, result4, result5, result6);
 		}
 
-		public async Task<Tuple<IEnumerable<T1>, IEnumerable<T2>, IEnumerable<T3>, IEnumerable<T4>, IEnumerable<T5>, IEnumerable<T6>, IEnumerable<T7>>> QueryMultipleAsync<T1, T2, T3, T4, T5, T6, T7>(string sql, object parameters = null, CommandType commandType = CommandType.StoredProcedure, bool logInfo = true)
+		public async Task<Tuple<IEnumerable<T1>, IEnumerable<T2>, IEnumerable<T3>, IEnumerable<T4>, IEnumerable<T5>, IEnumerable<T6>, IEnumerable<T7>>> QueryMultipleAsync<T1, T2, T3, T4, T5, T6, T7>(string sql, object parameters = null, CommandType commandType = CommandType.StoredProcedure)
 		{
 			IEnumerable<T1> result1;
 			IEnumerable<T2> result2;
@@ -333,16 +309,12 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 					throw new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters), ex);
 				}
 
-				if (logInfo)
-				{
-					ExceptionLogger.LogInfo(new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters, connection.RetrieveStatistics())));
-				}
-
+				ExceptionLogger.LogInfo(new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters, connection.RetrieveStatistics())));
 			}
 			return new Tuple<IEnumerable<T1>, IEnumerable<T2>, IEnumerable<T3>, IEnumerable<T4>, IEnumerable<T5>, IEnumerable<T6>, IEnumerable<T7>>(result1, result2, result3, result4, result5, result6, result7);
 		}
 
-		public async Task<Tuple<IEnumerable<T1>, IEnumerable<T2>, IEnumerable<T3>, IEnumerable<T4>, IEnumerable<T5>, IEnumerable<T6>, Tuple<IEnumerable<T7>, IEnumerable<T8>>>> QueryMultipleAsync<T1, T2, T3, T4, T5, T6, T7, T8>(string sql, object parameters = null, CommandType commandType = CommandType.StoredProcedure, bool logInfo = true)
+		public async Task<Tuple<IEnumerable<T1>, IEnumerable<T2>, IEnumerable<T3>, IEnumerable<T4>, IEnumerable<T5>, IEnumerable<T6>, Tuple<IEnumerable<T7>, IEnumerable<T8>>>> QueryMultipleAsync<T1, T2, T3, T4, T5, T6, T7, T8>(string sql, object parameters = null, CommandType commandType = CommandType.StoredProcedure)
 		{
 			IEnumerable<T1> result1;
 			IEnumerable<T2> result2;
@@ -378,17 +350,12 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 					throw new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters), ex);
 				}
 
-
-				if (logInfo)
-				{
-					ExceptionLogger.LogInfo(new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters, connection.RetrieveStatistics())));
-				}
-
+				ExceptionLogger.LogInfo(new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters, connection.RetrieveStatistics())));
 			}
 			return new Tuple<IEnumerable<T1>, IEnumerable<T2>, IEnumerable<T3>, IEnumerable<T4>, IEnumerable<T5>, IEnumerable<T6>, Tuple<IEnumerable<T7>, IEnumerable<T8>>>(result1, result2, result3, result4, result5, result6, new Tuple<IEnumerable<T7>, IEnumerable<T8>>(result7, result8));
 		}
 
-		public async Task<int> ExecuteAsync(string sql, object parameters = null, CommandType commandType = CommandType.StoredProcedure, bool logInfo = true)
+		public async Task<int> ExecuteAsync(string sql, object parameters = null, CommandType commandType = CommandType.StoredProcedure)
 		{
 			using (var connection = new SqlConnection(SqlConfigurationProvider.ConnectionString))
 			{
@@ -406,10 +373,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base
 					throw new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters), ex);
 				}
 
-				if (logInfo)
-				{
-					ExceptionLogger.LogInfo(new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters, connection.RetrieveStatistics())));
-				}			
+				ExceptionLogger.LogInfo(new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters, connection.RetrieveStatistics())));
 
 				return result;
 			}

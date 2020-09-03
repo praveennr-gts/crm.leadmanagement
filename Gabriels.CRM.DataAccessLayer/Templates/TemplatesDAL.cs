@@ -28,7 +28,7 @@ namespace Gabriels.CRM.DataAccessLayer.Templates
 
 		public async Task<int> SaveTemplateDraftAsync(int idAppUser, int? idTemplate, int templateType, string templateContent, string additionalData)
 		{
-			return await ExecuteAsync("usp_CRM_SaveTemplateDraft", new { IdAppUser = idAppUser, IdTemplate = idTemplate, TemplateType = templateType, TemplateContent = templateContent, AdditionalData = additionalData }, logInfo: false);
+			return await ExecuteAsync("usp_CRM_SaveTemplateDraft", new { IdAppUser = idAppUser, IdTemplate = idTemplate, TemplateType = templateType, TemplateContent = templateContent, AdditionalData = additionalData });
 		}
 
 		public async Task<int> DeleteTemplateDraftsAsync(int idAppUser, int? idTemplate, int templateType)
