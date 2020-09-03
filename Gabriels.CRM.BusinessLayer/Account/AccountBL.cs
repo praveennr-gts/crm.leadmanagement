@@ -396,6 +396,15 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			return Mapper.Map<IEnumerable<Agent>>(result);
 		}
 
+		public async Task<IEnumerable<Agent>> GetCompanyAgentsBySearchTermAsync(string searchTerm, int count, bool includeAgentsWithoutUserAccounts)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var result = await _accountDAL.GetCompanyAgentsBySearchTermAsync(user.CurrentContext.IdAppUserContext, searchTerm, count, includeAgentsWithoutUserAccounts);
+
+			return Mapper.Map<IEnumerable<Agent>>(result);
+		}
+
 		public async Task<IEnumerable<Agent>> GetAgentsByIdRegionAsync(int idRegion, string searchTerm, int count)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
