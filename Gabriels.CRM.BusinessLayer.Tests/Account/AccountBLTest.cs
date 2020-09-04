@@ -49,7 +49,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			accountDAL.Setup(dal => dal.GetAccountWebsiteInfoAsync(It.IsAny<int>(), It.IsAny<int>()))
 				.Returns(Task.FromResult(new WebsiteInfo()));
 
-			accountDAL.Setup(dal => dal.GetAgentByIdAgentAsync(It.IsAny<string>()))
+			accountDAL.Setup(dal => dal.GetAgentByIdAppUserContextAsync(It.IsAny<int>()))
 				.Returns(Task.FromResult(new AgentInfo()));
 
 			accountDAL.Setup(dal => dal.UpdateApplicationUserInfoContextAsync(It.IsAny<int>(), It.IsAny<int>())).Returns(Task.FromResult(false));
@@ -111,7 +111,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			accountDAL.Setup(dal => dal.GetAccountWebsiteInfoAsync(It.IsAny<int>(), It.IsAny<int>()))
 				.Returns(Task.FromResult(new WebsiteInfo()));
 
-			accountDAL.Setup(dal => dal.GetAgentByIdAgentAsync(It.IsAny<string>()))
+			accountDAL.Setup(dal => dal.GetAgentByIdAppUserContextAsync(It.IsAny<int>()))
 				.Returns(Task.FromResult(new AgentInfo()));
 
 			accountDAL.Setup(dal => dal.UpdateApplicationUserInfoContextAsync(It.IsAny<int>(), It.IsAny<int>())).Returns(Task.FromResult(false));
@@ -151,7 +151,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			accountDAL.Setup(dal => dal.GetAccountWebsiteInfoAsync(It.IsAny<int>(), It.IsAny<int>()))
 				.Returns(Task.FromResult(new WebsiteInfo()));
 
-			accountDAL.Setup(dal => dal.GetAgentByIdAgentAsync(It.IsAny<string>()))
+			accountDAL.Setup(dal => dal.GetAgentByIdAppUserContextAsync(It.IsAny<int>()))
 				.Returns(Task.FromResult(new AgentInfo()));
 
 			accountDAL.Setup(dal => dal.UpdateApplicationUserInfoContextAsync(It.IsAny<int>(), It.IsAny<int>())).Returns(Task.FromResult(false));
@@ -172,7 +172,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 		}
 
 		[Test]
-		public async Task Test_GetAgentByIdAgentAsync()
+		public async Task Test_GetAgentByIdAppUserContextAsync()
 		{
 			//Arrange
 			var accountDAL = new Mock<IAccountDAL>();
@@ -181,13 +181,13 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			var timezoneBL = new Mock<ITimeZoneBL>();
 			var md5Hasher = new Mock<IMD5Hasher>();
 
-			accountDAL.Setup(dal => dal.GetAgentByIdAgentAsync(It.IsAny<string>()))
+			accountDAL.Setup(dal => dal.GetAgentByIdAppUserContextAsync(It.IsAny<int>()))
 				.Returns(Task.FromResult(new AgentInfo()));
 
 			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object, timezoneBL.Object, md5Hasher.Object);
 
 			//Act
-			var result = await accountBL.GetAgentByIdAgentAsync(It.IsAny<string>());
+			var result = await accountBL.GetAgentByIdAppUserContextAsync(It.IsAny<int>());
 
 			//Assert
 			Assert.IsNotNull(result);

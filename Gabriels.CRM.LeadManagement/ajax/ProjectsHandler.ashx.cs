@@ -195,7 +195,7 @@ namespace LeadManagement.ajax
 				{
 					var uploads = ProjectTaskController.GetPackageUploadPdfs(
 						ActionParameters.GetInt("IdTask"),
-						currentUser.IdAppUser);
+						currentUser.CurrentContext.IdAppUserContext);
 					return new ProcessActionResult
 					{
 						Data = new {uploads},

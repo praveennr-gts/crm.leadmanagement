@@ -168,7 +168,7 @@ namespace Gabriels.CRM.LeadManagement
 			var SQLParams = new List<SqlParameter>();
 			var prm =
 				config.StoredProcedureParams.Where(
-					s => s != "" || s != "IdAccount" || s != "IdAccountGroup" || s != "IdUser").
+					s => s != "" || s != "IdAccount" || s != "IdAccountGroup" || s != "IdAppUserContext").
 					ToArray();
 			if (prm.Length > 0)
 			{
@@ -181,7 +181,7 @@ namespace Gabriels.CRM.LeadManagement
 
 			SQLParams.Add(new SqlParameter("IdAccount", IdAccount));
 			SQLParams.Add(new SqlParameter("IdAccountGroup", IdAccountGroup));
-			SQLParams.Add(new SqlParameter("IdUser", IdAppUser));
+			SQLParams.Add(new SqlParameter("IdAppUserContext", currentUser.CurrentContext.IdAppUserContext));
 			ReportData report = new ReportData();
 
 			DataSet reportData = DbHelperSQL.RunProcedure(Procedure, SQLParams.ToArray(), "ReportData");

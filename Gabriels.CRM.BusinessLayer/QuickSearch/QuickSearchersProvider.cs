@@ -39,7 +39,7 @@ namespace Gabriels.CRM.BusinessLayer.QuickSearch
 					var searcher = _quickSearcherFactory.GetSearcher(searcherConfig.TypeName);
 					if (searcher != null)
 					{
-						searchersDictionary.Add(searcherConfig.TypeName, searcher.GetQuickSearchResultsAsync(_applicationUserProvider.GetApplicationUser().IdAppUser, searchTerm, searcherConfig.ResultCount, cancellationToken));
+						searchersDictionary.Add(searcherConfig.TypeName, searcher.GetQuickSearchResultsAsync(_applicationUserProvider.GetApplicationUser().CurrentContext.IdAppUserContext, searchTerm, searcherConfig.ResultCount, cancellationToken));
 					}
 				}
 			}

@@ -13,7 +13,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 	[Intercept(InterceptorService.Security)]
 	public partial interface IContactsDAL
 	{
-		Task<ContactInfo> GetContactByIdContactAsync(int idContact, int idAppUser = 0, bool includeCustomerInfo = false,
+		Task<ContactInfo> GetContactByIdContactAsync(int idContact, int? idAppUser = null, bool includeCustomerInfo = false,
 			bool isAdminMode = false);
 
 		Task<ContactInfo> GetContactByIdLeadAsync(int idLead, int idAppUser = 0, bool isAdminMode = false);
@@ -27,7 +27,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 
 		Task<ContactResultInfo> UpdateContactAsync(ContactInfo contactInfo, int idWebsite, int idAppUser);
 
-		Task<int> DeleteContactAsync(int idAppUser, int idContact, bool isAdmin);
+		Task<int> DeleteContactAsync(int idAppUserContext, int idContact, bool isAdmin);
 
 		Task<IEnumerable<ContactFamilyMemberInfo>> GetContactFamilyMembersByIdContactAsync(int idContact);
 
@@ -92,7 +92,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 		Task<IEnumerable<ContactTagInfo>> GetContactTagsAsync(int idAppUserContext, bool includePredefined = true,
 			bool includeCompany = true, bool includeCompanySendOnly = true, bool includeCreatedByInfo = false);
 
-		Task<IEnumerable<ContactTagInfo>> GetContactTagsForDripAsync(int idAppUser,
+		Task<IEnumerable<ContactTagInfo>> GetContactTagsForDripAsync(int idAppUserContext,
 			IEnumerable<StringValueInfo> idAgents, bool onBehalfOfMultipleAgents = false);
 
 		Task<IEnumerable<ContactTagInfo>> GetCompanySendOnlyContactTagsAsync(int idAppUserContext);
@@ -185,9 +185,9 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 		Task BulkUpdateContactSharedAgentAsync(int idAppUserContext, IEnumerable<IntValueInfo> idContacts,
 			IEnumerable<IntValueInfo> sharedIdAppUsers);
 
-		Task UpdateContactSharedAgentAsync(int idAppUser, int idContact, IEnumerable<IntValueInfo> sharedIdAppUsers);
+		Task UpdateContactSharedAgentAsync(int idAppUserContext, int idContact, IEnumerable<IntValueInfo> sharedIdAppUsers);
 
-		Task<IEnumerable<AgentInfo>> GetContactSharedAgentsByIdContact(int idAppUser, int idContact);
+		Task<IEnumerable<AgentInfo>> GetContactSharedAgentsByIdContact(int idAppUserContext, int idContact);
 
 		Task<IEnumerable<AgentInfo>> GetAgentsDetailsBySharedIdAppUsersAsync(int idAppUser, IEnumerable<IntValueInfo> sharedIdAppUsers);
 	}

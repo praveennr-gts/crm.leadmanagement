@@ -173,7 +173,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			{
 				var user = _applicationUserProvider.GetApplicationUser();
 
-				var contactInfo = await _contactsDAL.GetContactByIdContactAsync(idContact, user.IdAppUser, includeCustomerInfo, isAdminMode);
+				var contactInfo = await _contactsDAL.GetContactByIdContactAsync(idContact, user.CurrentContext.IdAppUserContext, includeCustomerInfo, isAdminMode);
 
 				return Mapper.Map<Contact>(contactInfo);
 			});
@@ -286,7 +286,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			var contactInfo = Mapper.Map<ContactInfo>(contact);
 
 			var contactResultInfo = await _contactsDAL.CreateContactAsync(contactInfo, user.Website.IdWebsite,
-				user.IdAppUser, user.IdAccountGroup, user.IdAccount, idAgent);
+				user.CurrentContext.IdAppUserContext, user.IdAccountGroup, user.IdAccount, idAgent);
 
 			var syncErrorMessage = string.Empty;
 			if (contactResultInfo.IdContact > 0 && !contactResultInfo.IsDuplicate && syncWithReSource)
@@ -533,7 +533,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			if (_elasticSearchConfigurationProvider.Enabled && !contactResultInfo.IsDuplicate &&
 				contactResultInfo.IdContact > 0)
 			{
-				var contactToUpdate = await _contactsDAL.GetContactByIdContactAsync(contact.IdContact, user.IdAppUser);
+				var contactToUpdate = await _contactsDAL.GetContactByIdContactAsync(contact.IdContact, user.CurrentContext.IdAppUserContext);
 
 				contactToUpdate.Email = contact.Emails.FirstOrDefault(e => e.Primary) != null
 					? contact.Emails.First(e => e.Primary).Email
@@ -634,7 +634,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				var initialShares = sharedIdAppUsers.Count;
 				sharedIdAppUsers.Remove(user.IdAppUser);
 				if (initialShares > sharedIdAppUsers.Count &&
-				    await _contactsDAL.DeleteContactAsync(user.IdAppUser, idContact, false) > 0)
+				    await _contactsDAL.DeleteContactAsync(user.CurrentContext.IdAppUserContext, idContact, false) > 0)
 				{
 					//update SharedIdAppUsers for both db and es
 					await UpdateContactSharedAgentAsync(idContact,
@@ -693,7 +693,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			}
 
 			// if possible, delete the contact from our db
-			isSuccessful = isSuccessful && await _contactsDAL.DeleteContactAsync(user.IdAppUser, idContact, isAdminMode) > 0;
+			isSuccessful = isSuccessful && await _contactsDAL.DeleteContactAsync(user.CurrentContext.IdAppUserContext, idContact, isAdminMode) > 0;
 
 			// if elastic search is enabled, delete the contact from ES too
 			if (isSuccessful && _elasticSearchConfigurationProvider.Enabled)
@@ -1178,7 +1178,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			var user = _applicationUserProvider.GetApplicationUser();
 
 			var result =
-				await _contactsDAL.GetContactTagsForDripAsync(user.IdAppUser, Mapper.Map<IEnumerable<StringValueInfo>>(idAgents), onBehalfOfMultipleAgents);
+				await _contactsDAL.GetContactTagsForDripAsync(user.CurrentContext.IdAppUserContext, Mapper.Map<IEnumerable<StringValueInfo>>(idAgents), onBehalfOfMultipleAgents);
 
 			return Mapper.Map<IEnumerable<ContactTag>>(result);
 		}
@@ -1542,7 +1542,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			var sharedIdAppUsers = Mapper.Map<IEnumerable<IntValueInfo>>(idAppUsers);
 			var sharedIdAppUsersList = sharedIdAppUsers.ToList();
-			await _contactsDAL.UpdateContactSharedAgentAsync(user.IdAppUser, idContact, sharedIdAppUsersList);
+			await _contactsDAL.UpdateContactSharedAgentAsync(user.CurrentContext.IdAppUserContext, idContact, sharedIdAppUsersList);
 
 
 			//update bulk es
@@ -1572,7 +1572,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		public async Task<IEnumerable<Agent>> GetContactSharedAgentsByIdContact(int idContact)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			var result = await _contactsDAL.GetContactSharedAgentsByIdContact(user.IdAppUser, idContact);
+			var result = await _contactsDAL.GetContactSharedAgentsByIdContact(user.CurrentContext.IdAppUserContext, idContact);
 			return Mapper.Map<IEnumerable<Agent>>(result);
 		}
 

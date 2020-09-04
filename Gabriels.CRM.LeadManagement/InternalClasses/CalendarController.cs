@@ -177,7 +177,7 @@ namespace Gabriels.CRM.LeadManagement
 					: string.Empty),
 				new SqlParameter("@IsAllDay ", isAllDay),
 				new SqlParameter("@IdLead", idLead),
-				new SqlParameter("@IdAppUser", AuthenticationManager.CurrentUser.IdAppUser),
+				new SqlParameter("@IdAppUserContext", AuthenticationManager.CurrentUser.CurrentContext.IdAppUserContext),
 				new SqlParameter("@IdAccountGroup", AuthenticationManager.CurrentUser.IdAccountGroup),
 				new SqlParameter("@IdAccount", AuthenticationManager.CurrentUser.IdAccount),
 				new SqlParameter("@IdAgent", AuthenticationManager.CurrentUser.IdAgent)
@@ -248,7 +248,7 @@ namespace Gabriels.CRM.LeadManagement
 		public static List<RsvpEvent> GetRsvpEvents()
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
-			var idAppUser = currentUser.IdAppUser;
+			var idAppUserContext = currentUser.CurrentContext.IdAppUserContext;
 			var idAccount = currentUser.IdAccount;
 			var idAccountGroup = currentUser.IdAccountGroup;
 			var idAgent = currentUser.IdAgent;
@@ -256,7 +256,7 @@ namespace Gabriels.CRM.LeadManagement
 			var events = new List<RsvpEvent>();
 			var parameters = new[]
 			{
-				new SqlParameter("@IdAppUser", idAppUser),
+				new SqlParameter("@IdAppUserContext", idAppUserContext),
 				new SqlParameter("@IdAccountGroup", idAccountGroup),
 				new SqlParameter("@IdAccount", idAccount),
 				new SqlParameter("@IdAgent", idAgent)

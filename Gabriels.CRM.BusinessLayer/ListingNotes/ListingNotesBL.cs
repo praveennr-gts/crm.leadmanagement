@@ -58,7 +58,6 @@ namespace Gabriels.CRM.BusinessLayer.ListingNotes
 		public async Task<bool> UpdateListingNoteAsync(int idNote, string note, string idListing)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			var idAppUser = user.IdAppUser; // should we update to use IdAppUser?
 
 			var idAgents = new List<StringValueInfo>();
 
@@ -69,7 +68,7 @@ namespace Gabriels.CRM.BusinessLayer.ListingNotes
 				idAgents = (idAgentsShared != null && idAgentsShared.Any() ? idAgentsShared : new List<String>()).Select(id => new StringValueInfo { Value = id }).ToList();
 
 			}
-			var result = await _listingNotesDAL.UpdateListingNoteAsync(idNote, note, idAppUser, idAgents);
+			var result = await _listingNotesDAL.UpdateListingNoteAsync(idNote, note, user.CurrentContext.IdAppUserContext, idAgents);
 			return result > 0;
 		}
 

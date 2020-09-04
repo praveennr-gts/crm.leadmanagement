@@ -10,7 +10,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts.Getters
 	[Intercept(InterceptorService.Security)]
 	public interface IMatchingResidentialBuyerIdsGetter
 	{
-		Task<IEnumerable<int>> GetMatchingResidentialBuyerIdsByAgentAsync(int idAppUser, int idContact, string country, string state, string city);
+		Task<IEnumerable<int>> GetMatchingResidentialBuyerIdsByAgentAsync(int idAppUserContext, int idContact, string country, string state, string city);
 
 		Task<IEnumerable<ContactPreferenceInfo>> GetOwnMatchingResidentialBuyerIdsWithRankAsync(int idContact, string country, string state, string city);
 

@@ -14,12 +14,11 @@ namespace Gabriels.CRM.LeadManagement
         #region Get files
         public static int CreateFolder(int IdFileType, string FileName,int IdParentFile, string Tag = "")
         {
-            var currentUser = AuthenticationManager.CurrentUser;
-            string AuthenticationToken = currentUser.Token;
+            var idAppUserContext = AuthenticationManager.CurrentUser.CurrentContext.IdAppUserContext;
             int idFile = -1;
             SqlParameter[] parameters = new SqlParameter[]
                                             {
-                                                new SqlParameter("@AuthenticationToken", AuthenticationToken),
+                                                new SqlParameter("@IdAppUserContext", idAppUserContext),
                                                 new SqlParameter("@Url", ""),
                                                 new SqlParameter("@IdFileType", IdFileType),
                                                 new SqlParameter("@IdParentFile", IdParentFile),
@@ -36,7 +35,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("CreateFolder {0}-{1}", AuthenticationToken, FileName), ex));
+                ExceptionLogger.LogException(new CRMException(String.Format("CreateFolder {0}-{1}", idAppUserContext, FileName), ex));
             }
             return idFile; 
         }
@@ -64,14 +63,11 @@ namespace Gabriels.CRM.LeadManagement
             // either one parameter is null - if you pass idlisting the files would be retrieved for idlisting
             // if you pass idlead the files for lead will be retrieved
 
-            var currentUser = AuthenticationManager.CurrentUser;            
-            string AuthenticationToken = currentUser.Token;
-         
             List<UploadedProtectedFile> files = new List<UploadedProtectedFile>();
           
                 SqlParameter[] parameters = new SqlParameter[]
                                                 {
-                                                   new SqlParameter("@AuthenticationToken", AuthenticationToken),
+                                                   new SqlParameter("@IdAppUserContext", AuthenticationManager.CurrentUser.CurrentContext.IdAppUserContext),
                                                     new SqlParameter("@IdSource", IdSource),
                                                    new SqlParameter("@IdFileType", IdFileType),
                                                 };

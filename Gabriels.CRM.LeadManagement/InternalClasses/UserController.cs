@@ -214,17 +214,16 @@ namespace Gabriels.CRM.LeadManagement
 
 		public static Dictionary<string, object> GetRenderContext()
 		{
-			var currentUser = AuthenticationManager.CurrentUser;
-			string IdAgent = currentUser.IdAgent;
+			var idAppUserContext = AuthenticationManager.CurrentUser.CurrentContext.IdAppUserContext;
 			var renderContext = new Dictionary<string, object>();
 			IDataParameter[] parameters =
 			{
-				new SqlParameter("@IdAgent", IdAgent)
+				new SqlParameter("@IdAppUserContext", idAppUserContext)
 			};
 
 			try
 			{
-				var result = DbHelperSQL.RunProcedure("usp_Utility_GetUserByIdAgent", parameters, "record");
+				var result = DbHelperSQL.RunProcedure("usp_Utility_GetAgentByIdAppUserContext", parameters, "record");
 
 
 				if (result != null && result.Tables.Count > 0)
@@ -237,7 +236,7 @@ namespace Gabriels.CRM.LeadManagement
 			catch (Exception ex)
 			{
 				ExceptionLogger.LogException(
-					new CRMException(string.Format("UserController.GetRenderContext for IdAgent {0} Error ", IdAgent), ex));
+					new CRMException(string.Format("UserController.GetRenderContext for IdAppUserContext {0} Error ", idAppUserContext), ex));
 			}
 
 			return renderContext;

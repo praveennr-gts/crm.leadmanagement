@@ -263,13 +263,12 @@ namespace Gabriels.CRM.LeadManagement
 		}
         public static DripMarketingWorkflow GetDripMarketingWorkflowById(int idDripMarketingWorkflow)
         {
-            var currentUser = AuthenticationManager.CurrentUser;
-            var authenticationToken = currentUser.Token;
+            var idAppUserContext = AuthenticationManager.CurrentUser.CurrentContext.IdAppUserContext;
 
             var parameters = new[]
             {
                 new SqlParameter("@IdDripMarketingWorkflow", idDripMarketingWorkflow),
-                new SqlParameter("@AuthenticationToken", authenticationToken)
+                new SqlParameter("@IdAppUserContext", idAppUserContext)
             };
 
             try
@@ -286,7 +285,7 @@ namespace Gabriels.CRM.LeadManagement
             catch (Exception ex)
             {
                 ExceptionLogger.LogException(new CRMException(
-                    $"Retrieving Workflow for {authenticationToken}; IdDripMarketingWorkflow {idDripMarketingWorkflow} Error ",
+                    $"Retrieving Workflow for {idAppUserContext}; IdDripMarketingWorkflow {idDripMarketingWorkflow} Error ",
                     ex));
 
             }
@@ -709,7 +708,6 @@ namespace Gabriels.CRM.LeadManagement
 
             var idAccountGroup = currentUser.IdAccountGroup;
             var idUser = currentUser.IdUser;
-            var idAppUser = currentUser.IdAppUser;
 
             var parameters = new List<SqlParameter>
             {
@@ -718,7 +716,7 @@ namespace Gabriels.CRM.LeadManagement
                 new SqlParameter("@PreviewEmailHTML", previewEmailHtml),
                 new SqlParameter("@IdAccountGroup", idAccountGroup),
                 new SqlParameter("@PreviewEmailSubject", previewEmailSubject),
-                new SqlParameter("@IdAppUser", idAppUser),
+                new SqlParameter("@IdAppUserContext", currentUser.CurrentContext.IdAppUserContext),
                 new SqlParameter("@PostToYapmo", postToYapmo ? 1 : 0)
             };
             if (idEmailTemplate > 0)

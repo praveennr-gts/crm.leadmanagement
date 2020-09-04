@@ -202,14 +202,14 @@ namespace Gabriels.CRM.LeadManagement
         {
 			AuthorizationManager.UserHasPermissions(new[] { PermissionKey.PmpTaskAdmin, PermissionKey.ViewPmpTask });
 
-            var currentUser = AuthenticationManager.CurrentUser;
-            int IdAppUser = currentUser.IdAppUser;
-            try
+            var idAppUserContext = AuthenticationManager.CurrentUser.CurrentContext.IdAppUserContext;
+
+			try
             {
                 List<SqlParameter> parameters = new List<SqlParameter>
                                        {
                                             new SqlParameter("@IdTask", IdTask),
-                                            new SqlParameter("@IdAppUser", IdAppUser)
+                                            new SqlParameter("@IdAppUserContext", idAppUserContext)
                                        };
                 DataSet pmDomain = DbHelperSQL.RunProcedure("usp_PMP_GetTaskPropertyWebsiteDomain ", parameters.ToArray(), "PMDomain");
 
@@ -221,7 +221,7 @@ namespace Gabriels.CRM.LeadManagement
 
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException("Error in GetTaskPropertyWebsiteDomain " + IdAppUser, ex));
+                ExceptionLogger.LogException(new CRMException("Error in GetTaskPropertyWebsiteDomain " + idAppUserContext, ex));
             }
             return null;
         }
@@ -497,14 +497,13 @@ namespace Gabriels.CRM.LeadManagement
         #region PMP_GetListingHasPackageRequest
         public static bool PMP_GetListingHasPackageRequest(string IdListing )
         {
-            var currentUser = AuthenticationManager.CurrentUser;
-            int IdAppUser = currentUser.IdAppUser;
+	        var idAppUserContext = AuthenticationManager.CurrentUser.CurrentContext.IdAppUserContext;
 
             List<SqlParameter> parameters = new List<SqlParameter>
                                        {
                                             
                                             new SqlParameter("@IdListing", IdListing),
-                                            new SqlParameter("@IdAppUser", IdAppUser)
+                                            new SqlParameter("@IdAppUserContext", idAppUserContext)
                                        };
 
             string strSqlProcedureLog = "usp_PMP_getListingHasPackageRequest " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
@@ -517,7 +516,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("Error getting if listing has package {0}, user {1}", IdListing, IdAppUser), ex));
+                ExceptionLogger.LogException(new CRMException(String.Format("Error getting if listing has package {0}, user {1}", IdListing, idAppUserContext), ex));
             }
             return false;
 
@@ -801,14 +800,14 @@ namespace Gabriels.CRM.LeadManagement
         #endregion
 
         #region  GetPackageUploadPdfs
-        public static List<Attachment> GetPackageUploadPdfs(int IdTask, int IdAppUser)
+        public static List<Attachment> GetPackageUploadPdfs(int IdTask, int IdAppUserContext)
         {
 			AuthorizationManager.UserHasPermissions(new[] { PermissionKey.PmpTaskAdmin, PermissionKey.ViewPmpTask });
 
             List<Attachment> attachments = new List<Attachment>();               
             SqlParameter[] parameters = {
                                                 new SqlParameter("@IdTask", IdTask),
-                                                new SqlParameter("@IdAppUser", IdAppUser)
+                                                new SqlParameter("@IdAppUserContext", IdAppUserContext)
                                             };
             try
             {

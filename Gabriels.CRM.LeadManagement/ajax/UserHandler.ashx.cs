@@ -886,6 +886,7 @@ namespace LeadManagement.ajax
 					var uploadSettings = new
 					{
 						Token = currentUser.Token,
+						IdAppUserContext = currentUser.CurrentContext.IdAppUserContext,
 						ServiceUrl = fileServiceUrl,
 						EmailServiceUrl = emailServiceUrl,
 						ChartingServiceUrl = chartingServiceUrl

@@ -57,7 +57,7 @@ namespace Gabriels.CRM.LeadManagement
 			List<AQTask> tasks = new List<AQTask>();
 			List<SqlParameter> parameters = new List<SqlParameter>
 											{
-												new SqlParameter("@IdAppUser", AuthenticationManager.CurrentUser.IdAppUser),
+												new SqlParameter("@IdAppUserContext", AuthenticationManager.CurrentUser.CurrentContext.IdAppUserContext),
 												new SqlParameter("@IdDocumentType", IdDocumentType),
 												new SqlParameter("@IdStatus", Status),
 												new SqlParameter("@IdOffice", IdOffice),
@@ -373,12 +373,11 @@ namespace Gabriels.CRM.LeadManagement
 
 		public static bool AssignAQTaskForReview(int IdTask, int IdTransition)
 		{
-			var currentUser = AuthenticationManager.CurrentUser;
-			int IdAppUser = currentUser.IdAppUser;
+			var idAppUserContext = AuthenticationManager.CurrentUser.CurrentContext.IdAppUserContext;
 
 			List<SqlParameter> parameters = new List<SqlParameter>
 											{
-												new SqlParameter("@IdAppUser", IdAppUser),
+												new SqlParameter("@IdAppUserContext", idAppUserContext),
 												new SqlParameter("@IdTasK", IdTask),
 												new SqlParameter("@IdTransition", IdTransition)
 											};
@@ -391,7 +390,7 @@ namespace Gabriels.CRM.LeadManagement
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogException(new CRMException(String.Format("AssignAQTaskForReview Error ", IdAppUser), ex));
+				ExceptionLogger.LogException(new CRMException(String.Format("AssignAQTaskForReview Error ", idAppUserContext), ex));
 
 			}
 			return false;

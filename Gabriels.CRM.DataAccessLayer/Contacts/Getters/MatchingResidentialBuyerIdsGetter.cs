@@ -22,11 +22,11 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 		{
 			
 		}
-		public async Task<IEnumerable<int>> GetMatchingResidentialBuyerIdsByAgentAsync(int idAppUser, int idContact, string country, string state, string city)
+		public async Task<IEnumerable<int>> GetMatchingResidentialBuyerIdsByAgentAsync(int idAppUserContext, int idContact, string country, string state, string city)
 		{
 			return await QueryAsync<int>("usp_CRM_GetMatchingResidentialBuyerIdsByAgent", new
 			{
-				IdAppUser = idAppUser,
+				IdAppUserContext = idAppUserContext,
 				IdContact = idContact,
 				Country = country, 
 				State = state, 

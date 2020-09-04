@@ -733,13 +733,10 @@ namespace Gabriels.CRM.LeadManagement
         {
 			AuthorizationManager.UserHasPermissions(new[] { PermissionKey.PmpTaskAdmin });
 
-			var currentUser = AuthenticationManager.CurrentUser;
-			int IdAppUser = currentUser.IdAppUser;
-
 			SqlParameter[] parameters = new SqlParameter[]
                                        {
                                             new SqlParameter("@IdTask", IdTask),                                            
-                                            new SqlParameter("@IdAppUser", IdAppUser)
+                                            new SqlParameter("@IdAppUserContext", AuthenticationManager.CurrentUser.CurrentContext.IdAppUserContext)
                                        };
 
             try
@@ -1069,13 +1066,12 @@ namespace Gabriels.CRM.LeadManagement
         #region AODAssistantAvailabilityCalendar
         public static List<AODAssistantAvailability> AODAssistantAvailabilityCalendar()
         {
-            var currentUser = AuthenticationManager.CurrentUser;
-            int IdAppUser = currentUser.IdAppUser;
+            var idAppUserContext = AuthenticationManager.CurrentUser.CurrentContext.IdAppUserContext;
 
             List<AODAssistantAvailability> events = new List<AODAssistantAvailability>();
             SqlParameter[] parameters = new SqlParameter[]
                                             {
-                                                new SqlParameter("@IdAppUser", IdAppUser)
+                                                new SqlParameter("@IdAppUserContext", idAppUserContext)
                                             };
             try
             {
@@ -1089,7 +1085,7 @@ namespace Gabriels.CRM.LeadManagement
             catch (Exception ex)
             {
                 ExceptionLogger.LogException(
-                new CRMException(String.Format("AODAssistantAvailabilityCalendar for {0} Error ", IdAppUser), ex));
+                new CRMException(String.Format("AODAssistantAvailabilityCalendar for {0} Error ", idAppUserContext), ex));
 
             }
             return events;

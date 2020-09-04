@@ -591,10 +591,8 @@ namespace Gabriels.CRM.LeadManagement
 
 		public static bool ReassignAgentLead(int IdLead, string IdAgent, string Comments, string ShouldNotifyAgentByEmail = "Y")
 		{
-			var currentUser = AuthenticationManager.CurrentUser;
-			int IdAppUser = currentUser.IdAppUser;
 			SqlParameter[] parameters = {
-											new SqlParameter("@IdAppUser", IdAppUser),
+											new SqlParameter("@IdAppUserContext", AuthenticationManager.CurrentUser.CurrentContext.IdAppUserContext),
 											new SqlParameter("@IdLead", IdLead),
 											new SqlParameter("@IdAgent", IdAgent),
 											new SqlParameter( "@Comments", Comments),
