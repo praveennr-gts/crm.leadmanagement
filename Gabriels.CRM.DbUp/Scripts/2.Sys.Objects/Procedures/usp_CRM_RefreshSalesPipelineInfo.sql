@@ -77,7 +77,7 @@ BEGIN
 	FROM dbo.Contact a WITH (NOLOCK)
 	INNER JOIN dbo.ContactTypes b WITH (NOLOCK) ON a.IdContact = b.IdContact
 	INNER JOIN dbo.#BuyerType c WITH (NOLOCK) ON b.IdContactType = c.IdContactType
-	LEFT JOIN dbo.ContactPreference d WITH (NOLOCK) ON a.IdContact = d.IdContact
+	LEFT JOIN dbo.BuyerPreference d WITH (NOLOCK) ON a.IdContact = d.IdContact
 	WHERE a.IdAccountGroup = @IdAccountGroup
 		AND (
 			a.IdAccount = @IdAccount

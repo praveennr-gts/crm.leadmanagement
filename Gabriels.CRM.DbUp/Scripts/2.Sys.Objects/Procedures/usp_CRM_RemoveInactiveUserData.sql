@@ -2093,7 +2093,7 @@ BEGIN
 								)
 					END
 
-									----ContactPreference
+									----BuyerPreference
 					SELECT [IdContact]
 						,[Bedrooms]
 						,[Bathrooms]
@@ -2123,8 +2123,8 @@ BEGIN
 						,[ResidentialBudget]
 						,[CommercialBudget]
 						,[IdPropertyPurpose]
-					INTO #ContactPreference
-					FROM ContactPreference
+					INTO #BuyerPreference
+					FROM BuyerPreference
 					WHERE Idcontact IN (
 							SELECT IdContact
 							FROM #Contact
@@ -2132,10 +2132,10 @@ BEGIN
 
 					IF EXISTS (
 							SELECT 1
-							FROM #ContactPreference
+							FROM #BuyerPreference
 							)
 					BEGIN
-						INSERT INTO [CRM_Archive].[dbo].[DeletedUserData_ContactPreference] (
+						INSERT INTO [CRM_Archive].[dbo].[DeletedUserData_BuyerPreference] (
 							[IdContact]
 							,[Bedrooms]
 							,[Bathrooms]
@@ -2195,13 +2195,13 @@ BEGIN
 							,[ResidentialBudget]
 							,[CommercialBudget]
 							,[IdPropertyPurpose]
-						FROM #ContactPreference
+						FROM #BuyerPreference
 
 						DELETE
-						FROM ContactPreference
+						FROM BuyerPreference
 						WHERE Idcontact IN (
 								SELECT IdContact
-								FROM #ContactPreference
+								FROM #BuyerPreference
 								)
 					END
 

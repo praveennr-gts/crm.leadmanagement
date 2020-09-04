@@ -798,7 +798,7 @@ BEGIN
 
 	IF EXISTS (
 			SELECT TOP 1 1
-			FROM ContactPreference WITH (NOLOCK)
+			FROM BuyerPreference WITH (NOLOCK)
 			WHERE IdContact = @IdContact
 			)
 		AND @ListingType = 'sales'
@@ -956,7 +956,7 @@ BEGIN
 					)
 		END
 
-		UPDATE ContactPreference
+		UPDATE BuyerPreference
 		SET Bedrooms = CASE 
 				WHEN @Bedrooms > 6
 					THEN 6
@@ -983,13 +983,13 @@ BEGIN
 
 	IF NOT EXISTS (
 			SELECT TOP 1 1
-			FROM ContactPreference WITH (NOLOCK)
+			FROM BuyerPreference WITH (NOLOCK)
 			WHERE IdContact = @IdContact
 			)
 		AND @ToProceed = 1
 		AND @ListingType = 'sales'
 	BEGIN
-		INSERT INTO ContactPreference (
+		INSERT INTO BuyerPreference (
 			idcontact
 			,Bedrooms
 			,Bathrooms
@@ -1138,13 +1138,13 @@ BEGIN
 
 	IF NOT EXISTS (
 			SELECT TOP 1 1
-			FROM ContactPreference WITH (NOLOCK)
+			FROM BuyerPreference WITH (NOLOCK)
 			WHERE IdContact = @IdContact
 			)
 		AND @ToProceed = 0
 		AND @ListingType = 'sales'
 	BEGIN
-		INSERT INTO ContactPreference (
+		INSERT INTO BuyerPreference (
 			Idcontact
 			,Bedrooms
 			,Bathrooms
