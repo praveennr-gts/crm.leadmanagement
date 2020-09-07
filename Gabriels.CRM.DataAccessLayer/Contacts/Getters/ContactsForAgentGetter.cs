@@ -57,29 +57,28 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 			try
 			{
 				var miscFilter = _contactSearchFilterProvider.GetIdContactsFilter(idContacts) &&
-				                 _contactSearchFilterProvider.GetSearchTermFilter(searchTerm) &&
-				                 _contactSearchFilterProvider.GetTagsFilter(tags) &&
-				                 _contactSearchFilterProvider.GetContactsTypesFilter(contactTypeKeys) &&
-				                 _contactSearchFilterProvider.GetContactsTypesFilter(excludedContactTypeKeys, true) &&
-				                 _contactSearchFilterProvider.GetContactStatusesFilter(contactStatusesKeys) &&
-				                 _contactSearchFilterProvider.GetLeadTypesFilter(leadTypeKeys) &&
-				                 _contactSearchFilterProvider.GetLeadFlagFilter(leadFlag) &&
-				                 _contactSearchFilterProvider.GetConsultantsFilter(idAppUserConsultants,
-					                 secondaryOwnerAssignment);
+								 _contactSearchFilterProvider.GetSearchTermFilter(searchTerm) &&
+								 _contactSearchFilterProvider.GetTagsFilter(tags) &&
+								 _contactSearchFilterProvider.GetContactsTypesFilter(contactTypeKeys) &&
+								 _contactSearchFilterProvider.GetContactsTypesFilter(excludedContactTypeKeys, true) &&
+								 _contactSearchFilterProvider.GetContactStatusesFilter(contactStatusesKeys) &&
+								 _contactSearchFilterProvider.GetLeadTypesFilter(leadTypeKeys) &&
+								 _contactSearchFilterProvider.GetLeadFlagFilter(leadFlag) &&
+								 _contactSearchFilterProvider.GetConsultantsFilter(idAppUserConsultants,
+									 secondaryOwnerAssignment);
 
-				var agentFilter = _contactSearchFilterProvider.GetAgentFilter(idAgent, allowBrokerAccessAgentContacts,
-					                  sharedTags) ||
-				                  _contactSearchFilterProvider.GetAgentFilter(teamMemberIdAgents);
+				var agentFilter = _contactSearchFilterProvider.GetAgentFilter(idAgent, allowBrokerAccessAgentContacts, sharedTags);
+
+				var teamMemberIdAgentsFilter = _contactSearchFilterProvider.GetAgentFilter(teamMemberIdAgents);
 
 				var syncWithResourceFilter = _contactSearchFilterProvider.GetSyncWithResourceFilter(syncWithResource);
 
-				var sharedIdAppUserContactFilter = _contactSearchFilterProvider.GetSharedIdAppUserContactFilter(
-					sharedIdAppUser);
+				var sharedIdAppUserContactFilter = _contactSearchFilterProvider.GetSharedIdAppUserContactFilter(sharedIdAppUser);
 
 				var loggedInIdAgentContactFilter = _contactSearchFilterProvider.GetAgentFilter(loggedInIdAgent);
 
 				var queryContainer = syncWithResourceFilter && miscFilter && agentFilter &&
-				                     (loggedInIdAgentContactFilter || sharedIdAppUserContactFilter);
+									 (loggedInIdAgentContactFilter || sharedIdAppUserContactFilter || teamMemberIdAgentsFilter);
 
 				var sortDescriptor = _contactSortDescriptorProvider.GetSortDescriptor(orderBy, orderAscending);
 
@@ -97,7 +96,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 					throw new CRMException(result.DebugInformation, result.OriginalException);
 				}
 
-				return new Tuple<IEnumerable<ContactESInfo>, int>(result.Documents, (int) result.Total);
+				return new Tuple<IEnumerable<ContactESInfo>, int>(result.Documents, (int)result.Total);
 			}
 			catch (Exception ex)
 			{
