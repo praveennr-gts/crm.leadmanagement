@@ -228,7 +228,10 @@ BEGIN
 	BEGIN CATCH
 		SELECT 0 AS IdLead;
 
+		Update SaveLead_Log Set IsDuplicate = 1 WHERE Id=@SaveLeadIdLog
+
 		RETURN
+
 	END CATCH
 
 	IF @IdLeadType = 3130
@@ -466,6 +469,8 @@ BEGIN
 		--No lead created or updated
 		SELECT @IdLead AS Result
 
+		Update SaveLead_Log Set IsSpam = 1 WHERE Id = @SaveLeadIdLog
+
 		--Stop all remaining processes in the tracks
 		RETURN
 	END
@@ -505,6 +510,9 @@ BEGIN
 						)
 				)
 		BEGIN
+
+			Update SaveLead_Log SET IsInValid = 1 WHERE Id = @SaveLeadIdLog
+
 			COMMIT TRANSACTION
 
 			RETURN
@@ -525,6 +533,9 @@ BEGIN
 					OR @Title LIKE '%Hopkinton%'
 					)
 			BEGIN
+
+			Update SaveLead_Log SET IsInValid = 1 WHERE Id = @SaveLeadIdLog
+				
 				COMMIT TRANSACTION
 
 				RETURN
@@ -543,6 +554,9 @@ BEGIN
 		IF @PrimaryAccount = 82809
 			AND @IdAccountGroup = 10
 		BEGIN
+
+			Update SaveLead_Log SET IsInValid = 1 WHERE Id = @SaveLeadIdLog
+		
 			COMMIT TRANSACTION
 
 			RETURN
@@ -559,6 +573,9 @@ BEGIN
 		IF @PrimaryAccount = 887
 			AND @IdAccountGroup = 10
 		BEGIN
+
+			Update SaveLead_Log SET IsInValid = 1 WHERE Id = @SaveLeadIdLog
+			
 			COMMIT TRANSACTION
 
 			RETURN
@@ -863,6 +880,9 @@ BEGIN
 					)
 			BEGIN
 				SELECT @IdLead AS Result
+
+				Update SaveLead_Log SET IsDuplicate = 1 WHERE Id = @SaveLeadIdLog
+
 
 				COMMIT TRANSACTION
 
@@ -1535,6 +1555,9 @@ BEGIN
 			--- Avoid BHHSNJ Duplicated Import from RED
 			IF @IdLeadType = 2420
 			BEGIN
+
+			Update SaveLead_Log SET IsDuplicate = 1 WHERE Id = @SaveLeadIdLog
+
 				COMMIT TRANSACTION
 
 				RETURN
@@ -1952,8 +1975,47 @@ BEGIN
 		COMMIT TRANSACTION
 
 	END
+	
+	ELSE
+	Begin
 
-	END TRY
+	Update SaveLead_Log Set IsInValid = 1 WHERE Id=@SaveLeadIdLog
+
+	END
+	
+	IF @IdAccountGroup IS NOT NULL
+		AND ISNULL(@IsSpam, 0) <> 1
+	BEGIN
+	-------------------------------------------------------------------------------------------------------------------------
+	-- Sync in ContactChangeLogs
+	-------------------------------------------------------------------------------------------------------------------------
+	INSERT INTO ContactChangeLogs (
+		IdContact
+		,[Action]
+		,[Source]
+		)
+	SELECT TOP 1 IdContact
+		,'insert'
+		,'mailparser::usp_CRM_SaveLead'
+	FROM Lead
+	WHERE IdLead = @IdLead
+
+	DECLARE @ListingType VARCHAR(30)
+
+	SET @ListingType = CASE WHEN @Channel = 'Sales' THEN 'Sales' ELSE 'Rental' END
+
+	
+	EXEC [AutoImportContactProfiles] @IdContact = @IdContact
+		,@IdListing = @IdRecord
+		,@PriceMaxRange = @ListingPrice
+		,@ListingType = @ListingType
+		,@BedRooms = @BedRooms
+		,@BathRooms = @BathRooms
+		,@InteriorSizeMax = @SqFeetInterior
+
+	END
+
+		END TRY
 
 	BEGIN CATCH
 
@@ -1978,7 +2040,7 @@ BEGIN
 			,''
 			,''
 			,'Lead Incoming Failed'
-			,Convert(Varchar,@SaveLeadIdLog)
+			,Convert(Varchar,@SaveLeadIdLog)+' '+ISNULL(ERROR_MESSAGE(),'')
 			,''
 			,''
 			,GETDATE()
@@ -1987,32 +2049,6 @@ BEGIN
 			)
 
 		END CATCH
-
-	-------------------------------------------------------------------------------------------------------------------------
-	-- Sync in ContactChangeLogs
-	-------------------------------------------------------------------------------------------------------------------------
-	INSERT INTO ContactChangeLogs (
-		IdContact
-		,[Action]
-		,[Source]
-		)
-	SELECT TOP 1 IdContact
-		,'insert'
-		,'mailparser::usp_CRM_SaveLead'
-	FROM Lead
-	WHERE IdLead = @IdLead
-
-	DECLARE @ListingType VARCHAR(30)
-
-	SET @ListingType = CASE WHEN @Channel = 'Sales' THEN 'Sales' ELSE 'Rental' END
-
-	EXEC [AutoImportContactProfiles] @IdContact = @IdContact
-		,@IdListing = @IdRecord
-		,@PriceMaxRange = @ListingPrice
-		,@ListingType = @ListingType
-		,@BedRooms = @BedRooms
-		,@BathRooms = @BathRooms
-		,@InteriorSizeMax = @SqFeetInterior
 
 	-------------------------------------------------------------------------------------------------------------------------
 	-- Get IdLead
