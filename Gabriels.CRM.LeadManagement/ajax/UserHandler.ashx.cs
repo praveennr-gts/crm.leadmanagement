@@ -1342,6 +1342,7 @@ namespace LeadManagement.ajax
 				IdAccountGroup = User.IdAccountGroup,
 				IdUser = User.IdUser,
 				IdAppUser = User.IdAppUser,
+				IdAppUserContext = User.CurrentContext.IdAppUserContext,
 				AppUserName = User.AppUserName,
 				ProfileImageUrl = User.ProfileImageUrl,
 				ProfileRoundelImageUrl = User.ProfileRoundelImageUrl, // TODO test 12613

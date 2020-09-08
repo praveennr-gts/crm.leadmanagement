@@ -8,6 +8,7 @@ using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.BusinessLayer.Contacts;
 using Gabriels.CRM.BusinessLayer.DXServiceProxy;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 using Gabriels.CRM.BusinessLayer.ListingSearch;
 using Gabriels.CRM.BusinessLayer.PropertyWebsite;
 using Gabriels.CRM.BusinessLayer.TimeZone;
@@ -108,6 +109,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.ComingSoonPropertyWebsite
 			//Arrange
 			var comingSoonPropertyWebsiteDAL = new Mock<IComingSoonPropertyWebsiteDAL>();
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+
 			// int , int , string , string , string , string , string , string , string , bool , DateTime , string 
 			comingSoonPropertyWebsiteDAL.Setup(dal => dal.CreateComingSoonPropertyWebsiteRequestAsync(
 							It.IsAny<int>(), 
@@ -126,7 +128,11 @@ namespace Gabriels.CRM.BusinessLayer.Tests.ComingSoonPropertyWebsite
 				.Returns(Task.FromResult(new ComingSoonPropertyWebsiteDataInfo()));
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
-				.Returns(new ApplicationUser { Website = new Website() });
+				.Returns(new ApplicationUser
+				{
+					CurrentContext = new Context(),
+					Website = new Website()
+				});
 
 			var comingSoonPropertyWebsiteBL = new ComingSoonPropertyWebsiteBL(comingSoonPropertyWebsiteDAL.Object, applicationUserProvider.Object);
 

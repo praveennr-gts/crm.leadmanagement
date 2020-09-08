@@ -1453,7 +1453,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		{
 			if (_elasticSearchConfigurationProvider.Enabled)
 			{
-				var contactInfo = await _contactsDAL.GetContactByIdContactAsync(idContact, isAdminMode: true);
+				var contactInfo = await _contactsDAL.GetContactByIdContactAsync(idContact, _applicationUserProvider.GetApplicationUser().CurrentContext.IdAppUserContext, isAdminMode: true);
 				if (contactInfo != null)
 				{
 					return await _contactESInfoByContactInfoGetter.GetRecordAsync(contactInfo);

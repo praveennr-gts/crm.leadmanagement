@@ -39,14 +39,17 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Tags
 			//Arrange
 			var authorizationManager = new Mock<IAuthorizationManager>();
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			var appUser = new Mock<ApplicationUser>();
+			var context = new Mock<Context>();
 			var tagContactsNumberGetter = new Mock<ITagsContactsCountGetter>();
 			var tagsContactsCountForClearingCenterManagerGetter = new Mock<ITagsContactsCountForClearingCenterManagerGetter>();
 			var accountDAL = new Mock<IAccountDAL>();
 			var contactsDAL = new Mock<IContactsDAL>();
 			var configurationBL = new Mock<IConfigurationBL>();
 
-		applicationUserProvider.Setup(provider => provider.GetApplicationUser())
-				.Returns(new ApplicationUser());
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
+				.Returns(appUser.Object);
+			appUser.SetupGet(user => user.CurrentContext).Returns(() => context.Object);
 
 			tagContactsNumberGetter.Setup(getter => getter.GetAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<List<int>>(), It.IsAny<List<string>>()))
 				.Returns(Task.FromResult((IDictionary<string, long?>)new Dictionary<string, long?>()));
@@ -70,6 +73,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Tags
 			//Arrange
 			var authorizationManager = new Mock<IAuthorizationManager>();
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			var appUser = new Mock<ApplicationUser>();
+			var context = new Mock<Context>();
 			var tagContactsNumberGetter = new Mock<ITagsContactsCountGetter>();
 			var tagsContactsCountForClearingCenterManagerGetter = new Mock<ITagsContactsCountForClearingCenterManagerGetter>();
 			var accountDAL = new Mock<IAccountDAL>();
@@ -79,7 +84,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Tags
 			authorizationManager.Setup(manger => manger.UserHasClearingCenterManagerBehaviour).Returns(true);
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
-				.Returns(new ApplicationUser());
+				.Returns(appUser.Object);
+			appUser.SetupGet(user => user.CurrentContext).Returns(() => context.Object);
 
 			tagContactsNumberGetter.Setup(getter => getter.GetAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<List<int>>(), It.IsAny<List<string>>()))
 				.Returns(Task.FromResult((IDictionary<string, long?>)new Dictionary<string, long?>()));

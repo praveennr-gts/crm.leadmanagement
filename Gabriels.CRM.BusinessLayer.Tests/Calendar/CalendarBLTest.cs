@@ -13,6 +13,7 @@ using Moq;
 using NUnit.Framework;
 using Gabriels.CRM.Common.Enums;
 using System;
+using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 
 namespace Gabriels.CRM.BusinessLayer.Tests.Calendar
 {
@@ -25,11 +26,14 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Calendar
 			//Arrange
 			var calendarDAL = new Mock<ICalendarDAL>();
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			var appUser = new Mock<ApplicationUser>();
+			var context = new Mock<Context>();
 			var timeZoneBL = new Mock<ITimeZoneBL>();
 			var listingsBL = new Mock<IListingsBL>();
 			var configurationBL = new Mock<IConfigurationBL>();
 
-			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
+			appUser.SetupGet(user => user.CurrentContext).Returns(() => context.Object);
 
 			calendarDAL.Setup(dal => dal.UpdateEventStatusAsync(It.IsAny<int>(), EventStatus.Deleted, It.IsAny<int>(), It.IsAny<IEnumerable<StringValueInfo>>()))
 				.Returns(Task.FromResult<int>(1));
@@ -49,11 +53,14 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Calendar
 			//Arrange
 			var calendarDAL = new Mock<ICalendarDAL>();
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			var appUser = new Mock<ApplicationUser>();
+			var context = new Mock<Context>();
 			var timeZoneBL = new Mock<ITimeZoneBL>();
 			var listingsBL = new Mock<IListingsBL>();
 			var configurationBL = new Mock<IConfigurationBL>();
 
-			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
+			appUser.SetupGet(user => user.CurrentContext).Returns(() => context.Object);
 
 			calendarDAL.Setup(dal => dal.UpdateEventStatusAsync(It.IsAny<int>(), EventStatus.Completed, It.IsAny<int>(), It.IsAny<IEnumerable<StringValueInfo>>()))
 				.Returns(Task.FromResult<int>(1));
@@ -74,12 +81,15 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Calendar
 			//Arrange
 			var calendarDAL = new Mock<ICalendarDAL>();
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			var appUser = new Mock<ApplicationUser>();
+			var context = new Mock<Context>();
 			var timeZoneBL = new Mock<ITimeZoneBL>();
 			var listingsBL = new Mock<IListingsBL>();
 			var configurationBL = new Mock<IConfigurationBL>();
 
-			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
-			
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
+			appUser.SetupGet(user => user.CurrentContext).Returns(() => context.Object);
+
 			calendarDAL.Setup(dal => dal.UpdateCalendarEventAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<DateTime?>(), It.IsAny<DateTime?>(), It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<int?>(), It.IsAny<int>(), It.IsAny<IEnumerable<StringValueInfo>>()))
 				.Returns(Task.FromResult<int>(1));
 
@@ -98,11 +108,14 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Calendar
 			//Arrange
 			var calendarDAL = new Mock<ICalendarDAL>();
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			var appUser = new Mock<ApplicationUser>();
+			var context = new Mock<Context>();
 			var timeZoneBL = new Mock<ITimeZoneBL>();
 			var listingsBL = new Mock<IListingsBL>();
 			var configurationBL = new Mock<IConfigurationBL>();
 
-			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
+			appUser.SetupGet(user => user.CurrentContext).Returns(() => context.Object);
 
 			calendarDAL.Setup(dal => dal.AddCalendarEventAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<char>(), It.IsAny<DateTime?>(), It.IsAny<DateTime?>(), It.IsAny<char>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>()))
 				.Returns(Task.FromResult<int>(1));
@@ -122,12 +135,14 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Calendar
 			//Arrange
 			var calendarDAL = new Mock<ICalendarDAL>();
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			var appUser = new Mock<ApplicationUser>();
+			var context = new Mock<Context>();
 			var timeZoneBL = new Mock<ITimeZoneBL>();
 			var listingsBL = new Mock<IListingsBL>();
 			var configurationBL = new Mock<IConfigurationBL>();
 
-			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
-
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
+			appUser.SetupGet(user => user.CurrentContext).Returns(() => context.Object);
 
 			calendarDAL.Setup(dal => dal.GetCalendarEventsAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<IEnumerable<StringValueInfo>>()))
 				.Returns(Task.FromResult<IEnumerable<CalendarEventInfo>>(new List<CalendarEventInfo>()));

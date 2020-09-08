@@ -26,7 +26,7 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 
 		public async Task<ApplicationUserInfo> GetApplicationUserInfoByTokenAsync(string token)
 		{
-			return await QueryFirstOrDefaultAsync<ApplicationUserInfo>("usp_CRM_GetAppUser", new { authenticationtoken = token });
+			return await QueryFirstOrDefaultAsync<ApplicationUserInfo>("usp_CRM_GetAppUser", new { AuthenticationToken = token });
 		}
 
 		public async Task<ApplicationUserInfo> GetApplicationUserInfoByEmailAsync(string email)

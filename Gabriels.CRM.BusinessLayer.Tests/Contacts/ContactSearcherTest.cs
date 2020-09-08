@@ -21,6 +21,7 @@ using NUnit.Framework;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 using Gabriels.CRM.DataAccessLayer.Contacts.Metas;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts.Getters;
 
@@ -66,7 +67,11 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 				.Returns(Task.FromResult(
 					new Tuple<IEnumerable<ContactESInfo>, int>(new List<ContactESInfo>(), It.IsAny<int>())));
 
-			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
+				.Returns(new ApplicationUser
+				{
+					CurrentContext = new Context()
+				});
 
 			elasticSearchConfigurationProvider.Setup(provider => provider.Enabled).Returns(true);
 
@@ -128,7 +133,11 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 
 			authorizationManager.Setup(manger => manger.UserHasClearingCenterManagerBehaviour).Returns(true);
 
-			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
+				.Returns(new ApplicationUser
+				{
+					CurrentContext = new Context()
+				});
 
 			elasticSearchConfigurationProvider.Setup(provider => provider.Enabled).Returns(true);
 
@@ -190,7 +199,11 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 
 			authorizationManager.Setup(manger => manger.UserHasCityRealtyConsultantBehaviour).Returns(true);
 
-			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
+				.Returns(new ApplicationUser
+				{
+					CurrentContext = new Context()
+				});
 
 			elasticSearchConfigurationProvider.Setup(provider => provider.Enabled).Returns(true);
 

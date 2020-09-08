@@ -127,6 +127,11 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			}
 
 			var contextsTask = _authorizationBL.GetApplicationUserContextsAsync(applicationUser.IdAppUser);
+			applicationUser.Contexts = await contextsTask;
+
+			var activeContext = applicationUser.Contexts.FirstOrDefault(ctx => ctx.IsActive);
+			SetCurrentContextData(applicationUser, activeContext?.IdAppUserContext ?? 0);
+
 			var agentInfo = await _accountDAL.GetAgentByIdAppUserContextAsync(applicationUser.CurrentContext.IdAppUserContext);
 			if (agentInfo != null)
 			{
@@ -144,11 +149,6 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			{
 				applicationUser.ExchangeServerPassword = _decryptor.DecryptString(applicationUser.ExchangeServerPassword);
 			}
-
-			applicationUser.Contexts = await contextsTask;
-
-			var activeContext = applicationUser.Contexts.FirstOrDefault(ctx => ctx.IsActive);
-			SetCurrentContextData(applicationUser, activeContext?.IdAppUserContext ?? 0);
 
 			return applicationUser;
 		}

@@ -56,6 +56,12 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 
 			authBL.Setup(bl => bl.GetApplicationUserContextsAsync(It.IsAny<int>())).Returns(Task.FromResult(Enumerable.Repeat(new Context { IsDefault = true }, 10)));
 			
+			appUserProvider.Setup(provider => provider.GetApplicationUser())
+				.Returns(new ApplicationUser
+				{
+					CurrentContext = new Context()
+				});
+
 			dynamicDataProviderFactory.Setup(factory => factory.CookieDataProvider).Returns(dynamicDataProvider);
 
 			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object, timezoneBL.Object,
@@ -118,6 +124,11 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 
 			authBL.Setup(bl => bl.GetApplicationUserContextsAsync(It.IsAny<int>())).Returns(Task.FromResult(Enumerable.Repeat(new Context { IsDefault = true }, 10)));
 
+			appUserProvider.Setup(provider => provider.GetApplicationUser())
+				.Returns(new ApplicationUser
+				{
+					CurrentContext = new Context()
+				});
 
 			dynamicDataProviderFactory.Setup(factory => factory.CookieDataProvider).Returns(dynamicDataProvider);
 
@@ -158,6 +169,11 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 
 			authBL.Setup(bl => bl.GetApplicationUserContextsAsync(It.IsAny<int>())).Returns(Task.FromResult(Enumerable.Repeat(new Context { IsDefault = true }, 10)));
 
+			appUserProvider.Setup(provider => provider.GetApplicationUser())
+				.Returns(new ApplicationUser
+				{
+					CurrentContext = new Context()
+				});
 
 			dynamicDataProviderFactory.Setup(factory => factory.CookieDataProvider).Returns(dynamicDataProvider);
 
@@ -206,7 +222,12 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			accountDAL.Setup(dal => dal.GetAgentInfoByIdListingAndIdAppUserAsync(It.IsAny<string>(), It.IsAny<int>()))
 				.Returns(Task.FromResult(new AgentInfo()));
 
-			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(() => new ApplicationUser());
+			appUserProvider.Setup(provider => provider.GetApplicationUser())
+				.Returns(new ApplicationUser
+				{
+					CurrentContext = new Context()
+				});
+
 
 			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object, timezoneBL.Object, md5Hasher.Object);
 
@@ -863,7 +884,11 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			var timezoneBL = new Mock<ITimeZoneBL>();
 			var md5Hasher = new Mock<IMD5Hasher>();
 
-			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(() => new ApplicationUser());
+			appUserProvider.Setup(provider => provider.GetApplicationUser())
+				.Returns(new ApplicationUser
+				{
+					CurrentContext = new Context()
+				});
 			accountDAL.Setup(dal => dal.GetTeamMembersByIdAppUserForListingsAsync(It.IsAny<int>())).Returns(Task.FromResult((IEnumerable<AgentInfo>)new List<AgentInfo>()));
 			timezoneBL.Setup(bl => bl.ConvertToServerTimeZone(It.IsAny<DateTime>(), It.IsAny<int>())).Returns(DateTime.Now);
 

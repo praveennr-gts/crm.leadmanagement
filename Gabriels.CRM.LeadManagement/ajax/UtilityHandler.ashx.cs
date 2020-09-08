@@ -363,7 +363,7 @@ namespace LeadManagement.ajax
 			var idAppUser = currentUser.IdAppUser;
 			postData += "&token=" + token;
 			postData += "&IdAppUser=" + idAppUser;
-			postData += "&idAppUserContext=" + currentUser.CurrentContext.IdAppUserContext;
+			postData += "&IdAppUserContext=" + currentUser.CurrentContext.IdAppUserContext;
 
 			var httpWReq = (HttpWebRequest) WebRequest.Create(url);
 			httpWReq.Timeout = 300000;

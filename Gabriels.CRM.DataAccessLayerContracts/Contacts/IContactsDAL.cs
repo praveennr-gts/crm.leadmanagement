@@ -13,7 +13,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 	[Intercept(InterceptorService.Security)]
 	public partial interface IContactsDAL
 	{
-		Task<ContactInfo> GetContactByIdContactAsync(int idContact, int? idAppUser = null, bool includeCustomerInfo = false,
+		Task<ContactInfo> GetContactByIdContactAsync(int idContact, int? idAppUserContext = null, bool includeCustomerInfo = false,
 			bool isAdminMode = false);
 
 		Task<ContactInfo> GetContactByIdLeadAsync(int idLead, int idAppUser = 0, bool isAdminMode = false);
