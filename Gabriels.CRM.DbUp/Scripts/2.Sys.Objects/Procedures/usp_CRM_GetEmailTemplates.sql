@@ -56,7 +56,7 @@ BEGIN
 	SELECT @IdAppUser = AC.IdAppUser
 		,@IdAccount = AC.IdAccount
 		,@IdAccountGroup = AC.IdAccountGroup
-		,@IdAgent = CA.IdAgent
+		,@IdAgent = ISNULL(CA.IdAgent,AC.IdAgent)
 	FROM AppUser_Contexts AC WITH (NOLOCK)
 	LEFT JOIN Cache_Agent CA WITH (NOLOCK) ON AC.IdAgent = CA.IdAgent
 		AND AC.IdAccountGroup = CA.IdAccountGroup
@@ -491,6 +491,7 @@ BEGIN
 	SELECT ISNULL(MAX(RowNumber), 0) AS TotalResults
 	FROM @Templates
 END
+
 GO
 
 GRANT EXEC
