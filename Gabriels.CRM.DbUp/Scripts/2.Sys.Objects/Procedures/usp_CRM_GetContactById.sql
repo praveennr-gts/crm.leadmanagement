@@ -477,7 +477,7 @@ BEGIN
 		,CommercialBudget
 		,IdPropertyPurpose
 		,dbo.[udf_CRM_GetContactBuyersRank](c.IdContact, NULL) AS 'Rank'
-	FROM ContactPreference c WITH (NOLOCK)
+	FROM BuyerPreference c WITH (NOLOCK)
 	LEFT JOIN dbo.Configuration_ContactStatus s WITH (NOLOCK) ON c.IdLevelOfInterest = s.IdContactStatus
 		AND s.IdWebsite = @IdWebsite_Status
 	WHERE Idcontact = @IdContact

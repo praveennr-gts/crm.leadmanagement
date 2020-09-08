@@ -332,7 +332,7 @@ BEGIN
 		FROM #Contacts
 		WHERE ISNULL(WorkPhone, '') <> ''
 
-		INSERT INTO Archive_ContactPreference_Upload (
+		INSERT INTO Archive_BuyerPreference_Upload (
 			IdContact
 			,ResidentialBudget
 			,CommercialBudget
@@ -342,7 +342,7 @@ BEGIN
 			,CP.ResidentialBudget
 			,CP.CommercialBudget
 			,@DateAdded
-		FROM ContactPreference CP WITH (NOLOCK)
+		FROM BuyerPreference CP WITH (NOLOCK)
 		INNER JOIN #Contacts C ON CP.IdContact = C.IdContact
 		WHERE (
 				ISNULL(C.ResidentialBudget, 0) <> 0
@@ -364,14 +364,14 @@ BEGIN
 		UPDATE CP
 		SET CP.ResidentialBudget = ISNULL(C.ResidentialBudget, CP.ResidentialBudget)
 			,CommercialBudget = ISNULL(C.CommercialBudget, CP.CommercialBudget)
-		FROM ContactPreference CP WITH (NOLOCK)
+		FROM BuyerPreference CP WITH (NOLOCK)
 		INNER JOIN #Contacts C ON CP.IdContact = C.IdContact
 		WHERE (
 				ISNULL(C.ResidentialBudget, 0) > 0
 				OR ISNULL(C.CommercialBudget, 0) > 0
 				)
 
-		INSERT INTO ContactPreference (
+		INSERT INTO BuyerPreference (
 			IdContact
 			,ResidentialBudget
 			,CommercialBudget
@@ -386,7 +386,7 @@ BEGIN
 				)
 		INNER JOIN ContactTypes CT WITH (NOLOCK) ON C.IdContact = CT.IdContact
 			AND CCT.IdContactType = CT.IdContactType
-		LEFT JOIN ContactPreference CP WITH (NOLOCK) ON C.IdContact = CP.IdContact
+		LEFT JOIN BuyerPreference CP WITH (NOLOCK) ON C.IdContact = CP.IdContact
 		WHERE (
 				ISNULL(C.ResidentialBudget, 0) > 0
 				OR ISNULL(C.CommercialBudget, 0) > 0
@@ -521,9 +521,9 @@ BEGIN
 		UPDATE CP
 		SET CP.ResidentialBudget = AC.ResidentialBudget
 			,CP.CommercialBudget = CP.CommercialBudget
-		FROM ContactPreference CP
+		FROM BuyerPreference CP
 		INNER JOIN #Contacts T ON CP.IdContact = T.IdContact
-		INNER JOIN Archive_ContactPreference_Upload AC ON AC.IdContact = T.IdContact
+		INNER JOIN Archive_BuyerPreference_Upload AC ON AC.IdContact = T.IdContact
 		WHERE (
 				ISNULL(T.ResidentialBudget, 0) <> 0
 				OR ISNULL(T.CommercialBudget, 0) <> 0
@@ -531,7 +531,7 @@ BEGIN
 			AND AC.DateAdded = @DateAdded
 
 		DELETE AC
-		FROM Archive_ContactPreference_Upload AC
+		FROM Archive_BuyerPreference_Upload AC
 		INNER JOIN #Contacts T ON T.IdContact = T.IdContact
 		WHERE AC.DateAdded = @DateAdded
 
