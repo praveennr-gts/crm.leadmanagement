@@ -235,7 +235,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 					? user.IdAgent
 					: null;
 
-				if (loggedInIdAgent.ToLowerInvariant() == idAgent.ToLowerInvariant())
+				if (string.Equals(loggedInIdAgent, idAgent, StringComparison.OrdinalIgnoreCase))
 				{
 					idAgent = null;
 				}
