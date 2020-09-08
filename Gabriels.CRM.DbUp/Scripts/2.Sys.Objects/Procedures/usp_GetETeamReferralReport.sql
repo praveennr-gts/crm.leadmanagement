@@ -147,7 +147,7 @@ BEGIN
 		,a.DateCreated AS 'Referral Date'
 	INTO #Report
 	FROM #contactreport a WITH (NOLOCK)
-	LEFT JOIN dbo.ContactPreference cp WITH (NOLOCK) ON a.IdContact = cp.idcontact
+	LEFT JOIN dbo.BuyerPreference cp WITH (NOLOCK) ON a.IdContact = cp.idcontact
 	INNER JOIN dbo.Configuration_ContactStatus ls WITH (NOLOCK) ON a.IdContactStatus = ls.IdContactStatus
 		AND ls.IdWebsite = @IdWebsite_Status
 	INNER JOIN dbo.LeadType lt WITH (NOLOCK) ON a.IdLeadType = lt.IdLeadType

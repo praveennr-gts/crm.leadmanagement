@@ -229,7 +229,7 @@ BEGIN
 		INNER JOIN ContactTypes ct
 			ON a.IdContact = ct.IdContact
 			AND ct.IdContactType = 5 --Residential Buyer
-		INNER JOIN ContactPreference e WITH (NOLOCK) 
+		INNER JOIN BuyerPreference e WITH (NOLOCK) 
 			ON a.idcontact = e.IdContact	
 		INNER JOIN ContactLocation cl WITH (NOLOCK) 
 			ON a.IdContact = cl.IdContact

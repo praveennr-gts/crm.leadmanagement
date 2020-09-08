@@ -679,64 +679,34 @@ BEGIN
 										)
 								)
 							)
-						INSERT INTO ContactPreference (
-							idcontact
-							,bedrooms
-							,bathrooms
-							,minpriceresidential
-							,maxpriceresidential
-							,minsqftresidential
-							,maxsqftresidential
-							,lotacreage
-							,isdoormanrequired
-							,petsallowed
-							,isprimaryresidence
-							,isincomeproperty
-							,iscurrentlyrenting
-							,minceilingheight
-							,maxceilingheight
-							,hasloadingdock
-							,minpercentageofoffice
-							,maxpercentageofoffice
-							,mincaprate
-							,maxcaprate
-							,minpricecommercial
-							,maxpricecommercial
-							,minsqftcommercial
-							,maxsqftcommercial
-							,idlevelofinterest
-							,ResidentialBudget
-							,CommercialBudget
-							,IdPropertyPurpose
-							)
-						SELECT @IdContact
-							,@Bedrooms
-							,@Bathrooms
-							,@MinPriceResidential
-							,@MaxPriceResidential
-							,@MinSqFtResidential
-							,@MaxSqFtResidential
-							,@LotAcreage
-							,@IsDoormanRequired
-							,@PetsAllowed
-							,@IsPrimaryResidence
-							,@IsIncomeProperty
-							,@IsCurrentlyRenting
-							,@MinCeilingHeight
-							,@MaxCeilingHeight
-							,@HasLoadingDock
-							,@MinPercentageOfOffice
-							,@MaxPercentageOfOffice
-							,@MinCapRate
-							,@MaxCapRate
-							,@MinPriceCommercial
-							,@MaxPriceCommercial
-							,@MinSqFtCommercial
-							,@MaxSqFtCommercial
-							,@IdLevelOfInterest
-							,@ResidentialBudget
-							,@CommercialBudget
-							,@IdPropertyPurpose
+						EXEC usp_CRM_AddUpdateBuyerPreference @IdContact = @IdContact
+							,@Bedrooms = @Bedrooms
+							,@Bathrooms = @Bathrooms
+							,@MinPriceResidential = @MinPriceResidential
+							,@MaxPriceResidential = @MaxPriceResidential
+							,@MinSqFtResidential = @MinSqFtResidential
+							,@MaxSqFtResidential = @MaxSqFtResidential
+							,@MinPriceCommercial = @MinPriceCommercial
+							,@MaxPriceCommercial = @MaxPriceCommercial
+							,@MinSqFtCommercial = @MinSqFtCommercial
+							,@MaxSqFtCommercial = @MaxSqFtCommercial
+							,@LotAcreage = @LotAcreage
+							,@IsDoormanRequired = @IsDoormanRequired
+							,@PetsAllowed = @PetsAllowed
+							,@IsPrimaryResidence = @IsPrimaryResidence
+							,@IsIncomeProperty = @IsIncomeProperty
+							,@IsCurrentlyRenting = @IsCurrentlyRenting
+							,@MinCeilingHeight = @MinCeilingHeight
+							,@MaxCeilingHeight = @MaxCeilingHeight
+							,@HasLoadingDock = @HasLoadingDock
+							,@MinPercentageOfOffice = @MinPercentageOfOffice
+							,@MaxPercentageOfOffice = @MaxPercentageOfOffice
+							,@MinCapRate = @MinCapRate
+							,@MaxCapRate = @MaxCapRate
+							,@IdLevelOfInterest = @IdLevelOfInterest
+							,@ResidentialBudget = @ResidentialBudget
+							,@CommercialBudget = @CommercialBudget
+							,@IdPropertyPurpose = @IdPropertyPurpose
 
 					IF (
 							EXISTS (
@@ -750,32 +720,18 @@ BEGIN
 										)
 								)
 							)
-						INSERT INTO SellerPreference (
-							IdContact
-							,IdListing
-							,Address1
-							,Address2
-							,Country
-							,STATE
-							,City
-							,Zip
-							,Bedrooms
-							,Bathrooms
-							,MinPrice
-							,MaxPrice
-							)
-						SELECT @IdContact
-							,@SellerIdListing
-							,ISNULL(@SellerAddress1, '')
-							,@SellerAddress2
-							,ISNULL(@SellerCountry, '')
-							,@SellerState
-							,ISNULL(@SellerCity, '')
-							,ISNULL(@SellerZip, '')
-							,ISNULL(@SellerBedrooms, 0)
-							,ISNULL(@SellerBathrooms, 0)
-							,@SellerMinPrice
-							,@SellerMaxPrice
+						EXEC usp_CRM_AddUpdateSellerPreference @IdContact = @IdContact
+							,@SellerIdListing = @SellerIdListing
+							,@SellerAddress1 = @SellerAddress1
+							,@SellerAddress2 = @SellerAddress2
+							,@SellerCountry = @SellerCountry
+							,@SellerState = @SellerState
+							,@SellerCity = @SellerCity
+							,@SellerZip = @SellerZip
+							,@SellerBedrooms = @SellerBedrooms
+							,@SellerBathrooms = @SellerBathrooms
+							,@SellerMinPrice = @SellerMinPrice
+							,@SellerMaxPrice = @SellerMaxPrice
 
 					IF (
 							EXISTS (
@@ -789,34 +745,19 @@ BEGIN
 										)
 								)
 							)
-						INSERT INTO RenterPreference (
-							IdContact
-							,IdListing
-							,Address1
-							,Address2
-							,Country
-							,STATE
-							,City
-							,Zip
-							,Bedrooms
-							,Bathrooms
-							,MinPrice
-							,MaxPrice
-							,Budget
-							)
-						SELECT @IdContact
-							,@RenterIdListing
-							,ISNULL(@RenterAddress1, '')
-							,@RenterAddress2
-							,@RenterCountry
-							,@RenterState
-							,@RenterCity
-							,ISNULL(@RenterZip, '')
-							,ISNULL(@RenterBedrooms, 0)
-							,ISNULL(@RenterBathrooms, 0)
-							,@RenterMinPrice
-							,@RenterMaxPrice
-							,@RenterBudget
+						EXEC usp_CRM_AddUpdateRenterPreference @IdContact = @IdContact
+							,@RenterIdListing = @RenterIdListing
+							,@RenterAddress1 = @RenterAddress1
+							,@RenterAddress2 = @RenterAddress2
+							,@RenterCountry = @RenterCountry
+							,@RenterState = @RenterState
+							,@RenterCity = @RenterCity
+							,@RenterZip = @RenterZip
+							,@RenterBedrooms = @RenterBedrooms
+							,@RenterBathrooms = @RenterBathrooms
+							,@RenterMinPrice = @RenterMinPrice
+							,@RenterMaxPrice = @RenterMaxPrice
+							,@RenterBudget = @RenterBudget
 
 					IF (
 							EXISTS (
@@ -830,32 +771,18 @@ BEGIN
 										)
 								)
 							)
-						INSERT INTO LandlordPreference (
-							IdContact
-							,IdListing
-							,Address1
-							,Address2
-							,Country
-							,STATE
-							,City
-							,Zip
-							,Bedrooms
-							,Bathrooms
-							,MinPrice
-							,MaxPrice
-							)
-						SELECT @IdContact
-							,@LandlordIdListing
-							,ISNULL(@LandlordAddress1, '')
-							,@LandlordAddress2
-							,ISNULL(@LandlordCountry, '')
-							,@LandlordState
-							,ISNULL(@LandlordCity, '')
-							,ISNULL(@LandlordZip, '')
-							,ISNULL(@LandlordBedrooms, 0)
-							,ISNULL(@LandlordBathrooms, 0)
-							,@LandlordMinPrice
-							,@LandlordMaxPrice
+						EXEC usp_CRM_AddUpdateLanlordPreference @IdContact = @IdContact
+							,@LandlordIdListing = @LandlordIdListing
+							,@LandlordAddress1 = @LandlordAddress1
+							,@LandlordAddress2 = @LandlordAddress2
+							,@LandlordCountry = @LandlordCountry
+							,@LandlordState = @LandlordState
+							,@LandlordCity = @LandlordCity
+							,@LandlordZip = @LandlordZip
+							,@LandlordBedrooms = @LandlordBedrooms
+							,@LandlordBathrooms = @LandlordBathrooms
+							,@LandlordMinPrice = @LandlordMinPrice
+							,@LandlordMaxPrice = @LandlordMaxPrice
 
 					INSERT INTO contact_note (
 						idcontact
@@ -1252,8 +1179,8 @@ BEGIN
 		SELECT - 1 AS Result;
 	END CATCH
 END
-
 GO
+
 GRANT EXEC
 	ON [dbo].usp_CRM_CreateContact
 	TO [crm]

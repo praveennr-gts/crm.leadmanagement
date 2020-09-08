@@ -1209,7 +1209,7 @@ BEGIN
 							)
 					)
 				DELETE
-				FROM ContactPreference
+				FROM BuyerPreference
 				WHERE IdContact = @IdContact
 
 			---contact listing
@@ -1385,409 +1385,135 @@ BEGIN
 			WHERE [Action] = 'add'
 
 			---Contact Preference
-			IF (
-					EXISTS (
-						SELECT 1
-						FROM dbo.ContactPreference WITH (NOLOCK)
-						WHERE IdContact = @IdContact
-						)
+			IF EXISTS (
+					SELECT TOP 1 1
+					FROM dbo.BuyerPreference WITH (NOLOCK)
+					WHERE IdContact = @IdContact
+					)
+				OR EXISTS (
+					SELECT TOP 1 1
+					FROM dbo.ContactTypes C WITH (NOLOCK)
+					INNER JOIN Contact_ContactTypes CT WITH (NOLOCK) ON C.IdContactType = CT.IdContactType
+					WHERE C.IdContact = @IdContact
+						AND CT.LeadType IN (
+							'Residential'
+							,'Commercial'
+							)
 					)
 			BEGIN
-				UPDATE ContactPreference
-				SET Bedrooms = ISNULL(@Bedrooms, Bedrooms)
-					,Bathrooms = ISNULL(@Bathrooms, Bathrooms)
-					,MinPriceResidential = CASE 
-						WHEN @MinPriceResidential >= 0
-							THEN ISNULL(@MinPriceResidential, MinPriceResidential)
-						ELSE NULL
-						END
-					,MaxPriceResidential = CASE 
-						WHEN @MaxPriceResidential >= 0
-							THEN ISNULL(@MaxPriceResidential, MaxPriceResidential)
-						ELSE NULL
-						END
-					,MinSqFtResidential = CASE 
-						WHEN @MinSqFtResidential >= 0
-							THEN ISNULL(@MinSqFtResidential, MinSqFtResidential)
-						ELSE NULL
-						END
-					,MaxSqFtResidential = CASE 
-						WHEN @MaxSqFtResidential >= 0
-							THEN ISNULL(@MaxSqFtResidential, MaxSqFtResidential)
-						ELSE NULL
-						END
-					,MinPriceCommercial = CASE 
-						WHEN @MinPriceCommercial >= 0
-							THEN ISNULL(@MinPriceCommercial, MinPriceCommercial)
-						ELSE NULL
-						END
-					,MaxPriceCommercial = CASE 
-						WHEN @MaxPriceCommercial >= 0
-							THEN ISNULL(@MaxPriceCommercial, MaxPriceCommercial)
-						ELSE NULL
-						END
-					,MinSqFtCommercial = CASE 
-						WHEN @MinSqFtCommercial >= 0
-							THEN ISNULL(@MinSqFtCommercial, MinSqFtCommercial)
-						ELSE NULL
-						END
-					,MaxSqFtCommercial = CASE 
-						WHEN @MaxSqFtCommercial >= 0
-							THEN ISNULL(@MaxSqFtCommercial, MaxSqFtCommercial)
-						ELSE NULL
-						END
-					,LotAcreage = ISNULL(@LotAcreage, LotAcreage)
-					,IsDoormanRequired = ISNULL(@IsDoormanRequired, IsDoormanRequired)
-					,PetsAllowed = ISNULL(@PetsAllowed, PetsAllowed)
-					,IsPrimaryResidence = ISNULL(@IsPrimaryResidence, IsPrimaryResidence)
-					,IsIncomeProperty = ISNULL(@IsIncomeProperty, IsIncomeProperty)
-					,IsCurrentlyRenting = ISNULL(@IsCurrentlyRenting, IsCurrentlyRenting)
-					,MinCeilingHeight = CASE 
-						WHEN @MinCeilingHeight >= 0
-							THEN ISNULL(@MinCeilingHeight, MinCeilingHeight)
-						ELSE NULL
-						END
-					,MaxCeilingHeight = CASE 
-						WHEN @MaxCeilingHeight >= 0
-							THEN ISNULL(@MaxCeilingHeight, MaxCeilingHeight)
-						ELSE NULL
-						END
-					,HasLoadingDock = ISNULL(@HasLoadingDock, HasLoadingDock)
-					,MinPercentageOfOffice = CASE 
-						WHEN @MinPercentageOfOffice >= 0
-							THEN ISNULL(@MinPercentageOfOffice, MinPercentageOfOffice)
-						ELSE NULL
-						END
-					,MaxPercentageOfOffice = CASE 
-						WHEN @MaxPercentageOfOffice >= 0
-							THEN ISNULL(@MaxPercentageOfOffice, MaxPercentageOfOffice)
-						ELSE NULL
-						END
-					,MinCapRate = CASE 
-						WHEN @MinCapRate >= 0
-							THEN ISNULL(@MinCapRate, MinCapRate)
-						ELSE NULL
-						END
-					,MaxCapRate = CASE 
-						WHEN @MaxCapRate >= 0
-							THEN ISNULL(@MaxCapRate, MaxCapRate)
-						ELSE NULL
-						END
-					,IdLevelOfInterest = ISNULL(@IdLevelOfInterest, IdLevelOfInterest)
-					,ResidentialBudget = CASE 
-						WHEN @ResidentialBudget >= 0
-							THEN ISNULL(@ResidentialBudget, ResidentialBudget)
-						ELSE NULL
-						END
-					,CommercialBudget = CASE 
-						WHEN @CommercialBudget >= 0
-							THEN ISNULL(@CommercialBudget, CommercialBudget)
-						ELSE NULL
-						END
-					,IdPropertyPurpose = CASE 
-						WHEN @IdPropertyPurpose = - 1
-							THEN NULL
-						ELSE ISNULL(@IdPropertyPurpose, IdPropertyPurpose)
-						END
-				WHERE IdContact = @IdContact
-			END
-			ELSE IF (
-					EXISTS (
-						SELECT 1
-						FROM dbo.ContactTypes WITH (NOLOCK)
-						WHERE IdContact = @IdContact
-							AND IdContactType IN (
-								SELECT IdContactType
-								FROM dbo.Contact_ContactTypes WITH (NOLOCK)
-								WHERE LeadType IN (
-										'Residential'
-										,'Commercial'
-										)
-								)
-						)
-					)
-			BEGIN
-				INSERT INTO ContactPreference (
-					idcontact
-					,bedrooms
-					,bathrooms
-					,minpriceresidential
-					,maxpriceresidential
-					,minsqftresidential
-					,maxsqftresidential
-					,lotacreage
-					,isdoormanrequired
-					,petsallowed
-					,isprimaryresidence
-					,isincomeproperty
-					,iscurrentlyrenting
-					,minceilingheight
-					,maxceilingheight
-					,hasloadingdock
-					,minpercentageofoffice
-					,maxpercentageofoffice
-					,mincaprate
-					,maxcaprate
-					,minpricecommercial
-					,maxpricecommercial
-					,minsqftcommercial
-					,maxsqftcommercial
-					,idlevelofinterest
-					,ResidentialBudget
-					,CommercialBudget
-					,IdPropertyPurpose
-					)
-				SELECT @IdContact
-					,@Bedrooms
-					,@Bathrooms
-					,@MinPriceResidential
-					,@MaxPriceResidential
-					,@MinSqFtResidential
-					,@MaxSqFtResidential
-					,@LotAcreage
-					,@IsDoormanRequired
-					,@PetsAllowed
-					,@IsPrimaryResidence
-					,@IsIncomeProperty
-					,@IsCurrentlyRenting
-					,@MinCeilingHeight
-					,@MaxCeilingHeight
-					,@HasLoadingDock
-					,@MinPercentageOfOffice
-					,@MaxPercentageOfOffice
-					,@MinCapRate
-					,@MaxCapRate
-					,@MinPriceCommercial
-					,@MaxPriceCommercial
-					,@MinSqFtCommercial
-					,@MaxSqFtCommercial
-					,@IdLevelOfInterest
-					,@ResidentialBudget
-					,@CommercialBudget
-					,NULLIF(@IdPropertyPurpose, - 1)
+				EXEC usp_CRM_AddUpdateBuyerPreference @IdContact = @IdContact
+					,@Bedrooms = @Bedrooms
+					,@Bathrooms = @Bathrooms
+					,@MinPriceResidential = @MinPriceResidential
+					,@MaxPriceResidential = @MaxPriceResidential
+					,@MinSqFtResidential = @MinSqFtResidential
+					,@MaxSqFtResidential = @MaxSqFtResidential
+					,@MinPriceCommercial = @MinPriceCommercial
+					,@MaxPriceCommercial = @MaxPriceCommercial
+					,@MinSqFtCommercial = @MinSqFtCommercial
+					,@MaxSqFtCommercial = @MaxSqFtCommercial
+					,@LotAcreage = @LotAcreage
+					,@IsDoormanRequired = @IsDoormanRequired
+					,@PetsAllowed = @PetsAllowed
+					,@IsPrimaryResidence = @IsPrimaryResidence
+					,@IsIncomeProperty = @IsIncomeProperty
+					,@IsCurrentlyRenting = @IsCurrentlyRenting
+					,@MinCeilingHeight = @MinCeilingHeight
+					,@MaxCeilingHeight = @MaxCeilingHeight
+					,@HasLoadingDock = @HasLoadingDock
+					,@MinPercentageOfOffice = @MinPercentageOfOffice
+					,@MaxPercentageOfOffice = @MaxPercentageOfOffice
+					,@MinCapRate = @MinCapRate
+					,@MaxCapRate = @MaxCapRate
+					,@IdLevelOfInterest = @IdLevelOfInterest
+					,@ResidentialBudget = @ResidentialBudget
+					,@CommercialBudget = @CommercialBudget
+					,@IdPropertyPurpose = @IdPropertyPurpose
 			END
 
 			---Contact SellerPreference
-			IF (
-					EXISTS (
-						SELECT 1
-						FROM dbo.SellerPreference WITH (NOLOCK)
-						WHERE IdContact = @IdContact
-						)
+			IF EXISTS (
+					SELECT TOP 1 1
+					FROM dbo.SellerPreference WITH (NOLOCK)
+					WHERE IdContact = @IdContact
+					)
+				OR EXISTS (
+					SELECT TOP 1 1
+					FROM dbo.ContactTypes C WITH (NOLOCK)
+					INNER JOIN Contact_ContactTypes CT WITH (NOLOCK) ON C.IdContactType = CT.IdContactType
+					WHERE C.IdContact = @IdContact
+						AND CT.LeadType = 'Seller'
 					)
 			BEGIN
-				UPDATE SellerPreference
-				SET Bedrooms = ISNULL(@SellerBedrooms, Bedrooms)
-					,Bathrooms = ISNULL(@SellerBathrooms, Bathrooms)
-					,MinPrice = CASE 
-						WHEN @SellerMinPrice >= 0
-							THEN ISNULL(@SellerMinPrice, MinPrice)
-						ELSE NULL
-						END
-					,MaxPrice = CASE 
-						WHEN @SellerMaxPrice >= 0
-							THEN ISNULL(@SellerMaxPrice, MaxPrice)
-						ELSE NULL
-						END
-					,IdListing = ISNULL(@SellerIdListing, IdListing)
-					,Address1 = ISNULL(@SellerAddress1, Address1)
-					,Address2 = ISNULL(@SellerAddress2, Address2)
-					,Country = ISNULL(@SellerCountry, Country)
-					,STATE = ISNULL(@SellerState, STATE)
-					,City = ISNULL(@SellerCity, City)
-					,Zip = ISNULL(@SellerZip, Zip)
-				WHERE IdContact = @IdContact
-			END
-			ELSE IF (
-					EXISTS (
-						SELECT 1
-						FROM dbo.ContactTypes WITH (NOLOCK)
-						WHERE IdContact = @IdContact
-							AND IdContactType = (
-								SELECT TOP 1 IdContactType
-								FROM dbo.Contact_ContactTypes WITH (NOLOCK)
-								WHERE LeadType = 'Seller'
-								)
-						)
-					)
-			BEGIN
-				INSERT INTO SellerPreference (
-					IdContact
-					,IdListing
-					,Address1
-					,Address2
-					,Country
-					,STATE
-					,City
-					,Zip
-					,Bedrooms
-					,Bathrooms
-					,MinPrice
-					,MaxPrice
-					)
-				SELECT @IdContact
-					,@SellerIdListing
-					,@SellerAddress1
-					,@SellerAddress2
-					,@SellerCountry
-					,@SellerState
-					,@SellerCity
-					,@SellerZip
-					,@SellerBedrooms
-					,@SellerBathrooms
-					,@SellerMinPrice
-					,@SellerMaxPrice
+				EXEC usp_CRM_AddUpdateSellerPreference @IdContact = @IdContact
+					,@SellerIdListing = @SellerIdListing
+					,@SellerAddress1 = @SellerAddress1
+					,@SellerAddress2 = @SellerAddress2
+					,@SellerCountry = @SellerCountry
+					,@SellerState = @SellerState
+					,@SellerCity = @SellerCity
+					,@SellerZip = @SellerZip
+					,@SellerBedrooms = @SellerBedrooms
+					,@SellerBathrooms = @SellerBathrooms
+					,@SellerMinPrice = @SellerMinPrice
+					,@SellerMaxPrice = @SellerMaxPrice
 			END
 
 			---Contact RenterPreference
-			IF (
-					EXISTS (
-						SELECT 1
-						FROM dbo.RenterPreference WITH (NOLOCK)
-						WHERE IdContact = @IdContact
-						)
+			IF EXISTS (
+					SELECT TOP 1 1
+					FROM dbo.RenterPreference WITH (NOLOCK)
+					WHERE IdContact = @IdContact
+					)
+				OR EXISTS (
+					SELECT TOP 1 1
+					FROM dbo.ContactTypes C WITH (NOLOCK)
+					INNER JOIN Contact_ContactTypes CT WITH (NOLOCK) ON C.IdContactType = CT.IdContactType
+					WHERE C.IdContact = @IdContact
+						AND CT.LeadType = 'Renter'
 					)
 			BEGIN
-				UPDATE RenterPreference
-				SET Bedrooms = ISNULL(@RenterBedrooms, Bedrooms)
-					,Bathrooms = ISNULL(@RenterBathrooms, Bathrooms)
-					,MinPrice = CASE 
-						WHEN @RenterMinPrice >= 0
-							THEN ISNULL(@RenterMinPrice, MinPrice)
-						ELSE NULL
-						END
-					,MaxPrice = CASE 
-						WHEN @RenterMaxPrice >= 0
-							THEN ISNULL(@RenterMaxPrice, MaxPrice)
-						ELSE NULL
-						END
-					,IdListing = ISNULL(@RenterIdListing, IdListing)
-					,Address1 = ISNULL(@RenterAddress1, Address1)
-					,Address2 = ISNULL(@RenterAddress2, Address2)
-					,Country = ISNULL(@RenterCountry, Country)
-					,STATE = ISNULL(@RenterState, STATE)
-					,City = ISNULL(@RenterCity, City)
-					,Zip = ISNULL(@RenterZip, Zip)
-					,Budget = CASE 
-						WHEN @RenterBudget >= 0
-							THEN ISNULL(@RenterBudget, Budget)
-						ELSE NULL
-						END
-				WHERE IdContact = @IdContact
-			END
-			ELSE IF (
-					EXISTS (
-						SELECT 1
-						FROM dbo.ContactTypes WITH (NOLOCK)
-						WHERE IdContact = @IdContact
-							AND IdContactType = (
-								SELECT TOP 1 IdContactType
-								FROM dbo.Contact_ContactTypes WITH (NOLOCK)
-								WHERE LeadType = 'Renter'
-								)
-						)
-					)
-			BEGIN
-				INSERT INTO RenterPreference (
-					IdContact
-					,IdListing
-					,Address1
-					,Address2
-					,Country
-					,STATE
-					,City
-					,Zip
-					,Bedrooms
-					,Bathrooms
-					,MinPrice
-					,MaxPrice
-					,Budget
-					)
-				SELECT @IdContact
-					,@RenterIdListing
-					,@RenterAddress1
-					,@RenterAddress2
-					,@RenterCountry
-					,@RenterState
-					,@RenterCity
-					,@RenterZip
-					,@RenterBedrooms
-					,@RenterBathrooms
-					,@RenterMinPrice
-					,@RenterMaxPrice
-					,@RenterBudget
+				EXEC usp_CRM_AddUpdateRenterPreference @IdContact = @IdContact
+					,@RenterIdListing = @RenterIdListing
+					,@RenterAddress1 = @RenterAddress1
+					,@RenterAddress2 = @RenterAddress2
+					,@RenterCountry = @RenterCountry
+					,@RenterState = @RenterState
+					,@RenterCity = @RenterCity
+					,@RenterZip = @RenterZip
+					,@RenterBedrooms = @RenterBedrooms
+					,@RenterBathrooms = @RenterBathrooms
+					,@RenterMinPrice = @RenterMinPrice
+					,@RenterMaxPrice = @RenterMaxPrice
+					,@RenterBudget = @RenterBudget
 			END
 
 			---Contact LandlordPreference
-			IF (
-					EXISTS (
-						SELECT 1
-						FROM dbo.LandlordPreference WITH (NOLOCK)
-						WHERE IdContact = @IdContact
-						)
+			IF EXISTS (
+					SELECT TOP 1 1
+					FROM dbo.LandlordPreference WITH (NOLOCK)
+					WHERE IdContact = @IdContact
+					)
+				OR EXISTS (
+					SELECT TOP 1 1
+					FROM dbo.ContactTypes C WITH (NOLOCK)
+					INNER JOIN Contact_ContactTypes CT WITH (NOLOCK) ON C.IdContactType = CT.IdContactType
+					WHERE C.IdContact = @IdContact
+						AND CT.LeadType = 'Landlord'
 					)
 			BEGIN
-				UPDATE LandlordPreference
-				SET Bedrooms = ISNULL(@LandlordBedrooms, Bedrooms)
-					,Bathrooms = ISNULL(@LandlordBathrooms, Bathrooms)
-					,MinPrice = CASE 
-						WHEN @LandlordMinPrice >= 0
-							THEN ISNULL(@LandlordMinPrice, MinPrice)
-						ELSE NULL
-						END
-					,MaxPrice = CASE 
-						WHEN @LandlordMaxPrice >= 0
-							THEN ISNULL(@LandlordMaxPrice, MaxPrice)
-						ELSE NULL
-						END
-					,IdListing = ISNULL(@LandlordIdListing, IdListing)
-					,Address1 = ISNULL(@LandlordAddress1, Address1)
-					,Address2 = ISNULL(@LandlordAddress2, Address2)
-					,Country = ISNULL(@LandlordCountry, Country)
-					,STATE = ISNULL(@LandlordState, STATE)
-					,City = ISNULL(@LandlordCity, City)
-					,Zip = ISNULL(@LandlordZip, Zip)
-				WHERE IdContact = @IdContact
-			END
-			ELSE IF (
-					EXISTS (
-						SELECT 1
-						FROM dbo.ContactTypes WITH (NOLOCK)
-						WHERE IdContact = @IdContact
-							AND IdContactType = (
-								SELECT TOP 1 IdContactType
-								FROM dbo.Contact_ContactTypes WITH (NOLOCK)
-								WHERE LeadType = 'Landlord'
-								)
-						)
-					)
-			BEGIN
-				INSERT INTO LandlordPreference (
-					IdContact
-					,IdListing
-					,Address1
-					,Address2
-					,Country
-					,STATE
-					,City
-					,Zip
-					,Bedrooms
-					,Bathrooms
-					,MinPrice
-					,MaxPrice
-					)
-				SELECT @IdContact
-					,@LandlordIdListing
-					,@LandlordAddress1
-					,@LandlordAddress2
-					,@LandlordCountry
-					,@LandlordState
-					,@LandlordCity
-					,@LandlordZip
-					,@LandlordBedrooms
-					,@LandlordBathrooms
-					,@LandlordMinPrice
-					,@LandlordMaxPrice
+				EXEC usp_CRM_AddUpdateLanlordPreference @IdContact = @IdContact
+					,@LandlordIdListing = @LandlordIdListing
+					,@LandlordAddress1 = @LandlordAddress1
+					,@LandlordAddress2 = @LandlordAddress2
+					,@LandlordCountry = @LandlordCountry
+					,@LandlordState = @LandlordState
+					,@LandlordCity = @LandlordCity
+					,@LandlordZip = @LandlordZip
+					,@LandlordBedrooms = @LandlordBedrooms
+					,@LandlordBathrooms = @LandlordBathrooms
+					,@LandlordMinPrice = @LandlordMinPrice
+					,@LandlordMaxPrice = @LandlordMaxPrice
 			END
 
 			IF EXISTS (

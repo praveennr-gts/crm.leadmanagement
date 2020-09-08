@@ -124,11 +124,11 @@ BEGIN
 
 		IF EXISTS (
 				SELECT TOP 1 1
-				FROM ContactPreference
+				FROM BuyerPreference
 				WHERE IdContact = @IdContact
 				)
 			SELECT @Maxbudget = ISNULL(ResidentialBudget, MaxPriceResidential)
-			FROM ContactPreference
+			FROM BuyerPreference
 			WHERE IdContact = @IdContact
 
 		IF EXISTS (
