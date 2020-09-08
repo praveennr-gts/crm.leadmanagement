@@ -14,7 +14,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 	[Intercept(InterceptorService.Security)]
 	public interface IContactsBL
 	{
-		Task<Contact> GetContactByIdContactAsync(int idContact, bool includeCustomerInfo = false);
+		Task<Contact> GetContactByIdContactAsync(int idContact, bool includeCustomerInfo = false, bool isAdminMode = false);
 
 		Task<Contact> GetContactByIdLeadAsync(int idLead);
 
@@ -26,7 +26,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 		Task<ContactResult> UpdateContactAsync(Contact contact, bool syncWithReSource = false);
 
-		Task<bool> DeleteContactAsync(int idContact, bool isAdmin = false);
+		Task<bool> DeleteContactAsync(int idContact, bool isAdminMode = false);
 
 		Task<IEnumerable<ContactFamilyMember>> GetContactFamilyMembersByIdContactAsync(int idContact);
 

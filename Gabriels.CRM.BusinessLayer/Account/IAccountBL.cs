@@ -71,8 +71,9 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		Task<Tuple<IEnumerable<Agent>, int>> GetBrokerAgentsWithOrWithoutUserAccountsByAccountDataAsync(int idAccount,
 			string searchTerm, int maxNoOfAgents);
 
-		Task<IEnumerable<Agent>> GetAgentsBySearchTermAsync(string searchTerm, int count,
-			bool includeAgentsWithoutUserAccounts);
+		Task<IEnumerable<Agent>> GetAgentsBySearchTermAsync(string searchTerm, int count, bool includeAgentsWithoutUserAccounts);
+
+		Task<IEnumerable<Agent>> GetCompanyAgentsBySearchTermAsync(string searchTerm, int count, bool includeAgentsWithoutUserAccounts);
 
 		Task<IEnumerable<Agent>> GetAgentsByIdRegionAsync(int idRegion, string searchTerm, int count);
 

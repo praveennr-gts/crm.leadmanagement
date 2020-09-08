@@ -116,11 +116,11 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			var user = _applicationUserProvider.GetApplicationUser();
 
 			var consultants = idAppUserConsultant != null
-				? new List<int> {idAppUserConsultant.Value}
+				? new List<int> { idAppUserConsultant.Value }
 				: null;
 			if (_authorizationManager.UserHasConsultantBehaviour && user.IsAgent) // shouldn't we also check for idAppUserConsultant == null?
 			{
-				consultants = new List<int> {user.IdAppUser};
+				consultants = new List<int> { user.IdAppUser };
 				if (string.Equals(idAgent, user.IdAgent))
 				{
 					idAgent = null;
@@ -133,18 +133,18 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			}
 
 			var idContactsCollection = !string.IsNullOrEmpty(idContacts)
-				? idContacts.Split(new[] {","}, StringSplitOptions.None).ToList().ConvertAll(int.Parse)
+				? idContacts.Split(new[] { "," }, StringSplitOptions.None).ToList().ConvertAll(int.Parse)
 				: Enumerable.Empty<int>();
 
 			var idTagCollection = !string.IsNullOrEmpty(tag)
-				? tag.Split(new[] {","}, StringSplitOptions.None).ToList().ConvertAll(
-					item => new IntValueInfo {Value = int.Parse(item)})
+				? tag.Split(new[] { "," }, StringSplitOptions.None).ToList().ConvertAll(
+					item => new IntValueInfo { Value = int.Parse(item) })
 				: Enumerable.Empty<IntValueInfo>();
 
 			var tags = !string.Equals(tag, "-1")
-				? (IEnumerable<string>) (await _contactsDAL.GetTagsByIdsAsync(idTagCollection)).ToList().ConvertAll(
+				? (IEnumerable<string>)(await _contactsDAL.GetTagsByIdsAsync(idTagCollection)).ToList().ConvertAll(
 					item => item.Key)
-				: new[] {tag};
+				: new[] { tag };
 
 			var contactTypeKeys = contactTypes != null
 				? await _metadataMapperFactory.ContactTypeMetadataMapper.GetMetadataKeysByIdsAsync(contactTypes.ToList()
@@ -185,7 +185,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 					searchTerm?.ToLower(), orderBy, orderAscending, contactTypeKeys, excludedContactTypeKeys,
 					contactStatusesKeys, leadTypeKeys, new List<int> { user.IdAppUser }, consultants,
 					_configurationBL.AllowBrokerAccessAgentContacts(), syncWithResource);
-			} 
+			}
 			else if (_authorizationManager.UserHasClearingCenterConsultantBehaviour ||
 					 _authorizationManager.UserHasCityRealtyManagerBehaviour ||
 					 _authorizationManager.UserHasCityRealtyConsultantBehaviour)
@@ -200,7 +200,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 					searchTerm?.ToLower(), orderBy, orderAscending, contactTypeKeys, excludedContactTypeKeys,
 					contactStatusesKeys, leadTypeKeys, leadFlag, consultants, _configurationBL.AllowBrokerAccessAgentContacts(),
 					syncWithResource);
-			} 
+			}
 			else if (!user.IsAgent) /*check for admin*/
 			{
 				//id agent can be sent for when filtering for agent team members
@@ -217,22 +217,28 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			else
 			{
 				var teamMembers = user.IsAgent && !_authorizationManager.UserHasConsultantBehaviour &&
-				                  _configurationBL.IsConfigurationFeatureEnabled(FeatureFlags.EnableTeamLeadToViewTeamContacts)
+								  _configurationBL.IsConfigurationFeatureEnabled(FeatureFlags.EnableTeamLeadToViewTeamContacts)
 					? await _accountDAL.GetTeamMembersThatAllowContactsByTeamLeadAsync(user.IdAppUser)
 					: Enumerable.Empty<AgentInfo>();
 
 				var sharedIdAppUser = user.IsAgent && !_authorizationManager.UserHasConsultantBehaviour &&
-				                      !_authorizationManager.UserHasClearingCenterConsultantBehaviour &&
-				                      !_authorizationManager.UserHasCityRealtyManagerBehaviour &&
-				                      !_authorizationManager.UserHasCityRealtyConsultantBehaviour
+									  !_authorizationManager.UserHasClearingCenterConsultantBehaviour &&
+									  !_authorizationManager.UserHasCityRealtyManagerBehaviour &&
+									  !_authorizationManager.UserHasCityRealtyConsultantBehaviour
 					? user.IdAppUser
 					: 0;
+
 				var loggedInIdAgent = user.IsAgent && !_authorizationManager.UserHasConsultantBehaviour &&
-				                      !_authorizationManager.UserHasClearingCenterConsultantBehaviour &&
-				                      !_authorizationManager.UserHasCityRealtyManagerBehaviour &&
-				                      !_authorizationManager.UserHasCityRealtyConsultantBehaviour
+									  !_authorizationManager.UserHasClearingCenterConsultantBehaviour &&
+									  !_authorizationManager.UserHasCityRealtyManagerBehaviour &&
+									  !_authorizationManager.UserHasCityRealtyConsultantBehaviour
 					? user.IdAgent
 					: null;
+
+				if (loggedInIdAgent.ToLowerInvariant() == idAgent.ToLowerInvariant())
+				{
+					idAgent = null;
+				}
 
 				contacts = await _contactsForAgentGetter.GetAsync(sharedIdAppUser, loggedInIdAgent,
 					idAgent?.ToLower(), idContactsCollection, tags, sharedTags, recordsFrom, recordsTo - recordsFrom,

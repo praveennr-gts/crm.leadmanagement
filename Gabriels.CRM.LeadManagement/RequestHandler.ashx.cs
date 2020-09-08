@@ -10,13 +10,12 @@ using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Web;
 using System.Web.SessionState;
-using LeadManagement.ajax;
+using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 
 namespace LeadManagement
 {
@@ -270,6 +269,8 @@ namespace LeadManagement
 
 				config["siteSettings"] = currentSiteSettings;
 				config["AdminMode"] = curLoginUser != null && curLoginUser.RecordType == RecordType.Broker;
+				
+				config["FormData"] = context.Request.Form.ToString();
 
 				configuration = LeadManagementHelper.Serialize(config);
 				template = "~/includes/templates/index.txt";

@@ -167,13 +167,13 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			_companyLeadFlagProvider = companyLeadFlagProvider;
 		}
 
-		public async Task<Contact> GetContactByIdContactAsync(int idContact, bool includeCustomerInfo = false)
+		public async Task<Contact> GetContactByIdContactAsync(int idContact, bool includeCustomerInfo = false, bool isAdminMode = false)
 		{
 			return await GetContact(async () =>
 			{
 				var user = _applicationUserProvider.GetApplicationUser();
 
-				var contactInfo = await _contactsDAL.GetContactByIdContactAsync(idContact, user.IdAppUser, includeCustomerInfo);
+				var contactInfo = await _contactsDAL.GetContactByIdContactAsync(idContact, user.IdAppUser, includeCustomerInfo, isAdminMode);
 
 				return Mapper.Map<Contact>(contactInfo);
 			});
@@ -594,7 +594,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				secondaryOwnerIdAppUsers, fields, 0, 1, "dateCreated", false);
 		}
 
-		public async Task<bool> DeleteContactAsync(int idContact, bool isAdmin = false)
+		public async Task<bool> DeleteContactAsync(int idContact, bool isAdminMode = false)
 		{
 			// validate contact
 			if (idContact <= 0)
@@ -602,7 +602,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				return false;
 			}
 
-			var contact = await GetContactByIdContactAsync(idContact);
+			var contact = await GetContactByIdContactAsync(idContact, isAdminMode: isAdminMode);
 			if (contact == null)
 			{
 				return false;
@@ -622,7 +622,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			// check if the logged-in user is the owner, otherwise don't delete the contact
 			if (enableSharingContacts && !hasCCorCRbehavior && user.IsAgent && string.Compare(user.IdAgent, contact.IdAgent,
-				    StringComparison.OrdinalIgnoreCase) != 0 && !isAdmin)
+				    StringComparison.OrdinalIgnoreCase) != 0 && !isAdminMode)
 			{
 				var sharedIdAppUsers = contact.SharedIdAppUsers;
 				if (!sharedIdAppUsers.Any())
@@ -693,12 +693,12 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			}
 
 			// if possible, delete the contact from our db
-			isSuccessful = isSuccessful && await _contactsDAL.DeleteContactAsync(user.IdAppUser, idContact, isAdmin) > 0;
+			isSuccessful = isSuccessful && await _contactsDAL.DeleteContactAsync(user.IdAppUser, idContact, isAdminMode) > 0;
 
 			// if elastic search is enabled, delete the contact from ES too
 			if (isSuccessful && _elasticSearchConfigurationProvider.Enabled)
 			{
-				await _contactsDAL.DeleteByIdAsync(user.IdAgent, idContact, isAdmin || hasCCorCRbehavior);
+				await _contactsDAL.DeleteByIdAsync(user.IdAgent, idContact, isAdminMode || hasCCorCRbehavior);
 			}
 
 			// return the status of all the above
