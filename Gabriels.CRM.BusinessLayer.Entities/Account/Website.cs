@@ -16,6 +16,8 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Account
 		
 		public string WebsiteDisplayName { get; set; }
 
+		public string CorpWebsiteAccountHierarchy { get; set; }
+
 		public Website() { }
 
 		public Website(int idWebsite, string websiteUrl, string websiteName)
