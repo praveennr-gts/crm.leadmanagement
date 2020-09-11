@@ -232,11 +232,13 @@ BEGIN
 			ELSE ap.ContactMobile
 			END
 		,AgentPhoto = CASE 
-			WHEN ISNULL(@AgentPhoto, '') <> ''
-				THEN @AgentPhoto
 			WHEN b.IdAgent IS NULL
 				THEN @AccountLogo
-			ELSE b.AgentPhoto
+			ELSE CASE 
+					WHEN ISNULL(@AgentPhoto, '') <> ''
+						THEN @AgentPhoto
+					ELSE b.AgentPhoto
+					END
 			END
 		,AgentUrl = CASE 
 			WHEN @PrimaryIdAccount IN (
