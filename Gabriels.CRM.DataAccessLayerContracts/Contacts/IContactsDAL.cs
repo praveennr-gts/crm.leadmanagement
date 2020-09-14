@@ -39,7 +39,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 
 		Task DeleteContactNoteAsync(int idContactNote);
 
-		Task<Tuple<IEnumerable<ContactNoteInfo>, int>> GetContactNotesAsync(int idContact, int idAppUser,
+		Task<Tuple<IEnumerable<ContactNoteInfo>, int>> GetContactNotesAsync(int idContact, int idAppUserContext,
 			int recordsFrom = 0, int? recordsTo = null);
 
 		Task<Tuple<IEnumerable<ContactESInfo>, int>> SearchContactsByIdsAsync(

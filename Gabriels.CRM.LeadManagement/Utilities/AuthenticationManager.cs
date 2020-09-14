@@ -184,10 +184,6 @@ namespace Gabriels.CRM.LeadManagement
 				HttpContext.Current.Session.Clear();
 			}
 
-			// clean out the current context from cookie
-			var dynamicDataProviderFactory = Container.Resolve<IDynamicDataProviderFactory>();
-			dynamicDataProviderFactory.CookieDataProvider.CurrentContextIdAppUserContext = 0;
-
 			// change the session id to force fresh data on all servers
 			var sessionManager = new SessionIDManager();
 			var newSessionId = sessionManager.CreateSessionID(HttpContext.Current);

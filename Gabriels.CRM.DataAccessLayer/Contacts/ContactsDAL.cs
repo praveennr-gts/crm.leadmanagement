@@ -345,12 +345,12 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			await ExecuteAsync("usp_CRM_DeleteContactNote", new { IdContactNote = idContactNote });
 		}
 
-		public async Task<Tuple<IEnumerable<ContactNoteInfo>, int>> GetContactNotesAsync(int idContact, int idAppUser, int recordsFrom = 0, int? recordsTo = null)
+		public async Task<Tuple<IEnumerable<ContactNoteInfo>, int>> GetContactNotesAsync(int idContact, int idAppUserContext, int recordsFrom = 0, int? recordsTo = null)
 		{
 			var result = await QueryMultipleAsync<ContactNoteInfo, int>("usp_CRM_GetContactsNotes", new
 			{
 				IdContact = idContact,
-				IdAppUser = idAppUser,
+				IdAppUserContext = idAppUserContext,
 				RecordsFrom = recordsFrom + 1,
 				RecordsTo = recordsTo
 			});
