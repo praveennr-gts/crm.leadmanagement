@@ -45,6 +45,7 @@ BEGIN
 			,607
 			,617
 			)
+		AND @IdFileType = 11
 	BEGIN
 		SET @SortByColumnChange = 1
 	END

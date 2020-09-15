@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_CRM_GetUnsubscribeAgentInfo') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetUnsubscribeAgentInfo
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_GetUnsubscribeAgentInfo] -- 'ED3D0678-9913-488F-AD6B-F4629FFFD15A'
+CREATE PROCEDURE [dbo].[usp_CRM_GetUnsubscribeAgentInfo] 
 	@ValidationGuid VARCHAR(200)
 AS
 BEGIN
@@ -26,6 +26,7 @@ BEGIN
 		,@RecordType INT
 		,@IdDripEmail INT
 		,@IdWebsite INT
+		,@AgentIdAccount INT
 
 	--------------------------------------
 	-- Unsubscribe
@@ -45,11 +46,6 @@ BEGIN
 		AND ce.[Primary] = 1
 	WHERE a.IdContact = @IdContact
 
-	SELECT @IdWebsite = ClientIdWebSite
-	FROM Cache_ParentAccounts
-	WHERE IdAccountGroup = @IdAccountGroup
-		AND IdAccount = @IdAccount
-
 	IF @IdDripEmail = 0 --Listing Alert
 	BEGIN
 		SET @IdRecord = @IdAgent
@@ -63,7 +59,23 @@ BEGIN
 		WHERE b.IdDripEmail = @IdDripEmail
 
 	IF @RecordType = 2
+	BEGIN
 		SET @IdAgent = @IdRecord
+
+		Select @AgentIdAccount = IdAccount
+		FROM Cache_Agent
+		WHERE IdAccountGroup = @IdAccountGroup
+		AND IdAgent = @IdAgent
+
+	END
+
+
+		SELECT @IdWebsite = ClientIdWebSite
+		FROM Cache_ParentAccounts
+		WHERE IdAccountGroup = @IdAccountGroup
+		AND IdAccount = @AgentIdAccount
+
+
 
 	--------------------------------------
 	-- Return Email and Disclaimer
@@ -108,9 +120,11 @@ BEGIN
 		AND b.IdAgent = @IdAgent
 	WHERE a.IdAccountGroup = @IdAccountGroup
 		AND a.ClientIdWebSite = @IdWebsite
-		AND a.IdAccount = @IdAccount
+		AND a.IdAccount = @AgentIdAccount
 END
+
 GO
+
 GRANT EXEC
 	ON [dbo].usp_CRM_GetUnsubscribeAgentInfo
 	TO [crm]

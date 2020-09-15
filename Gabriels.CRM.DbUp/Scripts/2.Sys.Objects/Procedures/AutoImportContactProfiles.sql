@@ -70,7 +70,7 @@ BEGIN
 		,@IdAccountGroup = @IdAccountGroup
 		,@IdWebsite = @IdWebsite
 
-	CREATE TABLE #TempListingsAmenities (
+	DECLARE @TempListingsAmenities AS TABLE (
 		Idlisting VARCHAR(30)
 		,AmenitiesId INT
 		)
@@ -145,7 +145,7 @@ BEGIN
 			WHERE a.Idwebsite = @IdWebsite
 				AND a.IdListing_Web = @IdListing
 
-			INSERT INTO #TempListingsAmenities
+			INSERT INTO @TempListingsAmenities
 			SELECT Idlisting_Web
 				,Value
 			FROM [ext].[vw_SIR_Endeca_ListingsAmenities_ByIdWebsite] WITH (NOLOCK)
@@ -165,14 +165,14 @@ BEGIN
 
 			IF EXISTS (
 					SELECT TOP 1 1
-					FROM #TempListingsAmenities
+					FROM @TempListingsAmenities
 					WHERE AmenitiesId = '87'
 					)
 				SET @IncomeProperty = 1
 
 			IF EXISTS (
 					SELECT TOP 1 1
-					FROM #TempListingsAmenities
+					FROM @TempListingsAmenities
 					WHERE AmenitiesId IN (
 							'318'
 							,'879'
@@ -182,7 +182,7 @@ BEGIN
 
 			IF EXISTS (
 					SELECT TOP 1 1
-					FROM #TempListingsAmenities
+					FROM @TempListingsAmenities
 					WHERE AmenitiesId IN (
 							'270'
 							,'382'
@@ -263,7 +263,7 @@ BEGIN
 			WHERE a.Idwebsite = @IdWebsite
 				AND a.IdListing_Web = @IdListing
 
-			INSERT INTO #TempListingsAmenities
+			INSERT INTO @TempListingsAmenities
 			SELECT Idlisting_Web
 				,Value
 			FROM [ext].[vw_CIRE_Endeca_ListingsAmenities_ByIdWebsite] WITH (NOLOCK)
@@ -283,14 +283,14 @@ BEGIN
 
 			IF EXISTS (
 					SELECT TOP 1 1
-					FROM #TempListingsAmenities
+					FROM @TempListingsAmenities
 					WHERE AmenitiesId = '87'
 					)
 				SET @IncomeProperty = 1
 
 			IF EXISTS (
 					SELECT TOP 1 1
-					FROM #TempListingsAmenities
+					FROM @TempListingsAmenities
 					WHERE AmenitiesId IN (
 							'318'
 							,'879'
@@ -300,7 +300,7 @@ BEGIN
 
 			IF EXISTS (
 					SELECT TOP 1 1
-					FROM #TempListingsAmenities
+					FROM @TempListingsAmenities
 					WHERE AmenitiesId IN (
 							'270'
 							,'382'
@@ -381,7 +381,7 @@ BEGIN
 			WHERE a.Idwebsite = @IdWebsite
 				AND a.IdListing_Web = @IdListing
 
-			INSERT INTO #TempListingsAmenities
+			INSERT INTO @TempListingsAmenities
 			SELECT Idlisting_Web
 				,Value
 			FROM [ext].[vw_IndBrokersG2_Endeca_ListingsAmenities_ByIdWebsite] WITH (NOLOCK)
@@ -401,14 +401,14 @@ BEGIN
 
 			IF EXISTS (
 					SELECT TOP 1 1
-					FROM #TempListingsAmenities
+					FROM @TempListingsAmenities
 					WHERE AmenitiesId = '87'
 					)
 				SET @IncomeProperty = 1
 
 			IF EXISTS (
 					SELECT TOP 1 1
-					FROM #TempListingsAmenities
+					FROM @TempListingsAmenities
 					WHERE AmenitiesId IN (
 							'318'
 							,'879'
@@ -418,7 +418,7 @@ BEGIN
 
 			IF EXISTS (
 					SELECT TOP 1 1
-					FROM #TempListingsAmenities
+					FROM @TempListingsAmenities
 					WHERE AmenitiesId IN (
 							'270'
 							,'382'
@@ -499,7 +499,7 @@ BEGIN
 			WHERE a.Idwebsite = @IdWebsite
 				AND a.IdListing_Web = @IdListing
 
-			INSERT INTO #TempListingsAmenities
+			INSERT INTO @TempListingsAmenities
 			SELECT Idlisting_Web
 				,Value
 			FROM [ext].[vw_SIRAffG1_Endeca_ListingsAmenities_ByIdWebsite] WITH (NOLOCK)
@@ -519,14 +519,14 @@ BEGIN
 
 			IF EXISTS (
 					SELECT TOP 1 1
-					FROM #TempListingsAmenities
+					FROM @TempListingsAmenities
 					WHERE AmenitiesId = '87'
 					)
 				SET @IncomeProperty = 1
 
 			IF EXISTS (
 					SELECT TOP 1 1
-					FROM #TempListingsAmenities
+					FROM @TempListingsAmenities
 					WHERE AmenitiesId IN (
 							'318'
 							,'879'
@@ -536,7 +536,7 @@ BEGIN
 
 			IF EXISTS (
 					SELECT TOP 1 1
-					FROM #TempListingsAmenities
+					FROM @TempListingsAmenities
 					WHERE AmenitiesId IN (
 							'270'
 							,'382'
@@ -622,7 +622,7 @@ BEGIN
 			WHERE a.IdWebsite = @IdWebsite
 				AND a.IdListing_Web = @IdListing
 
-			INSERT INTO #TempListingsAmenities
+			INSERT INTO @TempListingsAmenities
 			SELECT Idlisting_Web
 				,Value
 			FROM [ext].[vw_IndBrokersG3_Endeca_ListingsAmenities_ByIdWebsite] WITH (NOLOCK)
@@ -642,14 +642,14 @@ BEGIN
 
 			IF EXISTS (
 					SELECT TOP 1 1
-					FROM #TempListingsAmenities
+					FROM @TempListingsAmenities
 					WHERE AmenitiesId = '87'
 					)
 				SET @IncomeProperty = 1
 
 			IF EXISTS (
 					SELECT TOP 1 1
-					FROM #TempListingsAmenities
+					FROM @TempListingsAmenities
 					WHERE AmenitiesId IN (
 							'318'
 							,'879'
@@ -659,7 +659,7 @@ BEGIN
 
 			IF EXISTS (
 					SELECT TOP 1 1
-					FROM #TempListingsAmenities
+					FROM @TempListingsAmenities
 					WHERE AmenitiesId IN (
 							'270'
 							,'382'
@@ -740,7 +740,7 @@ BEGIN
 			WHERE a.IdWebsite = @IdWebsite
 				AND a.IdListing_Web = @IdListing
 
-			INSERT INTO #TempListingsAmenities
+			INSERT INTO @TempListingsAmenities
 			SELECT Idlisting_Web
 				,Value
 			FROM [ext].[vw_IndBrokers_Endeca_ListingsAmenities_ByIdWebsite] WITH (NOLOCK)
@@ -760,14 +760,14 @@ BEGIN
 
 			IF EXISTS (
 					SELECT TOP 1 1
-					FROM #TempListingsAmenities
+					FROM @TempListingsAmenities
 					WHERE AmenitiesId = '87'
 					)
 				SET @IncomeProperty = 1
 
 			IF EXISTS (
 					SELECT TOP 1 1
-					FROM #TempListingsAmenities
+					FROM @TempListingsAmenities
 					WHERE AmenitiesId IN (
 							'318'
 							,'879'
@@ -777,7 +777,7 @@ BEGIN
 
 			IF EXISTS (
 					SELECT TOP 1 1
-					FROM #TempListingsAmenities
+					FROM @TempListingsAmenities
 					WHERE AmenitiesId IN (
 							'270'
 							,'382'
@@ -795,10 +795,9 @@ BEGIN
 	IF @ListingType = 'Rental'
 		SET @IdProfileType = 2
 
-
 	IF EXISTS (
 			SELECT TOP 1 1
-			FROM ContactPreference WITH (NOLOCK)
+			FROM BuyerPreference WITH (NOLOCK)
 			WHERE IdContact = @IdContact
 			)
 		AND @ListingType = 'sales'
@@ -818,14 +817,13 @@ BEGIN
 			SELECT @IdContact
 				,@PropertyType
 
-
 		IF NOT EXISTS (
 				SELECT 1
 				FROM ContactLocation WITH (NOLOCK)
 				WHERE IdContact = @IdContact
 					AND IdRegion = @RegionId
 				)
-			AND ISNULL(@RegionId, 0) >0
+			AND ISNULL(@RegionId, 0) > 0
 			INSERT INTO ContactLocation (
 				Idcontact
 				,NAME
@@ -846,7 +844,6 @@ BEGIN
 				)
 			SELECT @idlisting
 				,@ListingType
-
 
 		IF @IdAccountGroup = 10
 		BEGIN
@@ -956,7 +953,7 @@ BEGIN
 					)
 		END
 
-		UPDATE ContactPreference
+		UPDATE BuyerPreference
 		SET Bedrooms = CASE 
 				WHEN @Bedrooms > 6
 					THEN 6
@@ -979,17 +976,15 @@ BEGIN
 		WHERE idcontact = @IdContact
 	END
 
-	
-
 	IF NOT EXISTS (
 			SELECT TOP 1 1
-			FROM ContactPreference WITH (NOLOCK)
+			FROM BuyerPreference WITH (NOLOCK)
 			WHERE IdContact = @IdContact
 			)
 		AND @ToProceed = 1
 		AND @ListingType = 'sales'
 	BEGIN
-		INSERT INTO ContactPreference (
+		INSERT INTO BuyerPreference (
 			idcontact
 			,Bedrooms
 			,Bathrooms
@@ -1020,8 +1015,6 @@ BEGIN
 			,@PetsAllowed
 			,@PriceMaxRange
 
-			
-
 		INSERT INTO ContactPropertyType (
 			IdContact
 			,IdPropertyType
@@ -1029,13 +1022,8 @@ BEGIN
 		SELECT @IdContact
 			,@PropertyType
 
-
-
-		IF @RegionId >0
+		IF @RegionId > 0
 		BEGIN
-
-	
-
 			INSERT INTO ContactLocation (
 				idcontact
 				,NAME
@@ -1044,11 +1032,7 @@ BEGIN
 			SELECT @idcontact
 				,REPLACE(@Location, ',,', ',')
 				,@RegionId
-
-				
 		END
-
-	
 
 		IF NOT EXISTS (
 				SELECT 1
@@ -1062,9 +1046,6 @@ BEGIN
 			SELECT @idlisting
 				,@ListingType
 
-		
-
-
 		INSERT INTO ContactChannel (
 			IdContact
 			,IdChannel
@@ -1072,8 +1053,6 @@ BEGIN
 		SELECT @IdContact
 			,@IdProfileType
 	END
-
-
 
 	IF NOT EXISTS (
 			SELECT TOP 1 1
@@ -1106,8 +1085,8 @@ BEGIN
 			,@State
 			,@City
 			,ISNULL(@Zip, '')
-			,ISNULL(@Bedrooms,0)
-			,ISNULL(@Bathrooms,0)
+			,ISNULL(@Bedrooms, 0)
+			,ISNULL(@Bathrooms, 0)
 			,0
 			,@PriceMaxRange
 			,@PriceMaxRange
@@ -1138,13 +1117,13 @@ BEGIN
 
 	IF NOT EXISTS (
 			SELECT TOP 1 1
-			FROM ContactPreference WITH (NOLOCK)
+			FROM BuyerPreference WITH (NOLOCK)
 			WHERE IdContact = @IdContact
 			)
 		AND @ToProceed = 0
 		AND @ListingType = 'sales'
 	BEGIN
-		INSERT INTO ContactPreference (
+		INSERT INTO BuyerPreference (
 			Idcontact
 			,Bedrooms
 			,Bathrooms
@@ -1187,14 +1166,13 @@ BEGIN
 			)
 		SELECT @IdContact
 			,@IdListing
-			,ISNULL(@Bedrooms,0)
-			,ISNULL(@Bathrooms,0)
+			,ISNULL(@Bedrooms, 0)
+			,ISNULL(@Bathrooms, 0)
 			,0
 			,@PriceMaxRange
 			,@PriceMaxRange
 	END
 END
-
 GO
 
 GRANT EXEC

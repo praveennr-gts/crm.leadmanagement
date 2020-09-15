@@ -40,7 +40,7 @@ BEGIN
 	WHERE Datediff(dd, DateAdded, Getdate()) > @Days
 
 	DELETE
-	FROM Archive_ContactPreference_Upload
+	FROM Archive_BuyerPreference_Upload
 	WHERE Datediff(dd, DateAdded, Getdate()) > @Days
 
 	DELETE
