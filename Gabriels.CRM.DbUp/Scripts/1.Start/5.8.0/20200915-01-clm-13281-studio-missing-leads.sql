@@ -1,4 +1,4 @@
-IF OBJECT_ID('BuyerPreference') IS NULL
+IF OBJECT_ID('ContactChangeLogs_ProcessingCheck') IS NULL
 BEGIN
 
 CREATE TABLE ContactChangeLogs_ProcessingCheck (
