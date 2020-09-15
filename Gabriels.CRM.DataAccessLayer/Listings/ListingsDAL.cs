@@ -274,12 +274,24 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 
 			bool onlyCompanyListings;
 			if (filters.ContainsKey("onlycompanylistings") &&
-				bool.TryParse(filters["onlycompanylistings"].ToString(), out onlyCompanyListings) &&
-				onlyCompanyListings)
-				queryContainer = queryContainer &&
-								(_listingSearchFilterProvider.GetDataSourceTypeFilter("Broker Listings") ||
-								_listingSearchFilterProvider.GetExistBrokerIdFilter(true) ||
-								_listingSearchFilterProvider.GetExistAgentIdFilter(true));
+			    bool.TryParse(filters["onlycompanylistings"].ToString(), out onlyCompanyListings) &&
+			    onlyCompanyListings)
+			{
+				var companyListingsQuery = _listingSearchFilterProvider.GetDataSourceTypeFilter("Broker Listings");
+
+				bool onlyBrokerListings;
+				if (!filters.ContainsKey("onlybrokerlistings") ||
+				   ! bool.TryParse(filters["onlybrokerlistings"].ToString(), out onlyBrokerListings) ||
+				    !onlyBrokerListings)
+				{
+					companyListingsQuery = companyListingsQuery ||
+					                       _listingSearchFilterProvider.GetExistBrokerIdFilter(true) ||
+					                       _listingSearchFilterProvider.GetExistAgentIdFilter(true);
+				}
+
+				queryContainer = queryContainer && companyListingsQuery;
+			}
+				
 
 			bool onlyMlsListings;
 			if (filters.ContainsKey("onlymlslistings") &&
