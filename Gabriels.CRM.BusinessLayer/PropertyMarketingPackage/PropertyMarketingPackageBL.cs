@@ -18,7 +18,7 @@ namespace Gabriels.CRM.BusinessLayer.PropertyMarketingPackage
 
 		public async Task<bool> CheckIfListingHasAcceptedPackageRequest(string idListing)
 		{
-			return await _propertyMarketingPackageDAL.CheckIfListingHasAcceptedPackageRequest(idListing, _applicationUserProvider.GetApplicationUser().IdAppUser);
+			return await _propertyMarketingPackageDAL.CheckIfListingHasAcceptedPackageRequest(idListing, _applicationUserProvider.GetApplicationUser().CurrentContext.IdAppUserContext);
 		}
 	}
 }

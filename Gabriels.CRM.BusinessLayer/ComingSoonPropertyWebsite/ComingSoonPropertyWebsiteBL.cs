@@ -29,7 +29,7 @@ namespace Gabriels.CRM.BusinessLayer.ComingSoonPropertyWebsite
 		public async Task<ComingSoonPropertyWebsiteData> CreateComingSoonPropertyWebsiteRequestAsync(int idPocketListing, string listingAddress, string backgroundImageUrl, string propertyNameHeadline, string propertySubHeadline, string propertyDescriptionMinimal, string agentEmail, string autoResponderMessage, bool includeInquiryEmailField, DateTime dateTimeToCountdown, int timezone, string domainName)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			var result = await _comingSoonPropertyWebsiteDAL.CreateComingSoonPropertyWebsiteRequestAsync(user.IdAppUser, idPocketListing, listingAddress, backgroundImageUrl, propertyNameHeadline, propertySubHeadline, propertyDescriptionMinimal, agentEmail, autoResponderMessage, includeInquiryEmailField, dateTimeToCountdown, timezone, domainName);
+			var result = await _comingSoonPropertyWebsiteDAL.CreateComingSoonPropertyWebsiteRequestAsync(user.CurrentContext.IdAppUserContext, idPocketListing, listingAddress, backgroundImageUrl, propertyNameHeadline, propertySubHeadline, propertyDescriptionMinimal, agentEmail, autoResponderMessage, includeInquiryEmailField, dateTimeToCountdown, timezone, domainName);
 			return Mapper.Map<ComingSoonPropertyWebsiteData>(result);
 		}
 

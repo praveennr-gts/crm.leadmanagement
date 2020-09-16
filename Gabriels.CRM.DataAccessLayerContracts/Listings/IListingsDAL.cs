@@ -19,11 +19,11 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Listings
 
 		Task<AccountSummaryInfo> GetListingsSummaryAsync(string email, int idContact, int idWebsite);
 
-		Task<MarketPulseDataInfo> GetMarketPulseDataAsync(string zipcode, int idWebsite, int idAppUser);
+		Task<MarketPulseDataInfo> GetMarketPulseDataAsync(string zipcode, int idWebsite, int idAppUserContext);
 
 		Task<int> CreatePocketListingAsync(int idAccountGroup, int idAccount, string idAgent, string listingInfo, string zipCode, string address, string addrDisplay, string city, string state, string country, string channel);
 
-		Task<int> UpdatePocketListingAsync(int idListing, string listingInfo, bool? active, string zipCode, string address, string addrDisplay, string city, string state, string country, string channel, string authenticationToken);
+		Task<int> UpdatePocketListingAsync(int idListing, string listingInfo, bool? active, string zipCode, string address, string addrDisplay, string city, string state, string country, string channel, int idAppUserContext);
 
 		Task<IEnumerable<ListingExpenseCategoryInfo>> GetListingExpenseCategoriesByIdWebsiteAsync(int idWebsite);
 
@@ -43,7 +43,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Listings
 
 		Task<IEnumerable<ListingDailyQuickLookConfigInfo>> GetListingsDailyQuickLookConfigAsync(int idAppUserContext, IEnumerable<StringValueInfo> idListings);
 
-		Task<IEnumerable<string>> GetDailyQuickLookListingsByRegionAsync(int idAppUser, string region);
+		Task<IEnumerable<string>> GetDailyQuickLookListingsByRegionAsync(int idAppUserContext, string region);
 
 		Task<Tuple<IEnumerable<ListingImpressionsInfo>, IEnumerable<ListingLeadInfo>>> GetlistingImpressionsReportDataAsync(int idAccountGroup, int idAccount, string idListing, int mode, DateTime? startDate, DateTime? endDate);
 

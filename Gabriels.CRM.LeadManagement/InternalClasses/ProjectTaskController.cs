@@ -27,11 +27,11 @@ namespace Gabriels.CRM.LeadManagement
 			AuthorizationManager.UserHasPermissions(new[] { PermissionKey.PmpTaskAdmin });
 
             var currentUser = AuthenticationManager.CurrentUser;
-            int IdAppUser = currentUser.IdAppUser;
+            int IdAppUserContext = currentUser.CurrentContext.IdAppUserContext;
             List<TaskTransition> tasktrans = new List<TaskTransition>();
             SqlParameter[] parameters = {
                                                 new SqlParameter("@IdTask", IdTask),
-                                                new SqlParameter("@IdAppUser", IdAppUser),
+                                                new SqlParameter("@IdAppUserContext", IdAppUserContext),
                                                 new SqlParameter("@View", View)
                                             };
             try
@@ -45,7 +45,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("CRM GetTaskTransitions - Task {0}  User {}1", IdTask, IdAppUser), ex));
+                ExceptionLogger.LogException(new CRMException(String.Format("CRM GetTaskTransitions - Task {0}  User {}1", IdTask, IdAppUserContext), ex));
             }
             return tasktrans;
         }
@@ -55,12 +55,12 @@ namespace Gabriels.CRM.LeadManagement
         public static List<ProjectTask> GetProjectTasks( int? IdTasTypeGroup, string IdTaskType = null, string IdListing = null, int? Status = null, bool? ExcludeClosedTasks = false)
         {
             var currentUser = AuthenticationManager.CurrentUser;
-            int IdAppUser = currentUser.IdAppUser;
+            int idAppUserContext = currentUser.CurrentContext.IdAppUserContext;
 
             List<ProjectTask> projectTasks = new List<ProjectTask>();
             List<SqlParameter> parameters = new List<SqlParameter>
                                             {
-                                                new SqlParameter("@IdAppUser", IdAppUser),
+                                                new SqlParameter("@IdAppUserContext", idAppUserContext),
                                                 new SqlParameter("@IdListing", IdListing),
                                                 new SqlParameter("@Status", Status),
                                                 new SqlParameter("@IdTaskType", String.IsNullOrEmpty(IdTaskType) ? null:IdTaskType),
@@ -83,7 +83,7 @@ namespace Gabriels.CRM.LeadManagement
             {
                 if(ex.Message != "No Task found!") //raised by dbdev
                 {
-                    ExceptionLogger.LogException(new CRMException(String.Format("CRM Agent Retrieving projects for {0} Error ", IdAppUser), ex));
+                    ExceptionLogger.LogException(new CRMException(String.Format("CRM Agent Retrieving projects for {0} Error ", idAppUserContext), ex));
                 }                
 
             }
@@ -91,14 +91,14 @@ namespace Gabriels.CRM.LeadManagement
         }
      
         #region  getsubtasks
-        public static List<ProjectTask> GetProjectSubTasks(int IdParentTask, int IdAppUser)
+        public static List<ProjectTask> GetProjectSubTasks(int IdParentTask, int IdAppUserContext)
         {
 			AuthorizationManager.UserHasPermissions(new[] { PermissionKey.PmpTaskAdmin });
 
             List<ProjectTask> projectTasks = new List<ProjectTask>();
             SqlParameter[] parameters = {
                                                 new SqlParameter("@IdParentTask", IdParentTask),
-                                                new SqlParameter("@IdAppUser", IdAppUser)
+                                                new SqlParameter("@IdAppUserContext", IdAppUserContext)
                                             };
             try
             {
@@ -324,11 +324,10 @@ namespace Gabriels.CRM.LeadManagement
 			AuthorizationManager.UserHasPermissions(new[] { PermissionKey.PmpTaskAdmin, PermissionKey.ViewPmpTask });
 
             var currentUser = AuthenticationManager.CurrentUser;
-            int IdAppUser = currentUser.IdAppUser;
             SqlParameter[] parameters = new SqlParameter[]
                              {
                                  new SqlParameter("@IdTask", IdTask),
-                                 new SqlParameter("@IdAppUser", IdAppUser),
+                                 new SqlParameter("@IdAppUserContext", currentUser.CurrentContext.IdAppUserContext)
                              };
             string strSqlProcedureLog = "usp_Project_GetTaskDetails " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
             ExceptionLogger.LogException(new CRMException("--- GetProjectTaskDetail --- " + strSqlProcedureLog));
@@ -392,12 +391,10 @@ namespace Gabriels.CRM.LeadManagement
         public static bool DeleteProjectAttachments(int IdTask, int? IdSubmission, string IdAttachments = null, int DeleteType = 3)
         {
             var currentUser = AuthenticationManager.CurrentUser;
-            int IdAppUser = currentUser.IdAppUser;
-            List<ProjectSubmission> submissions = new List<ProjectSubmission>();
             List<SqlParameter> parameters = new List<SqlParameter>
                              {
                                  new SqlParameter("@IdTask", IdTask),
-                                 new SqlParameter("@IdAppUser", IdAppUser),
+                                 new SqlParameter("@IdAppUserContext", currentUser.CurrentContext.IdAppUserContext),
                                  new SqlParameter("@IdAttachments", IdAttachments),
                                  new SqlParameter("@IdSubmission", IdSubmission),
                                  new SqlParameter("@DeleteType", DeleteType),
@@ -538,11 +535,9 @@ namespace Gabriels.CRM.LeadManagement
         {
 			AuthorizationManager.UserHasPermissions(new[] { PermissionKey.PmpTaskAdmin });
 
-            var currentUser = AuthenticationManager.CurrentUser;
-            int idAppUser = currentUser.IdAppUser;
-            int IdAccount = currentUser.IdAccount;
+            var idAppUserContext = AuthenticationManager.CurrentUser.CurrentContext.IdAppUserContext;
             SqlParameter[] parameters = {
-                                                new SqlParameter("@IdAppUser", idAppUser),
+                                                new SqlParameter("@IdAppUserContext", idAppUserContext),
                                                 new SqlParameter("@IdTask", IdTask),
                                                 new SqlParameter("@IdTransition", IdTransition),
                                                 new SqlParameter("@IdAssignee", IdAssignee)
@@ -562,7 +557,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException($"CRM TransitionTask for {idAppUser} user TaskId: {IdTask} IdTransition: {IdTransition}. Error executing SQL statement: {strSqlProcedureLog}", ex));
+                ExceptionLogger.LogException(new CRMException($"CRM TransitionTask for {idAppUserContext} user TaskId: {IdTask} IdTransition: {IdTransition}. Error executing SQL statement: {strSqlProcedureLog}", ex));
             }
             return false;
         }
@@ -738,13 +733,10 @@ namespace Gabriels.CRM.LeadManagement
         {
 			AuthorizationManager.UserHasPermissions(new[] { PermissionKey.PmpTaskAdmin });
 
-			var currentUser = AuthenticationManager.CurrentUser;
-			int IdAppUser = currentUser.IdAppUser;
-
 			SqlParameter[] parameters = new SqlParameter[]
                                        {
                                             new SqlParameter("@IdTask", IdTask),                                            
-                                            new SqlParameter("@IdAppUser", IdAppUser)
+                                            new SqlParameter("@IdAppUserContext", AuthenticationManager.CurrentUser.CurrentContext.IdAppUserContext)
                                        };
 
             try
@@ -942,7 +934,7 @@ namespace Gabriels.CRM.LeadManagement
             List<AODAssistant> availableAssistants = new List<AODAssistant>();
             List<SqlParameter> parameters = new List<SqlParameter>
                                             {
-                                                new SqlParameter("@IdAppUser", AuthenticationManager.CurrentUser.IdAppUser)                                                
+                                                new SqlParameter("@IdAppUserContext", AuthenticationManager.CurrentUser.CurrentContext.IdAppUserContext)                                                
                                             };
 
             SqlParameter tableLM = new SqlParameter("@AODRequests", tr){ SqlDbType = SqlDbType.Structured };
@@ -972,7 +964,7 @@ namespace Gabriels.CRM.LeadManagement
 			if (!AuthorizationManager.IsUserAuthorized(PermissionKey.ViewCalendar)) return new List<KeyValuePair<int, string>>();
 
             List<KeyValuePair<int, string>> assistants = new List<KeyValuePair<int, string>>();
-            SqlParameter[] parameters = { new SqlParameter("@IdAppUser", AuthenticationManager.CurrentUser.IdAppUser) };
+            SqlParameter[] parameters = { new SqlParameter("@IdAppUserContext", AuthenticationManager.CurrentUser.CurrentContext.IdAppUserContext) };
             try
             {
                 DataSet dsusers = DbHelperSQL.RunProcedure("usp_AOD_GetAssistants", parameters, "appusers");
@@ -997,7 +989,7 @@ namespace Gabriels.CRM.LeadManagement
 
             List<AODAssistantAvailability> availabilities = new List<AODAssistantAvailability>();
 
-            SqlParameter[] parameters = { new SqlParameter("@IdAppUser", AuthenticationManager.CurrentUser.IdAppUser) };
+            SqlParameter[] parameters = { new SqlParameter("@IdAppUserContext", AuthenticationManager.CurrentUser.CurrentContext.IdAppUserContext) };
 
             try
             {
@@ -1047,13 +1039,10 @@ namespace Gabriels.CRM.LeadManagement
         #region GetAODTaskType
         public static List<AODTaskType> GetAODTaskType()
         {
-            var currentUser = AuthenticationManager.CurrentUser;
-            string AuthenticationToken = currentUser.Token;
-
-            List<AODTaskType> taskType = new List<AODTaskType>();
+	        List<AODTaskType> taskType = new List<AODTaskType>();
             SqlParameter[] parameters = new SqlParameter[]
                                             {
-                                                new SqlParameter("@AuthenticationToken", AuthenticationToken)
+                                                new SqlParameter("@IdAppUserContext", AuthenticationManager.CurrentUser.CurrentContext.IdAppUserContext)
                                             };
             try
             {
@@ -1077,13 +1066,12 @@ namespace Gabriels.CRM.LeadManagement
         #region AODAssistantAvailabilityCalendar
         public static List<AODAssistantAvailability> AODAssistantAvailabilityCalendar()
         {
-            var currentUser = AuthenticationManager.CurrentUser;
-            int IdAppUser = currentUser.IdAppUser;
+            var idAppUserContext = AuthenticationManager.CurrentUser.CurrentContext.IdAppUserContext;
 
             List<AODAssistantAvailability> events = new List<AODAssistantAvailability>();
             SqlParameter[] parameters = new SqlParameter[]
                                             {
-                                                new SqlParameter("@IdAppUser", IdAppUser)
+                                                new SqlParameter("@IdAppUserContext", idAppUserContext)
                                             };
             try
             {
@@ -1097,7 +1085,7 @@ namespace Gabriels.CRM.LeadManagement
             catch (Exception ex)
             {
                 ExceptionLogger.LogException(
-                new CRMException(String.Format("AODAssistantAvailabilityCalendar for {0} Error ", IdAppUser), ex));
+                new CRMException(String.Format("AODAssistantAvailabilityCalendar for {0} Error ", idAppUserContext), ex));
 
             }
             return events;
@@ -1111,7 +1099,6 @@ namespace Gabriels.CRM.LeadManagement
         public static bool AddAssistantAvailability(int IsRepeat, int RepeatType, string StartDateTime, string EndDateTime, int AvailabilityType)
         {
             var currentUser = AuthenticationManager.CurrentUser;
-            string AuthenticationToken = currentUser.Token;
 
             string strSqlProcedureLog = "";
 			var timezoneBL = Container.Resolve<ITimeZoneBL>();
@@ -1121,7 +1108,7 @@ namespace Gabriels.CRM.LeadManagement
 
                 List<SqlParameter> parameters = new List<SqlParameter>()
                                                {
-                                                   new SqlParameter("@AuthenticationToken", AuthenticationToken),
+                                                   new SqlParameter("@IdAppUserContext", currentUser.CurrentContext.IdAppUserContext),
                                                    new SqlParameter("@StartDateTime", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(StartDateTime), currentUser.UTCOffsetMinutes)),
                                                    new SqlParameter("@EndDateTime", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(EndDateTime), currentUser.UTCOffsetMinutes))                                                   
                                                };
@@ -1156,7 +1143,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("AddAssistantAvailability   Error for {0} [{1}]", AuthenticationToken, strSqlProcedureLog), ex));
+                ExceptionLogger.LogException(new CRMException(String.Format("AddAssistantAvailability   Error for {0} [{1}]", currentUser.CurrentContext.IdAppUserContext, strSqlProcedureLog), ex));
 
             }
             return false;

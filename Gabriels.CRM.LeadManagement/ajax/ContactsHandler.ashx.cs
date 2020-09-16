@@ -1092,10 +1092,10 @@ namespace LeadManagement.ajax
 						var currentUser = ApplicationUserProvider.GetApplicationUser();
 						var appUser = await AccountBL.GetApplicationUserInfoByIdAppUserAsync(idAppUser);
 						var currentAgentInfo =
-							await AccountBL.GetAgentInfoByAuthenticationTokenAsync(currentUser.Token);
-						var agentInfo = await AccountBL.GetAgentInfoByAuthenticationTokenAsync(appUser.Token);
+							await AccountBL.GetAgentByIdAppUserContextAsync(currentUser.CurrentContext.IdAppUserContext);
+						var agentInfo = await AccountBL.GetAgentByIdAppUserContextAsync(appUser.CurrentContext.IdAppUserContext);
 						var contacts = action == ContactLeadAgent
-							? await MatchingResidentialBuyersSearcher.GetAsync(idAppUser, idContact)
+							? await MatchingResidentialBuyersSearcher.GetAsync(appUser.CurrentContext.IdAppUserContext, idContact)
 							: await MatchingRentersSearcher.GetAsync(idAppUser, idContact);
 						var contactsDetails = string.Join("</br>", contacts.ToList().ConvertAll(
 							item => StringFormatters.JoinStrings(new[] { item.FirstName, item.LastName })));
@@ -1121,7 +1121,7 @@ namespace LeadManagement.ajax
 						var notificationData = LeadManagementHelper.Serialize(renderData);
 						var notificationSent = NotificationController.AddEmailNotification(
 							(int)NotificationType.ContactTypeMatchNotification, null,
-							ApplicationUserProvider.GetApplicationUser().IdAppUser, notificationData);
+							ApplicationUserProvider.GetApplicationUser().CurrentContext.IdAppUserContext, notificationData);
 
 						return new ProcessActionResult
 						{
@@ -1157,8 +1157,8 @@ namespace LeadManagement.ajax
 				case ContactListingAgent:
 					{
 						var currentUser = ApplicationUserProvider.GetApplicationUser();
-						var currentAgentInfo = await AccountBL.GetAgentInfoByAuthenticationTokenAsync(
-							currentUser.Token);
+						var currentAgentInfo = await AccountBL.GetAgentByIdAppUserContextAsync(
+							currentUser.CurrentContext.IdAppUserContext);
 						var idListing = ActionParameters.GetString("idListing");
 						var agentInfo = await AccountBL.GetAgentInfoByIdListingAndIdAppUserAsync(idListing);
 						var renderData = new Dictionary<string, object>
@@ -1172,7 +1172,7 @@ namespace LeadManagement.ajax
 						var notificationData = LeadManagementHelper.Serialize(renderData);
 						var notificationSent = NotificationController.AddEmailNotification(
 							(int)NotificationType.ContactTypeMatchNotification, null,
-							ApplicationUserProvider.GetApplicationUser().IdAppUser, notificationData);
+							ApplicationUserProvider.GetApplicationUser().CurrentContext.IdAppUserContext, notificationData);
 						return new ProcessActionResult
 						{
 							Status = notificationSent,

@@ -41,7 +41,7 @@ namespace Gabriels.CRM.BusinessLayer.Tags.Getters
 
 			var idAgent = !_authorizationManager.UserHasConsultantBehaviour ? user.IdAgent : null;
 
-			var teamMembers = user.IsAgent && !_authorizationManager.UserHasConsultantBehaviour && _configurationBL.IsConfigurationFeatureEnabled(FeatureFlags.EnableTeamLeadToViewTeamContacts) ? await _accountDAL.GetTeamMembersThatAllowContactsByTeamLeadAsync(user.IdAppUser) : Enumerable.Empty<AgentInfo>();
+			var teamMembers = user.IsAgent && !_authorizationManager.UserHasConsultantBehaviour && _configurationBL.IsConfigurationFeatureEnabled(FeatureFlags.EnableTeamLeadToViewTeamContacts) ? await _accountDAL.GetTeamMembersThatAllowContactsByTeamLeadAsync(user.CurrentContext.IdAppUserContext) : Enumerable.Empty<AgentInfo>();
 
 			var consultants = await GetConsultants();
 
@@ -58,7 +58,7 @@ namespace Gabriels.CRM.BusinessLayer.Tags.Getters
 				tagsWithContactsCountDictionary = await _tagsContactsCountGetter.GetAsync(user.AccountHierarchy, idAgent, consultants, agents);
 			}
 
-			var tags = await _contactsDAL.GetContactTagsAsync(user.IdAppUser, includePredefined, includeCompany, includeCompanySendOnly, includeCreatedByInfo);
+			var tags = await _contactsDAL.GetContactTagsAsync(user.CurrentContext.IdAppUserContext, includePredefined, includeCompany, includeCompanySendOnly, includeCreatedByInfo);
 
 			Parallel.ForEach(tags, item =>
 			{

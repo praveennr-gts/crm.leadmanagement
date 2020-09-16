@@ -52,7 +52,7 @@ namespace Gabriels.CRM.BusinessLayer.Deals
 		public async Task<Deal> GetDealByIdDealAsync(int idDeal)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			var result = await _dealsDAL.GetDealByIdDealAsync(idDeal, user.Token);
+			var result = await _dealsDAL.GetDealByIdDealAsync(idDeal, user.CurrentContext.IdAppUserContext);
 			var deal = Mapper.Map<Deal>(result);
 			if (deal != null)
 			{
@@ -67,7 +67,7 @@ namespace Gabriels.CRM.BusinessLayer.Deals
 			DateTime? startDate, DateTime? endDate, IEnumerable<ContactType> contactTypes)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			var result = await _dealsDAL.GetDealsAsync(user.IdAppUser, recordsFrom, recordsTo, searchTerm, orderBy,
+			var result = await _dealsDAL.GetDealsAsync(user.CurrentContext.IdAppUserContext, recordsFrom, recordsTo, searchTerm, orderBy,
 				orderAscending, idDealStatus, idDealType,
 				_timeZoneBL.ConvertToServerTimeZone(startDate, user.UTCOffsetMinutes),
 				_timeZoneBL.ConvertToServerTimeZone(endDate, user.UTCOffsetMinutes),

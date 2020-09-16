@@ -35,10 +35,9 @@ namespace Gabriels.CRM.LeadManagement
 			AuthorizationManager.UserHasPermissions(new[] { PermissionKey.ViewReports });
 
 			var currentUser = AuthenticationManager.CurrentUser;
-			string AuthenticationToken = currentUser.Token;
 			List<ReportConfig> reports = new List<ReportConfig>();
 			SqlParameter[] parameters = {
-											   new SqlParameter("@AuthenticationToken", AuthenticationToken)
+											   new SqlParameter("@IdAppUserContext", currentUser.CurrentContext.IdAppUserContext)
 
 										   };
 			try
@@ -182,7 +181,7 @@ namespace Gabriels.CRM.LeadManagement
 
 			SQLParams.Add(new SqlParameter("IdAccount", IdAccount));
 			SQLParams.Add(new SqlParameter("IdAccountGroup", IdAccountGroup));
-			SQLParams.Add(new SqlParameter("IdUser", IdAppUser));
+			SQLParams.Add(new SqlParameter("IdUser", currentUser.CurrentContext.IdAppUserContext));
 			ReportData report = new ReportData();
 
 			DataSet reportData = DbHelperSQL.RunProcedure(Procedure, SQLParams.ToArray(), "ReportData");

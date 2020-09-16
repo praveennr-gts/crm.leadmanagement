@@ -2,6 +2,7 @@
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 using Gabriels.CRM.BusinessLayer.ListingNotes;
 using Gabriels.CRM.BusinessLayer.Listings;
 using Gabriels.CRM.BusinessLayer.TimeZone;
@@ -27,9 +28,13 @@ namespace Gabriels.CRM.BusinessLayer.Tests.ListingNotes
 			var listingsBL = new Mock<IListingsBL>();
 			var configurationBL = new Mock<IConfigurationBL>();
 
-			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
+				.Returns(new ApplicationUser
+				{
+					CurrentContext = new Context()
+				});
 
-			listingNotesDAL.Setup(dal => dal.DeleteListingNoteAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<IEnumerable<StringValueInfo>>()))
+			listingNotesDAL.Setup(dal => dal.DeleteListingNoteAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<IEnumerable<StringValueInfo>>()))
 				.Returns(Task.FromResult<int>(1));
 
 			var listingNotesBL = new ListingNotesBL(listingNotesDAL.Object, applicationUserProvider.Object, timeZoneBL.Object, configurationBL.Object, listingsBL.Object);
@@ -51,7 +56,11 @@ namespace Gabriels.CRM.BusinessLayer.Tests.ListingNotes
 			var listingsBL = new Mock<IListingsBL>();
 			var configurationBL = new Mock<IConfigurationBL>();
 
-			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
+				.Returns(new ApplicationUser
+				{
+					CurrentContext = new Context()
+				});
 
 			listingNotesDAL.Setup(dal => dal.UpdateListingNoteAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<IEnumerable<StringValueInfo>>()))
 				.Returns(Task.FromResult<int>(1));

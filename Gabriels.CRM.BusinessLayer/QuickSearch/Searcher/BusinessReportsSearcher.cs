@@ -16,9 +16,9 @@ namespace Gabriels.CRM.BusinessLayer.QuickSearch.Searcher
 			_quickSearcherDAL = quickSearcherDAL;
 		}
 
-		public async Task<IEnumerable<QuickSearchResultItem>> GetQuickSearchResultsAsync(int idAppUser, string searchTerm, int resultCount, CancellationToken cancellationToken)
+		public async Task<IEnumerable<QuickSearchResultItem>> GetQuickSearchResultsAsync(int idAppUserContext, string searchTerm, int resultCount, CancellationToken cancellationToken)
 		{
-			return Mapper.Map<IEnumerable<QuickSearchResultItem>>(await _quickSearcherDAL.GetBusinessReportsQuickSearchResultsAsync(idAppUser, searchTerm, resultCount, cancellationToken));
+			return Mapper.Map<IEnumerable<QuickSearchResultItem>>(await _quickSearcherDAL.GetBusinessReportsQuickSearchResultsAsync(idAppUserContext, searchTerm, resultCount, cancellationToken));
 		}
 	}
 }

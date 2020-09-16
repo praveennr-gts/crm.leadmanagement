@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 using Gabriels.CRM.BusinessLayer.Teams;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.DataAccessLayer.Entities.Teams;
@@ -21,11 +22,14 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Teams
 			//Arrange
 			var teamsDAL = new Mock<ITeamsDAL>();
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			var appUser = new Mock<ApplicationUser>();
+			var context = new Mock<Context>();
 
 			teamsDAL.Setup(dal => dal.GetTeamsAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>()))
 				.Returns(Task.FromResult(new Tuple<IEnumerable<TeamInfo>, int>(Enumerable.Empty<TeamInfo>(), 0)));
 
-			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(appUser.Object);
+			appUser.SetupGet(user => user.CurrentContext).Returns(() => context.Object);
 
 			var teamsBL = new TeamsBL(teamsDAL.Object, applicationUserProvider.Object);
 

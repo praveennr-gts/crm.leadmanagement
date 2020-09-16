@@ -23,7 +23,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Account
 
 		Task<WebsiteInfo> GetAccountWebsiteInfoAsync(int idAccountGroup, int idAccount);
 
-		Task<AgentInfo> GetAgentInfoByAuthenticationTokenAsync(string token);
+		Task<AgentInfo> GetAgentByIdAppUserContextAsync(int idAppUserContext);
 
 		Task<AgentInfo> GetAgentInfoByIdListingAndIdAppUserAsync(string idListing, int idAppUser);
 
@@ -85,9 +85,9 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Account
 
 		Task<IEnumerable<AgentInfo>> GetDECityRealtyConsultantsAndManagers(int idAppUserContext);
 
-		Task<IEnumerable<AgentInfo>> GetTeamMembersThatAllowContactsByTeamLeadAsync(int idAppUser);
+		Task<IEnumerable<AgentInfo>> GetTeamMembersThatAllowContactsByTeamLeadAsync(int idAppUserContext);
 
-		Task<IEnumerable<AgentInfo>> GetTeamMembersByIdAppUserForListingsAsync(int idAppUser);
+		Task<IEnumerable<AgentInfo>> GetTeamMembersByIdAppUserForListingsAsync(int idAppUserContext);
 
 		Task<IEnumerable<RegionInfo>> GetRegionsAsync(int idWebsite);
 
@@ -106,6 +106,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Account
 		
 		Task<AppUserInfo> UpdateAppUserSync(int loggedIdAppUserContext, int idAppUserPassed, bool active, string password);
 
-		Task<int> AddEmailNotification(int idAppUser, int idNotificationType, string notificationData, string comments);
+		Task<int> AddEmailNotification(int idAppUserContext, int idNotificationType, string notificationData, string comments);
 	}
 }

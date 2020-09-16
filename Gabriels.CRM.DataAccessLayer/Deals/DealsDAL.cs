@@ -44,13 +44,13 @@ namespace Gabriels.CRM.DataAccessLayer.Deals
 			return Slapper.AutoMapper.MapDynamic<DealSideInfo>(result);
 		}
 
-		public async Task<DealInfo> GetDealByIdDealAsync(int idDeal, string authenticationToken)
+		public async Task<DealInfo> GetDealByIdDealAsync(int idDeal, int idAppUserContext)
 		{
 			return await QueryFirstOrDefaultAsync<DealInfo>("usp_CRM_GetDealById",
-				new {IdDeal = idDeal, AuthenticationToken = authenticationToken});
+				new {IdDeal = idDeal, IdAppUserContext = idAppUserContext });
 		}
 
-		public async Task<Tuple<IEnumerable<DealInfo>, int>> GetDealsAsync(int idAppUser, int? recordsFrom,
+		public async Task<Tuple<IEnumerable<DealInfo>, int>> GetDealsAsync(int idAppUserContext, int? recordsFrom,
 			int? recordsTo, string searchTerm, string orderBy,
 			bool? orderAscending, int? idDealStatus, int? idDealType, DateTime? startDate, DateTime? endDate,
 			IEnumerable<ContactTypeInfo> contactTypes)
@@ -62,7 +62,7 @@ namespace Gabriels.CRM.DataAccessLayer.Deals
 				IdDealType = idDealType,
 				IdDealStatus = idDealStatus,
 				OrderAscending = orderAscending,
-				IdAppUser = idAppUser,
+				IdAppUserContext = idAppUserContext,
 				OrderBy = orderBy,
 				SearchTerm = searchTerm,
 				ContactType = contactTypes.AsTableValuedParameter(TVPType.ContactType, TVPColumnDefinition.ContactType),
