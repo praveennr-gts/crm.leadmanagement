@@ -18,7 +18,6 @@ CREATE PROCEDURE [dbo].[usp_Utility_ProcessSMSLeadReply] @MessageSid VARCHAR(50)
 	,@IdAccountGroup INT
 AS
 BEGIN
-
 	DECLARE @IdLead INT
 		,@IdContact INT
 		,@IdAppUser INT
@@ -28,15 +27,21 @@ BEGIN
 
 	SELECT @IdQueueSMS = MAX(IdQueueSMS)
 	FROM Queue_SMS
-	WHERE ToPhoneNumber = @From
-		AND IdAccount = @IdAccount
+	WHERE @From LIKE '%' + ToPhoneNumber + '%'
+		AND (
+			IdAccount = @IdAccount
+			OR @IdAccount = 0
+			)
 		AND IdAccountGroup = @IdAccountGroup
 
 	SELECT @IdContact = IdContact
 		,@IdAppUser = IdAppUser
 	FROM Queue_SMS
-	WHERE ToPhoneNumber = @From
-		AND IdAccount = @IdAccount
+	WHERE @From LIKE '%' + ToPhoneNumber + '%'
+		AND (
+			IdAccount = @IdAccount
+			OR @IdAccount = 0
+			)
 		AND IdAccountGroup = @IdAccountGroup
 		AND IdQueueSMS = @IdQueueSMS
 
@@ -104,6 +109,7 @@ BEGIN
 		,NULL
 		)
 END
+
 GO
 
 GRANT EXEC
