@@ -3,5 +3,6 @@
 	public class ValidatorConfigurationInfo
 	{
 		public string ContactValidator { get; set; }
+		public string ContactUploadValidator { get; set; }
 	}
 }
