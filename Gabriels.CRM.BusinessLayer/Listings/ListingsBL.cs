@@ -445,6 +445,12 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			{
 				filters.Remove("onlycompanylistings");
 				filters.Add("onlycompanylistings", true);
+
+				if (_configurationBL.IsConfigurationFeatureEnabled("enableOnlyBrokerListingsForCompanyListings"))
+				{
+					filters.Remove("onlybrokerlistings");
+					filters.Add("onlybrokerlistings", true);
+				}
 			}
 
 			if (!string.IsNullOrEmpty(idAgents))
