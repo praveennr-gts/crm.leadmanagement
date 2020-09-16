@@ -434,6 +434,13 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 				filters.Add("onlymlslistings", true);
 			}
 
+			if (filterType == ListingFilterType.CompanyListings &&
+			    _configurationBL.IsConfigurationFeatureEnabled("enableRegionalClientsForCompanyListings"))
+			{
+				accountHierarchyList = new List<string> { currentUser.Website.CorpWebsiteAccountHierarchy };
+				listingsQueryAccountFilterType = ListingsQueryType.UseAccountHierarchyAndIdClient;
+			}
+
 			if (showCompanyListingsOnly)
 			{
 				filters.Remove("onlycompanylistings");
