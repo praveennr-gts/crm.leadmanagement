@@ -175,7 +175,7 @@ BEGIN
 				NOT EXISTS (
 					SELECT 1
 					FROM Configuration_CorpRegionWebsiteMapping
-					WHERE RegionIdWebsite = @ClientIdWebsite
+					WHERE RegionIdWebsite = @IdWebsite
 					)
 				)
 			)
@@ -184,7 +184,7 @@ BEGIN
 	
 	SELECT RegionIdWebsite AS Value
 	FROM Configuration_CorpRegionWebsiteMapping
-	WHERE CorpIdWebsite = @ClientIdWebsite
+	WHERE CorpIdWebsite = @IdWebsite
 		AND @RegionalClientsForListings = 1
 END
 GO
