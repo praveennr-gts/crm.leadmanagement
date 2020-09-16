@@ -40,7 +40,9 @@ BEGIN
 			,A.ClientIdWebsite
 			,'Golden Gate Sothebys International Realty' AS WebsiteName
 			,@VelocityWebsiteUrl AS VelocityWebsiteUrl
+			,cw.AccountHierarchy as CorpWebsiteAccountHierarchy
 		FROM dbo.Cache_ParentAccounts A
+		LEFT JOIN Cache_Websites_AccountHierarchy cw WITH (NOLOCK) ON a.IdWebSite = cw.IdWebsite
 		WHERE IdAccountGroup = @IdAccountGroup
 			AND IdAccount = @IdAccount
 	END
@@ -51,7 +53,9 @@ BEGIN
 			,A.ClientIdWebsite
 			,A.WebsiteName
 			,@VelocityWebsiteUrl AS VelocityWebsiteUrl
+			,cw.AccountHierarchy as CorpWebsiteAccountHierarchy
 		FROM dbo.Cache_ParentAccounts A
+		LEFT JOIN Cache_Websites_AccountHierarchy cw WITH (NOLOCK) ON a.IdWebSite = cw.IdWebsite
 		WHERE IdAccountGroup = @IdAccountGroup
 			AND IdAccount = @IdAccount
 	END

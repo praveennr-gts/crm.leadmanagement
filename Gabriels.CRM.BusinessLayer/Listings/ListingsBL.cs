@@ -155,7 +155,14 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 				, null,
 				ElasticSearchType.Listings, 0, 100);
 
-			return new Tuple<IEnumerable<ListingES>, int>(Mapper.Map<IEnumerable<ListingES>>(listingESInfoList.Item1), listingESInfoList.Item2);
+			var listingESList = new List<ListingES>();
+			if (listingESInfoList != null && listingESInfoList.Item2 > 0)
+			{
+				var usePriceLocal = _configurationBL.IsConfigurationFeatureEnabled("enableLocalCurrency");
+				listingESList = listingESInfoList.Item1.ToList().ConvertAll(item => _listingESByListingESInfoGetter.GetListingES(item, usePriceLocal));
+			}
+
+			return new Tuple<IEnumerable<ListingES>, int>(listingESList, listingESInfoList.Item2);
 		}
 
 		public async Task<int> UpdateCrossMarketingEBlastDateAsync(string idListing, DateTime? date)
@@ -427,10 +434,23 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 				filters.Add("onlymlslistings", true);
 			}
 
+			if (filterType == ListingFilterType.CompanyListings &&
+			    _configurationBL.IsConfigurationFeatureEnabled("enableRegionalClientsForCompanyListings"))
+			{
+				accountHierarchyList = new List<string> { currentUser.Website.CorpWebsiteAccountHierarchy };
+				listingsQueryAccountFilterType = ListingsQueryType.UseAccountHierarchyAndIdClient;
+			}
+
 			if (showCompanyListingsOnly)
 			{
 				filters.Remove("onlycompanylistings");
 				filters.Add("onlycompanylistings", true);
+
+				if (_configurationBL.IsConfigurationFeatureEnabled("enableOnlyBrokerListingsForCompanyListings"))
+				{
+					filters.Remove("onlybrokerlistings");
+					filters.Add("onlybrokerlistings", true);
+				}
 			}
 
 			if (!string.IsNullOrEmpty(idAgents))
