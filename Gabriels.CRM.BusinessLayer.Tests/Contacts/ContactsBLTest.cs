@@ -365,7 +365,11 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 					Task.FromResult<Tuple<IEnumerable<ContactNoteInfo>, int>>(
 						new Tuple<IEnumerable<ContactNoteInfo>, int>(new List<ContactNoteInfo>(), 0)));
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
-				.Returns(new ApplicationUser { Website = new Website() });
+				.Returns(new ApplicationUser
+				{
+					Website = new Website(),
+					CurrentContext = new Context()
+				});
 
 			var contactsBL = new ContactsBL(contactsDAL.Object, timeZoneBL.Object, applicationUserProvider.Object,
 				configurationBL.Object, listingSearchFiltersBL.Object, listingsDAL.Object, dxServiceProxyBL.Object);
