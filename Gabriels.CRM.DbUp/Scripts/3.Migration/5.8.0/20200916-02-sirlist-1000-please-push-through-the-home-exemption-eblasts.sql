@@ -9,3 +9,17 @@ IF NOT EXISTS (
 		)
 	SELECT 479
 		,'Queue_Email_ListSIR'
+		
+GO
+
+GRANT SELECT ON Queue_Email_ListSIR TO crm;  
+GO
+
+GRANT DELETE ON Queue_Email_ListSIR TO crm;  
+GO
+
+GRANT INSERT ON Queue_Email_ListSIR TO crm;  
+GO
+
+GRANT UPDATE ON Queue_Email_ListSIR TO crm;  
+GO
