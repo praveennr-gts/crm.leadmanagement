@@ -185,7 +185,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			{
 				var user = _applicationUserProvider.GetApplicationUser();
 
-				var contactInfo = await _contactsDAL.GetContactByIdLeadAsync(idLead, user.IdAppUser);
+				var contactInfo = await _contactsDAL.GetContactByIdLeadAsync(idLead, user.CurrentContext.IdAppUserContext);
 
 				return Mapper.Map<Contact>(contactInfo);
 			});

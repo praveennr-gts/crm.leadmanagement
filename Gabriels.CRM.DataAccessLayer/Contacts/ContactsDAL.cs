@@ -52,9 +52,9 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				isAdminMode);
 		}
 
-		public async Task<ContactInfo> GetContactByIdLeadAsync(int idLead, int idAppUser = 0, bool isAdminMode = false)
+		public async Task<ContactInfo> GetContactByIdLeadAsync(int idLead, int idAppUserContext = 0, bool isAdminMode = false)
 		{
-			return await GetContactAsync("usp_CRM_GetContactByIdLead", new { idLead = idLead, IdAppUser = idAppUser, IsAdminMode = isAdminMode }, isAdminMode: isAdminMode);
+			return await GetContactAsync("usp_CRM_GetContactByIdLead", new { idLead = idLead, IdAppUserContext = idAppUserContext, IsAdminMode = isAdminMode }, isAdminMode: isAdminMode);
 		}
 
 		public async Task<int> UpdateContactExternalSyncId(int idContact, string externalSyncId, int syncProviderType)
