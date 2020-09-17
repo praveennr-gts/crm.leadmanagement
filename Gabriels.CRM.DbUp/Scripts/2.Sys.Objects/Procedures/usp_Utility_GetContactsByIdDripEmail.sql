@@ -233,10 +233,10 @@ BEGIN
 			END
 		,AgentPhoto = CASE 
 			WHEN b.IdAgent IS NULL
-				THEN @AccountLogo
+				THEN ISNULL(@AgentPhoto,@AccountLogo)
 			ELSE CASE 
-					WHEN ISNULL(@AgentPhoto, '') <> ''
-						THEN @AgentPhoto
+					WHEN ISNULL(aup.ProfileImageUrl, '') <> ''
+						THEN aup.ProfileImageUrl
 					ELSE b.AgentPhoto
 					END
 			END
@@ -336,6 +336,7 @@ BEGIN
 		AND b.IdAccount = ap.IdAccount
 		AND b.IdAgent = ap.IdRecord
 		AND ap.active = 'Y'
+	LEFT JOIN dbo.AppUser_ProfileInfo aup WITH (NOLOCK) ON ap.IdAppUser = aup.IdAppUser
 	LEFT JOIN @Cache_Agent_ContactInfo_Drip CAT ON ISNULL(@IdAgent, a.IdAgent) = CAT.IdAgent
 		AND CAT.IdWebsite = @IdWebsite
 	LEFT JOIN [dbo].AgentDesignation AD WITH (NOLOCK) ON b.IdAgent = AD.IdAgent
