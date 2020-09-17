@@ -48,10 +48,19 @@ BEGIN
 		,DateCreated = a.DateCreated
 	INTO #Queue_DripEmail
 	FROM dbo.Queue_DripEmail a WITH (NOLOCK)
-	WHERE a.ProcessStatus = @ReadyToProcess
+	INNER JOIN AppUser b WITH (NOLOCK)
+		ON a.AuthenticationToken = b.AuthenticationToken
+	INNER JOIN Cache_ParentAccounts c
+		ON b.IdAccountGroup = c.IdAccountGroup AND b.IdAccount = c.IdAccount
+	LEFT JOIN Configuration_Client_QueueEmail_Table d
+		ON c.IdWebsite = d.IdWebsite
+	WHERE (a.ProcessStatus = @ReadyToProcess
 		OR (
 			a.ProcessStatus = @Scheduled
 			AND GETDATE() >= a.ScheduledDateTime
+			))
+		AND (c.IdWebsite = @IdClient
+			OR (@IdClient=0 AND d.IdWebsite IS NULL)
 			)
 
 	SELECT DISTINCT IdDripEmail = a.IdDripEmail
@@ -88,6 +97,7 @@ BEGIN
 	LEFT JOIN dbo.Configuration_RedisClients cr WITH (NOLOCK) ON cr.IdWebsite = c.ClientIdWebSite
 	WHERE cr.Idwebsite IS NULL
 END
+
 GO
 
 GRANT EXEC
