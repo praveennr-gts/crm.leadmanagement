@@ -26,13 +26,12 @@ BEGIN
 		,@NonPrimaryClientCheck BIT = 0
 		,@ClientIdWebSite INT
 
-	SELECT @IdAgent = ISNULL(a.IdAgent, '')
-		,@AccountHierarchy = b.AccountHierarchy
-		,@IdAccountGroup = a.IdAccountGroup
-		,@IdAccount = b.IdAccount
-	FROM AppUser_Contexts a
-	INNER JOIN AppUser b ON a.IdAppUser = b.IdAppUser
-	WHERE a.IdAppUserContext = @IdAppUserContext
+	SELECT @IdAgent = ISNULL(IdAgent, '')
+		,@AccountHierarchy = AccountHierarchy
+		,@IdAccountGroup = IdAccountGroup
+		,@IdAccount = IdAccount
+	FROM dbo.vw_AppUser_AppUserContexts
+	WHERE IdAppUserContext = @IdAppUserContext
 
 	SELECT @PrimaryAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
 
@@ -99,8 +98,9 @@ BEGIN
 
 	SELECT DISTINCT a.Idcontact
 	FROM Contact a
-	INNER JOIN AppUser d ON a.IdAgent = d.IdRecord
+	INNER JOIN dbo.vw_AppUser_AppUserContexts d ON a.IdAgent = d.IdAgent
 		AND d.RecordType = 2
+		AND d.DefaultContext = 1
 	INNER JOIN ContactLocation cl ON a.IdContact = cl.IdContact
 	INNER JOIN ContactTypes ct ON a.IdContact = ct.IdContact
 		AND ct.IdContactType = 5 -- Residential Buyer		
