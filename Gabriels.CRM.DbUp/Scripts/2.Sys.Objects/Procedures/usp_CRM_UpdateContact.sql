@@ -149,7 +149,7 @@ BEGIN
 		,@PrimaryEmail VARCHAR(100) = ''
 		,@IdAppuser INT = NULL
 	
-	SET @IdAppuser  = (SELECT IdAppuser FROM AppUser_Contexts WHERE IdAppUserContext = @IdAppUserContext)
+	SELECT @IdAppuser  = IdAppuser FROM AppUser_Contexts WHERE IdAppUserContext = @IdAppUserContext
 
 	SELECT @IdContactStatusDefault = IdContactStatus
 	FROM Configuration_ContactStatus
