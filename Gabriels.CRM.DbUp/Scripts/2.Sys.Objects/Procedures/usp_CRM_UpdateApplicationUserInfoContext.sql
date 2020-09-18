@@ -20,6 +20,14 @@ BEGIN
 		IdAccountGroup = (SELECT IdAccountGroup FROM AppUser_Contexts WHERE IdAppUserContext = @IdAppUserContext),
 		IdAccount = (SELECT IdAccount FROM AppUser_Contexts WHERE IdAppUserContext = @IdAppUserContext)
 	WHERE IdAppUser = @IdAppUser
+
+	UPDATE dbo.AppUser_Contexts 
+	 SET IsActive = 0
+	WHERE IdAppUser = @IdAppUser
+
+	UPDATE dbo.AppUser_Contexts 
+	 SET IsActive = 1
+	WHERE IdAppUserContext=@IdAppUserContext
 	
 END	
 GO
