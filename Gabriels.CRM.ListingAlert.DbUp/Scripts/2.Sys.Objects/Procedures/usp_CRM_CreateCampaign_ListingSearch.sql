@@ -29,6 +29,8 @@ BEGIN
 		,@MinIdLead INT
 		,@MaxIdLead INT
 		,@IdLead INT
+		,@ClientDefaultIdTemplate INT
+		,@DefaultIdTemplate INT
 		,@IdAppUser INT
 
 	SELECT 
@@ -76,6 +78,9 @@ BEGIN
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
 
+	SET @ClientDefaultIdTemplate = (SELECT TOP 1 IdTemplate FROM Configuration_ListingSearchTemplates WHERE IdWebsite = @IdWebsite)
+
+	SET @DefaultIdTemplate = (SELECT TOP 1 IdTemplate FROM Configuration_ListingSearchTemplates WHERE IdWebsite = 0)
 
     IF EXISTS (
 			SELECT TOP 1 1
@@ -145,7 +150,7 @@ BEGIN
 		,ScheduleType
 		)
 	VALUES (
-		@Frequency
+		ISNULL(@Frequency,1)
 		,@SerializedSearchParameters
 		,@Name
 		,@IdLead
@@ -156,8 +161,8 @@ BEGIN
 		,@IdAccountGroup
 		,@IdAppUser
 		,@IdCampaign
-		,@AlertType
-		,@IdTemplate
+		,CASE WHEN (@AlertType = 0) THEN 5 ELSE @AlertType END
+		,CASE WHEN (@IdTemplate = 0) THEN COALESCE(@ClientDefaultIdTemplate,@DefaultIdTemplate,0) ELSE @IdTemplate END
 		,@ScheduleType
 		)
 
