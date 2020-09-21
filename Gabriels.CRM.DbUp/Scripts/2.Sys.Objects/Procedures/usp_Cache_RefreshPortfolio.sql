@@ -186,118 +186,123 @@ BEGIN
 	COMMIT TRANSACTION
 
 	----------------------------------------------------------------------------------------
-	BEGIN TRANSACTION
+	IF DATEPART(hour, GETDATE()) = 8 -- Run this following part only during 8th hour of the day
+	BEGIN
 
-	TRUNCATE TABLE dbo.Archive_Cache_MyPortfolio_ListingImpression
+		TRUNCATE TABLE dbo.Archive_Cache_MyPortfolio_ListingImpression
 
-	INSERT INTO dbo.Archive_Cache_MyPortfolio_ListingImpression (
-		Iduser
-		,Idlisting
-		,ReportDate
-		,DetailPageViewCount
-		,Title
-		,IdWebsite
-		,IdAccountGroup
-		,IdListing_Endeca
-		)
-	SELECT Iduser
-		,Idlisting
-		,ReportDate
-		,DetailPageViewCount
-		,Title
-		,IdWebsite
-		,IdAccountGroup
-		,IdListing_Endeca
-	FROM dbo.Cache_MyPortfolio_ListingImpression
+		INSERT INTO dbo.Archive_Cache_MyPortfolio_ListingImpression (
+			Iduser
+			,Idlisting
+			,ReportDate
+			,DetailPageViewCount
+			,Title
+			,IdWebsite
+			,IdAccountGroup
+			,IdListing_Endeca
+			)
+		SELECT Iduser
+			,Idlisting
+			,ReportDate
+			,DetailPageViewCount
+			,Title
+			,IdWebsite
+			,IdAccountGroup
+			,IdListing_Endeca
+		FROM dbo.Cache_MyPortfolio_ListingImpression
 
-	TRUNCATE TABLE dbo.Cache_MyPortfolio_ListingImpression
+		TRUNCATE TABLE dbo.Cache_MyPortfolio_ListingImpression_IN
 
-	INSERT INTO dbo.Cache_MyPortfolio_ListingImpression (
-		Iduser
-		,Idlisting
-		,ReportDate
-		,DetailPageViewCount
-		,IdWebsite
-		,IdAccountGroup
-		,IdListing_Endeca
-		)
-	SELECT A.Iduser
-		,A.Idlisting
-		,A.ReportDate
-		,A.DetailPageView_Count
-		,A.IdWebsite
-		,A.IdAccountGroup
-		,CAST(A.IdAccountGroup AS VARCHAR(10))+'-l-'+A.IdListing
-	FROM [ext].[vw_Report_ListingLevel_Impressions_Daily_ByUser] A
-	INNER JOIN dbo.vw_CRM_ActiveWebsites B ON A.IdWebsite = B.IdWebsite
-	WHERE A.DetailPageView_Count > 0
+		INSERT INTO dbo.Cache_MyPortfolio_ListingImpression_IN (
+			Iduser
+			,Idlisting
+			,ReportDate
+			,DetailPageViewCount
+			,IdWebsite
+			,IdAccountGroup
+			,IdListing_Endeca
+			)
+		SELECT A.Iduser
+			,A.Idlisting
+			,A.ReportDate
+			,A.DetailPageView_Count
+			,A.IdWebsite
+			,A.IdAccountGroup
+			,CAST(A.IdAccountGroup AS VARCHAR(10))+'-l-'+A.IdListing
+		FROM [ext].[vw_Report_ListingLevel_Impressions_Daily_ByUser] A
+		INNER JOIN dbo.vw_CRM_ActiveWebsites B ON A.IdWebsite = B.IdWebsite
+		WHERE A.DetailPageView_Count > 0
 
-	INSERT INTO dbo.Cache_MyPortfolio_ListingImpression (
-		Iduser
-		,Idlisting
-		,ReportDate
-		,DetailPageViewCount
-		,IdWebsite
-		,IdAccountGroup
-		,IdListing_Endeca
-		)
-	SELECT Iduser
-		,Idlisting
-		,ReportDate
-		,DetailPageViewCount
-		,526
-		,526
-		,'526-l-'+IdListing
-	FROM dbo.Cache_MyPortfolio_ListingImpression_DE
+		INSERT INTO dbo.Cache_MyPortfolio_ListingImpression_IN (
+			Iduser
+			,Idlisting
+			,ReportDate
+			,DetailPageViewCount
+			,IdWebsite
+			,IdAccountGroup
+			,IdListing_Endeca
+			)
+		SELECT Iduser
+			,Idlisting
+			,ReportDate
+			,DetailPageViewCount
+			,526
+			,526
+			,'526-l-'+IdListing
+		FROM dbo.Cache_MyPortfolio_ListingImpression_DE
 
-	UPDATE A
-	SET A.Title = B.Title
-	FROM dbo.Cache_MyPortfolio_ListingImpression A
-	INNER JOIN dbo.Archive_Cache_MyPortfolio_ListingImpression B ON A.IdListing_Endeca = B.IdListing_Endeca		
+		UPDATE A
+		SET A.Title = B.Title
+		FROM dbo.Cache_MyPortfolio_ListingImpression_IN A
+		INNER JOIN dbo.Archive_Cache_MyPortfolio_ListingImpression B ON A.IdListing_Endeca = B.IdListing_Endeca		
 
-	UPDATE A
-	SET A.Title = B.Title
-	FROM dbo.Cache_MyPortfolio_ListingImpression A
-	INNER JOIN dbo.RecordLookup B ON CAST(A.IdWebsite AS VARCHAR(10)) + '-l-' + A.IdListing = B.IdRecord
-	WHERE A.Title IS NULL
+		UPDATE A
+		SET A.Title = B.Title
+		FROM dbo.Cache_MyPortfolio_ListingImpression_IN A
+		INNER JOIN dbo.RecordLookup B ON A.IdListing_Endeca = B.IdRecord
+		WHERE A.Title IS NULL
 
-	UPDATE A
-	SET A.Title = ISNULL(B.Address, '') + ISNULL(' $' + CAST(B.Price AS VARCHAR(50)), '') + ISNULL(' ' + CAST(B.BedRoom AS VARCHAR(10)) + ' BD', '') + ISNULL(' / ' + CAST(B.BathsFull AS VARCHAR(10)) + ' BA', '')
-	FROM dbo.Cache_MyPortfolio_ListingImpression A
-	INNER JOIN ext.vw_CIRE_Endeca_Listings B ON A.IdListing_Endeca = B.IdListing
-	WHERE A.Title IS NULL
+		UPDATE A
+		SET A.Title = ISNULL(B.Address, '') + ISNULL(' $' + CAST(B.Price AS VARCHAR(50)), '') + ISNULL(' ' + CAST(B.BedRoom AS VARCHAR(10)) + ' BD', '') + ISNULL(' / ' + CAST(B.BathsFull AS VARCHAR(10)) + ' BA', '')
+		FROM dbo.Cache_MyPortfolio_ListingImpression_IN A
+		INNER JOIN ext.vw_CIRE_Endeca_Listings B ON A.IdListing_Endeca = B.IdListing
+		WHERE A.Title IS NULL
 
-	UPDATE A
-	SET A.Title = ISNULL(B.Address, '') + ISNULL(' $' + CAST(B.Price AS VARCHAR(50)), '') + ISNULL(' ' + CAST(B.BedRoom AS VARCHAR(10)) + ' BD', '') + ISNULL(' / ' + CAST(B.BathsFull AS VARCHAR(10)) + ' BA', '')
-	FROM dbo.Cache_MyPortfolio_ListingImpression A
-	INNER JOIN ext.vw_IndBrokers_Endeca_Listings B ON A.IdListing_Endeca = B.IdListing
-	WHERE A.Title IS NULL
+		UPDATE A
+		SET A.Title = ISNULL(B.Address, '') + ISNULL(' $' + CAST(B.Price AS VARCHAR(50)), '') + ISNULL(' ' + CAST(B.BedRoom AS VARCHAR(10)) + ' BD', '') + ISNULL(' / ' + CAST(B.BathsFull AS VARCHAR(10)) + ' BA', '')
+		FROM dbo.Cache_MyPortfolio_ListingImpression_IN A
+		INNER JOIN ext.vw_IndBrokers_Endeca_Listings B ON A.IdListing_Endeca = B.IdListing
+		WHERE A.Title IS NULL
 
-	UPDATE A
-	SET A.Title = ISNULL(B.Address, '') + ISNULL(' $' + CAST(B.Price AS VARCHAR(50)), '') + ISNULL(' ' + CAST(B.BedRoom AS VARCHAR(10)) + ' BD', '') + ISNULL(' / ' + CAST(B.BathsFull AS VARCHAR(10)) + ' BA', '')
-	FROM dbo.Cache_MyPortfolio_ListingImpression A
-	INNER JOIN ext.vw_IndBrokersG2_Endeca_Listings B ON A.IdListing_Endeca = B.IdListing
-	WHERE A.Title IS NULL
+		UPDATE A
+		SET A.Title = ISNULL(B.Address, '') + ISNULL(' $' + CAST(B.Price AS VARCHAR(50)), '') + ISNULL(' ' + CAST(B.BedRoom AS VARCHAR(10)) + ' BD', '') + ISNULL(' / ' + CAST(B.BathsFull AS VARCHAR(10)) + ' BA', '')
+		FROM dbo.Cache_MyPortfolio_ListingImpression_IN A
+		INNER JOIN ext.vw_IndBrokersG2_Endeca_Listings B ON A.IdListing_Endeca = B.IdListing
+		WHERE A.Title IS NULL
 
-	UPDATE A
-	SET A.Title = ISNULL(B.Address, '') + ISNULL(' $' + CAST(B.Price AS VARCHAR(50)), '') + ISNULL(' ' + CAST(B.BedRoom AS VARCHAR(10)) + ' BD', '') + ISNULL(' / ' + CAST(B.BathsFull AS VARCHAR(10)) + ' BA', '')
-	FROM dbo.Cache_MyPortfolio_ListingImpression A
-	INNER JOIN ext.vw_IndBrokersG3_Endeca_Listings B ON A.IdListing_Endeca = B.IdListing
-	WHERE A.Title IS NULL
+		UPDATE A
+		SET A.Title = ISNULL(B.Address, '') + ISNULL(' $' + CAST(B.Price AS VARCHAR(50)), '') + ISNULL(' ' + CAST(B.BedRoom AS VARCHAR(10)) + ' BD', '') + ISNULL(' / ' + CAST(B.BathsFull AS VARCHAR(10)) + ' BA', '')
+		FROM dbo.Cache_MyPortfolio_ListingImpression_IN A
+		INNER JOIN ext.vw_IndBrokersG3_Endeca_Listings B ON A.IdListing_Endeca = B.IdListing
+		WHERE A.Title IS NULL
 
-	UPDATE A
-	SET A.Title = ISNULL(B.Address, '') + ISNULL(' $' + CAST(B.Price AS VARCHAR(50)), '') + ISNULL(' ' + CAST(B.BedRoom AS VARCHAR(10)) + ' BD', '') + ISNULL(' / ' + CAST(B.BathsFull AS VARCHAR(10)) + ' BA', '')
-	FROM dbo.Cache_MyPortfolio_ListingImpression A
-	INNER JOIN ext.vw_SIR_Endeca_Listings B ON A.IdListing_Endeca = B.IdListing
-	WHERE A.Title IS NULL
+		UPDATE A
+		SET A.Title = ISNULL(B.Address, '') + ISNULL(' $' + CAST(B.Price AS VARCHAR(50)), '') + ISNULL(' ' + CAST(B.BedRoom AS VARCHAR(10)) + ' BD', '') + ISNULL(' / ' + CAST(B.BathsFull AS VARCHAR(10)) + ' BA', '')
+		FROM dbo.Cache_MyPortfolio_ListingImpression_IN A
+		INNER JOIN ext.vw_SIR_Endeca_Listings B ON A.IdListing_Endeca = B.IdListing
+		WHERE A.Title IS NULL
 
-	UPDATE A
-	SET A.Title = ISNULL(B.Address, '') + ISNULL(' $' + CAST(B.Price AS VARCHAR(50)), '') + ISNULL(' ' + CAST(B.BedRoom AS VARCHAR(10)) + ' BD', '') + ISNULL(' / ' + CAST(B.BathsFull AS VARCHAR(10)) + ' BA', '')
-	FROM dbo.Cache_MyPortfolio_ListingImpression A
-	INNER JOIN ext.vw_SIRAffG1_Endeca_Listings B ON A.IdListing_Endeca = B.IdListing
-	WHERE A.Title IS NULL
+		UPDATE A
+		SET A.Title = ISNULL(B.Address, '') + ISNULL(' $' + CAST(B.Price AS VARCHAR(50)), '') + ISNULL(' ' + CAST(B.BedRoom AS VARCHAR(10)) + ' BD', '') + ISNULL(' / ' + CAST(B.BathsFull AS VARCHAR(10)) + ' BA', '')
+		FROM dbo.Cache_MyPortfolio_ListingImpression_IN A
+		INNER JOIN ext.vw_SIRAffG1_Endeca_Listings B ON A.IdListing_Endeca = B.IdListing
+		WHERE A.Title IS NULL
 
-	COMMIT TRANSACTION
+		TRUNCATE TABLE Cache_MyPortfolio_ListingImpression;
+
+		ALTER TABLE Cache_MyPortfolio_ListingImpression_IN SWITCH TO Cache_MyPortfolio_ListingImpression;
+
+	END
 
 	----------------------------------------------------------------------------------
 	SELECT *
