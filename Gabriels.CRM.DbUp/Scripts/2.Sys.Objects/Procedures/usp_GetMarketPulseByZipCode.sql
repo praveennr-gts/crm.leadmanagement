@@ -8,9 +8,10 @@ IF OBJECT_ID('usp_GetMarketPulseByZipCode') IS NOT NULL
 	DROP PROCEDURE usp_GetMarketPulseByZipCode
 GO
 
-CREATE PROCEDURE [dbo].[usp_GetMarketPulseByZipCode] @IdWebsite INT
+CREATE PROCEDURE [dbo].[usp_GetMarketPulseByZipCode] 
+	@IdWebsite INT
 	,@Zipcode VARCHAR(24)
-	,@IdAppUser INT = NULL
+	,@IdAppUserContext INT = NULL
 AS
 BEGIN
 	DECLARE @IdAccountGroup INT
@@ -28,10 +29,10 @@ BEGIN
 		,@PocketIdAgent VARCHAR(50) = NULL
 		,@SquareFeetAvailableListings INT
 
-	SELECT @IdAgent = Convert(VARCHAR, @IdWebsite) + '-a-' + IdRecord
-		,@PocketIdAgent = IdRecord
-	FROM AppUser WITH (NOLOCK)
-	WHERE IdAppUser = @IdAppUser
+	SELECT @IdAgent = Convert(VARCHAR, @IdWebsite) + '-a-' + IdAgent
+		,@PocketIdAgent = IdAgent
+	FROM dbo.vw_AppUser_AppUserContexts WITH (NOLOCK)
+	WHERE IdAppUserContext = @IdAppUserContext
 		AND RecordType = 2
 
 	SELECT @IdAccountGroup = a.IdAccountGroup
@@ -42,10 +43,10 @@ BEGIN
 	WHERE b.IdWebsite = @IdWebsite
 	
 	SELECT @IdWebsite = b.ClientIdWebSite
-	FROM AppUser a WITH (NOLOCK)
+	FROM vw_AppUser_AppUserContexts a WITH (NOLOCK)
 	INNER JOIN Cache_ParentAccounts b WITH (NOLOCK) ON a.IdAccountGroup = b.IdAccountGroup
 		AND a.IdAccount = b.IdAccount
-	WHERE a.IdAppUser = @IdAppUser
+	WHERE a.IdAppUserContext = @IdAppUserContext
 		AND a.Active = 'Y'
 
 	SELECT @BuyerNeeds = Count(a.Idcontact)

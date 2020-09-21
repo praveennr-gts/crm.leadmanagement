@@ -8,8 +8,9 @@ IF OBJECT_ID('usp_CRM_MassEmailContactStats') IS NOT NULL
 	DROP PROCEDURE usp_CRM_MassEmailContactStats
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_MassEmailContactStats] @IdCampaign INT
-	,@IdAppUser INT
+CREATE PROCEDURE [dbo].[usp_CRM_MassEmailContactStats]
+	@IdCampaign INT
+	,@IdAppUserContext INT
 	,@ClickThroughUrl VARCHAR(200) = NULL
 	,@ValidationStatus INT = NULL
 	,@RecordsFrom INT = 0
@@ -28,17 +29,18 @@ BEGIN
 		,@ChildRole VARCHAR(100) = NULL
 		,@HasAccess BIT = 0
 		,@IsSecondaryOwners BIT = 0
+
 	DECLARE @ChildRoles TABLE (IdAgent NVARCHAR(50))
 
 	SELECT @IdAccount = A.IdAccount
 		,@IdAccountGroup = A.IdAccountGroup
 		,@AuthenticationToken = A.AuthenticationToken
 		,@IdAgent = CA.IdAgent
-		,@AccountHierarchy = A.AccountHierarchy
-	FROM AppUser A WITH (NOLOCK)
-	LEFT JOIN Cache_Agent CA WITH (NOLOCK) ON CA.IdAgent = A.IdRecord
+		,@AccountHierarchy = A.AccountHierarchy		
+	FROM dbo.vw_AppUser_AppUserContexts A WITH (NOLOCK)
+	LEFT JOIN Cache_Agent CA WITH (NOLOCK) ON CA.IdAgent = A.IdAgent
 		AND CA.IdAccountGroup = A.IdAccountGroup
-	WHERE A.IdAppUser = @IdAppUser
+	WHERE A.IdAppUserContext = @IdAppUserContext
 
 	SELECT @IdWebsite = IdWebsite
 	FROM Cache_ParentAccounts CP WITH (NOLOCK)
@@ -52,10 +54,10 @@ BEGIN
 			)
 	BEGIN
 		SELECT @ChildRole = CASE 
-				WHEN dbo.udf_IsUserAuthorized(@IdAppUser, 'has-clearing-center-manager-behavior') = 1
+				WHEN dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'has-clearing-center-manager-behavior') = 1
 					THEN 'Clearing Center Consultant'
 				ELSE CASE 
-						WHEN dbo.udf_IsUserAuthorized(@IdAppUser, 'has-city-realty-manager-behavior') = 1
+						WHEN dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'has-city-realty-manager-behavior') = 1
 							THEN 'City Realty Consultant'
 						END
 				END
@@ -66,12 +68,11 @@ BEGIN
 
 			INSERT INTO @ChildRoles
 			SELECT AC.IdAgent
-			FROM AppUser_Contexts AC WITH (NOLOCK)
-			INNER JOIN Appuser A WITH (NOLOCK) ON AC.IdAppUser = A.IdAppUser
+			FROM dbo.vw_AppUser_AppUserContexts AC WITH (NOLOCK)
 			INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
 			INNER JOIN Roles R WITH (NOLOCK) ON ACR.IdRole = R.IdRole
-			WHERE A.Active = 'Y'
-				AND A.IdAccountGroup = @IdAccountGroup
+			WHERE AC.Active = 'Y'
+				AND AC.IdAccountGroup = @IdAccountGroup
 				AND R.IdWebsite = @IdWebsite
 				AND R.RoleName = @ChildRole
 		END
@@ -82,7 +83,7 @@ BEGIN
 	IF EXISTS (
 			SELECT TOP 1 1
 			FROM dbo.Campaign a WITH (NOLOCK)
-			LEFT JOIN dbo.AppUser b WITH (NOLOCK) ON a.IdAppUser = b.IdAppUser
+			LEFT JOIN dbo.vw_AppUser_AppUserContexts b WITH (NOLOCK) ON a.IdAppUser = b.IdAppUser
 			LEFT JOIN dbo.Queue_DripEmail qd WITH (NOLOCK) ON a.IdCampaign = qd.IdCampaign
 			LEFT JOIN @ChildRoles CR ON CR.IdAgent = a.CreatedBy
 			WHERE a.IdCampaign = @IdCampaign
@@ -98,7 +99,10 @@ BEGIN
 					OR a.AccountHierarchy LIKE @AccountHierarchy + '%'
 					)
 			)
+	BEGIN
 		SET @HasAccess = 1
+	END
+	
 	SET @RecordsTo = ISNULL(@RecordsTo, @RecordsFrom + @MaxAllowedRecords - 1);
 
 	SELECT DISTINCT IdContact

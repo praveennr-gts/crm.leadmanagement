@@ -14,10 +14,10 @@ CREATE PROCEDURE [dbo].[usp_Utility_GetFollowUpJobs_MatchingAgent]
 AS
 BEGIN
 	
-	Select Distinct a.IdRecord as IdAgent,a.AccountHierarchy,a.IdAppUser
-	FROM AppUser a
+	Select Distinct a.IdAgent,a.AccountHierarchy,a.IdAppUser,a.IdAppUserContext
+	FROM dbo.vw_AppUser_AppUserContexts a
 	Inner Join Cache_Agent b
-	ON a.IdAccountGroup=b.IdAccountGroup AND a.IdAccount=b.IdAccount
+	ON a.IdAccountGroup=b.IdAccountGroup AND a.IdAccount=b.IdAccount AND a.DefaultContext = 1
 	Inner Join Cache_ParentAccounts c
 	ON b.IdAccountGroup=c.IdAccountGroup AND c.IdAccount=b.IdAccount
 	where b.IdAgent in(select value from @Agents)

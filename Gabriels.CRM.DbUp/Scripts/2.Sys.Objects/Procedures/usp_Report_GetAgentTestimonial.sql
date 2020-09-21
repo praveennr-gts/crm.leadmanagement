@@ -8,7 +8,8 @@ IF OBJECT_ID('usp_Report_GetAgentTestimonial') IS NOT NULL
 	DROP PROCEDURE usp_Report_GetAgentTestimonial
 GO
 
-CREATE PROCEDURE [dbo].[usp_Report_GetAgentTestimonial] @IdAccountGroup INT
+CREATE PROCEDURE [dbo].[usp_Report_GetAgentTestimonial] 
+	@IdAccountGroup INT
 	,@IdAccount INT
 	,@IdUser INT
 	,@IdAgent NVARCHARTVP READONLY
@@ -20,8 +21,8 @@ BEGIN
 
 	INSERT INTO @IdAppUser
 	SELECT A.IdAppUser
-	FROM Appuser A
-	INNER JOIN @IdAgent T ON A.IdRecord = T.Value
+	FROM dbo.vw_AppUser_AppUserContexts A
+	INNER JOIN @IdAgent T ON A.IdAgent = T.Value
 	WHERE A.IdAccountGroup = @IdAccountGroup
 		AND A.IdAccount = @IdAccount
 

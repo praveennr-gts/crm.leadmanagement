@@ -8,7 +8,8 @@ IF OBJECT_ID('usp_Utility_UpdateSMSQueueStatus') IS NOT NULL
 	DROP PROCEDURE usp_Utility_UpdateSMSQueueStatus
 GO
 
-CREATE PROCEDURE [dbo].[usp_Utility_UpdateSMSQueueStatus] @IdQueueSMS INT
+CREATE PROCEDURE [dbo].[usp_Utility_UpdateSMSQueueStatus]
+	@IdQueueSMS INT
 	,@ProcessStatus INT
 AS
 BEGIN
@@ -35,10 +36,11 @@ BEGIN
 	SELECT @IdAgent = CASE 
 			WHEN RecordType = 3
 				THEN ''
-			ELSE IdRecord
+			ELSE IdAgent
 			END
-	FROM AppUser
+	FROM dbo.vw_AppUser_AppUserContexts
 	WHERE IdAppUser = @IdAppUser
+		AND DefaultContext = 1
 
 	IF @ProcessStatus = - 1
 	BEGIN

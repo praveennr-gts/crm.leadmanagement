@@ -8,7 +8,8 @@ IF OBJECT_ID('usp_CRM_GetExpiredListingsDetailsQuickSearchResults') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetExpiredListingsDetailsQuickSearchResults
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_GetExpiredListingsDetailsQuickSearchResults] @IdAppUser INT
+CREATE PROCEDURE [dbo].[usp_CRM_GetExpiredListingsDetailsQuickSearchResults]
+	@IdAppUserContext INT
 	,@SearchTerm VARCHAR(30)
 	,@ResultCount INT = 5
 AS
@@ -17,17 +18,16 @@ BEGIN
 		,@IdAccount INT
 		,@IdAgent VARCHAR(30)
 		,@IdWebsite INT
-		,@SQL NVARCHAR(MAX)
 
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
 		,@IdAgent = CASE 
 			WHEN Recordtype = 2
-				THEN IdRecord
+				THEN IdAgent
 			ELSE NULL
 			END
-	FROM AppUser WITH (NOLOCK)
-	WHERE IdAppUser = @IdAppUser
+	FROM dbo.vw_AppUser_AppUserContexts WITH (NOLOCK)
+	WHERE IdAppUserContext = @IdAppUserContext
 
 	SELECT @IdWebsite = IdWebsite
 	FROM Cache_ParentAccounts WITH (NOLOCK)
@@ -45,6 +45,7 @@ BEGIN
 			)
 END
 GO
+
 GRANT EXEC
 	ON [dbo].usp_CRM_GetExpiredListingsDetailsQuickSearchResults
 	TO [crm]

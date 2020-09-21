@@ -14,7 +14,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_CreateCampaign_ListingSearch] @Name VARCHAR(500)
 	,@SerializedSearchParameters VARCHAR(MAX) = NULL
 	,@CreatedBy VARCHAR(50) = NULL
 	,@IdAccountGroup INT = NULL
-	,@IdAppUser INT = NULL
+	,@IdAppUserContext INT = NULL
 	,@Active BIT = 1
 	,@IdTemplate INT
 	,@AlertType INT
@@ -29,12 +29,13 @@ BEGIN
 		,@MinIdLead INT
 		,@MaxIdLead INT
 		,@IdLead INT
-		,@ClientDefaultIdTemplate INT
-		,@DefaultIdTemplate INT
+		,@IdAppUser INT
 
-	SELECT @IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
-	FROM [ext].[vw_AppUser]
-	WHERE IdAppUser = @IdAppUser
+	SELECT 
+		@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount),
+		@IdAppUser = IdAppUser
+	FROM [ext].[vw_AppUser_AppUserContexts]
+	WHERE IdAppUserContext = @IdAppUserContext
 
 	INSERT INTO CRM.dbo.Campaign
 		(Name, IdLead, Active, DateCreated, CreatedBy, IdCampaignType, IdAccountGroup, IdListing, IdAppUser, IdAccount)
@@ -74,10 +75,7 @@ BEGIN
 	FROM [ext].[vw_Cache_ParentAccounts]
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
-	
-	SET @ClientDefaultIdTemplate = (SELECT TOP 1 IdTemplate FROM Configuration_ListingSearchTemplates WHERE IdWebsite = @IdWebsite)
 
-	SET @DefaultIdTemplate = (SELECT TOP 1 IdTemplate FROM Configuration_ListingSearchTemplates WHERE IdWebsite = 0)
 
     IF EXISTS (
 			SELECT TOP 1 1
@@ -147,7 +145,7 @@ BEGIN
 		,ScheduleType
 		)
 	VALUES (
-		ISNULL(@Frequency,1)
+		@Frequency
 		,@SerializedSearchParameters
 		,@Name
 		,@IdLead
@@ -158,8 +156,8 @@ BEGIN
 		,@IdAccountGroup
 		,@IdAppUser
 		,@IdCampaign
-		,CASE WHEN (@AlertType = 0) THEN 5 ELSE @AlertType END
-		,CASE WHEN (@IdTemplate = 0) THEN COALESCE(@ClientDefaultIdTemplate,@DefaultIdTemplate,0) ELSE @IdTemplate END
+		,@AlertType
+		,@IdTemplate
 		,@ScheduleType
 		)
 

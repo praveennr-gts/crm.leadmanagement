@@ -9,22 +9,21 @@ IF OBJECT_ID('usp_CRM_AppendLeadActivity') IS NOT NULL
 	DROP PROCEDURE usp_CRM_AppendLeadActivity
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_AppendLeadActivity] @IdLead INT = NULL
-	,@IdLeadContact INT = NULL
-	,-- use @IdLeadContact to identify the lead for this activity if @IdLead is not available
-	@ActivityType INT
-	,@IdAgent NVARCHAR(50)
-	,@IdRecord NVARCHAR(50) = ''
-	,@Comments NVARCHAR(MAX)
-	,@IdContact INT = NULL
-	,-- which particular children contact is being contacted.
-	@IdAccount INT = NULL
-	,@IdAccountGroup INT = NULL
-	,@IdWebsite INT = NULL
-	,@IdAppUser INT = NULL
-	,@ActivityTypeQuestionAnswerTVP ActivityTypeQuestionAnswerTVP READONLY
-	,@AddedInUI BIT = 0
-    ,@IdContactTypeGroups VARCHAR(MAX) = ''	
+CREATE PROCEDURE [dbo].[usp_CRM_AppendLeadActivity]
+	@IdLead INT = NULL,
+	@IdLeadContact INT = NULL, -- use @IdLeadContact to identify the lead for this activity if @IdLead is not available
+	@ActivityType INT,
+	@IdAgent NVARCHAR(50),
+	@IdRecord NVARCHAR(50) = '',
+	@Comments NVARCHAR(MAX),
+	@IdContact INT = NULL, -- which particular children contact is being contacted.
+	@IdAccount INT = NULL,
+	@IdAccountGroup INT = NULL,
+	@IdWebsite INT = NULL,
+	@IdAppUser INT = NULL,
+	@ActivityTypeQuestionAnswerTVP ActivityTypeQuestionAnswerTVP READONLY,
+	@AddedInUI BIT = 0,
+    @IdContactTypeGroups VARCHAR(MAX) = ''	
 AS
 BEGIN
 	------------------------------------------------------------------------------------------------------
@@ -119,8 +118,8 @@ BEGIN
 			IF ISNULL(@IdAppUser, '') = ''
 				AND @IdWebsite = 434
 				SELECT @IdAppUser = IdAppuser
-				FROM dbo.AppUser
-				WHERE IdRecord = @IdAgent
+				FROM dbo.vw_AppUser_AppUserContexts
+				WHERE IdAgent = @IdAgent
 					AND IdAccountGroup = @IdAccountGroup
 					AND [dbo].[udf_CRM_GetPrimaryAccount](IdAccountGroup, IdAccount) = @IdAccount
 
@@ -696,7 +695,7 @@ BEGIN
 
 				--Get Authentication Key
 				SELECT @AuthenticationToken = AuthenticationToken
-				FROM dbo.AppUser
+				FROM dbo.vw_AppUser_AppUserContexts
 				WHERE IdAccount = @IdAccount
 					AND IdAccountGroup = @IdAccountGroup
 					AND RecordType = 3
@@ -762,7 +761,6 @@ BEGIN
 
 	RETURN @IdLeadActivity
 END
-
 GO
 
 GRANT EXEC

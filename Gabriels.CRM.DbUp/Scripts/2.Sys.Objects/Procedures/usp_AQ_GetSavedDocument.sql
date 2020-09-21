@@ -9,7 +9,6 @@ IF OBJECT_ID('usp_AQ_GetSavedDocument') IS NOT NULL
 GO
 
 CREATE PROCEDURE [dbo].[usp_AQ_GetSavedDocument]
-	---@IdListing VARCHAR(30),
 	@IdTask INT
 AS
 BEGIN
@@ -43,11 +42,12 @@ BEGIN
 	SELECT @IdAgent = CASE 
 			WHEN RecordType = 3
 				THEN ''
-			ELSE IdRecord
+			ELSE IdAgent
 			END
 		,@AgentName = FirstName + ' ' + LastName
-	FROM AppUser
+	FROM vw_AppUser_AppUserContexts
 	WHERE IdAppUser = @CreatedBy
+		AND DefaultContext = 1
 
 	IF @IdDocumentType = 1
 		SELECT DISTINCT IdDocument
@@ -66,7 +66,7 @@ BEGIN
 			,1 AS DocumentRequestType
 		FROM [dbo].PrintDocuments a
 		INNER JOIN Listing_PrintDocuments b ON a.IdDocument = b.IdPrintDocument
-		WHERE ---b.IdListing = @IdListing
+		WHERE 
 			ISNULL(Active, 'Y') = 'Y'
 			AND a.IdDocument = @IdListingDocument
 	ELSE IF @IdDocumentType = 2
