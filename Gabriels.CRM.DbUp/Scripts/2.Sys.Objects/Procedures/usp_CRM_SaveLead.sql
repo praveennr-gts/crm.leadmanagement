@@ -245,31 +245,57 @@ BEGIN
 		INNER JOIN Brokers_ManuallyEntered b
 			ON a.IdAccountGroup = b.IdAccountGroup
 			AND a.IdAccount = b.IdAccount
-		WHERE a.IdWebSite = @IdWebsite AND a.IdAccount = @IdAccount AND b.IdBroker = SUBSTRING(@IdRecord, CHARINDEX('-b-', @IdRecord) + 3, LEN(@IdRecord))
+		WHERE a.IdWebSite = @IdWebsite 
+			AND a.IdAccount = @IdAccount 
+			AND b.IdBroker = SUBSTRING(@IdRecord, CHARINDEX('-b-', @IdRecord) + 3, LEN(@IdRecord))
 
 		IF @IdAccountGroup = 10
 		BEGIN
-			SELECT @ContactIdAgent = IdAgent FROM ext.vw_SIRAffG1_Agents where AgentEmail1 = @BrokerEmail AND IdAccountGroup = @IdAccountGroup
+			SELECT
+				@ContactIdAgent = IdAgent 
+			FROM ext.vw_SIRAffG1_Agents 
+			WHERE AgentEmail1 = @BrokerEmail 
+				AND IdAccountGroup = @IdAccountGroup
 		END
 		ELSE IF @IdAccountGroup = 170
 		BEGIN
-			SELECT @ContactIdAgent = IdAgent FROM ext.vw_CIRE_Agents where AgentEmail1 = @BrokerEmail AND IdAccountGroup = @IdAccountGroup
+			SELECT 
+				@ContactIdAgent = IdAgent 
+			FROM ext.vw_CIRE_Agents 
+			WHERE AgentEmail1 = @BrokerEmail 
+				AND IdAccountGroup = @IdAccountGroup
 		END
 		ELSE IF @IdAccountGroup = 526
 		BEGIN
-			SELECT @ContactIdAgent = IdAgent FROM ext.vw_IndBrokersG2_Agents where AgentEmail1 = @BrokerEmail AND IdAccountGroup = @IdAccountGroup
+			SELECT 
+				@ContactIdAgent = IdAgent 
+			FROM ext.vw_IndBrokersG2_Agents 
+			WHERE AgentEmail1 = @BrokerEmail 
+				AND IdAccountGroup = @IdAccountGroup
 		END
 		ELSE IF @IdAccountGroup = 279
 		BEGIN
-			SELECT @ContactIdAgent = IdAgent FROM ext.vw_SIRAffG1_Agents where AgentEmail1 = @BrokerEmail AND IdAccountGroup = @IdAccountGroup
+			SELECT 
+				@ContactIdAgent = IdAgent 
+			FROM ext.vw_SIRAffG1_Agents 
+			WHERE AgentEmail1 = @BrokerEmail 
+				AND IdAccountGroup = @IdAccountGroup
 		END
 		ELSE IF @IdAccountGroup IN (524, 584, 605, 536)
 		BEGIN
-			SELECT @ContactIdAgent = IdAgent FROM ext.vw_IndBrokersG3_Agents where AgentEmail1 = @BrokerEmail AND IdAccountGroup = @IdAccountGroup
+			SELECT 
+				@ContactIdAgent = IdAgent 
+			FROM ext.vw_IndBrokersG3_Agents 
+			WHERE AgentEmail1 = @BrokerEmail 
+				AND IdAccountGroup = @IdAccountGroup
 		END
 		ELSE
 		BEGIN
-			SELECT @ContactIdAgent = IdAgent FROM ext.vw_IndBrokers_Agents where AgentEmail1 = @BrokerEmail AND IdAccountGroup = @IdAccountGroup
+			SELECT 
+				@ContactIdAgent = IdAgent 
+			FROM ext.vw_IndBrokers_Agents 
+			WHERE AgentEmail1 = @BrokerEmail 
+				AND IdAccountGroup = @IdAccountGroup
 		END
 	END
 
