@@ -9,7 +9,7 @@ IF OBJECT_ID('usp_CRM_GetEmailTemplateById') IS NOT NULL
 GO
 
 CREATE PROCEDURE [dbo].[usp_CRM_GetEmailTemplateById] @IdEmailTemplate INT
-	,@AuthenticationToken VARCHAR(500) = NULL
+	,@IdAppUserContext INT = NULL
 	,@IdAgents NVarCharTVP READONLY
 AS
 BEGIN
@@ -20,18 +20,23 @@ BEGIN
 		,@IdAppUser INT
 		,@AccountHierarchy NVARCHAR(200)
 		,@ListingDocumentSharing BIT = 0
+		,@AuthenticationToken VARCHAR(500)
+		,@IdRole INT
 
 	SELECT @IdAccount = IdAccount
 		,@IdAccountGroup = IdAccountGroup
 		,@IdAgent = CASE 
 			WHEN RecordType = 2
-				THEN IdRecord
+				THEN IdAgent
 			ELSE NULL
 			END
 		,@IdAppUser = IdAppUser
 		,@AccountHierarchy = AccountHierarchy
-	FROM dbo.AppUser WITH (NOLOCK)
-	WHERE AuthenticationToken = @AuthenticationToken
+		,@AuthenticationToken = AuthenticationToken
+		,@IdRole = ACR.IdRole
+	FROM [vw_AppUser_AppUserContexts] AC WITH (NOLOCK)
+	INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
+	WHERE AC.IdAppUserContext = @IdAppUserContext
 
 	SET @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
 
@@ -81,11 +86,11 @@ BEGIN
 								)
 							)
 						)
-					AND IdAccountGroup = @IdAccountGroup
+					AND a.IdAccountGroup = @IdAccountGroup
 					AND (
-						IdAccount = @IdAccount
-						OR IdAccount = 0
-						OR AccountHierarchy LIKE @AccountHierarchy + '%'
+						a.IdAccount = @IdAccount
+						OR a.IdAccount = 0
+						OR a.AccountHierarchy LIKE @AccountHierarchy + '%'
 						OR @AccountHierarchy LIKE a.AccountHierarchy + '%'
 						OR @ListingDocumentSharing = 1
 						)
@@ -111,21 +116,69 @@ BEGIN
 			FROM EmailTemplate_Users
 			) b ON a.IdEmailTemplate = b.IdEmailTemplate
 			AND b.RowNo = 1
+		LEFT JOIN EmailTemplateShare ETS WITH (NOLOCK) ON a.IdEmailTemplate = ETS.IdTemplate
+		LEFT JOIN RegionAccountsLink RAL WITH (NOLOCK) ON RAL.IdRegion = ETS.IdRegion
+		LEFT JOIN Cache_ParentAccounts CPA WITH (NOLOCK) ON RAL.IdAccountGroup = CPA.IdAccountGroup
+			AND RAL.IdAccount = CPA.IdAccount
 		WHERE a.IdEmailTemplate = @IdEmailTemplate
 			AND (
 				(
 					(
-						IdAccount = @IdAccount
-						OR IdAccount = 0
-						OR AccountHierarchy LIKE @AccountHierarchy + '%'
+						a.IdAccount = @IdAccount
+						OR a.IdAccount = 0
+						OR a.AccountHierarchy LIKE @AccountHierarchy + '%'
 						OR @AccountHierarchy LIKE a.AccountHierarchy + '%'
 						OR @ListingDocumentSharing = 1
+						OR (
+							1 = CASE 
+								WHEN ISNULL(ETS.IdOffice, '') <> ''
+									AND ISNULL(ETS.IdRole, '') <> ''
+									AND ISNULL(ETS.IdRegion, '') <> ''
+									AND ETS.IdOffice = @IdAccount
+									AND ETS.IdRole = @IdRole
+									THEN 1
+								WHEN ISNULL(ETS.IdOffice, '') <> ''
+									AND ISNULL(ETS.IdRole, '') <> ''
+									AND ISNULL(ETS.IdRegion, '') = ''
+									AND ETS.IdOffice = @IdAccount
+									AND ETS.IdRole = @IdRole
+									THEN 1
+								WHEN ISNULL(ETS.IdOffice, '') <> ''
+									AND ISNULL(ETS.IdRole, '') = ''
+									AND ISNULL(ETS.IdRegion, '') <> ''
+									AND ETS.IdOffice = @IdAccount
+									THEN 1
+								WHEN ISNULL(ETS.IdOffice, '') = ''
+									AND ISNULL(ETS.IdRole, '') <> ''
+									AND ISNULL(ETS.IdRegion, '') <> ''
+									AND ETS.IdRole = @IdRole
+									AND @AccountHierarchy LIKE CPA.AccountHierarchy + '%'
+									THEN 1
+								WHEN ISNULL(ETS.IdOffice, '') = ''
+									AND ISNULL(ETS.IdRole, '') <> ''
+									AND ISNULL(ETS.IdRegion, '') = ''
+									AND ETS.IdRole = @IdRole
+									THEN 1
+								WHEN ISNULL(ETS.IdOffice, '') <> ''
+									AND ISNULL(ETS.IdRole, '') = ''
+									AND ISNULL(ETS.IdRegion, '') = ''
+									AND ETS.IdOffice = @IdAccount
+									THEN 1
+								WHEN ISNULL(ETS.IdOffice, '') = ''
+									AND ISNULL(ETS.IdRole, '') = ''
+									AND ISNULL(ETS.IdRegion, '') <> ''
+									AND @AccountHierarchy LIKE CPA.AccountHierarchy + '%'
+									THEN 1
+								ELSE 0
+								END
+							)
 						)
-					AND IdAccountGroup = @IdAccountGroup
+					AND a.IdAccountGroup = @IdAccountGroup
 					AND (
 						CreatedBy = ISNULL(@IdAgent, '')
 						OR b.IdAppUser = @IdAppUser
 						OR IsShared = 1
+						OR ETS.IdTemplate = a.IdEmailTemplate
 						OR (
 							@ListingDocumentSharing = 1
 							AND CreatedBy IN (
@@ -140,11 +193,11 @@ BEGIN
 						)
 					)
 				OR (
-					IdAccount = 0
-					AND IdAccountGroup = 0
+					a.IdAccount = 0
+					AND a.IdAccountGroup = 0
 					)
 				OR (
-					IdAccountGroup = 10
+					a.IdAccountGroup = 10
 					AND IdEmailTemplateType = 1010
 					)
 				OR IdEmailTemplateType = 1000
