@@ -1156,8 +1156,16 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				"features.bedrooms", "features.baths", "account", "meta.idWeb", "meta.type", "agents.id"
 			};
 
-			var listingESInfoList = await _listingsDAL.GetFilteredListingsAsync(new[] {user.WebsiteAccountHierarchy},
-				_configurationBL.GetIdClientsForListings(), user.ListingsQueryAccountFilterType, filters, fields,
+			var accountHierarchy = user.WebsiteAccountHierarchy;
+			var listingsQueryAccountFilterType = user.ListingsQueryAccountFilterType;
+			if (_configurationBL.IsConfigurationFeatureEnabled("enableMatchedListingsFromRegionalClients"))
+			{
+				accountHierarchy = user.Website.CorpWebsiteAccountHierarchy;
+				listingsQueryAccountFilterType = ListingsQueryType.UseAccountHierarchyAndIdClient;
+			}
+
+			var listingESInfoList = await _listingsDAL.GetFilteredListingsAsync(new[] { accountHierarchy },
+				_configurationBL.GetIdClientsForListings(), listingsQueryAccountFilterType, filters, fields,
 				ElasticSearchType.Listings, recordsFrom, recordsTo - recordsFrom, "IdAgents", false);
 
 			var listingESList = Mapper.Map<IEnumerable<ListingES>>(listingESInfoList.Item1);
