@@ -11,7 +11,7 @@ GO
 CREATE PROCEDURE [dbo].[usp_CRM_UploadContact] @IdAgent VARCHAR(50)
 	,@IdAccount INT
 	,@IdAccountGroup INT
-	,@IdAppUser INT = NULL
+	,@IdAppUserContext INT = NULL
 	,@UploadContactTVP UploadContactTVP ReadOnly
 AS
 BEGIN
@@ -27,6 +27,7 @@ BEGIN
 			,@DateAdded DATETIME = GETDATE()
 			,@FeatureConfiguration VARCHAR(MAX)
 			,@ConvertToLead BIT = 0
+			,@IdAppUser INT
 		DECLARE @Contacts_Changed TABLE (
 			IdContact INT
 			,IdAccountGroup INT
@@ -46,6 +47,10 @@ BEGIN
 			)
 		DECLARE @Lead TABLE (IdLead INT)
 
+		SELECT @IdAppUser = IdAppUser
+		FROM AppUser_Contexts
+		WHERE IdAppUserContext = @IdAppUserContext
+
 		SELECT @IdWebsite = IdWebsite
 		FROM Cache_ParentAccounts WITH (NOLOCK)
 		WHERE IdAccountGroup = @IdAccountGroup
@@ -53,8 +58,8 @@ BEGIN
 
 		SELECT @IdAgentAccount = IdAccount
 			,@IdAgentAppUser = IdAppUser
-		FROM AppUser WITH (NOLOCK)
-		WHERE IdRecord = @IdAgent
+		FROM [vw_AppUser_AppUserContexts] WITH (NOLOCK)
+		WHERE IdAgent = @IdAgent
 			AND IdAccountGroup = @IdAccountGroup
 			AND Active = 'Y'
 
@@ -119,9 +124,9 @@ BEGIN
 				)
 		BEGIN
 			SELECT @AssignmentType = CASE 
-					WHEN dbo.udf_IsUserAuthorized(@IdAppUser, 'has-clearing-center-consultant-behavior') = 1
+					WHEN dbo.udf_IsUserAuthorized(@IdAppUserContext, 'has-clearing-center-consultant-behavior') = 1
 						THEN 'clearing-center'
-					WHEN dbo.udf_IsUserAuthorized(@IdAppUser, 'has-city-realty-consultant-behavior') = 1
+					WHEN dbo.udf_IsUserAuthorized(@IdAppUserContext, 'has-city-realty-consultant-behavior') = 1
 						THEN 'city-realty'
 					END
 
@@ -224,13 +229,11 @@ BEGIN
 		LEFT JOIN Cache_Agent CA WITH (NOLOCK) ON ISNULL(UC.AgentEmail, '') <> ''
 			AND UC.AgentEmail = CA.AgentEmail
 			AND CA.IdWebsite = @IdWebsite
-		LEFT JOIN AppUser A WITH (NOLOCK) ON CA.AgentEmail = A.Email
+		LEFT JOIN [vw_AppUser_AppUserContexts] A WITH (NOLOCK) ON CA.AgentEmail = A.Email
 			AND A.Active = 'Y'
+			AND A.DefaultContext = 1
 			AND CA.IdAccountGroup = A.IdAccountGroup
-			AND (
-				CA.IdAgent = A.IdRecord
-				OR CA.GTSAgentId = A.GTSAgentId
-				)
+			AND CA.IdAgent = A.IdAgent
 		LEFT JOIN Configuration_WebsitePrimaryAccount CW WITH (NOLOCK) ON CW.IdWebsite = @IdWebsite
 
 		UPDATE #Contacts
@@ -905,7 +908,7 @@ BEGIN
 		SELECT 0
 			,C.IdContact
 			,0
-			,4542
+			,40
 		FROM #Contacts C
 		LEFT JOIN [Lead] L WITH (NOLOCK) ON C.IdContact = L.IdContact
 		WHERE (
@@ -921,7 +924,7 @@ BEGIN
 		SELECT DISTINCT C.IdContact
 			,CCT.IdContactType
 		FROM Contact_ContactTypes CCT WITH (NOLOCK)
-		INNER JOIN #Contacts C ON CCT.[NAME] = 'Undefined'
+		INNER JOIN #Contacts C ON CCT.[NAME] = 'Residential Buyer'
 		LEFT JOIN ContactTypes CT WITH (NOLOCK) ON C.IdContact = CT.IdContact
 		INNER JOIN Configuration_Website_ContactTypes CWC WITH (NOLOCK) ON (
 				CWC.IdWebsite = @IdWebsite
@@ -1198,7 +1201,7 @@ BEGIN
 		INNER JOIN @Lead T ON L.IdLead = T.IdLead
 
 		DELETE C
-		FROM BuyerPreference C
+		FROM ContactPreference C
 		INNER JOIN #Contacts T ON C.IdContact = T.IdContact
 		WHERE T.ActionType = 'INSERT'
 			OR ISNULL(T.ResidentialBudget, 0) <> 0
@@ -1280,7 +1283,6 @@ BEGIN
 			,@Message Error
 	END CATCH
 END
-
 GO
 
 GRANT EXEC

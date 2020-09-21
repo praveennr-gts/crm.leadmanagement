@@ -22,11 +22,31 @@ BEGIN
 		,@ClientIdWebsite INT
 		,@IdWebsite INT
 		,@NonPrimaryClientCheck BIT = 0
+		,@IdAppUserContext INT = NULL
+
+	SELECT @IdAppUserContext = IdAppUserContext
+	FROM AppUser_Contexts
+	WHERE IdAppUser = @IdAppUser
+		AND IsActive = 1
+
+	IF @IdAppUserContext IS NULL
+		SELECT @IdAppUserContext = IdAppUserContext
+		FROM AppUser_Contexts
+		WHERE IdAppUser = @IdAppUser
+			AND IsDefault = 1
+
+	UPDATE AppUser_Contexts
+	SET IsActive = 0
+	WHERE IdAppUser = @IdAppUser
+
+	UPDATE AppUser_Contexts
+	SET IsActive = 1
+	WHERE IdAppUserContext = @IdAppUserContext
 
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
-	FROM Appuser
-	WHERE IdAppuser = @IdAppUser
+	FROM AppUser_Contexts
+	WHERE IdAppUserContext = @IdAppUserContext
 
 	SELECT @ClientIdWebsite = ClientIdWebsite
 		,@IdWebsite = IdWebsite
@@ -63,15 +83,14 @@ BEGIN
 	FROM AppUser_Contexts AC WITH (NOLOCK)
 	INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
 	INNER JOIN Role_Features RF WITH (NOLOCK) ON RF.IdRole = ACR.IdRole
-	WHERE AC.IdAppUser = @IdAppUser
-		AND Ac.IsDefault = 1
+	WHERE AC.IdAppUserContext = @IdAppUserContext
 
 	SELECT @TeamName = CA.TeamName
 		,@ReferenceAgentId = CA.IdAgentForeignKey
 	FROM Cache_Agent CA WITH (NOLOCK)
-	INNER JOIN AppUser A WITH (NOLOCK) ON CA.IdAgent = A.IdRecord
+	INNER JOIN AppUser_Contexts A WITH (NOLOCK) ON CA.IdAgent = A.IdAgent
 		AND CA.IdAccountGroup = A.IdAccountGroup
-	WHERE A.IdAppUser = @IdAppUser;;
+	WHERE A.IdAppUserContext = @IdAppUserContext;;
 
 	WITH UserIdentification (
 		IdAppUser
@@ -84,8 +103,8 @@ BEGIN
 			,IdAccountGroup
 			,IdAccount
 			,[dbo].[udf_CRM_GetPrimaryAccount](IdAccountGroup, IdAccount)
-		FROM dbo.AppUser WITH (NOLOCK)
-		WHERE IdAppUser = @IdAppUser
+		FROM dbo.AppUser_Contexts WITH (NOLOCK)
+		WHERE IdAppUserContext = @IdAppUserContext
 		)
 	SELECT IdAppUser = a.IdAppUser
 		,Email = a.Email
@@ -93,7 +112,7 @@ BEGIN
 		,LastName = a.LastName
 		,IdAccountGroup = UserIdentification.IdAccountGroup
 		,IdAccount = UserIdentification.PrimaryAccount
-		,IdRecord = a.IdRecord
+		,IdRecord = a.IdAgent
 		,RecordType = a.RecordType
 		,FacebookUrl = a.FacebookUrl
 		,TwitterUrl = a.TwitterUrl
@@ -143,7 +162,8 @@ BEGIN
 		,ReferenceAgentId = @ReferenceAgentId
 		,ProfileRoundelImageUrl = ISNULL(ap.ProfileRoundelImageUrl, ap.ProfileImageUrl)
 	FROM UserIdentification
-	INNER JOIN dbo.AppUser a WITH (NOLOCK) ON UserIdentification.IdAppUser = a.IdAppUser
+	INNER JOIN dbo.vw_AppUser_AppUserContexts a WITH (NOLOCK) ON UserIdentification.IdAppUser = a.IdAppUser
+		AND ActiveContext = 1
 	LEFT JOIN dbo.AppUser_GoogleSync ag WITH (NOLOCK) ON a.IdAppUser = ag.IdAppUser
 	LEFT JOIN dbo.AppUser_ExchangeSync ae WITH (NOLOCK) ON a.IdAppUser = ae.IdAppUser
 	LEFT JOIN dbo.Configuration_Feature b WITH (NOLOCK) ON a.IdAccountGroup = b.IdAccountGroup

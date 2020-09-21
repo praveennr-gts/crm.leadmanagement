@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_CRM_UpdateContactSharedIdAppUser') IS NOT NULL
 	DROP PROCEDURE usp_CRM_UpdateContactSharedIdAppUser
 GO
 
-CREATE PROCEDURE usp_CRM_UpdateContactSharedIdAppUser @IdAppUser INT
+CREATE PROCEDURE [dbo].[usp_CRM_UpdateContactSharedIdAppUser] @IdAppUserContext INT
 	,@IdContact INT
 	,@SharedIdAppUsers IntTVP READONLY
 AS
@@ -16,13 +16,17 @@ BEGIN
 	DECLARE @IdAgent VARCHAR(50) = NULL
 		,@ContactIdAppUser INT
 
-	SELECT @IdAgent = CASE WHEN RecordType > 2 THEN NULL ELSE IdRecord END
-	FROM dbo.AppUser WITH (NOLOCK)
-	WHERE IdAppUser = @IdAppUser
+	SELECT @IdAgent = CASE 
+			WHEN RecordType > 2
+				THEN NULL
+			ELSE IdAgent
+			END
+	FROM dbo.vw_AppUser_AppUserContexts WITH (NOLOCK)
+	WHERE IdAppUserContext = @IdAppUserContext
 
 	SELECT @ContactIdAppUser = b.IdAppUser
 	FROM Contact a
-	INNER JOIN AppUser b ON a.IdAgent = b.IdRecord
+	INNER JOIN vw_AppUser_AppUserContexts b ON a.IdAgent = b.IdAgent
 		AND a.IdAccountGroup = b.IdAccountGroup
 	WHERE a.IdContact = @IdContact
 

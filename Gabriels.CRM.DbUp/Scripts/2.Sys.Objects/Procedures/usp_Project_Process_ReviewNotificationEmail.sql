@@ -1,4 +1,3 @@
-/****** Object:  StoredProcedure [dbo].[usp_Project_Process_ReviewNotificationEmail]    Script Date: 11/23/2018 05:31:45 ******/
 SET ANSI_NULLS ON
 GO
 
@@ -11,7 +10,7 @@ GO
 
 CREATE PROCEDURE [dbo].[usp_Project_Process_ReviewNotificationEmail] -- 148,3
 	@IdTask INT
-	,@IdAppUser INT
+	,@IdAppUserContext INT
 AS
 BEGIN
 	SET NOCOUNT ON;
@@ -20,6 +19,12 @@ BEGIN
 		BEGIN TRANSACTION
 
 		SET XACT_ABORT ON
+
+		DECLARE @IdAppUser INT
+
+		SELECT @IdAppUser = IdAppUser
+		FROM AppUser_Contexts
+		WHERE IdAppUserContext = @IdAppUserContext
 
 		IF NOT EXISTS (
 				SELECT 1
@@ -83,7 +88,7 @@ BEGIN
 
 			SELECT @IdAccountGroup = IdAccountGroup
 				,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
-			FROM dbo.AppUser WITH (NOLOCK)
+			FROM dbo.AppUser_Contexts WITH (NOLOCK)
 			WHERE IdAppUser = @Creator
 
 			SELECT @Logo = TemplateHeaderLogo
@@ -155,7 +160,7 @@ BEGIN
 					,IdSMTPConfig = 100
 					,CCAddress = ''
 					,BCCAddress = ''
-				FROM dbo.Appuser ap
+				FROM dbo.[vw_AppUser_AppUserContexts] ap
 				INNER JOIN #Users bp ON ap.IdAppUser = bp.IdAppUser
 				WHERE bp.idappuser IN (
 						SELECT IdAppUser
