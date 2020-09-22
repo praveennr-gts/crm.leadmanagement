@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_CRM_DeleteCampaign_ListingSearch') IS NOT NULL
 	DROP PROCEDURE usp_CRM_DeleteCampaign_ListingSearch
 GO
 
-ALTER PROCEDURE [dbo].[usp_CRM_DeleteCampaign_ListingSearch]
+CREATE PROCEDURE [dbo].[usp_CRM_DeleteCampaign_ListingSearch]
 	@IdCampaign INT,
 	@IdAgent VARCHAR(50),
 	@IdAppUserContext INT
