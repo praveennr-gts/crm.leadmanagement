@@ -557,12 +557,12 @@ namespace Gabriels.CRM.LeadManagement
 
         #region DeleteListingSearchCampaign
 
-        public static bool DeleteListingSearchCampaign(int idAppUser, int idCampaign, string idAgent)
+        public static bool DeleteListingSearchCampaign(int idAppUserContext, int idCampaign, string idAgent)
         {
             var parameters = new List<SqlParameter>
             {
                 new SqlParameter("@IdCampaign", idCampaign),
-                new SqlParameter("@IdAppUser", idAppUser),
+                new SqlParameter("@IdAppUser", idAppUserContext),
                 new SqlParameter("@IdAgent", idAgent)
             };
 
