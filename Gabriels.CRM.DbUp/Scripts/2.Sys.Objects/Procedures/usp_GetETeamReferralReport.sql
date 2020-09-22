@@ -248,7 +248,10 @@ BEGIN
 			ISNULL(@IdRegion, '') = ''
 			OR (
 				ISNULL(@IdRegion, '') <> ''
-				AND a.AccountHierarchy LIKE AH.AccountHierarchy + '%'
+				AND (
+					a.AccountHierarchy LIKE AH.AccountHierarchy + '/%'
+					OR a.AccountHierarchy = AH.AccountHierarchy
+					)
 				)
 			)
 
