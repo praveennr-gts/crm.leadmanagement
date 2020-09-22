@@ -58,10 +58,10 @@ BEGIN
 		,@Email = ISNULL(Email, '')
 		,@Phone = ISNULL(Phone, '')
 		,@IdAgent = ISNULL(CASE 
-				WHEN (IdAgent LIKE '%-a-%')
-					THEN LTRIM(RTRIM(REPLACE(SUBSTRING(IdAgent, CHARINDEX('-a-', IdAgent), LEN(IdAgent)), '-a-', '')))
-				ELSE IdAgent
-				END, '')
+						WHEN (IdAgent LIKE '%-a-%')
+							THEN LTRIM(RTRIM(REPLACE(SUBSTRING(IdAgent, CHARINDEX('-a-', IdAgent), LEN(IdAgent)), '-a-', '')))
+						ELSE IdAgent
+						END, '')
 	FROM dbo.Cache_MyPortfolio
 	WHERE IdUser = @IdUser
 
@@ -88,25 +88,25 @@ BEGIN
 	FROM Cache_ParentAccounts
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
-
+		
 	IF EXISTS (
-			SELECT TOP 1 1
-			FROM Configuration_StopLeadIncoming WITH (NOLOCK)
-			WHERE (
-					(
-						IdAccountGroup = @IdAccountgroup
-						AND IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
-						)
-					OR IdWebsite = @IdWebsite
+		SELECT TOP 1 1
+		FROM Configuration_StopLeadIncoming WITH (NOLOCK)
+		WHERE (
+				(
+					IdAccountGroup = @IdAccountgroup
+					AND IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
 					)
-				AND PortfolioLeads = 1
-				AND FromIdWebsite = @IdWebsite
-			)
+				OR IdWebsite = @IdWebsite
+				)
+			AND PortfolioLeads = 1
+			AND FromIdWebsite = @IdWebsite
+		)
 	BEGIN
 		COMMIT TRANSACTION
 
 		RETURN
-	END
+	END	
 
 	IF @IdAccountGroup = 526
 		SET @LeadFlag = 'Company Lead'
@@ -283,17 +283,18 @@ BEGIN
 				ELSE 0
 				END
 		FROM #Email
-
+		
 		IF (
-				@IdContactType IS NOT NULL
-				AND ISNULL(@IdAgent, '') = ''
-				)
-			INSERT INTO ContactTypes (
-				IdContact
-				,IdContactType
-				)
-			SELECT @IdContact
-				,@IdContactType
+			@IdContactType IS NOT NULL
+			AND ISNULL(@IdAgent, '') = ''
+			)
+		INSERT INTO ContactTypes (
+			IdContact
+			,IdContactType
+			)
+		SELECT @IdContact
+			,@IdContactType
+
 
 		----------------------------------
 		-- New Lead
@@ -535,16 +536,18 @@ BEGIN
 			SET @IdCampaign = SCOPE_IDENTITY()
 
 			SELECT @AuthenticationToken = AuthenticationToken
-			FROM dbo.AppUser WITH (NOLOCK)
+			FROM dbo.vw_AppUser_AppUserContexts WITH (NOLOCK)
 			WHERE (
 					IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
 					AND IdAccountGroup = @IdAccountGroup
 					AND RecordType = 3
+					AND DefaultContext = 1
 					)
 				OR (
 					IdAccount = 0
 					AND IdAccountGroup = @IdAccountGroup
 					AND RecordType = 4
+					AND DefaultContext = 1
 					)
 
 			EXEC dbo.usp_Utility_PushDripCampaignQueue @IdContacts = @IdContact

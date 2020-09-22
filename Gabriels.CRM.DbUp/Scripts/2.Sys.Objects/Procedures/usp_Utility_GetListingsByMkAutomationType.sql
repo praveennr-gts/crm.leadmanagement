@@ -8,7 +8,8 @@ IF OBJECT_ID('usp_Utility_GetListingsByMkAutomationType') IS NOT NULL
 	DROP PROCEDURE usp_Utility_GetListingsByMkAutomationType
 GO
 
-CREATE PROCEDURE [dbo].[usp_Utility_GetListingsByMkAutomationType] @MkAutomationType INT
+CREATE PROCEDURE [dbo].[usp_Utility_GetListingsByMkAutomationType]
+	@MkAutomationType INT
 AS
 BEGIN
 	SELECT a.IdMkListingAutomation
@@ -22,7 +23,7 @@ BEGIN
 	INNER JOIN vw_CMS_WebsiteURLsPerId b ON a.IdWebsite = b.IdWebsite
 		AND b.IsDefault = 1
 	INNER JOIN MkAutomation_Settings c ON a.IdWebsite = c.IdWebsite
-	INNER JOIN AppUser d ON c.IdAppUser = d.IdAppUser
+	INNER JOIN dbo.vw_AppUser_AppUserContexts d ON c.IdAppUser = d.IdAppUser AND d.DefaultContext = 1
 	INNER JOIN Configuration_AccountGroupCRMUrlAssociation e ON d.IdAccountGroup = e.IdAccountGroup
 		AND (
 			e.IdAccount = dbo.udf_CRM_GetPrimaryAccount(d.IdAccountGroup, d.IdAccount)

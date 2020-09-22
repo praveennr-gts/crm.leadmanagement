@@ -8,7 +8,8 @@ IF OBJECT_ID('usp_CRM_KuperSIR_DealClosed_Notification') IS NOT NULL
 	DROP PROCEDURE usp_CRM_KuperSIR_DealClosed_Notification
 GO
 
-CREATE  PROCEDURE [dbo].[usp_CRM_KuperSIR_DealClosed_Notification] @IdDeal INT
+CREATE PROCEDURE [dbo].[usp_CRM_KuperSIR_DealClosed_Notification]
+	@IdDeal INT
 AS
 BEGIN
 	DECLARE @Body VARCHAR(MAX)
@@ -30,26 +31,26 @@ BEGIN
 
 	SET @AgentName = (
 			SELECT ISNULL(FirstName + ' ' + LastName, '')
-			FROM dbo.Appuser A WITH (NOLOCK)
-			INNER JOIN Deal B WITH (NOLOCK) ON A.IdRecord = B.IdAgentlist
+			FROM dbo.vw_AppUser_AppUserContexts A WITH (NOLOCK)
+			INNER JOIN Deal B WITH (NOLOCK) ON A.IdAgent = B.IdAgentlist
 			WHERE IdDeal = @IdDeal
 			)
 	SET @AgentName1 = (
 			SELECT ISNULL(FirstName + ' ' + LastName, '')
-			FROM dbo.Appuser A WITH (NOLOCK)
-			INNER JOIN Deal B WITH (NOLOCK) ON A.IdRecord = B.IdAgentBuy
+			FROM dbo.vw_AppUser_AppUserContexts A WITH (NOLOCK)
+			INNER JOIN Deal B WITH (NOLOCK) ON A.IdAgent = B.IdAgentBuy
 			WHERE IdDeal = @IdDeal
 			)
 	SET @AgentEmail = (
 			SELECT ISNULL(a.Email, '')
-			FROM dbo.Appuser A WITH (NOLOCK)
-			INNER JOIN Deal B WITH (NOLOCK) ON A.IdRecord = B.IdAgentlist
+			FROM dbo.vw_AppUser_AppUserContexts A WITH (NOLOCK)
+			INNER JOIN Deal B WITH (NOLOCK) ON A.IdAgent = B.IdAgentlist
 			WHERE IdDeal = @IdDeal
 			)
 	SET @AgentEmail1 = (
 			SELECT ISNULL(a.Email, '')
-			FROM dbo.Appuser A WITH (NOLOCK)
-			INNER JOIN Deal B WITH (NOLOCK) ON A.IdRecord = B.IdAgentBuy
+			FROM dbo.vw_AppUser_AppUserContexts A WITH (NOLOCK)
+			INNER JOIN Deal B WITH (NOLOCK) ON A.IdAgent = B.IdAgentBuy
 			WHERE IdDeal = @IdDeal
 			)
 	SET @AgentEmail2 = ISNULL(@AgentEmail, @AgentEmail1)

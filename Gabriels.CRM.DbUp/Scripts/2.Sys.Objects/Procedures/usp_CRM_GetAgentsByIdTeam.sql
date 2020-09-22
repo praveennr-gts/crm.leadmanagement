@@ -8,7 +8,8 @@ IF OBJECT_ID('usp_CRM_GetAgentsByIdTeam') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetAgentsByIdTeam
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_GetAgentsByIdTeam] @IdTeam NVARCHAR(400)
+CREATE PROCEDURE [dbo].[usp_CRM_GetAgentsByIdTeam] 
+	@IdTeam NVARCHAR(400)
 AS
 BEGIN
 	DECLARE @IdAccountGroup INT
@@ -52,12 +53,15 @@ BEGIN
 			ELSE 1
 			END AS Active
 	FROM dbo.TeamAgentAssociation a WITH (NOLOCK)
-	INNER JOIN dbo.Cache_Agent b WITH (NOLOCK) ON a.IdAgent = b.IdAgent
-	LEFT JOIN dbo.Configuration_CorpRegionWebsiteMapping CC WITH (NOLOCK) ON CC.CorpIdWebsite = @IdWebsite
-	LEFT JOIN dbo.AppUser ap ON b.IdAgent = ap.IdRecord
-		AND b.IdAccountGroup = ap.IdAccountGroup
-		AND b.IdAccount = ap.IdAccount
-		AND ap.Active = 'Y'
+		INNER JOIN dbo.Cache_Agent b WITH (NOLOCK) 
+			ON a.IdAgent = b.IdAgent
+		LEFT JOIN dbo.Configuration_CorpRegionWebsiteMapping CC WITH (NOLOCK) 
+			ON CC.CorpIdWebsite = @IdWebsite
+		LEFT JOIN dbo.vw_AppUser_AppUserContexts ap
+			ON b.IdAgent = ap.IdAgent
+			AND b.IdAccountGroup = ap.IdAccountGroup
+			AND b.IdAccount = ap.IdAccount
+			AND ap.Active = 'Y'			
 	WHERE a.IdTeam = @IdTeam
 		AND (
 			b.IdWebsite = @IdWebsite

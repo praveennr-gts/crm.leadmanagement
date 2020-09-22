@@ -9,17 +9,27 @@ GO
 
 CREATE PROCEDURE [dbo].[usp_Project_GetTaskDetailsByIdParentTask]
 	@IdParentTask INT,
-	@IdAppUser INT	
+	@IdAppUserContext INT	
 AS
 BEGIN
 	
 	SET NOCOUNT ON;
 
 	
-	DECLARE @IdRecordType INT,@IdAccount INT,@IdAccountGroup INT,
-	@IdWebsite INT, @IdClosedTaskStatus INT
+	DECLARE @IdRecordType INT,
+		@IdAccount INT,
+		@IdAccountGroup INT,
+		@IdWebsite INT,
+		@IdClosedTaskStatus INT,
+		@IdAppUser INT
 
-	SELECT @IdRecordType=RecordType,@IdAccount=IdAccount,@IdAccountGroup=IdAccountGroup FROM AppUser where IdAppUser=@IdAppUser
+	SELECT 
+		@IdRecordType = RecordType,
+		@IdAccount = IdAccount,
+		@IdAccountGroup = IdAccountGroup,
+		@IdAppUser = IdAppUser
+	FROM dbo.vw_AppUser_AppUserContexts
+	WHERE IdAppUserContext = @IdAppUserContext
 
 
     BEGIN TRY

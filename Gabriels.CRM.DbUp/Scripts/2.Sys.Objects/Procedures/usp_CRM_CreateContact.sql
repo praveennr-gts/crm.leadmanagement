@@ -8,7 +8,8 @@ IF OBJECT_ID('usp_CRM_CreateContact') IS NOT NULL
 	DROP PROCEDURE usp_CRM_CreateContact
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_CreateContact] @IdAgent VARCHAR(50)
+CREATE PROCEDURE [dbo].[usp_CRM_CreateContact] 
+	@IdAgent VARCHAR(50)
 	,@IdAccount INT
 	,@IdAccountGroup INT
 	,@FirstName NVARCHAR(100)
@@ -80,7 +81,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_CreateContact] @IdAgent VARCHAR(50)
 	,@ContactNotes ContactNoteTVP readonly
 	,@IdLevelOfInterest INT = NULL
 	,@Referral DECIMAL(4, 2) = NULL
-	,@IdAppUser INT = NULL
+	,@IdAppUserContext INT = NULL
 	,@SellerIdListing NVARCHAR(25) = NULL
 	,@SellerAddress1 NVARCHAR(150) = NULL
 	,@SellerAddress2 NVARCHAR(150) = NULL
@@ -213,8 +214,8 @@ BEGIN
 				WHERE IdWebsite = @IdWebsite
 				)
 			SELECT @IdAccount = IdAccount
-			FROM AppUser WITH (NOLOCK)
-			WHERE IdRecord = @IdAgent
+			FROM vw_AppUser_AppUserContexts WITH (NOLOCK)
+			WHERE IdAgent = @IdAgent
 				AND IdAccountGroup = @IdAccountGroup
 
 		IF EXISTS (
@@ -939,28 +940,29 @@ BEGIN
 						SELECT @EndDate = CONVERT(DATETIME, CONVERT(VARCHAR, @CurrentYear) + '-' + CONVERT(VARCHAR, @BirthMonth) + '-' + CONVERT(VARCHAR, @Birthday1) + ' 09:30:00')
 					END
 
-					IF @IdAppUser IS NULL
-						SELECT @IdAppUser = idappuser
-						FROM appuser
-						WHERE idaccountgroup = @IdAccountGroup
-							AND dbo.Udf_crm_getprimaryaccount(idaccountgroup, idaccount) = @IdAccount
-							AND idrecord = @IdAgent
-							AND active = 'Y'
+					IF @IdAppUserContext IS NULL
+						SELECT @IdAppUserContext = IdAppUserContext
+						FROM vw_AppUser_AppUserContexts
+						WHERE IdAccountGroup = @IdAccountGroup
+							AND dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @IdAccount
+							AND IdAgent = @IdAgent
+							AND Active = 'Y'
 
-					IF @IdAppUser IS NULL
-						SELECT @IdAppUser = idappuser
-						FROM appuser
-						WHERE idaccountgroup = @IdAccountGroup
-							AND dbo.Udf_crm_getprimaryaccount(idaccountgroup, idaccount) = @IdAccount
-							AND dbo.Udf_isuserauthorized(idappuser, 'view-calendar') = 1
-							AND active = 'Y'
+					IF @IdAppUserContext IS NULL
+						SELECT @IdAppUserContext = IdAppUserContext
+						FROM vw_AppUser_AppUserContexts
+						WHERE IdAccountGroup = @IdAccountGroup
+							AND dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @IdAccount
+							AND dbo.udf_IsUserAuthorized(IdAppUser, 'view-calendar') = 1
+							AND Active = 'Y'
 
 					SET @EventName = ISNULL(@FirstName, '') + ' ' + ISNULL(@LastName, '') + ' Birthday'
 
-					EXEC Usp_crm_createcalendarevent @IdAccountGroup = @IdAccountGroup
+					EXEC usp_CRM_CreateCalendarEvent 
+						@IdAccountGroup = @IdAccountGroup
 						,@IdAccount = @IdAccount
 						,@IdAgent = @IdAgent
-						,@IdAppUser = @IdAppUser
+						,@IdAppUserContext = @IdAppUserContext
 						,@IdEventType = 10
 						,@Title = @EventName
 						,@Description = @EventName
@@ -1011,28 +1013,29 @@ BEGIN
 						SELECT @EndDate = CONVERT(DATETIME, CONVERT(VARCHAR, @CurrentYear) + '-' + CONVERT(VARCHAR, @AnniversaryMonth) + '-' + CONVERT(VARCHAR, @AnniversaryDay) + ' 09:30:00')
 					END
 
-					IF @IdAppUser IS NULL
-						SELECT @IdAppUser = idappuser
-						FROM appuser
-						WHERE idaccountgroup = @IdAccountGroup
-							AND dbo.Udf_crm_getprimaryaccount(idaccountgroup, idaccount) = @IdAccount
-							AND idrecord = @IdAgent
-							AND active = 'Y'
+					IF @IdAppUserContext IS NULL
+						SELECT @IdAppUserContext = IdAppUserContext
+						FROM vw_AppUser_AppUserContexts
+						WHERE IdAccountGroup = @IdAccountGroup
+							AND dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @IdAccount
+							AND IdAgent= @IdAgent
+							AND Active = 'Y'
 
-					IF @IdAppUser IS NULL
-						SELECT @IdAppUser = idappuser
-						FROM appuser
-						WHERE idaccountgroup = @IdAccountGroup
-							AND dbo.Udf_crm_getprimaryaccount(idaccountgroup, idaccount) = @IdAccount
-							AND dbo.Udf_isuserauthorized(idappuser, 'view-calendar') = 1
-							AND active = 'Y'
+					IF @IdAppUserContext IS NULL
+						SELECT @IdAppUserContext = IdAppUserContext
+						FROM vw_AppUser_AppUserContexts
+						WHERE IdAccountGroup = @IdAccountGroup
+							AND dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @IdAccount
+							AND dbo.udf_IsUserAuthorized(IdAppUser, 'view-calendar') = 1
+							AND Active = 'Y'
 
 					SET @EventName = ISNULL(@FirstName, '') + ' ' + ISNULL(@LastName, '') + ' Anniversary'
 
-					EXEC Usp_crm_createcalendarevent @IdAccountGroup = @IdAccountGroup
+					EXEC usp_CRM_CreateCalendarEvent 
+						@IdAccountGroup = @IdAccountGroup
 						,@IdAccount = @IdAccount
 						,@IdAgent = @IdAgent
-						,@IdAppUser = @IdAppUser
+						,@IdAppUserContext = @IdAppUserContext
 						,@IdEventType = 10
 						,@Title = @EventName
 						,@Description = @EventName
@@ -1083,21 +1086,21 @@ BEGIN
 						SELECT @EndDate = CONVERT(DATETIME, CONVERT(VARCHAR, @CurrentYear) + '-' + CONVERT(VARCHAR, @PurchaseMonth) + '-' + CONVERT(VARCHAR, @PurchaseMonth) + ' 09:30:00')
 					END
 
-					IF @IdAppUser IS NULL
-						SELECT @IdAppUser = idappuser
-						FROM appuser
-						WHERE idaccountgroup = @IdAccountGroup
-							AND dbo.Udf_crm_getprimaryaccount(idaccountgroup, idaccount) = @IdAccount
-							AND idrecord = @IdAgent
-							AND active = 'Y'
+					IF @IdAppUserContext IS NULL
+						SELECT @IdAppUserContext = IdAppUserContext
+						FROM vw_AppUser_AppUserContexts
+						WHERE IdAccountGroup = @IdAccountGroup
+							AND dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @IdAccount
+							AND IdAgent = @IdAgent
+							AND Active = 'Y'
 
-					IF @IdAppUser IS NULL
-						SELECT @IdAppUser = idappuser
-						FROM appuser
-						WHERE idaccountgroup = @IdAccountGroup
-							AND dbo.Udf_crm_getprimaryaccount(idaccountgroup, idaccount) = @IdAccount
+					IF @IdAppUserContext IS NULL
+						SELECT @IdAppUserContext = IdAppUserContext
+						FROM vw_AppUser_AppUserContexts
+						WHERE IdAccountGroup = @IdAccountGroup
+							AND dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @IdAccount
 							AND dbo.Udf_isuserauthorized(idappuser, 'view-calendar') = 1
-							AND active = 'Y'
+							AND Active = 'Y'
 
 					SET @EventName = CASE 
 							WHEN @IdPurchaseType = 1
@@ -1107,10 +1110,11 @@ BEGIN
 							ELSE ISNULL(@FirstName, '') + ' ' + ISNULL(@LastName, '') + 'Purchase Date'
 							END
 
-					EXEC Usp_crm_createcalendarevent @IdAccountGroup = @IdAccountGroup
+					EXEC usp_CRM_CreateCalendarEvent 
+						@IdAccountGroup = @IdAccountGroup
 						,@IdAccount = @IdAccount
 						,@IdAgent = @IdAgent
-						,@IdAppUser = @IdAppUser
+						,@IdAppUserContext = @IdAppUserContext
 						,@IdEventType = 10
 						,@Title = @EventName
 						,@Description = @EventName

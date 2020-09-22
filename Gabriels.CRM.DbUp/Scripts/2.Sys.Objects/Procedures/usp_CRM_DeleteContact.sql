@@ -9,15 +9,17 @@ IF OBJECT_ID('usp_CRM_DeleteContact') IS NOT NULL
 GO
 
 CREATE PROCEDURE [dbo].[usp_CRM_DeleteContact] @IdContact INT
-	,@IdAppUser INT
+	,@IdAppUserContext INT
 	,@IsAdminMode BIT = 0
 AS
 BEGIN
 	DECLARE @IdAgent VARCHAR(50)
+		,@IdAppUser INT
 
-	SELECT @IdAgent = IdRecord
-	FROM AppUser
-	WHERE IdAppUser = @IdAppUser
+	SELECT @IdAgent = IdAgent
+		,@IdAppUser = IdAppUser
+	FROM AppUser_Contexts
+	WHERE IdAppUser = @IdAppUserContext
 
 	IF EXISTS (
 			SELECT 1
