@@ -13,7 +13,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_GetAgentsByIdAppUserContext] @IdAppUserContext I
 	,@Count INT = 20
 AS
 BEGIN
-	DECLARE @IdWebsite INT		
+	DECLARE @IdWebsite INT
 		,@IdAgent VARCHAR(50) = NULL
 		,@IsPrimaryAccount BIT = 0
 		,@IdAccount INT
@@ -22,18 +22,17 @@ BEGIN
 		,@IdAccountGroup INT
 
 	SELECT @IdWebsite = ClientIdWebSite
-		,@IdAccountGroup = b.IdAccountGroup		
+		,@IdAccountGroup = b.IdAccountGroup
 		,@IdAgent = CASE 
-			WHEN c.RecordType > 2
+			WHEN b.RecordType > 2
 				THEN NULL
-			ELSE IdRecord
+			ELSE b.IdAgent
 			END
-		,@IdAccount = c.IdAccount
-		,@AccountHierarchy = c.AccountHierarchy
+		,@IdAccount = b.IdAccount
+		,@AccountHierarchy = b.AccountHierarchy
 	FROM Cache_ParentAccounts a WITH (NOLOCK)
-	INNER JOIN AppUser_Contexts b WITH (NOLOCK) ON a.IdAccountGroup = b.IdAccountGroup
+	INNER JOIN [vw_AppUser_AppUserContexts] b WITH (NOLOCK) ON a.IdAccountGroup = b.IdAccountGroup
 		AND a.IdAccount = b.IdAccount
-	INNER JOIN AppUser c WITH (NOLOCK) ON b.IdAppUser = c.IdAppUser
 	WHERE b.IdAppUserContext = @IdAppUserContext
 
 	IF EXISTS (
@@ -46,28 +45,28 @@ BEGIN
 	END
 
 	INSERT INTO @IdConsultants
-	SELECT A.IdRecord
-	FROM Appuser A
-	INNER JOIN AppUser_Contexts AC ON A.IdAppUser = AC.IdAppUser
+	SELECT AC.IdAgent
+	FROM [vw_AppUser_AppUserContexts] AC
 	INNER JOIN AppUser_Context_Roles ACR ON AC.IdAppUserContext = ACR.IdAppUserContext
 	INNER JOIN RolePermissions RP ON RP.IdRole = ACR.IdRole
 	INNER JOIN [Permissions] P ON P.IdPermission = RP.IdPermission
-	WHERE A.IdAccountGroup = @IdAccountGroup
-		AND A.Active = 'Y'
+	WHERE AC.IdAccountGroup = @IdAccountGroup
+		AND AC.Active = 'Y'
 		AND P.[Key] IN (
 			'has-city-realty-consultant-behavior'
 			,'has-clearing-center-consultant-behavior'
 			)
-		AND A.AccountHierarchy LIKE @AccountHierarchy + '%'
+		AND AC.AccountHierarchy LIKE @AccountHierarchy + '%'
 
 	SELECT TOP (@Count) IdAgent = LOWER(a.IdAgent)
 		,AgentName = ISNULL(a.AgentNameFirst, '') + ISNULL(' ' + a.AgentNameLast, '')
 	FROM dbo.Cache_Agent a WITH (NOLOCK)
-	LEFT JOIN dbo.AppUser b WITH (NOLOCK) ON a.IdAgent = b.IdRecord
+	LEFT JOIN dbo.vw_AppUser_AppUserContexts b WITH (NOLOCK) ON a.IdAgent = b.IdAgent
 		AND a.IdAccount = b.IdAccount
 		AND a.IdAccountGroup = b.IdAccountGroup
 		AND b.Active = 'Y'
-	LEFT JOIN @IdConsultants c ON c.[Value] = b.IdRecord
+		AND b.DefaultContext = 1
+	LEFT JOIN @IdConsultants c ON c.[Value] = b.IdAgent
 	LEFT JOIN dbo.Configuration_CorpRegionWebsiteMapping CC WITH (NOLOCK) ON a.IdWebsite = CC.RegionIdWebsite
 	WHERE (
 			a.IdWebsite = @IdWebsite

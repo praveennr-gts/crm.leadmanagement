@@ -9,7 +9,7 @@ IF OBJECT_ID('usp_CRM_GetDealById') IS NOT NULL
 GO
 
 CREATE PROCEDURE [dbo].[usp_CRM_GetDealById] @IdDeal INT
-	,@AuthenticationToken VARCHAR(500) = NULL
+	,@IdAppUserContext INT = NULL
 AS
 BEGIN
 	--08/27/15: Adjust dates with UTC offset for display
@@ -29,15 +29,15 @@ BEGIN
 		,@IdAccountGroup = a.IdAccountGroup
 		,@IdAgent = CASE 
 			WHEN RecordType = 2
-				THEN IdRecord
+				THEN IdAgent
 			ELSE NULL
 			END
 		,@AccountHierarchy = a.AccountHierarchy
 		,@IdWebsite = b.ClientIdWebSite
-	FROM AppUser a WITH (NOLOCK)
+	FROM [vw_AppUser_AppUserContexts] a WITH (NOLOCK)
 	INNER JOIN Cache_ParentAccounts b WITH (NOLOCK) ON a.IdAccountGroup = b.IdAccountGroup
 		AND a.IdAccount = b.IdAccount
-	WHERE AuthenticationToken = @AuthenticationToken
+	WHERE IdAppUserContext = @IdAppUserContext
 
 	------------------------------------------------------
 	-- Account Details

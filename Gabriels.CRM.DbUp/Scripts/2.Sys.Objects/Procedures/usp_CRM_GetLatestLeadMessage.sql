@@ -1,4 +1,3 @@
-
 SET ANSI_NULLS ON
 GO
 
@@ -28,13 +27,12 @@ BEGIN
 		,@IdAccountGroup = A.IdAccountGroup
 		,@IdAgent = CASE 
 			WHEN A.RecordType = 2
-				THEN A.IdRecord
+				THEN A.IdAgent
 			ELSE NULL
 			END
 		,@IdAppUser = A.IdAppUser
-	FROM AppUser A WITH (NOLOCK)
-	INNER JOIN AppUser_Contexts AC WITH (NOLOCK) ON A.IdAppUser = AC.IdAppUser
-	WHERE AC.IdAppUserContext = @IdAppUserContext
+	FROM [vw_AppUser_AppUserContexts] A WITH (NOLOCK)
+	WHERE A.IdAppUserContext = @IdAppUserContext
 
 	--08/21/15: Adjust DateCreated with UTC offset for display
 	SELECT TOP (@RecordCount) Name = ISNULL(ct.Firstname, '') + ' ' + ISNULL(ct.LastName, '')
@@ -53,15 +51,19 @@ BEGIN
 		,PropertyLink = CASE 
 			WHEN a.IdRecord LIKE '180-l-%'
 				THEN 'https://www.sothebysrealty.com/eng/sales/detail/' + a.IdRecord
-			ELSE coalesce(a.ReferrerUrl,c.PropertyLink, '')
+			ELSE coalesce(a.ReferrerUrl, c.PropertyLink, '')
 			END
 		,IdContact = ct.IdContact
 	FROM dbo.LeadRecordAssociation a WITH (NOLOCK)
 	INNER JOIN dbo.Lead b WITH (NOLOCK) ON a.IdLead = b.IdLead
 	INNER JOIN dbo.Contact ct WITH (NOLOCK) ON b.IdContact = ct.IdContact
 	LEFT JOIN dbo.RecordLookup c WITH (NOLOCK) ON a.IdRecord = c.IdRecord
-	LEFT JOIN dbo.Contact_Users cu WITH (NOLOCK) ON ct.IdContact = cu.IdContact AND cu.SharedIdAppUser = @IdAppUser
-	WHERE (ct.IdAgent = ISNULL(@IdAgent, ct.IdAgent) OR cu.IdContact IS NOT NULL)
+	LEFT JOIN dbo.Contact_Users cu WITH (NOLOCK) ON ct.IdContact = cu.IdContact
+		AND cu.SharedIdAppUser = @IdAppUser
+	WHERE (
+			ct.IdAgent = ISNULL(@IdAgent, ct.IdAgent)
+			OR cu.IdContact IS NOT NULL
+			)
 		AND (
 			ct.IdAccount = @IdAccount
 			OR @IdAccount = 0
@@ -86,7 +88,6 @@ BEGIN
 			END
 	ORDER BY a.DateCreated DESC
 END
-
 GO
 
 GRANT EXEC

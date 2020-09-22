@@ -13,7 +13,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_EWS_UpdateContact] @IdContact INT
 	,@Email VARCHAR(200)
 	,@Phone VARCHAR(100)
 	,@DateModified DATETIME
-	,@AuthenticationToken VARCHAR(500)
+	,@IdAppUserContext VARCHAR(500)
 	,@SyncProviderType INT = 1
 AS
 BEGIN
@@ -24,35 +24,38 @@ BEGIN
 		,@LastName VARCHAR(200)
 		,@AccountHierarchy NVARCHAR(200)
 
-	IF ISNULL(@Name,'')<>''
-		Begin
-		SET @FirstName = LTRIM(RTRIM(left(@Name, len(@Name)-CHARINDEX(' ', REVERSE(@Name))))) 
-		SET @LastName = LTRIM(RTRIM(substring(@Name, len(@Name)-CHARINDEX(' ', REVERSE(@Name))+2, len(@Name))))
-		End
+	IF ISNULL(@Name, '') <> ''
+	BEGIN
+		SET @FirstName = LTRIM(RTRIM(left(@Name, len(@Name) - CHARINDEX(' ', REVERSE(@Name)))))
+		SET @LastName = LTRIM(RTRIM(substring(@Name, len(@Name) - CHARINDEX(' ', REVERSE(@Name)) + 2, len(@Name))))
+	END
 
 	SELECT @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](IdAccountGroup, IdAccount)
 		,@IdAccountGroup = IdAccountGroup
 		,@IdAgent = CASE 
 			WHEN RecordType = 2
-				THEN IdRecord
+				THEN IdAgent
 			ELSE NULL
 			END
-		,@AccountHierarchy = AccountHierarchy	
-	FROM dbo.AppUser WITH (NOLOCK)
-	WHERE AuthenticationToken = @AuthenticationToken
+		,@AccountHierarchy = AccountHierarchy
+	FROM dbo.[vw_AppUser_AppUserContexts] WITH (NOLOCK)
+	WHERE IdAppUserContext = @IdAppUserContext
 
 	IF EXISTS (
 			SELECT 1
 			FROM Contact WITH (NOLOCK)
 			WHERE IdAccountGroup = @IdAccountGroup
-				AND (IdAccount = @IdAccount OR AccountHierarchy LIKE @AccountHierarchy+'%')
+				AND (
+					IdAccount = @IdAccount
+					OR AccountHierarchy LIKE @AccountHierarchy + '%'
+					)
 				AND IdContact = @IdContact
 				AND IdAgent = ISNULL(@IdAgent, IdAgent)
 			)
 	BEGIN
 		UPDATE Contact
-		SET FirstName = ISNULL(@FirstName,FirstName)
-			,LastName  = ISNULL(@LastName,LastName)
+		SET FirstName = ISNULL(@FirstName, FirstName)
+			,LastName = ISNULL(@LastName, LastName)
 			,DateModified = @DateModified
 		WHERE IdContact = @IdContact
 
@@ -116,7 +119,6 @@ BEGIN
 			,Getdate()
 	END
 END
-
 GO
 
 GRANT EXEC

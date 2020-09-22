@@ -22,12 +22,11 @@ BEGIN
 		,@IdTemplate INT
 		,@IsTeamTemplate BIT
 
-	SELECT @IdAppUser = b.IdAppUser
-		,@IdWebsite = c.IdWebsite
+	SELECT @IdAppUser = a.IdAppUser
+		,@IdWebsite = b.IdWebsite
 	FROM dbo.AppUser_Contexts a WITH (NOLOCK)
-	INNER JOIN dbo.AppUser b WITH (NOLOCK) ON a.IdAppUser = b.IdAppUser
-	INNER JOIN dbo.Cache_ParentAccounts c WITH (NOLOCK) ON b.IdAccountGroup = c.IdAccountGroup
-		AND b.IdAccount = c.IdAccount
+	INNER JOIN dbo.Cache_ParentAccounts b WITH (NOLOCK) ON a.IdAccountGroup = b.IdAccountGroup
+		AND a.IdAccount = b.IdAccount
 	WHERE a.IdAppUserContext = @IdAppUserContext
 
 	SELECT @IsTeamTemplate = CASE 

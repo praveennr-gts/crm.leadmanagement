@@ -26,10 +26,8 @@ BEGIN
 
 	SELECT @IdAccountGroup = a.IdAccountgroup
 		,@IdAccount = a.IdAccount
-	FROM Appuser a WITH (NOLOCK)
-	INNER JOIN AppUser_Contexts b WITH (NOLOCK) ON a.IdAppUser = b.IdAppuser
-	INNER JOIN AppUser_Context_Roles c WITH (NOLOCK) ON b.IdAppUserContext = c.IdAppUserContext
-	WHERE C.IdAppUserContext = @IdAppUserContext
+	FROM AppUser_Contexts a WITH (NOLOCK)
+	WHERE a.IdAppUserContext = @IdAppUserContext
 
 	SELECT @IdWebsite = Idwebsite
 		,@Clientidwebsite = ClientIdWebSite
