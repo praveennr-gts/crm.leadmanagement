@@ -411,7 +411,7 @@ namespace LeadManagement.ajax
 					if (!string.IsNullOrEmpty(xmlFilters)) //no errors
 					{
 						idCampaign = CampaignController.AddLeadCampaign(
-							currentUser.IdAppUser,
+							currentUser.CurrentContext.IdAppUserContext,
 							currentUser.IdAccountGroup,
 							currentUser.IdUser,
 							ActionParameters.GetString("Name"),

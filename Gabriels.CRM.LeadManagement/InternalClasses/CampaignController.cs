@@ -494,7 +494,7 @@ namespace Gabriels.CRM.LeadManagement
         /// <param name="serializedSearchParameters"></param>
         /// <param name="active"></param>
         /// <returns></returns>
-        public static int AddLeadCampaign(int idAppUser,
+        public static int AddLeadCampaign(int idAppUserContext,
             int idAccountGroup,
             string createdBy,
             string name,
@@ -510,7 +510,7 @@ namespace Gabriels.CRM.LeadManagement
 
 			var parameters = new List<SqlParameter>
             {
-                new SqlParameter("@IdAppUser", idAppUser),
+                new SqlParameter("@IdAppUserContext", idAppUserContext),
                 new SqlParameter("@Name", name),
                 new SqlParameter("@SerializedSearchParameters", serializedSearchParameters),
                 new SqlParameter("@IdAccountGroup", idAccountGroup),
@@ -546,7 +546,7 @@ namespace Gabriels.CRM.LeadManagement
             catch (Exception ex)
             {
                 ExceptionLogger.LogException(new CRMException(
-                    $"AddLeadCompaign Lead {idAppUser}-{serializedSearchParameters}", ex));
+                    $"AddLeadCompaign Lead {idAppUserContext}-{serializedSearchParameters}", ex));
             }
 
             return 0;
