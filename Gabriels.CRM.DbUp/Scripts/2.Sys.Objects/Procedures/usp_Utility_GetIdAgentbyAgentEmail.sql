@@ -20,9 +20,10 @@ BEGIN
 	INNER JOIN Cache_ParentAccounts b ON a.IdAccountGroup = b.IdAccountGroup
 		AND a.IdAccount = b.IdAccount
 		AND a.IdWebsite = b.ClientIdWebSite
-	LEFT JOIN AppUser c ON a.IdAccountGroup = c.IdAccountGroup
+	LEFT JOIN dbo.vw_AppUser_AppUserContexts c ON a.IdAccountGroup = c.IdAccountGroup
 		AND a.IdAccount = c.IdAccount
-		AND a.IdAgent = c.IdRecord
+		AND a.IdAgent = c.IdAgent
+		AND c.DefaultContext = 1
 	WHERE (
 			AgentEmail = @AgentEmail
 			OR AgentEmail = REPLACE(@AgentEmail, '@sothebysrealty.com', '@sir.com')

@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_CRM_GetAgentTeams') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetAgentTeams
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_GetAgentTeams] @IdAppUser INT
+CREATE PROCEDURE [dbo].[usp_CRM_GetAgentTeams] @IdAppUserContext INT
 	,@RecordsFrom INT = 0
 	,@RecordsTo INT = NULL
 	,@SearchTerm VARCHAR(128) = NULL
@@ -31,10 +31,10 @@ BEGIN
 		)
 
 	SELECT @ChildRole = CASE 
-			WHEN dbo.udf_IsUserAuthorized(@IdAppUser, 'has-city-realty-manager-behavior') = 1
+			WHEN dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'has-city-realty-manager-behavior') = 1
 				THEN 'City Realty Consultant'
 			ELSE CASE 
-					WHEN dbo.udf_IsUserAuthorized(@IdAppUser, 'has-clearing-center-manager-behavior') = 1
+					WHEN dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'has-clearing-center-manager-behavior') = 1
 						THEN 'Clearing Center Consultant'
 					END
 			END
@@ -43,15 +43,15 @@ BEGIN
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(a.IdAccountGroup, a.IdAccount)
 		,@IdAgent = CASE 
 			WHEN RecordType = 2
-				THEN IdRecord
+				THEN IdAgent
 			ELSE NULL
 			END
 		,@IdWebsite = cp.ClientIdWebSite
 		,@AccountHierarchy = a.AccountHierarchy
-	FROM AppUser a WITH (NOLOCK)
+	FROM dbo.vw_AppUser_AppUserContexts a WITH (NOLOCK)
 	INNER JOIN Cache_ParentAccounts CP WITH (NOLOCK) ON a.IdAccount = CP.IdAccount
 		AND a.IdAccountGroup = CP.IdAccountGroup
-	WHERE IdAppUser = @IdAppUser
+	WHERE IdAppUser = @IdAppUserContext
 
 	SET @RecordsTo = ISNULL(@RecordsTo, @RecordsFrom + @MaxAllowedRecords - 1);
 
@@ -68,9 +68,9 @@ BEGIN
 				CA.IdWebsite = @IdWebsite
 				OR CA.IdWebsite = CC.RegionIdWebsite
 				)
-		LEFT JOIN AppUser ap ON a.IdAgent = ap.IdRecord
-			AND ap.IdAccountGroup = @IdAccountGroup
-		LEFT JOIN AppUser_Contexts auc ON ap.IdAppUser = auc.IdAppUser AND auc.IsDefault = 1
+		LEFT JOIN AppUser_Contexts auc ON a.IdAgent = auc.IdAgent
+			AND auc.IdAccountGroup = @IdAccountGroup
+			AND auc.IsDefault = 1
 		LEFT JOIN AppUser_Context_Roles aucr ON aucr.IdAppUserContext = auc.IdAppUserContext
 		LEFT JOIN Roles r WITH (NOLOCK) ON aucr.IdRole = r.IdRole
 			AND r.IdWebsite = @IdWebsite
@@ -80,7 +80,7 @@ BEGIN
 				t.IdAccount = @IdAccount
 				OR @IdAccount = 0
 				OR CA.AccountHierarchy LIKE @AccountHierarchy + '%'
-				OR ap.AccountHierarchy LIKE @AccountHierarchy + '%'
+				OR auc.AccountHierarchy LIKE @AccountHierarchy + '%'
 				)
 			AND t.IdAccountGroup = @IdAccountGroup
 			AND (

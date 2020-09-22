@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_CRM_GetDeals') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetDeals
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_GetDeals] @IdAppuser INT
+CREATE PROCEDURE [dbo].[usp_CRM_GetDeals] @IdAppuserContext INT
 	,@RecordsFrom INT = 0
 	,@RecordsTo INT = NULL
 	,@SearchTerm VARCHAR(128) = NULL
@@ -27,21 +27,23 @@ BEGIN
 		,@IdAgent VARCHAR(50) = NULL
 		,@AccountHierarchy NVARCHAR(200)
 		,@IdWebsite INT
+		,@IdAppUser INT
 
 	SELECT @IdAccountGroup = a.IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(a.IdAccountGroup, a.IdAccount)
 		,@AccountHierarchy = a.AccountHierarchy
 		,@IdWebsite = b.ClientIdWebSite
-	FROM AppUser a WITH (NOLOCK)
+		,@IdAppUser = IdAppUser
+	FROM AppUser_Contexts a WITH (NOLOCK)
 	INNER JOIN Cache_ParentAccounts b WITH (NOLOCK) ON a.IdAccountGroup = b.IdAccountGroup
 		AND a.IdAccount = b.IdAccount
-	WHERE IdAppuser = @IdAppuser
+	WHERE IdAppuserContext = @IdAppuserContext
 
-	SELECT @IdAgent = AU.IdRecord
-	FROM Appuser AU WITH (NOLOCK)
-	INNER JOIN Cache_Agent CA WITH (NOLOCK) ON AU.IdRecord = CA.IdAgent
+	SELECT @IdAgent = AU.IdAgent
+	FROM AppUser_Contexts AU WITH (NOLOCK)
+	INNER JOIN Cache_Agent CA WITH (NOLOCK) ON AU.IdAgent = CA.IdAgent
 		AND AU.IdAccountGroup = CA.IdAccountGroup
-	WHERE AU.IdAppuser = @IdAppuser
+	WHERE AU.IdAppuserContext = @IdAppuserContext
 
 	DECLARE @TeamAgents TABLE (
 		IdAgent NVARCHAR(50)
@@ -59,23 +61,24 @@ BEGIN
 	INNER JOIN Roles R ON ACR.IdRole = R.IdRole
 	WHERE AC.IdAccountGroup = @IdAccountGroup
 		AND AC.IdAccount = @IdAccount
-		AND AC.IdAppUser = @IdAppUser
+		AND AC.IdAppuserContext = @IdAppuserContext
 		AND R.RoleName IN (
 			'Clearing Center Manager'
 			,'City Realty Manager'
-			)
+			)		
 
 	IF (@ChildRole IS NOT NULL)
 		INSERT INTO @TeamAgents
-		SELECT A.IdRecord
-			,A.IdAppUser
-		FROM Appuser A
-		INNER JOIN AppUser_Contexts AC ON A.IdAppUser = AC.IdAppUser
+		SELECT AC.IdAgent
+			,AC.IdAppUser
+		FROM dbo.vw_AppUser_AppUserContexts AC 
 		INNER JOIN AppUser_Context_Roles ACR ON AC.IdAppUserContext = ACR.IdAppUserContext
 		INNER JOIN Roles R ON ACR.IdRole = R.IdRole
 		WHERE AC.IdAccountGroup = @IdAccountGroup
 			AND AC.IdAccount = @IdAccount
 			AND R.RoleName = @ChildRole
+			AND AC.DefaultContext = 1
+			AND AC.Active = 'Y'
 
 	-- max number of records allowed to be returned
 	DECLARE @MaxAllowedRecords INT = 100

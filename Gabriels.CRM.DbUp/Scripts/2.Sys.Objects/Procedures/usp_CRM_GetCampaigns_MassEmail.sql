@@ -8,13 +8,24 @@ IF OBJECT_ID('usp_CRM_GetCampaigns_MassEmail') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetCampaigns_MassEmail
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_GetCampaigns_MassEmail] ---581,NULL,0
-	@IdAccountGroup INT
-	,-- IdAgent is uniquely identified under each IdAccountGroup
-	@IdAgent NVARCHAR(50) = NULL
-	,@IdAccount INT = NULL
+CREATE PROCEDURE [dbo].[usp_CRM_GetCampaigns_MassEmail] @IdAppUserContext INT
 AS
 BEGIN
+	DECLARE @IdAccountGroup INT
+		,-- IdAgent is uniquely identified under each IdAccountGroup
+		@IdAgent NVARCHAR(50) = NULL
+		,@IdAccount INT = NULL
+
+	SELECT @IdAccountGroup = @IdAccountGroup
+		,@IdAccount = @IdAccount
+		,@IdAgent = CASE 
+			WHEN RecordType = 2
+				THEN IdAgent
+			ELSE NULL
+			END
+	FROM dbo.vw_AppUser_AppUserContexts
+	WHERE IdAppUserContext = @IdAppUserContext
+
 	SELECT a.IdCampaign
 		,a.ValidationStatus
 		,COUNT(*) AS CNT
@@ -39,7 +50,8 @@ BEGIN
 			END
 		,EmailBounced = ISNULL(g.CNT, 0)
 	FROM dbo.Campaign a
-	INNER JOIN dbo.AppUser b ON a.IdAppUser = b.IdAppUser
+	INNER JOIN dbo.AppUser_Contexts b ON a.IdAppUser = b.IdAppUser
+		AND b.IsDefault = 1
 	LEFT JOIN #T c ON a.IdCampaign = c.IdCampaign
 		AND c.ValidationStatus = 0
 	LEFT JOIN #T d ON a.IdCampaign = d.IdCampaign
