@@ -562,7 +562,7 @@ namespace Gabriels.CRM.LeadManagement
             var parameters = new List<SqlParameter>
             {
                 new SqlParameter("@IdCampaign", idCampaign),
-                new SqlParameter("@IdAppUser", idAppUserContext),
+                new SqlParameter("@IdAppUserContext", idAppUserContext),
                 new SqlParameter("@IdAgent", idAgent)
             };
 
