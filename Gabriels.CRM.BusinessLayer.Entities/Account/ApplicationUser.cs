@@ -126,7 +126,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Account
 
 		public virtual HashSet<string> Permissions { get; set; }
 
-		public bool IsAgent => RecordType == RecordType.Agent || !string.IsNullOrEmpty(CurrentContext.IdAgent);
+		public bool IsAgent => RecordType == RecordType.Agent;
 
 		public ListingsQueryType ListingsQueryAccountFilterType { get; set; }
 
