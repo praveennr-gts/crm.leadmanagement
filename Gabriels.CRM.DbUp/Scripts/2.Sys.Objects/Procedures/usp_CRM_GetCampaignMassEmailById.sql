@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_CRM_GetCampaignMassEmailById') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetCampaignMassEmailById
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_GetCampaignMassEmailById] @IdCampaign INT, @IdAppUser INT
+CREATE PROCEDURE [dbo].[usp_CRM_GetCampaignMassEmailById] @IdCampaign INT, @IdAppUserContext INT
 AS
 BEGIN
 
@@ -32,10 +32,10 @@ BEGIN
 		,@AuthenticationToken = A.AuthenticationToken
 		,@IdAgent = CA.IdAgent
 		,@AccountHierarchy = A.AccountHierarchy
-	FROM AppUser A WITH (NOLOCK)
-	LEFT JOIN Cache_Agent CA WITH (NOLOCK) ON CA.IdAgent = A.IdRecord
+	FROM [vw_AppUser_AppUserContexts] A WITH (NOLOCK)
+	LEFT JOIN Cache_Agent CA WITH (NOLOCK) ON CA.IdAgent = A.IdAgent
 		AND CA.IdAccountGroup = A.IdAccountGroup
-	WHERE A.IdAppUser = @IdAppUser
+	WHERE A.IdAppuserContext = @IdAppUserContext
 
 	SELECT @IdWebsite = IdWebsite
 	FROM Cache_ParentAccounts CP WITH (NOLOCK)
@@ -49,10 +49,10 @@ BEGIN
 			)
 	BEGIN
 		SELECT @ChildRole = CASE 
-				WHEN dbo.udf_IsUserAuthorized(@IdAppUser, 'has-clearing-center-manager-behavior') = 1
+				WHEN dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'has-clearing-center-manager-behavior') = 1
 					THEN 'Clearing Center Consultant'
 				ELSE CASE 
-						WHEN dbo.udf_IsUserAuthorized(@IdAppUser, 'has-city-realty-manager-behavior') = 1
+						WHEN dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'has-city-realty-manager-behavior') = 1
 							THEN 'City Realty Consultant'
 						END
 				END
@@ -63,14 +63,14 @@ BEGIN
 
 			INSERT INTO @ChildRoles
 			SELECT AC.IdAgent
-			FROM AppUser_Contexts AC WITH (NOLOCK)
-			INNER JOIN Appuser A WITH (NOLOCK) ON AC.IdAppUser = A.IdAppUser
-			INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext AND IsDefault = 1
+			FROM [vw_AppUser_AppUserContexts] AC
+			INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
 			INNER JOIN Roles R WITH (NOLOCK) ON ACR.IdRole = R.IdRole
-			WHERE A.Active = 'Y'
-				AND A.IdAccountGroup = @IdAccountGroup
+			WHERE AC.Active = 'Y'
+				AND AC.IdAccountGroup = @IdAccountGroup
 				AND R.IdWebsite = @IdWebsite
 				AND R.RoleName = @ChildRole
+				AND AC.DefaultContext = 1
 		END
 	END
 
@@ -79,7 +79,7 @@ BEGIN
 	IF EXISTS (
 			SELECT TOP 1 1
 			FROM dbo.Campaign a WITH (NOLOCK)
-			LEFT JOIN dbo.AppUser b WITH (NOLOCK) ON a.IdAppUser = b.IdAppUser
+			LEFT JOIN dbo.AppUser_Contexts b WITH (NOLOCK) ON a.IdAppUser = b.IdAppUser
 			LEFT JOIN dbo.Queue_DripEmail qd WITH (NOLOCK) ON a.IdCampaign = qd.IdCampaign
 			LEFT JOIN @ChildRoles CR ON CR.IdAgent = a.CreatedBy
 			WHERE a.IdCampaign = @IdCampaign
@@ -134,6 +134,5 @@ BEGIN
 END
 GO
 
-GRANT EXEC
-	ON [dbo].usp_CRM_GetCampaignMassEmailById
-	TO [crm]
+GRANT EXEC ON usp_CRM_GetCampaignMassEmailById TO crm
+GO
