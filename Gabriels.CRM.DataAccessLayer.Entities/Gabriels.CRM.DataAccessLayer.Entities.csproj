@@ -205,6 +205,7 @@
     <Compile Include="RecordES\Agent\Elements\ListingInfoForChannel.cs" />
     <Compile Include="RecordES\Agent\Elements\PriceRange.cs" />
     <Compile Include="RecordES\Agent\Elements\Team.cs" />
+    <Compile Include="RecordES\Serialization\StringToArrayConverter.cs" />
     <Compile Include="ServiceProviders\ServiceProviderCategoryInfo.cs" />
     <Compile Include="ServiceProviders\ServiceProviderInfo.cs" />
     <Compile Include="ServiceProviders\ServiceProviderReviewInfo.cs" />
