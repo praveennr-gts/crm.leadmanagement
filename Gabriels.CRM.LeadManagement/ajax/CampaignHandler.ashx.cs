@@ -411,7 +411,7 @@ namespace LeadManagement.ajax
 					if (!string.IsNullOrEmpty(xmlFilters)) //no errors
 					{
 						idCampaign = CampaignController.AddLeadCampaign(
-							currentUser.IdAppUser,
+							currentUser.CurrentContext.IdAppUserContext,
 							currentUser.IdAccountGroup,
 							currentUser.IdUser,
 							ActionParameters.GetString("Name"),
@@ -687,7 +687,7 @@ namespace LeadManagement.ajax
 				case DeleteListingSearchCampaign:
 				{
 					status = CampaignController.DeleteListingSearchCampaign(
-						currentUser.IdAppUser,
+						currentUser.CurrentContext.IdAppUserContext,
 						ActionParameters.GetInt("idcampaign"),
 						currentUser.IdUser //question what is the meaning of IdAgent and CreatedBy???
 					);
