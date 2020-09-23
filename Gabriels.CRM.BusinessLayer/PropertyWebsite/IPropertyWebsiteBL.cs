@@ -14,7 +14,7 @@ namespace Gabriels.CRM.BusinessLayer.PropertyWebsite
 
 		Task<IEnumerable<PropertyWebsiteTheme>> GetPropertyWebsiteThemesAsync();
 
-		Task<PropertyWebsiteData> CreatePropertyWebsiteRequestAsync(string idListing, string listingAddress, string domainName, int idTemplate);
+		Task<PropertyWebsiteData> CreatePropertyWebsiteRequestAsync(int? requestType, string idListing, string listingAddress, string domainName, int idTemplate);
 
 		Task UpdatePropertyWebsiteSiteSettingsAsync(int idPropertyWebsite, int processStatus, string siteSettings);
 	}

@@ -28,10 +28,10 @@ namespace Gabriels.CRM.DataAccessLayer.PropertyWebsite
 			return await QueryAsync<PropertyWebsiteThemeInfo>("usp_Listing_GetPropertyWebsiteTheme", new { IdWebsite = idWebsite });
 		}
 
-		public async Task<PropertyWebsiteDataInfo> CreatePropertyWebsiteRequestAsync(int idAppUser, string idListing, string listingAddress, 
+		public async Task<PropertyWebsiteDataInfo> CreatePropertyWebsiteRequestAsync(int? requestType, int idAppUser, string idListing, string listingAddress, 
 			string domainName, int idTemplate)
 		{
-			return await QueryFirstOrDefaultAsync<PropertyWebsiteDataInfo>("usp_Listing_CreatePropertyWebsiteRequest", new { IdAppUser = idAppUser, IdListing = idListing, ListingAddress = listingAddress,  DomainName = domainName, IdTemplate = idTemplate });
+			return await QueryFirstOrDefaultAsync<PropertyWebsiteDataInfo>("usp_Listing_CreatePropertyWebsiteRequest", new { RequestType = requestType, IdAppUser = idAppUser, IdListing = idListing, ListingAddress = listingAddress,  DomainName = domainName, IdTemplate = idTemplate });
 		}
 
 		public async Task UpdatePropertyWebsiteSiteSettingsAsync(int idPropertyWebsite, int processStatus, string siteSettings)

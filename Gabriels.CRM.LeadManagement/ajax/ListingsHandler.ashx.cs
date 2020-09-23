@@ -80,7 +80,7 @@ namespace LeadManagement.ajax
 		private const string GetMatchedActiveListings = "GetMatchedActiveListings";
 		private const string GetComingSoonPropertyWebsite = "GetComingSoonPropertyWebsite";
 		private const string CreateComingSoonPropertyWebsiteRequest = "CreateComingSoonPropertyWebsiteRequest";
-		private const string CreatePropertyWebsite = "CreatePropertyWebsite";
+		private const string CreatePropertyWebsiteRequest = "CreatePropertyWebsiteRequest";
 		private const string GetPropertyWebsiteThemes = "GetPropertyWebsiteThemes";
 		private const string AppendRecordLookup = "AppendRecordLookup";
 		private const string UpdatePropertyWebsiteSettings = "UpdatePropertyWebsiteSettings";
@@ -1641,10 +1641,14 @@ namespace LeadManagement.ajax
 					}
 				}
 
-				case CreatePropertyWebsite:
+				case CreatePropertyWebsiteRequest:
 				{
 					var idListing = ActionParameters.GetString("idlisting");
-					if (string.IsNullOrEmpty(idListing))
+					var requestType = ActionParameters.GetIntOrNull("requestType");
+					
+					// handle the default on DB
+
+						if (string.IsNullOrEmpty(idListing))
 					{
 						return new ProcessActionResult
 						{
@@ -1678,7 +1682,7 @@ namespace LeadManagement.ajax
 					var listingAddress = ActionParameters.GetString("listingAddress");
 
 					var propertyWebsite = await PropertyWebsiteBL.CreatePropertyWebsiteRequestAsync(
-						idListing, listingAddress, domainName, idTemplate);
+						requestType, idListing, listingAddress, domainName, idTemplate);
 					return new ProcessActionResult
 					{
 						Status = true,
