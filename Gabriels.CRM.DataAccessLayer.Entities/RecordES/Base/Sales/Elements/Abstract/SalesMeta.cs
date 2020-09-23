@@ -1,4 +1,5 @@
 ﻿using Gabriels.CRM.DataAccessLayer.Entities.RecordES.Base.Elements.Common.Abstract;
+using Gabriels.CRM.DataAccessLayer.Entities.RecordES.Serialization;
 using Nest;
 using Newtonsoft.Json;
 
@@ -7,7 +8,8 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.RecordES.Base.Sales.Elements.Abs
 	public abstract class SalesMeta : MetaBase
 	{
 		[JsonProperty("type")]
-		public string Type { get; set; }
+		[JsonConverter(typeof(StringToArrayConverter))]
+		public string[] Type { get; set; }
 
 		[JsonProperty("idWeb")]
 		public string IdWeb { get; set; }
