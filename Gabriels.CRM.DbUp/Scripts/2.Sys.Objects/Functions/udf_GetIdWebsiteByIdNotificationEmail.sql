@@ -3,8 +3,8 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('[udf_GetIdWebsiteByIdNotificationEmail]') IS NOT NULL
-    DROP FUNCTION [udf_GetIdWebsiteByIdNotificationEmail]
+IF OBJECT_ID('udf_GetIdWebsiteByIdNotificationEmail') IS NOT NULL
+    DROP FUNCTION udf_GetIdWebsiteByIdNotificationEmail
 GO
 -- =============================================
 -- Author:		Robert Gheorghitoiu
