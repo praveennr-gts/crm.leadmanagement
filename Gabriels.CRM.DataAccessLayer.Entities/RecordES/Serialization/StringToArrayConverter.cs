@@ -10,20 +10,16 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.RecordES.Serialization
 			throw new NotImplementedException();
 		}
 
-		public override object ReadJson(JsonReader reader, Type objectType, object existingValue,
-			JsonSerializer serializer)
+		public override object ReadJson(JsonReader reader, Type objectType, object existingValue, JsonSerializer serializer)
 		{
-			if (reader.TokenType == JsonToken.String)
+			switch (reader.TokenType)
 			{
-				return new[] {reader.Value.ToString()};
-			}
-			else if (reader.TokenType == JsonToken.StartArray)
-			{
-				return serializer.Deserialize(reader, objectType);
-			}
-			else
-			{
-				return new string[0];
+				case JsonToken.String:
+					return new[] { reader.Value.ToString() };
+				case JsonToken.StartArray:
+					return serializer.Deserialize(reader, objectType);
+				default:
+					return new string[0];
 			}
 		}
 
