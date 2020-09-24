@@ -16,7 +16,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ListingDocuments
 		public string CreatedBy { get; set; }
 		public DateTime? DateModified { get; set; }
 		public string DocumentMetaData { get; set; }
-		public int PrintApprovalStatus { get; set; }
+		public int IdApprovalStatus { get; set; }
 		public int IdTask { get; set; }
 		public int IdMkAutomationPackage { get; set; }
 		public string MkAutomationPackageName { get; set; }
