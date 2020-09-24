@@ -233,7 +233,18 @@ BEGIN
 			END
 		,AgentPhoto = CASE 
 			WHEN b.IdAgent IS NULL
-				THEN ISNULL(@AgentPhoto,@AccountLogo)
+				THEN CASE 
+						WHEN (
+								@IdWebsite IN (
+									170
+									,600
+									,607
+									,617
+									)
+								)
+							THEN @AccountLogo
+						ELSE ISNULL(@AgentPhoto, @AccountLogo)
+						END
 			ELSE CASE 
 					WHEN ISNULL(aup.ProfileImageUrl, '') <> ''
 						THEN aup.ProfileImageUrl
