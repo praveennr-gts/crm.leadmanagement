@@ -1777,8 +1777,7 @@ namespace LeadManagement.ajax
 						}
 
 						status = ListingController.EnhanceListing(idListing,
-							HttpContext.Current.Request.UserHostAddress,
-							ActionParameters);
+							HttpContext.Current.Request.UserHostAddress, ActionParameters);
 
 						return new ProcessActionResult
 						{

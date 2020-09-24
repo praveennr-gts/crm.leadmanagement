@@ -5,7 +5,6 @@ using System.Data.SqlClient;
 using System.Linq;
 using System.Xml;
 using System.Xml.Linq;
-using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadCore.Utilities;
@@ -26,22 +25,29 @@ namespace Gabriels.CRM.LeadManagement
 		public string Attachments { get; set; }
 		public int IdListingExpense { get; set; }
 
-
 		#endregion
+
 		#region constructors
+
 		public ListingExpense()
 		{
 		}
-		public ListingExpense(DataRow Record)
+
+		public ListingExpense(DataRow record)
 		{
-			IdListingExpense = (Record.Table.Columns.Contains("IdListingExpense")) ? Convert.ToInt32(Record["IdListingExpense"]) : -1;
-			IdListing = (Record.Table.Columns.Contains("IdListing")) ? Convert.ToString(Record["IdListing"]) : null;
-			Category = (Record.Table.Columns.Contains("Category")) ? Convert.ToString(Record["Category"]) : null;
-			Comments = (Record.Table.Columns.Contains("Comments")) ? Convert.ToString(Record["Comments"]) : null;
+			IdListingExpense = (record.Table.Columns.Contains("IdListingExpense"))
+				? Convert.ToInt32(record["IdListingExpense"])
+				: -1;
+			IdListing = (record.Table.Columns.Contains("IdListing")) ? Convert.ToString(record["IdListing"]) : null;
+			Category = (record.Table.Columns.Contains("Category")) ? Convert.ToString(record["Category"]) : null;
+			Comments = (record.Table.Columns.Contains("Comments")) ? Convert.ToString(record["Comments"]) : null;
 			var timezoneBL = Container.Resolve<ITimeZoneBL>();
-			Date = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(Record["DateCreated"], AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy");
-			Amount = (Record.Table.Columns.Contains("Amount")) ? Convert.ToDouble(Record["Amount"]) : 0;
-			Attachments = (Record.Table.Columns.Contains("Attachments")) ? Convert.ToString(Record["Attachments"]) : null;
+			Date = timezoneBL.ConvertDateTimeToString(timezoneBL.ConvertToLocalDateTime(record["DateCreated"],
+				AuthenticationManager.CurrentUser.UTCOffsetMinutes), "M/d/yyyy");
+			Amount = (record.Table.Columns.Contains("Amount")) ? Convert.ToDouble(record["Amount"]) : 0;
+			Attachments = (record.Table.Columns.Contains("Attachments"))
+				? Convert.ToString(record["Attachments"])
+				: null;
 		}
 
 		#endregion
@@ -61,12 +67,15 @@ namespace Gabriels.CRM.LeadManagement
 		public TypeMultimedia()
 		{
 		}
-		public TypeMultimedia(DataRow Record)
+
+		public TypeMultimedia(DataRow record)
 		{
-			Path = Convert.ToString(Record["Path"]);
-			OrderNo = Record["OrderNo"] is DBNull ? (int?)null : Convert.ToInt32(Record["OrderNo"]);
-			Caption = Record["Caption"] is DBNull ? null : Convert.ToString(Record["Caption"]);
-			Type = !Record.Table.Columns.Contains("Type") || Record["Type"] is DBNull ? (int?)null : Convert.ToInt32(Record["Type"]);
+			Path = Convert.ToString(record["Path"]);
+			OrderNo = record["OrderNo"] is DBNull ? (int?) null : Convert.ToInt32(record["OrderNo"]);
+			Caption = record["Caption"] is DBNull ? null : Convert.ToString(record["Caption"]);
+			Type = !record.Table.Columns.Contains("Type") || record["Type"] is DBNull
+				? (int?) null
+				: Convert.ToInt32(record["Type"]);
 		}
 	}
 
@@ -77,7 +86,9 @@ namespace Gabriels.CRM.LeadManagement
 		public string IdListing { get; set; }
 		public DateTime SearchLastUpdate { get; set; }
 		public string CommentsLong { get; set; }
+
 		public string CommentsShort { get; set; }
+
 		//public int? OpenHouse { get; set; }
 		//public string OpenHouse1Date { get; set; }
 		//public string OpenHouse2Date { get; set; }
@@ -93,15 +104,16 @@ namespace Gabriels.CRM.LeadManagement
 		{
 			Defined = false;
 		}
-		public TypeListingInfo(DataRow Record)
+
+		public TypeListingInfo(DataRow record)
 		{
 
-			IdAccountGroup = Convert.ToInt32(Record["IdAccountGroup"]);
-			IdAccount = Convert.ToInt32(Record["IdAccount"]);
-			IdListing = Convert.ToString(Record["IdListing"]);
-			SearchLastUpdate = Convert.ToDateTime(Record["SearchLastUpdate"]);
-			CommentsLong = Record["CommentsLong"] is DBNull ? null : Convert.ToString(Record["CommentsLong"]);
-			CommentsShort = Record["CommentsShort"] is DBNull ? null : Convert.ToString(Record["CommentsShort"]);
+			IdAccountGroup = Convert.ToInt32(record["IdAccountGroup"]);
+			IdAccount = Convert.ToInt32(record["IdAccount"]);
+			IdListing = Convert.ToString(record["IdListing"]);
+			SearchLastUpdate = Convert.ToDateTime(record["SearchLastUpdate"]);
+			CommentsLong = record["CommentsLong"] is DBNull ? null : Convert.ToString(record["CommentsLong"]);
+			CommentsShort = record["CommentsShort"] is DBNull ? null : Convert.ToString(record["CommentsShort"]);
 			//OpenHouse = Record["OpenHouse"] is DBNull ? (int?)null: Convert.ToInt32(Record["OpenHouse"]);
 			//OpenHouse1Date = Record["OpenHouse1Date"] is DBNull ? null : Convert.ToDateTime(Record["OpenHouse1Date"]).ToShortDateString();
 			//OpenHouse2Date = Record["OpenHouse2Date"] is DBNull ? null : Convert.ToDateTime(Record["OpenHouse2Date"]).ToShortDateString();
@@ -113,8 +125,6 @@ namespace Gabriels.CRM.LeadManagement
 			//OpenHouse4Time = Record["OpenHouse4Time"] is DBNull ? null : Convert.ToString(Record["OpenHouse4Time"]);
 			Defined = true;
 		}
-
-
 	}
 
 	public static class ListingController
@@ -126,7 +136,7 @@ namespace Gabriels.CRM.LeadManagement
 			var photos = new List<TypeMultimedia>();
 			try
 			{
-				idListing = idListing.Split(new string[] {"-l-"}, StringSplitOptions.None)[1];
+				idListing = idListing.Split(new[] {"-l-"}, StringSplitOptions.None)[1];
 				IDataParameter[] parameters =
 				{
 					new SqlParameter("@IdListing", idListing),
@@ -152,121 +162,120 @@ namespace Gabriels.CRM.LeadManagement
 			return photos;
 		}
 
-		public static TypeListingInfo GetListingInfo(string IdListing, int IdWebsite)
+		public static TypeListingInfo GetListingInfo(string idListing, int idWebsite)
 		{
-
 			try
 			{
-				IdListing = IdListing.Split(new string[] { "-l-" }, StringSplitOptions.None)[1];
-				SqlParameter[] parameters = new SqlParameter[]
-											{
-											   new SqlParameter("@IdListing", IdListing),
-											   new SqlParameter("@IdWebsite", IdWebsite)
-											};
-
-				DataSet multimediaResult = DbHelperSQL.RunProcedure("usp_EnhanceListing_GetListingInfo", parameters, "ListingInfo", BaseConfiguration.CRMListingsConnectionString);
-				if (multimediaResult != null && multimediaResult.Tables.Count > 0 && multimediaResult.Tables[0].Rows.Count > 0)
+				idListing = idListing.Split(new[] {"-l-"}, StringSplitOptions.None)[1];
+				IDataParameter[] parameters =
 				{
+					new SqlParameter("@IdListing", idListing),
+					new SqlParameter("@IdWebsite", idWebsite)
+				};
 
-					List<TypeListingInfo> temp = new List<TypeListingInfo>();
-					temp.AddRange(from DataRow record in multimediaResult.Tables[0].Rows select new TypeListingInfo(record));
+				var multimediaResult = DbHelperSQL.RunProcedure("usp_EnhanceListing_GetListingInfo", parameters,
+					"ListingInfo", BaseConfiguration.CRMListingsConnectionString);
+				if (multimediaResult != null && multimediaResult.Tables.Count > 0 &&
+				    multimediaResult.Tables[0].Rows.Count > 0)
+				{
+					var temp = new List<TypeListingInfo>();
+					temp.AddRange(from DataRow record in multimediaResult.Tables[0].Rows
+						select new TypeListingInfo(record));
 					//get the latest updated..
-					TypeListingInfo listingInfo = temp.OrderByDescending(T => T.SearchLastUpdate).FirstOrDefault();
+					var listingInfo = temp.OrderByDescending(T => T.SearchLastUpdate).FirstOrDefault();
 					if (listingInfo != null)
 					{
 						return listingInfo;
 					}
 				}
-
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogException(new CRMException(String.Format("CRM Retrieving listing info - enhance listing -  for {0} Error ", IdListing), ex));
-
+				ExceptionLogger.LogException(new CRMException(
+					$"CRM Retrieving listing info - enhance listing -  for {idListing} Error ", ex));
 			}
 
 			return new TypeListingInfo();
 		}
-		public static bool EnhanceListing(string IdListing, string IpAddress, ActionParams Parameters)
+
+		public static bool EnhanceListing(string idListing, string ipAddress, ActionParams actionParameters)
 		{
-
 			var currentUser = AuthenticationManager.CurrentUser;
+			//var idAccount = currentUser.IdAccount;
+			var idAccountGroup = currentUser.IdAccountGroup;
 
-			int IdAccount = currentUser.IdAccount;
-			int IdAccountGroup = currentUser.IdAccountGroup;
+			var jsonMultimedia = actionParameters.GetString("multimedia");
+			//var commentsLong = actionParameters.GetString("CommentsLong");
+			var listingMultimedia = (List<TypeMultimedia>) LeadManagementHelper.Deserialize(jsonMultimedia, 
+				typeof(List<TypeMultimedia>));
+			var lm = LeadManagementHelper.ConvertToDataTable(listingMultimedia);
 
-			string jsonMultimedia = Parameters.GetString("multimedia");
-			string commentsLong = Parameters.GetString("CommentsLong");
-			List<TypeMultimedia> listingMultimedia = (List<TypeMultimedia>)LeadManagementHelper.Deserialize(jsonMultimedia, typeof(List<TypeMultimedia>));
-			DataTable lm = LeadManagementHelper.ConvertToDataTable<TypeMultimedia>(listingMultimedia);
-
-			IdListing = IdListing.Split(new string[] { "-l-" }, StringSplitOptions.None)[1];
-			string idAccountListing = IdListing.Split(new string[] { "-" }, StringSplitOptions.None)[0];
+			idListing = idListing.Split(new[] {"-l-"}, StringSplitOptions.None)[1];
+			var idAccountListing = idListing.Split(new[] {"-"}, StringSplitOptions.None)[0];
 			try
 			{
-				List<SqlParameter> parameters = new List<SqlParameter>
-													{
-													new SqlParameter("@IdAppUser", 10), // NOTE - We are not going to pass IdAppUser cause there is no access from re-admin to CRM
-													new SqlParameter("@IpAddress", IpAddress),
-													new SqlParameter("@IdAccountgroup", IdAccountGroup),
-													new SqlParameter("@IdAccount", idAccountListing),
-													new SqlParameter("@IdListing", IdListing),
-													new SqlParameter("@CommentsLong", Parameters.GetString("CommentsLong"))//,
-													//new SqlParameter("@OpenHouse", Parameters.GetIntOrNull("OpenHouse")),
-													//new SqlParameter("@OpenHouse1Date", Parameters.GetShortDateStringOrNull("OpenHouseDate")),
-													//new SqlParameter("@OpenHouse2Date", Parameters.GetShortDateStringOrNull("OpenHouseDate2")),
-													//new SqlParameter("@OpenHouse3Date", Parameters.GetShortDateStringOrNull("OpenHouseDate3")),
-													//new SqlParameter("@OpenHouse4Date", Parameters.GetShortDateStringOrNull("OpenHouseDate4")),
-													//new SqlParameter("@OpenHouse1Time", Parameters.GetString("OpenHouse1Time")),
-													//new SqlParameter("@OpenHouse2Time", Parameters.GetString("OpenHouse2Time")),
-													//new SqlParameter("@OpenHouse3Time", Parameters.GetString("OpenHouse3Time")),
-													//new SqlParameter("@OpenHouse4Time", Parameters.GetString("OpenHouse4Time"))
-												   
-												};
+				var parameters = new List<SqlParameter>
+				{
+					new SqlParameter("@IdAppUser",
+						10), // NOTE - We are not going to pass IdAppUser cause there is no access from re-admin to CRM
+					new SqlParameter("@IpAddress", ipAddress),
+					new SqlParameter("@IdAccountgroup", idAccountGroup),
+					new SqlParameter("@IdAccount", idAccountListing),
+					new SqlParameter("@IdListing", idListing),
+					new SqlParameter("@CommentsLong", actionParameters.GetString("CommentsLong")) //,
+					//new SqlParameter("@OpenHouse", actionParameters.GetIntOrNull("OpenHouse")),
+					//new SqlParameter("@OpenHouse1Date", actionParameters.GetShortDateStringOrNull("OpenHouseDate")),
+					//new SqlParameter("@OpenHouse2Date", actionParameters.GetShortDateStringOrNull("OpenHouseDate2")),
+					//new SqlParameter("@OpenHouse3Date", actionParameters.GetShortDateStringOrNull("OpenHouseDate3")),
+					//new SqlParameter("@OpenHouse4Date", actionParameters.GetShortDateStringOrNull("OpenHouseDate4")),
+					//new SqlParameter("@OpenHouse1Time", actionParameters.GetString("OpenHouse1Time")),
+					//new SqlParameter("@OpenHouse2Time", actionParameters.GetString("OpenHouse2Time")),
+					//new SqlParameter("@OpenHouse3Time", actionParameters.GetString("OpenHouse3Time")),
+					//new SqlParameter("@OpenHouse4Time", actionParameters.GetString("OpenHouse4Time"))
+				};
 				//string parametersValues = String.Join(",", parameters.Select(P => String.Format("{0}='{1}'", P.ParameterName, (P.Value != null) ? P.Value.ToString() : "null")).ToArray());
 				//ExceptionLogger.LogException(
 				//    new CRMException(String.Format("ListingController.EnhanceListingMultimedia procedure call usp_EnhanceListing_Multimedia {0}", parametersValues)));
-				SqlParameter tableLM = new SqlParameter("@LM", lm)
-				{ SqlDbType = SqlDbType.Structured };
+				var tableLm = new SqlParameter("@LM", lm)
+					{SqlDbType = SqlDbType.Structured};
+				parameters.Add(tableLm);
 
-				parameters.Add(tableLM);
-
-				int rowsAffected = 0;
-				int result = DbHelperSQL.RunProcedure("usp_EnhanceListing_Multimedia", parameters.ToArray(), out rowsAffected, BaseConfiguration.CRMListingsConnectionString);
+				var result = DbHelperSQL.RunProcedure("usp_EnhanceListing_Multimedia", parameters.ToArray(),
+					out _, BaseConfiguration.CRMListingsConnectionString);
 				return (result > -1);
-
 			}
 			catch (Exception ex)
 			{
 				ExceptionLogger.LogException(
-					new CRMException(String.Format("ListingController EnhanceListingMultimedia {0}", IdListing), ex));
+					new CRMException($"ListingController EnhanceListingMultimedia {idListing}", ex));
 			}
+
 			return false;
 		}
+
 		#endregion
-
-
+		
 		#region Showings And Instructions
-		public static bool UpdateShowing(int IdShowing,
-											string StartDate,
-											string EndDate,
-											int IdContactShowingAgent,
-											int IdShowingStatusOption,
-											string Note,
-			string Buyer)
+
+		public static bool UpdateShowing(int idShowing, string StartDate, string EndDate, int IdContactShowingAgent,
+			int IdShowingStatusOption, string Note, string Buyer)
 		{
 			var timezoneBL = Container.Resolve<ITimeZoneBL>();
-			SqlParameter[] parameters = new SqlParameter[]
-											{
-												new SqlParameter("@IdShowingEvent", IdShowing),
-												new SqlParameter("@StartDate", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(StartDate), AuthenticationManager.CurrentUser.UTCOffsetMinutes) ),
-												new SqlParameter("@EndDate", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(EndDate), AuthenticationManager.CurrentUser.UTCOffsetMinutes) ),
-												new SqlParameter("@IdContactShowingAgent", IdContactShowingAgent ),
-												new SqlParameter("@IdShowingStatusOption", IdShowingStatusOption ),
-												new SqlParameter("@Note", Note),
-												new SqlParameter("@Buyer", Buyer)
+			SqlParameter[] parameters =
+			{
+				new SqlParameter("@IdShowingEvent", idShowing),
+				new SqlParameter("@StartDate",
+					timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(StartDate),
+						AuthenticationManager.CurrentUser.UTCOffsetMinutes)),
+				new SqlParameter("@EndDate",
+					timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(EndDate),
+						AuthenticationManager.CurrentUser.UTCOffsetMinutes)),
+				new SqlParameter("@IdContactShowingAgent", IdContactShowingAgent),
+				new SqlParameter("@IdShowingStatusOption", IdShowingStatusOption),
+				new SqlParameter("@Note", Note),
+				new SqlParameter("@Buyer", Buyer)
 
-											};
+			};
 			try
 			{
 				int rowsAffected = 0;
@@ -275,16 +284,19 @@ namespace Gabriels.CRM.LeadManagement
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogException(new CRMException(String.Format("UpdateShowing idshowing {0}", IdShowing), ex));
+				ExceptionLogger.LogException(new CRMException(String.Format("UpdateShowing idshowing {0}", idShowing),
+					ex));
 			}
+
 			return false;
 		}
+
 		public static bool DeleteShowing(int IdShowing)
 		{
-			SqlParameter[] parameters = new SqlParameter[]
-											{
-												new SqlParameter("@IdShowingEvent ", IdShowing)
-											};
+			SqlParameter[] parameters =
+			{
+				new SqlParameter("@IdShowingEvent ", IdShowing)
+			};
 			try
 			{
 				int rowsAffected = 0;
@@ -293,66 +305,74 @@ namespace Gabriels.CRM.LeadManagement
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogException(new CRMException(String.Format("DeleteShowing IdShowing {0}", IdShowing), ex));
+				ExceptionLogger.LogException(new CRMException(String.Format("DeleteShowing IdShowing {0}", IdShowing),
+					ex));
 			}
+
 			return false;
 		}
-
-
+		
 		public static bool AppendRecordLookup(string IdListing,
-											string Thumbnail,
-											string Channel,
-											string Title)
+			string Thumbnail,
+			string Channel,
+			string Title)
 		{
 			int rowsAffected = 0;
 
-			SqlParameter[] parameters = new SqlParameter[]
-														{
-															new SqlParameter("@IdRecord", IdListing),
-															new SqlParameter("@Channel", Channel),
-															new SqlParameter("@PropertyThumbnail", Thumbnail),
-															new SqlParameter("@Title", Title )
-														};
+			SqlParameter[] parameters =
+			{
+				new SqlParameter("@IdRecord", IdListing),
+				new SqlParameter("@Channel", Channel),
+				new SqlParameter("@PropertyThumbnail", Thumbnail),
+				new SqlParameter("@Title", Title)
+			};
 			try
 			{
 				DbHelperSQL.RunProcedure("usp_Utility_AppendRecordLookup", parameters, out rowsAffected);
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogException(new CRMException(String.Format("usp_Utility_AppendRecordLookup {0}", IdListing), ex));
+				ExceptionLogger.LogException(
+					new CRMException(String.Format("usp_Utility_AppendRecordLookup {0}", IdListing), ex));
 			}
 
 			return rowsAffected > 0;
 		}
 
 		public static bool AddShowing(string IdListing,
-											string StartDate,
-											string EndDate,
-											int IdContactShowingAgent,
-											int IdShowingStatusOption,
-											string Note,
-											string IdListingAgent,
-											string Buyer)
+			string StartDate,
+			string EndDate,
+			int IdContactShowingAgent,
+			int IdShowingStatusOption,
+			string Note,
+			string IdListingAgent,
+			string Buyer)
 		{
 			try
 			{
 				int rowsAffected = 0;
-				IdListingAgent = IdListingAgent.Contains("^") ? IdListingAgent.Split('^')[0] : IdListingAgent; //first agent 
+				IdListingAgent =
+					IdListingAgent.Contains("^") ? IdListingAgent.Split('^')[0] : IdListingAgent; //first agent 
 				//remove the client-a- part from idagent
 				IdListingAgent = IdListingAgent.ToLower().Contains("-a-")
-					? IdListingAgent.Split(new string[] { "-a-" }, StringSplitOptions.None)[1] : IdListingAgent;
+					? IdListingAgent.Split(new[] {"-a-"}, StringSplitOptions.None)[1]
+					: IdListingAgent;
 				var timezoneBL = Container.Resolve<ITimeZoneBL>();
-				SqlParameter[] parameters = new SqlParameter[]
-											{
-												new SqlParameter("@IdListing", IdListing),
-												new SqlParameter("@StartDate", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(StartDate), AuthenticationManager.CurrentUser.UTCOffsetMinutes)),
-												new SqlParameter("@EndDate", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(EndDate), AuthenticationManager.CurrentUser.UTCOffsetMinutes)),
-												new SqlParameter("@IdContactShowingAgent", IdContactShowingAgent ),
-												new SqlParameter("@IdShowingStatusOption", IdShowingStatusOption ),
-												new SqlParameter("@Note", Note),
-												new SqlParameter("@IdListingAgent", IdListingAgent) ,
-												new SqlParameter("@Buyer", Buyer)
-											};
+				SqlParameter[] parameters =
+				{
+					new SqlParameter("@IdListing", IdListing),
+					new SqlParameter("@StartDate",
+						timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(StartDate),
+							AuthenticationManager.CurrentUser.UTCOffsetMinutes)),
+					new SqlParameter("@EndDate",
+						timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(EndDate),
+							AuthenticationManager.CurrentUser.UTCOffsetMinutes)),
+					new SqlParameter("@IdContactShowingAgent", IdContactShowingAgent),
+					new SqlParameter("@IdShowingStatusOption", IdShowingStatusOption),
+					new SqlParameter("@Note", Note),
+					new SqlParameter("@IdListingAgent", IdListingAgent),
+					new SqlParameter("@Buyer", Buyer)
+				};
 
 				rowsAffected = 0;
 				DbHelperSQL.RunProcedure("usp_Listing_CreateShowingEvent", parameters, out rowsAffected);
@@ -361,11 +381,13 @@ namespace Gabriels.CRM.LeadManagement
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogException(new CRMException(String.Format("CreateShowingEvent idlisting {0}", IdListing), ex));
+				ExceptionLogger.LogException(
+					new CRMException(String.Format("CreateShowingEvent idlisting {0}", IdListing), ex));
 			}
 
 			return false;
 		}
+
 		public static List<Showing> GetAllShowings()
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
@@ -375,12 +397,12 @@ namespace Gabriels.CRM.LeadManagement
 			string IdAgent = currentUser.IdAgent;
 
 			List<Showing> listingShowings = new List<Showing>();
-			SqlParameter[] parameters = new SqlParameter[]
-											{
-											  new SqlParameter("@IdAccount", IdAccount),
-											  new SqlParameter("@IdAccountGroup", IdAccountGroup),
-											  new SqlParameter("@IdAgent", IdAgent)
-											};
+			SqlParameter[] parameters =
+			{
+				new SqlParameter("@IdAccount", IdAccount),
+				new SqlParameter("@IdAccountGroup", IdAccountGroup),
+				new SqlParameter("@IdAgent", IdAgent)
+			};
 			try
 			{
 				DataSet showings = DbHelperSQL.RunProcedure("usp_Listing_GetShowingEvent", parameters, "showings");
@@ -396,15 +418,17 @@ namespace Gabriels.CRM.LeadManagement
 					new CRMException(String.Format("CRM Getting All Showings  for Account {0} Error ", IdAccount), ex));
 
 			}
+
 			return listingShowings;
 		}
+
 		public static List<Showing> GetShowings(string IdListing)
 		{
 			List<Showing> listingShowings = new List<Showing>();
-			SqlParameter[] parameters = new SqlParameter[]
-											{
-											  new SqlParameter("@IdListing", IdListing)
-											};
+			SqlParameter[] parameters =
+			{
+				new SqlParameter("@IdListing", IdListing)
+			};
 			try
 			{
 				DataSet showings = DbHelperSQL.RunProcedure("usp_Listing_GetShowingEventById", parameters, "showings");
@@ -427,52 +451,57 @@ namespace Gabriels.CRM.LeadManagement
 					new CRMException(String.Format("CRM Getting Showings  for listing {0} Error ", IdListing), ex));
 
 			}
+
 			return listingShowings;
 		}
 
 		public static Instructions GetInstructions(string IdListing)
 		{
-			SqlParameter[] parameters = new SqlParameter[]
-											{
-											  new SqlParameter("@IdListing", IdListing)
-											};
+			SqlParameter[] parameters =
+			{
+				new SqlParameter("@IdListing", IdListing)
+			};
 			try
 			{
-				DataSet instructions = DbHelperSQL.RunProcedure("usp_Listing_GetShowingInstruction", parameters, "instructions");
+				DataSet instructions =
+					DbHelperSQL.RunProcedure("usp_Listing_GetShowingInstruction", parameters, "instructions");
 				if (instructions != null)
 				{
-					return (instructions.Tables[0].Rows.Count > 0) ? new Instructions(instructions.Tables[0].Rows[0]) :
-						 new Instructions();
+					return (instructions.Tables[0].Rows.Count > 0)
+						? new Instructions(instructions.Tables[0].Rows[0])
+						: new Instructions();
 				}
 
 			}
 			catch (Exception ex)
 			{
 				ExceptionLogger.LogException(
-					new CRMException(String.Format("CRM Getting Showing Instructions for User{0} Error ", IdListing), ex));
+					new CRMException(String.Format("CRM Getting Showing Instructions for User{0} Error ", IdListing),
+						ex));
 
 			}
+
 			return new Instructions();
 		}
 
 		public static bool UpdateInstructions(string IdListing,
-											char IfActive,
-											char IfVacant,
-											int IdShowingInstructionOption,
-											int IdEntryInstructionOption,
-											string InstructionDetail,
-											string Note)
+			char IfActive,
+			char IfVacant,
+			int IdShowingInstructionOption,
+			int IdEntryInstructionOption,
+			string InstructionDetail,
+			string Note)
 		{
-			SqlParameter[] parameters = new SqlParameter[]
-											{
-												new SqlParameter("@IdListing", IdListing),
-												new SqlParameter("@ActivelyShown", IfActive),
-												new SqlParameter("@Vacant", IfVacant),
-												new SqlParameter("@IdShowingInstructionOption", IdShowingInstructionOption),
-												new SqlParameter("@IdEntryInstructionOption", IdEntryInstructionOption),
-												new SqlParameter("@InstructionDetail", InstructionDetail),
-												new SqlParameter("@SpecialNotes", Note)
-											};
+			SqlParameter[] parameters =
+			{
+				new SqlParameter("@IdListing", IdListing),
+				new SqlParameter("@ActivelyShown", IfActive),
+				new SqlParameter("@Vacant", IfVacant),
+				new SqlParameter("@IdShowingInstructionOption", IdShowingInstructionOption),
+				new SqlParameter("@IdEntryInstructionOption", IdEntryInstructionOption),
+				new SqlParameter("@InstructionDetail", InstructionDetail),
+				new SqlParameter("@SpecialNotes", Note)
+			};
 			try
 			{
 				int rowsAffected = 0;
@@ -481,20 +510,23 @@ namespace Gabriels.CRM.LeadManagement
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogException(new CRMException(String.Format("UpdateShowingInstructions IdListing {0}", IdListing), ex));
+				ExceptionLogger.LogException(
+					new CRMException(String.Format("UpdateShowingInstructions IdListing {0}", IdListing), ex));
 			}
+
 			return false;
 		}
+
 		#endregion
 
 		public static bool DeleteListingExpense(int IdListingExpense)
 		{
 			try
 			{
-				SqlParameter[] parameters = new SqlParameter[]
-												{
-													new SqlParameter("@IdListingExpense", IdListingExpense)
-												};
+				SqlParameter[] parameters =
+				{
+					new SqlParameter("@IdListingExpense", IdListingExpense)
+				};
 
 				int RowsAffected = 0;
 				DbHelperSQL.RunProcedure("usp_Listing_DeleteExpense", parameters, out RowsAffected);
@@ -504,12 +536,15 @@ namespace Gabriels.CRM.LeadManagement
 			catch (Exception ex)
 			{
 				ExceptionLogger.LogException(
-					new CRMException(String.Format("ListingController DeleteListingExpense {0}", IdListingExpense), ex));
+					new CRMException(String.Format("ListingController DeleteListingExpense {0}", IdListingExpense),
+						ex));
 			}
+
 			return false;
 		}
 
-		public static ListingExpense AddListingExpense(string IdListing, string Date, string Category, double Amount, string Comments, string Attachments)
+		public static ListingExpense AddListingExpense(string IdListing, string Date, string Category, double Amount,
+			string Comments, string Attachments)
 		{
 
 			try
@@ -520,19 +555,23 @@ namespace Gabriels.CRM.LeadManagement
 				amount.Value = Amount;
 				var timezoneBL = Container.Resolve<ITimeZoneBL>();
 
-				SqlParameter[] parameters = new SqlParameter[]
-											 {
-												new SqlParameter("@IdListing", IdListing ),
-												new SqlParameter("@DateCreated", timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(Date), AuthenticationManager.CurrentUser.UTCOffsetMinutes) ),
-												new SqlParameter("@Comments", Comments ),
-												new SqlParameter("@Attachments", Attachments ),
-												new SqlParameter("@Category", Category ),
-												amount
-											 };
+				SqlParameter[] parameters =
+				{
+					new SqlParameter("@IdListing", IdListing),
+					new SqlParameter("@DateCreated",
+						timezoneBL.ConvertToServerTimeZone(timezoneBL.ConvertStringToDateTime(Date),
+							AuthenticationManager.CurrentUser.UTCOffsetMinutes)),
+					new SqlParameter("@Comments", Comments),
+					new SqlParameter("@Attachments", Attachments),
+					new SqlParameter("@Category", Category),
+					amount
+				};
 
-				DataSet listingexpenses = DbHelperSQL.RunProcedure("usp_Listing_CreateExpense", parameters, "listingexpenses");
+				DataSet listingexpenses =
+					DbHelperSQL.RunProcedure("usp_Listing_CreateExpense", parameters, "listingexpenses");
 
-				if (listingexpenses != null && listingexpenses.Tables.Count > 0 && listingexpenses.Tables[0].Rows.Count > 0)
+				if (listingexpenses != null && listingexpenses.Tables.Count > 0 &&
+				    listingexpenses.Tables[0].Rows.Count > 0)
 				{
 					return new ListingExpense(listingexpenses.Tables[0].Rows[0]);
 				}
@@ -542,6 +581,7 @@ namespace Gabriels.CRM.LeadManagement
 				ExceptionLogger.LogException(
 					new CRMException(String.Format("ListingController AddListingExpense {0}", IdListing), ex));
 			}
+
 			return null;
 		}
 
@@ -550,16 +590,18 @@ namespace Gabriels.CRM.LeadManagement
 			List<ListingExpense> result = new List<ListingExpense>();
 			try
 			{
-				SqlParameter[] parameters = new SqlParameter[]
-											 {
-												new SqlParameter("@IdListing", IdListing )
-											 };
+				SqlParameter[] parameters =
+				{
+					new SqlParameter("@IdListing", IdListing)
+				};
 
-				DataSet listingexpenses = DbHelperSQL.RunProcedure("usp_Listing_GetExpense", parameters, "listingexpenses");
+				DataSet listingexpenses =
+					DbHelperSQL.RunProcedure("usp_Listing_GetExpense", parameters, "listingexpenses");
 
 				if (listingexpenses != null && listingexpenses.Tables.Count > 0)
 				{
-					result.AddRange(from DataRow record in listingexpenses.Tables[0].Rows select new ListingExpense(record));
+					result.AddRange(from DataRow record in listingexpenses.Tables[0].Rows
+						select new ListingExpense(record));
 				}
 
 			}
@@ -569,6 +611,7 @@ namespace Gabriels.CRM.LeadManagement
 					new CRMException(String.Format("ListingController GetListingExpense {0}", IdListing), ex));
 				return null;
 			}
+
 			return result;
 		}
 
@@ -581,27 +624,28 @@ namespace Gabriels.CRM.LeadManagement
 
 			try
 			{
-				idListing = idListing.Split(new string[] {"-l-"}, StringSplitOptions.None)[1].ToUpper();
-				var parameters = new SqlParameter[]
+				idListing = idListing.Split(new[] {"-l-"}, StringSplitOptions.None)[1].ToUpper();
+				var parameters = new[]
 				{
 					new SqlParameter("@IdListing", idListing)
 				};
-				var listingRawData = DbHelperSQL.RunProcedure("usp_Listings_GetRawXMLDataById", parameters, "listingrawxml");
+				var listingRawData =
+					DbHelperSQL.RunProcedure("usp_Listings_GetRawXMLDataById", parameters, "listingrawxml");
 				if (listingRawData != null && listingRawData.Tables.Count > 0 &&
-					listingRawData.Tables[0].Rows.Count > 0)
+				    listingRawData.Tables[0].Rows.Count > 0)
 				{
 					var timezoneBL = Container.Resolve<ITimeZoneBL>();
 					var date = timezoneBL.ConvertDateTimeToString(
-									timezoneBL.ConvertToLocalDateTime(
-										listingRawData.Tables[0].Rows[0]["DateAvailable"],
-										AuthenticationManager.CurrentUser.UTCOffsetMinutes),
-									"dddd, MMMM dd, yyyy")
-								?? string.Empty;
+						           timezoneBL.ConvertToLocalDateTime(
+							           listingRawData.Tables[0].Rows[0]["DateAvailable"],
+							           AuthenticationManager.CurrentUser.UTCOffsetMinutes),
+						           "dddd, MMMM dd, yyyy")
+					           ?? string.Empty;
 					var xml = "<Data>" +
-							Convert.ToString(listingRawData.Tables[0].Rows[0]["RawData"]) +
-							Convert.ToString(listingRawData.Tables[0].Rows[0]["Sellers"]) +
-							"<DateAvailable>" + date + "</DateAvailable>" +
-							"</Data>";
+					          Convert.ToString(listingRawData.Tables[0].Rows[0]["RawData"]) +
+					          Convert.ToString(listingRawData.Tables[0].Rows[0]["Sellers"]) +
+					          "<DateAvailable>" + date + "</DateAvailable>" +
+					          "</Data>";
 					var rawData = SerializeXmlNode(xml);
 					return rawData;
 					//return JsonConvert.SerializeXmlNode(doc);
@@ -619,7 +663,7 @@ namespace Gabriels.CRM.LeadManagement
 
 		private static string SerializeXmlNode(string xml)
 		{
-			
+
 			var d = XDocument.Parse(xml);
 			foreach (var des in d.Descendants())
 			{
@@ -633,23 +677,23 @@ namespace Gabriels.CRM.LeadManagement
 			}
 
 			return JsonConvert.SerializeXmlNode(doc);
-			
-		}
 
+		}
 		
-			
 		public static MarketingRequest GetListingMarketingRequest(string IdListing)
 		{
 			try
 			{
-				SqlParameter[] parameters = new SqlParameter[]
-											{
-												new SqlParameter("@IdListing", IdListing )
-											};
+				SqlParameter[] parameters =
+				{
+					new SqlParameter("@IdListing", IdListing)
+				};
 
-				DataSet marketingrequest = DbHelperSQL.RunProcedure("usp_Listing_GetListingMarketingRequest", parameters, "listingmarketingrequest");
+				DataSet marketingrequest = DbHelperSQL.RunProcedure("usp_Listing_GetListingMarketingRequest",
+					parameters, "listingmarketingrequest");
 
-				if (marketingrequest != null && marketingrequest.Tables.Count > 0 && marketingrequest.Tables[0].Rows.Count > 0)
+				if (marketingrequest != null && marketingrequest.Tables.Count > 0 &&
+				    marketingrequest.Tables[0].Rows.Count > 0)
 				{
 					return new MarketingRequest(marketingrequest.Tables[0].Rows[0]);
 				}
@@ -661,25 +705,30 @@ namespace Gabriels.CRM.LeadManagement
 					new CRMException(String.Format("ListingController GetListingMarketRequest {0}", IdListing), ex));
 				return null;
 			}
+
 			return null;
 		}
 
-		public static bool CreateListingMarketingRequest(string IdListing, string MarketingRequestData, int PreferredDesigner, string Comments)
+		public static bool CreateListingMarketingRequest(string IdListing, string MarketingRequestData,
+			int PreferredDesigner, string Comments)
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
 			int IdAppUser = currentUser.IdAppUser;
 			string parametersValues = "";
 			try
 			{
-				SqlParameter[] parameters = new SqlParameter[]
-											{
-												new SqlParameter("@IdListing", IdListing ),
-												new SqlParameter("@MarketingRequestData", MarketingRequestData),
-												new SqlParameter("@CreatedBy", IdAppUser ),
-												new SqlParameter("@PreferredDesigner", PreferredDesigner ),
-												new SqlParameter("@Comments", Comments  )
-											};
-				parametersValues = String.Join(",", parameters.Select(P => String.Format("{0}='{1}'", P.ParameterName, (P.Value != null) ? P.Value.ToString() : null)).ToArray());
+				SqlParameter[] parameters =
+				{
+					new SqlParameter("@IdListing", IdListing),
+					new SqlParameter("@MarketingRequestData", MarketingRequestData),
+					new SqlParameter("@CreatedBy", IdAppUser),
+					new SqlParameter("@PreferredDesigner", PreferredDesigner),
+					new SqlParameter("@Comments", Comments)
+				};
+				parametersValues = String.Join(",",
+					parameters.Select(P =>
+							String.Format("{0}='{1}'", P.ParameterName, (P.Value != null) ? P.Value.ToString() : null))
+						.ToArray());
 
 				int RowsAffected = 0;
 				DbHelperSQL.RunProcedure("usp_Listing_CreateListingMarketingRequest", parameters, out RowsAffected);
@@ -689,8 +738,11 @@ namespace Gabriels.CRM.LeadManagement
 			catch (Exception ex)
 			{
 				ExceptionLogger.LogException(
-					new CRMException(String.Format("ListingController usp_Listing_CreateListingMarketingRequest {0}", parametersValues), ex));
+					new CRMException(
+						String.Format("ListingController usp_Listing_CreateListingMarketingRequest {0}",
+							parametersValues), ex));
 			}
+
 			return false;
 
 		}
