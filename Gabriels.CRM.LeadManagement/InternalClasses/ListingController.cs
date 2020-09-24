@@ -120,29 +120,33 @@ namespace Gabriels.CRM.LeadManagement
 	public static class ListingController
 	{
 		#region EnhanceListing
-		public static List<TypeMultimedia> GetListingMultimedia(string IdListing, int IdWebsite)
+
+		public static List<TypeMultimedia> GetListingMultimedia(string idListing, int idWebsite)
 		{
-			List<TypeMultimedia> photos = new List<TypeMultimedia>();
+			var photos = new List<TypeMultimedia>();
 			try
 			{
-				IdListing = IdListing.Split(new string[] { "-l-" }, StringSplitOptions.None)[1];
-				SqlParameter[] parameters = new SqlParameter[]
-												{
-											   new SqlParameter("@IdListing", IdListing),
-											   new SqlParameter("@IdWebsite", IdWebsite)
-												};
-
-				DataSet multimediaResult = DbHelperSQL.RunProcedure("usp_EnhanceListing_GetMultimedia", parameters, "Photos", BaseConfiguration.CRMListingsConnectionString);
-				if (multimediaResult != null && multimediaResult.Tables.Count > 0 && multimediaResult.Tables[0].Rows.Count > 0)
+				idListing = idListing.Split(new string[] {"-l-"}, StringSplitOptions.None)[1];
+				IDataParameter[] parameters =
 				{
-					photos.AddRange(from DataRow record in multimediaResult.Tables[0].Rows select new TypeMultimedia(record));
-				}
+					new SqlParameter("@IdListing", idListing),
+					new SqlParameter("@IdWebsite", idWebsite)
+				};
 
+				var multimediaResult = DbHelperSQL.RunProcedure("usp_EnhanceListing_GetMultimedia", parameters,
+					"Photos", BaseConfiguration.CRMListingsConnectionString);
+				if (multimediaResult != null && multimediaResult.Tables.Count > 0 &&
+				    multimediaResult.Tables[0].Rows.Count > 0)
+				{
+					photos.AddRange(from DataRow record
+							in multimediaResult.Tables[0].Rows
+						select new TypeMultimedia(record));
+				}
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogException(new CRMException(String.Format("CRM Retrieving multimedia for {0} Error ", IdListing), ex));
-
+				ExceptionLogger.LogException(new CRMException(
+					$"CRM Retrieving multimedia for {idListing} Error ", ex));
 			}
 
 			return photos;
