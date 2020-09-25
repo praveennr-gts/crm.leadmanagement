@@ -503,7 +503,6 @@
     <Compile Include="Utilities\ApplicationUserProvider.cs" />
     <Compile Include="Utilities\AsyncPump.cs" />
     <Compile Include="Utilities\AuthenticatedUser.cs" />
-    <Compile Include="Utilities\CustomCookieHandler.cs" />
     <Compile Include="Utilities\AuthenticationManager.cs" />
     <Compile Include="Utilities\FeatureConfiguration.cs" />
     <Compile Include="Utilities\LeadManagementHelper.cs" />
