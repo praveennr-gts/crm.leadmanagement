@@ -23,13 +23,15 @@ BEGIN
 		,@PortNo INT
 		,@IdWebsite INT;
 
-	SELECT @IdAccount = AC.IdAccount
-		,@IdAccountGroup = AC.IdAccountGroup
-		,@IdAgent = AC.IdAgent
-		,@AccountHierarchy = A.AccountHierarchy
-	FROM dbo.AppUser A
-	INNER JOIN dbo.AppUser_Contexts AC ON A.IdAppUser = AC.IdAppUser
-	WHERE AC.IdAppUserContext = @IdAppUserContext;
+	SELECT @IdAccount = IdAccount
+		,@IdAccountGroup = IdAccountGroup
+		,@IdAgent = CASE 
+			WHEN RecordType = 2
+				THEN IdAgent
+			END
+		,@AccountHierarchy = AccountHierarchy
+	FROM dbo.vw_AppUser_AppUserContexts
+	WHERE IdAppUserContext = @IdAppUserContext;
 
 	--Gets the IdWebsite
 	SELECT @IdWebsite = ClientIdWebSite
@@ -83,5 +85,6 @@ END
 GO
 
 GRANT EXEC
-	ON [dbo].usp_CRM_GetOwnMatchingResidentialBuyerIdsWithRank
-	TO [crm]
+	ON usp_CRM_GetOwnMatchingResidentialBuyerIdsWithRankusp_CRM_GetOwnMatchingResidentialBuyerIdsWithRank
+	TO crm
+GO
