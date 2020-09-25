@@ -5,7 +5,6 @@ using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using Gabriels.CRM.BusinessLayer.Entities.ListingSearch;
 using Gabriels.CRM.BusinessLayer.ListingSearch;
-using Gabriels.CRM.BusinessLayer.ListingSearch;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Logging;

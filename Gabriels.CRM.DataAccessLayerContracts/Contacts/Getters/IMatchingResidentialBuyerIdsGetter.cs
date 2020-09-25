@@ -12,7 +12,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts.Getters
 	{
 		Task<IEnumerable<int>> GetMatchingResidentialBuyerIdsByAgentAsync(int idAppUserContext, int idContact, string country, string state, string city);
 
-		Task<IEnumerable<ContactPreferenceInfo>> GetOwnMatchingResidentialBuyerIdsWithRankAsync(int idContact, string country, string state, string city);
+		Task<IEnumerable<ContactPreferenceInfo>> GetOwnMatchingResidentialBuyerIdsWithRankAsync(int idContact, string country, string state, string city, int idAppUserContext);
 
 		Task<IEnumerable<int>> GetMatchingResidentialBuyersIdsFromOtherAgentsAsync(int idContact, string country, string state, string city);
 
