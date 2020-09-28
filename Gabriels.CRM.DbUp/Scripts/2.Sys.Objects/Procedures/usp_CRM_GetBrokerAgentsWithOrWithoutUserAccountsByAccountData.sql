@@ -76,7 +76,7 @@ BEGIN
 		AND CA.IdAccount = A.IdAccount
 		AND A.Active = 'Y'
 		AND A.RecordType = 2
-		AND A.DefaultContext = 2
+		AND A.DefaultContext = 1
 	WHERE (
 			CA.IdAccount = @IdAccount
 			OR @IdAccount = 0
