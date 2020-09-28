@@ -32,9 +32,9 @@ BEGIN
 		,@DefaultBCC VARCHAR(200)
 		,@ActivityComments VARCHAR(4000)
 		,@IdCampaign INT
-		,@AuthenticationToken VARCHAR(500)
 		,@LeadSource VARCHAR(200)
 		,@AccountHierarchy NVARCHAR(200)
+		,@IdAppUserContext INT
 
 	SELECT @LeadSource = NAME
 	FROM LeadType
@@ -176,35 +176,11 @@ BEGIN
 
 		SET @IdCampaign = SCOPE_IDENTITY()
 
-		SELECT @AuthenticationToken = AuthenticationToken
-		FROM dbo.AppUser WITH (NOLOCK)
+		SELECT @IdAppUserContext = IdAppUserContext
+		FROM AppUser_Contexts WITH (NOLOCK)
 		WHERE dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @PrimaryAccount
 			AND IdAccountGroup = @IdAccountGroup
-			AND IdRecord = @IdAgent
-
-		IF @IdAccountGroup = 10
-			AND @PrimaryAccount = 83246
-			AND ISNULL(@AuthenticationToken, '') = ''
-			SET @AuthenticationToken = 'B05D063A-BF5C-4A1D-BC8E-F11A8C8887F8'
-
-		IF ISNULL(@AuthenticationToken, '') = ''
-			SELECT @AuthenticationToken = AuthenticationToken
-			FROM dbo.AppUser WITH (NOLOCK)
-			WHERE (
-					(
-						IdAccount = @PrimaryAccount
-						AND IdAccountGroup = @IdAccountGroup
-						AND RecordType = 3
-						)
-					OR (
-						IdAccount = 0
-						AND IdAccountGroup = @IdAccountGroup
-						AND RecordType = 4
-						)
-					)
-
-		IF @IdAccountGroup = 567
-			SET @AuthenticationToken = '8D956F87-7072-4345-A768-89C962CC58F9'
+			AND IdAgent = @IdAgent
 
 		EXEC dbo.usp_Utility_PushDripCampaignQueue @IdContacts = @IdContact
 			,-- varchar(max)
@@ -216,7 +192,7 @@ BEGIN
 			,-- varchar(max)
 			@IncludeChildrenContactsOnly = 'N'
 			,-- char(1)
-			@AuthenticationToken = @AuthenticationToken
+			@IdAppUserContext = @IdAppUserContext
 			,-- varchar(500)
 			@IdCampaign = @IdCampaign
 			,--Identity of Campaign , -- int
@@ -232,7 +208,5 @@ BEGIN
 	END
 END
 GO
-
-GRANT EXEC
-	ON [dbo].usp_CRM_CreateCampaignAutoResponderEvent
-	TO [crm]
+GRANT EXECUTE ON [dbo].[usp_CRM_CreateCampaignAutoResponderEvent] TO [crm]
+GO

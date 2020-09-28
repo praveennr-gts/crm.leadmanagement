@@ -51,8 +51,8 @@ BEGIN
 	END
 
 	SELECT @AccountHierarchy = AccountHierarchy
-	FROM AppUser WITH (NOLOCK)
-	WHERE IdAppUser = @IdUser
+	FROM AppUser_Contexts WITH (NOLOCK)
+	WHERE IdAppUser = @IdUser AND IsActive = 1
 
 	SELECT '<a target="_blank" href="/ContactDetail/' + CONVERT(VARCHAR(20), ISNULL(a.IdContact, '')) + '">' + ISNULL(a.Firstname + ' ' + a.LastName, '') + '</a>' AS [Lead Name]
 		,c.Name AS [Lead Status]

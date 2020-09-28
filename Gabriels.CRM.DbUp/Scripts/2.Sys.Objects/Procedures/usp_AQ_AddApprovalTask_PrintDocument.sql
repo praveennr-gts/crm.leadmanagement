@@ -22,7 +22,6 @@ BEGIN
 
 	DECLARE @IdAccountGroup INT
 		,@IdAccount INT
-		,@IdAgent VARCHAR(30)
 		,@RecordType INT
 		,@Assignee INT
 		,@IdTask INT
@@ -31,14 +30,14 @@ BEGIN
 		,@IdTaskType INT
 		,@TaskTitle VARCHAR(500)
 		,@IdListing VARCHAR(500)
-		,@DocumentName VARCHAR(500)
+		,@DocumentName VARCHAR(500)		
 
 	SELECT @IdAccountGroup = IdAccountGroup
-		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
-		,@IdAgent = IdRecord
+		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)		
 		,@RecordType = RecordType
-	FROM AppUser
-	WHERE IdAppUser = @IdAppUser
+		,@IdAppUser = IdAppUser
+	FROM dbo.AppUser_Contexts
+	WHERE IdAppUser =  @IdAppUser AND IsActive = 1
 
 	SELECT @IdWebsite = IdWebsite
 	FROM dbo.Cache_ParentAccounts WITH (NOLOCK)

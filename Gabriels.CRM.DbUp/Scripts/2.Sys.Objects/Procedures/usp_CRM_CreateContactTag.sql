@@ -10,7 +10,7 @@ GO
 
 CREATE PROCEDURE [dbo].[usp_CRM_CreateContactTag] @Name VARCHAR(100)
 	,@IsPredefined BIT
-	,@IdAppUser INT
+	,@IdAppUserContext INT
 	,@IsRestricted BIT = 0
 	,@IsCompany BIT = 0
 	,@IsCompanySendOnly BIT = 0
@@ -22,16 +22,20 @@ BEGIN
 		,@ManageRestrictedTags BIT
 		,@ManageCompanyTag BIT
 		,@ManageCompanySendOnlyTag BIT
+		,@IdAppuser INT
 
-	SET @ManageRestrictedTags = dbo.[udf_IsUserAuthorized](@IdAppUser, 'manage-restricted-tag')
+	SET @IdAppuser  = (SELECT IdAppuser FROM AppUser_Contexts WHERE IdAppUserContext = @IdAppUserContext)
 
-	SET @ManageCompanyTag = dbo.[udf_IsUserAuthorized](@IdAppUser, 'manage-company-tag')
+	SET @ManageRestrictedTags = dbo.[udf_IsUserAuthorizedByContext](@IdAppUserContext, 'manage-restricted-tag')
 
-	SET @ManageCompanySendOnlyTag = dbo.[udf_IsUserAuthorized](@IdAppUser, 'manage-company-send-only-tag')
+	SET @ManageCompanyTag = dbo.[udf_IsUserAuthorizedByContext](@IdAppUserContext, 'manage-company-tag')
+
+	SET @ManageCompanySendOnlyTag = dbo.[udf_IsUserAuthorizedByContext](@IdAppUserContext, 'manage-company-send-only-tag')
+
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
-	FROM dbo.AppUser WITH (NOLOCK)
-	WHERE IdAppUser = @IdAppUser
+	FROM dbo.AppUser_Contexts WITH (NOLOCK)
+	WHERE IdAppUserContext  = @IdAppUserContext
 
 	IF NOT EXISTS (
 			SELECT TOP 1 1
@@ -106,7 +110,5 @@ BEGIN
 	END
 END
 GO
-
-GRANT EXEC
-	ON [dbo].usp_CRM_CreateContactTag
-	TO [crm]
+GRANT EXECUTE ON [dbo].[usp_CRM_CreateContactTag] TO [crm]
+GO

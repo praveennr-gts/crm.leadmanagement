@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_CRM_GetUsersQuickSearchResults') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetUsersQuickSearchResults
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_GetUsersQuickSearchResults] @IdAppUser INT
+CREATE PROCEDURE [dbo].[usp_CRM_GetUsersQuickSearchResults] @IdAppUserContext INT
 	,@SearchTerm VARCHAR(30)
 	,@ResultCount INT = 5
 AS
@@ -23,12 +23,12 @@ BEGIN
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
 		,@IdAgent = CASE 
 			WHEN Recordtype = 2
-				THEN IdRecord
+				THEN IdAgent
 			ELSE NULL
 			END
 		,@AccountHierarchy = AccountHierarchy
-	FROM AppUser  WITH (NOLOCK)
-	WHERE IdAppUser = @IdAppUser
+	FROM dbo.vw_AppUser_AppUserContexts  WITH (NOLOCK)
+	WHERE IdAppUserContext = @IdAppUserContext
 
 	SELECT @IdWebsite = IdWebsite
 	FROM Cache_ParentAccounts  WITH (NOLOCK)
@@ -38,7 +38,7 @@ BEGIN
 	SELECT TOP (@ResultCount) a.FirstName + ' ' + a.LastName + ', ' + a.Email AS Title
 		,'' AS Subtitle
 		,a.IdAppUser AS Id
-	FROM appuser a  WITH (NOLOCK)
+	FROM dbo.vw_AppUser_AppUserContexts a  WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND (
 			dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @IdAccount

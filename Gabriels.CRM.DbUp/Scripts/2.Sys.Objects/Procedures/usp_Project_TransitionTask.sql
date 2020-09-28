@@ -1,17 +1,18 @@
 SET ANSI_NULLS ON
 GO
+
 SET QUOTED_IDENTIFIER ON
 GO
 
 IF OBJECT_ID('usp_Project_TransitionTask') IS NOT NULL
-    DROP PROCEDURE usp_Project_TransitionTask
+	DROP PROCEDURE usp_Project_TransitionTask
 GO
 
 CREATE PROCEDURE [dbo].[usp_Project_TransitionTask]
 
 @IdTask INT,
 @IdTransition INT,
-@IdAppUser INT,
+@IdAppUserContext INT,
 @IdAssignee INT= NULL,
 @ReturnValue INT=1
 
@@ -23,9 +24,11 @@ SET NOCOUNT ON;
     BEGIN TRY
 	BEGIN TRAN
 
-DECLARE @IdStatus INT, @IdUserRole INT=0, @Assignee INT, @Creator INT, @IdTaskType INT, @IdWorkflow INT,@InitialAssignee INT;
+DECLARE @IdStatus INT, @IdUserRole INT=0, @Assignee INT, @Creator INT, @IdTaskType INT, @IdWorkflow INT,@InitialAssignee INT, @IdAppuser INT;
 
 DECLARE @IdStatusNew INT,@AssigneeNew INT,@DefaultRole INT,@DefaultAssignee INT=0,@IdStatusDestination INT=0,@Watchers VARCHAR(100);
+
+SET @IdAppuser  = (SELECT IdAppuser FROM AppUser_Contexts WHERE IdAppUserContext = @IdAppUserContext)
 
 SELECT @IdStatus=IdStatus,
 @Assignee=Assignee,
@@ -87,7 +90,7 @@ ELSE SET @AssigneeNew=@Assignee
 SET @IdStatusDestination= CASE WHEN @IdTransition=13 THEN @IdStatus
 							 WHEN  @IdTaskType=2 AND ISNULL(@AssigneeNew,'')='' THEN 11 
 							ELSE @IdStatusDestination END
-EXEC [usp_Project_ProcessNotificationEmail] @IdTask,@IdTransition,0,@IdAppUser
+EXEC [usp_Project_ProcessNotificationEmail] @IdTask,@IdTransition,0,@IdAppUserContext
 EXEC [usp_Project_ProcessNotificationSMS] @IdTask,@IdTransition,0 
 
 SELECT [Value]
@@ -111,7 +114,7 @@ WHERE IdTask=@IdTask
 
 
 
-EXEC [usp_Project_ProcessNotificationEmail] @IdTask,@IdTransition,1,@IdAppUser
+EXEC [usp_Project_ProcessNotificationEmail] @IdTask,@IdTransition,1,@IdAppUserContext
 EXEC [usp_Project_ProcessNotificationSMS] @IdTask,@IdTransition,1  
 
 INSERT INTO Project_TransitionLog(IdTask,IdTransition,IdAppUser,DateApplied,IdStatus)
@@ -180,5 +183,5 @@ IF @IdTaskType=11 AND @IdStatusDestination=6 AND @IdTransition=29
 END
 
 GO
-
-GRANT EXEC ON [dbo].[usp_Project_TransitionTask] TO [crm]
+GRANT EXECUTE ON [dbo].[usp_Project_TransitionTask] TO [crm]
+GO

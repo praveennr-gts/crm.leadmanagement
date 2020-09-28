@@ -9,7 +9,7 @@ IF OBJECT_ID('usp_CRM_GetContactCalendarEvents') IS NOT NULL
 GO
 
 CREATE PROCEDURE [dbo].[usp_CRM_GetContactCalendarEvents] @IdContact INT
-	,@AuthenticationToken VARCHAR(500)
+	,@IdAppUserContext INT
 AS
 BEGIN
 	DECLARE @IdAppUser INT
@@ -21,12 +21,12 @@ BEGIN
 		,@IdAccount = IdAccount
 		,@IdAgent = CASE 
 			WHEN RecordType = 2
-				THEN IdRecord
+				THEN IdAgent
 			ELSE ''
 			END
 		,@IdAppUser = IdAppUser
-	FROM dbo.AppUser WITH (NOLOCK)
-	WHERE AuthenticationToken = @AuthenticationToken
+	FROM dbo.vw_AppUser_AppUserContexts WITH (NOLOCK)
+	WHERE IdAppUserContext = @IdAppUserContext
 
 	SELECT IdAgent = @IdAgent
 		,IdCalendarEvent = a.IdCalendarEvent
@@ -39,7 +39,7 @@ BEGIN
 		,StartDate = a.StartDate
 		,EndDate = a.EndDate
 		,IdLead = ISNULL(a.IdLead, 0)
-		,LeadName = ISNULL(c.FirstName, '')+' '+ISNULL(c.LastName, '')
+		,LeadName = ISNULL(c.FirstName, '') + ' ' + ISNULL(c.LastName, '')
 		,DateCreated = dbo.udf_CRM_GetUTCAdjustedDateTime(@IdAccountGroup, @IdAccount, a.DateCreated, NULL)
 		,AllowUpdate = CASE 
 			WHEN a.IdAppUser = @IdAppUser
@@ -62,13 +62,14 @@ BEGIN
 				a.IdAppUser IN (
 					-- Company public event
 					SELECT IdAppUser
-					FROM dbo.AppUser WITH (NOLOCK)
+					FROM dbo.AppUser_Contexts WITH (NOLOCK)
 					WHERE IdAccountGroup = @IdAccountGroup
+						AND IsDefault = 1
 						AND (
 							IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
 							OR IdAccount = 0
 							)
-						AND dbo.udf_IsUserAuthorized(IdAppUser, 'view-calendar-public-events') = 1
+						AND dbo.udf_IsUserAuthorizedByContext(IdAppUserContext, 'view-calendar-public-events') = 1
 					)
 				AND a.IsPrivate = 'N'
 				)
@@ -77,7 +78,6 @@ BEGIN
 		AND a.IdEventStatus > 0
 	ORDER BY a.StartDate
 END
-
 GO
 
 GRANT EXEC

@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_CRM_DeleteListingNote') IS NOT NULL
 	DROP PROCEDURE usp_CRM_DeleteListingNote
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_DeleteListingNote] @AuthenticationToken VARCHAR(500) = NULL
+CREATE PROCEDURE [dbo].[usp_CRM_DeleteListingNote] @IdAppUserContext INT
 	,@IdNote INT
 	,@IdAgents NVarCharTVP READONLY
 AS
@@ -21,10 +21,10 @@ BEGIN
 
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
-		,@IdAgent = IdRecord
+		,@IdAgent = IdAgent
 		,@RecordType = RecordType
-	FROM dbo.AppUser
-	WHERE AuthenticationToken = @AuthenticationToken
+	FROM [vw_AppUser_AppUserContexts]
+	WHERE IdAppUserContext = @IdAppUserContext
 
 	IF EXISTS (
 			SELECT TOP 1 1
@@ -64,7 +64,5 @@ BEGIN
 			)
 END
 GO
-
-GRANT EXEC
-	ON [dbo].usp_CRM_DeleteListingNote
-	TO [crm]
+GRANT EXECUTE ON [dbo].[usp_CRM_DeleteListingNote] TO [crm]
+GO

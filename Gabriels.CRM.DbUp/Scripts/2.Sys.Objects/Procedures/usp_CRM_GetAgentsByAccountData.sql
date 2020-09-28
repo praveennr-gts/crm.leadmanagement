@@ -18,14 +18,13 @@ BEGIN
 	SELECT DISTINCT TOP (@MaxNoOfAgents) b.IdAgent
 		,a.FirstName + ' ' + a.LastName AS 'AgentName'
 		,a.IdAppUser
-	FROM dbo.Appuser a WITH (NOLOCK)
-	INNER JOIN Cache_Agent b WITH (NOLOCK) ON b.IdAgent = a.IdRecord
+	FROM [vw_AppUser_AppUserContexts] a WITH (NOLOCK)
+	INNER JOIN Cache_Agent b WITH (NOLOCK) ON b.IdAgent = a.IdAgent
 		AND a.IdAccountGroup = b.IdAccountGroup
 		AND a.IdAccount = b.IdAccount
 	INNER JOIN Cache_ParentAccounts cp WITH (NOLOCK) ON b.IdAccountGroup = cp.IdAccountGroup
 		AND b.IdAccount = cp.IdAccount
-	INNER JOIN AppUser_Contexts ac WITH (NOLOCK) ON a.IdAppUser = ac.IdAppUser AND ac.IsDefault = 1
-	INNER JOIN AppUser_Context_Roles acr WITH (NOLOCK) ON ac.IdAppUserContext = acr.IdAppUserContext
+	INNER JOIN AppUser_Context_Roles acr WITH (NOLOCK) ON a.IdAppUserContext = acr.IdAppUserContext
 	INNER JOIN Roles r WITH (NOLOCK) ON acr.IdRole = r.IdRole
 	WHERE a.IdAccountGroup = @IdAccountGroup
 		AND a.IdAccount = @IdAccount
@@ -39,16 +38,16 @@ BEGIN
 			'Clearing Center Consultant'
 			,'City Realty Consultant'
 			)
+		AND a.DefaultContext = 1
 
-	SELECT COUNT(DISTINCT a.IdRecord) AS 'TotalNoOfAgent'
-	FROM dbo.Appuser a WITH (NOLOCK)
-	INNER JOIN Cache_Agent b WITH (NOLOCK) ON b.IdAgent = a.IdRecord
+	SELECT COUNT(DISTINCT a.IdAgent) AS 'TotalNoOfAgent'
+	FROM [vw_AppUser_AppUserContexts] a WITH (NOLOCK)
+	INNER JOIN Cache_Agent b WITH (NOLOCK) ON b.IdAgent = a.IdAgent
 		AND a.IdAccountGroup = b.IdAccountGroup
 		AND a.IdAccount = b.IdAccount
 	INNER JOIN Cache_ParentAccounts cp WITH (NOLOCK) ON b.IdAccountGroup = cp.IdAccountGroup
 		AND b.IdAccount = cp.IdAccount
-	INNER JOIN AppUser_Contexts ac WITH (NOLOCK) ON a.IdAppUser = ac.IdAppUser AND ac.IsDefault = 1
-	INNER JOIN AppUser_Context_Roles acr WITH (NOLOCK) ON ac.IdAppUserContext = acr.IdAppUserContext
+	INNER JOIN AppUser_Context_Roles acr WITH (NOLOCK) ON a.IdAppUserContext = acr.IdAppUserContext
 	INNER JOIN Roles r WITH (NOLOCK) ON acr.IdRole = r.IdRole
 	WHERE a.IdAccountGroup = @IdAccountGroup
 		AND a.IdAccount = @IdAccount
@@ -62,8 +61,8 @@ BEGIN
 			'Clearing Center Consultant'
 			,'City Realty Consultant'
 			)
+		AND a.DefaultContext = 1
 END
 GO
-GRANT EXEC
-	ON [dbo].usp_CRM_GetAgentsByAccountData
-	TO [crm]
+GRANT EXECUTE ON [dbo].[usp_CRM_GetAgentsByAccountData] TO [crm]
+GO

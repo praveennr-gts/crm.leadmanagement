@@ -10,7 +10,7 @@ GO
 
 CREATE PROCEDURE [dbo].[usp_CRM_ForwardLead] @IdLead INT
 	,@Email VARCHAR(100)
-	,@AuthenticationToken VARCHAR(100)
+	,@IdAppUserContext INT
 AS
 BEGIN
 	DECLARE @Body VARCHAR(MAX)
@@ -27,15 +27,15 @@ BEGIN
 
 	SELECT @IdAgent = CASE 
 			WHEN RecordType = 2
-				THEN IdRecord
+				THEN IdAgent
 			ELSE NULL
 			END
 		,@IdWebsite = CP.IdWebsite
 		,@IdAppuser = A.IdAppUser
-	FROM dbo.AppUser A WITH (NOLOCK)
+	FROM dbo.vw_AppUser_AppUserContexts A WITH (NOLOCK)
 	INNER JOIN Cache_ParentAccounts CP WITH (NOLOCK) ON A.IdAccountGroup = CP.IdAccountGroup
 		AND A.IdAccount = CP.IdAccount
-	WHERE A.AuthenticationToken = @AuthenticationToken
+	WHERE A.IdAppUserContext = @IdAppUserContext
 
 	SELECT @FromAddress = FromAddress
 		,@IdSMTP = IdSMTP
@@ -66,7 +66,7 @@ BEGIN
 			,ContactListings = ISNULL(LA.IdRecord, '')
 			,Title = ISNULL(RL.Title, '')
 			,PropertyLink = ISNULL(RL.PropertyLink, '')
-			,IdAgent = ISNULL(Ap.IdRecord, '')
+			,IdAgent = ISNULL(Ap.IdAgent, '')
 			,AgentName = CASE 
 				WHEN ISNULL(LTRIM(RTRIM(ISNULL(Ap.FirstName, '') + ' ' + ISNULL(Ap.LastName, ''))), 'Admin') = ''
 					THEN 'Admin'
@@ -94,7 +94,7 @@ BEGIN
 			AND c.IdAccountGroup = g.IdAccountGroup
 		INNER JOIN dbo.Cache_ParentAccounts h ON c.IdAccountGroup = h.IdAccountGroup
 			AND c.IdAccount = h.IdAccount
-		LEFT JOIN dbo.AppUser Ap ON @IdAgent = Ap.IdRecord
+		LEFT JOIN dbo.vw_AppUser_AppUserContexts Ap ON @IdAgent = Ap.IdAgent
 			AND Ap.IdAccountGroup = c.IdAccountGroup
 		LEFT JOIN ContactSecondaryOwners CSO ON c.IdContact = CSO.IdContact
 			AND CSO.IdAppUser = @IdAppuser
@@ -163,7 +163,7 @@ BEGIN
 
 			SELECT @Body = REPLACE(@Body, '{{/ContactListings}}', '')
 
-			INSERT INTO crm.dbo.Queue_Email (
+			INSERT INTO dbo.Queue_Email (
 				FromAddress
 				,ReplyToAddress
 				,ToAddress

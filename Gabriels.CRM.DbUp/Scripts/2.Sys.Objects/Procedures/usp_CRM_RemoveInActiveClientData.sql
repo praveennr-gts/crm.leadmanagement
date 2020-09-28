@@ -1,0 +1,377 @@
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+IF OBJECT_ID('usp_CRM_RemoveInActiveClientData') IS NOT NULL
+	DROP PROCEDURE usp_CRM_RemoveInActiveClientData
+GO
+
+CREATE PROCEDURE [dbo].[usp_CRM_RemoveInActiveClientData]  
+@IdWebsite INT
+
+As
+Begin
+
+Declare @IdAccountGroup INT
+
+SET @IdAccountGroup=558
+
+Declare @IdAccounts Table(IdAccount INT)
+
+insert into @IdAccounts
+select 1
+union
+select 559
+union
+select 560
+--union
+--select 82260
+--union
+--select 82261
+--union
+--select 82270
+--union
+--select 82317
+--union
+--select 82318
+
+Select @IdAccountGroup=IdAccountGroup FROM Cache_ParentAccounts Where IdWebsite=@IdWebsite
+
+Insert Into @IdAccounts
+Select IdAccount
+From Cache_ParentAccounts Where IdWebsite=@IdWebsite
+
+Delete  a
+From Contact_ExternalSync a
+Inner Join Contact b
+ON a.IdContact = b.IdContact
+Where b.IdAccountGroup=@IdAccountGroup
+AND b.IdAccount IN(Select IdAccount FROM @IdAccounts)
+
+Delete  a
+From Contact_Note a
+Inner Join Contact b
+ON a.IdContact = b.IdContact
+Where b.IdAccountGroup=@IdAccountGroup
+AND b.IdAccount IN(Select IdAccount FROM @IdAccounts)
+
+Delete  a
+From Contact_Users a
+Inner Join Contact b
+ON a.IdContact = b.IdContact
+Where b.IdAccountGroup=@IdAccountGroup
+AND b.IdAccount IN(Select IdAccount FROM @IdAccounts)
+
+Delete  a
+From ContactAddresses a
+Inner Join Contact b
+ON a.IdContact = b.IdContact
+Where b.IdAccountGroup=@IdAccountGroup
+AND b.IdAccount IN(Select IdAccount FROM @IdAccounts)
+
+
+Delete  a
+From ContactAddresses a
+Inner Join Contact b
+ON a.IdContact = b.IdContact
+Where b.IdAccountGroup=@IdAccountGroup
+AND b.IdAccount IN(Select IdAccount FROM @IdAccounts)
+
+Delete  a
+From ContactEmails a
+Inner Join Contact b
+ON a.IdContact = b.IdContact
+Where b.IdAccountGroup=@IdAccountGroup
+AND b.IdAccount IN(Select IdAccount FROM @IdAccounts)
+
+Delete  a
+From ContactFamilyMembers a
+Inner Join Contact b
+ON a.IdContact = b.IdContact
+Where b.IdAccountGroup=@IdAccountGroup
+AND b.IdAccount IN(Select IdAccount FROM @IdAccounts)
+
+Delete  a
+From ContactLifeStyle a
+Inner Join Contact b
+ON a.IdContact = b.IdContact
+Where b.IdAccountGroup=@IdAccountGroup
+AND b.IdAccount IN(Select IdAccount FROM @IdAccounts)
+
+Delete  a
+From ContactLocation a
+Inner Join Contact b
+ON a.IdContact = b.IdContact
+Where b.IdAccountGroup=@IdAccountGroup
+AND b.IdAccount IN(Select IdAccount FROM @IdAccounts)
+
+Delete  a
+From ContactPhones a
+Inner Join Contact b
+ON a.IdContact = b.IdContact
+Where b.IdAccountGroup=@IdAccountGroup
+AND b.IdAccount IN(Select IdAccount FROM @IdAccounts)
+
+Delete  a
+From ContactPreference a
+Inner Join Contact b
+ON a.IdContact = b.IdContact
+Where b.IdAccountGroup=@IdAccountGroup
+AND b.IdAccount IN(Select IdAccount FROM @IdAccounts)
+
+Delete  a
+From ContactSecondaryOwners a
+Inner Join Contact b
+ON a.IdContact = b.IdContact
+Where b.IdAccountGroup=@IdAccountGroup
+AND b.IdAccount IN(Select IdAccount FROM @IdAccounts)
+
+Delete  a
+From ContactTag a
+Inner Join Contact b
+ON a.IdContact = b.IdContact
+Where b.IdAccountGroup=@IdAccountGroup
+AND b.IdAccount IN(Select IdAccount FROM @IdAccounts)
+
+Delete  a
+From ContactTypes a
+Inner Join Contact b
+ON a.IdContact = b.IdContact
+Where b.IdAccountGroup=@IdAccountGroup
+AND b.IdAccount IN(Select IdAccount FROM @IdAccounts)
+
+Insert Into ContactChangeLogs(IdContact,Action,IsProcessed,Source,DateCreated)
+Select IdContact,'Delete',0,'usp_CRM_RemoveInActiveClientData',Getdate()
+From Contact
+Where IdAccountGroup=@IdAccountGroup
+AND IdAccount IN(Select IdAccount FROM @IdAccounts)
+AND Active=1
+
+Update Contact Set Active=0
+Where IdAccountGroup=@IdAccountGroup
+AND IdAccount IN(Select IdAccount FROM @IdAccounts)
+AND Active=1
+
+Delete FROM Deal
+Where IdAccountGroup=@IdAccountGroup
+AND IdAccount IN(Select IdAccount FROM @IdAccounts)
+
+Delete a
+FROM DripMarketingWorkflowTask a
+INNER JOIN DripMarketingWorkflow b
+ON a.IdDripMarketingWorkflow = b.IdDripMarketingWorkflow
+WHERE b.IdAccountGroup=@IdAccountGroup
+AND b.IdAccount IN(Select IdAccount FROM @IdAccounts)
+
+Delete FROM DripMarketingWorkflow
+Where IdAccountGroup=@IdAccountGroup
+AND IdAccount IN(Select IdAccount FROM @IdAccounts)
+
+Delete a
+FROM CampaignEmailImpressions a
+INNER JOIN Campaign b
+ON a.IdCampaign = b.IdCampaign
+WHERE b.IdAccountGroup=@IdAccountGroup
+AND b.IdAccount IN(Select IdAccount FROM @IdAccounts)
+
+Delete a
+FROM Campaign_MassEmail a
+INNER JOIN Campaign b
+ON a.IdCampaign = b.IdCampaign
+WHERE b.IdAccountGroup=@IdAccountGroup
+AND b.IdAccount IN(Select IdAccount FROM @IdAccounts)
+
+Delete a
+FROM Campaign_ListingSearch a
+INNER JOIN Campaign b
+ON a.IdCampaign = b.IdCampaign
+WHERE b.IdAccountGroup=@IdAccountGroup
+AND b.IdAccount IN(Select IdAccount FROM @IdAccounts)
+
+Delete a
+FROM CampaignEmail a
+INNER JOIN Campaign b
+ON a.IdCampaign = b.IdCampaign
+WHERE b.IdAccountGroup=@IdAccountGroup
+AND b.IdAccount IN(Select IdAccount FROM @IdAccounts)
+
+Delete a
+FROM Queue_DripEmail a
+INNER JOIN Campaign b
+ON a.IdCampaign = b.IdCampaign
+WHERE b.IdAccountGroup=@IdAccountGroup
+AND b.IdAccount IN(Select IdAccount FROM @IdAccounts)
+
+Delete a
+FROM Queue_DripEmail a
+INNER JOIN [vw_AppUser_AppUserContexts] b
+ON a.AuthenticationToken=b.AuthenticationToken
+WHERE b.IdAccountGroup=@IdAccountGroup
+AND b.IdAccount IN(Select IdAccount FROM @IdAccounts)
+
+Delete FROM SSO_XpressDocs_Office
+Where IdAccountGroup=@IdAccountGroup
+AND IdAccount IN(Select IdAccount FROM @IdAccounts)
+
+Delete FROM SSO_XpressDocs
+Where IdAccountGroup=@IdAccountGroup
+AND IdAccount IN(Select IdAccount FROM @IdAccounts)
+
+
+Delete FROM SpamEmails
+Where IdAccountGroup=@IdAccountGroup
+AND IdAccount IN(Select IdAccount FROM @IdAccounts)
+
+Delete a
+FROM ServiceProviderReview a
+INNER JOIN ServiceProvider b
+ON a.IdServiceProvider=b.IdServiceProvider
+WHERE b.IdAccountGroup=@IdAccountGroup
+AND b.IdAccount IN(Select IdAccount FROM @IdAccounts)
+
+
+Delete FROM ServiceProvider
+Where IdAccountGroup=@IdAccountGroup
+AND IdAccount IN(Select IdAccount FROM @IdAccounts)
+
+Delete  a
+From SellerPreference a
+Inner Join Contact b
+ON a.IdContact = b.IdContact
+Where b.IdAccountGroup=@IdAccountGroup
+AND b.IdAccount IN(Select IdAccount FROM @IdAccounts)
+
+
+Delete  a
+From RenterPreference a
+Inner Join Contact b
+ON a.IdContact = b.IdContact
+Where b.IdAccountGroup=@IdAccountGroup
+AND b.IdAccount IN(Select IdAccount FROM @IdAccounts)
+
+Delete  a
+From LandlordPreference a
+Inner Join Contact b
+ON a.IdContact = b.IdContact
+Where b.IdAccountGroup=@IdAccountGroup
+AND b.IdAccount IN(Select IdAccount FROM @IdAccounts)
+
+Delete a
+FROM Listing_PrintDocuments a
+INNER JOIN PrintDocuments b
+ON a.IdPrintDocument=b.IdDocument
+INNER JOIN AppUser_Contexts c
+ON b.IdAppuser=c.IdAppUser
+WHERE c.IdAccountGroup=@IdAccountGroup
+AND c.IdAccount IN(Select IdAccount FROM @IdAccounts)
+
+Delete a
+FROM PrintDocuments a
+INNER JOIN AppUser_Contexts b
+ON a.IdAppuser=b.IdAppUser
+WHERE b.IdAccountGroup=@IdAccountGroup
+AND b.IdAccount IN(Select IdAccount FROM @IdAccounts)
+
+Delete FROM Campaign
+Where IdAccountGroup=@IdAccountGroup
+AND IdAccount IN(Select IdAccount FROM @IdAccounts)
+
+Delete a
+FROM LeadActivity a
+INNER JOIN Lead b
+ON a.IdLead=b.IdLead
+INNER JOIN Contact c
+ON b.IdContact=c.IdContact
+WHERE c.IdAccountGroup=@IdAccountGroup
+AND c.IdAccount IN(Select IdAccount FROM @IdAccounts)
+
+Delete a
+FROM LeadRecordAssociation a
+INNER JOIN Lead b
+ON a.IdLead=b.IdLead
+INNER JOIN Contact c
+ON b.IdContact=c.IdContact
+WHERE c.IdAccountGroup=@IdAccountGroup
+AND c.IdAccount IN(Select IdAccount FROM @IdAccounts)
+
+Delete  a
+From Lead a
+Inner Join Contact b
+ON a.IdContact = b.IdContact
+Where b.IdAccountGroup=@IdAccountGroup
+AND b.IdAccount IN(Select IdAccount FROM @IdAccounts)
+
+Delete  a
+From File_Public_Permissions a
+Inner Join File_Public b
+ON a.IdFile = b.IdFile
+Where b.IdAccountGroup=@IdAccountGroup
+AND b.IdAccount IN(Select IdAccount FROM @IdAccounts)
+
+Delete FROM File_Public
+Where IdAccountGroup=@IdAccountGroup
+AND IdAccount IN(Select IdAccount FROM @IdAccounts)
+
+Delete FROM File_Protected
+Where IdAccountGroup=@IdAccountGroup
+AND IdAccount IN(Select IdAccount FROM @IdAccounts)
+
+Delete  a
+From FavoriteEmailTemplates a
+Inner Join EmailTemplate b
+ON a.IdEmailTemplate = b.IdEmailTemplate
+Where b.IdAccountGroup=@IdAccountGroup
+AND b.IdAccount IN(Select IdAccount FROM @IdAccounts)
+
+Delete  a
+From EmailTemplate_Listings a
+Inner Join EmailTemplate b
+ON a.IdEmailTemplate = b.IdEmailTemplate
+Where b.IdAccountGroup=@IdAccountGroup
+AND b.IdAccount IN(Select IdAccount FROM @IdAccounts)
+
+Delete  a
+From EmailTemplate_Users a
+Inner Join EmailTemplate b
+ON a.IdEmailTemplate = b.IdEmailTemplate
+Where b.IdAccountGroup=@IdAccountGroup
+AND b.IdAccount IN(Select IdAccount FROM @IdAccounts)
+
+Delete FROM EmailTemplate
+Where IdAccountGroup=@IdAccountGroup
+AND IdAccount IN(Select IdAccount FROM @IdAccounts)
+AND IdEmailTemplateType IN(20,25)
+
+Delete FROM Auxiliary_Agent
+Where IdAccountGroup=@IdAccountGroup
+AND IdAccount IN(Select IdAccount FROM @IdAccounts)
+
+Delete a
+FROM AppUser_ExchangeSync a
+INNER JOIN AppUser_Contexts b
+ON a.IdAppuser=b.IdAppUser
+WHERE b.IdAccountGroup=@IdAccountGroup
+AND b.IdAccount IN(Select IdAccount FROM @IdAccounts)
+
+Delete a
+FROM AppUser_GoogleSync a
+INNER JOIN AppUser_Contexts b
+ON a.IdAppuser=b.IdAppUser
+WHERE b.IdAccountGroup=@IdAccountGroup
+AND b.IdAccount IN(Select IdAccount FROM @IdAccounts)
+
+Update AppUser
+Set Active='N'
+FROM Appuser A
+INNER JOIN AppUser_Contexts b
+ON a.IdAppuser = b.IdAppUser 
+WHERE b.IdAccountGroup=@IdAccountGroup
+AND b.IdAccount IN(Select IdAccount FROM @IdAccounts)
+
+
+END
+GO
+GRANT EXEC ON usp_CRM_RemoveInActiveClientData TO crm
+GO

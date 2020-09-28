@@ -1,0 +1,87 @@
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+IF OBJECT_ID('usp_AE_ProjectManager_Notification_AcknowledgeStaffRouting') IS NOT NULL
+	DROP PROCEDURE usp_AE_ProjectManager_Notification_AcknowledgeStaffRouting
+GO
+-- ======================================================================================
+-- Author:		Mariselvam
+-- Create date: 04/18/2017
+-- Description:	Accountability Engine - Project Manager - Acknowledge the Task by a Staff
+-- ======================================================================================
+CREATE PROCEDURE [dbo].[usp_AE_ProjectManager_Notification_AcknowledgeStaffRouting]
+	@VerificationCode VARCHAR(4000)
+AS
+BEGIN
+
+	SET NOCOUNT ON;
+
+	--VerificationCode = [StaffRouting Verification Code] + ~ + [IdAppUser] (i.e. E14D62A6-45FA-4DE5-A927-D943B580C71D~252
+	
+	DECLARE @IdAppUser INT, @LatestNotifiedStaff INT, @RoutingCode VARCHAR(4000),@IdAccountGroup INT,@IdAccount INT;
+	DECLARE @WebsiteURL VARCHAR(500);
+
+	-- Split VerificationCode In Components
+	--Code
+	SELECT @RoutingCode = Value
+	FROM dbo.Split(@VerificationCode,'~')
+	WHERE Id = 1;
+	
+	--IdAppUser
+	SELECT @IdAppUser = Value
+	FROM dbo.Split(@VerificationCode,'~')
+	WHERE Id = 2;
+
+	SELECT @IdAccountGroup=IdAccountGroup,@IdAccount=IdAccount
+		FROM [vw_AppUser_AppUserContexts] WHERE IdAppUser=@IdAppUser
+		AND DefaultContext = 1
+
+		SELECT @WebsiteURL=WebsiteUrl FROM Configuration_AccountGroupCRMUrlAssociation
+		WHERE IdAccountGroup=@IdAccountGroup AND (dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup,@IdAccount)=IdAccount OR IdAccount=0)
+
+	-- If the staff confirming the task is the last notified user, then assign the task to him/her
+	IF EXISTS(SELECT 1 FROM AE_Process_StaffRouting	WHERE VerificationCode = @RoutingCode AND LatestNotifiedStaff = @IdAppUser)
+	BEGIN
+		
+		DECLARE @IdTask INT, @IdWebsite INT;
+		SELECT 
+			@IdTask = IdTask
+			,@IdWebsite = IdWebsite
+		FROM AE_Process_StaffRouting
+		WHERE VerificationCode = @RoutingCode AND LatestNotifiedStaff = @IdAppUser;
+		
+		-- Assign Task to the confirmed user
+		UPDATE AE_Tasks SET
+			Assignee = @IdAppUser
+			,DateUpdated = GETDATE()
+		WHERE IdTask = @IdTask;
+
+		
+	
+		-- Stop Routing
+		INSERT INTO Archive_AE_Process_StaffRouting
+				(IdTask,Interval,LastActivated,VerificationCode,NotifiedStaffList,LatestNotifiedStaff,IdWebsite)
+		SELECT IdTask,Interval,LastActivated,VerificationCode,NotifiedStaffList,LatestNotifiedStaff,IdWebsite
+		FROM AE_Process_StaffRouting 
+		WHERE VerificationCode = @RoutingCode;
+			
+		DELETE FROM AE_Process_StaffRouting WHERE VerificationCode = @RoutingCode;
+		
+		--Notification Queue for Watchers when task is reassigned
+		INSERT AE_Queue_EmailNotification
+				(IdNotificationType, IdTask, IdWebsite)
+			VALUES(105, @IdTask, @IdWebsite);
+			
+		SELECT 0 AS Result,@WebsiteURL AS Host,@IdTask AS IdTask  ; -- Denotes that the assignment of task succeeded
+	END
+	ELSE
+		SELECT 1 AS Result,@WebsiteURL AS Host; -- Denotes that the user cannot perform assignment of task as the task is waiting for another user to confirm.
+	
+END
+GO
+
+GRANT EXEC ON usp_AE_ProjectManager_Notification_AcknowledgeStaffRouting TO crm
+GO

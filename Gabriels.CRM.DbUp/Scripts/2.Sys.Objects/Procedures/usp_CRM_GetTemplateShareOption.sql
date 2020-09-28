@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_CRM_GetTemplateShareOption') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetTemplateShareOption
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_GetTemplateShareOption] @IdAppUser INT
+CREATE PROCEDURE [dbo].[usp_CRM_GetTemplateShareOption] @IdAppUserContext INT
 	,@IdEmailTemplate INT
 AS
 BEGIN
@@ -32,9 +32,9 @@ BEGIN
 
 	SELECT a.IdAppUser
 		,FirstName + ' ' + LastName AS NAME
-		,b.IdRecord As 'IdAgent'
+		,b.IdAgent As 'IdAgent'
 	FROM EmailTemplate_Users a WITH (NOLOCK)
-	LEFT JOIN AppUser b WITH (NOLOCK) ON a.IdAppUser = b.IdAppUser
+	LEFT JOIN dbo.vw_AppUser_AppUserContexts b WITH (NOLOCK) ON a.IdAppUser = b.IdAppUser AND b.IdAppUserContext = @IdAppUserContext
 	WHERE a.IdEmailTemplate = @IdEmailTemplate
 END
 

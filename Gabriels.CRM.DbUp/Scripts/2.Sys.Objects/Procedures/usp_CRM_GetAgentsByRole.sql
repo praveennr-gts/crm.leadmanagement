@@ -43,7 +43,5 @@ BEGIN
 	ORDER BY a.FirstName + ' ' + a.LastName
 END
 GO
-
-GRANT EXEC
-	ON [dbo].usp_CRM_GetAgentsByRole
-	TO [crm]
+GRANT EXECUTE ON [dbo].[usp_CRM_GetAgentsByRole] TO [crm]
+GO

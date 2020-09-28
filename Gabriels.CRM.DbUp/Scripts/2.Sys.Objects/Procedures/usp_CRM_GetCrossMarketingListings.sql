@@ -8,18 +8,17 @@ IF OBJECT_ID('usp_CRM_GetCrossMarketingListings') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetCrossMarketingListings
 GO
 
-CREATE PROCEDURE usp_CRM_GetCrossMarketingListings @IdAppUserContext INT
+CREATE PROCEDURE [dbo].[usp_CRM_GetCrossMarketingListings] @IdAppUserContext INT
 AS
 BEGIN
 	DECLARE @IdAppUser INT
 		,@IdWebsite INT
 
-	SELECT @IdAppUser = b.IdAppUser
+	SELECT @IdAppUser = A.IdAppUser
 		,@IdWebsite = c.IdWebsite
-	FROM dbo.AppUser_Contexts a WITH (NOLOCK)
-	INNER JOIN dbo.AppUser b WITH (NOLOCK) ON a.IdAppUser = b.IdAppUser
-	INNER JOIN dbo.Cache_ParentAccounts c WITH (NOLOCK) ON b.IdAccountGroup = c.IdAccountGroup
-		AND b.IdAccount = c.IdAccount
+	FROM AppUser_Contexts A WITH(NOLOCK)
+	INNER JOIN dbo.Cache_ParentAccounts c WITH (NOLOCK) ON A.IdAccountGroup = c.IdAccountGroup
+		AND A.IdAccount = c.IdAccount
 	WHERE a.IdAppUserContext = @IdAppUserContext
 
 	SELECT DISTINCT a.IdCrossMarketingListing
@@ -36,7 +35,5 @@ BEGIN
 			)
 END
 GO
-
-GRANT EXEC
-	ON [dbo].usp_CRM_GetCrossMarketingListings
-	TO [crm]
+GRANT EXECUTE ON [dbo].[usp_CRM_GetCrossMarketingListings] TO [crm]
+GO

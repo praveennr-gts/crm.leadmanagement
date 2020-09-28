@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_CRM_GetContactTags') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetContactTags
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_GetContactTags] @IdAppUser INT
+CREATE PROCEDURE [dbo].[usp_CRM_GetContactTags] @IdAppUserContext INT
 	,@IncludePredefined BIT = 1
 	,@IncludeCompany BIT = 1
 	,@IncludeCreatedByInfo BIT = 0
@@ -26,17 +26,19 @@ BEGIN
 		,@IdRole INT
 		,@IdWebsite INT
 		,@PrimaryAccountClient BIT = 0
+		,@IdAppUser INT
 
 	SELECT @IdAccount = dbo.[udf_CRM_GetPrimaryAccount](IdAccountgroup, IdAccount)
 		,@IdAccountgroup = IdAccountgroup
 		,@IdAgent = CASE 
 			WHEN RecordType = 2
-				THEN IdRecord
+				THEN IdAgent
 			ELSE NULL
 			END
 		,@AccountHierarchy = AccountHierarchy
-	FROM appuser WITH (NOLOCK)
-	WHERE IdAppUser = @IdAppUser
+		,@IdAppUser = IdAppUser
+	FROM dbo.vw_AppUser_AppUserContexts WITH (NOLOCK)
+	WHERE IdAppUserContext = @IdAppUserContext
 
 	SELECT @IdWebsite = IdWebsite
 	FROM Cache_ParentAccounts WITH (NOLOCK)
@@ -55,7 +57,8 @@ BEGIN
 	SELECT @IdRole = r.IdRole
 	FROM Roles r
 	INNER JOIN AppUser_Context_Roles c ON r.IdRole = c.IdRole
-	INNER JOIN AppUser_Contexts ac ON c.IdAppUserContext = ac.IdAppUserContext AND ac.IsDefault = 1
+	INNER JOIN AppUser_Contexts ac ON c.IdAppUserContext = ac.IdAppUserContext
+		AND ac.IsDefault = 1
 	WHERE ac.IdAppUser = @IdAppUser
 
 	IF (dbo.udf_IsUserAuthorized(@IdAppUser, 'associate-company-send-only-tag') = 1)
@@ -108,7 +111,6 @@ BEGIN
 			)
 	ORDER BY NAME
 END
-
 GO
 
 GRANT EXEC

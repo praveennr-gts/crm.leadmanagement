@@ -39,11 +39,11 @@ BEGIN
 	SELECT
 		@IdAccountGroup		= c.IdAccountGroup,
 		@IdAccount			= c.IdAccount,
-		@IdAdminUser		= c.IdRecord
+		@IdAdminUser		= c.IdAgent
 	FROM dbo.Lead a WITH(NOLOCK)
 		INNER JOIN dbo.Contact b WITH(NOLOCK)
 			ON a.IdContact = b.IdContact
-		INNER JOIN dbo.AppUser c WITH(NOLOCK)
+		INNER JOIN dbo.vw_AppUser_AppUserContexts c WITH(NOLOCK)
 			ON b.IdAccountGroup = c.IdAccountGroup AND b.IdAccount = c.IdAccount
 	WHERE c.RecordType = 3
 		AND IdLead = @IdLead

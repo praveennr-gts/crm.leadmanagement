@@ -13,13 +13,10 @@ CREATE PROCEDURE [dbo].[usp_CRM_CreateCampaign_DripMarketing] @IdContact INT
 	,@CreatedBy VARCHAR(50)
 	,@DripIncludeChildrenContactsOnly CHAR(1) = 'N'
 	,@StartDate DATE = NULL
-	,@IdAccountGroup INT = NULL
-	,@IdAccount INT = NULL
-	,@IdAgent VARCHAR(50) = ''
 	,@IdListing VARCHAR(100) = NULL
 	,@IdCampaignType INT = 50
 	,@BCCAddress VARCHAR(4000) = NULL
-	,@IdAppUser INT
+	,@IdAppUserContext INT
 AS
 BEGIN
 	BEGIN TRAN
@@ -63,6 +60,10 @@ BEGIN
 		,@ContactPhone VARCHAR(100)
 		,@ContactEmail VARCHAR(100)
 		,@ValidDripCampaignCheck INT = 1
+		,@IdAccountGroup INT = NULL
+		,@IdAccount INT = NULL
+		,@IdAgent VARCHAR(50) = ''
+		,@IdAppUser INT
 
 	-------------------------------------------------------------------------------------------------------
 	-- Clean StartDate
@@ -82,6 +83,13 @@ BEGIN
 	END
 
 	SET @DripIncludeChildrenContactsOnly = ISNULL(@DripIncludeChildrenContactsOnly, 'N')
+
+	SELECT @IdAccount = IdAccount
+		,@IdAccountGroup = IdAccountGroup
+		,@IdAgent = IdAgent
+		,@IdAppUser = IdAppUser
+	FROM dbo.vw_AppUser_AppUserContexts
+	WHERE IdAppUserContext = @IdAppUserContext
 
 	-------------------------------------------------------------------------------------------------------
 	-- Get Basic Details
@@ -285,17 +293,17 @@ BEGIN
 					)
 			BEGIN
 				SELECT @DripAuthenticationToken = AuthenticationToken
-				FROM dbo.AppUser WITH (NOLOCK)
+				FROM dbo.vw_AppUser_AppUserContexts WITH (NOLOCK)
 				WHERE IdAccountGroup = @IdAccountGroup
 					AND IdAccount = @IdAccount
-					AND IdRecord = @IdAgent
+					AND IdAgent = @IdAgent
 			END
 
 			--Finally, try to get Authentication Key from main AppUser
 			IF (ISNULL(@DripAuthenticationToken, '') = '')
 			BEGIN
 				SELECT @DripAuthenticationToken = AuthenticationToken
-				FROM dbo.AppUser WITH (NOLOCK)
+				FROM dbo.vw_AppUser_AppUserContexts WITH (NOLOCK)
 				WHERE IdAccountGroup = @IdAccountGroup
 					AND IdAccount = @IdAccount
 					AND Email LIKE '%-admin'

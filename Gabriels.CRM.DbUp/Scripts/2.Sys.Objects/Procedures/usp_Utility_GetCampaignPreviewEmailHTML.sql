@@ -35,7 +35,7 @@ BEGIN
 			,@IdWebsite = cp.IdWebsite
 		FROM dbo.Campaign a
 		INNER JOIN dbo.Queue_DripEmail c ON a.IdCampaign = c.IdCampaign
-		INNER JOIN dbo.AppUser b ON a.CreatedBy = b.IdRecord
+		INNER JOIN dbo.AppUser_Contexts b ON a.CreatedBy = b.IdAgent
 		LEFT JOIN dbo.EmailTemplate d ON c.IdEmailTemplate = d.IdEmailTemplate
 		INNER JOIN dbo.Cache_ParentAccounts cp ON b.IdAccountGroup = cp.IdAccountGroup
 			AND b.IdAccount = cp.IdAccount

@@ -16,40 +16,42 @@ BEGIN
 	SELECT k.IdAppUser
 		,dbo.udf_CRM_GetPrimaryAccount(k.IdAccountGroup, k.IdAccount) AS IdAccount
 		,k.IdAccountGroup
-		,k.IdRecord AS IdAgent
+		,k.IdAgent AS IdAgent
 		,k.AuthenticationToken
 		,CASE 
-		    WHEN @SyncProviderType = 1
-		        THEN ae.ExchangeSyncIdCalendar
-		    ELSE ae.ExchangeServerSyncIdCalendar
-		 END AS 'ExchangeSyncIdCalendar'
+			WHEN @SyncProviderType = 1
+				THEN ae.ExchangeSyncIdCalendar
+			ELSE ae.ExchangeServerSyncIdCalendar
+			END AS 'ExchangeSyncIdCalendar'
 		,CASE 
-		    WHEN @SyncProviderType = 1
-		        THEN ae.ExchangeSyncIdContactFolder
-		    ELSE ae.ExchangeServerSyncIdContactFolder
-		 END AS 'ExchangeSyncIdContactFolder'
+			WHEN @SyncProviderType = 1
+				THEN ae.ExchangeSyncIdContactFolder
+			ELSE ae.ExchangeServerSyncIdContactFolder
+			END AS 'ExchangeSyncIdContactFolder'
 		,CASE 
-		    WHEN @SyncProviderType = 1
-		        THEN ''
-		    ELSE ''
-		 END AS 'ExchangeSyncSentEmail' 
+			WHEN @SyncProviderType = 1
+				THEN ''
+			ELSE ''
+			END AS 'ExchangeSyncSentEmail'
 		,CASE 
 			WHEN @SyncType = 10
 				AND EXISTS (
 					SELECT a.IdCalendarEvent
 					FROM dbo.CalendarEvent a WITH (NOLOCK)
-					INNER JOIN dbo.AppUser au WITH (NOLOCK) ON a.IdAppUser = au.IdAppUser					
+					INNER JOIN dbo.vw_AppUser_AppUserContexts au WITH (NOLOCK) ON a.IdAppUser = au.IdAppUser
+						AND DefaultContext = 1
 					LEFT JOIN dbo.Contact c WITH (NOLOCK) ON a.IdContact = c.IdContact
-					WHERE au.IdAccountGroup = k.IdAccountGroup
+						WHERE au.IdAccountGroup = k.IdAccountGroup
 						AND au.IdAccount = k.IdAccount
 						AND dbo.udf_IsUserAuthorized(au.IdAppUser, 'exchange-sync') = 1
 						AND a.IdAppUser = k.IdAppUser
 						AND (
-								c.IdAgent = k.IdRecord -- Admin created lead event
+								c.IdAgent = k.Idagent -- Admin created lead event
 								OR (
 										a.IsPrivate = 'N'
 										AND ISNULL(a.IdLead, 0) = 0
 									) -- Admin created public event without lead
+
 							)
 						AND (
 							(
@@ -69,7 +71,7 @@ BEGIN
 					FROM dbo.Contact a WITH (NOLOCK)
 					WHERE a.IdAccountGroup = k.IdAccountGroup
 						AND a.IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](k.IdAccountGroup, k.IdAccount)
-						AND a.IdAgent = k.IdRecord
+						AND a.IdAgent = k.IdAgent
 						AND (
 							(
 								a.DateModified >= ISNULL(ae.ExchangeSyncContactFolderLastSyncTimeStamp, 0)
@@ -85,43 +87,39 @@ BEGIN
 			ELSE 'N'
 			END AS ShouldSyncXcelerateToExchange
 		,CASE 
-		    WHEN @SyncProviderType = 1
-				THEN
-					CASE 
+			WHEN @SyncProviderType = 1
+				THEN CASE 
 						WHEN @SyncType = 10
 							THEN ae.ExchangeSyncCalendarLastModifiedToken
 						WHEN @SyncType = 20
 							THEN ae.ExchangeSyncContactFolderLastModifiedToken
 						ELSE ExchangeSyncSentMailFolderLastModifiedToken
-					END 
-				ELSE
-					CASE 
-						WHEN @SyncType = 10
-							THEN ae.ExchangeServerSyncCalendarLastModifiedToken
-						WHEN @SyncType = 20
-							THEN ae.ExchangeServerSyncContactFolderLastModifiedToken
-						ELSE ExchangeServerSyncSentMailFolderLastModifiedToken
-						END 
-		END AS 'ExchangeSyncLastModifiedToken'
+						END
+			ELSE CASE 
+					WHEN @SyncType = 10
+						THEN ae.ExchangeServerSyncCalendarLastModifiedToken
+					WHEN @SyncType = 20
+						THEN ae.ExchangeServerSyncContactFolderLastModifiedToken
+					ELSE ExchangeServerSyncSentMailFolderLastModifiedToken
+					END
+			END AS 'ExchangeSyncLastModifiedToken'
 		,CASE 
-		    WHEN @SyncProviderType = 1
-				THEN
-					CASE 
+			WHEN @SyncProviderType = 1
+				THEN CASE 
 						WHEN @SyncType = 10
 							THEN ISNULL(ae.ExchangeSyncCalendarLastSyncTimeStamp, '1970/1/1')
 						WHEN @SyncType = 20
 							THEN ISNULL(ae.ExchangeSyncContactFolderLastSyncTimeStamp, '1970/1/1')
 						ELSE ISNULL(ae.ExchangeSyncSentMailFolderLastSyncTimeStamp, '1970/1/1')
-					END 
-				ELSE
-					CASE 
-						WHEN @SyncType = 10
-							THEN ISNULL(ae.ExchangeServerSyncCalendarLastSyncTimeStamp, '1970/1/1')
-						WHEN @SyncType = 20
-							THEN ISNULL(ae.ExchangeServerSyncContactFolderLastSyncTimeStamp, '1970/1/1')
-						ELSE ISNULL(ae.ExchangeServerSyncSentMailFolderLastSyncTimeStamp, '1970/1/1')
+						END
+			ELSE CASE 
+					WHEN @SyncType = 10
+						THEN ISNULL(ae.ExchangeServerSyncCalendarLastSyncTimeStamp, '1970/1/1')
+					WHEN @SyncType = 20
+						THEN ISNULL(ae.ExchangeServerSyncContactFolderLastSyncTimeStamp, '1970/1/1')
+					ELSE ISNULL(ae.ExchangeServerSyncSentMailFolderLastSyncTimeStamp, '1970/1/1')
 					END
-		END AS 'ExchangeSyncLastSyncTimeStamp'
+			END AS 'ExchangeSyncLastSyncTimeStamp'
 		,k.Email
 		,ISNULL(ae.ExchangeSyncEnabled, 0) AS ExchangeSyncEnabled
 		,ae.ExchangeSyncRefreshToken
@@ -132,9 +130,10 @@ BEGIN
 		,ae.ExchangeServerLogin
 		,ae.ExchangeServer
 		,ae.ExchangeServerPassword
-	FROM dbo.AppUser k WITH (NOLOCK)
+	FROM dbo.vw_AppUser_AppUserContexts k WITH (NOLOCK)
 	INNER JOIN AppUser_ExchangeSync ae WITH (NOLOCK) ON ae.IdAppUser = k.IdAppUser
 	WHERE k.AuthenticationToken = @AuthenticationToken
+		AND k.DefaultContext = 1
 END
 GO
 

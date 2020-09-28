@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_CRM_GetETeamMembers') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetETeamMembers
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_GetETeamMembers] @IdAppUser INT
+CREATE PROCEDURE [dbo].[usp_CRM_GetETeamMembers] @IdAppUserContext INT
 AS
 BEGIN
 	DECLARE @IdAccountGroup INT
@@ -16,22 +16,21 @@ BEGIN
 
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = IdAccount
-	FROM dbo.Appuser WITH (NOLOCK)
-	WHERE IdAppUser = @IdAppUser
+	FROM dbo.AppUser_Contexts WITH (NOLOCK)
+	WHERE IdAppUserContext = @IdAppUserContext
 
-	SELECT d.IdAppUser
-		,d.FirstName + ' ' + d.LastName AS 'Name'
+	SELECT c.IdAppUser
+		,c.FirstName + ' ' + c.LastName AS 'Name'
 	FROM Roles a
 	INNER JOIN AppUser_Context_Roles b ON a.IdRole = b.IdRole
-	INNER JOIN AppUser_Contexts c ON c.IdAppUserContext = b.IdAppUserContext
-	INNER JOIN Appuser d ON c.IdAppUser = d.IdAppUser
+	INNER JOIN dbo.vw_AppUser_AppUserContexts c ON c.IdAppUserContext = b.IdAppUserContext AND C.DefaultContext = 1	
 	WHERE a.RoleName IN (
 			'Clearing Center Consultant'
 			,'Clearing Center Manager'
 			)
-		AND d.IdAccountGroup = @IdAccountGroup
-		AND d.IdAccount = @IdAccount
-		AND d.Active = 'Y'
+		AND c.IdAccountGroup = @IdAccountGroup
+		AND c.IdAccount = @IdAccount
+		AND c.Active = 'Y'
 END
 GO
 

@@ -57,6 +57,7 @@ BEGIN
 			,ISNULL(P.DocumentMetaData, '') DocumentMetaData
 			,ISNULL(P.IdAppuser, 0) IdAppuser
 			,P.IdApprovalStatus
+			,P.IdApprovalStatus as 'PrintApprovalStatus'
 			,'' AS IdMkAutomationPackage
 			,'' AS MkAutomationPackageName
 			,AP.FirstName + ' ' + AP.LastName AS CreatedBy		
@@ -105,6 +106,7 @@ BEGIN
 			,ISNULL(P.DocumentMetaData, '') DocumentMetaData
 			,ISNULL(P.IdAppuser, 0) IdAppuser
 			,P.IdApprovalStatus
+			,P.IdApprovalStatus as 'PrintApprovalStatus'
 			,d.IdMkListingAutomation AS IdMkAutomationPackage
 			,DATENAME(Month, d.DateCreated) + ' ' + DATENAME(day, d.DateCreated) + ', ' + DATENAME(year, d.DateCreated) + ' - ' + cma.AutomationType AS MkAutomationPackageName
 			,AP.FirstName + ' ' + AP.LastName AS CreatedBy	
@@ -158,6 +160,7 @@ BEGIN
 		,DocumentMetaData = ISNULL(DocumentMetaData, '')
 		,IdAppuser = ISNULL(IdAppuser, 0)
 		,IdApprovalStatus
+		,PrintApprovalStatus
 		,IdMkAutomationPackage
 		,MkAutomationPackageName
 		,CreatedBy = ISNULL(CreatedBy, '')
@@ -175,6 +178,7 @@ BEGIN
 		,ISNULL(a.DateModified, '') AS DateModified
 		,''
 		,''
+		,0
 		,0
 		,'' AS IdMkAutomationPackage
 		,'' AS MkAutomationPackageName
@@ -226,6 +230,7 @@ BEGIN
 		,''
 		,a1.IdAppUser AS IdAppUser
 		,0
+		,0
 		,'' AS IdMkAutomationPackage
 		,'' AS MkAutomationPackageName
 		,AP.FirstName + ' ' + AP.LastName AS CreatedBy
@@ -262,6 +267,7 @@ BEGIN
 		,''
 		,''
 		,0
+		,0
 		,d.IdMkListingAutomation AS IdMkAutomationPackage
 		,DATENAME(Month, d.DateCreated) + ' ' + DATENAME(day, d.DateCreated) + ', ' + DATENAME(year, d.DateCreated) + ' - ' + cma.AutomationType AS MkAutomationPackageName
 		,''
@@ -280,7 +286,5 @@ BEGIN
 			)
 END
 GO
-
-GRANT EXEC
-	ON [dbo].usp_Listing_GetListingDocument
-	TO [crm]
+GRANT EXECUTE ON [dbo].[usp_Listing_GetListingDocument] TO [crm]
+GO

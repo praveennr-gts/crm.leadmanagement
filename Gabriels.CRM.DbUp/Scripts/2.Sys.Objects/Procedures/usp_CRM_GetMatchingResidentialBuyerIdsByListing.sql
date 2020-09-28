@@ -1,0 +1,82 @@
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+IF OBJECT_ID('usp_CRM_GetMatchingResidentialBuyerIdsByListing') IS NOT NULL
+	DROP PROCEDURE usp_CRM_GetMatchingResidentialBuyerIdsByListing
+GO
+
+CREATE PROCEDURE [dbo].[usp_CRM_GetMatchingResidentialBuyerIdsByListing]  @Country NVARCHAR(30)
+	,@State NVARCHAR(50)
+	,@City NVARCHAR(50)
+	,@Zip NVARCHAR(20)
+	,@IdAppUserContext INT
+AS
+BEGIN
+	DECLARE @IdAccount INT
+		,@IdAccountGroup INT
+		,@IdAgent VARCHAR(30)
+		,@IdWebsite INT
+		,@AccountHierarchy NVARCHAR(200)
+
+	SELECT @IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
+		,@IdAccountGroup = IdAccountGroup
+		,@IdAgent = CASE 
+			WHEN RecordType = 2
+				THEN IdAgent
+			ELSE NULL
+			END
+		,@AccountHierarchy = AccountHierarchy
+	FROM [vw_AppUser_AppUserContexts] WITH (NOLOCK)
+	WHERE IdAppUserContext = @IdAppUserContext
+
+	SELECT @IdWebsite = IdWebsite
+	FROM Cache_ParentAccounts WITH (NOLOCK)
+	WHERE IdAccountGroup = @IdAccountGroup
+		AND IdAccount = @IdAccount
+
+	SELECT a.IdContact
+	FROM contact a WITH (NOLOCK)
+	INNER JOIN [Lead] g WITH (NOLOCK) ON a.idcontact = g.IdContact
+	LEFT JOIN LeadRecordAssociation f WITH (NOLOCK) ON g.IdLead = f.IdLead
+	WHERE a.IdAccountGroup = @IdAccountGroup
+		AND (
+			a.IdAccount = @IdAccount
+			OR a.AccountHierarchy LIKE @AccountHierarchy + '%'
+			)
+		AND a.Active = 1
+		AND a.IdAgent = ISNULL(@IdAgent, a.IdAgent)
+		AND 1 = CASE 
+			WHEN ISNULL(@Country, '') = ''
+				THEN 1
+			WHEN ISNULL(f.Country, '') = @Country
+				THEN 1
+			ELSE 0
+			END
+		AND 1 = CASE 
+			WHEN ISNULL(@State, '') = ''
+				THEN 1
+			WHEN ISNULL(f.STATE, '') = @State
+				THEN 1
+			ELSE 0
+			END
+		AND 1 = CASE 
+			WHEN ISNULL(@City, '') = ''
+				THEN 1
+			WHEN ISNULL(f.City, '') = @City
+				THEN 1
+			ELSE 0
+			END
+		AND 1 = CASE 
+			WHEN ISNULL(@Zip, '') = ''
+				THEN 1
+			WHEN ISNULL(f.Zip, '') = @Zip
+				THEN 1
+			ELSE 0
+			END
+END
+GO
+GRANT EXEC ON usp_CRM_GetMatchingResidentialBuyerIdsByListing TO crm
+GO

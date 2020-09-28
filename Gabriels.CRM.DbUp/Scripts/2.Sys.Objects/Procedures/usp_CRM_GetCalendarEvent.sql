@@ -12,7 +12,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_GetCalendarEvent] @IdAccountGroup INT
 	,@IdAccount INT
 	,@IdAgent NVARCHAR(50) = NULL
 	,@IdListing NVARCHAR(100) = NULL
-	,@IdAppUser INT = NULL
+	,@IdAppUserContext INT = NULL
 	,@SyncProviderType INT = NULL
 	,@LastSyncTimeStamp DATETIME = NULL
 	,@IdAgents NVarCharTVP READONLY
@@ -21,19 +21,22 @@ BEGIN
 	DECLARE @AccountHierarchy NVARCHAR(200)
 		,@PrimaryAccount INT
 		,@ListingCalendarEventsSharing BIT = 0
+		,@IdAppuser  INT
 
-	IF @IdAppUser IS NOT NULL
+	SET @IdAppuser  = (SELECT IdAppuser FROM AppUser_Contexts WHERE IdAppUserContext = @IdAppUserContext)
+
+	IF @IdAppUserContext IS NOT NULL
 		SELECT @IdAccountGroup = IdAccountGroup
 			,@IdAccount = IdAccount
 			,@IdAgent = CASE 
 				WHEN RecordType = 2
-					THEN IdRecord
+					THEN IdAgent
 				ELSE ''
 				END
 			,@AccountHierarchy = AccountHierarchy
 			,@PrimaryAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
-		FROM dbo.AppUser WITH (NOLOCK)
-		WHERE IdAppUser = @IdAppUser
+		FROM [vw_AppUser_AppUserContexts] WITH (NOLOCK)
+		WHERE IdAppuserContext = @IdAppUserContext
 
 	IF EXISTS (
 			SELECT TOP 1 1
@@ -57,8 +60,8 @@ BEGIN
 
 	INSERT INTO @IdAppUserTable
 	SELECT IdAppuser
-	FROM Appuser
-	WHERE Idrecord IN (
+	FROM AppUser_Contexts
+	WHERE IdAgent IN (
 			SELECT ISNULL(CASE 
 						WHEN (VALUE LIKE '%-a-%')
 							THEN LTRIM(RTRIM(REPLACE(SUBSTRING(VALUE, CHARINDEX('-a-', VALUE), LEN(VALUE)), '-a-', '')))
@@ -126,7 +129,7 @@ BEGIN
 						a.IdAppUser IN (
 							-- Company public event
 							SELECT IdAppUser
-							FROM dbo.AppUser WITH (NOLOCK)
+							FROM dbo.AppUser_Contexts  WITH (NOLOCK)
 							WHERE IdAccountGroup = @IdAccountGroup
 								AND (
 									IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
@@ -134,7 +137,7 @@ BEGIN
 									OR a.AccountHierarchy LIKE @AccountHierarchy + '%'
 									OR @AccountHierarchy LIKE a.AccountHierarchy + '%'
 									)
-								AND dbo.udf_IsUserAuthorized(IdAppUser, 'view-calendar-public-events') = 1
+								AND dbo.udf_IsUserAuthorizedByContext(IdAppUserContext, 'view-calendar-public-events') = 1
 							)
 						AND a.IsPrivate = 'N'
 						)
@@ -142,7 +145,7 @@ BEGIN
 						a.IdAppUser IN (
 							-- GGSIR public event access to Decker and Dreyfus
 							SELECT IdAppUser
-							FROM dbo.AppUser WITH (NOLOCK)
+							FROM dbo.AppUser_Contexts WITH (NOLOCK)
 							WHERE IdAccountGroup = 10
 								AND (
 									IdAccount = CASE 
@@ -213,7 +216,7 @@ BEGIN
 									OR IdAccount = @IdAccount
 									)
 								--AND (83246 = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount))
-								AND dbo.udf_IsUserAuthorized(IdAppUser, 'view-calendar-public-events') = 1
+								AND dbo.udf_IsUserAuthorizedByContext(IdAppUserContext, 'view-calendar-public-events') = 1
 							)
 						AND a.IsPrivate = 'N'
 						--AND @IdAccountGroup=10 AND dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount) IN(517,3001,689)
@@ -238,7 +241,5 @@ BEGIN
 			)
 END
 GO
-
-GRANT EXEC
-	ON [dbo].usp_CRM_GetCalendarEvent
-	TO [crm]
+GRANT EXECUTE ON [dbo].[usp_CRM_GetCalendarEvent] TO [crm]
+GO
