@@ -510,8 +510,6 @@ BEGIN
 END
 GO
 
-EXEC
-
 GRANT EXEC
 	ON usp_CRM_GetEmailTemplates
 	TO crm
