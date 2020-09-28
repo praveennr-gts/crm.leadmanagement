@@ -530,13 +530,13 @@ Declare @IdContact INT
 					END
 			SET @TrackBody = CASE 
 					WHEN @FooterChange = 'Y'
-						THEN REPLACE(@Body, '(TrackClick)', @TrackClick) + '<div>' + @TrackOpen + @FooterCode + @Unsubscribe + '</div><br/>' + @PoweredBy
-					ELSE REPLACE(@Body, '(TrackClick)', @TrackClick) + '<div>' + @TrackOpen + @Unsubscribe + '</div><br/>' + @PoweredBy
+						THEN REPLACE(@Body, '(TrackClick)', @TrackClick) + '<div>' + @TrackOpen + @FooterCode + ISNULL(@Unsubscribe,'') + '</div><br/>' + @PoweredBy
+					ELSE REPLACE(@Body, '(TrackClick)', @TrackClick) + '<div>' + @TrackOpen + ISNULL(@Unsubscribe,'') + '</div><br/>' + @PoweredBy
 					END
 			SET @BodyText = CASE 
 					WHEN @FooterChange = 'Y'
-						THEN REPLACE(@BodyText, '(TrackClick)', @TrackClick) + @TrackOpenText + @FooterCodeText + @UnsubscribeText + @PoweredByText
-					ELSE REPLACE(@BodyText, '(TrackClick)', @TrackClick) + @TrackOpenText + @UnsubscribeText + @PoweredByText
+						THEN REPLACE(@BodyText, '(TrackClick)', @TrackClick) + @TrackOpenText + @FooterCodeText + ISNULL(@UnsubscribeText,'') + @PoweredByText
+					ELSE REPLACE(@BodyText, '(TrackClick)', @TrackClick) + @TrackOpenText + ISNULL(@UnsubscribeText,'') + @PoweredByText
 					END
 			SET @Body = REPLACE(@Body, '(TrackClick)', '')
 			SET @BodyText = REPLACE(@BodyText, '(TrackClick)', '')
