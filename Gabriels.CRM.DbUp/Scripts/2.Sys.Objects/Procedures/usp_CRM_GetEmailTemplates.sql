@@ -27,6 +27,7 @@ BEGIN
 		,@AccountHierarchy NVARCHAR(200)
 		,@IdRegion INT
 		,@SortByColumnChange BIT = 0
+		,@DefaultContext BIT = 1
 	DECLARE @RegionAccountHierarchy TABLE (
 		AccountHierarchy NVARCHAR(300)
 		,IdAccountGroup INT
@@ -56,7 +57,8 @@ BEGIN
 	SELECT @IdAppUser = AC.IdAppUser
 		,@IdAccount = AC.IdAccount
 		,@IdAccountGroup = AC.IdAccountGroup
-		,@IdAgent = ISNULL(CA.IdAgent,AC.IdAgent)
+		,@IdAgent = ISNULL(CA.IdAgent, AC.IdAgent)
+		,@DefaultContext = IsDefault
 	FROM AppUser_Contexts AC WITH (NOLOCK)
 	LEFT JOIN Cache_Agent CA WITH (NOLOCK) ON AC.IdAgent = CA.IdAgent
 		AND AC.IdAccountGroup = CA.IdAccountGroup
@@ -178,7 +180,10 @@ BEGIN
 					(
 						CreatedBy = ISNULL(@IdAgent, '')
 						OR IsShared = 1
-						OR b.IdAppUser = @IdAppUser
+						OR (
+							b.IdAppUser = @IdAppUser
+							AND @DefaultContext = 1
+							)
 						)
 					AND a.IdAccountGroup = @IdAccountGroup
 					AND (
@@ -279,7 +284,10 @@ BEGIN
 					(
 						CreatedBy = ISNULL(@IdAgent, '')
 						OR IsShared = 1
-						OR b.IdAppUser = @IdAppUser
+						OR (
+							b.IdAppUser = @IdAppUser
+							AND @DefaultContext = 1
+							)
 						) -- OR (CreatedBy = ISNULL(@IdAgent, CreatedBy) AND @IdAccountGroup=10 AND @IdAccount=948))  
 					AND a.IdAccountGroup = @IdAccountGroup
 					AND (
@@ -298,7 +306,10 @@ BEGIN
 						OR (
 							a.IdAccount = 0
 							AND IsShared = 1
-							OR b.IdAppUser = @IdAppUser
+							OR (
+								b.IdAppUser = @IdAppUser
+								AND @DefaultContext = 1
+								)
 							)
 						)
 					)
@@ -408,7 +419,10 @@ BEGIN
 					(
 						CreatedBy = ISNULL(@IdAgent, '')
 						OR IsShared = 1
-						OR b.IdAppUser = @IdAppUser
+						OR (
+							b.IdAppUser = @IdAppUser
+							AND @DefaultContext = 1
+							)
 						)
 					AND a.IdAccountGroup = @IdAccountGroup
 					AND (
@@ -419,7 +433,10 @@ BEGIN
 						OR (
 							a.IdAccount = 0
 							AND IsShared = 1
-							OR b.IdAppUser = @IdAppUser
+							OR (
+								b.IdAppUser = @IdAppUser
+								AND @DefaultContext = 1
+								)
 							)
 						)
 					)
@@ -491,9 +508,11 @@ BEGIN
 	SELECT ISNULL(MAX(RowNumber), 0) AS TotalResults
 	FROM @Templates
 END
-
 GO
 
+EXEC
+
 GRANT EXEC
-	ON [dbo].usp_CRM_GetEmailTemplates
-	TO [crm]
+	ON usp_CRM_GetEmailTemplates
+	TO crm
+GO
