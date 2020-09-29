@@ -16,14 +16,16 @@ BEGIN
 		IdEmailTemplateType,
 		IdAccount,
 		IdAccountGroup,
-		AuthenticationToken = (
+		IdAppUserContext = (
 			-- when app user exists, use that to get authentication token
-			CASE WHEN IdAppUser IS NOT NULL THEN (SELECT TOP 1 AuthenticationToken FROM AppUser b WHERE b.IdAppUser = IdAppUser)
+			CASE WHEN IdAppUser IS NOT NULL THEN (SELECT TOP 1 IdAppUserContext FROM vw_AppUser_AppUserContexts b WHERE b.IdAppUser = IdAppUser 
+													AND 1 = CASE WHEN b.ActiveContext = 1 THEN 1 ELSE DefaultContext END)
 			-- otherwise, get it based on account and user type
-			ELSE (SELECT TOP 1 MIN(AuthenticationToken)
-						FROM AppUser b
+			ELSE (SELECT TOP 1 MIN(IdAppUserContext)
+						FROM [vw_AppUser_AppUserContexts] b
 						WHERE b.RecordType IN (3,4) AND b.Active = 'Y'
 								AND b.IdAccount = IdAccount AND b.IdAccountGroup = IdAccountGroup
+								AND 1 = CASE WHEN b.ActiveContext = 1 THEN 1 ELSE DefaultContext END
 						GROUP BY IdAccount, IdAccountGroup
 			) END
 		),
@@ -45,8 +47,5 @@ BEGIN
 END
 
 GO
-
-GRANT EXEC
-	ON [dbo].usp_Utility_GetEmailTemplateForPreviewImageGeneration
-	TO [crm]
-
+GRANT EXECUTE ON [dbo].[usp_Utility_GetEmailTemplateForPreviewImageGeneration] TO [crm]
+GO

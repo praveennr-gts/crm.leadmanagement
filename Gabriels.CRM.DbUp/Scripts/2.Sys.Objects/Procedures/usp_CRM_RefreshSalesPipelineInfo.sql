@@ -8,7 +8,8 @@ IF OBJECT_ID('usp_CRM_RefreshSalesPipelineInfo') IS NOT NULL
 	DROP PROCEDURE usp_CRM_RefreshSalesPipelineInfo
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_RefreshSalesPipelineInfo] @IdAppUserContext INT
+CREATE PROCEDURE [dbo].[usp_CRM_RefreshSalesPipelineInfo] 
+	@IdAppUserContext INT
 	,@StartDate DATETIME
 	,@EndDate DATETIME
 AS
@@ -36,17 +37,16 @@ BEGIN
 		,@AccountHierarchy VARCHAR(400)
 		,@ClientIdWebsite INT
 
-	SELECT @IdAccountGroup = b.IdAccountGroup
+	SELECT @IdAccountGroup = a.IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(a.IdAccountGroup, a.IdAccount)
 		,@IdAgent = CASE 
-			WHEN b.RecordType = 2
-				THEN IdRecord
+			WHEN a.RecordType = 2
+				THEN IdAgent
 			ELSE NULL
 			END
-		,@IdAppUser = b.IdAppUser
-		,@AccountHierarchy = b.AccountHierarchy
-	FROM dbo.AppUser_Contexts a WITH (NOLOCK)
-	INNER JOIN dbo.AppUser b WITH (NOLOCK) ON a.IdAppUser = b.IdAppUser
+		,@IdAppUser = a.IdAppUser
+		,@AccountHierarchy = a.AccountHierarchy
+	FROM dbo.vw_AppUser_AppUserContexts a
 	WHERE a.IdAppUserContext = @IdAppUserContext
 
 	SELECT @IdWebsite = IdWebsite

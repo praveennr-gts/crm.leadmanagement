@@ -194,9 +194,9 @@ BEGIN
 					,IdSMTPConfig = ISNULL(@IdSmtpConfig, 3)
 					,IsPriority = 1
 				FROM Cache_Agent a
-				INNER JOIN AppUser b ON a.IdAccountGroup = b.IdAccountGroup
+				INNER JOIN vw_AppUser_AppUserContexts b ON a.IdAccountGroup = b.IdAccountGroup
 					AND a.IdAccount = b.IdAccount
-					AND a.IdAgent = b.IdRecord
+					AND a.IdAgent = b.IdAgent
 				WHERE a.IdWebsite = @IdWebsite
 			END
 

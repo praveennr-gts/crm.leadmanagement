@@ -65,11 +65,11 @@ BEGIN
 
 	SELECT @IdAgentUserCityRealtyMember = CASE 
 			WHEN RecordType = 2
-				THEN IdRecord
+				THEN IdAgent
 			ELSE NULL
 			END
-	FROM AppUser
-	WHERE IdAppUser = @IdAppUserCityRealtyMember
+	FROM dbo.vw_AppUser_AppUserContexts
+	WHERE IdAppUser = @IdAppUserCityRealtyMember AND DefaultContext = 1
 
 	IF NOT EXISTS (
 			SELECT TOP 1 1

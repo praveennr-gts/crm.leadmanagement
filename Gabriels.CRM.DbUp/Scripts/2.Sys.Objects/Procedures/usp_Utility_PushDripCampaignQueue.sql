@@ -43,8 +43,9 @@ BEGIN
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
 		,@AccountHierarchy = AccountHierarchy
-	FROM appuser
+	FROM dbo.vw_AppUser_AppUserContexts
 	WHERE authenticationtoken = @AuthenticationToken
+		AND DefaultContext = 1
 
 	SET @MainIdCampaign = @IdCampaign
 
@@ -78,12 +79,16 @@ BEGIN
 				WHERE IdNo = @MinId
 
 				IF EXISTS (
-						SELECT 1
-						FROM AppUser
+						SELECT TOP 1 1
+						FROM dbo.vw_AppUser_AppUserContexts
 						WHERE IdAccountGroup = @IdAccountGroup
-							AND (@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) OR AccountHierarchy LIKE @AccountHierarchy +'%')
-							AND IdRecord = @TempIdAgent
+							AND (
+								@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
+								OR AccountHierarchy LIKE @AccountHierarchy + '%'
+								)
+							AND IdAgent = @TempIdAgent
 							AND Active = 'Y'
+							AND DefaultContext = 1
 						)
 				BEGIN
 					INSERT INTO Campaign (
@@ -208,9 +213,13 @@ BEGIN
 					,@IdAppUser
 					,@TotalRecipientsCount
 				FROM #MultipleDrips a
-				INNER JOIN appuser b ON a.IdAgent = b.idrecord
+				INNER JOIN dbo.vw_AppUser_AppUserContexts b ON a.IdAgent = b.IdAgent
 					AND b.idaccountgroup = @IdAccountGroup
-					AND (dbo.Udf_crm_getprimaryaccount(b.idaccountgroup, b.idaccount) = @IdAccount OR AccountHierarchy LIKE @AccountHierarchy +'%')
+					AND b.DefaultContext = 1
+					AND (
+						dbo.Udf_crm_getprimaryaccount(b.idaccountgroup, b.idaccount) = @IdAccount
+						OR AccountHierarchy LIKE @AccountHierarchy + '%'
+						)
 					AND a.IdNo = @MinId
 
 			DECLARE @IdDripEmail INT = SCOPE_IDENTITY();
@@ -305,9 +314,7 @@ BEGIN
 	DECLARE @Id INT = SCOPE_IDENTITY();
 
 	EXEC usp_CRM_Redis_AddDripEmail @Id
-	
 END
-
 GO
 
 GRANT EXEC

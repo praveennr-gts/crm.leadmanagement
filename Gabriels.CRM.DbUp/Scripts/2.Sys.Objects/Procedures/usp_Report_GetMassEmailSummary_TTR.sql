@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_Report_GetMassEmailSummary_TTR') IS NOT NULL
 	DROP PROCEDURE usp_Report_GetMassEmailSummary_TTR
 GO
 
-CREATE PROCEDURE [dbo].[usp_Report_GetMassEmailSummary_TTR] --- 493,945,'','2017-08-10','2017-08-29'
+CREATE PROCEDURE [dbo].[usp_Report_GetMassEmailSummary_TTR]
 	@IdAccountGroup INT
 	,@IdAccount INT
 	,@IdUser INT
@@ -26,8 +26,9 @@ BEGIN
 
 	INSERT INTO @AuthenticationToken
 	SELECT AuthenticationToken
-	FROM Appuser AU
-	INNER JOIN @IdAgent T ON AU.IdRecord = T.Value
+	FROM dbo.vw_AppUser_AppUserContexts AU
+	INNER JOIN @IdAgent T ON AU.IdAgent = T.Value
+	WHERE AU.IdAccountGroup = @IdAccountGroup		
 
 	DECLARE @AuthenticationTokenFlag BIT = 0
 
@@ -62,7 +63,7 @@ BEGIN
 	INNER JOIN Campaign b WITH (NOLOCK) ON a.IdCampaign = b.IdCampaign
 		AND IdAccountGroup = 279
 	INNER JOIN Queue_DripEmail c WITH (NOLOCK) ON b.IdCampaign = c.IdCampaign
-	INNER JOIN AppUser d WITH (NOLOCK) ON c.AuthenticationToken = d.AuthenticationToken
+	INNER JOIN vw_AppUser_AppUserContexts d WITH (NOLOCK) ON c.AuthenticationToken = d.AuthenticationToken
 	LEFT JOIN Appuser e WITH (NOLOCK) ON c.IdAppuser = e.IdAppUser
 	LEFT JOIN @AuthenticationToken AT ON c.AuthenticationToken = AT.AuthenticationToken
 	WHERE b.IdCampaignType = 1000
@@ -75,6 +76,7 @@ BEGIN
 			@AuthenticationTokenFlag = 0
 			OR AT.AuthenticationToken IS NOT NULL
 			)
+		AND d.DefaultContext = 1
 	GROUP BY a.IdCampaign
 		,a.ValidationStatus
 		,b.createdby
@@ -95,7 +97,7 @@ BEGIN
 		,ISNULL(a.MarketingDesigner, '') AS MarketingDesigner
 	INTO #U
 	FROM #T a
-	LEFT JOIN appuser b WITH (NOLOCK) ON a.CreatedBy = b.IdRecord
+	LEFT JOIN dbo.vw_AppUser_AppUserContexts b WITH (NOLOCK) ON a.CreatedBy = b.IdAgent
 		AND a.IdAccountGroup = b.IdAccountGroup
 	WHERE b.IdAccountGroup IS NOT NULL
 
@@ -118,7 +120,7 @@ BEGIN
 		INNER JOIN Cache_ParentAccounts b WITH (NOLOCK) ON A.IdAccount = b.IdAccount
 			AND A.IdAccountGroup = b.IdAccountGroup
 		) X
-	INNER JOIN CRM.dbo.vw_Admin_Website Y WITH (NOLOCK) ON X.Idwebsite = Y.Idwebsite
+	INNER JOIN dbo.vw_Admin_Website Y WITH (NOLOCK) ON X.Idwebsite = Y.Idwebsite
 
 	--INSERT INTO @MassEmail (Datecreated,
 	--                        ClientName,

@@ -42,6 +42,7 @@ BEGIN
 		AND a.RecordType = 2
 	ORDER BY a.FirstName + ' ' + a.LastName
 END
+
 GO
 
 GRANT EXEC

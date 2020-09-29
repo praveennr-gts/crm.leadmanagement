@@ -8,19 +8,19 @@ IF OBJECT_ID('usp_GetEmailSubjectInvalidTerms') IS NOT NULL
 	DROP PROCEDURE usp_GetEmailSubjectInvalidTerms
 GO
 
-CREATE PROCEDURE usp_GetEmailSubjectInvalidTerms @IdAppUserContext INT
+CREATE PROCEDURE [dbo].[usp_GetEmailSubjectInvalidTerms] 
+	@IdAppUserContext INT
 AS
 BEGIN
 	DECLARE @IdAccountGroup INT
 		,@IdAccount INT
 		,@AccountHierarchy NVARCHAR(200)
 
-	SELECT @IdAccountGroup = b.IdAccountGroup
-		,@IdAccount = b.IdAccount
-		,@AccountHierarchy = b.AccountHierarchy
-	FROM AppUser_Contexts a
-	INNER JOIN AppUser b ON a.IdAppUser = b.IdAppUser
-	WHERE a.IdAppUserContext = @IdAppUserContext
+	SELECT @IdAccountGroup = IdAccountGroup
+		,@IdAccount = IdAccount
+		,@AccountHierarchy = AccountHierarchy
+	FROM dbo.vw_AppUser_AppUserContexts	
+	WHERE IdAppUserContext = @IdAppUserContext
 
 	SELECT Term
 	FROM Configuration_EmailSubjectInvalidTerms

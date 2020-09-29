@@ -8,7 +8,8 @@ IF OBJECT_ID('usp_Utility_CreateExchangeCalendar') IS NOT NULL
 	DROP PROCEDURE usp_Utility_CreateExchangeCalendar
 GO
 
-CREATE PROCEDURE [dbo].[usp_Utility_CreateExchangeCalendar] @AuthenticationToken VARCHAR(500) = NULL
+CREATE PROCEDURE [dbo].[usp_Utility_CreateExchangeCalendar]
+	@AuthenticationToken VARCHAR(500) = NULL
 	,@SyncProviderType INT = 1
 AS
 BEGIN
@@ -26,7 +27,7 @@ BEGIN
 		,b.ExchangeServerLogin
 		,b.ExchangeServer
 		,b.ExchangeServerPassword
-	FROM dbo.AppUser a WITH (NOLOCK)
+	FROM dbo.vw_AppUser_AppUserContexts a WITH (NOLOCK)
 	INNER JOIN dbo.AppUser_ExchangeSync b WITH (NOLOCK) ON a.IdAppUser = b.IdAppUser
 	WHERE (
 			(
@@ -48,6 +49,7 @@ BEGIN
 				AND SyncProviderType = @SyncProviderType
 			)
 		AND a.AuthenticationToken = @AuthenticationToken
+		AND a.DefaultContext = 1
 		-- Removed IdAccount comparison due to EnableSingleAccount Feature
 END
 GO

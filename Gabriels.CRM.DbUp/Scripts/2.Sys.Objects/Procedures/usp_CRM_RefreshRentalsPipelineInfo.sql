@@ -37,17 +37,16 @@ BEGIN
 		,@ClientIdWebsite INT
 
 	SELECT @IdAccountGroup = b.IdAccountGroup
-		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(a.IdAccountGroup, a.IdAccount)
+		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(b.IdAccountGroup, b.IdAccount)
 		,@IdAgent = CASE 
 			WHEN b.RecordType = 2
-				THEN IdRecord
+				THEN IdAgent
 			ELSE NULL
 			END
 		,@IdAppUser = b.IdAppUser
 		,@AccountHierarchy = b.AccountHierarchy
-	FROM dbo.AppUser_Contexts a WITH (NOLOCK)
-	INNER JOIN dbo.AppUser b WITH (NOLOCK) ON a.IdAppUser = b.IdAppUser
-	WHERE a.IdAppUserContext = @IdAppUserContext
+	FROM dbo.vw_AppUser_AppUserContexts b
+	WHERE b.IdAppUserContext = @IdAppUserContext
 
 	SELECT @IdWebsite = IdWebsite
 		,@ClientIdWebsite = ClientIdWebSite

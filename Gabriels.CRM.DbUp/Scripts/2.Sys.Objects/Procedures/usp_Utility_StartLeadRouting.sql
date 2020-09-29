@@ -328,7 +328,7 @@ BEGIN
 		INSERT INTO #Zipcode_Agent_Routing
 		SELECT DISTINCT Zipcode
 		FROM dbo.Configuration_LeadRouting_Zipcode a
-		INNER JOIN dbo.APPUSER b ON a.IdAgent = b.IdRecord
+		INNER JOIN dbo.vw_AppUser_AppUserContexts b ON a.IdAgent = b.IdAgent
 		WHERE b.IdaccountGroup = 10
 			AND [dbo].[udf_CRM_GetPrimaryAccount](b.IdAccountGroup, b.IdAccount) = 861
 			AND b.Active = 'Y'
@@ -353,11 +353,11 @@ BEGIN
 
 		----To get all the active and routing enabled agents in the variable @IdAgentTeamList matching the lead zipcode                                                                                                                
 		SET @IdAgentTeamList = STUFF((
-					SELECT ',' + IdAgent
+					SELECT ',' + ZAR.IdAgent
 					FROM dbo.Configuration_LeadRouting_Zipcode ZAR
-					INNER JOIN dbo.AppUser AP ON ZAR.IdAccountGroup = AP.IdAccountGroup
+					INNER JOIN dbo.vw_AppUser_AppUserContexts AP ON ZAR.IdAccountGroup = AP.IdAccountGroup
 						AND ZAR.IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](AP.IdAccountGroup, AP.IdAccount)
-						AND ZAR.IdAgent = AP.IdRecord
+						AND ZAR.IdAgent = AP.IdAgent
 					WHERE Zipcode = @Zipcode
 						AND ZAR.IdAccount = 861
 						AND ZAR.IdAccountGroup = 10
@@ -385,7 +385,7 @@ BEGIN
 		INSERT INTO #Zipcode_Agent_Routing1
 		SELECT DISTINCT Zipcode
 		FROM dbo.Configuration_LeadRouting_Zipcode a WITH (NOLOCK)
-		INNER JOIN dbo.APPUSER b WITH (NOLOCK) ON a.IdAgent = b.IdRecord
+		INNER JOIN dbo.vw_AppUser_AppUserContexts b WITH (NOLOCK) ON a.IdAgent = b.IdAgent
 		WHERE b.IdaccountGroup = 279
 			AND b.Active = 'Y'
 			AND b.LeadRoutingEnabled = 'Y'
@@ -425,9 +425,9 @@ BEGIN
 			AND EXISTS (
 				SELECT 1
 				FROM dbo.Configuration_LeadRouting_Zipcode ZAR WITH (NOLOCK)
-				INNER JOIN dbo.AppUser AP WITH (NOLOCK) ON ZAR.IdAccountGroup = AP.IdAccountGroup
+				INNER JOIN dbo.vw_AppUser_AppUserContexts AP WITH (NOLOCK) ON ZAR.IdAccountGroup = AP.IdAccountGroup
 					AND ZAR.IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](AP.IdAccountGroup, AP.IdAccount)
-					AND ZAR.IdAgent = AP.IdRecord
+					AND ZAR.IdAgent = AP.IdAgent
 				WHERE Zipcode = @Zipcode
 					AND ZAR.IdAccountGroup = 279
 					AND AP.Active = 'Y'
@@ -472,7 +472,7 @@ BEGIN
 		INSERT INTO #Zipcode_Agent_Routing2
 		SELECT DISTINCT Zipcode
 		FROM dbo.Configuration_LeadRouting_Zipcode a WITH (NOLOCK)
-		INNER JOIN dbo.APPUSER b WITH (NOLOCK) ON a.IdAgent = b.IdRecord
+		INNER JOIN dbo.vw_AppUser_AppUserContexts b WITH (NOLOCK) ON a.IdAgent = b.IdAgent
 		WHERE b.IdaccountGroup = 584
 			AND [dbo].[udf_CRM_GetPrimaryAccount](b.IdAccountGroup, b.IdAccount) = 586
 			AND b.Active = 'Y'
@@ -514,9 +514,9 @@ BEGIN
 			AND EXISTS (
 				SELECT 1
 				FROM dbo.Configuration_LeadRouting_Zipcode ZAR WITH (NOLOCK)
-				INNER JOIN dbo.AppUser AP WITH (NOLOCK) ON ZAR.IdAccountGroup = AP.IdAccountGroup
+				INNER JOIN dbo.vw_AppUser_AppUserContexts AP WITH (NOLOCK) ON ZAR.IdAccountGroup = AP.IdAccountGroup
 					AND ZAR.IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](AP.IdAccountGroup, AP.IdAccount)
-					AND ZAR.IdAgent = AP.IdRecord
+					AND ZAR.IdAgent = AP.IdAgent
 				WHERE Zipcode = @Zipcode
 					AND ZAR.IdAccount = 586
 					AND ZAR.IdAccountGroup = 584
@@ -550,7 +550,7 @@ BEGIN
 		INSERT INTO #Zipcode_Kurfiss_Routing
 		SELECT DISTINCT Zipcode
 		FROM dbo.Configuration_LeadRouting_Zipcode a WITH (NOLOCK)
-		INNER JOIN dbo.APPUSER b WITH (NOLOCK) ON a.IdAgent = b.IdRecord
+		INNER JOIN dbo.vw_AppUser_AppUserContexts b WITH (NOLOCK) ON a.IdAgent = b.IdAgent
 		WHERE b.IdaccountGroup = 10
 			AND [dbo].[udf_CRM_GetPrimaryAccount](b.IdAccountGroup, b.IdAccount) = 749
 			AND b.Active = 'Y'
@@ -585,9 +585,9 @@ BEGIN
 			
 			UNION
 			
-			SELECT IdAgent
+			SELECT a.IdAgent
 			FROM Configuration_LeadRouting_Zipcode a WITH (NOLOCK)
-			INNER JOIN dbo.APPUSER b WITH (NOLOCK) ON a.IdAgent = b.IdRecord
+			INNER JOIN dbo.vw_AppUser_AppUserContexts b WITH (NOLOCK) ON a.IdAgent = b.IdAgent
 			WHERE b.IdaccountGroup = 10
 				AND [dbo].[udf_CRM_GetPrimaryAccount](b.IdAccountGroup, b.IdAccount) = 749
 				AND b.Active = 'Y'
@@ -619,7 +619,7 @@ BEGIN
 				SELECT b.IdAgent
 				FROM Configuration_LeadRouting_Zipcode a WITH (NOLOCK)
 				INNER JOIN Configuration_LeadRouting_FloorDuty_Kufiss b WITH (NOLOCK) ON a.Location = b.Location
-				INNER JOIN dbo.APPUSER c WITH (NOLOCK) ON b.IdAgent = c.IdRecord
+				INNER JOIN dbo.vw_AppUser_AppUserContexts c WITH (NOLOCK) ON b.IdAgent = c.IdAgent
 				WHERE c.IdaccountGroup = 10
 					AND [dbo].[udf_CRM_GetPrimaryAccount](c.IdAccountGroup, c.IdAccount) = 749
 					AND c.Active = 'Y'
@@ -630,9 +630,9 @@ BEGIN
 				
 				UNION
 				
-				SELECT IdAgent
+				SELECT a.IdAgent
 				FROM Configuration_LeadRouting_Zipcode a WITH (NOLOCK)
-				INNER JOIN dbo.APPUSER b WITH (NOLOCK) ON a.IdAgent = b.IdRecord
+				INNER JOIN dbo.vw_AppUser_AppUserContexts b WITH (NOLOCK) ON a.IdAgent = b.IdAgent
 				WHERE b.IdaccountGroup = 10
 					AND [dbo].[udf_CRM_GetPrimaryAccount](b.IdAccountGroup, b.IdAccount) = 749
 					AND b.Active = 'Y'
@@ -682,7 +682,10 @@ BEGIN
 						), 1, 1, '')
 		END
 
-		IF @RoutingType NOT IN('Manager','Rental')
+		IF @RoutingType NOT IN (
+				'Manager'
+				,'Rental'
+				)
 		BEGIN
 			SET @Interval = 120
 
@@ -694,8 +697,8 @@ BEGIN
 			SET @IdAgentTeamList = @Title
 		END
 
-		IF @RoutingType='Rental'
-		BEGIN		
+		IF @RoutingType = 'Rental'
+		BEGIN
 			SET @Interval = 15
 
 			SELECT @IdAgentTeamList = STUFF((
@@ -707,11 +710,8 @@ BEGIN
 						WHERE d.RoleName = 'Clearing Center Manager'
 							AND a.Active = 'Y'
 						FOR XML PATH('')
-						), 1, 1, '')			
+						), 1, 1, '')
 		END
-		
-
-
 	END
 
 	-------------------------------------------------------------------------------------------------------------------------

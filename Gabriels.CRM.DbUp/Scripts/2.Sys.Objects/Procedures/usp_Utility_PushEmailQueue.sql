@@ -8,7 +8,14 @@ IF OBJECT_ID('usp_Utility_PushEmailQueue') IS NOT NULL
 	DROP PROCEDURE usp_Utility_PushEmailQueue
 GO
 
-CREATE PROCEDURE [dbo].[usp_Utility_PushEmailQueue] @IdContact INT
+CREATE PROCEDURE [dbo].[usp_Utility_PushEmailQueue]
+@IdClient INT = 0,
+@DripContactsTVP DripContactsTVP READONLY
+
+As
+Begin
+
+Declare @IdContact INT
 	,@IdCampaign INT = 0
 	,@IdRecords VARCHAR(MAX) = ''
 	,@IdAgent VARCHAR(50) = ''
@@ -20,8 +27,6 @@ CREATE PROCEDURE [dbo].[usp_Utility_PushEmailQueue] @IdContact INT
 	,@BCCAddress VARCHAR(4000) = ''
 	,@Subject VARCHAR(200) = ''
 	,@Body VARCHAR(MAX) = ''
-	,@Headers VARCHAR(MAX) = ''
-	,@Attachments VARCHAR(MAX) = ''
 	,@MassEmail CHAR(1) = 'N'
 	,@IdDripEmail INT = 0
 	,@BodyText VARCHAR(MAX) = NULL
@@ -31,14 +36,44 @@ CREATE PROCEDURE [dbo].[usp_Utility_PushEmailQueue] @IdContact INT
 	,@AccountName VARCHAR(500) = NULL
 	,@IdWebsite INT = NULL
 	,@PublicAccessToken VARCHAR(500) = NULL
-	,@IdClient INT = 0
-AS
-BEGIN
+	,@MinIdContact INT
+	,@MaxIdContact INT
+
+	Select	@MinIdContact = MIN(IdContact),
+			@MaxIdContact = MAX(IdContact)
+	FROM @DripContactsTVP
+
 	-- SET NOCOUNT ON added to prevent extra result sets from
 	-- interfering with SELECT statements.
 	SET NOCOUNT ON;
 
-	--SET @IdClient = 561
+	WHILE @MinIdContact <= @MaxIdContact
+	Begin
+
+	SELECT @IdContact = IdContact
+	,@IdCampaign = IdCampaign
+	,@IdRecords = IdRecords
+	,@IdAgent = IdAgent
+	,@ActivityComments = ActivityComments
+	,@FromAddress = FromAddress
+	,@ReplyToAddress = ReplyToAddress
+	,@ToAddress = ToAddress
+	,@CCAddress = CCAddress
+	,@BCCAddress = BCCAddress
+	,@Subject = Subject
+	,@Body = Body
+	,@MassEmail = MassEmail
+	,@IdDripEmail = IdDripEmail
+	,@BodyText = BodyText
+	,@ValidationGuid = ValidationGuid
+	,@IdAccountGroup = IdAccountGroup
+	,@IdAccount = IdAccount
+	,@AccountName = IdAccountName
+	,@IdWebsite = IdWebsite
+	,@PublicAccessToken = PublicAccessToken
+	FROM @DripContactsTVP
+	WHERE IdContact = @MinIdContact
+
 	-----------------------------------------------------------------------------------------------------------------
 	-- Declare Variables
 	-----------------------------------------------------------------------------------------------------------------
@@ -495,13 +530,13 @@ BEGIN
 					END
 			SET @TrackBody = CASE 
 					WHEN @FooterChange = 'Y'
-						THEN REPLACE(@Body, '(TrackClick)', @TrackClick) + '<div>' + @TrackOpen + @FooterCode + @Unsubscribe + '</div><br/>' + @PoweredBy
-					ELSE REPLACE(@Body, '(TrackClick)', @TrackClick) + '<div>' + @TrackOpen + @Unsubscribe + '</div><br/>' + @PoweredBy
+						THEN REPLACE(@Body, '(TrackClick)', @TrackClick) + '<div>' + @TrackOpen + @FooterCode + ISNULL(@Unsubscribe,'') + '</div><br/>' + @PoweredBy
+					ELSE REPLACE(@Body, '(TrackClick)', @TrackClick) + '<div>' + @TrackOpen + ISNULL(@Unsubscribe,'') + '</div><br/>' + @PoweredBy
 					END
 			SET @BodyText = CASE 
 					WHEN @FooterChange = 'Y'
-						THEN REPLACE(@BodyText, '(TrackClick)', @TrackClick) + @TrackOpenText + @FooterCodeText + @UnsubscribeText + @PoweredByText
-					ELSE REPLACE(@BodyText, '(TrackClick)', @TrackClick) + @TrackOpenText + @UnsubscribeText + @PoweredByText
+						THEN REPLACE(@BodyText, '(TrackClick)', @TrackClick) + @TrackOpenText + @FooterCodeText + ISNULL(@UnsubscribeText,'') + @PoweredByText
+					ELSE REPLACE(@BodyText, '(TrackClick)', @TrackClick) + @TrackOpenText + ISNULL(@UnsubscribeText,'') + @PoweredByText
 					END
 			SET @Body = REPLACE(@Body, '(TrackClick)', '')
 			SET @BodyText = REPLACE(@BodyText, '(TrackClick)', '')
@@ -514,7 +549,7 @@ BEGIN
 		SET @BodyText = Replace(@BodyText, '''', '''''')
 		SET @FromAddress = Replace(@FromAddress, '''', '''''')
 		SET @Subject = Replace(@Subject, '''', '''''')
-		SET @Headers = Replace(@Headers, '''', '''''')
+
 		SET @Query = '
 		INSERT INTO dbo.' + @TableName + ' (
 			FromAddress
@@ -524,8 +559,6 @@ BEGIN
 			,BCCAddress
 			,[Subject]
 			,Body
-			,Headers
-			,Attachments
 			,DateCreated
 			,IdSMTPConfig
 			,IdCampaignEmail
@@ -533,11 +566,40 @@ BEGIN
 			,BodyText
 			,ValidationGuid
 			)
-		VALUES (''' + @FromAddress + '''' + ',' + ISNULL('''' + @ReplyToAddress + '''', '''''') + ',' + ISNULL('''' + @ToAddress + '''', '''''') + ',' + ISNULL('''' + @CCAddress + '''', '''''') + ',' + ISNULL('''' + @BCCAddress + '''', '''''') + ',' + ISNULL('''' + @Subject + '''', '''''') + ',' + ISNULL('''' + @TrackBody + '''', '''''') + ',' + ISNULL('''' + @Headers + '''', '''''') + ',' + ISNULL('''' + @Attachments + '''', '''''') + ',' + 'GETDATE()' + ',' + Convert(VARCHAR, @IdSMTPConfig) + ',' + Convert(VARCHAR, @IdCampaignEmail) + ',' + ISNULL('''' + @CampaignPublicAccessUrl + '''', '''''') + ',' + ISNULL('''' + @BodyText + '''', '''''') + ',' + ISNULL('''' + @ValidationGuid + '''', '''''') + ')'
+		VALUES (''' + @FromAddress + '''' + ',' + ISNULL('''' + @ReplyToAddress + '''', '''''') + ',' + ISNULL('''' + @ToAddress + '''', '''''') + ',' + ISNULL('''' + @CCAddress + '''', '''''') + ',' + ISNULL('''' + @BCCAddress + '''', '''''') + ',' + ISNULL('''' + @Subject + '''', '''''') + ',' + ISNULL('''' + @TrackBody + '''', '''''') +  ',' + 'GETDATE()' + ',' + Convert(VARCHAR, @IdSMTPConfig) + ',' + Convert(VARCHAR, @IdCampaignEmail) + ',' + ISNULL('''' + @CampaignPublicAccessUrl + '''', '''''') + ',' + ISNULL('''' + @BodyText + '''', '''''') + ',' + ISNULL('''' + @ValidationGuid + '''', '''''') + ')'
 
 		EXEC sp_executesql @Query
 	END
+
+	SELECT @IdContact = NULL
+	,@IdCampaign = 0
+	,@IdRecords = ''
+	,@IdAgent = ''
+	,@ActivityComments = NULL
+	,@FromAddress = ''
+	,@ReplyToAddress = ''
+	,@ToAddress = ''
+	,@CCAddress = ''
+	,@BCCAddress = ''
+	,@Subject = ''
+	,@Body = ''
+	,@MassEmail = 'N'
+	,@IdDripEmail = 0
+	,@BodyText = NULL
+	,@ValidationGuid = NULL
+	,@IdAccountGroup = NULL
+	,@IdAccount = NULL
+	,@AccountName = NULL
+	,@IdWebsite = NULL
+	,@PublicAccessToken = NULL
+	
+	SELECT @MinIdContact = MIN(IdContact)
+	FROM @DripContactsTVP
+	WHERE IdContact > @MinIdContact
+
+	END
 END
+
 GO
 
 GRANT EXEC

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 using Gabriels.CRM.BusinessLayer.MassEmail;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.DataAccessLayer.Entities.MassEmail;
@@ -63,19 +64,19 @@ namespace Gabriels.CRM.BusinessLayer.Tests.MassEmail
 			var massEmailDAL = new Mock<IMassEmailDAL>();
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 
-			
-			massEmailDAL.Setup(dal => dal.GetMassEmailContactStatsAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>(),It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool>()))
+
+			massEmailDAL.Setup(dal => dal.GetMassEmailContactStatsAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool>()))
 				.Returns(
 					Task.FromResult<Tuple<IEnumerable<MassEmailContactStatsInfo>, long>>(
 						new Tuple<IEnumerable<MassEmailContactStatsInfo>, long>(new List<MassEmailContactStatsInfo>(), 0)));
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
-				.Returns(new ApplicationUser { Website = new Website() });
+				.Returns(new ApplicationUser { Website = new Website(), CurrentContext = new Context() });
 
 			var massEmailBL = new MassEmailBL(massEmailDAL.Object, applicationUserProvider.Object);
 
 			//Act
-			var result = await massEmailBL.GetMassEmailContactStatsAsync(It.IsAny<int>(),It.IsAny<string>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool>());
+			var result = await massEmailBL.GetMassEmailContactStatsAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool>());
 
 			//Assert
 			Assert.IsNotNull(result);

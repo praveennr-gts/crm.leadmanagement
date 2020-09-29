@@ -8,7 +8,8 @@ IF OBJECT_ID('usp_CRM_UpdateListingSearch_Status') IS NOT NULL
 	DROP PROCEDURE usp_CRM_UpdateListingSearch_Status
 GO
 
-CREATE  PROCEDURE usp_CRM_UpdateListingSearch_Status @IdCampaign INT
+CREATE PROCEDURE [dbo].[usp_CRM_UpdateListingSearch_Status] 
+	@IdCampaign INT
 	,@Active BIT
 	,@IdAppUserContext INT
 AS
@@ -17,12 +18,11 @@ BEGIN
 		,@IdAppUser INT
 		,@IdAgent VARCHAR(30)
 
-	SELECT @RecordType = b.RecordType
-		,@IdAppUser = b.IdAppUser
-		,@IdAgent = b.IdRecord
-	FROM [172.20.21.21].CRM.dbo.AppUser_Contexts a
-	INNER JOIN [172.20.21.21].CRM.dbo.AppUser b ON a.IdAppUser = b.IdAppUser
-	WHERE a.IdAppUserContext = @IdAppUserContext
+	SELECT @RecordType = RecordType
+		,@IdAppUser = IdAppUser
+		,@IdAgent = IdAgent
+	FROM [ext].[vw_AppUser_AppUserContexts]
+	WHERE IdAppUserContext = @IdAppUserContext
 
 	UPDATE dbo.ListingAlerts
 	SET Active = ISNULL(@Active, Active)
@@ -33,7 +33,6 @@ BEGIN
 			OR @RecordType > 2
 			)
 END
-
 GO
 
 GRANT EXEC

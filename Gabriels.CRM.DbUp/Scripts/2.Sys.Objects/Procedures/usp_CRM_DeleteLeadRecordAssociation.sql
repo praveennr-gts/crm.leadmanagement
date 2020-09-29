@@ -8,8 +8,9 @@ IF OBJECT_ID('usp_CRM_DeleteLeadRecordAssociation') IS NOT NULL
 	DROP PROCEDURE usp_CRM_DeleteLeadRecordAssociation
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_DeleteLeadRecordAssociation] @IdLeadRecordAssociation INT
-	,@AuthenticationToken VARCHAR(500)
+CREATE PROCEDURE [dbo].[usp_CRM_DeleteLeadRecordAssociation]
+	@IdLeadRecordAssociation INT
+	,@IdAppUserContext INT
 AS
 BEGIN
 	DECLARE @IdAppuser INT
@@ -19,9 +20,9 @@ BEGIN
 
 	SELECT @IdAppuser = IdAppuser
 		,@RecordType = RecordType
-		,@IdRecord = IdRecord
-	FROM AppUser
-	WHERE AuthenticationToken = @AuthenticationToken
+		,@IdRecord = IdAgent
+	FROM vw_AppUser_AppUserContexts
+	WHERE IdAppUserContext = @IdAppUserContext
 
 	SELECT @IdAgent = c.IdAgent
 	FROM LeadRecordAssociation a

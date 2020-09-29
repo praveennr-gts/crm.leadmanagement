@@ -9,7 +9,7 @@ IF OBJECT_ID('usp_Listing_CreatePropertyWebsite_ComingSoon_Request') IS NOT NULL
 GO
 
 CREATE PROCEDURE usp_Listing_CreatePropertyWebsite_ComingSoon_Request @IdPocketListing INT
-	,@IdAppUser INT
+	,@IdAppUserContext INT
 	,@ListingAddress VARCHAR(200)
 	,@BackgroundImageUrl VARCHAR(500)
 	,@PropertyNameHeadline VARCHAR(500)
@@ -30,31 +30,34 @@ BEGIN
 		,@IdAccountGroup INT
 		,@EmailTemplateType INT
 		,@Template VARCHAR(MAX)
-		
-	Select @IdAccountGroup=IdAccountGroup,
-	@IdAccount=IdAccount
-	From AppUser
-	Where IdAppUser=@IdAppUser
-	
-	Select @EmailTemplateType=IdEmailTemplateType
-	From EmailTemplateType
-	Where Name='Coming Soon Property Website Template'
-	
-	IF @IdAccountGroup NOT IN(10,170)
-	Select @Template=Body 
-	FROM EmailTemplate
-	WHERE IdEmailTemplateType=@EmailTemplateType
-	AND IdAccountGroup=@IdAccountGroup
-	AND Active='Y'
-	
+		,@IdAppUser INT
+
+	SELECT @IdAccountGroup = IdAccountGroup
+		,@IdAccount = IdAccount
+		,@IdAppUser = IdAppUser
+	FROM AppUser_Contexts
+	WHERE IdAppUserContext = @IdAppUserContext
+
+	SELECT @EmailTemplateType = IdEmailTemplateType
+	FROM EmailTemplateType
+	WHERE Name = 'Coming Soon Property Website Template'
+
+	IF @IdAccountGroup NOT IN (
+			10
+			,170
+			)
+		SELECT @Template = Body
+		FROM EmailTemplate
+		WHERE IdEmailTemplateType = @EmailTemplateType
+			AND IdAccountGroup = @IdAccountGroup
+			AND Active = 'Y'
 	ELSE
-	Select @Template=Body 
-	FROM EmailTemplate
-	WHERE IdEmailTemplateType=@EmailTemplateType
-	AND IdAccountGroup=@IdAccountGroup
-	AND IdAccount=dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup,@IdAccount)
-	AND Active='Y'
-	
+		SELECT @Template = Body
+		FROM EmailTemplate
+		WHERE IdEmailTemplateType = @EmailTemplateType
+			AND IdAccountGroup = @IdAccountGroup
+			AND IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
+			AND Active = 'Y'
 
 	SELECT @ExistingIdComingSoonPropertyWebsite = IdComingSoonPropertyWebsite
 		,@ExistingDomainName = ISNULL(DedicatedDomain, '')

@@ -27,8 +27,9 @@ BEGIN
 		SET @AgentFlag = 1
 
 	Select @AccountHierarchy = AccountHierarchy
-	From AppUser WITH(NOLOCK)
+	From AppUser_Contexts WITH(NOLOCK)
 	Where IdAppUser=@IdUser
+	AND IsActive = 1
 
 	--------------------------------------------------------
 	-- Create Temp Tables

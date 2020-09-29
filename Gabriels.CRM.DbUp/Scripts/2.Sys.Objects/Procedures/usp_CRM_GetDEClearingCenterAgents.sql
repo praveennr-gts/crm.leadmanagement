@@ -14,30 +14,32 @@ CREATE PROCEDURE [dbo].[usp_CRM_GetDEClearingCenterAgents] @IdAppUserContext INT
 AS
 BEGIN
 	DECLARE @IdWebsite INT
-	
+
 	SELECT @IdWebsite = IdWebSite
-	FROM Cache_ParentAccounts CA  WITH (NOLOCK) 
-	INNER JOIN AppUser_Contexts AC WITH (NOLOCK)
-	ON CA.IdAccountGroup = AC.IdAccountGroup AND CA.IdAccount = AC.IdAccount  
+	FROM Cache_ParentAccounts CA WITH (NOLOCK)
+	INNER JOIN AppUser_Contexts AC WITH (NOLOCK) ON CA.IdAccountGroup = AC.IdAccountGroup
+		AND CA.IdAccount = AC.IdAccount
 	WHERE AC.IdAppUserContext = @IdAppUserContext
 
-	SELECT TOP (@MaxNoOfAgents) A.IdRecord AS IdAgent
+	SELECT TOP (@MaxNoOfAgents) A.IdAgent AS IdAgent
 		,A.FirstName + ISNULL(' ' + A.LastName, '') AS 'AgentName'
 		,A.IdAppUser
 		,[dbo].[udf_CRM_GetPrimaryAccount](A.IdAccountGroup, A.IdAccount) AS IdAccount
 		,A.IdAccountGroup
-		,A.AccountHierarchy 
-	FROM dbo.Appuser A WITH (NOLOCK)
-	INNER JOIN dbo.AppUser_Contexts AC WITH (NOLOCK) ON A.IdAppUser = AC.IdAppUser
-	INNER JOIN dbo.AppUser_Context_Roles AR WITH (NOLOCK) ON AC.IdAppUserContext = AR.IdAppUserContext
+		,A.AccountHierarchy
+	FROM dbo.[vw_AppUser_AppUserContexts] A WITH (NOLOCK)
+	INNER JOIN dbo.AppUser_Context_Roles AR WITH (NOLOCK) ON A.IdAppUserContext = AR.IdAppUserContext
 	INNER JOIN dbo.Roles R WITH (NOLOCK) ON AR.IdRole = R.IdRole
-	LEFT JOIN dbo.Cache_Agent CA WITH (NOLOCK) ON CA.IdAgent = A.IdRecord
+	LEFT JOIN dbo.Cache_Agent CA WITH (NOLOCK) ON CA.IdAgent = A.IdAgent
 		AND A.IdAccountGroup = CA.IdAccountGroup
 		AND A.IdAccount = CA.IdAccount
-		AND CA.IdWebsite = @IdWebsite		
+		AND CA.IdWebsite = @IdWebsite
 	WHERE R.IdWebsite = @IdWebsite
 		AND A.Active = 'Y'
-		AND R.RoleName IN('Clearing Center Consultant','Clearing Center Manager')
+		AND R.RoleName IN (
+			'Clearing Center Consultant'
+			,'Clearing Center Manager'
+			)
 		AND (
 			ISNULL(@SearchTerm, '') = ''
 			OR A.FirstName + ISNULL(' ' + A.LastName, '') LIKE '%' + @SearchTerm + '%'
@@ -45,17 +47,19 @@ BEGIN
 		AND CA.IdAgent IS NOT NULL
 
 	SELECT Count(*) AS 'TotalNoOfAgent'
-	FROM dbo.Appuser A WITH (NOLOCK)
-	INNER JOIN dbo.AppUser_Contexts AC WITH (NOLOCK) ON A.IdAppUser = AC.IdAppUser
-	INNER JOIN dbo.AppUser_Context_Roles AR WITH (NOLOCK) ON AC.IdAppUserContext = AR.IdAppUserContext
+	FROM dbo.vw_AppUser_AppUserContexts A WITH (NOLOCK)
+	INNER JOIN dbo.AppUser_Context_Roles AR WITH (NOLOCK) ON A.IdAppUserContext = AR.IdAppUserContext
 	INNER JOIN dbo.Roles R WITH (NOLOCK) ON AR.IdRole = R.IdRole
-	INNER JOIN Cache_Agent CA WITH (NOLOCK) ON CA.IdAgent = a.IdRecord
+	INNER JOIN Cache_Agent CA WITH (NOLOCK) ON CA.IdAgent = a.IdAgent
 		AND A.IdAccountGroup = CA.IdAccountGroup
 		AND A.IdAccount = CA.IdAccount
 		AND CA.IdWebsite = @IdWebsite
 	WHERE R.IdWebsite = @IdWebsite
 		AND A.Active = 'Y'
-		AND R.RoleName IN('Clearing Center Consultant','Clearing Center Manager')
+		AND R.RoleName IN (
+			'Clearing Center Consultant'
+			,'Clearing Center Manager'
+			)
 		AND CA.IdAgent IS NOT NULL
 END
 GO

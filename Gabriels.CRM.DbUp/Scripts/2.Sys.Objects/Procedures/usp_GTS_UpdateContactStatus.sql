@@ -10,7 +10,7 @@ GO
 
 CREATE PROCEDURE [dbo].[usp_GTS_UpdateContactStatus]
 	@IdContact INT,
-	@AuthenticationToken VARCHAR(500),
+	@IdAppUserContext INT,
 	@IdContactStatus INT,
 	@Reason VARCHAR(50) = NULL,
 	@Competitor VARCHAR(MAX) = NULL,
@@ -45,9 +45,9 @@ BEGIN
 	SELECT
 		@IdAccount			= IdAccount,
 		@IdAccountGroup		= IdAccountGroup,
-		@IdAgent			= CASE WHEN RecordType = 2 THEN IdRecord ELSE NULL END
-	FROM dbo.AppUser
-	WHERE AuthenticationToken = @AuthenticationToken
+		@IdAgent			= CASE WHEN RecordType = 2 THEN IdAgent ELSE NULL END
+	FROM [vw_AppUser_AppUserContexts]
+	WHERE IdAppUserContext = @IdAppUserContext
 
 
 	SET	@IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup,@IdAccount) 
@@ -208,7 +208,5 @@ BEGIN
 END
 
 GO
-
-GRANT EXEC
-	ON [dbo].usp_GTS_UpdateContactStatus
-	TO [crm]
+GRANT EXECUTE ON [dbo].[usp_GTS_UpdateContactStatus] TO [crm]
+GO

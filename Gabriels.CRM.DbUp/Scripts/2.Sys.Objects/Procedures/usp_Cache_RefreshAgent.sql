@@ -295,11 +295,10 @@ BEGIN
 		---https://workflow.gabriels.net/browse/CLM-10289
 		DELETE CA
 		FROM InternalProcessing_Cache_Agent CA
-		INNER JOIN Appuser AU ON CA.AgentNameFirst = AU.FirstName
+		INNER JOIN vw_AppUser_AppUserContexts AU ON CA.AgentNameFirst = AU.FirstName
 			AND CA.AgentNameLast = AU.LastName
 			AND CA.IdAccountGroup = AU.IdAccountGroup
-		INNER JOIN AppUser_Contexts AC ON AU.IdAppUser = AC.IdAppUser
-		INNER JOIN AppUser_Context_Roles AR ON AC.IdAppUserContext = AR.IdAppUserContext
+		INNER JOIN AppUser_Context_Roles AR ON AU.IdAppUserContext = AR.IdAppUserContext
 		INNER JOIN Roles R ON AR.IdRole = R.IdRole
 		WHERE R.RoleName IN (
 				'City Realty Manager'
@@ -795,169 +794,7 @@ BEGIN
 
 		--END	
 		
-		-----------------------------------------------------------------------------------------------------------------------------------------------------
-		----------- For the request of CLM-7491 --- Refresh company contacts of TTR
-		----------------------------------------------------------------------------------------------------------
-		CREATE TABLE #New_TTRAgent (
-			Id INT Identity
-			,IdContactGroup INT
-			,AgentNameFirst VARCHAR(50)
-			,AgentNameLast VARCHAR(50)
-			,AgentEmail VARCHAR(300)
-			,AgentPhone VARCHAR(300)
-			,Tag VARCHAR(300)
-			,IdAgent VARCHAR(200)
-			);
-
-		WITH CTE
-		AS (
-			SELECT DISTINCT A.Email
-				,LTRIM(RTRIM(A.FirstName)) FirstName
-				,LTRIM(RTRIM(A.LastName)) AS LastName
-				,A.Active
-				,A.IdRecord
-				,ISNULL(A.ContactMobile, B.AgentPhoneMobile) AS ContactPhone
-			FROM Appuser A WITH (NOLOCK)
-			LEFT JOIN Cache_Agent B ON LTRIM(RTRIM(A.FirstName)) + ' ' + LTRIM(RTRIM(A.LastName)) = B.AgentNameFirst + ' ' + B.AgentNameLast
-				AND A.Email = B.AgentEmail
-			WHERE A.IdAccountGroup = 279
-				AND A.IdAccount IN (
-					SELECT IdAccount
-					FROM Cache_ParentAccounts WITH (NOLOCK)
-					WHERE IdWebsite = 279
-					)
-				AND CHARINDEX('@', A.Email) > 0
-			)
-		SELECT DISTINCT A.IdContact
-			,ISNULL(A.FirstName, '') + ' ' + ISNULL(A.LastName, '') AS C_Name
-			,B.Email AS C_Email
-			,ISNULL(C.FirstName, '') AS Appuser_FirstName
-			,ISNULL(C.LastName, '') AS Appuser_LastName
-			,C.Email AS Appuser_Email
-			,C.ContactPhone
-			,C.IdRecord
-			,C.Active
-		INTO #Temp_TTR
-		FROM Contact A WITH (NOLOCK)
-		INNER JOIN ContactEmails B WITH (NOLOCK) ON A.IdContact = B.IdContact
-			AND A.IdAccountGroup = 279
-			AND A.IdContactGroup = 3
-			AND A.Active = 1
-		RIGHT JOIN CTE C ON ISNULL(A.FirstName, '') + ' ' + ISNULL(A.LastName, '') = ISNULL(C.FirstName, '') + ' ' + ISNULL(C.LastName, '')
-			AND B.Email = C.Email
-		ORDER BY A.IdContact DESC
-
-		INSERT INTO #New_TTRAgent (
-			IdContactGroup
-			,AgentNameFirst
-			,AgentNameLast
-			,AgentEmail
-			,AgentPhone
-			,IdAgent
-			)
-		SELECT 3
-			,Appuser_FirstName
-			,Appuser_LastName
-			,Appuser_Email
-			,ContactPhone
-			,IdRecord
-		FROM #Temp_TTR
-		WHERE Active = 'Y'
-			AND IdContact IS NULL
-
-		DECLARE @TTRIdMin INT
-			,@TTRIdMax INT
-			,@TTRIdContact INT
-
-		SELECT @TTRIdMin = MIN(Id)
-			,@TTRIdMax = MAX(id)
-		FROM #New_TTRAgent
-
-		IF EXISTS (
-				SELECT 1
-				FROM #New_TTRAgent
-				)
-		BEGIN
-			WHILE @TTRIdMin <= @TTRIdMax
-			BEGIN
-				-- INSERT NEW AGENT INTO Contact
-				INSERT INTO dbo.Contact (
-					Idparentcontact
-					,IdContactGroup
-					,IdAgent
-					,IdAccount
-					,IdAccountGroup
-					,FirstName
-					,LastName
-					,Email
-					,Phone
-					,Extrainfo
-					,Datecreated
-					,Active
-					,SubscribedToEmails
-					,Datemodified
-					)
-				SELECT 0
-					,IdContactGroup
-					,IdAgent
-					,0
-					,279
-					,ISNULL(AgentNameFirst, '')
-					,ISNULL(AgentNameLast, '')
-					,ISNULL(AgentEmail, '')
-					,ISNULL(AgentPhone, '')
-					,GETDATE()
-					,1
-					,1
-					,''
-					,GETDATE()
-				--SELECT A.*,B.Email,C.IdContact --INTO #TEMP
-				FROM #New_TTRAgent
-				WHERE Id = @TTRIdMin
-
-				SET @TTRIdContact = SCOPE_IDENTITY()
-
-				INSERT INTO ContactEmails (
-					IdContact
-					,Email
-					,[Primary]
-					,Verified
-					)
-				SELECT @TTRIdContact
-					,AgentEmail
-					,1
-					,0
-				FROM #New_TTRAgent
-				WHERE Id = @TTRIdMin
-
-				INSERT INTO ContactPhones (
-					IdContact
-					,IdPhoneType
-					,Phone
-					,[Primary]
-					,Verified
-					)
-				SELECT @TTRIdContact
-					,0
-					,AgentPhone
-					,1
-					,0
-				FROM #New_TTRAgent
-				WHERE Id = @TTRIdMin
-
-				SET @TTRIdMin = @TTRIdMin + 1
-			END
-		END
-
-		-- TTRAgents Company Contacts made inactive if Cache agents not associate with the contact
-		UPDATE A
-		SET A.Active = '0'
-		--SELECT A.IdContact,A.Active,B.IdContact,B.Appuser_Email,B.Active
-		FROM Contact A
-		INNER JOIN #Temp_TTR B ON A.IdContact = B.IdContact
-		WHERE B.Active = 'N'
-			AND B.IdContact IS NOT NULL
-
+		
 		---Saunders Email Case Change
 		UPDATE dbo.Cache_Agent
 		SET AgentEmail = REPLACE(UPPER(LEFT(AgentEmail, 2)) + LOWER(SUBSTRING(AgentEmail, 3, LEN(AgentEmail))), '@saunders.com', '@Saunders.com')
@@ -1280,7 +1117,7 @@ BEGIN
 		---------------------------------------------------------------------------------------------------
 		UPDATE AF
 		SET AF.Features = dbo.fn_UpdateConfiguration(AF.Features, 'enableMyRamseyPortal', 'true')
-		FROM Appuser A
+		FROM vw_AppUser_AppUserContexts A
 		INNER JOIN AppUser_Features AF ON A.IdAppUser = AF.IdAppUser
 		WHERE A.IdAccountGroup = 170
 			AND A.IdAccount = 82513
@@ -1294,7 +1131,7 @@ BEGIN
 			)
 		SELECT A.IdAppUser
 			,'{"enableMyRamseyPortal":true}'
-		FROM Appuser A
+		FROM vw_AppUser_AppUserContexts A
 		LEFT JOIN AppUser_Features AF ON A.IdAppUser = AF.IdAppUser
 		WHERE A.IdAccountGroup = 170
 			AND A.IdAccount = 82513 
@@ -1304,7 +1141,7 @@ BEGIN
 
 		UPDATE AF
 		SET AF.Features = dbo.fn_UpdateConfiguration(AF.Features, 'enableMyHobokenPortal', 'true')
-		FROM Appuser A
+		FROM vw_AppUser_AppUserContexts A
 		INNER JOIN AppUser_Features AF ON A.IdAppUser = AF.IdAppUser
 		WHERE A.IdAccountGroup = 170
 			AND A.IdAccount = 83663
@@ -1318,7 +1155,7 @@ BEGIN
 			)
 		SELECT A.IdAppUser
 			,'{"enableMyHobokenPortal":true}'
-		FROM Appuser A
+		FROM vw_AppUser_AppUserContexts A
 		LEFT JOIN AppUser_Features AF ON A.IdAppUser = AF.IdAppUser
 		WHERE A.IdAccountGroup = 170
 			AND A.IdAccount = 83663 
@@ -1328,7 +1165,7 @@ BEGIN
 
 		UPDATE AF
 		SET AF.Features = dbo.fn_UpdateConfiguration(AF.Features, 'enableNNJDashboard', 'true')
-		FROM Appuser A
+		FROM vw_AppUser_AppUserContexts A
 		INNER JOIN AppUser_Features AF ON A.IdAppUser = AF.IdAppUser
 		WHERE A.IdAccountGroup = 170
 			AND A.IdAccount IN (SELECT IdAccount FROM Cache_ParentAccounts where ClientIdWebSite = 607)
@@ -1342,7 +1179,7 @@ BEGIN
 			)
 		SELECT A.IdAppUser
 			,'{"enableNNJDashboard":true}'
-		FROM Appuser A
+		FROM vw_AppUser_AppUserContexts A
 		LEFT JOIN AppUser_Features AF ON A.IdAppUser = AF.IdAppUser
 		WHERE A.IdAccountGroup = 170
 			AND A.IdAccount IN (SELECT IdAccount FROM Cache_ParentAccounts where ClientIdWebSite = 607)
@@ -1352,7 +1189,7 @@ BEGIN
 
 		UPDATE AF
 		SET AF.Features = dbo.fn_UpdateConfiguration(AF.Features, 'enableWHVDashboard', 'true')
-		FROM Appuser A
+		FROM vw_AppUser_AppUserContexts A
 		INNER JOIN AppUser_Features AF ON A.IdAppUser = AF.IdAppUser
 		WHERE A.IdAccountGroup = 170
 			AND A.IdAccount IN (SELECT IdAccount FROM Cache_ParentAccounts where ClientIdWebSite = 600)
@@ -1366,7 +1203,7 @@ BEGIN
 			)
 		SELECT A.IdAppUser
 			,'{"enableWHVDashboard":true}'
-		FROM Appuser A
+		FROM vw_AppUser_AppUserContexts A
 		LEFT JOIN AppUser_Features AF ON A.IdAppUser = AF.IdAppUser
 		WHERE A.IdAccountGroup = 170
 			AND A.IdAccount IN (SELECT IdAccount FROM Cache_ParentAccounts where ClientIdWebSite = 600)
@@ -1376,7 +1213,7 @@ BEGIN
 		-------------------------------------------------------------------------------------------------------
 		UPDATE AF
 		SET AF.Features = dbo.fn_UpdateConfiguration(AF.Features, 'enablePaperlessPipeline', 'true')
-		FROM Appuser A
+		FROM vw_AppUser_AppUserContexts A
 		INNER JOIN AppUser_Features AF ON A.IdAppUser = AF.IdAppUser
 		WHERE A.IdAccountGroup = 170
 			AND A.IdAccount IN (
@@ -1393,7 +1230,7 @@ BEGIN
 			)
 		SELECT A.IdAppUser
 			,'{"enablePaperlessPipeline":true}'
-		FROM Appuser A
+		FROM vw_AppUser_AppUserContexts A
 		LEFT JOIN AppUser_Features AF ON A.IdAppUser = AF.IdAppUser
 		WHERE A.IdAccountGroup = 170
 			AND A.IdAccount IN (
@@ -1408,7 +1245,7 @@ BEGIN
 
 		UPDATE AF
 		SET AF.Features = dbo.fn_UpdateConfiguration(AF.Features, 'enableListingDocumentsSharing', 'true')
-		FROM Appuser A
+		FROM vw_AppUser_AppUserContexts A
 		INNER JOIN AppUser_Features AF ON A.IdAppUser = AF.IdAppUser
 		WHERE A.IdAccountGroup = 526
 			AND A.Active = 'Y'
@@ -1420,7 +1257,7 @@ BEGIN
 			)
 		SELECT A.IdAppUser
 			,'{"enableListingDocumentsSharing":true}'
-		FROM Appuser A
+		FROM vw_AppUser_AppUserContexts A
 		LEFT JOIN AppUser_Features AF ON A.IdAppUser = AF.IdAppUser
 		WHERE A.IdAccountGroup = 526
 			AND A.Active = 'Y'
@@ -1430,35 +1267,31 @@ BEGIN
 
 		UPDATE AF
 		SET AF.Features = dbo.fn_UpdateConfiguration(AF.Features, 'allowBrokerAccessAgentContacts', 'false')
-		FROM Appuser A
-		INNER JOIN AppUser_Contexts b
-		ON a.idappuser = b.IdAppUser 
+		FROM vw_AppUser_AppUserContexts b 
 		INNER JOIN AppUser_Context_Roles c
 		ON b.IdAppUserContext = c.IdAppUserContext 
 		INNER JOIN Roles d
 		ON c.IdRole = d.IdRole AND d.IdWebsite = 526
-		INNER JOIN AppUser_Features AF ON A.IdAppUser = AF.IdAppUser
+		INNER JOIN AppUser_Features AF ON b.IdAppUser = AF.IdAppUser
 		where d.RoleName = 'Company - Admin' 
-		AND A.IdAccountGroup = 526
-			AND A.Active = 'Y'
+		AND b.IdAccountGroup = 526
+			AND b.Active = 'Y'
 
 
 		INSERT INTO AppUser_Features (
 			IdAppUser
 			,Features
 			)
-		SELECT A.IdAppUser
+		SELECT b.IdAppUser
 			,'{"allowBrokerAccessAgentContacts":false}'
-		FROM Appuser A
-		INNER JOIN AppUser_Contexts b
-		ON a.idappuser = b.IdAppUser 
+		FROM vw_AppUser_AppUserContexts b
 		INNER JOIN AppUser_Context_Roles c
 		ON b.IdAppUserContext = c.IdAppUserContext 
 		INNER JOIN Roles d
 		ON c.IdRole = d.IdRole AND d.IdWebsite = 526
-		LEFT JOIN AppUser_Features AF ON A.IdAppUser = AF.IdAppUser
-		WHERE A.IdAccountGroup = 526
-			AND A.Active = 'Y'
+		LEFT JOIN AppUser_Features AF ON b.IdAppUser = AF.IdAppUser
+		WHERE b.IdAccountGroup = 526
+			AND b.Active = 'Y'
 			AND d.RoleName = 'Company - Admin' 
 			AND AF.IdAppUser IS NULL
 
@@ -1621,8 +1454,8 @@ BEGIN
 		UPDATE AF
 		SET AF.Features = dbo.fn_UpdateConfiguration(AF.Features, 'enableTeamLeadToViewTeamContacts', 'false')
 		FROM AppUser_Features AF
-		INNER JOIN AppUser A ON A.IdAppUser = AF.IdAppUser
-		INNER JOIN TeamAgentAssociation TA ON A.IdRecord = TA.IdAgent
+		INNER JOIN vw_AppUser_AppUserContexts A ON A.IdAppUser = AF.IdAppUser
+		INNER JOIN TeamAgentAssociation TA ON A.IdAgent = TA.IdAgent
 		INNER JOIN Team T ON T.IdAccountGroup = A.IdAccountGroup
 			AND TA.IdTeam = T.IdTeam
 		WHERE A.Active = 'Y'
@@ -1633,8 +1466,8 @@ BEGIN
 		UPDATE AF
 		SET AF.Features = dbo.fn_UpdateConfiguration(AF.Features, 'enableTeamLeadToViewTeamContacts', 'false')
 		FROM AppUser_Features AF
-		INNER JOIN AppUser A ON A.IdAppUser = AF.IdAppUser
-		INNER JOIN TeamAgentAssociation TA ON A.IdRecord = TA.IdAgent
+		INNER JOIN vw_AppUser_AppUserContexts A ON A.IdAppUser = AF.IdAppUser
+		INNER JOIN TeamAgentAssociation TA ON A.IdAgent = TA.IdAgent
 		INNER JOIN Team T ON T.IdAccountGroup = A.IdAccountGroup
 			AND TA.IdTeam = T.IdTeam
 		INNER JOIN Configuration_Teams CT ON T.IdTeam = CT.IdTeam
@@ -1648,8 +1481,8 @@ BEGIN
 		UPDATE AF
 		SET AF.Features = dbo.fn_UpdateConfiguration(AF.Features, 'enableViewTeamMembersListings', 'false')
 		FROM AppUser_Features AF
-		INNER JOIN AppUser A ON A.IdAppUser = AF.IdAppUser
-		INNER JOIN TeamAgentAssociation TA ON A.IdRecord = TA.IdAgent
+		INNER JOIN vw_AppUser_AppUserContexts A ON A.IdAppUser = AF.IdAppUser
+		INNER JOIN TeamAgentAssociation TA ON A.IdAgent = TA.IdAgent
 		INNER JOIN Team T ON T.IdAccountGroup = A.IdAccountGroup
 			AND TA.IdTeam = T.IdTeam
 		WHERE A.Active = 'Y'
@@ -1659,8 +1492,8 @@ BEGIN
 		UPDATE AF
 		SET AF.Features = dbo.fn_UpdateConfiguration(AF.Features, 'enableViewTeamMembersListings', 'true')
 		FROM AppUser_Features AF
-		INNER JOIN AppUser A ON A.IdAppUser = AF.IdAppUser
-		INNER JOIN TeamAgentAssociation TA ON A.IdRecord = TA.IdAgent
+		INNER JOIN vw_AppUser_AppUserContexts A ON A.IdAppUser = AF.IdAppUser
+		INNER JOIN TeamAgentAssociation TA ON A.IdAgent = TA.IdAgent
 		INNER JOIN Team T ON T.IdAccountGroup = A.IdAccountGroup
 			AND TA.IdTeam = T.IdTeam
 		WHERE A.Active = 'Y'
@@ -1673,8 +1506,8 @@ BEGIN
 			)
 		SELECT DISTINCT A.IdAppUser
 			,'{"enableViewTeamMembersListings":true}'
-		FROM AppUser A
-		INNER JOIN TeamAgentAssociation TA ON A.IdRecord = TA.IdAgent
+		FROM vw_AppUser_AppUserContexts A
+		INNER JOIN TeamAgentAssociation TA ON A.IdAgent = TA.IdAgent
 		INNER JOIN Team T ON T.IdAccountGroup = A.IdAccountGroup
 			AND TA.IdTeam = T.IdTeam
 		LEFT JOIN AppUser_Features AF ON A.IdAppUser = AF.IdAppUser

@@ -9,7 +9,7 @@ IF OBJECT_ID('usp_File_GetProtectedFiles') IS NOT NULL
 GO
 
 CREATE PROCEDURE [dbo].[usp_File_GetProtectedFiles]
-	@AuthenticationToken VARCHAR(500),
+	@IdAppUserContext INT,
 	@IdFileType INT,
 	@IdSource VARCHAR(50)
 AS
@@ -26,11 +26,11 @@ BEGIN
 
 	SELECT 
 		@RecordType = RecordType,
-		@IdAgent = IdRecord,
+		@IdAgent = IdAgent,
 		@IdAccount = IdAccount,
 		@IdAccountGroup = IdAccountGroup
-	FROM dbo.AppUser
-	WHERE AuthenticationToken = @AuthenticationToken
+	FROM dbo.AppUser_Contexts
+	WHERE IdAppUserContext = @IdAppUserContext
 	
 	
 	IF @IdFileType = 2

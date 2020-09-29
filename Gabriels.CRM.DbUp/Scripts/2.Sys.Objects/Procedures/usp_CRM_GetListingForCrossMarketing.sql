@@ -23,11 +23,10 @@ BEGIN
 		,@IdWebsite = c.IdWebsite
 		,@RecordType = b.RecordType
 
-	FROM dbo.AppUser_Contexts a WITH (NOLOCK)
-	INNER JOIN dbo.AppUser b WITH (NOLOCK) ON a.IdAppUser = b.IdAppUser
+	FROM [vw_AppUser_AppUserContexts] b
 	INNER JOIN dbo.Cache_ParentAccounts c WITH (NOLOCK) ON b.IdAccountGroup = c.IdAccountGroup
 		AND b.IdAccount = c.IdAccount
-	WHERE a.IdAppUserContext = @IdAppUserContext
+	WHERE b.IdAppUserContext = @IdAppUserContext
 
 	SELECT 
 		l.IsSharedGlobally
@@ -42,7 +41,5 @@ BEGIN
 END
 
 GO
-
-GRANT EXEC
-	ON [dbo].usp_CRM_GetListingForCrossMarketing
-	TO [crm]
+GRANT EXECUTE ON [dbo].[usp_CRM_GetListingForCrossMarketing] TO [crm]
+GO

@@ -27,7 +27,8 @@ BEGIN
 	FROM Yapmo_CampaignPost cp
 	INNER JOIN Campaign c ON c.IdCampaign = cp.IdCampaign
 	INNER JOIN Queue_DripEmail qd ON c.IdCampaign = qd.IdCampaign
-	INNER JOIN AppUser ap ON qd.AuthenticationToken = ap.AuthenticationToken
+	INNER JOIN dbo.vw_AppUser_AppUserContexts ap ON qd.AuthenticationToken = ap.AuthenticationToken
+		AND ap.DefaultContext = 1
 	INNER JOIN Configuration_YapmoUserId cyu ON ap.IdAppUser = cyu.IdAppUser
 	INNER JOIN Configuration_YapmoCredentials cy ON ap.IdAccountGroup = cy.IdAccountGroup
 		AND cy.IdAccount = ap.IdAccount

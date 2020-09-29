@@ -37,16 +37,15 @@ BEGIN
 
 	SET @RecordsTo = ISNULL(@RecordsTo, @RecordsFrom + @MaxAllowedRecords - 1);
 
-	SELECT @IdAccount = AC.IdAccount
-		,@IdAccountGroup = AC.IdAccountGroup
+	SELECT @IdAccount = A.IdAccount
+		,@IdAccountGroup = A.IdAccountGroup
 		,@AuthenticationToken = A.AuthenticationToken
 		,@IdAppUser = A.IdAppUser
 		,@IdAgent = CA.IdAgent
 		,@AccountHierarchy = A.AccountHierarchy
-	FROM AppUser_Contexts AC WITH (NOLOCK)
-	INNER JOIN AppUser A WITH (NOLOCK) ON AC.IdAppUser = A.IdAppUser
-	LEFT JOIN Cache_Agent CA WITH (NOLOCK) ON CA.IdAgent = AC.IdAgent
-		AND CA.IdAccountGroup = AC.IdAccountGroup
+	FROM vw_AppUser_AppUserContexts A
+	LEFT JOIN Cache_Agent CA WITH (NOLOCK) ON CA.IdAgent = A.IdAgent
+		AND CA.IdAccountGroup = A.IdAccountGroup
 	WHERE IdAppUserContext = @IdAppUserContext
 
 	SELECT @IdWebsite = IdWebsite
@@ -83,12 +82,11 @@ BEGIN
 
 				INSERT INTO @ChildRoles
 				SELECT AC.IdAgent
-				FROM AppUser_Contexts AC WITH (NOLOCK)
-				INNER JOIN Appuser A WITH (NOLOCK) ON AC.IdAppUser = A.IdAppUser
+				FROM vw_AppUser_AppUserContexts AC WITH (NOLOCK)
 				INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
 				INNER JOIN Roles R WITH (NOLOCK) ON ACR.IdRole = R.IdRole
-				WHERE A.Active = 'Y'
-					AND A.IdAccountGroup = @IdAccountGroup
+				WHERE AC.Active = 'Y'
+					AND AC.IdAccountGroup = @IdAccountGroup
 					AND R.IdWebsite = @IdWebsite
 					AND R.RoleName = @ChildRole
 			END
@@ -192,7 +190,7 @@ BEGIN
 				) AS RowNumber
 		INTO #MassEmailCampaigns
 		FROM dbo.Campaign a WITH (NOLOCK)
-		INNER JOIN dbo.AppUser b WITH (NOLOCK) ON a.IdAppUser = b.IdAppUser
+		INNER JOIN dbo.AppUser_Contexts b WITH (NOLOCK) ON a.IdAppUser = b.IdAppUser AND b.IsActive=1
 		INNER JOIN dbo.Queue_DripEmail qd WITH (NOLOCK) ON a.IdCampaign = qd.IdCampaign
 		LEFT JOIN @ChildRoles CR ON CR.IdAgent = a.CreatedBy
 		WHERE (
@@ -219,12 +217,14 @@ BEGIN
 				OR CAST(ISNULL(@ShowActive, 'N') AS CHAR) = 'N'
 				)
 			AND 1 = CASE 
-				WHEN @SearchTerm IS NULL
+				WHEN ISNULL(@SearchTerm, '') = ''
 					THEN 1
-				WHEN a.Name LIKE '%' + @SearchTerm + '%'
+				WHEN Convert(VARCHAR, a.Name) LIKE '%' + @SearchTerm + '%'
 					THEN 1
 				ELSE 0
 				END
+
+			
 
 		SELECT IdCampaign
 			,RowNumber
@@ -239,7 +239,7 @@ BEGIN
 			,CNT
 			,LastDateValidated
 			)
-		SELECT IdCampaign = c.IdCampaign
+			SELECT IdCampaign = c.IdCampaign
 			,ValidationStatus = 0
 			,CNT = COUNT(*)
 			,LastDateValidated = MAX(a.DateValidated)
@@ -301,9 +301,9 @@ BEGIN
 				OR @IdAccount = 0
 				OR cam.AccountHierarchy LIKE @AccountHierarchy + '%'
 				)
-		INNER JOIN [ext].[vw_Campaign_Leads] cl WITH (NOLOCK) ON cl.IdCampaign = cam.IdCampaign
-		INNER JOIN dbo.Lead b WITH (NOLOCK) ON cl.IdLead = b.IdLead
-		INNER JOIN dbo.Contact ct WITH (NOLOCK) ON b.IdContact = ct.IdContact
+		LEFT JOIN [ext].[vw_Campaign_Leads] cl WITH (NOLOCK) ON cl.IdCampaign = cam.IdCampaign
+		LEFT JOIN dbo.Lead b WITH (NOLOCK) ON cl.IdLead = b.IdLead
+		LEFT JOIN dbo.Contact ct WITH (NOLOCK) ON b.IdContact = ct.IdContact
 		LEFT JOIN #T c ON a.IdCampaign = c.IdCampaign
 			AND c.ValidationStatus = 0
 		LEFT JOIN #T d ON a.IdCampaign = d.IdCampaign
@@ -314,7 +314,7 @@ BEGIN
 			AND f.ValidationStatus = 10
 		LEFT JOIN #T h ON a.IdCampaign = h.IdCampaign
 			AND h.ValidationStatus = - 100
-		LEFT JOIN dbo.AppUser AUP WITH (NOLOCK) ON a.IdAppUser = AUP.IdAppuser
+		LEFT JOIN dbo.vw_AppUser_AppUserContexts AUP WITH (NOLOCK) ON a.IdAppUser = AUP.IdAppuser
 		LEFT JOIN ContactSecondaryOwners CS WITH (NOLOCK) ON CS.IdContact = ct.IdContact
 			AND @IsSecondaryOwners = 1
 		LEFT JOIN @ChildRoles CR ON CR.IdAgent = CS.IdAgent
@@ -332,7 +332,7 @@ BEGIN
 				OR ct.AccountHierarchy LIKE @AccountHierarchy + '%'
 				)
 			AND ct.IdAccountGroup = @IdAccountGroup
-			AND ct.IdContactStatus > 0
+			---AND ct.IdContactStatus > 0
 			AND a.IdCampaignType = @IdCampaignType
 		ORDER BY a.DateCreated DESC
 	END
@@ -382,7 +382,7 @@ BEGIN
 				,RowNumber = me.RowNumber
 			FROM dbo.Campaign a WITH (NOLOCK)
 			INNER JOIN #MassEmailFilteredCampaigns me WITH (NOLOCK) ON a.IdCampaign = me.IdCampaign
-			INNER JOIN dbo.AppUser b WITH (NOLOCK) ON a.IdAppUser = b.IdAppUser
+			INNER JOIN dbo.vw_AppUser_AppUserContexts b WITH (NOLOCK) ON a.IdAppUser = b.IdAppUser AND b.ActiveContext = 1
 			INNER JOIN dbo.Queue_DripEmail qd WITH (NOLOCK) ON a.IdCampaign = qd.IdCampaign
 			LEFT JOIN #T c ON a.IdCampaign = c.IdCampaign
 				AND c.ValidationStatus = 0
@@ -394,7 +394,7 @@ BEGIN
 				AND f.ValidationStatus = - 1
 			) a
 		LEFT JOIN dbo.Campaign_MassEmail b WITH (NOLOCK) ON a.IdCampaign = b.IdCampaign
-		LEFT JOIN dbo.AppUser AU WITH (NOLOCK) ON a.IdAppUser = AU.IdAppUser
+		LEFT JOIN dbo.vw_AppUser_AppUserContexts AU WITH (NOLOCK) ON a.IdAppUser = AU.IdAppUser AND AU.ActiveContext = 1
 		ORDER BY a.RowNumber
 
 		SELECT Count(*) AS TotalResults
@@ -454,7 +454,7 @@ BEGIN
 		INNER JOIN dbo.DripMarketingWorkflow h ON g.IdDripMarketingWorkflow = h.IdDripMarketingWorkflow
 		INNER JOIN #CampaignReciptient i ON h.IdDripMarketingWorkflow = i.IdDripMarketingWorkflow
 			AND i.IdCampaign = a.IdCampaign
-		LEFT JOIN dbo.AppUser AUP ON a.IdAppUser = AUP.IdAppuser
+		LEFT JOIN dbo.vw_AppUser_AppUserContexts AUP ON a.IdAppUser = AUP.IdAppuser AND AUP.ActiveContext = 1
 		LEFT JOIN ContactSecondaryOwners CS WITH (NOLOCK) ON CS.IdContact = c.IdContact
 			AND @IsSecondaryOwners = 1
 		LEFT JOIN @ChildRoles CR ON CR.IdAgent = CS.IdAgent
@@ -477,7 +477,6 @@ BEGIN
 		ORDER BY a.Name
 	END
 END
-GO
 
 GRANT EXEC
 	ON [dbo].usp_CRM_GetCampaigns

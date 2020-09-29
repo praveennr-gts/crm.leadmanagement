@@ -9,7 +9,7 @@ IF OBJECT_ID('usp_CRM_GetRSVPEventById') IS NOT NULL
 GO
 
 CREATE PROCEDURE [dbo].[usp_CRM_GetRSVPEventById] @IdRSVPEvent INT
-	,@AuthenticationToken VARCHAR(500) = NULL
+	,@IdAppUserContext INT
 AS
 BEGIN
 	-------------------------------------------------------------------------------------------------------------------------
@@ -27,12 +27,12 @@ BEGIN
 		,@IdAccountGroup = IdAccountGroup
 		,@IdAgent = CASE 
 			WHEN RecordType = 2
-				THEN IdRecord
+				THEN IdAgent
 			ELSE NULL
 			END
 		,@AccountHierarchy = AccountHierarchy
-	FROM dbo.AppUser
-	WHERE AuthenticationToken = @AuthenticationToken
+	FROM dbo.vw_AppUser_AppUserContexts
+	WHERE IdAppUserContext = @IdAppUserContext
 
 	IF @IdAgent IS NULL -- only admin has permission to access single instance
 		SELECT IdRSVPEvent
