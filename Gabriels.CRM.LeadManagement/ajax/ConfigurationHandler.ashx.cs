@@ -102,7 +102,7 @@ namespace LeadManagement.ajax
 				case GetContactStatusesAction:
 					{
 						var result = ShouldMockData ? Builder<ContactStatus>.CreateListOfSize(2).Build()
-															: await ConfigurationBL.GetContactStatusesAsync(user.IdAppUser);
+															: await ConfigurationBL.GetContactStatusesAsync(user.CurrentContext.IdAppUserContext);
 
 						return new ProcessActionResult
 						{

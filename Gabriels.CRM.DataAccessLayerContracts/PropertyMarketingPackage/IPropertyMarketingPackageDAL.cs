@@ -7,6 +7,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.PropertyMarketingPackage
 	[Intercept(InterceptorService.Security)]
 	public interface IPropertyMarketingPackageDAL
 	{
-		Task<bool> CheckIfListingHasAcceptedPackageRequest(string idListing, int idAppUser);
+		Task<bool> CheckIfListingHasAcceptedPackageRequest(string idListing, int idAppUserContext);
 	}
 }

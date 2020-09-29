@@ -23,9 +23,9 @@ BEGIN
 		,@Email VARCHAR(200)
 		,@Disclaimer VARCHAR(1000)
 		,@IdRecord VARCHAR(50)
-		,@RecordType INT
+		,@RecordType INT = 0
 		,@IdDripEmail INT
-		,@IdWebsite INT
+		,@IdWebsite INT = 0
 		,@AgentIdAccount INT
 
 	--------------------------------------
@@ -46,6 +46,11 @@ BEGIN
 		AND ce.[Primary] = 1
 	WHERE a.IdContact = @IdContact
 
+	SELECT @IdWebsite = ClientIdWebSite
+		FROM Cache_ParentAccounts
+		WHERE IdAccountGroup = @IdAccountGroup
+		AND IdAccount = @IdAccount
+
 	IF @IdDripEmail = 0 --Listing Alert
 	BEGIN
 		SET @IdRecord = @IdAgent
@@ -62,21 +67,14 @@ BEGIN
 	BEGIN
 		SET @IdAgent = @IdRecord
 
-		Select @AgentIdAccount = IdAccount
+		Select @AgentIdAccount = IdAccount,
+		@IdWebsite = IdWebsite
 		FROM Cache_Agent
 		WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAgent = @IdAgent
 
 	END
-
-
-		SELECT @IdWebsite = ClientIdWebSite
-		FROM Cache_ParentAccounts
-		WHERE IdAccountGroup = @IdAccountGroup
-		AND IdAccount = @AgentIdAccount
-
-
-
+	   
 	--------------------------------------
 	-- Return Email and Disclaimer
 	--------------------------------------
@@ -120,7 +118,9 @@ BEGIN
 		AND b.IdAgent = @IdAgent
 	WHERE a.IdAccountGroup = @IdAccountGroup
 		AND a.ClientIdWebSite = @IdWebsite
-		AND a.IdAccount = @AgentIdAccount
+		AND a.IdAccount = CASE WHEN @RecordType = 2 THEN @AgentIdAccount
+								ELSE @IdAccount END
+
 END
 
 GO

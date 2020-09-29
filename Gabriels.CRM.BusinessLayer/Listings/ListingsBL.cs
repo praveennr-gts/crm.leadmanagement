@@ -62,7 +62,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var marketPulseDataInfo = await _listingsDAL.GetMarketPulseDataAsync(addrZip, user.Website.IdWebsite, user.IdAppUser);
+			var marketPulseDataInfo = await _listingsDAL.GetMarketPulseDataAsync(addrZip, user.Website.IdWebsite, user.CurrentContext.IdAppUserContext);
 
 			var marketPulseData = Mapper.Map<Entities.Listings.MarketPulseData>(marketPulseDataInfo);
 
@@ -80,7 +80,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			return await _listingsDAL.UpdatePocketListingAsync(idListing, listingInfo, active, zipCode, address, addrDisplay, city, state, country, channel, user.Token) > 0;
+			return await _listingsDAL.UpdatePocketListingAsync(idListing, listingInfo, active, zipCode, address, addrDisplay, city, state, country, channel, user.CurrentContext.IdAppUserContext) > 0;
 		}
 
 		public async Task<IEnumerable<ListingExpenseCategory>> GetListingExpenseCategoriesByIdWebsiteAsync(int idWebsite)
@@ -197,7 +197,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var result = await _listingsDAL.GetDailyQuickLookListingsByRegionAsync(user.IdAppUser, region);
+			var result = await _listingsDAL.GetDailyQuickLookListingsByRegionAsync(user.CurrentContext.IdAppUserContext, region);
 
 			return result;
 		}
@@ -434,10 +434,23 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 				filters.Add("onlymlslistings", true);
 			}
 
+			if (filterType == ListingFilterType.CompanyListings &&
+			    _configurationBL.IsConfigurationFeatureEnabled("enableRegionalClientsForCompanyListings"))
+			{
+				accountHierarchyList = new List<string> { currentUser.Website.CorpWebsiteAccountHierarchy };
+				listingsQueryAccountFilterType = ListingsQueryType.UseAccountHierarchyAndIdClient;
+			}
+
 			if (showCompanyListingsOnly)
 			{
 				filters.Remove("onlycompanylistings");
 				filters.Add("onlycompanylistings", true);
+
+				if (_configurationBL.IsConfigurationFeatureEnabled("enableOnlyBrokerListingsForCompanyListings"))
+				{
+					filters.Remove("onlybrokerlistings");
+					filters.Add("onlybrokerlistings", true);
+				}
 			}
 
 			if (!string.IsNullOrEmpty(idAgents))

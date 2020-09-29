@@ -13,9 +13,9 @@ namespace Gabriels.CRM.DataAccessLayer.PropertyMarketingPackage
 		{
 		}
 
-		public async Task<bool> CheckIfListingHasAcceptedPackageRequest(string idListing, int idAppUser)
+		public async Task<bool> CheckIfListingHasAcceptedPackageRequest(string idListing, int idAppUserContext)
 		{
-			return await QueryFirstOrDefaultAsync<bool>("usp_PMP_GetListingHasAcceptedPackageRequest", new { IdListing = idListing, IdAppUser = idAppUser });
+			return await QueryFirstOrDefaultAsync<bool>("usp_PMP_GetListingHasAcceptedPackageRequest", new { IdListing = idListing, IdAppUserContext = idAppUserContext });
 		}
 	}
 }

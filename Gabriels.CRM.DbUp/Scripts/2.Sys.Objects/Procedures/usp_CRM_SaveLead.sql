@@ -101,6 +101,7 @@ BEGIN
 		,@LeadRecordAssociation BIT = 0
 		,@EnableNewLeadContacttype BIT = 0
 		,@ClientIdWebsite INT
+		,@BrokerEmail NVARCHAR(100)
 
 	SET @DateCreated = ISNULL(@DateCreated, GETDATE())
 	SET @ProcessingTitle = @Title
@@ -233,6 +234,70 @@ BEGIN
 		RETURN
 
 	END CATCH
+
+	--CLM-13223 - Inquiries made on office/broker pages -> Lookup user/agent record by broker email
+	IF CHARINDEX('-b-', @IdRecord) > 0 AND ISNULL(@ContactIdAgent, '') = ''
+	BEGIN
+		SELECT
+			@BrokerEmail = b.BrokerEmail,
+			@IdAccountGroup = b.IdAccountGroup
+		FROM ext.vw_Admin_Internal_AccountWebsiteLink a
+		INNER JOIN Brokers_ManuallyEntered b
+			ON a.IdAccountGroup = b.IdAccountGroup
+			AND a.IdAccount = b.IdAccount
+		WHERE a.IdWebSite = @IdWebsite 
+			AND a.IdAccount = @IdAccount 
+			AND b.IdBroker = SUBSTRING(@IdRecord, CHARINDEX('-b-', @IdRecord) + 3, LEN(@IdRecord))
+
+		IF @IdAccountGroup = 10
+		BEGIN
+			SELECT
+				@ContactIdAgent = IdAgent 
+			FROM ext.vw_SIRAffG1_Agents 
+			WHERE AgentEmail1 = @BrokerEmail 
+				AND IdAccountGroup = @IdAccountGroup
+		END
+		ELSE IF @IdAccountGroup = 170
+		BEGIN
+			SELECT 
+				@ContactIdAgent = IdAgent 
+			FROM ext.vw_CIRE_Agents 
+			WHERE AgentEmail1 = @BrokerEmail 
+				AND IdAccountGroup = @IdAccountGroup
+		END
+		ELSE IF @IdAccountGroup = 526
+		BEGIN
+			SELECT 
+				@ContactIdAgent = IdAgent 
+			FROM ext.vw_IndBrokersG2_Agents 
+			WHERE AgentEmail1 = @BrokerEmail 
+				AND IdAccountGroup = @IdAccountGroup
+		END
+		ELSE IF @IdAccountGroup = 279
+		BEGIN
+			SELECT 
+				@ContactIdAgent = IdAgent 
+			FROM ext.vw_SIRAffG1_Agents 
+			WHERE AgentEmail1 = @BrokerEmail 
+				AND IdAccountGroup = @IdAccountGroup
+		END
+		ELSE IF @IdAccountGroup IN (524, 584, 605, 536)
+		BEGIN
+			SELECT 
+				@ContactIdAgent = IdAgent 
+			FROM ext.vw_IndBrokersG3_Agents 
+			WHERE AgentEmail1 = @BrokerEmail 
+				AND IdAccountGroup = @IdAccountGroup
+		END
+		ELSE
+		BEGIN
+			SELECT 
+				@ContactIdAgent = IdAgent 
+			FROM ext.vw_IndBrokers_Agents 
+			WHERE AgentEmail1 = @BrokerEmail 
+				AND IdAccountGroup = @IdAccountGroup
+		END
+	END
 
 	IF @IdLeadType = 3130
 		SET @Channel = 'Rentals'

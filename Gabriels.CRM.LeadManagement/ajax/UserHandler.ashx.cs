@@ -805,7 +805,6 @@ namespace LeadManagement.ajax
 				case SetContextData:
 				{
 					var idAppUserContext = ActionParameters.GetInt("currentContext");
-					idAppUserContext = AccountBL.GetOrAddCurrentContextIdAppUserContext(currentUser, idAppUserContext);
 					AccountBL.SetCurrentContextData(currentUser, idAppUserContext);
 					DynamicDataProviderFactory.CookieDataProvider.UpdateProfileDateTime = DateTime.Now;
 					return new ProcessActionResult
@@ -909,6 +908,7 @@ namespace LeadManagement.ajax
 					var uploadSettings = new
 					{
 						Token = currentUser.Token,
+						IdAppUserContext = currentUser.CurrentContext.IdAppUserContext,
 						ServiceUrl = fileServiceUrl,
 						EmailServiceUrl = emailServiceUrl,
 						ChartingServiceUrl = chartingServiceUrl
@@ -1037,7 +1037,7 @@ namespace LeadManagement.ajax
 						};
 						var notificationData = LeadManagementHelper.Serialize(renderData);
 						var notificationSent = NotificationController.AddEmailNotification(4,
-							ActionParameters.GetString("comments"), currentUser.IdAppUser, notificationData);
+							ActionParameters.GetString("comments"), currentUser.CurrentContext.IdAppUserContext, notificationData);
 						return new ProcessActionResult()
 						{
 							Status = notificationSent,
@@ -1364,6 +1364,7 @@ namespace LeadManagement.ajax
 				IdAccountGroup = User.IdAccountGroup,
 				IdUser = User.IdUser,
 				IdAppUser = User.IdAppUser,
+				IdAppUserContext = User.CurrentContext.IdAppUserContext,
 				AppUserName = User.AppUserName,
 				ProfileImageUrl = User.ProfileImageUrl,
 				ProfileRoundelImageUrl = User.ProfileRoundelImageUrl, // TODO test 12613

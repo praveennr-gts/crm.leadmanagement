@@ -60,7 +60,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			_listingsBL = listingsBL;
 			_rankByContactIdsGetter = rankByContactIdsGetter;
 		}
-		public async Task<IEnumerable<Contact>> GetAsync(int idAppUser, int idContact)
+		public async Task<IEnumerable<Contact>> GetAsync(int idAppUserContext, int idContact)
 		{
 
 			var results = await _contactsByContactIdsResultGetter.GetAsync(new List<int> { idContact }, new List<Expression<Func<ContactESInfo, object>>> { contact => contact.Id, contact => contact.Preference.Seller });
@@ -74,7 +74,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 
 			SellerESInfo sellerESInfo = contactES?.Preference?.Seller ?? new SellerESInfo();
 
-			var matchingBuyersIds = await _matchingResidentialBuyerIdsGetter.GetMatchingResidentialBuyerIdsByAgentAsync(idAppUser, idContact, sellerESInfo.Country, sellerESInfo.State, sellerESInfo.City);
+			var matchingBuyersIds = await _matchingResidentialBuyerIdsGetter.GetMatchingResidentialBuyerIdsByAgentAsync(idAppUserContext, idContact, sellerESInfo.Country, sellerESInfo.State, sellerESInfo.City);
 
 			if( !matchingBuyersIds.ToList().Any() )
 			{
@@ -87,7 +87,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 
 		public async Task<IEnumerable<Contact>> GetAsync(int idContact)
 		{
-
 			var results = await _contactsByContactIdsResultGetter.GetAsync(new List<int> { idContact }, new List<Expression<Func<ContactESInfo, object>>> { contact => contact.Id, contact => contact.Preference.Seller });
 
 			if (!results.ToList().Any())
@@ -99,7 +98,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 
 			SellerESInfo sellerESInfo = contactES?.Preference?.Seller ?? new SellerESInfo();
 
-			var matchingBuyersIdsWithRank = await _matchingResidentialBuyerIdsGetter.GetOwnMatchingResidentialBuyerIdsWithRankAsync(idContact, sellerESInfo.Country, sellerESInfo.State, sellerESInfo.City);
+			int idAppUserContext = _applicationUserProvider.GetApplicationUser().CurrentContext.IdAppUserContext;
+
+			var matchingBuyersIdsWithRank = await _matchingResidentialBuyerIdsGetter.GetOwnMatchingResidentialBuyerIdsWithRankAsync(idContact, sellerESInfo.Country, sellerESInfo.State, sellerESInfo.City, idAppUserContext);
 
 			if (!matchingBuyersIdsWithRank.ToList().Any())
 			{

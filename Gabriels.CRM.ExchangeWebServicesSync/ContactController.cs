@@ -130,7 +130,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 		#endregion
 
 		#region Update Contact
-		public static bool UpdateContact(String AuthenticationToken,
+		public static bool UpdateContact(int IdAppUserContext,
                                             int IdContact, 
                                             DateTime? DateModified, 
                                             string Name = null,
@@ -144,7 +144,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
                                                 new SqlParameter("@Email", Email),
                                                 new SqlParameter("@Phone", Phone),
                                                 new SqlParameter("@DateModified", DateModified),                                                
-                                                new SqlParameter("@AuthenticationToken", AuthenticationToken),
+                                                new SqlParameter("@IdAppUserContext", IdAppUserContext),
 												new SqlParameter("@SyncProviderType", Base.SyncProviderType)
                                             };
             try
@@ -229,7 +229,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 		#endregion
 
 		#region DeleteContacts
-		public static bool DeleteContact(String AuthenticationToken,
+		public static bool DeleteContact(int IdAppUserContext,
 											int IdContact,
 											DateTime? DateModified
 											)
@@ -238,7 +238,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 											{
 												new SqlParameter("@IdContact", IdContact),
 												new SqlParameter("@DateModified", DateModified),
-												new SqlParameter("@AuthenticationToken", AuthenticationToken),
+												new SqlParameter("@IdAppUserContext", IdAppUserContext),
 												new SqlParameter("@SyncProviderType", Base.SyncProviderType)
 											};
 			try
@@ -253,12 +253,12 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 			}
 			return false;
 		}
-		public static void DeleteContacts(String AuthenticationToken, IEnumerable<CrmContact> ToBeDeletedInCrm )
+		public static void DeleteContacts(int IdAppUserContext, IEnumerable<CrmContact> ToBeDeletedInCrm )
         {
 
 			Parallel.ForEach(ToBeDeletedInCrm, contact =>
 			{
-				DeleteContact(AuthenticationToken, contact.IdContact, DateTime.Now);
+				DeleteContact(IdAppUserContext, contact.IdContact, DateTime.Now);
 			});
         }
         #endregion

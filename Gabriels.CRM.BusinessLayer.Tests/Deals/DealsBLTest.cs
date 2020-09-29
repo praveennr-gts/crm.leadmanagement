@@ -13,6 +13,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 
 namespace Gabriels.CRM.BusinessLayer.Tests.Deals
 {
@@ -97,13 +98,14 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Deals
 			var timeZoneBL = new Mock<ITimeZoneBL>();
 			var dealCollectionProcessor = new Mock<IDealCollectionProcessor>();
 
-			dealsDAL.Setup(dal => dal.GetDealByIdDealAsync(It.IsAny<int>(), It.IsAny<string>()))
+			dealsDAL.Setup(dal => dal.GetDealByIdDealAsync(It.IsAny<int>(), It.IsAny<int>()))
 				.Returns(Task.FromResult(new DealInfo()));
 
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
 				.Returns(new ApplicationUser
 				{
-					Token = Convert.ToBase64String(Guid.NewGuid().ToByteArray())
+					Token = Convert.ToBase64String(Guid.NewGuid().ToByteArray()),
+					CurrentContext = new Context()
 				});
 
 			var dealsBL = new DealsBL(dealsDAL.Object, applicationUserProvider.Object, timeZoneBL.Object,
@@ -133,7 +135,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Deals
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
 				.Returns(new ApplicationUser
 				{
-					Token = Convert.ToBase64String(Guid.NewGuid().ToByteArray())
+					Token = Convert.ToBase64String(Guid.NewGuid().ToByteArray()),
+					CurrentContext = new Context()
 				});
 
 			var dealsBL = new DealsBL(dealsDAL.Object, applicationUserProvider.Object, timeZoneBL.Object,

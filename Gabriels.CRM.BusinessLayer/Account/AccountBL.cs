@@ -127,7 +127,12 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			}
 
 			var contextsTask = _authorizationBL.GetApplicationUserContextsAsync(applicationUser.IdAppUser);
-			var agentInfo = await _accountDAL.GetAgentInfoByAuthenticationTokenAsync(applicationUser.Token);
+			applicationUser.Contexts = await contextsTask;
+
+			var activeContext = applicationUser.Contexts.FirstOrDefault(ctx => ctx.IsActive);
+			SetCurrentContextData(applicationUser, activeContext?.IdAppUserContext ?? 0);
+
+			var agentInfo = await _accountDAL.GetAgentByIdAppUserContextAsync(applicationUser.CurrentContext.IdAppUserContext);
 			if (agentInfo != null)
 			{
 				applicationUser.Name = agentInfo.AgentName;
@@ -145,15 +150,10 @@ namespace Gabriels.CRM.BusinessLayer.Account
 				applicationUser.ExchangeServerPassword = _decryptor.DecryptString(applicationUser.ExchangeServerPassword);
 			}
 
-			applicationUser.Contexts = await contextsTask;
-
-			var idAppUserContext = GetOrAddCurrentContextIdAppUserContext(applicationUser);
-			SetCurrentContextData(applicationUser, idAppUserContext);
-
 			return applicationUser;
 		}
 
-		public void SetCurrentContextData(ApplicationUser applicationUser, int idAppUserContext = 0)
+		public async void SetCurrentContextData(ApplicationUser applicationUser, int idAppUserContext = 0)
 		{
 			applicationUser.CurrentContext = idAppUserContext == 0
 				? applicationUser.Contexts.FirstOrDefault(ctx => ctx.IsDefault)
@@ -162,39 +162,8 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			applicationUser.Permissions = _authorizationBL.GetPermissionsFromSingleContext(
 				applicationUser.CurrentContext);
 
-			// This should be removed permanently with multi-context ticket.
-			//await UpdateApplicationUserInfoContextAsync(applicationUser.IdAppUser,
-			//	applicationUser.CurrentContext?.IdAppUserContext ?? 0);
-		}
-
-		public int GetOrAddCurrentContextIdAppUserContext(ApplicationUser applicationUser, int idAppUserContext = 0)
-		{
-			// set current idAppUserContext to cookie
-			if (idAppUserContext != 0)
-			{
-				_dynamicDataProviderFactory.CookieDataProvider.CurrentContextIdAppUserContext = idAppUserContext;
-				return idAppUserContext;
-			}
-
-			// if we don't have one, check the existing cookie and get that one
-			int cookieIdAppUserContext;
-			int.TryParse(_dynamicDataProviderFactory.CookieDataProvider.CurrentContextIdAppUserContext,
-				out cookieIdAppUserContext);
-			if (cookieIdAppUserContext != 0)
-			{
-				idAppUserContext = cookieIdAppUserContext;
-				return idAppUserContext;
-			}
-
-			// if we don't have cookie, get the default context
-			var defaultContextIdAppUserContext = applicationUser.Contexts.FirstOrDefault(
-													 ctx => ctx.IsDefault)?.IdAppUserContext ?? 0;
-			if (defaultContextIdAppUserContext != 0)
-			{
-				idAppUserContext = cookieIdAppUserContext;
-				_dynamicDataProviderFactory.CookieDataProvider.CurrentContextIdAppUserContext = idAppUserContext;
-			}
-			return idAppUserContext;
+			await UpdateApplicationUserInfoContextAsync(applicationUser.IdAppUser,
+				applicationUser.CurrentContext?.IdAppUserContext ?? 0);
 		}
 
 		public async Task<Website> GetAccountWebsiteInfoAsync(int idAccountGroup, int idAccount)
@@ -204,16 +173,16 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			return Mapper.Map<Website>(accountWebsiteInfo);
 		}
 
-		public async Task<Agent> GetAgentInfoByAuthenticationTokenAsync(string token)
+		public async Task<Agent> GetAgentByIdAppUserContextAsync(int idAppUserContext)
 		{
-			var agentInfo = await _accountDAL.GetAgentInfoByAuthenticationTokenAsync(token);
+			var agentInfo = await _accountDAL.GetAgentByIdAppUserContextAsync(idAppUserContext);
 			return Mapper.Map<Agent>(agentInfo);
 		}
 
 		public async Task<Agent> GetAgentInfoByIdListingAndIdAppUserAsync(string idListing)
 		{
 			var agentInfo = await _accountDAL.GetAgentInfoByIdListingAndIdAppUserAsync(
-				idListing, _applicationUserProvider.GetApplicationUser().IdAppUser);
+				idListing, _applicationUserProvider.GetApplicationUser().CurrentContext.IdAppUserContext);
 			return Mapper.Map<Agent>(agentInfo);
 		}
 
@@ -230,7 +199,6 @@ namespace Gabriels.CRM.BusinessLayer.Account
 					idAgents.ToLower().Contains(context.IdAgent.ToLower()));
 		}
 
-		[Obsolete]
 		public async Task UpdateApplicationUserInfoContextAsync(int idAppUser, int idAppUserContext)
 		{
 			await _accountDAL.UpdateApplicationUserInfoContextAsync(idAppUser, idAppUserContext);
@@ -463,7 +431,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var result = await _accountDAL.GetTeamMembersByIdAppUserForListingsAsync(user.IdAppUser);
+			var result = await _accountDAL.GetTeamMembersByIdAppUserForListingsAsync(user.CurrentContext.IdAppUserContext);
 
 			return Mapper.Map<IEnumerable<Agent>>(result);
 		}
@@ -597,7 +565,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 					nameParts.RemoveAll(string.IsNullOrEmpty);
 
 					var agentName = string.Join(" ", nameParts.ToArray());
-					await SendUserConfirmationEmail(Convert.ToInt32(appUserInfo.IdAppUser), agentName, appUserInfo.Email,
+					await SendUserConfirmationEmail(currentUser.CurrentContext.IdAppUserContext, agentName, appUserInfo.Email,
 						trimmedPassword, false, appUserInfo.TemplateHeaderLogo);
 
 					return result;
@@ -612,7 +580,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			return null;
 		}
 
-		internal async Task<bool> SendUserConfirmationEmail(int idAppUser, string username, string userEmail,
+		internal async Task<bool> SendUserConfirmationEmail(int idAppUserContext, string username, string userEmail,
 			string userPassword, bool isSignUp = true, string templateHeaderLogo = "", string hostName = "")
 		{
 			var userSignUpData = new
@@ -632,22 +600,22 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 			var idNotificationType = isSignUp ? 1 : 2;
 
-			return await AddEmailNotification(idAppUser, idNotificationType, notificationData, string.Empty);
+			return await AddEmailNotification(idAppUserContext, idNotificationType, notificationData, string.Empty);
 		}
 
-		public async Task<bool> AddEmailNotification(int idAppUser, int idNotificationType, string notificationData,
+		public async Task<bool> AddEmailNotification(int idAppUserContext, int idNotificationType, string notificationData,
 			string comments)
 		{
 			try
 			{
-				var rowsAffected = await _accountDAL.AddEmailNotification(idAppUser, idNotificationType, notificationData,
+				var rowsAffected = await _accountDAL.AddEmailNotification(idAppUserContext, idNotificationType, notificationData,
 					comments);
 				return rowsAffected > 0;
 			}
 			catch (Exception ex)
 			{
 				ExceptionLogger.LogException(new CRMException(
-					$"NotificationController AddEmailNotification  Error adding notification record [NotificationData]  {notificationData} [IdAppUser] {idAppUser}",
+					$"NotificationController AddEmailNotification  Error adding notification record [NotificationData]  {notificationData} [IdAppUser] {idAppUserContext}",
 					ex));
 			}
 

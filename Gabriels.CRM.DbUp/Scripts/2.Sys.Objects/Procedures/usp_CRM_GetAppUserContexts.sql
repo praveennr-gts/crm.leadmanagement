@@ -13,17 +13,6 @@ AS
 BEGIN
 	SET NOCOUNT ON;
 
-	IF EXISTS (
-			SELECT TOP 1 1
-			FROM AppUser_Contexts c WITH (NOLOCK)
-			INNER JOIN AppUser_Context_Roles cr WITH (NOLOCK) ON c.IdAppUserContext = cr.IdAppUserContext
-			INNER JOIN Roles r WITH (NOLOCK) ON cr.IdRole = r.IdRole
-			WHERE r.RoleName = 'Team Leader'
-			)
-		SELECT 1 AS IsTeamLeader
-	ELSE
-		SELECT 0 AS IsTeamLeader
-
 	SELECT c.IdAppUserContext
 		,c.IdAppUser
 		,c.IdAgent
@@ -36,6 +25,7 @@ BEGIN
 		,p.[Key] Roles_Permissions_Key
 		,p.PermissionName Roles_Permissions_PermissionName
 		,p.Category Roles_Permissions_Category
+		,CASE WHEN r.RoleName = 'Team Leader' THEN 1 ELSE 0 END AS IsTeamLeader
 	FROM AppUser_Contexts c WITH (NOLOCK)
 	INNER JOIN AppUser_Context_Roles cr WITH (NOLOCK) ON c.IdAppUserContext = cr.IdAppUserContext
 	INNER JOIN Roles r WITH (NOLOCK) ON cr.IdRole = r.IdRole
@@ -51,6 +41,7 @@ BEGIN
 	LEFT JOIN AppUser_Contexts_Accounts AA WITH (NOLOCK) ON AC.IdAppUserContext = AA.IdAppUserContext
 	WHERE AC.IdAppUser = @IdAppUser
 END
+
 GO
 
 GRANT EXEC

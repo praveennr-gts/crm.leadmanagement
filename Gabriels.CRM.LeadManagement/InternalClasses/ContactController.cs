@@ -24,14 +24,12 @@ namespace LeadManagement.InternalClasses
 
         public static Dictionary<string, object> GetContactContextByIdLead(int idLead)
         {
-	        var currentUser = AuthenticationManager.CurrentUser;
-	        var idAppUser = currentUser.IdAppUser;
 	        var contactContext = new Dictionary<string, object>();
 
 	        IDataParameter[] parameters =
 	        {
 		        new SqlParameter("@IdLead", idLead),
-		        new SqlParameter("@IdAppUser", idAppUser)
+		        new SqlParameter("@IdAppUserContext", AuthenticationManager.CurrentUser.CurrentContext.IdAppUserContext)
 	        };
 
 	        try

@@ -360,11 +360,14 @@ namespace LeadManagement
 		private void AddMobileResponseHeaders()
 		{
 			var user = AuthenticationManager.CurrentUser;
-			if (!HttpContext.Current.Request.Browser.IsMobileDevice || user == null) return;
+			var isMobile = HttpContext.Current.Request.Browser.IsMobileDevice ||
+			               (HttpContext.Current.Request.UserAgent?.ToLowerInvariant().Contains("mobile") ?? false);
 
-			HttpContext.Current.Response.Headers.Add(HeaderXVelocityLoginPingURL,$"https://{user.Website.VelocityWebsiteUrl}/session_ping");
+			if (user == null || !isMobile) return;
+
+			HttpContext.Current.Response.Headers.Add(HeaderXVelocityLoginPingURL, $"https://{user.Website.VelocityWebsiteUrl}/session_ping");
 			HttpContext.Current.Response.Headers.Add(HeaderXVelocityLoginAuthenticateURL, $"https://{user.Website.VelocityWebsiteUrl}/session_authenticate_with_token/{user.Token}");
-			HttpContext.Current.Response.Headers.Add(HeaderXVelocityLogoutURL,$"https://{user.Website.VelocityWebsiteUrl}/session_logout");
+			HttpContext.Current.Response.Headers.Add(HeaderXVelocityLogoutURL, $"https://{user.Website.VelocityWebsiteUrl}/session_logout");
 		}
 	}
 }

@@ -37,14 +37,14 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			_contactSearchFilterProvider = contactSearchFilterProvider;
 		}
 
-		public async Task<ContactInfo> GetContactByIdContactAsync(int idContact, int idAppUser = 0,
+		public async Task<ContactInfo> GetContactByIdContactAsync(int idContact, int? idAppUserContext = null,
 			bool includeCustomerInfo = false, bool isAdminMode = false)
 		{
 			return await GetContactAsync("usp_CRM_GetContactById",
 				new
 				{
-					IdContact = idContact, 
-					IdAppUser = idAppUser, 
+					IdContact = idContact,
+					IdAppUserContext = idAppUserContext, 
 					IncludeCustomerInfo = includeCustomerInfo,
 					IsAdminMode = isAdminMode
 				}, 
@@ -52,9 +52,9 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				isAdminMode);
 		}
 
-		public async Task<ContactInfo> GetContactByIdLeadAsync(int idLead, int idAppUser = 0, bool isAdminMode = false)
+		public async Task<ContactInfo> GetContactByIdLeadAsync(int idLead, int idAppUserContext = 0, bool isAdminMode = false)
 		{
-			return await GetContactAsync("usp_CRM_GetContactByIdLead", new { idLead = idLead, IdAppUser = idAppUser, IsAdminMode = isAdminMode }, isAdminMode: isAdminMode);
+			return await GetContactAsync("usp_CRM_GetContactByIdLead", new { idLead = idLead, IdAppUserContext = idAppUserContext, IsAdminMode = isAdminMode }, isAdminMode: isAdminMode);
 		}
 
 		public async Task<int> UpdateContactExternalSyncId(int idContact, string externalSyncId, int syncProviderType)
@@ -79,12 +79,12 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				});
 		}
 
-		public async Task<ContactResultInfo> CreateContactAsync(ContactInfo contactInfo, int idWebsite, int idAppUser, int idAccountGroup, int idAccount, string idAgent)
+		public async Task<ContactResultInfo> CreateContactAsync(ContactInfo contactInfo, int idWebsite, int idAppUserContext, int idAccountGroup, int idAccount, string idAgent)
 		{
 			return await QueryFirstOrDefaultAsync<ContactResultInfo>("usp_CRM_CreateContact",
 				new
 				{
-					IdAppUser = idAppUser,
+					IdAppUserContext = idAppUserContext,
 					IdAgent = idAgent,
 					IdAccountGroup = idAccountGroup,
 					IdAccount = idAccount,
@@ -195,7 +195,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				});
 		}
 
-		public async Task<ContactResultInfo> UpdateContactAsync(ContactInfo contactInfo, int idWebsite, int idAppUser)
+		public async Task<ContactResultInfo> UpdateContactAsync(ContactInfo contactInfo, int idWebsite, int idAppUserContext)
 		{
 			return await QueryFirstOrDefaultAsync<ContactResultInfo>("usp_CRM_UpdateContact",
 				new
@@ -207,7 +207,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					ExtraInfo = contactInfo.ExtraInfo,
 					Active = contactInfo.Active,
 					IdAgent = contactInfo.IdAgent,
-					IdAppUser = idAppUser,
+					IdAppUserContext = idAppUserContext,
 					Title = contactInfo.Title,
 					Consultant = contactInfo.Consultant,
 					Birthday = contactInfo.Birthday,
@@ -311,11 +311,11 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				});
 		}
 
-		public async Task<int> DeleteContactAsync(int idAppUser, int idContact, bool isAdmin)
+		public async Task<int> DeleteContactAsync(int idAppUserContext, int idContact, bool isAdmin)
 		{
 			return await ExecuteAsync("usp_CRM_DeleteContact", new
 			{
-				IdAppUser = idAppUser,
+				IdAppUserContext = idAppUserContext,
 				IdContact = idContact,
 				IsAdminMode = isAdmin
 			});
@@ -345,12 +345,12 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			await ExecuteAsync("usp_CRM_DeleteContactNote", new { IdContactNote = idContactNote });
 		}
 
-		public async Task<Tuple<IEnumerable<ContactNoteInfo>, int>> GetContactNotesAsync(int idContact, int idAppUser, int recordsFrom = 0, int? recordsTo = null)
+		public async Task<Tuple<IEnumerable<ContactNoteInfo>, int>> GetContactNotesAsync(int idContact, int idAppUserContext, int recordsFrom = 0, int? recordsTo = null)
 		{
 			var result = await QueryMultipleAsync<ContactNoteInfo, int>("usp_CRM_GetContactsNotes", new
 			{
 				IdContact = idContact,
-				IdAppUser = idAppUser,
+				IdAppUserContext = idAppUserContext,
 				RecordsFrom = recordsFrom + 1,
 				RecordsTo = recordsTo
 			});
@@ -609,21 +609,21 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			return result;
 		}
 
-		public async Task ConvertContactToLeadAsync(int idContact, IEnumerable<ContactTypeInfo> contactTypes, string authenticationToken)
+		public async Task ConvertContactToLeadAsync(int idContact, IEnumerable<ContactTypeInfo> contactTypes, int idAppUserContext)
 		{
 			await ExecuteAsync("usp_CRM_ConvertContactToLead", new
 			{
 				IdContact = idContact,
 				ContactTypes = contactTypes.AsTableValuedParameter(TVPType.ContactType, TVPColumnDefinition.ContactType),
-				AuthenticationToken = authenticationToken,
+				IdAppUserContext = idAppUserContext,
 			});
 		}
 
-		public async Task<IEnumerable<ContactTagInfo>> GetContactTagsAsync(int idAppUser, bool includePredefined = true, bool includeCompany = true, bool includeCompanySendOnly = true, bool includeCreatedByInfo = false)
+		public async Task<IEnumerable<ContactTagInfo>> GetContactTagsAsync(int idAppUserContext, bool includePredefined = true, bool includeCompany = true, bool includeCompanySendOnly = true, bool includeCreatedByInfo = false)
 		{
 			return await QueryAsync<ContactTagInfo>("usp_CRM_GetContactTags", new
 			{
-				IdAppUser = idAppUser,
+				IdAppUserContext = idAppUserContext,
 				IncludePredefined = includePredefined,
 				IncludeCompany = includeCompany,
 				IncludeCompanySendOnly = includeCompanySendOnly,
@@ -631,25 +631,25 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			});
 		}
 
-		public async Task<IEnumerable<ContactTagInfo>> GetContactTagsForDripAsync(int idAppUser, IEnumerable<StringValueInfo> idAgents, bool onBehalfOfMultipleAgents = false)
+		public async Task<IEnumerable<ContactTagInfo>> GetContactTagsForDripAsync(int idAppUserContext, IEnumerable<StringValueInfo> idAgents, bool onBehalfOfMultipleAgents = false)
 		{
 			return await QueryAsync<ContactTagInfo>("usp_CRM_GetContactTagsForDrip", new
 			{
-				IdAppUser = idAppUser,
+				IdAppUserContext = idAppUserContext,
 				OnBehalfOfMultipleAgents = onBehalfOfMultipleAgents,
 				IdAgents = (idAgents ?? new List<StringValueInfo>()).AsTableValuedParameter(TVPType.String, TVPColumnDefinition.StringType)
 			});
 		}
 
-		public async Task<IEnumerable<ContactTagInfo>> GetCompanySendOnlyContactTagsAsync(int idAppUser)
+		public async Task<IEnumerable<ContactTagInfo>> GetCompanySendOnlyContactTagsAsync(int idAppUserContext)
 		{
 			return await QueryAsync<ContactTagInfo>("usp_CRM_GetCompanySendOnlyContactTags", new
 			{
-				IdAppUser = idAppUser
+				IdAppUserContext = idAppUserContext
 			});
 		}
 
-		public async Task<ContactTagInfo> CreateContactTagAsync(ContactTagInfo contactTagInfo, int idAppUser)
+		public async Task<ContactTagInfo> CreateContactTagAsync(ContactTagInfo contactTagInfo, int idAppUserContext)
 		{
 
 			ContactTagInfo result = await QueryFirstOrDefaultAsync<ContactTagInfo>("usp_CRM_CreateContactTag",
@@ -660,14 +660,14 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					IsCompany = contactTagInfo.IsCompany,
 					IsCompanySendOnly = contactTagInfo.IsCompanySendOnly,
 					IsRestricted = contactTagInfo.IsRestricted,
-					IdAppUser = idAppUser
+					IdAppUserContext = idAppUserContext
 				});
 
 			return result;
 
 		}
 
-		public async Task<ContactTagResultInfo> UpdateContactTagAsync(ContactTagInfo contactTagInfo, int idAppUser)
+		public async Task<ContactTagResultInfo> UpdateContactTagAsync(ContactTagInfo contactTagInfo, int idAppUserContext)
 		{
 			return await QueryFirstOrDefaultAsync<ContactTagResultInfo>("usp_CRM_UpdateContactTag",
 				new
@@ -678,7 +678,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					IsCompany = contactTagInfo.IsCompany,
 					IsCompanySendOnly = contactTagInfo.IsCompanySendOnly,
 					IsRestricted = contactTagInfo.IsRestricted,
-					IdAppUser = idAppUser
+					IdAppUserContext = idAppUserContext
 				});
 		}
 
@@ -717,13 +717,13 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 		}
 
 		public async Task TagContactsAsync(IEnumerable<IntValueInfo> idTags, IEnumerable<IntValueInfo> idContacts,
-			string authenticationToken)
+			int idAppUserContext)
 		{
 
 			await ExecuteAsync("usp_CRM_BatchUpdateContactTag",
 				new
 				{
-					AuthenticationToken = authenticationToken,
+					IdAppUserContext = idAppUserContext,
 					Tags = (idTags ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType),
 					IdContacts = (idContacts ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType),
 				});
@@ -747,11 +747,11 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 		}
 
 
-		public async Task<IEnumerable<ETeamMemberInfo>> GetETeamMembersAsync(int idAppUser)
+		public async Task<IEnumerable<ETeamMemberInfo>> GetETeamMembersAsync(int idAppUserContext)
 		{
 			return await QueryAsync<ETeamMemberInfo>("usp_CRM_GetETeamMembers ", new
 			{
-				IdAppUser = idAppUser
+				IdAppUserContext = idAppUserContext
 			});
 
 		}
@@ -1032,22 +1032,22 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			});
 		}
 
-		public async Task UpdateContactSharedAgentAsync(int idAppUser, int idContact, IEnumerable<IntValueInfo> sharedIdAppUsers)
+		public async Task UpdateContactSharedAgentAsync(int idAppUserContext, int idContact, IEnumerable<IntValueInfo> sharedIdAppUsers)
 		{
 			await ExecuteAsync("usp_CRM_UpdateContactSharedIdAppUser", new
 			{
-				IdAppUser = idAppUser,
+				IdAppUserContext = idAppUserContext,
 				IdContact = idContact,
 				SharedIdAppUsers = (sharedIdAppUsers ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int,
 					TVPColumnDefinition.IntType)
 			});
 		}
 
-		public async Task<IEnumerable<AgentInfo>> GetContactSharedAgentsByIdContact(int idAppUser, int idContact)
+		public async Task<IEnumerable<AgentInfo>> GetContactSharedAgentsByIdContact(int idAppUserContext, int idContact)
 		{
 			return await QueryAsync<AgentInfo>("usp_CRM_GetContactSharedIdAppUserByIdContact", new
 			{
-				IdAppUser = idAppUser,
+				IdAppUserContext = idAppUserContext,
 				IdContact = idContact
 			});
 		}

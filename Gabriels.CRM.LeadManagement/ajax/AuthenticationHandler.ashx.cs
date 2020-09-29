@@ -71,7 +71,7 @@ namespace LeadManagement.ajax
 											};
 
 							var notificationData = LeadManagementHelper.Serialize(renderData);
-							notificationSent = NotificationController.AddEmailNotification((int)NotificationType.LoginFromEmailNotification, null, user.IdAppUser, notificationData);
+							notificationSent = NotificationController.AddEmailNotification((int)NotificationType.LoginFromEmailNotification, null, user.CurrentContext.IdAppUserContext, notificationData);
 						}
 						return new ProcessActionResult
 						{

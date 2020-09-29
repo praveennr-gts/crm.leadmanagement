@@ -55,10 +55,10 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 				new {Email = email, IdContact = idContact, IdWebsite = idWebsite});
 		}
 
-		public async Task<MarketPulseDataInfo> GetMarketPulseDataAsync(string zipcode, int idWebsite, int idAppUser)
+		public async Task<MarketPulseDataInfo> GetMarketPulseDataAsync(string zipcode, int idWebsite, int idAppUserContext)
 		{
 			return await QueryFirstOrDefaultAsync<MarketPulseDataInfo>("usp_GetMarketPulseByZipcode",
-				new {Zipcode = zipcode, IdWebsite = idWebsite, IdAppUser = idAppUser});
+				new {Zipcode = zipcode, IdWebsite = idWebsite, IdAppUserContext = idAppUserContext});
 		}
 
 		public async Task<int> CreatePocketListingAsync(int idAccountGroup, int idAccount, string idAgent,
@@ -76,14 +76,14 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 
 		public async Task<int> UpdatePocketListingAsync(int idListing, string listingInfo, bool? active,
 			string zipCode, string address, string addrDisplay, string city, string state, string country,
-			string channel, string authenticationToken)
+			string channel, int idAppUserContext)
 		{
 			return await ExecuteAsync("usp_Listing_UpdatePocketListing",
 				new
 				{
 					IdListing = idListing, ListingInfo = listingInfo, Active = active, ZipCode = zipCode,
 					Address = address, AddrDisplay = addrDisplay, City = city, State = state, Country = country,
-					Channel = channel, AuthenticationToken = authenticationToken
+					Channel = channel, IdAppUserContext = idAppUserContext
 				});
 		}
 
@@ -184,10 +184,10 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 			return listings;
 		}
 
-		public async Task<IEnumerable<string>> GetDailyQuickLookListingsByRegionAsync(int idAppUser, string region)
+		public async Task<IEnumerable<string>> GetDailyQuickLookListingsByRegionAsync(int idAppUserContext, string region)
 		{
 			var listings = await QueryAsync<string>("usp_CRM_GetDailyQuickLookListingsByRegion",
-				new {IdAppUser = idAppUser, Region = region});
+				new { IdAppUserContext = idAppUserContext, Region = region});
 
 			return listings;
 		}
@@ -274,12 +274,24 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 
 			bool onlyCompanyListings;
 			if (filters.ContainsKey("onlycompanylistings") &&
-				bool.TryParse(filters["onlycompanylistings"].ToString(), out onlyCompanyListings) &&
-				onlyCompanyListings)
-				queryContainer = queryContainer &&
-								(_listingSearchFilterProvider.GetDataSourceTypeFilter("Broker Listings") ||
-								_listingSearchFilterProvider.GetExistBrokerIdFilter(true) ||
-								_listingSearchFilterProvider.GetExistAgentIdFilter(true));
+			    bool.TryParse(filters["onlycompanylistings"].ToString(), out onlyCompanyListings) &&
+			    onlyCompanyListings)
+			{
+				var companyListingsQuery = _listingSearchFilterProvider.GetDataSourceTypeFilter("Broker Listings");
+
+				bool onlyBrokerListings;
+				if (!filters.ContainsKey("onlybrokerlistings") ||
+				   ! bool.TryParse(filters["onlybrokerlistings"].ToString(), out onlyBrokerListings) ||
+				    !onlyBrokerListings)
+				{
+					companyListingsQuery = companyListingsQuery ||
+					                       _listingSearchFilterProvider.GetExistBrokerIdFilter(true) ||
+					                       _listingSearchFilterProvider.GetExistAgentIdFilter(true);
+				}
+
+				queryContainer = queryContainer && companyListingsQuery;
+			}
+				
 
 			bool onlyMlsListings;
 			if (filters.ContainsKey("onlymlslistings") &&

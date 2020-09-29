@@ -25,13 +25,13 @@ namespace Gabriels.CRM.DataAccessLayer.MassEmail
 		{
 			return await QueryAsync<MassEmailClickThroughUrlStatsInfo>("usp_CRM_GetMassEmailClickThroughUrlStats", new {IdCampaign = idCampaign});
 		}
-		public async Task<Tuple<IEnumerable<MassEmailContactStatsInfo>, long>> GetMassEmailContactStatsAsync(int idCampaign, int idAppUser, string clickThroughUrl, int? validationStatus, int recordsFrom, int? recordsTo, string orderBy, bool orderAscending)
+		public async Task<Tuple<IEnumerable<MassEmailContactStatsInfo>, long>> GetMassEmailContactStatsAsync(int idCampaign, int idAppUserContext, string clickThroughUrl, int? validationStatus, int recordsFrom, int? recordsTo, string orderBy, bool orderAscending)
 		{
 	
 			var result = await QueryMultipleAsync<dynamic, long> ("usp_CRM_MassEmailContactStats", new
 			{
 				IdCampaign=idCampaign,
-				IdAppUser = idAppUser,
+				IdAppUserContext = idAppUserContext,
 				ClickThroughUrl = clickThroughUrl,
 				ValidationStatus = validationStatus,
 				RecordsFrom = recordsFrom, 

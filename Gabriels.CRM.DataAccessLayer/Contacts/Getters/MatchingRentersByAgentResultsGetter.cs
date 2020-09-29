@@ -25,8 +25,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 		public async Task<IEnumerable<ContactESInfo>> GetAsync(string AccountHierarchy, string IdAgent, LandlordESInfo landlordESInfo)
 		{
 			var idAccountHierarchyFilter = _contactSearchFilterProvider.GetAccountHierarchyFilter(AccountHierarchy);
-			var idAgentFilter = _contactSearchFilterProvider.GetAgentFilter(IdAgent);
 
+			var idAgentFilter = _contactSearchFilterProvider.GetAgentFilter(IdAgent);
 
 			var matchingRenterPreference = _contactSearchFilterProvider.GetMatchedRenterPreferenceFilter(landlordESInfo);
 

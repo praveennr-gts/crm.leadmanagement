@@ -23,7 +23,7 @@ namespace Gabriels.CRM.BusinessLayer.Teams
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var result = await _teamsDAL.GetTeamsAsync(user.IdAppUser, recordsFrom, recordsTo, searchTerm, orderBy, orderAscending);
+			var result = await _teamsDAL.GetTeamsAsync(user.CurrentContext.IdAppUserContext, recordsFrom, recordsTo, searchTerm, orderBy, orderAscending);
 
 			var teams = Mapper.Map<IEnumerable<Team>>(result.Item1);
 

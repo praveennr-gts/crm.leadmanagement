@@ -26,6 +26,7 @@ namespace Gabriels.CRM.LeadManagement
 		{
 			var parameters = new[]
 			{
+				new SqlParameter("@IdAppUserContext", AuthenticationManager.CurrentUser.CurrentContext.IdAppUserContext),
 				new SqlParameter("@IdAccountGroup", AuthenticationManager.CurrentUser.IdAccountGroup),
 				new SqlParameter("@IdAccount", AuthenticationManager.CurrentUser.IdAccount),
 				new SqlParameter("@IdAgent", AuthenticationManager.CurrentUser.IdAgent),
@@ -77,7 +78,7 @@ namespace Gabriels.CRM.LeadManagement
 				timezoneBL.ConvertStringToDateTime(endDate), AuthenticationManager.CurrentUser.UTCOffsetMinutes);
 			var parameters = new[]
 			{
-				new SqlParameter("@IdAppUser", AuthenticationManager.CurrentUser.IdAppUser),
+				new SqlParameter("@IdAppUserContext", AuthenticationManager.CurrentUser.CurrentContext.IdAppUserContext),
 				new SqlParameter("@IdAccountGroup", AuthenticationManager.CurrentUser.IdAccountGroup),
 				new SqlParameter("@IdAccount", AuthenticationManager.CurrentUser.IdAccount),
 				new SqlParameter("@IdAgent", AuthenticationManager.CurrentUser.IdAgent),
@@ -176,7 +177,7 @@ namespace Gabriels.CRM.LeadManagement
 					: string.Empty),
 				new SqlParameter("@IsAllDay ", isAllDay),
 				new SqlParameter("@IdLead", idLead),
-				new SqlParameter("@IdAppUser", AuthenticationManager.CurrentUser.IdAppUser),
+				new SqlParameter("@IdAppUserContext", AuthenticationManager.CurrentUser.CurrentContext.IdAppUserContext),
 				new SqlParameter("@IdAccountGroup", AuthenticationManager.CurrentUser.IdAccountGroup),
 				new SqlParameter("@IdAccount", AuthenticationManager.CurrentUser.IdAccount),
 				new SqlParameter("@IdAgent", AuthenticationManager.CurrentUser.IdAgent)
@@ -216,10 +217,7 @@ namespace Gabriels.CRM.LeadManagement
 			{
 				new SqlParameter("@IdRecurringEvent", idRecurringEvent),
 				new SqlParameter("@ForceUpdate", forceUpdate),
-				new SqlParameter("@IdAppUser", AuthenticationManager.CurrentUser.IdAppUser),
-				new SqlParameter("@IdAccountGroup", AuthenticationManager.CurrentUser.IdAccountGroup),
-				new SqlParameter("@IdAccount", AuthenticationManager.CurrentUser.IdAccount),
-				new SqlParameter("@IdAgent", AuthenticationManager.CurrentUser.IdAgent)
+				new SqlParameter("@IdAppUserContext", AuthenticationManager.CurrentUser.CurrentContext.IdAppUserContext),
 			};
 
 			var parametersValues = string.Join(",", parameters.Select(sqlParameter =>
@@ -234,10 +232,10 @@ namespace Gabriels.CRM.LeadManagement
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogException(new CRMException(string.Format("DeleteRecurringEvent {0} {1}",
+				ExceptionLogger.LogException(new CRMException(string.Format("DeleteRecurringEvent IdAppUserContext = {0}; ex = {1}",
 					string.IsNullOrEmpty(AuthenticationManager.CurrentUser.IdAgent)
 						? "Admin"
-						: AuthenticationManager.CurrentUser.IdAgent, ex)));
+						: AuthenticationManager.CurrentUser.CurrentContext.IdAppUserContext.ToString(), ex)));
 			}
 
 			return false;
@@ -250,7 +248,7 @@ namespace Gabriels.CRM.LeadManagement
 		public static List<RsvpEvent> GetRsvpEvents()
 		{
 			var currentUser = AuthenticationManager.CurrentUser;
-			var idAppUser = currentUser.IdAppUser;
+			var idAppUserContext = currentUser.CurrentContext.IdAppUserContext;
 			var idAccount = currentUser.IdAccount;
 			var idAccountGroup = currentUser.IdAccountGroup;
 			var idAgent = currentUser.IdAgent;
@@ -258,7 +256,7 @@ namespace Gabriels.CRM.LeadManagement
 			var events = new List<RsvpEvent>();
 			var parameters = new[]
 			{
-				new SqlParameter("@IdAppUser", idAppUser),
+				new SqlParameter("@IdAppUserContext", idAppUserContext),
 				new SqlParameter("@IdAccountGroup", idAccountGroup),
 				new SqlParameter("@IdAccount", idAccount),
 				new SqlParameter("@IdAgent", idAgent)
@@ -486,7 +484,7 @@ namespace Gabriels.CRM.LeadManagement
 			var parameters = new[]
 			{
 				new SqlParameter("@IdRSVPEvent", idRsvpEvent),
-				new SqlParameter("@AuthenticationToken", AuthenticationManager.CurrentUser.Token),
+				new SqlParameter("@IdAppUserContext", AuthenticationManager.CurrentUser.CurrentContext.IdAppUserContext),
 			};
 			try
 			{

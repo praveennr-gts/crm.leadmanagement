@@ -173,7 +173,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			{
 				var user = _applicationUserProvider.GetApplicationUser();
 
-				var contactInfo = await _contactsDAL.GetContactByIdContactAsync(idContact, user.IdAppUser, includeCustomerInfo, isAdminMode);
+				var contactInfo = await _contactsDAL.GetContactByIdContactAsync(idContact, user.CurrentContext.IdAppUserContext, includeCustomerInfo, isAdminMode);
 
 				return Mapper.Map<Contact>(contactInfo);
 			});
@@ -185,7 +185,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			{
 				var user = _applicationUserProvider.GetApplicationUser();
 
-				var contactInfo = await _contactsDAL.GetContactByIdLeadAsync(idLead, user.IdAppUser);
+				var contactInfo = await _contactsDAL.GetContactByIdLeadAsync(idLead, user.CurrentContext.IdAppUserContext);
 
 				return Mapper.Map<Contact>(contactInfo);
 			});
@@ -286,7 +286,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			var contactInfo = Mapper.Map<ContactInfo>(contact);
 
 			var contactResultInfo = await _contactsDAL.CreateContactAsync(contactInfo, user.Website.IdWebsite,
-				user.IdAppUser, user.IdAccountGroup, user.IdAccount, idAgent);
+				user.CurrentContext.IdAppUserContext, user.IdAccountGroup, user.IdAccount, idAgent);
 
 			var syncErrorMessage = string.Empty;
 			if (contactResultInfo.IdContact > 0 && !contactResultInfo.IsDuplicate && syncWithReSource)
@@ -461,7 +461,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			var contactInfo = Mapper.Map<ContactInfo>(contact);
 			var contactResultInfo = await _contactsDAL.UpdateContactAsync(contactInfo,
-				user.Website.IdWebsite, user.IdAppUser);
+				user.Website.IdWebsite, user.CurrentContext.IdAppUserContext);
 
 			var syncErrorMessage = string.Empty;
 			if (contactResultInfo.IdContact > 0 && !contactResultInfo.IsDuplicate && syncWithReSource)
@@ -533,7 +533,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			if (_elasticSearchConfigurationProvider.Enabled && !contactResultInfo.IsDuplicate &&
 				contactResultInfo.IdContact > 0)
 			{
-				var contactToUpdate = await _contactsDAL.GetContactByIdContactAsync(contact.IdContact, user.IdAppUser);
+				var contactToUpdate = await _contactsDAL.GetContactByIdContactAsync(contact.IdContact, user.CurrentContext.IdAppUserContext);
 
 				contactToUpdate.Email = contact.Emails.FirstOrDefault(e => e.Primary) != null
 					? contact.Emails.First(e => e.Primary).Email
@@ -634,7 +634,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				var initialShares = sharedIdAppUsers.Count;
 				sharedIdAppUsers.Remove(user.IdAppUser);
 				if (initialShares > sharedIdAppUsers.Count &&
-				    await _contactsDAL.DeleteContactAsync(user.IdAppUser, idContact, false) > 0)
+				    await _contactsDAL.DeleteContactAsync(user.CurrentContext.IdAppUserContext, idContact, false) > 0)
 				{
 					//update SharedIdAppUsers for both db and es
 					await UpdateContactSharedAgentAsync(idContact,
@@ -693,7 +693,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			}
 
 			// if possible, delete the contact from our db
-			isSuccessful = isSuccessful && await _contactsDAL.DeleteContactAsync(user.IdAppUser, idContact, isAdminMode) > 0;
+			isSuccessful = isSuccessful && await _contactsDAL.DeleteContactAsync(user.CurrentContext.IdAppUserContext, idContact, isAdminMode) > 0;
 
 			// if elastic search is enabled, delete the contact from ES too
 			if (isSuccessful && _elasticSearchConfigurationProvider.Enabled)
@@ -751,7 +751,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var result = await _contactsDAL.GetContactNotesAsync(idContact, user.IdAppUser, recordsFrom, recordsTo);
+			var result = await _contactsDAL.GetContactNotesAsync(idContact, user.CurrentContext.IdAppUserContext, recordsFrom, recordsTo);
 
 			return new Tuple<IEnumerable<ContactNote>, int>(Mapper.Map<IEnumerable<ContactNote>>(result.Item1), result.Item2);
 		}
@@ -896,7 +896,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			await _contactsDAL.ConvertContactToLeadAsync(idContact, Mapper.Map<IEnumerable<ContactTypeInfo>>(contactTypes), user.Token);
+			await _contactsDAL.ConvertContactToLeadAsync(idContact, Mapper.Map<IEnumerable<ContactTypeInfo>>(contactTypes), user.CurrentContext.IdAppUserContext);
 		}
 
 		private async Task<Contact> GetContact(Func<Task<Contact>> contactProvider)
@@ -1156,8 +1156,16 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				"features.bedrooms", "features.baths", "account", "meta.idWeb", "meta.type", "agents.id"
 			};
 
-			var listingESInfoList = await _listingsDAL.GetFilteredListingsAsync(new[] {user.WebsiteAccountHierarchy},
-				_configurationBL.GetIdClientsForListings(), user.ListingsQueryAccountFilterType, filters, fields,
+			var accountHierarchy = user.WebsiteAccountHierarchy;
+			var listingsQueryAccountFilterType = user.ListingsQueryAccountFilterType;
+			if (_configurationBL.IsConfigurationFeatureEnabled("enableMatchedListingsFromRegionalClients"))
+			{
+				accountHierarchy = user.Website.CorpWebsiteAccountHierarchy;
+				listingsQueryAccountFilterType = ListingsQueryType.UseAccountHierarchyAndIdClient;
+			}
+
+			var listingESInfoList = await _listingsDAL.GetFilteredListingsAsync(new[] { accountHierarchy },
+				_configurationBL.GetIdClientsForListings(), listingsQueryAccountFilterType, filters, fields,
 				ElasticSearchType.Listings, recordsFrom, recordsTo - recordsFrom, "IdAgents", false);
 
 			var listingESList = Mapper.Map<IEnumerable<ListingES>>(listingESInfoList.Item1);
@@ -1178,7 +1186,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			var user = _applicationUserProvider.GetApplicationUser();
 
 			var result =
-				await _contactsDAL.GetContactTagsForDripAsync(user.IdAppUser, Mapper.Map<IEnumerable<StringValueInfo>>(idAgents), onBehalfOfMultipleAgents);
+				await _contactsDAL.GetContactTagsForDripAsync(user.CurrentContext.IdAppUserContext, Mapper.Map<IEnumerable<StringValueInfo>>(idAgents), onBehalfOfMultipleAgents);
 
 			return Mapper.Map<IEnumerable<ContactTag>>(result);
 		}
@@ -1187,7 +1195,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var result = await _contactsDAL.GetCompanySendOnlyContactTagsAsync(user.IdAppUser);
+			var result = await _contactsDAL.GetCompanySendOnlyContactTagsAsync(user.CurrentContext.IdAppUserContext);
 
 			return Mapper.Map<IEnumerable<ContactTag>>(result);
 		}
@@ -1196,7 +1204,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var result = await _contactsDAL.CreateContactTagAsync(Mapper.Map<ContactTagInfo>(contactTag), user.IdAppUser);
+			var result = await _contactsDAL.CreateContactTagAsync(Mapper.Map<ContactTagInfo>(contactTag), user.CurrentContext.IdAppUserContext);
 
 			return Mapper.Map<ContactTag>(result);
 		}
@@ -1204,7 +1212,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		public async Task<ContactTagResult> UpdateContactTagAsync(ContactTag contactTag)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			var result = await _contactsDAL.UpdateContactTagAsync(Mapper.Map<ContactTagInfo>(contactTag), user.IdAppUser);
+			var result = await _contactsDAL.UpdateContactTagAsync(Mapper.Map<ContactTagInfo>(contactTag), user.CurrentContext.IdAppUserContext);
 			return Mapper.Map<ContactTagResult>(result);
 		}
 
@@ -1238,7 +1246,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			await
 				_contactsDAL.TagContactsAsync(Mapper.Map<IEnumerable<IntValueInfo>>(idTags),
-					Mapper.Map<IEnumerable<IntValueInfo>>(idContacts), user.Token);
+					Mapper.Map<IEnumerable<IntValueInfo>>(idContacts), user.CurrentContext.IdAppUserContext);
 		}
 
 		public async Task FlagContactsAsync(IEnumerable<StringValue> flags, IEnumerable<IntValue> idContacts)
@@ -1254,7 +1262,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var result = await _contactsDAL.GetETeamMembersAsync(user.IdAppUser);
+			var result = await _contactsDAL.GetETeamMembersAsync(user.CurrentContext.IdAppUserContext);
 
 			return Mapper.Map<IEnumerable<ETeamMember>>(result);
 		}
@@ -1453,7 +1461,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		{
 			if (_elasticSearchConfigurationProvider.Enabled)
 			{
-				var contactInfo = await _contactsDAL.GetContactByIdContactAsync(idContact, isAdminMode: true);
+				var contactInfo = await _contactsDAL.GetContactByIdContactAsync(idContact, _applicationUserProvider.GetApplicationUser().CurrentContext.IdAppUserContext, isAdminMode: true);
 				if (contactInfo != null)
 				{
 					return await _contactESInfoByContactInfoGetter.GetRecordAsync(contactInfo);
@@ -1542,7 +1550,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			var sharedIdAppUsers = Mapper.Map<IEnumerable<IntValueInfo>>(idAppUsers);
 			var sharedIdAppUsersList = sharedIdAppUsers.ToList();
-			await _contactsDAL.UpdateContactSharedAgentAsync(user.IdAppUser, idContact, sharedIdAppUsersList);
+			await _contactsDAL.UpdateContactSharedAgentAsync(user.CurrentContext.IdAppUserContext, idContact, sharedIdAppUsersList);
 
 
 			//update bulk es
@@ -1572,7 +1580,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		public async Task<IEnumerable<Agent>> GetContactSharedAgentsByIdContact(int idContact)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			var result = await _contactsDAL.GetContactSharedAgentsByIdContact(user.IdAppUser, idContact);
+			var result = await _contactsDAL.GetContactSharedAgentsByIdContact(user.CurrentContext.IdAppUserContext, idContact);
 			return Mapper.Map<IEnumerable<Agent>>(result);
 		}
 

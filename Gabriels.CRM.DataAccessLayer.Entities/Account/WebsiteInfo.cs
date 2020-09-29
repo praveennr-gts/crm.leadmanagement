@@ -13,5 +13,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Account
 		public string VelocityWebsiteUrl { get; set; }
 
 		public string WebsiteName { get; set; }
+
+		public string CorpWebsiteAccountHierarchy { get; set; }
 	}
 }

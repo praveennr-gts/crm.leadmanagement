@@ -90,7 +90,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
             }
             return false;
         }
-        public static bool UpdateEvent(int IdAppUser, string AuthenticationToken,
+        public static bool UpdateEvent(int IdAppUserContext,
                                         int IdCalendarEvent,
                                         DateTime DateModified,
                                         string ExternalSyncId = null,
@@ -115,7 +115,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
                                                 new SqlParameter("@EndDate", EndDate),
                                                 new SqlParameter("@IsAllDay", IsAllDay),
                                                 new SqlParameter("@DateModified", DateModified),
-                                                new SqlParameter("@AuthenticationToken", AuthenticationToken),
+                                                new SqlParameter("@IdAppUserContext", IdAppUserContext),
 												new SqlParameter("@SyncProviderType", (int)SyncProviderType.ExchangeOffice365)
 											};
 
@@ -137,14 +137,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
         #endregion
         
         #region Add Calendar Event
-        public static void AddEvents(List<Appointment> NewExchangeAppointment, AppUser User )
-        {
-            foreach(Appointment apt in NewExchangeAppointment)
-            {
-                AddEvent(User.IdAppUser, User.IdAccountGroup, User.IdAccount, apt.Subject, apt.Body.Text, apt.Sensitivity == Sensitivity.Normal ? 'N' : 'Y', apt.Start, apt.End, apt.IsAllDayEvent ? 'Y' : 'N', User.IdAgent, apt.Id.UniqueId, apt.LastModifiedTime);
-            }
-        }
-        public static int AddEvent(int IdAppUser, int IdAccountGroup,
+        public static int AddEvent(int IdAppUserContext, int IdAccountGroup,
                                     int IdAccount,
                                     string Title,
                                     string Description,
@@ -160,7 +153,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 
             SqlParameter[] parameters = new SqlParameter[]
                                             {
-                                                new SqlParameter("@IdAppUser", IdAppUser ),
+                                                new SqlParameter("@IdAppUserContext", IdAppUserContext ),
                                                 new SqlParameter("@IdAccountGroup", IdAccountGroup ),
                                                 new SqlParameter("@IdAccount", IdAccount ),
                                                 new SqlParameter("@IdAgent", IdAgent  ),
@@ -231,7 +224,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
         {
 			Parallel.ForEach(ToBeDeletedInCrm, crmEvent =>
 			{
-				UpdateEvent(AppUser.IdAppUser, AppUser.AuthenticationToken, crmEvent.IdCalendarEvent, crmEvent.DateModified, IdEventStatus: -10);
+				UpdateEvent(AppUser.IdAppUserContext, crmEvent.IdCalendarEvent, crmEvent.DateModified, IdEventStatus: -10);
 			});
         }
         #endregion

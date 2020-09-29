@@ -23,7 +23,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Calendar
 				string idListing,
 				int idAccount, 
 				int idAccountGroup,
-				int idAppUser,
+				int idAppUserContext,
 				string idAgent
 			);
 		Task<int> UpdateCalendarEventAsync(int idCalendarEvent,
@@ -35,10 +35,10 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Calendar
 			string isAllDay,
 			int? idEventType,
 			int? idLead,
-			string authenticationToken,
+			int idAppUserContext,
 			IEnumerable<StringValueInfo> idAgentsShared
 		);
-		Task<int> UpdateEventStatusAsync(int idCalendarEvent, EventStatus eventStatus, string authenticationToken, IEnumerable<StringValueInfo> idAgentsShared);
-		Task<IEnumerable<CalendarEventInfo>> GetCalendarEventsAsync(int idAppUser, int idAccountGroup, int idAccount, string idAgent, string idListing, IEnumerable<StringValueInfo> idAgentsShared);
+		Task<int> UpdateEventStatusAsync(int idCalendarEvent, EventStatus eventStatus, int idAppUserContext, IEnumerable<StringValueInfo> idAgentsShared);
+		Task<IEnumerable<CalendarEventInfo>> GetCalendarEventsAsync(int idAppUserContext, int idAccountGroup, int idAccount, string idAgent, string idListing, IEnumerable<StringValueInfo> idAgentsShared);
 	}
 }

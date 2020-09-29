@@ -20,7 +20,7 @@ namespace Gabriels.CRM.DataAccessLayer.Calendar
 		{
 		}
 
-		public async Task<int> AddCalendarEventAsync(string title, string description, char isPrivate, DateTime? startDate, DateTime? endDate, char isAllDay, int idEventType, int idLead, string idListing, int idAccount, int idAccountGroup, int idAppUser, string idAgent)
+		public async Task<int> AddCalendarEventAsync(string title, string description, char isPrivate, DateTime? startDate, DateTime? endDate, char isAllDay, int idEventType, int idLead, string idListing, int idAccount, int idAccountGroup, int idAppUserContext, string idAgent)
 		{
 			var result = await QueryAsync<CalendarEventInfo>("usp_CRM_CreateCalendarEvent", new
 			{
@@ -35,7 +35,7 @@ namespace Gabriels.CRM.DataAccessLayer.Calendar
 				IdListing = idListing,
 				IdAccount = idAccount,
 				IdAccountGroup = idAccountGroup,
-				IdAppUser = idAppUser,
+				IdAppUserContext = idAppUserContext,
 				IdAgent = idAgent
 				
 			});
@@ -45,7 +45,7 @@ namespace Gabriels.CRM.DataAccessLayer.Calendar
 			}
 			return 0;
 		}
-		public async Task<int> UpdateCalendarEventAsync(int idCalendarEvent, string title, string description, string isPrivate, DateTime? startDate, DateTime? endDate, string isAllDay, int? idEventType, int? idLead, string authenticationToken, IEnumerable<StringValueInfo> idAgentsShared)
+		public async Task<int> UpdateCalendarEventAsync(int idCalendarEvent, string title, string description, string isPrivate, DateTime? startDate, DateTime? endDate, string isAllDay, int? idEventType, int? idLead, int idAppUserContext, IEnumerable<StringValueInfo> idAgentsShared)
 		{
 			return await ExecuteAsync("usp_CRM_UpdateCalendarEvent", new
 			{
@@ -58,27 +58,27 @@ namespace Gabriels.CRM.DataAccessLayer.Calendar
 				IsAllDay = isAllDay,
 				IdEventType = idEventType,
 				IdLead = idLead,
-				AuthenticationToken = authenticationToken,
+				IdAppUserContext = idAppUserContext,
 				IdAgents = (idAgentsShared ?? new List<StringValueInfo>())
 					.AsTableValuedParameter(TVPType.String, TVPColumnDefinition.StringType)
 			});
 		}
-		public async Task<int> UpdateEventStatusAsync(int idCalendarEvent, EventStatus eventStatus, string authenticationToken, IEnumerable<StringValueInfo> idAgentsShared)
+		public async Task<int> UpdateEventStatusAsync(int idCalendarEvent, EventStatus eventStatus, int idAppUserContext, IEnumerable<StringValueInfo> idAgentsShared)
 		{
 			return await ExecuteAsync("usp_CRM_UpdateCalendarEvent", new
 			{
 				IdCalendarEvent = idCalendarEvent,
 				IdEventStatus = (int) eventStatus,
-				AuthenticationToken = authenticationToken,
+				IdAppUserContext = idAppUserContext,
 				IdAgents = (idAgentsShared ?? new List<StringValueInfo>())
 						.AsTableValuedParameter(TVPType.String, TVPColumnDefinition.StringType)
 			});
 		}
-		public async Task<IEnumerable<CalendarEventInfo>> GetCalendarEventsAsync(int idAppUser, int idAccountGroup, int idAccount, string idAgent, string idListing, IEnumerable<StringValueInfo> idAgentsShared)
+		public async Task<IEnumerable<CalendarEventInfo>> GetCalendarEventsAsync(int idAppUserContext, int idAccountGroup, int idAccount, string idAgent, string idListing, IEnumerable<StringValueInfo> idAgentsShared)
 		{
 			return await QueryAsync<CalendarEventInfo>("usp_CRM_GetCalendarEvent", new
 			{
-				IdAppUser = idAppUser,
+				IdAppUserContext = idAppUserContext,
 				IdAccountGroup = idAccountGroup,
 				IdAccount = idAccount, 
 				IdAgent = idAgent, 

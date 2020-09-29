@@ -1,5 +1,6 @@
 ﻿using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 using Gabriels.CRM.BusinessLayer.PropertyMarketingPackage;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.DataAccessLayerContracts.PropertyMarketingPackage;
@@ -20,7 +21,10 @@ namespace Gabriels.CRM.BusinessLayer.Tests.PropertyMarketingPackage
 
 			propertyMarketingPackageDAL.Setup(dal => dal.CheckIfListingHasAcceptedPackageRequest(It.IsAny<string>(), It.IsAny<int>())).Returns(Task.FromResult(true));
 
-			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser());
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser
+			{
+				CurrentContext = new Context()
+			});
 
 			var propertyMarketingPackageBL = new PropertyMarketingPackageBL(propertyMarketingPackageDAL.Object, applicationUserProvider.Object);
 

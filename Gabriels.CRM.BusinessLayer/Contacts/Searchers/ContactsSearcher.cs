@@ -169,7 +169,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			var secondaryOwnerAssignment = _configurationBL.IsConfigurationFeatureEnabled(
 				ConfigurationFeature.EnableCityRealtyConsultantDisplayOnContactManager);
 
-			var sharedTags = (await _contactsDAL.GetContactTagsAsync(user.IdAppUser)).Where(item => item.IsCompanySendOnly).Select(item => item.Key);
+			var sharedTags = (await _contactsDAL.GetContactTagsAsync(user.CurrentContext.IdAppUserContext)).Where(item => item.IsCompanySendOnly).Select(item => item.Key);
 
 			Tuple<IEnumerable<ContactESInfo>, int> contacts;
 
@@ -218,7 +218,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			{
 				var teamMembers = user.IsAgent && !_authorizationManager.UserHasConsultantBehaviour &&
 								  _configurationBL.IsConfigurationFeatureEnabled(FeatureFlags.EnableTeamLeadToViewTeamContacts)
-					? await _accountDAL.GetTeamMembersThatAllowContactsByTeamLeadAsync(user.IdAppUser)
+					? await _accountDAL.GetTeamMembersThatAllowContactsByTeamLeadAsync(user.CurrentContext.IdAppUserContext)
 					: Enumerable.Empty<AgentInfo>();
 
 				var sharedIdAppUser = user.IsAgent && !_authorizationManager.UserHasConsultantBehaviour &&
