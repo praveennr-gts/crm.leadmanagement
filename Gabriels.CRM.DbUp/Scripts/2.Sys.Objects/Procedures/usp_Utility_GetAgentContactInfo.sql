@@ -99,6 +99,7 @@ BEGIN
 	LEFT JOIN AppUser b WITH (NOLOCK) ON a.IdAccount = b.IdAccount
 		AND a.IdAccountGroup = b.IdAccountGroup
 		AND a.IdAgent = b.IdRecord
+		AND b.Active = 'Y' 
 	LEFT JOIN Cache_Agent_ContactInfo c WITH (NOLOCK) ON a.IdAgent = c.IdAgent
 		AND a.IdWebsite = c.IdWebsite
 	LEFT JOIN dbo.AppUser_ProfileInfo API WITH (NOLOCK) ON b.IdAppUser = API.IdAppUser
