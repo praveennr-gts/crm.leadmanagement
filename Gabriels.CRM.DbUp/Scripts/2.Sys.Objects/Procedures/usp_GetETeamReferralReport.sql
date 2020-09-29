@@ -156,7 +156,10 @@ BEGIN
 		AND a.IdAccount = cpa.IdAccount
 	LEFT JOIN dbo.Cache_Accounts_LocationInfo CAL WITH (NOLOCK) ON CPA.IdAccountGroup = CAL.IdAccountGroup
 		AND CPA.IdAccount = CAL.IdAccount
-	LEFT JOIN RegionAccountsLink RA ON cpa.IdParentAccount = RA.IdAccount
+	LEFT JOIN RegionAccountsLink RA ON (
+			cpa.IdAccount = RA.IdAccount
+			OR cpa.IdParentAccount = RA.IdAccount
+			)
 		AND CPA.IdAccountGroup = RA.IdAccountGroup
 	LEFT JOIN Regions R ON R.IdRegion = RA.IdRegion
 	LEFT JOIN dbo.ContactTypes cte WITH (NOLOCK) ON a.IdContact = cte.IdContact
@@ -251,6 +254,18 @@ BEGIN
 				AND (
 					a.AccountHierarchy LIKE AH.AccountHierarchy + '/%'
 					OR a.AccountHierarchy = AH.AccountHierarchy
+					)
+				AND (
+					(
+						cpa.IdAccount = RA.IdAccount
+						AND ISNULL(R.RegionIdWebsite, '') = ''
+						AND R.IdRegion = @IdRegion
+						)
+					OR (
+						cpa.IdParentAccount = RA.IdAccount
+						AND ISNULL(R.RegionIdWebsite, '') <> ''
+						AND R.IdRegion = @IdRegion
+						)
 					)
 				)
 			)
