@@ -14,10 +14,9 @@ AS
 BEGIN
 	DECLARE @IdAppUser INT
 
-	SELECT @IdAppUser = b.IdAppUser
-	FROM dbo.AppUser_Contexts a WITH (NOLOCK)
-	INNER JOIN dbo.AppUser b WITH (NOLOCK) ON a.IdAppUser = b.IdAppUser
-	WHERE a.IdAppUserContext = @IdAppUserContext
+	SELECT @IdAppUser = IdAppUser
+	FROM dbo.AppUser_Contexts WITH (NOLOCK)
+	WHERE IdAppUserContext = @IdAppUserContext
 
 	IF EXISTS (
 			SELECT 1

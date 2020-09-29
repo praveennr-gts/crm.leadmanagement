@@ -9,7 +9,7 @@ IF OBJECT_ID('usp_CRM_GetContactDetailsQuickSearchResults') IS NOT NULL
 GO
 
 CREATE PROCEDURE [dbo].[usp_CRM_GetContactDetailsQuickSearchResults] ---3,'irina',50
-	@IdAppUser INT
+	@IdAppUserContext INT
 	,@SearchTerm VARCHAR(30)
 	,@ResultCount INT = 5
 AS
@@ -23,12 +23,12 @@ BEGIN
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
 		,@IdAgent = CASE 
 			WHEN Recordtype = 2
-				THEN IdRecord
+				THEN IdAgent
 			ELSE NULL
 			END
 		,@AccountHierarchy = AccountHierarchy
-	FROM AppUser WITH (NOLOCK)
-	WHERE IdAppUser = @IdAppUser
+	FROM vw_AppUser_AppUserContexts WITH (NOLOCK)
+	WHERE IdAppUserContext = @IdAppUserContext
 
 	SELECT TOP (@ResultCount) ISNULL(a.Firstname, '') + ' ' + ISNULL(a.LastName, '') AS Title
 		,b.Email AS Subtitle

@@ -8,10 +8,11 @@ IF OBJECT_ID('usp_Listing_UpdatePocketListing') IS NOT NULL
 	DROP PROCEDURE usp_Listing_UpdatePocketListing
 GO
 
-CREATE PROCEDURE [dbo].[usp_Listing_UpdatePocketListing] @IdListing INT
+CREATE PROCEDURE [dbo].[usp_Listing_UpdatePocketListing] 
+	@IdListing INT
 	,@ListingInfo TEXT = NULL
 	,@Active BIT = NULL
-	,@AuthenticationToken VARCHAR(500) = NULL
+	,@IdAppUserContext INT = NULL
 	,@ZipCode VARCHAR(50) = NULL
 	,@Address VARCHAR(200) = NULL
 	,@City VARCHAR(50) = NULL
@@ -38,12 +39,12 @@ BEGIN
 		,@IdAccountGroup = IdAccountGroup
 		,@IdAgent = CASE 
 			WHEN RecordType = 2
-				THEN IdRecord
+				THEN IdAgent
 			ELSE NULL
 			END
 		,@AccountHierarchy = AccountHierarchy
-	FROM dbo.AppUser
-	WHERE AuthenticationToken = @AuthenticationToken
+	FROM dbo.vw_AppUser_AppUserContexts
+	WHERE IdAppUserContext = @IdAppUserContext
 
 	SET @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
 

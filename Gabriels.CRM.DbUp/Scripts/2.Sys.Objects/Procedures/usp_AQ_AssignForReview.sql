@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_AQ_AssignForReview') IS NOT NULL
 	DROP PROCEDURE usp_AQ_AssignForReview
 GO
 
-CREATE PROCEDURE [dbo].[usp_AQ_AssignForReview] @IdAppUser INT
+CREATE PROCEDURE [dbo].[usp_AQ_AssignForReview] @IdAppUserContext INT
 	,@IdTask INT
 	,@IdTransition INT
 AS
@@ -17,6 +17,11 @@ BEGIN
 
 	DECLARE @IdAssignee INT
 		,@IdDocumentType INT = NULL
+		,@IdAppUser INT
+
+	SELECT @IdAppUser = IdAppUser
+	FROM AppUser_Contexts
+	WHERE IdAppUserContext = @IdAppUserContext
 
 	SELECT @IdDocumentType = CASE 
 			WHEN PTT.[Name] LIKE '%Print Document%'

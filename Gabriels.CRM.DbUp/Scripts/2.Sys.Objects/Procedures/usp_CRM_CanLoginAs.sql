@@ -20,8 +20,9 @@ BEGIN
 
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = IdAccount
-	FROM dbo.AppUser WITH (NOLOCK)
+	FROM dbo.vw_AppUser_AppUserContexts WITH (NOLOCK)
 	WHERE IdAppUser = @CurrentIdAppUser
+	AND ActiveContext = 1
 
 	SELECT @AuthorizeLoginAs = CASE 
 			WHEN dbo.udf_CRM_GetConfigurationInfoKeyValue(CF.[Configuration], 'enableAgentAuthorizedLogInAs') = 'true'
@@ -42,7 +43,7 @@ BEGIN
 		SELECT @LoginAsIdRole = ACR.IdRole
 		FROM AppUser_Contexts AC WITH (NOLOCK)
 		INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
-		WHERE AC.IdAppUser = @IdAppUser AND AC.IsDefault = 1
+		WHERE AC.IdAppUser = @IdAppUser AND AC.IsActive = 1
 
 		SELECT @UserIdRole = ACR.IdRole
 		FROM AppUser_Contexts AC WITH (NOLOCK)
@@ -113,15 +114,17 @@ BEGIN
 	INNER JOIN RolePermissions rp WITH (NOLOCK) ON r.IdRole = rp.IdRole
 	INNER JOIN Permissions p WITH (NOLOCK) ON rp.IdPermission = p.IdPermission
 	WHERE c.IdAppUser = @CurrentIdAppUser
-		AND p.IsRoleSpecific = 0 AND c.IsDefault = 1
+		AND p.IsRoleSpecific = 0 AND c.IsActive = 1  
 
 	SELECT @CurrentUserIdRecord = RecordType
-	FROM Appuser WITH (NOLOCK)
+	FROM AppUser_Contexts WITH (NOLOCK)
 	WHERE IdAppUser = @CurrentIdAppUser
+		AND IsActive = 1
 
 	SELECT @NewUserIdRecord = RecordType
-	FROM Appuser WITH (NOLOCK)
+	FROM AppUser_Contexts WITH (NOLOCK)
 	WHERE IdAppUser = @IdAppUser
+		AND IsDefault = 1
 
 	IF NOT EXISTS (
 			SELECT a.idpermission

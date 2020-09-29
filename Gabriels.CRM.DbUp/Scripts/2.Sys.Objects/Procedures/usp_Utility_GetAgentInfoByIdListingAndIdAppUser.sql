@@ -10,7 +10,7 @@ GO
 
 CREATE PROCEDURE [dbo].[usp_Utility_GetAgentInfoByIdListingAndIdAppUser] ---'258-l-948-7eyryw',3
 	@IdListing VARCHAR(30)
-	,@Idappuser INT
+	,@IdAppUserContext INT
 AS
 BEGIN
 	DECLARE @IdAccountGroup INT
@@ -20,8 +20,8 @@ BEGIN
 
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = IdAccount
-	FROM appuser
-	WHERE IdAppuser = @Idappuser
+	FROM AppUser_Contexts
+	WHERE IdAppUserContext = @IdAppUserContext
 
 	SELECT @IdWebsite = IdWebsite
 	FROM Cache_ParentAccounts
@@ -56,7 +56,7 @@ BEGIN
 		FROM #Agents a
 		INNER JOIN cache_agent b ON a.IdAgent = b.IdAgent
 			AND b.IdWebsite = @IdWebsite
-		LEFT JOIN AppUser c ON b.IdAgent = c.IdRecord
+		LEFT JOIN AppUser_Contexts c ON b.IdAgent = c.IdAgent
 	END
 	ELSE IF @IdAccountGroup = 170
 	BEGIN
@@ -81,7 +81,7 @@ BEGIN
 		FROM #Agents a
 		INNER JOIN cache_agent b ON a.IdAgent = b.IdAgent
 			AND b.IdWebsite = @IdWebsite
-		LEFT JOIN AppUser c ON b.IdAgent = c.IdRecord
+		LEFT JOIN AppUser_Contexts c ON b.IdAgent = c.IdAgent
 	END
 	ELSE IF @IdAccountGroup = 526
 	BEGIN
@@ -106,7 +106,7 @@ BEGIN
 		FROM #Agents a
 		INNER JOIN cache_agent b ON a.IdAgent = b.IdAgent
 			AND b.IdWebsite = @IdWebsite
-		LEFT JOIN AppUser c ON b.IdAgent = c.IdRecord
+		LEFT JOIN AppUser_Contexts c ON b.IdAgent = c.IdAgent
 	END
 	ELSE IF @IdAccountGroup = 279
 	BEGIN
@@ -131,7 +131,7 @@ BEGIN
 		FROM #Agents a
 		INNER JOIN cache_agent b ON a.IdAgent = b.IdAgent
 			AND b.IdWebsite = @IdWebsite
-		LEFT JOIN AppUser c ON b.IdAgent = c.IdRecord
+		LEFT JOIN AppUser_Contexts c ON b.IdAgent = c.IdAgent
 	END
 	ELSE IF @IdAccountGroup = 279
 	BEGIN
@@ -156,7 +156,7 @@ BEGIN
 		FROM #Agents a
 		INNER JOIN cache_agent b ON a.IdAgent = b.IdAgent
 			AND b.IdWebsite = @IdWebsite
-		LEFT JOIN AppUser c ON b.IdAgent = c.IdRecord
+		LEFT JOIN AppUser_Contexts c ON b.IdAgent = c.IdAgent
 	END
 	ELSE IF @IdAccountGroup IN (
 			524
@@ -186,7 +186,7 @@ BEGIN
 		FROM #Agents a
 		INNER JOIN cache_agent b ON a.IdAgent = b.IdAgent
 			AND b.IdWebsite = @IdWebsite
-		LEFT JOIN AppUser c ON b.IdAgent = c.IdRecord
+		LEFT JOIN AppUser_Contexts c ON b.IdAgent = c.IdAgent
 	END
 	ELSE
 	BEGIN
@@ -211,10 +211,10 @@ BEGIN
 		FROM #Agents a
 		INNER JOIN cache_agent b ON a.IdAgent = b.IdAgent
 			AND b.IdWebsite = @IdWebsite
-		LEFT JOIN AppUser c ON b.IdAgent = c.IdRecord
+		LEFT JOIN AppUser_Contexts c ON b.IdAgent = c.IdAgent
 	END
 END
-GO
 GRANT EXEC
 	ON [dbo].usp_Utility_GetAgentInfoByIdListingAndIdAppUser
 	TO [crm]
+GO

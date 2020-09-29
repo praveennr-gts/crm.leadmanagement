@@ -9,7 +9,7 @@ IF OBJECT_ID('usp_CRM_GetDripMarketingWorkflowById') IS NOT NULL
 GO
 
 CREATE PROCEDURE [dbo].[usp_CRM_GetDripMarketingWorkflowById]-- '9B16B70D-0260-4914-9602-9DCCDBA56083',75
- @AuthenticationToken VARCHAR(500),  
+ @IdAppUserContext INT,  
  @IdDripMarketingWorkflow INT  
 AS  
 BEGIN  
@@ -19,8 +19,8 @@ BEGIN
  DECLARE @AllowUpdate CHAR(1), @AccountHierarchy NVARCHAR(200)       
    
  SELECT @IdAccount = IdAccount, @IdAccountGroup = IdAccountGroup,  
- @IdAgent = CASE WHEN RecordType = 2 THEN IdRecord ELSE NULL END  
- FROM dbo.AppUser WHERE AuthenticationToken = @AuthenticationToken  
+ @IdAgent = CASE WHEN RecordType = 2 THEN IdAgent ELSE NULL END  
+ FROM dbo.vw_AppUser_AppUserContexts WHERE IdAppUserContext = @IdAppUserContext  
    
  SET @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup,@IdAccount)    
 

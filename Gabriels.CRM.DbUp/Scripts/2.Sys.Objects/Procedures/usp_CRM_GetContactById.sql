@@ -9,7 +9,7 @@ IF OBJECT_ID('usp_CRM_GetContactById') IS NOT NULL
 GO
 
 CREATE PROCEDURE [dbo].[usp_CRM_GetContactById] @IdContact INT
-	,@IdAppUser INT = NULL
+	,@IdAppUserContext INT = NULL
 	,@AllowAgentAccessBrokerContacts CHAR(1) = 'N'
 	,@IncludeCustomerInfo BIT = 0
 	,@IsAdminMode BIT = 0
@@ -36,6 +36,7 @@ BEGIN
 		,@AccountHierarchy NVARCHAR(255)
 		,@CompanyLeadFlag INT = NULL
 		,@IsDefault BIT = 1
+		,@IdAppUser INT
 
 	SELECT @Idlead = IdLead
 	FROM Lead a WITH (NOLOCK)
@@ -55,12 +56,13 @@ BEGIN
 			,@AuthenticationToken = A.AuthenticationToken
 			,@IdAgent = CASE 
 				WHEN A.RecordType = 2
-					THEN A.IdRecord
+					THEN A.IdAgent
 				ELSE NULL
 				END
 			,@AccountHierarchy = A.AccountHierarchy
-		FROM dbo.AppUser A WITH (NOLOCK)
-		WHERE A.IdAppUser = @IdAppUser
+			,@IdAppUser = A.IdAppUser
+		FROM dbo.vw_AppUser_AppUserContexts A WITH (NOLOCK)
+		WHERE A.IdAppUserContext = @IdAppUserContext
 
 		SELECT @CompanyLeadFlag = AC.IdAppUserContext
 		FROM AppUser_Contexts AC WITH (NOLOCK)
@@ -73,7 +75,7 @@ BEGIN
 				,'Clearing Center Manager'
 				,'Clearing Center Consultant'
 				)
-		WHERE AC.IdAppUser = @IdAppUser
+		WHERE AC.IdAppUserContext = @IdAppUserContext
 	END
 	ELSE
 	BEGIN
@@ -217,9 +219,6 @@ BEGIN
 			,IdAccountGroup = a.IdAccountGroup
 			,AccountHierarchy = a.AccountHierarchy
 			,AgentName = ISNULL(cag.AgentNameFirst, '') + ' ' + ISNULL(cag.AgentNameLast, '')
-			,ContactName = ISNULL(a.FirstName, '') + ' ' + ISNULL(a.LastName, '')
-			,ContactFirstName = ISNULL(a.FirstName, '')
-			,ContactLastName = ISNULL(a.LastName, '')
 			,FirstName = ISNULL(a.FirstName, '')
 			,LastName = ISNULL(a.LastName, '')
 			,Email = cee.Email
@@ -477,7 +476,7 @@ BEGIN
 		,CommercialBudget
 		,IdPropertyPurpose
 		,dbo.[udf_CRM_GetContactBuyersRank](c.IdContact, NULL) AS 'Rank'
-	FROM BuyerPreference c WITH (NOLOCK)
+	FROM ContactPreference c WITH (NOLOCK)
 	LEFT JOIN dbo.Configuration_ContactStatus s WITH (NOLOCK) ON c.IdLevelOfInterest = s.IdContactStatus
 		AND s.IdWebsite = @IdWebsite_Status
 	WHERE Idcontact = @IdContact

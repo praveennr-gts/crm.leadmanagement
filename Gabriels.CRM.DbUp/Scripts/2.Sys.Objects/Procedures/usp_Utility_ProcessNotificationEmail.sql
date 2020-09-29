@@ -24,7 +24,7 @@ BEGIN
 			,AgentName = LTRIM(RTRIM(ISNULL(c.AgentNameFirst, '') + ' ' + ISNULL(c.AgentNameLast, '')))
 			,AgentPhonePrimary = c.AgentPhonePrimary
 			,AgentPhoneOffice = c.AgentPhoneOffice
-			,ShowingAgent_AgentName = ISNULL(d.Firstname,'')+' '+ISNULL(d.LastName,'')
+			,ShowingAgent_AgentName = ISNULL(d.Firstname, '') + ' ' + ISNULL(d.LastName, '')
 			,ShowingAgent_AgentEmail = ce.Email
 			,ShowingAgent_AgentPhonePrimary = cp.Phone
 			,ShowingAgent_ExtraInfo = d.ExtraInfo
@@ -59,7 +59,7 @@ BEGIN
 				OR cf.IdAccount = 0
 				)
 			AND d.IdAccountGroup = cf.IdAccountGroup
-		LEFT JOIN dbo.Configuration_RedisClients cr ON c.IdWebsite=cr.IdWebsite
+		LEFT JOIN dbo.Configuration_RedisClients cr ON c.IdWebsite = cr.IdWebsite
 		WHERE a.ProcessStatus = (
 				SELECT IdEmailProcessStatus
 				FROM Configuration_EmailProcessStatus
@@ -82,7 +82,7 @@ BEGIN
 			,AgentPhonePrimary = c.AgentPhonePrimary
 			,AgentPhoneOffice = c.AgentPhoneOffice
 			,AgentPhoto = c.AgentPhoto
-			,ShowingAgent_AgentName = ISNULL(d.Firstname,'')+' '+ISNULL(d.LastName,'')
+			,ShowingAgent_AgentName = ISNULL(d.Firstname, '') + ' ' + ISNULL(d.LastName, '')
 			,ShowingAgent_AgentEmail = ce.Email
 			,ShowingAgent_AgentPhonePrimary = cp.Phone
 			,ShowingAgent_ExtraInfo = d.ExtraInfo
@@ -115,7 +115,7 @@ BEGIN
 				OR cf.IdAccount = 0
 				)
 			AND d.IdAccountGroup = cf.IdAccountGroup
-		LEFT JOIN dbo.Configuration_RedisClients cr ON c.IdWebsite=cr.IdWebsite
+		LEFT JOIN dbo.Configuration_RedisClients cr ON c.IdWebsite = cr.IdWebsite
 		WHERE a.ProcessStatus & 1 = 1
 			AND a.ProcessStatus & 2 = 0 -- Showing Notification Has Been Sent
 			AND a.IdNotificationType = 10
@@ -138,7 +138,7 @@ BEGIN
 			,AgentPhonePrimary = c.AgentPhonePrimary
 			,AgentPhoneOffice = c.AgentPhoneOffice
 			,AgentPhoto = c.AgentPhoto
-			,ShowingAgent_AgentName = ISNULL(d.Firstname,'')+' '+ISNULL(d.LastName,'')
+			,ShowingAgent_AgentName = ISNULL(d.Firstname, '') + ' ' + ISNULL(d.LastName, '')
 			,ShowingAgent_AgentEmail = ce.Email
 			,ShowingAgent_AgentPhonePrimary = cp.Phone
 			,ShowingAgent_ExtraInfo = d.ExtraInfo
@@ -171,7 +171,7 @@ BEGIN
 				OR cf.IdAccount = 0
 				)
 			AND d.IdAccountGroup = cf.IdAccountGroup
-		LEFT JOIN dbo.Configuration_RedisClients cr ON c.IdWebsite=cr.IdWebsite
+		LEFT JOIN dbo.Configuration_RedisClients cr ON c.IdWebsite = cr.IdWebsite
 		WHERE a.ProcessStatus & 1 = 1
 			AND a.ProcessStatus & 4 = 0
 			AND a.IdNotificationType = 10
@@ -207,7 +207,7 @@ BEGIN
 			,IdUser = b.IdUser
 			,ContactStatus = f.NAME
 			,LeadType = e.NAME
-			,ContactName = ISNULL(c.Firstname,'')+' '+ISNULL(c.LastName,'')
+			,ContactName = ISNULL(c.Firstname, '') + ' ' + ISNULL(c.LastName, '')
 			,ContactEmail = ce.Email
 			,ContactPhone = cp.Phone
 			,ContactTag = ''
@@ -270,19 +270,23 @@ BEGIN
 			AND c.IdAccount = h.IdAccount
 		LEFT JOIN dbo.Cache_Agent d WITH (NOLOCK) ON d.IdAgent = c.IdAgent
 			AND d.IdAccountGroup = c.IdAccountGroup
-			AND (d.IdWebsite = h.IdWebsite OR d.IdWebsite=h.ClientIdWebSite)
+			AND (
+				d.IdWebsite = h.IdWebsite
+				OR d.IdWebsite = h.ClientIdWebSite
+				)
 		LEFT JOIN dbo.Configuration_AccountGroupCRMUrlAssociation u WITH (NOLOCK) ON (
 				u.IdAccount = c.IdAccount
 				OR u.IdAccount = 0
 				)
 			AND u.IdAccountGroup = c.IdAccountGroup
-		LEFT JOIN dbo.AppUser j WITH (NOLOCK) ON d.IdAgent = j.IdRecord
+		LEFT JOIN dbo.vw_AppUser_AppUserContexts j WITH (NOLOCK) ON d.IdAgent = j.IdAgent
 			AND d.IdAccountGroup = j.IdAccountGroup
-			AND j.RecordType = 2 -- Assume notification on agent level
+			AND j.RecordType = 2 -- Assume notification on agent level 
+			AND j.DefaultContext = 1
 		LEFT JOIN dbo.BHHS_Office_NotificationEmail bo WITH (NOLOCK) ON c.IdAccountGroup = bo.IdAccountGroup
 			AND c.IdAccount = bo.IdAccount
-		LEFT JOIN dbo.Configuration_WebsitePrimaryAccount cwp WITH (NOLOCK) ON cwp.IdWebsite=h.ClientIdWebSite
-		LEFT JOIN dbo.Configuration_RedisClients cr WITH (NOLOCK) ON cr.IdWebsite=h.ClientIdWebSite
+		LEFT JOIN dbo.Configuration_WebsitePrimaryAccount cwp WITH (NOLOCK) ON cwp.IdWebsite = h.ClientIdWebSite
+		LEFT JOIN dbo.Configuration_RedisClients cr WITH (NOLOCK) ON cr.IdWebsite = h.ClientIdWebSite
 		WHERE a.ProcessStatus = (
 				SELECT IdEmailProcessStatus
 				FROM Configuration_EmailProcessStatus
@@ -290,7 +294,14 @@ BEGIN
 				)
 			AND a.IdNotificationType = @IdNotificationType
 			AND c.Active = 1
-			AND ((cwp.IdWebsite IS NOT NULL AND g.IdAccount<>0 AND u.IdAccount <> 0) OR cwp.IdWebsite IS NULL)
+			AND (
+				(
+					cwp.IdWebsite IS NOT NULL
+					AND g.IdAccount <> 0
+					AND u.IdAccount <> 0
+					)
+				OR cwp.IdWebsite IS NULL
+				)
 			AND cr.IdWebsite IS NULL
 	END
 
@@ -305,7 +316,7 @@ BEGIN
 			,ContactStatus = f.NAME
 			,LeadType = e.NAME
 			,LeadDateLastActive = b.DateLastActive
-			,ContactName = ISNULL(c.Firstname,'')+' '+ISNULL(c.LastName,'')
+			,ContactName = ISNULL(c.Firstname, '') + ' ' + ISNULL(c.LastName, '')
 			,ContactEmail = ce.Email
 			,ContactPhone = cp.Phone
 			,ContactTag = STUFF((
@@ -363,17 +374,21 @@ BEGIN
 			AND c.IdAccount = h.IdAccount
 		LEFT JOIN dbo.Cache_Agent d ON d.IdAgent = c.IdAgent
 			AND d.IdAccountGroup = c.IdAccountGroup
-			AND (d.IdWebsite = h.IdWebsite OR d.IdWebsite = h.ClientIdWebSite)
+			AND (
+				d.IdWebsite = h.IdWebsite
+				OR d.IdWebsite = h.ClientIdWebSite
+				)
 		LEFT JOIN dbo.Configuration_AccountGroupCRMUrlAssociation u ON (
 				u.IdAccount = c.IdAccount
 				OR u.IdAccount = 0
 				)
 			AND u.IdAccountGroup = c.IdAccountGroup
-		LEFT JOIN dbo.AppUser j ON d.IdAgent = j.IdRecord
+		LEFT JOIN dbo.vw_AppUser_AppUserContexts j ON d.IdAgent = j.IdAgent
 			AND d.IdAccountGroup = j.IdAccountGroup
 			AND j.RecordType = 2 -- Assume notification on agent level
-		LEFT JOIN dbo.Configuration_RedisClients cr WITH (NOLOCK) ON cr.IdWebsite=h.ClientIdWebSite
-		LEFT JOIN dbo.Configuration_WebsitePrimaryAccount cwp WITH (NOLOCK) ON cwp.IdWebsite=h.ClientIdWebSite
+			AND j.DefaultContext = 1
+		LEFT JOIN dbo.Configuration_RedisClients cr WITH (NOLOCK) ON cr.IdWebsite = h.ClientIdWebSite
+		LEFT JOIN dbo.Configuration_WebsitePrimaryAccount cwp WITH (NOLOCK) ON cwp.IdWebsite = h.ClientIdWebSite
 		WHERE a.ProcessStatus = (
 				SELECT IdEmailProcessStatus
 				FROM Configuration_EmailProcessStatus
@@ -382,7 +397,14 @@ BEGIN
 			AND a.IdNotificationType = @IdNotificationType
 			AND c.Active = 1
 			AND cr.IdWebsite IS NULL
-			AND ((cwp.IdWebsite IS NOT NULL AND g.IdAccount<>0 AND u.IdAccount <> 0) OR cwp.IdWebsite IS NULL)
+			AND (
+				(
+					cwp.IdWebsite IS NOT NULL
+					AND g.IdAccount <> 0
+					AND u.IdAccount <> 0
+					)
+				OR cwp.IdWebsite IS NULL
+				)
 	END
 
 	IF @IdNotificationType = 100
@@ -416,7 +438,8 @@ BEGIN
 			,a.Comments
 			,a.IdNotificationEmail
 		FROM Queue_EmailNotification a
-		INNER JOIN AppUser b ON a.IdAppUser = b.IdAppUser
+		INNER JOIN dbo.vw_AppUser_AppUserContexts b ON a.IdAppUser = b.IdAppUser
+			AND b.DefaultContext = 1
 		INNER JOIN Configuration_Feature c ON b.IdAccountGroup = c.IdAccountGroup
 			AND (
 				dbo.udf_CRM_GetPrimaryAccount(b.idaccountgroup, b.idaccount) = c.IdAccount
@@ -427,8 +450,9 @@ BEGIN
 				dbo.udf_CRM_GetPrimaryAccount(b.idaccountgroup, b.idaccount) = d.IdAccount
 				OR d.IdAccount = 0
 				)
-		INNER JOIN Cache_ParentAccounts cp ON b.IdAccountGroup=cp.IdAccountGroup AND b.IdAccount=cp.IdAccount
-		LEFT JOIN dbo.Configuration_RedisClients cr WITH (NOLOCK) ON cr.IdWebsite=cp.ClientIdWebSite
+		INNER JOIN Cache_ParentAccounts cp ON b.IdAccountGroup = cp.IdAccountGroup
+			AND b.IdAccount = cp.IdAccount
+		LEFT JOIN dbo.Configuration_RedisClients cr WITH (NOLOCK) ON cr.IdWebsite = cp.ClientIdWebSite
 		WHERE a.IdNotificationType = @IdNotificationType
 			AND a.ProcessStatus = (
 				SELECT IdEmailProcessStatus
@@ -438,7 +462,6 @@ BEGIN
 			AND cr.IdWebsite IS NULL
 	END
 END
-
 GO
 
 GRANT EXEC

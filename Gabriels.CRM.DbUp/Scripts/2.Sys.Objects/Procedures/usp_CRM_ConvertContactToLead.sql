@@ -8,24 +8,22 @@ IF OBJECT_ID('usp_CRM_ConvertContactToLead') IS NOT NULL
 	DROP PROCEDURE usp_CRM_ConvertContactToLead
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_ConvertContactToLead] @AuthenticationToken VARCHAR(500)
+CREATE PROCEDURE [dbo].[usp_CRM_ConvertContactToLead] @IdAppUserContext INT
 	,@IdContact AS INT
 	,@ContactTypes ContactTypeTVP readonly
 AS
 BEGIN
-	DECLARE @IdAccount INT
-	DECLARE @IdAccountGroup INT
-	DECLARE @IdAgent VARCHAR(50)
+	DECLARE @IdAccount INT,@IdAccountGroup INT,@IdAgent VARCHAR(50)
 
 	SELECT @IdAccount = IdAccount
 		,@IdAccountGroup = IdAccountGroup
 		,@IdAgent = CASE 
 			WHEN RecordType = 2
-				THEN IdRecord
+				THEN IdAgent
 			ELSE NULL
 			END
-	FROM dbo.AppUser
-	WHERE AuthenticationToken = @AuthenticationToken
+	FROM dbo.vw_AppUser_AppUserContexts
+	WHERE IdAppUserContext = @IdAppUserContext
 
 	SET @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
 

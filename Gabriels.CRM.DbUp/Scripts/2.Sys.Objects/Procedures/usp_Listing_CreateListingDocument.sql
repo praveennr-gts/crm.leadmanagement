@@ -15,7 +15,7 @@ CREATE PROCEDURE [dbo].[usp_Listing_CreateListingDocument] @IdListing VARCHAR(50
 	@DocumentName VARCHAR(500) = NULL
 	,@DocumentContent VARCHAR(MAX) = NULL
 	,@DocumentMetaData VARCHAR(MAX) = NULL
-	,@IdAppuser INT = NULL
+	,@IdAppUserContext INT = NULL
 	,@NoOfPages INT = NULL
 	,@ReturnResult BIT = 1
 AS
@@ -23,12 +23,15 @@ BEGIN
 	DECLARE @IdPrintTDocument INT
 		,@IdApprovalStatus INT = 2
 		,@IdWebsite INT
+		,@IdAppuser INT
+
+	SET @IdAppuser  = (SELECT IdAppuser FROM AppUser_Contexts WHERE IdAppUserContext = @IdAppUserContext)
 
 	SELECT @IdWebsite = a.IdWebsite
 	FROM Cache_ParentAccounts a
-	INNER JOIN Appuser b ON a.IdAccountGroup = b.IdAccountGroup
+	INNER JOIN AppUser_Contexts b ON a.IdAccountGroup = b.IdAccountGroup
 		AND a.IdAccount = b.IdAccount
-	WHERE b.IdAppUser = @IdAppuser
+	WHERE b.IdAppUserContext = @IdAppUserContext
 
 	SELECT @IdApprovalStatus = IdApprovalStatus
 	FROM Configuration_ListingDocumentCreationApprovalStatus
@@ -98,7 +101,5 @@ BEGIN
 END
 
 GO
-
-GRANT EXEC
-	ON [dbo].usp_Listing_CreateListingDocument
-	TO [crm]
+GRANT EXECUTE ON [dbo].[usp_Listing_CreateListingDocument] TO [crm]
+GO

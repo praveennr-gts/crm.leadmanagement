@@ -24,17 +24,16 @@ BEGIN
 		AND a.IdAccount = b.IdAccount
 	WHERE b.IdAppUserContext = @IdAppUserContext
 
-	SELECT DISTINCT TOP (@Count) 
-		IdAppUser = ISNULL(b.IdAppUser, 0)
+	SELECT DISTINCT TOP (@Count) IdAppUser = ISNULL(b.IdAppUser, 0)
 		,IdAgent = LOWER(a.IdAgent)
 		,AgentName = ISNULL(a.AgentNameFirst, '') + ISNULL(' ' + a.AgentNameLast, '')
 	FROM dbo.Cache_Agent a WITH (NOLOCK)
-	LEFT JOIN dbo.AppUser b WITH (NOLOCK) ON a.IdAgent = b.IdRecord
+	LEFT JOIN dbo.[vw_AppUser_AppUserContexts] b WITH (NOLOCK) ON a.IdAgent = b.IdAgent
 		AND a.IdAccount = b.IdAccount
 		AND a.IdAccountGroup = b.IdAccountGroup
 		AND b.Active = 'Y'
 		AND b.RecordType = 2
-	LEFT JOIN dbo.AppUser_Contexts auc WITH (NOLOCK) ON b.IdAppUser=auc.IdAppUser AND auc.IsDefault = 1
+		AND b.DefaultContext = 1
 	LEFT JOIN Configuration_CorpRegionWebsiteMapping CR ON CR.CorpIdWebsite = @Idwebsite
 	WHERE (
 			a.Idwebsite = @Idwebsite
@@ -44,8 +43,12 @@ BEGIN
 			ISNULL(@SearchTerm, '') = ''
 			OR ISNULL(a.AgentNameFirst, '') + ISNULL(' ' + a.AgentNameLast, '') LIKE '%' + @SearchTerm + '%'
 			)
-		AND (auc.Name NOT IN ('City Realty Consultant','Clearing Center Consultant')
-			OR auc.IdAppUserContext IS NULL
+		AND (
+			b.ContextName NOT IN (
+				'City Realty Consultant'
+				,'Clearing Center Consultant'
+				)
+			OR b.IdAppUserContext IS NULL
 			)
 		AND (
 			@IncludeAgentsWithoutUserAccounts = 1
@@ -56,8 +59,6 @@ BEGIN
 			)
 	ORDER BY AgentName
 END
-
-
 GO
 
 GRANT EXEC

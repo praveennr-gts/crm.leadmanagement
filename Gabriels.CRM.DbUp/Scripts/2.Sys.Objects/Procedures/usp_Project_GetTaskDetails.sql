@@ -8,16 +8,20 @@ IF OBJECT_ID('usp_Project_GetTaskDetails') IS NOT NULL
 	DROP PROCEDURE usp_Project_GetTaskDetails
 GO
 
-CREATE PROCEDURE [dbo].[usp_Project_GetTaskDetails]
-	@IdTask INT
-	,@IdAppUser INT
+CREATE PROCEDURE [dbo].[usp_Project_GetTaskDetails] @IdTask INT
+	,@IdAppUserContext INT
 	,@IdContactTypeGroups VARCHAR(MAX) = ''
 AS
 BEGIN
 	SET NOCOUNT ON;
 
 	BEGIN TRY
-		DECLARE @Logged INT = 0;
+		DECLARE @Logged INT = 0
+			,@IdAppUser INT
+
+		SELECT @IdAppUser = IdAppUser
+		FROM AppUser_Contexts
+		WHERE IdAppUserContext = @IdAppUserContext
 
 		-- Return error if no task found
 		IF NOT EXISTS (
@@ -32,7 +36,7 @@ BEGIN
 					);
 
 		DECLARE @TaskName VARCHAR(800)
-			,@RecipientListFinal VARCHAR(MAX)		
+			,@RecipientListFinal VARCHAR(MAX)
 
 		-- Return error if you are not the valid user
 		IF NOT EXISTS (
@@ -43,10 +47,10 @@ BEGIN
 						CreatedBy = @IdAppUser
 						OR Assignee = @IdAppUser
 						OR InitialAssignee = @IdAppUser
-						OR dbo.udf_IsUserAuthorized(@IdAppUser, 'view-all-pmp-task-admin') = 1
+						OR dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'view-all-pmp-task-admin') = 1
 						OR (
 							Reporter = @IdAppUser
-							AND dbo.udf_IsUserAuthorized(@IdAppUser, 'view-pmp-task') = 1
+							AND dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'view-pmp-task') = 1
 							)
 						)
 				)
@@ -60,9 +64,8 @@ BEGIN
 
 		SELECT @IdListing = PT.IdListing
 			,@TaskName = IdTaskType
-		FROM dbo.Project_Tasks PT WITH(NOLOCK)
-		INNER JOIN dbo.Project_TaskTypes PTT WITH(NOLOCK) 
-		ON PT.IdTaskType = PTT.IdProjectTaskType
+		FROM dbo.Project_Tasks PT WITH (NOLOCK)
+		INNER JOIN dbo.Project_TaskTypes PTT WITH (NOLOCK) ON PT.IdTaskType = PTT.IdProjectTaskType
 		WHERE PT.IdTask = @IdTask
 
 		SELECT @Logged = SUM(TimeLoggedInMinutes)
@@ -179,8 +182,10 @@ BEGIN
 			,@RecipientListFinal AS Recipients
 			,ate.BCCAddress
 		FROM Project_Tasks T
-		LEFT JOIN AppUser AP1 ON T.CreatedBy = AP1.IdAppUser
-		LEFT JOIN AppUser AP2 ON T.Assignee = AP2.IdAppUser
+		LEFT JOIN dbo.vw_AppUser_AppUserContexts AP1 ON T.CreatedBy = AP1.IdAppUser
+			AND AP1.DefaultContext = 1
+		LEFT JOIN dbo.vw_AppUser_AppUserContexts AP2 ON T.Assignee = AP2.IdAppUser
+			AND AP2.DefaultContext = 1
 		LEFT JOIN RecordLookup RL ON T.IdListing = RL.IdRecord
 		LEFT JOIN Project_Tasks PT ON T.IdParentTask = PT.IdTask
 		LEFT JOIN AOD_TaskType TT ON T.Type = TT.IdTaskType
@@ -213,6 +218,6 @@ BEGIN
 END
 GO
 
-GRANT EXEC 
+GRANT EXEC
 	ON [dbo].[usp_Project_GetTaskDetails]
 	TO [crm]

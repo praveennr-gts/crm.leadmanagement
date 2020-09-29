@@ -35,21 +35,30 @@ BEGIN
 		,@IdContactTypeGroups = LTRIM(RTRIM(IdContactTypeGroups))
 		,@IdAccountGroup = IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
-		,@IdAgent = b.IdRecord
+		,@IdAgent = b.IdAgent
 		,@RecordType = b.RecordType
 		,@AccountHierarchy = b.AccountHierarchy
-		,@SecondaryOwner = CASE WHEN (
+		,@SecondaryOwner = CASE 
+			WHEN (
 					dbo.udf_IsUserAuthorized(b.IdAppuser, 'has-clearing-center-consultant-behavior') = 1
 					OR dbo.udf_IsUserAuthorized(b.IdAppuser, 'has-city-realty-consultant-behavior') = 1
 					OR dbo.udf_IsUserAuthorized(b.IdAppuser, 'has-clearing-center-manager-behavior') = 1
 					OR dbo.udf_IsUserAuthorized(b.IdAppuser, 'has-city-realty-manager-behavior') = 1
-					) THEN 1 ELSE 0 END
+					)
+				THEN 1
+			ELSE 0
+			END
 		,@IdAppUser = b.IdAppUser
 	FROM dbo.Queue_DripEmail a WITH (NOLOCK)
-	INNER JOIN dbo.AppUser b WITH (NOLOCK) ON a.AuthenticationToken = B.AuthenticationToken
+	INNER JOIN dbo.vw_AppUser_AppUserContexts b WITH (NOLOCK) ON a.AuthenticationToken = B.AuthenticationToken
+		AND b.DefaultContext = 1
 	WHERE a.IdDripEmail = @IdDripEmail
 
-	SET @IdAgent = CASE WHEN @RecordType > 2 THEN NULL ELSE @IdAgent END
+	SET @IdAgent = CASE 
+			WHEN @RecordType > 2
+				THEN NULL
+			ELSE @IdAgent
+			END
 
 	IF @IdAccountGroup = 530
 		AND @IdAccount = 1
@@ -119,7 +128,11 @@ BEGIN
 	Raw_Contacts
 	AS (
 		SELECT a.IdContact
-			,CASE WHEN @DeduplicationPolicy = 20 THEN a.IdAgent + '|' + ce.Email ELSE Replace(ce.Email, ' ', '') END AS discriminant
+			,CASE 
+				WHEN @DeduplicationPolicy = 20
+					THEN a.IdAgent + '|' + ce.Email
+				ELSE Replace(ce.Email, ' ', '')
+				END AS discriminant
 		FROM Contact a WITH (NOLOCK)
 		LEFT JOIN @SecondaryOwnersContacts CSO ON a.IdContact = CSO.Idcontact
 			AND @SecondaryOwner = 1
@@ -157,8 +170,7 @@ BEGIN
 					FROM dbo.Split(@IdAgent, ',') a11
 					WHERE ISNULL(a11.Value, '') <> ''
 					)
-				OR CSO.IdContact IS NOT NULL
-				OR CU.IdContact IS NOT NULL
+				OR CSO.IdContact IS NOT NULL				
 				)
 			AND a.IdAccountGroup = @IdAccountGroup
 			AND (
@@ -168,6 +180,7 @@ BEGIN
 				OR a.AccountHierarchy LIKE @AccountHierarchy + '%'
 				OR @AccountHierarchy LIKE a.AccountHierarchy + '%'
 				OR a.IdAccount = 0
+				OR CU.IdContact IS NOT NULL
 				)
 			AND a.Active = 1
 			AND (
@@ -236,7 +249,6 @@ BEGIN
 	SELECT IdContact
 	FROM UniqueContacts
 END
-
 GO
 
 GRANT EXEC

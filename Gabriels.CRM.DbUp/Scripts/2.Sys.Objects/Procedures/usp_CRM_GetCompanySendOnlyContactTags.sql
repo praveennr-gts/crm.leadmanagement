@@ -8,20 +8,20 @@ IF OBJECT_ID('usp_CRM_GetCompanySendOnlyContactTags') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetCompanySendOnlyContactTags
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_GetCompanySendOnlyContactTags] @IdAppUser INT
+CREATE PROCEDURE [dbo].[usp_CRM_GetCompanySendOnlyContactTags] @IdAppUserContext INT
 	WITH RECOMPILE
 AS
 BEGIN
 		DECLARE @IdAccount INT
 		,@IdAccountgroup INT
-		,@AccountHierarchy VARCHAR(200)
+		,@AccountHierarchy VARCHAR(200)		
 		
 
 	SELECT @IdAccount = dbo.[udf_CRM_GetPrimaryAccount](IdAccountgroup, IdAccount)
 		,@IdAccountgroup = IdAccountgroup
 		,@AccountHierarchy = AccountHierarchy
-	FROM appuser WITH (NOLOCK)
-	WHERE IdAppUser = @IdAppUser
+	FROM dbo.AppUser_Contexts WITH (NOLOCK)
+	WHERE IdAppUserContext = @IdAppUserContext
 
 	
 	SELECT co.IdTag

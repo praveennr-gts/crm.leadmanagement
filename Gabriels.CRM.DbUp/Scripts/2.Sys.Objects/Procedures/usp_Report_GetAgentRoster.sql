@@ -33,8 +33,8 @@ BEGIN
 		AND IdAccount = @IdAccount
 
 	Select @AccountHierarchy = AccountHierarchy
-	From AppUser WITH(NOLOCK)
-	Where IdAppUser=@IdUser
+	From AppUser_Contexts WITH(NOLOCK)
+	Where IdAppUser=@IdUser AND IsActive = 1
 
 	IF EXISTS (
 			SELECT TOP 1 1

@@ -30,13 +30,12 @@ BEGIN
 			FROM @IdTemplateTags
 			)
 
-	SELECT @IdWebsite = c.IdWebsite
-		,@IdAppUser = b.IdAppUser
+	SELECT @IdWebsite = b.IdWebsite
+		,@IdAppUser = a.IdAppUser
 		,@IdAgent = a.IdAgent
 	FROM dbo.AppUser_Contexts a WITH (NOLOCK)
-	INNER JOIN dbo.AppUser b WITH (NOLOCK) ON a.IdAppUser = b.IdAppUser
-	INNER JOIN dbo.Cache_ParentAccounts c WITH (NOLOCK) ON b.IdAccountGroup = c.IdAccountGroup
-		AND b.IdAccount = c.IdAccount
+	INNER JOIN dbo.Cache_ParentAccounts b WITH (NOLOCK) ON a.IdAccountGroup = b.IdAccountGroup
+		AND a.IdAccount = b.IdAccount
 	WHERE a.IdAppUserContext = @IdAppUserContext
 
 	SELECT @IsTeamTemplate = 1
@@ -117,6 +116,7 @@ BEGIN
 	FROM #Templates
 END
 GO
+
 GRANT EXEC
 	ON [dbo].usp_CRM_GetTemplates
 	TO [crm]

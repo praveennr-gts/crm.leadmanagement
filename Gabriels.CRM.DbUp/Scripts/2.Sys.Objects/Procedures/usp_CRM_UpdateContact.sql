@@ -17,7 +17,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_UpdateContact] @IdContact INT
 	,@Active BIT = 1
 	,@ExternalSyncId VARCHAR(500) = NULL
 	,@IdAgent VARCHAR(500) = NULL
-	,@IdAppUser INT = NULL
+	,@IdAppUserContext INT = NULL
 	,@Consultant VARCHAR(200) = NULL
 	,@ResidentialBudget DECIMAL(14, 2) = NULL
 	,@CommercialBudget DECIMAL(14, 2) = NULL
@@ -147,6 +147,9 @@ BEGIN
 		,@ExistingSubscribedToEmails BIT
 		,@ClientIdWebsite INT
 		,@PrimaryEmail VARCHAR(100) = ''
+		,@IdAppuser INT = NULL
+	
+	SELECT @IdAppuser  = IdAppuser FROM AppUser_Contexts WHERE IdAppUserContext = @IdAppUserContext
 
 	SELECT @IdContactStatusDefault = IdContactStatus
 	FROM Configuration_ContactStatus
@@ -185,21 +188,19 @@ BEGIN
 		WHERE IdContact = @IdContact
 	END
 
-	SELECT @IdAccount = A.IdAccount
-		,@IdAccountGroup = A.IdAccountGroup
+	SELECT @IdAccount = AC.IdAccount
+		,@IdAccountGroup = AC.IdAccountGroup
 		,@IdUser = CASE 
 			WHEN R.IdRole IS NOT NULL
-				THEN IdRecord
+				THEN IdAgent
 			ELSE NULL
 			END
-		,@AccountHierarchy = A.AccountHierarchy
-	FROM dbo.AppUser A WITH (NOLOCK)
-	LEFT JOIN AppUser_Contexts AC WITH (NOLOCK) ON A.IdAppUser = AC.IdAppUser
-		AND AC.IsDefault = 1
+		,@AccountHierarchy = AccountHierarchy
+	FROM [vw_AppUser_AppUserContexts] AC
 	LEFT JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
 	LEFT JOIN Roles R WITH (NOLOCK) ON ACR.IdRole = R.IdRole
 		AND R.RoleName LIKE '%Agent%'
-	WHERE A.IdAppUser = @IdAppUser
+	WHERE AC.IdAppuserContext = @IdAppUserContext
 
 	SET @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
 
@@ -210,8 +211,8 @@ BEGIN
 			)
 		SELECT @IdAgentAccount = IdAccount
 			,@AgentAccountHierarchy = AccountHierarchy
-		FROM Appuser WITH (NOLOCK)
-		WHERE IdRecord = @IdAgent
+		FROM AppUser_Contexts  WITH (NOLOCK)
+		WHERE IdAgent = @IdAgent
 			AND IdAccountGroup = @IdAccountGroup
 
 	SELECT @FeatureConfiguration = ISNULL(Configuration, '')
@@ -321,7 +322,7 @@ BEGIN
 			FROM dbo.Contact WITH (NOLOCK)
 			WHERE IdContact = @IdContact
 
-			SET @DisassociateRestrictedTag = dbo.udf_IsUserAuthorized(@IdAppUser, 'disassociate-restricted-tag')
+			SET @DisassociateRestrictedTag = dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'disassociate-restricted-tag')
 
 			DECLARE @BirthDate DATE
 				,@CurrentYear INT
@@ -382,15 +383,15 @@ BEGIN
 
 					IF @IdAppUser IS NULL
 						SELECT @IdAppUser = IdAppUser
-						FROM AppUser WITH (NOLOCK)
+						FROM [vw_AppUser_AppUserContexts] WITH (NOLOCK)
 						WHERE IdAccountGroup = @IdAccountGroup
 							AND dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @IdAccount
-							AND IdRecord = @IdAgent
+							AND IdAgent = @IdAgent
 							AND Active = 'Y'
 
 					IF @IdAppUser IS NULL
 						SELECT @IdAppUser = IdAppUser
-						FROM AppUser WITH (NOLOCK)
+						FROM [vw_AppUser_AppUserContexts] WITH (NOLOCK)
 						WHERE IdAccountGroup = @IdAccountGroup
 							AND dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @IdAccount
 							AND dbo.udf_IsUserAuthorized(IdAppUser, 'view-calendar') = 1
@@ -401,7 +402,7 @@ BEGIN
 					EXEC usp_CRM_CreateCalendarEvent @IdAccountGroup = @IdAccountGroup
 						,@IdAccount = @IdAccount
 						,@IdAgent = @IdAgent
-						,@IdAppUser = @IdAppUser
+						,@IdAppUserContext = @IdAppUserContext
 						,@IdEventType = 10
 						,@Title = @EventName
 						,@Description = @EventName
@@ -465,15 +466,15 @@ BEGIN
 
 					IF @IdAppUser IS NULL
 						SELECT @IdAppUser = IdAppUser
-						FROM AppUser WITH (NOLOCK)
+						FROM [vw_AppUser_AppUserContexts] WITH (NOLOCK)
 						WHERE IdAccountGroup = @IdAccountGroup
 							AND dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @IdAccount
-							AND IdRecord = @IdAgent
+							AND IdAgent = @IdAgent
 							AND Active = 'Y'
 
 					IF @IdAppUser IS NULL
 						SELECT @IdAppUser = IdAppUser
-						FROM AppUser WITH (NOLOCK)
+						FROM [vw_AppUser_AppUserContexts] WITH (NOLOCK)
 						WHERE IdAccountGroup = @IdAccountGroup
 							AND dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @IdAccount
 							AND dbo.udf_IsUserAuthorized(IdAppUser, 'view-calendar') = 1
@@ -484,7 +485,7 @@ BEGIN
 					EXEC usp_CRM_CreateCalendarEvent @IdAccountGroup = @IdAccountGroup
 						,@IdAccount = @IdAccount
 						,@IdAgent = @IdAgent
-						,@IdAppUser = @IdAppUser
+						,@IdAppUserContext = @IdAppUserContext
 						,@IdEventType = 10
 						,@Title = @EventName
 						,@Description = @EventName
@@ -548,15 +549,15 @@ BEGIN
 
 					IF @IdAppUser IS NULL
 						SELECT @IdAppUser = IdAppUser
-						FROM AppUser WITH (NOLOCK)
+						FROM [vw_AppUser_AppUserContexts] WITH (NOLOCK)
 						WHERE IdAccountGroup = @IdAccountGroup
 							AND dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @IdAccount
-							AND IdRecord = @IdAgent
+							AND IdAgent = @IdAgent
 							AND Active = 'Y'
 
 					IF @IdAppUser IS NULL
 						SELECT @IdAppUser = IdAppUser
-						FROM AppUser WITH (NOLOCK)
+						FROM [vw_AppUser_AppUserContexts] WITH (NOLOCK)
 						WHERE IdAccountGroup = @IdAccountGroup
 							AND dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @IdAccount
 							AND dbo.udf_IsUserAuthorized(IdAppUser, 'view-calendar') = 1
@@ -573,7 +574,7 @@ BEGIN
 					EXEC usp_CRM_CreateCalendarEvent @IdAccountGroup = @IdAccountGroup
 						,@IdAccount = @IdAccount
 						,@IdAgent = @IdAgent
-						,@IdAppUser = @IdAppUser
+						,@IdAppUserContext = @IdAppUserContext
 						,@IdEventType = 10
 						,@Title = @EventName
 						,@Description = @EventName
@@ -693,8 +694,8 @@ BEGIN
 				,a.IdContactStatus = ISNULL(@IdContactStatus, a.IdContactStatus)
 				,a.AccountHierarchy = ISNULL(@AgentAccountHierarchy, @AccountHierarchy)
 			FROM Contact a
-			LEFT JOIN Contact_Users b ON a.IdContact = b.IdContact
-				AND b.SharedIdAppUser = @IdAppUser
+			LEFT JOIN Contact_Users b
+			ON a.IdContact = b.IdContact AND b.SharedIdAppUser = @IdAppUser
 			WHERE a.IdContact = @IdContact
 				AND (
 					a.IdAgent = ISNULL(@IdUser, a.IdAgent)
@@ -1430,7 +1431,7 @@ BEGIN
 					,@CommercialBudget = @CommercialBudget
 					,@IdPropertyPurpose = @IdPropertyPurpose
 			END
-
+			
 			---Contact SellerPreference
 			IF EXISTS (
 					SELECT TOP 1 1

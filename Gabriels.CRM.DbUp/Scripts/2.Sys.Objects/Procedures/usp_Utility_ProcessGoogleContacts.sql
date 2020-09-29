@@ -8,7 +8,8 @@ IF OBJECT_ID('usp_Utility_ProcessGoogleContacts') IS NOT NULL
 	DROP PROCEDURE usp_Utility_ProcessGoogleContacts
 GO
 
-CREATE PROCEDURE [dbo].[usp_Utility_ProcessGoogleContacts] @SyncContacts SyncGoogleContactDataTVP READONLY
+CREATE PROCEDURE [dbo].[usp_Utility_ProcessGoogleContacts]
+	@SyncContacts SyncGoogleContactDataTVP READONLY
 	,@IdAppUser INT
 AS
 BEGIN
@@ -34,11 +35,12 @@ BEGIN
 	BEGIN TRANSACTION ProcessGoogleContacts;
 
 	BEGIN TRY
-		SELECT @IdAgent = IdRecord
+		SELECT @IdAgent = IdAgent
 			,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
 			,@IdAccountGroup = IdAccountGroup
-		FROM AppUser
+		FROM dbo.vw_AppUser_AppUserContexts
 		WHERE IdAppUser = @IdAppUser
+			AND DefaultContext = 1
 
 		
 

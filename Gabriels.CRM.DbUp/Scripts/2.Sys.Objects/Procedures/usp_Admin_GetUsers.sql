@@ -83,7 +83,7 @@ BEGIN
 		,Email VARCHAR(200)
 		,FirstName VARCHAR(100)
 		,LastName VARCHAR(100)
-		,IdRecord VARCHAR(50)
+		,IdAgent VARCHAR(50)
 		,RecordType INT
 		,ReplyToEmail VARCHAR(200)
 		,IdUserStatus INT
@@ -96,30 +96,28 @@ BEGIN
 		,Email
 		,FirstName
 		,LastName
-		,IdRecord
+		,IdAgent
 		,RecordType
 		,ReplyToEmail
 		,IdUserStatus
 		,ContextName
 		,IdWebsite
 		)
-	SELECT DISTINCT AU.IdAppUser
-		,AU.Email
-		,AU.FirstName
-		,AU.LastName
-		,AU.IdRecord
-		,AU.RecordType
-		,AU.ReplyToEmail
+	SELECT DISTINCT AUC.IdAppUser
+		,AUC.Email
+		,AUC.FirstName
+		,AUC.LastName
+		,AUC.IdAgent
+		,AUC.RecordType
+		,AUC.ReplyToEmail
 		,CASE 
-			WHEN AU.Active = 'Y'
+			WHEN AUC.Active = 'Y'
 				THEN 1
 			ELSE 0
 			END
-		,AUC.[Name] AS ContextName
+		,AUC.ContextName AS ContextName
 		,CP.IdWebsite
-	FROM dbo.AppUser AU WITH (NOLOCK)
-	INNER JOIN AppUser_Contexts AUC WITH (NOLOCK) ON AUC.IdAppUser = AU.IdAppUser
-		AND AUC.IsDefault = 1
+	FROM dbo.vw_AppUser_AppUserContexts AUC
 	INNER JOIN Cache_ParentAccounts CP WITH (NOLOCK) ON AUC.IdAccount = CP.IdAccount
 		AND AUC.IdAccountGroup = CP.IdAccountGroup
 	INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON ACR.IdAppUserContext = AUC.IdAppUserContext
@@ -128,15 +126,16 @@ BEGIN
 		AND @IsManager = 1
 	LEFT JOIN @LoginRoles L ON L.IdPermission = RP.IdPermission
 		AND @IsManager = 1
-	WHERE AU.Active = CASE 
+	WHERE AUC.Active = CASE 
 			WHEN @IdUserStatus = 0
 				THEN 'N'
 			WHEN @IdUserStatus = 1
 				THEN 'Y'
 			WHEN @IdUserStatus = 2
 				THEN 'U'
-			ELSE AU.Active
+			ELSE AUC.Active
 			END
+		AND AUC.DefaultContext = 1
 		AND (
 			(
 				CP.IdWebsite = @IdWebsite
@@ -149,7 +148,7 @@ BEGIN
 					)
 				OR @IdAccount = 0
 				OR [dbo].[udf_CRM_GetPrimaryAccount](AUC.IdAccountGroup, AUC.IdAccount) = @IdAccount
-				OR AU.AccountHierarchy LIKE @AccountHierarchy + '%'
+				OR AUC.AccountHierarchy LIKE @AccountHierarchy + '%'
 				)
 			)
 		AND (
@@ -165,9 +164,9 @@ BEGIN
 		AND 1 = CASE 
 			WHEN ISNULL(@SearchTerm, '') = ''
 				THEN 1
-			WHEN AU.FirstName + ' ' + AU.LastName LIKE '%' + @SearchTerm + '%'
+			WHEN AUC.FirstName + ' ' + AUC.LastName LIKE '%' + @SearchTerm + '%'
 				THEN 1
-			WHEN AU.Email LIKE '%' + @SearchTerm + '%'
+			WHEN AUC.Email LIKE '%' + @SearchTerm + '%'
 				THEN 1
 			WHEN R.RoleName LIKE '%' + @SearchTerm + '%'
 				THEN 1
@@ -188,12 +187,12 @@ BEGIN
 		,2
 		,''
 		,CA.IdWebsite
-	FROM dbo.AppUser AU WITH (NOLOCK)
-	RIGHT JOIN dbo.Cache_Agent CA WITH (NOLOCK) ON AU.IdRecord = CA.Idagent
+	FROM dbo.AppUser_Contexts AU WITH (NOLOCK)
+	RIGHT JOIN dbo.Cache_Agent CA WITH (NOLOCK) ON AU.IdAgent = CA.IdAgent
 		AND AU.IdAccountGroup = CA.IdAccountGroup
 	LEFT JOIN Configuration_CorpRegionWebsiteMapping CCRM ON CCRM.RegionIdWebsite = CA.IdWebsite
 		AND CCRM.CorpIdWebsite = @IdWebsite
-	WHERE AU.IdRecord IS NULL
+	WHERE AU.IdAgent IS NULL
 		AND (
 			(
 				CA.IdWebsite = @IdWebsite
@@ -231,7 +230,7 @@ BEGIN
 			,Email
 			,FirstName
 			,LastName
-			,IdRecord
+			,IdAgent IdRecord
 			,RecordType
 			,ReplyToEmail
 			,IdUserStatus

@@ -12,14 +12,16 @@ CREATE PROCEDURE [dbo].[usp_CRM_GetRSVPEvents]
 	@IdAccountGroup INT,
 	@IdAccount INT,
 	@IdAgent VARCHAR(50) = NULL,
-	@IdAppUser INT
+	@IdAppUserContext INT
 AS
 BEGIN
 
-Declare @AccountHierarchy NVARCHAR(200)
+Declare @AccountHierarchy NVARCHAR(200),
+	@IdAppUser INT
 
-Select @AccountHierarchy=AccountHierarchy
-FROM AppUser WHERE IdAppUser=@IdAppUser
+Select @AccountHierarchy=AccountHierarchy,
+	@IdAppUser=IdAppUser
+FROM AppUser_Contexts WHERE IdAppUserContext=@IdAppUserContext
 
 	IF @IdAgent IS NULL
 		SELECT a.IdRSVPEvent ,

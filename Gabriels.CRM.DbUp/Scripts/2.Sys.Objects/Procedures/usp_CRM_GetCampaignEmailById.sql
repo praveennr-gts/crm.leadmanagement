@@ -41,11 +41,6 @@ BEGIN
 	
 	
 END
-
 GO
-
-GRANT EXEC
-	ON [dbo].usp_CRM_GetCampaignEmailById
-	TO [crm]
-	
-
+GRANT EXECUTE ON [dbo].[usp_CRM_GetCampaignEmailById] TO [crm]
+GO
