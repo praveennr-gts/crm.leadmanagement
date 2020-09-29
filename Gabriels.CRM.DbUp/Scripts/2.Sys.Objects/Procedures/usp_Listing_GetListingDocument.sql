@@ -285,6 +285,9 @@ BEGIN
 			,2
 			)
 END
+
 GO
-GRANT EXECUTE ON [dbo].[usp_Listing_GetListingDocument] TO [crm]
-GO
+
+GRANT EXEC
+	ON [dbo].usp_Listing_GetListingDocument
+	TO [crm]

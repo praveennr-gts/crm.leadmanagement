@@ -132,7 +132,9 @@ BEGIN
 	WHERE c.IdCampaign = @IdCampaign
 		AND c.IdCampaignType = 1000 AND @HasAccess = 1 
 END
+
 GO
 
-GRANT EXEC ON usp_CRM_GetCampaignMassEmailById TO crm
-GO
+GRANT EXEC
+	ON [dbo].usp_CRM_GetCampaignMassEmailById
+	TO [crm]

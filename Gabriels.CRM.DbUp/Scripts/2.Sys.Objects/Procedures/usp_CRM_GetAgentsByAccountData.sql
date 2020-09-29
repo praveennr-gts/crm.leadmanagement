@@ -64,5 +64,7 @@ BEGIN
 		AND a.DefaultContext = 1
 END
 GO
-GRANT EXECUTE ON [dbo].[usp_CRM_GetAgentsByAccountData] TO [crm]
-GO
+
+GRANT EXEC
+	ON [dbo].usp_CRM_GetAgentsByAccountData
+	TO [crm]

@@ -1,4 +1,3 @@
-
 SET ANSI_NULLS ON
 GO
 
@@ -761,6 +760,7 @@ BEGIN
 
 	RETURN @IdLeadActivity
 END
+
 GO
 
 GRANT EXEC

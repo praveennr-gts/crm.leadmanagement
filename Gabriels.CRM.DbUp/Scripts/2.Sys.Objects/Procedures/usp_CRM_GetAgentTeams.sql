@@ -51,7 +51,7 @@ BEGIN
 	FROM dbo.vw_AppUser_AppUserContexts a WITH (NOLOCK)
 	INNER JOIN Cache_ParentAccounts CP WITH (NOLOCK) ON a.IdAccount = CP.IdAccount
 		AND a.IdAccountGroup = CP.IdAccountGroup
-	WHERE IdAppUser = @IdAppUserContext
+	WHERE IdAppUserContext = @IdAppUserContext
 
 	SET @RecordsTo = ISNULL(@RecordsTo, @RecordsFrom + @MaxAllowedRecords - 1);
 
@@ -131,6 +131,7 @@ BEGIN
 	SELECT ISNULL(MAX(RowNumber), 0) AS TotalResults
 	FROM @Teams
 END
+
 GO
 
 GRANT EXEC

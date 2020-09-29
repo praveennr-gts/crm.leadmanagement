@@ -30,5 +30,3 @@ GO
 GRANT EXEC
 	ON [dbo].usp_Utility_GetFollowUpJobs_MatchingAgent
 	TO [crm]
-
-

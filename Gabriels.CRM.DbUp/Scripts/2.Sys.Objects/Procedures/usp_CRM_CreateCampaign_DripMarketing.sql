@@ -17,6 +17,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_CreateCampaign_DripMarketing] @IdContact INT
 	,@IdCampaignType INT = 50
 	,@BCCAddress VARCHAR(4000) = NULL
 	,@IdAppUserContext INT
+	,@IdAgent VARCHAR(50) = ''
 AS
 BEGIN
 	BEGIN TRAN
@@ -62,7 +63,6 @@ BEGIN
 		,@ValidDripCampaignCheck INT = 1
 		,@IdAccountGroup INT = NULL
 		,@IdAccount INT = NULL
-		,@IdAgent VARCHAR(50) = ''
 		,@IdAppUser INT
 
 	-------------------------------------------------------------------------------------------------------
@@ -296,7 +296,7 @@ BEGIN
 				FROM dbo.vw_AppUser_AppUserContexts WITH (NOLOCK)
 				WHERE IdAccountGroup = @IdAccountGroup
 					AND IdAccount = @IdAccount
-					AND IdAgent = @IdAgent
+					AND IdAgent = @IdAgent AND DefaultContext = 1
 			END
 
 			--Finally, try to get Authentication Key from main AppUser
@@ -306,7 +306,7 @@ BEGIN
 				FROM dbo.vw_AppUser_AppUserContexts WITH (NOLOCK)
 				WHERE IdAccountGroup = @IdAccountGroup
 					AND IdAccount = @IdAccount
-					AND Email LIKE '%-admin'
+					AND Email LIKE '%-admin' AND DefaultContext = 1
 			END
 
 			SELECT @DripActivityComments = 'Template: [' + a.Email_Subject + ']'
@@ -417,7 +417,7 @@ BEGIN
 			EXEC usp_CRM_CreateCalendarEvent @IdAccountGroup = @CalIdAccountGroup
 				,@IdAccount = @CalIdAccount
 				,@IdAgent = @CalIdAgent
-				,@IdAppUser = @IdAppUser
+				,@IdAppUserContext = @IdAppUserContext
 				,@IdEventType = @CalIdEventType
 				,@Title = @CalTitle
 				,@Description = @CalDescription
@@ -438,6 +438,7 @@ BEGIN
 
 	COMMIT TRAN
 END
+
 GO
 
 GRANT EXEC

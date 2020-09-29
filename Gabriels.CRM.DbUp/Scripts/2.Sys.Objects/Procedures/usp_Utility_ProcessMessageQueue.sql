@@ -26,8 +26,10 @@ BEGIN
 	INNER JOIN dbo.vw_AppUser_AppUserContexts b ON a.AuthenticationToken = b.AuthenticationToken
 	WHERE a.ProcessStatus = 0
 		AND b.Active = 'Y'
-		AND b.DefaultContext = 1
+		AND 1= CASE WHEN b.ActiveContext = 1 THEN 1
+		ELSE b.DefaultContext END
 END
+
 GO
 
 GRANT EXEC

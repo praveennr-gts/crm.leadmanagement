@@ -24,30 +24,21 @@ BEGIN
 		,@NonPrimaryClientCheck BIT = 0
 		,@IdAppUserContext INT = NULL
 
-	SELECT @IdAppUserContext = IdAppUserContext
-	FROM AppUser_Contexts
-	WHERE IdAppUser = @IdAppUser
-		AND IsActive = 1
+	SELECT @IdAppUserContext = IdAppUserContext FROM AppUser_Contexts WHERE IdAppUser = @IdAppUser AND IsActive = 1 
 
 	IF @IdAppUserContext IS NULL
-		SELECT @IdAppUserContext = IdAppUserContext
-		FROM AppUser_Contexts
-		WHERE IdAppUser = @IdAppUser
-			AND IsDefault = 1
+	SELECT @IdAppUserContext = IdAppUserContext FROM AppUser_Contexts WHERE IdAppUser = @IdAppUser AND IsDefault = 1 
 
-	UPDATE AppUser_Contexts
-	SET IsActive = 0
-	WHERE IdAppUser = @IdAppUser
+	UPDATE AppUser_Contexts SET IsActive = 0 WHERE IdAppUser = @IdAppUser
 
-	UPDATE AppUser_Contexts
-	SET IsActive = 1
-	WHERE IdAppUserContext = @IdAppUserContext
+	UPDATE AppUser_Contexts SET IsActive = 1 WHERE IdAppUserContext = @IdAppUserContext
+
 
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
 	FROM AppUser_Contexts
 	WHERE IdAppUserContext = @IdAppUserContext
-
+	
 	SELECT @ClientIdWebsite = ClientIdWebsite
 		,@IdWebsite = IdWebsite
 	FROM Cache_ParentAccounts
@@ -83,7 +74,7 @@ BEGIN
 	FROM AppUser_Contexts AC WITH (NOLOCK)
 	INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
 	INNER JOIN Role_Features RF WITH (NOLOCK) ON RF.IdRole = ACR.IdRole
-	WHERE AC.IdAppUserContext = @IdAppUserContext
+	WHERE AC.IdAppUserContext = @IdAppUserContext	
 
 	SELECT @TeamName = CA.TeamName
 		,@ReferenceAgentId = CA.IdAgentForeignKey
@@ -162,8 +153,7 @@ BEGIN
 		,ReferenceAgentId = @ReferenceAgentId
 		,ProfileRoundelImageUrl = ISNULL(ap.ProfileRoundelImageUrl, ap.ProfileImageUrl)
 	FROM UserIdentification
-	INNER JOIN dbo.vw_AppUser_AppUserContexts a WITH (NOLOCK) ON UserIdentification.IdAppUser = a.IdAppUser
-		AND ActiveContext = 1
+	INNER JOIN dbo.vw_AppUser_AppUserContexts a WITH (NOLOCK) ON UserIdentification.IdAppUser = a.IdAppUser AND ActiveContext = 1
 	LEFT JOIN dbo.AppUser_GoogleSync ag WITH (NOLOCK) ON a.IdAppUser = ag.IdAppUser
 	LEFT JOIN dbo.AppUser_ExchangeSync ae WITH (NOLOCK) ON a.IdAppUser = ae.IdAppUser
 	LEFT JOIN dbo.Configuration_Feature b WITH (NOLOCK) ON a.IdAccountGroup = b.IdAccountGroup
@@ -207,6 +197,7 @@ BEGIN
 	WHERE CorpIdWebsite = @IdWebsite
 		AND @RegionalClientsForListings = 1
 END
+
 GO
 
 GRANT EXEC

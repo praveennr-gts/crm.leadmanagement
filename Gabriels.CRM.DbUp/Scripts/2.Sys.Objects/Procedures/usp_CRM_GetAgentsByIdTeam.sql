@@ -68,6 +68,7 @@ BEGIN
 			OR b.IdWebsite = CC.RegionIdWebsite
 			)
 END
+
 GO
 
 GRANT EXEC

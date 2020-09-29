@@ -32,7 +32,9 @@ AND Active='Y'
 SELECT ISNULL(@IdSMTPConfig,0) as IdSMTPConfig
 
 END
+
 GO
 
-GRANT EXEC ON usp_CRM_GetIdSMTPConfig_ByIdAppUser TO crm
-GO
+GRANT EXEC
+	ON [dbo].usp_CRM_GetIdSMTPConfig_ByIdAppUser
+	TO [crm]

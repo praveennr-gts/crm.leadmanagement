@@ -195,6 +195,7 @@ BEGIN
 		AND @ReturnClearingCenterUsers = 1
 		AND d.Active = 'Y'
 END
+
 GO
 
 GRANT EXEC

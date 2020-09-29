@@ -78,7 +78,7 @@ BEGIN
 		AND a.IdAccount = b.IdAccount
 		AND a.IdAccountGroup = b.IdAccountGroup
 		AND b.Active = 'Y'
-		AND b.DefaultContext = 1
+		--AND b.DefaultContext = 1
 	LEFT JOIN dbo.AppUser_ProfileInfo API WITH (NOLOCK) ON b.IdAppUser = API.IdAppUser
 	LEFT JOIN [dbo].AgentDesignation AD WITH (NOLOCK) ON a.IdAgent = AD.IdAgent
 	LEFT JOIN dbo.Configuration_AgentData adc WITH (NOLOCK) ON a.IdWebsite = adc.IdWebsite
@@ -92,6 +92,7 @@ BEGIN
 			)
 	ORDER BY a.AgentNameFirst
 END
+
 GO
 
 GRANT EXEC

@@ -53,6 +53,7 @@ BEGIN
 			)
 		AND t.IdTaskType = 1
 END
+
 GO
 
 GRANT EXEC
