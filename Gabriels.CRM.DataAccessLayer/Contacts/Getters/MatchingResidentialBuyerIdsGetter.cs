@@ -34,14 +34,15 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 			});
 		}
 
-		public async Task<IEnumerable<ContactPreferenceInfo>> GetOwnMatchingResidentialBuyerIdsWithRankAsync(int idContact, string country, string state, string city)
+		public async Task<IEnumerable<ContactPreferenceInfo>> GetOwnMatchingResidentialBuyerIdsWithRankAsync(int idContact, string country, string state, string city, int idAppUserContext)
 		{
 			return await QueryAsync<ContactPreferenceInfo>("usp_CRM_GetOwnMatchingResidentialBuyerIdsWithRank", new
 			{
 				IdContact = idContact,
 				Country = country,
 				State = state,
-				City = city
+				City = city,
+				IdAppUserContext = idAppUserContext
 			});
 		}
 

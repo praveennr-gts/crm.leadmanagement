@@ -11,7 +11,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.MassEmail
 	public interface IMassEmailDAL
 	{
 		Task<IEnumerable<MassEmailStatsInfo>> GetMassEmailStatsAsync(int idCampaign);
-		Task<Tuple<IEnumerable<MassEmailContactStatsInfo>, long>> GetMassEmailContactStatsAsync(int idCampaign, int idAppUser, string clickThroughUrl, int? validationStatus, int recordsFrom, int? recordsTo, string orderBy , bool orderAscending);
+		Task<Tuple<IEnumerable<MassEmailContactStatsInfo>, long>> GetMassEmailContactStatsAsync(int idCampaign, int idAppUserContext, string clickThroughUrl, int? validationStatus, int recordsFrom, int? recordsTo, string orderBy , bool orderAscending);
 		Task<IEnumerable<MassEmailClickThroughUrlStatsInfo>> GetMassEmailClickThroughUrlStatsAsync(int idCampaign);
 	}
 }

@@ -217,8 +217,23 @@ BEGIN
 				AND @RecordType > 2
 				THEN ISNULL(@AgentPhoto, @AccountLogo)
 			WHEN b.IdAgent IS NULL
-				THEN @AccountLogo
-			ELSE b.AgentPhoto
+				THEN CASE 
+						WHEN (
+								@IdWebsite IN (
+									170
+									,600
+									,607
+									,617
+									)
+								)
+							THEN @AccountLogo
+						ELSE ISNULL(@AgentPhoto, @AccountLogo)
+						END
+			ELSE CASE 
+					WHEN ISNULL(aup.ProfileImageUrl, '') <> ''
+						THEN aup.ProfileImageUrl
+					ELSE b.AgentPhoto
+					END
 			END
 		,AgentUrl = CASE 
 			WHEN a.IdAccountGroup = 10
@@ -312,7 +327,8 @@ BEGIN
 		AND b.IdAccount = ap.IdAccount
 		AND b.IdAgent = ap.IdAgent
 		AND ap.active = 'Y'
-	LEFT JOIN dbo.#Cache_Agent_ContactInfo_Temp CAT WITH (NOLOCK) ON ISNULL(@IdAgent, a.IdAgent) = CAT.IdAgent
+	LEFT JOIN dbo.AppUser_ProfileInfo aup WITH (NOLOCK) ON ap.IdAppUser = aup.IdAppUser
+	LEFT JOIN @Cache_Agent_ContactInfo_Drip CAT ON ISNULL(@IdAgent, a.IdAgent) = CAT.IdAgent
 		AND CAT.IdWebsite = @IdWebsite
 	LEFT JOIN [dbo].AgentDesignation AD WITH (NOLOCK) ON b.IdAgent = AD.IdAgent
 		AND AD.IdWebsite = @IdWebsite

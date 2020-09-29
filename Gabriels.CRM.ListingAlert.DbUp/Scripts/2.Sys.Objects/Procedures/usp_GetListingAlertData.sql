@@ -124,8 +124,8 @@ BEGIN
 		,CASE WHEN la.IdAccountGroup = 605 THEN b.DisplayAddress ELSE b.AddressDisplay END AS 'AddressDisplay'
 		,b.ListingAlertType
 		,CASE 
-			WHEN la.IdAccountGroup = 605
-				THEN 'https://www.hamptonsre.com/sales/the-hamptons-and-north-fork-ny-area/today-open-house/not-in-contract-alt'
+			WHEN la.IdAccountGroup = 605 AND cc.NoOfListings >= 50
+				THEN 'https://www.hamptonsre.com/sales/the-hamptons-and-north-fork-ny-area/price-high-sort/today-open-house'
 			ELSE ''
 			END AS 'SeeMoreOpenHousesUrl'
 		,CASE 
@@ -162,6 +162,15 @@ BEGIN
 			ON a.IdCampaign = b.IdCampaign
 		INNER JOIN ListingAlerts la 
 			ON a.IdCampaign = la.IdCampaign
+		INNER JOIN 
+			(
+				SELECT 
+					IdCampaign, 
+					COUNT(*) NoOfListings 
+				FROM ListingAlert_Data
+				GROUP BY IdCampaign
+			)cc
+			ON a.IdCampaign = cc.IdCampaign
 		INNER JOIN [ext].[vw_Cache_ParentAccounts] c 
 			ON a.IdAccountGroup = c.IdAccountGroup
 			AND a.IdAccount = c.IdAccount

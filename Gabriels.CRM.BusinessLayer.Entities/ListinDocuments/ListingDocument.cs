@@ -19,7 +19,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.ListinDocuments
 		public string CreatedBy { get; set; }
 		public string DateModified { get; set; }
 		public string DocumentMetaData { get; set; }
-		public int PrintApprovalStatus { get; set; }
+		public int IdApprovalStatus { get; set; }
 		public int IdTask { get; set; }
 		public int IdMkAutomationPackage { get; set; }
 		public string MkAutomationPackageName { get; set; }
