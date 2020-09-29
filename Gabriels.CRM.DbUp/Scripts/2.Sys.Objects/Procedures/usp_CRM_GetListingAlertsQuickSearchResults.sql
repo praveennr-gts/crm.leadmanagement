@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_CRM_GetListingAlertsQuickSearchResults') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetListingAlertsQuickSearchResults
 GO
 
-CREATE PROCEDURE usp_CRM_GetListingAlertsQuickSearchResults @IdAppUser INT
+CREATE PROCEDURE usp_CRM_GetListingAlertsQuickSearchResults @IdAppUserContext INT
 	,@SearchTerm VARCHAR(30)
 	,@ResultCount INT = 5
 AS
@@ -23,12 +23,12 @@ BEGIN
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
 		,@IdAgent = CASE 
 			WHEN Recordtype = 2
-				THEN IdRecord
+				THEN IdAgent
 			ELSE NULL
 			END
 		,@AccountHierarchy = AccountHierarchy
-	FROM AppUser WITH (NOLOCK)
-	WHERE IdAppUser = @IdAppUser
+	FROM vw_AppUser_AppUserContexts WITH (NOLOCK)
+	WHERE IdAppUserContext = @IdAppUserContext
 
 	SELECT @IdWebsite = IdWebsite
 	FROM Cache_ParentAccounts WITH (NOLOCK)

@@ -10,7 +10,7 @@ GO
 
 CREATE PROCEDURE [dbo].[usp_CRM_GetMatchingResidentialBuyerIdsByAgent]
 	@IdContact INT,
-	@IdAppUser INT,
+	@IdAppUserContext INT,
 	@Country NVARCHAR(30),
 	@State NVARCHAR(50),
 	@City NVARCHAR(50)	
@@ -28,10 +28,10 @@ BEGIN
 	SELECT 
 		@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount),
 		@IdAccountGroup = IdAccountGroup,
-		@IdAgent = IdRecord,
+		@IdAgent = IdAgent,
 		@AccountHierarchy = AccountHierarchy
-	FROM AppUser
-	WHERE IdAppUser = @IdAppUser
+	FROM vw_AppUser_AppUserContexts
+	WHERE IdAppUserContext = @IdAppUserContext
 
 	--Gets the IdWebsite
 	SELECT 

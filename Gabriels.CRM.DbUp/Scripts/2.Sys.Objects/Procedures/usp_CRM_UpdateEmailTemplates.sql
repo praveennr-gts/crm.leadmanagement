@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_CRM_UpdateEmailTemplates') IS NOT NULL
 	DROP PROCEDURE usp_CRM_UpdateEmailTemplates
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_UpdateEmailTemplates] @AuthenticationToken VARCHAR(500)
+CREATE PROCEDURE [dbo].[usp_CRM_UpdateEmailTemplates] @IdAppUserContext INT
 	,@IdEmailTemplate INT
 	,@IdEmailTemplateGroup INT = NULL
 	,@Name VARCHAR(200) = NULL
@@ -35,13 +35,13 @@ BEGIN
 		,@IdAccountGroup = IdAccountGroup
 		,@IdAgent = CASE 
 			WHEN RecordType = 2
-				THEN IdRecord
+				THEN IdAgent
 			ELSE NULL
 			END
 		,@IdAppUser = IdAppUser
 		,@AccountHierarchy = AccountHierarchy
-	FROM dbo.AppUser
-	WHERE AuthenticationToken = @AuthenticationToken
+	FROM dbo.vw_AppUser_AppUserContexts
+	WHERE IdAppUserContext = @IdAppUserContext
 
 	SET @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
 
@@ -115,8 +115,7 @@ BEGIN
 								)
 							)
 						)
-					)
-				OR (@AuthenticationToken = '0E6350F5-A2BD-4746-8D56-B3D30A74FC78')
+					)				
 				) --Master Account --GTS Internal User Only
 
 		IF @IdEmailTemplateType = 20

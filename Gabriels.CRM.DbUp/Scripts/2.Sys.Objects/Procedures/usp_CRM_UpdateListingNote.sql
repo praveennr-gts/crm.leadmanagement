@@ -10,7 +10,7 @@ GO
 
 CREATE PROCEDURE [dbo].[usp_CRM_UpdateListingNote] @IdNote INT
 	,@Note VARCHAR(MAX) = NULL
-	,@IdAppUser INT
+	,@IdAppUserContext INT
 	,@IdAgents NVarCharTVP READONLY
 AS
 BEGIN
@@ -21,11 +21,11 @@ BEGIN
 		,@ListingNotesSharing BIT = 0
 
 	SELECT @RecordType = RecordType
-		,@IdAgent = IdRecord
+		,@IdAgent = IdAgent
 		,@IdAccountGroup = IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
-	FROM dbo.AppUser
-	WHERE IdAppUser = @IdAppUser
+	FROM dbo.[vw_AppUser_AppUserContexts]
+	WHERE IdAppUserContext = @IdAppUserContext
 
 	IF EXISTS (
 			SELECT TOP 1 1

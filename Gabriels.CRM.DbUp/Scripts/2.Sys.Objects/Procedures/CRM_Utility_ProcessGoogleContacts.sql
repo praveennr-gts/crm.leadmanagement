@@ -35,11 +35,12 @@ BEGIN
 	BEGIN TRANSACTION ProcessGoogleContacts;
 
 	BEGIN TRY
-		SELECT @IdAgent = IdRecord
+		SELECT @IdAgent = IdAgent
 			,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
 			,@IdAccountGroup = IdAccountGroup
-		FROM AppUser
+		FROM [vw_AppUser_AppUserContexts]
 		WHERE IdAppUser = @IdAppUser
+		AND DefaultContext = 1
 
 		CREATE TABLE #SyncGoogleContacts (
 			IdNo INT IDENTITY(1, 1)
@@ -295,8 +296,5 @@ BEGIN
 END
 
 GO
-
-GRANT EXEC
-	ON [dbo].CRM_Utility_ProcessGoogleContacts
-	TO [crm]
-
+GRANT EXECUTE ON [dbo].[CRM_Utility_ProcessGoogleContacts] TO [crm]
+GO

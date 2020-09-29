@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_AQ_AddApprovalTask_Email') IS NOT NULL
 	DROP PROCEDURE usp_AQ_AddApprovalTask_Email
 GO
 
-CREATE PROCEDURE [dbo].[usp_AQ_AddApprovalTask_Email] @IdAppUser INT
+CREATE PROCEDURE [dbo].[usp_AQ_AddApprovalTask_Email] @IdAppUserContext INT
 	,@DueDate DATETIME = NULL
 	,@IdContacts VARCHAR(max)
 	,@IdStatusGroups VARCHAR(max)
@@ -16,7 +16,6 @@ CREATE PROCEDURE [dbo].[usp_AQ_AddApprovalTask_Email] @IdAppUser INT
 	,@IdLeadTypeGroups VARCHAR(max)
 	,@IdContactTypeGroups VARCHAR(max) = ''
 	,@IncludeChildrenContactsOnly CHAR(1) = 'N'
-	,@AuthenticationToken VARCHAR(500)
 	,@IdCampaign INT = 0
 	,@ActivityComments AS VARCHAR(MAX) = ''
 	,@Subject VARCHAR(200)
@@ -51,12 +50,13 @@ BEGIN
 		,@IdWebSite INT
 		,@IdTaskType INT
 		,@TaskTitle VARCHAR(500)
+		,@IdAppUser INT
 
 	SELECT @IdWebSite = a.IdWebsite
 	FROM Cache_ParentAccounts a
-	INNER JOIN AppUser b ON a.IdAccountGroup = b.IdAccountGroup
+	INNER JOIN AppUser_Contexts b ON a.IdAccountGroup = b.IdAccountGroup
 		AND a.IdAccount = b.IdAccount
-	WHERE b.IdAppUser = @IdAppUser
+	WHERE b.IdAppUserContext = @IdAppUserContext
 
 	SELECT @IdTaskType = IdProjectTaskType
 		,@TaskTitle = NAME
@@ -94,14 +94,15 @@ BEGIN
 
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
-		,@IdAgent = IdRecord
+		,@IdAgent = IdAgent
 		,@RecordType = RecordType
-	FROM AppUser
-	WHERE IdAppUser = @IdAppUser
+		,@IdAppUser = IdAppUser
+	FROM [vw_AppUser_AppUserContexts]
+	WHERE IdAppUser = @IdAppUserContext
 
 	IF @IdEmailTemplate > 0
 	BEGIN
-		EXEC @Assignee = [usp_AQ_GetApproverIdAppUser] @IdAppuser = @IdAppUser
+		EXEC @Assignee = [usp_AQ_GetApproverIdAppUser] @IdAppUserContext = @IdAppUserContext
 			,@IdDocumentType = 2
 
 		EXEC @IdTask = [usp_Project_CreateTask] @IdListing = @IdListing

@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_CRM_GetLeadsAdditionalDocsQuickSearchResult') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetLeadsAdditionalDocsQuickSearchResult
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_GetLeadsAdditionalDocsQuickSearchResult] @IdAppUser INT
+CREATE PROCEDURE [dbo].[usp_CRM_GetLeadsAdditionalDocsQuickSearchResult] @IdAppUserContext INT
 	,@SearchTerm VARCHAR(30)
 	,@ResultCount INT = 5
 AS
@@ -22,12 +22,12 @@ BEGIN
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
 		,@IdAgent = CASE 
 			WHEN Recordtype = 2
-				THEN IdRecord
+				THEN IdAgent
 			ELSE NULL
 			END
 		,@AccountHierarchy = AccountHierarchy
-	FROM AppUser
-	WHERE IdAppUser = @IdAppUser
+	FROM dbo.[vw_AppUser_AppUserContexts]
+	WHERE IdAppUserContext = @IdAppUserContext
 
 	SELECT TOP (@ResultCount) ISNULL(a.Firstname, '') + ' ' + ISNULL(a.LastName, '') + '(' + ISNULL(b.Email, '') + ')</br>Document: ' + fp.FileName AS Title
 		,'' AS Subtitle

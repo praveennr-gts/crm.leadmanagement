@@ -9,7 +9,7 @@ IF OBJECT_ID('usp_CRM_GetEmailTemplateById') IS NOT NULL
 GO
 
 CREATE PROCEDURE [dbo].[usp_CRM_GetEmailTemplateById] @IdEmailTemplate INT
-	,@AuthenticationToken VARCHAR(500) = NULL
+	,@IdAppUserContext INT = NULL
 	,@IdAgents NVarCharTVP READONLY
 AS
 BEGIN
@@ -20,18 +20,20 @@ BEGIN
 		,@IdAppUser INT
 		,@AccountHierarchy NVARCHAR(200)
 		,@ListingDocumentSharing BIT = 0
+		,@AuthenticationToken VARCHAR(500)
 
 	SELECT @IdAccount = IdAccount
 		,@IdAccountGroup = IdAccountGroup
 		,@IdAgent = CASE 
 			WHEN RecordType = 2
-				THEN IdRecord
+				THEN IdAgent
 			ELSE NULL
 			END
 		,@IdAppUser = IdAppUser
 		,@AccountHierarchy = AccountHierarchy
-	FROM dbo.AppUser WITH (NOLOCK)
-	WHERE AuthenticationToken = @AuthenticationToken
+		,@AuthenticationToken = AuthenticationToken
+	FROM [vw_AppUser_AppUserContexts] WITH (NOLOCK)
+	WHERE IdAppUserContext = @IdAppUserContext
 
 	SET @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
 
@@ -153,7 +155,5 @@ BEGIN
 	END
 END
 GO
-
-GRANT EXEC
-	ON [dbo].usp_CRM_GetEmailTemplateById
-	TO [crm]
+GRANT EXECUTE ON [dbo].[usp_CRM_GetEmailTemplateById] TO [crm]
+GO

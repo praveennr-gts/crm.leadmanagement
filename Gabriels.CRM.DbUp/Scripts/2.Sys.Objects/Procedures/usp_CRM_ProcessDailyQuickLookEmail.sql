@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_CRM_ProcessDailyQuickLookEmail') IS NOT NULL
 	DROP PROCEDURE usp_CRM_ProcessDailyQuickLookEmail
 GO
 
-CREATE PROCEDURE usp_CRM_ProcessDailyQuickLookEmail @IdAccountGroup INT
+CREATE PROCEDURE [dbo].[usp_CRM_ProcessDailyQuickLookEmail] @IdAccountGroup INT
 	,@IdAccount INT
 AS
 BEGIN
@@ -50,16 +50,14 @@ BEGIN
 		,GETDATE()
 		,@IdSMTPConfig
 	FROM Cache_Agent a
-	INNER JOIN AppUser b ON a.IdAccountGroup = b.IdAccountGroup
+	INNER JOIN AppUser_Contexts b ON a.IdAccountGroup = b.IdAccountGroup
 		AND a.IdAccount = b.IdAccount
-		AND a.IdAgent = b.IdRecord
+		AND a.IdAgent = b.IdAgent
 	INNER JOIN Cache_ParentAccounts c ON a.IdAccount = c.IdAccount
 		AND a.IdWebsite = c.IdWebsite
 	WHERE a.IdAccountGroup = @IdAccountGroup
 		AND c.IdParentAccount = @IdAccount
 END
 GO
-
-GRANT EXEC
-	ON [dbo].usp_CRM_ProcessDailyQuickLookEmail
-	TO [crm]
+GRANT EXECUTE ON [dbo].[usp_CRM_ProcessDailyQuickLookEmail] TO [crm]
+GO

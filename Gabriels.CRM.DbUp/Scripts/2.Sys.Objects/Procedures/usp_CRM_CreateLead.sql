@@ -1,17 +1,18 @@
 SET ANSI_NULLS ON
 GO
+
 SET QUOTED_IDENTIFIER ON
 GO
 
 IF OBJECT_ID('usp_CRM_CreateLead') IS NOT NULL
-    DROP PROCEDURE usp_CRM_CreateLead
+	DROP PROCEDURE usp_CRM_CreateLead
 GO
 
 CREATE PROCEDURE [dbo].[usp_CRM_CreateLead]
 	@Comments NVARCHAR(MAX),
 	@IdLeadStatus INT,
 	@IdLeadType INT,
-	@AuthenticationToken VARCHAR(500) = NULL,
+	@IdAppUserContext INT,
 	@LeadFlag VARCHAR(MAX) = NULL,
 	@IdContact INT
 AS
@@ -108,9 +109,9 @@ BEGIN
 
 			SELECT
 				@RecordType		= RecordType,
-				@IdAgentLogged	= CASE WHEN RecordType = 2 THEN IdRecord ELSE NULL END
-			FROM dbo.AppUser
-			WHERE AuthenticationToken = @AuthenticationToken
+				@IdAgentLogged	= CASE WHEN RecordType = 2 THEN IdAgent ELSE NULL END
+			FROM [vw_AppUser_AppUserContexts]
+			WHERE IdAppuserContext = @IdAppUserContext
 
 
 			SET @LeadFlag = CASE WHEN ISNULL(@RecordType,2) = 3 THEN @LeadFlag ELSE NULL END		--Only Broker-level users can set LeadFlag
@@ -210,8 +211,6 @@ BEGIN
 
 
 END
-
 GO
-
-GRANT EXEC ON [dbo].[usp_CRM_CreateLead] TO [crm]
-
+GRANT EXECUTE ON [dbo].[usp_CRM_CreateLead] TO [crm]
+GO

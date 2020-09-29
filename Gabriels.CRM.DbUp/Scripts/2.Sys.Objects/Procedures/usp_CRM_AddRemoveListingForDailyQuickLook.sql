@@ -18,12 +18,11 @@ BEGIN
 		,@IdAccount INT
 		,@IncludeMyListingInDailyQuickLook BIT
 
-	SELECT @IdAppUser = a.IdAppUser
-		,@IdAccountGroup = a.IdAccountGroup
-		,@IdAccount = a.IdAccount
-		,@IncludeMyListingInDailyQuickLook = b.IncludeMyListingInDailyQuickLook
-	FROM AppUser_Contexts a
-	INNER JOIN AppUser b ON a.IdAppUser = b.IdAppUser
+	SELECT @IdAppUser = IdAppUser
+		,@IdAccountGroup = IdAccountGroup
+		,@IdAccount = IdAccount
+		,@IncludeMyListingInDailyQuickLook = IncludeMyListingInDailyQuickLook
+	FROM [vw_AppUser_AppUserContexts]
 	WHERE IdAppUserContext = @IdAppUserContext
 
 	IF NOT EXISTS (
@@ -77,7 +76,5 @@ BEGIN
 END
 
 GO
-
-GRANT EXEC
-	ON [dbo].usp_CRM_AddRemoveListingForDailyQuickLook
-	TO [crm]
+GRANT EXECUTE ON [dbo].[usp_CRM_AddRemoveListingForDailyQuickLook] TO [crm]
+GO

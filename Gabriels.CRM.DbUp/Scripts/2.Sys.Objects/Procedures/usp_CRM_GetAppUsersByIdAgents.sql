@@ -12,8 +12,11 @@ CREATE PROCEDURE [dbo].[usp_CRM_GetAppUsersByIdAgents]
 	@IdAgents NVarCharTVP ReadOnly
 AS
 BEGIN
-	SELECT *,IdRecord AS IdAgent,FirstName + ' ' + LastName AS  AgentName FROM dbo.AppUser
-	WHERE IdRecord IN (
+	SELECT *,
+		IdAgent,
+		FirstName + ' ' + LastName AS  AgentName 
+	FROM dbo.vw_AppUser_AppUserContexts
+	WHERE IdAgent IN (
 			SELECT [value]
 			FROM @IdAgents
 			)

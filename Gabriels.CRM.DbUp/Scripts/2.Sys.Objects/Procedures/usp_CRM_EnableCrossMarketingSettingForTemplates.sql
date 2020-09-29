@@ -8,7 +8,8 @@ IF OBJECT_ID('usp_CRM_EnableCrossMarketingSettingForTemplates') IS NOT NULL
 	DROP PROCEDURE usp_CRM_EnableCrossMarketingSettingForTemplates
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_EnableCrossMarketingSettingForTemplates] @IdAppUserContext INT
+CREATE PROCEDURE [dbo].[usp_CRM_EnableCrossMarketingSettingForTemplates]
+	@IdAppUserContext INT
 	,@IdTemplates INTTVP READONLY
 AS
 BEGIN
@@ -17,11 +18,11 @@ BEGIN
 		,@IdAppUser INT
 
 	SELECT @IdWebsite = c.IdWebsite
-		,@IdAppUser = b.IdAppUser
-	FROM dbo.AppUser_Contexts a WITH (NOLOCK)
-	INNER JOIN dbo.AppUser b WITH (NOLOCK) ON a.IdAppUser = b.IdAppUser
-	INNER JOIN dbo.Cache_ParentAccounts c WITH (NOLOCK) ON b.IdAccountGroup = c.IdAccountGroup
-		AND b.IdAccount = c.IdAccount
+		,@IdAppUser = a.IdAppUser
+	FROM dbo.vw_AppUser_AppUserContexts a WITH (NOLOCK)	
+		INNER JOIN dbo.Cache_ParentAccounts c WITH (NOLOCK) 
+			ON a.IdAccountGroup = c.IdAccountGroup
+			AND a.IdAccount = c.IdAccount
 	WHERE a.IdAppUserContext = @IdAppUserContext
 
 	SELECT @CrossMarketingIdTag = IdTemplateTag

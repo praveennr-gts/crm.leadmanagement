@@ -16,7 +16,7 @@ BEGIN
 		,a.IdAccount
 		,a.IdAccountGroup
 		,a.IdContact
-		,ISNULL(a.FirstName,'')+' '+ISNULL(a.LastName,'')
+		,ISNULL(a.FirstName, '') + ' ' + ISNULL(a.LastName, '')
 		,ce.Email
 		,cp.Phone
 		,a.Active
@@ -30,10 +30,10 @@ BEGIN
 		AND cp.[Primary] = 1
 	LEFT JOIN Contact_ExternalSync ces WITH (NOLOCK) ON a.IdContact = ces.IdContact
 		AND ces.SyncProviderType = 2
-	INNER JOIN dbo.AppUser au WITH (NOLOCK) ON a.IdAccountGroup = au.IdAccountGroup
+	INNER JOIN dbo.vw_AppUser_AppUserContexts au WITH (NOLOCK) ON a.IdAccountGroup = au.IdAccountGroup
 		AND (
 			(
-				au.IdRecord = a.IdAgent
+				au.IdAgent = a.IdAgent
 				AND au.RecordType = 2
 				)
 			OR (
@@ -46,11 +46,13 @@ BEGIN
 	WHERE ag.GoogleSyncEnabled = 1
 		AND ag.GoogleSyncIdContactFolder <> ''
 		AND au.AuthenticationToken = ISNULL(@AuthenticationToken, au.AuthenticationToken)
+		AND au.DefaultContext = 1
 		AND ag.EnableContactSync = 1
-		AND (ISNULL(a.DateModified, '')>@LastSyncTimeStamp OR @LastSyncTimeStamp IS NULL)
+		AND (
+			ISNULL(a.DateModified, '') > @LastSyncTimeStamp
+			OR @LastSyncTimeStamp IS NULL
+			)
 END
-
-
 GO
 
 GRANT EXEC

@@ -8,7 +8,8 @@ IF OBJECT_ID('usp_CRM_GetContactsCountWithFilter') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetContactsCountWithFilter
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_GetContactsCountWithFilter] @IdAccountGroup INT = NULL
+CREATE PROCEDURE [dbo].[usp_CRM_GetContactsCountWithFilter] 
+	@IdAccountGroup INT = NULL
 	,@IdAgent NVarCharTVP READONLY
 	,@IdAccount INT = NULL
 	,@IdContacts VARCHAR(MAX) = NULL
@@ -44,18 +45,18 @@ BEGIN
 		,@ChildRole VARCHAR(255)
 
 	SELECT @IdAppuser = IdAppUser
-	FROM AppUser_Contexts WITH (NOLOCK)
+	FROM vw_AppUser_AppUserContexts WITH (NOLOCK)
 	WHERE IdAppUserContext = @IdAppUserContext
 
 	SELECT @IdAccount = dbo.udf_CRM_GetPrimaryAccount(A.IdAccountGroup, A.IdAccount)
 		,@IdAccountGroup = A.IdAccountGroup
 		,@IdAppUserContext_IdAgent = CA.IdAgent
 		,@AccountHierarchy = A.AccountHierarchy
-	FROM dbo.AppUser A WITH (NOLOCK)
+	FROM dbo.vw_AppUser_AppUserContexts A WITH (NOLOCK)
 	LEFT JOIN dbo.Cache_Agent CA WITH (NOLOCK) ON A.IdAccountGroup = CA.IdAccountGroup
 		AND A.IdAccount = CA.IdAccount
-		AND A.IdRecord = CA.IdAgent
-	WHERE A.IdAppUser = @IdAppUser
+		AND A.IdAgent = CA.IdAgent
+	WHERE A.IdAppUserContext = @IdAppUserContext
 
 	SET @SendEmailOnBehalf = CASE 
 			WHEN (
@@ -160,7 +161,7 @@ BEGIN
 				@ChildRole IS NOT NULL
 				AND CSO.IdAppUser IN (
 					SELECT AC.IdAppuser
-					FROM AppUser_Contexts AC WITH (NOLOCK)
+					FROM vw_AppUser_AppUserContexts AC WITH (NOLOCK)
 					INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
 					INNER JOIN Roles R WITH (NOLOCK) ON ACR.IdRole = R.IdRole
 					WHERE R.IdWebsite = @IdWebsite

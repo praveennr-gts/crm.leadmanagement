@@ -26,8 +26,8 @@ BEGIN
 		,b.ExchangeServerLogin
 		,b.ExchangeServer
 		,b.ExchangeServerPassword
-	FROM dbo.AppUser a WITH (NOLOCK)
-	INNER JOIN dbo.AppUser_ExchangeSync b WITH (NOLOCK) ON a.IdAppUser = b.IdAppUser
+	FROM dbo.vw_AppUser_AppUserContexts a WITH (NOLOCK)
+	INNER JOIN dbo.AppUser_ExchangeSync b WITH (NOLOCK) ON a.IdAppUser = b.IdAppUser AND a.DefaultContext = 1
 	WHERE (
 			(
 				ISNULL(b.ExchangeSyncIdContactFolder, '') = ''

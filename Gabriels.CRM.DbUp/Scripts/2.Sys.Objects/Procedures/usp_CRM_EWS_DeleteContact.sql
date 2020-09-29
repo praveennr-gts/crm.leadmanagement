@@ -9,7 +9,7 @@ IF OBJECT_ID('usp_CRM_EWS_DeleteContact') IS NOT NULL
 GO
 
 CREATE PROCEDURE [dbo].[usp_CRM_EWS_DeleteContact] @IdContact INT
-	,@AuthenticationToken VARCHAR(500)
+	,@IdAppUserContext INT
 	,@DateModified DATETIME
 	,@SyncProviderType INT =1
 AS
@@ -23,12 +23,12 @@ BEGIN
 		,@IdAccountGroup = IdAccountGroup
 		,@IdAgent = CASE 
 			WHEN RecordType = 2
-				THEN IdRecord
+				THEN IdAgent
 			ELSE NULL
 			END
 		,@AccountHierarchy = AccountHierarchy	
-	FROM dbo.AppUser WITH (NOLOCK)
-	WHERE AuthenticationToken = @AuthenticationToken
+	FROM [vw_AppUser_AppUserContexts] WITH (NOLOCK)
+	WHERE IdAppUserContext = @IdAppUserContext
 
 	IF EXISTS (
 			SELECT 1
@@ -55,7 +55,5 @@ BEGIN
 END
 
 GO
-
-GRANT EXEC
-	ON [dbo].usp_CRM_EWS_DeleteContact
-	TO [crm]
+GRANT EXECUTE ON [dbo].[usp_CRM_EWS_DeleteContact] TO [crm]
+GO

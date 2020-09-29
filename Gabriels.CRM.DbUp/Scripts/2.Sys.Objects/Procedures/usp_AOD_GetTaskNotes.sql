@@ -1,0 +1,42 @@
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+IF OBJECT_ID('usp_AOD_GetTaskNotes') IS NOT NULL
+	DROP PROCEDURE usp_AOD_GetTaskNotes
+GO
+
+CREATE PROCEDURE [dbo].[usp_AOD_GetTaskNotes]
+@IdTask INT,
+@IdAppUserContext INT
+
+AS
+BEGIN
+
+	SET NOCOUNT ON;
+
+	DECLARE @IdAppUser INT
+
+	SELECT @IdAppUser=IdAppUser from AppUser_Contexts WHERE IdAppUserContext=@IdAppUserContext
+
+SELECT TN.IdTask,
+	IdTaskNotes,
+	Notes,
+	TN.DateCreated,
+	TN.DateUpdated,
+	LTRIM(RTRIM(ISNULL(AU.FirstName,'')+' '+ISNULL(AU.LastName,''))) AS 'AddedBy'
+FROM AOD_TaskNotes TN
+INNER JOIN AppUser AU
+ON TN.AddedBy=AU.IdAppUser
+INNER JOIN AOD_Tasks AT
+ON TN.IdTask=AT.IdTask
+WHERE TN.IdTask=@IdTask
+AND TN.Active=1
+AND (AT.CreatedBy=@IdAppUser OR At.Assignee=@IdAppUser)
+END
+GO
+
+GRANT EXEC ON usp_AOD_GetTaskNotes TO crm
+GO

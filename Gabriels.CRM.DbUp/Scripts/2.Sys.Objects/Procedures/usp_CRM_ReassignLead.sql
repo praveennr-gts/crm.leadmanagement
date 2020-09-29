@@ -15,7 +15,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_ReassignLead] @IdLead INT
 	,--Default to Lead Assigned
 	@IdNotificationType INT = 21
 	,@ShouldNotifyAgentByEmail CHAR(1) = 'Y'
-	,@IdAppUser INT = NULL
+	,@IdAppUserContext INT = NULL
 	,@IdContact INT = NULL
 AS
 BEGIN
@@ -44,6 +44,11 @@ BEGIN
 		,@ClientIdWebsite INT
 		,@IdTag INT
 		,@IdContactStatus INT
+		,@IdAppUser INT
+
+	SELECT @IdAppUser = IdAppUser
+	FROM AppUser_Contexts
+	WHERE IdAppUserContext = @IdAppUserContext
 
 	---Town residential Sylvia Ang Reassignment notification
 	IF @Idappuser = 4276
@@ -71,8 +76,8 @@ BEGIN
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
 
-	SELECT @IdAdminUser = IdRecord
-	FROM dbo.AppUser WITH (NOLOCK)
+	SELECT @IdAdminUser = IdAgent
+	FROM dbo.[vw_AppUser_AppUserContexts] WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @PrimaryAccount
 		AND RecordType = 3
@@ -84,15 +89,19 @@ BEGIN
 
 	IF @IdAgent = ''
 		SELECT @ContactMobile = ISNULL(ContactMobile, '')
-		FROM dbo.AppUser WITH (NOLOCK)
+		FROM dbo.vw_AppUser_AppUserContexts WITH (NOLOCK)
 		WHERE IdAccountGroup = @IdAccountGroup
-			AND IdRecord = @IdAdminUser
+			AND IdAgent = @IdAdminUser
 			AND IdNotificationPreference & 2 = 2
 	ELSE
-		SELECT @ContactMobile = CASE WHEN IdNotificationPreference & 2 = 2 THEN ISNULL(ContactMobile, '') ELSE '' END
-		FROM dbo.AppUser WITH (NOLOCK)
+		SELECT @ContactMobile = CASE 
+				WHEN IdNotificationPreference & 2 = 2
+					THEN ISNULL(ContactMobile, '')
+				ELSE ''
+				END
+		FROM dbo.vw_AppUser_AppUserContexts WITH (NOLOCK)
 		WHERE IdAccountGroup = @IdAccountGroup
-			AND IdRecord = @IdAgent
+			AND IdAgent = @IdAgent
 
 	IF @IdAccountGroup = 526
 	BEGIN
@@ -100,17 +109,15 @@ BEGIN
 		FROM Roles a
 		INNER JOIN AppUser_Context_Roles b ON a.IdRole = b.IdRole
 		INNER JOIN AppUser_Contexts c ON b.IdAppUserContext = c.IdAppUserContext
-		INNER JOIN AppUser d ON c.IdAppUser = d.IdAppUser
-		WHERE d.IdRecord = @IdAgent
-			AND d.IdAccountGroup = @IdAccountGroup
+		WHERE c.IdAgent = @IdAgent
+			AND c.IdAccountGroup = @IdAccountGroup
 
 		SELECT @AssigneeRoleName = RoleName
 		FROM Roles a
 		INNER JOIN AppUser_Context_Roles b ON a.IdRole = b.IdRole
 		INNER JOIN AppUser_Contexts c ON b.IdAppUserContext = c.IdAppUserContext
-		INNER JOIN AppUser d ON c.IdAppUser = d.IdAppUser
-		WHERE d.IdAppUser = @IdAppUser
-			AND d.IdAccountGroup = @IdAccountGroup
+		WHERE c.IdAppUserContext = @IdAppUserContext
+			AND c.IdAccountGroup = @IdAccountGroup
 
 		IF @RoleName = 'City Realty Consultant'
 			AND @AssigneeRoleName = 'City Realty Manager'
@@ -196,7 +203,7 @@ BEGIN
 				AND IsCompany = 1
 				AND IdAccountGroup = @IdAccountGroup
 
-			INSERT INTO ContactTag(
+			INSERT INTO ContactTag (
 				IdContact
 				,Active
 				,IdTag
@@ -257,7 +264,7 @@ BEGIN
 			,@IdRecord = ''
 			,@Comments = @Comments
 			,@IdContact = @IdContact
-			,@IdAppUser = @IdAppUser
+			,@IdAppUserContext = @IdAppUserContext
 
 	IF ISNULL(@IdAgentOld, '') <> ISNULL(@IdAgent, '')
 		OR @ShouldNotifyAgentByEmail = 'Y'
@@ -307,7 +314,11 @@ BEGIN
 			BEGIN
 				DECLARE @ActionUrl AS VARCHAR(2000)
 
-				SELECT @ActionUrl = CASE WHEN WebsiteUrl IS NULL THEN '' ELSE 'http://' + WebsiteUrl + '/LeadDetail/' + CONVERT(VARCHAR, @IdLead) END
+				SELECT @ActionUrl = CASE 
+						WHEN WebsiteUrl IS NULL
+							THEN ''
+						ELSE 'http://' + WebsiteUrl + '/LeadDetail/' + CONVERT(VARCHAR, @IdLead)
+						END
 				FROM dbo.Configuration_AccountGroupCRMUrlAssociation WITH (NOLOCK)
 				WHERE IdAccountGroup = @IdAccountGroup
 					AND IdAccount = @PrimaryAccount
@@ -349,8 +360,11 @@ BEGIN
 				)
 			SELECT IdLead = @IdLead
 				,IdUser = ISNULL(NULLIF(@IdAgent, ''), @IdAdminUser)
-				,IdMobileNotificationType = CASE WHEN ISNULL(@IdAgent, '') <> '' THEN 1 --Lead Assigned to Agent
-					ELSE 3 END
+				,IdMobileNotificationType = CASE 
+					WHEN ISNULL(@IdAgent, '') <> ''
+						THEN 1 --Lead Assigned to Agent
+					ELSE 3
+					END
 				,--Lead Need Manual Assignment
 				ProcessStatus = 0
 				,DateCreated = GETDATE()
@@ -358,7 +372,13 @@ BEGIN
 					SELECT *
 					FROM dbo.Mobile_PushNotificationRegistration WITH (NOLOCK)
 					WHERE IdAccountGroup = @IdAccountGroup
-						AND IdAccount = (CASE WHEN ISNULL(@IdAgent, '') <> '' THEN @IdAccount ELSE @PrimaryAccount END)
+						AND IdAccount = (
+							CASE 
+								WHEN ISNULL(@IdAgent, '') <> ''
+									THEN @IdAccount
+								ELSE @PrimaryAccount
+								END
+							)
 						AND IdUser = ISNULL(NULLIF(@IdAgent, ''), @IdAdminUser)
 					)
 		END
@@ -377,7 +397,6 @@ BEGIN
 			,@Comments = 'Automated Lead Routing Canceled. Agent was assigned manually.'
 	END
 END
-
 GO
 
 GRANT EXEC

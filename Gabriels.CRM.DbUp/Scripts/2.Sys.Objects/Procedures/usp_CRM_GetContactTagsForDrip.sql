@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_CRM_GetContactTagsForDrip') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetContactTagsForDrip
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_GetContactTagsForDrip] @IdAppUser INT
+CREATE PROCEDURE [dbo].[usp_CRM_GetContactTagsForDrip] @IdAppUserContext INT
 	,@IncludePredefined BIT = 1
 	,@IncludeCompany BIT = 1
 	,@IncludeCreatedByInfo BIT = 0
@@ -26,17 +26,19 @@ BEGIN
 		,@IdWebsite INT
 		,@IdRole INT
 		,@IdRoleAgent INT
+		,@IdAppUser INT
 
 	SELECT @IdAccount = dbo.[udf_CRM_GetPrimaryAccount](IdAccountgroup, IdAccount)
 		,@IdAccountgroup = IdAccountgroup
 		,@AccountHierarchy = AccountHierarchy
-	FROM AppUser WITH (NOLOCK)
-	WHERE IdAppUser = @IdAppUser
+		,@IdAppUser = IdAppUser
+	FROM vw_AppUser_AppUserContexts WITH (NOLOCK)
+	WHERE IdAppUserContext = @IdAppUserContext
 
 	SELECT @IdRole = ACR.IdRole
 	FROM AppUser_Context_Roles ACR
 	INNER JOIN AppUser_Contexts AC ON ACR.IdAppUserContext = AC.IdAppUserContext AND AC.IsDefault = 1
-	WHERE AC.IdAppUser = @IdAppUser
+	WHERE AC.IdAppUserContext = @IdAppUserContext
 
 	SELECT @IdWebsite = IdWebsite
 	FROM Cache_ParentAccounts
@@ -48,9 +50,9 @@ BEGIN
 
 	SELECT @IdAgentAppUser = IdAppUser
 		,@AccountHierarchy = AccountHierarchy
-	FROM dbo.AppUser WITH (NOLOCK)
+	FROM dbo.AppUser_Contexts WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
-		AND IdRecord = @IdAgent
+		AND IdAgent = @IdAgent
 
 	SELECT @IdRoleAgent = ACR.IdRole
 	FROM AppUser_Context_Roles ACR WITH (NOLOCK)

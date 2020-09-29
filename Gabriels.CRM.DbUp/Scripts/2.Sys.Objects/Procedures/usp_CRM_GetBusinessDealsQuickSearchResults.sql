@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_CRM_GetBusinessDealsQuickSearchResults') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetBusinessDealsQuickSearchResults
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_GetBusinessDealsQuickSearchResults] @IdAppUser INT
+CREATE PROCEDURE [dbo].[usp_CRM_GetBusinessDealsQuickSearchResults] @IdAppUserContext INT
 	,@SearchTerm VARCHAR(30)
 	,@ResultCount INT = 5
 AS
@@ -19,17 +19,16 @@ BEGIN
 		,@IdWebsite INT
 		,@AccountHierarchy NVARCHAR(200)
 		,@ChildRole NVARCHAR(50) = NULL
+		,@IdAppUser INT
 
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
-		,@AccountHierarchy = AccountHierarchy	
-	FROM AppUser WITH (NOLOCK)
-	WHERE IdAppUser = @IdAppUser
+		,@AccountHierarchy = AccountHierarchy
+		,@IdAgent = IdAgent
+		,@IdAppUser = IdAppUser
+	FROM dbo.AppUser_Contexts WITH (NOLOCK)
+	WHERE IdAppUser = @IdAppUserContext
 
-SELECT @IdAgent = AU.IdRecord
-	FROM Appuser AU WITH (NOLOCK)
-	INNER JOIN Cache_Agent CA WITH (NOLOCK) ON AU.IdRecord = CA.IdAgent
-	WHERE AU.IdAppuser = @IdAppuser
 
 	DECLARE @TeamAgents TABLE (IdAppUser INT)
 
@@ -44,7 +43,7 @@ SELECT @IdAgent = AU.IdRecord
 	INNER JOIN Roles R ON ACR.IdRole = R.IdRole
 	WHERE AC.IdAccountGroup = @IdAccountGroup
 		AND AC.IdAccount = @IdAccount
-		AND AC.IdAppUser = @IdAppUser
+		AND AC.IdAppUser = @IdAppUserContext
 		AND R.RoleName IN (
 			'Clearing Center Manager'
 			,'City Realty Manager'
@@ -52,14 +51,15 @@ SELECT @IdAgent = AU.IdRecord
 
 	IF (@ChildRole IS NOT NULL)
 		INSERT INTO @TeamAgents
-		SELECT A.IdAppUser
-		FROM Appuser A
-		INNER JOIN AppUser_Contexts AC ON A.IdAppUser = AC.IdAppUser
+		SELECT AC.IdAppUser
+		FROM dbo.vw_AppUser_AppUserContexts AC 
 		INNER JOIN AppUser_Context_Roles ACR ON AC.IdAppUserContext = ACR.IdAppUserContext
 		INNER JOIN Roles R ON ACR.IdRole = R.IdRole
 		WHERE AC.IdAccountGroup = @IdAccountGroup
 			AND AC.IdAccount = @IdAccount
 			AND R.RoleName = @ChildRole
+			AND AC.Active = 'Y'
+
 	SELECT @IdWebsite = IdWebsite
 	FROM Cache_ParentAccounts WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup

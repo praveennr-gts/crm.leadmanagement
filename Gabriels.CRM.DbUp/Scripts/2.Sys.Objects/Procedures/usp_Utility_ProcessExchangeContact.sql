@@ -8,15 +8,16 @@ IF OBJECT_ID('usp_Utility_ProcessExchangeContact') IS NOT NULL
 	DROP PROCEDURE usp_Utility_ProcessExchangeContact
 GO
 
-CREATE PROCEDURE [dbo].[usp_Utility_ProcessExchangeContact]  @AuthenticationToken VARCHAR(500)
+CREATE PROCEDURE [dbo].[usp_Utility_ProcessExchangeContact]  @IdAppUserContext INT
 	,@SyncProviderType INT = 1
 AS
 BEGIN
-	DECLARE @IdAccount INT
+	DECLARE @IdAccount INT, @AuthenticationToken VARCHAR(500)
 
 	SELECT @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](IdAccountGroup, IdAccount)
-	FROM AppUser
-	WHERE AuthenticationToken = @AuthenticationToken
+			,@AuthenticationToken = AuthenticationToken
+	FROM vw_AppUser_AppUserContexts 
+	WHERE IdAppUserContext = @IdAppUserContext
 
 	SELECT a.IdAgent
 		,a.IdAccount
@@ -36,9 +37,9 @@ BEGIN
 		AND cp.[Primary] = 1
 	LEFT JOIN Contact_ExternalSync ces WITH (NOLOCK) ON a.IdContact = ces.IdContact
 		AND ces.SyncProviderType = @SyncProviderType
-	INNER JOIN dbo.AppUser au WITH (NOLOCK) ON a.IdAccountGroup = au.IdAccountGroup
+	INNER JOIN vw_AppUser_AppUserContexts au WITH (NOLOCK) ON a.IdAccountGroup = au.IdAccountGroup
 		AND (
-			au.IdRecord = a.IdAgent
+			au.IdAgent = a.IdAgent
 			AND au.RecordType = 2
 			)
 		AND a.IdAccount = @IdAccount
@@ -67,7 +68,5 @@ BEGIN
 END
 
 GO
-
-GRANT EXEC
-	ON [dbo].usp_Utility_ProcessExchangeContact
-	TO [crm]
+GRANT EXECUTE ON [dbo].[usp_Utility_ProcessExchangeContact] TO [crm]
+GO

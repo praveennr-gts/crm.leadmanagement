@@ -8,9 +8,10 @@ IF OBJECT_ID('usp_CRM_GetCampaignsByIdListing') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetCampaignsByIdListing
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_GetCampaignsByIdListing] @IdListing VARCHAR(100)
+CREATE PROCEDURE [dbo].[usp_CRM_GetCampaignsByIdListing] 
+	@IdListing VARCHAR(100)
 	,@IdCampaignType INT = 60
-	,@AuthenticationToken VARCHAR(500) = NULL
+	,@IdAppUserContext INT = NULL
 AS
 BEGIN
 	-----------------------------------------------------------------------
@@ -29,12 +30,12 @@ BEGIN
 		,@IdAccountGroup = IdAccountGroup
 		,@IdAgent = CASE 
 			WHEN RecordType = 2
-				THEN IdRecord
+				THEN IdAgent
 			ELSE NULL
 			END
 		,@AccountHierarchy = AccountHierarchy
-	FROM dbo.AppUser
-	WHERE AuthenticationToken = @AuthenticationToken
+	FROM dbo.vw_AppUser_AppUserContexts
+	WHERE IdAppUserContext = @IdAppUserContext
 
 	SET @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
 
@@ -96,13 +97,13 @@ BEGIN
 				AND a.IdCampaignType = @IdCampaignType
 				AND EXISTS (
 					SELECT *
-					FROM dbo.AppUser
+					FROM dbo.vw_AppUser_AppUserContexts
 					WHERE IdAccountGroup = @IdAccountGroup
 						AND (
 							dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @IdAccount
 							OR AccountHierarchy LIKE @AccountHierarchy + '%'
 							)
-						AND IdRecord = a.CreatedBy
+						AND IdAgent = a.CreatedBy
 					)
 				AND a.Active = 'Y'
 				AND (
@@ -134,9 +135,9 @@ BEGIN
 			,CNT = COUNT(*)
 			,LastDateValidated = MAX(a.DateValidated)
 		INTO #T
-		FROM [CRM].dbo.CampaignEmail a
-		INNER JOIN [CRM].dbo.Campaign b ON a.IdCampaign = b.IdCampaign
-		LEFT JOIN [CRM].dbo.Campaign_ListingSearch c ON a.IdCampaign = c.IdCampaign
+		FROM dbo.CampaignEmail a
+		INNER JOIN dbo.Campaign b ON a.IdCampaign = b.IdCampaign
+		LEFT JOIN dbo.Campaign_ListingSearch c ON a.IdCampaign = c.IdCampaign
 		WHERE a.DateCreated > ISNULL(c.DateReset, '1900/1/1')
 		GROUP BY a.IdCampaign
 			,a.ValidationStatus
@@ -176,9 +177,9 @@ BEGIN
 					,ProcessStatus = qd.ProcessStatus
 					,ScheduledDateTime = ISNULL(CONVERT(VARCHAR, qd.ScheduledDateTime, 20), '')
 					,Active = a.Active
-				FROM [CRM].dbo.Campaign a
-				INNER JOIN dbo.AppUser b ON a.CreatedBy = b.IdRecord
-				INNER JOIN [CRM].dbo.Queue_DripEmail qd ON a.IdCampaign = qd.IdCampaign
+				FROM dbo.Campaign a
+				INNER JOIN dbo.vw_AppUser_AppUserContexts b ON a.CreatedBy = b.IdAgent
+				INNER JOIN dbo.Queue_DripEmail qd ON a.IdCampaign = qd.IdCampaign
 				LEFT JOIN #T c ON a.IdCampaign = c.IdCampaign
 					AND c.ValidationStatus = 0
 				LEFT JOIN #T d ON a.IdCampaign = d.IdCampaign
@@ -192,13 +193,13 @@ BEGIN
 					AND b.IdAccountGroup = @IdAccountGroup
 					AND (
 						[dbo].[udf_CRM_GetPrimaryAccount](b.IdAccountGroup, b.IdAccount) = @IdAccount
-						OR AccountHierarchy LIKE @AccountHierarchy + '%'
+						OR b.AccountHierarchy LIKE @AccountHierarchy + '%'
 						)
 					AND a.IdCampaignType = @IdCampaignType
 					AND a.Active = 'Y'
 				) a
-			INNER JOIN [CRM].dbo.Campaign_MassEmail b ON a.IdCampaign = b.IdCampaign
-			INNER JOIN [CRM].dbo.EmailTemplate ET ON b.IdEmailTemplate = ET.IdEmailTemplate
+			INNER JOIN dbo.Campaign_MassEmail b ON a.IdCampaign = b.IdCampaign
+			INNER JOIN dbo.EmailTemplate ET ON b.IdEmailTemplate = ET.IdEmailTemplate
 			WHERE IdListing = @IdListing
 		END
 	END

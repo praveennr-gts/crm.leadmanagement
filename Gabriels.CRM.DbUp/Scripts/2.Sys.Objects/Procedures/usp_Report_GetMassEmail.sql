@@ -1,9 +1,11 @@
+SET ANSI_NULLS ON
+GO
 
 SET QUOTED_IDENTIFIER ON
 GO
 
 IF OBJECT_ID('usp_Report_GetMassEmail') IS NOT NULL
-    DROP PROCEDURE usp_Report_GetMassEmail
+	DROP PROCEDURE usp_Report_GetMassEmail
 GO
 
 CREATE PROCEDURE [dbo].[usp_Report_GetMassEmail]
@@ -75,8 +77,8 @@ AS
 			 
 	    INTO  #U 
 		from #T a
-		LEFT JOIN appuser b WITH (NOLOCK) 
-		ON a.CreatedBy = b.IdRecord 
+		LEFT JOIN [vw_AppUser_AppUserContexts] b WITH (NOLOCK) 
+		ON a.CreatedBy = b.IdAgent 
 		AND a.IdAccountGroup   = b.IdAccountGroup
 		WHERE b.IdAccountGroup IS NOT NULL
 
@@ -175,5 +177,5 @@ END
 
 
 GO
-
-GRANT EXEC ON [dbo].usp_Report_GetMassEmail TO [crm]
+GRANT EXECUTE ON [dbo].[usp_Report_GetMassEmail] TO [crm]
+GO

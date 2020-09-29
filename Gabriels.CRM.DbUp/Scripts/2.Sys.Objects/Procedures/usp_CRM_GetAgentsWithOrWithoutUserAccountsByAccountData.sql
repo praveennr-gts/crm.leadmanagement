@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_CRM_GetAgentsWithOrWithoutUserAccountsByAccountData') IS NOT N
 	DROP PROCEDURE usp_CRM_GetAgentsWithOrWithoutUserAccountsByAccountData
 GO
 
-CREATE PROCEDURE [dbo].usp_CRM_GetAgentsWithOrWithoutUserAccountsByAccountData @IdAccountGroup INT
+CREATE PROCEDURE [dbo].[usp_CRM_GetAgentsWithOrWithoutUserAccountsByAccountData] @IdAccountGroup INT
 	,@IdAccount INT
 	,@IdAppUserContext INT
 	,@SearchTerm VARCHAR(50) = NULL
@@ -56,13 +56,18 @@ BEGIN
 		AND IdAccount = @IdAccount
 
 	INSERT INTO @IdConsultants
-	
-SELECT A.IdRecord FROM Appuser A INNER JOIN AppUser_Contexts AC ON A.IdAppUser = AC.IdAppUser AND AC.IsDefault = 1
-INNER JOIN AppUser_Context_Roles ACR ON AC.IdAppUserContext = ACR.IdAppUserContext
-INNER JOIN RolePermissions RP ON RP.IdRole = ACR.IdRole 
-INNER JOIN [Permissions] P ON P.IdPermission = RP.IdPermission
-WHERE A.IdAccountGroup = @IdAccountGroup ANd A.Active = 'Y' AND P.[Key] IN('has-city-realty-consultant-behavior','has-clearing-center-consultant-behavior')
-AND A.AccountHierarchy LIKE @AccountHierarchy+ '%'
+	SELECT A.IdAgent
+	FROM [vw_AppUser_AppUserContexts] A
+	INNER JOIN AppUser_Context_Roles ACR ON A.IdAppUserContext = ACR.IdAppUserContext
+	INNER JOIN RolePermissions RP ON RP.IdRole = ACR.IdRole
+	INNER JOIN [Permissions] P ON P.IdPermission = RP.IdPermission
+	WHERE A.IdAccountGroup = @IdAccountGroup
+		AND A.Active = 'Y'
+		AND P.[Key] IN (
+			'has-city-realty-consultant-behavior'
+			,'has-clearing-center-consultant-behavior'
+			)
+		AND A.AccountHierarchy LIKE @AccountHierarchy + '%'
 
 	SELECT *
 	INTO #Cache_Agent_ContactInfo_Temp
@@ -73,8 +78,8 @@ AND A.AccountHierarchy LIKE @AccountHierarchy+ '%'
 	WHERE (
 			a.IdWebsite = @IdWebsite
 			OR CCRM.CorpIdWebsite IS NOT NULL
-			)	 AND C.[Value] IS NULL
-	
+			)
+		AND C.[Value] IS NULL
 
 	SELECT IdAgent
 	INTO #Cache_AgentTeamIdAgents
@@ -108,11 +113,12 @@ AND A.AccountHierarchy LIKE @AccountHierarchy+ '%'
 			ELSE 1
 			END
 	FROM dbo.#Cache_Agent_ContactInfo_Temp CA
-	LEFT JOIN dbo.Appuser A WITH (NOLOCK) ON CA.IdAgent = A.IdRecord
+	LEFT JOIN dbo.vw_AppUser_AppUserContexts A WITH (NOLOCK) ON CA.IdAgent = A.IdAgent
 		AND CA.IdAccountGroup = A.IdAccountGroup
 		AND CA.IdAccount = A.IdAccount
 		AND A.Active = 'Y'
 		AND A.RecordType = 2
+		AND A.DefaultContext = 1
 	WHERE (
 			CA.IdAccount = @IdAccount
 			OR @IdAccount = 0
@@ -138,7 +144,7 @@ AND A.AccountHierarchy LIKE @AccountHierarchy+ '%'
 			CA.IdAccount = @IdAccount
 			OR @IdAccount = 0
 			OR CA.AccountHierarchy LIKE @AccountHierarchy + '%'
-			)		
+			)
 		AND (
 			ISNULL(@IdAgent, '') = ''
 			OR (',' + @IdAgent + ',') LIKE ('%,' + CA.IdAgent + ',%')
