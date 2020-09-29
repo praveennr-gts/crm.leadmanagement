@@ -130,7 +130,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			applicationUser.Contexts = await contextsTask;
 
 			var activeContext = applicationUser.Contexts.FirstOrDefault(ctx => ctx.IsActive);
-			SetCurrentContextData(applicationUser, activeContext?.IdAppUserContext ?? 0);
+			await SetCurrentContextData(applicationUser, activeContext?.IdAppUserContext ?? 0);
 
 			var agentInfo = await _accountDAL.GetAgentByIdAppUserContextAsync(applicationUser.CurrentContext.IdAppUserContext);
 			if (agentInfo != null)
@@ -153,7 +153,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			return applicationUser;
 		}
 
-		public async void SetCurrentContextData(ApplicationUser applicationUser, int idAppUserContext = 0)
+		public async Task SetCurrentContextData(ApplicationUser applicationUser, int idAppUserContext = 0)
 		{
 			applicationUser.CurrentContext = idAppUserContext == 0
 				? applicationUser.Contexts.FirstOrDefault(ctx => ctx.IsDefault)
