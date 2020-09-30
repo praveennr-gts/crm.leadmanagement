@@ -22,7 +22,8 @@ namespace Gabriels.CRM.ApplicationService
 			{
 				Website = new Website
 				{
-					IdWebsite = idWebsite
+					IdWebsite = idWebsite,
+					ClientIdWebsite = idWebsite
 				}
 			};
 		}
