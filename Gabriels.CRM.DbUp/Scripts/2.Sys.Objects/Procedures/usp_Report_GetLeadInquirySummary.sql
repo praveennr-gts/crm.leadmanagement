@@ -40,8 +40,9 @@ BEGIN
 
 
 		Select @AccountHierarchy = AccountHierarchy
-			From AppUser WITH(NOLOCK)
+			From AppUser_Contexts WITH(NOLOCK)
 		Where IdAppUser=@IdUser
+		AND IsActive = 1
 		
 		IF EXISTS(SELECT TOP 1 1 FROM Configuration_ContactStatus WHERE IdWebsite=@IdWebsite)
 		SET @IdWebsite_Status=@IdWebsite

@@ -29,8 +29,9 @@ BEGIN
 			END
 
 	SELECT @AccountHierarchy = AccountHierarchy
-	FROM AppUser WITH (NOLOCK)
+	FROM AppUser_Contexts WITH (NOLOCK)
 	WHERE IdAppUser = @IdUser
+	AND IsActive = 1
 
 	--------------------------------------------------------
 	-- Temporary Tables
@@ -75,9 +76,9 @@ BEGIN
 		,[Login Count] = 0
 		,IdAppUser = x.IdAppUser
 		,[OfficeLocation] = ISNULL(CL.AccountAddress1 + ISNULL(', ' + CL.AccountAddressCity, ''), CP.AccountName)
-	FROM dbo.AppUser x WITH (NOLOCK)
+	FROM dbo.vw_AppUser_AppUserContexts x WITH (NOLOCK)
 	INNER JOIN Cache_ParentAccounts cp WITH (NOLOCK) ON x.IdAccountGroup = cp.IdAccountGroup
-		AND x.IdAccount = cp.IdAccount
+		AND x.IdAccount = cp.IdAccount AND x.ActiveContext = 1
 	LEFT JOIN Cache_Accounts_LocationInfo CL WITH (NOLOCK) ON CP.IdAccountGroup = CL.IdAccountGroup
 		AND CP.IdAccount = CL.IdAccount
 	LEFT JOIN Configuration_WebsitePrimaryAccount cwp WITH (NOLOCK) ON cp.ClientIdWebSite = cwp.IdWebsite

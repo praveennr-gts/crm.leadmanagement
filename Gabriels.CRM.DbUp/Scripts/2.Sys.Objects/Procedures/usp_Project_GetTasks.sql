@@ -1,14 +1,15 @@
 SET ANSI_NULLS ON
 GO
+
 SET QUOTED_IDENTIFIER ON
 GO
 
 IF OBJECT_ID('usp_Project_GetTasks') IS NOT NULL
-    DROP PROCEDURE usp_Project_GetTasks
+	DROP PROCEDURE usp_Project_GetTasks
 GO
 
 CREATE PROCEDURE [dbo].[usp_Project_GetTasks]
-	@IdAppUser INT,
+	@IdAppUserContext INT,
 	@Status SMALLINT = NULL,
 	@IdListing  VARCHAR(100)=NULL,
 	@IdTaskType VARCHAR(128)=NULL,	-- comma separated list of ids
@@ -19,11 +20,11 @@ BEGIN
 	SET NOCOUNT ON;
 
 	DECLARE @IdRecordType INT,@IdAccount INT,@IdAccountGroup INT,
-	@IdWebsite INT, @IdClosedTaskStatus INT
+	@IdWebsite INT, @IdClosedTaskStatus INT, @IdAppuser INT
 
-	 
+	 SET @IdAppuser  = (SELECT IdAppuser FROM AppUser_Contexts WHERE IdAppUserContext = @IdAppUserContext)
 
-	SELECT @IdRecordType=RecordType,@IdAccount=IdAccount,@IdAccountGroup=IdAccountGroup FROM AppUser where IdAppUser=@IdAppUser
+	SELECT @IdRecordType=RecordType,@IdAccount=IdAccount,@IdAccountGroup=IdAccountGroup FROM [vw_AppUser_AppUserContexts] where IdAppUser=@IdAppUserContext
 
 	SELECT @IdWebsite=IdWebsite from Cache_ParentAccounts where IdAccount=@IdAccount AND IdAccountGroup=@IdAccountGroup
 
@@ -82,5 +83,5 @@ BEGIN
 END
 
 GO
-
-GRANT EXEC ON [dbo].[usp_Project_GetTasks] TO [crm]
+GRANT EXECUTE ON [dbo].[usp_Project_GetTasks] TO [crm]
+GO

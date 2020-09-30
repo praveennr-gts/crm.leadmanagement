@@ -11,7 +11,7 @@ GO
 CREATE PROCEDURE [dbo].[usp_CRM_CreateCalendarEvent] @IdAccountGroup INT
 	,@IdAccount INT
 	,@IdAgent VARCHAR(200)
-	,@IdAppUser INT
+	,@IdAppUserContext INT
 	,@IdEventType INT
 	,@Title VARCHAR(500)
 	,@Description VARCHAR(MAX)
@@ -41,10 +41,13 @@ BEGIN
 		,@IdAccountGroup1 INT
 		,@IdCalendarEvent INT
 		,@AccountHierarchy NVARCHAR(200)
+		,@IdAppuser INT
+
+	SET @IdAppuser = (SELECT IdAppuser FROM AppUser_Contexts WHERE IdAppUserContext = @IdAppUserContext)
 
 	SELECT @AccountHierarchy = AccountHierarchy
-	FROM AppUser
-	WHERE IdAppUser = @IdAppUser
+	FROM AppUser_Contexts
+	WHERE IdAppUserContext  = @IdAppUserContext
 
 	-------------------------------------------------------------------------------------------		
 	IF @IdContact IS NULL
@@ -79,7 +82,8 @@ BEGIN
 		,B.IdAccountGroup
 		,COUNT(*)
 	FROM [AppUser_ExchangeSync] A WITH (NOLOCK)
-	INNER JOIN AppUser B WITH (NOLOCK) ON a.IdAppUser = b.IdAppUser
+	INNER JOIN AppUser_Contexts  B WITH (NOLOCK) ON a.IdAppUser = b.IdAppUser
+	WHERE IdAppUserContext = @IdAppUserContext
 	GROUP BY B.IdAccount
 		,B.IdAccountGroup
 
@@ -188,7 +192,5 @@ UNION
 		SELECT @IdCalendarEvent AS IdCalendarEvent
 END
 GO
-
-GRANT EXEC
-	ON [dbo].usp_CRM_CreateCalendarEvent
-	TO [crm]
+GRANT EXECUTE ON [dbo].[usp_CRM_CreateCalendarEvent] TO [crm]
+GO

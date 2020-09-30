@@ -8,7 +8,8 @@ IF OBJECT_ID('usp_CRM_GetAgentsDetailsByIds') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetAgentsDetailsByIds
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_GetAgentsDetailsByIds] @IdWebsite INT
+CREATE PROCEDURE [dbo].[usp_CRM_GetAgentsDetailsByIds]
+	@IdWebsite INT
 	,@IdAgents NVarCharTVP READONLY
 AS
 BEGIN
@@ -73,10 +74,11 @@ BEGIN
 	INNER JOIN dbo.Cache_ParentAccounts d WITH (NOLOCK) ON a.IdAccount = d.IdAccount
 		AND a.IdAccountGroup = d.IdAccountGroup
 	LEFT JOIN US_Abbreviations Us WITH (NOLOCK) ON a.AccountAddressState = Us.[state]
-	INNER JOIN dbo.AppUser b WITH (NOLOCK) ON a.IdAgent = b.IdRecord
+	INNER JOIN dbo.vw_AppUser_AppUserContexts b WITH (NOLOCK) ON a.IdAgent = b.IdAgent
 		AND a.IdAccount = b.IdAccount
 		AND a.IdAccountGroup = b.IdAccountGroup
 		AND b.Active = 'Y'
+		--AND b.DefaultContext = 1
 	LEFT JOIN dbo.AppUser_ProfileInfo API WITH (NOLOCK) ON b.IdAppUser = API.IdAppUser
 	LEFT JOIN [dbo].AgentDesignation AD WITH (NOLOCK) ON a.IdAgent = AD.IdAgent
 	LEFT JOIN dbo.Configuration_AgentData adc WITH (NOLOCK) ON a.IdWebsite = adc.IdWebsite
@@ -90,6 +92,7 @@ BEGIN
 			)
 	ORDER BY a.AgentNameFirst
 END
+
 GO
 
 GRANT EXEC

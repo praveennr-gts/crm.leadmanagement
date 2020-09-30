@@ -8,12 +8,12 @@ IF OBJECT_ID('usp_CRM_UpdateLead') IS NOT NULL
     DROP PROCEDURE usp_CRM_UpdateLead
 GO
 
-create PROCEDURE [dbo].[usp_CRM_UpdateLead]
+CREATE PROCEDURE [dbo].[usp_CRM_UpdateLead]
 	@IdLead INT,
 	@Comments NVARCHAR(MAX),
 	@IdLeadStatus INT,
 	@IdLeadType INT,
-	@AuthenticationToken VARCHAR(500) = NULL,
+	@IdAppUserContext INT = NULL,
 	@LeadFlag VARCHAR(MAX) = NULL,
 	@IdContact INT
 AS
@@ -38,10 +38,10 @@ BEGIN
 	SELECT
 		@IdAccount			= IdAccount,
 		@IdAccountGroup		= IdAccountGroup,
-		@IdAgent			= CASE WHEN RecordType = 2 THEN IdRecord ELSE NULL END,
+		@IdAgent			= CASE WHEN RecordType = 2 THEN IdAgent ELSE NULL END,
 		@RecordType			= RecordType
-	FROM dbo.AppUser
-	WHERE AuthenticationToken = @AuthenticationToken
+	FROM dbo.vw_AppUser_AppUserContexts
+	WHERE IdAppUserContext = @IdAppUserContext
 
 
 	SET	@IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup,@IdAccount) 

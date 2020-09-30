@@ -28,8 +28,8 @@ BEGIN
 		@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount),
 		@IdAccountGroup = IdAccountGroup,
 		@AccountHierarchy = AccountHierarchy
-	FROM AppUser WITH (NOLOCK)
-	WHERE IdRecord = @IdAgent
+	FROM vw_AppUser_AppUserContexts WITH (NOLOCK)
+	WHERE IdAgent = @IdAgent
 
 	SELECT 
 		@IdWebsite = ClientIdWebSite
@@ -229,7 +229,7 @@ BEGIN
 		INNER JOIN ContactTypes ct
 			ON a.IdContact = ct.IdContact
 			AND ct.IdContactType = 5 --Residential Buyer
-		INNER JOIN BuyerPreference e WITH (NOLOCK) 
+		INNER JOIN ContactPreference e WITH (NOLOCK) 
 			ON a.idcontact = e.IdContact	
 		INNER JOIN ContactLocation cl WITH (NOLOCK) 
 			ON a.IdContact = cl.IdContact

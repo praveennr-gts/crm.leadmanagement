@@ -9,7 +9,7 @@ IF OBJECT_ID('usp_CRM_GetQuickSearchResult') IS NOT NULL
 GO
 
 CREATE PROCEDURE [dbo].[usp_CRM_GetQuickSearchResult] @Term VARCHAR(100)
-	,@AuthenticationToken VARCHAR(500)
+	,@IdAppUserContext INT
 AS
 BEGIN
 	DECLARE @IdUser VARCHAR(500)
@@ -21,12 +21,12 @@ BEGIN
 		,@IdAccountGroup = IdAccountGroup
 		,@IdUser = CASE 
 			WHEN RecordType = 2
-				THEN IdRecord
+				THEN IdAgent
 			ELSE NULL
 			END
 		,@AccountHierarchy = AccountHierarchy
-	FROM dbo.AppUser
-	WHERE AuthenticationToken = @AuthenticationToken
+	FROM dbo.AppUser_Contexts
+	WHERE IdAppUserContext = @IdAppUserContext
 
 	SET @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
 

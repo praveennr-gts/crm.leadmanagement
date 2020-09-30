@@ -408,8 +408,8 @@ BEGIN
 							,a.AgentUrl
 							,a.AgentPhoto
 						FROM dbo.Cache_Agent a WITH (NOLOCK)
-						INNER JOIN appuser b WITH (NOLOCK) ON a.idagent = b.idrecord
-						WHERE IdAgent = @NewIdAgent
+						INNER JOIN vw_AppUser_AppUserContexts b WITH (NOLOCK) ON a.idagent = b.IdAgent
+						WHERE a.IdAgent = @NewIdAgent
 							AND a.IdAccountGroup = b.IdAccountGroup
 							AND a.IdAccount = b.IdAccount
 							AND a.IdAccountGroup = @IdAccountGroup
@@ -570,7 +570,7 @@ BEGIN
 								END
 							,BCCAddress = @BCCAddress
 							,[Subject] = @Subject
-							,Body = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(@Message, '{{LeadRoutingCode}}', @VerificationCode + '~' + IdAgent), '{{EmailServiceUrl}}', dbo.udf_CRM_GetEnvironmentVariable('EmailServiceUrl')), '{{AgentName}}', AgentNameFirst), '{{TemplateHeaderLogo}}', @TemplateHeaderLogo), '{{ListingAddress}}', ISNULL(@ListingAddress, '')), '{{LeadType}}', ISNULL(@LeadType, '')), '{{ContactName}}', ISNULL(@ContactName, '')), '{{Title}}', ISNULL(@ListingAddress, '')), '{{{Message}}}', ISNULL(@ListingNote, '')), '{{AgentPhoto}}', ISNULL(AgentPhoto, '')), '{{AgentTitle}}', ISNULL(AgentTitle, '')), '{{AgentPhonePrimary}}', ISNULL(AgentPhonePrimary, '')), '{{AgentPhoneOffice}}', ISNULL(AgentPhoneOffice, '')), '{{AgentEmail}}', ISNULL(AgentEmail, '')), '{{AgentUrl}}', ISNULL(AgentUrl, ''))
+							,Body = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(@Message, '{{LeadRoutingCode}}', @VerificationCode + '~' + a.IdAgent), '{{EmailServiceUrl}}', dbo.udf_CRM_GetEnvironmentVariable('EmailServiceUrl')), '{{AgentName}}', AgentNameFirst), '{{TemplateHeaderLogo}}', @TemplateHeaderLogo), '{{ListingAddress}}', ISNULL(@ListingAddress, '')), '{{LeadType}}', ISNULL(@LeadType, '')), '{{ContactName}}', ISNULL(@ContactName, '')), '{{Title}}', ISNULL(@ListingAddress, '')), '{{{Message}}}', ISNULL(@ListingNote, '')), '{{AgentPhoto}}', ISNULL(AgentPhoto, '')), '{{AgentTitle}}', ISNULL(AgentTitle, '')), '{{AgentPhonePrimary}}', ISNULL(AgentPhonePrimary, '')), '{{AgentPhoneOffice}}', ISNULL(AgentPhoneOffice, '')), '{{AgentEmail}}', ISNULL(AgentEmail, '')), '{{AgentUrl}}', ISNULL(AgentUrl, ''))
 							,Headers = ''
 							,Attachments = ''
 							,DateCreated = GETDATE()
@@ -587,7 +587,7 @@ BEGIN
 								END
 							,IsPriority = 1
 						FROM Cache_Agent a WITH (NOLOCK)
-						INNER JOIN appuser b WITH (NOLOCK) ON a.IdAgent = b.IdRecord
+						INNER JOIN vw_AppUser_AppUserContexts b WITH (NOLOCK) ON a.IdAgent = b.IdAgent
 						WHERE a.IdWebsite = 562
 							AND a.IdAgent = @LatestNotifiedAgent
 					END

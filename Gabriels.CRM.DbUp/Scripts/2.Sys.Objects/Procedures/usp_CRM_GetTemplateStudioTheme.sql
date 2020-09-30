@@ -21,8 +21,6 @@ BEGIN
 		,@IdAccount INT
 		,@AccountHierarchy NVARCHAR(200)
 		,@CorpIdWebsite INT
-		,@IdRole INT
-		,@EnableAllRegionThemes BIT = 0
 
 	SELECT @Configuration_EnvironmentVariable = VariableValue
 	FROM dbo.Configuration_EnvironmentVariable WITH (NOLOCK)
@@ -30,23 +28,9 @@ BEGIN
 
 	SELECT @IdAccountGroup = a.IdAccountGroup
 		,@IdAccount = a.IdAccount
-		,@AccountHierarchy = b.AccountHierarchy
-		,@IdRole = c.IdRole
+		,@AccountHierarchy = a.AccountHierarchy
 	FROM AppUser_Contexts a WITH (NOLOCK)
-	INNER JOIN AppUser b WITH (NOLOCK) ON a.IdAppUser = b.IdAppUser
-	INNER JOIN AppUser_Context_Roles c ON a.IdAppUserContext = c.IdAppUserContext
-	WHERE a.IdAppUserContext = @IdAppUserContext
-
-	IF EXISTS (
-			SELECT TOP 1 1
-			FROM Roles
-			WHERE IdWebsite = 170
-				AND RoleName = 'Master Admin'
-				AND IdRole = @IdRole
-			)
-	BEGIN
-		SET @EnableAllRegionThemes = 1
-	END
+	WHERE IdAppUserContext = @IdAppUserContext
 
 	SELECT @IdWebsite = ClientIdWebSite
 		,@CorpIdWebsite = IdWebsite
@@ -168,7 +152,6 @@ BEGIN
 						AND (
 							@IdAccount = a.IdAccount
 							OR @AccountHierarchy LIKE a.AccountHierarchy + '%'
-							OR @EnableAllRegionThemes = 1
 							)
 						)
 					OR (
@@ -201,7 +184,6 @@ BEGIN
 			CP.ClientIdWebSite = @IdWebsite
 			OR CCRM.RegionIdWebsite IS NOT NULL
 			OR a.IdAccount = 0
-			OR @EnableAllRegionThemes = 1
 			)
 	ORDER BY IdAccountGroup DESC
 		,IdAccount DESC

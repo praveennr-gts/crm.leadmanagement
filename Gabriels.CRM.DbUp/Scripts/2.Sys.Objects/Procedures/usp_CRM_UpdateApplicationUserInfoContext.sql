@@ -1,13 +1,12 @@
 SET ANSI_NULLS ON
 GO
+
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF EXISTS (SELECT 1 FROM sysobjects WHERE id = object_id(N'[dbo].[usp_CRM_UpdateApplicationUserInfoContext]') AND OBJECTPROPERTY(id, N'IsProcedure') = 1 )
-BEGIN
-    DROP PROCEDURE [dbo].[usp_CRM_UpdateApplicationUserInfoContext]
-END
-GO 
+IF OBJECT_ID('usp_CRM_UpdateApplicationUserInfoContext') IS NOT NULL
+	DROP PROCEDURE usp_CRM_UpdateApplicationUserInfoContext
+GO
 
 CREATE PROCEDURE [dbo].[usp_CRM_UpdateApplicationUserInfoContext]
 	@IdAppUser INT,
@@ -27,9 +26,12 @@ BEGIN
 
 	UPDATE dbo.AppUser_Contexts 
 	 SET IsActive = 1
-	WHERE IdAppUserContext=@IdAppUserContext
+	WHERE IdAppUserContext=@IdAppUserContext	
 	
-END	
+END
+
 GO
 
-GRANT EXEC ON [dbo].[usp_CRM_UpdateApplicationUserInfoContext] TO [crm]
+GRANT EXEC
+	ON [dbo].usp_CRM_UpdateApplicationUserInfoContext
+	TO [crm]

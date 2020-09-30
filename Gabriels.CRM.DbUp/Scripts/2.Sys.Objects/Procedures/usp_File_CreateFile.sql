@@ -11,24 +11,24 @@ GO
 CREATE PROCEDURE [dbo].[usp_File_CreateFile]
 	@IdFileType INT,
 	@IdParentFile INT = 0,
-	@AuthenticationToken VARCHAR(500)=NULL,
 	@FileName VARCHAR(500),
 	@Url VARCHAR(500),
 	@Tag VARCHAR(50) = '',
-	@IdAppUser INT=0
+	@IdAppUserContext INT
 AS
 BEGIN
 	DECLARE @IdAgent AS VARCHAR(50)
 	DECLARE @IdAccount AS INT
 	DECLARE @IdAccountGroup AS INT,
 	@AccountHierarchy NVARCHAR(200),
-	@IsSharedWithAgents BIT=0
+	@IsSharedWithAgents BIT=0,
+	@IdAppUser INT
 	
 	SELECT @IdAccount = IdAccount, @IdAccountGroup = IdAccountGroup,
-	@IdAgent = CASE WHEN RecordType = 2 THEN IdRecord ELSE '' END,
+	@IdAgent = CASE WHEN RecordType = 2 THEN IdAgent ELSE '' END,
 	@AccountHierarchy=AccountHierarchy,
 	@IdAppUser=IdAppUser
-	FROM dbo.AppUser WHERE IdAppUser = @IdAppUser OR AuthenticationToken=@AuthenticationToken
+	FROM dbo.AppUser_Contexts WHERE IdAppUserContext = @IdAppUserContext
 
 	IF EXISTS(Select TOP 1 1 FROM AppUser_Features
 	WHERE IdAppUser=@IdAppUser AND [dbo].[udf_CRM_GetConfigurationInfoKeyValue](Features, 'enableFileShareToAgents')='true')
@@ -89,4 +89,4 @@ GO
 
 GRANT EXEC
 	ON [dbo].usp_File_CreateFile
-	TO [crm]
+	TO [crm] 

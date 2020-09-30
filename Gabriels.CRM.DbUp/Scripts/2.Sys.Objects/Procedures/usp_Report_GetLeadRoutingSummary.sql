@@ -30,8 +30,8 @@ BEGIN
 		END
 
 	Select @AccountHierarchy = AccountHierarchy
-	From AppUser WITH(NOLOCK)
-	Where IdAppUser=@IdUser
+	From AppUser_Contexts WITH(NOLOCK)
+	Where IdAppuserContext=@IdUser
 
 
 	-------------------------------Lead Routing Details-----------------------------------------------
@@ -111,8 +111,5 @@ END
 
 
 GO
-
-GRANT EXEC
-	ON [dbo].usp_Report_GetLeadRoutingSummary
-	TO [crm]
-
+GRANT EXECUTE ON [dbo].[usp_Report_GetLeadRoutingSummary] TO [crm]
+GO

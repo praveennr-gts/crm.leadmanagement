@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_CRM_GetPMPProjectDetailsQuickSearchResults') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetPMPProjectDetailsQuickSearchResults
 GO
 
-CREATE PROCEDURE usp_CRM_GetPMPProjectDetailsQuickSearchResults @IdAppUser INT
+CREATE PROCEDURE usp_CRM_GetPMPProjectDetailsQuickSearchResults @IdAppUserContext INT
 	,@SearchTerm VARCHAR(30)
 	,@ResultCount INT = 5
 AS
@@ -17,16 +17,18 @@ BEGIN
 		,@IdAccount INT
 		,@IdAgent VARCHAR(30)
 		,@IdWebsite INT
+		,@IdAppUser INT
 
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
 		,@IdAgent = CASE 
 			WHEN Recordtype = 2
-				THEN IdRecord
+				THEN IdAgent
 			ELSE NULL
 			END
-	FROM AppUser WITH (NOLOCK)
-	WHERE IdAppUser = @IdAppUser
+		,@IdAppUser = IdAppUser
+	FROM dbo.vw_AppUser_AppUserContexts WITH (NOLOCK)
+	WHERE IdAppUserContext = @IdAppUserContext
 
 	SELECT @IdWebsite = IdWebsite
 	FROM Cache_ParentAccounts WITH (NOLOCK)
@@ -44,9 +46,9 @@ BEGIN
 			OR ',' + ISNULL(T.Watchers, '') + ',' LIKE '%,' + CAST(@IdAppUser AS VARCHAR(10)) + ',%'
 			OR (
 				T.Reporter = @IdAppUser
-				AND dbo.udf_IsUserAuthorized(@IdAppUser, 'view-pmp-task') = 1
+				AND dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'view-pmp-task') = 1
 				)
-			OR dbo.udf_IsUserAuthorized(@IdAppUser, 'view-all-pmp-task-admin') = 1
+			OR dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'view-all-pmp-task-admin') = 1
 			)
 		AND T.Active = 1
 		AND T.IdWebsite = @IdWebsite

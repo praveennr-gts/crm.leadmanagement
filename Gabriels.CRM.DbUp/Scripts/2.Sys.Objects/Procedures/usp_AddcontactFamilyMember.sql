@@ -49,6 +49,7 @@ BEGIN
 			,@ContactName VARCHAR(100)
 			,@CalendarTitle VARCHAR(500)
 			,@IdLead INT
+			,@IdAppUserContext INT
 
 		SELECT @IdAgent = IdAgent
 			,@IdAccountGroup = IdAccountGroup
@@ -62,10 +63,11 @@ BEGIN
 		WHERE IdContact = @IdContact
 
 		SELECT @IdAppUser = IdAppuser
-		FROM AppUser
+				,@IdAppUserContext = IdAppUserContext 
+		FROM [vw_AppUser_AppUserContexts]
 		WHERE IdAccountGroup = @IdAccountGroup
 			AND dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @IdAccount
-			AND IdRecord = @IdAgent
+			AND IdAgent = @IdAgent
 			AND Active = 'Y'
 
 		IF @IdAppUser > 0
@@ -116,7 +118,7 @@ BEGIN
 			EXEC usp_CRM_CreateCalendarEvent @IdAccountGroup = @IdAccountGroup
 				,@IdAccount = @IdAccount
 				,@IdAgent = @IdAgent
-				,@IdAppUser = @IdAppUser
+				,@IdAppUserContext = @IdAppUserContext
 				,@IdEventType = 10
 				,@Title = @CalendarTitle
 				,@Description = @CalendarTitle
@@ -131,7 +133,5 @@ BEGIN
 			
 END
 GO
-
-GRANT EXEC
-	ON [dbo].usp_AddContactFamilyMember
-	TO [crm]
+GRANT EXECUTE ON [dbo].[usp_AddContactFamilyMember] TO [crm]
+GO

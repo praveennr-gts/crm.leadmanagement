@@ -24,7 +24,7 @@ BEGIN
 				INNER JOIN Roles r ON cr.IdRole = r.IdRole
 				INNER JOIN RolePermissions rp ON r.IdRole = rp.IdRole
 				INNER JOIN Permissions p ON rp.IdPermission = p.IdPermission
-				WHERE c.IdAppUser = @idAppUser AND p.[Key] = @permission))
+				WHERE c.IdAppUser = @idAppUser AND 1 = CASE WHEN c.IsActive = 1 THEN 1 ELSE c.IsDefault END AND p.[Key] = @permission))
 	BEGIN
 		RETURN 1;
 	END
@@ -32,4 +32,3 @@ BEGIN
 	RETURN 0;
 END
 GO
-

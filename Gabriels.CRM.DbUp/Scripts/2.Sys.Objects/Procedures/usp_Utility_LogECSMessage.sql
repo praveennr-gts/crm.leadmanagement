@@ -8,15 +8,23 @@ IF OBJECT_ID('usp_Utility_LogECSMessage') IS NOT NULL
 	DROP PROCEDURE usp_Utility_LogECSMessage
 GO
 
-CREATE PROCEDURE [dbo].[usp_Utility_LogECSMessage] @IdAppUser INT
+CREATE PROCEDURE [dbo].[usp_Utility_LogECSMessage] @IdAppUserContext INT
 	,@ContactEmail VARCHAR(200)
 	,@Message VARCHAR(MAX)
-	,@IdAccountGroup INT = NULL
-	,@IdAccount INT = NULL
 AS
 BEGIN
 	DECLARE @AgentEmail VARCHAR(200)
-	SET @AgentEmail = (SELECT TOP 1 Email FROM AppUser WHERE IdAppUser = @IdAppUser)
+		,@IdAccount INT
+		,@IdAccountGroup INT
+		,@IdAgent VARCHAR(50)
+
+	SELECT @AgentEmail = Email
+		,@IdAccount = IdAccount
+		,@IdAccountGroup = IdAccountGroup
+		,@IdAgent = IdAgent
+	FROM dbo.vw_AppUser_AppUserContexts
+	WHERE IdAppUserContext = @IdAppUserContext
+
 	--------------------------------------------------------------------
 	-- TEMP LOG
 	---------------------------------------------------------------------
@@ -42,8 +50,7 @@ BEGIN
 	--------------------------------------------------------------------
 	-- TEMP VARIABLES
 	---------------------------------------------------------------------
-	DECLARE @IdAgent VARCHAR(100)
-		,@IdWebsite INT
+	DECLARE @IdWebsite INT
 		,@IdContact INT
 		,@IdLead INT
 		,@IdLeadActivity INT
@@ -51,13 +58,6 @@ BEGIN
 		,@MaxId INT
 		,@ContactEmailTemp VARCHAR(200)
 		,@Body VARCHAR(MAX) = ''
-
-	SELECT @IdAccount = IdAccount
-		,@IdAccountGroup = IdAccountGroup
-		,@IdAgent = IdRecord
-	FROM AppUser Au WITH (NOLOCK)
-	INNER JOIN AppUser_ExchangeSync Aue WITH (NOLOCK) ON Au.IdAppUser = Aue.IdAppUser
-	WHERE Au.IdAppUser =  @IdAppUser
 
 	CREATE TABLE #IdLeadActivities (IdLeadActivity INT)
 

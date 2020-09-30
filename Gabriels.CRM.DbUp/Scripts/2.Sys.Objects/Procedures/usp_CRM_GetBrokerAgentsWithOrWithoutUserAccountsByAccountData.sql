@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_CRM_GetBrokerAgentsWithOrWithoutUserAccountsByAccountData ') I
 	DROP PROCEDURE usp_CRM_GetBrokerAgentsWithOrWithoutUserAccountsByAccountData
 GO
 
-CREATE PROCEDURE [dbo].usp_CRM_GetBrokerAgentsWithOrWithoutUserAccountsByAccountData @IdAccountGroup INT
+CREATE PROCEDURE [dbo].[usp_CRM_GetBrokerAgentsWithOrWithoutUserAccountsByAccountData] @IdAccountGroup INT
 	,@IdAccount INT
 	,@IdAppUserContext INT
 	,@SearchTerm VARCHAR(50) = NULL
@@ -26,10 +26,9 @@ BEGIN
 		AND IdAccount = @IdAccount
 
 	INSERT INTO @IdConsultants
-	SELECT A.IdRecord
-	FROM Appuser A
-	INNER JOIN AppUser_Contexts AC ON A.IdAppUser = AC.IdAppUser AND AC.IsDefault = 1
-	INNER JOIN AppUser_Context_Roles ACR ON AC.IdAppUserContext = ACR.IdAppUserContext
+	SELECT A.IdAgent
+	FROM vw_AppUser_AppUserContexts A
+	INNER JOIN AppUser_Context_Roles ACR ON A.IdAppUserContext = ACR.IdAppUserContext
 	INNER JOIN RolePermissions RP ON RP.IdRole = ACR.IdRole
 	INNER JOIN [Permissions] P ON P.IdPermission = RP.IdPermission
 	WHERE A.IdAccountGroup = @IdAccountGroup
@@ -72,11 +71,12 @@ BEGIN
 			ELSE 1
 			END
 	FROM #Cache_Agent_ContactInfo_Temp CA
-	LEFT JOIN dbo.Appuser A WITH (NOLOCK) ON CA.IdAgent = A.IdRecord
+	LEFT JOIN dbo.vw_AppUser_AppUserContexts A WITH (NOLOCK) ON CA.IdAgent = A.IdAgent
 		AND CA.IdAccountGroup = A.IdAccountGroup
 		AND CA.IdAccount = A.IdAccount
 		AND A.Active = 'Y'
 		AND A.RecordType = 2
+		AND A.DefaultContext = 1
 	WHERE (
 			CA.IdAccount = @IdAccount
 			OR @IdAccount = 0
@@ -93,7 +93,7 @@ BEGIN
 			CA.IdAccount = @IdAccount
 			OR @IdAccount = 0
 			OR CA.AccountHierarchy LIKE @AccountHierarchy + '%'
-			)		
+			)
 END
 GO
 

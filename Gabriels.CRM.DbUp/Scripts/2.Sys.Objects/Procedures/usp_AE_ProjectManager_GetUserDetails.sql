@@ -26,20 +26,21 @@ BEGIN
 		,ISNULL(a.LastName, '') AS 'LastName'
 		,a.Email
 		,a.IdAppUser
-		,a.IdRecord
+		,a.IdAgent as IdRecord
 		,a.RecordType
 		,ISNULL(a.ContactEmail, '') AS 'ContactEmail'
 		,ISNULL(a.ContactWebsite, '') AS 'ContactWebsite'
 		,ISNULL(a.ContactMobile, '') AS 'ContactMobile'
 		,AgentPhoto = ISNULL(c.ProfileImageUrl, ISNULL(b.AgentPhoto, ''))
-	FROM dbo.AppUser a
+	FROM dbo.vw_AppUser_AppUserContexts a
 	LEFT JOIN dbo.Cache_Agent b ON a.IdAccount = b.IdAccount
 		AND a.IdAccountGroup = b.IdAccountGroup
-		AND a.IdRecord = b.IdAgent
+		AND a.IdAgent = b.IdAgent
 		AND b.IdWebsite = @IdWebsite
 	LEFT JOIN AppUser_ProfileInfo c ON a.IdAppUser = c.IdAppUser
 	WHERE dbo.udf_CRM_GetPrimaryAccount(a.IdAccountGroup, a.IdAccount) = @IdAccount
 		AND Active = 'Y'
+		AND a.DefaultContext = 1
 	ORDER BY a.FirstName
 END
 GO

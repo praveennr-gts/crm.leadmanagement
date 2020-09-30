@@ -62,7 +62,7 @@ BEGIN
 		,ISNULL(SoldListings, 0) + (ISNULL(h.count, 0) * 0.75) AS 'ranking score'
 	FROM #AgentListings a
 	INNER JOIN #AgentListingCountTotal h ON a.IdAgent = h.IdAgent
-	INNER JOIN AppUser ap ON a.IdAgent = ap.IdRecord
+	INNER JOIN vw_AppUser_AppUserContexts ap ON a.IdAgent = ap.IdAgent
 		AND Active = 'Y'
 		AND ap.IdAccountGroup = 526
 	ORDER BY ISNULL(SoldListings, 0) + (ISNULL(h.count, 0) * 0.75) DESC

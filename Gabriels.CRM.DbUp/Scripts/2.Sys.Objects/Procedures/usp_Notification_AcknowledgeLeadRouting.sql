@@ -33,6 +33,7 @@ BEGIN
 		,@UserAccountHierarchy NVARCHAR(200)
 		,@ActivityType INT
 		,@NoOfRoutes INT
+		,@IdAppUserContext INT
 
 	----------------------------------------------------------------------------------------
 	-- Split VerificationCode In Components
@@ -125,29 +126,31 @@ BEGIN
 					)
 			BEGIN
 				SELECT @RoleName = RoleName
-					,@UserIdAccount = d.IdAccount
-					,@UserAccountHierarchy = d.AccountHierarchy
+					,@UserIdAccount = c.IdAccount
+					,@UserAccountHierarchy = c.AccountHierarchy
 				FROM Roles a
 				INNER JOIN AppUser_Context_Roles b ON a.IdRole = b.IdRole
 				INNER JOIN AppUser_Contexts c ON b.IdAppUserContext = c.IdAppUserContext
-				INNER JOIN AppUser d ON c.IdAppUser = d.IdAppUser
-				WHERE d.IdAppUser = @IdAppUser
+				WHERE c.IdAppUser = @IdAppUser
 
 				SET @IdAgent = NULL
 			END
 			ELSE
 			BEGIN
 				SELECT @RoleName = RoleName
-					,@UserIdAccount = d.IdAccount
-					,@UserAccountHierarchy = d.AccountHierarchy
-					,@IdAppUser = d.IdAppUser
+					,@UserIdAccount = c.IdAccount
+					,@UserAccountHierarchy = c.AccountHierarchy
+					,@IdAppUser = c.IdAppUser
 				FROM Roles a
 				INNER JOIN AppUser_Context_Roles b ON a.IdRole = b.IdRole
 				INNER JOIN AppUser_Contexts c ON b.IdAppUserContext = c.IdAppUserContext
-				INNER JOIN AppUser d ON c.IdAppUser = d.IdAppUser
-				WHERE d.IdRecord = @IdAgent
-					AND d.IdAccountGroup = @IdAccountGroup
+				WHERE c.IdAgent = @IdAgent
+					AND c.IdAccountGroup = @IdAccountGroup
 			END
+
+			SELECT @IdAppUserContext = IdAppUserContext
+			FROM AppUser_Contexts
+			WHERE @IdAppUser = IdAppUser
 
 			IF @RoleName = 'City Realty Manager'
 			BEGIN
@@ -279,7 +282,7 @@ BEGIN
 				,@IdRecord = ''
 				,@Comments = 'Automated Lead Routing Completed.'
 				,@IdContact = @IdContact
-				,@IdAppUser = @IdAppUser
+				,@IdAppUserContext = @IdAppUserContext
 		END
 	END
 	ELSE

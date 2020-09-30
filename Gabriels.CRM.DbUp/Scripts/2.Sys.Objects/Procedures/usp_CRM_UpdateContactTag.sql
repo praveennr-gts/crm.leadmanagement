@@ -10,7 +10,7 @@ GO
 
 CREATE PROCEDURE [dbo].[usp_CRM_UpdateContactTag] @Name VARCHAR(100)
 	,@IsPredefined BIT
-	,@IdAppUser INT
+	,@IdAppUserContext INT
 	,@IdTag INT
 	,@IsRestricted BIT = NULL
 	,@IsCompany BIT = 0
@@ -21,11 +21,13 @@ BEGIN
 		,@IdAccount INT
 		,@Duplicated_IdTag INT = NULL
 		,@Data VARCHAR(MAX)
+		,@IdAppUser INT
 
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
+		,@IdAppUser = IdAppUser
 	FROM dbo.AppUser_Contexts WITH (NOLOCK)
-	WHERE IdAppUser = @IdAppUser AND IsDefault = 1
+	WHERE IdAppUser = @IdAppUserContext
 
 	SELECT @Duplicated_IdTag = IdTag
 	FROM dbo.Configuration_Tags WITH (NOLOCK)
@@ -59,9 +61,9 @@ BEGIN
 			,@Data = @Data
 			,@Action = 'Update'
 
-		IF (dbo.udf_IsUserAuthorized(@IdAppUser, 'manage-predefined-tag') = 1)
-			AND (dbo.udf_IsUserAuthorized(@IdAppUser, 'manage-company-tag') = 1)
-			AND (dbo.udf_IsUserAuthorized(@IdAppUser, 'manage-company-send-only-tag') = 1)
+		IF (dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'manage-predefined-tag') = 1)
+			AND (dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'manage-company-tag') = 1)
+			AND (dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'manage-company-send-only-tag') = 1)
 			UPDATE Configuration_Tags
 			SET NAME = @Name
 				,IsPredefined = @IsPredefined
@@ -70,28 +72,28 @@ BEGIN
 				,IsCompanySendOnly = ISNULL(@IsCompanySendOnly, IsCompanySendOnly)
 				,[key] = Lower(dbo.[fn_GenerateSlug](@Name) + '-' + convert(VARCHAR, IdTag))
 			WHERE IdTag = @IdTag
-		ELSE IF (dbo.udf_IsUserAuthorized(@IdAppUser, 'manage-company-tag') = 1)
+		ELSE IF (dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'manage-company-tag') = 1)
 			UPDATE Configuration_Tags
 			SET NAME = @Name
 				,IsCompany = @IsCompany
 				,IsRestricted = ISNULL(@IsRestricted, IsRestricted)
 				,[key] = Lower(dbo.[fn_GenerateSlug](@Name) + '-' + convert(VARCHAR, IdTag))
 			WHERE IdTag = @IdTag
-		ELSE IF (dbo.udf_IsUserAuthorized(@IdAppUser, 'manage-predefined-tag') = 1)
+		ELSE IF (dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'manage-predefined-tag') = 1)
 			UPDATE Configuration_Tags
 			SET NAME = @Name
 				,IsPredefined = @IsPredefined
 				,IsRestricted = ISNULL(@IsRestricted, IsRestricted)
 				,[key] = Lower(dbo.[fn_GenerateSlug](@Name) + '-' + convert(VARCHAR, IdTag))
 			WHERE IdTag = @IdTag
-		ELSE IF (dbo.udf_IsUserAuthorized(@IdAppUser, 'manage-company-send-only-tag') = 1)
+		ELSE IF (dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'manage-company-send-only-tag') = 1)
 			UPDATE Configuration_Tags
 			SET NAME = @Name
 				,IsPredefined = @IsPredefined
 				,IsCompanySendOnly = ISNULL(@IsCompanySendOnly, IsCompanySendOnly)
 				,[key] = Lower(dbo.[fn_GenerateSlug](@Name) + '-' + convert(VARCHAR, IdTag))
 			WHERE IdTag = @IdTag
-		ELSE IF (dbo.udf_IsUserAuthorized(@IdAppUser, 'add-edit-tags') = 1)
+		ELSE IF (dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'add-edit-tags') = 1)
 			UPDATE Configuration_Tags
 			SET NAME = @Name
 				,[key] = Lower(dbo.[fn_GenerateSlug](@Name) + '-' + convert(VARCHAR, IdTag))

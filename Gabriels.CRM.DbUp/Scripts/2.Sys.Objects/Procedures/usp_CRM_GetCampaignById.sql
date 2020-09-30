@@ -9,7 +9,7 @@ IF OBJECT_ID('usp_CRM_GetCampaignById') IS NOT NULL
 GO
 
 CREATE PROCEDURE [dbo].[usp_CRM_GetCampaignById] @IdCampaign INT
-	,@AuthenticationToken VARCHAR(500) = NULL
+	,@IdAppUserContext INT = NULL
 	,@Status INT = NULL
 AS
 BEGIN
@@ -29,12 +29,12 @@ BEGIN
 		,@IdAccountGroup = IdAccountGroup
 		,@IdAgent = CASE 
 			WHEN RecordType = 2
-				THEN IdRecord
+				THEN IdAgent
 			ELSE NULL
 			END
 		,@AccountHierarchy = AccountHierarchy
-	FROM dbo.AppUser
-	WHERE AuthenticationToken = @AuthenticationToken
+	FROM dbo.vw_AppUser_AppUserContexts
+	WHERE IdAppUserContext = @IdAppUserContext
 
 	SET @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
 
@@ -152,6 +152,8 @@ BEGIN
 		END
 	END
 END
+
+
 GO
 
 GRANT EXEC
