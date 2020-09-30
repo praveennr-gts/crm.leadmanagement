@@ -8,7 +8,8 @@ IF OBJECT_ID('usp_CRM_GetConsultants') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetConsultants
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_GetConsultants] @IdAppUserContext INT
+CREATE PROCEDURE [dbo].[usp_CRM_GetConsultants] 
+	@IdAppUserContext INT
 AS
 BEGIN
 	DECLARE @IdAccount INT
@@ -16,11 +17,11 @@ BEGIN
 		,@Consultant_Permission NVARCHAR(100) = NULL
 		,@AccountHierarchy NVARCHAR(400)
 
-	SELECT @IdAccount = dbo.udf_CRM_GetPrimaryAccount(AC.IdAccountGroup, AC.IdAccount)
+	SELECT 
+		@IdAccount = dbo.udf_CRM_GetPrimaryAccount(AC.IdAccountGroup, AC.IdAccount)
 		,@IdAccountGroup = AC.IdAccountGroup
-		,@AccountHierarchy = A.AccountHierarchy
-	FROM AppUser_Contexts AC WITH (NOLOCK)
-	INNER JOIN AppUser A WITH (NOLOCK) ON AC.IdAppUser = A.IdAppUser
+		,@AccountHierarchy = AC.AccountHierarchy
+	FROM dbo.vw_AppUser_AppUserContexts AC WITH (NOLOCK)	
 	WHERE IdAppUserContext = @IdAppUserContext
 
 	SELECT @Consultant_Permission = CASE 
@@ -48,11 +49,11 @@ BEGIN
 		SELECT @IdAppUserContext = NULL
 	END
 
-	SELECT A.IdAppUser
-		,IdRecord AS IdAgent
-		,A.FirstName + ' ' + A.LastName AS 'Name'
-	FROM AppUser A WITH (NOLOCK)
-	INNER JOIN AppUser_Contexts AC WITH (NOLOCK) ON A.IdAppUser = AC.IdAppUser
+	SELECT 
+		AC.IdAppUser
+		,IdAgent
+		,AC.FirstName + ' ' + AC.LastName AS 'Name'
+	FROM vw_AppUser_AppUserContexts AC WITH (NOLOCK)	
 	INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
 	INNER JOIN RolePermissions RP WITH (NOLOCK) ON ACR.IdRole = RP.IdRole
 	INNER JOIN [Permissions] P WITH (NOLOCK) ON RP.IdPermission = P.IdPermission
@@ -73,10 +74,10 @@ BEGIN
 			)
 		AND (
 			dbo.udf_CRM_GetPrimaryAccount(AC.IdAccountGroup, AC.IdAccount) = @IdAccount
-			OR @AccountHierarchy LIKE A.AccountHierarchy + '%'
+			OR @AccountHierarchy LIKE AC.AccountHierarchy + '%'
 			)
 		AND AC.IdAccountGroup = @IdAccountGroup
-		AND A.Active = 'Y'
+		AND AC.Active = 'Y'
 END
 GO
 

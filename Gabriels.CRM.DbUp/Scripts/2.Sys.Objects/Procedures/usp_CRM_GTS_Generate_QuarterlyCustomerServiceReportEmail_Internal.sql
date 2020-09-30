@@ -1,0 +1,153 @@
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+IF OBJECT_ID('usp_CRM_GTS_Generate_QuarterlyCustomerServiceReportEmail_Internal') IS NOT NULL
+	DROP PROCEDURE usp_CRM_GTS_Generate_QuarterlyCustomerServiceReportEmail_Internal
+GO
+
+CREATE PROCEDURE [dbo].[usp_CRM_GTS_Generate_QuarterlyCustomerServiceReportEmail_Internal] 
+	@IdWebsite INT
+	,@Subject VARCHAR(200)
+	,@Body VARCHAR(MAX)
+AS
+BEGIN
+	SET NOCOUNT ON;
+
+	DECLARE @ClientName VARCHAR(200)
+		,@IdLead INT
+		,@IdAgent VARCHAR(30)
+		,@IdAppUser INT
+		,@IdCampaign INT
+		,@IdContact INT
+		,@AuthenticationToken VARCHAR(500)
+		,@AgentEmail VARCHAR(50)
+		,@Contacts VARCHAR(500)
+
+	declare @Recipient Table (IdContact INT)
+
+	SELECT @IdLead = IdLead
+	FROM GTS_CustomerInfo
+	WHERE IdWebsite = @IdWebsite
+
+	SELECT @ClientName = ISNULL(a.FirstName,'')+' '+ISNULL(a.LastName,'')
+		,@IdAgent = a.IdAgent
+		,@IdContact = a.IdContact
+	FROM Contact a
+	INNER JOIN Lead b ON a.IdContact = b.IdContact
+	WHERE b.IdLead = @IdLead
+
+	Insert Into @Recipient(IdContact) 
+	Select @IdContact
+	UNION
+	Select IdContact
+	From Contact where IdParentContact=@IdContact
+
+	Select @Contacts=STUFF((
+					SELECT ',' + Convert(varchar,IdContact)
+					FROM @Recipient
+					FOR XML PATH('')
+					), 1, 1, '')
+
+
+
+	SET  @IdAppUser = 148
+	SET @AuthenticationToken = '3F29F36C-2346-43BB-9969-16CEAC6C4DE6'
+
+	Select @AgentEmail = Email
+	FROM [vw_AppUser_AppUserContexts]
+	WHERE IdAgent = @IdAgent
+
+	INSERT INTO Campaign (
+		IdCampaignType
+		,NAME
+		,Idlead
+		,Active
+		,DateCreated
+		,CreatedBy
+		,IdAppUser
+		)
+	SELECT 1000
+		,@ClientName + ' ' + 'Gabriels: Coronavirus Update | Seamless Service'
+		,@IdLead
+		,'Y'
+		,getdate()
+		,@IdAgent
+		,@IdAppUser
+
+	SET @IdCampaign = SCOPE_IDENTITY()
+
+	INSERT INTO dbo.Campaign_MassEmail (
+		IdCampaign
+		,PreviewEmailSubject
+		,PreviewEmailHTML
+		,PublicAccessToken
+		)
+	VALUES (
+		@IdCampaign
+		,-- IdCampaign - int
+		@Subject
+		,@Body
+		,-- PreviewEmailHTML - text
+		NEWID()
+		)
+
+	IF @Contacts IS NOT NULL
+	BEGIN
+		INSERT INTO dbo.Queue_DripEmail (
+			IdContacts
+			,IncludeChildrenContactsOnly
+			,AuthenticationToken
+			,IdCampaign
+			,ActivityComments
+			,[Subject]
+			,Body
+			,FromAddress
+			,CCAddress
+			,ProcessStatus
+			,DateCreated
+			,IdAppUser
+			,ReplyToAddress
+			,IdRecords
+			)
+		SELECT @Contacts
+			,-- IdContacts - varchar(max)
+			'Y'
+			,@AuthenticationToken
+			,-- varchar(500)
+			@IdCampaign
+			,-- int
+			'Update from Gabriels Technology Solutions'
+			,-- varchar(max)
+			@Subject
+			,-- varchar(200)
+			@Body
+			,-- varchar(max)
+			'Matt Baren <mbaren@gabriels.net>'
+			,@AgentEmail
+			,-- varchar(4000)
+			(
+				SELECT IdEmailProcessStatus
+				FROM Configuration_EmailProcessStatus
+				WHERE [NAME] = 'ReadyToProcess'
+				)
+			,GETDATE()
+			,@IdAppUser
+			,''
+			,@IdAgent
+
+		DECLARE @IdDripEmail INT = SCOPE_IDENTITY();
+
+		EXEC usp_CRM_Redis_AddDripEmail @IdDripEmail
+	END
+
+	IF @IdContact IS NOT NULL
+		SELECT 1 AS Result
+	ELSE
+		SELECT 0 AS Result
+END
+GO
+GRANT EXEC ON usp_CRM_GTS_Generate_QuarterlyCustomerServiceReportEmail_Internal TO crm
+GO

@@ -27,8 +27,8 @@ BEGIN
 		)
 
 	SELECT @AccountHierarchy = AccountHierarchy
-	FROM AppUser
-	WHERE idappuser = @IdUser
+	FROM AppUser_Contexts
+	WHERE IdAppUserContext = @IdUser
 
 	INSERT INTO @RegionAccountHierarchy (
 		AccountHierarchy
@@ -61,7 +61,7 @@ BEGIN
 
 	SELECT a.*
 	INTO #AppUser
-	FROM AppUser a
+	FROM [vw_AppUser_AppUserContexts] a
 	INNER JOIN Cache_ParentAccounts b ON a.IdAccountGroup = b.IdAccountGroup
 		AND a.IdAccount = b.IdAccount
 	LEFT JOIN @RegionAccountHierarchy AH ON AH.IdAccountGroup = b.IdAccountGroup
@@ -77,7 +77,7 @@ BEGIN
 			)
 		AND a.IdAccount = ISNULL(@IdAccount1, a.IdAccount)
 		AND (
-			a.IdRecord IN (
+			a.IdAgent IN (
 				SELECT Value
 				FROM @IdAgent
 				)
@@ -111,7 +111,7 @@ BEGIN
 		,Count(*) AS ContactCount
 	INTO #ContactCount
 	FROM #AppUser a
-	INNER JOIN Contact B ON a.IdRecord = b.IdAgent
+	INNER JOIN Contact B ON a.IdAgent = b.IdAgent
 	WHERE b.DateCreated >= @StartDate
 		AND b.DateCreated <= @EndDate
 		AND b.IdAccountGroup = @IdAccountGroup
@@ -146,7 +146,7 @@ BEGIN
 		,Count(*) AS ContactCount
 	INTO #ContactCountWithStatus
 	FROM #AppUser a
-	INNER JOIN Contact B ON a.IdRecord = b.IdAgent
+	INNER JOIN Contact B ON a.IdAgent = b.IdAgent
 	INNER JOIN #ContactStatus C ON b.IdContactStatus = c.IdContactStatus
 	WHERE b.DateCreated >= @StartDate
 		AND b.DateCreated <= @EndDate
@@ -368,6 +368,7 @@ BEGIN
 	ORDER BY IdNo
 END
 GO
+
 GRANT EXEC
 	ON [dbo].usp_GetAgentLoginContactStatusReport
 	TO [crm]

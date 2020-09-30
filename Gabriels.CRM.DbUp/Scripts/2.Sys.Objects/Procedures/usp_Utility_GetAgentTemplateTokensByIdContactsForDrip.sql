@@ -8,14 +8,11 @@ IF OBJECT_ID('usp_Utility_GetAgentTemplateTokensByIdContactsForDrip') IS NOT NUL
 	DROP PROCEDURE usp_Utility_GetAgentTemplateTokensByIdContactsForDrip
 GO
 
-CREATE PROCEDURE [dbo].[usp_Utility_GetAgentTemplateTokensByIdContactsForDrip]
-@IdContacts IntTVP READONLY,
-@IdDripEmail INT
-
-As
-Begin
-
-DECLARE @AccountName VARCHAR(500)
+CREATE PROCEDURE [dbo].[usp_Utility_GetAgentTemplateTokensByIdContactsForDrip] @IdContacts IntTVP READONLY
+	,@IdDripEmail INT
+AS
+BEGIN
+	DECLARE @AccountName VARCHAR(500)
 		,@AccountLogo VARCHAR(2000)
 		,@AccountPrimaryContactEmail VARCHAR(500)
 		,@AccountPrimaryContactPhone VARCHAR(100)
@@ -43,11 +40,13 @@ DECLARE @AccountName VARCHAR(500)
 		,@AgentAddressZip VARCHAR(100)
 		,@ProfileRoundelImageUrl VARCHAR(MAX)
 
-
-
-		SELECT @IdAccountGroup = IdAccountGroup
+	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
-		,@IdAgent = CASE WHEN RecordType>2 THEN NULL ELSE IdRecord END
+		,@IdAgent = CASE 
+			WHEN RecordType > 2
+				THEN NULL
+			ELSE IdAgent
+			END
 		,@RecordType = RecordType
 		,@IncludeChildrenContactsOnly = IncludeChildrenContactsOnly
 		,@AppuserName = ISNULL(FirstName, '') + ' ' + ISNULL(LastName, '')
@@ -56,10 +55,10 @@ DECLARE @AccountName VARCHAR(500)
 		,@AgentPhoto = c.ProfileImageUrl
 		,@ProfileRoundelImageUrl = c.ProfileRoundelImageUrl
 	FROM dbo.Queue_DripEmail a WITH (NOLOCK)
-	INNER JOIN dbo.AppUser b WITH (NOLOCK) ON a.AuthenticationToken = B.AuthenticationToken
+	INNER JOIN dbo.vw_AppUser_AppUserContexts b WITH (NOLOCK) ON a.AuthenticationToken = B.AuthenticationToken
 	LEFT JOIN AppUser_ProfileInfo c WITH (NOLOCK) ON b.IdAppUser = c.IdAppUser
 	WHERE a.IdDripEmail = @IdDripEmail
-
+		AND b.DefaultContext = 1
 
 	SELECT @TemplateHeaderLogo = TemplateHeaderLogo
 	FROM dbo.Configuration_Feature WITH (NOLOCK)
@@ -75,7 +74,7 @@ DECLARE @AccountName VARCHAR(500)
 		,@AccountPrimaryContactPhone = COALESCE(a.PrimaryContactPhone1, a.PrimaryContactPhone2, '')
 		,@IdWebsite = a.ClientIdWebsite
 		,@WebsiteUrl = ISNULL(a.WebsiteUrl, '')
-		,@AgentOfficeAccountWebsiteUrlDomain = REPLACE(REPLACE(REPLACE(a.localsiteurl,'http://',''),'https://',''),'www.','')
+		,@AgentOfficeAccountWebsiteUrlDomain = REPLACE(REPLACE(REPLACE(a.localsiteurl, 'http://', ''), 'https://', ''), 'www.', '')
 	FROM dbo.Cache_ParentAccounts a WITH (NOLOCK)
 	LEFT JOIN dbo.Configuration_Feature b WITH (NOLOCK) ON (
 			a.IdAccount = b.IdAccount
@@ -90,18 +89,17 @@ DECLARE @AccountName VARCHAR(500)
 	FROM Cache_Agent_ContactInfo WITH (NOLOCK)
 	WHERE IdWebsite = @IdWebsite
 
-
 	SELECT @AgentAddressHTML = CASE 
 			WHEN @PrimaryIdAccount = 82278
 				THEN REPLACE(REPLACE(REPLACE(ISNULL(AccountAddress1 + ',<br/>', '') + ISNULL(' ' + AccountAddress2 + '<br/>', '') + dbo.udf_InitCap(ISNULL(AccountAddressCity + ', ', '')) + dbo.udf_InitCap(ISNULL(c.AccountAddressState, '')) + ISNULL(AccountAddressZip + ',', ',') + '<br/>' + dbo.udf_InitCap(ISNULL(AccountAddressCountry, '')), ', ,', ','), ',.', '.'), ' <br/>', '')
 			ELSE REPLACE(REPLACE(REPLACE(ISNULL(AccountAddress1 + ',<br/>', '') + ISNULL(' ' + AccountAddress2 + '<br/>', '') + dbo.udf_InitCap(ISNULL(AccountAddressCity + ', ', '')) + COALESCE(Us.Abbreviation + ' ', ISNULL(c.AccountAddressState + ' ', '')) + ISNULL(AccountAddressZip, ''), ', ,', ','), ',.', '.'), ' <br/>', '')
-			END,
-			@AgentAddress1 = ISNULL(AccountAddress1,''),
-			@AgentAddress2 = ISNULL(AccountAddress2,''),
-			@AgentAddressCity = dbo.udf_InitCap(ISNULL(AccountAddressCity + ', ', '')),
-			@AgentAddressState = dbo.udf_InitCap(COALESCE(Us.Abbreviation,c.AccountAddressState,'')),
-			@AgentAddressZip = ISNULL(AccountAddressZip,''),
-			@AgentAddressCountry = dbo.udf_InitCap(ISNULL(AccountAddressCountry, ''))
+			END
+		,@AgentAddress1 = ISNULL(AccountAddress1, '')
+		,@AgentAddress2 = ISNULL(AccountAddress2, '')
+		,@AgentAddressCity = dbo.udf_InitCap(ISNULL(AccountAddressCity + ', ', ''))
+		,@AgentAddressState = dbo.udf_InitCap(COALESCE(Us.Abbreviation, c.AccountAddressState, ''))
+		,@AgentAddressZip = ISNULL(AccountAddressZip, '')
+		,@AgentAddressCountry = dbo.udf_InitCap(ISNULL(AccountAddressCountry, ''))
 	FROM [dbo].[Cache_Accounts_LocationInfo] c WITH (NOLOCK)
 	LEFT JOIN US_Abbreviations Us WITH (NOLOCK) ON c.AccountAddressState = Us.[state]
 	WHERE IdAccountGroup = @IdAccountGroup
@@ -114,13 +112,13 @@ DECLARE @AccountName VARCHAR(500)
 
 	IF @AgentAddressHTML = ''
 	BEGIN
-		SELECT @AgentAddressHTML = REPLACE(REPLACE(REPLACE(ISNULL(BrokerAddress1 + ',<br/>', '') + ISNULL(' ' + BrokerAddress2 + '<br/>', '') + dbo.udf_InitCap(ISNULL(BrokerAddressCity + ', ', '')) + COALESCE(Us.Abbreviation + ' ', ISNULL(c.BrokerAddressState + ' ', '')) + ISNULL(BrokerAddressZip, ''), ', ,', ','), ',.', '.'), ' <br/>', ''),
-		@AgentAddress1 = ISNULL(c.BrokerAddress1,''),
-			@AgentAddress2 = ISNULL(c.BrokerAddress2,''),
-			@AgentAddressCity = dbo.udf_InitCap(ISNULL(c.BrokerAddressCity,'')),
-			@AgentAddressState = COALESCE(Us.Abbreviation,c.BrokerAddressState,''),
-			@AgentAddressZip = ISNULL(BrokerAddressZip,''),
-			@AgentAddressCountry = ISNULL(BrokerAddressCounty,'')
+		SELECT @AgentAddressHTML = REPLACE(REPLACE(REPLACE(ISNULL(BrokerAddress1 + ',<br/>', '') + ISNULL(' ' + BrokerAddress2 + '<br/>', '') + dbo.udf_InitCap(ISNULL(BrokerAddressCity + ', ', '')) + COALESCE(Us.Abbreviation + ' ', ISNULL(c.BrokerAddressState + ' ', '')) + ISNULL(BrokerAddressZip, ''), ', ,', ','), ',.', '.'), ' <br/>', '')
+			,@AgentAddress1 = ISNULL(c.BrokerAddress1, '')
+			,@AgentAddress2 = ISNULL(c.BrokerAddress2, '')
+			,@AgentAddressCity = dbo.udf_InitCap(ISNULL(c.BrokerAddressCity, ''))
+			,@AgentAddressState = COALESCE(Us.Abbreviation, c.BrokerAddressState, '')
+			,@AgentAddressZip = ISNULL(BrokerAddressZip, '')
+			,@AgentAddressCountry = ISNULL(BrokerAddressCounty, '')
 		FROM [ext].[vw_Brokers_ManuallyEntered] c WITH (NOLOCK)
 		LEFT JOIN US_Abbreviations Us WITH (NOLOCK) ON c.BrokerAddressState = Us.[state]
 		WHERE IdAccountGroup = @IdAccountGroup
@@ -209,10 +207,10 @@ DECLARE @AccountName VARCHAR(500)
 			ELSE b.AgentPhoneOffice
 			END
 		,AgentPhoneMobile = CASE 
-					WHEN ISNULL(ap.ContactMobile, '') = ''
-						THEN CAT.AgentPhoneMobile
-					ELSE ap.ContactMobile
-					END
+			WHEN ISNULL(ap.ContactMobile, '') = ''
+				THEN CAT.AgentPhoneMobile
+			ELSE ap.ContactMobile
+			END
 		,AgentPhoto = CASE 
 			WHEN a.IdAccountGroup = 10
 				AND a.IdAccount = 948
@@ -298,11 +296,11 @@ DECLARE @AccountName VARCHAR(500)
 		,AgentAddressHTML = REPLACE(@AgentAddressHTML, '<br/>', '')
 		,CacheAgentMail = b.AgentEmail
 		,AgentOfficeAccountWebsiteUrlDomain = @AgentOfficeAccountWebsiteUrlDomain
-		,TeamName = ISNULL(b.TeamName,'')
-		,FacebookUrl = COALESCE(ap.FacebookUrl,CAT.FacebookUrl,'')
-		,TwitterUrl = COALESCE(ap.TwitterUrl,CAT.TwitterUrl,'')
-		,LinkedInUrl = COALESCE(ap.LinkedInUrl,CAT.LinkedInUrl,'')
-		,InstagramUrl = COALESCE(ap.InstagramUrl,CAT.InstagramUrl,'')
+		,TeamName = ISNULL(b.TeamName, '')
+		,FacebookUrl = COALESCE(ap.FacebookUrl, CAT.FacebookUrl, '')
+		,TwitterUrl = COALESCE(ap.TwitterUrl, CAT.TwitterUrl, '')
+		,LinkedInUrl = COALESCE(ap.LinkedInUrl, CAT.LinkedInUrl, '')
+		,InstagramUrl = COALESCE(ap.InstagramUrl, CAT.InstagramUrl, '')
 		,AgentPhoneBroker = b.AgentPhoneBroker
 		,AgentAddress1 = @AgentAddress1
 		,AgentAddress2 = @AgentAddress2
@@ -326,10 +324,11 @@ DECLARE @AccountName VARCHAR(500)
 	LEFT JOIN dbo.Cache_ParentAccounts cp WITH (NOLOCK) ON b.IdAccountGroup = cp.IdAccountGroup
 		AND b.IdAccount = cp.IdAccount
 		AND cp.IdWebsite = @IdWebsite
-	LEFT JOIN dbo.AppUser ap WITH (NOLOCK) ON b.IdAccountGroup = ap.IdAccountGroup
+	LEFT JOIN dbo.vw_AppUser_AppUserContexts ap WITH (NOLOCK) ON b.IdAccountGroup = ap.IdAccountGroup
 		AND b.IdAccount = ap.IdAccount
-		AND b.IdAgent = ap.IdRecord
+		AND b.IdAgent = ap.IdAgent
 		AND ap.active = 'Y'
+		AND ap.DefaultContext = 1
 	LEFT JOIN dbo.#Cache_Agent_ContactInfo_Temp CAT WITH (NOLOCK) ON ISNULL(@IdAgent, a.IdAgent) = CAT.IdAgent
 		AND CAT.IdWebsite = @IdWebsite
 	LEFT JOIN [dbo].AgentDesignation AD WITH (NOLOCK) ON b.IdAgent = AD.IdAgent
@@ -338,7 +337,6 @@ DECLARE @AccountName VARCHAR(500)
 		AND CW.IsDefault = 1
 	ORDER BY a.IdContact ASC
 END
-
 GO
 
 GRANT EXEC

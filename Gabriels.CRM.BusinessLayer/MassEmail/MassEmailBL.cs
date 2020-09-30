@@ -36,7 +36,7 @@ namespace Gabriels.CRM.BusinessLayer.MassEmail
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var result = await _massEmailDAL.GetMassEmailContactStatsAsync(idCampaign, user.IdAppUser, clickThroughUrl, validationStatus, recordsFrom, recordsTo, orderBy, orderAscending);
+			var result = await _massEmailDAL.GetMassEmailContactStatsAsync(idCampaign, user.CurrentContext.IdAppUserContext, clickThroughUrl, validationStatus, recordsFrom, recordsTo, orderBy, orderAscending);
 
 			return new Tuple<IEnumerable<MassEmailContactStats>, long>(Mapper.Map<IEnumerable<MassEmailContactStats>>(result.Item1), result.Item2);
 		}

@@ -13,7 +13,7 @@ CREATE PROCEDURE [dbo].[usp_File_UpdateFile] @IdFile INT
 	,@FileName VARCHAR(500) = NULL
 	,@IdAgent VARCHAR(50) = NULL
 	,@Tag VARCHAR(50) = NULL
-	,@AuthenticationToken VARCHAR(500)
+	,@IdAppUserContext INT
 AS
 BEGIN
 	DECLARE @IdRecord AS VARCHAR(50)
@@ -21,12 +21,12 @@ BEGIN
 	DECLARE @IdAccountGroup AS INT
 		,@AccountHierarchy NVARCHAR(200)
 
-	SELECT @IdRecord = IdRecord
+	SELECT @IdRecord = IdAgent
 		,@IdAccount = IdAccount
 		,@IdAccountGroup = IdAccountGroup
 		,@AccountHierarchy = AccountHierarchy
-	FROM dbo.AppUser
-	WHERE AuthenticationToken = @AuthenticationToken
+	FROM dbo.AppUser_Contexts
+	WHERE IdAppUserContext = @IdAppUserContext
 
 	SET @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
 
@@ -44,7 +44,5 @@ BEGIN
 			AND IdAccountGroup = @IdAccountGroup
 END
 GO
-
-GRANT EXEC
-	ON [dbo].usp_File_UpdateFile
-	TO [crm]
+GRANT EXECUTE ON [dbo].[usp_File_UpdateFile] TO [crm]
+GO

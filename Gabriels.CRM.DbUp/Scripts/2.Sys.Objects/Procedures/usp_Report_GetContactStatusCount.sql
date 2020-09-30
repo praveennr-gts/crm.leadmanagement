@@ -20,11 +20,10 @@ BEGIN
 		,@IdWebsite INT
 
 	SELECT @IdAccountGroup = AC.IdAccountGroup
-		,@AccountHierarchy = A.AccountHierarchy
+		,@AccountHierarchy = AC.AccountHierarchy
 		,@IdAgent = CA.IdAgent
 		,@IdAppUser = AC.IdAppUser
 	FROM AppUser_Contexts AC WITH (NOLOCK)
-	INNER JOIN AppUser A WITH (NOLOCK) ON AC.IdAppUser = A.IdAppUser
 	LEFT JOIN Cache_Agent CA WITH (NOLOCK) ON CA.IdAgent = AC.IdAgent
 		AND CA.IdAccountGroup = AC.IdAccountGroup
 	WHERE IdAppUserContext = @IdAppUserContext
@@ -86,7 +85,5 @@ BEGIN
 END
 
 GO
-
-GRANT EXEC
-	ON [dbo].usp_Report_GetContactStatusCount
-	TO [crm]
+GRANT EXECUTE ON [dbo].[usp_Report_GetContactStatusCount] TO [crm]
+GO

@@ -519,11 +519,11 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 				var matchBathrooms =
 					new QueryContainerDescriptor<ContactESInfo>()
 						.Nested(n => n
-							.Path(p => p.Preference.Renter)
+							.Path(p =>p.Preference.Renter)
 							.Query(q => q
 								.Range(dr => dr
 									.Field(field => field.Preference.Renter.Bathrooms)
-									.LessThanOrEquals(preferenceInfo.Bedrooms ?? 0)
+									.LessThanOrEquals(preferenceInfo.Bathrooms ?? 0)
 								)
 							)
 						);

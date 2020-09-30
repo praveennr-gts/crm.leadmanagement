@@ -8,16 +8,15 @@ IF OBJECT_ID('usp_CRM_CreateCalendarRecurringEvent') IS NOT NULL
 	DROP PROCEDURE usp_CRM_CreateCalendarRecurringEvent
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_CreateCalendarRecurringEvent] 
-	@IdAccountGroup INT
+CREATE PROCEDURE [dbo].[usp_CRM_CreateCalendarRecurringEvent] @IdAccountGroup INT
 	,@IdAccount INT
 	,@IdAgent VARCHAR(200)
-	,@IdEventType INT=10
+	,@IdEventType INT = 10
 	,@Title VARCHAR(500)
 	,@Description VARCHAR(MAX)
-	,@IsPrivate CHAR(1)='N'
-	,@IsAllDay CHAR(1)='N'
-	,@IsRepeating CHAR(1)='N'
+	,@IsPrivate CHAR(1) = 'N'
+	,@IsAllDay CHAR(1) = 'N'
+	,@IsRepeating CHAR(1) = 'N'
 	,@RepeatType VARCHAR(100)
 	,@RepeatDays VARCHAR(MAX)
 	,@StartDate DATETIME
@@ -25,249 +24,239 @@ CREATE PROCEDURE [dbo].[usp_CRM_CreateCalendarRecurringEvent]
 	,@StartTime DATETIME
 	,@EndTime DATETIME
 	,@IdLead INT = NULL
-	,@IdAppUser INT= NULL
+	,@IdAppUserContext INT = NULL
 	,@IdListing VARCHAR(50) = NULL
 AS
 BEGIN
-
 	---------------------------------------------------------------------------------------
 	-- To add entries into CalendarRecurringEvent Table
 	---------------------------------------------------------------------------------------
-	
-	INSERT INTO dbo.CalendarRecurringEvent
-			( IdAccountGroup,
-			  IdAccount,
-			  IdAgent,
-			  IdEventType,
-			  Title,
-			  Description,
-			  IsPrivate,
-			  IsAllDay,
-			  IsRepeating,
-			  RepeatType,
-			  RepeatDays,
-			  StartDate,
-			  EndDate,
-			  StartTime,
-			  EndTime,
-			  IdLead,
-			  DateCreated,
-			  RecurringEventStatus,
-			  Active
-			)
-	VALUES  ( @IdAccountGroup,
-			  @IdAccount,
-			  ISNULL(@IdAgent, ''),
-			  @IdEventType,
-			  @Title,
-			  @Description,
-			  @IsPrivate,
-			  @IsAllDay,
-			  @IsRepeating,
-			  @RepeatType,
-			  @RepeatDays,
-			  @StartDate,
-			  @EndDate,
-			  @StartTime,
-			  @EndTime,
-			  @IdLead,
-			  GETDATE(),
-			  'CREATED',
-			  'Y'
-			)
+	INSERT INTO dbo.CalendarRecurringEvent (
+		IdAccountGroup
+		,IdAccount
+		,IdAgent
+		,IdEventType
+		,Title
+		,Description
+		,IsPrivate
+		,IsAllDay
+		,IsRepeating
+		,RepeatType
+		,RepeatDays
+		,StartDate
+		,EndDate
+		,StartTime
+		,EndTime
+		,IdLead
+		,DateCreated
+		,RecurringEventStatus
+		,Active
+		)
+	VALUES (
+		@IdAccountGroup
+		,@IdAccount
+		,ISNULL(@IdAgent, '')
+		,@IdEventType
+		,@Title
+		,@Description
+		,@IsPrivate
+		,@IsAllDay
+		,@IsRepeating
+		,@RepeatType
+		,@RepeatDays
+		,@StartDate
+		,@EndDate
+		,@StartTime
+		,@EndTime
+		,@IdLead
+		,GETDATE()
+		,'CREATED'
+		,'Y'
+		)
 
-		DECLARE @TempStartDate DATETIME,
-		@TempEndDate DATETIME,
-		@TempIdRecurringEvent INT,
-		@TempIdAgent VARCHAR(200)
+	DECLARE @TempStartDate DATETIME
+		,@TempEndDate DATETIME
+		,@TempIdRecurringEvent INT
+		,@TempIdAgent VARCHAR(200)
 
 	---------------------------------------------------------------------------------------
 	-- RETURN new IdRecurringEvent
 	---------------------------------------------------------------------------------------
-	
-	SELECT SCOPE_IDENTITY() AS IdRecurringEvent 
+	SELECT SCOPE_IDENTITY() AS IdRecurringEvent
 
-		SET @TempIdRecurringEvent=(SELECT MAX(IdRecurringEvent) FROM CalendarRecurringEvent WITH (NOLOCK))
-		SET @TempIdAgent=ISNULL(@IdAgent, '')
+	SET @TempIdRecurringEvent = (
+			SELECT MAX(IdRecurringEvent)
+			FROM CalendarRecurringEvent WITH (NOLOCK)
+			)
+	SET @TempIdAgent = ISNULL(@IdAgent, '')
 
 	---------------------------------------------------------------------------------------
 	-- For Daily recurrence
 	---------------------------------------------------------------------------------------
-	
-	IF @RepeatType='Daily'
+	IF @RepeatType = 'Daily'
 	BEGIN
 		--DECLARE @DailyStartDate DATETIME,
 		--@DailyEndDate DATETIME,
 		--DECLARE @DailyIdAgent VARCHAR(200)
 		--@DailyIdRecurringEvent INT
-	
-		SET @TempStartDate=(SELECT CONVERT(char(10), @StartDate,126))+@StartTime
-		SET @TempEndDate=(SELECT CONVERT(char(10), @StartDate,126))+@EndTime
+		SET @TempStartDate = (
+				SELECT CONVERT(CHAR(10), @StartDate, 126)
+				) + @StartTime
+		SET @TempEndDate = (
+				SELECT CONVERT(CHAR(10), @StartDate, 126)
+				) + @EndTime
+
 		--SET @DailyIdAgent=ISNULL(@IdAgent, '')
 		--SET @DailyIdRecurringEvent=(SELECT MAX(IdRecurringEvent) FROM CalendarRecurringEvent WITH (NOLOCK))
+		WHILE (datediff(dd, @TempStartDate, @EndDate) >= 0)
+		BEGIN
+			EXEC usp_CRM_CreateCalendarEvent @IdAccountGroup = @IdAccountGroup
+				,@IdAccount = @IdAccount
+				,@IdAgent = @TempIdAgent
+				,@IdEventType = @IdEventType
+				,@Title = @Title
+				,@Description = @Description
+				,@IsAllDay = @IsAllDay
+				,@StartDate = @TempStartDate
+				,@EndDate = @TempEndDate
+				,@IsPrivate = @IsPrivate
+				,@IdLead = @IdLead
+				,@IdRecurringEvent = @TempIdRecurringEvent
+				,@RecurringEventStatus = 'CREATED'
+				,@IdAppUserContext = @IdAppUserContext
+				,@IdListing = @IdListing
 
-			WHILE (datediff(dd,@TempStartDate,@EndDate)>=0 )
-			BEGIN
-
-			EXEC usp_CRM_CreateCalendarEvent
-			@IdAccountGroup =@IdAccountGroup,
-			@IdAccount=@IdAccount,
-			@IdAgent=@TempIdAgent,
-			@IdEventType =@IdEventType,
-			@Title =@Title,
-			@Description=@Description,
-			@IsAllDay=@IsAllDay,
-			@StartDate=@TempStartDate,
-			@EndDate=@TempEndDate,
-			@IsPrivate=@IsPrivate,
-			@IdLead=@IdLead,
-			@IdRecurringEvent=@TempIdRecurringEvent,
-			@RecurringEventStatus='CREATED',
-			@IdAppUser= @IdAppUser,
-			@IdListing = @IdListing
-
-			SET @TempStartDate=DATEADD(day,1,@TempStartDate)
-			SET @TempEndDate=DATEADD(day,1,@TempEndDate)
-
-			END
+			SET @TempStartDate = DATEADD(day, 1, @TempStartDate)
+			SET @TempEndDate = DATEADD(day, 1, @TempEndDate)
+		END
 	END
 
 	---------------------------------------------------------------------------------------
 	-- For Weekly recurrence
 	---------------------------------------------------------------------------------------
-	
-	IF @RepeatType='Weekly'
+	IF @RepeatType = 'Weekly'
 	BEGIN
-		
 		--DECLARE @WeeklyStartDate DATETIME,
 		--@WeeklyEndDate DATETIME,
 		--DECLARE @WeeklyIdAgent VARCHAR(200)
 		--@WeeklyIdRecurringEvent INT
+		SET @TempStartDate = (
+				SELECT CONVERT(CHAR(10), @StartDate, 126)
+				) + @StartTime
+		SET @TempEndDate = (
+				SELECT CONVERT(CHAR(10), @StartDate, 126)
+				) + @EndTime
 
-		SET @TempStartDate=(SELECT CONVERT(char(10), @StartDate,126))+@StartTime
-		SET @TempEndDate=(SELECT CONVERT(char(10), @StartDate,126))+@EndTime
 		--SET @TempIdAgent=ISNULL(@IdAgent, '')
 		--SET @WeeklyIdRecurringEvent=(SELECT MAX(IdRecurringEvent) FROM CalendarRecurringEvent WITH(NOLOCK))
-	
-			WHILE (datediff(dd,CONVERT(char(10),@TempStartDate,126),CONVERT(char(10),@EndDate,126))>=0 )
+		WHILE (datediff(dd, CONVERT(CHAR(10), @TempStartDate, 126), CONVERT(CHAR(10), @EndDate, 126)) >= 0)
+		BEGIN
+			IF @RepeatDays LIKE '%' + DATENAME(dw, CONVERT(CHAR(10), @TempStartDate, 126)) + '%'
 			BEGIN
-	
-				IF @RepeatDays like '%'+DATENAME(dw,CONVERT(char(10), @TempStartDate,126))+'%'
-				BEGIN
-				
-				EXEC usp_CRM_CreateCalendarEvent
-				@IdAccountGroup =@IdAccountGroup,
-				@IdAccount=@IdAccount,
-				@IdAgent=@TempIdAgent,
-				@IdEventType =@IdEventType,
-				@Title =@Title,
-				@Description=@Description,
-				@IsAllDay=@IsAllDay,
-				@StartDate=@TempStartDate,
-				@EndDate=@TempEndDate,
-				@IsPrivate=@IsPrivate,
-				@IdLead=@IdLead,
-				@IdRecurringEvent=@TempIdRecurringEvent,
-				@RecurringEventStatus='CREATED',
-				@IdAppUser= @IdAppUser,
-				@IdListing = @IdListing
-
-				END
-			
-			SET @TempStartDate=DATEADD(day,1,@TempStartDate)
-			SET @TempEndDate=DATEADD(day,1,@TempEndDate)
-			
+				EXEC usp_CRM_CreateCalendarEvent @IdAccountGroup = @IdAccountGroup
+					,@IdAccount = @IdAccount
+					,@IdAgent = @TempIdAgent
+					,@IdEventType = @IdEventType
+					,@Title = @Title
+					,@Description = @Description
+					,@IsAllDay = @IsAllDay
+					,@StartDate = @TempStartDate
+					,@EndDate = @TempEndDate
+					,@IsPrivate = @IsPrivate
+					,@IdLead = @IdLead
+					,@IdRecurringEvent = @TempIdRecurringEvent
+					,@RecurringEventStatus = 'CREATED'
+					,@IdAppUserContext = @IdAppUserContext
+					,@IdListing = @IdListing
 			END
+
+			SET @TempStartDate = DATEADD(day, 1, @TempStartDate)
+			SET @TempEndDate = DATEADD(day, 1, @TempEndDate)
+		END
 	END
 
 	---------------------------------------------------------------------------------------
 	-- For Monthly Recurrence
 	---------------------------------------------------------------------------------------
-	
-	IF @RepeatType='Monthly'
+	IF @RepeatType = 'Monthly'
 	BEGIN
-	
 		--DECLARE @MonthlyStartDate DATETIME,
 		--@MonthlyEndDate DATETIME,
 		--DECLARE@MonthlyIdAgent VARCHAR(200),
 		--@MonthlyIdRecurringEvent INT
+		SET @TempStartDate = (
+				SELECT CONVERT(CHAR(10), @StartDate, 126)
+				) + @StartTime
+		SET @TempEndDate = (
+				SELECT CONVERT(CHAR(10), @StartDate, 126)
+				) + @EndTime
 
-		SET @TempStartDate=(SELECT CONVERT(char(10), @StartDate,126))+@StartTime
-		SET @TempEndDate=(SELECT CONVERT(char(10), @StartDate,126))+@EndTime
 		--SET @MonthlyIdAgent=ISNULL(@IdAgent, '')
 		--SET @MonthlyIdRecurringEvent=(SELECT MAX(IdRecurringEvent) FROM CalendarRecurringEvent WITH(NOLOCK))
+		WHILE (datediff(dd, @TempStartDate, @EndDate) >= 0)
+		BEGIN
+			EXEC usp_CRM_CreateCalendarEvent @IdAccountGroup = @IdAccountGroup
+				,@IdAccount = @IdAccount
+				,@IdAgent = @TempIdAgent
+				,@IdEventType = @IdEventType
+				,@Title = @Title
+				,@Description = @Description
+				,@IsAllDay = @IsAllDay
+				,@StartDate = @TempStartDate
+				,@EndDate = @TempEndDate
+				,@IsPrivate = @IsPrivate
+				,@IdLead = @IdLead
+				,@IdRecurringEvent = @TempIdRecurringEvent
+				,@RecurringEventStatus = 'CREATED'
+				,@IdAppUserContext = @IdAppUserContext
+				,@IdListing = @IdListing
 
-			WHILE (datediff(dd,@TempStartDate,@EndDate)>=0 )
-			BEGIN
-
-				EXEC usp_CRM_CreateCalendarEvent
-				@IdAccountGroup =@IdAccountGroup,
-				@IdAccount=@IdAccount,
-				@IdAgent=@TempIdAgent,
-				@IdEventType =@IdEventType,
-				@Title =@Title,
-				@Description=@Description,
-				@IsAllDay=@IsAllDay,
-				@StartDate=@TempStartDate,
-				@EndDate=@TempEndDate,
-				@IsPrivate=@IsPrivate,
-				@IdLead=@IdLead,
-				@IdRecurringEvent=@TempIdRecurringEvent,
-				@RecurringEventStatus='CREATED',
-				@IdAppUser= @IdAppUser,
-				@IdListing = @IdListing
-
-				SET @TempStartDate=DATEADD(month,1,@TempStartDate)
-				SET @TempEndDate=DATEADD(month,1,@TempEndDate)
-
-			END
+			SET @TempStartDate = DATEADD(month, 1, @TempStartDate)
+			SET @TempEndDate = DATEADD(month, 1, @TempEndDate)
+		END
 	END
 
 	---------------------------------------------------------------------------------------
 	-- For Yearly Recurrence
 	---------------------------------------------------------------------------------------
-	
-	IF @RepeatType='Yearly'
+	IF @RepeatType = 'Yearly'
 	BEGIN
-
 		--DECLARE @YearlyStartDate DATETIME,
 		--@YearlyEndDate DATETIME,
 		--@YearlyIdAgent VARCHAR(200),
 		---@YearlyIdRecurringEvent INT
-	
-		SET @TempStartDate=(SELECT CONVERT(char(10), @StartDate,126))+@StartTime
-		SET @TempEndDate=(SELECT CONVERT(char(10), @StartDate,126))+@EndTime
+		SET @TempStartDate = (
+				SELECT CONVERT(CHAR(10), @StartDate, 126)
+				) + @StartTime
+		SET @TempEndDate = (
+				SELECT CONVERT(CHAR(10), @StartDate, 126)
+				) + @EndTime
+
 		--SET @YearlyIdAgent=ISNULL(@IdAgent, '')
 		--SET @YearlyIdRecurringEvent=(SELECT MAX(IdRecurringEvent) FROM CalendarRecurringEvent WITH(NOLOCK))
-	
-			WHILE (datediff(dd,@TempStartDate,@EndDate)>=0 )
-			BEGIN
-	
-				EXEC usp_CRM_CreateCalendarEvent
-				@IdAccountGroup =@IdAccountGroup,
-				@IdAccount=@IdAccount,
-				@IdAgent=@TempIdAgent,
-				@IdEventType =@IdEventType,
-				@Title =@Title,
-				@Description=@Description,
-				@IsAllDay=@IsAllDay,
-				@StartDate=@TempStartDate,
-				@EndDate=@TempEndDate,
-				@IsPrivate=@IsPrivate,
-				@IdLead=@IdLead,
-				@IdRecurringEvent=@TempIdRecurringEvent,
-				@RecurringEventStatus='CREATED',
-				@IdAppUser= @IdAppUser,
-				@IdListing = @IdListing
+		WHILE (datediff(dd, @TempStartDate, @EndDate) >= 0)
+		BEGIN
+			EXEC usp_CRM_CreateCalendarEvent @IdAccountGroup = @IdAccountGroup
+				,@IdAccount = @IdAccount
+				,@IdAgent = @TempIdAgent
+				,@IdEventType = @IdEventType
+				,@Title = @Title
+				,@Description = @Description
+				,@IsAllDay = @IsAllDay
+				,@StartDate = @TempStartDate
+				,@EndDate = @TempEndDate
+				,@IsPrivate = @IsPrivate
+				,@IdLead = @IdLead
+				,@IdRecurringEvent = @TempIdRecurringEvent
+				,@RecurringEventStatus = 'CREATED'
+				,@IdAppUserContext = @IdAppUserContext
+				,@IdListing = @IdListing
 
-				SET @TempStartDate=DATEADD(year,1,@TempStartDate)
-				SET @TempEndDate=DATEADD(year,1,@TempEndDate)
-
-			END
+			SET @TempStartDate = DATEADD(year, 1, @TempStartDate)
+			SET @TempEndDate = DATEADD(year, 1, @TempEndDate)
+		END
 	END
-	
-END	
-
+END
 GO
 
 GRANT EXEC

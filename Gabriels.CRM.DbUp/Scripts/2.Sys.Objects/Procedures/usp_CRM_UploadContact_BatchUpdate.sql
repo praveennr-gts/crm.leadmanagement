@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_CRM_UploadContact_BatchUpdate') IS NOT NULL
 	DROP PROCEDURE usp_CRM_UploadContact_BatchUpdate
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_UploadContact_BatchUpdate] @IdAppUser INT
+CREATE PROCEDURE [dbo].[usp_CRM_UploadContact_BatchUpdate] @IdAppUserContext INT 
 	,@ContactBatchUpdateTVP ContactBatchUpdateTVP READONLY
 AS
 BEGIN
@@ -19,6 +19,8 @@ BEGIN
 			,@IdAccountgroup INT
 			,@IdAgent VARCHAR(50) = NULL
 			,@DateAdded DATETIME = GETDATE()
+			,@IdAppUser INT
+
 
 		CREATE TABLE #Contacts (
 			[IdContact] INT NULL
@@ -39,10 +41,11 @@ BEGIN
 		SELECT @IdAccount = dbo.[udf_CRM_GetPrimaryAccount](A.IdAccountgroup, A.IdAccount)
 			,@IdAccountgroup = A.IdAccountgroup
 			,@IdAgent = CA.IdAgent
-		FROM AppUser A WITH (NOLOCK)
-		LEFT JOIN Cache_Agent CA WITH (NOLOCK) ON A.IdRecord = CA.IdAgent
+			,@IdAppUser = A.IdAppUser
+		FROM vw_AppUser_AppUserContexts A WITH (NOLOCK)
+		LEFT JOIN Cache_Agent CA WITH (NOLOCK) ON A.IdAgent = CA.IdAgent
 			AND A.IdAccountGroup = CA.IdAccountGroup
-		WHERE IdAppUser = @IdAppUser
+		WHERE A.IdAppUserContext = @IdAppUserContext
 
 		INSERT INTO #Contacts
 		SELECT T.*
@@ -332,7 +335,7 @@ BEGIN
 		FROM #Contacts
 		WHERE ISNULL(WorkPhone, '') <> ''
 
-		INSERT INTO Archive_BuyerPreference_Upload (
+		INSERT INTO Archive_ContactPreference_Upload (
 			IdContact
 			,ResidentialBudget
 			,CommercialBudget
@@ -342,7 +345,7 @@ BEGIN
 			,CP.ResidentialBudget
 			,CP.CommercialBudget
 			,@DateAdded
-		FROM BuyerPreference CP WITH (NOLOCK)
+		FROM ContactPreference CP WITH (NOLOCK)
 		INNER JOIN #Contacts C ON CP.IdContact = C.IdContact
 		WHERE (
 				ISNULL(C.ResidentialBudget, 0) <> 0
@@ -364,14 +367,14 @@ BEGIN
 		UPDATE CP
 		SET CP.ResidentialBudget = ISNULL(C.ResidentialBudget, CP.ResidentialBudget)
 			,CommercialBudget = ISNULL(C.CommercialBudget, CP.CommercialBudget)
-		FROM BuyerPreference CP WITH (NOLOCK)
+		FROM ContactPreference CP WITH (NOLOCK)
 		INNER JOIN #Contacts C ON CP.IdContact = C.IdContact
 		WHERE (
 				ISNULL(C.ResidentialBudget, 0) > 0
 				OR ISNULL(C.CommercialBudget, 0) > 0
 				)
 
-		INSERT INTO BuyerPreference (
+		INSERT INTO ContactPreference (
 			IdContact
 			,ResidentialBudget
 			,CommercialBudget
@@ -386,7 +389,7 @@ BEGIN
 				)
 		INNER JOIN ContactTypes CT WITH (NOLOCK) ON C.IdContact = CT.IdContact
 			AND CCT.IdContactType = CT.IdContactType
-		LEFT JOIN BuyerPreference CP WITH (NOLOCK) ON C.IdContact = CP.IdContact
+		LEFT JOIN ContactPreference CP WITH (NOLOCK) ON C.IdContact = CP.IdContact
 		WHERE (
 				ISNULL(C.ResidentialBudget, 0) > 0
 				OR ISNULL(C.CommercialBudget, 0) > 0
@@ -521,9 +524,9 @@ BEGIN
 		UPDATE CP
 		SET CP.ResidentialBudget = AC.ResidentialBudget
 			,CP.CommercialBudget = CP.CommercialBudget
-		FROM BuyerPreference CP
+		FROM ContactPreference CP
 		INNER JOIN #Contacts T ON CP.IdContact = T.IdContact
-		INNER JOIN Archive_BuyerPreference_Upload AC ON AC.IdContact = T.IdContact
+		INNER JOIN Archive_ContactPreference_Upload AC ON AC.IdContact = T.IdContact
 		WHERE (
 				ISNULL(T.ResidentialBudget, 0) <> 0
 				OR ISNULL(T.CommercialBudget, 0) <> 0
@@ -531,7 +534,7 @@ BEGIN
 			AND AC.DateAdded = @DateAdded
 
 		DELETE AC
-		FROM Archive_BuyerPreference_Upload AC
+		FROM Archive_ContactPreference_Upload AC
 		INNER JOIN #Contacts T ON T.IdContact = T.IdContact
 		WHERE AC.DateAdded = @DateAdded
 
@@ -587,6 +590,7 @@ BEGIN
 			,@Message Error
 	END CATCH
 END
+
 GO
 
 GRANT EXEC

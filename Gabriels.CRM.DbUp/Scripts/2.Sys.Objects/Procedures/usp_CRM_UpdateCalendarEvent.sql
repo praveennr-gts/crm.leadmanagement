@@ -18,7 +18,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_UpdateCalendarEvent] @IdCalendarEvent INT
 	,@EndDate DATETIME = NULL
 	,@IdLead INT = NULL
 	,@IdEventStatus INT = NULL
-	,@AuthenticationToken VARCHAR(500)
+	,@IdAppUserContext INT
 	,@ForceUpdate BIT = 0
 	,@ExternalSyncId VARCHAR(200) = NULL
 	,@DateModified DATETIME = NULL
@@ -43,13 +43,13 @@ BEGIN
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
 		,@IdAgent = CASE RecordType
 			WHEN 2
-				THEN IdRecord
+				THEN IdAgent
 			ELSE NULL
 			END
 		,@RecordType = RecordType
 		,@IdAppUser = IdAppUser
-	FROM dbo.AppUser WITH (NOLOCK)
-	WHERE AuthenticationToken = @AuthenticationToken
+	FROM [vw_AppUser_AppUserContexts] WITH (NOLOCK)
+	WHERE IdAppUserContext = @IdAppUserContext
 
 	IF EXISTS (
 			SELECT TOP 1 1
@@ -73,8 +73,8 @@ BEGIN
 
 	INSERT INTO @IdAppUserTable
 	SELECT IdAppuser
-	FROM Appuser
-	WHERE Idrecord IN (
+	FROM AppUser_Contexts
+	WHERE IdAgent IN (
 			SELECT ISNULL(CASE 
 						WHEN (VALUE LIKE '%-a-%')
 							THEN LTRIM(RTRIM(REPLACE(SUBSTRING(VALUE, CHARINDEX('-a-', VALUE), LEN(VALUE)), '-a-', '')))
@@ -142,7 +142,5 @@ BEGIN
 	END
 END
 GO
-
-GRANT EXEC
-	ON [dbo].usp_CRM_UpdateCalendarEvent
-	TO [crm]
+GRANT EXECUTE ON [dbo].[usp_CRM_UpdateCalendarEvent] TO [crm]
+GO

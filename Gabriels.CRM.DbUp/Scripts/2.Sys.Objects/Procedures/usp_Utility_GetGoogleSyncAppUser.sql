@@ -17,7 +17,7 @@ BEGIN
 			,IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
 			,CASE RecordType
 				WHEN 2
-					THEN IdRecord
+					THEN IdAgent
 				WHEN 3
 					THEN ''
 				END AS IdAgent
@@ -42,7 +42,7 @@ BEGIN
 								a.IdAppUser = k.IdAppUser
 								OR (
 									dbo.udf_IsUserAuthorized(au.IdAppUser, 'google-sync') = 1
-									AND c.IdAgent = k.IdRecord
+									AND c.IdAgent = k.IdAgent
 									) -- Admin created lead event
 								OR (
 									dbo.udf_IsUserAuthorized(au.IdAppUser, 'google-sync') = 1
@@ -56,12 +56,13 @@ BEGIN
 				ELSE 'N'
 				END AS ShouldSyncXcelerateToGoogle
 			,gb.GoogleSyncCalendarLastModifiedToken AS GoogleSyncLastModifiedToken
-		FROM dbo.AppUser k WITH (NOLOCK)
+		FROM [vw_AppUser_AppUserContexts] k WITH (NOLOCK)
 		INNER JOIN dbo.AppUser_GoogleSync gb WITH (NOLOCK) ON k.IdAppUser = gb.IdAppUser
 		WHERE gb.GoogleSyncEnabled = 1
 			AND gb.GoogleSyncExpirationDate > GETDATE()
 			AND gb.GoogleSyncIdCalendar <> ''
 			AND gb.EnableCalendarSync = 1
+			AND DefaultContext = 1
 
 	IF @SyncType = 20
 		SELECT k.IdAppUser
@@ -69,7 +70,7 @@ BEGIN
 			,dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) AS IdAccount
 			,CASE RecordType
 				WHEN 2
-					THEN IdRecord
+					THEN IdAgent
 				WHEN 3
 					THEN ''
 				END AS IdAgent
@@ -87,19 +88,20 @@ BEGIN
 						FROM dbo.Contact a
 						WHERE a.IdAccountGroup = k.IdAccountGroup
 							AND a.IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](k.IdAccountGroup, k.IdAccount)
-							AND a.IdAgent = k.IdRecord
+							AND a.IdAgent = k.IdAgent
 							AND a.DateModified >= ISNULL(gb.GoogleSyncContactsLastSyncTimeStamp, 0)
 						)
 					THEN 'Y'
 				ELSE 'N'
 				END AS ShouldSyncXcelerateToGoogle
 			,gb.GoogleSyncContactFolderLastModifiedToken AS 'GoogleSyncLastModifiedToken'
-		FROM dbo.AppUser k WITH (NOLOCK)
+		FROM [vw_AppUser_AppUserContexts] k WITH (NOLOCK)
 		INNER JOIN dbo.AppUser_GoogleSync gb WITH (NOLOCK) ON k.IdAppUser = gb.IdAppUser
 		WHERE gb.GoogleSyncEnabled = 1
 			AND gb.GoogleSyncExpirationDate > GETDATE()
 			AND gb.GoogleSyncIdContactFolder <> ''
 			AND gb.EnableContactSync = 1
+			AND DefaultContext = 1
 
 	IF @SyncType = 30
 		SELECT k.IdAppUser
@@ -107,7 +109,7 @@ BEGIN
 			,dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) AS IdAccount
 			,CASE RecordType
 				WHEN 2
-					THEN IdRecord
+					THEN IdAgent
 				WHEN 3
 					THEN ''
 				END AS IdAgent
@@ -119,15 +121,14 @@ BEGIN
 				ELSE gb.GmailLastSyncTimeStamp 
 				END AS 'GmailLastSyncTimeStamp'
 			,gb.GmailLastModifiedToken AS 'GoogleSyncLastModifiedToken'
-		FROM dbo.AppUser k WITH (NOLOCK)
+		FROM [vw_AppUser_AppUserContexts] k WITH (NOLOCK)
 		INNER JOIN dbo.AppUser_GoogleSync gb WITH (NOLOCK) ON k.IdAppUser = gb.IdAppUser
 		WHERE gb.GoogleSyncEnabled = 1
 			AND gb.GoogleSyncExpirationDate > GETDATE()
 			AND gb.EnableEmailSync = 1
+			AND DefaultContext = 1
 END
 
 GO
-
-GRANT EXEC
-	ON [dbo].usp_Utility_GetGoogleSyncAppUser
-	TO [crm]
+GRANT EXECUTE ON [dbo].[usp_Utility_GetGoogleSyncAppUser] TO [crm]
+GO

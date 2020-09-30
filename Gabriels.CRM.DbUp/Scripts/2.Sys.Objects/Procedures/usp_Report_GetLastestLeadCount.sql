@@ -8,10 +8,10 @@ IF OBJECT_ID('usp_Report_GetLastestLeadCount') IS NOT NULL
 	DROP PROCEDURE usp_Report_GetLastestLeadCount
 GO
 
-CREATE PROCEDURE [dbo].[usp_Report_GetLastestLeadCount] @IdAppUserContext INT 
+CREATE PROCEDURE [dbo].[usp_Report_GetLastestLeadCount] 
+	@IdAppUserContext INT 
 	,@IdAgent NVARCHAR(50) = NULL
-	,@TimeUnit INT = 0
-	-- 0 for DAY, 1 for Week, 2 for Month	
+	,@TimeUnit INT = 0	-- 0 for DAY, 1 for Week, 2 for Month	
 	,@IdContactStatus INT = 0
 AS
 BEGIN
@@ -21,23 +21,25 @@ BEGIN
 		,@AccountHierarchy NVARCHAR(400)
 		,@IdAppUser INT
 
-	SELECT @IdAccountGroup = IdAccountGroup FROM AppUser_Contexts WHERE IdAppUserContext = @IdAppUserContext
+	SELECT 
+		@IdAccountGroup = IdAccountGroup 
+	FROM dbo.vw_AppUser_AppUserContexts 
+	WHERE IdAppUserContext = @IdAppUserContext
 
 	IF(ISNULL(@IdAgent,'')='')
-	SELECT @AccountHierarchy = A.AccountHierarchy
-		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(A.IdAccountGroup, A.IdAccount)
-		,@IdAgent = CASE WHEN a.recordtype>2 THEN NULL ELSE a.IdRecord END
-		,@IdAppUser = A.IdAppUser
-	FROM AppUser A WITH (NOLOCK)
-	INNER JOIN AppUser_Contexts AC WITH (NOLOCK) ON A.IdAppUser = AC.IdAppUser
-	WHERE AC.IdAppUserContext = @IdAppUserContext 
+	SELECT @AccountHierarchy = AccountHierarchy
+		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
+		,@IdAgent = CASE WHEN RecordType > 2 THEN NULL ELSE IdAgent END
+		,@IdAppUser = IdAppUser
+	FROM dbo.vw_AppUser_AppUserContexts
+	WHERE IdAppUserContext = @IdAppUserContext 
 
 	ELSE
 	SELECT @AccountHierarchy = A.AccountHierarchy
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(A.IdAccountGroup, A.IdAccount)
 		,@IdAppUser = A.IdAppUser
-	FROM AppUser A WITH (NOLOCK)
-	WHERE A.IdRecord = @IdAgent AND A.IdAccountGroup = @IdAccountGroup
+	FROM dbo.vw_AppUser_AppUserContexts A WITH (NOLOCK)
+	WHERE A.IdAgent = @IdAgent AND A.IdAccountGroup = @IdAccountGroup
 
 	SET @NumDataPoint = 10;
 	

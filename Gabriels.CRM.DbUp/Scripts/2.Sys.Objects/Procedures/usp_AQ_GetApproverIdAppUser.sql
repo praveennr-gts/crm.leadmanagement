@@ -14,13 +14,13 @@ BEGIN
 	SET NOCOUNT ON;
 
 	DECLARE @IdWebSite INT
-		,@AssigneeIdAppUser INT
+		,@AssigneeIdAppUser INT		
 
-	SELECT @IdWebSite = a.IdWebsite
+	SELECT @IdWebSite = a.IdWebsite	
 	FROM Cache_ParentAccounts a
-	INNER JOIN AppUser b ON a.IdAccountGroup = b.IdAccountGroup
+	INNER JOIN dbo.AppUser_Contexts b ON a.IdAccountGroup = b.IdAccountGroup
 		AND a.IdAccount = b.IdAccount
-	WHERE b.IdAppUser = @IdAppUser
+	WHERE b.IdAppUser = @IdAppUser AND IsActive = 1
 
 	SELECT @AssigneeIdAppUser = IdAppUser
 	FROM Configuration_AQApprovers

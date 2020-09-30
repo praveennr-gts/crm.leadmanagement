@@ -192,8 +192,6 @@ namespace Gabriels.CRM.Monitor
 		private void ContactChangeLogDependency_OnError(object sender, TableDependency.SqlClient.Base.EventArgs.ErrorEventArgs e)
 		{
 			Logger.Error("Sql dependency error", e.Error);
-			
-			Environment.Exit(1);
 		}
 	}
 }

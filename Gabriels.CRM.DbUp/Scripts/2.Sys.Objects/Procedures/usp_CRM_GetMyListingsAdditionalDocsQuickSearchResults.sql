@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_CRM_GetMyListingsAdditionalDocsQuickSearchResults') IS NOT NUL
 	DROP PROCEDURE usp_CRM_GetMyListingsAdditionalDocsQuickSearchResults
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_GetMyListingsAdditionalDocsQuickSearchResults] @IdAppUser INT
+CREATE PROCEDURE [dbo].[usp_CRM_GetMyListingsAdditionalDocsQuickSearchResults] @IdAppUserContext INT
 	,@SearchTerm VARCHAR(30)
 	,@ResultCount INT = 5
 AS
@@ -22,11 +22,11 @@ BEGIN
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
 		,@IdAgent = CASE 
 			WHEN Recordtype = 2
-				THEN IdRecord
+				THEN IdAgent
 			ELSE NULL
 			END
-	FROM AppUser WITH (NOLOCK)
-	WHERE IdAppUser = @IdAppUser
+	FROM AppUser_Contexts WITH (NOLOCK)
+	WHERE IdAppUserContext = @IdAppUserContext
 
 	SELECT @IdWebsite = IdWebsite
 	FROM Cache_ParentAccounts WITH (NOLOCK)
@@ -145,7 +145,6 @@ BEGIN
 		LEFT JOIN [ext].[vw_IndBrokers_Endeca_Listings] b WITH (NOLOCK) ON a.IdListing = b.IdListing
 		WHERE b.DataSourceType = 640
 END
-GO
 GRANT EXEC
 	ON [dbo].usp_CRM_GetMyListingsAdditionalDocsQuickSearchResults
 	TO [crm]

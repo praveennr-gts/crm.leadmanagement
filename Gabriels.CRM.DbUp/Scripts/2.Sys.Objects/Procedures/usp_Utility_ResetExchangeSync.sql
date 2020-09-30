@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_Utility_ResetExchangeSync') IS NOT NULL
 	DROP PROCEDURE usp_Utility_ResetExchangeSync
 GO
 
-CREATE PROCEDURE [dbo].[usp_Utility_ResetExchangeSync] @AuthenticationToken VARCHAR(MAX)
+CREATE PROCEDURE [dbo].[usp_Utility_ResetExchangeSync] @IdAppUserContext INT
 	,@SyncType INT
 	,@RemoveFolder BIT = 0
 	,@SyncProviderType INT = 1
@@ -23,12 +23,12 @@ BEGIN
 		,@IdAgent = CASE 
 			WHEN RecordType = 3
 				THEN ''
-			ELSE IdRecord
+			ELSE IdAgent
 			END
 		,@IdAccountGroup = IdAccountGroup
 		,@IdAccount = IdAccount
-	FROM dbo.AppUser
-	WHERE AuthenticationToken = @AuthenticationToken
+	FROM vw_AppUser_AppUserContexts
+	WHERE IdAppUserContext  = @IdAppUserContext
 
 	IF @SyncType = 10
 	BEGIN
@@ -151,7 +151,5 @@ BEGIN
 	END
 END
 GO
-
-GRANT EXEC
-	ON [dbo].usp_Utility_ResetExchangeSync
-	TO [crm]
+GRANT EXECUTE ON [dbo].[usp_Utility_ResetExchangeSync] TO [crm]
+GO

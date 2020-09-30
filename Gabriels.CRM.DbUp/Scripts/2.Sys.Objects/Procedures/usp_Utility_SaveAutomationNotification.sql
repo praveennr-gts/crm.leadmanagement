@@ -38,13 +38,13 @@ BEGIN
 		,a.NotificationType
 	FROM @AutomationNotificationTVP a
 	INNER JOIN Cache_Agent b ON a.IdAgent = b.IdAgent
-	INNER JOIN AppUser c ON b.IdAgent = c.IdRecord
+	INNER JOIN dbo.vw_AppUser_AppUserContexts c ON b.IdAgent = c.IdAgent
+		AND c.DefaultContext = 1
 		AND b.IdAccountGroup = c.IdAccountGroup
 		AND b.IdAccount = c.IdAccount
 	WHERE c.Active = 'Y'
 		AND b.IdWebsite = @IdWebsite
 END
-
 GO
 
 GRANT EXEC

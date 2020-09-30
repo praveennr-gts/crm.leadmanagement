@@ -23,8 +23,9 @@ BEGIN
 
 	SELECT @IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
 		,@IdAccountGroup = IdAccountGroup
-	FROM AppUser WITH (NOLOCK)
+	FROM vw_AppUser_AppUserContexts WITH (NOLOCK)
 	WHERE IdAppUser = @IdAppUser
+		AND DefaultContext = 1
 
 	INSERT INTO Configuration_Tags (
 		[Name]
@@ -63,7 +64,6 @@ BEGIN
 	FROM Configuration_Tags CT
 	INNER JOIN @TagIds T ON T.IdTag = CT.IdTag
 END
-
 GO
 
 GRANT EXEC

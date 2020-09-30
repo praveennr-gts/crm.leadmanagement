@@ -96,11 +96,11 @@ BEGIN
 	------------------------------------------------------------------------------------------------  
 	-- Get User  
 	------------------------------------------------------------------------------------------------  
-	SELECT @IdRecord = IdRecord
-		,@IdAccount = IdAccount
-		,@IdAccountGroup = IdAccountGroup
-		,@AccountHierarchy = AccountHierarchy
-		,@RecordType = RecordType
+	SELECT @IdRecord = ac.IdAgent
+		,@IdAccount = ac.IdAccount
+		,@IdAccountGroup = ac.IdAccountGroup
+		,@AccountHierarchy = ac.AccountHierarchy
+		,@RecordType = ac.RecordType
 		,@FacebookUrl = FacebookUrl
 		,@TwitterUrl = TwitterUrl
 		,@LinkedInUrl = LinkedInUrl
@@ -115,6 +115,7 @@ BEGIN
 		,@AuthorizeLogInAs = AuthorizeLogInAs
 		,@ProfileRoundelImageUrl = b.ProfileRoundelImageUrl
 	FROM dbo.AppUser a WITH (NOLOCK)
+	INNER JOIN AppUser_Contexts ac WITH (NOLOCK) ON a.IdAppUser = ac.IdAppUser AND ac.IsActive=1
 	LEFT JOIN dbo.AppUser_ProfileInfo b WITH (NOLOCK) ON a.IdAppUser = b.IdAppUser
 	LEFT JOIN dbo.AppUser_Features c WITH (NOLOCK) ON a.IdAppUser = c.IdAppUser
 	WHERE AuthenticationToken = @AuthenticationToken
