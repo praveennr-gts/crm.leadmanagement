@@ -13,32 +13,26 @@ CREATE PROCEDURE [dbo].[usp_CRM_AddEditEmailTemplateShare] @IdAppUserContext INT
 	,@EmailTemplateShare EmailTemplateShareTVP READONLY
 AS
 BEGIN
-	IF EXISTS (
-			SELECT TOP 1 1
-			FROM EmailTemplateShare
-			WHERE IdAppUserContext = @IdAppUserContext
-				AND IdTemplate = @IdTemplate
-			)
-	BEGIN
-		DELETE
-		FROM EmailTemplateShare
-		WHERE IdAppUserContext = @IdAppUserContext
-			AND IdTemplate = @IdTemplate
-	END
 
-	INSERT INTO EmailTemplateShare (
-		IdAppUserContext
-		,IdTemplate
-		,IdRegion
-		,IdAccount
-		,IdRole
-		)
-	SELECT @IdAppUserContext
-		,@IdTemplate
-		,IdRegion
-		,IdAccount
-		,IdRole
-	FROM @EmailTemplateShare
+	DELETE
+	FROM	EmailTemplateShare
+	WHERE	IdAppUserContext = @IdAppUserContext
+			AND IdTemplate = @IdTemplate
+
+	INSERT	INTO EmailTemplateShare (
+			IdAppUserContext
+			,IdTemplate
+			,IdRegion
+			,IdAccount
+			,IdRole
+			)
+	SELECT	@IdAppUserContext
+			,@IdTemplate
+			,IdRegion
+			,IdAccount
+			,IdRole
+	FROM	@EmailTemplateShare
+
 END
 GO
 

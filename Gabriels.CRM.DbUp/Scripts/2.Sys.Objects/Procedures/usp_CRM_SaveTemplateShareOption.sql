@@ -15,56 +15,54 @@ CREATE PROCEDURE [dbo].[usp_CRM_SaveTemplateShareOption] @IdAppUserContext INT
 	,@EmailTemplateShare EmailTemplateShareTVP READONLY
 AS
 BEGIN
-	DECLARE @IdAgent VARCHAR(50) = NULL
 
-	SELECT @IdAgent = CASE 
-			WHEN RecordType > 2
-				THEN NULL
-			ELSE IdAgent
+	DECLARE	@IdAgent VARCHAR(50) = NULL
+
+	SELECT	@IdAgent = CASE 
+				WHEN RecordType > 2
+					THEN NULL
+				ELSE IdAgent
 			END
-	FROM [vw_AppUser_AppUserContexts] WITH (NOLOCK)
-	WHERE IdAppuserContext = @IdAppUserContext
+	FROM	[vw_AppUser_AppUserContexts] WITH (NOLOCK)
+	WHERE	IdAppuserContext = @IdAppUserContext
 
 	IF EXISTS (
-			SELECT TOP 1 1
-			FROM @EmailTemplateShare
+			SELECT	1
+			FROM	dbo.EmailTemplate
+			WHERE	CreatedBy = ISNULL(@IdAgent, CreatedBy)
 			)
 	BEGIN
-		EXEC usp_CRM_AddEditEmailTemplateShare @IdAppUserContext = @IdAppUserContext
-			,@IdTemplate = @IdTemplate
-			,@EmailTemplateShare = @EmailTemplateShare
-	END
-	ELSE
-	BEGIN
-		IF EXISTS (
-				SELECT 1
-				FROM dbo.EmailTemplate
-				WHERE CreatedBy = ISNULL(@IdAgent, CreatedBy)
-				)
-		BEGIN
-			UPDATE dbo.EmailTemplate
-			SET IsShared = @IsShared
-			WHERE IdEmailTemplate = @IdTemplate
+		--- update the shared-status
+		UPDATE	dbo.EmailTemplate
+		SET		IsShared = @IsShared
+		WHERE	IdEmailTemplate = @IdTemplate
 
-			DELETE
-			FROM EmailTemplate_Users
-			WHERE IdEmailTemplate = @IdTemplate
+		--- update the users this template was shared with
+		DELETE
+		FROM	EmailTemplate_Users
+		WHERE	IdEmailTemplate = @IdTemplate
 
-			IF @IsShared = 0
-				INSERT INTO EmailTemplate_Users (
+		IF @IsShared = 0
+			INSERT	INTO EmailTemplate_Users (
 					IdEmailTemplate
 					,IdAppUser
 					)
-				SELECT @IdTemplate
+			SELECT	@IdTemplate
 					,Value
-				FROM @IdAppUsers
-				WHERE Value IS NOT NULL
+			FROM	@IdAppUsers
+			WHERE	Value IS NOT NULL
 
-			SELECT 1 AS Result
-		END
-		ELSE
-			SELECT 0 AS Result
+		--- update the sharing rules
+		EXEC	usp_CRM_AddEditEmailTemplateShare
+				@IdAppUserContext = @IdAppUserContext,
+				@IdTemplate = @IdTemplate,
+				@EmailTemplateShare = @EmailTemplateShare
+
+		SELECT 1 AS Result
 	END
+	ELSE
+		SELECT 0 AS Result
+
 END
 GO
 
