@@ -8,30 +8,30 @@ IF OBJECT_ID('usp_Report_GetReports') IS NOT NULL
 	DROP PROCEDURE usp_Report_GetReports
 GO
 
-CREATE PROCEDURE [dbo].[usp_Report_GetReports] @IdAccountGroup INT = NULL
+CREATE PROCEDURE [dbo].[usp_Report_GetReports]
+	@IdAccountGroup INT = NULL
 	,@IdAccount INT = NULL
 	,@IdAgent VARCHAR(50) = NULL
-	,@AuthenticationToken VARCHAR(200) = NULL
+	,@IdAppUserContext VARCHAR(200) = NULL
 AS
 BEGIN
 	DECLARE @IdAccountPrimary INT
 		,@IdWebsite INT
 		,@IdRole INT
 
-	IF @AuthenticationToken IS NOT NULL
-		SELECT @IdAccountGroup = d.IdAccountGroup
-			,@IdAccount = d.IdAccount
+	IF @IdAppUserContext IS NOT NULL
+		SELECT @IdAccountGroup = c.IdAccountGroup
+			,@IdAccount = c.IdAccount
 			,@IdAgent = CASE 
 				WHEN RecordType = 2
-					THEN IdRecord
+					THEN IdAgent
 				ELSE NULL
 				END
 			,@IdRole = a.IdRole
 		FROM Roles a
 				INNER JOIN AppUser_Context_Roles b ON a.IdRole = b.IdRole
-				INNER JOIN AppUser_Contexts c ON b.IdAppUserContext = c.IdAppUserContext AND c.IsDefault  = 1
-				INNER JOIN AppUser d ON c.IdAppUser = d.IdAppUser
-				WHERE d.AuthenticationToken = @AuthenticationToken
+				INNER JOIN dbo.vw_AppUser_AppUserContexts c ON b.IdAppUserContext = c.IdAppUserContext				
+				WHERE c.IdAppUserContext = @IdAppUserContext
 					
 
 	SELECT @IdAccountPrimary = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)

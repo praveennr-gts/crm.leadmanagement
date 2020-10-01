@@ -82,7 +82,7 @@ BEGIN
 		AND CN.IsEnabled = 1
 	INNER JOIN Lead L WITH (NOLOCK) ON S.IdUser = L.IdUser
 	INNER JOIN Contact C WITH (NOLOCK) ON L.IdContact = C.IdContact
-	INNER JOIN Appuser AU WITH (NOLOCK) ON C.Idagent = AU.IdRecord
+	INNER JOIN [vw_AppUser_AppUserContexts] AU WITH (NOLOCK) ON C.Idagent = AU.IdAgent
 		AND C.IdAccountGroup = AU.IdAccountGroup
 	LEFT JOIN dbo.Configuration_AccountGroupCRMUrlAssociation CU WITH (NOLOCK) ON CU.IdAccountGroup = C.IdAccountGroup
 		AND (
@@ -124,7 +124,7 @@ BEGIN
 		AND CN.IsEnabled = 1
 	INNER JOIN Lead L WITH (NOLOCK) ON S.IdUser = L.IdUser
 	INNER JOIN Contact C WITH (NOLOCK) ON L.IdContact = C.IdContact
-	INNER JOIN Appuser AU WITH (NOLOCK) ON C.Idagent = AU.IdRecord
+	INNER JOIN [vw_AppUser_AppUserContexts] AU WITH (NOLOCK) ON C.Idagent = AU.IdAgent
 		AND C.IdAccountGroup = AU.IdAccountGroup
 	LEFT JOIN dbo.Configuration_AccountGroupCRMUrlAssociation CU WITH (NOLOCK) ON CU.IdAccountGroup = C.IdAccountGroup
 		AND (
@@ -184,6 +184,5 @@ BEGIN
 	END
 END
 GO
-GRANT EXEC
-	ON [dbo].usp_CRM_Saved_Searches_Listings_Notification
-	TO [crm]
+GRANT EXECUTE ON [dbo].[usp_CRM_Saved_Searches_Listings_Notification] TO [crm]
+GO

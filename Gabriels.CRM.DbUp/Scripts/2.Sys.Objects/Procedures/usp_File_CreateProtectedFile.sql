@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_File_CreateProtectedFile') IS NOT NULL
 	DROP PROCEDURE usp_File_CreateProtectedFile
 GO
 
-CREATE PROCEDURE [dbo].[usp_File_CreateProtectedFile] @AuthenticationToken VARCHAR(500)
+CREATE PROCEDURE [dbo].[usp_File_CreateProtectedFile] @IdAppUserContext INT
 	,@IdFileType INT
 	,@IdSource VARCHAR(50)
 	,@FileName VARCHAR(500)
@@ -25,12 +25,12 @@ BEGIN
 	DECLARE @IdAccountGroup AS INT
 		,@AccountHierarchy NVARCHAR(200)
 
-	SELECT @IdAgent = IdRecord
+	SELECT @IdAgent = IdAgent
 		,@IdAccount = IdAccount
 		,@IdAccountGroup = IdAccountGroup
 		,@AccountHierarchy = AccountHierarchy
-	FROM dbo.AppUser
-	WHERE AuthenticationToken = @AuthenticationToken
+	FROM dbo.AppUser_Contexts
+	WHERE IdAppUserContext = @IdAppUserContext
 
 	SET @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
 
@@ -93,7 +93,5 @@ BEGIN
 	END
 END
 GO
-
-GRANT EXEC
-	ON [dbo].usp_File_CreateProtectedFile
-	TO [crm]
+GRANT EXECUTE ON [dbo].[usp_File_CreateProtectedFile] TO [crm]
+GO

@@ -8,7 +8,8 @@ IF OBJECT_ID('usp_Utility_ProcessNotificationEmailByIdNotificationEmail') IS NOT
 	DROP PROCEDURE usp_Utility_ProcessNotificationEmailByIdNotificationEmail
 GO
 
-CREATE PROCEDURE [dbo].[usp_Utility_ProcessNotificationEmailByIdNotificationEmail] @IdNotificationEmail INT
+CREATE PROCEDURE [dbo].[usp_Utility_ProcessNotificationEmailByIdNotificationEmail]
+	@IdNotificationEmail INT
 AS
 BEGIN
 	DECLARE @IdNotificationType INT,
@@ -33,8 +34,8 @@ BEGIN
 	ELSE
 	Select @IdWebsite=ClientIdWebsite
 	From Cache_ParentAccounts a
-	Inner Join AppUser b
-	ON a.IdAccountGroup=b.IdAccountGroup AND a.IdAccount=b.IdAccount AND b.IdAppUser=@IdAppUser
+	Inner Join dbo.vw_AppUser_AppUserContexts b
+	ON a.IdAccountGroup=b.IdAccountGroup AND a.IdAccount=b.IdAccount AND b.IdAppUser=@IdAppUser AND b.DefaultContext = 1
 
 	IF EXISTS( Select Top 1 1 From Configuration_RedisClients Where IdWebSite=@IdWebsite)
 	SET @IsRedisEnabled=1
@@ -310,9 +311,10 @@ BEGIN
 				OR u.IdAccount = 0
 				)
 			AND u.IdAccountGroup = c.IdAccountGroup
-		LEFT JOIN dbo.AppUser j WITH (NOLOCK) ON d.IdAgent = j.IdRecord
+		LEFT JOIN dbo.vw_AppUser_AppUserContexts j WITH (NOLOCK) ON d.IdAgent = j.IdAgent
 			AND d.IdAccountGroup = j.IdAccountGroup
 			AND j.RecordType = 2 -- Assume notification on agent level
+			AND j.DefaultContext = 1
 		LEFT JOIN dbo.BHHS_Office_NotificationEmail bo WITH (NOLOCK) ON c.IdAccountGroup = bo.IdAccountGroup
 			AND c.IdAccount = bo.IdAccount
 		LEFT JOIN dbo.Configuration_WebsitePrimaryAccount cwp WITH (NOLOCK) ON cwp.IdWebsite=h.ClientIdWebSite
@@ -404,9 +406,10 @@ BEGIN
 				OR u.IdAccount = 0
 				)
 			AND u.IdAccountGroup = c.IdAccountGroup
-		LEFT JOIN dbo.AppUser j ON d.IdAgent = j.IdRecord
+		LEFT JOIN dbo.vw_AppUser_AppUserContexts j ON d.IdAgent = j.IdAccount
 			AND d.IdAccountGroup = j.IdAccountGroup
 			AND j.RecordType = 2 -- Assume notification on agent level
+			AND j.DefaultContext = 1
 		LEFT JOIN dbo.Configuration_WebsitePrimaryAccount cwp WITH (NOLOCK) ON cwp.IdWebsite=h.ClientIdWebSite	
 		WHERE a.ProcessStatus IN (
 				SELECT IdEmailProcessStatus
@@ -453,7 +456,7 @@ BEGIN
 			,a.IdNotificationEmail
 			,@IdNotificationType AS 'IdNotificationType'
 		FROM Queue_EmailNotification a
-		INNER JOIN AppUser b ON a.IdAppUser = b.IdAppUser
+		INNER JOIN vw_AppUser_AppUserContexts b ON a.IdAppUser = b.IdAppUser AND b.DefaultContext = 1
 		INNER JOIN Configuration_Feature c ON b.IdAccountGroup = c.IdAccountGroup
 			AND (
 				dbo.udf_CRM_GetPrimaryAccount(b.idaccountgroup, b.idaccount) = c.IdAccount

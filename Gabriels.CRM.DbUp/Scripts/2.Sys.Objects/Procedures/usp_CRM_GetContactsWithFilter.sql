@@ -68,7 +68,7 @@ BEGIN
 	SET @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
 
 	SELECT @IdWebsite = ClientIdWebsite
-		  ,@AccountHierarchy = AccountHierarchy
+		,@AccountHierarchy = AccountHierarchy
 	FROM dbo.Cache_ParentAccounts WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
@@ -97,7 +97,7 @@ BEGIN
 			OR IdAccount = 0
 			OR @IdAccount = 0
 			)
-		AND @IdAccountGroup = IdAccountGroup	
+		AND @IdAccountGroup = IdAccountGroup
 
 	SELECT @ChildRole = CASE 
 			WHEN P.[Key] = 'has-clearing-center-manager-behavior'
@@ -113,18 +113,22 @@ BEGIN
 			,'has-city-realty-manager-behavior'
 			)
 		AND ACR.IdAppUserContext = @IdAppUserContext
-		
-	IF ISNULL(@IdAgent,'')<>'' AND ISNULL(@IdContacts,'')=''
-	Begin
 
-	SET @IdContacts = STUFF((
-						SELECT ',' + Convert(Varchar,IdContact)
-						FROM Contact With(NOLOCK)
-						Where IdAccountGroup=@IdAccountGroup AND (IdAccount=@IdAccount OR AccountHierarchy LIKE @AccountHierarchy+'%')
-						AND IdAgent=@IdAgent AND Active=1
-						FOR XML PATH('')
-						), 1, 1, '')
-
+	IF ISNULL(@IdAgent, '') <> ''
+		AND ISNULL(@IdContacts, '') = ''
+	BEGIN
+		SET @IdContacts = STUFF((
+					SELECT ',' + Convert(VARCHAR, IdContact)
+					FROM Contact WITH (NOLOCK)
+					WHERE IdAccountGroup = @IdAccountGroup
+						AND (
+							IdAccount = @IdAccount
+							OR AccountHierarchy LIKE @AccountHierarchy + '%'
+							)
+						AND IdAgent = @IdAgent
+						AND Active = 1
+					FOR XML PATH('')
+					), 1, 1, '')
 	END
 
 	DECLARE @SQL NVARCHAR(MAX);
@@ -135,8 +139,8 @@ BEGIN
 		
 		IF @IdAppuser IS NULL
 		SELECT @IdAppUser=IdAppUser
-	FROM dbo.AppUser WITH(NOLOCK)
-	WHERE IdAccountGroup=@IdAccountGroup AND IdRecord=@IdAgent
+	FROM dbo.AppUser_Contexts WITH(NOLOCK)
+	WHERE IdAccountGroup=@IdAccountGroup AND IdAgent=@IdAgent
 
 
 		;WITH CTEResults AS
@@ -240,7 +244,7 @@ BEGIN
 			ON a.IdContact=cop.IdContact AND @IncludeBudgets=1
 		LEFT JOIN RenterPreference rep WITH(NOLOCK)
 			ON a.IdContact=rep.IdContact AND @IncludeBudgets=1
-		LEFT JOIN AppUser ap WITH(NOLOCK)
+		LEFT JOIN [vw_AppUser_AppUserContexts] ap WITH(NOLOCK)
 			ON a.IdAppUSerConsultant=ap.IdAppUser
 		LEFT JOIN ContactSecondaryOwners CSO WITH (NOLOCK) ON a.IdContact = CSO.IdContact AND (CSO.IdAppUser = @IdAppUser OR (
 				@ChildRole IS NOT NULL
@@ -285,7 +289,6 @@ BEGIN
 
 	IF (@SearchTerm IS NOT NULL)
 		SET @SQL = @SQL + ' AND ((ISNULL(a.FirstName,'''')+'' ''+(ISNULL(a.FirstName,'''')+ ''^''+ ISNULL(cee.email,'''') + ''^'' + ISNULL(ca.Address1,'''') + ''^'' + ISNULL(ca.Address2,'''') + ''^'' + ISNULL(ca.City,'''') + ''^'' + ISNULL(ca.State,'''') + ''^'' + ISNULL(ca.Zip,'''') + ''^'' + ISNULL(ca.Country,'''') + ''^'' + ISNULL(cp.Phone,'''')  ) like ''%'' + @SearchTerm + ''%'')'
-
 
 	IF (@Tag IS NOT NULL)
 		AND @Tag <> '-1'
@@ -419,7 +422,6 @@ BEGIN
 		,@ChildRole = @ChildRole
 		,@AccountHierarchy = @AccountHierarchy
 END
-
 GO
 
 GRANT EXEC

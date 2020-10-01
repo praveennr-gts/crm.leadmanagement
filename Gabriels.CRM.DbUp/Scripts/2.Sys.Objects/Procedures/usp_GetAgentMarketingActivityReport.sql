@@ -39,8 +39,8 @@ BEGIN
 		AND B.IdRegion = @IdRegion
 
 	SELECT @AccountHierarchy = AccountHierarchy
-	FROM AppUser
-	WHERE idappuser = @IdUser
+	FROM AppUser_Contexts 
+	WHERE IdAppUser = @IdUser AND IsActive = 1
 
 	CREATE TABLE #AccountValues (
 		IdNo INT IDENTITY(1, 1)
@@ -61,13 +61,13 @@ BEGIN
 
 	SELECT a.*
 	INTO #AppUser
-	FROM AppUser a
+	FROM dbo.vw_AppUser_AppUserContexts a
 	INNER JOIN Cache_ParentAccounts b ON a.IdAccountGroup = b.IdAccountGroup
 		AND a.IdAccount = b.IdAccount
 	LEFT JOIN @RegionAccountHierarchy AH ON AH.IdAccountGroup = b.IdAccountGroup
 	WHERE a.RecordType = 2
 		AND a.AccountHierarchy LIKE @AccountHierarchy + '%'
-		AND a.Active = 'Y'
+		AND a.Active = 'Y' AND a.DefaultContext = 1
 		AND (
 			ISNULL(@IdRegion, '') = ''
 			OR (
@@ -77,7 +77,7 @@ BEGIN
 			)
 		AND a.IdAccount = ISNULL(@IdAccount1, a.IdAccount)
 		AND (
-			a.IdRecord IN (
+			a.IdAgent IN (
 				SELECT Value
 				FROM @IdAgent
 				)
@@ -93,7 +93,7 @@ BEGIN
 	INTO #AgentsCreatedTemplates
 	FROM #AppUser a
 	INNER JOIN EmailTemplate b ON a.IdAppUser = b.IdAppUser
-		OR a.IdRecord = b.CreatedBy
+		OR a.IdAgent = b.CreatedBy
 	WHERE b.DateModified >= @StartDate
 		AND b.DateModified <= @EndDate
 

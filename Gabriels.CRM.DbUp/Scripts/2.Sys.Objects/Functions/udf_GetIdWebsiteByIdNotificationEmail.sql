@@ -1,4 +1,3 @@
-
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -13,7 +12,7 @@ GO
 -- Description:	The function is used for getting the idWebsite by idNotificationEmail
 -- =============================================
 --SELECT dbo.udf_GetIdWebsiteByIdNotificationEmail(1)
-CREATE FUNCTION udf_GetIdWebsiteByIdNotificationEmail 
+CREATE FUNCTION [dbo].[udf_GetIdWebsiteByIdNotificationEmail] 
 (
 	@IdNotificationEmail int
 )
@@ -34,7 +33,7 @@ BEGIN
 		DECLARE @IdAccount INT, @IdAccountGroup INT;
 
 		SELECT @IdAccount = IdAccount, @IdAccountGroup = IdAccountGroup
-		FROM AppUser WHERE IdAppUser = @IdAppUser OR IdRecord = @IdListingAgent
+		FROM dbo.vw_AppUser_AppUserContexts WHERE IdAppUser = @IdAppUser OR IdAgent = @IdListingAgent AND DefaultContext = 1
 		
 		RETURN 
 			(SELECT TOP 1 IdWebsite
@@ -45,4 +44,3 @@ BEGIN
 	RETURN NULL;
 END
 GO
-

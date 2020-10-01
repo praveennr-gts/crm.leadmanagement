@@ -8,9 +8,11 @@ IF OBJECT_ID('usp_CRM_GTS_Generate_QuarterlyCustomerServiceReportEmail') IS NOT 
 	DROP PROCEDURE usp_CRM_GTS_Generate_QuarterlyCustomerServiceReportEmail
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_GTS_Generate_QuarterlyCustomerServiceReportEmail] @IdWebsite INT
+CREATE PROCEDURE [dbo].[usp_CRM_GTS_Generate_QuarterlyCustomerServiceReportEmail] 
+	@IdWebsite INT
 	,@Subject VARCHAR(200)
 	,@Body VARCHAR(MAX)
+	,@IdAppUserContext INT
 AS
 BEGIN
 	SET NOCOUNT ON;
@@ -23,18 +25,14 @@ BEGIN
 		,@IdContact INT
 		,@AuthenticationToken VARCHAR(500)
 		,@AgentEmail VARCHAR(50)
-		,@IdAccountGroup INT
-		,@IdAccount INT
 
 	SELECT @IdLead = IdLead
 	FROM GTS_CustomerInfo
 	WHERE IdWebsite = @IdWebsite
 
-	SELECT @ClientName = ISNULL(a.FirstName, '') + ' ' + ISNULL(a.LastName, '')
+	SELECT @ClientName = ISNULL(a.FirstName,'')+' '+ISNULL(a.LastName,'')
 		,@IdAgent = a.IdAgent
 		,@IdContact = a.IdContact
-		,@IdAccountGroup = a.IdAccountGroup
-		,@IdAccount = a.IdAccount
 	FROM Contact a
 	INNER JOIN Lead b ON a.IdContact = b.IdContact
 	WHERE b.IdLead = @IdLead
@@ -42,8 +40,8 @@ BEGIN
 	SELECT @IdAppUser = IdAppUser
 		,@AuthenticationToken = AuthenticationToken
 		,@AgentEmail = Email
-	FROM AppUser
-	WHERE IdRecord = @IdAgent
+	FROM vw_AppUser_AppUserContexts
+	WHERE IdAgent = @IdAgent
 
 	INSERT INTO Campaign (
 		IdCampaignType
@@ -53,8 +51,7 @@ BEGIN
 		,DateCreated
 		,CreatedBy
 		,IdAppUser
-		,IdAccountGroup
-		,IdAccount
+		,IdAppUserContext
 		)
 	SELECT 1000
 		,@ClientName + ' ' + 'Quarterly customer service report'
@@ -63,8 +60,7 @@ BEGIN
 		,getdate()
 		,@IdAgent
 		,@IdAppUser
-		,@IdAccountGroup
-		,@IdAccount
+		,@IdAppUserContext
 
 	SET @IdCampaign = SCOPE_IDENTITY()
 

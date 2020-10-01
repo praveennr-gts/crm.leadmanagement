@@ -9,12 +9,12 @@ IF OBJECT_ID('usp_CRM_GetContactSharedIdAppUserByIdContact') IS NOT NULL
 GO
 
 CREATE PROCEDURE usp_CRM_GetContactSharedIdAppUserByIdContact @IdContact INT,
-@IdAppUser INT
+@IdAppUserContext INT
 
 AS
 BEGIN
 
-	IF (dbo.udf_IsUserAuthorized(@IdAppUser, 'enable-shared-contact') = 1)
+	IF (dbo.udf_IsUserAuthorizedByContext(@IdAppUserContext, 'enable-shared-contact') = 1)
 	SELECT a.SharedIdAppUser
 	FROM Contact_Users a
 	INNER JOIN AppUser b ON a.SharedIdAppUser = b.IdAppUser

@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_AQ_GetTasks') IS NOT NULL
 	DROP PROCEDURE usp_AQ_GetTasks
 GO
 
-CREATE PROCEDURE [dbo].[usp_AQ_GetTasks] @IdappUser INT
+CREATE PROCEDURE [dbo].[usp_AQ_GetTasks] @IdAppUserContext INT
 	,@IdDocumentType INT = 1
 	,@IdStatus INT = NULL
 	,@IdOffice INT = NULL
@@ -25,13 +25,14 @@ BEGIN
 		,@IdWebsite INT
 		,@IsPrintTaskAdmin BIT = 0
 		,@IsEmailTaskAdmin BIT = 0
+		,@IdAppUser INT
 
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
-		,@IdAgent = IdRecord
-		,@RecordType = RecordType
-	FROM AppUser
-	WHERE IdAppUser = @IdAppUser
+		,@IdAgent = IdAgent
+		,@IdAppUser=IdAppUser 
+	FROM AppUser_Contexts
+	WHERE IdAppUserContext=@IdAppUserContext
 
 	SELECT @IdWebsite = IdWebsite
 	FROM Cache_ParentAccounts WITH (NOLOCK)
@@ -57,7 +58,7 @@ BEGIN
 				FROM dbo.Project_Tasks a WITH (NOLOCK)
 				INNER JOIN dbo.ApprovalQueue_Tasks b WITH (NOLOCK) ON a.IdTask = b.IdTask
 				INNER JOIN dbo.ApprovalQueue_Tasks_PrintDocumentDetails c WITH (NOLOCK) ON b.IdTask = c.IdTask
-				INNER JOIN dbo.AppUser d WITH (NOLOCK) ON a.CreatedBy = d.IdAppUser
+				INNER JOIN dbo.vw_AppUser_AppUserContexts d WITH (NOLOCK) ON a.CreatedBy = d.IdAppUser AND d.IdAppUserContext = @IdAppUserContext
 				INNER JOIN dbo.Cache_ParentAccounts e WITH (NOLOCK) ON d.IdAccountGroup = e.IdAccountGroup
 					AND d.IdAccount = e.IdAccount
 				LEFT JOIN dbo.Cache_Accounts_LocationInfo f WITH (NOLOCK) ON d.IdAccountGroup = f.IdAccountGroup
@@ -106,7 +107,7 @@ BEGIN
 				FROM dbo.Project_Tasks a
 				INNER JOIN dbo.ApprovalQueue_Tasks b WITH (NOLOCK) ON a.IdTask = b.IdTask
 				INNER JOIN dbo.ApprovalQueue_Tasks_EmailDetails c WITH (NOLOCK) ON b.IdTask = c.IdTask
-				INNER JOIN dbo.AppUser d WITH (NOLOCK) ON a.CreatedBy = d.IdAppUser
+				INNER JOIN dbo.vw_AppUser_AppUserContexts d WITH (NOLOCK) ON a.CreatedBy = d.IdAppUser AND d.IdAppUserContext = @IdAppUserContext
 				INNER JOIN dbo.Cache_ParentAccounts e WITH (NOLOCK) ON d.IdAccountGroup = e.IdAccountGroup
 					AND d.IdAccount = e.IdAccount
 				LEFT JOIN dbo.Cache_Accounts_LocationInfo f WITH (NOLOCK) ON d.IdAccountGroup = f.IdAccountGroup

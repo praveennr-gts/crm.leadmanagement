@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_CRM_GetAQProjectDetailsQuickSearchResults') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetAQProjectDetailsQuickSearchResults
 GO
 
-CREATE PROCEDURE usp_CRM_GetAQProjectDetailsQuickSearchResults @IdAppUser INT
+CREATE PROCEDURE [dbo].[usp_CRM_GetAQProjectDetailsQuickSearchResults] @IdAppUserContext INT
 	,@SearchTerm VARCHAR(30)
 	,@ResultCount INT = 5
 AS
@@ -17,16 +17,19 @@ BEGIN
 		,@IdAccount INT
 		,@IdAgent VARCHAR(30)
 		,@IdWebsite INT
+		,@IdAppuser INT
+
+	SET @IdAppuser  = (SELECT IdAppuser FROM AppUser_Contexts WHERE IdAppUserContext = @IdAppUserContext)
 
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
 		,@IdAgent = CASE 
 			WHEN Recordtype = 2
-				THEN IdRecord
+				THEN IdAgent
 			ELSE NULL
 			END
-	FROM AppUser WITH (NOLOCK)
-	WHERE IdAppUser = @IdAppUser
+	FROM [vw_AppUser_AppUserContexts] WITH (NOLOCK)
+	WHERE IdAppuserContext = @IdAppUserContext 
 
 	SELECT @IdWebsite = IdWebsite
 	FROM Cache_ParentAccounts WITH (NOLOCK)
@@ -62,7 +65,5 @@ BEGIN
 		AND pt.[Name] LIKE '%Approval Queue%'
 END
 GO
-
-GRANT EXEC
-	ON [dbo].usp_CRM_GetAQProjectDetailsQuickSearchResults
-	TO [crm]
+GRANT EXECUTE ON [dbo].[usp_CRM_GetAQProjectDetailsQuickSearchResults] TO [crm]
+GO

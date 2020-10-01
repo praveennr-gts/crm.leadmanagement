@@ -9,7 +9,7 @@ IF OBJECT_ID('usp_CRM_GetWorkflowDetailsQuickSearchResults') IS NOT NULL
 GO
 
 CREATE PROCEDURE [dbo].[usp_CRM_GetWorkflowDetailsQuickSearchResults]
-	@IdAppUser INT
+	@IdAppUserContext INT
 	,@SearchTerm VARCHAR(30)
 	,@ResultCount INT = 5
 AS
@@ -23,11 +23,11 @@ BEGIN
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
 		,@IdAgent = CASE 
 			WHEN Recordtype = 2
-				THEN IdRecord
+				THEN IdAgent
 			ELSE NULL
 			END
-	FROM AppUser WITH (NOLOCK)
-	WHERE IdAppUser = @IdAppUser
+	FROM dbo.vw_AppUser_AppUserContexts WITH (NOLOCK)
+	WHERE IdAppUserContext = @IdAppUserContext
 
 	SELECT @AccountHierarchy = AccountHierarchy
 	FROM Cache_ParentAccounts WITH (NOLOCK)
@@ -63,6 +63,7 @@ BEGIN
 			)
 END
 GO
+
 GRANT EXEC
 	ON [dbo].usp_CRM_GetWorkflowDetailsQuickSearchResults
 	TO [crm]

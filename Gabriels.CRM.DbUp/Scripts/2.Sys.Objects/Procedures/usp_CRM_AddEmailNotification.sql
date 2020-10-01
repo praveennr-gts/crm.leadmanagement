@@ -10,7 +10,7 @@ GO
 
 CREATE PROCEDURE [dbo].[usp_CRM_AddEmailNotification] @IdNotificationType INT
 	,@Comments VARCHAR(4000)
-	,@IdAppUser INT
+	,@IdAppUserContext INT
 	,@NotificationData VARCHAR(MAX)
 AS
 BEGIN
@@ -21,13 +21,16 @@ BEGIN
 		,@IdWebsite INT
 		,@UserSignupNotification INT
 		,@AddNotificationToQueue BIT = 1
+		,@IdAppUser INT
+
+	SET @IdAppUser = (SELECT IdAppuser FROM AppUser_Contexts WHERE IdAppUserContext = @IdAppUserContext)
 
 	IF (@IdNotificationType IN (1,8))
 	BEGIN
 		SELECT @IdAccountGroup = IdAccountGroup
 			,@IdAccount = IdAccount
-		FROM AppUser
-		WHERE IdAppUser = @IdAppUser
+		FROM vw_AppUser_AppUserContexts
+		WHERE IdAppUserContext = @IdAppUserContext
 
 		SELECT @IdWebsite = IdWebsite
 		FROM Cache_ParentAccounts
@@ -100,7 +103,5 @@ BEGIN
 END
 
 GO
-
-GRANT EXEC
-	ON [dbo].usp_CRM_AddEmailNotification
-	TO [crm]
+GRANT EXECUTE ON [dbo].[usp_CRM_AddEmailNotification] TO [crm]
+GO

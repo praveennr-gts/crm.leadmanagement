@@ -1,0 +1,88 @@
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+IF OBJECT_ID('usp_MassEmailCampaign_Cleanup') IS NOT NULL
+	DROP PROCEDURE usp_MassEmailCampaign_Cleanup
+GO
+
+CREATE PROCEDURE [dbo].[usp_MassEmailCampaign_Cleanup]
+AS
+BEGIN
+
+
+	CREATE TABLE #TEMP (
+		Id INT Identity(1, 1)
+		,IdCampaign INT
+		,IdCampaignType INT
+		,[Name] VARCHAR(500)
+		,Idlead INT
+		,Active CHAR(1)
+		,DATECREATED DATETIME
+		,CreatedBy VARCHAR(100)
+		,IdListing VARCHAR(100)
+		)
+
+	INSERT INTO #TEMP ( 
+		IdCampaign
+		,IdCampaignType
+		,[Name]
+		,Idlead
+		,Active
+		,DATECREATED
+		,CreatedBy
+		,IdListing
+		)
+	SELECT IdCampaign
+		,IdCampaignType
+		,[Name]
+		,IdLead
+		,Active
+		,DateCreated
+		,CreatedBy
+		,IdListing
+	FROM dbo.Campaign WITH (NOLOCK)
+	WHERE IdCampaignType = 1000
+		AND IdAccountGroup = 10
+		AND (
+			IdAccount = 83246
+			OR IdAppuser IN (
+				SELECT IdAppuser
+				FROM AppUser_Contexts
+				WHERE IdAccountGroup = 10
+					AND IdAccount IN (
+						SELECT IdAccount
+						FROM Cache_ParentAccounts
+						WHERE IdWebsite = 561
+						)
+				)
+			OR CreatedBy IN (
+				SELECT IdAgent
+				FROM AppUser_Contexts
+				WHERE IdAccountGroup = 10
+					AND IdAccount IN (
+						SELECT IdAccount
+						FROM Cache_ParentAccounts
+						WHERE IdWebsite = 561
+						)
+				)
+			)
+		AND CONVERT(VARCHAR(10), DateCreated, 121) < CONVERT(VARCHAR(10), DATEADD(year, - 2, GETDATE()), 121)
+	
+	DELETE FROM Campaign WHERE IdCampaign IN(SELECT IdCampaign FROM #TEMP)
+
+	DELETE FROM Campaign_MassEmail WHERE IdCampaign IN(SELECT IdCampaign FROM #TEMP)
+
+	DELETE FROM CampaignEmail WHERE IdCampaign IN(SELECT IdCampaign FROM #TEMP)
+
+	Insert Into Log_Campaign_Archive(IdCampaign,ArchiveDate)
+	Select IdCampaign,Getdate()
+	From #TEMP
+
+	
+END
+GO
+GRANT EXEC ON usp_MassEmailCampaign_Cleanup TO crm
+GO

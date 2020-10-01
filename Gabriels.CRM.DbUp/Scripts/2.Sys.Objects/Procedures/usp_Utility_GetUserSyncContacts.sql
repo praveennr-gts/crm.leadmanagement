@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_Utility_GetUserSyncContacts') IS NOT NULL
 	DROP PROCEDURE usp_Utility_GetUserSyncContacts
 GO
 
-CREATE  PROCEDURE [dbo].[usp_Utility_GetUserSyncContacts] @AuthenticationToken VARCHAR(200) = NULL
+CREATE PROCEDURE [dbo].[usp_Utility_GetUserSyncContacts] @AuthenticationToken VARCHAR(200) = NULL
 	,@LastSyncTimeStamp DATETIME = NULL
 AS
 BEGIN
@@ -16,7 +16,7 @@ BEGIN
 		,a.IdAccount
 		,a.IdAccountGroup
 		,a.IdContact
-		,ISNULL(a.Firstname,'')+' '+ISNULL(a.LastName,'') as Name
+		,ISNULL(a.Firstname, '') + ' ' + ISNULL(a.LastName, '') AS Name
 		,ce.Email
 		,cp.Phone
 		,a.Active
@@ -30,10 +30,10 @@ BEGIN
 		AND cp.[Primary] = 1
 	LEFT JOIN Contact_ExternalSync ces WITH (NOLOCK) ON a.IdContact = ces.IdContact
 		AND ces.SyncProviderType = 2
-	INNER JOIN dbo.AppUser au WITH (NOLOCK) ON a.IdAccountGroup = au.IdAccountGroup
+	INNER JOIN dbo.vw_AppUser_AppUserContexts au WITH (NOLOCK) ON a.IdAccountGroup = au.IdAccountGroup
 		AND (
 			(
-				au.IdRecord = a.IdAgent
+				au.IdAgent = a.IdAgent
 				AND au.RecordType = 2
 				)
 			OR (
@@ -42,14 +42,17 @@ BEGIN
 				)
 			)
 		AND a.IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](au.IdAccountGroup, au.IdAccount)
+		AND au.DefaultContext = 1
 	INNER JOIN dbo.AppUser_GoogleSync ag WITH (NOLOCK) ON au.IdAppUser = ag.IdAppUser
 	WHERE ag.GoogleSyncEnabled = 1
 		AND ag.GoogleSyncIdContactFolder <> ''
 		AND au.AuthenticationToken = ISNULL(@AuthenticationToken, au.AuthenticationToken)
 		AND ag.EnableContactSync = 1
-		AND (ISNULL(a.DateModified, '')>@LastSyncTimeStamp OR @LastSyncTimeStamp IS NULL)
+		AND (
+			ISNULL(a.DateModified, '') > @LastSyncTimeStamp
+			OR @LastSyncTimeStamp IS NULL
+			)
 END
-
 GO
 
 GRANT EXEC
