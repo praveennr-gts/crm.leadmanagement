@@ -30,6 +30,7 @@ BEGIN
 	ELSE
 		SELECT 1 AS ShareType
 
+	--- TODO this is not actually returning the agent name
 	SELECT a.IdAppUser
 		,FirstName + ' ' + LastName AS NAME
 		,b.IdRecord As 'IdAgent'
