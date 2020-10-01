@@ -14,7 +14,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_GetUserRolesBySearchTerm] @IdWebsite INT
 AS
 BEGIN
 	SELECT DISTINCT TOP (@ResultCount) R.IdRole
-		,R.RoleName AS Name
+		,R.RoleName
 	FROM AppUser AU
 	INNER JOIN AppUser_Contexts AUC WITH (NOLOCK) ON AU.IdAppUser = AUC.IdAppUser
 	INNER JOIN Cache_ParentAccounts CP WITH (NOLOCK) ON AUC.IdAccount = CP.IdAccount

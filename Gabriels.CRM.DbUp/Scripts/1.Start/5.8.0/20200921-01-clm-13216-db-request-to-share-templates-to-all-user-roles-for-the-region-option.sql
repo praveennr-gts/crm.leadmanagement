@@ -5,7 +5,7 @@ BEGIN
 		,IdAppUserContext INT NOT NULL
 		,IdTemplate INT NOT NULL
 		,IdRegion INT
-		,IdOffice INT
+		,IdAccount INT
 		,IdRole INT
 		)
 END
@@ -15,7 +15,7 @@ IF TYPE_ID(N'EmailTemplateShareTVP') IS NULL
 BEGIN
 	CREATE TYPE EmailTemplateShareTVP AS TABLE (
 		IdRegion INT
-		,IdOffice INT
+		,IdAccount INT
 		,IdRole INT
 		)
 END

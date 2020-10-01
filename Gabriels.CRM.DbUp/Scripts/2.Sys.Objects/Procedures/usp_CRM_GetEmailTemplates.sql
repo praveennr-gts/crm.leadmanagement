@@ -196,40 +196,40 @@ BEGIN
 						OR @AccountHierarchy LIKE a.AccountHierarchy + '%'
 						OR (
 							1 = CASE 
-								WHEN ISNULL(ETS.IdOffice, '') <> ''
+								WHEN ISNULL(ETS.IdAccount, '') <> ''
 									AND ISNULL(ETS.IdRole, '') <> ''
 									AND ISNULL(ETS.IdRegion, '') <> ''
-									AND ETS.IdOffice = @IdAccount
+									AND ETS.IdAccount = @IdAccount
 									AND ETS.IdRole = @IdRole
 									THEN 1
-								WHEN ISNULL(ETS.IdOffice, '') <> ''
+								WHEN ISNULL(ETS.IdAccount, '') <> ''
 									AND ISNULL(ETS.IdRole, '') <> ''
 									AND ISNULL(ETS.IdRegion, '') = ''
-									AND ETS.IdOffice = @IdAccount
+									AND ETS.IdAccount = @IdAccount
 									AND ETS.IdRole = @IdRole
 									THEN 1
-								WHEN ISNULL(ETS.IdOffice, '') <> ''
+								WHEN ISNULL(ETS.IdAccount, '') <> ''
 									AND ISNULL(ETS.IdRole, '') = ''
 									AND ISNULL(ETS.IdRegion, '') <> ''
-									AND ETS.IdOffice = @IdAccount
+									AND ETS.IdAccount = @IdAccount
 									THEN 1
-								WHEN ISNULL(ETS.IdOffice, '') = ''
+								WHEN ISNULL(ETS.IdAccount, '') = ''
 									AND ISNULL(ETS.IdRole, '') <> ''
 									AND ISNULL(ETS.IdRegion, '') <> ''
 									AND ETS.IdRole = @IdRole
 									AND @AccountHierarchy LIKE CPA.AccountHierarchy + '%'
 									THEN 1
-								WHEN ISNULL(ETS.IdOffice, '') = ''
+								WHEN ISNULL(ETS.IdAccount, '') = ''
 									AND ISNULL(ETS.IdRole, '') <> ''
 									AND ISNULL(ETS.IdRegion, '') = ''
 									AND ETS.IdRole = @IdRole
 									THEN 1
-								WHEN ISNULL(ETS.IdOffice, '') <> ''
+								WHEN ISNULL(ETS.IdAccount, '') <> ''
 									AND ISNULL(ETS.IdRole, '') = ''
 									AND ISNULL(ETS.IdRegion, '') = ''
-									AND ETS.IdOffice = @IdAccount
+									AND ETS.IdAccount = @IdAccount
 									THEN 1
-								WHEN ISNULL(ETS.IdOffice, '') = ''
+								WHEN ISNULL(ETS.IdAccount, '') = ''
 									AND ISNULL(ETS.IdRole, '') = ''
 									AND ISNULL(ETS.IdRegion, '') <> ''
 									AND @AccountHierarchy LIKE CPA.AccountHierarchy + '%'
@@ -353,40 +353,40 @@ BEGIN
 							)
 						OR (
 							1 = CASE 
-								WHEN ISNULL(ETS.IdOffice, '') <> ''
+								WHEN ISNULL(ETS.IdAccount, '') <> ''
 									AND ISNULL(ETS.IdRole, '') <> ''
 									AND ISNULL(ETS.IdRegion, '') <> ''
-									AND ETS.IdOffice = @IdAccount
+									AND ETS.IdAccount = @IdAccount
 									AND ETS.IdRole = @IdRole
 									THEN 1
-								WHEN ISNULL(ETS.IdOffice, '') <> ''
+								WHEN ISNULL(ETS.IdAccount, '') <> ''
 									AND ISNULL(ETS.IdRole, '') <> ''
 									AND ISNULL(ETS.IdRegion, '') = ''
-									AND ETS.IdOffice = @IdAccount
+									AND ETS.IdAccount = @IdAccount
 									AND ETS.IdRole = @IdRole
 									THEN 1
-								WHEN ISNULL(ETS.IdOffice, '') <> ''
+								WHEN ISNULL(ETS.IdAccount, '') <> ''
 									AND ISNULL(ETS.IdRole, '') = ''
 									AND ISNULL(ETS.IdRegion, '') <> ''
-									AND ETS.IdOffice = @IdAccount
+									AND ETS.IdAccount = @IdAccount
 									THEN 1
-								WHEN ISNULL(ETS.IdOffice, '') = ''
+								WHEN ISNULL(ETS.IdAccount, '') = ''
 									AND ISNULL(ETS.IdRole, '') <> ''
 									AND ISNULL(ETS.IdRegion, '') <> ''
 									AND ETS.IdRole = @IdRole
 									AND @AccountHierarchy LIKE CPA.AccountHierarchy + '%'
 									THEN 1
-								WHEN ISNULL(ETS.IdOffice, '') = ''
+								WHEN ISNULL(ETS.IdAccount, '') = ''
 									AND ISNULL(ETS.IdRole, '') <> ''
 									AND ISNULL(ETS.IdRegion, '') = ''
 									AND ETS.IdRole = @IdRole
 									THEN 1
-								WHEN ISNULL(ETS.IdOffice, '') <> ''
+								WHEN ISNULL(ETS.IdAccount, '') <> ''
 									AND ISNULL(ETS.IdRole, '') = ''
 									AND ISNULL(ETS.IdRegion, '') = ''
-									AND ETS.IdOffice = @IdAccount
+									AND ETS.IdAccount = @IdAccount
 									THEN 1
-								WHEN ISNULL(ETS.IdOffice, '') = ''
+								WHEN ISNULL(ETS.IdAccount, '') = ''
 									AND ISNULL(ETS.IdRole, '') = ''
 									AND ISNULL(ETS.IdRegion, '') <> ''
 									AND @AccountHierarchy LIKE CPA.AccountHierarchy + '%'
@@ -522,40 +522,40 @@ BEGIN
 						OR @AccountHierarchy LIKE a.AccountHierarchy + '%'
 						OR (
 							1 = CASE 
-								WHEN ISNULL(ETS.IdOffice, '') <> ''
+								WHEN ISNULL(ETS.IdAccount, '') <> ''
 									AND ISNULL(ETS.IdRole, '') <> ''
 									AND ISNULL(ETS.IdRegion, '') <> ''
-									AND ETS.IdOffice = @IdAccount
+									AND ETS.IdAccount = @IdAccount
 									AND ETS.IdRole = @IdRole
 									THEN 1
-								WHEN ISNULL(ETS.IdOffice, '') <> ''
+								WHEN ISNULL(ETS.IdAccount, '') <> ''
 									AND ISNULL(ETS.IdRole, '') <> ''
 									AND ISNULL(ETS.IdRegion, '') = ''
-									AND ETS.IdOffice = @IdAccount
+									AND ETS.IdAccount = @IdAccount
 									AND ETS.IdRole = @IdRole
 									THEN 1
-								WHEN ISNULL(ETS.IdOffice, '') <> ''
+								WHEN ISNULL(ETS.IdAccount, '') <> ''
 									AND ISNULL(ETS.IdRole, '') = ''
 									AND ISNULL(ETS.IdRegion, '') <> ''
-									AND ETS.IdOffice = @IdAccount
+									AND ETS.IdAccount = @IdAccount
 									THEN 1
-								WHEN ISNULL(ETS.IdOffice, '') = ''
+								WHEN ISNULL(ETS.IdAccount, '') = ''
 									AND ISNULL(ETS.IdRole, '') <> ''
 									AND ISNULL(ETS.IdRegion, '') <> ''
 									AND ETS.IdRole = @IdRole
 									AND @AccountHierarchy LIKE CPA.AccountHierarchy + '%'
 									THEN 1
-								WHEN ISNULL(ETS.IdOffice, '') = ''
+								WHEN ISNULL(ETS.IdAccount, '') = ''
 									AND ISNULL(ETS.IdRole, '') <> ''
 									AND ISNULL(ETS.IdRegion, '') = ''
 									AND ETS.IdRole = @IdRole
 									THEN 1
-								WHEN ISNULL(ETS.IdOffice, '') <> ''
+								WHEN ISNULL(ETS.IdAccount, '') <> ''
 									AND ISNULL(ETS.IdRole, '') = ''
 									AND ISNULL(ETS.IdRegion, '') = ''
-									AND ETS.IdOffice = @IdAccount
+									AND ETS.IdAccount = @IdAccount
 									THEN 1
-								WHEN ISNULL(ETS.IdOffice, '') = ''
+								WHEN ISNULL(ETS.IdAccount, '') = ''
 									AND ISNULL(ETS.IdRole, '') = ''
 									AND ISNULL(ETS.IdRegion, '') <> ''
 									AND @AccountHierarchy LIKE CPA.AccountHierarchy + '%'

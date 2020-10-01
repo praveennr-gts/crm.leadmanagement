@@ -30,13 +30,14 @@ BEGIN
 		AND A.IdAccount = B.IdAccount
 	WHERE B.IdRegion = @IdRegion
 
-	SELECT DISTINCT 'Office' + ISNULL(' - ' + c.AccountAddress1 + ', ' + c.AccountAddressCity, '') AS Name
-		,a.IdAccount AS IdOffice
+	SELECT DISTINCT 'Office' + ISNULL(' - ' + c.AccountAddress1 + ', ' + c.AccountAddressCity, '') AS [AccountName]
+		,a.IdAccount
 	FROM dbo.Cache_ParentAccounts a
 	LEFT JOIN [dbo].[Cache_Accounts_LocationInfo] c ON a.IdAccountGroup = c.IdAccountGroup
 		AND a.IdAccount = c.IdAccount
 	LEFT JOIN @RegionAccountHierarchy AH ON AH.IdAccountGroup = a.IdAccountGroup
 	WHERE a.IdWebsite = @IdWebsite
+		AND ISNULL(C.AccountAddress1, '') <> ''
 		AND (
 			ISNULL(@IdRegion, '') = ''
 			OR (
@@ -47,8 +48,9 @@ BEGIN
 		AND (
 			ISNULL(@SearchTerm, '') = ''
 			OR c.AccountAddress1 LIKE '%' + @SearchTerm + '%'
+			OR c.AccountAddressCity LIKE '%' + @SearchTerm + '%'
 			)
-	ORDER BY Name
+	ORDER BY AccountName
 END
 GO
 

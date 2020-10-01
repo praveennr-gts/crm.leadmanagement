@@ -14,7 +14,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_GetRegionsBySearchTerm] @IdWebsite INT
 AS
 BEGIN
 	SELECT TOP (@ResultCount) IdRegion
-		,RegionName AS Name
+		,RegionName AS [RegionName]
 	FROM Regions
 	WHERE Idwebsite = @IdWebsite
 		AND (

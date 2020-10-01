@@ -30,13 +30,13 @@ BEGIN
 		IdAppUserContext
 		,IdTemplate
 		,IdRegion
-		,IdOffice
+		,IdAccount
 		,IdRole
 		)
 	SELECT @IdAppUserContext
 		,@IdTemplate
 		,IdRegion
-		,IdOffice
+		,IdAccount
 		,IdRole
 	FROM @EmailTemplateShare
 END

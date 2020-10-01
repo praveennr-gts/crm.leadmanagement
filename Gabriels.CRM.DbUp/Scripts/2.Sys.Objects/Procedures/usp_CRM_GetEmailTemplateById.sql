@@ -131,40 +131,40 @@ BEGIN
 						OR @ListingDocumentSharing = 1
 						OR (
 							1 = CASE 
-								WHEN ISNULL(ETS.IdOffice, '') <> ''
+								WHEN ISNULL(ETS.IdAccount, '') <> ''
 									AND ISNULL(ETS.IdRole, '') <> ''
 									AND ISNULL(ETS.IdRegion, '') <> ''
-									AND ETS.IdOffice = @IdAccount
+									AND ETS.IdAccount = @IdAccount
 									AND ETS.IdRole = @IdRole
 									THEN 1
-								WHEN ISNULL(ETS.IdOffice, '') <> ''
+								WHEN ISNULL(ETS.IdAccount, '') <> ''
 									AND ISNULL(ETS.IdRole, '') <> ''
 									AND ISNULL(ETS.IdRegion, '') = ''
-									AND ETS.IdOffice = @IdAccount
+									AND ETS.IdAccount = @IdAccount
 									AND ETS.IdRole = @IdRole
 									THEN 1
-								WHEN ISNULL(ETS.IdOffice, '') <> ''
+								WHEN ISNULL(ETS.IdAccount, '') <> ''
 									AND ISNULL(ETS.IdRole, '') = ''
 									AND ISNULL(ETS.IdRegion, '') <> ''
-									AND ETS.IdOffice = @IdAccount
+									AND ETS.IdAccount = @IdAccount
 									THEN 1
-								WHEN ISNULL(ETS.IdOffice, '') = ''
+								WHEN ISNULL(ETS.IdAccount, '') = ''
 									AND ISNULL(ETS.IdRole, '') <> ''
 									AND ISNULL(ETS.IdRegion, '') <> ''
 									AND ETS.IdRole = @IdRole
 									AND @AccountHierarchy LIKE CPA.AccountHierarchy + '%'
 									THEN 1
-								WHEN ISNULL(ETS.IdOffice, '') = ''
+								WHEN ISNULL(ETS.IdAccount, '') = ''
 									AND ISNULL(ETS.IdRole, '') <> ''
 									AND ISNULL(ETS.IdRegion, '') = ''
 									AND ETS.IdRole = @IdRole
 									THEN 1
-								WHEN ISNULL(ETS.IdOffice, '') <> ''
+								WHEN ISNULL(ETS.IdAccount, '') <> ''
 									AND ISNULL(ETS.IdRole, '') = ''
 									AND ISNULL(ETS.IdRegion, '') = ''
-									AND ETS.IdOffice = @IdAccount
+									AND ETS.IdAccount = @IdAccount
 									THEN 1
-								WHEN ISNULL(ETS.IdOffice, '') = ''
+								WHEN ISNULL(ETS.IdAccount, '') = ''
 									AND ISNULL(ETS.IdRole, '') = ''
 									AND ISNULL(ETS.IdRegion, '') <> ''
 									AND @AccountHierarchy LIKE CPA.AccountHierarchy + '%'
