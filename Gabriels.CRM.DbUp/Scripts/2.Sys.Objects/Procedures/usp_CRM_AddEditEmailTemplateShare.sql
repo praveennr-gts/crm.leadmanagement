@@ -28,9 +28,9 @@ BEGIN
 			)
 	SELECT	@IdAppUserContext
 			,@IdTemplate
-			,IdRegion
-			,IdAccount
-			,IdRole
+			,CASE WHEN IdRegion = 0 THEN NULL ELSE IdRegion END
+			,CASE WHEN IdAccount = 0 THEN NULL ELSE IdAccount END
+			,CASE WHEN IdRole = 0 THEN NULL ELSE IdRole END
 	FROM	@EmailTemplateShare
 
 END
