@@ -47,7 +47,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 												)
 											)
 										)
-									.Query(query => queryContainer);
+									.Query(query => queryContainer)
+									.Size(idContacts.Count());
 
 			var elasticClient = _elasticSearchClientProvider.GetClient();
 
