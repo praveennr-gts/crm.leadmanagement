@@ -1,6 +1,4 @@
-﻿using Gabriels.CRM.BusinessLayer.Account;
-using Gabriels.CRM.BusinessLayer.Base;
-using Gabriels.CRM.BusinessLayer.Contacts.Getters;
+﻿using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using Gabriels.CRM.BusinessLayer.Listings;
 using Gabriels.CRM.Common.Authorization;
@@ -12,7 +10,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Threading.Tasks;
-
 
 namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 {
@@ -27,7 +24,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 		private readonly IApplicationUserProvider _applicationUserProvider;
 
 
-		public AgentsWithMatchingResidentialBuyersSearcher(IAgentsWithMatchingResidentialBuyersGetter agentsWithMatchingResidentialBuyersGetter,
+		public AgentsWithMatchingResidentialBuyersSearcher(
+			IAgentsWithMatchingResidentialBuyersGetter agentsWithMatchingResidentialBuyersGetter,
 			IContactsByContactIdsResultGetter contactsByContactIdsResultGetter,
 			IMatchingResidentialBuyerIdsGetter matchingResidentialBuyerIdsGetter,
 			IAccountDAL accountDAL)
@@ -39,10 +37,11 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			_accountDAL = accountDAL;
 		}
 
-		public AgentsWithMatchingResidentialBuyersSearcher(IAgentsWithMatchingResidentialBuyersGetter agentsWithMatchingResidentialBuyersGetter,
-	IContactsByContactIdsResultGetter contactsByContactIdsResultGetter,
-	IMatchingResidentialBuyerIdsGetter matchingResidentialBuyerIdsGetter,
-	IAccountDAL accountDAL, IListingsBL listingsBL, IApplicationUserProvider applicationUserProvider)
+		public AgentsWithMatchingResidentialBuyersSearcher(
+			IAgentsWithMatchingResidentialBuyersGetter agentsWithMatchingResidentialBuyersGetter,
+			IContactsByContactIdsResultGetter contactsByContactIdsResultGetter,
+			IMatchingResidentialBuyerIdsGetter matchingResidentialBuyerIdsGetter,
+			IAccountDAL accountDAL, IListingsBL listingsBL, IApplicationUserProvider applicationUserProvider)
 		{
 
 			_agentsWithMatchingResidentialBuyersGetter = agentsWithMatchingResidentialBuyersGetter;
@@ -53,116 +52,118 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			_applicationUserProvider = applicationUserProvider;
 
 		}
+
 		public async Task<IEnumerable<AgentMatchingResidentialBuyers>> GetAsync(int idContact)
 		{
 
-			var results = await _contactsByContactIdsResultGetter.GetAsync(new List<int> { idContact }, new List<Expression<Func<ContactESInfo, object>>> { contact => contact.Id, contact => contact.Preference.Seller });
+			var results = (await _contactsByContactIdsResultGetter.GetAsync(
+				new List<int> {idContact},
+				new List<Expression<Func<ContactESInfo, object>>>
+					{contact => contact.Id, contact => contact.Preference.Seller})).ToList();
 
-			if (!results.ToList().Any())
+			if (!results.Any())
 			{
 				return new List<AgentMatchingResidentialBuyers>();
 			}
 
 			var contactES = results.FirstOrDefault();
+			var sellerESInfo = contactES?.Preference?.Seller ?? new SellerESInfo();
 
-			SellerESInfo sellerESInfo = contactES?.Preference?.Seller ?? new SellerESInfo();
+			var matchingBuyersIds = (await _matchingResidentialBuyerIdsGetter
+				.GetMatchingResidentialBuyersIdsFromOtherAgentsAsync(idContact,
+					sellerESInfo.Country, sellerESInfo.State, sellerESInfo.City)).ToList();
 
-			var matchingBuyersIds = await _matchingResidentialBuyerIdsGetter.GetMatchingResidentialBuyersIdsFromOtherAgentsAsync(idContact, sellerESInfo.Country, sellerESInfo.State, sellerESInfo.City);
-
-			if (!matchingBuyersIds.ToList().Any())
+			if (!matchingBuyersIds.Any())
 			{
 				return new List<AgentMatchingResidentialBuyers>();
 			}
 
-			List<AgentMatchingResidentialBuyers> agentMatchingResidentialBuyersResult = new List<AgentMatchingResidentialBuyers>();
-
-			var allLeadsresult = await _agentsWithMatchingResidentialBuyersGetter.GetAsync(matchingBuyersIds, null, sellerESInfo);
-
-			var newLeadsresult = await _agentsWithMatchingResidentialBuyersGetter.GetAsync(matchingBuyersIds, DateTime.Now.AddHours(-24), sellerESInfo);
-
-			var ids = allLeadsresult.Keys.ToList();
-
+			var agentMatchingResidentialBuyersResult = new List<AgentMatchingResidentialBuyers>();
+			var allLeadsResult = await _agentsWithMatchingResidentialBuyersGetter.GetAsync(matchingBuyersIds, 
+				null, sellerESInfo);
+			var newLeadsResult = await _agentsWithMatchingResidentialBuyersGetter.GetAsync(matchingBuyersIds,
+				DateTime.Now.AddHours(-24), sellerESInfo);
+			var ids = allLeadsResult.Keys.ToList();
 			var appUserLookup = await _accountDAL.GetApplicationUsersByIdAgentsAsync(ids);
 
-			foreach (KeyValuePair<string, int> kvp in allLeadsresult)
+			foreach (KeyValuePair<string, int> kvp in allLeadsResult)
 			{
-				var idagent = kvp.Key.Split('/').Last();
+				var idAgent = kvp.Key.Split('/').Last();
 
-				var agent = appUserLookup.FirstOrDefault(rec => string.Equals(rec.IdRecord, idagent, StringComparison.CurrentCultureIgnoreCase)) ?? null;
+				var agent = appUserLookup.FirstOrDefault(rec =>
+					string.Equals(rec.IdRecord, idAgent, StringComparison.CurrentCultureIgnoreCase));
 
 				if (agent == null) continue;
 
-				int numberOfNewLeads = newLeadsresult.FirstOrDefault(r => string.Equals(r.Key, idagent, StringComparison.CurrentCultureIgnoreCase)).Value;
+				var numberOfNewLeads = newLeadsResult.FirstOrDefault(r =>
+					string.Equals(r.Key, idAgent, StringComparison.CurrentCultureIgnoreCase)).Value;
 
 				agentMatchingResidentialBuyersResult.Add(new AgentMatchingResidentialBuyers
 				{
 					IdAppUser = agent.IdAppUser,
-					AgentName = String.Format("{0} {1}", agent.FirstName, agent.LastName),
+					AgentName = $"{agent.FirstName} {agent.LastName}",
 					NumberOfNewLeads = numberOfNewLeads,
 					NumberOfLeads = kvp.Value
 				});
 			}
 
 			return agentMatchingResidentialBuyersResult;
-
 		}
 
 		public async Task<IEnumerable<AgentMatchingResidentialBuyers>> GetAsync(string idListing)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-
 			if (!user.IsAgent)
 			{
 				return new List<AgentMatchingResidentialBuyers>();
 			}
-			
-			var account = user.AccountHierarchy;		
 
-			var fields = new[] { "account", "agents.id", "addresses.countryISO3", "addresses.city", "addresses.stateAbbreviation", "addresses.zip", "price", "features.bedrooms", "features.baths" };
+			var fields = new[]
+			{
+				"account", "agents.id", "addresses.countryISO3", "addresses.city", "addresses.stateAbbreviation",
+				"addresses.zip", "price", "features.bedrooms", "features.baths"
+			};
 
-			var listingESList = await _listingsBL.GetRecordsByIdsAsync(null, new string[] { idListing }, fields, Common.Enums.ElasticSearchType.Listings);
-
+			var listingESList = await _listingsBL.GetRecordsByIdsAsync(null, new[] {idListing}, fields);
 			if (listingESList == null || !listingESList.Item1.ToList().Any())
 			{
 				return new List<AgentMatchingResidentialBuyers>();
 			}
-			
+
 			var listing = listingESList.Item1.ToList().First();
+			var listingIdAgents = (!string.IsNullOrEmpty(listing.IdAgents)
+				? listing.IdAgents.Split('^')
+				: new string[] { }).ToList();
 
-			var listingIdAgents = (!string.IsNullOrEmpty(listing.IdAgents) ? listing.IdAgents.Split('^') : new string[] { }).ToList();
+			var matchingBuyersIds = (await _matchingResidentialBuyerIdsGetter
+				.GetListingMatchingResidentialBuyersIdsFromOtherAgents(
+					user.CurrentContext.IdAppUserContext,
+					listingIdAgents.ConvertAll(item => new DataAccessLayer.Entities.Common.StringValueInfo
+						{Value = item}),
+					listing.NameCountryISO3, listing.AddrStateAbbr,
+					listing.AddrCity)).ToList();
 
-			var matchingBuyersIds = await _matchingResidentialBuyerIdsGetter.GetListingMatchingResidentialBuyersIdsFromOtherAgents(user.CurrentContext.IdAppUserContext,
-				listingIdAgents.ConvertAll(item => new DataAccessLayer.Entities.Common.StringValueInfo { Value = item }),
-				listing.NameCountryISO3, listing.AddrStateAbbr,
-				listing.AddrCity);
-
-			if (!matchingBuyersIds.ToList().Any())
+			if (!matchingBuyersIds.Any())
 			{
 				return new List<AgentMatchingResidentialBuyers>();
 			}
 
-			SellerESInfo sellerESInfo = new SellerESInfo();
+			var sellerESInfo = new SellerESInfo
+			{
+				IdListing = idListing,
+				Address1 = listing.Address,
+				City = listing.AddrCity,
+				State = listing.AddrStateAbbr,
+				Country = listing.AddrCountry,
+				Zip = listing.AddrZip
+			};
 
-			sellerESInfo.IdListing = idListing;
-
-			sellerESInfo.Address1 = listing.Address;
-
-			sellerESInfo.City = listing.AddrCity;
-
-			sellerESInfo.State = listing.AddrStateAbbr;
-
-			sellerESInfo.Country = listing.AddrCountry;
-
-			sellerESInfo.Zip = listing.AddrZip;
-
-			DecimalIntervalESInfo priceInterval = new DecimalIntervalESInfo();
-
-			priceInterval.Min = null;
-
-			priceInterval.Max = null;
+			var priceInterval = new DecimalIntervalESInfo
+			{
+				Min = null, Max = null
+			};
 
 			decimal max;
-
 			if (decimal.TryParse(listing.Price, out max))
 			{
 				priceInterval.Max = max;
@@ -171,51 +172,50 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			sellerESInfo.Price = priceInterval;
 
 			short beds;
-
 			if (short.TryParse(listing.Bedroom, out beds))
 			{
 				sellerESInfo.Bedrooms = beds;
 			}
 
 			short baths;
-
 			if (short.TryParse(listing.BathsFull, out baths))
 			{
 				sellerESInfo.Bathrooms = baths;
 			}
 
-			List<AgentMatchingResidentialBuyers> agentMatchingResidentialBuyersResult = new List<AgentMatchingResidentialBuyers>();
-
-			var allLeadsresult = await _agentsWithMatchingResidentialBuyersGetter.GetAsync(matchingBuyersIds, null, sellerESInfo);
-
-			var newLeadsresult = await _agentsWithMatchingResidentialBuyersGetter.GetAsync(matchingBuyersIds, DateTime.Now.AddHours(-24), sellerESInfo);
-
-			var ids = allLeadsresult.Keys.ToList();
-
+			var agentMatchingResidentialBuyersResult = new List<AgentMatchingResidentialBuyers>();
+			var allLeadsResult =
+				await _agentsWithMatchingResidentialBuyersGetter.GetAsync(matchingBuyersIds, null, sellerESInfo);
+			var newLeadsResult =
+				await _agentsWithMatchingResidentialBuyersGetter.GetAsync(matchingBuyersIds, DateTime.Now.AddHours(-24),
+					sellerESInfo);
+			var ids = allLeadsResult.Keys.ToList();
 			var appUserLookup = await _accountDAL.GetApplicationUsersByIdAgentsAsync(ids);
 
-			foreach (KeyValuePair<string, int> kvp in allLeadsresult)
+			foreach (KeyValuePair<string, int> kvp in allLeadsResult)
 			{
-				var idagent = kvp.Key; // I wonder if we should use only kvp.Key (we used to aggregate by account that included idagent as a last part, but not anymore..)
+				// I wonder if we should use only kvp.Key (we used to aggregate by account that included idAgent as a last part, but not anymore..)
+				var idAgent = kvp.Key;
+				var agent = appUserLookup.FirstOrDefault(rec =>
+					string.Equals(rec.IdRecord, idAgent, StringComparison.CurrentCultureIgnoreCase));
+				if (agent == null)
+				{
+					continue;
+				}
 
-				var agent = appUserLookup.FirstOrDefault(rec => string.Equals(rec.IdRecord, idagent, StringComparison.CurrentCultureIgnoreCase)) ?? null;
-
-				if (agent == null) continue;
-
-				int numberOfNewLeads = newLeadsresult.FirstOrDefault(r => string.Equals(r.Key, idagent, StringComparison.CurrentCultureIgnoreCase)).Value;
+				var numberOfNewLeads = newLeadsResult.FirstOrDefault(r =>
+					string.Equals(r.Key, idAgent, StringComparison.CurrentCultureIgnoreCase)).Value;
 
 				agentMatchingResidentialBuyersResult.Add(new AgentMatchingResidentialBuyers
 				{
 					IdAppUser = agent.IdAppUser,
-					AgentName = String.Format("{0} {1}", agent.FirstName, agent.LastName),
+					AgentName = $"{agent.FirstName} {agent.LastName}",
 					NumberOfNewLeads = numberOfNewLeads,
 					NumberOfLeads = kvp.Value
 				});
 			}
 
 			return agentMatchingResidentialBuyersResult;
-
 		}
 	}
 }
-

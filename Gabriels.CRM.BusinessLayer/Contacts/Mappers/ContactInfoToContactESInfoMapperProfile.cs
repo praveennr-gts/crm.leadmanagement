@@ -127,28 +127,31 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 					map => map.ResolveUsing(src => src.CommercialBudget)); ;
 
 			CreateMap<SellerPreferenceInfo, SellerESInfo>()
-				.ForMember(dst => dst.Price,
-					map => map.ResolveUsing(src => src.MinPrice.HasValue || src.MaxPrice.HasValue ? new DecimalIntervalESInfo
-					{
-						Min = src.MinPrice,
-						Max = src.MaxPrice
-					} : null));
+				.ForMember(dst => dst.Price, map => map.ResolveUsing(
+					src => src.MinPrice.HasValue || src.MaxPrice.HasValue
+						? new DecimalIntervalESInfo
+						{
+							Min = src.MinPrice, Max = src.MaxPrice
+						}
+						: null));
 
 			CreateMap<RenterPreferenceInfo, RenterESInfo>()
-				.ForMember(dst => dst.Price,
-					map => map.ResolveUsing(src => src.MinPrice.HasValue || src.MaxPrice.HasValue ? new DecimalIntervalESInfo
-					{
-						Min = src.MinPrice,
-						Max = src.MaxPrice
-					} : null));
+				.ForMember(dst => dst.Price, map => map.ResolveUsing(
+					src => src.MinPrice.HasValue || src.MaxPrice.HasValue
+						? new DecimalIntervalESInfo
+						{
+							Min = src.MinPrice, Max = src.MaxPrice
+						}
+						: null));
 
 			CreateMap<LandlordPreferenceInfo, LandlordESInfo>()
-				.ForMember(dst => dst.Price,
-					map => map.ResolveUsing(src => src.MinPrice.HasValue || src.MaxPrice.HasValue ? new DecimalIntervalESInfo
-					{
-						Min = src.MinPrice,
-						Max = src.MaxPrice
-					} : null));
+				.ForMember(dst => dst.Price, map => map.ResolveUsing(
+					src => src.MinPrice.HasValue || src.MaxPrice.HasValue
+						? new DecimalIntervalESInfo
+						{
+							Min = src.MinPrice, Max = src.MaxPrice
+						}
+						: null));
 
 			CreateMap<SecondaryOwnerInfo, SecondaryOwnerESInfo>()
 				.ForMember(dst => dst.IdAgent,

@@ -189,12 +189,10 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 
 		public QueryContainer GetIdContactsFilter(IEnumerable<int> idContacts)
 		{
-			if (!idContacts.IsNullOrEmpty())
-			{
-				return new QueryContainerDescriptor<ContactESInfo>().Terms(term => term.Field(field => field.Id).Terms(idContacts));
-			}
-
-			return null;
+			return !idContacts.IsNullOrEmpty()
+				? new QueryContainerDescriptor<ContactESInfo>().Terms(term =>
+					term.Field(field => field.Id).Terms(idContacts))
+				: null;
 		}
 
 		public QueryContainer GetFullNameFilter(string fullName)
@@ -223,42 +221,46 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 
 		public QueryContainer GetSearchTermFilter(string searchTerm)
 		{
-			if (!string.IsNullOrEmpty(searchTerm))
+			if (string.IsNullOrEmpty(searchTerm))
 			{
-				var searchTermQuery = GetFullNameFilter(searchTerm)
-						|| (new QueryContainerDescriptor<ContactESInfo>().Nested(
-							nested =>
-								nested.Path(path => path.Emails)
-									  .Query(query => query.Term(term => term.Field(field => field.Emails.First().IsPrimary).Value(true))))
-								&& new QueryContainerDescriptor<ContactESInfo>().Nested(
-									nested =>
-										nested.Path(path => path.Emails)
-											  .Query(query => query.Wildcard(wildcard => wildcard.Field(field => field.Emails.First().Email).Value("*" + searchTerm + "*")))))
-						|| (new QueryContainerDescriptor<ContactESInfo>().Nested(
-							nested =>
-								nested.Path(path => path.Phones)
-									  .Query(query => query.Term(term => term.Field(field => field.Phones.First().IsPrimary).Value(true))))
-								&& new QueryContainerDescriptor<ContactESInfo>().Nested(
-									nested =>
-										nested.Path(path => path.Phones)
-											  .Query(query => query.Term(term => term.Field(field => field.Phones.First().Phone).Value(searchTerm)))))
-						|| (new QueryContainerDescriptor<ContactESInfo>().Nested(
-							nested =>
-								nested.Path(path => path.Addresses))
-								&& new QueryContainerDescriptor<ContactESInfo>().Nested(
-									nested =>
-										nested.Path(path => path.Addresses)
-											  .Query(query => query.Term(term => term.Field(field => field.Addresses.First().Address1).Value(searchTerm)))));
-
-				//TODO: check if we shouldn't use this id instead of searchTerm...
-				int id;
-				if (int.TryParse(searchTerm, out id))
-					searchTermQuery = new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.Id).Value(searchTerm)) || searchTermQuery;
-
-				return searchTermQuery;
+				return null;
 			}
 
-			return null;
+			var searchTermQuery = GetFullNameFilter(searchTerm) ||
+			                      (new QueryContainerDescriptor<ContactESInfo>()
+				                       .Nested(nested => nested.Path(path => path.Emails)
+					                       .Query(query => query.Term(term => term
+						                       .Field(field => field.Emails.First().IsPrimary).Value(true))))
+			                       && new QueryContainerDescriptor<ContactESInfo>()
+				                       .Nested(nested => nested.Path(path => path.Emails)
+					                       .Query(query => query.Wildcard(wildcard => wildcard
+						                       .Field(field => field.Emails.First().Email)
+						                       .Value("*" + searchTerm + "*")))))
+			                      || (new QueryContainerDescriptor<ContactESInfo>()
+				                          .Nested(nested => nested.Path(path => path.Phones)
+					                          .Query(query => query.Term(term => term
+						                          .Field(field => field.Phones.First().IsPrimary).Value(true))))
+			                          && new QueryContainerDescriptor<ContactESInfo>()
+				                          .Nested(nested => nested.Path(path => path.Phones)
+					                          .Query(query => query.Term(term => term
+						                          .Field(field => field.Phones.First().Phone).Value(searchTerm)))))
+			                      || (new QueryContainerDescriptor<ContactESInfo>()
+				                          .Nested(nested => nested.Path(path => path.Addresses))
+			                          && new QueryContainerDescriptor<ContactESInfo>()
+				                          .Nested(nested => nested.Path(path => path.Addresses)
+					                          .Query(query => query.Term(term => term
+						                          .Field(field => field.Addresses.First().Address1)
+						                          .Value(searchTerm)))));
+
+			//TODO: check if we shouldn't use this id instead of searchTerm...
+			int id;
+			if (int.TryParse(searchTerm, out id))
+			{
+				searchTermQuery = new QueryContainerDescriptor<ContactESInfo>().Term(term => term
+					                  .Field(field => field.Id).Value(searchTerm)) || searchTermQuery;
+			}
+
+			return searchTermQuery;
 		}
 
 		public QueryContainer GetTagsFilter(IEnumerable<string> tags)
@@ -486,22 +488,23 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 				{
 					var nestedPath = name.Substring(0, name.IndexOf('.'));
 
-					var queryCD = new QueryContainerDescriptor<ContactESInfo>().Nested(
-									nested =>
-										nested.Verbatim().Path(new Field(nestedPath))
-												.Query(query => query.Term(term => term.Verbatim().Field(searchFieldName).Value(value))));
+					var queryContainer = new QueryContainerDescriptor<ContactESInfo>()
+						.Nested(nested => nested.Verbatim().Path(new Field(nestedPath))
+							.Query(query => query.Term(term => term.Verbatim()
+								.Field(searchFieldName).Value(value))));
 					if (checkIsPrimary)
 					{
-						queryCD = queryCD && new QueryContainerDescriptor<ContactESInfo>().Nested(
-							nested =>
-								nested.Path(new Field(nestedPath))
-										.Query(query => query.Term(term => term.Field(nestedPath + ".isPrimary").Value(true))));
+						queryContainer = queryContainer && new QueryContainerDescriptor<ContactESInfo>()
+							                 .Nested(nested => nested.Path(new Field(nestedPath))
+								                 .Query(query => query.Term(term => term
+									                 .Field(nestedPath + ".isPrimary").Value(true))));
 					}
 
-					return queryCD;
+					return queryContainer;
 				}
 
-				return new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Verbatim().Field(searchFieldName).Value(value));
+				return new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Verbatim()
+					.Field(searchFieldName).Value(value));
 			}
 
 			return null;
@@ -516,117 +519,83 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 		{
 			if (preferenceInfo != null)
 			{
-				var matchBathrooms =
-					new QueryContainerDescriptor<ContactESInfo>()
-						.Nested(n => n
-							.Path(p =>p.Preference.Renter)
-							.Query(q => q
-								.Range(dr => dr
-									.Field(field => field.Preference.Renter.Bathrooms)
-									.LessThanOrEquals(preferenceInfo.Bathrooms ?? 0)
-								)
-							)
-						);
+				var matchBathrooms = new QueryContainerDescriptor<ContactESInfo>()
+					.Nested(n => n.Path(p => p.Preference.Renter)
+						.Query(q => q.Range(dr => dr
+							.Field(field => field.Preference.Renter.Bathrooms)
+							.LessThanOrEquals(preferenceInfo.Bathrooms ?? 0))));
 
-				var matchBedrooms =
-					new QueryContainerDescriptor<ContactESInfo>()
-							.Nested(n => n
-								.Path(p => p.Preference.Renter)
-								.Query(q => q
-									.Range(dr => dr
-										.Field(field => field.Preference.Renter.Bedrooms)
-										.LessThanOrEquals(preferenceInfo.Bedrooms ?? 0)
-									)
-								)
-							);
+				var matchBedrooms = new QueryContainerDescriptor<ContactESInfo>()
+					.Nested(n => n.Path(p => p.Preference.Renter)
+						.Query(q => q.Range(dr => dr
+							.Field(field => field.Preference.Renter.Bedrooms)
+							.LessThanOrEquals(preferenceInfo.Bedrooms ?? 0))));
 
-				var minPriceExists = new QueryContainerDescriptor<ContactESInfo>().Exists(exists => exists.Field(field => field.Preference.Renter.Price.Min));
+				var minPriceExists = new QueryContainerDescriptor<ContactESInfo>()
+					.Exists(exists => exists
+						.Field(field => field.Preference.Renter.Price.Min));
 
-				var matchMinPrice = preferenceInfo.Price != null && preferenceInfo.Price.Max.HasValue ?
-						!minPriceExists ||
-						new QueryContainerDescriptor<ContactESInfo>()
-							.Nested(n => n
-								.Path(p => p.Preference.Renter)
-								.Query(q => q
-									.Range(dr => dr
-										.Field(field => field.Preference.Renter.Price.Min)
-										.LessThanOrEquals(Convert.ToDouble(preferenceInfo.Price.Max))
-									)
-								)
-							)
-						: null;
+				var matchMinPrice = preferenceInfo.Price?.Max != null
+					? !minPriceExists || new QueryContainerDescriptor<ContactESInfo>()
+						  .Nested(n => n.Path(p => p.Preference.Renter)
+							  .Query(q => q.Range(dr => dr
+								  .Field(field => field.Preference.Renter.Price.Min)
+								  .LessThanOrEquals(Convert.ToDouble(preferenceInfo.Price.Max)))))
+					: null;
+
+				var maxPriceExists = new QueryContainerDescriptor<ContactESInfo>()
+					.Exists(exists => exists
+						.Field(field => field.Preference.Renter.Price.Max));
+
+				var matchMaxPrice = preferenceInfo.Price?.Min != null
+					? !maxPriceExists || new QueryContainerDescriptor<ContactESInfo>()
+						  .Nested(n => n.Path(p => p.Preference.Renter)
+							  .Query(q => q.Range(dr => dr
+								  .Field(field => field.Preference.Renter.Price.Max)
+								  .GreaterThanOrEquals(Convert.ToDouble(preferenceInfo.Price.Min)))))
+					: null;
 
 
-				var maxPriceExists = new QueryContainerDescriptor<ContactESInfo>().Exists(exists => exists.Field(field => field.Preference.Renter.Price.Max));
-
-				var matchMaxPrice = preferenceInfo.Price != null && preferenceInfo.Price.Min.HasValue ?
-						!maxPriceExists ||
-						new QueryContainerDescriptor<ContactESInfo>()
-							.Nested(n => n
-								.Path(p => p.Preference.Renter)
-								.Query(q => q
-									.Range(dr => dr
-										.Field(field => field.Preference.Renter.Price.Max)
-										.GreaterThanOrEquals(Convert.ToDouble(preferenceInfo.Price.Min))
-									)
-								)
-							)
-						: null;
-
-
-				var matchAddress1 = String.IsNullOrEmpty(preferenceInfo.Address1)
+				var matchAddress1 = string.IsNullOrEmpty(preferenceInfo.Address1)
 					? null
 					: new QueryContainerDescriptor<ContactESInfo>()
-						.Nested(n => n
-							.Path(p => p.Preference.Renter)
-							.Query(q => q
-								.Term(term => term.Field(field => field.Preference.Renter.Address1).Value(preferenceInfo.Address1))
-							)
-						);
+						.Nested(n => n.Path(p => p.Preference.Renter)
+							.Query(q => q.Term(term => term
+								.Field(field => field.Preference.Renter.Address1)
+								.Value(preferenceInfo.Address1))));
 
-				var matchCountry = String.IsNullOrEmpty(preferenceInfo.Country)
+				var matchCountry = string.IsNullOrEmpty(preferenceInfo.Country)
 					? null
 					: new QueryContainerDescriptor<ContactESInfo>()
-						.Nested(n => n
-							.Path(p => p.Preference.Renter)
-							.Query(q => q
-								.Term(term => term.Field(field => field.Preference.Renter.Country).Value(preferenceInfo.Country))
-							)
-						);
+						.Nested(n => n.Path(p => p.Preference.Renter)
+							.Query(q => q.Term(term => term
+								.Field(field => field.Preference.Renter.Country).Value(preferenceInfo.Country))));
 
-				var matchState = String.IsNullOrEmpty(preferenceInfo.State)
+				var matchState = string.IsNullOrEmpty(preferenceInfo.State)
 					? null
 					: new QueryContainerDescriptor<ContactESInfo>()
-						.Nested(n => n
-							.Path(p => p.Preference.Renter)
-							.Query(q => q
-								.Term(term => term.Field(field => field.Preference.Renter.State).Value(preferenceInfo.State))
-							)
-						);
+						.Nested(n => n.Path(p => p.Preference.Renter)
+							.Query(q => q.Term(term => term
+								.Field(field => field.Preference.Renter.State).Value(preferenceInfo.State))));
 
-				var matchCity = String.IsNullOrEmpty(preferenceInfo.City)
+				var matchCity = string.IsNullOrEmpty(preferenceInfo.City)
 					? null
 					: new QueryContainerDescriptor<ContactESInfo>()
-						.Nested(n => n
-							.Path(p => p.Preference.Renter)
-							.Query(q => q
-								.Term(term => term.Field(field => field.Preference.Renter.City).Value(preferenceInfo.City))
-							)
-						);
+						.Nested(n => n.Path(p => p.Preference.Renter)
+							.Query(q => q.Term(term => term
+								.Field(field => field.Preference.Renter.City).Value(preferenceInfo.City))));
 
-				var matchZip = String.IsNullOrEmpty(preferenceInfo.Zip)
+				var matchZip = string.IsNullOrEmpty(preferenceInfo.Zip)
 					? null
 					: new QueryContainerDescriptor<ContactESInfo>()
-						.Nested(n => n
-							.Path(p => p.Preference.Renter)
-							.Query(q => q
-								.Term(term => term.Field(field => field.Preference.Renter.Zip).Value(preferenceInfo.Zip))
-							)
-						);
+						.Nested(n => n.Path(p => p.Preference.Renter)
+							.Query(q => q.Term(term => term
+								.Field(field => field.Preference.Renter.Zip).Value(preferenceInfo.Zip))));
 
-				return matchBathrooms && matchBedrooms && matchMinPrice && matchMaxPrice && matchAddress1 && matchCountry && matchState && matchCity && matchZip;
-
+				return matchBathrooms && matchBedrooms && matchMinPrice && matchMaxPrice && matchAddress1 &&
+				       matchCountry && matchState && matchCity && matchZip;
 			}
+
 			return null;
 		}
 
@@ -658,11 +627,11 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 									)
 								)
 							);
-	
-				var matchMinPrice = preferenceInfo.Price != null && preferenceInfo.Price.Max.HasValue
-				? new QueryContainerDescriptor<ContactESInfo>()
-					.Bool(boolDescriptor => boolDescriptor
-						.Should(new[]
+
+				var matchMinPrice = preferenceInfo.Price?.Max != null
+					? new QueryContainerDescriptor<ContactESInfo>()
+						.Bool(boolDescriptor => boolDescriptor
+							.Should(new[]
 							{
 								new QueryContainerDescriptor<ContactESInfo>()
 									.Nested(nested => nested
@@ -679,15 +648,13 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 												.Range(dr => dr
 													.Field(field => field.Preference.ResidentialBuyer.Price.Min)
 													.LessThanOrEquals(Convert.ToDouble(preferenceInfo.Price.Max)))))))
-							}
-						)
-					)
-				: null;
+							}))
+					: null;
 
-				var matchMaxPrice = preferenceInfo.Price != null && preferenceInfo.Price.Min.HasValue
-				? new QueryContainerDescriptor<ContactESInfo>()
-					.Bool(boolDescriptor => boolDescriptor
-						.Should(new[]
+				var matchMaxPrice = preferenceInfo.Price?.Min != null
+					? new QueryContainerDescriptor<ContactESInfo>()
+						.Bool(boolDescriptor => boolDescriptor
+							.Should(new[]
 							{
 								new QueryContainerDescriptor<ContactESInfo>()
 									.Nested(nested => nested
@@ -703,11 +670,10 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 											.Must(must => must
 												.Range(dr => dr
 													.Field(field => field.Preference.ResidentialBuyer.Price.Max)
-													.GreaterThanOrEquals(Convert.ToDouble(preferenceInfo.Price.Min)))))))
-							}
-						)
-					)
-				: null;
+													.GreaterThanOrEquals(
+														Convert.ToDouble(preferenceInfo.Price.Min)))))))
+							}))
+					: null;
 
 
 				return matchBathrooms && matchBedrooms && matchMinPrice && matchMaxPrice;
@@ -732,14 +698,14 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 						.Nested(nested => nested
 							.Path(nestedPath => nestedPath.ExternalSyncInfo)
 							.Query(query => query.Bool(bool1 => bool1
-												.Must(must => must
-													.Exists(exists => exists
-														.Field(field => field.ExternalSyncInfo.ReSource)))) &&
-											query.Bool(bool2 => bool2
-												.MustNot(mustNot => mustNot
-													.Term(term => term.Verbatim()
-														.Field(field => field.ExternalSyncInfo.ReSource)
-														.Value(string.Empty))))))));
+								                .Must(must => must
+									                .Exists(exists => exists
+										                .Field(field => field.ExternalSyncInfo.ReSource)))) &&
+							                query.Bool(bool2 => bool2
+								                .MustNot(mustNot => mustNot
+									                .Term(term => term.Verbatim()
+										                .Field(field => field.ExternalSyncInfo.ReSource)
+										                .Value(string.Empty))))))));
 			}
 
 			//select only un-synced contacts
