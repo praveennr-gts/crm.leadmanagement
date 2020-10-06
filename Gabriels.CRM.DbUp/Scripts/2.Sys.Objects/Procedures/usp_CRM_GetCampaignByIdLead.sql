@@ -8,9 +8,10 @@ IF OBJECT_ID('usp_CRM_GetCampaignByIdLead') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetCampaignByIdLead
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_GetCampaignByIdLead] @IdLead INT
+CREATE PROCEDURE [dbo].[usp_CRM_GetCampaignByIdLead] 
+	@IdLead INT
 	,@IdCampaignType INT = 10
-	,@AuthenticationToken VARCHAR(500) = NULL
+	,@IdAppUserContext INT = NULL
 AS
 BEGIN
 	--08/25/15: Adjust dates with UTC offset for display
@@ -29,12 +30,12 @@ BEGIN
 		,@IdAccountGroup = IdAccountGroup
 		,@IdAgent = CASE 
 			WHEN RecordType = 2
-				THEN IdRecord
+				THEN IdAgent
 			ELSE NULL
 			END
 		,@AccountHierarchy = AccountHierarchy
-	FROM dbo.AppUser
-	WHERE AuthenticationToken = @AuthenticationToken
+	FROM dbo.vw_AppUser_AppUserContexts
+	WHERE IdAppUserContext = @IdAppUserContext
 
 	SET @IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
 

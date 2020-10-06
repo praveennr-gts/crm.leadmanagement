@@ -5,7 +5,7 @@ SET QUOTED_IDENTIFIER ON
 GO
 
 
-IF EXISTS (SELECT 1 FROM sysobjects WHERE id = object_id(N'[dbo].[usp_CRM_SSO_GetIdAppUserBySAMLIdentityProviderEmail]') AND OBJECTPROPERTY(id, N'IsProcedure') = 1 )
+IF OBJECT_ID('usp_CRM_SSO_GetIdAppUserBySAMLIdentityProviderEmail') IS NOT NULL
 BEGIN
     DROP PROCEDURE [dbo].[usp_CRM_SSO_GetIdAppUserBySAMLIdentityProviderEmail]
 END
@@ -19,12 +19,12 @@ AS
 BEGIN
 
 	SELECT a.IdAppUser
-	FROM dbo.AppUser a
+	FROM dbo.vw_AppUser_AppUserContexts a
 		INNER JOIN dbo.Cache_ParentAccounts c
 			ON a.IdAccountGroup = c.IdAccountGroup AND a.IdAccount = c.IdAccount
 	WHERE a.Email = @Email 
 		AND c.IdWebsite = @IdWebsite
-		AND a.Active = 'Y'
+		AND a.Active = 'Y' AND a.DefaultContext = 1
 
 END
 

@@ -24,14 +24,12 @@ BEGIN
 
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = IdAccount
-		,@IdAgent = IdRecord
+		,@IdAgent = IdAgent
 		,@Recordtype = RecordType
-	FROM AppUser WITH (NOLOCK)
+		,@IdAppuserContext = IdAppuserContext
+	FROM vw_AppUser_AppUserContexts
 	WHERE IdAppUser = @IdAppUser
-
-	SELECT @IdAppuserContext = IdAppuserContext
-	FROM AppUser_Contexts
-	WHERE IdAppuser = @IdAppUser AND IsDefault = 1
+		AND DefaultContext = 1
 
 	SELECT @TemplateHeaderLogo = TemplateHeaderLogo
 	FROM dbo.Configuration_Feature WITH (NOLOCK)
@@ -63,7 +61,7 @@ BEGIN
 			,DeactivatedDate = GETDATE()
 		WHERE IdAppUser = @IdAppUser
 
-		EXEC [usp_CRM_RemoveInactiveUserData] @IdAppuser = @IdAppUser
+		EXEC [usp_CRM_RemoveInactiveUserData] @IdAppuserContext = @IdAppuserContext
 			,@IdAccountGroup = @IdAccountGroup
 			,@IdAccount = @IdAccount
 			,@IdAgent = @IdAgent
@@ -74,7 +72,7 @@ BEGIN
 	WITH (ROWLOCK)
 	SET Password = ISNULL(@Password, Password)
 		,Active = ISNULL(@Active, Active)
-	WHERE IdAppUser = @IdAppUser	
+	WHERE IdAppUser = @IdAppUser
 
 	SELECT IdAppUser
 		,Email
@@ -89,7 +87,9 @@ BEGIN
 	FROM dbo.AppUser WITH (NOLOCK)
 	WHERE IdAppUser = @IdAppUser
 END
+
 GO
+
 GRANT EXEC
 	ON [dbo].usp_Admin_UpdateUser
 	TO [crm]

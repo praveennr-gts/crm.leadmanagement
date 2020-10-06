@@ -11,8 +11,8 @@ GO
 CREATE PROCEDURE [dbo].[usp_CRM_GetAgentsByIdRegion] @IdAppUserContext INT
 	,@IdRegion INT
 	,@SearchTerm VARCHAR(50) = NULL
-	,@Count INT = 20
-AS
+	,@Count INT = 20 AS
+
 BEGIN
 	DECLARE @IdAccountGroup INT
 	DECLARE @AccountHierarchy TABLE (
@@ -20,9 +20,8 @@ BEGIN
 		,IdAccountGroup INT
 		)
 
-	SELECT @IdAccountGroup = a.IdAccountGroup
-	FROM Appuser a WITH (NOLOCK)
-	INNER JOIN AppUser_Contexts b WITH (NOLOCK) ON a.IdAppUser = b.IdAppUser
+	SELECT @IdAccountGroup = b.IdAccountGroup
+	FROM AppUser_Contexts b WITH (NOLOCK)
 	WHERE b.IdAppUserContext = @IdAppUserContext
 
 	INSERT INTO @AccountHierarchy (
@@ -37,11 +36,12 @@ BEGIN
 	WHERE A.IdAccountGroup = @IdAccountGroup
 		AND B.IdRegion = @IdRegion
 
-	SELECT DISTINCT TOP (@Count) b.IdRecord AS IdAgent
+	SELECT DISTINCT TOP (@Count) b.IdAgent AS IdAgent
 		,b.FirstName + ' ' + b.LastName AS AgentName
 		,b.IdAppUser
 	FROM Cache_agent a WITH (NOLOCK)
-	INNER JOIN Appuser b WITH (NOLOCK) ON a.IdAgent = b.IdRecord
+	INNER JOIN dbo.vw_AppUser_AppUserContexts b WITH (NOLOCK) ON a.IdAgent = b.IdAgent
+		AND DefaultContext = 1
 		AND a.IdAccountGroup = b.IdAccountGroup
 		AND a.IdAccount = b.IdAccount
 	INNER JOIN Cache_ParentAccounts c WITH (NOLOCK) ON a.IdAccountGroup = c.IdAccountGroup
@@ -57,6 +57,7 @@ BEGIN
 	ORDER BY b.FirstName + ' ' + b.LastName
 END
 GO
+
 GRANT EXEC
 	ON [dbo].usp_CRM_GetAgentsByIdRegion
 	TO [crm]

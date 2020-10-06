@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_CRM_GetMyListingsDocumentsQuickSearchResults') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetMyListingsDocumentsQuickSearchResults
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_GetMyListingsDocumentsQuickSearchResults] @IdAppUser INT
+CREATE PROCEDURE [dbo].[usp_CRM_GetMyListingsDocumentsQuickSearchResults] @IdAppUserContext INT
 	,@SearchTerm VARCHAR(30)
 	,@ResultCount INT = 5
 AS
@@ -17,25 +17,27 @@ BEGIN
 		,@IdAccount INT
 		,@IdAgent VARCHAR(30)
 		,@IdWebsite INT
+		,@IdAppUser INT
 
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
 		,@IdAgent = CASE 
 			WHEN Recordtype = 2
-				THEN IdRecord
+				THEN IdAgent
 			ELSE NULL
 			END
-	FROM AppUser WITH (NOLOCK)
-	WHERE IdAppUser = @IdAppUser
+		,@IdAppUser = IdAppUser
+	FROM [vw_AppUser_AppUserContexts] WITH (NOLOCK)
+	WHERE IdAppUserContext = @IdAppUserContext
 
 	SELECT @IdWebsite = IdWebsite
 	FROM Cache_ParentAccounts WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
 
-	SELECT IdAppuser
+	SELECT DISTINCT IdAppuser
 	INTO #idappuser
-	FROM AppUser WITH (NOLOCK)
+	FROM AppUser_Contexts WITH (NOLOCK)
 	WHERE IdAccountGroup = 10
 		AND IdAccount IN (
 			SELECT IdAccount
@@ -165,6 +167,7 @@ BEGIN
 	END
 END
 GO
+
 GRANT EXEC
 	ON [dbo].usp_CRM_GetMyListingsDocumentsQuickSearchResults
 	TO [crm]

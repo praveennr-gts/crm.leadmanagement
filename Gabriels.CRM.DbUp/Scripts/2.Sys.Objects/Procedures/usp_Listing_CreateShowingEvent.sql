@@ -8,7 +8,8 @@ IF OBJECT_ID('usp_Listing_CreateShowingEvent') IS NOT NULL
 	DROP PROCEDURE usp_Listing_CreateShowingEvent
 GO
 
-CREATE PROCEDURE [dbo].[usp_Listing_CreateShowingEvent] @IdListing VARCHAR(50)
+CREATE PROCEDURE [dbo].[usp_Listing_CreateShowingEvent]
+	@IdListing VARCHAR(50)
 	,@StartDate DATETIME
 	,@EndDate DATETIME
 	,@IdContactShowingAgent INT
@@ -74,10 +75,10 @@ BEGIN
 
 		SET @IdAppUser = (
 				SELECT TOP 1 IdAppUser
-				FROM appuser
-				WHERE idaccount = 83411
+				FROM vw_AppUser_AppUserContexts
+				WHERE IdAccount = 83411
 					AND RecordType = 3
-					AND active = 'Y'
+					AND Active = 'Y'
 				ORDER BY idappuser
 				)
 

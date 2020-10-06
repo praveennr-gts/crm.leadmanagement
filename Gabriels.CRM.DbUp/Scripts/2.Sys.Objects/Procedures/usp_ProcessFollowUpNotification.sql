@@ -9,7 +9,7 @@ IF OBJECT_ID('usp_ProcessFollowUpNotification') IS NOT NULL
 GO
 
 CREATE PROCEDURE [dbo].[usp_ProcessFollowUpNotification] @IdWebsite INT
-	,@IdAppUser INT
+	,@IdAppUserContext INT
 	,@FollowUpLeadTVP [FollowUpLeadTVP] READONLY
 	,@Type VARCHAR(30)
 AS
@@ -35,23 +35,25 @@ BEGIN
 		,@AgentPhone VARCHAR(20)
 		,@ClientContactDetailsUrl VARCHAR(500)
 		,@TemplateHeaderLogo VARCHAR(500)
+		,@IdAppUser INT
 
 	SELECT @IdAccountPrimary = dbo.udf_CRM_GetPrimaryAccount(a.IdAccountGroup, a.IdAccount)
 		,@IdAccountGroup = a.IdAccountGroup
-		,@IdAgent = a.IdRecord
+		,@IdAgent = a.IdAgent
 		,@AgentName = a.FirstName + ' ' + a.LastName
 		,@FollowUpSMS = FollowUpSMS
 		,@FollowUpEmail = FollowUpEmail
 		,@FollowUpCalendar = FollowUpCalendar
 		,@AgentEmail = a.Email
 		,@AgentPhone = ISNULL(NULLIF(a.ContactMobile,''), b.AgentPhoneMobile)
-	FROM AppUser a
+		,@IdAppUser = IdAppUser
+	FROM vw_AppUser_AppUserContexts a
 	INNER JOIN Cache_Agent b ON a.IdAccountGroup = b.IdAccountGroup
 		AND a.IdAccount = b.IdAccount
 	INNER JOIN Cache_ParentAccounts c ON b.IdAccountGroup = c.IdAccountGroup
 		AND b.IdAccount = c.IdAccount
 	WHERE c.IdWebsite = @IdWebsite
-		AND a.IdAppUser = @IdAppUser
+		AND a.IdAppUserContext = @IdAppUserContext
 
 	SET @FollowUpEmail = 1
 
@@ -198,7 +200,7 @@ BEGIN
 		EXEC usp_CRM_CreateCalendarEvent @IdAccountGroup = @IdAccountGroup
 			,@IdAccount = @IdAccountPrimary
 			,@IdAgent = @IdAgent
-			,@IdAppUser = @IdAppUser
+			,@IdAppUserContext = @IdAppUserContext
 			,@IdEventType = 10
 			,@Title = @Tile
 			,@Description = @Tile
@@ -216,3 +218,4 @@ GO
 GRANT EXEC
 	ON [dbo].usp_ProcessFollowUpNotification
 	TO [crm]
+	

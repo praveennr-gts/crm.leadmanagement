@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_AQ_ApproveTask') IS NOT NULL
 	DROP PROCEDURE usp_AQ_ApproveTask
 GO
 
-CREATE PROCEDURE [dbo].[usp_AQ_ApproveTask] @IdAppUser INT
+CREATE PROCEDURE [dbo].[usp_AQ_ApproveTask] @IdAppUserContext INT
 	,@IdTask INT
 	,@IdContactTypeGroups VARCHAR(max) = ''
 AS
@@ -53,11 +53,13 @@ BEGIN
 			,1000
 			,'Y'
 			,getdate()
-			,b.IdRecord
+			,b.IdAgent
 			,b.IdAccountGroup
 			,b.IdAppUser
 		FROM ApprovalQueue_Tasks_EmailDetails a
-		INNER JOIN AppUser b ON a.IdAppuser = b.IdAppUser
+			INNER JOIN vw_AppUser_AppUserContexts b 
+				ON a.IdAppuser = b.IdAppUser
+				AND b.IdAppUserContext = @IdAppUserContext
 		WHERE a.IdTask = @IdTask
 
 		DECLARE @IdCampaign AS INT
@@ -127,8 +129,11 @@ BEGIN
 			,f.IdListingDocument
 			,g.IdAppUser
 		FROM ApprovalQueue_Tasks_EmailDetails e
-		INNER JOIN ApprovalQueue_Tasks f ON e.IdTask = f.IdTask
-		INNER JOIN AppUser g ON e.IdAppuser = g.IdAppUser
+			INNER JOIN ApprovalQueue_Tasks f 
+				ON e.IdTask = f.IdTask
+			INNER JOIN vw_AppUser_AppUserContexts g 
+				ON e.IdAppuser = g.IdAppUser
+				AND g.IdAppUserContext = @IdAppUserContext
 		WHERE e.IdTask = @IdTask
 
 		DECLARE @IdDripEmail INT = SCOPE_IDENTITY();

@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_GetWidgetsStats') IS NOT NULL
 	DROP PROCEDURE usp_GetWidgetsStats
 GO
 
-CREATE PROCEDURE [dbo].[usp_GetWidgetsStats] @IdAppUser INT
+CREATE PROCEDURE [dbo].[usp_GetWidgetsStats] @IdAppUserContext INT
 AS
 BEGIN
 	DECLARE @IdAccount INT
@@ -21,15 +21,17 @@ BEGIN
 		,@UpcomingEventsCount INT = 0
 		,@SalesCount INT
 		,@NewExclusiveListingsCount INT
+		,@IdAppUser INT
 
 	SELECT @IdAccount = dbo.udf_CRM_GetPrimaryAccount(a.IdAccountGroup, a.IdAccount)
 		,@IdAccountGroup = a.IdAccountGroup
-		,@IdAgent = a.IdRecord
+		,@IdAgent = a.IdAgent
 		,@IdWesite = b.IdWebsite
-	FROM AppUser a
+		,@IdAppUser = a.IdAppUser
+	FROM AppUser_Contexts a
 	INNER JOIN Cache_ParentAccounts b ON a.IdAccountGroup = b.IdAccountGroup
 		AND a.IdAccount = b.IdAccount
-	WHERE a.IdAppUser = @IdAppUser
+	WHERE a.IdAppUser = @IdAppUserContext
 
 	SELECT @NewLeadsCount = Count(*)
 	FROM Contact a

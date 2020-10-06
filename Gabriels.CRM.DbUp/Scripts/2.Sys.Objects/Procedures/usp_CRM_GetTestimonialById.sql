@@ -65,16 +65,13 @@ BEGIN
 	ON d.IdAccount = f.IdAccount and d.IdAccountGroup = f.IdAccountGroup
 	INNER JOIN Cache_agent e
 	ON d.IdAgent = e.IdAgent AND d.IdAccountGroup = e.IdAccountGroup AND e.IdWebsite = f.IdWebsite
-	LEFT JOIN dbo.AppUser g
-	ON e.IdAccountGroup = g.IdAccountGroup AND e.IdAccount = g.IdAccount AND e.IdAgent = g.IdRecord AND g.RecordType = 2
+	LEFT JOIN [vw_AppUser_AppUserContexts] g
+	ON e.IdAccountGroup = g.IdAccountGroup AND e.IdAccount = g.IdAccount AND e.IdAgent = g.IdAgent AND g.RecordType = 2
 	LEFT JOIN dbo.Cache_ZillowReview z
 	ON g.IdAppUser = z.IdAppUser
 	WHERE a.PublicAccessToken = @PublicAccessToken
 END	
 
-	GO
-
-GRANT EXEC
-	ON [dbo].usp_CRM_GetTestimonialById
-	TO [crm]
-
+GO
+GRANT EXECUTE ON [dbo].[usp_CRM_GetTestimonialById] TO [crm]
+GO

@@ -28,6 +28,7 @@ BEGIN
 		,@IdRegion INT
 		,@SortByColumnChange BIT = 0
 		,@IdRole INT
+		,@DefaultContext BIT = 1
 	DECLARE @RegionAccountHierarchy TABLE (
 		AccountHierarchy NVARCHAR(300)
 		,IdAccountGroup INT
@@ -59,6 +60,7 @@ BEGIN
 		,@IdAccountGroup = AC.IdAccountGroup
 		,@IdAgent = ISNULL(CA.IdAgent, AC.IdAgent)
 		,@IdRole = ACR.IdRole
+		,@DefaultContext = AC.IsDefault
 	FROM AppUser_Contexts AC WITH (NOLOCK)
 	INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
 	LEFT JOIN Cache_Agent CA WITH (NOLOCK) ON AC.IdAgent = CA.IdAgent
@@ -185,7 +187,10 @@ BEGIN
 					(
 						CreatedBy = ISNULL(@IdAgent, '')
 						OR IsShared = 1
-						OR b.IdAppUser = @IdAppUser
+						OR (
+							b.IdAppUser = @IdAppUser
+							AND @DefaultContext = 1
+							)
 						OR ETS.IdTemplate = a.IdEmailTemplate
 						)
 					AND a.IdAccountGroup = @IdAccountGroup
@@ -334,7 +339,10 @@ BEGIN
 					(
 						CreatedBy = ISNULL(@IdAgent, '')
 						OR IsShared = 1
-						OR b.IdAppUser = @IdAppUser
+						OR (
+							b.IdAppUser = @IdAppUser
+							AND @DefaultContext = 1
+							)
 						OR ETS.IdTemplate = a.IdEmailTemplate
 						) -- OR (CreatedBy = ISNULL(@IdAgent, CreatedBy) AND @IdAccountGroup=10 AND @IdAccount=948))  
 					AND a.IdAccountGroup = @IdAccountGroup
@@ -397,7 +405,10 @@ BEGIN
 						OR (
 							a.IdAccount = 0
 							AND IsShared = 1
-							OR b.IdAppUser = @IdAppUser
+							OR (
+								b.IdAppUser = @IdAppUser
+								AND @DefaultContext = 1
+								)
 							)
 						)
 					)
@@ -511,7 +522,10 @@ BEGIN
 					(
 						CreatedBy = ISNULL(@IdAgent, '')
 						OR IsShared = 1
-						OR b.IdAppUser = @IdAppUser
+						OR (
+							b.IdAppUser = @IdAppUser
+							AND @DefaultContext = 1
+							)
 						OR ETS.IdTemplate = a.IdEmailTemplate
 						)
 					AND a.IdAccountGroup = @IdAccountGroup
@@ -566,7 +580,10 @@ BEGIN
 						OR (
 							a.IdAccount = 0
 							AND IsShared = 1
-							OR b.IdAppUser = @IdAppUser
+							OR (
+								b.IdAppUser = @IdAppUser
+								AND @DefaultContext = 1
+								)
 							)
 						)
 					)

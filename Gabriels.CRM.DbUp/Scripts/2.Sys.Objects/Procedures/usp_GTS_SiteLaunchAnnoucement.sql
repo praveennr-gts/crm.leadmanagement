@@ -32,7 +32,7 @@ BEGIN
 		INNER JOIN dbo.Contact c ON b.IdContact = c.IdContact
 		INNER JOIN dbo.GTS_CustomerInfo CI ON b.IdLead = CI.IdLead
 		INNER JOIN CRM.dbo.Cache_ParentAccounts h ON CI.IdWebsite = h.IdWebsite
-		LEFT JOIN dbo.AppUser Ap ON c.IdAgent = Ap.IdRecord
+		LEFT JOIN dbo.vw_AppUser_AppUserContexts Ap ON c.IdAgent = Ap.IdAgent
 			AND Ap.IdAccountGroup = c.IdAccountGroup
 		WHERE b.IdLead = @IdLead
 			AND C.IdAgent = ISNULL(@IdAgent, C.IdAgent)

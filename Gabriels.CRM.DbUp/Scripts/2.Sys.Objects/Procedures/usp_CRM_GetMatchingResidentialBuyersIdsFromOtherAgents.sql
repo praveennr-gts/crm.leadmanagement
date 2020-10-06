@@ -1,4 +1,4 @@
-﻿SET ANSI_NULLS ON
+SET ANSI_NULLS ON
 GO
 
 SET QUOTED_IDENTIFIER ON
@@ -72,8 +72,8 @@ BEGIN
 	SELECT DISTINCT 
 		a.IdContact
 	FROM Contact a	
-		INNER JOIN AppUser d 
-			ON a.IdAgent = d.IdRecord
+		INNER JOIN dbo.vw_AppUser_AppUserContexts d 
+			ON a.IdAgent = d.IdAgent AND d.DefaultContext = 1
 			AND d.RecordType = 2
 		INNER JOIN ContactLocation cl
 			ON a.IdContact = cl.IdContact	

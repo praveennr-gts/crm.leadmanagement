@@ -8,7 +8,8 @@ IF OBJECT_ID('usp_Utility_ProcessDripEmailQueueByIdDripEmail') IS NOT NULL
 	DROP PROCEDURE usp_Utility_ProcessDripEmailQueueByIdDripEmail
 GO
 
-CREATE PROCEDURE [dbo].[usp_Utility_ProcessDripEmailQueueByIdDripEmail] @IdDripEmail INT
+CREATE PROCEDURE [dbo].[usp_Utility_ProcessDripEmailQueueByIdDripEmail]
+	@IdDripEmail INT
 AS
 BEGIN
 	DECLARE @IdAccount INT
@@ -93,7 +94,7 @@ BEGIN
 		,@IdCampaignType = ca.IdCampaignType
 		,@AccountHierarchy = c.AccountHierarchy
 	FROM dbo.Queue_DripEmail a WITH (NOLOCK)
-	LEFT JOIN dbo.AppUser b WITH (NOLOCK) ON a.AuthenticationToken = b.AuthenticationToken
+	LEFT JOIN dbo.vw_AppUser_AppUserContexts b WITH (NOLOCK) ON a.AuthenticationToken = b.AuthenticationToken AND b.DefaultContext = 1
 	LEFT JOIN dbo.Cache_ParentAccounts c WITH (NOLOCK) ON b.IdAccountGroup = c.IdAccountGroup
 		AND b.IdAccount = c.IdAccount
 	LEFT JOIN dbo.Campaign_MassEmail CM WITH (NOLOCK) ON a.IdCampaign = CM.IdCampaign
@@ -154,9 +155,9 @@ BEGIN
 			IF @IdWebsite = 258
 			BEGIN
 				SET @FooterCode = '<div style="margin:0;padding:0;width:100%!important;line-height:100%!important; "><table border="0" cellspacing="0" cellpadding="0" align="center" width="600"><tbody><tr>
-												<td style="color:#737373; font-size: 6pt; line-height: 1.25em !important; font-family: Arial, Helvetica, sans-serif; padding: 20px;">&copy;' + @RomanYear + ' Sotheby�s International Realty Affiliates LLC. All rights reserved. Sotheby�s International Realty� and the Sotheby�s International Realty Logo are service marks licensed to Sotheby�s International Realty Affiliates LLC and used with permission. Atlanta Fine Homes, LCC fully supports the principles of the Fair Housing Act and the Equal Opportunity Act. Each franchise is independently owned and operated.
+												<td style="color:#737373; font-size: 6pt; line-height: 1.25em !important; font-family: Arial, Helvetica, sans-serif; padding: 20px;">&copy;' + @RomanYear + ' Sotheby''s International Realty Affiliates LLC. All rights reserved. Sotheby''s International Realty® and the Sotheby''s International Realty Logo are service marks licensed to Sotheby''s International Realty Affiliates LLC and used with permission. Atlanta Fine Homes, LCC fully supports the principles of the Fair Housing Act and the Equal Opportunity Act. Each franchise is independently owned and operated.
 												</tr></tbody></table></div>'
-				SET @FooterCodeText = '�' + @RomanYear + ' Sotheby�s International Realty Affiliates LLC. All rights reserved. Sotheby�s International Realty� and the Sotheby�s International Realty Logo are service marks licensed to Sotheby�s International Realty Affiliates LLC and used with permission. Atlanta Fine Homes, LCC fully supports the principles of the Fair Housing Act and the Equal Opportunity Act. Each franchise is independently owned and operated.'
+				SET @FooterCodeText = 'ï¿½' + @RomanYear + ' Sotheby''s International Realty Affiliates LLC. All rights reserved. Sotheby''s International Realty® and the Sotheby''s International Realty Logo are service marks licensed to Sotheby''s International Realty Affiliates LLC and used with permission. Atlanta Fine Homes, LCC fully supports the principles of the Fair Housing Act and the Equal Opportunity Act. Each franchise is independently owned and operated.'
 				SET @FooterChange = 'Y'
 			END
 

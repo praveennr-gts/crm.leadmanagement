@@ -14,14 +14,13 @@ CREATE PROCEDURE [dbo].[usp_CRM_CreateCampaign_ListingSearch] @Name VARCHAR(500)
 	,@SerializedSearchParameters VARCHAR(MAX) = NULL
 	,@CreatedBy VARCHAR(50) = NULL
 	,@IdAccountGroup INT = NULL
-	,@IdAppUser INT = NULL
+	,@IdAppUserContext INT = NULL
 	,@Active BIT = 1
 	,@IdTemplate INT
 	,@AlertType INT
 	,@ScheduleType TINYINT = NULL
 AS
 BEGIN
-
 	DECLARE @IdCampaign INT
 		,@IdAccount INT
 		,@SQL NVARCHAR(MAX)
@@ -31,24 +30,36 @@ BEGIN
 		,@IdLead INT
 		,@ClientDefaultIdTemplate INT
 		,@DefaultIdTemplate INT
+		,@IdAppUser INT
 
-	SELECT @IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
-	FROM [ext].[vw_AppUser]
-	WHERE IdAppUser = @IdAppUser
+	SELECT 
+		@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount),
+		@IdAppUser = IdAppUser
+	FROM [ext].[vw_AppUser_AppUserContexts]
+	WHERE IdAppUserContext = @IdAppUserContext
 
-	INSERT INTO CRM.dbo.Campaign
-		(Name, IdLead, Active, DateCreated, CreatedBy, IdCampaignType, IdAccountGroup, IdListing, IdAppUser, IdAccount)
-	SELECT
-		Name			=	@Name,
-		IdLead			=	0,
-		Active			=	'Y',
-		DateCreated		=	GETDATE(),
-		CreatedBy		=	ISNULL(@CreatedBy, ''),
-		IdCampaignType	=	10,
-		IdAccountGroup	=	@IdAccountGroup,
-		IdListing		=	'',
-		IdAppUser		=	@IdAppUser,
-		IdAccount		=	@IdAccount;
+	INSERT INTO CRM.dbo.Campaign (
+		Name
+		,IdLead
+		,Active
+		,DateCreated
+		,CreatedBy
+		,IdCampaignType
+		,IdAccountGroup
+		,IdListing
+		,IdAppUser
+		,IdAccount
+		)
+	SELECT Name = @Name
+		,IdLead = 0
+		,Active = 'Y'
+		,DateCreated = GETDATE()
+		,CreatedBy = ISNULL(@CreatedBy, '')
+		,IdCampaignType = 10
+		,IdAccountGroup = @IdAccountGroup
+		,IdListing = ''
+		,IdAppUser = @IdAppUser
+		,IdAccount = @IdAccount;
 
 	SELECT @IdCampaign = SCOPE_IDENTITY()
 
@@ -74,21 +85,33 @@ BEGIN
 	FROM [ext].[vw_Cache_ParentAccounts]
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
-	
+
 	SET @ClientDefaultIdTemplate = (SELECT TOP 1 IdTemplate FROM Configuration_ListingSearchTemplates WHERE IdWebsite = @IdWebsite)
 
-	SET @DefaultIdTemplate = (SELECT TOP 1 IdTemplate FROM Configuration_ListingSearchTemplates WHERE IdWebsite = 0)
+	SET @ClientDefaultIdTemplate = (
+			SELECT TOP 1 IdTemplate
+			FROM Configuration_ListingSearchTemplates
+			WHERE IdWebsite = @IdWebsite
+			)
+	SET @DefaultIdTemplate = (
+			SELECT TOP 1 IdTemplate
+			FROM Configuration_ListingSearchTemplates
+			WHERE IdWebsite = 0
+			)
 
-    IF EXISTS (
+	IF EXISTS (
 			SELECT TOP 1 1
 			FROM Configuration_ListingSearchTemplates
-			WHERE IdWebsite = @IdWebsite AND IsDefault = 1 				
-			) AND ISNULL(@IdTemplate ,'')=''
+			WHERE IdWebsite = @IdWebsite
+				AND IsDefault = 1
+			)
+		AND ISNULL(@IdTemplate, '') = ''
 	BEGIN
-	SELECT @IdTemplate = IdTemplate FROM Configuration_ListingSearchTemplates
-			WHERE IdWebsite = @IdWebsite AND IsDefault = 1 	
+		SELECT @IdTemplate = IdTemplate
+		FROM Configuration_ListingSearchTemplates
+		WHERE IdWebsite = @IdWebsite
+			AND IsDefault = 1
 	END
-	
 
 	IF EXISTS (
 			SELECT TOP 1 1
@@ -108,25 +131,22 @@ BEGIN
 
 	IF @ActivityType IS NOT NULL
 	BEGIN
-		
 		WHILE @MinIdLead <= @MaxIdLead
 		BEGIN
 			SELECT @IdLead = IdLead
 			FROM Campaign_Leads
 			WHERE IdLead = @MinIdLead
 
-			EXEC CRM.dbo.usp_CRM_AppendLeadActivity 
-				@IdLead = @IdLead,
-				@ActivityType = @ActivityType,
-				@Comments = 'Listing Alert Added',
-				@IdAgent = '',
-				@IdAppUser = @IdAppUser
-			
+			EXEC CRM.dbo.usp_CRM_AppendLeadActivity @IdLead = @IdLead
+				,@ActivityType = @ActivityType
+				,@Comments = 'Listing Alert Added'
+				,@IdAgent = ''
+				,@IdAppUser = @IdAppUser
+
 			SELECT @MinIdLead = Min(IdLead)
 			FROM Campaign_Leads
 			WHERE IdLead > @MinIdLead
 				AND IdCampaign = @IdCampaign
-
 		END
 	END
 
@@ -134,7 +154,6 @@ BEGIN
 		Frequency
 		,SerializedSearchParameters
 		,[Name]
-		,Idlead
 		,active
 		,DateCreated
 		,CreatedBy
@@ -147,10 +166,9 @@ BEGIN
 		,ScheduleType
 		)
 	VALUES (
-		ISNULL(@Frequency,1)
+		ISNULL(@Frequency, 1)
 		,@SerializedSearchParameters
 		,@Name
-		,@IdLead
 		,1
 		,GETDATE()
 		,@CreatedBy
@@ -158,14 +176,24 @@ BEGIN
 		,@IdAccountGroup
 		,@IdAppUser
 		,@IdCampaign
-		,CASE WHEN (@AlertType = 0) THEN 5 ELSE @AlertType END
-		,CASE WHEN (@IdTemplate = 0) THEN COALESCE(@ClientDefaultIdTemplate,@DefaultIdTemplate,0) ELSE @IdTemplate END
+		,CASE 
+			WHEN (@AlertType = 0)
+				THEN 5
+			ELSE @AlertType
+			END
+		,CASE 
+			WHEN (@IdTemplate = 0)
+				THEN COALESCE(@ClientDefaultIdTemplate, @DefaultIdTemplate, 0)
+			ELSE @IdTemplate
+			END
 		,@ScheduleType
 		)
 
 	SELECT @IdCampaign AS IdCampaign
 END
 GO
+
 GRANT EXEC
-	ON [dbo].usp_CRM_CreateCampaign_ListingSearch
-	TO [crm]
+	ON usp_CRM_CreateCampaign_ListingSearch
+	TO crm
+GO

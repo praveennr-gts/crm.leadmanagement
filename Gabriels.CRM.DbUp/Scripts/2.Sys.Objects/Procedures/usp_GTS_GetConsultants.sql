@@ -8,37 +8,35 @@ IF OBJECT_ID('usp_GTS_GetConsultants') IS NOT NULL
 	DROP PROCEDURE usp_GTS_GetConsultants
 GO
 
-CREATE PROCEDURE [dbo].[usp_GTS_GetConsultants] @IdAppUserContext INT
+CREATE PROCEDURE [dbo].[usp_GTS_GetConsultants] 
+	@IdAppUserContext INT
 AS
 BEGIN
-	DECLARE @IdAgent VARCHAR(30) = NULL
-		,@IdAppUser INT
+	DECLARE @IdAgent VARCHAR(30) = NULL		
 		,@IdAccountGroup INT
 		,@IdAccount INT
 
-	SELECT @IdAccountGroup = a.IdAccountGroup
-		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(a.IdAccountGroup, a.IdAccount)
-		,@IdAppUser = a.IdAppUser
+	SELECT @IdAccountGroup = IdAccountGroup
+		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)		
 		,@IdAgent = CASE 
 			WHEN RecordType = 2
-				THEN IdRecord
+				THEN IdAgent
 			ELSE NULL
 			END
-	FROM dbo.AppUser a WITH (NOLOCK)
-	INNER JOIN dbo.AppUser_Contexts b WITH (NOLOCK) ON a.IdAppUser = b.IdAppUser
-	WHERE b.IdAppUserContext = @IdAppUserContext
+	FROM dbo.vw_AppUser_AppUserContexts WITH (NOLOCK)
+	WHERE IdAppUserContext = @IdAppUserContext
 
 	SELECT IdAppUser
-		, IdRecord AS IdAgent
+		,a.IdAgent
 		,FirstName + ' ' + LastName AS 'Name'
-	FROM AppUser a WITH (NOLOCK)
-	INNER JOIN TeamAgentAssociation b WITH (NOLOCK) ON a.IdRecord = b.IdAgent
+	FROM vw_AppUser_AppUserContexts a WITH (NOLOCK)
+	INNER JOIN TeamAgentAssociation b WITH (NOLOCK) ON a.IdAgent = b.IdAgent
 	INNER JOIN Team c WITH (NOLOCK) ON b.IdTeam = c.IdTeam
 	WHERE c.IdAccountGroup = @IdAccountGroup
 		AND c.IdAccount = @IdAccount
 		AND c.NAME = 'service'
 		AND (
-			a.IdAppUser = @IdAppUser
+			a.IdAppUserContext = @IdAppUserContext
 			OR @IdAgent IS NULL
 			)
 END

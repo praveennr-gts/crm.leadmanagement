@@ -41,8 +41,9 @@ BEGIN
 		AND B.IdRegion = @IdRegion
 
 	SELECT @AccountHierarchy = AccountHierarchy
-	FROM AppUser
-	WHERE idappuser = @IdUser
+	FROM vw_AppUser_AppUserContexts
+	WHERE IdAppUser = @IdUser
+		AND DefaultContext = 1
 
 	CREATE TABLE #AccountValues (
 		IdNo INT IDENTITY(1, 1)
@@ -306,7 +307,5 @@ BEGIN
 	END
 END
 GO
-
-GRANT EXEC
-	ON [dbo].usp_GetETeamCompanyLeadReport
-	TO [crm]
+GRANT EXECUTE ON [dbo].[usp_GetETeamCompanyLeadReport] TO [crm]
+GO

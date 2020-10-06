@@ -8,6 +8,7 @@ IF OBJECT_ID('usp_Report_GetXcelerateUserAccountsDetailReport') IS NOT NULL
 	DROP PROCEDURE usp_Report_GetXcelerateUserAccountsDetailReport
 GO
 
+
 CREATE PROCEDURE [dbo].[usp_Report_GetXcelerateUserAccountsDetailReport] @IdAccountGroup INT
 	,@IdAccount INT
 	,@IdUser INT
@@ -26,7 +27,7 @@ BEGIN
 			END AS UserType
 		,a.DateCreated
 		,a.DeactivatedDate
-	FROM CRM.dbo.AppUser a WITH (NOLOCK)
+	FROM [vw_AppUser_AppUserContexts] a WITH (NOLOCK)
 	INNER JOIN CRM.dbo.Cache_ParentAccounts b WITH (NOLOCK) ON a.IdAccount = b.IdAccount
 		AND a.IdAccountGroup = b.IdAccountGroup
 	INNER JOIN CRM.dbo.vw_Admin_Website c WITH (NOLOCK) ON b.IdWebsite = c.IdWebSite
@@ -52,7 +53,5 @@ BEGIN
 	ORDER BY c.WebsiteName
 END
 GO
-
-GRANT EXEC
-	ON [dbo].usp_Report_GetXcelerateUserAccountsDetailReport
-	TO [crm]
+GRANT EXECUTE ON [dbo].[usp_Report_GetXcelerateUserAccountsDetailReport] TO [crm]
+GO

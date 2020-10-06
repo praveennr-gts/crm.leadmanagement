@@ -23,11 +23,10 @@ BEGIN
 
 	SELECT @IdAppUser = b.IdAppUser
 		,@IdWebsite = c.IdWebsite
-	FROM dbo.AppUser_Contexts a WITH (NOLOCK)
-	INNER JOIN dbo.AppUser b WITH (NOLOCK) ON a.IdAppUser = b.IdAppUser
+	FROM dbo.AppUser_Contexts b WITH (NOLOCK)
 	INNER JOIN dbo.Cache_ParentAccounts c WITH (NOLOCK) ON b.IdAccountGroup = c.IdAccountGroup
 		AND b.IdAccount = c.IdAccount
-	WHERE a.IdAppUserContext = @IdAppUserContext
+	WHERE b.IdAppUserContext = @IdAppUserContext
 
 	UPDATE Templates
 	SET NAME = ISNULL(@Name, NAME)
@@ -54,7 +53,5 @@ BEGIN
 	WHERE ISNULL([value], '') <> ''
 END
 GO
-
-GRANT EXEC
-	ON [dbo].usp_CRM_UpdateTemplate
-	TO [crm]
+GRANT EXECUTE ON [dbo].[usp_CRM_UpdateTemplate] TO [crm]
+GO

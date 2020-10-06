@@ -14,7 +14,7 @@ BEGIN
 	SET NOCOUNT ON;
 
 	SELECT c.IdAppUserContext
-		,c.IdAppUser
+		,c.IdAppUser		
 		,c.IdAgent
 		,c.Name
 		,c.IsDefault
@@ -26,6 +26,7 @@ BEGIN
 		,p.PermissionName Roles_Permissions_PermissionName
 		,p.Category Roles_Permissions_Category
 		,CASE WHEN r.RoleName = 'Team Leader' THEN 1 ELSE 0 END AS IsTeamLeader
+		,c.IsActive
 	FROM AppUser_Contexts c WITH (NOLOCK)
 	INNER JOIN AppUser_Context_Roles cr WITH (NOLOCK) ON c.IdAppUserContext = cr.IdAppUserContext
 	INNER JOIN Roles r WITH (NOLOCK) ON cr.IdRole = r.IdRole
@@ -35,12 +36,13 @@ BEGIN
 
 	SELECT AC.IdAppUserContext
 		,AA.IdAccountGroup
-		,AA.IdAccount
+		,AA.IdAccount		
 		,AA.AccountHierarchy
 	FROM AppUser_Contexts AC WITH (NOLOCK)
 	LEFT JOIN AppUser_Contexts_Accounts AA WITH (NOLOCK) ON AC.IdAppUserContext = AA.IdAppUserContext
 	WHERE AC.IdAppUser = @IdAppUser
 END
+
 
 GO
 

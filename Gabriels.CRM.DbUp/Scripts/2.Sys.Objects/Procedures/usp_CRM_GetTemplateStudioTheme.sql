@@ -23,6 +23,7 @@ BEGIN
 		,@CorpIdWebsite INT
 		,@IdRole INT
 		,@EnableAllRegionThemes BIT = 0
+		,@RegionIdAccount INT = NULL
 
 	SELECT @Configuration_EnvironmentVariable = VariableValue
 	FROM dbo.Configuration_EnvironmentVariable WITH (NOLOCK)
@@ -30,10 +31,9 @@ BEGIN
 
 	SELECT @IdAccountGroup = a.IdAccountGroup
 		,@IdAccount = a.IdAccount
-		,@AccountHierarchy = b.AccountHierarchy
+		,@AccountHierarchy = a.AccountHierarchy
 		,@IdRole = c.IdRole
 	FROM AppUser_Contexts a WITH (NOLOCK)
-	INNER JOIN AppUser b WITH (NOLOCK) ON a.IdAppUser = b.IdAppUser
 	INNER JOIN AppUser_Context_Roles c ON a.IdAppUserContext = c.IdAppUserContext
 	WHERE a.IdAppUserContext = @IdAppUserContext
 
@@ -53,6 +53,12 @@ BEGIN
 	FROM Cache_ParentAccounts WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
+
+	SELECT @RegionIdAccount = b.IdAccount
+	FROM Regions a WITH (NOLOCK)
+	INNER JOIN RegionAccountsLink b WITH (NOLOCK) ON a.IdRegion = b.IdRegion
+	WHERE a.Idwebsite = 170
+		AND a.RegionIdWebsite = @IdWebsite
 
 	IF EXISTS (
 			SELECT TOP 1 1
@@ -167,7 +173,14 @@ BEGIN
 						@IdAccountGroup = a.IdAccountGroup
 						AND (
 							@IdAccount = a.IdAccount
-							OR @AccountHierarchy LIKE a.AccountHierarchy + '%'
+							OR (
+								@AccountHierarchy LIKE a.AccountHierarchy + '%'
+								AND @RegionIdAccount IS NULL
+								)
+							OR (
+								@AccountHierarchy LIKE a.AccountHierarchy + '%'
+								AND a.AccountHierarchy LIKE '%' + CAST(@RegionIdAccount AS VARCHAR) + '%'
+								)
 							OR @EnableAllRegionThemes = 1
 							)
 						)

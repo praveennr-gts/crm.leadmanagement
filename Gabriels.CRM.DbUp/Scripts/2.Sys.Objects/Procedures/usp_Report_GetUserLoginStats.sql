@@ -28,8 +28,8 @@ BEGIN
     SET @EndDate = CASE WHEN @StartDate = @EndDate THEN dateadd(dd,1,@EndDate) ELSE @EndDate END
 
 	Select @AccountHierarchy = AccountHierarchy
-	From AppUser WITH(NOLOCK)
-	Where IdAppUser=@IdUser
+	From dbo.vw_AppUser_AppUserContexts WITH(NOLOCK)
+	Where IdAppUserContext = @IdUser
 	--------------------------------------------------------
 	-- Temporary Tables
 	--------------------------------------------------------
@@ -70,9 +70,9 @@ BEGIN
 		[Email / User]		= x.Email,
 		[Last Login]		= NULL,
 		[Login Count]		= 0
-	FROM dbo.AppUser x WITH (NOLOCK)
+	FROM dbo.vw_AppUser_AppUserContexts x WITH (NOLOCK)
 	Inner Join Cache_ParentAccounts cp WITH (NOLOCK)
-	on x.IdAccountGroup=cp.IdAccountGroup AND x.IdAccount=cp.IdAccount
+	on x.IdAccountGroup=cp.IdAccountGroup AND x.IdAccount=cp.IdAccount AND x.DefaultContext = 1
 	Left Join Configuration_WebsitePrimaryAccount cwp WITH (NOLOCK)
 	on cp.ClientIdWebSite=cwp.IdWebsite
 	Where (cp.ClientIdWebSite=@IdWebsite AND cwp.IdWebsite IS NOT NULL)

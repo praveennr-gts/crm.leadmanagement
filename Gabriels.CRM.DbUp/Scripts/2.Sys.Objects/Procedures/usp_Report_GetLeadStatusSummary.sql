@@ -10,7 +10,7 @@ GO
 
 CREATE PROCEDURE [dbo].[usp_Report_GetLeadStatusSummary] @IdAccountGroup INT
 	,@IdAccount INT
-	,@IdUser INT
+	,@IdAppUserContext INT
 	,@StartDate DATETIME
 	,@EndDate DATETIME
 	,@IdLeadType INT = 0
@@ -19,8 +19,8 @@ AS
 BEGIN
 	SET NOCOUNT ON;
 
-	DECLARE @AgentFlag BIT = 0,
-	@AccountHierarchy NVARCHAR(200)
+	DECLARE @AgentFlag BIT = 0
+		,@AccountHierarchy NVARCHAR(200)
 
 	IF EXISTS (
 			SELECT TOP 1 1
@@ -30,9 +30,9 @@ BEGIN
 
 	DECLARE @IdWebsite_Status INT = 0
 
-	Select @AccountHierarchy = AccountHierarchy
-	From AppUser WITH(NOLOCK)
-	Where IdAppUser=@IdUser
+	SELECT @AccountHierarchy = AccountHierarchy
+	FROM AppUser_Contexts WITH (NOLOCK)
+	WHERE IdAppUserContext = @IdAppUserContext
 
 	SELECT @IdWebsite_Status = IdWebsite
 	FROM Cache_ParentAccounts WITH (NOLOCK)
@@ -207,7 +207,7 @@ BEGIN
 		AND (
 			b.IdAccount = @IdAccount
 			OR @IdAccount = 0
-			OR b.AccountHierarchy LIKE @AccountHierarchy+'%'
+			OR b.AccountHierarchy LIKE @AccountHierarchy + '%'
 			)
 		AND (
 			b.DateCreated BETWEEN @StartDate
@@ -371,7 +371,6 @@ BEGIN
 	FROM #TempLeadStatus
 	ORDER BY [TOTAL_Total] DESC
 END
-
 GO
 
 GRANT EXEC

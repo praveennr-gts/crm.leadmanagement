@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_CRM_GetRSVPQuickSearchResults') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetRSVPQuickSearchResults
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_GetRSVPQuickSearchResults] @IdAppUser INT
+CREATE PROCEDURE [dbo].[usp_CRM_GetRSVPQuickSearchResults] @IdAppUserContext INT
 	,@SearchTerm VARCHAR(30)
 	,@ResultCount INT = 5
 AS
@@ -23,12 +23,12 @@ BEGIN
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
 		,@IdAgent = CASE 
 			WHEN Recordtype = 2
-				THEN IdRecord
+				THEN IdAgent
 			ELSE NULL
 			END
 		,@AccountHierarchy = AccountHierarchy
-	FROM AppUser
-	WHERE IdAppUser = @IdAppUser
+	FROM [vw_AppUser_AppUserContexts]
+	WHERE IdAppUserContext = @IdAppUserContext
 
 	SELECT @IdWebsite = IdWebsite
 	FROM Cache_ParentAccounts WITH (NOLOCK)
@@ -49,7 +49,5 @@ BEGIN
 		AND Active = 'Y'
 END
 GO
-
-GRANT EXEC
-	ON [dbo].usp_CRM_GetRSVPQuickSearchResults
-	TO [crm]
+GRANT EXECUTE ON [dbo].[usp_CRM_GetRSVPQuickSearchResults] TO [crm]
+GO

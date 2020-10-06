@@ -13,6 +13,8 @@ CREATE PROCEDURE [dbo].[usp_Report_GetAgentUnsubscription]
 	@IdAccount INT,
 	@IdUser INT,
 	@IdAgent NVARCHARTVP READONLY
+
+
 AS
 
 BEGIN
@@ -41,8 +43,9 @@ BEGIN
 
 
 	Select @AccountHierarchy = AccountHierarchy
-	From AppUser WITH(NOLOCK)
+	From AppUser_Contexts WITH(NOLOCK)
 	Where IdAppUser=@IdUser
+	AND IsActive = 1
 
 
 	--------------------------------------------------------
@@ -79,6 +82,5 @@ GO
 GRANT EXEC
 	ON [dbo].usp_Report_GetAgentUnsubscription
 	TO [crm]
-
 
 

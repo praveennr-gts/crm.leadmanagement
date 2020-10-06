@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_CRM_GetUnsubscribeAgentInfo') IS NOT NULL
 	DROP PROCEDURE usp_CRM_GetUnsubscribeAgentInfo
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_GetUnsubscribeAgentInfo] 
+CREATE PROCEDURE [dbo].[usp_CRM_GetUnsubscribeAgentInfo] -- 'ED3D0678-9913-488F-AD6B-F4629FFFD15A'
 	@ValidationGuid VARCHAR(200)
 AS
 BEGIN
@@ -52,30 +52,27 @@ BEGIN
 		SET @RecordType = 2
 	END
 	ELSE
-		SELECT @IdRecord = c.IdRecord
+		SELECT @IdRecord = c.IdAgent
 			,@RecordType = c.RecordType
 		FROM Queue_DripEmail b
-		INNER JOIN AppUser c ON b.AuthenticationToken = c.AuthenticationToken
+		INNER JOIN [vw_AppUser_AppUserContexts] c ON b.AuthenticationToken = c.AuthenticationToken
 		WHERE b.IdDripEmail = @IdDripEmail
+			AND DefaultContext = 1
 
 	IF @RecordType = 2
 	BEGIN
 		SET @IdAgent = @IdRecord
 
-		Select @AgentIdAccount = IdAccount
+		SELECT @AgentIdAccount = IdAccount
 		FROM Cache_Agent
 		WHERE IdAccountGroup = @IdAccountGroup
-		AND IdAgent = @IdAgent
-
+			AND IdAgent = @IdAgent
 	END
 
-
-		SELECT @IdWebsite = ClientIdWebSite
-		FROM Cache_ParentAccounts
-		WHERE IdAccountGroup = @IdAccountGroup
+	SELECT @IdWebsite = ClientIdWebSite
+	FROM Cache_ParentAccounts
+	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @AgentIdAccount
-
-
 
 	--------------------------------------
 	-- Return Email and Disclaimer
@@ -120,9 +117,8 @@ BEGIN
 		AND b.IdAgent = @IdAgent
 	WHERE a.IdAccountGroup = @IdAccountGroup
 		AND a.ClientIdWebSite = @IdWebsite
-		AND a.IdAccount = @AgentIdAccount
+		AND a.IdAccount = @IdAccount
 END
-
 GO
 
 GRANT EXEC

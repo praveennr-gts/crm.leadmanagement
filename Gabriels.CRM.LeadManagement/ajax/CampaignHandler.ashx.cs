@@ -5,7 +5,6 @@ using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using Gabriels.CRM.BusinessLayer.Entities.ListingSearch;
 using Gabriels.CRM.BusinessLayer.ListingSearch;
-using Gabriels.CRM.BusinessLayer.ListingSearch;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Logging;
@@ -411,7 +410,7 @@ namespace LeadManagement.ajax
 					if (!string.IsNullOrEmpty(xmlFilters)) //no errors
 					{
 						idCampaign = CampaignController.AddLeadCampaign(
-							currentUser.IdAppUser,
+							currentUser.CurrentContext.IdAppUserContext,
 							currentUser.IdAccountGroup,
 							currentUser.IdUser,
 							ActionParameters.GetString("Name"),
@@ -687,7 +686,7 @@ namespace LeadManagement.ajax
 				case DeleteListingSearchCampaign:
 				{
 					status = CampaignController.DeleteListingSearchCampaign(
-						currentUser.IdAppUser,
+						currentUser.CurrentContext.IdAppUserContext,
 						ActionParameters.GetInt("idcampaign"),
 						currentUser.IdUser //question what is the meaning of IdAgent and CreatedBy???
 					);

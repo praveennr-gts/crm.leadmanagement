@@ -16,8 +16,9 @@ BEGIN
 	DECLARE @AccountHierarchy NVARCHAR(200)
 
 	SELECT @AccountHierarchy = AccountHierarchy
-	FROM AppUser WITH (NOLOCK)
+	FROM vw_AppUser_AppUserContexts WITH (NOLOCK)
 	WHERE IdAppUser = @IdUser
+		AND DefaultContext = 1
 
 	SELECT COALESCE(B.AgentNameFirst + ' ' + B.AgentNameLast, B.AgentNameFirst, B.AgentNameLast) AS Agentname
 		,COUNT(DISTINCT A.IdContact) AS [Number Of Contacts]
@@ -34,7 +35,5 @@ BEGIN
 	ORDER BY COALESCE(B.AgentNameFirst + ' ' + B.AgentNameLast, B.AgentNameFirst, B.AgentNameLast)
 END
 GO
-
-GRANT EXEC
-	ON [dbo].usp_Report_GetAgentContactListSummary
-	TO [crm]
+GRANT EXECUTE ON [dbo].[usp_Report_GetAgentContactListSummary] TO [crm]
+GO

@@ -20,7 +20,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 		Task<ApplicationUser> GetApplicationUserInfoByIdAppUserAsync(int idAppUserContext);
 
-		void SetCurrentContextData(ApplicationUser applicationUser, int idAppUserContext = 0);
+		Task SetCurrentContextData(ApplicationUser applicationUser, int idAppUserContext = 0);
 
 		Task<Website> GetAccountWebsiteInfoAsync(int idAccountGroup, int idAccount);
 
