@@ -1,4 +1,4 @@
-SET ANSI_NULLS ON
+﻿SET ANSI_NULLS ON
 GO
 
 SET QUOTED_IDENTIFIER ON
@@ -12,6 +12,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_SaveTemplateShareOption] @IdAppUserContext INT
 	,@IdTemplate INT
 	,@IsShared BIT
 	,@IdAppUsers IntTVP READONLY
+	,@EmailTemplateShare EmailTemplateShareTVP READONLY
 AS
 BEGIN
 	DECLARE @IdAgent VARCHAR(50) = NULL
@@ -25,35 +26,48 @@ BEGIN
 	WHERE IdAppuserContext = @IdAppUserContext
 
 	IF EXISTS (
-			SELECT 1
-			FROM dbo.EmailTemplate
-			WHERE CreatedBy = ISNULL(@IdAgent, CreatedBy)
+			SELECT TOP 1 1
+			FROM @EmailTemplateShare
 			)
 	BEGIN
-		UPDATE dbo.EmailTemplate
-		SET IsShared = @IsShared
-		WHERE IdEmailTemplate = @IdTemplate
-
-		DELETE
-		FROM EmailTemplate_Users
-		WHERE IdEmailTemplate = @IdTemplate
-
-		IF @IsShared = 0
-			INSERT INTO EmailTemplate_Users (
-				IdEmailTemplate
-				,IdAppUser
-				)
-			SELECT @IdTemplate
-				,Value
-			FROM @IdAppUsers
-			WHERE Value IS NOT NULL
-
-		SELECT 1 AS Result
+		EXEC usp_CRM_AddEditEmailTemplateShare @IdAppUserContext = @IdAppUserContext
+			,@IdTemplate = @IdTemplate
+			,@EmailTemplateShare = @EmailTemplateShare
 	END
 	ELSE
-		SELECT 0 AS Result
-END
+	BEGIN
+		IF EXISTS (
+				SELECT 1
+				FROM dbo.EmailTemplate
+				WHERE CreatedBy = ISNULL(@IdAgent, CreatedBy)
+				)
+		BEGIN
+			UPDATE dbo.EmailTemplate
+			SET IsShared = @IsShared
+			WHERE IdEmailTemplate = @IdTemplate
 
+			DELETE
+			FROM EmailTemplate_Users
+			WHERE IdEmailTemplate = @IdTemplate
+
+			IF @IsShared = 0
+				INSERT INTO EmailTemplate_Users (
+					IdEmailTemplate
+					,IdAppUser
+					)
+				SELECT @IdTemplate
+					,Value
+				FROM @IdAppUsers
+				WHERE Value IS NOT NULL
+
+			SELECT 1 AS Result
+		END
+		ELSE
+			SELECT 0 AS Result
+	END
+END
 GO
-GRANT EXECUTE ON [dbo].[usp_CRM_SaveTemplateShareOption] TO [crm]
-GO
+
+GRANT EXEC
+	ON [dbo].[usp_CRM_SaveTemplateShareOption]
+	TO [crm]
