@@ -29,9 +29,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 		public async Task<IDictionary<string, int>> GetAsync(IEnumerable<int> idContacts, DateTime? startDate, SellerESInfo sellerESInfo)
 		{
 			var idContactsFilter = _contactSearchFilterProvider.GetIdContactsFilter(idContacts);
-
 			var matchingResidentialBuyerPreference = _contactSearchFilterProvider.GetMatchedResidentialBuyerPreferenceFilter(sellerESInfo);
-
 			var queryContainer = idContactsFilter && matchingResidentialBuyerPreference;
 
 			if (startDate.HasValue)
@@ -40,17 +38,10 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 			}
 
 			var searchDescriptor = new SearchDescriptor<ContactESInfo>()
-									.Source(s => s
-											.Includes(i => i
-												.Fields(
-													f => f.IdAgent
-												)
-											)
-										)
-									.Query(query => queryContainer);
+				.Source(s => s.Includes(i => i.Fields(f => f.IdAgent)))
+				.Query(query => queryContainer);
 
 			var elasticClient = _elasticSearchClientProvider.GetClient();
-
 			var result = await elasticClient.SearchAsync<ContactESInfo>(search => searchDescriptor);
 
 			if (!result.IsValid)
@@ -61,7 +52,6 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 			var dictionary = result.Documents.GroupBy(item => item.IdAgent).ToDictionary(group => group.Key, group => group.Count());
 
 			return dictionary;
-
 		}
 	}
 }

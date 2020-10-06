@@ -1354,18 +1354,31 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 		private async Task ProcessCityRegionId(Contact contact)
 		{
-			if (contact.RenterPreference != null && contact.RenterPreference.CityRegionId > 0)
+			if (contact.RenterPreference != null && contact.RenterPreference.Any() &&
+			    contact.RenterPreference.FirstOrDefault(renterPreference => renterPreference.CityRegionId > 0) != null)
 			{
-				var regions = await _dxServiceProxyBL.GetRegionsByRegionIdsAsync(new List<decimal> { contact.RenterPreference.CityRegionId });
+				var cityRegionIds = contact.RenterPreference
+					.Where(renterPreference => renterPreference.CityRegionId > 0)
+					.Select(preference => preference.CityRegionId).ToList();
+				var regions = await _dxServiceProxyBL.GetRegionsByRegionIdsAsync(cityRegionIds);
 				var renoRegions = regions as RenoRegion[] ?? regions.ToArray();
 				if (renoRegions.Any())
 				{
-					var region = renoRegions.First();
-					contact.RenterPreference.City = region.City;
-					contact.RenterPreference.State = region.StateAbbreviation;
-					contact.RenterPreference.Country = region.CountryAbbreviation;
+					foreach (var region in renoRegions)
+					{
+						var contactRenterPreference = contact.RenterPreference.FirstOrDefault(
+							renterPreference => renterPreference.CityRegionId == region.CityRegionId);
+						if (contactRenterPreference == null)
+						{
+							continue;
+						}
+						contactRenterPreference.City = region.City;
+						contactRenterPreference.State = region.StateAbbreviation;
+						contactRenterPreference.Country = region.CountryAbbreviation;
+					}
 				}
 			}
+
 			if (contact.SellerPreference != null && contact.SellerPreference.CityRegionId > 0)
 			{
 				var regions = await _dxServiceProxyBL.GetRegionsByRegionIdsAsync(new List<decimal> { contact.SellerPreference.CityRegionId });

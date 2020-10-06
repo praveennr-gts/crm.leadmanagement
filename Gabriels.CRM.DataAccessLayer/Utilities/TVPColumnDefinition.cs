@@ -247,5 +247,21 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 		{
 			get { return idValueType; }
 		}
+
+		public static List<string> ContactRenterPreference { get; } = new List<string>
+		{
+			nameof(RenterPreferenceInfo.IdListing),
+			nameof(RenterPreferenceInfo.Address1),
+			nameof(RenterPreferenceInfo.Address2),
+			nameof(RenterPreferenceInfo.Country),
+			nameof(RenterPreferenceInfo.State),
+			nameof(RenterPreferenceInfo.City),
+			nameof(RenterPreferenceInfo.Zip),
+			nameof(RenterPreferenceInfo.Bedrooms),
+			nameof(RenterPreferenceInfo.Bathrooms),
+			nameof(RenterPreferenceInfo.MinPrice),
+			nameof(RenterPreferenceInfo.MaxPrice),
+			nameof(RenterPreferenceInfo.Budget)
+		};
 	}
 }

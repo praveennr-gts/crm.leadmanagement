@@ -90,9 +90,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Getters
 					contactInfo.SellerPreference = Mapper.Map<SellerPreferenceInfo>(contactESInfo.Preference.Seller);
 				}
 
-				if (contactESInfo.Preference.Renter != null)
+				if (contactESInfo.Preference.Renters != null && contactESInfo.Preference.Renters.Any())
 				{
-					contactInfo.RenterPreference = Mapper.Map<RenterPreferenceInfo>(contactESInfo.Preference.Renter);
+					contactInfo.RenterPreferences = Mapper.Map<List<RenterPreferenceInfo>>(contactESInfo.Preference.Renters);
 				}
 
 				if (contactESInfo.Preference.Landlord != null)

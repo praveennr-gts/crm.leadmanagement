@@ -67,18 +67,20 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Getters
 				ResidentialBuyer = dbContactInfo.Preference != null ? Mapper.Map<ResidentialBuyerESInfo>(dbContactInfo.Preference) : new ResidentialBuyerESInfo(),
 				CommercialBuyer = dbContactInfo.Preference != null ? Mapper.Map<CommercialBuyerESInfo>(dbContactInfo.Preference) : new CommercialBuyerESInfo(),
 				Seller = dbContactInfo.SellerPreference != null ? Mapper.Map<SellerESInfo>(dbContactInfo.SellerPreference) : null,
-				Renter = dbContactInfo.RenterPreference != null ? Mapper.Map<RenterESInfo>(dbContactInfo.RenterPreference) : null,
+				Renters = dbContactInfo.RenterPreferences != null && dbContactInfo.RenterPreferences.Any() 
+					? Mapper.Map<List<RenterESInfo>>(dbContactInfo.RenterPreferences) 
+					: null,
 				Landlord = dbContactInfo.LandlordPreference != null ? Mapper.Map<LandlordESInfo>(dbContactInfo.LandlordPreference) : null
 			};
 
 			contactESInfo.Preference.ResidentialBuyer.Listings = Mapper.Map<IEnumerable<AddressESInfo>>(dbContactInfo.Listings);
 
-			if (dbContactInfo.Preference != null && dbContactInfo.Preference.IdLevelOfInterest.HasValue)
+			if (dbContactInfo.Preference?.IdLevelOfInterest != null)
 			{
 				contactESInfo.Preference.ResidentialBuyer.LevelOfInterest = await _metadataMapperFactory.ContactStatusMetadataMapper.GetMetadataKeyByIdAsync(dbContactInfo.Preference.IdLevelOfInterest.Value);
 			}
 
-			if (dbContactInfo.Preference != null && dbContactInfo.Preference.IdPropertyPurpose.HasValue)
+			if (dbContactInfo.Preference?.IdPropertyPurpose != null)
 			{
 				contactESInfo.Preference.ResidentialBuyer.PropertyPurpose = await _metadataMapperFactory.PropertyPurposeMetadataMapper.GetMetadataKeyByIdAsync(dbContactInfo.Preference.IdPropertyPurpose.Value);
 			}

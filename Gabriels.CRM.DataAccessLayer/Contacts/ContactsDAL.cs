@@ -168,18 +168,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					SellerMinPrice = contactInfo.SellerPreference?.MinPrice,
 					SellerMaxPrice = contactInfo.SellerPreference?.MaxPrice,
 
-					RenterIdListing = contactInfo.RenterPreference?.IdListing,
-					RenterAddress1 = contactInfo.RenterPreference?.Address1,
-					RenterAddress2 = contactInfo.RenterPreference?.Address2,
-					RenterCountry = contactInfo.RenterPreference?.Country,
-					RenterState = contactInfo.RenterPreference?.State,
-					RenterCity = contactInfo.RenterPreference?.City,
-					RenterZip = contactInfo.RenterPreference?.Zip,
-					RenterBedrooms = contactInfo.RenterPreference?.Bedrooms,
-					RenterBathrooms = contactInfo.RenterPreference?.Bathrooms,
-					RenterMinPrice = contactInfo.RenterPreference?.MinPrice,
-					RenterMaxPrice = contactInfo.RenterPreference?.MaxPrice,
-					RenterBudget = contactInfo.RenterPreference?.Budget,
+					Renters = (contactInfo.RenterPreferences ?? new List<RenterPreferenceInfo>())
+						.AsTableValuedParameter(TVPType.ContactRenterPreference, TVPColumnDefinition.ContactRenterPreference),
 
 					LandlordIdListing = contactInfo.LandlordPreference?.IdListing,
 					LandlordAddress1 = contactInfo.LandlordPreference?.Address1,
@@ -284,18 +274,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					SellerMinPrice = contactInfo.SellerPreference?.MinPrice,
 					SellerMaxPrice = contactInfo.SellerPreference?.MaxPrice,
 
-					RenterIdListing = contactInfo.RenterPreference?.IdListing,
-					RenterAddress1 = contactInfo.RenterPreference?.Address1,
-					RenterAddress2 = contactInfo.RenterPreference?.Address2,
-					RenterCountry = contactInfo.RenterPreference?.Country,
-					RenterState = contactInfo.RenterPreference?.State,
-					RenterCity = contactInfo.RenterPreference?.City,
-					RenterZip = contactInfo.RenterPreference?.Zip,
-					RenterBedrooms = contactInfo.RenterPreference?.Bedrooms,
-					RenterBathrooms = contactInfo.RenterPreference?.Bathrooms,
-					RenterMinPrice = contactInfo.RenterPreference?.MinPrice,
-					RenterMaxPrice = contactInfo.RenterPreference?.MaxPrice,
-					RenterBudget = contactInfo.RenterPreference?.Budget,
+					Renters = (contactInfo.RenterPreferences ?? new List<RenterPreferenceInfo>())
+						.AsTableValuedParameter(TVPType.ContactRenterPreference, TVPColumnDefinition.ContactRenterPreference),
 
 					LandlordIdListing = contactInfo.LandlordPreference?.IdListing,
 					LandlordAddress1 = contactInfo.LandlordPreference?.Address1,
@@ -571,7 +551,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 							result.PropertyDescriptionTypes = (await resultSets.ReadAsync<PropertyDescriptionTypeInfo>()).ToList();
 							result.Preference = (await resultSets.ReadAsync<ContactPreferenceInfo>()).FirstOrDefault();
 							result.SellerPreference = (await resultSets.ReadAsync<SellerPreferenceInfo>()).FirstOrDefault();
-							result.RenterPreference = (await resultSets.ReadAsync<RenterPreferenceInfo>()).FirstOrDefault();
+							result.RenterPreferences = (await resultSets.ReadAsync<RenterPreferenceInfo>()).ToList();
 							result.LandlordPreference = (await resultSets.ReadAsync<LandlordPreferenceInfo>()).FirstOrDefault();
 
 							if (!isAdminMode) result.ContactInquiries = (await resultSets.ReadAsync<ContactInquiryInfo>()).ToList();
