@@ -7,6 +7,8 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Templates
 	public class TemplateShareOptionInfo : IEntity
 	{
 		public ShareType Type { get; set; }
+
 		public List<TemplateShareUserInfo> Users { get; set; }
+
 	}
 }
