@@ -546,6 +546,7 @@ BEGIN
 		-- Commence If IdAccountGroup Exists
 		-------------------------------------------------------------------------------------------------------------------------
 		IF @IdAccountGroup IS NOT NULL
+			AND @PrimaryAccount IS NOT NULL
 			AND ISNULL(@IsSpam, 0) <> 1
 		BEGIN
 			BEGIN TRANSACTION
@@ -908,7 +909,7 @@ BEGIN
 						OR @IdAccount = 0
 						OR cp.ClientIdWebSite = @ClientIdWebsite
 						) -- Add master login deduplication check
-					AND ct.IdAccountGroup = @IdAccountGroup					
+					AND ct.IdAccountGroup = @IdAccountGroup
 					AND ISNULL(ct.Firstname, '') + ' ' + ISNULL(ct.LastName, '') = ISNULL((
 							CASE 
 								WHEN @FlagNameCheck = 1
@@ -1437,11 +1438,11 @@ BEGIN
 					AND ISNULL(@LeadFlag, '') <> 'Company Lead'
 					SET @EnableRouting = 'N'
 
-				---Kurfis Lead Routing Check
-				IF @IdAccountgroup = 10
-					AND @PrimaryAccount = 749
-					AND @ProcessingTitle = @Title
-					SET @EnableRouting = 'Y'
+				-----Kurfis Lead Routing Check
+				--IF @IdAccountgroup = 10
+				--  AND @PrimaryAccount = 749
+				--  AND @ProcessingTitle = @Title
+				--  SET @EnableRouting = 'Y'
 
 				IF @EnableRouting = 'Y'
 				BEGIN
@@ -2070,6 +2071,7 @@ BEGIN
 		END
 
 		IF @IdAccountGroup IS NOT NULL
+			AND @PrimaryAccount IS NOT NULL
 			AND ISNULL(@IsSpam, 0) <> 1
 		BEGIN
 			-------------------------------------------------------------------------------------------------------------------------
