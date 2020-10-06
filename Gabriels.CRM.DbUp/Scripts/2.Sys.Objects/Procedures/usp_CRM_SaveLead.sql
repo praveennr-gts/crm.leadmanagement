@@ -900,15 +900,15 @@ BEGIN
 					ON a.IdContact = ct.IdContact
 				INNER JOIN dbo.Cache_ParentAccounts cp ON ct.IdAccountGroup = cp.IdAccountGroup
 					AND ct.IdAccount = CP.IdAccount
-				LEFT JOIN ContactEmails cee ON ct.IdContact = cee.Idcontact
+				INNER JOIN ContactEmails cee ON ct.IdContact = cee.Idcontact
 					AND cee.[Primary] = 1
+					AND cee.Email = CAST(@Email AS VARCHAR(150))
 				WHERE (
 						ct.IdAccount = @PrimaryAccount
 						OR @IdAccount = 0
 						OR cp.ClientIdWebSite = @ClientIdWebsite
 						) -- Add master login deduplication check
-					AND ct.IdAccountGroup = @IdAccountGroup
-					AND ISNULL(cee.Email, '') = ISNULL(@Email, '')
+					AND ct.IdAccountGroup = @IdAccountGroup					
 					AND ISNULL(ct.Firstname, '') + ' ' + ISNULL(ct.LastName, '') = ISNULL((
 							CASE 
 								WHEN @FlagNameCheck = 1
