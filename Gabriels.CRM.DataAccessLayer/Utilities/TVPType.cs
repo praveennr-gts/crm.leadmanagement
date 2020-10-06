@@ -23,5 +23,6 @@
 		public const string ActivityTypeQuestionAnswer = "dbo.ActivityTypeQuestionAnswerTVP";
 		public const string ContactBulkSync = "dbo.ContactBulkSyncTVP";
 		public const string IdValue = "dbo.IdValueTVP";
+		public const string TemplateSharingRules = "dbo.EmailTemplateShareTVP";
 	}
 }

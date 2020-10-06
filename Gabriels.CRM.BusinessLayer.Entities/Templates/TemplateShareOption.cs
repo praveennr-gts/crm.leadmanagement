@@ -7,6 +7,8 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Templates
 	public class TemplateShareOption : IBusinessEntity
 	{
 		public ShareType Type { get; set; }
+
 		public List<TemplateShareUser> Users { get; set; }
+
 	}
 }

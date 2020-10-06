@@ -243,6 +243,7 @@
     <Compile Include="Saml\ServiceProviderResponseRequestResult.cs" />
     <Compile Include="Templates\TemplateShareOption.cs" />
     <Compile Include="Templates\TemplateShareUser.cs" />
+    <Compile Include="Templates\TemplateSharingRule.cs" />
     <Compile Include="Templates\TemplatesTags.cs" />
     <Compile Include="Templates\TemplateType.cs" />
     <Compile Include="Templates\Theme.cs" />
