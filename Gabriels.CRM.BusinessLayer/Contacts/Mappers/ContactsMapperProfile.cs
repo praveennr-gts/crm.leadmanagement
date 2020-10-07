@@ -69,7 +69,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 					map => map.ResolveUsing(src => src.DateCreated.ToString(CultureInfo.InvariantCulture)));
 			CreateMap<ContactResultInfo, ContactResult>();
 
-			CreateMap<ContactLocationInfo, ContactLocation>();
+			CreateMap<ContactLocationInfo, ContactLocation>()
+				.ForMember(dst => dst.IdRegion,
+					map => map.ResolveUsing(src => src.IdRegion > 0 ? src.IdRegion.ToString("F0", CultureInfo.InvariantCulture) : null));
 			CreateMap<PropertyTypeInfo, PropertyType>();
 			CreateMap<LifeStyleInfo, LifeStyle>();
 			CreateMap<ChannelInfo, Channel>();
@@ -172,7 +174,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 			CreateMap<ContactType, ContactTypeInfo>();
 			CreateMap<ContactNote, ContactNoteInfo>();
 
-			CreateMap<ContactLocation, ContactLocationInfo>();
+			CreateMap<ContactLocation, ContactLocationInfo>()
+				.ForMember(dst => dst.IdRegion,
+					map => map.ResolveUsing(src => !string.IsNullOrEmpty(src.IdRegion) ? decimal.Parse(src.IdRegion) : 0));
 			CreateMap<PropertyType, PropertyTypeInfo>();
 			CreateMap<LifeStyle, LifeStyleInfo>();
 			CreateMap<Channel, ChannelInfo>();
