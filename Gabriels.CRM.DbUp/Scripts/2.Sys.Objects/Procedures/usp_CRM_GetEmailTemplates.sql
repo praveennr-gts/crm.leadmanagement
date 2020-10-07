@@ -70,7 +70,10 @@ BEGIN
 	--08/31/15: Adjust dates with UTC offset for display  
 	SET @IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
 
-	IF @IdEmailTemplateType = 1030
+	IF @IdEmailTemplateType IN (
+			1030
+			,1040
+			)
 	BEGIN
 		SET @SortByColumnChange = 1
 	END
