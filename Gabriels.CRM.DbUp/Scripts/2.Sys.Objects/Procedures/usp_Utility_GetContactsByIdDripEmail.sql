@@ -33,9 +33,13 @@ BEGIN
 		,@AgentIdAccount INT
 		,@AgentPhoto VARCHAR(500)
 		,@AgentOfficeAccountWebsiteUrlDomain NVARCHAR(500)
+		,@ClientIdWebsite INT
+		,@AccountHierarchy NVARCHAR(200)
+		,@ProfileRoundelImageUrl VARCHAR(MAX)
 
 	SELECT @IdAccountGroup = b.IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(b.IdAccountGroup, b.IdAccount)
+		,@PrimaryIdAccount = dbo.udf_CRM_GetPrimaryAccount(b.IdAccountGroup, b.IdAccount)
 		,@IdAgent = b.IdAgent
 		,@RecordType = RecordType
 		,@IncludeChildrenContactsOnly = IncludeChildrenContactsOnly
@@ -43,15 +47,14 @@ BEGIN
 		,@AppuserContactEmail = ISNULL(ContactEmail, '')
 		,@AgentIdAccount = b.IdAccount
 		,@AgentPhoto = c.ProfileImageUrl
+		,@AccountHierarchy = b.AccountHierarchy
+		,@ProfileRoundelImageUrl = c.ProfileRoundelImageUrl
 	FROM dbo.Queue_DripEmail a WITH (NOLOCK)
-	INNER JOIN Campaign ca WITH (NOLOCK)
-	ON a.IdCampaign = ca.IdCampaign
-	INNER JOIN dbo.vw_AppUser_AppUserContexts b WITH (NOLOCK) ON a.AuthenticationToken = B.AuthenticationToken 
-		AND ca.IdAppUserContext = b.IdAppUserContext
-	LEFT JOIN AppUser_ProfileInfo c WITH (NOLOCK) ON b.IdAppUser = c.IdAppUser
+	INNER JOIN Campaign ca WITH (NOLOCK) ON a.IdCampaign = ca.IdCampaign
+	INNER JOIN dbo.vw_AppUser_AppUserContexts b WITH (NOLOCK) ON a.AuthenticationToken = B.AuthenticationToken AND DefaultContext = 1
+		---AND ca.IdAppUserContext = b.IdAppUserContext
+	LEFT JOIN AppUser_ProfileInfo c WITH (NOLOCK) ON b.IdAppUser = c.IdAppUser 
 	WHERE a.IdDripEmail = @IdDripEmail
-
-	SELECT @PrimaryIdAccount = @PrimaryIdAccount
 
 	SET @IdAgent = CASE 
 			WHEN @RecordType > 2
@@ -67,22 +70,31 @@ BEGIN
 			OR IdAccount = 0
 			)
 
-	CREATE TABLE #Contacts (Idcontact INT)
+	IF EXISTS (
+			SELECT TOP 1 1
+			FROM Configuration_Region_Feature
+			WHERE @AccountHierarchy LIKE AccountHierarchy + '%'
+				AND ISNULL(TemplateHeaderLogo, '') <> ''
+			)
+	BEGIN
+		SELECT @TemplateHeaderLogo = TemplateHeaderLogo
+		FROM Configuration_Region_Feature
+		WHERE @AccountHierarchy LIKE AccountHierarchy + '%'
+	END
+
+	CREATE TABLE #Contacts (IdContact INT)
 
 	INSERT INTO #Contacts
 	EXEC usp_CRM_GetContactsByIdDripEmail @IdDripEmail
 
-	SELECT @AccountName = CASE 
-			WHEN @IdAccountGroup = 514
-				THEN 'Berkshire Hathaway HomeServices New Jersey Properties'
-			ELSE a.AccountName
-			END
+	SELECT @AccountName = a.AccountName
 		,@AccountLogo = ISNULL(b.BrokerPhoto, ISNULL(a.AccountLogo, ''))
 		,@AccountPrimaryContactEmail = ISNULL(a.PrimaryContactEmail, 'crm@gabriels.net')
 		,@AccountPrimaryContactPhone = COALESCE(a.PrimaryContactPhone1, a.PrimaryContactPhone2, '')
-		,@IdWebsite = a.ClientIdWebsite
+		,@IdWebsite = a.IdWebsite
+		,@ClientIdWebsite = a.ClientIdWebSite
 		,@WebsiteUrl = ISNULL(a.WebsiteUrl, '')
-		,@AgentOfficeAccountWebsiteUrlDomain = REPLACE(REPLACE(REPLACE(a.localsiteurl,'http://',''),'https://',''),'www.','')
+		,@AgentOfficeAccountWebsiteUrlDomain = REPLACE(REPLACE(REPLACE(a.localsiteurl, 'http://', ''), 'https://', ''), 'www.', '')
 	FROM dbo.Cache_ParentAccounts a WITH (NOLOCK)
 	LEFT JOIN dbo.Configuration_Feature b WITH (NOLOCK) ON (
 			a.IdAccount = b.IdAccount
@@ -92,10 +104,47 @@ BEGIN
 	WHERE a.IdAccount = @IdAccount
 		AND a.IdAccountGroup = @IdAccountGroup
 
-			SELECT *
-	INTO #Cache_Agent_ContactInfo_Temp
+	DECLARE @Cache_Agent_ContactInfo_Drip TABLE (
+		[IdWebsite] [int] NOT NULL
+		,[IdAgent] [varchar](50) NOT NULL
+		,[AgentPhoneMobile] [varchar](100)
+		,[PrimaryContactPhone1] [nvarchar](50)
+		,[PrimaryContactEmail] [nvarchar](300)
+		,[FacebookUrl] [varchar](500)
+		,[TwitterUrl] [varchar](500)
+		,[InstagramUrl] [varchar](500)
+		,[LinkedInUrl] [varchar](500)
+		,[YoutubeUrl] [varchar](500) PRIMARY KEY (
+			IdWebsite
+			,IdAgent
+			)
+		)
+
+	INSERT INTO @Cache_Agent_ContactInfo_Drip (
+		IdWebsite
+		,IdAgent
+		,AgentPhoneMobile
+		,PrimaryContactPhone1
+		,PrimaryContactEmail
+		,FacebookUrl
+		,TwitterUrl
+		,InstagramUrl
+		,LinkedInUrl
+		,YoutubeUrl
+		)
+	SELECT IdWebsite
+		,IdAgent
+		,AgentPhoneMobile
+		,PrimaryContactPhone1
+		,PrimaryContactEmail
+		,FacebookUrl
+		,TwitterUrl
+		,InstagramUrl
+		,LinkedInUrl
+		,YoutubeUrl
 	FROM Cache_Agent_ContactInfo WITH (NOLOCK)
 	WHERE IdWebsite = @IdWebsite
+		OR IdWebsite = @ClientIdWebsite
 
 	SELECT @AgentAddressHTML = CASE 
 			WHEN @PrimaryIdAccount = 82278
@@ -105,12 +154,7 @@ BEGIN
 	FROM [dbo].[Cache_Accounts_LocationInfo] c WITH (NOLOCK)
 	LEFT JOIN US_Abbreviations Us WITH (NOLOCK) ON c.AccountAddressState = Us.[state]
 	WHERE IdAccountGroup = @IdAccountGroup
-		AND IdAccount = CASE 
-			WHEN @IdAccountGroup = 279
-				AND @RecordType = 2
-				THEN @AgentIdAccount
-			ELSE @IdAccount
-			END
+		AND IdAccount = @IdAccount
 
 	IF @AgentAddressHTML = ''
 	BEGIN
@@ -118,12 +162,7 @@ BEGIN
 		FROM [ext].[vw_Brokers_ManuallyEntered] c WITH (NOLOCK)
 		LEFT JOIN US_Abbreviations Us WITH (NOLOCK) ON c.BrokerAddressState = Us.[state]
 		WHERE IdAccountGroup = @IdAccountGroup
-			AND IdAccount = CASE 
-				WHEN @IdAccountGroup = 279
-					AND @RecordType = 2
-					THEN @AgentIdAccount
-				ELSE @IdAccount
-				END
+			AND IdAccount = @IdAccount
 	END
 
 	IF @IdAccount = 601
@@ -132,31 +171,15 @@ BEGIN
 		SET @AccountPrimaryContactEmail = 'news@listsothebysrealty.com'
 	END
 
-	-- Customization for Kuper SIR  
-	IF @IdAccount = 874
-		AND @IdAccountGroup = 10
-	BEGIN
-		SET @AccountPrimaryContactEmail = 'lynn.hernandez@kupersir.com'
-		SET @AccountLogo = 'https://s3.amazonaws.com/gtsmedia/[55ac910e-84d2-493e-b965-06b23bed9a50]Morgan_Leach.jpg'
-	END
-
 	SELECT DISTINCT IdContact = a.IdContact
 		,IdAgent = a.IdAgent
 		,ContactEmail = ce.Email
 		,ExtraInfo = a.ExtraInfo
 		,
 		-- For token purpose  
-		ContactName = ISNULL(a.Firstname,'')+' '+ISNULL(a.LastName,'')
-		,ContactFirstName = ISNULL(a.Firstname,'')
+		ContactName = ISNULL(a.Firstname, '') + ' ' + ISNULL(a.LastName, '')
+		,ContactFirstName = ISNULL(a.Firstname, '')
 		,AgentEmail = CASE 
-			WHEN a.IdAccountGroup = 10
-				AND a.IdAccount IN (
-					948
-					,83246
-					)
-				AND @RecordType > 2
-				AND ISNULL(@AppuserContactEmail, '') LIKE '%_@_%._%'
-				THEN @AppuserContactEmail
 			WHEN ISNULL(ap.ContactEmail, '') LIKE '%_@_%._%'
 				THEN ap.ContactEmail
 			WHEN b.IdAgent IS NULL
@@ -164,11 +187,6 @@ BEGIN
 			ELSE b.AgentEmail
 			END
 		,AgentName = CASE 
-			WHEN a.IdAccountGroup = 10
-				AND a.IdAccount = 948
-				AND @RecordType > 2
-				AND ISNULL(@AppuserName, '') <> ''
-				THEN @AppuserName
 			WHEN b.IdAgent IS NULL
 				THEN @AccountName
 			ELSE (b.AgentNameFirst + ' ' + b.AgentNameLast)
@@ -189,33 +207,32 @@ BEGIN
 			ELSE b.AgentNameLast
 			END
 		,AgentPhonePrimary = CASE 
-			WHEN a.IdAccountGroup = 10
-				AND a.IdAccount = 948
-				AND @RecordType > 2
-				THEN ISNULL(ap.ContactMobile, @AccountPrimaryContactPhone)
 			WHEN b.IdAgent IS NULL
-				THEN @AccountPrimaryContactPhone
+				THEN CASE 
+						WHEN (
+								@IdWebsite IN (
+									170
+									,600
+									,607
+									,617
+									)
+								)
+							THEN ''
+						ELSE @AccountPrimaryContactPhone
+						END
 			ELSE ISNULL(b.AgentPhonePrimary, b.AgentPhoneMobile)
 			END
 		,AgentPhoneOffice = CASE 
-			WHEN a.IdAccountGroup = 10
-				AND a.IdAccount = 948
-				AND @RecordType > 2
-				THEN ISNULL(ap.ContactMobile, @AccountPrimaryContactPhone)
 			WHEN b.IdAgent IS NULL
 				THEN @AccountPrimaryContactPhone
 			ELSE b.AgentPhoneOffice
 			END
 		,AgentPhoneMobile = CASE 
-					WHEN ISNULL(ap.ContactMobile, '') = ''
-						THEN CAT.AgentPhoneMobile
-					ELSE ap.ContactMobile
-					END
+			WHEN ISNULL(ap.ContactMobile, '') = ''
+				THEN CAT.AgentPhoneMobile
+			ELSE ap.ContactMobile
+			END
 		,AgentPhoto = CASE 
-			WHEN a.IdAccountGroup = 10
-				AND a.IdAccount = 948
-				AND @RecordType > 2
-				THEN ISNULL(@AgentPhoto, @AccountLogo)
 			WHEN b.IdAgent IS NULL
 				THEN CASE 
 						WHEN (
@@ -236,10 +253,6 @@ BEGIN
 					END
 			END
 		,AgentUrl = CASE 
-			WHEN a.IdAccountGroup = 10
-				AND a.IdAccount = 948
-				AND @RecordType > 2
-				THEN ap.ContactWebsite
 			WHEN @PrimaryIdAccount IN (
 					887
 					,517
@@ -279,9 +292,10 @@ BEGIN
 			ELSE b.AgentDesignation
 			END
 		,OfficeName = ISNULL(cp.AccountName, @AccountName)
-		,
-		--ContactFlag     = ISNULL(a.ContactFlag,''),  
-		BrokerPhone = ISNULL(CAT.PrimaryContactPhone1, @AccountPrimaryContactPhone)
+		,IdAccountName = ISNULL(cp.AccountName, @AccountName)
+
+		--,ContactFlag = ISNULL(a.ContactFlag, '')
+		,BrokerPhone = ISNULL(CAT.PrimaryContactPhone1, @AccountPrimaryContactPhone)
 		,BrokerEmail = ISNULL(CAT.PrimaryContactEmail, @AccountPrimaryContactEmail)
 		,BrokerOfficeName = CASE 
 			WHEN CP.IdAccountGroup = 10
@@ -309,39 +323,47 @@ BEGIN
 		,AgentAddressHTML = REPLACE(@AgentAddressHTML, '<br/>', '')
 		,CacheAgentMail = b.AgentEmail
 		,AgentOfficeAccountWebsiteUrlDomain = @AgentOfficeAccountWebsiteUrlDomain
-		,TeamName = ISNULL(b.TeamName,'')
-		,FacebookUrl = ISNULL(COALESCE(ap.FacebookUrl,CAT.FacebookUrl,CWSS.FacebookUrl),'')
-		,TwitterUrl = ISNULL(COALESCE(ap.TwitterUrl,CAT.TwitterUrl,CWSS.TwitterUrl),'')
-		,LinkedInUrl = ISNULL(COALESCE(ap.LinkedInUrl,CAT.LinkedInUrl,CWSS.LinkedInUrl),'')
-		,InstagramUrl = ISNULL(COALESCE(ap.InstagramUrl,CAT.InstagramUrl,CWSS.InstagramUrl),'')
-		,YoutubeUrl = ISNULL(CAT.youtubeurl,'')
+		,TeamName = ISNULL(b.TeamName, '')
+		,FacebookUrl = ISNULL(COALESCE(ap.FacebookUrl, CAT.FacebookUrl, CWSS.FacebookUrl), '')
+		,TwitterUrl = ISNULL(COALESCE(ap.TwitterUrl, CAT.TwitterUrl, CWSS.TwitterUrl), '')
+		,LinkedInUrl = ISNULL(COALESCE(ap.LinkedInUrl, CAT.LinkedInUrl, CWSS.LinkedInUrl), '')
+		,InstagramUrl = ISNULL(COALESCE(ap.InstagramUrl, CAT.InstagramUrl, CWSS.InstagramUrl), '')
+		,YoutubeUrl = ISNULL(CAT.youtubeurl, '')
 		,AgentPhoneBroker = b.AgentPhoneBroker
+		,ProfileRoundelImageUrl = CASE 
+			WHEN ISNULL(@ProfileRoundelImageUrl, '') <> ''
+				THEN @ProfileRoundelImageUrl
+			ELSE CASE 
+					WHEN ISNULL(@AgentPhoto, '') = ''
+						THEN b.AgentPhoto
+					ELSE @AgentPhoto
+					END
+			END
 	FROM dbo.Contact a WITH (NOLOCK)
 	INNER JOIN #Contacts X ON a.IdContact = X.IdContact
 	LEFT JOIN dbo.Cache_Agent b WITH (NOLOCK) ON ISNULL(@IdAgent, a.IdAgent) = b.IdAgent --Use @IdAgent's info for sender when not NULL  
-		AND b.IdWebsite = @IdWebsite --Agent is distinct by IdWebsite level  
+		AND b.IdWebsite = @ClientIdWebsite --Agent is distinct by IdWebsite level  
 	LEFT JOIN dbo.Cache_ParentAccounts cp WITH (NOLOCK) ON b.IdAccountGroup = cp.IdAccountGroup
 		AND b.IdAccount = cp.IdAccount
 		AND cp.IdWebsite = @IdWebsite
 	LEFT JOIN dbo.vw_AppUser_AppUserContexts ap WITH (NOLOCK) ON b.IdAccountGroup = ap.IdAccountGroup
 		AND b.IdAccount = ap.IdAccount
 		AND b.IdAgent = ap.IdAgent
-		AND ap.active = 'Y'
+		AND ap.active = 'Y' AND ap.DefaultContext = 1
 	LEFT JOIN dbo.AppUser_ProfileInfo aup WITH (NOLOCK) ON ap.IdAppUser = aup.IdAppUser
 	LEFT JOIN @Cache_Agent_ContactInfo_Drip CAT ON ISNULL(@IdAgent, a.IdAgent) = CAT.IdAgent
 		AND CAT.IdWebsite = @IdWebsite
 	LEFT JOIN [dbo].AgentDesignation AD WITH (NOLOCK) ON b.IdAgent = AD.IdAgent
 		AND AD.IdWebsite = @IdWebsite
-	LEFT JOIN dbo.vw_CMS_WebsiteURLsPerId CW WITH (NOLOCK) ON b.IdWebsite = CW.IdWebsite
-		AND CW.IsDefault = 1
 	LEFT JOIN dbo.ContactEmails ce WITH (NOLOCK) ON a.IdContact = ce.IdContact
 		AND ce.[Primary] = 1
-	LEFT JOIN dbo.Cache_Agent CAG WITH (NOLOCK) ON ISNULL(ISNULL(@IdAgent, a.IdAgent),'') = '' 
-		AND CAG.IdWebsite = @IdWebsite
-	LEFT JOIN dbo.Configuration_Website_Settings CWSS WITH(NOLOCK) ON CWSS.IdWebsite = CAG.IdWebsite
+	LEFT JOIN dbo.Configuration_Website_Settings CWSS WITH (NOLOCK) ON CWSS.IdWebsite = @IdWebsite
+		AND ISNULL(ISNULL(@IdAgent, a.IdAgent), '') = ''
 	ORDER BY ContactName ASC
 END
+GO
 
 GRANT EXEC
 	ON [dbo].usp_Utility_GetContactsByIdDripEmail
 	TO [crm]
+GO
