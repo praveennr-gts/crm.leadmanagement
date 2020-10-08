@@ -5,7 +5,9 @@ SET QUOTED_IDENTIFIER ON
 GO
 
 IF OBJECT_ID('usp_File_GetFiles') IS NOT NULL
+BEGIN
 	DROP PROCEDURE usp_File_GetFiles
+END
 GO
 
 CREATE PROCEDURE [dbo].[usp_File_GetFiles] @IdFileType INT
@@ -29,7 +31,10 @@ BEGIN
 
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
-		,@IdAgent = IdAgent
+		,@IdAgent = CASE 
+			WHEN RecordType = 2
+				THEN IdAgent
+			END
 	FROM dbo.AppUser_Contexts WITH (NOLOCK)
 	WHERE IdAppUserContext = @IdAppUserContext
 
@@ -188,5 +193,6 @@ END
 GO
 
 GRANT EXEC
-	ON [dbo].usp_File_GetFiles
-	TO [crm]
+	ON usp_File_GetFiles
+	TO crm
+GO
