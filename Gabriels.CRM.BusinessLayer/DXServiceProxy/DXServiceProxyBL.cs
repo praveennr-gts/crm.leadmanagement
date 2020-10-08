@@ -98,7 +98,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			var level = Convert.ToByte(regionLevel);
 
 			var currentUser = _applicationUserProvider.GetApplicationUser();
-			var idWebsite = currentUser.Website.ClientIdWebsite;
+			var idWebsite = currentUser.Website.IdWebsite;
 
 			var connectionInfo = _elasticSearchConfigurationProvider.GetConnectionDetails(ElasticSearchType.Listings);
 			if (string.IsNullOrEmpty(connectionInfo.Index) || string.IsNullOrEmpty(connectionInfo.Host) ||
@@ -141,7 +141,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 		public async Task<IEnumerable<LocationSuggestResult>> GetRegionsByNameAsync(string term, List<int> regionLevels, int maxResults = 50)
 		{
 			var currentUser = _applicationUserProvider.GetApplicationUser();
-			var idWebsite = currentUser.Website.ClientIdWebsite;
+			var idWebsite = currentUser.Website.IdWebsite;
 			var levels = regionLevels.Select(Convert.ToByte).ToArray();
 
 			var connectionInfo = _elasticSearchConfigurationProvider.GetConnectionDetails(ElasticSearchType.Listings);
@@ -179,7 +179,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			if (regionIds == null || !regionIds.Any()) return new List<RenoRegion>();
 
 			var currentUser = _applicationUserProvider.GetApplicationUser();
-			var idWebsite = currentUser.Website.ClientIdWebsite;
+			var idWebsite = currentUser.Website.IdWebsite;
 
 			var connectionInfo = _elasticSearchConfigurationProvider.GetConnectionDetails(ElasticSearchType.Listings);
 
@@ -215,7 +215,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			if (regionSeoPaths == null || !regionSeoPaths.Any()) return new List<LocationSuggestResult>();
 
 			var currentUser = _applicationUserProvider.GetApplicationUser();
-			var idWebsite = currentUser.Website.ClientIdWebsite;
+			var idWebsite = currentUser.Website.IdWebsite;
 
 			var connectionInfo = _elasticSearchConfigurationProvider.GetConnectionDetails(ElasticSearchType.Listings);
 
@@ -249,7 +249,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 		public async Task<IEnumerable<LocationSuggestResult>> GetRegionsByZipAsync(string zip)
 		{
 			var currentUser = _applicationUserProvider.GetApplicationUser();
-			var idWebsite = currentUser.Website.ClientIdWebsite;
+			var idWebsite = currentUser.Website.IdWebsite;
 
 			var connectionInfo = _elasticSearchConfigurationProvider.GetConnectionDetails(ElasticSearchType.Listings);
 

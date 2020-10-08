@@ -1091,26 +1091,23 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				if (locationsList.Any())
 				{
 					var locationRegions = new List<string>();
-					foreach (var location in locationsList.Where(l => l.IdRegion > 0))
+					foreach (var location in locationsList.Where(l => !string.IsNullOrEmpty(l.IdRegion)))
 					{
-						var regions = (await _dxServiceProxyBL.GetRegionsByRegionIdsAsync(new[] {location.IdRegion}))
+						var regions = (await _dxServiceProxyBL.GetRegionsByRegionIdsAsync(new[] { decimal.Parse(location.IdRegion) }))
 							.ToArray();
 						if (regions.Any())
 						{
 							var locRegion =
 								(await _dxServiceProxyBL.GetLocationsSuggestResultFromRenoRegionAsync(regions))
 								.ToArray();
-							if (regions.Any())
+							if (locRegion.Any())
 							{
 								locationRegions.Add(locRegion.First().IdRegionsFull);
 							}
 						}
 					}
 
-					if (locationRegions.Any())
-					{
-						filters.Add("location", string.Join(";", locationRegions));
-					}
+					filters.Add("location", locationRegions.Any() ? string.Join(";", locationRegions) : "-1");
 				}
 			}
 
