@@ -435,7 +435,7 @@ s have earned us a reputation as skilled property consultants with an effective 
 					WHEN ISNULL(b.ContactWebsite, '') = ''
 						OR @IdWebsite = 279
 						THEN @WebsiteURL
-					ELSE b.ContactWebsite
+					ELSE d.WebsiteURL
 					END
 				,FacebookUrl = @FacebookUrl
 				,TwitterUrl = @TwitterUrl
