@@ -58,7 +58,11 @@ BEGIN
 	SELECT @IdAppUser = AC.IdAppUser
 		,@IdAccount = AC.IdAccount
 		,@IdAccountGroup = AC.IdAccountGroup
-		,@IdAgent = ISNULL(CA.IdAgent, AC.IdAgent)
+		,@IdAgent = CASE 
+			WHEN AC.RecordType = 2
+				THEN ISNULL(CA.IdAgent, AC.IdAgent)
+			ELSE NULL
+			END
 		,@IdRole = ACR.IdRole
 		,@DefaultContext = AC.IsDefault
 	FROM AppUser_Contexts AC WITH (NOLOCK)

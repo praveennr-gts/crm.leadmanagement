@@ -34,7 +34,7 @@ BEGIN
 		,FirstName + ' ' + LastName AS NAME
 		,b.IdAgent As 'IdAgent'
 	FROM EmailTemplate_Users a WITH (NOLOCK)
-	LEFT JOIN dbo.vw_AppUser_AppUserContexts b WITH (NOLOCK) ON a.IdAppUser = b.IdAppUser AND b.IdAppUserContext = @IdAppUserContext
+	LEFT JOIN dbo.vw_AppUser_AppUserContexts b WITH (NOLOCK) ON a.IdAppUser = b.IdAppUser
 	WHERE a.IdEmailTemplate = @IdEmailTemplate
 END
 
