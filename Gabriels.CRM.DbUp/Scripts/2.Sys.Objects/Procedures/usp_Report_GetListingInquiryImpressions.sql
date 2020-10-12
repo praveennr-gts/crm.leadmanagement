@@ -8,7 +8,8 @@ IF OBJECT_ID('usp_Report_GetListingInquiryImpressions') IS NOT NULL
 	DROP PROCEDURE usp_Report_GetListingInquiryImpressions
 GO
 
-CREATE PROCEDURE [dbo].[usp_Report_GetListingInquiryImpressions] @IdAccountGroup INT
+CREATE PROCEDURE [dbo].[usp_Report_GetListingInquiryImpressions] @IdAppUserContext INT
+	,@IdAccountGroup INT
 	,@IdAccount INT
 	,@IdListing VARCHAR(110)
 	,@ReportMode INT = 1
@@ -26,6 +27,9 @@ BEGIN
 		due to the way that impressions are stored on the admin reporting databases.
 	*/
 	DECLARE @IdWebsite INT
+		,@IdAgent VARCHAR(50)
+		,@IdTeam VARCHAR(50)
+	DECLARE @TeamMembers TABLE (IdAgent VARCHAR(50))
 
 	IF @ReportMode = 4
 		AND Convert(DATE, @StartDate) = Convert(DATE, GETDATE())
@@ -53,6 +57,31 @@ BEGIN
 		,DetailsPageViews INT
 		,ClickThroughs INT
 		)
+
+	SELECT @IdAgent = CASE 
+			WHEN RecordType = 2
+				THEN IdAgent
+			END
+	FROM dbo.AppUser_Contexts
+	WHERE IdAppUserContext = @IdAppUserContext
+
+	IF @IdAgent IS NOT NULL
+		INSERT INTO @TeamMembers
+		SELECT @IdAgent
+
+	SELECT @IdTeam = TA.IdTeam
+	FROM dbo.TeamAgentAssociation TA
+	INNER JOIN dbo.Team T ON TA.IdTeam = T.IdTeam
+	WHERE T.IdAccountGroup = @IdAccountGroup
+		AND TA.IdAgent = @IdAgent
+		AND TA.IsTeamLeader = 'Y'
+
+	IF @IdTeam IS NOT NULL
+		INSERT INTO @TeamMembers
+		SELECT IdAgent
+		FROM dbo.TeamAgentAssociation
+		WHERE IdTeam = @IdTeam
+			AND IdAgent <> @IdAgent
 
 	--------------------------------------------------------------------
 	-- Get All Possible IdListing Variations
@@ -374,15 +403,20 @@ BEGIN
 	INNER JOIN #ListingsByIdWebsite b ON a.IdRecord = b.IdListing_Web
 	INNER JOIN dbo.Lead c ON a.IdLead = c.IdLead
 	INNER JOIN dbo.Contact d ON c.IdContact = d.IdContact
+	LEFT JOIN @TeamMembers T ON T.IdAgent = d.IdAgent
+		OR @IdAgent IS NULL
 	LEFT JOIN ContactEmails ce ON d.IdContact = ce.IdContact
 		AND ce.[Primary] = 1
 	LEFT JOIN ContactPhones cp ON d.IdContact = cp.IdContact
 		AND cp.[Primary] = 1
 	WHERE a.RecordType = 1 --Listing Type	
+		AND (
+			@IdAgent IS NULL
+			OR T.IdAgent IS NOT NULL
+			)
 	ORDER BY b.IdWebsite
 		,a.DateCreated
 END
-
 GO
 
 GRANT EXEC

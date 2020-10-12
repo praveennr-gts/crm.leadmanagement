@@ -505,8 +505,13 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Listings
 			var pocketListingByPocketListingInfoGetter = new Mock<IPocketListingByPocketListingInfoGetter>();
             pocketListingByPocketListingInfoGetter.Setup(getter => getter.GetPocketListing(It.IsAny<PocketListingInfo>())).Returns(new PocketListing());
 			
-			listingDAL.Setup(dal => dal.GetlistingImpressionsReportDataAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<DateTime>(), It.IsAny<DateTime>())).Returns(Task.FromResult(new Tuple<IEnumerable<ListingImpressionsInfo>, IEnumerable<ListingLeadInfo>>(new List<ListingImpressionsInfo>(), new List<ListingLeadInfo>())));
-			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
+			listingDAL.Setup(dal => dal.GetlistingImpressionsReportDataAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<DateTime>(), It.IsAny<DateTime>())).Returns(Task.FromResult(new Tuple<IEnumerable<ListingImpressionsInfo>, IEnumerable<ListingLeadInfo>>(new List<ListingImpressionsInfo>(), new List<ListingLeadInfo>())));
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
+				.Returns(new ApplicationUser
+				{
+					Website = new Website { IdWebsite = 1 },
+					CurrentContext = new Context { IdAppUserContext = 1 }
+				});
 
 			var listingsBL = new ListingsBL(listingDAL.Object, timeZoneBL.Object, applicationUserProvider.Object, pocketListingByPocketListingInfoGetter.Object, configurationBL.Object, listingESByListingESInfoGetter.Object);
 

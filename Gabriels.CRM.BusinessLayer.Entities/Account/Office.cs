@@ -11,5 +11,6 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Account
 		public string AccountName { get; set; }
 
 		public string AccountHierarchy { get; set; }
+
 	}
 }

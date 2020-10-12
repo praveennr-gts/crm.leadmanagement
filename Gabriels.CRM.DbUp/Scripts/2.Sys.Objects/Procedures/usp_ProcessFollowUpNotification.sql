@@ -200,7 +200,7 @@ BEGIN
 		EXEC usp_CRM_CreateCalendarEvent @IdAccountGroup = @IdAccountGroup
 			,@IdAccount = @IdAccountPrimary
 			,@IdAgent = @IdAgent
-			,@IdAppUser = @IdAppUser
+			,@IdAppUserContext = @IdAppUserContext
 			,@IdEventType = 10
 			,@Title = @Tile
 			,@Description = @Tile

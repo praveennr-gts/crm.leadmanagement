@@ -1,6 +1,7 @@
 ﻿using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayer.Entities.Configuration;
 using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
+using Gabriels.CRM.DataAccessLayer.Entities.Templates;
 using System.Collections.Generic;
 
 namespace Gabriels.CRM.DataAccessLayer.Utilities
@@ -151,6 +152,13 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 			nameof(TypeIdValueInfo<string>.Value)
 		};
 
+		private static readonly List<string> templateSharingRules = new List<string>
+		{
+			nameof(TemplateSharingRuleInfo.IdRegion),
+			nameof(TemplateSharingRuleInfo.IdAccount),
+			nameof(TemplateSharingRuleInfo.IdRole)
+		};
+
 		public static List<string> ContactPhone
 		{
 			get { return contactPhone; }
@@ -247,5 +255,11 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 		{
 			get { return idValueType; }
 		}
+
+		public static List<string> TemplateSharingRules
+		{
+			get { return templateSharingRules; }
+		}
+		
 	}
 }
