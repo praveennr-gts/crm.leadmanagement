@@ -15,6 +15,7 @@ using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Web;
 using System.Web.SessionState;
+using Gabriels.CRM.Common.Logging;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 
 namespace LeadManagement
@@ -362,6 +363,10 @@ namespace LeadManagement
 			var user = AuthenticationManager.CurrentUser;
 			var isMobile = HttpContext.Current.Request.Browser.IsMobileDevice ||
 			               (HttpContext.Current.Request.UserAgent?.ToLowerInvariant().Contains("mobile") ?? false);
+
+			ExceptionLogger.LogInfo(new CRMException($"Mobile response info{Environment.NewLine}" +
+			                                         $"IsMobile:{isMobile}{Environment.NewLine}" +
+			                                         $"Header:{HttpContext.Current.Request.UserAgent}"));
 
 			if (user == null || !isMobile) return;
 
