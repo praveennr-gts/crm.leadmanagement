@@ -71,21 +71,6 @@ BEGIN
 			)
 		AND ct.IdAccountGroup = @IdAccountGroup
 		AND ct.IdContactStatus > 0
-		AND 1 = CASE 
-			WHEN ct.IdAccountGroup = 10
-				AND ct.IdAccount = 874
-				AND ISNULL(@IdAgent, '') = ''
-				AND ISNULL(b.LeadFlag, '') <> 'Company Lead'
-				THEN 0
-			ELSE 1
-			END
-		AND 1 = CASE 
-			WHEN @IdAccountGroup = 530
-				AND ISNULL(@IdAgent, '') = ''
-				AND CONVERT(DATE, a.DateCreated) <= CONVERT(DATE, GETDATE() - 7)
-				THEN 0
-			ELSE 1
-			END
 	ORDER BY a.DateCreated DESC
 END
 GO
