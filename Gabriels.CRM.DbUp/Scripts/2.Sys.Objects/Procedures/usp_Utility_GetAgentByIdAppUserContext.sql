@@ -656,12 +656,7 @@ s have earned us a reputation as skilled property consultants with an effective 
 						ELSE 0
 						END
 					)
-				,IdAppUserContext = (
-					SELECT TOP 1 IdAppUserContext
-					FROM Appuser_Contexts
-					WHERE IdAppUser = @IdAppuser
-						AND IsDefault = 1
-					)
+				,IdAppUserContext = @IdAppUserContext
 				,ListingsQueryAccountFilterType = @ListingsQueryAccountFilterType
 				,PrivateListingsQueryAccountFilterType = @PrivateListingsQueryAccountFilterType
 				,AgentOfficeAccountWebsiteUrl = @AgentOfficeAccountWebsiteUrl
