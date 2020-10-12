@@ -25,46 +25,38 @@ BEGIN
 	FROM [vw_AppUser_AppUserContexts] WITH (NOLOCK)
 	WHERE IdAppuserContext = @IdAppUserContext
 
+	EXEC usp_CRM_AddEditEmailTemplateShare @IdAppUserContext = @IdAppUserContext
+		,@IdTemplate = @IdTemplate
+		,@EmailTemplateShare = @EmailTemplateShare
+
 	IF EXISTS (
-			SELECT TOP 1 1
-			FROM @EmailTemplateShare
+			SELECT 1
+			FROM dbo.EmailTemplate
+			WHERE CreatedBy = ISNULL(@IdAgent, CreatedBy)
 			)
 	BEGIN
-		EXEC usp_CRM_AddEditEmailTemplateShare @IdAppUserContext = @IdAppUserContext
-			,@IdTemplate = @IdTemplate
-			,@EmailTemplateShare = @EmailTemplateShare
+		UPDATE dbo.EmailTemplate
+		SET IsShared = @IsShared
+		WHERE IdEmailTemplate = @IdTemplate
+
+		DELETE
+		FROM EmailTemplate_Users
+		WHERE IdEmailTemplate = @IdTemplate
+
+		IF @IsShared = 0
+			INSERT INTO EmailTemplate_Users (
+				IdEmailTemplate
+				,IdAppUser
+				)
+			SELECT @IdTemplate
+				,Value
+			FROM @IdAppUsers
+			WHERE Value IS NOT NULL
+
+		SELECT 1 AS Result
 	END
 	ELSE
-	BEGIN
-		IF EXISTS (
-				SELECT 1
-				FROM dbo.EmailTemplate
-				WHERE CreatedBy = ISNULL(@IdAgent, CreatedBy)
-				)
-		BEGIN
-			UPDATE dbo.EmailTemplate
-			SET IsShared = @IsShared
-			WHERE IdEmailTemplate = @IdTemplate
-
-			DELETE
-			FROM EmailTemplate_Users
-			WHERE IdEmailTemplate = @IdTemplate
-
-			IF @IsShared = 0
-				INSERT INTO EmailTemplate_Users (
-					IdEmailTemplate
-					,IdAppUser
-					)
-				SELECT @IdTemplate
-					,Value
-				FROM @IdAppUsers
-				WHERE Value IS NOT NULL
-
-			SELECT 1 AS Result
-		END
-		ELSE
-			SELECT 0 AS Result
-	END
+		SELECT 0 AS Result
 END
 GO
 
