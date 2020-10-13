@@ -51,7 +51,10 @@ SELECT
 		IdTeam					= a.IdTeam,
 		CodeAgentType	        = a.CodeAgentType,
 		IdAgentForeignKey		= a.IdAgentForeignKey,
-		AgentPhoneBroker		= a.AgentPhoneBroker
+		AgentPhoneBroker		= a.AgentPhoneBroker,
+		AgentAddressCity		= a.AgentAddressCity, 
+		AgentAddressState		= a.AgentAddressState, 
+		AgentCountry			= a.AgentCountry
 		
 	FROM [ext].[vw_SIR_Agents] a
 		INNER JOIN [ext].[vw_SIR_Endeca_AgentsByIdWebsite] b 
@@ -93,7 +96,10 @@ SELECT
 		IdTeam					= a.IdTeam,
 		CodeAgentType	        = a.CodeAgentType,
 		IdAgentForeignKey		= a.IdAgentForeignKey,
-		AgentPhoneBroker		= a.AgentPhoneBroker
+		AgentPhoneBroker		= a.AgentPhoneBroker,
+		AgentAddressCity		= a.AgentAddressCity, 
+		AgentAddressState		= a.AgentAddressState, 
+		AgentCountry			= a.AgentCountry
 		
 	FROM [ext].[vw_IndBrokers_Agents] a 
 		INNER JOIN [ext].[vw_IndBrokers_Endeca_AgentsByIdWebsite] b 
@@ -136,7 +142,10 @@ UNION
 		IdTeam					= a.IdTeam,
 		CodeAgentType	        = a.CodeAgentType,
 		IdAgentForeignKey		= a.IdAgentForeignKey,
-		AgentPhoneBroker		= a.AgentPhoneBroker
+		AgentPhoneBroker		= a.AgentPhoneBroker,
+		AgentAddressCity		= a.AgentAddressCity, 
+		AgentAddressState		= a.AgentAddressState, 
+		AgentCountry			= a.AgentCountry
 
 	FROM [ext].[vw_CIRE_Agents] a 
 		INNER JOIN [ext].[vw_CIRE_Endeca_AgentsByIdWebsite] b 
@@ -180,7 +189,10 @@ UNION
 		IdTeam					= a.IdTeam,
 		CodeAgentType	        = a.CodeAgentType,
 		IdAgentForeignKey		= a.IdAgentForeignKey,
-		AgentPhoneBroker		= a.AgentPhoneBroker
+		AgentPhoneBroker		= a.AgentPhoneBroker,
+		AgentAddressCity		= a.AgentAddressCity, 
+		AgentAddressState		= a.AgentAddressState, 
+		AgentCountry			= a.AgentCountry
 
 	FROM [ext].[vw_SIRAffG1_Agents] a 
 		INNER JOIN [ext].[vw_SIRAffG1_Endeca_AgentsByIdWebsite] b 
@@ -222,7 +234,10 @@ UNION
 		IdTeam					= a.IdTeam,
 		CodeAgentType	        = a.CodeAgentType,
 		IdAgentForeignKey		= a.IdAgentForeignKey,
-		AgentPhoneBroker		= a.AgentPhoneBroker
+		AgentPhoneBroker		= a.AgentPhoneBroker,
+		AgentAddressCity		= a.AgentAddressCity, 
+		AgentAddressState		= a.AgentAddressState, 
+		AgentCountry			= a.AgentCountry
 
 	FROM [ext].[vw_IndBrokersG2_Agents] a
 		INNER JOIN [ext].[vw_IndBrokersG2_Endeca_AgentsByIdWebsite] b 
@@ -264,7 +279,10 @@ UNION
 		IdTeam					= a.IdTeam,
 		CodeAgentType	        = a.CodeAgentType,
 		IdAgentForeignKey		= a.IdAgentForeignKey,
-		AgentPhoneBroker		= a.AgentPhoneBroker
+		AgentPhoneBroker		= a.AgentPhoneBroker,
+		AgentAddressCity		= a.AgentAddressCity, 
+		AgentAddressState		= a.AgentAddressState, 
+		AgentCountry			= a.AgentCountry
 
 	FROM [ext].[vw_IndBrokersG3_Agents] a
 		INNER JOIN [ext].[vw_IndBrokersG3_Endeca_AgentsByIdWebsite] b 

@@ -31,7 +31,10 @@ AS
 		IdTeam,
 		VideoSlides,
 		IdAgentForeignKey,
-		AgentPhoneBroker
+		AgentPhoneBroker,
+		AgentAddressCity,
+		AgentAddressState,
+		AgentCountry
 	FROM [CRM_AffinityData].[facade].[vw_CIRE_Agents];
 
 
