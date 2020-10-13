@@ -107,5 +107,11 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Account
 		Task<AppUserInfo> UpdateAppUserSync(int loggedIdAppUserContext, int idAppUserPassed, bool active, string password);
 
 		Task<int> AddEmailNotification(int idAppUserContext, int idNotificationType, string notificationData, string comments);
+
+		Task<IEnumerable<RegionInfo>> GetRegionsBySearchTermAsync(int idWebsite, string searchTerm, int resultCount);
+
+		Task<IEnumerable<OfficeInfo>> GetOfficesBySearchTermAsync(int idWebsite, string searchTerm, int resultCount, int? idRegion);
+
+		Task<IEnumerable<RoleInfo>> GetRolesBySearchTermAsync(int idWebsite, string searchTerm, int resultCount);
 	}
 }

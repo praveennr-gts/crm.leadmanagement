@@ -193,15 +193,21 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 		}
 
 		public async Task<Tuple<IEnumerable<ListingImpressionsInfo>, IEnumerable<ListingLeadInfo>>>
-			GetlistingImpressionsReportDataAsync(int idAccountGroup, int idAccount, string idListing, int mode,
+			GetlistingImpressionsReportDataAsync(int idAppUserContext, int idAccountGroup, int idAccount,
+				string idListing, int mode,
 				DateTime? startDate, DateTime? endDate)
 		{
 			return await QueryMultipleAsync<ListingImpressionsInfo, ListingLeadInfo>(
 				"usp_Report_GetListingInquiryImpressions",
 				new
 				{
-					IdAccountGroup = idAccountGroup, IdAccount = idAccount, IdListing = idListing, ReportMode = mode,
-					StartDate = startDate, EndDate = endDate
+					IdAppUserContext = idAppUserContext,
+					IdAccountGroup = idAccountGroup,
+					IdAccount = idAccount,
+					IdListing = idListing,
+					ReportMode = mode,
+					StartDate = startDate,
+					EndDate = endDate
 				});
 		}
 

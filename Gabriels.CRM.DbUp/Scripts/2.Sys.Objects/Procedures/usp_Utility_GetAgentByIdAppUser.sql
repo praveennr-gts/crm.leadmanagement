@@ -442,7 +442,7 @@ BEGIN
 					END
 				,IdAppUserContext  = @IdAppUserContext
 			FROM dbo.Cache_Agent a WITH (NOLOCK)
-			LEFT JOIN AppUser b WITH (NOLOCK) ON a.IdAccount = b.IdAccount
+			INNER JOIN AppUser b WITH (NOLOCK) ON a.IdAccount = b.IdAccount
 				AND a.IdAccountGroup = b.IdAccountGroup
 				AND a.IdAgent = b.IdRecord
 			LEFT JOIN dbo.Cache_ZillowReview c WITH (NOLOCK) ON b.IdAppUser = c.IdAppUser
@@ -462,6 +462,7 @@ BEGIN
 					)
 				AND a.IdWebsite <> 180
 				AND b.Active = 'Y'
+				AND b.IdAppUser = @IdAppUser
 		END
 				--Broker-Level & Virtual Users
 		ELSE
@@ -553,7 +554,6 @@ BEGIN
 		END
 	END
 END
-
 
 GO
 

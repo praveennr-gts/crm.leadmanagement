@@ -635,12 +635,40 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 			return decryptedParts[0];
 		}
-		
+
 		public bool IsValidLoginFromEmailToken(string token)
 		{
 			var decryptedParts = _decryptor.DecryptString(token).Split('|');
 
 			return DateTime.Parse(decryptedParts[1]).AddMinutes(30) >= DateTime.UtcNow;
 		}
+
+		public async Task<IEnumerable<Region>> GetRegionsBySearchTermAsync(string searchTerm, int resultCount)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var result = await _accountDAL.GetRegionsBySearchTermAsync(user.Website.IdWebsite, searchTerm, resultCount);
+
+			return Mapper.Map<IEnumerable<Region>>(result);
+		}
+
+		public async Task<IEnumerable<Office>> GetOfficesBySearchTermAsync(string searchTerm, int resultCount, int? idRegion = null)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var result = await _accountDAL.GetOfficesBySearchTermAsync(user.Website.IdWebsite, searchTerm, resultCount, idRegion);
+
+			return Mapper.Map<IEnumerable<Office>>(result);
+		}
+
+		public async Task<IEnumerable<Role>> GetRolesBySearchTermAsync(string searchTerm, int resultCount)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var result = await _accountDAL.GetRolesBySearchTermAsync(user.Website.IdWebsite, searchTerm, resultCount);
+
+			return Mapper.Map<IEnumerable<Role>>(result);
+		}
+
 	}
 }

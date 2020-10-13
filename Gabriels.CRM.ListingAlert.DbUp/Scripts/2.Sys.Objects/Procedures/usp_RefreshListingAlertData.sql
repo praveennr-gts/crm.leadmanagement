@@ -402,7 +402,7 @@ BEGIN
 		,Agent4Name = a.Agent4Name
 		,Agent4Email = a.Agent4Email
 		,Agent4PhoneMobile = a.Agent4PhoneMobile
-		,Agent4PhoneOffice = a.Agent4PhoneOffice		
+		,Agent4PhoneOffice = a.Agent4PhoneOffice
 	FROM #ListingAlert_Data a
 	INNER JOIN Process_ListingAlert b ON a.IdCampaign = b.IdCampaign
 	INNER JOIN ListingAlerts la ON b.IdCampaign = la.IdCampaign
@@ -577,19 +577,49 @@ BEGIN
 			)
 	LEFT JOIN [ext].[vw_Cache_Agent_ContactInfo] CI ON d.IdAgent = CI.IdAgent
 		AND b.Idwebsite = CI.IdWebsite
-	WHERE ISNULL(la.Idlead, 0) <= 0;
+	WHERE ISNULL(la.Idlead, 0) <= 0;;
+
+	WITH CTE
+	AS (
+		SELECT IdCampaign
+			,ROW_NUMBER() OVER (
+				PARTITION BY IdCampaign
+				,IdListing ORDER BY IdNo
+				) RowNumber
+		FROM ListingAlert_Data
+		)
+	DELETE
+	FROM CTE
+	WHERE RowNumber > 1
 
 	UPDATE a
 	SET a.IdMLS = RIGHT(a.IdListing, CHARINDEX('_', REVERSE(a.IdListing)) - 1)
 	FROM ListingAlert_Data a
 	INNER JOIN Process_ListingAlert b ON a.IdCampaign = b.IdCampaign
 	WHERE b.IdAccountGroup = 526;
-	
-	UPDATE a	
-	SET a.Region = b.RegionName	
-	FROM ListingAlert_Data a 
-	INNER JOIN ext.VW_Regions b ON LEFT(a.IdListing,CHARINDEX('-',a.IdListing)-1) = b.RegionIdWebsite
+
+	UPDATE a
+	SET a.Region = b.RegionName
+	FROM ListingAlert_Data a
+	INNER JOIN ext.VW_Regions b ON LEFT(a.IdListing, CHARINDEX('-', a.IdListing) - 1) = b.RegionIdWebsite
 	WHERE b.Idwebsite = 526;
+
+	SELECT A.IdCampaign
+		,COUNT(A.IdCampaign) CNT
+	INTO #Campaign
+	FROM Process_ListingAlert A
+	INNER JOIN ext.VW_Regions B ON A.IdWebsite = B.Idwebsite
+		AND ISNULL(RegionIdWebsite, '') <> ''
+	GROUP BY A.IdCampaign
+	HAVING COUNT(*) > 1
+
+	DELETE A
+	FROM Process_ListingAlert A
+	INNER JOIN #Campaign C ON A.IdCampaign = C.IdCampaign
+	LEFT JOIN ext.VW_Regions b ON A.IdWebsite = B.Idwebsite
+		AND A.IdWebsite != RegionIdWebsite
+		AND ISNULL(RegionIdWebsite, '') <> ''
+	WHERE B.Idwebsite IS NULL
 
 	EXEC usp_LogMessage 'Daily Refresh'
 		,'CRM Alerts'
@@ -598,5 +628,6 @@ END
 GO
 
 GRANT EXEC
-	ON [dbo].usp_RefreshListingAlertData
-	TO [crm]
+	ON usp_RefreshListingAlertData
+	TO crm
+GO

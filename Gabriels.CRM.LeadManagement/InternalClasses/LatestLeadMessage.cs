@@ -43,10 +43,7 @@ namespace Gabriels.CRM.LeadManagement
 				else
 				{
 					LeadAggregationSource = Website.WebsiteName;
-					string[] parts = IdRecord.Split('-');
-					SEOUrl = parts.Length > 3 ?
-						String.Format("http://{0}/id/{1}-{2}", Website.WebsiteUrl, parts[2], parts[3]) :
-						String.Format("http://{0}/id/{1}", Website.WebsiteUrl, IdRecord);
+					SEOUrl = $"http://{Website.WebsiteUrl}/id/{IdRecord}";
 				}
                 LeadAggregationSource = LeadAggregationSource.ToUpper();
             }

@@ -15,7 +15,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Account
 		public string AgentPhoneBroker { get; set; }
 		public string AgentPhoto { get; set; }
 		public string AgentDecodeSpokenLanguages { get; set; }
-		public string ProfileImageUrl { get; set; } // TODO where is this valued??? SP does not return it with this name but as AgentURL; mapper does not either...
+		public string ProfileImageUrl { get; set; }
 		public string ProfileRoundelImageUrl { get; set; }
 		public string AgentEmail { get; set; }
 		public string AuthenticationToken { get; set; }

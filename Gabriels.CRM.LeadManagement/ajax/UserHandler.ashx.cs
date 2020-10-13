@@ -478,7 +478,7 @@ namespace LeadManagement.ajax
 				case GetSSORedirectUrlForRealEstateListings:
 				{
 					var url = await AdminToolSingleSignOnBl.GetSSORedirectUrlForRealEstateListingsAsync(
-						LeadManagementHelper.AdminV4SSOUrl);
+						SiteSettings.Current.AdminV4SSOUrl);
 
 					return new ProcessActionResult
 					{
@@ -490,7 +490,7 @@ namespace LeadManagement.ajax
 				case GetSSORedirectUrlForHomepageCarousel:
 				{
 					var url = await AdminToolSingleSignOnBl.GetSSORedirectUrlForHomepageCarouselAsync(
-						LeadManagementHelper.AdminV4SSOUrl);
+						SiteSettings.Current.AdminV4SSOUrl);
 
 					return new ProcessActionResult
 					{
@@ -501,7 +501,7 @@ namespace LeadManagement.ajax
 
 				case SendWelcomeCard:
 				{
-					await WelcomeCardsBL.SendWelcomeCardAsync(LeadManagementHelper.AdminV4SSOUrl,
+					await WelcomeCardsBL.SendWelcomeCardAsync(SiteSettings.Current.AdminV4SSOUrl,
 						ActionParameters.GetString("imageUrl"));
 
 					return new ProcessActionResult
@@ -836,7 +836,7 @@ namespace LeadManagement.ajax
 						contactWebsite: ActionParameters.GetString("ContactWebsite"),
 						instagramUrl: ActionParameters.GetString("InstagramUrl"),
 						profileImageUrl: ActionParameters.GetString("ProfileImageUrl"),
-						profileRoundelImageUrl: ActionParameters.GetString("ProfileRoundelImageUrl"), // TODO test 12613
+						profileRoundelImageUrl: ActionParameters.GetString("ProfileRoundelImageUrl"),
 						salesGoal: ActionParameters.GetDecimalOrNull("SalesGoal"),
 						rentalsGoal: ActionParameters.GetDecimalOrNull("RentalsGoal"),
 						salesCommissionGoal: ActionParameters.GetDoubleOrNull("SalesCommissionGoal"),
@@ -1367,14 +1367,14 @@ namespace LeadManagement.ajax
 				IdAppUserContext = User.CurrentContext.IdAppUserContext,
 				AppUserName = User.AppUserName,
 				ProfileImageUrl = User.ProfileImageUrl,
-				ProfileRoundelImageUrl = User.ProfileRoundelImageUrl, // TODO test 12613
+				ProfileRoundelImageUrl = User.ProfileRoundelImageUrl,
 				//UserType = Enum.GetName(typeof(UserType), currentUser.UserType),
 				RecordType = Enum.GetName(typeof(RecordType), User.RecordType),
 				Name = User.Name,
 				LastName = User.LastName,
 				FirstName = User.FirstName,
 				Email = User.Email,
-				PhotoUrl = User.PhotoUrl, // TODO who is this guy???
+				PhotoUrl = User.PhotoUrl,
 				TwitterUrl = User.TwitterUrl,
 				FacebookUrl = User.FacebookUrl,
 				LinkedInUrl = User.LinkedInUrl,

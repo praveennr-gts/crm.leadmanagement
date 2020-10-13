@@ -4,6 +4,7 @@
 	{
 		Public = 0,
 		Private = 1,
-		Custom = 2
+		WithAgents = 2,
+		ByRules = 3
 	}
 }

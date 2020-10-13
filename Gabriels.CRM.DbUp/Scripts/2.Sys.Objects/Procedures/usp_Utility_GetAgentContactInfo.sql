@@ -98,6 +98,7 @@ BEGIN
 	LEFT JOIN vw_AppUser_AppUserContexts b WITH (NOLOCK) ON a.IdAccount = b.IdAccount
 		AND a.IdAccountGroup = b.IdAccountGroup
 		AND a.IdAgent = b.IdAgent
+		AND b.Active = 'Y'
 	LEFT JOIN Cache_Agent_ContactInfo c WITH (NOLOCK) ON a.IdAgent = c.IdAgent
 		AND a.IdWebsite = c.IdWebsite
 	LEFT JOIN dbo.AppUser_ProfileInfo API WITH (NOLOCK) ON b.IdAppUser = API.IdAppUser
@@ -114,6 +115,5 @@ END
 GO
 GRANT EXEC
 	ON [dbo].usp_Utility_GetAgentContactInfo
-	TO [crm]SET ANSI_NULLS ON
+	TO [crm]
 GO
-

@@ -27,6 +27,7 @@ BEGIN
 		,@AccountHierarchy NVARCHAR(200)
 		,@IdRegion INT
 		,@SortByColumnChange BIT = 0
+		,@IdRole INT
 		,@DefaultContext BIT = 1
 	DECLARE @RegionAccountHierarchy TABLE (
 		AccountHierarchy NVARCHAR(300)
@@ -57,9 +58,15 @@ BEGIN
 	SELECT @IdAppUser = AC.IdAppUser
 		,@IdAccount = AC.IdAccount
 		,@IdAccountGroup = AC.IdAccountGroup
-		,@IdAgent = ISNULL(CA.IdAgent, AC.IdAgent)
-		,@DefaultContext = IsDefault
+		,@IdAgent = CASE 
+			WHEN AC.RecordType = 2
+				THEN ISNULL(CA.IdAgent, AC.IdAgent)
+			ELSE NULL
+			END
+		,@IdRole = ACR.IdRole
+		,@DefaultContext = AC.IsDefault
 	FROM AppUser_Contexts AC WITH (NOLOCK)
+	INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
 	LEFT JOIN Cache_Agent CA WITH (NOLOCK) ON AC.IdAgent = CA.IdAgent
 		AND AC.IdAccountGroup = CA.IdAccountGroup
 	WHERE AC.IdAppUserContext = @IdAppUserContext
@@ -67,7 +74,10 @@ BEGIN
 	--08/31/15: Adjust dates with UTC offset for display  
 	SET @IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
 
-	IF @IdEmailTemplateType = 1030
+	IF @IdEmailTemplateType IN (
+			1030
+			,1040
+			)
 	BEGIN
 		SET @SortByColumnChange = 1
 	END
@@ -171,10 +181,14 @@ BEGIN
 			FROM EmailTemplate_Users
 			) b ON a.IdEmailTemplate = b.IdEmailTemplate
 			AND b.RowNo = 1
+		LEFT JOIN EmailTemplateShare ETS WITH (NOLOCK) ON a.IdEmailTemplate = ETS.IdTemplate
 		LEFT JOIN Cache_ParentAccounts CP ON a.IdAccountGroup = CP.IdAccountGroup
 			AND a.IdAccount = CP.IdAccount
 		LEFT JOIN Configuration_CorpRegionWebsiteMapping CCRM ON CCRM.CorpIdWebsite = CP.IdWebSite
 			AND CCRM.RegionIdWebsite = @IdWebsite
+		LEFT JOIN RegionAccountsLink RAL WITH (NOLOCK) ON RAL.IdRegion = ETS.IdRegion
+		LEFT JOIN Cache_ParentAccounts CPA WITH (NOLOCK) ON RAL.IdAccountGroup = CPA.IdAccountGroup
+			AND RAL.IdAccount = CPA.IdAccount
 		WHERE (
 				(
 					(
@@ -184,6 +198,7 @@ BEGIN
 							b.IdAppUser = @IdAppUser
 							AND @DefaultContext = 1
 							)
+						OR ETS.IdTemplate = a.IdEmailTemplate
 						)
 					AND a.IdAccountGroup = @IdAccountGroup
 					AND (
@@ -191,6 +206,49 @@ BEGIN
 						OR a.IdAccount = 0
 						OR a.AccountHierarchy LIKE @AccountHierarchy + '%'
 						OR @AccountHierarchy LIKE a.AccountHierarchy + '%'
+						OR (
+							1 = CASE 
+								WHEN ISNULL(ETS.IdAccount, '') <> ''
+									AND ISNULL(ETS.IdRole, '') <> ''
+									AND ISNULL(ETS.IdRegion, '') <> ''
+									AND ETS.IdAccount = @IdAccount
+									AND ETS.IdRole = @IdRole
+									THEN 1
+								WHEN ISNULL(ETS.IdAccount, '') <> ''
+									AND ISNULL(ETS.IdRole, '') <> ''
+									AND ISNULL(ETS.IdRegion, '') = ''
+									AND ETS.IdAccount = @IdAccount
+									AND ETS.IdRole = @IdRole
+									THEN 1
+								WHEN ISNULL(ETS.IdAccount, '') <> ''
+									AND ISNULL(ETS.IdRole, '') = ''
+									AND ISNULL(ETS.IdRegion, '') <> ''
+									AND ETS.IdAccount = @IdAccount
+									THEN 1
+								WHEN ISNULL(ETS.IdAccount, '') = ''
+									AND ISNULL(ETS.IdRole, '') <> ''
+									AND ISNULL(ETS.IdRegion, '') <> ''
+									AND ETS.IdRole = @IdRole
+									AND @AccountHierarchy LIKE CPA.AccountHierarchy + '%'
+									THEN 1
+								WHEN ISNULL(ETS.IdAccount, '') = ''
+									AND ISNULL(ETS.IdRole, '') <> ''
+									AND ISNULL(ETS.IdRegion, '') = ''
+									AND ETS.IdRole = @IdRole
+									THEN 1
+								WHEN ISNULL(ETS.IdAccount, '') <> ''
+									AND ISNULL(ETS.IdRole, '') = ''
+									AND ISNULL(ETS.IdRegion, '') = ''
+									AND ETS.IdAccount = @IdAccount
+									THEN 1
+								WHEN ISNULL(ETS.IdAccount, '') = ''
+									AND ISNULL(ETS.IdRole, '') = ''
+									AND ISNULL(ETS.IdRegion, '') <> ''
+									AND @AccountHierarchy LIKE CPA.AccountHierarchy + '%'
+									THEN 1
+								ELSE 0
+								END
+							)
 						)
 					)
 				OR (
@@ -274,11 +332,15 @@ BEGIN
 			FROM EmailTemplate_Users
 			) b ON a.IdEmailTemplate = b.IdEmailTemplate
 			AND b.RowNo = 1
+		LEFT JOIN EmailTemplateShare ETS WITH (NOLOCK) ON a.IdEmailTemplate = ETS.IdTemplate
 		LEFT JOIN dbo.Cache_ParentAccounts CP WITH (NOLOCK) ON a.IdAccount = CP.IdAccount
 			AND a.IdAccountGroup = CP.IdAccountGroup
 		LEFT JOIN Configuration_CorpRegionWebsiteMapping CCRM ON CCRM.CorpIdWebsite = CP.IdWebSite
 			AND CCRM.RegionIdWebsite = @IdWebsite
 		LEFT JOIN @RegionAccountHierarchy AH ON AH.IdAccountGroup = CP.IdAccountGroup
+		LEFT JOIN RegionAccountsLink RAL WITH (NOLOCK) ON RAL.IdRegion = ETS.IdRegion
+		LEFT JOIN Cache_ParentAccounts CPA WITH (NOLOCK) ON RAL.IdAccountGroup = CPA.IdAccountGroup
+			AND RAL.IdAccount = CPA.IdAccount
 		WHERE (
 				(
 					(
@@ -288,6 +350,7 @@ BEGIN
 							b.IdAppUser = @IdAppUser
 							AND @DefaultContext = 1
 							)
+						OR ETS.IdTemplate = a.IdEmailTemplate
 						) -- OR (CreatedBy = ISNULL(@IdAgent, CreatedBy) AND @IdAccountGroup=10 AND @IdAccount=948))  
 					AND a.IdAccountGroup = @IdAccountGroup
 					AND (
@@ -302,6 +365,49 @@ BEGIN
 								a.AccountHierarchy LIKE AH.AccountHierarchy + '%'
 								AND @ShowDefaultTemplates = 0
 								)
+							)
+						OR (
+							1 = CASE 
+								WHEN ISNULL(ETS.IdAccount, '') <> ''
+									AND ISNULL(ETS.IdRole, '') <> ''
+									AND ISNULL(ETS.IdRegion, '') <> ''
+									AND ETS.IdAccount = @IdAccount
+									AND ETS.IdRole = @IdRole
+									THEN 1
+								WHEN ISNULL(ETS.IdAccount, '') <> ''
+									AND ISNULL(ETS.IdRole, '') <> ''
+									AND ISNULL(ETS.IdRegion, '') = ''
+									AND ETS.IdAccount = @IdAccount
+									AND ETS.IdRole = @IdRole
+									THEN 1
+								WHEN ISNULL(ETS.IdAccount, '') <> ''
+									AND ISNULL(ETS.IdRole, '') = ''
+									AND ISNULL(ETS.IdRegion, '') <> ''
+									AND ETS.IdAccount = @IdAccount
+									THEN 1
+								WHEN ISNULL(ETS.IdAccount, '') = ''
+									AND ISNULL(ETS.IdRole, '') <> ''
+									AND ISNULL(ETS.IdRegion, '') <> ''
+									AND ETS.IdRole = @IdRole
+									AND @AccountHierarchy LIKE CPA.AccountHierarchy + '%'
+									THEN 1
+								WHEN ISNULL(ETS.IdAccount, '') = ''
+									AND ISNULL(ETS.IdRole, '') <> ''
+									AND ISNULL(ETS.IdRegion, '') = ''
+									AND ETS.IdRole = @IdRole
+									THEN 1
+								WHEN ISNULL(ETS.IdAccount, '') <> ''
+									AND ISNULL(ETS.IdRole, '') = ''
+									AND ISNULL(ETS.IdRegion, '') = ''
+									AND ETS.IdAccount = @IdAccount
+									THEN 1
+								WHEN ISNULL(ETS.IdAccount, '') = ''
+									AND ISNULL(ETS.IdRole, '') = ''
+									AND ISNULL(ETS.IdRegion, '') <> ''
+									AND @AccountHierarchy LIKE CPA.AccountHierarchy + '%'
+									THEN 1
+								ELSE 0
+								END
 							)
 						OR (
 							a.IdAccount = 0
@@ -410,10 +516,14 @@ BEGIN
 			FROM EmailTemplate_Users
 			) b ON a.IdEmailTemplate = b.IdEmailTemplate
 			AND b.RowNo = 1
+		LEFT JOIN EmailTemplateShare ETS WITH (NOLOCK) ON a.IdEmailTemplate = ETS.IdTemplate
 		LEFT JOIN Cache_ParentAccounts CP ON a.IdAccountGroup = CP.IdAccountGroup
 			AND a.IdAccount = CP.IdAccount
 		LEFT JOIN Configuration_CorpRegionWebsiteMapping CCRM ON CCRM.CorpIdWebsite = CP.IdWebSite
 			AND CCRM.RegionIdWebsite = @IdWebsite
+		LEFT JOIN RegionAccountsLink RAL WITH (NOLOCK) ON RAL.IdRegion = ETS.IdRegion
+		LEFT JOIN Cache_ParentAccounts CPA WITH (NOLOCK) ON RAL.IdAccountGroup = CPA.IdAccountGroup
+			AND RAL.IdAccount = CPA.IdAccount
 		WHERE (
 				(
 					(
@@ -423,6 +533,7 @@ BEGIN
 							b.IdAppUser = @IdAppUser
 							AND @DefaultContext = 1
 							)
+						OR ETS.IdTemplate = a.IdEmailTemplate
 						)
 					AND a.IdAccountGroup = @IdAccountGroup
 					AND (
@@ -430,6 +541,49 @@ BEGIN
 						OR a.IdAccount = 0
 						OR a.AccountHierarchy LIKE @AccountHierarchy + '%'
 						OR @AccountHierarchy LIKE a.AccountHierarchy + '%'
+						OR (
+							1 = CASE 
+								WHEN ISNULL(ETS.IdAccount, '') <> ''
+									AND ISNULL(ETS.IdRole, '') <> ''
+									AND ISNULL(ETS.IdRegion, '') <> ''
+									AND ETS.IdAccount = @IdAccount
+									AND ETS.IdRole = @IdRole
+									THEN 1
+								WHEN ISNULL(ETS.IdAccount, '') <> ''
+									AND ISNULL(ETS.IdRole, '') <> ''
+									AND ISNULL(ETS.IdRegion, '') = ''
+									AND ETS.IdAccount = @IdAccount
+									AND ETS.IdRole = @IdRole
+									THEN 1
+								WHEN ISNULL(ETS.IdAccount, '') <> ''
+									AND ISNULL(ETS.IdRole, '') = ''
+									AND ISNULL(ETS.IdRegion, '') <> ''
+									AND ETS.IdAccount = @IdAccount
+									THEN 1
+								WHEN ISNULL(ETS.IdAccount, '') = ''
+									AND ISNULL(ETS.IdRole, '') <> ''
+									AND ISNULL(ETS.IdRegion, '') <> ''
+									AND ETS.IdRole = @IdRole
+									AND @AccountHierarchy LIKE CPA.AccountHierarchy + '%'
+									THEN 1
+								WHEN ISNULL(ETS.IdAccount, '') = ''
+									AND ISNULL(ETS.IdRole, '') <> ''
+									AND ISNULL(ETS.IdRegion, '') = ''
+									AND ETS.IdRole = @IdRole
+									THEN 1
+								WHEN ISNULL(ETS.IdAccount, '') <> ''
+									AND ISNULL(ETS.IdRole, '') = ''
+									AND ISNULL(ETS.IdRegion, '') = ''
+									AND ETS.IdAccount = @IdAccount
+									THEN 1
+								WHEN ISNULL(ETS.IdAccount, '') = ''
+									AND ISNULL(ETS.IdRole, '') = ''
+									AND ISNULL(ETS.IdRegion, '') <> ''
+									AND @AccountHierarchy LIKE CPA.AccountHierarchy + '%'
+									THEN 1
+								ELSE 0
+								END
+							)
 						OR (
 							a.IdAccount = 0
 							AND IsShared = 1
@@ -511,6 +665,5 @@ END
 GO
 
 GRANT EXEC
-	ON usp_CRM_GetEmailTemplates
-	TO crm
-GO
+	ON [dbo].usp_CRM_GetEmailTemplates
+	TO [crm]
