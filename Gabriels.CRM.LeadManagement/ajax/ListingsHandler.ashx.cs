@@ -1644,11 +1644,18 @@ namespace LeadManagement.ajax
 				case CreatePropertyWebsiteRequest:
 				{
 					var idListing = ActionParameters.GetString("idlisting");
-					var requestType = ActionParameters.GetIntOrNull("requestType");
+					var requestTypeValue = ActionParameters.GetIntOrNull("requestType");
+					PropertyWebsiteRequestType requestType = PropertyWebsiteRequestType.Create;
+
+					if (requestTypeValue.HasValue && Enum.IsDefined(typeof(PropertyWebsiteRequestType), requestTypeValue))
+                    {
+						requestType =  (PropertyWebsiteRequestType)requestTypeValue;
+					}
+					
 					
 					// handle the default on DB
 
-						if (string.IsNullOrEmpty(idListing))
+					if (string.IsNullOrEmpty(idListing))
 					{
 						return new ProcessActionResult
 						{
