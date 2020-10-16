@@ -39,8 +39,8 @@ BEGIN
 		AND B.IdRegion = @IdRegion
 
 	SELECT @AccountHierarchy = AccountHierarchy
-	FROM AppUser_Contexts 
-	WHERE IdAppUser = @IdUser AND IsActive = 1
+	FROM AppUser_Contexts
+	WHERE IdAppUserContext = @IdUser
 
 	CREATE TABLE #AccountValues (
 		IdNo INT IDENTITY(1, 1)
@@ -67,7 +67,8 @@ BEGIN
 	LEFT JOIN @RegionAccountHierarchy AH ON AH.IdAccountGroup = b.IdAccountGroup
 	WHERE a.RecordType = 2
 		AND a.AccountHierarchy LIKE @AccountHierarchy + '%'
-		AND a.Active = 'Y' AND a.DefaultContext = 1
+		AND a.Active = 'Y'
+		AND a.DefaultContext = 1
 		AND (
 			ISNULL(@IdRegion, '') = ''
 			OR (
@@ -146,29 +147,6 @@ BEGIN
 
 	SELECT a.Email
 		,a.IdAppUser
-		,count(*) AS PrintTemplateCount
-	INTO #AgentsCreatedPrintTemplates
-	FROM #AppUser a
-	INNER JOIN PrintDocuments b ON a.IdAppUser = b.IdAppUser
-	WHERE b.DateCreated >= @StartDate
-		AND b.DateCreated <= @EndDate
-	GROUP BY a.Email
-		,a.IdAppUser
-
-	SELECT a.Email
-		,a.IdAppUser
-		,Count(*) AS PrintTemplateDownLoadCount
-	INTO #AgentsDownloadedPrintTemplates
-	FROM #AppUser a
-	INNER JOIN Events_Templates b ON a.IdAppUser = b.IdAppUser
-	WHERE b.IdEventType = 3
-		AND b.DateCreated >= @StartDate
-		AND b.DateCreated <= @EndDate
-	GROUP BY a.Email
-		,a.IdAppUser
-
-	SELECT a.Email
-		,a.IdAppUser
 		,Count(*) AS SocialMediaTemplateCount
 	INTO #AgentsCreatedSocialMediaTemplate
 	FROM #AppUser a
@@ -229,8 +207,6 @@ BEGIN
 		,EmailSent INT
 		,EmailUnSubscribed INT
 		,EmailBounced INT
-		,PrintTemplatesCreated INT
-		,PrintTemplatesDownloaded INT
 		,SocialMediaTemplatesCreated INT
 		,SocialMediaTemplatesDownLoaded INT
 		,PropertyWebsiteTotal INT
@@ -261,14 +237,6 @@ BEGIN
 			FROM #AgentEmailBounced
 			)
 		,(
-			SELECT sum(PrintTemplateCount)
-			FROM #AgentsCreatedPrintTemplates
-			)
-		,(
-			SELECT sum(PrintTemplateDownLoadCount)
-			FROM #AgentsDownloadedPrintTemplates
-			)
-		,(
 			SELECT sum(SocialMediaTemplateCount)
 			FROM #AgentsCreatedSocialMediaTemplate
 			)
@@ -286,80 +254,17 @@ BEGIN
 			)
 		)
 
-	INSERT INTO #FinalTable (
-		IdAppUser
-		,AgentName
-		)
-	SELECT IdAppUser
-		,FirstName + ' ' + LastName
-	FROM #AppUser
-	ORDER BY FirstName + ' ' + LastName
-
-	UPDATE a
-	SET a.EmailTemplatesCreated = b.TemplateCount
-	FROM #FinalTable a
-	INNER JOIN #AgentsCreatedTemplatesCount b ON a.IdAppUser = b.IdAppUser
-
-	UPDATE a
-	SET a.EmailSent = b.EmailSentCount
-	FROM #FinalTable a
-	INNER JOIN #AgentEmailSentCount b ON a.IdAppUser = b.IdAppUser
-
-	UPDATE a
-	SET a.EmailUnSubscribed = b.EmailUnsubscribedCount
-	FROM #FinalTable a
-	INNER JOIN #AgentEmailUnsubscribed b ON a.IdAppUser = b.IdAppUser
-
-	UPDATE a
-	SET a.EmailBounced = b.EmailBouncedCount
-	FROM #FinalTable a
-	INNER JOIN #AgentEmailBounced b ON a.IdAppUser = b.IdAppUser
-
-	UPDATE a
-	SET a.PrintTemplatesCreated = b.PrintTemplateCount
-	FROM #FinalTable a
-	INNER JOIN #AgentsCreatedPrintTemplates b ON a.IdAppUser = b.IdAppUser
-
-	UPDATE a
-	SET a.PrintTemplatesDownloaded = b.PrintTemplateDownLoadCount
-	FROM #FinalTable a
-	INNER JOIN #AgentsDownloadedPrintTemplates b ON a.IdAppUser = b.IdAppUser
-
-	UPDATE a
-	SET a.SocialMediaTemplatesCreated = b.SocialMediaTemplateCount
-	FROM #FinalTable a
-	INNER JOIN #AgentsCreatedSocialMediaTemplate b ON a.IdAppUser = b.IdAppUser
-
-	UPDATE a
-	SET a.SocialMediaTemplatesDownLoaded = b.SocialMediaTemplateDownloadCount
-	FROM #FinalTable a
-	INNER JOIN #AgentsDownloadedSocialMediaTemplate b ON a.IdAppUser = b.IdAppUser
-
-	UPDATE a
-	SET a.PropertyWebsiteTotal = b.PropertyWebsiteCount
-	FROM #FinalTable a
-	INNER JOIN #AgentsPropertyWebsiteCount b ON a.IdAppUser = b.IdAppUser
-
-	UPDATE a
-	SET a.PropertyWebsiteDomain = b.PropertyWebsiteDomainCount
-	FROM #FinalTable a
-	INNER JOIN #AgentsPropertyWebsiteDomainCount b ON a.IdAppUser = b.IdAppUser
-
-	SELECT AgentName AS [Total Users/AgentName]
-		,EmailTemplatesCreated AS [Email Templates # Created]
-		,EmailSent AS [# Sent]
-		,EmailUnSubscribed AS [# Unsubscribed]
-		,EmailBounced AS [# Bounced]
-		,PrintTemplatesCreated AS [Print Templates # Created]
-		,PrintTemplatesDownloaded AS [Print Templates # Downloaded]
-		,SocialMediaTemplatesCreated AS [Social Media Templates # Created]
-		,SocialMediaTemplatesDownLoaded AS [Social Media Templates # Downloaded]
-		,PropertyWebsiteTotal AS [Property Websites # Total]
-		,PropertyWebsiteDomain AS [# Custom Domain]
+	SELECT ISNULL(EmailTemplatesCreated,0) AS [# Email Templates Created]
+		,ISNULL(EmailSent,0) AS [# Sent]
+		,ISNULL(EmailUnSubscribed,0) AS [# Unsubscribed]
+		,ISNULL(EmailBounced,0) AS [# Bounced]
+		,ISNULL(SocialMediaTemplatesCreated,0) AS [# Social Media Templates Created]
+		,ISNULL(SocialMediaTemplatesDownLoaded,0) AS [# Social Media Templates Downloaded]
+		,ISNULL(PropertyWebsiteTotal,0) AS [# Property Websites]
+		,ISNULL(PropertyWebsiteDomain,0) AS [# Custom Domains]
 	FROM #FinalTable
 	ORDER BY IdNo
 END
-
 GO
 
 GRANT EXEC
