@@ -9,14 +9,27 @@ IF OBJECT_ID('usp_Configuration_GetPropertyTypes') IS NOT NULL
 GO
 
 CREATE PROCEDURE [dbo].[usp_Configuration_GetPropertyTypes]
+	@IdWebsite INT = 0
 AS
 BEGIN
-	SELECT *
-	FROM Configuration_PropertyType
-	ORDER BY Name
+
+	IF(EXISTS(SELECT 1 FROM Configuration_PropertyType WHERE IdWebsite = @IdWebsite))
+	BEGIN
+		SELECT *
+		FROM Configuration_PropertyType
+		WHERE IdWebsite = @IdWebsite
+		ORDER BY Name
+	END
+	ELSE
+	BEGIN
+		SELECT *
+		FROM Configuration_PropertyType
+		WHERE IdWebsite = 0
+		ORDER BY Name
+	END	
 END
 GO
-
 GRANT EXEC
 	ON [dbo].usp_Configuration_GetPropertyTypes
 	TO [crm]
+
