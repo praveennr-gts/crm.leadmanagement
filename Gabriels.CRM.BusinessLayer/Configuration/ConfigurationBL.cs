@@ -123,14 +123,18 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 
 		public async Task<IEnumerable<PropertyType>> GetPropertyTypesAsync()
 		{
-			var result = await _configurationDAL.GetPropertyTypesAsync();
+			var idWebsite = _applicationUserProvider.GetApplicationUser().Website.IdWebsite;
+
+			var result = await _configurationDAL.GetPropertyTypesAsync(idWebsite);
 
 			return Mapper.Map<IEnumerable<PropertyType>>(result);
 		}
 
 		public async Task<IEnumerable<LifeStyle>> GetLifeStylesAsync()
 		{
-			var result = await _configurationDAL.GetLifeStylesAsync();
+			var idWebsite = _applicationUserProvider.GetApplicationUser().Website.IdWebsite;
+
+			var result = await _configurationDAL.GetLifeStylesAsync(idWebsite);
 
 			return Mapper.Map<IEnumerable<LifeStyle>>(result);
 		}
