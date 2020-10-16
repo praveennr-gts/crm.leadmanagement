@@ -69,8 +69,6 @@ namespace Gabriels.CRM.LeadManagement
 											};
             try
             {
-                string strSqlProcedureLog = "usp_Project_GetTasks " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-                ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));                
                 DataSet projects = DbHelperSQL.RunProcedure("usp_Project_GetTasks", parameters.ToArray(), "projecttasks");
                
                 if (projects != null)
@@ -562,11 +560,6 @@ namespace Gabriels.CRM.LeadManagement
             return false;
         }
         #endregion
-
-        //question 
-        //usp_AOD_GetTaskStatus?
-        //usp_Project_GetTaskStatuses - should return the status for AOD..
-        //usp_Project_GetTaskStatuses 252
 
         #region GetProjectStatus
         public static List<KeyValuePair<int, string>> GetProjectStatus(string IdTaskType = null)
