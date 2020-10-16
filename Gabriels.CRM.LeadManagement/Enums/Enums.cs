@@ -395,7 +395,6 @@
 		BuysideOAuth,
 		GetContactTypesByIdContact,
 		GetContactTypesByIdWebsite,
-		GetContactCompaniesByIdWebsite,
 		AddContactCompany,
 		GetContactPhoneTypes,
 		SetContactPhonePrimary,

@@ -47,7 +47,7 @@ namespace Gabriels.CRM.LeadManagement
 
                 //SP-initiated sso process - docusign sends the assertion for processing, the assertion is processed and we redirect process to our sso/saml.aspx page
                 //to build saml response
-                ExceptionLogger.LogException(new CRMException(String.Format("{0}[METHOD]; -- {1}[Raw SAMLRequest]", context.Request.HttpMethod, (context.Request.Params["SAMLRequest"] ?? string.Empty).ToString())));
+                ExceptionLogger.LogInfo(new CRMException(String.Format("{0}[METHOD]; -- {1}[Raw SAMLRequest]", context.Request.HttpMethod, (context.Request.Params["SAMLRequest"] ?? string.Empty).ToString())));
                 
                 //switch (context.Request.HttpMethod)
                 //{
@@ -80,7 +80,7 @@ namespace Gabriels.CRM.LeadManagement
                             SAMLRequestString = UnZipStr(Convert.FromBase64String(context.Request.Params["SAMLRequest"]));
                             SAMLXML.LoadXml(SAMLRequestString);                            
                         } 
-                        ExceptionLogger.LogException(new CRMException(String.Format(" ASSERTION {0} -  RELAYSTATE {1}", SAMLRequestString, relayState)));
+                        ExceptionLogger.LogInfo(new CRMException(String.Format(" ASSERTION {0} -  RELAYSTATE {1}", SAMLRequestString, relayState)));
                         string issuer = "";
                         try
                         {
@@ -97,7 +97,7 @@ namespace Gabriels.CRM.LeadManagement
                             {
                                 context.Session["Issuer"] = issuer;
                             }
-                            ExceptionLogger.LogException(new CRMException(String.Format(" CONSUMER {0} ISSUER {1}", consumerurl, issuer)));
+                            ExceptionLogger.LogInfo(new CRMException(String.Format(" CONSUMER {0} ISSUER {1}", consumerurl, issuer)));
                             //seems that they dont sign their assertions
 
                             // Validate X509 Certificate Signature
