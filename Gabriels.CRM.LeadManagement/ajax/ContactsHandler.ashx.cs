@@ -717,7 +717,8 @@ namespace LeadManagement.ajax
 
 						try
 						{
-							ExceptionLogger.LogException(new CRMException($"UpdateContact JSON [{contactData}]"));
+							ExceptionLogger.LogInfo(new CRMException($"UpdateContact JSON [{contactData}]"));
+
 							var contact = (Contact)LeadManagementHelper.Deserialize(contactData, typeof(Contact));
 
 							// we can switch here to call processAddLead if one of the contact types selected is lead?
