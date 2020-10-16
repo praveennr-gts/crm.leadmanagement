@@ -21,6 +21,12 @@ BEGIN
 	DECLARE @AccountHierarchy NVARCHAR(200)
 		,@IdAccountGroup1 INT = NULL
 		,@IdAccount1 INT = NULL
+		,@MonthStartDate DATETIME
+		,@MonthEndDate DATETIME
+
+	SET @MonthStartDate = DATEADD(m, DATEDIFF(m, 0, GETDATE()), 0)
+	SET @MonthEndDate = DATEADD(m, 1 + DATEDIFF(m, 0, GETDATE()), - 1)
+
 	DECLARE @RegionAccountHierarchy TABLE (
 		AccountHierarchy NVARCHAR(300)
 		,IdAccountGroup INT
@@ -57,40 +63,74 @@ BEGIN
 
 	SELECT @IdAccount1 = Value
 	FROM #AccountValues
-	WHERE IdNo = 2
+	WHERE IdNo = 2;
 
-	SELECT a.*
-	INTO #AppUser
-	FROM [vw_AppUser_AppUserContexts] a
-	INNER JOIN Cache_ParentAccounts b ON a.IdAccountGroup = b.IdAccountGroup
-		AND a.IdAccount = b.IdAccount
-	LEFT JOIN @RegionAccountHierarchy AH ON AH.IdAccountGroup = b.IdAccountGroup
-	WHERE a.RecordType = 2
-		AND a.AccountHierarchy LIKE @AccountHierarchy + '%'
-		AND a.Active = 'Y'
-		AND (
-			ISNULL(@IdRegion, '') = ''
+	WITH cte
+	AS (
+		SELECT DISTINCT R.RegionIdWebsite
+			,R.RegionName
+			,ROW_NUMBER() OVER (
+				PARTITION BY IdAppuser ORDER BY RegionIdWebsite
+				) rr
+			,a.*
+		FROM [vw_AppUser_AppUserContexts] a
+		INNER JOIN Cache_ParentAccounts b ON a.IdAccountGroup = b.IdAccountGroup
+			AND a.IdAccount = b.IdAccount
+		LEFT JOIN @RegionAccountHierarchy AH ON AH.IdAccountGroup = b.IdAccountGroup
+		LEFT JOIN RegionAccountsLink RA ON (
+				(
+					b.IdAccount = RA.IdAccount
+					OR b.IdParentAccount = RA.IdAccount
+					)
+				)
+			AND b.IdAccountGroup = RA.IdAccountGroup
+		LEFT JOIN Regions R ON R.IdRegion = RA.IdRegion
+		LEFT JOIN RegionAccountsLink RACC ON (
+				R.RegionIdWebsite IS NULL
+				AND RACC.IdAccount = b.IdAccount
+				)
 			OR (
-				ISNULL(@IdRegion, '') <> ''
-				AND b.AccountHierarchy LIKE AH.AccountHierarchy + '%'
+				R.RegionIdWebsite IS NOT NULL
+				AND RACC.IdAccount = b.IdParentAccount
 				)
-			)
-		AND a.IdAccount = ISNULL(@IdAccount1, a.IdAccount)
-		AND (
-			a.IdAgent IN (
-				SELECT Value
-				FROM @IdAgent
+		WHERE a.RecordType = 2
+			AND a.AccountHierarchy LIKE @AccountHierarchy + '%'
+			AND a.Active = 'Y'
+			AND a.DefaultContext = 1
+			AND (
+				ISNULL(@IdRegion, '') = ''
+				OR (
+					ISNULL(@IdRegion, '') <> ''
+					AND (
+						b.AccountHierarchy LIKE AH.AccountHierarchy + '/%'
+						OR b.AccountHierarchy = AH.AccountHierarchy
+						)
+					)
 				)
-			OR NOT EXISTS (
-				SELECT 1
-				FROM @IdAgent
+			AND a.IdAccount = ISNULL(@IdAccount1, a.IdAccount)
+			AND (
+				a.IdAgent IN (
+					SELECT Value
+					FROM @IdAgent
+					)
+				OR NOT EXISTS (
+					SELECT 1
+					FROM @IdAgent
+					)
 				)
-			)
+		)
+	SELECT *
+	INTO #AppUser
+	FROM CTE
+	WHERE rr = 1
+	ORDER BY Idappuser
 
 	---Select * from #AppUser
 	SELECT a.Email
 		,a.IdAppUser
 		,Count(*) AS LoginCount
+		,MAX(b.LoginDate) AS LastLogin
+		,0 AS CurrentMonthLoginCount
 	INTO #LoginCount
 	FROM #AppUser a
 	INNER JOIN Log_LoginRequest b ON a.Email = b.Email
@@ -99,13 +139,53 @@ BEGIN
 	GROUP BY a.Email
 		,a.IdAppUser
 
-	--Select a.Email,a.IdAppUser,Count(*) as LoginCount INTO #SSOLoginCount
-	--	From #AppUser a
-	--	Inner Join Log_IdentityProviderLoginRequest b
-	--	On a.IdAppUser=b.IdAppUser
-	--	Where b.datecreated  >= @StartDate
-	--AND b.datecreated <= @EndDate
-	--Group By a.Email,a.IdAppUser
+	SELECT a.Email
+		,a.IdAppUser
+		,Count(*) AS LoginCount
+	INTO #CurrentMonthLogin
+	FROM #AppUser a
+	INNER JOIN Log_LoginRequest b ON a.Email = b.Email
+	WHERE b.LoginDate >= @MonthStartDate
+		AND b.LoginDate <= @MonthEndDate
+	GROUP BY a.Email
+		,a.IdAppUser
+
+	UPDATE A
+	SET A.CurrentMonthLoginCount = B.LoginCount
+	FROM #LoginCount A
+	INNER JOIN #CurrentMonthLogin B ON A.Email = B.Email
+		AND A.IdAppUser = B.IdAppUser
+
+	SELECT a.Email
+		,a.IdAppUser
+		,Count(*) AS LoginCount
+		,MAX(b.datecreated) AS LastLogin
+		,0 AS CurrentMonthLoginCount
+	INTO #SSOLoginCount
+	FROM #AppUser a
+	INNER JOIN Log_IdentityProviderLoginRequest b ON a.IdAppUser = b.IdAppUser
+	WHERE b.datecreated >= @StartDate
+		AND b.datecreated <= @EndDate
+	GROUP BY a.Email
+		,a.IdAppUser
+
+	SELECT a.Email
+		,a.IdAppUser
+		,Count(*) AS LoginCount
+	INTO #CurrentMonthSSOLoginCount
+	FROM #AppUser a
+	INNER JOIN Log_IdentityProviderLoginRequest b ON a.IdAppUser = b.IdAppUser
+	WHERE b.datecreated >= @MonthStartDate
+		AND b.datecreated <= @MonthEndDate
+	GROUP BY a.Email
+		,a.IdAppUser
+
+	UPDATE A
+	SET A.CurrentMonthLoginCount = B.LoginCount
+	FROM #SSOLoginCount A
+	INNER JOIN #CurrentMonthSSOLoginCount B ON A.Email = B.Email
+		AND A.IdAppUser = B.IdAppUser
+
 	SELECT a.Email
 		,a.IdAppUser
 		,Count(*) AS ContactCount
@@ -118,44 +198,6 @@ BEGIN
 		AND b.Active = 1
 	GROUP BY a.Email
 		,a.IdAppUser
-
-	CREATE TABLE #ContactStatus (
-		ContactStatusName VARCHAR(200)
-		,IdContactStatus INT PRIMARY KEY
-		)
-
-	INSERT INTO #ContactStatus
-	SELECT DISTINCT Name
-		,IdContactStatus
-	FROM Configuration_ContactStatus
-	WHERE Name IN (
-			'New'
-			,'Hot'
-			,'Warm'
-			,'Cold'
-			,'Closed'
-			,'Network'
-			,'Business'
-			,'Hold'
-			)
-
-	SELECT a.Email
-		,a.IdAppUser
-		,b.IdContactStatus
-		,c.ContactStatusName
-		,Count(*) AS ContactCount
-	INTO #ContactCountWithStatus
-	FROM #AppUser a
-	INNER JOIN Contact B ON a.IdAgent = b.IdAgent
-	INNER JOIN #ContactStatus C ON b.IdContactStatus = c.IdContactStatus
-	WHERE b.DateCreated >= @StartDate
-		AND b.DateCreated <= @EndDate
-		AND b.IdAccountGroup = @IdAccountGroup
-		AND b.Active = 1
-	GROUP BY a.Email
-		,a.IdAppUser
-		,b.IdContactStatus
-		,c.ContactStatusName
 
 	SELECT a.Email
 		,a.IdAppUser
@@ -183,91 +225,23 @@ BEGIN
 		IdNo INT Identity(1, 1)
 		,IdAppUser INT
 		,AgentName VARCHAR(50)
+		,Region VARCHAR(50)
 		,TotalLogin INT
+		,CurrentMonthLogin INT
+		,LastLogin DATETIME
 		,TotalContacts INT
-		,TotalNew INT
-		,TotalHot INT
-		,TotalWarm INT
-		,TotalCold INT
-		,TotalClosed INT
-		,TotalNetwork INT
-		,TotalBusiness INT
-		,TotalHold INT
 		,TotalTags INT
 		,TotalListingAlert INT
-		)
-
-	INSERT INTO #FinalTable
-	VALUES (
-		0
-		,(
-			SELECT Count(*)
-			FROM #AppUser
-			)
-		,(
-			SELECT sum(LoginCount)
-			FROM #LoginCount
-			)
-		,(
-			SELECT sum(ContactCount)
-			FROM #ContactCount
-			)
-		,(
-			SELECT sum(ContactCount)
-			FROM #ContactCountWithStatus
-			WHERE ContactStatusName = 'New'
-			)
-		,(
-			SELECT sum(ContactCount)
-			FROM #ContactCountWithStatus
-			WHERE ContactStatusName = 'Hot'
-			)
-		,(
-			SELECT sum(ContactCount)
-			FROM #ContactCountWithStatus
-			WHERE ContactStatusName = 'Warm'
-			)
-		,(
-			SELECT sum(ContactCount)
-			FROM #ContactCountWithStatus
-			WHERE ContactStatusName = 'Cold'
-			)
-		,(
-			SELECT sum(ContactCount)
-			FROM #ContactCountWithStatus
-			WHERE ContactStatusName = 'Closed'
-			)
-		,(
-			SELECT sum(ContactCount)
-			FROM #ContactCountWithStatus
-			WHERE ContactStatusName = 'Network'
-			)
-		,(
-			SELECT sum(ContactCount)
-			FROM #ContactCountWithStatus
-			WHERE ContactStatusName = 'Business'
-			)
-		,(
-			SELECT sum(ContactCount)
-			FROM #ContactCountWithStatus
-			WHERE ContactStatusName = 'Hold'
-			)
-		,(
-			SELECT sum(TagCount)
-			FROM #ContactTag
-			)
-		,(
-			SELECT sum(ListingAlertCount)
-			FROM #ListingAlert
-			)
 		)
 
 	INSERT INTO #FinalTable (
 		IdAppUser
 		,AgentName
+		,Region
 		)
 	SELECT IdAppUser
 		,FirstName + ' ' + LastName
+		,RegionName
 	FROM #AppUser
 	ORDER BY FirstName + ' ' + LastName
 
@@ -275,68 +249,28 @@ BEGIN
 	SET TotalLogin = 0
 	WHERE ISNULL(TotalLogin, 0) = 0
 
+	UPDATE #FinalTable
+	SET CurrentMonthLogin = 0
+	WHERE ISNULL(CurrentMonthLogin, 0) = 0
+
 	UPDATE a
 	SET a.TotalLogin = a.TotalLogin + b.LoginCount
+		,a.CurrentMonthLogin = a.CurrentMonthLogin + b.CurrentMonthLoginCount
+		,a.LastLogin = b.LastLogin
 	FROM #FinalTable a
 	INNER JOIN #LoginCount b ON a.IdAppUser = b.IdAppUser
 
-	--Update a
-	--set a.TotalLogin=a.TotalLogin+b.LoginCount
-	--from #FinalTable a
-	--inner join #SSOLoginCount b
-	--on a.IdAppUser=b.IdAppUser
+	UPDATE a
+	SET a.TotalLogin = a.TotalLogin + b.LoginCount
+		,a.CurrentMonthLogin = a.CurrentMonthLogin + b.CurrentMonthLoginCount
+		,a.LastLogin = b.LastLogin
+	FROM #FinalTable a
+	INNER JOIN #SSOLoginCount b ON a.IdAppUser = b.IdAppUser
+
 	UPDATE a
 	SET a.TotalContacts = b.ContactCount
 	FROM #FinalTable a
 	INNER JOIN #ContactCount b ON a.IdAppUser = b.IdAppUser
-
-	UPDATE a
-	SET a.TotalNew = b.ContactCount
-	FROM #FinalTable a
-	INNER JOIN #ContactCountWithStatus b ON a.IdAppUser = b.IdAppUser
-		AND b.ContactStatusName = 'New'
-
-	UPDATE a
-	SET a.TotalHot = b.ContactCount
-	FROM #FinalTable a
-	INNER JOIN #ContactCountWithStatus b ON a.IdAppUser = b.IdAppUser
-		AND b.ContactStatusName = 'Hot'
-
-	UPDATE a
-	SET a.TotalWarm = b.ContactCount
-	FROM #FinalTable a
-	INNER JOIN #ContactCountWithStatus b ON a.IdAppUser = b.IdAppUser
-		AND b.ContactStatusName = 'warm'
-
-	UPDATE a
-	SET a.Totalcold = b.ContactCount
-	FROM #FinalTable a
-	INNER JOIN #ContactCountWithStatus b ON a.IdAppUser = b.IdAppUser
-		AND b.ContactStatusName = 'cold'
-
-	UPDATE a
-	SET a.Totalclosed = b.ContactCount
-	FROM #FinalTable a
-	INNER JOIN #ContactCountWithStatus b ON a.IdAppUser = b.IdAppUser
-		AND b.ContactStatusName = 'closed'
-
-	UPDATE a
-	SET a.Totalnetwork = b.ContactCount
-	FROM #FinalTable a
-	INNER JOIN #ContactCountWithStatus b ON a.IdAppUser = b.IdAppUser
-		AND b.ContactStatusName = 'network'
-
-	UPDATE a
-	SET a.TotalBusiness = b.ContactCount
-	FROM #FinalTable a
-	INNER JOIN #ContactCountWithStatus b ON a.IdAppUser = b.IdAppUser
-		AND b.ContactStatusName = 'Business'
-
-	UPDATE a
-	SET a.TotalHold = b.ContactCount
-	FROM #FinalTable a
-	INNER JOIN #ContactCountWithStatus b ON a.IdAppUser = b.IdAppUser
-		AND b.ContactStatusName = 'Hold'
 
 	UPDATE a
 	SET a.TotalListingAlert = b.ListingAlertCount
@@ -351,19 +285,14 @@ BEGIN
 	--Create Table #FinalTable(IdNo INT Identity(1,1),IdAppUser INT,AgentName VARCHAR(50),TotalLogin INT,TotalContacts INT,TotalNew INT,TotalHot INT,
 	--TotalWarm INT,TotalCold INT,TotalClosed INT,
 	--TotalNetwork INT,TotalBusiness INT,TotalHold INT,TotalTags INT,TotalListingAlert INT)
-	SELECT AgentName AS [Total Users/AgentName]
+	SELECT AgentName AS [Agent Name]
+		,Region AS [Region]
 		,TotalLogin AS [# of Log Ins]
+		,CurrentMonthLogin AS [# Current Month Log Ins]
+		,CONVERT(VARCHAR, LastLogin, 3) AS [Last Log In]
 		,TotalContacts AS [# of Contacts]
-		,TotalNew AS [# New]
-		,TotalHot AS [# Hot]
-		,TotalWarm AS [# Warm]
-		,TotalCold AS [# Cold]
-		,TotalClosed AS [# Closed]
-		,TotalNetwork AS [# Network]
-		,TotalBusiness AS [# Business]
-		,TotalHold AS [# Hold]
-		,TotalTags AS [# Tags]
-		,TotalListingAlert AS [# Listing Alert]
+		,TotalTags AS [# of Tags]
+		,TotalListingAlert AS [# of Unique Listing Alerts]
 	FROM #FinalTable
 	ORDER BY IdNo
 END
