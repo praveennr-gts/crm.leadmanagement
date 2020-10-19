@@ -46,7 +46,15 @@ namespace LeadManagement.ajax
 			ActionParameters = new ActionParams();
 			try
 			{
-				ActionParameters.Deserialize(context.Request["params"]);
+				if (context.Request["params"] != null)
+				{
+					ActionParameters.Deserialize(context.Request["params"]);
+				}
+				else
+				{
+					HandleError((int)HttpStatusCode.InternalServerError, "Required parameters are missing!");
+					return;
+				}
 			}
 			catch (Exception ex)
 			{

@@ -21,9 +21,7 @@ namespace Gabriels.CRM.LeadManagement
 			base.OnInit(e);
 
 			// get page action
-			PageAction action;
-
-			if (!Enum.TryParse(Request["action"], true, out action))
+			if (!Enum.TryParse(Request["action"], true, out PageAction action))
 			{
 				HandleError((int)HttpStatusCode.InternalServerError, "Unauthorized action");
 				return;
@@ -51,7 +49,15 @@ namespace Gabriels.CRM.LeadManagement
 			ActionParameters = new ActionParams();
 			try
 			{
-				ActionParameters.Deserialize(Request["params"]);
+				if (Request["params"] != null)
+				{
+					ActionParameters.Deserialize(Request["params"]);
+				}
+				else
+				{
+					HandleError((int)HttpStatusCode.InternalServerError, "Required parameters are missing!");
+					return;
+				}
 			}
 			catch (Exception ex)
 			{
