@@ -222,7 +222,10 @@ BEGIN
 						a.IdAccount = @IdAccount
 						OR a.IdAccount = 0
 						OR a.AccountHierarchy LIKE @AccountHierarchy + '%'
-						OR @AccountHierarchy LIKE a.AccountHierarchy + '%'
+						OR (
+							@AccountHierarchy LIKE a.AccountHierarchy + '%'
+							AND IsShared = 1
+							)
 						OR (
 							1 = CASE 
 								WHEN ISNULL(ETS.IdAccount, '') <> ''
@@ -374,10 +377,12 @@ BEGIN
 							OR (
 								@AccountHierarchy LIKE a.AccountHierarchy + '%'
 								AND @ShowDefaultTemplates = 1
+								AND IsShared = 1
 								)
 							OR (
 								a.AccountHierarchy LIKE AH.AccountHierarchy + '%'
 								AND @ShowDefaultTemplates = 0
+								AND IsShared = 1
 								)
 							)
 						OR (
@@ -544,7 +549,10 @@ BEGIN
 						a.IdAccount = @IdAccount
 						OR a.IdAccount = 0
 						OR a.AccountHierarchy LIKE @AccountHierarchy + '%'
-						OR @AccountHierarchy LIKE a.AccountHierarchy + '%'
+						OR (
+							@AccountHierarchy LIKE a.AccountHierarchy + '%'
+							AND IsShared = 1
+							)
 						OR (
 							1 = CASE 
 								WHEN ISNULL(ETS.IdAccount, '') <> ''

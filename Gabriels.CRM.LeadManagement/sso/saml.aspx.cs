@@ -39,8 +39,7 @@ namespace LeadManagement
 				temp += (Session["ConsumerServiceUrl"] ?? "ConsumerServiceUrl") + Environment.NewLine;
 				temp += (Session["Issuer"] ?? "Issuer") + Environment.NewLine;
 
-				ExceptionLogger.LogException(
-					new CRMException("One of Session Variables set to null or doesn't exists " + temp));
+				ExceptionLogger.LogInfo(new CRMException("One of Session Variables set to null or doesn't exists " + temp));
 				Response.Redirect("/home");
 				Response.End();
 			}
