@@ -328,6 +328,7 @@
     <Compile Include="Templates\TemplateShareOptionInfo.cs" />
     <Compile Include="Templates\TemplateShareUserInfo.cs" />
     <Compile Include="Saml\Dotloop\DotloopServiceProviderInfo.cs" />
+    <Compile Include="Templates\TemplateSharingRuleInfo.cs" />
     <Compile Include="Templates\TemplatesTagsInfo.cs" />
     <Compile Include="Templates\ThemeInfo.cs" />
     <Compile Include="Views\FeatureFlagInfo.cs" />

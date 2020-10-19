@@ -33,7 +33,6 @@ BEGIN
 		,@UserAccountHierarchy NVARCHAR(200)
 		,@ActivityType INT
 		,@NoOfRoutes INT
-		,@IdAppUserContext INT
 
 	----------------------------------------------------------------------------------------
 	-- Split VerificationCode In Components
@@ -132,6 +131,7 @@ BEGIN
 				INNER JOIN AppUser_Context_Roles b ON a.IdRole = b.IdRole
 				INNER JOIN AppUser_Contexts c ON b.IdAppUserContext = c.IdAppUserContext
 				WHERE c.IdAppUser = @IdAppUser
+					AND c.IsDefault = 1
 
 				SET @IdAgent = NULL
 			END
@@ -146,11 +146,8 @@ BEGIN
 				INNER JOIN AppUser_Contexts c ON b.IdAppUserContext = c.IdAppUserContext
 				WHERE c.IdAgent = @IdAgent
 					AND c.IdAccountGroup = @IdAccountGroup
+					AND c.IsDefault = 1
 			END
-
-			SELECT @IdAppUserContext = IdAppUserContext
-			FROM AppUser_Contexts
-			WHERE @IdAppUser = IdAppUser
 
 			IF @RoleName = 'City Realty Manager'
 			BEGIN
@@ -282,7 +279,7 @@ BEGIN
 				,@IdRecord = ''
 				,@Comments = 'Automated Lead Routing Completed.'
 				,@IdContact = @IdContact
-				,@IdAppUserContext = @IdAppUserContext
+				,@IdAppUser = @IdAppUser
 		END
 	END
 	ELSE
@@ -397,10 +394,11 @@ BEGIN
 			IF ISNULL(@IdAppUser, '') = ''
 			BEGIN
 				SELECT @IdAppUser = IdAppUser
-				FROM dbo.AppUser
+				FROM dbo.AppUser_Contexts
 				WHERE IdAccountGroup = @IdAccountGroup
 					AND IdAccount = @IdAccount
-					AND IdRecord = @IdAgent
+					AND IdAgent = @IdAgent
+					AND IsDefault = 1
 			END
 
 			----------------------------------------

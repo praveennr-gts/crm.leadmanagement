@@ -212,6 +212,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 				shortIdListing.Split(new string[] { "-" }, StringSplitOptions.None)[0]);
 
 			var listingImpressionsReportDataItems = await _listingsDAL.GetlistingImpressionsReportDataAsync(
+				user.CurrentContext.IdAppUserContext,
 				user.IdAccountGroup, idAccountListing, shortIdListing, mode, startDate, endDate);
 
 			var listingImpressions = listingImpressionsReportDataItems.Item1.OrderBy(
@@ -445,12 +446,12 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			{
 				filters.Remove("onlycompanylistings");
 				filters.Add("onlycompanylistings", true);
+			}
 
-				if (_configurationBL.IsConfigurationFeatureEnabled("enableOnlyBrokerListingsForCompanyListings"))
-				{
-					filters.Remove("onlybrokerlistings");
-					filters.Add("onlybrokerlistings", true);
-				}
+			if (_configurationBL.IsConfigurationFeatureEnabled("enableOnlyBrokerListings"))
+			{
+				filters.Remove("onlybrokerlistings");
+				filters.Add("onlybrokerlistings", true);
 			}
 
 			if (!string.IsNullOrEmpty(idAgents))

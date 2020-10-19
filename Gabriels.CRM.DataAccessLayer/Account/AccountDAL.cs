@@ -364,5 +364,23 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 				NotificationData = notificationData
 			});
 		}
+
+		public async Task<IEnumerable<RegionInfo>> GetRegionsBySearchTermAsync(int idWebsite, string searchTerm, int resultCount)
+		{
+			return await QueryAsync<RegionInfo>("usp_CRM_GetRegionsBySearchTerm",
+				new { IdWebsite = idWebsite, SearchTerm = searchTerm, ResultCount = resultCount});
+		}
+
+		public async Task<IEnumerable<OfficeInfo>> GetOfficesBySearchTermAsync(int idWebsite, string searchTerm, int resultCount, int? idRegion)
+		{
+			return await QueryAsync<OfficeInfo>("usp_CRM_GetOfficesBySearchTerm",
+				new { IdWebsite = idWebsite, IdRegion = idRegion, SearchTerm = searchTerm, ResultCount = resultCount });
+		}
+
+		public async Task<IEnumerable<RoleInfo>> GetRolesBySearchTermAsync(int idWebsite, string searchTerm, int resultCount)
+		{
+			return await QueryAsync<RoleInfo>("usp_CRM_GetUserRolesBySearchTerm",
+				new { IdWebsite = idWebsite, SearchTerm = searchTerm, ResultCount = resultCount });
+		}
 	}
 }

@@ -13,21 +13,6 @@ namespace Gabriels.CRM.Common.Logging
         #region Debug Fields
 
         /// <summary>
-        /// Date time when error occurred
-        /// </summary>
-        public DateTime OcurredAt;
-
-        /// <summary>
-        /// GUID
-        /// </summary>
-        public String GUID;
-
-        ///// <summary>
-        ///// Lead related data
-        ///// </summary>
-        //public String LeadPostInfo;
-
-        /// <summary>
         /// Exception Message
         /// </summary>
         public String ExceptionMessage;
@@ -79,11 +64,8 @@ namespace Gabriels.CRM.Common.Logging
         /// <summary>
         /// Used to populate the fields of the current exception based on the exception members
         /// </summary>
-        /// <param name="ExceptionGUID">The GUID of the exception</param>
-        public void PopulateFields(String ExceptionGUID)
+        public void PopulateFields()
         {
-            OcurredAt = DateTime.Now.ToUniversalTime();
-            GUID = ExceptionGUID;
             ExceptionMessage = GetExceptionMessageAndStackTrace(this);
         }
 

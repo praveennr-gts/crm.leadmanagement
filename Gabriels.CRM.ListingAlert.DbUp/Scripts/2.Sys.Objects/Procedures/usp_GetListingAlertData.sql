@@ -129,15 +129,21 @@ BEGIN
 			ELSE ''
 			END AS 'SeeMoreOpenHousesUrl'
 		,CASE 
-			WHEN la.IdAccountGroup = 605
-				THEN 'https://www.hamptonsre.com/sales/the-hamptons-and-north-fork-ny-area/41.159505--72.107835-40.820541--72.677065-map/today-posted/not-in-contract-alt'
+			WHEN la.IdAccountGroup = 605 AND cc.NoOfListings >= 50
+				THEN 'https://www.hamptonsre.com/sales/the-hamptons-and-north-fork-ny-area/price-high-sort/today-posted'
 			ELSE ''
 			END AS 'SeeMoreNewListingsUrl'
 		,CASE 
-			WHEN la.IdAccountGroup = 605
-				THEN 'https://www.hamptonsre.com/sales/the-hamptons-and-north-fork-ny-area/not-in-contract-alt/reduction-alt/pricereduced-today'
+			WHEN la.IdAccountGroup = 605 AND cc.NoOfListings >= 50
+				THEN 'https://www.hamptonsre.com/sales/the-hamptons-and-north-fork-ny-area/price-high-sort/reduction-alt/pricereduced-today'
 			ELSE ''
 			END AS 'SeeMorePriceReducedListingsUrl'
+		,CASE 
+			WHEN la.IdAccountGroup = 605 AND cc.NoOfListings >= 50
+				THEN 'https://www.hamptonsre.com/sales/the-hamptons-and-north-fork-ny-area/price-high-sort/in-contract-alt/today-contracted'
+			ELSE ''
+			END AS 'SeeMoreInContractListingsUrl'
+		,'' AS 'SeeMoreSoldListingsUrl'
 		,la.IsAgentAlert
 		,b.Agent1Name
 		,b.Agent1Email
@@ -191,3 +197,4 @@ GO
 GRANT EXEC
 	ON [dbo].usp_GetListingAlertData
 	TO [crm]
+

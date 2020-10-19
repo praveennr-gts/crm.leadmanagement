@@ -36,14 +36,16 @@ namespace Gabriels.CRM.DataAccessLayer.Templates
 			return await ExecuteAsync("usp_CRM_DeleteTemplateDrafts", new { IdAppUser = idAppUser, IdTemplate = idTemplate, TemplateType = templateType });
 		}
 
-		public async Task<int> SaveTemplateShareOptionAsync(int idAppUserContext, int idTemplate, bool isShared, IEnumerable<IntValueInfo> sharedIdAppUsers)
+		public async Task<int> SaveTemplateShareOptionAsync(int idAppUserContext, int idTemplate, bool isShared,
+			IEnumerable<IntValueInfo> sharedIdAppUsers, IEnumerable<TemplateSharingRuleInfo> sharingRules)
 		{
 			return await ExecuteAsync("usp_CRM_SaveTemplateShareOption", new
 			{
 				IdAppUserContext = idAppUserContext,
 				IdTemplate = idTemplate,
 				IsShared = isShared ? 1 : 0,
-				IdAppUsers = sharedIdAppUsers.AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType)
+				IdAppUsers = sharedIdAppUsers.AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType),
+				EmailTemplateShare = sharingRules.AsTableValuedParameter(TVPType.TemplateSharingRules, TVPColumnDefinition.TemplateSharingRules)
 			});
 		}
 
@@ -223,5 +225,10 @@ namespace Gabriels.CRM.DataAccessLayer.Templates
 			});
 		}
 
+		public async Task<IEnumerable<TemplateSharingRuleInfo>> GetTemplateSharingRulesAsync(int idAppUserContext, int idTemplate)
+		{
+			return await QueryAsync<TemplateSharingRuleInfo>("usp_CRM_GetEmailTemplateShare",
+				new { IdAppUserContext = idAppUserContext, IdTemplate = idTemplate });
+		}
 	}
 }

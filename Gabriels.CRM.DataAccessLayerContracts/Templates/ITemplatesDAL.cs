@@ -17,7 +17,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Templates
 
 		Task<int> DeleteTemplateDraftsAsync(int idAppUser, int? idTemplate, int templateType);
 
-		Task<int> SaveTemplateShareOptionAsync(int idAppUserContext, int idTemplate, bool isShared, IEnumerable<IntValueInfo> sharedIdAppUsers);
+		Task<int> SaveTemplateShareOptionAsync(int idAppUserContext, int idTemplate, bool isShared,
+			IEnumerable<IntValueInfo> sharedIdAppUsers, IEnumerable<TemplateSharingRuleInfo> sharingRules);
 
 		Task<TemplateShareOptionInfo> GetTemplateShareOptionAsync(int idAppUserContext, int idTemplate);
 
@@ -53,6 +54,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Templates
 		Task<String> GetIdListingByIdEmailTemplateAsync(int idEmailTemplate);
 
 		Task<int> UpdateEmailTemplateAsync(int idEmailTemplate, string name, int? idEmailTemplateGroup, string defaultCC, string defaultBCC, string defaultFrom, string subject, string body, string useTemplateStudio, string additionalData, string socialMediaShareImageUrl, int idAppUserContext, IEnumerable<StringValueInfo> idAgentsShared);
-
+		Task<IEnumerable<TemplateSharingRuleInfo>> GetTemplateSharingRulesAsync(int idAppUserContext, int idTemplate);
 	}
 }

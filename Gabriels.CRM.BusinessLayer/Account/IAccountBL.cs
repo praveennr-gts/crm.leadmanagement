@@ -115,5 +115,12 @@ namespace Gabriels.CRM.BusinessLayer.Account
 		string GetAuthenticationTokenFromLoginFromEmailToken(string token);
 
 		bool IsValidLoginFromEmailToken(string token);
+
+		Task<IEnumerable<Region>> GetRegionsBySearchTermAsync(string searchTerm, int resultCount);
+
+		Task<IEnumerable<Office>> GetOfficesBySearchTermAsync(string searchTerm, int resultCount, int? idRegion);
+
+		Task<IEnumerable<Role>> GetRolesBySearchTermAsync(string searchTerm, int resultCount);
+
 	}
 }

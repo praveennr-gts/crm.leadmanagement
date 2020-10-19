@@ -454,28 +454,15 @@ BEGIN
 			)
 		SET @IsSpam = 1
 
-	IF (
-			@PrimaryAccount IN (
-				83246
-				,874
-				)
-			AND @IdAccountGroup = 10
-			AND (
-				@Message LIKE '%http://%'
-				OR @Message LIKE '%https://%'
-				OR @Message LIKE '%ftp://%'
-				OR @Message LIKE '%www.%'
-				)
-			)
-		SET @IsSpam = 1
-
-	IF (
-			@PrimaryAccount = 874
-			AND @IdAccountGroup = 10
-			AND (
-				@Message LIKE '%http://link-chief.com/?a=11576&c=4342&s1=%'
-				OR @Message LIKE '%http://t.frtyh.com%'
-				)
+	IF EXISTS (
+			SELECT TOP 1 1
+			FROM Configuration_SpamLeadInquiryMessages
+			WHERE IdAccountGroup = @IdAccountGroup
+				AND (
+					IdAccount = @PrimaryAccount
+					OR IdAccount = 0
+					)
+				AND @Message LIKE '%' + BlockMessageContent + '%'
 			)
 		SET @IsSpam = 1
 
@@ -484,26 +471,6 @@ BEGIN
 			@Message LIKE '%http://%'
 			OR @Message LIKE '%https://%'
 			)
-		SET @IsSpam = 1
-
-	----BHHS Results Realty Email Block
-	IF @IdAccountGroup = 530
-		AND (
-			@Message LIKE '%www.pleaseorderit.com%'
-			OR @Message LIKE '%www.smmguarantee.com%'
-			OR @Message LIKE '%www.openforexaccount.com%'
-			OR @Message LIKE '%www.ethereal-marketing.com%'
-			)
-		SET @IsSpam = 1
-
-	-----Kuper Spam block by message
-	IF @PrimaryAccount = 874
-		AND @Message LIKE '%for businesses like yours%'
-		SET @IsSpam = 1
-
-	----DE spam block by message
-	IF @IdAccountGroup = 526
-		AND (@Message LIKE '%neckflexer.online%')
 		SET @IsSpam = 1
 
 	IF [dbo].[udf_CRM_CheckValidMessage](@message) = 0
@@ -546,6 +513,7 @@ BEGIN
 		-- Commence If IdAccountGroup Exists
 		-------------------------------------------------------------------------------------------------------------------------
 		IF @IdAccountGroup IS NOT NULL
+			AND @PrimaryAccount IS NOT NULL
 			AND ISNULL(@IsSpam, 0) <> 1
 		BEGIN
 			BEGIN TRANSACTION
@@ -900,15 +868,15 @@ BEGIN
 					ON a.IdContact = ct.IdContact
 				INNER JOIN dbo.Cache_ParentAccounts cp ON ct.IdAccountGroup = cp.IdAccountGroup
 					AND ct.IdAccount = CP.IdAccount
-				LEFT JOIN ContactEmails cee ON ct.IdContact = cee.Idcontact
+				INNER JOIN ContactEmails cee ON ct.IdContact = cee.Idcontact
 					AND cee.[Primary] = 1
+					AND cee.Email = CAST(@Email AS VARCHAR(150))
 				WHERE (
 						ct.IdAccount = @PrimaryAccount
 						OR @IdAccount = 0
 						OR cp.ClientIdWebSite = @ClientIdWebsite
 						) -- Add master login deduplication check
 					AND ct.IdAccountGroup = @IdAccountGroup
-					AND ISNULL(cee.Email, '') = ISNULL(@Email, '')
 					AND ISNULL(ct.Firstname, '') + ' ' + ISNULL(ct.LastName, '') = ISNULL((
 							CASE 
 								WHEN @FlagNameCheck = 1
@@ -1221,12 +1189,17 @@ BEGIN
 							AND (
 								IdChannel = @IdChannel
 								OR (
-									IdChannel IS NULL
+									ISNULL(IdChannel, '') = ''
 									AND (
-										ISNULL(@ContactIdAgent, '') = ''
-										OR @IdLeadType = 4104
+										(
+											(
+												ISNULL(@ContactIdAgent, '') = ''
+												OR @IdLeadType = 4104
+												)
+											AND AgentAssociation = 0
+											)
+										OR IdLeadType = @IdLeadType
 										)
-									AND AgentAssociation = 0
 									)
 								)
 						)
@@ -1237,12 +1210,17 @@ BEGIN
 						AND (
 							IdChannel = @IdChannel
 							OR (
-								IdChannel IS NULL
+								ISNULL(IdChannel, '') = ''
 								AND (
-									ISNULL(@ContactIdAgent, '') = ''
-									OR @IdLeadType = 4104
+									(
+										(
+											ISNULL(@ContactIdAgent, '') = ''
+											OR @IdLeadType = 4104
+											)
+										AND AgentAssociation = 0
+										)
+									OR IdLeadType = @IdLeadType
 									)
-								AND AgentAssociation = 0
 								)
 							)
 
@@ -1437,12 +1415,11 @@ BEGIN
 					AND ISNULL(@LeadFlag, '') <> 'Company Lead'
 					SET @EnableRouting = 'N'
 
-				---Kurfis Lead Routing Check
-				IF @IdAccountgroup = 10
-					AND @PrimaryAccount = 749
-					AND @ProcessingTitle = @Title
-					SET @EnableRouting = 'Y'
-
+				-----Kurfis Lead Routing Check
+				--IF @IdAccountgroup = 10
+				--  AND @PrimaryAccount = 749
+				--  AND @ProcessingTitle = @Title
+				--  SET @EnableRouting = 'Y'
 				IF @EnableRouting = 'Y'
 				BEGIN
 					IF @Email NOT LIKE '%gtstest%'
@@ -1952,6 +1929,7 @@ BEGIN
 						@Channel = 'Sales'
 						OR ISNULL(@Channel, '') = ''
 						)
+					AND @IdContactType IS NULL
 					)
 			BEGIN
 				SELECT @IdContactType = IdContactType
@@ -2070,6 +2048,7 @@ BEGIN
 		END
 
 		IF @IdAccountGroup IS NOT NULL
+			AND @PrimaryAccount IS NOT NULL
 			AND ISNULL(@IsSpam, 0) <> 1
 		BEGIN
 			-------------------------------------------------------------------------------------------------------------------------
@@ -2199,6 +2178,7 @@ BEGIN
 		--			@DateCreated = @DateCreated
 		--	END
 END
+
 GO
 
 GRANT EXEC

@@ -193,15 +193,21 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 		}
 
 		public async Task<Tuple<IEnumerable<ListingImpressionsInfo>, IEnumerable<ListingLeadInfo>>>
-			GetlistingImpressionsReportDataAsync(int idAccountGroup, int idAccount, string idListing, int mode,
+			GetlistingImpressionsReportDataAsync(int idAppUserContext, int idAccountGroup, int idAccount,
+				string idListing, int mode,
 				DateTime? startDate, DateTime? endDate)
 		{
 			return await QueryMultipleAsync<ListingImpressionsInfo, ListingLeadInfo>(
 				"usp_Report_GetListingInquiryImpressions",
 				new
 				{
-					IdAccountGroup = idAccountGroup, IdAccount = idAccount, IdListing = idListing, ReportMode = mode,
-					StartDate = startDate, EndDate = endDate
+					IdAppUserContext = idAppUserContext,
+					IdAccountGroup = idAccountGroup,
+					IdAccount = idAccount,
+					IdListing = idListing,
+					ReportMode = mode,
+					StartDate = startDate,
+					EndDate = endDate
 				});
 		}
 
@@ -272,17 +278,17 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 				queryContainer = SetAccountHierarchyIdClientFilter(accountHierarchyList, idClients, listingsQueryType);
 			}
 
-			bool onlyCompanyListings;
+			var onlyBrokerListings = false;
 			if (filters.ContainsKey("onlycompanylistings") &&
-			    bool.TryParse(filters["onlycompanylistings"].ToString(), out onlyCompanyListings) &&
-			    onlyCompanyListings)
+			    bool.TryParse(filters["onlycompanylistings"].ToString(), out var onlyCompanyListings) &&
+			    onlyCompanyListings ||
+				filters.ContainsKey("onlybrokerlistings") &&
+				bool.TryParse(filters["onlybrokerlistings"].ToString(), out onlyBrokerListings) &&
+				onlyBrokerListings)
 			{
 				var companyListingsQuery = _listingSearchFilterProvider.GetDataSourceTypeFilter("Broker Listings");
 
-				bool onlyBrokerListings;
-				if (!filters.ContainsKey("onlybrokerlistings") ||
-				   ! bool.TryParse(filters["onlybrokerlistings"].ToString(), out onlyBrokerListings) ||
-				    !onlyBrokerListings)
+				if (!onlyBrokerListings)
 				{
 					companyListingsQuery = companyListingsQuery ||
 					                       _listingSearchFilterProvider.GetExistBrokerIdFilter(true) ||

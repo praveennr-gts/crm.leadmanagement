@@ -6,6 +6,7 @@ using Gabriels.CRM.BusinessLayer.Listings;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
+using Gabriels.CRM.DataAccessLayer.Entities.Templates;
 using Gabriels.CRM.DataAccessLayerContracts.Templates;
 using System;
 using System.Collections.Generic;
@@ -61,16 +62,33 @@ namespace Gabriels.CRM.BusinessLayer.Templates
 			return await _templatesDAL.DeleteTemplateDraftsAsync(_applicationUserProvider.GetApplicationUser().IdAppUser, idTemplate, (int)templateType);
 		}
 
-		public async Task<int> SaveTemplateShareOptionAsync(int idTemplate, bool isShared, IEnumerable<IntValue> sharedIdAppUsers)
+		public async Task<int> SaveTemplateShareOptionAsync(int idTemplate, bool isShared,
+			IEnumerable<IntValue> sharedIdAppUsers, IEnumerable<TemplateSharingRule> sharingRules)
 		{
-			return await _templatesDAL.SaveTemplateShareOptionAsync(_applicationUserProvider.GetApplicationUser().CurrentContext.IdAppUserContext, idTemplate, isShared, Mapper.Map<IEnumerable<IntValueInfo>>(sharedIdAppUsers));
+			return await _templatesDAL.SaveTemplateShareOptionAsync(
+				_applicationUserProvider.GetApplicationUser().CurrentContext.IdAppUserContext,
+				idTemplate,
+				isShared,
+				Mapper.Map<IEnumerable<IntValueInfo>>(sharedIdAppUsers),
+				Mapper.Map<IEnumerable<TemplateSharingRuleInfo>>(sharingRules));
 		}
 
 		public async Task<TemplateShareOption> GetTemplateShareOptionAsync(int idAppUser, int idTemplate)
 		{
-			var result = await _templatesDAL.GetTemplateShareOptionAsync(_applicationUserProvider.GetApplicationUser().CurrentContext.IdAppUserContext, idTemplate);
+			var result = await _templatesDAL.GetTemplateShareOptionAsync(
+				_applicationUserProvider.GetApplicationUser().CurrentContext.IdAppUserContext,
+				idTemplate);
 
 			return Mapper.Map<TemplateShareOption>(result);
+		}
+
+		public async Task<IEnumerable<TemplateSharingRule>> GetTemplateSharingRulesAsync(int idTemplate)
+		{
+			var result = await _templatesDAL.GetTemplateSharingRulesAsync(
+				_applicationUserProvider.GetApplicationUser().CurrentContext.IdAppUserContext,
+				idTemplate);
+
+			return Mapper.Map<IEnumerable<TemplateSharingRule>>(result);
 		}
 
 		public async Task<Template> GetTemplateByIdAsync(int idTemplate)

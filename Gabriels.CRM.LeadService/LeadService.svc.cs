@@ -97,13 +97,13 @@ namespace Gabriels.CRM.LeadService
 		/// <returns></returns>
 		public ResponseMessage CRMSubmitLead()
 		{
-			var res = new ResponseMessage() { Success = false, IdLead = -1 };
+			var response = new ResponseMessage() {Success = false, IdLead = -1};
 			var reqQueryStr = HttpContext.Current.Request.QueryString;
 			var reqUserAgentHeader = HttpContext.Current.Request.UserAgent;
 
 			try
 			{
-				ExceptionLogger.LogException(new CRMException(String.Format("LeadData {0}", reqQueryStr.ToString())));
+				ExceptionLogger.LogInfo(new CRMException($"LeadData {reqQueryStr}"));
 			}
 			catch (Exception ex)
 			{
@@ -118,24 +118,22 @@ namespace Gabriels.CRM.LeadService
 					throw new HttpRequestValidationException("InvalidLeadData");
 				}
 
-				var lead = new LeadBL();
-				lead.Lead.LeadDataRaw = reqQueryStr.ToString(); // TODO ...perhaps serialize the object
+				var lead = new LeadBL
+				{
+					Lead = {LeadDataRaw = reqQueryStr.ToString()} // TODO ...perhaps serialize the object
+				};
 
 				lead.GetDataFromQueryString(reqQueryStr).GetDataFromUserAgent(reqUserAgentHeader);
-				
-
-				res = lead.ProcessLead();
+				response = lead.ProcessLead();
 			}
 			catch (Exception ex)
 			{
-				var message = "Could not process the request!";
-				
+				const string message = "Could not process the request!";
 				ExceptionLogger.LogException(new CRMException(message, ex), true);
-
-				res.Message = $"{message} {Environment.NewLine} {ex.Message}";
+				response.Message = $"{message} {Environment.NewLine} {ex.Message}";
 			}
 
-			return res;
+			return response;
 		}
 
 		public ResponseMessage CRMSubmitErrorCode()

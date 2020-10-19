@@ -62,7 +62,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 				SrLevels = levels,
 				MaxResultsNumber = maxResults,
 				Offset = 0,
-				WithCountRequestData = await GetWithCountRequestData(idWebsite, connectionInfo, currentUser, term),
+				WithCountRequestData = await GetWithCountRequestData(idWebsite, connectionInfo, currentUser),
 				OverrideContext = GetOverrideContext(currentUser.IdAccountGroup, idWebsite, connectionInfo.DXPort)
 			};
 
@@ -98,7 +98,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			var level = Convert.ToByte(regionLevel);
 
 			var currentUser = _applicationUserProvider.GetApplicationUser();
-			var idWebsite = currentUser.Website.ClientIdWebsite;
+			var idWebsite = currentUser.Website.IdWebsite;
 
 			var connectionInfo = _elasticSearchConfigurationProvider.GetConnectionDetails(ElasticSearchType.Listings);
 			if (string.IsNullOrEmpty(connectionInfo.Index) || string.IsNullOrEmpty(connectionInfo.Host) ||
@@ -114,7 +114,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 				SrLevel = level,
 				MaxResultsNumber = maxResults,
 				Offset = 0,
-				WithCountRequestData = await GetWithCountRequestData(idWebsite, connectionInfo, currentUser, level.ToString()),
+				WithCountRequestData = await GetWithCountRequestData(idWebsite, connectionInfo, currentUser),
 				OverrideContext = GetOverrideContext(currentUser.IdAccountGroup, idWebsite, connectionInfo.DXPort)
 			};
 
@@ -141,7 +141,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 		public async Task<IEnumerable<LocationSuggestResult>> GetRegionsByNameAsync(string term, List<int> regionLevels, int maxResults = 50)
 		{
 			var currentUser = _applicationUserProvider.GetApplicationUser();
-			var idWebsite = currentUser.Website.ClientIdWebsite;
+			var idWebsite = currentUser.Website.IdWebsite;
 			var levels = regionLevels.Select(Convert.ToByte).ToArray();
 
 			var connectionInfo = _elasticSearchConfigurationProvider.GetConnectionDetails(ElasticSearchType.Listings);
@@ -179,7 +179,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			if (regionIds == null || !regionIds.Any()) return new List<RenoRegion>();
 
 			var currentUser = _applicationUserProvider.GetApplicationUser();
-			var idWebsite = currentUser.Website.ClientIdWebsite;
+			var idWebsite = currentUser.Website.IdWebsite;
 
 			var connectionInfo = _elasticSearchConfigurationProvider.GetConnectionDetails(ElasticSearchType.Listings);
 
@@ -215,7 +215,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			if (regionSeoPaths == null || !regionSeoPaths.Any()) return new List<LocationSuggestResult>();
 
 			var currentUser = _applicationUserProvider.GetApplicationUser();
-			var idWebsite = currentUser.Website.ClientIdWebsite;
+			var idWebsite = currentUser.Website.IdWebsite;
 
 			var connectionInfo = _elasticSearchConfigurationProvider.GetConnectionDetails(ElasticSearchType.Listings);
 
@@ -249,7 +249,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 		public async Task<IEnumerable<LocationSuggestResult>> GetRegionsByZipAsync(string zip)
 		{
 			var currentUser = _applicationUserProvider.GetApplicationUser();
-			var idWebsite = currentUser.Website.ClientIdWebsite;
+			var idWebsite = currentUser.Website.IdWebsite;
 
 			var connectionInfo = _elasticSearchConfigurationProvider.GetConnectionDetails(ElasticSearchType.Listings);
 
@@ -364,7 +364,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			};
 		}
 
-		private async Task<WithCountRequestData> GetWithCountRequestData(int idWebsite, ConnectionDetails connectionInfo, ApplicationUser currentUser, string discriminant)
+		private async Task<WithCountRequestData> GetWithCountRequestData(int idWebsite, ConnectionDetails connectionInfo, ApplicationUser currentUser)
 		{
 			var customSiteVariables = await _configurationDAL.GetCustomSiteVariablesAsync(idWebsite);
 			int serviceClientId;
@@ -372,7 +372,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			return new WithCountRequestData
 			{
 				IdWebsite = Convert.ToUInt16(idWebsite),
-				Channel = "undefined",
+				Channel = "sales",
 				ConnectionInfo = new WithCountRequestConnectionInfo
 				{
 					Host = connectionInfo.Host,
@@ -386,7 +386,6 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 					ServiceClientId = int.TryParse(customSiteVariables.ServiceClientId, out serviceClientId)
 						? serviceClientId
 						: idWebsite,
-					ServiceAccountHierarchy = currentUser.WebsiteAccountHierarchy,
 					BackfillClientIds = customSiteVariables.ListingsBackfillProviderClientIds,
 					GlsIdClient = !string.IsNullOrEmpty(customSiteVariables.GLS_IdClient)
 						? customSiteVariables.GLS_IdClient
@@ -397,7 +396,6 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 						: -1,
 					RegionsDataSource = RegionsDataSource.AllMappedLocations
 				},
-				DataSource = WithCountRequestDataSource.ElasticSearch,
 				Filters = new FiltersWithKeyContainer
 				{
 					FilterGroupsContainers = new[]
@@ -414,7 +412,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 							}
 						}
 					},
-					UniqueKey = "filtersUniqueKey_" + discriminant
+					UniqueKey = string.Empty
 				}
 			};
 		}
