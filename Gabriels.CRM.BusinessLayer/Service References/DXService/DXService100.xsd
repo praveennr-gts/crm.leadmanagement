@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xs:schema xmlns:tns="http://schemas.datacontract.org/2004/07/Domain.Requests" elementFormDefault="qualified" targetNamespace="http://schemas.datacontract.org/2004/07/Domain.Requests" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd4" namespace="http://schemas.datacontract.org/2004/07/Domain.Requests.Override" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd16" namespace="http://schemas.datacontract.org/2004/07/Domain.Requests.RequestData" />
+  <xs:complexType name="WithOverrideRequest">
+    <xs:sequence>
+      <xs:element xmlns:q1="http://schemas.datacontract.org/2004/07/Domain.Requests.Override" minOccurs="0" name="OverrideContext" nillable="true" type="q1:OverrideContext" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="WithOverrideRequest" nillable="true" type="tns:WithOverrideRequest" />
+  <xs:complexType name="WithCountRequest">
+    <xs:complexContent mixed="false">
+      <xs:extension base="tns:WithOverrideRequest">
+        <xs:sequence>
+          <xs:element xmlns:q2="http://schemas.datacontract.org/2004/07/Domain.Requests.RequestData" minOccurs="0" name="WithCountRequestData" nillable="true" type="q2:WithCountRequestData" />
+        </xs:sequence>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+  <xs:element name="WithCountRequest" nillable="true" type="tns:WithCountRequest" />
+</xs:schema>
