@@ -86,8 +86,16 @@ namespace Gabriels.CRM.DataAccessLayer.Base.Configuration.ElasticSearch
 
 		public ConnectionDetails GetConnectionDetails(ElasticSearchType type)
 		{
-			var uriParts = GetUri(type).Replace("http://", string.Empty).Split(':');
-			if (uriParts.Length < 2 || !ushort.TryParse(uriParts[1], out var port))
+			var uri = GetUri(type);
+			var index = uri.LastIndexOf(':');
+			if (index < 10)
+			{
+				return new ConnectionDetails();
+			}
+
+			var host = uri.Substring(0, index);
+			var portString = uri.Substring(index + 1);
+			if (!ushort.TryParse(portString, out var port))
 			{
 				return new ConnectionDetails();
 			}
@@ -96,7 +104,7 @@ namespace Gabriels.CRM.DataAccessLayer.Base.Configuration.ElasticSearch
 			{
 				IdWebsite = IdWebsite,
 				Index = GetAlias(type),
-				Host = uriParts[0],
+				Host = host,
 				ElasticSearchPort = port,
 				DXPort = (ushort)ElasticSearchConfigurationInformation.Port
 			};

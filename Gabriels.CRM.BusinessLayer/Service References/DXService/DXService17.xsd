@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xs:schema xmlns:tns="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.ClosestTo.RectangleCenter.Request" elementFormDefault="qualified" targetNamespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.ClosestTo.RectangleCenter.Request" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd30" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.Abstract.Request" />
+  <xs:complexType name="ClosestRegionToRectangleCenterRequest">
+    <xs:complexContent mixed="false">
+      <xs:extension xmlns:q1="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.Abstract.Request" base="q1:WithCenterByLocationRequest">
+        <xs:sequence>
+          <xs:element minOccurs="0" name="MaxLat" type="xs:double" />
+          <xs:element minOccurs="0" name="MaxLon" type="xs:double" />
+          <xs:element minOccurs="0" name="MinLat" type="xs:double" />
+          <xs:element minOccurs="0" name="MinLon" type="xs:double" />
+        </xs:sequence>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+  <xs:element name="ClosestRegionToRectangleCenterRequest" nillable="true" type="tns:ClosestRegionToRectangleCenterRequest" />
+</xs:schema>
