@@ -98,8 +98,7 @@ BEGIN
     Email  
     ,Firstname  
     ,Lastname  
-    ,[Password]  
-    ,Recordtype  
+    ,[Password]
     ,DAtecreated  
     ,AuthenticationToken  
     ,Active  
@@ -110,8 +109,7 @@ BEGIN
    SELECT Email  
     ,Firstname  
     ,Lastname  
-    ,LOWER(CONVERT(VARCHAR(500), HASHBYTES('MD5', 'DE@123'), 2))  
-    ,2  
+    ,LOWER(CONVERT(VARCHAR(500), HASHBYTES('MD5', 'DE@123'), 2))
     ,GETDATE()  
     ,NEWID()  
     ,'Y'  
@@ -136,6 +134,9 @@ BEGIN
     ,IdAgent  
     ,Name  
 	,AccountHierarchy
+    ,RecordType
+	,IsDefault
+	,IsActive
     )  
    SELECT @IdAppuser  
     ,IdAccountgroup  
@@ -143,6 +144,9 @@ BEGIN
     ,IdAgent  
     ,'Default Agent'  
 	,AccountHierarchy
+    ,2
+	,1
+	,1
 	FROM #TEMP  
    WHERE Id = @MinId  
   
