@@ -1,4 +1,5 @@
 -- remove existing feature flag
+DECLARE @Configuration VARCHAR(Max)
 SET @Configuration = REPLACE(@Configuration, '"enableOnlyBrokerListingsForCompanyListings":false', '')
 SET @Configuration = REPLACE(@Configuration, '"enableOnlyBrokerListingsForCompanyListings":true', '')
 
