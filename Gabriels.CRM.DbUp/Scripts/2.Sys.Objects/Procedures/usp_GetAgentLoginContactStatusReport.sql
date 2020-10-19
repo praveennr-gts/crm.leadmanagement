@@ -30,6 +30,7 @@ BEGIN
 	DECLARE @RegionAccountHierarchy TABLE (
 		AccountHierarchy NVARCHAR(300)
 		,IdAccountGroup INT
+		,RegionName VARCHAR(300)
 		)
 
 	SELECT @AccountHierarchy = AccountHierarchy
@@ -39,12 +40,15 @@ BEGIN
 	INSERT INTO @RegionAccountHierarchy (
 		AccountHierarchy
 		,IdAccountGroup
+		,RegionName
 		)
 	SELECT A.AccountHierarchy
 		,A.IdAccountGroup
+		,C.RegionName
 	FROM Cache_ParentAccounts A WITH (NOLOCK)
 	INNER JOIN RegionAccountsLink B ON A.IdAccountGroup = B.IdAccountGroup
 		AND A.IdAccount = B.IdAccount
+	LEFT JOIN Regions C ON B.IdRegion = C.IdRegion
 	WHERE A.IdAccountGroup = @IdAccountGroup
 		AND B.IdRegion = @IdRegion
 
@@ -73,6 +77,7 @@ BEGIN
 				PARTITION BY IdAppuser ORDER BY RegionIdWebsite
 				) rr
 			,a.*
+			,AH.RegionName AS [SelectedRegionName]
 		FROM [vw_AppUser_AppUserContexts] a
 		INNER JOIN Cache_ParentAccounts b ON a.IdAccountGroup = b.IdAccountGroup
 			AND a.IdAccount = b.IdAccount
@@ -234,6 +239,52 @@ BEGIN
 		,TotalListingAlert INT
 		)
 
+	INSERT INTO #FinalTable
+	VALUES (
+		0
+		,('Totals')
+		,''
+		,(
+			(
+				ISNULL((
+						SELECT sum(LoginCount)
+						FROM #LoginCount
+						), 0)
+				) + (
+				ISNULL((
+						SELECT sum(LoginCount)
+						FROM #SSOLoginCount
+						), 0)
+				)
+			)
+		,(
+			(
+				ISNULL((
+						SELECT sum(CurrentMonthLoginCount)
+						FROM #LoginCount
+						), 0)
+				) + (
+				ISNULL((
+						SELECT sum(CurrentMonthLoginCount)
+						FROM #SSOLoginCount
+						), 0)
+				)
+			)
+		,NULL
+		,(
+			SELECT sum(ContactCount)
+			FROM #ContactCount
+			)
+		,(
+			SELECT sum(TagCount)
+			FROM #ContactTag
+			)
+		,(
+			SELECT sum(ListingAlertCount)
+			FROM #ListingAlert
+			)
+		)
+
 	INSERT INTO #FinalTable (
 		IdAppUser
 		,AgentName
@@ -241,7 +292,7 @@ BEGIN
 		)
 	SELECT IdAppUser
 		,FirstName + ' ' + LastName
-		,RegionName
+		,ISNULL(SelectedRegionName, RegionName)
 	FROM #AppUser
 	ORDER BY FirstName + ' ' + LastName
 
