@@ -28,7 +28,8 @@ BEGIN
 		,5 AS AlertType
 	INTO #TMP_ListingAlertTemplates
 	FROM [ext].[vw_EmailTemplate] a
-	LEFT JOIN EmailTemplateListingAlertSubject b ON a.IdEmailTemplate = b.IdEmailTemplate
+		LEFT JOIN EmailTemplateListingAlertSubject b 
+			ON a.IdEmailTemplate = b.IdEmailTemplate
 	WHERE a.IdAccountGroup <> 526
 		AND IdEmailTemplateType IN (
 			10
@@ -55,12 +56,14 @@ BEGIN
 			,51610
 			,52433
 			,53036
-			,53037
+			,53037	
 			,54861
 			,54862
 			,55274
 			,56401
 			,57029
+			,60411
+			,60412
 			) -- For Default,Soleil,Unlimited,Lenihan SIR,HG Christie,Lenihan SIR,Artisan SIR,Peace SIR,TTR SIR, GGSIR,DE 
 
 	INSERT INTO #TMP_ListingAlertTemplates
@@ -79,19 +82,19 @@ BEGIN
 		,CreatedBy
 		,5 AS AlertType --HARDCODE for New Listing / Price Reduced  
 	FROM [ext].[vw_Cache_ParentAccounts] c
-	LEFT JOIN [ext].[vw_EmailTemplate] a ON a.IdAccountGroup = c.IdAccountGroup
-	LEFT JOIN EmailTemplateListingAlertSubject b ON a.IdEmailTemplate = b.IdEmailTemplate
+		LEFT JOIN [ext].[vw_EmailTemplate] a 
+			ON a.IdAccountGroup = c.IdAccountGroup
+		LEFT JOIN EmailTemplateListingAlertSubject b 
+			ON a.IdEmailTemplate = b.IdEmailTemplate
 	WHERE c.IdAccountGroup = 526
 		AND IdEmailTemplateType IN (
 			10
 			,11
 			,12
 			)
-		AND a.IdEmailTemplate IN (
-			51610
-			,58572
-			,58573
-			) -- For Default,Soleil,Unlimited,Lenihan SIR,HG Christie,Lenihan SIR,Artisan SIR,Peace SIR,TTR SIR, GGSIR,DE  
+		AND a.IdEmailTemplate IN (51610,58572,58573) -- For Default,Soleil,Unlimited,Lenihan SIR,HG Christie,Lenihan SIR,Artisan SIR,Peace SIR,TTR SIR, GGSIR,DE  
+
+
 
 	INSERT INTO #TMP_ListingAlertTemplates
 	SELECT a.IdEmailTemplate
@@ -109,16 +112,18 @@ BEGIN
 		,CreatedBy
 		,5 AS AlertType --HARDCODE for New Listing / Price Reduced  
 	FROM [ext].[vw_Cache_ParentAccounts] c
-	LEFT JOIN [ext].[vw_EmailTemplate] a ON a.IdAccountGroup = c.IdAccountGroup
-	LEFT JOIN EmailTemplateListingAlertSubject b ON a.IdEmailTemplate = b.IdEmailTemplate
-	WHERE c.IdAccountGroup = 170
-		AND c.IdAccount != 82278
+		LEFT JOIN [ext].[vw_EmailTemplate] a 
+			ON a.IdAccountGroup = c.IdAccountGroup
+		LEFT JOIN EmailTemplateListingAlertSubject b 
+			ON a.IdEmailTemplate = b.IdEmailTemplate
+	WHERE c.IdAccountGroup = 170 AND c.IdAccount != 82278
 		AND IdEmailTemplateType IN (
 			10
 			,11
 			,12
 			)
 		AND a.IdEmailTemplate IN (46332)
+
 
 	SELECT DISTINCT *
 	FROM #TMP_ListingAlertTemplates
@@ -128,6 +133,5 @@ END
 GO
 
 GRANT EXEC
-	ON usp_Utility_GetEmailTemplate_ListingSearch
-	TO crm
-GO
+	ON [dbo].usp_Utility_GetEmailTemplate_ListingSearch
+	TO [crm]

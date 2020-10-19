@@ -52,13 +52,37 @@ BEGIN
 		,useTemplateStudio CHAR(1)
 		,ShareType TINYINT
 		,SocialMediaShareImageUrl VARCHAR(500)
+		)
+	DECLARE @DistinctTemplates TABLE (
+		IdEmailTemplate INT
+		,IdEmailTemplateType INT
+		,IdEmailTemplateGroup INT
+		,NAME VARCHAR(200)
+		,DefaultFrom VARCHAR(1000)
+		,DefaultCC VARCHAR(1000)
+		,DefaultBCC VARCHAR(1000)
+		,Subject VARCHAR(200)
+		,Body CHAR(1)
+		,DateModified DATETIME
+		,IsShared BIT
+		,PreviewImageUrl VARCHAR(500)
+		,ShouldGeneratePreviewImage CHAR(1)
+		,ListingSectionList VARCHAR(1000)
+		,AllowUpdate CHAR(1)
+		,useTemplateStudio CHAR(1)
+		,ShareType TINYINT
+		,SocialMediaShareImageUrl VARCHAR(500)
 		,RowNumber INT
 		)
 
 	SELECT @IdAppUser = AC.IdAppUser
 		,@IdAccount = AC.IdAccount
 		,@IdAccountGroup = AC.IdAccountGroup
-		,@IdAgent = ISNULL(CA.IdAgent, AC.IdAgent)
+		,@IdAgent = CASE 
+			WHEN AC.RecordType = 2
+				THEN ISNULL(CA.IdAgent, AC.IdAgent)
+			ELSE NULL
+			END
 		,@IdRole = ACR.IdRole
 		,@DefaultContext = AC.IsDefault
 	FROM AppUser_Contexts AC WITH (NOLOCK)
@@ -160,9 +184,6 @@ BEGIN
 				ELSE 2
 				END AS 'ShareType'
 			,SocialMediaShareImageUrl
-			,ROW_NUMBER() OVER (
-				ORDER BY NAME ASC
-				) AS RowNumber
 		FROM dbo.EmailTemplate a WITH (NOLOCK)
 		LEFT JOIN (
 			SELECT IdEmailTemplate
@@ -311,9 +332,6 @@ BEGIN
 				ELSE 2
 				END AS 'ShareType'
 			,SocialMediaShareImageUrl
-			,ROW_NUMBER() OVER (
-				ORDER BY DateModified DESC
-				) RowNumber
 		FROM dbo.EmailTemplate a WITH (NOLOCK)
 		LEFT JOIN (
 			SELECT IdEmailTemplate
@@ -488,16 +506,6 @@ BEGIN
 				ELSE 2
 				END AS 'ShareType'
 			,SocialMediaShareImageUrl
-			,ROW_NUMBER() OVER (
-				ORDER BY CASE 
-						WHEN @SortByColumnChange = 0
-							THEN DateModified
-						END DESC
-					,CASE 
-						WHEN @SortByColumnChange = 1
-							THEN a.IsShared
-						END DESC
-				) RowNumber
 		FROM dbo.EmailTemplate a WITH (NOLOCK)
 		LEFT JOIN (
 			SELECT IdEmailTemplate
@@ -623,6 +631,104 @@ BEGIN
 						)
 					)
 				)
+	END;
+
+	WITH CTE
+	AS (
+		SELECT IdEmailTemplate
+			,ROW_NUMBER() OVER (
+				PARTITION BY IdEmailTemplate ORDER BY IdEmailTemplate
+				) RN
+		FROM @Templates
+		)
+	DELETE
+	FROM CTE
+	WHERE RN > 1
+
+	IF @IdEmailTemplateType = 10
+	BEGIN
+		INSERT INTO @DistinctTemplates
+		SELECT IdEmailTemplate
+			,IdEmailTemplateType
+			,IdEmailTemplateGroup
+			,Name
+			,DefaultFrom
+			,DefaultCC
+			,DefaultBCC
+			,Subject
+			,Body
+			,DateModified
+			,IsShared
+			,PreviewImageUrl
+			,ShouldGeneratePreviewImage
+			,ListingSectionList
+			,AllowUpdate
+			,useTemplateStudio
+			,ShareType
+			,SocialMediaShareImageUrl
+			,ROW_NUMBER() OVER (
+				ORDER BY NAME ASC
+				) AS RowNumber
+		FROM @Templates
+	END
+	ELSE IF @IdEmailTemplateType = 20
+	BEGIN
+		INSERT INTO @DistinctTemplates
+		SELECT IdEmailTemplate
+			,IdEmailTemplateType
+			,IdEmailTemplateGroup
+			,Name
+			,DefaultFrom
+			,DefaultCC
+			,DefaultBCC
+			,Subject
+			,Body
+			,DateModified
+			,IsShared
+			,PreviewImageUrl
+			,ShouldGeneratePreviewImage
+			,ListingSectionList
+			,AllowUpdate
+			,useTemplateStudio
+			,ShareType
+			,SocialMediaShareImageUrl
+			,ROW_NUMBER() OVER (
+				ORDER BY DateModified DESC
+				) RowNumber
+		FROM @Templates
+	END
+	ELSE
+	BEGIN
+		INSERT INTO @DistinctTemplates
+		SELECT IdEmailTemplate
+			,IdEmailTemplateType
+			,IdEmailTemplateGroup
+			,Name
+			,DefaultFrom
+			,DefaultCC
+			,DefaultBCC
+			,Subject
+			,Body
+			,DateModified
+			,IsShared
+			,PreviewImageUrl
+			,ShouldGeneratePreviewImage
+			,ListingSectionList
+			,AllowUpdate
+			,useTemplateStudio
+			,ShareType
+			,SocialMediaShareImageUrl
+			,ROW_NUMBER() OVER (
+				ORDER BY CASE 
+						WHEN @SortByColumnChange = 0
+							THEN DateModified
+						END DESC
+					,CASE 
+						WHEN @SortByColumnChange = 1
+							THEN IsShared
+						END DESC
+				) RowNumber
+		FROM @Templates
 	END
 
 	SELECT T.IdEmailTemplate
@@ -649,14 +755,14 @@ BEGIN
 			END IsFavorite
 		,SocialMediaShareImageUrl
 		,RowNumber
-	FROM @Templates T
+	FROM @DistinctTemplates T
 	LEFT JOIN FavoriteEmailTemplates F WITH (NOLOCK) ON T.IdEmailTemplate = F.IdEmailTemplate
 	WHERE RowNumber BETWEEN @RecordsFrom
 			AND @RecordsTo
 	ORDER BY RowNumber;
 
 	SELECT ISNULL(MAX(RowNumber), 0) AS TotalResults
-	FROM @Templates
+	FROM @DistinctTemplates
 END
 GO
 

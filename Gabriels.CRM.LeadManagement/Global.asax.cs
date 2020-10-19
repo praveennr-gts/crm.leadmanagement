@@ -21,7 +21,6 @@ namespace Gabriels.CRM.LeadManagement
 		void Application_Start(object sender, EventArgs e)
 		{
 			// set log4net variables
-			GlobalContext.Properties["CRM_LogPath"] = Server.MapPath("~");
 			XmlConfigurator.ConfigureAndWatch(new System.IO.FileInfo(Server.MapPath("~") + "log4net.config"));
 
 			// define connection string

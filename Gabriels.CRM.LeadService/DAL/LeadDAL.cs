@@ -87,7 +87,6 @@ namespace Gabriels.CRM.LeadService.DAL
 
 			ResponseMessage result = new ResponseMessage() { Success = false, IdLead = -1, Message = "" };
 			string strSqlProcedureLog = "";
-			string errorId = "";
 			var parameters = new List<SqlParameter>
 			{
 				new SqlParameter("@IdWebsite", idWebsite),
@@ -149,7 +148,7 @@ namespace Gabriels.CRM.LeadService.DAL
 							result.IdLead = -1;
 							result.Success = false;
 							result.Message = "DBError";
-							errorId = ExceptionLogger.LogException(new CRMException(string.Format("CRM LeadController DB handled Error - no result for : [{0}]", strSqlProcedureLog)), true);
+							ExceptionLogger.LogException(new CRMException(string.Format("CRM LeadController DB handled Error - no result for : [{0}]", strSqlProcedureLog)), true);
 							//SendErrorNotification(errorId, strSqlProcedureLog);
 						}
 					}
@@ -157,7 +156,7 @@ namespace Gabriels.CRM.LeadService.DAL
 			}
 			catch (Exception ex)
 			{
-				errorId = ExceptionLogger.LogException(new CRMException(string.Format("CRM LeadController DB Error: [{0}]", strSqlProcedureLog), ex), true);
+				ExceptionLogger.LogException(new CRMException(string.Format("CRM LeadController DB Error: [{0}]", strSqlProcedureLog), ex), true);
 				//SendErrorNotification(errorId, strSqlProcedureLog);
 
 				result.IdLead = -1;

@@ -51,6 +51,9 @@ BEGIN
 			,CodeAgentType
 			,IdAgentForeignKey
 			,AgentPhoneBroker
+			,AgentAddressCity 
+			,AgentAddressState
+			,AgentCountry
 			) (
 			SELECT AdminGroup
 			,IdAccount
@@ -75,7 +78,10 @@ BEGIN
 			,IdTeam
 			,CodeAgentType
 			,IdAgentForeignKey
-			,AgentPhoneBroker FROM vw_Afterloading_Agents a WITH (NOLOCK) WHERE EXISTS (
+			,AgentPhoneBroker 
+			,AgentAddressCity 
+			,AgentAddressState
+			,AgentCountry FROM vw_Afterloading_Agents a WITH (NOLOCK) WHERE EXISTS (
 				SELECT 1
 				FROM Cache_AccountGroup WITH (NOLOCK)
 				WHERE IdAccountGroup = a.IdAccountGroup
@@ -106,7 +112,10 @@ BEGIN
 			,NULL
 			,NULL
 			,NULL
-			,NULL FROM Auxiliary_Agent WITH (NOLOCK) WHERE Active = 'Y'
+			,NULL 
+			,''
+			,''
+			,'' FROM Auxiliary_Agent WITH (NOLOCK) WHERE Active = 'Y'
 			)
 
 		UPDATE dbo.InternalProcessing_Cache_Agent
@@ -382,6 +391,9 @@ BEGIN
 			,CodeAgentType
 			,IdAgentForeignKey
 			,AgentPhoneBroker
+			,AgentAddressCity 
+			,AgentAddressState
+			,AgentCountry
 			)
 		SELECT AdminGroup
 			,IdAccount
@@ -405,6 +417,9 @@ BEGIN
 			,CodeAgentType
 			,IdAgentForeignKey
 			,AgentPhoneBroker
+			,AgentAddressCity 
+			,AgentAddressState
+			,AgentCountry
 		FROM InternalProcessing_Cache_Agent a WITH (NOLOCK)
 		WHERE EXISTS (
 				SELECT *

@@ -40,21 +40,10 @@ namespace Gabriels.CRM.Common.Logging
 		/// <param name="CRMException">The exception to write error details about.</param>
 		/// <param name="GUID">The exception GUID stored.</param>
 		/// <returns>The message to log</returns>
-		public static String BuildExceptionMessage(CRMException CRMException, out String GUID)
+		public static String BuildExceptionMessage(CRMException CRMException)
 		{
-			// create a new GUID for this exceptions
-			GUID = Guid.NewGuid().ToString();
-
 			// create a string builder based off the formatted details of the exception and guid
-			StringBuilder sb = new StringBuilder(FormatExceptionDetails(CRMException, GUID));
-
-			// add end line separators for easier reading
-			sb.AppendLine("==============================================================================================================================================");
-			sb.AppendLine("==============================================================================================================================================");
-
-			// set log4net properties
-			ThreadContext.Properties["GUID"] = CRMException.GUID;
-			ThreadContext.Properties["ExceptionMessage"] = CRMException.ExceptionMessage;
+			StringBuilder sb = new StringBuilder(FormatExceptionDetails(CRMException));
 
 			// return the error data
 			return sb.ToString();
@@ -66,11 +55,11 @@ namespace Gabriels.CRM.Common.Logging
 		/// <param name="CRMException">The exception to write error details about.</param>
 		/// <param name="AddToFailedLeadLog">If True logs the exception into separate log</param>
 		/// <returns>Returns a unique identifier for this errors</returns>
-		public static String LogException(CRMException CRMException, bool AddToFailedLeadLog = false)
+		public static void LogException(CRMException CRMException, bool AddToFailedLeadLog = false)
 		{
 			// create a new GUID for this exceptions
 			String guid;
-			String message = BuildExceptionMessage(CRMException, out guid);
+			String message = BuildExceptionMessage(CRMException);
 
 			// write the error data
 			Log.Error(message);
@@ -81,10 +70,6 @@ namespace Gabriels.CRM.Common.Logging
 			{
 				LeadLog.Error(message);
 			}
-
-
-			// return the GUID
-			return guid;
 		}
 
 		/// <summary>
@@ -92,23 +77,20 @@ namespace Gabriels.CRM.Common.Logging
 		/// </summary>
 		/// <param name="CMSException">The exception to write error details about.</param>
 		/// <returns>Returns a unique identifier for this errors</returns>
-		public static String LogDebugError(CRMException CMSException)
+		public static void LogDebugError(CRMException CMSException)
 		{
 			// create a new GUID for this exceptions
 			String guid;
-			String message = BuildExceptionMessage(CMSException, out guid);
+			String message = BuildExceptionMessage(CMSException);
 
 			// write the error data
 			Log.Debug(message);
-
-			// return the GUID
-			return guid;
 		}
 
 		public static void LogInfo(CRMException CRMException)
 		{
 			String guid;
-			String message = BuildExceptionMessage(CRMException, out guid);
+			String message = BuildExceptionMessage(CRMException);
 
 			if (Log.IsInfoEnabled)
 			{
@@ -125,17 +107,14 @@ namespace Gabriels.CRM.Common.Logging
 		/// <param name="CRMException">The <see cref="CRMException"/> to write error details about.</param>
 		/// <param name="GUID">A <see cref="Guid"/> uniquely associated with the exception.</param>
 		/// <returns>A string with the formatted details of the exception.</returns>
-		public static String FormatExceptionDetails(CRMException CRMException, String GUID)
+		public static String FormatExceptionDetails(CRMException CRMException)
 		{
 			// initialize a new string builder to write the exception details to
 			StringBuilder sb = new StringBuilder();
 
-			CRMException.PopulateFields(GUID);
+			CRMException.PopulateFields();
 
 			// add the error details
-			sb.AppendLine("Occurred At         :: " + CRMException.OcurredAt);
-			sb.AppendLine("Error ID            :: " + CRMException.GUID);
-			sb.AppendLine("----------------------");
 			sb.AppendLine(CRMException.ExceptionMessage);
 
 			return sb.ToString();

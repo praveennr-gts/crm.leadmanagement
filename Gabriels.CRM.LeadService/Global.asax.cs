@@ -13,7 +13,6 @@ namespace Gabriels.CRM.LeadService
         {
             // Code that runs on application startup
             //Debugger.Break();
-            log4net.GlobalContext.Properties["CRM_LogPath"] = Server.MapPath("~");
             log4net.Config.XmlConfigurator.Configure();
             DbHelperSQL.ConnectionString = BaseConfiguration.CRMConnectionString;
 

@@ -57,7 +57,6 @@ namespace LeadManagement.ajax
 		internal const string DeleteContacts = "DeleteContacts";
 		internal const string ConvertContactToLead = "ConvertContactToLead";
 		private const string GetContactRelationshipTypes = "GetContactRelationshipTypes";
-		private const string GetContactCompaniesByIdWebsite = "GetContactCompaniesByIdWebsite";
 		private const string GetContactCompaniesBySearchTerm = "GetContactCompaniesBySearchTerm";
 		private const string GetContactTypesByIdWebsite = "GetContactTypesByIdWebsite";
 		private const string GetContactTypesByIdContact = "GetContactTypesByIdContact";
@@ -670,7 +669,8 @@ namespace LeadManagement.ajax
 
 						try
 						{
-							ExceptionLogger.LogException(new CRMException($"AddContact JSON [{contactData}]"));
+							ExceptionLogger.LogInfo(new CRMException($"AddContact JSON [{contactData}]"));
+
 							var contact = (Contact)LeadManagementHelper.Deserialize(contactData, typeof(Contact));
 
 							// can we switch here to call processAddLead if one of the contact types selected is lead?
@@ -717,7 +717,8 @@ namespace LeadManagement.ajax
 
 						try
 						{
-							ExceptionLogger.LogException(new CRMException($"UpdateContact JSON [{contactData}]"));
+							ExceptionLogger.LogInfo(new CRMException($"UpdateContact JSON [{contactData}]"));
+
 							var contact = (Contact)LeadManagementHelper.Deserialize(contactData, typeof(Contact));
 
 							// we can switch here to call processAddLead if one of the contact types selected is lead?

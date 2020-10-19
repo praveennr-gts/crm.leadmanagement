@@ -1,0 +1,65 @@
+IF NOT EXISTS (
+		SELECT TOP 1 1
+		FROM INFORMATION_SCHEMA.COLUMNS
+		WHERE TABLE_NAME = 'InternalProcessing_Cache_Agent'
+			AND COLUMN_NAME = 'AgentAddressCity'
+		)
+BEGIN
+	ALTER TABLE InternalProcessing_Cache_Agent ADD AgentAddressCity VARCHAR(500)
+END
+GO
+
+IF NOT EXISTS (
+		SELECT TOP 1 1
+		FROM INFORMATION_SCHEMA.COLUMNS
+		WHERE TABLE_NAME = 'InternalProcessing_Cache_Agent'
+			AND COLUMN_NAME = 'AgentAddressState'
+		)
+BEGIN
+	ALTER TABLE InternalProcessing_Cache_Agent ADD AgentAddressState VARCHAR(500)
+END
+GO
+
+IF NOT EXISTS (
+		SELECT TOP 1 1
+		FROM INFORMATION_SCHEMA.COLUMNS
+		WHERE TABLE_NAME = 'InternalProcessing_Cache_Agent'
+			AND COLUMN_NAME = 'AgentCountry'
+		)
+BEGIN
+	ALTER TABLE InternalProcessing_Cache_Agent ADD AgentCountry VARCHAR(500)
+END
+GO
+
+IF NOT EXISTS (
+		SELECT TOP 1 1
+		FROM INFORMATION_SCHEMA.COLUMNS
+		WHERE TABLE_NAME = 'Cache_Agent'
+			AND COLUMN_NAME = 'AgentAddressCity'
+		)
+BEGIN
+	ALTER TABLE Cache_Agent ADD AgentAddressCity VARCHAR(500)
+END
+GO
+
+IF NOT EXISTS (
+		SELECT TOP 1 1
+		FROM INFORMATION_SCHEMA.COLUMNS
+		WHERE TABLE_NAME = 'Cache_Agent'
+			AND COLUMN_NAME = 'AgentAddressState'
+		)
+BEGIN
+	ALTER TABLE Cache_Agent ADD AgentAddressState VARCHAR(500)
+END
+GO
+
+IF NOT EXISTS (
+		SELECT TOP 1 1
+		FROM INFORMATION_SCHEMA.COLUMNS
+		WHERE TABLE_NAME = 'Cache_Agent'
+			AND COLUMN_NAME = 'AgentCountry'
+		)
+BEGIN
+	ALTER TABLE Cache_Agent ADD AgentCountry VARCHAR(500)
+END
+GO
