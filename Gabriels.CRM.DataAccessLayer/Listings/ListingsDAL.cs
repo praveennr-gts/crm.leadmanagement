@@ -278,17 +278,17 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 				queryContainer = SetAccountHierarchyIdClientFilter(accountHierarchyList, idClients, listingsQueryType);
 			}
 
-			bool onlyCompanyListings;
+			var onlyBrokerListings = false;
 			if (filters.ContainsKey("onlycompanylistings") &&
-			    bool.TryParse(filters["onlycompanylistings"].ToString(), out onlyCompanyListings) &&
-			    onlyCompanyListings)
+			    bool.TryParse(filters["onlycompanylistings"].ToString(), out var onlyCompanyListings) &&
+			    onlyCompanyListings ||
+				filters.ContainsKey("onlybrokerlistings") &&
+				bool.TryParse(filters["onlybrokerlistings"].ToString(), out onlyBrokerListings) &&
+				onlyBrokerListings)
 			{
 				var companyListingsQuery = _listingSearchFilterProvider.GetDataSourceTypeFilter("Broker Listings");
 
-				bool onlyBrokerListings;
-				if (!filters.ContainsKey("onlybrokerlistings") ||
-				   ! bool.TryParse(filters["onlybrokerlistings"].ToString(), out onlyBrokerListings) ||
-				    !onlyBrokerListings)
+				if (!onlyBrokerListings)
 				{
 					companyListingsQuery = companyListingsQuery ||
 					                       _listingSearchFilterProvider.GetExistBrokerIdFilter(true) ||

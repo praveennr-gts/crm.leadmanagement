@@ -1,0 +1,627 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xs:schema xmlns:tns="http://tempuri.org/" elementFormDefault="qualified" targetNamespace="http://tempuri.org/" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd2" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByEndecaIds.Request" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd6" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByEndecaIds.Response" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd11" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByRegionIds.Request" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd12" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByRegionIds.Response" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd13" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.BySeoPaths.WithoutCount.Request" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd14" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.BySeoPaths.WithoutCount.Response" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd15" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.BySeoPaths.WithCount.Request" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd23" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.BySeoPaths.WithCount.Response" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd24" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByName.WithoutCount.Request" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd25" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByName.WithoutCount.Response" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd26" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByName.WithCount.Request" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd28" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByName.WithCount.Response" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd29" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.InCircle.WithoutCount.Request" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd31" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.InCircle.WithoutCount.Response" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd34" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.InCircle.WithCount.Request" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd36" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.InCircle.WithCount.Response" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd38" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.InRectangle.WithoutCount.Request" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd40" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.InRectangle.WithoutCount.Response" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd41" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.InRectangle.WithCount.Request" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd42" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.InRectangle.WithCount.Response" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd43" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.AtLocation.WithCount.Request" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd44" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.AtLocation.WithCount.Response" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd45" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.ClosestTo.Center.Request" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd46" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.ClosestTo.Center.Response" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd48" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.ClosestTo.RectangleCenter.Request" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd49" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.ClosestTo.RectangleCenter.Response" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd50" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLevel.WithCount.Request" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd52" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLevel.WithCount.Response" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd53" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByCityId.Request" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd54" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByCityId.Response" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd55" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByParentIdAndSrLevel.WithoutCount.Request" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd56" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByParentIdAndSrLevel.WithoutCount.Response" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd57" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByParentIdAndSrLevel.WithCount.Request" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd58" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByParentIdAndSrLevel.WithCount.Response" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd59" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByAbbreviation.Country.Request" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd60" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByAbbreviation.Country.Response" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd61" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByAbbreviation.State.Request" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd62" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByAbbreviation.State.Response" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd63" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.CustomRegions.ByIds.Request" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd64" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.CustomRegions.ByIds.Response" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd65" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Zips.ByNames.Request" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd66" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Zips.ByNames.Response" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd67" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Endeca.IdBySeoPath.Request" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd68" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Endeca.IdBySeoPath.Response" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd69" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Dimensions.ByDimensionIds.Request" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd70" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Dimensions.ByDimensionIds.Response" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd71" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Dimensions.ByNamesAndParentNames.Request" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd72" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Dimensions.ByNamesAndParentNames.Response" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd73" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Dimensions.ByParentName.Request" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd74" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Dimensions.ByParentName.Response" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd75" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Dimensions.BySeoPaths.Request" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd76" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Dimensions.BySeoPaths.Response" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd77" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Dimensions.Translated.SeoPaths.Request" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd79" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Dimensions.Translated.SeoPaths.Response" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd80" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Dimensions.Translated.Dimensions.Request" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd81" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Dimensions.Translated.Dimensions.Response" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd82" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.RegionIdsWithHasChildrenFlag.Request" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd83" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.RegionIdsWithHasChildrenFlag.Response" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd84" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.IsParentForRegionId.Request" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd85" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.IsParentForRegionId.Response" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd86" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByParentRegionIds.Request" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd87" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByParentRegionIds.Response" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd88" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.SchoolDistricts.DirectChildRegionsByParent.Request" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd89" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.SchoolDistricts.DirectChildRegionsByParent.Response" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd91" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.SchoolDistricts.ByCountyId.Request" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd92" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.SchoolDistricts.ByCountyId.Response" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd93" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.SchoolDistricts.ByCityId.Request" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd94" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.SchoolDistricts.ByCityId.Response" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd95" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.SchoolDistricts.BySeoPaths.WithCount.Request" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd96" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.SchoolDistricts.BySeoPaths.WithCount.Response" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd97" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.SchoolDistricts.BySeoPaths.WithoutCount.Request" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd98" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.SchoolDistricts.BySeoPaths.WithoutCount.Response" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd99" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.SchoolDistricts.ByName.Request" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd100" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.SchoolDistricts.ByName.Response" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd101" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.SchoolDistricts.ClosestToCenter.Request" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd102" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.SchoolDistricts.ClosestToCenter.Response" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd103" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.TranslatedRegionSeoPaths.ByRegionIds.Request" />
+  <xs:import schemaLocation="http://client-xcelerate.dx-production.gabriels.net/RENO/v8.4.0/DXService.svc?xsd=xsd104" namespace="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.TranslatedRegionSeoPaths.ByRegionIds.Response" />
+  <xs:element name="GetRegionsByEndecaIds">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q1="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByEndecaIds.Request" minOccurs="0" name="request" nillable="true" type="q1:RegionsByEndecaIdsRequest" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetRegionsByEndecaIdsResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q2="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByEndecaIds.Response" minOccurs="0" name="GetRegionsByEndecaIdsResult" nillable="true" type="q2:RegionsByEndecaIdsResponse" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetRegionsByRegionIds">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q3="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByRegionIds.Request" minOccurs="0" name="request" nillable="true" type="q3:RegionsByRegionIdsRequest" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetRegionsByRegionIdsResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q4="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByRegionIds.Response" minOccurs="0" name="GetRegionsByRegionIdsResult" nillable="true" type="q4:RegionsByRegionIdsResponse" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetRegionsBySeoPaths">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q5="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.BySeoPaths.WithoutCount.Request" minOccurs="0" name="request" nillable="true" type="q5:RegionsBySeoPathsRequest" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetRegionsBySeoPathsResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q6="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.BySeoPaths.WithoutCount.Response" minOccurs="0" name="GetRegionsBySeoPathsResult" nillable="true" type="q6:RegionsBySeoPathsResponse" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetRegionsBySeoPathsWithCount">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q7="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.BySeoPaths.WithCount.Request" minOccurs="0" name="request" nillable="true" type="q7:RegionsBySeoPathsWithCountRequest" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetRegionsBySeoPathsWithCountResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q8="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.BySeoPaths.WithCount.Response" minOccurs="0" name="GetRegionsBySeoPathsWithCountResult" nillable="true" type="q8:RegionsBySeoPathsWithCountResponse" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetRegionsByName">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q9="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByName.WithoutCount.Request" minOccurs="0" name="request" nillable="true" type="q9:RegionsByNameRequest" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetRegionsByNameResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q10="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByName.WithoutCount.Response" minOccurs="0" name="GetRegionsByNameResult" nillable="true" type="q10:RegionsByNameResponse" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetRegionsByNameWithCount">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q11="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByName.WithCount.Request" minOccurs="0" name="request" nillable="true" type="q11:RegionsByNameWithCountRequest" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetRegionsByNameWithCountResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q12="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByName.WithCount.Response" minOccurs="0" name="GetRegionsByNameWithCountResult" nillable="true" type="q12:RegionsByNameWithCountResponse" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetRegionsLocatedInCircle">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q13="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.InCircle.WithoutCount.Request" minOccurs="0" name="request" nillable="true" type="q13:RegionsLocatedInCircleRequest" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetRegionsLocatedInCircleResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q14="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.InCircle.WithoutCount.Response" minOccurs="0" name="GetRegionsLocatedInCircleResult" nillable="true" type="q14:RegionsLocatedInCircleResponse" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetRegionsLocatedInCircleWithCount">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q15="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.InCircle.WithCount.Request" minOccurs="0" name="request" nillable="true" type="q15:RegionsLocatedInCircleWithCountRequest" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetRegionsLocatedInCircleWithCountResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q16="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.InCircle.WithCount.Response" minOccurs="0" name="GetRegionsLocatedInCircleWithCountResult" nillable="true" type="q16:RegionsLocatedInCircleWithCountResponse" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetRegionsLocatedInRectangle">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q17="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.InRectangle.WithoutCount.Request" minOccurs="0" name="request" nillable="true" type="q17:RegionsLocatedInRectangleRequest" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetRegionsLocatedInRectangleResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q18="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.InRectangle.WithoutCount.Response" minOccurs="0" name="GetRegionsLocatedInRectangleResult" nillable="true" type="q18:RegionsLocatedInRectangleResponse" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetRegionsLocatedInRectangleWithCount">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q19="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.InRectangle.WithCount.Request" minOccurs="0" name="request" nillable="true" type="q19:RegionsLocatedInRectangleWithCountRequest" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetRegionsLocatedInRectangleWithCountResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q20="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.InRectangle.WithCount.Response" minOccurs="0" name="GetRegionsLocatedInRectangleWithCountResult" nillable="true" type="q20:RegionsLocatedInRectangleWithCountResponse" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetRegionsAtLocationWithCount">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q21="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.AtLocation.WithCount.Request" minOccurs="0" name="request" nillable="true" type="q21:RegionsAtLocationWithCountRequest" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetRegionsAtLocationWithCountResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q22="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.AtLocation.WithCount.Response" minOccurs="0" name="GetRegionsAtLocationWithCountResult" nillable="true" type="q22:RegionsAtLocationWithCountResponse" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetClosestRegionToCenter">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q23="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.ClosestTo.Center.Request" minOccurs="0" name="request" nillable="true" type="q23:ClosestRegionToCenterRequest" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetClosestRegionToCenterResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q24="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.ClosestTo.Center.Response" minOccurs="0" name="GetClosestRegionToCenterResult" nillable="true" type="q24:ClosestRegionToCenterResponse" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetClosestRegionToRectangleCenter">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q25="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.ClosestTo.RectangleCenter.Request" minOccurs="0" name="request" nillable="true" type="q25:ClosestRegionToRectangleCenterRequest" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetClosestRegionToRectangleCenterResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q26="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLocation.ClosestTo.RectangleCenter.Response" minOccurs="0" name="GetClosestRegionToRectangleCenterResult" nillable="true" type="q26:ClosestRegionToRectangleCenterResponse" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetRegionsByLevelWithCount">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q27="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLevel.WithCount.Request" minOccurs="0" name="request" nillable="true" type="q27:RegionsByLevelWithCountRequest" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetRegionsByLevelWithCountResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q28="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByLevel.WithCount.Response" minOccurs="0" name="GetRegionsByLevelWithCountResult" nillable="true" type="q28:RegionsByLevelWithCountResponse" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetCountiesByCityIds">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q29="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByCityId.Request" minOccurs="0" name="request" nillable="true" type="q29:CountiesByCityIdsRequest" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetCountiesByCityIdsResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q30="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByCityId.Response" minOccurs="0" name="GetCountiesByCityIdsResult" nillable="true" type="q30:CountiesByCityIdsResponse" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetRegionsByParentIdAndSrLevel">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q31="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByParentIdAndSrLevel.WithoutCount.Request" minOccurs="0" name="request" nillable="true" type="q31:RegionsByParentIdAndSrLevelRequest" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetRegionsByParentIdAndSrLevelResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q32="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByParentIdAndSrLevel.WithoutCount.Response" minOccurs="0" name="GetRegionsByParentIdAndSrLevelResult" nillable="true" type="q32:RegionsByParentIdAndSrLevelResponse" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetRegionsByParentIdAndSrLevelWithCount">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q33="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByParentIdAndSrLevel.WithCount.Request" minOccurs="0" name="request" nillable="true" type="q33:RegionsByParentIdAndSrLevelWithCountRequest" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetRegionsByParentIdAndSrLevelWithCountResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q34="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByParentIdAndSrLevel.WithCount.Response" minOccurs="0" name="GetRegionsByParentIdAndSrLevelWithCountResult" nillable="true" type="q34:RegionsByParentIdAndSrLevelWithCountResponse" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetCountryRegionsByCountryAbbreviations">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q35="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByAbbreviation.Country.Request" minOccurs="0" name="request" nillable="true" type="q35:CountryRegionsByCountryAbbreviationsRequest" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetCountryRegionsByCountryAbbreviationsResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q36="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByAbbreviation.Country.Response" minOccurs="0" name="GetCountryRegionsByCountryAbbreviationsResult" nillable="true" type="q36:CountryRegionsByCountryAbbreviationsResponse" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetStateRegionsByStateAbbreviations">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q37="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByAbbreviation.State.Request" minOccurs="0" name="request" nillable="true" type="q37:StateRegionsByStateAbbreviationsRequest" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetStateRegionsByStateAbbreviationsResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q38="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByAbbreviation.State.Response" minOccurs="0" name="GetStateRegionsByStateAbbreviationsResult" nillable="true" type="q38:StateRegionsByStateAbbreviationsResponse" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetCustomRegionsByIds">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q39="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.CustomRegions.ByIds.Request" minOccurs="0" name="request" nillable="true" type="q39:CustomRegionsByIdsRequest" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetCustomRegionsByIdsResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q40="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.CustomRegions.ByIds.Response" minOccurs="0" name="GetCustomRegionsByIdsResult" nillable="true" type="q40:CustomRegionsByIdsResponse" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetZipsByNames">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q41="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Zips.ByNames.Request" minOccurs="0" name="request" nillable="true" type="q41:ZipsByNamesRequest" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetZipsByNamesResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q42="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Zips.ByNames.Response" minOccurs="0" name="GetZipsByNamesResult" nillable="true" type="q42:ZipsByNamesResponse" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetEndecaIdBySeoPath">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q43="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Endeca.IdBySeoPath.Request" minOccurs="0" name="request" nillable="true" type="q43:EndecaIdBySeoPathRequest" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetEndecaIdBySeoPathResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q44="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Endeca.IdBySeoPath.Response" minOccurs="0" name="GetEndecaIdBySeoPathResult" nillable="true" type="q44:EndecaIdBySeoPathResponse" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetDimensionsByDimensionIds">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q45="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Dimensions.ByDimensionIds.Request" minOccurs="0" name="request" nillable="true" type="q45:DimensionsByDimensionIdsRequest" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetDimensionsByDimensionIdsResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q46="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Dimensions.ByDimensionIds.Response" minOccurs="0" name="GetDimensionsByDimensionIdsResult" nillable="true" type="q46:DimensionsByDimensionIdsResponse" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetDimensionsByNamesAndParentNames">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q47="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Dimensions.ByNamesAndParentNames.Request" minOccurs="0" name="request" nillable="true" type="q47:DimensionsByNamesAndParentNamesRequest" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetDimensionsByNamesAndParentNamesResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q48="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Dimensions.ByNamesAndParentNames.Response" minOccurs="0" name="GetDimensionsByNamesAndParentNamesResult" nillable="true" type="q48:DimensionsByNamesAndParentNamesResponse" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetDimensionsByParentName">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q49="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Dimensions.ByParentName.Request" minOccurs="0" name="request" nillable="true" type="q49:DimensionsByParentNameRequest" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetDimensionsByParentNameResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q50="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Dimensions.ByParentName.Response" minOccurs="0" name="GetDimensionsByParentNameResult" nillable="true" type="q50:DimensionsByParentNameResponse" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetDimensionsBySeoPaths">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q51="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Dimensions.BySeoPaths.Request" minOccurs="0" name="request" nillable="true" type="q51:DimensionsBySeoPathsRequest" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetDimensionsBySeoPathsResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q52="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Dimensions.BySeoPaths.Response" minOccurs="0" name="GetDimensionsBySeoPathsResult" nillable="true" type="q52:DimensionsBySeoPathsResponse" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetTranslatedDimensionSeoPaths">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q53="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Dimensions.Translated.SeoPaths.Request" minOccurs="0" name="request" nillable="true" type="q53:TranslatedDimensionSeoPathsRequest" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetTranslatedDimensionSeoPathsResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q54="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Dimensions.Translated.SeoPaths.Response" minOccurs="0" name="GetTranslatedDimensionSeoPathsResult" nillable="true" type="q54:TranslatedDimensionSeoPathsResponse" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetTranslatedDimensionsFromSeoPaths">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q55="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Dimensions.Translated.Dimensions.Request" minOccurs="0" name="request" nillable="true" type="q55:TranslatedDimensionsFromSeoPathsRequest" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetTranslatedDimensionsFromSeoPathsResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q56="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Dimensions.Translated.Dimensions.Response" minOccurs="0" name="GetTranslatedDimensionsFromSeoPathsResult" nillable="true" type="q56:TranslatedDimensionsFromSeoPathsResponse" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetRegionIdsWithHasChildrenWithCountFlagByRegionIds">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q57="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.RegionIdsWithHasChildrenFlag.Request" minOccurs="0" name="request" nillable="true" type="q57:RegionIdsWithHasChildrenWithCountFlagByRegionIdsRequest" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetRegionIdsWithHasChildrenWithCountFlagByRegionIdsResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q58="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.RegionIdsWithHasChildrenFlag.Response" minOccurs="0" name="GetRegionIdsWithHasChildrenWithCountFlagByRegionIdsResult" nillable="true" type="q58:RegionIdsWithHasChildrenWithCountFlagByRegionIdsResponse" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetIsParentForRegionId">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q59="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.IsParentForRegionId.Request" minOccurs="0" name="request" nillable="true" type="q59:IsParentForRegionIdRequest" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetIsParentForRegionIdResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q60="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.IsParentForRegionId.Response" minOccurs="0" name="GetIsParentForRegionIdResult" nillable="true" type="q60:IsParentForRegionIdResponse" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetClosestParentByParentRegionIds">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q61="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByParentRegionIds.Request" minOccurs="0" name="request" nillable="true" type="q61:ClosestParentByParentRegionIdsRequest" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetClosestParentByParentRegionIdsResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q62="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.Regions.ByParentRegionIds.Response" minOccurs="0" name="GetClosestParentByParentRegionIdsResult" nillable="true" type="q62:ClosestParentByParentRegionIdsResponse" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetSchoolDistrictWithCountDirectChildRegionsByParent">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q63="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.SchoolDistricts.DirectChildRegionsByParent.Request" minOccurs="0" name="request" nillable="true" type="q63:SchoolDistrictWithCountDirectChildRegionsByParentRequest" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetSchoolDistrictWithCountDirectChildRegionsByParentResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q64="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.SchoolDistricts.DirectChildRegionsByParent.Response" minOccurs="0" name="GetSchoolDistrictWithCountDirectChildRegionsByParentResult" nillable="true" type="q64:SchoolDistrictWithCountDirectChildRegionsByParentResponse" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetSchoolDistrictsWithCountByCountyId">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q65="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.SchoolDistricts.ByCountyId.Request" minOccurs="0" name="request" nillable="true" type="q65:SchoolDistrictsWithCountByCountyIdRequest" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetSchoolDistrictsWithCountByCountyIdResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q66="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.SchoolDistricts.ByCountyId.Response" minOccurs="0" name="GetSchoolDistrictsWithCountByCountyIdResult" nillable="true" type="q66:SchoolDistrictsWithCountByCountyIdResponse" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetSchoolDistrictsWithCountByCityId">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q67="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.SchoolDistricts.ByCityId.Request" minOccurs="0" name="request" nillable="true" type="q67:SchoolDistrictsWithCountByCityIdRequest" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetSchoolDistrictsWithCountByCityIdResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q68="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.SchoolDistricts.ByCityId.Response" minOccurs="0" name="GetSchoolDistrictsWithCountByCityIdResult" nillable="true" type="q68:SchoolDistrictsWithCountByCityIdResponse" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetSchoolDistrictsWithCountBySeoPaths">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q69="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.SchoolDistricts.BySeoPaths.WithCount.Request" minOccurs="0" name="request" nillable="true" type="q69:SchoolDistrictsWithCountBySeoPathsRequest" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetSchoolDistrictsWithCountBySeoPathsResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q70="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.SchoolDistricts.BySeoPaths.WithCount.Response" minOccurs="0" name="GetSchoolDistrictsWithCountBySeoPathsResult" nillable="true" type="q70:SchoolDistrictsWithCountBySeoPathsResponse" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetSchoolDistrictsBySeoPaths">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q71="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.SchoolDistricts.BySeoPaths.WithoutCount.Request" minOccurs="0" name="request" nillable="true" type="q71:SchoolDistrictsBySeoPathsRequest" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetSchoolDistrictsBySeoPathsResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q72="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.SchoolDistricts.BySeoPaths.WithoutCount.Response" minOccurs="0" name="GetSchoolDistrictsBySeoPathsResult" nillable="true" type="q72:SchoolDistrictsBySeoPathsResponse" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetSchoolDistrictsWithCountByName">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q73="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.SchoolDistricts.ByName.Request" minOccurs="0" name="request" nillable="true" type="q73:SchoolDistrictsWithCountByNameRequest" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetSchoolDistrictsWithCountByNameResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q74="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.SchoolDistricts.ByName.Response" minOccurs="0" name="GetSchoolDistrictsWithCountByNameResult" nillable="true" type="q74:SchoolDistrictsWithCountByNameResponse" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetClosestToCenterSchoolDistrictWithCount">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q75="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.SchoolDistricts.ClosestToCenter.Request" minOccurs="0" name="request" nillable="true" type="q75:ClosestToCenterSchoolDistrictWithCountRequest" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetClosestToCenterSchoolDistrictWithCountResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q76="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.SchoolDistricts.ClosestToCenter.Response" minOccurs="0" name="GetClosestToCenterSchoolDistrictWithCountResult" nillable="true" type="q76:ClosestToCenterSchoolDistrictWithCountResponse" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetTranslatedRegionSeoPathsByRegionIds">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q77="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.TranslatedRegionSeoPaths.ByRegionIds.Request" minOccurs="0" name="request" nillable="true" type="q77:TranslatedRegionSeoPathsByRegionIdsRequest" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetTranslatedRegionSeoPathsByRegionIdsResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q78="http://schemas.datacontract.org/2004/07/Application.ResponseGetters.Specialized.TranslatedRegionSeoPaths.ByRegionIds.Response" minOccurs="0" name="GetTranslatedRegionSeoPathsByRegionIdsResult" nillable="true" type="q78:TranslatedRegionSeoPathsByRegionIdsResponse" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

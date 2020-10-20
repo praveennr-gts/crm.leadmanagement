@@ -127,6 +127,8 @@ namespace Gabriels.CRM.LeadManagement
         }
         public void Deserialize(string Request)
         {
+			if(string.IsNullOrEmpty(Request)) return;
+
             Dictionary<string, object> temp = (Dictionary<string, object>)LeadManagementHelper.Deserialize(Request, typeof(Dictionary<string, object>));
             
             foreach (string key in temp.Keys)

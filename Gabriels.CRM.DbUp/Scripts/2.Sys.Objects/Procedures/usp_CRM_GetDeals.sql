@@ -28,6 +28,7 @@ BEGIN
 		,@AccountHierarchy NVARCHAR(200)
 		,@IdWebsite INT
 		,@IdAppUser INT
+		,@SubChildRole BIT = 0
 
 	SELECT @IdAccountGroup = a.IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(a.IdAccountGroup, a.IdAccount)
@@ -65,7 +66,10 @@ BEGIN
 		AND R.RoleName IN (
 			'Clearing Center Manager'
 			,'City Realty Manager'
-			)		
+			)	
+			
+	IF (@ChildRole = 'Clearing Center Consultant')
+	SET @SubChildRole = 1
 
 	IF (@ChildRole IS NOT NULL)
 		INSERT INTO @TeamAgents
@@ -77,6 +81,20 @@ BEGIN
 		WHERE AC.IdAccountGroup = @IdAccountGroup
 			AND AC.IdAccount = @IdAccount
 			AND R.RoleName = @ChildRole
+			AND AC.DefaultContext = 1
+			AND AC.Active = 'Y'
+
+		UNION 
+
+		SELECT AC.IdAgent
+			,AC.IdAppUser
+		FROM dbo.vw_AppUser_AppUserContexts AC 
+		INNER JOIN AppUser_Context_Roles ACR ON AC.IdAppUserContext = ACR.IdAppUserContext
+		INNER JOIN Roles R ON ACR.IdRole = R.IdRole
+		WHERE AC.IdAccountGroup = @IdAccountGroup
+			AND AC.IdAccount = @IdAccount
+			AND R.RoleName IN('City Realty Manager', 'City Realty Consultant')
+			AND @SubChildRole = 1
 			AND AC.DefaultContext = 1
 			AND AC.Active = 'Y'
 
