@@ -217,7 +217,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Configuration
 			var configurationDAL = new Mock<IConfigurationDAL>();
 			var configurationBL = new ConfigurationBL(configurationDAL.Object);
 
-			configurationDAL.Setup(dal => dal.GetPropertyTypesAsync()).Returns(Task.FromResult<IEnumerable<PropertyTypeInfo>>(new List<PropertyTypeInfo>()));
+			configurationDAL.Setup(dal => dal.GetPropertyTypesAsync(It.IsAny<int>())).Returns(Task.FromResult<IEnumerable<PropertyTypeInfo>>(new List<PropertyTypeInfo>()));
 
 			//Act
 			var result = configurationBL.GetPropertyTypesAsync();
@@ -233,7 +233,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Configuration
 			var configurationDAL = new Mock<IConfigurationDAL>();
 			var configurationBL = new ConfigurationBL(configurationDAL.Object);
 
-			configurationDAL.Setup(dal => dal.GetLifeStylesAsync()).Returns(Task.FromResult<IEnumerable<LifeStyleInfo>>(new List<LifeStyleInfo>()));
+			configurationDAL.Setup(dal => dal.GetLifeStylesAsync(It.IsAny<int>())).Returns(Task.FromResult<IEnumerable<LifeStyleInfo>>(new List<LifeStyleInfo>()));
 
 			//Act
 			var result = configurationBL.GetLifeStylesAsync();
