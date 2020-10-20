@@ -14,27 +14,90 @@ CREATE PROCEDURE [dbo].[usp_Utility_UpdatePropertyWebsiteRequest] @IdRequest INT
 	,@WebsiteUrl VARCHAR(500)
 	,@UserName VARCHAR(500)
 	,@Password VARCHAR(500)
+	,@RequestType INT = NULL
 AS
 BEGIN
-	UPDATE PropertyWebsiteRequest
-	SET ResponseLog = @ResponseLog
-		,ProcessStatus = @ProcessStatus
-	WHERE IdRequest = @IdRequest
+	IF @RequestType = 3
+	BEGIN
+		UPDATE PropertyWebsiteRequest
+		SET RequestType = @RequestType
+		WHERE IdRequest = @IdRequest
 
-	UPDATE a
-	SET a.ResponseLog = @ResponseLog
-		,a.ProcessStatus = @ProcessStatus
-		,a.WebsiteUrl = @WebsiteUrl
-		,a.Username = @UserName
-		,a.Password = @Password
-		,a.DedicatedDomain = ISNULL(b.DomainName, a.DedicatedDomain)
-		,a.IdTemplate = b.IdTemplate
-	FROM Listing_PropertyWebsite a
-	INNER JOIN PropertyWebsiteRequest b ON (
-			a.IdListing = b.IdListing
-			OR REPLACE(a.IdListing, '-offline', '') = b.IdListing
+		INSERT INTO Archive_Listing_PropertyWebsite (
+			IdPropertyWebsite
+			,IdListing
+			,ProcessStatus
+			,WebsiteUrl
+			,DedicatedDomain
+			,Username
+			,Password
+			,ResponseLog
+			,DateCreated
+			,DateExpired
+			,SiteSettings
+			,IdTemplate
+			,IncludeBilling
+			,InitialDedicatedDomain
+			,RenewedDate
+			,RedirectURL
+			,DateAddedInitialDedicatedDomain
+			,DateDeleted
 			)
-		AND b.IdRequest = @IdRequest
+		SELECT A.IdPropertyWebsite
+			,A.IdListing
+			,A.ProcessStatus
+			,A.WebsiteUrl
+			,A.DedicatedDomain
+			,A.Username
+			,A.Password
+			,A.ResponseLog
+			,A.DateCreated
+			,A.DateExpired
+			,A.SiteSettings
+			,A.IdTemplate
+			,A.IncludeBilling
+			,A.InitialDedicatedDomain
+			,A.RenewedDate
+			,A.RedirectURL
+			,A.DateAddedInitialDedicatedDomain
+			,GETDATE()
+		FROM Listing_PropertyWebsite A
+		INNER JOIN PropertyWebsiteRequest B ON (
+				A.IdListing = B.IdListing
+				OR REPLACE(A.IdListing, '-offline', '') = B.IdListing
+				)
+			AND B.IdRequest = @IdRequest
+
+		DELETE A
+		FROM Listing_PropertyWebsite A
+		INNER JOIN PropertyWebsiteRequest B ON (
+				A.IdListing = B.IdListing
+				OR REPLACE(A.IdListing, '-offline', '') = B.IdListing
+				)
+			AND B.IdRequest = @IdRequest
+	END
+	ELSE
+	BEGIN
+		UPDATE PropertyWebsiteRequest
+		SET ResponseLog = @ResponseLog
+			,ProcessStatus = @ProcessStatus
+		WHERE IdRequest = @IdRequest
+
+		UPDATE a
+		SET a.ResponseLog = @ResponseLog
+			,a.ProcessStatus = @ProcessStatus
+			,a.WebsiteUrl = @WebsiteUrl
+			,a.Username = @UserName
+			,a.Password = @Password
+			,a.DedicatedDomain = ISNULL(b.DomainName, a.DedicatedDomain)
+			,a.IdTemplate = b.IdTemplate
+		FROM Listing_PropertyWebsite a
+		INNER JOIN PropertyWebsiteRequest b ON (
+				a.IdListing = b.IdListing
+				OR REPLACE(a.IdListing, '-offline', '') = b.IdListing
+				)
+			AND b.IdRequest = @IdRequest
+	END
 
 	IF @ProcessStatus = - 1
 	BEGIN
