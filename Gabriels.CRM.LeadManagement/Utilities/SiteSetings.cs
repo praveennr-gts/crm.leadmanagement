@@ -87,6 +87,7 @@ namespace LeadManagement.Utilities
 		public string LogoUrl { get; private set; }
 		public string LoginBackgroundImageUrl { get; private set; }
 		public string LoginPageLayout { get; private set; }
+		public int BrandingHeight { get; private set; }
 		public string FavIconUrl { get; private set; }
 		public string GoogleMapKey { get; private set; }
 		private string Configuration { get; set; }
@@ -151,6 +152,7 @@ namespace LeadManagement.Utilities
 						LogoUrl = Convert.ToString(websiteDataReader["LogoUrl"]),
 						LoginBackgroundImageUrl = Convert.ToString(websiteDataReader["LoginBackgroundImageUrl"]),
 						LoginPageLayout = Convert.ToString(websiteDataReader["LoginPageLayout"]),
+						BrandingHeight = Convert.ToInt32(websiteDataReader["BrandingHeight"]),
 						FavIconUrl = Convert.ToString(websiteDataReader["FavIconUrl"]),
 						GoogleMapKey = Convert.ToString(websiteDataReader["GoogleMapKey"]),
 						Configuration = Convert.ToString(websiteDataReader["Configuration"]),
