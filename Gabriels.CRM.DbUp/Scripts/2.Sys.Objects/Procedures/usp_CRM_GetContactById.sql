@@ -476,32 +476,39 @@ BEGIN
 		,CommercialBudget
 		,IdPropertyPurpose
 		,dbo.[udf_CRM_GetContactBuyersRank](c.IdContact, NULL) AS 'Rank'
-	FROM ContactPreference c WITH (NOLOCK)
+	FROM BuyerPreference c WITH (NOLOCK)
 	LEFT JOIN dbo.Configuration_ContactStatus s WITH (NOLOCK) ON c.IdLevelOfInterest = s.IdContactStatus
 		AND s.IdWebsite = @IdWebsite_Status
 	WHERE Idcontact = @IdContact
 	ORDER BY LevelOfInterest
 
-	SELECT IdListing
+	SELECT IdSellerPreference
+		,IdListing
 		,Address1
 		,Address2
 		,Country
-		,STATE
+		,[State]
 		,City
 		,Zip
 		,Bedrooms
 		,Bathrooms
 		,MinPrice
 		,MaxPrice
+		,CASE 
+			WHEN ISNULL(IdListing, '') <> ''
+				THEN 1
+			ELSE 0
+			END Active
 	FROM SellerPreference WITH (NOLOCK)
 	WHERE IdContact = @IdContact
 	ORDER BY Address1
 
-	SELECT IdListing
+	SELECT IdRenterPreference
+		,IdListing
 		,Address1
 		,Address2
 		,Country
-		,STATE
+		,[State]
 		,City
 		,Zip
 		,Bedrooms
@@ -509,21 +516,32 @@ BEGIN
 		,MinPrice
 		,MaxPrice
 		,Budget
+		,CASE 
+			WHEN ISNULL(IdListing, '') <> ''
+				THEN 1
+			ELSE 0
+			END Active
 	FROM RenterPreference WITH (NOLOCK)
 	WHERE IdContact = @IdContact
 	ORDER BY Address1
 
-	SELECT IdListing
+	SELECT IdLandlordPreference
+		,IdListing
 		,Address1
 		,Address2
 		,Country
-		,STATE
+		,[State]
 		,City
 		,Zip
 		,Bedrooms
 		,Bathrooms
 		,MinPrice
 		,MaxPrice
+		,CASE 
+			WHEN ISNULL(IdListing, '') <> ''
+				THEN 1
+			ELSE 0
+			END Active
 	FROM LandlordPreference WITH (NOLOCK)
 	WHERE IdContact = @IdContact
 	ORDER BY Address1
@@ -639,11 +657,8 @@ BEGIN
 
 	SELECT SharedIdAppUser AS Value
 	FROM Contact_Users
-	WHERE IdContact=@IdContact
-
-
+	WHERE IdContact = @IdContact
 END
-
 GO
 
 GRANT EXEC

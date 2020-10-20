@@ -21,7 +21,6 @@ CREATE PROCEDURE [dbo].[usp_CRM_UpdateContact] @IdContact INT
 	,@Consultant VARCHAR(200) = NULL
 	,@ResidentialBudget DECIMAL(14, 2) = NULL
 	,@CommercialBudget DECIMAL(14, 2) = NULL
-	,@RenterBudget DECIMAL(14, 2) = NULL
 	,@Title VARCHAR(32) = NULL
 	,@Birthday DATE = NULL
 	,@Anniversary DATE = NULL
@@ -77,39 +76,9 @@ CREATE PROCEDURE [dbo].[usp_CRM_UpdateContact] @IdContact INT
 	,@ContactNotes ContactNoteTVP READONLY
 	,@IdLevelOfInterest INT = NULL
 	,@Referral DECIMAL(4, 2) = NULL
-	,@SellerIdListing NVARCHAR(25) = NULL
-	,@SellerAddress1 NVARCHAR(150) = NULL
-	,@SellerAddress2 NVARCHAR(150) = NULL
-	,@SellerCountry NVARCHAR(30) = NULL
-	,@SellerState NVARCHAR(50) = NULL
-	,@SellerCity NVARCHAR(50) = NULL
-	,@SellerZip NVARCHAR(20) = NULL
-	,@SellerBedrooms INT = NULL
-	,@SellerBathrooms INT = NULL
-	,@SellerMinPrice DECIMAL(18, 0) = NULL
-	,@SellerMaxPrice DECIMAL(18, 0) = NULL
-	,@RenterIdListing NVARCHAR(25) = NULL
-	,@RenterAddress1 NVARCHAR(150) = NULL
-	,@RenterAddress2 NVARCHAR(150) = NULL
-	,@RenterCountry NVARCHAR(30) = NULL
-	,@RenterState NVARCHAR(50) = NULL
-	,@RenterCity NVARCHAR(50) = NULL
-	,@RenterZip NVARCHAR(20) = NULL
-	,@RenterBedrooms INT = NULL
-	,@RenterBathrooms INT = NULL
-	,@RenterMinPrice DECIMAL(18, 0) = NULL
-	,@RenterMaxPrice DECIMAL(18, 0) = NULL
-	,@LandlordIdListing NVARCHAR(25) = NULL
-	,@LandlordAddress1 NVARCHAR(150) = NULL
-	,@LandlordAddress2 NVARCHAR(150) = NULL
-	,@LandlordCountry NVARCHAR(30) = NULL
-	,@LandlordState NVARCHAR(50) = NULL
-	,@LandlordCity NVARCHAR(50) = NULL
-	,@LandlordZip NVARCHAR(20) = NULL
-	,@LandlordBedrooms INT = NULL
-	,@LandlordBathrooms INT = NULL
-	,@LandlordMinPrice DECIMAL(18, 0) = NULL
-	,@LandlordMaxPrice DECIMAL(18, 0) = NULL
+	,@SellerPreference SellerPreferenceTVP READONLY
+	,@RenterPreference RenterPreferenceTVP READONLY
+	,@LandlordPreference LandlordPreferenceTVP READONLY
 	,@IdAppUserConsultant INT = NULL
 	,@SecondaryOwners SecondaryOwnerTVP readonly
 	,@SharedIdAppUsers IntTVP readonly
@@ -148,8 +117,10 @@ BEGIN
 		,@ClientIdWebsite INT
 		,@PrimaryEmail VARCHAR(100) = ''
 		,@IdAppuser INT = NULL
-	
-	SELECT @IdAppuser  = IdAppuser FROM AppUser_Contexts WHERE IdAppUserContext = @IdAppUserContext
+
+	SELECT @IdAppuser = IdAppuser
+	FROM AppUser_Contexts
+	WHERE IdAppUserContext = @IdAppUserContext
 
 	SELECT @IdContactStatusDefault = IdContactStatus
 	FROM Configuration_ContactStatus
@@ -211,7 +182,7 @@ BEGIN
 			)
 		SELECT @IdAgentAccount = IdAccount
 			,@AgentAccountHierarchy = AccountHierarchy
-		FROM AppUser_Contexts  WITH (NOLOCK)
+		FROM AppUser_Contexts WITH (NOLOCK)
 		WHERE IdAgent = @IdAgent
 			AND IdAccountGroup = @IdAccountGroup
 
@@ -694,8 +665,8 @@ BEGIN
 				,a.IdContactStatus = ISNULL(@IdContactStatus, a.IdContactStatus)
 				,a.AccountHierarchy = ISNULL(@AgentAccountHierarchy, @AccountHierarchy)
 			FROM Contact a
-			LEFT JOIN Contact_Users b
-			ON a.IdContact = b.IdContact AND b.SharedIdAppUser = @IdAppUser
+			LEFT JOIN Contact_Users b ON a.IdContact = b.IdContact
+				AND b.SharedIdAppUser = @IdAppUser
 			WHERE a.IdContact = @IdContact
 				AND (
 					a.IdAgent = ISNULL(@IdUser, a.IdAgent)
@@ -1431,12 +1402,11 @@ BEGIN
 					,@CommercialBudget = @CommercialBudget
 					,@IdPropertyPurpose = @IdPropertyPurpose
 			END
-			
+
 			---Contact SellerPreference
 			IF EXISTS (
 					SELECT TOP 1 1
-					FROM dbo.SellerPreference WITH (NOLOCK)
-					WHERE IdContact = @IdContact
+					FROM @SellerPreference
 					)
 				OR EXISTS (
 					SELECT TOP 1 1
@@ -1447,24 +1417,13 @@ BEGIN
 					)
 			BEGIN
 				EXEC usp_CRM_AddUpdateSellerPreference @IdContact = @IdContact
-					,@SellerIdListing = @SellerIdListing
-					,@SellerAddress1 = @SellerAddress1
-					,@SellerAddress2 = @SellerAddress2
-					,@SellerCountry = @SellerCountry
-					,@SellerState = @SellerState
-					,@SellerCity = @SellerCity
-					,@SellerZip = @SellerZip
-					,@SellerBedrooms = @SellerBedrooms
-					,@SellerBathrooms = @SellerBathrooms
-					,@SellerMinPrice = @SellerMinPrice
-					,@SellerMaxPrice = @SellerMaxPrice
+					,@SellerPreference = @SellerPreference
 			END
 
 			---Contact RenterPreference
 			IF EXISTS (
 					SELECT TOP 1 1
-					FROM dbo.RenterPreference WITH (NOLOCK)
-					WHERE IdContact = @IdContact
+					FROM @RenterPreference
 					)
 				OR EXISTS (
 					SELECT TOP 1 1
@@ -1475,25 +1434,13 @@ BEGIN
 					)
 			BEGIN
 				EXEC usp_CRM_AddUpdateRenterPreference @IdContact = @IdContact
-					,@RenterIdListing = @RenterIdListing
-					,@RenterAddress1 = @RenterAddress1
-					,@RenterAddress2 = @RenterAddress2
-					,@RenterCountry = @RenterCountry
-					,@RenterState = @RenterState
-					,@RenterCity = @RenterCity
-					,@RenterZip = @RenterZip
-					,@RenterBedrooms = @RenterBedrooms
-					,@RenterBathrooms = @RenterBathrooms
-					,@RenterMinPrice = @RenterMinPrice
-					,@RenterMaxPrice = @RenterMaxPrice
-					,@RenterBudget = @RenterBudget
+					,@RenterPreference = @RenterPreference
 			END
 
 			---Contact LandlordPreference
 			IF EXISTS (
 					SELECT TOP 1 1
-					FROM dbo.LandlordPreference WITH (NOLOCK)
-					WHERE IdContact = @IdContact
+					FROM @LandlordPreference
 					)
 				OR EXISTS (
 					SELECT TOP 1 1
@@ -1503,18 +1450,8 @@ BEGIN
 						AND CT.LeadType = 'Landlord'
 					)
 			BEGIN
-				EXEC usp_CRM_AddUpdateLanlordPreference @IdContact = @IdContact
-					,@LandlordIdListing = @LandlordIdListing
-					,@LandlordAddress1 = @LandlordAddress1
-					,@LandlordAddress2 = @LandlordAddress2
-					,@LandlordCountry = @LandlordCountry
-					,@LandlordState = @LandlordState
-					,@LandlordCity = @LandlordCity
-					,@LandlordZip = @LandlordZip
-					,@LandlordBedrooms = @LandlordBedrooms
-					,@LandlordBathrooms = @LandlordBathrooms
-					,@LandlordMinPrice = @LandlordMinPrice
-					,@LandlordMaxPrice = @LandlordMaxPrice
+				EXEC usp_CRM_AddUpdateLandlordPreference @IdContact = @IdContact
+					,@LandlordPreference = @LandlordPreference
 			END
 
 			IF EXISTS (

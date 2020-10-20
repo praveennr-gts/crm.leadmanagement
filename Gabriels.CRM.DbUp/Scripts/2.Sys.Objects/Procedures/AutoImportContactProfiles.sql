@@ -1058,6 +1058,7 @@ BEGIN
 			SELECT TOP 1 1
 			FROM RenterPreference WITH (NOLOCK)
 			WHERE IdContact = @IdContact
+				AND IdListing = @IdListing
 			)
 		AND @ToProceed = 1
 		AND @ListingType = 'Rental'
@@ -1096,13 +1097,13 @@ BEGIN
 			SELECT TOP 1 1
 			FROM RenterPreference
 			WHERE IdContact = @IdContact
+				AND Idlisting = @IdListing
 			)
 		AND @ToProceed = 1
 		AND @ListingType = 'Rental'
 	BEGIN
 		UPDATE RenterPreference
-		SET Idlisting = @IdListing
-			,Address1 = ISNULL(@Address, '')
+		SET Address1 = ISNULL(@Address, '')
 			,Country = @Country
 			,STATE = @State
 			,City = @City
@@ -1113,6 +1114,7 @@ BEGIN
 			,MaxPrice = @PriceMaxRange
 			,Budget = @PriceMaxRange
 		WHERE Idcontact = @IdContact
+			AND IdListing = @IdListing
 	END
 
 	IF NOT EXISTS (
@@ -1151,6 +1153,7 @@ BEGIN
 			SELECT TOP 1 1
 			FROM RenterPreference WITH (NOLOCK)
 			WHERE IdContact = @IdContact
+				AND IdListing = @IdListing
 			)
 		AND @ToProceed = 0
 		AND @ListingType = 'Rental'
