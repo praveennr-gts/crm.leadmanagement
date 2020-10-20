@@ -306,7 +306,7 @@ BEGIN
 			AND ISNULL(@IdAppUserETeamMember, '') = ''
 			)
 	BEGIN
-		SELECT [Contact Name]
+		SELECT '<a href="https://studio.elliman.com/ContactDetail/' + convert(VARCHAR, IdContact) + '" target="_blank">' + [Contact Name] + '</a>' AS [Contact Name]
 			,[Client Type]
 			,[Property Type]
 			,LRA.City
@@ -348,7 +348,7 @@ BEGIN
 	END
 	ELSE
 	BEGIN
-		SELECT [Contact Name]
+		SELECT '<a href="https://studio.elliman.com/ContactDetail/' + convert(VARCHAR, IdContact) + '" target="_blank">' + [Contact Name] + '</a>' AS [Contact Name]
 			,[Client Type]
 			,[Property Type]
 			,LRA.City
