@@ -172,6 +172,7 @@ BEGIN
 								ELSE 0
 								END
 							)
+							OR b.IdAppUser = @IdAppUser
 						)
 					AND a.IdAccountGroup = @IdAccountGroup
 					AND (
