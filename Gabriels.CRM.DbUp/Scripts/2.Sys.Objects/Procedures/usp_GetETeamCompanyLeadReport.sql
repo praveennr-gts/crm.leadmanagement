@@ -309,5 +309,5 @@ END
 GO
 
 GRANT EXEC
-	ON [dbo].usp_GetETeamReferralReport
+	ON [dbo].usp_GetETeamCompanyLeadReport
 	TO [crm]
