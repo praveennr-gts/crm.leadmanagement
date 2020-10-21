@@ -274,7 +274,7 @@ BEGIN
 			AND C.IdAgent = ''
 			AND ISNULL(a.Consultant, '') = ''
 
-		SELECT ContactName AS 'Contact Name'
+		SELECT '<a href="https://studio.elliman.com/ContactDetail/' + convert(VARCHAR, IdContact) + '" target="_blank">' + [ContactName] + '</a>' AS [Contact Name]
 			,Consultant
 			,convert(VARCHAR, AttemptedToContact) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, AttemptedToContactTotal) + '<b></td></tr></table>' AS 'Attempted To Contact'
 			,convert(VARCHAR, InCommunication) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, InCommunicationTotal) + '<b></td></tr></table>' AS 'In Communication'
@@ -291,7 +291,7 @@ BEGIN
 	END
 	ELSE
 	BEGIN
-		SELECT ContactName AS 'Contact Name'
+		SELECT '<a href="https://studio.elliman.com/ContactDetail/' + convert(VARCHAR, IdContact) + '" target="_blank">' + [ContactName] + '</a>' AS [Contact Name]
 			,convert(VARCHAR, AttemptedToContact) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, AttemptedToContactTotal) + '<b></td></tr></table>' AS 'Attempted To Contact'
 			,convert(VARCHAR, InCommunication) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, InCommunicationTotal) + '<b></td></tr></table>' AS 'In Communication'
 			,convert(VARCHAR, AppointmentSet) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, AppointmentSetTotal) + '<b></td></tr></table>' AS 'Appointment Set'
@@ -307,5 +307,7 @@ BEGIN
 	END
 END
 GO
-GRANT EXECUTE ON [dbo].[usp_GetETeamCompanyLeadReport] TO [crm]
-GO
+
+GRANT EXEC
+	ON [dbo].usp_GetETeamReferralReport
+	TO [crm]
