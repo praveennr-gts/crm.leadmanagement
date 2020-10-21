@@ -11,6 +11,7 @@ using System.Collections.Generic;
 using System.IdentityModel.Services;
 using System.Net;
 using System.Security.Cryptography;
+using System.Threading;
 using System.Web;
 
 // ReSharper disable once CheckNamespace
@@ -105,7 +106,10 @@ namespace Gabriels.CRM.LeadManagement
 				return;
 			}
 
-			ExceptionLogger.LogException(new CRMException(error));
+			if (!IsAllowedException(error))
+			{
+				ExceptionLogger.LogException(new CRMException(error));
+			}
 
 			// handle cryptographic exception due to cookie machine key difference
 			if (error is CryptographicException)
@@ -114,6 +118,14 @@ namespace Gabriels.CRM.LeadManagement
 				FederatedAuthentication.SessionAuthenticationModule.SignOut();
 				Server.ClearError();
 			}
+		}
+
+		private static bool IsAllowedException(Exception exception)
+		{
+
+			return exception == null ||
+			       exception is ThreadAbortException ||
+			       (exception is HttpException && exception.Message.Contains("Cannot redirect after HTTP headers have been sent"));
 		}
 
 		void Session_Start(object sender, EventArgs e)
