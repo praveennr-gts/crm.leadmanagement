@@ -7,7 +7,8 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 	{
 		protected override void Load(ContainerBuilder builder)
 		{
-			//builder.RegisterType<ApplicationUserProvider>().As<IApplicationUserProvider>();
+			 // builder.RegisterType<ApplicationUserProvider>().As<IApplicationUserProvider>();
+			 // manually resolve the instances using Container.Resolve - see other places in LeadManagement
 		}
 	}
 }

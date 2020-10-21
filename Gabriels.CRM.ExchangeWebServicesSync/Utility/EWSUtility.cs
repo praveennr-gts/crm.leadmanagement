@@ -644,14 +644,22 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
             }
 
         }
-        public static bool CreateContactFolder(ExchangeService Service, string AuthenticationToken)
+        public static bool CreateContactFolder(ExchangeService Service, string AuthenticationToken, bool ExchangeFolderEnabled)
         {
             bool status = false;
             try
             {
-                ContactsFolder folder = new ContactsFolder(Service) { DisplayName = Base.CRMFolderDisplayName };
-               
-                folder.Save(WellKnownFolderName.Contacts);
+                ContactsFolder folder;
+                if (ExchangeFolderEnabled)
+                {
+                    folder = new ContactsFolder(Service) { DisplayName = Base.CRMFolderDisplayName };
+                    folder.Save(WellKnownFolderName.Contacts);
+                }
+                else
+                {
+                    folder = ContactsFolder.Bind(Service, WellKnownFolderName.Contacts);
+                }
+
                 FolderId id = folder.Id;
                 string contactFolderId = id.UniqueId;
                 status = AppUserController.SaveExchangeContactFolderData(contactFolderId, AuthenticationToken);

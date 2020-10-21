@@ -38,6 +38,8 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 
 		public bool ExchangeSyncEnabled { get; set; }
 
+		public bool ExchangeFolderEnabled { get; set; }
+
 		public string ExchangeSyncRefreshToken { get; set; }
 
 		public bool UseTokenAuthentication { get { return !string.IsNullOrEmpty(ExchangeSyncRefreshToken); } }
@@ -75,6 +77,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 			LastSyncTimeStamp = (!Record.Table.Columns.Contains("ExchangeSyncLastSyncTimeStamp") || Record["ExchangeSyncLastSyncTimeStamp"] is DBNull) ? null : Convert.ToString(Record["ExchangeSyncLastSyncTimeStamp"]);
 
 			//Exchange Office365
+			ExchangeFolderEnabled = (!Record.Table.Columns.Contains("ExchangeFolderEnabled") || Record["ExchangeFolderEnabled"] is DBNull) ? true : Convert.ToBoolean(Record["ExchangeFolderEnabled"]);
 			ExchangeSyncEnabled = (!Record.Table.Columns.Contains("ExchangeSyncEnabled") || Record["ExchangeSyncEnabled"] is DBNull) ? false : Convert.ToBoolean(Record["ExchangeSyncEnabled"]);
 			ExchangeSyncRefreshToken = (!Record.Table.Columns.Contains("ExchangeSyncRefreshToken") || Record["ExchangeSyncRefreshToken"] is DBNull) ? null : Convert.ToString(Record["ExchangeSyncRefreshToken"]);
 

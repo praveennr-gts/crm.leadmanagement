@@ -254,7 +254,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 					ExchangeService service = Service.ConnectToService(user, null);// new TraceListener());
 					if (service == null) return ProcessCode.CredentialsNotFound;
 
-					bool status = EwsUtility.CreateContactFolder(service, user.AuthenticationToken);
+					bool status = EwsUtility.CreateContactFolder(service, user.AuthenticationToken, user.ExchangeFolderEnabled);
 					return status ? ProcessCode.Success : ProcessCode.CreateUserContactFolderError;
 
 				}

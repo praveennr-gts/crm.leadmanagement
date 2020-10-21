@@ -21,6 +21,8 @@ namespace LeadManagement
 
 		public string OAuthType { get; set; }
 
+		public bool? exchangeFolderEnabled { get; set; }
+
 		public IAccountBL AccountBL { get; set; }
 		public IMD5Hasher MD5Hasher { get; set; }
 
@@ -111,6 +113,7 @@ namespace LeadManagement
 											}
 										case PageAction.Office365OAuth:
 											{
+												bool exchangeFolderEnabled = (bool)Session["exchangeFolderEnabled"];
 												success = await AccountBL.UpdateApplicationUserAsync(
 													authenticationToken: currentUser.Token,
 													exchangeSyncEnabled: true,
@@ -119,8 +122,13 @@ namespace LeadManagement
 														.ToString(CultureInfo.InvariantCulture),
 													exchangeSyncRefreshToken: string.IsNullOrEmpty(obj.refresh_token)
 														? null
-														: obj.refresh_token);
+														: obj.refresh_token,
+													exchangeFolderEnabled: exchangeFolderEnabled);
 												currentUser.ExchangeSyncEnabled = currentUser.ExchangeSyncEnabled || success;
+												currentUser.ExchangeFolderEnabled = success ? exchangeFolderEnabled : currentUser.ExchangeFolderEnabled;
+												
+												Session.Remove("exchangeFolderEnabled");
+
 												break;
 											}
 									}
@@ -151,6 +159,23 @@ namespace LeadManagement
 					{
 						var state = MD5Hasher.GetHash(currentUser.Token);
 						Session.Add("antiforgerystate", state);
+
+						if (Action == PageAction.Office365OAuth)
+                        {
+							bool folderEnabled;
+
+							if (!String.IsNullOrEmpty(Request["exchangeFolderEnabled"]) && bool.TryParse(Request["exchangeFolderEnabled"], out folderEnabled))
+							{
+								Session.Add("exchangeFolderEnabled", folderEnabled);
+							}
+							else
+                            {
+								Session.Add("exchangeFolderEnabled", currentUser.ExchangeFolderEnabled);
+							}
+
+						}
+							
+						
 						// &approval_prompt=force - this parameter should be included to re-prompt the user for consent,
 						// before obtaining refresh token (if token was lost or something)
 						// we should discuss when do we display the button - should we allow user to on/off the feature?

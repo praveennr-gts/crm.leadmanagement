@@ -41,7 +41,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Account
 			string contactMobile, string contactWebsite, string profileImageUrl, string profileRoundelImageUrl, decimal? salesGoal,
 			decimal? rentalsGoal, double? salesCommissionGoal, double? rentalsCommissionGoal, bool followUpSMS,
 			bool followUpEmail, bool followUpCalendar, bool includeMyListingInDailyQuickLook,
-			bool authorizeLogInAs = false, string googleSyncEnabledStartDate = null);
+			bool authorizeLogInAs = false, string googleSyncEnabledStartDate = null, bool? exchangeFolderEnabled = null);
 
 		Task SetHelpVisibility(int idAppUser, bool confluenceHelpEnabled);
 
