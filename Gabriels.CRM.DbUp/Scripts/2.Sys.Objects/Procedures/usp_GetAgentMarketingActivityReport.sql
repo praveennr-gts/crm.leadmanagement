@@ -73,7 +73,10 @@ BEGIN
 			ISNULL(@IdRegion, '') = ''
 			OR (
 				ISNULL(@IdRegion, '') <> ''
-				AND b.AccountHierarchy LIKE AH.AccountHierarchy + '%'
+				AND (
+					b.AccountHierarchy LIKE AH.AccountHierarchy + '/%'
+					OR b.AccountHierarchy = AH.AccountHierarchy
+					)
 				)
 			)
 		AND a.IdAccount = ISNULL(@IdAccount1, a.IdAccount)
