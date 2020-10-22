@@ -32,6 +32,10 @@ BEGIN
 		,IdAccountGroup INT
 		,RegionName VARCHAR(300)
 		)
+	DECLARE @DERegionAccountHierarchy TABLE (
+		AccountHierarchy NVARCHAR(300)
+		,IdAccountGroup INT
+		)
 
 	SELECT @AccountHierarchy = AccountHierarchy
 	FROM AppUser_Contexts
@@ -51,6 +55,24 @@ BEGIN
 	LEFT JOIN Regions C ON B.IdRegion = C.IdRegion
 	WHERE A.IdAccountGroup = @IdAccountGroup
 		AND B.IdRegion = @IdRegion
+
+	INSERT INTO @DERegionAccountHierarchy (
+		AccountHierarchy
+		,IdAccountGroup
+		)
+	SELECT A.AccountHierarchy
+		,A.IdAccountGroup
+	FROM Cache_ParentAccounts A WITH (NOLOCK)
+	INNER JOIN RegionAccountsLink B ON A.IdAccountGroup = B.IdAccountGroup
+		AND A.IdAccount = B.IdAccount
+	INNER JOIN Regions C ON B.IdRegion = c.IdRegion
+	WHERE A.IdAccountGroup = @IdAccountGroup
+		AND C.RegionName IN (
+			'Brooklyn'
+			,'Long Island'
+			,'Westchester'
+			,'Hamptons'
+			)
 
 	CREATE TABLE #AccountValues (
 		IdNo INT IDENTITY(1, 1)
@@ -82,6 +104,11 @@ BEGIN
 		INNER JOIN Cache_ParentAccounts b ON a.IdAccountGroup = b.IdAccountGroup
 			AND a.IdAccount = b.IdAccount
 		LEFT JOIN @RegionAccountHierarchy AH ON AH.IdAccountGroup = b.IdAccountGroup
+		LEFT JOIN @DERegionAccountHierarchy DAH ON DAH.IdAccountGroup = b.IdAccountGroup
+		AND (
+			b.AccountHierarchy LIKE DAH.AccountHierarchy + '/%'
+			OR b.AccountHierarchy = DAH.AccountHierarchy
+			)
 		LEFT JOIN RegionAccountsLink RA ON (
 				(
 					b.IdAccount = RA.IdAccount
@@ -107,8 +134,25 @@ BEGIN
 				OR (
 					ISNULL(@IdRegion, '') <> ''
 					AND (
-						b.AccountHierarchy LIKE AH.AccountHierarchy + '/%'
-						OR b.AccountHierarchy = AH.AccountHierarchy
+						(
+							AH.RegionName IN (
+								'NewYork City'
+								,'New York State'
+								)
+							AND (
+								b.AccountHierarchy LIKE AH.AccountHierarchy + '/%'
+								OR b.AccountHierarchy = AH.AccountHierarchy
+								)
+							AND DAH.AccountHierarchy IS NULL
+							)
+						OR (
+							AH.RegionName NOT IN (
+								'NewYork City'
+								,'New York State'
+								)
+							AND b.AccountHierarchy LIKE AH.AccountHierarchy + '/%'
+							OR b.AccountHierarchy = AH.AccountHierarchy
+							)
 						)
 					)
 				)
