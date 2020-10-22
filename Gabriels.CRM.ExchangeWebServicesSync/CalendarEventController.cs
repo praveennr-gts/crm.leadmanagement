@@ -222,10 +222,10 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
         #region DeleteEvents
         public static void DeleteEvents(IEnumerable<CalendarEvent> ToBeDeletedInCrm,  AppUser AppUser)
         {
-			Parallel.ForEach(ToBeDeletedInCrm, crmEvent =>
+	        foreach (var crmEvent in ToBeDeletedInCrm)
 			{
 				UpdateEvent(AppUser.IdAppUserContext, crmEvent.IdCalendarEvent, crmEvent.DateModified, IdEventStatus: -10);
-			});
+			}
         }
         #endregion
     }
