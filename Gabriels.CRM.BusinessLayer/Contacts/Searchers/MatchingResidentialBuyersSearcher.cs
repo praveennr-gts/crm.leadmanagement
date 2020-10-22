@@ -60,61 +60,63 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			_listingsBL = listingsBL;
 			_rankByContactIdsGetter = rankByContactIdsGetter;
 		}
+
 		public async Task<IEnumerable<Contact>> GetAsync(int idAppUserContext, int idContact)
 		{
+			var results = (await _contactsByContactIdsResultGetter.GetAsync(new List<int> {idContact},
+				new List<Expression<Func<ContactESInfo, object>>>
+					{contact => contact.Id, contact => contact.Preference.Sellers})).ToList();
 
-			var results = await _contactsByContactIdsResultGetter.GetAsync(new List<int> { idContact }, new List<Expression<Func<ContactESInfo, object>>> { contact => contact.Id, contact => contact.Preference.Seller });
-
-			if (!results.ToList().Any())
+			if (!results.Any())
 			{
 				return new List<Contact>();
 			}
 
 			var contactES = results.FirstOrDefault();
+			var sellerESInfo = contactES?.Preference?.Sellers?.FirstOrDefault() ?? new SellerESInfo();
 
-			SellerESInfo sellerESInfo = contactES?.Preference?.Seller ?? new SellerESInfo();
+			var matchingBuyersIds = (await _matchingResidentialBuyerIdsGetter
+				.GetMatchingResidentialBuyerIdsByAgentAsync(idAppUserContext, idContact, sellerESInfo.Country,
+					sellerESInfo.State, sellerESInfo.City)).ToList();
 
-			var matchingBuyersIds = await _matchingResidentialBuyerIdsGetter.GetMatchingResidentialBuyerIdsByAgentAsync(idAppUserContext, idContact, sellerESInfo.Country, sellerESInfo.State, sellerESInfo.City);
-
-			if( !matchingBuyersIds.ToList().Any() )
+			if (!matchingBuyersIds.Any())
 			{
 				return new List<Contact>();
 			}
-			
-			return await _matchingResidentialBuyersByIdsSearcher.GetAsync(matchingBuyersIds, sellerESInfo);
 
+			return await _matchingResidentialBuyersByIdsSearcher.GetAsync(matchingBuyersIds, sellerESInfo);
 		}
 
 		public async Task<IEnumerable<Contact>> GetAsync(int idContact)
 		{
-			var results = await _contactsByContactIdsResultGetter.GetAsync(new List<int> { idContact }, new List<Expression<Func<ContactESInfo, object>>> { contact => contact.Id, contact => contact.Preference.Seller });
+			var results = (await _contactsByContactIdsResultGetter.GetAsync(new List<int> {idContact},
+				new List<Expression<Func<ContactESInfo, object>>>
+					{contact => contact.Id, contact => contact.Preference.Sellers})).ToList();
 
-			if (!results.ToList().Any())
+			if (!results.Any())
 			{
 				return new List<Contact>();
 			}
 
 			var contactES = results.FirstOrDefault();
+			var sellerESInfo = contactES?.Preference?.Sellers?.FirstOrDefault() ?? new SellerESInfo();
 
-			SellerESInfo sellerESInfo = contactES?.Preference?.Seller ?? new SellerESInfo();
+			var idAppUserContext = _applicationUserProvider.GetApplicationUser().CurrentContext.IdAppUserContext;
+			var matchingBuyersIdsWithRank = (await _matchingResidentialBuyerIdsGetter
+				.GetOwnMatchingResidentialBuyerIdsWithRankAsync(idContact, sellerESInfo.Country, sellerESInfo.State,
+					sellerESInfo.City, idAppUserContext)).ToList();
 
-			int idAppUserContext = _applicationUserProvider.GetApplicationUser().CurrentContext.IdAppUserContext;
-
-			var matchingBuyersIdsWithRank = await _matchingResidentialBuyerIdsGetter.GetOwnMatchingResidentialBuyerIdsWithRankAsync(idContact, sellerESInfo.Country, sellerESInfo.State, sellerESInfo.City, idAppUserContext);
-
-			if (!matchingBuyersIdsWithRank.ToList().Any())
+			if (!matchingBuyersIdsWithRank.Any())
 			{
 				return new List<Contact>();
 			}
 
 			var matchingBuyersIds = matchingBuyersIdsWithRank.Select(c => c.IdContact).ToList();			
+			var result = (await _matchingResidentialBuyersByIdsSearcher.GetAsync(matchingBuyersIds, sellerESInfo)).ToList();
 
-			var result = await _matchingResidentialBuyersByIdsSearcher.GetAsync(matchingBuyersIds, sellerESInfo);
-
-			result.ToList().ForEach(contact => contact.Preference.Rank = matchingBuyersIdsWithRank.FirstOrDefault().Rank);
+			result.ForEach(contact => contact.Preference.Rank = matchingBuyersIdsWithRank?.FirstOrDefault()?.Rank);
 			
 			return result;
-
 		}
 
 		public async Task<IEnumerable<Contact>> GetAsync(string idListing)
@@ -130,9 +132,11 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 				return new List<Contact>();
 			}
 
-			var listing = listingESList.Item1.ToList().First();	
+			var listing = listingESList.Item1.ToList().First();
 
-			var matchingBuyers = await _matchingResidentialBuyerIdsGetter.GetListingOwnMatchingResidentialBuyersIdsAsync(user.CurrentContext.IdAppUserContext, listing.NameCountryISO3, listing.AddrStateAbbr, listing.AddrCity);
+			var matchingBuyers = await _matchingResidentialBuyerIdsGetter
+				.GetListingOwnMatchingResidentialBuyersIdsAsync(user.CurrentContext.IdAppUserContext,
+					listing.NameCountryISO3, listing.AddrStateAbbr, listing.AddrCity);
 			
 			if (!matchingBuyers.ToList().Any())
 			{

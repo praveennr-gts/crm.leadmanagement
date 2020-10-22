@@ -156,18 +156,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					CommercialBudget = contactInfo.Preference?.CommercialBudget,
 					IdPropertyPurpose = contactInfo.Preference?.IdPropertyPurpose,
 
-					SellerIdListing = contactInfo.SellerPreference?.IdListing,
-					SellerAddress1 = contactInfo.SellerPreference?.Address1,
-					SellerAddress2 = contactInfo.SellerPreference?.Address2,
-					SellerCountry = contactInfo.SellerPreference?.Country,
-					SellerState = contactInfo.SellerPreference?.State,
-					SellerCity = contactInfo.SellerPreference?.City,
-					SellerZip = contactInfo.SellerPreference?.Zip,
-					SellerBedrooms = contactInfo.SellerPreference?.Bedrooms,
-					SellerBathrooms = contactInfo.SellerPreference?.Bathrooms,
-					SellerMinPrice = contactInfo.SellerPreference?.MinPrice,
-					SellerMaxPrice = contactInfo.SellerPreference?.MaxPrice,
-
+					Sellers = (contactInfo.SellerPreferences ?? new List<SellerPreferenceInfo>())
+						.AsTableValuedParameter(TVPType.ContactSellerPreference, TVPColumnDefinition.ContactSellerPreference),
 					Renters = (contactInfo.RenterPreferences ?? new List<RenterPreferenceInfo>())
 						.AsTableValuedParameter(TVPType.ContactRenterPreference, TVPColumnDefinition.ContactRenterPreference),
 
@@ -261,19 +251,9 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					ResidentialBudget = contactInfo.Preference?.ResidentialBudget,
 					CommercialBudget = contactInfo.Preference?.CommercialBudget,
 					IdPropertyPurpose = contactInfo.Preference?.IdPropertyPurpose,
-
-					SellerIdListing = contactInfo.SellerPreference?.IdListing,
-					SellerAddress1 = contactInfo.SellerPreference?.Address1,
-					SellerAddress2 = contactInfo.SellerPreference?.Address2,
-					SellerCountry = contactInfo.SellerPreference?.Country,
-					SellerState = contactInfo.SellerPreference?.State,
-					SellerCity = contactInfo.SellerPreference?.City,
-					SellerZip = contactInfo.SellerPreference?.Zip,
-					SellerBedrooms = contactInfo.SellerPreference?.Bedrooms,
-					SellerBathrooms = contactInfo.SellerPreference?.Bathrooms,
-					SellerMinPrice = contactInfo.SellerPreference?.MinPrice,
-					SellerMaxPrice = contactInfo.SellerPreference?.MaxPrice,
-
+					
+					Sellers = (contactInfo.SellerPreferences ?? new List<SellerPreferenceInfo>())
+						.AsTableValuedParameter(TVPType.ContactSellerPreference, TVPColumnDefinition.ContactSellerPreference),
 					Renters = (contactInfo.RenterPreferences ?? new List<RenterPreferenceInfo>())
 						.AsTableValuedParameter(TVPType.ContactRenterPreference, TVPColumnDefinition.ContactRenterPreference),
 
@@ -550,7 +530,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 							result.ClientCustomerTypes = (await resultSets.ReadAsync<ClientCustomerTypeInfo>()).ToList();
 							result.PropertyDescriptionTypes = (await resultSets.ReadAsync<PropertyDescriptionTypeInfo>()).ToList();
 							result.Preference = (await resultSets.ReadAsync<ContactPreferenceInfo>()).FirstOrDefault();
-							result.SellerPreference = (await resultSets.ReadAsync<SellerPreferenceInfo>()).FirstOrDefault();
+							result.SellerPreferences = (await resultSets.ReadAsync<SellerPreferenceInfo>()).ToList();
 							result.RenterPreferences = (await resultSets.ReadAsync<RenterPreferenceInfo>()).ToList();
 							result.LandlordPreference = (await resultSets.ReadAsync<LandlordPreferenceInfo>()).FirstOrDefault();
 

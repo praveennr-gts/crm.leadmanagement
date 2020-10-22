@@ -276,5 +276,20 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 			nameof(RenterPreferenceInfo.MaxPrice),
 			nameof(RenterPreferenceInfo.Budget)
 		};
+
+		public static List<string> ContactSellerPreference { get; } = new List<string>
+		{
+			nameof(RenterPreferenceInfo.IdListing),
+			nameof(RenterPreferenceInfo.Address1),
+			nameof(RenterPreferenceInfo.Address2),
+			nameof(RenterPreferenceInfo.Country),
+			nameof(RenterPreferenceInfo.State),
+			nameof(RenterPreferenceInfo.City),
+			nameof(RenterPreferenceInfo.Zip),
+			nameof(RenterPreferenceInfo.Bedrooms),
+			nameof(RenterPreferenceInfo.Bathrooms),
+			nameof(RenterPreferenceInfo.MinPrice),
+			nameof(RenterPreferenceInfo.MaxPrice)
+		};
 	}
 }

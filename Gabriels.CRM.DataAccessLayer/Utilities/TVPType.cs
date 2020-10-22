@@ -25,5 +25,6 @@
 		public const string IdValue = "dbo.IdValueTVP";
 		public const string TemplateSharingRules = "dbo.EmailTemplateShareTVP";
 		public const string ContactRenterPreference = "dbo.ContactRenterPreferenceTVP";
+		public const string ContactSellerPreference = "dbo.ContactSellerPreferenceTVP";
 	}
 }

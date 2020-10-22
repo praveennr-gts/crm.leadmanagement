@@ -24,7 +24,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Contacts
 		public string AccountHierarchy { get; set; }
 		public ContactCompany Company;
 		public ContactPreference Preference { get; set; }
-		public SellerPreference SellerPreference { get; set; }
+		public List<SellerPreference> SellerPreference { get; set; }
 		public List<RenterPreference> RenterPreference { get; set; }
 		public LandlordPreference LandlordPreference { get; set; }
 		public string AgentName { get; set; }
