@@ -4,7 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-ALTER PROCEDURE [dbo].[usp_File_CreateFile]
+CREATE OR ALTER PROCEDURE [dbo].[usp_File_CreateFile]
 	@IdFileType INT,
 	@IdParentFile INT = 0,
 	@FileName VARCHAR(500),

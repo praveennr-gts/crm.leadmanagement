@@ -4,7 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-ALTER PROCEDURE [dbo].[usp_File_GetFiles] @IdFileType INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_File_GetFiles] @IdFileType INT
 	,@IdAppUserContext INT
 	,@Tag VARCHAR(50) = NULL
 	,@Idlisting VARCHAR(100) = NULL
