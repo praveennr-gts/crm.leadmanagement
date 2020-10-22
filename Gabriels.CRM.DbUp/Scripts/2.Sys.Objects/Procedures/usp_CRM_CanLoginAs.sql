@@ -4,7 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-ALTER PROCEDURE [dbo].[usp_CRM_CanLoginAs] @CurrentIdAppUser INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_CanLoginAs] @CurrentIdAppUser INT
 	,@IdAppUser INT
 AS
 BEGIN
