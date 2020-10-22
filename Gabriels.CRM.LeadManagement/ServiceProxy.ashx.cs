@@ -80,7 +80,7 @@ namespace LeadManagement
             }
             catch (Exception ex)
             {
-				var exception = new CRMException("Service Proxy Handler: parameters are not passed.", ex);
+				var exception = new CRMException($"Service Proxy Handler BeginProcessRequest: {context.Request["service"]}", ex);
 				return new Action(() => { }).BeginInvoke(cb, new BeginProcessExecutionData(false, exception, 400, context, null));
 			}
 
@@ -145,7 +145,7 @@ namespace LeadManagement
 			{
 				// if any exception reported, log it
 				if (beginProcessExecutionData.Exception != null)
-					ExceptionLogger.LogException(new CRMException("Service Proxy Handler: parameters are not passed", beginProcessExecutionData.Exception));
+					ExceptionLogger.LogException(new CRMException($"Service Proxy Handler Uri: {utilityProxyRequest.RequestUri}", beginProcessExecutionData.Exception));
 
 				// send the response back to the client
 				httpResponse.StatusCode = beginProcessExecutionData.StatusCode ?? 500;
@@ -185,7 +185,7 @@ namespace LeadManagement
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException("Service Proxy Handler: parameters are not passed", ex));
+                ExceptionLogger.LogException(new CRMException($"Service Proxy Handler Uri: {utilityProxyRequest.RequestUri}", ex));
 				
 				httpResponse.StatusCode = 500;
 				httpResponse.Write(ex.Message);
