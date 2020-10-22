@@ -86,7 +86,6 @@ namespace LeadManagement
 
 					var certPath = System.Web.Hosting.HostingEnvironment.MapPath(@"~/App_Data/gabriels.cert.pfx")
 								   ?? string.Empty;
-					ExceptionLogger.LogException(new CRMException("[CERTIFICATE PATH]" + certPath));
 
 					var signingCert = new X509Certificate2(certPath, "irina");
 					// Add base 64 encoded SAML Response to form for POST
