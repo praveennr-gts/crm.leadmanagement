@@ -16,7 +16,7 @@ BEGIN
 	SELECT c.IdAppUserContext
 		,c.IdAppUser		
 		,c.IdAgent
-		,c.Name
+		,r.RoleName+' - '+c.Name AS Name
 		,c.IsDefault
 		,c.Dashboard
 		,r.IdRole Roles_IdRole

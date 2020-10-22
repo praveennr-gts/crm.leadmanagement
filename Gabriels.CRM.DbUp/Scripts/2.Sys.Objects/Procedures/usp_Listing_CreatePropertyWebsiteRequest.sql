@@ -13,11 +13,11 @@ CREATE PROCEDURE [dbo].[usp_Listing_CreatePropertyWebsiteRequest] @IdListing VAR
 	,@DomainName VARCHAR(500)
 	,@IdTemplate INT
 	,@ListingAddress VARCHAR(500)
+	,@RequestType INT = 1
 AS
 BEGIN
 	DECLARE @IdPropertyWebsite INT
 		,@ExistingDomain VARCHAR(500) = NULL
-		,@Recreate BIT = 0
 		,@IdWebsite INT
 		,@MonthExpiration INT
 
@@ -106,7 +106,7 @@ BEGIN
 			BEGIN
 				SELECT @IdPropertyWebsite = IdPropertyWebsite
 					,@ExistingDomain = DedicatedDomain
-					,@Recreate = 1
+					,@RequestType = 2
 				FROM Listing_PropertyWebsite WITH (NOLOCK)
 				WHERE (
 						REPLACE(IdListing, '-offline', '') = @IdListing
@@ -152,7 +152,7 @@ BEGIN
 				,ProcessStatus
 				,CreateDomainName
 				,ResetDomainName
-				,Recreate
+				,RequestType
 				,DomainName
 				,IdTemplate
 				,ListingAddress
@@ -172,7 +172,7 @@ BEGIN
 						THEN 1
 					ELSE 0
 					END
-				,@Recreate
+				,@RequestType
 				,CASE 
 					WHEN ISNULL(@DomainName, '') = ''
 						THEN @ExistingDomain

@@ -282,8 +282,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
                 #region Created Events
                 if (Sent.Count > 0)
                 {
-
-					Parallel.ForEach(Sent, msg =>
+	                foreach (var msg in Sent)
 					{
 						try
 						{
@@ -305,7 +304,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 
 
 						}
-					});
+					}
                 }
                 #endregion
 
@@ -411,8 +410,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
                 #region Updated Events
                 if (Updated.Count > 0)
                 {
-                    int count = Updated.Count;
-					Parallel.ForEach(Updated, apt =>
+	                foreach (var apt in Updated)
 					{
 						CalendarEvent crmEvent =
 						   crmEvents.FirstOrDefault(c => c.ExternalSyncId == apt.Id.UniqueId && c.IdEventStatus > 0);
@@ -432,14 +430,14 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 																		apt.End,
 																		apt.IsAllDayEvent ? 'Y' : 'N');
 						}
-					});
+					}
                 }
 
                 #endregion
                 #region Created Events
                 if (Created.Count > 0)
                 {
-					Parallel.ForEach(Created, apt =>
+	                foreach (var apt in Created)
 					{
 						CalendarEvent crmEvent =
 						   crmEvents.FirstOrDefault(c => c.ExternalSyncId == apt.Id.UniqueId);
@@ -461,7 +459,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 																	  apt.LastModifiedTime);
 						}
 
-					});
+					}
                 }
                 #endregion
                 #region Deleted Events
@@ -732,7 +730,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
                 if (contactsUpdated.Count > 0)
                 {
                     int count = contactsUpdated.Count;
-					Parallel.ForEach(contactsUpdated, outlookContact =>
+                    foreach (var outlookContact in contactsUpdated)
 					{
 
 						CrmContact crmContact =
@@ -751,7 +749,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 															Phone: phone);
 							count--;
 						}
-					});
+					}
 
                 }
 #endregion

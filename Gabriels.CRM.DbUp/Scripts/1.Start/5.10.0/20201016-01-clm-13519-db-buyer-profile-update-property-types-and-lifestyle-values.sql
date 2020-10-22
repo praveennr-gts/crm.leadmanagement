@@ -1,0 +1,23 @@
+IF NOT EXISTS (
+		SELECT TOP 1 1
+		FROM INFORMATION_SCHEMA.COLUMNS
+		WHERE TABLE_NAME = 'Configuration_PropertyType'
+			AND COLUMN_NAME = 'IdWebsite'
+		)
+BEGIN
+	ALTER TABLE Configuration_PropertyType ADD IdWebsite INT NOT NULL DEFAULT(0)
+END
+GO
+
+IF NOT EXISTS (
+		SELECT TOP 1 1
+		FROM INFORMATION_SCHEMA.COLUMNS
+		WHERE TABLE_NAME = 'Configuration_LifeStyle'
+			AND COLUMN_NAME = 'IdWebsite'
+		)
+BEGIN
+	ALTER TABLE Configuration_LifeStyle ADD IdWebsite INT NOT NULL DEFAULT(0)
+END
+GO
+
+

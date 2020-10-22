@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using Autofac.Extras.DynamicProxy;
 using Gabriels.CRM.Common.Interceptors.Setup;
 using Gabriels.CRM.DataAccessLayer.Entities.PropertyWebsite;
+using Gabriels.CRM.Common.Enums;
 
 namespace Gabriels.CRM.DataAccessLayerContracts.PropertyWebsite
 {
@@ -14,7 +15,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.PropertyWebsite
 
 		Task<IEnumerable<PropertyWebsiteThemeInfo>> GetPropertyWebsiteThemesAsync(int idWebsite);
 
-		Task<PropertyWebsiteDataInfo> CreatePropertyWebsiteRequestAsync(int idAppUser, string idListing, string listingAddress, string domainName, int idTemplate);
+		Task<PropertyWebsiteDataInfo> CreatePropertyWebsiteRequestAsync(PropertyWebsiteRequestType requestType, int idAppUser, string idListing, string listingAddress, string domainName, int idTemplate);
 
 		Task UpdatePropertyWebsiteSiteSettingsAsync(int idPropertyWebsite, int processStatus, string siteSettings);
 	}

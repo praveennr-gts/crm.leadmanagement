@@ -22,14 +22,16 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 		{
 		}
 
-		public async Task<IEnumerable<PropertyTypeInfo>> GetPropertyTypesAsync()
+		public async Task<IEnumerable<PropertyTypeInfo>> GetPropertyTypesAsync(int idWebsite)
 		{
-			return await QueryAsync<PropertyTypeInfo>("usp_Configuration_GetPropertyTypes");
+			return await QueryAsync<PropertyTypeInfo>("usp_Configuration_GetPropertyTypes",
+				new { IdWebsite = idWebsite });
 		}
 
-		public async Task<IEnumerable<LifeStyleInfo>> GetLifeStylesAsync()
+		public async Task<IEnumerable<LifeStyleInfo>> GetLifeStylesAsync(int idWebsite)
 		{
-			return await QueryAsync<LifeStyleInfo>("usp_Configuration_GetLifeStyles");
+			return await QueryAsync<LifeStyleInfo>("usp_Configuration_GetLifeStyles",
+				new { IdWebsite = idWebsite });
 		}
 
 		public async Task<IEnumerable<ChannelInfo>> GetChannelsAsync()

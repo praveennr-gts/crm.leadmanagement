@@ -742,12 +742,11 @@ BEGIN
 				SELECT @IdTag = IdTag
 				FROM Configuration_Tags
 				WHERE IdAccountGroup = @Idaccountgroup
-					AND (
-						IdAccount = @PrimaryAccount
-						OR IdAccount = 0
-						)
-					AND Name = 'Default'
-					AND IsCompany = 1
+				AND (
+					IdAccount = @PrimaryAccount
+					OR IdAccount IN (0,1,170)
+				)
+				AND Name = 'WebsiteInquiry'
 
 			-----------------------------------------------------------
 			---https://workflow.gabriels.net/browse/CLM-2494(Lead Flag)

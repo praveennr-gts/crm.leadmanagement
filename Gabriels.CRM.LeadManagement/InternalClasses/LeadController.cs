@@ -270,13 +270,13 @@ namespace Gabriels.CRM.LeadManagement
 				{
 					var timezoneBL = Container.Resolve<ITimeZoneBL>();
 
-					temp.AddRange(from DataRow record in customerStatus.Tables[0].Rows select (new KeyValuePair<string, DateTime>(Convert.ToString(record["Name"]), Convert.ToDateTime(record["DateCreated"]))));
-					//if not found then add as a last option 
-					bool launched = false;
+					temp.AddRange(from DataRow record in customerStatus.Tables[0].Rows
+								  select (new KeyValuePair<string, DateTime>(Convert.ToString(record["Name"]), Convert.ToDateTime(record["DateCreated"]))));
 					temp.Add(new KeyValuePair<string, DateTime>("PresentTime", DateTime.Now));
+
 					if (temp.Count > 1)
 					{
-						for (int j = 0; j < temp.Count + 1; j++)
+						for (int j = 0; j < temp.Count - 1; j++)
 						{
 							int duration = (temp[j + 1].Value.Subtract(temp[j].Value)).Days;
 							if (temp[j].Key == "LAUNCH")
@@ -296,7 +296,7 @@ namespace Gabriels.CRM.LeadManagement
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogException(new CRMException(String.Format("LeadController GetLaunchStatusById IdLead:{0}", IdLead), ex));
+				ExceptionLogger.LogException(new CRMException($"LeadController GetLaunchStatusById IdLead:{IdLead}", ex));
 			}
 
 			return result;

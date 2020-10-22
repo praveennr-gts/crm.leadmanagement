@@ -566,12 +566,6 @@ namespace Gabriels.CRM.LeadManagement
                 new SqlParameter("@IdAgent", idAgent)
             };
 
-            var strSqlProcedureLog = "usp_CRM_DeleteCampaign_ListingSearch  " +
-                                     string.Join(" ,", parameters.Select(sqlParameter =>
-                                             $" {sqlParameter.ParameterName}='{Convert.ToString(sqlParameter.Value)}' ")
-                                         .ToArray());
-            ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
-
             try
             {
                 int rowsAffected;
