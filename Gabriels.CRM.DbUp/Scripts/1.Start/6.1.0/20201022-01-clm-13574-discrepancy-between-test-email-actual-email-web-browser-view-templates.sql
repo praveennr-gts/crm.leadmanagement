@@ -1,7 +1,7 @@
 IF EXISTS(SELECT 1 FROM sys.types WHERE NAME = 'DripContactsTVP')
 BEGIN
-	DROP TYPE [dbo].[DripContactsTVP];
 	DROP PROCEDURE IF EXISTS [dbo].[usp_Utility_PushEmailQueue];
+	DROP TYPE [dbo].[DripContactsTVP];	
 END
 GO
 
