@@ -105,10 +105,10 @@ BEGIN
 			AND a.IdAccount = b.IdAccount
 		LEFT JOIN @RegionAccountHierarchy AH ON AH.IdAccountGroup = b.IdAccountGroup
 		LEFT JOIN @DERegionAccountHierarchy DAH ON DAH.IdAccountGroup = b.IdAccountGroup
-		AND (
-			b.AccountHierarchy LIKE DAH.AccountHierarchy + '/%'
-			OR b.AccountHierarchy = DAH.AccountHierarchy
-			)
+			AND (
+				b.AccountHierarchy LIKE DAH.AccountHierarchy + '/%'
+				OR b.AccountHierarchy = DAH.AccountHierarchy
+				)
 		LEFT JOIN RegionAccountsLink RA ON (
 				(
 					b.IdAccount = RA.IdAccount
@@ -150,8 +150,10 @@ BEGIN
 								'NewYork City'
 								,'New York State'
 								)
-							AND b.AccountHierarchy LIKE AH.AccountHierarchy + '/%'
-							OR b.AccountHierarchy = AH.AccountHierarchy
+							AND (
+								b.AccountHierarchy LIKE AH.AccountHierarchy + '/%'
+								OR b.AccountHierarchy = AH.AccountHierarchy
+								)
 							)
 						)
 					)

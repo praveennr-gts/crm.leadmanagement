@@ -121,8 +121,10 @@ BEGIN
 							'NewYork City'
 							,'New York State'
 							)
-						AND b.AccountHierarchy LIKE AH.AccountHierarchy + '/%'
-						OR b.AccountHierarchy = AH.AccountHierarchy
+						AND (
+							b.AccountHierarchy LIKE AH.AccountHierarchy + '/%'
+							OR b.AccountHierarchy = AH.AccountHierarchy
+							)
 						)
 					)
 				)
