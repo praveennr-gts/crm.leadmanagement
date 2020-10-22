@@ -4,15 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_File_GetFiles') IS NOT NULL
-BEGIN
-	DROP PROCEDURE usp_File_GetFiles
-END
-GO
-
-CREATE PROCEDURE [dbo].[usp_File_GetFiles] @IdFileType INT
+ALTER PROCEDURE [dbo].[usp_File_GetFiles] @IdFileType INT
 	,@IdAppUserContext INT
 	,@Tag VARCHAR(50) = NULL
+	,@Idlisting VARCHAR(100) = NULL
 AS
 BEGIN
 	DECLARE @IdAccountGroup INT
@@ -180,6 +175,8 @@ BEGIN
 				AND FP.IdAgent = @IdAgent
 				)
 			)
+		AND ISNULL(IdListing,'') = ISNULL(@IdListing,ISNULL(IdListing,''))
+
 	ORDER BY FP.FileOrderNo DESC
 		,CASE 
 			WHEN @SortByColumnChange = 0
@@ -190,9 +187,9 @@ BEGIN
 				THEN FileName
 			END ASC
 END
+
 GO
 
 GRANT EXEC
-	ON usp_File_GetFiles
-	TO crm
-GO
+	ON [dbo].usp_File_GetFiles
+	TO [crm]

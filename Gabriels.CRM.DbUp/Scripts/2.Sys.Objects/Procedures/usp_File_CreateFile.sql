@@ -4,17 +4,14 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_File_CreateFile') IS NOT NULL
-	DROP PROCEDURE usp_File_CreateFile
-GO
-
-CREATE PROCEDURE [dbo].[usp_File_CreateFile]
+ALTER PROCEDURE [dbo].[usp_File_CreateFile]
 	@IdFileType INT,
 	@IdParentFile INT = 0,
 	@FileName VARCHAR(500),
 	@Url VARCHAR(500),
 	@Tag VARCHAR(50) = '',
-	@IdAppUserContext INT
+	@IdAppUserContext INT,
+	@Idlisting VARCHAR(100) = NULL
 AS
 BEGIN
 	DECLARE @IdAgent AS VARCHAR(50)
@@ -56,7 +53,8 @@ BEGIN
 		          DateCreated,
 		          Tag,
 		          AccountHierarchy,
-				  IsSharedWithAgents
+				  IsSharedWithAgents,
+				  Idlisting
 		        )
 		VALUES  ( 
 				  @IdParentFile,
@@ -69,7 +67,8 @@ BEGIN
 				  GETDATE(),
 				  @Tag,
 				  @AccountHierarchy,
-				  @IsSharedWithAgents
+				  @IsSharedWithAgents,
+				  @Idlisting
 		        )
 		        
 		SELECT IdFile ,
@@ -78,7 +77,8 @@ BEGIN
 		        FileName ,
 		        Url ,
 		        DateCreated,
-		        Tag
+		        Tag,
+				IdListing
 		FROM dbo.File_Public WHERE IdFile = SCOPE_IDENTITY()
 		AND Active = 'Y'
 
@@ -88,5 +88,5 @@ END
 GO
 
 GRANT EXEC
-	ON [dbo].usp_File_CreateFile
-	TO [crm] 
+	ON [dbo].usp_File_CreateFiles
+	TO [crm]
