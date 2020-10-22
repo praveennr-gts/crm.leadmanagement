@@ -39,7 +39,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 
 			var searchDescriptor = new SearchDescriptor<ContactESInfo>()
 				.Source(s => s.Includes(i => i.Fields(f => f.IdAgent)))
-				.Query(query => queryContainer);
+				.Query(query => queryContainer)
 				.Size(idContacts.Count());
 
 			var elasticClient = _elasticSearchClientProvider.GetClient();
