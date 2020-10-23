@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_RefreshSalesPipelineInfo') IS NOT NULL
-	DROP PROCEDURE usp_CRM_RefreshSalesPipelineInfo
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_RefreshSalesPipelineInfo] 
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_RefreshSalesPipelineInfo] 
 	@IdAppUserContext INT
 	,@StartDate DATETIME
 	,@EndDate DATETIME
@@ -312,6 +308,7 @@ BEGIN
 	INNER JOIN dbo.#BuyerType d WITH (NOLOCK) ON b.IdContactType = d.IdContactType
 	LEFT JOIN dbo.ListingDetails_MarketPulse e WITH (NOLOCK) ON c.IdListing = e.IdListing
 		AND e.CodeListingType = 'S'
+		AND e.IdWebsite = @ClientIdWebsite
 	WHERE a.IdAccountGroup = @IdAccountGroup
 		AND (
 			a.IdAccount = @IdAccount

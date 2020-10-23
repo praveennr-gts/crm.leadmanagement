@@ -63,7 +63,7 @@ namespace Gabriels.CRM.Common.Interceptors
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogException(new CRMException(GetInvocationDetails(invocation)));
+				ExceptionLogger.LogException(new CRMException(GetInvocationDetails(invocation), ex));
 				throw;
 			}
 		}

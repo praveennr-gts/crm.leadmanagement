@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_CanLoginAs') IS NOT NULL
-	DROP PROCEDURE usp_CRM_CanLoginAs
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_CanLoginAs] @CurrentIdAppUser INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_CanLoginAs] @CurrentIdAppUser INT
 	,@IdAppUser INT
 AS
 BEGIN
@@ -22,7 +18,7 @@ BEGIN
 		,@IdAccount = IdAccount
 	FROM dbo.vw_AppUser_AppUserContexts WITH (NOLOCK)
 	WHERE IdAppUser = @CurrentIdAppUser
-	AND ActiveContext = 1
+		AND ActiveContext = 1
 
 	SELECT @AuthorizeLoginAs = CASE 
 			WHEN dbo.udf_CRM_GetConfigurationInfoKeyValue(CF.[Configuration], 'enableAgentAuthorizedLogInAs') = 'true'
@@ -43,12 +39,14 @@ BEGIN
 		SELECT @LoginAsIdRole = ACR.IdRole
 		FROM AppUser_Contexts AC WITH (NOLOCK)
 		INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
-		WHERE AC.IdAppUser = @IdAppUser AND AC.IsActive = 1
+		WHERE AC.IdAppUser = @IdAppUser
+			AND AC.IsActive = 1
 
 		SELECT @UserIdRole = ACR.IdRole
 		FROM AppUser_Contexts AC WITH (NOLOCK)
 		INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
-		WHERE AC.IdAppUser = @CurrentIdAppUser AND AC.IsDefault = 1
+		WHERE AC.IdAppUser = @CurrentIdAppUser
+			AND AC.IsDefault = 1
 
 		IF EXISTS (
 				SELECT TOP 1 1
@@ -75,7 +73,7 @@ BEGIN
 					SELECT TOP 1 1
 					FROM AppUser WITH (NOLOCK)
 					WHERE IdAppUser = @IdAppUser
-						AND AuthorizeLoginAs = 0
+						AND ISNULL(AuthorizeLoginAs, 0) = 0
 					)
 			BEGIN
 				SELECT 0 AS Result
@@ -103,7 +101,8 @@ BEGIN
 	INNER JOIN RolePermissions rp WITH (NOLOCK) ON r.IdRole = rp.IdRole
 	INNER JOIN Permissions p WITH (NOLOCK) ON rp.IdPermission = p.IdPermission
 	WHERE c.IdAppUser = @IdAppUser
-		AND p.IsRoleSpecific = 0 AND c.IsDefault = 1
+		AND p.IsRoleSpecific = 0
+		AND c.IsDefault = 1
 
 	SELECT p.idpermission
 		,p.PermissionName
@@ -114,7 +113,8 @@ BEGIN
 	INNER JOIN RolePermissions rp WITH (NOLOCK) ON r.IdRole = rp.IdRole
 	INNER JOIN Permissions p WITH (NOLOCK) ON rp.IdPermission = p.IdPermission
 	WHERE c.IdAppUser = @CurrentIdAppUser
-		AND p.IsRoleSpecific = 0 AND c.IsActive = 1  
+		AND p.IsRoleSpecific = 0
+		AND c.IsActive = 1
 
 	SELECT @CurrentUserIdRecord = RecordType
 	FROM AppUser_Contexts WITH (NOLOCK)
@@ -144,6 +144,7 @@ BEGIN
 	ELSE
 		SELECT 0 AS Result
 END
+
 GO
 
 GRANT EXEC

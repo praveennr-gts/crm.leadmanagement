@@ -23,8 +23,12 @@ namespace LeadManagement.ajax
 						//null - all tags
 						//"" - "default" no-tag tag for "unmarked" file
 						var tag = ActionParameters.GetString("Tag");
+						var fileTag = tag == null || tag == "all" ? null : tag;
+
 						var fileType = ActionParameters.GetInt("IdFileType");
-						var files = await FilesBL.GetFilesAsync(fileType, tag == null || tag == "all" ? null : tag);
+						var idListing = ActionParameters.GetString("idlisting");
+
+						var files = await FilesBL.GetFilesAsync(fileType, fileTag, idListing);
 						var tags = await FilesBL.GetFileTagsAsync(fileType);
 
 						return new ProcessActionResult

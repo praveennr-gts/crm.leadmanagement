@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Utility_PushDripCampaignQueue') IS NOT NULL
-	DROP PROCEDURE usp_Utility_PushDripCampaignQueue
-GO
-
-CREATE PROCEDURE [dbo].[usp_Utility_PushDripCampaignQueue] @IdContacts VARCHAR(max) = ''
+CREATE OR ALTER PROCEDURE [dbo].[usp_Utility_PushDripCampaignQueue] @IdContacts VARCHAR(max) = ''
 	,@IdStatusGroups VARCHAR(max) = ''
 	,@IdTagGroups VARCHAR(max) = ''
 	,@IdLeadTypeGroups VARCHAR(max) = ''
@@ -17,8 +13,8 @@ CREATE PROCEDURE [dbo].[usp_Utility_PushDripCampaignQueue] @IdContacts VARCHAR(m
 	,@AuthenticationToken VARCHAR(500)
 	,@IdCampaign INT = 0
 	,@ActivityComments AS VARCHAR(max) = ''
-	,@Subject VARCHAR(200) = ''
-	,@Body VARCHAR(max) = ''
+	,@Subject NVARCHAR(200) = ''
+	,@Body NVARCHAR(max) = ''
 	,@FromAddress VARCHAR(100) = ''
 	,@CCAddress VARCHAR(4000) = ''
 	,@BCCAddress VARCHAR(4000) = ''
@@ -39,6 +35,7 @@ BEGIN
 		,@TempIdAgent VARCHAR(30)
 		,@MainIdCampaign INT
 		,@AccountHierarchy NVARCHAR(200)
+		,@IdAppUserContext INT
 
 	SELECT @IdAccountGroup = IdAccountGroup
 		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
@@ -78,8 +75,7 @@ BEGIN
 				FROM #MultipleDrips
 				WHERE IdNo = @MinId
 
-				IF EXISTS (
-						SELECT TOP 1 1
+				Select @IdAppUserContext=IdAppUserContext
 						FROM dbo.vw_AppUser_AppUserContexts
 						WHERE IdAccountGroup = @IdAccountGroup
 							AND (
@@ -89,8 +85,10 @@ BEGIN
 							AND IdAgent = @TempIdAgent
 							AND Active = 'Y'
 							AND DefaultContext = 1
-						)
+				
+				IF @IdAppUserContext IS NOT NULL
 				BEGIN
+
 					INSERT INTO Campaign (
 						IdCampaignType
 						,NAME
@@ -100,6 +98,7 @@ BEGIN
 						,IdAccountGroup
 						,IdAppuser
 						,IdAccount
+						,IdAppUserContext
 						)
 					SELECT IdCampaignType
 						,NAME
@@ -109,6 +108,7 @@ BEGIN
 						,IdAccountGroup
 						,IdAppuser
 						,IdAccount
+						,@IdAppUserContext
 					FROM Campaign
 					WHERE IdCampaign = @MainIdCampaign
 
@@ -228,6 +228,7 @@ BEGIN
 
 			SET @MinId = @MinId + 1
 			SET @IdCampaign = 0
+			SET @IdAppUserContext = NULL
 		END
 	END
 	ELSE
