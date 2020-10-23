@@ -1,6 +1,5 @@
 ﻿using System.Linq;
 using System.Threading.Tasks;
-using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.BusinessLayer.Exceptions;
 using Gabriels.CRM.Common.Authorization;
@@ -35,7 +34,7 @@ namespace Gabriels.CRM.BusinessLayer.Views.Validators
 
 					if (!result)
 					{
-						ExceptionLogger.LogException(new ConfigurationException(view, flag.Name));
+						ExceptionLogger.LogInfo(new ConfigurationException(view, flag.Name));
 					}
 
 					return result;
