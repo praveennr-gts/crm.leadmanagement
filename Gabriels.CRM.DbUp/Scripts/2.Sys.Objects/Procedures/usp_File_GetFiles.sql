@@ -7,7 +7,7 @@ GO
 CREATE OR ALTER PROCEDURE [dbo].[usp_File_GetFiles] @IdFileType INT
 	,@IdAppUserContext INT
 	,@Tag VARCHAR(50) = NULL
-	,@Idlisting VARCHAR(100) = NULL
+	,@IdListing VARCHAR(100) = NULL
 AS
 BEGIN
 	DECLARE @IdAccountGroup INT

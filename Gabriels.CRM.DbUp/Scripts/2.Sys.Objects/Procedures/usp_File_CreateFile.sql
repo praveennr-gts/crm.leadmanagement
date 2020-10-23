@@ -11,7 +11,7 @@ CREATE OR ALTER PROCEDURE [dbo].[usp_File_CreateFile]
 	@Url VARCHAR(500),
 	@Tag VARCHAR(50) = '',
 	@IdAppUserContext INT,
-	@Idlisting VARCHAR(100) = NULL
+	@IdListing VARCHAR(100) = NULL
 AS
 BEGIN
 	DECLARE @IdAgent AS VARCHAR(50)
@@ -68,7 +68,7 @@ BEGIN
 				  @Tag,
 				  @AccountHierarchy,
 				  @IsSharedWithAgents,
-				  @Idlisting
+				  @IdListing
 		        )
 		        
 		SELECT IdFile ,
