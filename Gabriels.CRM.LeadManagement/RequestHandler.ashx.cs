@@ -82,6 +82,7 @@ namespace LeadManagement
 					}
 
 					if (config["view"].ToString() != "homeview"
+						&& config["view"].ToString() != "loginview"
 						&& config["view"].ToString() != "signupview"
 						&& config["view"].ToString() != "privacypolicyview")
 					{
@@ -199,7 +200,7 @@ namespace LeadManagement
 				}
 				else
 				{
-					if (string.Equals(view, "home", StringComparison.InvariantCultureIgnoreCase) || string.Equals(view, "signup", StringComparison.InvariantCultureIgnoreCase))
+					if (string.Equals(view, "login", StringComparison.InvariantCultureIgnoreCase) || string.Equals(view, "signup", StringComparison.InvariantCultureIgnoreCase))
 					{
 						context.Response.Redirect(AuthenticationManager.DefaultLandingPage, true);
 						return;
