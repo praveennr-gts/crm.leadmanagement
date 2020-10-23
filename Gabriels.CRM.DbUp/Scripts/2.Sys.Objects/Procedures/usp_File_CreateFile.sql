@@ -54,7 +54,7 @@ BEGIN
 		          Tag,
 		          AccountHierarchy,
 				  IsSharedWithAgents,
-				  Idlisting
+				  IdListing
 		        )
 		VALUES  ( 
 				  @IdParentFile,
