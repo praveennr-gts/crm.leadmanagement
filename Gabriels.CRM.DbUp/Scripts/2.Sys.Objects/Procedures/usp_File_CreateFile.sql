@@ -88,5 +88,5 @@ END
 GO
 
 GRANT EXEC
-	ON [dbo].usp_File_CreateFiles
+	ON [dbo].usp_File_CreateFile
 	TO [crm]
