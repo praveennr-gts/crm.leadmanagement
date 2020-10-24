@@ -1369,6 +1369,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 						{
 							continue;
 						}
+
 						contactRenterPreference.City = region.City;
 						contactRenterPreference.State = region.StateAbbreviation;
 						contactRenterPreference.Country = region.CountryAbbreviation;
@@ -1394,22 +1395,38 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 						{
 							continue;
 						}
+
 						contactSellerPreference.City = region.City;
 						contactSellerPreference.State = region.StateAbbreviation;
 						contactSellerPreference.Country = region.CountryAbbreviation;
 					}
 				}
 			}
-			if (contact.LandlordPreference != null && contact.LandlordPreference.CityRegionId > 0)
+
+			if (contact.LandlordPreference != null && contact.LandlordPreference.Any() &&
+			    contact.LandlordPreference.FirstOrDefault(
+				    landlordPreference => landlordPreference.CityRegionId > 0) != null)
 			{
-				var regions = await _dxServiceProxyBL.GetRegionsByRegionIdsAsync(new List<decimal> { contact.LandlordPreference.CityRegionId });
+				var cityRegionIds = contact.LandlordPreference
+					.Where(landlordPreference => landlordPreference.CityRegionId > 0)
+					.Select(preference => preference.CityRegionId).ToList();
+				var regions = await _dxServiceProxyBL.GetRegionsByRegionIdsAsync(cityRegionIds);
 				var renoRegions = regions as RenoRegion[] ?? regions.ToArray();
 				if (renoRegions.Any())
 				{
-					var region = renoRegions.First();
-					contact.LandlordPreference.City = region.City;
-					contact.LandlordPreference.State = region.StateAbbreviation;
-					contact.LandlordPreference.Country = region.CountryAbbreviation;
+					foreach (var region in renoRegions)
+					{
+						var contactLandlordPreference = contact.LandlordPreference.FirstOrDefault(
+							landlordPreference => landlordPreference.CityRegionId == region.CityRegionId);
+						if (contactLandlordPreference == null)
+						{
+							continue;
+						}
+
+						contactLandlordPreference.City = region.City;
+						contactLandlordPreference.State = region.StateAbbreviation;
+						contactLandlordPreference.Country = region.CountryAbbreviation;
+					}
 				}
 			}
 		}

@@ -52,26 +52,29 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				isAdminMode);
 		}
 
-		public async Task<ContactInfo> GetContactByIdLeadAsync(int idLead, int idAppUserContext = 0, bool isAdminMode = false)
+		public async Task<ContactInfo> GetContactByIdLeadAsync(int idLead, int idAppUserContext = 0,
+			bool isAdminMode = false)
 		{
-			return await GetContactAsync("usp_CRM_GetContactByIdLead", new { idLead = idLead, IdAppUserContext = idAppUserContext, IsAdminMode = isAdminMode }, isAdminMode: isAdminMode);
+			return await GetContactAsync("usp_CRM_GetContactByIdLead", new
+				{
+					idLead = idLead, IdAppUserContext = idAppUserContext, IsAdminMode = isAdminMode
+				},
+				isAdminMode: isAdminMode);
 		}
 
 		public async Task<int> UpdateContactExternalSyncId(int idContact, string externalSyncId, int syncProviderType)
 		{
-			return await ExecuteAsync("usp_CRM_UpdateContactExternalSyncId",
-				new
-				{
-					IdContact = idContact,
-					ExternalSyncId = externalSyncId,
-					SyncProviderType = syncProviderType
-				});
+			return await ExecuteAsync("usp_CRM_UpdateContactExternalSyncId", new
+			{
+				IdContact = idContact,
+				ExternalSyncId = externalSyncId,
+				SyncProviderType = syncProviderType
+			});
 		}
 
 		public async Task<int> DeleteContactExternalSyncId(int idContact, int syncProviderType, string externalSyncId = null)
 		{
-			return await ExecuteAsync("usp_CRM_DeleteContactExternalSyncId",
-				new
+			return await ExecuteAsync("usp_CRM_DeleteContactExternalSyncId",new
 				{
 					IdContact = idContact,
 					ExternalSyncId = externalSyncId,
@@ -81,194 +84,172 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 
 		public async Task<ContactResultInfo> CreateContactAsync(ContactInfo contactInfo, int idWebsite, int idAppUserContext, int idAccountGroup, int idAccount, string idAgent)
 		{
-			return await QueryFirstOrDefaultAsync<ContactResultInfo>("usp_CRM_CreateContact",
-				new
-				{
-					IdAppUserContext = idAppUserContext,
-					IdAgent = idAgent,
-					IdAccountGroup = idAccountGroup,
-					IdAccount = idAccount,
-					Title = contactInfo.Title,
-					SubscribedToEmails = contactInfo.SubscribedToEmails,
-					FirstName = contactInfo.FirstName,
-					LastName = contactInfo.LastName,
-					IdParentContact = contactInfo.IdParentContact,
-					ExtraInfo = contactInfo.ExtraInfo,
-					Consultant = contactInfo.Consultant,
-					Birthday = contactInfo.Birthday,
-					Anniversary = contactInfo.Anniversary,
-					IdPurchaseType = contactInfo.IdPurchaseType,
-					PurchaseDate = contactInfo.PurchaseDate,
-					AdditionalInfo = contactInfo.AdditionalInfo,
-					Website = contactInfo.Website,
-					OfficeLocation = contactInfo.OfficeLocation,
-					IdWebsite = idWebsite,
-					IdCompany = contactInfo.Company?.IdCompany,
-					CompanyName = contactInfo.Company?.Name,
-					CompanyEmployeeCount = contactInfo.Company?.EmployeeCount,
-					ContactPhones = (contactInfo.Phones ?? new List<ContactPhoneInfo>()).AsTableValuedParameter(TVPType.ContactPhone, TVPColumnDefinition.ContactPhone),
-					ContactEmails = (contactInfo.Emails ?? new List<ContactEmailInfo>()).AsTableValuedParameter(TVPType.ContactEmail, TVPColumnDefinition.ContactEmail),
-					ContactAddresses = (contactInfo.Addresses ?? new List<ContactAddressInfo>()).AsTableValuedParameter(TVPType.ContactAddress, TVPColumnDefinition.ContactAddress),
-					ContactListings = (contactInfo.Listings ?? new List<ContactListingInfo>()).AsTableValuedParameter(TVPType.ContactListing, TVPColumnDefinition.ContactListing),
-					ContactFamilyMembers = (contactInfo.FamilyMembers ?? new List<ContactFamilyMemberInfo>()).AsTableValuedParameter(TVPType.ContactFamilyMember, TVPColumnDefinition.ContactFamilyMember),
-					ContactTypes = (contactInfo.ContactTypes ?? new List<ContactTypeInfo>()).AsTableValuedParameter(TVPType.ContactType, TVPColumnDefinition.ContactType),
-					ContactLocations = (contactInfo.Locations ?? new List<ContactLocationInfo>()).AsTableValuedParameter(TVPType.ContactLocation, TVPColumnDefinition.ContactLocation),
-					ContactPropertyTypes = (contactInfo.PropertyTypes ?? new List<PropertyTypeInfo>()).AsTableValuedParameter(TVPType.ContactPropertyType, TVPColumnDefinition.ContactPropertyType),
-					ContactLifeStyles = (contactInfo.LifeStyles ?? new List<LifeStyleInfo>()).AsTableValuedParameter(TVPType.ContactLifeStyle, TVPColumnDefinition.ContactLifeStyle),
-					ContactChannels = (contactInfo.Channels ?? new List<ChannelInfo>()).AsTableValuedParameter(TVPType.ContactChannel, TVPColumnDefinition.ContactChannel),
-					ContactClientCustomerTypes = (contactInfo.ClientCustomerTypes ?? new List<ClientCustomerTypeInfo>()).AsTableValuedParameter(TVPType.ContactClientCustomerType, TVPColumnDefinition.ContactClientCustomerType),
-					ContactPropertyDescriptionTypes = (contactInfo.PropertyDescriptionTypes ?? new List<PropertyDescriptionTypeInfo>()).AsTableValuedParameter(TVPType.ContactPropertyDescriptionType, TVPColumnDefinition.ContactPropertyDescriptionType),
-					ContactNotes = (contactInfo.Notes ?? new List<ContactNoteInfo>()).AsTableValuedParameter(TVPType.ContactNoteType, TVPColumnDefinition.ContactNoteType),
-					ContactTags = (contactInfo.ContactTags ?? new List<ContactTagInfo>()).AsTableValuedParameter(TVPType.ContactTagType, TVPColumnDefinition.ContactTagType),
-					IdContactStatus = contactInfo.IdContactStatus,
-					IdLeadType = contactInfo.IdLeadType,
-					LeadFlag = contactInfo.Flag,
-					Referral = contactInfo.Referral,
-					Comments = contactInfo.Comments,
-					IdAppUserConsultant = contactInfo.IdAppUserConsultant,
-					SecondaryOwners = (contactInfo.SecondaryOwners ?? new List<SecondaryOwnerInfo>()).AsTableValuedParameter(TVPType.SecondaryOwner, TVPColumnDefinition.SecondaryOwner),
+			return await QueryFirstOrDefaultAsync<ContactResultInfo>("usp_CRM_CreateContact", new
+			{
+				IdAppUserContext = idAppUserContext,
+				IdAgent = idAgent,
+				IdAccountGroup = idAccountGroup,
+				IdAccount = idAccount,
+				Title = contactInfo.Title,
+				SubscribedToEmails = contactInfo.SubscribedToEmails,
+				FirstName = contactInfo.FirstName,
+				LastName = contactInfo.LastName,
+				IdParentContact = contactInfo.IdParentContact,
+				ExtraInfo = contactInfo.ExtraInfo,
+				Consultant = contactInfo.Consultant,
+				Birthday = contactInfo.Birthday,
+				Anniversary = contactInfo.Anniversary,
+				IdPurchaseType = contactInfo.IdPurchaseType,
+				PurchaseDate = contactInfo.PurchaseDate,
+				AdditionalInfo = contactInfo.AdditionalInfo,
+				Website = contactInfo.Website,
+				OfficeLocation = contactInfo.OfficeLocation,
+				IdWebsite = idWebsite,
+				IdCompany = contactInfo.Company?.IdCompany,
+				CompanyName = contactInfo.Company?.Name,
+				CompanyEmployeeCount = contactInfo.Company?.EmployeeCount,
+				ContactPhones = (contactInfo.Phones ?? new List<ContactPhoneInfo>()).AsTableValuedParameter(TVPType.ContactPhone, TVPColumnDefinition.ContactPhone),
+				ContactEmails = (contactInfo.Emails ?? new List<ContactEmailInfo>()).AsTableValuedParameter(TVPType.ContactEmail, TVPColumnDefinition.ContactEmail),
+				ContactAddresses = (contactInfo.Addresses ?? new List<ContactAddressInfo>()).AsTableValuedParameter(TVPType.ContactAddress, TVPColumnDefinition.ContactAddress),
+				ContactListings = (contactInfo.Listings ?? new List<ContactListingInfo>()).AsTableValuedParameter(TVPType.ContactListing, TVPColumnDefinition.ContactListing),
+				ContactFamilyMembers = (contactInfo.FamilyMembers ?? new List<ContactFamilyMemberInfo>()).AsTableValuedParameter(TVPType.ContactFamilyMember, TVPColumnDefinition.ContactFamilyMember),
+				ContactTypes = (contactInfo.ContactTypes ?? new List<ContactTypeInfo>()).AsTableValuedParameter(TVPType.ContactType, TVPColumnDefinition.ContactType),
+				ContactLocations = (contactInfo.Locations ?? new List<ContactLocationInfo>()).AsTableValuedParameter(TVPType.ContactLocation, TVPColumnDefinition.ContactLocation),
+				ContactPropertyTypes = (contactInfo.PropertyTypes ?? new List<PropertyTypeInfo>()).AsTableValuedParameter(TVPType.ContactPropertyType, TVPColumnDefinition.ContactPropertyType),
+				ContactLifeStyles = (contactInfo.LifeStyles ?? new List<LifeStyleInfo>()).AsTableValuedParameter(TVPType.ContactLifeStyle, TVPColumnDefinition.ContactLifeStyle),
+				ContactChannels = (contactInfo.Channels ?? new List<ChannelInfo>()).AsTableValuedParameter(TVPType.ContactChannel, TVPColumnDefinition.ContactChannel),
+				ContactClientCustomerTypes = (contactInfo.ClientCustomerTypes ?? new List<ClientCustomerTypeInfo>()).AsTableValuedParameter(TVPType.ContactClientCustomerType, TVPColumnDefinition.ContactClientCustomerType),
+				ContactPropertyDescriptionTypes = (contactInfo.PropertyDescriptionTypes ?? new List<PropertyDescriptionTypeInfo>()).AsTableValuedParameter(TVPType.ContactPropertyDescriptionType, TVPColumnDefinition.ContactPropertyDescriptionType),
+				ContactNotes = (contactInfo.Notes ?? new List<ContactNoteInfo>()).AsTableValuedParameter(TVPType.ContactNoteType, TVPColumnDefinition.ContactNoteType),
+				ContactTags = (contactInfo.ContactTags ?? new List<ContactTagInfo>()).AsTableValuedParameter(TVPType.ContactTagType, TVPColumnDefinition.ContactTagType),
+				IdContactStatus = contactInfo.IdContactStatus,
+				IdLeadType = contactInfo.IdLeadType,
+				LeadFlag = contactInfo.Flag,
+				Referral = contactInfo.Referral,
+				Comments = contactInfo.Comments,
+				IdAppUserConsultant = contactInfo.IdAppUserConsultant,
+				SecondaryOwners = (contactInfo.SecondaryOwners ?? new List<SecondaryOwnerInfo>()).AsTableValuedParameter(TVPType.SecondaryOwner, TVPColumnDefinition.SecondaryOwner),
 
-					Bedrooms = contactInfo.Preference?.Bedrooms,
-					Bathrooms = contactInfo.Preference?.Bathrooms,
-					MinPriceResidential = contactInfo.Preference?.MinPriceResidential,
-					MaxPriceResidential = contactInfo.Preference?.MaxPriceResidential,
-					MinSqFtResidential = contactInfo.Preference?.MinSqFtResidential,
-					MaxSqFtResidential = contactInfo.Preference?.MaxSqFtResidential,
-					MinPriceCommercial = contactInfo.Preference?.MinPriceCommercial,
-					MaxPriceCommercial = contactInfo.Preference?.MaxPriceCommercial,
-					MinSqFtCommercial = contactInfo.Preference?.MinSqFtCommercial,
-					MaxSqFtCommercial = contactInfo.Preference?.MaxSqFtCommercial,
-					LotAcreage = contactInfo.Preference?.LotAcreage,
-					IsDoormanRequired = contactInfo.Preference?.IsDoormanRequired,
-					PetsAllowed = contactInfo.Preference?.PetsAllowed,
-					IsPrimaryResidence = contactInfo.Preference?.IsPrimaryResidence,
-					IsIncomeProperty = contactInfo.Preference?.IsIncomeProperty,
-					IdLevelOfInterest = contactInfo.Preference?.IdLevelOfInterest,
-					IsCurrentlyRenting = contactInfo.Preference?.IsCurrentlyRenting,
-					MinCeilingHeight = contactInfo.Preference?.MinCeilingHeight,
-					MaxCeilingHeight = contactInfo.Preference?.MaxCeilingHeight,
-					HasLoadingDock = contactInfo.Preference?.HasLoadingDock,
-					MinPercentageOfOffice = contactInfo.Preference?.MinPercentageOfOffice,
-					MaxPercentageOfOffice = contactInfo.Preference?.MaxPercentageOfOffice,
-					MinCapRate = contactInfo.Preference?.MinCapRate,
-					MaxCapRate = contactInfo.Preference?.MaxCapRate,
-					ResidentialBudget = contactInfo.Preference?.ResidentialBudget,
-					CommercialBudget = contactInfo.Preference?.CommercialBudget,
-					IdPropertyPurpose = contactInfo.Preference?.IdPropertyPurpose,
+				Bedrooms = contactInfo.Preference?.Bedrooms,
+				Bathrooms = contactInfo.Preference?.Bathrooms,
+				MinPriceResidential = contactInfo.Preference?.MinPriceResidential,
+				MaxPriceResidential = contactInfo.Preference?.MaxPriceResidential,
+				MinSqFtResidential = contactInfo.Preference?.MinSqFtResidential,
+				MaxSqFtResidential = contactInfo.Preference?.MaxSqFtResidential,
+				MinPriceCommercial = contactInfo.Preference?.MinPriceCommercial,
+				MaxPriceCommercial = contactInfo.Preference?.MaxPriceCommercial,
+				MinSqFtCommercial = contactInfo.Preference?.MinSqFtCommercial,
+				MaxSqFtCommercial = contactInfo.Preference?.MaxSqFtCommercial,
+				LotAcreage = contactInfo.Preference?.LotAcreage,
+				IsDoormanRequired = contactInfo.Preference?.IsDoormanRequired,
+				PetsAllowed = contactInfo.Preference?.PetsAllowed,
+				IsPrimaryResidence = contactInfo.Preference?.IsPrimaryResidence,
+				IsIncomeProperty = contactInfo.Preference?.IsIncomeProperty,
+				IdLevelOfInterest = contactInfo.Preference?.IdLevelOfInterest,
+				IsCurrentlyRenting = contactInfo.Preference?.IsCurrentlyRenting,
+				MinCeilingHeight = contactInfo.Preference?.MinCeilingHeight,
+				MaxCeilingHeight = contactInfo.Preference?.MaxCeilingHeight,
+				HasLoadingDock = contactInfo.Preference?.HasLoadingDock,
+				MinPercentageOfOffice = contactInfo.Preference?.MinPercentageOfOffice,
+				MaxPercentageOfOffice = contactInfo.Preference?.MaxPercentageOfOffice,
+				MinCapRate = contactInfo.Preference?.MinCapRate,
+				MaxCapRate = contactInfo.Preference?.MaxCapRate,
+				ResidentialBudget = contactInfo.Preference?.ResidentialBudget,
+				CommercialBudget = contactInfo.Preference?.CommercialBudget,
+				IdPropertyPurpose = contactInfo.Preference?.IdPropertyPurpose,
 
-					Sellers = (contactInfo.SellerPreferences ?? new List<SellerPreferenceInfo>())
-						.AsTableValuedParameter(TVPType.ContactSellerPreference, TVPColumnDefinition.ContactSellerPreference),
-					Renters = (contactInfo.RenterPreferences ?? new List<RenterPreferenceInfo>())
-						.AsTableValuedParameter(TVPType.ContactRenterPreference, TVPColumnDefinition.ContactRenterPreference),
-
-					LandlordIdListing = contactInfo.LandlordPreference?.IdListing,
-					LandlordAddress1 = contactInfo.LandlordPreference?.Address1,
-					LandlordAddress2 = contactInfo.LandlordPreference?.Address2,
-					LandlordCountry = contactInfo.LandlordPreference?.Country,
-					LandlordState = contactInfo.LandlordPreference?.State,
-					LandlordCity = contactInfo.LandlordPreference?.City,
-					LandlordZip = contactInfo.LandlordPreference?.Zip,
-					LandlordBedrooms = contactInfo.LandlordPreference?.Bedrooms,
-					LandlordBathrooms = contactInfo.LandlordPreference?.Bathrooms,
-					LandlordMinPrice = contactInfo.LandlordPreference?.MinPrice,
-					LandlordMaxPrice = contactInfo.LandlordPreference?.MaxPrice
-				});
+				Sellers = (contactInfo.SellerPreferences ?? new List<SellerPreferenceInfo>())
+					.AsTableValuedParameter(TVPType.ContactSellerPreference, TVPColumnDefinition.ContactSellerPreference),
+				Renters = (contactInfo.RenterPreferences ?? new List<RenterPreferenceInfo>())
+					.AsTableValuedParameter(TVPType.ContactRenterPreference, TVPColumnDefinition.ContactRenterPreference),
+				Landlords = (contactInfo.LandlordPreferences ?? new List<LandlordPreferenceInfo>())
+					.AsTableValuedParameter(TVPType.ContactLandlordPreference, TVPColumnDefinition.ContactLandlordPreference)
+			});
 		}
 
 		public async Task<ContactResultInfo> UpdateContactAsync(ContactInfo contactInfo, int idWebsite, int idAppUserContext)
 		{
-			return await QueryFirstOrDefaultAsync<ContactResultInfo>("usp_CRM_UpdateContact",
-				new
-				{
-					IdContact = contactInfo.IdContact,
-					SubscribedToEmails = contactInfo.SubscribedToEmails,
-					FirstName = contactInfo.FirstName,
-					LastName = contactInfo.LastName,
-					ExtraInfo = contactInfo.ExtraInfo,
-					Active = contactInfo.Active,
-					IdAgent = contactInfo.IdAgent,
-					IdAppUserContext = idAppUserContext,
-					Title = contactInfo.Title,
-					Consultant = contactInfo.Consultant,
-					Birthday = contactInfo.Birthday,
-					Anniversary = contactInfo.Anniversary,
-					IdPurchaseType = contactInfo.IdPurchaseType,
-					PurchaseDate = contactInfo.PurchaseDate,
-					AdditionalInfo = contactInfo.AdditionalInfo,
-					contactInfo.Website,
-					contactInfo.OfficeLocation,
-					IdWebsite = idWebsite,
-					IdCompany = contactInfo.Company?.IdCompany,
-					CompanyName = contactInfo.Company?.Name,
-					CompanyEmployeeCount = contactInfo.Company?.EmployeeCount,
-					ContactPhones = (contactInfo.Phones ?? new List<ContactPhoneInfo>()).AsTableValuedParameter(TVPType.ContactPhone, TVPColumnDefinition.ContactPhone),
-					ContactEmails = (contactInfo.Emails ?? new List<ContactEmailInfo>()).AsTableValuedParameter(TVPType.ContactEmail, TVPColumnDefinition.ContactEmail),
-					ContactAddresses = (contactInfo.Addresses ?? new List<ContactAddressInfo>()).AsTableValuedParameter(TVPType.ContactAddress, TVPColumnDefinition.ContactAddress),
-					ContactListings = (contactInfo.Listings ?? new List<ContactListingInfo>()).AsTableValuedParameter(TVPType.ContactListing, TVPColumnDefinition.ContactListing),
-					ContactFamilyMembers = (contactInfo.FamilyMembers ?? new List<ContactFamilyMemberInfo>()).AsTableValuedParameter(TVPType.ContactFamilyMember, TVPColumnDefinition.ContactFamilyMember),
-					ContactTypes = (contactInfo.ContactTypes ?? new List<ContactTypeInfo>()).AsTableValuedParameter(TVPType.ContactType, TVPColumnDefinition.ContactType),
-					ContactLocations = (contactInfo.Locations ?? new List<ContactLocationInfo>()).AsTableValuedParameter(TVPType.ContactLocation, TVPColumnDefinition.ContactLocation),
-					ContactPropertyTypes = (contactInfo.PropertyTypes ?? new List<PropertyTypeInfo>()).AsTableValuedParameter(TVPType.ContactPropertyType, TVPColumnDefinition.ContactPropertyType),
-					ContactLifeStyles = (contactInfo.LifeStyles ?? new List<LifeStyleInfo>()).AsTableValuedParameter(TVPType.ContactLifeStyle, TVPColumnDefinition.ContactLifeStyle),
-					ContactChannels = (contactInfo.Channels ?? new List<ChannelInfo>()).AsTableValuedParameter(TVPType.ContactChannel, TVPColumnDefinition.ContactChannel),
-					ContactClientCustomerTypes = (contactInfo.ClientCustomerTypes ?? new List<ClientCustomerTypeInfo>()).AsTableValuedParameter(TVPType.ContactClientCustomerType, TVPColumnDefinition.ContactClientCustomerType),
-					ContactPropertyDescriptionTypes = (contactInfo.PropertyDescriptionTypes ?? new List<PropertyDescriptionTypeInfo>()).AsTableValuedParameter(TVPType.ContactPropertyDescriptionType, TVPColumnDefinition.ContactPropertyDescriptionType),
-					ContactNotes = (contactInfo.Notes ?? new List<ContactNoteInfo>()).AsTableValuedParameter(TVPType.ContactNoteType, TVPColumnDefinition.ContactNoteType),
-					ContactTags = (contactInfo.ContactTags ?? new List<ContactTagInfo>()).AsTableValuedParameter(TVPType.ContactTagType, TVPColumnDefinition.ContactTagType),
-					IdContactStatus = contactInfo.IdContactStatus,
-					IdLeadType = contactInfo.IdLeadType,
-					LeadFlag = contactInfo.Flag,
-					Referral = contactInfo.Referral,
-					Comments = contactInfo.Comments,
-					IdAppUserConsultant = contactInfo.IdAppUserConsultant,
-					SecondaryOwners = (contactInfo.SecondaryOwners ?? new List<SecondaryOwnerInfo>()).AsTableValuedParameter(TVPType.SecondaryOwner, TVPColumnDefinition.SecondaryOwner),
-					SharedIdAppUsers = (contactInfo.SharedIdAppUsers ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType),
+			return await QueryFirstOrDefaultAsync<ContactResultInfo>("usp_CRM_UpdateContact", new
+			{
+				IdContact = contactInfo.IdContact,
+				SubscribedToEmails = contactInfo.SubscribedToEmails,
+				FirstName = contactInfo.FirstName,
+				LastName = contactInfo.LastName,
+				ExtraInfo = contactInfo.ExtraInfo,
+				Active = contactInfo.Active,
+				IdAgent = contactInfo.IdAgent,
+				IdAppUserContext = idAppUserContext,
+				Title = contactInfo.Title,
+				Consultant = contactInfo.Consultant,
+				Birthday = contactInfo.Birthday,
+				Anniversary = contactInfo.Anniversary,
+				IdPurchaseType = contactInfo.IdPurchaseType,
+				PurchaseDate = contactInfo.PurchaseDate,
+				AdditionalInfo = contactInfo.AdditionalInfo,
+				contactInfo.Website,
+				contactInfo.OfficeLocation,
+				IdWebsite = idWebsite,
+				IdCompany = contactInfo.Company?.IdCompany,
+				CompanyName = contactInfo.Company?.Name,
+				CompanyEmployeeCount = contactInfo.Company?.EmployeeCount,
+				ContactPhones = (contactInfo.Phones ?? new List<ContactPhoneInfo>()).AsTableValuedParameter(TVPType.ContactPhone, TVPColumnDefinition.ContactPhone),
+				ContactEmails = (contactInfo.Emails ?? new List<ContactEmailInfo>()).AsTableValuedParameter(TVPType.ContactEmail, TVPColumnDefinition.ContactEmail),
+				ContactAddresses = (contactInfo.Addresses ?? new List<ContactAddressInfo>()).AsTableValuedParameter(TVPType.ContactAddress, TVPColumnDefinition.ContactAddress),
+				ContactListings = (contactInfo.Listings ?? new List<ContactListingInfo>()).AsTableValuedParameter(TVPType.ContactListing, TVPColumnDefinition.ContactListing),
+				ContactFamilyMembers = (contactInfo.FamilyMembers ?? new List<ContactFamilyMemberInfo>()).AsTableValuedParameter(TVPType.ContactFamilyMember, TVPColumnDefinition.ContactFamilyMember),
+				ContactTypes = (contactInfo.ContactTypes ?? new List<ContactTypeInfo>()).AsTableValuedParameter(TVPType.ContactType, TVPColumnDefinition.ContactType),
+				ContactLocations = (contactInfo.Locations ?? new List<ContactLocationInfo>()).AsTableValuedParameter(TVPType.ContactLocation, TVPColumnDefinition.ContactLocation),
+				ContactPropertyTypes = (contactInfo.PropertyTypes ?? new List<PropertyTypeInfo>()).AsTableValuedParameter(TVPType.ContactPropertyType, TVPColumnDefinition.ContactPropertyType),
+				ContactLifeStyles = (contactInfo.LifeStyles ?? new List<LifeStyleInfo>()).AsTableValuedParameter(TVPType.ContactLifeStyle, TVPColumnDefinition.ContactLifeStyle),
+				ContactChannels = (contactInfo.Channels ?? new List<ChannelInfo>()).AsTableValuedParameter(TVPType.ContactChannel, TVPColumnDefinition.ContactChannel),
+				ContactClientCustomerTypes = (contactInfo.ClientCustomerTypes ?? new List<ClientCustomerTypeInfo>()).AsTableValuedParameter(TVPType.ContactClientCustomerType, TVPColumnDefinition.ContactClientCustomerType),
+				ContactPropertyDescriptionTypes = (contactInfo.PropertyDescriptionTypes ?? new List<PropertyDescriptionTypeInfo>()).AsTableValuedParameter(TVPType.ContactPropertyDescriptionType, TVPColumnDefinition.ContactPropertyDescriptionType),
+				ContactNotes = (contactInfo.Notes ?? new List<ContactNoteInfo>()).AsTableValuedParameter(TVPType.ContactNoteType, TVPColumnDefinition.ContactNoteType),
+				ContactTags = (contactInfo.ContactTags ?? new List<ContactTagInfo>()).AsTableValuedParameter(TVPType.ContactTagType, TVPColumnDefinition.ContactTagType),
+				IdContactStatus = contactInfo.IdContactStatus,
+				IdLeadType = contactInfo.IdLeadType,
+				LeadFlag = contactInfo.Flag,
+				Referral = contactInfo.Referral,
+				Comments = contactInfo.Comments,
+				IdAppUserConsultant = contactInfo.IdAppUserConsultant,
+				SecondaryOwners = (contactInfo.SecondaryOwners ?? new List<SecondaryOwnerInfo>()).AsTableValuedParameter(TVPType.SecondaryOwner, TVPColumnDefinition.SecondaryOwner),
+				SharedIdAppUsers = (contactInfo.SharedIdAppUsers ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType),
 
-					Bedrooms = contactInfo.Preference?.Bedrooms,
-					Bathrooms = contactInfo.Preference?.Bathrooms,
-					MinPriceResidential = contactInfo.Preference?.MinPriceResidential,
-					MaxPriceResidential = contactInfo.Preference?.MaxPriceResidential,
-					MinSqFtResidential = contactInfo.Preference?.MinSqFtResidential,
-					MaxSqFtResidential = contactInfo.Preference?.MaxSqFtResidential,
-					MinPriceCommercial = contactInfo.Preference?.MinPriceCommercial,
-					MaxPriceCommercial = contactInfo.Preference?.MaxPriceCommercial,
-					MinSqFtCommercial = contactInfo.Preference?.MinSqFtCommercial,
-					MaxSqFtCommercial = contactInfo.Preference?.MaxSqFtCommercial,
-					LotAcreage = contactInfo.Preference?.LotAcreage,
-					IsDoormanRequired = contactInfo.Preference?.IsDoormanRequired,
-					PetsAllowed = contactInfo.Preference?.PetsAllowed,
-					IsPrimaryResidence = contactInfo.Preference?.IsPrimaryResidence,
-					IsIncomeProperty = contactInfo.Preference?.IsIncomeProperty,
-					IdLevelOfInterest = contactInfo.Preference?.IdLevelOfInterest,
-					IsCurrentlyRenting = contactInfo.Preference?.IsCurrentlyRenting,
-					MinCeilingHeight = contactInfo.Preference?.MinCeilingHeight,
-					MaxCeilingHeight = contactInfo.Preference?.MaxCeilingHeight,
-					HasLoadingDock = contactInfo.Preference?.HasLoadingDock,
-					MinPercentageOfOffice = contactInfo.Preference?.MinPercentageOfOffice,
-					MaxPercentageOfOffice = contactInfo.Preference?.MaxPercentageOfOffice,
-					MinCapRate = contactInfo.Preference?.MinCapRate,
-					MaxCapRate = contactInfo.Preference?.MaxCapRate,
-					ResidentialBudget = contactInfo.Preference?.ResidentialBudget,
-					CommercialBudget = contactInfo.Preference?.CommercialBudget,
-					IdPropertyPurpose = contactInfo.Preference?.IdPropertyPurpose,
-					
-					Sellers = (contactInfo.SellerPreferences ?? new List<SellerPreferenceInfo>())
-						.AsTableValuedParameter(TVPType.ContactSellerPreference, TVPColumnDefinition.ContactSellerPreference),
-					Renters = (contactInfo.RenterPreferences ?? new List<RenterPreferenceInfo>())
-						.AsTableValuedParameter(TVPType.ContactRenterPreference, TVPColumnDefinition.ContactRenterPreference),
-
-					LandlordIdListing = contactInfo.LandlordPreference?.IdListing,
-					LandlordAddress1 = contactInfo.LandlordPreference?.Address1,
-					LandlordAddress2 = contactInfo.LandlordPreference?.Address2,
-					LandlordCountry = contactInfo.LandlordPreference?.Country,
-					LandlordState = contactInfo.LandlordPreference?.State,
-					LandlordCity = contactInfo.LandlordPreference?.City,
-					LandlordZip = contactInfo.LandlordPreference?.Zip,
-					LandlordBedrooms = contactInfo.LandlordPreference?.Bedrooms,
-					LandlordBathrooms = contactInfo.LandlordPreference?.Bathrooms,
-					LandlordMinPrice = contactInfo.LandlordPreference?.MinPrice,
-					LandlordMaxPrice = contactInfo.LandlordPreference?.MaxPrice
-				});
+				Bedrooms = contactInfo.Preference?.Bedrooms,
+				Bathrooms = contactInfo.Preference?.Bathrooms,
+				MinPriceResidential = contactInfo.Preference?.MinPriceResidential,
+				MaxPriceResidential = contactInfo.Preference?.MaxPriceResidential,
+				MinSqFtResidential = contactInfo.Preference?.MinSqFtResidential,
+				MaxSqFtResidential = contactInfo.Preference?.MaxSqFtResidential,
+				MinPriceCommercial = contactInfo.Preference?.MinPriceCommercial,
+				MaxPriceCommercial = contactInfo.Preference?.MaxPriceCommercial,
+				MinSqFtCommercial = contactInfo.Preference?.MinSqFtCommercial,
+				MaxSqFtCommercial = contactInfo.Preference?.MaxSqFtCommercial,
+				LotAcreage = contactInfo.Preference?.LotAcreage,
+				IsDoormanRequired = contactInfo.Preference?.IsDoormanRequired,
+				PetsAllowed = contactInfo.Preference?.PetsAllowed,
+				IsPrimaryResidence = contactInfo.Preference?.IsPrimaryResidence,
+				IsIncomeProperty = contactInfo.Preference?.IsIncomeProperty,
+				IdLevelOfInterest = contactInfo.Preference?.IdLevelOfInterest,
+				IsCurrentlyRenting = contactInfo.Preference?.IsCurrentlyRenting,
+				MinCeilingHeight = contactInfo.Preference?.MinCeilingHeight,
+				MaxCeilingHeight = contactInfo.Preference?.MaxCeilingHeight,
+				HasLoadingDock = contactInfo.Preference?.HasLoadingDock,
+				MinPercentageOfOffice = contactInfo.Preference?.MinPercentageOfOffice,
+				MaxPercentageOfOffice = contactInfo.Preference?.MaxPercentageOfOffice,
+				MinCapRate = contactInfo.Preference?.MinCapRate,
+				MaxCapRate = contactInfo.Preference?.MaxCapRate,
+				ResidentialBudget = contactInfo.Preference?.ResidentialBudget,
+				CommercialBudget = contactInfo.Preference?.CommercialBudget,
+				IdPropertyPurpose = contactInfo.Preference?.IdPropertyPurpose,
+				
+				Sellers = (contactInfo.SellerPreferences ?? new List<SellerPreferenceInfo>())
+					.AsTableValuedParameter(TVPType.ContactSellerPreference, TVPColumnDefinition.ContactSellerPreference),
+				Renters = (contactInfo.RenterPreferences ?? new List<RenterPreferenceInfo>())
+					.AsTableValuedParameter(TVPType.ContactRenterPreference, TVPColumnDefinition.ContactRenterPreference),
+				Landlords = (contactInfo.LandlordPreferences ?? new List<LandlordPreferenceInfo>())
+					.AsTableValuedParameter(TVPType.ContactLandlordPreference, TVPColumnDefinition.ContactLandlordPreference)
+			});
 		}
 
 		public async Task<int> DeleteContactAsync(int idAppUserContext, int idContact, bool isAdmin)
@@ -283,21 +264,27 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 
 		public async Task<IEnumerable<ContactFamilyMemberInfo>> GetContactFamilyMembersByIdContactAsync(int idContact)
 		{
-			return await QueryAsync<ContactFamilyMemberInfo>("usp_GetContactFamilyMembersByIdContact", new { IdContact = idContact });
+			return await QueryAsync<ContactFamilyMemberInfo>("usp_GetContactFamilyMembersByIdContact",
+				new {IdContact = idContact});
 		}
+
 		public async Task<IEnumerable<ContactNoteESInfo>> GetAllContactNotesByIdContactAsync(int idContact)
 		{
-			return await QueryAsync<ContactNoteESInfo>("usp_CRM_GetAllContactNotesByIdContact", new { IdContact = idContact });
+			return await QueryAsync<ContactNoteESInfo>("usp_CRM_GetAllContactNotesByIdContact",
+				new {IdContact = idContact});
 		}
+
 		public async Task AddContactNoteAsync(int idAppUser, ContactNoteInfo contactNote)
 		{
-			await ExecuteAsync("usp_CRM_AddContactNote", new { IdAppUser = idAppUser, IdContact = contactNote.IdContact, Note = contactNote.Note });
+			await ExecuteAsync("usp_CRM_AddContactNote",
+				new {IdAppUser = idAppUser, IdContact = contactNote.IdContact, Note = contactNote.Note});
 
 		}
 
 		public async Task UpdateContactNoteAsync(ContactNoteInfo contactNote)
 		{
-			await ExecuteAsync("usp_CRM_UpdateContactNote", new { IdContactNote = contactNote.IdContactNote, Note = contactNote.Note });
+			await ExecuteAsync("usp_CRM_UpdateContactNote",
+				new {IdContactNote = contactNote.IdContactNote, Note = contactNote.Note});
 		}
 
 		public async Task DeleteContactNoteAsync(int idContactNote)
@@ -305,7 +292,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			await ExecuteAsync("usp_CRM_DeleteContactNote", new { IdContactNote = idContactNote });
 		}
 
-		public async Task<Tuple<IEnumerable<ContactNoteInfo>, int>> GetContactNotesAsync(int idContact, int idAppUserContext, int recordsFrom = 0, int? recordsTo = null)
+		public async Task<Tuple<IEnumerable<ContactNoteInfo>, int>> GetContactNotesAsync(int idContact,
+			int idAppUserContext, int recordsFrom = 0, int? recordsTo = null)
 		{
 			var result = await QueryMultipleAsync<ContactNoteInfo, int>("usp_CRM_GetContactsNotes", new
 			{
@@ -319,19 +307,14 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 		}
 
 		public async Task<Tuple<IEnumerable<ContactESInfo>, int>> SearchContactsByIdsAsync(
-																	IEnumerable<int> idContacts,
-																	int recordsFrom = 0,
-																	int size = 10)
+			IEnumerable<int> idContacts, int recordsFrom = 0, int size = 10)
 		{
 			try
 			{
-
 				var searchDescriptor = new SearchDescriptor<ContactESInfo>().From(recordsFrom).Size(size)
-				   .Query(query =>
-				   _contactSearchFilterProvider.GetIdContactsFilter(idContacts));
+					.Query(query => _contactSearchFilterProvider.GetIdContactsFilter(idContacts));
 
 				var elasticClient = ElasticSearchClientProvider.GetClient();
-
 				var result = await elasticClient.SearchAsync<ContactESInfo>(search => searchDescriptor);
 
 				if (!result.IsValid)
@@ -339,7 +322,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					throw new CRMException(result.DebugInformation, result.OriginalException);
 				}
 
-				return new Tuple<IEnumerable<ContactESInfo>, int>(result.Documents, (int)result.Total);
+				return new Tuple<IEnumerable<ContactESInfo>, int>(result.Documents, (int) result.Total);
 			}
 			catch (Exception ex)
 			{
@@ -532,7 +515,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 							result.Preference = (await resultSets.ReadAsync<ContactPreferenceInfo>()).FirstOrDefault();
 							result.SellerPreferences = (await resultSets.ReadAsync<SellerPreferenceInfo>()).ToList();
 							result.RenterPreferences = (await resultSets.ReadAsync<RenterPreferenceInfo>()).ToList();
-							result.LandlordPreference = (await resultSets.ReadAsync<LandlordPreferenceInfo>()).FirstOrDefault();
+							result.LandlordPreferences = (await resultSets.ReadAsync<LandlordPreferenceInfo>()).ToList();
 
 							if (!isAdminMode) result.ContactInquiries = (await resultSets.ReadAsync<ContactInquiryInfo>()).ToList();
 							if (!isAdminMode) result.ChildContacts = (await resultSets.ReadAsync<ContactInfo>()).ToArray();

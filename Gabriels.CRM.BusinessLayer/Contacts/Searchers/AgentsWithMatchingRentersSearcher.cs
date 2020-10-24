@@ -1,6 +1,4 @@
-﻿using Gabriels.CRM.BusinessLayer.Account;
-using Gabriels.CRM.BusinessLayer.Base;
-using Gabriels.CRM.BusinessLayer.Contacts.Getters;
+﻿using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 using Gabriels.CRM.DataAccessLayerContracts.Account;
@@ -29,50 +27,55 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			_accountDAL = accountDAL;
 			_contactsByContactIdsResultGetter = contactsByContactIdsResultGetter;			
 		}
+
 		public async Task<IEnumerable<AgentMatchingRenters>> GetAsync(int idContact)
 		{
+			var agentMatchingRentersResult = new List<AgentMatchingRenters>();
+			var results = (await _contactsByContactIdsResultGetter.GetAsync(new List<int> {idContact},
+				new List<Expression<Func<ContactESInfo, object>>>
+				{
+					contact => contact.Id,
+					contact => contact.IdAccountGroup,
+					contact => contact.IdAccount,
+					contact => contact.IdAgent,
+					contact => contact.Preference.Landlords
+				})).ToList();
 
-			List<AgentMatchingRenters> agentMatchingRentersResult = new List<AgentMatchingRenters>();
-
-			var results = await _contactsByContactIdsResultGetter.GetAsync(new List<int> { idContact }, new List<Expression<Func<ContactESInfo, object>>> { contact => contact.Id, contact => contact.IdAccountGroup, contact => contact.IdAccount, contact => contact.IdAgent, contact => contact.Preference.Landlord });
-			
-
-			if (!results.ToList().Any())
+			if (!results.Any())
 			{
 				return agentMatchingRentersResult;
 			}
 
 			var contactES = results.FirstOrDefault();
+			var landlordESInfo = contactES?.Preference?.Landlords?.FirstOrDefault() ?? new LandlordESInfo();
 
-			LandlordESInfo landlordESInfo = contactES?.Preference?.Landlord ?? new LandlordESInfo();
+			var allRentersResult = await _agentsWithMatchingRentersGetter.GetAsync(contactES?.Account,
+				contactES?.IdAgent, null, landlordESInfo);
+			var ids = allRentersResult.Keys.ToList().Select(a => a.Split('/').Last()).ToList();
+			var appUserLookup = (await _accountDAL.GetApplicationUsersByIdAgentsAsync(ids)).ToList();
 
-			var allrentersresult = await _agentsWithMatchingRentersGetter.GetAsync(contactES.Account, contactES.IdAgent, null, landlordESInfo);
+			var newRentersResult = await _agentsWithMatchingRentersGetter.GetAsync(contactES?.Account,
+				contactES?.IdAgent, DateTime.Now.AddHours(-24), landlordESInfo);
 
-			var newrentersresult = await _agentsWithMatchingRentersGetter.GetAsync(contactES.Account, contactES.IdAgent, DateTime.Now.AddHours(-24), landlordESInfo);
-
-			var ids = allrentersresult.Keys.ToList().Select(a => a.Split('/').Last()).ToList();
-
-			var appUserLookup = await _accountDAL.GetApplicationUsersByIdAgentsAsync(ids);
-			
-			foreach (KeyValuePair<string, long?> kvp in allrentersresult)
+			foreach (var kvp in allRentersResult)
 			{
-				var idagent = kvp.Key.Split('/').Last();
-
-				var agent = appUserLookup.FirstOrDefault(rec => rec.IdRecord == idagent) ?? null;
-				
-				if (agent == null) continue; 
-
-				long numberOfNewRenters = newrentersresult.FirstOrDefault(r => r.Key == idagent).Value ?? 0;
-
-				agentMatchingRentersResult.Add(new AgentMatchingRenters { IdAppUser = agent.IdAppUser, 
-														AgentName = String.Format("{0} {1}", agent.FirstName, agent.LastName), 
-														NumberOfNewRenters = numberOfNewRenters, 
-														NumberOfRenters = kvp.Value.HasValue ? kvp.Value.Value: 0 
-													});
+				var idAgent = kvp.Key.Split('/').Last();
+				var agent = appUserLookup.FirstOrDefault(rec => rec.IdRecord == idAgent);
+				if (agent == null)
+				{
+					continue;
+				}
+				var numberOfNewRenters = newRentersResult.FirstOrDefault(r => r.Key == idAgent).Value ?? 0;
+				agentMatchingRentersResult.Add(new AgentMatchingRenters
+				{
+					IdAppUser = agent.IdAppUser,
+					AgentName = $"{agent.FirstName} {agent.LastName}",
+					NumberOfNewRenters = numberOfNewRenters,
+					NumberOfRenters = kvp.Value ?? 0
+				});
 			}
 
-			return agentMatchingRentersResult;			
-
+			return agentMatchingRentersResult;
 		}
 	}
 }
