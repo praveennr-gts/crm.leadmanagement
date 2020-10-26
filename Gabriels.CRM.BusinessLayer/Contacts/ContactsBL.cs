@@ -167,13 +167,15 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			_companyLeadFlagProvider = companyLeadFlagProvider;
 		}
 
-		public async Task<Contact> GetContactByIdContactAsync(int idContact, bool includeCustomerInfo = false, bool isAdminMode = false)
+		public async Task<Contact> GetContactByIdContactAsync(int idContact, bool includeCustomerInfo = false,
+			bool isAdminMode = false)
 		{
 			return await GetContact(async () =>
 			{
 				var user = _applicationUserProvider.GetApplicationUser();
 
-				var contactInfo = await _contactsDAL.GetContactByIdContactAsync(idContact, user.CurrentContext.IdAppUserContext, includeCustomerInfo, isAdminMode);
+				var contactInfo = await _contactsDAL.GetContactByIdContactAsync(idContact,
+					user.CurrentContext?.IdAppUserContext, includeCustomerInfo, isAdminMode);
 
 				return Mapper.Map<Contact>(contactInfo);
 			});
@@ -533,7 +535,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			if (_elasticSearchConfigurationProvider.Enabled && !contactResultInfo.IsDuplicate &&
 				contactResultInfo.IdContact > 0)
 			{
-				var contactToUpdate = await _contactsDAL.GetContactByIdContactAsync(contact.IdContact, user.CurrentContext.IdAppUserContext);
+				var contactToUpdate = await _contactsDAL.GetContactByIdContactAsync(contact.IdContact,
+					user.CurrentContext?.IdAppUserContext);
 
 				contactToUpdate.Email = contact.Emails.FirstOrDefault(e => e.Primary) != null
 					? contact.Emails.First(e => e.Primary).Email
@@ -1456,15 +1459,17 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 		public async Task<ContactESInfo> GetContactESInfoByIdContactAsync(int idContact)
 		{
-			if (_elasticSearchConfigurationProvider.Enabled)
+			if (!_elasticSearchConfigurationProvider.Enabled)
 			{
-				var contactInfo = await _contactsDAL.GetContactByIdContactAsync(idContact, _applicationUserProvider.GetApplicationUser().CurrentContext.IdAppUserContext, isAdminMode: true);
-				if (contactInfo != null)
-				{
-					return await _contactESInfoByContactInfoGetter.GetRecordAsync(contactInfo);
-				}
+				return null;
 			}
-			return null;
+
+			var contactInfo = await _contactsDAL.GetContactByIdContactAsync(idContact,
+				_applicationUserProvider.GetApplicationUser().CurrentContext?.IdAppUserContext, isAdminMode: true);
+
+			return contactInfo == null
+				? null
+				: await _contactESInfoByContactInfoGetter.GetRecordAsync(contactInfo);
 		}
 
 		public async Task IndexMany(IEnumerable<ContactESInfo> contacts)
