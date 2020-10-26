@@ -9,6 +9,11 @@ using System.Threading.Tasks;
 using Microsoft.Exchange.WebServices.Data;
 using Gabriels.CRM.ModuleContainer;
 using Gabriels.CRM.BusinessLayer.Contacts.Searchers;
+using Gabriels.CRM.BusinessLayer.Contacts.EWS;
+using Gabriels.CRM.ModuleContainer;
+using System.Threading.Tasks;
+using System.Runtime.CompilerServices;
+using Container = Gabriels.CRM.ModuleContainer.Container;
 
 namespace Gabriels.CRM.ExchangeWebServicesSync
 {
@@ -72,6 +77,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
     static public class ContactController
     {
         #region GetContacts
+
         public static List<CrmContact> GetContacts(int IdAppUserContext)
         {
             List<CrmContact> contacts = new List<CrmContact>();
@@ -164,9 +170,9 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
         #endregion
 
         #region AddContacts
-        public static void AddContacts(IEnumerable<Contact> NewOutlookEvents, AppUser AppUser, List<CrmContact> crmContacts )
+        public static async Task AddContacts(IEnumerable<Contact> NewOutlookEvents, AppUser AppUser, List<CrmContact> crmContacts )
         {
-			Parallel.ForEach(NewOutlookEvents, c =>
+			Parallel.ForEach(NewOutlookEvents, async c =>
 			{
 				CrmContact crmContact =
 						   crmContacts.FirstOrDefault(A => A.ExternalSyncId == c.Id.UniqueId);
@@ -181,7 +187,9 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 						if (!string.IsNullOrEmpty(email) || !string.IsNullOrEmpty(name))
 						{
 
-							int id = AddContact(AppUser, name, email, phone, c.Id.UniqueId, c.LastModifiedTime);
+						    await AddContact(AppUser, name, email, phone, c.Id.UniqueId, c.LastModifiedTime);
+                           
+
 						}
 					}
 					catch (Exception ex)
@@ -192,7 +200,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 			});
         }
 
-        private static int AddContact(AppUser AppUser,
+        private static async Task<int> AddContact(AppUser AppUser,
                                  string Name,
                                  string Email,
                                  string Phone,
@@ -217,9 +225,16 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
                 ExceptionLogger.LogException(new EWSException("usp_CRM_EWS_CreateContact " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray())));
                 DataSet ds = DbHelperSQL.RunProcedure("usp_CRM_EWS_CreateContact", parameters, "Contact");
 
-				return (ds != null && ds.Tables != null && ds.Tables.Count > 0 && ds.Tables[0].Rows != null && ds.Tables[0].Rows.Count > 0)
+				var idContact = (ds != null && ds.Tables != null && ds.Tables.Count > 0 && ds.Tables[0].Rows != null && ds.Tables[0].Rows.Count > 0)
 					? Convert.ToInt32(ds.Tables[0].Rows[0]["IdContact"])
 					: -1;
+                if(idContact > 0)
+                {
+                    var ewsContactsBL = Container.Resolve<IEWSContactsBL>();
+                    // can we use here BL entity 
+                  
+                    await ewsContactsBL.CreateContactAsync(idContact);
+                }
                 
             }
             catch (Exception ex)
@@ -231,12 +246,15 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 		#endregion
 
 		#region DeleteContacts
-		public static bool DeleteContact(int IdAppUserContext,
+		public static async Task<bool> DeleteContact(int IdAppUserContext,
 											int IdContact,
 											DateTime? DateModified
 											)
 		{
-			SqlParameter[] parameters = new SqlParameter[]
+            var ewsContactsBL = Container.Resolve<IEWSContactsBL>();
+            await ewsContactsBL.DeleteByIdAsync(IdContact);
+
+            SqlParameter[] parameters = new SqlParameter[]
 											{
 												new SqlParameter("@IdContact", IdContact),
 												new SqlParameter("@DateModified", DateModified),
@@ -255,12 +273,13 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 			}
 			return false;
 		}
-		public static void DeleteContacts(int IdAppUserContext, IEnumerable<CrmContact> ToBeDeletedInCrm )
+		public static async void DeleteContacts(int IdAppUserContext, IEnumerable<CrmContact> ToBeDeletedInCrm )
         {
 
-			Parallel.ForEach(ToBeDeletedInCrm, contact =>
+            var ewsContactsBL = Container.Resolve<IEWSContactsBL>();
+            Parallel.ForEach(ToBeDeletedInCrm, async contact =>
 			{
-				DeleteContact(IdAppUserContext, contact.IdContact, DateTime.Now);
+				await DeleteContact(IdAppUserContext, contact.IdContact, DateTime.Now);
 			});
         }
         #endregion

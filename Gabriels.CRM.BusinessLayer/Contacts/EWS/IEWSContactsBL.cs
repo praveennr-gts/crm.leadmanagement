@@ -10,5 +10,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.EWS
 	{
 		Task<bool> ShouldSyncXcelerateToExchange(DateTime? startDateModified, DateTime endDateModidified);
 		Task<IEnumerable<Contact>> GetContactsAsync();
+		Task DeleteByIdAsync(int idContact);
+		Task CreateContactAsync(int idContact);
+
 	}
 }

@@ -36,6 +36,23 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.EWS
 			return await _contactsDAL.ShouldSyncXcelerateToExchange(user.AccountHierarchy, user.IdAgent, startDateModified, endDateModidified);			
 		}
 
+		public async Task DeleteByIdAsync(int idContact)
+        {
+			var user = _applicationUserProvider.GetApplicationUser();
+			await _contactsDAL.DeleteByIdAsync(user.IdAgent, idContact, false);
+		}
+
+		public async Task CreateContactAsync (int idContact)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			// we can set up the contact entity and call _contactsDAL.CreateContactAsync ?
+			var contactInfo = await _contactsDAL.GetContactByIdContactAsync(idContact, user.CurrentContext.IdAppUserContext);
+			var result =  await _contactsDAL.CreateContactAsync(contactInfo, user.Website.IdWebsite, user.IdAppUser, user.IdAccountGroup, user.IdAccount, user.IdAgent);
+			// how do we check the result, what if there is an error? the duplicate and validation is not part of the exchange - can we use this method all together?
+			// or we need to implement _contactsDAL.CreateEWSContactAsync where we will not check duplicates?
+
+		}
+
 		public async Task<IEnumerable<Contact>> GetContactsAsync()
         {
 			// how can I get all contacts for user (say for the first time it could be 15K for ex...)
