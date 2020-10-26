@@ -1,5 +1,6 @@
 ﻿using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using System.Configuration;
+using System.Web.UI.WebControls.WebParts;
 
 namespace Gabriels.CRM.ExchangeWebServicesSync
 {
@@ -8,7 +9,8 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 		Undefined = 0,
 		Calendar = 10,
 		Contacts = 20,
-		SentMailMessages = 30
+		SentMailMessages = 30,
+		InboxMailMessages = 40
 	}
 
 	public enum ProcessCode
@@ -28,6 +30,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 		GetSentItemFolderIdError = 90,
 		DeleteExchangeFolderError = 100,
 		GetInboxFolderIdError = 110,
+		GetWellKnownFolderIdByName = 120
 
 	}
 
@@ -36,6 +39,26 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 		public static SyncType SyncType = SyncType.Undefined;
 
 		public static bool IsExchangeServerSync = false;
+
+		// set fields to create fakes/ApplicationUserProvider
+
+		public static int IdWebsite = 0;
+
+		public static int ClientIdWebsite = 0;
+
+		public static string AccountHierarchy = string.Empty;
+
+		public static int IdAccountGroup = 0;
+
+		public static int IdAccount = 0;
+
+		public static int IdAppUser = 0;
+
+		public static string IdAgent = null;
+
+		public static int IdAppUserContext = 0;
+
+		public static AppUser EWSAppUser = null; // set it in program.cs once the token is available...
 
 		public static string EWSDefaultUrl
 		{

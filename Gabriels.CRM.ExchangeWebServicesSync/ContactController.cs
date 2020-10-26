@@ -7,6 +7,8 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Microsoft.Exchange.WebServices.Data;
+using Gabriels.CRM.ModuleContainer;
+using Gabriels.CRM.BusinessLayer.Contacts.Searchers;
 
 namespace Gabriels.CRM.ExchangeWebServicesSync
 {
@@ -70,12 +72,12 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
     static public class ContactController
     {
         #region GetContacts
-        public static List<CrmContact> GetContacts(string AuthenticationToken)
+        public static List<CrmContact> GetContacts(int IdAppUserContext)
         {
             List<CrmContact> contacts = new List<CrmContact>();
             SqlParameter[] parameters = new SqlParameter[]
                                             {
-												new SqlParameter("@AuthenticationToken", AuthenticationToken),
+												new SqlParameter("@IdAppUserContext", IdAppUserContext),
 												new SqlParameter("@SyncProviderType", Base.SyncProviderType)
 											};
             try

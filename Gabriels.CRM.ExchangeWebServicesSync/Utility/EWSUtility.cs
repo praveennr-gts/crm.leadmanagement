@@ -131,7 +131,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
             
             AppUserController.SaveSyncLastModifiedToken(AuthenticationToken, ProcessedTimeStamp, sSyncState);
         }
-        public static void SaveSentFolderSyncState(ExchangeService Service, 
+        public static void SaveMailFolderSyncState(ExchangeService Service, 
             string AuthenticationToken, 
             FolderId folderId, 
             DateTime? ProcessedTimeStamp, 
@@ -152,12 +152,13 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 
             AppUserController.SaveSyncLastModifiedToken(AuthenticationToken, ProcessedTimeStamp, sSyncState);
         }
-        public static FolderId GetSentItemFolderId(ExchangeService Service, string AuthenticationToken)
+        public static FolderId GetWellKnownFolderIdByName(ExchangeService Service, string AuthenticationToken, WellKnownFolderName folderName)
         { 
             try
             {
-                Folder sentItemsFolder = Folder.Bind(Service, WellKnownFolderName.SentItems);
-                return sentItemsFolder.Id;
+                // Folder sentItemsFolder = Folder.Bind(Service, WellKnownFolderName.SentItems);
+                Folder folder = Folder.Bind(Service, folderName);
+                return folder.Id;
             }catch(Exception ex)
             {
                 ExceptionLogger.LogException(new EWSException(String.Format("Integration EWStility.GetSentItemFolderId  Error - AuthenticationToken [ {0} ]", AuthenticationToken), ex));
@@ -234,10 +235,18 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 
         }
         #region Mail Related
-        //ParseSentOutlookMailMessages
+        //ParseOutlookMailMessages
         
-        public static bool ParseSentOutlookMailMessages(ExchangeService Service, FolderId folderId, AppUser appUser)
+        public static bool ParseOutlookMailMessages(ExchangeService Service, FolderId folderId, AppUser appUser, WellKnownFolderName folderName)
         {
+            if(!(folderName == WellKnownFolderName.Inbox || folderName == WellKnownFolderName.SentItems) )
+            {
+                ExceptionLogger.LogException(new EWSException(String.Format("Integration EWStility.ParseOutlookMailMessages  Error - AuthenticationToken [ {0} ]", appUser.AuthenticationToken)));
+                return false;
+            }
+
+            bool emailSent = (folderName == WellKnownFolderName.SentItems);
+
             string syncState = !String.IsNullOrEmpty(appUser.ExchangeSyncLastModifiedToken)
                                    ? appUser.ExchangeSyncLastModifiedToken
                                    : null;
@@ -245,10 +254,11 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
             
             if (syncState==null)
             {
-                //we will write the the state to DB and exit, do not sync sent previously messages
+                //we will write the the state to DB and exit, do not sync sent or recieved previously messages
                 return true;
             }
-            List<EmailMessage> Sent = new List<EmailMessage>();
+           
+            List<EmailMessage> mailmessages = new List<EmailMessage>();
 
             try
             {
@@ -271,7 +281,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
                     {
                         ServiceResponseCollection<GetItemResponse> itemsCreatedResponse =
                         Service.BindToItems(icc.Where(I => I.ChangeType == ChangeType.Create).Select(c => c.ItemId).AsEnumerable(), new PropertySet(BasePropertySet.FirstClassProperties) { RequestedBodyType = BodyType.Text });
-                        Sent.AddRange(itemsCreatedResponse.Where(R => R.Item is EmailMessage).Select(R => R.Item as EmailMessage).ToList());
+                        mailmessages.AddRange(itemsCreatedResponse.Where(R => R.Item is EmailMessage).Select(R => R.Item as EmailMessage).ToList());
                     }
 					syncState = icc.SyncState;
 					moreChangesAvailable = icc.MoreChangesAvailable;
@@ -279,28 +289,32 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
                 } while (moreChangesAvailable);
 
                
-                #region Created Events
-                if (Sent.Count > 0)
+                #region folder items
+                if (mailmessages.Count > 0)
                 {
 
-					Parallel.ForEach(Sent, msg =>
+					Parallel.ForEach(mailmessages, msg =>
 					{
 						try
 						{
 							EmailAddress from = msg.From;
 							EmailAddressCollection to = msg.ToRecipients;
-							string contacts = String.Join(",", to.Select(r => r.Address).ToArray());
+                            string contacts = emailSent
+                                ? String.Join(",", to.Select(r => r.Address).ToArray())
+                                : from.Address;
+
+
 							string subject = msg.Subject;
 							string body = msg.Body.Text;
 							body = String.IsNullOrEmpty(subject) ? body : String.Format("<h6>{0}</h6>{1}", subject, body);
-							AppUserController.LogSentMessage(appUser.IdAppUserContext, contacts, body);
+							AppUserController.LogMailMessage(appUser.IdAppUserContext, contacts, body, emailSent);
 						}
 						catch (Exception ex)
 						{
 							ExceptionLogger.LogException(
 								new EWSException(
 									String.Format(
-										"{0}|SyncChangedOutlookAppointments: ERROR Parsing sent outlook message for {1}",
+                                        "{0}|ParseOutlookMailMessages: ERROR Parsing outlook mail message for {1}",
 										DateTime.Now, appUser.AuthenticationToken), ex));
 
 
@@ -314,7 +328,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new EWSException(String.Format("Integration EWStility.ParseSentOutlookMailMessages  Error - AuthenticationToken [ {0} ]", appUser.AuthenticationToken), ex));
+                ExceptionLogger.LogException(new EWSException(String.Format("Integration EWStility.ParseOutlookMailMessages  Error - AuthenticationToken [ {0} ]", appUser.AuthenticationToken), ex));
                 return false;
             }
             
@@ -323,18 +337,26 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
         #endregion
         #region Calendar Related
 
-        public static bool CreateCalendarFolder(ExchangeService Service, string AuthenticationToken)
+        public static bool CreateCalendarFolder(ExchangeService Service, string AuthenticationToken, bool ExchangeFolderEnabled)
         {
             bool status = false;
             try
             {
-                CalendarFolder folder = new CalendarFolder(Service) { DisplayName = Base.CRMFolderDisplayName };
+                CalendarFolder folder;
+                if (ExchangeFolderEnabled)
+                {
+                    folder = new CalendarFolder(Service) { DisplayName = Base.CRMFolderDisplayName };
+                    folder.Save(WellKnownFolderName.Calendar);
+                }
+                else
+                {
+                    folder = CalendarFolder.Bind(Service, WellKnownFolderName.Calendar);
+                }
 
-				folder.Save(WellKnownFolderName.Calendar);
                 FolderId id = folder.Id;
-                string calendarid = id.UniqueId;
-                status = AppUserController.CreateExchangeCalendar(calendarid, AuthenticationToken);
-                
+                string calendarFolderId = id.UniqueId;
+                status = AppUserController.CreateExchangeCalendar(calendarFolderId, AuthenticationToken);
+
             }
             catch (Exception ex)
             {

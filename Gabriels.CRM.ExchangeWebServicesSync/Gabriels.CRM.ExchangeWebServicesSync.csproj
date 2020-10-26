@@ -136,6 +136,7 @@
     <Compile Include="ContactController.cs" />
     <Compile Include="AppUserController.cs" />
     <Compile Include="ExchangeWebServicesSyncModule.cs" />
+    <Compile Include="Fakes\ApplicationUserProvider.cs" />
     <Compile Include="OAuth\OAuthSyncConfiguration.cs" />
     <Compile Include="OAuth\OAuthSyncResponse.cs" />
     <Compile Include="OAuth\OAuthUtility.cs" />
@@ -193,6 +194,10 @@
     <ProjectReference Include="..\Gabriels.CRM.Common\Gabriels.CRM.Common.csproj">
       <Project>{0022d314-5981-46a1-930c-283aaf554ecb}</Project>
       <Name>Gabriels.CRM.Common</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Gabriels.CRM.DataAccessLayerContracts\Gabriels.CRM.DataAccessLayerContracts.csproj">
+      <Project>{D76E50A8-65AE-4E80-8869-357893D47399}</Project>
+      <Name>Gabriels.CRM.DataAccessLayerContracts</Name>
     </ProjectReference>
     <ProjectReference Include="..\Gabriels.CRM.ModuleContainer\Gabriels.CRM.ModuleContainer.csproj">
       <Project>{f2334e4c-7a4b-4412-ae17-8389c58ad275}</Project>
