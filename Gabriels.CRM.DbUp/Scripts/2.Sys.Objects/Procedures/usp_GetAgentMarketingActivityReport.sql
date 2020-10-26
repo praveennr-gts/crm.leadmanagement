@@ -97,7 +97,7 @@ BEGIN
 			OR b.AccountHierarchy = DAH.AccountHierarchy
 			)
 	WHERE a.RecordType = 2
-		AND a.AccountHierarchy LIKE @AccountHierarchy + '%'
+		AND a.AccountHierarchy LIKE @AccountHierarchy + '/%'
 		AND a.Active = 'Y'
 		AND a.DefaultContext = 1
 		AND (

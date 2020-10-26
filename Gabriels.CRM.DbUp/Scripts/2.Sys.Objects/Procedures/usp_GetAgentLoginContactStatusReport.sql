@@ -126,7 +126,7 @@ BEGIN
 				AND RACC.IdAccount = b.IdParentAccount
 				)
 		WHERE a.RecordType = 2
-			AND a.AccountHierarchy LIKE @AccountHierarchy + '%'
+			AND a.AccountHierarchy LIKE @AccountHierarchy + '/%'
 			AND a.Active = 'Y'
 			AND a.DefaultContext = 1
 			AND (
@@ -212,6 +212,8 @@ BEGIN
 		,Count(*) AS LoginCount
 		,MAX(b.datecreated) AS LastLogin
 		,0 AS CurrentMonthLoginCount
+		,0 AS UniqueLoginCount
+		,0 AS CurrentMonthUniqueLoginCount
 	INTO #SSOLoginCount
 	FROM #AppUser a
 	INNER JOIN Log_IdentityProviderLoginRequest b ON a.IdAppUser = b.IdAppUser
@@ -231,8 +233,11 @@ BEGIN
 	GROUP BY a.Email
 		,a.IdAppUser
 
+	UPDATE #SSOLoginCount SET UniqueLoginCount = CASE WHEN LoginCount > 0 THEN 1 END
+
 	UPDATE A
 	SET A.CurrentMonthLoginCount = B.LoginCount
+	,A.CurrentMonthUniqueLoginCount = CASE WHEN B.LoginCount > 0 THEN 1 END
 	FROM #SSOLoginCount A
 	INNER JOIN #CurrentMonthSSOLoginCount B ON A.Email = B.Email
 		AND A.IdAppUser = B.IdAppUser
@@ -277,19 +282,25 @@ BEGIN
 		,IdAppUser INT
 		,AgentName VARCHAR(50)
 		,Region VARCHAR(50)
+		,TotalUniqueLogin INT
 		,TotalLogin INT
+		,CurrentMonthUniqueLogin INT
 		,CurrentMonthLogin INT
 		,LastLogin DATETIME
 		,TotalContacts INT
 		,TotalTags INT
 		,TotalListingAlert INT
 		)
-
+	INSERT INTO #FinalTable
+	VALUES (NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL)
 	INSERT INTO #FinalTable
 	VALUES (
 		0
 		,('Totals')
 		,''
+		,(SELECT sum(UniqueLoginCount)
+						FROM #SSOLoginCount
+						)
 		,(
 			(
 				ISNULL((
@@ -303,7 +314,11 @@ BEGIN
 						), 0)
 				)
 			)
-		,(
+		,(SELECT sum(CurrentMonthUniqueLoginCount)
+						FROM #SSOLoginCount
+						)
+		,
+		(
 			(
 				ISNULL((
 						SELECT sum(CurrentMonthLoginCount)
@@ -331,24 +346,33 @@ BEGIN
 			)
 		)
 
+	INSERT INTO #FinalTable
+	VALUES (NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL)
+
 	INSERT INTO #FinalTable (
 		IdAppUser
 		,AgentName
 		,Region
+		,TotalLogin
+		,TotalUniqueLogin
+		,CurrentMonthLogin
+		,CurrentMonthUniqueLogin
+		,TotalContacts
+		,TotalTags
+		,TotalListingAlert
 		)
 	SELECT IdAppUser
 		,FirstName + ' ' + LastName
 		,ISNULL(SelectedRegionName, RegionName)
+		,0
+		,0
+		,0
+		,0
+		,0
+		,0
+		,0
 	FROM #AppUser
 	ORDER BY FirstName + ' ' + LastName
-
-	UPDATE #FinalTable
-	SET TotalLogin = 0
-	WHERE ISNULL(TotalLogin, 0) = 0
-
-	UPDATE #FinalTable
-	SET CurrentMonthLogin = 0
-	WHERE ISNULL(CurrentMonthLogin, 0) = 0
 
 	UPDATE a
 	SET a.TotalLogin = a.TotalLogin + b.LoginCount
@@ -361,6 +385,8 @@ BEGIN
 	SET a.TotalLogin = a.TotalLogin + b.LoginCount
 		,a.CurrentMonthLogin = a.CurrentMonthLogin + b.CurrentMonthLoginCount
 		,a.LastLogin = b.LastLogin
+		,a.TotalUniqueLogin = b.UniqueLoginCount
+		,a.CurrentMonthUniqueLogin = b.CurrentMonthUniqueLoginCount
 	FROM #FinalTable a
 	INNER JOIN #SSOLoginCount b ON a.IdAppUser = b.IdAppUser
 
@@ -384,9 +410,11 @@ BEGIN
 	--TotalNetwork INT,TotalBusiness INT,TotalHold INT,TotalTags INT,TotalListingAlert INT)
 	SELECT AgentName AS [Agent Name]
 		,Region AS [Region]
+		,TotalUniqueLogin  AS [# Unique Log Ins]
 		,TotalLogin AS [# of Log Ins]
+		,CurrentMonthUniqueLogin  AS [# Current Month Unique Log Ins]
 		,CurrentMonthLogin AS [# Current Month Log Ins]
-		,CONVERT(VARCHAR, LastLogin, 3) AS [Last Log In]
+		,CONVERT(VARCHAR, LastLogin, 1) AS [Last Log In]
 		,TotalContacts AS [# of Contacts]
 		,TotalTags AS [# of Tags]
 		,TotalListingAlert AS [# of Unique Listing Alerts]
