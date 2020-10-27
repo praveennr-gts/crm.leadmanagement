@@ -27,6 +27,7 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 			CreateMap<WidgetConfiguration, WidgetConfigurationInfo>();
 			CreateMap<ValidatorConfiguration, ValidatorConfigurationInfo>();
 			CreateMap<DocusignConfiguration, DocuSignConfigurationInfo>();
+			CreateMap<ContactManagerColumnsConfiguration, ContactManagerColumnsConfigurationInfo>();
 		}
 	}
 }
