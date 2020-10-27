@@ -637,7 +637,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				var initialShares = sharedIdAppUsers.Count;
 				sharedIdAppUsers.Remove(user.IdAppUser);
 				if (initialShares > sharedIdAppUsers.Count &&
-				    await _contactsDAL.DeleteContactAsync(user.CurrentContext.IdAppUserContext, idContact, false) > 0)
+				    await _contactsDAL.DeleteContactAsync(user.CurrentContext?.IdAppUserContext, idContact, false) > 0)
 				{
 					//update SharedIdAppUsers for both db and es
 					await UpdateContactSharedAgentAsync(idContact,
@@ -696,7 +696,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			}
 
 			// if possible, delete the contact from our db
-			isSuccessful = isSuccessful && await _contactsDAL.DeleteContactAsync(user.CurrentContext.IdAppUserContext, idContact, isAdminMode) > 0;
+			isSuccessful = isSuccessful && await _contactsDAL.DeleteContactAsync(user.CurrentContext?.IdAppUserContext, idContact, isAdminMode) > 0;
 
 			// if elastic search is enabled, delete the contact from ES too
 			if (isSuccessful && _elasticSearchConfigurationProvider.Enabled)
