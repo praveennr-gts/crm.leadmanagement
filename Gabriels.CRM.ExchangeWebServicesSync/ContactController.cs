@@ -14,6 +14,7 @@ using Gabriels.CRM.ModuleContainer;
 using System.Threading.Tasks;
 using System.Runtime.CompilerServices;
 using Container = Gabriels.CRM.ModuleContainer.Container;
+using Task = System.Threading.Tasks.Task;
 
 namespace Gabriels.CRM.ExchangeWebServicesSync
 {
@@ -98,8 +99,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 			}
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(
-                    new EWSException(String.Format("CRM Agent Retrieving contacts for {0} Error ", AuthenticationToken), ex));
+                ExceptionLogger.LogException(new EWSException(String.Format("CRM Agent Retrieving contacts for {0} Error ", IdAppUserContext), ex));
                
             }
             return null;
