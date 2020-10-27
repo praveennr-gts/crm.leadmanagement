@@ -37,7 +37,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Getters
 
 			if (!contactESInfo.Tags.IsNullOrEmpty())
 			{
-				contactInfo.ContactTags = (List<ContactTagInfo>)await _contactsDAL.GetTagsByKeysAsync(contactESInfo.Tags.ToList().ConvertAll(item => new StringValueInfo { Value = item }));
+				contactInfo.ContactTags = (List<ContactTagInfo>) await _contactsDAL.GetTagsByKeysAsync(
+					contactESInfo.Tags.ToList().ConvertAll(item => new StringValueInfo {Value = item}));
 			}
 
 			if (!string.IsNullOrEmpty(contactESInfo.PurchaseType))

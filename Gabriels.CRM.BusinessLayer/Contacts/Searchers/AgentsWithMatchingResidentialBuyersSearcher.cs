@@ -82,7 +82,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			var newLeadsResult = await _agentsWithMatchingResidentialBuyersGetter.GetAsync(matchingBuyersIds,
 				DateTime.Now.AddHours(-24), sellerESInfo);
 			var ids = allLeadsResult.Keys.ToList();
-			var appUserLookup = await _accountDAL.GetApplicationUsersByIdAgentsAsync(ids);
+			var appUserLookup = (await _accountDAL.GetApplicationUsersByIdAgentsAsync(ids)).ToList();
 
 			foreach (KeyValuePair<string, int> kvp in allLeadsResult)
 			{
@@ -182,13 +182,12 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			}
 
 			var agentMatchingResidentialBuyersResult = new List<AgentMatchingResidentialBuyers>();
-			var allLeadsResult =
-				await _agentsWithMatchingResidentialBuyersGetter.GetAsync(matchingBuyersIds, null, sellerESInfo);
-			var newLeadsResult =
-				await _agentsWithMatchingResidentialBuyersGetter.GetAsync(matchingBuyersIds, DateTime.Now.AddHours(-24),
-					sellerESInfo);
+			var allLeadsResult = await _agentsWithMatchingResidentialBuyersGetter.GetAsync(matchingBuyersIds,
+				null, sellerESInfo);
+			var newLeadsResult = await _agentsWithMatchingResidentialBuyersGetter.GetAsync(matchingBuyersIds,
+				DateTime.Now.AddHours(-24), sellerESInfo);
 			var ids = allLeadsResult.Keys.ToList();
-			var appUserLookup = await _accountDAL.GetApplicationUsersByIdAgentsAsync(ids);
+			var appUserLookup = (await _accountDAL.GetApplicationUsersByIdAgentsAsync(ids)).ToList();
 
 			foreach (KeyValuePair<string, int> kvp in allLeadsResult)
 			{

@@ -26,7 +26,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 			_contactsFieldSuffixProvider = contactsFieldSuffixProvider;
 
 		}
-		public async Task<IDictionary<string, int>> GetAsync(IEnumerable<int> idContacts, DateTime? startDate, SellerESInfo sellerESInfo)
+		public async Task<IDictionary<string, int>> GetAsync(IList<int> idContacts, DateTime? startDate, SellerESInfo sellerESInfo)
 		{
 			var idContactsFilter = _contactSearchFilterProvider.GetIdContactsFilter(idContacts);
 			var matchingResidentialBuyerPreference = _contactSearchFilterProvider.GetMatchedResidentialBuyerPreferenceFilter(sellerESInfo);

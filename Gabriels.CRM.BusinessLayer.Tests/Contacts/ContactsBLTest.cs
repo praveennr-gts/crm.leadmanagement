@@ -1616,10 +1616,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 						dal.GetApplicationUsersByIdAgentsAsync(It.IsAny<IEnumerable<string>>()))
 				.Returns(Task.FromResult<IEnumerable<ApplicationUserInfo>>(new List<ApplicationUserInfo>()));
 
-			agentsWithMatchingResidentialBuyersGetter
-				.Setup(
-					getter =>
-						getter.GetAsync(It.IsAny<IEnumerable<int>>(), It.IsAny<DateTime?>(), It.IsAny<SellerESInfo>()))
+			agentsWithMatchingResidentialBuyersGetter.Setup(getter =>
+					getter.GetAsync(It.IsAny<IList<int>>(), It.IsAny<DateTime?>(), It.IsAny<SellerESInfo>()))
 				.Returns(Task.FromResult<IDictionary<string, int>>(new Dictionary<string, int>()));
 
 			contactsByContactIdsResultGetter
@@ -1700,28 +1698,22 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 
 
-			accountDAL
-					.Setup(
-						dal =>
-							dal.GetApplicationUsersByIdAgentsAsync(It.IsAny<IEnumerable<string>>()))
-					.Returns(Task.FromResult<IEnumerable<ApplicationUserInfo>>(new List<ApplicationUserInfo>()));
+			accountDAL.Setup(dal =>
+					dal.GetApplicationUsersByIdAgentsAsync(It.IsAny<IEnumerable<string>>()))
+				.Returns(Task.FromResult<IEnumerable<ApplicationUserInfo>>(new List<ApplicationUserInfo>()));
 
-			agentsWithMatchingResidentialBuyersGetter
-				.Setup(
-					getter =>
-						getter.GetAsync(It.IsAny<IEnumerable<int>>(), It.IsAny<DateTime?>(), It.IsAny<SellerESInfo>()))
+			agentsWithMatchingResidentialBuyersGetter.Setup(getter =>
+					getter.GetAsync(It.IsAny<IList<int>>(), It.IsAny<DateTime?>(), It.IsAny<SellerESInfo>()))
 				.Returns(Task.FromResult<IDictionary<string, int>>(new Dictionary<string, int>()));
 
-			contactsByContactIdsResultGetter
-				.Setup(
-					getter =>
-						getter.GetAsync(It.IsAny<IEnumerable<int>>(), It.IsAny<IEnumerable<Expression<Func<ContactESInfo, object>>>>()))
+			contactsByContactIdsResultGetter.Setup(getter => getter.GetAsync(
+					It.IsAny<IEnumerable<int>>(), It.IsAny<IEnumerable<Expression<Func<ContactESInfo, object>>>>()))
 				.Returns(Task.FromResult<IEnumerable<ContactESInfo>>(new List<ContactESInfo>()));
 
-			matchingResidentialBuyerIdsGetter
-				.Setup(
-					getter =>
-						getter.GetListingMatchingResidentialBuyersIdsFromOtherAgents(It.IsAny<int>(), It.IsAny<IEnumerable<StringValueInfo>>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()))
+			matchingResidentialBuyerIdsGetter.Setup(getter =>
+					getter.GetListingMatchingResidentialBuyersIdsFromOtherAgents(It.IsAny<int>(),
+						It.IsAny<IEnumerable<StringValueInfo>>(), It.IsAny<string>(), It.IsAny<string>(),
+						It.IsAny<string>()))
 				.Returns(Task.FromResult<IEnumerable<int>>(new List<int>()));
 
 			listingsBL
