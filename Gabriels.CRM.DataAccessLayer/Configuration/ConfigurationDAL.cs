@@ -66,38 +66,7 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 
 		public ElasticSearchConfigurationInfo GetElasticSearchConfigurationInfoByIdWebsite(int idWebsite)
 		{
-			ElasticSearchConfigurationInfo result;
-
-			const string sql = "usp_Configuration_GetElasticSearchSettingsByIdWebsite";
-			var parameters = new { IdWebsite = idWebsite };
-
-			using (var connection = new SqlConnection(SqlConfigurationProvider.ConnectionString))
-			{
-				connection.StatisticsEnabled = true;
-
-				connection.Open();
-
-				try
-				{
-					using (var resultSets = connection.QueryMultiple(sql, parameters, null, SqlConfigurationProvider.SqlTimeout, CommandType.StoredProcedure))
-					{
-						result = resultSets.Read<ElasticSearchConfigurationInfo>().FirstOrDefault();
-						if (!resultSets.IsConsumed && result != null)
-						{
-							result.Port = resultSets.Read<int>().FirstOrDefault();
-						}
-					}
-				}
-				catch (Exception ex)
-				{
-					throw new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters), ex);
-				}
-
-				ExceptionLogger.LogInfo(new CRMException(QueryStatsMessageProvider.GetStatsMessage(sql, parameters, connection.RetrieveStatistics())));
-			}
-
-			return result;
-
+			return QueryFirstOrDefault<ElasticSearchConfigurationInfo>("usp_Configuration_GetElasticSearchSettingsByIdWebsite", new { IdWebsite = idWebsite });
 		}
 
 		public async Task<IEnumerable<ContactSecondaryOwnerConfigurationInfo>> GetContactSecondaryOwnerConfigurationInfoByIdWebsiteAsync(int idWebsite)
