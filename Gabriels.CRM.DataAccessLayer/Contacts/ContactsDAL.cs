@@ -311,11 +311,11 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				});
 		}
 
-		public async Task<int> DeleteContactAsync(int idAppUserContext, int idContact, bool isAdmin)
+		public async Task<int> DeleteContactAsync(int? idAppUserContext, int idContact, bool isAdmin)
 		{
 			return await ExecuteAsync("usp_CRM_DeleteContact", new
 			{
-				IdAppUserContext = idAppUserContext,
+				IdAppUserContext = idAppUserContext ?? Convert.DBNull,
 				IdContact = idContact,
 				IsAdminMode = isAdmin
 			});
