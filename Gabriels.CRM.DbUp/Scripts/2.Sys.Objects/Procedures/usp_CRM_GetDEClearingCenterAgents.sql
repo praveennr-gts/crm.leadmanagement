@@ -21,21 +21,21 @@ BEGIN
 		AND CA.IdAccount = AC.IdAccount
 	WHERE AC.IdAppUserContext = @IdAppUserContext
 
-	SELECT TOP (@MaxNoOfAgents) A.IdAgent AS IdAgent
+	SELECT TOP (@MaxNoOfAgents) CASE 
+			WHEN A.RecordType = 2
+				THEN A.IdAgent
+			END AS IdAgent
 		,A.FirstName + ISNULL(' ' + A.LastName, '') AS 'AgentName'
 		,A.IdAppUser
-		,[dbo].[udf_CRM_GetPrimaryAccount](A.IdAccountGroup, A.IdAccount) AS IdAccount
+		,A.IdAccount
 		,A.IdAccountGroup
 		,A.AccountHierarchy
 	FROM dbo.[vw_AppUser_AppUserContexts] A WITH (NOLOCK)
 	INNER JOIN dbo.AppUser_Context_Roles AR WITH (NOLOCK) ON A.IdAppUserContext = AR.IdAppUserContext
-	INNER JOIN dbo.Roles R WITH (NOLOCK) ON AR.IdRole = R.IdRole
-	LEFT JOIN dbo.Cache_Agent CA WITH (NOLOCK) ON CA.IdAgent = A.IdAgent
-		AND A.IdAccountGroup = CA.IdAccountGroup
-		AND A.IdAccount = CA.IdAccount
-		AND CA.IdWebsite = @IdWebsite
+	INNER JOIN dbo.Roles R WITH (NOLOCK) ON AR.IdRole = R.IdRole	
 	WHERE R.IdWebsite = @IdWebsite
 		AND A.Active = 'Y'
+		AND A.DefaultContext = 1
 		AND R.RoleName IN (
 			'Clearing Center Consultant'
 			,'Clearing Center Manager'
@@ -44,23 +44,18 @@ BEGIN
 			ISNULL(@SearchTerm, '') = ''
 			OR A.FirstName + ISNULL(' ' + A.LastName, '') LIKE '%' + @SearchTerm + '%'
 			)
-		AND CA.IdAgent IS NOT NULL
 
 	SELECT Count(*) AS 'TotalNoOfAgent'
 	FROM dbo.vw_AppUser_AppUserContexts A WITH (NOLOCK)
 	INNER JOIN dbo.AppUser_Context_Roles AR WITH (NOLOCK) ON A.IdAppUserContext = AR.IdAppUserContext
-	INNER JOIN dbo.Roles R WITH (NOLOCK) ON AR.IdRole = R.IdRole
-	INNER JOIN Cache_Agent CA WITH (NOLOCK) ON CA.IdAgent = a.IdAgent
-		AND A.IdAccountGroup = CA.IdAccountGroup
-		AND A.IdAccount = CA.IdAccount
-		AND CA.IdWebsite = @IdWebsite
+	INNER JOIN dbo.Roles R WITH (NOLOCK) ON AR.IdRole = R.IdRole	
 	WHERE R.IdWebsite = @IdWebsite
 		AND A.Active = 'Y'
+		AND A.DefaultContext = 1
 		AND R.RoleName IN (
 			'Clearing Center Consultant'
 			,'Clearing Center Manager'
 			)
-		AND CA.IdAgent IS NOT NULL
 END
 GO
 
