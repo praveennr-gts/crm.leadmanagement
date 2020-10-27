@@ -40,7 +40,7 @@ namespace LeadManagement
 				temp += (Session["Issuer"] ?? "Issuer") + Environment.NewLine;
 
 				ExceptionLogger.LogInfo(new CRMException("One of Session Variables set to null or doesn't exists " + temp));
-				Response.Redirect("/home");
+				Response.Redirect("/Login");
 				Response.End();
 			}
 
@@ -49,7 +49,7 @@ namespace LeadManagement
 				if (currentUser == null)
 				{
 					//this is not what we worry about as we assume the agent logs into docusign as direct link
-					Response.Redirect("/Home?redirectUrl=SSO");
+					Response.Redirect("/Login?redirectUrl=SSO");
 					Response.End();
 				}
 				else
@@ -86,7 +86,6 @@ namespace LeadManagement
 
 					var certPath = System.Web.Hosting.HostingEnvironment.MapPath(@"~/App_Data/gabriels.cert.pfx")
 								   ?? string.Empty;
-					ExceptionLogger.LogException(new CRMException("[CERTIFICATE PATH]" + certPath));
 
 					var signingCert = new X509Certificate2(certPath, "irina");
 					// Add base 64 encoded SAML Response to form for POST

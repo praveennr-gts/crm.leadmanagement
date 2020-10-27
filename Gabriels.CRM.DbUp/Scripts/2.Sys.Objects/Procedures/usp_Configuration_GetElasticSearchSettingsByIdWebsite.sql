@@ -27,11 +27,6 @@ BEGIN
 				THEN 0
 			ELSE @IdWebsite
 			END
-
-	SELECT [Value] AS ElasticSearchDxPort
-	FROM ext.vw_CMS_CustomSiteVariables
-	WHERE [Name] = 'ElasticSearchDxPort'
-		AND IdWebsite = @IdWebsite
 END
 GO
 

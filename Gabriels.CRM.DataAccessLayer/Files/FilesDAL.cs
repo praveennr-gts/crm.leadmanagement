@@ -1,10 +1,10 @@
-﻿using System.Collections.Generic;
-using System.Threading.Tasks;
-using Gabriels.CRM.DataAccessLayer.Base;
+﻿using Gabriels.CRM.DataAccessLayer.Base;
 using Gabriels.CRM.DataAccessLayer.Entities.Files;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
 using Gabriels.CRM.DataAccessLayerContracts.Files;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace Gabriels.CRM.DataAccessLayer.Files
 {
@@ -15,10 +15,16 @@ namespace Gabriels.CRM.DataAccessLayer.Files
 		{
 		}
 
-		public async Task<IEnumerable<UploadedFileInfo>> GetFilesAsync(int idAppUserContext, int idFileType, string tag)
+		public async Task<IEnumerable<UploadedFileInfo>> GetFilesAsync(int idAppUserContext, int idFileType, string tag, string idListing)
 		{
-			var uploadedFiles = await QueryAsync<dynamic>("usp_File_GetFiles", new { IdAppUserContext = idAppUserContext, IdFileType = idFileType, Tag = tag });
-
+			var uploadedFiles = await QueryAsync<dynamic>("usp_File_GetFiles",
+				new
+				{
+					IdAppUserContext = idAppUserContext, 
+					IdFileType = idFileType, 
+					Tag = tag,
+					IdListing = idListing
+				});
 			return Slapper.AutoMapper.MapDynamic<UploadedFileInfo>(uploadedFiles);
 		}
 

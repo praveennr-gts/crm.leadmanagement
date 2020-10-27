@@ -23,12 +23,12 @@ namespace Gabriels.CRM.BusinessLayer.Files
 			_timeZoneBL = timeZoneBL;
 			_applicationUserProvider = applicationUserProvider;
 		}
-		public async Task<IEnumerable<UploadedFile>> GetFilesAsync(int idFileType, string tag)
+
+		public async Task<IEnumerable<UploadedFile>> GetFilesAsync(int idFileType, string tag, string idListing = "")
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-
-			var uploadedFilesInfo = await _filesDAL.GetFilesAsync(user.CurrentContext.IdAppUserContext, idFileType, tag);
-
+			var uploadedFilesInfo = await _filesDAL.GetFilesAsync(user.CurrentContext.IdAppUserContext, idFileType, 
+				tag, idListing);
 			var uploadedFiles = Mapper.Map<IEnumerable<UploadedFile>>(uploadedFilesInfo).ToList();
 
 			foreach (var file in uploadedFiles)
@@ -39,7 +39,7 @@ namespace Gabriels.CRM.BusinessLayer.Files
 				}
 				else
 				{
-					string ext = file.FileName.Substring(file.FileName.LastIndexOf('.') + 1).ToLowerInvariant();
+					var ext = file.FileName.Substring(file.FileName.LastIndexOf('.') + 1).ToLowerInvariant();
 					switch (ext)
 					{
 						case "gif":
@@ -47,40 +47,42 @@ namespace Gabriels.CRM.BusinessLayer.Files
 						case "jpeg":
 						case "png":
 						case "bmp":
-							{
-								file.Type = FileType.Image;
-								break;
-							}
+						{
+							file.Type = FileType.Image;
+							break;
+						}
 						default:
-							{
-								file.Type = FileType.Document;
-								break;
-							}
+						{
+							file.Type = FileType.Document;
+							break;
+						}
 					}
 				}
 
-				file.DateCreated = (DateTime)_timeZoneBL.ConvertToLocalDateTime(file.DateCreated, user.UTCOffsetMinutes);
+				file.DateCreated = (DateTime) _timeZoneBL.ConvertToLocalDateTime(file.DateCreated, user.UTCOffsetMinutes);
 			}
 
-			if (!string.IsNullOrEmpty(tag) && tag.ToLower() == "template_studio" && idFileType == ((int)FileType.Image))
+			if (string.IsNullOrEmpty(tag) || tag.ToLower() != "template_studio" || idFileType != ((int) FileType.Image))
 			{
-				var logo = new UploadedFile
-				{
-					IdFile = 0,
-					IdAgent = "",
-					FileName = "Company Logo - Bright",
-					Url = user.TemplateHeaderLogo,
-					Type = FileType.Image,
-					IdFileType = (int)FileType.Image,
-					AllowDelete = false,
-					Tag = "template_studio"
-				};
-				uploadedFiles.Add(logo);
-
-				logo.FileName = "Company Logo - Dark";
-				logo.Url = logo.Url.Replace("/bright/", "/dark/");
-				uploadedFiles.Add(logo);
+				return uploadedFiles;
 			}
+
+			var logo = new UploadedFile
+			{
+				IdFile = 0,
+				IdAgent = "",
+				FileName = "Company Logo - Bright",
+				Url = user.TemplateHeaderLogo,
+				Type = FileType.Image,
+				IdFileType = (int) FileType.Image,
+				AllowDelete = false,
+				Tag = "template_studio"
+			};
+			uploadedFiles.Add(logo);
+
+			logo.FileName = "Company Logo - Dark";
+			logo.Url = logo.Url.Replace("/bright/", "/dark/");
+			uploadedFiles.Add(logo);
 
 			return uploadedFiles;
 		}
@@ -88,7 +90,6 @@ namespace Gabriels.CRM.BusinessLayer.Files
 		public async Task<IEnumerable<string>> GetFileTagsAsync(int idFileType)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-
 			return await _filesDAL.GetFileTagsAsync(user.CurrentContext.IdAppUserContext, idFileType);
 		}
 	}

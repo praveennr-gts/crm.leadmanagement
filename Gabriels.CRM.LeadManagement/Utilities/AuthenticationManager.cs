@@ -27,7 +27,7 @@ namespace Gabriels.CRM.LeadManagement
 {
 	public static class AuthenticationManager
 	{
-		public const string DefaultLoginPage = "/Home";
+		public const string DefaultLoginPage = "/Login";
 		public const string DefaultLandingPage = "/Dashboard";
 
 		private static readonly ConcurrentDictionary<string, AuthenticatedUser> AuthenticatedUsers =
