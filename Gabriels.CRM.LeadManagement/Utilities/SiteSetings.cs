@@ -152,7 +152,7 @@ namespace LeadManagement.Utilities
 						LogoUrl = Convert.ToString(websiteDataReader["LogoUrl"]),
 						LoginBackgroundImageUrl = Convert.ToString(websiteDataReader["LoginBackgroundImageUrl"]),
 						LoginPageLayout = Convert.ToString(websiteDataReader["LoginPageLayout"]),
-						BrandingHeight = Convert.ToInt32(websiteDataReader["BrandingHeight"]),
+						BrandingHeight = Convert.ToInt32(websiteDataReader["BrandingHeight"] != DBNull.Value ? websiteDataReader["BrandingHeight"] : 0),
 						FavIconUrl = Convert.ToString(websiteDataReader["FavIconUrl"]),
 						GoogleMapKey = Convert.ToString(websiteDataReader["GoogleMapKey"]),
 						Configuration = Convert.ToString(websiteDataReader["Configuration"]),
