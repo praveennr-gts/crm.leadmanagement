@@ -88,3 +88,4 @@ GO
 DROP TABLE IF EXISTS dbo.Cache_PipelineInfo;
 
 DROP PROCEDURE IF EXISTS dbo.usp_CRM_GetPipelineConnectionString;
+
