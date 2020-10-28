@@ -19,6 +19,8 @@ namespace Gabriels.CRM.LeadManagement
 {
 	public static class LeadManagementHelper
 	{
+		private const string ApplicationResourceVersion = "ApplicationResourceVersion";
+
 		public static string FileServiceUrl { get; set; }
 		public static string ChartingServiceUrl { get; set; }
 		public static string EmailServiceUrl { get; set; }
@@ -30,6 +32,7 @@ namespace Gabriels.CRM.LeadManagement
 		public static OAuthSyncConfiguration BuySideSSOConfiguration { get; set; }
 		public static Dictionary<int, Dictionary<string, string>> CustomTemplateCollection { get; set; }
 		public static Dictionary<int, Dictionary<string, string>> CustomViewsCollection { get; set; }
+
 		public static Hashtable SharedCustomTemplates = new Hashtable();
 
 		//we can use DB to retrieve shared sites...
@@ -50,7 +53,7 @@ namespace Gabriels.CRM.LeadManagement
 					version = appCache["Version"] as string;
 					if (version == null)
 					{
-						version = GetEnvironmentVariable("ApplicationResourceVersion");
+						version = GetEnvironmentVariable(ApplicationResourceVersion);
 						appCache.Insert("Version", version, null, DateTime.Now.AddMinutes(5), TimeSpan.Zero);
 					}
 				}
