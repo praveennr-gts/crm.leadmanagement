@@ -4,11 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_GetOfficesBySearchTerm') IS NOT NULL
-	DROP PROCEDURE usp_CRM_GetOfficesBySearchTerm
-GO
+CREATE
+	OR
 
-CREATE PROCEDURE [dbo].[usp_CRM_GetOfficesBySearchTerm] @IdWebsite INT
+ALTER PROCEDURE [dbo].[usp_CRM_GetOfficesBySearchTerm] @IdWebsite INT
 	,@IdRegion INT
 	,@SearchTerm VARCHAR(30) = NULL
 	,@ResultCount INT = 20
@@ -33,11 +32,13 @@ BEGIN
 	SELECT DISTINCT 'Office' + ISNULL(' - ' + c.AccountAddress1 + ', ' + c.AccountAddressCity, '') AS [AccountName]
 		,a.IdAccount
 	FROM dbo.Cache_ParentAccounts a
+	INNER JOIN Brokers_ManuallyEntered b ON a.IdAccountGroup = b.IdAccountGroup
+		AND a.IdAccount = b.IdAccount
 	LEFT JOIN [dbo].[Cache_Accounts_LocationInfo] c ON a.IdAccountGroup = c.IdAccountGroup
 		AND a.IdAccount = c.IdAccount
 	LEFT JOIN @RegionAccountHierarchy AH ON AH.IdAccountGroup = a.IdAccountGroup
 	WHERE a.IdWebsite = @IdWebsite
-		AND ISNULL(C.AccountAddress1, '') <> ''
+		AND b.BrokerActive = 1
 		AND (
 			ISNULL(@IdRegion, '') = ''
 			OR (
