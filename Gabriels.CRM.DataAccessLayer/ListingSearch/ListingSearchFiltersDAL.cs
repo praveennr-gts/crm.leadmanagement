@@ -77,8 +77,10 @@ namespace Gabriels.CRM.DataAccessLayer.ListingSearch
 
 				if (!result.IsValid)
 				{
-					throw new CRMException(result.DebugInformation, result.OriginalException);
+					throw new CRMException($"ElasticSearch DebugInformation: {result.DebugInformation}", result.OriginalException);
 				}
+
+				ExceptionLogger.LogInfo(new CRMException($"ElasticSearch DebugInformation: {result.DebugInformation}"));
 
 				var dimensionValues = result.Aggregations.Terms(nameof(queryContainer)).Buckets.Select(d => d.Key).OrderBy(dim => dim);
 
@@ -124,8 +126,10 @@ namespace Gabriels.CRM.DataAccessLayer.ListingSearch
 
 			if (!result.IsValid)
 			{
-				throw new CRMException(result.DebugInformation, result.OriginalException);
+				throw new CRMException($"ElasticSearch DebugInformation: {result.DebugInformation}", result.OriginalException);
 			}
+
+			ExceptionLogger.LogInfo(new CRMException($"ElasticSearch DebugInformation: {result.DebugInformation}"));
 
 			var counties = new Dictionary<string, string>();
 			var countiesAggregate = result.Aggregations.Terms(nameof(queryContainer));

@@ -88,8 +88,10 @@ namespace Gabriels.CRM.DataAccessLayer.Agents
 
 				if (!result.IsValid)
 				{
-					throw new CRMException(result.DebugInformation, result.OriginalException);
+					throw new CRMException($"ElasticSearch DebugInformation: {result.DebugInformation}", result.OriginalException);
 				}
+
+				ExceptionLogger.LogInfo(new CRMException($"ElasticSearch DebugInformation: {result.DebugInformation}"));
 
 				var agentsWithIds = result.Hits.Select(l =>
 				{

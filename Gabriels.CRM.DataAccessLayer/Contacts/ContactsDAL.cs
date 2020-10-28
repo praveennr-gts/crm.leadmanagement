@@ -252,14 +252,20 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			});
 		}
 
-		public async Task<int> DeleteContactAsync(int idAppUserContext, int idContact, bool isAdmin)
+		public async Task<int> DeleteContactAsync(int? idAppUserContext, int idContact, bool isAdmin)
 		{
-			return await ExecuteAsync("usp_CRM_DeleteContact", new
-			{
-				IdAppUserContext = idAppUserContext,
-				IdContact = idContact,
-				IsAdminMode = isAdmin
-			});
+			return idAppUserContext.HasValue
+				? await ExecuteAsync("usp_CRM_DeleteContact", new
+				{
+					IdAppUserContext = idAppUserContext.Value,
+					IdContact = idContact,
+					IsAdminMode = isAdmin
+				})
+				: await ExecuteAsync("usp_CRM_DeleteContact", new
+				{
+					IdContact = idContact,
+					IsAdminMode = isAdmin
+				});
 		}
 
 		public async Task<IEnumerable<ContactFamilyMemberInfo>> GetContactFamilyMembersByIdContactAsync(int idContact)
@@ -319,10 +325,12 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 
 				if (!result.IsValid)
 				{
-					throw new CRMException(result.DebugInformation, result.OriginalException);
+					throw new CRMException($"ElasticSearch DebugInformation: {result.DebugInformation}", result.OriginalException);
 				}
 
-				return new Tuple<IEnumerable<ContactESInfo>, int>(result.Documents, (int) result.Total);
+				ExceptionLogger.LogInfo(new CRMException($"ElasticSearch DebugInformation: {result.DebugInformation}"));
+
+				return new Tuple<IEnumerable<ContactESInfo>, int>(result.Documents, (int)result.Total);
 			}
 			catch (Exception ex)
 			{
@@ -371,8 +379,10 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 
 				if (!result.IsValid)
 				{
-					throw new CRMException(result.DebugInformation, result.OriginalException);
+					throw new CRMException($"ElasticSearch DebugInformation: {result.DebugInformation}", result.OriginalException);
 				}
+
+				ExceptionLogger.LogInfo(new CRMException($"ElasticSearch DebugInformation: {result.DebugInformation}"));
 
 				return new Tuple<IEnumerable<ContactESInfo>, int>(result.Documents, (int)result.Total);
 			}
@@ -422,8 +432,10 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 
 				if (!result.IsValid)
 				{
-					throw new CRMException(result.DebugInformation, result.OriginalException);
+					throw new CRMException($"ElasticSearch DebugInformation: {result.DebugInformation}", result.OriginalException);
 				}
+
+				ExceptionLogger.LogInfo(new CRMException($"ElasticSearch DebugInformation: {result.DebugInformation}"));
 
 				return new Tuple<IEnumerable<ContactESInfo>, int>(result.Documents, (int)result.Total);
 			}
