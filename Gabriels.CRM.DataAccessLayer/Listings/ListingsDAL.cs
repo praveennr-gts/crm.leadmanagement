@@ -749,8 +749,10 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 
 				if (!result.IsValid)
 				{
-					throw new CRMException(result.DebugInformation, result.OriginalException);
+					throw new CRMException($"ElasticSearch DebugInformation: {result.DebugInformation}", result.OriginalException);
 				}
+
+				ExceptionLogger.LogInfo(new CRMException($"ElasticSearch DebugInformation: {result.DebugInformation}"));
 
 				var listingsWithIds = result.Hits.Select(l =>
 				{
