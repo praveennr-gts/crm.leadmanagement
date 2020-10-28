@@ -41,11 +41,13 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 			var elasticClient = _elasticSearchClientProvider.GetClient();
 
 			var result = await elasticClient.SearchAsync<ContactESInfo>(search => searchDescriptor);
-			
+
 			if (!result.IsValid)
 			{
-				throw new CRMException(result.DebugInformation, result.OriginalException);
+				throw new CRMException($"ElasticSearch DebugInformation: {result.DebugInformation}", result.OriginalException);
 			}
+
+			ExceptionLogger.LogInfo(new CRMException($"ElasticSearch DebugInformation: {result.DebugInformation}"));
 
 			var dictionary = result.Aggregations.Terms(nameof(queryContainer)).Buckets.ToDictionary(z => z.Key, ss => ss.DocCount);
 
