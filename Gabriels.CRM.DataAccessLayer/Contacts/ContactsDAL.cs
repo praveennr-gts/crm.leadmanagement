@@ -313,12 +313,18 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 
 		public async Task<int> DeleteContactAsync(int? idAppUserContext, int idContact, bool isAdmin)
 		{
-			return await ExecuteAsync("usp_CRM_DeleteContact", new
-			{
-				IdAppUserContext = idAppUserContext ?? Convert.DBNull,
-				IdContact = idContact,
-				IsAdminMode = isAdmin
-			});
+			return idAppUserContext.HasValue
+				? await ExecuteAsync("usp_CRM_DeleteContact", new
+				{
+					IdAppUserContext = idAppUserContext.Value,
+					IdContact = idContact,
+					IsAdminMode = isAdmin
+				})
+				: await ExecuteAsync("usp_CRM_DeleteContact", new
+				{
+					IdContact = idContact,
+					IsAdminMode = isAdmin
+				});
 		}
 
 		public async Task<IEnumerable<ContactFamilyMemberInfo>> GetContactFamilyMembersByIdContactAsync(int idContact)
