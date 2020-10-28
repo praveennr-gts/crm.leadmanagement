@@ -23,7 +23,8 @@ BEGIN
 		IdDealStatus
 	FROM Deal 
 	WHERE IdLead = @IdLead
-	ORDER BY DateCreated
+	AND Active = 'Y'
+	ORDER BY DateCreated DESC
 	
 END	 
 GO
