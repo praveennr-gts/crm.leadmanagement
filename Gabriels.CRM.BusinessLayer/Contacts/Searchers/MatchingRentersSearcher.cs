@@ -38,7 +38,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 				new List<Expression<Func<ContactESInfo, object>>>
 				{
 					contact => contact.Id, 
-					contact => contact.Preference.Landlords
+					contact => contact.Preference.Landlord
 				})).ToList();
 			
 			if(!results.Any())
@@ -47,7 +47,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			}
 
 			var contactES = results.FirstOrDefault();
-			var landlordESInfo = contactES?.Preference?.Landlords.FirstOrDefault() ?? new LandlordESInfo();
+			var landlordESInfo = contactES?.Preference?.Landlord ?? new LandlordESInfo();
 
 			return await _matchingRentersByAgentSearcher.GetAsync(appUserAgent.AccountHierarchy, appUserAgent.IdRecord, landlordESInfo);		
 		}
@@ -61,7 +61,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 					contact => contact.IdAccountGroup,
 					contact => contact.IdAccount,
 					contact => contact.IdAgent,
-					contact => contact.Preference.Landlords
+					contact => contact.Preference.Landlord
 				})).ToList();
 
 			if (!results.Any())
@@ -70,7 +70,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			}
 
 			var contactES = results.FirstOrDefault();
-			var landlordESInfo = contactES?.Preference?.Landlords.FirstOrDefault() ?? new LandlordESInfo();
+			var landlordESInfo = contactES?.Preference?.Landlord ?? new LandlordESInfo();
 			var user = _applicationUserProvider.GetApplicationUser();
 
 			return await _matchingRentersByAgentSearcher.GetAsync(user.AccountHierarchy, user.IdAgent, landlordESInfo);

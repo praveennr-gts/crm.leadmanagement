@@ -74,11 +74,13 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Getters
 				         dbContactInfo.SellerPreference.ListingPreference.Any()
 					? Mapper.Map<SellerESInfo>(dbContactInfo.SellerPreference)
 					: null,
-				Renters = dbContactInfo.RenterPreferences != null && dbContactInfo.RenterPreferences.Any()
+				Renters = dbContactInfo.RenterPreferences != null &&
+				          dbContactInfo.RenterPreferences.Any()
 					? Mapper.Map<List<RenterESInfo>>(dbContactInfo.RenterPreferences)
 					: null,
-				Landlords = dbContactInfo.LandlordPreferences != null && dbContactInfo.LandlordPreferences.Any()
-					? Mapper.Map<List<LandlordESInfo>>(dbContactInfo.LandlordPreferences)
+				Landlord = dbContactInfo.LandlordPreference?.ListingPreference != null &&
+				           dbContactInfo.LandlordPreference.ListingPreference.Any()
+					? Mapper.Map<LandlordESInfo>(dbContactInfo.LandlordPreference)
 					: null
 			};
 

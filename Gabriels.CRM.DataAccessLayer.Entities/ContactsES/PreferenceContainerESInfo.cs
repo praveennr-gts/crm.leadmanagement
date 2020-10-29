@@ -23,7 +23,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 		public List<RenterESInfo> Renters { get; set; }
 
 		[Nested]
-		[JsonProperty("landlords")]
-		public List<LandlordESInfo> Landlords { get; set; }
+		[JsonProperty("landlord")]
+		public LandlordESInfo Landlord { get; set; }
 	}
 }

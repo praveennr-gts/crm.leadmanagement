@@ -79,14 +79,15 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Getters
 
 			if (contactESInfo.Preference != null)
 			{
-				if (contactESInfo.Preference.ResidentialBuyer != null || contactESInfo.Preference.CommercialBuyer != null)
+				if (contactESInfo.Preference.ResidentialBuyer != null ||
+				    contactESInfo.Preference.CommercialBuyer != null)
 				{
 					var preference = Mapper.Map<ContactPreferenceInfo>(contactESInfo.Preference.ResidentialBuyer);
-
 					contactInfo.Preference = Mapper.Map(contactESInfo.Preference.CommercialBuyer, preference);
 				}
 
-				if (contactESInfo.Preference.Seller?.ListingPreference != null && contactESInfo.Preference.Seller.ListingPreference.Any())
+				if (contactESInfo.Preference.Seller?.ListingPreference != null &&
+				    contactESInfo.Preference.Seller.ListingPreference.Any())
 				{
 					contactInfo.SellerPreference = Mapper.Map<SellerPreferenceInfo>(contactESInfo.Preference.Seller);
 				}
@@ -96,9 +97,11 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Getters
 					contactInfo.RenterPreferences = Mapper.Map<List<RenterPreferenceInfo>>(contactESInfo.Preference.Renters);
 				}
 
-				if (contactESInfo.Preference.Landlords != null && contactESInfo.Preference.Landlords.Any())
+				if (contactESInfo.Preference.Landlord?.ListingPreference != null &&
+				    contactESInfo.Preference.Landlord.ListingPreference.Any())
 				{
-					contactInfo.LandlordPreferences = Mapper.Map<List<LandlordPreferenceInfo>>(contactESInfo.Preference.Landlords);
+					contactInfo.LandlordPreference = Mapper.Map<LandlordPreferenceInfo>(
+						contactESInfo.Preference.Landlord);
 				}
 			}
 

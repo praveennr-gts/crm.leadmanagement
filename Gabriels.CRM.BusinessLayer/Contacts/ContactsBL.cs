@@ -1395,11 +1395,12 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				}
 			}
 
-			if (contact.LandlordPreference != null && contact.LandlordPreference.Any() &&
-			    contact.LandlordPreference.FirstOrDefault(
+			if (contact.LandlordPreference?.ListingPreference != null &&
+			    contact.LandlordPreference.ListingPreference.Any() &&
+			    contact.LandlordPreference.ListingPreference.FirstOrDefault(
 				    landlordPreference => landlordPreference.CityRegionId > 0) != null)
 			{
-				var cityRegionIds = contact.LandlordPreference
+				var cityRegionIds = contact.LandlordPreference.ListingPreference
 					.Where(landlordPreference => landlordPreference.CityRegionId > 0)
 					.Select(preference => preference.CityRegionId).ToList();
 				var regions = await _dxServiceProxyBL.GetRegionsByRegionIdsAsync(cityRegionIds);
@@ -1408,8 +1409,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				{
 					foreach (var region in renoRegions)
 					{
-						var contactLandlordPreference = contact.LandlordPreference.FirstOrDefault(
-							landlordPreference => landlordPreference.CityRegionId == region.CityRegionId);
+						var contactLandlordPreference = contact.LandlordPreference.ListingPreference.FirstOrDefault(
+							preference => preference.CityRegionId == region.CityRegionId);
 						if (contactLandlordPreference == null)
 						{
 							continue;

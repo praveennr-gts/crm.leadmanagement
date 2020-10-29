@@ -13,11 +13,10 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 {
 	public class AgentsWithMatchingRentersSearcher : BaseBL, IAgentsWithMatchingRentersSearcher
 	{
-
 		private readonly IAgentsWithMatchingRentersGetter _agentsWithMatchingRentersGetter;
 		private readonly IAccountDAL _accountDAL;
 		private readonly IContactsByContactIdsResultGetter _contactsByContactIdsResultGetter;
-		
+
 		public AgentsWithMatchingRentersSearcher(IAgentsWithMatchingRentersGetter agentsWithMatchingRentersGetter,
 			IAccountDAL accountDAL,
 			IContactsByContactIdsResultGetter contactsByContactIdsResultGetter)
@@ -25,7 +24,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 
 			_agentsWithMatchingRentersGetter = agentsWithMatchingRentersGetter;
 			_accountDAL = accountDAL;
-			_contactsByContactIdsResultGetter = contactsByContactIdsResultGetter;			
+			_contactsByContactIdsResultGetter = contactsByContactIdsResultGetter;
 		}
 
 		public async Task<IEnumerable<AgentMatchingRenters>> GetAsync(int idContact)
@@ -38,7 +37,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 					contact => contact.IdAccountGroup,
 					contact => contact.IdAccount,
 					contact => contact.IdAgent,
-					contact => contact.Preference.Landlords
+					contact => contact.Preference.Landlord
 				})).ToList();
 
 			if (!results.Any())
@@ -47,15 +46,15 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			}
 
 			var contactES = results.FirstOrDefault();
-			var landlordESInfo = contactES?.Preference?.Landlords?.FirstOrDefault() ?? new LandlordESInfo();
+			var landlordESInfo = contactES?.Preference?.Landlord ?? new LandlordESInfo();
+
+			var newRentersResult = await _agentsWithMatchingRentersGetter.GetAsync(contactES?.Account,
+				contactES?.IdAgent, DateTime.Now.AddHours(-24), landlordESInfo);
 
 			var allRentersResult = await _agentsWithMatchingRentersGetter.GetAsync(contactES?.Account,
 				contactES?.IdAgent, null, landlordESInfo);
 			var ids = allRentersResult.Keys.ToList().Select(a => a.Split('/').Last()).ToList();
 			var appUserLookup = (await _accountDAL.GetApplicationUsersByIdAgentsAsync(ids)).ToList();
-
-			var newRentersResult = await _agentsWithMatchingRentersGetter.GetAsync(contactES?.Account,
-				contactES?.IdAgent, DateTime.Now.AddHours(-24), landlordESInfo);
 
 			foreach (var kvp in allRentersResult)
 			{
@@ -65,6 +64,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 				{
 					continue;
 				}
+
 				var numberOfNewRenters = newRentersResult.FirstOrDefault(r => r.Key == idAgent).Value ?? 0;
 				agentMatchingRentersResult.Add(new AgentMatchingRenters
 				{

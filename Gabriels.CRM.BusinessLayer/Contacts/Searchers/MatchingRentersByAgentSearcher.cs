@@ -11,7 +11,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 {
 	public class MatchingRentersByAgentSearcher : BaseBL, IMatchingRentersByAgentSearcher
 	{
-
 		private readonly IMatchingRentersByAgentResultsGetter _matchingRentersByAgentResultsGetter;		
 		private readonly IContactInfoByContactESInfoGetter _contactInfoByContactESInfoGetter;
 
@@ -28,14 +27,12 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			var contacts = await _matchingRentersByAgentResultsGetter.GetAsync(accountHierarchy,
 				idAgent, landlordESInfo);
 
-			var contactInfoCollection = await Task.WhenAll(contacts.ToList().ConvertAll(async item =>
-				await _contactInfoByContactESInfoGetter.GetRecordAsync(item)));
+			var contactInfoCollection = await Task.WhenAll(contacts.ToList().ConvertAll(
+				async item => await _contactInfoByContactESInfoGetter.GetRecordAsync(item)));
 
 			var result = Mapper.Map<IEnumerable<Contact>>(contactInfoCollection);
 
 			return result;
 		}
-
 	}
 }
-

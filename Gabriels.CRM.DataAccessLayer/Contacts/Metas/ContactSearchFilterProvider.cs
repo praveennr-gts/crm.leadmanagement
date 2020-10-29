@@ -515,88 +515,91 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 			return new QueryContainerDescriptor<ContactESInfo>().Range(range => range.Field(field => field.IdLead).GreaterThan(-1));
 		}
 
-		public QueryContainer GetMatchedRenterPreferenceFilter(BasePreferenceESInfo preferenceInfo)
+		public QueryContainer GetMatchedRenterPreferenceFilter(LandlordESInfo landlordESInfo)
 		{
-			if (preferenceInfo == null)
+			if (landlordESInfo == null)
 			{
 				return null;
 			}
 
-			var matchBathrooms = new QueryContainerDescriptor<ContactESInfo>()
-				.Nested(n => n.Path(p => p.Preference.Renters)
-					.Query(q => q.Range(dr => dr
-						.Field(field => field.Preference.Renters.FirstOrDefault().Bathrooms)
-						.LessThanOrEquals(preferenceInfo.Bathrooms ?? 0))));
+			return null;
 
-			var matchBedrooms = new QueryContainerDescriptor<ContactESInfo>()
-				.Nested(n => n.Path(p => p.Preference.Renters)
-					.Query(q => q.Range(dr => dr
-						.Field(field => field.Preference.Renters.FirstOrDefault().Bedrooms)
-						.LessThanOrEquals(preferenceInfo.Bedrooms ?? 0))));
+			//TODO: Mihai fix the filters
+			//var matchBathrooms = new QueryContainerDescriptor<ContactESInfo>()
+			//	.Nested(n => n.Path(p => p.Preference.Renters)
+			//		.Query(q => q.Range(dr => dr
+			//			.Field(field => field.Preference.Renters.FirstOrDefault().Bathrooms)
+			//			.LessThanOrEquals(preferenceInfo.Bathrooms ?? 0))));
 
-			var minPriceExists = new QueryContainerDescriptor<ContactESInfo>()
-				.Exists(exists => exists
-					.Field(field => field.Preference.Renters.FirstOrDefault().Price.Min));
+			//var matchBedrooms = new QueryContainerDescriptor<ContactESInfo>()
+			//	.Nested(n => n.Path(p => p.Preference.Renters)
+			//		.Query(q => q.Range(dr => dr
+			//			.Field(field => field.Preference.Renters.FirstOrDefault().Bedrooms)
+			//			.LessThanOrEquals(preferenceInfo.Bedrooms ?? 0))));
 
-			var matchMinPrice = preferenceInfo.Price?.Max != null
-				? !minPriceExists || new QueryContainerDescriptor<ContactESInfo>()
-					  .Nested(n => n.Path(p => p.Preference.Renters.FirstOrDefault())
-						  .Query(q => q.Range(dr => dr
-							  .Field(field => field.Preference.Renters.FirstOrDefault().Price.Min)
-							  .LessThanOrEquals(Convert.ToDouble(preferenceInfo.Price.Max)))))
-				: null;
+			//var minPriceExists = new QueryContainerDescriptor<ContactESInfo>()
+			//	.Exists(exists => exists
+			//		.Field(field => field.Preference.Renters.FirstOrDefault().Price.Min));
 
-			var maxPriceExists = new QueryContainerDescriptor<ContactESInfo>()
-				.Exists(exists => exists
-					.Field(field => field.Preference.Renters.FirstOrDefault().Price.Max));
+			//var matchMinPrice = preferenceInfo.Price?.Max != null
+			//	? !minPriceExists || new QueryContainerDescriptor<ContactESInfo>()
+			//		  .Nested(n => n.Path(p => p.Preference.Renters.FirstOrDefault())
+			//			  .Query(q => q.Range(dr => dr
+			//				  .Field(field => field.Preference.Renters.FirstOrDefault().Price.Min)
+			//				  .LessThanOrEquals(Convert.ToDouble(preferenceInfo.Price.Max)))))
+			//	: null;
 
-			var matchMaxPrice = preferenceInfo.Price?.Min != null
-				? !maxPriceExists || new QueryContainerDescriptor<ContactESInfo>()
-					  .Nested(n => n.Path(p => p.Preference.Renters.FirstOrDefault())
-						  .Query(q => q.Range(dr => dr
-							  .Field(field => field.Preference.Renters.FirstOrDefault().Price.Max)
-							  .GreaterThanOrEquals(Convert.ToDouble(preferenceInfo.Price.Min)))))
-				: null;
+			//var maxPriceExists = new QueryContainerDescriptor<ContactESInfo>()
+			//	.Exists(exists => exists
+			//		.Field(field => field.Preference.Renters.FirstOrDefault().Price.Max));
+
+			//var matchMaxPrice = preferenceInfo.Price?.Min != null
+			//	? !maxPriceExists || new QueryContainerDescriptor<ContactESInfo>()
+			//		  .Nested(n => n.Path(p => p.Preference.Renters.FirstOrDefault())
+			//			  .Query(q => q.Range(dr => dr
+			//				  .Field(field => field.Preference.Renters.FirstOrDefault().Price.Max)
+			//				  .GreaterThanOrEquals(Convert.ToDouble(preferenceInfo.Price.Min)))))
+			//	: null;
 
 
-			var matchAddress1 = string.IsNullOrEmpty(preferenceInfo.Address1)
-				? null
-				: new QueryContainerDescriptor<ContactESInfo>()
-					.Nested(n => n.Path(p => p.Preference.Renters)
-						.Query(q => q.Term(term => term
-							.Field(field => field.Preference.Renters.FirstOrDefault().Address1)
-							.Value(preferenceInfo.Address1))));
+			//var matchAddress1 = string.IsNullOrEmpty(preferenceInfo.Address1)
+			//	? null
+			//	: new QueryContainerDescriptor<ContactESInfo>()
+			//		.Nested(n => n.Path(p => p.Preference.Renters)
+			//			.Query(q => q.Term(term => term
+			//				.Field(field => field.Preference.Renters.FirstOrDefault().Address1)
+			//				.Value(preferenceInfo.Address1))));
 
-			var matchCountry = string.IsNullOrEmpty(preferenceInfo.Country)
-				? null
-				: new QueryContainerDescriptor<ContactESInfo>()
-					.Nested(n => n.Path(p => p.Preference.Renters.FirstOrDefault())
-						.Query(q => q.Term(term => term
-							.Field(field => field.Preference.Renters.FirstOrDefault().Country).Value(preferenceInfo.Country))));
+			//var matchCountry = string.IsNullOrEmpty(preferenceInfo.Country)
+			//	? null
+			//	: new QueryContainerDescriptor<ContactESInfo>()
+			//		.Nested(n => n.Path(p => p.Preference.Renters.FirstOrDefault())
+			//			.Query(q => q.Term(term => term
+			//				.Field(field => field.Preference.Renters.FirstOrDefault().Country).Value(preferenceInfo.Country))));
 
-			var matchState = string.IsNullOrEmpty(preferenceInfo.State)
-				? null
-				: new QueryContainerDescriptor<ContactESInfo>()
-					.Nested(n => n.Path(p => p.Preference.Renters.FirstOrDefault())
-						.Query(q => q.Term(term => term
-							.Field(field => field.Preference.Renters.FirstOrDefault().State).Value(preferenceInfo.State))));
+			//var matchState = string.IsNullOrEmpty(preferenceInfo.State)
+			//	? null
+			//	: new QueryContainerDescriptor<ContactESInfo>()
+			//		.Nested(n => n.Path(p => p.Preference.Renters.FirstOrDefault())
+			//			.Query(q => q.Term(term => term
+			//				.Field(field => field.Preference.Renters.FirstOrDefault().State).Value(preferenceInfo.State))));
 
-			var matchCity = string.IsNullOrEmpty(preferenceInfo.City)
-				? null
-				: new QueryContainerDescriptor<ContactESInfo>()
-					.Nested(n => n.Path(p => p.Preference.Renters.FirstOrDefault())
-						.Query(q => q.Term(term => term
-							.Field(field => field.Preference.Renters.FirstOrDefault().City).Value(preferenceInfo.City))));
+			//var matchCity = string.IsNullOrEmpty(preferenceInfo.City)
+			//	? null
+			//	: new QueryContainerDescriptor<ContactESInfo>()
+			//		.Nested(n => n.Path(p => p.Preference.Renters.FirstOrDefault())
+			//			.Query(q => q.Term(term => term
+			//				.Field(field => field.Preference.Renters.FirstOrDefault().City).Value(preferenceInfo.City))));
 
-			var matchZip = string.IsNullOrEmpty(preferenceInfo.Zip)
-				? null
-				: new QueryContainerDescriptor<ContactESInfo>()
-					.Nested(n => n.Path(p => p.Preference.Renters.FirstOrDefault())
-						.Query(q => q.Term(term => term
-							.Field(field => field.Preference.Renters.FirstOrDefault().Zip).Value(preferenceInfo.Zip))));
+			//var matchZip = string.IsNullOrEmpty(preferenceInfo.Zip)
+			//	? null
+			//	: new QueryContainerDescriptor<ContactESInfo>()
+			//		.Nested(n => n.Path(p => p.Preference.Renters.FirstOrDefault())
+			//			.Query(q => q.Term(term => term
+			//				.Field(field => field.Preference.Renters.FirstOrDefault().Zip).Value(preferenceInfo.Zip))));
 
-			return matchBathrooms && matchBedrooms && matchMinPrice && matchMaxPrice && matchAddress1 &&
-				   matchCountry && matchState && matchCity && matchZip;
+			//return matchBathrooms && matchBedrooms && matchMinPrice && matchMaxPrice && matchAddress1 &&
+			//	   matchCountry && matchState && matchCity && matchZip;
 
 		}
 

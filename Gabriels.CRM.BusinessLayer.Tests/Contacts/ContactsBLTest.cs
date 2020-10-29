@@ -231,7 +231,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 				elasticSearchConfigurationProvider.Object);
 
 			//Act
-			AsyncTestDelegate testDelegate = async () => await contactsBL.DeleteContactAsync(It.IsAny<int>()); ;
+			AsyncTestDelegate testDelegate = async () => await contactsBL.DeleteContactAsync(It.IsAny<int>());
 
 			//Assert
 			Assert.DoesNotThrowAsync(testDelegate);
@@ -1393,9 +1393,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var contactInfoByContactESInfoGetter = new Mock<IContactInfoByContactESInfoGetter>();
 
 			matchingRentersByAgentResultsGetter.Setup(
-				getter =>
-					getter.GetAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<LandlordESInfo>()))
-					.Returns(Task.FromResult<IEnumerable<ContactESInfo>>(new List<ContactESInfo>()));
+					getter => getter.GetAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<LandlordESInfo>()))
+				.Returns(Task.FromResult<IEnumerable<ContactESInfo>>(new List<ContactESInfo>()));
 
 			var matchingRentersByAgentSearcher = new MatchingRentersByAgentSearcher(matchingRentersByAgentResultsGetter.Object, contactInfoByContactESInfoGetter.Object);
 
@@ -1420,21 +1419,18 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 					dal.GetApplicationUserInfoByIdAppUserAsync(It.IsAny<int>()))
 				.Returns(Task.FromResult<ApplicationUserInfo>(new ApplicationUserInfo()));
 
-			contactsByContactIdsResultGetter
-				.Setup(
-					getter =>
-						getter.GetAsync(It.IsAny<IEnumerable<int>>(), It.IsAny<IEnumerable<Expression<Func<ContactESInfo, object>>>>()))
+			contactsByContactIdsResultGetter.Setup(getter =>
+					getter.GetAsync(It.IsAny<IEnumerable<int>>(),
+						It.IsAny<IEnumerable<Expression<Func<ContactESInfo, object>>>>()))
 				.Returns(Task.FromResult<IEnumerable<ContactESInfo>>(new List<ContactESInfo>()));
 
 
-			matchingRentersByAgentSearcher
-			.Setup(
-				agentSearcher =>
+			matchingRentersByAgentSearcher.Setup(agentSearcher =>
 					agentSearcher.GetAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<LandlordESInfo>()))
-					.Returns(Task.FromResult<IEnumerable<Contact>>(new List<Contact>()));
+				.Returns(Task.FromResult<IEnumerable<Contact>>(new List<Contact>()));
 
-
-			var matchingRentersSearcher = new MatchingRentersSearcher(matchingRentersByAgentSearcher.Object, accountDAL.Object, contactsByContactIdsResultGetter.Object, applicationUserProvider.Object);
+			var matchingRentersSearcher = new MatchingRentersSearcher(matchingRentersByAgentSearcher.Object,
+				accountDAL.Object, contactsByContactIdsResultGetter.Object, applicationUserProvider.Object);
 
 			//Act
 			var result = await matchingRentersSearcher.GetAsync(It.IsAny<int>(), It.IsAny<int>());
@@ -1453,21 +1449,18 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Contacts
 			var contactsByContactIdsResultGetter = new Mock<IContactsByContactIdsResultGetter>();
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
 
-			contactsByContactIdsResultGetter
-				.Setup(
-					getter =>
-						getter.GetAsync(It.IsAny<IEnumerable<int>>(), It.IsAny<IEnumerable<Expression<Func<ContactESInfo, object>>>>()))
+			contactsByContactIdsResultGetter.Setup(getter =>
+					getter.GetAsync(It.IsAny<IEnumerable<int>>(),
+						It.IsAny<IEnumerable<Expression<Func<ContactESInfo, object>>>>()))
 				.Returns(Task.FromResult<IEnumerable<ContactESInfo>>(new List<ContactESInfo>()));
 
 
-			matchingRentersByAgentSearcher
-			.Setup(
-				agentSearcher =>
+			matchingRentersByAgentSearcher.Setup(agentSearcher =>
 					agentSearcher.GetAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<LandlordESInfo>()))
-					.Returns(Task.FromResult<IEnumerable<Contact>>(new List<Contact>()));
+				.Returns(Task.FromResult<IEnumerable<Contact>>(new List<Contact>()));
 
-
-			var matchingRentersSearcher = new MatchingRentersSearcher(matchingRentersByAgentSearcher.Object, accountDAL.Object, contactsByContactIdsResultGetter.Object, applicationUserProvider.Object);
+			var matchingRentersSearcher = new MatchingRentersSearcher(matchingRentersByAgentSearcher.Object,
+				accountDAL.Object, contactsByContactIdsResultGetter.Object, applicationUserProvider.Object);
 
 			//Act
 			var result = await matchingRentersSearcher.GetAsync(It.IsAny<int>());

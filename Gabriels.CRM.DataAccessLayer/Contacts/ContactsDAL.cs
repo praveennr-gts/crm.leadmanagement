@@ -163,7 +163,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					.AsTableValuedParameter(TVPType.ContactSellerPreference, TVPColumnDefinition.ContactSellerPreference),
 				Renters = (contactInfo.RenterPreferences ?? new List<RenterPreferenceInfo>())
 					.AsTableValuedParameter(TVPType.ContactRenterPreference, TVPColumnDefinition.ContactRenterPreference),
-				Landlords = (contactInfo.LandlordPreferences ?? new List<LandlordPreferenceInfo>())
+				Landlord = (contactInfo.LandlordPreference ?? new LandlordPreferenceInfo()).ListingPreference
 					.AsTableValuedParameter(TVPType.ContactLandlordPreference, TVPColumnDefinition.ContactLandlordPreference)
 			});
 		}
@@ -249,7 +249,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					.AsTableValuedParameter(TVPType.ContactSellerPreference, TVPColumnDefinition.ContactSellerPreference),
 				Renters = (contactInfo.RenterPreferences ?? new List<RenterPreferenceInfo>())
 					.AsTableValuedParameter(TVPType.ContactRenterPreference, TVPColumnDefinition.ContactRenterPreference),
-				Landlords = (contactInfo.LandlordPreferences ?? new List<LandlordPreferenceInfo>())
+				Landlords = (contactInfo.LandlordPreference ?? new LandlordPreferenceInfo()).ListingPreference
 					.AsTableValuedParameter(TVPType.ContactLandlordPreference, TVPColumnDefinition.ContactLandlordPreference)
 			});
 		}
@@ -531,7 +531,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 							//TODO: Mihai fix the bulk read
 							result.SellerPreference.ListingPreference = (await resultSets.ReadAsync<BasePreferenceInfo>()).ToList();
 							result.RenterPreferences = (await resultSets.ReadAsync<RenterPreferenceInfo>()).ToList();
-							result.LandlordPreferences = (await resultSets.ReadAsync<LandlordPreferenceInfo>()).ToList();
+							result.LandlordPreference.ListingPreference = (await resultSets.ReadAsync<BasePreferenceInfo>()).ToList();
 
 							if (!isAdminMode) result.ContactInquiries = (await resultSets.ReadAsync<ContactInquiryInfo>()).ToList();
 							if (!isAdminMode) result.ChildContacts = (await resultSets.ReadAsync<ContactInfo>()).ToArray();
