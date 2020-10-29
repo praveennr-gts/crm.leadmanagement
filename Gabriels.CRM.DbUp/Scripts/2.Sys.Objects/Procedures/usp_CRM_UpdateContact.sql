@@ -23,11 +23,11 @@ CREATE PROCEDURE [dbo].[usp_CRM_UpdateContact] @IdContact INT
 	,@CommercialBudget DECIMAL(14, 2) = NULL
 	,@RenterBudget DECIMAL(14, 2) = NULL
 	,@Title VARCHAR(32) = NULL
-	,@Birthday DATE = NULL
-	,@Anniversary DATE = NULL
+	,@Birthday DATETIME = NULL
+	,@Anniversary DATETIME = NULL
 	,@IdCompany INT = NULL
 	,@IdPurchaseType INT = NULL
-	,@PurchaseDate DATE = NULL
+	,@PurchaseDate DATETIME = NULL
 	,@DateModified DATETIME = NULL
 	,@ContactPhones ContactPhoneTVP READONLY
 	,@ContactEmails ContactEmailTVP READONLY
