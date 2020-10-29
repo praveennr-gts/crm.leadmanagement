@@ -77,6 +77,12 @@ using Gabriels.CRM.DataAccessLayerContracts.Calendar;
 using Gabriels.CRM.DataAccessLayer.Calendar;
 using Gabriels.CRM.DataAccessLayer.ServiceProviders;
 using Gabriels.CRM.DataAccessLayerContracts.ServiceProviders;
+using Gabriels.CRM.DataAccessLayerContracts.EWS;
+using Gabriels.CRM.DataAccessLayer.EWS;
+using Gabriels.CRM.DataAccessLayer.EWS.Getters;
+using Gabriels.CRM.DataAccessLayerContracts.EWS.Getters;
+using Gabriels.CRM.DataAccessLayer.EWS.Utilities;
+using Gabriels.CRM.DataAccessLayerContracts.EWS.Utility;
 
 namespace Gabriels.CRM.DataAccessLayer
 {
@@ -167,6 +173,12 @@ namespace Gabriels.CRM.DataAccessLayer
 			builder.RegisterType<ConfluenceHelpDAL>().As<IConfluenceHelpDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 
 			builder.RegisterType<ServiceProvidersDAL>().As<IServiceProvidersDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+
+			builder.RegisterType<EWSContactsDAL>().As<IEWSContactsDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<ContactsToSyncGetter>().As<IContactsToSyncGetter>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<ScrollAsyncUtility>().As<IScrollAsyncUtility>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			
+
 		}
 	}
 }

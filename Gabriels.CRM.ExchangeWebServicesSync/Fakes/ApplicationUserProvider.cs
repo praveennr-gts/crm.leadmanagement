@@ -20,6 +20,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 				IdAppUser = Base.IdAppUser,
 				IdAccount = Base.IdAccount,
 				IdAccountGroup = Base.IdAccountGroup,
+				Token = Base.AuthenticationToken,
 				CurrentContext = new Context()
 				// more fields maybe be required - depends on what we will need to pass to EWS/BL...
 			};

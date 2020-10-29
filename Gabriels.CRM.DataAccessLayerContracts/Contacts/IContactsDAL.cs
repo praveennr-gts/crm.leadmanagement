@@ -68,12 +68,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 			string orderBy,
 			bool orderAscending);
 
-		Task<bool> ShouldSyncXcelerateToExchange(
-			string accountHierarchy,
-			string idAgent,
-			DateTime? startDateModified,
-			DateTime endDateModidified);
-
 		Task<IEnumerable<ContactTypeInfo>> GetContactTypesAsync(int? idWebsite = null);
 
 		Task<IEnumerable<ContactTypeInfo>> GetContactTypesByIdContactAsync(int idContact);

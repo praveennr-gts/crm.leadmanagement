@@ -2,7 +2,7 @@
 using Module = Autofac.Module;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.Common.Authorization;
-using Gabriels.CRM.BusinessLayer.Contacts.EWS;
+using Gabriels.CRM.BusinessLayer.EWS;
 using Gabriels.CRM.BusinessLayer.TimeZone;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts;
 using Gabriels.CRM.BusinessLayer.Contacts;

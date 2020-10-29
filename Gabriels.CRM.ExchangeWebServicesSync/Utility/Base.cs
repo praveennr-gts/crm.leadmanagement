@@ -1,6 +1,7 @@
 ﻿using Gabriels.CRM.BusinessLayer.Entities.Enums;
 using System.Configuration;
 using System.Web.UI.WebControls.WebParts;
+using System.Windows.Forms;
 
 namespace Gabriels.CRM.ExchangeWebServicesSync
 {
@@ -41,6 +42,8 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 		public static bool IsExchangeServerSync = false;
 
 		// set fields to create fakes/ApplicationUserProvider
+
+		public static string AuthenticationToken = string.Empty;
 
 		public static int IdWebsite = 0;
 

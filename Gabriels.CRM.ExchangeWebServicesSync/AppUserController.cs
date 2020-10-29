@@ -12,6 +12,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 		#region Fields and Properties
 		public int IdAppUser { get; set; }
 
+
 		public int IdWebsite { get; set; }
 
 		public int ClientIdWebsite { get; set; }
@@ -174,6 +175,11 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 			{
 				parameters.Add(new SqlParameter(Base.SyncProviderType == SyncProviderType.ExchangeOffice365 ? "@ExchangeSyncSentMailFolderLastModifiedToken" : "@ExchangeServerSyncSentMailFolderLastModifiedToken", SyncLastModifiedToken));
 				parameters.Add(new SqlParameter(Base.SyncProviderType == SyncProviderType.ExchangeOffice365 ? "@ExchangeSyncSentMailFolderLastSyncTimeStamp" : "@ExchangeServerSyncSentMailFolderLastSyncTimeStamp", ProcessedTimeStamp));
+			}
+			else if (Base.SyncType == SyncType.InboxMailMessages)
+			{
+				parameters.Add(new SqlParameter(Base.SyncProviderType == SyncProviderType.ExchangeOffice365 ? "@ExchangeSyncInboxLastModifiedToken" : "@ExchangeServerSyncInboxLastModifiedToken", SyncLastModifiedToken));
+				parameters.Add(new SqlParameter(Base.SyncProviderType == SyncProviderType.ExchangeOffice365 ? "@ExchangeSyncInboxLastSyncTimeStamp" : "@ExchangeServerSyncInboxLastSyncTimeStamp", ProcessedTimeStamp));
 			}
 
 			try

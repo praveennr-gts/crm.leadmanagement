@@ -9,7 +9,8 @@ using System.Threading.Tasks;
 using Microsoft.Exchange.WebServices.Data;
 using Gabriels.CRM.ModuleContainer;
 using Gabriels.CRM.BusinessLayer.Contacts.Searchers;
-using Gabriels.CRM.BusinessLayer.Contacts.EWS;
+using Gabriels.CRM.BusinessLayer.EWS;
+using Gabriels.CRM.BusinessLayer.Entities.EWS;
 using Gabriels.CRM.ModuleContainer;
 using System.Threading.Tasks;
 using System.Runtime.CompilerServices;
@@ -18,17 +19,15 @@ using Task = System.Threading.Tasks.Task;
 
 namespace Gabriels.CRM.ExchangeWebServicesSync
 {
-    public class CrmContact
+    public class CrmContact_
     {
         #region Fields and Properties
         
         public int IdContact { get; set; }
-        public int IdParentContact { get; set; }
         public int IdAccount { get; set; }
         public int IdAccountGroup { get; set; }
         public string IdAgent { get; set; }
-        public string Tag { get; set; }
-
+       
         public bool Active { get; set; }
       
         public string Name { get; set; }
@@ -42,11 +41,11 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 		#endregion
 
 		#region Constructors
-		public CrmContact()
+		public CrmContact_()
         {
             
         }
-        public CrmContact(DataRow Record)
+        public CrmContact_(DataRow Record)
         {
             IdContact = Convert.ToInt32(Record["IdContact"]);
             IdAccount = Convert.ToInt32(Record["IdAccount"]);
@@ -67,7 +66,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
                                : Convert.ToDateTime(Record["DateModified"]);
         }
 
-        public CrmContact(Contact ExchangeContact)
+        public CrmContact_(Contact ExchangeContact)
         {
 
         }
@@ -77,102 +76,12 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 
     static public class ContactController
     {
-        #region GetContacts
-
-        public static List<CrmContact> GetContacts(int IdAppUserContext)
-        {
-            List<CrmContact> contacts = new List<CrmContact>();
-            SqlParameter[] parameters = new SqlParameter[]
-                                            {
-												new SqlParameter("@IdAppUserContext", IdAppUserContext),
-												new SqlParameter("@SyncProviderType", Base.SyncProviderType)
-											};
-            try
-            {
-                DataSet userContacts = DbHelperSQL.RunProcedure("usp_Utility_ProcessExchangeContact", parameters, "Contacts");
-                if (userContacts != null && userContacts.Tables != null && userContacts.Tables.Count > 0 && userContacts.Tables[0].Rows != null && userContacts.Tables[0].Rows.Count > 0)
-                {
-                    contacts.AddRange(from DataRow record in userContacts.Tables[0].Rows select new CrmContact(record));
-                    return contacts;
-                }
-				return new List<CrmContact>();
-			}
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(new EWSException(String.Format("CRM Agent Retrieving contacts for {0} Error ", IdAppUserContext), ex));
-               
-            }
-            return null;
-        }
-        #endregion
-
-        #region Update Contact's ExternalSyncId
-
-		public static bool UpdateContactExternalSyncId(string authenticationToken, int idContact, string externalSyncId)
-		{
-			var parameters = new SqlParameter[]
-			{
-				new SqlParameter("@IdContact", idContact),
-				new SqlParameter("@ExternalSyncId", externalSyncId),
-				new SqlParameter("@AuthenticationToken", authenticationToken),
-				new SqlParameter("@SyncProviderType", Base.SyncProviderType)
-			};
-			try
-			{
-				var rowsAffected = 0;
-				DbHelperSQL.RunProcedure("usp_CRM_UpdateContactExternalSyncId", parameters, out rowsAffected);
-				return rowsAffected > 0;
-
-				//TODO: should be replaced with
-				//return await _contactsBL.UpdateContactExternalSyncId(authenticationToken, idContact, externalSyncId, syncProviderType) > 0;
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(
-					new EWSException($"usp_CRM_UpdateContactExternalSyncId IdContact {idContact}", ex));
-			}
-
-			return false;
-		}
-
-		#endregion
-
-		#region Update Contact
-		public static bool UpdateContact(int IdAppUserContext,
-                                            int IdContact, 
-                                            DateTime? DateModified, 
-                                            string Name = null,
-                                            string Email = null,
-                                            string Phone = null)
-        {
-            SqlParameter[] parameters = new SqlParameter[]
-                                            {
-                                                new SqlParameter("@IdContact", IdContact),
-                                                new SqlParameter("@Name", Name),
-                                                new SqlParameter("@Email", Email),
-                                                new SqlParameter("@Phone", Phone),
-                                                new SqlParameter("@DateModified", DateModified),                                                
-                                                new SqlParameter("@IdAppUserContext", IdAppUserContext),
-												new SqlParameter("@SyncProviderType", Base.SyncProviderType)
-                                            };
-            try
-            {
-                int rowsAffected = 0;
-                DbHelperSQL.RunProcedure("usp_CRM_EWS_UpdateContact", parameters, out rowsAffected);
-                return (rowsAffected > 0);
-            }
-            catch (Exception ex)
-            {
-                ExceptionLogger.LogException(new EWSException(String.Format("UpdateContact IdContact {0}", IdContact), ex));
-            }
-            return false;
-        }
-        #endregion
+      
 
         #region AddContacts
-        public static async Task AddContacts(IEnumerable<Contact> NewOutlookEvents, AppUser AppUser, List<CrmContact> crmContacts )
+        public static void AddContacts(IEnumerable<Contact> NewOutlookEvents, AppUser AppUser, List<CrmContact> crmContacts )
         {
-			Parallel.ForEach(NewOutlookEvents, async c =>
+			Parallel.ForEach(NewOutlookEvents, c =>
 			{
 				CrmContact crmContact =
 						   crmContacts.FirstOrDefault(A => A.ExternalSyncId == c.Id.UniqueId);
@@ -184,11 +93,9 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 						string email = EwsUtility.TryGetEmail(c);
 						string name = EwsUtility.TryGetName(c);
 
-						if (!string.IsNullOrEmpty(email) || !string.IsNullOrEmpty(name))
-						{
+						if (!string.IsNullOrEmpty(email) || !string.IsNullOrEmpty(name))						{
 
-						    await AddContact(AppUser, name, email, phone, c.Id.UniqueId, c.LastModifiedTime);
-                           
+						    AddContact(AppUser, name, email, phone, c.Id.UniqueId, c.LastModifiedTime);                           
 
 						}
 					}
@@ -200,7 +107,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 			});
         }
 
-        private static async Task<int> AddContact(AppUser AppUser,
+        private static int AddContact(AppUser AppUser,
                                  string Name,
                                  string Email,
                                  string Phone,
@@ -228,14 +135,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 				var idContact = (ds != null && ds.Tables != null && ds.Tables.Count > 0 && ds.Tables[0].Rows != null && ds.Tables[0].Rows.Count > 0)
 					? Convert.ToInt32(ds.Tables[0].Rows[0]["IdContact"])
 					: -1;
-                if(idContact > 0)
-                {
-                    var ewsContactsBL = Container.Resolve<IEWSContactsBL>();
-                    // can we use here BL entity 
-                  
-                    await ewsContactsBL.CreateContactAsync(idContact);
-                }
-                
+                                
             }
             catch (Exception ex)
             {
@@ -246,13 +146,13 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 		#endregion
 
 		#region DeleteContacts
-		public static async Task<bool> DeleteContact(int IdAppUserContext,
+		public static bool DeleteContact(int IdAppUserContext,
 											int IdContact,
 											DateTime? DateModified
 											)
 		{
-            var ewsContactsBL = Container.Resolve<IEWSContactsBL>();
-            await ewsContactsBL.DeleteByIdAsync(IdContact);
+            var ewsContactsBL = Container.Resolve<IEWSContactsBL>();          
+
 
             SqlParameter[] parameters = new SqlParameter[]
 											{
@@ -273,13 +173,13 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 			}
 			return false;
 		}
-		public static async void DeleteContacts(int IdAppUserContext, IEnumerable<CrmContact> ToBeDeletedInCrm )
+		public static void DeleteContacts(int IdAppUserContext, IEnumerable<CrmContact> ToBeDeletedInCrm )
         {
 
             var ewsContactsBL = Container.Resolve<IEWSContactsBL>();
-            Parallel.ForEach(ToBeDeletedInCrm, async contact =>
+            Parallel.ForEach(ToBeDeletedInCrm, contact =>
 			{
-				await DeleteContact(IdAppUserContext, contact.IdContact, DateTime.Now);
+				DeleteContact(IdAppUserContext, contact.IdContact, DateTime.Now);
 			});
         }
         #endregion

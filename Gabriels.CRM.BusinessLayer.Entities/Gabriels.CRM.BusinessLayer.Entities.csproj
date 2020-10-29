@@ -148,6 +148,7 @@
     <Compile Include="Enums\PipelineType.cs" />
     <Compile Include="Enums\ShareType.cs" />
     <Compile Include="Enums\SyncProviderType.cs" />
+    <Compile Include="EWS\CrmContact.cs" />
     <Compile Include="Files\UploadedFile.cs" />
     <Compile Include="ListinDocuments\ListingDocument.cs" />
     <Compile Include="ListingNotes\ListingNote.cs" />

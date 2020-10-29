@@ -169,6 +169,7 @@
     <Compile Include="Deals\DealSideInfo.cs" />
     <Compile Include="Deals\DealStatusInfo.cs" />
     <Compile Include="Deals\DealTypeInfo.cs" />
+    <Compile Include="EWS\CrmContactInfo.cs" />
     <Compile Include="Files\UploadedFileInfo.cs" />
     <Compile Include="ListingDocuments\ListingDocumentInfo.cs" />
     <Compile Include="ListingNotes\ListingNoteInfo.cs" />

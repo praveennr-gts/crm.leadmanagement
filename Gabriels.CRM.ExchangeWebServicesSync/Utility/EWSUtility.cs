@@ -3,6 +3,9 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
+using Gabriels.CRM.BusinessLayer.Entities.EWS;
+using Gabriels.CRM.BusinessLayer.EWS;
+using Gabriels.CRM.ModuleContainer;
 using Microsoft.Exchange.WebServices.Data;
 
 namespace Gabriels.CRM.ExchangeWebServicesSync
@@ -705,7 +708,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
             return status;
 
         }
-        public static bool SyncChangedOutlookContacts (ExchangeService Service, AppUser appUser, List<CrmContact> crmContacts)
+        public static async Task<bool> SyncChangedOutlookContacts (ExchangeService Service, AppUser appUser, List<CrmContact> crmContacts)
         {
             string syncFolderId = appUser.ExchangeSyncIdContactFolder;
             string syncState = !String.IsNullOrEmpty(appUser.ExchangeSyncLastModifiedToken)
@@ -762,7 +765,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
                 if (contactsUpdated.Count > 0)
                 {
                     int count = contactsUpdated.Count;
-					Parallel.ForEach(contactsUpdated, outlookContact =>
+					Parallel.ForEach(contactsUpdated, async outlookContact =>
 					{
 
 						CrmContact crmContact =
@@ -773,12 +776,17 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 							string email = EwsUtility.TryGetEmail(outlookContact);
 							string name = EwsUtility.TryGetName(outlookContact);
 
-							bool status = ContactController.UpdateContact(appUser.IdAppUserContext,
-															crmContact.IdContact,
-															outlookContact.LastModifiedTime,
-															Name: name,
-															Email: email,
-															Phone: phone);
+                            var ewsContactsBL = Container.Resolve<IEWSContactsBL>();
+
+                            bool status = await ewsContactsBL.UpdateContactAsync(crmContact.IdContact,
+                                                            outlookContact.LastModifiedTime,
+                                                            (int)Base.SyncProviderType,
+                                                            name,
+                                                            email,
+                                                            phone);
+
+
+                           
 							count--;
 						}
 					});
@@ -826,7 +834,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
             return false;
         }
         
-        public static bool CreateContacts(List<CrmContact> NewCrmContacts, ExchangeService Service, AppUser AppUser)
+        public static async Task<bool> CreateContacts(List<CrmContact> NewCrmContacts, ExchangeService Service, AppUser AppUser)
         {
             FolderId folderId = new FolderId(AppUser.ExchangeSyncIdContactFolder);
 
@@ -882,7 +890,9 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 					string uniqueId = item.Id.UniqueId;
 					DateTime dt = item.LastModifiedTime;
 
-					bool success = ContactController.UpdateContactExternalSyncId(AppUser.AuthenticationToken, crmContact.IdContact, uniqueId);
+                    var ewsContactsBL = Container.Resolve<IEWSContactsBL>();
+
+                    bool success = await ewsContactsBL.UpdateContactExternalSyncIdAsync(crmContact.IdContact, uniqueId, (int)Base.SyncProviderType);
 
 				}
 				catch (Exception ex)

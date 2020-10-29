@@ -1,13 +1,11 @@
 ﻿using Autofac;
-using Autofac.Features.ResolveAnything;
-using Gabriels.CRM.BusinessLayer.Contacts.EWS;
-using Gabriels.CRM.BusinessLayer.TimeZone;
+using Gabriels.CRM.BusinessLayer.EWS;
+using Gabriels.CRM.BusinessLayer.Entities.EWS;
 using Gabriels.CRM.ModuleContainer;
 using Microsoft.Exchange.WebServices.Data;
 using System;
 using System.Collections.Generic;
 using System.Configuration;
-using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -35,7 +33,8 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 		// RenameExchangeFolders:"Y" SyncType:(10 or 20) IsExchangeServerSync:(true or false)
 
 		#endregion
-		
+
+				
 		[STAThread]
 		private static int Main(string[] Args)
         {
@@ -105,8 +104,6 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 				}
 				#endregion
 
-
-
 				CredentialElementCollection credentials = LoadCredentials();
 
 				if (credentials != null && credentials.Count > 0)
@@ -119,7 +116,6 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 					}
 					if (ClearAndDeleteExchangeFolder)
 					{
-
 						return (int)EmptyExchangeFolder(token, true);
 					}
 					if (RenameExchangeFolders)
@@ -140,10 +136,10 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 					Base.IdAppUser = appUser.IdAppUser;
 					Base.IdAgent = appUser.IdAgent;
 					Base.IdAppUserContext = appUser.IdAppUserContext;
-
+					Base.AuthenticationToken = token;
 
 					Container.Initialize(new List<Module> { new ExchangeWebServicesSyncModule() });
-					// Container.Resolve(any bl class I may need here to sync, update, delete, check if should and so on...)
+					
 					
 					switch (Base.SyncType)
 					{
@@ -156,6 +152,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 							}
 						case SyncType.Contacts:
 							{
+								
 								if (CreateXcelerateContactFolder(token) == ProcessCode.Success)
 									return  (int) (await ContactsProcessSyncAppUsers(ProcessedTimeStamp, appUser));
 								else
@@ -238,7 +235,6 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 			return ProcessCode.Success;
 
 		}
-
 
 		static ProcessCode CreateXcelerateCalendar(string AuthenticationToken)
 		{
@@ -432,6 +428,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 			try
 			{
 				var ewsContactsBL = Container.Resolve<IEWSContactsBL>();
+				
 				DateTime startDateModified;
 				appUser.ShouldSyncXceleratetoExchange = false;
 				if (DateTime.TryParse(appUser.LastSyncTimeStamp, out startDateModified))
@@ -443,14 +440,16 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 				ExchangeService service = Service.ConnectToService(appUser, null);// new TraceListener());
 				if (service == null) return ProcessCode.CredentialsNotFound;
 
-				List<CrmContact> crmContacts = ContactController.GetContacts(appUser.IdAppUserContext);
+				// List<CrmContact> crmContacts = ContactController.GetContacts(appUser.IdAppUserContext);
+
+				var crmContacts = await ewsContactsBL.GetCrmContactsAsync((int)Base.SyncProviderType);
 
 				if (crmContacts == null)
 				{
 					return ProcessCode.GetContactsError;
 				}
 
-				bool syncSucess = EwsUtility.SyncChangedOutlookContacts(service, appUser, crmContacts);
+				bool syncSucess = await EwsUtility.SyncChangedOutlookContacts(service, appUser, crmContacts.ToList());
 
 				if (!syncSucess)
 				{
@@ -477,7 +476,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 					}
 					if (newCrmContacts.Count > 0)
 					{
-						statusCreateOrUpdate = EwsUtility.CreateContacts(newCrmContacts, service, appUser);
+						statusCreateOrUpdate = await EwsUtility.CreateContacts(newCrmContacts, service, appUser);
 					}
 
 					#endregion
