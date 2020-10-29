@@ -14,9 +14,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 {
 	class ContactsByContactIdsResultGetter : IContactsByContactIdsResultGetter
 	{
-
-		private IElasticSearchClientProvider _elasticSearchClientProvider;
-		private IContactSearchFilterProvider _contactSearchFilterProvider;
+		private readonly IElasticSearchClientProvider _elasticSearchClientProvider;
+		private readonly IContactSearchFilterProvider _contactSearchFilterProvider;
 		private static readonly FieldsDescriptor<ContactESInfo> DefaultFieldsDescriptor = new FieldsDescriptor<ContactESInfo>().Field(x => x.Id).Field(x => x.FirstName).Field(x => x.LastName).Field(x => x.Emails);
 
 		public ContactsByContactIdsResultGetter(IElasticSearchClientProvider elasticSearchClientProvider, IContactSearchFilterProvider contactSearchFilterProvider)

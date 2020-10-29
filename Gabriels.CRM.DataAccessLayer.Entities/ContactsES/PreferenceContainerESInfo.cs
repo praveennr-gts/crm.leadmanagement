@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using Nest;
 using Newtonsoft.Json;
 
@@ -19,8 +18,8 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 		public SellerESInfo Seller { get; set; }
 
 		[Nested]
-		[JsonProperty("renters")]
-		public List<RenterESInfo> Renters { get; set; }
+		[JsonProperty("renter")]
+		public RenterESInfo Renter { get; set; }
 
 		[Nested]
 		[JsonProperty("landlord")]

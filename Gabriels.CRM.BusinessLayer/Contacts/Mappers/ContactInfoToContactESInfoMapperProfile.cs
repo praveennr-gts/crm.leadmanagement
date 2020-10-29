@@ -136,12 +136,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 				.ForMember(dst => dst.ListingPreference, map => map.ResolveUsing(
 					src => src.ListingPreference ?? new System.Collections.Generic.List<BasePreferenceInfo>()));
 
-			//TODO: Mihai - remove this obsolete mapping, after testing
 			CreateMap<RenterPreferenceInfo, RenterESInfo>()
-				.ForMember(dst => dst.Price, map => map.ResolveUsing(
-					src => src.MinPrice.HasValue || src.MaxPrice.HasValue
-						? new DecimalIntervalESInfo {Min = src.MinPrice, Max = src.MaxPrice}
-						: null));
+				.ForMember(dst => dst.ListingPreference, map => map.ResolveUsing(
+					src => src.ListingPreference ?? new System.Collections.Generic.List<BasePreferenceInfo>()));
 
 			CreateMap<LandlordPreferenceInfo, LandlordESInfo>()
 				.ForMember(dst => dst.ListingPreference, map => map.ResolveUsing(

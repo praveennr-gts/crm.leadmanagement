@@ -1153,7 +1153,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			var listingESInfoList = await _listingsDAL.GetFilteredListingsAsync(new[] { accountHierarchy },
 				_configurationBL.GetIdClientsForListings(), listingsQueryAccountFilterType, filters, fields,
-				ElasticSearchType.Listings, recordsFrom, recordsTo - recordsFrom, "IdAgents", false);
+				ElasticSearchType.Listings, recordsFrom, recordsTo - recordsFrom, "IdAgents");
 
 			var listingESList = Mapper.Map<IEnumerable<ListingES>>(listingESInfoList.Item1);
 
@@ -1341,10 +1341,12 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 		private async Task ProcessCityRegionId(Contact contact)
 		{
-			if (contact.RenterPreference != null && contact.RenterPreference.Any() &&
-			    contact.RenterPreference.FirstOrDefault(renterPreference => renterPreference.CityRegionId > 0) != null)
+			if (contact.RenterPreference?.ListingPreference != null &&
+			    contact.RenterPreference.ListingPreference.Any() &&
+			    contact.RenterPreference.ListingPreference.FirstOrDefault(
+				    preference => preference.CityRegionId > 0) != null)
 			{
-				var cityRegionIds = contact.RenterPreference
+				var cityRegionIds = contact.RenterPreference.ListingPreference
 					.Where(renterPreference => renterPreference.CityRegionId > 0)
 					.Select(preference => preference.CityRegionId).ToList();
 				var regions = await _dxServiceProxyBL.GetRegionsByRegionIdsAsync(cityRegionIds);
@@ -1353,8 +1355,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				{
 					foreach (var region in renoRegions)
 					{
-						var contactRenterPreference = contact.RenterPreference.FirstOrDefault(
-							renterPreference => renterPreference.CityRegionId == region.CityRegionId);
+						var contactRenterPreference = contact.RenterPreference.ListingPreference.FirstOrDefault(
+							preference => preference.CityRegionId == region.CityRegionId);
 						if (contactRenterPreference == null)
 						{
 							continue;

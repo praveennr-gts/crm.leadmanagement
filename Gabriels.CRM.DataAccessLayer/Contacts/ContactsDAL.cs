@@ -161,7 +161,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				//TODO: Mihai fix the bulk add
 				Seller = (contactInfo.SellerPreference ?? new SellerPreferenceInfo()).ListingPreference
 					.AsTableValuedParameter(TVPType.ContactSellerPreference, TVPColumnDefinition.ContactSellerPreference),
-				Renters = (contactInfo.RenterPreferences ?? new List<RenterPreferenceInfo>())
+				Renter = (contactInfo.RenterPreference ?? new RenterPreferenceInfo()).ListingPreference
 					.AsTableValuedParameter(TVPType.ContactRenterPreference, TVPColumnDefinition.ContactRenterPreference),
 				Landlord = (contactInfo.LandlordPreference ?? new LandlordPreferenceInfo()).ListingPreference
 					.AsTableValuedParameter(TVPType.ContactLandlordPreference, TVPColumnDefinition.ContactLandlordPreference)
@@ -247,9 +247,9 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				//TODO: Mihai fix the bulk update
 				Seller = (contactInfo.SellerPreference ?? new SellerPreferenceInfo()).ListingPreference
 					.AsTableValuedParameter(TVPType.ContactSellerPreference, TVPColumnDefinition.ContactSellerPreference),
-				Renters = (contactInfo.RenterPreferences ?? new List<RenterPreferenceInfo>())
+				Renter = (contactInfo.RenterPreference ?? new RenterPreferenceInfo()).ListingPreference
 					.AsTableValuedParameter(TVPType.ContactRenterPreference, TVPColumnDefinition.ContactRenterPreference),
-				Landlords = (contactInfo.LandlordPreference ?? new LandlordPreferenceInfo()).ListingPreference
+				Landlord = (contactInfo.LandlordPreference ?? new LandlordPreferenceInfo()).ListingPreference
 					.AsTableValuedParameter(TVPType.ContactLandlordPreference, TVPColumnDefinition.ContactLandlordPreference)
 			});
 		}
@@ -530,7 +530,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 
 							//TODO: Mihai fix the bulk read
 							result.SellerPreference.ListingPreference = (await resultSets.ReadAsync<BasePreferenceInfo>()).ToList();
-							result.RenterPreferences = (await resultSets.ReadAsync<RenterPreferenceInfo>()).ToList();
+							result.RenterPreference.ListingPreference = (await resultSets.ReadAsync<BasePreferenceInfo>()).ToList();
 							result.LandlordPreference.ListingPreference = (await resultSets.ReadAsync<BasePreferenceInfo>()).ToList();
 
 							if (!isAdminMode) result.ContactInquiries = (await resultSets.ReadAsync<ContactInquiryInfo>()).ToList();

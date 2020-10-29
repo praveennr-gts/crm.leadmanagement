@@ -263,48 +263,48 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 		
 		public static List<string> ContactRenterPreference { get; } = new List<string>
 		{
-			nameof(RenterPreferenceInfo.IdListing),
-			nameof(RenterPreferenceInfo.Address1),
-			nameof(RenterPreferenceInfo.Address2),
-			nameof(RenterPreferenceInfo.Country),
-			nameof(RenterPreferenceInfo.State),
-			nameof(RenterPreferenceInfo.City),
-			nameof(RenterPreferenceInfo.Zip),
-			nameof(RenterPreferenceInfo.Bedrooms),
-			nameof(RenterPreferenceInfo.Bathrooms),
-			nameof(RenterPreferenceInfo.MinPrice),
-			nameof(RenterPreferenceInfo.MaxPrice),
+			nameof(BasePreferenceInfo.IdListing),
+			nameof(BasePreferenceInfo.Address1),
+			nameof(BasePreferenceInfo.Address2),
+			nameof(BasePreferenceInfo.Country),
+			nameof(BasePreferenceInfo.State),
+			nameof(BasePreferenceInfo.City),
+			nameof(BasePreferenceInfo.Zip),
+			nameof(BasePreferenceInfo.Bedrooms),
+			nameof(BasePreferenceInfo.Bathrooms),
+			nameof(BasePreferenceInfo.MinPrice),
+			nameof(BasePreferenceInfo.MaxPrice),
 			nameof(RenterPreferenceInfo.Budget)
 		};
 
 		public static List<string> ContactSellerPreference { get; } = new List<string>
 		{
-			nameof(RenterPreferenceInfo.IdListing),
-			nameof(RenterPreferenceInfo.Address1),
-			nameof(RenterPreferenceInfo.Address2),
-			nameof(RenterPreferenceInfo.Country),
-			nameof(RenterPreferenceInfo.State),
-			nameof(RenterPreferenceInfo.City),
-			nameof(RenterPreferenceInfo.Zip),
-			nameof(RenterPreferenceInfo.Bedrooms),
-			nameof(RenterPreferenceInfo.Bathrooms),
-			nameof(RenterPreferenceInfo.MinPrice),
-			nameof(RenterPreferenceInfo.MaxPrice)
+			nameof(BasePreferenceInfo.IdListing),
+			nameof(BasePreferenceInfo.Address1),
+			nameof(BasePreferenceInfo.Address2),
+			nameof(BasePreferenceInfo.Country),
+			nameof(BasePreferenceInfo.State),
+			nameof(BasePreferenceInfo.City),
+			nameof(BasePreferenceInfo.Zip),
+			nameof(BasePreferenceInfo.Bedrooms),
+			nameof(BasePreferenceInfo.Bathrooms),
+			nameof(BasePreferenceInfo.MinPrice),
+			nameof(BasePreferenceInfo.MaxPrice)
 		};
 
 		public static List<string> ContactLandlordPreference { get; } = new List<string>
 		{
-			nameof(RenterPreferenceInfo.IdListing),
-			nameof(RenterPreferenceInfo.Address1),
-			nameof(RenterPreferenceInfo.Address2),
-			nameof(RenterPreferenceInfo.Country),
-			nameof(RenterPreferenceInfo.State),
-			nameof(RenterPreferenceInfo.City),
-			nameof(RenterPreferenceInfo.Zip),
-			nameof(RenterPreferenceInfo.Bedrooms),
-			nameof(RenterPreferenceInfo.Bathrooms),
-			nameof(RenterPreferenceInfo.MinPrice),
-			nameof(RenterPreferenceInfo.MaxPrice)
+			nameof(BasePreferenceInfo.IdListing),
+			nameof(BasePreferenceInfo.Address1),
+			nameof(BasePreferenceInfo.Address2),
+			nameof(BasePreferenceInfo.Country),
+			nameof(BasePreferenceInfo.State),
+			nameof(BasePreferenceInfo.City),
+			nameof(BasePreferenceInfo.Zip),
+			nameof(BasePreferenceInfo.Bedrooms),
+			nameof(BasePreferenceInfo.Bathrooms),
+			nameof(BasePreferenceInfo.MinPrice),
+			nameof(BasePreferenceInfo.MaxPrice)
 		};
 	}
 }

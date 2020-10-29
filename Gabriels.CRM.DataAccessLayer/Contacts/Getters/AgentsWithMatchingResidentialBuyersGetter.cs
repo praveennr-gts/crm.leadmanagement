@@ -15,8 +15,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 {
 	class AgentsWithMatchingResidentialBuyersGetter : IAgentsWithMatchingResidentialBuyersGetter
 	{
-		private IElasticSearchClientProvider _elasticSearchClientProvider;
-		private IContactSearchFilterProvider _contactSearchFilterProvider;
+		private readonly IElasticSearchClientProvider _elasticSearchClientProvider;
+		private readonly IContactSearchFilterProvider _contactSearchFilterProvider;
 		private readonly IContactsFieldSuffixProvider _contactsFieldSuffixProvider;
 
 		public AgentsWithMatchingResidentialBuyersGetter(IElasticSearchClientProvider elasticSearchClientProvider, IContactSearchFilterProvider contactSearchFilterProvider, IContactsFieldSuffixProvider contactsFieldSuffixProvider)
@@ -26,6 +26,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 			_contactsFieldSuffixProvider = contactsFieldSuffixProvider;
 
 		}
+
 		public async Task<IDictionary<string, int>> GetAsync(IList<int> idContacts, DateTime? startDate, SellerESInfo sellerESInfo)
 		{
 			var idContactsFilter = _contactSearchFilterProvider.GetIdContactsFilter(idContacts);
