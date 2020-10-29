@@ -86,9 +86,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Getters
 					contactInfo.Preference = Mapper.Map(contactESInfo.Preference.CommercialBuyer, preference);
 				}
 
-				if (contactESInfo.Preference.Sellers != null && contactESInfo.Preference.Sellers.Any())
+				if (contactESInfo.Preference.Seller?.ListingPreference != null && contactESInfo.Preference.Seller.ListingPreference.Any())
 				{
-					contactInfo.SellerPreferences = Mapper.Map<List<SellerPreferenceInfo>>(contactESInfo.Preference.Sellers);
+					contactInfo.SellerPreference = Mapper.Map<SellerPreferenceInfo>(contactESInfo.Preference.Seller);
 				}
 
 				if (contactESInfo.Preference.Renters != null && contactESInfo.Preference.Renters.Any())

@@ -25,7 +25,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 			_contactSearchFilterProvider = contactSearchFilterProvider;
 		}
 
-		public async Task<IEnumerable<ContactESInfo>> GetAsync(IEnumerable<int> idContacts, IEnumerable<Expression<Func<ContactESInfo, object>>> fields = null)
+		public async Task<IEnumerable<ContactESInfo>> GetAsync(IEnumerable<int> idContacts, 
+			IEnumerable<Expression<Func<ContactESInfo, object>>> fields = null)
 		{
 			var idContactFilter = _contactSearchFilterProvider.GetIdContactsFilter(idContacts);
 

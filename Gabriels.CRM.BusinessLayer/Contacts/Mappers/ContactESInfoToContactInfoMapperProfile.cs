@@ -99,18 +99,24 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 				.ForMember(dst => dst.CommercialBudget,
 					map => map.ResolveUsing(src => src.Budget));
 
-			CreateMap<SellerESInfo, SellerPreferenceInfo>()
+			CreateMap<BasePreferenceESInfo, BasePreferenceInfo>()
 				.ForMember(dst => dst.MinPrice,
 					map => map.ResolveUsing(src => src.Price?.Min))
 				.ForMember(dst => dst.MaxPrice,
 					map => map.ResolveUsing(src => src.Price?.Max));
 
+			CreateMap<SellerESInfo, SellerPreferenceInfo>()
+				.ForMember(dst => dst.ListingPreference, map => map.ResolveUsing(
+					src => src.ListingPreference ?? new System.Collections.Generic.List<BasePreferenceESInfo>()));
+
+			//TODO: Mihai - remove this obsolete mapping, after testing
 			CreateMap<RenterESInfo, RenterPreferenceInfo>()
 				.ForMember(dst => dst.MinPrice,
 					map => map.ResolveUsing(src => src.Price?.Min))
 				.ForMember(dst => dst.MaxPrice,
 					map => map.ResolveUsing(src => src.Price?.Max));
 
+			//TODO: Mihai - remove this obsolete mapping, after testing
 			CreateMap<LandlordESInfo, LandlordPreferenceInfo>()
 				.ForMember(dst => dst.MinPrice,
 					map => map.ResolveUsing(src => src.Price?.Min))

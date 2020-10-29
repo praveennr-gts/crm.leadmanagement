@@ -124,33 +124,30 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 						Max = src.MaxPercentageOfOffice
 					} : null))
 				.ForMember(dst => dst.Budget,
-					map => map.ResolveUsing(src => src.CommercialBudget)); ;
+					map => map.ResolveUsing(src => src.CommercialBudget));
 
-			CreateMap<SellerPreferenceInfo, SellerESInfo>()
+			CreateMap<BasePreferenceInfo, BasePreferenceESInfo>()
 				.ForMember(dst => dst.Price, map => map.ResolveUsing(
 					src => src.MinPrice.HasValue || src.MaxPrice.HasValue
-						? new DecimalIntervalESInfo
-						{
-							Min = src.MinPrice, Max = src.MaxPrice
-						}
+						? new DecimalIntervalESInfo {Min = src.MinPrice, Max = src.MaxPrice}
 						: null));
 
+			CreateMap<SellerPreferenceInfo, SellerESInfo>()
+				.ForMember(dst => dst.ListingPreference, map => map.ResolveUsing(
+					src => src.ListingPreference ?? new System.Collections.Generic.List<BasePreferenceInfo>()));
+
+			//TODO: Mihai - remove this obsolete mapping, after testing
 			CreateMap<RenterPreferenceInfo, RenterESInfo>()
 				.ForMember(dst => dst.Price, map => map.ResolveUsing(
 					src => src.MinPrice.HasValue || src.MaxPrice.HasValue
-						? new DecimalIntervalESInfo
-						{
-							Min = src.MinPrice, Max = src.MaxPrice
-						}
+						? new DecimalIntervalESInfo {Min = src.MinPrice, Max = src.MaxPrice}
 						: null));
 
+			//TODO: Mihai - remove this obsolete mapping, after testing
 			CreateMap<LandlordPreferenceInfo, LandlordESInfo>()
 				.ForMember(dst => dst.Price, map => map.ResolveUsing(
 					src => src.MinPrice.HasValue || src.MaxPrice.HasValue
-						? new DecimalIntervalESInfo
-						{
-							Min = src.MinPrice, Max = src.MaxPrice
-						}
+						? new DecimalIntervalESInfo {Min = src.MinPrice, Max = src.MaxPrice}
 						: null));
 
 			CreateMap<SecondaryOwnerInfo, SecondaryOwnerESInfo>()

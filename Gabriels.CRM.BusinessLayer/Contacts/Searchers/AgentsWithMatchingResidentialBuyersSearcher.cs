@@ -57,7 +57,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 		{
 			var results = (await _contactsByContactIdsResultGetter.GetAsync(new List<int> {idContact},
 				new List<Expression<Func<ContactESInfo, object>>>
-					{contact => contact.Id, contact => contact.Preference.Sellers})).ToList();
+					{contact => contact.Id, contact => contact.Preference.Seller})).ToList();
 
 			if (!results.Any())
 			{
@@ -65,11 +65,19 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			}
 
 			var contactES = results.FirstOrDefault();
-			var sellerESInfo = contactES?.Preference?.Sellers?.FirstOrDefault() ?? new SellerESInfo();
+			var sellerESInfo = contactES?.Preference?.Seller ?? new SellerESInfo();
 
-			var matchingBuyersIds = (await _matchingResidentialBuyerIdsGetter
-				.GetMatchingResidentialBuyersIdsFromOtherAgentsAsync(idContact, sellerESInfo.Country,
-					sellerESInfo.State, sellerESInfo.City)).ToList();
+			var matchingBuyersIds = new List<int>();
+			foreach (var listingPreference in sellerESInfo.ListingPreference)
+			{
+				var currentMatchingBuyersIds = (await _matchingResidentialBuyerIdsGetter
+					.GetMatchingResidentialBuyersIdsFromOtherAgentsAsync(idContact, listingPreference.Country,
+						listingPreference.State, listingPreference.City)).ToList();
+				if (currentMatchingBuyersIds.Any())
+				{
+					matchingBuyersIds.AddRange(currentMatchingBuyersIds);
+				}
+			}
 
 			if (!matchingBuyersIds.Any())
 			{
@@ -77,7 +85,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			}
 
 			var agentMatchingResidentialBuyersResult = new List<AgentMatchingResidentialBuyers>();
-			var allLeadsResult = await _agentsWithMatchingResidentialBuyersGetter.GetAsync(matchingBuyersIds, 
+			var allLeadsResult = await _agentsWithMatchingResidentialBuyersGetter.GetAsync(matchingBuyersIds,
 				null, sellerESInfo);
 			var newLeadsResult = await _agentsWithMatchingResidentialBuyersGetter.GetAsync(matchingBuyersIds,
 				DateTime.Now.AddHours(-24), sellerESInfo);
@@ -142,40 +150,36 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 				return new List<AgentMatchingResidentialBuyers>();
 			}
 
-			var sellerESInfo = new SellerESInfo
-			{
-				IdListing = idListing,
-				Address1 = listing.Address,
-				City = listing.AddrCity,
-				State = listing.AddrStateAbbr,
-				Country = listing.AddrCountry,
-				Zip = listing.AddrZip
-			};
+			#region generate SellersESInfo object
 
 			var priceInterval = new DecimalIntervalESInfo
 			{
 				Min = null, Max = null
 			};
-
 			decimal max;
 			if (decimal.TryParse(listing.Price, out max))
 			{
 				priceInterval.Max = max;
 			}
 
-			sellerESInfo.Price = priceInterval;
-
+			int? bedrooms = null;
 			short beds;
 			if (short.TryParse(listing.Bedroom, out beds))
 			{
-				sellerESInfo.Bedrooms = beds;
+				bedrooms = beds;
 			}
 
+			int? bathrooms = null;
 			short baths;
 			if (short.TryParse(listing.BathsFull, out baths))
 			{
-				sellerESInfo.Bathrooms = baths;
+				bathrooms = baths;
 			}
+
+			var sellerESInfo = new SellerESInfo(idListing, listing.Address, listing.AddrCity, listing.AddrStateAbbr,
+				listing.AddrCountry, listing.AddrZip, bedrooms, bathrooms, priceInterval);
+
+			#endregion generate SellersESInfo object
 
 			var agentMatchingResidentialBuyersResult = new List<AgentMatchingResidentialBuyers>();
 			var allLeadsResult = await _agentsWithMatchingResidentialBuyersGetter.GetAsync(matchingBuyersIds,

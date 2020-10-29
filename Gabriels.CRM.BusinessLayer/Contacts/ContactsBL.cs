@@ -1367,10 +1367,12 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				}
 			}
 
-			if (contact.SellerPreference != null && contact.SellerPreference.Any() &&
-			    contact.SellerPreference.FirstOrDefault(sellerPreference => sellerPreference.CityRegionId > 0) != null)
+			if (contact.SellerPreference?.ListingPreference != null &&
+			    contact.SellerPreference.ListingPreference.Any() &&
+			    contact.SellerPreference.ListingPreference.FirstOrDefault(
+				    preference => preference.CityRegionId > 0) != null)
 			{
-				var cityRegionIds = contact.SellerPreference
+				var cityRegionIds = contact.SellerPreference.ListingPreference
 					.Where(sellerPreference => sellerPreference.CityRegionId > 0)
 					.Select(preference => preference.CityRegionId).ToList();
 				var regions = await _dxServiceProxyBL.GetRegionsByRegionIdsAsync(cityRegionIds);
@@ -1379,8 +1381,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				{
 					foreach (var region in renoRegions)
 					{
-						var contactSellerPreference = contact.SellerPreference.FirstOrDefault(
-							sellerPreference => sellerPreference.CityRegionId == region.CityRegionId);
+						var contactSellerPreference = contact.SellerPreference.ListingPreference.FirstOrDefault(
+							preference => preference.CityRegionId == region.CityRegionId);
 						if (contactSellerPreference == null)
 						{
 							continue;

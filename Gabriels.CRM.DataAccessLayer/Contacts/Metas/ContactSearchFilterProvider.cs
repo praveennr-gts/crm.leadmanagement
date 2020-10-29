@@ -600,72 +600,75 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 
 		}
 
-		public QueryContainer GetMatchedResidentialBuyerPreferenceFilter(BasePreferenceESInfo preferenceInfo)
+		public QueryContainer GetMatchedResidentialBuyerPreferenceFilter(SellerESInfo sellerESInfo)
 		{
-			if (preferenceInfo == null)
+			if (sellerESInfo?.ListingPreference == null || !sellerESInfo.ListingPreference.Any())
 			{
 				return null;
 			}
 
-			var matchBathrooms = new QueryContainerDescriptor<ContactESInfo>()
-				.Nested(n => n.Path(p => p.Preference.ResidentialBuyer)
-					.Query(q => q.Range(dr => dr
-						.Field(field => field.Preference.ResidentialBuyer.Bathrooms)
-						.LessThanOrEquals(preferenceInfo.Bedrooms ?? 0))));
+			return null;
 
-			var matchBedrooms = new QueryContainerDescriptor<ContactESInfo>()
-				.Nested(n => n.Path(p => p.Preference.ResidentialBuyer)
-					.Query(q => q.Range(dr => dr
-						.Field(field => field.Preference.ResidentialBuyer.Bedrooms)
-						.LessThanOrEquals(preferenceInfo.Bedrooms ?? 0))));
+			//TODO: Mihai fix the filters
+			//var matchBathrooms = new QueryContainerDescriptor<ContactESInfo>()
+			//	.Nested(n => n.Path(p => p.Preference.ResidentialBuyer)
+			//		.Query(q => q.Range(dr => dr
+			//			.Field(field => field.Preference.ResidentialBuyer.Bathrooms)
+			//			.LessThanOrEquals(preferenceInfo.Bedrooms ?? 0))));
 
-			var matchMinPrice = preferenceInfo.Price?.Max != null
-				? new QueryContainerDescriptor<ContactESInfo>()
-					.Bool(boolDescriptor => boolDescriptor.Should(new[]
-					{
-						new QueryContainerDescriptor<ContactESInfo>()
-							.Nested(nested => nested
-								.Path(p => p.Preference.ResidentialBuyer)
-								.Query(query => query.Bool(bool1 => bool1
-									.MustNot(mustNot => mustNot
-										.Exists(exists => exists
-											.Field(field => field.Preference.ResidentialBuyer.Price.Min)))))),
-						new QueryContainerDescriptor<ContactESInfo>()
-							.Nested(nested => nested
-								.Path(nestedPath => nestedPath.Preference.ResidentialBuyer)
-								.Query(query => query.Bool(bool2 => bool2
-									.Must(must => must
-										.Range(dr => dr
-											.Field(field => field.Preference.ResidentialBuyer.Price.Min)
-											.LessThanOrEquals(Convert.ToDouble(preferenceInfo.Price.Max)))))))
-					}))
-				: null;
+			//var matchBedrooms = new QueryContainerDescriptor<ContactESInfo>()
+			//	.Nested(n => n.Path(p => p.Preference.ResidentialBuyer)
+			//		.Query(q => q.Range(dr => dr
+			//			.Field(field => field.Preference.ResidentialBuyer.Bedrooms)
+			//			.LessThanOrEquals(preferenceInfo.Bedrooms ?? 0))));
 
-			var matchMaxPrice = preferenceInfo.Price?.Min != null
-				? new QueryContainerDescriptor<ContactESInfo>()
-					.Bool(boolDescriptor => boolDescriptor.Should(new[]
-					{
-						new QueryContainerDescriptor<ContactESInfo>()
-							.Nested(nested => nested
-								.Path(p => p.Preference.ResidentialBuyer)
-								.Query(query => query.Bool(bool1 => bool1
-									.MustNot(mustNot => mustNot
-										.Exists(exists => exists
-											.Field(field => field.Preference.ResidentialBuyer.Price.Max)))))),
-						new QueryContainerDescriptor<ContactESInfo>()
-							.Nested(nested => nested
-								.Path(nestedPath => nestedPath.Preference.ResidentialBuyer)
-								.Query(query => query.Bool(bool2 => bool2
-									.Must(must => must
-										.Range(dr => dr
-											.Field(field => field.Preference.ResidentialBuyer.Price.Max)
-											.GreaterThanOrEquals(
-												Convert.ToDouble(preferenceInfo.Price.Min)))))))
-					}))
-				: null;
+			//var matchMinPrice = preferenceInfo.Price?.Max != null
+			//	? new QueryContainerDescriptor<ContactESInfo>()
+			//		.Bool(boolDescriptor => boolDescriptor.Should(new[]
+			//		{
+			//			new QueryContainerDescriptor<ContactESInfo>()
+			//				.Nested(nested => nested
+			//					.Path(p => p.Preference.ResidentialBuyer)
+			//					.Query(query => query.Bool(bool1 => bool1
+			//						.MustNot(mustNot => mustNot
+			//							.Exists(exists => exists
+			//								.Field(field => field.Preference.ResidentialBuyer.Price.Min)))))),
+			//			new QueryContainerDescriptor<ContactESInfo>()
+			//				.Nested(nested => nested
+			//					.Path(nestedPath => nestedPath.Preference.ResidentialBuyer)
+			//					.Query(query => query.Bool(bool2 => bool2
+			//						.Must(must => must
+			//							.Range(dr => dr
+			//								.Field(field => field.Preference.ResidentialBuyer.Price.Min)
+			//								.LessThanOrEquals(Convert.ToDouble(preferenceInfo.Price.Max)))))))
+			//		}))
+			//	: null;
+
+			//var matchMaxPrice = preferenceInfo.Price?.Min != null
+			//	? new QueryContainerDescriptor<ContactESInfo>()
+			//		.Bool(boolDescriptor => boolDescriptor.Should(new[]
+			//		{
+			//			new QueryContainerDescriptor<ContactESInfo>()
+			//				.Nested(nested => nested
+			//					.Path(p => p.Preference.ResidentialBuyer)
+			//					.Query(query => query.Bool(bool1 => bool1
+			//						.MustNot(mustNot => mustNot
+			//							.Exists(exists => exists
+			//								.Field(field => field.Preference.ResidentialBuyer.Price.Max)))))),
+			//			new QueryContainerDescriptor<ContactESInfo>()
+			//				.Nested(nested => nested
+			//					.Path(nestedPath => nestedPath.Preference.ResidentialBuyer)
+			//					.Query(query => query.Bool(bool2 => bool2
+			//						.Must(must => must
+			//							.Range(dr => dr
+			//								.Field(field => field.Preference.ResidentialBuyer.Price.Max)
+			//								.GreaterThanOrEquals(
+			//									Convert.ToDouble(preferenceInfo.Price.Min)))))))
+			//		}))
+			//	: null;
 
 
-			return matchBathrooms && matchBedrooms && matchMinPrice && matchMaxPrice;
+			//return matchBathrooms && matchBedrooms && matchMinPrice && matchMaxPrice;
 		}
 
 		public QueryContainer GetSyncWithResourceFilter(bool? syncWithResource)

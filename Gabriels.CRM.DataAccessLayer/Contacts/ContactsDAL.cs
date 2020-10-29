@@ -158,7 +158,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				CommercialBudget = contactInfo.Preference?.CommercialBudget,
 				IdPropertyPurpose = contactInfo.Preference?.IdPropertyPurpose,
 
-				Sellers = (contactInfo.SellerPreferences ?? new List<SellerPreferenceInfo>())
+				//TODO: Mihai fix the bulk add
+				Seller = (contactInfo.SellerPreference ?? new SellerPreferenceInfo()).ListingPreference
 					.AsTableValuedParameter(TVPType.ContactSellerPreference, TVPColumnDefinition.ContactSellerPreference),
 				Renters = (contactInfo.RenterPreferences ?? new List<RenterPreferenceInfo>())
 					.AsTableValuedParameter(TVPType.ContactRenterPreference, TVPColumnDefinition.ContactRenterPreference),
@@ -242,8 +243,9 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				ResidentialBudget = contactInfo.Preference?.ResidentialBudget,
 				CommercialBudget = contactInfo.Preference?.CommercialBudget,
 				IdPropertyPurpose = contactInfo.Preference?.IdPropertyPurpose,
-				
-				Sellers = (contactInfo.SellerPreferences ?? new List<SellerPreferenceInfo>())
+
+				//TODO: Mihai fix the bulk update
+				Seller = (contactInfo.SellerPreference ?? new SellerPreferenceInfo()).ListingPreference
 					.AsTableValuedParameter(TVPType.ContactSellerPreference, TVPColumnDefinition.ContactSellerPreference),
 				Renters = (contactInfo.RenterPreferences ?? new List<RenterPreferenceInfo>())
 					.AsTableValuedParameter(TVPType.ContactRenterPreference, TVPColumnDefinition.ContactRenterPreference),
@@ -525,7 +527,9 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 							result.ClientCustomerTypes = (await resultSets.ReadAsync<ClientCustomerTypeInfo>()).ToList();
 							result.PropertyDescriptionTypes = (await resultSets.ReadAsync<PropertyDescriptionTypeInfo>()).ToList();
 							result.Preference = (await resultSets.ReadAsync<ContactPreferenceInfo>()).FirstOrDefault();
-							result.SellerPreferences = (await resultSets.ReadAsync<SellerPreferenceInfo>()).ToList();
+
+							//TODO: Mihai fix the bulk read
+							result.SellerPreference.ListingPreference = (await resultSets.ReadAsync<BasePreferenceInfo>()).ToList();
 							result.RenterPreferences = (await resultSets.ReadAsync<RenterPreferenceInfo>()).ToList();
 							result.LandlordPreferences = (await resultSets.ReadAsync<LandlordPreferenceInfo>()).ToList();
 

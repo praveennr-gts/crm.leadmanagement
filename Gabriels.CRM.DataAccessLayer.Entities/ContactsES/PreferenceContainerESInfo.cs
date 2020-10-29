@@ -15,8 +15,8 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 		public CommercialBuyerESInfo CommercialBuyer { get; set; }
 
 		[Nested]
-		[JsonProperty("sellers")]
-		public List<SellerESInfo> Sellers { get; set; }
+		[JsonProperty("seller")]
+		public SellerESInfo Seller { get; set; }
 
 		[Nested]
 		[JsonProperty("renters")]

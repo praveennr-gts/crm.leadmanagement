@@ -64,16 +64,21 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Getters
 
 			contactESInfo.Preference = new PreferenceContainerESInfo
 			{
-				ResidentialBuyer = dbContactInfo.Preference != null ? Mapper.Map<ResidentialBuyerESInfo>(dbContactInfo.Preference) : new ResidentialBuyerESInfo(),
-				CommercialBuyer = dbContactInfo.Preference != null ? Mapper.Map<CommercialBuyerESInfo>(dbContactInfo.Preference) : new CommercialBuyerESInfo(),
-				Sellers = dbContactInfo.SellerPreferences != null && dbContactInfo.SellerPreferences.Any() 
-					? Mapper.Map<List<SellerESInfo>>(dbContactInfo.SellerPreferences) 
+				ResidentialBuyer = dbContactInfo.Preference != null
+					? Mapper.Map<ResidentialBuyerESInfo>(dbContactInfo.Preference)
+					: new ResidentialBuyerESInfo(),
+				CommercialBuyer = dbContactInfo.Preference != null
+					? Mapper.Map<CommercialBuyerESInfo>(dbContactInfo.Preference)
+					: new CommercialBuyerESInfo(),
+				Seller = dbContactInfo.SellerPreference?.ListingPreference != null &&
+				         dbContactInfo.SellerPreference.ListingPreference.Any()
+					? Mapper.Map<SellerESInfo>(dbContactInfo.SellerPreference)
 					: null,
-				Renters = dbContactInfo.RenterPreferences != null && dbContactInfo.RenterPreferences.Any() 
-					? Mapper.Map<List<RenterESInfo>>(dbContactInfo.RenterPreferences) 
+				Renters = dbContactInfo.RenterPreferences != null && dbContactInfo.RenterPreferences.Any()
+					? Mapper.Map<List<RenterESInfo>>(dbContactInfo.RenterPreferences)
 					: null,
 				Landlords = dbContactInfo.LandlordPreferences != null && dbContactInfo.LandlordPreferences.Any()
-					? Mapper.Map<List<LandlordESInfo>>(dbContactInfo.LandlordPreferences) 
+					? Mapper.Map<List<LandlordESInfo>>(dbContactInfo.LandlordPreferences)
 					: null
 			};
 

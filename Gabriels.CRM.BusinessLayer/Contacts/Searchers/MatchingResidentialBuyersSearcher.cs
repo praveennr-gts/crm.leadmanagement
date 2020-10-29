@@ -1,8 +1,8 @@
 ﻿using Gabriels.CRM.BusinessLayer.Base;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
 using Gabriels.CRM.BusinessLayer.Listings;
-using Gabriels.CRM.BussinesLayer.Entities.Listings.ListingsES.Listing;
 using Gabriels.CRM.Common.Authorization;
+using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts.Getters;
 using System;
@@ -23,12 +23,11 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 		private readonly IRankByContactIdsGetter _rankByContactIdsGetter;
 
 		public MatchingResidentialBuyersSearcher(IContactsByContactIdsResultGetter contactsByContactIdsResultGetter,
-			IMatchingResidentialBuyerIdsGetter matchingResidentialBuyerIdsGetter,			
+			IMatchingResidentialBuyerIdsGetter matchingResidentialBuyerIdsGetter,
 			IMatchingResidentialBuyersByIdsSearcher matchingResidentialBuyersByIdsSearcher)
 		{
-
-			_contactsByContactIdsResultGetter = contactsByContactIdsResultGetter;			
-			_matchingResidentialBuyerIdsGetter = matchingResidentialBuyerIdsGetter;			
+			_contactsByContactIdsResultGetter = contactsByContactIdsResultGetter;
+			_matchingResidentialBuyerIdsGetter = matchingResidentialBuyerIdsGetter;
 			_matchingResidentialBuyersByIdsSearcher = matchingResidentialBuyersByIdsSearcher;
 		}
 
@@ -52,7 +51,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			IListingsBL listingsBL,
 			IRankByContactIdsGetter rankByContactIdsGetter)
 		{
-
 			_contactsByContactIdsResultGetter = contactsByContactIdsResultGetter;
 			_matchingResidentialBuyerIdsGetter = matchingResidentialBuyerIdsGetter;
 			_matchingResidentialBuyersByIdsSearcher = matchingResidentialBuyersByIdsSearcher;
@@ -65,7 +63,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 		{
 			var results = (await _contactsByContactIdsResultGetter.GetAsync(new List<int> {idContact},
 				new List<Expression<Func<ContactESInfo, object>>>
-					{contact => contact.Id, contact => contact.Preference.Sellers})).ToList();
+					{contact => contact.Id, contact => contact.Preference.Seller})).ToList();
 
 			if (!results.Any())
 			{
@@ -73,11 +71,19 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			}
 
 			var contactES = results.FirstOrDefault();
-			var sellerESInfo = contactES?.Preference?.Sellers?.FirstOrDefault() ?? new SellerESInfo();
+			var sellerESInfo = contactES?.Preference?.Seller ?? new SellerESInfo();
 
-			var matchingBuyersIds = (await _matchingResidentialBuyerIdsGetter
-				.GetMatchingResidentialBuyerIdsByAgentAsync(idAppUserContext, idContact, sellerESInfo.Country,
-					sellerESInfo.State, sellerESInfo.City)).ToList();
+			var matchingBuyersIds = new List<int>();
+			foreach (var listingPreference in sellerESInfo.ListingPreference)
+			{
+				var currentMatchingBuyersIds = (await _matchingResidentialBuyerIdsGetter
+					.GetMatchingResidentialBuyerIdsByAgentAsync(idAppUserContext, idContact, listingPreference.Country,
+						listingPreference.State, listingPreference.City)).ToList();
+				if (currentMatchingBuyersIds.Any())
+				{
+					matchingBuyersIds.AddRange(currentMatchingBuyersIds);
+				}
+			}
 
 			if (!matchingBuyersIds.Any())
 			{
@@ -91,7 +97,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 		{
 			var results = (await _contactsByContactIdsResultGetter.GetAsync(new List<int> {idContact},
 				new List<Expression<Func<ContactESInfo, object>>>
-					{contact => contact.Id, contact => contact.Preference.Sellers})).ToList();
+					{contact => contact.Id, contact => contact.Preference.Seller})).ToList();
 
 			if (!results.Any())
 			{
@@ -99,23 +105,33 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			}
 
 			var contactES = results.FirstOrDefault();
-			var sellerESInfo = contactES?.Preference?.Sellers?.FirstOrDefault() ?? new SellerESInfo();
+			var sellerESInfo = contactES?.Preference?.Seller ?? new SellerESInfo();
 
 			var idAppUserContext = _applicationUserProvider.GetApplicationUser().CurrentContext.IdAppUserContext;
-			var matchingBuyersIdsWithRank = (await _matchingResidentialBuyerIdsGetter
-				.GetOwnMatchingResidentialBuyerIdsWithRankAsync(idContact, sellerESInfo.Country, sellerESInfo.State,
-					sellerESInfo.City, idAppUserContext)).ToList();
+
+			var matchingBuyersIdsWithRank = new List<ContactPreferenceInfo>();
+			foreach (var listingPreference in sellerESInfo.ListingPreference)
+			{
+				var currentMatchingBuyersIds = (await _matchingResidentialBuyerIdsGetter
+					.GetOwnMatchingResidentialBuyerIdsWithRankAsync(idContact, listingPreference.Country,
+						listingPreference.State, listingPreference.City, idAppUserContext)).ToList();
+				if (currentMatchingBuyersIds.Any())
+				{
+					matchingBuyersIdsWithRank.AddRange(currentMatchingBuyersIds);
+				}
+			}
 
 			if (!matchingBuyersIdsWithRank.Any())
 			{
 				return new List<Contact>();
 			}
 
-			var matchingBuyersIds = matchingBuyersIdsWithRank.Select(c => c.IdContact).ToList();			
-			var result = (await _matchingResidentialBuyersByIdsSearcher.GetAsync(matchingBuyersIds, sellerESInfo)).ToList();
+			var matchingBuyersIds = matchingBuyersIdsWithRank.Select(c => c.IdContact).ToList();
+			var result = (await _matchingResidentialBuyersByIdsSearcher.GetAsync(matchingBuyersIds, sellerESInfo))
+				.ToList();
 
-			result.ForEach(contact => contact.Preference.Rank = matchingBuyersIdsWithRank?.FirstOrDefault()?.Rank);
-			
+			result.ForEach(contact => contact.Preference.Rank = matchingBuyersIdsWithRank.FirstOrDefault()?.Rank);
+
 			return result;
 		}
 
@@ -123,95 +139,77 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var fields = new[] { "addresses.countryISO3", "addresses.city", "addresses.stateAbbreviation", "addresses.zip", "addresses.street", "price", "features.bedrooms", "features.baths" };
+			var fields = new[]
+			{
+				"addresses.countryISO3", "addresses.city", "addresses.stateAbbreviation", "addresses.zip",
+				"addresses.street", "price", "features.bedrooms", "features.baths"
+			};
 
-			var listingESList = await _listingsBL.GetRecordsByIdsAsync(null, new string[] { idListing }, fields, Common.Enums.ElasticSearchType.Listings);
-
-			if (listingESList== null || !listingESList.Item1.ToList().Any())
+			var listingESList = await _listingsBL.GetRecordsByIdsAsync(null, new[] {idListing}, fields);
+			if (listingESList == null || !listingESList.Item1.ToList().Any())
 			{
 				return new List<Contact>();
 			}
 
 			var listing = listingESList.Item1.ToList().First();
 
-			var matchingBuyers = await _matchingResidentialBuyerIdsGetter
+			var matchingBuyers = (await _matchingResidentialBuyerIdsGetter
 				.GetListingOwnMatchingResidentialBuyersIdsAsync(user.CurrentContext.IdAppUserContext,
-					listing.NameCountryISO3, listing.AddrStateAbbr, listing.AddrCity);
-			
-			if (!matchingBuyers.ToList().Any())
+					listing.NameCountryISO3, listing.AddrStateAbbr, listing.AddrCity)).ToList();
+
+			if (!matchingBuyers.Any())
 			{
 				return new List<Contact>();
 			}
-			
-			var sellerESInfo = new SellerESInfo();
-	
-			sellerESInfo.IdListing = idListing;
 
-			sellerESInfo.Address1 = listing.Address;
+			#region generate SellersESInfo object
 
-			sellerESInfo.City = listing.AddrCity;
-
-			sellerESInfo.State = listing.AddrStateAbbr;
-
-			sellerESInfo.Country = listing.AddrCountry;
-
-			sellerESInfo.Zip = listing.AddrZip;
-
-			DecimalIntervalESInfo priceInterval = new DecimalIntervalESInfo();
-
-			priceInterval.Min = null;
-
-			priceInterval.Max = null;
-
+			var priceInterval = new DecimalIntervalESInfo {Min = null, Max = null};
 			if (listing.PriceUnformatted > 0)
 			{
 				priceInterval.Min = priceInterval.Max = Convert.ToDecimal(listing.PriceUnformatted);
 			}
 
-			sellerESInfo.Price = priceInterval;
-			
+			int? bedrooms = null;
 			short beds;
-
 			if (short.TryParse(listing.Bedroom, out beds))
 			{
-				sellerESInfo.Bedrooms = beds;
+				bedrooms = beds;
 			}
 
+			int? bathrooms = null;
 			short baths;
-
-			if(short.TryParse(listing.BathsFull, out baths))
+			if (short.TryParse(listing.BathsFull, out baths))
 			{
-				sellerESInfo.Bathrooms = baths;
+				bathrooms = baths;
 			}
+
+			var sellerESInfo = new SellerESInfo(idListing, listing.Address, listing.AddrCity, listing.AddrStateAbbr,
+				listing.AddrCountry, listing.AddrZip, bedrooms, bathrooms, priceInterval);
+
+			#endregion generate SellersESInfo object
 
 			var matchingBuyersIds = matchingBuyers.Select(contact => contact.IdContact).ToList();
-			
-			var result = await _matchingResidentialBuyersByIdsSearcher.GetAsync(matchingBuyersIds, sellerESInfo);
-			
-			if (!result.ToList().Any())
+
+			var result = (await _matchingResidentialBuyersByIdsSearcher.GetAsync(matchingBuyersIds, sellerESInfo))
+				.ToList();
+
+			if (!result.Any())
 			{
 				return new List<Contact>();
 			}
 
 			var ids = result.Select(contact => contact.IdContact).ToList();
-			var filteredMatchingBuyersIdsWithRankInfo = await _rankByContactIdsGetter.GetAsync(ids.ConvertAll(item => new DataAccessLayer.Entities.Common.IntValueInfo { Value = item }));
+			var filteredMatchingBuyersIdsWithRankInfo = (await _rankByContactIdsGetter.GetAsync(
+				ids.ConvertAll(item => new DataAccessLayer.Entities.Common.IntValueInfo {Value = item}))).ToList();
 
-			
 			var matchingBuyersIdsOrdered = filteredMatchingBuyersIdsWithRankInfo
-				.ToList()
-				.OrderBy(buyer => buyer.Rank)
-				.Select(buyer => buyer.IdContact)
-				.ToList();
+				.OrderBy(buyer => buyer.Rank).Select(buyer => buyer.IdContact).ToList();
 
-			result
-				.ToList()
-				.ForEach(contact => contact.Preference.Rank = filteredMatchingBuyersIdsWithRankInfo.Where(c => c.IdContact == contact.IdContact).FirstOrDefault().Rank);
-			
-				return result
-					.ToList()
-					.OrderBy(contact => matchingBuyersIdsOrdered.IndexOf(contact.IdContact));
+			result.ToList().ForEach(contact => contact.Preference.Rank = filteredMatchingBuyersIdsWithRankInfo
+				.FirstOrDefault(c => c.IdContact == contact.IdContact)?.Rank);
 
+			return result.ToList().OrderBy(contact => matchingBuyersIdsOrdered.IndexOf(contact.IdContact));
 		}
 	}
 }
-
