@@ -1381,7 +1381,7 @@ namespace LeadManagement.ajax
 				RealtorProfileUrl = User.RealtorProfileUrl,
 				GoogleSyncEnabled = User.GoogleSyncEnabled,
 				ExchangeSyncEnabled = User.ExchangeSyncEnabled,
-				ExchangeFolderEnabled = User.ExchangeFolderEnabled,
+				ExchangeAutoSyncEnabled = User.ExchangeAutoSyncEnabled,
 				ExchangeServerSyncEnabled = User.ExchangeServerSyncEnabled,
 				ExchangeServerEmail = User.ExchangeServerEmail,
 				ExchangeServerLogin = User.ExchangeServerLogin,

@@ -110,7 +110,7 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 			string contactEmail, string contactMobile, string contactWebsite, string profileImageUrl, string profileRoundelImageUrl,
 			decimal? salesGoal, decimal? rentalsGoal, double? salesCommissionGoal, double? rentalsCommissionGoal,
 			bool followUpSMS, bool followUpEmail, bool followUpCalendar, bool includeMyListingInDailyQuickLook,
-			bool authorizeLogInAs, string googleSyncEnabledStartDate, bool? exchangeFolderEnabled)
+			bool authorizeLogInAs, string googleSyncEnabledStartDate, bool? exchangeAutoSyncEnabled)
 		{
 			return await ExecuteAsync("usp_CRM_UpdateAppUser", new
 			{
@@ -129,7 +129,7 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 				GoogleSyncEnabledStartDate = googleSyncEnabledStartDate,
 
 				ExchangeSyncEnabled = exchangeSyncEnabled,
-				ExchangeFolderEnabled = exchangeFolderEnabled,
+				ExchangeAutoSyncEnabled = exchangeAutoSyncEnabled,
 				ExchangeSyncAccessToken = exchangeSyncAccessToken,
 				ExchangeSyncExpirationDate = exchangeSyncExpirationDate,
 				ExchangeSyncRefreshToken = exchangeSyncRefreshToken,

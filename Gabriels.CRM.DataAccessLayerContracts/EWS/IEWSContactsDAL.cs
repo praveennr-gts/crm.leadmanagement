@@ -12,14 +12,14 @@ namespace Gabriels.CRM.DataAccessLayerContracts.EWS
 	
 	public interface IEWSContactsDAL
 	{
-		Task<IEnumerable<CrmContactInfo>> GetDeletedCrmContactsAsync(int idAppUserContext, int syncType);
+		Task<IEnumerable<CrmContactInfo>> GetDeletedCrmContactsAsync(int idAppUserContext, int syncProviderType);
 
 		Task<bool> ShouldSyncXcelerateToExchange(
 														string accountHierarchy,
 														string idAgent,
 														DateTime? startDateModified,
 														DateTime endDateModidified);
-		Task<bool> UpdateContactExternalSyncIdAsync(string authenticationToken, int idContact, string externalSyncId, int syncTypeProvider);
+		Task<bool> UpdateContactExternalSyncIdAsync(string authenticationToken, int idContact, string externalSyncId, int syncProviderType);
 		Task<bool> UpdateContactAsync(int idAppUserContext,
 									int IdContact,
 									DateTime? DateModified,
@@ -27,7 +27,17 @@ namespace Gabriels.CRM.DataAccessLayerContracts.EWS
 									string name = null,
 									string email = null,
 									string phone = null);
-
+		Task<int> AddContactAsync(string idAgent,
+									int idAccount,
+									int idAccountGroup,
+									int idAppUser,
+									string name,
+									string email,
+									string phone,
+									string externalSyncId,
+									DateTime DateModified,
+									int syncProviderType);
+		Task<bool> DeleteContactAsync(int idAppUserContext, int idContact, DateTime? dateModified, int syncProviderType);
 
 	}
 }

@@ -47,8 +47,6 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 
 		public static int IdWebsite = 0;
 
-		public static int ClientIdWebsite = 0;
-
 		public static string AccountHierarchy = string.Empty;
 
 		public static int IdAccountGroup = 0;

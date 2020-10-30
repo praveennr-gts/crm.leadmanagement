@@ -310,7 +310,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 							string subject = msg.Subject;
 							string body = msg.Body.Text;
 							body = String.IsNullOrEmpty(subject) ? body : String.Format("<h6>{0}</h6>{1}", subject, body);
-							AppUserController.LogMailMessage(appUser.IdAppUserContext, contacts, body, emailSent);
+							AppUserController.LogMailMessage(appUser.IdAppUserContext, contacts, body, emailSent, appUser.ExchangeAutoSyncEnabled);
 						}
 						catch (Exception ex)
 						{
@@ -340,13 +340,13 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
         #endregion
         #region Calendar Related
 
-        public static bool CreateCalendarFolder(ExchangeService Service, string AuthenticationToken, bool ExchangeFolderEnabled)
+        public static bool CreateCalendarFolder(ExchangeService Service, string AuthenticationToken, bool ExchangeAutoSyncEnabled)
         {
             bool status = false;
             try
             {
                 CalendarFolder folder;
-                if (ExchangeFolderEnabled)
+                if (!ExchangeAutoSyncEnabled)
                 {
                     folder = new CalendarFolder(Service) { DisplayName = Base.CRMFolderDisplayName };
                     folder.Save(WellKnownFolderName.Calendar);
@@ -669,13 +669,13 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
             }
 
         }
-        public static bool CreateContactFolder(ExchangeService Service, string AuthenticationToken, bool ExchangeFolderEnabled)
+        public static bool CreateContactFolder(ExchangeService Service, string AuthenticationToken, bool ExchangeAutoSyncEnabled)
         {
             bool status = false;
             try
             {
                 ContactsFolder folder;
-                if (ExchangeFolderEnabled)
+                if (!ExchangeAutoSyncEnabled)
                 {
                     folder = new ContactsFolder(Service) { DisplayName = Base.CRMFolderDisplayName };
                     folder.Save(WellKnownFolderName.Contacts);
@@ -708,7 +708,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
             return status;
 
         }
-        public static async Task<bool> SyncChangedOutlookContacts (ExchangeService Service, AppUser appUser, List<CrmContact> crmContacts)
+        public static bool SyncChangedOutlookContacts (ExchangeService Service, AppUser appUser, List<CrmContact> crmContacts)
         {
             string syncFolderId = appUser.ExchangeSyncIdContactFolder;
             string syncState = !String.IsNullOrEmpty(appUser.ExchangeSyncLastModifiedToken)
@@ -761,6 +761,9 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 
                 //NOW sync with CRM ..
                 //ANY ERROR in the code will resolve in returning FALSE and will not contunue processing of application...
+
+                var ewsContactsBL = Container.Resolve<IEWSContactsBL>();
+
                 #region Contact Updated
                 if (contactsUpdated.Count > 0)
                 {
@@ -776,8 +779,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 							string email = EwsUtility.TryGetEmail(outlookContact);
 							string name = EwsUtility.TryGetName(outlookContact);
 
-                            var ewsContactsBL = Container.Resolve<IEWSContactsBL>();
-
+                            
                             bool status = await ewsContactsBL.UpdateContactAsync(crmContact.IdContact,
                                                             outlookContact.LastModifiedTime,
                                                             (int)Base.SyncProviderType,
@@ -792,12 +794,36 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 					});
 
                 }
-#endregion
+                #endregion
                 #region contactCreated
                 if (contactsCreated.Count > 0)
                 {
                     //create in CRM
-                    ContactController.AddContacts(contactsCreated, appUser, crmContacts);
+                    Parallel.ForEach(contactsCreated, async c =>
+                    {
+                        CrmContact crmContact =
+                                   crmContacts.FirstOrDefault(A => A.ExternalSyncId == c.Id.UniqueId);
+                        if (crmContact == null)
+                        {
+                            try
+                            {
+                                string phone = EwsUtility.TryGetPhone(c);
+                                string email = EwsUtility.TryGetEmail(c);
+                                string name = EwsUtility.TryGetName(c);
+
+                                if (!string.IsNullOrEmpty(email) || !string.IsNullOrEmpty(name))
+                                {
+
+                                    await ewsContactsBL.AddContactAsync(name, email, phone, c.Id.UniqueId, c.LastModifiedTime, (int)Base.SyncProviderType);
+
+                                }
+                            }
+                            catch (Exception ex)
+                            {
+                                ExceptionLogger.LogException(new EWSException(String.Format("AddContact for  {0} [outlook id {1}]", appUser.AuthenticationToken, c.Id.UniqueId), ex));
+                            }
+                        }
+                    });
                 }
                 #endregion
                 #region contactsDeleted
@@ -809,7 +835,11 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
                     if (toBeDeletedInCrm.Count > 0)
                     {
                         //we dont have datelastupdated on deleted items - so as an exception we will update to now..
-                        ContactController.DeleteContacts(appUser.IdAppUserContext, toBeDeletedInCrm);
+                        
+                        Parallel.ForEach(toBeDeletedInCrm, async contact =>
+                        {
+                            await ewsContactsBL.DeleteContactAsync(contact.IdContact, DateTime.Now, (int)Base.SyncProviderType);
+                        });
                     }
 
                 }

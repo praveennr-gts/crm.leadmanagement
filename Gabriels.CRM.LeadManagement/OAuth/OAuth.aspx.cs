@@ -113,7 +113,7 @@ namespace LeadManagement
 											}
 										case PageAction.Office365OAuth:
 											{
-												bool exchangeFolderEnabled = (bool)Session["exchangeFolderEnabled"];
+												bool exchangeAutoSyncEnabled = (bool)Session["exchangeAutoSyncEnabled"];
 												success = await AccountBL.UpdateApplicationUserAsync(
 													authenticationToken: currentUser.Token,
 													exchangeSyncEnabled: true,
@@ -123,11 +123,11 @@ namespace LeadManagement
 													exchangeSyncRefreshToken: string.IsNullOrEmpty(obj.refresh_token)
 														? null
 														: obj.refresh_token,
-													exchangeFolderEnabled: exchangeFolderEnabled);
+													exchangeAutoSyncEnabled: exchangeAutoSyncEnabled);
 												currentUser.ExchangeSyncEnabled = currentUser.ExchangeSyncEnabled || success;
-												currentUser.ExchangeFolderEnabled = success ? exchangeFolderEnabled : currentUser.ExchangeFolderEnabled;
+												currentUser.ExchangeAutoSyncEnabled = success ? exchangeAutoSyncEnabled : currentUser.ExchangeAutoSyncEnabled;
 												
-												Session.Remove("exchangeFolderEnabled");
+												Session.Remove("exchangeAutoSyncEnabled");
 
 												break;
 											}
@@ -162,15 +162,15 @@ namespace LeadManagement
 
 						if (Action == PageAction.Office365OAuth)
                         {
-							bool folderEnabled;
+							bool exchangeAutoSyncEnabled;
 
-							if (!String.IsNullOrEmpty(Request["exchangeFolderEnabled"]) && bool.TryParse(Request["exchangeFolderEnabled"], out folderEnabled))
+							if (!String.IsNullOrEmpty(Request["exchangeAutoSyncEnabled"]) && bool.TryParse(Request["exchangeAutoSyncEnabled"], out exchangeAutoSyncEnabled))
 							{
-								Session.Add("exchangeFolderEnabled", folderEnabled);
+								Session.Add("exchangeAutoSyncEnabled", exchangeAutoSyncEnabled);
 							}
 							else
                             {
-								Session.Add("exchangeFolderEnabled", currentUser.ExchangeFolderEnabled);
+								Session.Add("exchangeAutoSyncEnabled", currentUser.ExchangeAutoSyncEnabled);
 							}
 
 						}

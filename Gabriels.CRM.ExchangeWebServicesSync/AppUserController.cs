@@ -15,8 +15,6 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 
 		public int IdWebsite { get; set; }
 
-		public int ClientIdWebsite { get; set; }
-
 		public int IdAppUserContext { get; set; }
 
 		public int IdAccount { get; set; }
@@ -45,7 +43,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 
 		public bool ExchangeSyncEnabled { get; set; }
 
-		public bool ExchangeFolderEnabled { get; set; }
+		public bool ExchangeAutoSyncEnabled { get; set; }
 
 		public string ExchangeSyncRefreshToken { get; set; }
 
@@ -70,7 +68,6 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 			Email = (!Record.Table.Columns.Contains("Email") || Record["Email"] is DBNull) ? null : Convert.ToString(Record["Email"]);
 			IdAppUser = !Record.Table.Columns.Contains("IdAppUser")  ? -1 : Convert.ToInt32(Record["IdAppUser"]);
 			IdWebsite = (!Record.Table.Columns.Contains("IdWebsite") || Record["IdWebsite"] is DBNull) ? 0 : Convert.ToInt32(Record["IdWebsite"]);
-			ClientIdWebsite = (!Record.Table.Columns.Contains("ClientIdWebsite") || Record["ClientIdWebsite"] is DBNull) ? 0 : Convert.ToInt32(Record["ClientIdWebsite"]);
 			IdAppUserContext = !Record.Table.Columns.Contains("IdAppUserContext") ? -1 : Convert.ToInt32(Record["IdAppUserContext"]);
 			IdAccount = !Record.Table.Columns.Contains("IdAccount") ? -1 : Convert.ToInt32(Record["IdAccount"]);
 			IdAccountGroup = !Record.Table.Columns.Contains("IdAccountGroup") ? -1 : Convert.ToInt32(Record["IdAccountGroup"]);
@@ -85,10 +82,9 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 			ExchangeSyncLastModifiedToken = (!Record.Table.Columns.Contains("ExchangeSyncLastModifiedToken") || Record["ExchangeSyncLastModifiedToken"] is DBNull) ? null : Convert.ToString(Record["ExchangeSyncLastModifiedToken"]);
 			ExchangeSyncIdContactFolder = (!Record.Table.Columns.Contains("ExchangeSyncIdContactFolder") || Record["ExchangeSyncIdContactFolder"] is DBNull) ? null : Convert.ToString(Record["ExchangeSyncIdContactFolder"]);
 			LastSyncTimeStamp = (!Record.Table.Columns.Contains("ExchangeSyncLastSyncTimeStamp") || Record["ExchangeSyncLastSyncTimeStamp"] is DBNull) ? null : Convert.ToString(Record["ExchangeSyncLastSyncTimeStamp"]);
+			ExchangeAutoSyncEnabled = (!Record.Table.Columns.Contains("ExchangeAutoSyncEnabled") || Record["ExchangeAutoSyncEnabled"] is DBNull) ? true : Convert.ToBoolean(Record["ExchangeAutoSyncEnabled"]);
 
 			//Exchange Office365
-			ExchangeFolderEnabled = (!Record.Table.Columns.Contains("ExchangeFolderEnabled") || Record["ExchangeFolderEnabled"] is DBNull) ? true : Convert.ToBoolean(Record["ExchangeFolderEnabled"]);
-			ExchangeFolderEnabled = (!Record.Table.Columns.Contains("ExchangeFolderEnabled") || Record["ExchangeFolderEnabled"] is DBNull) ? true : Convert.ToBoolean(Record["ExchangeFolderEnabled"]);
 			ExchangeSyncEnabled = (!Record.Table.Columns.Contains("ExchangeSyncEnabled") || Record["ExchangeSyncEnabled"] is DBNull) ? false : Convert.ToBoolean(Record["ExchangeSyncEnabled"]);
 			ExchangeSyncRefreshToken = (!Record.Table.Columns.Contains("ExchangeSyncRefreshToken") || Record["ExchangeSyncRefreshToken"] is DBNull) ? null : Convert.ToString(Record["ExchangeSyncRefreshToken"]);
 
@@ -347,14 +343,15 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 
 		}
 
-		public static void LogMailMessage(int IdAppUserContext, String ContactEmails, string Body, bool EmailSent)
+		public static void LogMailMessage(int IdAppUserContext, String ContactEmails, string Body, bool EmailSent, bool ExchangeAutoSyncEnabled)
 		{
 			SqlParameter[] parameters = new SqlParameter[]
 											 {
 												new SqlParameter("@IdAppUserContext", IdAppUserContext),
 												new SqlParameter("@ContactEmail", ContactEmails),
 												new SqlParameter("@Message", Body),
-												new SqlParameter("@EmailSent", EmailSent)
+												new SqlParameter("@EmailSent", EmailSent),
+												new SqlParameter("@ExchangeAutoSyncEnabled", ExchangeAutoSyncEnabled )
 											 };
 
 			string parametersValues = String.Join(",", parameters.Where(P => P.Value != null).Select(P => String.Format(" {0}='{1}'", P.ParameterName, (P.Value != null) ? P.Value.ToString() : "null")).ToArray());

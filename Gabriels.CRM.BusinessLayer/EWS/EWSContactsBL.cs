@@ -44,15 +44,15 @@ namespace Gabriels.CRM.BusinessLayer.EWS
 			return await _ewsContactsDAL.ShouldSyncXcelerateToExchange(user.AccountHierarchy, user.IdAgent, startDateModified, endDateModidified);			
 		}
 
-		public async Task<IEnumerable<CrmContact>> GetCrmContactsAsync(int syncType)
+		public async Task<IEnumerable<CrmContact>> GetCrmContactsAsync(int syncProviderType)
         {
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var deletedContactsResult = await _ewsContactsDAL.GetDeletedCrmContactsAsync(user.CurrentContext.IdAppUserContext, syncType);
+			var deletedContactsResult = await _ewsContactsDAL.GetDeletedCrmContactsAsync(user.CurrentContext.IdAppUserContext, syncProviderType);
 			deletedContactsResult = deletedContactsResult.Any() ? deletedContactsResult.ToList() : new List<CrmContactInfo>();
 			
 			var activeContacts = await _contactsToSyncGetter.GetAsync(user.AccountHierarchy, user.IdAgent);			
-			var activeContactsResults = activeContacts.ToList().ConvertAll(item =>  _crmContactInfoByContactESInfoGetter.GetRecordAsync(item, syncType));
+			var activeContactsResults = activeContacts.ToList().ConvertAll(item =>  _crmContactInfoByContactESInfoGetter.GetRecordAsync(item, syncProviderType));
 			
 			var result = deletedContactsResult.Any() ?
 				deletedContactsResult.Concat<CrmContactInfo>(activeContactsResults)
@@ -61,10 +61,10 @@ namespace Gabriels.CRM.BusinessLayer.EWS
 			return Mapper.Map<IEnumerable<CrmContact>>(result);
 			
         }
-		public async Task<bool> UpdateContactExternalSyncIdAsync(int idContact, string externalSyncId, int syncTypeProvider)
+		public async Task<bool> UpdateContactExternalSyncIdAsync(int idContact, string externalSyncId, int syncProviderType)
         {
 			var user = _applicationUserProvider.GetApplicationUser();
-			return await _ewsContactsDAL.UpdateContactExternalSyncIdAsync(user.Token, idContact, externalSyncId, syncTypeProvider);
+			return await _ewsContactsDAL.UpdateContactExternalSyncIdAsync(user.Token, idContact, externalSyncId, syncProviderType);
 			
 		}
 
@@ -77,6 +77,24 @@ namespace Gabriels.CRM.BusinessLayer.EWS
         {
 			var user = _applicationUserProvider.GetApplicationUser();
 			return await _ewsContactsDAL.UpdateContactAsync(user.CurrentContext.IdAppUserContext, idContact, dateModified, syncProviderType, name, email, phone);
+		}
+
+		public async Task<int> AddContactAsync(string name,
+									string email,
+									string phone,
+									string externalSyncId,
+									DateTime dateModified,
+									int syncProviderType)
+        {
+			var user = _applicationUserProvider.GetApplicationUser();
+			return await _ewsContactsDAL.AddContactAsync(user.IdAgent, user.IdAccount, user.IdAccountGroup, user.IdAppUser, name, email, phone, externalSyncId, dateModified, syncProviderType);
+        }
+
+		public async Task<bool> DeleteContactAsync(int idContact, DateTime? dateModified, int syncProviderType)
+        {
+			var user = _applicationUserProvider.GetApplicationUser();
+			// we can actuall delete from eS - but we need to consider keeping the contact in ES and updating its active property
+			return await _ewsContactsDAL.DeleteContactAsync(user.CurrentContext.IdAppUserContext, idContact, dateModified, syncProviderType);
 		}
 
 	}

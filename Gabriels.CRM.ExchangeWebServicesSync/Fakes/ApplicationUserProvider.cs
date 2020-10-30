@@ -12,8 +12,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 			{
 				Website = new Website
 				{
-					IdWebsite = Base.IdWebsite, // or Base.EWSAppUser.IdWebsite
-					ClientIdWebsite = Base.ClientIdWebsite // or Base.EWSAppUser.ClientIdWebsite,
+					IdWebsite = Base.IdWebsite
 				},
 				AccountHierarchy = Base.AccountHierarchy,
 				IdAgent = Base.IdAgent,

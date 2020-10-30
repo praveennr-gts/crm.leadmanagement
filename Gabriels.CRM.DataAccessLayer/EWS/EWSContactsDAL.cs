@@ -27,13 +27,13 @@ namespace Gabriels.CRM.DataAccessLayer.EWS
 			_contactSearchFilterProvider = contactSearchFilterProvider;
 		}
 
-		public async Task<IEnumerable<CrmContactInfo>> GetDeletedCrmContactsAsync(int idAppUserContext, int syncType)
+		public async Task<IEnumerable<CrmContactInfo>> GetDeletedCrmContactsAsync(int idAppUserContext, int syncProviderType)
 		{
 			// Deleted contacts are going to be retreived from DB - we don't have deleted contacts in ES
 			
 			return await QueryAsync<CrmContactInfo>("usp_Utility_ProcessExchangeContact_Deleted", new { 
 				IdAppUserContext = idAppUserContext,
-				SyncProviderType = syncType
+				SyncProviderType = syncProviderType
 			});
 		}
 
@@ -105,8 +105,45 @@ namespace Gabriels.CRM.DataAccessLayer.EWS
 			});
 
 			return result > 0;
+		}
 
+		public async Task<int> AddContactAsync(string idAgent,
+									int idAccount,
+									int idAccountGroup,
+									int idAppUser,
+									string name,
+									string email,
+									string phone,
+									string externalSyncId,
+									DateTime dateModified,
+									int syncProviderType)
+        {
+			return await ExecuteAsync("usp_CRM_EWS_UpdateContact", new
+			{
+				IdAgent = idAgent,
+				IdAccount = idAccount,
+				IdAccountGroup = idAccountGroup,
+				IdAppUser = idAppUser,
+				Name = name,
+				Email = email,
+				Phone = phone,
+				DateModified = dateModified,
+				SyncProviderType = syncProviderType
+			});
 
+		}
+
+		public async Task<bool> DeleteContactAsync(int idAppUserContext, int idContact, DateTime? dateModified, int syncProviderType)
+        {
+			var result = await ExecuteAsync("usp_CRM_EWS_DeleteContact", new
+			{
+				IdAppUserContext = idAppUserContext,
+				IdContact = idContact,
+				DateModified = dateModified,
+				SyncProviderType = syncProviderType
+			});
+
+			return result > 0;
 		}
 
 

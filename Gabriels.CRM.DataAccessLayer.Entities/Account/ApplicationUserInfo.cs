@@ -53,7 +53,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Account
 
 		public bool ExchangeServerSyncEnabled { get; set; }
 
-		public bool ExchangeFolderEnabled { get; set; }
+		public bool ExchangeAutoSyncEnabled { get; set; }
 
 		public string ExchangeServerEmail { get; set; }
 
