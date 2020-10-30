@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Utility_GetAgentContactInfo') IS NOT NULL
-	DROP PROCEDURE usp_Utility_GetAgentContactInfo
-GO
-
-CREATE PROCEDURE [dbo].[usp_Utility_GetAgentContactInfo] @IdAgent VARCHAR(500)
+CREATE OR ALTER PROCEDURE [dbo].[usp_Utility_GetAgentContactInfo] @IdAgent VARCHAR(500)
 AS
 BEGIN
 	DECLARE @IdClientAgents TABLE (
@@ -75,10 +71,10 @@ BEGIN
 		,AgentAddressState = c.AccountAddressState
 		,AgentAddressCountry = c.AccountAddressCountry
 		,AgentAddressZip = c.AccountAddressZip
-		,FacebookUrl = ISNULL(c.FacebookUrl, b.FacebookUrl)
-		,TwitterUrl = ISNULL(c.TwitterUrl, b.TwitterUrl)
-		,InstagramUrl = ISNULL(c.InstagramUrl, b.InstagramUrl)
-		,LinkedInUrl = ISNULL(c.LinkedInUrl, b.LinkedInUrl)
+		,FacebookUrl = COALESCE(c.FacebookUrl, b.FacebookUrl, CWS.FacebookUrl)
+		,TwitterUrl = COALESCE(c.TwitterUrl, b.TwitterUrl, CWS.TwitterUrl)
+		,InstagramUrl = COALESCE(c.InstagramUrl, b.InstagramUrl, CWS.InstagramUrl)
+		,LinkedInUrl = COALESCE(c.LinkedInUrl, b.LinkedInUrl, CWS.LinkedInUrl)
 		,ICA.IdAgentClient AS AgentId
 		,YoutubeUrl = c.YoutubeUrl
 		,AgentAddress = REPLACE(REPLACE(REPLACE(ISNULL(c.AccountAddress1 + ' ', '') + ISNULL(c.AccountAddress2 + ' ', '') + dbo.udf_InitCap(ISNULL(c.AccountAddressCity + ', ', '')) + COALESCE(Us.Abbreviation + ' ', ISNULL(c.AccountAddressState + ' ', ' ')) + ISNULL(c.AccountAddressZip, ''), ', ,', ','), ',.', '.'), '  ', ' ')
@@ -94,6 +90,7 @@ BEGIN
 		,AgentOfficeAccountWebsiteUrl = ISNULL(d.LocalSiteURL,'')
 		,TeamName = ISNULL(a.TeamName,'')
 		,AgentPhoneBroker = a.AgentPhoneBroker
+		,ProfileRoundelImageUrl = ISNULL(api.ProfileRoundelImageUrl, api.ProfileImageUrl)
 	FROM dbo.Cache_Agent a WITH (NOLOCK)
 	LEFT JOIN vw_AppUser_AppUserContexts b WITH (NOLOCK) ON a.IdAccount = b.IdAccount
 		AND a.IdAccountGroup = b.IdAccountGroup
@@ -111,9 +108,11 @@ BEGIN
 		AND a.IdWebsite = ICA.IdWebsite
 	LEFT JOIN dbo.vw_CMS_WebsiteURLsPerId VCW ON VCW.IdWebsite = ICA.IdWebsite
 		AND VCW.IsDefault = 1
+	LEFT JOIN dbo.Configuration_Website_Settings CWS ON a.IdWebsite = CWS.IdWebsite
 END
+
 GO
+
 GRANT EXEC
 	ON [dbo].usp_Utility_GetAgentContactInfo
 	TO [crm]
-GO
