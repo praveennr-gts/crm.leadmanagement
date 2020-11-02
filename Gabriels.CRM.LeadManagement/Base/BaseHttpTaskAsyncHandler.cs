@@ -53,7 +53,7 @@ namespace LeadManagement.Base
 			var currentSiteSettings = SiteSettings.Current;
 
 			var template = "~/includes/templates/index.txt";
-			var version = LeadManagementHelper.GetRefreshVersion(context.Cache);
+			var version = await LeadManagementHelper.GetRefreshVersion(context.Cache);
 
 			// add view to the render information
 			renderData["view"] = view;

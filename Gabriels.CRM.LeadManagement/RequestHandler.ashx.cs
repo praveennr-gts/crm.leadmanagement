@@ -317,7 +317,7 @@ namespace LeadManagement
 			}
 
 			var cacheObject = HttpContext.Current.Cache;
-			var version = LeadManagementHelper.GetRefreshVersion(cacheObject);
+			var version = await LeadManagementHelper.GetRefreshVersion(cacheObject);
 
 			context.Response.Write(await ProcessTemplate(template, new Dictionary<string, string>
 			{
