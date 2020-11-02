@@ -32,6 +32,7 @@ BEGIN
 		,@PartialProcessStatus INT
 		,@MaxAllowedRecords INT = 100
 		,@TotalCount INT
+		,@ParentRole INT = 0
 	DECLARE @ChildRoles TABLE (IdAgent NVARCHAR(50))
 	DECLARE @IdCampaigns_OUT TABLE (IdCampaign INT)
 
@@ -76,6 +77,11 @@ BEGIN
 							END
 					END
 
+			IF (@ChildRole = 'Clearing Center Consultant')
+			BEGIN
+				SET @ParentRole = 1
+			END
+
 			IF (@ChildRole IS NOT NULL)
 			BEGIN
 				SET @IsSecondaryOwners = 1
@@ -89,6 +95,18 @@ BEGIN
 					AND AC.IdAccountGroup = @IdAccountGroup
 					AND R.IdWebsite = @IdWebsite
 					AND R.RoleName = @ChildRole
+
+				UNION ALL
+
+				SELECT AC.IdAgent
+				FROM vw_AppUser_AppUserContexts AC WITH (NOLOCK)
+				INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
+				INNER JOIN Roles R WITH (NOLOCK) ON ACR.IdRole = R.IdRole
+				WHERE AC.Active = 'Y'
+					AND AC.IdAccountGroup = @IdAccountGroup
+					AND R.IdWebsite = @IdWebsite
+					AND R.RoleName = 'City Realty Consultant'
+					AND @ParentRole = 1
 			END
 		END
 	END
@@ -143,6 +161,8 @@ BEGIN
 			AND @IsSecondaryOwners = 1
 		LEFT JOIN @ChildRoles CR ON (
 				CS.IdAgent = CR.IdAgent
+				OR (@ParentRole = 1 AND ISNULL(CS.IdAgent,'') = '')
+				OR (@ParentRole = 0 AND ISNULL(CS.IdAgent,'') = '' AND CS.AssignmentType = 'city-realty')
 				OR b.CreatedBy = CR.IdAgent
 				)
 			AND @IsSecondaryOwners = 1
@@ -318,6 +338,8 @@ BEGIN
 		LEFT JOIN ContactSecondaryOwners CS WITH (NOLOCK) ON CS.IdContact = ct.IdContact
 			AND @IsSecondaryOwners = 1
 		LEFT JOIN @ChildRoles CR ON CR.IdAgent = CS.IdAgent
+							OR (@ParentRole = 1 AND ISNULL(CS.IdAgent,'') = '')
+							OR (@ParentRole = 0 AND ISNULL(CS.IdAgent,'') = '' AND CS.AssignmentType = 'city-realty')
 		LEFT JOIN EmailTemplate el ON a.IdTemplate = el.IdEmailTemplate
 		WHERE (
 				(
