@@ -4,11 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_GetClientOffice') IS NOT NULL
-	DROP PROCEDURE usp_CRM_GetClientOffice
-GO
+CREATE
+	OR
 
-CREATE PROCEDURE [dbo].[usp_CRM_GetClientOffice] @IdAccountGroup INT = NULL
+ALTER PROCEDURE [dbo].[usp_CRM_GetClientOffice] @IdAccountGroup INT = NULL
 	,@IdAccount INT = NULL
 	,@IdAgent VARCHAR(100) = NULL
 	,@IdWebsite INT = NULL
@@ -25,9 +24,12 @@ BEGIN
 		,a.IdAccount
 		,a.AccountHierarchy
 	FROM dbo.Cache_ParentAccounts a
+	INNER JOIN Brokers_ManuallyEntered b ON a.IdAccountGroup = b.IdAccountGroup
+		AND a.IdAccount = b.IdAccount
 	LEFT JOIN [dbo].[Cache_Accounts_LocationInfo] c ON a.IdAccountGroup = c.IdAccountGroup
 		AND a.IdAccount = c.IdAccount
 	WHERE a.IdWebsite = @IdWebsite
+		AND b.BrokerActive = 1
 		AND EXISTS (
 			SELECT *
 			FROM Cache_Agent

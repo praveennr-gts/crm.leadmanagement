@@ -1,5 +1,6 @@
 ﻿using Autofac;
 using Autofac.Integration.Web;
+using Gabriels.CRM.BusinessLayer.EnviromentVariables;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.ModuleContainer;
@@ -19,6 +20,14 @@ namespace Gabriels.CRM.LeadManagement
 {
 	public class Global : HttpApplication, IContainerProviderAccessor
 	{
+		private readonly IEnviromentVariablesBL _enviromentVariablesBL;
+
+		public Global()
+		{
+			Container.Initialize(new List<Module> { new PresentationModule() });
+			_enviromentVariablesBL = Container.Resolve<IEnviromentVariablesBL>();
+		}
+
 		void Application_Start(object sender, EventArgs e)
 		{
 			// set log4net variables
@@ -28,7 +37,7 @@ namespace Gabriels.CRM.LeadManagement
 			DbHelperSQL.ConnectionString = BaseConfiguration.CRMConnectionString;
 
 			// set resource version
-			var version = LeadManagementHelper.GetEnvironmentVariable("ApplicationResourceVersion");
+			var version = _enviromentVariablesBL.GetEnvironmentVariableAsync("ApplicationResourceVersion").Result;
 			// insert into cache
 			HttpContext.Current.Cache.Insert("Version", version, null, DateTime.Now.AddMinutes(5), TimeSpan.Zero);
 
@@ -39,16 +48,16 @@ namespace Gabriels.CRM.LeadManagement
 				Server.MapPath("~/includes/js/views/custom/"));
 			LeadManagementHelper.FileServiceUrl = HttpContext.Current.IsDebuggingEnabled
 				? "http://localhost:9411"
-				: LeadManagementHelper.GetEnvironmentVariable("FileServiceUrl");
-			LeadManagementHelper.ChartingServiceUrl = LeadManagementHelper.GetEnvironmentVariable("ChartingServiceUrl");
-			LeadManagementHelper.AdminV4SSOUrl = LeadManagementHelper.GetEnvironmentVariable("AdminV4SSOUrl");
+				: _enviromentVariablesBL.GetEnvironmentVariableAsync("FileServiceUrl").Result;
+			LeadManagementHelper.ChartingServiceUrl = _enviromentVariablesBL.GetEnvironmentVariableAsync("ChartingServiceUrl").Result;
+			LeadManagementHelper.AdminV4SSOUrl = _enviromentVariablesBL.GetEnvironmentVariableAsync("AdminV4SSOUrl").Result;
 			LeadManagementHelper.IsDebugEnabled = HttpContext.Current.IsDebuggingEnabled;
 
 			try
 			{
 				LeadManagementHelper.GoogleSyncConfiguration =
 					(OAuthSyncConfiguration) LeadManagementHelper.Deserialize(
-						LeadManagementHelper.GetEnvironmentVariable("GoogleSyncConfiguration"),
+						_enviromentVariablesBL.GetEnvironmentVariableAsync("GoogleSyncConfiguration").Result,
 						typeof(OAuthSyncConfiguration));
 			}
 			catch (Exception ex)
@@ -60,7 +69,7 @@ namespace Gabriels.CRM.LeadManagement
 			{
 				LeadManagementHelper.Office365SyncConfiguration =
 					(OAuthSyncConfiguration) LeadManagementHelper.Deserialize(
-						LeadManagementHelper.GetEnvironmentVariable("Office365SyncConfiguration"),
+						_enviromentVariablesBL.GetEnvironmentVariableAsync("Office365SyncConfiguration").Result,
 						typeof(OAuthSyncConfiguration));
 			}
 			catch (Exception ex)
@@ -72,15 +81,13 @@ namespace Gabriels.CRM.LeadManagement
 			{
 				LeadManagementHelper.BuySideSSOConfiguration =
 					(OAuthSyncConfiguration)LeadManagementHelper.Deserialize(
-						LeadManagementHelper.GetEnvironmentVariable("BuySideSSOConfiguration"),
+						_enviromentVariablesBL.GetEnvironmentVariableAsync("BuySideSSOConfiguration").Result,
 						typeof(OAuthSyncConfiguration));
 			}
 			catch (Exception ex)
 			{
 				ExceptionLogger.LogException(new CRMException("Buyside SSO Configuration Deserialization error", ex));
 			}
-
-			Container.Initialize(new List<Module> {new PresentationModule()});
 
 			//enable TLS support
 			ServicePointManager.SecurityProtocol = SecurityProtocolType.Ssl3 | SecurityProtocolType.Tls |

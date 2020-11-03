@@ -70,12 +70,17 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 							f => f.Date.LastActive,
 							f => f.SecondaryOwners
 						))).Query(query => queryContainer).Sort(sort => sortDescriptor);
+
 				var elasticClient = ElasticSearchClientProvider.GetClient();
+
 				var result = await elasticClient.SearchAsync<ContactESInfo>(search => searchDescriptor);
+
 				if (!result.IsValid)
 				{
-					throw new CRMException(result.DebugInformation, result.OriginalException);
+					throw new CRMException($"ElasticSearch DebugInformation: {result.DebugInformation}", result.OriginalException);
 				}
+
+				ExceptionLogger.LogInfo(new CRMException($"ElasticSearch DebugInformation: {result.DebugInformation}"));
 
 				return new Tuple<IEnumerable<ContactESInfo>, int>(result.Documents, (int)result.Total);
 			}
@@ -129,12 +134,17 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 							f => f.Date.LastActive,
 							f => f.SecondaryOwners
 						))).Query(query => queryContainer).Sort(sort => sortDescriptor);
+
 				var elasticClient = ElasticSearchClientProvider.GetClient();
+
 				var result = await elasticClient.SearchAsync<ContactESInfo>(search => searchDescriptor);
+
 				if (!result.IsValid)
 				{
-					throw new CRMException(result.DebugInformation, result.OriginalException);
+					throw new CRMException($"ElasticSearch DebugInformation: {result.DebugInformation}", result.OriginalException);
 				}
+
+				ExceptionLogger.LogInfo(new CRMException($"ElasticSearch DebugInformation: {result.DebugInformation}"));
 
 				return new Tuple<IEnumerable<ContactESInfo>, int>(result.Documents, (int)result.Total);
 			}
@@ -193,12 +203,17 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 							f => f.Date.LastActive,
 							f => f.SecondaryOwners
 						))).Query(query => queryContainer).Sort(sort => sortDescriptor);
+
 				var elasticClient = ElasticSearchClientProvider.GetClient();
+
 				var result = await elasticClient.SearchAsync<ContactESInfo>(search => searchDescriptor);
+
 				if (!result.IsValid)
 				{
-					throw new CRMException(result.DebugInformation, result.OriginalException);
+					throw new CRMException($"ElasticSearch DebugInformation: {result.DebugInformation}", result.OriginalException);
 				}
+
+				ExceptionLogger.LogInfo(new CRMException($"ElasticSearch DebugInformation: {result.DebugInformation}"));
 
 				return new Tuple<IEnumerable<ContactESInfo>, int>(result.Documents, (int)result.Total);
 			}
@@ -258,12 +273,17 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 							f => f.Date.LastActive,
 							f => f.SecondaryOwners
 						))).Query(query => queryContainer).Sort(sort => sortDescriptor);
+
 				var elasticClient = ElasticSearchClientProvider.GetClient();
+
 				var result = await elasticClient.SearchAsync<ContactESInfo>(search => searchDescriptor);
+
 				if (!result.IsValid)
 				{
-					throw new CRMException(result.DebugInformation, result.OriginalException);
+					throw new CRMException($"ElasticSearch DebugInformation: {result.DebugInformation}", result.OriginalException);
 				}
+
+				ExceptionLogger.LogInfo(new CRMException($"ElasticSearch DebugInformation: {result.DebugInformation}"));
 
 				return new Tuple<IEnumerable<ContactESInfo>, int>(result.Documents, (int)result.Total);
 			}
