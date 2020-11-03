@@ -328,25 +328,25 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			return new Tuple<IEnumerable<Agent>, int>(Mapper.Map<IEnumerable<Agent>>(result.Item1), result.Item2);
 		}
 
-		public async Task<Tuple<IEnumerable<Agent>, int>> GetDeClearingCenterUsersAsync(string searchTerm, int? maxNoOfAgents)
+		public async Task<Tuple<IEnumerable<Agent>, int>> GetDEClearingCenterUsersAsync(string searchTerm, int? maxNoOfAgents)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var result = await _accountDAL.GetDeClearingCenterUsersAsync(user.CurrentContext.IdAppUserContext, searchTerm, maxNoOfAgents);
+			var result = await _accountDAL.GetDEClearingCenterUsersAsync(user.CurrentContext.IdAppUserContext, searchTerm, maxNoOfAgents);
 
 			return new Tuple<IEnumerable<Agent>, int>(Mapper.Map<IEnumerable<Agent>>(result.Item1), result.Item2);
 		}
 
-		public async Task<Tuple<IEnumerable<Agent>, int>> GetDeCityRealtyUsersAsync(string searchTerm, int? maxNoOfAgents)
+		public async Task<Tuple<IEnumerable<Agent>, int>> GetDECityRealtyUsersAsync(string searchTerm, int? maxNoOfAgents)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
-			var result = await _accountDAL.GetDeCityRealtyUsersAsync(user.CurrentContext.IdAppUserContext, searchTerm, maxNoOfAgents);
+			var result = await _accountDAL.GetDECityRealtyUsersAsync(user.CurrentContext.IdAppUserContext, searchTerm, maxNoOfAgents);
 
 			return new Tuple<IEnumerable<Agent>, int>(Mapper.Map<IEnumerable<Agent>>(result.Item1), result.Item2);
 		}
 
-		public async Task<Tuple<IEnumerable<Agent>, int>> GetDeCityRealtyAndClearingCenterUsersAsync(string searchTerm, int? maxNoOfAgents)
+		public async Task<Tuple<IEnumerable<Agent>, int>> GetDECityRealtyAndClearingCenterUsersAsync(string searchTerm, int? maxNoOfAgents)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 

@@ -50,15 +50,15 @@ namespace LeadManagement.ajax
 		private const string GetBrokerAgentsWithOrWithoutUserAccountsByAccountData =
 			"GetBrokerAgentsWithOrWithoutUserAccountsByAccountData";
 
-		private const string GetDeClearingCenterUsers = "GetDEClearingCenterUsers";
-		private const string GetDeCityRealtyUsers = "GetDECityRealtyUsers";
-		private const string GetDeCityRealtyAndClearingCenterUsers = "GetDECityRealtyAndClearingCenterUsers";
+		private const string GetDEClearingCenterUsers = "GetDEClearingCenterUsers";
+		private const string GetDECityRealtyUsers = "GetDECityRealtyUsers";
+		private const string GetDECityRealtyAndClearingCenterUsers = "GetDECityRealtyAndClearingCenterUsers";
 		private const string GetApplicationUsersByIds = "GetApplicationUsersByIds";
 		private const string IsValidExchangeServerAccount = "IsValidExchangeServerAccount";
 		private const string GetAgentsForReportFilter = "GetAgentsForReportFilter";
 		private const string GetRegions = "GetRegions";
-		private const string GetSsoRedirectUrlForRealEstateListings = "GetSSORedirectUrlForRealestateListings";
-		private const string GetSsoRedirectUrlForHomepageCarousel = "GetSSORedirectUrlForHomepageCarousel";
+		private const string GetSSORedirectUrlForRealEstateListings = "GetSSORedirectUrlForRealestateListings";
+		private const string GetSSORedirectUrlForHomepageCarousel = "GetSSORedirectUrlForHomepageCarousel";
 		private const string SendWelcomeCard = "SendWelcomeCard";
 
 		private const string GetStaticPage = "GetStaticPage";
@@ -317,11 +317,11 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case GetDeClearingCenterUsers:
+				case GetDEClearingCenterUsers:
 				{
 					var result = ShouldMockData
 						? new Tuple<IEnumerable<Agent>, int>(Builder<Agent>.CreateListOfSize(10).Build(), 10)
-						: await AccountBL.GetDeClearingCenterUsersAsync(ActionParameters.GetString("searchTerm"),
+						: await AccountBL.GetDEClearingCenterUsersAsync(ActionParameters.GetString("searchTerm"),
 							ActionParameters.GetIntOrNull("maxNoOfAgents") ?? 20);
 
 					return new ProcessActionResult
@@ -343,11 +343,11 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case GetDeCityRealtyUsers:
+				case GetDECityRealtyUsers:
 				{
 					var result = ShouldMockData
 						? new Tuple<IEnumerable<Agent>, int>(Builder<Agent>.CreateListOfSize(10).Build(), 10)
-						: await AccountBL.GetDeCityRealtyUsersAsync(ActionParameters.GetString("searchTerm"),
+						: await AccountBL.GetDECityRealtyUsersAsync(ActionParameters.GetString("searchTerm"),
 							ActionParameters.GetIntOrNull("maxNoOfAgents") ?? 20);
 
 					return new ProcessActionResult
@@ -369,11 +369,11 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case GetDeCityRealtyAndClearingCenterUsers:
+				case GetDECityRealtyAndClearingCenterUsers:
 				{
 					var result = ShouldMockData
 						? new Tuple<IEnumerable<Agent>, int>(Builder<Agent>.CreateListOfSize(10).Build(), 10)
-						: await AccountBL.GetDeCityRealtyAndClearingCenterUsersAsync(
+						: await AccountBL.GetDECityRealtyAndClearingCenterUsersAsync(
 							ActionParameters.GetString("searchTerm"),
 							ActionParameters.GetIntOrNull("maxNoOfAgents") ?? 20);
 
@@ -475,7 +475,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case GetSsoRedirectUrlForRealEstateListings:
+				case GetSSORedirectUrlForRealEstateListings:
 				{
 					var url = await AdminToolSingleSignOnBl.GetSSORedirectUrlForRealEstateListingsAsync(
 						SiteSettings.Current.AdminV4SSOUrl);
@@ -487,7 +487,7 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case GetSsoRedirectUrlForHomepageCarousel:
+				case GetSSORedirectUrlForHomepageCarousel:
 				{
 					var url = await AdminToolSingleSignOnBl.GetSSORedirectUrlForHomepageCarouselAsync(
 						SiteSettings.Current.AdminV4SSOUrl);

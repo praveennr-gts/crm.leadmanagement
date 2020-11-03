@@ -925,7 +925,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 		}
 
 		[Test]
-		public async Task Test_GetDeClearingCenterUsersAsync()
+		public async Task Test_GetDEClearingCenterUsersAsync()
 		{
 			//Arrange
 			var accountDAL = new Mock<IAccountDAL>();
@@ -935,20 +935,20 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			var md5Hasher = new Mock<IMD5Hasher>();
 
 			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(() => new ApplicationUser { CurrentContext = new Context { IdAppUserContext = 1 } });
-			accountDAL.Setup(dal => dal.GetDeClearingCenterUsersAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int?>())).Returns(Task.FromResult(new Tuple<IEnumerable<AgentInfo>, int>(new List<AgentInfo>(), 0)));
+			accountDAL.Setup(dal => dal.GetDEClearingCenterUsersAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int?>())).Returns(Task.FromResult(new Tuple<IEnumerable<AgentInfo>, int>(new List<AgentInfo>(), 0)));
 			timezoneBL.Setup(bl => bl.ConvertToServerTimeZone(It.IsAny<DateTime>(), It.IsAny<int>())).Returns(DateTime.Now);
 
 			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object, timezoneBL.Object, md5Hasher.Object);
 
 			//Act
-			var result = await accountBL.GetDeClearingCenterUsersAsync(It.IsAny<string>(), It.IsAny<int?>());
+			var result = await accountBL.GetDEClearingCenterUsersAsync(It.IsAny<string>(), It.IsAny<int?>());
 
 			//Assert
 			Assert.IsNotNull(result);
 		}
 
 		[Test]
-		public async Task Test_GetDeCityRealtyUsersAsync()
+		public async Task Test_GetDECityRealtyUsersAsync()
 		{
 			//Arrange
 			var accountDAL = new Mock<IAccountDAL>();
@@ -958,13 +958,13 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			var md5Hasher = new Mock<IMD5Hasher>();
 
 			appUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(() => new ApplicationUser { CurrentContext = new Context { IdAppUserContext = 1 } });
-			accountDAL.Setup(dal => dal.GetDeCityRealtyUsersAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int?>())).Returns(Task.FromResult(new Tuple<IEnumerable<AgentInfo>, int>(new List<AgentInfo>(), 0)));
+			accountDAL.Setup(dal => dal.GetDECityRealtyUsersAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int?>())).Returns(Task.FromResult(new Tuple<IEnumerable<AgentInfo>, int>(new List<AgentInfo>(), 0)));
 			timezoneBL.Setup(bl => bl.ConvertToServerTimeZone(It.IsAny<DateTime>(), It.IsAny<int>())).Returns(DateTime.Now);
 
 			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object, timezoneBL.Object, md5Hasher.Object);
 
 			//Act
-			var result = await accountBL.GetDeCityRealtyUsersAsync(It.IsAny<string>(), It.IsAny<int?>());
+			var result = await accountBL.GetDECityRealtyUsersAsync(It.IsAny<string>(), It.IsAny<int?>());
 
 			//Assert
 			Assert.IsNotNull(result);
@@ -987,7 +987,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object, timezoneBL.Object, md5Hasher.Object);
 
 			//Act
-			var result = await accountBL.GetDeCityRealtyAndClearingCenterUsersAsync(It.IsAny<string>(), It.IsAny<int?>());
+			var result = await accountBL.GetDECityRealtyAndClearingCenterUsersAsync(It.IsAny<string>(), It.IsAny<int?>());
 
 			//Assert
 			Assert.IsNotNull(result);
