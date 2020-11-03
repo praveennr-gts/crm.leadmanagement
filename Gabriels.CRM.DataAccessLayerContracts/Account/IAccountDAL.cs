@@ -75,9 +75,9 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Account
 
 		Task<IEnumerable<AgentInfo>> GetAgentsDetailsByIdsAsync(int idWebsite, IEnumerable<StringValueInfo> idAgents);
 
-		Task<Tuple<IEnumerable<AgentInfo>, int>> GetDEClearingCenterAgentsAsync(int idAppUserContext, string searchTerm, int? maxNoOfAgents);
+		Task<Tuple<IEnumerable<AgentInfo>, int>> GetDeClearingCenterUsersAsync(int idAppUserContext, string searchTerm, int? maxNoOfAgents);
 
-		Task<Tuple<IEnumerable<AgentInfo>, int>> GetDECityRealtyAgentsAsync(int idAppUserContext, string searchTerm, int? maxNoOfAgents);
+		Task<Tuple<IEnumerable<AgentInfo>, int>> GetDeCityRealtyUsersAsync(int idAppUserContext, string searchTerm, int? maxNoOfAgents);
 
 		Task<Tuple<IEnumerable<AgentInfo>, int>> GetDECityRealtyAndClearingCenterUsersAsync(int idAppUserContext, string searchTerm, int? maxNoOfAgents);
 

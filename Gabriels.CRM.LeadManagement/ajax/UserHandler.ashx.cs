@@ -50,8 +50,8 @@ namespace LeadManagement.ajax
 		private const string GetBrokerAgentsWithOrWithoutUserAccountsByAccountData =
 			"GetBrokerAgentsWithOrWithoutUserAccountsByAccountData";
 
-		private const string GetDeClearingCenterAgents = "GetDEClearingCenterAgents";
-		private const string GetDeCityRealtyAgents = "GetDECityRealtyAgents";
+		private const string GetDeClearingCenterUsers = "GetDEClearingCenterUsers";
+		private const string GetDeCityRealtyUsers = "GetDECityRealtyUsers";
 		private const string GetDeCityRealtyAndClearingCenterUsers = "GetDECityRealtyAndClearingCenterUsers";
 		private const string GetApplicationUsersByIds = "GetApplicationUsersByIds";
 		private const string IsValidExchangeServerAccount = "IsValidExchangeServerAccount";
@@ -317,11 +317,11 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case GetDeClearingCenterAgents:
+				case GetDeClearingCenterUsers:
 				{
 					var result = ShouldMockData
 						? new Tuple<IEnumerable<Agent>, int>(Builder<Agent>.CreateListOfSize(10).Build(), 10)
-						: await AccountBL.GetDeClearingCenterAgentsAsync(ActionParameters.GetString("searchTerm"),
+						: await AccountBL.GetDeClearingCenterUsersAsync(ActionParameters.GetString("searchTerm"),
 							ActionParameters.GetIntOrNull("maxNoOfAgents") ?? 20);
 
 					return new ProcessActionResult
@@ -343,11 +343,11 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case GetDeCityRealtyAgents:
+				case GetDeCityRealtyUsers:
 				{
 					var result = ShouldMockData
 						? new Tuple<IEnumerable<Agent>, int>(Builder<Agent>.CreateListOfSize(10).Build(), 10)
-						: await AccountBL.GetDeCityRealtyAgentsAsync(ActionParameters.GetString("searchTerm"),
+						: await AccountBL.GetDeCityRealtyUsersAsync(ActionParameters.GetString("searchTerm"),
 							ActionParameters.GetIntOrNull("maxNoOfAgents") ?? 20);
 
 					return new ProcessActionResult
