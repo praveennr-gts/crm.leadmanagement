@@ -12,7 +12,9 @@ using System.Data;
 using System.Data.SqlClient;
 using System.Web.Script.Serialization;
 using System.Collections;
+using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BusinessLayer.EnviromentVariables;
 using Gabriels.CRM.Common.Logging;
 
 namespace Gabriels.CRM.LeadManagement
@@ -43,9 +45,10 @@ namespace Gabriels.CRM.LeadManagement
 
 		private static readonly object Locker = new object();
 
-		public static string GetRefreshVersion(System.Web.Caching.Cache appCache)
+		public static async Task<string> GetRefreshVersion(System.Web.Caching.Cache appCache)
 		{
 			var version = appCache["Version"] as string;
+
 			if (string.IsNullOrEmpty(version))
 			{
 				lock (Locker)
@@ -53,7 +56,10 @@ namespace Gabriels.CRM.LeadManagement
 					version = appCache["Version"] as string;
 					if (version == null)
 					{
-						version = GetEnvironmentVariable(ApplicationResourceVersion);
+						var _enviromentVariablesBL = ModuleContainer.Container.Resolve<IEnviromentVariablesBL>();
+
+						version = Task.Run(async () => await _enviromentVariablesBL.GetEnvironmentVariableAsync(ApplicationResourceVersion)).Result;
+
 						appCache.Insert("Version", version, null, DateTime.Now.AddMinutes(5), TimeSpan.Zero);
 					}
 				}
@@ -250,39 +256,6 @@ namespace Gabriels.CRM.LeadManagement
 		}
 
 		#endregion
-
-
-		public static string GetEnvironmentVariable(string variableName)
-		{
-			try
-			{
-				//TODO: refactor DB Permissions
-				var reader = DbHelperSQL.ExecuteReader(
-					$"SELECT dbo.udf_CRM_GetEnvironmentVariable('{variableName}') AS Result");
-
-				if (reader.HasRows)
-				{
-					while (reader.Read())
-					{
-						return reader.GetString(0);
-					}
-				}
-				else
-				{
-					ExceptionLogger.LogException(
-						new CRMException($"GetEnvironmentVariable [{variableName}]"));
-				}
-
-				reader.Close();
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(
-					new CRMException($"GetEnvironmentVariable [{variableName}]", ex));
-			}
-
-			return null;
-		}
 
 		public static List<KeyValuePair<int, string>> GetActiveAccountGroups(string hostName)
 		{
