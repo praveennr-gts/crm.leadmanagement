@@ -328,7 +328,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			return new Tuple<IEnumerable<Agent>, int>(Mapper.Map<IEnumerable<Agent>>(result.Item1), result.Item2);
 		}
 
-		public async Task<Tuple<IEnumerable<Agent>, int>> GetDEClearingCenterAgentsAsync(string searchTerm, int? maxNoOfAgents)
+		public async Task<Tuple<IEnumerable<Agent>, int>> GetDeClearingCenterAgentsAsync(string searchTerm, int? maxNoOfAgents)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
@@ -337,7 +337,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			return new Tuple<IEnumerable<Agent>, int>(Mapper.Map<IEnumerable<Agent>>(result.Item1), result.Item2);
 		}
 
-		public async Task<Tuple<IEnumerable<Agent>, int>> GetDECityRealtyAgentsAsync(string searchTerm, int? maxNoOfAgents)
+		public async Task<Tuple<IEnumerable<Agent>, int>> GetDeCityRealtyAgentsAsync(string searchTerm, int? maxNoOfAgents)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 
@@ -346,7 +346,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			return new Tuple<IEnumerable<Agent>, int>(Mapper.Map<IEnumerable<Agent>>(result.Item1), result.Item2);
 		}
 
-		public async Task<Tuple<IEnumerable<Agent>, int>> GetDECityRealtyAndClearingCenterUsersAsync(string searchTerm, int? maxNoOfAgents)
+		public async Task<Tuple<IEnumerable<Agent>, int>> GetDeCityRealtyAndClearingCenterUsersAsync(string searchTerm, int? maxNoOfAgents)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 

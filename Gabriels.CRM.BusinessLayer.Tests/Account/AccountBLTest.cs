@@ -941,7 +941,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object, timezoneBL.Object, md5Hasher.Object);
 
 			//Act
-			var result = await accountBL.GetDEClearingCenterAgentsAsync(It.IsAny<string>(), It.IsAny<int?>());
+			var result = await accountBL.GetDeClearingCenterAgentsAsync(It.IsAny<string>(), It.IsAny<int?>());
 
 			//Assert
 			Assert.IsNotNull(result);
@@ -964,7 +964,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object, timezoneBL.Object, md5Hasher.Object);
 
 			//Act
-			var result = await accountBL.GetDECityRealtyAgentsAsync(It.IsAny<string>(), It.IsAny<int?>());
+			var result = await accountBL.GetDeCityRealtyAgentsAsync(It.IsAny<string>(), It.IsAny<int?>());
 
 			//Assert
 			Assert.IsNotNull(result);
@@ -987,7 +987,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object, timezoneBL.Object, md5Hasher.Object);
 
 			//Act
-			var result = await accountBL.GetDECityRealtyAndClearingCenterUsersAsync(It.IsAny<string>(), It.IsAny<int?>());
+			var result = await accountBL.GetDeCityRealtyAndClearingCenterUsersAsync(It.IsAny<string>(), It.IsAny<int?>());
 
 			//Assert
 			Assert.IsNotNull(result);

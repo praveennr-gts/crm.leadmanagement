@@ -83,11 +83,11 @@ namespace Gabriels.CRM.BusinessLayer.Account
 
 		Task<IEnumerable<Agent>> GetAgentsForReportFilterAsync(string searchTerm, int count);
 
-		Task<Tuple<IEnumerable<Agent>, int>> GetDEClearingCenterAgentsAsync(string searchTerm, int? maxNoOfAgents);
+		Task<Tuple<IEnumerable<Agent>, int>> GetDeClearingCenterAgentsAsync(string searchTerm, int? maxNoOfAgents);
 
-		Task<Tuple<IEnumerable<Agent>, int>> GetDECityRealtyAgentsAsync(string searchTerm, int? maxNoOfAgents);
+		Task<Tuple<IEnumerable<Agent>, int>> GetDeCityRealtyAgentsAsync(string searchTerm, int? maxNoOfAgents);
 
-		Task<Tuple<IEnumerable<Agent>, int>> GetDECityRealtyAndClearingCenterUsersAsync(string searchTerm,
+		Task<Tuple<IEnumerable<Agent>, int>> GetDeCityRealtyAndClearingCenterUsersAsync(string searchTerm,
 			int? maxNoOfAgents);
 
 		Task<IEnumerable<Agent>> GetTeamMembersByIdAppUserForListingsAsync();
