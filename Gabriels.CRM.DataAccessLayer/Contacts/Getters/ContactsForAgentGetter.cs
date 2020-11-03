@@ -93,8 +93,10 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 
 				if (!result.IsValid)
 				{
-					throw new CRMException(result.DebugInformation, result.OriginalException);
+					throw new CRMException($"ElasticSearch DebugInformation: {result.DebugInformation}", result.OriginalException);
 				}
+
+				ExceptionLogger.LogInfo(new CRMException($"ElasticSearch DebugInformation: {result.DebugInformation}"));
 
 				return new Tuple<IEnumerable<ContactESInfo>, int>(result.Documents, (int)result.Total);
 			}

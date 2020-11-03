@@ -4,11 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_GetClientOfficeForReassign') IS NOT NULL
-	DROP PROCEDURE usp_CRM_GetClientOfficeForReassign
-GO
+CREATE
+	OR
 
-CREATE PROCEDURE [dbo].[usp_CRM_GetClientOfficeForReassign] @IdAppUserContext INT
+ALTER PROCEDURE [dbo].[usp_CRM_GetClientOfficeForReassign] @IdAppUserContext INT
 	,@IdRegion INT = NULL
 AS
 BEGIN
@@ -61,12 +60,15 @@ BEGIN
 				,a.IdAccountGroup
 				,a.IdAccount
 			FROM dbo.Cache_ParentAccounts a
+			INNER JOIN Brokers_ManuallyEntered b ON a.IdAccountGroup = b.IdAccountGroup
+				AND a.IdAccount = b.IdAccount
 			LEFT JOIN [dbo].[Cache_Accounts_LocationInfo] c ON a.IdAccountGroup = c.IdAccountGroup
 				AND a.IdAccount = c.IdAccount
 			WHERE (
 					a.ClientIdWebSite = @Clientidwebsite
 					OR a.IdWebsite = @Clientidwebsite
 					)
+				AND b.BrokerActive = 1
 				AND EXISTS (
 					SELECT *
 					FROM Cache_Agent
@@ -81,10 +83,13 @@ BEGIN
 				,a.IdAccountGroup
 				,a.IdAccount
 			FROM dbo.Cache_ParentAccounts a
+			INNER JOIN Brokers_ManuallyEntered b ON a.IdAccountGroup = b.IdAccountGroup
+				AND a.IdAccount = b.IdAccount
 			LEFT JOIN [dbo].[Cache_Accounts_LocationInfo] c ON a.IdAccountGroup = c.IdAccountGroup
 				AND a.IdAccount = c.IdAccount
 			WHERE a.IdAccountGroup = @IdAccountGroup
 				AND a.AccountHierarchy LIKE @AccountHierarchy + '%'
+				AND b.BrokerActive = 1
 				AND EXISTS (
 					SELECT *
 					FROM Cache_Agent
@@ -100,10 +105,13 @@ BEGIN
 			,a.IdAccountGroup
 			,a.IdAccount
 		FROM dbo.Cache_ParentAccounts a
+		INNER JOIN Brokers_ManuallyEntered b ON a.IdAccountGroup = b.IdAccountGroup
+			AND a.IdAccount = b.IdAccount
 		LEFT JOIN [dbo].[Cache_Accounts_LocationInfo] c ON a.IdAccountGroup = c.IdAccountGroup
 			AND a.IdAccount = c.IdAccount
 		LEFT JOIN @RegionAccountHierarchy AH ON AH.IdAccountGroup = a.IdAccountGroup
 		WHERE a.IdAccountGroup = @IdAccountGroup
+			AND b.BrokerActive = 1
 			AND (
 				ISNULL(@IdRegion, '') = ''
 				OR (

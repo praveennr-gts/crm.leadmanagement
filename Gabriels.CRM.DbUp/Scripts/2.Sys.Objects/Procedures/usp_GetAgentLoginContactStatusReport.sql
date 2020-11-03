@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_GetAgentLoginContactStatusReport') IS NOT NULL
-	DROP PROCEDURE usp_GetAgentLoginContactStatusReport
-GO
-
-CREATE PROCEDURE [dbo].[usp_GetAgentLoginContactStatusReport] @IdAccountGroup INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_GetAgentLoginContactStatusReport] @IdAccountGroup INT
 	,@IdAccount INT
 	,@IdUser INT
 	,@StartDate DATETIME = NULL
@@ -23,10 +19,6 @@ BEGIN
 		,@IdAccount1 INT = NULL
 		,@MonthStartDate DATETIME
 		,@MonthEndDate DATETIME
-
-	SET @MonthStartDate = DATEADD(m, DATEDIFF(m, 0, GETDATE()), 0)
-	SET @MonthEndDate = DATEADD(m, 1 + DATEDIFF(m, 0, GETDATE()), - 1)
-
 	DECLARE @RegionAccountHierarchy TABLE (
 		AccountHierarchy NVARCHAR(300)
 		,IdAccountGroup INT
@@ -126,7 +118,7 @@ BEGIN
 				AND RACC.IdAccount = b.IdParentAccount
 				)
 		WHERE a.RecordType = 2
-			AND a.AccountHierarchy LIKE @AccountHierarchy + '%'
+			AND a.AccountHierarchy LIKE @AccountHierarchy + '/%'
 			AND a.Active = 'Y'
 			AND a.DefaultContext = 1
 			AND (
@@ -185,8 +177,6 @@ BEGIN
 	INTO #LoginCount
 	FROM #AppUser a
 	INNER JOIN Log_LoginRequest b ON a.Email = b.Email
-	WHERE b.LoginDate >= @StartDate
-		AND b.LoginDate <= @EndDate
 	GROUP BY a.Email
 		,a.IdAppUser
 
@@ -196,8 +186,8 @@ BEGIN
 	INTO #CurrentMonthLogin
 	FROM #AppUser a
 	INNER JOIN Log_LoginRequest b ON a.Email = b.Email
-	WHERE b.LoginDate >= @MonthStartDate
-		AND b.LoginDate <= @MonthEndDate
+	WHERE b.LoginDate >= @StartDate
+		AND b.LoginDate <= @EndDate
 	GROUP BY a.Email
 		,a.IdAppUser
 
@@ -212,11 +202,11 @@ BEGIN
 		,Count(*) AS LoginCount
 		,MAX(b.datecreated) AS LastLogin
 		,0 AS CurrentMonthLoginCount
+		,0 AS UniqueLoginCount
+		,0 AS CurrentMonthUniqueLoginCount
 	INTO #SSOLoginCount
 	FROM #AppUser a
 	INNER JOIN Log_IdentityProviderLoginRequest b ON a.IdAppUser = b.IdAppUser
-	WHERE b.datecreated >= @StartDate
-		AND b.datecreated <= @EndDate
 	GROUP BY a.Email
 		,a.IdAppUser
 
@@ -226,13 +216,23 @@ BEGIN
 	INTO #CurrentMonthSSOLoginCount
 	FROM #AppUser a
 	INNER JOIN Log_IdentityProviderLoginRequest b ON a.IdAppUser = b.IdAppUser
-	WHERE b.datecreated >= @MonthStartDate
-		AND b.datecreated <= @MonthEndDate
+	WHERE b.datecreated >= @StartDate
+		AND b.datecreated <= @EndDate
 	GROUP BY a.Email
 		,a.IdAppUser
 
+	UPDATE #SSOLoginCount
+	SET UniqueLoginCount = CASE 
+			WHEN LoginCount > 0
+				THEN 1
+			END
+
 	UPDATE A
 	SET A.CurrentMonthLoginCount = B.LoginCount
+		,A.CurrentMonthUniqueLoginCount = CASE 
+			WHEN B.LoginCount > 0
+				THEN 1
+			END
 	FROM #SSOLoginCount A
 	INNER JOIN #CurrentMonthSSOLoginCount B ON A.Email = B.Email
 		AND A.IdAppUser = B.IdAppUser
@@ -261,11 +261,16 @@ BEGIN
 
 	SELECT a.Email
 		,a.IdAppUser
-		,Count(*) AS ListingAlertCount
+		,Count(DISTINCT C.IdCampaign) AS ListingAlertCount
 	INTO #ListingAlert
-	FROM #AppUser a
-	INNER JOIN Campaign B ON a.IdAppUser = b.IdAppUser
-	WHERE IdCampaignType = 10
+	FROM #AppUser a WITH (NOLOCK)
+	INNER JOIN Campaign B WITH (NOLOCK) ON a.IdAppUser = b.IdAppUser
+	INNER JOIN [ext].[vw_ListingAlerts] C WITH (NOLOCK) ON C.IdAppUser = B.IdAppUser
+	INNER JOIN [ext].[vw_Campaign_Leads] cl WITH (NOLOCK) ON cl.IdCampaign =C.IdCampaign
+	INNER JOIN dbo.Lead l WITH (NOLOCK) ON cl.IdLead = l.IdLead
+	INNER JOIN dbo.Contact ct WITH (NOLOCK) ON l.IdContact = ct.IdContact
+	WHERE B.IdCampaignType = 10
+		AND ct.IdAgent = a.IdAgent
 		AND b.DateCreated >= @StartDate
 		AND b.DateCreated <= @EndDate
 		AND b.Active = 'Y'
@@ -277,7 +282,9 @@ BEGIN
 		,IdAppUser INT
 		,AgentName VARCHAR(50)
 		,Region VARCHAR(50)
+		,TotalUniqueLogin VARCHAR(10)
 		,TotalLogin INT
+		,CurrentMonthUniqueLogin VARCHAR(10)
 		,CurrentMonthLogin INT
 		,LastLogin DATETIME
 		,TotalContacts INT
@@ -287,9 +294,28 @@ BEGIN
 
 	INSERT INTO #FinalTable
 	VALUES (
+		NULL
+		,NULL
+		,NULL
+		,NULL
+		,NULL
+		,NULL
+		,NULL
+		,NULL
+		,NULL
+		,NULL
+		,NULL
+		)
+
+	INSERT INTO #FinalTable
+	VALUES (
 		0
 		,('Totals')
 		,''
+		,(
+			SELECT sum(UniqueLoginCount)
+			FROM #SSOLoginCount
+			)
 		,(
 			(
 				ISNULL((
@@ -302,6 +328,10 @@ BEGIN
 						FROM #SSOLoginCount
 						), 0)
 				)
+			)
+		,(
+			SELECT sum(CurrentMonthUniqueLoginCount)
+			FROM #SSOLoginCount
 			)
 		,(
 			(
@@ -331,24 +361,45 @@ BEGIN
 			)
 		)
 
+	INSERT INTO #FinalTable
+	VALUES (
+		NULL
+		,NULL
+		,NULL
+		,NULL
+		,NULL
+		,NULL
+		,NULL
+		,NULL
+		,NULL
+		,NULL
+		,NULL
+		)
+
 	INSERT INTO #FinalTable (
 		IdAppUser
 		,AgentName
 		,Region
+		,TotalLogin
+		,TotalUniqueLogin
+		,CurrentMonthLogin
+		,CurrentMonthUniqueLogin
+		,TotalContacts
+		,TotalTags
+		,TotalListingAlert
 		)
 	SELECT IdAppUser
 		,FirstName + ' ' + LastName
 		,ISNULL(SelectedRegionName, RegionName)
+		,0
+		,'No'
+		,0
+		,'No'
+		,0
+		,0
+		,0
 	FROM #AppUser
 	ORDER BY FirstName + ' ' + LastName
-
-	UPDATE #FinalTable
-	SET TotalLogin = 0
-	WHERE ISNULL(TotalLogin, 0) = 0
-
-	UPDATE #FinalTable
-	SET CurrentMonthLogin = 0
-	WHERE ISNULL(CurrentMonthLogin, 0) = 0
 
 	UPDATE a
 	SET a.TotalLogin = a.TotalLogin + b.LoginCount
@@ -361,6 +412,16 @@ BEGIN
 	SET a.TotalLogin = a.TotalLogin + b.LoginCount
 		,a.CurrentMonthLogin = a.CurrentMonthLogin + b.CurrentMonthLoginCount
 		,a.LastLogin = b.LastLogin
+		,a.TotalUniqueLogin = CASE 
+			WHEN b.UniqueLoginCount = 1
+				THEN 'Yes'
+			ELSE 'No'
+			END
+		,a.CurrentMonthUniqueLogin = CASE 
+			WHEN b.CurrentMonthUniqueLoginCount = 1
+				THEN 'Yes'
+			ELSE 'No'
+			END
 	FROM #FinalTable a
 	INNER JOIN #SSOLoginCount b ON a.IdAppUser = b.IdAppUser
 
@@ -384,9 +445,11 @@ BEGIN
 	--TotalNetwork INT,TotalBusiness INT,TotalHold INT,TotalTags INT,TotalListingAlert INT)
 	SELECT AgentName AS [Agent Name]
 		,Region AS [Region]
+		,TotalUniqueLogin AS [# Unique Log Ins]
 		,TotalLogin AS [# of Log Ins]
+		,CurrentMonthUniqueLogin AS [# Current Month Unique Log Ins]
 		,CurrentMonthLogin AS [# Current Month Log Ins]
-		,CONVERT(VARCHAR, LastLogin, 3) AS [Last Log In]
+		,CONVERT(VARCHAR, LastLogin, 1) AS [Last Log In]
 		,TotalContacts AS [# of Contacts]
 		,TotalTags AS [# of Tags]
 		,TotalListingAlert AS [# of Unique Listing Alerts]
