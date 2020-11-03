@@ -85,7 +85,7 @@ namespace LeadManagement.ajax
 		private const string UpdateProtectedFile = "UpdateProtectedFile";
 		private const string DeleteProtectedFile = "DeleteProtectedFile";
 		private const string CreateFolder = "CreateFolder";
-		private const string SendSsoLoginData = "SendSSOLoginData";
+		private const string SendSSOLoginData = "SendSSOLoginData";
 		private const string GetCustomerDocumentTypes = "GetCustomerDocumentTypes";
 		private const string CreateAgentBlog = "CreateAgentBlog";
 		private const string GetAgentBlog = "GetAgentBlog";
@@ -1017,7 +1017,7 @@ namespace LeadManagement.ajax
 
 				#region SendSSOLoginData
 
-				case SendSsoLoginData:
+				case SendSSOLoginData:
 				{
 					//lets send the email with either file url or/and comments
 					var ssoType = ActionParameters.GetString("ssotype");
