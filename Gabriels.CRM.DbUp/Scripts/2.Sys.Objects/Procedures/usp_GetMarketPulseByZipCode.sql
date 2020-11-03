@@ -192,52 +192,16 @@ BEGIN
 		OR ISNULL(@ClosedSales, 0) > 0
 		OR ISNULL(@AverageTimeOnMarket, 0) > 0
 		OR ISNULL(@AverageSoldPrice, 0) > 0
-		SELECT CASE 
-				WHEN ISNULL(@BuyerNeeds, 0) > 0
-					THEN CAST(@BuyerNeeds AS VARCHAR)
-				ELSE 'N/A'
-				END AS BuyerNeeds
-			,CASE 
-				WHEN ISNULL(@PocketListings, 0) > 0
-					THEN CAST(@PocketListings AS VARCHAR)
-				ELSE 'N/A'
-				END AS PocketListings
-			,'N/A' AS ComingSoon
-			,CASE 
-				WHEN ISNULL(@ActiveListings, 0) > 0
-					THEN CAST(@ActiveListings AS VARCHAR)
-				ELSE 'N/A'
-				END AS ActiveListings
-			,CASE 
-				WHEN ISNULL(@PendingSales, 0) > 0
-					THEN CAST(@PendingSales AS VARCHAR)
-				ELSE 'N/A'
-				END AS PendingSales
-			,CASE 
-				WHEN ISNULL(@ClosedSales, 0) > 0
-					THEN CAST(@ClosedSales AS VARCHAR)
-				ELSE 'N/A'
-				END AS ClosedSales
-			,CASE 
-				WHEN ISNULL(@AverageTimeOnMarket, 0) > 0
-					THEN CAST(@AverageTimeOnMarket AS VARCHAR)
-				ELSE 'N/A'
-				END AS AverageTimeOnMarket
-			,CASE 
-				WHEN ISNULL(@AverageSoldPrice, 0) > 0
-					THEN CAST(@AverageSoldPrice AS VARCHAR)
-				ELSE 'N/A'
-				END AS AverageSoldPrice
-			,CASE 
-				WHEN ISNULL(@AveragePricePerSquareFoot, 0) > 0
-					THEN CAST(@AveragePricePerSquareFoot AS VARCHAR)
-				ELSE 'N/A'
-				END AS AveragePricePerSquareFoot
-			,CASE 
-				WHEN ISNULL(@BrokerListings, 0) > 0
-					THEN CAST(@BrokerListings AS VARCHAR)
-				ELSE 'N/A'
-				END AS BrokerListings
+		SELECT @BuyerNeeds AS BuyerNeeds
+			,@PocketListings AS PocketListings
+			,0 AS ComingSoon
+			,@ActiveListings AS ActiveListings
+			,@PendingSales AS PendingSales
+			,@ClosedSales AS ClosedSales
+			,@AverageTimeOnMarket AS AverageTimeOnMarket
+			,@AverageSoldPrice AS AverageSoldPrice
+			,@AveragePricePerSquareFoot AS AveragePricePerSquareFoot
+			,@BrokerListings AS BrokerListings
 END
 GO
 
