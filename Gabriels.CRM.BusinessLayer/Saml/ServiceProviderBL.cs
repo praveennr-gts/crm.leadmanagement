@@ -74,7 +74,7 @@ namespace Gabriels.CRM.BusinessLayer.Saml
 		public void ValidateSaml2Assertion()
 		{
 			// check assertion audience to include the current service provider entity id (basically confirmed it's meant for this service provider)
-			if (!_saml2Assertion.Conditions.AudienceRestrictions.Any(audienceRestriction => audienceRestriction.Audiences.Contains(ServiceProviderEntityId)))
+			if (_saml2Assertion.Conditions.AudienceRestrictions.Count > 0 && !_saml2Assertion.Conditions.AudienceRestrictions.Any(audienceRestriction => audienceRestriction.Audiences.Contains(ServiceProviderEntityId)))
 			{
 				throw new Exception("Assertion meant for different audience.");
 			}
