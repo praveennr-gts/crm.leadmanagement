@@ -82,7 +82,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 			ExchangeSyncLastModifiedToken = (!Record.Table.Columns.Contains("ExchangeSyncLastModifiedToken") || Record["ExchangeSyncLastModifiedToken"] is DBNull) ? null : Convert.ToString(Record["ExchangeSyncLastModifiedToken"]);
 			ExchangeSyncIdContactFolder = (!Record.Table.Columns.Contains("ExchangeSyncIdContactFolder") || Record["ExchangeSyncIdContactFolder"] is DBNull) ? null : Convert.ToString(Record["ExchangeSyncIdContactFolder"]);
 			LastSyncTimeStamp = (!Record.Table.Columns.Contains("ExchangeSyncLastSyncTimeStamp") || Record["ExchangeSyncLastSyncTimeStamp"] is DBNull) ? null : Convert.ToString(Record["ExchangeSyncLastSyncTimeStamp"]);
-			ExchangeAutoSyncEnabled = (!Record.Table.Columns.Contains("ExchangeAutoSyncEnabled") || Record["ExchangeAutoSyncEnabled"] is DBNull) ? true : Convert.ToBoolean(Record["ExchangeAutoSyncEnabled"]);
+			ExchangeAutoSyncEnabled = (!Record.Table.Columns.Contains("ExchangeAutoSyncEnabled") || Record["ExchangeAutoSyncEnabled"] is DBNull) ? false : Convert.ToBoolean(Record["ExchangeAutoSyncEnabled"]);
 
 			//Exchange Office365
 			ExchangeSyncEnabled = (!Record.Table.Columns.Contains("ExchangeSyncEnabled") || Record["ExchangeSyncEnabled"] is DBNull) ? false : Convert.ToBoolean(Record["ExchangeSyncEnabled"]);
