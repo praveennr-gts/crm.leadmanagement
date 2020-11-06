@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_UpdateContact') IS NOT NULL
-	DROP PROCEDURE usp_CRM_UpdateContact
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_UpdateContact] @IdContact INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_UpdateContact] @IdContact INT
 	,@SubscribedToEmails BIT = NULL
 	,@FirstName NVARCHAR(100) = NULL
 	,@LastName NVARCHAR(100) = NULL
@@ -148,8 +144,10 @@ BEGIN
 		,@ClientIdWebsite INT
 		,@PrimaryEmail VARCHAR(100) = ''
 		,@IdAppuser INT = NULL
-	
-	SELECT @IdAppuser  = IdAppuser FROM AppUser_Contexts WHERE IdAppUserContext = @IdAppUserContext
+
+	SELECT @IdAppuser = IdAppuser
+	FROM AppUser_Contexts
+	WHERE IdAppUserContext = @IdAppUserContext
 
 	SELECT @IdContactStatusDefault = IdContactStatus
 	FROM Configuration_ContactStatus
@@ -211,7 +209,7 @@ BEGIN
 			)
 		SELECT @IdAgentAccount = IdAccount
 			,@AgentAccountHierarchy = AccountHierarchy
-		FROM AppUser_Contexts  WITH (NOLOCK)
+		FROM AppUser_Contexts WITH (NOLOCK)
 		WHERE IdAgent = @IdAgent
 			AND IdAccountGroup = @IdAccountGroup
 
@@ -258,9 +256,18 @@ BEGIN
 				)
 		LEFT JOIN dbo.ContactSecondaryOwners CS WITH (NOLOCK) ON CS.IdContact = a.IdContact
 		LEFT JOIN @SecondaryOwners S ON S.IdAppUser = CS.IdAppUser
+		LEFT JOIN Lead l ON a.IdContact = l.IdContact
 		WHERE ISNULL([FirstName], '') = ISNULL(@FirstName, '')
 			AND ISNULL([LastName], '') = ISNULL(@LastName, '')
-			AND a.IdAccount = ISNULL(@IdAgentAccount, @IdAccount)
+			AND a.IdAccount = CASE 
+				WHEN ISNULL(@IdAgentAccount, '') <> ''
+					THEN @IdAgentAccount
+				ELSE CASE 
+						WHEN l.LeadFlag = 'Company Lead'
+							THEN a.IdAccount
+						ELSE @IdAccount
+						END
+				END
 			AND a.IdAccountGroup = @IdAccountGroup
 			AND ISNULL(a.IdAgent, '') = ISNULL(@IdAgent, '')
 			AND a.Active = 1
@@ -285,9 +292,18 @@ BEGIN
 					)
 				OR c.[Action] IS NULL
 				)
+		LEFT JOIN Lead l ON a.IdContact = l.IdContact
 		WHERE ISNULL([FirstName], '') = ISNULL(@FirstName, '')
 			AND ISNULL([LastName], '') = ISNULL(@LastName, '')
-			AND a.IdAccount = ISNULL(@IdAgentAccount, @IdAccount)
+			AND a.IdAccount = CASE 
+				WHEN ISNULL(@IdAgentAccount, '') <> ''
+					THEN @IdAgentAccount
+				ELSE CASE 
+						WHEN l.LeadFlag = 'Company Lead'
+							THEN a.IdAccount
+						ELSE @IdAccount
+						END
+				END
 			AND a.IdAccountGroup = @IdAccountGroup
 			AND ISNULL(a.IdAgent, '') = ISNULL(@IdAgent, '')
 			AND a.Active = 1
@@ -672,7 +688,15 @@ BEGIN
 			--------------------------------------
 			-- Update Contact			--------------------------------------
 			UPDATE a
-			SET a.IdAccount = ISNULL(@IdAgentAccount, @IdAccount)
+			SET a.IdAccount = CASE 
+					WHEN ISNULL(@IdAgentAccount, '') <> ''
+						THEN @IdAgentAccount
+					ELSE CASE 
+							WHEN C.LeadFlag = 'Company Lead'
+								THEN a.IdAccount
+							ELSE @IdAccount
+							END
+					END
 				,a.FirstName = COALESCE(@FirstName, a.FirstName, '')
 				,a.LastName = COALESCE(@LastName, a.LastName, '')
 				,a.SubscribedToEmails = ISNULL(@SubscribedToEmails, a.SubscribedToEmails)
@@ -694,8 +718,9 @@ BEGIN
 				,a.IdContactStatus = ISNULL(@IdContactStatus, a.IdContactStatus)
 				,a.AccountHierarchy = ISNULL(@AgentAccountHierarchy, @AccountHierarchy)
 			FROM Contact a
-			LEFT JOIN Contact_Users b
-			ON a.IdContact = b.IdContact AND b.SharedIdAppUser = @IdAppUser
+			LEFT JOIN Contact_Users b ON a.IdContact = b.IdContact
+				AND b.SharedIdAppUser = @IdAppUser
+			LEFT JOIN Lead C ON a.IdContact = C.IdContact
 			WHERE a.IdContact = @IdContact
 				AND (
 					a.IdAgent = ISNULL(@IdUser, a.IdAgent)
@@ -1431,7 +1456,7 @@ BEGIN
 					,@CommercialBudget = @CommercialBudget
 					,@IdPropertyPurpose = @IdPropertyPurpose
 			END
-			
+
 			---Contact SellerPreference
 			IF EXISTS (
 					SELECT TOP 1 1
