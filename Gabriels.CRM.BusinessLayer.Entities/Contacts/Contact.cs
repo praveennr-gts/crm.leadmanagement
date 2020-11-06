@@ -96,5 +96,6 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Contacts
 		public bool SyncWithResource { get; set; }
 		public bool IsAssignedThroughRouting { get; set; }
 		public List<int> SharedIdAppUsers { get; set; }
+		public bool Unengaged { get; set; }
 	}
 }

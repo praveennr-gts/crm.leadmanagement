@@ -8,6 +8,7 @@ using System.Web;
 using System.Web.SessionState;
 using FizzWare.NBuilder;
 using Gabriels.CRM.BusinessLayer.Account;
+using Gabriels.CRM.BusinessLayer.Configuration;
 using Gabriels.CRM.BusinessLayer.Contacts;
 using Gabriels.CRM.BusinessLayer.Contacts.Searchers;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
@@ -20,6 +21,7 @@ using Gabriels.CRM.Common.Authorization;
 using Gabriels.CRM.Common.Logging;
 using Gabriels.CRM.Common.Utilities;
 using Gabriels.CRM.LeadManagement;
+using LeadManagement.Utilities;
 using Contact = Gabriels.CRM.BusinessLayer.Entities.Contacts.Contact;
 
 namespace LeadManagement.ajax
@@ -420,6 +422,10 @@ namespace LeadManagement.ajax
 						var leadFlag = ActionParameters.GetString("leadFlag");
 						var idAppUserConsultant = ActionParameters.GetIntOrNull("idAppUserConsultant");
 						var syncWithResource = ActionParameters.GetBoolorNull("SyncWithResource");
+						var excludeUnengagedContacts = FeatureConfiguration.IsFeatureEnabled(FeatureFlags.EnableUnengagedContacts) 
+															&& AuthorizationManager.IsUserAuthorized(PermissionKey.ExcludeUnengagedContacts) 
+							? ActionParameters.GetBoolorNull("excludeUnengagedContacts") 
+							: null;
 
 						var contacts = await ContactSearcher.SearchContactsAsync(
 							idAgent: idAgent,
@@ -435,7 +441,8 @@ namespace LeadManagement.ajax
 							leadTypes: leadTypes,
 							leadFlag: leadFlag,
 							idAppUserConsultant: idAppUserConsultant,
-							syncWithResource: syncWithResource);
+							syncWithResource: syncWithResource,
+							excludeUnengagedContacts: excludeUnengagedContacts);
 
 						// remove extra info from results page
 						var contactsArray = contacts as Contact[]

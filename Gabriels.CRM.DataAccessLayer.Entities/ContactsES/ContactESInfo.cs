@@ -131,5 +131,8 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 
 		[JsonProperty("sharedIdAppUsers")]
 		public IEnumerable<int> SharedIdAppUsers { get; set; }
+
+		[JsonProperty("unengaged")]
+		public bool Unengaged { get; set; }
 	}
 }

@@ -94,5 +94,6 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Contacts
 		public ExternalSyncInfo ExternalSyncInfo { get; set; }
 		public bool IsAssignedThroughRouting { get; set; }
 		public List<IntValueInfo> SharedIdAppUsers { get; set; }
+		public bool Unengaged { get; set; }
 	}
 }

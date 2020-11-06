@@ -79,5 +79,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 		QueryContainer GetSyncWithResourceFilter(bool? syncWithResource);
 
 		QueryContainer GetSharedIdAppUserContactFilter(int idAppUser);
+
+		QueryContainer GetExcludeUnengagedContactsFilter(bool? excludeUnengagedContacts);
 	}
 }

@@ -771,5 +771,16 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 					term.Field(field => field.SharedIdAppUsers).Terms(idAppUser))
 				: null;
 		}
+
+		public QueryContainer GetExcludeUnengagedContactsFilter(bool? excludeUnengagedContacts)
+		{
+			if (!excludeUnengagedContacts.HasValue || !excludeUnengagedContacts.Value)
+			{
+				return null;
+			}
+
+			return new QueryContainerDescriptor<ContactESInfo>().Bool(b => b.MustNot(query => query.Exists(exists => exists.Field(field => field.Unengaged)))) || 
+				new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.Unengaged).Value(false));
+		}
 	}
 }

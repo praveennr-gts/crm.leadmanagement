@@ -43,7 +43,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 																	IEnumerable<int> idAppUserManagers,
 																	IEnumerable<int> idAppUserConsultants,
 																	bool allowBrokerAccessAgentContacts,
-																	bool? syncWithResource)
+																	bool? syncWithResource,
+																	bool? excludeUnengagedContacts)
 		{
 			try
 			{
@@ -67,7 +68,9 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 
 				var syncWithResourceFilter = _contactSearchFilterProvider.GetSyncWithResourceFilter(syncWithResource);
 
-				var queryContainer = syncWithResourceFilter && managerFilter && miscFilter &&
+				var excludeUnengagedContactsFilter = _contactSearchFilterProvider.GetExcludeUnengagedContactsFilter(excludeUnengagedContacts);
+
+				var queryContainer = excludeUnengagedContactsFilter && syncWithResourceFilter && managerFilter && miscFilter &&
 				                     (agentFilter && (accountFilter || secondaryOwnerFilter));
 
 				var sortDescriptor = _contactSortDescriptorProvider.GetSortDescriptor(orderBy, orderAscending);

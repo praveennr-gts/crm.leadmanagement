@@ -52,7 +52,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 			bool secondaryOwnerAssignment,
 			bool allowBrokerAccessAgentContacts,
 			IEnumerable<string> teamMemberIdAgents,
-			bool? syncWithResource)
+			bool? syncWithResource,
+			bool? excludeUnengagedContacts)
 		{
 			try
 			{
@@ -73,11 +74,13 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 
 				var syncWithResourceFilter = _contactSearchFilterProvider.GetSyncWithResourceFilter(syncWithResource);
 
+				var excludeUnengagedContactsFilter = _contactSearchFilterProvider.GetExcludeUnengagedContactsFilter(excludeUnengagedContacts);
+
 				var sharedIdAppUserContactFilter = _contactSearchFilterProvider.GetSharedIdAppUserContactFilter(sharedIdAppUser);
 
 				var loggedInIdAgentContactFilter = _contactSearchFilterProvider.GetAgentFilter(loggedInIdAgent);
 
-				var queryContainer = syncWithResourceFilter && miscFilter && agentFilter &&
+				var queryContainer = excludeUnengagedContactsFilter || syncWithResourceFilter && miscFilter && agentFilter &&
 									 (loggedInIdAgentContactFilter || sharedIdAppUserContactFilter || teamMemberIdAgentsFilter);
 
 				var sortDescriptor = _contactSortDescriptorProvider.GetSortDescriptor(orderBy, orderAscending);
