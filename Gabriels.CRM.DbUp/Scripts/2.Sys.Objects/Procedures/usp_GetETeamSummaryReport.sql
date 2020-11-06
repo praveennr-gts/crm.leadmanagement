@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_GetETeamSummaryReport') IS NOT NULL
-	DROP PROCEDURE usp_GetETeamSummaryReport
-GO
-
-CREATE PROCEDURE [dbo].[usp_GetETeamSummaryReport] @IdAccountGroup INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_GetETeamSummaryReport] @IdAccountGroup INT
 	,@IdAccount INT
 	,@IdUser INT = 0
 	,@IdOffice VARCHAR(20) = NULL
@@ -69,7 +65,8 @@ BEGIN
 			ELSE NULL
 			END
 	FROM dbo.vw_AppUser_AppUserContexts
-	WHERE IdAppUser = @IdAppUserCityRealtyMember AND DefaultContext = 1
+	WHERE IdAppUser = @IdAppUserCityRealtyMember
+		AND DefaultContext = 1
 
 	IF NOT EXISTS (
 			SELECT TOP 1 1
@@ -98,7 +95,7 @@ BEGIN
 	SELECT DISTINCT a.Idcontact
 		,b.IdLead
 		,ISNULL(a.FirstName, '') + ' ' + ISNULL(a.LastName, '') AS Name
-		,ISNULL(b.Referral, de.ReferralRate) AS 'Referral Value'
+		,ISNULL(b.Referral, de.ReferralAmount) AS 'Referral Value'
 		,f.NAME AS 'ContactType'
 	INTO #TotalReferrals
 	FROM Contact a WITH (NOLOCK)
@@ -310,7 +307,7 @@ BEGIN
 		AND DateCreated <= @EndDate
 
 	IF @TotalReferrals > 0
-		SET @ConversionRate = ISNULL(@TotalDeals, 0) / ISNULL(@TotalReferrals, 0)
+		SET @ConversionRate = ISNULL(@TotalDeals, 0) / ISNULL(CAST(@TotalReferrals AS DECIMAL), 0)
 	ELSE
 		SET @ConversionRate = 0
 
