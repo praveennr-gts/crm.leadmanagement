@@ -11,6 +11,8 @@
 		public string Agent1Name { get; set; }
 		public string Agent1NameLast { get; set; }
 		public string AgentDesignation { get; set; }
+		public string AgentPhoneMobile { get; set; }
+		public string AgentPhoneOffice { get; set; }
 		public string AgentPhonePrimary { get; set; }
 		public string AgentTitle { get; set; }
 		public string FacebookUrl { get; set; }

@@ -50,6 +50,28 @@ namespace Gabriels.CRM.BusinessLayer.Agents.Mappers
 				.ForMember(dst => dst.Agent1NameLast,
 					map => map.ResolveUsing(src =>
 						src.Meta != null && !string.IsNullOrEmpty(src.Meta.LastName) ? src.Meta.LastName : string.Empty))
+				.ForMember(dst => dst.AgentPhoneMobile,
+					map => map.ResolveUsing(src =>
+					{
+						if (src.Meta != null && src.Meta.Contact != null && src.Meta.Contact.Phones != null &&
+							src.Meta.Contact.Phones.Any(p => p.Type == PhoneType.Mobile))
+						{
+							return src.Meta.Contact.Phones.First(p => p.Type == PhoneType.Mobile).Number;
+						}
+
+						return string.Empty;
+					}))
+				.ForMember(dst => dst.AgentPhoneOffice,
+					map => map.ResolveUsing(src =>
+					{
+						if (src.Meta != null && src.Meta.Contact != null && src.Meta.Contact.Phones != null &&
+							src.Meta.Contact.Phones.Any(p => p.Type == PhoneType.Office))
+						{
+							return src.Meta.Contact.Phones.First(p => p.Type == PhoneType.Office).Number;
+						}
+
+						return string.Empty;
+					}))
 				.ForMember(dst => dst.AgentPhonePrimary,
 					map => map.ResolveUsing(src =>
 					{
