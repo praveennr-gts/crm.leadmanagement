@@ -2,7 +2,7 @@
 
 namespace Gabriels.CRM.Common.Interceptors
 {
-	public interface IAsyncTracingInterceptor : IAsyncInterceptor
+	public interface IAsyncLoggingInterceptor : IAsyncInterceptor
 	{
 	}
 }
