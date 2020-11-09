@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_CRM_AutoProcessMissedLeads') IS NOT NULL
 	DROP PROCEDURE usp_CRM_AutoProcessMissedLeads
 GO
 
-CREATE PROCEDURE usp_CRM_AutoProcessMissedLeads
+CREATE PROCEDURE [dbo].[usp_CRM_AutoProcessMissedLeads]
 AS
 BEGIN
 	DECLARE @MissedLeads AS TABLE (
@@ -17,14 +17,15 @@ BEGIN
 		)
 
 	INSERT INTO @MissedLeads (IdSaveLeadLog)
-	SELECT Id
+	SELECT top 5 Id
 	FROM SaveLead_Log WITH (NOLOCK)
-	WHERE LeadCreateddate >= dateadd(hh, - 1, getdate())
-		AND ISNULL(IdLead, 0) = 0
+	WHERE ISNULL(IdLead, 0) = 0
 		AND IsSpam = 0
 		AND IsDuplicate = 0
 		AND IsInValid = 0
 		AND IsReProcessed = 0
+		AND LeadCreateddate >= dateadd(dd, - 10, getdate()) AND LeadCreateddate <dateadd(hh, - 1, getdate())
+		order by Id desc
 
 	DECLARE @Min INT
 		,@Max INT
@@ -139,6 +140,7 @@ BEGIN
 		SET @IdSaveLeadLog = 0
 	END
 END
+
 GO
 
 GRANT EXEC

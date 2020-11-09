@@ -48,10 +48,19 @@ BEGIN
 		,DateCreated = a.DateCreated
 	INTO #Queue_DripEmail
 	FROM dbo.Queue_DripEmail a WITH (NOLOCK)
-	WHERE a.ProcessStatus = @ReadyToProcess
+	INNER JOIN AppUser b WITH (NOLOCK)
+		ON a.AuthenticationToken = b.AuthenticationToken
+	INNER JOIN Cache_ParentAccounts c
+		ON b.IdAccountGroup = c.IdAccountGroup AND b.IdAccount = c.IdAccount
+	LEFT JOIN Configuration_Client_QueueEmail_Table d
+		ON c.IdWebsite = d.IdWebsite
+	WHERE (a.ProcessStatus = @ReadyToProcess
 		OR (
 			a.ProcessStatus = @Scheduled
 			AND GETDATE() >= a.ScheduledDateTime
+			))
+		AND (c.IdWebsite = @IdClient
+			OR (@IdClient=0 AND d.IdWebsite IS NULL)
 			)
 
 	SELECT DISTINCT IdDripEmail = a.IdDripEmail
@@ -81,14 +90,14 @@ BEGIN
 		,IdWebsite = c.ClientIdWebSite
 		,PublicAccessToken = CM.PublicAccessToken
 	FROM #Queue_DripEmail a WITH (NOLOCK)
-	LEFT JOIN dbo.vw_AppUser_AppUserContexts b WITH (NOLOCK) ON a.AuthenticationToken = b.AuthenticationToken
-		AND DefaultContext = 1
+	LEFT JOIN dbo.AppUser b WITH (NOLOCK) ON a.AuthenticationToken = b.AuthenticationToken
 	LEFT JOIN dbo.Cache_ParentAccounts c WITH (NOLOCK) ON b.IdAccountGroup = c.IdAccountGroup
 		AND b.IdAccount = c.IdAccount
 	LEFT JOIN dbo.Campaign_MassEmail CM WITH (NOLOCK) ON a.IdCampaign = CM.IdCampaign
 	LEFT JOIN dbo.Configuration_RedisClients cr WITH (NOLOCK) ON cr.IdWebsite = c.ClientIdWebSite
 	WHERE cr.Idwebsite IS NULL
 END
+
 GO
 
 GRANT EXEC

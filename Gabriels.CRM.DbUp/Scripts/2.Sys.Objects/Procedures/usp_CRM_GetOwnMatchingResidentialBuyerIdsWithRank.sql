@@ -67,7 +67,7 @@ BEGIN
 	END
 
 	SELECT DISTINCT a.IdContact
-		,dbo.[udf_CRM_GetContactBuyersRank](a.IdContact, NULL) AS 'Rank'
+		,4 AS 'Rank'--dbo.[udf_CRM_GetContactBuyersRank](a.IdContact, NULL) AS 'Rank'
 	FROM Contact a
 	INNER JOIN ContactLocation cl ON a.IdContact = cl.IdContact
 	INNER JOIN ContactTypes ct ON a.IdContact = ct.IdContact
@@ -82,9 +82,9 @@ BEGIN
 			OR CAST(cl.IdRegion AS NVARCHAR(30)) LIKE @RegionId + '%'
 			);
 END
+
 GO
 
 GRANT EXEC
-	ON usp_CRM_GetOwnMatchingResidentialBuyerIdsWithRankusp_CRM_GetOwnMatchingResidentialBuyerIdsWithRank
+	ON usp_CRM_GetOwnMatchingResidentialBuyerIdsWithRank
 	TO crm
-GO

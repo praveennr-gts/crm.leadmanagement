@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_CRM_CreateCampaign_DripMarketing') IS NOT NULL
 	DROP PROCEDURE usp_CRM_CreateCampaign_DripMarketing
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_CreateCampaign_DripMarketing] @IdContact INT
+CREATE  PROCEDURE [dbo].[usp_CRM_CreateCampaign_DripMarketing] @IdContact INT
 	,@IdDripMarketingWorkflow INT
 	,@CreatedBy VARCHAR(50)
 	,@DripIncludeChildrenContactsOnly CHAR(1) = 'N'
@@ -163,6 +163,7 @@ BEGIN
 			,CreatedBy
 			,IdAccountGroup
 			,AccountHierarchy
+			,IdAppUserContext
 			)
 		SELECT IdCampaignType = @IdCampaignType
 			,NAME = ISNULL('[' + CASE @IdCampaignType
@@ -176,6 +177,7 @@ BEGIN
 			,CreatedBy = @CreatedBy
 			,IdAccountGroup = @IdAccountGroup
 			,dbo.udf_CRM_GetAccountHierarchy(@IdAccountGroup, @IdAccount)
+			,@IdAppUserContext
 		FROM dbo.DripMarketingWorkflow WITH (NOLOCK)
 		WHERE IdDripMarketingWorkflow = @IdDripMarketingWorkflow
 
