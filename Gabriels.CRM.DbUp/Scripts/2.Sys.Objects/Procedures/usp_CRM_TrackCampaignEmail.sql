@@ -23,6 +23,11 @@ BEGIN
 		,@IdAgent VARCHAR(50)
 		,@Region VARCHAR(100)
 		,@IdWebsite INT
+		,@CustomTracking VARCHAR(MAX) = ''
+		,@PrimaryAccount INT
+		,@CampaignName VARCHAR(500)
+		,@UserName VARCHAR(200)
+		,@IdCampaign INT
 
 	IF ISNULL(@ListingId, '') <> ''
 	BEGIN
@@ -144,8 +149,46 @@ BEGIN
 		---AND (a.IdAccountGroup = 493 AND a.IdAccount = 495)
 		AND verified = 0
 		AND c.IdCampaignType = 100
+
+	SELECT @PrimaryAccount = IdAccountPrimary
+	FROM Configuration_WebsitePrimaryAccount
+	WHERE IdWebsite = @IdWebsite
+
+	IF (
+			SELECT dbo.udf_CRM_GetConfigurationInfoKeyValue([configuration], 'enableCustomTracking')
+			FROM Configuration_Feature
+			WHERE IdAccountGroup = @IdAccountGroup
+				AND (
+					(
+						IdAccount = @PrimaryAccount
+						AND @PrimaryAccount IS NOT NULL
+						)
+					OR (
+						IdAccount = 0
+						AND @PrimaryAccount IS NULL
+						)
+					)
+			) = 'true'
+	BEGIN
+		SELECT @IdCampaign = IdCampaign
+		FROM dbo.CampaignEmail
+		WHERE ValidationGuid = @ValidationGuid
+
+		SELECT @CampaignName = C.[Name]
+			,@UserName = A.FirstName + ISNULL(' ' + A.LastName, '')
+		FROM dbo.Queue_DripEmail Q
+		INNER JOIN dbo.Campaign C ON C.IdCampaign = Q.IdCampaign
+		INNER JOIN dbo.vw_AppUser_AppUserContexts A ON Q.AuthenticationToken = A.AuthenticationToken
+			AND A.DefaultContext = 1
+		WHERE Q.IdCampaign = @IdCampaign
+
+		SELECT @CustomTracking = '?utm_source=velocity&utm_medium=email&utm_campaign=' + REPLACE(ISNULL(@CampaignName, ''), ' ', '%20') + '&utm_content=' + REPLACE(ISNULL(@UserName, ''), ' ', '%20')
+	END
+
+	SELECT @CustomTracking AS CustomTracking
 END
 GO
+
 GRANT EXEC
 	ON [dbo].usp_CRM_TrackCampaignEmail
 	TO [crm]
