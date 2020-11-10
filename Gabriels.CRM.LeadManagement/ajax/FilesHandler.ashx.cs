@@ -26,9 +26,11 @@ namespace LeadManagement.ajax
 						var fileTag = tag == null || tag == "all" ? null : tag;
 
 						var fileType = ActionParameters.GetInt("IdFileType");
+						var idParentFile = ActionParameters.GetIntOrNull("IdParentFile");
+
 						var idListing = ActionParameters.GetString("idlisting");
 
-						var files = await FilesBL.GetFilesAsync(fileType, fileTag, idListing);
+						var files = await FilesBL.GetFilesAsync(fileType, fileTag, idParentFile, idListing);
 						var tags = await FilesBL.GetFileTagsAsync(fileType);
 
 						return new ProcessActionResult
