@@ -4,11 +4,11 @@ using Castle.DynamicProxy;
 namespace Gabriels.CRM.Common.Interceptors
 {
 	[Serializable]
-	public class TracingInterceptor : IInterceptor
+	public class LoggingInterceptor : IInterceptor
 	{
-		IAsyncTracingInterceptor _asyncInterceptor;
+		IAsyncLoggingInterceptor _asyncInterceptor;
 
-		public TracingInterceptor(IAsyncTracingInterceptor asyncInterceptor)
+		public LoggingInterceptor(IAsyncLoggingInterceptor asyncInterceptor)
 		{
 			_asyncInterceptor = asyncInterceptor;
 		}

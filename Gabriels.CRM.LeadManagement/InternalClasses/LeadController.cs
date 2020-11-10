@@ -899,7 +899,7 @@ namespace Gabriels.CRM.LeadManagement
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogException(new CRMException(String.Format("CRM AssociateLeadListings DB Error: [{0}]", strSqlProcedureLog), ex), true);
+				ExceptionLogger.LogException(new CRMException(String.Format("CRM AssociateLeadListings DB Error: [{0}]", strSqlProcedureLog), ex));
 
 			}
 			return false;
