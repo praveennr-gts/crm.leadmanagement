@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_CRM_RemoveDEMyEllimanTag_FromContact') IS NOT NULL
 	DROP PROCEDURE usp_CRM_RemoveDEMyEllimanTag_FromContact
 GO
 
-CREATE PROCEDURE usp_CRM_RemoveDEMyEllimanTag_FromContact @IdDripEmail INT = NULL
+CREATE PROCEDURE [dbo].[usp_CRM_RemoveDEMyEllimanTag_FromContact] @IdDripEmail INT = NULL
 AS
 BEGIN
 	DECLARE @DripIds AS TABLE (IdDripEmail INT)
@@ -20,10 +20,10 @@ BEGIN
 		AND ProcessStatus = 1
 		AND (
 			(
-				(DateCreated > DATEADD(day, - 1, convert(DATE, GETDATE())))
+				(DateCreated > DATEADD(day, - 7, convert(DATE, GETDATE())))
 				AND ScheduledDateTime IS NULL
 				)
-			OR ScheduledDateTime > DATEADD(day, - 1, convert(DATE, GETDATE()))
+			OR ScheduledDateTime > DATEADD(day, - 7, convert(DATE, GETDATE()))
 			)
 	
 	UNION
@@ -56,7 +56,6 @@ BEGIN
 		,GETDATE()
 	FROM #MyEllimanTagContacts
 END
-
 GO
 
 GRANT EXEC

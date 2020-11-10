@@ -62,7 +62,7 @@ BEGIN
 
 		DELETE
 		FROM LeadRecordAssociation
-		WHERE IdLeadl = @IdLead
+		WHERE IdLead = @IdLead
 
 		DELETE
 		FROM ContactPhones
