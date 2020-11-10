@@ -77,7 +77,7 @@ namespace Gabriels.CRM.BusinessLayer.Listings.Mappers
 									: src.Addresses != null && src.Addresses.Length > 0 && src.Addresses[0].StreetDisplay.Value != null
 										? src.Addresses[0].StreetDisplay.Value
 										: string.Empty;
-						address = string.Format("{0} {1}", address, src.BuildingOrCommunity != null && !string.IsNullOrEmpty(src.BuildingOrCommunity.UnitId) ? ", apt." + src.BuildingOrCommunity.UnitId : "");
+						address = string.Format("{0} {1}", address, src.BuildingOrCommunity != null && !string.IsNullOrEmpty(src.BuildingOrCommunity.UnitId) ? ", " + src.BuildingOrCommunity.UnitId : "");
 						var parts = new List<string> { address };
 						if (src.Addresses != null && src.Addresses.Length > 0)
 						{
