@@ -59,6 +59,41 @@ namespace Gabriels.CRM.DataAccessLayer.EWS.Getters
 			
 		}
 
+		public async Task<bool> ShouldSyncXcelerateToExchange(
+														string accountHierarchy,
+														string idAgent,
+														DateTime? startDateModified,
+														DateTime endDateModidified)
+		{
+			try
+			{
+				var queryContainer =
+					_contactSearchFilterProvider.GetAccountHierarchyFilter(accountHierarchy) && _contactSearchFilterProvider.GetRequiredAgentFilter(idAgent);
+
+				queryContainer = queryContainer && _contactSearchFilterProvider.GetDateModifiedFilter(startDateModified, endDateModidified);
+
+				var searchDescriptor = new SearchDescriptor<ContactESInfo>().From(0).Size(0)
+										.Query(query => queryContainer);
+
+				var elasticClient = ElasticSearchClientProvider.GetClient();
+
+				var result = await elasticClient.SearchAsync<ContactESInfo>(search => searchDescriptor);
+
+				if (!result.IsValid)
+				{
+					throw new CRMException(result.DebugInformation, result.OriginalException);
+				}
+
+				return (int)result.Total > 0;
+			}
+			catch (Exception ex)
+			{
+				throw new CRMException(ex);
+			}
+
+		}
+
+
 
 	}
 }

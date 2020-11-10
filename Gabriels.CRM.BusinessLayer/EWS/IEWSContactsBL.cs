@@ -27,7 +27,5 @@ namespace Gabriels.CRM.BusinessLayer.EWS
 
 		Task<bool> DeleteContactAsync(int idContact, DateTime? dateModified, int syncProviderType);
 
-
-
 	}
 }

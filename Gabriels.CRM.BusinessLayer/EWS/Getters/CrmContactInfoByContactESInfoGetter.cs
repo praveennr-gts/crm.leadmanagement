@@ -33,7 +33,6 @@ namespace Gabriels.CRM.BusinessLayer.EWS.Getters
 			{
 				return null;
 			}
-			// check the type
 			SyncProviderType exchangeSyncType = (SyncProviderType)syncType;
 
 			var crmContactInfo = Mapper.Map<CrmContactInfo>(contactESInfo);

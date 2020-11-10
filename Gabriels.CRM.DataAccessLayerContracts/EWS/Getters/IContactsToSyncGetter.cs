@@ -13,5 +13,10 @@ namespace Gabriels.CRM.DataAccessLayerContracts.EWS.Getters
     public interface IContactsToSyncGetter
     {
         Task<IEnumerable<ContactESInfo>> GetAsync(string accountHierarchy, string idAgent);
+
+        Task<bool> ShouldSyncXcelerateToExchange(string accountHierarchy,
+                                                        string idAgent,
+                                                        DateTime? startDateModified,
+                                                        DateTime endDateModidified);
     }
 }

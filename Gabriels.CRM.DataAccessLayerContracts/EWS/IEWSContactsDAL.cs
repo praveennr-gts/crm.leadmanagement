@@ -13,12 +13,6 @@ namespace Gabriels.CRM.DataAccessLayerContracts.EWS
 	public interface IEWSContactsDAL
 	{
 		Task<IEnumerable<CrmContactInfo>> GetDeletedCrmContactsAsync(int idAppUserContext, int syncProviderType);
-
-		Task<bool> ShouldSyncXcelerateToExchange(
-														string accountHierarchy,
-														string idAgent,
-														DateTime? startDateModified,
-														DateTime endDateModidified);
 		Task<bool> UpdateContactExternalSyncIdAsync(string authenticationToken, int idContact, string externalSyncId, int syncProviderType);
 		Task<bool> UpdateContactAsync(int idAppUserContext,
 									int IdContact,

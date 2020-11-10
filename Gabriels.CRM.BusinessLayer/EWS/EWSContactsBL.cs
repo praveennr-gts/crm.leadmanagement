@@ -16,23 +16,36 @@ namespace Gabriels.CRM.BusinessLayer.EWS
 {
     public class EWSContactsBL : BaseBL, IEWSContactsBL
     {
-		// private readonly IEWSContactsDAL _ewsContactsDAL; 
-		// do we need it or we can use _contactsDAL? most of the methods like delete we can call from _contactsDAL..
+
 		private readonly IApplicationUserProvider _applicationUserProvider;
 		private readonly IEWSContactsDAL _ewsContactsDAL;
-		private readonly IContactsDAL _contactsDAL;
 		private readonly IContactsToSyncGetter _contactsToSyncGetter;
 		private readonly ICrmContactInfoByContactESInfoGetter _crmContactInfoByContactESInfoGetter;
 
 		public EWSContactsBL(
+			IApplicationUserProvider applicationUserProvider,
+			IContactsToSyncGetter contactsToSyncGetter)
+		{			
+			_applicationUserProvider = applicationUserProvider;
+			_contactsToSyncGetter = contactsToSyncGetter;
+		}
+
+		public EWSContactsBL(
+			IApplicationUserProvider applicationUserProvider,
 			IEWSContactsDAL ewsContactsDAL,
-			IContactsDAL contactsDAL,
+			IContactsToSyncGetter contactsToSyncGetter)
+		{
+			_applicationUserProvider = applicationUserProvider;
+			_ewsContactsDAL = ewsContactsDAL;
+			_contactsToSyncGetter = contactsToSyncGetter;
+		}
+		public EWSContactsBL(
+			IEWSContactsDAL ewsContactsDAL,
 			IApplicationUserProvider applicationUserProvider,
 			IContactsToSyncGetter contactsToSyncGetter,
 			ICrmContactInfoByContactESInfoGetter crmContactInfoByContactESInfoGetter)
 		{
 			_ewsContactsDAL = ewsContactsDAL;
-			_contactsDAL = contactsDAL;
 			_applicationUserProvider = applicationUserProvider;
 			_contactsToSyncGetter = contactsToSyncGetter;
 			_crmContactInfoByContactESInfoGetter = crmContactInfoByContactESInfoGetter;
@@ -41,7 +54,7 @@ namespace Gabriels.CRM.BusinessLayer.EWS
 		public async Task<bool> ShouldSyncXcelerateToExchange(DateTime? startDateModified, DateTime endDateModidified)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			return await _ewsContactsDAL.ShouldSyncXcelerateToExchange(user.AccountHierarchy, user.IdAgent, startDateModified, endDateModidified);			
+			return await _contactsToSyncGetter.ShouldSyncXcelerateToExchange(user.AccountHierarchy, user.IdAgent, startDateModified, endDateModidified);			
 		}
 
 		public async Task<IEnumerable<CrmContact>> GetCrmContactsAsync(int syncProviderType)
@@ -93,7 +106,6 @@ namespace Gabriels.CRM.BusinessLayer.EWS
 		public async Task<bool> DeleteContactAsync(int idContact, DateTime? dateModified, int syncProviderType)
         {
 			var user = _applicationUserProvider.GetApplicationUser();
-			// we can actuall delete from eS - but we need to consider keeping the contact in ES and updating its active property
 			return await _ewsContactsDAL.DeleteContactAsync(user.CurrentContext.IdAppUserContext, idContact, dateModified, syncProviderType);
 		}
 

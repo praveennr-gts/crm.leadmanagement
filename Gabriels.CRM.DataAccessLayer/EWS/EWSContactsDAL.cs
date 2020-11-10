@@ -11,7 +11,6 @@ using Nest;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using Gabriels.CRM.BusinessLayer.Entities.Enums;
 
 namespace Gabriels.CRM.DataAccessLayer.EWS
 {
@@ -20,11 +19,9 @@ namespace Gabriels.CRM.DataAccessLayer.EWS
 		private readonly IContactSortDescriptorProvider _contactSortDescriptorProvider;
 		private readonly IContactSearchFilterProvider _contactSearchFilterProvider;
 
-		public EWSContactsDAL(ISqlConfigurationProvider sqlConfigurationProvider, IQueryStatsMessageProvider queryStatsMessageProvider, IElasticSearchClientProvider elasticSearchClientProvider, IElasticSearchConfigurationProvider elasticSearchConfigurationProvider, IContactSortDescriptorProvider contactSortDescriptorProvider, IContactSearchFilterProvider contactSearchFilterProvider)
+		public EWSContactsDAL(ISqlConfigurationProvider sqlConfigurationProvider, IQueryStatsMessageProvider queryStatsMessageProvider, IElasticSearchClientProvider elasticSearchClientProvider, IElasticSearchConfigurationProvider elasticSearchConfigurationProvider)
 			: base(sqlConfigurationProvider, queryStatsMessageProvider, elasticSearchClientProvider, elasticSearchConfigurationProvider)
-		{
-			_contactSortDescriptorProvider = contactSortDescriptorProvider;
-			_contactSearchFilterProvider = contactSearchFilterProvider;
+		{	
 		}
 
 		public async Task<IEnumerable<CrmContactInfo>> GetDeletedCrmContactsAsync(int idAppUserContext, int syncProviderType)
@@ -35,41 +32,6 @@ namespace Gabriels.CRM.DataAccessLayer.EWS
 				IdAppUserContext = idAppUserContext,
 				SyncProviderType = syncProviderType
 			});
-		}
-
-		// debating whether to leave it here or move it to ContactsToSyncGetter.. 
-		public async Task<bool> ShouldSyncXcelerateToExchange(
-														string accountHierarchy,
-														string idAgent,
-														DateTime? startDateModified,
-														DateTime endDateModidified)
-		{
-			try
-			{
-				var queryContainer =
-					_contactSearchFilterProvider.GetAccountHierarchyFilter(accountHierarchy) && _contactSearchFilterProvider.GetRequiredAgentFilter(idAgent);
-
-				queryContainer = queryContainer && _contactSearchFilterProvider.GetDateModifiedFilter(startDateModified, endDateModidified);
-
-				var searchDescriptor = new SearchDescriptor<ContactESInfo>().From(0).Size(0)
-										.Query(query => queryContainer);
-
-				var elasticClient = ElasticSearchClientProvider.GetClient();
-
-				var result = await elasticClient.SearchAsync<ContactESInfo>(search => searchDescriptor);
-
-				if (!result.IsValid)
-				{
-					throw new CRMException(result.DebugInformation, result.OriginalException);
-				}
-
-				return (int)result.Total > 0;
-			}
-			catch (Exception ex)
-			{
-				throw new CRMException(ex);
-			}
-
 		}
 
 		public async Task<bool> UpdateContactExternalSyncIdAsync(string authenticationToken, int idContact, string externalSyncId, int syncProviderType)
