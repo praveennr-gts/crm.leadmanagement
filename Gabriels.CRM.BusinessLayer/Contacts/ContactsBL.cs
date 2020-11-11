@@ -167,13 +167,15 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			_companyLeadFlagProvider = companyLeadFlagProvider;
 		}
 
-		public async Task<Contact> GetContactByIdContactAsync(int idContact, bool includeCustomerInfo = false, bool isAdminMode = false)
+		public async Task<Contact> GetContactByIdContactAsync(int idContact, bool includeCustomerInfo = false,
+			bool isAdminMode = false)
 		{
 			return await GetContact(async () =>
 			{
 				var user = _applicationUserProvider.GetApplicationUser();
 
-				var contactInfo = await _contactsDAL.GetContactByIdContactAsync(idContact, user.CurrentContext.IdAppUserContext, includeCustomerInfo, isAdminMode);
+				var contactInfo = await _contactsDAL.GetContactByIdContactAsync(idContact,
+					user.CurrentContext?.IdAppUserContext, includeCustomerInfo, isAdminMode);
 
 				return Mapper.Map<Contact>(contactInfo);
 			});
@@ -533,7 +535,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			if (_elasticSearchConfigurationProvider.Enabled && !contactResultInfo.IsDuplicate &&
 				contactResultInfo.IdContact > 0)
 			{
-				var contactToUpdate = await _contactsDAL.GetContactByIdContactAsync(contact.IdContact, user.CurrentContext.IdAppUserContext);
+				var contactToUpdate = await _contactsDAL.GetContactByIdContactAsync(contact.IdContact,
+					user.CurrentContext?.IdAppUserContext);
 
 				contactToUpdate.Email = contact.Emails.FirstOrDefault(e => e.Primary) != null
 					? contact.Emails.First(e => e.Primary).Email
@@ -634,7 +637,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				var initialShares = sharedIdAppUsers.Count;
 				sharedIdAppUsers.Remove(user.IdAppUser);
 				if (initialShares > sharedIdAppUsers.Count &&
-				    await _contactsDAL.DeleteContactAsync(user.CurrentContext.IdAppUserContext, idContact, false) > 0)
+				    await _contactsDAL.DeleteContactAsync(user.CurrentContext?.IdAppUserContext, idContact, false) > 0)
 				{
 					//update SharedIdAppUsers for both db and es
 					await UpdateContactSharedAgentAsync(idContact,
@@ -693,7 +696,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			}
 
 			// if possible, delete the contact from our db
-			isSuccessful = isSuccessful && await _contactsDAL.DeleteContactAsync(user.CurrentContext.IdAppUserContext, idContact, isAdminMode) > 0;
+			isSuccessful = isSuccessful && await _contactsDAL.DeleteContactAsync(user.CurrentContext?.IdAppUserContext, idContact, isAdminMode) > 0;
 
 			// if elastic search is enabled, delete the contact from ES too
 			if (isSuccessful && _elasticSearchConfigurationProvider.Enabled)
@@ -1456,15 +1459,17 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 		public async Task<ContactESInfo> GetContactESInfoByIdContactAsync(int idContact)
 		{
-			if (_elasticSearchConfigurationProvider.Enabled)
+			if (!_elasticSearchConfigurationProvider.Enabled)
 			{
-				var contactInfo = await _contactsDAL.GetContactByIdContactAsync(idContact, _applicationUserProvider.GetApplicationUser().CurrentContext.IdAppUserContext, isAdminMode: true);
-				if (contactInfo != null)
-				{
-					return await _contactESInfoByContactInfoGetter.GetRecordAsync(contactInfo);
-				}
+				return null;
 			}
-			return null;
+
+			var contactInfo = await _contactsDAL.GetContactByIdContactAsync(idContact,
+				_applicationUserProvider.GetApplicationUser().CurrentContext?.IdAppUserContext, isAdminMode: true);
+
+			return contactInfo == null
+				? null
+				: await _contactESInfoByContactInfoGetter.GetRecordAsync(contactInfo);
 		}
 
 		public async Task IndexMany(IEnumerable<ContactESInfo> contacts)

@@ -58,10 +58,10 @@ BEGIN
 		,@Email = ISNULL(Email, '')
 		,@Phone = ISNULL(Phone, '')
 		,@IdAgent = ISNULL(CASE 
-						WHEN (IdAgent LIKE '%-a-%')
-							THEN LTRIM(RTRIM(REPLACE(SUBSTRING(IdAgent, CHARINDEX('-a-', IdAgent), LEN(IdAgent)), '-a-', '')))
-						ELSE IdAgent
-						END, '')
+				WHEN (IdAgent LIKE '%-a-%')
+					THEN LTRIM(RTRIM(REPLACE(SUBSTRING(IdAgent, CHARINDEX('-a-', IdAgent), LEN(IdAgent)), '-a-', '')))
+				ELSE IdAgent
+				END, '')
 	FROM dbo.Cache_MyPortfolio
 	WHERE IdUser = @IdUser
 
@@ -88,25 +88,25 @@ BEGIN
 	FROM Cache_ParentAccounts
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = @IdAccount
-		
+
 	IF EXISTS (
-		SELECT TOP 1 1
-		FROM Configuration_StopLeadIncoming WITH (NOLOCK)
-		WHERE (
-				(
-					IdAccountGroup = @IdAccountgroup
-					AND IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
+			SELECT TOP 1 1
+			FROM Configuration_StopLeadIncoming WITH (NOLOCK)
+			WHERE (
+					(
+						IdAccountGroup = @IdAccountgroup
+						AND IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
+						)
+					OR IdWebsite = @IdWebsite
 					)
-				OR IdWebsite = @IdWebsite
-				)
-			AND PortfolioLeads = 1
-			AND FromIdWebsite = @IdWebsite
-		)
+				AND PortfolioLeads = 1
+				AND FromIdWebsite = @IdWebsite
+			)
 	BEGIN
 		COMMIT TRANSACTION
 
 		RETURN
-	END	
+	END
 
 	IF @IdAccountGroup = 526
 		SET @LeadFlag = 'Company Lead'
@@ -118,6 +118,7 @@ BEGIN
 			)
 		SELECT @IdLeadType = IdLeadType
 			,@IdContactType = IdContactType
+			,@IdTag = IdTag
 		FROM Configuration_MyPortfolioUsers
 		WHERE IdWebsite = @IdWebsite
 	ELSE
@@ -283,18 +284,17 @@ BEGIN
 				ELSE 0
 				END
 		FROM #Email
-		
-		IF (
-			@IdContactType IS NOT NULL
-			AND ISNULL(@IdAgent, '') = ''
-			)
-		INSERT INTO ContactTypes (
-			IdContact
-			,IdContactType
-			)
-		SELECT @IdContact
-			,@IdContactType
 
+		IF (
+				@IdContactType IS NOT NULL
+				AND ISNULL(@IdAgent, '') = ''
+				)
+			INSERT INTO ContactTypes (
+				IdContact
+				,IdContactType
+				)
+			SELECT @IdContact
+				,@IdContactType
 
 		----------------------------------
 		-- New Lead

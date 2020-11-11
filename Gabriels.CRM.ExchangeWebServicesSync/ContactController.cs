@@ -164,7 +164,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
         #region AddContacts
         public static void AddContacts(IEnumerable<Contact> NewOutlookEvents, AppUser AppUser, List<CrmContact> crmContacts )
         {
-			Parallel.ForEach(NewOutlookEvents, c =>
+			foreach(var c in NewOutlookEvents)
 			{
 				CrmContact crmContact =
 						   crmContacts.FirstOrDefault(A => A.ExternalSyncId == c.Id.UniqueId);
@@ -187,7 +187,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 						ExceptionLogger.LogException(new EWSException(String.Format("AddContact for  {0} [outlook id {1}]", AppUser.AuthenticationToken, c.Id.UniqueId), ex));
 					}
 				}
-			});
+			}
         }
 
         private static int AddContact(AppUser AppUser,
@@ -255,11 +255,10 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 		}
 		public static void DeleteContacts(int IdAppUserContext, IEnumerable<CrmContact> ToBeDeletedInCrm )
         {
-
-			Parallel.ForEach(ToBeDeletedInCrm, contact =>
+	        foreach (var contact in ToBeDeletedInCrm)
 			{
 				DeleteContact(IdAppUserContext, contact.IdContact, DateTime.Now);
-			});
+			}
         }
         #endregion
     }

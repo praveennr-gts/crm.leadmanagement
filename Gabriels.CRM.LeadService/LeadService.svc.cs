@@ -61,11 +61,11 @@ namespace Gabriels.CRM.LeadService
 					jsonSerializer.WriteObject(ms, ztcLead);
 					ztcPosted = Encoding.Default.GetString(ms.ToArray());
 				}
-				ExceptionLogger.LogException(new CRMException(String.Format("ZTCLeadData {0}", ztcPosted)));
+				ExceptionLogger.LogInfo(new CRMException(String.Format("ZTCLeadData {0}", ztcPosted)));
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogException(new CRMException("Logging ZtcLead exception", ex));
+				ExceptionLogger.LogException(new CRMException("CRMPostZtcLead", ex));
 				// we should try to process lead anyways
 			}
 
@@ -80,7 +80,8 @@ namespace Gabriels.CRM.LeadService
 					return LeadDAL.ProcessLead(ztcLead);
 				}
 
-				ExceptionLogger.LogException(new CRMException(String.Format("Invalid ZTCLeadData {0}", ztcPosted)));
+				ExceptionLogger.LogInfo(new CRMException(String.Format("Invalid ZTCLeadData {0}", ztcPosted)));
+
 				return new ResponseMessage { Success = false, Message = "Invalid ZTCLeadData" };
 
 			}
@@ -129,7 +130,7 @@ namespace Gabriels.CRM.LeadService
 			catch (Exception ex)
 			{
 				const string message = "Could not process the request!";
-				ExceptionLogger.LogException(new CRMException(message, ex), true);
+				ExceptionLogger.LogException(new CRMException(message, ex));
 				response.Message = $"{message} {Environment.NewLine} {ex.Message}";
 			}
 
@@ -206,7 +207,7 @@ namespace Gabriels.CRM.LeadService
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogException(new CRMException($"{postData} - Validate() function error", ex), true);
+				ExceptionLogger.LogException(new CRMException($"{postData} - Validate() function error", ex));
 				return false;
 			}
 

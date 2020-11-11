@@ -103,11 +103,6 @@ namespace Gabriels.CRM.LeadManagement
 			};
 			try
 			{
-				var parametersValues = string.Join(",", parameters.Where(
-						sqlParameter => sqlParameter.Value != null).Select(parameter =>
-						$" {parameter.ParameterName}='{((parameter.Value != null) ? parameter.Value.ToString() : "null")}'")
-					.ToArray());
-				ExceptionLogger.LogException(new CRMException(parametersValues));
 				var newRecurringEvent = DbHelperSQL.RunProcedure("usp_CRM_CreateCalendarRecurringEvent", parameters,
 					"RecurringEvent");
 				if (newRecurringEvent != null)

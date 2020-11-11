@@ -24,9 +24,29 @@ BEGIN
 	DECLARE @RegionAccountHierarchy TABLE (
 		AccountHierarchy NVARCHAR(300)
 		,IdAccountGroup INT
+		,RegionName VARCHAR(50)
+		)
+	DECLARE @DERegionAccountHierarchy TABLE (
+		AccountHierarchy NVARCHAR(300)
+		,IdAccountGroup INT
 		)
 
 	INSERT INTO @RegionAccountHierarchy (
+		AccountHierarchy
+		,IdAccountGroup
+		,RegionName
+		)
+	SELECT A.AccountHierarchy
+		,A.IdAccountGroup
+		,C.RegionName
+	FROM Cache_ParentAccounts A WITH (NOLOCK)
+	INNER JOIN RegionAccountsLink B ON A.IdAccountGroup = B.IdAccountGroup
+		AND A.IdAccount = B.IdAccount
+	INNER JOIN Regions C ON B.IdRegion = c.IdRegion
+	WHERE A.IdAccountGroup = @IdAccountGroup
+		AND B.IdRegion = @IdRegion
+
+	INSERT INTO @DERegionAccountHierarchy (
 		AccountHierarchy
 		,IdAccountGroup
 		)
@@ -35,8 +55,14 @@ BEGIN
 	FROM Cache_ParentAccounts A WITH (NOLOCK)
 	INNER JOIN RegionAccountsLink B ON A.IdAccountGroup = B.IdAccountGroup
 		AND A.IdAccount = B.IdAccount
+	INNER JOIN Regions C ON B.IdRegion = c.IdRegion
 	WHERE A.IdAccountGroup = @IdAccountGroup
-		AND B.IdRegion = @IdRegion
+		AND C.RegionName IN (
+			'Brooklyn'
+			,'Long Island'
+			,'Westchester'
+			,'Hamptons'
+			)
 
 	SELECT @AccountHierarchy = AccountHierarchy
 	FROM AppUser_Contexts
@@ -59,12 +85,17 @@ BEGIN
 	FROM #AccountValues
 	WHERE IdNo = 2
 
-	SELECT a.*
+	SELECT DISTINCT a.*
 	INTO #AppUser
 	FROM dbo.vw_AppUser_AppUserContexts a
 	INNER JOIN Cache_ParentAccounts b ON a.IdAccountGroup = b.IdAccountGroup
 		AND a.IdAccount = b.IdAccount
 	LEFT JOIN @RegionAccountHierarchy AH ON AH.IdAccountGroup = b.IdAccountGroup
+	LEFT JOIN @DERegionAccountHierarchy DAH ON DAH.IdAccountGroup = b.IdAccountGroup
+		AND (
+			b.AccountHierarchy LIKE DAH.AccountHierarchy + '/%'
+			OR b.AccountHierarchy = DAH.AccountHierarchy
+			)
 	WHERE a.RecordType = 2
 		AND a.AccountHierarchy LIKE @AccountHierarchy + '%'
 		AND a.Active = 'Y'
@@ -73,7 +104,29 @@ BEGIN
 			ISNULL(@IdRegion, '') = ''
 			OR (
 				ISNULL(@IdRegion, '') <> ''
-				AND b.AccountHierarchy LIKE AH.AccountHierarchy + '%'
+				AND (
+					(
+						AH.RegionName IN (
+							'NewYork City'
+							,'New York State'
+							)
+						AND (
+							b.AccountHierarchy LIKE AH.AccountHierarchy + '/%'
+							OR b.AccountHierarchy = AH.AccountHierarchy
+							)
+						AND DAH.AccountHierarchy IS NULL
+						)
+					OR (
+						AH.RegionName NOT IN (
+							'NewYork City'
+							,'New York State'
+							)
+						AND (
+							b.AccountHierarchy LIKE AH.AccountHierarchy + '/%'
+							OR b.AccountHierarchy = AH.AccountHierarchy
+							)
+						)
+					)
 				)
 			)
 		AND a.IdAccount = ISNULL(@IdAccount1, a.IdAccount)
@@ -254,14 +307,14 @@ BEGIN
 			)
 		)
 
-	SELECT ISNULL(EmailTemplatesCreated,0) AS [# Email Templates Created]
-		,ISNULL(EmailSent,0) AS [# Sent]
-		,ISNULL(EmailUnSubscribed,0) AS [# Unsubscribed]
-		,ISNULL(EmailBounced,0) AS [# Bounced]
-		,ISNULL(SocialMediaTemplatesCreated,0) AS [# Social Media Templates Created]
-		,ISNULL(SocialMediaTemplatesDownLoaded,0) AS [# Social Media Templates Downloaded]
-		,ISNULL(PropertyWebsiteTotal,0) AS [# Property Websites]
-		,ISNULL(PropertyWebsiteDomain,0) AS [# Custom Domains]
+	SELECT ISNULL(EmailTemplatesCreated, 0) AS [# Email Templates Created]
+		,ISNULL(EmailSent, 0) AS [# Sent]
+		,ISNULL(EmailUnSubscribed, 0) AS [# Unsubscribed]
+		,ISNULL(EmailBounced, 0) AS [# Bounced]
+		,ISNULL(SocialMediaTemplatesCreated, 0) AS [# Social Media Templates Created]
+		,ISNULL(SocialMediaTemplatesDownLoaded, 0) AS [# Social Media Templates Downloaded]
+		,ISNULL(PropertyWebsiteTotal, 0) AS [# Property Websites]
+		,ISNULL(PropertyWebsiteDomain, 0) AS [# Custom Domains]
 	FROM #FinalTable
 	ORDER BY IdNo
 END

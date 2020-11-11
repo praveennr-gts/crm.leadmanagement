@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_GetContactById') IS NOT NULL
-	DROP PROCEDURE usp_CRM_GetContactById
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_GetContactById] @IdContact INT
+CREATE OR ALTER  PROCEDURE [dbo].[usp_CRM_GetContactById] @IdContact INT
 	,@IdAppUserContext INT = NULL
 	,@AllowAgentAccessBrokerContacts CHAR(1) = 'N'
 	,@IncludeCustomerInfo BIT = 0
@@ -221,6 +217,7 @@ BEGIN
 			,AgentName = ISNULL(cag.AgentNameFirst, '') + ' ' + ISNULL(cag.AgentNameLast, '')
 			,FirstName = ISNULL(a.FirstName, '')
 			,LastName = ISNULL(a.LastName, '')
+			,ContactFirstName = ISNULL(a.FirstName, '')
 			,Email = cee.Email
 			,Phone = cp.Phone
 			,ExtraInfo = a.ExtraInfo
@@ -562,17 +559,17 @@ BEGIN
 
 	IF (@IsAdminMode = 0)
 		EXEC usp_CRM_GetContactCalendarEvents @IdContact
-			,@AuthenticationToken
+			,@IdAppUserContext
 
 	IF (@IsAdminMode = 0)
 		EXEC usp_CRM_GetCampaignByIdLead @IdLead
 			,10
-			,@AuthenticationToken
+			,@IdAppUserContext
 
 	IF (@IsAdminMode = 0)
 		EXEC usp_CRM_GetCampaignByIdLead @IdLead
 			,50
-			,@AuthenticationToken
+			,@IdAppUserContext
 
 	IF (@IsAdminMode = 0)
 		EXEC usp_CRM_GetLeadActivities @IdLead

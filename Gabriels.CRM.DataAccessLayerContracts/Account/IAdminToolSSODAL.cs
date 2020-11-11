@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 namespace Gabriels.CRM.DataAccessLayer.Account
 {
 	[Intercept(InterceptorService.Security)]
-	[Intercept(InterceptorService.Tracing)]
+	[Intercept(InterceptorService.Logging)]
 	public interface IAdminToolSSODAL
 	{
 		Task<AdminToolTokenInfo> GetTokenInfo(string url);

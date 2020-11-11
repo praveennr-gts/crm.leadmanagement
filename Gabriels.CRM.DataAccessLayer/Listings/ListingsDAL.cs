@@ -276,36 +276,32 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 			else
 			{
 				queryContainer = SetAccountHierarchyIdClientFilter(accountHierarchyList, idClients, listingsQueryType);
-			}
 
-			var onlyBrokerListings = false;
-			if (filters.ContainsKey("onlycompanylistings") &&
-			    bool.TryParse(filters["onlycompanylistings"].ToString(), out var onlyCompanyListings) &&
-			    onlyCompanyListings ||
-				filters.ContainsKey("onlybrokerlistings") &&
-				bool.TryParse(filters["onlybrokerlistings"].ToString(), out onlyBrokerListings) &&
-				onlyBrokerListings)
-			{
-				var companyListingsQuery = _listingSearchFilterProvider.GetDataSourceTypeFilter("Broker Listings");
-
-				if (!onlyBrokerListings)
+				bool onlyCompanyListings = filters.ContainsKey("onlycompanylistings") && bool.TryParse(filters["onlycompanylistings"].ToString(), out onlyCompanyListings);
+				bool onlyBrokerListings = filters.ContainsKey("onlybrokerlistings") && bool.TryParse(filters["onlybrokerlistings"].ToString(), out onlyBrokerListings);
+				if (onlyCompanyListings || onlyBrokerListings)
 				{
-					companyListingsQuery = companyListingsQuery ||
-					                       _listingSearchFilterProvider.GetExistBrokerIdFilter(true) ||
-					                       _listingSearchFilterProvider.GetExistAgentIdFilter(true);
+					var companyListingsQuery = _listingSearchFilterProvider.GetDataSourceTypeFilter("Broker Listings");
+
+					if (!onlyBrokerListings)
+					{
+						companyListingsQuery = companyListingsQuery ||
+						                       _listingSearchFilterProvider.GetExistBrokerIdFilter(true) ||
+						                       _listingSearchFilterProvider.GetExistAgentIdFilter(true);
+					}
+
+					queryContainer = queryContainer && companyListingsQuery;
 				}
 
-				queryContainer = queryContainer && companyListingsQuery;
-			}
-				
 
-			bool onlyMlsListings;
-			if (filters.ContainsKey("onlymlslistings") &&
-				bool.TryParse(filters["onlymlslistings"].ToString(), out onlyMlsListings) && onlyMlsListings)
-				queryContainer = queryContainer &&
-								_listingSearchFilterProvider.GetDataSourceTypeFilter("Local MLS Listings") &&
-								_listingSearchFilterProvider.GetExistBrokerIdFilter(false) &&
-								_listingSearchFilterProvider.GetExistAgentIdFilter(false);
+				bool onlyMlsListings;
+				if (filters.ContainsKey("onlymlslistings") &&
+				    bool.TryParse(filters["onlymlslistings"].ToString(), out onlyMlsListings) && onlyMlsListings)
+					queryContainer = queryContainer &&
+					                 _listingSearchFilterProvider.GetDataSourceTypeFilter("Local MLS Listings") &&
+					                 _listingSearchFilterProvider.GetExistBrokerIdFilter(false) &&
+					                 _listingSearchFilterProvider.GetExistAgentIdFilter(false);
+			}
 
 			if (filters.ContainsKey("channel"))
 			{
@@ -753,8 +749,10 @@ namespace Gabriels.CRM.DataAccessLayer.Listings
 
 				if (!result.IsValid)
 				{
-					throw new CRMException(result.DebugInformation, result.OriginalException);
+					throw new CRMException($"ElasticSearch DebugInformation: {result.DebugInformation}", result.OriginalException);
 				}
+
+				ExceptionLogger.LogInfo(new CRMException($"ElasticSearch DebugInformation: {result.DebugInformation}"));
 
 				var listingsWithIds = result.Hits.Select(l =>
 				{

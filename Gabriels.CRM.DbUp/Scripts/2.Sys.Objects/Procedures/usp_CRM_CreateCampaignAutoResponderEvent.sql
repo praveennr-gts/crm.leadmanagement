@@ -32,6 +32,7 @@ BEGIN
 		,@DefaultBCC VARCHAR(200)
 		,@ActivityComments VARCHAR(4000)
 		,@IdCampaign INT
+		,@AuthenticationToken VARCHAR(500)
 		,@LeadSource VARCHAR(200)
 		,@AccountHierarchy NVARCHAR(200)
 		,@IdAppUserContext INT
@@ -147,6 +148,33 @@ BEGIN
 		SET @Body = REPLACE(REPLACE(REPLACE(REPLACE(@Body, '{{LeadSource}}', ISNULL(@LeadSource, '')), '{{PropertyAddress}}', ISNULL(@Address, '')), '{{ListingDetails}}', ISNULL(@Title, '')), '{{SeoURL}}', ISNULL(@SEOUrl, ''))
 		SET @ActivityComments = 'Autoresponder - ' + @EventName
 
+		SELECT @IdAppUserContext = IdAppUserContext
+		FROM dbo.AppUser_Contexts WITH (NOLOCK)
+		WHERE dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @PrimaryAccount
+			AND IdAccountGroup = @IdAccountGroup
+			AND IdAgent = @IdAgent
+
+		IF @IdAccountGroup = 10
+			AND @PrimaryAccount = 83246
+			AND ISNULL(@IdAppUserContext, '') = ''
+			SET @IdAppUserContext = 4707
+
+		IF ISNULL(@IdAppUserContext, '') = ''
+			SELECT @IdAppUserContext = IdAppUserContext
+			FROM dbo.AppUser_Contexts WITH (NOLOCK)
+			WHERE (
+					(
+						IdAccount = @PrimaryAccount
+						AND IdAccountGroup = @IdAccountGroup
+						AND RecordType = 3
+						)
+					OR (
+						IdAccount = 0
+						AND IdAccountGroup = @IdAccountGroup
+						AND RecordType = 4
+						)
+					)
+
 		--------------------------------------------
 		-- Create Campaign
 		--------------------------------------------
@@ -158,6 +186,7 @@ BEGIN
 			,CreatedBy
 			,IdCampaignType
 			,AccountHierarchy
+			,IdAppUserContext
 			)
 		VALUES (
 			ISNULL('[' + @Name + '] ', '') + @EventName
@@ -172,15 +201,40 @@ BEGIN
 			,--CreatedBy
 			100 --IdCampaignType: New Lead Email Validation Type
 			,@AccountHierarchy
+			,@IdAppUserContext
 			)
 
 		SET @IdCampaign = SCOPE_IDENTITY()
 
-		SELECT @IdAppUserContext = IdAppUserContext
-		FROM AppUser_Contexts WITH (NOLOCK)
+		SELECT @AuthenticationToken = AuthenticationToken
+		FROM dbo.AppUser WITH (NOLOCK)
 		WHERE dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @PrimaryAccount
 			AND IdAccountGroup = @IdAccountGroup
-			AND IdAgent = @IdAgent
+			AND IdRecord = @IdAgent
+
+		IF @IdAccountGroup = 10
+			AND @PrimaryAccount = 83246
+			AND ISNULL(@AuthenticationToken, '') = ''
+			SET @AuthenticationToken = 'B05D063A-BF5C-4A1D-BC8E-F11A8C8887F8'
+
+		IF ISNULL(@AuthenticationToken, '') = ''
+			SELECT @AuthenticationToken = AuthenticationToken
+			FROM dbo.AppUser WITH (NOLOCK)
+			WHERE (
+					(
+						IdAccount = @PrimaryAccount
+						AND IdAccountGroup = @IdAccountGroup
+						AND RecordType = 3
+						)
+					OR (
+						IdAccount = 0
+						AND IdAccountGroup = @IdAccountGroup
+						AND RecordType = 4
+						)
+					)
+
+		IF @IdAccountGroup = 567
+			SET @AuthenticationToken = '8D956F87-7072-4345-A768-89C962CC58F9'
 
 		EXEC dbo.usp_Utility_PushDripCampaignQueue @IdContacts = @IdContact
 			,-- varchar(max)
@@ -192,7 +246,7 @@ BEGIN
 			,-- varchar(max)
 			@IncludeChildrenContactsOnly = 'N'
 			,-- char(1)
-			@IdAppUserContext = @IdAppUserContext
+			@AuthenticationToken = @AuthenticationToken
 			,-- varchar(500)
 			@IdCampaign = @IdCampaign
 			,--Identity of Campaign , -- int

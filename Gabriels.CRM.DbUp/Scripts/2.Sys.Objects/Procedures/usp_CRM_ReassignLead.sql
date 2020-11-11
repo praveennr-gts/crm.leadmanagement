@@ -264,7 +264,7 @@ BEGIN
 			,@IdRecord = ''
 			,@Comments = @Comments
 			,@IdContact = @IdContact
-			,@IdAppUserContext = @IdAppUserContext
+			,@IdAppUser = @IdAppUser
 
 	IF ISNULL(@IdAgentOld, '') <> ISNULL(@IdAgent, '')
 		OR @ShouldNotifyAgentByEmail = 'Y'
@@ -397,6 +397,7 @@ BEGIN
 			,@Comments = 'Automated Lead Routing Canceled. Agent was assigned manually.'
 	END
 END
+
 GO
 
 GRANT EXEC

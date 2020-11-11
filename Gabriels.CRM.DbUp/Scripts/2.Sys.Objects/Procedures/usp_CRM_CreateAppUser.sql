@@ -103,6 +103,10 @@ BEGIN
 			,[FirstName]
 			,[LastName]
 			,[Password]
+,[IdAccount]
+			,[IdAccountGroup]
+			,[IdRecord]
+			,[RecordType]
 			,[DateCreated]
 			,[AuthenticationToken]
 			,[LeadRoutingEnabled]
@@ -115,13 +119,20 @@ BEGIN
 			,[TwitterUrl]
 			,[LinkedInUrl]
 			,[RealtorProfileUrl]
+,[GTSAgentId]
+			,[AccountHierarchy]
 			,[AuthorizeLoginAs]
 			)
 		SELECT [Email] = @Email
 			,[FirstName] = @FirstName
 			,[LastName] = ISNULL(@LastName, '')
 			,[Password] = @Password
-			,[DateCreated] = GETDATE()
+			,[IdAccount] = @IdAccount
+			,[IdAccountGroup] = @IdAccountGroup
+			,[IdRecord] = LOWER(@IdRecord)
+			,[RecordType] = 2
+			,-- ONLY AGENT will be created.
+			[DateCreated] = GETDATE()
 			,[AuthenticationToken] = NEWID()
 			,[LeadRoutingEnabled] = @LeadRoutingEnabled
 			,[IdNotificationPreference] = @IdNotificationPreference
@@ -133,6 +144,8 @@ BEGIN
 			,[TwitterUrl] = @TwitterUrl
 			,[LinkedInUrl] = @LinkedInUrl
 			,[RealtorProfileUrl] = @RealtorProfileUrl
+,[GTSAgentID] = @GTSAgentID
+			,[AccountHierarchy] = @AccountHierarchy
 			,[AuthorizeLoginAs] = @AuthorizeLoginAs
 	END
 
@@ -256,6 +269,9 @@ BEGIN
 		END
 	END
 END
+
+GO
+
 GRANT EXEC
 	ON [dbo].usp_CRM_CreateAppUser
 	TO [crm]

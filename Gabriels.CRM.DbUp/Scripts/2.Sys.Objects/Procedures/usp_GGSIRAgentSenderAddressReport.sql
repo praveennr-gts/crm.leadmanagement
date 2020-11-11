@@ -25,7 +25,7 @@ SELECT AgentName   = ISNULL(AgentNameFirst, '')+' '+ISNULL(AgentNameLast, ''),
        IdWebsite  = A.IdWebsite INTO #TEMP
 FROM crm.dbo.Cache_Agent A
 INNER JOIN  crm.dbo.[vw_AppUser_AppUserContexts] B
-ON A.IdAgent = B.IdRecord AND a.IdAccount=b.IdAccount AND A.IdAccountGroup = b.IdAccountGroup 
+ON A.IdAgent = B.IdAgent AND a.IdAccount=b.IdAccount AND A.IdAccountGroup = b.IdAccountGroup 
 WHERE a.IdWebsite=@IdWebsite AND
  dbo.udf_CRM_GetPrimaryAccount(b.IdAccountGroup,b.IdAccount)=@IdAccount AND b.IdAccountGroup =@IdAccountgroup
 

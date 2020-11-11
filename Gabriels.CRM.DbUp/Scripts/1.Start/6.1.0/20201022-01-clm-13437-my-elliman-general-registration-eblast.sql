@@ -1,0 +1,10 @@
+IF NOT EXISTS (
+		SELECT TOP 1 1
+		FROM INFORMATION_SCHEMA.COLUMNS
+		WHERE TABLE_NAME = 'Configuration_MyPortfolioUsers'
+			AND COLUMN_NAME = 'IdTag'
+		)
+BEGIN
+	ALTER TABLE Configuration_MyPortfolioUsers ADD IdTag INT
+END
+GO

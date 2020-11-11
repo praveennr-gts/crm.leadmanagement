@@ -32,6 +32,8 @@ BEGIN
 		,@PartialProcessStatus INT
 		,@MaxAllowedRecords INT = 100
 		,@TotalCount INT
+		,@RecordType INT
+		,@ParentRole INT = 0
 	DECLARE @ChildRoles TABLE (IdAgent NVARCHAR(50))
 	DECLARE @IdCampaigns_OUT TABLE (IdCampaign INT)
 
@@ -43,6 +45,8 @@ BEGIN
 		,@IdAppUser = A.IdAppUser
 		,@IdAgent = CA.IdAgent
 		,@AccountHierarchy = A.AccountHierarchy
+		,@RecordType = A.RecordType
+
 	FROM vw_AppUser_AppUserContexts A
 	LEFT JOIN Cache_Agent CA WITH (NOLOCK) ON CA.IdAgent = A.IdAgent
 		AND CA.IdAccountGroup = A.IdAccountGroup
@@ -76,6 +80,11 @@ BEGIN
 							END
 					END
 
+			IF (@ChildRole = 'Clearing Center Consultant')
+			BEGIN
+				SET @ParentRole = 1
+			END
+
 			IF (@ChildRole IS NOT NULL)
 			BEGIN
 				SET @IsSecondaryOwners = 1
@@ -89,6 +98,18 @@ BEGIN
 					AND AC.IdAccountGroup = @IdAccountGroup
 					AND R.IdWebsite = @IdWebsite
 					AND R.RoleName = @ChildRole
+
+				UNION ALL
+
+				SELECT AC.IdAgent
+				FROM vw_AppUser_AppUserContexts AC WITH (NOLOCK)
+				INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
+				INNER JOIN Roles R WITH (NOLOCK) ON ACR.IdRole = R.IdRole
+				WHERE AC.Active = 'Y'
+					AND AC.IdAccountGroup = @IdAccountGroup
+					AND R.IdWebsite = @IdWebsite
+					AND R.RoleName = 'City Realty Consultant'
+					AND @ParentRole = 1
 			END
 		END
 	END
@@ -143,6 +164,8 @@ BEGIN
 			AND @IsSecondaryOwners = 1
 		LEFT JOIN @ChildRoles CR ON (
 				CS.IdAgent = CR.IdAgent
+				OR (@ParentRole = 1 AND ISNULL(CS.IdAgent,'') = '')
+				OR (@ParentRole = 0 AND ISNULL(CS.IdAgent,'') = '' AND CS.AssignmentType = 'city-realty')
 				OR b.CreatedBy = CR.IdAgent
 				)
 			AND @IsSecondaryOwners = 1
@@ -190,7 +213,8 @@ BEGIN
 				) AS RowNumber
 		INTO #MassEmailCampaigns
 		FROM dbo.Campaign a WITH (NOLOCK)
-		INNER JOIN dbo.AppUser_Contexts b WITH (NOLOCK) ON a.IdAppUser = b.IdAppUser AND b.IsActive=1
+		INNER JOIN dbo.AppUser_Contexts b WITH (NOLOCK) 
+		ON a.IdAppUser = b.IdAppUser AND b.IsDefault = 1
 		INNER JOIN dbo.Queue_DripEmail qd WITH (NOLOCK) ON a.IdCampaign = qd.IdCampaign
 		LEFT JOIN @ChildRoles CR ON CR.IdAgent = a.CreatedBy
 		WHERE (
@@ -198,13 +222,13 @@ BEGIN
 					(a.CreatedBy = ISNULL(@IdAgent, a.CreatedBy))
 					AND @IsSecondaryOwners = 0
 					)
-				OR qd.AuthenticationToken = @AuthenticationToken
+				OR a.IdAppUserContext = @IdAppUserContext
 				OR CR.IdAgent IS NOT NULL
 				)
 			AND ISNULL(a.IdAccountGroup, @IdAccountGroup) = @IdAccountGroup
 			AND b.IdAccountGroup = @IdAccountGroup
 			AND (
-				b.IdAccount = @IdAccount
+				a.IdAccount = @IdAccount
 				OR @IdAccount = 0
 				OR a.AccountHierarchy LIKE @AccountHierarchy + '%'
 				)
@@ -318,6 +342,8 @@ BEGIN
 		LEFT JOIN ContactSecondaryOwners CS WITH (NOLOCK) ON CS.IdContact = ct.IdContact
 			AND @IsSecondaryOwners = 1
 		LEFT JOIN @ChildRoles CR ON CR.IdAgent = CS.IdAgent
+								OR (@ParentRole = 1 AND ISNULL(CS.IdAgent,'') = '')
+								OR (@ParentRole = 0 AND ISNULL(CS.IdAgent,'') = '' AND CS.AssignmentType = 'city-realty')
 		LEFT JOIN EmailTemplate el ON a.IdTemplate = el.IdEmailTemplate
 		WHERE (
 				(
@@ -477,6 +503,8 @@ BEGIN
 		ORDER BY a.Name
 	END
 END
+
+GO
 
 GRANT EXEC
 	ON [dbo].usp_CRM_GetCampaigns

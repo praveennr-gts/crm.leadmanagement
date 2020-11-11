@@ -7,7 +7,7 @@ using Gabriels.CRM.Common.Logging;
 namespace Gabriels.CRM.Common.Interceptors
 {
 	[Serializable]
-	public class AsyncTracingInterceptor : IAsyncTracingInterceptor
+	public class AsyncLoggingInterceptor : IAsyncLoggingInterceptor
 	{
 		public void InterceptSynchronous(IInvocation invocation)
 		{
@@ -34,6 +34,8 @@ namespace Gabriels.CRM.Common.Interceptors
 
 		private async Task InternalInterceptAsynchronous(IInvocation invocation)
 		{
+			ExceptionLogger.LogInfo(() => GetInvocationDetails(invocation));
+
 			try
 			{
 				invocation.Proceed();
@@ -51,6 +53,8 @@ namespace Gabriels.CRM.Common.Interceptors
 
 		private async Task<TResult> InternalInterceptAsynchronous<TResult>(IInvocation invocation)
 		{
+			ExceptionLogger.LogInfo(() => GetInvocationDetails(invocation));
+
 			try
 			{
 				invocation.Proceed();
@@ -63,7 +67,7 @@ namespace Gabriels.CRM.Common.Interceptors
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogException(new CRMException(GetInvocationDetails(invocation)));
+				ExceptionLogger.LogException(new CRMException(GetInvocationDetails(invocation), ex));
 				throw;
 			}
 		}

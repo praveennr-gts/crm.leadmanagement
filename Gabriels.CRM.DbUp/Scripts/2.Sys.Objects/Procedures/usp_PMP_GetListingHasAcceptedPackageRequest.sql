@@ -8,16 +8,18 @@ IF OBJECT_ID('usp_PMP_GetListingHasAcceptedPackageRequest') IS NOT NULL
 GO
 
 CREATE PROCEDURE [dbo].[usp_PMP_GetListingHasAcceptedPackageRequest]
-@IdAppUser INT,
+@IdAppUserContext INT,
 @Idlisting VARCHAR(30)
 AS
 BEGIN
 
 	SET NOCOUNT ON;
 
-	DECLARE @IdRecordType INT
+	DECLARE @IdRecordType INT, @IdAppUser INT
+	
+	SET @IdAppuser  = (SELECT IdAppuser FROM AppUser_Contexts WHERE IdAppUserContext = @IdAppUserContext)
 
-	SELECT @IdRecordType=RecordType FROM AppUser where IdAppUser=@IdAppUser
+	SELECT @IdRecordType=RecordType FROM [vw_AppUser_AppUserContexts] where IdAppUserContext=@IdAppUserContext
 
 
 	IF EXISTS(SELECT 1 FROM Project_Tasks WHERE IdTaskType in(3,9) 

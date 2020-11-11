@@ -62,7 +62,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			var updateBulkContactsList = new List<SyncContact>();
 			foreach (var idContact in idContactsList)
 			{
-				var contactInfo = await _contactsDAL.GetContactByIdContactAsync(idContact.Value, user.CurrentContext.IdAppUserContext);
+				var contactInfo = await _contactsDAL.GetContactByIdContactAsync(idContact.Value,
+					user.CurrentContext?.IdAppUserContext);
 
 				var contact = Mapper.Map<Contact>(contactInfo);
 				var syncContact = Mapper.Map<SyncContact>(contact);
