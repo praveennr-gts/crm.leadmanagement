@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_CRM_SaveLead') IS NOT NULL
 	DROP PROCEDURE usp_CRM_SaveLead
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_SaveLead] @IdWebsite INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_SaveLead] @IdWebsite INT
 	,@IdAccount INT
 	,@Name NVARCHAR(100)
 	,@Email NVARCHAR(150)
@@ -1057,6 +1057,7 @@ BEGIN
 							@Channel IN (
 								'VacationRentals'
 								,'Rentals'
+								,'Rented'
 								)
 							OR (
 								ISNULL(@Channel, '') = ''
