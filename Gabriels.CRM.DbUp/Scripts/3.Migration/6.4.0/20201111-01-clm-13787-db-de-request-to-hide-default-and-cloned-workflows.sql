@@ -1,8 +1,4 @@
 UPDATE Configuration_Feature
-SET [Configuration] = dbo.fn_UpdateConfiguration([Configuration], 'enableDisplayDefaultWorkflows', 'true')
-GO
-
-UPDATE Configuration_Feature
 SET [Configuration] = dbo.fn_UpdateConfiguration([Configuration], 'enableDisplayDefaultWorkflows', 'false')
 WHERE IdAccountGroup = 526
 GO
@@ -13,8 +9,8 @@ WHERE IdAccountGroup = 170
 	AND IdAccount = 0
 GO
 
-UPDATE DripMarketingWorkflow
-SET Active = 'N'
+DELETE
+FROM DripMarketingWorkflow
 WHERE IdAccountGroup = 526
-	AND Active = 'Y'
+	AND IdCampaignType = 50
 GO
