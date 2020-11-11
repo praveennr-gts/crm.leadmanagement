@@ -32,11 +32,11 @@ namespace Gabriels.CRM.Common
 
 			builder.RegisterType<AsyncSecurityInterceptor>().As<IAsyncSecurityInterceptor>().SingleInstance();
 			builder.RegisterType<AsyncCachingInterceptor>().As<IAsyncCachingInterceptor>().SingleInstance();
-			builder.RegisterType<AsyncTracingInterceptor>().As<IAsyncTracingInterceptor>().SingleInstance();
+			builder.RegisterType<AsyncLoggingInterceptor>().As<IAsyncLoggingInterceptor>().SingleInstance();
 			
 			builder.RegisterType<SecurityInterceptor>().Named<IInterceptor>(InterceptorService.Security).SingleInstance();
 			builder.RegisterType<CachingInterceptor>().Named<IInterceptor>(InterceptorService.Caching).SingleInstance();
-			builder.RegisterType<TracingInterceptor>().Named<IInterceptor>(InterceptorService.Tracing).SingleInstance();
+			builder.RegisterType<LoggingInterceptor>().Named<IInterceptor>(InterceptorService.Logging).SingleInstance();
 
 			builder.RegisterType<AuthenticationAttributeValidator>();
 			builder.RegisterType<AuthorizationAttributeValidator>();

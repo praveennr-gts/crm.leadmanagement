@@ -8,7 +8,7 @@ IF OBJECT_ID('usp_Utility_GetAgentByIdAgentOrAuthenticationToken') IS NOT NULL
 	DROP PROCEDURE usp_Utility_GetAgentByIdAgentOrAuthenticationToken
 GO
 
-CREATE PROCEDURE [dbo].[usp_Utility_GetAgentByIdAgentOrAuthenticationToken] @AuthenticationToken VARCHAR(500)
+CREATE  PROCEDURE [dbo].[usp_Utility_GetAgentByIdAgentOrAuthenticationToken] @AuthenticationToken VARCHAR(500)
 	,@IdAgent VARCHAR(50) = NULL
 AS
 BEGIN
@@ -115,7 +115,7 @@ BEGIN
 		,@AuthorizeLogInAs = AuthorizeLogInAs
 		,@ProfileRoundelImageUrl = b.ProfileRoundelImageUrl
 	FROM dbo.AppUser a WITH (NOLOCK)
-	INNER JOIN AppUser_Contexts ac WITH (NOLOCK) ON a.IdAppUser = ac.IdAppUser AND ac.IsActive=1
+	INNER JOIN AppUser_Contexts ac WITH (NOLOCK) ON a.IdAppUser = ac.IdAppUser AND 1=CASE WHEN ac.IsActive=1 THEN 1 ELSE ac.IsDefault END
 	LEFT JOIN dbo.AppUser_ProfileInfo b WITH (NOLOCK) ON a.IdAppUser = b.IdAppUser
 	LEFT JOIN dbo.AppUser_Features c WITH (NOLOCK) ON a.IdAppUser = c.IdAppUser
 	WHERE AuthenticationToken = @AuthenticationToken
@@ -653,6 +653,7 @@ s have earned us a reputation as skilled property consultants with an effective 
 		END
 	END
 END
+
 GO
 
 GRANT EXEC

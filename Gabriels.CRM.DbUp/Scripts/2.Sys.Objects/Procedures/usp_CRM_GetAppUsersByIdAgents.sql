@@ -13,7 +13,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_GetAppUsersByIdAgents]
 AS
 BEGIN
 	SELECT *,
-		IdAgent,
+		IdAgent IdRecord,
 		FirstName + ' ' + LastName AS  AgentName 
 	FROM dbo.vw_AppUser_AppUserContexts
 	WHERE IdAgent IN (

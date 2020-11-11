@@ -15,6 +15,16 @@ AS
 BEGIN
 	DECLARE @WebsiteUrl VARCHAR(500)
 
+	CREATE TABLE #GetAgents(Id INT Identity(1,1), IdAgent VARCHAR(300), WebsiteUrl VARCHAR(500), IdWebsite INT, ClientIdWebsite INT)
+
+	INSERT INTO #GetAgents(IdAgent, WebsiteUrl, IdWebsite, ClientIdWebsite)
+	SELECT DISTINCT Value, c.WebsiteURL , @IdWebsite, c.ClientIdWebSite 
+	FROM @IdAgents a
+	INNER JOIN Cache_Agent_ContactInfo b
+	ON a.Value = b.IdAgent 
+	INNER JOIN Cache_ParentAccounts c
+	ON b.IdAccount = c.IdAccount AND b.IdAccountGroup = c.IdAccountGroup 
+
 	SELECT @WebsiteUrl = ISNULL(WebsiteUrl, '')
 	FROM Cache_ParentAccounts WITH (NOLOCK)
 	WHERE IdWebsite = @IdWebsite
@@ -39,7 +49,8 @@ BEGIN
 					OR B.ContactWebsite LIKE 'https://%'
 					) THEN B.ContactWebsite WHEN a.AgentUrl LIKE '%http://%'
 				OR a.AgentUrl LIKE '%https://%' THEN a.AgentUrl WHEN ISNULL(adc.AgentUrlAppendValue, '') <> ''
-				AND ISNULL(a.AgentUrl, '') <> '' THEN 'http://' + a.AgentUrl + adc.AgentUrlAppendValue WHEN ISNULL(@WebsiteUrl, '') <> '' THEN 'http://' + @WebsiteUrl + '/associate/' + CONVERT(VARCHAR, @IdWebsite) + '-a-' + a.IdAgent ELSE '' END
+				AND ISNULL(a.AgentUrl, '') <> '' THEN 'http://' + a.AgentUrl + adc.AgentUrlAppendValue 
+				WHEN ISNULL(@WebsiteUrl, '') <> '' THEN 'http://' + GA.WebsiteUrl + '/associate/' + CASE WHEN (GA.IdWebsite <> GA.ClientIdWebsite) THEN CONVERT(VARCHAR, GA.ClientIdWebsite) ELSE CONVERT(VARCHAR, GA.IdWebsite) END + '-a-' + a.IdAgent ELSE '' END
 		,AgentProfile = a.AgentProfile
 		,AgentTitle = a.AgentTitle
 		,AgentDesignation = a.AgentDesignation
@@ -82,6 +93,7 @@ BEGIN
 	LEFT JOIN dbo.AppUser_ProfileInfo API WITH (NOLOCK) ON b.IdAppUser = API.IdAppUser
 	LEFT JOIN [dbo].AgentDesignation AD WITH (NOLOCK) ON a.IdAgent = AD.IdAgent
 	LEFT JOIN dbo.Configuration_AgentData adc WITH (NOLOCK) ON a.IdWebsite = adc.IdWebsite
+	LEFT JOIN #GetAgents GA ON a.IdAgent = GA.IdAgent
 	WHERE (
 			d.IdWebsite = @IdWebsite
 			OR d.ClientIdWebSite = @IdWebsite

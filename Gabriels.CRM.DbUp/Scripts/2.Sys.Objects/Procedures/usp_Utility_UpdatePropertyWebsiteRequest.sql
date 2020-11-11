@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Utility_UpdatePropertyWebsiteRequest') IS NOT NULL
-	DROP PROCEDURE usp_Utility_UpdatePropertyWebsiteRequest
-GO
-
-CREATE PROCEDURE [dbo].[usp_Utility_UpdatePropertyWebsiteRequest] @IdRequest INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_Utility_UpdatePropertyWebsiteRequest] @IdRequest INT
 	,@ResponseLog VARCHAR(MAX)
 	,@ProcessStatus INT
 	,@WebsiteUrl VARCHAR(500)
@@ -18,9 +14,12 @@ CREATE PROCEDURE [dbo].[usp_Utility_UpdatePropertyWebsiteRequest] @IdRequest INT
 AS
 BEGIN
 	IF @RequestType = 3
+		AND @ProcessStatus = 1
 	BEGIN
 		UPDATE PropertyWebsiteRequest
 		SET RequestType = @RequestType
+			,ResponseLog = @ResponseLog
+			,ProcessStatus = @ProcessStatus
 		WHERE IdRequest = @IdRequest
 
 		INSERT INTO Archive_Listing_PropertyWebsite (

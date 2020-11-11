@@ -130,7 +130,7 @@ namespace Gabriels.CRM.LeadService
 			catch (Exception ex)
 			{
 				const string message = "Could not process the request!";
-				ExceptionLogger.LogException(new CRMException(message, ex), true);
+				ExceptionLogger.LogException(new CRMException(message, ex));
 				response.Message = $"{message} {Environment.NewLine} {ex.Message}";
 			}
 
@@ -207,7 +207,7 @@ namespace Gabriels.CRM.LeadService
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogException(new CRMException($"{postData} - Validate() function error", ex), true);
+				ExceptionLogger.LogException(new CRMException($"{postData} - Validate() function error", ex));
 				return false;
 			}
 

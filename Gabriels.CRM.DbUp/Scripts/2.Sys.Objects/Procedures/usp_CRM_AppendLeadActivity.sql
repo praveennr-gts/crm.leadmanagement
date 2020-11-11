@@ -4,25 +4,25 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_AppendLeadActivity') IS NOT NULL
-	DROP PROCEDURE usp_CRM_AppendLeadActivity
-GO
+CREATE
+	OR
 
-CREATE PROCEDURE [dbo].[usp_CRM_AppendLeadActivity]
-	@IdLead INT = NULL,
-	@IdLeadContact INT = NULL, -- use @IdLeadContact to identify the lead for this activity if @IdLead is not available
-	@ActivityType INT,
-	@IdAgent NVARCHAR(50),
-	@IdRecord NVARCHAR(50) = '',
-	@Comments NVARCHAR(MAX),
-	@IdContact INT = NULL, -- which particular children contact is being contacted.
-	@IdAccount INT = NULL,
-	@IdAccountGroup INT = NULL,
-	@IdWebsite INT = NULL,
-	@IdAppUser INT = NULL,
-	@ActivityTypeQuestionAnswerTVP ActivityTypeQuestionAnswerTVP READONLY,
-	@AddedInUI BIT = 0,
-    @IdContactTypeGroups VARCHAR(MAX) = ''	
+ALTER PROCEDURE [dbo].[usp_CRM_AppendLeadActivity] @IdLead INT = NULL
+	,@IdLeadContact INT = NULL
+	,-- use @IdLeadContact to identify the lead for this activity if @IdLead is not available
+	@ActivityType INT
+	,@IdAgent NVARCHAR(50)
+	,@IdRecord NVARCHAR(50) = ''
+	,@Comments NVARCHAR(MAX)
+	,@IdContact INT = NULL
+	,-- which particular children contact is being contacted.
+	@IdAccount INT = NULL
+	,@IdAccountGroup INT = NULL
+	,@IdWebsite INT = NULL
+	,@IdAppUser INT = NULL
+	,@ActivityTypeQuestionAnswerTVP ActivityTypeQuestionAnswerTVP READONLY
+	,@AddedInUI BIT = 0
+	,@IdContactTypeGroups VARCHAR(MAX) = ''
 AS
 BEGIN
 	------------------------------------------------------------------------------------------------------
@@ -73,10 +73,10 @@ BEGIN
 		END
 	END
 
-	IF ISNULL(@IdContact,0)<=0
-	Select @IdContact=IdContact
-	From Lead WITH(NOLOCK)
-	Where IdLead=@IdLead
+	IF ISNULL(@IdContact, 0) <= 0
+		SELECT @IdContact = IdContact
+		FROM Lead WITH (NOLOCK)
+		WHERE IdLead = @IdLead
 
 	------------------------------------------------------------------------------------------------------
 	-- Update Lead
@@ -254,7 +254,7 @@ BEGIN
 						)
 				BEGIN
 					SELECT a.idcontact
-						,a.FirstName+' '+a.LastName as 'Name'
+						,a.FirstName + ' ' + a.LastName AS 'Name'
 						,c.email
 						,con.NAME 'Tag'
 					INTO #tempcontact
@@ -281,7 +281,7 @@ BEGIN
 									FOR XML PATH('')
 									), 1, 1, '')
 
-						SELECT @clientname = FirstName+' '+LastName
+						SELECT @clientname = FirstName + ' ' + LastName
 						FROM dbo.Contact c
 						WHERE IdContact = @idcontact
 
@@ -429,40 +429,110 @@ BEGIN
 		--------------------------------------
 		-- Update Lead Activity
 		--------------------------------------
-		INSERT INTO dbo.LeadActivity (
-			IdLead
-			,ActivityType
-			,IdAgent
-			,DateCreated
-			,Comments
-			,IdContact
-			,IdRecord
-			,IdAppUser
-			)
-		VALUES (
-			@IdLead
-			,-- IdLead - int
-			@ActivityType
-			,-- ActivityType - int
-			@IdAgent
-			,-- IdAgent - nvarchar(50)
-			@ActivityDate
-			,-- DateCreated - datetime
-			@Comments
-			,-- Comments - nvarchar(max)
-			@IdContact
-			,@IdRecord
-			,@IdAppUser
-			)
+		IF EXISTS (
+				SELECT TOP 1 1
+				FROM dbo.Configuration_ActivityLogTag_Mapping
+				WHERE IdWebsite = @IdWebsite
+					AND ActivityType = @ActivityType
+				)
+			AND EXISTS (
+				SELECT TOP 1 1
+				FROM dbo.Lead
+				WHERE IdLead = @IdLead
+					AND LeadFlag = 'Company Lead'
+				)
+		BEGIN
+			INSERT INTO dbo.ContactTag (
+				IdContact
+				,IdTag
+				,Active
+				)
+			SELECT @IdContact
+				,CM.IdTag
+				,1
+			FROM dbo.Configuration_ActivityLogTag_Mapping CM
+			LEFT JOIN dbo.ContactTag CT ON CT.IdContact = @IdContact
+				AND CT.IdTag = CM.IdTag
+				AND CT.Active = 1
+			WHERE CM.IdWebsite = @IdWebsite
+				AND CM.ActivityType = @ActivityType
+				AND CT.IdTag IS NULL
+
+			IF @@ROWCOUNT > 0
+				SELECT @Comments = [Name] + ' Tag Added. ' + ISNULL(@Comments, '')
+				FROM dbo.Configuration_Tags CT
+				INNER JOIN dbo.Configuration_ActivityLogTag_Mapping CM ON CM.IdTag = CT.IdTag
+				WHERE CM.IdWebsite = @IdWebsite
+					AND CM.ActivityType = @ActivityType
+
+			INSERT INTO dbo.LeadActivity (
+				IdLead
+				,ActivityType
+				,IdAgent
+				,DateCreated
+				,Comments
+				,IdContact
+				,IdRecord
+				,IdAppUser
+				)
+			VALUES (
+				@IdLead
+				,-- IdLead - int
+				@ActivityType
+				,-- ActivityType - int
+				@IdAgent
+				,-- IdAgent - nvarchar(50)
+				@ActivityDate
+				,-- DateCreated - datetime
+				@Comments
+				,-- Comments - nvarchar(max)
+				@IdContact
+				,@IdRecord
+				,@IdAppUser
+				)
+		END
+		ELSE
+		BEGIN
+			INSERT INTO dbo.LeadActivity (
+				IdLead
+				,ActivityType
+				,IdAgent
+				,DateCreated
+				,Comments
+				,IdContact
+				,IdRecord
+				,IdAppUser
+				)
+			VALUES (
+				@IdLead
+				,-- IdLead - int
+				@ActivityType
+				,-- ActivityType - int
+				@IdAgent
+				,-- IdAgent - nvarchar(50)
+				@ActivityDate
+				,-- DateCreated - datetime
+				@Comments
+				,-- Comments - nvarchar(max)
+				@IdContact
+				,@IdRecord
+				,@IdAppUser
+				)
+		END
 
 		SET @IdLeadActivity = SCOPE_IDENTITY()
 
-		IF ISNULL(@IdAppUser,0)>0 AND EXISTS(Select Top 1 1 From Lead Where IdLead=@IdLead AND LeadFlag='Company Lead')
-		EXEC usp_CRM_LeadActivity_Notification
-			@IdAccountGroup =@IdAccountGroup,
-			@IdAccount =@IdAccount,
-			@IdActivity =@IdLeadActivity,
-			@IdContact =@IdContact
+		IF ISNULL(@IdAppUser, 0) > 0
+			AND EXISTS (
+				SELECT TOP 1 1
+				FROM Lead
+				WHERE IdLead = @IdLead
+					AND LeadFlag = 'Company Lead'
+				)
+			EXEC usp_CRM_LeadActivity_Notification @IdAccountGroup = @IdAccountGroup
+				,@IdAccount = @IdAccount
+				,@IdActivity = @IdLeadActivity
+				,@IdContact = @IdContact
 
 		SELECT @IdActivityTypeCallPartnerCheckIn = ActivityType
 		FROM ActivityType
@@ -540,7 +610,7 @@ BEGIN
 			END
 		END
 
-		IF @IdWebsite <> 434 
+		IF @IdWebsite <> 434
 		BEGIN
 			IF @ActivityType < 1000
 				AND @ActivityType <> 40
@@ -760,9 +830,9 @@ BEGIN
 
 	RETURN @IdLeadActivity
 END
-
 GO
 
 GRANT EXEC
-	ON [dbo].usp_CRM_AppendLeadActivity
-	TO [crm]
+	ON usp_CRM_AppendLeadActivity
+	TO CRM
+GO

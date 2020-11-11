@@ -97,6 +97,7 @@ BEGIN
 					(
 						IdAccount = @IdAccount
 						OR AccountHierarchy LIKE @AccountHierarchy + '%'
+						OR @AccountHierarchy LIKE AccountHierarchy + '%'
 						OR @ListingDocumentSharing = 1
 						)
 					AND IdAccountGroup = @IdAccountGroup
