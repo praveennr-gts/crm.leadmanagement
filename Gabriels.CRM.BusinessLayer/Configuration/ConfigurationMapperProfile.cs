@@ -8,21 +8,15 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 	{
 		public ConfigurationMapperProfile()
 		{
-			CreateMap<PropertyTypeInfo, PropertyType>();
-			CreateMap<LifeStyleInfo, LifeStyle>();
-			CreateMap<ChannelInfo, Channel>();
-			CreateMap<ClientCustomerTypeInfo, ClientCustomerType>();
-			CreateMap<PropertyDescriptionTypeInfo, PropertyDescriptionType>();
-			CreateMap<ContactSecondaryOwnerConfigurationInfo, ContactSecondaryOwnerConfiguration>();
-			CreateMap<UserStatusInfo, UserStatus>();
-
-			CreateMap<PropertyType, PropertyTypeInfo>();
-			CreateMap<LifeStyle, LifeStyleInfo>();
-			CreateMap<Channel, ChannelInfo>();
-			CreateMap<ClientCustomerType, ClientCustomerTypeInfo>();
-			CreateMap<PropertyDescriptionType, PropertyDescriptionTypeInfo>();
-			CreateMap<PropertyPurpose, PropertyPurposeInfo>();
-			CreateMap<ContactSecondaryOwnerConfiguration, ContactSecondaryOwnerConfigurationInfo>();
+			CreateMap<PropertyTypeInfo, PropertyType>().ReverseMap();
+			CreateMap<LifeStyleInfo, LifeStyle>().ReverseMap();
+			CreateMap<ChannelInfo, Channel>().ReverseMap();
+			CreateMap<ClientCustomerTypeInfo, ClientCustomerType>().ReverseMap();
+			CreateMap<PropertyDescriptionTypeInfo, PropertyDescriptionType>().ReverseMap();
+			CreateMap<ContactSecondaryOwnerConfigurationInfo, ContactSecondaryOwnerConfiguration>().ReverseMap();
+			CreateMap<UserStatusInfo, UserStatus>();				
+						
+			CreateMap<PropertyPurpose, PropertyPurposeInfo>();			
 			CreateMap<FollowUpLeadConfiguration, FollowUpLeadConfigurationInfo>();
 			CreateMap<WidgetConfiguration, WidgetConfigurationInfo>();
 			CreateMap<ValidatorConfiguration, ValidatorConfigurationInfo>();
