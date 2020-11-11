@@ -528,10 +528,18 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 							result.PropertyDescriptionTypes = (await resultSets.ReadAsync<PropertyDescriptionTypeInfo>()).ToList();
 							result.Preference = (await resultSets.ReadAsync<ContactPreferenceInfo>()).FirstOrDefault();
 
-							//TODO: Mihai fix the bulk read
-							result.SellerPreference.ListingPreference = (await resultSets.ReadAsync<BasePreferenceInfo>()).ToList();
-							result.RenterPreference.ListingPreference = (await resultSets.ReadAsync<BasePreferenceInfo>()).ToList();
-							result.LandlordPreference.ListingPreference = (await resultSets.ReadAsync<BasePreferenceInfo>()).ToList();
+							result.SellerPreference = new SellerPreferenceInfo
+							{
+								ListingPreference = (await resultSets.ReadAsync<BasePreferenceInfo>()).ToList()
+							};
+							result.RenterPreference = new RenterPreferenceInfo
+							{
+								ListingPreference = (await resultSets.ReadAsync<BasePreferenceInfo>()).ToList()
+							};
+							result.LandlordPreference = new LandlordPreferenceInfo
+							{
+								ListingPreference = (await resultSets.ReadAsync<BasePreferenceInfo>()).ToList()
+							};
 
 							if (!isAdminMode) result.ContactInquiries = (await resultSets.ReadAsync<ContactInquiryInfo>()).ToList();
 							if (!isAdminMode) result.ChildContacts = (await resultSets.ReadAsync<ContactInfo>()).ToArray();
