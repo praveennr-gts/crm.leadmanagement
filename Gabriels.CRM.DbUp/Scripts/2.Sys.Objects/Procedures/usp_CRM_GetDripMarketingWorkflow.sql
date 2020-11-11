@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_GetDripMarketingWorkflow') IS NOT NULL
-	DROP PROCEDURE usp_CRM_GetDripMarketingWorkflow
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_GetDripMarketingWorkflow] @IdAppUserContext INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetDripMarketingWorkflow] @IdAppUserContext INT
 	,@IdAgent VARCHAR(50) = NULL
 	,@IdCampaignType INT = 50
 AS
@@ -16,6 +12,7 @@ BEGIN
 	DECLARE @AccountHierarchy NVARCHAR(200)
 		,@IdAccountGroup INT
 		,@IdAccount INT
+		,@DisplayDefaultWorkflow BIT = 1
 
 	SELECT @IdAccountGroup = IdAccountgroup
 		,@IdAccount = IdAccount
@@ -26,6 +23,20 @@ BEGIN
 	FROM Cache_ParentAccounts WITH (NOLOCK)
 	WHERE IdAccountGroup = @IdAccountGroup
 		AND IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount)
+
+	IF EXISTS (
+			SELECT TOP 1 1
+			FROM Configuration_Feature
+			WHERE dbo.udf_CRM_GetConfigurationInfoKeyValue([Configuration], 'enableDisplayDefaultWorkflows') = 'false'
+				AND IdAccountGroup = @IdAccountGroup
+				AND (
+					IdAccount = ([dbo].[udf_CRM_GetPrimaryAccount](@IdAccountGroup, @IdAccount))
+					OR IdAccount = 0
+					)
+			)
+	BEGIN
+		SET @DisplayDefaultWorkflow = 0
+	END
 
 	SELECT IdDripMarketingWorkflow
 		,TaskType
@@ -178,7 +189,7 @@ BEGIN
 		AND 1 = CASE 
 			WHEN IdAccountGroup = 0
 				AND IdAccount = 0
-				AND @AccountHierarchy LIKE '170/165/2/169/170' + '%'
+				AND @DisplayDefaultWorkflow = 0
 				THEN 0
 			ELSE 1
 			END
