@@ -4,7 +4,11 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_Utility_PushEmailQueue] @ContactsTVP ContactsTVP READONLY
+IF OBJECT_ID('usp_Utility_PushEmailQueue') IS NOT NULL
+	DROP PROCEDURE usp_Utility_PushEmailQueue
+GO
+
+CREATE PROCEDURE [dbo].[usp_Utility_PushEmailQueue] @ContactsTVP ContactsTVP READONLY
 	,@IdCampaign INT = 0
 	,@IdRecords VARCHAR(MAX) = ''
 	,@IdAgent VARCHAR(50) = ''
@@ -33,42 +37,40 @@ BEGIN
 	-- interfering with SELECT statements.  
 	SET NOCOUNT ON;
 
+
+
 	DECLARE @ServiceUrl VARCHAR(200)
-		,@CRMEnvironment VARCHAR(200)
-		,@EmailEnableTracking VARCHAR(200)
-		,@EmailEnableUnsubscription VARCHAR(200)
-		,@IdLeadActivity INT
-		,@Comments VARCHAR(MAX)
-		,@ActivityType INT = 1160
-		,--Default "Email" Activity  
-		@TrackBody VARCHAR(MAX)
-		,@TrackClick VARCHAR(MAX)
-		,@IdCampaignEmail INT
-		,
-		---@ValidationGuid VARCHAR(200),  
-		@TrackOpen VARCHAR(MAX)
-		,@TrackOpenText VARCHAR(MAX)
-		,@Unsubscribe VARCHAR(MAX) = ''
-		,@UnsubscribeText VARCHAR(MAX) = ''
-		,@IdSMTPConfig INT = 0
-		,@IdEmail INT
-		,@FooterCode NVARCHAR(4000)
-		,@FooterCodeText NVARCHAR(4000)
-		,@FooterChange CHAR(1) = 'N'
-		,@CampaignPublicAccessUrl VARCHAR(500) = 'http://stmservice.crm.gabriels.net/viewInBrowser?accesstoken='
-		,@IdListing VARCHAR(MAX)
-		,@IdLead INT
-		,@RomanYear VARCHAR(100)
-		,@Year VARCHAR(4)
-		,@AccountHierarchy NVARCHAR(400)
-		,@CurrDate VARCHAR(300)
-		,@CurrDay VARCHAR(500)
-		,@CurrDate1 VARCHAR(300)
-		,@Name VARCHAR(800)
-		,@CustomTracking VARCHAR(MAX) = ''
-		,@PrimaryAccount INT
-		,@CampaignName VARCHAR(500)
-		,@UserName VARCHAR(200)
+				,@CRMEnvironment VARCHAR(200)
+				,@EmailEnableTracking VARCHAR(200)
+				,@EmailEnableUnsubscription VARCHAR(200)
+				,@IdLeadActivity INT
+				,@Comments VARCHAR(MAX)
+				,@ActivityType INT = 1160
+				,--Default "Email" Activity  
+				@TrackBody VARCHAR(MAX)
+				,@TrackClick VARCHAR(MAX)
+				,@IdCampaignEmail INT
+				,
+				---@ValidationGuid VARCHAR(200),  
+				@TrackOpen VARCHAR(MAX)
+				,@TrackOpenText VARCHAR(MAX)
+				,@Unsubscribe VARCHAR(MAX) = ''
+				,@UnsubscribeText VARCHAR(MAX) = ''
+				,@IdSMTPConfig INT = 0
+				,@IdEmail INT
+				,@FooterCode NVARCHAR(4000)
+				,@FooterCodeText NVARCHAR(4000)
+				,@FooterChange CHAR(1) = 'N'
+				,@CampaignPublicAccessUrl VARCHAR(500) = 'http://stmservice.crm.gabriels.net/viewInBrowser?accesstoken='
+				,@IdListing VARCHAR(MAX)
+				,@IdLead INT
+				,@RomanYear VARCHAR(100)
+				,@Year VARCHAR(4)
+				,@AccountHierarchy NVARCHAR(400)
+				,@CurrDate VARCHAR(300)
+				,@CurrDay VARCHAR(500)
+				,@CurrDate1 VARCHAR(300)
+				,@Name VARCHAR(800)
 
 	IF (@IsAgentAlert = 0)
 	BEGIN
@@ -111,7 +113,8 @@ BEGIN
 				END
 				ELSE
 					SET @Subject = @Subject + ' Agent'
-			END
+			END		
+			
 
 			SET @RomanYear = (
 					SELECT dbo.fnConvertIntToRoman(YEAR(GETDATE()))
@@ -132,7 +135,6 @@ BEGIN
 					,600
 					,607
 					,605
-					,618
 					)
 			BEGIN
 				SET @Subject = REPLACE(@Subject, '[CurrentDate]', @CurrDate)
@@ -481,40 +483,6 @@ iels.net/viewInBrowser?accesstoken=' + @PublicAccessToken + '">View it in your W
 							END
 					SET @Body = REPLACE(@Body, '(TrackClick)', '')
 					SET @BodyText = REPLACE(@BodyText, '(TrackClick)', '')
-
-					SELECT @PrimaryAccount = IdAccountPrimary
-					FROM ext.vw_Configuration_WebsitePrimaryAccount
-					WHERE IdWebsite = @IdWebsite
-
-					IF (
-							SELECT CRM.dbo.udf_CRM_GetConfigurationInfoKeyValue([configuration], 'enableCustomTracking')
-							FROM ext.vw_Configuration_Feature
-							WHERE IdAccountGroup = @IdAccountGroup
-								AND (
-									(
-										IdAccount = @PrimaryAccount
-										AND @PrimaryAccount IS NOT NULL
-										)
-									OR (
-										IdAccount = 0
-										AND @PrimaryAccount IS NULL
-										)
-									)
-							) = 'true'
-					BEGIN
-						SELECT @CampaignName = C.[Name]
-							,@UserName = A.FirstName + ISNULL(' ' + A.LastName, '')
-						FROM CRM.dbo.Queue_DripEmail Q
-						INNER JOIN CRM.dbo.Campaign C ON C.IdCampaign = Q.IdCampaign
-						INNER JOIN ext.vw_AppUser_AppUserContexts A ON Q.AuthenticationToken = A.AuthenticationToken
-							AND A.DefaultContext = 1
-						WHERE Q.IdCampaign = @IdCampaign
-
-						SELECT @CustomTracking = '?utm_source=velocity&utm_medium=email&utm_campaign=' + REPLACE(ISNULL(@CampaignName, ''), ' ', '%20') + '&utm_content=' + REPLACE(ISNULL(@UserName, ''), ' ', '%20')
-					END
-
-					SET @TrackBody = REPLACE(@TrackBody, '(CustomTracking)', @CustomTracking)
-					SET @BodyText = REPLACE(@BodyText, '(CustomTracking)', @CustomTracking)
 				END
 
 				-------------------------------------------  
@@ -542,16 +510,12 @@ iels.net/viewInBrowser?accesstoken=' + @PublicAccessToken + '">View it in your W
 					,@ReplyToAddress
 					,@ToAddress
 					,@CCAddress
-					,CASE 
-						WHEN @IdWebsite IN (
-								170
-								,600
-								,607
-								,605
-								)
-							THEN 'CRM_DB_Team@GABRIELS.NET'
-						ELSE ''
-						END
+					,CASE WHEN @IdWebsite IN (
+					170
+					,600
+					,607
+					,605
+					) THEN 'CRM_DB_Team@GABRIELS.NET' ELSE '' END
 					,@Subject
 					,@TrackBody
 					,@Headers
@@ -573,26 +537,27 @@ iels.net/viewInBrowser?accesstoken=' + @PublicAccessToken + '">View it in your W
 		END
 	END
 	ELSE
-	BEGIN
+	BEGIN		
 		SET @CurrDate = (
-				SELECT DATENAME(month, GETDATE()) + ' ' + CAST(DAY(GETDATE()) AS VARCHAR) + ',' + ' ' + CAST(YEAR(GETDATE()) AS VARCHAR)
-				)
-
+					SELECT DATENAME(month, GETDATE()) + ' ' + CAST(DAY(GETDATE()) AS VARCHAR) + ',' + ' ' + CAST(YEAR(GETDATE()) AS VARCHAR)
+					)
 		IF @IdWebsite IN (
 				170
 				,600
 				,607
 				,605
+				,618
 				)
 		BEGIN
 			SET @Subject = REPLACE(@Subject, '[CurrentDate]', @CurrDate)
 			SET @Body = REPLACE(@Body, '[CurrentDate]', @CurrDate)
 			SET @BodyText = REPLACE(@BodyText, '[CurrentDate]', @CurrDate)
-		END
+		END		
 
 		SET @CurrDate1 = (
 				SELECT DATENAME(month, GETDATE()) + ' ' + CAST(DAY(GETDATE()) AS VARCHAR) + ',' + ' ' + CAST(YEAR(GETDATE()) AS VARCHAR)
 				)
+
 		SET @Subject = REPLACE(@Subject, '[CurrentDate]', @CurrDate1)
 
 		IF @IdAccountGroup = 526
@@ -603,9 +568,7 @@ iels.net/viewInBrowser?accesstoken=' + @PublicAccessToken + '">View it in your W
 			SET @BodyText = REPLACE(@BodyText, '[CurrentDay]', @CurrDay)
 		END
 
-		SELECT @Name = [Name]
-		FROM ListingAlerts
-		WHERE IdCampaign = @IdCampaign
+		SELECT @Name = [Name] FROM ListingAlerts WHERE IdCampaign = @IdCampaign
 
 		SELECT @IdSMTPConfig = ISNULL(IdSMTPConfig, 0)
 		FROM CRM.dbo.Configuration_CustomSMTP WITH (NOLOCK)
@@ -642,19 +605,19 @@ iels.net/viewInBrowser?accesstoken=' + @PublicAccessToken + '">View it in your W
 			UNION ALL
 			
 			SELECT 'senthilmserd@gmail.com'
-			
 			UNION ALL
 			
 			SELECT 'suzanne.bijou@elliman.com'
 		END
 		ELSE IF @IdAccountGroup = 605
 		BEGIN
+
+		   
 			INSERT INTO #AgentDetails (AgentEmail)
 			SELECT 'vinoth@gabriels.net'
-			
 			UNION ALL
 			
-			SELECT 'mariselvam@gabriels.net'
+			SELECT 'mariselvam@gabriels.net'			
 			
 			UNION ALL
 			
@@ -664,14 +627,6 @@ iels.net/viewInBrowser?accesstoken=' + @PublicAccessToken + '">View it in your W
 			
 			SELECT 'michael@gabriels.net'
 			
-			UNION ALL
-			
-			SELECT 'puvan@gabriels.net'
-			
-			UNION ALL
-			
-			SELECT 'suriyasankar@gabriels.net'
-
 			/*UNION ALL
 			
 			SELECT 'as@saunders.com'
@@ -737,23 +692,48 @@ iels.net/viewInBrowser?accesstoken=' + @PublicAccessToken + '">View it in your W
 			
 			SELECT 'tkq@saunders.com'*/
 			IF @Name NOT LIKE '%test%'
-				INSERT INTO #AgentDetails (AgentEmail)
-				SELECT DISTINCT AgentEmail
-				FROM ext.VW_Cache_Agent
-				WHERE IdWebsite = @IdWebsite
-					AND CHARINDEX('@', AgentEmail) > 0
+			 INSERT INTO #AgentDetails (AgentEmail)
+			SELECT DISTINCT AgentEmail
+			FROM ext.VW_Cache_Agent
+			WHERE IdWebsite = @IdWebsite
+				AND CHARINDEX('@', AgentEmail) > 0
+
+		END
+		ELSE IF @IdAccountGroup = 618
+		BEGIN
+			INSERT INTO #AgentDetails (AgentEmail)
+			SELECT 'vinoth@gabriels.net'
+			UNION ALL
+			SELECT 'ragul@gabriels.net'
+			UNION ALL
+			SELECT 'mariselvam@gabriels.net'			
+			UNION ALL
+			SELECT 'tmorgan@gabriels.net'
+
+			IF @Name NOT LIKE '%test%'
+			 INSERT INTO #AgentDetails (AgentEmail)
+			SELECT DISTINCT AgentEmail
+			FROM ext.VW_Cache_Agent a
+			INNER JOIN Configuration_AgentInfo b
+			ON a.IdWebsite = b.idwebsite 
+			and a.AgentAddressCity = b.AgentAddrCity
+			WHERE a.IdWebsite = @IdWebsite
+			AND CHARINDEX('@', AgentEmail) > 0
+			AND b.Idcampaign = @IdCampaign
+
 		END
 		ELSE
 		BEGIN
 			IF @Name NOT LIKE '%test%'
-				INSERT INTO #AgentDetails (AgentEmail)
-				SELECT DISTINCT AgentEmail
-				FROM ext.VW_Cache_Agent
-				WHERE IdWebsite = @IdWebsite
-					AND CHARINDEX('@', AgentEmail) > 0
+			INSERT INTO #AgentDetails (AgentEmail)
+			SELECT DISTINCT AgentEmail
+			FROM ext.VW_Cache_Agent
+			WHERE IdWebsite = @IdWebsite
+				AND CHARINDEX('@', AgentEmail) > 0
 		END
 
-		SET @Body = REPLACE(@Body, '(TrackClick)', '')
+
+		SET @Body = REPLACE(@Body, '(TrackClick)', '')		
 
 		INSERT INTO AgentsAlerts_Log (
 			FromAddress
@@ -819,6 +799,5 @@ END
 GO
 
 GRANT EXEC
-	ON usp_Utility_PushEmailQueue
-	TO CRM
-GO
+	ON [dbo].usp_Utility_PushEmailQueue
+	TO [crm]
