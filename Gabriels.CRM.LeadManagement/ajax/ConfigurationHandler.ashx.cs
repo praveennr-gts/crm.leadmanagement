@@ -35,6 +35,7 @@ namespace LeadManagement.ajax
 		private const string GetContactTitles = "GetContactTitles";
 		private const string GetUserStatusesAction = "GetUserStatuses";
 		private const string GetBuyerTypes = "GetBuyerTypes";
+		private const string GetContactManagerColumnsConfiguration = "GetContactManagerColumnsConfiguration";
 
 		public IApplicationUserProvider ApplicationUserProvider { get; set; }
 
@@ -345,6 +346,17 @@ namespace LeadManagement.ajax
 					{
 						Status = true,
 						Data = new { buyers = results }
+					};
+				}
+				case GetContactManagerColumnsConfiguration:
+				{
+					return new ProcessActionResult
+					{
+						Status = true,
+						Data = new
+						{
+							configuration = await ConfigurationBL.GetContactManagerColumnsConfigurationAsync()
+						}
 					};
 				}
 				default:

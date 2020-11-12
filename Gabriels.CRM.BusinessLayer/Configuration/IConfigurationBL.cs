@@ -83,5 +83,7 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 		Task<IEnumerable<int>> GetBuyerTypesAsync();
 
 		IEnumerable<int> GetIdClientsForListings();
+
+		Task<ContactManagerColumnsConfiguration> GetContactManagerColumnsConfigurationAsync();
 	}
 }
