@@ -3,53 +3,27 @@ GO
 
 SET QUOTED_IDENTIFIER ON
 GO
-
-IF OBJECT_ID('usp_GetETeamReferralReport') IS NOT NULL
-	DROP PROCEDURE usp_GetETeamReferralReport
-GO
-
-CREATE PROCEDURE [dbo].[usp_GetETeamReferralReport] @IdAccountGroup INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_GetETeamCompanyLeadReport] @IdAccountGroup INT
 	,@IdAccount INT
 	,@IdUser INT = 0
-	,@IdLeadType IntTVP ReadOnly
-	,@IdAgent NVARCharTVP ReadOnly
 	,@IdOffice VARCHAR(20) = NULL
+	,@IdAgent NVARCharTVP ReadOnly
 	,@IdAppUserETeamMember INT = NULL
-	,@IdContactType IntTVP ReadOnly
-	,@IdPropertyType INT = NULL
-	,@HasDeals INT = - 1
-	,@IdContactStatus IntTVP ReadOnly
 	,@StartDate DATETIME = NULL
 	,@EndDate DATETIME = NULL
 	,@IdAppUserCityRealtyMember INT = NULL
-	,@IdDealStatus INT = NULL
 	,@IdRegion INT = NULL
-	,@City NVARCHAR(200) = NULL
-	,@State NVARCHAR(200) = NULL
 AS
 BEGIN
-	SET NOCOUNT ON
-
-	IF (
-			@StartDate IS NULL
-			OR @EndDate IS NULL
-			)
-	BEGIN
-		SELECT '<span style=''display: block;text-align:center''>Date interval must be added in order to see results</span>' Message
-
-		RETURN
-	END
-
-	DECLARE @IdAccountGroup1 INT = NULL
+	DECLARE @AccountHierarchy NVARCHAR(200)
+		,@IdAccountGroup1 INT = NULL
 		,@IdAccount1 INT = NULL
-		,@IdWebsite_Status INT = 0
-		,@IdAgentUserCityRealtyMember VARCHAR(30) = NULL
-	DECLARE @AccountHierarchy TABLE (
+	DECLARE @RegionAccountHierarchy TABLE (
 		AccountHierarchy NVARCHAR(300)
 		,IdAccountGroup INT
 		)
 
-	INSERT INTO @AccountHierarchy (
+	INSERT INTO @RegionAccountHierarchy (
 		AccountHierarchy
 		,IdAccountGroup
 		)
@@ -61,25 +35,9 @@ BEGIN
 	WHERE A.IdAccountGroup = @IdAccountGroup
 		AND B.IdRegion = @IdRegion
 
-	SELECT @IdWebsite_Status = IdWebsite
-	FROM Cache_ParentAccounts WITH (NOLOCK)
-	WHERE IdAccountGroup = @IdAccountGroup
-		AND IdAccount = @IdAccount
-
-	SELECT @IdAgentUserCityRealtyMember = CASE 
-			WHEN RecordType = 2
-				THEN IdRecord
-			ELSE NULL
-			END
-	FROM AppUser
-	WHERE IdAppUser = @IdAppUserCityRealtyMember
-
-	IF NOT EXISTS (
-			SELECT TOP 1 1
-			FROM dbo.Configuration_ContactStatus WITH (NOLOCK)
-			WHERE IdWebsite = @IdWebsite_Status
-			)
-		SET @IdWebsite_Status = 0
+	SELECT @AccountHierarchy = AccountHierarchy
+	FROM vw_AppUser_AppUserContexts
+	WHERE IdAppUserContext = @IdUser		
 
 	CREATE TABLE #AccountValues (
 		IdNo INT IDENTITY(1, 1)
@@ -96,79 +54,49 @@ BEGIN
 
 	SELECT @IdAccount1 = Value
 	FROM #AccountValues
-	WHERE IdNo = 2;
+	WHERE IdNo = 2
+
+	SELECT ActivityType AS IdActivityType
+		,Description AS ActivityName
+	INTO #ActivityTypes
+	FROM ActivityType
+	WHERE Description IN (
+			'Unresponsive'
+			,'Closed'
+			,'Under Contract'
+			,'Exclusive Agreement Signed'
+			,'Offer Accepted'
+			,'Submitting Offers'
+			,'Actively Searching'
+			,'Met with Lead'
+			,'Appointment Set'
+			,'In Communication'
+			,'Attempted Contact'
+			)
 
 	SELECT a.IdContact
-		,b.IdLead
-		,a.FirstName
-		,a.LastName
-		,a.AccountHierarchy
-		,a.DateCreated
-		,a.IdAccountGroup
-		,a.IdAccount
-		,b.IdLeadType
-		,a.IdContactStatus
-		,a.IdAgent
-	INTO #contactreport
+		,FirstName + ' ' + LastName AS 'ContactName'
+		,d.ActivityName
+		,d.IdActivityType
+		,Max(c.DateCreated) AS LastAdded
+		,Count(*) AS 'TotalCount'
+	INTO #ReportData
 	FROM Contact a WITH (NOLOCK)
 	INNER JOIN Lead b WITH (NOLOCK) ON a.IdContact = b.IdContact
-	WHERE A.Active = 1
-		AND a.IdAccountGroup = ISNULL(@IdAccountGroup1, @IdAccountGroup)
-		AND a.IdAccount = ISNULL(@IdAccount1, a.IdAccount)
-		AND B.LeadFlag = 'Company Lead'
-		AND a.DateCreated >= @StartDate
-		AND a.DateCreated <= @EndDate
-
-	SELECT DISTINCT ISNULL(a.Firstname, '') + ' ' + ISNULL(a.LastName, '') AS 'Contact Name'
-		,a.IdContact
-		,a.IdLead
-		,STUFF((
-				SELECT ',' + CTT.NAME
-				FROM dbo.ContactTypes CT WITH (NOLOCK)
-				INNER JOIN dbo.Contact_ContactTypes CTT WITH (NOLOCK) ON CT.IdContactType = CTT.IdContactType
-				WHERE CT.IdContact = a.IdContact
-				FOR XML PATH('')
-				), 1, 1, '') AS 'Client Type'
-		,PT.Name AS 'Property Type'
-		,cp.Bedrooms
-		,cp.ResidentialBudget AS 'Budget'
-		,ls.NAME AS 'Status'
-		,CASE 
-			WHEN lt.NAME = 'web'
-				THEN 'elliman.com'
-			ELSE lt.NAME
-			END AS 'Source'
-		,caa.AgentNameFirst + ' ' + caa.AgentNameLast AS 'Assigned Broker'
-		,ISNULL(CAL.AccountAddress1 + ', ' + CAL.AccountAddressCity, '') AS 'DE Office'
-		,R.RegionName AS 'DE Region'
-		,cso.IdAppUser AS 'Consultant'
-		,0 AS RoleOrder
-		,CAST('' AS VARCHAR(400)) ConsultantName
-		,a.DateCreated AS 'Referral Date'
-	INTO #Report
-	FROM #contactreport a WITH (NOLOCK)
-	LEFT JOIN dbo.BuyerPreference cp WITH (NOLOCK) ON a.IdContact = cp.idcontact
-	INNER JOIN dbo.Configuration_ContactStatus ls WITH (NOLOCK) ON a.IdContactStatus = ls.IdContactStatus
-		AND ls.IdWebsite = @IdWebsite_Status
-	INNER JOIN dbo.LeadType lt WITH (NOLOCK) ON a.IdLeadType = lt.IdLeadType
-	LEFT JOIN dbo.Cache_Agent caa WITH (NOLOCK) ON a.IdAgent = caa.IdAgent
-	LEFT JOIN dbo.Cache_ParentAccounts cpa WITH (NOLOCK) ON a.IdAccountGroup = cpa.IdAccountGroup
-		AND a.IdAccount = cpa.IdAccount
-	LEFT JOIN dbo.Cache_Accounts_LocationInfo CAL WITH (NOLOCK) ON CPA.IdAccountGroup = CAL.IdAccountGroup
-		AND CPA.IdAccount = CAL.IdAccount
-	LEFT JOIN RegionAccountsLink RA ON (
-			cpa.IdAccount = RA.IdAccount
-			OR cpa.IdParentAccount = RA.IdAccount
+		AND b.LeadFlag = 'Company Lead'
+	INNER JOIN LeadActivity c WITH (NOLOCK) ON b.IdLead = c.IdLead
+	INNER JOIN #ActivityTypes d ON c.ActivityType = d.IdActivityType
+	LEFT JOIN @RegionAccountHierarchy AH ON AH.IdAccountGroup = a.IdAccountGroup
+	WHERE a.IdAccountGroup = @IdAccountGroup
+		AND (
+			ISNULL(@IdRegion, '') = ''
+			OR (
+				ISNULL(@IdRegion, '') <> ''
+				AND a.AccountHierarchy LIKE AH.AccountHierarchy + '%'
+				)
 			)
-		AND CPA.IdAccountGroup = RA.IdAccountGroup
-	LEFT JOIN Regions R ON R.IdRegion = RA.IdRegion
-	LEFT JOIN dbo.ContactTypes cte WITH (NOLOCK) ON a.IdContact = cte.IdContact
-	LEFT JOIN dbo.Deal de WITH (NOLOCK) ON a.IdLead = de.IdLead
-	LEFT JOIN dbo.ContactPropertyType cpt WITH (NOLOCK) ON a.IdContact = cpt.IdContact
-	LEFT JOIN dbo.Configuration_PropertyType PT WITH (NOLOCK) ON cpt.IdPropertyType = PT.IdPropertyType
-	LEFT JOIN ContactSecondaryOwners cso WITH (NOLOCK) ON a.IdContact = cso.IdContact
-	LEFT JOIN @AccountHierarchy AH ON AH.IdAccountGroup = a.IdAccountGroup
-	WHERE (
+		AND a.IdAccount = ISNULL(@IdAccount1, a.IdAccount)
+		AND (
 			a.IdAgent IN (
 				SELECT Value
 				FROM @IdAgent
@@ -178,214 +106,198 @@ BEGIN
 				FROM @IdAgent
 				)
 			)
-		AND (
-			lt.IdLeadType IN (
-				SELECT Value
-				FROM @IdLeadType
-				)
-			OR NOT EXISTS (
-				SELECT 1
-				FROM @IdLeadType
-				)
-			)
-		AND (
-			ISNULL(@IdAppUserETeamMember, '') = ''
-			OR (
-				ISNULL(@IdAppUserETeamMember, '') <> ''
-				AND cso.IdAppUser = @IdAppUserETeamMember
-				)
-			)
-		AND (
-			cte.IdContactType IN (
-				SELECT Value
-				FROM @IdContactType
-				)
-			OR NOT EXISTS (
-				SELECT 1
-				FROM @IdContactType
-				)
-			)
-		AND (
-			ls.IdContactStatus IN (
-				SELECT Value
-				FROM @IdContactStatus
-				)
-			OR NOT EXISTS (
-				SELECT 1
-				FROM @IdContactStatus
-				)
-			)
-		AND (
-			(
-				@HasDeals = 0
-				AND de.IdDeal IS NULL
-				)
-			OR (
-				@HasDeals = 1
-				AND de.IdDeal IS NOT NULL
-				)
-			OR @HasDeals = - 1
-			)
-		AND (
-			ISNULL(@IdPropertyType, '') = ''
-			OR (
-				ISNULL(@IdPropertyType, '') <> ''
-				AND cpt.IdPropertyType = @IdPropertyType
-				)
-			)
-		AND (
-			ISNULL(@IdAgentUserCityRealtyMember, '') = ''
-			OR (
-				ISNULL(@IdAgentUserCityRealtyMember, '') <> ''
-				AND cso.IdAgent = @IdAgentUserCityRealtyMember
-				)
-			)
-		AND (
-			ISNULL(@IdDealStatus, '') = ''
-			OR (
-				ISNULL(@IdDealStatus, '') <> ''
-				AND de.IdDealStatus = @IdDealStatus
-				)
-			)
-		AND (
-			ISNULL(@IdRegion, '') = ''
-			OR (
-				ISNULL(@IdRegion, '') <> ''
-				AND (
-					a.AccountHierarchy LIKE AH.AccountHierarchy + '/%'
-					OR a.AccountHierarchy = AH.AccountHierarchy
-					)
-				AND (
-					(
-						cpa.IdAccount = RA.IdAccount
-						AND ISNULL(R.RegionIdWebsite, '') = ''
-						AND R.IdRegion = @IdRegion
-						)
-					OR (
-						cpa.IdParentAccount = RA.IdAccount
-						AND ISNULL(R.RegionIdWebsite, '') <> ''
-						AND R.IdRegion = @IdRegion
-						)
-					)
-				)
-			)
+		AND c.DateCreated >= @StartDate
+		AND c.DateCreated <= @EndDate
+		AND ISNULL(c.IdAppUser, '') = ISNULL(@IdAppUserETeamMember, ISNULL(c.IdAppUser, ''))
+		AND ISNULL(c.IdAppUser, '') = ISNULL(@IdAppUserCityRealtyMember, ISNULL(c.IdAppUser, ''))
+	GROUP BY a.IdContact
+		,FirstName + ' ' + LastName
+		,d.ActivityName
+		,d.IdActivityType
 
-	UPDATE T
-	SET T.RoleOrder = CASE 
-			WHEN R.RoleName = 'City Realty Consultant'
-				THEN 1
-			WHEN R.RoleName = 'Clearing Center Consultant'
-				THEN 2
-			WHEN R.RoleName = 'City Realty Manager'
-				THEN 3
-			WHEN R.RoleName = 'Clearing Center Manager'
-				THEN 4
-			ELSE 0
-			END
-		,T.ConsultantName = A.FirstName + ISNULL(' ' + A.LastName, '')
-	FROM #Report T
-	INNER JOIN AppUser A WITH (NOLOCK) ON A.IdAppUser = T.Consultant
-	INNER JOIN AppUser_Contexts AC WITH (NOLOCK) ON A.IdAppUser = AC.IdAppUser
-	INNER JOIN AppUser_Context_Roles ACR WITH (NOLOCK) ON AC.IdAppUserContext = ACR.IdAppUserContext
-	INNER JOIN Roles R WITH (NOLOCK) ON R.IdRole = ACR.IdRole;
-
-	WITH CTE
-	AS (
-		SELECT IdContact
-			,ROW_NUMBER() OVER (
-				PARTITION BY IdContact ORDER BY RoleOrder
-				) RN
-		FROM #Report
+	CREATE TABLE #FinalData (
+		IdContact INT
+		,ContactName VARCHAR(200)
+		,AttemptedToContact DATETIME
+		,AttemptedToContactTotal INT
+		,InCommunication DATETIME
+		,InCommunicationTotal INT
+		,AppointmentSet DATETIME
+		,AppointmentSetTotal INT
+		,MetWithLead DATETIME
+		,MetWithLeadTotal INT
+		,ActivelySearching DATETIME
+		,ActivelySearchingTotal INT
+		,SubmittingOffers DATETIME
+		,SubmittingOffersTotal INT
+		,OfferAccepted DATETIME
+		,OfferAcceptedTotal INT
+		,ExclusiveAgreementSigned DATETIME
+		,ExclusiveAgreementSignedTotal INT
+		,UnderContract DATETIME
+		,UnderContractTotal INT
+		,Closed DATETIME
+		,ClosedTotal INT
+		,Unresponsive DATETIME
+		,UnresponsiveTotal INT
+		,Consultant VARCHAR(400)
 		)
-	DELETE
-	FROM CTE
-	WHERE RN > 1
+
+	INSERT INTO #FinalData (
+		IdContact
+		,ContactName
+		)
+	SELECT DISTINCT IdContact
+		,ContactName
+	FROM #ReportData
+
+	UPDATE a
+	SET a.Unresponsive = b.LastAdded
+		,a.UnresponsiveTotal = b.TotalCount
+	FROM #FinalData a
+	INNER JOIN #ReportData b ON a.IdContact = b.IdContact
+		AND b.ActivityName = 'Unresponsive'
+
+	UPDATE a
+	SET a.Closed = b.LastAdded
+		,a.ClosedTotal = b.TotalCount
+	FROM #FinalData a
+	INNER JOIN #ReportData b ON a.IdContact = b.IdContact
+		AND b.ActivityName = 'Closed'
+
+	UPDATE a
+	SET a.UnderContract = b.LastAdded
+		,a.UnderContractTotal = b.TotalCount
+	FROM #FinalData a
+	INNER JOIN #ReportData b ON a.IdContact = b.IdContact
+		AND b.ActivityName = 'Under Contract'
+
+	UPDATE a
+	SET a.ExclusiveAgreementSigned = b.LastAdded
+		,a.ExclusiveAgreementSignedTotal = b.TotalCount
+	FROM #FinalData a
+	INNER JOIN #ReportData b ON a.IdContact = b.IdContact
+		AND b.ActivityName = 'Exclusive Agreement Signed'
+
+	UPDATE a
+	SET a.OfferAccepted = b.LastAdded
+		,a.OfferAcceptedTotal = b.TotalCount
+	FROM #FinalData a
+	INNER JOIN #ReportData b ON a.IdContact = b.IdContact
+		AND b.ActivityName = 'Offer Accepted'
+
+	UPDATE a
+	SET a.SubmittingOffers = b.LastAdded
+		,a.SubmittingOffersTotal = b.TotalCount
+	FROM #FinalData a
+	INNER JOIN #ReportData b ON a.IdContact = b.IdContact
+		AND b.ActivityName = 'Submitting Offers'
+
+	UPDATE a
+	SET a.ActivelySearching = b.LastAdded
+		,a.ActivelySearchingTotal = b.TotalCount
+	FROM #FinalData a
+	INNER JOIN #ReportData b ON a.IdContact = b.IdContact
+		AND b.ActivityName = 'Actively Searching'
+
+	UPDATE a
+	SET a.MetWithLead = b.LastAdded
+		,a.MetWithLeadTotal = b.TotalCount
+	FROM #FinalData a
+	INNER JOIN #ReportData b ON a.IdContact = b.IdContact
+		AND b.ActivityName = 'Met with Lead'
+
+	UPDATE a
+	SET a.AppointmentSet = b.LastAdded
+		,a.AppointmentSetTotal = b.TotalCount
+	FROM #FinalData a
+	INNER JOIN #ReportData b ON a.IdContact = b.IdContact
+		AND b.ActivityName = 'Appointment Set'
+
+	UPDATE a
+	SET a.InCommunication = b.LastAdded
+		,a.InCommunicationTotal = b.TotalCount
+	FROM #FinalData a
+	INNER JOIN #ReportData b ON a.IdContact = b.IdContact
+		AND b.ActivityName = 'In Communication'
+
+	UPDATE a
+	SET a.AttemptedToContact = b.LastAdded
+		,a.AttemptedToContactTotal = b.TotalCount
+	FROM #FinalData a
+	INNER JOIN #ReportData b ON a.IdContact = b.IdContact
+		AND b.ActivityName = 'Attempted Contact'
 
 	IF (
 			ISNULL(@IdAppUserCityRealtyMember, '') = ''
 			AND ISNULL(@IdAppUserETeamMember, '') = ''
 			)
 	BEGIN
-		SELECT '<a href="https://studio.elliman.com/ContactDetail/' + convert(VARCHAR, IdContact) + '" target="_blank">' + [Contact Name] + '</a>' AS [Contact Name]
-			,[Client Type]
-			,[Property Type]
-			,LRA.City
-			,LRA.STATE
-			,Bedrooms
-			,Budget
-			,STATUS
-			,Source
-			,[Assigned Broker]
-			,[DE Office]
-			,[DE Region]
-			,[ConsultantName] [Consultant]
-			,[Referral Date]
-		FROM #Report a
-		LEFT JOIN (
-			SELECT IdLead
-				,City
-				,STATE
-				,ROW_NUMBER() OVER (
-					PARTITION BY IdLead ORDER BY IdLeadRecordAssociation
-					) AS RowNo
-			FROM dbo.LeadRecordAssociation WITH (NOLOCK)
-			) LRA ON a.IdLead = LRA.IdLead
-			AND RowNo = 1
-		WHERE (
-				ISNULL(@City, '') = ''
-				OR (
-					ISNULL(@City, '') <> ''
-					AND LRA.City = @City
-					)
-				)
-			AND (
-				ISNULL(@State, '') = ''
-				OR (
-					ISNULL(@State, '') <> ''
-					AND LRA.STATE = @State
-					)
-				)
+		UPDATE a
+		SET a.Consultant = AU.FirstName + ISNULL(' ' + AU.LastName, '')
+		FROM #FinalData a
+		INNER JOIN ContactSecondaryOwners C WITH (NOLOCK) ON a.IdContact = c.IdContact
+		INNER JOIN AppUser AU WITH (NOLOCK) ON AU.IdAppUser = C.IdAppUser
+		WHERE C.AssignmentType = 'city-realty'
+			AND C.IdAgent <> ''
+
+		UPDATE a
+		SET a.Consultant = AU.FirstName + ISNULL(' ' + AU.LastName, '')
+		FROM #FinalData a
+		INNER JOIN ContactSecondaryOwners C WITH (NOLOCK) ON a.IdContact = c.IdContact
+		INNER JOIN AppUser AU WITH (NOLOCK) ON AU.IdAppUser = C.IdAppUser
+		WHERE C.AssignmentType = 'clearing-center'
+			AND C.IdAgent <> ''
+			AND ISNULL(a.Consultant, '') = ''
+
+		UPDATE a
+		SET a.Consultant = AU.FirstName + ISNULL(' ' + AU.LastName, '')
+		FROM #FinalData a
+		INNER JOIN ContactSecondaryOwners C WITH (NOLOCK) ON a.IdContact = c.IdContact
+		INNER JOIN AppUser AU WITH (NOLOCK) ON AU.IdAppUser = C.IdAppUser
+		WHERE C.AssignmentType = 'city-realty'
+			AND C.IdAgent = ''
+			AND ISNULL(a.Consultant, '') = ''
+
+		UPDATE a
+		SET a.Consultant = AU.FirstName + ISNULL(' ' + AU.LastName, '')
+		FROM #FinalData a
+		INNER JOIN ContactSecondaryOwners C WITH (NOLOCK) ON a.IdContact = c.IdContact
+		INNER JOIN AppUser AU WITH (NOLOCK) ON AU.IdAppUser = C.IdAppUser
+		WHERE C.AssignmentType = 'clearing-center'
+			AND C.IdAgent = ''
+			AND ISNULL(a.Consultant, '') = ''
+
+		SELECT '<a href="https://studio.elliman.com/ContactDetail/' + convert(VARCHAR, IdContact) + '" target="_blank">' + [ContactName] + '</a>' AS [Contact Name]
+			,Consultant
+			,convert(VARCHAR, AttemptedToContact) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, AttemptedToContactTotal) + '<b></td></tr></table>' AS 'Attempted To Contact'
+			,convert(VARCHAR, InCommunication) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, InCommunicationTotal) + '<b></td></tr></table>' AS 'In Communication'
+			,convert(VARCHAR, AppointmentSet) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, AppointmentSetTotal) + '<b></td></tr></table>' AS 'Appointment Set'
+			,convert(VARCHAR, MetWithLead) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, MetWithLeadTotal) + '<b></td></tr></table>' AS 'Met With Lead'
+			,convert(VARCHAR, ActivelySearching) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, ActivelySearchingTotal) + '<b></td></tr></table>' AS 'Actively Searching'
+			,convert(VARCHAR, SubmittingOffers) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, SubmittingOffersTotal) + '<b></td></tr></table>' AS 'Submitting Offers'
+			,convert(VARCHAR, OfferAccepted) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, OfferAcceptedTotal) + '<b></td></tr></table>' AS 'Offer Accepted'
+			,convert(VARCHAR, ExclusiveAgreementSigned) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, ExclusiveAgreementSignedTotal) + '<b></td></tr></table>' AS 'Exclusive Agreement Signed'
+			,convert(VARCHAR, UnderContract) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, UnderContractTotal) + '<b></td></tr></table>' AS 'Under Contract'
+			,convert(VARCHAR, Closed) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, ClosedTotal) + '<b></td></tr></table>' AS 'Closed'
+			,convert(VARCHAR, Unresponsive) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, UnresponsiveTotal) + '<b></td></tr></table>' AS 'Unresponsive'
+		FROM #FinalData
 	END
 	ELSE
 	BEGIN
-		SELECT '<a href="https://studio.elliman.com/ContactDetail/' + convert(VARCHAR, IdContact) + '" target="_blank">' + [Contact Name] + '</a>' AS [Contact Name]
-			,[Client Type]
-			,[Property Type]
-			,LRA.City
-			,LRA.STATE
-			,Bedrooms
-			,Budget
-			,STATUS
-			,Source
-			,[Assigned Broker]
-			,[DE Office]
-			,[DE Region]
-			,[Referral Date]
-		FROM #Report a
-		LEFT JOIN (
-			SELECT IdLead
-				,City
-				,STATE
-				,ROW_NUMBER() OVER (
-					PARTITION BY IdLead ORDER BY IdLeadRecordAssociation
-					) AS RowNo
-			FROM dbo.LeadRecordAssociation WITH (NOLOCK)
-			) LRA ON a.IdLead = LRA.IdLead
-			AND RowNo = 1
-		WHERE (
-				ISNULL(@City, '') = ''
-				OR (
-					ISNULL(@City, '') <> ''
-					AND LRA.City = @City
-					)
-				)
-			AND (
-				ISNULL(@State, '') = ''
-				OR (
-					ISNULL(@State, '') <> ''
-					AND LRA.STATE = @State
-					)
-				)
+		SELECT '<a href="https://studio.elliman.com/ContactDetail/' + convert(VARCHAR, IdContact) + '" target="_blank">' + [ContactName] + '</a>' AS [Contact Name]
+			,convert(VARCHAR, AttemptedToContact) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, AttemptedToContactTotal) + '<b></td></tr></table>' AS 'Attempted To Contact'
+			,convert(VARCHAR, InCommunication) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, InCommunicationTotal) + '<b></td></tr></table>' AS 'In Communication'
+			,convert(VARCHAR, AppointmentSet) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, AppointmentSetTotal) + '<b></td></tr></table>' AS 'Appointment Set'
+			,convert(VARCHAR, MetWithLead) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, MetWithLeadTotal) + '<b></td></tr></table>' AS 'Met With Lead'
+			,convert(VARCHAR, ActivelySearching) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, ActivelySearchingTotal) + '<b></td></tr></table>' AS 'Actively Searching'
+			,convert(VARCHAR, SubmittingOffers) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, SubmittingOffersTotal) + '<b></td></tr></table>' AS 'Submitting Offers'
+			,convert(VARCHAR, OfferAccepted) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, OfferAcceptedTotal) + '<b></td></tr></table>' AS 'Offer Accepted'
+			,convert(VARCHAR, ExclusiveAgreementSigned) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, ExclusiveAgreementSignedTotal) + '<b></td></tr></table>' AS 'Exclusive Agreement Signed'
+			,convert(VARCHAR, UnderContract) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, UnderContractTotal) + '<b></td></tr></table>' AS 'Under Contract'
+			,convert(VARCHAR, Closed) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, ClosedTotal) + '<b></td></tr></table>' AS 'Closed'
+			,convert(VARCHAR, Unresponsive) + '<br><br> <table><tr><td style="color:#337ca1;" ><b>Total#  ' + convert(VARCHAR, UnresponsiveTotal) + '<b></td></tr></table>' AS 'Unresponsive'
+		FROM #FinalData
 	END
 END
 GO
