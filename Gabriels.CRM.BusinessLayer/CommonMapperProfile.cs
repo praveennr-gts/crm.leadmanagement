@@ -8,11 +8,8 @@ namespace Gabriels.CRM.BusinessLayer
     {
 		public CommonMapperProfile()
         {
-			CreateMap<IntValueInfo, IntValue>();
-			CreateMap<StringValueInfo, StringValue>();
-
-			CreateMap<IntValue, IntValueInfo>();
-			CreateMap<StringValue, StringValueInfo>();
-        }
+			CreateMap<IntValueInfo, IntValue>().ReverseMap();
+			CreateMap<StringValueInfo, StringValue>().ReverseMap();			
+		}
     }
 }
