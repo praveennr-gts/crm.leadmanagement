@@ -1651,11 +1651,12 @@ namespace LeadManagement.ajax
                     {
 						requestType =  (PropertyWebsiteRequestType)requestTypeValue;
 					}
-					
-					
+
+					var renewNumberOfYears = ActionParameters.GetIntOrNull("renewNumberOfYears");
+
 					// handle the default on DB
 
-					if (string.IsNullOrEmpty(idListing))
+					if (string.IsNullOrEmpty(idListing) || (requestType == PropertyWebsiteRequestType.Renew && !renewNumberOfYears.HasValue))
 					{
 						return new ProcessActionResult
 						{
@@ -1681,6 +1682,8 @@ namespace LeadManagement.ajax
 							break;
 					}
 
+					
+
 					var idTemplate = ActionParameters.Exists("IdTemplate")
 						? ActionParameters.GetInt("IdTemplate")
 						: -1;
@@ -1689,7 +1692,7 @@ namespace LeadManagement.ajax
 					var listingAddress = ActionParameters.GetString("listingAddress");
 
 					var propertyWebsite = await PropertyWebsiteBL.CreatePropertyWebsiteRequestAsync(
-						requestType, idListing, listingAddress, domainName, idTemplate);
+						requestType, idListing, listingAddress, domainName, idTemplate, renewNumberOfYears);
 					return new ProcessActionResult
 					{
 						Status = true,

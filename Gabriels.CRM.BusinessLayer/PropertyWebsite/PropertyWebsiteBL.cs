@@ -37,10 +37,10 @@ namespace Gabriels.CRM.BusinessLayer.PropertyWebsite
 			return Mapper.Map<IEnumerable<PropertyWebsiteTheme>>(result);
 		}
 
-		public async Task<PropertyWebsiteData> CreatePropertyWebsiteRequestAsync(PropertyWebsiteRequestType requestType, string idListing, string listingAddress, string domainName, int idTemplate)
+		public async Task<PropertyWebsiteData> CreatePropertyWebsiteRequestAsync(PropertyWebsiteRequestType requestType, string idListing, string listingAddress, string domainName, int idTemplate, int? renewNumberOfYears)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-			var result = await _propertyWebsiteDAL.CreatePropertyWebsiteRequestAsync(requestType, user.IdAppUser, idListing, listingAddress, domainName, idTemplate);
+			var result = await _propertyWebsiteDAL.CreatePropertyWebsiteRequestAsync(requestType, user.IdAppUser, idListing, listingAddress, domainName, idTemplate, renewNumberOfYears);
 			return Mapper.Map<PropertyWebsiteData>(result);
 		}
 
