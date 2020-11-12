@@ -148,35 +148,38 @@ BEGIN
 		AND verified = 0
 		AND c.IdCampaignType = 100
 
-	SELECT @PrimaryAccount = IdAccountPrimary
-	FROM Configuration_WebsitePrimaryAccount
-	WHERE IdWebsite = @IdWebsite
-
-	IF (
-			SELECT dbo.udf_CRM_GetConfigurationInfoKeyValue([configuration], 'enableCustomTracking')
-			FROM Configuration_Feature
-			WHERE IdAccountGroup = @IdAccountGroup
-				AND (
-					(
-						IdAccount = @PrimaryAccount
-						AND @PrimaryAccount IS NOT NULL
-						)
-					OR (
-						IdAccount = 0
-						AND @PrimaryAccount IS NULL
-						)
-					)
-			) = 'true'
+	IF (@Action = 'Redirect')
 	BEGIN
-		SELECT @CampaignName = C.[Name]
-			,@UserName = A.FirstName + ISNULL(' ' + A.LastName, '')
-		FROM dbo.Queue_DripEmail Q
-		INNER JOIN dbo.Campaign C ON C.IdCampaign = Q.IdCampaign
-		INNER JOIN dbo.vw_AppUser_AppUserContexts A ON Q.AuthenticationToken = A.AuthenticationToken
-			AND A.DefaultContext = 1
-		WHERE Q.IdCampaign = @IdCampaign
+		SELECT @PrimaryAccount = IdAccountPrimary
+		FROM Configuration_WebsitePrimaryAccount
+		WHERE IdWebsite = @IdWebsite
 
-		SELECT @CustomTracking = '?utm_source=velocity&utm_medium=email&utm_campaign=' + ISNULL(@CampaignName, '') + '&utm_content=' + ISNULL(@UserName, '')
+		IF (
+				SELECT dbo.udf_CRM_GetConfigurationInfoKeyValue([configuration], 'enableCustomTracking')
+				FROM Configuration_Feature
+				WHERE IdAccountGroup = @IdAccountGroup
+					AND (
+						(
+							IdAccount = @PrimaryAccount
+							AND @PrimaryAccount IS NOT NULL
+							)
+						OR (
+							IdAccount = 0
+							AND @PrimaryAccount IS NULL
+							)
+						)
+				) = 'true'
+		BEGIN
+			SELECT @CampaignName = C.[Name]
+				,@UserName = A.FirstName + ISNULL(' ' + A.LastName, '')
+			FROM dbo.Queue_DripEmail Q
+			INNER JOIN dbo.Campaign C ON C.IdCampaign = Q.IdCampaign
+			INNER JOIN dbo.vw_AppUser_AppUserContexts A ON Q.AuthenticationToken = A.AuthenticationToken
+				AND A.DefaultContext = 1
+			WHERE Q.IdCampaign = @IdCampaign
+
+			SELECT @CustomTracking = '?utm_source=velocity&utm_medium=email&utm_campaign=' + ISNULL(@CampaignName, '') + '&utm_content=' + ISNULL(@UserName, '')
+		END
 	END
 
 	SELECT @CustomTracking AS CustomTracking
