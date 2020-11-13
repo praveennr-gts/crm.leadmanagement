@@ -245,8 +245,10 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				idAgent = null;
 			}
 
-			var contactHasCROrCCManager = contact.SecondaryOwners.Where(s => s.IdAgent == null).Any();
-			if (!contactHasCROrCCManager && (_authorizationManager.UserHasCityRealtyManagerBehaviour || _authorizationManager.UserHasClearingCenterManagerBehaviour))
+			var contactHasCRManager = contact.SecondaryOwners.Where(s => s.IdAgent == null && s.AssignmentType == SecondaryOwnerAssignmentType.CityRealty).Any();
+			var contactHasCCManager = contact.SecondaryOwners.Where(s => s.IdAgent == null && s.AssignmentType == SecondaryOwnerAssignmentType.ClearingCenter).Any();
+			if ((_authorizationManager.UserHasCityRealtyManagerBehaviour && !contactHasCRManager)
+				|| (_authorizationManager.UserHasClearingCenterManagerBehaviour && !contactHasCCManager))
 			{
 				((List<SecondaryOwner>)contact.SecondaryOwners).Add(new SecondaryOwner
 				{
