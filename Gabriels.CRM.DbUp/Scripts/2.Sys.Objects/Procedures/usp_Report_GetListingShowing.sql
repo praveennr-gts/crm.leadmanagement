@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Report_GetListingShowing') IS NOT NULL
-	DROP PROCEDURE usp_Report_GetListingShowing
-GO
-
-CREATE PROCEDURE [dbo].[usp_Report_GetListingShowing] 
+CREATE OR ALTER PROCEDURE [dbo].[usp_Report_GetListingShowing] 
 	@IdAccountGroup INT
 	,@IdAccount INT
 	,@IdUser INT
@@ -28,8 +24,7 @@ BEGIN
 
 	Select @AccountHierarchy = AccountHierarchy
 	From AppUser_Contexts WITH(NOLOCK)
-	Where IdAppUser=@IdUser
-	AND IsActive = 1
+	Where IdAppUserContext=@IdUser	
 
 	--------------------------------------------------------
 	-- Create Temp Tables

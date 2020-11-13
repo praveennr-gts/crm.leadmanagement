@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Report_GetLeadInquirySummary') IS NOT NULL
-	DROP PROCEDURE usp_Report_GetLeadInquirySummary
-GO
-
-CREATE PROCEDURE [dbo].[usp_Report_GetLeadInquirySummary]
+CREATE OR ALTER PROCEDURE [dbo].[usp_Report_GetLeadInquirySummary]
 	@IdAccountGroup INT,
 	@IdAccount INT,
 	@IdUser INT,
@@ -41,8 +37,7 @@ BEGIN
 
 		Select @AccountHierarchy = AccountHierarchy
 			From AppUser_Contexts WITH(NOLOCK)
-		Where IdAppUser=@IdUser
-		AND IsActive = 1
+		Where IdAppUserContext=@IdUser		
 		
 		IF EXISTS(SELECT TOP 1 1 FROM Configuration_ContactStatus WHERE IdWebsite=@IdWebsite)
 		SET @IdWebsite_Status=@IdWebsite

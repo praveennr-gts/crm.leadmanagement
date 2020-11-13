@@ -4,10 +4,6 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Report_GetInactiveLead') IS NOT NULL
-	DROP PROCEDURE usp_Report_GetInactiveLead
-GO
-
 CREATE PROCEDURE [dbo].[usp_Report_GetInactiveLead] @IdAccountGroup INT
 	,@IdAccount INT
 	,@IdUser INT
@@ -52,7 +48,7 @@ BEGIN
 
 	SELECT @AccountHierarchy = AccountHierarchy
 	FROM AppUser_Contexts WITH (NOLOCK)
-	WHERE IdAppUser = @IdUser AND IsActive = 1
+	WHERE IdAppUserContext = @IdUser
 
 	SELECT '<a target="_blank" href="/ContactDetail/' + CONVERT(VARCHAR(20), ISNULL(a.IdContact, '')) + '">' + ISNULL(a.Firstname + ' ' + a.LastName, '') + '</a>' AS [Lead Name]
 		,c.Name AS [Lead Status]

@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Report_GetAgentContactListSummary') IS NOT NULL
-	DROP PROCEDURE usp_Report_GetAgentContactListSummary
-GO
-
-CREATE PROCEDURE [dbo].[usp_Report_GetAgentContactListSummary] @IdAccountGroup INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_Report_GetAgentContactListSummary] @IdAccountGroup INT
 	,@IdAccount INT
 	,@IdUser INT
 AS
@@ -17,8 +13,7 @@ BEGIN
 
 	SELECT @AccountHierarchy = AccountHierarchy
 	FROM vw_AppUser_AppUserContexts WITH (NOLOCK)
-	WHERE IdAppUser = @IdUser
-		AND DefaultContext = 1
+	WHERE IdAppUserContext = @IdUser		
 
 	SELECT COALESCE(B.AgentNameFirst + ' ' + B.AgentNameLast, B.AgentNameFirst, B.AgentNameLast) AS Agentname
 		,COUNT(DISTINCT A.IdContact) AS [Number Of Contacts]
