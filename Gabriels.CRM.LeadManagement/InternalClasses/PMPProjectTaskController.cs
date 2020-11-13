@@ -324,10 +324,9 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@Status", Status),
 												new SqlParameter("@ExcludeClosedTasks", ExcludeClosedTasks)
                                             };
+            string strSqlProcedureLog = "usp_PMP_GetTasks " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
             try
             {
-                string strSqlProcedureLog = "usp_PMP_GetTasks " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-                ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
                 DataSet projects = DbHelperSQL.RunProcedure("usp_PMP_GetTasks", parameters.ToArray(), "projecttasks");
 
                 if (projects != null)
@@ -340,7 +339,7 @@ namespace Gabriels.CRM.LeadManagement
             {
                 if (ex.Message != "No Task found!") //raised by dbdev
                 {
-                    ExceptionLogger.LogException(new CRMException(String.Format("CRM Agent Retrieving projects for {0} Error ", IdAppUser), ex));
+                    ExceptionLogger.LogException(new CRMException(String.Format("CRM Agent Retrieving projects: {0}", strSqlProcedureLog), ex));
                 }
 
             }
@@ -380,9 +379,7 @@ namespace Gabriels.CRM.LeadManagement
             parameters.Add(new SqlParameter { SqlDbType = SqlDbType.Bit, Value = ColistingAgent, ParameterName = "@IncludeCoListingAgent" });
 
             string strSqlProcedureLog = "usp_PMP_CreatePackageRequest " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-            ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
-            
-            
+
             try
             {
                 DataSet ds = DbHelperSQL.RunProcedure("usp_PMP_CreatePackageRequest", parameters.ToArray(), "ds");
@@ -390,7 +387,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException("Error adding PMP task", ex));
+                ExceptionLogger.LogException(new CRMException(string.Format("Error adding PMP task: {0}", strSqlProcedureLog), ex));
             }
             return -1;
             
@@ -417,8 +414,6 @@ namespace Gabriels.CRM.LeadManagement
 
           
             string strSqlProcedureLog = "usp_PMP_CreateALaCarteRequest " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-            ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
-            
 
             try
             {
@@ -427,7 +422,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException("Error adding ALaCarte task", ex));
+                ExceptionLogger.LogException(new CRMException(string.Format("Error adding ALaCarte task: {0}", strSqlProcedureLog), ex));
             }
             return -1;
             
@@ -507,7 +502,6 @@ namespace Gabriels.CRM.LeadManagement
                                        };
 
             string strSqlProcedureLog = "usp_PMP_getListingHasPackageRequest " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-            ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
             
             try
             {
@@ -516,7 +510,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("Error getting if listing has package {0}, user {1}", IdListing, idAppUserContext), ex));
+                ExceptionLogger.LogException(new CRMException(String.Format("Error getting if listing has package: {0}", strSqlProcedureLog), ex));
             }
             return false;
 
@@ -575,15 +569,13 @@ namespace Gabriels.CRM.LeadManagement
 									};
 
 				strSqlProcedureLog = "usp_PMP_AutomaticReassign " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-				ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
-
 				DbHelperSQL.RunProcedure("usp_PMP_AutomaticReassign", parameters);
 
 				return true;
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogException(new CRMException(String.Format("usp_PMP_AutomaticReassign   Error [{1}]", strSqlProcedureLog), ex));
+				ExceptionLogger.LogException(new CRMException(String.Format("Error in RejectRequestPM: {0}", strSqlProcedureLog), ex));
 
 			}
 
@@ -644,7 +636,6 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@IdAppUserContext", IdAppUserContext)
                                             };
                     strSqlProcedureLog = "usp_PMP_CancelParentTask " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-                    ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
 
                     DataSet ds = DbHelperSQL.RunProcedure("usp_PMP_CancelParentTask", parameters.ToArray(), "ds");
 
@@ -809,11 +800,9 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@IdTask", IdTask),
                                                 new SqlParameter("@IdAppUserContext", IdAppUserContext)
                                             };
+            string strSqlProcedureLog = "usp_PMP_GetPackageUploadPdfs " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
             try
             {
-                string strSqlProcedureLog = "usp_PMP_GetPackageUploadPdfs " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-                ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
-
                 DataSet dsattachments = DbHelperSQL.RunProcedure("usp_PMP_GetPackageUploadPdfs", parameters, "attachments");
                 if (dsattachments != null)
                 {
@@ -823,7 +812,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException($"Get Package Upload Pdfs for {IdTask} Error ", ex));
+                ExceptionLogger.LogException(new CRMException($"Get Package Upload Pdfs Error: {strSqlProcedureLog}", ex));
             }
             return attachments;
         }
@@ -873,7 +862,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("usp_Project_CreateSubmission   Error [{1}]", strSqlProcedureLog), ex));
+                ExceptionLogger.LogException(new CRMException(String.Format("Error in ImportToListingDocumentsPM: {0}", strSqlProcedureLog), ex));
 
             }
             return -1;
@@ -894,7 +883,6 @@ namespace Gabriels.CRM.LeadManagement
           
 
             string strSqlProcedureLog = "usp_PMP_CreateListingDocuments " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-            ExceptionLogger.LogException(new CRMException("--- usp_PMP_CreateListingDocuments --- " + strSqlProcedureLog));
 
             try
             {
@@ -904,7 +892,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException("Error Creating Listing Documents", ex));
+                ExceptionLogger.LogException(new CRMException($"Error Creating Listing Documents: {strSqlProcedureLog}", ex));
             }
             return -1;
         }
