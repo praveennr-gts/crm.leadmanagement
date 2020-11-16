@@ -125,43 +125,43 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 
 					if (ClearExchangeFolder)
 					{
-						return (int)EmptyExchangeFolder(appUser, false);
+						return (int)(await EmptyExchangeFolder(appUser, false));
 					}
 					if (ClearAndDeleteExchangeFolder)
 					{
-						return (int)EmptyExchangeFolder(appUser, true);
+						return (int)(await EmptyExchangeFolder(appUser, true));
 					}
 					if (RenameExchangeFolders)
 					{
 						return (int)RenameUserFolders();
 					}
 
-					Container.Initialize(new List<Module> { new ExchangeWebServicesSyncModule() });					
-					
+					Container.Initialize(new List<Module> { new ExchangeWebServicesSyncModule() });
+										
 					switch (Base.SyncType)
 					{
 						case SyncType.Calendar:
 							{
-								if (CreateXcelerateCalendar(token) == ProcessCode.Success)
-									return (int)CalendarProcessSyncAppUsers(ProcessedTimeStamp, appUser);
+								if ((await CreateXcelerateCalendar(token) == ProcessCode.Success))
+									return (int)(await CalendarProcessSyncAppUsers(ProcessedTimeStamp, appUser));
 								else
 									return (int)ProcessCode.CreateUserCalendarFolderError;
 							}
 						case SyncType.Contacts:
 							{
 								
-								if (CreateXcelerateContactFolder(token) == ProcessCode.Success)
+								if ((await CreateXcelerateContactFolder(token)) == ProcessCode.Success)
 									return  (int) (await ContactsProcessSyncAppUsers(ProcessedTimeStamp, appUser));
 								else
 									return (int)ProcessCode.CreateUserContactFolderError;
 							}
 						case SyncType.SentMailMessages:
 							{
-								return (int)OutlookMailProcessSyncAppUsers(ProcessedTimeStamp, appUser, WellKnownFolderName.SentItems);
+								return (int)(await OutlookMailProcessSyncAppUsers(ProcessedTimeStamp, appUser, WellKnownFolderName.SentItems));
 							}
 						case SyncType.InboxMailMessages:
 							{
-								return (int)OutlookMailProcessSyncAppUsers(ProcessedTimeStamp, appUser, WellKnownFolderName.Inbox);
+								return (int)(await OutlookMailProcessSyncAppUsers(ProcessedTimeStamp, appUser, WellKnownFolderName.Inbox));
 							}
 						default:
 							return (int)ProcessCode.SyncTypeNotSupportedError;
@@ -194,12 +194,12 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 			return credentials;
 		}
 
-		static ProcessCode OutlookMailProcessSyncAppUsers(DateTime ProcessedTimeStamp, AppUser appUser, WellKnownFolderName folderName)
+		static async Task<ProcessCode> OutlookMailProcessSyncAppUsers(DateTime ProcessedTimeStamp, AppUser appUser, WellKnownFolderName folderName)
 		{
 					
 			try
 			{
-				ExchangeService service = Service.ConnectToService(appUser, null);// new TraceListener());
+				ExchangeService service = await Service.ConnectToService(appUser, null);// new TraceListener());
 				if (service == null) return ProcessCode.CredentialsNotFound;
 
 				FolderId folderId = EwsUtility.GetWellKnownFolderIdByName(service, appUser.AuthenticationToken, folderName);
@@ -223,7 +223,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 
 		}
 
-		static ProcessCode CreateXcelerateCalendar(string AuthenticationToken)
+		static async Task<ProcessCode> CreateXcelerateCalendar(string AuthenticationToken)
 		{
 			if (String.IsNullOrEmpty(AuthenticationToken))
 			{
@@ -237,7 +237,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 				{
 					//TODO: if you need to trace the requests and responses make sure to use new TraceListener, null will not trace any requests/responses to EWS
 
-					ExchangeService service = Service.ConnectToService(user, null);// new TraceListener());
+					ExchangeService service = await Service.ConnectToService(user, null);// new TraceListener());
 					if (service == null) return ProcessCode.CredentialsNotFound;
 
 					bool status = EwsUtility.CreateCalendarFolder(service, user.AuthenticationToken, user.ExchangeAutoSyncEnabled);
@@ -254,7 +254,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 
 			return ProcessCode.Success;
 		}
-		static ProcessCode CreateXcelerateContactFolder(string AuthenticationToken)
+		static async Task<ProcessCode> CreateXcelerateContactFolder(string AuthenticationToken)
 		{
 			if (String.IsNullOrEmpty(AuthenticationToken))
 			{
@@ -266,7 +266,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 				try
 				{
 					//TODO: if you need to trace the requests and responses make sure to use new TraceListener, null will not trace any requests/responses to EWS
-					ExchangeService service = Service.ConnectToService(user, null);// new TraceListener());
+					ExchangeService service = await Service.ConnectToService(user, null);// new TraceListener());
 					if (service == null) return ProcessCode.CredentialsNotFound;
 
 					bool status = EwsUtility.CreateContactFolder(service, user.AuthenticationToken, user.ExchangeAutoSyncEnabled);
@@ -283,7 +283,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 			return ProcessCode.Success;
 		}
 
-		static ProcessCode CalendarProcessSyncAppUsers(DateTime ProcessedTimeStamp, AppUser appUser)
+		static async Task<ProcessCode> CalendarProcessSyncAppUsers(DateTime ProcessedTimeStamp, AppUser appUser)
 		{
 			//if (String.IsNullOrEmpty(AuthenticationToken))
 			//{
@@ -298,7 +298,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 
 			try
 			{
-				ExchangeService service = Service.ConnectToService(appUser, null);// new TraceListener());
+				ExchangeService service = await Service.ConnectToService(appUser, null);// new TraceListener());
 
 				if (service == null) return ProcessCode.CredentialsNotFound;
 
@@ -414,7 +414,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 				}
 				
 
-				ExchangeService service = Service.ConnectToService(appUser, null);// new TraceListener());
+				ExchangeService service = await Service.ConnectToService(appUser, null);// new TraceListener());
 				if (service == null) return ProcessCode.CredentialsNotFound;
 
 				var crmContacts = await ewsContactsBL.GetCrmContactsAsync((int)Base.SyncProviderType);
@@ -508,13 +508,13 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 		}
 
 
-		static ProcessCode EmptyExchangeFolder(AppUser appUser, bool deleteExchangeFolder = false)
+		static async Task<ProcessCode> EmptyExchangeFolder(AppUser appUser, bool deleteExchangeFolder = false)
 		{
 			bool status = false;
 
 			try
 			{
-				ExchangeService service = Service.ConnectToService(appUser, null);// new TraceListener());
+				ExchangeService service = await Service.ConnectToService(appUser, null);// new TraceListener());
 				if (service == null) return ProcessCode.CredentialsNotFound;
 
 				EwsUtility.EmptyFolder(service, appUser);
@@ -543,7 +543,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 			List<AppUser> users = AppUserController.GetRenameExchangeFolderAppUsers();
 			if (users.Count == 0) return ProcessCode.UnhandledError;
 
-			Parallel.ForEach(users, user =>
+			Parallel.ForEach(users, async user =>
 			{
 				AppUser appUser = AppUserController.GetSyncAppUser(user.AuthenticationToken);
 				try
@@ -553,7 +553,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 						throw new Exception("RenameUserFolders:GetSyncAppUser");
 					}
 
-					ExchangeService service = Service.ConnectToService(appUser, null);
+					ExchangeService service = await Service.ConnectToService(appUser, null);
 
 					if (service == null)
 					{

@@ -15,7 +15,6 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 		{
 			builder.RegisterType<ApplicationUserProvider>().As<IApplicationUserProvider>();
 			builder.RegisterType<EWSContactsBL>().As<IEWSContactsBL>();
-			// builder.RegisterType<ContactsBL>().As<IContactsDAL>();
 
 		}
 	}
