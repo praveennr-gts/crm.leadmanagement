@@ -129,7 +129,7 @@ namespace Gabriels.CRM.LeadManagement
             catch (Exception ex)
             {
                 ExceptionLogger.LogException(
-                    new CRMException(String.Format("CRM PMP Project Statuses for {0} user Error ", IdAppUser), ex));
+                    new CRMException($"Eror in PMP_GetProjectStatus executing usp_PMP_GetTaskStatuses IdAppUser = {IdAppUser}", ex));
 
             }
             return projectStatus;
@@ -159,7 +159,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException("Error getting PMP Availability Statuses " + IdAppUser, ex));
+                ExceptionLogger.LogException(new CRMException($"Eror in PMPGetAvailabilityStatuses executing usp_PMP_GetAvailabilityStatuses IdAppUser = {IdAppUser}", ex));
 
             }
             return pm_availability_status;
@@ -190,7 +190,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException("Error getting PMP Services " + IdAppUser, ex));
+                ExceptionLogger.LogException(new CRMException($"Eror in PMPGetServices executing usp_PMP_GetServices IdAppUser = {IdAppUser}", ex));
 
             }
             return pm_services;
@@ -221,7 +221,7 @@ namespace Gabriels.CRM.LeadManagement
 
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException("Error in GetTaskPropertyWebsiteDomain " + idAppUserContext, ex));
+                ExceptionLogger.LogException(new CRMException($"Eror in GetTaskPropertyWebsiteDomain executing usp_PMP_GetTaskPropertyWebsiteDomain IdTask = {IdTask}, IdAppUserContext = {idAppUserContext}", ex));
             }
             return null;
         }
@@ -246,7 +246,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException("Error getting PMP Designers " + IdAppUser, ex));
+                ExceptionLogger.LogException(new CRMException($"Eror in PMPGetDesigners executing usp_PMP_GetDesigners IdAppUser = {IdAppUser}", ex));
             }
             return pm_designers;
         }
@@ -272,7 +272,7 @@ namespace Gabriels.CRM.LeadManagement
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogException(new CRMException("Error getting Designer's availability status:" + IdAppUser, ex));
+				ExceptionLogger.LogException(new CRMException($"Eror in PMPGetDesignerAvailabilityStatus executing usp_PMP_GetDesignerAvailabilityStatus IdAppUser = {IdAppUser}", ex));
 			}
 			
 			return -1;
@@ -301,7 +301,8 @@ namespace Gabriels.CRM.LeadManagement
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogException(new CRMException("Error getting Designer's availability status:" + IdAppUser, ex));
+                ExceptionLogger.LogException(
+                    new CRMException($"Eror in PMPSetDesignerAvailabilityStatus executing usp_PMP_SetDesignerAvailabilityStatus IdAppUser = {IdAppUser}, IdAvailabilityStatus = {IdAvailabilityStatus}", ex));
 			}
 
 			return IdAvailabilityStatus;
@@ -324,10 +325,10 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@Status", Status),
 												new SqlParameter("@ExcludeClosedTasks", ExcludeClosedTasks)
                                             };
+            string strSqlProcedureLog = "usp_PMP_GetTasks " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+            ExceptionLogger.LogInfo(new CRMException($"GetPMPTasks: {strSqlProcedureLog}"));
             try
             {
-                string strSqlProcedureLog = "usp_PMP_GetTasks " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-                ExceptionLogger.LogInfo(new CRMException(strSqlProcedureLog));
                 DataSet projects = DbHelperSQL.RunProcedure("usp_PMP_GetTasks", parameters.ToArray(), "projecttasks");
 
                 if (projects != null)
@@ -340,7 +341,7 @@ namespace Gabriels.CRM.LeadManagement
             {
                 if (ex.Message != "No Task found!") //raised by dbdev
                 {
-                    ExceptionLogger.LogException(new CRMException(String.Format("CRM Agent Retrieving projects for {0} Error ", IdAppUser), ex));
+                    ExceptionLogger.LogException(new CRMException($"CRM Agent Retrieving projects: {strSqlProcedureLog}", ex));
                 }
 
             }
@@ -380,9 +381,8 @@ namespace Gabriels.CRM.LeadManagement
             parameters.Add(new SqlParameter { SqlDbType = SqlDbType.Bit, Value = ColistingAgent, ParameterName = "@IncludeCoListingAgent" });
 
             string strSqlProcedureLog = "usp_PMP_CreatePackageRequest " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-            ExceptionLogger.LogInfo(new CRMException(strSqlProcedureLog));
-            
-            
+            ExceptionLogger.LogInfo(new CRMException($"PMP_AddPackageRequest: {strSqlProcedureLog}"));
+
             try
             {
                 DataSet ds = DbHelperSQL.RunProcedure("usp_PMP_CreatePackageRequest", parameters.ToArray(), "ds");
@@ -390,7 +390,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException("Error adding PMP task", ex));
+                ExceptionLogger.LogException(new CRMException($"Error adding PMP task: {strSqlProcedureLog}", ex));
             }
             return -1;
             
@@ -417,8 +417,7 @@ namespace Gabriels.CRM.LeadManagement
 
           
             string strSqlProcedureLog = "usp_PMP_CreateALaCarteRequest " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-            ExceptionLogger.LogInfo(new CRMException(strSqlProcedureLog));
-            
+            ExceptionLogger.LogInfo(new CRMException($"PMP_CreateALaCarteRequest: {strSqlProcedureLog}"));
 
             try
             {
@@ -427,7 +426,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException("Error adding ALaCarte task", ex));
+                ExceptionLogger.LogException(new CRMException($"Error adding ALaCarte task: {strSqlProcedureLog}", ex));
             }
             return -1;
             
@@ -457,7 +456,7 @@ namespace Gabriels.CRM.LeadManagement
             catch (Exception ex)
             {
                 ExceptionLogger.LogException(
-                    new CRMException(String.Format("CRM PMP_ExtraOptions for {0} user Error ", IdAppUser), ex));
+                    new CRMException($"Eror in PMP_ExtraOptions executing usp_PMP_GetPackageExtraOptions IdAppUser = {IdAppUser}", ex));
 
             }
             return opts;
@@ -487,7 +486,7 @@ namespace Gabriels.CRM.LeadManagement
             catch (Exception ex)
             {
                 ExceptionLogger.LogException(
-                    new CRMException(String.Format("CRM PMP_GetPackages for {0} user Error ", IdAppUser), ex));
+                    new CRMException($"Eror in PMP_GetPackages executing usp_PMP_GetPackages IdAppUser = {IdAppUser}", ex));
 
             }
             return packages;
@@ -507,8 +506,8 @@ namespace Gabriels.CRM.LeadManagement
                                        };
 
             string strSqlProcedureLog = "usp_PMP_getListingHasPackageRequest " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-            ExceptionLogger.LogInfo(new CRMException(strSqlProcedureLog));
-            
+            ExceptionLogger.LogInfo(new CRMException($"PMP_GetListingHasPackageRequest: {strSqlProcedureLog}"));
+
             try
             {
                 DataSet ds = DbHelperSQL.RunProcedure("usp_PMP_getListingHasPackageRequest", parameters.ToArray(), "ds");
@@ -516,7 +515,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("Error getting if listing has package {0}, user {1}", IdListing, idAppUserContext), ex));
+                ExceptionLogger.LogException(new CRMException($"Error getting if listing has package: {strSqlProcedureLog}", ex));
             }
             return false;
 
@@ -562,29 +561,22 @@ namespace Gabriels.CRM.LeadManagement
         #region RejectRequestPM
         public static bool RejectRequestPM(int IdTask)
 		{
-            var currentUser = AuthenticationManager.CurrentUser;
-            int IdAppUser = currentUser.IdAppUser;
+            IDataParameter[] parameters = {
+                new SqlParameter("@IdTask", IdTask),
+				new SqlParameter("@IdAppUser", AuthenticationManager.CurrentUser.IdAppUser)
+			};
 
-            string strSqlProcedureLog = "";
-			try
-			{
+			var strSqlProcedureLog = "usp_PMP_AutomaticReassign " + string.Join(" ,", parameters.Select(T => string.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+            ExceptionLogger.LogInfo(new CRMException($"RejectRequestPM: {strSqlProcedureLog}"));
 
-				var parameters = new [] {
-										(IDataParameter) new SqlParameter("@IdTask", IdTask),
-										(IDataParameter) new SqlParameter("@IdAppUser", IdAppUser)
-									};
-
-				strSqlProcedureLog = "usp_PMP_AutomaticReassign " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-				ExceptionLogger.LogInfo(new CRMException(strSqlProcedureLog));
-
-				DbHelperSQL.RunProcedure("usp_PMP_AutomaticReassign", parameters);
-
+            try
+            {
+                DbHelperSQL.RunProcedure("usp_PMP_AutomaticReassign", parameters);
 				return true;
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogException(new CRMException(String.Format("usp_PMP_AutomaticReassign   Error [{1}]", strSqlProcedureLog), ex));
-
+				ExceptionLogger.LogException(new CRMException($"Error in RejectRequestPM: {strSqlProcedureLog}", ex));
 			}
 
 			return false;
@@ -596,9 +588,8 @@ namespace Gabriels.CRM.LeadManagement
 
         public static bool CloseRequestPM(int IdTask, int IdTransition)
         {
-            var currentUser = AuthenticationManager.CurrentUser;
+            var idAppUserContext = AuthenticationManager.CurrentUser.CurrentContext.IdAppUserContext;
 
-            string strSqlProcedureLog = "";
             try
             {
                 using (TransactionScope tran = new TransactionScope())
@@ -606,7 +597,7 @@ namespace Gabriels.CRM.LeadManagement
 
                     if (TransitionTask(IdTask, IdTransition))
                     {
-                        if (ProjectTaskController.CheckAndUpdateParentTaskStatus(IdTask, currentUser.CurrentContext.IdAppUserContext) == 0)
+                        if (ProjectTaskController.CheckAndUpdateParentTaskStatus(IdTask, idAppUserContext) == 0)
                         {
                             tran.Complete();
                             return true;
@@ -619,7 +610,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("usp_PMP_acceptRequest   Error [{1}]", strSqlProcedureLog), ex));
+                ExceptionLogger.LogException(new CRMException($"Error in CloseRequestPM for IdTask = {IdTask} and IdAppUserContext = {idAppUserContext}", ex));
 
             }
             return false;
@@ -629,23 +620,21 @@ namespace Gabriels.CRM.LeadManagement
         #region CancelRequestPM
         public static bool CancelRequestPM(int IdTask,int IdTransition)
         {
-            var currentUser = AuthenticationManager.CurrentUser;
-            int IdAppUserContext = currentUser.CurrentContext.IdAppUserContext;
+            var IdAppUserContext = AuthenticationManager.CurrentUser.CurrentContext.IdAppUserContext;
 
-            string strSqlProcedureLog = "";
+            var parameters = new List<SqlParameter>()
+            {
+                new SqlParameter("@IdTask", IdTask),
+                new SqlParameter("@IdAppUserContext", IdAppUserContext)
+            };
+
+            var strSqlProcedureLog = "usp_PMP_CancelParentTask " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+            ExceptionLogger.LogInfo(new CRMException($"CancelRequestPM: {strSqlProcedureLog}"));
+
             try
             {
                 using (TransactionScope tran = new TransactionScope())
                 {
-
-                    List<SqlParameter> parameters = new List<SqlParameter>()
-                                            {
-                                                new SqlParameter("@IdTask", IdTask),
-                                                new SqlParameter("@IdAppUserContext", IdAppUserContext)
-                                            };
-                    strSqlProcedureLog = "usp_PMP_CancelParentTask " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-                    ExceptionLogger.LogInfo(new CRMException(strSqlProcedureLog));
-
                     DataSet ds = DbHelperSQL.RunProcedure("usp_PMP_CancelParentTask", parameters.ToArray(), "ds");
 
                     if (TransitionTask(IdTask, IdTransition))
@@ -660,8 +649,9 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("Error executing SQL statement: {0}", strSqlProcedureLog), ex));
+                ExceptionLogger.LogException(new CRMException($"Error in CancelRequestPM: {strSqlProcedureLog}", ex));
             }
+
             return false;
         }
         #endregion
@@ -672,11 +662,7 @@ namespace Gabriels.CRM.LeadManagement
             var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
 
-            string strSqlProcedureLog = "";
-            try
-            {
-
-                List<SqlParameter> parameters = new List<SqlParameter>()
+            List<SqlParameter> parameters = new List<SqlParameter>()
                                                {
                                                    new SqlParameter("@IdTask", IdTask),
                                                    new SqlParameter("@NewAssigneeId", NewAssigneeId),
@@ -684,12 +670,15 @@ namespace Gabriels.CRM.LeadManagement
 
                                                };
 
+            var strSqlProcedureLog = "usp_PMP_ReassignParentTask " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+            try
+            {
 				DataSet ds = DbHelperSQL.RunProcedure("usp_PMP_ReassignParentTask", parameters.ToArray(), "ds");
                 return (Convert.ToInt32(ds.Tables[0].Rows[0]["Result"]) == 0);
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException($"usp_PMP_ReassignParentTask   Error [{strSqlProcedureLog}]", ex));
+                ExceptionLogger.LogException(new CRMException($"Error in ReAssignTaskPM: {strSqlProcedureLog}", ex));
             }
             return false;
         }
@@ -745,10 +734,6 @@ namespace Gabriels.CRM.LeadManagement
         #region AddProjectSubmissionPM
         public static int AddProjectSubmissionPM(int IdTask,  int IdTransition, string Comments, string AttachmentUrl, string AttachmentName, int TimeSpent, int? IsFinal)
         {
-            var currentUser = AuthenticationManager.CurrentUser;
-            int IdAppUser = currentUser.IdAppUser;
-
-            string strSqlProcedureLog = "";
             try
             {
                 using (TransactionScope tran = new TransactionScope())
@@ -767,7 +752,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("usp_Project_CreateSubmission   Error [{1}]", strSqlProcedureLog), ex));
+                ExceptionLogger.LogException(new CRMException($"Error in AddProjectSubmissionPM for IdTask = {IdTask}", ex));
 
             }
             return -1;
@@ -809,11 +794,10 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@IdTask", IdTask),
                                                 new SqlParameter("@IdAppUserContext", IdAppUserContext)
                                             };
+            string strSqlProcedureLog = "usp_PMP_GetPackageUploadPdfs " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
+            ExceptionLogger.LogInfo(new CRMException($"Get Package Upload Pdfs Error: {strSqlProcedureLog}"));
             try
             {
-                string strSqlProcedureLog = "usp_PMP_GetPackageUploadPdfs " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-                ExceptionLogger.LogInfo(new CRMException(strSqlProcedureLog));
-
                 DataSet dsattachments = DbHelperSQL.RunProcedure("usp_PMP_GetPackageUploadPdfs", parameters, "attachments");
                 if (dsattachments != null)
                 {
@@ -823,7 +807,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException($"Get Package Upload Pdfs for {IdTask} Error ", ex));
+                ExceptionLogger.LogException(new CRMException($"Get Package Upload Pdfs Error: {strSqlProcedureLog}", ex));
             }
             return attachments;
         }
@@ -837,7 +821,6 @@ namespace Gabriels.CRM.LeadManagement
             var currentUser = AuthenticationManager.CurrentUser;
             int IdAppUser = currentUser.IdAppUser;
 
-            string strSqlProcedureLog = "";
             try
             {
                 using (TransactionScope tran = new TransactionScope())
@@ -873,7 +856,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("usp_Project_CreateSubmission   Error [{1}]", strSqlProcedureLog), ex));
+                ExceptionLogger.LogException(new CRMException($"Error in ImportToListingDocumentsPM for IdTask = {IdTask} and IdTransition = {IdTransition}", ex));
 
             }
             return -1;
@@ -894,7 +877,7 @@ namespace Gabriels.CRM.LeadManagement
           
 
             string strSqlProcedureLog = "usp_PMP_CreateListingDocuments " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-            ExceptionLogger.LogInfo(new CRMException("--- usp_PMP_CreateListingDocuments --- " + strSqlProcedureLog));
+            ExceptionLogger.LogInfo(new CRMException($"CreateListingDocument: {strSqlProcedureLog}"));
 
             try
             {
@@ -904,7 +887,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException("Error Creating Listing Documents", ex));
+                ExceptionLogger.LogException(new CRMException($"Error Creating Listing Documents: {strSqlProcedureLog}", ex));
             }
             return -1;
         }

@@ -45,7 +45,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("CRM GetTaskTransitions - Task {0}  User {}1", IdTask, IdAppUserContext), ex));
+                ExceptionLogger.LogException(new CRMException(String.Format("CRM GetTaskTransitions - Task {0}  User {1}", IdTask, IdAppUserContext), ex));
             }
             return tasktrans;
         }
@@ -457,7 +457,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("usp_Project_CreateSubmission   Error [{1}]", strSqlProcedureLog), ex));
+                ExceptionLogger.LogException(new CRMException($"Error in AddProjectSubmission: {strSqlProcedureLog}", ex));
 
             }
             return -1;
@@ -1228,7 +1228,7 @@ namespace Gabriels.CRM.LeadManagement
             }
             catch (Exception ex)
             {
-                ExceptionLogger.LogException(new CRMException(String.Format("usp_PMP_ReassignParentTask   Error [{1}]", strSqlProcedureLog), ex));
+                ExceptionLogger.LogException(new CRMException($"Error in ReAssignPMTask: {strSqlProcedureLog}", ex));
 
             }
             return false;
