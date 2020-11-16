@@ -228,6 +228,7 @@ BEGIN
 	INNER JOIN vw_AppUser_AppUserContexts AU ON CA.AgentNameFirst = AU.FirstName
 		AND CA.AgentNameLast = AU.LastName
 		AND CA.IdAccountGroup = AU.IdAccountGroup
+		AND AU.DefaultContext = 1
 	INNER JOIN AppUser_Context_Roles AR ON AU.IdAppUserContext = AR.IdAppUserContext
 	INNER JOIN Roles R ON AR.IdRole = R.IdRole
 	WHERE R.RoleName IN (
