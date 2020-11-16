@@ -327,7 +327,7 @@ namespace Gabriels.CRM.LeadManagement
             try
             {
                 string strSqlProcedureLog = "usp_PMP_GetTasks " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-                ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
+                ExceptionLogger.LogInfo(new CRMException(strSqlProcedureLog));
                 DataSet projects = DbHelperSQL.RunProcedure("usp_PMP_GetTasks", parameters.ToArray(), "projecttasks");
 
                 if (projects != null)
@@ -380,7 +380,7 @@ namespace Gabriels.CRM.LeadManagement
             parameters.Add(new SqlParameter { SqlDbType = SqlDbType.Bit, Value = ColistingAgent, ParameterName = "@IncludeCoListingAgent" });
 
             string strSqlProcedureLog = "usp_PMP_CreatePackageRequest " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-            ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
+            ExceptionLogger.LogInfo(new CRMException(strSqlProcedureLog));
             
             
             try
@@ -417,7 +417,7 @@ namespace Gabriels.CRM.LeadManagement
 
           
             string strSqlProcedureLog = "usp_PMP_CreateALaCarteRequest " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-            ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
+            ExceptionLogger.LogInfo(new CRMException(strSqlProcedureLog));
             
 
             try
@@ -507,7 +507,7 @@ namespace Gabriels.CRM.LeadManagement
                                        };
 
             string strSqlProcedureLog = "usp_PMP_getListingHasPackageRequest " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-            ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
+            ExceptionLogger.LogInfo(new CRMException(strSqlProcedureLog));
             
             try
             {
@@ -575,7 +575,7 @@ namespace Gabriels.CRM.LeadManagement
 									};
 
 				strSqlProcedureLog = "usp_PMP_AutomaticReassign " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-				ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
+				ExceptionLogger.LogInfo(new CRMException(strSqlProcedureLog));
 
 				DbHelperSQL.RunProcedure("usp_PMP_AutomaticReassign", parameters);
 
@@ -644,7 +644,7 @@ namespace Gabriels.CRM.LeadManagement
                                                 new SqlParameter("@IdAppUserContext", IdAppUserContext)
                                             };
                     strSqlProcedureLog = "usp_PMP_CancelParentTask " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-                    ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
+                    ExceptionLogger.LogInfo(new CRMException(strSqlProcedureLog));
 
                     DataSet ds = DbHelperSQL.RunProcedure("usp_PMP_CancelParentTask", parameters.ToArray(), "ds");
 
@@ -812,7 +812,7 @@ namespace Gabriels.CRM.LeadManagement
             try
             {
                 string strSqlProcedureLog = "usp_PMP_GetPackageUploadPdfs " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-                ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
+                ExceptionLogger.LogInfo(new CRMException(strSqlProcedureLog));
 
                 DataSet dsattachments = DbHelperSQL.RunProcedure("usp_PMP_GetPackageUploadPdfs", parameters, "attachments");
                 if (dsattachments != null)
@@ -894,7 +894,7 @@ namespace Gabriels.CRM.LeadManagement
           
 
             string strSqlProcedureLog = "usp_PMP_CreateListingDocuments " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-            ExceptionLogger.LogException(new CRMException("--- usp_PMP_CreateListingDocuments --- " + strSqlProcedureLog));
+            ExceptionLogger.LogInfo(new CRMException("--- usp_PMP_CreateListingDocuments --- " + strSqlProcedureLog));
 
             try
             {

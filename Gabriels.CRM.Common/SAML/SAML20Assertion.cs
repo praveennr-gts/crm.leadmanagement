@@ -56,7 +56,7 @@ namespace Gabriels.CRM.Common.SAML
 			// Put SAML 2.0 Assertion in Response
 			var xmlResponse = SerializeAndSignSAMLResponse(response);
 			var samlresponse = xmlResponse.OuterXml;
-			ExceptionLogger.LogException(new CRMException(string.Format("SAML20Assertion SAMLRESPONSE {0}", samlresponse)));
+			ExceptionLogger.LogInfo(new CRMException(string.Format("SAML20Assertion SAMLRESPONSE {0}", samlresponse)));
 
 			return Convert.ToBase64String(Encoding.UTF8.GetBytes(samlresponse));
 		}
@@ -104,7 +104,7 @@ namespace Gabriels.CRM.Common.SAML
 
 			var xmlResponse = SerializeAndSignSAMLResponse(response, signingCert);
 			var samlresponse = xmlResponse.OuterXml;
-			ExceptionLogger.LogException(new CRMException(string.Format("SAML20Assertion SAMLRESPONSE {0}", samlresponse)));
+			ExceptionLogger.LogInfo(new CRMException(string.Format("SAML20Assertion SAMLRESPONSE {0}", samlresponse)));
 			return Convert.ToBase64String(Encoding.UTF8.GetBytes(samlresponse));
 		}
 

@@ -36,7 +36,7 @@ namespace Gabriels.CRM.Common.Logging
 			Log.Error(message);
 		}
 
-		public static void LogDebugError(CRMException CMSException)
+		public static void LogDebug(CRMException CMSException)
 		{
 			if (!Log.IsDebugEnabled) return;
 
