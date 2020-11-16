@@ -356,5 +356,14 @@ namespace Gabriels.CRM.BusinessLayer.Configuration
 				? user.RegionalIdClientsForListings
 				: new[] { user.Website.ClientIdWebsite };
 		}
+
+		public async Task<ContactManagerColumnsConfiguration> GetContactManagerColumnsConfigurationAsync()
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var result = await _configurationDAL.GetContactManagerColumnsConfigurationAsync(user.Website.IdWebsite);
+
+			return Mapper.Map<ContactManagerColumnsConfiguration>(result);
+		}
 	}
 }

@@ -11,12 +11,13 @@ GO
 CREATE PROCEDURE [dbo].[usp_CRM_GetContactsNotes] @IdContact INT
 	,@RecordsFrom INT = 0
 	,@RecordsTo INT = NULL
-	,@IdAppUser INT
+	,@IdAppUserContext INT
 AS
 BEGIN
-	DECLARE @MaxAllowedRecords INT = 100
+	DECLARE @MaxAllowedRecords INT = 100, @IdAppuser INT
 
 	SET @RecordsTo = ISNULL(@RecordsTo, @RecordsFrom + @MaxAllowedRecords - 1)
+	SET @IdAppuser  = (SELECT IdAppuser FROM AppUser_Contexts WHERE IdAppUserContext = @IdAppUserContext)
 
 	SELECT a.IdContactNote
 		,a.Note

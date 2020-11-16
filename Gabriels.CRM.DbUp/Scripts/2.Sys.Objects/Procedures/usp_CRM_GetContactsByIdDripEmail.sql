@@ -33,8 +33,8 @@ BEGIN
 		,@IdTagGroups = LTRIM(RTRIM(IdTagGroups))
 		,@IdLeadTypeGroups = LTRIM(RTRIM(IdLeadTypeGroups))
 		,@IdContactTypeGroups = LTRIM(RTRIM(IdContactTypeGroups))
-		,@IdAccountGroup = IdAccountGroup
-		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
+		,@IdAccountGroup = b.IdAccountGroup
+		,@IdAccount = dbo.udf_CRM_GetPrimaryAccount(b.IdAccountGroup, b.IdAccount)
 		,@IdAgent = b.IdAgent
 		,@RecordType = b.RecordType
 		,@AccountHierarchy = b.AccountHierarchy
@@ -50,8 +50,9 @@ BEGIN
 			END
 		,@IdAppUser = b.IdAppUser
 	FROM dbo.Queue_DripEmail a WITH (NOLOCK)
-	INNER JOIN dbo.vw_AppUser_AppUserContexts b WITH (NOLOCK) ON a.AuthenticationToken = B.AuthenticationToken
-		AND b.DefaultContext = 1
+	INNER JOIN dbo.Campaign c WITH (NOLOCK)
+		ON a.IdCampaign = c.IdCampaign
+	INNER JOIN dbo.vw_AppUser_AppUserContexts b WITH (NOLOCK) ON b.IdAppUserContext = c.IdAppUserContext
 	WHERE a.IdDripEmail = @IdDripEmail
 
 	SET @IdAgent = CASE 
@@ -170,7 +171,8 @@ BEGIN
 					FROM dbo.Split(@IdAgent, ',') a11
 					WHERE ISNULL(a11.Value, '') <> ''
 					)
-				OR CSO.IdContact IS NOT NULL				
+				OR CSO.IdContact IS NOT NULL	
+				OR CU.IdContact IS NOT NULL
 				)
 			AND a.IdAccountGroup = @IdAccountGroup
 			AND (
@@ -180,7 +182,7 @@ BEGIN
 				OR a.AccountHierarchy LIKE @AccountHierarchy + '%'
 				OR @AccountHierarchy LIKE a.AccountHierarchy + '%'
 				OR a.IdAccount = 0
-				OR CU.IdContact IS NOT NULL
+				
 				)
 			AND a.Active = 1
 			AND (
@@ -249,6 +251,7 @@ BEGIN
 	SELECT IdContact
 	FROM UniqueContacts
 END
+
 GO
 
 GRANT EXEC

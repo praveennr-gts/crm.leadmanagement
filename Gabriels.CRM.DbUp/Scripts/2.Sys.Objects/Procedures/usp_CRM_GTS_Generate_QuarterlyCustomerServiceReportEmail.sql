@@ -12,7 +12,7 @@ CREATE PROCEDURE [dbo].[usp_CRM_GTS_Generate_QuarterlyCustomerServiceReportEmail
 	@IdWebsite INT
 	,@Subject VARCHAR(200)
 	,@Body VARCHAR(MAX)
-	,@IdAppUserContext INT
+	,@IdUser INT
 AS
 BEGIN
 	SET NOCOUNT ON;
@@ -60,7 +60,7 @@ BEGIN
 		,getdate()
 		,@IdAgent
 		,@IdAppUser
-		,@IdAppUserContext
+		,@IdUser
 
 	SET @IdCampaign = SCOPE_IDENTITY()
 
@@ -135,6 +135,7 @@ BEGIN
 	ELSE
 		SELECT 0 AS Result
 END
+
 GO
 
 GRANT EXEC

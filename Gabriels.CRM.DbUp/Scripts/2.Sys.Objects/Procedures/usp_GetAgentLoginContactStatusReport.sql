@@ -168,35 +168,6 @@ BEGIN
 	WHERE rr = 1
 	ORDER BY Idappuser
 
-	---Select * from #AppUser
-	SELECT a.Email
-		,a.IdAppUser
-		,Count(*) AS LoginCount
-		,MAX(b.LoginDate) AS LastLogin
-		,0 AS CurrentMonthLoginCount
-	INTO #LoginCount
-	FROM #AppUser a
-	INNER JOIN Log_LoginRequest b ON a.Email = b.Email
-	GROUP BY a.Email
-		,a.IdAppUser
-
-	SELECT a.Email
-		,a.IdAppUser
-		,Count(*) AS LoginCount
-	INTO #CurrentMonthLogin
-	FROM #AppUser a
-	INNER JOIN Log_LoginRequest b ON a.Email = b.Email
-	WHERE b.LoginDate >= @StartDate
-		AND b.LoginDate <= @EndDate
-	GROUP BY a.Email
-		,a.IdAppUser
-
-	UPDATE A
-	SET A.CurrentMonthLoginCount = B.LoginCount
-	FROM #LoginCount A
-	INNER JOIN #CurrentMonthLogin B ON A.Email = B.Email
-		AND A.IdAppUser = B.IdAppUser
-
 	SELECT a.Email
 		,a.IdAppUser
 		,Count(*) AS LoginCount
@@ -266,7 +237,7 @@ BEGIN
 	FROM #AppUser a WITH (NOLOCK)
 	INNER JOIN Campaign B WITH (NOLOCK) ON a.IdAppUser = b.IdAppUser
 	INNER JOIN [ext].[vw_ListingAlerts] C WITH (NOLOCK) ON C.IdAppUser = B.IdAppUser
-	INNER JOIN [ext].[vw_Campaign_Leads] cl WITH (NOLOCK) ON cl.IdCampaign =C.IdCampaign
+	INNER JOIN [ext].[vw_Campaign_Leads] cl WITH (NOLOCK) ON cl.IdCampaign = C.IdCampaign
 	INNER JOIN dbo.Lead l WITH (NOLOCK) ON cl.IdLead = l.IdLead
 	INNER JOIN dbo.Contact ct WITH (NOLOCK) ON l.IdContact = ct.IdContact
 	WHERE B.IdCampaignType = 10
@@ -317,34 +288,20 @@ BEGIN
 			FROM #SSOLoginCount
 			)
 		,(
-			(
-				ISNULL((
-						SELECT sum(LoginCount)
-						FROM #LoginCount
-						), 0)
-				) + (
-				ISNULL((
-						SELECT sum(LoginCount)
-						FROM #SSOLoginCount
-						), 0)
-				)
+			ISNULL((
+					SELECT sum(LoginCount)
+					FROM #SSOLoginCount
+					), 0)
 			)
 		,(
 			SELECT sum(CurrentMonthUniqueLoginCount)
 			FROM #SSOLoginCount
 			)
 		,(
-			(
-				ISNULL((
-						SELECT sum(CurrentMonthLoginCount)
-						FROM #LoginCount
-						), 0)
-				) + (
-				ISNULL((
-						SELECT sum(CurrentMonthLoginCount)
-						FROM #SSOLoginCount
-						), 0)
-				)
+			ISNULL((
+					SELECT sum(CurrentMonthLoginCount)
+					FROM #SSOLoginCount
+					), 0)
 			)
 		,NULL
 		,(
@@ -400,13 +357,6 @@ BEGIN
 		,0
 	FROM #AppUser
 	ORDER BY FirstName + ' ' + LastName
-
-	UPDATE a
-	SET a.TotalLogin = a.TotalLogin + b.LoginCount
-		,a.CurrentMonthLogin = a.CurrentMonthLogin + b.CurrentMonthLoginCount
-		,a.LastLogin = b.LastLogin
-	FROM #FinalTable a
-	INNER JOIN #LoginCount b ON a.IdAppUser = b.IdAppUser
 
 	UPDATE a
 	SET a.TotalLogin = a.TotalLogin + b.LoginCount

@@ -43,15 +43,15 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 				.ForMember(dst => dst.SharedIdAppUsers, map => map.ResolveUsing(src =>
 					HelperMethods.ConvertFromIntValueInfoListToInt(src.SharedIdAppUsers)));
 
-			CreateMap<ContactCompanyInfo, ContactCompany>();
-			CreateMap<ContactPreferenceInfo, ContactPreference>();
-			CreateMap<SellerPreferenceInfo, SellerPreference>();
-			CreateMap<RenterPreferenceInfo, RenterPreference>();
-			CreateMap<LandlordPreferenceInfo, LandlordPreference>();
-			CreateMap<ContactPhoneInfo, ContactPhone>();
-			CreateMap<ContactEmailInfo, ContactEmail>();
-			CreateMap<ContactAddressInfo, ContactAddress>();
-			CreateMap<ContactListingInfo, ContactListing>();
+			CreateMap<ContactCompanyInfo, ContactCompany>().ReverseMap();
+			CreateMap<ContactPreferenceInfo, ContactPreference>().ReverseMap();
+			CreateMap<SellerPreferenceInfo, SellerPreference>().ReverseMap(); 
+			CreateMap<RenterPreferenceInfo, RenterPreference>().ReverseMap();
+			CreateMap<LandlordPreferenceInfo, LandlordPreference>().ReverseMap();
+			CreateMap<ContactPhoneInfo, ContactPhone>().ReverseMap();
+			CreateMap<ContactEmailInfo, ContactEmail>().ReverseMap();
+			CreateMap<ContactAddressInfo, ContactAddress>().ReverseMap();
+			CreateMap<ContactListingInfo, ContactListing>().ReverseMap();
 			CreateMap<ContactFamilyMemberInfo, ContactFamilyMember>()
 				.ForMember(dst => dst.Birthday, map => map.ResolveUsing(src => src.Birthday.HasValue ? src.Birthday.ToString() : null))
 				.ForMember(dst => dst.ContactTypeIds, map => map.ResolveUsing(src =>
@@ -63,7 +63,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 					}
 					return result;
 				}));
-			CreateMap<ContactTypeInfo, ContactType>();
 			CreateMap<ContactNoteInfo, ContactNote>()
 				.ForMember(dst => dst.DateCreated,
 					map => map.ResolveUsing(src => src.DateCreated.ToString(CultureInfo.InvariantCulture)));
@@ -72,11 +71,11 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 			CreateMap<ContactLocationInfo, ContactLocation>()
 				.ForMember(dst => dst.IdRegion,
 					map => map.ResolveUsing(src => src.IdRegion > 0 ? src.IdRegion.ToString("F0", CultureInfo.InvariantCulture) : null));
-			CreateMap<PropertyTypeInfo, PropertyType>();
-			CreateMap<LifeStyleInfo, LifeStyle>();
-			CreateMap<ChannelInfo, Channel>();
-			CreateMap<ClientCustomerTypeInfo, ClientCustomerType>();
-			CreateMap<PropertyDescriptionTypeInfo, PropertyDescriptionType>();
+			CreateMap<PropertyTypeInfo, PropertyType>().ReverseMap();
+			CreateMap<LifeStyleInfo, LifeStyle>().ReverseMap();
+			CreateMap<ChannelInfo, Channel>().ReverseMap();
+			CreateMap<ClientCustomerTypeInfo, ClientCustomerType>().ReverseMap();
+			CreateMap<PropertyDescriptionTypeInfo, PropertyDescriptionType>().ReverseMap();
 			CreateMap<ContactPhoneTypeInfo, ContactPhoneType>();
 			CreateMap<ContactRelationshipTypeInfo, ContactRelationshipType>();
 			CreateMap<LaunchStatusInfo, LaunchStatus>()
@@ -88,16 +87,16 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 				.ForMember(dst => dst.PasswordProtected,
 					map => map.ResolveUsing(src => string.Equals(src.PasswordProtected, "Y", StringComparison.InvariantCultureIgnoreCase)));
 			
-			CreateMap<ContactConsultantInfo, ContactConsultant>();
-			CreateMap<ContactPurchaseTypeInfo, ContactPurchaseType>();
-			CreateMap<ContactStatusInfo, ContactStatus>();
-			CreateMap<ContactAssignmentInfo, ContactAssignmentInfo>();
+			CreateMap<ContactConsultantInfo, ContactConsultant>().ReverseMap();
+			CreateMap<ContactPurchaseTypeInfo, ContactPurchaseType>().ReverseMap();
+			CreateMap<ContactStatusInfo, ContactStatus>().ReverseMap();
+			CreateMap<ContactAssignmentInfo, ContactAssignment>().ReverseMap();
 			CreateMap<LeadTypeInfo, LeadType>();
 			CreateMap<ContactChangeLogInfo, ContactChangeLog>();
 			CreateMap<SecondaryOwnerInfo, SecondaryOwner>()
 				.ForMember(dst => dst.IdAgent, map => map.MapFrom(src => src.IdAgent.ToLowerInvariant()));
-			CreateMap<ExternalSyncInfo, ExternalSync>();
-			CreateMap<ContactBulkSyncInfo, ContactBulkSync>();
+			CreateMap<ExternalSyncInfo, ExternalSync>().ReverseMap();
+			CreateMap<ContactBulkSyncInfo, ContactBulkSync>().ReverseMap();
 			var temp = 0;
 			CreateMap<Contact, SyncContact>()
 				.ForMember(dst => dst.AgentEmail, map => map.MapFrom(src => src.IdAgent.ToString()))
@@ -149,7 +148,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 						? string.Join("<br />\r\n", src.Notes.Select(i => i.Note).ToList())
 						: string.Empty));
 
-			CreateMap<ContactFollowUpInfo, ContactFollowUp>();
+			CreateMap<ContactFollowUpInfo, ContactFollowUp>().ReverseMap();
 
 			CreateMap<Contact, ContactInfo>()
 				.ForMember(dst => dst.Birthday,
@@ -159,29 +158,22 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 				.ForMember(dst => dst.PurchaseDate,
 					map => map.ResolveUsing(src => !string.IsNullOrEmpty(src.PurchaseDate) ? Convert.ToDateTime(src.PurchaseDate) : (DateTime?)null));
 
-			CreateMap<ContactCompany, ContactCompanyInfo>();
-			CreateMap<ContactPreference, ContactPreferenceInfo>();
-			CreateMap<SellerPreference, SellerPreferenceInfo>();
-			CreateMap<RenterPreference, RenterPreferenceInfo>();
-			CreateMap<LandlordPreference, LandlordPreferenceInfo>();
-			CreateMap<ContactPhone, ContactPhoneInfo>();
-			CreateMap<ContactEmail, ContactEmailInfo>();
-			CreateMap<ContactAddress, ContactAddressInfo>();
-			CreateMap<ContactListing, ContactListingInfo>();
+			
+			
+			
+			
 			CreateMap<ContactFamilyMember, ContactFamilyMemberInfo>()
 				.ForMember(dst => dst.Birthday, 
 					map => map.ResolveUsing(src => !string.IsNullOrEmpty(src.Birthday) ? Convert.ToDateTime(src.Birthday) : (DateTime?) null));
-			CreateMap<ContactType, ContactTypeInfo>();
+			CreateMap<ContactType, ContactTypeInfo>().ReverseMap();
 			CreateMap<ContactNote, ContactNoteInfo>();
 
 			CreateMap<ContactLocation, ContactLocationInfo>()
 				.ForMember(dst => dst.IdRegion,
 					map => map.ResolveUsing(src => !string.IsNullOrEmpty(src.IdRegion) ? decimal.Parse(src.IdRegion) : 0));
-			CreateMap<PropertyType, PropertyTypeInfo>();
-			CreateMap<LifeStyle, LifeStyleInfo>();
-			CreateMap<Channel, ChannelInfo>();
-			CreateMap<ClientCustomerType, ClientCustomerTypeInfo>();
-			CreateMap<PropertyDescriptionType, PropertyDescriptionTypeInfo>();
+
+			
+
 			CreateMap<ContactInquiryInfo, ContactInquiry>()
 			.ForMember(dst => dst.RecordType, map => map.MapFrom(src => (RecordType)src.RecordType))
 			.ForMember(dst => dst.Channel, map => map.ResolveUsing(src =>
@@ -258,17 +250,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 
 			CreateMap<AgentMatchingResidentialBuyersInfo, AgentMatchingResidentialBuyers>();
 			CreateMap<AgentMatchingRentersInfo, AgentMatchingRenters>();
-
-			CreateMap<ContactConsultant, ContactConsultantInfo>();
-			CreateMap<ContactPurchaseType, ContactPurchaseTypeInfo>();
-			CreateMap<ContactStatus, ContactStatusInfo>();
-			CreateMap<ContactAssignment, ContactAssignmentInfo>();
 			CreateMap<SecondaryOwner, SecondaryOwnerInfo>();
-			CreateMap<ExternalSync, ExternalSyncInfo>();
-			CreateMap<ContactBulkSync, ContactBulkSyncInfo>();
-			CreateMap<ContactFollowUp, ContactFollowUpInfo>();
 			CreateMap<WidgetsStats, WidgetsStatsInfo>();
-
 			CreateMap<ContactESInfo, LeadSuggestResult>()
 				.ForMember(dst => dst.IdContact, map => map.MapFrom(src => src.Id))
 				.ForMember(dst => dst.IdLead, map => map.ResolveUsing(src => src.IdLead))

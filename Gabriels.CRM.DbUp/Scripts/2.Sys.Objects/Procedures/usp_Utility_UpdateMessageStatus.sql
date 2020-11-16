@@ -9,6 +9,8 @@ BEGIN
 	DROP PROCEDURE usp_Utility_UpdateMessageStatus
 END
 
+GO
+
 CREATE PROCEDURE [dbo].[usp_Utility_UpdateMessageStatus] @IdMessage INT
 	,@ProcessStatus INT = 1
 	,@ProcessCount INT = 0

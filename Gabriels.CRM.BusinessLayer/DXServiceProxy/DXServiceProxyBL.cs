@@ -50,8 +50,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			var connectionInfo = _elasticSearchConfigurationProvider.GetConnectionDetails(ElasticSearchType.Listings);
 			if (string.IsNullOrEmpty(connectionInfo.Index) || string.IsNullOrEmpty(connectionInfo.Host))
 			{
-				ExceptionLogger.LogInfo(new CRMException(
-					$"Connection info not set: connectionInfo.Index = {connectionInfo.Index}; connectionInfo.Host = {connectionInfo.Host};"));
+				ExceptionLogger.LogInfo(new CRMException($"Connection info not set: connectionInfo.Index = {connectionInfo.Index}; connectionInfo.Host = {connectionInfo.Host};"));
 				return new List<LocationSuggestResult>();
 			}
 

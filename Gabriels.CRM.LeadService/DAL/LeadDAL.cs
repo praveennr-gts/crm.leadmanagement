@@ -51,7 +51,7 @@ namespace Gabriels.CRM.LeadService.DAL
 				}
 				catch (Exception ex)
 				{
-					ExceptionLogger.LogException(new CRMException(String.Format("CRM LeadController DB Error: [{0}]", strSqlProcedureLog), ex), true);
+					ExceptionLogger.LogException(new CRMException(String.Format("CRM LeadController DB Error: [{0}]", strSqlProcedureLog), ex));
 					// We will return the original response message from the save lead, regardless of the success of saving the activity
 				}
 
@@ -148,7 +148,7 @@ namespace Gabriels.CRM.LeadService.DAL
 							result.IdLead = -1;
 							result.Success = false;
 							result.Message = "DBError";
-							ExceptionLogger.LogException(new CRMException(string.Format("CRM LeadController DB handled Error - no result for : [{0}]", strSqlProcedureLog)), true);
+							ExceptionLogger.LogException(new CRMException(string.Format("CRM LeadController DB handled Error - no result for : [{0}]", strSqlProcedureLog)));
 							//SendErrorNotification(errorId, strSqlProcedureLog);
 						}
 					}
@@ -156,7 +156,7 @@ namespace Gabriels.CRM.LeadService.DAL
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogException(new CRMException(string.Format("CRM LeadController DB Error: [{0}]", strSqlProcedureLog), ex), true);
+				ExceptionLogger.LogException(new CRMException(string.Format("CRM LeadController DB Error: [{0}]", strSqlProcedureLog), ex));
 				//SendErrorNotification(errorId, strSqlProcedureLog);
 
 				result.IdLead = -1;
