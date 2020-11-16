@@ -177,7 +177,7 @@ BEGIN
 				)
 			)
 		AND ISNULL(IdListing,'') = ISNULL(@IdListing,ISNULL(IdListing,''))
-		AND FP.IdParentFile = ISNULL(@IdParentFile,IdParentFile)
+		AND FP.IdParentFile = ISNULL(@IdParentFile,FP.IdParentFile)
 		ORDER BY FP.FileOrderNo DESC
 		,CASE 
 			WHEN @SortByColumnChange = 0
