@@ -1,4 +1,5 @@
 ﻿using Gabriels.CRM.BusinessLayer.EnviromentVariables;
+using Gabriels.CRM.ModuleContainer;
 using System;
 
 using System.IO;
@@ -13,8 +14,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync.OAuth
 	public static class OAuthUtility
 	{
 		private const string Office365SyncConfigurationVariableName = "Office365SyncConfiguration";
-		private static readonly IEnviromentVariablesBL _enviromentVariablesBL;
-		
+				
 		private static T JavascriptDeserialize<T>(string content)
 		{
 			return (T)new JavaScriptSerializer().Deserialize(content, typeof(T));
@@ -22,6 +22,7 @@ namespace Gabriels.CRM.ExchangeWebServicesSync.OAuth
 
 		public static async Task<string> GetAccessToken(string refreshToken, AppUser appUser)
 		{
+			var _enviromentVariablesBL = Container.Resolve<IEnviromentVariablesBL>();
 			var oauthSyncConfiguration = JavascriptDeserialize<OAuthSyncConfiguration>(await _enviromentVariablesBL.GetEnvironmentVariableAsync(Office365SyncConfigurationVariableName));
 
 			HttpWebRequest httpWReq = (HttpWebRequest)WebRequest.Create(oauthSyncConfiguration.token_uri);
