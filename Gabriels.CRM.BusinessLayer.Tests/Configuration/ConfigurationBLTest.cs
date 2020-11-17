@@ -758,5 +758,24 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Configuration
 			//Assert
 			Assert.IsNotNull(result);
 		}
+
+		[Test]
+		public async Task Test_GetContactManagerColumnsConfigurationAsync()
+		{
+			//Arrange
+			var configurationDAL = new Mock<IConfigurationDAL>();
+			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+
+			configurationDAL.Setup(dal => dal.GetContactManagerColumnsConfigurationAsync(It.IsAny<int>())).Returns(Task.FromResult(new ContactManagerColumnsConfigurationInfo()));
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
+
+			var configurationBL = new ConfigurationBL(applicationUserProvider.Object, configurationDAL.Object);
+
+			//Act
+			var result = configurationBL.GetContactManagerColumnsConfigurationAsync();
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
 	}
 }

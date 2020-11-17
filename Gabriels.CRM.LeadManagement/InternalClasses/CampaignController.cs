@@ -330,15 +330,12 @@ namespace Gabriels.CRM.LeadManagement
 
         public static List<DripMarketingCampaign> GetDripMarketingCampaignsByIdLead(int idLead)
         {
-            var currentUser = AuthenticationManager.CurrentUser;
-            var authenticationToken = currentUser.Token;
-
             var lstCampaigns = new List<DripMarketingCampaign>();
             var parameters = new[]
             {
                 new SqlParameter("@IdLead", idLead),
                 new SqlParameter("@IdCampaignType", (int) CampaignType.DripMarketing),
-                new SqlParameter("@AuthenticationToken", authenticationToken)
+                new SqlParameter("@IdAppUserContext", AuthenticationManager.CurrentUser.CurrentContext.IdAppUserContext)
             };
 
             try

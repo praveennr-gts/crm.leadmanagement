@@ -4,124 +4,78 @@ using log4net;
 
 namespace Gabriels.CRM.Common.Logging
 {
-	/// <summary>
-	/// Class to log the exceptions - stolen from cms 
-	/// </summary>
 	public class ExceptionLogger
 	{
 		#region Fields
-		
-        private static readonly ILog Log;
-		
-        #endregion
 
-		#region Fields
-		
-        private static readonly ILog LeadLog;
-		
-        #endregion
+		private static readonly ILog Log;
+
+		#endregion
 
 		#region Constructor
-		/// <summary>
-		/// Initializes the exception logger
-		/// </summary>
 		static ExceptionLogger()
 		{
-			// initialize the logger
 			Log = LogManager.GetLogger("CRMExceptionLogger");
-			LeadLog = LogManager.GetLogger("CRMFailedLeadLogger");
 		}
 		#endregion
 
 		#region Log Exception
-		/// <summary>
-		/// Static method used to build the exception details message
-		/// </summary>
-		/// <param name="CRMException">The exception to write error details about.</param>
-		/// <param name="GUID">The exception GUID stored.</param>
-		/// <returns>The message to log</returns>
-		public static String BuildExceptionMessage(CRMException CRMException)
+		public static string BuildExceptionMessage(CRMException CRMException)
 		{
-			// create a string builder based off the formatted details of the exception and guid
-			StringBuilder sb = new StringBuilder(FormatExceptionDetails(CRMException));
+			var sb = new StringBuilder(FormatExceptionDetails(CRMException));
 
-			// return the error data
 			return sb.ToString();
 		}
 
-		/// <summary>
-		/// Static method used to write exception details to the log file.
-		/// </summary>
-		/// <param name="CRMException">The exception to write error details about.</param>
-		/// <param name="AddToFailedLeadLog">If True logs the exception into separate log</param>
-		/// <returns>Returns a unique identifier for this errors</returns>
-		public static void LogException(CRMException CRMException, bool AddToFailedLeadLog = false)
+		public static void LogException(CRMException CRMException)
 		{
-			// create a new GUID for this exceptions
-			String guid;
-			String message = BuildExceptionMessage(CRMException);
+			if (!Log.IsErrorEnabled) return;
 
-			// write the error data
+			var message = BuildExceptionMessage(CRMException);
+
 			Log.Error(message);
-
-
-			//if AddToFailedLeadLog writes the error data to separate log for ease of processing
-			if (AddToFailedLeadLog)
-			{
-				LeadLog.Error(message);
-			}
 		}
 
-		/// <summary>
-		/// Static method used to write debug exception details to the log file.
-		/// </summary>
-		/// <param name="CMSException">The exception to write error details about.</param>
-		/// <returns>Returns a unique identifier for this errors</returns>
 		public static void LogDebugError(CRMException CMSException)
 		{
-			// create a new GUID for this exceptions
-			String guid;
-			String message = BuildExceptionMessage(CMSException);
+			if (!Log.IsDebugEnabled) return;
 
-			// write the error data
+			var message = BuildExceptionMessage(CMSException);
+
 			Log.Debug(message);
 		}
 
 		public static void LogInfo(CRMException CRMException)
 		{
-			String guid;
-			String message = BuildExceptionMessage(CRMException);
+			if (!Log.IsInfoEnabled) return;
 
-			if (Log.IsInfoEnabled)
-			{
-				Log.Info(message);
-			}
+			var message = BuildExceptionMessage(CRMException);
+
+			Log.Info(message);
+		}
+
+		public static void LogInfo(Func<string> messageFunc)
+		{
+			if (!Log.IsInfoEnabled || messageFunc == null) return;
+
+			var message = BuildExceptionMessage(new CRMException(messageFunc()));
+
+			Log.Info(message);
 		}
 
 		#endregion
 
 		#region FormatExceptionDetails
-		/// <summary>
-		/// Helper method used to format exception details to be used for display or logging.
-		/// </summary>
-		/// <param name="CRMException">The <see cref="CRMException"/> to write error details about.</param>
-		/// <param name="GUID">A <see cref="Guid"/> uniquely associated with the exception.</param>
-		/// <returns>A string with the formatted details of the exception.</returns>
-		public static String FormatExceptionDetails(CRMException CRMException)
+		public static string FormatExceptionDetails(CRMException CRMException)
 		{
-			// initialize a new string builder to write the exception details to
-			StringBuilder sb = new StringBuilder();
+			var sb = new StringBuilder();
 
 			CRMException.PopulateFields();
 
-			// add the error details
 			sb.AppendLine(CRMException.ExceptionMessage);
 
 			return sb.ToString();
 		}
 		#endregion
 	}
-
-
-
 }

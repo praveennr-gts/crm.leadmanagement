@@ -197,7 +197,7 @@ namespace Gabriels.CRM.LeadManagement
 		{
 			var email = actionParameters.GetString("email").Trim().ToLower();
 
-			var appUser = Container.Resolve<IAccountBL>().GetApplicationUserInfoByEmailAsync(email);
+			var appUser = await Container.Resolve<IAccountBL>().GetApplicationUserInfoByEmailAsync(email);
 
 			if (appUser == null)
 			{

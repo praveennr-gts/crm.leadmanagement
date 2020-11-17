@@ -1,11 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Net;
-using System.Threading.Tasks;
-using System.Web.SessionState;
-using FizzWare.NBuilder;
+﻿using FizzWare.NBuilder;
 using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.Contacts;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
@@ -21,6 +14,13 @@ using Gabriels.CRM.Common.Utilities;
 using Gabriels.CRM.LeadCore.Utilities;
 using Gabriels.CRM.LeadManagement;
 using LeadManagement.Utilities;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Net;
+using System.Threading.Tasks;
+using System.Web.SessionState;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 
 namespace LeadManagement.ajax
@@ -50,8 +50,8 @@ namespace LeadManagement.ajax
 		private const string GetBrokerAgentsWithOrWithoutUserAccountsByAccountData =
 			"GetBrokerAgentsWithOrWithoutUserAccountsByAccountData";
 
-		private const string GetDeClearingCenterAgents = "GetDEClearingCenterAgents";
-		private const string GetDeCityRealtyAgents = "GetDECityRealtyAgents";
+		private const string GetDEClearingCenterUsers = "GetDEClearingCenterUsers";
+		private const string GetDECityRealtyUsers = "GetDECityRealtyUsers";
 		private const string GetDECityRealtyAndClearingCenterUsers = "GetDECityRealtyAndClearingCenterUsers";
 		private const string GetApplicationUsersByIds = "GetApplicationUsersByIds";
 		private const string IsValidExchangeServerAccount = "IsValidExchangeServerAccount";
@@ -317,11 +317,11 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case GetDeClearingCenterAgents:
+				case GetDEClearingCenterUsers:
 				{
 					var result = ShouldMockData
 						? new Tuple<IEnumerable<Agent>, int>(Builder<Agent>.CreateListOfSize(10).Build(), 10)
-						: await AccountBL.GetDEClearingCenterAgentsAsync(ActionParameters.GetString("searchTerm"),
+						: await AccountBL.GetDEClearingCenterUsersAsync(ActionParameters.GetString("searchTerm"),
 							ActionParameters.GetIntOrNull("maxNoOfAgents") ?? 20);
 
 					return new ProcessActionResult
@@ -331,9 +331,9 @@ namespace LeadManagement.ajax
 						{
 							agents = result.Item1.Select(agent => new
 							{
-								Key = agent.IdAgent,
+								Key = agent.IdAppUser,
 								Value = agent.AgentName,
-								agent.IdAppUser,
+								agent.IdAgent,
 								agent.IdAccountGroup,
 								agent.IdAccount,
 								agent.AccountHierarchy
@@ -343,11 +343,11 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case GetDeCityRealtyAgents:
+				case GetDECityRealtyUsers:
 				{
 					var result = ShouldMockData
 						? new Tuple<IEnumerable<Agent>, int>(Builder<Agent>.CreateListOfSize(10).Build(), 10)
-						: await AccountBL.GetDECityRealtyAgentsAsync(ActionParameters.GetString("searchTerm"),
+						: await AccountBL.GetDECityRealtyUsersAsync(ActionParameters.GetString("searchTerm"),
 							ActionParameters.GetIntOrNull("maxNoOfAgents") ?? 20);
 
 					return new ProcessActionResult
@@ -357,9 +357,9 @@ namespace LeadManagement.ajax
 						{
 							agents = result.Item1.Select(agent => new
 							{
-								Key = agent.IdAgent,
+								Key = agent.IdAppUser,
 								Value = agent.AgentName,
-								agent.IdAppUser,
+								agent.IdAgent,
 								agent.IdAccountGroup,
 								agent.IdAccount,
 								agent.AccountHierarchy
@@ -554,9 +554,7 @@ namespace LeadManagement.ajax
 
 				case PushMessage:
 				{
-
-					MessageType messageVia;
-					if (!Enum.TryParse(ActionParameters.GetString("MessageVia"), out messageVia))
+					if (!Enum.TryParse(ActionParameters.GetString("MessageVia"), out MessageType messageVia))
 					{
 						messageVia = MessageType.Email;
 					}
@@ -805,7 +803,7 @@ namespace LeadManagement.ajax
 				case SetContextData:
 				{
 					var idAppUserContext = ActionParameters.GetInt("currentContext");
-					AccountBL.SetCurrentContextData(currentUser, idAppUserContext);
+					await AccountBL.SetCurrentContextData(currentUser, idAppUserContext);
 					DynamicDataProviderFactory.CookieDataProvider.UpdateProfileDateTime = DateTime.Now;
 					return new ProcessActionResult
 					{
@@ -1354,63 +1352,63 @@ namespace LeadManagement.ajax
 		}
 
 		[System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "IDE0037:Use inferred member name", Justification = "<Pending>")]
-		object GetUserProfileDetail(ApplicationUser User = null)
+		object GetUserProfileDetail(ApplicationUser user = null)
 		{
-			User = User ?? AuthenticationManager.CurrentUser;
+			user = user ?? AuthenticationManager.CurrentUser;
 
 			return new
 			{
-				IdAccount = User.IdAccount,
-				IdAccountGroup = User.IdAccountGroup,
-				IdUser = User.IdUser,
-				IdAppUser = User.IdAppUser,
-				IdAppUserContext = User.CurrentContext.IdAppUserContext,
-				AppUserName = User.AppUserName,
-				ProfileImageUrl = User.ProfileImageUrl,
-				ProfileRoundelImageUrl = User.ProfileRoundelImageUrl,
+				IdAccount = user.IdAccount,
+				IdAccountGroup = user.IdAccountGroup,
+				IdUser = user.IdUser,
+				IdAppUser = user.IdAppUser,
+				IdAppUserContext = user.CurrentContext.IdAppUserContext,
+				AppUserName = user.AppUserName,
+				ProfileImageUrl = user.ProfileImageUrl,
+				ProfileRoundelImageUrl = user.ProfileRoundelImageUrl,
 				//UserType = Enum.GetName(typeof(UserType), currentUser.UserType),
-				RecordType = Enum.GetName(typeof(RecordType), User.RecordType),
-				Name = User.Name,
-				LastName = User.LastName,
-				FirstName = User.FirstName,
-				Email = User.Email,
-				PhotoUrl = User.PhotoUrl,
-				TwitterUrl = User.TwitterUrl,
-				FacebookUrl = User.FacebookUrl,
-				LinkedInUrl = User.LinkedInUrl,
-				RealtorProfileUrl = User.RealtorProfileUrl,
-				GoogleSyncEnabled = User.GoogleSyncEnabled,
-				ExchangeSyncEnabled = User.ExchangeSyncEnabled,
-				ExchangeAutoSyncEnabled = User.ExchangeAutoSyncEnabled,
-				ExchangeServerSyncEnabled = User.ExchangeServerSyncEnabled,
-				ExchangeServerEmail = User.ExchangeServerEmail,
-				ExchangeServerLogin = User.ExchangeServerLogin,
-				ExchangeServerPassword = User.ExchangeServerPassword,
-				ExchangeServer = User.ExchangeServer,
-				InstagramUrl = User.InstagramUrl,
-				ContactEmail = User.ContactEmail,
-				ContactMobile = User.ContactMobile,
-				ContactWebsite = User.ContactWebsite,
-				LeadRoutingEnabled = User.LeadRoutingEnabled,
-				IdWebsite = User.Website.IdWebsite,
-				TemplateHeaderLogo = User.TemplateHeaderLogo,
-				TemplateHeaderLogoDark = User.TemplateHeaderLogoDark,
-				IdNotificationPreference = User.IdNotificationPreference,
-				AgentDecodeSpokenLanguages = User.AgentDecodeSpokenLanguages,
-				DateFormat = User.DateFormat,
-				TimeFormat = User.TimeFormat,
-				SalesGoal = User.SalesGoal,
-				RentalsGoal = User.RentalsGoal,
-				SalesCommissionGoal = User.SalesCommissionGoal,
-				RentalsCommissionGoal = User.RentalsCommissionGoal,
-				FollowUpSMS = User.FollowUpSMS,
-				FollowUpEmail = User.FollowUpEmail,
-				FollowUpCalendar = User.FollowUpCalendar,
-				IncludeMyListingInDailyQuickLook = User.IncludeMyListingInDailyQuickLook,
-				ConfluenceHelpEnabled = User.ConfluenceHelpEnabled,
-				LowResolutionLimit = User.LowResolutionLimit,
-				AuthorizeLogInAs = User.AuthorizeLogInAs,
-				ReferenceAgentId = User.ReferenceAgentId
+				RecordType = Enum.GetName(typeof(RecordType), user.RecordType),
+				Name = user.Name,
+				LastName = user.LastName,
+				FirstName = user.FirstName,
+				Email = user.Email,
+				PhotoUrl = user.PhotoUrl,
+				TwitterUrl = user.TwitterUrl,
+				FacebookUrl = user.FacebookUrl,
+				LinkedInUrl = user.LinkedInUrl,
+				RealtorProfileUrl = user.RealtorProfileUrl,
+				GoogleSyncEnabled = user.GoogleSyncEnabled,
+				ExchangeSyncEnabled = user.ExchangeSyncEnabled,
+				ExchangeAutoSyncEnabled = user.ExchangeAutoSyncEnabled,
+				ExchangeServerSyncEnabled = user.ExchangeServerSyncEnabled,
+				ExchangeServerEmail = user.ExchangeServerEmail,
+				ExchangeServerLogin = user.ExchangeServerLogin,
+				ExchangeServerPassword = user.ExchangeServerPassword,
+				ExchangeServer = user.ExchangeServer,
+				InstagramUrl = user.InstagramUrl,
+				ContactEmail = user.ContactEmail,
+				ContactMobile = user.ContactMobile,
+				ContactWebsite = user.ContactWebsite,
+				LeadRoutingEnabled = user.LeadRoutingEnabled,
+				IdWebsite = user.Website.IdWebsite,
+				TemplateHeaderLogo = user.TemplateHeaderLogo,
+				TemplateHeaderLogoDark = user.TemplateHeaderLogoDark,
+				IdNotificationPreference = user.IdNotificationPreference,
+				AgentDecodeSpokenLanguages = user.AgentDecodeSpokenLanguages,
+				DateFormat = user.DateFormat,
+				TimeFormat = user.TimeFormat,
+				SalesGoal = user.SalesGoal,
+				RentalsGoal = user.RentalsGoal,
+				SalesCommissionGoal = user.SalesCommissionGoal,
+				RentalsCommissionGoal = user.RentalsCommissionGoal,
+				FollowUpSMS = user.FollowUpSMS,
+				FollowUpEmail = user.FollowUpEmail,
+				FollowUpCalendar = user.FollowUpCalendar,
+				IncludeMyListingInDailyQuickLook = user.IncludeMyListingInDailyQuickLook,
+				ConfluenceHelpEnabled = user.ConfluenceHelpEnabled,
+				LowResolutionLimit = user.LowResolutionLimit,
+				AuthorizeLogInAs = user.AuthorizeLogInAs,
+				ReferenceAgentId = user.ReferenceAgentId
 			};
 		}
 	}

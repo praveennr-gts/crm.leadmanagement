@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Listing_CreatePropertyWebsiteRequest') IS NOT NULL
-	DROP PROCEDURE usp_Listing_CreatePropertyWebsiteRequest
-GO
-
-CREATE PROCEDURE [dbo].[usp_Listing_CreatePropertyWebsiteRequest] @IdListing VARCHAR(50)
+CREATE OR ALTER PROCEDURE [dbo].[usp_Listing_CreatePropertyWebsiteRequest] @IdListing VARCHAR(50)
 	,@IdAppUser INT
 	,@DomainName VARCHAR(500)
 	,@IdTemplate INT
@@ -106,7 +102,6 @@ BEGIN
 			BEGIN
 				SELECT @IdPropertyWebsite = IdPropertyWebsite
 					,@ExistingDomain = DedicatedDomain
-					,@RequestType = 2
 				FROM Listing_PropertyWebsite WITH (NOLOCK)
 				WHERE (
 						REPLACE(IdListing, '-offline', '') = @IdListing

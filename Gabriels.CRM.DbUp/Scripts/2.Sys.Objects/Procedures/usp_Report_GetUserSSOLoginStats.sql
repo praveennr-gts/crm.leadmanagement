@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Report_GetUserSSOLoginStats') IS NOT NULL
-	DROP PROCEDURE usp_Report_GetUserSSOLoginStats
-GO
-
-CREATE PROCEDURE [dbo].[usp_Report_GetUserSSOLoginStats] @IdAccountGroup INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_Report_GetUserSSOLoginStats] @IdAccountGroup INT
 	,@IdAccount INT
 	,@IdUser INT
 	,@StartDate DATE
@@ -30,9 +26,8 @@ BEGIN
 
 	SELECT @AccountHierarchy = AccountHierarchy
 	FROM AppUser_Contexts WITH (NOLOCK)
-	WHERE IdAppUser = @IdUser
-	AND IsActive = 1
-
+	WHERE IdAppUserContext = @IdUser
+	
 	--------------------------------------------------------
 	-- Temporary Tables
 	--------------------------------------------------------

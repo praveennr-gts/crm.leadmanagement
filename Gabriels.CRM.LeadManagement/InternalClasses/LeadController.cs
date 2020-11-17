@@ -899,7 +899,7 @@ namespace Gabriels.CRM.LeadManagement
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogException(new CRMException(String.Format("CRM AssociateLeadListings DB Error: [{0}]", strSqlProcedureLog), ex), true);
+				ExceptionLogger.LogException(new CRMException(String.Format("CRM AssociateLeadListings DB Error: [{0}]", strSqlProcedureLog), ex));
 
 			}
 			return false;
@@ -909,12 +909,13 @@ namespace Gabriels.CRM.LeadManagement
 		{
 
 			var currentUser = AuthenticationManager.CurrentUser;
-			string AuthenticationToken = currentUser.Token;
+			int idAppUserContext = currentUser.CurrentContext.IdAppUserContext;
+
 			string strSqlProcedureLog = string.Empty;
 			bool result = false;
 			SqlParameter[] parameters = {
 											new SqlParameter("@IdLeadRecordAssociation", IdLeadRecordAssociation),
-											new SqlParameter("@AuthenticationToken", AuthenticationToken)
+											new SqlParameter("@IdAppUserContext", idAppUserContext)
 
 
 										};

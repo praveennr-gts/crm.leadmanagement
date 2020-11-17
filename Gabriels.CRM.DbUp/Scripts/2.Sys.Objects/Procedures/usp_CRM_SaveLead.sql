@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_SaveLead') IS NOT NULL
-	DROP PROCEDURE usp_CRM_SaveLead
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_SaveLead] @IdWebsite INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_SaveLead] @IdWebsite INT
 	,@IdAccount INT
 	,@Name NVARCHAR(100)
 	,@Email NVARCHAR(150)
@@ -450,6 +446,7 @@ BEGIN
 				OR @Email LIKE '%.pro'
 				OR @Email LIKE '%.info'
 				OR @Email LIKE '%.us'
+				OR @Email LIKE '%@thefirstpageplan.com'
 				)
 			)
 		SET @IsSpam = 1
@@ -1057,6 +1054,7 @@ BEGIN
 							@Channel IN (
 								'VacationRentals'
 								,'Rentals'
+								,'Rented'
 								)
 							OR (
 								ISNULL(@Channel, '') = ''

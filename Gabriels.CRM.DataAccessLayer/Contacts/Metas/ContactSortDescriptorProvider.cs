@@ -20,7 +20,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 			SortDescriptor<ContactESInfo> sortDescriptor = new SortDescriptor<ContactESInfo>();
 			var sortOrder = orderAscending ? SortOrder.Ascending : SortOrder.Descending;
 
-			if (string.Equals(orderBy, "Name", StringComparison.CurrentCultureIgnoreCase))
+			if (string.Equals(orderBy, "FirstName", StringComparison.CurrentCultureIgnoreCase))
 			{
 				sortDescriptor = sortDescriptor.Field(sortSelector =>
 				{
@@ -29,6 +29,9 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 					fieldSortDescriptor.Order(sortOrder);
 					return fieldSortDescriptor;
 				}); 
+			}
+			else if (string.Equals(orderBy, "LastName", StringComparison.CurrentCultureIgnoreCase))
+			{
 				sortDescriptor = sortDescriptor.Field(sortSelector =>
 				{
 					var fieldSortDescriptor = new FieldSortDescriptor<ContactESInfo>();
@@ -76,6 +79,47 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 					var fieldSortDescriptor = new FieldSortDescriptor<ContactESInfo>();
 					fieldSortDescriptor = fieldSortDescriptor.Field(field => field.Date.DateAssigned);
 					fieldSortDescriptor = fieldSortDescriptor.Nested(selector => selector.Path(path => path.Date));
+					fieldSortDescriptor.Order(sortOrder);
+					return fieldSortDescriptor;
+				});
+			}
+			else if (string.Equals(orderBy, "Status", StringComparison.CurrentCultureIgnoreCase))
+			{
+				sortDescriptor = sortDescriptor.Field(sortSelector =>
+				{
+					var fieldSortDescriptor = new FieldSortDescriptor<ContactESInfo>();
+					fieldSortDescriptor = fieldSortDescriptor.Field(field => field.ContactStatus);
+					fieldSortDescriptor.Order(sortOrder);
+					return fieldSortDescriptor;
+				});
+			}
+			else if (string.Equals(orderBy, "ContactType", StringComparison.CurrentCultureIgnoreCase))
+			{
+				sortDescriptor = sortDescriptor.Field(sortSelector =>
+				{
+					var fieldSortDescriptor = new FieldSortDescriptor<ContactESInfo>();
+					fieldSortDescriptor = fieldSortDescriptor.Field(field => field.Types);
+					fieldSortDescriptor.Order(sortOrder);
+					return fieldSortDescriptor;
+				});
+			}
+			else if (string.Equals(orderBy, "Consultant", StringComparison.CurrentCultureIgnoreCase))
+			{
+				sortDescriptor = sortDescriptor.Field(sortSelector =>
+				{
+					var fieldSortDescriptor = new FieldSortDescriptor<ContactESInfo>();
+					fieldSortDescriptor = fieldSortDescriptor.Field(field => field.Consultant);
+					fieldSortDescriptor.Order(sortOrder);
+					return fieldSortDescriptor;
+				});
+			}
+			else if (string.Equals(orderBy, "Source", StringComparison.CurrentCultureIgnoreCase))
+			{
+				sortDescriptor = sortDescriptor.Field(sortSelector =>
+				{
+					var fieldSortDescriptor = new FieldSortDescriptor<ContactESInfo>();
+					fieldSortDescriptor = fieldSortDescriptor.Field(field => field.Lead.Type);
+					fieldSortDescriptor = fieldSortDescriptor.Nested(selector => selector.Path(path => path.Lead));
 					fieldSortDescriptor.Order(sortOrder);
 					return fieldSortDescriptor;
 				});

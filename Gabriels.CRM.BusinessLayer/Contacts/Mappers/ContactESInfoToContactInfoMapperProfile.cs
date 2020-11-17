@@ -58,10 +58,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 				.ForMember(dst => dst.Verified,
 					map => map.ResolveUsing(src => src.IsVerified));
 
-			CreateMap<AddressESInfo, ContactAddressInfo>();
-
-					   
-			CreateMap<AddressESInfo, ContactListingInfo>();
+			CreateMap<AddressESInfo, ContactAddressInfo>().ReverseMap();					   
+			CreateMap<AddressESInfo, ContactListingInfo>().ReverseMap();
 
 			CreateMap<ResidentialBuyerESInfo, ContactPreferenceInfo>()
 				.ForMember(dst => dst.MinPriceResidential,
@@ -137,7 +135,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 			
 			CreateMap<SecondaryOwnerESInfo, SecondaryOwnerInfo>();
 
-			CreateMap<ExternalSyncESInfo, ExternalSyncInfo>();
+			CreateMap<ExternalSyncESInfo, ExternalSyncInfo>().ReverseMap();
 
 			CreateMap<ContactESInfo, ContactFollowUpInfo>()
 				.ForMember(dst => dst.IdContact,
