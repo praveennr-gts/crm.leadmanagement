@@ -83,6 +83,7 @@
     <Compile Include="Authorization\ContextAccount.cs" />
     <Compile Include="Configuration\UserStatus.cs" />
     <Compile Include="Agents\AgentES.cs" />
+    <Compile Include="Configuration\ContactManagerColumnsConfiguration.cs" />
     <Compile Include="Contacts\ActivityType.cs" />
     <Compile Include="Base\IKey.cs" />
     <Compile Include="Calendar\CalendarEvent.cs" />

@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_TrackCampaignEmail') IS NOT NULL
-	DROP PROCEDURE usp_CRM_TrackCampaignEmail
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_TrackCampaignEmail] @ValidationGuid VARCHAR(200)
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_TrackCampaignEmail] @ValidationGuid VARCHAR(200)
 	,@Action VARCHAR(50) = NULL
 	,@Redirect VARCHAR(2000) = NULL
 	,@ListingId VARCHAR(50) = NULL
@@ -23,23 +19,30 @@ BEGIN
 		,@IdAgent VARCHAR(50)
 		,@Region VARCHAR(100)
 		,@IdWebsite INT
+		,@CustomTracking VARCHAR(MAX) = ''
+		,@PrimaryAccount INT
+		,@CampaignName VARCHAR(500)
+		,@UserName VARCHAR(200)
+		,@IdCampaign INT
+		,@IdContact INT
+
+	SELECT @IdContact = IdContact
+		,@IdCampaign = IdCampaign
+	FROM CampaignEmail WITH (NOLOCK)
+	WHERE ValidationGuid = @ValidationGuid
+
+	SELECT @IdAccountGroup = IdAccountGroup
+		,@IdAccount = IdAccount
+	FROM Contact WITH (NOLOCK)
+	WHERE IdContact = @IdContact
+
+	SELECT @IdWebsite = IdWebSite
+	FROM Cache_ParentAccounts
+	WHERE IdAccountGroup = @IdAccountGroup
+		AND IdAccount = @IdAccount
 
 	IF ISNULL(@ListingId, '') <> ''
 	BEGIN
-		SELECT @IdAccountGroup = IdAccountGroup
-			,@IdAccount = IdAccount
-		FROM Contact WITH (NOLOCK)
-		WHERE IdContact IN (
-				SELECT IdContact
-				FROM CampaignEmail WITH (NOLOCK)
-				WHERE ValidationGuid = @ValidationGuid
-				)
-
-		SELECT @IdWebsite = IdWebSite
-		FROM Cache_ParentAccounts
-		WHERE IdAccountGroup = @IdAccountGroup
-			AND IdAccount = @IdAccount
-
 		IF @IdAccountGroup = 10
 			SELECT @Region = Left(b.AddrCity, CHARINDEX(':', b.AddrCity) - 1)
 			FROM [ext].[vw_SIR_Endeca_ListingsByIdWebsite] a WITH (NOLOCK)
@@ -144,8 +147,47 @@ BEGIN
 		---AND (a.IdAccountGroup = 493 AND a.IdAccount = 495)
 		AND verified = 0
 		AND c.IdCampaignType = 100
+
+	IF (@Action = 'Redirect')
+	BEGIN
+		SELECT @PrimaryAccount = IdAccountPrimary
+		FROM Configuration_WebsitePrimaryAccount
+		WHERE IdWebsite = @IdWebsite
+
+		IF (
+				SELECT dbo.udf_CRM_GetConfigurationInfoKeyValue([configuration], 'enableCustomTracking')
+				FROM Configuration_Feature
+				WHERE IdAccountGroup = @IdAccountGroup
+					AND (
+						(
+							IdAccount = @PrimaryAccount
+							AND @PrimaryAccount IS NOT NULL
+							)
+						OR (
+							IdAccount = 0
+							AND @PrimaryAccount IS NULL
+							)
+						)
+				) = 'true'
+		BEGIN
+			SELECT @CampaignName = C.[Name]
+				,@UserName = A.FirstName + ISNULL(' ' + A.LastName, '')
+			FROM dbo.Queue_DripEmail Q
+			INNER JOIN dbo.Campaign C ON C.IdCampaign = Q.IdCampaign
+			INNER JOIN dbo.vw_AppUser_AppUserContexts A ON Q.AuthenticationToken = A.AuthenticationToken
+				AND A.DefaultContext = 1
+			WHERE Q.IdCampaign = @IdCampaign
+
+			SELECT @CustomTracking = '?utm_source=velocity&utm_medium=email&utm_campaign=' + ISNULL(@CampaignName, '') + '&utm_content=' + ISNULL(@UserName, '')
+		END
+	END
+
+	SELECT @CustomTracking AS CustomTracking
 END
 GO
+
 GRANT EXEC
-	ON [dbo].usp_CRM_TrackCampaignEmail
-	TO [crm]
+	ON [usp_CRM_TrackCampaignEmail]
+	TO CRM
+GO
+

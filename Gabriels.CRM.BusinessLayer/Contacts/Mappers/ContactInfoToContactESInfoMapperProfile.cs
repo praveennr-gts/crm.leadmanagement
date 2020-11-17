@@ -72,10 +72,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 				.ForMember(dst => dst.IsVerified,
 					map => map.ResolveUsing(src => src.Verified));
 
-			CreateMap<ContactAddressInfo, AddressESInfo>();
-
-			CreateMap<ContactListingInfo, AddressESInfo>();
-
 			CreateMap<ContactPreferenceInfo, ResidentialBuyerESInfo>()
 				.ForMember(dst => dst.Price,
 					map => map.ResolveUsing(src => src.MinPriceResidential.HasValue || src.MaxPriceResidential.HasValue ? new DecimalIntervalESInfo
@@ -148,9 +144,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 				.ForMember(dst => dst.IdAgent,
 					map => map.ResolveUsing(src => !string.IsNullOrEmpty(src.IdAgent) ? src.IdAgent : null));
 
-			CreateMap<ExternalSyncInfo, ExternalSyncESInfo>();
-
-						
+								
 		}
 	}
 }

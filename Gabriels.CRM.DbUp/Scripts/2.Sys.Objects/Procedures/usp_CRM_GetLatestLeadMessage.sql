@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_GetLatestLeadMessage') IS NOT NULL
-	DROP PROCEDURE usp_CRM_GetLatestLeadMessage
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_GetLatestLeadMessage] @IdAppUserContext INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetLatestLeadMessage] @IdAppUserContext INT
 	,@RecordCount INT = 10
 AS
 BEGIN
@@ -34,44 +30,88 @@ BEGIN
 	FROM [vw_AppUser_AppUserContexts] A WITH (NOLOCK)
 	WHERE A.IdAppUserContext = @IdAppUserContext
 
-	--08/21/15: Adjust DateCreated with UTC offset for display
-	SELECT TOP (@RecordCount) Name = ISNULL(ct.Firstname, '') + ' ' + ISNULL(ct.LastName, '')
-		,IdLead = b.IdLead
-		,[Message] = REPLACE(a.[Message], '\n', '<br/>')
-		,Title = ISNULL(c.Title, '')
-		,IdRecord = CASE 
-			WHEN a.IdRecord LIKE '180-l-%'
-				THEN 'SothebysRealty.COM-' + a.IdRecord
-			WHEN a.IdRecord LIKE '527-l-%'
-				THEN 'Elliman.com' ----REPLACE (a.IdRecord,'527-l-','526-l-')
-			ELSE a.IdRecord
-			END
-		,RecordType = a.RecordType
-		,DateCreated = a.DateCreated
-		,PropertyLink = CASE 
-			WHEN a.IdRecord LIKE '180-l-%'
-				THEN 'https://www.sothebysrealty.com/eng/sales/detail/' + a.IdRecord
-			ELSE coalesce(a.ReferrerUrl, c.PropertyLink, '')
-			END
-		,IdContact = ct.IdContact
-	FROM dbo.LeadRecordAssociation a WITH (NOLOCK)
-	INNER JOIN dbo.Lead b WITH (NOLOCK) ON a.IdLead = b.IdLead
-	INNER JOIN dbo.Contact ct WITH (NOLOCK) ON b.IdContact = ct.IdContact
-	LEFT JOIN dbo.RecordLookup c WITH (NOLOCK) ON a.IdRecord = c.IdRecord
-	LEFT JOIN dbo.Contact_Users cu WITH (NOLOCK) ON ct.IdContact = cu.IdContact
-		AND cu.SharedIdAppUser = @IdAppUser
-	WHERE (
-			ct.IdAgent = ISNULL(@IdAgent, ct.IdAgent)
-			OR cu.IdContact IS NOT NULL
-			)
-		AND (
-			ct.IdAccount = @IdAccount
-			OR @IdAccount = 0
-			OR ct.AccountHierarchy LIKE @AccountHierarchy + '%'
-			)
-		AND ct.IdAccountGroup = @IdAccountGroup
-		AND ct.IdContactStatus > 0
-	ORDER BY a.DateCreated DESC
+	IF ISNULL(@IdAgent, '') = ''
+	BEGIN
+		SELECT TOP (@RecordCount) Name = ISNULL(ct.Firstname, '') + ' ' + ISNULL(ct.LastName, '')
+			,IdLead = b.IdLead
+			,[Message] = REPLACE(a.[Message], '\n', '<br/>')
+			,Title = ISNULL(c.Title, '')
+			,IdRecord = CASE 
+				WHEN a.IdRecord LIKE '180-l-%'
+					THEN 'SothebysRealty.COM-' + a.IdRecord
+				WHEN a.IdRecord LIKE '527-l-%'
+					THEN 'Elliman.com' ----REPLACE (a.IdRecord,'527-l-','526-l-')
+				ELSE a.IdRecord
+				END
+			,RecordType = a.RecordType
+			,DateCreated = a.DateCreated
+			,PropertyLink = CASE 
+				WHEN a.IdRecord LIKE '180-l-%'
+					THEN 'https://www.sothebysrealty.com/eng/sales/detail/' + a.IdRecord
+				ELSE coalesce(a.ReferrerUrl, c.PropertyLink, '')
+				END
+			,IdContact = ct.IdContact
+		FROM dbo.LeadRecordAssociation a WITH (NOLOCK)
+		INNER JOIN dbo.Lead b WITH (NOLOCK) ON a.IdLead = b.IdLead
+		INNER JOIN dbo.Contact ct WITH (NOLOCK) ON b.IdContact = ct.IdContact
+		LEFT JOIN dbo.RecordLookup c WITH (NOLOCK) ON a.IdRecord = c.IdRecord
+		LEFT JOIN dbo.Contact_Users cu WITH (NOLOCK) ON ct.IdContact = cu.IdContact
+			AND cu.SharedIdAppUser = @IdAppUser
+		WHERE (
+				ct.IdAgent = ct.IdAgent
+				OR cu.IdContact IS NOT NULL
+				)
+			AND (
+				ct.IdAccount = @IdAccount
+				OR @IdAccount = 0
+				OR ct.AccountHierarchy LIKE @AccountHierarchy + '%'
+				)
+			AND ct.IdAccountGroup = @IdAccountGroup
+			AND ct.IdContactStatus > 0
+		ORDER BY a.DateCreated DESC
+	END
+	ELSE
+	BEGIN
+		SELECT A.*
+		INTO #TmpContact
+		FROM Contact A WITH (NOLOCK)
+		LEFT JOIN dbo.Contact_Users CU WITH (NOLOCK) ON A.IdContact = CU.IdContact
+			AND CU.SharedIdAppUser = @IdAppUser
+		WHERE (A.IdAgent = @IdAgent)
+			AND (
+				A.IdAccount = @IdAccount
+				OR @IdAccount = 0
+				OR A.AccountHierarchy LIKE @AccountHierarchy + '%'
+				)
+			AND A.IdAccountGroup = @IdAccountGroup
+			AND A.IdContactStatus > 0
+
+		--08/21/15: Adjust DateCreated with UTC offset for display
+		SELECT TOP (@RecordCount) Name = ISNULL(ct.Firstname, '') + ' ' + ISNULL(ct.LastName, '')
+			,IdLead = b.IdLead
+			,[Message] = REPLACE(a.[Message], '\n', '<br/>')
+			,Title = ISNULL(c.Title, '')
+			,IdRecord = CASE 
+				WHEN a.IdRecord LIKE '180-l-%'
+					THEN 'SothebysRealty.COM-' + a.IdRecord
+				WHEN a.IdRecord LIKE '527-l-%'
+					THEN 'Elliman.com' ----REPLACE (a.IdRecord,'527-l-','526-l-')
+				ELSE a.IdRecord
+				END
+			,RecordType = a.RecordType
+			,DateCreated = a.DateCreated
+			,PropertyLink = CASE 
+				WHEN a.IdRecord LIKE '180-l-%'
+					THEN 'https://www.sothebysrealty.com/eng/sales/detail/' + a.IdRecord
+				ELSE coalesce(a.ReferrerUrl, c.PropertyLink, '')
+				END
+			,IdContact = ct.IdContact
+		FROM dbo.#TmpContact ct WITH (NOLOCK)
+		INNER JOIN dbo.Lead b WITH (NOLOCK) ON ct.IdContact = b.IdContact
+		INNER JOIN dbo.LeadRecordAssociation a WITH (NOLOCK) ON b.IdLead = a.IdLead
+		LEFT JOIN dbo.RecordLookup c WITH (NOLOCK) ON a.IdRecord = c.IdRecord
+		ORDER BY a.DateCreated DESC
+	END
 END
 GO
 
