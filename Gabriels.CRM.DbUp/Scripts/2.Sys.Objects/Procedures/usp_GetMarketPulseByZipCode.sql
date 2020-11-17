@@ -137,6 +137,11 @@ BEGIN
 			)
 		AND ZipCode = @Zipcode
 		AND SquareFeet > 0
+		AND CodePropertyType NOT IN (
+			SELECT IdPropertyType
+			FROM Configuration_PropertyType
+			WHERE [Name] LIKE '%land%'
+			)
 
 	SELECT @BrokerListings = Count(*)
 	FROM ListingDetails_MarketPulse MP
