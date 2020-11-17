@@ -27,7 +27,29 @@ namespace Gabriels.CRM.BusinessLayer.EWS.Mappers
 				.ForMember(dst => dst.Active,
 					map => map.ResolveUsing(src => true))
 				.ForMember(dst => dst.Name,
-					map => map.ResolveUsing(src => src.FullName)); // where can we get deleted from CRM - only the DB...
+					map => map.ResolveUsing(src => src.FullName))
+				.ForMember(dst => dst.Email,
+					map => map.ResolveUsing(src =>
+					{
+						if (src.Emails != null && src.Emails.Any())
+						{
+							var email = src.Emails.FirstOrDefault(e => e.IsPrimary);
+							if (email != null && !string.IsNullOrEmpty(email.Email))
+								return email.Email;
+						}
+						return string.Empty;
+					}))
+					.ForMember(dst => dst.Phone,
+				map => map.ResolveUsing(src =>
+					{
+						if (src.Phones != null && src.Phones.Any())
+						{
+							var phone = src.Phones.FirstOrDefault(p => p.IsPrimary);
+							if (phone != null && !string.IsNullOrEmpty(phone.Phone))
+								return phone.Phone;
+						}
+						return string.Empty;
+					}));
 						
 		}
 	}
