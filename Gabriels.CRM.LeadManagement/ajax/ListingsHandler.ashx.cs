@@ -1730,44 +1730,6 @@ namespace LeadManagement.ajax
 					};
 				}
 
-				case UpdatePropertyWebsiteSettings:
-				{
-					var siteSettings = ActionParameters.GetString("siteSettings");
-					var idPropertyWebsite = ActionParameters.GetInt("IdPropertyWebsite");
-					int? processStatus = ActionParameters.GetIntOrNull("ProcessStatus");
-					if (!(idPropertyWebsite > 0 && processStatus.HasValue))
-					{
-						return new ProcessActionResult
-						{
-							Status = false,
-							Message = "Bad Parameters"
-						};
-					}
-
-					try
-					{
-						//TODO: check processStatus default value?
-						await PropertyWebsiteBL.UpdatePropertyWebsiteSiteSettingsAsync(
-							idPropertyWebsite, processStatus.Value, siteSettings);
-						return new ProcessActionResult
-						{
-							Status = true
-						};
-					}
-					catch (Exception ex)
-					{
-						//error parsing contact
-						ExceptionLogger.LogException(new CRMException(
-							$"UpdatePropertyWebsiteSettings parsing error {idPropertyWebsite} - {siteSettings}",
-							ex));
-						return new ProcessActionResult
-						{
-							Status = false,
-							Message = "Bad Parameters"
-						};
-					}
-				}
-
 				case GetListingRawDataById:
 				{
 					//TODO: check if this is still used, if it's correct and why it crashes - usp_Listings_GetRawXMLDataById
