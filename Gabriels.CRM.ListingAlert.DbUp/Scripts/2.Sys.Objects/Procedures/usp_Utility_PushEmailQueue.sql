@@ -71,6 +71,7 @@ BEGIN
 				,@CurrDay VARCHAR(500)
 				,@CurrDate1 VARCHAR(300)
 				,@Name VARCHAR(800)
+				,@Borough VARCHAR(500)
 
 	IF (@IsAgentAlert = 0)
 	BEGIN
@@ -126,6 +127,12 @@ BEGIN
 			WHERE IdCampaign = @IdCampaign
 				AND IdWebsite = 567
 
+			SET @Borough = CASE WHEN (@IdCampaign = 182014) THEN 'Manhattan'
+								WHEN (@IdCampaign = 182015) THEN 'Brooklyn'
+								WHEN (@IdCampaign = 182017) THEN 'Bronx'
+								WHEN (@IdCampaign = 182019) THEN 'Queens'
+								WHEN (@IdCampaign = 182021) THEN 'Staten' END
+
 			SET @CurrDate = (
 					SELECT DATENAME(month, GETDATE()) + ' ' + CAST(DAY(GETDATE()) AS VARCHAR) + ',' + ' ' + CAST(YEAR(GETDATE()) AS VARCHAR)
 					)
@@ -138,6 +145,13 @@ BEGIN
 					)
 			BEGIN
 				SET @Subject = REPLACE(@Subject, '[CurrentDate]', @CurrDate)
+				SET @Body = REPLACE(@Body, '[CurrentDate]', @CurrDate)
+				SET @BodyText = REPLACE(@BodyText, '[CurrentDate]', @CurrDate)
+			END
+
+			IF @IdAccountGroup = 618
+			BEGIN
+				SET @Subject = REPLACE(@Subject, '[Borough]', @Borough)
 				SET @Body = REPLACE(@Body, '[CurrentDate]', @CurrDate)
 				SET @BodyText = REPLACE(@BodyText, '[CurrentDate]', @CurrDate)
 			END
@@ -450,6 +464,12 @@ iels.net/viewInBrowser?accesstoken=' + @PublicAccessToken + '">View it in your W
 								,@UnsubscribeText = 'This e-mail was sent by Gabriels Technology Solutions on behalf of Hamptons Real Estate Association.Hamptons Real Estate Association respect your privacy. To opt-out of this mailing,
 												 please click here: ' + @ServiceUrl + '/unsubscribe?verificationcode={ValidationGuid}'
 						END
+						ELSE IF (@IdWebsite = 618)
+						BEGIN
+							SELECT @Unsubscribe = '<div style="margin:0;padding:0;width:100%!important;line-height:100%!important;font-family:''Helvetica Neue'',Helvetica,Arial,sans-serif;"><table border="0" cellspacing="0" cellpadding="0" align="center" width="600"><tbody><tr><td style="padding:0;"><p align="center" style="text-align:center;text-decoration:none;"><span style="font-size:7.5pt; font-family:&quot;Arial&quot;,&quot;sans-serif&quot;; color:#666666;line-height: 15px;"> This was sent by <a href="https://www.nyportal.beta.gabriels.net/" target="_blank" style="color: #2d5676;text-decoration:none;">Homes.NYC</a>. To opt out please click ' + '<a target="_blank" style="color: #2d5676;text-decoration:none;" href="' + @ServiceUrl + 
+								'/unsubscribe?verificationcode={ValidationGuid}' + '">Unsubscribe</a>.</span></p></td></tr></tbody></table></div>'
+								,@UnsubscribeText = 'This was sent by Homes.NYC. To opt out please click unsubscribe: ' + @ServiceUrl + '/unsubscribe?verificationcode={ValidationGuid}'
+						END
 						ELSE --Allow unsubscribe if email is GTS hosted -- Remove GTS footer if not Unlimited SIR
 							SELECT @Unsubscribe = '<div style="margin:0;padding:0;width:100%!important;line-height:100%!important;font-family:''Helvetica Neue'',Helvetica,Arial,sans-serif;"><table border="0" cellspacing="0" cellpadding="0" align="center" width="453"><tbody><tr><td style="padding:0;"><p align="center" style="text-align:center;width:391px;text-decoration:none;"><span style="font-size:7.5pt; font-family:&quot;Arial&quot;,&quot;sans-serif&quot;; color:#666666"> This e-mail was sent by <a href="https://www.gabriels.net/" target="_blank" style="text-decoration:none;">Gabriels Technology Solutions</a> on behalf of ' + ISNULL(a.AccountName, '') + ' located at ' + ISNULL(b.AccountAddress1, '') + ' ' + ISNULL(b.AccountAddress2, '') + ', ' + ISNULL(b.AccountAddressCity, '') + ', ' + ISNULL(b.AccountAddressState, '') + ' ' + ISNULL(b.AccountAddressZip, '') + '.<br>' + @AccountName + ' respect your privacy. To opt-out of this mailing, <br />please click here: ' + '<a target="_blank" href="' + @ServiceUrl + 
 								'/unsubscribe?verificationcode=' + @ValidationGuid + '">Unsubscribe</a>.</span></p></td></tr></tbody></table></div>'
@@ -546,7 +566,6 @@ iels.net/viewInBrowser?accesstoken=' + @PublicAccessToken + '">View it in your W
 				,600
 				,607
 				,605
-				,618
 				)
 		BEGIN
 			SET @Subject = REPLACE(@Subject, '[CurrentDate]', @CurrDate)
@@ -626,6 +645,14 @@ iels.net/viewInBrowser?accesstoken=' + @PublicAccessToken + '">View it in your W
 			UNION ALL
 			
 			SELECT 'michael@gabriels.net'
+
+			UNION ALL
+			
+			SELECT 'puvan@gabriels.net'
+
+			UNION ALL
+			
+			SELECT 'suriyasankar@gabriels.net'
 			
 			/*UNION ALL
 			
@@ -697,29 +724,6 @@ iels.net/viewInBrowser?accesstoken=' + @PublicAccessToken + '">View it in your W
 			FROM ext.VW_Cache_Agent
 			WHERE IdWebsite = @IdWebsite
 				AND CHARINDEX('@', AgentEmail) > 0
-
-		END
-		ELSE IF @IdAccountGroup = 618
-		BEGIN
-			INSERT INTO #AgentDetails (AgentEmail)
-			SELECT 'vinoth@gabriels.net'
-			UNION ALL
-			SELECT 'ragul@gabriels.net'
-			UNION ALL
-			SELECT 'mariselvam@gabriels.net'			
-			UNION ALL
-			SELECT 'tmorgan@gabriels.net'
-
-			IF @Name NOT LIKE '%test%'
-			 INSERT INTO #AgentDetails (AgentEmail)
-			SELECT DISTINCT AgentEmail
-			FROM ext.VW_Cache_Agent a
-			INNER JOIN Configuration_AgentInfo b
-			ON a.IdWebsite = b.idwebsite 
-			and a.AgentAddressCity = b.AgentAddrCity
-			WHERE a.IdWebsite = @IdWebsite
-			AND CHARINDEX('@', AgentEmail) > 0
-			AND b.Idcampaign = @IdCampaign
 
 		END
 		ELSE
@@ -797,7 +801,7 @@ iels.net/viewInBrowser?accesstoken=' + @PublicAccessToken + '">View it in your W
 	END
 END
 GO
-
 GRANT EXEC
 	ON [dbo].usp_Utility_PushEmailQueue
 	TO [crm]
+
