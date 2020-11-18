@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Utility_CreateExchangeContactFolder') IS NOT NULL
-	DROP PROCEDURE usp_Utility_CreateExchangeContactFolder
-GO
-
-CREATE PROCEDURE [dbo].[usp_Utility_CreateExchangeContactFolder] @AuthenticationToken VARCHAR(500) = NULL
+CREATE OR ALTER PROCEDURE [dbo].[usp_Utility_CreateExchangeContactFolder] @AuthenticationToken VARCHAR(500) = NULL
 	,@SyncProviderType INT = 1
 AS
 BEGIN
@@ -26,6 +22,7 @@ BEGIN
 		,b.ExchangeServerLogin
 		,b.ExchangeServer
 		,b.ExchangeServerPassword
+		,b.ExchangeAutoSyncEnabled
 	FROM dbo.vw_AppUser_AppUserContexts a WITH (NOLOCK)
 	INNER JOIN dbo.AppUser_ExchangeSync b WITH (NOLOCK) ON a.IdAppUser = b.IdAppUser AND a.DefaultContext = 1
 	WHERE (

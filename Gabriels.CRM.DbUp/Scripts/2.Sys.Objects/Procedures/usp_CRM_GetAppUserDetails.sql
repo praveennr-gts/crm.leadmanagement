@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_GetAppUserDetails') IS NOT NULL
-	DROP PROCEDURE usp_CRM_GetAppUserDetails
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_GetAppUserDetails] @IdAppUser INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetAppUserDetails] @IdAppUser INT
 AS
 BEGIN
 	SET NOCOUNT ON;
@@ -152,6 +148,7 @@ BEGIN
 		,AuthorizeLoginAs = a.AuthorizeLoginAs
 		,ReferenceAgentId = @ReferenceAgentId
 		,ProfileRoundelImageUrl = ISNULL(ap.ProfileRoundelImageUrl, ap.ProfileImageUrl)
+		,ExchangeAutoSyncEnabled = ae.ExchangeAutoSyncEnabled
 	FROM UserIdentification
 	INNER JOIN dbo.vw_AppUser_AppUserContexts a WITH (NOLOCK) ON UserIdentification.IdAppUser = a.IdAppUser AND ActiveContext = 1
 	LEFT JOIN dbo.AppUser_GoogleSync ag WITH (NOLOCK) ON a.IdAppUser = ag.IdAppUser

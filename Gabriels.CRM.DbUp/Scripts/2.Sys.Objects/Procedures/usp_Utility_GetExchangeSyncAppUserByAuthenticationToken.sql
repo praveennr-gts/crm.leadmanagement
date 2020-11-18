@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Utility_GetExchangeSyncAppUserByAuthenticationToken') IS NOT NULL
-	DROP PROCEDURE usp_Utility_GetExchangeSyncAppUserByAuthenticationToken
-GO
-
-CREATE PROCEDURE [dbo].[usp_Utility_GetExchangeSyncAppUserByAuthenticationToken] @AuthenticationToken VARCHAR(500)
+CREATE OR ALTER PROCEDURE [dbo].[usp_Utility_GetExchangeSyncAppUserByAuthenticationToken] @AuthenticationToken VARCHAR(500)
 	,@SyncType INT
 	,@SyncProviderType INT = 1
 AS
@@ -66,25 +62,7 @@ BEGIN
 					)
 				THEN 'Y'
 			WHEN @SyncType = 20
-				AND EXISTS (
-					SELECT a.IdContact
-					FROM dbo.Contact a WITH (NOLOCK)
-					WHERE a.IdAccountGroup = k.IdAccountGroup
-						AND a.IdAccount = [dbo].[udf_CRM_GetPrimaryAccount](k.IdAccountGroup, k.IdAccount)
-						AND a.IdAgent = k.IdAgent
-						AND (
-							(
-								a.DateModified >= ISNULL(ae.ExchangeSyncContactFolderLastSyncTimeStamp, 0)
-								AND @SyncProviderType = 1
-								)
-							OR (
-								a.DateModified >= ISNULL(ae.ExchangeServerSyncContactFolderLastSyncTimeStamp, 0)
-								AND @SyncProviderType = 3
-								)
-							)
-					)
-				THEN 'Y'
-			ELSE 'N'
+				THEN 'N'			
 			END AS ShouldSyncXcelerateToExchange
 		,CASE 
 			WHEN @SyncProviderType = 1
@@ -130,7 +108,11 @@ BEGIN
 		,ae.ExchangeServerLogin
 		,ae.ExchangeServer
 		,ae.ExchangeServerPassword
+		,ae.ExchangeAutoSyncEnabled
+		,k.AccountHierarchy
+		,CP.IdWebsite
 	FROM dbo.vw_AppUser_AppUserContexts k WITH (NOLOCK)
+	INNER JOIN Cache_ParentAccounts CP ON k.IdAccountGroup = CP.IdAccountGroup AND k.IdAccount = CP.IdAccount
 	INNER JOIN AppUser_ExchangeSync ae WITH (NOLOCK) ON ae.IdAppUser = k.IdAppUser
 	WHERE k.AuthenticationToken = @AuthenticationToken
 		AND k.DefaultContext = 1

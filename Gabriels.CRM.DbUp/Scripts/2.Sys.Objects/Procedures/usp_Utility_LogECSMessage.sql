@@ -4,26 +4,33 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Utility_LogECSMessage') IS NOT NULL
-	DROP PROCEDURE usp_Utility_LogECSMessage
-GO
-
-CREATE PROCEDURE [dbo].[usp_Utility_LogECSMessage] @IdAppUserContext INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_Utility_LogECSMessage] @IdAppUserContext INT
 	,@ContactEmail VARCHAR(200)
 	,@Message VARCHAR(MAX)
+	,@EmailSent BIT = 1
+	,@ExchangeAutoSyncEnabled BIT
 AS
 BEGIN
 	DECLARE @AgentEmail VARCHAR(200)
 		,@IdAccount INT
 		,@IdAccountGroup INT
 		,@IdAgent VARCHAR(50)
+		,@AccountHierarchy NVARCHAR(400)
+		,@IdWebsite INT
+		,@NewContact BIT = 0
 
 	SELECT @AgentEmail = Email
 		,@IdAccount = IdAccount
 		,@IdAccountGroup = IdAccountGroup
 		,@IdAgent = IdAgent
+		,@AccountHierarchy = AccountHierarchy
 	FROM dbo.vw_AppUser_AppUserContexts
 	WHERE IdAppUserContext = @IdAppUserContext
+
+	SELECT @IdWebsite = IdWebsite
+	FROM Cache_ParentAccounts
+	WHERE IdAccountGroup = @IdAccountGroup
+		AND IdAccount = @IdAccount
 
 	--------------------------------------------------------------------
 	-- TEMP LOG
@@ -50,8 +57,7 @@ BEGIN
 	--------------------------------------------------------------------
 	-- TEMP VARIABLES
 	---------------------------------------------------------------------
-	DECLARE @IdWebsite INT
-		,@IdContact INT
+	DECLARE @IdContact INT
 		,@IdLead INT
 		,@IdLeadActivity INT
 		,@MinId INT
@@ -102,23 +108,102 @@ BEGIN
 			AND A.IdAgent = @IdAgent
 			AND ce.Email = @ContactEmailTemp
 
+		IF (
+				@IdContact IS NULL
+				AND @ExchangeAutoSyncEnabled = 1
+				)
+		BEGIN
+			SET @NewContact = 1
+
+			INSERT INTO Contact (
+				IdAccountGroup
+				,IdAccount
+				,IdAgent
+				,AccountHierarchy
+				,IdContactStatus
+				,DateCreated
+				,Active
+				)
+			SELECT @IdAccountGroup
+				,@IdAccount
+				,@IdAgent
+				,@AccountHierarchy
+				,10
+				,GETDATE()
+				,1
+
+			SELECT @IdContact = SCOPE_IDENTITY()
+
+			INSERT INTO ContactEmails (
+				IdContact
+				,Email
+				,[Primary]
+				)
+			SELECT @IdContact
+				,@ContactEmailTemp
+				,1
+
+			INSERT INTO dbo.Lead (
+				IdWebsite
+				,IdContact
+				,DateAssigned
+				)
+			VALUES (
+				@IdWebsite
+				,@IdContact
+				,GETDATE()
+				)
+		END
+
 		SELECT @IdLead = IdLead
 		FROM LEAD WITH (NOLOCK)
 		WHERE IdContact = @IdContact
 
-		-----------------------------------------------------------------------------------------------
-		-- Append Email Activity and get IdLeadActivity
-		------------------------------------------------------------------------------------------------
-		EXEC @IdLeadActivity = usp_CRM_AppendLeadActivity @IdLead = @IdLead
-			,@IdLeadContact = @IdContact
-			,@ActivityType = 10
-			,@IdAgent = @IdAgent
-			,@IdRecord = ''
-			,@Comments = @Body
-			,@IdContact = @IdContact
+		IF (@NewContact = 1)
+		BEGIN
+			EXEC @IdLeadActivity = usp_CRM_AppendLeadActivity @IdLead = @IdLead
+				,@IdLeadContact = @IdContact
+				,@ActivityType = 1
+				,@IdAgent = @IdAgent
+				,@IdRecord = ''
+				,@Comments = 'Lead Assigned'
 
-		INSERT INTO #IdLeadActivities (IdLeadActivity)
-		VALUES (@IdLeadActivity)
+			INSERT INTO #IdLeadActivities (IdLeadActivity)
+			VALUES (@IdLeadActivity)
+
+			INSERT INTO ContactChangeLogs (
+				IdContact
+				,Action
+				,IsProcessed
+				,Source
+				,DateCreated
+				)
+			SELECT @IdContact
+				,'insert'
+				,0
+				,'EWS Contact'
+				,getdate()
+		END
+
+		IF @EmailSent = 1
+		BEGIN
+			-----------------------------------------------------------------------------------------------
+			-- Append Email Activity and get IdLeadActivity
+			------------------------------------------------------------------------------------------------
+			EXEC @IdLeadActivity = usp_CRM_AppendLeadActivity @IdLead = @IdLead
+				,@IdLeadContact = @IdContact
+				,@ActivityType = 10
+				,@IdAgent = @IdAgent
+				,@IdRecord = ''
+				,@Comments = @Body
+				,@IdContact = @IdContact
+
+			INSERT INTO #IdLeadActivities (IdLeadActivity)
+			VALUES (@IdLeadActivity)
+		END
+
+		SELECT @IdContact = NULL
+			,@NewContact = 0
 
 		SET @MinId = @MinId + 1
 	END
@@ -134,3 +219,4 @@ GO
 GRANT EXEC
 	ON [dbo].usp_Utility_LogECSMessage
 	TO [crm]
+GO
