@@ -8,6 +8,7 @@ CREATE OR ALTER PROCEDURE [dbo].[usp_File_GetFiles] @IdFileType INT
 	,@IdAppUserContext INT
 	,@Tag VARCHAR(50) = NULL
 	,@IdListing VARCHAR(100) = NULL
+	,@IdParentFile INT = NULL
 AS
 BEGIN
 	DECLARE @IdAccountGroup INT
@@ -176,8 +177,8 @@ BEGIN
 				)
 			)
 		AND ISNULL(IdListing,'') = ISNULL(@IdListing,ISNULL(IdListing,''))
-
-	ORDER BY FP.FileOrderNo DESC
+		AND FP.IdParentFile = ISNULL(@IdParentFile,FP.IdParentFile)
+		ORDER BY FP.FileOrderNo DESC
 		,CASE 
 			WHEN @SortByColumnChange = 0
 				THEN DateCreated
