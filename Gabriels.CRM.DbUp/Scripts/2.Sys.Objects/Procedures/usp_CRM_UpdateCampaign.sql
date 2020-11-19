@@ -26,6 +26,7 @@ CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_UpdateCampaign] @IdCampaign INT
 	,@CreatedBy VARCHAR(50) = NULL
 	,@Active CHAR(1) = NULL
 	,@Reset CHAR(1) = NULL
+	,@IdAppUserContext INT = NULL
 AS
 BEGIN
 	----------------------------------------------------------------------------
@@ -114,7 +115,7 @@ BEGIN
 		WHILE @ID IS NOT NULL
 		BEGIN
 			EXEC usp_CRM_DeleteCalendarEvent @IdCalendarEvent = @ID
-				,@IdAppUserContext = NULL
+				,@IdAppUserContext = @IdAppUserContext
 				,@ForceUpdate = 'Y' --Force the deletion without authentication
 
 			SELECT @ID = MIN(IdCalendarEvent)
