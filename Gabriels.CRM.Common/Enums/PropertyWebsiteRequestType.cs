@@ -10,7 +10,6 @@ namespace Gabriels.CRM.Common.Enums
 	{
 		Create = 1,
 		Recreate = 2, 
-		Delete = 3,
-		RenewDomain = 4
+		Delete = 3
 	}
 }

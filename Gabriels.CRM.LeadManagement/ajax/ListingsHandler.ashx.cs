@@ -1652,18 +1652,8 @@ namespace LeadManagement.ajax
 						requestType =  (PropertyWebsiteRequestType)requestTypeValue;
 					}
 
-					var renewYears = ActionParameters.GetIntOrNull("renewYears");
-
 					// handle the default on DB
 
-					if (string.IsNullOrEmpty(idListing) || (requestType == PropertyWebsiteRequestType.RenewDomain && !renewYears.HasValue))
-					{
-						return new ProcessActionResult
-						{
-							Status = false,
-							Message = "Bad Parameters"
-						};
-					}
 
 					var listingType = ActionParameters.GetInt("listingtype");
 					//var ListingTypeEnum = { ACTIVE: 1, EXPIRED: 2, POCKET: 3, OFFLINE:4 };
@@ -1692,7 +1682,7 @@ namespace LeadManagement.ajax
 					var listingAddress = ActionParameters.GetString("listingAddress");
 
 					var propertyWebsite = await PropertyWebsiteBL.CreatePropertyWebsiteRequestAsync(
-						requestType, idListing, listingAddress, domainName, idTemplate, renewYears);
+						requestType, idListing, listingAddress, domainName, idTemplate);
 					return new ProcessActionResult
 					{
 						Status = true,
