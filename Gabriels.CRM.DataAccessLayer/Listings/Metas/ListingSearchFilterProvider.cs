@@ -459,7 +459,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Metas
 			var today = DateTime.Today;
 			return new QueryContainerDescriptor<ListingESInfo>().DateRange(
 								term =>
-									term.Field(field => field.Timestamp)
+									term.Field(field => field.Meta.Date.LastUpdated)
 										.LessThanOrEquals(today.ToString(DateTimeFormats.ESDateFormatString))
 										.GreaterThanOrEquals(today.AddDays(loadedDaysAgo * -1).ToString(DateTimeFormats.ESDateFormatString)));
 		}
