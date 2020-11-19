@@ -33,7 +33,7 @@ namespace LeadManagement
 					Action != PageAction.Office365OAuth &&
 					Action != PageAction.BuysideOAuth)
 				{
-					ExceptionLogger.LogException(new CRMException($"OAuth type not supported: {OAuthType}"));
+					ExceptionLogger.LogInfo(new CRMException($"OAuth type not supported: {OAuthType}"));
 					return;
 				}
 
@@ -140,7 +140,7 @@ namespace LeadManagement
 					else
 					{
 						// if state exists, but it's different, someone tries to hack us
-						ExceptionLogger.LogException(new CRMException(
+						ExceptionLogger.LogInfo(new CRMException(
 							$"OAuth Response from {Request.Url.Host} - user's state - {userState} - is different from antiforgerystate - {Session["antiforgerystate"]}"));
 					}
 				}
@@ -170,7 +170,7 @@ namespace LeadManagement
 						return;
 					}
 
-					ExceptionLogger.LogException(new CRMException("OAuth - User is not logged in"));
+					ExceptionLogger.LogInfo(new CRMException("OAuth - User is not logged in"));
 				}
 
 				Response.Redirect(!Success ? "/error" : "/profilemanager");

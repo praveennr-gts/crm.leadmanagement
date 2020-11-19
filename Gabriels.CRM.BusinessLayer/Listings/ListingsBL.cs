@@ -400,6 +400,11 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			{
 				accountHierarchyList = currentUser.CurrentContext.ContextAccounts.Select(c => c.AccountHierarchy).ToList();
 				showCompanyListingsOnly = !currentUser.IsAgent;
+				if (_configurationBL.IsConfigurationFeatureEnabled("enableOnlyBrokerListings"))
+				{
+					filters.Remove("onlybrokerlistings");
+					filters.Add("onlybrokerlistings", true);
+				}
 				listingsQueryAccountFilterType = currentUser.PrivateListingsQueryAccountFilterType;
 				if (currentUser.IsAgent && string.IsNullOrEmpty(idAgents))
 				{
@@ -446,12 +451,6 @@ namespace Gabriels.CRM.BusinessLayer.Listings
 			{
 				filters.Remove("onlycompanylistings");
 				filters.Add("onlycompanylistings", true);
-			}
-
-			if (_configurationBL.IsConfigurationFeatureEnabled("enableOnlyBrokerListings"))
-			{
-				filters.Remove("onlybrokerlistings");
-				filters.Add("onlybrokerlistings", true);
 			}
 
 			if (!string.IsNullOrEmpty(idAgents))

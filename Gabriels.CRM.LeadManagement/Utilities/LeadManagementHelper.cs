@@ -68,18 +68,6 @@ namespace Gabriels.CRM.LeadManagement
 			return version;
 		}
 
-		//not used - just in case...
-		public static void OnVersionRemove(string key, object cacheItem,
-			System.Web.Caching.CacheItemRemovedReason reason)
-		{
-			ExceptionLogger.LogException(new CRMException("Cached VERSION REMOVED " + reason.ToString()));
-			if (key == "Version")
-			{
-				//update or do something
-			}
-
-		}
-
 		#region GetCustomTemplates
 
 		public static Dictionary<int, Dictionary<string, string>> GetCustomTemplates(string templatesPath,

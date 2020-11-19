@@ -105,8 +105,7 @@ namespace Gabriels.CRM.LeadManagement
                         
                     }
                 }
-                ExceptionLogger.LogException(new CRMException(String.Format("ChargeCreditCard TRANSACTION ERROR DATA IdDocument {0} {1} {2}", IdDocument, serializedResponse, OrderMetaData)));
-                
+                ExceptionLogger.LogInfo(new CRMException(String.Format("ChargeCreditCard TRANSACTION ERROR DATA IdDocument {0} {1} {2}", IdDocument, serializedResponse, OrderMetaData)));
             }
             catch (Exception ex)
             {
@@ -175,7 +174,7 @@ namespace Gabriels.CRM.LeadManagement
                         serializedResponse = Response.messages.message[0].code + "  " +
                                              Response.messages.message[0].text;
 
-                        ExceptionLogger.LogException(new CRMException(String.Format("ChargeCreditCard.SaveCustomerProfileResponse Response Error {0} {1} ", IdAppUser, serializedResponse)));
+                        ExceptionLogger.LogInfo(new CRMException(String.Format("ChargeCreditCard.SaveCustomerProfileResponse Response Error {0} {1} ", IdAppUser, serializedResponse)));
                         
                     }
                 }

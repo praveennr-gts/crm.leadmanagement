@@ -263,7 +263,7 @@ namespace Gabriels.CRM.LeadManagement
 													   };
 					sqlParams.AddRange(keys.Where(T => T.ToUpper() != "IDCHARTWIDGET").Select(T => new SqlParameter("@" + T, String.IsNullOrEmpty(Parameters.GetString(T)) ? null : Parameters.GetString(T))));
 					string strSqlProcedureLog = String.Join(" ,", sqlParams.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-					ExceptionLogger.LogException(new CRMException("GetWidgetData " + strSqlProcedureLog));
+					ExceptionLogger.LogInfo(new CRMException("GetWidgetData " + strSqlProcedureLog));
 
 					DataSet widgetDs = DbHelperSQL.RunProcedure(procedure, sqlParams.ToArray(), "WidgetData");
 					if (widgetDs != null)

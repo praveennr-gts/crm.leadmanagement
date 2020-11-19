@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Admin_UpdateUser') IS NOT NULL
-	DROP PROCEDURE usp_Admin_UpdateUser
-GO
-
-CREATE PROCEDURE [dbo].[usp_Admin_UpdateUser] @IdAppUser INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_Admin_UpdateUser] @IdAppUser INT
 	,@Password VARCHAR(500) = NULL
 	,@Active CHAR(1) = NULL
 	,@LoggedIdAppUserContext INT
@@ -61,7 +57,7 @@ BEGIN
 			,DeactivatedDate = GETDATE()
 		WHERE IdAppUser = @IdAppUser
 
-		EXEC [usp_CRM_RemoveInactiveUserData] @IdAppuserContext = @IdAppuserContext
+		EXEC [usp_CRM_RemoveInactiveUserData] @IdAppUser = @IdAppUser
 			,@IdAccountGroup = @IdAccountGroup
 			,@IdAccount = @IdAccount
 			,@IdAgent = @IdAgent
