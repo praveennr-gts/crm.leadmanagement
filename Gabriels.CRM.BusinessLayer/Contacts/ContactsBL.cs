@@ -245,7 +245,10 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				idAgent = null;
 			}
 
-			if (_authorizationManager.UserHasCityRealtyManagerBehaviour || _authorizationManager.UserHasClearingCenterManagerBehaviour)
+			var contactHasCRManager = contact.SecondaryOwners.Where(s => s.IdAgent == null && s.AssignmentType == SecondaryOwnerAssignmentType.CityRealty).Any();
+			var contactHasCCManager = contact.SecondaryOwners.Where(s => s.IdAgent == null && s.AssignmentType == SecondaryOwnerAssignmentType.ClearingCenter).Any();
+			if ((_authorizationManager.UserHasCityRealtyManagerBehaviour && !contactHasCRManager)
+				|| (_authorizationManager.UserHasClearingCenterManagerBehaviour && !contactHasCCManager))
 			{
 				((List<SecondaryOwner>)contact.SecondaryOwners).Add(new SecondaryOwner
 				{
@@ -319,7 +322,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 						var newError =
 							$"Error creating contact for {syncContact.Id} - {syncContact.Email} with message: \"{response.Message}\"";
 						var exceptionErrorMessage = $"reSource Integration - Create Contact - {newError}";
-						ExceptionLogger.LogException(new CRMException(exceptionErrorMessage));
+						ExceptionLogger.LogInfo(new CRMException(exceptionErrorMessage));
 						syncErrorMessage = string.IsNullOrWhiteSpace(syncErrorMessage)
 							? $"{newError}"
 							: $"{syncErrorMessage}::{Environment.NewLine}{newError}";
@@ -493,7 +496,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 					{
 						var newError = $"Error updating contact for {syncContact.Id} - {syncContact.Email} with message: \"{response.Message}\"";
 						var exceptionErrorMessage = $"reSource Integration - Update Contact - {newError}";
-						ExceptionLogger.LogException(new CRMException(exceptionErrorMessage));
+						ExceptionLogger.LogInfo(new CRMException(exceptionErrorMessage));
 						syncErrorMessage = string.IsNullOrWhiteSpace(syncErrorMessage)
 							? $"{newError}"
 							: $"{syncErrorMessage}::{Environment.NewLine}{newError}";

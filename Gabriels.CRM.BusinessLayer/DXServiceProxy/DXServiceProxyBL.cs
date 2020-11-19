@@ -85,7 +85,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogInfo(new CRMException(
+				ExceptionLogger.LogException(new CRMException(
 					$"DX service for GetRegionsByNameWithCountAsync exception: message = {ex.Message}", ex));
 				return new List<LocationSuggestResult>();
 			}
@@ -129,7 +129,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogInfo(new CRMException(
+				ExceptionLogger.LogException(new CRMException(
 					$"DX service for GetRegionsByLevelWithCountAsync exception: message = {ex.Message}", ex));
 				return new List<LocationSuggestResult>();
 			}
@@ -165,7 +165,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogInfo(new CRMException(
+				ExceptionLogger.LogException(new CRMException(
 					$"DX service for GetRegionsByNameAsync exception: message = {ex.Message}", ex));
 				return new List<LocationSuggestResult>();
 			}
@@ -201,7 +201,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogInfo(new CRMException(
+				ExceptionLogger.LogException(new CRMException(
 					$"DX service for GetRegionsByRegionIdsAsync exception: message = {ex.Message}", ex));
 				return new List<RenoRegion>();
 			}
@@ -237,7 +237,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogInfo(new CRMException(
+				ExceptionLogger.LogException(new CRMException(
 					$"DX service for GetRegionsBySeoPathsAsync exception: message = {ex.Message}", ex));
 				return new List<LocationSuggestResult>();
 			}
@@ -270,7 +270,7 @@ namespace Gabriels.CRM.BusinessLayer.DXServiceProxy
 			}
 			catch (Exception ex)
 			{
-				ExceptionLogger.LogInfo(new CRMException(
+				ExceptionLogger.LogException(new CRMException(
 					$"DX service for GetZipsByNameAsync exception: message = {ex.Message}", ex));
 				return new List<LocationSuggestResult>();
 			}

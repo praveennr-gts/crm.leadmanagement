@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_GetETeamCompanyLeadReport') IS NOT NULL
-	DROP PROCEDURE usp_GetETeamCompanyLeadReport
-GO
-
-CREATE PROCEDURE [dbo].[usp_GetETeamCompanyLeadReport] @IdAccountGroup INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_GetETeamCompanyLeadReport] @IdAccountGroup INT
 	,@IdAccount INT
 	,@IdUser INT = 0
 	,@IdOffice VARCHAR(20) = NULL
@@ -42,8 +38,7 @@ BEGIN
 
 	SELECT @AccountHierarchy = AccountHierarchy
 	FROM vw_AppUser_AppUserContexts
-	WHERE IdAppUser = @IdUser
-		AND DefaultContext = 1
+	WHERE IdAppUserContext = @IdUser		
 
 	CREATE TABLE #AccountValues (
 		IdNo INT IDENTITY(1, 1)
@@ -112,8 +107,8 @@ BEGIN
 				FROM @IdAgent
 				)
 			)
-		AND c.DateCreated >= @StartDate
-		AND c.DateCreated <= @EndDate
+		AND CONVERT(varchar,c.DateCreated,101) >= @StartDate
+		AND CONVERT(varchar,c.DateCreated,101) <= @EndDate
 		AND ISNULL(c.IdAppUser, '') = ISNULL(@IdAppUserETeamMember, ISNULL(c.IdAppUser, ''))
 		AND ISNULL(c.IdAppUser, '') = ISNULL(@IdAppUserCityRealtyMember, ISNULL(c.IdAppUser, ''))
 	GROUP BY a.IdContact
@@ -309,5 +304,5 @@ END
 GO
 
 GRANT EXEC
-	ON [dbo].usp_GetETeamReferralReport
+	ON [dbo].usp_GetETeamCompanyLeadReport
 	TO [crm]

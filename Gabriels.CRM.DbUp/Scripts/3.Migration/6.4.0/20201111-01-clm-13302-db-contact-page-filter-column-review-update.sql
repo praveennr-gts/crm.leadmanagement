@@ -16,7 +16,7 @@ SELECT 0 IdWebsite,'[
                },
                {
                   "data":null,
-                  "name":"FristName",
+                  "name":"FirstName",
                   "title":"<div class=''js-help-target'' data-tooltip=''contact-name''>First Name</div>",
                   "width":"160px",
                   "orderable":true,
@@ -135,7 +135,7 @@ SELECT 0 IdWebsite,'[
                },
                {
                   "data":null,
-                  "name":"FristName",
+                  "name":"FirstName",
                   "title":"<div class=''js-help-target'' data-tooltip=''contact-name''>First Name</div>",
                   "width":"160px",
                   "orderable":true,
@@ -252,7 +252,7 @@ SELECT 434,'[
                },
                {
                   "data":null,
-                  "name":"FristName",
+                  "name":"FirstName",
                   "title":"<div class=''js-help-target'' data-tooltip=''contact-name''>First Name</div>",
                   "width":"160px",
                   "orderable":true,
@@ -385,7 +385,7 @@ SELECT 526, '[
                },
                {
                   "data":null,
-                  "name":"FristName",
+                  "name":"FirstName",
                   "title":"<div class=''js-help-target'' data-tooltip=''contact-name''>First Name</div>",
                   "width":"160px",
                   "orderable":true,
@@ -512,7 +512,7 @@ SELECT 526, '[
                },
                {
                   "data":null,
-                  "name":"FristName",
+                  "name":"FirstName",
                   "title":"<div class=''js-help-target'' data-tooltip=''contact-name''>First Name</div>",
                   "width":"160px",
                   "orderable":true,

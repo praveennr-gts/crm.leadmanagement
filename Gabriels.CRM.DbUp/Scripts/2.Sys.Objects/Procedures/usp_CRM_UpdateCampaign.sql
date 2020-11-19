@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_UpdateCampaign') IS NOT NULL
-	DROP PROCEDURE usp_CRM_UpdateCampaign
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_UpdateCampaign] @IdCampaign INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_UpdateCampaign] @IdCampaign INT
 	,@Name VARCHAR(500) = NULL
 	,@IdLead INT = NULL
 	,@Frequency INT = NULL
@@ -118,7 +114,7 @@ BEGIN
 		WHILE @ID IS NOT NULL
 		BEGIN
 			EXEC usp_CRM_DeleteCalendarEvent @IdCalendarEvent = @ID
-				,@AuthenticationToken = ''
+				,@IdAppUserContext = NULL
 				,@ForceUpdate = 'Y' --Force the deletion without authentication
 
 			SELECT @ID = MIN(IdCalendarEvent)

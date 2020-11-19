@@ -160,7 +160,7 @@ namespace Gabriels.CRM.LeadManagement
                     {
                         serializer.Serialize(writer, punchoutRequest);
                         requestXml = sww.ToString();
-                        ExceptionLogger.LogException(new CRMException("-- MMM REQUEST --" + requestXml));                        
+                        ExceptionLogger.LogInfo(new CRMException("-- MMM REQUEST --" + requestXml));                        
                     }
                 }                
                 byte[] postdata = Encoding.UTF8.GetBytes("xml=" + HttpUtility.UrlEncode(requestXml));
@@ -178,7 +178,7 @@ namespace Gabriels.CRM.LeadManagement
                 {
                     Stream responseStream = response.GetResponseStream();
                     string responseStr = new StreamReader(responseStream).ReadToEnd();
-                    ExceptionLogger.LogException(new CRMException("-- MMM RESPONSE --" + responseStr));
+                    ExceptionLogger.LogInfo(new CRMException("-- MMM RESPONSE --" + responseStr));
                     cXML resultingMessage;
                     using (TextReader reader = new StringReader(responseStr))
                     {

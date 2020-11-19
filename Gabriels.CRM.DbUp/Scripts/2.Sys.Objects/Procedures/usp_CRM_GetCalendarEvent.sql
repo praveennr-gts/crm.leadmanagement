@@ -216,6 +216,7 @@ BEGIN
 				ON c.IdCalendarEvent = cft.IdCalendarEvent
 		WHERE AccountHierarchy = @AccountHierarchy			
 			AND cft.IdCalendarEvent IS NULL
+			AND c.Title NOT LIKE '%Follow Up%'
 	END
 
 	-- CHC-127: Events added by admin on the agents lead should show up on the agent login.

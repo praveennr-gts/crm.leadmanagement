@@ -108,7 +108,7 @@ BEGIN
 		,[Remove AE Project] = '<center><button data-action="Delete" class="btn btn-danger btn-reportAction" data-id="' + CONVERT(VARCHAR, a.[IdLogAEProject]) + '"><i class="icon-trash"></i></button></center>'
 	FROM dbo.Log_KuperSIR_AEProject a WITH (NOLOCK)
 	INNER JOIN dbo.Configuration_KuperSIR_AEProject b WITH (NOLOCK) ON a.IdAEProject = b.IdAEProject
-	LEFT JOIN dbo.AppUser ap WITH (NOLOCK) ON a.IdAppUser = ap.IdAppUser
+	LEFT JOIN dbo.vw_AppUser_AppUserContexts ap WITH (NOLOCK) ON a.IdAppUser = ap.IdAppUser
 	--LEFT JOIN dbo.Cache_Agent c ON a.IdAgents = c.IdAgent AND c.IdWebsite = 452 --Kuper SIR
 	LEFT JOIN dbo.RecordLookup d WITH (NOLOCK) ON a.IdListings = d.IdRecord
 	LEFT JOIN @IdAgent T ON a.IdAgents = T.Value
@@ -119,13 +119,10 @@ BEGIN
 			OR T.Value IS NOT NULL
 			)
 		AND (
-			ap.IdAppUser = @IdUser
-			OR EXISTS (
-				SELECT *
-				FROM dbo.AppUser WITH (NOLOCK)
-				WHERE dbo.udf_IsUserAuthorized(IdAppUser, 'view-reports') = 1
-					AND IdAppUser = @IdUser
-				)
+			ap.IdAppUserContext = @IdUser
+			OR 
+			dbo.udf_IsUserAuthorizedByContext(@IdUser, 'view-reports') = 1				
+				
 			)
 		AND ISNULL(a.Active, 'Y') = 'Y'
 	ORDER BY a.DateCreated DESC

@@ -24,23 +24,25 @@ BEGIN
 		,@CampaignName VARCHAR(500)
 		,@UserName VARCHAR(200)
 		,@IdCampaign INT
+		,@IdContact INT
+
+	SELECT @IdContact = IdContact
+		,@IdCampaign = IdCampaign
+	FROM CampaignEmail WITH (NOLOCK)
+	WHERE ValidationGuid = @ValidationGuid
+
+	SELECT @IdAccountGroup = IdAccountGroup
+		,@IdAccount = IdAccount
+	FROM Contact WITH (NOLOCK)
+	WHERE IdContact = @IdContact
+
+	SELECT @IdWebsite = IdWebSite
+	FROM Cache_ParentAccounts
+	WHERE IdAccountGroup = @IdAccountGroup
+		AND IdAccount = @IdAccount
 
 	IF ISNULL(@ListingId, '') <> ''
 	BEGIN
-		SELECT @IdAccountGroup = IdAccountGroup
-			,@IdAccount = IdAccount
-		FROM Contact WITH (NOLOCK)
-		WHERE IdContact IN (
-				SELECT IdContact
-				FROM CampaignEmail WITH (NOLOCK)
-				WHERE ValidationGuid = @ValidationGuid
-				)
-
-		SELECT @IdWebsite = IdWebSite
-		FROM Cache_ParentAccounts
-		WHERE IdAccountGroup = @IdAccountGroup
-			AND IdAccount = @IdAccount
-
 		IF @IdAccountGroup = 10
 			SELECT @Region = Left(b.AddrCity, CHARINDEX(':', b.AddrCity) - 1)
 			FROM [ext].[vw_SIR_Endeca_ListingsByIdWebsite] a WITH (NOLOCK)
@@ -168,10 +170,6 @@ BEGIN
 						)
 				) = 'true'
 		BEGIN
-			SELECT @IdCampaign = IdCampaign
-			FROM dbo.CampaignEmail
-			WHERE ValidationGuid = @ValidationGuid
-
 			SELECT @CampaignName = C.[Name]
 				,@UserName = A.FirstName + ISNULL(' ' + A.LastName, '')
 			FROM dbo.Queue_DripEmail Q
@@ -180,7 +178,7 @@ BEGIN
 				AND A.DefaultContext = 1
 			WHERE Q.IdCampaign = @IdCampaign
 
-			SELECT @CustomTracking = '?utm_source=velocity&utm_medium=email&utm_campaign=' + REPLACE(ISNULL(@CampaignName, ''), ' ', '%20') + '&utm_content=' + REPLACE(ISNULL(@UserName, ''), ' ', '%20')
+			SELECT @CustomTracking = '?utm_source=velocity&utm_medium=email&utm_campaign=' + ISNULL(@CampaignName, '') + '&utm_content=' + ISNULL(@UserName, '')
 		END
 	END
 
@@ -189,5 +187,7 @@ END
 GO
 
 GRANT EXEC
-	ON [dbo].usp_CRM_TrackCampaignEmail
-	TO [crm]
+	ON [usp_CRM_TrackCampaignEmail]
+	TO CRM
+GO
+

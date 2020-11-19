@@ -67,7 +67,7 @@ namespace Gabriels.CRM.LeadManagement
 			try
 			{
 				string strSqlProcedureLog = "usp_AQ_GetTasks " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-				ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
+				ExceptionLogger.LogInfo(new CRMException(strSqlProcedureLog));
 				DataSet projects = DbHelperSQL.RunProcedure("usp_AQ_GetTasks", parameters.ToArray(), "aqprojecttasks");
 
 				if (projects != null)
@@ -104,7 +104,7 @@ namespace Gabriels.CRM.LeadManagement
 			try
 			{
 
-				ExceptionLogger.LogException(new CRMException("usp_AQ_CloneApprovalTask_PrintDocument " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray())));
+				ExceptionLogger.LogInfo(new CRMException("usp_AQ_CloneApprovalTask_PrintDocument " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray())));
 				DataSet aqclonetask = DbHelperSQL.RunProcedure("usp_AQ_CloneApprovalTask_PrintDocument", parameters.ToArray(), "aqcloneprojecttask");
 				if (aqclonetask != null && aqclonetask.Tables != null && aqclonetask.Tables.Count > 0)
 				{
@@ -152,7 +152,7 @@ namespace Gabriels.CRM.LeadManagement
 			try
 			{
 				string strSqlProcedureLog = "usp_AQ_AddApprovalTask_PrintDocument " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-				ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
+				ExceptionLogger.LogInfo(new CRMException(strSqlProcedureLog));
 				DataSet aqtask = DbHelperSQL.RunProcedure("usp_AQ_AddApprovalTask_PrintDocument", parameters.ToArray(), "aqprojecttask");
 				if (aqtask != null && aqtask.Tables != null && aqtask.Tables.Count > 0)
 				{
@@ -217,7 +217,7 @@ namespace Gabriels.CRM.LeadManagement
 			try
 			{
 
-				ExceptionLogger.LogException(new CRMException(parametersValues));
+				ExceptionLogger.LogInfo(new CRMException(parametersValues));
 				DataSet aqtask = DbHelperSQL.RunProcedure("usp_AQ_AddApprovalTask_Email", parameters.ToArray(), "aqprojecttask");
 				if (aqtask != null && aqtask.Tables != null && aqtask.Tables.Count > 0)
 				{
@@ -267,7 +267,7 @@ namespace Gabriels.CRM.LeadManagement
 			string parametersValues = "usp_AQ_UpdateApprovalTask_Email " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
 			try
 			{
-				ExceptionLogger.LogException(new CRMException(parametersValues));
+				ExceptionLogger.LogInfo(new CRMException(parametersValues));
 				DbHelperSQL.RunProcedure("usp_AQ_UpdateApprovalTask_Email", parameters.ToArray(), "aqprojecttask");
 				return true;
 			}
@@ -297,7 +297,7 @@ namespace Gabriels.CRM.LeadManagement
 												new SqlParameter("@IdAppUser", IdAppUser)
 											};
 					strSqlProcedureLog = "usp_AQ_ApproveTask " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-					ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
+					ExceptionLogger.LogInfo(new CRMException(strSqlProcedureLog));
 
 					DataSet ds = DbHelperSQL.RunProcedure("usp_AQ_ApproveTask", parameters.ToArray(), "ds");
 
@@ -341,7 +341,7 @@ namespace Gabriels.CRM.LeadManagement
 												new SqlParameter("@IdAppUser", IdAppUser)
 											};
 					strSqlProcedureLog = "usp_AQ_CancelTask " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-					ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
+					ExceptionLogger.LogInfo(new CRMException(strSqlProcedureLog));
 
 					DataSet ds = DbHelperSQL.RunProcedure("usp_AQ_CancelTask", parameters.ToArray(), "ds");
 
@@ -384,7 +384,7 @@ namespace Gabriels.CRM.LeadManagement
 			try
 			{
 				string strSqlProcedureLog = "usp_AQ_AssignForReview " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-				ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
+				ExceptionLogger.LogInfo(new CRMException(strSqlProcedureLog));
 				DbHelperSQL.RunProcedure("usp_AQ_AssignForReview", parameters.ToArray(), "aqprojecttask");
 				return true;
 			}
