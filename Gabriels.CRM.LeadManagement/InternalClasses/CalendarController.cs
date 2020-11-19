@@ -181,7 +181,7 @@ namespace Gabriels.CRM.LeadManagement
 			var parametersValues = string.Join(",", parameters.Select(sqlParameter =>
 					$"{sqlParameter.ParameterName}='{((sqlParameter.Value != null) ? sqlParameter.Value.ToString() : "null")}',")
 				.ToArray());
-			ExceptionLogger.LogException(new CRMException(parametersValues));
+			ExceptionLogger.LogInfo(new CRMException(parametersValues));
 
 			try
 			{
@@ -218,7 +218,7 @@ namespace Gabriels.CRM.LeadManagement
 			var parametersValues = string.Join(",", parameters.Select(sqlParameter =>
 					$"{sqlParameter.ParameterName}='{(sqlParameter.Value != null ? sqlParameter.Value.ToString() : "null")}',")
 				.ToArray());
-			ExceptionLogger.LogException(new CRMException(parametersValues));
+			ExceptionLogger.LogInfo(new CRMException(parametersValues));
 			try
 			{
 				int rowsAffected;

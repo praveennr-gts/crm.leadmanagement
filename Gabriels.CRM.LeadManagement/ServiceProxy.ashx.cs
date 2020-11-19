@@ -145,7 +145,7 @@ namespace LeadManagement
 			{
 				// if any exception reported, log it
 				if (beginProcessExecutionData.Exception != null)
-					ExceptionLogger.LogException(new CRMException($"Service Proxy Handler Uri: {utilityProxyRequest.RequestUri.AbsoluteUri}", beginProcessExecutionData.Exception));
+					ExceptionLogger.LogInfo(new CRMException($"Service Proxy Handler Uri: {utilityProxyRequest.RequestUri.AbsoluteUri}", beginProcessExecutionData.Exception));
 
 				// send the response back to the client
 				httpResponse.StatusCode = beginProcessExecutionData.StatusCode ?? 500;

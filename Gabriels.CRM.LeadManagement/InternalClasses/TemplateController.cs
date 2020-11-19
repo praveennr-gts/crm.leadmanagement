@@ -138,7 +138,7 @@ namespace Gabriels.CRM.LeadManagement
 
 			try
 			{
-				ExceptionLogger.LogException(new CRMException("usp_CRM_CreateEmailTemplates " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray())));
+				ExceptionLogger.LogInfo(new CRMException("usp_CRM_CreateEmailTemplates " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray())));
 				DataSet newTemplate = DbHelperSQL.RunProcedure("usp_CRM_CreateEmailTemplates", parameters, "Template");
 				if (newTemplate != null)
 				{
