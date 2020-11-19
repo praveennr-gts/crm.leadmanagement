@@ -18,5 +18,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.PropertyWebsite
 		Task<PropertyWebsiteDataInfo> CreatePropertyWebsiteRequestAsync(PropertyWebsiteRequestType requestType, int idAppUser, string idListing, string listingAddress, string domainName, int idTemplate);
 
 		Task UpdatePropertyWebsiteSiteSettingsAsync(int idPropertyWebsite, int processStatus, string siteSettings);
+
+		Task<PropertyWebsiteDataInfo> ExtendPropertyWebsiteExpirationDateAsync(int idAppUserContext, int idPropertyWebsite);
 	}
 }

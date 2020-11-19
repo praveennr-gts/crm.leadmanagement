@@ -53,5 +53,14 @@ namespace Gabriels.CRM.DataAccessLayer.PropertyWebsite
 				});
 		}
 
+		public async Task<PropertyWebsiteDataInfo> ExtendPropertyWebsiteExpirationDateAsync(int idAppUserContext, int idPropertyWebsite)
+		{
+			return await QueryFirstOrDefaultAsync<PropertyWebsiteDataInfo>("usp_Listing_ExtendPropertyWebsiteExpirationDate", new
+			{
+				IdAppUserContext = idAppUserContext,
+				IdPropertyWebsite = idPropertyWebsite				
+			});
+		}
+
 	}
 }

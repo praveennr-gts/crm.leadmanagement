@@ -49,5 +49,12 @@ namespace Gabriels.CRM.BusinessLayer.PropertyWebsite
 			await _propertyWebsiteDAL.UpdatePropertyWebsiteSiteSettingsAsync(idPropertyWebsite, processStatus, siteSettings);
 		}
 
+		public async Task<PropertyWebsiteData> ExtendPropertyWebsiteExpirationDateAsync(int idPropertyWebsite)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			var result = await _propertyWebsiteDAL.ExtendPropertyWebsiteExpirationDateAsync(user.CurrentContext.IdAppUserContext, idPropertyWebsite);
+			return Mapper.Map<PropertyWebsiteData>(result);
+		}
+
 	}
 }
