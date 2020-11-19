@@ -2,6 +2,7 @@
 using System.Linq;
 using System.Threading.Tasks;
 using Gabriels.CRM.BusinessLayer.Entities.Account;
+using Gabriels.CRM.BusinessLayer.Entities.Authorization;
 using Gabriels.CRM.BusinessLayer.Entities.QuickSearch;
 using Gabriels.CRM.BusinessLayer.QuickSearch;
 using Gabriels.CRM.Common.Authorization;
@@ -31,7 +32,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.QuickSearch
 			var dynamicDataProvider = new DynamicDataProvider(contextGetter.Object, contextSetter.Object);
 
 			quickSearchConfigurationDAL.Setup(dal => dal.GetQuickSearchConfigurationAsync(It.IsAny<int>())).Returns(() => Task.FromResult<QuickSearchConfigurationInfo>(null));
-			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website(), CurrentContext = new Context { IdAppUserContext = 1 } });
 			dynamicDataProviderFactory.Setup(factory => factory.CacheDataProvider).Returns(dynamicDataProvider);
 			contextGetter.Setup(getter => getter.GetData(It.IsAny<string>())).Returns(null);
 
@@ -58,7 +59,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.QuickSearch
 			var dynamicDataProvider = new DynamicDataProvider(contextGetter.Object, contextSetter.Object);
 
 			quickSearchConfigurationDAL.Setup(dal => dal.GetQuickSearchConfigurationAsync(It.IsAny<int>())).Returns(() => Task.FromResult(new QuickSearchConfigurationInfo()));
-			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website(), CurrentContext = new Context { IdAppUserContext = 1 } });
 			dynamicDataProviderFactory.Setup(factory => factory.CacheDataProvider).Returns(dynamicDataProvider);
 			contextGetter.Setup(getter => getter.GetData(It.IsAny<string>())).Returns(null);
 
@@ -85,7 +86,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.QuickSearch
 			var dynamicDataProvider = new DynamicDataProvider(contextGetter.Object, contextSetter.Object);
 
 			quickSearchConfigurationDAL.Setup(dal => dal.GetQuickSearchConfigurationAsync(It.IsAny<int>())).Returns(() => Task.FromResult(new QuickSearchConfigurationInfo { Json = "test" }));
-			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website(), CurrentContext = new Context { IdAppUserContext = 1 } });
 			authorizationManager.Setup(manager => manager.IsUserAuthorized(It.IsAny<IEnumerable<string>>(), It.IsAny<int>())).Returns(false);
 			jsSerializer.Setup(serializer => serializer.Deserialize<QuickSearchConfiguration>(It.IsAny<string>()))
 				.Returns(new QuickSearchConfiguration
@@ -127,7 +128,8 @@ namespace Gabriels.CRM.BusinessLayer.Tests.QuickSearch
 			var dynamicDataProvider = new DynamicDataProvider(contextGetter.Object, contextSetter.Object);
 
 			quickSearchConfigurationDAL.Setup(dal => dal.GetQuickSearchConfigurationAsync(It.IsAny<int>())).Returns(() => Task.FromResult(new QuickSearchConfigurationInfo { Json = "test" }));
-			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website(), CurrentContext = new Context { IdAppUserContext = 1 } });
+			
 			authorizationManager.Setup(manager => manager.IsUserAuthorized(It.IsAny<IEnumerable<string>>(), It.IsAny<int>())).Returns(false);
 			jsSerializer.Setup(serializer => serializer.Deserialize<QuickSearchConfiguration>(It.IsAny<string>()))
 				.Returns(new QuickSearchConfiguration
@@ -163,7 +165,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.QuickSearch
 			var contextSetter = new Mock<IContextSetter>();
 			var dynamicDataProvider = new DynamicDataProvider(contextGetter.Object, contextSetter.Object);
 
-			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website() });
+			applicationUserProvider.Setup(provider => provider.GetApplicationUser()).Returns(new ApplicationUser { Website = new Website(), CurrentContext = new Context { IdAppUserContext = 1 } });
 			dynamicDataProviderFactory.Setup(factory => factory.CacheDataProvider).Returns(dynamicDataProvider);
 			contextGetter.Setup(getter => getter.GetData(It.IsAny<string>())).Returns(new QuickSearchConfiguration());
 
