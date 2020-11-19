@@ -107,8 +107,8 @@ BEGIN
 				FROM @IdAgent
 				)
 			)
-		AND c.DateCreated >= @StartDate
-		AND c.DateCreated <= @EndDate
+		AND CONVERT(varchar,c.DateCreated,101) >= @StartDate
+		AND CONVERT(varchar,c.DateCreated,101) <= @EndDate
 		AND ISNULL(c.IdAppUser, '') = ISNULL(@IdAppUserETeamMember, ISNULL(c.IdAppUser, ''))
 		AND ISNULL(c.IdAppUser, '') = ISNULL(@IdAppUserCityRealtyMember, ISNULL(c.IdAppUser, ''))
 	GROUP BY a.IdContact

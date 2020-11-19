@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_GetETeamReferralReport') IS NOT NULL
-	DROP PROCEDURE usp_GetETeamReferralReport
-GO
-
-CREATE PROCEDURE [dbo].[usp_GetETeamReferralReport] @IdAccountGroup INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_GetETeamReferralReport] @IdAccountGroup INT
 	,@IdAccount INT
 	,@IdUser INT = 0
 	,@IdLeadType IntTVP ReadOnly
@@ -116,8 +112,8 @@ BEGIN
 		AND a.IdAccountGroup = ISNULL(@IdAccountGroup1, @IdAccountGroup)
 		AND a.IdAccount = ISNULL(@IdAccount1, a.IdAccount)
 		AND B.LeadFlag = 'Company Lead'
-		AND a.DateCreated >= @StartDate
-		AND a.DateCreated <= @EndDate
+		AND CONVERT(varchar,a.DateCreated,101) >= @StartDate
+		AND CONVERT(varchar,a.DateCreated,101) <= @EndDate
 
 	SELECT DISTINCT ISNULL(a.Firstname, '') + ' ' + ISNULL(a.LastName, '') AS 'Contact Name'
 		,a.IdContact
