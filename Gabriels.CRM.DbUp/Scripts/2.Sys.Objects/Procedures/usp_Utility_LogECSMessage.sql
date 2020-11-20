@@ -123,6 +123,7 @@ BEGIN
 				,IdContactStatus
 				,DateCreated
 				,Active
+				,FirstName
 				)
 			SELECT @IdAccountGroup
 				,@IdAccount
@@ -131,6 +132,7 @@ BEGIN
 				,10
 				,GETDATE()
 				,1
+				,CASE WHEN @ContactEmailTemp LIKE '%@%' THEN LEFT(@ContactEmailTemp, CHARINDEX('@',@ContactEmailTemp)-1) ELSE @ContactEmailTemp  END
 
 			SELECT @IdContact = SCOPE_IDENTITY()
 
