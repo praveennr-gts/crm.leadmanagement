@@ -1705,9 +1705,14 @@ namespace LeadManagement.ajax
 				case ExtendPropertyWebsiteExpirationDate:
 				{
 						var idPropertyWebsite = ActionParameters.GetInt("IdPropertyWebsite");
+						var idListing = ActionParameters.GetString("IdListing");
+						var listingAddress = ActionParameters.GetString("ListingAddress");
+
 						try
 						{
-							if (!(ActionParameters.Exists("IdPropertyWebsite") && idPropertyWebsite > 0))
+							if (!(ActionParameters.Exists("IdPropertyWebsite") && idPropertyWebsite > 0) 
+							|| String.IsNullOrEmpty(idListing)
+							|| String.IsNullOrEmpty(listingAddress))
 							{
 								return new ProcessActionResult
 								{
@@ -1717,7 +1722,8 @@ namespace LeadManagement.ajax
 							}
 
 							
-							var propertyWebsite = await PropertyWebsiteBL.ExtendPropertyWebsiteExpirationDateAsync(idPropertyWebsite);
+							var propertyWebsite = await PropertyWebsiteBL.ExtendPropertyWebsiteExpirationDateAsync(idPropertyWebsite, idListing, listingAddress);
+
 							return new ProcessActionResult
 							{
 								Status = true,

@@ -19,6 +19,7 @@ using Moq;
 using NUnit.Framework;
 using Gabriels.CRM.Common.Enums;
 using Gabriels.CRM.BusinessLayer.Entities.Authorization;
+using Gabriels.CRM.DataAccessLayerContracts.Account;
 
 namespace Gabriels.CRM.BusinessLayer.Tests.PropertyWebsite
 {
@@ -118,6 +119,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.PropertyWebsite
 			//Arrange
 			var propertyWebsiteDAL = new Mock<IPropertyWebsiteDAL>();
 			var applicationUserProvider = new Mock<IApplicationUserProvider>();
+			var accountDAL = new Mock<IAccountDAL>();
 
 			propertyWebsiteDAL.Setup(dal => dal.ExtendPropertyWebsiteExpirationDateAsync(It.IsAny<int>(), It.IsAny<int>()))
 				.Returns(Task.FromResult(new PropertyWebsiteDataInfo()));
@@ -125,10 +127,13 @@ namespace Gabriels.CRM.BusinessLayer.Tests.PropertyWebsite
 			applicationUserProvider.Setup(provider => provider.GetApplicationUser())
 				.Returns(new ApplicationUser { Website = new Website(), CurrentContext = new Context { IdAppUserContext = 1 } });
 
-			var propertyWebsiteBL = new PropertyWebsiteBL(propertyWebsiteDAL.Object, applicationUserProvider.Object);
+			accountDAL.Setup(dal => dal.AddEmailNotification(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>()))
+				.Returns(Task.FromResult(1));
+
+			var propertyWebsiteBL = new PropertyWebsiteBL(propertyWebsiteDAL.Object, applicationUserProvider.Object, accountDAL.Object);
 
 			//Act
-			var result = await propertyWebsiteBL.ExtendPropertyWebsiteExpirationDateAsync(It.IsAny<int>());
+			var result = await propertyWebsiteBL.ExtendPropertyWebsiteExpirationDateAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>());
 
 			//Assert
 			Assert.IsNotNull(result);
