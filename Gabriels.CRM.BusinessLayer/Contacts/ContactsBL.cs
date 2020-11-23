@@ -1630,5 +1630,56 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			var result = await _contactsDAL.GetAgentsDetailsBySharedIdAppUsersAsync(user.IdAppUser, sharedIdAppUsers);
 			return Mapper.Map<IEnumerable<Agent>>(result);
 		}
+
+		public async Task AddUpdateContactPreference(int idContact, BasePreference preference, string preferenceType)
+		{
+			var preferenceInfo = Mapper.Map<BasePreferenceInfo>(preference);
+			switch (preferenceType)
+			{
+				case "landlord":
+				{
+					var landlordPreferenceInfo = new LandlordPreferenceInfo();
+					landlordPreferenceInfo.ListingPreference.Add(preferenceInfo);
+					await _contactsDAL.AddUpdateLandlordPreference(idContact, landlordPreferenceInfo);
+					break;
+				}
+				case "renter":
+				{
+					var renterPreferenceInfo = new RenterPreferenceInfo();
+					renterPreferenceInfo.ListingPreference.Add(preferenceInfo);
+					await _contactsDAL.AddUpdateRenterPreference(idContact, renterPreferenceInfo);
+					break;
+				}
+				default:
+				{
+					var sellerPreferenceInfo = new SellerPreferenceInfo();
+					sellerPreferenceInfo.ListingPreference.Add(preferenceInfo);
+					await _contactsDAL.AddUpdateSellerPreference(idContact, sellerPreferenceInfo);
+					break;
+				}
+			}
+		}
+
+		public async Task DeleteContactPreference(int idPreference, string preferenceType)
+		{
+			switch (preferenceType)
+			{
+				case "landlord":
+				{
+					await _contactsDAL.DeleteLandlordPreference(idPreference);
+					break;
+				}
+				case "renter":
+				{
+					await _contactsDAL.DeleteRenterPreference(idPreference);
+					break;
+					}
+				default:
+				{
+					await _contactsDAL.DeleteSellerPreference(idPreference);
+					break;
+					}
+			}
+		}
 	}
 }

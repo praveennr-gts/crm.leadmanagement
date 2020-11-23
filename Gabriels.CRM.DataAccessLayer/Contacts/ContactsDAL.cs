@@ -911,16 +911,17 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			});
 		}
 
-		public async Task BulkUpdateContactTypesAsync(IEnumerable<IntValueInfo> idContacts, IEnumerable<ContactTypeInfo> contactTypes, int idAppUser)
+		public async Task BulkUpdateContactTypesAsync(IEnumerable<IntValueInfo> idContacts,
+			IEnumerable<ContactTypeInfo> contactTypes, int idAppUser)
 		{
-
-			await ExecuteAsync("usp_CRM_BulkUpdateContacts_ContactTypes",
-					new
-					{
-						IdContacts = (idContacts ?? new List<IntValueInfo>()).AsTableValuedParameter(TVPType.Int, TVPColumnDefinition.IntType),
-						ContactTypes = (contactTypes ?? new List<ContactTypeInfo>()).AsTableValuedParameter(TVPType.ContactType, TVPColumnDefinition.ContactType),
-						IdAppUser = idAppUser
-					});
+			await ExecuteAsync("usp_CRM_BulkUpdateContacts_ContactTypes", new
+			{
+				IdContacts = (idContacts ?? new List<IntValueInfo>()).AsTableValuedParameter(
+					TVPType.Int, TVPColumnDefinition.IntType),
+				ContactTypes = (contactTypes ?? new List<ContactTypeInfo>()).AsTableValuedParameter(
+					TVPType.ContactType, TVPColumnDefinition.ContactType),
+				IdAppUser = idAppUser
+			});
 		}
 
 		public async Task BulkUpdateContactESAgentAsync(IEnumerable<int> idContacts, int idAccountGroup, int idAccount, string accountHierarchy, string idAgent, string agentName)
@@ -1028,5 +1029,58 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					TVPColumnDefinition.IntType)
 			});
 		}
+
+		#region Contact Preference Info 
+
+		public async Task AddUpdateLandlordPreference(int idContact, LandlordPreferenceInfo landlordPreferenceInfo)
+		{
+			await ExecuteAsync("usp_CRM_AddUpdateLandlordPreference", new
+			{
+				IdContact = idContact,
+				LandlordPreference = (landlordPreferenceInfo ?? new LandlordPreferenceInfo()).ListingPreference
+					.AsTableValuedParameter(TVPType.ContactLandlordPreference,
+						TVPColumnDefinition.ContactLandlordPreference)
+			});
+		}
+
+		public async Task AddUpdateRenterPreference(int idContact, RenterPreferenceInfo renterPreferenceInfo)
+		{
+			await ExecuteAsync("usp_CRM_AddUpdateRenterPreference", new
+			{
+				IdContact = idContact,
+				RenterPreference = (renterPreferenceInfo ?? new RenterPreferenceInfo()).ListingPreference
+					.AsTableValuedParameter(TVPType.ContactRenterPreference,
+						TVPColumnDefinition.ContactRenterPreference)
+			});
+		}
+
+		public async Task AddUpdateSellerPreference(int idContact, SellerPreferenceInfo sellerPreferenceInfo)
+		{
+			await ExecuteAsync("usp_CRM_AddUpdateSellerPreference", new
+			{
+				IdContact = idContact,
+				SellerPreference = (sellerPreferenceInfo ?? new SellerPreferenceInfo()).ListingPreference
+					.AsTableValuedParameter(TVPType.ContactSellerPreference,
+						TVPColumnDefinition.ContactSellerPreference)
+			});
+		}
+
+
+		public async Task DeleteLandlordPreference(int idPreference)
+		{
+			await ExecuteAsync("usp_CRM_DeleteLandlordPreference", new {IdPreference = idPreference});
+		}
+
+		public async Task DeleteRenterPreference(int idPreference)
+		{
+			await ExecuteAsync("usp_CRM_DeleteRenterPreference", new { IdPreference = idPreference });
+		}
+
+		public async Task DeleteSellerPreference(int idPreference)
+		{
+			await ExecuteAsync("usp_CRM_DeleteSellerPreference", new { IdPreference = idPreference });
+		}
+		
+		#endregion Contact Preference Info 
 	}
 }

@@ -274,6 +274,11 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 			nameof(BasePreferenceInfo.Bathrooms),
 			nameof(BasePreferenceInfo.MinPrice),
 			nameof(BasePreferenceInfo.MaxPrice),
+
+			nameof(BasePreferenceInfo.IdPreference),
+			nameof(BasePreferenceInfo.Active),
+			nameof(BasePreferenceInfo.Action),
+
 			nameof(RenterPreferenceInfo.Budget)
 		};
 
@@ -289,7 +294,11 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 			nameof(BasePreferenceInfo.Bedrooms),
 			nameof(BasePreferenceInfo.Bathrooms),
 			nameof(BasePreferenceInfo.MinPrice),
-			nameof(BasePreferenceInfo.MaxPrice)
+			nameof(BasePreferenceInfo.MaxPrice),
+
+			nameof(BasePreferenceInfo.IdPreference),
+			nameof(BasePreferenceInfo.Active),
+			nameof(BasePreferenceInfo.Action)
 		};
 
 		public static List<string> ContactLandlordPreference { get; } = new List<string>
@@ -304,7 +313,11 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 			nameof(BasePreferenceInfo.Bedrooms),
 			nameof(BasePreferenceInfo.Bathrooms),
 			nameof(BasePreferenceInfo.MinPrice),
-			nameof(BasePreferenceInfo.MaxPrice)
+			nameof(BasePreferenceInfo.MaxPrice),
+
+			nameof(BasePreferenceInfo.IdPreference),
+			nameof(BasePreferenceInfo.Active),
+			nameof(BasePreferenceInfo.Action)
 		};
 	}
 }
