@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_GetETeamBrokerStatsReport') IS NOT NULL
-	DROP PROCEDURE usp_GetETeamBrokerStatsReport
-GO
-
-CREATE PROCEDURE [dbo].[usp_GetETeamBrokerStatsReport] @IdAccountGroup INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_GetETeamBrokerStatsReport] @IdAccountGroup INT
 	,@IdAccount INT
 	,@IdUser INT
 	,@StartDate DATETIME = NULL
@@ -99,8 +95,8 @@ BEGIN
 	LEFT JOIN dbo.Cache_Agent caa WITH (NOLOCK) ON c.IdAgent = caa.IdAgent
 	LEFT JOIN @AccountHierarchy AH ON AH.IdAccountGroup = C.IdAccountGroup
 	WHERE C.Active = 1
-		AND C.DateCreated >= @StartDate
-		AND C.DateCreated <= @EndDate
+		AND CONVERT(varchar,C.DateCreated,101) >= @StartDate
+		AND CONVERT(varchar,C.DateCreated,101) <= @EndDate
 		AND C.IdAccountGroup = @IdAccountGroup
 		AND (
 			ISNULL(@IdAgentUserCityRealtyMember, '') = ''

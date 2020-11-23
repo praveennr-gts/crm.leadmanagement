@@ -4,11 +4,11 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_GetContactListingsByIdcontact') IS NOT NULL
-	DROP PROCEDURE usp_GetContactListingsByIdcontact
+IF OBJECT_ID('usp_GetContactListingsByIdContact') IS NOT NULL
+	DROP PROCEDURE usp_GetContactListingsByIdContact
 GO
 
-CREATE PROCEDURE [dbo].[usp_GetContactListingsByIdcontact] @IdContact INT
+CREATE PROCEDURE [dbo].[usp_GetContactListingsByIdContact] @IdContact INT
 AS
 BEGIN
 	DECLARE @Idlead INT
@@ -30,5 +30,5 @@ END
 GO
 
 GRANT EXEC
-	ON [dbo].usp_GetContactListingsByIdcontact
+	ON [dbo].usp_GetContactListingsByIdContact
 	TO [crm]

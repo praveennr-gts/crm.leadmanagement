@@ -187,8 +187,8 @@ BEGIN
 	INTO #CurrentMonthSSOLoginCount
 	FROM #AppUser a
 	INNER JOIN Log_IdentityProviderLoginRequest b ON a.IdAppUser = b.IdAppUser
-	WHERE b.datecreated >= @StartDate
-		AND b.datecreated <= @EndDate
+	WHERE CONVERT(varchar,b.DateCreated,101) >= @StartDate
+		AND CONVERT(varchar,b.DateCreated,101) <= @EndDate
 	GROUP BY a.Email
 		,a.IdAppUser
 
@@ -214,8 +214,8 @@ BEGIN
 	INTO #ContactCount
 	FROM #AppUser a
 	INNER JOIN Contact B ON a.IdAgent = b.IdAgent
-	WHERE b.DateCreated >= @StartDate
-		AND b.DateCreated <= @EndDate
+	WHERE CONVERT(varchar,b.DateCreated,101) >= @StartDate
+		AND CONVERT(varchar,b.DateCreated,101) <= @EndDate
 		AND b.IdAccountGroup = @IdAccountGroup
 		AND b.Active = 1
 	GROUP BY a.Email
@@ -242,8 +242,8 @@ BEGIN
 	INNER JOIN dbo.Contact ct WITH (NOLOCK) ON l.IdContact = ct.IdContact
 	WHERE B.IdCampaignType = 10
 		AND ct.IdAgent = a.IdAgent
-		AND b.DateCreated >= @StartDate
-		AND b.DateCreated <= @EndDate
+		AND CONVERT(varchar,b.DateCreated,101) >= @StartDate
+		AND CONVERT(varchar,b.DateCreated,101) <= @EndDate
 		AND b.Active = 'Y'
 	GROUP BY a.Email
 		,a.IdAppUser
