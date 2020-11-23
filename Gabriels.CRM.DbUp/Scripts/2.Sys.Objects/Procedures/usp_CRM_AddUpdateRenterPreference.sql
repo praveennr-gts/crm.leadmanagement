@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_AddUpdateRenterPreference') IS NOT NULL
-	DROP PROCEDURE usp_CRM_AddUpdateRenterPreference
-GO
-
-CREATE PROCEDURE usp_CRM_AddUpdateRenterPreference (
+CREATE OR ALTER PROCEDURE usp_CRM_AddUpdateRenterPreference (
 	@IdContact INT
 	,@RenterPreference RenterPreferenceTVP READONLY
 	)
@@ -83,16 +79,7 @@ BEGIN
 			,T.Budget
 		FROM @RenterPreference T
 		WHERE [Action] = 'insert'
-
-	IF EXISTS (
-			SELECT TOP 1 1
-			FROM @RenterPreference
-			WHERE [Action] = 'delete'
-			)
-		DELETE M
-		FROM RenterPreference M
-		INNER JOIN @RenterPreference T ON T.IdRenterPreference = M.IdRenterPreference
-			AND [Action] = 'delete'
+	
 END
 GO
 

@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_AddUpdateSellerPreference') IS NOT NULL
-	DROP PROCEDURE usp_CRM_AddUpdateSellerPreference
-GO
-
-CREATE PROCEDURE usp_CRM_AddUpdateSellerPreference (
+CREATE OR ALTER PROCEDURE usp_CRM_AddUpdateSellerPreference (
 	@IdContact INT
 	,@SellerPreference SellerPreferenceTVP READONLY
 	)
@@ -76,16 +72,7 @@ BEGIN
 			,T.MaxPrice
 		FROM @SellerPreference T
 		WHERE T.[Action] = 'insert'
-
-	IF EXISTS (
-			SELECT TOP 1 1
-			FROM @SellerPreference
-			WHERE [Action] = 'delete'
-			)
-		DELETE M
-		FROM SellerPreference M
-		INNER JOIN @SellerPreference T ON M.IdSellerPreference = T.IdSellerPreference
-		WHERE [Action] = 'delete'
+	
 END
 GO
 

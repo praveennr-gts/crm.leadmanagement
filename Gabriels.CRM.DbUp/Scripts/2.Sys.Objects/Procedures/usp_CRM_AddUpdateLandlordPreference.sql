@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_AddUpdateLandlordPreference') IS NOT NULL
-	DROP PROCEDURE usp_CRM_AddUpdateLandlordPreference
-GO
-
-CREATE PROCEDURE usp_CRM_AddUpdateLandlordPreference (
+CREATE OR ALTER PROCEDURE usp_CRM_AddUpdateLandlordPreference (
 	@IdContact INT
 	,@LandlordPreference LandlordPreferenceTVP READONLY
 	)
@@ -76,16 +72,7 @@ BEGIN
 			,T.MaxPrice
 		FROM @LandlordPreference T
 		WHERE T.[Action] = 'insert'
-
-	IF EXISTS (
-			SELECT TOP 1 1
-			FROM @LandlordPreference
-			WHERE [Action] = 'delete'
-			)
-		DELETE M
-		FROM LandlordPreference M
-		INNER JOIN @LandlordPreference T ON M.IdLandlordPreference = T.IdLandlordPreference
-		WHERE [Action] = 'delete'
+	
 END
 GO
 

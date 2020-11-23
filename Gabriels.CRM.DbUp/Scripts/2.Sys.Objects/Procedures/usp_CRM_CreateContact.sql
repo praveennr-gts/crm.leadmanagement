@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_CreateContact') IS NOT NULL
-	DROP PROCEDURE usp_CRM_CreateContact
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_CreateContact] @IdAgent VARCHAR(50)
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_CreateContact] @IdAgent VARCHAR(50)
 	,@IdAccount INT
 	,@IdAccountGroup INT
 	,@FirstName NVARCHAR(100)
@@ -731,7 +727,7 @@ BEGIN
 								FROM @LandlordPreference
 								)
 							)
-						EXEC usp_CRM_AddUpdateLanlordPreference @IdContact = @IdContact
+						EXEC usp_CRM_AddUpdateLandlordPreference @IdContact = @IdContact
 							,@LandLordPreference = @LandLordPreference
 
 					INSERT INTO contact_note (
