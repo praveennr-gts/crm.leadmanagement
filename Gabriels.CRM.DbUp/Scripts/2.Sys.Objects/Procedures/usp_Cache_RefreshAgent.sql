@@ -999,6 +999,14 @@ BEGIN
 		AND T.IdAccountGroup = TM.IdAccountGroup
 	WHERE T.Active = 'N'
 
+	UPDATE T
+	SET T.Name = TM.Name
+	FROM Team T
+	INNER JOIN @Teams TM ON T.IdTeam = TM.IdTeam
+		AND T.IdAccountGroup = TM.IdAccountGroup
+	WHERE T.Active = 'Y'
+	 AND ISNULL(T.Name,'') = ''
+
 	INSERT INTO Team (
 		IdAccount
 		,IdAccountGroup
