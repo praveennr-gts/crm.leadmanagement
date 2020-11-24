@@ -4,12 +4,12 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE usp_CRM_DeleteRenterPreference (@IdRenterPreference INT)
+CREATE OR ALTER PROCEDURE usp_CRM_DeleteRenterPreference (@IdPreference INT)
 AS
 BEGIN
 	DELETE
 	FROM RenterPreference
-	WHERE IdRenterPreference = @IdRenterPreference
+	WHERE IdPreference = @IdPreference
 END
 GO
 

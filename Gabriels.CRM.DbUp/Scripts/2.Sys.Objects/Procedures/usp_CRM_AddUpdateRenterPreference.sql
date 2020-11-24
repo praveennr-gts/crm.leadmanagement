@@ -41,7 +41,7 @@ BEGIN
 				ELSE NULL
 				END
 		FROM RenterPreference M
-		INNER JOIN @RenterPreference T ON M.IdRenterPreference = T.IdRenterPreference
+		INNER JOIN @RenterPreference T ON M.IdPreference = T.IdPreference
 			AND T.[Action] = 'update'
 
 	IF EXISTS (

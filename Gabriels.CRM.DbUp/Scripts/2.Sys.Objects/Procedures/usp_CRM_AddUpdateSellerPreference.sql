@@ -37,7 +37,7 @@ BEGIN
 			,M.Zip = ISNULL(T.Zip, M.Zip)
 		FROM SellerPreference M
 		INNER JOIN @SellerPreference T ON T.[Action] = 'update'
-			AND M.IdSellerPreference = T.IdSellerPreference
+			AND M.IdPreference = T.IdPreference
 
 	IF EXISTS (
 			SELECT TOP 1 1

@@ -479,7 +479,7 @@ BEGIN
 	WHERE Idcontact = @IdContact
 	ORDER BY LevelOfInterest
 
-	SELECT IdSellerPreference
+	SELECT IdPreference
 		,IdListing
 		,Address1
 		,Address2
@@ -500,7 +500,7 @@ BEGIN
 	WHERE IdContact = @IdContact
 	ORDER BY Address1
 
-	SELECT IdRenterPreference
+	SELECT IdPreference
 		,IdListing
 		,Address1
 		,Address2
@@ -522,7 +522,7 @@ BEGIN
 	WHERE IdContact = @IdContact
 	ORDER BY Address1
 
-	SELECT IdLandlordPreference
+	SELECT IdPreference
 		,IdListing
 		,Address1
 		,Address2
