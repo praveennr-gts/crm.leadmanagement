@@ -25,8 +25,8 @@ EXEC (@SQL)
 
 SET @SQL = ''
 
-SELECT @SQL = @SQL + ' IF NOT EXISTS(SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE COLUMN_NAME = ''Id' + TableName + ''' AND TABLE_NAME = ''' + TableName + ''') 
-BEGIN  SELECT * INTO #' + TableName + '_CLM_12666 FROM ' + TableName + ' ALTER TABLE ' + TableName + ' ADD Id' + TableName + ' INT IDENTITY(1,1) NOT NULL 
+SELECT @SQL = @SQL + ' IF NOT EXISTS(SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE COLUMN_NAME = ''IdPreference'' AND TABLE_NAME = ''' + TableName + ''') 
+BEGIN  SELECT * INTO #' + TableName + '_CLM_12666 FROM ' + TableName + ' ALTER TABLE ' + TableName + ' ADD IdPreference INT IDENTITY(1,1) NOT NULL 
 TRUNCATE TABLE ' + TableName + ' INSERT INTO ' + TableName + '(IdContact,IdListing,Address1,Address2,Country,State,City,Zip,Bedrooms,Bathrooms,MinPrice,MaxPrice' + CASE 
 		WHEN TableName = 'RenterPreference'
 			THEN ',Budget'
@@ -37,7 +37,7 @@ SELECT IdContact,IdListing,Address1,Address2,Country,State,City,Zip,Bedrooms,Bat
 			THEN ',Budget'
 		ELSE ''
 		END + ' FROM #' + TableName + '_CLM_12666 
-ORDER BY IdContact ALTER TABLE ' + TableName + ' ADD CONSTRAINT PK_' + TableName + ' PRIMARY KEY(Id' + TableName + ')  END'
+ORDER BY IdContact ALTER TABLE ' + TableName + ' ADD CONSTRAINT PK_' + TableName + ' PRIMARY KEY(IdPreference)  END'
 FROM @Table
 
 EXEC (@SQL)
@@ -45,7 +45,7 @@ EXEC (@SQL)
 SET @SQL = ''
 
 SELECT @SQL = @SQL + ' IF NOT EXISTS(SELECT TOP 1 1 FROM sys.types WHERE [name] = ''' + TableName + 'TVP'') 
-CREATE TYPE ' + TableName + 'TVP As TABLE ([Id' + TableName + '] [int],
+CREATE TYPE ' + TableName + 'TVP As TABLE ([IdPreference] [int],
 	[IdListing] [nvarchar](25) NULL,
 	[Address1] [nvarchar](150) NULL,
 	[Address2] [nvarchar](150) NULL,
