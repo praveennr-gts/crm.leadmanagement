@@ -4,7 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_GetStudioAdoptionReport] @IdAccountGroup INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_Report_GetStudioAdoption] @IdAccountGroup INT
 	,@IdAccount INT
 	,@IdUser INT
 	,@StartDate DATETIME = NULL
@@ -316,5 +316,5 @@ END
 GO
 
 GRANT EXEC
-	ON [dbo].usp_GetStudioAdoptionReport
+	ON [dbo].usp_Report_GetStudioAdoption
 	TO [crm]

@@ -48,7 +48,7 @@ BEGIN
 	SELECT 'Studio Adoption Report'
 		,526
 		,0
-		,'usp_GetStudioAdoptionReport'
+		,'usp_Report_GetStudioAdoption'
 		,'StartDate,EndDate,IdAgent,IdOffice,IdRegion,IdRole'
 		,'N'
 		,''
