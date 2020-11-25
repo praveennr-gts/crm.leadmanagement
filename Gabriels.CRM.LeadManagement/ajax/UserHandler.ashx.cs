@@ -843,7 +843,8 @@ namespace LeadManagement.ajax
 						followUpEmail: ActionParameters.GetBoolorNull("FollowUpEmail") ?? false,
 						followUpCalendar: ActionParameters.GetBoolorNull("FollowUpCalendar") ?? false,
 						includeMyListingInDailyQuickLook: ActionParameters.GetBoolorNull("includeMyListingInDailyQuickLook") ?? false,
-						authorizeLogInAs: ActionParameters.GetBoolorNull("AuthorizeLogInAs") ?? false
+						authorizeLogInAs: ActionParameters.GetBoolorNull("AuthorizeLogInAs") ?? false,
+						exchangeAutoSyncEnabled: ActionParameters.GetBoolorNull("ExchangeAutoSyncEnabled")
 					);
 
 					var message = "Error Updating Profile";

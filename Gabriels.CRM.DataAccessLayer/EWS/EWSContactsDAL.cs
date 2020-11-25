@@ -80,7 +80,7 @@ namespace Gabriels.CRM.DataAccessLayer.EWS
 									DateTime dateModified,
 									int syncProviderType)
         {
-			return await ExecuteAsync("usp_CRM_EWS_UpdateContact", new
+			return await ExecuteAsync("usp_CRM_EWS_CreateContact", new
 			{
 				IdAgent = idAgent,
 				IdAccount = idAccount,
@@ -90,6 +90,7 @@ namespace Gabriels.CRM.DataAccessLayer.EWS
 				Email = email,
 				Phone = phone,
 				DateModified = dateModified,
+				ExternalSyncId = externalSyncId,
 				SyncProviderType = syncProviderType
 			});
 
