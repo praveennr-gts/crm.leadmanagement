@@ -158,7 +158,6 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				CommercialBudget = contactInfo.Preference?.CommercialBudget,
 				IdPropertyPurpose = contactInfo.Preference?.IdPropertyPurpose,
 
-				//TODO: Mihai fix the bulk add
 				Seller = (contactInfo.SellerPreference ?? new SellerPreferenceInfo()).ListingPreference
 					.AsTableValuedParameter(TVPType.ContactSellerPreference, TVPColumnDefinition.ContactSellerPreference),
 				Renter = (contactInfo.RenterPreference ?? new RenterPreferenceInfo()).ListingPreference
@@ -244,7 +243,6 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				CommercialBudget = contactInfo.Preference?.CommercialBudget,
 				IdPropertyPurpose = contactInfo.Preference?.IdPropertyPurpose,
 
-				//TODO: Mihai fix the bulk update
 				Seller = (contactInfo.SellerPreference ?? new SellerPreferenceInfo()).ListingPreference
 					.AsTableValuedParameter(TVPType.ContactSellerPreference, TVPColumnDefinition.ContactSellerPreference),
 				Renter = (contactInfo.RenterPreference ?? new RenterPreferenceInfo()).ListingPreference
