@@ -53,22 +53,44 @@ BEGIN
 
 		UPDATE dbo.AppUser
 		WITH (ROWLOCK)
+
 		SET Active = 'N'
 			,DeactivatedDate = GETDATE()
 		WHERE IdAppUser = @IdAppUser
+
+		INSERT INTO UserActivateDeactivateLogs (
+			IdAppuser
+			,Active
+			,LoggedDate
+			)
+		SELECT @IdAppuser
+			,'N'
+			,GETDATE()
 
 		EXEC [usp_CRM_RemoveInactiveUserData] @IdAppUser = @IdAppUser
 			,@IdAccountGroup = @IdAccountGroup
 			,@IdAccount = @IdAccount
 			,@IdAgent = @IdAgent
 	END
-	
 
 	UPDATE dbo.AppUser
 	WITH (ROWLOCK)
+
 	SET Password = ISNULL(@Password, Password)
 		,Active = ISNULL(@Active, Active)
 	WHERE IdAppUser = @IdAppUser
+
+	IF @Active = 'Y'
+	BEGIN
+		INSERT INTO UserActivateDeactivateLogs (
+			IdAppuser
+			,Active
+			,LoggedDate
+			)
+		SELECT @IdAppuser
+			,'Y'
+			,GETDATE()
+	END
 
 	SELECT IdAppUser
 		,Email
@@ -83,7 +105,6 @@ BEGIN
 	FROM dbo.AppUser WITH (NOLOCK)
 	WHERE IdAppUser = @IdAppUser
 END
-
 GO
 
 GRANT EXEC
