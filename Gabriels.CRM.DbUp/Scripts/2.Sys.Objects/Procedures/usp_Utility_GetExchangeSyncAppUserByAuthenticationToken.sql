@@ -1,6 +1,5 @@
 SET ANSI_NULLS ON
 GO
-
 SET QUOTED_IDENTIFIER ON
 GO
 
@@ -62,7 +61,8 @@ BEGIN
 					)
 				THEN 'Y'
 			WHEN @SyncType = 20
-				THEN 'N'			
+				THEN 'N'
+			ELSE 'N' 
 			END AS ShouldSyncXcelerateToExchange
 		,CASE 
 			WHEN @SyncProviderType = 1
@@ -119,6 +119,6 @@ BEGIN
 END
 GO
 
-GRANT EXEC
-	ON [dbo].usp_Utility_GetExchangeSyncAppUserByAuthenticationToken
-	TO [crm]
+GRANT EXEC ON [usp_Utility_GetExchangeSyncAppUserByAuthenticationToken]
+TO CRM
+GO
