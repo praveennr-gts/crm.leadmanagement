@@ -61,6 +61,12 @@ BEGIN
 			LEFT JOIN [ext].[vw_IndBrokersG2_Endeca_Listings] b WITH (NOLOCK) ON a.IdListing = b.IdListing
 			WHERE a.IdWebsite = @IdWebsite
 				AND a.Idlisting_Web = @ListingId
+		ELSE IF @IdAccountGroup = 618
+			SELECT @Region = Left(b.AddrCity, CHARINDEX(':', b.AddrCity) - 1)
+			FROM [ext].[vw_NYPortal_Endeca_ListingsByIdWebsite] a WITH (NOLOCK)
+			LEFT JOIN [ext].[vw_NYPortal_Endeca_Listings] b WITH (NOLOCK) ON a.IdListing = b.IdListing
+			WHERE a.IdWebsite = @IdWebsite
+				AND a.Idlisting_Web = @ListingId
 		ELSE IF @IdAccountGroup = 279
 			SELECT @Region = Left(b.AddrCity, CHARINDEX(':', b.AddrCity) - 1)
 			FROM [ext].[vw_SIRAffG1_Endeca_ListingsByIdWebsite] a WITH (NOLOCK)
