@@ -158,11 +158,11 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				CommercialBudget = contactInfo.Preference?.CommercialBudget,
 				IdPropertyPurpose = contactInfo.Preference?.IdPropertyPurpose,
 
-				Seller = (contactInfo.SellerPreference ?? new SellerPreferenceInfo()).ListingPreference
+				SellePreference = (contactInfo.SellerPreference ?? new SellerPreferenceInfo()).ListingPreference
 					.AsTableValuedParameter(TVPType.ContactSellerPreference, TVPColumnDefinition.ContactSellerPreference),
-				Renter = (contactInfo.RenterPreference ?? new RenterPreferenceInfo()).ListingPreference
+				RenterPreference = (contactInfo.RenterPreference ?? new RenterPreferenceInfo()).ListingPreference
 					.AsTableValuedParameter(TVPType.ContactRenterPreference, TVPColumnDefinition.ContactRenterPreference),
-				Landlord = (contactInfo.LandlordPreference ?? new LandlordPreferenceInfo()).ListingPreference
+				LandlordPreference = (contactInfo.LandlordPreference ?? new LandlordPreferenceInfo()).ListingPreference
 					.AsTableValuedParameter(TVPType.ContactLandlordPreference, TVPColumnDefinition.ContactLandlordPreference)
 			});
 		}
@@ -243,11 +243,11 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				CommercialBudget = contactInfo.Preference?.CommercialBudget,
 				IdPropertyPurpose = contactInfo.Preference?.IdPropertyPurpose,
 
-				Seller = (contactInfo.SellerPreference ?? new SellerPreferenceInfo()).ListingPreference
+				SellerPreference = (contactInfo.SellerPreference ?? new SellerPreferenceInfo()).ListingPreference
 					.AsTableValuedParameter(TVPType.ContactSellerPreference, TVPColumnDefinition.ContactSellerPreference),
-				Renter = (contactInfo.RenterPreference ?? new RenterPreferenceInfo()).ListingPreference
+				RenterPreference = (contactInfo.RenterPreference ?? new RenterPreferenceInfo()).ListingPreference
 					.AsTableValuedParameter(TVPType.ContactRenterPreference, TVPColumnDefinition.ContactRenterPreference),
-				Landlord = (contactInfo.LandlordPreference ?? new LandlordPreferenceInfo()).ListingPreference
+				LandlordPreference = (contactInfo.LandlordPreference ?? new LandlordPreferenceInfo()).ListingPreference
 					.AsTableValuedParameter(TVPType.ContactLandlordPreference, TVPColumnDefinition.ContactLandlordPreference)
 			});
 		}

@@ -276,7 +276,6 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 			nameof(BasePreferenceInfo.MaxPrice),
 
 			nameof(BasePreferenceInfo.IdPreference),
-			nameof(BasePreferenceInfo.Active),
 			nameof(BasePreferenceInfo.Action),
 
 			nameof(RenterPreferenceInfo.Budget)
@@ -297,7 +296,6 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 			nameof(BasePreferenceInfo.MaxPrice),
 
 			nameof(BasePreferenceInfo.IdPreference),
-			nameof(BasePreferenceInfo.Active),
 			nameof(BasePreferenceInfo.Action)
 		};
 
@@ -316,7 +314,6 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 			nameof(BasePreferenceInfo.MaxPrice),
 
 			nameof(BasePreferenceInfo.IdPreference),
-			nameof(BasePreferenceInfo.Active),
 			nameof(BasePreferenceInfo.Action)
 		};
 	}
