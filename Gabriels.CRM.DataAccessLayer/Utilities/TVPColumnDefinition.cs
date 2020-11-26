@@ -278,7 +278,7 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 			nameof(BasePreferenceInfo.IdPreference),
 			nameof(BasePreferenceInfo.Action),
 
-			nameof(RenterPreferenceInfo.Budget)
+			nameof(BasePreferenceInfo.Budget)
 		};
 
 		public static List<string> ContactSellerPreference { get; } = new List<string>

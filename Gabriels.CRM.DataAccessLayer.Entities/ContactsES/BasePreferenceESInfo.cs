@@ -34,6 +34,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 		[JsonProperty("price")]
 		public DecimalIntervalESInfo Price { get; set; }
 
+
 		[JsonProperty("idPreference")]
 		public int IdPreference { get; set; }
 
@@ -42,5 +43,9 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 
 		[JsonProperty("action")]
 		public string Action { get; set; }
+
+
+		[JsonProperty("budget")] 
+		public decimal? Budget { get; set; }
 	}
 }
