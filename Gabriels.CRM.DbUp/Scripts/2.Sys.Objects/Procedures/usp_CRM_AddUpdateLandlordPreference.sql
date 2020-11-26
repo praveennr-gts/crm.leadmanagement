@@ -10,11 +10,7 @@ CREATE OR ALTER PROCEDURE usp_CRM_AddUpdateLandlordPreference (
 	)
 AS
 BEGIN
-	IF EXISTS (
-			SELECT TOP 1 1
-			FROM @LandlordPreference
-			WHERE [Action] = 'update'
-			)
+	
 		UPDATE M
 		SET M.Bedrooms = ISNULL(T.Bedrooms, M.Bedrooms)
 			,M.Bathrooms = ISNULL(T.Bathrooms, M.Bathrooms)
@@ -36,14 +32,8 @@ BEGIN
 			,M.City = ISNULL(T.City, M.City)
 			,M.Zip = ISNULL(T.Zip, M.Zip)
 		FROM LandlordPreference M
-		INNER JOIN @LandlordPreference T ON T.[Action] = 'update'
-			AND M.IdPreference = T.IdPreference
-
-	IF EXISTS (
-			SELECT TOP 1 1
-			FROM @LandlordPreference
-			WHERE [Action] = 'insert'
-			)
+		INNER JOIN @LandlordPreference T ON  M.IdPreference = T.IdPreference
+	
 		INSERT INTO LandlordPreference (
 			IdContact
 			,IdListing
@@ -71,7 +61,7 @@ BEGIN
 			,T.MinPrice
 			,T.MaxPrice
 		FROM @LandlordPreference T
-		WHERE T.[Action] = 'insert'
+		WHERE T.IdPreference IS NULL
 	
 END
 GO

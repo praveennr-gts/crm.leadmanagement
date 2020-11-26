@@ -10,11 +10,7 @@ CREATE OR ALTER PROCEDURE usp_CRM_AddUpdateRenterPreference (
 	)
 AS
 BEGIN
-	IF EXISTS (
-			SELECT TOP 1 1
-			FROM @RenterPreference
-			WHERE [Action] = 'update'
-			)
+	
 		UPDATE M
 		SET M.Bedrooms = ISNULL(T.Bedrooms, M.Bedrooms)
 			,M.Bathrooms = ISNULL(T.Bathrooms, M.Bathrooms)
@@ -41,14 +37,8 @@ BEGIN
 				ELSE NULL
 				END
 		FROM RenterPreference M
-		INNER JOIN @RenterPreference T ON M.IdPreference = T.IdPreference
-			AND T.[Action] = 'update'
-
-	IF EXISTS (
-			SELECT TOP 1 1
-			FROM @RenterPreference
-			WHERE [Action] = 'insert'
-			)
+		INNER JOIN @RenterPreference T ON M.IdPreference = T.IdPreference		
+	
 		INSERT INTO RenterPreference (
 			IdContact
 			,IdListing
@@ -78,7 +68,7 @@ BEGIN
 			,T.MaxPrice
 			,T.Budget
 		FROM @RenterPreference T
-		WHERE [Action] = 'insert'
+		WHERE T.IdPreference IS NULL
 	
 END
 GO

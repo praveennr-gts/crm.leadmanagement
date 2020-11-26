@@ -9,12 +9,7 @@ CREATE OR ALTER PROCEDURE usp_CRM_AddUpdateSellerPreference (
 	,@SellerPreference SellerPreferenceTVP READONLY
 	)
 AS
-BEGIN
-	IF EXISTS (
-			SELECT TOP 1 1
-			FROM @SellerPreference
-			WHERE [Action] = 'update'
-			)
+BEGIN	
 		UPDATE M
 		SET M.Bedrooms = ISNULL(T.Bedrooms, M.Bedrooms)
 			,M.Bathrooms = ISNULL(T.Bathrooms, M.Bathrooms)
@@ -36,14 +31,8 @@ BEGIN
 			,M.City = ISNULL(T.City, M.City)
 			,M.Zip = ISNULL(T.Zip, M.Zip)
 		FROM SellerPreference M
-		INNER JOIN @SellerPreference T ON T.[Action] = 'update'
-			AND M.IdPreference = T.IdPreference
-
-	IF EXISTS (
-			SELECT TOP 1 1
-			FROM @SellerPreference
-			WHERE [Action] = 'insert'
-			)
+		INNER JOIN @SellerPreference T ON M.IdPreference = T.IdPreference	
+			
 		INSERT INTO SellerPreference (
 			IdContact
 			,IdListing
@@ -71,7 +60,7 @@ BEGIN
 			,T.MinPrice
 			,T.MaxPrice
 		FROM @SellerPreference T
-		WHERE T.[Action] = 'insert'
+		WHERE T.IdPreference IS NULL
 	
 END
 GO
