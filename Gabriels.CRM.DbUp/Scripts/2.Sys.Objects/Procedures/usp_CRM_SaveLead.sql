@@ -99,7 +99,6 @@ BEGIN
 		,@EnableNewLeadContacttype BIT = 0
 		,@ClientIdWebsite INT
 		,@BrokerEmail NVARCHAR(100)
-		,@IdListing_ThirdParty NVARCHAR(50)
 
 	SET @DateCreated = ISNULL(@DateCreated, GETDATE())
 	SET @ProcessingTitle = @Title
@@ -272,6 +271,13 @@ BEGIN
 		BEGIN
 			SELECT @ContactIdAgent = IdAgent
 			FROM ext.vw_SIRAffG1_Agents
+			WHERE AgentEmail1 = @BrokerEmail
+				AND IdAccountGroup = @IdAccountGroup
+		END
+		ELSE IF @IdAccountGroup = 618
+		BEGIN
+			SELECT @ContactIdAgent = IdAgent
+			FROM ext.vw_NYPortal_Agents
 			WHERE AgentEmail1 = @BrokerEmail
 				AND IdAccountGroup = @IdAccountGroup
 		END
@@ -1079,12 +1085,6 @@ BEGIN
 					SET @LastName = substring(@Name, len(@Name) - CHARINDEX(' ', REVERSE(@Name)) + 2, len(@Name))
 				END
 
-				IF EXISTS(SELECT 1 FROM [vw_ALL_Endeca_Listings] WITH(NOLOCK) WHERE IdMLS = @IdMLS and IdWebsite = @ClientIdWebsite)
-				BEGIN
-				SET @IdListing_ThirdParty = (SELECT TOP 1 CAST(IdWebsite as VARCHAR)+'-'+REPLACE(Substring(IdListing,charindex('-l-',IdListing),LEN(IdListing)),'-l-','') 
-									FROM [vw_ALL_Endeca_Listings] WITH(NOLOCK) WHERE IdMLS = @IdMLS and IdWebsite = @ClientIdWebsite)				
-				END
-
 				--------------------------------------------
 				-- Add Contact
 				--------------------------------------------
@@ -1375,7 +1375,7 @@ BEGIN
 					)
 				VALUES (
 					@IdLead
-					,CASE WHEN (ISNULL(@IdMLS,'') <> '') THEN @IdListing_ThirdParty ELSE @IdRecord END
+					,@IdRecord
 					,@RecordType
 					,@Message
 					,@SEOUrl
@@ -1383,7 +1383,7 @@ BEGIN
 					,@DateCreated
 					,@IdLogMPSEmail
 					,@AppointmentType
-					,@IdMLS
+					,@IdMLS+'^'+@ClientIdWebsite
 					)
 
 				SET @LeadRecordAssociation = 1
@@ -1680,7 +1680,7 @@ BEGIN
 					)
 				VALUES (
 					@IdLead
-					,CASE WHEN (ISNULL(@IdMLS,'') <> '') THEN @IdListing_ThirdParty ELSE @IdRecord END
+					,@IdRecord
 					,@RecordType
 					,@Message
 					,@SEOUrl
@@ -1688,7 +1688,7 @@ BEGIN
 					,@DateCreated
 					,@IdLogMPSEmail
 					,@AppointmentType
-					,@IdMLS
+					,@IdMLS+'^'+@ClientIdWebsite
 					)
 			END
 
