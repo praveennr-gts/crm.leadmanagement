@@ -99,6 +99,7 @@ BEGIN
 		,@EnableNewLeadContacttype BIT = 0
 		,@ClientIdWebsite INT
 		,@BrokerEmail NVARCHAR(100)
+		,@IdListing_ThirdParty NVARCHAR(50)
 
 	SET @DateCreated = ISNULL(@DateCreated, GETDATE())
 	SET @ProcessingTitle = @Title
@@ -1085,6 +1086,12 @@ BEGIN
 					SET @LastName = substring(@Name, len(@Name) - CHARINDEX(' ', REVERSE(@Name)) + 2, len(@Name))
 				END
 
+				IF (ISNULL(@IdMLS,'') <> '')
+				BEGIN
+				SET @IdListing_ThirdParty = (SELECT TOP 1 CAST(IdWebsite as VARCHAR)+'-'+REPLACE(Substring(IdListing,charindex('-l-',IdListing),LEN(IdListing)),'-l-','') 
+									FROM [vw_ALL_Endeca_Listings] WITH(NOLOCK) WHERE IdMLS = @IdMLS and IdWebsite = @ClientIdWebsite)
+				END
+
 				--------------------------------------------
 				-- Add Contact
 				--------------------------------------------
@@ -1375,7 +1382,7 @@ BEGIN
 					)
 				VALUES (
 					@IdLead
-					,@IdRecord
+					,CASE WHEN (ISNULL(@IdListing_ThirdParty,'') <> '') THEN @IdListing_ThirdParty ELSE @IdRecord END
 					,@RecordType
 					,@Message
 					,@SEOUrl
@@ -1680,7 +1687,7 @@ BEGIN
 					)
 				VALUES (
 					@IdLead
-					,@IdRecord
+					,CASE WHEN (ISNULL(@IdListing_ThirdParty,'') <> '') THEN @IdListing_ThirdParty ELSE @IdRecord END
 					,@RecordType
 					,@Message
 					,@SEOUrl
