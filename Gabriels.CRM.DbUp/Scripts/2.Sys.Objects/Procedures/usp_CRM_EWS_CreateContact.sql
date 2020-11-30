@@ -8,11 +8,7 @@ IF OBJECT_ID('usp_CRM_EWS_CreateContact') IS NOT NULL
 	DROP PROCEDURE usp_CRM_EWS_CreateContact
 GO
 
-CREATE PROCEDURE [dbo].[usp_CRM_EWS_CreateContact]
-	@IdAgent VARCHAR(50)
-	,@IdAccount INT
-	,@IdAccountGroup INT
-	,@IdAppUser INT
+CREATE PROCEDURE [dbo].[usp_CRM_EWS_CreateContact] @IdAppUser INT
 	,@Name NVARCHAR(100)
 	,@Email NVARCHAR(150)
 	,@Phone VARCHAR(100) = NULL
@@ -33,16 +29,28 @@ BEGIN
 			,@FirstName VARCHAR(200)
 			,@LastName VARCHAR(200)
 			,@AccountHierarchy NVARCHAR(255)
-			
-			
+			,@IdAgent VARCHAR(50)
+			,@IdAccount INT
+			,@IdAccountGroup INT
+
+		SELECT @IdAgent = CASE 
+				WHEN RecordType = 2
+					THEN IdAgent
+				ELSE NULL
+				END
+			,@IdAccountGroup = IdAccountGroup
+			,@IdAccount = IdAccount
+		FROM dbo.AppUser_Contexts A
+		WHERE IdAppUser = @IdAppUser
+			AND IsDefault = 1
+
 		SELECT @IdWebsite = IdWebsite
 			,@AccountHierarchy = AccountHierarchy
-			FROM Cache_ParentAccounts WITH (NOLOCK)
-			WHERE IdAccountGroup = @IdAccountGroup
-				AND IdAccount = @IdAccount
+		FROM Cache_ParentAccounts WITH (NOLOCK)
+		WHERE IdAccountGroup = @IdAccountGroup
+			AND IdAccount = @IdAccount
 
 		SET @IdAccount = dbo.udf_CRM_GetPrimaryAccount(@IdAccountGroup, @IdAccount)
-		
 
 		CREATE TABLE #Email (
 			IdEmail INT Identity(1, 1)
@@ -60,11 +68,11 @@ BEGIN
 		FROM #Email
 		WHERE IdEmail = 1
 
-		IF ISNULL(@Name,'')<>''
-		Begin
-		SET @FirstName = LTRIM(RTRIM(left(@Name, len(@Name)-CHARINDEX(' ', REVERSE(@Name))))) 
-		SET @LastName = LTRIM(RTRIM(substring(@Name, len(@Name)-CHARINDEX(' ', REVERSE(@Name))+2, len(@Name))))
-		End
+		IF ISNULL(@Name, '') <> ''
+		BEGIN
+			SET @FirstName = LTRIM(RTRIM(left(@Name, len(@Name) - CHARINDEX(' ', REVERSE(@Name)))))
+			SET @LastName = LTRIM(RTRIM(substring(@Name, len(@Name) - CHARINDEX(' ', REVERSE(@Name)) + 2, len(@Name))))
+		END
 
 		SELECT @IdContact = a.IdContact
 		FROM dbo.Contact a WITH (NOLOCK)
@@ -148,7 +156,7 @@ BEGIN
 			INSERT INTO dbo.Lead (
 				IdWebsite
 				,IdContact
-				,IdUser				
+				,IdUser
 				,IdLeadType
 				,LeadFlag
 				)
@@ -233,7 +241,6 @@ BEGIN
 				);
 	END CATCH
 END
-
 GO
 
 GRANT EXEC

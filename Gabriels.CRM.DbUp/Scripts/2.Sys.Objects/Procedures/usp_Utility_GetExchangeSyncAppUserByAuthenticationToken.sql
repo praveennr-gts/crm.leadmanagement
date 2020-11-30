@@ -111,6 +111,7 @@ BEGIN
 		,ae.ExchangeAutoSyncEnabled
 		,k.AccountHierarchy
 		,CP.IdWebsite
+		,k.IdAppUserContext
 	FROM dbo.vw_AppUser_AppUserContexts k WITH (NOLOCK)
 	INNER JOIN Cache_ParentAccounts CP ON k.IdAccountGroup = CP.IdAccountGroup AND k.IdAccount = CP.IdAccount
 	INNER JOIN AppUser_ExchangeSync ae WITH (NOLOCK) ON ae.IdAppUser = k.IdAppUser

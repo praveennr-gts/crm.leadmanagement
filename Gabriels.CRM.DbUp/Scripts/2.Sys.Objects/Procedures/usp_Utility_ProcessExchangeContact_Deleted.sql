@@ -4,7 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER PROCEDURE [dbo].[usp_Utility_ProcessExchangeContact] @IdAppUserContext INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_Utility_ProcessExchangeContact_Deleted] @IdAppUserContext INT
 	,@SyncProviderType INT = 1
 AS
 BEGIN
@@ -64,6 +64,6 @@ END
 GO
 
 GRANT EXECUTE
-	ON [dbo].[usp_Utility_ProcessExchangeContact]
+	ON [dbo].[usp_Utility_ProcessExchangeContact_Deleted]
 	TO [crm]
 GO
