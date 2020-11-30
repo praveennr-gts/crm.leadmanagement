@@ -178,7 +178,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.EWS
 					CurrentContext = new Context()
 				});
 
-			ewsContactsDAL.Setup(dal => dal.AddContactAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<DateTime>(), It.IsAny<int>()))
+			ewsContactsDAL.Setup(dal => dal.AddContactAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<DateTime>(), It.IsAny<int>()))
 			.Returns(Task.FromResult(It.IsAny<int>()));
 
 

@@ -69,10 +69,7 @@ namespace Gabriels.CRM.DataAccessLayer.EWS
 			return result > 0;
 		}
 
-		public async Task<int> AddContactAsync(string idAgent,
-									int idAccount,
-									int idAccountGroup,
-									int idAppUser,
+		public async Task<int> AddContactAsync(int idAppUser,
 									string name,
 									string email,
 									string phone,
@@ -82,9 +79,6 @@ namespace Gabriels.CRM.DataAccessLayer.EWS
         {
 			return await ExecuteAsync("usp_CRM_EWS_CreateContact", new
 			{
-				IdAgent = idAgent,
-				IdAccount = idAccount,
-				IdAccountGroup = idAccountGroup,
 				IdAppUser = idAppUser,
 				Name = name,
 				Email = email,

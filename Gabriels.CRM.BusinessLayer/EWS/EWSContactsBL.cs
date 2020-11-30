@@ -100,7 +100,7 @@ namespace Gabriels.CRM.BusinessLayer.EWS
 									int syncProviderType)
         {
 			var user = _applicationUserProvider.GetApplicationUser();
-			return await _ewsContactsDAL.AddContactAsync(user.IdAgent, user.IdAccount, user.IdAccountGroup, user.IdAppUser, name, email, phone, externalSyncId, dateModified, syncProviderType);
+			return await _ewsContactsDAL.AddContactAsync(user.IdAppUser, name, email, phone, externalSyncId, dateModified, syncProviderType);
         }
 
 		public async Task<bool> DeleteContactAsync(int idContact, DateTime? dateModified, int syncProviderType)

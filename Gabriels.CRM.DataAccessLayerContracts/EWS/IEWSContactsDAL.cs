@@ -21,10 +21,7 @@ namespace Gabriels.CRM.DataAccessLayerContracts.EWS
 									string name = null,
 									string email = null,
 									string phone = null);
-		Task<int> AddContactAsync(string idAgent,
-									int idAccount,
-									int idAccountGroup,
-									int idAppUser,
+		Task<int> AddContactAsync(int idAppUser,
 									string name,
 									string email,
 									string phone,
