@@ -127,14 +127,12 @@ BEGIN
 				)
 		WHERE a.AccountHierarchy LIKE @AccountHierarchy + '%'
 			AND a.DefaultContext = 1
-			AND CONVERT(VARCHAR, UA.LoggedDate, 101) >= @StartDate
 			AND CONVERT(VARCHAR, UA.LoggedDate, 101) <= @EndDate
 			AND UA.Active = 'Y'
 			AND UA.IdAppuser NOT IN (
 				SELECT IdAppUser
 				FROM UserActivateDeactivateLogs
 				WHERE Active = 'N'
-					AND CONVERT(VARCHAR, LoggedDate, 101) >= @StartDate
 					AND CONVERT(VARCHAR, LoggedDate, 101) <= @EndDate
 				)
 			AND (
