@@ -129,16 +129,16 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 						: null));
 
 			CreateMap<SellerPreferenceInfo, SellerESInfo>()
-				.ForMember(dst => dst.ListingPreference, map => map.ResolveUsing(
-					src => src.ListingPreference ?? new System.Collections.Generic.List<BasePreferenceInfo>()));
+				.ForMember(dst => dst.ListingPreferences, map => map.ResolveUsing(
+					src => src.ListingPreferences ?? new System.Collections.Generic.List<BasePreferenceInfo>()));
 
 			CreateMap<RenterPreferenceInfo, RenterESInfo>()
-				.ForMember(dst => dst.ListingPreference, map => map.ResolveUsing(
-					src => src.ListingPreference ?? new System.Collections.Generic.List<BasePreferenceInfo>()));
+				.ForMember(dst => dst.ListingPreferences, map => map.ResolveUsing(
+					src => src.ListingPreferences ?? new System.Collections.Generic.List<BasePreferenceInfo>()));
 
 			CreateMap<LandlordPreferenceInfo, LandlordESInfo>()
-				.ForMember(dst => dst.ListingPreference, map => map.ResolveUsing(
-					src => src.ListingPreference ?? new System.Collections.Generic.List<BasePreferenceInfo>()));
+				.ForMember(dst => dst.ListingPreferences, map => map.ResolveUsing(
+					src => src.ListingPreferences ?? new System.Collections.Generic.List<BasePreferenceInfo>()));
 
 			CreateMap<SecondaryOwnerInfo, SecondaryOwnerESInfo>()
 				.ForMember(dst => dst.IdAgent,

@@ -5,9 +5,9 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 {
 	public class LandlordESInfo
 	{
-		[JsonProperty("listingPreference")]
-		public List<BasePreferenceESInfo> ListingPreference;
+		[JsonProperty("listingPreferences")]
+		public List<BasePreferenceESInfo> ListingPreferences;
 
-		public LandlordESInfo() => ListingPreference = new List<BasePreferenceESInfo>();
+		public LandlordESInfo() => ListingPreferences = new List<BasePreferenceESInfo>();
 	}
 }

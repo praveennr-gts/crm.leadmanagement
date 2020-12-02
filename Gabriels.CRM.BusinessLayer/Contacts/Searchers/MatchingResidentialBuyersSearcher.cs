@@ -74,7 +74,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			var sellerESInfo = contactES?.Preference?.Seller ?? new SellerESInfo();
 
 			var matchingBuyersIds = new List<int>();
-			foreach (var listingPreference in sellerESInfo.ListingPreference)
+			foreach (var listingPreference in sellerESInfo.ListingPreferences)
 			{
 				var currentMatchingBuyersIds = (await _matchingResidentialBuyerIdsGetter
 					.GetMatchingResidentialBuyerIdsByAgentAsync(idAppUserContext, idContact, listingPreference.Country,
@@ -110,7 +110,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 			var idAppUserContext = _applicationUserProvider.GetApplicationUser().CurrentContext.IdAppUserContext;
 
 			var matchingBuyersIdsWithRank = new List<ContactPreferenceInfo>();
-			foreach (var listingPreference in sellerESInfo.ListingPreference)
+			foreach (var listingPreference in sellerESInfo.ListingPreferences)
 			{
 				var currentMatchingBuyersIds = (await _matchingResidentialBuyerIdsGetter
 					.GetOwnMatchingResidentialBuyerIdsWithRankAsync(idContact, listingPreference.Country,

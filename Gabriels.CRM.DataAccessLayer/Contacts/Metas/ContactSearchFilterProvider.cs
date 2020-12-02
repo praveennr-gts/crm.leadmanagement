@@ -523,83 +523,83 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 			}
 
 			var matchBathrooms = new QueryContainerDescriptor<ContactESInfo>()
-				.Nested(n => n.Path(p => p.Preference.Renter.ListingPreference)
+				.Nested(n => n.Path(p => p.Preference.Renter.ListingPreferences)
 					.Query(q => q.Range(dr => dr
-						.Field(field => field.Preference.Renter.ListingPreference.FirstOrDefault().Bathrooms)
-						.LessThanOrEquals(landlordESInfo.ListingPreference.FirstOrDefault()?.Bathrooms ?? 0))));
+						.Field(field => field.Preference.Renter.ListingPreferences.FirstOrDefault().Bathrooms)
+						.LessThanOrEquals(landlordESInfo.ListingPreferences.FirstOrDefault()?.Bathrooms ?? 0))));
 
 			var matchBedrooms = new QueryContainerDescriptor<ContactESInfo>()
-				.Nested(n => n.Path(p => p.Preference.Renter.ListingPreference)
+				.Nested(n => n.Path(p => p.Preference.Renter.ListingPreferences)
 					.Query(q => q.Range(dr => dr
-						.Field(field => field.Preference.Renter.ListingPreference.FirstOrDefault().Bedrooms)
-						.LessThanOrEquals(landlordESInfo.ListingPreference.FirstOrDefault()?.Bedrooms ?? 0))));
+						.Field(field => field.Preference.Renter.ListingPreferences.FirstOrDefault().Bedrooms)
+						.LessThanOrEquals(landlordESInfo.ListingPreferences.FirstOrDefault()?.Bedrooms ?? 0))));
 
 			var minPriceExists = new QueryContainerDescriptor<ContactESInfo>()
 				.Exists(exists => exists
-					.Field(field => field.Preference.Renter.ListingPreference.FirstOrDefault().Price.Min));
+					.Field(field => field.Preference.Renter.ListingPreferences.FirstOrDefault().Price.Min));
 
-			var matchMinPrice = landlordESInfo.ListingPreference.FirstOrDefault()?.Price?.Max != null
+			var matchMinPrice = landlordESInfo.ListingPreferences.FirstOrDefault()?.Price?.Max != null
 				? !minPriceExists || new QueryContainerDescriptor<ContactESInfo>()
-					  .Nested(n => n.Path(p => p.Preference.Renter.ListingPreference.FirstOrDefault())
+					  .Nested(n => n.Path(p => p.Preference.Renter.ListingPreferences.FirstOrDefault())
 						  .Query(q => q.Range(dr => dr
-							  .Field(field => field.Preference.Renter.ListingPreference.FirstOrDefault().Price.Min)
+							  .Field(field => field.Preference.Renter.ListingPreferences.FirstOrDefault().Price.Min)
 							  .LessThanOrEquals(Convert.ToDouble(
-								  landlordESInfo.ListingPreference.FirstOrDefault()?.Price.Max ?? decimal.MaxValue)))))
+								  landlordESInfo.ListingPreferences.FirstOrDefault()?.Price.Max ?? decimal.MaxValue)))))
 				: null;
 
 			var maxPriceExists = new QueryContainerDescriptor<ContactESInfo>()
 				.Exists(exists => exists
-					.Field(field => field.Preference.Renter.ListingPreference.FirstOrDefault().Price.Max));
+					.Field(field => field.Preference.Renter.ListingPreferences.FirstOrDefault().Price.Max));
 
-			var matchMaxPrice = landlordESInfo.ListingPreference.FirstOrDefault()?.Price?.Min != null
+			var matchMaxPrice = landlordESInfo.ListingPreferences.FirstOrDefault()?.Price?.Min != null
 				? !maxPriceExists || new QueryContainerDescriptor<ContactESInfo>()
-					  .Nested(n => n.Path(p => p.Preference.Renter.ListingPreference.FirstOrDefault())
+					  .Nested(n => n.Path(p => p.Preference.Renter.ListingPreferences.FirstOrDefault())
 						  .Query(q => q.Range(dr => dr
-							  .Field(field => field.Preference.Renter.ListingPreference.FirstOrDefault().Price.Max)
+							  .Field(field => field.Preference.Renter.ListingPreferences.FirstOrDefault().Price.Max)
 							  .GreaterThanOrEquals(Convert.ToDouble(
-								  landlordESInfo.ListingPreference.FirstOrDefault()?.Price.Min ?? 0)))))
+								  landlordESInfo.ListingPreferences.FirstOrDefault()?.Price.Min ?? 0)))))
 				: null;
 
 
-			var matchAddress1 = string.IsNullOrEmpty(landlordESInfo.ListingPreference.FirstOrDefault()?.Address1)
+			var matchAddress1 = string.IsNullOrEmpty(landlordESInfo.ListingPreferences.FirstOrDefault()?.Address1)
 				? null
 				: new QueryContainerDescriptor<ContactESInfo>()
-					.Nested(n => n.Path(p => p.Preference.Renter.ListingPreference.FirstOrDefault())
+					.Nested(n => n.Path(p => p.Preference.Renter.ListingPreferences.FirstOrDefault())
 						.Query(q => q.Term(term => term
-							.Field(field => field.Preference.Renter.ListingPreference.FirstOrDefault().Address1)
-							.Value(landlordESInfo.ListingPreference.FirstOrDefault()?.Address1))));
+							.Field(field => field.Preference.Renter.ListingPreferences.FirstOrDefault().Address1)
+							.Value(landlordESInfo.ListingPreferences.FirstOrDefault()?.Address1))));
 
-			var matchCountry = string.IsNullOrEmpty(landlordESInfo.ListingPreference.FirstOrDefault()?.Country)
+			var matchCountry = string.IsNullOrEmpty(landlordESInfo.ListingPreferences.FirstOrDefault()?.Country)
 				? null
 				: new QueryContainerDescriptor<ContactESInfo>()
-					.Nested(n => n.Path(p => p.Preference.Renter.ListingPreference.FirstOrDefault())
+					.Nested(n => n.Path(p => p.Preference.Renter.ListingPreferences.FirstOrDefault())
 						.Query(q => q.Term(term => term
-							.Field(field => field.Preference.Renter.ListingPreference.FirstOrDefault().Country)
-							.Value(landlordESInfo.ListingPreference.FirstOrDefault()?.Country))));
+							.Field(field => field.Preference.Renter.ListingPreferences.FirstOrDefault().Country)
+							.Value(landlordESInfo.ListingPreferences.FirstOrDefault()?.Country))));
 
-			var matchState = string.IsNullOrEmpty(landlordESInfo.ListingPreference.FirstOrDefault()?.State)
+			var matchState = string.IsNullOrEmpty(landlordESInfo.ListingPreferences.FirstOrDefault()?.State)
 				? null
 				: new QueryContainerDescriptor<ContactESInfo>()
-					.Nested(n => n.Path(p => p.Preference.Renter.ListingPreference.FirstOrDefault())
+					.Nested(n => n.Path(p => p.Preference.Renter.ListingPreferences.FirstOrDefault())
 						.Query(q => q.Term(term => term
-							.Field(field => field.Preference.Renter.ListingPreference.FirstOrDefault().State)
-							.Value(landlordESInfo.ListingPreference.FirstOrDefault()?.State))));
+							.Field(field => field.Preference.Renter.ListingPreferences.FirstOrDefault().State)
+							.Value(landlordESInfo.ListingPreferences.FirstOrDefault()?.State))));
 
-			var matchCity = string.IsNullOrEmpty(landlordESInfo.ListingPreference.FirstOrDefault()?.City)
+			var matchCity = string.IsNullOrEmpty(landlordESInfo.ListingPreferences.FirstOrDefault()?.City)
 				? null
 				: new QueryContainerDescriptor<ContactESInfo>()
-					.Nested(n => n.Path(p => p.Preference.Renter.ListingPreference.FirstOrDefault())
+					.Nested(n => n.Path(p => p.Preference.Renter.ListingPreferences.FirstOrDefault())
 						.Query(q => q.Term(term => term
-							.Field(field => field.Preference.Renter.ListingPreference.FirstOrDefault().City)
-							.Value(landlordESInfo.ListingPreference.FirstOrDefault()?.City))));
+							.Field(field => field.Preference.Renter.ListingPreferences.FirstOrDefault().City)
+							.Value(landlordESInfo.ListingPreferences.FirstOrDefault()?.City))));
 
-			var matchZip = string.IsNullOrEmpty(landlordESInfo.ListingPreference.FirstOrDefault()?.Zip)
+			var matchZip = string.IsNullOrEmpty(landlordESInfo.ListingPreferences.FirstOrDefault()?.Zip)
 				? null
 				: new QueryContainerDescriptor<ContactESInfo>()
-					.Nested(n => n.Path(p => p.Preference.Renter.ListingPreference.FirstOrDefault())
+					.Nested(n => n.Path(p => p.Preference.Renter.ListingPreferences.FirstOrDefault())
 						.Query(q => q.Term(term => term
-							.Field(field => field.Preference.Renter.ListingPreference.FirstOrDefault().Zip)
-							.Value(landlordESInfo.ListingPreference.FirstOrDefault()?.Zip))));
+							.Field(field => field.Preference.Renter.ListingPreferences.FirstOrDefault().Zip)
+							.Value(landlordESInfo.ListingPreferences.FirstOrDefault()?.Zip))));
 
 			return matchBathrooms && matchBedrooms && matchMinPrice && matchMaxPrice && matchAddress1 &&
 			       matchCountry && matchState && matchCity && matchZip;
@@ -607,7 +607,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 
 		public QueryContainer GetMatchedResidentialBuyerPreferenceFilter(SellerESInfo sellerESInfo)
 		{
-			if (sellerESInfo?.ListingPreference == null || !sellerESInfo.ListingPreference.Any())
+			if (sellerESInfo?.ListingPreferences == null || !sellerESInfo.ListingPreferences.Any())
 			{
 				return null;
 			}
@@ -616,15 +616,15 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 				.Nested(n => n.Path(p => p.Preference.ResidentialBuyer)
 					.Query(q => q.Range(dr => dr
 						.Field(field => field.Preference.ResidentialBuyer.Bathrooms)
-						.LessThanOrEquals(sellerESInfo.ListingPreference.FirstOrDefault()?.Bedrooms ?? 0))));
+						.LessThanOrEquals(sellerESInfo.ListingPreferences.FirstOrDefault()?.Bedrooms ?? 0))));
 
 			var matchBedrooms = new QueryContainerDescriptor<ContactESInfo>()
 				.Nested(n => n.Path(p => p.Preference.ResidentialBuyer)
 					.Query(q => q.Range(dr => dr
 						.Field(field => field.Preference.ResidentialBuyer.Bedrooms)
-						.LessThanOrEquals(sellerESInfo.ListingPreference.FirstOrDefault()?.Bedrooms ?? 0))));
+						.LessThanOrEquals(sellerESInfo.ListingPreferences.FirstOrDefault()?.Bedrooms ?? 0))));
 
-			var matchMinPrice = sellerESInfo.ListingPreference.FirstOrDefault()?.Price?.Max != null
+			var matchMinPrice = sellerESInfo.ListingPreferences.FirstOrDefault()?.Price?.Max != null
 				? new QueryContainerDescriptor<ContactESInfo>()
 					.Bool(boolDescriptor => boolDescriptor.Should(new[]
 					{
@@ -639,12 +639,12 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 									.Must(must => must.Range(dr => dr
 										.Field(field => field.Preference.ResidentialBuyer.Price.Min)
 										.LessThanOrEquals(Convert.ToDouble(
-											sellerESInfo.ListingPreference.FirstOrDefault()?.Price.Max ??
+											sellerESInfo.ListingPreferences.FirstOrDefault()?.Price.Max ??
 											decimal.MaxValue)))))))
 					}))
 				: null;
 
-			var matchMaxPrice = sellerESInfo.ListingPreference.FirstOrDefault()?.Price?.Min != null
+			var matchMaxPrice = sellerESInfo.ListingPreferences.FirstOrDefault()?.Price?.Min != null
 				? new QueryContainerDescriptor<ContactESInfo>()
 					.Bool(boolDescriptor => boolDescriptor.Should(new[]
 					{
@@ -659,7 +659,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 									.Must(must => must.Range(dr => dr
 										.Field(field => field.Preference.ResidentialBuyer.Price.Max)
 										.GreaterThanOrEquals(Convert.ToDouble(
-											sellerESInfo.ListingPreference.FirstOrDefault()?.Price.Min ?? 0)))))))
+											sellerESInfo.ListingPreferences.FirstOrDefault()?.Price.Min ?? 0)))))))
 					}))
 				: null;
 

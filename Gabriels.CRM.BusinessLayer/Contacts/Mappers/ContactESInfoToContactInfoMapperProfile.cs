@@ -104,16 +104,16 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 					map => map.ResolveUsing(src => src.Price?.Max));
 
 			CreateMap<SellerESInfo, SellerPreferenceInfo>()
-				.ForMember(dst => dst.ListingPreference, map => map.ResolveUsing(
-					src => src.ListingPreference ?? new System.Collections.Generic.List<BasePreferenceESInfo>()));
+				.ForMember(dst => dst.ListingPreferences, map => map.ResolveUsing(
+					src => src.ListingPreferences ?? new System.Collections.Generic.List<BasePreferenceESInfo>()));
 
 			CreateMap<RenterESInfo, RenterPreferenceInfo>()
-				.ForMember(dst => dst.ListingPreference, map => map.ResolveUsing(
-					src => src.ListingPreference ?? new System.Collections.Generic.List<BasePreferenceESInfo>()));
+				.ForMember(dst => dst.ListingPreferences, map => map.ResolveUsing(
+					src => src.ListingPreferences ?? new System.Collections.Generic.List<BasePreferenceESInfo>()));
 
 			CreateMap<LandlordESInfo, LandlordPreferenceInfo>()
-				.ForMember(dst => dst.ListingPreference, map => map.ResolveUsing(
-					src => src.ListingPreference ?? new System.Collections.Generic.List<BasePreferenceESInfo>()));
+				.ForMember(dst => dst.ListingPreferences, map => map.ResolveUsing(
+					src => src.ListingPreferences ?? new System.Collections.Generic.List<BasePreferenceESInfo>()));
 
 			CreateMap<ContactESInfo, ContactAssignmentInfo>()
 				.ForMember(dst => dst.IdContact,

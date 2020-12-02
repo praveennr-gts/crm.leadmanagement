@@ -5,14 +5,14 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 {
 	public class SellerESInfo
 	{
-		[JsonProperty("listingPreference")]
-		public List<BasePreferenceESInfo> ListingPreference;
+		[JsonProperty("listingPreferences")]
+		public List<BasePreferenceESInfo> ListingPreferences;
 
-		public SellerESInfo() => ListingPreference = new List<BasePreferenceESInfo>();
+		public SellerESInfo() => ListingPreferences = new List<BasePreferenceESInfo>();
 
 		public SellerESInfo(string idListing, string address1, string city, string state, string country, string zip,
 			int? bedrooms, int? bathrooms, DecimalIntervalESInfo price) : this()
-			=> ListingPreference.Add(new BasePreferenceESInfo
+			=> ListingPreferences.Add(new BasePreferenceESInfo
 			{
 				IdListing = idListing,
 				Address1 = address1,

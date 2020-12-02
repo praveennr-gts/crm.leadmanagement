@@ -158,12 +158,12 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				CommercialBudget = contactInfo.Preference?.CommercialBudget,
 				IdPropertyPurpose = contactInfo.Preference?.IdPropertyPurpose,
 
-				SellePreference = (contactInfo.SellerPreference ?? new SellerPreferenceInfo()).ListingPreference
+				SellePreference = (contactInfo.SellerPreference ?? new SellerPreferenceInfo()).ListingPreferences
 					.AsTableValuedParameter(TVPType.ContactSellerPreference, TVPColumnDefinition.ContactSellerPreference),
-				RenterPreference = (contactInfo.RenterPreference ?? new RenterPreferenceInfo()).ListingPreference
+				RenterPreference = (contactInfo.RenterPreference ?? new RenterPreferenceInfo()).ListingPreferences
 					.AsTableValuedParameter(TVPType.ContactRenterPreference, TVPColumnDefinition.ContactRenterPreference),
 				RenterBudget = contactInfo.RenterPreference?.Budget ?? 0,
-				LandlordPreference = (contactInfo.LandlordPreference ?? new LandlordPreferenceInfo()).ListingPreference
+				LandlordPreference = (contactInfo.LandlordPreference ?? new LandlordPreferenceInfo()).ListingPreferences
 					.AsTableValuedParameter(TVPType.ContactLandlordPreference, TVPColumnDefinition.ContactLandlordPreference)
 			});
 		}
@@ -244,12 +244,12 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				CommercialBudget = contactInfo.Preference?.CommercialBudget,
 				IdPropertyPurpose = contactInfo.Preference?.IdPropertyPurpose,
 
-				SellerPreference = (contactInfo.SellerPreference ?? new SellerPreferenceInfo()).ListingPreference
+				SellerPreference = (contactInfo.SellerPreference ?? new SellerPreferenceInfo()).ListingPreferences
 					.AsTableValuedParameter(TVPType.ContactSellerPreference, TVPColumnDefinition.ContactSellerPreference),
-				RenterPreference = (contactInfo.RenterPreference ?? new RenterPreferenceInfo()).ListingPreference
+				RenterPreference = (contactInfo.RenterPreference ?? new RenterPreferenceInfo()).ListingPreferences
 					.AsTableValuedParameter(TVPType.ContactRenterPreference, TVPColumnDefinition.ContactRenterPreference),
 				RenterBudget = contactInfo.RenterPreference?.Budget ?? 0,
-				LandlordPreference = (contactInfo.LandlordPreference ?? new LandlordPreferenceInfo()).ListingPreference
+				LandlordPreference = (contactInfo.LandlordPreference ?? new LandlordPreferenceInfo()).ListingPreferences
 					.AsTableValuedParameter(TVPType.ContactLandlordPreference, TVPColumnDefinition.ContactLandlordPreference)
 			});
 		}
@@ -530,16 +530,16 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 
 							result.SellerPreference = new SellerPreferenceInfo
 							{
-								ListingPreference = (await resultSets.ReadAsync<BasePreferenceInfo>()).ToList()
+								ListingPreferences = (await resultSets.ReadAsync<BasePreferenceInfo>()).ToList()
 							};
 							result.RenterPreference = new RenterPreferenceInfo
 							{
-								ListingPreference = (await resultSets.ReadAsync<BasePreferenceInfo>()).ToList()
+								ListingPreferences = (await resultSets.ReadAsync<BasePreferenceInfo>()).ToList()
 							};
 							result.RenterPreference.Budget = (await resultSets.ReadAsync<decimal>()).FirstOrDefault();
 							result.LandlordPreference = new LandlordPreferenceInfo
 							{
-								ListingPreference = (await resultSets.ReadAsync<BasePreferenceInfo>()).ToList()
+								ListingPreferences = (await resultSets.ReadAsync<BasePreferenceInfo>()).ToList()
 							};
 
 							if (!isAdminMode) result.ContactInquiries = (await resultSets.ReadAsync<ContactInquiryInfo>()).ToList();
@@ -1038,7 +1038,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			await ExecuteAsync("usp_CRM_AddUpdateLandlordPreference", new
 			{
 				IdContact = idContact,
-				LandlordPreference = (landlordPreferenceInfo ?? new LandlordPreferenceInfo()).ListingPreference
+				LandlordPreference = (landlordPreferenceInfo ?? new LandlordPreferenceInfo()).ListingPreferences
 					.AsTableValuedParameter(TVPType.ContactLandlordPreference,
 						TVPColumnDefinition.ContactLandlordPreference)
 			});
@@ -1049,7 +1049,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			await ExecuteAsync("usp_CRM_AddUpdateRenterPreference", new
 			{
 				IdContact = idContact,
-				RenterPreference = (renterPreferenceInfo ?? new RenterPreferenceInfo()).ListingPreference
+				RenterPreference = (renterPreferenceInfo ?? new RenterPreferenceInfo()).ListingPreferences
 					.AsTableValuedParameter(TVPType.ContactRenterPreference,
 						TVPColumnDefinition.ContactRenterPreference),
 				RenterBudget = renterPreferenceInfo?.Budget ?? 0
@@ -1061,7 +1061,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 			await ExecuteAsync("usp_CRM_AddUpdateSellerPreference", new
 			{
 				IdContact = idContact,
-				SellerPreference = (sellerPreferenceInfo ?? new SellerPreferenceInfo()).ListingPreference
+				SellerPreference = (sellerPreferenceInfo ?? new SellerPreferenceInfo()).ListingPreferences
 					.AsTableValuedParameter(TVPType.ContactSellerPreference,
 						TVPColumnDefinition.ContactSellerPreference)
 			});

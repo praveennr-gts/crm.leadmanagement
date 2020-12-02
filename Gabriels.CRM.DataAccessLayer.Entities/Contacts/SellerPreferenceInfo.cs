@@ -4,8 +4,8 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Contacts
 {
 	public class SellerPreferenceInfo
 	{
-		public List<BasePreferenceInfo> ListingPreference;
+		public List<BasePreferenceInfo> ListingPreferences;
 		
-		public SellerPreferenceInfo() => ListingPreference = new List<BasePreferenceInfo>();
+		public SellerPreferenceInfo() => ListingPreferences = new List<BasePreferenceInfo>();
 	}
 }

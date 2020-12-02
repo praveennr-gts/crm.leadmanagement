@@ -4,8 +4,8 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Contacts
 {
 	public class SellerPreference
 	{
-		public List<BasePreference> ListingPreference;
+		public List<BasePreference> ListingPreferences;
 
-		public SellerPreference() => ListingPreference = new List<BasePreference>();
+		public SellerPreference() => ListingPreferences = new List<BasePreference>();
 	}
 }

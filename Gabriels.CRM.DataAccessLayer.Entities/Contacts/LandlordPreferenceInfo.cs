@@ -4,8 +4,8 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Contacts
 {
 	public class LandlordPreferenceInfo
 	{
-		public List<BasePreferenceInfo> ListingPreference;
+		public List<BasePreferenceInfo> ListingPreferences;
 
-		public LandlordPreferenceInfo() => ListingPreference = new List<BasePreferenceInfo>();
+		public LandlordPreferenceInfo() => ListingPreferences = new List<BasePreferenceInfo>();
 	}
 }

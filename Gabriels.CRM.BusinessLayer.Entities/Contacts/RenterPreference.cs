@@ -4,10 +4,10 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Contacts
 {
 	public class RenterPreference
 	{
-		public List<BasePreference> ListingPreference;
+		public List<BasePreference> ListingPreferences;
 
 		public decimal? Budget { get; set; }
 
-		public RenterPreference() => ListingPreference = new List<BasePreference>();
+		public RenterPreference() => ListingPreferences = new List<BasePreference>();
 	}
 }

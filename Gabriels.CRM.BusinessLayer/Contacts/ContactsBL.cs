@@ -1344,12 +1344,12 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 		private async Task ProcessCityRegionId(Contact contact)
 		{
-			if (contact.RenterPreference?.ListingPreference != null &&
-			    contact.RenterPreference.ListingPreference.Any() &&
-			    contact.RenterPreference.ListingPreference.FirstOrDefault(
+			if (contact.RenterPreference?.ListingPreferences != null &&
+			    contact.RenterPreference.ListingPreferences.Any() &&
+			    contact.RenterPreference.ListingPreferences.FirstOrDefault(
 				    preference => preference.CityRegionId > 0) != null)
 			{
-				var cityRegionIds = contact.RenterPreference.ListingPreference
+				var cityRegionIds = contact.RenterPreference.ListingPreferences
 					.Where(renterPreference => renterPreference.CityRegionId > 0)
 					.Select(preference => preference.CityRegionId).ToList();
 				var regions = await _dxServiceProxyBL.GetRegionsByRegionIdsAsync(cityRegionIds);
@@ -1358,7 +1358,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				{
 					foreach (var region in renoRegions)
 					{
-						var contactRenterPreference = contact.RenterPreference.ListingPreference.FirstOrDefault(
+						var contactRenterPreference = contact.RenterPreference.ListingPreferences.FirstOrDefault(
 							preference => preference.CityRegionId == region.CityRegionId);
 						if (contactRenterPreference == null)
 						{
@@ -1372,12 +1372,12 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				}
 			}
 
-			if (contact.SellerPreference?.ListingPreference != null &&
-			    contact.SellerPreference.ListingPreference.Any() &&
-			    contact.SellerPreference.ListingPreference.FirstOrDefault(
+			if (contact.SellerPreference?.ListingPreferences != null &&
+			    contact.SellerPreference.ListingPreferences.Any() &&
+			    contact.SellerPreference.ListingPreferences.FirstOrDefault(
 				    preference => preference.CityRegionId > 0) != null)
 			{
-				var cityRegionIds = contact.SellerPreference.ListingPreference
+				var cityRegionIds = contact.SellerPreference.ListingPreferences
 					.Where(sellerPreference => sellerPreference.CityRegionId > 0)
 					.Select(preference => preference.CityRegionId).ToList();
 				var regions = await _dxServiceProxyBL.GetRegionsByRegionIdsAsync(cityRegionIds);
@@ -1386,7 +1386,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				{
 					foreach (var region in renoRegions)
 					{
-						var contactSellerPreference = contact.SellerPreference.ListingPreference.FirstOrDefault(
+						var contactSellerPreference = contact.SellerPreference.ListingPreferences.FirstOrDefault(
 							preference => preference.CityRegionId == region.CityRegionId);
 						if (contactSellerPreference == null)
 						{
@@ -1400,12 +1400,12 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				}
 			}
 
-			if (contact.LandlordPreference?.ListingPreference != null &&
-			    contact.LandlordPreference.ListingPreference.Any() &&
-			    contact.LandlordPreference.ListingPreference.FirstOrDefault(
+			if (contact.LandlordPreference?.ListingPreferences != null &&
+			    contact.LandlordPreference.ListingPreferences.Any() &&
+			    contact.LandlordPreference.ListingPreferences.FirstOrDefault(
 				    landlordPreference => landlordPreference.CityRegionId > 0) != null)
 			{
-				var cityRegionIds = contact.LandlordPreference.ListingPreference
+				var cityRegionIds = contact.LandlordPreference.ListingPreferences
 					.Where(landlordPreference => landlordPreference.CityRegionId > 0)
 					.Select(preference => preference.CityRegionId).ToList();
 				var regions = await _dxServiceProxyBL.GetRegionsByRegionIdsAsync(cityRegionIds);
@@ -1414,7 +1414,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				{
 					foreach (var region in renoRegions)
 					{
-						var contactLandlordPreference = contact.LandlordPreference.ListingPreference.FirstOrDefault(
+						var contactLandlordPreference = contact.LandlordPreference.ListingPreferences.FirstOrDefault(
 							preference => preference.CityRegionId == region.CityRegionId);
 						if (contactLandlordPreference == null)
 						{
@@ -1639,21 +1639,21 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				case "landlord":
 				{
 					var landlordPreferenceInfo = new LandlordPreferenceInfo();
-					landlordPreferenceInfo.ListingPreference.Add(preferenceInfo);
+					landlordPreferenceInfo.ListingPreferences.Add(preferenceInfo);
 					await _contactsDAL.AddUpdateLandlordPreference(idContact, landlordPreferenceInfo);
 					break;
 				}
 				case "renter":
 				{
 					var renterPreferenceInfo = new RenterPreferenceInfo();
-					renterPreferenceInfo.ListingPreference.Add(preferenceInfo);
+					renterPreferenceInfo.ListingPreferences.Add(preferenceInfo);
 					await _contactsDAL.AddUpdateRenterPreference(idContact, renterPreferenceInfo);
 					break;
 				}
 				default:
 				{
 					var sellerPreferenceInfo = new SellerPreferenceInfo();
-					sellerPreferenceInfo.ListingPreference.Add(preferenceInfo);
+					sellerPreferenceInfo.ListingPreferences.Add(preferenceInfo);
 					await _contactsDAL.AddUpdateSellerPreference(idContact, sellerPreferenceInfo);
 					break;
 				}
