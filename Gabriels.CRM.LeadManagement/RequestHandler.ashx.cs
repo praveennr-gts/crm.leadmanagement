@@ -15,6 +15,7 @@ using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Web;
 using System.Web.SessionState;
+using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.Common.Logging;
 using AuthenticationManager = Gabriels.CRM.LeadManagement.AuthenticationManager;
 
@@ -30,6 +31,11 @@ namespace LeadManagement
 		public IViewValidatorFactory ViewValidatorFactory { get; set; }
 
 		public IIdentityProviderBL IdentityProviderBL { get; set; }
+
+		public IAccountUrlBL AccountUrlBL { get; set; }
+
+		private const string mobileHeader = "mobile";
+		private const string mobileAndroidCustomHeader = "okhttp";
 
 		private const string HeaderXVelocityLoginPingURL = "X-Velocity-Login-Ping-URL";
 		private const string HeaderXVelocityLoginAuthenticateURL = "X-Velocity-Login-Authenticate-URL";
@@ -363,7 +369,8 @@ namespace LeadManagement
 		{
 			var user = AuthenticationManager.CurrentUser;
 			var isMobile = HttpContext.Current.Request.Browser.IsMobileDevice ||
-			               (HttpContext.Current.Request.UserAgent?.ToLowerInvariant().Contains("mobile") ?? false);
+			               (HttpContext.Current.Request.UserAgent?.ToLowerInvariant().Contains(mobileHeader) ?? false) ||
+			               (HttpContext.Current.Request.UserAgent?.ToLowerInvariant().Contains(mobileAndroidCustomHeader) ?? false);
 
 			ExceptionLogger.LogInfo(new CRMException($"Mobile response info{Environment.NewLine}" +
 			                                         $"IsMobile:{isMobile}{Environment.NewLine}" +
@@ -371,9 +378,9 @@ namespace LeadManagement
 
 			if (user == null || !isMobile) return;
 
-			HttpContext.Current.Response.Headers.Add(HeaderXVelocityLoginPingURL, $"https://{user.Website.VelocityWebsiteUrl}/session_ping");
-			HttpContext.Current.Response.Headers.Add(HeaderXVelocityLoginAuthenticateURL, $"https://{user.Website.VelocityWebsiteUrl}/session_authenticate_with_token/{user.Token}");
-			HttpContext.Current.Response.Headers.Add(HeaderXVelocityLogoutURL, $"https://{user.Website.VelocityWebsiteUrl}/session_logout");
+			HttpContext.Current.Response.Headers.Add(HeaderXVelocityLoginPingURL, AccountUrlBL.GetLoginPingUrl());
+			HttpContext.Current.Response.Headers.Add(HeaderXVelocityLoginAuthenticateURL, AccountUrlBL.GetLoginAuthenticateUrl());
+			HttpContext.Current.Response.Headers.Add(HeaderXVelocityLogoutURL, AccountUrlBL.GetLogoutUrl());
 		}
 	}
 }

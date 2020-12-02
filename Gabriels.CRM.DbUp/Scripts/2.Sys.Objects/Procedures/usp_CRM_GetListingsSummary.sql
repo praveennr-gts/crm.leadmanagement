@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_GetListingsSummary') IS NOT NULL
-	DROP PROCEDURE usp_CRM_GetListingsSummary
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_GetListingsSummary] @Email VARCHAR(100)
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetListingsSummary] @Email VARCHAR(100)
 	,@IdWebsite INT
 	,@IdContact INT = NULL
 AS
@@ -131,6 +127,29 @@ BEGIN
 		LEFT JOIN [ext].[vw_DE_Endeca_ListingsByIdWebsite] b WITH (NOLOCK) ON a.CallString = b.IdListing_Web
 			AND b.IdwebSite = @IdWebsite
 		LEFT JOIN [ext].[vw_DE_Endeca_Listings] c WITH (NOLOCK) ON b.IdListing = c.IdListing
+		WHERE iduser = @IdUser
+		GROUP BY EntryType
+			,channel
+	END
+	ELSE IF @IdAccountGroup = 618
+	BEGIN
+		INSERT INTO #tempcount (
+			EntryType
+			,Channel
+			,MinPrice
+			,MaxPrice
+			,counts
+			)
+		SELECT EntryType
+			,Channel
+			,Min(c.Price)
+			,Max(c.Price)
+			,---((sum(ISNULL(c.price,0.00))*20)/100) as 'twenty',
+			count(*) AS counts
+		FROM vw_Personalization_Saved_Searches_Listings a
+		LEFT JOIN [ext].[vw_NYPortal_Endeca_ListingsByIdWebsite] b WITH (NOLOCK) ON a.CallString = b.IdListing_Web
+			AND b.IdwebSite = @IdWebsite
+		LEFT JOIN [ext].[vw_NYPortal_Endeca_Listings] c WITH (NOLOCK) ON b.IdListing = c.IdListing
 		WHERE iduser = @IdUser
 		GROUP BY EntryType
 			,channel
@@ -266,6 +285,7 @@ BEGIN
 		,@MostRecentlogin AS 'MostRecentlogin'
 END
 GO
+
 GRANT EXEC
 	ON [dbo].usp_CRM_GetListingsSummary
 	TO [crm]

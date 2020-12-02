@@ -114,6 +114,7 @@
     <Otherwise />
   </Choose>
   <ItemGroup>
+    <Compile Include="Account\AccountUrlBLTest.cs" />
     <Compile Include="Account\WelcomeCardsBLTest.cs" />
     <Compile Include="Account\AdminToolSSOBLTest.cs" />
     <Compile Include="Calendar\CalendarBLTest.cs" />

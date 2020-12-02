@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Utility_GetMatchingResidentialBuyerIdsByIdListing') IS NOT NULL
-	DROP PROCEDURE usp_Utility_GetMatchingResidentialBuyerIdsByIdListing
-GO
-
-CREATE PROCEDURE [dbo].[usp_Utility_GetMatchingResidentialBuyerIdsByIdListing]
+CREATE OR ALTER PROCEDURE [dbo].[usp_Utility_GetMatchingResidentialBuyerIdsByIdListing]
 	@IdListing VARCHAR(110),
 	@IdAgent VARCHAR(50)
 AS
@@ -122,6 +118,36 @@ BEGIN
 							END
 		FROM [ext].[vw_IndBrokersG2_Endeca_ListingsByIdWebsite] a
 		LEFT JOIN [ext].[vw_IndBrokersG2_Endeca_Listings] b 
+			ON a.IdListing = b.IdListing
+		LEFT JOIN [ext].[vw_SearchRegionsCountryCodes] c
+			ON LEFT(b.AddrCountry, CHARINDEX(':', b.AddrCountry) - 1) = c.Country
+		WHERE a.IdWebsite = @IdWebsite
+			AND a.Idlisting_Web = @IdListing
+	ELSE IF @IdAccountGroup = 618
+		SELECT
+			@Bedrooms	= b.BedRoom,
+			@Bathrooms	= b.BathsFull,
+			@MaxPrice	= b.Price,
+			@RegionId	=	CASE 
+								WHEN CHARINDEX('^', b.AddrNeighborhood) > 0 
+									THEN SUBSTRING(
+												LEFT(b.AddrNeighborhood, CHARINDEX('^', b.AddrNeighborhood) - 1), 
+												CHARINDEX(':', LEFT(b.AddrNeighborhood, CHARINDEX('^', b.AddrNeighborhood) - 1)) + 1, 
+												LEN(LEFT(b.AddrNeighborhood, CHARINDEX('^', b.AddrNeighborhood) - 1))
+											)
+								WHEN CHARINDEX(':', b.AddrNeighborhood) > 0 
+									THEN SUBSTRING(b.AddrNeighborhood, CHARINDEX(':', b.AddrNeighborhood) + 1, LEN(b.AddrNeighborhood))
+								WHEN CHARINDEX(':', b.AddrCity) > 0
+									THEN SUBSTRING(b.AddrCity, CHARINDEX(':', b.AddrCity) + 1, LEN(b.AddrCity))
+								WHEN CHARINDEX(':', b.AddrCountyPrimary) > 0
+									THEN SUBSTRING(b.AddrCountyPrimary, CHARINDEX(':', b.AddrCountyPrimary) + 1, LEN(b.AddrCountyPrimary))
+								WHEN CHARINDEX(':', b.AddrState) > 0
+									THEN SUBSTRING(b.AddrState, CHARINDEX(':', b.AddrState) + 1, LEN(b.AddrState))
+								WHEN CHARINDEX(':', b.AddrCountry) > 0
+									THEN SUBSTRING(b.AddrCountry, CHARINDEX(':', b.AddrCountry) + 1, LEN(b.AddrCountry))
+							END
+		FROM [ext].[vw_NYPortal_Endeca_ListingsByIdWebsite] a
+		LEFT JOIN [ext].[vw_NYPortal_Endeca_Listings] b 
 			ON a.IdListing = b.IdListing
 		LEFT JOIN [ext].[vw_SearchRegionsCountryCodes] c
 			ON LEFT(b.AddrCountry, CHARINDEX(':', b.AddrCountry) - 1) = c.Country

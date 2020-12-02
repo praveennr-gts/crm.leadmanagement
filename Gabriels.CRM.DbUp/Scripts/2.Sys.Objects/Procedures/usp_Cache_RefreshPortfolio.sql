@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Cache_RefreshPortfolio') IS NOT NULL
-	DROP PROCEDURE usp_Cache_RefreshPortfolio
-GO
-
-CREATE PROCEDURE [dbo].[usp_Cache_RefreshPortfolio]
+CREATE OR ALTER PROCEDURE [dbo].[usp_Cache_RefreshPortfolio]
 AS
 BEGIN
 	SET NOCOUNT ON
@@ -278,6 +274,12 @@ BEGIN
 		SET A.Title = ISNULL(B.Address, '') + ISNULL(' $' + CAST(B.Price AS VARCHAR(50)), '') + ISNULL(' ' + CAST(B.BedRoom AS VARCHAR(10)) + ' BD', '') + ISNULL(' / ' + CAST(B.BathsFull AS VARCHAR(10)) + ' BA', '')
 		FROM dbo.Cache_MyPortfolio_ListingImpression_IN A
 		INNER JOIN ext.vw_IndBrokersG2_Endeca_Listings B ON A.IdListing_Endeca = B.IdListing
+		WHERE A.Title IS NULL
+
+		UPDATE A
+		SET A.Title = ISNULL(B.Address, '') + ISNULL(' $' + CAST(B.Price AS VARCHAR(50)), '') + ISNULL(' ' + CAST(B.BedRoom AS VARCHAR(10)) + ' BD', '') + ISNULL(' / ' + CAST(B.BathsFull AS VARCHAR(10)) + ' BA', '')
+		FROM dbo.Cache_MyPortfolio_ListingImpression_IN A
+		INNER JOIN ext.vw_NYPortal_Endeca_Listings B ON A.IdListing_Endeca = B.IdListing
 		WHERE A.Title IS NULL
 
 		UPDATE A

@@ -264,6 +264,7 @@
     <Content Include="Impersonate.aspx" />
     <Content Include="Global.asax" />
     <Content Include="_app_offline.htm" />
+    <Content Include="ajax\utility\4dee0aea-5dea-47c6-b46a-b22703fc93c2.ashx" />
     <None Include="packages.config" />
     <Content Include="Scripts\jquery.signalR-2.2.2.js" />
     <Content Include="Scripts\jquery.signalR-2.2.2.min.js" />
@@ -374,6 +375,9 @@
     </Compile>
     <Compile Include="ajax\UtilityHandler.ashx.cs">
       <DependentUpon>UtilityHandler.ashx</DependentUpon>
+    </Compile>
+    <Compile Include="ajax\utility\4dee0aea-5dea-47c6-b46a-b22703fc93c2.ashx.cs">
+      <DependentUpon>4dee0aea-5dea-47c6-b46a-b22703fc93c2.ashx</DependentUpon>
     </Compile>
     <Compile Include="ajax\WidgetHandler.ashx.cs">
       <DependentUpon>WidgetHandler.ashx</DependentUpon>
