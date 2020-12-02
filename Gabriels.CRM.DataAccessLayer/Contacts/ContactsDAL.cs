@@ -530,16 +530,16 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 
 							result.SellerPreference = new SellerPreferenceInfo
 							{
-								ListingPreferences = (await resultSets.ReadAsync<BasePreferenceInfo>()).ToList()
+								ListingPreferences = (await resultSets.ReadAsync<ListingPreferenceInfo>()).ToList()
 							};
 							result.RenterPreference = new RenterPreferenceInfo
 							{
-								ListingPreferences = (await resultSets.ReadAsync<BasePreferenceInfo>()).ToList()
+								ListingPreferences = (await resultSets.ReadAsync<ListingPreferenceInfo>()).ToList()
 							};
 							result.RenterPreference.Budget = (await resultSets.ReadAsync<decimal>()).FirstOrDefault();
 							result.LandlordPreference = new LandlordPreferenceInfo
 							{
-								ListingPreferences = (await resultSets.ReadAsync<BasePreferenceInfo>()).ToList()
+								ListingPreferences = (await resultSets.ReadAsync<ListingPreferenceInfo>()).ToList()
 							};
 
 							if (!isAdminMode) result.ContactInquiries = (await resultSets.ReadAsync<ContactInquiryInfo>()).ToList();

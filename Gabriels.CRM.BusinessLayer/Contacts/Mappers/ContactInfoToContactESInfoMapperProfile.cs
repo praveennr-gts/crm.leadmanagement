@@ -122,7 +122,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 				.ForMember(dst => dst.Budget,
 					map => map.ResolveUsing(src => src.CommercialBudget));
 
-			CreateMap<BasePreferenceInfo, BasePreferenceESInfo>()
+			CreateMap<ListingPreferenceInfo, ListingPreferenceESInfo>()
 				.ForMember(dst => dst.Price, map => map.ResolveUsing(
 					src => src.MinPrice.HasValue || src.MaxPrice.HasValue
 						? new DecimalIntervalESInfo {Min = src.MinPrice, Max = src.MaxPrice}
@@ -130,15 +130,15 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 
 			CreateMap<SellerPreferenceInfo, SellerESInfo>()
 				.ForMember(dst => dst.ListingPreferences, map => map.ResolveUsing(
-					src => src.ListingPreferences ?? new System.Collections.Generic.List<BasePreferenceInfo>()));
+					src => src.ListingPreferences ?? new System.Collections.Generic.List<ListingPreferenceInfo>()));
 
 			CreateMap<RenterPreferenceInfo, RenterESInfo>()
 				.ForMember(dst => dst.ListingPreferences, map => map.ResolveUsing(
-					src => src.ListingPreferences ?? new System.Collections.Generic.List<BasePreferenceInfo>()));
+					src => src.ListingPreferences ?? new System.Collections.Generic.List<ListingPreferenceInfo>()));
 
 			CreateMap<LandlordPreferenceInfo, LandlordESInfo>()
 				.ForMember(dst => dst.ListingPreferences, map => map.ResolveUsing(
-					src => src.ListingPreferences ?? new System.Collections.Generic.List<BasePreferenceInfo>()));
+					src => src.ListingPreferences ?? new System.Collections.Generic.List<ListingPreferenceInfo>()));
 
 			CreateMap<SecondaryOwnerInfo, SecondaryOwnerESInfo>()
 				.ForMember(dst => dst.IdAgent,

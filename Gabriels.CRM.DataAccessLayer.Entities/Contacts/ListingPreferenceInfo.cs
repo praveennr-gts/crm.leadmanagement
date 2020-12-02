@@ -1,6 +1,6 @@
 ﻿namespace Gabriels.CRM.DataAccessLayer.Entities.Contacts
 {
-	public class BasePreferenceInfo
+	public class ListingPreferenceInfo
 	{
 		public string IdListing { get; set; }
 		public string Address1 { get; set; }

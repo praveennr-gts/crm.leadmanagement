@@ -1631,9 +1631,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			return Mapper.Map<IEnumerable<Agent>>(result);
 		}
 
-		public async Task AddUpdateContactPreference(int idContact, BasePreference preference, string preferenceType)
+		public async Task AddUpdateContactPreference(int idContact, ListingPreference preference, string preferenceType)
 		{
-			var preferenceInfo = Mapper.Map<BasePreferenceInfo>(preference);
+			var preferenceInfo = Mapper.Map<ListingPreferenceInfo>(preference);
 			switch (preferenceType)
 			{
 				case "landlord":

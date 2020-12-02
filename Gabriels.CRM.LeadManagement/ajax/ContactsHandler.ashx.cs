@@ -1221,7 +1221,7 @@ namespace LeadManagement.ajax
 				case AddUpdateSellerPreference:
 				{
 					var preferenceData = ActionParameters.GetString("preference");
-					var basePreference = (BasePreference)LeadManagementHelper.Deserialize(preferenceData, typeof(BasePreference));
+					var basePreference = (ListingPreference)LeadManagementHelper.Deserialize(preferenceData, typeof(ListingPreference));
 					basePreference.Action = basePreference.IdPreference == 0 ? "insert" : "update";
 
 					var preferenceType = action == AddUpdateLandlordPreference

@@ -45,7 +45,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 
 			CreateMap<ContactCompanyInfo, ContactCompany>().ReverseMap();
 			CreateMap<ContactPreferenceInfo, ContactPreference>().ReverseMap();
-			CreateMap<BasePreferenceInfo, BasePreference>().ReverseMap();
+			CreateMap<ListingPreferenceInfo, ListingPreference>().ReverseMap();
 			CreateMap<SellerPreferenceInfo, SellerPreference>().ReverseMap(); 
 			CreateMap<RenterPreferenceInfo, RenterPreference>().ReverseMap();
 			CreateMap<LandlordPreferenceInfo, LandlordPreference>().ReverseMap();
@@ -161,7 +161,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 
 			CreateMap<ContactCompany, ContactCompanyInfo>();
 			CreateMap<ContactPreference, ContactPreferenceInfo>();
-			CreateMap<BasePreference, BasePreferenceInfo>();
+			CreateMap<ListingPreference, ListingPreferenceInfo>();
 			CreateMap<SellerPreference, SellerPreferenceInfo>();
 			CreateMap<RenterPreference, RenterPreferenceInfo>();
 			CreateMap<LandlordPreference, LandlordPreferenceInfo>();

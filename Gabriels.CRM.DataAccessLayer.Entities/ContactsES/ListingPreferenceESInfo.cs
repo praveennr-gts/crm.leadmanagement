@@ -2,7 +2,7 @@ using Newtonsoft.Json;
 
 namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 {
-	public class BasePreferenceESInfo
+	public class ListingPreferenceESInfo
 	{
 		[JsonProperty("idListing")]
 		public string IdListing { get; set; }
