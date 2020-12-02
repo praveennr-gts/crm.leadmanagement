@@ -19,7 +19,5 @@
 		public string Action { get; set; }
 
 		public decimal CityRegionId { get; set; }
-
-		public decimal? Budget { get; set; }
 	}
 }

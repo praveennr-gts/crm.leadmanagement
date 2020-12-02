@@ -43,9 +43,5 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 
 		[JsonProperty("action")]
 		public string Action { get; set; }
-
-
-		[JsonProperty("budget")] 
-		public decimal? Budget { get; set; }
 	}
 }

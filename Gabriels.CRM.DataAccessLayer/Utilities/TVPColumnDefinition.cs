@@ -279,7 +279,6 @@ namespace Gabriels.CRM.DataAccessLayer.Utilities
 			nameof(BasePreferenceInfo.MinPrice),
 			nameof(BasePreferenceInfo.MaxPrice),
 
-			nameof(BasePreferenceInfo.Budget),
 			nameof(BasePreferenceInfo.Action)
 		};
 

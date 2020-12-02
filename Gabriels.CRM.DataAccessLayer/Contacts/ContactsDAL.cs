@@ -162,6 +162,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					.AsTableValuedParameter(TVPType.ContactSellerPreference, TVPColumnDefinition.ContactSellerPreference),
 				RenterPreference = (contactInfo.RenterPreference ?? new RenterPreferenceInfo()).ListingPreference
 					.AsTableValuedParameter(TVPType.ContactRenterPreference, TVPColumnDefinition.ContactRenterPreference),
+				RenterBudget = contactInfo.RenterPreference?.Budget ?? 0,
 				LandlordPreference = (contactInfo.LandlordPreference ?? new LandlordPreferenceInfo()).ListingPreference
 					.AsTableValuedParameter(TVPType.ContactLandlordPreference, TVPColumnDefinition.ContactLandlordPreference)
 			});
@@ -247,6 +248,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					.AsTableValuedParameter(TVPType.ContactSellerPreference, TVPColumnDefinition.ContactSellerPreference),
 				RenterPreference = (contactInfo.RenterPreference ?? new RenterPreferenceInfo()).ListingPreference
 					.AsTableValuedParameter(TVPType.ContactRenterPreference, TVPColumnDefinition.ContactRenterPreference),
+				RenterBudget = contactInfo.RenterPreference?.Budget ?? 0,
 				LandlordPreference = (contactInfo.LandlordPreference ?? new LandlordPreferenceInfo()).ListingPreference
 					.AsTableValuedParameter(TVPType.ContactLandlordPreference, TVPColumnDefinition.ContactLandlordPreference)
 			});
@@ -534,6 +536,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 							{
 								ListingPreference = (await resultSets.ReadAsync<BasePreferenceInfo>()).ToList()
 							};
+							result.RenterPreference.Budget = (await resultSets.ReadAsync<decimal>()).FirstOrDefault();
 							result.LandlordPreference = new LandlordPreferenceInfo
 							{
 								ListingPreference = (await resultSets.ReadAsync<BasePreferenceInfo>()).ToList()
@@ -1048,7 +1051,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				IdContact = idContact,
 				RenterPreference = (renterPreferenceInfo ?? new RenterPreferenceInfo()).ListingPreference
 					.AsTableValuedParameter(TVPType.ContactRenterPreference,
-						TVPColumnDefinition.ContactRenterPreference)
+						TVPColumnDefinition.ContactRenterPreference),
+				RenterBudget = renterPreferenceInfo?.Budget ?? 0
 			});
 		}
 
