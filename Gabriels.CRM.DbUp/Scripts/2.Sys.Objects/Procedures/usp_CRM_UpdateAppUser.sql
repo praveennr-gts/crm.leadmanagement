@@ -397,12 +397,12 @@ BEGIN
 					END				
 				,ExchangeAutoSyncEnabled = ISNULL(@ExchangeAutoSyncEnabled, ExchangeAutoSyncEnabled)					
 				,ExchangeSyncInboxLastModifiedToken = CASE 
-					WHEN @ExchangeServerSyncEnabled = 0
+					WHEN @ExchangeSyncEnabled = 0
 						THEN NULL
 					ELSE ISNULL(@ExchangeSyncInboxLastModifiedToken, ExchangeSyncInboxLastModifiedToken)
 					END
 				,ExchangeSyncInboxLastSyncTimeStamp = CASE 
-					WHEN @ExchangeServerSyncEnabled = 0
+					WHEN @ExchangeSyncEnabled = 0
 						THEN NULL
 					ELSE ISNULL(@ExchangeSyncInboxLastSyncTimeStamp, ExchangeSyncInboxLastSyncTimeStamp)
 					END
