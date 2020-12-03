@@ -79,6 +79,7 @@ CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_UpdateContact] @IdContact INT
 	,@SecondaryOwners SecondaryOwnerTVP readonly
 	,@SharedIdAppUsers IntTVP readonly
 	,@IdPropertyPurpose INT = NULL
+	,@RenterBudget DECIMAL(14,2) = NULL
 AS
 BEGIN
 	SET NOCOUNT ON;
@@ -1122,9 +1123,17 @@ BEGIN
 					WHERE Action = 'delete'
 						AND NAME = 'Renter'
 					)
+			BEGIN
+
+			    DELETE 
+				FROM RenterBudget
+				WHERE IdContact = @IdContact
+
 				DELETE
 				FROM RenterPreference
 				WHERE IdContact = @IdContact
+
+			END
 
 			IF EXISTS (
 					SELECT 1
@@ -1160,7 +1169,7 @@ BEGIN
 					OR @ConvertToLead = 1
 					)
 			BEGIN
-				INSERT INTO dbo.lead (
+				INSERT INTO dbo.Lead (
 					idwebsite
 					,idcontact
 					,iduser
@@ -1457,6 +1466,7 @@ BEGIN
 					)
 			BEGIN
 				EXEC usp_CRM_AddUpdateRenterPreference @IdContact = @IdContact
+					,@RenterBudget = @RenterBudget
 					,@RenterPreference = @RenterPreference
 			END
 

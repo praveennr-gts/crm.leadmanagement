@@ -500,6 +500,10 @@ BEGIN
 	WHERE IdContact = @IdContact
 	ORDER BY Address1
 
+	SELECT RenterBudget 
+	FROM RenterBudget
+	WHERE IdContact = @IdContact
+
 	SELECT IdPreference
 		,IdListing
 		,Address1
@@ -511,8 +515,7 @@ BEGIN
 		,Bedrooms
 		,Bathrooms
 		,MinPrice
-		,MaxPrice
-		,Budget
+		,MaxPrice		
 		,CASE 
 			WHEN ISNULL(IdListing, '') <> ''
 				THEN 1

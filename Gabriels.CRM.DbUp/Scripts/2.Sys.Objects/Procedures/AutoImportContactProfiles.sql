@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('AutoImportContactProfiles') IS NOT NULL
-	DROP PROCEDURE AutoImportContactProfiles
-GO
-
-CREATE PROCEDURE [dbo].[AutoImportContactProfiles] @IdContact INT
+CREATE OR ALTER PROCEDURE [dbo].[AutoImportContactProfiles] @IdContact INT
 	,@Location VARCHAR(500) = NULL
 	,@Area VARCHAR(500) = NULL
 	,@Address VARCHAR(30) = NULL
@@ -385,6 +381,124 @@ BEGIN
 			SELECT Idlisting_Web
 				,Value
 			FROM [ext].[vw_IndBrokersG2_Endeca_ListingsAmenities_ByIdWebsite] WITH (NOLOCK)
+			WHERE (
+					IdListing_web = @IdListing
+					OR IdListing_web = @IdRecord
+					)
+				AND VALUE IN (
+					'87'
+					,'318'
+					,'879'
+					,'270'
+					,'382'
+					,'895'
+					,'839'
+					)
+
+			IF EXISTS (
+					SELECT TOP 1 1
+					FROM @TempListingsAmenities
+					WHERE AmenitiesId = '87'
+					)
+				SET @IncomeProperty = 1
+
+			IF EXISTS (
+					SELECT TOP 1 1
+					FROM @TempListingsAmenities
+					WHERE AmenitiesId IN (
+							'318'
+							,'879'
+							)
+					)
+				SET @DoormanRequired = 1
+
+			IF EXISTS (
+					SELECT TOP 1 1
+					FROM @TempListingsAmenities
+					WHERE AmenitiesId IN (
+							'270'
+							,'382'
+							,'895'
+							,'839'
+							)
+					)
+				SET @PetsAllowed = 1
+		END
+	END
+	ELSE IF @IdAccountGroup = 618
+	BEGIN
+		SET @Id = (
+				SELECT TOP 1 1
+				FROM [ext].[vw_NYPortal_Endeca_ListingsByIdWebsite] WITH (NOLOCK)
+				WHERE IdWebsite = @IdWebsite
+					AND IdListing_web = @IdListing
+				)
+
+		IF @Id = 1
+		BEGIN
+			SET @ToProceed = 1
+
+			SELECT @Bedrooms = b.BedRoom
+				,@Bathrooms = b.BathsFull
+				,@InteriorSizeMax = b.SqFeetInterior
+				,@LotAcreage = b.LotAcreage
+				,@ListingType = CASE 
+					WHEN b.CodeListingType = 'S'
+						THEN 'Sales'
+					ELSE 'Rental'
+					END
+				,@RegionId = CASE 
+					WHEN CHARINDEX('^', b.AddrNeighborhood) > 0
+						THEN SUBSTRING(LEFT(b.AddrNeighborhood, CHARINDEX('^', b.AddrNeighborhood) - 1), CHARINDEX(':', LEFT(b.AddrNeighborhood, CHARINDEX('^', b.AddrNeighborhood) - 1)) + 1, LEN(LEFT(b.AddrNeighborhood, CHARINDEX('^', b.AddrNeighborhood) - 1)))
+					WHEN CHARINDEX(':', b.AddrNeighborhood) > 0
+						THEN SUBSTRING(b.AddrNeighborhood, CHARINDEX(':', b.AddrNeighborhood) + 1, LEN(b.AddrNeighborhood))
+					WHEN CHARINDEX(':', b.AddrCity) > 0
+						THEN SUBSTRING(b.AddrCity, CHARINDEX(':', b.AddrCity) + 1, LEN(b.AddrCity))
+					WHEN CHARINDEX(':', b.AddrCountyPrimary) > 0
+						THEN SUBSTRING(b.AddrCountyPrimary, CHARINDEX(':', b.AddrCountyPrimary) + 1, LEN(b.AddrCountyPrimary))
+					WHEN CHARINDEX(':', b.AddrState) > 0
+						THEN SUBSTRING(b.AddrState, CHARINDEX(':', b.AddrState) + 1, LEN(b.AddrState))
+					WHEN CHARINDEX(':', b.AddrCountry) > 0
+						THEN SUBSTRING(b.AddrCountry, CHARINDEX(':', b.AddrCountry) + 1, LEN(b.AddrCountry))
+					END
+				,@Address = b.Address
+				,@City = CASE 
+					WHEN CHARINDEX(':', b.AddrCity) > 0
+						THEN LEFT(b.AddrCity, CHARINDEX(':', b.AddrCity) - 1)
+					ELSE b.AddrCity
+					END
+				,@State = b.AddrStateAbbr
+				,@Zip = b.AddrZip
+				,@Country = c.ISO3
+				,@PropertyType = b.CodePropertyType
+				,@PriceMaxRange = b.Price
+				,@Location = CASE 
+					WHEN ISNULL(b.AddrNeighborhood, '') <> ''
+						THEN LEFT(b.AddrNeighborhood, CHARINDEX(':', b.AddrNeighborhood) - 1) + ', '
+					ELSE ''
+					END + CASE 
+					WHEN ISNULL(b.AddrCity, '') <> ''
+						THEN LEFT(b.AddrCity, CHARINDEX(':', b.AddrCity) - 1) + ', '
+					ELSE ''
+					END + ISNULL(AddrStateAbbr, '') + ', ' + CASE 
+					WHEN ISNULL(b.AddrCountry, '') <> ''
+						THEN c.ISO3
+					ELSE ''
+					END
+			FROM [ext].[vw_NYPortal_Endeca_ListingsByIdWebsite] a
+			INNER JOIN [ext].[vw_NYPortal_Endeca_Listings] b ON a.IdListing = b.IdListing
+			LEFT JOIN [ext].[vw_SearchRegionsCountrycodes] c ON CASE 
+					WHEN ISNULL(b.AddrCountry, '') <> ''
+						THEN LEFT(b.AddrCountry, CHARINDEX(':', b.AddrCountry) - 1)
+					ELSE ''
+					END = c.Country
+			WHERE a.Idwebsite = @IdWebsite
+				AND a.IdListing_Web = @IdListing
+
+			INSERT INTO @TempListingsAmenities
+			SELECT Idlisting_Web
+				,Value
+			FROM [ext].[vw_NYPortal_Endeca_ListingsAmenities_ByIdWebsite] WITH (NOLOCK)
 			WHERE (
 					IdListing_web = @IdListing
 					OR IdListing_web = @IdRecord
@@ -896,6 +1010,23 @@ BEGIN
 					OR IdListing_web = @IdRecord
 					)
 		END
+		ELSE IF @IdAccountGroup = 618
+		BEGIN
+			SELECT @Bedrooms = MIN(ISNULL(b.BedRoom, 0))
+				,@Bathrooms = MIN(ISNULL(b.BathsFull, 0))
+				,@budget = AVG(ISNULL(b.Price, 0))
+				,@PriceMinRange = MIN(ISNULL(b.Price, 0))
+				,@PriceMaxRange = MAX(ISNULL(b.Price, 0))
+				,@InteriorSizeMin = MIN(ISNULL(b.SqFeetInterior, 0))
+				,@InteriorSizeMax = MAX(ISNULL(b.SqFeetInterior, 0))
+			FROM [ext].[vw_NYPortal_Endeca_ListingsByIdWebsite] a WITH (NOLOCK)
+			LEFT JOIN [ext].[vw_NYPortal_Endeca_Listings] b WITH (NOLOCK) ON a.IdListing = b.IdListing
+			WHERE a.Idwebsite = @IdWebsite
+				AND (
+					IdListing_web = @IdListing
+					OR IdListing_web = @IdRecord
+					)
+		END
 		ELSE IF @IdAccountGroup = 279
 		BEGIN
 			SELECT @Bedrooms = MIN(ISNULL(b.BedRoom, 0))
@@ -1058,7 +1189,6 @@ BEGIN
 			SELECT TOP 1 1
 			FROM RenterPreference WITH (NOLOCK)
 			WHERE IdContact = @IdContact
-				AND IdListing = @IdListing
 			)
 		AND @ToProceed = 1
 		AND @ListingType = 'Rental'
@@ -1076,7 +1206,6 @@ BEGIN
 			,Bathrooms
 			,MinPrice
 			,MaxPrice
-			,Budget
 			)
 		SELECT @IdContact
 			,@IdListing
@@ -1090,14 +1219,13 @@ BEGIN
 			,ISNULL(@Bathrooms, 0)
 			,0
 			,@PriceMaxRange
-			,@PriceMaxRange
 	END
 
 	IF EXISTS (
 			SELECT TOP 1 1
 			FROM RenterPreference
 			WHERE IdContact = @IdContact
-				AND Idlisting = @IdListing
+				AND IdListing = @IdListing
 			)
 		AND @ToProceed = 1
 		AND @ListingType = 'Rental'
@@ -1112,9 +1240,19 @@ BEGIN
 			,Bathrooms = @Bathrooms
 			,MinPrice = 0
 			,MaxPrice = @PriceMaxRange
-			,Budget = @PriceMaxRange
 		WHERE Idcontact = @IdContact
-			AND IdListing = @IdListing
+
+		IF NOT EXISTS (
+				SELECT TOP 1 1
+				FROM RenterBudget
+				WHERE IdContact = @IdContact
+				)
+			INSERT INTO RenterBudget (
+				IdContact
+				,RenterBudget
+				)
+			SELECT @IdContact
+				,@PriceMaxRange
 	END
 
 	IF NOT EXISTS (
@@ -1165,7 +1303,6 @@ BEGIN
 			,Bathrooms
 			,MinPrice
 			,MaxPrice
-			,Budget
 			)
 		SELECT @IdContact
 			,@IdListing
@@ -1173,7 +1310,18 @@ BEGIN
 			,ISNULL(@Bathrooms, 0)
 			,0
 			,@PriceMaxRange
-			,@PriceMaxRange
+
+		IF NOT EXISTS (
+				SELECT TOP 1 1
+				FROM RenterBudget
+				WHERE IdContact = @IdContact
+				)
+			INSERT INTO RenterBudget (
+				IdContact
+				,RenterBudget
+				)
+			SELECT @IdContact
+				,@PriceMaxRange
 	END
 END
 GO

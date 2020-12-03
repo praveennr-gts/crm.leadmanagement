@@ -37,8 +37,17 @@ SELECT IdContact,IdListing,Address1,Address2,Country,State,City,Zip,Bedrooms,Bat
 			THEN ',Budget'
 		ELSE ''
 		END + ' FROM #' + TableName + '_CLM_12666 
-ORDER BY IdContact ALTER TABLE ' + TableName + ' ADD CONSTRAINT PK_' + TableName + ' PRIMARY KEY(IdPreference)  END'
+ORDER BY IdContact ALTER TABLE ' + TableName + ' ADD CONSTRAINT PK_' + TableName + ' PRIMARY KEY(IdPreference)  END '
 FROM @Table
+
+SET @SQL = @SQL + ' IF NOT EXISTS(SELECT TOP 1 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = ''RenterBudget'') BEGIN 
+CREATE TABLE RenterBudget(IdContact INT NOT NULL, RenterBudget DECIMAL(14,2)) 
+ALTER TABLE RenterBudget ADD CONSTRAINT FK_RenterBudget_IdContact FOREIGN KEY(IdContact) REFERENCES Contact(IdContact)
+INSERT INTO RenterBudget(IdContact,RenterBudget)
+SELECT DISTINCT IdContact, Budget FROM RenterPreference WHERE ISNULL(Budget,0.00) <> 0.00
+END 
+IF EXISTS(SELECT TOP 1 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = ''RenterPreference'' AND COLUMN_NAME = ''Budget'') BEGIN 
+ALTER TABLE RenterPreference DROP COLUMN Budget END'
 
 EXEC (@SQL)
 
@@ -56,11 +65,8 @@ CREATE TYPE ' + TableName + 'TVP As TABLE ([IdPreference] [int],
 	[Bedrooms] [int] NULL,
 	[Bathrooms] [int] NULL,
 	[MinPrice] [decimal](18, 0) NULL,
-	[MaxPrice] [decimal](18, 0) NULL,' + CASE 
-		WHEN TableName = 'RenterPreference'
-			THEN '[Budget] [decimal](14, 2) NULL,'
-		ELSE ''
-		END + '[Action] [varchar](20) NULL)'
+	[MaxPrice] [decimal](18, 0) NULL,
+	[Action] [varchar](20) NULL)'
 FROM @Table
 
 EXEC (@SQL)

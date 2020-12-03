@@ -61,7 +61,7 @@ BEGIN
 			,T.MinPrice
 			,T.MaxPrice
 		FROM @LandlordPreference T
-		WHERE T.IdPreference IS NULL
+		WHERE ISNULL(T.IdPreference,0) = 0
 	
 END
 GO

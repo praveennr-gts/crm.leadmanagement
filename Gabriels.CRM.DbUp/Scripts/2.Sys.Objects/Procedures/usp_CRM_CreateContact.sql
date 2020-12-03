@@ -82,6 +82,7 @@ CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_CreateContact] @IdAgent VARCHAR(50)
 	,@IdAppUserConsultant INT = NULL
 	,@SecondaryOwners SecondaryOwnerTVP readonly
 	,@IdPropertyPurpose INT = NULL
+	,@RenterBudget DECIMAL(14, 2) = 0
 AS
 BEGIN
 	SET NOCOUNT ON;
@@ -96,7 +97,7 @@ BEGIN
 			,@UnSubscribed BIT = 0
 			,@MinId INT = 0
 			,@MaxId INT = 0
-			,@TagId INT
+			,@TagId INTs
 			,@EventName VARCHAR(1000)
 			,@IsDuplicate BIT = 0
 			,@NewIdCompany INT

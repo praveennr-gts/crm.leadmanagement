@@ -60,7 +60,7 @@ BEGIN
 			,T.MinPrice
 			,T.MaxPrice
 		FROM @SellerPreference T
-		WHERE T.IdPreference IS NULL
+		WHERE ISNULL(T.IdPreference,0) = 0
 	
 END
 GO
