@@ -71,6 +71,8 @@ BEGIN
 							THEN ae.ExchangeSyncCalendarLastModifiedToken
 						WHEN @SyncType = 20
 							THEN ae.ExchangeSyncContactFolderLastModifiedToken
+						WHEN @SyncType = 40
+							THEN ae.ExchangeSyncInboxLastModifiedToken 
 						ELSE ExchangeSyncSentMailFolderLastModifiedToken
 						END
 			ELSE CASE 
@@ -78,6 +80,8 @@ BEGIN
 						THEN ae.ExchangeServerSyncCalendarLastModifiedToken
 					WHEN @SyncType = 20
 						THEN ae.ExchangeServerSyncContactFolderLastModifiedToken
+					WHEN @SyncType = 40
+							THEN ae.ExchangeServerSyncInboxLastModifiedToken  
 					ELSE ExchangeServerSyncSentMailFolderLastModifiedToken
 					END
 			END AS 'ExchangeSyncLastModifiedToken'
@@ -88,6 +92,8 @@ BEGIN
 							THEN ISNULL(ae.ExchangeSyncCalendarLastSyncTimeStamp, '1970/1/1')
 						WHEN @SyncType = 20
 							THEN ISNULL(ae.ExchangeSyncContactFolderLastSyncTimeStamp, '1970/1/1')
+						WHEN @SyncType = 40
+							THEN ISNULL(ae.ExchangeSyncInboxLastSyncTimeStamp , '1970/1/1')
 						ELSE ISNULL(ae.ExchangeSyncSentMailFolderLastSyncTimeStamp, '1970/1/1')
 						END
 			ELSE CASE 
@@ -95,6 +101,8 @@ BEGIN
 						THEN ISNULL(ae.ExchangeServerSyncCalendarLastSyncTimeStamp, '1970/1/1')
 					WHEN @SyncType = 20
 						THEN ISNULL(ae.ExchangeServerSyncContactFolderLastSyncTimeStamp, '1970/1/1')
+					WHEN @SyncType = 40
+							THEN ISNULL(ae.ExchangeServerSyncInboxLastSyncTimeStamp  , '1970/1/1')
 					ELSE ISNULL(ae.ExchangeServerSyncSentMailFolderLastSyncTimeStamp, '1970/1/1')
 					END
 			END AS 'ExchangeSyncLastSyncTimeStamp'
