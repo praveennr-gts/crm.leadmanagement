@@ -500,10 +500,6 @@ BEGIN
 	WHERE IdContact = @IdContact
 	ORDER BY Address1
 
-	SELECT RenterBudget 
-	FROM RenterBudget
-	WHERE IdContact = @IdContact
-
 	SELECT IdPreference
 		,IdListing
 		,Address1
@@ -524,6 +520,10 @@ BEGIN
 	FROM RenterPreference WITH (NOLOCK)
 	WHERE IdContact = @IdContact
 	ORDER BY Address1
+
+	SELECT RenterBudget 
+	FROM RenterBudget
+	WHERE IdContact = @IdContact
 
 	SELECT IdPreference
 		,IdListing
