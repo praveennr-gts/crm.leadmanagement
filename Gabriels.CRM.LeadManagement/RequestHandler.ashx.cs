@@ -35,7 +35,6 @@ namespace LeadManagement
 		public IAccountUrlBL AccountUrlBL { get; set; }
 
 		private const string mobileHeader = "mobile";
-		private const string mobileAndroidCustomHeader = "okhttp";
 
 		private const string HeaderXVelocityLoginPingURL = "X-Velocity-Login-Ping-URL";
 		private const string HeaderXVelocityLoginAuthenticateURL = "X-Velocity-Login-Authenticate-URL";
@@ -369,8 +368,7 @@ namespace LeadManagement
 		{
 			var user = AuthenticationManager.CurrentUser;
 			var isMobile = HttpContext.Current.Request.Browser.IsMobileDevice ||
-			               (HttpContext.Current.Request.UserAgent?.ToLowerInvariant().Contains(mobileHeader) ?? false) ||
-			               (HttpContext.Current.Request.UserAgent?.ToLowerInvariant().Contains(mobileAndroidCustomHeader) ?? false);
+			               (HttpContext.Current.Request.UserAgent?.ToLowerInvariant().Contains(mobileHeader) ?? false);
 
 			ExceptionLogger.LogInfo(new CRMException($"Mobile response info{Environment.NewLine}" +
 			                                         $"IsMobile:{isMobile}{Environment.NewLine}" +
