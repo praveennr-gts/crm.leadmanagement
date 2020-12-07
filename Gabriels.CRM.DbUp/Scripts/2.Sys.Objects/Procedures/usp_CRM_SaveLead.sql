@@ -273,6 +273,13 @@ BEGIN
 			WHERE AgentEmail1 = @BrokerEmail
 				AND IdAccountGroup = @IdAccountGroup
 		END
+		ELSE IF @IdAccountGroup = 618
+		BEGIN
+			SELECT @ContactIdAgent = IdAgent
+			FROM ext.vw_NYPortal_Agents
+			WHERE AgentEmail1 = @BrokerEmail
+				AND IdAccountGroup = @IdAccountGroup
+		END
 		ELSE IF @IdAccountGroup IN (
 				524
 				,584
@@ -2175,7 +2182,6 @@ BEGIN
 		--			@DateCreated = @DateCreated
 		--	END
 END
-
 GO
 
 GRANT EXEC

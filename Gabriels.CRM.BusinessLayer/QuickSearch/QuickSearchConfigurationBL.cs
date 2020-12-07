@@ -17,7 +17,7 @@ namespace Gabriels.CRM.BusinessLayer.QuickSearch
 		private readonly IJSSerializer _jsSerializer;
 		private readonly IDynamicDataProviderFactory _dynamicDataProviderFactory;
 
-		private const string quickSearchConfigurationCacheKeyFormat = "quickSearchConfig_idwebsite_{0}";
+		private const string quickSearchConfigurationCacheKeyFormat = "quickSearchConfig_idAppUserContext_{0}";
 
 		public QuickSearchConfigurationBL(IQuickSearchConfigurationDAL quickSearchConfigurationDAL, IApplicationUserProvider applicationUserProvider, IAuthorizationManager authorizationManager, IJSSerializer jsSerializer, IDynamicDataProviderFactory dynamicDataProviderFactory)
 		{
@@ -30,7 +30,7 @@ namespace Gabriels.CRM.BusinessLayer.QuickSearch
 
 		public async Task<QuickSearchConfiguration> GetQuickSearchConfigurationAsync()
 		{
-			var quickSearchConfigurationCacheKey = string.Format(quickSearchConfigurationCacheKeyFormat, _applicationUserProvider.GetApplicationUser().Website.IdWebsite);
+			var quickSearchConfigurationCacheKey = string.Format(quickSearchConfigurationCacheKeyFormat, _applicationUserProvider.GetApplicationUser().CurrentContext.IdAppUserContext);
 
 			var quickSearchConfig = (QuickSearchConfiguration)_dynamicDataProviderFactory.CacheDataProvider[quickSearchConfigurationCacheKey];
 

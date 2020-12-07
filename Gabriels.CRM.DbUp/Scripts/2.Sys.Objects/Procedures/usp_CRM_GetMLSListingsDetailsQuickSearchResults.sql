@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_GetMLSListingsDetailsQuickSearchResults') IS NOT NULL
-	DROP PROCEDURE usp_CRM_GetMLSListingsDetailsQuickSearchResults
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_GetMLSListingsDetailsQuickSearchResults] --- 3,'fort'
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetMLSListingsDetailsQuickSearchResults] --- 3,'fort'
 	@IdAppUserContext INT
 	,@SearchTerm VARCHAR(30)
 	,@ResultCount INT = 5
@@ -84,6 +80,24 @@ BEGIN
 			,a.IdListing_Web AS Id
 		FROM [ext].[vw_IndBrokersG2_Endeca_ListingsByIdWebsite] a WITH (NOLOCK)
 		LEFT JOIN [ext].[vw_IndBrokersG2_Endeca_Listings] b WITH (NOLOCK) ON a.IdListing = b.IdListing
+			AND a.IdWebsite = @IdWebsite
+		WHERE b.addrdisplay LIKE '%' + @SearchTerm + '%'
+			OR b.IdMLS LIKE '%' + @SearchTerm + '%'
+			AND b.DataSourceType <> 640
+	END
+	ELSE IF @IdAccountGroup = 618
+	BEGIN
+		SELECT TOP (@ResultCount) (
+				CASE 
+					WHEN ISNULL(Address, '') = ''
+						THEN ''
+					ELSE Address + ', '
+					END
+				) + SUBSTRING(AddrCity, 0, CHARINDEX(':', AddrCity)) + ', ' + AddrStateAbbr + ', ' + AddrZip AS Title
+			,'' AS Subtitle
+			,a.IdListing_Web AS Id
+		FROM [ext].[vw_NYPortal_Endeca_ListingsByIdWebsite] a WITH (NOLOCK)
+		LEFT JOIN [ext].[vw_NYPortal_Endeca_Listings] b WITH (NOLOCK) ON a.IdListing = b.IdListing
 			AND a.IdWebsite = @IdWebsite
 		WHERE b.addrdisplay LIKE '%' + @SearchTerm + '%'
 			OR b.IdMLS LIKE '%' + @SearchTerm + '%'

@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_GetMLSListingsDocumentsQuickSearchResults') IS NOT NULL
-	DROP PROCEDURE usp_CRM_GetMLSListingsDocumentsQuickSearchResults
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_GetMLSListingsDocumentsQuickSearchResults] 
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetMLSListingsDocumentsQuickSearchResults] 
 	@IdAppUserContext INT
 	,@SearchTerm VARCHAR(30)
 	,@ResultCount INT = 5
@@ -110,6 +106,23 @@ BEGIN
 		LEFT JOIN [ext].[vw_IndBrokersG2_Endeca_Listings] b WITH (NOLOCK) ON a.IdListing = b.IdListing
 		WHERE b.DataSourceType <> 640
 	END
+	ELSE IF @IdAccountGroup = 618
+	BEGIN
+		SELECT TOP (@ResultCount) (
+				CASE 
+					WHEN ISNULL(b.Address, '') = ''
+						THEN ''
+					ELSE b.Address + ', '
+					END
+				) + SUBSTRING(b.AddrCity, 0, CHARINDEX(':', b.AddrCity)) + ', ' + b.AddrStateAbbr + ', ' + b.AddrZip AS Title
+			,'Document: ' + sr.DocumentName AS Subtitle
+			,sr.IdListing AS Id
+		FROM #SearchResults sr WITH (NOLOCK)
+		LEFT JOIN [ext].[vw_NYPortal_Endeca_ListingsByIdWebsite] a WITH (NOLOCK) ON sr.IdListing = a.IdListing_Web
+			AND a.IdWebsite = @IdWebsite
+		LEFT JOIN [ext].[vw_NYPortal_Endeca_Listings] b WITH (NOLOCK) ON a.IdListing = b.IdListing
+		WHERE b.DataSourceType <> 640
+	END
 	ELSE IF @IdAccountGroup = 279
 	BEGIN
 		SELECT TOP (@ResultCount) (
@@ -168,6 +181,7 @@ BEGIN
 	END
 END
 GO
+
 GRANT EXEC
 	ON [dbo].usp_CRM_GetMLSListingsDocumentsQuickSearchResults
 	TO [crm]

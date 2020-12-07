@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_GetContactListings') IS NOT NULL
-	DROP PROCEDURE usp_CRM_GetContactListings
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_GetContactListings] @IdLead INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetContactListings] @IdLead INT
 AS
 BEGIN
 	--08/21/15: Adjust DateCreated with UTC offset for display
@@ -73,9 +69,12 @@ BEGIN
 	LEFT JOIN dbo.Log_LeadRecordAssociationChange g ON b.IdLeadRecordAssociation = g.IdleadrecordAssociation
 	WHERE a.IdLead = @IdLead
 		AND g.IdleadrecordAssociation IS NULL
+		AND b.Message IS NOT NULL
 	ORDER BY b.DateCreated DESC
 END
+
 GO
+
 GRANT EXEC
 	ON [dbo].usp_CRM_GetContactListings
 	TO [crm]

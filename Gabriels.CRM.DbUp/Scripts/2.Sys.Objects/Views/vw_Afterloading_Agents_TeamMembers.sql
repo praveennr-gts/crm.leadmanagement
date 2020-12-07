@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('dbo.vw_Afterloading_Agents_TeamMembers') IS NOT NULL
-	DROP VIEW [dbo].[vw_Afterloading_Agents_TeamMembers]
-GO
-
-CREATE VIEW [dbo].[vw_Afterloading_Agents_TeamMembers]
+CREATE OR ALTER VIEW [dbo].[vw_Afterloading_Agents_TeamMembers]
 AS
 SELECT 
 		AdminGroupId			= AdminGroupId,		
@@ -61,6 +57,14 @@ SELECT
 		IdAgent					= IdAgent,
 		AgentTeamId				=  AgentTeamId 
 	FROM [ext].[vw_IndBrokersG3_Agents_TeamMembers]
-GO
 
+UNION
+
+SELECT 
+		AdminGroupId			= AdminGroupId,			
+		IdAccountGroup			= IdAccountGroup,
+		IdAgent					= IdAgent,
+		AgentTeamId				=  AgentTeamId 
+	FROM [ext].[vw_NYPortal_Agents_TeamMembers]
+GO
 

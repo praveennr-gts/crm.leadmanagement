@@ -1179,7 +1179,7 @@ namespace Gabriels.CRM.LeadManagement
 			try
 			{
 				string strSqlProcedureLog = "usp_CRM_GetLeadReferrals " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-				ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
+				ExceptionLogger.LogInfo(new CRMException(strSqlProcedureLog));
 				DataSet leadreferrals = DbHelperSQL.RunProcedure("usp_CRM_GetLeadReferrals", parameters, "lrInfo");
 				if (leadreferrals.Tables.Count > 0)
 				{
@@ -1307,7 +1307,7 @@ namespace Gabriels.CRM.LeadManagement
 				parameters.Add(p);
 
 				string strSqlProcedureLog = "usp_CRM_AddLeadReferral " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-				ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
+				ExceptionLogger.LogInfo(new CRMException(strSqlProcedureLog));
 
 				int RowsAffected = 0;
 				DbHelperSQL.RunProcedure("usp_CRM_AddLeadReferral", parameters.ToArray(), out RowsAffected);
@@ -1332,7 +1332,7 @@ namespace Gabriels.CRM.LeadManagement
 			try
 			{
 				string strSqlProcedureLog = "usp_CRM_AddLeadReferralSources " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-				ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
+				ExceptionLogger.LogInfo(new CRMException(strSqlProcedureLog));
 
 				int RowsAffected = 0;
 				DbHelperSQL.RunProcedure("usp_CRM_AddLeadReferralSource", parameters.ToArray(), out RowsAffected);

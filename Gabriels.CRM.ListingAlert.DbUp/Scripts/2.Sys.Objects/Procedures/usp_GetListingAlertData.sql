@@ -59,7 +59,9 @@ BEGIN
 		,CASE WHEN la.IdAccountGroup = 605 AND (b.Address <> b.DisplayAddress)  THEN b.Address
 			WHEN la.IdAccountGroup = 605 AND (b.Address = b.DisplayAddress)   THEN ''	
 			ELSE b.Address END AS 'Address'
-		,CASE WHEN la.IdAccountGroup = 605 THEN ISNULL(b.AddrNeighborhood,b.AddrCity) ELSE b.AddrCity END AS 'AddrCity'
+		,CASE WHEN la.IdAccountGroup = 605 THEN ISNULL(b.AddrNeighborhood,b.AddrCity) 
+			  WHEN la.IdAccountGroup = 618 AND b.AddrCity = 'New York' THEN 'Manhattan'		
+		ELSE b.AddrCity END AS 'AddrCity'
 		,b.AddrStateAbbr
 		,b.AddressFormatted
 		,b.AddrZip
@@ -191,10 +193,10 @@ BEGIN
 		AND la.IdTemplate <> 0
 	ORDER BY CASE WHEN la.IdAccountGroup = 605 THEN a.IdCampaign  END ASC,
 				CASE WHEN la.IdAccountGroup = 605 THEN b.Price  END DESC,
+				CASE WHEN la.IdAccountGroup = 618 THEN b.Price END DESC,
 				CASE WHEN la.IdAccountGroup <> 605 THEN a.IdCampaign  END ASC
 END
 GO
 GRANT EXEC
 	ON [dbo].usp_GetListingAlertData
 	TO [crm]
-

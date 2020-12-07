@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_ReassignLead') IS NOT NULL
-	DROP PROCEDURE usp_CRM_ReassignLead
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_ReassignLead] @IdLead INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_ReassignLead] @IdLead INT
 	,@IdAgent NVARCHAR(50)
 	,@Comments NVARCHAR(MAX) = NULL
 	,@ActivityType INT = 1
@@ -340,13 +336,17 @@ BEGIN
 					,-- IdAccount - int
 					@ContactMobile
 					,-- ToPhoneNumbers - varchar(max)
-					'[New Lead] ' + ISNULL(b.Firstname, '') + ' ' + ISNULL(b.LastName, '') + ' / ' + b.Email + ' / ' + b.Phone
+					'[New Lead] ' + ISNULL(b.Firstname, '') + ' ' + ISNULL(b.LastName, '') + ' / ' + ISNULL(c.Email, '') + ' / ' + ISNULL(d.Phone, '')
 					,-- Body - varchar(max)
 					@ActionUrl
 					,-- Attachments - varchar(max)
 					0 -- ProcessStatus - int
 				FROM dbo.Lead a WITH (NOLOCK)
 				INNER JOIN dbo.Contact b WITH (NOLOCK) ON b.IdContact = a.IdContact
+				LEFT JOIN ContactEmails c ON b.IdContact = c.IdContact
+					AND c.[PRIMARY] = 1
+				LEFT JOIN ContactPhones d ON b.IdContact = d.IdContact
+					AND d.[PRIMARY] = 1
 				WHERE a.IdLead = @IdLead
 			END
 
@@ -397,7 +397,6 @@ BEGIN
 			,@Comments = 'Automated Lead Routing Canceled. Agent was assigned manually.'
 	END
 END
-
 GO
 
 GRANT EXEC

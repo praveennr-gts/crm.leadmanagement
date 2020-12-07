@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_GetDECityRealtyUsers') IS NOT NULL
-	DROP PROCEDURE usp_CRM_GetDECityRealtyUsers
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_GetDECityRealtyUsers] @IdAppUserContext INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetDECityRealtyUsers] @IdAppUserContext INT
 	,@SearchTerm VARCHAR(50) = NULL
 	,@MaxNoOfAgents INT = 50
 AS
@@ -36,7 +32,7 @@ BEGIN
 	INNER JOIN dbo.Roles R WITH (NOLOCK) ON AR.IdRole = R.IdRole
 	WHERE R.IdWebsite = @IdWebsite
 		AND AC.Active = 'Y'
-		AND AC.DefaultContext = 1
+		AND(AC.ActiveContext = 1 OR AC.DefaultContext = 1)
 		AND R.RoleName IN (
 			'City Realty Consultant'
 			,'City Realty Manager'
@@ -52,12 +48,13 @@ BEGIN
 	INNER JOIN dbo.Roles R WITH (NOLOCK) ON AR.IdRole = R.IdRole
 	WHERE R.IdWebsite = @IdWebsite
 		AND AC.Active = 'Y'
-		AND AC.DefaultContext = 1
+		AND(AC.ActiveContext = 1 OR AC.DefaultContext = 1)
 		AND R.RoleName IN (
 			'City Realty Consultant'
 			,'City Realty Manager'
 			)
 END
+
 GO
 
 GRANT EXEC

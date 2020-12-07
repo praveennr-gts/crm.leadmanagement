@@ -13,9 +13,9 @@ namespace Gabriels.CRM.LeadService
 			if (HttpContext.Current != null)
 			{
 				var requestQueryString = HttpContext.Current.Request.QueryString;
-				if (requestQueryString.HasKeys() && !string.IsNullOrEmpty(requestQueryString["idWebsite"]))
+				if (requestQueryString.HasKeys() && !string.IsNullOrEmpty(requestQueryString["IdWebsite"]))
 				{
-					int.TryParse(requestQueryString["idWebsite"], out idWebsite);
+					int.TryParse(requestQueryString["IdWebsite"], out idWebsite);
 				}
 			}
 
@@ -23,7 +23,8 @@ namespace Gabriels.CRM.LeadService
 			{
 				Website = new Website
 				{
-					IdWebsite = idWebsite
+					IdWebsite = idWebsite,
+					ClientIdWebsite = idWebsite
 				}
 			};
 		}

@@ -390,7 +390,7 @@ BEGIN
 
 	EXEC [usp_GetContactAddressByIdContact] @IdContact
 
-	EXEC usp_GetContactListingsByIdcontact @IdContact
+	EXEC usp_GetContactListingsByIdContact @IdContact
 
 	EXEC usp_GetContactFamilyMembersByIdContact @IdContact
 

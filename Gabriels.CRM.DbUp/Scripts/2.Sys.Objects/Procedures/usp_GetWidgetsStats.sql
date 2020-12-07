@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_GetWidgetsStats') IS NOT NULL
-	DROP PROCEDURE usp_GetWidgetsStats
-GO
-
-CREATE PROCEDURE [dbo].[usp_GetWidgetsStats] @IdAppUserContext INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_GetWidgetsStats] @IdAppUserContext INT
 AS
 BEGIN
 	DECLARE @IdAccount INT
@@ -119,6 +115,15 @@ BEGIN
 		INNER JOIN ext.vw_DE_Endeca_ListingsByIdWebsite b ON a.IdListing = b.IdListing
 			AND b.idwebsite = @IdWesite
 		INNER JOIN ext.vw_DE_Endeca_ListingsAgents c ON b.IdListing_Web = c.IdListing_Web
+			AND c.FieldName = 'IdAgents'
+		WHERE a.DataSourceType = 640
+			AND c.Value LIKE '%' + @IdAgent + '%'
+	ELSE IF @IdAccountGroup = 618
+		SELECT @NewExclusiveListingsCount = Count(*)
+		FROM ext.vw_NYPortal_Endeca_Listings a
+		INNER JOIN ext.vw_NYPortal_Endeca_ListingsByIdWebsite b ON a.IdListing = b.IdListing
+			AND b.idwebsite = @IdWesite
+		INNER JOIN ext.vw_NYPortal_Endeca_ListingsAgents c ON b.IdListing_Web = c.IdListing_Web
 			AND c.FieldName = 'IdAgents'
 		WHERE a.DataSourceType = 640
 			AND c.Value LIKE '%' + @IdAgent + '%'
