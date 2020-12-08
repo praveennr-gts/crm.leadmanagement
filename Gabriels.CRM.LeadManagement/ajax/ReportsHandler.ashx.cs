@@ -83,7 +83,7 @@ namespace LeadManagement.ajax
 					catch (Exception ex)
 					{
 						ExceptionLogger.LogException(new CRMException(
-							$"RunReport {LeadManagementHelper.Serialize(ActionParameters)}", ex));
+							$"RunReport {LeadManagementHelper.Serialize(ActionParameters.GetParameters())}", ex));
 
 						var message = ex is AuthorizationException
 							? "User has no permissions to view report."
@@ -183,7 +183,7 @@ namespace LeadManagement.ajax
 					catch (Exception ex)
 					{
 						ExceptionLogger.LogException(new CRMException(
-							$"ToCSV {LeadManagementHelper.Serialize(ActionParameters)}", ex));
+							$"ToCSV {LeadManagementHelper.Serialize(ActionParameters.GetParameters())}", ex));
 						returnValue = string.Empty;
 					}
 

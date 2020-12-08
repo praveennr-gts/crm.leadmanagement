@@ -189,7 +189,7 @@ namespace LeadManagement.ajax
 					catch (Exception ex)
 					{
 						ExceptionLogger.LogException(new CRMException(
-							$"GetContacts {LeadManagementHelper.Serialize(ActionParameters)}", ex));
+							$"GetContacts {LeadManagementHelper.Serialize(ActionParameters.GetParameters())}", ex));
 						return new ProcessActionResult
 						{
 							Status = false,
@@ -310,7 +310,7 @@ namespace LeadManagement.ajax
 					catch (Exception ex)
 					{
 						ExceptionLogger.LogException(new CRMException(
-							$"GetWizardContext {LeadManagementHelper.Serialize(ActionParameters)}", ex));
+							$"GetWizardContext {LeadManagementHelper.Serialize(ActionParameters.GetParameters())}", ex));
 						return new ProcessActionResult
 						{
 							Status = false,
