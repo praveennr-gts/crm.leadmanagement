@@ -133,5 +133,7 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Account
 		public ListingsQueryType PrivateListingsQueryAccountFilterType { get; set; }
 
 		public IEnumerable<int> RegionalIdClientsForListings { get; set; }
+
+		public int Year { get; set; }
 	}
 }

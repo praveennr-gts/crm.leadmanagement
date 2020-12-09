@@ -230,5 +230,11 @@ namespace Gabriels.CRM.DataAccessLayer.Templates
 			return await QueryAsync<TemplateSharingRuleInfo>("usp_CRM_GetEmailTemplateShare",
 				new { IdAppUserContext = idAppUserContext, IdTemplate = idTemplate });
 		}
+
+		public async Task<string> GetTemplateFooterHtmlAsync(int idAppUserContext)
+		{
+			return await QueryFirstOrDefaultAsync<string>("usp_CRM_GetTemplateFooterHtml",
+				new { IdAppUserContext = idAppUserContext });
+		}
 	}
 }
