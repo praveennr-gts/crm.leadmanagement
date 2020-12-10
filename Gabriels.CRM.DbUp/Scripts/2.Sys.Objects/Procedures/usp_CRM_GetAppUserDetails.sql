@@ -48,7 +48,7 @@ BEGIN
 	IF NOT EXISTS (
 			SELECT 1
 			FROM Configuration_WebsitePrimaryAccount
-			WHERE IdWebsite = @IdWebsite
+			WHERE (IdWebsite = @IdWebsite OR IdWebsite = @ClientIdWebsite)
 			)
 	BEGIN
 		SET @NonPrimaryClientCheck = 1
