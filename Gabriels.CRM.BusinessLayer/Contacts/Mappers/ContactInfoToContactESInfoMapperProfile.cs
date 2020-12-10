@@ -136,7 +136,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 
 			CreateMap<RenterPreferenceInfo, RenterESInfo>()
 				.ForMember(dst => dst.ListingPreferences, map => map.ResolveUsing(
-					src => src.ListingPreferences ?? new System.Collections.Generic.List<ListingPreferenceInfo>()));
+					src => src.ListingPreferences ?? new System.Collections.Generic.List<ListingPreferenceInfo>()))
+				.ForMember(dst => dst.Budget, map => map.ResolveUsing(
+					src => src.Budget));
 
 			CreateMap<LandlordPreferenceInfo, LandlordESInfo>()
 				.ForMember(dst => dst.ListingPreferences, map => map.ResolveUsing(

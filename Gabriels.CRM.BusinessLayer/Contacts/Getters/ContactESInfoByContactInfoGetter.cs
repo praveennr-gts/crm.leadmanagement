@@ -70,16 +70,13 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Getters
 				CommercialBuyer = dbContactInfo.Preference != null
 					? Mapper.Map<CommercialBuyerESInfo>(dbContactInfo.Preference)
 					: new CommercialBuyerESInfo(),
-				Seller = dbContactInfo.SellerPreference?.ListingPreferences != null &&
-				         dbContactInfo.SellerPreference.ListingPreferences.Any()
+				Seller = dbContactInfo.SellerPreference != null
 					? Mapper.Map<SellerESInfo>(dbContactInfo.SellerPreference)
 					: null,
-				Renter = dbContactInfo.RenterPreference?.ListingPreferences != null &&
-				         dbContactInfo.RenterPreference.ListingPreferences.Any()
+				Renter = dbContactInfo.RenterPreference != null
 					? Mapper.Map<RenterESInfo>(dbContactInfo.RenterPreference)
 					: null,
-				Landlord = dbContactInfo.LandlordPreference?.ListingPreferences != null &&
-				           dbContactInfo.LandlordPreference.ListingPreferences.Any()
+				Landlord = dbContactInfo.LandlordPreference != null
 					? Mapper.Map<LandlordESInfo>(dbContactInfo.LandlordPreference)
 					: null
 			};
