@@ -63,6 +63,7 @@ BEGIN
 					OR (
 						IdAccount = 0
 						AND @NonPrimaryClientCheck = 1
+						AND (@IdAccountgroup = 526 and @IdAccount  <> 798)
 						)
 					)
 			) = 'true'
