@@ -2,7 +2,7 @@
 {
 	public class AlertType
 	{
-		public int IdAlertTypes { get; set; }
+		public int IdAlertType { get; set; }
 		public string Name { get; set; }
 	}
 }

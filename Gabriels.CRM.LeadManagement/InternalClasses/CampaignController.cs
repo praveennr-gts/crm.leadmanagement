@@ -499,7 +499,7 @@ namespace Gabriels.CRM.LeadManagement
             List<IntValue> idContacts,
             int frequency,
 			int idTemplate, 
-			int alertType,
+			int idAlertType,
             string serializedSearchParameters,
             bool? active
         )
@@ -513,7 +513,7 @@ namespace Gabriels.CRM.LeadManagement
                 new SqlParameter("@SerializedSearchParameters", serializedSearchParameters),
                 new SqlParameter("@IdAccountGroup", idAccountGroup),
 				new SqlParameter("@IdTemplate", idTemplate),
-				new SqlParameter("@AlertType", alertType),
+				new SqlParameter("@IdAlertType", idAlertType),
 				new SqlParameter("@CreatedBy", createdBy),
                 new SqlParameter("@Active", active),
             };
