@@ -48,7 +48,7 @@ BEGIN
 	IF NOT EXISTS (
 			SELECT 1
 			FROM Configuration_WebsitePrimaryAccount
-			WHERE IdWebsite = @IdWebsite
+			WHERE (IdWebsite = @IdWebsite OR IdWebsite = @ClientIdWebsite)
 			)
 	BEGIN
 		SET @NonPrimaryClientCheck = 1
@@ -63,7 +63,6 @@ BEGIN
 					OR (
 						IdAccount = 0
 						AND @NonPrimaryClientCheck = 1
-						AND (@IdAccountgroup = 526 and @IdAccount  <> 798)
 						)
 					)
 			) = 'true'
