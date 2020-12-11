@@ -72,7 +72,10 @@ namespace LeadManagement.ajax
 					try
 					{
 						var idReport = ActionParameters.GetInt("IdReport");
+						ExceptionLogger.LogInfo(new CRMException($"RunReport {idReport}"));
+
 						var rd = ReportController.RunReport(idReport, ActionParameters);
+
 						return new ProcessActionResult
 						{
 							Data = new {reportData = rd},
