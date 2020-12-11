@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Utility_GetAgentTemplateTokensByIdContactsForDrip') IS NOT NULL
-	DROP PROCEDURE usp_Utility_GetAgentTemplateTokensByIdContactsForDrip
-GO
-
-CREATE PROCEDURE [dbo].[usp_Utility_GetAgentTemplateTokensByIdContactsForDrip] @IdContacts IntTVP READONLY
+CREATE OR ALTER PROCEDURE [dbo].[usp_Utility_GetAgentTemplateTokensByIdContactsForDrip] @IdContacts IntTVP READONLY
 	,@IdDripEmail INT
 AS
 BEGIN
@@ -317,6 +313,7 @@ BEGIN
 					ELSE @AgentPhoto
 					END
 			END
+		,[Year] = DATEPART(YYYY, GETDATE())
 	FROM dbo.Contact a WITH (NOLOCK)
 	INNER JOIN @IdContacts X ON a.IdContact = X.Value
 	LEFT JOIN dbo.Cache_Agent b WITH (NOLOCK) ON ISNULL(@IdAgent, a.IdAgent) = b.IdAgent --Use @IdAgent's info for sender when not NULL  
