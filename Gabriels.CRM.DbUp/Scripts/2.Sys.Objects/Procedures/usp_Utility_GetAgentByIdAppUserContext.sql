@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Utility_GetAgentByIdAppUserContext') IS NOT NULL
-	DROP PROCEDURE usp_Utility_GetAgentByIdAppUserContext
-GO
-
-CREATE PROCEDURE [dbo].[usp_Utility_GetAgentByIdAppUserContext] @IdAppUserContext INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_Utility_GetAgentByIdAppUserContext] @IdAppUserContext INT
 	,@IdAgent VARCHAR(50) = NULL
 AS
 BEGIN
@@ -40,10 +36,11 @@ DECLARE @CreatorIdAppUser INT
 			OR dbo.[udf_IsUserAuthorizedByContext](@CreatorAppUserContext, 'send-eblast-behalf-single-agent') = 1
 		BEGIN
 			SELECT @IdAgentAuthenticationToken = AuthenticationToken
-			FROM AppUser WITH (NOLOCK)
+			FROM dbo.vw_AppUser_AppUserContexts WITH (NOLOCK)
 			WHERE IdAccountGroup = @CreatorIdAccountGroup
 				AND dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @CreatorIdAccount
-				AND IdRecord = @IdAgent
+				AND IdAgent = @IdAgent
+				AND DefaultContext = 1
 
 			IF ISNULL(@IdAgentAuthenticationToken, '') <> ''
 				SET @AuthenticationToken = @IdAgentAuthenticationToken

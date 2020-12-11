@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_RemoveInactiveUserData') IS NOT NULL
-	DROP PROCEDURE usp_CRM_RemoveInactiveUserData
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_RemoveInactiveUserData] @IdAppuser INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_RemoveInactiveUserData] @IdAppuser INT
 	,@IdAccountGroup INT
 	,@IdAccount INT
 	,@IdAgent VARCHAR(50)
@@ -21,7 +17,7 @@ BEGIN
 
 		SET @Recordtype = (
 				SELECT RecordType
-				FROM Appuser
+				FROM dbo.vw_AppUser_AppUserContexts
 				WHERE IdAppuser = @IdAppuser
 				)
 

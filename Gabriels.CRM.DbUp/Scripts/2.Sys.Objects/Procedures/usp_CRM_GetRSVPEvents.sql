@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_GetRSVPEvents') IS NOT NULL
-	DROP PROCEDURE usp_CRM_GetRSVPEvents
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_GetRSVPEvents]
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetRSVPEvents]
 	@IdAccountGroup INT,
 	@IdAccount INT,
 	@IdAgent VARCHAR(50) = NULL,
@@ -37,8 +33,8 @@ FROM AppUser_Contexts WHERE IdAppUserContext=@IdAppUserContext
 		FROM dbo.RSVPEvent a
 		LEFT JOIN (SELECT IdRSVPEvent, COUNT(*) AS CNT 
 		FROM dbo.CalendarEvent ca
-				LEFT JOIN dbo.AppUser au
-					ON ca.IdAppUser=au.IdAppUser
+				LEFT JOIN dbo.vw_AppUser_AppUserContexts au
+					ON ca.IdAppUser=au.IdAppUser AND au.DefaultContext = 1
 		WHERE au.IdAccountGroup = @IdAccountGroup
 		AND IdEventStatus >= 0
 		GROUP BY IdRSVPEvent) b ON a.IdRSVPEvent = b.IdRSVPEvent
@@ -58,8 +54,8 @@ FROM AppUser_Contexts WHERE IdAppUserContext=@IdAppUserContext
 		FROM dbo.RSVPEvent a
 		LEFT JOIN (SELECT IdRSVPEvent, COUNT(*) AS CNT 
 		FROM dbo.CalendarEvent ca
-				LEFT JOIN dbo.AppUser au
-					ON ca.IdAppUser=au.IdAppUser
+				LEFT JOIN dbo.vw_AppUser_AppUserContexts au
+					ON ca.IdAppUser=au.IdAppUser AND au.DefaultContext = 1
 		WHERE au.IdAccountGroup = @IdAccountGroup
 		AND IdEventStatus >= 0
 		GROUP BY IdRSVPEvent) b ON a.IdRSVPEvent = b.IdRSVPEvent		

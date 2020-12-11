@@ -998,14 +998,6 @@ BEGIN
 		AND T.IdAccount = TM.IdAccount
 		AND T.IdAccountGroup = TM.IdAccountGroup
 	WHERE T.Active = 'N'
- 
-	UPDATE T
-	SET T.Name = TM.Name
-	FROM Team T
-	INNER JOIN @Teams TM ON T.IdTeam = TM.IdTeam
-		AND T.IdAccountGroup = TM.IdAccountGroup
-	WHERE T.Active = 'Y'
-	 AND ISNULL(T.Name,'') <> ISNULL(TM.Name,'')
 
 	INSERT INTO Team (
 		IdAccount
@@ -1092,7 +1084,7 @@ BEGIN
 	INTO #DETeamLeaders
 	FROM Team a
 	INNER JOIN TeamAgentAssociation b ON a.IdTeam = b.IdTeam
-	INNER JOIN Appuser c ON b.IdAgent = c.IdRecord
+	INNER JOIN dbo.AppUser_Contexts c ON b.IdAgent = c.IdAgent AND c.IsDefault = 1
 	WHERE a.IdAccountGroup = 526
 		AND a.active = 'Y'
 		AND b.IsTeamLeader = 'Y'

@@ -292,8 +292,8 @@ BEGIN
 									THEN 'Admin'
 								ELSE ISNULL(LTRIM(RTRIM(ISNULL(Ap.FirstName, '') + ' ' + ISNULL(Ap.LastName, ''))), 'Admin')
 								END
-						FROM dbo.AppUser ap
-						WHERE IdAppUser = @IdAppUser
+						FROM dbo.vw_AppUser_AppUserContexts ap
+						WHERE IdAppUser = @IdAppUser AND DefaultContext = 1
 
 						-------------------------------------------------------------------------------------------------------------------------------
 						--- Replace Template Token Values

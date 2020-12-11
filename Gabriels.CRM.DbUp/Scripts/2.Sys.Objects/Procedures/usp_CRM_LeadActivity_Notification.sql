@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_LeadActivity_Notification') IS NOT NULL
-	DROP PROCEDURE usp_CRM_LeadActivity_Notification
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_LeadActivity_Notification] @IdAccountGroup INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_LeadActivity_Notification] @IdAccountGroup INT
 	,@IdAccount INT
 	,@IdActivity INT
 	,@IdContact INT	
@@ -187,17 +183,19 @@ BEGIN
 
 		INSERT INTO #Recipients
 		SELECT Email
-		FROM AppUser
+		FROM dbo.vw_AppUser_AppUserContexts
 		WHERE IdAccountGroup = @IdAccountGroup
-			AND IdRecord = @IdAgent AND IdAppUser <> @ActivityIdAppUser
+			AND IdAgent = @IdAgent AND IdAppUser <> @ActivityIdAppUser
+			AND DefaultContext = 1
 		
 		UNION
 		
 		SELECT Email
-		FROM AppUser A
+		FROM dbo.vw_AppUser_AppUserContexts A
 		INNER JOIN ContactSecondaryOwners CS ON A.IdAppUser = CS.IdAppUser			
 		WHERE A.IdAccountGroup = @IdAccountGroup
 			AND CS.IdContact = @IdContact AND A.IdAppUser <> @ActivityIdAppUser
+			AND DefaultContext = 1
 
 		SET @ToAddress = STUFF((
 					SELECT ',' + Email

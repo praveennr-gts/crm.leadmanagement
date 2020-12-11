@@ -22,9 +22,9 @@ BEGIN
 	WHERE IdAppUserContext = @IdAppUserContext
 
 	SELECT TOP (@MaxNoOfAgents) a.FirstName + ' ' + a.LastName AS AgentName
-		,a.IdRecord AS IdAgent
-	FROM AppUser a
-	INNER JOIN TeamAgentAssociation b ON a.IdRecord = b.IdAgent
+		,a.IdAgent AS IdAgent
+	FROM dbo.vw_AppUser_AppUserContexts a
+	INNER JOIN TeamAgentAssociation b ON a.IdAgent = b.IdAgent
 	INNER JOIN Team c ON b.IdTeam = c.IdTeam
 	WHERE c.Active = 'Y'
 		AND a.Active = 'Y'
@@ -39,6 +39,7 @@ BEGIN
 			ISNULL(@SearchTerm, '') = ''
 			OR a.FirstName + ' ' + a.LastName LIKE '%' + @SearchTerm + '%'
 			)
+		AND a.DefaultContext = 1
 END
 GO
 

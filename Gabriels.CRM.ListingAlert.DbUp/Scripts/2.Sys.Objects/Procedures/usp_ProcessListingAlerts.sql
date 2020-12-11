@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_ProcessListingAlerts') IS NOT NULL
-	DROP PROCEDURE [usp_ProcessListingAlerts]
-GO
-
-CREATE PROCEDURE [dbo].[usp_ProcessListingAlerts]
+CREATE OR ALTER PROCEDURE [dbo].[usp_ProcessListingAlerts]
 AS
 BEGIN
 	SET NOCOUNT ON;
@@ -232,8 +228,9 @@ BEGIN
 	INNER JOIN [ext].[vw_Contact] e ON d.IdContact = e.IdContact
 	INNER JOIN [ext].[vw_ContactEmails] ce ON e.IdContact = ce.IdContact
 		AND ce.[Primary] = 1
-	LEFT JOIN [ext].[vw_AppUser] c ON e.IdAccountGroup = c.IdAccountGroup
-		AND e.IdAgent = c.IdRecord
+	LEFT JOIN [ext].[vw_AppUser_AppUserContexts] c ON e.IdAccountGroup = c.IdAccountGroup
+		AND e.IdAgent = c.IdAgent
+		AND c.DefaultContext = 1
 		AND c.Active = 'Y'
 	INNER JOIN [ext].[vw_Cache_ParentAccounts] f ON e.IdAccountGroup = f.IdAccountGroup
 		AND e.IdAccount = f.IdAccount
@@ -263,6 +260,67 @@ BEGIN
 				AND Frequency = 0
 				)
 			);
+
+	SELECT *
+	INTO #RegionWebsites
+	FROM (
+		SELECT RegionIdWebsite
+			,Idwebsite
+		FROM ext.VW_Regions
+		WHERE IdWebsite = 170
+		
+		UNION ALL
+		
+		SELECT 170
+			,170
+		) T
+
+	INSERT INTO Process_ListingAlert (
+		DateProcessed
+		,IdCampaign
+		,IdWebsite
+		,WebsiteUrl
+		,IdAccountGroup
+		,IdAccount
+		,IdContact
+		,Idlead
+		,ContactName
+		,ContactEmail
+		,ContactIdagent
+		,ContactAgentName
+		,ContactAgentEmail
+		,ContactAgentWebsite
+		,CampaignCreatedBy
+		,Frequency
+		,SerializedFilters
+		,SerializedSearchParameters
+		,IsProcessed
+		)
+	SELECT P.DateProcessed
+		,P.IdCampaign
+		,T1.RegionIdWebsite
+		,P.WebsiteUrl
+		,P.IdAccountGroup
+		,P.IdAccount
+		,P.IdContact
+		,P.Idlead
+		,P.ContactName
+		,P.ContactEmail
+		,P.ContactIdagent
+		,P.ContactAgentName
+		,P.ContactAgentEmail
+		,P.ContactAgentWebsite
+		,P.CampaignCreatedBy
+		,P.Frequency
+		,P.SerializedFilters
+		,P.SerializedSearchParameters
+		,P.IsProcessed
+	FROM Process_ListingAlert P
+	INNER JOIN #RegionWebsites T1 ON 1 = 1
+	INNER JOIN #RegionWebsites T2 ON T2.RegionIdWebsite = P.IdWebsite
+	LEFT JOIN Process_ListingAlert TM ON P.IdCampaign = TM.IdCampaign
+		AND T1.RegionIdWebsite = TM.IdWebsite
+	WHERE TM.IdCampaign IS NULL
 
 	INSERT INTO Process_ListingAlert (
 		DateProcessed
@@ -313,7 +371,8 @@ BEGIN
 		,SerializedSearchParameters = SerializedSearchParameters
 		,IsProcessed = 0
 	FROM ListingAlerts b
-	LEFT JOIN ext.vw_AppUser a ON a.IdAppUser = b.IdAppUser
+	LEFT JOIN ext.vw_AppUser_AppUserContexts a ON a.IdAppUser = b.IdAppUser
+		AND a.DefaultContext = 1
 	LEFT JOIN [ext].[vw_Cache_ParentAccounts] f ON b.IdAccountGroup = f.IdAccountGroup
 		AND f.IdAccount = CASE 
 			WHEN b.IdAccount IS NULL
@@ -343,5 +402,5 @@ GO
 
 GRANT EXEC
 	ON [usp_ProcessListingAlerts]
-	TO crm
+	TO CRM
 GO

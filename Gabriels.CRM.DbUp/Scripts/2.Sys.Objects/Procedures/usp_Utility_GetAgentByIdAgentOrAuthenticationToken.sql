@@ -26,8 +26,9 @@ BEGIN
 			,@CreatorIdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
 			,@CreatorIdAccountGroup = IdAccountGroup
 			,@CreatorAccountHierarchy  = AccountHierarchy
-		FROM dbo.AppUser WITH (NOLOCK)
+		FROM dbo.vw_AppUser_AppUserContexts WITH (NOLOCK)
 		WHERE AuthenticationToken = @AuthenticationToken
+		AND DefaultContext = 1
 
 		SELECT @CreatorAppUserContext = IdAppUserContext
 		FROM dbo.AppUser_Contexts WITH (NOLOCK)
@@ -37,10 +38,10 @@ BEGIN
 			OR dbo.[udf_IsUserAuthorizedByContext](@CreatorAppUserContext, 'send-eblast-behalf-single-agent') = 1
 		BEGIN
 			SELECT @IdAgentAuthenticationToken = AuthenticationToken
-			FROM AppUser WITH (NOLOCK)
+			FROM dbo.vw_AppUser_AppUserContexts WITH (NOLOCK)
 			WHERE IdAccountGroup = @CreatorIdAccountGroup
 				AND (dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @CreatorIdAccount OR AccountHierarchy LIKE @CreatorAccountHierarchy + '%')
-				AND IdRecord = @IdAgent
+				AND IdAgent = @IdAgent AND DefaultContext = 1
 
 			IF ISNULL(@IdAgentAuthenticationToken, '') <> ''
 				SET @AuthenticationToken = @IdAgentAuthenticationToken
@@ -530,9 +531,9 @@ s have earned us a reputation as skilled property consultants with an effective 
 							END
 					END
 			FROM dbo.Cache_Agent a WITH (NOLOCK)
-			LEFT JOIN AppUser b WITH (NOLOCK) ON a.IdAccount = b.IdAccount
+			LEFT JOIN dbo.vw_AppUser_AppUserContexts b WITH (NOLOCK) ON a.IdAccount = b.IdAccount
 				AND a.IdAccountGroup = b.IdAccountGroup
-				AND a.IdAgent = b.IdRecord
+				AND a.IdAgent = b.IdAgent AND b.DefaultContext = 1
 			LEFT JOIN dbo.Cache_ZillowReview c WITH (NOLOCK) ON b.IdAppUser = c.IdAppUser
 			LEFT JOIN dbo.vw_CMS_WebsiteURLsPerId CW WITH (NOLOCK) ON a.IdWebsite = CW.IdWebsite
 				AND CW.IsDefault = 1

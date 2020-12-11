@@ -4,14 +4,12 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_GetAppUserContexts') IS NOT NULL
-	DROP PROCEDURE usp_CRM_GetAppUserContexts
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_GetAppUserContexts] @IdAppUser INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetAppUserContexts] @IdAppUser INT
 AS
 BEGIN
 	SET NOCOUNT ON;
+
+	DECLARE @WebsiteAccountHierarchy NVARCHAR(200)
 
 	SELECT c.IdAppUserContext
 		,c.IdAppUser		
@@ -34,16 +32,31 @@ BEGIN
 	INNER JOIN Permissions p WITH (NOLOCK) ON rp.IdPermission = p.IdPermission
 	WHERE c.IdAppUser = @IdAppUser
 
+
+	SELECT @WebsiteAccountHierarchy = CA.AccountHierarchy
+	FROM dbo.AppUser_Contexts AC INNER JOIN dbo.Cache_ParentAccounts CP ON AC.IdAccountGroup = CP.IdAccountGroup AND AC.IdAccount = CP.IdAccount
+	INNER JOIN dbo.Cache_Websites_AccountHierarchy CA ON CP.IdWebsite = CA.IdWebsite 
+	WHERE AC.IsDefault = 1 AND AC.IdAppUser = @IdAppUser
+
 	SELECT AC.IdAppUserContext
-		,AA.IdAccountGroup
-		,AA.IdAccount		
-		,AA.AccountHierarchy
-	FROM AppUser_Contexts AC WITH (NOLOCK)
-	LEFT JOIN AppUser_Contexts_Accounts AA WITH (NOLOCK) ON AC.IdAppUserContext = AA.IdAppUserContext
+		,AC.IdAccountGroup
+		,AC.IdAccount		
+		,AC.AccountHierarchy
+	FROM AppUser_Contexts AC WITH (NOLOCK)	
 	WHERE AC.IdAppUser = @IdAppUser
+
+	UNION
+
+	SELECT AC.IdAppUserContext
+		,AC.IdAccountGroup
+		,AC.IdAccount		
+		,@WebsiteAccountHierarchy
+	FROM AppUser_Contexts AC WITH (NOLOCK)	
+	WHERE AC.IdAppUser = @IdAppUser 
+	AND AC.RecordType = 2
+
+
 END
-
-
 GO
 
 GRANT EXEC

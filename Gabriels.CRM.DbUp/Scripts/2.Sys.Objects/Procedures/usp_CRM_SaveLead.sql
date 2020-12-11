@@ -1709,27 +1709,30 @@ BEGIN
 				INNER JOIN dbo.Contact b WITH (NOLOCK) ON a.IdContact = b.IdContact
 				WHERE a.IdLead = @IdLead
 
-				SELECT @IdAdminUser = IdRecord
-				FROM dbo.AppUser WITH (NOLOCK)
+				SELECT @IdAdminUser = IdAgent
+				FROM dbo.vw_AppUser_AppUserContexts WITH (NOLOCK)
 				WHERE IdAccount = @PrimaryAccount
 					AND IdAccountGroup = @IdAccountGroup
 					AND RecordType = 3
+					AND DefaultContext = 1
 
 				IF @IdAgent = ''
 					SELECT @ContactMobile = ISNULL(ContactMobile, '')
-					FROM dbo.AppUser WITH (NOLOCK)
+					FROM dbo.vw_AppUser_AppUserContexts WITH (NOLOCK)
 					WHERE IdAccountGroup = @IdAccountGroup
-						AND IdRecord = @IdAdminUser
+						AND IdAgent = @IdAdminUser
 						AND IdNotificationPreference & 2 = 2
+						AND DefaultContext = 1
 				ELSE
 					SELECT @ContactMobile = CASE 
 							WHEN IdNotificationPreference & 2 = 2
 								THEN ISNULL(ContactMobile, '')
 							ELSE ''
 							END
-					FROM dbo.AppUser WITH (NOLOCK)
+					FROM dbo.vw_AppUser_AppUserContexts WITH (NOLOCK)
 					WHERE IdAccountGroup = @IdAccountGroup
-						AND IdRecord = @IdAgent
+						AND IdAgent = @IdAgent
+						AND DefaultContext = 1
 
 				SELECT @IdNotificationPreference = ISNULL(IdNotificationPreference, 0)
 				FROM dbo.Configuration_Feature a WITH (NOLOCK)
@@ -1797,23 +1800,26 @@ BEGIN
 							)
 						OR EXISTS (
 							SELECT 1
-							FROM AppUser
+							FROM dbo.vw_AppUser_AppUserContexts
 							WHERE IdAccountGroup = @IdAccountGroup
-								AND IdRecord = @ContactIdAgent
+								AND IdAgent = @ContactIdAgent
 								AND Active = 'Y'
+								AND DefaultContext = 1
 							)
 						SET @EnableLeadNotification = 1
 
 					IF NOT EXISTS (
 							SELECT 1
-							FROM Appuser
-							WHERE IdRecord = @ContactIdAgent
+							FROM dbo.vw_AppUser_AppUserContexts
+							WHERE IdAgent = @ContactIdAgent
 								AND IdNotificationPreference IN (
 									0
 									,2
 									)
+								AND DefaultContext = 1
 							)
 						AND @EnableLeadNotification = 1
+						
 					BEGIN
 						--Send Email Notification
 						INSERT INTO dbo.Queue_EmailNotification (

@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Utility_GetTemplateForPreviewImageGeneration') IS NOT NULL
-	DROP PROCEDURE usp_Utility_GetTemplateForPreviewImageGeneration
-GO
-
-CREATE PROCEDURE [dbo].[usp_Utility_GetTemplateForPreviewImageGeneration]
+CREATE OR ALTER PROCEDURE [dbo].[usp_Utility_GetTemplateForPreviewImageGeneration]
 AS
 BEGIN
 	SELECT TOP 20 IdTemplate
@@ -22,7 +18,7 @@ BEGIN
 							THEN UpdatedBy
 						ELSE (
 								SELECT TOP 1 MIN(IdAppUser)
-								FROM AppUser b
+								FROM dbo.vw_AppUser_AppUserContexts b
 								WHERE b.RecordType IN (
 										3
 										,4
@@ -30,6 +26,7 @@ BEGIN
 									AND b.Active = 'Y'
 									AND b.IdAccount = IdAccount
 									AND b.IdAccountGroup = IdAccountGroup
+									AND b.DefaultContext = 1
 								GROUP BY IdAccount
 									,IdAccountGroup
 								)

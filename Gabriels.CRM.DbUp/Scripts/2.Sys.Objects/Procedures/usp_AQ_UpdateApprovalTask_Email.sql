@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_AQ_UpdateApprovalTask_Email') IS NOT NULL
-	DROP PROCEDURE usp_AQ_UpdateApprovalTask_Email
-GO
-
-CREATE PROCEDURE [dbo].[usp_AQ_UpdateApprovalTask_Email]
+CREATE OR ALTER PROCEDURE [dbo].[usp_AQ_UpdateApprovalTask_Email]
 @IdTask INT,
 @UpdatedBy INT,
 @IdContacts VARCHAR(MAX),
@@ -29,7 +25,7 @@ Set NoCount On;
 
 Declare @IdListingDocument INT,@RecordType INT
 
-SELECT @RecordType=RecordType FROM AppUser Where IdAppUser=@UpdatedBy
+SELECT @RecordType=RecordType FROM AppUser_Contexts WHERE IdAppUser=@UpdatedBy AND IsDefault = 1
 
 SELECT @IdListingDocument=IdListingDocument
 FROM ApprovalQueue_Tasks

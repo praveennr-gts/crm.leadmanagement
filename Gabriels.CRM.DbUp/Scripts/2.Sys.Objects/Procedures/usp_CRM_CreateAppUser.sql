@@ -27,11 +27,9 @@ AS
 BEGIN
 	DECLARE @AuthenticationToken VARCHAR(500)
 		,@IdAppUser INT
-		,@AgentWebsiteURL VARCHAR(500)
-		,@GTSAgentID VARCHAR(100)
+		,@AgentWebsiteURL VARCHAR(500)		
 		,@AccountHierarchy NVARCHAR(200)
-		,@WebsiteAccountHierarchy NVARCHAR(200)
-		,@RecordType INT
+		,@WebsiteAccountHierarchy NVARCHAR(200)		
 		,@AuthorizeLoginAs BIT = 1
 
 	SELECT @IdWebsite = ClientIdWebSite
@@ -43,11 +41,7 @@ BEGIN
 	SELECT @WebsiteAccountHierarchy = AccountHierarchy
 	FROM Cache_Websites_AccountHierarchy
 	WHERE IdWebsite = @IdWebsite
-
-	SELECT @GTSAgentID = GTSAgentId
-	FROM Cache_Agent
-	WHERE IdWebsite = @IdWebsite
-		AND IdAgent = @IdRecord
+	
 
 	SELECT @AuthorizeLoginAs = CASE 
 			WHEN dbo.udf_CRM_GetConfigurationInfoKeyValue(CF.[Configuration], 'enableAgentAuthorizedLogInAs') = 'true'
@@ -87,10 +81,11 @@ BEGIN
 	IF (
 			NOT EXISTS (
 				SELECT *
-				FROM dbo.AppUser
-				WHERE IdRecord = @IdRecord
+				FROM dbo.vw_AppUser_AppUserContexts
+				WHERE IdAgent = @IdRecord
 					AND IdAccountGroup = @IdAccountGroup
 					AND IdAccount = @IdAccount
+					AND DefaultContext = 1
 				)
 			)
 	BEGIN
@@ -98,11 +93,7 @@ BEGIN
 			[Email]
 			,[FirstName]
 			,[LastName]
-			,[Password]
-			,[IdAccount]
-			,[IdAccountGroup]
-			,[IdRecord]
-			,[RecordType]
+			,[Password]			
 			,[DateCreated]
 			,[AuthenticationToken]
 			,[LeadRoutingEnabled]
@@ -114,21 +105,14 @@ BEGIN
 			,[FacebookUrl]
 			,[TwitterUrl]
 			,[LinkedInUrl]
-			,[RealtorProfileUrl]
-			,[GTSAgentId]
-			,[AccountHierarchy]
+			,[RealtorProfileUrl]			
 			,[AuthorizeLoginAs]
 			)
 		SELECT [Email] = @Email
 			,[FirstName] = @FirstName
 			,[LastName] = ISNULL(@LastName, '')
-			,[Password] = @Password
-			,[IdAccount] = @IdAccount
-			,[IdAccountGroup] = @IdAccountGroup
-			,[IdRecord] = LOWER(@IdRecord)
-			,[RecordType] = 2
-			,-- ONLY AGENT will be created.
-			[DateCreated] = GETDATE()
+			,[Password] = @Password			
+			,[DateCreated] = GETDATE()
 			,[AuthenticationToken] = NEWID()
 			,[LeadRoutingEnabled] = @LeadRoutingEnabled
 			,[IdNotificationPreference] = @IdNotificationPreference
@@ -139,17 +123,14 @@ BEGIN
 			,[FacebookUrl] = @FacebookUrl
 			,[TwitterUrl] = @TwitterUrl
 			,[LinkedInUrl] = @LinkedInUrl
-			,[RealtorProfileUrl] = @RealtorProfileUrl
-			,[GTSAgentID] = @GTSAgentID
-			,[AccountHierarchy] = @AccountHierarchy
+			,[RealtorProfileUrl] = @RealtorProfileUrl			
 			,[AuthorizeLoginAs] = @AuthorizeLoginAs
 	END
 
 	SELECT @IdAppUser = IdAppUser
-		,@AuthenticationToken = AuthenticationToken
-		,@RecordType = RecordType
+		,@AuthenticationToken = AuthenticationToken		
 	FROM dbo.AppUser
-	WHERE Email = @Email
+	WHERE Email = @Email 
 
 	SELECT @IdAppUser AS IdAppUser
 
@@ -188,30 +169,7 @@ BEGIN
 		,@RoleName
 		,1
 		,2
-		,@AccountHierarchy
-
-	INSERT INTO AppUser_Contexts_Accounts (
-		IdAppUserContext
-		,IdAccountGroup
-		,IdAccount
-		,AccountHierarchy
-		)
-	SELECT IdAppUserContext
-		,IdAccountGroup
-		,IdAccount
-		,@AccountHierarchy
-	FROM AppUser_Contexts
-	WHERE IdAppUser = @IdAppUser
-	
-	UNION
-	
-	SELECT IdAppUserContext
-		,IdAccountGroup
-		,IdAccount
-		,@WebsiteAccountHierarchy
-	FROM AppUser_Contexts
-	WHERE @RecordType = 2
-		AND IdAppUser = @IdAppUser
+		,@AccountHierarchy	
 
 	INSERT INTO AppUser_Context_Roles (
 		IdAppUserContext
