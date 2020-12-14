@@ -86,6 +86,7 @@ BEGIN
 			ISNULL(DelayValue,''),
 			ISNULL(ScheduledDate,'')
 		FROM dbo.DripMarketingWorkflowTask WHERE IdDripMarketingWorkflow = @IdDripMarketingWorkflowCopySource
+		AND Active = 'Y'
 
 
 	SELECT @IdDripMarketingWorkflow AS IdDripMarketingWorkflow

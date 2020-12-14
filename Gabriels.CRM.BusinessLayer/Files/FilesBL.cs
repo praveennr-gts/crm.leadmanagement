@@ -24,11 +24,11 @@ namespace Gabriels.CRM.BusinessLayer.Files
 			_applicationUserProvider = applicationUserProvider;
 		}
 
-		public async Task<IEnumerable<UploadedFile>> GetFilesAsync(int idFileType, string tag, string idListing = "")
+		public async Task<IEnumerable<UploadedFile>> GetFilesAsync(int idFileType, string tag, int? idParentFile, string idListing = "")
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
 			var uploadedFilesInfo = await _filesDAL.GetFilesAsync(user.CurrentContext.IdAppUserContext, idFileType, 
-				tag, idListing);
+				tag, idParentFile, idListing);
 			var uploadedFiles = Mapper.Map<IEnumerable<UploadedFile>>(uploadedFilesInfo).ToList();
 
 			foreach (var file in uploadedFiles)

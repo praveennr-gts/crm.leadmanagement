@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Utility_GetAgentInfoByIdListingAndIdAppUser') IS NOT NULL
-	DROP PROCEDURE usp_Utility_GetAgentInfoByIdListingAndIdAppUser
-GO
-
-CREATE PROCEDURE [dbo].[usp_Utility_GetAgentInfoByIdListingAndIdAppUser] ---'258-l-948-7eyryw',3
+CREATE OR ALTER PROCEDURE [dbo].[usp_Utility_GetAgentInfoByIdListingAndIdAppUser] ---'258-l-948-7eyryw',3
 	@IdListing VARCHAR(30)
 	,@IdAppUserContext INT
 AS
@@ -87,6 +83,31 @@ BEGIN
 	BEGIN
 		SELECT @Agents = value
 		FROM [ext].[vw_IndBrokersG2_Endeca_ListingsAgents] WITH (NOLOCK)
+		WHERE IdListing_Web = @IdListing
+			AND fieldname = 'idagents'
+
+		INSERT INTO #Agents (IdAgent)
+		SELECT a.Value
+		FROM dbo.Split(@Agents, '^') a
+
+		UPDATE #Agents
+		SET IdAgent = replace(IdAgent, '-a-', '#')
+
+		UPDATE #Agents
+		SET IdAgent = RIGHT(IdAgent, CHARINDEX('#', REVERSE(IdAgent)) - 1)
+
+		SELECT c.IdAppUser
+			,b.IdAgent
+			,b.AgentEmail
+		FROM #Agents a
+		INNER JOIN cache_agent b ON a.IdAgent = b.IdAgent
+			AND b.IdWebsite = @IdWebsite
+		LEFT JOIN AppUser_Contexts c ON b.IdAgent = c.IdAgent
+	END
+	ELSE IF @IdAccountGroup = 618
+	BEGIN
+		SELECT @Agents = value
+		FROM [ext].[vw_NYPortal_Endeca_ListingsAgents] WITH (NOLOCK)
 		WHERE IdListing_Web = @IdListing
 			AND fieldname = 'idagents'
 
@@ -214,6 +235,8 @@ BEGIN
 		LEFT JOIN AppUser_Contexts c ON b.IdAgent = c.IdAgent
 	END
 END
+GO
+
 GRANT EXEC
 	ON [dbo].usp_Utility_GetAgentInfoByIdListingAndIdAppUser
 	TO [crm]

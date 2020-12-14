@@ -362,9 +362,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Metas
 
 			var wildCardKeyword = "*" + keyword.ToLowerInvariant() + "*";
 
-			var queryAddress = new QueryContainerDescriptor<ListingESInfo>().Wildcard(field => field.Addresses.First().Neighborhood.Suffix(_fieldSuffixProvider.Language), TextInfo.ToTitleCase(wildCardKeyword))
-								|| new QueryContainerDescriptor<ListingESInfo>().MatchPhrase(term => term.Field(field => field.Addresses.First().Full.Suffix(_fieldSuffixProvider.Language).Suffix(_fieldSuffixProvider.Suggest))
-																			.Query(keyword.ToLowerInvariant()));
+			var queryAddress = new QueryContainerDescriptor<ListingESInfo>().Wildcard(field => field.Addresses.First().Full.Suffix(_fieldSuffixProvider.Language), wildCardKeyword);
 			var queryIdMLS = GetIdMLSArrayFilter(keyword.Split(',').Select(k => k.Trim()).ToArray());
 			var queryKeyword = GetIdWebArrayFilter(new[] { keyword })
 						|| new QueryContainerDescriptor<ListingESInfo>().Term(field => field.Meta.IdProperty, keyword)
@@ -459,7 +457,7 @@ namespace Gabriels.CRM.DataAccessLayer.Listings.Metas
 			var today = DateTime.Today;
 			return new QueryContainerDescriptor<ListingESInfo>().DateRange(
 								term =>
-									term.Field(field => field.Timestamp)
+									term.Field(field => field.Meta.Date.LastUpdated)
 										.LessThanOrEquals(today.ToString(DateTimeFormats.ESDateFormatString))
 										.GreaterThanOrEquals(today.AddDays(loadedDaysAgo * -1).ToString(DateTimeFormats.ESDateFormatString)));
 		}

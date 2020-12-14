@@ -322,7 +322,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 						var newError =
 							$"Error creating contact for {syncContact.Id} - {syncContact.Email} with message: \"{response.Message}\"";
 						var exceptionErrorMessage = $"reSource Integration - Create Contact - {newError}";
-						ExceptionLogger.LogException(new CRMException(exceptionErrorMessage));
+						ExceptionLogger.LogInfo(new CRMException(exceptionErrorMessage));
 						syncErrorMessage = string.IsNullOrWhiteSpace(syncErrorMessage)
 							? $"{newError}"
 							: $"{syncErrorMessage}::{Environment.NewLine}{newError}";
@@ -496,7 +496,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 					{
 						var newError = $"Error updating contact for {syncContact.Id} - {syncContact.Email} with message: \"{response.Message}\"";
 						var exceptionErrorMessage = $"reSource Integration - Update Contact - {newError}";
-						ExceptionLogger.LogException(new CRMException(exceptionErrorMessage));
+						ExceptionLogger.LogInfo(new CRMException(exceptionErrorMessage));
 						syncErrorMessage = string.IsNullOrWhiteSpace(syncErrorMessage)
 							? $"{newError}"
 							: $"{syncErrorMessage}::{Environment.NewLine}{newError}";

@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_GetAgentMarketingActivityReport') IS NOT NULL
-	DROP PROCEDURE usp_GetAgentMarketingActivityReport
-GO
-
-CREATE PROCEDURE [dbo].[usp_GetAgentMarketingActivityReport] @IdAccountGroup INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_GetAgentMarketingActivityReport] @IdAccountGroup INT
 	,@IdAccount INT
 	,@IdUser INT
 	,@StartDate DATETIME = NULL
@@ -148,8 +144,8 @@ BEGIN
 	FROM #AppUser a
 	INNER JOIN EmailTemplate b ON a.IdAppUser = b.IdAppUser
 		OR a.IdAgent = b.CreatedBy
-	WHERE b.DateModified >= @StartDate
-		AND b.DateModified <= @EndDate
+	WHERE CONVERT(varchar,b.DateModified,101) >= @StartDate
+		AND CONVERT(varchar,b.DateModified,101) <= @EndDate
 
 	SELECT Email
 		,IdAppUser
@@ -167,8 +163,8 @@ BEGIN
 	INNER JOIN Queue_DripEmail b ON a.IdEmailTemplate = b.IdEmailTemplate
 	INNER JOIN AppUser c ON c.IdAppUser = a.IdAppUser
 		AND b.AuthenticationToken = c.AuthenticationToken
-	WHERE b.DateCreated >= @StartDate
-		AND b.DateCreated <= @EndDate
+	WHERE CONVERT(varchar,b.DateCreated,101) >= @StartDate
+		AND CONVERT(varchar,b.DateCreated,101) <= @EndDate
 
 	SELECT a.Email
 		,a.IdAppUser
@@ -205,8 +201,8 @@ BEGIN
 	FROM #AppUser a
 	INNER JOIN Events_Templates b ON a.IdAppUser = b.IdAppUser
 	WHERE b.IdEventType = 1
-		AND b.DateCreated >= @StartDate
-		AND b.DateCreated <= @EndDate
+		AND CONVERT(varchar,b.DateCreated,101) >= @StartDate
+		AND CONVERT(varchar,b.DateCreated,101) <= @EndDate
 	GROUP BY a.Email
 		,a.IdAppUser
 
@@ -217,9 +213,8 @@ BEGIN
 	FROM #AppUser a
 	INNER JOIN Events_Templates b ON a.IdAppUser = b.IdAppUser
 	WHERE b.IdEventType = 2
-		AND b.DateCreated >= @StartDate
-		AND b.DateCreated <= @EndDate
-		AND b.DateCreated <= @EndDate
+		AND CONVERT(varchar,b.DateCreated,101) >= @StartDate
+		AND CONVERT(varchar,b.DateCreated,101) <= @EndDate
 	GROUP BY a.Email
 		,a.IdAppUser
 
@@ -231,8 +226,8 @@ BEGIN
 	FROM #AppUser a
 	INNER JOIN PropertyWebsiteRequest b ON a.IdAppUser = b.IdAppUser
 	INNER JOIN Listing_PropertyWebsite c ON b.IdPropertyWebsite = c.IdPropertyWebsite
-	WHERE b.DateCreated >= @StartDate
-		AND b.DateCreated <= @EndDate
+	WHERE CONVERT(varchar,b.DateCreated,101) >= @StartDate
+		AND CONVERT(varchar,b.DateCreated,101) <= @EndDate
 		AND b.ProcessStatus = 1
 
 	SELECT Email

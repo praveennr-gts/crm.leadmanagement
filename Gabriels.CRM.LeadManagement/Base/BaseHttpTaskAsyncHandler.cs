@@ -88,6 +88,5 @@ namespace LeadManagement.Base
 			// transform it using Nustache
 			return Nustache.Core.Render.StringToString(templateContents, data);
 		}
-
 	}
 }

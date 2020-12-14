@@ -468,7 +468,7 @@ namespace LeadManagement.ajax
 							listings = new List<string>()
 						};
 						ExceptionLogger.LogException(new CRMException(
-							$"Listing:ViewAll {LeadManagementHelper.Serialize(ActionParameters)}", ex));
+							$"Listing:ViewAll {LeadManagementHelper.Serialize(ActionParameters.GetParameters())}", ex));
 					}
 
 					return result;
@@ -536,7 +536,7 @@ namespace LeadManagement.ajax
 					catch (Exception ex)
 					{
 						ExceptionLogger.LogException(new CRMException(
-							$"Listing:ViewMyListings {LeadManagementHelper.Serialize(ActionParameters)}", ex));
+							$"Listing:ViewMyListings {LeadManagementHelper.Serialize(ActionParameters.GetParameters())}", ex));
 						return new ProcessActionResult
 						{
 							Status = false,
@@ -588,7 +588,7 @@ namespace LeadManagement.ajax
 						catch (Exception ex)
 						{
 							ExceptionLogger.LogException(new CRMException(
-								$"Listing:ViewSharedListings {LeadManagementHelper.Serialize(ActionParameters)}", ex));
+								$"Listing:ViewSharedListings {LeadManagementHelper.Serialize(ActionParameters.GetParameters())}", ex));
 							return new ProcessActionResult
 							{
 								Status = false,
@@ -633,7 +633,7 @@ namespace LeadManagement.ajax
 
 						};
 						ExceptionLogger.LogException(new CRMException(
-							$"Listing:ViewCompanyListings {LeadManagementHelper.Serialize(ActionParameters)}", ex));
+							$"Listing:ViewCompanyListings {LeadManagementHelper.Serialize(ActionParameters.GetParameters())}", ex));
 					}
 
 					return result;
@@ -675,7 +675,7 @@ namespace LeadManagement.ajax
 
 							};
 							ExceptionLogger.LogException(new CRMException(
-								$"Listing:ViewMlsListings {LeadManagementHelper.Serialize(ActionParameters)}", ex));
+								$"Listing:ViewMlsListings {LeadManagementHelper.Serialize(ActionParameters.GetParameters())}", ex));
 						}
 
 						return result;
@@ -715,7 +715,7 @@ namespace LeadManagement.ajax
 					catch (Exception ex)
 					{
 						ExceptionLogger.LogException(new CRMException(
-							$"Listing:ViewSoldListings {LeadManagementHelper.Serialize(ActionParameters)}", ex));
+							$"Listing:ViewSoldListings {LeadManagementHelper.Serialize(ActionParameters.GetParameters())}", ex));
 						return new ProcessActionResult
 						{
 							Status = false,
@@ -772,7 +772,7 @@ namespace LeadManagement.ajax
 					catch (Exception ex)
 					{
 						ExceptionLogger.LogException(new CRMException(
-							$"Listing:ViewContractSignedListings {LeadManagementHelper.Serialize(ActionParameters)}",
+							$"Listing:ViewContractSignedListings {LeadManagementHelper.Serialize(ActionParameters.GetParameters())}",
 							ex));
 						return new ProcessActionResult
 						{
@@ -836,7 +836,7 @@ namespace LeadManagement.ajax
 					catch (Exception ex)
 					{
 						ExceptionLogger.LogException(new CRMException(
-							$"Listing:ViewContractSignedListings {LeadManagementHelper.Serialize(ActionParameters)}",
+							$"Listing:ViewContractSignedListings {LeadManagementHelper.Serialize(ActionParameters.GetParameters())}",
 							ex));
 						return new ProcessActionResult
 						{
@@ -888,7 +888,7 @@ namespace LeadManagement.ajax
 					catch (Exception ex)
 					{
 						ExceptionLogger.LogException(new CRMException(
-							$"Listing:ViewSIRNetworkListings {LeadManagementHelper.Serialize(ActionParameters)}",
+							$"Listing:ViewSIRNetworkListings {LeadManagementHelper.Serialize(ActionParameters.GetParameters())}",
 							ex));
 						return new ProcessActionResult
 						{
@@ -949,7 +949,7 @@ namespace LeadManagement.ajax
 					catch (Exception ex)
 					{
 						ExceptionLogger.LogException(new CRMException(
-							$"Listing:PocketListingDetail {LeadManagementHelper.Serialize(ActionParameters)}", ex));
+							$"Listing:PocketListingDetail {LeadManagementHelper.Serialize(ActionParameters.GetParameters())}", ex));
 						return new ProcessActionResult
 						{
 							Status = false, Data = new PocketListing()
