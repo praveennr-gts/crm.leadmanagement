@@ -772,15 +772,9 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 				: null;
 		}
 
-		public QueryContainer GetExcludeUnengagedContactsFilter(bool? excludeUnengagedContacts)
+		public QueryContainer GetUnengagedContactsFilter()
 		{
-			if (!excludeUnengagedContacts.HasValue || !excludeUnengagedContacts.Value)
-			{
-				return null;
-			}
-
-			return new QueryContainerDescriptor<ContactESInfo>().Bool(b => b.MustNot(query => query.Exists(exists => exists.Field(field => field.Unengaged)))) || 
-				new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.Unengaged).Value(false));
+			return new QueryContainerDescriptor<ContactESInfo>().Term(term => term.Field(field => field.Unengaged).Value(true));
 		}
 	}
 }

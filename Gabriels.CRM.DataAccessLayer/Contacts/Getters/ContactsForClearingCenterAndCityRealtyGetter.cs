@@ -75,10 +75,13 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 
 				var syncWithResourceFilter = _contactSearchFilterProvider.GetSyncWithResourceFilter(syncWithResource);
 
-				var excludeUnengagedContactsFilter = _contactSearchFilterProvider.GetExcludeUnengagedContactsFilter(excludeUnengagedContacts);
-
-				var queryContainer = excludeUnengagedContactsFilter && syncWithResourceFilter && miscFilter &&
+				var queryContainer = syncWithResourceFilter && miscFilter &&
 				                     (agentFilter && (accountFilter || secondaryOwnerFilter));
+
+				if (excludeUnengagedContacts.HasValue && excludeUnengagedContacts.Value)
+				{
+					queryContainer = queryContainer && !_contactSearchFilterProvider.GetUnengagedContactsFilter();
+				}
 
 				var sortDescriptor = _contactSortDescriptorProvider.GetSortDescriptor(orderBy, orderAscending);
 
