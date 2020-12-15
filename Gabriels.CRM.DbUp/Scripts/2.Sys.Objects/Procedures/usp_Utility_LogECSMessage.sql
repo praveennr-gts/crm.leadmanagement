@@ -203,6 +203,21 @@ BEGIN
 			INSERT INTO #IdLeadActivities (IdLeadActivity)
 			VALUES (@IdLeadActivity)
 		END
+		ELSE
+		BEGIN
+
+		EXEC @IdLeadActivity = usp_CRM_AppendLeadActivity @IdLead = @IdLead
+				,@IdLeadContact = @IdContact
+				,@ActivityType = 136
+				,@IdAgent = @IdAgent
+				,@IdRecord = ''
+				,@Comments = @Body
+				,@IdContact = @IdContact
+
+			INSERT INTO #IdLeadActivities (IdLeadActivity)
+			VALUES (@IdLeadActivity)
+
+		END
 
 		SELECT @IdContact = NULL
 			,@NewContact = 0

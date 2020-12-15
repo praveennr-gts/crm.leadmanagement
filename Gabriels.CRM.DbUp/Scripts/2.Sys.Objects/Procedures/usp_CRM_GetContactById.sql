@@ -4,7 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER  PROCEDURE [dbo].[usp_CRM_GetContactById] @IdContact INT
+CREATE
+	OR
+
+ALTER PROCEDURE [dbo].[usp_CRM_GetContactById] @IdContact INT
 	,@IdAppUserContext INT = NULL
 	,@AllowAgentAccessBrokerContacts CHAR(1) = 'N'
 	,@IncludeCustomerInfo BIT = 0
@@ -223,6 +226,7 @@ BEGIN
 			,ExtraInfo = a.ExtraInfo
 			,Tag = ce1.tag
 			,DateCreated = a.DateCreated
+			,DateModified = a.DateModified
 			,Active = a.Active
 			,IdLead = COALESCE(d.IdLead, e.IdLead, - 1)
 			,IdContactStatus = a.IdContactStatus
@@ -390,7 +394,7 @@ BEGIN
 
 	EXEC [usp_GetContactAddressByIdContact] @IdContact
 
-	EXEC usp_GetContactListingsByIdcontact @IdContact
+	EXEC usp_GetContactListingsByIdContact @IdContact
 
 	EXEC usp_GetContactFamilyMembersByIdContact @IdContact
 
@@ -621,15 +625,22 @@ BEGIN
 				,[3]
 				,[4]
 				)) PIV
-	
-	UNION
-	
-	SELECT ''
-		,''
-		,''
-		,'' ------ To Satisfy Code side. Code side except a row to be returned
 
-	-- DO NOT MODIFY THE FOLLOWING LINE!! -- Mihai
+	------ To Satisfy Code side. Code side except a row to be returned
+	IF (
+			NOT EXISTS (
+				SELECT *
+				FROM @ExternalSync
+				)
+			)
+	BEGIN
+		INSERT INTO @ExternalSync
+		SELECT ''
+			,''
+			,''
+			,''
+	END
+
 	SELECT *
 	FROM @ExternalSync
 	ORDER BY [ReSource] DESC
@@ -638,7 +649,6 @@ BEGIN
 	FROM Contact_Users
 	WHERE IdContact = @IdContact
 END
-
 GO
 
 GRANT EXEC
