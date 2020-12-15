@@ -9,5 +9,17 @@ namespace Gabriels.CRM.BusinessLayer.Files
 		Task<IEnumerable<UploadedFile>> GetFilesAsync(int idFileType, string tag, int? idParentFile, string idListing = "");
 
 		Task<IEnumerable<string>> GetFileTagsAsync(int idFileType);
+
+		Task<UploadedFile> CreateFileAsync(int idFileType, int idParentFile, string fileName, string url, string tag);
+
+		Task<bool> UpdateFileAsync(int idFile, int idParentFile, string idAgent, string fileName, string tag);
+
+		Task<bool> DeleteFileAsync(int idFile);
+
+		Task<IEnumerable<UploadedProtectedFile>> GetProtectedFilesAsync(int idFileType, string idSource);
+
+		Task<bool> UpdateProtectedFileAsync(int idFile, int idDocumentType);
+
+		Task<bool> DeleteProtectedFileAsync(int idFile);
 	}
 }
