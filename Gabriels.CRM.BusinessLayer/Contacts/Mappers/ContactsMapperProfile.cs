@@ -45,6 +45,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 
 			CreateMap<ContactCompanyInfo, ContactCompany>().ReverseMap();
 			CreateMap<ContactPreferenceInfo, ContactPreference>().ReverseMap();
+			CreateMap<ListingPreferenceInfo, ListingPreference>().ReverseMap();
 			CreateMap<SellerPreferenceInfo, SellerPreference>().ReverseMap(); 
 			CreateMap<RenterPreferenceInfo, RenterPreference>().ReverseMap();
 			CreateMap<LandlordPreferenceInfo, LandlordPreference>().ReverseMap();
@@ -158,10 +159,16 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 				.ForMember(dst => dst.PurchaseDate,
 					map => map.ResolveUsing(src => !string.IsNullOrEmpty(src.PurchaseDate) ? Convert.ToDateTime(src.PurchaseDate) : (DateTime?)null));
 
-			
-			
-			
-			
+			CreateMap<ContactCompany, ContactCompanyInfo>();
+			CreateMap<ContactPreference, ContactPreferenceInfo>();
+			CreateMap<ListingPreference, ListingPreferenceInfo>();
+			CreateMap<SellerPreference, SellerPreferenceInfo>();
+			CreateMap<RenterPreference, RenterPreferenceInfo>();
+			CreateMap<LandlordPreference, LandlordPreferenceInfo>();
+			CreateMap<ContactPhone, ContactPhoneInfo>();
+			CreateMap<ContactEmail, ContactEmailInfo>();
+			CreateMap<ContactAddress, ContactAddressInfo>();
+			CreateMap<ContactListing, ContactListingInfo>();
 			CreateMap<ContactFamilyMember, ContactFamilyMemberInfo>()
 				.ForMember(dst => dst.Birthday, 
 					map => map.ResolveUsing(src => !string.IsNullOrEmpty(src.Birthday) ? Convert.ToDateTime(src.Birthday) : (DateTime?) null));

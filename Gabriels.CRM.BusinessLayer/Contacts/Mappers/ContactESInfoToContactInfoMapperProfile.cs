@@ -97,23 +97,23 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 				.ForMember(dst => dst.CommercialBudget,
 					map => map.ResolveUsing(src => src.Budget));
 
-			CreateMap<SellerESInfo, SellerPreferenceInfo>()
+			CreateMap<ListingPreferenceESInfo, ListingPreferenceInfo>()
 				.ForMember(dst => dst.MinPrice,
 					map => map.ResolveUsing(src => src.Price?.Min))
 				.ForMember(dst => dst.MaxPrice,
 					map => map.ResolveUsing(src => src.Price?.Max));
+
+			CreateMap<SellerESInfo, SellerPreferenceInfo>()
+				.ForMember(dst => dst.ListingPreferences, map => map.ResolveUsing(
+					src => src.ListingPreferences ?? new System.Collections.Generic.List<ListingPreferenceESInfo>()));
 
 			CreateMap<RenterESInfo, RenterPreferenceInfo>()
-				.ForMember(dst => dst.MinPrice,
-					map => map.ResolveUsing(src => src.Price?.Min))
-				.ForMember(dst => dst.MaxPrice,
-					map => map.ResolveUsing(src => src.Price?.Max));
+				.ForMember(dst => dst.ListingPreferences, map => map.ResolveUsing(
+					src => src.ListingPreferences ?? new System.Collections.Generic.List<ListingPreferenceESInfo>()));
 
 			CreateMap<LandlordESInfo, LandlordPreferenceInfo>()
-				.ForMember(dst => dst.MinPrice,
-					map => map.ResolveUsing(src => src.Price?.Min))
-				.ForMember(dst => dst.MaxPrice,
-					map => map.ResolveUsing(src => src.Price?.Max));
+				.ForMember(dst => dst.ListingPreferences, map => map.ResolveUsing(
+					src => src.ListingPreferences ?? new System.Collections.Generic.List<ListingPreferenceESInfo>()));
 
 			CreateMap<ContactESInfo, ContactAssignmentInfo>()
 				.ForMember(dst => dst.IdContact,
