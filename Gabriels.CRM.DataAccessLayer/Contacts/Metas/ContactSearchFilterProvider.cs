@@ -230,36 +230,58 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 			                      (new QueryContainerDescriptor<ContactESInfo>()
 				                       .Nested(nested => nested.Path(path => path.Emails)
 					                       .Query(query => query.Term(term => term
-						                       .Field(field => field.Emails.First().IsPrimary).Value(true))))
-			                       && new QueryContainerDescriptor<ContactESInfo>()
+						                       .Field(field => field.Emails.First().IsPrimary).Value(true)))) &&
+			                       new QueryContainerDescriptor<ContactESInfo>()
 				                       .Nested(nested => nested.Path(path => path.Emails)
 					                       .Query(query => query.Wildcard(wildcard => wildcard
 						                       .Field(field => field.Emails.First().Email)
 						                       .Value("*" + searchTerm + "*")))))
-			                      || (new QueryContainerDescriptor<ContactESInfo>()
-				                          .Nested(nested => nested.Path(path => path.Phones)
-					                          .Query(query => query.Term(term => term
-						                          .Field(field => field.Phones.First().IsPrimary).Value(true))))
-			                          && new QueryContainerDescriptor<ContactESInfo>()
-				                          .Nested(nested => nested.Path(path => path.Phones)
-					                          .Query(query => query.Term(term => term
-						                          .Field(field => field.Phones.First().Phone).Value(searchTerm)))))
-			                      || (new QueryContainerDescriptor<ContactESInfo>()
-				                          .Nested(nested => nested.Path(path => path.Addresses))
-			                          && new QueryContainerDescriptor<ContactESInfo>()
-				                          .Nested(nested => nested.Path(path => path.Addresses)
-					                          .Query(query => query.Term(term => term
-						                          .Field(field => field.Addresses.First().Address1)
-						                          .Value(searchTerm)))));
-
-			//TODO: check if we shouldn't use this id instead of searchTerm...
-			int id;
-			if (int.TryParse(searchTerm, out id))
-			{
-				searchTermQuery = new QueryContainerDescriptor<ContactESInfo>().Term(term => term
-					                  .Field(field => field.Id).Value(searchTerm)) || searchTermQuery;
-			}
-
+			                      ||
+			                      (new QueryContainerDescriptor<ContactESInfo>()
+				                       .Nested(nested => nested.Path(path => path.Phones)
+					                       .Query(query => query.Term(term => term
+						                       .Field(field => field.Phones.First().IsPrimary).Value(true)))) &&
+			                       new QueryContainerDescriptor<ContactESInfo>()
+				                       .Nested(nested => nested.Path(path => path.Phones)
+					                       .Query(query => query.Term(term => term
+						                       .Field(field => field.Phones.First().Phone).Value(searchTerm)))))
+			                      ||
+			                      new QueryContainerDescriptor<ContactESInfo>()
+				                      .Nested(nested => nested.Path(path => path.Addresses)
+					                      .Query(query => query.Terms(term => term
+						                      .Field(field => field.Addresses.First().Address1)
+						                      .Terms(searchTerm.Split(' ')))))
+			                      ||
+			                      new QueryContainerDescriptor<ContactESInfo>()
+				                      .Nested(nested => nested.Path(path => path.Addresses)
+					                      .Query(query => query.Terms(term => term
+						                      .Field(field => field.Addresses.First().Address2)
+						                      .Terms(searchTerm.Split(' ')))))
+			                      ||
+			                      new QueryContainerDescriptor<ContactESInfo>()
+				                      .Nested(nested => nested.Path(path => path.Addresses)
+					                      .Query(query => query.Term(term => term
+						                      .Field(field => field.Addresses.First().Country).Value(searchTerm))))
+			                      ||
+			                      new QueryContainerDescriptor<ContactESInfo>()
+				                      .Nested(nested => nested.Path(path => path.Addresses)
+					                      .Query(query => query.Term(term => term
+						                      .Field(field => field.Addresses.First().City).Value(searchTerm))))
+			                      ||
+			                      new QueryContainerDescriptor<ContactESInfo>()
+				                      .Nested(nested => nested.Path(path => path.Addresses)
+					                      .Query(query => query.Term(term => term
+						                      .Field(field => field.Addresses.First().State).Value(searchTerm))))
+			                      ||
+			                      new QueryContainerDescriptor<ContactESInfo>()
+				                      .Nested(nested => nested.Path(path => path.Addresses)
+					                      .Query(query => query.Term(term => term
+						                      .Field(field => field.Addresses.First().Zip).Value(searchTerm))))
+			                      ||
+			                      (int.TryParse(searchTerm, out _)
+				                      ? new QueryContainerDescriptor<ContactESInfo>()
+					                      .Term(term => term.Field(field => field.Id).Value(searchTerm))
+				                      : null);
 			return searchTermQuery;
 		}
 
