@@ -4,10 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE
-	OR
-
-ALTER PROCEDURE [dbo].[usp_CRM_GetContactById] @IdContact INT
+CREATE OR ALTER  PROCEDURE [dbo].[usp_CRM_GetContactById] @IdContact INT
 	,@IdAppUserContext INT = NULL
 	,@AllowAgentAccessBrokerContacts CHAR(1) = 'N'
 	,@IncludeCustomerInfo BIT = 0
@@ -483,48 +480,69 @@ BEGIN
 	WHERE Idcontact = @IdContact
 	ORDER BY LevelOfInterest
 
-	SELECT IdListing
+	SELECT IdPreference
+		,IdListing
 		,Address1
 		,Address2
 		,Country
-		,STATE
+		,[State]
 		,City
 		,Zip
 		,Bedrooms
 		,Bathrooms
 		,MinPrice
 		,MaxPrice
+		,CASE 
+			WHEN ISNULL(IdListing, '') <> ''
+				THEN 1
+			ELSE 0
+			END Active
 	FROM SellerPreference WITH (NOLOCK)
 	WHERE IdContact = @IdContact
 	ORDER BY Address1
 
-	SELECT IdListing
+	SELECT IdPreference
+		,IdListing
 		,Address1
 		,Address2
 		,Country
-		,STATE
+		,[State]
 		,City
 		,Zip
 		,Bedrooms
 		,Bathrooms
 		,MinPrice
-		,MaxPrice
-		,Budget
+		,MaxPrice		
+		,CASE 
+			WHEN ISNULL(IdListing, '') <> ''
+				THEN 1
+			ELSE 0
+			END Active
 	FROM RenterPreference WITH (NOLOCK)
 	WHERE IdContact = @IdContact
 	ORDER BY Address1
 
-	SELECT IdListing
+	SELECT RenterBudget 
+	FROM RenterBudget
+	WHERE IdContact = @IdContact
+
+	SELECT IdPreference
+		,IdListing
 		,Address1
 		,Address2
 		,Country
-		,STATE
+		,[State]
 		,City
 		,Zip
 		,Bedrooms
 		,Bathrooms
 		,MinPrice
 		,MaxPrice
+		,CASE 
+			WHEN ISNULL(IdListing, '') <> ''
+				THEN 1
+			ELSE 0
+			END Active
 	FROM LandlordPreference WITH (NOLOCK)
 	WHERE IdContact = @IdContact
 	ORDER BY Address1
@@ -625,8 +643,8 @@ BEGIN
 				,[3]
 				,[4]
 				)) PIV
-
-	------ To Satisfy Code side. Code side except a row to be returned
+	
+		------ To Satisfy Code side. Code side except a row to be returned
 	IF (
 			NOT EXISTS (
 				SELECT *
@@ -644,6 +662,7 @@ BEGIN
 	SELECT *
 	FROM @ExternalSync
 	ORDER BY [ReSource] DESC
+
 
 	SELECT SharedIdAppUser AS Value
 	FROM Contact_Users
