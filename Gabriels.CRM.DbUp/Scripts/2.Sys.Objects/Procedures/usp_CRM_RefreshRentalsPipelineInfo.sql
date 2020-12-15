@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_RefreshRentalsPipelineInfo') IS NOT NULL
-	DROP PROCEDURE usp_CRM_RefreshRentalsPipelineInfo
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_RefreshRentalsPipelineInfo] @IdAppUserContext INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_RefreshRentalsPipelineInfo] @IdAppUserContext INT
 	,@StartDate DATETIME
 	,@EndDate DATETIME
 AS
@@ -73,7 +69,7 @@ BEGIN
 	FROM dbo.Contact a WITH (NOLOCK)
 	INNER JOIN dbo.ContactTypes b WITH (NOLOCK) ON a.IdContact = b.IdContact
 	INNER JOIN dbo.#BuyerType c WITH (NOLOCK) ON b.IdContactType = c.IdContactType
-	LEFT JOIN dbo.RenterPreference d WITH (NOLOCK) ON a.IdContact = d.IdContact
+	LEFT JOIN dbo.RenterBudget d WITH (NOLOCK) ON a.IdContact = d.IdContact
 	WHERE a.IdAccountGroup = @IdAccountGroup
 		AND (
 			a.IdAccount = @IdAccount

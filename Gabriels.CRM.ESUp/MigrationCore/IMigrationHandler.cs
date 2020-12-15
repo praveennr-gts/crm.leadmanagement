@@ -5,7 +5,7 @@ namespace Gabriels.CRM.ESUp.MigrationCore
 {
 	public interface IMigrationHandler
 	{
-		Task<bool> Rollout();
+		Task<bool> RollOut();
 
 		Task<bool> Rollback();
 

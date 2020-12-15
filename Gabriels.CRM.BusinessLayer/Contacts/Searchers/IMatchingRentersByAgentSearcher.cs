@@ -1,9 +1,9 @@
-﻿using System.Collections.Generic;
-using Gabriels.CRM.Common.Interceptors.Setup;
-using System.Threading.Tasks;
+﻿using Autofac.Extras.DynamicProxy;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
+using Gabriels.CRM.Common.Interceptors.Setup;
 using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
-using Autofac.Extras.DynamicProxy;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace Gabriels.CRM.BusinessLayer.Contacts.Searchers
 {

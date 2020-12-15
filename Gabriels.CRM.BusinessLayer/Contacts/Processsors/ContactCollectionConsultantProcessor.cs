@@ -23,15 +23,16 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Processsors
 			if (contactsToBeProcessed.Any())
 			{
 				var appUsersDictionary = (await _accountDAL.GetApplicationUsersByIdsAsync(contactsToBeProcessed
-																							.Select(c => new IntValueInfo { Value = (int)c.IdAppUserConsultant })
-																							.Distinct()))
-											.ToDictionary(appUser => appUser.IdAppUser, value => value);
+						.Select(c => new IntValueInfo {Value = (int) c.IdAppUserConsultant})
+						.Distinct()))
+					.ToDictionary(appUser => appUser.IdAppUser, value => value);
 
-				foreach (var contact in contactsToBeProcessed.Where(contact => appUsersDictionary.ContainsKey(contact.IdAppUserConsultant.Value)))
+				foreach (var contact in contactsToBeProcessed.Where(contact =>
+					appUsersDictionary.ContainsKey(contact.IdAppUserConsultant.Value)))
 				{
 					var appUser = appUsersDictionary[contact.IdAppUserConsultant.Value];
 					contact.Consultant = string.Format("{0} {1}", appUser.FirstName, appUser.LastName);
-				};
+				}
 			}
 		}
 	}

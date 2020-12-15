@@ -28,7 +28,7 @@ namespace Gabriels.CRM.ESUp
 			Container.Initialize(new List<Module> {new ESUpModule()});
 
 			var migrationHandler = Container.Resolve<IMigrationHandler>();
-			var success = await migrationHandler.Rollout();
+			var success = await migrationHandler.RollOut();
 			if (!success)
 			{
 				await migrationHandler.Rollback();

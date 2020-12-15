@@ -480,48 +480,69 @@ BEGIN
 	WHERE Idcontact = @IdContact
 	ORDER BY LevelOfInterest
 
-	SELECT IdListing
+	SELECT IdPreference
+		,IdListing
 		,Address1
 		,Address2
 		,Country
-		,STATE
+		,[State]
 		,City
 		,Zip
 		,Bedrooms
 		,Bathrooms
 		,MinPrice
 		,MaxPrice
+		,CASE 
+			WHEN ISNULL(IdListing, '') <> ''
+				THEN 1
+			ELSE 0
+			END Active
 	FROM SellerPreference WITH (NOLOCK)
 	WHERE IdContact = @IdContact
 	ORDER BY Address1
 
-	SELECT IdListing
+	SELECT IdPreference
+		,IdListing
 		,Address1
 		,Address2
 		,Country
-		,STATE
+		,[State]
 		,City
 		,Zip
 		,Bedrooms
 		,Bathrooms
 		,MinPrice
-		,MaxPrice
-		,Budget
+		,MaxPrice		
+		,CASE 
+			WHEN ISNULL(IdListing, '') <> ''
+				THEN 1
+			ELSE 0
+			END Active
 	FROM RenterPreference WITH (NOLOCK)
 	WHERE IdContact = @IdContact
 	ORDER BY Address1
 
-	SELECT IdListing
+	SELECT RenterBudget 
+	FROM RenterBudget
+	WHERE IdContact = @IdContact
+
+	SELECT IdPreference
+		,IdListing
 		,Address1
 		,Address2
 		,Country
-		,STATE
+		,[State]
 		,City
 		,Zip
 		,Bedrooms
 		,Bathrooms
 		,MinPrice
 		,MaxPrice
+		,CASE 
+			WHEN ISNULL(IdListing, '') <> ''
+				THEN 1
+			ELSE 0
+			END Active
 	FROM LandlordPreference WITH (NOLOCK)
 	WHERE IdContact = @IdContact
 	ORDER BY Address1
@@ -639,7 +660,6 @@ BEGIN
 	FROM Contact_Users
 	WHERE IdContact = @IdContact
 END
-
 GO
 
 GRANT EXEC
