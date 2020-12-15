@@ -136,7 +136,7 @@ BEGIN
 				FROM RenterPreference
 				WHERE IdContact = @IdContact
 				)
-			SELECT @Maxbudget = ISNULL(Budget, MaxPrice)
+			SELECT @Maxbudget = ISNULL(MAX(Budget), MAX(MaxPrice))
 			FROM RenterPreference
 			WHERE IdContact = @IdContact
 
@@ -145,7 +145,7 @@ BEGIN
 				FROM SellerPreference
 				WHERE IdContact = @IdContact
 				)
-			SELECT @Maxbudget = MaxPrice
+			SELECT @Maxbudget = MAX(MaxPrice)
 			FROM SellerPreference
 			WHERE IdContact = @IdContact
 
