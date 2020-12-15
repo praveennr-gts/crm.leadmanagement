@@ -150,6 +150,7 @@
     <Compile Include="Enums\ShareType.cs" />
     <Compile Include="Enums\SyncProviderType.cs" />
     <Compile Include="Files\UploadedProtectedFile.cs" />
+    <Compile Include="EWS\CrmContact.cs" />
     <Compile Include="Files\UploadedFile.cs" />
     <Compile Include="ListinDocuments\ListingDocument.cs" />
     <Compile Include="ListingNotes\ListingNote.cs" />
@@ -172,6 +173,7 @@
     <Compile Include="MassEmail\MassEmailClickThroughURLStats.cs" />
     <Compile Include="MassEmail\MassEmailContactStats.cs" />
     <Compile Include="MassEmail\MassEmailStats.cs" />
+    
     <Compile Include="MessageCenter\MessageQueueItem.cs" />
     <Compile Include="ServiceProviders\ServiceProvider.cs" />
     <Compile Include="ServiceProviders\ServiceProviderCategory.cs" />

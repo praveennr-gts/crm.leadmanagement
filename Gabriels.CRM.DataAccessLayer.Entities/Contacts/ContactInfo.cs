@@ -34,6 +34,7 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.Contacts
 		public string Title { get; set; }
 		public string Type { get; set; }
 		public DateTime DateCreated { get; set; }
+		public DateTime DateModified { get; set; }
 		public DateTime? DateAssigned { get; set; }
 		public DateTime? Birthday { get; set; }
 		public DateTime? Anniversary { get; set; }

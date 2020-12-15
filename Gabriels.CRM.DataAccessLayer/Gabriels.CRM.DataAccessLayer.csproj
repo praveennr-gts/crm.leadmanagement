@@ -221,7 +221,10 @@
     <Compile Include="DataAccessLayerModule.cs" />
     <Compile Include="Deals\DealsDAL.cs" />
     <Compile Include="EnviromentVariables\EnviromentVariablesDAL.cs" />
+    <Compile Include="EWS\EWSContactsDAL.cs" />
     <Compile Include="EWS\EWSDAL.cs" />
+    <Compile Include="EWS\Getters\ContactsToSyncGetter.cs" />
+    <Compile Include="EWS\Utilities\ScrollAsyncUtility.cs" />
     <Compile Include="Files\FilesDAL.cs" />
     <Compile Include="Help\ConfluenceHelpDAL.cs" />
     <Compile Include="ListingDocuments\ListingDocumentsDAL.cs" />

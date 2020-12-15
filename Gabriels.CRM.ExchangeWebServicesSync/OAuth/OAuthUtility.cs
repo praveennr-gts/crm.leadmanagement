@@ -1,8 +1,11 @@
-﻿using System;
+﻿using Gabriels.CRM.BusinessLayer.EnviromentVariables;
+using Gabriels.CRM.ModuleContainer;
+using System;
 
 using System.IO;
 using System.Net;
 using System.Text;
+using System.Threading.Tasks;
 using System.Web;
 using System.Web.Script.Serialization;
 
@@ -11,43 +14,16 @@ namespace Gabriels.CRM.ExchangeWebServicesSync.OAuth
 	public static class OAuthUtility
 	{
 		private const string Office365SyncConfigurationVariableName = "Office365SyncConfiguration";
-		private static string GetEnvironmentVariable(string VariableName = Office365SyncConfigurationVariableName)
-		{
-			try
-			{
-				//TODO: refactor DB Permissions
-				var reader = DbHelperSQL.ExecuteReader(String.Format("SELECT dbo.udf_CRM_GetEnvironmentVariable('{0}') AS Result",
-														 VariableName));
-
-				if (reader.HasRows)
-				{
-					while (reader.Read())
-					{
-						return reader.GetString(0);
-					}
-				}
-				else
-				{
-					ExceptionLogger.LogException(new EWSException(String.Format("GetEnvironmentVariable [{0}]", VariableName)));
-				}
-				reader.Close();
-			}
-			catch (Exception ex)
-			{
-				ExceptionLogger.LogException(new EWSException(String.Format("GetEnvironmentVariable [{0}]", VariableName), ex));
-			}
-
-			return null;
-		}
-
+				
 		private static T JavascriptDeserialize<T>(string content)
 		{
 			return (T)new JavaScriptSerializer().Deserialize(content, typeof(T));
 		}
 
-		public static string GetAccessToken(string refreshToken, AppUser appUser)
+		public static async Task<string> GetAccessToken(string refreshToken, AppUser appUser)
 		{
-			var oauthSyncConfiguration = JavascriptDeserialize<OAuthSyncConfiguration>(GetEnvironmentVariable(Office365SyncConfigurationVariableName));
+			var _enviromentVariablesBL = Container.Resolve<IEnviromentVariablesBL>();
+			var oauthSyncConfiguration = JavascriptDeserialize<OAuthSyncConfiguration>(await _enviromentVariablesBL.GetEnvironmentVariableAsync(Office365SyncConfigurationVariableName));
 
 			HttpWebRequest httpWReq = (HttpWebRequest)WebRequest.Create(oauthSyncConfiguration.token_uri);
 

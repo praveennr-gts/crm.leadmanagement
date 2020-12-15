@@ -837,7 +837,8 @@ namespace LeadManagement.ajax
 						followUpEmail: ActionParameters.GetBoolorNull("FollowUpEmail") ?? false,
 						followUpCalendar: ActionParameters.GetBoolorNull("FollowUpCalendar") ?? false,
 						includeMyListingInDailyQuickLook: ActionParameters.GetBoolorNull("includeMyListingInDailyQuickLook") ?? false,
-						authorizeLogInAs: ActionParameters.GetBoolorNull("AuthorizeLogInAs") ?? false
+						authorizeLogInAs: ActionParameters.GetBoolorNull("AuthorizeLogInAs") ?? false,
+						exchangeAutoSyncEnabled: ActionParameters.GetBoolorNull("ExchangeAutoSyncEnabled")
 					);
 
 					var message = "Error Updating Profile";
@@ -1278,6 +1279,7 @@ namespace LeadManagement.ajax
 				RealtorProfileUrl = user.RealtorProfileUrl,
 				GoogleSyncEnabled = user.GoogleSyncEnabled,
 				ExchangeSyncEnabled = user.ExchangeSyncEnabled,
+				ExchangeAutoSyncEnabled = user.ExchangeAutoSyncEnabled,
 				ExchangeServerSyncEnabled = user.ExchangeServerSyncEnabled,
 				ExchangeServerEmail = user.ExchangeServerEmail,
 				ExchangeServerLogin = user.ExchangeServerLogin,

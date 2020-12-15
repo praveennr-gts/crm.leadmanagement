@@ -472,6 +472,33 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 						);
 		}
 
+		public QueryContainer GetDateModifiedFilter(DateTime? startDateModified, DateTime endDateModified)
+		{
+			return
+				startDateModified != null
+					? new QueryContainerDescriptor<ContactESInfo>()
+					.Nested(n => n
+						.Path(p => p.Date)
+							.Query(q => q
+								.DateRange(dr => dr
+									.Field(field => field.Date.DateModified)
+									.GreaterThanOrEquals(((DateTime)startDateModified).ToString(DateTimeFormats.ESDateFormatString))
+									.LessThanOrEquals(endDateModified.ToString(DateTimeFormats.ESDateFormatString))
+								)
+							)
+						)
+					: new QueryContainerDescriptor<ContactESInfo>()
+					.Nested(n => n
+						.Path(p => p.Date)
+							.Query(q => q
+								.DateRange(dr => dr
+									.Field(field => field.Date.DateModified)
+									.LessThanOrEquals(endDateModified.ToString(DateTimeFormats.ESDateFormatString))
+								)
+							)
+						);
+		}
+
 		public QueryContainer GetDateCreatedFilter(DateTime? startDate, DateTime endDate)
 		{
 			return
