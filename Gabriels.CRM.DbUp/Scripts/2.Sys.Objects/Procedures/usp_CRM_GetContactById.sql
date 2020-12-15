@@ -4,7 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE OR ALTER  PROCEDURE [dbo].[usp_CRM_GetContactById] @IdContact INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetContactById] @IdContact INT
 	,@IdAppUserContext INT = NULL
 	,@AllowAgentAccessBrokerContacts CHAR(1) = 'N'
 	,@IncludeCustomerInfo BIT = 0
@@ -223,6 +223,7 @@ BEGIN
 			,ExtraInfo = a.ExtraInfo
 			,Tag = ce1.tag
 			,DateCreated = a.DateCreated
+			,DateModified = a.DateModified
 			,Active = a.Active
 			,IdLead = COALESCE(d.IdLead, e.IdLead, - 1)
 			,IdContactStatus = a.IdContactStatus

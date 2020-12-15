@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_UploadContact_BatchUpdate') IS NOT NULL
-	DROP PROCEDURE usp_CRM_UploadContact_BatchUpdate
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_UploadContact_BatchUpdate] @IdAppUserContext INT 
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_UploadContact_BatchUpdate] @IdAppUserContext INT 
 	,@ContactBatchUpdateTVP ContactBatchUpdateTVP READONLY
 AS
 BEGIN
@@ -561,7 +557,7 @@ BEGIN
 			,C.ExtraInfo = AC.ExtraInfo
 			,C.DateCreated = AC.DateCreated
 			,C.SubscribedToEmails = AC.SubscribedToEmails
-			,C.DateModified = AC.DateCreated
+			,C.DateModified = Getdate()
 			,C.Consultant = AC.Consultant
 			,C.Title = AC.Title
 			,C.IdCompany = AC.IdCompany
