@@ -167,6 +167,8 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Account\AccountUrlBL.cs" />
+    <Compile Include="Account\IAccountUrlBL.cs" />
     <Compile Include="Account\IWelcomeCardsBL.cs" />
     <Compile Include="Account\WelcomeCardsBL.cs" />
     <Compile Include="Account\AdminToolSSOBL.cs" />

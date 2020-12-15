@@ -8,6 +8,7 @@ CREATE OR ALTER PROCEDURE [dbo].[usp_File_GetFiles] @IdFileType INT
 	,@IdAppUserContext INT
 	,@Tag VARCHAR(50) = NULL
 	,@IdListing VARCHAR(100) = NULL
+	,@IdParentFile INT = NULL
 AS
 BEGIN
 	DECLARE @IdAccountGroup INT
@@ -110,15 +111,16 @@ BEGIN
 		,Permissions_Key = P.[Key]
 		,Permissions_PermissionName = P.PermissionName
 		,Permissions_Category = P.Category
-		,AllowDelete = CASE 
-			WHEN FP.IdAgent = ISNULL(@IdAgent, FP.IdAgent)
-				THEN 1
-			ELSE 0
-			END
+		,AllowDelete = CASE WHEN CFA.IdParentFile IS NOT NULL THEN CFA.AllowDelete
+							WHEN FP.IdAgent = ISNULL(@IdAgent, FP.IdAgent) 
+							THEN 1
+						ELSE 0
+						END
 	FROM dbo.File_Public FP WITH (NOLOCK)
 	LEFT JOIN File_Public_Permissions FPP WITH (NOLOCK) ON FP.IdFile = FPP.IdFile
 	LEFT JOIN File_Public_Permissions FPPP WITH (NOLOCK) ON FP.IdParentFile = FPPP.IdFile
 	LEFT JOIN [Permissions] P WITH (NOLOCK) ON P.IdPermission = FPP.IdPermission
+	LEFT JOIN Configuration_FileAccess CFA ON FP.IdParentFile  = CFA.IdParentFile
 	WHERE (
 			FP.IdAccount = @IdAccount
 			OR FP.IdAccount = 0
@@ -176,8 +178,8 @@ BEGIN
 				)
 			)
 		AND ISNULL(IdListing,'') = ISNULL(@IdListing,ISNULL(IdListing,''))
-
-	ORDER BY FP.FileOrderNo DESC
+		AND FP.IdParentFile = ISNULL(@IdParentFile,FP.IdParentFile)
+		ORDER BY FP.FileOrderNo DESC
 		,CASE 
 			WHEN @SortByColumnChange = 0
 				THEN DateCreated

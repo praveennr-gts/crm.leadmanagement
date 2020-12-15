@@ -220,8 +220,8 @@ BEGIN
 				AND a.AccountHierarchy LIKE AH.AccountHierarchy + '%'
 				)
 			)
-		AND a.DateCreated >= @StartDate
-		AND a.DateCreated <= @EndDate
+		AND CONVERT(varchar,a.DateCreated,101) >= @StartDate
+		AND CONVERT(varchar,a.DateCreated,101) <= @EndDate
 
 	SELECT DISTINCT IdContact
 		,IdLead
@@ -275,8 +275,8 @@ BEGIN
 		AND b.LeadFlag = 'Company Lead'
 	WHERE IdAccountGroup = ISNULL(@IdAccountGroup1, @IdAccountGroup)
 		AND IdAccount = ISNULL(@IdAccount1, IdAccount)
-		AND DateCreated >= @StartDate
-		AND DateCreated <= @EndDate
+		AND CONVERT(varchar,DateCreated,101) >= @StartDate
+		AND CONVERT(varchar,DateCreated,101) <= @EndDate
 
 	SELECT @TotalBuyerDeals = Count(DISTINCT a.IdContact)
 	FROM lead a
@@ -291,8 +291,8 @@ BEGIN
 			,'Commercial Buyer'
 			,'International Buyer'
 			)
-		AND b.DateCreated >= @StartDate
-		AND b.DateCreated <= @EndDate
+		AND CONVERT(varchar,b.DateCreated,101) >= @StartDate
+		AND CONVERT(varchar,b.DateCreated,101) <= @EndDate
 
 	SELECT @TotalSales = Sum(ContractPrice)
 		,@AverageSales = Sum(ContractPrice) / count(IdDeal)
@@ -303,8 +303,8 @@ BEGIN
 	WHERE IdAccountGroup = ISNULL(@IdAccountGroup1, @IdAccountGroup)
 		AND IdAccount = ISNULL(@IdAccount1, IdAccount)
 		AND IdDealStatus = 20
-		AND DateCreated >= @StartDate
-		AND DateCreated <= @EndDate
+		AND CONVERT(varchar,DateCreated,101) >= @StartDate
+		AND CONVERT(varchar,DateCreated,101) <= @EndDate
 
 	IF @TotalReferrals > 0
 		SET @ConversionRate = ISNULL(@TotalDeals, 0) / ISNULL(CAST(@TotalReferrals AS DECIMAL), 0)

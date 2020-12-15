@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('dbo.vw_Afterloading_Agents') IS NOT NULL
-	DROP VIEW [dbo].[vw_Afterloading_Agents]
-GO
-
-CREATE VIEW [dbo].[vw_Afterloading_Agents]
+CREATE OR ALTER VIEW [dbo].[vw_Afterloading_Agents]
 AS
 SELECT 
 		AdminGroup				= 'SIR',
@@ -295,8 +291,50 @@ UNION
 			ON a.IdAccountGroup = d.IdAccountGroup
 				AND b.IdAgent_Web = d.IdAgent_Web
 				AND d.FieldName = 'DecodeSpokenLanguages'
+
+	UNION
+	
+		SELECT 
+		AdminGroup				= 'Brokers',
+		IdAccount				= a.IdAccount,
+		IdAccountGroup			= a.IdAccountGroup,
+		IdAgent					= a.IdAgent,
+		IdWebSite				= b.IdWebSite,
+		AgentNameFirst			= a.AgentNameFirst,
+		AgentNameLast			= a.AgentNameLast,
+		AgentEmail				= ISNULL(a.AgentEmail1, a.AgentEmail2),
+		AgentPhoto				= a.AgentPhoto,
+		AgentPhonePrimary		= a.AgentPhonePrimary,
+		AgentPhoneOffice		= a.AgentPhoneOffice,
+		AgentPhoneMobile		= a.AgentPhoneMobile,
+		AgentUrl				= b.AgentSubDomain_Web,
+		AgentProfile			= a.AgentProfile,
+		AgentTitle				= a.AgentTitle,
+		AgentDesignation		= REPLACE(c.[Value],'^','; '),
+		AgentFax				= a.AgentFax,
+		AgentDecodeSpokenLanguages = REPLACE(d.[Value],'^','; '),
+		GTSAgentId				= a.GTSAgentId,
+		ExternalLinkHandler     = a.ExternalLinkHandler,
+		VideoSlides				= CAST(VideoSlides AS VARCHAR(MAX)),
+		IdTeam					= a.IdTeam,
+		CodeAgentType	        = a.CodeAgentType,
+		IdAgentForeignKey		= a.IdAgentForeignKey,
+		AgentPhoneBroker		= a.AgentPhoneBroker,
+		AgentAddressCity		= a.AgentAddressCity, 
+		AgentAddressState		= a.AgentAddressState, 
+		AgentCountry			= a.AgentCountry
+
+	FROM [ext].[vw_NYPortal_Agents] a
+		INNER JOIN [ext].[vw_NYPortal_Endeca_AgentsByIdWebsite] b 
+			ON CAST(a.IdAccountGroup AS VARCHAR) + '-a-' + a.IdAgent = b.IdAgent 
+		LEFT JOIN [ext].[vw_NYPortal_Endeca_AgentsCategoryValues_ByIdWebsite] c
+			ON a.IdAccountGroup = c.IdAccountGroup
+				AND b.IdAgent_Web = c.IdAgent_Web
+				AND c.FieldName = 'DecodeAgentDesignations'
+		LEFT JOIN [ext].[vw_NYPortal_Endeca_AgentsCategoryValues_ByIdWebsite] d
+			ON a.IdAccountGroup = d.IdAccountGroup
+				AND b.IdAgent_Web = d.IdAgent_Web
+				AND d.FieldName = 'DecodeSpokenLanguages'
 GO
-
-
 
 

@@ -16,6 +16,8 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 					map => map.ResolveUsing(src => src.IdContact))
 				.ForMember(dst => dst.IdAgent,
 					map => map.ResolveUsing(src => !string.IsNullOrEmpty(src.IdAgent) ? src.IdAgent : null))
+				.ForMember(dts => dts.AgentName,
+					map => map.ResolveUsing(src => !string.IsNullOrEmpty(src.AgentName) ? src.AgentName : null))
 				.ForMember(dst => dst.Consultant,
 					map => map.ResolveUsing(src => !string.IsNullOrEmpty(src.Consultant) ? src.Consultant : null))
 				.ForMember(dst => dst.Website,

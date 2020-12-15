@@ -217,7 +217,7 @@ namespace Gabriels.CRM.LeadManagement
             parameters.Add(p);
 
             string strSqlProcedureLog = "usp_Project_CreateTask " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-            ExceptionLogger.LogException(new CRMException("--- AddProjectTask --- " + strSqlProcedureLog));
+            ExceptionLogger.LogInfo(new CRMException("--- AddProjectTask --- " + strSqlProcedureLog));
 
             try
             {
@@ -263,7 +263,7 @@ namespace Gabriels.CRM.LeadManagement
                                             new SqlParameter("@UpdatedBy", IdAppUser)
                                        };
             string strSqlProcedureLog = "usp_Project_UpdateTask " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-            ExceptionLogger.LogException(new CRMException("--- UpdateProjectTask --- " + strSqlProcedureLog));
+            ExceptionLogger.LogInfo(new CRMException("--- UpdateProjectTask --- " + strSqlProcedureLog));
 
 
             try
@@ -291,7 +291,7 @@ namespace Gabriels.CRM.LeadManagement
                                             new SqlParameter("@DeletedBy", IdAppUser)
                                        };
             string strSqlProcedureLog = "usp_Project_DeleteTask " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-            ExceptionLogger.LogException(new CRMException("--- DeleteProjectTask --- " + strSqlProcedureLog));
+            ExceptionLogger.LogInfo(new CRMException("--- DeleteProjectTask --- " + strSqlProcedureLog));
 
 
             try
@@ -328,7 +328,7 @@ namespace Gabriels.CRM.LeadManagement
                                  new SqlParameter("@IdAppUserContext", currentUser.CurrentContext.IdAppUserContext)
                              };
             string strSqlProcedureLog = "usp_Project_GetTaskDetails " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-            ExceptionLogger.LogException(new CRMException("--- GetProjectTaskDetail --- " + strSqlProcedureLog));
+            ExceptionLogger.LogInfo(new CRMException("--- GetProjectTaskDetail --- " + strSqlProcedureLog));
 
             try
             {
@@ -401,7 +401,7 @@ namespace Gabriels.CRM.LeadManagement
             try
             {
                 string strSqlProcedureLog = "usp_Project_DeleteFileAttachments " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-                ExceptionLogger.LogException(new CRMException("--- usp_Project_DeleteFileAttachments --- " + strSqlProcedureLog));
+                ExceptionLogger.LogInfo(new CRMException("--- usp_Project_DeleteFileAttachments --- " + strSqlProcedureLog));
 
                 DbHelperSQL.RunProcedure("usp_Project_DeleteFileAttachments", parameters.ToArray());
             }
@@ -449,7 +449,7 @@ namespace Gabriels.CRM.LeadManagement
                 parameters.Add(p);
 
                 strSqlProcedureLog = "usp_Project_CreateSubmission " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-                ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
+                ExceptionLogger.LogInfo(new CRMException(strSqlProcedureLog));
 
                 DataSet ds = DbHelperSQL.RunProcedure("usp_Project_CreateSubmission", parameters.ToArray(), "ds");
                 return Convert.ToInt32(ds.Tables[0].Rows[0]["Result"]);                    
@@ -512,7 +512,7 @@ namespace Gabriels.CRM.LeadManagement
             try
             {
                 string strSqlProcedureLog = "usp_Project_CompleteTask " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-                ExceptionLogger.LogException(new CRMException("--- CompleteProjectTask --- " + strSqlProcedureLog));
+                ExceptionLogger.LogInfo(new CRMException("--- CompleteProjectTask --- " + strSqlProcedureLog));
 
                 DataSet ds = DbHelperSQL.RunProcedure("usp_Project_CompleteTask", parameters, "ds");
                 return (Convert.ToInt32(ds.Tables[0].Rows[0]["Result"]) == 0);
@@ -543,7 +543,7 @@ namespace Gabriels.CRM.LeadManagement
                                             };
 
             string strSqlProcedureLog = "usp_Project_TransitionTask " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-            ExceptionLogger.LogException(new CRMException("--- TransitionTask --- " + strSqlProcedureLog));
+            ExceptionLogger.LogInfo(new CRMException("--- TransitionTask --- " + strSqlProcedureLog));
 
             try
             {
@@ -613,7 +613,7 @@ namespace Gabriels.CRM.LeadManagement
             try
             {
                 string strSqlProcedureLog = "usp_Project_LogTaskReview " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-                ExceptionLogger.LogException(new CRMException("--- LogTaskReview --- " + strSqlProcedureLog));
+                ExceptionLogger.LogInfo(new CRMException("--- LogTaskReview --- " + strSqlProcedureLog));
 
                 DataSet ds = DbHelperSQL.RunProcedure("usp_Project_LogTaskReview", parameters, "ds");
                 return (Convert.ToInt32(ds.Tables[0].Rows[0]["Result"]) == 0);
@@ -644,7 +644,7 @@ namespace Gabriels.CRM.LeadManagement
             {
 
                 string strSqlProcedureLog = "usp_Project_LogTaskWork " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-                ExceptionLogger.LogException(new CRMException("--- LogTaskWork --- " + strSqlProcedureLog));
+                ExceptionLogger.LogInfo(new CRMException("--- LogTaskWork --- " + strSqlProcedureLog));
 
                 DataSet ds = DbHelperSQL.RunProcedure("usp_Project_LogTaskWork", parameters, "ds");
                 return (Convert.ToInt32(ds.Tables[0].Rows[0]["Result"]) == 0);
@@ -736,7 +736,7 @@ namespace Gabriels.CRM.LeadManagement
             {
 
                 string strSqlProcedureLog = "usp_Project_Process_ReviewNotificationEmail " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-                ExceptionLogger.LogException(new CRMException("--- ProcessReviewNotificationEmail --- " + strSqlProcedureLog));
+                ExceptionLogger.LogInfo(new CRMException("--- ProcessReviewNotificationEmail --- " + strSqlProcedureLog));
                 DbHelperSQL.RunProcedure("usp_Project_Process_ReviewNotificationEmail", parameters, "ds");
                 return true;
             }
@@ -822,7 +822,7 @@ namespace Gabriels.CRM.LeadManagement
             try
             {
                 string strSqlProcedureLog = "usp_Project_Task_AddAEDetails " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-                ExceptionLogger.LogException(new CRMException("--- AddAEDetails --- " + strSqlProcedureLog));
+                ExceptionLogger.LogInfo(new CRMException("--- AddAEDetails --- " + strSqlProcedureLog));
 
 
                 DataSet ds = DbHelperSQL.RunProcedure("usp_Project_Task_AddAEDetails", parameters, "ds");
@@ -1126,7 +1126,7 @@ namespace Gabriels.CRM.LeadManagement
                 parameters.Add(p);
                                
                 strSqlProcedureLog = "usp_AOD_AddAssistantAvailability " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-                ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
+                ExceptionLogger.LogInfo(new CRMException(strSqlProcedureLog));
 
                 DataSet result = DbHelperSQL.RunProcedure("usp_AOD_AddAssistantAvailability", parameters.ToArray(), "aodavailability");
                 
@@ -1157,7 +1157,7 @@ namespace Gabriels.CRM.LeadManagement
                                                    new SqlParameter("@IdAvailability", IdAvailability)
                                                };
                 strSqlProcedureLog = "usp_AOD_DeleteAssistantAvailability " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-                ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
+                ExceptionLogger.LogInfo(new CRMException(strSqlProcedureLog));
 
                 DbHelperSQL.RunProcedure("usp_AOD_DeleteAssistantAvailability", parameters.ToArray());
                 return true;  
@@ -1190,7 +1190,7 @@ namespace Gabriels.CRM.LeadManagement
 
                                                };
                 strSqlProcedureLog = "usp_AOD_UpdateAssistantAvailability " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-                ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
+                ExceptionLogger.LogInfo(new CRMException(strSqlProcedureLog));
                 DbHelperSQL.RunProcedure("usp_AOD_UpdateAssistantAvailability", parameters.ToArray());
                 return true;
 
@@ -1220,7 +1220,7 @@ namespace Gabriels.CRM.LeadManagement
 
                                                };
                 strSqlProcedureLog = "usp_PMP_ReassignParentTask " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-                ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
+                ExceptionLogger.LogInfo(new CRMException(strSqlProcedureLog));
 
                 DataSet ds = DbHelperSQL.RunProcedure("usp_PMP_ReassignParentTask", parameters.ToArray(), "ds");
                 return (Convert.ToInt32(ds.Tables[0].Rows[0]["Result"]) == 0);
@@ -1252,7 +1252,7 @@ namespace Gabriels.CRM.LeadManagement
 
                                                };
                 strSqlProcedureLog = "usp_AOD_AutomaticReassign " + String.Join(" ,", parameters.Select(T => String.Format(" {0}='{1}' ", T.ParameterName, Convert.ToString(T.Value))).ToArray());
-                ExceptionLogger.LogException(new CRMException(strSqlProcedureLog));
+                ExceptionLogger.LogInfo(new CRMException(strSqlProcedureLog));
 
                 DataSet ds = DbHelperSQL.RunProcedure("usp_AOD_AutomaticReassign", parameters.ToArray(), "ds");
                 

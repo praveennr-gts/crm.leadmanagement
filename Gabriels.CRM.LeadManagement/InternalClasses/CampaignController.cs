@@ -121,6 +121,7 @@ namespace Gabriels.CRM.LeadManagement
             var active = status ? 'Y' : 'N';
             var parameters = new[]
             {
+                new SqlParameter("@IdAppUserContext", AuthenticationManager.CurrentUser.CurrentContext.IdAppUserContext),
                 new SqlParameter("@IdCampaign", idCampaign),
                 new SqlParameter("@Active", active)
             };

@@ -112,7 +112,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 							var syncContact = createBulkContactsList[index];
 							var newError = $"Error adding contacts for {syncContact.Id} - {syncContact.Email} with message: \"{response.Message}\"";
 							var exceptionErrorMessage = $"reSource Integration - Create Contacts With List - {newError}";
-							ExceptionLogger.LogException(new CRMException(exceptionErrorMessage));
+							ExceptionLogger.LogInfo(new CRMException(exceptionErrorMessage));
 							syncErrorMessage = string.IsNullOrWhiteSpace(syncErrorMessage)
 								? $"{newError}"
 								: $"{syncErrorMessage}::{Environment.NewLine}{newError}";
@@ -156,7 +156,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 							var syncContact = createBulkContactsList[index];
 							var newError = $"Error updating contacts for {syncContact.Id} - {syncContact.Email} with message: \"{response.Message}\"";
 							var exceptionErrorMessage = $"reSource Integration - Update Contacts With List - {newError}";
-							ExceptionLogger.LogException(new CRMException(exceptionErrorMessage));
+							ExceptionLogger.LogInfo(new CRMException(exceptionErrorMessage));
 							syncErrorMessage = string.IsNullOrWhiteSpace(syncErrorMessage)
 								? $"{newError}"
 								: $"{syncErrorMessage}::{Environment.NewLine}{newError}";

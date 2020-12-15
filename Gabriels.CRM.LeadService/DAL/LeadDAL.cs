@@ -148,7 +148,7 @@ namespace Gabriels.CRM.LeadService.DAL
 							result.IdLead = -1;
 							result.Success = false;
 							result.Message = "DBError";
-							ExceptionLogger.LogException(new CRMException(string.Format("CRM LeadController DB handled Error - no result for : [{0}]", strSqlProcedureLog)));
+							ExceptionLogger.LogInfo(new CRMException(string.Format("CRM LeadController DB handled Error - no result for : [{0}]", strSqlProcedureLog)));
 							//SendErrorNotification(errorId, strSqlProcedureLog);
 						}
 					}

@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_CreateAppUser') IS NOT NULL
-	DROP PROCEDURE usp_CRM_CreateAppUser
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_CreateAppUser] @Email VARCHAR(500)
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_CreateAppUser] @Email VARCHAR(500)
 	,@FirstName VARCHAR(100)
 	,@LastName VARCHAR(100)
 	,@Password VARCHAR(500)
@@ -55,7 +51,7 @@ BEGIN
 
 	SELECT @AuthorizeLoginAs = CASE 
 			WHEN dbo.udf_CRM_GetConfigurationInfoKeyValue(CF.[Configuration], 'enableAgentAuthorizedLogInAs') = 'true'
-				THEN 0			
+				THEN 0
 			END
 	FROM Configuration_Feature CF WITH (NOLOCK)
 	LEFT JOIN Configuration_WebsitePrimaryAccount CW WITH (NOLOCK) ON CW.IdWebsite = @IdWebsite
@@ -103,7 +99,7 @@ BEGIN
 			,[FirstName]
 			,[LastName]
 			,[Password]
-,[IdAccount]
+			,[IdAccount]
 			,[IdAccountGroup]
 			,[IdRecord]
 			,[RecordType]
@@ -119,7 +115,7 @@ BEGIN
 			,[TwitterUrl]
 			,[LinkedInUrl]
 			,[RealtorProfileUrl]
-,[GTSAgentId]
+			,[GTSAgentId]
 			,[AccountHierarchy]
 			,[AuthorizeLoginAs]
 			)
@@ -144,7 +140,7 @@ BEGIN
 			,[TwitterUrl] = @TwitterUrl
 			,[LinkedInUrl] = @LinkedInUrl
 			,[RealtorProfileUrl] = @RealtorProfileUrl
-,[GTSAgentID] = @GTSAgentID
+			,[GTSAgentID] = @GTSAgentID
 			,[AccountHierarchy] = @AccountHierarchy
 			,[AuthorizeLoginAs] = @AuthorizeLoginAs
 	END
@@ -226,6 +222,15 @@ BEGIN
 	FROM AppUser_Contexts
 	WHERE IdAppUser = @IdAppUser
 
+	INSERT INTO UserActivateDeactivateLogs (
+			IdAppuser
+			,Active
+			,LoggedDate
+			)
+		SELECT @IdAppuser
+			,'Y'
+			,GETDATE()
+
 	EXEC dbo.usp_Utility_GetAgentByIdAgentOrAuthenticationToken @AuthenticationToken = @AuthenticationToken -- varchar(500)
 
 	SELECT @AgentWebsiteURL = Agenturl
@@ -269,7 +274,6 @@ BEGIN
 		END
 	END
 END
-
 GO
 
 GRANT EXEC
