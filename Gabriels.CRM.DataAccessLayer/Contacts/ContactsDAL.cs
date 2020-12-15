@@ -9,6 +9,7 @@ using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Gabriels.CRM.DataAccessLayer.Entities.Configuration;
 using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
+using Gabriels.CRM.DataAccessLayer.Entities.Files;
 using Gabriels.CRM.DataAccessLayer.Entities.Listings;
 using Gabriels.CRM.DataAccessLayer.Utilities;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;

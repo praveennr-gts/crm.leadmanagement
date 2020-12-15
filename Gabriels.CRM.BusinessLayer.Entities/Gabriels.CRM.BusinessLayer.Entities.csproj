@@ -131,7 +131,6 @@
     <Compile Include="Contacts\SyncApi\ContactBulkSync.cs" />
     <Compile Include="Contacts\SyncApi\CustomerOperationResponse.cs" />
     <Compile Include="Contacts\SyncApi\SyncContact.cs" />
-    <Compile Include="Contacts\UploadedProtectedFile.cs" />
     <Compile Include="Contacts\ContactTag.cs" />
     <Compile Include="Contacts\Validator.cs" />
     <Compile Include="Contacts\WidgetsStats.cs" />
@@ -150,6 +149,7 @@
     <Compile Include="Enums\PipelineType.cs" />
     <Compile Include="Enums\ShareType.cs" />
     <Compile Include="Enums\SyncProviderType.cs" />
+    <Compile Include="Files\UploadedProtectedFile.cs" />
     <Compile Include="EWS\CrmContact.cs" />
     <Compile Include="Files\UploadedFile.cs" />
     <Compile Include="ListinDocuments\ListingDocument.cs" />
@@ -173,6 +173,7 @@
     <Compile Include="MassEmail\MassEmailClickThroughURLStats.cs" />
     <Compile Include="MassEmail\MassEmailContactStats.cs" />
     <Compile Include="MassEmail\MassEmailStats.cs" />
+    
     <Compile Include="MessageCenter\MessageQueueItem.cs" />
     <Compile Include="ServiceProviders\ServiceProvider.cs" />
     <Compile Include="ServiceProviders\ServiceProviderCategory.cs" />

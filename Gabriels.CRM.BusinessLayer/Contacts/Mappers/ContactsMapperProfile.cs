@@ -82,11 +82,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts.Mappers
 			CreateMap<LaunchStatusInfo, LaunchStatus>()
 				.ForMember(dst => dst.DateCreated,
 					map => map.ResolveUsing(src => src.DateCreated.ToString(CultureInfo.InvariantCulture)));
-			CreateMap<UploadedProtectedFileInfo, UploadedProtectedFile>()
-				.ForMember(dst => dst.DateCreated,
-					map => map.ResolveUsing(src => src.DateCreated.ToString(CultureInfo.InvariantCulture)))
-				.ForMember(dst => dst.PasswordProtected,
-					map => map.ResolveUsing(src => string.Equals(src.PasswordProtected, "Y", StringComparison.InvariantCultureIgnoreCase)));
 			
 			CreateMap<ContactConsultantInfo, ContactConsultant>().ReverseMap();
 			CreateMap<ContactPurchaseTypeInfo, ContactPurchaseType>().ReverseMap();
