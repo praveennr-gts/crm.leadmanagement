@@ -644,17 +644,25 @@ BEGIN
 				,[4]
 				)) PIV
 	
-	UNION
-	
-	SELECT ''
-		,''
-		,''
-		,'' ------ To Satisfy Code side. Code side except a row to be returned
+		------ To Satisfy Code side. Code side except a row to be returned
+	IF (
+			NOT EXISTS (
+				SELECT *
+				FROM @ExternalSync
+				)
+			)
+	BEGIN
+		INSERT INTO @ExternalSync
+		SELECT ''
+			,''
+			,''
+			,''
+	END
 
-	-- DO NOT MODIFY THE FOLLOWING LINE!! -- Mihai
 	SELECT *
 	FROM @ExternalSync
 	ORDER BY [ReSource] DESC
+
 
 	SELECT SharedIdAppUser AS Value
 	FROM Contact_Users
