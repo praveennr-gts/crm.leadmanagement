@@ -187,6 +187,7 @@
     <Compile Include="ComingSoonPropertyWebsite\ComingSoonPropertyWebsiteDAL.cs" />
     <Compile Include="Configuration\ConfigurationDAL.cs" />
     <Compile Include="Base\Configuration\Sql\CRMSqlConfigurationProvider.cs" />
+    <Compile Include="Contacts\Api\Getters\ContactsToSyncGetter.cs" />
     <Compile Include="Contacts\ContactsAdminDAL.cs" />
     <Compile Include="Contacts\ContactsDAL.cs" />
     <Compile Include="Contacts\Getters\AgentFollowUpContactsGetter.cs" />
@@ -218,6 +219,7 @@
     <Compile Include="Contacts\Metas\IContactSortDescriptorProvider.cs" />
     <Compile Include="Contacts\Metas\ContactsFieldSuffixProvider.cs" />
     <Compile Include="Contacts\Metas\IContactsFieldSuffixProvider.cs" />
+    <Compile Include="Contacts\Utilities\ScrollAsyncUtility.cs" />
     <Compile Include="DataAccessLayerModule.cs" />
     <Compile Include="Deals\DealsDAL.cs" />
     <Compile Include="EnviromentVariables\EnviromentVariablesDAL.cs" />

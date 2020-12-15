@@ -13,7 +13,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 	[Intercept(InterceptorService.Security)]
 	public partial interface IContactsDAL
 	{
-		Task<ContactInfo> GetContactByIdContactAsync(int idContact, int? idAppUserContext = null, bool includeCustomerInfo = false,
+		Task<ContactInfo> GetContactByIdContactAsync(int idContact, int? idAppUserContext = null,
+			bool includeCustomerInfo = false,
 			bool isAdminMode = false);
 
 		Task<ContactInfo> GetContactByIdLeadAsync(int idLead, int idAppUserContext = 0, bool isAdminMode = false);
@@ -78,7 +79,8 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 
 		Task<IEnumerable<ContactRelationshipTypeInfo>> GetContactRelationshipTypesAsync();
 
-		Task<IEnumerable<ContactCompanyInfo>> GetContactCompaniesBySearchTermAsync(int idWebsite, string name, int count);
+		Task<IEnumerable<ContactCompanyInfo>> GetContactCompaniesBySearchTermAsync(int idWebsite, string name,
+			int count);
 
 		Task<IEnumerable<ContactInfo>> GetShowingAgentsAsync(int idAccountGroup, int idAccount);
 
@@ -185,10 +187,15 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 		Task BulkUpdateContactSharedAgentAsync(int idAppUserContext, IEnumerable<IntValueInfo> idContacts,
 			IEnumerable<IntValueInfo> sharedIdAppUsers);
 
-		Task UpdateContactSharedAgentAsync(int idAppUserContext, int idContact, IEnumerable<IntValueInfo> sharedIdAppUsers);
+		Task UpdateContactSharedAgentAsync(int idAppUserContext, int idContact,
+			IEnumerable<IntValueInfo> sharedIdAppUsers);
 
 		Task<IEnumerable<AgentInfo>> GetContactSharedAgentsByIdContact(int idAppUserContext, int idContact);
 
-		Task<IEnumerable<AgentInfo>> GetAgentsDetailsBySharedIdAppUsersAsync(int idAppUser, IEnumerable<IntValueInfo> sharedIdAppUsers);
+		Task<IEnumerable<AgentInfo>> GetAgentsDetailsBySharedIdAppUsersAsync(int idAppUser,
+			IEnumerable<IntValueInfo> sharedIdAppUsers);
+
+		Task<IEnumerable<ContactInfo>> GetDeletedContactsAsync(int idAppUserContext, DateTime startDate,
+			DateTime endDate, string idAgent = "");
 	}
 }

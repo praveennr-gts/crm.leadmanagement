@@ -448,31 +448,37 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Metas
 						);
 		}
 
+
 		public QueryContainer GetDateCreatedFilter(DateTime? startDate, DateTime endDate)
 		{
-			return
-				startDate != null
-					? new QueryContainerDescriptor<ContactESInfo>()
-					.Nested(n => n
-						.Path(p => p.Date)
-							.Query(q => q
-								.DateRange(dr => dr
-									.Field(field => field.Date.DateCreated)
-									.GreaterThanOrEquals(((DateTime)startDate).ToString(DateTimeFormats.ESDateFormatString))
-									.LessThanOrEquals(endDate.ToString(DateTimeFormats.ESDateFormatString))
-								)
-							)
-						)
-					: new QueryContainerDescriptor<ContactESInfo>()
-					.Nested(n => n
-						.Path(p => p.Date)
-							.Query(q => q
-								.DateRange(dr => dr
-									.Field(field => field.Date.DateCreated)
-									.LessThanOrEquals(endDate.ToString(DateTimeFormats.ESDateFormatString))
-								)
-							)
-						);
+			return startDate != null
+				? new QueryContainerDescriptor<ContactESInfo>()
+					.Nested(n => n.Path(p => p.Date)
+						.Query(q => q.DateRange(dr => dr
+							.Field(field => field.Date.DateCreated)
+							.GreaterThanOrEquals(((DateTime) startDate).ToString(DateTimeFormats.ESDateFormatString))
+							.LessThanOrEquals(endDate.ToString(DateTimeFormats.ESDateFormatString)))))
+				: new QueryContainerDescriptor<ContactESInfo>()
+					.Nested(n => n.Path(p => p.Date)
+						.Query(q => q.DateRange(dr => dr
+							.Field(field => field.Date.DateCreated)
+							.LessThanOrEquals(endDate.ToString(DateTimeFormats.ESDateFormatString)))));
+		}
+
+		public QueryContainer GetDateModifiedFilter(DateTime? startDate, DateTime endDate)
+		{
+			return startDate != null
+				? new QueryContainerDescriptor<ContactESInfo>()
+					.Nested(n => n.Path(p => p.Date)
+						.Query(q => q.DateRange(dr => dr
+							.Field(field => field.Date.DateModified)
+							.GreaterThanOrEquals(((DateTime)startDate).ToString(DateTimeFormats.ESDateFormatString))
+							.LessThanOrEquals(endDate.ToString(DateTimeFormats.ESDateFormatString)))))
+				: new QueryContainerDescriptor<ContactESInfo>()
+					.Nested(n => n.Path(p => p.Date)
+						.Query(q => q.DateRange(dr => dr
+							.Field(field => field.Date.DateModified)
+							.LessThanOrEquals(endDate.ToString(DateTimeFormats.ESDateFormatString)))));
 		}
 
 		public QueryContainer GetFieldFilter(string name, object value, bool checkIsPrimary = false, bool exactMatch = true)

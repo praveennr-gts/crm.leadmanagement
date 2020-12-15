@@ -187,6 +187,52 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			Assert.IsNotNull(result);
 		}
 
+		//TODO Mihai
+		[Test]
+		public async Task Test_GetApplicationUserInfoByExternalTokenAsync()
+		{
+			//Arrange
+			var accountDAL = new Mock<IAccountDAL>();
+			var authBL = new Mock<IAuthorizationBL>();
+			var appUserProvider = new Mock<IApplicationUserProvider>();
+			var timezoneBL = new Mock<ITimeZoneBL>();
+			var md5Hasher = new Mock<IMD5Hasher>();
+			var dynamicDataProviderFactory = new Mock<IDynamicDataProviderFactory>();
+			var contextGetter = new Mock<IContextGetter>();
+			var contextSetter = new Mock<IContextSetter>();
+			var dynamicDataProvider = new DynamicDataProvider(contextGetter.Object, contextSetter.Object);
+
+			accountDAL.Setup(dal => dal.GetApplicationUserInfoByTokenAsync(It.IsAny<string>()))
+				.Returns(Task.FromResult(new ApplicationUserInfo()));
+
+			accountDAL.Setup(dal => dal.GetAccountWebsiteInfoAsync(It.IsAny<int>(), It.IsAny<int>()))
+				.Returns(Task.FromResult(new WebsiteInfo()));
+
+			accountDAL.Setup(dal => dal.GetAgentByIdAppUserContextAsync(It.IsAny<int>()))
+				.Returns(Task.FromResult(new AgentInfo()));
+
+			accountDAL.Setup(dal => dal.UpdateApplicationUserInfoContextAsync(It.IsAny<int>(), It.IsAny<int>())).Returns(Task.FromResult(false));
+
+			authBL.Setup(bl => bl.GetApplicationUserContextsAsync(It.IsAny<int>())).Returns(Task.FromResult(Enumerable.Repeat(new Context { IsDefault = true }, 10)));
+
+			appUserProvider.Setup(provider => provider.GetApplicationUser())
+				.Returns(new ApplicationUser
+				{
+					CurrentContext = new Context()
+				});
+
+			dynamicDataProviderFactory.Setup(factory => factory.CookieDataProvider).Returns(dynamicDataProvider);
+
+			var accountBL = new AccountBL(accountDAL.Object, authBL.Object, appUserProvider.Object, timezoneBL.Object,
+				md5Hasher.Object, dynamicDataProviderFactory.Object);
+
+			//Act
+			var result = await accountBL.GetApplicationUserInfoByTokenAsync(It.IsAny<string>());
+
+			//Assert
+			Assert.IsNotNull(result);
+		}
+
 		[Test]
 		public async Task Test_GetAgentByIdAppUserContextAsync()
 		{

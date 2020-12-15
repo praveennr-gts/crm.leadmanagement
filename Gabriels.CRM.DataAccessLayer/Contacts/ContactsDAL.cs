@@ -1073,5 +1073,27 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 					TVPColumnDefinition.IntType)
 			});
 		}
+
+		/// <summary>
+		/// Deleted contacts are being retrieved from the DB, for now.
+		/// We don't have deleted contacts in ES...
+		/// TODO Mihai
+		/// </summary>
+		/// <param name="idAppUserContext"></param>
+		/// <param name="idAgent"></param>
+		/// <param name="startDate"></param>
+		/// <param name="endDate"></param>
+		/// <returns></returns>
+		public async Task<IEnumerable<ContactInfo>> GetDeletedContactsAsync(int idAppUserContext, DateTime startDate,
+			DateTime endDate, string idAgent = "")
+		{
+			return await QueryAsync<ContactInfo>("usp_GetDeletedContacts", new
+			{
+				IdAppUserContext = idAppUserContext,
+				IdAgent = idAgent,
+				StartDateModified = startDate,
+				EndDateModified = endDate
+			});
+		}
 	}
 }

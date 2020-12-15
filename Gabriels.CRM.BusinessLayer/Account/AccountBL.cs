@@ -88,6 +88,11 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			return await GetApplicationUserFromApplicationUserInfoAsync(await _accountDAL.GetApplicationUserInfoByTokenAsync(token));
 		}
 
+		public async Task<ApplicationUser> GetApplicationUserInfoByExternalTokenAsync(string token)
+		{
+			return await GetApplicationUserFromApplicationUserInfoAsync(await _accountDAL.GetApplicationUserInfoByExternalTokenAsync(token));
+		}
+
 		public async Task<ApplicationUser> GetApplicationUserInfoByEmailAsync(string email)
 		{
 			var appUser = Mapper.Map<ApplicationUser>(await _accountDAL.GetApplicationUserInfoByEmailAsync(email));

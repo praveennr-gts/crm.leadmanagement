@@ -17,7 +17,10 @@ namespace Gabriels.CRM.ApplicationService
 			// Get your HttpConfiguration.
 			var config = GlobalConfiguration.Configuration;
 
-			var container = Container.Initialize(new List<Autofac.Module> { new ListingServiceModule() },
+			var container = Container.Initialize(new List<Autofac.Module>
+				{
+					new ListingServiceModule(), new ContactServiceModule()
+				},
 				builder =>
 				{
 					// Register your Web API controllers.

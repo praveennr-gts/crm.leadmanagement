@@ -36,6 +36,7 @@ using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Gabriels.CRM.DataAccessLayerContracts.Contacts.Api.Getters;
 
 namespace Gabriels.CRM.BusinessLayer.Contacts
 {
@@ -61,6 +62,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		private readonly IAccountBL _accountBL;
 		private readonly IContactPhoneProcessor _contactPhoneProcessor;
 		private readonly ICompanyLeadFlagProvider _companyLeadFlagProvider;
+		private readonly IContactsToSyncGetter _contactsToSyncGetter;
 
 		public ContactsBL(IContactsDAL contactsDAL, ITimeZoneBL timeZoneBL,
 			IApplicationUserProvider applicationUserProvider, IAuthorizationManager authorizationManager,
@@ -109,12 +111,14 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			IApplicationUserProvider applicationUserProvider, IConfigurationBL configurationBL,
 			IListingSearchFilters listingSearchFilters, IListingsDAL listingsDAL, IDXServiceProxyBL dxServiceProxyBL,
 			IElasticSearchConfigurationProvider elasticSearchConfigurationProvider,
-			IContactESInfoByContactInfoGetter contactESInfoByContactInfoGetter)
+			IContactESInfoByContactInfoGetter contactESInfoByContactInfoGetter,
+			IContactsToSyncGetter contactsToSyncGetter)
 			: this(contactsDAL, timeZoneBL, applicationUserProvider, configurationBL, listingSearchFilters, listingsDAL,
 				dxServiceProxyBL)
 		{
 			_elasticSearchConfigurationProvider = elasticSearchConfigurationProvider;
 			_contactESInfoByContactInfoGetter = contactESInfoByContactInfoGetter;
+			_contactsToSyncGetter = contactsToSyncGetter;
 		}
 
 		public ContactsBL(IContactsDAL contactsDAL, ITimeZoneBL timeZoneBL,
@@ -1596,5 +1600,41 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			var result = await _contactsDAL.GetAgentsDetailsBySharedIdAppUsersAsync(user.IdAppUser, sharedIdAppUsers);
 			return Mapper.Map<IEnumerable<Agent>>(result);
 		}
+
+		#region ContactsApi
+
+		public async Task<IEnumerable<ContactESInfo>> GetWithScrollingAsync(string accountHierarchy, string idAgent,
+			DateTime startDate, DateTime endDate)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+			return await _contactsToSyncGetter.GetWithScrollingAsync(user.AccountHierarchy, user.IdAgent, startDate,
+				endDate);
+		}
+
+		public async Task<IEnumerable<ContactESInfo>> GetContactsAsync(string idAgent,
+			DateTime startDate, DateTime endDate)
+		{
+			var user = _applicationUserProvider.GetApplicationUser();
+
+			var deletedContactsResult = (await _contactsDAL.GetDeletedContactsAsync(
+				user.CurrentContext.IdAppUserContext, startDate, endDate, idAgent)).ToList();
+			deletedContactsResult = deletedContactsResult.Any() ? deletedContactsResult.ToList() : new List<ContactInfo>();
+
+			var activeContacts = await _contactsToSyncGetter.GetAsync(
+				user.AccountHierarchy, user.IdAgent, startDate, endDate);
+
+			if (deletedContactsResult.Any())
+			{
+				var deletedContactsEsInfo = Mapper.Map<List<ContactESInfo>>(deletedContactsResult);
+				deletedContactsEsInfo.AddRange(activeContacts);
+				return deletedContactsEsInfo;
+			}
+			else
+			{
+				return activeContacts;
+			}
+		}
+
+		#endregion ContactsApi
 	}
 }
