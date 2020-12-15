@@ -47,6 +47,7 @@ BEGIN
 			,617
 			)
 		AND @IdFileType = 11
+		OR @IdAccountGroup = 526
 	BEGIN
 		SET @SortByColumnChange = 1
 	END
@@ -111,16 +112,15 @@ BEGIN
 		,Permissions_Key = P.[Key]
 		,Permissions_PermissionName = P.PermissionName
 		,Permissions_Category = P.Category
-		,AllowDelete = CASE WHEN CFA.IdParentFile IS NOT NULL THEN CFA.AllowDelete
-							WHEN FP.IdAgent = ISNULL(@IdAgent, FP.IdAgent) 
-							THEN 1
-						ELSE 0
-						END
+		,AllowDelete = CASE 
+			WHEN FP.IdAgent = ISNULL(@IdAgent, FP.IdAgent)
+				THEN 1
+			ELSE 0
+			END
 	FROM dbo.File_Public FP WITH (NOLOCK)
 	LEFT JOIN File_Public_Permissions FPP WITH (NOLOCK) ON FP.IdFile = FPP.IdFile
 	LEFT JOIN File_Public_Permissions FPPP WITH (NOLOCK) ON FP.IdParentFile = FPPP.IdFile
 	LEFT JOIN [Permissions] P WITH (NOLOCK) ON P.IdPermission = FPP.IdPermission
-	LEFT JOIN Configuration_FileAccess CFA ON FP.IdParentFile  = CFA.IdParentFile
 	WHERE (
 			FP.IdAccount = @IdAccount
 			OR FP.IdAccount = 0
