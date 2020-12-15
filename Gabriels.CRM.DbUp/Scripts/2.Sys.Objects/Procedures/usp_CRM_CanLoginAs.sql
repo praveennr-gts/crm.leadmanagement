@@ -64,9 +64,10 @@ BEGIN
 		IF EXISTS (
 				SELECT TOP 1 1
 				FROM dbo.Configuration_LoginAs
-				WHERE UserIdRole = @UserIdRole
+				WHERE UserIdRole = @UserIdRole  
 					AND LoginAsIdRole = @LoginAsIdRole
 					AND CheckAuthorizeLoginAs = 1
+					AND '%,'+AllowedUsers+',%' NOT LIKE  '%,'+Convert(varchar,@CurrentIdAppUser)+',%'
 				)
 		BEGIN
 			IF EXISTS (
@@ -74,6 +75,7 @@ BEGIN
 					FROM AppUser WITH (NOLOCK)
 					WHERE IdAppUser = @IdAppUser
 						AND ISNULL(AuthorizeLoginAs, 0) = 0
+								
 					)
 			BEGIN
 				SELECT 0 AS Result
