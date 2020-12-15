@@ -183,5 +183,14 @@ namespace Gabriels.CRM.DataAccessLayer.Configuration
 		{
 			return await QueryFirstOrDefaultAsync<ContactManagerColumnsConfigurationInfo>("usp_Configuration_GetContactManagerColumns", new { IdWebsite = idWebsite });
 		}
+
+		
+		public async Task<IEnumerable<ListingEntryTypeInfo>> GetListingEntryTypesAsync(int idWebsite)
+		{
+			return await QueryAsync<ListingEntryTypeInfo>("usp_Configuration_GetListingEntryTypes", new
+			{
+				IdWebsite = idWebsite
+			});
+		}
 	}
 }
