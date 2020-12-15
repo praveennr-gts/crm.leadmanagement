@@ -4,11 +4,15 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
+<<<<<<< Gabriels.CRM.DbUp/Scripts/2.Sys.Objects/Procedures/usp_CRM_UploadContact_BatchUpdate.sql
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_UploadContact_BatchUpdate] @IdAppUserContext INT 
+=======
 IF OBJECT_ID('usp_CRM_UploadContact_BatchUpdate') IS NOT NULL
 	DROP PROCEDURE usp_CRM_UploadContact_BatchUpdate
 GO
 
 CREATE PROCEDURE [dbo].[usp_CRM_UploadContact_BatchUpdate] @IdAppUserContext INT
+>>>>>>> Gabriels.CRM.DbUp/Scripts/2.Sys.Objects/Procedures/usp_CRM_UploadContact_BatchUpdate.sql
 	,@ContactBatchUpdateTVP ContactBatchUpdateTVP READONLY
 AS
 BEGIN
@@ -548,7 +552,7 @@ BEGIN
 			,C.ExtraInfo = AC.ExtraInfo
 			,C.DateCreated = AC.DateCreated
 			,C.SubscribedToEmails = AC.SubscribedToEmails
-			,C.DateModified = AC.DateCreated
+			,C.DateModified = Getdate()
 			,C.Consultant = AC.Consultant
 			,C.Title = AC.Title
 			,C.IdCompany = AC.IdCompany

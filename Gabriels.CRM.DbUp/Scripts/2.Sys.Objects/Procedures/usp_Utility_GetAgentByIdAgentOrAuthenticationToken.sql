@@ -4,11 +4,9 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Utility_GetAgentByIdAgentOrAuthenticationToken') IS NOT NULL
-	DROP PROCEDURE usp_Utility_GetAgentByIdAgentOrAuthenticationToken
-GO
+CREATE OR ALTER PROCEDURE [dbo].[usp_Utility_GetAgentByIdAgentOrAuthenticationToken] 
 
-CREATE  PROCEDURE [dbo].[usp_Utility_GetAgentByIdAgentOrAuthenticationToken] @AuthenticationToken VARCHAR(500)
+@AuthenticationToken VARCHAR(500)
 	,@IdAgent VARCHAR(50) = NULL
 AS
 BEGIN
@@ -26,8 +24,8 @@ BEGIN
 			,@CreatorIdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
 			,@CreatorIdAccountGroup = IdAccountGroup
 			,@CreatorAccountHierarchy  = AccountHierarchy
-		FROM dbo.AppUser WITH (NOLOCK)
-		WHERE AuthenticationToken = @AuthenticationToken
+		FROM dbo.vw_AppUser_AppUserContexts WITH (NOLOCK)
+		WHERE AuthenticationToken = @AuthenticationToken AND ActiveContext = 1
 
 		SELECT @CreatorAppUserContext = IdAppUserContext
 		FROM dbo.AppUser_Contexts WITH (NOLOCK)
@@ -37,10 +35,10 @@ BEGIN
 			OR dbo.[udf_IsUserAuthorizedByContext](@CreatorAppUserContext, 'send-eblast-behalf-single-agent') = 1
 		BEGIN
 			SELECT @IdAgentAuthenticationToken = AuthenticationToken
-			FROM AppUser WITH (NOLOCK)
+			FROM vw_AppUser_AppUserContexts WITH (NOLOCK)
 			WHERE IdAccountGroup = @CreatorIdAccountGroup
 				AND (dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @CreatorIdAccount OR AccountHierarchy LIKE @CreatorAccountHierarchy + '%')
-				AND IdRecord = @IdAgent
+				AND IdAgent = @IdAgent
 
 			IF ISNULL(@IdAgentAuthenticationToken, '') <> ''
 				SET @AuthenticationToken = @IdAgentAuthenticationToken
