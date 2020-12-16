@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Report_GetPropertyWebsites') IS NOT NULL
-	DROP PROCEDURE usp_Report_GetPropertyWebsites
-GO
-
-CREATE PROCEDURE [dbo].[usp_Report_GetPropertyWebsites] @IdAccountGroup INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_Report_GetPropertyWebsites] @IdAccountGroup INT
 	,@IdAccount INT
 	,@IdAppUserContext INT
 	,@StartDate DATETIME = NULL
@@ -119,8 +115,6 @@ BEGIN
 	FROM #PropertyWebsites
 	ORDER BY [Days Remaining]
 END
-GO
-
 
 GO
 

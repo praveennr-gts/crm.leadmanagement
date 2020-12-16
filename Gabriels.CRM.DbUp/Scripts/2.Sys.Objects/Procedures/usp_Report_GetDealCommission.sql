@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Report_GetDealCommission') IS NOT NULL
-	DROP PROCEDURE usp_Report_GetDealCommission
-GO
-
-CREATE PROCEDURE [dbo].[usp_Report_GetDealCommission]
+CREATE OR ALTER PROCEDURE [dbo].[usp_Report_GetDealCommission]
 	@IdAccountGroup INT,
 	@IdAccount INT,
 	@IdAppUserContext INT,
