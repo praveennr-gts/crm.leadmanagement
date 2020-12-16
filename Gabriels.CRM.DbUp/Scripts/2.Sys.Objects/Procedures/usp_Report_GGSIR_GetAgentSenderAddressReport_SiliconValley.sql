@@ -7,7 +7,7 @@ GO
 CREATE OR ALTER PROCEDURE [dbo].[usp_Report_GGSIR_GetAgentSenderAddressReport_SiliconValley]
 	@IdAccountgroup INT,
 	@IdAccount INT,
-	@IdUser INT
+	@IdAppUserContext INT
 AS
 BEGIN
 
