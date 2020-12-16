@@ -97,7 +97,7 @@ BEGIN
 			,@UnSubscribed BIT = 0
 			,@MinId INT = 0
 			,@MaxId INT = 0
-			,@TagId INTs
+			,@TagId INT
 			,@EventName VARCHAR(1000)
 			,@IsDuplicate BIT = 0
 			,@NewIdCompany INT
@@ -710,6 +710,7 @@ BEGIN
 								)
 							)
 						EXEC usp_CRM_AddUpdateRenterPreference @IdContact = @IdContact
+							,@RenterBudget = @RenterBudget
 							,@RenterPreference = @RenterPreference
 
 					IF (
