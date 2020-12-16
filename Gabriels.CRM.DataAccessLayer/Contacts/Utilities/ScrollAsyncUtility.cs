@@ -6,6 +6,7 @@ using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.Sql;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts.Utilities;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
 using Nest;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -30,7 +31,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Utilities
 			_contactSearchFilterProvider = contactSearchFilterProvider;
 		}
 
-		public async Task<IEnumerable<T>> ScrollAsync<T>(SearchDescriptor<T> searchDescriptor,
+		public async Task<IEnumerable<T>> GetWithBufferScrollAsync<T>(SearchDescriptor<T> searchDescriptor,
 			string scrollTimeout = "30s", int scrollPageStart = 0, int scrollPageSize = 1000) where T : class
 		{
 			var elasticClient = ElasticSearchClientProvider.GetClient();
@@ -43,19 +44,71 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Utilities
 			{
 				if (!searchResponse.IsValid || string.IsNullOrEmpty(searchResponse.ScrollId))
 				{
+					if (!string.IsNullOrEmpty(searchResponse.ScrollId))
+					{
+						await elasticClient.ClearScrollAsync(new ClearScrollRequest(searchResponse.ScrollId));
+					}
+
 					throw new CRMException(searchResponse.DebugInformation, searchResponse.OriginalException);
 				}
 
-					if (!searchResponse.Documents.Any())
-					{
-						break;
-					}
+				if (!searchResponse.Documents.Any())
+				{
+					break;
+				}
 
 				results.AddRange(searchResponse.Documents);
 				searchResponse = await elasticClient.ScrollAsync<T>(scrollTimeout, searchResponse.ScrollId);
 			}
 
 			await elasticClient.ClearScrollAsync(new ClearScrollRequest(searchResponse.ScrollId));
+
+			return results;
+		}
+
+		public async Task<Tuple<IEnumerable<T>, string>> GetAsync<T>(SearchDescriptor<T> searchDescriptor,
+			string scrollTimeout = "30s", int scrollPageStart = 0, int scrollPageSize = 100) where T : class
+		{
+			var elasticClient = ElasticSearchClientProvider.GetClient();
+			var searchResponse = await elasticClient.SearchAsync<T>(sd => searchDescriptor.Scroll(scrollTimeout)
+				.Take(scrollPageSize).From(scrollPageStart));
+
+			return await ProcessSearchResponseAsync(searchResponse, elasticClient);
+		}
+
+		public async Task<Tuple<IEnumerable<T>, string>> GetWithScrollAsync<T>(string scrollId,
+			string scrollTimeout = "30s") where T : class
+		{
+			var elasticClient = ElasticSearchClientProvider.GetClient();
+			var searchResponse = await elasticClient.ScrollAsync<T>(scrollTimeout, scrollId);
+
+			return await ProcessSearchResponseAsync(searchResponse, elasticClient);
+		}
+
+		private static async Task<Tuple<IEnumerable<T>, string>> ProcessSearchResponseAsync<T>(
+			ISearchResponse<T> searchResponse, ElasticClient elasticClient)
+			where T : class
+		{
+			if (!searchResponse.IsValid)
+			{
+				if (!string.IsNullOrEmpty(searchResponse.ScrollId))
+				{
+					await elasticClient.ClearScrollAsync(new ClearScrollRequest(searchResponse.ScrollId));
+				}
+
+				throw new CRMException(searchResponse.DebugInformation, searchResponse.OriginalException);
+			}
+
+			Tuple<IEnumerable<T>, string> results;
+			if (searchResponse.Documents == null || !searchResponse.Documents.Any())
+			{
+				await elasticClient.ClearScrollAsync(new ClearScrollRequest(searchResponse.ScrollId));
+				results = new Tuple<IEnumerable<T>, string>(null, searchResponse.ScrollId);
+			}
+			else
+			{
+				results = new Tuple<IEnumerable<T>, string>(searchResponse.Documents, searchResponse.ScrollId);
+			}
 
 			return results;
 		}

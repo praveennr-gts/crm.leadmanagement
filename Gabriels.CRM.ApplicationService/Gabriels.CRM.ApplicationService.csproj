@@ -95,6 +95,7 @@
       <HintPath>..\packages\Microsoft.AspNet.WebApi.Client.5.2.7\lib\net45\System.Net.Http.Formatting.dll</HintPath>
     </Reference>
     <Reference Include="System.Numerics" />
+    <Reference Include="System.ServiceModel" />
     <Reference Include="System.Web.DynamicData" />
     <Reference Include="System.Web.Entity" />
     <Reference Include="System.Web.ApplicationServices" />
@@ -146,7 +147,9 @@
     <Compile Include="App_Start\WebApiConfig.cs" />
     <Compile Include="ContactServiceModule.cs" />
     <Compile Include="Controllers\ContactsController.cs" />
+    <Compile Include="Controllers\FilterAttributes\ThrottleAttribute.cs" />
     <Compile Include="Controllers\ListingController.cs" />
+    <Compile Include="Controllers\ProcessActionResult.cs" />
     <Compile Include="Fakes\ApplicationUserProvider.cs" />
     <Compile Include="Fakes\ContactsApiApplicationUserProvider.cs" />
     <Compile Include="Global.asax.cs">
@@ -195,6 +198,10 @@
     <ProjectReference Include="..\Gabriels.CRM.DataAccessLayer.Entities\Gabriels.CRM.DataAccessLayer.Entities.csproj">
       <Project>{A198BB27-D113-4813-937F-91D04E3CCB37}</Project>
       <Name>Gabriels.CRM.DataAccessLayer.Entities</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Gabriels.CRM.DataAccessLayerContracts\Gabriels.CRM.DataAccessLayerContracts.csproj">
+      <Project>{D76E50A8-65AE-4E80-8869-357893D47399}</Project>
+      <Name>Gabriels.CRM.DataAccessLayerContracts</Name>
     </ProjectReference>
     <ProjectReference Include="..\Gabriels.CRM.ModuleContainer\Gabriels.CRM.ModuleContainer.csproj">
       <Project>{f2334e4c-7a4b-4412-ae17-8389c58ad275}</Project>

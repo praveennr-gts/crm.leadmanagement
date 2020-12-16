@@ -10,6 +10,7 @@ using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
 using Nest;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace Gabriels.CRM.DataAccessLayer.Contacts.Api.Getters
@@ -32,8 +33,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Api.Getters
 			_contactSearchFilterProvider = contactSearchFilterProvider;
 		}
 
-		public async Task<IEnumerable<ContactESInfo>> GetAsync(string accountHierarchy, string idAgent,
-			DateTime startDate, DateTime endDate)
+		public async Task<Tuple<IEnumerable<ContactESInfo>, string>> GetAsync(string accountHierarchy, string idAgent,
+			DateTime startDate, DateTime endDate, string scrollTimeout = "30s", int pageStart = 0, int pageSize = 100)
 		{
 			try
 			{
@@ -41,13 +42,8 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Api.Getters
 				                     _contactSearchFilterProvider.GetRequiredAgentFilter(idAgent) &&
 				                     _contactSearchFilterProvider.GetDateModifiedFilter(startDate, endDate);
 
-				var searchDescriptor = new SearchDescriptor<ContactESInfo>()
-					.Query(query => queryContainer);
-
-				var elasticClient = ElasticSearchClientProvider.GetClient();
-				var result = await _scrollAsyncUtility.ScrollAsync(searchDescriptor);
-
-				return result;
+				var searchDescriptor = new SearchDescriptor<ContactESInfo>().Query(query => queryContainer);
+				return await _scrollAsyncUtility.GetAsync<ContactESInfo>(searchDescriptor, scrollTimeout, pageStart, pageSize);
 			}
 			catch (Exception ex)
 			{
@@ -55,27 +51,11 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts.Api.Getters
 			}
 		}
 
-		public async Task<IEnumerable<ContactESInfo>> GetWithScrollingAsync(string accountHierarchy, string idAgent,
-			DateTime startDate, DateTime endDate)
+		public async Task<Tuple<IEnumerable<ContactESInfo>, string>> GetWithScrollAsync(string scrollId, string scrollTimeout = "30s")
 		{
 			try
 			{
-				var queryContainer = _contactSearchFilterProvider.GetAccountHierarchyFilter(accountHierarchy) &&
-				                     _contactSearchFilterProvider.GetRequiredAgentFilter(idAgent) &&
-				                     _contactSearchFilterProvider.GetDateModifiedFilter(startDate, endDate);
-
-				var searchDescriptor = new SearchDescriptor<ContactESInfo>().From(0).Size(0)
-					.Query(query => queryContainer);
-
-				var elasticClient = ElasticSearchClientProvider.GetClient();
-				var result = await elasticClient.SearchAsync<ContactESInfo>(search => searchDescriptor);
-
-				if (result.IsValid)
-				{
-					return new List<ContactESInfo>(result.Documents);
-				}
-
-				throw new CRMException(result.DebugInformation, result.OriginalException);
+				return await _scrollAsyncUtility.GetWithScrollAsync<ContactESInfo>(scrollId, scrollTimeout);
 			}
 			catch (Exception ex)
 			{

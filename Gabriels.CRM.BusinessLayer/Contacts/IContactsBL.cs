@@ -125,5 +125,13 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 		Task<IEnumerable<Agent>> GetAgentsDetailsBySharedIdAppUsersAsync(IEnumerable<IntValue> idAppUsers);
 
+		Task<Tuple<IEnumerable<ContactESInfo>, string>> GetContactsAsync(string accountHierarchy,
+			string agentEmail, DateTime startDate, DateTime endDate, int pageStart, int pageSize);
+
+		Task<Tuple<IEnumerable<ContactESInfo>, string>> GetContactsWithScrollAsync(string scrollId,
+			string scrollTimeout = "30s");
+
+		Task<IEnumerable<int>> GetDeletedContactsAsync(int idAppUserContext,
+			string agentEmail, DateTime startDate, DateTime endDate, int pageStart, int pageSize);
 	}
 }

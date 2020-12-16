@@ -1603,36 +1603,39 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 		#region ContactsApi
 
-		public async Task<IEnumerable<ContactESInfo>> GetWithScrollingAsync(string accountHierarchy, string idAgent,
-			DateTime startDate, DateTime endDate)
+		public async Task<Tuple<IEnumerable<ContactESInfo>, string>> GetContactsAsync(string accountHierarchy,
+			string agentEmail, DateTime startDate, DateTime endDate, int pageStart, int pageSize)
 		{
-			var user = _applicationUserProvider.GetApplicationUser();
-			return await _contactsToSyncGetter.GetWithScrollingAsync(user.AccountHierarchy, user.IdAgent, startDate,
-				endDate);
+			var applicationUser = _applicationUserProvider.GetApplicationUser();
+			var agent = string.IsNullOrWhiteSpace(agentEmail)
+				? null
+				: await _accountBL.GetApplicationUserInfoByEmailAsync(agentEmail);
+
+			return await _contactsToSyncGetter.GetAsync(applicationUser.AccountHierarchy, agent?.IdAgent,
+				startDate, endDate, pageStart: pageStart, pageSize: pageSize);
 		}
 
-		public async Task<IEnumerable<ContactESInfo>> GetContactsAsync(string idAgent,
-			DateTime startDate, DateTime endDate)
+		public async Task<Tuple<IEnumerable<ContactESInfo>, string>> GetContactsWithScrollAsync(string scrollId,
+			string scrollTimeout = "30s")
 		{
-			var user = _applicationUserProvider.GetApplicationUser();
+			return await _contactsToSyncGetter.GetWithScrollAsync(scrollId, scrollTimeout);
+		}
+
+		public async Task<IEnumerable<int>> GetDeletedContactsAsync(int idAppUserContext,
+			string agentEmail, DateTime startDate, DateTime endDate, int pageStart, int pageSize)
+		{
+			var applicationUser = _applicationUserProvider.GetApplicationUser();
+			var agent = string.IsNullOrWhiteSpace(agentEmail)
+				? null
+				: await _accountBL.GetApplicationUserInfoByEmailAsync(agentEmail);
 
 			var deletedContactsResult = (await _contactsDAL.GetDeletedContactsAsync(
-				user.CurrentContext.IdAppUserContext, startDate, endDate, idAgent)).ToList();
-			deletedContactsResult = deletedContactsResult.Any() ? deletedContactsResult.ToList() : new List<ContactInfo>();
+					idAppUserContext, startDate, endDate, agent?.IdAgent))?.Skip(pageSize * pageStart).Take(pageSize)
+				.ToList();
 
-			var activeContacts = await _contactsToSyncGetter.GetAsync(
-				user.AccountHierarchy, user.IdAgent, startDate, endDate);
-
-			if (deletedContactsResult.Any())
-			{
-				var deletedContactsEsInfo = Mapper.Map<List<ContactESInfo>>(deletedContactsResult);
-				deletedContactsEsInfo.AddRange(activeContacts);
-				return deletedContactsEsInfo;
-			}
-			else
-			{
-				return activeContacts;
-			}
+			return deletedContactsResult != null && deletedContactsResult.Any()
+				? deletedContactsResult.Select(contact => contact.IdContact).ToList()
+				: new List<int>();
 		}
 
 		#endregion ContactsApi
