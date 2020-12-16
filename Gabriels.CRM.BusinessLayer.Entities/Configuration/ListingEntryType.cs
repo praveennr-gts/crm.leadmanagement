@@ -6,6 +6,5 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Configuration
 	{
 		public int IdEntryType { get; set; } 	
 		public string Name { get; set; }
-
 	}
 }

@@ -792,7 +792,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Configuration
 			var configurationBL = new ConfigurationBL(applicationUserProvider.Object, configurationDAL.Object);
 
 			//Act
-			var result = configurationBL.GetListingEntryTypeAsync();
+			var result = configurationBL.GetListingEntryTypesAsync();
 
 			//Assert
 			Assert.IsNotNull(result);
