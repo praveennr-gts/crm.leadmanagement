@@ -1,9 +1,9 @@
 SET ANSI_NULLS ON
 GO
-
 SET QUOTED_IDENTIFIER ON
 GO
 
+---exec [usp_Report_AFH_GetAgentLeadDistribution] 10,912,1
 CREATE OR ALTER PROCEDURE [dbo].[usp_Report_AFH_GetAgentLeadDistribution]
 	@IdAccountGroup INT,
 	@IdAccount INT,
@@ -81,6 +81,5 @@ DROP TABLE #T1,#T2,#T3,#T4,#T5
 END
 GO
 
-GRANT EXEC
-	ON [dbo].usp_Report_AFH_GetAgentLeadDistribution
-	TO [crm]
+GRANT EXEC ON usp_Report_AFH_GetAgentLeadDistribution
+TO CRM

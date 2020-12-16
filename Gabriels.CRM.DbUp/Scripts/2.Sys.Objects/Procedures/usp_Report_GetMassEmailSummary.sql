@@ -4,16 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Report_GetMassEmailSummary') IS NOT NULL
-BEGIN
-	DROP PROCEDURE usp_Report_GetMassEmailSummary
-END
-GO
-
-CREATE PROCEDURE [dbo].[usp_Report_GetMassEmailSummary] --493,945,'','2017-08-10','2017-08-29'
+CREATE OR ALTER PROCEDURE [dbo].[usp_Report_GetMassEmailSummary] --493,945,'','2017-08-10','2017-08-29'
 	@IdAccountGroup INT
 	,@IdAccount INT
-	,@IdUser INT
+	,@IdAppUserContext INT
 	,@StartDate DATETIME
 	,@EndDate DATETIME
 	,@IdAgent NVARCHARTVP READONLY

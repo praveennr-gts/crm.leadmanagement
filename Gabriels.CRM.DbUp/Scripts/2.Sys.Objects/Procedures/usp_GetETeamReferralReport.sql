@@ -6,7 +6,7 @@ GO
 
 CREATE OR ALTER PROCEDURE [dbo].[usp_GetETeamReferralReport] @IdAccountGroup INT
 	,@IdAccount INT
-	,@IdUser INT = 0
+	,@IdAppUserContext INT = 0
 	,@IdLeadType IntTVP ReadOnly
 	,@IdAgent NVARCharTVP ReadOnly
 	,@IdOffice VARCHAR(20) = NULL

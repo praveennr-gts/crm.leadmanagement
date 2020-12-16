@@ -4,14 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Report_GetSalesExpectationActivityTracker') IS NOT NULL
-	DROP PROCEDURE usp_Report_GetSalesExpectationActivityTracker
-GO
-
-CREATE PROCEDURE [dbo].[usp_Report_GetSalesExpectationActivityTracker] --434,435,'','2018-02-01','2018-02-28',NULL
+CREATE OR ALTER PROCEDURE [dbo].[usp_Report_GetSalesExpectationActivityTracker] --434,435,'','2018-02-01','2018-02-28',NULL
 	@IdAccountGroup INT,
 	@IdAccount INT,
-	@IdUser INT,
+	@IdAppUserContext INT,
 	@IdAgent NVARCHARTVP READONLY
 AS
 BEGIN
@@ -204,7 +200,6 @@ CASE WHEN ActivityType!='Total Contact Activity' THEN [Monthly Expectation]-[Cur
 FROM #ActivityType  ORDER BY IdAgent,Flag DESC
 
 END
-
 GO
 
 GRANT EXEC

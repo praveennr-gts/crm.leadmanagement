@@ -4,14 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Report_GetMonthlyBillingReportSummary') IS NOT NULL
-	DROP PROCEDURE usp_Report_GetMonthlyBillingReportSummary
-GO
-
-CREATE PROCEDURE [dbo].[usp_Report_GetMonthlyBillingReportSummary] --434,435,0,'01/1/2020','12/31/2020'
+CREATE OR ALTER PROCEDURE [dbo].[usp_Report_GetMonthlyBillingReportSummary] --434,435,0,'01/1/2020','12/31/2020'
 	@IdAccountGroup INT
 	,@IdAccount INT
-	,@IdUser INT
+	,@IdAppUserContext INT
 	,@StartDate DATETIME
 	,@EndDate DATETIME AS
 

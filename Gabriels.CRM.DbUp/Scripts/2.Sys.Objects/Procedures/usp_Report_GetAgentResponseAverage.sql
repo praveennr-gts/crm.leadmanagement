@@ -1,6 +1,5 @@
 SET ANSI_NULLS ON
 GO
-
 SET QUOTED_IDENTIFIER ON
 GO
 
@@ -138,8 +137,6 @@ BEGIN
 END
 GO
 
-GRANT EXEC
-	ON [dbo].usp_Report_GetAgentResponseAverage
-	TO [crm]
-
+GRANT EXEC ON [usp_Report_GetAgentResponseAverage]
+TO CRM
 
