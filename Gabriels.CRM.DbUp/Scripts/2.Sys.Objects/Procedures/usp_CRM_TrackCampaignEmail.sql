@@ -184,7 +184,7 @@ BEGIN
 				AND A.DefaultContext = 1
 			WHERE Q.IdCampaign = @IdCampaign
 
-			SELECT @CustomTracking = '?utm_source=velocity&utm_medium=email&utm_campaign=' + ISNULL(@CampaignName, '') + '&utm_content=' + ISNULL(@UserName, '')
+			SELECT @CustomTracking = 'utm_source=velocity&utm_medium=email&utm_campaign=' + ISNULL(@CampaignName, '') + '&utm_content=' + ISNULL(@UserName, '')
 		END
 	END
 
