@@ -6,7 +6,7 @@ GO
 
 CREATE OR ALTER PROCEDURE [dbo].[usp_GetETeamSummaryReport] @IdAccountGroup INT
 	,@IdAccount INT
-	,@IdUser INT = 0
+	,@IdAppUserContext INT = 0
 	,@IdOffice VARCHAR(20) = NULL
 	,@IdAgent NVARCharTVP ReadOnly
 	,@IdLeadType IntTVP ReadOnly

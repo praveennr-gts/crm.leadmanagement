@@ -11,7 +11,7 @@ GO
 CREATE PROCEDURE [dbo].[usp_Report_GetDealCommission]
 	@IdAccountGroup INT,
 	@IdAccount INT,
-	@IdUser INT,
+	@IdAppUserContext INT,
 	@StartDate DATETIME,
 	@EndDate DATETIME
 AS
@@ -91,4 +91,3 @@ GO
 GRANT EXEC
 	ON [dbo].usp_Report_GetDealCommission
 	TO [crm]
-

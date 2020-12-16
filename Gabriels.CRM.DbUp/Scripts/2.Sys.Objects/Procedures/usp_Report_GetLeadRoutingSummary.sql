@@ -11,7 +11,7 @@ GO
 CREATE PROCEDURE [dbo].[usp_Report_GetLeadRoutingSummary]
 	@IdAccountgroup INT,
 	@IdAccount INT,
-	@IdUser INT,
+	@IdAppUserContext INT,
 	@Startdate datetime,
 	@Enddate datetime
 AS

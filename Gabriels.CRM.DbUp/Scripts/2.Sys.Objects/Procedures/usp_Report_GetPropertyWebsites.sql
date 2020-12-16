@@ -10,7 +10,7 @@ GO
 
 CREATE PROCEDURE [dbo].[usp_Report_GetPropertyWebsites] @IdAccountGroup INT
 	,@IdAccount INT
-	,@IdUser INT
+	,@IdAppUserContext INT
 	,@StartDate DATETIME = NULL
 	,@EndDate DATETIME = NULL
 AS

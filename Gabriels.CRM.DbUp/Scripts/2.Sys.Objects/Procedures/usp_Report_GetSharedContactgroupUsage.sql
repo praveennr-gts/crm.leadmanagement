@@ -10,7 +10,7 @@ GO
 
 CREATE PROCEDURE [dbo].[usp_Report_GetSharedContactgroupUsage] @IdAccountgroup INT
 	,@IdAccount INT
-	,@Iduser INT
+	,@IdAppUserContext INT
 AS
 BEGIN
 	-----------------------------------------------------------------------------------------------------------------------------------------------------------
