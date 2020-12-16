@@ -6,7 +6,7 @@ GO
 
 CREATE OR ALTER PROCEDURE [dbo].[usp_GetETeamCompanyLeadReport] @IdAccountGroup INT
 	,@IdAccount INT
-	,@IdUser INT = 0
+	,@IdAppUserContext INT = 0
 	,@IdOffice VARCHAR(20) = NULL
 	,@IdAgent NVARCharTVP ReadOnly
 	,@IdAppUserETeamMember INT = NULL
@@ -38,7 +38,7 @@ BEGIN
 
 	SELECT @AccountHierarchy = AccountHierarchy
 	FROM vw_AppUser_AppUserContexts
-	WHERE IdAppUserContext = @IdUser		
+	WHERE IdAppUserContext = @IdAppUserContext		
 
 	CREATE TABLE #AccountValues (
 		IdNo INT IDENTITY(1, 1)
