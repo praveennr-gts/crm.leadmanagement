@@ -1,5 +1,6 @@
 ﻿using Autofac.Integration.WebApi;
 using AutoMapper;
+using Gabriels.CRM.ApplicationService.Controllers.FilterAttributes;
 using Gabriels.CRM.ApplicationService.Models.ContactsApi;
 using Gabriels.CRM.BusinessLayer.Account;
 using Gabriels.CRM.BusinessLayer.Contacts;
@@ -14,7 +15,6 @@ using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
 using System.Web.Http;
-using Gabriels.CRM.ApplicationService.Controllers.FilterAttributes;
 
 namespace Gabriels.CRM.ApplicationService.Controllers
 {
@@ -77,7 +77,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 		/// <param name="endDate"></param>
 		/// <returns></returns>
 		public async Task<ProcessActionResult> Get(string authenticationToken, string agentEmail, DateTime startDate,
-			DateTime endDate) => await GetPaginatedContacts(authenticationToken, agentEmail, startDate, endDate);
+			DateTime endDate) => await GetPaginated(authenticationToken, agentEmail, startDate, endDate);
 
 		/// <summary>
 		/// Get contacts for a time frame, starting with the mentioned DateTime variable.
@@ -90,10 +90,10 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 		/// <param name="pageStart"></param>
 		/// <param name="pageSize"></param>
 		/// <returns></returns>
-		public async Task<ProcessActionResult> GetPaginatedContacts(string authenticationToken, string agentEmail,
+		public async Task<ProcessActionResult> GetPaginated(string authenticationToken, string agentEmail,
 			DateTime startDate, DateTime endDate, int pageStart = PageStart, int pageSize = PageSize)
 		{
-			Logger.Info("Contacts API :: GetPaginatedContacts :: Parameters" + Environment.NewLine +
+			Logger.Info("Contacts API :: GetPaginated :: Parameters" + Environment.NewLine +
 			            $"    Authentication Token :: {authenticationToken} ::" + Environment.NewLine +
 			            $"    Agent Email :: {agentEmail} ::" + Environment.NewLine +
 			            $"    Start Date :: {startDate} ::" + Environment.NewLine +
@@ -147,7 +147,7 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 
 		public async Task<ProcessActionResult> GetWithScrolling(string authenticationToken, string scrollId)
 		{
-			Logger.Info("Contacts API :: GetPaginatedContacts :: Parameters" + Environment.NewLine +
+			Logger.Info("Contacts API :: GetPaginated :: Parameters" + Environment.NewLine +
 			            $"    Authentication Token :: {authenticationToken} ::" + Environment.NewLine +
 			            $"    ScrolId :: {scrollId} ::" + Environment.NewLine);
 			try
@@ -195,76 +195,6 @@ namespace Gabriels.CRM.ApplicationService.Controllers
 		}
 
 		#endregion GetContacts API calls
-
-		#region GetDeletedContacts API calls
-
-		public async Task<ProcessActionResult> GetDeleted(string authenticationToken, DateTime startDate,
-			string agentEmail = "") => await GetDeleted(authenticationToken, agentEmail, startDate, DateTime.Now);
-
-		public async Task<ProcessActionResult> GetDeleted(string authenticationToken, string agentEmail, DateTime startDate,
-			DateTime endDate) => await GetPaginatedDeletedContacts(authenticationToken, agentEmail, startDate, endDate);
-
-		public async Task<ProcessActionResult> GetPaginatedDeletedContacts(string authenticationToken, string agentEmail,
-			DateTime startDate, DateTime endDate, int pageStart = PageStart, int pageSize = PageSize)
-		{
-			Logger.Info("Contacts API :: GetPaginatedDeletedContacts :: Parameters" + Environment.NewLine +
-			            $"    Authentication Token :: {authenticationToken} ::" + Environment.NewLine +
-			            $"    Agent Email :: {agentEmail} ::" + Environment.NewLine +
-			            $"    Start Date :: {startDate} ::" + Environment.NewLine +
-			            $"    End Date :: {endDate} ::" + Environment.NewLine +
-			            $"    Page Start :: {pageStart} ::" + Environment.NewLine +
-			            $"    Page Size :: {pageSize} ::" + Environment.NewLine);
-			try
-			{
-				var isAuthenticated = await AuthenticateApiUserByToken(authenticationToken);
-				if (isAuthenticated)
-				{
-					var applicationUser = GetApplicationUserFromCache(authenticationToken);
-					var result = (await _contactsBL.GetDeletedContactsAsync(
-						             applicationUser.CurrentContext.IdAppUserContext, agentEmail,
-						             startDate, endDate, pageStart, pageSize))?.ToList() ?? new List<int>();
-					
-					return new ProcessActionResult
-					{
-						Data = new
-						{
-							DeletedContacts = result,
-							Total = result.Count,
-							PageStart = pageStart,
-							PageSize = pageSize
-						},
-						SuccessStatus = true
-					};
-				}
-				else
-				{
-					Logger.Error("Contacts API Error :: Authentication failed.");
-					return new ProcessActionResult
-					{
-						Message = "Contacts API Error :: Authentication failed.",
-						SuccessStatus = false
-					};
-				}
-			}
-			catch (Exception ex)
-			{
-				Logger.Error($"Contacts API Error :: {ex.Message}");
-				return new ProcessActionResult
-				{
-					Message = $"Contacts API Error :: {ex.Message}",
-					SuccessStatus = false
-				};
-			}
-
-			Logger.Error("Contacts API Error :: Unknown errors.");
-			return new ProcessActionResult
-			{
-				Message = "Contacts API Error :: Unknown errors.",
-				SuccessStatus = false
-			};
-		}
-
-		#endregion GetDeletedContacts API calls
 
 		#region Helper methods
 

@@ -147,6 +147,7 @@
     <Compile Include="App_Start\WebApiConfig.cs" />
     <Compile Include="ContactServiceModule.cs" />
     <Compile Include="Controllers\ContactsController.cs" />
+    <Compile Include="Controllers\DeletedContactsController.cs" />
     <Compile Include="Controllers\FilterAttributes\ThrottleAttribute.cs" />
     <Compile Include="Controllers\ListingController.cs" />
     <Compile Include="Controllers\ProcessActionResult.cs" />
@@ -181,6 +182,7 @@
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
+    <Folder Include="Views\DeletedContacts\" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Gabriels.CRM.BusinessLayer.Entities\Gabriels.CRM.BusinessLayer.Entities.csproj">

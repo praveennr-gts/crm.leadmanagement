@@ -187,7 +187,6 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			Assert.IsNotNull(result);
 		}
 
-		//TODO Mihai
 		[Test]
 		public async Task Test_GetApplicationUserInfoByExternalTokenAsync()
 		{
@@ -202,7 +201,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 			var contextSetter = new Mock<IContextSetter>();
 			var dynamicDataProvider = new DynamicDataProvider(contextGetter.Object, contextSetter.Object);
 
-			accountDAL.Setup(dal => dal.GetApplicationUserInfoByTokenAsync(It.IsAny<string>()))
+			accountDAL.Setup(dal => dal.GetApplicationUserInfoByExternalTokenAsync(It.IsAny<string>()))
 				.Returns(Task.FromResult(new ApplicationUserInfo()));
 
 			accountDAL.Setup(dal => dal.GetAccountWebsiteInfoAsync(It.IsAny<int>(), It.IsAny<int>()))
@@ -227,7 +226,7 @@ namespace Gabriels.CRM.BusinessLayer.Tests.Account
 				md5Hasher.Object, dynamicDataProviderFactory.Object);
 
 			//Act
-			var result = await accountBL.GetApplicationUserInfoByTokenAsync(It.IsAny<string>());
+			var result = await accountBL.GetApplicationUserInfoByExternalTokenAsync(It.IsAny<string>());
 
 			//Assert
 			Assert.IsNotNull(result);
