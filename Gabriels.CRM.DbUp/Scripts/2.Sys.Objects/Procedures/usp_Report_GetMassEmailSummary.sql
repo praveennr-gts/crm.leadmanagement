@@ -188,8 +188,9 @@ BEGIN
 		,'' [Marketing Designer]
 	FROM #Percentage
 END
+
 GO
 
 GRANT EXEC
-	ON usp_Report_GetMassEmailSummary
+	ON [dbo].usp_Report_GetMassEmailSummary
 	TO [crm]

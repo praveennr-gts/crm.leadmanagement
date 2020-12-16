@@ -179,9 +179,10 @@ BEGIN
 	SET @SqlSelect = @SqlSelect + 'TOTAL_Total FROM #AgentTempLeadActivity ORDER BY AgentName'
 
 	EXEC sp_executesql @SqlSelect
-END
+
+	END
 GO
 
 GRANT EXEC
-	ON [usp_Report_GetLeadDistribution]
-	TO CRM
+	ON [dbo].usp_Report_GetLeadDistribution
+	TO [crm]

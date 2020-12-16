@@ -135,8 +135,9 @@ BEGIN
 
 	SET NOCOUNT OFF;
 END
+
 GO
 
-GRANT EXEC ON [usp_Report_GetAgentResponseAverage]
-TO CRM
-
+GRANT EXEC
+	ON [dbo].usp_Report_GetAgentResponseAverage
+	TO [crm]

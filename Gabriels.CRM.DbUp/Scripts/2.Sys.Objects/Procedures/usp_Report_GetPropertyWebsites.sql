@@ -115,8 +115,6 @@ BEGIN
 	FROM #PropertyWebsites
 	ORDER BY [Days Remaining]
 END
-GO
-
 
 GO
 

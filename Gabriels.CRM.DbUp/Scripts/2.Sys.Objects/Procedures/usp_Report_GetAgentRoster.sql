@@ -7,7 +7,7 @@ GO
 CREATE OR ALTER PROCEDURE [dbo].[usp_Report_GetAgentRoster]--- 170,82486,9058
 	@IdAccountgroup INT,
 	@IdAccount INT,
-	@IdUser INT
+	@IdAppUserContext INT
 AS
 BEGIN
 
@@ -30,7 +30,7 @@ BEGIN
 
 	Select @AccountHierarchy = AccountHierarchy
 	From AppUser_Contexts WITH(NOLOCK)
-	Where IdAppUserContext=@IdUser
+	Where IdAppUserContext=@IdAppUserContext
 
 	IF EXISTS (
 			SELECT TOP 1 1
