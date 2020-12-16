@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_GetContactsByIdDripEmail') IS NOT NULL
-	DROP PROCEDURE usp_CRM_GetContactsByIdDripEmail
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_GetContactsByIdDripEmail] @IdDripEmail INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_GetContactsByIdDripEmail] @IdDripEmail INT
 AS
 BEGIN
 	DECLARE @DeduplicationPolicy INT
@@ -26,6 +22,7 @@ BEGIN
 		,@AccountHierarchy NVARCHAR(200)
 		,@SecondaryOwner BIT
 		,@IdAppUser INT
+		,@ExcludeUnengagedContacts BIT
 	DECLARE @SecondaryOwnersContacts TABLE (IdContact INT)
 
 	SELECT @IdContacts = LTRIM(RTRIM(IdContacts))
@@ -49,9 +46,9 @@ BEGIN
 			ELSE 0
 			END
 		,@IdAppUser = b.IdAppUser
+		,@ExcludeUnengagedContacts = ISNULL(ExcludeUnengagedContacts, 0)
 	FROM dbo.Queue_DripEmail a WITH (NOLOCK)
-	INNER JOIN dbo.Campaign c WITH (NOLOCK)
-		ON a.IdCampaign = c.IdCampaign
+	INNER JOIN dbo.Campaign c WITH (NOLOCK) ON a.IdCampaign = c.IdCampaign
 	INNER JOIN dbo.vw_AppUser_AppUserContexts b WITH (NOLOCK) ON b.IdAppUserContext = c.IdAppUserContext
 	WHERE a.IdDripEmail = @IdDripEmail
 
@@ -171,7 +168,7 @@ BEGIN
 					FROM dbo.Split(@IdAgent, ',') a11
 					WHERE ISNULL(a11.Value, '') <> ''
 					)
-				OR CSO.IdContact IS NOT NULL	
+				OR CSO.IdContact IS NOT NULL
 				OR CU.IdContact IS NOT NULL
 				)
 			AND a.IdAccountGroup = @IdAccountGroup
@@ -182,7 +179,6 @@ BEGIN
 				OR a.AccountHierarchy LIKE @AccountHierarchy + '%'
 				OR @AccountHierarchy LIKE a.AccountHierarchy + '%'
 				OR a.IdAccount = 0
-				
 				)
 			AND a.Active = 1
 			AND (
@@ -223,6 +219,13 @@ BEGIN
 						)
 					)
 				)
+			AND (
+				@ExcludeUnengagedContacts = 0
+				OR (
+					@ExcludeUnengagedContacts = 1
+					AND ISNULL(a.Unengaged, 0) = 0
+					)
+				)
 			AND a.SubscribedToEmails = 1 --Contact didn't unsubscribe
 			AND NOT EXISTS (
 				SELECT *
@@ -251,7 +254,6 @@ BEGIN
 	SELECT IdContact
 	FROM UniqueContacts
 END
-
 GO
 
 GRANT EXEC

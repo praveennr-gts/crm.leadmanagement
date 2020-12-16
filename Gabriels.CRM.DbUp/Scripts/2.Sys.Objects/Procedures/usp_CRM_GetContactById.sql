@@ -289,6 +289,8 @@ BEGIN
 			,a.IdAppUserConsultant
 			,d.DateAssigned
 			,a.IsAssignedThroughRouting
+			,a.DateModified
+			,Unengaged = ISNULL(a.Unengaged, 0) 
 		FROM dbo.Contact a WITH (NOLOCK)
 		LEFT JOIN dbo.Contact c WITH (NOLOCK) ON a.IdParentContact = c.IdContact
 		LEFT JOIN dbo.Lead d WITH (NOLOCK) ON a.IdContact = d.IdContact
