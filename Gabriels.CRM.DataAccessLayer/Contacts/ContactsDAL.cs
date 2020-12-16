@@ -159,7 +159,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 				CommercialBudget = contactInfo.Preference?.CommercialBudget,
 				IdPropertyPurpose = contactInfo.Preference?.IdPropertyPurpose,
 
-				SellePreference = (contactInfo.SellerPreference ?? new SellerPreferenceInfo()).ListingPreferences
+				SellerPreference = (contactInfo.SellerPreference ?? new SellerPreferenceInfo()).ListingPreferences
 					.AsTableValuedParameter(TVPType.ContactSellerPreference, TVPColumnDefinition.ContactSellerPreference),
 				RenterPreference = (contactInfo.RenterPreference ?? new RenterPreferenceInfo()).ListingPreferences
 					.AsTableValuedParameter(TVPType.ContactRenterPreference, TVPColumnDefinition.ContactRenterPreference),
