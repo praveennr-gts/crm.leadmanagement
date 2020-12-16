@@ -4,14 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Report_MonthlyDesigner') IS NOT NULL
-	DROP PROCEDURE usp_Report_MonthlyDesigner
-GO
-
-CREATE PROCEDURE [dbo].[usp_Report_MonthlyDesigner]--10,948,1,'2018-01-01','2018-06-01',NULL,NULL
+CREATE OR ALTER PROCEDURE [dbo].[usp_Report_MonthlyDesigner]--10,948,1,'2018-01-01','2018-06-01',NULL,NULL
 	@IdAccountGroup INT,
 	@IdAccount INT,
-	@IdUser INT=NULL,
+	@IdAppUserContext INT=NULL,
 	@StartDate DATETIME=NULL,
 	@EndDate DATETIME=NULL,
 	@IdDesigner INT=NULL,

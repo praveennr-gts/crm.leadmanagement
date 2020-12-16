@@ -1,4 +1,5 @@
 using Autofac.Extras.DynamicProxy;
+using Gabriels.CRM.BusinessLayer.Entities.Account;
 using Gabriels.CRM.BusinessLayer.Entities.Common;
 using Gabriels.CRM.BusinessLayer.Entities.Configuration;
 using Gabriels.CRM.BusinessLayer.Entities.Contacts;
@@ -7,7 +8,6 @@ using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using Gabriels.CRM.BusinessLayer.Entities.Account;
 
 namespace Gabriels.CRM.BusinessLayer.Contacts
 {
@@ -125,6 +125,10 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 		Task<IEnumerable<Agent>> GetAgentsDetailsBySharedIdAppUsersAsync(IEnumerable<IntValue> idAppUsers);
 
+		Task AddUpdateContactPreference(int idContact, ListingPreference preference, string preferenceType);
+
+		Task DeleteContactPreference(int idPreference, string preferenceType);
+		
 		Task<Tuple<IEnumerable<ContactESInfo>, string>> GetContactsAsync(string accountHierarchy,
 			string agentEmail, DateTime startDate, DateTime endDate, int pageStart, int pageSize);
 

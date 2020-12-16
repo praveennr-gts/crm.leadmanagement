@@ -27,6 +27,7 @@ using Gabriels.CRM.DataAccessLayer.Entities.Contacts;
 using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts;
+using Gabriels.CRM.DataAccessLayerContracts.Contacts.Api.Getters;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts.Getters;
 using Gabriels.CRM.DataAccessLayerContracts.Listings;
 using Newtonsoft.Json;
@@ -36,7 +37,6 @@ using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Gabriels.CRM.DataAccessLayerContracts.Contacts.Api.Getters;
 
 namespace Gabriels.CRM.BusinessLayer.Contacts
 {
@@ -62,7 +62,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		private readonly IAccountBL _accountBL;
 		private readonly IContactPhoneProcessor _contactPhoneProcessor;
 		private readonly ICompanyLeadFlagProvider _companyLeadFlagProvider;
-		private readonly IContactsToSyncGetter _contactsToSyncGetter;
+		private readonly IContactsApiGetter _contactsApiGetter;
 
 		public ContactsBL(IContactsDAL contactsDAL, ITimeZoneBL timeZoneBL,
 			IApplicationUserProvider applicationUserProvider, IAuthorizationManager authorizationManager,
@@ -112,13 +112,13 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			IListingSearchFilters listingSearchFilters, IListingsDAL listingsDAL, IDXServiceProxyBL dxServiceProxyBL,
 			IElasticSearchConfigurationProvider elasticSearchConfigurationProvider,
 			IContactESInfoByContactInfoGetter contactESInfoByContactInfoGetter,
-			IContactsToSyncGetter contactsToSyncGetter)
+			IContactsApiGetter contactsApiGetter)
 			: this(contactsDAL, timeZoneBL, applicationUserProvider, configurationBL, listingSearchFilters, listingsDAL,
 				dxServiceProxyBL)
 		{
 			_elasticSearchConfigurationProvider = elasticSearchConfigurationProvider;
 			_contactESInfoByContactInfoGetter = contactESInfoByContactInfoGetter;
-			_contactsToSyncGetter = contactsToSyncGetter;
+			_contactsApiGetter = contactsApiGetter;
 		}
 
 		public ContactsBL(IContactsDAL contactsDAL, ITimeZoneBL timeZoneBL,
@@ -231,8 +231,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			}
 
 			var user = _applicationUserProvider.GetApplicationUser();
-			var idAgent = (user.RecordType == RecordType.Agent)
-						&& string.IsNullOrEmpty(contact.IdAgent)
+			var idAgent = user.RecordType == RecordType.Agent && string.IsNullOrEmpty(contact.IdAgent)
 				? user.IdAgent
 				: contact.IdAgent;
 
@@ -254,7 +253,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			if ((_authorizationManager.UserHasCityRealtyManagerBehaviour && !contactHasCRManager)
 				|| (_authorizationManager.UserHasClearingCenterManagerBehaviour && !contactHasCCManager))
 			{
-				((List<SecondaryOwner>)contact.SecondaryOwners).Add(new SecondaryOwner
+				((List<SecondaryOwner>) contact.SecondaryOwners).Add(new SecondaryOwner
 				{
 					IdAppUser = user.IdAppUser,
 					IdAccount = user.IdAccount,
@@ -369,7 +368,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 					if (duplicatedContacts.Item2 == 0)
 					{
 						var contactESInfo = await _contactESInfoByContactInfoGetter.GetRecordAsync(contactInfo);
-
 						await _contactsDAL.IndexAsync(contactESInfo);
 					}
 					else
@@ -550,7 +548,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 					: string.Empty;
 
 				var duplicatedContacts = await GetDuplicatedContacts(contactToUpdate, user.AccountHierarchy);
-
 				if (duplicatedContacts == null)
 				{
 					contactResultInfo.Message = "Error Checking for Duplicated Contacts";
@@ -562,7 +559,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 						(duplicatedContacts.Item2 == 1 && duplicatedContacts.Item1.First().Id == contact.IdContact))
 					{
 						var contactESInfo = await _contactESInfoByContactInfoGetter.GetRecordAsync(contactToUpdate);
-
 						await _contactsDAL.UpdatePartialAsync(contactESInfo.Id, contactESInfo);
 					}
 					else
@@ -595,12 +591,10 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				{ "lastName", contact.LastName},
 			};
 
-			var idAgentFilter = contact.IdAgent;
+			var idAgent = contact.IdAgent;
+			var secondaryOwnerIdAppUsers = contact.SecondaryOwners.Select(u => u.IdAppUser);
 
-			var secondaryOwnerIdAppUsers = contact.SecondaryOwners
-				.Select(u => u.IdAppUser);
-
-			return await _contactsDAL.SearchContactsByFields(accountHierarchy, idAgentFilter,
+			return await _contactsDAL.SearchContactsByFields(accountHierarchy, idAgent,
 				secondaryOwnerIdAppUsers, fields, 0, 1, "dateCreated", false);
 		}
 
@@ -718,21 +712,18 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 		public async Task<IEnumerable<ContactFamilyMember>> GetContactFamilyMembersByIdContactAsync(int idContact)
 		{
 			var result = await _contactsDAL.GetContactFamilyMembersByIdContactAsync(idContact);
-
 			return Mapper.Map<IEnumerable<ContactFamilyMember>>(result);
 		}
 
 		public async Task AddContactNoteAsync(ContactNote contactNote)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-
 			await _contactsDAL.AddContactNoteAsync(user.IdAppUser, Mapper.Map<ContactNoteInfo>(contactNote));
 
 			if (_elasticSearchConfigurationProvider.Enabled)
 			{
 				await UpdateAllContactNotesESAsync(contactNote.IdContact);
 			}
-
 		}
 
 		public async Task UpdateContactNoteAsync(ContactNote contactNote)
@@ -760,7 +751,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			int? recordsTo = null)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-
 			var result = await _contactsDAL.GetContactNotesAsync(idContact, user.CurrentContext.IdAppUserContext, recordsFrom, recordsTo);
 
 			return new Tuple<IEnumerable<ContactNote>, int>(Mapper.Map<IEnumerable<ContactNote>>(result.Item1), result.Item2);
@@ -775,11 +765,9 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 														bool orderAscending = false)
 		{
 			var user = _applicationUserProvider.GetApplicationUser();
-
 			var followUpConfiguration = await _configurationBL.GetFollowUpLeadConfigurationInfoAsync();
 
 			var rules = JsonConvert.DeserializeObject<Dictionary<string, string>>(followUpConfiguration.Rules);
-
 			if (rules.ContainsKey(status))
 			{
 				var inactive = rules[status];
@@ -1103,13 +1091,12 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 					var locationRegions = new List<string>();
 					foreach (var location in locationsList.Where(l => !string.IsNullOrEmpty(l.IdRegion)))
 					{
-						var regions = (await _dxServiceProxyBL.GetRegionsByRegionIdsAsync(new[] { decimal.Parse(location.IdRegion) }))
-							.ToArray();
+						var regions = (await _dxServiceProxyBL.GetRegionsByRegionIdsAsync(
+							new[] {decimal.Parse(location.IdRegion)})).ToArray();
 						if (regions.Any())
 						{
-							var locRegion =
-								(await _dxServiceProxyBL.GetLocationsSuggestResultFromRenoRegionAsync(regions))
-								.ToArray();
+							var locRegion = (await _dxServiceProxyBL
+								.GetLocationsSuggestResultFromRenoRegionAsync(regions)).ToArray();
 							if (locRegion.Any())
 							{
 								locationRegions.Add(locRegion.First().IdRegionsFull);
@@ -1173,7 +1160,7 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 			var listingESInfoList = await _listingsDAL.GetFilteredListingsAsync(new[] { accountHierarchy },
 				_configurationBL.GetIdClientsForListings(), listingsQueryAccountFilterType, filters, fields,
-				ElasticSearchType.Listings, recordsFrom, recordsTo - recordsFrom, "IdAgents", false);
+				ElasticSearchType.Listings, recordsFrom, recordsTo - recordsFrom, "IdAgents");
 
 			var listingESList = Mapper.Map<IEnumerable<ListingES>>(listingESInfoList.Item1);
 
@@ -1361,40 +1348,87 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 
 		private async Task ProcessCityRegionId(Contact contact)
 		{
-			if (contact.RenterPreference != null && contact.RenterPreference.CityRegionId > 0)
+			if (contact.RenterPreference?.ListingPreferences != null &&
+			    contact.RenterPreference.ListingPreferences.Any() &&
+			    contact.RenterPreference.ListingPreferences.FirstOrDefault(
+				    preference => preference.CityRegionId > 0) != null)
 			{
-				var regions = await _dxServiceProxyBL.GetRegionsByRegionIdsAsync(new List<decimal> { contact.RenterPreference.CityRegionId });
+				var cityRegionIds = contact.RenterPreference.ListingPreferences
+					.Where(renterPreference => renterPreference.CityRegionId > 0)
+					.Select(preference => preference.CityRegionId).ToList();
+				var regions = await _dxServiceProxyBL.GetRegionsByRegionIdsAsync(cityRegionIds);
 				var renoRegions = regions as RenoRegion[] ?? regions.ToArray();
 				if (renoRegions.Any())
 				{
-					var region = renoRegions.First();
-					contact.RenterPreference.City = region.City;
-					contact.RenterPreference.State = region.StateAbbreviation;
-					contact.RenterPreference.Country = region.CountryAbbreviation;
+					foreach (var region in renoRegions)
+					{
+						var contactRenterPreference = contact.RenterPreference.ListingPreferences.FirstOrDefault(
+							preference => preference.CityRegionId == region.CityRegionId);
+						if (contactRenterPreference == null)
+						{
+							continue;
+						}
+
+						contactRenterPreference.City = region.City;
+						contactRenterPreference.State = region.StateAbbreviation;
+						contactRenterPreference.Country = region.CountryAbbreviation;
+					}
 				}
 			}
-			if (contact.SellerPreference != null && contact.SellerPreference.CityRegionId > 0)
+
+			if (contact.SellerPreference?.ListingPreferences != null &&
+			    contact.SellerPreference.ListingPreferences.Any() &&
+			    contact.SellerPreference.ListingPreferences.FirstOrDefault(
+				    preference => preference.CityRegionId > 0) != null)
 			{
-				var regions = await _dxServiceProxyBL.GetRegionsByRegionIdsAsync(new List<decimal> { contact.SellerPreference.CityRegionId });
+				var cityRegionIds = contact.SellerPreference.ListingPreferences
+					.Where(sellerPreference => sellerPreference.CityRegionId > 0)
+					.Select(preference => preference.CityRegionId).ToList();
+				var regions = await _dxServiceProxyBL.GetRegionsByRegionIdsAsync(cityRegionIds);
 				var renoRegions = regions as RenoRegion[] ?? regions.ToArray();
 				if (renoRegions.Any())
 				{
-					var region = renoRegions.First();
-					contact.SellerPreference.City = region.City;
-					contact.SellerPreference.State = region.StateAbbreviation;
-					contact.SellerPreference.Country = region.CountryAbbreviation;
+					foreach (var region in renoRegions)
+					{
+						var contactSellerPreference = contact.SellerPreference.ListingPreferences.FirstOrDefault(
+							preference => preference.CityRegionId == region.CityRegionId);
+						if (contactSellerPreference == null)
+						{
+							continue;
+						}
+
+						contactSellerPreference.City = region.City;
+						contactSellerPreference.State = region.StateAbbreviation;
+						contactSellerPreference.Country = region.CountryAbbreviation;
+					}
 				}
 			}
-			if (contact.LandlordPreference != null && contact.LandlordPreference.CityRegionId > 0)
+
+			if (contact.LandlordPreference?.ListingPreferences != null &&
+			    contact.LandlordPreference.ListingPreferences.Any() &&
+			    contact.LandlordPreference.ListingPreferences.FirstOrDefault(
+				    landlordPreference => landlordPreference.CityRegionId > 0) != null)
 			{
-				var regions = await _dxServiceProxyBL.GetRegionsByRegionIdsAsync(new List<decimal> { contact.LandlordPreference.CityRegionId });
+				var cityRegionIds = contact.LandlordPreference.ListingPreferences
+					.Where(landlordPreference => landlordPreference.CityRegionId > 0)
+					.Select(preference => preference.CityRegionId).ToList();
+				var regions = await _dxServiceProxyBL.GetRegionsByRegionIdsAsync(cityRegionIds);
 				var renoRegions = regions as RenoRegion[] ?? regions.ToArray();
 				if (renoRegions.Any())
 				{
-					var region = renoRegions.First();
-					contact.LandlordPreference.City = region.City;
-					contact.LandlordPreference.State = region.StateAbbreviation;
-					contact.LandlordPreference.Country = region.CountryAbbreviation;
+					foreach (var region in renoRegions)
+					{
+						var contactLandlordPreference = contact.LandlordPreference.ListingPreferences.FirstOrDefault(
+							preference => preference.CityRegionId == region.CityRegionId);
+						if (contactLandlordPreference == null)
+						{
+							continue;
+						}
+
+						contactLandlordPreference.City = region.City;
+						contactLandlordPreference.State = region.StateAbbreviation;
+						contactLandlordPreference.Country = region.CountryAbbreviation;
+					}
 				}
 			}
 		}
@@ -1561,7 +1595,6 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			var sharedIdAppUsersList = sharedIdAppUsers.ToList();
 			await _contactsDAL.UpdateContactSharedAgentAsync(user.CurrentContext.IdAppUserContext, idContact, sharedIdAppUsersList);
 
-
 			//update bulk es
 			if (!_elasticSearchConfigurationProvider.Enabled)
 			{
@@ -1601,6 +1634,57 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 			return Mapper.Map<IEnumerable<Agent>>(result);
 		}
 
+		public async Task AddUpdateContactPreference(int idContact, ListingPreference preference, string preferenceType)
+		{
+			var preferenceInfo = Mapper.Map<ListingPreferenceInfo>(preference);
+			switch (preferenceType)
+			{
+				case "landlord":
+				{
+					var landlordPreferenceInfo = new LandlordPreferenceInfo();
+					landlordPreferenceInfo.ListingPreferences.Add(preferenceInfo);
+					await _contactsDAL.AddUpdateLandlordPreference(idContact, landlordPreferenceInfo);
+					break;
+				}
+				case "renter":
+				{
+					var renterPreferenceInfo = new RenterPreferenceInfo();
+					renterPreferenceInfo.ListingPreferences.Add(preferenceInfo);
+					await _contactsDAL.AddUpdateRenterPreference(idContact, renterPreferenceInfo);
+					break;
+				}
+				default:
+				{
+					var sellerPreferenceInfo = new SellerPreferenceInfo();
+					sellerPreferenceInfo.ListingPreferences.Add(preferenceInfo);
+					await _contactsDAL.AddUpdateSellerPreference(idContact, sellerPreferenceInfo);
+					break;
+				}
+			}
+		}
+
+		public async Task DeleteContactPreference(int idPreference, string preferenceType)
+		{
+			switch (preferenceType)
+			{
+				case "landlord":
+				{
+					await _contactsDAL.DeleteLandlordPreference(idPreference);
+					break;
+				}
+				case "renter":
+				{
+					await _contactsDAL.DeleteRenterPreference(idPreference);
+					break;
+					}
+				default:
+				{
+					await _contactsDAL.DeleteSellerPreference(idPreference);
+					break;
+					}
+			}
+		}
+
 		#region ContactsApi
 
 		public async Task<Tuple<IEnumerable<ContactESInfo>, string>> GetContactsAsync(string accountHierarchy,
@@ -1611,20 +1695,19 @@ namespace Gabriels.CRM.BusinessLayer.Contacts
 				? null
 				: await _accountBL.GetApplicationUserInfoByEmailAsync(agentEmail);
 
-			return await _contactsToSyncGetter.GetAsync(applicationUser.AccountHierarchy, agent?.IdAgent,
+			return await _contactsApiGetter.GetAsync(applicationUser.AccountHierarchy, agent?.IdAgent,
 				startDate, endDate, pageStart: pageStart, pageSize: pageSize);
 		}
 
 		public async Task<Tuple<IEnumerable<ContactESInfo>, string>> GetContactsWithScrollAsync(string scrollId,
 			string scrollTimeout = "30s")
 		{
-			return await _contactsToSyncGetter.GetWithScrollAsync(scrollId, scrollTimeout);
+			return await _contactsApiGetter.GetWithScrollAsync(scrollId, scrollTimeout);
 		}
 
 		public async Task<IEnumerable<int>> GetDeletedContactsAsync(int idAppUserContext,
 			string agentEmail, DateTime startDate, DateTime endDate, int pageStart, int pageSize)
 		{
-			var applicationUser = _applicationUserProvider.GetApplicationUser();
 			var agent = string.IsNullOrWhiteSpace(agentEmail)
 				? null
 				: await _accountBL.GetApplicationUserInfoByEmailAsync(agentEmail);

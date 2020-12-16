@@ -4,15 +4,9 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Report_GGSIR_GetAgentSenderAddressReport_NorthBay') IS NOT NULL
-BEGIN
-	DROP PROCEDURE usp_Report_GGSIR_GetAgentSenderAddressReport_NorthBay
-END
-GO
-
-CREATE PROCEDURE [dbo].[usp_Report_GGSIR_GetAgentSenderAddressReport_NorthBay] @IdAccountgroup INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_Report_GGSIR_GetAgentSenderAddressReport_NorthBay] @IdAccountgroup INT
 	,@IdAccount INT
-	,@IdUser INT
+	,@IdAppUserContext INT
 AS
 BEGIN
 	DECLARE @IdWebsite INT

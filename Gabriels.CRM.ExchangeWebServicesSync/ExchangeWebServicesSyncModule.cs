@@ -1,4 +1,6 @@
 ﻿using Autofac;
+using Gabriels.CRM.BusinessLayer.EWS;
+using Gabriels.CRM.Common.Authorization;
 using Module = Autofac.Module;
 
 namespace Gabriels.CRM.ExchangeWebServicesSync
@@ -7,7 +9,9 @@ namespace Gabriels.CRM.ExchangeWebServicesSync
 	{
 		protected override void Load(ContainerBuilder builder)
 		{
-			//builder.RegisterType<ApplicationUserProvider>().As<IApplicationUserProvider>();
+			builder.RegisterType<ApplicationUserProvider>().As<IApplicationUserProvider>();
+			builder.RegisterType<EWSContactsBL>().As<IEWSContactsBL>();
+
 		}
 	}
 }

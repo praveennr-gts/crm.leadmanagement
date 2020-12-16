@@ -187,13 +187,23 @@ namespace Gabriels.CRM.DataAccessLayerContracts.Contacts
 		Task BulkUpdateContactSharedAgentAsync(int idAppUserContext, IEnumerable<IntValueInfo> idContacts,
 			IEnumerable<IntValueInfo> sharedIdAppUsers);
 
-		Task UpdateContactSharedAgentAsync(int idAppUserContext, int idContact,
-			IEnumerable<IntValueInfo> sharedIdAppUsers);
+		Task UpdateContactSharedAgentAsync(int idAppUserContext, int idContact, IEnumerable<IntValueInfo> sharedIdAppUsers);
 
 		Task<IEnumerable<AgentInfo>> GetContactSharedAgentsByIdContact(int idAppUserContext, int idContact);
 
-		Task<IEnumerable<AgentInfo>> GetAgentsDetailsBySharedIdAppUsersAsync(int idAppUser,
-			IEnumerable<IntValueInfo> sharedIdAppUsers);
+		Task<IEnumerable<AgentInfo>> GetAgentsDetailsBySharedIdAppUsersAsync(int idAppUser, IEnumerable<IntValueInfo> sharedIdAppUsers);
+
+		Task AddUpdateLandlordPreference(int idContact, LandlordPreferenceInfo landlordPreferenceInfo);
+
+		Task AddUpdateRenterPreference(int idContact, RenterPreferenceInfo renterPreferenceInfo);
+
+		Task AddUpdateSellerPreference(int idContact, SellerPreferenceInfo sellerPreferenceInfo);
+
+		Task DeleteLandlordPreference(int idPreference);
+
+		Task DeleteRenterPreference(int idPreference);
+
+		Task DeleteSellerPreference(int idPreference);
 
 		Task<IEnumerable<ContactInfo>> GetDeletedContactsAsync(int idAppUserContext, DateTime startDate,
 			DateTime endDate, string idAgent = "");

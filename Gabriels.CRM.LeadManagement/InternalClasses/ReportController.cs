@@ -181,7 +181,7 @@ namespace Gabriels.CRM.LeadManagement
 
 			SQLParams.Add(new SqlParameter("IdAccount", IdAccount));
 			SQLParams.Add(new SqlParameter("IdAccountGroup", IdAccountGroup));
-			SQLParams.Add(new SqlParameter("IdUser", currentUser.CurrentContext.IdAppUserContext));
+			SQLParams.Add(new SqlParameter("IdAppUserContext", currentUser.CurrentContext.IdAppUserContext));
 			ReportData report = new ReportData();
 
 			DataSet reportData = DbHelperSQL.RunProcedure(Procedure, SQLParams.ToArray(), "ReportData");

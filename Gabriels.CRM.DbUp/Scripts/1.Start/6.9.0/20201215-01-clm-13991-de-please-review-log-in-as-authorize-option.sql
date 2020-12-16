@@ -1,0 +1,10 @@
+IF NOT EXISTS (
+		SELECT TOP 1 1
+		FROM INFORMATION_SCHEMA.COLUMNS
+		WHERE TABLE_NAME = 'Configuration_LoginAS'
+			AND COLUMN_NAME = 'AllowedUsers'
+		)
+BEGIN
+	ALTER TABLE Configuration_LoginAS ADD AllowedUsers VARCHAR(MAX)
+END
+GO

@@ -229,7 +229,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 			decimal? salesGoal = null, decimal? rentalsGoal = null,
 			double? salesCommissionGoal = null, double? rentalsCommissionGoal = null, bool followUpSMS = false,
 			bool followUpEmail = false, bool followUpCalendar = false, bool includeMyListingInDailyQuickLook = false,
-			bool authorizeLogInAs = false, string googleSyncEnabledStartDate = null)
+			bool authorizeLogInAs = false, string googleSyncEnabledStartDate = null, bool? exchangeAutoSyncEnabled = null)
 		{
 			return await _accountDAL.UpdateApplicationUserAsync(email,
 						string.IsNullOrEmpty(password) ? null : _md5Hasher.GetHash(password), facebookUrl, twitterUrl,
@@ -242,7 +242,7 @@ namespace Gabriels.CRM.BusinessLayer.Account
 						profileImageUrl, profileRoundelImageUrl,
 						salesGoal, rentalsGoal, salesCommissionGoal, rentalsCommissionGoal,
 						followUpSMS, followUpEmail, followUpCalendar, includeMyListingInDailyQuickLook,
-						authorizeLogInAs, googleSyncEnabledStartDate) > 0;
+						authorizeLogInAs, googleSyncEnabledStartDate, exchangeAutoSyncEnabled) > 0;
 		}
 
 		public async Task<bool> SetHelpVisibility(bool confluenceHelpEnabled)

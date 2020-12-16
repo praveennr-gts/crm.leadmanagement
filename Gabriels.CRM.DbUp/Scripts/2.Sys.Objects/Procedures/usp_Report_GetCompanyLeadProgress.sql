@@ -4,14 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Report_GetCompanyLeadProgress') IS NOT NULL
-	DROP PROCEDURE usp_Report_GetCompanyLeadProgress
-GO
-
-CREATE PROCEDURE [dbo].[usp_Report_GetCompanyLeadProgress]
+CREATE OR ALTER PROCEDURE [dbo].[usp_Report_GetCompanyLeadProgress]
 	@IdAccountgroup INT,
 	@IdAccount INT,
-	@IdUser INT,
+	@IdAppUserContext INT,
 	@StartDate Datetime,
 	@EndDate Datetime
 AS
@@ -75,8 +71,8 @@ BEGIN
 				[Last Activity Comments]
 		FROM #TEMP		
 
-END		
-		
+END
+
 GO
 
 GRANT EXEC

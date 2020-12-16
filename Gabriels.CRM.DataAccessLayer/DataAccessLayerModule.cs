@@ -18,6 +18,9 @@ using Gabriels.CRM.DataAccessLayer.Contacts.Search;
 using Gabriels.CRM.DataAccessLayer.Contacts.Utilities;
 using Gabriels.CRM.DataAccessLayer.Deals;
 using Gabriels.CRM.DataAccessLayer.EnviromentVariables;
+using Gabriels.CRM.DataAccessLayer.EWS;
+using Gabriels.CRM.DataAccessLayer.EWS.Getters;
+using Gabriels.CRM.DataAccessLayer.EWS.Utilities;
 using Gabriels.CRM.DataAccessLayer.Files;
 using Gabriels.CRM.DataAccessLayer.Help;
 using Gabriels.CRM.DataAccessLayer.Instrumentation;
@@ -58,6 +61,8 @@ using Gabriels.CRM.DataAccessLayerContracts.Contacts.Utilities;
 using Gabriels.CRM.DataAccessLayerContracts.Deals;
 using Gabriels.CRM.DataAccessLayerContracts.EnviromentVariables;
 using Gabriels.CRM.DataAccessLayerContracts.EWS;
+using Gabriels.CRM.DataAccessLayerContracts.EWS.Getters;
+using Gabriels.CRM.DataAccessLayerContracts.EWS.Utility;
 using Gabriels.CRM.DataAccessLayerContracts.Files;
 using Gabriels.CRM.DataAccessLayerContracts.Help;
 using Gabriels.CRM.DataAccessLayerContracts.Instrumentation;
@@ -172,8 +177,12 @@ namespace Gabriels.CRM.DataAccessLayer
 
 			builder.RegisterType<ServiceProvidersDAL>().As<IServiceProvidersDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 
+			builder.RegisterType<EWSContactsDAL>().As<IEWSContactsDAL>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<ContactsToSyncGetter>().As<IContactsToSyncGetter>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 			builder.RegisterType<ScrollAsyncUtility>().As<IScrollAsyncUtility>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+
+			builder.RegisterType<ContactsApiGetter>().As<IContactsApiGetter>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
+			builder.RegisterType<ScrollApiUtility>().As<IScrollApiUtility>().EnableInterfaceInterceptors(InterceptorService.ProxyGenerationOptions);
 		}
 	}
 }

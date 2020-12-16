@@ -6,6 +6,7 @@ using Gabriels.CRM.DataAccessLayer.Entities.Calendar;
 using Gabriels.CRM.DataAccessLayer.Entities.Campaigns;
 using Gabriels.CRM.DataAccessLayer.Entities.Common;
 using Slapper;
+using Gabriels.CRM.DataAccessLayer.Entities.Files;
 
 namespace Gabriels.CRM.DataAccessLayer.Entities.Contacts
 {

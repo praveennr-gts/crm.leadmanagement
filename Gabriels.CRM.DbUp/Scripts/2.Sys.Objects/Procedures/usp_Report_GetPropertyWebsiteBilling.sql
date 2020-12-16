@@ -4,13 +4,9 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Report_GetPropertyWebsiteBilling') IS NOT NULL
-	DROP PROCEDURE usp_Report_GetPropertyWebsiteBilling
-GO
-
-CREATE PROCEDURE [dbo].[usp_Report_GetPropertyWebsiteBilling] @IdAccountGroup INT
+CREATE OR ALTER PROCEDURE [dbo].[usp_Report_GetPropertyWebsiteBilling] @IdAccountGroup INT
 	,@IdAccount INT
-	,@IdUser INT
+	,@IdAppUserContext INT
 	,@StartDate DATETIME
 	,@EndDate DATETIME
 AS
