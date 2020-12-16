@@ -55,6 +55,8 @@ namespace Gabriels.CRM.BusinessLayer.Entities.Account
 
 		public bool ExchangeServerSyncEnabled { get; set; }
 
+		public bool ExchangeAutoSyncEnabled { get; set; }
+
 		public string ExchangeServerEmail { get; set; }
 
 		public string ExchangeServerLogin { get; set; }

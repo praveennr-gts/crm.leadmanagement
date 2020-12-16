@@ -4,6 +4,9 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 {
 	public class AddressESInfo
 	{
+		[JsonProperty("IdListing")]
+		public string IdListing { get; set; }
+
 		[JsonProperty("address1")]
 		public string Address1 { get; set; }
 
@@ -21,8 +24,5 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 
 		[JsonProperty("zip")]
 		public string Zip { get; set; }
-
-		[JsonProperty("IdListing")]
-		public string IdListing { get; set; }
 	}
 }

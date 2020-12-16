@@ -22,8 +22,8 @@ BEGIN
 			,@CreatorIdAccount = dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount)
 			,@CreatorIdAccountGroup = IdAccountGroup
 			,@CreatorAccountHierarchy  = AccountHierarchy
-		FROM dbo.AppUser WITH (NOLOCK)
-		WHERE AuthenticationToken = @AuthenticationToken
+		FROM dbo.vw_AppUser_AppUserContexts WITH (NOLOCK)
+		WHERE AuthenticationToken = @AuthenticationToken AND ActiveContext = 1
 
 		SELECT @CreatorAppUserContext = IdAppUserContext
 		FROM dbo.AppUser_Contexts WITH (NOLOCK)
@@ -33,10 +33,10 @@ BEGIN
 			OR dbo.[udf_IsUserAuthorizedByContext](@CreatorAppUserContext, 'send-eblast-behalf-single-agent') = 1
 		BEGIN
 			SELECT @IdAgentAuthenticationToken = AuthenticationToken
-			FROM AppUser WITH (NOLOCK)
+			FROM vw_AppUser_AppUserContexts WITH (NOLOCK)
 			WHERE IdAccountGroup = @CreatorIdAccountGroup
 				AND (dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @CreatorIdAccount OR AccountHierarchy LIKE @CreatorAccountHierarchy + '%')
-				AND IdRecord = @IdAgent
+				AND IdAgent = @IdAgent
 
 			IF ISNULL(@IdAgentAuthenticationToken, '') <> ''
 				SET @AuthenticationToken = @IdAgentAuthenticationToken

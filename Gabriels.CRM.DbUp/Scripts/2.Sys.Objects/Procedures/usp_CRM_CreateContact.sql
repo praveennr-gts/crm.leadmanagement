@@ -4,12 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_CreateContact') IS NOT NULL
-	DROP PROCEDURE usp_CRM_CreateContact
-GO
-
-CREATE PROCEDURE [dbo].[usp_CRM_CreateContact] 
-	@IdAgent VARCHAR(50)
+CREATE OR ALTER PROCEDURE [dbo].[usp_CRM_CreateContact] @IdAgent VARCHAR(50)
 	,@IdAccount INT
 	,@IdAccountGroup INT
 	,@FirstName NVARCHAR(100)
@@ -23,7 +18,6 @@ CREATE PROCEDURE [dbo].[usp_CRM_CreateContact]
 	,@Consultant VARCHAR(200) = NULL
 	,@ResidentialBudget DECIMAL(14, 2) = 0
 	,@CommercialBudget DECIMAL(14, 2) = 0
-	,@RenterBudget DECIMAL(14, 2) = 0
 	,@Title VARCHAR(32) = NULL
 	,@Birthday DATE = NULL
 	,@Anniversary DATE = NULL
@@ -82,42 +76,13 @@ CREATE PROCEDURE [dbo].[usp_CRM_CreateContact]
 	,@IdLevelOfInterest INT = NULL
 	,@Referral DECIMAL(4, 2) = NULL
 	,@IdAppUserContext INT = NULL
-	,@SellerIdListing NVARCHAR(25) = NULL
-	,@SellerAddress1 NVARCHAR(150) = NULL
-	,@SellerAddress2 NVARCHAR(150) = NULL
-	,@SellerCountry NVARCHAR(30) = NULL
-	,@SellerState NVARCHAR(50) = NULL
-	,@SellerCity NVARCHAR(50) = NULL
-	,@SellerZip NVARCHAR(20) = NULL
-	,@SellerBedrooms INT = NULL
-	,@SellerBathrooms INT = NULL
-	,@SellerMinPrice DECIMAL(18, 0) = NULL
-	,@SellerMaxPrice DECIMAL(18, 0) = NULL
-	,@RenterIdListing NVARCHAR(25) = NULL
-	,@RenterAddress1 NVARCHAR(150) = NULL
-	,@RenterAddress2 NVARCHAR(150) = NULL
-	,@RenterCountry NVARCHAR(30) = NULL
-	,@RenterState NVARCHAR(50) = NULL
-	,@RenterCity NVARCHAR(50) = NULL
-	,@RenterZip NVARCHAR(20) = NULL
-	,@RenterBedrooms INT = NULL
-	,@RenterBathrooms INT = NULL
-	,@RenterMinPrice DECIMAL(18, 0) = NULL
-	,@RenterMaxPrice DECIMAL(18, 0) = NULL
-	,@LandlordIdListing NVARCHAR(25) = NULL
-	,@LandlordAddress1 NVARCHAR(150) = NULL
-	,@LandlordAddress2 NVARCHAR(150) = NULL
-	,@LandlordCountry NVARCHAR(30) = NULL
-	,@LandlordState NVARCHAR(50) = NULL
-	,@LandlordCity NVARCHAR(50) = NULL
-	,@LandlordZip NVARCHAR(20) = NULL
-	,@LandlordBedrooms INT = NULL
-	,@LandlordBathrooms INT = NULL
-	,@LandlordMinPrice DECIMAL(18, 0) = NULL
-	,@LandlordMaxPrice DECIMAL(18, 0) = NULL
+	,@SellerPreference SellerPreferenceTVP READONLY
+	,@RenterPreference RenterPreferenceTVP READONLY
+	,@LandLordPreference LandLordPreferenceTVP READONLY
 	,@IdAppUserConsultant INT = NULL
 	,@SecondaryOwners SecondaryOwnerTVP readonly
 	,@IdPropertyPurpose INT = NULL
+	,@RenterBudget DECIMAL(14, 2) = 0
 AS
 BEGIN
 	SET NOCOUNT ON;
@@ -132,7 +97,7 @@ BEGIN
 			,@UnSubscribed BIT = 0
 			,@MinId INT = 0
 			,@MaxId INT = 0
-			,@TagId INT
+			,@TagId INTs
 			,@EventName VARCHAR(1000)
 			,@IsDuplicate BIT = 0
 			,@NewIdCompany INT
@@ -720,19 +685,13 @@ BEGIN
 										WHERE LeadType = 'Seller'
 										)
 								)
+							AND EXISTS (
+								SELECT TOP 1 1
+								FROM @SellerPreference
+								)
 							)
 						EXEC usp_CRM_AddUpdateSellerPreference @IdContact = @IdContact
-							,@SellerIdListing = @SellerIdListing
-							,@SellerAddress1 = @SellerAddress1
-							,@SellerAddress2 = @SellerAddress2
-							,@SellerCountry = @SellerCountry
-							,@SellerState = @SellerState
-							,@SellerCity = @SellerCity
-							,@SellerZip = @SellerZip
-							,@SellerBedrooms = @SellerBedrooms
-							,@SellerBathrooms = @SellerBathrooms
-							,@SellerMinPrice = @SellerMinPrice
-							,@SellerMaxPrice = @SellerMaxPrice
+							,@SellerPreference = @SellerPreference
 
 					IF (
 							EXISTS (
@@ -745,20 +704,13 @@ BEGIN
 										WHERE LeadType = 'Renter'
 										)
 								)
+							AND EXISTS (
+								SELECT TOP 1 1
+								FROM @RenterPreference
+								)
 							)
 						EXEC usp_CRM_AddUpdateRenterPreference @IdContact = @IdContact
-							,@RenterIdListing = @RenterIdListing
-							,@RenterAddress1 = @RenterAddress1
-							,@RenterAddress2 = @RenterAddress2
-							,@RenterCountry = @RenterCountry
-							,@RenterState = @RenterState
-							,@RenterCity = @RenterCity
-							,@RenterZip = @RenterZip
-							,@RenterBedrooms = @RenterBedrooms
-							,@RenterBathrooms = @RenterBathrooms
-							,@RenterMinPrice = @RenterMinPrice
-							,@RenterMaxPrice = @RenterMaxPrice
-							,@RenterBudget = @RenterBudget
+							,@RenterPreference = @RenterPreference
 
 					IF (
 							EXISTS (
@@ -771,19 +723,13 @@ BEGIN
 										WHERE LeadType = 'Landlord'
 										)
 								)
+							AND EXISTS (
+								SELECT TOP 1 1
+								FROM @LandlordPreference
+								)
 							)
-						EXEC usp_CRM_AddUpdateLanlordPreference @IdContact = @IdContact
-							,@LandlordIdListing = @LandlordIdListing
-							,@LandlordAddress1 = @LandlordAddress1
-							,@LandlordAddress2 = @LandlordAddress2
-							,@LandlordCountry = @LandlordCountry
-							,@LandlordState = @LandlordState
-							,@LandlordCity = @LandlordCity
-							,@LandlordZip = @LandlordZip
-							,@LandlordBedrooms = @LandlordBedrooms
-							,@LandlordBathrooms = @LandlordBathrooms
-							,@LandlordMinPrice = @LandlordMinPrice
-							,@LandlordMaxPrice = @LandlordMaxPrice
+						EXEC usp_CRM_AddUpdateLandlordPreference @IdContact = @IdContact
+							,@LandLordPreference = @LandLordPreference
 
 					INSERT INTO contact_note (
 						idcontact
@@ -958,8 +904,7 @@ BEGIN
 
 					SET @EventName = ISNULL(@FirstName, '') + ' ' + ISNULL(@LastName, '') + ' Birthday'
 
-					EXEC usp_CRM_CreateCalendarEvent 
-						@IdAccountGroup = @IdAccountGroup
+					EXEC usp_CRM_CreateCalendarEvent @IdAccountGroup = @IdAccountGroup
 						,@IdAccount = @IdAccount
 						,@IdAgent = @IdAgent
 						,@IdAppUserContext = @IdAppUserContext
@@ -1018,7 +963,7 @@ BEGIN
 						FROM vw_AppUser_AppUserContexts
 						WHERE IdAccountGroup = @IdAccountGroup
 							AND dbo.udf_CRM_GetPrimaryAccount(IdAccountGroup, IdAccount) = @IdAccount
-							AND IdAgent= @IdAgent
+							AND IdAgent = @IdAgent
 							AND Active = 'Y'
 
 					IF @IdAppUserContext IS NULL
@@ -1031,8 +976,7 @@ BEGIN
 
 					SET @EventName = ISNULL(@FirstName, '') + ' ' + ISNULL(@LastName, '') + ' Anniversary'
 
-					EXEC usp_CRM_CreateCalendarEvent 
-						@IdAccountGroup = @IdAccountGroup
+					EXEC usp_CRM_CreateCalendarEvent @IdAccountGroup = @IdAccountGroup
 						,@IdAccount = @IdAccount
 						,@IdAgent = @IdAgent
 						,@IdAppUserContext = @IdAppUserContext
@@ -1110,8 +1054,7 @@ BEGIN
 							ELSE ISNULL(@FirstName, '') + ' ' + ISNULL(@LastName, '') + 'Purchase Date'
 							END
 
-					EXEC usp_CRM_CreateCalendarEvent 
-						@IdAccountGroup = @IdAccountGroup
+					EXEC usp_CRM_CreateCalendarEvent @IdAccountGroup = @IdAccountGroup
 						,@IdAccount = @IdAccount
 						,@IdAgent = @IdAgent
 						,@IdAppUserContext = @IdAppUserContext

@@ -4,17 +4,15 @@ using Gabriels.CRM.DataAccessLayer.Entities.ContactsES;
 using Gabriels.CRM.DataAccessLayerContracts.Base.Configuration.ElasticSearch;
 using Gabriels.CRM.DataAccessLayerContracts.Contacts.Getters;
 using Nest;
-using System;
 using System.Collections.Generic;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace Gabriels.CRM.DataAccessLayer.Contacts.Getters
 {
 	class MatchingResidentialBuyersResultsGetter : IMatchingResidentialBuyersResultsGetter
 	{
-		private IElasticSearchClientProvider _elasticSearchClientProvider;
-		private IContactSearchFilterProvider _contactSearchFilterProvider;
+		private readonly IElasticSearchClientProvider _elasticSearchClientProvider;
+		private readonly IContactSearchFilterProvider _contactSearchFilterProvider;
 
 		public MatchingResidentialBuyersResultsGetter(IElasticSearchClientProvider elasticSearchClientProvider, IContactSearchFilterProvider contactSearchFilterProvider)
 		{

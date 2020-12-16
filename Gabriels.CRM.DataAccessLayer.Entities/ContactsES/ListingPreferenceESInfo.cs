@@ -2,7 +2,7 @@ using Newtonsoft.Json;
 
 namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 {
-	public class BasePreferenceESInfo
+	public class ListingPreferenceESInfo
 	{
 		[JsonProperty("idListing")]
 		public string IdListing { get; set; }
@@ -33,5 +33,15 @@ namespace Gabriels.CRM.DataAccessLayer.Entities.ContactsES
 
 		[JsonProperty("price")]
 		public DecimalIntervalESInfo Price { get; set; }
+
+
+		[JsonProperty("idPreference")]
+		public int IdPreference { get; set; }
+
+		[JsonProperty("active")]
+		public bool Active { get; set; }
+
+		[JsonProperty("action")]
+		public string Action { get; set; }
 	}
 }

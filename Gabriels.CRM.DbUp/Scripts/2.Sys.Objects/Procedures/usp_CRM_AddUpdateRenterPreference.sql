@@ -4,91 +4,84 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_CRM_AddUpdateRenterPreference') IS NOT NULL
-	DROP PROCEDURE usp_CRM_AddUpdateRenterPreference
-GO
-
-CREATE PROCEDURE usp_CRM_AddUpdateRenterPreference (
+CREATE OR ALTER PROCEDURE usp_CRM_AddUpdateRenterPreference (
 	@IdContact INT
-	,@RenterIdListing NVARCHAR(25) = NULL
-	,@RenterAddress1 NVARCHAR(150) = NULL
-	,@RenterAddress2 NVARCHAR(150) = NULL
-	,@RenterCountry NVARCHAR(30) = NULL
-	,@RenterState NVARCHAR(50) = NULL
-	,@RenterCity NVARCHAR(50) = NULL
-	,@RenterZip NVARCHAR(20) = NULL
-	,@RenterBedrooms INT = NULL
-	,@RenterBathrooms INT = NULL
-	,@RenterMinPrice DECIMAL(18, 0) = NULL
-	,@RenterMaxPrice DECIMAL(18, 0) = NULL
-	,@RenterBudget DECIMAL(14, 2) = 0
+	,@RenterBudget INT
+	,@RenterPreference RenterPreferenceTVP READONLY
 	)
 AS
 BEGIN
 	IF EXISTS (
 			SELECT TOP 1 1
-			FROM RenterPreference
+			FROM RenterBudget
 			WHERE IdContact = @IdContact
 			)
 	BEGIN
-		UPDATE RenterPreference
-		SET Bedrooms = ISNULL(@RenterBedrooms, Bedrooms)
-			,Bathrooms = ISNULL(@RenterBathrooms, Bathrooms)
-			,MinPrice = CASE 
-				WHEN @RenterMinPrice >= 0
-					THEN ISNULL(@RenterMinPrice, MinPrice)
-				ELSE NULL
-				END
-			,MaxPrice = CASE 
-				WHEN @RenterMaxPrice >= 0
-					THEN ISNULL(@RenterMaxPrice, MaxPrice)
-				ELSE NULL
-				END
-			,IdListing = ISNULL(@RenterIdListing, IdListing)
-			,Address1 = ISNULL(@RenterAddress1, Address1)
-			,Address2 = ISNULL(@RenterAddress2, Address2)
-			,Country = ISNULL(@RenterCountry, Country)
-			,STATE = ISNULL(@RenterState, STATE)
-			,City = ISNULL(@RenterCity, City)
-			,Zip = ISNULL(@RenterZip, Zip)
-			,Budget = CASE 
-				WHEN @RenterBudget >= 0
-					THEN ISNULL(@RenterBudget, Budget)
-				ELSE NULL
-				END
-		WHERE IdContact = @IdContact
+		UPDATE RenterBudget
+		SET RenterBudget = ISNULL(@RenterBudget, RenterBudget)
 	END
 	ELSE
 	BEGIN
-		INSERT INTO RenterPreference (
+		INSERT INTO RenterBudget (
 			IdContact
-			,IdListing
-			,Address1
-			,Address2
-			,Country
-			,STATE
-			,City
-			,Zip
-			,Bedrooms
-			,Bathrooms
-			,MinPrice
-			,MaxPrice
-			,Budget
+			,RenterBudget
 			)
 		SELECT @IdContact
-			,@RenterIdListing
-			,ISNULL(@RenterAddress1, '')
-			,@RenterAddress2
-			,@RenterCountry
-			,@RenterState
-			,@RenterCity
-			,ISNULL(@RenterZip, '')
-			,ISNULL(@RenterBedrooms, 0)
-			,ISNULL(@RenterBathrooms, 0)
-			,@RenterMinPrice
-			,@RenterMaxPrice
 			,@RenterBudget
+		WHERE @RenterBudget > 0
 	END
+
+	UPDATE M
+	SET M.Bedrooms = ISNULL(T.Bedrooms, M.Bedrooms)
+		,M.Bathrooms = ISNULL(T.Bathrooms, M.Bathrooms)
+		,M.MinPrice = CASE 
+			WHEN T.MinPrice >= 0
+				THEN ISNULL(T.MinPrice, M.MinPrice)
+			ELSE NULL
+			END
+		,M.MaxPrice = CASE 
+			WHEN T.MaxPrice >= 0
+				THEN ISNULL(T.MaxPrice, M.MaxPrice)
+			ELSE NULL
+			END
+		,M.IdListing = ISNULL(T.IdListing, M.IdListing)
+		,M.Address1 = ISNULL(T.Address1, M.Address1)
+		,M.Address2 = ISNULL(T.Address2, M.Address2)
+		,M.Country = ISNULL(T.Country, M.Country)
+		,M.[State] = ISNULL(T.[State], M.[State])
+		,M.City = ISNULL(T.City, M.City)
+		,M.Zip = ISNULL(T.Zip, M.Zip)
+	FROM RenterPreference M
+	INNER JOIN @RenterPreference T ON M.IdPreference = T.IdPreference
+
+	INSERT INTO RenterPreference (
+		IdContact
+		,IdListing
+		,Address1
+		,Address2
+		,Country
+		,STATE
+		,City
+		,Zip
+		,Bedrooms
+		,Bathrooms
+		,MinPrice
+		,MaxPrice
+		)
+	SELECT @IdContact
+		,T.IdListing
+		,ISNULL(T.Address1, '')
+		,T.Address2
+		,T.Country
+		,T.STATE
+		,T.City
+		,ISNULL(T.Zip, '')
+		,ISNULL(T.Bedrooms, 0)
+		,ISNULL(T.Bathrooms, 0)
+		,T.MinPrice
+		,T.MaxPrice
+	FROM @RenterPreference T
+	WHERE ISNULL(T.IdPreference,0) = 0
 END
 GO
 

@@ -79,12 +79,6 @@ namespace LeadManagement.ajax
 		private const string SetContextData = "SetContextData";
 		private const string UpdateProfile = "UpdateProfile";
 		private const string GetUtilityServiceContext = "GetUtilityServiceContext";
-		private const string GetProtectedFiles = "GetProtectedFiles";
-		private const string DeleteFile = "DeleteFile";
-		private const string UpdateFile = "UpdateFile";
-		private const string UpdateProtectedFile = "UpdateProtectedFile";
-		private const string DeleteProtectedFile = "DeleteProtectedFile";
-		private const string CreateFolder = "CreateFolder";
 		private const string SendSSOLoginData = "SendSSOLoginData";
 		private const string GetCustomerDocumentTypes = "GetCustomerDocumentTypes";
 		private const string CreateAgentBlog = "CreateAgentBlog";
@@ -843,7 +837,8 @@ namespace LeadManagement.ajax
 						followUpEmail: ActionParameters.GetBoolorNull("FollowUpEmail") ?? false,
 						followUpCalendar: ActionParameters.GetBoolorNull("FollowUpCalendar") ?? false,
 						includeMyListingInDailyQuickLook: ActionParameters.GetBoolorNull("includeMyListingInDailyQuickLook") ?? false,
-						authorizeLogInAs: ActionParameters.GetBoolorNull("AuthorizeLogInAs") ?? false
+						authorizeLogInAs: ActionParameters.GetBoolorNull("AuthorizeLogInAs") ?? false,
+						exchangeAutoSyncEnabled: ActionParameters.GetBoolorNull("ExchangeAutoSyncEnabled")
 					);
 
 					var message = "Error Updating Profile";
@@ -915,101 +910,6 @@ namespace LeadManagement.ajax
 					{
 						Status = true,
 						Data = new {utilityServiceSettings = uploadSettings}
-					};
-				}
-
-				#endregion
-
-				#region Files
-
-				case GetProtectedFiles:
-				{
-					var result = FileController.GetProtectedFiles(
-						ActionParameters.GetString("idsource"),
-						ActionParameters.GetInt("IdFileType"));
-					return new ProcessActionResult
-					{
-						Status = true,
-						Data = new {files = result}
-					};
-				}
-
-				case DeleteFile:
-				{
-					status = FileController.DeleteFile(ActionParameters.GetInt("IdFile"));
-					return new ProcessActionResult
-					{
-						Status = status,
-						Message = status ? "Document has been deleted" : "Error deleting document"
-					};
-				}
-
-				#endregion
-
-				#region UpdateFile
-
-				case UpdateFile:
-				{
-					status = FileController.UpdateFile(ActionParameters.GetInt("IdFile"),
-						ActionParameters.GetInt("IdParentFile"),
-						ActionParameters.GetString("FileName"), ActionParameters.GetString("IdAgent"),
-						ActionParameters.GetString("Tag"));
-					return new ProcessActionResult
-					{
-						Status = status,
-						Message = status ? string.Empty : "Error Updating document"
-					};
-				}
-
-				#endregion
-
-				#region UpdateProtectedFile
-
-				case UpdateProtectedFile:
-				{
-					status = FileController.UpdateProtectedFile(
-						ActionParameters.GetInt("IdFile"),
-						ActionParameters.GetInt("IdDocumentType"));
-					return new ProcessActionResult
-					{
-						Status = status,
-						Message = status ? string.Empty : "Error Updating document"
-					};
-				}
-
-				#endregion
-
-				#region DeleteProtectedFile
-
-				case DeleteProtectedFile:
-				{
-					status = FileController.DeleteProtectedFile(ActionParameters.GetInt("idfile"));
-					return new ProcessActionResult
-					{
-						Status = status,
-						Message = status ? string.Empty : "Error Deleting document"
-					};
-				}
-
-				#endregion
-
-				#region CreateFolder
-
-				case CreateFolder:
-				{
-					var idFile = FileController.CreateFolder(ActionParameters.GetInt("IdFileType"),
-						ActionParameters.GetString("FileName"), ActionParameters.GetInt("IdParentFile"),
-						ActionParameters.GetString("Tag", string.Empty));
-					if (idFile > -1)
-					{
-						status = true;
-					}
-
-					return new ProcessActionResult
-					{
-						Status = status,
-						Message = status ? "Document has been created" : "Error creating document",
-						Data = new {idFile}
 					};
 				}
 
@@ -1379,6 +1279,7 @@ namespace LeadManagement.ajax
 				RealtorProfileUrl = user.RealtorProfileUrl,
 				GoogleSyncEnabled = user.GoogleSyncEnabled,
 				ExchangeSyncEnabled = user.ExchangeSyncEnabled,
+				ExchangeAutoSyncEnabled = user.ExchangeAutoSyncEnabled,
 				ExchangeServerSyncEnabled = user.ExchangeServerSyncEnabled,
 				ExchangeServerEmail = user.ExchangeServerEmail,
 				ExchangeServerLogin = user.ExchangeServerLogin,
