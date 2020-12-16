@@ -6,7 +6,7 @@ GO
 
 CREATE OR ALTER PROCEDURE [dbo].[usp_GetAgentLoginContactStatusReport] @IdAccountGroup INT
 	,@IdAccount INT
-	,@IdUser INT
+	,@IdAppUserContext INT
 	,@StartDate DATETIME = NULL
 	,@EndDate DATETIME = NULL
 	,@IdAgent NVARCharTVP READONLY
@@ -31,7 +31,7 @@ BEGIN
 
 	SELECT @AccountHierarchy = AccountHierarchy
 	FROM AppUser_Contexts
-	WHERE IdAppUserContext = @IdUser
+	WHERE IdAppUserContext = @IdAppUserContext
 
 	INSERT INTO @RegionAccountHierarchy (
 		AccountHierarchy
