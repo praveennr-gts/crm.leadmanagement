@@ -38,7 +38,7 @@ BEGIN
 
 	SELECT @AccountHierarchy = AccountHierarchy
 	FROM vw_AppUser_AppUserContexts
-	WHERE IdAppUserContext = @IdAppUserContext		
+	WHERE IdAppUserContext = @IdAppUserContext
 
 	CREATE TABLE #AccountValues (
 		IdNo INT IDENTITY(1, 1)
@@ -301,6 +301,7 @@ BEGIN
 		FROM #FinalData
 	END
 END
+
 GO
 
 GRANT EXEC

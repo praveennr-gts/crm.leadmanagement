@@ -165,11 +165,9 @@ BEGIN
 	EXEC sp_executesql @SqlSelect
 
 	END
-	GO
+GO
 
 GRANT EXEC
 	ON [dbo].usp_Report_GetLeadDistribution
 	TO [crm]
 
-
-	

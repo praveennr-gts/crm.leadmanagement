@@ -4,11 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-IF OBJECT_ID('usp_Report_GetAgentUnsubscription') IS NOT NULL
-	DROP PROCEDURE usp_Report_GetAgentUnsubscription
-GO
-
-CREATE PROCEDURE [dbo].[usp_Report_GetAgentUnsubscription]
+CREATE OR ALTER PROCEDURE [dbo].[usp_Report_GetAgentUnsubscription]
 	@IdAccountGroup INT,
 	@IdAccount INT,
 	@IdAppUserContext INT,
@@ -44,7 +40,7 @@ BEGIN
 
 	Select @AccountHierarchy = AccountHierarchy
 	From AppUser_Contexts WITH(NOLOCK)
-	Where IdAppUser=@IdAppUserContext
+	Where IdAppUserContext=@IdAppUserContext
 	AND IsActive = 1
 
 
@@ -82,4 +78,3 @@ GO
 GRANT EXEC
 	ON [dbo].usp_Report_GetAgentUnsubscription
 	TO [crm]
-

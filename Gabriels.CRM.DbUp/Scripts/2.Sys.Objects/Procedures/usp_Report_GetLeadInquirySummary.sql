@@ -7,7 +7,7 @@ GO
 CREATE OR ALTER PROCEDURE [dbo].[usp_Report_GetLeadInquirySummary]
 	@IdAccountGroup INT,
 	@IdAccount INT,
-	@IdUser INT,
+	@IdAppUserContext INT,
 	@StartDate DATETIME,
 	@EndDate DATETIME
 
@@ -37,7 +37,7 @@ BEGIN
 
 		Select @AccountHierarchy = AccountHierarchy
 			From AppUser_Contexts WITH(NOLOCK)
-		Where IdAppUserContext=@IdUser		
+		Where IdAppUserContext=@IdAppUserContext		
 		
 		IF EXISTS(SELECT TOP 1 1 FROM Configuration_ContactStatus WHERE IdWebsite=@IdWebsite)
 		SET @IdWebsite_Status=@IdWebsite
