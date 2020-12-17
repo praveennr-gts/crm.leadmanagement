@@ -1089,7 +1089,6 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 		/// <summary>
 		/// Deleted contacts are being retrieved from the DB, for now.
 		/// We don't have deleted contacts in ES...
-		/// TODO Mihai
 		/// </summary>
 		/// <param name="idAppUserContext"></param>
 		/// <param name="idAgent"></param>
@@ -1099,7 +1098,7 @@ namespace Gabriels.CRM.DataAccessLayer.Contacts
 		public async Task<IEnumerable<ContactInfo>> GetDeletedContactsAsync(int idAppUserContext, DateTime startDate,
 			DateTime endDate, string idAgent = "")
 		{
-			return await QueryAsync<ContactInfo>("usp_GetDeletedContacts", new
+			return await QueryAsync<ContactInfo>("usp_CRM_GetDeletedContacts", new
 			{
 				IdAppUserContext = idAppUserContext,
 				IdAgent = idAgent,

@@ -30,7 +30,6 @@ namespace Gabriels.CRM.DataAccessLayer.Account
 				new {AuthenticationToken = token});
 		}
 
-		/// TODO Mihai
 		public async Task<ApplicationUserInfo> GetApplicationUserInfoByExternalTokenAsync(string token)
 		{
 			return await QueryFirstOrDefaultAsync<ApplicationUserInfo>("usp_CRM_GetAppUserByExternalToken",
