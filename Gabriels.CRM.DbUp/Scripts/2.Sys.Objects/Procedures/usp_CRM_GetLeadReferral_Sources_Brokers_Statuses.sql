@@ -14,16 +14,18 @@ BEGIN
 	SET NOCOUNT ON;
 
 	IF @Type = 1 -----Lead Type
-		SELECT IdLeadType
-			,[Name]
-		FROM dbo.LeadType
-		WHERE IdLeadType < 100
+		SELECT a.IdLeadType
+			,b.[Name]
+		FROM dbo.Configuration_LeadTypes a
+		INNER JOIN dbo.Configuration_Website_LeadTypes b
+		ON a.IdLeadType = b.IdLeadType AND b.IdWebsite = 0
+		WHERE a.IdLeadType < 100
 			OR (
-				IdLeadType >= 3200
-				AND IdLeadType < 3300
+				a.IdLeadType >= 3200
+				AND a.IdLeadType < 3300
 				)
-			OR IdLeadType = 2530
-		ORDER BY IdLeadType ASC
+			OR a.IdLeadType = 2530
+		ORDER BY a.IdLeadType ASC
 
 	IF @Type = 2 -----Broker
 		SELECT DISTINCT 'Office' + ISNULL(' - ' + c.AccountAddress1 + ', ' + c.AccountAddressCity, '') AS AccountName

@@ -131,7 +131,7 @@ BEGIN
 	LEFT JOIN dbo.Lead d WITH (NOLOCK) ON a.IdContact = d.IdContact
 		AND d.IdLeadStatus > 0
 	LEFT JOIN dbo.LeadStatus LS WITH (NOLOCK) ON d.IdLeadStatus = LS.IdLeadStatus
-	LEFT JOIN dbo.LeadType LT WITH (NOLOCK) ON d.IdLeadType = LT.IdLeadType
+	LEFT JOIN dbo.Configuration_LeadTypes LT WITH (NOLOCK) ON d.IdLeadType = LT.IdLeadType
 	LEFT JOIN dbo.ContactTag CT WITH (NOLOCK) ON a.IdContact = CT.IdContact
 		AND CT.Active = 1
 	LEFT JOIN dbo.Configuration_Tags CTS WITH(NOLOCK) ON CT.IdTag=CTS.IdTag AND CTS.IsCompanySendOnly=1
