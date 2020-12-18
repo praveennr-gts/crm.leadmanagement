@@ -150,6 +150,7 @@
     <Compile Include="Migration\4.07.0\_20181018_01_migrate_all_contacts_to_es.cs" />
     <Compile Include="Migration\4.25.1\_20191121_01_migrate_familymemberfirstlastnames.cs" />
     <Compile Include="Migration\6.6.0\_20201130_01_update_all_contacts_with_preferences.cs" />
+    <Compile Include="Migration\6.9.0\_20201217_01_update_all_contacts_with_missing_date_modified.cs" />
     <Compile Include="Migration\Base\BaseMigrationCode.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
